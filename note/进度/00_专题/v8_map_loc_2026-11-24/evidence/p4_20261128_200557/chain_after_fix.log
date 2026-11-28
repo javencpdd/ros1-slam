@@ -1,0 +1,13 @@
+READ_ONLY 模式：等待外部发送目标（--send 才发）
+bt_goal_task       /v8/bt/goal_task             msgs=1    first=1.632   pubs=[]
+global_goal        /v8/3d/global/goal           msgs=1    first=1.632   pubs=[]
+far_goal_task      /far/goal_task               msgs=0    first=None    pubs=[]
+waypoint_tagged    /far/waypoint_tagged         msgs=0    first=None    pubs=[]
+global_path_task   /v8/3d/global/path_task      msgs=3    first=1.73    pubs=[]
+local_goal_task    /v8/local/goal_task          msgs=3    first=1.733   pubs=[]
+bt_status          /v8/bt/status                msgs=50   first=-1.919  pubs=[]
+global_status      /v8/3d/global/status         msgs=8    first=-2.0    pubs=[]
+terrain_cloud      /terrain_cloud               msgs=0    first=None    pubs=[] nonempty=0 stamps=0 advancing=False
+cmd_vel            /cmd_vel                     msgs=1285 first=-1.966  pubs=[] nonzero=32 vmax=0.6
+gt_odom            /sim/odom_gt                 msgs=554  first=-1.983  pubs=[] gt_move=0.122m
+VERDICT BREAK_AT_far_goal_task

@@ -1,0 +1,105 @@
+{
+ "goal": [
+  6.5,
+  2.6
+ ],
+ "window_s": 25.0,
+ "rows": [
+  {
+   "segment": "bt_goal_task",
+   "topic": "/v8/bt/goal_task",
+   "msgs": 1,
+   "first_after_goal_s": 1.632,
+   "sample": "{\"mission_id\":1,\"path_revision\":0,\"waypoint_index\":0,\"execution_generation\":1,\"x\":6.500000,\"y\":2.600000,\"z\":0.000000,\"frame\":\"map\"}",
+   "publishers": []
+  },
+  {
+   "segment": "global_goal",
+   "topic": "/v8/3d/global/goal",
+   "msgs": 1,
+   "first_after_goal_s": 1.632,
+   "sample": null,
+   "publishers": []
+  },
+  {
+   "segment": "far_goal_task",
+   "topic": "/far/goal_task",
+   "msgs": 0,
+   "first_after_goal_s": null,
+   "sample": null,
+   "publishers": []
+  },
+  {
+   "segment": "waypoint_tagged",
+   "topic": "/far/waypoint_tagged",
+   "msgs": 0,
+   "first_after_goal_s": null,
+   "sample": null,
+   "publishers": []
+  },
+  {
+   "segment": "global_path_task",
+   "topic": "/v8/3d/global/path_task",
+   "msgs": 3,
+   "first_after_goal_s": 1.73,
+   "sample": "{\"mission_id\": 1, \"path_revision\": 0, \"waypoint_index\": 0, \"execution_generation\": 1, \"poses\": [[5.35, 2.45, 0.0], [5.45, 2.45, 0.0], [5.55, 2.45, 0.0], [5.65, 2.45, 0.0], [5.75, 2.45, 0.0], [5.85, 2.",
+   "publishers": []
+  },
+  {
+   "segment": "local_goal_task",
+   "topic": "/v8/local/goal_task",
+   "msgs": 3,
+   "first_after_goal_s": 1.733,
+   "sample": "{\"mission_id\": 1, \"path_revision\": 0, \"waypoint_index\": 4, \"execution_generation\": 1, \"x\": 5.75, \"y\": 2.45, \"z\": 0.0}",
+   "publishers": []
+  },
+  {
+   "segment": "bt_status",
+   "topic": "/v8/bt/status",
+   "msgs": 50,
+   "first_after_goal_s": -1.919,
+   "sample": "{\"tree\":\"NavigateWithPlanner\",\"root\":\"RUNNING\",\"event\":\"localization_ok\",\"queue_depth\":0,\"goal_seq\":0,\"current_seq\":0,\"outcome\":\"\",\"outcome_seq\":0,\"path_state\":\"running\",\"path_points\":0,\"planner_mode\"",
+   "publishers": []
+  },
+  {
+   "segment": "global_status",
+   "topic": "/v8/3d/global/status",
+   "msgs": 8,
+   "first_after_goal_s": -2.0,
+   "sample": "{\"ok\": false, \"reason\": \"E_PLAN_NOT_READY\", \"map_version\": 1}",
+   "publishers": []
+  },
+  {
+   "segment": "terrain_cloud",
+   "topic": "/terrain_cloud",
+   "msgs": 0,
+   "first_after_goal_s": null,
+   "sample": null,
+   "publishers": [],
+   "nonempty": 0,
+   "unique_stamps": 0,
+   "stamp_advancing": false
+  },
+  {
+   "segment": "cmd_vel",
+   "topic": "/cmd_vel",
+   "msgs": 1285,
+   "first_after_goal_s": -1.966,
+   "sample": null,
+   "publishers": [],
+   "nonzero_frames": 32,
+   "vmax": 0.6
+  },
+  {
+   "segment": "gt_odom",
+   "topic": "/sim/odom_gt",
+   "msgs": 554,
+   "first_after_goal_s": -1.983,
+   "sample": null,
+   "publishers": [],
+   "gt_displacement_m": 0.122
+  }
+ ],
+ "first_silent_segment": "far_goal_task",
+ "verdict": "BREAK_AT_far_goal_task"
+}
