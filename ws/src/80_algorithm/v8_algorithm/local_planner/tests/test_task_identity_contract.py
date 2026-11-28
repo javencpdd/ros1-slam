@@ -27,7 +27,7 @@ for _name in ('rospy', 'geometry_msgs', 'geometry_msgs.msg', 'nav_msgs',
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 from ros_node import (accept_goal, accept_task_json,  # noqa: E402
-                      accept_worker_result)
+                      accept_legacy_goal, accept_worker_result)
 
 
 def _goal(x=1.0, y=0.0, frame='map', stamp_sec=0.0):
@@ -135,6 +135,31 @@ class TaskIdentity(unittest.TestCase):
         self.assertTrue(accept_worker_result(sh, good, 1.0))
         stale = dict(good, generation=sh['generation'] - 1)
         self.assertFalse(accept_worker_result(sh, stale, 2.0))
+
+    def test_legacy_goal_ignored_without_polluting_state(self):
+        """★原子身份模式★：legacy goal 不接受，且不得伪造 `E_LOCAL_NO_TASK_IDENTITY`。"""
+        sh = _shared()
+        self.assertFalse(accept_legacy_goal(sh, _goal(5.0), None, True))
+        self.assertEqual(sh['last_error'], 'ok')
+        self.assertIsNone(sh['goal'])
+        self.assertEqual(sh['generation'], 0)
+
+    def test_legacy_goal_cannot_overwrite_atomic_success(self):
+        """原子任务已确立目标后，偶发 legacy 帧不得把成功状态刷成身份错误。"""
+        sh = _shared()
+        self.assertTrue(accept_task_json(sh, {'mission_id': 3, 'x': 1.0, 'y': 2.0}))
+        gen, goal = sh['generation'], sh['goal']
+        self.assertFalse(accept_legacy_goal(sh, _goal(9.0), None, True))
+        self.assertEqual(sh['generation'], gen)
+        self.assertEqual(sh['goal'], goal)
+        self.assertEqual(sh['last_error'], 'ok')
+
+    def test_legacy_goal_still_accepted_when_not_required(self):
+        """反控：非原子模式仍接受 legacy goal（不是把入口整体关掉）。"""
+        sh = _shared()
+        self.assertTrue(accept_legacy_goal(sh, _goal(4.0), _meta(mission=2), False))
+        self.assertEqual(sh['goal'], (4.0, 0.0, 0.0))
+        self.assertEqual(sh['last_error'], 'ok')
 
 
 if __name__ == '__main__':

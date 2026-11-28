@@ -169,6 +169,21 @@ def accept_goal_meta(shared, pose, meta):
     return True
 
 
+def accept_legacy_goal(shared, message, meta, require_task_meta):
+    """legacy 目标通道：原子身份模式下静默忽略，不写 reason、不污染状态。
+
+    为什么不再写 `E_LOCAL_NO_TASK_IDENTITY`：开启 `require_task_meta` 后，控制目标的
+    唯一入口是 `/v8/local/goal_task`（身份与位姿同一条消息）。legacy `/v8/local/goal`
+    没有身份，路径节点在 atomic_mode 下本就不该发；历史上偶发的 legacy 帧会把
+    已由原子任务确立的 `ok` 状态刷成"无任务身份"，现场看起来像车自己停了。
+    ★这不放宽身份校验★：真正下发目标仍只认 goal_task 的 mission_id，
+    无身份消息一律不接受，只是不再伪造一条失败原因。
+    """
+    if require_task_meta:
+        return False
+    return accept_goal(shared, message, meta)
+
+
 def drop_task_on_pose_invalid(shared, now_wall, threshold_s):
     """★定位持续失效 ⇒ 当前任务作废★（真人裁决 2026-11-26）。
 
@@ -385,14 +400,12 @@ def main():
 
     def on_goal(msg):
         with lock:
-            if require_task_meta:
-                # ★安全模式：没有原子身份就不收★（header.seq 会被 publisher 覆写，不可当身份）
-                shared.update(last_error='E_LOCAL_NO_TASK_IDENTITY')
+            # ★原子身份模式：legacy goal 无身份，静默忽略且不刷失败原因★
+            # （header.seq 会被 publisher 覆写，不可当身份；目标只认 goal_task 的 mission_id）
+            if not accept_legacy_goal(shared, msg, pending_meta['value'], require_task_meta):
                 return
-            meta = pending_meta['value']
             pending_meta['value'] = None
-            if accept_goal(shared, msg, meta):
-                plan_wake.set()
+            plan_wake.set()
 
     def on_goal_task(msg):
         """原子任务：身份与位姿同一条消息（跨话题无保序，配对不可靠）。"""
