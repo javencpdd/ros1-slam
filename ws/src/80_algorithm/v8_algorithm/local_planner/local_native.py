@@ -165,7 +165,7 @@ def associate(map_value, point, config, tol=None, map_version=None,
     return result
 
 
-def _support_contains_segment(surface, resolution, a, b, config, cells=None):
+def _support_contains_segment(surface, resolution, a, b, config, cells=None, tol=None):
     """Check the complete stop tail against its declared target support.
 
     Cell maps may have holes even when both endpoints are supported. Split at
@@ -174,7 +174,9 @@ def _support_contains_segment(surface, resolution, a, b, config, cells=None):
     """
     if (not math.isfinite(resolution) or resolution <= 0.
             or any(not math.isfinite(v) for p in (a, b) for v in p[:3])
-            or any(abs(p[2] - surface['z_reference']) > config.support_tol_m for p in (a, b))):
+            # tol=None 走几何容差；估计位姿相关的判定显式传 support_assoc_tol_m。
+            or any(abs(p[2] - surface['z_reference']) >
+                   (config.support_tol_m if tol is None else tol) for p in (a, b))):
         return False
     times = {0., 1.}
     if cells is not None:
@@ -515,10 +517,13 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
     tail_end = tuple(pose[i] + previous[i] * config.command_latency_bound_s for i in range(3))
     target_cells = rep.surface_cells(support) if target_supported else None
     tail_supported = (target_supported and predicted_target_supported
+                      # observed/pose 都是估计量 ⇒ 段判定用关联容差（几何判据不动）
                       and _support_contains_segment(support, map_value['resolution'], observed, pose,
-                                                    config, cells=target_cells)
+                                                    config, cells=target_cells,
+                                                    tol=config.support_assoc_tol_m)
                       and _support_contains_segment(support, map_value['resolution'], pose, tail_end,
-                                                    config, cells=target_cells))
+                                                    config, cells=target_cells,
+                                                    tol=config.support_assoc_tol_m))
     if planned_distance <= 1e-12:
         if now >= target[3]:
             if not target_supported:
