@@ -672,7 +672,13 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         steppable = (_steppable_surfaces(surfaces, current_sid, max_step, max_slope, config.radius_m)
                      if current_sid is not None else set())
         tol = config.support_tol_m
-        return not any(not (s['surface_id'] == current_sid and abs(point[2] - s['z_reference']) <= tol)
+        # ★"我站在哪张面上"由**关联结果**决定，不再用 support_tol_m 重判★（2026-11-29 实测）：
+        # 原来这里要求 |point.z - z_ref| <= 1e-6 才算"当前面"，而实测起点 z=-0.00076，
+        # 于是**地面自己被当成头顶的天花板**（z_ref - thickness - z < required_ceiling 成立），
+        # 报 E_LOCAL_CLEARANCE: start is below a low ceiling。
+        # 面归属已由 associate() 用 support_assoc_tol_m 判定过，这里再按几何容差重判属重复判定，
+        # 且容差口径不一致。只认 surface_id 身份；其它面的净空判据**一字未改**。
+        return not any(not (s['surface_id'] == current_sid)
                        and not (s['surface_id'] in steppable and _near_boundary(s, point, padding))
                        and inside(s, point, margin=-padding)
                        and point[2] + tol < s['z_reference']
