@@ -36,7 +36,9 @@ def main():
     min_move = float(rospy.get_param('~min_move_m', 0.05))
     min_turn = float(rospy.get_param('~min_turn_rad', 0.05))
 
-    pub = rospy.Publisher(out_topic, PoseStamped, queue_size=5)
+    # ★必须 latch★（2026-11-29 实测）：起点是**状态**不是流。第一次实测 published=1 但
+    # 全局仍 NOT_READY —— 因为那一条在全局订阅之前就发了，普通 publisher 之后订阅收不到。
+    pub = rospy.Publisher(out_topic, PoseStamped, queue_size=5, latch=True)
     status_pub = rospy.Publisher('~status', String, queue_size=5, latch=True)
     state = {'published': 0, 'held': 0, 'loc_ok': False, 'last_error': None}
     last = {'pose': None, 't': None, 'yaw': None}
