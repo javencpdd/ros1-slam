@@ -115,6 +115,11 @@ pkill -x bt_console 2>/dev/null || true
 # 上一轮残留的 `/v8/3d/map/map` 在 master 里挂着时，新起的 map 进程 init 即退出
 # （exit 1、连 READY 都不打），于是 /v8_support_map 无发布者、就绪判红、整组被清，
 # 表面上像"map 节点自己崩了"。这里按前缀把本轮要起的实例全清一遍。
+# ★HDL 栈残留也要清★（2026-11-29 实测）：/mgr（HDL 定位管理）会继续发 map→odom 与 /hdl_odom_raw，
+# 与 map_to_odom_compat 构成同一条边的双写，tf_chain_audit 直接判 duplicate_publisher。
+for _n in $(rosnode list 2>/dev/null | grep -E '^/mgr$|^/hdl_|^/globalmap' || true); do
+  rosnode kill "$_n" >/dev/null 2>&1 || true
+done
 for _n in $(rosnode list 2>/dev/null | grep -E '^/v8/3d|^/v8/bt|^/v8_global_|^/far_planner' || true); do
   rosnode kill "$_n" >/dev/null 2>&1 || true
 done
