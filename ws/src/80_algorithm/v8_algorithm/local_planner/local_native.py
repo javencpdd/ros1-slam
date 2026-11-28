@@ -433,8 +433,9 @@ def body_collision(map_value, a, b, obstacles, config, contacts=(None, None), co
         if (surface['surface_id'] in steppable and surface['surface_id'] != source
                 and _near_boundary(surface, b, config.radius_m + config.clearance_m)):
             continue
-        if source == target == surface['surface_id'] and all(
-                abs(p[2] - surface['z_reference']) <= SUPPORT_TOL_S for p in (a, b)):
+        if source == target == surface['surface_id']:
+            # 同 static_collision：面归属由关联结果决定，不再用 1e-6 重判脚下支撑面。
+            # 其它 surface_id 的板仍照常做扫掠碰撞，净空判据未放宽。
             continue
         top = surface['z_reference']
         if top <= min(a[2], b[2]) + SUPPORT_TOL_S:
@@ -770,6 +771,12 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                                         config.radius_m)
         for surface in map_value['surfaces']:
             if contact_transfer and surface['surface_id'] in (source, target):
+                continue
+            if surface['surface_id'] == source == target:
+                # ★脚下支撑面不是障碍物★（2026-11-29 实测）：面归属由 associate() 用
+                # support_assoc_tol_m 判定，这里再用 1e-6 几何容差重判"面是否在我脚下"，
+                # 0.1 mm 估计噪声就会让 m0 被当成头顶板 ⇒ A* 全候选被拒 E_LOCAL_NO_ROUTE。
+                # 与 safe_ceiling 的修复同构：只认 surface_id；其它面的净空/碰撞判据不动。
                 continue
             if (surface['surface_id'] in steppable and surface['surface_id'] != source
                     and _near_boundary(surface, b, required_ceiling)):
