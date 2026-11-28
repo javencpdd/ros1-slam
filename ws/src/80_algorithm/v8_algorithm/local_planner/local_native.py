@@ -710,6 +710,15 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
 
     first_sid, start_assoc = resolve(start, 'start')
     goal_sid, goal_assoc = resolve(goal, 'goal')
+    # ★轨迹从**规划接触点**起步，不是原始估计位姿★（2026-11-29 实测）：
+    # 实测 start z=-0.00076 时会报 E_LOCAL_CHECKER —— checker 的 z_tol 是几何容差 1e-6，
+    # 而轨迹首点直接沿用原始 start 的 z，差 0.76 mm 就判"不在支撑面上"。
+    # 起点已由 associate() 关联到 first_sid，其 z_reference 就是允许的接触高度；
+    # 只把 z 投影到该平面（xy 不动），原始估计位姿仍原样保存在 estimated_pose。
+    # 投影量受 support_assoc_tol_m 约束（默认 1e-6，M2 验收 0.01），不是任意平移。
+    estimated_pose = start
+    if start_assoc.get('valid'):
+        start = (start[0], start[1], surfaces[first_sid]['z_reference'])
     allowed = {}
     for sid, surface in surfaces.items():
         for edge in surface['edges']:
@@ -911,7 +920,7 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     contact_pose = (start[0], start[1], contact_z)
     first_pt = points[0][:3] if points else None
     return {'ok': True, 'reason': 'arrived' if _distance(points[-1], goal) <= config.goal_tolerance_m else 'horizon',
-            'estimated_pose': start,
+            'estimated_pose': estimated_pose,
             'support_association': {'start': start_assoc, 'goal': goal_assoc},
             'contact_pose': {'xyz': contact_pose,
                              'z_reference': contact_z,
