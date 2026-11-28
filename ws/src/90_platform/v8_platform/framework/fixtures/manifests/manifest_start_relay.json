@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "id": "v8.fw.start_relay",
+  "version": "0.1.0",
+  "roles": [
+    "odometry"
+  ],
+  "dimensions": 3,
+  "capability": {
+    "kinematics": "not_applicable",
+    "cancellation": "none",
+    "supports_dynamic_obstacles": false
+  },
+  "ownership": {
+    "tf_edges": [],
+    "command_topics": [],
+    "namespace": "/",
+    "stop": "process_group_signal"
+  },
+  "launch": {
+    "kind": "node",
+    "package": "v8_platform",
+    "type": "run_start_relay.py"
+  },
+  "ports": {
+    "inputs": [
+      {
+        "name": "pose",
+        "topic": "/v8/local/pose",
+        "type": "geometry_msgs/PoseStamped",
+        "required": false
+      },
+      {
+        "name": "localization",
+        "topic": "/v8/local/localization_ok",
+        "type": "std_msgs/Bool",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "name": "start",
+        "topic": "/v8/3d/global/start",
+        "type": "geometry_msgs/PoseStamped"
+      },
+      {
+        "name": "status",
+        "topic": "/v8/3d/start_relay/status",
+        "type": "std_msgs/String"
+      }
+    ]
+  },
+  "evidence": {
+    "level": "declared",
+    "reports": []
+  },
+  "execution": {
+    "modes": [
+      "simulation"
+    ],
+    "robot_id": null,
+    "selectors": []
+  }
+}

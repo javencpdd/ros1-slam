@@ -40,6 +40,15 @@ instances:
       map_json: data/maps/generated/v8_m1_hdl_v1.json
       map_topic: /v8_support_map
       status_topic: /v8_map_status
+  - id: start_relay
+    component: v8.fw.start_relay
+    namespace: /v8/3d/start_relay
+    params:
+      # 起点来自**当前估计位姿**，替代 operator 手工给点（2026-11-29）：
+      # 裸图夹具不提供 global.start，Support 全局会永远 E_PLAN_NOT_READY。
+      pose_topic: /v8/local/pose
+      localization_topic: /v8/local/localization_ok
+      start_topic: /v8/3d/global/start
   - id: global
     component: v8.fw.global3d_topic
     namespace: /v8/3d/global

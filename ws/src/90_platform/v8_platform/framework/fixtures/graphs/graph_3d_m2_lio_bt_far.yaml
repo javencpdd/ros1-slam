@@ -42,6 +42,15 @@ instances:
       map_json: data/maps/generated/v8_m1_hdl_v1.json
       map_topic: /v8_support_map
       status_topic: /v8_map_status
+  - id: start_relay
+    component: v8.fw.start_relay
+    namespace: /v8/3d/start_relay
+    params:
+      # 起点来自**当前估计位姿**，替代 operator 手工给点（2026-11-29）：
+      # 裸图夹具不提供 global.start，Support 全局会永远 E_PLAN_NOT_READY。
+      pose_topic: /v8/local/pose
+      localization_topic: /v8/local/localization_ok
+      start_topic: /v8/3d/global/start
   - id: global
     # ★唯一的区别★：全局后端从 support（global3d_topic）换成 FAR（include 型，不吃 remap）。
     # 因此下面这些话题既是 manifest 端口缺省值、也是 far_stack.launch 的 arg 实参，
