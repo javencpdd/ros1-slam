@@ -129,7 +129,7 @@ instances:
   - id: local
     component: v8.fw.local_native
     namespace: /v8/3d/local
-    config: ../configs/local_native_app_mapped.yaml
+    config: ../configs/local_native_app_mapped_m2.yaml
     params:
       cancel_topic: /v8/local/cancel
       cancel_ack_topic: /v8/local/cancel_ack
