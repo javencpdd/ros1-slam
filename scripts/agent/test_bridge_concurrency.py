@@ -129,8 +129,8 @@ def main():
            "赢家拿到代次=1", wins[0][1][:200] if wins else "")
         losers = [r for r in results if r[0] != 0]
         # 陈旧快照（epoch 脱节）也是合法的并发拒绝：说明守卫挡住了旧 epoch 写入。
-        ok(all(("双持" in r[1]) or ("scope" in r[1]) or ("epoch" in r[1])
-               for r in losers),
+        ok(all(("双持" in r[1]) or ("单战线" in r[1]) or ("scope" in r[1])
+               or ("epoch" in r[1]) for r in losers),
            "败者均被闸门拒绝（非崩溃）", str([r[1][:120] for r in losers]))
 
         # 拒绝前后状态语义：epoch 单调、state 仍可解析、卡主唯一
@@ -145,16 +145,27 @@ def main():
         # 赢家的 session 字段是完整 key（agent@session），--session 只收原始 session id
         winner_session = t["session"].split("@", 1)[1] if "@" in t["session"] else t["session"]
 
-        # 注入有效性：让同一会话再抢别的卡应被拒（同会话单卡）
+        # 单战线：同会话再抢别的卡应被拒（一人一卡，换卡要先释放）
         other = new_card(root, "OtherCard", "note")
         rc, out, err = cli(root, "claim", other, "--as", "workbuddy",
                            "--session", winner_session)
         ok(rc == 1 and "已持有" in out + err,
            "同会话再认领第二卡被拒", out + err)
 
-        # 反控：无竞争的另一会话认领不相交 scope 的卡必须成功
+        # 反控：持有者释放后，另一会话认领不相交 scope 的卡必须成功
+        rc, out, err = cli(root, "handoff", tid, "--to", "human", "--summary", "让位",
+                           "--as", "workbuddy", "--session", winner_session,
+                           "--generation", "1")
+        ok(rc == 0, "赢家能正常 handoff 释放施工权", out + err)
         rc, out, err = cli(root, "claim", other, "--as", "workbuddy", "--session", "fresh")
-        ok(rc == 0, "反控：无冲突的新会话可认领", out + err)
+        ok(rc == 0, "反控：释放后新会话可认领", out + err)
+        # 交还回去，后面的并发 note 用例仍以原会话为持有者
+        rc, out, err = cli(root, "handoff", other, "--to", "human", "--summary", "交还",
+                           "--as", "workbuddy", "--session", "fresh", "--generation", "1")
+        ok(rc == 0, "新会话也能 handoff 释放", out + err)
+        rc, out, err = cli(root, "claim", tid, "--as", "workbuddy",
+                           "--session", winner_session)
+        ok(rc == 0 and "generation=2" in out, "原会话重新认领，代次涨到 2", out + err)
 
         # 并发读写：多进程同时 note 同一卡，代次闸门应只放过一个
         barrier = multiprocessing.Barrier(3)
@@ -164,7 +175,7 @@ def main():
             barrier.wait()
             rc, out, err = cli(root, "note", tid, "并发笔记%d" % i,
                                "--as", "workbuddy", "--session", winner_session,
-                               "--generation", "1")
+                               "--generation", "2")
             q.put((rc, out + err))
 
         ps = [multiprocessing.Process(target=note_worker, args=(i,)) for i in range(3)]
@@ -188,9 +199,9 @@ def main():
            str([(r[0], r[1][:120]) for r in nres]))
         rc, out, err = cli(root, "note", tid, "旧代次回写",
                            "--as", "workbuddy", "--session", winner_session,
-                           "--generation", "0")
+                           "--generation", "1")
         ok(rc == 1 and "代次不符" in out + err,
-           "旧代次（0）回写被拒", out + err)
+           "旧代次（1）回写被拒", out + err)
         with open(state_path, encoding="utf-8") as f:
             after = json.load(f)
         ok(after["epoch"] >= st["epoch"], "并发后 epoch 不回退",

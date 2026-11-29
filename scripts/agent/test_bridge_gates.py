@@ -97,7 +97,7 @@ def main():
         ok("警告" not in err, "A9 带全参数时不应打警告", "err=%r" % err)
 
         # ---------------- C：claim 拒绝空目标，补齐后放行（反控）
-        rc, out, err = run(root, "claim", tid_empty, "--as", "workbuddy")
+        rc, out, err = run(root, "claim", tid_empty, "--as", "workbuddy", "--session", "s1")
         ok(rc != 0, "C1 空目标卡 claim 应失败", "rc=%d" % rc)
         ok("拒绝认领" in err, "C2 失败原因应写明拒绝认领", "err=%r" % err)
         ok("bridge.py goal" in err, "C3 失败信息里应给出补救命令", "err=%r" % err)
@@ -116,8 +116,19 @@ def main():
         ok(PLACEHOLDER_GOAL not in body, "C8 补目标后占位符应消失")
         ok("- [ ] 可核一条" in section(body, "## 验收标准"), "C9 补的验收项应落进正文")
 
-        rc, out, err = run(root, "claim", tid_empty, "--as", "workbuddy")
+        rc, out, err = run(root, "claim", tid_empty, "--as", "workbuddy", "--session", "s1")
         ok(rc == 0, "C10 反控：补齐目标后 claim 必须放行", "rc=%d err=%r" % (rc, err))
+
+        # C11/C12 单战线：同一会话重复认领幂等，换卡必须先释放
+        rc, out, err = run(root, "claim", tid_empty, "--as", "workbuddy", "--session", "s1")
+        ok(rc == 0 and "幂等" in out, "C11 同会话重复 claim 同一卡应幂等放行", out + err)
+        rc, out, err = run(root, "claim", tid_full, "--as", "workbuddy", "--session", "s1")
+        ok(rc != 0 and "要换卡先" in out + err, "C12 同会话换卡应被拒", out + err)
+
+        # 释放施工权，后续 D 组要认领别的卡
+        rc, out, err = run(root, "handoff", tid_empty, "--to", "human", "--summary", "C组收尾",
+                           "--as", "workbuddy", "--session", "s1", "--generation", "1")
+        ok(rc == 0, "C13 claim 后必须能 handoff 释放施工权", "rc=%d err=%r" % (rc, err))
 
         # ---------------- B：check 报出空目标/空验收，不误报已填的
         rc, out, err = run(root, "new", "又一张空卡", "--as", "human", "--scope", "scripts")
@@ -130,6 +141,8 @@ def main():
         ok("历史积压" in out, "B5 应对历史空目标卡给一行汇总而不刷屏", "out=%r" % out)
 
         # ---------------- D：done 必须给真证据
+        rc, out, err = run(root, "claim", tid_full, "--as", "workbuddy", "--session", "d1")
+        ok(rc == 0, "D0 done 前必须先认领（单战线：无持有者不得写）", out + err)
         rc, out, err = run(root, "done", tid_full)
         ok(rc != 0, "D1 无证据 done 应失败", "rc=%d" % rc)
         ok("必须给出证据" in err, "D2 失败原因应写明要证据", "err=%r" % err)
@@ -142,6 +155,7 @@ def main():
         with open(real, "w", encoding="utf-8") as f:
             f.write("evidence\n")
         rc, out, err = run(root, "done", tid_full, "--summary", "做完了",
+                           "--as", "workbuddy", "--session", "d1", "--generation", "1",
                            "--evidence", "note/证据.md")
         ok(rc == 0, "D5 反控：给了真实证据必须放行", "rc=%d err=%r" % (rc, err))
         body = card(root, tid_full)
@@ -182,7 +196,7 @@ def main():
            "E1 目标只写在正文的老卡不应被判空（假红）", "out=%r" % out)
         ok("`%s` 没有验收标准" % tid_legacy not in out,
            "E2 验收只写在正文的老卡不应被判空（假红）")
-        rc, out, err = run(root, "claim", tid_legacy, "--as", "workbuddy")
+        rc, out, err = run(root, "claim", tid_legacy, "--as", "workbuddy", "--session", "e1")
         ok(rc == 0, "E3 正文有目标的老卡应能正常 claim", "rc=%d err=%r" % (rc, err))
 
     finally:
@@ -231,6 +245,16 @@ def main():
         ok("强制阅读顺序" not in out and "HANDOFF.md" not in out,
            "resume 不再强制读全局 HANDOFF", out[:300])
         ok("前置" in out and "plan_id" in out, "resume 吐前置与 plan_id", out[:400])
+
+        # resume 只吐「本会话持有」的卡；别人持有时明确说明并停手
+        rc, out, err = run(root2, "resume", "--as", "workbuddy", "--session", "f9")
+        ok("施工权不在你手上" in out, "resume 对非持有者应明确停手", out[:400])
+        ok("可认领候选" not in out, "有人持有时不应再列可领候选", out[:400])
+
+        # 释放施工权，--next 才有机会走到"无合格卡"
+        rc, out, err = run(root2, "handoff", post, "--to", "human", "--summary", "F组收尾",
+                           "--as", "workbuddy", "--session", "f3", "--generation", "1")
+        ok(rc == 0, "F 认领后 handoff 释放施工权", out + err)
 
         # claim --next：原子挑选合格卡，且与 ID 互斥
         rc, out, err = run(root2, "claim", post, "--next", "--as", "workbuddy", "--session", "f4")

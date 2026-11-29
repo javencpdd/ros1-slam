@@ -77,8 +77,25 @@ class CrosshostCLI(unittest.TestCase):
 
     def cli(self, root, *args, expected=0, extra=None, shim=False):
         script = root / ('.ai/bridge.py' if shim else 'scripts/agent/bridge.py')
+        # 2026-11-30 单战线收口：写入口必须带 --session，且 note/handoff/done 要带
+        # 持有代次。跨机协议本身没变，这里是夹具补齐调用姿势，不改 crosshost.py。
+        argv = [str(x) for x in args]
+        if argv and argv[0] in ('claim', 'note', 'handoff', 'done', 'goal'):
+            holder = {}
+            try:
+                holder = json.loads((root / '.ai/state.json').read_text()).get('holder') or {}
+            except Exception:
+                holder = {}
+            if '--session' not in argv:
+                argv += ['--session', 'cli']
+            if argv[0] in ('note', 'handoff', 'done'):
+                if '--as' not in argv and holder.get('agent'):
+                    # 默认身份已被禁用；未指定时按当前持有者身份续写
+                    argv += ['--as', holder['agent']]
+                if '--generation' not in argv:
+                    argv += ['--generation', str(int(holder.get('generation') or 1))]
         # Deliberately omit -B: inspect/reject must not create module caches.
-        return run([sys.executable, script, '--root', root, *args], expected, extra)
+        return run([sys.executable, script, '--root', root, *argv], expected, extra)
 
     def task(self, root=None, title='selected', scope='src/'):
         root = root or self.a
@@ -146,8 +163,15 @@ class CrosshostCLI(unittest.TestCase):
         self.assertEqual(state(self.a)['tasks'][tid]['status'], 'done')
 
     def test_whole_handoff_and_no_other_task_or_dirty_file(self):
-        tid = self.task(); other = self.cli(self.a, 'new', 'PRIVATE OTHER CARD', '--as', 'codex', '--scope', 'outside.txt').stdout.strip()
-        self.cli(self.a, 'note', other, 'PRIVATE OTHER NOTE', '--as', 'codex')
+        # 单战线：一次只能持一张卡，所以先在自己的卡上留字，释放后再认领待移交的卡。
+        other = self.cli(self.a, 'new', 'PRIVATE OTHER CARD', '--as', 'codex', '--scope', 'outside.txt',
+                         '--goal', 'other card', '--accept', 'other done').stdout.strip()
+        self.cli(self.a, 'claim', other, '--as', 'codex', '--session', 'other')
+        self.cli(self.a, 'note', other, 'PRIVATE OTHER NOTE', '--as', 'codex', '--session', 'other',
+                 '--generation', '1')
+        self.cli(self.a, 'handoff', other, '--to', 'human', '--summary', 'parking',
+                 '--as', 'codex', '--session', 'other', '--generation', '1')
+        tid = self.task()
         (self.a / 'outside.txt').write_text('PRIVATE DIRTY FILE\n')
         self.export(tid)
         source = state(self.a)

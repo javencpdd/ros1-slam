@@ -535,7 +535,10 @@ def cmd_export(bridge, args):
                                 outgoing_transfer={'package_id': core['package_id'], 'core_sha256': payload['core_sha256'],
                                                    'destination': core['destination'], 'hop': core['hop']})
                     st.setdefault('transfers', {}).setdefault('outgoing', {})[core['package_id']] = copy.deepcopy(task['outgoing_transfer'])
-                    st['current_task'] = None; bridge.bump(st)
+                    st['current_task'] = None
+                    # 转出即交还施工权：源端已被 fence，持有记录不能继续指向 transferred 卡
+                    bridge.release_holder(st, args.id)
+                    bridge.bump(st)
                     bridge.append_to_card(args.id, bridge.SECTION_HANDOFF, bridge.ts() + ' · 跨主机移交',
                                           'package=' + core['package_id'] + '\n源端已隔离，目标只接续任务，不获得额外设备许可。\n' + args.summary)
                     bridge.refresh_card_meta(task); bridge.commit(st, '跨主机导出 ' + args.id + ' -> ' + core['destination']['host_id'])

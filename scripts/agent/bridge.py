@@ -36,6 +36,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 
@@ -80,7 +81,7 @@ PLACEHOLDER_GOAL   = "一句话说清要交付什么"
 PLACEHOLDER_ACCEPT = "- [ ]"
 
 
-# ---------------------------------------------------------------- 会话与隔离（2026-11-29 多战线改造）
+# ---------------------------------------------------------------- 会话与施工权（2026-11-30 单战线收口）
 
 def session_key(agent, session):
     """会话身份 = agent@session_id。
@@ -91,6 +92,52 @@ def session_key(agent, session):
     if not session:
         return None
     return "%s@%s" % (agent or "unknown", session)
+
+
+def get_holder(st):
+    """全局施工权记录（单战线）：同一时刻全项目只有一个有效持有者。
+
+    记录形如 {key, agent, session, task, role, generation, host, workspace, since}。
+    `key` 即 agent@session，是判断「是不是你」的唯一依据；任务归属 owner 是责任
+    归属，不等同施工权（设计文档 §2）。
+    """
+    h = st.get("holder")
+    return h if isinstance(h, dict) and h.get("key") else None
+
+
+def holder_brief(h):
+    if not h:
+        return "（无）"
+    return "`%s` 持有 `%s`（代次 %s，host=%s，自 %s）" % (
+        h.get("key"), h.get("task"), h.get("generation"),
+        h.get("host") or "-", h.get("since") or "-")
+
+
+def acquire_holder(st, key, agent, session, task, generation, role="build"):
+    """写入全局持有记录。调用方必须已在锁内并已确认无人持有。"""
+    st["holder"] = {
+        "key": key,
+        "agent": agent,
+        "session": session,
+        "task": task,
+        "role": role,
+        "generation": int(generation),
+        "host": socket.gethostname(),
+        "workspace": os.path.realpath(ROOT),
+        "since": ts(),
+    }
+    return st["holder"]
+
+
+def release_holder(st, tid=None):
+    """释放全局持有记录；给了 tid 则只在持有者确实是该任务时释放。"""
+    h = get_holder(st)
+    if not h:
+        return None
+    if tid is not None and h.get("task") != tid:
+        return None
+    st["holder"] = None
+    return h
 
 
 def normalize_scope(items, for_write=False):
@@ -357,7 +404,7 @@ def render(st):
         "> **本文件由 bridge.py 自动生成，请勿手改。**",
         "> 改状态请跑：`python3 .ai/bridge.py claim|note|handoff|done <ID>`",
         "> 当前 epoch：`%d`（每次状态迁移 +1，读到比这小的说明快照过期）" % st["epoch"],
-        "> 多战线：`*` = 最后活动任务；按会话认领用 `--session`，各自游标见 `python3 .ai/bridge.py json` 的 cursors。",
+        "> 单战线：全项目同一时刻只有一个会话持有施工权；`*` = 最后活动任务（兼容视图）。",
         "",
         "| | ID | 状态 | 负责人 | 标题 | 更新于 |",
         "|---|---|---|---|---|---|",
@@ -371,7 +418,7 @@ def render(st):
         ))
     lines += [
         "",
-        "图例：`*` = 最后活动任务（兼容视图）。允许多战线并行，隔离由 scope 交集机械检查保证。",
+        "图例：`*` = 最后活动任务（兼容视图）。单战线：同时在办最多一张卡。",
         "",
         "## 未闭合任务明细",
         "",
@@ -397,8 +444,8 @@ def render(st):
     h = [
         "# 交接卡 · HANDOFF",
         "",
-        "> **本文件由 bridge.py 自动生成，请勿手改。它是「最后活动战线」的视图；"
-        "多会话并行时各会话游标见 `python3 .ai/bridge.py json` 的 cursors 字段。**",
+        "> **本文件由 bridge.py 自动生成，请勿手改。它是「当前施工权」的视图；"
+        "全局持有者见 `python3 .ai/bridge.py json` 的 holder 字段。**",
         "",
         "**epoch: `%d`**　最后更新：%s" % (st["epoch"], ts()),
         "",
@@ -534,8 +581,10 @@ def _init_state(args):
         "created_at": ts(),
         "updated_at": ts(),
         "current_task": None,
-        # 多战线游标：{session_key: {"task": tid, "epoch": n, "at": ts}}
-        # session_key = agent@session_id（显式 --session），未带 session 的老调用仍走 current_task。
+        # 全局施工权：同一时刻全项目只有一个持有者（单战线）。
+        "holder": None,
+        # 兼容视图：{session_key: {"task": tid, "epoch": n, "at": ts}}
+        # ★不参与授权★ —— 仅供旧调用方读取与受控迁移；授权只看 holder。
         "cursors": {},
         "counters": {},
         "tasks": {},
@@ -801,27 +850,39 @@ def _requested_generation(args):
 
 
 def require_holder(st, t, args, need_generation=True):
-    """统一写权限入口（BR-01）：终态/多会话缺 session/非 owner/旧代次一律拒绝。
+    """统一写权限入口（单战线）：只认全局持有者本人 + 同一张卡 + 同一代次。
 
-    历史单会话卡（无 session 字段）走 legacy 兼容：不强制代次，owner 仍须匹配
-    （--as 缺省 unknown 的老调用对无主卡放行）。
+    设计文档 §2：任务 owner 是责任归属，施工权在 state.json 的全局 holder 上；
+    他人持有（哪怕是别的任务）一律拒绝。老状态若只有 t["session"] 而没有 holder，
+    在这一步按任务归属做一次性受控迁移，之后一切都走 holder。
     """
-    key = session_key(args.as_agent, getattr(args, "session", None))
-    holder = t.get("session")
     if t["status"] in TERMINAL_STATUS or t.get("outgoing_transfer"):
         die("任务 `%s` 已终态（%s），拒绝写入" % (t["id"], t["status"]))
-    if holder:
-        if key is None:
-            die("多会话任务必须带 --session 写入，禁止退回全局游标")
-        if holder != key:
-            die("非 owner 写入：持有=%s 请求=%s" % (holder, key))
-        if need_generation:
-            want = _requested_generation(args)
-            if want is None:
-                die("多会话任务写入必须带 --generation（或 AI_BRIDGE_GENERATION）")
-            cur = int(t.get("generation", 0))
-            if want != cur:
-                die("代次不符：任务=%d 请求=%d（旧代次操作已拒绝）" % (cur, want))
+    key = session_key(args.as_agent, getattr(args, "session", None))
+    h = get_holder(st)
+    if h is None:
+        legacy = t.get("session")
+        if legacy and key and legacy == key:
+            h = acquire_holder(st, key, args.as_agent,
+                               getattr(args, "session", None), t["id"],
+                               int(t.get("generation", 0)))
+        else:
+            die("当前无人持有施工权（全项目同一时刻只允许一个会话施工）；"
+                "先 claim `%s`。" % t["id"])
+    if h.get("key") != key:
+        die("非持有者写入：%s；请求=%s。先让持有者 handoff/done 释放。"
+            % (holder_brief(h), key or "（无会话）"))
+    if h.get("task") != t["id"]:
+        die("你持有的是 `%s`，不是 `%s`；单战线下一人一卡。"
+            % (h.get("task"), t["id"]))
+    if need_generation:
+        want = _requested_generation(args)
+        if want is None:
+            die("写入必须带 --generation（或 AI_BRIDGE_GENERATION）——"
+                "沿用 claim 返回的代次，别自己猜。")
+        cur = int(h.get("generation", 0))
+        if want != cur:
+            die("代次不符：持有代次=%d 请求=%d（旧代次操作已拒绝）" % (cur, want))
     return key
 
 
@@ -923,7 +984,6 @@ def _read_card_section(tid, heading, limit=600):
 
 def _pick_next(st, args):
     """claim --next：按创建顺序原子挑第一张合格卡（BR-02）。不新建、不导入工作包。"""
-    key = session_key(args.as_agent, getattr(args, "session", None))
     for t in sorted(st["tasks"].values(), key=lambda x: (x.get("created_at", ""), x["id"])):
         if t["status"] != "todo":
             continue
@@ -935,19 +995,9 @@ def _pick_next(st, args):
             check_dependencies(st, t)
         except SystemExit:
             continue
-        taken = False
-        for other in st["tasks"].values():
-            if other["status"] == "in_progress" and scope_overlap(t["scope"], other.get("scope")):
-                taken = True
-                break
-        if not taken and key and any(
-                o["status"] == "in_progress" and o.get("session") == key
-                for o in st["tasks"].values()):
-            taken = True
-        if not taken:
-            return t["id"]
-    die("没有合格的可认领任务（需目标/验收/scope 齐全、依赖满足、scope 不相交）。"
-        "不会自动新建任务。")
+        # 单战线：能进到这里说明当前无人持有施工权，不必再判 scope 冲突。
+        return t["id"]
+    die("没有合格的可认领任务（需目标/验收/scope 齐全、依赖满足）。不会自动新建任务。")
 
 
 def cmd_claim(args):
@@ -957,6 +1007,25 @@ def cmd_claim(args):
         die("请给任务ID，或使用 --next 让工具原子挑选合格卡。")
     with Lock():
         st = load_state()
+        key = session_key(args.as_agent, getattr(args, "session", None))
+        if key is None:
+            die("claim 必须带 --session <本会话自选的稳定ID>（身份=agent@session）。\n"
+                "  工具不替你猜会话：猜出来的身份一旦被别的进程复用，授权就会串台。\n"
+                "  例：python3 .ai/bridge.py claim T-xxx --as %s --session s1" % args.as_agent)
+        # ★硬闸门0：施工权预检★ 单战线——他人持有则任何卡都不许领，先于挑卡报错，
+        # 免得 --next 先挑一张再被拒，看起来像"挑到了但不给你"。
+        h = get_holder(st)
+        if h:
+            if h.get("key") == key:
+                # 同会话同任务重复 claim = 幂等；同会话换卡 = 必须先释放。
+                if getattr(args, "next", False) or h.get("task") == args.id:
+                    print("already held %s -> %s generation=%d（重复 claim 幂等）"
+                          % (h.get("task"), args.as_agent, int(h.get("generation", 0))))
+                    return
+                die("你已持有 `%s`，要换卡先 handoff 或 done 释放（单战线一人一卡）。"
+                    % h.get("task"))
+            die("单战线：%s，拒绝认领。先让持有者 handoff/done 释放施工权。"
+                % holder_brief(h))
         if getattr(args, "next", False):
             args.id = _pick_next(st, args)
         t = get_task(st, args.id, for_write=True)
@@ -967,43 +1036,17 @@ def cmd_claim(args):
                 "--accept \"<可执行的验收项>\" --as %s\n"
                 "  先看卡：%s" % (args.id, args.id, args.as_agent,
                                   os.path.join(TASKS_DIR, "%s.md" % args.id)))
-        key = session_key(args.as_agent, getattr(args, "session", None))
         # ★硬闸门1：施工必须有显式 scope（规范化+非法路径+软链）★
         scope = normalize_scope(t.get("scope"), for_write=True)
         check_scope_symlinks(scope)
-        # ★硬闸门2：同一任务不得被两个会话同时持有★
-        holder = t.get("session")
-        if t["status"] == "in_progress" and holder and holder != key:
-            die("任务 `%s` 已由会话 `%s` 持有（当前请求 `%s`）—— 先 handoff 再接手，禁止双持。"
-                % (args.id, holder, key or "global"))
-        # ★硬闸门3：同一会话不得同时持有两张卡★
-        if key:
-            for other in st["tasks"].values():
-                if other["id"] != args.id and other["status"] == "in_progress" \
-                        and other.get("session") == key:
-                    die("会话 `%s` 已持有 `%s`，拒绝再认领 `%s`（每会话最多一卡）。"
-                        % (key, other["id"], args.id))
-            old = (st.get("cursors") or {}).get(key)
-            old_tid = old.get("task") if isinstance(old, dict) else old
-            if old_tid and old_tid != args.id:
-                cur = st["tasks"].get(old_tid)
-                if cur and cur["status"] == "in_progress" and cur.get("session") != key:
-                    die("游标 `%s` 指向 `%s`（持有=%s），与真实 owner 不一致，拒绝认领。"
-                        % (key, old_tid, cur.get("session")))
-        # ★硬闸门4：scope 交集不得与活跃任务重叠★
-        for other in st["tasks"].values():
-            if other["id"] == args.id or other["status"] != "in_progress":
-                continue
-            if scope_overlap(scope, other.get("scope")):
-                die("scope 冲突：`%s` 的 scope %s 与活跃任务 `%s` 的 %s 相交 —— "
-                    "拒绝认领；改任务卡 scope 或先 handoff 对方。"
-                    % (args.id, scope, other["id"], other.get("scope")))
-        # ★硬闸门5：前置依赖必须完成（BR-02）★
+        # ★硬闸门2：状态里若残留别的 in_progress（旧数据），先人工对账★
+        stale = [x["id"] for x in st["tasks"].values()
+                 if x["status"] == "in_progress" and x["id"] != args.id]
+        if stale:
+            die("状态里有残留 in_progress 任务 %s 但无全局持有者 —— 账本自相矛盾，"
+                "先 `check` 对账再认领（不自动选赢家）。" % ", ".join(sorted(stale)))
+        # ★硬闸门3：前置依赖必须完成（BR-02）★
         check_dependencies(st, t)
-        other_open = [x["id"] for x in st["tasks"].values()
-                      if x["status"] == "in_progress" and x["id"] != args.id]
-        if other_open:
-            print("提示：另有 in_progress 任务 %s（scope 不相交，允许并行）。" % ", ".join(other_open))
         t["owner"] = args.as_agent
         t["session"] = key
         t["status"] = "in_progress"
@@ -1011,10 +1054,12 @@ def cmd_claim(args):
         t["updated_at"] = ts()
         st["current_task"] = args.id          # 兼容视图：最后活动任务
         bump(st)
-        if key:
-            st.setdefault("cursors", {})[key] = {
-                "task": args.id, "generation": t["generation"],
-                "epoch": st["epoch"], "at": ts()}
+        acquire_holder(st, key, args.as_agent, getattr(args, "session", None),
+                       args.id, t["generation"])
+        # 兼容视图：老调用方仍可读 cursors，但它已经不再参与任何授权判断。
+        st.setdefault("cursors", {})[key] = {
+            "task": args.id, "generation": t["generation"],
+            "epoch": st["epoch"], "at": ts()}
         append_to_card(args.id, SECTION_NOTES, "%s · %s 认领" % (ts(), args.as_agent),
                        "开始接手本任务。代次=%d。\n\n%s"
                        % (t["generation"], args.summary or "（无备注）"))
@@ -1073,10 +1118,11 @@ def cmd_handoff(args):
         t["updated_at"] = ts()
         t["latest_handoff"] = summary
         # ★按任务的实际持有会话释放★，不靠调用方再报一次 --as/--session：
-        # 交接方常常不写 --as（默认 unknown），靠请求身份释放会漏删游标，旧会话 resume 拿到死卡。
+        # 交接方常常不写 --as（默认 unknown），靠请求身份释放会漏删记录，旧会话 resume 拿到死卡。
         holder = t.get("session")
         t["session"] = None                 # 交接即释放持有权
         st["current_task"] = args.id
+        release_holder(st, args.id)         # 全局施工权一并交还
         if holder:
             (st.get("cursors") or {}).pop(holder, None)
         bump(st)
@@ -1114,6 +1160,7 @@ def cmd_done(args):
                     if (v.get("task") if isinstance(v, dict) else v) == args.id]
         for k in released:
             st["cursors"].pop(k, None)
+        release_holder(st, args.id)         # done 同时交还全局施工权
         bump(st)
         if st.get("current_task") == args.id:
             # 自动顶替一个还没做完的
@@ -1130,6 +1177,7 @@ def cmd_status(args):
     st = load_state()
     print("epoch=%s  current=%s  cursors=%d"
           % (st["epoch"], st.get("current_task") or "-", len(st.get("cursors") or {})))
+    print("施工权：%s" % holder_brief(get_holder(st)))
     print("%-16s %-12s %-24s %-5s %s" % ("ID", "STATUS", "SESSION", "GEN", "TITLE"))
     print("-" * 90)
     for t in sorted(st["tasks"].values(), key=lambda x: x["id"]):
@@ -1158,29 +1206,41 @@ def cmd_check(args):
     if cur and cur not in st["tasks"]:
         problems.append("current_task `%s` 不在任务表里" % cur)
     inprog = [t for t in st["tasks"].values() if t["status"] == "in_progress"]
-    # ★多战线改造★：多个 in_progress 本身合法，只有 scope 相交才是硬错误。
-    for i, a in enumerate(inprog):
-        for b in inprog[i + 1:]:
-            if scope_overlap(a.get("scope"), b.get("scope")):
-                problems.append("scope 相交：`%s`(%s) 与 `%s`(%s) 不可同时 in_progress"
-                                % (a["id"], a.get("scope"), b["id"], b.get("scope")))
-    held = {}
-    for t in inprog:
-        s = t.get("session")
-        if s and s in held:
-            problems.append("会话 `%s` 同时持有 `%s` 与 `%s`" % (s, held[s], t["id"]))
-        if s:
-            held[s] = t["id"]
+    # ★单战线★：同时在办超过一张即账本自相矛盾。
+    if len(inprog) > 1:
+        problems.append("单战线下有 %d 张 in_progress（%s）—— 只允许一张"
+                        % (len(inprog), ", ".join(sorted(t["id"] for t in inprog))))
+    h = get_holder(st)
+    if h:
+        ht = st["tasks"].get(h.get("task") or "")
+        if not ht:
+            problems.append("全局持有者指向不存在的任务 `%s`" % h.get("task"))
+        else:
+            if ht["status"] != "in_progress":
+                problems.append("全局持有者的任务 `%s` 状态是 %s，不是 in_progress"
+                                % (ht["id"], ht["status"]))
+            if ht.get("session") != h.get("key"):
+                problems.append("全局持有者 `%s` 与任务归属 `%s` 不一致"
+                                % (h.get("key"), ht.get("session")))
+            if int(ht.get("generation", 0)) != int(h.get("generation", -1)):
+                problems.append("代次不一致：持有者 %s，任务 %s"
+                                % (h.get("generation"), ht.get("generation")))
+            if h.get("workspace") and h["workspace"] != os.path.realpath(ROOT):
+                problems.append("持有者记录的规范工作区 %s 与当前根 %s 不符"
+                                % (h.get("workspace"), os.path.realpath(ROOT)))
+    elif inprog:
+        problems.append("有 in_progress 任务但没有全局持有者 —— 状态不自洽，先对账")
     for key, entry in (st.get("cursors") or {}).items():
         tid = entry.get("task") if isinstance(entry, dict) else entry
         t = st["tasks"].get(tid)
         if not t:
-            problems.append("游标 `%s` 指向不存在的任务 `%s`" % (key, tid))
+            warnings.append("兼容游标 `%s` 指向不存在的任务 `%s`（仅提示，不参与授权）"
+                            % (key, tid))
         elif t["status"] not in OPEN_STATUS:
-            warnings.append("游标 `%s` 指向已闭合任务 `%s`（%s），resume 会跳过"
+            warnings.append("兼容游标 `%s` 指向已闭合任务 `%s`（%s），resume 会跳过"
                             % (key, tid, t["status"]))
         elif t.get("session") and t.get("session") != key:
-            problems.append("游标 `%s` 指向 `%s` 但持有者是 `%s` —— 账本不一致"
+            warnings.append("兼容游标 `%s` 指向 `%s`，实际持有者是 `%s`（游标已不参与授权）"
                             % (key, tid, t.get("session")))
     for t in st["tasks"].values():
         fp = os.path.join(AI_DIR, t.get("file", ""))
@@ -1225,26 +1285,30 @@ def cmd_resume(args):
     st = load_state()
     who = args.as_agent or "unknown"
     key = session_key(who, getattr(args, "session", None))
+    h = get_holder(st)
     cur = None
-    if key:
-        entry = (st.get("cursors") or {}).get(key)
-        tid = entry.get("task") if isinstance(entry, dict) else entry
-        cur = st["tasks"].get(tid) if tid else None
+    if h and key and h.get("key") == key:
+        cur = st["tasks"].get(h.get("task") or "")
         if cur and cur["status"] not in OPEN_STATUS:
-            cur = None                      # 已交接/完成，游标失效，别吐旧卡
-    if cur is None:
-        # ★显式 --session 时严禁回退全局游标★：否则交接/完成后旧会话仍拿到已释放的卡。
-        # 只有未传 session 的老调用方才走 current_task 兼容路径。
-        if key is None:
-            cur = st["tasks"].get(st.get("current_task") or "")
+            cur = None                      # 已交接/完成，别吐旧卡
+    elif h is None and key is None:
+        # 老调用兼容：无 --session 且无人持有时，只读回退到 current_task
+        cur = st["tasks"].get(st.get("current_task") or "")
     out = []
     out.append("=" * 72)
     out.append("RESUME PACKET · epoch=%d · 生成于 %s · 请求方=%s%s"
                % (st["epoch"], ts(), who, (" · 会话=%s" % key) if key else ""))
     out.append("=" * 72)
     if not cur:
+        if h:
+            out.append("施工权不在你手上：%s。" % holder_brief(h))
+            out.append("单战线：同一时刻全项目只允许一个会话施工。你现在只能只读查看；"
+                       "要接手，先等对方 handoff/done 释放，再 claim。")
+            out.append("想了解进度：`python3 .ai/bridge.py status`")
+            print("\n".join(out))
+            return
         out.append("当前会话无进行中任务（不自动新建）。")
-        # 可领候选：todo + 目标/验收齐 + scope 非空 + 依赖满足 + scope 不与活跃任务冲突
+        # 可领候选：todo + 目标/验收齐 + scope 非空 + 依赖满足
         cands = []
         for t in st["tasks"].values():
             if t["status"] != "todo" or not effective_goal(t) or not effective_accept(t) \
@@ -1254,13 +1318,7 @@ def cmd_resume(args):
                 check_dependencies(st, t)
             except SystemExit:
                 continue
-            bad = False
-            for other in st["tasks"].values():
-                if other["status"] == "in_progress" and scope_overlap(t["scope"], other.get("scope")):
-                    bad = True
-                    break
-            if not bad:
-                cands.append(t)
+            cands.append(t)
         if cands:
             out.append("可认领候选（按创建顺序）：")
             for t in sorted(cands, key=lambda x: x.get("created_at", ""))[:8]:
@@ -1272,9 +1330,11 @@ def cmd_resume(args):
                            % len(blocked_todo))
         print("\n".join(out))
         return
-    out.append("▶ 本会话任务：%s  %s" % (cur["id"], cur["title"]))
-    out.append("   状态=%s  现任=%s  代次=%s"
-               % (cur["status"], cur.get("owner") or "-", cur.get("generation", "legacy")))
+    out.append("▶ 本会话持有：%s  %s" % (cur["id"], cur["title"]))
+    out.append("   状态=%s  现任=%s  代次=%s  角色=%s"
+               % (cur["status"], cur.get("owner") or "-", cur.get("generation", "legacy"),
+                  (h or {}).get("role", "build")))
+    out.append("   施工权：%s" % holder_brief(h))
     if cur.get("owner") and cur["owner"] not in (who, "human", "unknown"):
         out.append("   ⚠ 归属 `%s`，你是 `%s`；接手需先 claim。" % (cur["owner"], who))
     out.append("")
@@ -1327,6 +1387,7 @@ def cmd_mcp(args):
     print(json.dumps({
         "epoch": st["epoch"],
         "current": st.get("current_task"),
+        "holder": get_holder(st),
         "cursors": st.get("cursors") or {},
         "task": cur,
         "open": [{
