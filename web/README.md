@@ -18,7 +18,7 @@
 
 [`assets/demo/start_lite3_mujoco_demo.sh`](assets/demo/start_lite3_mujoco_demo.sh) 是宿主侧启动器：不依赖 Docker/ROS，资产默认在仓外 `~/.cache/lite3-policy-staging-20261109`，venv 默认 `~/.cache/mujoco-demo-venv`，可用 `LITE3_DEMO_ROOT`、`LITE3_DEMO_PY`、`LITE3_DEMO_DISPLAY` 覆盖。入口在 05 MuJoCo 子页「Lite3 AI 策略交互演示」卡；用法、依赖与能力边界见 [`assets/demo/README.md`](assets/demo/README.md)。它不是 Gazebo 官方运行面，也不替代 formal 判据或真机。
 
-全站已于 2026-11-08 同步到 v8.1 现行口径：当前结构见[项目架构](../note/架构/项目架构与目录.md)，验收与版本边界见[进度入口](../note/进度/README.md)，当前授权选件与新旧编号映射见[23号 v8.1 任务队列](../note/计划书v8.1/23_v8.1任务队列.md)，工程规则见[工程标准](../note/架构/工程标准.md)（以上 `../note/` 链接仅供仓内阅读，官网不服务 `note/`）。各主板块和仿真子页均标注更新日期；带“历史”的数字不扩 scope，也不把 R1126、R1127 四窗或 two_floor_nav 演示结果视为 formal、四足物理或真机验收。
+`web/index.html` 的 v8.1 文案是历史展示，已退出施工指挥。196 上的 `ros1-slam-web` 将工作树只读挂载至 `/srv`，编辑展示页会立即影响运行中的站点。网站发布范围及白名单按专项 11、OPN-08 在 R4-05 裁决。仓内工程入口于 2026-11-30 切换：当前结构见[项目架构](../note/架构/项目架构与目录.md)，验收与版本边界见[进度入口](../note/进度/README.md)，原包索引和技术债承接见[23 号 v9.1 任务索引](../note/计划书v9.1/23_v9.1任务队列.md)，工程规则见[工程标准](../note/架构/工程标准.md)（以上 `../note/` 链接仅供仓内阅读，官网不服务 `note/`）。各主板块和仿真子页均标注更新日期；带“历史”的数字不扩 scope，也不把 R1126、R1127 四窗或 two_floor_nav 演示结果视为 formal、四足物理或真机验收。
 
 ## 2026-11-23 治理（官网路径与文档面）
 

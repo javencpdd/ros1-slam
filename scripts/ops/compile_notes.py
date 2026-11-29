@@ -28,8 +28,8 @@ V8 = ROOT / 'note/进度/v8'
 V7 = ROOT / 'note/进度/v7'
 OUT = ROOT / 'note/编译'
 LEDGER04 = ROOT / 'note/04_配置改动diff.md'
-PLAN_DIRS = ['计划书v3', '计划书v4', '计划书v5', '计划书v6', '计划书v7', '计划书v8', '计划书v8.1']
-CURRENT_PLAN = '计划书v8.1'
+PLAN_DIRS = ['计划书v3', '计划书v4', '计划书v5', '计划书v6', '计划书v7', '计划书v8', '计划书v8.1', '计划书v9.1']
+CURRENT_PLAN = '计划书v9.1'
 
 # 人写文件：生成器永不触碰（命中即失败，防误覆盖）
 HUMAN_FILES = {
@@ -41,7 +41,7 @@ HUMAN_FILES = {
 }
 
 # 源规模期望值：对不上即视为前置缺失（不假绿）
-EXPECT = {'r_docs': 500, 'v7_files': 702, 'sec04': 530, 'plan_dirs': 7}
+EXPECT = {'r_docs': 500, 'v7_files': 702, 'sec04': 537, 'plan_dirs': 8}
 
 SPLIT_THRESHOLD = 120          # 单页批次行数超过此值则按里程碑拆页
 WP_RE = re.compile(r'V8-(\d{2})')
@@ -164,7 +164,7 @@ def build_index(docs: list[dict]) -> dict[str, str]:
               '正文提过但标题没写的不算，避免误归）。', '',
           '## 其它入口', '',
           '- [v7 索引](v7-索引.md) — v7 全部 702 件的四类分列与覆盖统计',
-          '- [计划书代际对照](../索引/计划书代际对照.md) — 七代计划书各是什么',
+          '- [计划书代际对照](../索引/计划书代际对照.md) — 八代计划书各是什么',
           f'- [04 主题速查](../索引/04_配置改动diff_主题速查.md) — {EXPECT["sec04"]} 段按主题翻',
           '', '## 怎么用', '',
           '1. 先按问题选维度：某天 / 某模块 / 某里程碑 / 某工作包。',
@@ -281,7 +281,7 @@ def build_workpackages(docs: list[dict]) -> dict[str, str]:
 
 
 def build_v7() -> dict[str, str]:
-    # 口径＝git 跟踪件（仓库内容）；落盘的未跟踪残渣（__pycache__ 等）另行报数，不混入分类
+    # 口径＝git 跟踪件（仓库内容）；未跟踪文件因工作机而异，数量只在本地诊断中报告
     tracked = subprocess.run(['git', 'ls-files', '-z', 'note/进度/v7'], cwd=ROOT,
                              capture_output=True, text=True).stdout.split('\0')
     all_tracked = sorted(ROOT / f for f in tracked if f)
@@ -290,8 +290,6 @@ def build_v7() -> dict[str, str]:
     entry_docs = len(all_tracked) - len(files)
     if len(files) != EXPECT['v7_files']:
         raise BuildError(f'v7 跟踪件数 {len(files)} ≠ 期望 {EXPECT["v7_files"]}')
-    on_disk = sum(1 for p in V7.rglob('*') if p.is_file())
-    extras = on_disk - len(all_tracked)
     buckets = {'设计': [], '证据': [], '批次': [], '其他/待分类': []}
     for p in files:
         parts = p.parts
@@ -311,7 +309,7 @@ def build_v7() -> dict[str, str]:
     L = head('v7 索引（全量覆盖）',
              f'源：`note/进度/v7` 的 **{len(files)}** 件跟踪文件；四类合计 {total} 件，与跟踪件数逐一相等。',
              '分类规则：路径**任一段包含**「设计」→设计；包含「证据」/evidence→证据；文件名是进度文档或 R*.md→批次；其余→其他/待分类。',
-             f'另计目录说明 {entry_docs} 件（`v7/README.md`，冻结标记）与 {extras} 件落盘未跟踪残渣；三者都不入四分类。')
+             f'另计目录说明 {entry_docs} 件（`v7/README.md`，冻结标记）。未跟踪文件不计入分类，现场数量单列在命令输出。')
     L += ['## 覆盖统计', '', '| 类别 | 件数 | 字节 |', '| --- | --- | --- |']
     for k, v in buckets.items():
         b = sum(p.stat().st_size for p in v if p.exists())
@@ -347,7 +345,7 @@ def build_plans() -> dict[str, str]:
     if len(rows) != EXPECT['plan_dirs']:
         raise BuildError(f'计划书代数 {len(rows)} ≠ 期望 {EXPECT["plan_dirs"]}')
 
-    L = head('计划书代际对照（七代）',
+    L = head('计划书代际对照（八代）',
              '只列各代目录里已有的件数与 21 号件的原始标题；「解决什么」不代写。')
     L += ['| 代 | 件数 | 该代 21 号件标题（原文） | 状态 |', '| --- | --- | --- | --- |']
     for r in rows:
@@ -507,6 +505,9 @@ def main() -> int:
             print('  ' + x, file=sys.stderr)
         return 5
 
+    local_only = subprocess.check_output(
+        ['git', 'ls-files', '--others', '-z', '--', 'note/进度/v7'], cwd=ROOT)
+    print(f'[v7] 现场未跟踪文件 {local_only.count(bytes([0]))} 个，仅为本机读数')
     if a.check:
         return run_check(pages)
 

@@ -11,8 +11,8 @@
 不修改任何文件。退出码：0 无问题｜5 有问题（明细打印，最多 40 条）｜9 前置缺失。
 
 用法：python3 scripts/ops/lint_notes.py [--all]
-     默认只查「现行面」（note/ 根、索引/、编译/、架构/、进度/README 与 00_专题/、计划书v8.1/）；
-     --all 连历史区（v4—v8 批次与证据、计划书 v3—v8）一起查。
+     默认只查「现行面」（note/ 根、索引/、编译/、架构/、进度/README 与 00_专题/、计划书v9.1/）；
+     --all 连历史区（v4—v8 批次与证据、计划书 v3—v8.1）一起查。
 """
 from __future__ import annotations
 
@@ -27,10 +27,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NOTE = ROOT / 'note'
 CUR = ['note/00_README.md', 'note/进度/README.md']
-CUR_DIRS = ['note/索引', 'note/编译', 'note/架构', 'note/进度/00_专题', 'note/计划书v8.1']
+CUR_DIRS = ['note/索引', 'note/编译', 'note/架构', 'note/进度/00_专题', 'note/计划书v9.1']
 HIST_PREFIX = ('note/进度/v4/', 'note/进度/v5/', 'note/进度/v6/', 'note/进度/v7/', 'note/进度/v8/',
                'note/计划书v3/', 'note/计划书v4/', 'note/计划书v5/', 'note/计划书v6/', 'note/计划书v7/',
-               'note/计划书v8/')
+               'note/计划书v8/', 'note/计划书v8.1/')
 # 有入口即算「可被找到」的白名单（入口索引里会点到它们）
 ENTRY = {'note/00_README.md', 'note/进度/README.md', 'note/README.md'}
 # 三份 append-only 台账里有大量「括号形态」的历史文本（如 `[x](829|889)`），不是链接；

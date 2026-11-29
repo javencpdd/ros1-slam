@@ -35,11 +35,11 @@ SKILLS = {
 ENTRIES = {p: ('skill', 'full') for p in SKILLS}
 ENTRIES.update({p: ('entry', 'full') for p in (
     'README.md', 'ws/README.md', 'docker/README.md', 'tooling/README.md',
-    'note/架构/项目架构与目录.md', 'note/计划书v8.1/README.md')})
+    'note/架构/项目架构与目录.md', 'note/计划书v9.1/README.md')})
 ENTRIES.update({p: ('reference', 'full') for p in (
-    'note/09_跨工具协作契约.md', 'note/计划书v8.1/21_ros1-slam中心计划书-v8.1.md')})
+    'note/09_跨工具协作契约.md', 'note/计划书v9.1/21_ros1-slam中心计划书-v9.1.md')})
 ENTRIES.update({p: ('scoped_rules', 'markers') for p in (
-    'note/计划书v8.1/23_v8.1任务队列.md', 'note/计划书v8.1/25_v8.1执行与迁移规则.md')})
+    'note/计划书v9.1/23_v9.1任务队列.md', 'note/计划书v9.1/25_v9.1执行与迁移规则.md')})
 ENTRIES['note/00_README.md'] = ('pointer_index', 'current_pointer')
 ENTRIES[STANDARD] = ('standard', 'full')
 ENTRIES[OVERVIEW] = ('release_notes', 'full')
@@ -58,7 +58,7 @@ UPDATED = re.compile(r'最新更新时间[：:]\s*(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}
 DENIAL = re.compile(r'(?:不|禁止|不得|不能|不应|无需|严禁|避免)(?:再|去|将|默认)?\s*$')
 CONFLICTS = (
     ('legacy_stage', r'S0\s*[—–~\-]\s*S4|(?:Lite3|M20)[^。；\n]{0,16}冻结[^。；\n]{0,12}S4'),
-    ('legacy_plan', r'(?:现行(?:中心)?计划书|现读|现行阶段|阶段表)\s*[＝=:：为]*\s*v[3-7](?:\.\d+)?'),
+    ('legacy_plan', r'(?:现行(?:中心)?计划书|现读|现行阶段|阶段表)\s*[＝=:：为]*\s*v[3-8](?:\.\d+)?'),
     ('background_watch', r'(?:启动|起|运行|挂|开启|启用)[^。；\n]{0,12}?(?:后台看守|后台\s*watch|window_watch\.sh)|起看守'),
     ('skip_commit', r'(?:不(?:需要|必|用)?|无需|免于|跳过)\s*(?:git\s+)?(?:commit|提交)'),
     ('missing_state_default', r'(?:缺(?:少)?状态|未填状态|状态(?:为空|缺失|不明))[^。；\n]{0,18}?(?P<action>默认(?:为|成|按)?|视为|当作)[^。；\n]{0,8}?(?:未开工|待办|可开工|可执行)'),
@@ -284,9 +284,9 @@ def check_pointer_index(root, name, text, issues):
             safe_path(root, name_target)
         except (OSError, ValueError) as exc:
             raise InvalidInput('现行入口悬空/越界: %s' % label) from exc
-        expected = {'现行中心计划书指针': 'note/计划书v8.1/21_ros1-slam中心计划书-v8.1.md',
-                    '当前执行队列指针': 'note/计划书v8.1/23_v8.1任务队列.md',
-                    '现行调度作业单指针': 'note/计划书v8.1/25_v8.1执行与迁移规则.md'}[label]
+        expected = {'现行中心计划书指针': 'note/计划书v9.1/21_ros1-slam中心计划书-v9.1.md',
+                    '当前执行队列指针': 'note/计划书v9.1/23_v9.1任务队列.md',
+                    '现行调度作业单指针': 'note/计划书v9.1/25_v9.1执行与迁移规则.md'}[label]
         if name_target != expected:
             issue(issues, 'current_pointer', name, 0, '%s 与覆盖目录不一致' % label)
 
