@@ -61,9 +61,10 @@ class CrosshostCLI(unittest.TestCase):
         (self.a / 'src').mkdir()
         (self.a / 'src/中文 [test].txt').write_text('baseline\n')
         (self.a / 'outside.txt').write_text('baseline\n')
+        (self.a / 'evidence.txt').write_text('acceptance evidence\n')
         git(self.a, 'init', '-q'); git(self.a, 'config', 'user.name', 'Owned CLI')
         git(self.a, 'config', 'user.email', 'owned@example.invalid')
-        git(self.a, 'add', '--', 'scripts/', 'note/', '.gitignore', 'src/', 'outside.txt')
+        git(self.a, 'add', '--', 'scripts/', 'note/', '.gitignore', 'src/', 'outside.txt', 'evidence.txt')
         git(self.a, 'commit', '-qm', 'owned baseline')
         run(['git', '-c', 'core.hooksPath=/dev/null', 'clone', '-q', self.a, self.b])
         for root in (self.a, self.b):
@@ -81,7 +82,10 @@ class CrosshostCLI(unittest.TestCase):
 
     def task(self, root=None, title='selected', scope='src/'):
         root = root or self.a
-        output = self.cli(root, 'new', title, '--as', 'codex', '--scope', scope).stdout
+        # 2026-11-29：claim 已加目标闸门，夹具必须给目标/验收，否则 22 项全卡在
+        # 「任务没有目标」。这是夹具脱节，不是跨机协议缺陷；不改 crosshost.py。
+        output = self.cli(root, 'new', title, '--as', 'codex', '--scope', scope,
+                          '--goal', 'selected task', '--accept', 'build and inspect').stdout
         tid = re.search(r'T-\d{8}-\d+', output).group()
         self.cli(root, 'claim', tid, '--as', 'codex')
         return tid
@@ -138,7 +142,7 @@ class CrosshostCLI(unittest.TestCase):
         for command in ('status', 'ls', 'json', 'check'):
             self.cli(self.a, command)
         self.cli(self.a, 'knowledge', 'knowledge'); self.cli(self.a, 'mem', 'alias')
-        self.cli(self.a, 'done', tid, '--summary', 'finished')
+        self.cli(self.a, 'done', tid, '--summary', 'finished', '--evidence', 'evidence.txt')
         self.assertEqual(state(self.a)['tasks'][tid]['status'], 'done')
 
     def test_whole_handoff_and_no_other_task_or_dirty_file(self):
@@ -168,7 +172,7 @@ class CrosshostCLI(unittest.TestCase):
         self.cli(self.a, 'check')
 
     def test_collision_preserves_completed_task_and_orphan_card(self):
-        old = self.task(self.b, 'old target'); self.cli(self.b, 'done', old)
+        old = self.task(self.b, 'old target'); self.cli(self.b, 'done', old, '--evidence', 'evidence.txt')
         old_card = (self.b / '.ai/tasks' / (old + '.md')).read_bytes()
         orphan = self.b / '.ai/tasks' / (old.rsplit('-', 1)[0] + '-02.md')
         orphan.write_text('ORPHAN MUST SURVIVE')
@@ -182,8 +186,10 @@ class CrosshostCLI(unittest.TestCase):
 
     def test_duplicate_after_progress_done_and_head_advance_is_readonly(self):
         tid = self.export(); self.cli(self.b, 'import', self.packet, '--as', 'codex')
+        # crosshost 不传 goal/accept（BR-04 既有行为，本轮不改协议）；夹具补目标以适配 claim 闸门
+        self.cli(self.b, 'goal', tid, 'imported task', '--accept', 'verify readonly', '--as', 'codex')
         self.cli(self.b, 'claim', tid, '--as', 'codex'); self.cli(self.b, 'note', tid, 'progress')
-        self.cli(self.b, 'done', tid)
+        self.cli(self.b, 'done', tid, '--evidence', 'evidence.txt')
         (self.b / 'outside.txt').write_text('next commit'); git(self.b, 'add', '--', 'outside.txt')
         git(self.b, 'commit', '-qm', 'advance')
         before = files(self.b)
@@ -193,7 +199,7 @@ class CrosshostCLI(unittest.TestCase):
     def test_target_busy_wrong_agent_host_platform_and_commit(self):
         tid = self.export(); busy = self.task(self.b)
         self.reject_unchanged(self.b, 'import', self.packet, '--as', 'codex')
-        self.cli(self.b, 'done', busy)
+        self.cli(self.b, 'done', busy, '--evidence', 'evidence.txt')
         self.reject_unchanged(self.b, 'import', self.packet, '--as', 'qoder')
         for edit in (lambda p: p['core']['destination'].update(host_id=str(__import__('uuid').uuid4())),
                      lambda p: p['core']['destination'].update(platform='m20'),
@@ -240,6 +246,8 @@ class CrosshostCLI(unittest.TestCase):
 
     def test_direct_roundtrip_and_replay_does_not_reactivate(self):
         tid = self.export(); self.cli(self.b, 'import', self.packet, '--as', 'codex')
+        # crosshost 不传 goal/accept（BR-04 既有行为，本轮不改协议）；夹具补目标以适配 claim 闸门
+        self.cli(self.b, 'goal', tid, 'imported task', '--accept', 'verify readonly', '--as', 'codex')
         self.cli(self.b, 'claim', tid, '--as', 'codex')
         a_ticket = self.base / 'a-ticket.json'; returned = self.base / 'return.json'
         self.cli(self.a, 'host', '--out', a_ticket)
