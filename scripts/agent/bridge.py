@@ -60,6 +60,9 @@ except NameError:  # pragma: no cover
 AI_DIR     = os.path.join(ROOT, ".ai")
 STATE      = os.path.join(AI_DIR, "state.json")
 LOCK       = os.path.join(AI_DIR, ".state.lock")
+# ★BT02 最小恢复★：commit 期间的挂起标记。存在即表示上一次提交没走完
+# （state 已写、派生视图/日志未写，或写坏），此时拒绝任何写入，由 recover 校验后清除。
+PENDING    = os.path.join(AI_DIR, "commit.pending.json")
 TASKS_MD   = os.path.join(AI_DIR, "TASKS.md")
 HANDOFF_MD = os.path.join(AI_DIR, "HANDOFF.md")
 JOURNAL    = os.path.join(AI_DIR, "JOURNAL.md")
@@ -284,8 +287,12 @@ class Lock(object):
         self.f = open(LOCK, "a+")
         try:
             fcntl.flock(self.f.fileno(), fcntl.LOCK_EX)
-            if not self.allow_pending and os.path.lexists(os.path.join(AI_DIR, 'transfer.pending.json')):
-                raise ValueError('移交事务未完整结束；先运行recover，禁止覆盖部分状态')
+            if not self.allow_pending:
+                if os.path.lexists(os.path.join(AI_DIR, 'transfer.pending.json')):
+                    raise ValueError('移交事务未完整结束；先运行recover，禁止覆盖部分状态')
+                if os.path.lexists(os.path.join(AI_DIR, 'commit.pending.json')):
+                    raise ValueError('上一次提交未完整结束（commit.pending.json 仍在）；'
+                                     '先运行 recover 确认，禁止继续写入')
         except (OSError, ValueError):
             self.f.close()
             raise
@@ -566,12 +573,39 @@ def refresh_card_meta(t):
     write_text(tf, content)
 
 
+def write_pending(st, what):
+    """commit 前落挂起标记（只记上下文，不做快照回滚 —— 不建通用事务框架）。"""
+    data = {
+        "ts": ts(),
+        "pid": os.getpid(),
+        "host": socket.gethostname(),
+        "root": os.path.realpath(ROOT),
+        "epoch": int(st.get("epoch", 0)),
+        "task": st.get("current_task"),
+        "what": (what or "")[:200],
+    }
+    write_text(PENDING, json.dumps(data, ensure_ascii=False, indent=1))
+    return data
+
+
+def clear_pending():
+    if os.path.lexists(PENDING):
+        try:
+            os.unlink(PENDING)
+        except OSError:
+            pass
+
+
 def commit(st, note_line):
     st["updated_at"] = ts()
+    # 先落挂起标记，再写权威状态，最后清标记。中间任何一步崩掉，标记都会留下，
+    # 下一次写入被 Lock 拒绝并指向 recover —— 这就是「异常后未确认退净不得抢占」。
+    write_pending(st, note_line or "")
     save_state(st)
     render(st)
     if note_line:
         journal(note_line)
+    clear_pending()
 
 
 # ---------------------------------------------------------------- 命令
@@ -1230,6 +1264,15 @@ def cmd_status(args):
 def cmd_check(args):
     st = load_state()
     problems, warnings = [], []
+    if os.path.lexists(PENDING):
+        try:
+            with open(PENDING, encoding="utf-8") as f:
+                p = json.load(f)
+        except (OSError, ValueError):
+            p = {}
+        problems.append("上一次提交未完整结束（commit.pending.json）：%s —— 先运行 `recover`"
+                        % ("epoch=%s task=%s what=%s" % (p.get("epoch"), p.get("task"),
+                                                         p.get("what") or "-")))
     drift = epoch_drift()
     if drift:
         problems.append(drift)
@@ -1557,6 +1600,7 @@ def main():
         globals()["AI_DIR"] = os.path.join(ROOT, ".ai")
         globals()["STATE"] = os.path.join(AI_DIR, "state.json")
         globals()["LOCK"] = os.path.join(AI_DIR, ".state.lock")
+        globals()["PENDING"] = os.path.join(AI_DIR, "commit.pending.json")
         globals()["TASKS_MD"] = os.path.join(AI_DIR, "TASKS.md")
         globals()["HANDOFF_MD"] = os.path.join(AI_DIR, "HANDOFF.md")
         globals()["JOURNAL"] = os.path.join(AI_DIR, "JOURNAL.md")

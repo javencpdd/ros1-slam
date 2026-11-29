@@ -619,7 +619,20 @@ def cmd_import(bridge, args):
 
 def cmd_recover(bridge, args):
     repository(bridge); ensure_local_paths(bridge)
-    require(ai_path(bridge, 'transfer.pending.json').exists(), '没有待恢复事务；已公开的移交不能撤销')
+    transfer = ai_path(bridge, 'transfer.pending.json')
+    commit = ai_path(bridge, 'commit.pending.json')
+    # BT02：commit 挂起标记（state 写了一半或派生视图没写完）单独收尾。
+    # 只校验 state 可解析，不做快照回滚 —— 复用既有锁，不新建事务框架。
+    if commit.exists() and not transfer.exists():
+        with bridge.Lock(allow_pending=True):
+            value = read_json(bridge.STATE, MAX_LOCAL)
+            require(isinstance(value, dict) and isinstance(value.get('tasks'), dict),
+                    '本机state结构无效；不可恢复，人工核对后处理')
+            require(value.get('root') == bridge.ROOT, '本机state.root不符；不可恢复')
+            commit.unlink(); sync_dir(commit.parent)
+        print('提交标记已清除：state.json 可解析，未改动其内容；派生视图请跑 check 复核。')
+        return
+    require(transfer.exists(), '没有待恢复事务；已公开的移交不能撤销')
     with bridge.Lock(allow_pending=True):
         marker = ai_path(bridge, 'transfer.pending.json')
         snapshots = unwrap(read_json(marker, MAX_LOCAL * 8), 'agent_recovery/v1')
