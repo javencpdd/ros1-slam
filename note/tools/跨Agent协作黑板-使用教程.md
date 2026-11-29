@@ -1,6 +1,6 @@
 # 跨 Agent 与跨主机任务交接
 
-> 最新更新时间：2026-11-06 22:42:50 CST。工程标准真源：`note/架构/工程标准.md`。当前命令与格式见[协作工具](../../scripts/agent/README.md)，共同约束见[跨工具契约](../09_跨工具协作契约.md)。旧教程中的Git提交整套.ai、远端tar覆盖和后台watcher方式退出当前流程，原文可由Git历史追溯。
+> 最新更新时间：2026-11-30 01:27:09 CST。工程标准真源：`note/架构/工程标准.md`。当前命令与格式见[协作工具](../../scripts/agent/README.md)，共同约束见[跨工具契约](../09_跨工具协作契约.md)。旧教程中的Git提交整套.ai、远端tar覆盖和后台watcher方式退出当前流程，原文可由Git历史追溯。
 
 ## 1. 工具与数据的分工
 
@@ -13,7 +13,7 @@
 | 单任务交接包 | 选定任务、scope、摘要、证据索引和绑定信息；只在明确交接时分发 |
 | Git代码/本机资产 | 代码按提交独立同步；地图、local.env、网络、SDK和build/devel由各机管理 |
 
-Agent的聊天记忆不作为共享记录；工具从同一项目契约和任务游标接续。原卡/摘要是自由文本，导出前检查敏感内容，工具不自动脱敏。跨主机交接包不携带程序、凭据、整套.ai或构建缓存，也不执行包内文本。
+Agent的聊天记忆不作为共享记录；工具从同一项目契约与全局持有记录（谁在施工、做到哪一步）接续。原卡/摘要是自由文本，导出前检查敏感内容，工具不自动脱敏。跨主机交接包不携带程序、凭据、整套.ai或构建缓存，也不执行包内文本。
 
 ## 2. 同一工作区切换工具
 
@@ -27,20 +27,26 @@ python3 .ai/bridge.py check
 Kimi Code 首次进场（2026-11-07）：`kimi import-sessions`（CLI ≥ 2.4.0，要求真 TTY）可把近 15/30 天
 Codex 会话**单向**导入 `~/.kimi-code/sessions/`，本地转换、不改 `~/.codex` 原件；导入件只在
 **对应工作区**的 `/sessions` 里可见。它只用于「第一次进场看历史」，之后一律按
-`python3 .ai/bridge.py resume --as kimi` 读同一块 `.ai/` 黑板，不靠会话记忆接力。
+`python3 .ai/bridge.py resume --as kimi --session s1` 读同一块 `.ai/` 黑板，不靠会话记忆接力。
 
-原工具记录已完成/未完成、代码提交、证据、已试失败方案及禁止改动范围，再handoff给接收工具。示例中的任务ID应换成当前实际任务：
+**全项目同一时刻只有一个会话施工。** 换工具前必须由原会话交接并释放，新会话才能认领；同一张卡、同一工作区、同一分支。示例中的任务ID应换成当前实际任务，`s1` 换成你自己的会话ID并保持一致：
 
 ```bash
 TASK_ID=T-YYYYMMDD-NN
-AI_BRIDGE_AGENT=codex python3 .ai/bridge.py handoff "$TASK_ID" \
-  --to qoder --summary '已完成内容、剩余步骤、证据位置与禁止改动范围'
-python3 .ai/bridge.py resume --as qoder
-python3 .ai/bridge.py claim "$TASK_ID" --as qoder
+# 旧会话：记录成果/提交/证据/已试失败方案/禁止改动范围，然后交还施工权
+python3 .ai/bridge.py handoff "$TASK_ID" --to qoder \
+  --summary '已完成内容、剩余步骤、证据位置与禁止改动范围' \
+  --as codex --session c1 --generation <codex的认领代次>
+
+# 新会话：只看共同契约与 resume，不看对方聊天记录
+python3 .ai/bridge.py resume --as qoder --session s1
+python3 .ai/bridge.py claim  "$TASK_ID" --as qoder --session s1
 python3 .ai/bridge.py check
 ```
 
-接收工具必须按resume打印的顺序读卡、核Git状态与实际证据后接续。没有当前任务时只按新授权建卡，不从旧取消项或历史“下一步”选任务。
+接收工具必须按resume打印的顺序读卡、核Git状态与实际证据后接续；`resume` 会写明施工权现在归谁，不归你时只读等待，不要抢。没有当前任务时只按新授权建卡，不从旧取消项或历史“下一步”选任务。
+
+收口时 `done` 必须带真实提交与证据；要求独立复核的卡，复核者必须是**另一个工具**（同 agent 换 `--session` 会被拒），且复核提交与完成提交一致。
 
 ## 3. 首次进入另一台机器
 
@@ -81,6 +87,7 @@ python3 .ai/bridge.py check
 | 尚未导入且租约过期 | 源按renew续期同一core/目标/hop，仍保持transferred；目标接有效续期包 |
 | 已导入后收到旧包/续期包 | 只读返回原接收结果，不重新激活 |
 | 未发布事务中断留下pending | 正常写命令拒绝继续；按recover恢复受限本机事务，并重新check，不能手改state或回滚已发布移交 |
+| 本机提交中断留下 `commit.pending.json` | 正常写命令拒绝继续；按recover只校验state可解析后清标记，不回滚、不改内容；state损坏时拒绝清除 |
 | 多跳绕回/任意合并 | 初版不自动解除旧fence，只支持明确的直接peer回流；不以FORCE跳过链校验 |
 
 普通异常回滚、pending恢复和已发布状态是不同阶段；具体可恢复出口与限制按工具实测说明。包和票据须经操作者信任的通道取得，SHA仅校验完整性，不是数字签名。

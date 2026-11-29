@@ -186,9 +186,8 @@ def main():
         # ---------------- E：老卡的目标只写在正文里（state 无该字段），判据不得假红
         # 历史 115 张卡就是这么来的：正文有目标，state.json 里根本没有 goal 这个键。
         # 若判据只读 state，会把它们全误判成空 —— 假红比闸门闭眼更坏，人会学会无视它。
-        # scope 用 note：主测阶段已有 scripts 的卡在 in_progress，
-        # 2026-11-29 多战线改造后 scope 相交会被硬拒；本组只验证「正文目标兼容」，
-        # 与 scope 无关，故选不相交的 note，避免夹具本身踩新闸门。
+        # scope 用 note：与主测卡区分开，本组只验证「正文目标兼容」，与 scope 无关。
+        # 单战线下一人一卡，E 组认领前上一张卡已 done 释放施工权。
         rc, out, err = run(root, "new", "老卡", "--as", "human", "--scope", "note")
         tid_legacy = out.strip().splitlines()[-1] if out.strip() else ""
         tf = os.path.join(root, ".ai", "tasks", "%s.md" % tid_legacy)
