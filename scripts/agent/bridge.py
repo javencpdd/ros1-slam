@@ -467,6 +467,17 @@ def refresh_card_meta(t):
         return
 
     scope_lines = "\n".join("  - `%s`" % s for s in t.get("scope", [])) or "  - （未限定）"
+    extra = ""
+    if t.get("plan_id"):
+        extra += "- plan_id：`%s`\n" % t["plan_id"]
+    if t.get("blocked_by"):
+        extra += "- 前置：`%s`\n" % ", ".join("`%s`" % d for d in t["blocked_by"])
+    if t.get("source_refs"):
+        extra += "- 引用：`%s`\n" % ", ".join("`%s`" % r for r in t["source_refs"])
+    if t.get("baseline"):
+        extra += "- 基线：`%s`\n" % t["baseline"]
+    if t.get("generation") is not None:
+        extra += "- 代次：`%s`\n" % t.get("generation")
     new_block = (
         "## 元信息\n\n"
         "- ID：`%s`\n"
@@ -475,8 +486,9 @@ def refresh_card_meta(t):
         "- 创建：%s\n"
         "- 最后更新：%s\n"
         "- 作用域（本次只允许改动的文件/目录）：\n%s\n"
+        "%s"
         % (t["id"], t.get("owner") or "-", t["status"],
-           t.get("created_at", ""), t.get("updated_at", ""), scope_lines)
+           t.get("created_at", ""), t.get("updated_at", ""), scope_lines, extra)
     )
 
     m = re.search(r"## 元信息\n.*?(?=\n## )", content, re.S)
@@ -607,6 +619,13 @@ def cmd_new(args):
         form_date = now().strftime("%Y-%m-%d")
         goal = (getattr(args, "goal", "") or "").strip()
         accept = [x for x in (getattr(args, "accept", None) or []) if str(x).strip()]
+        plan_id = (getattr(args, "plan_id", "") or "").strip() or None
+        # plan_id 唯一映射（BR-02）：同一计划不重复建卡，返回现有卡避免重做。
+        if plan_id:
+            for old_tid, old in st["tasks"].items():
+                if old.get("plan_id") == plan_id:
+                    die("plan_id `%s` 已有任务 `%s`（%s）；拒绝重复建卡。"
+                        % (plan_id, old_tid, old["status"]))
         st["tasks"][tid] = {
             "id": tid,
             "title": args.title,
@@ -618,12 +637,20 @@ def cmd_new(args):
             "updated_at": ts(),
             "created_date": form_date,
             "scope": args.scope or [],
-            "blocked_by": [],
+            "blocked_by": [x for x in (getattr(args, "blocked_by", None) or []) if str(x).strip()],
+            "plan_id": plan_id,
+            "source_refs": [x for x in (getattr(args, "source_refs", None) or []) if str(x).strip()],
+            "baseline": (getattr(args, "baseline", "") or "").strip() or None,
+            "review_ref": None,
+            "workspace": None,
+            "run_slot": None,
             "file": "tasks/%s.md" % tid,
             "latest_handoff": "",
             "goal": goal,
             "accept": accept,
         }
+        # 依赖合法性：未知/循环在建卡时就拒绝（BR-02）
+        check_dependencies(st, st["tasks"][tid], building=True)
         # 第一个任务自动成为 current
         if not st.get("current_task"):
             st["current_task"] = tid
@@ -798,6 +825,33 @@ def require_holder(st, t, args, need_generation=True):
     return key
 
 
+def check_dependencies(st, t, building=False, stack=None):
+    """前置依赖闸门（BR-02）：未知/循环/废弃/未验收/DEFERRED 无授权一律拒。
+
+    building=True 用于 new（只校验结构与循环，不要求前置已完成）；
+    claim 时用默认 False，要求所有前置 done。
+    """
+    deps = t.get("blocked_by") or []
+    tid = t.get("id")
+    stack = list(stack or [])
+    if tid and tid in stack:
+        die("依赖循环：%s" % " -> ".join(stack + [tid]))
+    stack = stack + ([tid] if tid else [])
+    for dep in deps:
+        d = st["tasks"].get(dep)
+        if not d:
+            die("未知前置 `%s`（任务 `%s`）" % (dep, tid or "-"))
+        if building:
+            check_dependencies(st, d, building=True, stack=stack)
+            continue
+        if d["status"] in ("abandoned", "transferred") or d.get("outgoing_transfer"):
+            die("前置 `%s` 已废弃/转出，不满足（任务 `%s`）" % (dep, tid))
+        if d.get("deferred") and not d.get("deferred_authority_ref"):
+            die("前置 `%s` 为 DEFERRED 且无正式授权引用，不等于 PASS" % dep)
+        if d["status"] != "done":
+            die("前置 `%s` 未验收（%s），拒绝认领 `%s`" % (dep, d["status"], tid))
+
+
 SECTION_NOTES   = "## 工作笔记"
 SECTION_HANDOFF = "## 交接记录"
 
@@ -848,9 +902,63 @@ def set_section(tid, section_heading, body):
     write_text(tf, content[:start] + "\n" + body.strip() + "\n" + content[j:])
 
 
+def _read_card_section(tid, heading, limit=600):
+    """只读任务卡某二级小节正文（缺卡/缺段返回空），供 resume 短摘要用。
+
+    注意不要叫 `_card_section` —— 本文件已有同名函数接收 text 而非 tid，
+    同名会被后者覆盖，导致 effective_goal 的正文回退静默失效。
+    """
+    tf = os.path.join(TASKS_DIR, "%s.md" % tid)
+    if not os.path.exists(tf):
+        return ""
+    with open(tf, "r", encoding="utf-8") as f:
+        content = f.read()
+    i = content.find(heading + "\n")
+    if i < 0:
+        return ""
+    start = i + len(heading) + 1
+    j = content.find("\n## ", start)
+    return content[start:(j if j >= 0 else len(content))].strip()[:limit]
+
+
+def _pick_next(st, args):
+    """claim --next：按创建顺序原子挑第一张合格卡（BR-02）。不新建、不导入工作包。"""
+    key = session_key(args.as_agent, getattr(args, "session", None))
+    for t in sorted(st["tasks"].values(), key=lambda x: (x.get("created_at", ""), x["id"])):
+        if t["status"] != "todo":
+            continue
+        if not effective_goal(t) or not effective_accept(t) or not t.get("scope"):
+            continue
+        if getattr(args, "plan_id", None) and t.get("plan_id") != args.plan_id:
+            continue
+        try:
+            check_dependencies(st, t)
+        except SystemExit:
+            continue
+        taken = False
+        for other in st["tasks"].values():
+            if other["status"] == "in_progress" and scope_overlap(t["scope"], other.get("scope")):
+                taken = True
+                break
+        if not taken and key and any(
+                o["status"] == "in_progress" and o.get("session") == key
+                for o in st["tasks"].values()):
+            taken = True
+        if not taken:
+            return t["id"]
+    die("没有合格的可认领任务（需目标/验收/scope 齐全、依赖满足、scope 不相交）。"
+        "不会自动新建任务。")
+
+
 def cmd_claim(args):
+    if getattr(args, "next", False) and args.id:
+        die("--next 与任务ID互斥；二选一。")
+    if not getattr(args, "next", False) and not args.id:
+        die("请给任务ID，或使用 --next 让工具原子挑选合格卡。")
     with Lock():
         st = load_state()
+        if getattr(args, "next", False):
+            args.id = _pick_next(st, args)
         t = get_task(st, args.id, for_write=True)
         if not effective_goal(t):
             die("任务 `%s` 没有目标（或仍是占位符），拒绝认领——接一张不知道要交付什么的卡，"
@@ -890,6 +998,8 @@ def cmd_claim(args):
                 die("scope 冲突：`%s` 的 scope %s 与活跃任务 `%s` 的 %s 相交 —— "
                     "拒绝认领；改任务卡 scope 或先 handoff 对方。"
                     % (args.id, scope, other["id"], other.get("scope")))
+        # ★硬闸门5：前置依赖必须完成（BR-02）★
+        check_dependencies(st, t)
         other_open = [x["id"] for x in st["tasks"].values()
                       if x["status"] == "in_progress" and x["id"] != args.id]
         if other_open:
@@ -1020,12 +1130,22 @@ def cmd_status(args):
     st = load_state()
     print("epoch=%s  current=%s  cursors=%d"
           % (st["epoch"], st.get("current_task") or "-", len(st.get("cursors") or {})))
-    print("%-16s %-12s %-24s %s" % ("ID", "STATUS", "SESSION", "TITLE"))
-    print("-" * 78)
+    print("%-16s %-12s %-24s %-5s %s" % ("ID", "STATUS", "SESSION", "GEN", "TITLE"))
+    print("-" * 90)
     for t in sorted(st["tasks"].values(), key=lambda x: x["id"]):
+        if t["status"] not in OPEN_STATUS:
+            continue
         mark = "*" if t["id"] == st.get("current_task") else " "
         sess = t.get("session") or t.get("owner") or "-"
-        print("%s%-15s %-12s %-24s %s" % (mark, t["id"], t["status"], sess, t["title"]))
+        reason = ""
+        if t["status"] == "todo" and t.get("blocked_by"):
+            unmet = [d for d in t["blocked_by"]
+                     if not st["tasks"].get(d) or st["tasks"][d]["status"] != "done"]
+            if unmet:
+                reason = "  ← 前置未完成: %s" % ",".join(unmet)
+        print("%s%-15s %-12s %-24s %-5s %s%s"
+              % (mark, t["id"], t["status"], sess, t.get("generation", "-"),
+                 t["title"], reason))
 
 
 def cmd_check(args):
@@ -1123,50 +1243,66 @@ def cmd_resume(args):
                % (st["epoch"], ts(), who, (" · 会话=%s" % key) if key else ""))
     out.append("=" * 72)
     if not cur:
-        out.append("当前无进行中任务。用 `python3 .ai/bridge.py new \"标题\" --as %s` 开一个。" % who)
+        out.append("当前会话无进行中任务（不自动新建）。")
+        # 可领候选：todo + 目标/验收齐 + scope 非空 + 依赖满足 + scope 不与活跃任务冲突
+        cands = []
+        for t in st["tasks"].values():
+            if t["status"] != "todo" or not effective_goal(t) or not effective_accept(t) \
+                    or not t.get("scope"):
+                continue
+            try:
+                check_dependencies(st, t)
+            except SystemExit:
+                continue
+            bad = False
+            for other in st["tasks"].values():
+                if other["status"] == "in_progress" and scope_overlap(t["scope"], other.get("scope")):
+                    bad = True
+                    break
+            if not bad:
+                cands.append(t)
+        if cands:
+            out.append("可认领候选（按创建顺序）：")
+            for t in sorted(cands, key=lambda x: x.get("created_at", ""))[:8]:
+                out.append("  - `%s` %s（scope=%s）" % (t["id"], t["title"], t["scope"]))
+        else:
+            blocked_todo = [t for t in st["tasks"].values() if t["status"] == "todo"]
+            if blocked_todo:
+                out.append("有 %d 张 todo 但不满足领取条件（缺目标/验收/scope 或前置未完成）。"
+                           % len(blocked_todo))
         print("\n".join(out))
         return
-    out.append("▶ 当前任务：%s  %s" % (cur["id"], cur["title"]))
-    out.append("   状态=%s  现任=%s  最后更新=%s" % (cur["status"], cur.get("owner") or "-", cur.get("updated_at", "")))
+    out.append("▶ 本会话任务：%s  %s" % (cur["id"], cur["title"]))
+    out.append("   状态=%s  现任=%s  代次=%s"
+               % (cur["status"], cur.get("owner") or "-", cur.get("generation", "legacy")))
     if cur.get("owner") and cur["owner"] not in (who, "human", "unknown"):
-        out.append("   ⚠ 注意：本任务当前归属 `%s`，你是 `%s`。接手请先 claim 抢占。" % (cur["owner"], who))
+        out.append("   ⚠ 归属 `%s`，你是 `%s`；接手需先 claim。" % (cur["owner"], who))
     out.append("")
-    out.append("强制阅读顺序：")
-    out.append("  1) cat %s/AGENTS.md" % ROOT)
-    out.append("  2) cat %s/.ai/HANDOFF.md" % ROOT)
-    out.append("  3) cat %s/.ai/tasks/%s.md   ← 最重要，含全部历史结论" % (ROOT, cur["id"]))
-    out.append("  4) tail -30 %s/.ai/JOURNAL.md" % ROOT)
-    out.append("")
-    if cur.get("scope"):
-        out.append("本次作用域（之外的文件不要动）：")
-        out += ["  - %s" % s for s in cur["scope"]]
-    else:
-        out.append("本次作用域：未限定 —— 开工前先跟用户确认再改代码。")
-    out.append("")
+    out.append("目标：%s" % effective_goal(cur))
+    non_goal = _read_card_section(cur["id"], "## 非目标")
+    if non_goal:
+        out.append("非目标：%s" % non_goal[:300])
+    out.append("作用域（之外不要动）：%s"
+               % (", ".join(cur["scope"]) if cur.get("scope") else "未限定——先确认再改"))
+    if cur.get("blocked_by"):
+        states = []
+        for dep in cur["blocked_by"]:
+            d = st["tasks"].get(dep)
+            states.append("%s=%s" % (dep, d["status"] if d else "UNKNOWN"))
+        out.append("前置：%s" % ", ".join(states))
     if cur.get("latest_handoff"):
-        out.append("上一棒交接摘要：")
-        out.append("  > %s" % cur["latest_handoff"].replace("\n", "\n  > "))
-        out.append("")
-    # 任务卡里的交接记录与笔记尾巴
-    tf = os.path.join(TASKS_DIR, "%s.md" % cur["id"])
-    if os.path.exists(tf):
-        with open(tf, "r", encoding="utf-8") as f:
-            body = f.read()
-        idx = body.find("## 工作笔记")
-        if idx > 0:
-            tail = body[idx:].strip().splitlines()
-            if len(tail) > 40:
-                tail = tail[-40:]
-            out.append("任务卡最近记录：")
-            out += ["  " + l for l in tail]
-    if os.path.exists(KNOWLEDGE):
-        with open(KNOWLEDGE, "r", encoding="utf-8") as f:
-            kn = [l for l in f.read().splitlines()
-                  if l.strip() and not l.lstrip().startswith(("#", ">", "- [__DEPRECATED"))]
-        if kn:
-            out.append("")
-            out.append("长期知识库最后 8 条（详见 .ai/knowledge.md）：")
-            out += ["  " + l for l in kn[-8:]]
+        out.append("上一棒：%s" % cur["latest_handoff"][:500])
+    ptrs = ["任务卡：%s" % os.path.join(ROOT, ".ai", "tasks", "%s.md" % cur["id"])]
+    if cur.get("plan_id"):
+        ptrs.append("plan_id=%s" % cur["plan_id"])
+    if cur.get("source_refs"):
+        ptrs.append("source_refs=%s" % ", ".join(cur["source_refs"]))
+    if cur.get("baseline"):
+        ptrs.append("baseline=%s" % cur["baseline"])
+    if cur.get("evidence"):
+        ptrs.append("evidence=%s" % ", ".join(cur["evidence"]))
+    out.append("原件：%s" % "；".join(ptrs))
+    out.append("下一步：按任务卡验收标准执行；完成走 done --evidence，交接走 handoff。")
     print("\n".join(out))
 
 
@@ -1193,7 +1329,12 @@ def cmd_mcp(args):
         "current": st.get("current_task"),
         "cursors": st.get("cursors") or {},
         "task": cur,
-        "open": [t["id"] for t in st["tasks"].values() if t["status"] in OPEN_STATUS],
+        "open": [{
+            "id": t["id"], "status": t["status"], "owner": t.get("owner"),
+            "session": t.get("session"), "generation": t.get("generation"),
+            "blocked_by": t.get("blocked_by") or [], "plan_id": t.get("plan_id"),
+            "source_refs": t.get("source_refs") or [],
+        } for t in st["tasks"].values() if t["status"] in OPEN_STATUS],
     }, ensure_ascii=False, indent=2))
 
 
@@ -1221,6 +1362,10 @@ def main():
     sp.add_argument("--scope", nargs="*", default=[])
     sp.add_argument("--goal", default="", help="一句话说清要交付什么（缺了 claim 会被拒）")
     sp.add_argument("--accept", nargs="*", default=[], help="可执行的验收项，逐条一条")
+    sp.add_argument("--plan-id", default="", help="计划ID（BR-02 唯一映射，重复建卡拒绝）")
+    sp.add_argument("--blocked-by", nargs="*", default=[], help="前置任务ID（必须 done 才能 claim）")
+    sp.add_argument("--source-refs", nargs="*", default=[], help="设计/债/原T-ID等引用")
+    sp.add_argument("--baseline", default="", help="源码基线 commit")
     sp.set_defaults(func=cmd_new)
 
     def add_session(sp):
@@ -1232,7 +1377,9 @@ def main():
                         help="认领代次；claim 返回值或 AI_BRIDGE_GENERATION。多会话写入必填")
 
     sp = add("claim")
-    sp.add_argument("id")
+    sp.add_argument("id", nargs="?", default=None, help="任务ID；与 --next 互斥")
+    sp.add_argument("--next", action="store_true", help="原子挑选第一张合格卡（BR-02），不新建任务")
+    sp.add_argument("--plan-id", default=None, help="--next 时按 plan_id 收窄候选")
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
     sp.add_argument("--summary", default="")

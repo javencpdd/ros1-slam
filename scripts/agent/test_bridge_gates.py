@@ -188,6 +188,59 @@ def main():
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
+    # ---------------- F：BR-02 最小依赖、plan_id 唯一、resume 瘦身、claim --next
+    root2 = tempfile.mkdtemp(prefix="bridge-br02-")
+    try:
+        run(root2, "init")
+        rc, out, err = run(root2, "new", "前置", "--as", "workbuddy", "--scope", "note",
+                           "--goal", "前置目标", "--accept", "前置验收", "--plan-id", "PLAN-1")
+        pre = out.strip().splitlines()[-1]
+        rc, out, err = run(root2, "new", "后置", "--as", "workbuddy", "--scope", "docs",
+                           "--goal", "后置目标", "--accept", "后置验收", "--plan-id", "PLAN-2",
+                           "--blocked-by", pre)
+        post = out.strip().splitlines()[-1]
+        ok(rc == 0, "带 blocked_by/plan_id 建卡成功", out + err)
+
+        # plan_id 唯一映射
+        rc, out, err = run(root2, "new", "重复", "--as", "workbuddy", "--scope", "scripts",
+                           "--goal", "dup", "--accept", "dup", "--plan-id", "PLAN-1")
+        ok(rc == 1 and "已有任务" in out + err, "重复 plan_id 建卡被拒", out + err)
+
+        # 依赖未满足 → claim 拒绝；循环依赖在建卡时拒
+        rc, out, err = run(root2, "claim", post, "--as", "workbuddy", "--session", "f1")
+        ok(rc == 1 and "未验收" in out + err, "前置未 done 时 claim 被拒", out + err)
+        rc, out, err = run(root2, "new", "循环", "--as", "workbuddy", "--scope", "ws",
+                           "--goal", "cyc", "--accept", "cyc", "--blocked-by", "循环")
+        ok(rc == 1 and ("依赖循环" in out + err or "未知前置" in out + err),
+           "循环/自引用依赖建卡被拒", out + err)
+        rc, out, err = run(root2, "new", "未知", "--as", "workbuddy", "--scope", "ws",
+                           "--goal", "unk", "--accept", "unk", "--blocked-by", "T-NOPE-00")
+        ok(rc == 1 and "未知前置" in out + err, "未知前置建卡被拒", out + err)
+
+        # 前置 done 后后置可认领
+        rc, out, err = run(root2, "claim", pre, "--as", "workbuddy", "--session", "f2")
+        ok(rc == 0, "前置可认领", out + err)
+        rc, out, err = run(root2, "done", pre, "--as", "workbuddy", "--session", "f2",
+                           "--generation", "1", "--evidence", ".ai/TASKS.md")
+        ok(rc == 0, "前置可 done", out + err)
+        rc, out, err = run(root2, "claim", post, "--as", "workbuddy", "--session", "f3")
+        ok(rc == 0, "前置 done 后后置可认领", out + err)
+
+        # resume 瘦身：不再强制读全局 HANDOFF/JOURNAL，且吐出前置与原件指针
+        rc, out, err = run(root2, "resume", "--as", "workbuddy", "--session", "f3")
+        ok("强制阅读顺序" not in out and "HANDOFF.md" not in out,
+           "resume 不再强制读全局 HANDOFF", out[:300])
+        ok("前置" in out and "plan_id" in out, "resume 吐前置与 plan_id", out[:400])
+
+        # claim --next：原子挑选合格卡，且与 ID 互斥
+        rc, out, err = run(root2, "claim", post, "--next", "--as", "workbuddy", "--session", "f4")
+        ok(rc == 1 and "互斥" in out + err, "--next 与 ID 互斥", out + err)
+        rc, out, err = run(root2, "claim", "--next", "--as", "workbuddy", "--session", "f4",
+                           "--plan-id", "PLAN-2")
+        ok(rc == 1 and "没有合格" in out + err, "--next 无合格卡时拒绝且不自动建卡", out + err)
+    finally:
+        shutil.rmtree(root2, ignore_errors=True)
+
     total = CHECKS[0]
     if FAILS:
         print("✘ %d/%d 条失败：" % (len(FAILS), total))

@@ -55,15 +55,10 @@ def state(root):
 def main():
     root = tempfile.mkdtemp(prefix="bridge-multi-")
     try:
-        src = os.path.join(HERE, "..", "..", ".ai")
-        shutil.copytree(src, os.path.join(root, ".ai"))
-        # 跨机 root 保护：副本的 state.root 必须改成本机路径
-        sp = os.path.join(root, ".ai", "state.json")
-        with open(sp, encoding="utf-8") as f:
-            st = json.load(f)
-        st["root"] = root
-        with open(sp, "w", encoding="utf-8") as f:
-            json.dump(st, f, ensure_ascii=False, indent=2)
+        # 干净 init 夹具：不复制本机 .ai（真实状态里的活跃卡会污染 scope 互斥判据，
+        # 也让测试无法在 CI 复跑）。
+        rc, out, err = run(root, "init")
+        ok(rc == 0, "干净临时仓库 init 成功", out + err)
 
         rc, out, err = run(root, "new", "A任务", "--as", "workbuddy",
                            "--scope", "scripts", "--goal", "A", "--accept", "A")
@@ -110,10 +105,10 @@ def main():
            "同一任务被别的会话抢被硬拒绝（rc=1）", out + err)
 
         rc, out, err = run(root, "resume", "--as", "workbuddy", "--session", "s1")
-        ok(a in out, "resume s1 吐出 A", out[:200])
-        ok(b not in out, "resume s1 不串出 B", out[:200])
+        ok("A任务" in out, "resume s1 吐出 A", out[:200])
+        ok("B任务" not in out, "resume s1 不串出 B", out[:200])
         rc, out, err = run(root, "resume", "--as", "workbuddy", "--session", "s2")
-        ok(b in out and a not in out, "resume s2 只吐 B", out[:200])
+        ok("B任务" in out and "A任务" not in out, "resume s2 只吐 B", out[:200])
 
         rc, out, err = run(root, "handoff", a, "--to", "human", "--summary", "交接",
                            "--as", "workbuddy", "--session", "s1", "--generation", "1")
@@ -121,10 +116,10 @@ def main():
         ok("workbuddy@s1" not in state(root).get("cursors", {}),
            "handoff 后 s1 游标被清除")
         rc, out, err = run(root, "resume", "--as", "workbuddy", "--session", "s1")
-        ok("无进行中任务" in out and a not in out,
+        ok("无进行中任务" in out and "A任务" not in out,
            "交接后旧会话 resume 不再拿到死卡", out[:200])
         rc, out, err = run(root, "resume", "--as", "workbuddy", "--session", "s2")
-        ok(b in out, "交接不影响 s2 的游标", out[:200])
+        ok("B任务" in out, "交接不影响 s2 的游标", out[:200])
 
         # 注入有效性：无 scope 的卡只读兼容，但施工必须拒绝（BR-01 新判据）
         rc, out, err = run(root, "new", "D任务", "--as", "workbuddy",
@@ -145,7 +140,7 @@ def main():
 
         # 反控：老调用方不带 --session 走全局 current 兼容路径
         rc, out, err = run(root, "resume", "--as", "human")
-        ok("当前任务" in out, "老调用方无 --session 仍走全局 current 兼容路径", out[:200])
+        ok("本会话任务" in out, "老调用方无 --session 仍走全局 current 兼容路径", out[:200])
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
