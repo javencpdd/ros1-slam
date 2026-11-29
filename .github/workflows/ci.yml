@@ -23,6 +23,12 @@ jobs:
       - name: 装最小依赖
         run: python -m pip install --upgrade pip pyyaml
 
+      - name: 正式设计、计划入口与工程规则
+        run: |
+          python3 -B scripts/ops/verify_design_baseline.py
+          python3 -B scripts/verify/v_project_standards.py
+          python3 -B scripts/verify/v_project_standards.py --selftest
+
       # 静态面：这两个件本身不 import ROS，只做 bash -n / ast / py_compile。
       # ★ 必须喂面清单 ★ 不喂时 v_py_static.sh 会「空集不得判绿」返回非零，
       # 看起来像检查失败、实际是调用姿势不对。
