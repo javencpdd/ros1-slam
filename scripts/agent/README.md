@@ -1,6 +1,6 @@
 # Agent 协作与跨主机任务交接
 
-> 最新更新时间：2026-11-30 02:15:00 CST。Python 标准库、Git、本机文件锁；Python 3.8+。工程标准真源：[工程标准](../../note/架构/工程标准.md)，进场规则：[跨工具协作契约](../../note/09_跨工具协作契约.md)。
+> 最新更新时间：2026-11-30 02:22:00 CST。Python 标准库、Git、本机文件锁；Python 3.8+。工程标准真源：[工程标准](../../note/架构/工程标准.md)，进场规则：[跨工具协作契约](../../note/09_跨工具协作契约.md)。
 
 **不碰命令的用户请看 [用户使用手册（对话版）](../../note/tools/协作工具-用户使用手册.md)：只说人话，Agent 跑命令。**
 
@@ -32,6 +32,7 @@ python3 .ai/bridge.py resume  --as workbuddy --session s1
 python3 .ai/bridge.py claim   T-20261016-01 --as workbuddy --session s1
 # 或让工具按创建顺序原子挑第一张合格卡（需目标/验收/scope 齐全、依赖已 done）
 python3 .ai/bridge.py claim   --next --as workbuddy --session s1
+python3 .ai/bridge.py status                                     # 未结束任务分组：在办/待复核/阻塞/待办，每行给下一步
 
 # 认领后的写入必须带 claim 返回的代次
 python3 .ai/bridge.py note    T-20261016-01 "改了什么 / 在哪 / 结论" \

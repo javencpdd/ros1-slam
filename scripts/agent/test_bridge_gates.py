@@ -274,6 +274,12 @@ def main():
                            "--as", "workbuddy", "--session", "f3", "--generation", "1")
         ok(rc == 0, "F 认领后 handoff 释放施工权", out + err)
 
+        # status 分组列未结束任务，并给出下一步
+        rc, out, err = run(root2, "status")
+        ok("未结束任务 1 张" in out and "[阻塞/暂停 1]" in out,
+           "status 按状态分组列未结束任务", out[:400])
+        ok("→ 暂停待接续" in out, "status 每行给下一步提示", out[:400])
+
         # claim --next：原子挑选合格卡，且与 ID 互斥
         rc, out, err = run(root2, "claim", post, "--next", "--as", "workbuddy", "--session", "f4")
         ok(rc == 1 and "互斥" in out + err, "--next 与 ID 互斥", out + err)

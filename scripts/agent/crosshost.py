@@ -10,6 +10,7 @@ import re
 import stat
 import subprocess
 import sys
+import time
 import tempfile
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -115,11 +116,16 @@ def unique_object(items):
 
 
 def read_json(path, limit=MAX_PACKAGE):
-    try:
-        return json.loads(read_bytes(path, limit).decode('utf-8'), object_pairs_hook=unique_object,
-                          parse_constant=lambda value: (_ for _ in ()).throw(TransferError('JSON非法常数')))
-    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
-        raise TransferError('输入不是合法UTF-8 JSON') from exc
+    # 另一进程可能正在原地重写 state.json，读端会看到半截内容。只读重试几次，
+    # 仍失败才判损坏；不重写文件、不改语义（BT02 只读兼容）。
+    for attempt in range(3):
+        try:
+            return json.loads(read_bytes(path, limit).decode('utf-8'), object_pairs_hook=unique_object,
+                              parse_constant=lambda value: (_ for _ in ()).throw(TransferError('JSON非法常数')))
+        except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+            if attempt == 2:
+                raise TransferError('输入不是合法UTF-8 JSON') from exc
+            time.sleep(0.05)
 
 
 def envelope(schema, payload):

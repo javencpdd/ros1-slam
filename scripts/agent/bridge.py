@@ -1298,27 +1298,51 @@ def cmd_done(args):
     print("done %s (%d 份证据)" % (args.id, len(ev)))
 
 
+def _status_hint(st, t, h):
+    """每一行补一句「下一步该干什么」，避免人对着状态名猜。"""
+    if t["status"] == "in_progress":
+        if h and h.get("task") == t["id"]:
+            return "→ 你在施工，继续；做完 handoff 或 done"
+        return "→ 别人在施工，只读等待 handoff/done"
+    if t["status"] == "review":
+        need = "（done 需 --commit" + ("，且需 --l1 独立复核）" if t.get("needs_l1") else "）")
+        return "→ 等人复核/收口" + need
+    if t["status"] == "blocked":
+        first = ((t.get("latest_handoff") or "").strip().splitlines() or [""])[0]
+        return "→ 暂停待接续，看交接摘要决定是否接手" + ("：" + first[:36] if first else "")
+    unmet = [d for d in (t.get("blocked_by") or [])
+             if not st["tasks"].get(d) or st["tasks"][d]["status"] != "done"]
+    if unmet:
+        return "→ 前置未完成：" + ",".join(unmet)
+    if not effective_goal(t) or not effective_accept(t) or not t.get("scope"):
+        return "→ 缺目标/验收/scope，还不能认领"
+    return "→ 可认领"
+
+
 def cmd_status(args):
     st = load_state()
-    print("epoch=%s  current=%s  cursors=%d"
-          % (st["epoch"], st.get("current_task") or "-", len(st.get("cursors") or {})))
-    print("施工权：%s" % holder_brief(get_holder(st)))
-    print("%-16s %-12s %-24s %-5s %s" % ("ID", "STATUS", "SESSION", "GEN", "TITLE"))
-    print("-" * 90)
-    for t in sorted(st["tasks"].values(), key=lambda x: x["id"]):
-        if t["status"] not in OPEN_STATUS:
+    h = get_holder(st)
+    open_tasks = [t for t in st["tasks"].values() if t["status"] in OPEN_STATUS]
+    groups = [("in_progress", "在办"), ("review", "待复核"),
+              ("blocked", "阻塞/暂停"), ("todo", "待办")]
+    print("epoch=%s　施工权：%s" % (st["epoch"], holder_brief(h)))
+    if not open_tasks:
+        print("未结束任务 0 张。")
+        return
+    tally = "　".join("%s %d" % (label, sum(1 for t in open_tasks if t["status"] == k))
+                     for k, label in groups if any(t["status"] == k for t in open_tasks))
+    print("未结束任务 %d 张：%s" % (len(open_tasks), tally))
+    for k, label in groups:
+        items = sorted([t for t in open_tasks if t["status"] == k], key=lambda x: x["id"])
+        if not items:
             continue
-        mark = "*" if t["id"] == st.get("current_task") else " "
-        sess = t.get("session") or t.get("owner") or "-"
-        reason = ""
-        if t["status"] == "todo" and t.get("blocked_by"):
-            unmet = [d for d in t["blocked_by"]
-                     if not st["tasks"].get(d) or st["tasks"][d]["status"] != "done"]
-            if unmet:
-                reason = "  ← 前置未完成: %s" % ",".join(unmet)
-        print("%s%-15s %-12s %-24s %-5s %s%s"
-              % (mark, t["id"], t["status"], sess, t.get("generation", "-"),
-                 t["title"], reason))
+        print("")
+        print("[%s %d]" % (label, len(items)))
+        for t in items:
+            who = t.get("session") or t.get("owner") or "-"
+            print("  %-15s %-20s gen=%-3s %s"
+                  % (t["id"], who, t.get("generation", "-"), t["title"]))
+            print("  %-15s %s" % ("", _status_hint(st, t, h)))
 
 
 def cmd_check(args):
