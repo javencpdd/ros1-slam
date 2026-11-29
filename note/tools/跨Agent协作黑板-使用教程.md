@@ -1,6 +1,6 @@
 # 跨 Agent 与跨主机任务交接
 
-> 最新更新时间：2026-11-30 01:38:00 CST。工程标准真源：`note/架构/工程标准.md`。当前命令与格式见[协作工具](../../scripts/agent/README.md)，共同约束见[跨工具契约](../09_跨工具协作契约.md)。旧教程中的Git提交整套.ai、远端tar覆盖和后台watcher方式退出当前流程，原文可由Git历史追溯。
+> 最新更新时间：2026-11-30 01:47:34 CST。工程标准真源：`note/架构/工程标准.md`。当前命令与格式见[协作工具](../../scripts/agent/README.md)，共同约束见[跨工具契约](../09_跨工具协作契约.md)。旧教程中的Git提交整套.ai、远端tar覆盖和后台watcher方式退出当前流程，原文可由Git历史追溯。
 
 ## 1. 工具与数据的分工
 
@@ -112,4 +112,8 @@ python3 .ai/bridge.py check
 | `claim 必须带 --session` | 认领必须绑定会话身份 | 自选一个稳定 ID（如 `s1`），同一轮工作里保持一致 |
 | `单战线：<持有者> 持有 <任务>…拒绝认领` | 别人正持有施工权 | 只读等待对方 `handoff`/`done`；确实急就先去问人，不要抢 |
 | `你已持有 <另一任务>，要换卡先 handoff 或 done` | 一人一卡 | 先释放当前卡，再认领新卡 |
+| `代次不符：持有代次=1 请求=2（旧代次操作已拒绝）` | 持有代次已变，旧会话或旧代次仍在回写 | 重跑 `resume`，以 `claim` 返回的代次写入；不要猜或自行递增代次 |
+| `done 必须给出 --commit <提交SHA>（可用 HEAD）——没有提交就没有可复核的交付物。`<br>`--commit 不是本仓库的提交：…`<br>`--commit <SHA> 不在当前 HEAD 的祖先链上（未入库或已被丢弃）` | 未提交、SHA 写错或来自别的仓库，或提交尚未并入当前 HEAD | 先本地提交，再用 `git rev-parse` 核实 SHA、`git merge-base --is-ancestor <SHA> HEAD` 核实祖先链；`done` 只指最终提交 |
+| `任务 <ID> 要求独立 L1 复核才能收口：done 需带 --l1 <复核者> --l1-commit <同一提交> --l1-ref <复核记录路径>`<br>`独立复核不得由施工者担任（同一 agent 换个 --session 也不行）：施工者=qoder 复核者=qoder` | `needs_l1` 卡缺复核，或复核者与施工者是同一 agent；换 `--session` 不改变 agent 身份 | 由另一 agent 对同一最终 SHA 独立复核，并补齐 `--l1`、`--l1-commit`、`--l1-ref`；施工者不能自签 |
+| `未限定 scope，拒绝施工（历史空 scope 卡只读兼容，不可 claim）`<br>`scope 非法（绝对/盘符/'.'/'..'/'.git'/逃逸）：…`<br>`上一次提交未完整结束（commit.pending.json 仍在）；先运行 recover 确认，禁止继续写入` | scope 为空或含绝对路径、盘符、`.`、`..`、`.git`、逃逸；或上次状态提交中断留下 pending | 由授权人把 scope 限定为仓库内相对路径；存在 `commit.pending.json` 时先 `recover` 再 `check`，不手删标记或改 state |
 
