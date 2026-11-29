@@ -143,11 +143,12 @@ def main():
         # ---------------- D：done 必须给真证据
         rc, out, err = run(root, "claim", tid_full, "--as", "workbuddy", "--session", "d1")
         ok(rc == 0, "D0 done 前必须先认领（单战线：无持有者不得写）", out + err)
-        rc, out, err = run(root, "done", tid_full)
+        rc, out, err = run(root, "done", tid_full, "--as", "workbuddy")
         ok(rc != 0, "D1 无证据 done 应失败", "rc=%d" % rc)
         ok("必须给出证据" in err, "D2 失败原因应写明要证据", "err=%r" % err)
 
-        rc, out, err = run(root, "done", tid_full, "--evidence", "note/并不存在.md")
+        rc, out, err = run(root, "done", tid_full, "--as", "workbuddy",
+                           "--evidence", "note/并不存在.md")
         ok(rc != 0 and "不存在" in err, "D3 证据路径不存在应失败", "rc=%d err=%r" % (rc, err))
         ok("已完成。" not in card(root, tid_full), "D4 失败时不应把卡改成完成")
 
@@ -262,6 +263,25 @@ def main():
         rc, out, err = run(root2, "claim", "--next", "--as", "workbuddy", "--session", "f4",
                            "--plan-id", "PLAN-2")
         ok(rc == 1 and "没有合格" in out + err, "--next 无合格卡时拒绝且不自动建卡", out + err)
+
+        # ---------------- G：身份缺省拒绝 / init 闸门 / 知识写入（BR-01 补漏）
+        rc, out, err = run(root2, "note", post, "无身份", "--session", "gx", "--generation", "1")
+        ok(rc == 1 and "必须显式指定 --as" in out + err, "G1 缺 --as 的笔记写入被拒", out + err)
+        rc, out, err = run(root2, "new", "无身份建卡", "--scope", "docs")
+        ok(rc == 1 and "必须显式指定 --as" in out + err, "G2 缺 --as 的建卡被拒", out + err)
+        rc, out, err = run(root2, "claim", post, "--session", "gx")
+        ok(rc == 1 and "必须显式指定 --as" in out + err, "G3 缺 --as 的认领被拒", out + err)
+        rc, out, err = run(root2, "knowledge", "无身份写知识")
+        ok(rc == 1 and "必须显式指定 --as" in out + err, "G4 缺 --as 的知识写入被拒", out + err)
+        rc, out, err = run(root2, "knowledge", "加锁写入的知识", "--as", "workbuddy")
+        ok(rc == 0, "G5 带身份的 knowledge 写入成功", out + err)
+        know = os.path.join(root2, ".ai", "knowledge.md")
+        ok(os.path.exists(know) and "加锁写入的知识" in open(know, encoding="utf-8").read(),
+           "G6 知识条目落盘且带署名")
+        rc, out, err = run(root2, "init", "--force")
+        ok(rc == 1 and "不得清除" in out + err, "G7 init --force 不得清掉未闭合任务", out + err)
+        rc, out, err = run(root2, "check")
+        ok(rc == 0, "G8 上述拒绝后 check 仍一致", out + err)
     finally:
         shutil.rmtree(root2, ignore_errors=True)
 

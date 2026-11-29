@@ -202,6 +202,30 @@ def main():
                            "--generation", "1")
         ok(rc == 1 and "代次不符" in out + err,
            "旧代次（1）回写被拒", out + err)
+
+        # 并发知识写入：无锁追加会互相截断，四条必须全在
+        kb = os.path.join(root, ".ai", "knowledge.md")
+        barrier2 = multiprocessing.Barrier(4)
+        q2 = multiprocessing.Queue()
+
+        def know_worker(i):
+            barrier2.wait()
+            rc, out, err = cli(root, "knowledge", "并发知识-%d" % i, "--as", "workbuddy")
+            q2.put((rc, out + err))
+
+        ps = [multiprocessing.Process(target=know_worker, args=(i,)) for i in range(4)]
+        for p in ps:
+            p.start()
+        for p in ps:
+            p.join(timeout=60)
+        kres = []
+        while not q2.empty():
+            kres.append(q2.get())
+        ok(len(kres) == 4 and all(r[0] == 0 for r in kres),
+           "并发 knowledge 全部成功", str([(r[0], r[1][:80]) for r in kres]))
+        ktext = open(kb, encoding="utf-8").read() if os.path.exists(kb) else ""
+        ok(sum(ktext.count("并发知识-%d" % i) for i in range(4)) == 4,
+           "四条并发知识全部落盘（无截断/丢失）", "尾部=%r" % ktext[-300:])
         with open(state_path, encoding="utf-8") as f:
             after = json.load(f)
         ok(after["epoch"] >= st["epoch"], "并发后 epoch 不回退",

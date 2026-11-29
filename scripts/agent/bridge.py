@@ -70,6 +70,9 @@ TEMPLATE   = os.path.join(TASKS_DIR, "_template.md")
 CST = timezone(timedelta(hours=8))
 
 VALID_AGENTS  = ("zcode", "qoder", "workbuddy", "codex", "kimi", "human", "unknown")
+# ★2026-11-30：不再有默认身份★ 未给 --as 也没设 AI_BRIDGE_AGENT 时是 None，
+# 由 require_agent() 明确拒绝。历史默认值 human/unknown 让「谁动的」无从追溯。
+_AGENT_DEFAULT = os.environ.get("AI_BRIDGE_AGENT") or None
 VALID_STATUS  = ("todo", "in_progress", "blocked", "review", "done", "abandoned", "transferred")
 OPEN_STATUS   = ("todo", "in_progress", "blocked", "review")
 # 终态：不可 claim 复活、不可写入（BR-01 裁决）。transferred 仍由跨机隔离单独挡。
@@ -216,6 +219,20 @@ def ts():
 def die(msg, code=1):
     sys.stderr.write("ERROR: %s\n" % msg)
     sys.exit(code)
+
+
+def require_agent(args):
+    """写入口必须显式说明自己是谁（--as 或 AI_BRIDGE_AGENT）。
+
+    没有默认身份：默认 human/unknown 会让「谁动的」无从追溯，也让持有权判断
+    变成「谁都能算作持有者」。
+    """
+    a = (getattr(args, "as_agent", None) or "").strip()
+    if not a:
+        die("必须显式指定 --as <工具名>（或设 AI_BRIDGE_AGENT）——"
+            "没有默认身份，否则授权与追溯都失效。\n"
+            "  例：--as zcode｜qoder｜workbuddy｜codex｜kimi｜human")
+    return a
 
 
 def _setfacl(path, default=False):
@@ -570,6 +587,14 @@ def _init_state(args):
         if old.get("transfers") or any(t.get("outgoing_transfer") or t.get("status") == "transferred"
                                       for t in old.get("tasks", {}).values()):
             die("移交记录存在，init --force 不得清除源端隔离或接收收据")
+        # ★2026-11-30：init --force 不得成为绕过闸门的后门★
+        live = sorted(t["id"] for t in old.get("tasks", {}).values()
+                      if t.get("status") in OPEN_STATUS)
+        if get_holder(old) or live:
+            die("存在未闭合任务或活跃持有记录，init --force 不得清除：\n"
+                "  持有者=%s\n  未闭合=%s\n"
+                "  处置：逐张 done/handoff，或由授权人确认后手工换 state.json（本工具不代删）。"
+                % (holder_brief(get_holder(old)), ", ".join(live[:10]) or "（无）"))
     if os.path.exists(STATE) and not args.force:
         die("state.json 已存在，加 --force 覆盖")
     _ensure_dirs()
@@ -662,6 +687,7 @@ def next_id(st):
 
 
 def cmd_new(args):
+    require_agent(args)
     with Lock():
         st = load_state()
         tid = next_id(st)
@@ -1001,6 +1027,7 @@ def _pick_next(st, args):
 
 
 def cmd_claim(args):
+    require_agent(args)
     if getattr(args, "next", False) and args.id:
         die("--next 与任务ID互斥；二选一。")
     if not getattr(args, "next", False) and not args.id:
@@ -1069,6 +1096,7 @@ def cmd_claim(args):
 
 
 def cmd_note(args):
+    require_agent(args)
     with Lock():
         st = load_state()
         t = get_task(st, args.id, for_write=True)
@@ -1084,6 +1112,7 @@ def cmd_note(args):
 
 def cmd_goal(args):
     """补写/改写「目标」与「验收标准」两段 —— 这是唯一被允许改正文的命令。"""
+    require_agent(args)
     goal = (args.text or "").strip()
     if not goal or PLACEHOLDER_GOAL in goal:
         die("目标不能为空，也不能是占位符。")
@@ -1108,6 +1137,7 @@ def cmd_goal(args):
 
 
 def cmd_handoff(args):
+    require_agent(args)
     with Lock():
         st = load_state()
         t = get_task(st, args.id, for_write=True)
@@ -1136,6 +1166,7 @@ def cmd_handoff(args):
 
 
 def cmd_done(args):
+    require_agent(args)
     ev = [str(x).strip() for x in (getattr(args, "evidence", None) or []) if str(x).strip()]
     if not ev:
         die("done 必须给出证据（--evidence <路径> [<路径>...]）——否则「做完了」只是自报，"
@@ -1368,15 +1399,21 @@ def cmd_resume(args):
 
 def cmd_knowledge(args):
     """手动沉淀跨工具共享的长期事实 —— 因为两边的 Auto-Memory 互不通用。"""
-    if not os.path.exists(KNOWLEDGE):
-        write_text(KNOWLEDGE,
-                   "# 长期知识库（跨工具共享，请勿删历史条目）\n\n"
-                   "> zcode 的 Project Memory 与 qoder 的 Auto-Memory 都只存在各自本机、\n"
-                   "> 且互不可导出。**想让另一个工具也知道，就必须手写到这里。**\n\n"
-                   "> 注意区分：本项目既有的 `note/02_问题与坑.md` 走「坑N 登记制」，\n"
-                   "> 面向四人分角色 + 计划书同步；本文件只收**工具协作本身**的经验，\n"
-                   "> 两者不要混。\n\n")
-    append_text(KNOWLEDGE, "- [%s] %s\n" % (ts(), args.text))
+    require_agent(args)
+    text = (args.text or "").strip()
+    if not text:
+        die("知识条目不能为空。")
+    # ★必须在锁内★：这是跨进程追加，无锁并发会互相截断（BR-01 补漏）。
+    with Lock():
+        if not os.path.exists(KNOWLEDGE):
+            write_text(KNOWLEDGE,
+                       "# 长期知识库（跨工具共享，请勿删历史条目）\n\n"
+                       "> zcode 的 Project Memory 与 qoder 的 Auto-Memory 都只存在各自本机、\n"
+                       "> 且互不可导出。**想让另一个工具也知道，就必须手写到这里。**\n\n"
+                       "> 注意区分：本项目既有的 `note/02_问题与坑.md` 走「坑N 登记制」，\n"
+                       "> 面向四人分角色 + 计划书同步；本文件只收**工具协作本身**的经验，\n"
+                       "> 两者不要混。\n\n")
+        append_text(KNOWLEDGE, "- [%s] %s · %s\n" % (ts(), args.as_agent, text))
     print("已写入 .ai/knowledge.md")
 
 
@@ -1418,7 +1455,7 @@ def main():
 
     sp = add("new")
     sp.add_argument("title")
-    sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "human"),
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     sp.add_argument("--scope", nargs="*", default=[])
     sp.add_argument("--goal", default="", help="一句话说清要交付什么（缺了 claim 会被拒）")
@@ -1441,7 +1478,7 @@ def main():
     sp.add_argument("id", nargs="?", default=None, help="任务ID；与 --next 互斥")
     sp.add_argument("--next", action="store_true", help="原子挑选第一张合格卡（BR-02），不新建任务")
     sp.add_argument("--plan-id", default=None, help="--next 时按 plan_id 收窄候选")
-    sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     sp.add_argument("--summary", default="")
     add_session(sp)
@@ -1451,7 +1488,7 @@ def main():
     sp = add("note")
     sp.add_argument("id")
     sp.add_argument("text")
-    sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     add_session(sp)
     add_generation(sp)
@@ -1462,7 +1499,7 @@ def main():
     sp.add_argument("--to", required=True, choices=list(VALID_AGENTS))
     sp.add_argument("--summary", required=True)
     sp.add_argument("--status", default="blocked", choices=[s for s in VALID_STATUS if s != "transferred"])
-    sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     add_session(sp)
     add_generation(sp)
@@ -1472,7 +1509,7 @@ def main():
     sp.add_argument("id")
     sp.add_argument("text", help="目标正文；空或占位符会被拒")
     sp.add_argument("--accept", nargs="*", default=[], help="不给则保留原有的验收标准")
-    sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     add_session(sp)
     add_generation(sp)
@@ -1483,7 +1520,7 @@ def main():
     sp.add_argument("--summary", default="")
     sp.add_argument("--evidence", nargs="*", default=[],
                     help="完成证据路径（相对项目根或绝对路径），至少一条且必须真实存在")
-    sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     add_session(sp)
     add_generation(sp)
@@ -1497,13 +1534,15 @@ def main():
     sp.set_defaults(func=cmd_check)
 
     sp = add("resume")
-    sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     add_session(sp)
     sp.set_defaults(func=cmd_resume)
 
     sp = add("knowledge", "mem")
     sp.add_argument("text")
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
+                    choices=list(VALID_AGENTS))
     sp.set_defaults(func=cmd_knowledge)
 
     sp = add("json")

@@ -80,20 +80,25 @@ class CrosshostCLI(unittest.TestCase):
         # 2026-11-30 单战线收口：写入口必须带 --session，且 note/handoff/done 要带
         # 持有代次。跨机协议本身没变，这里是夹具补齐调用姿势，不改 crosshost.py。
         argv = [str(x) for x in args]
-        if argv and argv[0] in ('claim', 'note', 'handoff', 'done', 'goal'):
+        if argv and argv[0] in ('claim', 'note', 'handoff', 'done', 'goal', 'knowledge', 'mem'):
             holder = {}
             try:
                 holder = json.loads((root / '.ai/state.json').read_text()).get('holder') or {}
             except Exception:
                 holder = {}
-            if '--session' not in argv:
-                argv += ['--session', 'cli']
-            if argv[0] in ('note', 'handoff', 'done'):
-                if '--as' not in argv and holder.get('agent'):
-                    # 默认身份已被禁用；未指定时按当前持有者身份续写
-                    argv += ['--as', holder['agent']]
-                if '--generation' not in argv:
-                    argv += ['--generation', str(int(holder.get('generation') or 1))]
+            if argv[0] in ('knowledge', 'mem'):
+                # knowledge 没有 --session 参数，只需要身份
+                if '--as' not in argv:
+                    argv += ['--as', holder.get('agent') or 'codex']
+            else:
+                if '--session' not in argv:
+                    argv += ['--session', 'cli']
+                if argv[0] in ('note', 'handoff', 'done'):
+                    if '--as' not in argv and holder.get('agent'):
+                        # 默认身份已被禁用；未指定时按当前持有者身份续写
+                        argv += ['--as', holder['agent']]
+                    if '--generation' not in argv:
+                        argv += ['--generation', str(int(holder.get('generation') or 1))]
         # Deliberately omit -B: inspect/reject must not create module caches.
         return run([sys.executable, script, '--root', root, *argv], expected, extra)
 
