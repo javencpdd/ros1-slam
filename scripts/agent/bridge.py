@@ -71,6 +71,8 @@ CST = timezone(timedelta(hours=8))
 VALID_AGENTS  = ("zcode", "qoder", "workbuddy", "codex", "kimi", "human", "unknown")
 VALID_STATUS  = ("todo", "in_progress", "blocked", "review", "done", "abandoned", "transferred")
 OPEN_STATUS   = ("todo", "in_progress", "blocked", "review")
+# 终态：不可 claim 复活、不可写入（BR-01 裁决）。transferred 仍由跨机隔离单独挡。
+TERMINAL_STATUS = ("done", "abandoned", "transferred")
 
 # 卡片出生时 `render_task_card` 写进去的占位符。判「目标/验收是否真的填了」只认这两个串，
 # 不去猜语义——历史上 115 张卡里 100 张从生到死都带着它，却一路 claim/handoff/done 走完了。
@@ -91,21 +93,54 @@ def session_key(agent, session):
     return "%s@%s" % (agent or "unknown", session)
 
 
+def normalize_scope(items, for_write=False):
+    """scope 规范化 + 非法路径拒绝（BR-01）。
+
+    只读路径（check/resume）容忍历史空 scope；施工路径（claim）一律拒绝空 scope。
+    拒绝：绝对路径、盘符、反斜杠、'.'/'..' 段、'.git' 段（避免写进版本库内部）。
+    normpath 折叠 './'、'//'、'a/../b' 等别名，防止别名绕过前缀互斥。
+    """
+    out = []
+    for raw in (items or []):
+        s = str(raw).strip().replace("\\", "/").rstrip("/")
+        if not s:
+            continue
+        bad = (s.startswith("/") or re.match(r"^[A-Za-z]:", s)
+               or any(p in (".", "..", ".git") for p in s.split("/")))
+        norm = "" if bad else os.path.normpath(s).replace("\\", "/")
+        if bad or norm in (".", "..") or norm.startswith("../"):
+            # 只读路径容忍历史脏 scope（跳过该项），施工路径才硬拒。
+            if for_write:
+                die("scope 非法（绝对/盘符/'.'/'..'/'.git'/逃逸）：%r" % raw)
+            continue
+        out.append(norm)
+    out = sorted(set(out))
+    if for_write and not out:
+        die("未限定 scope，拒绝施工（历史空 scope 卡只读兼容，不可 claim）")
+    return out
+
+
+def check_scope_symlinks(items):
+    """scope 指向软链或 realpath 逃出 ROOT → 拒绝（BR-01）。"""
+    root_real = os.path.realpath(ROOT)
+    for s in items or []:
+        target = os.path.join(ROOT, s)
+        if os.path.islink(target):
+            die("scope 指向软链，拒绝：%s" % s)
+        real = os.path.realpath(target)
+        if not (real == root_real or real.startswith(root_real + os.sep)):
+            die("scope realpath 逃出项目根，拒绝：%s → %s" % (s, real))
+
+
 def scope_overlap(a, b):
-    """两条 scope 白名单是否相交（按路径前缀判，空集不算冲突）。
+    """两条 scope 白名单是否相交（规范化后按路径前缀判，空集不算冲突）。
 
     防串台的机械判据：两个活跃任务若 scope 有交集，就不允许同时 in_progress。
     'scripts' 与 'scripts/agent/bridge.py' 算相交；'ws' 与 'note' 不相交。
     """
-    for x in (a or []):
-        nx = str(x).strip().rstrip("/")
-        if not nx:
-            continue
-        for y in (b or []):
-            ny = str(y).strip().rstrip("/")
-            if not ny:
-                continue
-            if nx == ny or nx.startswith(ny + "/") or ny.startswith(nx + "/"):
+    for x in normalize_scope(a):
+        for y in normalize_scope(b):
+            if x == y or x.startswith(y + "/") or y.startswith(x + "/"):
                 return True
     return False
 
@@ -263,15 +298,28 @@ def load_state():
     if not os.path.exists(STATE):
         die("找不到 %s —— 请先运行 python3 .ai/bridge.py init" % STATE)
     with open(STATE, "r", encoding="utf-8") as f:
-        return json.load(f)
+        try:
+            return json.load(f)
+        except json.JSONDecodeError as exc:
+            die("state.json 已损坏（%s）。禁止自动重写覆盖；请从 Git 版本历史或备份恢复。"
+                % exc)
 
 
 def save_state(st):
-    """原地写，避免 temp+rename 冲掉 ACL（坑17）。写完立刻补 ACL。"""
+    """原地写，避免 temp+rename 冲掉 ACL（坑17）。写完立刻补 ACL 并读回校验。"""
     _ensure_dirs()
     with open(STATE, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, indent=2)
     _setfacl(STATE)
+    # 读回校验（BR-01）：原地写崩溃会留下半截 JSON，必须当场发现而不是下一次 load 才炸。
+    try:
+        with open(STATE, "r", encoding="utf-8") as f:
+            back = json.load(f)
+    except json.JSONDecodeError as exc:
+        die("state.json 写后读回发现损坏（%s），立即停手，勿继续写入。" % exc)
+    if int(back.get("epoch", -1)) != int(st.get("epoch", -1)) \
+            or set(back.get("tasks", {})) != set(st.get("tasks", {})):
+        die("state.json 写后读回与内存不一致（epoch/tasks），立即停手。")
 
 
 def bump(st):
@@ -564,6 +612,8 @@ def cmd_new(args):
             "title": args.title,
             "status": "todo",
             "owner": args.as_agent or None,
+            "session": None,
+            "generation": 0,               # 每次成功 claim +1（BR-01 持有权代次）
             "created_at": ts(),
             "updated_at": ts(),
             "created_date": form_date,
@@ -701,13 +751,51 @@ def render_task_card(t):
        _goal_block(t), _accept_block(t))
 
 
-def get_task(st, tid):
+def get_task(st, tid, for_write=False):
     t = st["tasks"].get(tid)
     if not t:
         die("没有任务 `%s`。现有任务：%s" % (tid, ", ".join(sorted(st["tasks"])) or "(空)"))
     if t.get("outgoing_transfer") or t.get("status") == "transferred":
         die("任务已跨主机移交，源端写入已隔离；只能重发/续期原包或接收合法回流")
+    if for_write and t["status"] in ("done", "abandoned"):
+        die("任务 `%s` 已终态（%s），拒绝写入/复活；请另开新卡承接。" % (tid, t["status"]))
     return t
+
+
+def _requested_generation(args):
+    """代次来源：CLI --generation 优先，其次本会话环境变量；两者都无则 None。"""
+    g = getattr(args, "generation", None)
+    if g is None:
+        g = os.environ.get("AI_BRIDGE_GENERATION")
+    try:
+        return int(g) if g not in (None, "") else None
+    except (ValueError, TypeError):
+        die("--generation 必须是整数")
+
+
+def require_holder(st, t, args, need_generation=True):
+    """统一写权限入口（BR-01）：终态/多会话缺 session/非 owner/旧代次一律拒绝。
+
+    历史单会话卡（无 session 字段）走 legacy 兼容：不强制代次，owner 仍须匹配
+    （--as 缺省 unknown 的老调用对无主卡放行）。
+    """
+    key = session_key(args.as_agent, getattr(args, "session", None))
+    holder = t.get("session")
+    if t["status"] in TERMINAL_STATUS or t.get("outgoing_transfer"):
+        die("任务 `%s` 已终态（%s），拒绝写入" % (t["id"], t["status"]))
+    if holder:
+        if key is None:
+            die("多会话任务必须带 --session 写入，禁止退回全局游标")
+        if holder != key:
+            die("非 owner 写入：持有=%s 请求=%s" % (holder, key))
+        if need_generation:
+            want = _requested_generation(args)
+            if want is None:
+                die("多会话任务写入必须带 --generation（或 AI_BRIDGE_GENERATION）")
+            cur = int(t.get("generation", 0))
+            if want != cur:
+                die("代次不符：任务=%d 请求=%d（旧代次操作已拒绝）" % (cur, want))
+    return key
 
 
 SECTION_NOTES   = "## 工作笔记"
@@ -763,7 +851,7 @@ def set_section(tid, section_heading, body):
 def cmd_claim(args):
     with Lock():
         st = load_state()
-        t = get_task(st, args.id)
+        t = get_task(st, args.id, for_write=True)
         if not effective_goal(t):
             die("任务 `%s` 没有目标（或仍是占位符），拒绝认领——接一张不知道要交付什么的卡，"
                 "结果只能是各按各的理解做一遍。\n"
@@ -772,20 +860,36 @@ def cmd_claim(args):
                 "  先看卡：%s" % (args.id, args.id, args.as_agent,
                                   os.path.join(TASKS_DIR, "%s.md" % args.id)))
         key = session_key(args.as_agent, getattr(args, "session", None))
-        # ★硬闸门1：同一任务不得被两个会话同时持有★
+        # ★硬闸门1：施工必须有显式 scope（规范化+非法路径+软链）★
+        scope = normalize_scope(t.get("scope"), for_write=True)
+        check_scope_symlinks(scope)
+        # ★硬闸门2：同一任务不得被两个会话同时持有★
         holder = t.get("session")
         if t["status"] == "in_progress" and holder and holder != key:
             die("任务 `%s` 已由会话 `%s` 持有（当前请求 `%s`）—— 先 handoff 再接手，禁止双持。"
                 % (args.id, holder, key or "global"))
-        # ★硬闸门2：scope 交集不得与活跃任务重叠★
-        if t.get("scope"):
+        # ★硬闸门3：同一会话不得同时持有两张卡★
+        if key:
             for other in st["tasks"].values():
-                if other["id"] == args.id or other["status"] != "in_progress":
-                    continue
-                if scope_overlap(t["scope"], other.get("scope")):
-                    die("scope 冲突：`%s` 的 scope %s 与活跃任务 `%s` 的 %s 相交 —— "
-                        "拒绝认领；改任务卡 scope 或先 handoff 对方。"
-                        % (args.id, t["scope"], other["id"], other.get("scope")))
+                if other["id"] != args.id and other["status"] == "in_progress" \
+                        and other.get("session") == key:
+                    die("会话 `%s` 已持有 `%s`，拒绝再认领 `%s`（每会话最多一卡）。"
+                        % (key, other["id"], args.id))
+            old = (st.get("cursors") or {}).get(key)
+            old_tid = old.get("task") if isinstance(old, dict) else old
+            if old_tid and old_tid != args.id:
+                cur = st["tasks"].get(old_tid)
+                if cur and cur["status"] == "in_progress" and cur.get("session") != key:
+                    die("游标 `%s` 指向 `%s`（持有=%s），与真实 owner 不一致，拒绝认领。"
+                        % (key, old_tid, cur.get("session")))
+        # ★硬闸门4：scope 交集不得与活跃任务重叠★
+        for other in st["tasks"].values():
+            if other["id"] == args.id or other["status"] != "in_progress":
+                continue
+            if scope_overlap(scope, other.get("scope")):
+                die("scope 冲突：`%s` 的 scope %s 与活跃任务 `%s` 的 %s 相交 —— "
+                    "拒绝认领；改任务卡 scope 或先 handoff 对方。"
+                    % (args.id, scope, other["id"], other.get("scope")))
         other_open = [x["id"] for x in st["tasks"].values()
                       if x["status"] == "in_progress" and x["id"] != args.id]
         if other_open:
@@ -793,23 +897,27 @@ def cmd_claim(args):
         t["owner"] = args.as_agent
         t["session"] = key
         t["status"] = "in_progress"
+        t["generation"] = int(t.get("generation", 0)) + 1
         t["updated_at"] = ts()
         st["current_task"] = args.id          # 兼容视图：最后活动任务
         bump(st)
         if key:
             st.setdefault("cursors", {})[key] = {
-                "task": args.id, "epoch": st["epoch"], "at": ts()}
+                "task": args.id, "generation": t["generation"],
+                "epoch": st["epoch"], "at": ts()}
         append_to_card(args.id, SECTION_NOTES, "%s · %s 认领" % (ts(), args.as_agent),
-                       "开始接手本任务。\n\n%s" % (args.summary or "（无备注）"))
+                       "开始接手本任务。代次=%d。\n\n%s"
+                       % (t["generation"], args.summary or "（无备注）"))
         refresh_card_meta(t)
-        commit(st, "`%s` 被 %s 认领" % (args.id, args.as_agent))
-    print("claimed %s -> %s" % (args.id, args.as_agent))
+        commit(st, "`%s` 被 %s 认领（代次 %d）" % (args.id, args.as_agent, t["generation"]))
+    print("claimed %s -> %s generation=%d" % (args.id, args.as_agent, t["generation"]))
 
 
 def cmd_note(args):
     with Lock():
         st = load_state()
-        t = get_task(st, args.id)
+        t = get_task(st, args.id, for_write=True)
+        require_holder(st, t, args)
         t["updated_at"] = ts()
         bump(st)
         append_to_card(args.id, SECTION_NOTES, "%s · %s" % (ts(), args.as_agent or "unknown"),
@@ -827,7 +935,9 @@ def cmd_goal(args):
     accept = [str(x).strip() for x in (args.accept or []) if str(x).strip()]
     with Lock():
         st = load_state()
-        t = get_task(st, args.id)
+        # goal 常用于给尚未认领的 todo 卡补目标（claim 前置），故不强制 require_holder；
+        # 但终态卡禁止改写目标。
+        t = get_task(st, args.id, for_write=True)
         t["goal"] = goal
         if accept:
             t["accept"] = accept
@@ -845,7 +955,8 @@ def cmd_goal(args):
 def cmd_handoff(args):
     with Lock():
         st = load_state()
-        t = get_task(st, args.id)
+        t = get_task(st, args.id, for_write=True)
+        require_holder(st, t, args)
         summary = args.summary or "（未填写摘要 —— 请回去补）"
         t["status"] = args.status if args.status else "blocked"
         t["owner"] = args.to
@@ -881,7 +992,8 @@ def cmd_done(args):
         die("证据路径不存在（相对项目根 %s）：%s" % (ROOT, ", ".join(missing)))
     with Lock():
         st = load_state()
-        t = get_task(st, args.id)
+        t = get_task(st, args.id, for_write=True)
+        require_holder(st, t, args)
         t["status"] = "done"
         t["owner"] = "human"
         t["session"] = None
@@ -947,12 +1059,17 @@ def cmd_check(args):
         elif t["status"] not in OPEN_STATUS:
             warnings.append("游标 `%s` 指向已闭合任务 `%s`（%s），resume 会跳过"
                             % (key, tid, t["status"]))
+        elif t.get("session") and t.get("session") != key:
+            problems.append("游标 `%s` 指向 `%s` 但持有者是 `%s` —— 账本不一致"
+                            % (key, tid, t.get("session")))
     for t in st["tasks"].values():
         fp = os.path.join(AI_DIR, t.get("file", ""))
         if not os.path.exists(fp):
             problems.append("`%s` 的任务卡缺失：%s" % (t["id"], fp))
         if t["status"] in OPEN_STATUS and not t.get("scope"):
-            warnings.append("`%s` 没有限定 scope，容易误伤其他模块" % t["id"])
+            warnings.append("`%s` 没有限定 scope，只读兼容但不可 claim 施工" % t["id"])
+        if t["status"] == "in_progress" and "generation" not in t:
+            warnings.append("`%s` 缺少 generation 字段（老卡兼容，新卡必须带）" % t["id"])
         if t["status"] in OPEN_STATUS:
             if not effective_goal(t):
                 warnings.append("`%s` 没有目标（占位符还在）—— claim 会被拒绝" % t["id"])
@@ -1110,12 +1227,17 @@ def main():
         sp.add_argument("--session", default=None,
                         help="显式会话ID；会话身份=agent@session，不传则走旧全局游标兼容路径")
 
+    def add_generation(sp):
+        sp.add_argument("--generation", type=int, default=None,
+                        help="认领代次；claim 返回值或 AI_BRIDGE_GENERATION。多会话写入必填")
+
     sp = add("claim")
     sp.add_argument("id")
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
     sp.add_argument("--summary", default="")
     add_session(sp)
+    add_generation(sp)
     sp.set_defaults(func=cmd_claim)
 
     sp = add("note")
@@ -1124,6 +1246,7 @@ def main():
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
     add_session(sp)
+    add_generation(sp)
     sp.set_defaults(func=cmd_note)
 
     sp = add("handoff")
@@ -1134,6 +1257,7 @@ def main():
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
     add_session(sp)
+    add_generation(sp)
     sp.set_defaults(func=cmd_handoff)
 
     sp = add("goal")
@@ -1142,6 +1266,8 @@ def main():
     sp.add_argument("--accept", nargs="*", default=[], help="不给则保留原有的验收标准")
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
+    add_session(sp)
+    add_generation(sp)
     sp.set_defaults(func=cmd_goal)
 
     sp = add("done")
@@ -1149,6 +1275,10 @@ def main():
     sp.add_argument("--summary", default="")
     sp.add_argument("--evidence", nargs="*", default=[],
                     help="完成证据路径（相对项目根或绝对路径），至少一条且必须真实存在")
+    sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
+                    choices=list(VALID_AGENTS))
+    add_session(sp)
+    add_generation(sp)
     sp.set_defaults(func=cmd_done)
 
     sp = add("status", "ls")
