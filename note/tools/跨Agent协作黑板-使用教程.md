@@ -1,6 +1,6 @@
 # 跨 Agent 与跨主机任务交接
 
-> 最新更新时间：2026-11-30 01:47:34 CST。工程标准真源：`note/架构/工程标准.md`。当前命令与格式见[协作工具](../../scripts/agent/README.md)，共同约束见[跨工具契约](../09_跨工具协作契约.md)。旧教程中的Git提交整套.ai、远端tar覆盖和后台watcher方式退出当前流程，原文可由Git历史追溯。
+> 最新更新时间：2026-11-30 02:10:00 CST。工程标准真源：`note/架构/工程标准.md`。当前命令与格式见[协作工具](../../scripts/agent/README.md)，共同约束见[跨工具契约](../09_跨工具协作契约.md)。旧教程中的Git提交整套.ai、远端tar覆盖和后台watcher方式退出当前流程，原文可由Git历史追溯。
 
 ## 1. 工具与数据的分工
 
@@ -117,5 +117,5 @@ python3 .ai/bridge.py check
 | `任务 <ID> 要求独立 L1 复核才能收口：done 需带 --l1 <复核者> --l1-commit <同一提交> --l1-ref <复核记录路径>`<br>`独立复核不得由施工者担任（同一 agent 换个 --session 也不行）：施工者=qoder 复核者=qoder` | `needs_l1` 卡缺复核，或复核者与施工者是同一 agent；换 `--session` 不改变 agent 身份 | 由另一 agent 对同一最终 SHA 独立复核，并补齐 `--l1`、`--l1-commit`、`--l1-ref`；施工者不能自签 |
 | `未限定 scope，拒绝施工（历史空 scope 卡只读兼容，不可 claim）`<br>`scope 非法（绝对/盘符/'.'/'..'/'.git'/逃逸）：…`<br>`上一次提交未完整结束（commit.pending.json 仍在）；先运行 recover 确认，禁止继续写入` | scope 为空或含绝对路径、盘符、`.`、`..`、`.git`、逃逸；或上次状态提交中断留下 pending | 由授权人把 scope 限定为仓库内相对路径；存在 `commit.pending.json` 时先 `recover` 再 `check`，不手删标记或改 state |
 
-被拒绝时按上表定位原因；**拒绝即停手，不要绕过**。唯一的恢复出口：提交没走完时先跑 `python3 .ai/bridge.py recover --as <工具名>`，再跑 `python3 .ai/bridge.py check` 看到「✔ 一致」才继续；不要手删挂起标记，也不要直接改 `state.json`。上表前四行的报错原文可在[交接演练报错核对](../进度/00_专题/交接演练_报错核对_2026-11-30.txt)复现。
+被拒绝时按上表定位原因；**拒绝即停手，不要绕过**。唯一的恢复出口：提交没走完时先跑 `python3 .ai/bridge.py recover --as <工具名>`，再跑 `python3 .ai/bridge.py check` 看到「✔ 一致」才继续；不要手删挂起标记，也不要直接改 `state.json`。上表第 5、6 行的报错原文可在[交接演练报错核对](../进度/00_专题/交接演练_报错核对_2026-11-30.txt)复现。
 
