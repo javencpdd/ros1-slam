@@ -224,6 +224,36 @@ def die(msg, code=1):
     sys.exit(code)
 
 
+def _git(*argv):
+    try:
+        p = subprocess.run(["git"] + list(argv), cwd=ROOT, stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, universal_newlines=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return 127, "", "git 不可执行"
+    return p.returncode, p.stdout.strip(), p.stderr.strip()
+
+
+def resolve_commit(sha, flag="--commit"):
+    """BT04：done 只认仓库里真实存在、且已并入当前 HEAD 的提交。
+
+    「做完了」必须能指到一个提交；工作区里没提交的改动不算完成 —— 否则下一棒
+    既无法复核，也无法分辨「真入库」和「本地改完忘了提交」。
+    """
+    sha = (sha or "").strip()
+    if not sha:
+        die("done 必须给出 %s <提交SHA>（可用 HEAD）——没有提交就没有可复核的交付物。" % flag)
+    if sha != "HEAD" and not re.fullmatch(r"[0-9a-fA-F]{7,40}", sha):
+        die("%s 必须是提交 SHA（7-40 位十六进制）或 HEAD：%r" % (flag, sha))
+    rc, out, err = _git("rev-parse", "--verify", sha + "^{commit}")
+    if rc != 0 or not out:
+        die("%s 不是本仓库的提交：%r（%s）" % (flag, sha, err or "rev-parse 失败"))
+    full = out.splitlines()[-1].strip()
+    rc, _, _ = _git("merge-base", "--is-ancestor", full, "HEAD")
+    if rc != 0:
+        die("%s %s 不在当前 HEAD 的祖先链上（未入库或已被丢弃）" % (flag, full[:12]))
+    return full
+
+
 def require_agent(args):
     """写入口必须显式说明自己是谁（--as 或 AI_BRIDGE_AGENT）。
 
@@ -549,6 +579,11 @@ def refresh_card_meta(t):
         extra += "- 基线：`%s`\n" % t["baseline"]
     if t.get("generation") is not None:
         extra += "- 代次：`%s`\n" % t.get("generation")
+    if t.get("commit"):
+        extra += "- 完成提交：`%s`\n" % t["commit"][:12]
+    if t.get("l1"):
+        extra += "- 独立复核：`%s`（提交 `%s`）\n" % (
+            t["l1"].get("agent"), (t["l1"].get("commit") or "")[:12])
     new_block = (
         "## 元信息\n\n"
         "- ID：`%s`\n"
@@ -750,6 +785,7 @@ def cmd_new(args):
             "plan_id": plan_id,
             "source_refs": [x for x in (getattr(args, "source_refs", None) or []) if str(x).strip()],
             "baseline": (getattr(args, "baseline", "") or "").strip() or None,
+            "needs_l1": bool(getattr(args, "needs_l1", False)),
             "review_ref": None,
             "workspace": None,
             "run_slot": None,
@@ -1211,10 +1247,30 @@ def cmd_done(args):
                if not os.path.exists(p if os.path.isabs(p) else os.path.join(ROOT, p))]
     if missing:
         die("证据路径不存在（相对项目根 %s）：%s" % (ROOT, ", ".join(missing)))
+    commit_sha = resolve_commit(getattr(args, "commit", None))
     with Lock():
         st = load_state()
         t = get_task(st, args.id, for_write=True)
         require_holder(st, t, args)
+        # ★BT04：施工身份 + 独立复核 + 复核失效★
+        l1 = (getattr(args, "l1", None) or "").strip()
+        if t.get("needs_l1") and not l1:
+            die("任务 `%s` 要求独立 L1 复核才能收口：done 需带 --l1 <复核者> "
+                "--l1-commit <同一提交> --l1-ref <复核记录路径>" % args.id)
+        if l1:
+            if l1 == (t.get("owner") or "") or l1 == args.as_agent:
+                die("独立复核不得由施工者担任（同一 agent 换个 --session 也不行）："
+                    "施工者=%s 复核者=%s" % (t.get("owner"), l1))
+            l1c = resolve_commit(getattr(args, "l1_commit", None), "--l1-commit")
+            if l1c != commit_sha:
+                die("复核针对的提交 %s 与本次完成提交 %s 不一致 —— "
+                    "修改后原复核失效，须对最终提交重做复核"
+                    % (l1c[:12], commit_sha[:12]))
+            t["l1"] = {"agent": l1,
+                       "ref": (getattr(args, "l1_ref", None) or "").strip(),
+                       "commit": l1c, "at": ts()}
+        t["commit"] = commit_sha
+        t["accept_snapshot"] = effective_accept(t)
         t["status"] = "done"
         t["owner"] = "human"
         t["session"] = None
@@ -1231,7 +1287,11 @@ def cmd_done(args):
             # 自动顶替一个还没做完的
             rest = sorted([x["id"] for x in st["tasks"].values() if x["status"] in OPEN_STATUS])
             st["current_task"] = rest[0] if rest else None
-        body = (args.summary or "标记完成。") + "\n\n证据：\n" + "\n".join("- `%s`" % p for p in ev)
+        body = (args.summary or "标记完成。") + \
+               "\n\n提交：`%s`\n\n证据：\n" % commit_sha[:12] + "\n".join("- `%s`" % p for p in ev)
+        if l1:
+            body += "\n\n独立复核：%s　记录：%s" % (
+                l1, (getattr(args, "l1_ref", None) or "-"))
         append_to_card(args.id, SECTION_HANDOFF, "%s · 完成" % ts(), body)
         refresh_card_meta(t)
         commit(st, "`%s` 完成" % args.id)
@@ -1349,6 +1409,11 @@ def cmd_check(args):
     if backlog:
         print("ℹ 历史积压：%d 张卡没有目标（多为已 done/abandoned 的老卡，不计入上面的提示，"
               "只作存量观察）" % len(backlog))
+    nocommit = [t["id"] for t in st["tasks"].values()
+                if t["status"] == "done" and not t.get("commit")]
+    if nocommit:
+        print("ℹ 历史积压：%d 张 done 卡没有 commit 记录（改造前老卡，不计入提示）"
+              % len(nocommit))
     if not problems and not warnings:
         print("✔ 一致，epoch=%d" % st["epoch"])
     return 1 if problems else 0
@@ -1507,6 +1572,8 @@ def main():
     sp.add_argument("--blocked-by", nargs="*", default=[], help="前置任务ID（必须 done 才能 claim）")
     sp.add_argument("--source-refs", nargs="*", default=[], help="设计/债/原T-ID等引用")
     sp.add_argument("--baseline", default="", help="源码基线 commit")
+    sp.add_argument("--needs-l1", action="store_true",
+                    help="本卡要求独立L1复核，done 时必须给 --l1/--l1-commit/--l1-ref")
     sp.set_defaults(func=cmd_new)
 
     def add_session(sp):
@@ -1563,6 +1630,10 @@ def main():
     sp.add_argument("--summary", default="")
     sp.add_argument("--evidence", nargs="*", default=[],
                     help="完成证据路径（相对项目根或绝对路径），至少一条且必须真实存在")
+    sp.add_argument("--commit", default=None, help="完成所对应的提交SHA（可用 HEAD）")
+    sp.add_argument("--l1", default=None, help="独立复核者（必须是施工者以外的 agent）")
+    sp.add_argument("--l1-commit", default=None, help="复核针对的提交；须与 --commit 一致")
+    sp.add_argument("--l1-ref", default=None, help="复核记录路径（证据指针）")
     sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     add_session(sp)

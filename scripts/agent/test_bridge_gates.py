@@ -19,6 +19,7 @@
 退出码 0 = 全绿；非 0 = 有用例失败（会逐条打印期望与实际）。
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -50,6 +51,21 @@ def run(root, *argv):
     return p.returncode, p.stdout, p.stderr
 
 
+def git_init(root):
+    """BT04 起 done 要绑定真实提交，夹具必须是个有提交的 Git 仓。"""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "AI_BRIDGE_"))}
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    env["GIT_CONFIG_GLOBAL"] = "/dev/null"
+    with open(os.path.join(root, "baseline.txt"), "w", encoding="utf-8") as f:
+        f.write("baseline\n")
+    for argv in (["init", "-q"],
+                 ["config", "user.name", "t"],
+                 ["config", "user.email", "t@example.invalid"],
+                 ["add", "-A"], ["commit", "-qm", "baseline"]):
+        subprocess.run(["git"] + argv, cwd=root, env=env, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def card(root, tid):
     with open(os.path.join(root, ".ai", "tasks", "%s.md" % tid), encoding="utf-8") as f:
         return f.read()
@@ -67,6 +83,7 @@ def section(text, heading):
 
 def main():
     root = tempfile.mkdtemp(prefix="bridge-gates-")
+    git_init(root)
     try:
         rc, out, err = run(root, "init")
         if rc != 0:
@@ -157,7 +174,7 @@ def main():
             f.write("evidence\n")
         rc, out, err = run(root, "done", tid_full, "--summary", "做完了",
                            "--as", "workbuddy", "--session", "d1", "--generation", "1",
-                           "--evidence", "note/证据.md")
+                           "--commit", "HEAD", "--evidence", "note/证据.md")
         ok(rc == 0, "D5 反控：给了真实证据必须放行", "rc=%d err=%r" % (rc, err))
         body = card(root, tid_full)
         ok("证据：" in body and "note/证据.md" in body, "D6 完成记录应写入证据清单")
@@ -205,6 +222,7 @@ def main():
 
     # ---------------- F：BR-02 最小依赖、plan_id 唯一、resume 瘦身、claim --next
     root2 = tempfile.mkdtemp(prefix="bridge-br02-")
+    git_init(root2)
     try:
         run(root2, "init")
         rc, out, err = run(root2, "new", "前置", "--as", "workbuddy", "--scope", "note",
@@ -236,7 +254,7 @@ def main():
         rc, out, err = run(root2, "claim", pre, "--as", "workbuddy", "--session", "f2")
         ok(rc == 0, "前置可认领", out + err)
         rc, out, err = run(root2, "done", pre, "--as", "workbuddy", "--session", "f2",
-                           "--generation", "1", "--evidence", ".ai/TASKS.md")
+                           "--generation", "1", "--commit", "HEAD", "--evidence", ".ai/TASKS.md")
         ok(rc == 0, "前置可 done", out + err)
         rc, out, err = run(root2, "claim", post, "--as", "workbuddy", "--session", "f3")
         ok(rc == 0, "前置 done 后后置可认领", out + err)
@@ -284,6 +302,45 @@ def main():
         ok(rc == 0, "G8 上述拒绝后 check 仍一致", out + err)
     finally:
         shutil.rmtree(root2, ignore_errors=True)
+
+    # ---------------- H：BT04 done 绑真实提交与独立复核
+    root3 = tempfile.mkdtemp(prefix="bridge-done-")
+    git_init(root3)
+    try:
+        run(root3, "init")
+        rc, out, err = run(root3, "new", "需复核卡", "--as", "workbuddy", "--scope", "scripts",
+                           "--goal", "H", "--accept", "H", "--needs-l1")
+        tid3 = out.strip().splitlines()[-1] if out.strip() else ""
+        ok(rc == 0 and tid3, "H0 建带 needs_l1 的卡", out + err)
+        rc, out, err = run(root3, "claim", tid3, "--as", "workbuddy", "--session", "h1")
+        ok(rc == 0, "H1 认领", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt")
+        ok(rc == 1 and "--commit" in out + err, "H2 done 缺 --commit 被拒", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt",
+                           "--commit", "deadbeef")
+        ok(rc == 1 and "不是本仓库的提交" in out + err, "H3 假提交被拒", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD")
+        ok(rc == 1 and "独立 L1" in out + err, "H4 needs_l1 缺复核被拒", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD")
+        ok(rc == 1 and "不得由施工者" in out + err,
+           "H5 同 agent 换 session 也拒（禁自签）", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "codex", "--l1-commit", "HEAD", "--l1-ref", "baseline.txt")
+        ok(rc == 0, "H6 换人复核后可 done", out + err)
+        with open(os.path.join(root3, ".ai", "state.json"), encoding="utf-8") as f:
+            t3 = json.load(f)["tasks"][tid3]
+        ok(t3["status"] == "done" and len(t3.get("commit") or "") == 40,
+           "H7 记录完整 commit", str(t3.get("commit")))
+        ok((t3.get("l1") or {}).get("agent") == "codex", "H8 记录独立复核者", str(t3.get("l1")))
+        ok(t3.get("accept_snapshot") == ["H"], "H9 记录验收快照", str(t3.get("accept_snapshot")))
+    finally:
+        shutil.rmtree(root3, ignore_errors=True)
 
     total = CHECKS[0]
     if FAILS:

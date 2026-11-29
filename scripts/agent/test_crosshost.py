@@ -99,6 +99,9 @@ class CrosshostCLI(unittest.TestCase):
                         argv += ['--as', holder['agent']]
                     if '--generation' not in argv:
                         argv += ['--generation', str(int(holder.get('generation') or 1))]
+                if argv[0] == 'done' and '--commit' not in argv:
+                    # BT04 起 done 要绑定真实提交；夹具统一用 HEAD
+                    argv += ['--commit', 'HEAD']
         # Deliberately omit -B: inspect/reject must not create module caches.
         return run([sys.executable, script, '--root', root, *argv], expected, extra)
 
