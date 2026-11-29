@@ -78,6 +78,49 @@ PLACEHOLDER_GOAL   = "一句话说清要交付什么"
 PLACEHOLDER_ACCEPT = "- [ ]"
 
 
+# ---------------------------------------------------------------- 会话与隔离（2026-11-29 多战线改造）
+
+def session_key(agent, session):
+    """会话身份 = agent@session_id。
+
+    `--session` 显式传入，不自动从 PID 猜——PID 会复用，猜出来的身份会串台。
+    未传时返回 None，走旧的全局 `current_task` 兼容路径（老调用方零改动）。
+    """
+    if not session:
+        return None
+    return "%s@%s" % (agent or "unknown", session)
+
+
+def scope_overlap(a, b):
+    """两条 scope 白名单是否相交（按路径前缀判，空集不算冲突）。
+
+    防串台的机械判据：两个活跃任务若 scope 有交集，就不允许同时 in_progress。
+    'scripts' 与 'scripts/agent/bridge.py' 算相交；'ws' 与 'note' 不相交。
+    """
+    for x in (a or []):
+        nx = str(x).strip().rstrip("/")
+        if not nx:
+            continue
+        for y in (b or []):
+            ny = str(y).strip().rstrip("/")
+            if not ny:
+                continue
+            if nx == ny or nx.startswith(ny + "/") or ny.startswith(nx + "/"):
+                return True
+    return False
+
+
+def active_cursor_tasks(st):
+    """返回 {session_key: task_id}，只保留仍指向活跃任务的条目（自愈旧游标）。"""
+    out = {}
+    for key, val in (st.get("cursors") or {}).items():
+        tid = val.get("task") if isinstance(val, dict) else val
+        t = st["tasks"].get(tid) if tid else None
+        if t and t["status"] in OPEN_STATUS:
+            out[key] = tid
+    return out
+
+
 # ---------------------------------------------------------------- 基础工具
 
 def now():
@@ -266,6 +309,7 @@ def render(st):
         "> **本文件由 bridge.py 自动生成，请勿手改。**",
         "> 改状态请跑：`python3 .ai/bridge.py claim|note|handoff|done <ID>`",
         "> 当前 epoch：`%d`（每次状态迁移 +1，读到比这小的说明快照过期）" % st["epoch"],
+        "> 多战线：`*` = 最后活动任务；按会话认领用 `--session`，各自游标见 `python3 .ai/bridge.py json` 的 cursors。",
         "",
         "| | ID | 状态 | 负责人 | 标题 | 更新于 |",
         "|---|---|---|---|---|---|",
@@ -279,7 +323,7 @@ def render(st):
         ))
     lines += [
         "",
-        "图例：`*` = 当前任务（current），同一时刻只会有一个。",
+        "图例：`*` = 最后活动任务（兼容视图）。允许多战线并行，隔离由 scope 交集机械检查保证。",
         "",
         "## 未闭合任务明细",
         "",
@@ -305,7 +349,8 @@ def render(st):
     h = [
         "# 交接卡 · HANDOFF",
         "",
-        "> **本文件由 bridge.py 自动生成，请勿手改。它是「当前进行到哪」的唯一游标。**",
+        "> **本文件由 bridge.py 自动生成，请勿手改。它是「最后活动战线」的视图；"
+        "多会话并行时各会话游标见 `python3 .ai/bridge.py json` 的 cursors 字段。**",
         "",
         "**epoch: `%d`**　最后更新：%s" % (st["epoch"], ts()),
         "",
@@ -429,6 +474,9 @@ def _init_state(args):
         "created_at": ts(),
         "updated_at": ts(),
         "current_task": None,
+        # 多战线游标：{session_key: {"task": tid, "epoch": n, "at": ts}}
+        # session_key = agent@session_id（显式 --session），未带 session 的老调用仍走 current_task。
+        "cursors": {},
         "counters": {},
         "tasks": {},
     }
@@ -723,16 +771,34 @@ def cmd_claim(args):
                 "--accept \"<可执行的验收项>\" --as %s\n"
                 "  先看卡：%s" % (args.id, args.id, args.as_agent,
                                   os.path.join(TASKS_DIR, "%s.md" % args.id)))
+        key = session_key(args.as_agent, getattr(args, "session", None))
+        # ★硬闸门1：同一任务不得被两个会话同时持有★
+        holder = t.get("session")
+        if t["status"] == "in_progress" and holder and holder != key:
+            die("任务 `%s` 已由会话 `%s` 持有（当前请求 `%s`）—— 先 handoff 再接手，禁止双持。"
+                % (args.id, holder, key or "global"))
+        # ★硬闸门2：scope 交集不得与活跃任务重叠★
+        if t.get("scope"):
+            for other in st["tasks"].values():
+                if other["id"] == args.id or other["status"] != "in_progress":
+                    continue
+                if scope_overlap(t["scope"], other.get("scope")):
+                    die("scope 冲突：`%s` 的 scope %s 与活跃任务 `%s` 的 %s 相交 —— "
+                        "拒绝认领；改任务卡 scope 或先 handoff 对方。"
+                        % (args.id, t["scope"], other["id"], other.get("scope")))
         other_open = [x["id"] for x in st["tasks"].values()
                       if x["status"] == "in_progress" and x["id"] != args.id]
         if other_open:
-            print("警告：还有任务处于 in_progress：%s —— 请先 handoff 或 done，别同时开两条战线。"
-                  % ", ".join(other_open))
+            print("提示：另有 in_progress 任务 %s（scope 不相交，允许并行）。" % ", ".join(other_open))
         t["owner"] = args.as_agent
+        t["session"] = key
         t["status"] = "in_progress"
         t["updated_at"] = ts()
-        st["current_task"] = args.id
+        st["current_task"] = args.id          # 兼容视图：最后活动任务
         bump(st)
+        if key:
+            st.setdefault("cursors", {})[key] = {
+                "task": args.id, "epoch": st["epoch"], "at": ts()}
         append_to_card(args.id, SECTION_NOTES, "%s · %s 认领" % (ts(), args.as_agent),
                        "开始接手本任务。\n\n%s" % (args.summary or "（无备注）"))
         refresh_card_meta(t)
@@ -785,7 +851,13 @@ def cmd_handoff(args):
         t["owner"] = args.to
         t["updated_at"] = ts()
         t["latest_handoff"] = summary
+        # ★按任务的实际持有会话释放★，不靠调用方再报一次 --as/--session：
+        # 交接方常常不写 --as（默认 unknown），靠请求身份释放会漏删游标，旧会话 resume 拿到死卡。
+        holder = t.get("session")
+        t["session"] = None                 # 交接即释放持有权
         st["current_task"] = args.id
+        if holder:
+            (st.get("cursors") or {}).pop(holder, None)
         bump(st)
         append_to_card(args.id, SECTION_HANDOFF,
                        "%s · %s 交给 %s" % (ts(), args.as_agent or "unknown", args.to),
@@ -812,9 +884,14 @@ def cmd_done(args):
         t = get_task(st, args.id)
         t["status"] = "done"
         t["owner"] = "human"
+        t["session"] = None
         t["updated_at"] = ts()
         t["evidence"] = ev
         t["latest_handoff"] = "已完成。%s" % (args.summary or "")
+        released = [k for k, v in (st.get("cursors") or {}).items()
+                    if (v.get("task") if isinstance(v, dict) else v) == args.id]
+        for k in released:
+            st["cursors"].pop(k, None)
         bump(st)
         if st.get("current_task") == args.id:
             # 自动顶替一个还没做完的
@@ -829,12 +906,14 @@ def cmd_done(args):
 
 def cmd_status(args):
     st = load_state()
-    print("epoch=%s  current=%s" % (st["epoch"], st.get("current_task") or "-"))
-    print("%-16s %-12s %-8s %s" % ("ID", "STATUS", "OWNER", "TITLE"))
+    print("epoch=%s  current=%s  cursors=%d"
+          % (st["epoch"], st.get("current_task") or "-", len(st.get("cursors") or {})))
+    print("%-16s %-12s %-24s %s" % ("ID", "STATUS", "SESSION", "TITLE"))
     print("-" * 78)
     for t in sorted(st["tasks"].values(), key=lambda x: x["id"]):
         mark = "*" if t["id"] == st.get("current_task") else " "
-        print("%s%-15s %-12s %-8s %s" % (mark, t["id"], t["status"], t.get("owner") or "-", t["title"]))
+        sess = t.get("session") or t.get("owner") or "-"
+        print("%s%-15s %-12s %-24s %s" % (mark, t["id"], t["status"], sess, t["title"]))
 
 
 def cmd_check(args):
@@ -847,10 +926,27 @@ def cmd_check(args):
     if cur and cur not in st["tasks"]:
         problems.append("current_task `%s` 不在任务表里" % cur)
     inprog = [t for t in st["tasks"].values() if t["status"] == "in_progress"]
-    if len(inprog) > 1:
-        warnings.append("同时有多个 in_progress：%s —— 大概率串台了" % ", ".join(t["id"] for t in inprog))
-    if inprog and cur not in [t["id"] for t in inprog]:
-        warnings.append("current 任务 `%s` 并不是 in_progress 状态" % cur)
+    # ★多战线改造★：多个 in_progress 本身合法，只有 scope 相交才是硬错误。
+    for i, a in enumerate(inprog):
+        for b in inprog[i + 1:]:
+            if scope_overlap(a.get("scope"), b.get("scope")):
+                problems.append("scope 相交：`%s`(%s) 与 `%s`(%s) 不可同时 in_progress"
+                                % (a["id"], a.get("scope"), b["id"], b.get("scope")))
+    held = {}
+    for t in inprog:
+        s = t.get("session")
+        if s and s in held:
+            problems.append("会话 `%s` 同时持有 `%s` 与 `%s`" % (s, held[s], t["id"]))
+        if s:
+            held[s] = t["id"]
+    for key, entry in (st.get("cursors") or {}).items():
+        tid = entry.get("task") if isinstance(entry, dict) else entry
+        t = st["tasks"].get(tid)
+        if not t:
+            problems.append("游标 `%s` 指向不存在的任务 `%s`" % (key, tid))
+        elif t["status"] not in OPEN_STATUS:
+            warnings.append("游标 `%s` 指向已闭合任务 `%s`（%s），resume 会跳过"
+                            % (key, tid, t["status"]))
     for t in st["tasks"].values():
         fp = os.path.join(AI_DIR, t.get("file", ""))
         if not os.path.exists(fp):
@@ -890,11 +986,24 @@ def cmd_check(args):
 def cmd_resume(args):
     """换 Agent 后第一件事：把 resume 的完整输出贴给新 Agent。"""
     st = load_state()
-    cur = st["tasks"].get(st.get("current_task") or "")
     who = args.as_agent or "unknown"
+    key = session_key(who, getattr(args, "session", None))
+    cur = None
+    if key:
+        entry = (st.get("cursors") or {}).get(key)
+        tid = entry.get("task") if isinstance(entry, dict) else entry
+        cur = st["tasks"].get(tid) if tid else None
+        if cur and cur["status"] not in OPEN_STATUS:
+            cur = None                      # 已交接/完成，游标失效，别吐旧卡
+    if cur is None:
+        # ★显式 --session 时严禁回退全局游标★：否则交接/完成后旧会话仍拿到已释放的卡。
+        # 只有未传 session 的老调用方才走 current_task 兼容路径。
+        if key is None:
+            cur = st["tasks"].get(st.get("current_task") or "")
     out = []
     out.append("=" * 72)
-    out.append("RESUME PACKET · epoch=%d · 生成于 %s · 请求方=%s" % (st["epoch"], ts(), who))
+    out.append("RESUME PACKET · epoch=%d · 生成于 %s · 请求方=%s%s"
+               % (st["epoch"], ts(), who, (" · 会话=%s" % key) if key else ""))
     out.append("=" * 72)
     if not cur:
         out.append("当前无进行中任务。用 `python3 .ai/bridge.py new \"标题\" --as %s` 开一个。" % who)
@@ -965,6 +1074,7 @@ def cmd_mcp(args):
     print(json.dumps({
         "epoch": st["epoch"],
         "current": st.get("current_task"),
+        "cursors": st.get("cursors") or {},
         "task": cur,
         "open": [t["id"] for t in st["tasks"].values() if t["status"] in OPEN_STATUS],
     }, ensure_ascii=False, indent=2))
@@ -996,11 +1106,16 @@ def main():
     sp.add_argument("--accept", nargs="*", default=[], help="可执行的验收项，逐条一条")
     sp.set_defaults(func=cmd_new)
 
+    def add_session(sp):
+        sp.add_argument("--session", default=None,
+                        help="显式会话ID；会话身份=agent@session，不传则走旧全局游标兼容路径")
+
     sp = add("claim")
     sp.add_argument("id")
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
     sp.add_argument("--summary", default="")
+    add_session(sp)
     sp.set_defaults(func=cmd_claim)
 
     sp = add("note")
@@ -1008,6 +1123,7 @@ def main():
     sp.add_argument("text")
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
+    add_session(sp)
     sp.set_defaults(func=cmd_note)
 
     sp = add("handoff")
@@ -1017,6 +1133,7 @@ def main():
     sp.add_argument("--status", default="blocked", choices=[s for s in VALID_STATUS if s != "transferred"])
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
+    add_session(sp)
     sp.set_defaults(func=cmd_handoff)
 
     sp = add("goal")
@@ -1044,6 +1161,7 @@ def main():
     sp = add("resume")
     sp.add_argument("--as", dest="as_agent", default=os.environ.get("AI_BRIDGE_AGENT", "unknown"),
                     choices=list(VALID_AGENTS))
+    add_session(sp)
     sp.set_defaults(func=cmd_resume)
 
     sp = add("knowledge", "mem")
