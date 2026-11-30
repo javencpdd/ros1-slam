@@ -5,7 +5,7 @@ set -u
 SCENARIO="${1:-hold}"
 PORT="${2:-11321}"
 REPO="${3:-/opt/ros1-slam}"
-LOG_DIR="$REPO/note/进度/00_专题/00_v9.1_R2-02_证据_2026-12-01_复审整改"
+LOG_DIR="${4:-$REPO/note/进度/00_专题/00_v9.1_R2-02_证据_2026-12-01_复审整改}"
 
 source /opt/ros/noetic/setup.bash
 source "$REPO/ws/devel/setup.bash"
