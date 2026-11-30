@@ -1,0 +1,180 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 13,
+    "actual": 13,
+    "expected": 13
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "safety",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.139,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.velocity_limit"
+    },
+    {
+      "duration_s": 0.18,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.pose_safety"
+    },
+    {
+      "duration_s": 0.889,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.framework"
+    },
+    {
+      "duration_s": 0.492,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.gates"
+    },
+    {
+      "duration_s": 0.155,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.ultrasonic"
+    },
+    {
+      "duration_s": 0.205,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.contracts"
+    },
+    {
+      "duration_s": 0.172,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.authorization"
+    },
+    {
+      "duration_s": 0.176,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.arbiter"
+    },
+    {
+      "duration_s": 0.157,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.limits"
+    },
+    {
+      "duration_s": 0.187,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.watchdog"
+    },
+    {
+      "duration_s": 0.15,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.stop"
+    },
+    {
+      "duration_s": 0.155,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.guards"
+    },
+    {
+      "duration_s": 0.132,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.bypass"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:safety.velocity_limit",
+      "criteria:safety.pose_safety",
+      "criteria:safety.framework",
+      "criteria:safety.gates",
+      "criteria:safety.ultrasonic",
+      "criteria:safety.contracts",
+      "criteria:safety.authorization",
+      "criteria:safety.arbiter",
+      "criteria:safety.limits",
+      "criteria:safety.watchdog",
+      "criteria:safety.stop",
+      "criteria:safety.guards",
+      "criteria:safety.bypass"
+    ],
+    "environment": "host",
+    "plan_id": "safety",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "safety:host_full:3b95491f735a",
+    "suite_ids": [
+      "safety.velocity_limit",
+      "safety.pose_safety",
+      "safety.framework",
+      "safety.gates",
+      "safety.ultrasonic",
+      "safety.contracts",
+      "safety.authorization",
+      "safety.arbiter",
+      "safety.limits",
+      "safety.watchdog",
+      "safety.stop",
+      "safety.guards",
+      "safety.bypass"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Safety",
+  "verdict": "PASS"
+}
