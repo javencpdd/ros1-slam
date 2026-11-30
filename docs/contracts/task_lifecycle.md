@@ -1,0 +1,113 @@
+# 任务与生命周期契约（v9.1）
+
+> 2026-11-30 CST｜R1-01 落册｜OPN-01 已批准｜R2 必需
+> 上游：[公共契约族总册](README.md)｜设计追溯：[01 §4/§6](../architecture/01_多组件运行平台与BT编排架构.md)、[02 §3](../architecture/02_算法组件库与公共接口架构.md)
+
+## 1. 范围与边界
+
+- 定义 `TaskRequest` 信封、四类任务参数（navigate/dwell/stop/capability_request）、任务生命周期（Ack/Feedback/Result/Cancel）。
+- **普通 stop 是任务语义**；Safety 保护性停止、撤权、命令抑制、硬件急停是 [OPN-02 安全许可] 的独立契约，本册不定义其判据、不授运动权。
+- 独立算法、非导航任务及复合组件**不强制经过全局规划或 BT**；它们可以直接使用本契约的 TaskRequest/结果，或只使用其需要的子契约。
+- `capability_request` 必须关联注册能力与明确参数契约（`capability_id` + 参数 schema），只读、不运动；返回 `CapabilityProfile`/Ack。
+
+## 2. 共同身份信封（字段矩阵）
+
+| 字段 | 类型 | 生成者 | 作用域 | 必填 | 幂等/校验 |
+|---|---|---|---|---|---|
+| `request_id` | string | 请求方 | 全局请求 | 是 | 请求方生成；服务端对未决重复 request 返回同一 ACK，不重复执行 |
+| `mission_id` | string | 控制台/BT | 任务链 | 任务类必填 | 跨 mission 的 goal_seq 拒绝；mission 结束作废未决任务 |
+| `task_id` | string | 请求方/BT | mission 内 | 是 | 重复未决 task 拒绝或返回同一 ACK；终态后同 id 重放拒绝 |
+| `goal_seq` | uint64 | 请求方/BT | mission 内单调 | 目标类必填 | 旧/倒退/重复 seq 拒绝；跨 mission 拒绝 |
+| `execution_generation` | uint64 | Assembly/租约 | 执行代次 | 是 | 旧代次拒绝；换代次作废旧许可与未决执行 |
+| `session_id` | string | 控制台 | 会话 | 控制台任务必填 | 会话失效后新任务拒绝 |
+| `sender` | string | 发布节点 | 节点 | 是 | 仅追溯；不替代身份 |
+| `robot_id` | string | Robots | 机器人 | 运动类必填 | 与 Assembly/能力不匹配拒绝 |
+| `capability_version` | string | Robots | 能力 | 运动类必填 | 不匹配拒绝 |
+| `map_id` | string | Maps | 地图 | 依赖地图任务必填 | 与请求/服务端不匹配拒绝 |
+| `map_version` | int | Maps | 地图版本 | 依赖地图任务必填 | 不匹配拒绝；不静默切 latest |
+| `created_at` | ROS time | 请求方 | 请求 | 是 | 只作观测；不替代源戳校验 |
+| `deadline_s` | float | 请求方 | 任务预算 | 有预算任务必填 | 过期拒绝/停止；见 §5 |
+| `parent_task_id` | string | 请求方 | 任务链 | 可选 | 仅追溯；不替代身份 |
+| `reference_type` | enum | 请求方 | 参考 | 路径/流/轨迹任务必填 | `path|waypoint_stream|trajectory|none` |
+| `reference_revision` | string/int | 请求方 | 参考 | 按型 | path_revision / stream_seq / trajectory_id；非路径任务不得伪造 |
+
+`header.seq` 不作权威身份；`header.stamp` 只作观测时间。非地图/非路径任务不得填无意义 map/reference 字段（允许缺省，不允许伪造）。
+
+## 3. 任务类型与参数
+
+| task_type | 用途 | 必填 payload | 禁止/边界 |
+|---|---|---|---|
+| `navigate` | 点到点/支撑面导航 | `goal{frame,xyz,yaw,goal_reference,map_id,map_version}`；可选 start、约束、预算 | 不携带算法私有参数；不指定算法名（由 Assembly 选择） |
+| `dwell` | 到点后驻留 | `location{frame,xyz,yaw}`、`duration_s` | 不产生新路径；驻留期间仍受 Safety 许可 |
+| `stop` | 普通任务终止 | `scope(current|all)`、`reason` | 不等于 Safety 保护停/撤权/急停；不直接写执行器 |
+| `capability_request` | 只读能力/就绪查询 | `capability_id`、`parameters`（参数 schema 引用） | 不运动、不授许可；必须关联注册能力与参数契约 |
+
+未知 `task_type` → `E_TASK_TYPE`。类型专属参数放 `payload`，由类型 schema 校验；未知扩展默认拒绝（显式 allowlist 才接受）。
+
+## 4. 生命周期消息（字段矩阵）
+
+| 消息 | 必填 | 语义 |
+|---|---|---|
+| `TaskRequest` | identity + task_type + payload | 请求受理；不代表许可 |
+| `TaskAck` | identity + accepted(bool) + reason_code + server_generation + ack_at | 受理/拒绝；拒绝原因可判 |
+| `TaskFeedback` | identity + state + progress + reference_revision/seq（按型） | 进度/阶段；不替代 Result |
+| `TaskResult` | identity + terminal_state + reason_code + final_pose + evidence_ref | 终态：succeeded/failed/cancelled/rejected/timeout |
+| `CancelRequest` | identity + cancel_seq + scope + reason + origin | 取消请求；合法取消优先 |
+| `CancelAck` | identity + cancel_seq + outcome + final_state | 结果：cancelled/completed/not_found/too_late/foreign_seq |
+| `CapabilityProfile` | capability_id + capability_version + parameters schema + status | 只读能力/就绪；不授运动权 |
+
+`TaskAck` 与 `CancelAck` 分开；`CancelAck` 不吸收普通 ACK。撤权/命令抑制/实际停稳由 Safety 契约另行记录（OPN-02）。
+
+## 5. 状态机与优先规则
+
+```
+IDLE -> ACCEPTED -> RUNNING -> SUCCEEDED | FAILED | CANCELLED | TIMEOUT | REJECTED
+         |            |
+         +-> CANCELLED+-> CANCELLED（合法取消优先）
+```
+
+- **取消优先于去重**：合法且身份/权限/范围匹配的取消必须处理，即使请求与已去重样本相同；取消幂等不得吞掉有效取消。
+- 拒绝外来任务、旧 `execution_generation`、跨 mission `goal_seq`、终态后重放。
+- 迟到 `TaskResult` 拒绝；旧代次结果拒绝；换代次将未决任务置 CANCELLED/INVALID 并记录理由。
+- 重复 `TaskRequest`（同 request_id）返回同一 ACK，不重复执行；重复 `goal_seq` 在不同 task_id 下拒绝。
+- `TaskResult` 只有终态一次；重复终态拒绝并记录。
+
+## 6. 时间与超时
+
+- 任务预算 `deadline_s` 用 **ROS 源时间**；进程看门狗/停钟保护用 **单调墙钟**；两者分开记录。
+- 源时间停钟/跳时/回退 → 定位/任务失效，拒绝或停止，不静默 timeout。
+- 迟到 result、过期 feedback 拒绝；`timeout` 是可判终态，不与 failed/cancelled 混用。
+- 普通 stop 由任务协议处理；Safety 保护停/撤权/急停按 OPN-02，优先级高于普通任务。
+
+## 7. 生产者/消费者
+
+| 契约 | 生产者 | 消费者 |
+|---|---|---|
+| TaskRequest | Console、独立算法/复合组件 | BT/Platform（或直接消费者） |
+| TaskAck/Feedback/Result | BT/Platform/执行器 | Console/请求方 |
+| CancelRequest | Console/请求方 | BT/执行器 |
+| CancelAck | BT/执行器 | Console/请求方 |
+| CapabilityRequest/Profile | Console/Assembly | Platform/Robots（只读） |
+
+BT 不感知算法名称、私有协议、路径点数；Assembly 按角色/能力选择算法。
+
+## 8. 正控/负控（R1-02 至少）
+
+正控：
+- 合法 navigate 被受理并回 ACK；feedback/result 终态一次；cancel 得 CancelAck。
+- capability_request 返回注册能力与参数 schema；不产生运动。
+- 普通 stop 终止当前任务；Safety 保护停另件记录，两者不混。
+
+负控：
+- 缺 request_id/task_id/goal_seq/generation → 拒绝。
+- 旧 generation/跨 mission seq/终态重放/迟到 result → 拒绝。
+- map/robot/capability 不匹配 → 拒绝。
+- 合法取消在重复/幂等场景仍被处理；外来 seq 不得停未请求 leg。
+- 未知 task_type/扩展、无参数契约的 capability_request → 拒绝。
+- 停钟/跳时/超时 → 可判失效，不静默 timeout。
+
+## 9. 旧 wire 与兼容
+
+- 旧 `/v8/bt/goal`、`/v8/bt/cancel`、`task.v1` 仅经 [单向适配器](type_and_compatibility.md) 映射到本契约；旧 wire 只读，不新增生产者、不双写。
+- 缺身份旧消息 → `E_COMPAT_IDENTITY`；映射失败不猜身份。
+- 退出条件：R5-01 全链回归后，旧入口按 R5-02 退役审查；未迁移消费者保留兼容适配。
