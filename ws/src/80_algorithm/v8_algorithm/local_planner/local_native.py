@@ -13,12 +13,24 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-for _directory in ('contracts', 'validator'):
-    sys.path.insert(0, str(ROOT.parent.parent / '90_platform/v8_platform' / _directory))
 sys.path.insert(0, str(ROOT / 'representation'))
-import validate as contract
-import trajectory_checker as checker
-import enforcement
+
+try:
+    import navigation_interfaces.validator as contract
+except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'interfaces'))
+    import navigation_interfaces.validator as contract
+
+try:
+    import robots_capability as capability
+    import trajectory_validation as checker
+except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
+    _NAV = Path(__file__).resolve().parents[3] / 'navigation'
+    sys.path.insert(0, str(_NAV / 'robots' / 'capability'))
+    sys.path.insert(0, str(_NAV / 'algorithms' / 'common' / 'trajectory_validation'))
+    import robots_capability as capability
+    import trajectory_validation as checker
+
 import support_map as rep
 import contact_egress as contact_geometry
 
@@ -362,11 +374,11 @@ def _profile_limits(robot_profile, config):
     """Do not turn declared/prohibited Lite3 numbers into usable capability."""
     if robot_profile is None:
         return config.max_step_m, config.max_slope_deg
-    enforcement._validated_robot(robot_profile)
+    capability.validated_robot(robot_profile)
     # Envelope/clearance must also be usable; checking only step/slope could
     # otherwise promote an incomplete profile while using a smaller test body.
-    clearance = enforcement._usable(robot_profile['capability']['min_clearance_m'], 'min_clearance_m')
-    enforcement._usable(robot_profile['brake'], 'brake.max_decel_mps2')
+    clearance = capability.usable(robot_profile['capability']['min_clearance_m'], 'min_clearance_m')
+    capability.usable(robot_profile['brake'], 'brake.max_decel_mps2')
     footprint = robot_profile['footprint']
     radius = (footprint['radius_m'] if footprint['type'] == 'circle' else
               max(math.hypot(*p) for p in footprint['points']))
@@ -374,8 +386,8 @@ def _profile_limits(robot_profile, config):
         raise LocalError('E_LOCAL_ENVELOPE', 'experimental envelope does not contain robot profile')
     if config.clearance_m + 1e-9 < clearance:
         raise LocalError('E_LOCAL_ENVELOPE', 'experimental clearance is below robot profile')
-    return (enforcement._usable(robot_profile['capability']['max_step_height_m'], 'max_step_height_m'),
-            enforcement._usable(robot_profile['capability']['max_slope_deg'], 'max_slope_deg'))
+    return (capability.usable(robot_profile['capability']['max_step_height_m'], 'max_step_height_m'),
+            capability.usable(robot_profile['capability']['max_slope_deg'], 'max_slope_deg'))
 
 
 def _surface_blocks(map_value, surface, a, b, config, height_m, cells=None):
@@ -631,7 +643,7 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     try:
         contract.validate('map', map_value, allow_obstacles=True)
         max_step, max_slope = _profile_limits(robot_profile, config)
-    except (contract.ContractError, enforcement.EnforcementError) as error:
+    except (contract.ContractError, capability.CapabilityError) as error:
         raise LocalError(getattr(error, 'code', 'E_LOCAL_MAP'), str(error))
     if not isinstance(obstacles, (list, tuple)):
         raise LocalError('E_LOCAL_INPUT', 'obstacles must be a list of box predictions')
@@ -946,8 +958,8 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
             raise LocalError('E_LOCAL_CHECKER', repr(verdict['violations']))
     if robot_profile is not None:
         try:
-            violations = enforcement.check_kinematics(points, robot_profile)
-        except enforcement.EnforcementError as error:
+            violations = checker.check_kinematics(points, robot_profile)
+        except capability.CapabilityError as error:
             raise LocalError(error.code, str(error))
         if violations:
             raise LocalError('E_LOCAL_KINEMATICS', repr(violations))

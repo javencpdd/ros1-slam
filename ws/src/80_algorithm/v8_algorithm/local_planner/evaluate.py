@@ -9,8 +9,11 @@ import math
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / '90_platform/v8_platform/validator'))
-import trajectory_checker
+try:
+    import trajectory_validation as trajectory_checker
+except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'algorithms' / 'common' / 'trajectory_validation'))
+    import trajectory_validation as trajectory_checker
 
 
 def evaluate(map_value, result, truth_obstacles, now=None, spacing_m=0.01, spacing_s=0.01):

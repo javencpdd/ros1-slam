@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trajectory-validation"
+version = "0.1.0"
+description = "ROS1-SLAM v9.1 common trajectory/kinematics validation (pure, no ROS)"
+requires-python = ">=3.8"
+dependencies = []
+
+[tool.setuptools]
+packages = ["trajectory_validation"]

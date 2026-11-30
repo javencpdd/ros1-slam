@@ -11,9 +11,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '90_platform/v8_platform/validator').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '90_platform/v8_platform/contracts').resolve()))
-import enforcement  # noqa: E402
+try:
+    import robots_capability as capability  # noqa: E402
+except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'robots' / 'capability'))
+    import robots_capability as capability  # noqa: E402
 import support_planner  # noqa: E402
 
 
@@ -72,7 +74,7 @@ def _plan_or_none(map_value, start, goal, **kwargs):
 
 
 def evaluate(map_value, start, goal, profile, safety_limits=None, plan_kwargs=None):
-    query = enforcement.query_capabilities(profile, safety_limits)
+    query = capability.query_capabilities(profile, safety_limits)
     plan_kwargs = dict(plan_kwargs or {})
     filtered, removed = filter_map(map_value, query['capabilities'])
     base = _plan_or_none(filtered, start, goal, **plan_kwargs)

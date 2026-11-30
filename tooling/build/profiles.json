@@ -69,10 +69,10 @@
         "hdl_localization",
         "hdl_global_localization",
         "lite3_navigation",
-            "lite3_scan",
+        "lite3_scan",
         "lite3_safety",
         "lite3_supervisor",
-            "pipeline"
+        "pipeline"
       ]
     },
     "m20": {
@@ -97,10 +97,10 @@
         "hdl_localization",
         "hdl_global_localization",
         "lite3_navigation",
-            "lite3_scan",
+        "lite3_scan",
         "lite3_safety",
         "lite3_supervisor",
-            "pipeline",
+        "pipeline",
         "lite3_gazebo_sim",
         "livox_laser_simulation",
         "lite3_description",
@@ -111,5 +111,10 @@
         "elevation_mapping"
       ]
     }
+  },
+  "python_packages": {
+    "navigation_interfaces": "ws/src/navigation/interfaces",
+    "robots_capability": "ws/src/navigation/robots/capability",
+    "trajectory_validation": "ws/src/navigation/algorithms/common/trajectory_validation"
   }
 }
