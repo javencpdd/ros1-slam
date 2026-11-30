@@ -1,18 +1,25 @@
 sizes:
-278M	/tmp/ws_r104b/devel
-499M	/tmp/ws_r104b/build
-285M	/tmp/ws_r104b/install
-libs devel/install:
+278M	/tmp/ws_r104c/devel
+499M	/tmp/ws_r104c/build
+285M	/tmp/ws_r104c/install
+libs:
 15
 15
-hash faster install:
-724ee62851d8093e4157b18903c4041ed383849f093d07963c82610b47997a12  /tmp/ws_r104b/install/lib/libfaster_lio.so
-724ee62851d8093e4157b18903c4041ed383849f093d07963c82610b47997a12  /tmp/ws_r104b/devel/lib/libfaster_lio.so
+hashes:
+a33f61fdd2a896f0d3ada3765b12dce480aa46deb35a25e860d86aeda335d0c8  /tmp/ws_r104c/install/lib/liblite3_planar_drive.so
+417aa65b80e272f589c119a213a9ab44aaa8423697684280c516b90f2085b575  /tmp/ws_r104c/install/lib/libfaster_lio.so
+417aa65b80e272f589c119a213a9ab44aaa8423697684280c516b90f2085b575  /tmp/ws_r104c/devel/lib/libfaster_lio.so
+bb46a1cb435206d724bf6950d270ec868b2b4d3bd5dd085105d1d6e76e934287  /tmp/ws_r104c/devel/lib/liblite3_planar_drive.so
 staged:
-75 /tmp/ws_r104b/install/staged_libs.sha256
-manifests:
-  133 /tmp/ws_r104b/devel/python_packages.sha256
-  133 /tmp/ws_r104b/install/python_packages.sha256
+24 /tmp/ws_r104c/install/staged_libs.sha256
+python manifests:
+  133 /tmp/ws_r104c/devel/python_packages.sha256
+  133 /tmp/ws_r104c/install/python_packages.sha256
   266 total
+/tmp/ws_r104c/devel/python_packages.sha256:39
+/tmp/ws_r104c/install/python_packages.sha256:39
 asan:
 0
+arch:
+x86_64
+amd64

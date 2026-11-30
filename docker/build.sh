@@ -33,7 +33,8 @@ if [ "${SLIM:-0}" != 0 ]; then
     echo "[build] SLIM is retired; only SLIM=0 is accepted. Package roots are selected by profiles.json." >&2
     exit 2
 fi
-if [ "$ACTION" = build ] && [ -d "$WS_DIR" ]; then
+if [ "$ACTION" = build ]; then
+    mkdir -p "$WS_DIR"
     exec 9>"$WS_DIR/.build.lock"
     if ! flock -n 9; then echo "[build] another build holds $WS_DIR/.build.lock" >&2; exit 3; fi
 fi
@@ -69,8 +70,13 @@ rc=$?
 # R1-04: third-party packages may lack install() rules; stage the exact devel
 # libs/executables into install and record hashes. Source trees stay unchanged.
 if [ -d "$WS_DIR/install/lib" ] && [ -d "$WS_DIR/devel/lib" ]; then
-    cp -a "$WS_DIR/devel/lib/." "$WS_DIR/install/lib/"
-    (cd "$WS_DIR/install/lib" && find . -maxdepth 2 -type f \( -name "*.so" -o -perm -u+x \) -print0 | sort -z | xargs -0 sha256sum > "$WS_DIR/install/staged_libs.sha256")
+    _before=$(mktemp)
+    _after=$(mktemp)
+    (cd "$WS_DIR/install/lib" && find . -type f | sort > "$_before")
+    cp -a -n "$WS_DIR/devel/lib/." "$WS_DIR/install/lib/"
+    (cd "$WS_DIR/install/lib" && find . -type f | sort > "$_after")
+    (cd "$WS_DIR/install/lib" && comm -13 "$_before" "$_after" | while read -r f; do sha256sum "$f"; done) > "$WS_DIR/install/staged_libs.sha256"
+    rm -f "$_before" "$_after"
 fi
 
 # R1-04: install public pure-Python packages into the target devel view and
