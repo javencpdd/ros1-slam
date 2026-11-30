@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "design_baseline": "ROS1-SLAM-v9.1-20261130",
+ "note": "轻量清单；运行时权威仍以消息内 type_id/schema_version 与身份字段为准；新 wire 类型随 R2 增量登记。",
+ "types": [
+  {
+   "type_id": "v9.manifest/3",
+   "schema_version": 3,
+   "schema_path": "schema/manifest.v3.json",
+   "schema_sha256": "ce3ab6cb74b46fb2d9b720ac6d684c1b524a9484d5f754df13b37bbd892952b0",
+   "ros_type": null,
+   "ros_md5": null,
+   "status": "active",
+   "producers": [
+    "Assembly"
+   ],
+   "consumers": [
+    "Assembly",
+    "Registry"
+   ]
+  },
+  {
+   "type_id": "v9.robot/2",
+   "schema_version": 2,
+   "schema_path": "schema/robot.v2.json",
+   "schema_sha256": "b1a8f99611e3e037e4c47ad9f2da1b5620336aba7a22392991a98ae9b72cbdfb",
+   "ros_type": null,
+   "ros_md5": null,
+   "status": "active",
+   "producers": [
+    "Robots"
+   ],
+   "consumers": [
+    "Assembly",
+    "Safety"
+   ]
+  },
+  {
+   "type_id": "v9.robot/1",
+   "schema_version": 1,
+   "schema_path": "schema/robot.v1.json",
+   "schema_sha256": "efe328b563fdd511f0ef884fc65e536eb17a0ad63a4f4bf8eca0c10a583564c3",
+   "ros_type": null,
+   "ros_md5": null,
+   "status": "legacy",
+   "producers": [
+    "Robots"
+   ],
+   "consumers": [
+    "Assembly"
+   ]
+  },
+  {
+   "type_id": "v9.map/3",
+   "schema_version": 3,
+   "schema_path": "schema/map.v3.json",
+   "schema_sha256": "8af376d705639d5055ed4127f6b87f1e5d34846c5f742c2d24105efebcbb9228",
+   "ros_type": "v8_msgs/SupportMap",
+   "ros_md5": "5850c995a0f440c1c8c89ef89142f2e3",
+   "status": "active",
+   "producers": [
+    "Maps"
+   ],
+   "consumers": [
+    "Planner",
+    "Local",
+    "Safety",
+    "Viz"
+   ]
+  },
+  {
+   "type_id": "v9.map/2",
+   "schema_version": 2,
+   "schema_path": "schema/map.v2.json",
+   "schema_sha256": "a4fbf16464ff4f61aee4fc7abdc0cd0e42b91f2be53358e9ecadb25bfa3ec72e",
+   "ros_type": null,
+   "ros_md5": null,
+   "status": "legacy",
+   "producers": [
+    "Maps"
+   ],
+   "consumers": [
+    "Planner"
+   ]
+  },
+  {
+   "type_id": "v9.map/1",
+   "schema_version": 1,
+   "schema_path": "schema/map.v1.json",
+   "schema_sha256": "fa3a55587b50cc77645a15a468371563eea143b3ad350f5f031f4a2b9de23b7f",
+   "ros_type": null,
+   "ros_md5": null,
+   "status": "legacy",
+   "producers": [
+    "Maps"
+   ],
+   "consumers": [
+    "Planner"
+   ]
+  },
+  {
+   "type_id": "v9.map_delta/1",
+   "schema_version": 1,
+   "schema_path": "schema/map_delta.v1.json",
+   "schema_sha256": "7e9dc22e329fb4a565f53fbddc28aaab1c44ea82d426c720b173de5bb4aa0c27",
+   "ros_type": "v8_msgs/MapDelta",
+   "ros_md5": "588bc2391d0cb7a03af347c4b9f2fc80",
+   "status": "active",
+   "producers": [
+    "Maps"
+   ],
+   "consumers": [
+    "Maps",
+    "Planner"
+   ]
+  },
+  {
+   "type_id": "v9.task/1",
+   "schema_version": 1,
+   "schema_path": "schema/task.v1.json",
+   "schema_sha256": "cb833e1c3fe2a88f31327d178e0db9983d652578361c9165e824e19231dd5c26",
+   "ros_type": null,
+   "ros_md5": null,
+   "status": "active",
+   "producers": [
+    "Console",
+    "BT"
+   ],
+   "consumers": [
+    "BT",
+    "Planner"
+   ]
+  }
+ ]
+}

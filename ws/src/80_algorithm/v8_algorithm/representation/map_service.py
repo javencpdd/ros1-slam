@@ -22,9 +22,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '90_platform/v8_platform/contracts').resolve()))
 import support_map as rep  # noqa: E402
-import validate as contract  # noqa: E402
+try:
+    import navigation_interfaces.validator as contract  # R1-02 独立契约包
+except ModuleNotFoundError:  # 构建期安装前的源码树回退（仅独立包，不 import 平台源码）
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'interfaces'))
+    import navigation_interfaces.validator as contract
 
 
 SNAPSHOT_SCHEMA = 'map_service_snapshot/v1'

@@ -58,6 +58,9 @@
 
 ## 5. 版本、兼容与退出
 
+- **R1-02 落点**：纯 schema 包位于 `ws/src/navigation/interfaces/`（pip 独立安装，不 import ROS）；旧 `v8_platform/contracts/validate.py` 为薄转发；map service 为首个真实消费者。
+
+
 - `type_id` 形如 `v9.task_request/1`；`schema_version` 整数；纯 schema 内容哈希用于非 ROS 消费者；ROS1 wire 仍用 `ros_type`/`MD5`。
 - 未知 `type_id`、schema 版本不匹配、ROS MD5 不匹配、缺身份 → 明确拒绝（错误码见各分册）。
 - 旧 wire 只经**单向适配器**进入新契约；旧 topic 不再新增生产者；不建立第二任务权威、不双写；适用范围与退出条件见 [type_and_compatibility.md](type_and_compatibility.md)。

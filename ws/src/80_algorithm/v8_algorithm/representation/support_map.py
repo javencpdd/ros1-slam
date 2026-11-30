@@ -21,9 +21,13 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '90_platform/v8_platform/contracts').resolve()))
 sys.path.insert(0, str(HERE.parents[2] / '80_algorithm/v8_grid'))
-import validate as contract  # noqa: E402  契约层
+try:
+    import navigation_interfaces.validator as contract  # R1-02 独立契约包
+except ModuleNotFoundError:  # 构建期安装前的源码树回退（仅独立包，不 import 平台源码）
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'interfaces'))
+    import navigation_interfaces.validator as contract
+
 from v8_grid import indexing as _grid  # noqa: E402
 
 
