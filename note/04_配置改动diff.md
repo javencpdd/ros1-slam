@@ -9240,3 +9240,38 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - 新增只读 `scripts/verify/contact_residual_probe.py`，在隔离 M2 基座上对 `v8_m1_hdl_v1.json` 采 118 帧：残差 mean −0.05416、min −0.06103、max −0.04756、std 0.00315 m；0.05 不满足、0.08 仅读数且未批准。原始 CSV/JSON 在 `note/进度/00_专题/v8_map_loc_2026-11-24/evidence/a4_contact_20261128/`。
 - `support_tol_m`、`support_assoc_tol_m` 均未改；0.08 未批准。
 - **未闭合**：`test_execution.py` 在基线 `7b1f6847` 已有 9 项红（起点 z 漂移 vs 1e-6 关联），A4 的制动尾段/运动中失关联负控未取得新绿；合法多层图非零残差 plan/track 的正式口径待裁定。
+
+## 2026-12-01 / T-20261201-01 R2-03 T2 外参单源、定位公共契约与撤权接线
+
+- **新增外参唯一真源** `ws/src/90_platform/v8_platform/configs/lite3/robot_extrinsics.json`：
+  只存 `base_from_sensor`（＝`lite3_planar.urdf.xacro` 的 `base_to_rslidar`：`0 0 0.34` / pitch +15°）与
+  `body_from_sensor`（＝`faster_lio_outdoor.yaml` 的 `mapping.extrinsic_T`：`[-0.011,-0.02329,0.04412]`）；
+  T2 不再落值，由 `framework/pose_contract.body_to_base_from_pair()` 派生。派生结果 `xyz=[0.076998475,-0.02329,-0.284294781]`、
+  `rpy=[0,-0.261799388,0]`，与 R0-03 实测的 IMU 口径一致。
+- **`localization_node` 参数面改动**（`framework/nodes/localization_node.py`）：废止 `~sensor_to_base_xyz/rpy`
+  （出现即 `E_EXTRINSIC_LEGACY_PARAM` 拒起）；新增 `~t2_source`（`extrinsics`|`identity_base`）、`~extrinsics_file`、
+  `~publish_tf`（发出唯一的 `body→base_link` 静态边）、`~verify_model`（用现场 `base_link→rslidar` 反查外参文件）、
+  `~jump_m`（默认 0.5，单步位移超门即拒收该样本）、`~health_topic`/`~health_ttl_s`（健康事实）、
+  `~eval_gt_topic`（默认空＝生产不读 GT）。
+- **装配图参数**：`graph_3d_m2_lio_bt.yaml` / `_bt_far.yaml` / `_accept_bt.yaml` 删除 `sensor_to_base_*` 与 `gt_topic`，
+  改 `t2_source: extrinsics` + `extrinsics_file` + `publish_tf: true`；`graph_3d_m1_hdl_bt.yaml` / `_far.yaml` /
+  `graph_3d_gazebo_loc.yaml` 删除 `gt_topic`，显式 `t2_source: identity_base`（保持原行为）。
+- **启动文件**：`subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch` 撤掉硬编码
+  `body_to_base_link` 静态边（原 `args="0.08799 0 -0.328415 0 -0.261799 0"`，雷达口径）；
+  `scripts/verify/loc_tf_contract_probe.launch` 改读外参文件、`gt_topic` → `eval_gt_topic`、`publish_tf=false`。
+- **组件清单** `framework/fixtures/manifests/manifest_localization_source.json`：`ownership.tf_edges` 增 `body→base_link`，
+  outputs 增 `health`（`/v8/safety/health`），`source` 选择器默认 `sim_gt` → `faster_lio`。
+- **安全核心** `ws/src/navigation/safety/scripts/safety_core_node.py`：健康事实不成立时**仅在 ACTIVE 撤权**
+  （原无条件 revoke 会在定位未发首包时把 READY 打成 HOLD，HOLD 只能显式 enable ⇒ 装配顺序不当即永久不可用）；
+  `permit_request` 入口增加健康前置，避免"刚授权就撤权"；新增 `parse_names()` 兼容 roslaunch 把列表落成字符串的写法。
+  该脚本补可执行位（原 100644，`roslaunch`/`rosrun` 找不到它）。
+- **交付安全 launch** `ws/src/navigation/safety/launch/safety_core_sim.launch`：新增 `require_health` 参数
+  （默认 `[localization]`），用 `<rosparam>` 下发——`<param value="[x]">` 会落成字符串，健康门恒不成立。
+  不接定位的独立小链须显式传 `require_health:="[]"`。
+- **契约与编目**：新增 `docs/contracts/localization_pose.md`；新增 schema `localization_status.v1.json` 并在
+  `type_registry.json` 登记（`v9.localization_status/1`，`health/1` 产出方增 `Localization`）；
+  `verification/catalog.py` 增 `localization.extrinsics`、`localization.status_contract`、`safety.localization_revoke`
+  三套件并挂进 `localization`/`safety` 计划；`test_verification` 的套件计数快照由 49 修到 60
+  （HEAD 编目已是 57，R2-02 加套件时未同步，属既有红）。
+- **未改**：`support_tol_m`、`support_assoc_tol_m`、位姿一致 0.05 门、0.01 scoped 容差、`ros2qnx.cpp`、
+  `60_safety`/`90_supervisor`、真机与 CAP 在线均未动。

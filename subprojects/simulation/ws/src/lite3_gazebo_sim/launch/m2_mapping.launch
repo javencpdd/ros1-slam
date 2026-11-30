@@ -43,12 +43,17 @@
   <!-- GT isolation is explicit. Historical callers keep GT on odom/base_link;
        isolated acceptance runs pass isolate_gt:=true plus gt_* frames in m2_gazebo. -->
   <arg name="isolate_gt" default="false"/>
-  <node if="$(arg isolate_gt)" pkg="tf2_ros" type="static_transform_publisher" name="body_to_base_link"
-        args="0.08799 0 -0.328415 0 -0.2617993877991494 0 body base_link"/>
+  <!-- ★body→base_link 不再由本文件发布（v9.1 R2-03，2026-12-01）★
+       原来这里写死 args="0.08799 0 -0.328415 0 -0.261799 0"（雷达口径），
+       而定位适配器用 IMU 口径算 T2，两者实读差 5.1 cm（R0-03 D1）。
+       现在这条边由 v8.fw.localization_source 用外参文件
+       configs/lite3/robot_extrinsics.json 的同一派生值发出（publish_tf: true），
+       本文件不再持有任何 T2 数值——否则就是第二个外参来源。 -->
   <node unless="$(arg isolate_gt)" pkg="tf2_ros" type="static_transform_publisher" name="map_to_odom_compat"
         args="0 0 0 0 0 0 map odom"/>
   <!-- In non-isolated mode the legacy map->odom identity keeps the GT chain
        connected for historical callers. In isolated mode the estimated chain is
-       map->camera_init->body->base_link, and GT lives under gt_odom->gt_base. -->
+       map->camera_init->body->base_link (body->base_link owned by the
+       localization adapter), and GT lives under gt_odom->gt_base. -->
   <node pkg="faster_lio" type="run_mapping_online" name="faster_lio_online" output="screen"/>
 </launch>

@@ -15,6 +15,12 @@ instances:
     namespace: /v8/3d/loc
     params:
       source: faster_lio
+      # 本图无 T2 参数，行为按原样保留：显式声明"源输出即为 base 位姿"，
+      # 不用"忘了给外参"这种默认值蒙混（R2-03 第 3 条）。
+      t2_source: identity_base
+      # 声明源身份：本图的 /Odometry 是夹具位姿（已是 base），不是 Faster-LIO 的 body 系；
+      # 不声明会被 faster_lio+identity_base 的配对校验拒起（见 localization_node）。
+      source_id: gazebo_loc
       frame: map
       pose_topic: /v8/local/pose
       localization_topic: /v8/local/localization_ok

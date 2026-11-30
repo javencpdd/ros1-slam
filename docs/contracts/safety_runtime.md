@@ -70,6 +70,11 @@ E_STOP 可从任意状态触发，独立锁存；复位需显式权限动作，�
 
 Supervisor 只发布 Health，**不发布许可、不发布速度**。无首包、重启、断流均按 `unknown`，且不自动撤销已有 FAULT。
 
+**定位来源（R2-03 接线）**：定位适配层以 `source_id=localization` 发布 Health，其 `state` 与
+`reasons` 由 [localization_pose.md](localization_pose.md) §3/§4 的状态面直接派生，`ttl_s` 默认 0.3 s。
+装配声明 `require_health: [localization]` 后，定位异常经 `health → revoke` 独立撤权，不经 BT 取消；
+定位恢复只回到 HOLD，运动须重新 `enable` + 新许可 + 新代次。
+
 ## 5. MotionPermit（运动许可）
 
 | 字段 | 必填 | 语义/校验 |

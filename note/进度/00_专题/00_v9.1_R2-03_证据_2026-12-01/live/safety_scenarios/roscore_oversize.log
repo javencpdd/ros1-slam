@@ -1,0 +1,31 @@
+[31mWARNING: disk usage in log directory [/opt/ros1-slam/logs] is over 1GB.
+It's recommended that you use the 'rosclean' command.[0m
+... logging to /opt/ros1-slam/logs/41f6f270-ecfc-11f1-a9d5-b294927d99b2/roslaunch-35ea6bfef95a-104646.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+]2;roscore
+[1mstarted roslaunch server http://35ea6bfef95a:45037/[0m
+ros_comm version 1.17.4
+
+
+SUMMARY
+========
+
+PARAMETERS
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+
+NODES
+
+auto-starting new master
+[1mprocess[master]: started with pid [104802][0m
+[1mROS_MASTER_URI=http://35ea6bfef95a:11325/[0m
+]2;roscore http://35ea6bfef95a:11325/
+[1msetting /run_id to 41f6f270-ecfc-11f1-a9d5-b294927d99b2[0m
+[1mprocess[rosout-1]: started with pid [104957][0m
+started core service [/rosout]
+[rosout-1] killing on exit
+[master] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

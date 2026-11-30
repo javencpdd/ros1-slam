@@ -77,10 +77,22 @@ class M2LioContactPoseWiringTests(unittest.TestCase):
                 self.assertIn(('loc.pose_plan', 'local.pose'), edges)
                 self.assertNotIn(('loc.pose', 'local.pose'), edges)
                 loc = value['instances']['loc']['params']
-                self.assertAlmostEqual(loc['sensor_to_base_xyz'][0], 0.076998, places=6)
-                self.assertAlmostEqual(loc['sensor_to_base_xyz'][1], -0.02329, places=6)
-                self.assertAlmostEqual(loc['sensor_to_base_xyz'][2], -0.284295, places=6)
-                self.assertAlmostEqual(loc['sensor_to_base_rpy'][1], -math.radians(15), places=9)
+                # R2-03：T2 不再写在图里（那正是双口径的来源）。图只声明
+                # "用外参文件派生 + 由本节点发 TF"，数值由 extrinsics 单点给出。
+                self.assertEqual(loc['t2_source'], 'extrinsics')
+                self.assertTrue(loc['extrinsics_file'].endswith('robot_extrinsics.json'))
+                # 仓库相对路径：render.py 会翻成 $(find v8_platform)/…；写死 /opt/ros1-slam
+                # 会在换挂载点时变成 E_EXTRINSIC_IO 拒起。
+                self.assertFalse(loc['extrinsics_file'].startswith('/'),
+                                 '外参路径不得写死绝对路径')
+                self.assertTrue(loc['publish_tf'])
+                self.assertNotIn('sensor_to_base_xyz', loc)
+                self.assertNotIn('sensor_to_base_rpy', loc)
+                self.assertNotIn('gt_topic', loc, '生产图不得订阅 GT')
+                # 清单声明 body→base_link 归本组件所有；只对"派生 T2 且发 TF"的图成立，
+                # identity_base 的 HDL/委测图不发这条边，故两边必须成对出现。
+                ownership = self.catalog['components']['v8.fw.localization_source']['tf_edges']
+                self.assertIn({'parent': 'body', 'child': 'base_link'}, ownership)
 
 
 if __name__ == '__main__':

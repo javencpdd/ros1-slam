@@ -144,7 +144,10 @@ instances:
     params:
       source: faster_lio
       lio_topic: /hdl_odom
-      gt_topic: /sim/odom_gt
+      # HDL 原生输出 base 位姿，不套 T2（R2-03 第 3 条）。
+      t2_source: identity_base
+      # 适配路径仍是 faster_lio（/hdl_odom 同为 Odometry），对外如实报 hdl。
+      source_id: hdl
       frame: map
       max_age_s: 1.0
       pose_topic: /v8/local/pose

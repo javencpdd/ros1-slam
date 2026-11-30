@@ -1,7 +1,7 @@
 {
  "schema_version": 3,
  "id": "v8.fw.localization_source",
- "version": "0.1.0",
+ "version": "0.2.0",
  "roles": [
   "odometry"
  ],
@@ -12,7 +12,12 @@
   "supports_dynamic_obstacles": false
  },
  "ownership": {
-  "tf_edges": [],
+  "tf_edges": [
+   {
+    "parent": "body",
+    "child": "base_link"
+   }
+  ],
   "command_topics": [],
   "namespace": "/",
   "stop": "process_group_signal"
@@ -50,6 +55,11 @@
     "name": "error",
     "type": "std_msgs/String",
     "topic": "/v8/local/localization_error"
+   },
+   {
+    "name": "health",
+    "type": "std_msgs/String",
+    "topic": "/v8/safety/health"
    }
   ]
  },
@@ -65,11 +75,11 @@
   "selectors": [
    {
     "name": "source",
-    "default": "sim_gt",
+    "default": "faster_lio",
     "values": [
-     "sim_gt",
      "faster_lio",
-     "ndt"
+     "ndt",
+     "sim_gt"
     ]
    }
   ]

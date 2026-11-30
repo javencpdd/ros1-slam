@@ -7,12 +7,19 @@
   <arg name="robot_id" default="lite3-01"/>
   <arg name="capability_version" default="cap-1"/>
   <arg name="output_topic" default="/cmd_vel"/>
+  <!-- ★R2-03：默认要求定位健康事实★（2026-12-01）。
+       安全链的可运动前提里，"定位还能不能用"必须由 Safety 自己判，不能等 BT 收到取消。
+       成对关系：localization_source 以 source_id=localization 发 v9.health/1 到 /v8/safety/health，
+       本标准入口订阅同一通道；不接定位的独立小链可显式传 require_health:="[]"。 -->
+  <arg name="require_health" default="[localization]"/>
   <node pkg="navigation_safety" type="safety_core_node.py" name="safety_core" output="screen">
     <param name="enable" value="$(arg enable)"/>
     <param name="frame" value="$(arg frame)"/>
     <param name="robot_id" value="$(arg robot_id)"/>
     <param name="capability_version" value="$(arg capability_version)"/>
     <param name="output_topic" value="$(arg output_topic)"/>
+    <!-- 列表参数必须走 rosparam（<param value> 会被当成字符串落盘）。 -->
+    <rosparam param="require_health" subst_value="true">$(arg require_health)</rosparam>
     <param name="profile_ok" value="true"/>
     <param name="calibration_ok" value="true"/>
     <param name="cap_configured" value="false"/>

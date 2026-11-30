@@ -65,6 +65,23 @@ def parse_sources(text):
     return specs
 
 
+def parse_names(value):
+    """把 `~require_health` 这类列表参数折成 tuple。
+
+    roslaunch 的 `<param value="[localization]"/>` 落盘是**字符串**，
+    而 `tuple('[localization]')` 会变成逐字符的元组 ⇒ 健康门永远查不到来源、
+    表现为"链路明明健康却一直 hold"。这里同时接受列表与这三种字符串写法。
+    """
+    if isinstance(value, str):
+        text = value.strip()
+        if text.startswith('[') and text.endswith(']'):
+            text = text[1:-1]
+        return tuple(item.strip().strip('\'"') for item in text.split(',') if item.strip())
+    if value is None:
+        return ()
+    return tuple(str(item) for item in value)
+
+
 class SafetyCoreNode:
     def __init__(self):
         self.frame = rospy.get_param('~frame', 'base_link')
@@ -73,12 +90,12 @@ class SafetyCoreNode:
         self.calibrated = bool(rospy.get_param('~calibration_ok', True))
         self.profile_ok = bool(rospy.get_param('~profile_ok', True))
         self.cap_configured = bool(rospy.get_param('~cap_configured', False))
-        self.require_health = tuple(rospy.get_param('~require_health', []))
+        self.require_health = parse_names(rospy.get_param('~require_health', []))
         self.max_linear = float(rospy.get_param('~max_linear_mps', 0.5))
         self.max_angular = float(rospy.get_param('~max_angular_rps', 1.0))
         self.max_payload_bytes = int(rospy.get_param('~max_payload_bytes', 4096))
         # B2：许可范围由本节点配置决定，请求只能申请其子集，不能自行扩大。
-        self.permit_sources = tuple(rospy.get_param(
+        self.permit_sources = parse_names(rospy.get_param(
             '~permit_sources', [s.source_id for s in parse_sources(
                 rospy.get_param('~sources', DEFAULT_SOURCES))]))
         self.permit_capabilities = tuple(rospy.get_param('~permit_capabilities', ['planar_twist']))
@@ -206,6 +223,13 @@ class SafetyCoreNode:
             self.status('permit_reject:E_SAFETY_CAPABILITY')
             return
         with self.lock:
+            # 许可门也看健康事实：否则会先 grant 再在同一拍 revoke，
+            # 出现"刚授权就撤权"的空窗，且状态面会留下一条看不出原因的 ACTIVE。
+            healthy, health_code, _ = require_healthy(self.health, self.require_health,
+                                                      time.monotonic())
+            if not healthy:
+                self.status('permit_reject:%s' % health_code)
+                return
             try:
                 self.core.grant(time.monotonic(), sources, capabilities,
                                 max_linear_mps=self.max_linear,
@@ -300,7 +324,11 @@ class SafetyCoreNode:
                 self.watchdog.beat('source')
             healthy, health_code, _problems = require_healthy(self.health, self.require_health, now)
             if not healthy:
-                self.core.revoke('E_SAFETY_HEALTH_UNKNOWN')
+                # R2-03：只在**有运动可撤**时才因健康事实撤权。
+                # 启动期定位尚未发首包是常态；无条件 revoke 会把 READY 打成 HOLD，
+                # 而 HOLD 只能靠显式 enable 出来 ⇒ 整条链在缺首包的瞬间被永久锁死。
+                if self.core.state is SafetyState.ACTIVE:
+                    self.core.revoke('E_SAFETY_HEALTH_UNKNOWN')
                 valid, code = False, health_code
             else:
                 valid, code = self.core.tick(now)

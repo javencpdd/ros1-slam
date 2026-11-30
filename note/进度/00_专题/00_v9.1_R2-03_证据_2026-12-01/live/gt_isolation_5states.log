@@ -1,0 +1,10 @@
+== state2 relay_on ==
+/sim/odom_gt: rate | gt_odom->gt_base: present | gt_raw: present | production map->rslidar: present | loc_ok: True
+== state3 tf_off ==
+/sim/odom_gt: rate | gt_odom->gt_base: absent | gt_raw: present | production map->rslidar: present | loc_ok: True
+== state4 topic_off ==
+/sim/odom_gt: no_rate | gt_odom->gt_base: present | gt_raw: present | production map->rslidar: present | loc_ok: True
+== state5 both_off ==
+/sim/odom_gt: no_rate | gt_odom->gt_base: absent | gt_raw: present | production map->rslidar: present | loc_ok: True
+== state1 raw_no_relay ==
+/sim/odom_gt: no_rate | gt_odom->gt_base: absent | gt_raw: present | production map->rslidar: present | loc_ok: True

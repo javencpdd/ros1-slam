@@ -170,15 +170,15 @@ instances:
       lio_origin_roll: 0.0
       lio_origin_pitch: 0.2617993877991494
       lio_origin_yaw: 0.0
-      # T2: body -> base_link. Faster-LIO body is the IMU; include the
-      # production extrinsic_T [-0.011,-0.02329,0.04412] before inverting
-      # base->lidar (0,0,0.34, +15 deg).
-      sensor_to_base_xyz: [0.076998, -0.02329, -0.284295]
-      sensor_to_base_rpy: [0.0, -0.2617993877991494, 0.0]
+      # T2 body -> base_link: 数值只来自外参文件（extrinsics.py 派生），
+      # 生产 TF 由本节点发出；不再有第二套转换参数。
+      t2_source: extrinsics
+      # 仓库相对：render.py 会翻成 $(find v8_platform)/configs/…，换挂载点仍可解析。
+      extrinsics_file: ws/src/90_platform/v8_platform/configs/lite3/robot_extrinsics.json
+      publish_tf: true
       # T3: base reference -> planning contact point (world z).
       pose_plan_topic: /v8/local/pose_plan
       plan_ref_z: -0.11
-      gt_topic: /sim/odom_gt
       frame: map
       max_age_s: 1.0
       pose_topic: /v8/local/pose

@@ -79,6 +79,15 @@ SUITES: Tuple[Suite, ...] = (
           _PY + ('test_localization_contract',),
           (), environment='container',
           not_run_reason='needs rospy; container run 29/29 on 2026-11-30'),
+    # localization · R2-03 外参单源与状态面（纯 Python，宿主亦可跑）
+    Suite('localization.extrinsics', 'localization',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_extrinsics',),
+          ()),
+    Suite('localization.status_contract', 'localization',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_localization_status',),
+          ()),
     Suite('localization.adapters', 'localization',
           'ws/src/90_platform/v8_platform/adapters/tests',
           _PY + ('test_localization_state', 'test_consensus_gate',
@@ -233,6 +242,11 @@ SUITES: Tuple[Suite, ...] = (
           'ws/src/navigation/safety/tests',
           _PY + ('test_bypass_audit',),
           ('ws/src/navigation/safety',)),
+    # safety · R2-03 定位异常独立撤权（纯策略，不依赖 ROS）
+    Suite('safety.localization_revoke', 'safety',
+          'ws/src/navigation/safety/tests',
+          _PY + ('test_localization_revoke',),
+          ('ws/src/navigation/safety', 'ws/src/navigation/interfaces')),
     # integration
     Suite('integration.interfaces', 'integration',
           'ws/src/navigation/interfaces/tests',
@@ -302,7 +316,8 @@ PLANS: Tuple[Plan, ...] = (
         'mapping.open_data', 'mapping.occupancy', 'mapping.support_map')),
     Plan('localization', 'Localization', (
         'localization.tf_negctl', 'localization.pose_contract',
-        'localization.node_contract', 'localization.adapters',
+        'localization.node_contract', 'localization.extrinsics',
+        'localization.status_contract', 'localization.adapters',
         'localization.recovery')),
     Plan('global_planning', 'Global Planning', (
         'global.route_contract', 'global.capability_firewall',
@@ -319,7 +334,7 @@ PLANS: Tuple[Plan, ...] = (
         'safety.gates', 'safety.ultrasonic',
         'safety.contracts', 'safety.authorization', 'safety.arbiter',
         'safety.limits', 'safety.watchdog', 'safety.stop', 'safety.guards',
-        'safety.bypass')),
+        'safety.bypass', 'safety.localization_revoke')),
     Plan('integration', 'Integration', (
         'integration.interfaces', 'integration.capability',
         'integration.trajectory_validation', 'integration.contracts',

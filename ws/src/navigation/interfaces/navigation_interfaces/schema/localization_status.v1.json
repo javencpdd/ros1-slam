@@ -1,0 +1,51 @@
+{
+  "title": "Localization status v1 — 定位公共状态面",
+  "description": "定位适配层发布的只读状态：来源、坐标系、源戳、时效、质量、失效语义。本件不授运动权（授权仍在 Safety），但它的 state 是 Safety 健康事实的来源。gt_fallback 恒为 false：估计失效就是失效，不存在回落到真值继续动的一档。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "source_id", "state", "quality", "frame",
+               "observed_wall", "fresh", "gt_fallback", "reasons"],
+  "properties": {
+    "type_id": {"const": "v9.localization_status/1"},
+    "schema_version": {"const": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "state": {"enum": ["healthy", "degraded", "unhealthy", "unknown"]},
+    "quality": {"enum": ["converged", "relocalizing", "lost", "unknown"]},
+    "frame": {"type": "string", "minLength": 1},
+    "src_stamp": {"type": ["number", "null"]},
+    "observed_wall": {"type": "number", "minimum": 0},
+    "age_s": {"type": ["number", "null"]},
+    "fresh": {"type": "boolean"},
+    "gt_fallback": {"const": false},
+    "ok": {"type": "boolean"},
+    "navigation_allowed": {"type": "boolean"},
+    "model_check": {"enum": ["pending", "ok", "mismatch", "unavailable", "skipped"]},
+    "reasons": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["E_LOC_NO_SAMPLE", "E_LOC_STAMP_INVALID", "E_LOC_STALE", "E_LOC_JUMP",
+                 "E_LOC_RELOCALIZING", "E_LOC_LOST", "E_LOC_NOT_NAV_SOURCE"]
+      }
+    },
+    "samples": {"type": "integer", "minimum": 0},
+    "duplicate": {"type": "integer", "minimum": 0},
+    "jump_gap_m": {"type": "number", "minimum": 0},
+    "rejected": {"type": "object"},
+    "extrinsics": {
+      "type": ["object", "null"],
+      "properties": {
+        "calibration_id": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "minLength": 8},
+        "source": {"type": "string"},
+        "frames": {"type": "object"},
+        "base_from_sensor": {"type": "object"},
+        "body_from_sensor": {"type": "object"},
+        "t2_body_to_base": {"type": "object"}
+      }
+    }
+  }
+}

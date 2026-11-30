@@ -20,7 +20,8 @@ SCHEMAS = {'manifest': 'manifest.v3.json', 'robot': 'robot.v1.json',
            'permit_request': 'permit_request.v1.json',
            'stop_request': 'stop_request.v1.json',
            'stop_status': 'stop_status.v1.json',
-           'authorized_motion': 'authorized_motion.v1.json'}
+           'authorized_motion': 'authorized_motion.v1.json',
+           'localization_status': 'localization_status.v1.json'}
 KNOWN = {'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'enum', 'const',
          'pattern', 'minLength', 'minimum', 'maximum', 'items', 'minItems', 'maxItems', 'uniqueItems',
          'allOf', 'definitions', '$ref'}

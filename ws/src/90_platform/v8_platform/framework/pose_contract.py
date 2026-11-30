@@ -89,6 +89,24 @@ def invert_extrinsic(xyz, rpy):
     return inv[:3], (roll, pitch, yaw)
 
 
+def body_to_base_from_pair(base_from_sensor_xyz, base_from_sensor_rpy,
+                           body_from_sensor_xyz, body_from_sensor_rpy):
+    """T2 的唯一派生入口（v9.1 R2-03）。
+
+    两个输入块都是"child 在 parent 系中的位姿"：
+      · `base_from_sensor`：机器人模型里 base ← 传感器（rslidar）的安装值；
+      · `body_from_sensor`：LIO 的 body（IMU）← 传感器，即 Faster-LIO 的 extrinsic_T。
+    于是 base_from_body = base_from_sensor ∘ inverse(body_from_sensor)，
+    T2（body → base_link）= inverse(base_from_body)。
+
+    之所以不许调用方自己拼 xyz：R0-03 实测过两份口径并存时导航位姿与生产 TF
+    相差 5.1 cm，而结构审计仍 PASS —— 数值一致性只能靠单一派生点保证。
+    """
+    base_from_sensor = rigid(base_from_sensor_xyz, base_from_sensor_rpy)
+    sensor_from_body = inverse(rigid(body_from_sensor_xyz, body_from_sensor_rpy))
+    return inverse(compose(base_from_sensor, sensor_from_body))
+
+
 def lio_pose_to_base(lio_pose, origin_xyz, origin_rpy, body_to_base_xyz, body_to_base_rpy):
     t1 = rigid(origin_xyz, origin_rpy)
     t2 = rigid(body_to_base_xyz, body_to_base_rpy)

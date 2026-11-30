@@ -1,6 +1,11 @@
 <launch>
-  <!-- Read-only localization contract probe. It subscribes to /Odometry and GT,
-       publishes /v8/local/pose and /v8/local/pose_plan, and does not publish TF. -->
+  <!-- Read-only localization contract probe. It subscribes to /Odometry and (only
+       for error statistics) GT, publishes /v8/local/pose and /v8/local/pose_plan.
+
+       R2-03: T2 不再由参数维护。旧写法在这里留的是雷达口径 [0.08799,0,-0.328415]，
+       与生产 loc 的 IMU 口径相差 5.1 cm —— 正是 R0-03 D1 的双口径。现在本探针与
+       生产图共用同一份外参文件；TF 只由生产图里的 localization_source 发出，
+       探针模式下 publish_tf=false，避免第二个 body→base_link 发布者。 -->
   <node pkg="v8_platform" type="run_localization_source.py" name="loc_tf_contract_probe" output="screen">
     <param name="source" value="faster_lio"/>
     <param name="lio_topic" value="/Odometry_gated"/>
@@ -11,11 +16,12 @@
     <param name="lio_origin_roll" value="0.0"/>
     <param name="lio_origin_pitch" value="0.2617993877991494"/>
     <param name="lio_origin_yaw" value="0.0"/>
-    <param name="sensor_to_base_xyz" value="[0.08799, 0.0, -0.328415]"/>
-    <param name="sensor_to_base_rpy" value="[0.0, -0.2617993877991494, 0.0]"/>
+    <param name="t2_source" value="extrinsics"/>
+    <param name="extrinsics_file" value="/opt/ros1-slam/ws/src/90_platform/v8_platform/configs/lite3/robot_extrinsics.json"/>
+    <param name="publish_tf" value="false"/>
     <param name="pose_plan_topic" value="/v8/local/pose_plan"/>
     <param name="plan_ref_z" value="-0.11"/>
-    <param name="gt_topic" value="/sim/odom_gt"/>
+    <param name="eval_gt_topic" value="/sim/odom_gt"/>
     <param name="max_age_s" value="1.0"/>
     <param name="pose_topic" value="/v8/local/pose"/>
     <param name="localization_topic" value="/v8/local/localization_ok"/>
