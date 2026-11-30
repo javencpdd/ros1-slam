@@ -46,11 +46,15 @@ class StopController:
         self._foreign: List[Tuple[int, str]] = []
 
     # ---- 请求 -------------------------------------------------------
-    def request(self, request: StopRequest, now: Optional[float] = None) -> StopStatus:
-        """受理停止请求：只到 accepted，不声称已撤权、已抑制或已停稳。"""
+    def request(self, request: StopRequest, *, now: float) -> StopStatus:
+        """受理停止请求：只到 accepted；请求时刻必填，否则停稳因果不可验证。"""
         if request.stop_seq <= self._latest_seq:
             raise ContractViolation('E_SAFETY_SEQ_REPLAY',
                                     'stop_seq %s <= last %s' % (request.stop_seq, self._latest_seq))
+        request_wall = finite(now, 'now')
+        if request_wall < 0.0:
+            raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
+                                    'now %.3f is not a monotonic timestamp' % request_wall)
         current = self.authorization.generation
         if request.execution_generation is not None and request.execution_generation != current:
             # 过期代次的停止请求不得影响当前执行：记录后拒绝，且不推进 stop_seq。
@@ -61,7 +65,7 @@ class StopController:
         record = StopRecord(stop_seq=request.stop_seq, scope=request.scope,
                             reason=request.reason, origin=request.origin,
                             generation=current, history=['accepted'],
-                            request_wall=float(now) if now is not None else 0.0)
+                            request_wall=request_wall)
         self._records[request.stop_seq] = record
         self._latest_seq = request.stop_seq
         return record.snapshot()

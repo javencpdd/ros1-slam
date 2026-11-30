@@ -213,8 +213,9 @@ cap 通道三种状态须分别处理（与旧 `safe_cmd_vel_mux.py` 对齐）�
 - ROS 时钟暂停/回跳/未来戳不影响看门狗判定；
 - 健康失联 3 s → `HOLD`；健康恢复后旧 permit 不得复活；
 - ESTOP 不得经 `fault()`/tick 异常降级为 FAULT，`reset_fault()` 不能清掉 ESTOP 锁存；
-- 候选必须属于当前执行代次，未来代次候选不得在换代后被"复活"；
+- 候选必须属于当前执行代次，`Arbiter.submit()` 必须显式带 `expected_generation` 并无条件比较，未来代次候选不得在换代后被"复活"；
 - `grant()` 必须显式带新 `seq`，省略或重放不得续租；
+- `StopController.request()` 必须显式带有限单调 `now` 并保存为请求时刻，省略不得把请求伪记为 0；
 - 停止四段分证互不冒充：仅 `accepted` 不得记 `stopped`，`stopped` 证据必须晚于请求且不晚于当前单调时刻。
 
 ## 12. 边界（本册不授权）

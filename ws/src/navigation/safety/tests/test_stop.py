@@ -114,7 +114,7 @@ class StopControllerTest(unittest.TestCase):
 
     def test_zero_all_scope_accepted(self):
         status = self.stops.request(StopRequest(3, 'all', 'estop', 'operator',
-                                                self.core.generation))
+                                                self.core.generation), now=100.0)
         self.assertEqual(status.stage, 'accepted')
 
     # ---- P2 复核整改回归 -------------------------------------------
@@ -202,6 +202,27 @@ class StopControllerTest(unittest.TestCase):
         with self.assertRaises(ContractViolation) as ctx:
             self.stops.confirm_stopped(1, 'device_reported', 101.0, now=float('nan'))
         self.assertEqual(ctx.exception.code, 'E_SAFETY_NONFINITE')
+
+    # ---- 二次定向 L1 复审残余回归 -----------------------------------
+    def test_request_requires_now(self):
+        with self.assertRaises(TypeError):
+            self.stops.request(StopRequest(1, 'task', 'cancel', 'bt', self.core.generation))
+        self.assertEqual(self.stops.status(1), None)
+
+    def test_request_rejects_nonfinite_now(self):
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.request(StopRequest(2, 'task', 'cancel', 'bt', self.core.generation),
+                               now=float('nan'))
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_NONFINITE')
+
+    def test_early_evidence_cannot_stop_after_real_request(self):
+        self.stops.request(StopRequest(2, 'task', 'cancel', 'bt', self.core.generation), now=100.0)
+        self.stops.revoke(2)
+        self.stops.suppress(2)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.confirm_stopped(2, 'device_reported', 1.0, now=100.0)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_STOP_EVIDENCE')
+        self.assertFalse(self.stops.is_stopped(2))
 
 
 if __name__ == '__main__':
