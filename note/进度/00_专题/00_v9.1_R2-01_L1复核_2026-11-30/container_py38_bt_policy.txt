@@ -1,0 +1,13 @@
+Python 3.8.10
+  File "/opt/ros1-slam/ws/src/90_platform/lite3_bt/scripts/test_goal_gate_policy.py", line 93, in test_policy_is_imported
+    tree, _, _ = self._on_request()
+  File "/opt/ros1-slam/ws/src/90_platform/lite3_bt/scripts/test_goal_gate_policy.py", line 88, in _on_request
+    calls = sorted((n.lineno, ast.unparse(n.func))
+  File "/opt/ros1-slam/ws/src/90_platform/lite3_bt/scripts/test_goal_gate_policy.py", line 88, in <genexpr>
+    calls = sorted((n.lineno, ast.unparse(n.func))
+AttributeError: module 'ast' has no attribute 'unparse'
+
+----------------------------------------------------------------------
+Ran 88 tests in 0.144s
+
+FAILED (errors=3)

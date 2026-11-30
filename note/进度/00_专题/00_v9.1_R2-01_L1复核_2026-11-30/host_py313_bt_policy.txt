@@ -1,0 +1,16 @@
+# command: cd ws/src/90_platform/lite3_bt/scripts && python3 -m unittest test_goal_gate_policy test_navigation_executor
+# python: Python 3.13.12
+# host_cwd: /home/jack/ysc-code/ros1-slam
+........................................................................................
+----------------------------------------------------------------------
+Ran 88 tests in 0.063s
+
+OK
+rc=0
+# yaml import on host (why full suite cannot run here):
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import yaml; print(yaml.__file__)
+    ^^^^^^^^^^^
+ModuleNotFoundError: No module named 'yaml'
+yaml_rc=1
