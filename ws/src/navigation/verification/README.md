@@ -13,7 +13,7 @@ python3 -m verification run integration --quick
 python3 -m verification run local_planning --only local.execution_known_red
 ```
 
-退出码：0=PASS，1=FAIL，9=INVALID（空集、缺项、重复、NOT_RUN），2=用法错误。
+退出码：0=PASS，1=FAIL（缺项、多项、重复、先败后成），9=INVALID（空集、NOT_RUN），2=用法错误。
 `run` 与 `verify` 等价；`--quick` 只选集成本机可跑的套件（排除 known_red、container、未建套件），
 `--only` 显式指定套件。容器专属套件（`integration.gate_chain`）在主机记 NOT_RUN，不改写原结果。
 
