@@ -13,7 +13,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SCHEMAS = {'manifest': 'manifest.v3.json', 'robot': 'robot.v1.json',
            'map': 'map.v1.json', 'map_delta': 'map_delta.v1.json',
-           'task': 'task.v1.json'}
+           'task': 'task.v1.json',
+           'motion_request': 'motion_request.v1.json',
+           'health': 'health.v1.json',
+           'motion_permit': 'motion_permit.v1.json',
+           'stop_request': 'stop_request.v1.json',
+           'stop_status': 'stop_status.v1.json',
+           'authorized_motion': 'authorized_motion.v1.json'}
 KNOWN = {'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'enum', 'const',
          'pattern', 'minLength', 'minimum', 'maximum', 'items', 'minItems', 'maxItems', 'uniqueItems',
          'allOf', 'definitions', '$ref'}
@@ -425,6 +431,35 @@ def semantic(kind, value):
         timeout = value['timeout']
         if timeout['budget_s'] >= timeout['harness_deadline_s']:
             raise ContractError('E_TASK_BUDGET', 'budget %s >= deadline %s' % (timeout['budget_s'], timeout['harness_deadline_s']))
+    elif kind == 'motion_request':
+        if value['kind'] == 'twist':
+            if 'trajectory_ref' in value:
+                raise ContractError('E_SAFETY_PAYLOAD', 'twist request must not carry trajectory_ref')
+        else:
+            if 'twist' in value:
+                raise ContractError('E_SAFETY_PAYLOAD', 'trajectory_ref request must not carry twist')
+    elif kind == 'motion_permit':
+        if value['expires_wall'] <= value['issued_wall']:
+            raise ContractError('E_SAFETY_PERMIT_WINDOW',
+                                'expires_wall must be greater than issued_wall')
+    elif kind == 'stop_request':
+        if len(value['reason']) > 128:
+            raise ContractError('E_SAFETY_STOP_REASON', 'stop reason exceeds 128 chars')
+    elif kind == 'stop_status':
+        if len(value['reason']) > 128:
+            raise ContractError('E_SAFETY_STOP_REASON', 'stop reason exceeds 128 chars')
+        if value['stage'] == 'stopped':
+            evidence = value.get('evidence')
+            if evidence is None:
+                raise ContractError('E_SAFETY_STOP_EVIDENCE',
+                                    'stopped requires independent evidence')
+            if evidence['kind'] == 'not_applicable':
+                raise ContractError('E_SAFETY_STOP_EVIDENCE',
+                                    'stopped cannot cite not_applicable evidence')
+    elif kind == 'authorized_motion':
+        if value['expires_wall'] <= value['issued_wall']:
+            raise ContractError('E_SAFETY_MOTION_WINDOW',
+                                'expires_wall must be greater than issued_wall')
 
 
 def load(kind):
@@ -490,7 +525,7 @@ def check_pair(task, mapping):
 
 def main(argv):
     if len(argv) != 3 or argv[1] not in SCHEMAS:
-        print('usage: validate.py {manifest|robot|map|task} FILE', file=sys.stderr)
+        print('usage: validate.py {%s} FILE' % '|'.join(sorted(SCHEMAS)), file=sys.stderr)
         return 9
     kind, path = argv[1], Path(argv[2])
     if not path.is_file():

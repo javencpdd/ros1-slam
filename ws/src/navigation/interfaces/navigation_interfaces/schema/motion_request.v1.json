@@ -1,0 +1,62 @@
+{
+  "title": "MotionRequest v1 — 候选运动（不产生运动）",
+  "description": "R2-02 安全域公共契约。候选只申请被仲裁，不携带最终授权；无有效 MotionPermit 时一律不输出。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "identity", "robot_id", "capability_version",
+               "source_id", "seq", "frame", "kind", "source_stamp", "validity", "stop_capability"],
+  "properties": {
+    "type_id": {"const": "v9.motion_request/1"},
+    "schema_version": {"const": 1},
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "execution_generation", "sender"],
+      "properties": {
+        "request_id": {"type": "string", "minLength": 1},
+        "mission_id": {"type": ["string", "null"], "minLength": 1},
+        "task_id": {"type": ["string", "null"], "minLength": 1},
+        "goal_seq": {"type": ["integer", "null"], "minimum": 0},
+        "execution_generation": {"type": "integer", "minimum": 0},
+        "session_id": {"type": ["string", "null"], "minLength": 1},
+        "sender": {"type": "string", "minLength": 1}
+      }
+    },
+    "robot_id": {"type": "string", "minLength": 1},
+    "capability_version": {"type": "string", "minLength": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "seq": {"type": "integer", "minimum": 0},
+    "frame": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["twist", "trajectory_ref"]},
+    "twist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z", "wz"],
+      "properties": {
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "z": {"type": "number"},
+        "wz": {"type": "number"}
+      }
+    },
+    "trajectory_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trajectory_id", "revision"],
+      "properties": {
+        "trajectory_id": {"type": "string", "minLength": 1},
+        "revision": {"type": "integer", "minimum": 0}
+      }
+    },
+    "source_stamp": {"type": "number", "minimum": 0},
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ttl_s"],
+      "properties": {
+        "ttl_s": {"type": "number", "minimum": 0.001, "maximum": 5.0}
+      }
+    },
+    "stop_capability": {"enum": ["service_stop", "process_group_signal", "none"]}
+  }
+}

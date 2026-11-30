@@ -1,0 +1,23 @@
+{
+  "title": "Health v1 — 健康事实（不授运动权）",
+  "description": "Supervisor 及守护组件只发布事实与时效；不得发布许可或速度。超期视为 unknown。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "source_id", "state", "observed_wall", "ttl_s"],
+  "properties": {
+    "type_id": {"const": "v9.health/1"},
+    "schema_version": {"const": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "state": {"enum": ["healthy", "degraded", "unhealthy", "unknown"]},
+    "observed_wall": {"type": "number", "minimum": 0},
+    "ttl_s": {"type": "number", "minimum": 0.001, "maximum": 60.0},
+    "reasons": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "detail": {"type": ["string", "null"]}
+  }
+}

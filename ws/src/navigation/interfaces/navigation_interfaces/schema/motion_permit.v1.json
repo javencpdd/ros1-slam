@@ -1,0 +1,43 @@
+{
+  "title": "MotionPermit v1 — 运动许可（唯一授权面）",
+  "description": "只有 Safety 授予。许可绑定执行代次、来源白名单与限值摘要；过期即 HOLD，续租须新一代请求。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "permit_id", "robot_id", "capability_version",
+               "execution_generation", "scope", "issued_wall", "expires_wall",
+               "limits_digest", "max_linear_mps", "max_angular_rps"],
+  "properties": {
+    "type_id": {"const": "v9.motion_permit/1"},
+    "schema_version": {"const": 1},
+    "permit_id": {"type": "string", "minLength": 1},
+    "robot_id": {"type": "string", "minLength": 1},
+    "capability_version": {"type": "string", "minLength": 1},
+    "execution_generation": {"type": "integer", "minimum": 0},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "capabilities"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "issued_wall": {"type": "number", "minimum": 0},
+    "expires_wall": {"type": "number", "minimum": 0},
+    "limits_digest": {"type": "string", "minLength": 8},
+    "max_linear_mps": {"type": "number", "minimum": 0.0, "maximum": 0.5},
+    "max_angular_rps": {"type": "number", "minimum": 0.0, "maximum": 1.0}
+  }
+}

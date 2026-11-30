@@ -1,0 +1,40 @@
+{
+  "title": "AuthorizedMotion v1 — 授权后命令（唯一运动出口）",
+  "description": "只由 Safety 发布；已限幅、已过 finite 校验，绑定 permit 与执行代次。接收端必须本地失效保护。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "permit_id", "execution_generation", "seq",
+               "frame", "twist", "issued_wall", "expires_wall", "limits_applied", "source_id"],
+  "properties": {
+    "type_id": {"const": "v9.authorized_motion/1"},
+    "schema_version": {"const": 1},
+    "permit_id": {"type": "string", "minLength": 1},
+    "execution_generation": {"type": "integer", "minimum": 0},
+    "seq": {"type": "integer", "minimum": 0},
+    "frame": {"type": "string", "minLength": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "twist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z", "wz"],
+      "properties": {
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "z": {"type": "number"},
+        "wz": {"type": "number"}
+      }
+    },
+    "issued_wall": {"type": "number", "minimum": 0},
+    "expires_wall": {"type": "number", "minimum": 0},
+    "limits_applied": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_linear_mps", "max_angular_rps", "cap_source"],
+      "properties": {
+        "max_linear_mps": {"type": ["number", "null"], "minimum": 0.0, "maximum": 0.5},
+        "max_angular_rps": {"type": ["number", "null"], "minimum": 0.0, "maximum": 1.0},
+        "cap_source": {"enum": ["static", "dynamic", "blind", "none"]}
+      }
+    }
+  }
+}

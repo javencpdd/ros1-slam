@@ -1,0 +1,222 @@
+"""R2-02 授权核心：默认不授权、显式使能、许可时效、代次隔离、急停锁存。"""
+import unittest
+
+from safety_core import AuthorizationCore, PreflightFacts, SafetyState
+from safety_core.contracts import ContractViolation
+
+
+GOOD = PreflightFacts(robot_id='lite3-01', capability_version='cap-1',
+                      profile_ok=True, calibration_ok=True)
+
+
+class AuthorizationTest(unittest.TestCase):
+    def setUp(self):
+        self.core = AuthorizationCore(permit_ttl_s=1.0)
+
+    def _ready(self, now=100.0):
+        self.assertTrue(self.core.preflight(GOOD)[0])
+        self.assertTrue(self.core.enable()[0])
+
+    def _active(self, now=100.0):
+        self._ready(now)
+        return self.core.grant(now, ['navigation'], ['planar_twist'])
+
+    # ---- 启动与前置 -------------------------------------------------
+    def test_startup_is_disarmed(self):
+        self.assertIs(self.core.state, SafetyState.DISARMED)
+        self.assertEqual(self.core.reason, 'startup')
+        self.assertIsNone(self.core.permit)
+
+    def test_enable_without_preflight_is_refused(self):
+        ok, code = self.core.enable()
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_NO_PERMIT')
+        self.assertIs(self.core.state, SafetyState.DISARMED)
+
+    def test_incomplete_preflight_is_refused(self):
+        facts = PreflightFacts(robot_id='', capability_version='cap-1',
+                               profile_ok=True, calibration_ok=True)
+        ok, code = self.core.preflight(facts)
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_NO_PERMIT')
+
+    def test_preflight_then_enable_reaches_ready(self):
+        self._ready()
+        self.assertIs(self.core.state, SafetyState.READY)
+        self.assertIsNone(self.core.permit)
+
+    # ---- 许可 -------------------------------------------------------
+    def test_grant_in_ready_activates(self):
+        permit = self._active()
+        self.assertIs(self.core.state, SafetyState.ACTIVE)
+        self.assertEqual(permit.execution_generation, self.core.generation)
+        self.assertEqual(permit.max_linear_mps, 0.5)
+        self.assertEqual(permit.max_angular_rps, 1.0)
+        self.assertTrue(permit.fresh(100.5))
+        self.assertFalse(permit.fresh(101.5))
+
+    def test_grant_before_enable_is_refused(self):
+        self.core.preflight(GOOD)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.0, ['navigation'], ['planar_twist'])
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_NO_PERMIT')
+
+    def test_grant_rejects_widened_linear(self):
+        self._ready()
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], max_linear_mps=0.6)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_LIMIT_WIDEN')
+
+    def test_grant_rejects_widened_angular(self):
+        self._ready()
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], max_angular_rps=1.2)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_LIMIT_WIDEN')
+
+    def test_grant_rejects_empty_scope(self):
+        self._ready()
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.0, [], ['planar_twist'])
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_NO_PERMIT')
+
+    def test_grant_rejects_nonpositive_ttl(self):
+        self._ready()
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], ttl_s=0.0)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_PERMIT_WINDOW')
+
+    def test_permit_ids_are_unique(self):
+        first = self._active()
+        second = self.core.grant(100.2, ['navigation'], ['planar_twist'])
+        self.assertNotEqual(first.permit_id, second.permit_id)
+
+    # ---- 齐备性 -----------------------------------------------------
+    def test_check_allows_registered_source(self):
+        self._active()
+        allowed, code = self.core.check(100.5, 'navigation', 'planar_twist', self.core.generation)
+        self.assertTrue(allowed)
+        self.assertEqual(code, 'ok')
+
+    def test_check_rejects_wrong_generation(self):
+        self._active()
+        allowed, code = self.core.check(100.5, 'navigation', 'planar_twist', 999)
+        self.assertFalse(allowed)
+        self.assertEqual(code, 'E_SAFETY_GEN_MISMATCH')
+
+    def test_check_rejects_unlisted_source(self):
+        self._active()
+        allowed, code = self.core.check(100.5, 'teleop_app', 'planar_twist', self.core.generation)
+        self.assertFalse(allowed)
+        self.assertEqual(code, 'E_SAFETY_SOURCE_UNKNOWN')
+
+    def test_check_rejects_unlisted_capability(self):
+        self._active()
+        allowed, code = self.core.check(100.5, 'navigation', 'flight', self.core.generation)
+        self.assertFalse(allowed)
+        self.assertEqual(code, 'E_SAFETY_SOURCE_UNKNOWN')
+
+    def test_expired_permit_revokes_on_tick(self):
+        self._active()
+        ok, code = self.core.tick(101.5)
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_PERMIT_EXPIRED')
+        self.assertIs(self.core.state, SafetyState.HOLD)
+        self.assertIsNone(self.core.permit)
+
+    def test_check_after_expiry_is_refused(self):
+        self._active()
+        allowed, code = self.core.check(101.5, 'navigation', 'planar_twist', self.core.generation)
+        self.assertFalse(allowed)
+        self.assertEqual(code, 'E_SAFETY_PERMIT_EXPIRED')
+
+    def test_tick_without_permit_is_refused(self):
+        ok, code = self.core.tick(100.0)
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_NO_PERMIT')
+
+    # ---- 撤销、代次、急停 -------------------------------------------
+    def test_revoke_moves_to_hold(self):
+        self._active()
+        self.core.revoke('E_SAFETY_WATCHDOG')
+        self.assertIs(self.core.state, SafetyState.HOLD)
+        self.assertIsNone(self.core.permit)
+        self.assertEqual(self.core.reason, 'E_SAFETY_WATCHDOG')
+
+    def test_new_execution_bumps_generation_and_drops_permit(self):
+        old = self._active()
+        generation = self.core.begin_execution()
+        self.assertEqual(generation, old.execution_generation + 1)
+        self.assertIsNone(self.core.permit)
+        allowed, code = self.core.check(100.5, 'navigation', 'planar_twist',
+                                        old.execution_generation)
+        self.assertFalse(allowed)
+        self.assertEqual(code, 'E_SAFETY_NO_PERMIT')
+
+    def test_estop_latches_and_blocks_grant(self):
+        self._active()
+        self.core.estop('operator')
+        self.assertIs(self.core.state, SafetyState.ESTOP)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.5, ['navigation'], ['planar_twist'])
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_ESTOP_LATCHED')
+
+    def test_reset_estop_returns_to_disarmed_with_new_generation(self):
+        self._active()
+        before = self.core.generation
+        self.core.estop('operator')
+        generation = self.core.reset_estop()
+        self.assertIs(self.core.state, SafetyState.DISARMED)
+        self.assertEqual(generation, before + 1)
+        ok, code = self.core.enable()
+        self.assertTrue(ok, code)
+
+    def test_reset_estop_requires_latch(self):
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.reset_estop()
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_RESET')
+
+    def test_fault_blocks_grant(self):
+        self._active()
+        self.core.fault('E_SAFETY_WATCHDOG')
+        with self.assertRaises(ContractViolation):
+            self.core.grant(100.5, ['navigation'], ['planar_twist'])
+
+    # ---- 健康恢复 ---------------------------------------------------
+    def test_health_restored_does_not_revive_hold(self):
+        self._active()
+        self.core.revoke('E_SAFETY_HEALTH_UNKNOWN')
+        ok, code = self.core.health_restored(100.6)
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_NO_PERMIT')
+        self.assertIs(self.core.state, SafetyState.HOLD)
+
+    def test_health_restored_reports_existing_permit_only(self):
+        self._active()
+        ok, code = self.core.health_restored(100.6)
+        self.assertTrue(ok, code)
+        self.assertIs(self.core.permit, self.core.permit)
+
+    def test_health_restored_after_expiry_is_refused(self):
+        self._active()
+        ok, code = self.core.health_restored(101.5)
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_PERMIT_EXPIRED')
+        self.assertIs(self.core.state, SafetyState.HOLD)
+
+    # ---- 其它 -------------------------------------------------------
+    def test_disable_clears_permit(self):
+        self._active()
+        self.core.disable()
+        self.assertIs(self.core.state, SafetyState.DISARMED)
+        self.assertIsNone(self.core.permit)
+
+    def test_snapshot_shape(self):
+        self._active()
+        snap = self.core.snapshot()
+        self.assertEqual(snap['state'], 'ACTIVE')
+        self.assertEqual(snap['generation'], self.core.generation)
+        self.assertIn('permit_id', snap['permit'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -130,6 +130,104 @@
     "BT",
     "Planner"
    ]
+  },
+  {
+   "type_id": "v9.motion_request/1",
+   "schema_version": 1,
+   "schema_path": "schema/motion_request.v1.json",
+   "schema_sha256": "16cc17098bbdda7653fc121e993f8eafd0768f90454b5951daa2895ecac3dcf2",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "Algorithms",
+    "BT",
+    "Teleop"
+   ],
+   "consumers": [
+    "Safety"
+   ]
+  },
+  {
+   "type_id": "v9.health/1",
+   "schema_version": 1,
+   "schema_path": "schema/health.v1.json",
+   "schema_sha256": "a52f743b687d17caa51bd28a6e80a5b96bb4ca3e5aeef71b15f90b5e02c66fc9",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "Supervisor",
+    "Guards"
+   ],
+   "consumers": [
+    "Safety"
+   ]
+  },
+  {
+   "type_id": "v9.motion_permit/1",
+   "schema_version": 1,
+   "schema_path": "schema/motion_permit.v1.json",
+   "schema_sha256": "f3d3159c611f5a42cabdee77bad5bb9403356361fa166507633fc6804e1dcd23",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "Safety"
+   ],
+   "consumers": [
+    "Safety",
+    "Robots"
+   ]
+  },
+  {
+   "type_id": "v9.stop_request/1",
+   "schema_version": 1,
+   "schema_path": "schema/stop_request.v1.json",
+   "schema_sha256": "e2884dee20b43bb95b0f1d4bb9b41a82492c32ab55f74234d2d5bffda5284a2e",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "BT",
+    "Operator",
+    "Safety"
+   ],
+   "consumers": [
+    "Safety"
+   ]
+  },
+  {
+   "type_id": "v9.stop_status/1",
+   "schema_version": 1,
+   "schema_path": "schema/stop_status.v1.json",
+   "schema_sha256": "bfa49aa69974b9957ef2b903089cb2fbe8294b5e0809a84114a571721d575733",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "Safety"
+   ],
+   "consumers": [
+    "BT",
+    "Operator"
+   ]
+  },
+  {
+   "type_id": "v9.authorized_motion/1",
+   "schema_version": 1,
+   "schema_path": "schema/authorized_motion.v1.json",
+   "schema_sha256": "1767f916920128ebb4fdc04da091e60eb62922ca5d331d9a187f138390c5ab27",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "Safety"
+   ],
+   "consumers": [
+    "Robots",
+    "Verification"
+   ]
   }
  ]
 }

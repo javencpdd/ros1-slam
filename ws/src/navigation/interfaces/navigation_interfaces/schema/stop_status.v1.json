@@ -1,0 +1,24 @@
+{
+  "title": "StopStatus v1 — 停止阶段回执（四段分证）",
+  "description": "accepted/revoked/suppressed/stopped 四段独立记录，互不替代；stopped 必须有独立停稳证据。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "stop_seq", "stage", "reason"],
+  "properties": {
+    "type_id": {"const": "v9.stop_status/1"},
+    "schema_version": {"const": 1},
+    "stop_seq": {"type": "integer", "minimum": 0},
+    "stage": {"enum": ["accepted", "revoked", "suppressed", "stopped"]},
+    "reason": {"type": "string", "minLength": 1},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "at"],
+      "properties": {
+        "kind": {"enum": ["device_reported", "measured_velocity_window", "not_applicable"]},
+        "at": {"type": "number", "minimum": 0},
+        "detail": {"type": ["string", "null"]}
+      }
+    }
+  }
+}
