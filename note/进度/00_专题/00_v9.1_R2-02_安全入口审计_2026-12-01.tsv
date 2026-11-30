@@ -1,0 +1,17 @@
+﻿#id	入口	层级	类型	写者(文件:行)	生产装配	风险	R2-02处置	证据
+B01	/cmd_vel	ROS→设备	geometry_msgs/Twist	ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:148,309	是	高：设备最终写者，收到即发 UDP，无 finite/限幅/freshness	由 Safety 成为唯一写者；设备侧 watchdog 缺失登记 known risk（R3-04）	本表 + safety_runtime.md §7
+B02	/cmd_vel_corrected	ROS→设备	Twist（同一回调）	ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:310	否（仓库内无发布者）	高：完全绕过任何软件仲裁	降为非生产调试口；装配期与运行期审计断言无发布者，有则 INVALID	本表 + bypass_audit 输出
+B03	/simple_cmd	ROS→设备	message_transformer/SimpleCMD	ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:184-191,312	否	高：任意指令码透传可发运动类 code	禁作生产入口；如确需设备能力须受控语义映射+权限+设备状态检查（另申请）	本表
+B04	/complex_cmd	ROS→设备	message_transformer/ComplexCMD	ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:193-201,313	否	高：同上，且可携带数值	data	禁作生产入口；同上	本表
+B05	/kick_ball	ROS→设备	动作触发（code 503）	ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:175-182,311	否	中：直接动作，非导航语义	排除出导航生产装配；不在目标架构内承接	本表
+B06	UDP 直发 192.168.1.120:43893	进程→设备	自定义报文（simple/complex/步态/模式/零速）	ws/src/50_task/pipeline_tracking/scripts/RobotCommander.py:10-72	否（无 launch 引用，可手工 rosrun 启动）	高：完全绕开 ROS 与 Safety 的独立设备写者	登记为非生产遗留入口；禁止纳入生产装配；如复用须改走受控映射（另申请）	本表 + grep 无 launch 引用
+B07	gait_topic（步态设置）	ROS→设备	步态码	ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:123,252,292	是	中：发送后立即置 active_gait_ 自报，非设备确认	步态请求/授权/发送/确认分离；确认只认设备状态；真机确认 NOT_RUN	本表 + safety_runtime.md §6
+B08	chassis_guard_enable / guard_dry_run	设备桥内部	心跳/退出 AI/切 move 模式	ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:107,110,126-145	可选	中：guard 只管模式与心跳，不影响速度转发；dry_run 未覆盖全部直发路径	明确 guard_dry_run 不得作为安全测试依据；不纳入安全判据	本表 + safety_runtime.md §12
+B09	/lite3/supervisor/hold	监督→安全	std_msgs/Bool（latch）	ws/src/90_supervisor/lite3_supervisor/scripts/health_monitor.py:34,35,76	是	高：ROS 时间判超时、无 TTL、初值 False、SUP 未发过则永假	改为带 TTL 的 Health 事实；缺失/超期按 unknown；安全超时改用 monotonic	本表 + safety_runtime.md §4
+B10	/v8/safety/speed_cap	守护→仲裁	std_msgs/Float32	ws/src/90_platform/v8_platform/framework/nodes/ultrasonic_guard_node.py:26,55	是	中：cap 无确认、ROS 时间判过期	作为 cap 输入复用（只收紧），逻辑内 finite-first	本表
+B11	/cmd_vel_raw	执行器→仲裁	Twist	ws/src/90_platform/lite3_bt/scripts/navigation_executor.py:498；ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py:348-350	是	中：两处可同话题写，存在竞争	作为候选来源注册入源表；双源同时活跃按 E_SAFETY_DUAL_SOURCE 拒绝	本表
+B12	/v8/local/cmd_vel_3d	3D 局部→3D 仲裁	TwistStamped	ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py:344	是（3D 图）	中：cmd3d_mux 自成为 /cmd_vel 第二写者	3D 仿真载体保留专属 adapter，但其输出须经 Safety 许可，不得直写 /cmd_vel	本表 + 切片 C
+B13	/lite3/teleop/app_cmd_vel（BT 停止）	BT→仲裁	Twist（含零速）	ws/src/90_platform/lite3_bt/src/bt_console.cpp:1467,1549；发布点 834,882,905,957,962,1097,1757	是	高：BT 直接发速度（含零速），可越过 Safety	BT 只发取消/停止请求；零速发布路径在 R2-04/05 退出源端，R2-06 复验无 BT 速度发布	本表 + safety_runtime.md §6
+B14	/lite3/safety/estop_cmd_vel、/lite3/teleop/joy_cmd_vel、/lite3/task/task_cmd_vel、/lite3/demo/demo_cmd_vel、/scan_planner/cmd_vel	外部/其他包→仲裁	Twist	源表见 ws/src/60_safety/lite3_safety/config/cmd_vel_mux.yaml:24-31	是	中：来源不受身份校验，任何人可发	注册为候选源，须带身份/代次/seq 才可入选；未注册来源拒绝	本表
+B15	/clock（仿真时钟）	全局	rosgraph_msgs/Clock	仿真环境	gazebo 时	高：现有 mux/health/超声用 ROS 时间判超时，停钟即 fail-open	安全超时全部改用 monotonic；ROS 时间只作数据对应	本表 + 切片 D 负控
+B16	/lite3/liveness/m6_safety	监督→外部	Empty 心跳（rostopic pub 发起）	ws/src/60_safety/lite3_safety/launch/60_safety.launch	是	中：进程死与话题断流不可区分	新链改为 Safety 自身输出活性 + Health 事实，不以 rostopic pub 伪造存活	本表

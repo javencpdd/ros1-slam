@@ -12,7 +12,7 @@
 4. **未知保持未知**：未知代价/风险/通行性保持 null/unknown，不默认 free；评价不授运动权。
 5. **最小必要**：只落 R2 必需与实际消费者需要的字段；不为假想功能过度设计。
 6. **版本可判**：`type_id` + `schema_version` + 纯 schema 内容哈希 + ROS `type/MD5` 映射；未知/不兼容/版本不匹配明确拒绝。
-7. **安全分离**：普通 stop 是任务语义；Safety 保护性停止、撤权、急停是安全域独立契约（OPN-02 另裁）。
+7. **安全分离**：普通 stop 是任务语义；Safety 保护性停止、撤权、急停是安全域独立契约，见 [safety_runtime.md](safety_runtime.md)（OPN-02 已于 R2-02 裁定）。
 
 ## 2. 契约族
 
@@ -21,6 +21,7 @@
 | [task_lifecycle.md](task_lifecycle.md) | TaskRequest/Ack/Feedback/Result、CancelRequest/Ack、共同身份信封、状态机（StopCommand/Ack 属 Safety，见 OPN-02） | R2 必需 |
 | [planning_contracts.md](planning_contracts.md) | GlobalRoute、WaypointStream、LocalTrajectory、MotionRequest | R2 必需（GlobalRoute/Stream/Trajectory）；MotionRequest 由 R2-02 接线 |
 | [terrain_traversability.md](terrain_traversability.md) | TerrainObservation、TraversabilityAssessment | R3 必需；OPN-03/OPN-02 边界 |
+| [safety_runtime.md](safety_runtime.md) | MotionRequest、Health、MotionPermit、StopRequest/StopStatus、AuthorizedMotion；状态机与分证 | R2-02 落册（OPN-02 已裁定）；真机停止/步态确认 NOT_RUN |
 | [type_and_compatibility.md](type_and_compatibility.md) | TypeRegistry、type_id/schema hash、ROS MD5 映射、旧 wire 单向适配与退出条件 | R1-02 必需 |
 
 地图基础契约沿用：`SupportMap`、`SupportSurface`、`SurfaceEdge`、`MapDelta`、`MapOp`（v8_msgs）；`map_id/map_version` 保持原义，视图身份见 [type_and_compatibility.md](type_and_compatibility.md) 与 03 号设计。
