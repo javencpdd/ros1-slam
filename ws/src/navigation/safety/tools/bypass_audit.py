@@ -23,7 +23,7 @@ DEFAULT_ABSENT = ('/cmd_vel_corrected', '/simple_cmd', '/complex_cmd', '/kick_ba
 
 def parse_args(argv):
     absent = list(DEFAULT_ABSENT)
-    only = {}
+    only = {'/cmd_vel': 'safety_core'}
     out = None
     index = 1
     while index < len(argv):
@@ -76,7 +76,7 @@ def audit(publishers_by_topic, absent, only):
             verdict = 'FAIL'
     for topic, expected in only.items():
         nodes = sorted(publishers_by_topic.get(topic, []))
-        ok = bool(expected) and all(expected in node for node in nodes) and len(nodes) == 1
+        ok = bool(expected) and len(nodes) == 1 and nodes[0].rstrip('/').split('/')[-1] == expected
         findings.append({'topic': topic, 'expect': 'only:' + (expected or ''),
                          'publishers': nodes, 'ok': ok})
         if not ok:

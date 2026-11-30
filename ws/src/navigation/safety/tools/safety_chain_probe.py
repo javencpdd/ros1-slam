@@ -90,8 +90,8 @@ class Probe:
         rospy.sleep(0.1 if scenario == 'stop' else 0.3)
         tracked = self.nonzero()
         if scenario == 'health':
-            refused = any(('E_SAFETY_HEALTH_UNKNOWN' in item)
-                          or ('permit_reject' in item) for item in self.statuses)
+            # 只认健康门本身：permit_reject 可能只是"未 enable"，不能当健康证据。
+            refused = any('E_SAFETY_HEALTH_UNKNOWN' in item for item in self.statuses)
             verdict = 'PASS' if (not tracked and refused) else 'FAIL'
             return {'scenario': scenario, 'verdict': verdict,
                     'reason': 'health missing => zero output' if verdict == 'PASS'
@@ -103,20 +103,32 @@ class Probe:
             return {'scenario': scenario, 'verdict': verdict,
                     'reason': 'nonzero authorized motion' if tracked else 'no authorized motion',
                     'nonzero_samples': len(tracked), 'samples': len(self.samples),
-                    'max_linear': max((abs(s[1]) for s in tracked), default=0.0)}
+                    'max_linear': max((abs(s[1]) for s in tracked), default=0.0),
+                    'statuses_tail': self.statuses[-6:]}
         # stop
+        stop_at = time.monotonic()
         self.stop_pub.publish(String(data=json.dumps({
             'type_id': 'v9.stop_request/1', 'schema_version': 1, 'stop_seq': 1,
             'scope': 'task', 'reason': 'probe', 'origin': 'operator',
             'execution_generation': None})))
         rospy.sleep(0.5)
-        tail = [s for s in self.samples if s[0] > self.samples[-1][0] - 0.2]
+        tail = [s for s in self.samples if s[0] > stop_at]
         still = [s for s in tail if abs(s[1]) > 1e-9 or abs(s[4]) > 1e-9]
+        zero_tail = len(tail) - len(still)
         suppressed = any('stop_suppressed' in item for item in self.statuses)
+        gens = [int(item.split('gen=')[1].split('|')[0]) for item in self.statuses
+                if 'gen=' in item]
+        gen_bumped = len(gens) >= 2 and max(gens) > gens[0]
         if not tracked:
             return {'scenario': scenario, 'verdict': 'INVALID',
                     'reason': 'no authorized motion before stop'}
-        verdict = 'PASS' if (not still and suppressed) else 'FAIL'
+        ok = (not still) and zero_tail >= 3 and suppressed and gen_bumped
+        verdict = 'PASS' if ok else 'FAIL'
+        if verdict == 'FAIL' and suppressed and not gen_bumped:
+            # 许可自然到期也会归零并撤权；没有代次递增就不能证明是停止链路生效。
+            return {'scenario': scenario, 'verdict': 'FAIL',
+                    'reason': 'zero after stop but no generation bump (may be permit TTL expiry)',
+                    'zero_tail': zero_tail, 'statuses_tail': self.statuses[-5:]}
         return {'scenario': scenario, 'verdict': verdict,
                 'reason': 'zero after stop and status suppressed' if verdict == 'PASS'
                           else 'motion continued or status missing',

@@ -103,23 +103,28 @@ class Watchdog:
         self._thread.start()
 
     def _loop(self) -> None:
-        previous: Tuple[str, ...] = ()
+        delivered: Tuple[str, ...] = ()
         while not self._stop.wait(self._tick_s):
             found = self.poll()
             current = tuple(item.channel for item in found)
-            if current != previous and self._on_violation is not None:
+            if current != delivered and self._on_violation is not None:
                 try:
                     self._on_violation(found)
-                except Exception:  # 回调异常不得杀死看门狗线程
-                    pass
-            previous = current
+                except Exception:  # 回调异常不得杀死线程，也不能把动作当成已送达
+                    continue
+                delivered = current
 
-    def stop(self, timeout: float = 1.0) -> None:
+    def stop(self, timeout: float = 1.0) -> bool:
+        """停线程。返回是否确实停下；join 超时不得丢弃引用，否则 start() 会起第二根线程。"""
         self._stop.set()
         thread = self._thread
-        if thread is not None:
-            thread.join(timeout)
+        if thread is None:
+            return True
+        thread.join(timeout)
+        if thread.is_alive():
+            return False
         self._thread = None
+        return True
 
 
 class HealthRegistry:

@@ -137,6 +137,15 @@ cap 通道三种状态须分别处理（与旧 `safe_cmd_vel_mux.py` 对齐）�
 | 已配置但无首包 | `cap is None` 且 `cap_configured=true` | 退盲值（`required=true`） |
 | 已过期 | `now - cap_at > 0.5 s` | 退盲值（`required=true`） |
 
+看门狗语义（P3 复核补充）：
+
+| 情形 | 判定 | 理由 |
+|---|---|---|
+| 从未收到首拍 | 违规（`no_first_beat`） | 缺数据不得当作"暂时没有" |
+| 时钟回跳（`now < last`） | 违规（`clock_regression`） | 回跳不能证明新鲜，差值不当 0 |
+| 回调抛异常 | **不记为已送达**，下一拍重试 | 撤权动作至少执行一次 |
+| `stop()` join 超时 | 返回 false 且保留线程引用 | 不得让 `start()` 起第二根线程 |
+
 **盲值可能宽于过期前的最后一次 cap**（例如 cap 曾收到 0.05）：退盲不是"只收紧"，这是沿用现值的已知代价，非本批新引入；需要更严时由 Guard 侧继续压低 cap，而不是改盲值常数。
 
 ## 9. 拒绝码
@@ -186,6 +195,8 @@ cap 通道三种状态须分别处理（与旧 `safe_cmd_vel_mux.py` 对齐）�
 | `v9.authorized_motion/1` | `authorized_motion.v1.json` | `std_msgs/String`（单一通道，含 `type_id` 与全部字段） | 授权后命令 |
 
 **不新建 catkin 消息包**：R2-02 用 `std_msgs/String` 承载带 `type_id` 的 JSON，避免新增 md5 兼容面与平行契约包；ROS `md5` 由 `rosmsg` 现读取值填入注册表，不手抄。**六类共用同一 md5（`992ce8a1…`），ROS 层不具备类型鉴别能力，因此入站必须先经 `navigation_interfaces.validate(kind, payload)` 再 `contracts.parse()`；跳过校验直接 parse 视为缺陷。** 该约束由切片 F 的节点入口实现并在 `safety.contracts` 里作负控（错 `type_id`、越界 `ttl_s`、超 16 条 `reasons` 必须被拒）。
+
+**`/cmd_vel` 与 AuthorizedMotion 的关系**：Safety 每拍先发 `AuthorizedMotion`（`/v8/safety/authorized_motion`，含 permit/代次/时效/限值），再在同一拍把等价数值投影为 `geometry_msgs/Twist` 写到 `/cmd_vel`，供尚未改造的旧消费者使用。投影不是第二个授权面：只看到 `/cmd_vel` 不能证明授权有效，验收与审计必须以 AuthorizedMotion 的 `permit_id`/`expires_wall` 为准；两者数值不一致即缺陷。
 
 已知代价（接受）：无 `header`，无 `frame_id` 与 ROS `stamp`，时间只靠载荷内 `source_stamp`；载荷长度无上限，入站需限制单条长度（切片 F 落 `max_payload_bytes`）。
 

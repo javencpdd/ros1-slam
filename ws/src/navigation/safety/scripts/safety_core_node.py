@@ -76,8 +76,12 @@ class SafetyCoreNode:
         self.last_status = ''
 
         self.pub = rospy.Publisher(rospy.get_param('~output_topic', '/cmd_vel'), Twist, queue_size=1)
+        # 契约 §7/§10 的 AuthorizedMotion（带身份与时效）与设备适配投影 /cmd_vel 同拍发出。
+        self.auth_pub = rospy.Publisher(rospy.get_param('~authorized_topic', '/v8/safety/authorized_motion'),
+                                        String, queue_size=5)
+        # latch：后接入的监督者也能看到"当前为何不动"，避免启动期状态丢失后无从归因
         self.status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/v8/safety/status'),
-                                         String, queue_size=5)
+                                         String, queue_size=5, latch=True)
         rospy.Subscriber(rospy.get_param('~candidate_topic', '/v8/safety/candidate'),
                          String, self.on_candidate, queue_size=20)
         rospy.Subscriber(rospy.get_param('~permit_topic', '/v8/safety/permit_request'),
@@ -94,8 +98,9 @@ class SafetyCoreNode:
         self.watchdog.start(self.on_watchdog)
         self.timer = rospy.Timer(rospy.Duration(0.05), self.tick)
         rospy.on_shutdown(self.shutdown)
-        rospy.loginfo('[safety] up: state=%s gen=%s frame=%s'
-                      % (self.core.state.value, self.core.generation, self.frame))
+        rospy.loginfo('[safety] up: state=%s gen=%s frame=%s require_health=%s'
+                      % (self.core.state.value, self.core.generation, self.frame,
+                         list(self.require_health)))
 
     # ---- 回调 -------------------------------------------------------
     def on_candidate(self, msg):
@@ -108,6 +113,10 @@ class SafetyCoreNode:
         if not isinstance(request, contracts.MotionRequest):
             rospy.logwarn('[safety] candidate type reject')
             self.status('reject:E_SAFETY_TYPE')
+            return
+        if self.core.state is not SafetyState.ACTIVE:
+            # 未在执行态时收下的候选，会在授权后被直接选中执行；一律不入库。
+            self.status('reject:E_SAFETY_NOT_ACTIVE')
             return
         try:
             self.arbiter.submit(request, time.monotonic())
@@ -130,6 +139,8 @@ class SafetyCoreNode:
             self.core.grant(time.monotonic(), sources, capabilities,
                             max_linear_mps=self.max_linear, max_angular_rps=self.max_angular)
         except contracts.ContractViolation as error:
+            rospy.logwarn('[safety] permit rejected: %s (%s) state=%s'
+                          % (error.code, error.detail, self.core.state.value))
             self.status('permit_reject:%s' % error.code)
             return
         self.status('permit_granted')
@@ -139,17 +150,19 @@ class SafetyCoreNode:
             request = contracts.parse(msg.data)
             if not isinstance(request, contracts.StopRequest):
                 raise contracts.ContractViolation('E_SAFETY_TYPE', 'not a stop request')
-            status = self.stops.request(request)
         except contracts.ContractViolation as error:
             self.status('stop_reject:%s' % error.code)
             return
-        try:
-            self.stops.revoke(status.stop_seq)
-            self.stops.suppress(status.stop_seq)
-        except contracts.ContractViolation as error:
-            self.status('stop_partial:%s' % error.code)
-            return
-        self.status('stop_suppressed:%s' % status.stop_seq)
+        with self.lock:
+            # 与输出回路同一把锁：抑制阶段置位后，不可能再插进一拍非零。
+            try:
+                status = self.stops.request(request)
+                self.stops.revoke(status.stop_seq)
+                self.stops.suppress(status.stop_seq)
+            except contracts.ContractViolation as error:
+                self.status('stop_reject:%s' % error.code)
+                return
+            self.publish(Twist(), 'stop_suppressed:%s' % status.stop_seq)
 
     def on_health(self, msg):
         try:
@@ -164,14 +177,30 @@ class SafetyCoreNode:
         self.cap_at = time.monotonic()
 
     def on_watchdog(self, violations):
+        if not violations:
+            # 违规集合回到空是恢复；不要用空 reason 覆盖当前真正的 hold 原因。
+            return
         codes = ','.join('%s:%s' % (item.channel, item.reason) for item in violations)
+        rospy.logwarn('[safety] watchdog: %s state=%s' % (codes, self.core.state.value))
         with self.lock:
-            if self.core.state is SafetyState.ACTIVE:
-                self.core.revoke('E_SAFETY_WATCHDOG')
+            if self.core.state is not SafetyState.ACTIVE:
+                # 非执行态没有可撤的许可；此时发 watchdog 状态只会盖掉真正的 hold 原因。
+                return
+            self.core.revoke('E_SAFETY_WATCHDOG')
         self.status('hold:E_SAFETY_WATCHDOG:%s' % codes)
 
     # ---- 输出 -------------------------------------------------------
     def tick(self, _event=None):
+        try:
+            self._tick_once()
+        except Exception as error:  # 任何异常都必须回到零速，不能让上一拍非零留在总线上
+            rospy.logerr('[safety] tick failed: %s' % error)
+            try:
+                self.pub.publish(Twist())
+            except Exception:
+                pass
+
+    def _tick_once(self):
         now = time.monotonic()
         with self.lock:
             # source 链只在 ACTIVE 期间生效：非执行态没有"该来却没来"的候选，
@@ -184,6 +213,10 @@ class SafetyCoreNode:
                 valid, code = False, health_code
             else:
                 valid, code = self.core.tick(now)
+            if getattr(self, '_prev_state', None) not in (None, self.core.state):
+                rospy.logwarn('[safety] state %s -> %s (%s)'
+                              % (self._prev_state.value, self.core.state.value, self.core.reason))
+            self._prev_state = self.core.state
             selection = self.arbiter.select(
                 now, [] if self.core.permit is None else self.core.permit.sources,
                 self.core.generation) if valid else None
@@ -199,7 +232,24 @@ class SafetyCoreNode:
             cmd.linear.x, cmd.linear.y, cmd.linear.z = outcome.twist.x, outcome.twist.y, outcome.twist.z
             cmd.angular.z = outcome.twist.wz
             self.output_seq += 1
+            self.publish_authorized(cmd, outcome, selection, now)
             self.publish(cmd, 'track:%s' % selection.source_id)
+
+    def publish_authorized(self, cmd, outcome, selection, now):
+        permit = self.core.permit
+        if permit is None:
+            return
+        try:
+            authorized = contracts.AuthorizedMotion(
+                permit_id=permit.permit_id, execution_generation=permit.execution_generation,
+                seq=self.output_seq, frame=self.frame,
+                twist=contracts.Twist(cmd.linear.x, cmd.linear.y, cmd.linear.z, cmd.angular.z),
+                issued_wall=now, expires_wall=min(now + 0.2, permit.expires_wall),
+                max_linear_mps=outcome.max_linear_mps, max_angular_rps=outcome.max_angular_rps,
+                cap_source=outcome.cap_source, source_id=selection.source_id)
+            self.auth_pub.publish(String(data=contracts.dumps(authorized)))
+        except contracts.ContractViolation as error:
+            rospy.logwarn('[safety] authorized motion not published: %s' % error.code)
 
     def publish(self, cmd, reason):
         self.pub.publish(cmd)

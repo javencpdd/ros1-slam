@@ -1,0 +1,37 @@
+{
+ "verdict": "PASS",
+ "findings": [
+  {
+   "topic": "/cmd_vel_corrected",
+   "expect": "absent",
+   "publishers": [],
+   "ok": true
+  },
+  {
+   "topic": "/simple_cmd",
+   "expect": "absent",
+   "publishers": [],
+   "ok": true
+  },
+  {
+   "topic": "/complex_cmd",
+   "expect": "absent",
+   "publishers": [],
+   "ok": true
+  },
+  {
+   "topic": "/kick_ball",
+   "expect": "absent",
+   "publishers": [],
+   "ok": true
+  },
+  {
+   "topic": "/cmd_vel",
+   "expect": "only:safety_core",
+   "publishers": [
+    "/safety_core"
+   ],
+   "ok": true
+  }
+ ]
+}
