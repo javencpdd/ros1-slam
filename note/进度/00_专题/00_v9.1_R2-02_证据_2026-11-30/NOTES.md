@@ -8,15 +8,19 @@
 | 证据文件 | 命令（摘要） | 解释器 | 读数 |
 |---|---|---|---|
 | `host_interfaces_tests.txt` | `ws/src/navigation/interfaces` 下 `unittest discover` | 宿主 3.13.12 | 25/25 OK（原 7 + 安全契约 18） |
-| `host_safety_tests.txt` | `ws/src/navigation/safety` 下 `unittest discover` | 宿主 3.13.12 | 84/84 OK（授权 26、契约 17、限幅 15、仲裁 26） |
+| `host_safety_tests.txt` | `ws/src/navigation/safety` 下 `unittest discover` | 宿主 3.13.12 | 84/84 OK（授权 26、契约 17、限幅 15、仲裁 26）——**此为切片 A–C 时点读数；P1 复核整改后已变为 133 例，见下节** |
 | `container_safety_tests.txt` | 同上，容器内 | 容器 3.8.10 | 84/84 OK |
 | `container_safety_full.json` | `dev.py verify safety` | 容器 3.8.10 | verdict PASS，5/5 套件 |
 | `container_integration_contracts.json` | `dev.py verify integration --only integration.interfaces,integration.contracts` | 容器 3.8.10 | verdict PASS |
 | `host_safety_quick.json` | `dev.py verify safety --quick` | 宿主 3.13.12 | FAIL：`safety.framework` 因宿主缺 PyYAML 无法 import |
 | `host_python.txt` / `head.txt` / `git_status.txt` | 环境与版本 | — | 见文件 |
 
-## 解释器口径（不得混算）
+## P1 过程复核整改后的读数（2026-11-30 23:5x）
 
+`tests/test_*.py` 六文件合计 **133 例**：授权 36、契约 14、限幅 20、仲裁 29、看门狗 20、停止 14。宿主 3.13 全绿；容器 3.8 由切片 F 统一复跑。
+本目录 `host_safety_tests.txt` 是整改前的 84 例快照，保留原样不改；整改后读数见 `host_safety_tests_after_p1.txt`。
+
+## 解释器口径（不得混算）
 - 宿主 3.13 缺 `PyYAML`，`framework` 系套件在本机装不起来 → 宿主只用于纯策略/契约/仲裁的快速回路。
 - 容器 3.8 有 rospy 与 PyYAML，是 `safety`、`integration` 方案的真实读数来源。
 - 两者读数并列时，以容器为计划级判定，宿主读数只作"策略层独立于 ROS"的旁证；不把宿主 FAIL 写成 PASS，也不把它算进容器分母。

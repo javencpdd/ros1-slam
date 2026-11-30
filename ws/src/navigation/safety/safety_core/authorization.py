@@ -61,9 +61,21 @@ class AuthorizationCore:
         self._permit_seq = 0
 
     # ---- 前置与使能 -------------------------------------------------
+    def _latched(self) -> bool:
+        return self.state in (SafetyState.ESTOP, SafetyState.FAULT)
+
     def preflight(self, facts: PreflightFacts) -> Tuple[bool, str]:
+        """刷新前置事实。**不得**清除 ESTOP/FAULT 锁存（2026-11-30 复核 B-1）。
+
+        preflight 是周期性的画像/健康刷新，一次失败不能当作"复位"；
+        离开锁存只有 `reset_estop()` 一条路。
+        """
         self.facts = facts
+        if self._latched():
+            return False, ('E_SAFETY_ESTOP_LATCHED' if self.state is SafetyState.ESTOP
+                           else 'E_SAFETY_NO_PERMIT')
         if not facts.ok():
+            self.permit = None
             self.state = SafetyState.DISARMED
             self.reason = 'preflight_incomplete'
             return False, 'E_SAFETY_NO_PERMIT'
@@ -72,21 +84,31 @@ class AuthorizationCore:
         return True, 'ok'
 
     def enable(self) -> Tuple[bool, str]:
-        """显式使能，只到 READY；不代表允许运动。"""
-        if self.state in (SafetyState.ESTOP, SafetyState.FAULT):
+        """显式使能，只到 READY；不代表允许运动。ACTIVE 时拒绝，不静默降级。"""
+        if self.state is SafetyState.ESTOP:
             return False, 'E_SAFETY_ESTOP_LATCHED'
+        if self.state is SafetyState.FAULT:
+            return False, 'E_SAFETY_NO_PERMIT'
         if self.facts is None or not self.facts.ok():
             self.state = SafetyState.DISARMED
             self.reason = 'enable_without_preflight'
+            return False, 'E_SAFETY_NO_PERMIT'
+        if self.state is SafetyState.ACTIVE:
+            # 已在执行中：enable 不是"重新开始"，也不许把 ACTIVE 打回 READY 而留着旧许可。
             return False, 'E_SAFETY_NO_PERMIT'
         self.state = SafetyState.READY
         self.reason = 'enabled'
         return True, 'ok'
 
-    def disable(self, reason: str = 'disabled') -> None:
+    def disable(self, reason: str = 'disabled') -> Tuple[bool, str]:
+        """人工禁用。**不得**清除 ESTOP/FAULT 锁存（2026-11-30 复核 B-2）。"""
+        if self._latched():
+            return False, ('E_SAFETY_ESTOP_LATCHED' if self.state is SafetyState.ESTOP
+                           else 'E_SAFETY_NO_PERMIT')
         self.permit = None
         self.state = SafetyState.DISARMED
         self.reason = reason
+        return True, 'ok'
 
     # ---- 执行代次 ---------------------------------------------------
     def begin_execution(self) -> int:
@@ -170,12 +192,19 @@ class AuthorizationCore:
         return True, 'ok'
 
     # ---- 撤销与故障 -------------------------------------------------
-    def revoke(self, reason: str) -> None:
+    def revoke(self, reason: str, bump_generation: bool = True) -> None:
+        """撤许可。撤销即结束本次执行：换代次，让旧候选一并作废（INV-5）。
+
+        只在"此前确有许可"时换代，避免超时重判把代次无限推高。
+        """
+        had_permit = self.permit is not None
         self.permit = None
         if self.state is SafetyState.ESTOP:
             self.reason = reason
             return
         self.state = SafetyState.HOLD
+        if bump_generation and had_permit:
+            self.generation += 1
         self.reason = reason
 
     def hold(self, reason: str) -> None:

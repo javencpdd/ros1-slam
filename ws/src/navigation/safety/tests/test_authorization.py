@@ -217,6 +217,68 @@ class AuthorizationTest(unittest.TestCase):
         self.assertEqual(snap['generation'], self.core.generation)
         self.assertIn('permit_id', snap['permit'])
 
+    # ---- 复核整改回归（2026-11-30 B-1/B-2）--------------------------
+    def test_preflight_failure_cannot_clear_estop(self):
+        self._active()
+        self.core.estop('operator')
+        bad = PreflightFacts('', '', False, False)
+        ok, code = self.core.preflight(bad)
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_ESTOP_LATCHED')
+        self.assertIs(self.core.state, SafetyState.ESTOP)
+
+    def test_preflight_success_cannot_clear_estop(self):
+        self._active()
+        self.core.estop('operator')
+        ok, code = self.core.preflight(GOOD)
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_ESTOP_LATCHED')
+        self.assertIs(self.core.state, SafetyState.ESTOP)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.5, ['navigation'], ['planar_twist'])
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_ESTOP_LATCHED')
+
+    def test_disable_cannot_clear_estop(self):
+        self._active()
+        self.core.estop('operator')
+        ok, code = self.core.disable('op')
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_ESTOP_LATCHED')
+        self.assertIs(self.core.state, SafetyState.ESTOP)
+
+    def test_estop_then_recover_requires_new_generation(self):
+        old = self._active()
+        self.core.estop('operator')
+        self.core.reset_estop()
+        self.core.preflight(GOOD)
+        self.core.enable()
+        permit = self.core.grant(100.5, ['navigation'], ['planar_twist'])
+        self.assertGreater(permit.execution_generation, old.execution_generation)
+
+    def test_enable_during_active_is_refused(self):
+        self._active()
+        before = self.core.permit
+        ok, code = self.core.enable()
+        self.assertFalse(ok)
+        self.assertEqual(code, 'E_SAFETY_NO_PERMIT')
+        self.assertIs(self.core.permit, before)
+        self.assertIs(self.core.state, SafetyState.ACTIVE)
+
+    def test_revoke_bumps_generation_once(self):
+        self._active()
+        generation = self.core.generation
+        self.core.revoke('E_SAFETY_WATCHDOG')
+        self.assertEqual(self.core.generation, generation + 1)
+        # 再次 revoke（无许可可撤）不再推高代次
+        self.core.revoke('E_SAFETY_WATCHDOG')
+        self.assertEqual(self.core.generation, generation + 1)
+
+    def test_preflight_failure_clears_permit(self):
+        self._active()
+        self.core.preflight(PreflightFacts('', '', False, False))
+        self.assertIsNone(self.core.permit)
+        self.assertIs(self.core.state, SafetyState.DISARMED)
+
 
 if __name__ == '__main__':
     unittest.main()

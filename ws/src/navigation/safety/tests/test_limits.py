@@ -84,6 +84,35 @@ class LimitsTest(unittest.TestCase):
         self.assertIsNone(value)
         self.assertEqual(source, 'none')
 
+    # ---- 复核整改回归（2026-11-30）----------------------------------
+    def test_clamp_rejects_nan_directly(self):
+        with self.assertRaises(ContractViolation) as ctx:
+            clamp(Twist(float('nan'), 0.0, 0.0, 0.0), 0.5, 1.0)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_NONFINITE')
+
+    def test_apply_defaults_to_frozen_limits(self):
+        outcome = apply(Twist(100.0, 0.0, 0.0, 50.0), 100.0)
+        self.assertAlmostEqual(outcome.twist.x, 0.5)
+        self.assertAlmostEqual(outcome.twist.wz, 1.0)
+        self.assertEqual(outcome.cap_source, 'static')
+
+    def test_configured_but_silent_cap_falls_back_to_blind(self):
+        value, source = effective_cap(100.0, None, None, cap_required=True,
+                                      cap_configured=True)
+        self.assertEqual(source, 'blind')
+        self.assertAlmostEqual(value, BLIND_CAP_MPS)
+
+    def test_unconfigured_cap_keeps_static(self):
+        value, source = effective_cap(100.0, None, None, cap_required=True,
+                                      cap_configured=False)
+        self.assertIsNone(value)
+        self.assertEqual(source, 'none')
+
+    def test_apply_with_configured_silent_cap_uses_blind(self):
+        outcome = apply(Twist(0.4, 0.0, 0.0, 0.0), 100.0, cap_configured=True)
+        self.assertEqual(outcome.cap_source, 'blind')
+        self.assertAlmostEqual(outcome.twist.x, BLIND_CAP_MPS)
+
 
 if __name__ == '__main__':
     unittest.main()

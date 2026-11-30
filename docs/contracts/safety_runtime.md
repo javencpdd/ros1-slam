@@ -43,7 +43,7 @@ E_STOP 可从任意状态触发，独立锁存；复位需显式权限动作，�
 
 | 字段 | 类型 | 必填 | 语义/校验 |
 |---|---|---|---|
-| `identity` | object | 是 | `request_id/mission_id/task_id/goal_seq/execution_generation/session_id/sender`；跨 mission 的 `goal_seq` 拒绝 |
+| `identity` | object | 是 | `request_id/mission_id/task_id/goal_seq/execution_generation/session_id/sender`；mission 归属由 R2-04 任务层校验，R2-02 只按 (source, generation) 管 `seq` |
 | `robot_id` / `capability_version` | string | 是 | 与 Assembly/能力不匹配 → `E_SAFETY_IDENTITY` |
 | `source_id` | string | 是 | 运动源标识；必须已在 Safety 源表注册 |
 | `seq` | uint64 | 是 | 源内单调；倒退/重复 → `E_SAFETY_SEQ_REPLAY` |
@@ -127,25 +127,50 @@ AuthorizedMotion 只由 Safety 发布；接收端（载体适配）必须做本�
 | health TTL | 3.0 s | 无首包/断流判非健康 |
 | 自身输出活性 | 0.2 s | Safety 输出链停摆检测 |
 | 线/角限值 | 0.5 m/s / 1.0 rad/s | 冻结门值 |
-| 动态 cap 盲值 | 0.1 m/s | cap 过期且 `required=true` 时 |
+| 动态 cap 盲值 | 0.1 m/s | cap 已配置但未收到首包、或已过期，且 `cap_required=true` 时 |
+
+cap 通道三种状态须分别处理（与旧 `safe_cmd_vel_mux.py` 对齐）：
+
+| 状态 | 判定 | 生效限值 |
+|---|---|---|
+| 未配置 | 装配里没有 cap 通道（`cap_configured=false`） | 静态门值 |
+| 已配置但无首包 | `cap is None` 且 `cap_configured=true` | 退盲值（`required=true`） |
+| 已过期 | `now - cap_at > 0.5 s` | 退盲值（`required=true`） |
+
+**盲值可能宽于过期前的最后一次 cap**（例如 cap 曾收到 0.05）：退盲不是"只收紧"，这是沿用现值的已知代价，非本批新引入；需要更严时由 Guard 侧继续压低 cap，而不是改盲值常数。
 
 ## 9. 拒绝码
 
-| 码 | 触发 |
-|---|---|
-| `E_SAFETY_NO_PERMIT` | 无有效许可以及显式 enable |
-| `E_SAFETY_PERMIT_EXPIRED` | `expires_wall` 已过 |
-| `E_SAFETY_GEN_MISMATCH` | 候选/许可代次不一致或旧代次 |
-| `E_SAFETY_SEQ_REPLAY` | `seq` 倒退、重复或跨 mission |
-| `E_SAFETY_DUAL_SOURCE` | 两个独占源同时活跃 |
-| `E_SAFETY_SOURCE_STALE` | 候选超 `ttl_s` |
-| `E_SAFETY_SOURCE_UNKNOWN` | 源未注册或不在 permit 白名单 |
-| `E_SAFETY_FRAME` | frame 与载体期望不符 |
-| `E_SAFETY_NONFINITE` | NaN/Inf/bool/长度不符 |
-| `E_SAFETY_HEALTH_UNKNOWN` | 必需健康来源 `unknown`/超期 |
-| `E_SAFETY_WATCHDOG` | 本地看门狗超时 |
-| `E_SAFETY_ESTOP_LATCHED` | 急停锁存未复位 |
-| `E_SAFETY_STOP_PENDING` | 停止流程未到 `stopped` |
+下表以 `safety_core` 实际实现为准（2026-11-30 复核整改：原表只列 13 条且与实现双向不一致）。
+
+| 码 | 触发 | 实现位置 |
+|---|---|---|
+| `E_SAFETY_NO_PERMIT` | 无有效许可以及显式 enable；READY 之外的状态申请许可 | authorization |
+| `E_SAFETY_PERMIT_EXPIRED` | `expires_wall` 已过 | authorization |
+| `E_SAFETY_PERMIT_WINDOW` | 许可窗口非法（`expires <= issued` 或 TTL ≤ 0） | contracts / authorization |
+| `E_SAFETY_MOTION_WINDOW` | 授权命令窗口非法 | contracts |
+| `E_SAFETY_GEN_MISMATCH` | 候选/许可/停止请求代次不一致或是旧代次 | authorization / arbiter / stop |
+| `E_SAFETY_SEQ_REPLAY` | `seq`/`stop_seq` 倒退或重复 | arbiter / stop |
+| `E_SAFETY_DUAL_SOURCE` | 两个独占源同时活跃，或两个活跃源同优先级 | arbiter |
+| `E_SAFETY_SOURCE_STALE` | 候选超有效期（取"声明窗"与"源表"较小值），或从未收到首包 | arbiter |
+| `E_SAFETY_SOURCE_UNKNOWN` | 源未注册或不在 permit 白名单（**不回落**到低优先级源） | arbiter |
+| `E_SAFETY_CAPABILITY` | 来源存在但不提供请求的能力 | arbiter |
+| `E_SAFETY_IDENTITY` | `robot_id`/`capability_version` 与装配不符 | arbiter |
+| `E_SAFETY_FRAME` | frame 与载体期望不符 | arbiter |
+| `E_SAFETY_NONFINITE` | NaN/Inf/bool/长度不符 | contracts / limits |
+| `E_SAFETY_HEALTH_UNKNOWN` | 必需健康来源缺失、超期、非 healthy 或带原因 | watchdog |
+| `E_SAFETY_WATCHDOG` | 本地看门狗超时（含时钟回跳、缺首拍） | watchdog（R2-02 以违规对象承载，码值由调用方映射） |
+| `E_SAFETY_ESTOP_LATCHED` | 急停锁存未复位；`preflight/disable/enable` 不得解闩 | authorization |
+| `E_SAFETY_STOP_PENDING` | 停止流程未到所需阶段（如未 suppressed 就报 stopped） | stop |
+| `E_SAFETY_STOP_EVIDENCE` | `stopped` 缺独立证据，或援引 `not_applicable` | contracts / stop |
+| `E_SAFETY_RESET` | 非锁存态调用 `reset_estop` | authorization |
+| `E_SAFETY_LIMIT_WIDEN` | 请求限值宽于冻结门值（不静默截断） | limits / authorization |
+| `E_SAFETY_PAYLOAD` | `kind` 与载荷不匹配、仲裁收到非 twist 候选 | contracts / arbiter |
+| `E_SAFETY_TYPE` | 未知 `type_id` | contracts |
+| `E_SAFETY_JSON` | 载荷不是合法 JSON 对象 | contracts |
+| `E_SAFETY_FIELD` | 字段缺失/类型错/超范围/空值 | contracts |
+
+**装配期**（不在本包内，属 Assembly）：`E_SAFETY_ARBITER`（多 `/cmd_vel` 写者或 owner 角色不符）、`E_SAFETY_ADVICE`。
 
 拒绝即同步置 `HOLD` 并撤销当次 permit，不等上游 ACK。
 
@@ -158,9 +183,11 @@ AuthorizedMotion 只由 Safety 发布；接收端（载体适配）必须做本�
 | `v9.motion_permit/1` | `motion_permit.v1.json` | `std_msgs/String` | 许可（同进程亦可直接调用） |
 | `v9.stop_request/1` | `stop_request.v1.json` | `std_msgs/String` | 停止请求 |
 | `v9.stop_status/1` | `stop_status.v1.json` | `std_msgs/String` | 停止分阶段回执 |
-| `v9.authorized_motion/1` | `authorized_motion.v1.json` | `geometry_msgs/Twist`（值）+ `String`（身份）双通道，或单一 `String` | 见 §11 |
+| `v9.authorized_motion/1` | `authorized_motion.v1.json` | `std_msgs/String`（单一通道，含 `type_id` 与全部字段） | 授权后命令 |
 
-**不新建 catkin 消息包**：R2-02 用 `std_msgs/String` 承载带 `type_id` 的 JSON，避免新增 md5 兼容面与平行契约包；`geometry_msgs/Twist` 仅承载已授权的数值部分，身份由同帧 JSON 或同进程结构给出。ROS `md5` 由 `rosmsg` 现读取值填入注册表，不手抄。
+**不新建 catkin 消息包**：R2-02 用 `std_msgs/String` 承载带 `type_id` 的 JSON，避免新增 md5 兼容面与平行契约包；ROS `md5` 由 `rosmsg` 现读取值填入注册表，不手抄。**六类共用同一 md5（`992ce8a1…`），ROS 层不具备类型鉴别能力，因此入站必须先经 `navigation_interfaces.validate(kind, payload)` 再 `contracts.parse()`；跳过校验直接 parse 视为缺陷。** 该约束由切片 F 的节点入口实现并在 `safety.contracts` 里作负控（错 `type_id`、越界 `ttl_s`、超 16 条 `reasons` 必须被拒）。
+
+已知代价（接受）：无 `header`，无 `frame_id` 与 ROS `stamp`，时间只靠载荷内 `source_stamp`；载荷长度无上限，入站需限制单条长度（切片 F 落 `max_payload_bytes`）。
 
 ## 11. 正反控（R2-02 验收口径）
 

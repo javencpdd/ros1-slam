@@ -183,7 +183,33 @@ class ArbiterTest(unittest.TestCase):
         arb.submit(request('arm', seq=1), 100.0)
         selection = arb.select(100.1, ['arm'], 3, capability='planar_twist')
         self.assertFalse(selection.allowed)
-        self.assertEqual(selection.code, 'E_SAFETY_SOURCE_STALE')
+        self.assertEqual(selection.code, 'E_SAFETY_CAPABILITY')
+
+    def test_identity_mismatch_rejected(self):
+        arb = Arbiter([SourceSpec('navigation', 1, 0.5)], robot_id='lite3-02',
+                      capability_version='cap-1')
+        with self.assertRaises(ContractViolation) as ctx:
+            arb.submit(request('navigation', seq=1), 100.0)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_IDENTITY')
+
+    def test_identity_match_accepted(self):
+        arb = Arbiter([SourceSpec('navigation', 1, 0.5)], robot_id='lite3-01',
+                      capability_version='cap-1')
+        candidate = arb.submit(request('navigation', seq=1), 100.0)
+        self.assertEqual(candidate.source_id, 'navigation')
+
+    def test_candidate_ttl_uses_min_of_request_and_source(self):
+        arb = Arbiter([SourceSpec('navigation', 5, 0.5)])
+        short = MotionRequest(identity=Identity('req', 3, '/nav'), robot_id='lite3-01',
+                              capability_version='cap-1', source_id='navigation', seq=1,
+                              frame='base_link', kind='twist', source_stamp=100.0,
+                              ttl_s=0.1, stop_capability='service_stop',
+                              twist=Twist(0.2, 0.0, 0.0, 0.0))
+        arb.submit(short, 100.0)
+        candidate = arb.submit(request('navigation', seq=2), 100.0)
+        self.assertAlmostEqual(candidate.ttl_s, 0.5)
+        selection = arb.select(100.2, ['navigation'], 3)
+        self.assertTrue(selection.allowed)
 
     def test_generation_mismatch_returns_zero(self):
         self.arb.submit(request('navigation', seq=1, generation=3), 100.0)

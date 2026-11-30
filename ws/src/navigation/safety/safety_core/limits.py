@@ -38,7 +38,8 @@ def check_finite(twist: Twist) -> Twist:
 
 def clamp(twist: Twist, max_linear_mps: Optional[float],
           max_angular_rps: Optional[float]) -> Twist:
-    """各向同性模长缩放，保方向；零向量保持零。"""
+    """各向同性模长缩放，保方向；零向量保持零。入口先做有限值校验（不假定调用方已过滤）。"""
+    check_finite(twist)
     linear = math.sqrt(twist.x ** 2 + twist.y ** 2 + twist.z ** 2)
     angular = math.sqrt(twist.wz ** 2)
     linear_scale = 1.0
@@ -67,9 +68,19 @@ def _bounded(value: Optional[float], frozen: float, where: str) -> Optional[floa
 
 def effective_cap(now: float, cap: Optional[float], cap_at: Optional[float],
                   cap_required: bool = True, cap_timeout_s: float = CAP_TIMEOUT_S,
-                  blind_cap_mps: float = BLIND_CAP_MPS) -> tuple:
-    """返回 (cap 值, 来源)；过期 cap 不得伪装成健康，也不得被静默忽略。"""
+                  blind_cap_mps: float = BLIND_CAP_MPS,
+                  cap_configured: bool = False) -> tuple:
+    """返回 (cap 值, 来源)。区分三态：未配置 / 已配置但未收到首包 / 已过期。
+
+    - `cap_configured=False`：装配里没有 cap 通道，按静态门值走（'none'）；
+    - 已配置但 `cap is None`（从未收到首包）与已过期同待遇：`cap_required` 时退 blind。
+    这与旧 `safe_cmd_vel_mux.py` 的 `cap_stamp is None` 分支一致（2026-11-30 复核整改）。
+    """
+    if not cap_configured and cap is None:
+        return None, 'none'
     if cap is None:
+        if cap_required:
+            return _bounded(blind_cap_mps, FROZEN_MAX_LINEAR_MPS, 'blind_cap'), 'blind'
         return None, 'none'
     fresh = cap_at is not None and 0.0 <= now - cap_at <= cap_timeout_s
     if fresh:
@@ -83,12 +94,19 @@ def apply(twist: Twist, now: float,
           max_linear_mps: Optional[float] = None,
           max_angular_rps: Optional[float] = None,
           cap: Optional[float] = None, cap_at: Optional[float] = None,
-          cap_required: bool = True) -> LimitOutcome:
-    """完整限幅流程：finite → 静态门值（不得放宽）→ 动态 cap 取 min → 模长缩放。"""
+          cap_required: bool = True, cap_configured: bool = False) -> LimitOutcome:
+    """完整限幅流程：finite → 静态门值（缺省即冻结值，绝不"不限"）→ 动态 cap 取 min → 模长缩放。
+
+    2026-11-30 复核整改：`max_linear_mps/max_angular_rps` 为 None 时取冻结门值，
+    而不是"不做限制"——默认路径必须是收紧的。
+    """
     check_finite(twist)
-    linear = _bounded(max_linear_mps, FROZEN_MAX_LINEAR_MPS, 'max_linear_mps')
-    angular = _bounded(max_angular_rps, FROZEN_MAX_ANGULAR_RPS, 'max_angular_rps')
-    cap_value, cap_source = effective_cap(float(now), cap, cap_at, cap_required)
+    linear = _bounded(FROZEN_MAX_LINEAR_MPS if max_linear_mps is None else max_linear_mps,
+                      FROZEN_MAX_LINEAR_MPS, 'max_linear_mps')
+    angular = _bounded(FROZEN_MAX_ANGULAR_RPS if max_angular_rps is None else max_angular_rps,
+                       FROZEN_MAX_ANGULAR_RPS, 'max_angular_rps')
+    cap_value, cap_source = effective_cap(float(now), cap, cap_at, cap_required,
+                                          cap_configured=cap_configured)
     effective_linear = linear
     if cap_value is not None:
         effective_linear = cap_value if effective_linear is None else min(effective_linear, cap_value)

@@ -38,6 +38,7 @@ class Candidate:
     twist: Twist
     received_wall: float
     execution_generation: int
+    ttl_s: float = 0.5
     capability: str = 'planar_twist'
 
 
@@ -57,10 +58,14 @@ ZERO = Twist()
 
 
 class Arbiter:
-    def __init__(self, sources: Sequence[SourceSpec], expected_frame: str = 'base_link'):
+    def __init__(self, sources: Sequence[SourceSpec], expected_frame: str = 'base_link',
+                 robot_id: Optional[str] = None,
+                 capability_version: Optional[str] = None):
         if not sources:
             raise ContractViolation('E_SAFETY_FIELD', 'arbiter needs at least one source')
         self.expected_frame = expected_frame
+        self.robot_id = robot_id
+        self.capability_version = capability_version
         self._specs: Dict[str, SourceSpec] = {}
         self._candidates: Dict[str, Candidate] = {}
         self._last_seq: Dict[Tuple[str, int], int] = {}
@@ -91,6 +96,12 @@ class Arbiter:
         if request.frame != self.expected_frame:
             raise ContractViolation('E_SAFETY_FRAME', 'frame %s != %s'
                                     % (request.frame, self.expected_frame))
+        if self.robot_id is not None and request.robot_id != self.robot_id:
+            raise ContractViolation('E_SAFETY_IDENTITY', 'robot %s != %s'
+                                    % (request.robot_id, self.robot_id))
+        if self.capability_version is not None and request.capability_version != self.capability_version:
+            raise ContractViolation('E_SAFETY_IDENTITY', 'capability %s != %s'
+                                    % (request.capability_version, self.capability_version))
         if request.twist is None:
             raise ContractViolation('E_SAFETY_PAYLOAD', 'arbiter only accepts twist candidates')
         check_finite(request.twist)
@@ -101,11 +112,13 @@ class Arbiter:
                                     'seq %s <= last %s for %s' % (request.seq, previous,
                                                                   request.source_id))
         self._last_seq[key] = request.seq
+        # 候选有效期取 "发布方声明" 与 "源表上限" 的较小值：声明不能把命令续命超过源策略。
+        ttl = min(float(request.ttl_s), spec.ttl_s)
         candidate = Candidate(source_id=request.source_id, seq=request.seq,
                               frame=request.frame, twist=request.twist,
                               received_wall=float(received_wall),
                               execution_generation=request.identity.execution_generation,
-                              capability=spec.capability)
+                              ttl_s=ttl, capability=spec.capability)
         self._candidates[request.source_id] = candidate
         return candidate
 
@@ -123,8 +136,12 @@ class Arbiter:
         if not same_generation:
             return Selection(False, 'E_SAFETY_GEN_MISMATCH', ZERO)
 
-        fresh = [item for item in same_generation
-                 if self._fresh(item, now) and item.capability == capability]
+        capable = [item for item in same_generation if item.capability == capability]
+        if not capable:
+            # 来源存在但能力不符：单独成码，不混进"过期"，否则归因会被读错。
+            return Selection(False, 'E_SAFETY_CAPABILITY', ZERO)
+
+        fresh = [item for item in capable if self._fresh(item, now)]
         if not fresh:
             return Selection(False, 'E_SAFETY_SOURCE_STALE', ZERO)
 
@@ -145,7 +162,8 @@ class Arbiter:
         spec = self._specs.get(candidate.source_id)
         if spec is None:
             return False
-        return 0.0 <= now - candidate.received_wall <= spec.ttl_s
+        ttl = min(candidate.ttl_s, spec.ttl_s)
+        return 0.0 <= now - candidate.received_wall <= ttl
 
     def active_sources(self, now: float) -> List[str]:
         return sorted(item.source_id for item in self._candidates.values()

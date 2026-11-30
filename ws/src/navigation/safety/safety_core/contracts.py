@@ -176,6 +176,9 @@ class MotionRequest:
             if not isinstance(ref, dict) or 'trajectory_id' not in ref or 'revision' not in ref:
                 raise ContractViolation('E_SAFETY_PAYLOAD', 'trajectory_ref requires trajectory_id and revision')
         validity = value.get('validity') or {}
+        ttl = finite(validity.get('ttl_s'), 'validity.ttl_s')
+        if not 0.001 <= ttl <= 5.0:
+            raise ContractViolation('E_SAFETY_FIELD', 'validity.ttl_s out of range')
         return cls(identity=Identity.from_dict(value.get('identity', {})),
                    robot_id=_text(value.get('robot_id'), 'robot_id'),
                    capability_version=_text(value.get('capability_version'), 'capability_version'),
@@ -184,7 +187,7 @@ class MotionRequest:
                    frame=_text(value.get('frame'), 'frame'),
                    kind=kind,
                    source_stamp=finite(value.get('source_stamp'), 'source_stamp'),
-                   ttl_s=finite(validity.get('ttl_s'), 'validity.ttl_s'),
+                   ttl_s=ttl,
                    stop_capability=_enum(value.get('stop_capability'),
                                          ('service_stop', 'process_group_signal', 'none'),
                                          'stop_capability'),
@@ -218,10 +221,17 @@ class Health:
         reasons = value.get('reasons') or []
         if not isinstance(reasons, list):
             raise ContractViolation('E_SAFETY_FIELD', 'reasons must be a list')
+        if len(reasons) > 16:
+            raise ContractViolation('E_SAFETY_FIELD', 'reasons exceeds 16 entries')
+        if len(set(reasons)) != len(reasons):
+            raise ContractViolation('E_SAFETY_FIELD', 'reasons must be unique')
+        ttl = finite(value.get('ttl_s'), 'ttl_s')
+        if not 0.001 <= ttl <= 60.0:
+            raise ContractViolation('E_SAFETY_FIELD', 'ttl_s out of range')
         return cls(source_id=_text(value.get('source_id'), 'source_id'),
                    state=_enum(value.get('state'), SOURCE_STATES, 'state'),
                    observed_wall=finite(value.get('observed_wall'), 'observed_wall'),
-                   ttl_s=finite(value.get('ttl_s'), 'ttl_s'),
+                   ttl_s=ttl,
                    reasons=tuple(_text(item, 'reasons[]') for item in reasons),
                    detail=value.get('detail'))
 
