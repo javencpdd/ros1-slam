@@ -1,0 +1,25 @@
+===== SUBS 2026-11-30T15:30:28+08:00 =====
+--- perception ---
+Subscriptions: 
+ * /clock [rosgraph_msgs/Clock]
+ * /rslidar_points [sensor_msgs/PointCloud2]
+ * /tf [tf2_msgs/TFMessage]
+ * /tf_static [tf2_msgs/TFMessage]
+ * /v8/local/pose [geometry_msgs/PoseStamped]
+
+Services: 
+--- bt ---
+Subscriptions: 
+ * /clock [rosgraph_msgs/Clock]
+ * /v8/3d/global/path [nav_msgs/Path]
+ * /v8/3d/global/status [std_msgs/String]
+ * /v8/bt/cancel [unknown type]
+ * /v8/bt/goal [unknown type]
+ * /v8/bt/goal_mission [unknown type]
+ * /v8/bt/goal_policy [unknown type]
+ * /v8/local/cancel [std_msgs/String]
+ * /v8/local/cancel_ack [std_msgs/String]
+ * /v8/local/localization_ok [std_msgs/Bool]
+ * /v8/local/pose [geometry_msgs/PoseStamped]
+
+Services: 

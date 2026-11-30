@@ -1,0 +1,19 @@
+test_attestation_match_passes (test_tf_extrinsic_gate.GateTest.test_attestation_match_passes) ... ok
+test_conditional_node_respects_include_args (test_tf_extrinsic_gate.GateTest.test_conditional_node_respects_include_args)
+被 include 关掉的条件节点不该算发布者；打开时要算。 ... ok
+test_control_attestation_mismatch_fails (test_tf_extrinsic_gate.GateTest.test_control_attestation_mismatch_fails)
+反控四：标定记录与现值不一致 ⇒ 必须 FAIL（标过但配错）。 ... ok
+test_control_identity_placeholder_fails (test_tf_extrinsic_gate.GateTest.test_control_identity_placeholder_fails)
+反控一：唯一但恒等（未标定）⇒ 必须 FAIL。这是真机现状。 ... ok
+test_control_two_publishers_fails (test_tf_extrinsic_gate.GateTest.test_control_two_publishers_fails)
+反控二：同一条边两个发布者 ⇒ 必须 FAIL（重复 TF）。 ... ok
+test_control_unparsed_args_fail_closed (test_tf_extrinsic_gate.GateTest.test_control_unparsed_args_fail_closed)
+反控三：args 含未展开变量 ⇒ 不可判定，必须 FAIL 而不是放过。 ... ok
+test_other_edge_ignored (test_tf_extrinsic_gate.GateTest.test_other_edge_ignored)
+不相干的边不该被算进来（判据不能只看 type）。 ... ok
+test_single_measured_publisher_passes (test_tf_extrinsic_gate.GateTest.test_single_measured_publisher_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.005s
+
+OK

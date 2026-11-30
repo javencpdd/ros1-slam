@@ -1,0 +1,4 @@
+===== TF AUDIT 2026-11-30T15:26:20+08:00 =====
+CHAIN rslidar <- base_link <- body <- camera_init <- map
+EDGES 8  TOPIC_PUBLISHERS {"/tf": ["/robot_state_publisher", "/gazebo", "/faster_lio_online", "/v8/3d/lio_gate/lio_gate", "/gt_eval_relay"], "/tf_static": ["/robot_state_publisher", "/map_to_lio_world", "/body_to_base_link"]}
+VERDICT PASS

@@ -1,0 +1,21 @@
+test_chain_not_reaching_root_fails (test_tf_chain_audit.AuditTest.test_chain_not_reaching_root_fails) ... ok
+test_clean_chain_passes (test_tf_chain_audit.AuditTest.test_clean_chain_passes) ... ok
+test_cycle_fails (test_tf_chain_audit.AuditTest.test_cycle_fails) ... ok
+test_double_parent_fails (test_tf_chain_audit.AuditTest.test_double_parent_fails) ... ok
+test_duplicate_publisher_fails (test_tf_chain_audit.AuditTest.test_duplicate_publisher_fails) ... ok
+test_edge_level_publishers_do_not_cross_contaminate (test_tf_chain_audit.AuditTest.test_edge_level_publishers_do_not_cross_contaminate) ... ok
+test_future_stamp_fails (test_tf_chain_audit.AuditTest.test_future_stamp_fails) ... ok
+test_gt_frames_are_configurable (test_tf_chain_audit.AuditTest.test_gt_frames_are_configurable) ... ok
+test_production_through_gt_fails (test_tf_chain_audit.AuditTest.test_production_through_gt_fails) ... ok
+test_regressing_stamp_fails (test_tf_chain_audit.AuditTest.test_regressing_stamp_fails) ... ok
+test_ros_and_monotonic_clocks_are_separate (test_tf_chain_audit.AuditTest.test_ros_and_monotonic_clocks_are_separate) ... ok
+test_source_stamp_stall_is_not_masked_by_fresh_wall (test_tf_chain_audit.AuditTest.test_source_stamp_stall_is_not_masked_by_fresh_wall) ... ok
+test_stale_dynamic_edge_fails (test_tf_chain_audit.AuditTest.test_stale_dynamic_edge_fails) ... ok
+test_stalled_stamp_fails (test_tf_chain_audit.AuditTest.test_stalled_stamp_fails) ... ok
+test_static_edge_never_stale (test_tf_chain_audit.AuditTest.test_static_edge_never_stale) ... ok
+test_value_conflict_is_observation_not_proof (test_tf_chain_audit.AuditTest.test_value_conflict_is_observation_not_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.001s
+
+OK

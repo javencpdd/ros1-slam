@@ -1,0 +1,42 @@
+# R0-03 原证据盘点（2026-11-30 CST，只读）
+# 根：note/进度/00_专题/v8_map_loc_2026-11-24/evidence/
+# 校验：逐目录 cd <d> && LC_ALL=C sha256sum -c --quiet SHA256SUMS
+
+[1] a2_tf_contract_20261128        SHA256SUMS rc=0
+    - 生产 TF/导航位姿契约：T1/T2/T3 收敛到 framework/pose_contract.py；活体非零 yaw 下 loc 与 TF 差 0.000 m；链 rslidar←base_link←body←camera_init←map VERDICT PASS（tf_audit_live.log:52）。
+    - 关键：T2 纯平移推导错误（416a9aef）；body=IMU 语义由 m2_imu_t2 后续修正。
+    - 指纹 9 件（fingerprints.sha256）：pose_contract、localization_node、两个契约测试、两个 launch、sim.sh、loc_tf_runtime_probe、loc_tf_contract_probe。
+
+[2] a3_tf_audit_20261128           SHA256SUMS rc=0
+    - 审计器负控 16/16 OK（README 表）；生产链正常 PASS；非法态 5 组均 FAIL（符合预期）：duplicate_publisher、double_parent、gate_off、missing_edge、stopped_clock/recovery。
+    - GT TF/话题独立关断本切片未跑，转 A5（后由 a3_gt_relay 完成）。
+    - 交接_2026-11-27 的“12 项负控”为旧版工具计数；当前工具已扩为 16 项（本轮离线复跑 16/16，见 offline_tests/tf_chain_audit.log）。
+
+[3] a3_gt_relay_20261128           SHA256SUMS rc=0
+    - 五组 GT 隔离：raw 无中继（0 帧/无 gt TF）、中继开（50Hz/TF 在）、只关 TF（50Hz/无 TF）、只关话题（0 帧/TF 在）、全关（0 帧/无 TF，生产 9/9 仍 PASS）。
+    - 生产读数：/v8/local/pose z≈0.11128；tf map→rslidar Translation [5.196,2.468,0.402] RPY [0.076,14.923,0.016]°；感知订 /rslidar_points+/v8/local/pose，BT 订 /v8/local/pose，均无 GT。
+    - FAR 运行时：eval GT 全关 10/10 节点、/terrain_cloud 2.3Hz，FAR 不订 GT。
+
+[4] a4_contact_20261128            SHA256SUMS rc=0
+    - 118 配对帧，残差 plan_z−z_reference：min −0.06103 / p50 −0.05417 / max −0.04756 m，std 0.00315；配对最大时差 1e-9 s；地图 e92ccbae。
+    - 此读数为旧 T2（雷达口径）面；后被 m2_imu_t2 取代。
+    - test_execution 在 HEAD 7b1f6847 基线即 6 FAIL/3 ERROR（起点 z 漂移 0.0073 对 tol 1e-6），非 A4 引入；本轮复跑仍 6F/3E（offline_tests/execution.log）。
+
+[5] support_residual_60s_20261128  SHA256SUMS rc=0
+    - 60 s 静止：599 plan/base 样本、3000 GT；pose_plan.z mean −0.000524、min −0.004861、max +0.002123，abs max 4.861 mm，std 1.700 mm；GT z 恒 0.110000。
+    - 结论：0.005 只剩 0.14 mm 余量不安全；0.01 约 2 倍；0.08 不适用。未改门值。
+
+[6] m2_imu_t2_20261128             SHA256SUMS rc=0
+    - Faster-LIO body=IMU；T2 改为 xyz [0.076998,−0.02329,−0.284295]、rpy [0,−15°,0]；三张 M2 图已改。
+    - 活体：base z 0.11235（GT 0.11000，+2.35 mm）；20 s plan z mean +0.001618、min −0.003181、max +0.004329；status E_LOCAL_SUPPORT z_tol=1e-6。
+    - 52/52 契约与图测试 OK；未改安全门值。
+
+[7] m2_t3_contact_20261128         SHA256SUMS rc=1（README.md 漂移）
+    - 清单记 README sha256 6253179252bc1e9181c5aa63879c6feb2571c4f818cc9e4a4c9c99f562971d4e；
+      实算 1c041bdb9438c42c1208d64c2b1be1bf4e135c2d126e0073648db5bcd14f29b9。
+    - 原因：README 在清单生成后追加“补记（2026-11-28 晚）”，属旧证据不回改的历史事实；本轮只登记，不重写清单。
+    - 内容：T3 生产但曾未接线；接线后 local 消费 pose_plan；历史读数 z=−0.04677（修正前 base 低 4.8 cm）保留。
+    - 其后由 m2_imu_t2 的 IMU 版 T2 取代；本目录 z 读数为历史现场。
+
+[汇总] 7 目录中 6 个 SHA256SUMS rc=0；1 个（m2_t3）README 漂移。其余文件均可复算。
+[未完成] 原证据的最终配置 rslidar 正式 VERDICT、点云/Odom/LIO 连续性、GT 五组最终配置重跑、T1/T2/T3 最终配置残差：本轮实载复验见 ../live 与主文档。

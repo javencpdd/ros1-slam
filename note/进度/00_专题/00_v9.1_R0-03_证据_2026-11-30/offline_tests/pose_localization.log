@@ -1,0 +1,40 @@
+test_contact_offset_is_world_z_from_base_reference (test_pose_contract.PoseContractTests) ... ok
+test_extrinsic_inverse_translation_and_rotation (test_pose_contract.PoseContractTests) ... ok
+test_full_t1_t2_recovers_nonzero_base_attitude (test_pose_contract.PoseContractTests) ... ok
+test_inverse_round_trip_for_nonzero_pose (test_pose_contract.PoseContractTests) ... ok
+test_pure_translation_t2_is_not_vacuous (test_pose_contract.PoseContractTests) ... ok
+test_rpy_round_trip (test_pose_contract.PoseContractTests) ... ok
+test_combined_roll_pitch_yaw_matches_independent_impl (test_localization_contract.CrossCheckTest) ... ok
+test_negative_yaw_and_pitch (test_localization_contract.CrossCheckTest) ... ok
+test_pure_roll_only (test_localization_contract.CrossCheckTest) ... ok
+test_clock_frozen_keeps_age_constant (test_localization_contract.FreshnessTest) ... ok
+test_clock_jump_backwards_does_not_produce_negative_age (test_localization_contract.FreshnessTest) ... ok
+test_duplicate_stamp_does_not_refresh (test_localization_contract.FreshnessTest) ... ok
+test_flow_stops_then_expires (test_localization_contract.FreshnessTest) ... ok
+test_health_loop_key_error_regression (test_localization_contract.FreshnessTest) ... ok
+test_no_sample_is_not_fresh (test_localization_contract.FreshnessTest) ... ok
+test_identity_keeps_pose (test_localization_contract.PoseTransformTest) ... ok
+test_translation_applies_to_all_three_axes (test_localization_contract.PoseTransformTest) ... ok
+test_yaw_90_preserves_relative_heading (test_localization_contract.PoseTransformTest) ... ok
+test_yaw_90_rotates_position_and_orientation (test_localization_contract.PoseTransformTest) ... ok
+test_advanced_stamp_renews (test_localization_contract.RenewPermissionTest) ... ok
+test_backwards_stamp_is_rejected_before_renewing (test_localization_contract.RenewPermissionTest) ... ok
+test_duplicate_stamp_does_not_renew (test_localization_contract.RenewPermissionTest) ... ok
+test_first_sample_renews (test_localization_contract.RenewPermissionTest) ... ok
+test_stuck_source_keeps_old_wall_so_it_expires (test_localization_contract.RenewPermissionTest) ... ok
+test_age_from_source_stamp_means_it_can_actually_expire (test_localization_contract.StampContractTest) ... ok
+test_backwards_rejected (test_localization_contract.StampContractTest) ... ok
+test_future_rejected (test_localization_contract.StampContractTest) ... ok
+test_ok_past_stamp (test_localization_contract.StampContractTest) ... ok
+test_zero_and_negative_and_nan_rejected (test_localization_contract.StampContractTest) ... ok
+test_accepts_list_and_launch_string (test_localization_contract.VectorParamTest) ... ok
+test_rejects_wrong_length (test_localization_contract.VectorParamTest) ... ok
+test_clock_jump_backwards_expires_via_wall_clock (test_localization_contract.WallClockSafetyTest) ... ok
+test_frozen_ros_clock_expires_via_wall_clock (test_localization_contract.WallClockSafetyTest) ... ok
+test_healthy_flow_stays_fresh_on_both_clocks (test_localization_contract.WallClockSafetyTest) ... ok
+test_without_wall_input_keeps_legacy_behaviour (test_localization_contract.WallClockSafetyTest) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.003s
+
+OK

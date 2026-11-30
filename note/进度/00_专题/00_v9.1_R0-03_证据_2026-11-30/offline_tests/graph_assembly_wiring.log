@@ -1,0 +1,30 @@
+test_path_goal_and_carrier_are_on_the_loop (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_safety_gate_accepts_assembly (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_single_3d_command_arbiter_and_feedback_edges (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_local_consumes_contact_pose_not_base_pose (test_graph_3d_assembly.M2LioContactPoseWiringTests) ... ok
+test_manifest_exposes_pose_plan_port (test_graph_3d_assembly.M2LioContactPoseWiringTests) ... ok
+test_detects_broken_goal (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_broken_path (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_broken_status (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_double_writer (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_missing_required_remap (test_graph_wiring.GraphWiringTest)
+删掉 path_goal 那条必要 remap，判据必须翻转（防止退化成"可能生成"）。 ... ok
+test_dotted_instance_id_keeps_port_name (test_graph_wiring.GraphWiringTest)
+INSTANCE_ID 允许点号（config.py:21）；切端口必须按最后一个点号。 ... ok
+test_known_param_name_exceptions_do_not_drift (test_graph_wiring.GraphWiringTest)
+渲染器只认 `<port>_topic`；已知例外若被改值，remap 会按默认名空转。 ... ok
+test_mux_output_not_confused_with_its_input (test_graph_wiring.GraphWiringTest)
+cmd3d_mux 的端口 `cmd` 在输入侧读 cmd_topic、输出侧读 output_topic。 ... ok
+test_stepwise_local_goal_requires_path_goal (test_graph_wiring.GraphWiringTest)
+lite3 两张 BT 图（support 与 FAR）都必须让 path_goal 独占局部目标。 ... ok
+test_stepwise_route_check_flags_param_collision (test_graph_wiring.GraphWiringTest)
+反控二：path_goal 还在，但 BT 的 out_goal 参数又撞回 /v8/local/goal。 ... ok
+test_stepwise_route_check_is_not_vacuous (test_graph_wiring.GraphWiringTest)
+反控：摘掉 path_goal、把 BT 指回 /v8/local/goal，判据必须翻转。 ... ok
+test_supported_graphs_render_connected (test_graph_wiring.GraphWiringTest)
+四张受支持图逐一加载→校验→渲染；任何一步失败即 FAIL，不跳过。 ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.833s
+
+OK

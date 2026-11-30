@@ -1,0 +1,98 @@
+E..E.....E.FFFF...F..F.....
+======================================================================
+ERROR: test_continuous_feedback_replans_only_after_segment_completion (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 575, in test_continuous_feedback_replans_only_after_segment_completion
+    active = native.plan(value, actual, goal, obstacles, now=stamp, config=config)
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/local_native.py", line 720, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/local_native.py", line 711, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_native.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0073 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+ERROR: test_delayed_feedback_terminal_controller_settles_with_replan (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 370, in test_delayed_feedback_terminal_controller_settles_with_replan
+    result = native.plan(value, actual, goal, [], now=now, config=cfg)
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/local_native.py", line 720, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/local_native.py", line 711, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_native.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0074 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+ERROR: test_jittered_transport_completes_without_crossing_contact (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 420, in test_jittered_transport_completes_without_crossing_contact
+    result = native.plan(value, actual, goal, [], now=now, config=cfg)
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/local_native.py", line 720, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/local_native.py", line 711, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_native.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0073 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+FAIL: test_r3_actual_feedback_cannot_complete_in_removed_ground_cell (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 65, in test_r3_actual_feedback_cannot_complete_in_removed_ground_cell
+    self.assertGreater(out['velocity'][0], 0., out)
+AssertionError: 0.0 not greater than 0.0 : {'velocity': [0.0, 0.0, 0.0], 'stop': True, 'complete': False, 'reason': 'E_LOCAL_SUPPORT'}
+
+======================================================================
+FAIL: test_r3_far_overshoot_and_wrong_layer_hold_are_safe_refusals (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 114, in test_r3_far_overshoot_and_wrong_layer_hold_are_safe_refusals
+    self.assertEqual(early['reason'], 'hold')
+AssertionError: 'E_LOCAL_SUPPORT' != 'hold'
+- E_LOCAL_SUPPORT
++ hold
+
+
+======================================================================
+FAIL: test_r3_late_stop_and_delayed_feedback_settle_before_next_plan (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 170, in test_r3_late_stop_and_delayed_feedback_settle_before_next_plan
+    self.assertFalse(out['reason'].startswith('E_LOCAL_'), (initial_gap, actual, out))
+AssertionError: True is not false : (1.0054127e-08, (3.999999510054126, 1.2, 0.0), {'velocity': [0.0, 0.0, 0.0], 'stop': True, 'complete': False, 'reason': 'E_LOCAL_SUPPORT'})
+
+======================================================================
+FAIL: test_r3_micro_correction_keeps_original_collision_and_lease_guards (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 128, in test_r3_micro_correction_keeps_original_collision_and_lease_guards
+    self.assertEqual(blocked['reason'], 'E_LOCAL_COLLISION')
+AssertionError: 'E_LOCAL_SUPPORT' != 'E_LOCAL_COLLISION'
+- E_LOCAL_SUPPORT
++ E_LOCAL_COLLISION
+
+
+======================================================================
+FAIL: test_r6_transfer_overshoot_continues_without_certifying_completion (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 233, in test_r6_transfer_overshoot_continues_without_certifying_completion
+    self.assertEqual(out['reason'], 'track', out)
+AssertionError: 'E_LOCAL_SUPPORT' != 'track'
+- E_LOCAL_SUPPORT
++ track
+ : {'velocity': [0.0, 0.0, 0.0], 'stop': True, 'complete': False, 'reason': 'E_LOCAL_SUPPORT'}
+
+======================================================================
+FAIL: test_slightly_off_target_is_docked_not_completed (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py", line 443, in test_slightly_off_target_is_docked_not_completed
+    self.assertLess(out['velocity'][2], 0.)
+AssertionError: 0.0 not less than 0.0
+
+----------------------------------------------------------------------
+Ran 27 tests in 4.506s
+
+FAILED (failures=6, errors=3)
