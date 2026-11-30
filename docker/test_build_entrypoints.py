@@ -87,7 +87,7 @@ class BuildEntrypointTests(unittest.TestCase):
                     captured = json.loads(capture.read_text())
                     arguments, environment = captured["argv"], captured["environment"]
                     self.assertEqual(arguments[1:], ["build", "--target", "x86_sim", "--workspace", str(workspace),
-                        "--profiles", str(fixture / "tooling/build/profiles.json"), "--jobs", "3", "--clean"])
+                        "--profiles", str(fixture / "tooling/build/profiles.json"), "--jobs", "3", "--install", "--clean"])
                     self.assertEqual(environment["CMAKE_PREFIX_PATH"], "/opt/ros/noetic")
                     self.assertEqual(environment["ROS_PACKAGE_PATH"], "/opt/ros/noetic/share")
                     self.assertEqual(environment["CPATH"], "/opt/ros/noetic/include")

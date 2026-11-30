@@ -33,6 +33,10 @@ if [ "${SLIM:-0}" != 0 ]; then
     echo "[build] SLIM is retired; only SLIM=0 is accepted. Package roots are selected by profiles.json." >&2
     exit 2
 fi
+if [ "$ACTION" = build ] && [ -d "$WS_DIR" ]; then
+    exec 9>"$WS_DIR/.build.lock"
+    if ! flock -n 9; then echo "[build] another build holds $WS_DIR/.build.lock" >&2; exit 3; fi
+fi
 HELPER="${WS_ROOT}/scripts/build/target_workspace.py"
 PROFILES="${WS_ROOT}/tooling/build/profiles.json"
 if [ ! -f "$HELPER" ] || [ ! -f "$PROFILES" ]; then
@@ -40,6 +44,7 @@ if [ ! -f "$HELPER" ] || [ ! -f "$PROFILES" ]; then
     exit 2
 fi
 ARGS=("$HELPER" "$ACTION" --target x86_sim --workspace "$WS_DIR" --profiles "$PROFILES" --jobs "$JOBS")
+if [ "$ACTION" = build ]; then ARGS+=(--install); fi
 if [ "$CLEAN" = 1 ]; then ARGS+=(--clean); fi
 if [ "$ACTION" = plan ]; then
     exec python3 -B "${ARGS[@]}"
@@ -61,6 +66,13 @@ fi
 rc=$?
 [ "$rc" = 0 ] || exit "$rc"
 
+# R1-04: third-party packages may lack install() rules; stage the exact devel
+# libs/executables into install and record hashes. Source trees stay unchanged.
+if [ -d "$WS_DIR/install/lib" ] && [ -d "$WS_DIR/devel/lib" ]; then
+    cp -a "$WS_DIR/devel/lib/." "$WS_DIR/install/lib/"
+    (cd "$WS_DIR/install/lib" && find . -maxdepth 2 -type f \( -name "*.so" -o -perm -u+x \) -print0 | sort -z | xargs -0 sha256sum > "$WS_DIR/install/staged_libs.sha256")
+fi
+
 # R1-04: install public pure-Python packages into the target devel view and
 # record a reproducible manifest. --no-deps + explicit order; no ROS import.
 /usr/bin/env -i HOME="${HOME}" PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 /usr/bin/python3 - "$PROFILES" "$WS_ROOT" "$WS_DIR" <<'PY'
@@ -79,18 +91,23 @@ except (OSError, ValueError) as exc:
 if not packages:
     print('[build] python_packages: none declared')
     raise SystemExit(0)
-target = os.path.join(workspace, 'devel', 'lib', 'python3', 'dist-packages')
-os.makedirs(target, exist_ok=True)
-for name, relative in packages.items():
-    source = os.path.join(root, relative)
-    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--quiet', '--no-deps',
-                           '--target', target, source])
-manifest = os.path.join(workspace, 'devel', 'python_packages.sha256')
-with open(manifest, 'w', encoding='utf-8') as stream:
-    for base, _, files in os.walk(target):
-        for name in sorted(files):
-            path = os.path.join(base, name)
-            digest = hashlib.sha256(open(path, 'rb').read()).hexdigest()
-            stream.write('%s  %s\n' % (digest, os.path.relpath(path, target)))
-print('[build] python_packages installed: %s' % ', '.join(sorted(packages)))
+targets = [('devel', os.path.join(workspace, 'devel', 'lib', 'python3', 'dist-packages'))]
+install_root = os.path.join(workspace, 'install')
+if os.path.isdir(install_root):
+    targets.append(('install', os.path.join(install_root, 'lib', 'python3', 'dist-packages')))
+for label, target in targets:
+    os.makedirs(target, exist_ok=True)
+    for name, relative in packages.items():
+        source = os.path.join(root, relative)
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--quiet', '--no-deps',
+                               '--target', target, source])
+    manifest = os.path.join(workspace, label, 'python_packages.sha256')
+    with open(manifest, 'w', encoding='utf-8') as stream:
+        for base, _, files in os.walk(target):
+            for filename in sorted(files):
+                path = os.path.join(base, filename)
+                digest = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+                stream.write('%s  %s\n' % (digest, os.path.relpath(path, target)))
+print('[build] python_packages installed: %s (%s)' %
+      (', '.join(sorted(packages)), ','.join(label for label, _ in targets)))
 PY

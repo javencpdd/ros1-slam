@@ -1,0 +1,2747 @@
+-- Using CATKIN_DEVEL_PREFIX: /tmp/ws_r104b/devel
+-- Using CMAKE_PREFIX_PATH: /opt/ros/noetic
+-- This workspace overlays: /opt/ros/noetic
+-- Using PYTHON_EXECUTABLE: /usr/bin/python3
+-- Using Debian Python package layout
+-- Using empy: /usr/lib/python3/dist-packages/em.py
+-- Using CATKIN_ENABLE_TESTING: OFF
+-- catkin 0.8.12
+-- BUILD_SHARED_LIBS is on
+-- BUILD_SHARED_LIBS is on
+-- Using CATKIN_WHITELIST_PACKAGES: bspline_opt;elevation_mapping;fast_gicp;faster_lio;hdl_global_localization;hdl_localization;kindr;kindr_ros;lite3_bringup;lite3_bt;lite3_description;lite3_drivers;lite3_gazebo_sim;lite3_localization;lite3_navigation;lite3_safety;lite3_scan;lite3_slam;lite3_supervisor;livox_laser_simulation;livox_ros_driver2;local_sensing_node;map_generator;message_logger;message_transformer;mockamap;ndt_omp;path_searching;pipeline;plan_env;scan_planner;traj_utils;v8_algorithm;v8_grid;v8_msgs;v8_ndt_odom;v8_platform;v8_simulation
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- ~~  traversing 38 packages in topological order:
+-- ~~  - fast_gicp
+-- ~~  - kindr
+-- ~~  - lite3_bringup
+-- ~~  - lite3_drivers
+-- ~~  - lite3_localization
+-- ~~  - lite3_navigation
+-- ~~  - lite3_safety
+-- ~~  - lite3_slam
+-- ~~  - lite3_supervisor
+-- ~~  - v8_algorithm
+-- ~~  - v8_grid
+-- ~~  - v8_msgs
+-- ~~  - v8_simulation
+-- ~~  - lite3_bt
+-- ~~  - message_logger
+-- ~~  - pipeline
+-- ~~  - map_generator
+-- ~~  - kindr_ros
+-- ~~  - lite3_gazebo_sim
+-- ~~  - message_transformer
+-- ~~  - faster_lio
+-- ~~  - hdl_global_localization
+-- ~~  - livox_ros_driver2
+-- ~~  - livox_laser_simulation
+-- ~~  - local_sensing_node
+-- ~~  - mockamap
+-- ~~  - ndt_omp
+-- ~~  - plan_env
+-- ~~  - path_searching
+-- ~~  - bspline_opt
+-- ~~  - hdl_localization
+-- ~~  - elevation_mapping
+-- ~~  - traj_utils
+-- ~~  - scan_planner
+-- ~~  - lite3_description
+-- ~~  - v8_ndt_odom
+-- ~~  - lite3_scan
+-- ~~  - v8_platform
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- +++ processing catkin package: 'fast_gicp'
+-- ==> add_subdirectory(fast_gicp)
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- pcl version: 1.10.0
+-- pcl lib: /usr/lib/x86_64-linux-gnu
+-- pcl include: /usr/include/pcl-1.10;/usr/include/eigen3;/usr/include;/usr/include/vtk-7.1;/usr/include/freetype2;/usr/include/x86_64-linux-gnu;/usr/include/ni;/usr/include/openni2
+-- +++ processing catkin package: 'kindr'
+-- ==> add_subdirectory(kindr)
+-- Setting pure CMake build to false as not specified.
+-- Building kindr as a catkin package.
+-- Setting build-tests to false as not specified.
+-- Could NOT find Doxygen (missing: DOXYGEN_EXECUTABLE) 
+-- Doxygen not found
+-- +++ processing catkin package: 'lite3_bringup'
+-- ==> add_subdirectory(lite3_bringup)
+-- +++ processing catkin package: 'lite3_drivers'
+-- ==> add_subdirectory(lite3_drivers)
+-- +++ processing catkin package: 'lite3_localization'
+-- ==> add_subdirectory(lite3_localization)
+-- +++ processing catkin package: 'lite3_navigation'
+-- ==> add_subdirectory(lite3_navigation)
+-- +++ processing catkin package: 'lite3_safety'
+-- ==> add_subdirectory(lite3_safety)
+-- +++ processing catkin package: 'lite3_slam'
+-- ==> add_subdirectory(lite3_slam)
+-- +++ processing catkin package: 'lite3_supervisor'
+-- ==> add_subdirectory(lite3_supervisor)
+-- +++ processing catkin package: 'v8_algorithm'
+-- ==> add_subdirectory(v8_algorithm)
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_algorithm/planner/topic_node.py to /tmp/ws_r104b/devel/lib/v8_algorithm/planner
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_algorithm/local_planner/path_goal_node.py to /tmp/ws_r104b/devel/lib/v8_algorithm/local_planner
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_algorithm/local_planner/ros_node.py to /tmp/ws_r104b/devel/lib/v8_algorithm/local_planner
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_algorithm/scripts/run_topic_node.py to /tmp/ws_r104b/devel/lib/v8_algorithm
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_algorithm/scripts/run_local_ros_node.py to /tmp/ws_r104b/devel/lib/v8_algorithm
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_algorithm/scripts/run_cmd3d_mux.py to /tmp/ws_r104b/devel/lib/v8_algorithm
+-- +++ processing catkin package: 'v8_grid'
+-- ==> add_subdirectory(v8_grid)
+-- +++ processing catkin package: 'v8_msgs'
+-- ==> add_subdirectory(v8_msgs)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- v8_msgs: 5 messages, 0 services
+-- +++ processing catkin package: 'v8_simulation'
+-- ==> add_subdirectory(v8_simulation)
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_simulation/scripts/gazebo_carrier3d_node.py to /tmp/ws_r104b/devel/lib/v8_simulation
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_simulation/scripts/gazebo_truth.py to /tmp/ws_r104b/devel/lib/v8_simulation
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/v8_simulation/scripts/mujoco_truth.py to /tmp/ws_r104b/devel/lib/v8_simulation
+-- +++ processing catkin package: 'lite3_bt'
+-- ==> add_subdirectory(lite3_bt)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/lite3_bt/scripts/goal_gate.py to /tmp/ws_r104b/devel/lib/lite3_bt
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/lite3_bt/scripts/bt_stage_marker.py to /tmp/ws_r104b/devel/lib/lite3_bt
+-- Installing devel-space wrapper /tmp/ws_r104b/.profiles/x86_sim/src/lite3_bt/scripts/navigation_executor.py to /tmp/ws_r104b/devel/lib/lite3_bt
+-- +++ processing catkin package: 'message_logger'
+-- ==> add_subdirectory(message_logger)
+-- Building message_logger using ros.
+-- Building message_logger without Sentry.
+-- +++ processing catkin package: 'pipeline'
+-- ==> add_subdirectory(pipeline)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Generating .msg files for action pipeline/MoveBase /tmp/ws_r104b/.profiles/x86_sim/src/pipeline/action/MoveBase.action
+-- pipeline: 7 messages, 0 services
+-- +++ processing catkin package: 'map_generator'
+-- ==> add_subdirectory(map_generator)
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- +++ processing catkin package: 'kindr_ros'
+-- ==> add_subdirectory(kindr_ros)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- +++ processing catkin package: 'lite3_gazebo_sim'
+-- ==> add_subdirectory(lite3_gazebo_sim)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Found DART: /usr/include (Required is at least version "6.6") found components: dart 
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.71.0/BoostConfig.cmake (found suitable version "1.71.0", minimum required is "1.40.0") found components: thread system filesystem program_options regex iostreams date_time 
+-- Found Protobuf: /usr/lib/x86_64-linux-gnu/libprotobuf.so;-lpthread (found version "3.6.1") 
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Searching for dependencies of ignition-math6
+-- Looking for OGRE...
+-- Found Ogre Ghadamon (1.9.0)
+-- Found OGRE: optimized;/usr/lib/x86_64-linux-gnu/libOgreMain.so;debug;/usr/lib/x86_64-linux-gnu/libOgreMain.so
+-- Looking for OGRE_Paging...
+-- Found OGRE_Paging: optimized;/usr/lib/x86_64-linux-gnu/libOgrePaging.so;debug;/usr/lib/x86_64-linux-gnu/libOgrePaging.so
+-- Looking for OGRE_Terrain...
+-- Found OGRE_Terrain: optimized;/usr/lib/x86_64-linux-gnu/libOgreTerrain.so;debug;/usr/lib/x86_64-linux-gnu/libOgreTerrain.so
+-- Looking for OGRE_Property...
+-- Found OGRE_Property: optimized;/usr/lib/x86_64-linux-gnu/libOgreProperty.so;debug;/usr/lib/x86_64-linux-gnu/libOgreProperty.so
+-- Looking for OGRE_RTShaderSystem...
+-- Found OGRE_RTShaderSystem: optimized;/usr/lib/x86_64-linux-gnu/libOgreRTShaderSystem.so;debug;/usr/lib/x86_64-linux-gnu/libOgreRTShaderSystem.so
+-- Looking for OGRE_Volume...
+-- Found OGRE_Volume: optimized;/usr/lib/x86_64-linux-gnu/libOgreVolume.so;debug;/usr/lib/x86_64-linux-gnu/libOgreVolume.so
+-- Looking for OGRE_Overlay...
+-- Found OGRE_Overlay: optimized;/usr/lib/x86_64-linux-gnu/libOgreOverlay.so;debug;/usr/lib/x86_64-linux-gnu/libOgreOverlay.so
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Looking for ignition-transport8 -- found version 8.5.0
+-- Searching for dependencies of ignition-transport8
+-- Config-file not installed for ZeroMQ -- checking for pkg-config
+-- Checking for module 'libzmq >= 4'
+--   Found libzmq , version 4.3.2
+-- Checking for module 'uuid'
+--   Found uuid, version 2.34.0
+-- Looking for ignition-msgs5 -- found version 5.11.0
+-- Searching for dependencies of ignition-msgs5
+-- Found Protobuf: /usr/lib/x86_64-linux-gnu/libprotobuf.so;-lpthread (found suitable version "3.6.1", minimum required is "3") 
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Checking for module 'tinyxml2'
+--   Found tinyxml2, version 6.2.0
+-- Looking for ignition-msgs5 -- found version 5.11.0
+-- Looking for ignition-common3 -- found version 3.17.0
+-- Searching for dependencies of ignition-common3
+-- Looking for dlfcn.h - found
+-- Looking for libdl - found
+-- Searching for <ignition-common3> component [graphics]
+-- Looking for ignition-common3-graphics -- found version 3.17.0
+-- Searching for dependencies of ignition-common3-graphics
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Looking for ignition-fuel_tools4 -- found version 4.9.1
+-- Searching for dependencies of ignition-fuel_tools4
+-- Checking for module 'jsoncpp'
+--   Found jsoncpp, version 1.7.4
+-- Checking for module 'yaml-0.1'
+--   Found yaml-0.1, version 0.2.2
+-- Checking for module 'libzip'
+--   Found libzip, version 1.5.1
+-- Looking for ignition-common3 -- found version 3.17.0
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Looking for ignition-msgs5 -- found version 5.11.0
+-- +++ processing catkin package: 'message_transformer'
+-- ==> add_subdirectory(message_transformer)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- message_transformer: 2 messages, 0 services
+-- +++ processing catkin package: 'faster_lio'
+-- ==> add_subdirectory(faster_lio)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- livox_ros_driver: 2 messages, 0 services
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- faster_lio: 1 messages, 0 services
+CMake Warning at /opt/ros/noetic/share/catkin/cmake/catkin_package.cmake:166 (message):
+  catkin_package() DEPENDS on 'EIGEN3' but neither 'EIGEN3_INCLUDE_DIRS' nor
+  'EIGEN3_LIBRARIES' is defined.
+Call Stack (most recent call first):
+  /opt/ros/noetic/share/catkin/cmake/catkin_package.cmake:102 (_catkin_package)
+  faster_lio/cmake/packages.cmake:41 (catkin_package)
+  faster_lio/CMakeLists.txt:17 (include)
+
+
+CMake Warning at /opt/ros/noetic/share/catkin/cmake/catkin_package.cmake:166 (message):
+  catkin_package() DEPENDS on 'PCL' but neither 'PCL_INCLUDE_DIRS' nor
+  'PCL_LIBRARIES' is defined.
+Call Stack (most recent call first):
+  /opt/ros/noetic/share/catkin/cmake/catkin_package.cmake:102 (_catkin_package)
+  faster_lio/cmake/packages.cmake:41 (catkin_package)
+  faster_lio/CMakeLists.txt:17 (include)
+
+
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- Found Boost: /usr/include (found suitable version "1.71.0", minimum required is "1.55.0") found components: system filesystem date_time iostreams regex 
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- Found PCL: pcl_common;pcl_kdtree;pcl_octree;pcl_search;pcl_sample_consensus;pcl_filters;pcl_io;pcl_features;pcl_ml;pcl_segmentation;pcl_visualization;pcl_surface;pcl_registration;pcl_keypoints;pcl_tracking;pcl_recognition;pcl_stereo;pcl_apps;pcl_outofcore;pcl_people;/usr/lib/x86_64-linux-gnu/libboost_system.so;/usr/lib/x86_64-linux-gnu/libboost_filesystem.so;/usr/lib/x86_64-linux-gnu/libboost_date_time.so;/usr/lib/x86_64-linux-gnu/libboost_iostreams.so;/usr/lib/x86_64-linux-gnu/libboost_regex.so;optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so;/usr/lib/libOpenNI.so;/usr/lib/libOpenNI2.so;vtkChartsCore;vtkCommonColor;vtkCommonCore;vtksys;vtkCommonDataModel;vtkCommonMath;vtkCommonMisc;vtkCommonSystem;vtkCommonTransforms;vtkCommonExecutionModel;vtkFiltersGeneral;vtkCommonComputationalGeometry;vtkFiltersCore;vtkInfovisCore;vtkFiltersExtraction;vtkFiltersStatistics;vtkImagingFourier;vtkImagingCore;vtkalglib;vtkRenderingContext2D;vtkRenderingCore;vtkFiltersGeometry;vtkFiltersSources;vtkRenderingFreeType;/usr/lib/x86_64-linux-gnu/libfreetype.so;/usr/lib/x86_64-linux-gnu/libz.so;vtkFiltersModeling;vtkImagingSources;vtkInteractionStyle;vtkInteractionWidgets;vtkFiltersHybrid;vtkImagingColor;vtkImagingGeneral;vtkImagingHybrid;vtkIOImage;vtkDICOMParser;vtkmetaio;/usr/lib/x86_64-linux-gnu/libjpeg.so;/usr/lib/x86_64-linux-gnu/libpng.so;/usr/lib/x86_64-linux-gnu/libtiff.so;vtkRenderingAnnotation;vtkRenderingVolume;vtkIOXML;vtkIOCore;vtkIOXMLParser;/usr/lib/x86_64-linux-gnu/libexpat.so;vtkIOGeometry;vtkIOLegacy;vtkIOPLY;vtkRenderingLOD;vtkViewsContext2D;vtkViewsCore;vtkRenderingContextOpenGL2;vtkRenderingOpenGL2;FLANN::FLANN (Required is at least version "1.8") 
+USING_IVOX_NODE_TYPE_DEFAULT
+-- +++ processing catkin package: 'hdl_global_localization'
+-- ==> add_subdirectory(hdl_global_localization)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- hdl_global_localization: 0 messages, 3 services
+-- +++ processing catkin package: 'livox_ros_driver2'
+-- ==> add_subdirectory(livox_ros_driver2)
+-- livox_ros_driver2 version: 1.2.5
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.71.0/BoostConfig.cmake (found suitable version "1.71.0", minimum required is "1.54") found components: system thread chrono 
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- Found Boost: /usr/include (found suitable version "1.71.0", minimum required is "1.55.0") found components: system filesystem date_time iostreams regex 
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- Found PCL: pcl_common;pcl_kdtree;pcl_octree;pcl_search;pcl_sample_consensus;pcl_filters;pcl_io;pcl_features;pcl_ml;pcl_segmentation;pcl_visualization;pcl_surface;pcl_registration;pcl_keypoints;pcl_tracking;pcl_recognition;pcl_stereo;pcl_apps;pcl_outofcore;pcl_people;/usr/lib/x86_64-linux-gnu/libboost_system.so;/usr/lib/x86_64-linux-gnu/libboost_filesystem.so;/usr/lib/x86_64-linux-gnu/libboost_date_time.so;/usr/lib/x86_64-linux-gnu/libboost_iostreams.so;/usr/lib/x86_64-linux-gnu/libboost_regex.so;optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so;/usr/lib/libOpenNI.so;/usr/lib/libOpenNI2.so;vtkChartsCore;vtkCommonColor;vtkCommonCore;vtksys;vtkCommonDataModel;vtkCommonMath;vtkCommonMisc;vtkCommonSystem;vtkCommonTransforms;vtkCommonExecutionModel;vtkFiltersGeneral;vtkCommonComputationalGeometry;vtkFiltersCore;vtkInfovisCore;vtkFiltersExtraction;vtkFiltersStatistics;vtkImagingFourier;vtkImagingCore;vtkalglib;vtkRenderingContext2D;vtkRenderingCore;vtkFiltersGeometry;vtkFiltersSources;vtkRenderingFreeType;/usr/lib/x86_64-linux-gnu/libfreetype.so;/usr/lib/x86_64-linux-gnu/libz.so;vtkFiltersModeling;vtkImagingSources;vtkInteractionStyle;vtkInteractionWidgets;vtkFiltersHybrid;vtkImagingColor;vtkImagingGeneral;vtkImagingHybrid;vtkIOImage;vtkDICOMParser;vtkmetaio;/usr/lib/x86_64-linux-gnu/libjpeg.so;/usr/lib/x86_64-linux-gnu/libpng.so;/usr/lib/x86_64-linux-gnu/libtiff.so;vtkRenderingAnnotation;vtkRenderingVolume;vtkIOXML;vtkIOCore;vtkIOXMLParser;/usr/lib/x86_64-linux-gnu/libexpat.so;vtkIOGeometry;vtkIOLegacy;vtkIOPLY;vtkRenderingLOD;vtkViewsContext2D;vtkViewsCore;vtkRenderingContextOpenGL2;vtkRenderingOpenGL2;FLANN::FLANN  
+-- livox_ros_driver2: 2 messages, 0 services
+/usr/include/apr-1.0
+apr-1
+-- +++ processing catkin package: 'livox_laser_simulation'
+-- ==> add_subdirectory(livox_laser_simulation)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Found DART: /usr/include (Required is at least version "6.6") found components: dart 
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.71.0/BoostConfig.cmake (found suitable version "1.71.0", minimum required is "1.40.0") found components: thread system filesystem program_options regex iostreams date_time 
+-- Found Protobuf: /usr/lib/x86_64-linux-gnu/libprotobuf.so;-lpthread (found version "3.6.1") 
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Searching for dependencies of ignition-math6
+-- Looking for OGRE...
+-- Found Ogre Ghadamon (1.9.0)
+-- Found OGRE: optimized;/usr/lib/x86_64-linux-gnu/libOgreMain.so;debug;/usr/lib/x86_64-linux-gnu/libOgreMain.so
+-- Looking for OGRE_Paging...
+-- Found OGRE_Paging: optimized;/usr/lib/x86_64-linux-gnu/libOgrePaging.so;debug;/usr/lib/x86_64-linux-gnu/libOgrePaging.so
+-- Looking for OGRE_Terrain...
+-- Found OGRE_Terrain: optimized;/usr/lib/x86_64-linux-gnu/libOgreTerrain.so;debug;/usr/lib/x86_64-linux-gnu/libOgreTerrain.so
+-- Looking for OGRE_Property...
+-- Found OGRE_Property: optimized;/usr/lib/x86_64-linux-gnu/libOgreProperty.so;debug;/usr/lib/x86_64-linux-gnu/libOgreProperty.so
+-- Looking for OGRE_RTShaderSystem...
+-- Found OGRE_RTShaderSystem: optimized;/usr/lib/x86_64-linux-gnu/libOgreRTShaderSystem.so;debug;/usr/lib/x86_64-linux-gnu/libOgreRTShaderSystem.so
+-- Looking for OGRE_Volume...
+-- Found OGRE_Volume: optimized;/usr/lib/x86_64-linux-gnu/libOgreVolume.so;debug;/usr/lib/x86_64-linux-gnu/libOgreVolume.so
+-- Looking for OGRE_Overlay...
+-- Found OGRE_Overlay: optimized;/usr/lib/x86_64-linux-gnu/libOgreOverlay.so;debug;/usr/lib/x86_64-linux-gnu/libOgreOverlay.so
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Looking for ignition-transport8 -- found version 8.5.0
+-- Searching for dependencies of ignition-transport8
+-- Config-file not installed for ZeroMQ -- checking for pkg-config
+-- Checking for module 'libzmq >= 4'
+--   Found libzmq , version 4.3.2
+-- Checking for module 'uuid'
+--   Found uuid, version 2.34.0
+-- Looking for ignition-msgs5 -- found version 5.11.0
+-- Searching for dependencies of ignition-msgs5
+-- Found Protobuf: /usr/lib/x86_64-linux-gnu/libprotobuf.so;-lpthread (found suitable version "3.6.1", minimum required is "3") 
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Checking for module 'tinyxml2'
+--   Found tinyxml2, version 6.2.0
+-- Looking for ignition-msgs5 -- found version 5.11.0
+-- Looking for ignition-common3 -- found version 3.17.0
+-- Searching for dependencies of ignition-common3
+-- Looking for dlfcn.h - found
+-- Looking for libdl - found
+-- Searching for <ignition-common3> component [graphics]
+-- Looking for ignition-common3-graphics -- found version 3.17.0
+-- Searching for dependencies of ignition-common3-graphics
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Looking for ignition-fuel_tools4 -- found version 4.9.1
+-- Searching for dependencies of ignition-fuel_tools4
+-- Checking for module 'jsoncpp'
+--   Found jsoncpp, version 1.7.4
+-- Checking for module 'yaml-0.1'
+--   Found yaml-0.1, version 0.2.2
+-- Checking for module 'libzip'
+--   Found libzip, version 1.5.1
+-- Looking for ignition-common3 -- found version 3.17.0
+-- Looking for ignition-math6 -- found version 6.15.1
+-- Looking for ignition-msgs5 -- found version 5.11.0
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- Found Boost: /usr/include (found suitable version "1.71.0", minimum required is "1.55.0") found components: system filesystem date_time iostreams regex 
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- livox_laser_simulation: 2 messages, 0 services
+-- +++ processing catkin package: 'local_sensing_node'
+-- ==> add_subdirectory(local_sensing_node)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.71.0/BoostConfig.cmake (found version "1.71.0") found components: filesystem iostreams program_options system serialization 
+-- USE_GPU=OFF: skipping opengl_render_node
+-- +++ processing catkin package: 'mockamap'
+-- ==> add_subdirectory(mockamap)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- +++ processing catkin package: 'ndt_omp'
+-- ==> add_subdirectory(ndt_omp)
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- Found Boost: /usr/include (found suitable version "1.71.0", minimum required is "1.55.0") found components: system filesystem date_time iostreams regex 
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- Found PCL: pcl_common;pcl_kdtree;pcl_octree;pcl_search;pcl_sample_consensus;pcl_filters;pcl_io;pcl_features;pcl_ml;pcl_segmentation;pcl_visualization;pcl_surface;pcl_registration;pcl_keypoints;pcl_tracking;pcl_recognition;pcl_stereo;pcl_apps;pcl_outofcore;pcl_people;/usr/lib/x86_64-linux-gnu/libboost_system.so;/usr/lib/x86_64-linux-gnu/libboost_filesystem.so;/usr/lib/x86_64-linux-gnu/libboost_date_time.so;/usr/lib/x86_64-linux-gnu/libboost_iostreams.so;/usr/lib/x86_64-linux-gnu/libboost_regex.so;optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so;/usr/lib/libOpenNI.so;/usr/lib/libOpenNI2.so;vtkChartsCore;vtkCommonColor;vtkCommonCore;vtksys;vtkCommonDataModel;vtkCommonMath;vtkCommonMisc;vtkCommonSystem;vtkCommonTransforms;vtkCommonExecutionModel;vtkFiltersGeneral;vtkCommonComputationalGeometry;vtkFiltersCore;vtkInfovisCore;vtkFiltersExtraction;vtkFiltersStatistics;vtkImagingFourier;vtkImagingCore;vtkalglib;vtkRenderingContext2D;vtkRenderingCore;vtkFiltersGeometry;vtkFiltersSources;vtkRenderingFreeType;/usr/lib/x86_64-linux-gnu/libfreetype.so;/usr/lib/x86_64-linux-gnu/libz.so;vtkFiltersModeling;vtkImagingSources;vtkInteractionStyle;vtkInteractionWidgets;vtkFiltersHybrid;vtkImagingColor;vtkImagingGeneral;vtkImagingHybrid;vtkIOImage;vtkDICOMParser;vtkmetaio;/usr/lib/x86_64-linux-gnu/libjpeg.so;/usr/lib/x86_64-linux-gnu/libpng.so;/usr/lib/x86_64-linux-gnu/libtiff.so;vtkRenderingAnnotation;vtkRenderingVolume;vtkIOXML;vtkIOCore;vtkIOXMLParser;/usr/lib/x86_64-linux-gnu/libexpat.so;vtkIOGeometry;vtkIOLegacy;vtkIOPLY;vtkRenderingLOD;vtkViewsContext2D;vtkViewsCore;vtkRenderingContextOpenGL2;vtkRenderingOpenGL2;FLANN::FLANN (Required is at least version "1.7") 
+-- PCL_INCLUDE_DIRS:/usr/include/pcl-1.10/usr/include/eigen3/usr/include/usr/include/vtk-7.1/usr/include/freetype2/usr/include/x86_64-linux-gnu/usr/include/ni/usr/include/openni2
+-- PCL_LIBRARY_DIRS:/usr/lib/x86_64-linux-gnu
+-- PCL_DEFINITIONS:-DDISABLE_PCAP-DDISABLE_PNG-DDISABLE_LIBUSB_1_0
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- +++ processing catkin package: 'plan_env'
+-- ==> add_subdirectory(plan_env)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- +++ processing catkin package: 'path_searching'
+-- ==> add_subdirectory(path_searching)
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- +++ processing catkin package: 'bspline_opt'
+-- ==> add_subdirectory(bspline_opt)
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- +++ processing catkin package: 'hdl_localization'
+-- ==> add_subdirectory(hdl_localization)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- PCL_INCLUDE_DIRS:/usr/include/pcl-1.10/usr/include/eigen3/usr/include/usr/include/vtk-7.1/usr/include/freetype2/usr/include/x86_64-linux-gnu/usr/include/ni/usr/include/openni2
+-- PCL_LIBRARY_DIRS:/usr/lib/x86_64-linux-gnu
+-- PCL_DEFINITIONS:-DDISABLE_PCAP-DDISABLE_PNG-DDISABLE_LIBUSB_1_0
+-- hdl_localization: 1 messages, 0 services
+-- +++ processing catkin package: 'elevation_mapping'
+-- ==> add_subdirectory(elevation_mapping)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Building message_logger using ros.
+-- Building message_logger without Sentry.
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.71.0/BoostConfig.cmake (found version "1.71.0") found components: system 
+-- +++ processing catkin package: 'traj_utils'
+-- ==> add_subdirectory(traj_utils)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- Found Boost: /usr/include (found suitable version "1.71.0", minimum required is "1.55.0") found components: system filesystem date_time iostreams regex 
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- +++ processing catkin package: 'scan_planner'
+-- ==> add_subdirectory(scan_planner)
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- scan_planner: 2 messages, 0 services
+-- +++ processing catkin package: 'lite3_description'
+-- ==> add_subdirectory(lite3_description)
+-- +++ processing catkin package: 'v8_ndt_odom'
+-- ==> add_subdirectory(v8_ndt_odom)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+-- The imported target "vtkParseOGLExt" references the file
+   "/usr/bin/vtkParseOGLExt-7.1"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "pvtk" references the file
+   "/usr/bin/pvtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+but not all the files it references.
+
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+** WARNING ** io features related to pcap will be disabled
+** WARNING ** io features related to png will be disabled
+** WARNING ** io features related to libusb-1.0 will be disabled
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+-- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+-- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+-- looking for PCL_COMMON
+-- looking for PCL_KDTREE
+-- looking for PCL_OCTREE
+-- looking for PCL_SEARCH
+-- looking for PCL_SAMPLE_CONSENSUS
+-- looking for PCL_FILTERS
+-- looking for PCL_2D
+-- looking for PCL_GEOMETRY
+-- looking for PCL_IO
+-- looking for PCL_FEATURES
+-- looking for PCL_ML
+-- looking for PCL_SEGMENTATION
+-- looking for PCL_VISUALIZATION
+-- looking for PCL_SURFACE
+-- looking for PCL_REGISTRATION
+-- looking for PCL_KEYPOINTS
+-- looking for PCL_TRACKING
+-- looking for PCL_RECOGNITION
+-- looking for PCL_STEREO
+-- looking for PCL_APPS
+-- looking for PCL_IN_HAND_SCANNER
+-- looking for PCL_POINT_CLOUD_EDITOR
+-- looking for PCL_OUTOFCORE
+-- looking for PCL_PEOPLE
+-- Found PCL: pcl_common;pcl_kdtree;pcl_octree;pcl_search;pcl_sample_consensus;pcl_filters;pcl_io;pcl_features;pcl_ml;pcl_segmentation;pcl_visualization;pcl_surface;pcl_registration;pcl_keypoints;pcl_tracking;pcl_recognition;pcl_stereo;pcl_apps;pcl_outofcore;pcl_people;/usr/lib/x86_64-linux-gnu/libboost_system.so;/usr/lib/x86_64-linux-gnu/libboost_filesystem.so;/usr/lib/x86_64-linux-gnu/libboost_date_time.so;/usr/lib/x86_64-linux-gnu/libboost_iostreams.so;/usr/lib/x86_64-linux-gnu/libboost_regex.so;optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so;/usr/lib/libOpenNI.so;/usr/lib/libOpenNI2.so;vtkChartsCore;vtkCommonColor;vtkCommonCore;vtksys;vtkCommonDataModel;vtkCommonMath;vtkCommonMisc;vtkCommonSystem;vtkCommonTransforms;vtkCommonExecutionModel;vtkFiltersGeneral;vtkCommonComputationalGeometry;vtkFiltersCore;vtkInfovisCore;vtkFiltersExtraction;vtkFiltersStatistics;vtkImagingFourier;vtkImagingCore;vtkalglib;vtkRenderingContext2D;vtkRenderingCore;vtkFiltersGeometry;vtkFiltersSources;vtkRenderingFreeType;/usr/lib/x86_64-linux-gnu/libfreetype.so;/usr/lib/x86_64-linux-gnu/libz.so;vtkFiltersModeling;vtkImagingSources;vtkInteractionStyle;vtkInteractionWidgets;vtkFiltersHybrid;vtkImagingColor;vtkImagingGeneral;vtkImagingHybrid;vtkIOImage;vtkDICOMParser;vtkmetaio;/usr/lib/x86_64-linux-gnu/libjpeg.so;/usr/lib/x86_64-linux-gnu/libpng.so;/usr/lib/x86_64-linux-gnu/libtiff.so;vtkRenderingAnnotation;vtkRenderingVolume;vtkIOXML;vtkIOCore;vtkIOXMLParser;/usr/lib/x86_64-linux-gnu/libexpat.so;vtkIOGeometry;vtkIOLegacy;vtkIOPLY;vtkRenderingLOD;vtkViewsContext2D;vtkViewsCore;vtkRenderingContextOpenGL2;vtkRenderingOpenGL2;FLANN::FLANN  
+-- +++ processing catkin package: 'lite3_scan'
+-- ==> add_subdirectory(lite3_scan)
+-- +++ processing catkin package: 'v8_platform'
+-- ==> add_subdirectory(v8_platform)
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /tmp/ws_r104b/build
+Built target actionlib_generate_messages_cpp
+Built target actionlib_msgs_generate_messages_cpp
+Built target bond_generate_messages_cpp
+Built target dynamic_reconfigure_generate_messages_cpp
+[  0%] Built target _faster_lio_generate_messages_check_deps_Pose6D
+[  0%] Built target geometry_msgs_generate_messages_cpp
+[100%] Built target faster_lio_generate_messages_cpp
+Built target geometry_msgs_generate_messages_cpp
+Built target grid_map_msgs_generate_messages_cpp
+[  0%] Built target _hdl_global_localization_generate_messages_check_deps_SetGlobalLocalizationEngine
+[  0%] Built target geometry_msgs_generate_messages_cpp
+[  0%] Built target std_msgs_generate_messages_cpp
+[  0%] Built target sensor_msgs_generate_messages_cpp
+[  0%] Built target _hdl_global_localization_generate_messages_check_deps_SetGlobalMap
+[  0%] Built target _hdl_global_localization_generate_messages_check_deps_QueryGlobalLocalization
+[100%] Built target hdl_global_localization_generate_messages_cpp
+Built target _hdl_localization_generate_messages_check_deps_ScanMatchingStatus
+Built target geometry_msgs_generate_messages_cpp
+Built target std_msgs_generate_messages_cpp
+Built target hdl_localization_generate_messages_cpp
+[  0%] Built target _livox_laser_simulation_generate_messages_check_deps_CustomMsg
+[  0%] Built target std_msgs_generate_messages_cpp
+[  0%] Built target _livox_laser_simulation_generate_messages_check_deps_CustomPoint
+[100%] Built target livox_laser_simulation_generate_messages_cpp
+[  0%] Built target _livox_ros_driver2_generate_messages_check_deps_CustomPoint
+[  0%] Built target std_msgs_generate_messages_cpp
+[  0%] Built target _livox_ros_driver2_generate_messages_check_deps_CustomMsg
+[100%] Built target livox_ros_driver2_generate_messages_cpp
+[  0%] Built target _livox_ros_driver_generate_messages_check_deps_CustomMsg
+[  0%] Built target std_msgs_generate_messages_cpp
+[  0%] Built target _livox_ros_driver_generate_messages_check_deps_CustomPoint
+[100%] Built target livox_ros_driver_generate_messages_cpp
+[  0%] Built target _message_transformer_generate_messages_check_deps_ComplexCMD
+[  0%] Built target std_msgs_generate_messages_cpp
+[  0%] Built target _message_transformer_generate_messages_check_deps_SimpleCMD
+[100%] Built target message_transformer_generate_messages_cpp
+Built target nav_msgs_generate_messages_cpp
+Built target nodelet_generate_messages_cpp
+Built target pcl_msgs_generate_messages_cpp
+[  0%] Built target _pipeline_generate_messages_check_deps_MoveBaseFeedback
+[  0%] Built target geometry_msgs_generate_messages_cpp
+[  0%] Built target std_msgs_generate_messages_cpp
+[  0%] Built target actionlib_msgs_generate_messages_cpp
+[  0%] Built target _pipeline_generate_messages_check_deps_MoveBaseAction
+[  0%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionGoal
+[  0%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionResult
+[  0%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionFeedback
+[  0%] Built target _pipeline_generate_messages_check_deps_MoveBaseGoal
+[  0%] Built target _pipeline_generate_messages_check_deps_MoveBaseResult
+[100%] Built target pipeline_generate_messages_cpp
+Built target roscpp_generate_messages_cpp
+Built target rosgraph_msgs_generate_messages_cpp
+[  0%] Built target _scan_planner_generate_messages_check_deps_Bspline
+[  0%] Built target geometry_msgs_generate_messages_cpp
+[  0%] Built target std_msgs_generate_messages_cpp
+[  0%] Built target _scan_planner_generate_messages_check_deps_DataDisp
+[100%] Built target scan_planner_generate_messages_cpp
+Built target sensor_msgs_generate_messages_cpp
+Built target std_msgs_generate_messages_cpp
+Built target std_srvs_generate_messages_cpp
+Built target tf2_msgs_generate_messages_cpp
+Built target tf_generate_messages_cpp
+Built target topic_tools_generate_messages_cpp
+[  0%] Built target _v8_msgs_generate_messages_check_deps_SupportSurface
+[  0%] Built target geometry_msgs_generate_messages_cpp
+[  0%] Built target _v8_msgs_generate_messages_check_deps_SurfaceEdge
+[  0%] Built target std_msgs_generate_messages_cpp
+[  0%] Built target _v8_msgs_generate_messages_check_deps_SupportMap
+[  0%] Built target _v8_msgs_generate_messages_check_deps_MapOp
+[  0%] Built target _v8_msgs_generate_messages_check_deps_MapDelta
+[100%] Built target v8_msgs_generate_messages_cpp
+Built target visualization_msgs_generate_messages_cpp
+Running tests
+[  0%] Built target geometry_msgs_generate_messages_py
+[  2%] Built target fast_gicp
+Working dir: /tmp/ws_r104b/build
+Running tests:  []
+Ran the following commands: 
+[  2%] Built target std_msgs_generate_messages_py
+[  2%] Built target run_tests
+[  2%] Built target _v8_msgs_generate_messages_check_deps_SupportSurface
+[  2%] Built target _v8_msgs_generate_messages_check_deps_MapDelta
+[  2%] Built target _v8_msgs_generate_messages_check_deps_SupportMap
+[  2%] Built target _v8_msgs_generate_messages_check_deps_MapOp
+[  2%] Built target _v8_msgs_generate_messages_check_deps_SurfaceEdge
+[  2%] Built target std_msgs_generate_messages_eus
+[  2%] Built target geometry_msgs_generate_messages_eus
+[  2%] Built target geometry_msgs_generate_messages_cpp
+[  2%] Built target std_msgs_generate_messages_cpp
+[  2%] Built target geometry_msgs_generate_messages_nodejs
+[  2%] Built target std_msgs_generate_messages_nodejs
+[  2%] Built target std_msgs_generate_messages_lisp
+[  2%] Built target geometry_msgs_generate_messages_lisp
+[  2%] Syncing goal_gate_policy.py into the devel space
+[  2%] Built target roscpp_generate_messages_cpp
+[  2%] Built target roscpp_generate_messages_eus
+[  2%] Built target rosgraph_msgs_generate_messages_nodejs
+[  2%] Built target roscpp_generate_messages_nodejs
+[  2%] Built target bt_console
+[  2%] Built target roscpp_generate_messages_py
+[  2%] Built target rosgraph_msgs_generate_messages_cpp
+[  2%] Built target lite3_bt_devel_policy
+[  2%] Built target rosgraph_msgs_generate_messages_eus
+[  2%] Built target rosgraph_msgs_generate_messages_lisp
+[  2%] Built target roscpp_generate_messages_lisp
+[  2%] Built target rosgraph_msgs_generate_messages_py
+[  2%] Built target actionlib_msgs_generate_messages_lisp
+[  2%] Built target actionlib_msgs_generate_messages_py
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseFeedback
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseAction
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionGoal
+[  2%] Built target actionlib_msgs_generate_messages_nodejs
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionFeedback
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionResult
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseGoal
+[  2%] Built target actionlib_msgs_generate_messages_cpp
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseResult
+[  2%] Built target actionlib_msgs_generate_messages_eus
+[  2%] Built target nav_msgs_generate_messages_py
+[  2%] Built target nav_msgs_generate_messages_nodejs
+[  3%] Built target map_pub
+[  3%] Built target nav_msgs_generate_messages_eus
+[  3%] Built target nav_msgs_generate_messages_cpp
+[  4%] Built target lite3_planar_drive
+[  4%] Built target nav_msgs_generate_messages_lisp
+[  4%] Built target actionlib_generate_messages_cpp
+[  4%] Built target actionlib_generate_messages_lisp
+[  4%] Built target _message_transformer_generate_messages_check_deps_ComplexCMD
+[  4%] Built target actionlib_generate_messages_eus
+[  4%] Built target _message_transformer_generate_messages_check_deps_SimpleCMD
+[  4%] Built target actionlib_generate_messages_py
+[  4%] Built target actionlib_generate_messages_nodejs
+[  4%] Built target sensor_msgs_generate_messages_cpp
+[  4%] Built target sensor_msgs_generate_messages_eus
+[  4%] Built target sensor_msgs_generate_messages_lisp
+[  4%] Built target sensor_msgs_generate_messages_nodejs
+[  4%] Built target sensor_msgs_generate_messages_py
+[  4%] Built target tf_generate_messages_cpp
+[  4%] Built target tf_generate_messages_nodejs
+[  4%] Built target tf_generate_messages_eus
+[  4%] Built target tf_generate_messages_py
+[  4%] Built target tf2_msgs_generate_messages_cpp
+[  4%] Built target tf2_msgs_generate_messages_py
+[  4%] Built target tf2_msgs_generate_messages_eus
+[  4%] Built target tf2_msgs_generate_messages_lisp
+[  4%] Built target tf_generate_messages_lisp
+[  4%] Built target tf2_msgs_generate_messages_nodejs
+[  4%] Built target message_transformer_generate_messages_nodejs
+[  6%] Built target message_transformer_generate_messages_py
+[  6%] Built target message_transformer_generate_messages_lisp
+[  7%] Built target message_transformer_generate_messages_cpp
+[  9%] Built target _faster_lio_generate_messages_check_deps_Pose6D
+[  9%] Built target hdl_global_localization
+[  9%] Built target _livox_ros_driver_generate_messages_check_deps_CustomMsg
+[  9%] Built target _livox_ros_driver_generate_messages_check_deps_CustomPoint
+[  9%] Built target _livox_ros_driver2_generate_messages_check_deps_CustomPoint
+[  9%] Built target _hdl_global_localization_generate_messages_check_deps_QueryGlobalLocalization
+[  9%] Built target _hdl_global_localization_generate_messages_check_deps_SetGlobalLocalizationEngine
+[  9%] Built target _hdl_global_localization_generate_messages_check_deps_SetGlobalMap
+[ 10%] Built target ndt_omp
+[ 12%] Built target mockamap_node
+[ 12%] Built target _livox_laser_simulation_generate_messages_check_deps_CustomMsg
+[ 12%] Built target _livox_ros_driver2_generate_messages_check_deps_CustomMsg
+[ 13%] Built target pcl_render_node
+[ 14%] Built target livox_laser_simulation
+[ 14%] Built target _livox_laser_simulation_generate_messages_check_deps_CustomPoint
+[ 15%] Built target plan_env
+[ 17%] Built target globalmap_server_nodelet
+[ 17%] Built target ndt_score_probe
+[ 18%] Built target ndt_odom_node
+[ 18%] Built target gicp_align
+[ 19%] Built target gicp_kitti
+[ 19%] Built target _hdl_localization_generate_messages_check_deps_ScanMatchingStatus
+[ 19%] Built target _scan_planner_generate_messages_check_deps_DataDisp
+[ 19%] Built target _scan_planner_generate_messages_check_deps_Bspline
+[ 22%] Built target v8_msgs_generate_messages_py
+[ 24%] Built target v8_msgs_generate_messages_eus
+[ 26%] Built target v8_msgs_generate_messages_cpp
+[ 27%] Built target v8_msgs_generate_messages_nodejs
+[ 29%] Built target v8_msgs_generate_messages_lisp
+[ 30%] Built target message_logger
+[ 33%] Built target pipeline_generate_messages_lisp
+[ 38%] Built target pipeline_generate_messages_cpp
+[ 39%] Built target pipeline_generate_messages_py
+[ 41%] Built target pipeline_generate_messages_nodejs
+[ 43%] Built target pipeline_generate_messages_eus
+[ 44%] Built target message_transformer_generate_messages_eus
+[ 45%] Built target faster_lio_generate_messages_lisp
+[ 46%] Built target faster_lio_generate_messages_py
+[ 46%] Built target faster_lio_generate_messages_nodejs
+[ 46%] Built target faster_lio_generate_messages_eus
+[ 47%] Built target faster_lio_generate_messages_cpp
+[ 48%] Built target livox_ros_driver_generate_messages_py
+[ 49%] Built target livox_ros_driver_generate_messages_nodejs
+[ 50%] Built target livox_ros_driver_generate_messages_cpp
+[ 51%] Built target livox_ros_driver_generate_messages_eus
+[ 52%] Built target hdl_global_localization_generate_messages_cpp
+[ 52%] Built target livox_ros_driver_generate_messages_lisp
+[ 53%] Built target hdl_global_localization_generate_messages_nodejs
+[ 54%] Built target hdl_global_localization_generate_messages_py
+[ 56%] Built target hdl_global_localization_generate_messages_eus
+[ 57%] Built target hdl_global_localization_generate_messages_lisp
+[ 58%] Built target livox_ros_driver2_generate_messages_py
+[ 59%] Built target livox_ros_driver2_generate_messages_eus
+[ 59%] Built target livox_ros_driver2_generate_messages_nodejs
+[ 60%] Built target livox_ros_driver2_generate_messages_lisp
+[ 61%] Built target livox_laser_simulation_generate_messages_py
+[ 62%] Built target livox_ros_driver2_generate_messages_cpp
+[ 62%] Built target livox_laser_simulation_generate_messages_nodejs
+[ 63%] Built target livox_laser_simulation_generate_messages_eus
+[ 64%] Built target livox_laser_simulation_generate_messages_lisp
+[ 65%] Built target livox_laser_simulation_generate_messages_cpp
+[ 65%] Built target hdl_localization_generate_messages_nodejs
+[ 66%] Built target hdl_localization_generate_messages_py
+[ 66%] Built target hdl_localization_generate_messages_cpp
+[ 67%] Built target hdl_localization_generate_messages_eus
+[ 67%] Built target hdl_localization_generate_messages_lisp
+[ 67%] Built target align
+[ 68%] Built target path_searching
+[ 69%] Built target scan_planner_generate_messages_cpp
+[ 70%] Built target scan_planner_generate_messages_nodejs
+[ 71%] Built target elevation_mapping_pcl_types
+[ 72%] Built target scan_planner_generate_messages_py
+[ 73%] Built target scan_planner_generate_messages_eus
+[ 73%] Built target scan_planner_generate_messages_lisp
+[ 73%] Built target v8_msgs_generate_messages
+[ 74%] Built target demo
+[ 74%] Built target pipeline_generate_messages
+[ 74%] Built target message_transformer_generate_messages
+[ 75%] Built target sensor_checker
+[ 76%] Built target nx2app
+[ 77%] Built target ros2qnx
+[ 77%] Built target faster_lio_generate_messages
+[ 78%] Built target qnx2ros
+[ 78%] Built target livox_ros_driver_generate_messages
+[ 78%] Built target livox_ros_driver_gencpp
+[ 78%] Built target faster_lio_gencpp
+[ 78%] Built target hdl_global_localization_gencpp
+[ 78%] Built target hdl_global_localization_generate_messages
+[ 78%] Built target livox_ros_driver2_generate_messages
+[ 78%] Built target livox_laser_simulation_generate_messages
+[ 78%] Built target hdl_localization_generate_messages
+[ 78%] Built target hdl_localization_gencpp
+[ 78%] Built target scan_planner_generate_messages
+[ 84%] Built target livox_ros_driver2_node
+[ 86%] Built target bspline_opt
+[ 87%] Built target faster_lio
+[ 88%] Built target hdl_global_localization_node
+[ 89%] Built target hdl_global_localization_test
+[ 90%] Built target hdl_localization_nodelet
+[ 95%] Built target elevation_mapping_library
+[ 96%] Built target traj_utils
+[ 97%] Built target run_mapping_offline
+[ 97%] Built target run_mapping_online
+[ 98%] Built target go2_kinematic_sim
+[ 98%] Built target go2_gait_publisher
+[ 98%] Built target open_loop_controller
+[ 99%] Built target elevation_mapping
+[ 99%] Built target closed_loop_controller
+[100%] Built target scan_planner_node
+Base path: /tmp/ws_r104b
+Source space: /tmp/ws_r104b/.profiles/x86_sim/src
+Build space: /tmp/ws_r104b/build
+Devel space: /tmp/ws_r104b/devel
+Install space: /tmp/ws_r104b/install
+####
+#### Running command: "make cmake_check_build_system" in "/tmp/ws_r104b/build"
+####
+####
+#### Running command: "make -j8" in "/tmp/ws_r104b/build"
+####
+Running tests
+[  0%] Built target geometry_msgs_generate_messages_py
+[  2%] Built target fast_gicp
+Working dir: /tmp/ws_r104b/build
+Running tests:  []
+Ran the following commands: 
+[  2%] Built target std_msgs_generate_messages_py
+[  2%] Built target _v8_msgs_generate_messages_check_deps_MapOp
+[  2%] Built target run_tests
+[  2%] Built target _v8_msgs_generate_messages_check_deps_SurfaceEdge
+[  2%] Built target _v8_msgs_generate_messages_check_deps_SupportMap
+[  2%] Built target std_msgs_generate_messages_eus
+[  2%] Built target _v8_msgs_generate_messages_check_deps_SupportSurface
+[  2%] Built target _v8_msgs_generate_messages_check_deps_MapDelta
+[  2%] Built target geometry_msgs_generate_messages_eus
+[  2%] Built target geometry_msgs_generate_messages_cpp
+[  2%] Built target geometry_msgs_generate_messages_nodejs
+[  2%] Built target std_msgs_generate_messages_cpp
+[  2%] Built target std_msgs_generate_messages_nodejs
+[  2%] Built target geometry_msgs_generate_messages_lisp
+[  2%] Built target std_msgs_generate_messages_lisp
+[  2%] Syncing goal_gate_policy.py into the devel space
+[  2%] Built target roscpp_generate_messages_cpp
+[  2%] Built target bt_console
+[  2%] Built target roscpp_generate_messages_eus
+[  2%] Built target rosgraph_msgs_generate_messages_nodejs
+[  2%] Built target roscpp_generate_messages_py
+[  2%] Built target rosgraph_msgs_generate_messages_cpp
+[  2%] Built target roscpp_generate_messages_nodejs
+[  2%] Built target rosgraph_msgs_generate_messages_eus
+[  2%] Built target lite3_bt_devel_policy
+[  2%] Built target rosgraph_msgs_generate_messages_lisp
+[  2%] Built target roscpp_generate_messages_lisp
+[  2%] Built target rosgraph_msgs_generate_messages_py
+[  2%] Built target actionlib_msgs_generate_messages_lisp
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseFeedback
+[  2%] Built target actionlib_msgs_generate_messages_py
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionGoal
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionFeedback
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseActionResult
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseAction
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseGoal
+[  2%] Built target actionlib_msgs_generate_messages_nodejs
+[  2%] Built target _pipeline_generate_messages_check_deps_MoveBaseResult
+[  2%] Built target actionlib_msgs_generate_messages_cpp
+[  2%] Built target actionlib_msgs_generate_messages_eus
+[  2%] Built target nav_msgs_generate_messages_py
+[  2%] Built target nav_msgs_generate_messages_nodejs
+[  3%] Built target map_pub
+[  3%] Built target nav_msgs_generate_messages_eus
+[  3%] Built target nav_msgs_generate_messages_cpp
+[  4%] Built target lite3_planar_drive
+[  4%] Built target _message_transformer_generate_messages_check_deps_ComplexCMD
+[  4%] Built target nav_msgs_generate_messages_lisp
+[  4%] Built target actionlib_generate_messages_eus
+[  4%] Built target actionlib_generate_messages_cpp
+[  4%] Built target actionlib_generate_messages_lisp
+[  4%] Built target _message_transformer_generate_messages_check_deps_SimpleCMD
+[  4%] Built target actionlib_generate_messages_py
+[  4%] Built target actionlib_generate_messages_nodejs
+[  4%] Built target sensor_msgs_generate_messages_lisp
+[  4%] Built target sensor_msgs_generate_messages_eus
+[  4%] Built target sensor_msgs_generate_messages_cpp
+[  4%] Built target sensor_msgs_generate_messages_nodejs
+[  4%] Built target sensor_msgs_generate_messages_py
+[  4%] Built target tf_generate_messages_cpp
+[  4%] Built target tf_generate_messages_nodejs
+[  4%] Built target tf_generate_messages_eus
+[  4%] Built target tf2_msgs_generate_messages_eus
+[  4%] Built target tf_generate_messages_py
+[  4%] Built target tf2_msgs_generate_messages_cpp
+[  4%] Built target tf_generate_messages_lisp
+[  4%] Built target tf2_msgs_generate_messages_py
+[  4%] Built target tf2_msgs_generate_messages_lisp
+[  4%] Built target tf2_msgs_generate_messages_nodejs
+[  4%] Built target message_transformer_generate_messages_nodejs
+[  5%] Built target message_transformer_generate_messages_lisp
+[  7%] Built target message_transformer_generate_messages_py
+[  7%] Built target message_transformer_generate_messages_cpp
+[  9%] Built target hdl_global_localization
+[  9%] Built target _faster_lio_generate_messages_check_deps_Pose6D
+[  9%] Built target _livox_ros_driver_generate_messages_check_deps_CustomMsg
+[  9%] Built target _livox_ros_driver_generate_messages_check_deps_CustomPoint
+[  9%] Built target _hdl_global_localization_generate_messages_check_deps_SetGlobalLocalizationEngine
+[  9%] Built target _livox_ros_driver2_generate_messages_check_deps_CustomPoint
+[  9%] Built target _hdl_global_localization_generate_messages_check_deps_QueryGlobalLocalization
+[  9%] Built target _hdl_global_localization_generate_messages_check_deps_SetGlobalMap
+[  9%] Built target _livox_ros_driver2_generate_messages_check_deps_CustomMsg
+[ 10%] Built target pcl_render_node
+[ 10%] Built target _livox_laser_simulation_generate_messages_check_deps_CustomMsg
+[ 11%] Built target ndt_omp
+[ 12%] Built target livox_laser_simulation
+[ 12%] Built target _livox_laser_simulation_generate_messages_check_deps_CustomPoint
+[ 14%] Built target mockamap_node
+[ 15%] Built target plan_env
+[ 18%] Built target v8_msgs_generate_messages_py
+[ 20%] Built target v8_msgs_generate_messages_eus
+[ 22%] Built target v8_msgs_generate_messages_cpp
+[ 23%] Built target gicp_kitti
+[ 23%] Built target gicp_align
+[ 24%] Built target v8_msgs_generate_messages_nodejs
+[ 24%] Built target _scan_planner_generate_messages_check_deps_DataDisp
+[ 24%] Built target _scan_planner_generate_messages_check_deps_Bspline
+[ 26%] Built target v8_msgs_generate_messages_lisp
+[ 26%] Built target _hdl_localization_generate_messages_check_deps_ScanMatchingStatus
+[ 29%] Built target pipeline_generate_messages_lisp
+[ 30%] Built target message_logger
+[ 33%] Built target pipeline_generate_messages_py
+[ 35%] Built target pipeline_generate_messages_nodejs
+[ 37%] Built target pipeline_generate_messages_eus
+[ 40%] Built target pipeline_generate_messages_cpp
+[ 41%] Built target message_transformer_generate_messages_eus
+[ 42%] Built target faster_lio_generate_messages_lisp
+[ 42%] Built target faster_lio_generate_messages_nodejs
+[ 43%] Built target faster_lio_generate_messages_py
+[ 43%] Built target faster_lio_generate_messages_eus
+[ 45%] Built target livox_ros_driver_generate_messages_py
+[ 45%] Built target faster_lio_generate_messages_cpp
+[ 46%] Built target livox_ros_driver_generate_messages_cpp
+[ 47%] Built target livox_ros_driver_generate_messages_nodejs
+[ 48%] Built target livox_ros_driver_generate_messages_eus
+[ 49%] Built target hdl_global_localization_generate_messages_cpp
+[ 49%] Built target livox_ros_driver_generate_messages_lisp
+[ 50%] Built target hdl_global_localization_generate_messages_nodejs
+[ 51%] Built target hdl_global_localization_generate_messages_py
+[ 53%] Built target hdl_global_localization_generate_messages_eus
+[ 54%] Built target hdl_global_localization_generate_messages_lisp
+[ 55%] Built target livox_ros_driver2_generate_messages_py
+[ 56%] Built target livox_ros_driver2_generate_messages_eus
+[ 56%] Built target livox_ros_driver2_generate_messages_nodejs
+[ 57%] Built target livox_ros_driver2_generate_messages_lisp
+[ 58%] Built target livox_ros_driver2_generate_messages_cpp
+[ 58%] Built target livox_laser_simulation_generate_messages_nodejs
+[ 59%] Built target livox_laser_simulation_generate_messages_eus
+[ 60%] Built target livox_laser_simulation_generate_messages_py
+[ 61%] Built target livox_laser_simulation_generate_messages_cpp
+[ 62%] Built target livox_laser_simulation_generate_messages_lisp
+[ 63%] Built target hdl_localization_generate_messages_py
+[ 63%] Built target hdl_localization_generate_messages_cpp
+[ 63%] Built target hdl_localization_generate_messages_nodejs
+[ 64%] Built target hdl_localization_generate_messages_eus
+[ 64%] Built target hdl_localization_generate_messages_lisp
+[ 64%] Built target align
+[ 65%] Built target path_searching
+[ 66%] Built target globalmap_server_nodelet
+[ 67%] Built target scan_planner_generate_messages_py
+[ 68%] Built target scan_planner_generate_messages_nodejs
+[ 69%] Built target elevation_mapping_pcl_types
+[ 70%] Built target scan_planner_generate_messages_cpp
+[ 71%] Built target scan_planner_generate_messages_eus
+[ 71%] Built target scan_planner_generate_messages_lisp
+[ 71%] Built target v8_msgs_generate_messages
+[ 72%] Built target ndt_score_probe
+[ 72%] Built target pipeline_generate_messages
+[ 73%] Built target demo
+[ 74%] Built target sensor_checker
+[ 75%] Built target nx2app
+[ 76%] Built target ndt_odom_node
+[ 77%] Built target ros2qnx
+[ 77%] Built target message_transformer_generate_messages
+[ 78%] Built target qnx2ros
+[ 78%] Built target faster_lio_generate_messages
+[ 78%] Built target livox_ros_driver_generate_messages
+[ 78%] Built target faster_lio_gencpp
+[ 78%] Built target livox_ros_driver_gencpp
+[ 78%] Built target hdl_global_localization_generate_messages
+[ 78%] Built target hdl_global_localization_gencpp
+[ 78%] Built target livox_ros_driver2_generate_messages
+[ 78%] Built target livox_laser_simulation_generate_messages
+[ 78%] Built target hdl_localization_generate_messages
+[ 78%] Built target hdl_localization_gencpp
+[ 78%] Built target scan_planner_generate_messages
+[ 84%] Built target livox_ros_driver2_node
+[ 86%] Built target bspline_opt
+[ 87%] Built target hdl_global_localization_test
+[ 88%] Built target hdl_global_localization_node
+[ 89%] Built target faster_lio
+[ 90%] Built target hdl_localization_nodelet
+[ 95%] Built target elevation_mapping_library
+[ 96%] Built target traj_utils
+[ 97%] Built target run_mapping_online
+[ 97%] Built target run_mapping_offline
+[ 98%] Built target go2_gait_publisher
+[ 98%] Built target go2_kinematic_sim
+[ 98%] Built target elevation_mapping
+[ 99%] Built target closed_loop_controller
+[ 99%] Built target open_loop_controller
+[100%] Built target scan_planner_node
+Install the project...
+-- Install configuration: "Release"
+-- Installing: /tmp/ws_r104b/install/_setup_util.py
+-- Up-to-date: /tmp/ws_r104b/install/env.sh
+-- Up-to-date: /tmp/ws_r104b/install/setup.bash
+-- Up-to-date: /tmp/ws_r104b/install/local_setup.bash
+-- Up-to-date: /tmp/ws_r104b/install/setup.sh
+-- Up-to-date: /tmp/ws_r104b/install/local_setup.sh
+-- Up-to-date: /tmp/ws_r104b/install/setup.zsh
+-- Up-to-date: /tmp/ws_r104b/install/local_setup.zsh
+-- Up-to-date: /tmp/ws_r104b/install/setup.fish
+-- Up-to-date: /tmp/ws_r104b/install/local_setup.fish
+-- Up-to-date: /tmp/ws_r104b/install/.rosinstall
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/fast_gicp.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/fast_gicp/cmake/fast_gicpConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/fast_gicp/cmake/fast_gicpConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/fast_gicp/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/lib/libfast_gicp.so
+-- Up-to-date: /tmp/ws_r104b/install/lib/libfast_gicp.so
+-- Up-to-date: /tmp/ws_r104b/install/include
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/so3
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/so3/so3.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/ndt
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/ndt/impl
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/ndt/impl/ndt_cuda_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/ndt/ndt_cuda.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/ndt/ndt_settings.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/cuda
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/fast_gicp_st.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/fast_vgicp_cuda.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/lsq_registration.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/gicp_settings.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/impl
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/impl/fast_vgicp_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/impl/fast_vgicp_cuda_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/impl/fast_gicp_st_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/impl/fast_gicp_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/impl/lsq_registration_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/fast_vgicp_voxel.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/experimental
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/experimental/fast_gicp_mp.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/experimental/fast_gicp_mp_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/fast_gicp.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/fast_gicp/gicp/fast_vgicp.hpp
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/kindr.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/kindr/cmake/kindrConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/kindr/cmake/kindrConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/kindr/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/math
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/math/LinearAlgebra.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/Core
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/common
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/common/assert_macros_eigen.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/common/source_file_pos.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/common/common.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/common/assert_macros.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/common/gtest_eigen.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/quaternions
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/quaternions/Quaternion.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/quaternions/QuaternionBase.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/vectors
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/vectors/VectorBase.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/vectors/Vector.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationVector.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/Rotation.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/AngleAxis.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/gtest_rotations.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/EulerAnglesZyx.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationMatrix.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/GlobalAngularVelocity.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationMatrixDiff.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/LocalAngularVelocity.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/EulerAnglesXyzDiff.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationQuaternion.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationQuaternionDiff.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationDiffBase.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationConversion.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationDiff.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/EulerAnglesXyz.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/RotationBase.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/rotations/EulerAnglesZyxDiff.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/poses
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/poses/PoseDiffBase.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/poses/PoseBase.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/poses/Pose.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/poses/HomogeneousTransformation.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/poses/Twist.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/poses/PoseDiff.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/phys_quant
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/phys_quant/WrenchBase.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/phys_quant/Wrench.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/phys_quant/PhysicalType.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr/phys_quant/PhysicalQuantities.hpp
+-- Up-to-date: /tmp/ws_r104b/install/share/kindr/cmake/kindrConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/kindr/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_bringup.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bringup/cmake/lite3_bringupConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bringup/cmake/lite3_bringupConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bringup/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_drivers.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_drivers/cmake/lite3_driversConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_drivers/cmake/lite3_driversConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_drivers/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_localization.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_localization/cmake/lite3_localizationConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_localization/cmake/lite3_localizationConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_localization/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_navigation.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/cmake/lite3_navigationConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/cmake/lite3_navigationConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/launch/cmd_vel_raw_relay.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/launch/navigation_executor.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/launch/mbf_navigation.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/planner_dwa.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/planner_mpc.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/global_planner_params.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/move_base_params.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/local_costmap_params.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/planner_teb.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/mbf_navigation.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/planner_base_local.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/variants
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/variants/night.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/variants/outdoor_open.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/variants/crowd.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/planner_navfn.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/navigation_executor.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/costmap_common.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/recovery_policy.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_navigation/config/global_costmap_params.yaml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_safety.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_safety/cmake/lite3_safetyConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_safety/cmake/lite3_safetyConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_safety/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_slam.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_slam/cmake/lite3_slamConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_slam/cmake/lite3_slamConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_slam/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_supervisor.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_supervisor/cmake/lite3_supervisorConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_supervisor/cmake/lite3_supervisorConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_supervisor/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/v8_algorithm.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_algorithm/cmake/v8_algorithmConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_algorithm/cmake/v8_algorithmConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_algorithm/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/v8_algorithm/planner/topic_node.py
+-- Installing: /tmp/ws_r104b/install/lib/v8_algorithm/local_planner/path_goal_node.py
+-- Installing: /tmp/ws_r104b/install/lib/v8_algorithm/local_planner/ros_node.py
+-- Installing: /tmp/ws_r104b/install/lib/v8_algorithm/run_topic_node.py
+-- Installing: /tmp/ws_r104b/install/lib/v8_algorithm/run_local_ros_node.py
+-- Installing: /tmp/ws_r104b/install/lib/v8_algorithm/run_cmd3d_mux.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/v8_algorithm/v8_global_planner.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/v8_algorithm/v8_path_goal.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/v8_algorithm/v8_local_planner.py
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/v8_grid.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_grid/cmake/v8_gridConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_grid/cmake/v8_gridConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_grid/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/msg/SurfaceEdge.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/msg/SupportSurface.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/msg/SupportMap.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/msg/MapOp.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/msg/MapDelta.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/cmake/v8_msgs-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/v8_msgs
+-- Up-to-date: /tmp/ws_r104b/install/include/v8_msgs/SupportMap.h
+-- Up-to-date: /tmp/ws_r104b/install/include/v8_msgs/SupportSurface.h
+-- Up-to-date: /tmp/ws_r104b/install/include/v8_msgs/MapDelta.h
+-- Up-to-date: /tmp/ws_r104b/install/include/v8_msgs/SurfaceEdge.h
+-- Up-to-date: /tmp/ws_r104b/install/include/v8_msgs/MapOp.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/v8_msgs
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/v8_msgs/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/v8_msgs/msg/SupportSurface.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/v8_msgs/msg/SurfaceEdge.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/v8_msgs/msg/SupportMap.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/v8_msgs/msg/MapDelta.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/v8_msgs/msg/MapOp.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/v8_msgs/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/SupportSurface.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/MapOp.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/_package_MapDelta.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/_package_MapOp.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/SupportMap.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/_package_SurfaceEdge.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/MapDelta.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/SurfaceEdge.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/_package_SupportSurface.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/_package_SupportMap.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/v8_msgs/msg/v8_msgs-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs/msg/SupportSurface.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs/msg/SupportMap.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs/msg/SurfaceEdge.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs/msg/MapDelta.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs/msg/MapOp.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/v8_msgs/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/v8_msgs'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/v8_msgs/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/_MapOp.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/__pycache__/_SurfaceEdge.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/__pycache__/_MapDelta.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/__pycache__/_SupportMap.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/__pycache__/_MapOp.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/__pycache__/_SupportSurface.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/_SupportMap.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/_SurfaceEdge.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/_MapDelta.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/msg/_SupportSurface.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/v8_msgs/__pycache__/__init__.cpython-38.pyc
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/v8_msgs.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/cmake/v8_msgs-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/cmake/v8_msgsConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/cmake/v8_msgsConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_msgs/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/v8_simulation.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_simulation/cmake/v8_simulationConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_simulation/cmake/v8_simulationConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_simulation/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/v8_simulation/gazebo_carrier3d_node.py
+-- Installing: /tmp/ws_r104b/install/lib/v8_simulation/gazebo_truth.py
+-- Installing: /tmp/ws_r104b/install/lib/v8_simulation/mujoco_truth.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/v8_simulation/carrier_kinematics.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/v8_simulation/support_cells.py
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_simulation/launch
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_simulation/launch/verification_gazebo.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_simulation/launch/verification_mujoco.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_simulation/fixtures
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_simulation/fixtures/drop_world.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_bt.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/cmake/lite3_btConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/cmake/lite3_btConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/lite3_bt/goal_gate.py
+-- Installing: /tmp/ws_r104b/install/lib/lite3_bt/bt_stage_marker.py
+-- Installing: /tmp/ws_r104b/install/lib/lite3_bt/navigation_executor.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_bt/goal_gate_policy.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_bt/bt_console
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/launch/bt_console.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/launch/bt_navigation.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/config
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/config/bt_console_demo.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/config/bt_console_real.yaml.template
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/trees
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/trees/navigate_with_action.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/trees/navigate_with_planner.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_bt/trees/navigate_single_goal.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/message_logger.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/message_logger/cmake/message_logger.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/message_logger/cmake/message_loggerConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/message_logger/cmake/message_loggerConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/message_logger/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/time
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/time/Time.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/time/TimeStd.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/common
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/common/source_file_pos.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/common/preprocessor_defines.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/common/colors.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/message_logger.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log/log_messages.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log/log_messages_ros2.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log/log_sentry.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log/log_messages_ros.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log/log_messages_std.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log/log_messages_backend.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log
+-- Up-to-date: /tmp/ws_r104b/install/include/message_logger/log/log_messages_backend_config.hpp
+-- Up-to-date: /tmp/ws_r104b/install/lib/libmessage_logger.so
+-- Up-to-date: /tmp/ws_r104b/install/lib/message_logger/demo
+-- Up-to-date: /tmp/ws_r104b/install/share/message_logger/launch
+-- Up-to-date: /tmp/ws_r104b/install/share/message_logger/launch/demo.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/message_logger/launch/demo.launch.py
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/action/MoveBase.action
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/msg/MoveBaseAction.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/msg/MoveBaseActionGoal.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/msg/MoveBaseActionResult.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/msg/MoveBaseActionFeedback.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/msg/MoveBaseGoal.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/msg/MoveBaseResult.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/msg/MoveBaseFeedback.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/cmake/pipeline-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/pipeline
+-- Up-to-date: /tmp/ws_r104b/install/include/pipeline/MoveBaseActionResult.h
+-- Up-to-date: /tmp/ws_r104b/install/include/pipeline/MoveBaseActionFeedback.h
+-- Up-to-date: /tmp/ws_r104b/install/include/pipeline/MoveBaseActionGoal.h
+-- Up-to-date: /tmp/ws_r104b/install/include/pipeline/MoveBaseAction.h
+-- Up-to-date: /tmp/ws_r104b/install/include/pipeline/MoveBaseResult.h
+-- Up-to-date: /tmp/ws_r104b/install/include/pipeline/MoveBaseFeedback.h
+-- Up-to-date: /tmp/ws_r104b/install/include/pipeline/MoveBaseGoal.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/msg/MoveBaseFeedback.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/msg/MoveBaseResult.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/msg/MoveBaseGoal.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/msg/MoveBaseActionGoal.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/msg/MoveBaseActionFeedback.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/msg/MoveBaseAction.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/msg/MoveBaseActionResult.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/pipeline/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/_package_MoveBaseGoal.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/MoveBaseActionFeedback.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/_package_MoveBaseFeedback.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/_package_MoveBaseResult.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/_package_MoveBaseActionResult.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/MoveBaseActionGoal.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/MoveBaseGoal.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/_package_MoveBaseActionGoal.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/pipeline-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/MoveBaseFeedback.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/MoveBaseResult.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/MoveBaseActionResult.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/_package_MoveBaseActionFeedback.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/_package_MoveBaseAction.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/pipeline/msg/MoveBaseAction.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg/MoveBaseActionGoal.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg/MoveBaseActionResult.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg/MoveBaseActionFeedback.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg/MoveBaseResult.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg/MoveBaseFeedback.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg/MoveBaseAction.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/msg/MoveBaseGoal.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/pipeline/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/pipeline'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/pipeline/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/_MoveBaseActionGoal.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/_MoveBaseFeedback.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__/_MoveBaseGoal.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__/_MoveBaseFeedback.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__/_MoveBaseResult.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__/_MoveBaseActionGoal.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__/_MoveBaseActionResult.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__/_MoveBaseActionFeedback.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/__pycache__/_MoveBaseAction.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/_MoveBaseActionFeedback.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/_MoveBaseActionResult.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/_MoveBaseResult.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/_MoveBaseAction.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/msg/_MoveBaseGoal.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/pipeline/__pycache__/__init__.cpython-38.pyc
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/pipeline.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/cmake/pipeline-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/cmake/pipelineConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/cmake/pipelineConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/pipeline/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/map_generator.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/map_generator/cmake/map_generatorConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/map_generator/cmake/map_generatorConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/map_generator/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/kindr_ros.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/kindr_ros/cmake/kindr_rosConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/kindr_ros/cmake/kindr_rosConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/kindr_ros/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr_ros
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr_ros/RosGeometryMsgTwist.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr_ros/RosGeometryMsgPose.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr_ros/RosGeometryMsgPhysicalQuantities.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr_ros/RosTfPose.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr_ros/RosGeometryMsgRotation.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/kindr_ros/kindr_ros.hpp
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_gazebo_sim.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/cmake/lite3_gazebo_simConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/cmake/lite3_gazebo_simConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/lib/liblite3_planar_drive.so
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/m2_gazebo.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/stairstudy.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/m1_gazebo.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/m2_hdl.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/stairstudy_visual.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/nist_stairs_120_s020x170.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/m2_teb.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/app_world.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/m2_mapping.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/mj_bridge_nav.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/nist_stairs_120.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/launch/m1_mapping.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/worlds
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/worlds/ramp_scan10.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/worlds/nist_stairs_120_s020x170.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/worlds/ramp_scan.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/worlds/m1_world_v2.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/worlds/demo_two_floor.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/worlds/m1_world.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/worlds/nist_stairs_120.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/sweep.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_ramp_envelope.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_wall_h045.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_sidewall_envelope.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_stairs_steep.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_blank.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_stairs_blocked_mid.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_stairs_mid.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_stairs_easy.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_wall_h080.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__/precheck.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__/fixtures.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__/precheck.cpython-313.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__/bandstudy.cpython-313.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__/bandstudy.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__/sweep.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__/fixtures.cpython-313.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/__pycache__/sweep.cpython-313.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/precheck.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/bandstudy.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/stairstudy/fixtures.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav/scene.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav/scene_manifest.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav/worlds
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav/worlds/ramp.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav/geometry
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav/geometry/ramp.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav/maps
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/ramp_nav/maps/ramp.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/graphs
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/test_scene.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/upper_detour.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/inspection.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/downstairs.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/upstairs.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/blocked.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/worlds
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/open.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/blocked.world
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/validation.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upper_detour.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upstairs_bt.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/inspection_bt.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upstairs.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/blocked.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/geometry
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/geometry/open.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/geometry/blocked.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/configs
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/configs/local.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/README.md
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/maps
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/maps/blocked.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/config
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/config/demo_hospital_path.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/config/demo_two_floor_path.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/config/demo_hospital_path_safe_a.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/config/demo_hospital_path_safe_c.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/config/faster_lio_sim.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/config/demo_hospital_path_safe_b.json
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/urdf
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_force_crawl.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/boundary_endpoint.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_stair_pilot.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_mj_navigation_stop.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/mj_step_baseline.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_mj_braking.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/step_criteria.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/force_crawl.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_mj_step_obstacles.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/stair_pilot.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_step_criteria.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/a5_v8x1_stop_bridge45.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/crawl_gait.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/a5_v8x1_bridge.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_support_shift.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/mj_dreamwaq_walk.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_mj_dreamwaq_walk.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/a5_kinematic_stop_bridge.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/mj_navigation_stop.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/support_shift.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/mj_step_obstacles.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/README.md
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_gazebo_sim/dynamics/test_gait_completion.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/gazebo_3d_carrier.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/gazebo_dog_visual.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/keyboard_teleop.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/m2_cmd_relay.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/m2_free_map.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/m2_pose_source_audit.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/m2_tf_fresh.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/m2_v6_probe.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/mapping_recorder.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/mbf_goal_bridge.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/mj_ros2_bridge.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/mj_ros_bridge.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/sim_empty_obstacles.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/sim_pose.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/sim_pose_bridge.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/sim_pose_source.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/sim_scene.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/sim_speed_cap.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/test_sim_pose.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/test_sim_scene.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/tf_frame_assert.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/wait_sim_clock.sh
+-- Up-to-date: /tmp/ws_r104b/install/lib/lite3_gazebo_sim/world_load_assert.py
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/msg/SimpleCMD.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/msg/ComplexCMD.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/cmake/message_transformer-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/message_transformer
+-- Up-to-date: /tmp/ws_r104b/install/include/message_transformer/SimpleCMD.h
+-- Up-to-date: /tmp/ws_r104b/install/include/message_transformer/ComplexCMD.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/message_transformer
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/message_transformer/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/message_transformer/msg/ComplexCMD.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/message_transformer/msg/SimpleCMD.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/message_transformer/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/message_transformer
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/message_transformer/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/message_transformer/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/message_transformer/msg/_package_ComplexCMD.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/message_transformer/msg/_package_SimpleCMD.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/message_transformer/msg/SimpleCMD.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/message_transformer/msg/message_transformer-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/message_transformer/msg/ComplexCMD.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/message_transformer
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/message_transformer/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/message_transformer/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/message_transformer/msg/ComplexCMD.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/message_transformer/msg/SimpleCMD.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/message_transformer/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/message_transformer'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/message_transformer/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/msg/_ComplexCMD.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/msg/__pycache__/_SimpleCMD.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/msg/__pycache__/_ComplexCMD.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/msg/_SimpleCMD.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/message_transformer/__pycache__/__init__.cpython-38.pyc
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/message_transformer.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/cmake/message_transformer-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/cmake/message_transformerConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/cmake/message_transformerConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/lib/message_transformer/nx2app
+-- Up-to-date: /tmp/ws_r104b/install/lib/message_transformer/qnx2ros
+-- Up-to-date: /tmp/ws_r104b/install/lib/message_transformer/ros2qnx
+-- Up-to-date: /tmp/ws_r104b/install/lib/message_transformer/sensor_checker
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/launch
+-- Up-to-date: /tmp/ws_r104b/install/share/message_transformer/launch/message_transformer.launch
+-- Up-to-date: /tmp/ws_r104b/install/script
+-- Up-to-date: /tmp/ws_r104b/install/script/start.sh
+-- Up-to-date: /tmp/ws_r104b/install/script/status.sh
+-- Up-to-date: /tmp/ws_r104b/install/script/log.sh
+-- Up-to-date: /tmp/ws_r104b/install/script/stop.sh
+-- Up-to-date: /tmp/ws_r104b/install/share/faster_lio/msg/Pose6D.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/faster_lio/cmake/faster_lio-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/faster_lio
+-- Up-to-date: /tmp/ws_r104b/install/include/faster_lio/Pose6D.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/faster_lio
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/faster_lio/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/faster_lio/msg/Pose6D.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/faster_lio/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/faster_lio
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/faster_lio/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/faster_lio/msg/_package_Pose6D.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/faster_lio/msg/faster_lio-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/faster_lio/msg/Pose6D.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/faster_lio/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/faster_lio
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/faster_lio/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/faster_lio/msg/Pose6D.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/faster_lio/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/faster_lio/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/faster_lio'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/faster_lio/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/msg/_Pose6D.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/msg/__pycache__/_Pose6D.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/faster_lio/__pycache__/__init__.cpython-38.pyc
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/faster_lio.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/faster_lio/cmake/faster_lio-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/faster_lio/cmake/faster_lioConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/faster_lio/cmake/faster_lioConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/faster_lio/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver/msg/CustomPoint.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver/msg/CustomMsg.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver/cmake/livox_ros_driver-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_ros_driver
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_ros_driver/CustomMsg.h
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_ros_driver/CustomPoint.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver/msg/CustomMsg.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver/msg/CustomPoint.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver/msg/livox_ros_driver-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver/msg/_package_CustomPoint.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver/msg/CustomPoint.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver/msg/_package_CustomMsg.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver/msg/CustomMsg.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver/msg/CustomMsg.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver/msg/CustomPoint.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/livox_ros_driver'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/livox_ros_driver/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/msg/_CustomPoint.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/msg/__pycache__/_CustomPoint.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/msg/__pycache__/_CustomMsg.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/msg/_CustomMsg.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_global_localization/srv/SetGlobalLocalizationEngine.srv
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_global_localization/srv/SetGlobalMap.srv
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_global_localization/srv/QueryGlobalLocalization.srv
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_global_localization/cmake/hdl_global_localization-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/SetGlobalMap.h
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/SetGlobalLocalizationEngineRequest.h
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/SetGlobalMapResponse.h
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/QueryGlobalLocalizationRequest.h
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/SetGlobalMapRequest.h
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/SetGlobalLocalizationEngine.h
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/QueryGlobalLocalizationResponse.h
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/SetGlobalLocalizationEngineResponse.h
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_global_localization/QueryGlobalLocalization.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_global_localization
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_global_localization/srv
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_global_localization/srv/QueryGlobalLocalization.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_global_localization/srv/SetGlobalLocalizationEngine.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_global_localization/srv/SetGlobalMap.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_global_localization/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv/_package_SetGlobalLocalizationEngine.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv/_package_QueryGlobalLocalization.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv/hdl_global_localization-srv.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv/SetGlobalMap.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv/QueryGlobalLocalization.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv/_package_SetGlobalMap.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_global_localization/srv/SetGlobalLocalizationEngine.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_global_localization
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_global_localization/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_global_localization/srv
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_global_localization/srv/SetGlobalMap.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_global_localization/srv/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_global_localization/srv/QueryGlobalLocalization.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_global_localization/srv/SetGlobalLocalizationEngine.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/hdl_global_localization'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/hdl_global_localization/srv'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/_SetGlobalMap.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/__pycache__/_QueryGlobalLocalization.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/__pycache__/_SetGlobalMap.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/__pycache__/_SetGlobalLocalizationEngine.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/_QueryGlobalLocalization.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_global_localization/srv/_SetGlobalLocalizationEngine.py
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/hdl_global_localization.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_global_localization/cmake/hdl_global_localization-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_global_localization/cmake/hdl_global_localizationConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_global_localization/cmake/hdl_global_localizationConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_global_localization/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver2/msg/CustomPoint.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver2/msg/CustomMsg.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver2/cmake/livox_ros_driver2-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_ros_driver2
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_ros_driver2/CustomMsg.h
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_ros_driver2/CustomPoint.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver2
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver2/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver2/msg/CustomMsg.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver2/msg/CustomPoint.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_ros_driver2/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver2
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver2/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver2/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver2/msg/livox_ros_driver2-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver2/msg/_package_CustomPoint.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver2/msg/CustomPoint.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver2/msg/_package_CustomMsg.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_ros_driver2/msg/CustomMsg.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver2
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver2/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver2/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver2/msg/CustomMsg.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver2/msg/CustomPoint.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_ros_driver2/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/livox_ros_driver2'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/livox_ros_driver2/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/msg/_CustomPoint.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/msg/__pycache__/_CustomPoint.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/msg/__pycache__/_CustomMsg.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/msg/_CustomMsg.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_ros_driver2/__pycache__/__init__.cpython-38.pyc
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/livox_ros_driver2.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver2/cmake/livox_ros_driver2-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver2/cmake/livox_ros_driver2Config.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver2/cmake/livox_ros_driver2Config-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver2/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/lib/livox_ros_driver2/livox_ros_driver2_node
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_ros_driver2/launch_ROS1
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_laser_simulation/msg/CustomPoint.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_laser_simulation/msg/CustomMsg.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_laser_simulation/cmake/livox_laser_simulation-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_laser_simulation
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_laser_simulation/CustomMsg.h
+-- Up-to-date: /tmp/ws_r104b/install/include/livox_laser_simulation/CustomPoint.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_laser_simulation
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_laser_simulation/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_laser_simulation/msg/CustomMsg.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_laser_simulation/msg/CustomPoint.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/livox_laser_simulation/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_laser_simulation
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_laser_simulation/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_laser_simulation/msg/livox_laser_simulation-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_laser_simulation/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_laser_simulation/msg/_package_CustomPoint.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_laser_simulation/msg/CustomPoint.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_laser_simulation/msg/_package_CustomMsg.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/livox_laser_simulation/msg/CustomMsg.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_laser_simulation
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_laser_simulation/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_laser_simulation/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_laser_simulation/msg/CustomMsg.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_laser_simulation/msg/CustomPoint.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/livox_laser_simulation/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/livox_laser_simulation'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/livox_laser_simulation/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/msg/_CustomPoint.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/msg/__pycache__/_CustomPoint.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/msg/__pycache__/_CustomMsg.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/msg/_CustomMsg.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/livox_laser_simulation/__pycache__/__init__.cpython-38.pyc
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/livox_laser_simulation.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_laser_simulation/cmake/livox_laser_simulation-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_laser_simulation/cmake/livox_laser_simulationConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_laser_simulation/cmake/livox_laser_simulationConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/livox_laser_simulation/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/local_sensing_node.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/local_sensing_node/cmake/local_sensing_nodeConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/local_sensing_node/cmake/local_sensing_nodeConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/local_sensing_node/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/mockamap.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/mockamap/cmake/mockamapConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/mockamap/cmake/mockamapConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/mockamap/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/ndt_omp.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/ndt_omp/cmake/ndt_ompConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/ndt_omp/cmake/ndt_ompConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/ndt_omp/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/lib/libndt_omp.so
+-- Up-to-date: /tmp/ws_r104b/install/include/pclomp
+-- Up-to-date: /tmp/ws_r104b/install/include/pclomp/voxel_grid_covariance_omp_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/pclomp/gicp_omp_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/pclomp/ndt_omp.h
+-- Up-to-date: /tmp/ws_r104b/install/include/pclomp/ndt_omp_impl.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/pclomp/gicp_omp.h
+-- Up-to-date: /tmp/ws_r104b/install/include/pclomp/voxel_grid_covariance_omp.h
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/plan_env.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/plan_env/cmake/plan_envConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/plan_env/cmake/plan_envConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/plan_env/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/path_searching.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/path_searching/cmake/path_searchingConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/path_searching/cmake/path_searchingConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/path_searching/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/bspline_opt.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/bspline_opt/cmake/bspline_optConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/bspline_opt/cmake/bspline_optConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/bspline_opt/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_localization/msg/ScanMatchingStatus.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_localization/cmake/hdl_localization-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_localization
+-- Up-to-date: /tmp/ws_r104b/install/include/hdl_localization/ScanMatchingStatus.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_localization
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_localization/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_localization/msg/ScanMatchingStatus.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/hdl_localization/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_localization
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_localization/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_localization/msg/ScanMatchingStatus.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_localization/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_localization/msg/hdl_localization-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/hdl_localization/msg/_package_ScanMatchingStatus.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_localization
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_localization/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_localization/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_localization/msg/ScanMatchingStatus.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/hdl_localization/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/hdl_localization'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/hdl_localization/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/msg/__pycache__/_ScanMatchingStatus.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/msg/_ScanMatchingStatus.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/hdl_localization/__pycache__/__init__.cpython-38.pyc
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/hdl_localization.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_localization/cmake/hdl_localization-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_localization/cmake/hdl_localizationConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_localization/cmake/hdl_localizationConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/hdl_localization/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/elevation_mapping.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/cmake/elevation_mappingConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/cmake/elevation_mappingConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/lib/elevation_mapping/elevation_mapping
+-- Up-to-date: /tmp/ws_r104b/install/lib/libelevation_mapping_pcl_types.so
+-- Up-to-date: /tmp/ws_r104b/install/lib/libelevation_mapping_library.so
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/ElevationMap.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/input_sources
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/input_sources/Input.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/input_sources/InputSourceManager.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/sensor_processors
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/sensor_processors/StereoSensorProcessor.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/sensor_processors/StructuredLightSensorProcessor.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/sensor_processors/LaserSensorProcessor.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/sensor_processors/PerfectSensorProcessor.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/sensor_processors/SensorProcessorBase.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/RobotMotionMapUpdater.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/WeightedEmpiricalCumulativeDistributionFunction.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/postprocessing
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/postprocessing/PostprocessingWorker.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/postprocessing/PostprocessorPool.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/postprocessing/PostprocessingPipelineFunctor.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/ElevationMapFunctors.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/ElevationMapping.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/ThreadSafeDataWrapper.hpp
+-- Up-to-date: /tmp/ws_r104b/install/include/elevation_mapping/PointXYZRGBConfidenceRatio.hpp
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/velodyne_HDL-32E.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/realsense_ZR300.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/perfect.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/fotonic_g45.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/realsense_d435.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/primesense_carmine_109_short_range_datasheet.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/hokuyo_utm-30lx.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/primesense_carmine_109_short_range_uncalibrated.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/aslam.yaml
+-- Up-to-date: /tmp/ws_r104b/install/share/elevation_mapping/config/sensor_processors/kinect_nguyen_et_al.yaml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/traj_utils.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/traj_utils/cmake/traj_utilsConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/traj_utils/cmake/traj_utilsConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/traj_utils/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/scan_planner/msg/Bspline.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/scan_planner/msg/DataDisp.msg
+-- Up-to-date: /tmp/ws_r104b/install/share/scan_planner/cmake/scan_planner-msg-paths.cmake
+-- Up-to-date: /tmp/ws_r104b/install/include/scan_planner
+-- Up-to-date: /tmp/ws_r104b/install/include/scan_planner/Bspline.h
+-- Up-to-date: /tmp/ws_r104b/install/include/scan_planner/DataDisp.h
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/scan_planner
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/scan_planner/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/scan_planner/msg/Bspline.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/scan_planner/msg/DataDisp.l
+-- Up-to-date: /tmp/ws_r104b/install/share/roseus/ros/scan_planner/manifest.l
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/scan_planner
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/scan_planner/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/scan_planner/msg/scan_planner-msg.asd
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/scan_planner/msg/Bspline.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/scan_planner/msg/_package.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/scan_planner/msg/DataDisp.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/scan_planner/msg/_package_Bspline.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/common-lisp/ros/scan_planner/msg/_package_DataDisp.lisp
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/scan_planner
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/scan_planner/msg
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/scan_planner/msg/_index.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/scan_planner/msg/Bspline.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/scan_planner/msg/DataDisp.js
+-- Up-to-date: /tmp/ws_r104b/install/share/gennodejs/ros/scan_planner/_index.js
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/scan_planner'...
+Listing '/tmp/ws_r104b/devel/lib/python3/dist-packages/scan_planner/msg'...
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/msg
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/msg/_DataDisp.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/msg/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/msg/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/msg/__pycache__/_Bspline.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/msg/__pycache__/_DataDisp.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/msg/_Bspline.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/__init__.py
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/lib/python3/dist-packages/scan_planner/__pycache__/__init__.cpython-38.pyc
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/scan_planner.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/scan_planner/cmake/scan_planner-msg-extras.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/scan_planner/cmake/scan_plannerConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/scan_planner/cmake/scan_plannerConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/scan_planner/package.xml
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_description.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/cmake/lite3_descriptionConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/cmake/lite3_descriptionConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/meshes
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/meshes/shank.STL
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/meshes/torso.STL
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/meshes/hip.STL
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/meshes/thigh.STL
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/urdf
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_description/urdf/Lite3.urdf
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/v8_ndt_odom.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_ndt_odom/cmake/v8_ndt_odomConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_ndt_odom/cmake/v8_ndt_odomConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_ndt_odom/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/lib/v8_ndt_odom/ndt_odom_node
+-- Up-to-date: /tmp/ws_r104b/install/lib/v8_ndt_odom/ndt_score_probe
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/lite3_scan.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/cmake/lite3_scanConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/cmake/lite3_scanConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/package.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/launch/scan_advanced_param_slope.xml
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/launch/70_scan.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/launch/lio_relay_sim.launch
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/scripts
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/scripts/scan_cloud_ground_filter.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/scripts/scan_bt_bridge.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/scripts/__pycache__
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/scripts/__pycache__/scan_arrival_monitor.cpython-313.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/scripts/__pycache__/scan_arrival_monitor.cpython-38.pyc
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/scripts/scan_arrival_monitor.py
+-- Up-to-date: /tmp/ws_r104b/install/share/lite3_scan/scripts/scan_cloud_ground_segment.py
+-- Installing: /tmp/ws_r104b/install/lib/pkgconfig/v8_platform.pc
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_platform/cmake/v8_platformConfig.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_platform/cmake/v8_platformConfig-version.cmake
+-- Up-to-date: /tmp/ws_r104b/install/share/v8_platform/package.xml
+Base path: /tmp/ws_r104b
+Source space: /tmp/ws_r104b/.profiles/x86_sim/src
+Build space: /tmp/ws_r104b/build
+Devel space: /tmp/ws_r104b/devel
+Install space: /tmp/ws_r104b/install
+####
+#### Running command: "make cmake_check_build_system" in "/tmp/ws_r104b/build"
+####
+####
+#### Running command: "make install -j8" in "/tmp/ws_r104b/build"
+####
+WARNING: Target directory /tmp/ws_r104b/devel/lib/python3/dist-packages/navigation_interfaces already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/devel/lib/python3/dist-packages/navigation_interfaces-0.1.0.dist-info already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/devel/lib/python3/dist-packages/robots_capability-0.1.0.dist-info already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/devel/lib/python3/dist-packages/robots_capability already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/devel/lib/python3/dist-packages/trajectory_validation already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/devel/lib/python3/dist-packages/trajectory_validation-0.1.0.dist-info already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/install/lib/python3/dist-packages/navigation_interfaces already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/install/lib/python3/dist-packages/navigation_interfaces-0.1.0.dist-info already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/install/lib/python3/dist-packages/robots_capability-0.1.0.dist-info already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/install/lib/python3/dist-packages/robots_capability already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/install/lib/python3/dist-packages/trajectory_validation already exists. Specify --upgrade to force replacement.
+WARNING: Target directory /tmp/ws_r104b/install/lib/python3/dist-packages/trajectory_validation-0.1.0.dist-info already exists. Specify --upgrade to force replacement.
+[build] python_packages installed: navigation_interfaces, robots_capability, trajectory_validation (devel,install)

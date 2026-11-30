@@ -411,7 +411,7 @@ def prepare_view(result, paths):
     (paths["profile"] / "identity.json").write_text(json.dumps(identity(result), indent=2) + "\n")
 
 
-def build(result, jobs, runner=subprocess.run, clean=False):
+def build(result, jobs, runner=subprocess.run, clean=False, install=False):
     require_noetic()
     if clean:
         clean_owned(result)
@@ -436,8 +436,11 @@ def build(result, jobs, runner=subprocess.run, clean=False):
             jobs = 1
     base = Path(result["workspace"]) if result["target"] == "x86_sim" else paths["profile"]
     command = ["catkin_make", "-C", str(base), "--source", str(paths["source_view"]),
-               "--build", str(paths["build"]), *cmake_args, f"-j{jobs}"]
-    runner(command, check=True)
+               "--build", str(paths["build"]), *cmake_args]
+    runner(command + [f"-j{jobs}"], check=True)
+    if install:
+        # Same cache/args as build; install space is verified by the caller.
+        runner(command + ["install", f"-j{jobs}"], check=True)
     return command
 
 
@@ -450,6 +453,7 @@ def main(argv=None):
     parser.add_argument("--profiles", type=Path, default=repo / "tooling/build/profiles.json")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--clean", action="store_true", help="build only: clean fixed outputs owned by this target")
+    parser.add_argument("--install", action="store_true", help="build only: also run catkin_make install with the same cache/args")
     parser.add_argument("--extra-source", action="append", default=[],
                         help="additional package roots merged into the target view (repeatable)")
     args = parser.parse_args(argv)
@@ -458,6 +462,8 @@ def main(argv=None):
             raise PlanError("jobs must be positive")
         if args.clean and args.action != "build":
             raise PlanError("--clean is only valid with the explicit build action")
+        if args.install and args.action != "build":
+            raise PlanError("--install is only valid with the explicit build action")
         extra = list(args.extra_source)
         if args.target == "x86_sim" and not extra:
             default_extra = repo / "subprojects" / "simulation" / "ws" / "src"
@@ -465,7 +471,7 @@ def main(argv=None):
                 extra.append(str(default_extra))
         result = plan(args.workspace, args.target, args.profiles, extra)
         if args.action == "build":
-            build(result, args.jobs, clean=args.clean)
+            build(result, args.jobs, clean=args.clean, install=args.install)
         else:
             try:
                 check_cache(result)
