@@ -18,7 +18,7 @@
 
 | 文档 | 契约 | 状态 |
 |---|---|---|
-| [task_lifecycle.md](task_lifecycle.md) | TaskRequest/Ack/Feedback/Result、CancelRequest/Ack、StopCommand/Ack、共同身份信封、状态机 | R2 必需 |
+| [task_lifecycle.md](task_lifecycle.md) | TaskRequest/Ack/Feedback/Result、CancelRequest/Ack、共同身份信封、状态机（StopCommand/Ack 属 Safety，见 OPN-02） | R2 必需 |
 | [planning_contracts.md](planning_contracts.md) | GlobalRoute、WaypointStream、LocalTrajectory、MotionRequest | R2 必需（GlobalRoute/Stream/Trajectory）；MotionRequest 由 R2-02 接线 |
 | [terrain_traversability.md](terrain_traversability.md) | TerrainObservation、TraversabilityAssessment | R3 必需；OPN-03/OPN-02 边界 |
 | [type_and_compatibility.md](type_and_compatibility.md) | TypeRegistry、type_id/schema hash、ROS MD5 映射、旧 wire 单向适配与退出条件 | R1-02 必需 |
@@ -29,7 +29,7 @@
 
 | 字段 | 生成者 | 作用域 | 必填 | 校验职责 |
 |---|---|---|---|---|
-| `request_id` | 请求方 | 全局唯一请求 | 是 | 请求方生成；服务端拒绝重复未决请求 |
+| `request_id` | 请求方 | 全局唯一请求 | 是 | 请求方生成；未决重复返回同一 ACK，不重复执行 |
 | `mission_id` | 控制台/BT | 任务链/会话 | 任务类必填 | BT 维护；跨 mission 的 seq 拒绝 |
 | `task_id` | 请求方/BT | mission 内唯一 | 是 | BT/执行器校验；重复未决拒绝 |
 | `goal_seq` | 请求方/BT | mission 内单调 | 目标类必填 | 旧 seq/倒退/跨 mission 拒绝 |

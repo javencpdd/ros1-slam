@@ -76,7 +76,7 @@ Route 与 WaypointStream 是 GlobalReference 的两个语义分型；Trajectory 
 | `kind` | 是 | `twist|trajectory_ref` |
 | `twist` 或 `trajectory_ref` | 按 kind | 候选速度/轨迹引用 |
 | `validity` | 是 | 租约/时效 |
-| `stop_capability` | 是 | 生产者声明的停止能力（与 manifest 一致） |
+| `stop_capability` | 是 | `service_stop|process_group_signal|none`；必须与 Assembly/`manifest.v3` 的 `ownership.stop` 一致 |
 
 MotionRequest 只是候选；**不直接发最终命令**。最终许可/停止由 Safety 契约（OPN-02）决定。
 

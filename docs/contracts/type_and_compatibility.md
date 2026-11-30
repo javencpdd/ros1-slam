@@ -36,13 +36,25 @@
 
 注册表是**清单**，不是运行时权威；运行时仍以消息内 `type_id/schema_version` 与身份字段校验。
 
-## 3. 旧 wire 映射（单向适配）
+## 3. 生产者/消费者（类型与适配）
+
+| 类型/适配 | 生产者 | 消费者 |
+|---|---|---|
+| TaskRequest/Ack/Result、Cancel | Console/算法/BT | BT/Platform/Console |
+| GlobalRoute/WaypointStream/LocalTrajectory | 全局/局部规划 | BT/局部/Safety |
+| TerrainObservation/TraversabilityAssessment | 感知/地形/评估 | 规划/Safety/CAP 离线 |
+| SupportMap/MapDelta/ViewRef | Maps | 规划/平台/显示 |
+| 旧 wire 适配器 | 平台侧（单向） | 新消费者 |
+| TypeRegistry | Interfaces/构建入口 | 所有消费者/校验 |
+
+## 4. 旧 wire 映射（单向适配）
 
 | 旧入口（现状） | 新契约 | 适配方向 | 范围/退出 |
 |---|---|---|---|
-| `/v8/bt/goal`（geometry_msgs/PoseStamped 或旧任务串） | TaskRequest(navigate) | 旧→新，只读 | R2 期间兼容；R5-01 后按 R5-02 退役审查 |
+| `/v8/bt/goal`（geometry_msgs/PoseStamped，无身份） | TaskRequest(navigate) | 旧→新，只读；缺身份标注有损 | R2 期间兼容；R5-01 后按 R5-02 退役审查 |
+| `/v8/bt/goal_task`、`/v8/bt/goal_meta`（latched） | TaskRequest 扩展 | 旧→新，只读 | 保留原始时间戳；不与 goal 双权威 |
+| `/v8/bt/goal_policy`、`/v8/bt/goal_mission`（std_msgs/String） | TaskRequest 扩展 | 旧→新，只读 | 解析失败明确拒绝 |
 | `/v8/bt/cancel`（std_msgs/String） | CancelRequest | 旧→新，只读 | 同上；外来 seq 不误停 |
-| `/v8/bt/goal_mission`、`/v8/bt/goal_policy` | TaskRequest 扩展 | 旧→新，只读 | 按实际消费者；未知语义拒绝 |
 | `/v8/local/cancel`、`/v8/local/cancel_ack` | CancelRequest/CancelAck | 旧→新，只读 | 保留 provenance；不双写 |
 | `task.v1.json` | TaskRequest | 旧→新 | 缺身份字段 → `E_COMPAT_IDENTITY` |
 | `route_contract.py` v1 | GlobalRoute | 补 route_id/revision/identity | 旧字段保留；新字段 R2 必需 |
@@ -54,7 +66,7 @@
 - 同一任务不得同时由旧/新两个权威执行（禁止双写者）；适配器必须带 `compat_source` 与原始时间戳。
 - 缺身份/无法无歧义映射 → `E_COMPAT_IDENTITY`/`E_COMPAT_AMBIGUOUS`，不猜。
 
-## 4. 地图/视图身份（与 OPN-03 对齐）
+## 5. 地图/视图身份（与 OPN-03 对齐）
 
 | 身份 | 字段 | 说明 |
 |---|---|---|
@@ -67,7 +79,7 @@
 - **不得用一个 SHA 字段混指**文件字节/逻辑内容/原始采集证据；URI 用相对资产根或稳定逻辑 ID。
 - MapDelta：`base_version/delta_id/source sha/ops`；消费端确认兼容或显式失效/重规划/停止；不静默切 latest。
 
-## 5. 错误码（最小集）
+## 6. 错误码（最小集）
 
 | 错误码 | 触发 |
 |---|---|
@@ -80,7 +92,7 @@
 | `E_DUAL_WRITER` | 同一边/任务出现第二权威写者 |
 | `E_MAP_IDENTITY` | map/view/asset 身份混用或不匹配 |
 
-## 6. 正控/负控（R1-02 至少）
+## 7. 正控/负控（R1-02 至少）
 
 正控：
 - 合法 TaskRequest/GlobalRoute 通过 type_id/schema hash/ROS MD5 校验。
@@ -94,7 +106,7 @@
 - 双写者 → `E_DUAL_WRITER`；适配器反向写旧 wire → 拒绝。
 - 一个 SHA 混指三类身份、Support 不连通硬合并、静默切 latest → 拒绝。
 
-## 7. 实施与退出
+## 8. 实施与退出
 
 - **R1-02**：建 `navigation/interfaces/` 纯 schema 包与轻量 `type_registry.json`；先落 R2 必需类型；选 local planner 或 map service 一个真实消费者贯通独立 install；旧入口薄转发。
 - **R2～R4**：按消费者迁移；旧适配器保留只读；每次新构建/配置/样本按 OPN09-09 在本阶段核验实载身份。
