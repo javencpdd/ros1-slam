@@ -4,7 +4,20 @@ from typing import Dict, Tuple
 
 from .models import Plan, Scenario, Suite
 
-REPO_ROOT = Path(__file__).resolve().parents[5]
+def _find_repo_root(start=None, cwd=None):
+    """Locate the repo even when this package is installed outside ws/src."""
+    start = Path(start or __file__).resolve()
+    for parent in (start, *start.parents):
+        if (parent / 'ws/src').is_dir() and (parent / 'note').is_dir():
+            return parent
+    here = Path(cwd or Path.cwd()).resolve()
+    for parent in (here, *here.parents):
+        if (parent / 'ws/src').is_dir():
+            return parent
+    return here
+
+
+REPO_ROOT = _find_repo_root()
 
 _PY = ('python3', '-m', 'unittest')
 _NAV_PY = (
@@ -215,6 +228,13 @@ SUITES: Tuple[Suite, ...] = (
           'scripts/build',
           _PY + ('test_target_workspace',),
           ()),
+    Suite('integration.framework', 'integration',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_framework',),
+          (), expected_rc=1, known_red=True,
+          description='31 tests: 2 FAIL/5 ERROR from the same fixture gap '
+                      '(package_index.json lacks run_start_relay.py); '
+                      'reproduced at b04bb072; R2-01 to fix'),
     Suite('integration.gate_chain', 'integration',
           'scripts/verify',
           ('bash', 'run_gate_chain.sh'),
@@ -273,7 +293,7 @@ PLANS: Tuple[Plan, ...] = (
         'integration.interfaces', 'integration.capability',
         'integration.trajectory_validation', 'integration.contracts',
         'integration.build_entrypoints', 'integration.target_workspace',
-        'integration.gate_chain')),
+        'integration.framework', 'integration.gate_chain')),
     Plan('perception', 'Perception', (
         'perception.object_tracker',), subplan=True),
     Plan('terrain', 'Terrain', ('terrain.observer',), subplan=True),

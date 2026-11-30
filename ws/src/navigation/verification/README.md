@@ -19,7 +19,7 @@ python3 -m verification run local_planning --only local.execution_known_red
 
 ## 目录
 
-- `verification/catalog.py`：12 个方案、48 个套件与 3 个场景（host_quick/host_full/explicit）的唯一编目。
+- `verification/catalog.py`：12 个方案、49 个套件与 3 个场景（host_quick/host_full/explicit）的唯一编目。
 - `verification/criteria.py`：每个套件的判据（原 rc、known_red、E0/E1 证据域）。
 - `verification/spec.py`：把方案＋场景固化成 RunSpec（suite 集、criteria 集、超时、spec_id）。
 - `verification/runner.py`：按 RunSpec 本机执行并记录 rc/输出/耗时；不改测试文件。
@@ -30,8 +30,8 @@ python3 -m verification run local_planning --only local.execution_known_red
 
 ## 边界
 
-本包不定义新判据、不放宽原判据、不把 FAIL/NOT_RUN 记成 PASS。三处 `known_red` 均保留原红：
+本包不定义新判据、不放宽原判据、不把 FAIL/NOT_RUN 记成 PASS。四处 `known_red` 均保留原红：
 `local.execution_known_red` 为原 6 FAIL/3 ERROR；`local.pose_mux` 为登记的 234 项基线的第 7 个失败；
-`navigation.bt_swap` 为 `package_index.json` 缺 `run_start_relay.py` 的既有 fixture 缺口（R2-01 对齐）。
+`navigation.bt_swap` 与 `integration.framework` 为 `package_index.json` 缺 `run_start_relay.py` 的既有 fixture 缺口（R2-01 对齐）。
 `known_red` 只作标注，汇总仍判 FAIL。E1/E2 实跑仍需容器；R1-05 只交付入口与编目，
 容器全量执行属后续环境证据。

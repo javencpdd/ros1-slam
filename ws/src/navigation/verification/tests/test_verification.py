@@ -30,13 +30,24 @@ class CatalogTest(unittest.TestCase):
     def test_suite_ids_unique(self):
         ids = [s.suite_id for s in catalog.SUITES]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 48)
+        self.assertEqual(len(ids), 49)
 
     def test_known_reds_are_registered(self):
         reds = {s.suite_id for s in catalog.SUITES if s.known_red}
         self.assertEqual(reds, {
             'local.execution_known_red', 'local.pose_mux',
-            'navigation.bt_swap'})
+            'navigation.bt_swap', 'integration.framework'})
+
+    def test_repo_root_survives_shallow_install(self):
+        self.assertEqual(catalog._find_repo_root(), catalog.REPO_ROOT)
+        self.assertEqual(
+            catalog._find_repo_root(
+                start='/tmp/site/verification/catalog.py', cwd=str(PKG)),
+            catalog.REPO_ROOT)
+        self.assertEqual(
+            catalog._find_repo_root(
+                start='/tmp/site/verification/catalog.py', cwd='/tmp'),
+            Path('/tmp'))
 
     def test_container_suites_are_declared(self):
         container = {s.suite_id for s in catalog.SUITES

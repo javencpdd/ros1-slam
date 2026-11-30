@@ -1,17 +1,21 @@
 {
   "counts": {
-    "FAIL": 0,
+    "FAIL": 1,
     "INVALID": 0,
     "NOT_RUN": 1,
     "PASS": 6,
-    "actual": 7,
-    "expected": 7
+    "actual": 8,
+    "expected": 8
   },
   "duplicates": [],
   "extra": [],
-  "failures": [],
+  "failures": [
+    "integration.framework"
+  ],
   "invalid": [],
-  "known_red": [],
+  "known_red": [
+    "integration.framework"
+  ],
   "missing": [],
   "not_run": [
     "integration.gate_chain"
@@ -19,7 +23,8 @@
   "plan_id": "integration",
   "quick": false,
   "reasons": [
-    "not run: integration.gate_chain"
+    "failed suites: integration.framework",
+    "known red: integration.framework"
   ],
   "records": [
     {
@@ -34,13 +39,13 @@
         "test_*.py"
       ],
       "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/navigation/interfaces/tests",
-      "duration_s": 0.1,
+      "duration_s": 0.116,
       "expected_rc": 0,
       "known_red": false,
       "rc": 0,
       "reason": "",
       "status": "PASS",
-      "stderr_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.005s\n\nOK\n",
+      "stderr_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.006s\n\nOK\n",
       "stdout_tail": "",
       "suite_id": "integration.interfaces"
     },
@@ -52,7 +57,7 @@
         "test_capability"
       ],
       "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/navigation/robots/capability/tests",
-      "duration_s": 0.094,
+      "duration_s": 0.1,
       "expected_rc": 0,
       "known_red": false,
       "rc": 0,
@@ -70,7 +75,7 @@
         "test_kinematics"
       ],
       "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/navigation/algorithms/common/trajectory_validation/tests",
-      "duration_s": 0.098,
+      "duration_s": 0.104,
       "expected_rc": 0,
       "known_red": false,
       "rc": 0,
@@ -90,13 +95,13 @@
         "test_manifest_v3"
       ],
       "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/contracts",
-      "duration_s": 0.351,
+      "duration_s": 0.377,
       "expected_rc": 0,
       "known_red": false,
       "rc": 0,
       "reason": "",
       "status": "PASS",
-      "stderr_tail": "................................\n----------------------------------------------------------------------\nRan 32 tests in 0.255s\n\nOK\n",
+      "stderr_tail": "................................\n----------------------------------------------------------------------\nRan 32 tests in 0.273s\n\nOK\n",
       "stdout_tail": "",
       "suite_id": "integration.contracts"
     },
@@ -108,13 +113,13 @@
         "test_build_entrypoints"
       ],
       "cwd": "/home/jack/ysc-code/ros1-slam/docker",
-      "duration_s": 1.351,
+      "duration_s": 1.423,
       "expected_rc": 0,
       "known_red": false,
       "rc": 0,
       "reason": "",
       "status": "PASS",
-      "stderr_tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 1.256s\n\nOK\n",
+      "stderr_tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 1.316s\n\nOK\n",
       "stdout_tail": "",
       "suite_id": "integration.build_entrypoints"
     },
@@ -126,15 +131,33 @@
         "test_target_workspace"
       ],
       "cwd": "/home/jack/ysc-code/ros1-slam/scripts/build",
-      "duration_s": 0.325,
+      "duration_s": 0.348,
       "expected_rc": 0,
       "known_red": false,
       "rc": 0,
       "reason": "",
       "status": "PASS",
-      "stderr_tail": "..............................\n----------------------------------------------------------------------\nRan 30 tests in 0.179s\n\nOK\n",
+      "stderr_tail": "..............................\n----------------------------------------------------------------------\nRan 30 tests in 0.176s\n\nOK\n",
       "stdout_tail": "",
       "suite_id": "integration.target_workspace"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_framework"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests",
+      "duration_s": 1.265,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 1,
+      "reason": "31 tests: 2 FAIL/5 ERROR from the same fixture gap (package_index.json lacks run_start_relay.py); reproduced at b04bb072; R2-01 to fix",
+      "status": "FAIL",
+      "stderr_tail": "--------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests/test_framework.py\", line 440, in test_package_index_rejects_unknowns\n    launch_mod.check_components(catalog, index)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/launch.py\", line 86, in check_components\n    raise FrameworkError('E_LAUNCH_TYPE',\n                         '%s: %s/%s not in index'\n                         % (cid, package, spec['type']))\nconfig.FrameworkError: E_LAUNCH_TYPE: v8.fw.start_relay: v8_platform/run_start_relay.py not in index\n\n======================================================================\nERROR: test_plugin_launch_spec_and_render (test_framework.FrameworkTests.test_plugin_launch_spec_and_render)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests/test_framework.py\", line 373, in test_plugin_launch_spec_and_render\n    launch_mod.check_components(catalog, index)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/launch.py\", line 86, in check_components\n    raise FrameworkError('E_LAUNCH_TYPE',\n                         '%s: %s/%s not in index'\n                         % (cid, package, spec['type']))\nconfig.FrameworkError: E_LAUNCH_TYPE: v8.fw.start_relay: v8_platform/run_start_relay.py not in index\n\n======================================================================\nFAIL: test_cli_check_and_plan (test_framework.FrameworkTests.test_cli_check_and_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests/test_framework.py\", line 477, in test_cli_check_and_plan\n    self.assertEqual(cli.main(['check', str(MANIFESTS), str(G3D),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                              '--package-index', str(INDEX)]), 0)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 0\n\n======================================================================\nFAIL: test_package_index_covers_all_manifests (test_framework.FrameworkTests.test_package_index_covers_all_manifests)\n\u7d22\u5f15\u5fc5\u987b\u8986\u76d6**\u5168\u90e8** manifest \u7684\u5f15\u7528\uff0c\u800c\u4e0d\u53ea\u662f\u67d0\u4e00\u5f20\u56fe\u7528\u5230\u7684\u7ec4\u4ef6\u3002\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests/test_framework.py\", line 430, in test_package_index_covers_all_manifests\n    report = launch_mod.check_components(catalog, index)\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/launch.py\", line 86, in check_components\n    raise FrameworkError('E_LAUNCH_TYPE',\n                         '%s: %s/%s not in index'\n                         % (cid, package, spec['type']))\nconfig.FrameworkError: E_LAUNCH_TYPE: v8.fw.start_relay: v8_platform/run_start_relay.py not in index\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests/test_framework.py\", line 432, in test_package_index_covers_all_manifests\n    self.fail('%s \u2014\u2014 fixtures/package_index.json \u662f\u624b\u5de5\u5feb\u7167\uff08\u65e0\u751f\u4ea7\u8005\uff09\uff0c'\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              '\u65b0\u589e\u6216\u6539\u540d\u5165\u53e3\u65f6\u5fc5\u987b\u540c\u6b65\u8be5\u6587\u4ef6' % exc)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: E_LAUNCH_TYPE: v8.fw.start_relay: v8_platform/run_start_relay.py not in index \u2014\u2014 fixtures/package_index.json \u662f\u624b\u5de5\u5feb\u7167\uff08\u65e0\u751f\u4ea7\u8005\uff09\uff0c\u65b0\u589e\u6216\u6539\u540d\u5165\u53e3\u65f6\u5fc5\u987b\u540c\u6b65\u8be5\u6587\u4ef6\n\n----------------------------------------------------------------------\nRan 31 tests in 1.075s\n\nFAILED (failures=2, errors=5)\n",
+      "stdout_tail": "",
+      "suite_id": "integration.framework"
     },
     {
       "command": [
@@ -161,6 +184,7 @@
       "criteria:integration.contracts",
       "criteria:integration.build_entrypoints",
       "criteria:integration.target_workspace",
+      "criteria:integration.framework",
       "criteria:integration.gate_chain"
     ],
     "environment": "host",
@@ -168,7 +192,7 @@
     "scenario_id": "host_full",
     "scenario_title": "Host full (E0, known red included)",
     "selection": "full",
-    "spec_id": "integration:host_full:c9f291dbfee5",
+    "spec_id": "integration:host_full:e1a594f73267",
     "suite_ids": [
       "integration.interfaces",
       "integration.capability",
@@ -176,10 +200,11 @@
       "integration.contracts",
       "integration.build_entrypoints",
       "integration.target_workspace",
+      "integration.framework",
       "integration.gate_chain"
     ],
     "timeout_s": 600.0
   },
   "title": "Integration",
-  "verdict": "INVALID"
+  "verdict": "FAIL"
 }
