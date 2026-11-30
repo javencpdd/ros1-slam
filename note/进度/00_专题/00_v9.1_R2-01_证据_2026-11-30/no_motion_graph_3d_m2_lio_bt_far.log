@@ -1,13 +1,14 @@
-[smoke] roscore pid=11388; init rospy
+[smoke] roscore pid=19946; init rospy
 [smoke] rospy ready
-[smoke] ready={'lio_gate': True, 'loc': True, 'map': True, 'perception': True, 'start_relay': True, 'bt': True, 'path_goal': True, 'local': True, 'mux3d': True}
-[smoke] nodes=9 topics=28
+[smoke] ready={'global': True, 'lio_gate': True, 'loc': True, 'map': True, 'perception': True, 'start_relay': True, 'bt': True, 'path_goal': True, 'local': True, 'mux3d': True}
+[smoke] nodes=10 topics=56
 [smoke] command_ports=[('/v8/local/cmd_vel_3d', True), ('/cmd_vel', True)]
-[smoke] nonzero=0 zero_hold=103 config_match={}; stopping
+[smoke] nonzero=0 zero_hold=85 config_match={}; stopping
 {
  "ok": true,
- "digest": "2025416677c741901d5c32638fc44b50d4937d09fa6178917e6d1328a1422fe3",
+ "digest": "cc555c52ce8c638d7a0b7fb9f7d525dfb350058789ae6888bd00bfb52877b233",
  "ready": {
+  "global": true,
   "lio_gate": true,
   "loc": true,
   "map": true,

@@ -33,14 +33,16 @@
  "goal_published": false,
  "motion_topics": {
   "/cmd_vel": {
-   "frames": 77,
+   "frames": 64,
    "nonzero": 0
   },
   "/v8/local/cmd_vel_3d": {
-   "frames": 35,
+   "frames": 28,
    "nonzero": 0
   }
  },
+ "plan_instances": 10,
+ "started": 10,
  "ready": {
   "lio_gate": true,
   "loc": true,
@@ -67,13 +69,12 @@
  },
  "command_errors": {},
  "nodes": [
-  "/r201_no_motion_10239_1796038041287",
+  "/r201_no_motion_21222_1796038669590",
   "/rosout",
   "/v8/3d/global/v8_support_planner_topic",
   "/v8/3d/lio_gate/lio_gate",
   "/v8/3d/loc/v8_localization_source",
   "/v8/3d/map/v8_map_file",
-  "/v8/3d/path_goal/path_goal3d",
   "/v8/3d/perception/dynamic_obstacles",
   "/v8/3d/start_relay/start_relay",
   "/v8/bt/bt_console"
@@ -128,10 +129,6 @@
    "std_msgs/String"
   ],
   [
-   "/v8/3d/path_goal/status",
-   "std_msgs/String"
-  ],
-  [
    "/v8/3d/perception/status",
    "std_msgs/String"
   ],
@@ -161,18 +158,6 @@
   ],
   [
    "/v8/local/cancel",
-   "std_msgs/String"
-  ],
-  [
-   "/v8/local/goal",
-   "geometry_msgs/PoseStamped"
-  ],
-  [
-   "/v8/local/goal_meta",
-   "std_msgs/String"
-  ],
-  [
-   "/v8/local/goal_task",
    "std_msgs/String"
   ],
   [
@@ -251,9 +236,6 @@
   "/v8/3d/local/local/pose_topic": "/v8/local/pose",
   "/v8/3d/local/local/status_topic": "/v8/local/status",
   "/v8/3d/local/local/trajectory_topic": "/v8/local/trajectory",
-  "/v8/3d/path_goal/path_goal3d/goal_topic": "/v8/local/goal",
-  "/v8/3d/path_goal/path_goal3d/path_topic": "/v8/3d/global/path",
-  "/v8/3d/path_goal/path_goal3d/status_topic": "/v8/3d/path_goal/status",
   "/v8/bt/bt_console/cancel_ack_topic": "/v8/local/cancel_ack",
   "/v8/bt/bt_console/cancel_input_topic": "/v8/bt/cancel",
   "/v8/bt/bt_console/cancel_topic": "/v8/local/cancel",
@@ -270,7 +252,7 @@
  },
  "config_params": {},
  "motion_commands": 0,
- "zero_hold_frames": 108,
+ "zero_hold_frames": 88,
  "topics_after": [
   [
    "/Odometry_gated",

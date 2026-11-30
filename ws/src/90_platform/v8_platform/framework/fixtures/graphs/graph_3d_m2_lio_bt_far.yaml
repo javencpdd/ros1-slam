@@ -56,7 +56,7 @@ instances:
     # 因此下面这些话题既是 manifest 端口缺省值、也是 far_stack.launch 的 arg 实参，
     # 且必须与 bt.planner_goal_topic / bt.path_topic 逐字相同——否则 check 仍绿而链路断开。
     component: v8.fw.global_far
-    namespace: /v8/3d/global
+    # include 不吃 namespace（ROS include 无 ns 参数）；端口话题均为绝对名。
     params:
       cloud_topic: /rslidar_points
       start_topic: /v8/local/pose

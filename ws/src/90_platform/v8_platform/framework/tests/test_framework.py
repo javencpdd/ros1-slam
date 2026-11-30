@@ -149,6 +149,20 @@ class FrameworkTests(unittest.TestCase):
         changed['instances']['mux']['params']['default_priority'] = 'task'
         self.assertNotEqual(one, graph_mod.check(changed, catalog)['digest'])
 
+    def test_include_namespace_rejected_at_check(self):
+        catalog, value = load_pair(G3D)
+        value = copy.deepcopy(value)
+        for rec in value['instances'].values():
+            launch = catalog['components'][rec['component']]['launch']
+            if launch['kind'] == 'include':
+                rec['namespace'] = '/v8/3d/global'
+                break
+        else:
+            self.skipTest('no include component in graph')
+        with self.assertRaises(config.FrameworkError) as caught:
+            graph_mod.check(value, catalog)
+        self.assertEqual(caught.exception.code, 'E_GRAPH_INCLUDE_NAMESPACE')
+
     def test_missing_required_input_rejected(self):
         catalog, value = load_pair(G2D)
         value['external'] = [item for item in value['external']

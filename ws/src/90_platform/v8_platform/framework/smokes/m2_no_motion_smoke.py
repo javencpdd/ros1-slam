@@ -65,9 +65,23 @@ def main():
     # 可执行文件交互失败；实载只认 ws/src 源码根，运行库仍由 PYTHONPATH/
     # LD_LIBRARY_PATH 从 devel 提供。
     ws_src = Path('/opt/ros1-slam/ws/src')
+    far_overlay = Path('/opt/ros1-slam/tooling/far_overlay')
     if ws_src.is_dir():
-        os.environ['ROS_PACKAGE_PATH'] = '%s:/opt/ros/noetic/share' % ws_src
-        os.environ['CMAKE_PREFIX_PATH'] = '/opt/ros/noetic'
+        paths = [str(ws_src)]
+        prefixes = ['/opt/ros/noetic']
+        if (far_overlay / 'devel').is_dir():
+            paths.append(str(far_overlay / 'src'))
+            prefixes.insert(0, str(far_overlay / 'devel'))
+            for key, value in (
+                    ('LD_LIBRARY_PATH', far_overlay / 'devel/lib'),
+                    ('PYTHONPATH',
+                     far_overlay / 'devel/lib/python3/dist-packages')):
+                if value.is_dir():
+                    os.environ[key] = str(value) + (
+                        ':' + os.environ[key] if os.environ.get(key) else '')
+        paths.append('/opt/ros/noetic/share')
+        os.environ['ROS_PACKAGE_PATH'] = ':'.join(paths)
+        os.environ['CMAKE_PREFIX_PATH'] = ':'.join(prefixes)
     for path in ('/tmp/r201_ros', '/tmp/r201_logs'):
         Path(path).mkdir(exist_ok=True)
 
@@ -120,6 +134,8 @@ def main():
             if all(r.ready() for r in runners.values()):
                 break
             time.sleep(.2)
+        result['plan_instances'] = len(plan['instances'])
+        result['started'] = len(runners)
         result['ready'] = {iid: r.ready() for iid, r in runners.items()}
         result['alive'] = {iid: r.is_alive() for iid, r in runners.items()}
         result['command_errors'] = errors
@@ -235,6 +251,8 @@ def main():
         result['processes_after_stop'] = leftover
         result['ok'] = (result.get('safety', {}).get('ok') is True
                         and not result.get('error')
+                        and not result.get('command_errors')
+                        and result.get('started') == result.get('plan_instances')
                         and all(result.get('ready', {}).values())
                         and result.get('command_ports')
                         and all(p['match'] for p in result['command_ports'])

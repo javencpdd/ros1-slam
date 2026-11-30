@@ -57,6 +57,10 @@ def resolve(graph, catalog):
                 raise FrameworkError('E_GRAPH_MAP_DIMENSION',
                                      '%s.%s: %s with dimensions=%s'
                                      % (iid, port['name'], port['schema'], comp['dimensions']))
+        if comp.get('launch', {}).get('kind') == 'include' and rec.get('namespace'):
+            raise FrameworkError(
+                'E_GRAPH_INCLUDE_NAMESPACE',
+                '%s: include cannot take a namespace' % iid)
         instances[iid] = dict(rec)
     edges = []
     for edge in graph['edges']:
