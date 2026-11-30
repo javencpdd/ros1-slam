@@ -89,21 +89,27 @@ class StopController:
         return record.snapshot()
 
     def confirm_stopped(self, stop_seq: int, evidence_kind: str, at: float,
-                        reason: str = '', now: Optional[float] = None) -> StopStatus:
-        """B6：停稳证据必须发生在请求之后，且不得来自未来。"""
+                        *, now: float, reason: str = '') -> StopStatus:
+        """B6：停稳证据必须晚于请求，且不得晚于调用方提供的当前单调时刻。"""
         if evidence_kind not in EVIDENCE_KINDS:
             raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
                                     'stopped requires independent evidence, got %r' % (evidence_kind,))
         stamp = finite(at, 'evidence.at')
+        current = finite(now, 'now')
         record = self._require(stop_seq, 'suppressed')
         self._same_generation(record)
+        if current < record.request_wall:
+            raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
+                                    'now %.3f predates stop request %.3f'
+                                    % (current, record.request_wall))
         if stamp < record.request_wall:
             raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
                                     'evidence at %.3f predates stop request %.3f'
                                     % (stamp, record.request_wall))
-        if now is not None and stamp > float(now) + 1.0:
+        if stamp > current:
             raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
-                                    'evidence at %.3f is in the future' % stamp)
+                                    'evidence at %.3f is in the future of now %.3f'
+                                    % (stamp, current))
         record.stage = 'stopped'
         record.evidence_kind = evidence_kind
         record.evidence_at = stamp

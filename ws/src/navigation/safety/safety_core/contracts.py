@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 TYPE_MOTION_REQUEST = 'v9.motion_request/1'
 TYPE_HEALTH = 'v9.health/1'
 TYPE_MOTION_PERMIT = 'v9.motion_permit/1'
+TYPE_PERMIT_REQUEST = 'v9.permit_request/1'
 TYPE_STOP_REQUEST = 'v9.stop_request/1'
 TYPE_STOP_STATUS = 'v9.stop_status/1'
 TYPE_AUTHORIZED_MOTION = 'v9.authorized_motion/1'
@@ -478,8 +479,8 @@ def parse(text: str) -> Any:
     return table[type_id].from_dict(value)
 
 
-__all__ = ['TYPE_MOTION_REQUEST', 'TYPE_HEALTH', 'TYPE_MOTION_PERMIT', 'TYPE_STOP_REQUEST',
-           'TYPE_STOP_STATUS', 'TYPE_AUTHORIZED_MOTION', 'FROZEN_MAX_LINEAR_MPS',
+__all__ = ['TYPE_MOTION_REQUEST', 'TYPE_HEALTH', 'TYPE_MOTION_PERMIT', 'TYPE_PERMIT_REQUEST',
+           'TYPE_STOP_REQUEST', 'TYPE_STOP_STATUS', 'TYPE_AUTHORIZED_MOTION', 'FROZEN_MAX_LINEAR_MPS',
            'FROZEN_MAX_ANGULAR_RPS', 'DEFAULT_PERMIT_TTL_S', 'SOURCE_STATES', 'STOP_SCOPES',
            'STOP_ORIGINS', 'STOP_STAGES', 'CAP_SOURCES', 'ContractViolation', 'finite',
            'Identity', 'Twist', 'MotionRequest', 'Health', 'MotionPermit', 'StopRequest',

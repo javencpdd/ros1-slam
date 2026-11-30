@@ -17,6 +17,7 @@ SCHEMAS = {'manifest': 'manifest.v3.json', 'robot': 'robot.v1.json',
            'motion_request': 'motion_request.v1.json',
            'health': 'health.v1.json',
            'motion_permit': 'motion_permit.v1.json',
+           'permit_request': 'permit_request.v1.json',
            'stop_request': 'stop_request.v1.json',
            'stop_status': 'stop_status.v1.json',
            'authorized_motion': 'authorized_motion.v1.json'}

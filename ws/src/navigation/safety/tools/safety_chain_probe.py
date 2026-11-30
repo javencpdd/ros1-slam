@@ -4,7 +4,8 @@
 场景：
   hold    —— 未 enable：发候选后 1 s 内 /cmd_vel 必须全程为零；
   track   —— 已 enable：先申请许可再发候选，必须出现非零，且在许可窗内；
-  stop    —— 在 track 基础上发停止请求，必须回到零速并收到 stop_suppressed 状态。
+  stop    —— 在 track 基础上发停止请求，必须回到零速并收到 stop_suppressed 状态；
+  oversize/permit_schema —— 超长候选与非法许可请求必须被拒且不产生运动。
 
 输出 JSON：{"scenario":..., "verdict": "PASS|FAIL|INVALID", "samples":..., "statuses":[...]}
 rc：0 PASS / 1 FAIL / 9 INVALID（节点缺席或超时）
@@ -94,6 +95,36 @@ class Probe:
                               else 'oversize payload accepted or status missing',
                     'payload_bytes': len(big.encode('utf-8')),
                     'statuses_tail': self.statuses[-3:]}
+        if scenario == 'permit_schema':
+            seq = int(time.monotonic() * 1000) % 100000
+            unknown_field = json.dumps({
+                'type_id': 'v9.permit_request/1', 'schema_version': 1, 'seq': seq,
+                'sources': ['navigation'], 'capabilities': ['planar_twist'],
+                'unexpected': True})
+            missing_seq = json.dumps({
+                'type_id': 'v9.permit_request/1', 'schema_version': 1,
+                'sources': ['navigation'], 'capabilities': ['planar_twist']})
+            self.permit_pub.publish(String(data=unknown_field))
+            rospy.sleep(0.25)
+            self.permit_pub.publish(String(data=missing_seq))
+            rospy.sleep(0.25)
+            for n in range(6):
+                self.cand_pub.publish(String(data=motion_request(seq=n + 1)))
+                rospy.sleep(0.1)
+            rospy.sleep(0.4)
+            unknown_rejected = any('permit_reject:E_SCHEMA_UNKNOWN_FIELD' in item
+                                   for item in self.statuses)
+            seq_rejected = any('permit_reject:E_SCHEMA_REQUIRED' in item
+                               for item in self.statuses)
+            moved = self.nonzero()
+            verdict = 'PASS' if (unknown_rejected and seq_rejected and not moved) else 'FAIL'
+            return {'scenario': scenario, 'verdict': verdict,
+                    'reason': 'permit_request strict schema rejected' if verdict == 'PASS'
+                              else 'permit_request schema gap or unauthorized motion',
+                    'unknown_field_rejected': unknown_rejected,
+                    'missing_seq_rejected': seq_rejected,
+                    'nonzero_samples': len(moved),
+                    'statuses_tail': self.statuses[-6:]}
         base = int(time.monotonic() * 1000) % 100000
         if scenario == 'hold':
             for seq in range(base + 1, base + 6):
@@ -106,7 +137,8 @@ class Probe:
                     'reason': 'no nonzero cmd while disarmed' if not bad else 'nonzero while disarmed',
                     'nonzero_samples': len(bad), 'samples': len(self.samples)}
         self.permit_pub.publish(String(data=json.dumps(
-            {'sources': ['navigation'], 'capabilities': ['planar_twist'],
+            {'type_id': 'v9.permit_request/1', 'schema_version': 1,
+             'sources': ['navigation'], 'capabilities': ['planar_twist'],
              'seq': int(time.monotonic() * 1000) % 100000})))
         rospy.sleep(0.2)
         count = 6 if scenario == 'stop' else 15

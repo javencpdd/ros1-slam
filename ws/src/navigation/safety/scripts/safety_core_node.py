@@ -45,6 +45,7 @@ TYPE_TO_KIND = {
     contracts.TYPE_MOTION_REQUEST: 'motion_request',
     contracts.TYPE_HEALTH: 'health',
     contracts.TYPE_MOTION_PERMIT: 'motion_permit',
+    contracts.TYPE_PERMIT_REQUEST: 'permit_request',
     contracts.TYPE_STOP_REQUEST: 'stop_request',
     contracts.TYPE_STOP_STATUS: 'stop_status',
     contracts.TYPE_AUTHORIZED_MOTION: 'authorized_motion',
@@ -172,32 +173,32 @@ class SafetyCoreNode:
             rospy.logwarn('[safety] candidate type reject')
             self.status('reject:E_SAFETY_TYPE')
             return
-        if self.core.state is not SafetyState.ACTIVE:
-            # 未在执行态时收下的候选，会在授权后被直接选中执行；一律不入库。
-            self.status('reject:E_SAFETY_NOT_ACTIVE')
-            return
-        try:
-            self.arbiter.submit(request, time.monotonic())
-        except contracts.ContractViolation as error:
-            rospy.logwarn('[safety] candidate submit reject: %s (%s)'
-                          % (error.code, error.detail))
-            self.status('reject:%s' % error.code)
-            return
-        self.watchdog.beat('source')
+        with self.lock:
+            if self.core.state is not SafetyState.ACTIVE:
+                # 未在执行态时收下的候选，会在授权后被直接选中执行；一律不入库。
+                self.status('reject:E_SAFETY_NOT_ACTIVE')
+                return
+            try:
+                # 复审 B3：候选必须属于当前执行代次。未来代次候选若被暂存，
+                # stop 换代后会被同代重新授权"复活"，越过停止边界。
+                self.arbiter.submit(request, time.monotonic(),
+                                    expected_generation=self.core.generation)
+            except contracts.ContractViolation as error:
+                rospy.logwarn('[safety] candidate submit reject: %s (%s)'
+                              % (error.code, error.detail))
+                self.status('reject:%s' % error.code)
+                return
+            self.watchdog.beat('source')
 
     def on_permit_request(self, msg):
-        # B2：许可请求也必须过载荷上限与结构校验（它不是"可信入口"）。
-        if not isinstance(msg.data, str) or len(msg.data.encode('utf-8')) > self.max_payload_bytes:
-            self.status('permit_reject:E_SAFETY_PAYLOAD_TOO_LARGE')
+        # 复审 B5：permit_request 与其他入站口一样，先过公共 schema 再取字段。
+        payload, error = self._validated(msg.data)
+        if payload is None:
+            self.status('permit_reject:%s' % error)
             return
-        try:
-            payload = json.loads(msg.data)
-            sources = list(payload['sources'])
-            capabilities = list(payload['capabilities'])
-            request_seq = payload['seq']
-        except (ValueError, KeyError, TypeError) as error:
-            self.status('permit_reject:E_SAFETY_JSON:%s' % error)
-            return
+        sources = list(payload['sources'])
+        capabilities = list(payload['capabilities'])
+        request_seq = payload['seq']
         if not set(sources) <= set(self.permit_sources):
             self.status('permit_reject:E_SAFETY_SOURCE_UNKNOWN')
             return

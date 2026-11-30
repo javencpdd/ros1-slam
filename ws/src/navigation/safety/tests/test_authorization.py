@@ -19,7 +19,7 @@ class AuthorizationTest(unittest.TestCase):
 
     def _active(self, now=100.0):
         self._ready(now)
-        return self.core.grant(now, ['navigation'], ['planar_twist'])
+        return self.core.grant(now, ['navigation'], ['planar_twist'], request_seq=1)
 
     # ---- 启动与前置 -------------------------------------------------
     def test_startup_is_disarmed(self):
@@ -58,36 +58,38 @@ class AuthorizationTest(unittest.TestCase):
     def test_grant_before_enable_is_refused(self):
         self.core.preflight(GOOD)
         with self.assertRaises(ContractViolation) as ctx:
-            self.core.grant(100.0, ['navigation'], ['planar_twist'])
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], request_seq=1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_NO_PERMIT')
 
     def test_grant_rejects_widened_linear(self):
         self._ready()
         with self.assertRaises(ContractViolation) as ctx:
-            self.core.grant(100.0, ['navigation'], ['planar_twist'], max_linear_mps=0.6)
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], max_linear_mps=0.6,
+                            request_seq=1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_LIMIT_WIDEN')
 
     def test_grant_rejects_widened_angular(self):
         self._ready()
         with self.assertRaises(ContractViolation) as ctx:
-            self.core.grant(100.0, ['navigation'], ['planar_twist'], max_angular_rps=1.2)
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], max_angular_rps=1.2,
+                            request_seq=1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_LIMIT_WIDEN')
 
     def test_grant_rejects_empty_scope(self):
         self._ready()
         with self.assertRaises(ContractViolation) as ctx:
-            self.core.grant(100.0, [], ['planar_twist'])
+            self.core.grant(100.0, [], ['planar_twist'], request_seq=1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_NO_PERMIT')
 
     def test_grant_rejects_nonpositive_ttl(self):
         self._ready()
         with self.assertRaises(ContractViolation) as ctx:
-            self.core.grant(100.0, ['navigation'], ['planar_twist'], ttl_s=0.0)
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], ttl_s=0.0, request_seq=1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_PERMIT_WINDOW')
 
     def test_permit_ids_are_unique(self):
         first = self._active()
-        second = self.core.grant(100.2, ['navigation'], ['planar_twist'])
+        second = self.core.grant(100.2, ['navigation'], ['planar_twist'], request_seq=2)
         self.assertNotEqual(first.permit_id, second.permit_id)
 
     # ---- 齐备性 -----------------------------------------------------
@@ -157,7 +159,7 @@ class AuthorizationTest(unittest.TestCase):
         self.core.estop('operator')
         self.assertIs(self.core.state, SafetyState.ESTOP)
         with self.assertRaises(ContractViolation) as ctx:
-            self.core.grant(100.5, ['navigation'], ['planar_twist'])
+            self.core.grant(100.5, ['navigation'], ['planar_twist'], request_seq=1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_ESTOP_LATCHED')
 
     def test_reset_estop_returns_to_disarmed_with_new_generation(self):
@@ -179,7 +181,7 @@ class AuthorizationTest(unittest.TestCase):
         self._active()
         self.core.fault('E_SAFETY_WATCHDOG')
         with self.assertRaises(ContractViolation):
-            self.core.grant(100.5, ['navigation'], ['planar_twist'])
+            self.core.grant(100.5, ['navigation'], ['planar_twist'], request_seq=1)
 
     # ---- 健康恢复 ---------------------------------------------------
     def test_health_restored_does_not_revive_hold(self):
@@ -235,7 +237,7 @@ class AuthorizationTest(unittest.TestCase):
         self.assertEqual(code, 'E_SAFETY_ESTOP_LATCHED')
         self.assertIs(self.core.state, SafetyState.ESTOP)
         with self.assertRaises(ContractViolation) as ctx:
-            self.core.grant(100.5, ['navigation'], ['planar_twist'])
+            self.core.grant(100.5, ['navigation'], ['planar_twist'], request_seq=1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_ESTOP_LATCHED')
 
     def test_disable_cannot_clear_estop(self):
@@ -252,7 +254,7 @@ class AuthorizationTest(unittest.TestCase):
         self.core.reset_estop()
         self.core.preflight(GOOD)
         self.core.enable()
-        permit = self.core.grant(100.5, ['navigation'], ['planar_twist'])
+        permit = self.core.grant(100.5, ['navigation'], ['planar_twist'], request_seq=1)
         self.assertGreater(permit.execution_generation, old.execution_generation)
 
     def test_enable_during_active_is_refused(self):
@@ -330,7 +332,7 @@ class AuthorizationTest(unittest.TestCase):
         self.assertGreater(generation, old.execution_generation)
         self.core.preflight(GOOD)
         self.core.enable()
-        permit = self.core.grant(100.5, ['navigation'], ['planar_twist'])
+        permit = self.core.grant(100.5, ['navigation'], ['planar_twist'], request_seq=1)
         self.assertGreater(permit.execution_generation, old.execution_generation)
 
     def test_reset_estop_always_bumps(self):
@@ -370,13 +372,41 @@ class AuthorizationTest(unittest.TestCase):
     def test_grant_ttl_above_max_rejected(self):
         self._ready()
         with self.assertRaises(ContractViolation) as ctx:
-            self.core.grant(100.0, ['navigation'], ['planar_twist'], ttl_s=2.0)
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], ttl_s=2.0, request_seq=1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_PERMIT_WINDOW')
 
     def test_reset_fault_requires_fault(self):
         with self.assertRaises(ContractViolation) as ctx:
             self.core.reset_fault()
         self.assertEqual(ctx.exception.code, 'E_SAFETY_RESET')
+
+    # ---- 定向 L1 复审残余回归 ---------------------------------------
+    def test_fault_cannot_clear_estop(self):
+        self._active()
+        self.core.estop('operator')
+        generation = self.core.generation
+        self.core.fault('E_SAFETY_TICK_FAULT')
+        self.assertIs(self.core.state, SafetyState.ESTOP)
+        self.assertEqual(self.core.generation, generation)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.reset_fault()
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_RESET')
+        self.assertIs(self.core.state, SafetyState.ESTOP)
+
+    def test_grant_requires_explicit_request_seq(self):
+        self._ready()
+        with self.assertRaises(TypeError):
+            self.core.grant(100.0, ['navigation'], ['planar_twist'])
+        self.assertIsNone(self.core.permit)
+        self.assertIs(self.core.state, SafetyState.READY)
+
+    def test_request_seq_restarts_with_new_generation(self):
+        first = self._active()
+        self.core.revoke('E_SAFETY_STOP')
+        self.core.preflight(GOOD)
+        self.core.enable()
+        second = self.core.grant(100.4, ['navigation'], ['planar_twist'], request_seq=1)
+        self.assertGreater(second.execution_generation, first.execution_generation)
 
 
 if __name__ == '__main__':

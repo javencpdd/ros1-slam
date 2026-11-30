@@ -1,0 +1,26 @@
+{
+  "title": "PermitRequest v1 — 运动许可请求（不产生运动）",
+  "description": "R2-02 安全域公共契约。请求只能申请 Safety 配置白名单内的来源与能力；必须带严格递增 seq，且不得携带未知字段。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "seq", "sources", "capabilities"],
+  "properties": {
+    "type_id": {"const": "v9.permit_request/1"},
+    "schema_version": {"const": 1},
+    "seq": {"type": "integer", "minimum": 0},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

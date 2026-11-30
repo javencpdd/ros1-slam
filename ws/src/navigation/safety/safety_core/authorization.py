@@ -133,6 +133,7 @@ class AuthorizationCore:
         self.generation += 1
         self.permit = None
         self._permit_seq = 0
+        self._permit_req_seq = -1
         self.reason = 'execution_started'
         if self.state in (SafetyState.ACTIVE, SafetyState.HOLD, SafetyState.STOPPING,
                           SafetyState.STOPPED):
@@ -144,7 +145,7 @@ class AuthorizationCore:
               max_linear_mps: Optional[float] = None,
               max_angular_rps: Optional[float] = None,
               ttl_s: Optional[float] = None,
-              request_seq: Optional[int] = None) -> MotionPermit:
+              *, request_seq: int) -> MotionPermit:
         if self.state is SafetyState.ESTOP:
             raise ContractViolation('E_SAFETY_ESTOP_LATCHED', 'estop latched')
         if self.facts is None or not self.facts.ok():
@@ -159,14 +160,13 @@ class AuthorizationCore:
             raise ContractViolation('E_SAFETY_LIMIT_WIDEN', 'grant must be non-negative')
         if not sources or not capabilities:
             raise ContractViolation('E_SAFETY_NO_PERMIT', 'grant scope must not be empty')
-        # B2：续租必须是新一代请求；同一 seq 重放不得把许可往后拖。
-        if request_seq is not None:
-            if isinstance(request_seq, bool) or not isinstance(request_seq, int) or request_seq < 0:
-                raise ContractViolation('E_SAFETY_FIELD', 'request_seq must be a non-negative integer')
-            if request_seq <= self._permit_req_seq:
-                raise ContractViolation('E_SAFETY_SEQ_REPLAY',
-                                        'permit request seq %s <= last %s'
-                                        % (request_seq, self._permit_req_seq))
+        # B2：续租必须带新 seq；核心 API 不接受省略，省 seq 的调用直接拒绝。
+        if isinstance(request_seq, bool) or not isinstance(request_seq, int) or request_seq < 0:
+            raise ContractViolation('E_SAFETY_FIELD', 'request_seq must be a non-negative integer')
+        if request_seq <= self._permit_req_seq:
+            raise ContractViolation('E_SAFETY_SEQ_REPLAY',
+                                    'permit request seq %s <= last %s'
+                                    % (request_seq, self._permit_req_seq))
         ttl = self.permit_ttl_s if ttl_s is None else float(ttl_s)
         if not (0.0 < ttl <= PERMIT_TTL_MAX_S) or ttl != ttl or ttl == float('inf'):
             raise ContractViolation('E_SAFETY_PERMIT_WINDOW',
@@ -184,8 +184,7 @@ class AuthorizationCore:
             limits_digest=limits_digest(linear, angular),
             max_linear_mps=linear,
             max_angular_rps=angular)
-        if request_seq is not None:
-            self._permit_req_seq = request_seq
+        self._permit_req_seq = request_seq
         self.state = SafetyState.ACTIVE
         self.reason = 'permit_granted'
         return self.permit
@@ -234,17 +233,25 @@ class AuthorizationCore:
         self.state = SafetyState.HOLD
         if bump_generation and had_permit:
             self.generation += 1
+            # 与 begin_execution/fault/reset_* 一致：换代即开启新的请求序号域。
+            self._permit_req_seq = -1
         self.reason = reason
 
     def hold(self, reason: str) -> None:
         self.revoke(reason)
 
     def fault(self, reason: str) -> None:
-        """进故障：清许可并换代，旧代次的候选与许可一律作废。"""
+        """进故障：清许可并换代；ESTOP 锁存时只允许记录故障，不得降级。"""
         self.permit = None
+        if self.state is SafetyState.ESTOP:
+            # 复审 B1：tick 异常也会走 fault()；若此处把 ESTOP 改成 FAULT，
+            # 随后 reset_fault() 就能绕过硬件/操作员急停的复位门。
+            self.reason = '%s|estop_latched:%s' % (reason, self.reason)
+            return
         self.state = SafetyState.FAULT
         self.generation += 1
         self._permit_seq = 0
+        self._permit_req_seq = -1
         self.reason = reason
 
     def estop(self, reason: str = 'estop') -> None:
@@ -261,6 +268,7 @@ class AuthorizationCore:
         self.reason = 'estop_reset'
         self.generation += 1
         self._permit_seq = 0
+        self._permit_req_seq = -1
         return self.generation
 
     def reset_fault(self) -> int:
@@ -272,6 +280,7 @@ class AuthorizationCore:
         self.reason = 'fault_reset'
         self.generation += 1
         self._permit_seq = 0
+        self._permit_req_seq = -1
         return self.generation
 
     def health_restored(self, now: float) -> Tuple[bool, str]:

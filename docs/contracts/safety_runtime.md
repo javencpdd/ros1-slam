@@ -192,15 +192,16 @@ cap 通道三种状态须分别处理（与旧 `safe_cmd_vel_mux.py` 对齐）�
 | `v9.motion_request/1` | `motion_request.v1.json` | `std_msgs/String`（JSON 载荷，含 `type_id`） | 候选；R2-02 最小实现 |
 | `v9.health/1` | `health.v1.json` | `std_msgs/String` | 健康事实 |
 | `v9.motion_permit/1` | `motion_permit.v1.json` | `std_msgs/String` | 许可（同进程亦可直接调用） |
+| `v9.permit_request/1` | `permit_request.v1.json` | `std_msgs/String` | 许可请求（严格 schema，必带 `seq`） |
 | `v9.stop_request/1` | `stop_request.v1.json` | `std_msgs/String` | 停止请求 |
 | `v9.stop_status/1` | `stop_status.v1.json` | `std_msgs/String` | 停止分阶段回执 |
 | `v9.authorized_motion/1` | `authorized_motion.v1.json` | `std_msgs/String`（单一通道，含 `type_id` 与全部字段） | 授权后命令 |
 
-**不新建 catkin 消息包**：R2-02 用 `std_msgs/String` 承载带 `type_id` 的 JSON，避免新增 md5 兼容面与平行契约包；ROS `md5` 由 `rosmsg` 现读取值填入注册表，不手抄。**六类共用同一 md5（`992ce8a1…`），ROS 层不具备类型鉴别能力，因此入站必须先经 `navigation_interfaces.validate(kind, payload)` 再 `contracts.parse()`；跳过校验直接 parse 视为缺陷。** 该约束由切片 F 的节点入口实现并在 `safety.contracts` 里作负控（错 `type_id`、越界 `ttl_s`、超 16 条 `reasons` 必须被拒）。
+**不新建 catkin 消息包**：R2-02 用 `std_msgs/String` 承载带 `type_id` 的 JSON，避免新增 md5 兼容面与平行契约包；ROS `md5` 由 `rosmsg` 现读取值填入注册表，不手抄。**七类共用同一 md5（`992ce8a1…`），ROS 层不具备类型鉴别能力，因此入站必须先经 `navigation_interfaces.validate(kind, payload)` 再 `contracts.parse()`；跳过校验直接 parse 视为缺陷。** 候选、健康、许可请求、停止请求都走这条入口；错 `type_id`、未知字段、缺 `seq`、越界 `ttl_s`、超 16 条 `reasons` 必须被拒。
 
 **`/cmd_vel` 与 AuthorizedMotion 的关系**：Safety 每拍先发 `AuthorizedMotion`（`/v8/safety/authorized_motion`，含 permit/代次/时效/限值），再在同一拍把等价数值投影为 `geometry_msgs/Twist` 写到 `/cmd_vel`，供尚未改造的旧消费者使用。投影不是第二个授权面：只看到 `/cmd_vel` 不能证明授权有效，验收与审计必须以 AuthorizedMotion 的 `permit_id`/`expires_wall` 为准；两者数值不一致即缺陷。
 
-已知代价（接受）：无 `header`，无 `frame_id` 与 ROS `stamp`，时间只靠载荷内 `source_stamp`；载荷长度无上限，入站需限制单条长度（切片 F 落 `max_payload_bytes`）。
+已知代价（接受）：无 `header`，无 `frame_id` 与 ROS `stamp`，时间只靠载荷内 `source_stamp`；单条载荷由 `max_payload_bytes` 限制，超长先于 schema 校验拒绝。
 
 ## 11. 正反控（R2-02 验收口径）
 
@@ -211,7 +212,10 @@ cap 通道三种状态须分别处理（与旧 `safe_cmd_vel_mux.py` 对齐）�
 - 缺首包、源超期、permit 过期、旧代次、seq 倒退/重放、双独占源、坏 frame、NaN/Inf/bool；
 - ROS 时钟暂停/回跳/未来戳不影响看门狗判定；
 - 健康失联 3 s → `HOLD`；健康恢复后旧 permit 不得复活；
-- 停止四段分证互不冒充：仅 `accepted` 不得记 `stopped`。
+- ESTOP 不得经 `fault()`/tick 异常降级为 FAULT，`reset_fault()` 不能清掉 ESTOP 锁存；
+- 候选必须属于当前执行代次，未来代次候选不得在换代后被"复活"；
+- `grant()` 必须显式带新 `seq`，省略或重放不得续租；
+- 停止四段分证互不冒充：仅 `accepted` 不得记 `stopped`，`stopped` 证据必须晚于请求且不晚于当前单调时刻。
 
 ## 12. 边界（本册不授权）
 

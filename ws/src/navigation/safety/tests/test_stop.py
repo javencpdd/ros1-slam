@@ -16,7 +16,7 @@ def make_core():
 class StopControllerTest(unittest.TestCase):
     def setUp(self):
         self.core = make_core()
-        self.core.grant(100.0, ['navigation'], ['planar_twist'])
+        self.core.grant(100.0, ['navigation'], ['planar_twist'], request_seq=1)
         self.stops = StopController(self.core)
 
     def _request(self, seq=1, generation=None, now=50.0):
@@ -69,7 +69,7 @@ class StopControllerTest(unittest.TestCase):
         self._request()
         self.stops.revoke(1)
         with self.assertRaises(ContractViolation) as ctx:
-            self.stops.confirm_stopped(1, 'device_reported', 101.0)
+            self.stops.confirm_stopped(1, 'device_reported', 101.0, now=101.0)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_STOP_PENDING')
 
     def test_confirm_stopped_rejects_na_evidence(self):
@@ -77,14 +77,14 @@ class StopControllerTest(unittest.TestCase):
         self.stops.revoke(1)
         self.stops.suppress(1)
         with self.assertRaises(ContractViolation) as ctx:
-            self.stops.confirm_stopped(1, 'not_applicable', 101.0)
+            self.stops.confirm_stopped(1, 'not_applicable', 101.0, now=101.0)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_STOP_EVIDENCE')
 
     def test_confirm_stopped_with_device_evidence(self):
         self._request()
         self.stops.revoke(1)
         self.stops.suppress(1)
-        status = self.stops.confirm_stopped(1, 'device_reported', 101.5)
+        status = self.stops.confirm_stopped(1, 'device_reported', 101.5, now=101.5)
         self.assertEqual(status.stage, 'stopped')
         self.assertEqual(status.to_dict()['evidence']['kind'], 'device_reported')
         self.assertTrue(self.stops.is_stopped(1))
@@ -93,7 +93,7 @@ class StopControllerTest(unittest.TestCase):
         self._request()
         self.stops.revoke(1)
         self.stops.suppress(1)
-        self.stops.confirm_stopped(1, 'measured_velocity_window', 102.0)
+        self.stops.confirm_stopped(1, 'measured_velocity_window', 102.0, now=102.0)
         record = self.stops._records[1]
         self.assertEqual(record.history, ['accepted', 'revoked', 'suppressed', 'stopped'])
 
@@ -121,7 +121,7 @@ class StopControllerTest(unittest.TestCase):
     def test_stale_stop_cannot_kill_new_execution(self):
         self._request(1)
         self.core.begin_execution()
-        self.core.grant(101.0, ['navigation'], ['planar_twist'])
+        self.core.grant(101.0, ['navigation'], ['planar_twist'], request_seq=1)
         permit = self.core.permit
         with self.assertRaises(ContractViolation) as ctx:
             self.stops.revoke(1)
@@ -133,7 +133,7 @@ class StopControllerTest(unittest.TestCase):
         self.stops.revoke(1)
         self.stops.suppress(1)
         with self.assertRaises(ContractViolation) as ctx:
-            self.stops.confirm_stopped(1, 'device_reported', float('nan'))
+            self.stops.confirm_stopped(1, 'device_reported', float('nan'), now=101.0)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_NONFINITE')
 
     # ---- 正式 L1 B6 回归 -------------------------------------------
@@ -143,7 +143,7 @@ class StopControllerTest(unittest.TestCase):
         self.stops.suppress(1)
         # request 记录的时刻晚于证据时刻 → 因果不成立
         with self.assertRaises(ContractViolation) as ctx:
-            self.stops.confirm_stopped(1, 'device_reported', 1.0)
+            self.stops.confirm_stopped(1, 'device_reported', 1.0, now=1.0)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_STOP_EVIDENCE')
 
     def test_evidence_from_future_rejected(self):
@@ -168,6 +168,40 @@ class StopControllerTest(unittest.TestCase):
         with self.assertRaises(ContractViolation) as ctx:
             self.stops.suppress(1)
         self.assertEqual(ctx.exception.code, 'E_SAFETY_GEN_MISMATCH')
+
+    # ---- 定向 L1 复审残余回归 ---------------------------------------
+    def test_confirm_stopped_requires_now(self):
+        self._request()
+        self.stops.revoke(1)
+        self.stops.suppress(1)
+        with self.assertRaises(TypeError):
+            self.stops.confirm_stopped(1, 'device_reported', 101.0)
+        self.assertFalse(self.stops.is_stopped(1))
+
+    def test_small_future_evidence_is_rejected(self):
+        self.stops.request(StopRequest(2, 'task', 'cancel', 'bt', self.core.generation), now=100.0)
+        self.stops.revoke(2)
+        self.stops.suppress(2)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.confirm_stopped(2, 'device_reported', 100.5, now=100.0)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_STOP_EVIDENCE')
+        self.assertFalse(self.stops.is_stopped(2))
+
+    def test_now_before_request_is_rejected(self):
+        self.stops.request(StopRequest(2, 'task', 'cancel', 'bt', self.core.generation), now=100.0)
+        self.stops.revoke(2)
+        self.stops.suppress(2)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.confirm_stopped(2, 'device_reported', 100.1, now=99.9)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_STOP_EVIDENCE')
+
+    def test_nonfinite_now_is_rejected(self):
+        self._request()
+        self.stops.revoke(1)
+        self.stops.suppress(1)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.confirm_stopped(1, 'device_reported', 101.0, now=float('nan'))
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_NONFINITE')
 
 
 if __name__ == '__main__':

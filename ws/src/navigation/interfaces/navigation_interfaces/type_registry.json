@@ -181,6 +181,23 @@
    ]
   },
   {
+   "type_id": "v9.permit_request/1",
+   "schema_version": 1,
+   "schema_path": "schema/permit_request.v1.json",
+   "schema_sha256": "f92b8d2405d137f94bc42e9ac5c1c1369ac83c25b52fc07196de425b89dac3c7",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "BT",
+    "Operator",
+    "Verification"
+   ],
+   "consumers": [
+    "Safety"
+   ]
+  },
+  {
    "type_id": "v9.stop_request/1",
    "schema_version": 1,
    "schema_path": "schema/stop_request.v1.json",

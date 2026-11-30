@@ -1,8 +1,14 @@
 """R2-02：安全域六类公共契约（motion_request/health/motion_permit/stop_*）合法与非法输入。"""
+import hashlib
 import json
 import unittest
 
 import navigation_interfaces as ni
+
+
+def ni_hash(path):
+    with open(path, 'rb') as stream:
+        return hashlib.sha256(stream.read()).hexdigest()
 
 
 def motion_request(**over):
@@ -39,6 +45,18 @@ def motion_permit(**over):
         'limits_digest': 'abcdef12',
         'max_linear_mps': 0.5,
         'max_angular_rps': 1.0,
+    }
+    value.update(over)
+    return value
+
+
+def permit_request(**over):
+    value = {
+        'type_id': 'v9.permit_request/1',
+        'schema_version': 1,
+        'seq': 4,
+        'sources': ['navigation'],
+        'capabilities': ['planar_twist'],
     }
     value.update(over)
     return value
@@ -82,6 +100,25 @@ class SafetyContractTest(unittest.TestCase):
     def test_permit_rejects_bad_window(self):
         self._reject('motion_permit', motion_permit(expires_wall=1000.0),
                      'E_SAFETY_PERMIT_WINDOW')
+
+    def test_permit_request_accepts_valid_scope(self):
+        self.assertTrue(ni.validate('permit_request', permit_request()))
+
+    def test_permit_request_rejects_unknown_field(self):
+        self._reject('permit_request', permit_request(origin='operator'),
+                     'E_SCHEMA_UNKNOWN_FIELD')
+
+    def test_permit_request_requires_seq(self):
+        bad = permit_request()
+        del bad['seq']
+        self._reject('permit_request', bad, 'E_SCHEMA_REQUIRED')
+
+    def test_permit_request_rejects_bool_seq(self):
+        self._reject('permit_request', permit_request(seq=True), 'E_SCHEMA_TYPE')
+
+    def test_permit_request_rejects_duplicate_sources(self):
+        self._reject('permit_request', permit_request(sources=['navigation', 'navigation']),
+                     'E_SCHEMA_UNIQUE')
 
     def test_health_accepts_fact(self):
         value = {'type_id': 'v9.health/1', 'schema_version': 1, 'source_id': 'supervisor',
@@ -137,7 +174,7 @@ class SafetyContractTest(unittest.TestCase):
         bad['expires_wall'] = 999.0
         self._reject('authorized_motion', bad, 'E_SAFETY_MOTION_WINDOW')
 
-    def test_registry_registers_six_safety_types(self):
+    def test_registry_registers_seven_safety_types(self):
         import os
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         with open(os.path.join(here, 'navigation_interfaces', 'type_registry.json'),
@@ -145,10 +182,14 @@ class SafetyContractTest(unittest.TestCase):
             registry = json.load(stream)
         by_id = {item['type_id']: item for item in registry['types']}
         for type_id in ('v9.motion_request/1', 'v9.health/1', 'v9.motion_permit/1',
-                        'v9.stop_request/1', 'v9.stop_status/1', 'v9.authorized_motion/1'):
+                        'v9.permit_request/1', 'v9.stop_request/1', 'v9.stop_status/1',
+                        'v9.authorized_motion/1'):
             self.assertIn(type_id, by_id)
             self.assertEqual(by_id[type_id]['ros_type'], 'std_msgs/String', type_id)
             self.assertEqual(by_id[type_id]['ros_md5'], '992ce8a1687cec8c8bd883ec73ca41d1', type_id)
+            digest = by_id[type_id]['schema_sha256']
+            path = os.path.join(here, 'navigation_interfaces', by_id[type_id]['schema_path'])
+            self.assertEqual(ni_hash(path), digest, type_id)
 
 
 if __name__ == '__main__':

@@ -88,7 +88,8 @@ class Arbiter:
         self._candidates.pop(source_id, None)
 
     # ---- 候选提交 ---------------------------------------------------
-    def submit(self, request: MotionRequest, received_wall: float) -> Candidate:
+    def submit(self, request: MotionRequest, received_wall: float,
+               expected_generation: Optional[int] = None) -> Candidate:
         spec = self._specs.get(request.source_id)
         if spec is None:
             raise ContractViolation('E_SAFETY_SOURCE_UNKNOWN',
@@ -104,6 +105,11 @@ class Arbiter:
                                     % (request.capability_version, self.capability_version))
         if request.twist is None:
             raise ContractViolation('E_SAFETY_PAYLOAD', 'arbiter only accepts twist candidates')
+        if (expected_generation is not None
+                and request.identity.execution_generation != expected_generation):
+            raise ContractViolation('E_SAFETY_GEN_MISMATCH',
+                                    'candidate generation %s != current %s'
+                                    % (request.identity.execution_generation, expected_generation))
         check_finite(request.twist)
         key = (request.source_id, request.identity.execution_generation)
         previous = self._last_seq.get(key)

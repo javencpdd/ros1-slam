@@ -138,6 +138,19 @@ class ArbiterTest(unittest.TestCase):
         self.assertFalse(selection.allowed)
         self.assertEqual(selection.code, 'E_SAFETY_GEN_MISMATCH')
 
+    def test_future_generation_candidate_rejected_at_submit(self):
+        with self.assertRaises(ContractViolation) as ctx:
+            self.arb.submit(request('navigation', seq=1, generation=4), 100.0,
+                            expected_generation=3)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_GEN_MISMATCH')
+        selection = self.arb.select(100.1, ['navigation'], 3)
+        self.assertEqual(selection.code, 'E_SAFETY_SOURCE_STALE')
+
+    def test_current_generation_candidate_accepted_at_submit(self):
+        candidate = self.arb.submit(request('navigation', seq=1, generation=3), 100.0,
+                                    expected_generation=3)
+        self.assertEqual(candidate.execution_generation, 3)
+
     def test_source_outside_permit_refused_without_fallback(self):
         self.arb.submit(request('teleop', seq=1), 100.0)
         selection = self.arb.select(100.1, ['navigation'], 3)
