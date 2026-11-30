@@ -35,8 +35,7 @@ class CatalogTest(unittest.TestCase):
     def test_known_reds_are_registered(self):
         reds = {s.suite_id for s in catalog.SUITES if s.known_red}
         self.assertEqual(reds, {
-            'local.execution_known_red', 'local.pose_mux',
-            'navigation.bt_swap', 'integration.framework'})
+            'local.execution_known_red', 'local.pose_mux'})
 
     def test_repo_root_survives_shallow_install(self):
         self.assertEqual(catalog._find_repo_root(), catalog.REPO_ROOT)

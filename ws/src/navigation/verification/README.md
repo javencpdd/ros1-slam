@@ -30,8 +30,8 @@ python3 -m verification run local_planning --only local.execution_known_red
 
 ## 边界
 
-本包不定义新判据、不放宽原判据、不把 FAIL/NOT_RUN 记成 PASS。四处 `known_red` 均保留原红：
-`local.execution_known_red` 为原 6 FAIL/3 ERROR；`local.pose_mux` 为登记的 234 项基线的第 7 个失败；
-`navigation.bt_swap` 与 `integration.framework` 为 `package_index.json` 缺 `run_start_relay.py` 的既有 fixture 缺口（R2-01 对齐）。
+本包不定义新判据、不放宽原判据、不把 FAIL/NOT_RUN 记成 PASS。两处 `known_red` 均保留原红：
+`local.execution_known_red` 为原 6 FAIL/3 ERROR；`local.pose_mux` 为登记的 234 项基线的第 7 个失败。
+
 `known_red` 只作标注，汇总仍判 FAIL。E1/E2 实跑仍需容器；R1-05 只交付入口与编目，
 容器全量执行属后续环境证据。

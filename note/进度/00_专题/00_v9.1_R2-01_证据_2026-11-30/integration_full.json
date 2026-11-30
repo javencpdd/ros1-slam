@@ -1,0 +1,205 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 1,
+    "PASS": 7,
+    "actual": 8,
+    "expected": 8
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [
+    "integration.gate_chain"
+  ],
+  "plan_id": "integration",
+  "quick": false,
+  "reasons": [
+    "not run: integration.gate_chain"
+  ],
+  "records": [
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        ".",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/navigation/interfaces/tests",
+      "duration_s": 0.1,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.006s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "integration.interfaces"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_capability"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/navigation/robots/capability/tests",
+      "duration_s": 0.118,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.002s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "integration.capability"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_kinematics"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/navigation/algorithms/common/trajectory_validation/tests",
+      "duration_s": 0.103,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "integration.trajectory_validation"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_contracts",
+        "test_robot_v2",
+        "test_manifest_v3"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/contracts",
+      "duration_s": 0.393,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "................................\n----------------------------------------------------------------------\nRan 32 tests in 0.288s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "integration.contracts"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_build_entrypoints"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/docker",
+      "duration_s": 1.459,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 1.345s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "integration.build_entrypoints"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_target_workspace"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/scripts/build",
+      "duration_s": 0.35,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..............................\n----------------------------------------------------------------------\nRan 30 tests in 0.165s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "integration.target_workspace"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_framework"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests",
+      "duration_s": 1.254,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "...............................\n----------------------------------------------------------------------\nRan 31 tests in 1.059s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "integration.framework"
+    },
+    {
+      "command": [
+        "bash",
+        "run_gate_chain.sh"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/scripts/verify",
+      "duration_s": 0.0,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": null,
+      "reason": "needs the ROS sim container (roscore 11312/devel)",
+      "status": "NOT_RUN",
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "suite_id": "integration.gate_chain"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:integration.interfaces",
+      "criteria:integration.capability",
+      "criteria:integration.trajectory_validation",
+      "criteria:integration.contracts",
+      "criteria:integration.build_entrypoints",
+      "criteria:integration.target_workspace",
+      "criteria:integration.framework",
+      "criteria:integration.gate_chain"
+    ],
+    "environment": "host",
+    "plan_id": "integration",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "integration:host_full:e1a594f73267",
+    "suite_ids": [
+      "integration.interfaces",
+      "integration.capability",
+      "integration.trajectory_validation",
+      "integration.contracts",
+      "integration.build_entrypoints",
+      "integration.target_workspace",
+      "integration.framework",
+      "integration.gate_chain"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Integration",
+  "verdict": "INVALID"
+}

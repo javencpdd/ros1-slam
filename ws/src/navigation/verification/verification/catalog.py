@@ -177,9 +177,7 @@ SUITES: Tuple[Suite, ...] = (
     Suite('navigation.bt_swap', 'navigation',
           'ws/src/90_platform/v8_platform/framework/tests',
           _PY + ('test_bt_swap_contract',),
-          (), expected_rc=1, known_red=True,
-          description='fixture package_index.json lacks run_start_relay.py '
-                      '(E_LAUNCH_TYPE); reproduced at b04bb072; R2-01 to align'),
+          ()),
     # safety
     Suite('safety.velocity_limit', 'safety',
           'ws/src/60_safety/lite3_safety',
@@ -231,10 +229,7 @@ SUITES: Tuple[Suite, ...] = (
     Suite('integration.framework', 'integration',
           'ws/src/90_platform/v8_platform/framework/tests',
           _PY + ('test_framework',),
-          (), expected_rc=1, known_red=True,
-          description='31 tests: 2 FAIL/5 ERROR from the same fixture gap '
-                      '(package_index.json lacks run_start_relay.py); '
-                      'reproduced at b04bb072; R2-01 to fix'),
+          ()),
     Suite('integration.gate_chain', 'integration',
           'scripts/verify',
           ('bash', 'run_gate_chain.sh'),

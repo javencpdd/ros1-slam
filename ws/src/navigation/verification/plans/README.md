@@ -6,9 +6,9 @@
 | localization | 主 | tf_negctl, pose_contract, node_contract（容器）, adapters, recovery |
 | global_planning | 主 | route_contract, capability_firewall, support_planner, offline_capability, far, scene_map |
 | local_planning | 主 | native, contracts, execution_known_red, dynamic, pose_mux（known red）, trajectory_validation |
-| navigation | 主 | contract, bt_policy, app, bt_assembly, bt_swap（known red） |
+| navigation | 主 | contract, bt_policy, app, bt_assembly |
 | safety | 主 | velocity_limit, pose_safety, framework, gates, ultrasonic |
-| integration | 主 | interfaces, capability, trajectory_validation, contracts, build_entrypoints, target_workspace, framework（known red）, gate_chain |
+| integration | 主 | interfaces, capability, trajectory_validation, contracts, build_entrypoints, target_workspace, gate_chain |
 | perception | 子 | object_tracker |
 | terrain | 子 | observer |
 | tracking | 子 | monitor |

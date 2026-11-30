@@ -1,0 +1,141 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 5,
+    "actual": 5,
+    "expected": 5
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_navigation_contract"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/lite3_bt/test",
+      "duration_s": 0.09,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.003s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "navigation.contract"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_goal_gate_policy",
+        "test_navigation_executor"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/lite3_bt/scripts",
+      "duration_s": 0.216,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "........................................................................................\n----------------------------------------------------------------------\nRan 88 tests in 0.067s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "navigation.bt_policy"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_navigation_app",
+        "test_nav_init_readiness"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests",
+      "duration_s": 4.593,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..............................\n----------------------------------------------------------------------\nRan 30 tests in 4.321s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "navigation.app"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_bt_graph_assembly",
+        "test_graph_3d_assembly",
+        "test_graph_wiring"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests",
+      "duration_s": 1.904,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "........................\n----------------------------------------------------------------------\nRan 24 tests in 1.708s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "navigation.bt_assembly"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_bt_swap_contract"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests",
+      "duration_s": 0.528,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.415s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "navigation.bt_swap"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.contract",
+      "criteria:navigation.bt_policy",
+      "criteria:navigation.app",
+      "criteria:navigation.bt_assembly",
+      "criteria:navigation.bt_swap"
+    ],
+    "environment": "host",
+    "plan_id": "navigation",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "navigation:host_full:83fb362af15e",
+    "suite_ids": [
+      "navigation.contract",
+      "navigation.bt_policy",
+      "navigation.app",
+      "navigation.bt_assembly",
+      "navigation.bt_swap"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "PASS"
+}
