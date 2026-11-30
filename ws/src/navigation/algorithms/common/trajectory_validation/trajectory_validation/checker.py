@@ -20,7 +20,7 @@ from pathlib import Path
 try:
     import navigation_interfaces.validator as contract
 except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'interfaces'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'interfaces'))
     import navigation_interfaces.validator as contract
 
 
@@ -29,7 +29,7 @@ def _map_rep():
     try:
         import support_map as rep
     except ModuleNotFoundError:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[4] / '80_algorithm' / 'v8_algorithm' / 'representation'))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[5] / '80_algorithm' / 'v8_algorithm' / 'representation'))
         import support_map as rep
     return rep
 

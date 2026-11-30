@@ -9,7 +9,7 @@ from pathlib import Path
 try:
     from robots_capability import CapabilityError, usable, validated_robot
 except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'robots' / 'capability'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'robots' / 'capability'))
     from robots_capability import CapabilityError, usable, validated_robot
 
 KinematicsError = CapabilityError
