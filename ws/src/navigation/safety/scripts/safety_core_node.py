@@ -22,6 +22,17 @@ import rospy  # noqa: E402
 from geometry_msgs.msg import Twist  # noqa: E402
 from std_msgs.msg import Float32, String  # noqa: E402
 
+# B5：入站必须先过公共 schema 校验再 parse；容器里该包不装进 site-packages，
+# 因此按仓库布局把它加到 sys.path（同仓源码，不是另装副本）。
+_INTERFACES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))), 'interfaces')
+if _INTERFACES not in sys.path:
+    sys.path.insert(0, _INTERFACES)
+try:
+    import navigation_interfaces as nav_contracts
+except ImportError:  # pragma: no cover - 装配缺包时由启动自检报出，不静默降级
+    nav_contracts = None
+
 from safety_core import arbiter as arbiter_mod  # noqa: E402
 from safety_core import contracts  # noqa: E402
 from safety_core.authorization import AuthorizationCore, PreflightFacts, SafetyState  # noqa: E402
@@ -29,6 +40,15 @@ from safety_core.guards import require_healthy  # noqa: E402
 from safety_core.limits import apply as apply_limits  # noqa: E402
 from safety_core.stop import StopController  # noqa: E402
 from safety_core.watchdog import HealthRegistry, Watchdog  # noqa: E402
+
+TYPE_TO_KIND = {
+    contracts.TYPE_MOTION_REQUEST: 'motion_request',
+    contracts.TYPE_HEALTH: 'health',
+    contracts.TYPE_MOTION_PERMIT: 'motion_permit',
+    contracts.TYPE_STOP_REQUEST: 'stop_request',
+    contracts.TYPE_STOP_STATUS: 'stop_status',
+    contracts.TYPE_AUTHORIZED_MOTION: 'authorized_motion',
+}
 
 DEFAULT_SOURCES = 'estop:1,teleop:2,navigation:5'
 
@@ -55,6 +75,15 @@ class SafetyCoreNode:
         self.require_health = tuple(rospy.get_param('~require_health', []))
         self.max_linear = float(rospy.get_param('~max_linear_mps', 0.5))
         self.max_angular = float(rospy.get_param('~max_angular_rps', 1.0))
+        self.max_payload_bytes = int(rospy.get_param('~max_payload_bytes', 4096))
+        # B2：许可范围由本节点配置决定，请求只能申请其子集，不能自行扩大。
+        self.permit_sources = tuple(rospy.get_param(
+            '~permit_sources', [s.source_id for s in parse_sources(
+                rospy.get_param('~sources', DEFAULT_SOURCES))]))
+        self.permit_capabilities = tuple(rospy.get_param('~permit_capabilities', ['planar_twist']))
+        if nav_contracts is None:
+            rospy.logfatal('[safety] navigation_interfaces unavailable; inbound validation disabled')
+            raise RuntimeError('navigation_interfaces unavailable')
 
         self.core = AuthorizationCore(float(rospy.get_param('~permit_ttl_s', 1.0)))
         self.core.preflight(PreflightFacts(self.robot_id, self.capability_version,
@@ -79,6 +108,10 @@ class SafetyCoreNode:
         # 契约 §7/§10 的 AuthorizedMotion（带身份与时效）与设备适配投影 /cmd_vel 同拍发出。
         self.auth_pub = rospy.Publisher(rospy.get_param('~authorized_topic', '/v8/safety/authorized_motion'),
                                         String, queue_size=5)
+        # B6：停止阶段必须以 v9.stop_status/1 结构化发出，诊断 String 不是契约出口。
+        self.stop_status_pub = rospy.Publisher(rospy.get_param('~stop_status_topic',
+                                                              '/v8/safety/stop_status'),
+                                               String, queue_size=10, latch=True)
         # latch：后接入的监督者也能看到"当前为何不动"，避免启动期状态丢失后无从归因
         self.status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/v8/safety/status'),
                                          String, queue_size=5, latch=True)
@@ -102,8 +135,33 @@ class SafetyCoreNode:
                       % (self.core.state.value, self.core.generation, self.frame,
                          list(self.require_health)))
 
+    # ---- 入站校验（B5）---------------------------------------------
+    def _validated(self, text):
+        """返回 (payload_dict, error_code)；长度与 schema 都在这里拦。"""
+        if not isinstance(text, str) or len(text.encode('utf-8')) > self.max_payload_bytes:
+            return None, 'E_SAFETY_PAYLOAD_TOO_LARGE'
+        try:
+            payload = json.loads(text)
+        except ValueError:
+            return None, 'E_SAFETY_JSON'
+        if not isinstance(payload, dict):
+            return None, 'E_SAFETY_JSON'
+        kind = TYPE_TO_KIND.get(payload.get('type_id'))
+        if kind is None:
+            return None, 'E_SAFETY_TYPE'
+        try:
+            nav_contracts.validate(kind, payload)
+        except nav_contracts.ContractError as error:
+            return None, error.code
+        return payload, 'ok'
+
     # ---- 回调 -------------------------------------------------------
     def on_candidate(self, msg):
+        payload, error = self._validated(msg.data)
+        if payload is None:
+            rospy.logwarn('[safety] candidate schema reject: %s' % error)
+            self.status('reject:%s' % error)
+            return
         try:
             request = contracts.parse(msg.data)
         except contracts.ContractViolation as error:
@@ -128,24 +186,42 @@ class SafetyCoreNode:
         self.watchdog.beat('source')
 
     def on_permit_request(self, msg):
+        # B2：许可请求也必须过载荷上限与结构校验（它不是"可信入口"）。
+        if not isinstance(msg.data, str) or len(msg.data.encode('utf-8')) > self.max_payload_bytes:
+            self.status('permit_reject:E_SAFETY_PAYLOAD_TOO_LARGE')
+            return
         try:
             payload = json.loads(msg.data)
-            sources = payload['sources']
-            capabilities = payload['capabilities']
+            sources = list(payload['sources'])
+            capabilities = list(payload['capabilities'])
+            request_seq = payload['seq']
         except (ValueError, KeyError, TypeError) as error:
             self.status('permit_reject:E_SAFETY_JSON:%s' % error)
             return
-        try:
-            self.core.grant(time.monotonic(), sources, capabilities,
-                            max_linear_mps=self.max_linear, max_angular_rps=self.max_angular)
-        except contracts.ContractViolation as error:
-            rospy.logwarn('[safety] permit rejected: %s (%s) state=%s'
-                          % (error.code, error.detail, self.core.state.value))
-            self.status('permit_reject:%s' % error.code)
+        if not set(sources) <= set(self.permit_sources):
+            self.status('permit_reject:E_SAFETY_SOURCE_UNKNOWN')
             return
-        self.status('permit_granted')
+        if not set(capabilities) <= set(self.permit_capabilities):
+            self.status('permit_reject:E_SAFETY_CAPABILITY')
+            return
+        with self.lock:
+            try:
+                self.core.grant(time.monotonic(), sources, capabilities,
+                                max_linear_mps=self.max_linear,
+                                max_angular_rps=self.max_angular,
+                                request_seq=request_seq)
+            except contracts.ContractViolation as error:
+                rospy.logwarn('[safety] permit rejected: %s (%s) state=%s'
+                              % (error.code, error.detail, self.core.state.value))
+                self.status('permit_reject:%s' % error.code)
+                return
+            self.status('permit_granted')
 
     def on_stop(self, msg):
+        payload, error = self._validated(msg.data)
+        if payload is None:
+            self.status('stop_reject:%s' % error)
+            return
         try:
             request = contracts.parse(msg.data)
             if not isinstance(request, contracts.StopRequest):
@@ -158,17 +234,25 @@ class SafetyCoreNode:
             if self.core.state is not SafetyState.ACTIVE:
                 self.status('stop_ignored:not_active')
                 return
-            # 与输出回路同一把锁：抑制阶段置位后，不可能再插进一拍非零。
+            # 与输出回路同一把锁；顺序＝受理→撤权→发零速→抑制→结构化回执。
             try:
-                status = self.stops.request(request)
-                self.stops.revoke(status.stop_seq)
-                self.stops.suppress(status.stop_seq)
+                status = self.stops.request(request, now=time.monotonic())
+                self.publish_stop(status.stop_seq, 'accepted', status.reason)
+                status = self.stops.revoke(status.stop_seq)
+                self.publish_stop(status.stop_seq, 'revoked', status.reason)
+                self.publish(Twist(), 'stop_revoked:%s' % status.stop_seq)
+                status = self.stops.suppress(status.stop_seq)
             except contracts.ContractViolation as error:
                 self.status('stop_reject:%s' % error.code)
                 return
+            self.publish_stop(status.stop_seq, 'suppressed', status.reason)
             self.publish(Twist(), 'stop_suppressed:%s' % status.stop_seq)
 
     def on_health(self, msg):
+        payload, error = self._validated(msg.data)
+        if payload is None:
+            self.status('health_reject:%s' % error)
+            return
         try:
             health = contracts.parse(msg.data)
             if isinstance(health, contracts.Health):
@@ -197,8 +281,10 @@ class SafetyCoreNode:
     def tick(self, _event=None):
         try:
             self._tick_once()
-        except Exception as error:  # 任何异常都必须回到零速，不能让上一拍非零留在总线上
+        except Exception as error:  # 任何异常都必须回到零速并锁存故障，不允许下一拍沿用旧许可
             rospy.logerr('[safety] tick failed: %s' % error)
+            with self.lock:
+                self.core.fault('E_SAFETY_TICK_FAULT')
             try:
                 self.pub.publish(Twist())
             except Exception:
@@ -221,9 +307,15 @@ class SafetyCoreNode:
                 rospy.logwarn('[safety] state %s -> %s (%s)'
                               % (self._prev_state.value, self.core.state.value, self.core.reason))
             self._prev_state = self.core.state
+            permit = self.core.permit
             selection = self.arbiter.select(
-                now, [] if self.core.permit is None else self.core.permit.sources,
+                now, [] if permit is None else permit.sources,
                 self.core.generation) if valid else None
+            if selection is not None and selection.allowed:
+                # B3：选出的源/能力必须由**本拍快照许可**允许，否则不得投影到 /cmd_vel。
+                if permit is None or not permit.allows(selection.source_id, 'planar_twist'):
+                    selection = arbiter_mod.Selection(False, 'E_SAFETY_SOURCE_UNKNOWN',
+                                                      arbiter_mod.ZERO)
             if selection is None or not selection.allowed:
                 self.publish(Twist(), 'hold:%s' % (code if selection is None else selection.code))
                 return
@@ -236,15 +328,21 @@ class SafetyCoreNode:
             cmd.linear.x, cmd.linear.y, cmd.linear.z = outcome.twist.x, outcome.twist.y, outcome.twist.z
             cmd.angular.z = outcome.twist.wz
             self.output_seq += 1
-            if not self.publish_authorized(cmd, outcome, selection, now):
+            if not self.publish_authorized(cmd, outcome, selection, now, permit):
                 self.output_seq -= 1
                 self.publish(Twist(), 'hold:E_SAFETY_MOTION_WINDOW')
                 return
             self.publish(cmd, 'track:%s' % selection.source_id)
 
-    def publish_authorized(self, cmd, outcome, selection, now):
+    def publish_stop(self, stop_seq, stage, reason):
+        try:
+            payload = contracts.StopStatus(stop_seq=int(stop_seq), stage=stage, reason=reason or stage)
+            self.stop_status_pub.publish(String(data=contracts.dumps(payload)))
+        except contracts.ContractViolation as error:
+            rospy.logwarn('[safety] stop status not published: %s' % error.code)
+
+    def publish_authorized(self, cmd, outcome, selection, now, permit):
         """发 AuthorizedMotion；返回是否成功。失败时调用方必须改发零速（不得只发 Twist）。"""
-        permit = self.core.permit
         if permit is None:
             return False
         try:

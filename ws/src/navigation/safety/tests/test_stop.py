@@ -19,9 +19,10 @@ class StopControllerTest(unittest.TestCase):
         self.core.grant(100.0, ['navigation'], ['planar_twist'])
         self.stops = StopController(self.core)
 
-    def _request(self, seq=1, generation=None):
+    def _request(self, seq=1, generation=None, now=50.0):
         return self.stops.request(StopRequest(seq, 'task', 'cancel', 'bt',
-                                              self.core.generation if generation is None else generation))
+                                              self.core.generation if generation is None else generation),
+                                  now=now)
 
     def test_request_is_only_accepted(self):
         status = self._request()
@@ -134,6 +135,31 @@ class StopControllerTest(unittest.TestCase):
         with self.assertRaises(ContractViolation) as ctx:
             self.stops.confirm_stopped(1, 'device_reported', float('nan'))
         self.assertEqual(ctx.exception.code, 'E_SAFETY_NONFINITE')
+
+    # ---- 正式 L1 B6 回归 -------------------------------------------
+    def test_evidence_before_request_rejected(self):
+        self._request(1)
+        self.stops.revoke(1)
+        self.stops.suppress(1)
+        # request 记录的时刻晚于证据时刻 → 因果不成立
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.confirm_stopped(1, 'device_reported', 1.0)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_STOP_EVIDENCE')
+
+    def test_evidence_from_future_rejected(self):
+        self._request(1)
+        self.stops.revoke(1)
+        self.stops.suppress(1)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.confirm_stopped(1, 'device_reported', 500.0, now=200.0)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_STOP_EVIDENCE')
+
+    def test_evidence_after_request_accepted(self):
+        self.stops.request(StopRequest(2, 'task', 'cancel', 'bt', self.core.generation), now=100.0)
+        self.stops.revoke(2)
+        self.stops.suppress(2)
+        status = self.stops.confirm_stopped(2, 'device_reported', 100.5, now=101.0)
+        self.assertEqual(status.stage, 'stopped')
 
     def test_suppress_after_new_execution_rejected(self):
         self._request(1)

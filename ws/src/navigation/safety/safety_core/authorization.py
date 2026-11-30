@@ -15,6 +15,10 @@ from .contracts import (DEFAULT_PERMIT_TTL_S, FROZEN_MAX_ANGULAR_RPS, FROZEN_MAX
                        ContractViolation, MotionPermit)
 
 
+# 许可 TTL 的硬上限：契约 §8 冻结 1.0 s，任何更长或无限的窗都视为缺陷（B4）。
+PERMIT_TTL_MAX_S = 1.0
+
+
 class SafetyState(str, Enum):
     DISARMED = 'DISARMED'
     READY = 'READY'
@@ -50,15 +54,18 @@ class AuthorizationCore:
     """状态机 + 许可生命周期。所有判定只读本地单调时间。"""
 
     def __init__(self, permit_ttl_s: float = DEFAULT_PERMIT_TTL_S):
-        if permit_ttl_s <= 0:
-            raise ValueError('permit_ttl_s must be positive')
-        self.permit_ttl_s = float(permit_ttl_s)
+        # B4：TTL 必须有限且不超过冻结的 1.0 s；Inf/NaN/更长的窗都会让失效保护形同虚设。
+        value = float(permit_ttl_s)
+        if not (0.0 < value <= PERMIT_TTL_MAX_S) or value != value or value == float('inf'):
+            raise ValueError('permit_ttl_s must be finite and within (0, %.1f]' % PERMIT_TTL_MAX_S)
+        self.permit_ttl_s = value
         self.state = SafetyState.DISARMED
         self.reason = 'startup'
         self.generation = 0
         self.permit: Optional[MotionPermit] = None
         self.facts: Optional[PreflightFacts] = None
         self._permit_seq = 0
+        self._permit_req_seq = -1
 
     # ---- 前置与使能 -------------------------------------------------
     def _latched(self) -> bool:
@@ -136,7 +143,8 @@ class AuthorizationCore:
     def grant(self, now: float, sources: Sequence[str], capabilities: Sequence[str],
               max_linear_mps: Optional[float] = None,
               max_angular_rps: Optional[float] = None,
-              ttl_s: Optional[float] = None) -> MotionPermit:
+              ttl_s: Optional[float] = None,
+              request_seq: Optional[int] = None) -> MotionPermit:
         if self.state is SafetyState.ESTOP:
             raise ContractViolation('E_SAFETY_ESTOP_LATCHED', 'estop latched')
         if self.facts is None or not self.facts.ok():
@@ -151,9 +159,18 @@ class AuthorizationCore:
             raise ContractViolation('E_SAFETY_LIMIT_WIDEN', 'grant must be non-negative')
         if not sources or not capabilities:
             raise ContractViolation('E_SAFETY_NO_PERMIT', 'grant scope must not be empty')
+        # B2：续租必须是新一代请求；同一 seq 重放不得把许可往后拖。
+        if request_seq is not None:
+            if isinstance(request_seq, bool) or not isinstance(request_seq, int) or request_seq < 0:
+                raise ContractViolation('E_SAFETY_FIELD', 'request_seq must be a non-negative integer')
+            if request_seq <= self._permit_req_seq:
+                raise ContractViolation('E_SAFETY_SEQ_REPLAY',
+                                        'permit request seq %s <= last %s'
+                                        % (request_seq, self._permit_req_seq))
         ttl = self.permit_ttl_s if ttl_s is None else float(ttl_s)
-        if ttl <= 0:
-            raise ContractViolation('E_SAFETY_PERMIT_WINDOW', 'ttl must be positive')
+        if not (0.0 < ttl <= PERMIT_TTL_MAX_S) or ttl != ttl or ttl == float('inf'):
+            raise ContractViolation('E_SAFETY_PERMIT_WINDOW',
+                                    'ttl must be finite and within (0, %.1f]' % PERMIT_TTL_MAX_S)
         self._permit_seq += 1
         self.permit = MotionPermit(
             permit_id='perm-g%d-%d' % (self.generation, self._permit_seq),
@@ -167,6 +184,8 @@ class AuthorizationCore:
             limits_digest=limits_digest(linear, angular),
             max_linear_mps=linear,
             max_angular_rps=angular)
+        if request_seq is not None:
+            self._permit_req_seq = request_seq
         self.state = SafetyState.ACTIVE
         self.reason = 'permit_granted'
         return self.permit
@@ -203,11 +222,13 @@ class AuthorizationCore:
     def revoke(self, reason: str, bump_generation: bool = True) -> None:
         """撤许可。撤销即结束本次执行：换代次，让旧候选一并作废（INV-5）。
 
+        B1：FAULT 与 ESTOP 都是锁存态，**普通撤权不得把它们改成 HOLD**——否则一次
+        撤权就能绕过"复位只能走 reset_*"。锁存态下只清许可、记原因。
         只在"此前确有许可"时换代，避免超时重判把代次无限推高。
         """
         had_permit = self.permit is not None
         self.permit = None
-        if self.state is SafetyState.ESTOP:
+        if self._latched():
             self.reason = reason
             return
         self.state = SafetyState.HOLD
@@ -219,8 +240,11 @@ class AuthorizationCore:
         self.revoke(reason)
 
     def fault(self, reason: str) -> None:
+        """进故障：清许可并换代，旧代次的候选与许可一律作废。"""
         self.permit = None
         self.state = SafetyState.FAULT
+        self.generation += 1
+        self._permit_seq = 0
         self.reason = reason
 
     def estop(self, reason: str = 'estop') -> None:
@@ -228,28 +252,26 @@ class AuthorizationCore:
         self.state = SafetyState.ESTOP
         self.reason = reason
 
-    def reset_estop(self, new_execution: bool = True) -> int:
-        """急停复位：只能回 DISARMED；不复用旧代次。"""
+    def reset_estop(self) -> int:
+        """急停复位：只能回 DISARMED，且**必须**换代（不得复用旧代次）。"""
         if self.state is not SafetyState.ESTOP:
             raise ContractViolation('E_SAFETY_RESET', 'not in estop')
         self.permit = None
         self.state = SafetyState.DISARMED
         self.reason = 'estop_reset'
-        if new_execution:
-            self.generation += 1
-            self._permit_seq = 0
+        self.generation += 1
+        self._permit_seq = 0
         return self.generation
 
-    def reset_fault(self, new_execution: bool = True) -> int:
-        """故障复位：同样只能回 DISARMED，不直接回 ACTIVE。"""
+    def reset_fault(self) -> int:
+        """故障复位：同样只能回 DISARMED，且必须换代。"""
         if self.state is not SafetyState.FAULT:
             raise ContractViolation('E_SAFETY_RESET', 'not in fault')
         self.permit = None
         self.state = SafetyState.DISARMED
         self.reason = 'fault_reset'
-        if new_execution:
-            self.generation += 1
-            self._permit_seq = 0
+        self.generation += 1
+        self._permit_seq = 0
         return self.generation
 
     def health_restored(self, now: float) -> Tuple[bool, str]:

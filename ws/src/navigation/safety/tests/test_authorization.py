@@ -305,8 +305,73 @@ class AuthorizationTest(unittest.TestCase):
         self.core.fault('E_SAFETY_WATCHDOG')
         new_generation = self.core.reset_fault()
         self.assertIs(self.core.state, SafetyState.DISARMED)
-        self.assertEqual(new_generation, generation + 1)
+        # fault 本身已换代，复位再换一次；只要严格递增即可
+        self.assertGreater(new_generation, generation + 1)
         self.assertTrue(self.core.enable()[0])
+
+    # ---- 正式 L1 B1 回归 -------------------------------------------
+    def test_revoke_cannot_clear_fault(self):
+        self._active()
+        self.core.fault('E_SAFETY_WATCHDOG')
+        self.core.revoke('E_SAFETY_STOP')
+        self.assertIs(self.core.state, SafetyState.FAULT)
+
+    def test_fault_bumps_generation(self):
+        self._active()
+        before = self.core.generation
+        self.core.fault('E_SAFETY_WATCHDOG')
+        self.assertGreater(self.core.generation, before)
+
+    def test_fault_then_reset_rejects_old_generation_candidates(self):
+        old = self._active()
+        self.core.fault('E_SAFETY_WATCHDOG')
+        generation = self.core.reset_fault()
+        self.assertIs(self.core.state, SafetyState.DISARMED)
+        self.assertGreater(generation, old.execution_generation)
+        self.core.preflight(GOOD)
+        self.core.enable()
+        permit = self.core.grant(100.5, ['navigation'], ['planar_twist'])
+        self.assertGreater(permit.execution_generation, old.execution_generation)
+
+    def test_reset_estop_always_bumps(self):
+        self._active()
+        before = self.core.generation
+        self.core.estop('operator')
+        self.assertGreater(self.core.reset_estop(), before)
+
+    # ---- 正式 L1 B2/B4 回归 -----------------------------------------
+    def test_permit_request_seq_must_increase(self):
+        self._ready()
+        self.core.grant(100.0, ['navigation'], ['planar_twist'], request_seq=5)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.2, ['navigation'], ['planar_twist'], request_seq=5)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_SEQ_REPLAY')
+        self.assertTrue(self.core.grant(100.4, ['navigation'], ['planar_twist'], request_seq=6))
+
+    def test_replayed_request_does_not_extend_expiry(self):
+        self._ready()
+        first = self.core.grant(100.0, ['navigation'], ['planar_twist'], request_seq=1)
+        with self.assertRaises(ContractViolation):
+            self.core.grant(100.9, ['navigation'], ['planar_twist'], request_seq=1)
+        self.assertEqual(self.core.permit.expires_wall, first.expires_wall)
+
+    def test_infinite_ttl_rejected(self):
+        with self.assertRaises(ValueError):
+            AuthorizationCore(permit_ttl_s=float('inf'))
+
+    def test_nan_ttl_rejected(self):
+        with self.assertRaises(ValueError):
+            AuthorizationCore(permit_ttl_s=float('nan'))
+
+    def test_ttl_above_frozen_max_rejected(self):
+        with self.assertRaises(ValueError):
+            AuthorizationCore(permit_ttl_s=1.5)
+
+    def test_grant_ttl_above_max_rejected(self):
+        self._ready()
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.grant(100.0, ['navigation'], ['planar_twist'], ttl_s=2.0)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_PERMIT_WINDOW')
 
     def test_reset_fault_requires_fault(self):
         with self.assertRaises(ContractViolation) as ctx:

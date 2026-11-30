@@ -23,6 +23,7 @@ CANDIDATE = '/v8/safety/candidate'
 PERMIT = '/v8/safety/permit_request'
 STOP = '/v8/safety/stop'
 STATUS = '/v8/safety/status'
+STOP_STATUS = '/v8/safety/stop_status'
 CMD = '/cmd_vel'
 
 
@@ -45,8 +46,10 @@ class Probe:
         self.samples = []
         self.statuses = []
         self.status_marks = []  # (time, text)：用于把"换代"锚定到停止时刻
+        self.stop_stages = []
         rospy.Subscriber(CMD, Twist, self.on_cmd, queue_size=50)
         rospy.Subscriber(STATUS, String, self.on_status, queue_size=50)
+        rospy.Subscriber(STOP_STATUS, String, self.on_stop_status, queue_size=50)
         self.cand_pub = rospy.Publisher(CANDIDATE, String, queue_size=10)
         self.permit_pub = rospy.Publisher(PERMIT, String, queue_size=10)
         self.stop_pub = rospy.Publisher(STOP, String, queue_size=10)
@@ -58,6 +61,13 @@ class Probe:
     def on_status(self, msg):
         self.statuses.append(msg.data)
         self.status_marks.append((time.monotonic(), msg.data))
+
+    def on_stop_status(self, msg):
+        try:
+            payload = json.loads(msg.data)
+        except ValueError:
+            return
+        self.stop_stages.append(payload.get('stage'))
 
     def nonzero(self):
         return [s for s in self.samples if abs(s[1]) > 1e-9 or abs(s[4]) > 1e-9]
@@ -71,6 +81,19 @@ class Probe:
         if not self.samples:
             return {'scenario': scenario, 'verdict': 'INVALID',
                     'reason': 'no /cmd_vel samples; node absent'}
+        if scenario == 'oversize':
+            big = motion_request(1).replace('"request_id": "probe-1"',
+                                            '"request_id": "%s"' % ('x' * 5000))
+            self.cand_pub.publish(String(data=big))
+            rospy.sleep(0.4)
+            rejected = any('PAYLOAD_TOO_LARGE' in item for item in self.statuses)
+            moved = self.nonzero()
+            verdict = 'PASS' if (rejected and not moved) else 'FAIL'
+            return {'scenario': scenario, 'verdict': verdict,
+                    'reason': 'oversize payload rejected' if verdict == 'PASS'
+                              else 'oversize payload accepted or status missing',
+                    'payload_bytes': len(big.encode('utf-8')),
+                    'statuses_tail': self.statuses[-3:]}
         base = int(time.monotonic() * 1000) % 100000
         if scenario == 'hold':
             for seq in range(base + 1, base + 6):
@@ -83,7 +106,8 @@ class Probe:
                     'reason': 'no nonzero cmd while disarmed' if not bad else 'nonzero while disarmed',
                     'nonzero_samples': len(bad), 'samples': len(self.samples)}
         self.permit_pub.publish(String(data=json.dumps(
-            {'sources': ['navigation'], 'capabilities': ['planar_twist']})))
+            {'sources': ['navigation'], 'capabilities': ['planar_twist'],
+             'seq': int(time.monotonic() * 1000) % 100000})))
         rospy.sleep(0.2)
         count = 6 if scenario == 'stop' else 15
         for seq in range(base + 10, base + 10 + count):
@@ -129,7 +153,9 @@ class Probe:
         if not tracked:
             return {'scenario': scenario, 'verdict': 'INVALID',
                     'reason': 'no authorized motion before stop'}
-        ok = (not still) and zero_tail >= 3 and suppressed and gen_bumped
+        stages = tuple(self.stop_stages[-4:])
+        ok = ((not still) and zero_tail >= 3 and suppressed and gen_bumped
+              and 'suppressed' in self.stop_stages and 'accepted' in self.stop_stages)
         verdict = 'PASS' if ok else 'FAIL'
         if verdict == 'FAIL' and suppressed and not gen_bumped:
             # 许可自然到期也会归零并撤权；没有代次递增就不能证明是停止链路生效。

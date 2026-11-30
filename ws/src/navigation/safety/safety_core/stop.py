@@ -28,6 +28,7 @@ class StopRecord:
     origin: str
     generation: Optional[int]
     stage: str = 'accepted'
+    request_wall: float = 0.0
     evidence_kind: Optional[str] = None
     evidence_at: Optional[float] = None
     history: List[str] = field(default_factory=list)
@@ -45,7 +46,7 @@ class StopController:
         self._foreign: List[Tuple[int, str]] = []
 
     # ---- 请求 -------------------------------------------------------
-    def request(self, request: StopRequest) -> StopStatus:
+    def request(self, request: StopRequest, now: Optional[float] = None) -> StopStatus:
         """受理停止请求：只到 accepted，不声称已撤权、已抑制或已停稳。"""
         if request.stop_seq <= self._latest_seq:
             raise ContractViolation('E_SAFETY_SEQ_REPLAY',
@@ -59,7 +60,8 @@ class StopController:
                                     % (request.execution_generation, current))
         record = StopRecord(stop_seq=request.stop_seq, scope=request.scope,
                             reason=request.reason, origin=request.origin,
-                            generation=current, history=['accepted'])
+                            generation=current, history=['accepted'],
+                            request_wall=float(now) if now is not None else 0.0)
         self._records[request.stop_seq] = record
         self._latest_seq = request.stop_seq
         return record.snapshot()
@@ -87,13 +89,21 @@ class StopController:
         return record.snapshot()
 
     def confirm_stopped(self, stop_seq: int, evidence_kind: str, at: float,
-                        reason: str = '') -> StopStatus:
+                        reason: str = '', now: Optional[float] = None) -> StopStatus:
+        """B6：停稳证据必须发生在请求之后，且不得来自未来。"""
         if evidence_kind not in EVIDENCE_KINDS:
             raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
                                     'stopped requires independent evidence, got %r' % (evidence_kind,))
         stamp = finite(at, 'evidence.at')
         record = self._require(stop_seq, 'suppressed')
         self._same_generation(record)
+        if stamp < record.request_wall:
+            raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
+                                    'evidence at %.3f predates stop request %.3f'
+                                    % (stamp, record.request_wall))
+        if now is not None and stamp > float(now) + 1.0:
+            raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
+                                    'evidence at %.3f is in the future' % stamp)
         record.stage = 'stopped'
         record.evidence_kind = evidence_kind
         record.evidence_at = stamp
