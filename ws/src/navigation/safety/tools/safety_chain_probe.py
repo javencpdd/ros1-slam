@@ -173,7 +173,12 @@ class Probe:
             'scope': 'task', 'reason': 'probe', 'origin': 'operator',
             'execution_generation': None})))
         rospy.sleep(0.5)
-        tail = [s for s in self.samples if s[0] > stop_at]
+        # 撤销后才开始判定零速：停止请求发布时刻与节点实际撤权时刻之间有队列延迟，
+        # 请求前已发出的非零 /cmd_vel 可能晚到，若仍按 stop_at 切窗会造成假 FAIL。
+        revoked_marks = [at for at, item in self.status_marks
+                         if at > stop_at and 'stop_revoked' in item]
+        zero_from = min(revoked_marks) if revoked_marks else stop_at
+        tail = [s for s in self.samples if s[0] > zero_from]
         still = [s for s in tail if abs(s[1]) > 1e-9 or abs(s[4]) > 1e-9]
         zero_tail = len(tail) - len(still)
         suppressed = any('stop_suppressed' in item for item in self.statuses)
@@ -197,6 +202,7 @@ class Probe:
         return {'scenario': scenario, 'verdict': verdict,
                 'reason': 'zero after stop and status suppressed' if verdict == 'PASS'
                           else 'motion continued or status missing',
+                'zero_from_revoked': bool(revoked_marks),
                 'statuses_tail': self.statuses[-5:]}
 
 
