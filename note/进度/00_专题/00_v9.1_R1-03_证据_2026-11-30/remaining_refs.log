@@ -1,0 +1,7 @@
+== remaining platform-contract refs (runtime, excluding tests) ==
+ws/src/80_algorithm/v8_algorithm/planner/offline_capability_cost.py:15:sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '90_platform/v8_platform/contracts').resolve()))
+ws/src/80_algorithm/v8_algorithm/local_planner/local_native.py:19:import validate as contract
+ws/src/80_algorithm/v8_algorithm/calibration/test_calibration.py:13:sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '90_platform/v8_platform/contracts').resolve()))
+ws/src/80_algorithm/v8_algorithm/calibration/flat2d/test_flat2d.py:12:import validate_goals as vg  # noqa: E402
+== no platform refs in migrated planner modules ==
+NO_PLATFORM_REFS
