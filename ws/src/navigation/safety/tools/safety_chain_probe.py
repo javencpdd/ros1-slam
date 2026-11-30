@@ -44,6 +44,7 @@ class Probe:
     def __init__(self):
         self.samples = []
         self.statuses = []
+        self.status_marks = []  # (time, text)：用于把"换代"锚定到停止时刻
         rospy.Subscriber(CMD, Twist, self.on_cmd, queue_size=50)
         rospy.Subscriber(STATUS, String, self.on_status, queue_size=50)
         self.cand_pub = rospy.Publisher(CANDIDATE, String, queue_size=10)
@@ -56,6 +57,7 @@ class Probe:
 
     def on_status(self, msg):
         self.statuses.append(msg.data)
+        self.status_marks.append((time.monotonic(), msg.data))
 
     def nonzero(self):
         return [s for s in self.samples if abs(s[1]) > 1e-9 or abs(s[4]) > 1e-9]
@@ -107,6 +109,9 @@ class Probe:
                     'statuses_tail': self.statuses[-6:]}
         # stop
         stop_at = time.monotonic()
+        gens_before = [int(item.split('gen=')[1].split('|')[0])
+                       for _, item in self.status_marks if 'gen=' in item]
+        baseline = max(gens_before) if gens_before else None
         self.stop_pub.publish(String(data=json.dumps({
             'type_id': 'v9.stop_request/1', 'schema_version': 1, 'stop_seq': 1,
             'scope': 'task', 'reason': 'probe', 'origin': 'operator',
@@ -116,9 +121,11 @@ class Probe:
         still = [s for s in tail if abs(s[1]) > 1e-9 or abs(s[4]) > 1e-9]
         zero_tail = len(tail) - len(still)
         suppressed = any('stop_suppressed' in item for item in self.statuses)
-        gens = [int(item.split('gen=')[1].split('|')[0]) for item in self.statuses
-                if 'gen=' in item]
-        gen_bumped = len(gens) >= 2 and max(gens) > gens[0]
+        gens_after = [int(item.split('gen=')[1].split('|')[0])
+                      for at, item in self.status_marks
+                      if at > stop_at and 'gen=' in item]
+        # 换代必须发生在停止时刻之后：许可自然到期也会换代，但那不是停止链路的作用。
+        gen_bumped = baseline is not None and any(g > baseline for g in gens_after)
         if not tracked:
             return {'scenario': scenario, 'verdict': 'INVALID',
                     'reason': 'no authorized motion before stop'}

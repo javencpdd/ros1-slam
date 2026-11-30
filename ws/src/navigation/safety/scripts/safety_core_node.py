@@ -154,6 +154,10 @@ class SafetyCoreNode:
             self.status('stop_reject:%s' % error.code)
             return
         with self.lock:
+            # 没有在执行就没有"可停止的运动"：此时回 stop_suppressed 会被读成"停止链路生效"。
+            if self.core.state is not SafetyState.ACTIVE:
+                self.status('stop_ignored:not_active')
+                return
             # 与输出回路同一把锁：抑制阶段置位后，不可能再插进一拍非零。
             try:
                 status = self.stops.request(request)
@@ -232,13 +236,17 @@ class SafetyCoreNode:
             cmd.linear.x, cmd.linear.y, cmd.linear.z = outcome.twist.x, outcome.twist.y, outcome.twist.z
             cmd.angular.z = outcome.twist.wz
             self.output_seq += 1
-            self.publish_authorized(cmd, outcome, selection, now)
+            if not self.publish_authorized(cmd, outcome, selection, now):
+                self.output_seq -= 1
+                self.publish(Twist(), 'hold:E_SAFETY_MOTION_WINDOW')
+                return
             self.publish(cmd, 'track:%s' % selection.source_id)
 
     def publish_authorized(self, cmd, outcome, selection, now):
+        """发 AuthorizedMotion；返回是否成功。失败时调用方必须改发零速（不得只发 Twist）。"""
         permit = self.core.permit
         if permit is None:
-            return
+            return False
         try:
             authorized = contracts.AuthorizedMotion(
                 permit_id=permit.permit_id, execution_generation=permit.execution_generation,
@@ -248,17 +256,21 @@ class SafetyCoreNode:
                 max_linear_mps=outcome.max_linear_mps, max_angular_rps=outcome.max_angular_rps,
                 cap_source=outcome.cap_source, source_id=selection.source_id)
             self.auth_pub.publish(String(data=contracts.dumps(authorized)))
+            return True
         except contracts.ContractViolation as error:
             rospy.logwarn('[safety] authorized motion not published: %s' % error.code)
+            return False
 
     def publish(self, cmd, reason):
         self.pub.publish(cmd)
         self.watchdog.beat('output')
         if reason != self.last_status:
-            self.last_status = reason
             self.status(reason)
+            self.last_status = reason
 
     def status(self, text):
+        # 诊断性状态也会走这里：清空记账，让下一拍把权威 hold 原因写回去。
+        self.last_status = ''
         self.status_pub.publish(String(data='%s|gen=%s|%s'
                                       % (self.core.state.value, self.core.generation, text)))
 
