@@ -1,0 +1,96 @@
+{
+  "counts": {
+    "FAIL": 1,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 4,
+    "actual": 5,
+    "expected": 5
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "safety.framework"
+  ],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "safety",
+  "quick": true,
+  "reasons": [
+    "failed suites: safety.framework"
+  ],
+  "records": [
+    {
+      "duration_s": 0.559,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.velocity_limit"
+    },
+    {
+      "duration_s": 0.637,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.pose_safety"
+    },
+    {
+      "duration_s": 0.683,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 1,
+      "reason": "rc=1 expected 0",
+      "status": "FAIL",
+      "suite_id": "safety.framework"
+    },
+    {
+      "duration_s": 1.243,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.gates"
+    },
+    {
+      "duration_s": 0.494,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.ultrasonic"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:safety.velocity_limit",
+      "criteria:safety.pose_safety",
+      "criteria:safety.framework",
+      "criteria:safety.gates",
+      "criteria:safety.ultrasonic"
+    ],
+    "environment": "host",
+    "plan_id": "safety",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "safety:host_quick:e6b82f480c69",
+    "suite_ids": [
+      "safety.velocity_limit",
+      "safety.pose_safety",
+      "safety.framework",
+      "safety.gates",
+      "safety.ultrasonic"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Safety",
+  "verdict": "FAIL"
+}

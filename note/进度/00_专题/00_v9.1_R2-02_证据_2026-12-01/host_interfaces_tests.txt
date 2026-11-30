@@ -1,0 +1,30 @@
+test_authorized_motion_window (test_safety_contracts.SafetyContractTest.test_authorized_motion_window) ... ok
+test_health_accepts_fact (test_safety_contracts.SafetyContractTest.test_health_accepts_fact) ... ok
+test_health_rejects_unknown_state (test_safety_contracts.SafetyContractTest.test_health_rejects_unknown_state) ... ok
+test_motion_request_accepts_twist (test_safety_contracts.SafetyContractTest.test_motion_request_accepts_twist) ... ok
+test_motion_request_rejects_mixed_payload (test_safety_contracts.SafetyContractTest.test_motion_request_rejects_mixed_payload) ... ok
+test_motion_request_rejects_nonfinite (test_safety_contracts.SafetyContractTest.test_motion_request_rejects_nonfinite) ... ok
+test_motion_request_rejects_unknown_field (test_safety_contracts.SafetyContractTest.test_motion_request_rejects_unknown_field) ... ok
+test_permit_accepts_frozen_limits (test_safety_contracts.SafetyContractTest.test_permit_accepts_frozen_limits) ... ok
+test_permit_rejects_bad_window (test_safety_contracts.SafetyContractTest.test_permit_rejects_bad_window) ... ok
+test_permit_rejects_empty_scope (test_safety_contracts.SafetyContractTest.test_permit_rejects_empty_scope) ... ok
+test_permit_rejects_widened_limit (test_safety_contracts.SafetyContractTest.test_permit_rejects_widened_limit) ... ok
+test_registry_registers_six_safety_types (test_safety_contracts.SafetyContractTest.test_registry_registers_six_safety_types) ... ok
+test_stop_request_accepts (test_safety_contracts.SafetyContractTest.test_stop_request_accepts) ... ok
+test_stop_request_rejects_unknown_origin (test_safety_contracts.SafetyContractTest.test_stop_request_rejects_unknown_origin) ... ok
+test_stop_status_accepted_needs_no_evidence (test_safety_contracts.SafetyContractTest.test_stop_status_accepted_needs_no_evidence) ... ok
+test_stop_status_rejects_na_evidence (test_safety_contracts.SafetyContractTest.test_stop_status_rejects_na_evidence) ... ok
+test_stop_status_stopped_requires_evidence (test_safety_contracts.SafetyContractTest.test_stop_status_stopped_requires_evidence) ... ok
+test_stop_status_stopped_with_device_evidence (test_safety_contracts.SafetyContractTest.test_stop_status_stopped_with_device_evidence) ... ok
+test_bad_source_sha_rejected (test_standalone.StandaloneTest.test_bad_source_sha_rejected) ... ok
+test_import_does_not_pull_ros (test_standalone.StandaloneTest.test_import_does_not_pull_ros) ... ok
+test_loads_all_registered_schemas (test_standalone.StandaloneTest.test_loads_all_registered_schemas) ... ok
+test_missing_required_field (test_standalone.StandaloneTest.test_missing_required_field) ... ok
+test_registry_hashes_match_schemas (test_standalone.StandaloneTest.test_registry_hashes_match_schemas) ... ok
+test_unknown_field_rejected (test_standalone.StandaloneTest.test_unknown_field_rejected) ... ok
+test_valid_delta (test_standalone.StandaloneTest.test_valid_delta) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.011s
+
+OK

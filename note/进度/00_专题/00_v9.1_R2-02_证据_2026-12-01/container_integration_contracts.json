@@ -1,0 +1,59 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 2,
+    "actual": 2,
+    "expected": 2
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "integration",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.196,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.interfaces"
+    },
+    {
+      "duration_s": 0.499,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.contracts"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:integration.interfaces",
+      "criteria:integration.contracts"
+    ],
+    "environment": "host",
+    "plan_id": "integration",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "integration:explicit:f59abbeb382c",
+    "suite_ids": [
+      "integration.interfaces",
+      "integration.contracts"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Integration",
+  "verdict": "PASS"
+}
