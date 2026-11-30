@@ -51,3 +51,20 @@
 2. `authorization.py` 的"启动 DISARMED / 健康恢复不恢复运动 / 急停复位只回 DISARMED"是否有绕过路径。
 3. `arbiter.py` 的 fail-closed 语义：越白名单拒绝而不回落、同优先级与双独占拒绝，是否与 AR04 的"双源拒绝"一致。
 4. `limits.py` 的 finite-first 与 cap 过期退 blind 是否与既有 `blind_cap_mps=0.1` 语义一致。
+
+## 正式 L1（B1–B6）整改后复采（2026-12-01）
+
+`head.txt`、`run_head.txt`、`reviewed_commits.txt` 已更新为本次实际运行源码的 HEAD（代码提交 `64d6e31e`），
+不再沿用 A–C 时点的 `742c3a4f`。
+
+| 场景 | 结论 | 关键读数 |
+|---|---|---|
+| hold | PASS | 46 样本全零 |
+| health | PASS | 64 样本全零，状态含 `E_SAFETY_HEALTH_UNKNOWN` |
+| track | PASS | 16 非零样本，峰值 0.2 m/s |
+| stop | PASS | `stop_revoked` → `stop_suppressed`，阶段经 `/v8/safety/stop_status` 结构化上报 |
+| oversize（B5 负控） | PASS | 5413 B 载荷被拒，状态 `E_SAFETY_PAYLOAD_TOO_LARGE`，无运动 |
+| stop_expired（负控） | FAIL（预期） | `permit_ttl_s=0.3` 使许可先过期，停止被忽略为 `stop_ignored:not_active`，不计停止成功 |
+
+单测 171/171（宿主 3.13 与容器 3.8 双绿）；safety 13/13 PASS。
+采集前清理 `rosparam /safety_core`：参数在 master 上跨进程残留，会把上一场景的 `permit_ttl_s` 带进来。
