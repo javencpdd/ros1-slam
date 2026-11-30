@@ -1,0 +1,100 @@
+R2-02 正式 L1 针对性独立复现
+日期：2026-12-01 CST
+仓库：/home/jack/ysc-code/ros1-slam
+被审源码 HEAD：8a304dab4fe7eaf517112a18dbd9995b5cf5c425
+解释器：Python 3.13.13
+退出码：0
+
+实际命令：
+PYTHONPATH=ws/src/navigation/safety:ws/src/navigation/interfaces python3 - <<'PY'
+import json
+from safety_core.authorization import AuthorizationCore, PreflightFacts
+from safety_core.arbiter import Arbiter, SourceSpec
+from safety_core.contracts import Identity, MotionRequest, StopRequest, Twist, parse
+from safety_core.stop import StopController
+from navigation_interfaces import validator
+
+facts = PreflightFacts('lite3-01', 'cap-1', True, True)
+def request(source, gen, seq, x=0.2):
+    return MotionRequest(Identity('req-%s-%s' % (source, seq), gen, '/' + source),
+                         'lite3-01', 'cap-1', source, seq, 'base_link', 'twist',
+                         100.0, 0.5, 'service_stop', Twist(x, 0.0, 0.0, 0.0))
+
+core = AuthorizationCore(); core.preflight(facts); core.enable()
+core.grant(100.0, ['navigation'], ['planar_twist'])
+arb = Arbiter([SourceSpec('navigation', 5)])
+arb.submit(request('navigation', core.generation, 1), 100.0)
+core.fault('injected_fault'); core.revoke('ordinary_revoke')
+core.enable(); core.grant(100.1, ['navigation'], ['planar_twist'])
+selected = arb.select(100.2, core.permit.sources, core.generation)
+print('fault_revoke_revival:', core.state.value, 'generation='+str(core.generation),
+      'old_candidate_allowed='+str(selected.allowed), 'source='+str(selected.source_id))
+
+core2 = AuthorizationCore(); core2.preflight(facts); core2.enable()
+core2.grant(200.0, ['navigation'], ['planar_twist'])
+arb2 = Arbiter([SourceSpec('navigation', 5), SourceSpec('teleop', 2)])
+arb2.submit(request('navigation', 0, 1), 200.0)
+selected = arb2.select(200.1, core2.permit.sources, core2.generation)
+core2.grant(200.11, ['teleop'], ['planar_twist'])
+print('permit_scope_interleave:', 'selected='+str(selected.source_id),
+      'current_permit_sources='+str(list(core2.permit.sources)),
+      'allows_selected='+str(core2.permit.allows(selected.source_id, 'planar_twist')),
+      'projected_x='+str(selected.twist.x))
+
+core3 = AuthorizationCore(); core3.preflight(facts); core3.enable()
+p3 = core3.grant(250.0, ['navigation'], ['trajectory_ref'])
+nav3 = request('navigation', core3.generation, 1)
+arb3 = Arbiter([SourceSpec('navigation', 5)]); arb3.submit(nav3, 250.0)
+s3 = arb3.select(250.1, p3.sources, core3.generation)
+print('capability_scope_mismatch:', 'selected='+str(s3.source_id),
+      'permit_allows_planar_twist='+str(p3.allows(s3.source_id, 'planar_twist')))
+
+core4 = AuthorizationCore(); core4.preflight(facts); core4.enable()
+p41 = core4.grant(300.0, ['navigation'], ['planar_twist'])
+p42 = core4.grant(300.9, ['navigation'], ['planar_twist'])
+print('identical_grant_replay:', 'old_expiry='+str(p41.expires_wall),
+      'new_expiry='+str(p42.expires_wall), 'new_id='+p42.permit_id)
+
+core5 = AuthorizationCore(float('inf')); core5.preflight(facts); core5.enable()
+p5 = core5.grant(0.0, ['navigation'], ['planar_twist'])
+print('infinite_ttl_permit:', 'expires='+str(p5.expires_wall), 'fresh_far_future='+str(p5.fresh(1e100)))
+
+wire = {'type_id':'v9.motion_request/1','schema_version':1,
+ 'identity':{'request_id':'wire1','execution_generation':0,'sender':'/navigation'},
+ 'robot_id':'lite3-01','capability_version':'cap-1','source_id':'navigation','seq':1,
+ 'frame':'base_link','kind':'twist','twist':{'x':0.2,'y':0,'z':0,'wz':0},
+ 'source_stamp':0.0,'validity':{'ttl_s':0.5},'stop_capability':'service_stop',
+ 'unknown_override':True}
+try:
+    validator.validate('motion_request', wire); verdict = 'accepted'
+except Exception as error:
+    verdict = getattr(error, 'code', type(error).__name__)
+parsed = parse(json.dumps(wire))
+print('schema_bypass:', 'validator='+verdict, 'runtime_parse='+type(parsed).__name__,
+      'source='+parsed.source_id, 'x='+str(parsed.twist.x))
+
+core6 = AuthorizationCore(); core6.preflight(facts); core6.enable()
+core6.grant(300.0, ['navigation'], ['planar_twist'])
+stops = StopController(core6)
+stops.request(StopRequest(1, 'task', 'cancel', 'operator', core6.generation))
+stops.revoke(1); stops.suppress(1)
+status = stops.confirm_stopped(1, 'device_reported', at=0.0)
+print('historical_stop_evidence:', 'stage='+status.stage, 'evidence_at='+str(status.evidence_at))
+
+arb7 = Arbiter([SourceSpec('estop', 1), SourceSpec('teleop', 2), SourceSpec('navigation', 5)])
+arb7.submit(request('navigation', 0, 1), 400.0)
+arb7.submit(request('teleop', 0, 1), 400.0)
+s7 = arb7.select(400.1, ['navigation', 'teleop'], 0)
+print('default_dual_source_policy:', 'allowed='+str(s7.allowed),
+      'selected='+str(s7.source_id), 'code='+s7.code)
+PY
+
+stdout:
+fault_revoke_revival: ACTIVE generation=0 old_candidate_allowed=True source=navigation
+permit_scope_interleave: selected=navigation current_permit_sources=['teleop'] allows_selected=False projected_x=0.2
+capability_scope_mismatch: selected=navigation permit_allows_planar_twist=False
+identical_grant_replay: old_expiry=301.0 new_expiry=301.9 new_id=perm-g0-2
+infinite_ttl_permit: expires=inf fresh_far_future=True
+schema_bypass: validator=E_SCHEMA_UNKNOWN_FIELD runtime_parse=MotionRequest source=navigation x=0.2
+historical_stop_evidence: stage=stopped evidence_at=0.0
+default_dual_source_policy: allowed=True selected=teleop code=ok
