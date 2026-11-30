@@ -1,0 +1,129 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 1,
+    "PASS": 7,
+    "actual": 8,
+    "expected": 8
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [
+    "integration.gate_chain"
+  ],
+  "plan_id": "integration",
+  "quick": false,
+  "reasons": [
+    "not run: integration.gate_chain"
+  ],
+  "records": [
+    {
+      "duration_s": 0.159,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.interfaces"
+    },
+    {
+      "duration_s": 0.185,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.capability"
+    },
+    {
+      "duration_s": 0.21,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.trajectory_validation"
+    },
+    {
+      "duration_s": 0.587,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.contracts"
+    },
+    {
+      "duration_s": 0.854,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.build_entrypoints"
+    },
+    {
+      "duration_s": 0.416,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.target_workspace"
+    },
+    {
+      "duration_s": 2.467,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.framework"
+    },
+    {
+      "duration_s": 0.0,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": null,
+      "reason": "needs the ROS sim container (roscore 11312/devel)",
+      "status": "NOT_RUN",
+      "suite_id": "integration.gate_chain"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:integration.interfaces",
+      "criteria:integration.capability",
+      "criteria:integration.trajectory_validation",
+      "criteria:integration.contracts",
+      "criteria:integration.build_entrypoints",
+      "criteria:integration.target_workspace",
+      "criteria:integration.framework",
+      "criteria:integration.gate_chain"
+    ],
+    "environment": "host",
+    "plan_id": "integration",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "integration:host_full:e1a594f73267",
+    "suite_ids": [
+      "integration.interfaces",
+      "integration.capability",
+      "integration.trajectory_validation",
+      "integration.contracts",
+      "integration.build_entrypoints",
+      "integration.target_workspace",
+      "integration.framework",
+      "integration.gate_chain"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Integration",
+  "verdict": "INVALID"
+}

@@ -1,0 +1,655 @@
+{
+ "graph": "/opt/ros1-slam/ws/src/90_platform/v8_platform/framework/fixtures/graphs/graph_3d_m2_lio_bt_far.yaml",
+ "digest": "cc555c52ce8c638d7a0b7fb9f7d525dfb350058789ae6888bd00bfb52877b233",
+ "startup_order": [
+  "global",
+  "lio_gate",
+  "loc",
+  "map",
+  "perception",
+  "start_relay",
+  "bt",
+  "path_goal",
+  "local",
+  "mux3d"
+ ],
+ "configs": {
+  "local": {
+   "path": "/opt/ros1-slam/ws/src/90_platform/v8_platform/framework/fixtures/configs/local_native_app_mapped_m2.yaml",
+   "sha256": "79d0dcd001752acdb23221adaa3760a293522af799841dfddec6e1e1dbd8d512"
+  }
+ },
+ "safety": {
+  "ok": true,
+  "command_owner": "mux3d",
+  "advice": [
+   {
+    "endpoint": "local.cmd",
+    "topic": "/v8/local/cmd_vel_3d"
+   }
+  ],
+  "validator": "absent"
+ },
+ "goal_published": false,
+ "motion_topics": {
+  "/cmd_vel": {
+   "frames": 55,
+   "nonzero": 0
+  },
+  "/v8/local/cmd_vel_3d": {
+   "frames": 26,
+   "nonzero": 0
+  }
+ },
+ "plan_instances": 10,
+ "started": 10,
+ "ready": {
+  "global": true,
+  "lio_gate": true,
+  "loc": true,
+  "map": true,
+  "perception": true,
+  "start_relay": true,
+  "bt": true,
+  "path_goal": true,
+  "local": true,
+  "mux3d": true
+ },
+ "alive": {
+  "global": true,
+  "lio_gate": true,
+  "loc": true,
+  "map": true,
+  "perception": true,
+  "start_relay": true,
+  "bt": true,
+  "path_goal": true,
+  "local": true,
+  "mux3d": true
+ },
+ "command_errors": {},
+ "nodes": [
+  "/far_planner",
+  "/r201_no_motion_28858_1796043534811",
+  "/rosout",
+  "/v8/3d/lio_gate/lio_gate",
+  "/v8/3d/loc/v8_localization_source",
+  "/v8/3d/map/v8_map_file",
+  "/v8/3d/perception/dynamic_obstacles",
+  "/v8/bt/bt_console",
+  "/v8_global_far"
+ ],
+ "topics": [
+  [
+   "/FAR_dynamic_obs_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_free_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_new_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_obs_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_scanGrid_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_terrain_height_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/Odometry_gated",
+   "nav_msgs/Odometry"
+  ],
+  [
+   "/far/goal_task",
+   "std_msgs/String"
+  ],
+  [
+   "/far/waypoint_tagged",
+   "std_msgs/String"
+  ],
+  [
+   "/far_reach_goal_status",
+   "std_msgs/Bool"
+  ],
+  [
+   "/far_traverse_time",
+   "std_msgs/Float32"
+  ],
+  [
+   "/goal_point",
+   "geometry_msgs/PointStamped"
+  ],
+  [
+   "/lite3/teleop/app_cmd_vel",
+   "geometry_msgs/Twist"
+  ],
+  [
+   "/local_terrain_map_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/local_terrain_path_debug",
+   "visualization_msgs/Marker"
+  ],
+  [
+   "/navigation_boundary",
+   "geometry_msgs/PolygonStamped"
+  ],
+  [
+   "/odom_world",
+   "nav_msgs/Odometry"
+  ],
+  [
+   "/planning_time",
+   "std_msgs/Float32"
+  ],
+  [
+   "/rosout",
+   "rosgraph_msgs/Log"
+  ],
+  [
+   "/rosout_agg",
+   "rosgraph_msgs/Log"
+  ],
+  [
+   "/runtime",
+   "std_msgs/Float32"
+  ],
+  [
+   "/scan_cloud",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/terrain_cloud",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/tf",
+   "tf2_msgs/TFMessage"
+  ],
+  [
+   "/v8/3d/global/goal",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/3d/global/path",
+   "nav_msgs/Path"
+  ],
+  [
+   "/v8/3d/global/path_task",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/global/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/lio_gate/lio_gate/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/perception/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/bt/arrived",
+   "std_msgs/Bool"
+  ],
+  [
+   "/v8/bt/goal_meta",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/bt/goal_task",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/bt/lease",
+   "std_msgs/Bool"
+  ],
+  [
+   "/v8/bt/out_goal",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/bt/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/gait_guard/path",
+   "nav_msgs/Path"
+  ],
+  [
+   "/v8/local/cancel",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/localization_error",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/localization_ok",
+   "std_msgs/Bool"
+  ],
+  [
+   "/v8/local/localization_status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/obstacles",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/pose",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/local/pose_plan",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8_map_status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8_support_map",
+   "std_msgs/String"
+  ],
+  [
+   "/viz_contour_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/viz_graph_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/viz_grid_map_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/viz_node_topic",
+   "visualization_msgs/Marker"
+  ],
+  [
+   "/viz_path_topic",
+   "visualization_msgs/Marker"
+  ],
+  [
+   "/viz_poly_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/viz_viewpoint_extend_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/way_point",
+   "geometry_msgs/PointStamped"
+  ]
+ ],
+ "params": {
+  "/far_planner/CDetector/img_folder_path": "/path",
+  "/far_planner/GPlanner/path_momentum_thred": 3,
+  "/v8_global_far/cloud_topic": "/rslidar_points",
+  "/v8_global_far/start_topic": "/v8/local/pose",
+  "/v8_global_far/goal_topic": "/v8/3d/global/goal",
+  "/v8_global_far/path_topic": "/v8/3d/global/path",
+  "/v8_global_far/gait_path_topic": "/v8/gait_guard/path",
+  "/v8_global_far/status_topic": "/v8/3d/global/status",
+  "/v8_global_far/arrival_topic": "/v8/bt/arrived",
+  "/v8/3d/lio_gate/lio_gate/in_topic": "/Odometry",
+  "/v8/3d/lio_gate/lio_gate/out_topic": "/Odometry_gated",
+  "/v8/3d/loc/v8_localization_source/error_topic": "/v8/local/localization_error",
+  "/v8/3d/loc/v8_localization_source/gt_topic": "/sim/odom_gt",
+  "/v8/3d/loc/v8_localization_source/lio_topic": "/Odometry_gated",
+  "/v8/3d/loc/v8_localization_source/localization_topic": "/v8/local/localization_ok",
+  "/v8/3d/loc/v8_localization_source/pose_plan_topic": "/v8/local/pose_plan",
+  "/v8/3d/loc/v8_localization_source/pose_topic": "/v8/local/pose",
+  "/v8/3d/loc/v8_localization_source/status_topic": "/v8/local/localization_status",
+  "/v8/3d/perception/dynamic_obstacles/cloud_topic": "/rslidar_points",
+  "/v8/3d/map/v8_map_file/map_topic": "/v8_support_map",
+  "/v8/3d/map/v8_map_file/status_topic": "/v8_map_status",
+  "/v8/3d/local/local/cancel_ack_topic": "/v8/local/cancel_ack",
+  "/v8/3d/local/local/cancel_topic": "/v8/local/cancel",
+  "/v8/3d/local/local/command_topic": "/v8/local/cmd_vel_3d",
+  "/v8/3d/local/local/experimental_config/support_assoc_tol_m": 0.01,
+  "/v8/3d/local/local/experimental_config/resolution": 0.3,
+  "/v8/3d/local/local/experimental_config/tick_s": 0.6,
+  "/v8/3d/local/local/experimental_config/horizon_s": 6.0,
+  "/v8/3d/local/local/experimental_config/validity_s": 20.0,
+  "/v8/3d/local/local/experimental_config/max_speed_mps": 0.6,
+  "/v8/3d/local/local/experimental_config/max_step_m": 0.3,
+  "/v8/3d/local/local/experimental_config/max_slope_deg": 35.0,
+  "/v8/3d/local/local/experimental_config/radius_m": 0.15,
+  "/v8/3d/local/local/experimental_config/height_m": 0.35,
+  "/v8/3d/local/local/experimental_config/clearance_m": 0.1,
+  "/v8/3d/local/local/experimental_config/goal_tolerance_m": 0.15,
+  "/v8/3d/local/local/goal_topic": "/v8/local/goal",
+  "/v8/3d/local/local/localization_topic": "/v8/local/localization_ok",
+  "/v8/3d/local/local/map_topic": "/v8_support_map",
+  "/v8/3d/local/local/obstacles_topic": "/v8/local/obstacles",
+  "/v8/3d/local/local/pose_topic": "/v8/local/pose",
+  "/v8/3d/local/local/status_topic": "/v8/local/status",
+  "/v8/3d/local/local/trajectory_topic": "/v8/local/trajectory",
+  "/v8/bt/bt_console/cancel_ack_topic": "/v8/local/cancel_ack",
+  "/v8/bt/bt_console/cancel_input_topic": "/v8/bt/cancel",
+  "/v8/bt/bt_console/cancel_topic": "/v8/local/cancel",
+  "/v8/bt/bt_console/goal_topic": "/v8/bt/goal",
+  "/v8/bt/bt_console/localization_topic": "/v8/local/localization_ok",
+  "/v8/bt/bt_console/mission_topic": "/v8/bt/goal_mission",
+  "/v8/bt/bt_console/out_goal_topic": "/v8/bt/out_goal",
+  "/v8/bt/bt_console/path_status_topic": "/v8/3d/global/status",
+  "/v8/bt/bt_console/path_topic": "/v8/3d/global/path",
+  "/v8/bt/bt_console/planner_goal_topic": "/v8/3d/global/goal",
+  "/v8/bt/bt_console/policy_topic": "/v8/bt/goal_policy",
+  "/v8/bt/bt_console/pose_topic": "/v8/local/pose",
+  "/v8/bt/bt_console/stop_topic": "/lite3/teleop/app_cmd_vel"
+ },
+ "config_params": {},
+ "motion_commands": 0,
+ "zero_hold_frames": 78,
+ "topics_after": [
+  [
+   "/FAR_dynamic_obs_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_free_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_new_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_obs_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_scanGrid_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/FAR_terrain_height_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/Odometry_gated",
+   "nav_msgs/Odometry"
+  ],
+  [
+   "/cmd_vel",
+   "geometry_msgs/Twist"
+  ],
+  [
+   "/far/goal_task",
+   "std_msgs/String"
+  ],
+  [
+   "/far/waypoint_tagged",
+   "std_msgs/String"
+  ],
+  [
+   "/far_reach_goal_status",
+   "std_msgs/Bool"
+  ],
+  [
+   "/far_traverse_time",
+   "std_msgs/Float32"
+  ],
+  [
+   "/goal_point",
+   "geometry_msgs/PointStamped"
+  ],
+  [
+   "/lite3/teleop/app_cmd_vel",
+   "geometry_msgs/Twist"
+  ],
+  [
+   "/local_terrain_map_debug",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/local_terrain_path_debug",
+   "visualization_msgs/Marker"
+  ],
+  [
+   "/navigation_boundary",
+   "geometry_msgs/PolygonStamped"
+  ],
+  [
+   "/odom_world",
+   "nav_msgs/Odometry"
+  ],
+  [
+   "/planning_time",
+   "std_msgs/Float32"
+  ],
+  [
+   "/rosout",
+   "rosgraph_msgs/Log"
+  ],
+  [
+   "/rosout_agg",
+   "rosgraph_msgs/Log"
+  ],
+  [
+   "/runtime",
+   "std_msgs/Float32"
+  ],
+  [
+   "/scan_cloud",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/terrain_cloud",
+   "sensor_msgs/PointCloud2"
+  ],
+  [
+   "/tf",
+   "tf2_msgs/TFMessage"
+  ],
+  [
+   "/v8/3d/global/goal",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/3d/global/path",
+   "nav_msgs/Path"
+  ],
+  [
+   "/v8/3d/global/path_task",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/global/start",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/3d/global/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/lio_gate/lio_gate/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/mux/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/path_goal/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/perception/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/3d/start_relay/start_relay/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/bt/arrived",
+   "std_msgs/Bool"
+  ],
+  [
+   "/v8/bt/goal_meta",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/bt/goal_task",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/bt/lease",
+   "std_msgs/Bool"
+  ],
+  [
+   "/v8/bt/out_goal",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/bt/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/gait_guard/path",
+   "nav_msgs/Path"
+  ],
+  [
+   "/v8/local/cancel",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/cancel_ack",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/cmd_vel_3d",
+   "geometry_msgs/TwistStamped"
+  ],
+  [
+   "/v8/local/goal",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/local/goal_meta",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/goal_task",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/localization_error",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/localization_ok",
+   "std_msgs/Bool"
+  ],
+  [
+   "/v8/local/localization_status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/obstacles",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/pose",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/local/pose_plan",
+   "geometry_msgs/PoseStamped"
+  ],
+  [
+   "/v8/local/status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8/local/trajectory",
+   "std_msgs/String"
+  ],
+  [
+   "/v8_map_status",
+   "std_msgs/String"
+  ],
+  [
+   "/v8_support_map",
+   "std_msgs/String"
+  ],
+  [
+   "/viz_contour_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/viz_graph_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/viz_grid_map_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/viz_node_topic",
+   "visualization_msgs/Marker"
+  ],
+  [
+   "/viz_path_topic",
+   "visualization_msgs/Marker"
+  ],
+  [
+   "/viz_poly_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/viz_viewpoint_extend_topic",
+   "visualization_msgs/MarkerArray"
+  ],
+  [
+   "/way_point",
+   "geometry_msgs/PointStamped"
+  ]
+ ],
+ "command_ports": [
+  {
+   "instance": "local",
+   "port": "cmd",
+   "topic": "/v8/local/cmd_vel_3d",
+   "expected_type": "geometry_msgs/TwistStamped",
+   "actual_type": "geometry_msgs/TwistStamped",
+   "match": true
+  },
+  {
+   "instance": "mux3d",
+   "port": "cmd",
+   "topic": "/cmd_vel",
+   "expected_type": "geometry_msgs/Twist",
+   "actual_type": "geometry_msgs/Twist",
+   "match": true
+  }
+ ],
+ "config_match": {
+  "path": "/opt/ros1-slam/ws/src/90_platform/v8_platform/framework/fixtures/configs/local_native_app_mapped_m2.yaml",
+  "sha256": "79d0dcd001752acdb23221adaa3760a293522af799841dfddec6e1e1dbd8d512",
+  "keys": 12,
+  "actual_keys": 12,
+  "mismatch": {}
+ },
+ "stopped": true,
+ "processes_after_stop": [],
+ "ok": true
+}
