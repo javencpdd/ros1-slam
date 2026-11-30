@@ -1,0 +1,183 @@
+{
+  "counts": {
+    "FAIL": 2,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 4,
+    "actual": 6,
+    "expected": 6
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "local.execution_known_red",
+    "local.pose_mux"
+  ],
+  "invalid": [],
+  "known_red": [
+    "local.execution_known_red",
+    "local.pose_mux"
+  ],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "local_planning",
+  "quick": false,
+  "reasons": [
+    "failed suites: local.execution_known_red, local.pose_mux",
+    "known red: local.execution_known_red, local.pose_mux"
+  ],
+  "records": [
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_local_native",
+        "test_local_native_tolerance",
+        "test_support_assoc",
+        "test_support_assoc_outlet"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests",
+      "duration_s": 2.736,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..................................................\n----------------------------------------------------------------------\nRan 50 tests in 2.461s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "local.native"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_task_identity_contract",
+        "test_path_goal_atomic",
+        "test_path_goal_cancel",
+        "test_path_goal_first_unreached",
+        "test_path_goal_task_revision",
+        "test_cancel_policy"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests",
+      "duration_s": 0.362,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..........................................\n----------------------------------------------------------------------\nRan 42 tests in 0.054s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "local.contracts"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_execution"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests",
+      "duration_s": 3.599,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 1,
+      "reason": "original 27 tests: 6 FAIL/3 ERROR; R0 baseline b04bb072 (execution.log)",
+      "status": "FAIL",
+      "stderr_tail": "rtionError: 0.0 not greater than 0.0 : {'velocity': [0.0, 0.0, 0.0], 'stop': True, 'complete': False, 'reason': 'E_LOCAL_SUPPORT'}\n\n======================================================================\nFAIL: test_r3_far_overshoot_and_wrong_layer_hold_are_safe_refusals (test_execution.ExecutionTests.test_r3_far_overshoot_and_wrong_layer_hold_are_safe_refusals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py\", line 114, in test_r3_far_overshoot_and_wrong_layer_hold_are_safe_refusals\n    self.assertEqual(early['reason'], 'hold')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'E_LOCAL_SUPPORT' != 'hold'\n- E_LOCAL_SUPPORT\n+ hold\n\n\n======================================================================\nFAIL: test_r3_late_stop_and_delayed_feedback_settle_before_next_plan (test_execution.ExecutionTests.test_r3_late_stop_and_delayed_feedback_settle_before_next_plan)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py\", line 170, in test_r3_late_stop_and_delayed_feedback_settle_before_next_plan\n    self.assertFalse(out['reason'].startswith('E_LOCAL_'), (initial_gap, actual, out))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false : (1.0054127e-08, (3.999999510054126, 1.2, 0.0), {'velocity': [0.0, 0.0, 0.0], 'stop': True, 'complete': False, 'reason': 'E_LOCAL_SUPPORT'})\n\n======================================================================\nFAIL: test_r3_micro_correction_keeps_original_collision_and_lease_guards (test_execution.ExecutionTests.test_r3_micro_correction_keeps_original_collision_and_lease_guards)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py\", line 128, in test_r3_micro_correction_keeps_original_collision_and_lease_guards\n    self.assertEqual(blocked['reason'], 'E_LOCAL_COLLISION')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'E_LOCAL_SUPPORT' != 'E_LOCAL_COLLISION'\n- E_LOCAL_SUPPORT\n+ E_LOCAL_COLLISION\n\n\n======================================================================\nFAIL: test_r6_transfer_overshoot_continues_without_certifying_completion (test_execution.ExecutionTests.test_r6_transfer_overshoot_continues_without_certifying_completion)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py\", line 233, in test_r6_transfer_overshoot_continues_without_certifying_completion\n    self.assertEqual(out['reason'], 'track', out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'E_LOCAL_SUPPORT' != 'track'\n- E_LOCAL_SUPPORT\n+ track\n : {'velocity': [0.0, 0.0, 0.0], 'stop': True, 'complete': False, 'reason': 'E_LOCAL_SUPPORT'}\n\n======================================================================\nFAIL: test_slightly_off_target_is_docked_not_completed (test_execution.ExecutionTests.test_slightly_off_target_is_docked_not_completed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_execution.py\", line 443, in test_slightly_off_target_is_docked_not_completed\n    self.assertLess(out['velocity'][2], 0.)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.0 not less than 0.0\n\n----------------------------------------------------------------------\nRan 27 tests in 3.286s\n\nFAILED (failures=6, errors=3)\n",
+      "stdout_tail": "",
+      "suite_id": "local.execution_known_red"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_a5_dynamic_local",
+        "test_dynamic_margin",
+        "test_contact_egress",
+        "test_gait_switch",
+        "test_localization_loss_task_drop"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests",
+      "duration_s": 0.47,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "...................................\n----------------------------------------------------------------------\nRan 35 tests in 0.150s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "local.dynamic"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_pose_mux",
+        "test_pose_command_adapter",
+        "test_cmd3d_arbiter",
+        "test_ros_node_policy",
+        "test_planner_worker",
+        "test_path_goal_tick_advance"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests",
+      "duration_s": 2.872,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 1,
+      "reason": "80 tests: 79 pass + the 7th failure of the registered 234-test R0 baseline (test_mid_step_catchup, E_LOCAL_SUPPORT != track); reproduced at b04bb072",
+      "status": "FAIL",
+      "stderr_tail": "...........................................F....................................\n======================================================================\nFAIL: test_mid_step_catchup_keeps_real_segment_trackable_without_support_snap (test_pose_command_adapter.SimulationClockOrderingTests.test_mid_step_catchup_keeps_real_segment_trackable_without_support_snap)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_pose_command_adapter.py\", line 582, in test_mid_step_catchup_keeps_real_segment_trackable_without_support_snap\n    self.assertEqual(output['reason'], 'track'); self.assertFalse(output['stop'])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'E_LOCAL_SUPPORT' != 'track'\n- E_LOCAL_SUPPORT\n+ track\n\n\n----------------------------------------------------------------------\nRan 80 tests in 2.562s\n\nFAILED (failures=1)\n",
+      "stdout_tail": "heavy_plan_s=1.200 in_thread_gap=0.0128 worker_gap=0.0052\n",
+      "suite_id": "local.pose_mux"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_kinematics"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/navigation/algorithms/common/trajectory_validation/tests",
+      "duration_s": 0.11,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "local.trajectory_validation"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:local.native",
+      "criteria:local.contracts",
+      "criteria:local.execution_known_red",
+      "criteria:local.dynamic",
+      "criteria:local.pose_mux",
+      "criteria:local.trajectory_validation"
+    ],
+    "environment": "host",
+    "plan_id": "local_planning",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "local_planning:host_full:5879faed6e0c",
+    "suite_ids": [
+      "local.native",
+      "local.contracts",
+      "local.execution_known_red",
+      "local.dynamic",
+      "local.pose_mux",
+      "local.trajectory_validation"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Local Planning",
+  "verdict": "FAIL"
+}

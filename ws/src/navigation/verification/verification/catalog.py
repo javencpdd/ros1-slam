@@ -1,0 +1,327 @@
+"""Static catalog of verification plans and their suites."""
+from pathlib import Path
+from typing import Dict, Tuple
+
+from .models import Plan, Scenario, Suite
+
+REPO_ROOT = Path(__file__).resolve().parents[5]
+
+_PY = ('python3', '-m', 'unittest')
+_NAV_PY = (
+    'ws/src/navigation/interfaces',
+    'ws/src/navigation/robots/capability',
+    'ws/src/navigation/algorithms/common/trajectory_validation',
+)
+
+SUITES: Tuple[Suite, ...] = (
+    # mapping
+    Suite('mapping.map_service', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_map_service',),
+          ('ws/src/navigation/interfaces',)),
+    Suite('mapping.map_bundle', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_map_bundle',),
+          ('ws/src/navigation/interfaces',)),
+    Suite('mapping.map_cache_delta', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_map_cache', 'test_map_delta', 'test_delta_map'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('mapping.elevation_router', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_elevation', 'test_map_router'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('mapping.multi_map', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_multi_map_node',),
+          ('ws/src/navigation/interfaces',)),
+    Suite('mapping.semantic', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_semantic_map', 'test_semantic_obstacle_bridge',
+                 'test_semantic_support_bridge'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('mapping.open_data', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_open_data_import',),
+          ('ws/src/navigation/interfaces',)),
+    Suite('mapping.occupancy', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_occupancy_adapter',),
+          ('ws/src/navigation/interfaces',)),
+    Suite('mapping.support_map', 'mapping',
+          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          _PY + ('test_support_map',),
+          ('ws/src/navigation/interfaces',)),
+    # localization
+    Suite('localization.tf_negctl', 'localization',
+          'scripts/verify',
+          _PY + ('test_tf_chain_audit', 'test_tf_extrinsic_gate'),
+          ()),
+    Suite('localization.pose_contract', 'localization',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_pose_contract',),
+          ()),
+    Suite('localization.node_contract', 'localization',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_localization_contract',),
+          (), environment='container',
+          not_run_reason='needs rospy; container run 29/29 on 2026-11-30'),
+    Suite('localization.adapters', 'localization',
+          'ws/src/90_platform/v8_platform/adapters/tests',
+          _PY + ('test_localization_state', 'test_consensus_gate',
+                 'test_candidate_consensus', 'test_io_match',
+                 'test_declarations', 'test_follower'),
+          ()),
+    Suite('localization.recovery', 'localization',
+          'ws/src/90_platform/v8_platform/adapters/tests',
+          _PY + ('test_recovery_supervisor', 'test_closed_loop'),
+          ()),
+    # global planning
+    Suite('global.route_contract', 'global_planning',
+          'ws/src/80_algorithm/v8_algorithm/planner/tests',
+          _PY + ('test_route_contract',),
+          ('ws/src/navigation/interfaces',)),
+    Suite('global.capability_firewall', 'global_planning',
+          'ws/src/80_algorithm/v8_algorithm/planner/tests',
+          _PY + ('test_capability_online_firewall',),
+          ('ws/src/navigation/interfaces',)),
+    Suite('global.support_planner', 'global_planning',
+          'ws/src/80_algorithm/v8_algorithm/planner/tests',
+          _PY + ('test_support_planner', 'test_support_planner_grid',
+                 'test_obstacles', 'test_mesh_support'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('global.offline_capability', 'global_planning',
+          'ws/src/80_algorithm/v8_algorithm/planner/tests',
+          _PY + ('test_offline_capability_cost',),
+          ('ws/src/navigation/interfaces',)),
+    Suite('global.far', 'global_planning',
+          'ws/src/80_algorithm/v8_algorithm/planner/tests',
+          _PY + ('test_far_node', 'test_far_task_identity'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('global.scene_map', 'global_planning',
+          'ws/src/80_algorithm/v8_algorithm/planner/tests',
+          _PY + ('test_scene_map',),
+          ('ws/src/navigation/interfaces',
+           'ws/src/80_algorithm/v8_algorithm/planner')),
+    # local planning
+    Suite('local.native', 'local_planning',
+          'ws/src/80_algorithm/v8_algorithm/local_planner/tests',
+          _PY + ('test_local_native', 'test_local_native_tolerance',
+                 'test_support_assoc', 'test_support_assoc_outlet'),
+          ('ws/src/navigation/interfaces',
+           'ws/src/navigation/algorithms/common/trajectory_validation')),
+    Suite('local.contracts', 'local_planning',
+          'ws/src/80_algorithm/v8_algorithm/local_planner/tests',
+          _PY + ('test_task_identity_contract', 'test_path_goal_atomic',
+                 'test_path_goal_cancel', 'test_path_goal_first_unreached',
+                 'test_path_goal_task_revision', 'test_cancel_policy'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('local.execution_known_red', 'local_planning',
+          'ws/src/80_algorithm/v8_algorithm/local_planner/tests',
+          _PY + ('test_execution',),
+          ('ws/src/navigation/interfaces',),
+          expected_rc=1, known_red=True,
+          description='original 27 tests: 6 FAIL/3 ERROR; R0 baseline '
+                      'b04bb072 (execution.log)'),
+    Suite('local.dynamic', 'local_planning',
+          'ws/src/80_algorithm/v8_algorithm/local_planner/tests',
+          _PY + ('test_a5_dynamic_local', 'test_dynamic_margin',
+                 'test_contact_egress', 'test_gait_switch',
+                 'test_localization_loss_task_drop'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('local.pose_mux', 'local_planning',
+          'ws/src/80_algorithm/v8_algorithm/local_planner/tests',
+          _PY + ('test_pose_mux', 'test_pose_command_adapter',
+                 'test_cmd3d_arbiter', 'test_ros_node_policy',
+                 'test_planner_worker', 'test_path_goal_tick_advance'),
+          ('ws/src/navigation/interfaces',),
+          expected_rc=1, known_red=True,
+          description='80 tests: 79 pass + the 7th failure of the registered '
+                      '234-test R0 baseline (test_mid_step_catchup, '
+                      'E_LOCAL_SUPPORT != track); reproduced at b04bb072'),
+    Suite('local.trajectory_validation', 'local_planning',
+          'ws/src/navigation/algorithms/common/trajectory_validation/tests',
+          _PY + ('test_kinematics',),
+          _NAV_PY),
+    # navigation
+    Suite('navigation.contract', 'navigation',
+          'ws/src/90_platform/lite3_bt/test',
+          _PY + ('test_navigation_contract',),
+          ()),
+    Suite('navigation.bt_policy', 'navigation',
+          'ws/src/90_platform/lite3_bt/scripts',
+          _PY + ('test_goal_gate_policy', 'test_navigation_executor'),
+          ()),
+    Suite('navigation.app', 'navigation',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_navigation_app', 'test_nav_init_readiness'),
+          ()),
+    Suite('navigation.bt_assembly', 'navigation',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_bt_graph_assembly', 'test_graph_3d_assembly',
+                 'test_graph_wiring'),
+          ()),
+    Suite('navigation.bt_swap', 'navigation',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_bt_swap_contract',),
+          (), expected_rc=1, known_red=True,
+          description='fixture package_index.json lacks run_start_relay.py '
+                      '(E_LAUNCH_TYPE); reproduced at b04bb072; R2-01 to align'),
+    # safety
+    Suite('safety.velocity_limit', 'safety',
+          'ws/src/60_safety/lite3_safety',
+          _PY + ('test_velocity_limit',),
+          ()),
+    Suite('safety.pose_safety', 'safety',
+          'ws/src/90_platform/v8_platform/common',
+          _PY + ('test_pose_safety',),
+          ()),
+    Suite('safety.framework', 'safety',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_safety',),
+          ()),
+    Suite('safety.gates', 'safety',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_evt_gates', 'test_gait_gates',
+                 'test_gait_guard_wiring'),
+          ()),
+    Suite('safety.ultrasonic', 'safety',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_ultrasonic_guard',),
+          ()),
+    # integration
+    Suite('integration.interfaces', 'integration',
+          'ws/src/navigation/interfaces/tests',
+          ('python3', '-m', 'unittest', 'discover', '-s', '.', '-p',
+           'test_*.py'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('integration.capability', 'integration',
+          'ws/src/navigation/robots/capability/tests',
+          _PY + ('test_capability',),
+          _NAV_PY),
+    Suite('integration.trajectory_validation', 'integration',
+          'ws/src/navigation/algorithms/common/trajectory_validation/tests',
+          _PY + ('test_kinematics',),
+          _NAV_PY),
+    Suite('integration.contracts', 'integration',
+          'ws/src/90_platform/v8_platform/contracts',
+          _PY + ('test_contracts', 'test_robot_v2', 'test_manifest_v3'),
+          ('ws/src/navigation/interfaces',)),
+    Suite('integration.build_entrypoints', 'integration',
+          'docker',
+          _PY + ('test_build_entrypoints',),
+          ()),
+    Suite('integration.target_workspace', 'integration',
+          'scripts/build',
+          _PY + ('test_target_workspace',),
+          ()),
+    Suite('integration.gate_chain', 'integration',
+          'scripts/verify',
+          ('bash', 'run_gate_chain.sh'),
+          (),
+          environment='container',
+          not_run_reason='needs the ROS sim container (roscore 11312/devel)'),
+    # subplans
+    Suite('perception.object_tracker', 'perception',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_object_tracker', 'test_dynamic_obstacles',
+                 'test_dynamic_obstacles_heartbeat'),
+          ()),
+    Suite('terrain.observer', 'terrain',
+          'ws/src/90_platform/v8_platform/framework/tests',
+          _PY + ('test_terrain_observer', 'test_stair_ahead'),
+          ()),
+    Suite('tracking.monitor', 'tracking',
+          'ws/src/90_platform/v8_platform/adapters/tests',
+          _PY + ('test_tracking_monitor',),
+          ()),
+    Suite('traversability.public', 'traversability',
+          '.', (),
+          (), environment='none',
+          not_run_reason='public traversability suite is R3-05 scope'),
+    Suite('map_views.views', 'map_views',
+          '.', (),
+          (), environment='none',
+          not_run_reason='map views suite is R3-03 scope'),
+)
+
+SUITE_BY_ID: Dict[str, Suite] = {s.suite_id: s for s in SUITES}
+
+PLANS: Tuple[Plan, ...] = (
+    Plan('mapping', 'Mapping', (
+        'mapping.map_service', 'mapping.map_bundle', 'mapping.map_cache_delta',
+        'mapping.elevation_router', 'mapping.multi_map', 'mapping.semantic',
+        'mapping.open_data', 'mapping.occupancy', 'mapping.support_map')),
+    Plan('localization', 'Localization', (
+        'localization.tf_negctl', 'localization.pose_contract',
+        'localization.node_contract', 'localization.adapters',
+        'localization.recovery')),
+    Plan('global_planning', 'Global Planning', (
+        'global.route_contract', 'global.capability_firewall',
+        'global.support_planner', 'global.offline_capability', 'global.far',
+        'global.scene_map')),
+    Plan('local_planning', 'Local Planning', (
+        'local.native', 'local.contracts', 'local.execution_known_red',
+        'local.dynamic', 'local.pose_mux', 'local.trajectory_validation')),
+    Plan('navigation', 'Navigation', (
+        'navigation.contract', 'navigation.bt_policy', 'navigation.app',
+        'navigation.bt_assembly', 'navigation.bt_swap')),
+    Plan('safety', 'Safety', (
+        'safety.velocity_limit', 'safety.pose_safety', 'safety.framework',
+        'safety.gates', 'safety.ultrasonic')),
+    Plan('integration', 'Integration', (
+        'integration.interfaces', 'integration.capability',
+        'integration.trajectory_validation', 'integration.contracts',
+        'integration.build_entrypoints', 'integration.target_workspace',
+        'integration.gate_chain')),
+    Plan('perception', 'Perception', (
+        'perception.object_tracker',), subplan=True),
+    Plan('terrain', 'Terrain', ('terrain.observer',), subplan=True),
+    Plan('tracking', 'Tracking', ('tracking.monitor',), subplan=True),
+    Plan('traversability', 'Traversability', (
+        'traversability.public',), subplan=True),
+    Plan('map_views', 'Map Views', ('map_views.views',), subplan=True),
+)
+
+PLAN_BY_ID: Dict[str, Plan] = {p.plan_id: p for p in PLANS}
+
+SCENARIOS: Tuple[Scenario, ...] = (
+    Scenario('host_quick', 'Host quick (E0, no known red)', 'host', 'quick'),
+    Scenario('host_full', 'Host full (E0, known red included)', 'host', 'full'),
+    Scenario('explicit', 'Explicit suite selection', 'host', 'explicit'),
+)
+
+SCENARIO_BY_ID: Dict[str, Scenario] = {s.scenario_id: s for s in SCENARIOS}
+
+
+def get_plan(plan_id: str) -> Plan:
+    try:
+        return PLAN_BY_ID[plan_id]
+    except KeyError:
+        raise KeyError('unknown plan: %s' % plan_id)
+
+
+def main_plans() -> Tuple[Plan, ...]:
+    return tuple(p for p in PLANS if not p.subplan)
+
+
+def select_suites(plan_id: str, quick: bool = False,
+                  only: Tuple[str, ...] = ()) -> Tuple[Suite, ...]:
+    plan = get_plan(plan_id)
+    if only:
+        out = []
+        for sid in only:
+            suite = SUITE_BY_ID.get(sid)
+            if suite is None:
+                raise KeyError('unknown suite: %s' % sid)
+            if suite.plan != plan_id:
+                raise KeyError('suite %s is not in plan %s' % (sid, plan_id))
+            out.append(suite)
+        return tuple(out)
+    suites = tuple(SUITE_BY_ID[sid] for sid in plan.suite_ids)
+    if quick:
+        suites = tuple(
+            s for s in suites
+            if s.environment == 'host' and not s.not_run_reason
+            and not s.known_red)
+    return suites

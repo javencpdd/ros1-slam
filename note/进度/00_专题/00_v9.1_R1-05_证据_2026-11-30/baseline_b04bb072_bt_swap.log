@@ -1,0 +1,15 @@
+F
+======================================================================
+FAIL: test_same_port_swap_keeps_bt_and_wrong_type_fails (test_bt_swap_contract.PlannerSwapContractTests.test_same_port_swap_keeps_bt_and_wrong_type_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/.r105_base/ws/src/90_platform/v8_platform/framework/tests/test_bt_swap_contract.py", line 71, in test_same_port_swap_keeps_bt_and_wrong_type_fails
+    self.assertEqual(code, 0, raw[-800:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 5 != 0 : {"ok": false, "reason": "E_LAUNCH_TYPE", "detail": "v8.fw.start_relay: v8_platform/run_start_relay.py not in index"}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.182s
+
+FAILED (failures=1)

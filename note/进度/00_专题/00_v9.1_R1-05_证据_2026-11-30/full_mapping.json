@@ -1,0 +1,222 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 9,
+    "actual": 9,
+    "expected": 9
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "mapping",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_map_service"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.236,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.045s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "mapping.map_service"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_map_bundle"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.216,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.025s\n\nOK\n",
+      "stdout_tail": "{\"bundle\": \"/tmp/tmpwhqdos23/bundle\", \"maps\": [{\"map_id\": \"map_a\", \"map_version\": 3, \"digest\": \"d05b3ff07041b4cbf355fd7a7b02394cccac02babb9c189b6e8a6c2019d70028\"}], \"files\": 2, \"ok\": true}\n{\"state_dir\": \"/tmp/tmpwhqdos23/state2\", \"map_dir\": \"/tmp/tmpwhqdos23/bundle/maps\", \"maps\": [{\"map_id\": \"map_a\", \"map_version\": 3}], \"ok\": true}\n{\"ok\": false, \"reason\": \"E_BUNDLE_MANIFEST\", \"detail\": \"/tmp/tmpwhqdos23/nope/bundle.json: [Errno 2] No such file or directory: '/tmp/tmpwhqdos23/nope/bundle.json'\"}\n",
+      "suite_id": "mapping.map_bundle"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_map_cache",
+        "test_map_delta",
+        "test_delta_map"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.257,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.054s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "mapping.map_cache_delta"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_elevation",
+        "test_map_router"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.258,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.051s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "mapping.elevation_router"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_multi_map_node"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.235,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.039s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "mapping.multi_map"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_semantic_map",
+        "test_semantic_obstacle_bridge",
+        "test_semantic_support_bridge"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.204,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.008s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "mapping.semantic"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_open_data_import"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.207,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.102s\n\nOK\n",
+      "stdout_tail": "{\"ok\": false, \"code\": \"E_IMPORT_PCD\", \"message\": \"E_IMPORT_PCD: header incomplete\"}\n",
+      "suite_id": "mapping.open_data"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_occupancy_adapter"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.079,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "mapping.occupancy"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_support_map"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/representation/tests",
+      "duration_s": 0.197,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.007s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "mapping.support_map"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:mapping.map_service",
+      "criteria:mapping.map_bundle",
+      "criteria:mapping.map_cache_delta",
+      "criteria:mapping.elevation_router",
+      "criteria:mapping.multi_map",
+      "criteria:mapping.semantic",
+      "criteria:mapping.open_data",
+      "criteria:mapping.occupancy",
+      "criteria:mapping.support_map"
+    ],
+    "environment": "host",
+    "plan_id": "mapping",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "mapping:host_full:58d65eb4ab56",
+    "suite_ids": [
+      "mapping.map_service",
+      "mapping.map_bundle",
+      "mapping.map_cache_delta",
+      "mapping.elevation_router",
+      "mapping.multi_map",
+      "mapping.semantic",
+      "mapping.open_data",
+      "mapping.occupancy",
+      "mapping.support_map"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Mapping",
+  "verdict": "PASS"
+}

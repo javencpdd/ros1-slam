@@ -1,0 +1,161 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 6,
+    "actual": 6,
+    "expected": 6
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "global_planning",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_route_contract"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/tests",
+      "duration_s": 0.082,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.001s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "global.route_contract"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_capability_online_firewall"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/tests",
+      "duration_s": 0.082,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.003s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "global.capability_firewall"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_support_planner",
+        "test_support_planner_grid",
+        "test_obstacles",
+        "test_mesh_support"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/tests",
+      "duration_s": 1.243,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "....................................\n----------------------------------------------------------------------\nRan 36 tests in 0.983s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "global.support_planner"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_offline_capability_cost"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/tests",
+      "duration_s": 0.486,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.278s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "global.offline_capability"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_far_node",
+        "test_far_task_identity"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/tests",
+      "duration_s": 0.113,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "......................................................\n----------------------------------------------------------------------\nRan 54 tests in 0.007s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "global.far"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_scene_map"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/tests",
+      "duration_s": 0.103,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/scene_map.py:32: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpqejl7brv/w.world'>\n  raw = open(world_path, 'rb').read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/scene_map.py:34: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpqejl7brv/s.json' mode='r' encoding='utf-8'>\n  scene = json.load(open(scene_path, encoding='utf-8'))\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/scene_map.py:32: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpj7r4gd2t/w.world'>\n  raw = open(world_path, 'rb').read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/scene_map.py:34: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpj7r4gd2t/s.json' mode='r' encoding='utf-8'>\n  scene = json.load(open(scene_path, encoding='utf-8'))\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n./home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/scene_map.py:32: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp71ljz4t_/w.world'>\n  raw = open(world_path, 'rb').read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/home/jack/ysc-code/ros1-slam/ws/src/80_algorithm/v8_algorithm/planner/scene_map.py:34: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp71ljz4t_/s.json' mode='r' encoding='utf-8'>\n  scene = json.load(open(scene_path, encoding='utf-8'))\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.\n----------------------------------------------------------------------\nRan 3 tests in 0.006s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "global.scene_map"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:global.route_contract",
+      "criteria:global.capability_firewall",
+      "criteria:global.support_planner",
+      "criteria:global.offline_capability",
+      "criteria:global.far",
+      "criteria:global.scene_map"
+    ],
+    "environment": "host",
+    "plan_id": "global_planning",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "global_planning:host_full:9cb7a5d3d460",
+    "suite_ids": [
+      "global.route_contract",
+      "global.capability_firewall",
+      "global.support_planner",
+      "global.offline_capability",
+      "global.far",
+      "global.scene_map"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Global Planning",
+  "verdict": "PASS"
+}

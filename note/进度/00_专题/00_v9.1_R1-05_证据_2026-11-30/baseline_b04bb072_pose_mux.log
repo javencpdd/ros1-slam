@@ -1,0 +1,18 @@
+...........................................F...............................heavy_plan_s=1.192 in_thread_gap=0.0111 worker_gap=0.0054
+.....
+======================================================================
+FAIL: test_mid_step_catchup_keeps_real_segment_trackable_without_support_snap (test_pose_command_adapter.SimulationClockOrderingTests.test_mid_step_catchup_keeps_real_segment_trackable_without_support_snap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/.r105_base/ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_pose_command_adapter.py", line 582, in test_mid_step_catchup_keeps_real_segment_trackable_without_support_snap
+    self.assertEqual(output['reason'], 'track'); self.assertFalse(output['stop'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'E_LOCAL_SUPPORT' != 'track'
+- E_LOCAL_SUPPORT
++ track
+
+
+----------------------------------------------------------------------
+Ran 80 tests in 2.567s
+
+FAILED (failures=1)

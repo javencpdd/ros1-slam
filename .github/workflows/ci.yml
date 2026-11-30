@@ -74,6 +74,18 @@ jobs:
           cd ws/src/90_platform/v8_platform/verify
           python -m unittest test_decoupling
 
+      # R1-05 统一验证入口：目录单测 + 真实 integration quick 全链，
+      # 与本地 `scripts/dev/dev.py verify integration --quick` 是同一入口。
+      - name: 验证入口自测
+        run: |
+          cd ws/src/navigation/verification/tests
+          PYTHONPATH=.. python -m unittest test_verification
+
+      - name: 统一验证入口（integration quick）
+        run: |
+          PYTHONPATH="$PWD/ws/src/navigation/verification" \
+            python3 -m verification run integration --quick
+
       - name: 入口脚本自检
         run: python3 scripts/dev/dev.py status
 

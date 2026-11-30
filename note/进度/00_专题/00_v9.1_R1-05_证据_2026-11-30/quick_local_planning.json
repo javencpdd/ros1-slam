@@ -1,0 +1,81 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 4,
+    "actual": 4,
+    "expected": 4
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "local_planning",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 2.71,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.native"
+    },
+    {
+      "duration_s": 0.339,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.contracts"
+    },
+    {
+      "duration_s": 0.435,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.dynamic"
+    },
+    {
+      "duration_s": 0.099,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.trajectory_validation"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:local.native",
+      "criteria:local.contracts",
+      "criteria:local.dynamic",
+      "criteria:local.trajectory_validation"
+    ],
+    "environment": "host",
+    "plan_id": "local_planning",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "local_planning:host_quick:da5d0393e4d1",
+    "suite_ids": [
+      "local.native",
+      "local.contracts",
+      "local.dynamic",
+      "local.trajectory_validation"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Local Planning",
+  "verdict": "PASS"
+}

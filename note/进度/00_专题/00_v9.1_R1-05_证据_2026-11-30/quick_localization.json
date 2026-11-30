@@ -1,0 +1,81 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 4,
+    "actual": 4,
+    "expected": 4
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "localization",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.087,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.tf_negctl"
+    },
+    {
+      "duration_s": 0.082,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.pose_contract"
+    },
+    {
+      "duration_s": 0.432,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.adapters"
+    },
+    {
+      "duration_s": 0.094,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.recovery"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:localization.tf_negctl",
+      "criteria:localization.pose_contract",
+      "criteria:localization.adapters",
+      "criteria:localization.recovery"
+    ],
+    "environment": "host",
+    "plan_id": "localization",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "localization:host_quick:40a7f819eb6e",
+    "suite_ids": [
+      "localization.tf_negctl",
+      "localization.pose_contract",
+      "localization.adapters",
+      "localization.recovery"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Localization",
+  "verdict": "PASS"
+}

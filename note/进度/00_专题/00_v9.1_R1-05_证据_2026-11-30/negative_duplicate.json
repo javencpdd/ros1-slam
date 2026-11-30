@@ -1,0 +1,63 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 2,
+    "actual": 2,
+    "expected": 2
+  },
+  "duplicates": [
+    "mapping.map_service"
+  ],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "mapping",
+  "quick": false,
+  "reasons": [
+    "duplicate records: mapping.map_service"
+  ],
+  "records": [
+    {
+      "duration_s": 0.276,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_service"
+    },
+    {
+      "duration_s": 0.265,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_service"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:mapping.map_service",
+      "criteria:mapping.map_service"
+    ],
+    "environment": "host",
+    "plan_id": "mapping",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "mapping:explicit:7ac142ef8459",
+    "suite_ids": [
+      "mapping.map_service",
+      "mapping.map_service"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Mapping",
+  "verdict": "FAIL"
+}

@@ -1,0 +1,56 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 1,
+    "PASS": 0,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [
+    "traversability.public"
+  ],
+  "plan_id": "traversability",
+  "quick": false,
+  "reasons": [
+    "not run: traversability.public"
+  ],
+  "records": [
+    {
+      "command": [],
+      "cwd": "/home/jack/ysc-code/ros1-slam",
+      "duration_s": 0.0,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": null,
+      "reason": "public traversability suite is R3-05 scope",
+      "status": "NOT_RUN",
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "suite_id": "traversability.public"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:traversability.public"
+    ],
+    "environment": "host",
+    "plan_id": "traversability",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "traversability:host_full:d6ab34089f40",
+    "suite_ids": [
+      "traversability.public"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Traversability",
+  "verdict": "INVALID"
+}

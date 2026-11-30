@@ -1,0 +1,139 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 5,
+    "actual": 5,
+    "expected": 5
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "safety",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_velocity_limit"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/60_safety/lite3_safety",
+      "duration_s": 0.088,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "safety.velocity_limit"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_pose_safety"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/common",
+      "duration_s": 0.105,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "....................\n----------------------------------------------------------------------\nRan 20 tests in 0.009s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "safety.pose_safety"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_safety"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests",
+      "duration_s": 5.348,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 5.156s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "safety.framework"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_evt_gates",
+        "test_gait_gates",
+        "test_gait_guard_wiring"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests",
+      "duration_s": 0.301,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..................................\n----------------------------------------------------------------------\nRan 34 tests in 0.144s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "safety.gates"
+    },
+    {
+      "command": [
+        "/home/jack/miniconda3/bin/python3",
+        "-m",
+        "unittest",
+        "test_ultrasonic_guard"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/framework/tests",
+      "duration_s": 0.079,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "safety.ultrasonic"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:safety.velocity_limit",
+      "criteria:safety.pose_safety",
+      "criteria:safety.framework",
+      "criteria:safety.gates",
+      "criteria:safety.ultrasonic"
+    ],
+    "environment": "host",
+    "plan_id": "safety",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "safety:host_full:e6b82f480c69",
+    "suite_ids": [
+      "safety.velocity_limit",
+      "safety.pose_safety",
+      "safety.framework",
+      "safety.gates",
+      "safety.ultrasonic"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Safety",
+  "verdict": "PASS"
+}

@@ -12,6 +12,7 @@
     status              环境自检（在哪、容器在不在、ROS/devel 就绪否）
     build [--plan|--clean]
     test [路径...]       不给路径则扫 v8_platform 下全部 test_*.py
+    verify <方案>        统一验证入口（navigation/verification Catalog/Runner/Evaluator）
     gate [成员,...]      跑门禁串并**汇总退出码**（见下）
     smoke [stage]        仿真冒烟，默认 stageA
 
@@ -131,6 +132,24 @@ def _test_cmd(target: str) -> str:
     return f'( cd {target} && python3 -m unittest discover -p "test_*.py" )'
 
 
+def cmd_verify(args) -> int:
+    """统一验证入口：与 CI 走同一条 `python -m verification run`，不在本脚本另立判据。"""
+    pkg = (Path(CONT_DIR) if in_container() else REPO) / 'ws/src/navigation/verification'
+    if not pkg.is_dir():
+        return fail(f'验证包不存在：{pkg}')
+    env = dict(os.environ)
+    env['PYTHONPATH'] = str(pkg) + (
+        os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+    env['PYTHONDONTWRITEBYTECODE'] = '1'
+    cmd = [sys.executable, '-m', 'verification', 'run', args.plan]
+    if args.quick:
+        cmd.append('--quick')
+    for only in args.only:
+        cmd.extend(['--only', only])
+    cmd.extend(['--timeout', str(args.timeout)])
+    return subprocess.run(cmd, cwd=str(REPO), env=env).returncode
+
+
 def cmd_gate(args) -> int:
     env_prefix = f'GATE_ONLY={args.members} ' if args.members else ''
     inner = with_env(f'{env_prefix}bash {CONT_DIR}/scripts/verify/run_gate_chain.sh')
@@ -193,6 +212,13 @@ def main(argv=None) -> int:
     t = sub.add_parser('test', help='跑单测')
     t.add_argument('paths', nargs='*', help='目录或 test_*.py；缺省扫 v8_platform')
     t.set_defaults(fn=cmd_test)
+
+    v = sub.add_parser('verify', help='统一验证入口（PASS=0/FAIL=1/INVALID=9）')
+    v.add_argument('plan', help='方案 ID，如 integration')
+    v.add_argument('--quick', action='store_true', help='只选集成本机可跑套件')
+    v.add_argument('--only', action='append', default=[], help='套件 ID，可重复')
+    v.add_argument('--timeout', type=float, default=600.0, help='单套件超时秒')
+    v.set_defaults(fn=cmd_verify)
 
     g = sub.add_parser('gate', help='跑门禁串并汇总退出码')
     g.add_argument('members', nargs='?', default='', help='逗号分隔成员，如 SYN,PYST,DC')
