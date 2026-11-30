@@ -1,0 +1,21 @@
+# R0-02 常驻服务实载身份摘要 @ 2026-11-30T14:42:28+08:00 (CST)
+# 来源：identity/live_processes.tsv 与 identity/live_loaded_libs.tsv（逐进程 /proc 采集）
+# 现场无 M2 被测进程；以下为仅有的 ROS/服务进程。容器内 PID ≠ 宿主 PID。
+
+container            pid  comm                  exe
+ros1-slam-roscore    117  rosmaster             /usr/bin/python3.8   (rosmaster --core -p 11312)
+ros1-slam-roscore    190  rosout                /opt/ros/noetic/lib/rosout/rosout
+ros1-slam-rosbridge  134  rosbridge_websocket   /usr/bin/python3.8   (roslaunch rosbridge_server rosbridge_websocket.launch)
+ros1-slam-rosbridge  135  rosapi                /usr/bin/python3.8   (rosapi_node)
+ros1-slam-web        1    python3               /usr/bin/python3.8   (serve.py --port 8000 --bind 0.0.0.0)
+
+# 关键共享库指纹（完整清单见 live_loaded_libs.tsv，共 259 条 路径/sha/大小）
+# rosout 加载的 ROS 核心库示例：
+/opt/ros/noetic/lib/libcpp_common.so         94b4ea02cb529d8e5ca41981052b3c9d92d15a5e2f4979f7710dc4328764b996
+/opt/ros/noetic/lib/librosconsole.so         a6079fca3c05653db3165d8c1ec3c842f5857fcb21ed23c0682fbb2c76addcb4
+/opt/ros/noetic/lib/librosconsole_backend_interface.so a94077948fee83e483f34005e0c526348cd0f910ec018c2875a8c00331a552b1
+/opt/ros/noetic/lib/librosconsole_log4cxx.so 09cab83aae65d0c93b87001909c973b3c8dcf17f7546670cd254a4892cb55c8e
+
+# ASan：常驻进程均未加载 libasan；唯一 ASan 件为 devel/.asan HDL nodelet（见 asan_identity.txt）。
+# ROS master 现场节点：/rosapi /rosbridge_websocket /rosout（rosnode list -p 11312）。
+# 结论：无 M2 harness 派生节点，无 /v8/* 业务节点；R0-02 的 M2 实载样本登记为 NOT_RUN（见主文档缺口 G2）。

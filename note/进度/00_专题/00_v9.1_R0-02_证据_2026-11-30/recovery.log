@@ -1,0 +1,26 @@
+=== RECOVERY START 2026-11-30T14:46:54+08:00 ===
+$ tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/devel -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/docker_ros1_x86_sim_devel.tar.gz
+[rc=0] tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/devel -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/docker_ros1_x86_sim_devel.tar.gz
+[rc=0] devel artifacts sha256sum -c
+$ tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/profiles -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/docker_ros1_x86_sim_profiles.tar.gz
+[rc=0] tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/profiles -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/docker_ros1_x86_sim_profiles.tar.gz
+profiles/identity.json orig=85ccbfbafa3333725d046e3b5c12ca99ab37f132c080ffcd98ecea098edbfdb2 restored=85ccbfbafa3333725d046e3b5c12ca99ab37f132c080ffcd98ecea098edbfdb2
+[rc=0] profiles identity match
+$ tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/install -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/docker_ros1_x86_sim_install.tar.gz
+[rc=0] tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/install -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/docker_ros1_x86_sim_install.tar.gz
+install restored entries=0 (原卷条目=0)
+$ tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/sim_ws -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/sim_ws_devel.tar.gz
+[rc=0] tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/sim_ws -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/sim_ws_devel.tar.gz
+[rc=0] sim_ws devel artifacts sha256sum -c
+$ tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/data -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/data_maps.tar.gz
+[rc=0] tar -C /home/jack/ysc-code/simexp/r0_02_20261130/recovery/data -xzf /home/jack/ysc-code/simexp/r0_02_20261130/volumes/data_maps.tar.gz
+[rc=0] data/maps sha256sum -c
+[rc=0] inputs sha256sum -c
+archive docker_ros1_x86_sim_build entries=5514
+archive docker_ros1_logs entries=20143
+archive sim_ws_build entries=939
+archive sim_ws_install entries=258
+carrier restored: SM=856592b7d835 LIB=b17022766fa4 XAC=a5834937 PLG=5d310f47 so=fcc3852b863bef3f
+carrier HEAD:     SM=856592b7d835
+[PASS] restored SM == HEAD SM
+=== RECOVERY DONE 2026-11-30T14:47:24+08:00 fail=0 ===

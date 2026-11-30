@@ -1,0 +1,76 @@
+container	pid	ppid	lstart	user	comm	exe	cmdline
+ros1-slam-sim	1	0	Sun Nov 29 14:15:48 2026	ros1-slam	docker-init	/usr/sbin/docker-init	/sbin/docker-init -- /usr/local/bin/entrypoint.sh bash -lc sleep infinity 
+ros1-slam-sim	220	0	Mon Nov 30 06:42:37 2026	ros1-slam	bash	/usr/bin/bash	bash -lc 
+    for p in /proc/[0-9]*; do
+      pid=${p#/proc/}
+      [ -r "$p/cmdline" ] || continue
+      cl=$(tr "\0" " " < "$p/cmdline" 2>/dev/null | cut -c1-500)
+      [ -n "$cl" ] || continue
+      exe=$(readlink "$p/exe" 2>/dev/null || echo "?")
+      st=$(awk "/^State:/{print \$2}" "$p/status" 2>/dev/null)
+      [ "$st" = "Z" ] && continue
+      stt=$(awk "/^State:/{print \$2}" "$p/status" 2>/dev/null)
+      lstart=$(ps -o lstart= -p "$pid" 2>/dev/null | sed "s/  */ /g")
+      ppid=$(awk "/^PPid:/{print \$2}" "$p/status" 2>/dev/null)
+      user=$(ps -o user= -p "$pid" 2>/dev/null)
+      comm=$(cat "$p/comm" 2>/dev/null)
+      printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "ros1-slam-sim" "$pid" "$ppid" "$lstart" "$user" "$comm" "$exe" "$cl"
+    done 
+ros1-slam-sim	46	7	Sun Nov 29 14:15:48 2026	ros1-slam	Xvfb	/usr/bin/Xvfb	Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp 
+ros1-slam-sim	7	1	Sun Nov 29 14:15:48 2026	ros1-slam	sleep	/usr/bin/sleep	sleep infinity 
+ros1-slam-roscore	1	0	Sun Nov 29 14:15:48 2026	ros1-slam	docker-init	/usr/sbin/docker-init	/sbin/docker-init -- /usr/local/bin/entrypoint.sh bash -lc roscore -p 11312 
+ros1-slam-roscore	117	7	Sun Nov 29 14:15:50 2026	ros1-slam	rosmaster	/usr/bin/python3.8	/usr/bin/python3 /opt/ros/noetic/bin/rosmaster --core -p 11312 -w 3 __log:=/opt/ros1-slam/logs/611aa802-ebff-11f1-a672-66046ade26da/master.log 
+ros1-slam-roscore	190	7	Sun Nov 29 14:15:50 2026	ros1-slam	rosout	/opt/ros/noetic/lib/rosout/rosout	/opt/ros/noetic/lib/rosout/rosout __name:=rosout __log:=/opt/ros1-slam/logs/611aa802-ebff-11f1-a672-66046ade26da/rosout-1.log 
+ros1-slam-roscore	508917	0	Mon Nov 30 06:42:38 2026	ros1-slam	bash	/usr/bin/bash	bash -lc 
+    for p in /proc/[0-9]*; do
+      pid=${p#/proc/}
+      [ -r "$p/cmdline" ] || continue
+      cl=$(tr "\0" " " < "$p/cmdline" 2>/dev/null | cut -c1-500)
+      [ -n "$cl" ] || continue
+      exe=$(readlink "$p/exe" 2>/dev/null || echo "?")
+      st=$(awk "/^State:/{print \$2}" "$p/status" 2>/dev/null)
+      [ "$st" = "Z" ] && continue
+      stt=$(awk "/^State:/{print \$2}" "$p/status" 2>/dev/null)
+      lstart=$(ps -o lstart= -p "$pid" 2>/dev/null | sed "s/  */ /g")
+      ppid=$(awk "/^PPid:/{print \$2}" "$p/status" 2>/dev/null)
+      user=$(ps -o user= -p "$pid" 2>/dev/null)
+      comm=$(cat "$p/comm" 2>/dev/null)
+      printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "ros1-slam-roscore" "$pid" "$ppid" "$lstart" "$user" "$comm" "$exe" "$cl"
+    done 
+ros1-slam-roscore	7	1	Sun Nov 29 14:15:48 2026	ros1-slam	roscore	/usr/bin/python3.8	/usr/bin/python3 /opt/ros/noetic/bin/roscore -p 11312 
+ros1-slam-rosbridge	1	0	Sun Nov 29 14:15:50 2026	ros1-slam	roslaunch	/usr/bin/python3.8	/usr/bin/python3 /opt/ros/noetic/bin/roslaunch rosbridge_server rosbridge_websocket.launch 
+ros1-slam-rosbridge	134	1	Sun Nov 29 14:15:52 2026	ros1-slam	python3	/usr/bin/python3.8	python3 /opt/ros/noetic/lib/rosbridge_server/rosbridge_websocket __name:=rosbridge_websocket __log:=/opt/ros1-slam/logs/611aa802-ebff-11f1-a672-66046ade26da/rosbridge_websocket-1.log 
+ros1-slam-rosbridge	135	1	Sun Nov 29 14:15:52 2026	ros1-slam	python3	/usr/bin/python3.8	python3 /opt/ros/noetic/lib/rosapi/rosapi_node __name:=rosapi __log:=/opt/ros1-slam/logs/611aa802-ebff-11f1-a672-66046ade26da/rosapi-2.log 
+ros1-slam-rosbridge	341270	0	Mon Nov 30 06:42:38 2026	ros1-slam	bash	/usr/bin/bash	bash -lc 
+    for p in /proc/[0-9]*; do
+      pid=${p#/proc/}
+      [ -r "$p/cmdline" ] || continue
+      cl=$(tr "\0" " " < "$p/cmdline" 2>/dev/null | cut -c1-500)
+      [ -n "$cl" ] || continue
+      exe=$(readlink "$p/exe" 2>/dev/null || echo "?")
+      st=$(awk "/^State:/{print \$2}" "$p/status" 2>/dev/null)
+      [ "$st" = "Z" ] && continue
+      stt=$(awk "/^State:/{print \$2}" "$p/status" 2>/dev/null)
+      lstart=$(ps -o lstart= -p "$pid" 2>/dev/null | sed "s/  */ /g")
+      ppid=$(awk "/^PPid:/{print \$2}" "$p/status" 2>/dev/null)
+      user=$(ps -o user= -p "$pid" 2>/dev/null)
+      comm=$(cat "$p/comm" 2>/dev/null)
+      printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "ros1-slam-rosbridge" "$pid" "$ppid" "$lstart" "$user" "$comm" "$exe" "$cl"
+    done 
+ros1-slam-web	1	0	Sun Nov 29 14:15:48 2026	ros1-slam	python3	/usr/bin/python3.8	python3 -u /srv/web/serve.py --port 8000 --bind 0.0.0.0 
+ros1-slam-web	15969	0	Mon Nov 30 06:42:39 2026	ros1-slam	bash	/usr/bin/bash	bash -lc 
+    for p in /proc/[0-9]*; do
+      pid=${p#/proc/}
+      [ -r "$p/cmdline" ] || continue
+      cl=$(tr "\0" " " < "$p/cmdline" 2>/dev/null | cut -c1-500)
+      [ -n "$cl" ] || continue
+      exe=$(readlink "$p/exe" 2>/dev/null || echo "?")
+      st=$(awk "/^State:/{print \$2}" "$p/status" 2>/dev/null)
+      [ "$st" = "Z" ] && continue
+      stt=$(awk "/^State:/{print \$2}" "$p/status" 2>/dev/null)
+      lstart=$(ps -o lstart= -p "$pid" 2>/dev/null | sed "s/  */ /g")
+      ppid=$(awk "/^PPid:/{print \$2}" "$p/status" 2>/dev/null)
+      user=$(ps -o user= -p "$pid" 2>/dev/null)
+      comm=$(cat "$p/comm" 2>/dev/null)
+      printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "ros1-slam-web" "$pid" "$ppid" "$lstart" "$user" "$comm" "$exe" "$cl"
+    done 

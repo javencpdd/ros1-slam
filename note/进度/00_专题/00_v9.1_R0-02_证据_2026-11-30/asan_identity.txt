@@ -1,0 +1,26 @@
+# ASan / debug / normal HDL nodelet identity @ 2026-11-30T14:49:30+08:00 (CST)
+# 采集命令（容器 ros1-slam-sim 内）：sha256sum; stat -c 'mtime=%y size=%s'; ldd <f> | grep -i asan
+# 说明：四件同名 nodelet 共处 ws/devel，按目录区分身份；M2 smoke 本体不含 ASan 开关（仅注释提及 asan_hdl_repro.sh）。
+
+[normal]  /opt/ros1-slam/ws/devel/lib/libhdl_localization_nodelet.so
+sha256=84678024537247916827f577409972e6e23e26d3d8d5c518451f543a3521be7f
+mtime=2026-11-25 01:46:58.283831739 +0000 size=716656
+ldd_asan=none
+
+[debug]   /opt/ros1-slam/ws/devel/.dbg/libhdl_localization_nodelet.so
+sha256=dfab38f7496e85fc6edd3cc3ea7d6f0e16539bc341f87ec22ef96b329168b2f9
+mtime=2026-11-23 19:16:12.913688740 +0000 size=41424368
+ldd_asan=none
+
+[backup]  /opt/ros1-slam/ws/devel/.asan_backup/libhdl_localization_nodelet.so
+sha256=a8164428b4f0dff9f85ce45ece8f91a21ea3eba9a9774d34997e902a0fb806f4
+mtime=2026-11-23 18:46:21.740993883 +0000 size=720840
+ldd_asan=none
+
+[ASAN]    /opt/ros1-slam/ws/devel/.asan/libhdl_localization_nodelet.so
+sha256=2b9a92b9d1b85275a2b274bafa732bfe9ba4d7172185e47ff465fe7221f45814
+mtime=2026-11-23 18:49:29.533612219 +0000 size=52179680
+ldd_asan=libasan.so.5 => /lib/x86_64-linux-gnu/libasan.so.5
+
+# 其余 devel/lib/*.so 15 件：ldd 均无 libasan（普通构建）
+# .asan/ 另含 hdl_localization_nodelet.o(49,624,528B) 与 pose_estimator.o(50,864,184B)，console.log 0B

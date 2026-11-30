@@ -1,0 +1,36 @@
+# R0-02 stack identity @ 2026-11-30T14:44:39+08:00 (CST)
+
+## git
+HEAD b04bb072a42ba34e72630dd4ff94894f0e6206f4 (clean porcelain at capture)
+
+## image
+Id=sha256:b974e80b504295c0525f38221b09c90bcd42d9ee4d16b74152915c8fde69865a
+Created=2026-11-18T11:31:35.157212078+08:00
+Tags=[ros1-slam:noetic-sim]
+RepoDigests=[ros1-slam@sha256:b974e80b504295c0525f38221b09c90bcd42d9ee4d16b74152915c8fde69865a]
+Size=8134612491 bytes
+Arch=amd64/linux
+
+## Dockerfile
+blob f236b01093c17084337b24be37e723c886885849
+last commit 9e1f5b6c06dd8b703fd6a1ded7574c8b2d383ab3 2026-11-21 11:20:42 +0800
+
+## base image
+ros:noetic-ros-base-focal 本机已不存在（无 RepoDigest 可锁）
+⇒ 重建不能保证同字节；镜像 tar 备份是唯一可回取的镜像身份（见 BACKUP.sha256）
+
+## containers
+/ros1-slam-sim Id=69aa573b8ab821fd0f16c042aa7ae7b9a60247ce61f79fb6a64b05888320a59f Image=sha256:b974e80b504295c0525f38221b09c90bcd42d9ee4d16b74152915c8fde69865a Created=2026-11-22T05:34:17.963202104Z StartedAt=2026-11-29T14:15:48.753672542Z RestartCount=0
+/ros1-slam-roscore Id=afc082938f45407dba9cec762d91bee97a59f47d9a4af8819291b3270f2cb59e Image=sha256:b974e80b504295c0525f38221b09c90bcd42d9ee4d16b74152915c8fde69865a Created=2026-11-18T15:25:45.87552302Z StartedAt=2026-11-29T14:15:48.754417367Z RestartCount=0
+/ros1-slam-rosbridge Id=e8ab88ea598ce1eb4979f3a9688b9fc130ca1a7a763e173c62280c89134788eb Image=sha256:b974e80b504295c0525f38221b09c90bcd42d9ee4d16b74152915c8fde69865a Created=2026-11-18T15:07:57.138617289Z StartedAt=2026-11-29T14:15:51.533253539Z RestartCount=1
+/ros1-slam-web Id=e0f128d4b58fc6c3ab0b58ff2d16010e0c6448948de5bdbdcf8039c0f98d7f52 Image=sha256:b974e80b504295c0525f38221b09c90bcd42d9ee4d16b74152915c8fde69865a Created=2026-11-18T15:07:57.260636732Z StartedAt=2026-11-29T14:15:48.749728824Z RestartCount=0
+
+## volumes
+docker_ros1_x86_sim_build local /var/lib/docker/volumes/docker_ros1_x86_sim_build/_data 2026-11-11T11:44:27+08:00
+docker_ros1_x86_sim_devel local /var/lib/docker/volumes/docker_ros1_x86_sim_devel/_data 2026-11-11T11:44:29+08:00
+docker_ros1_x86_sim_install local /var/lib/docker/volumes/docker_ros1_x86_sim_install/_data 2026-11-11T11:44:31+08:00
+docker_ros1_x86_sim_profiles local /var/lib/docker/volumes/docker_ros1_x86_sim_profiles/_data 2026-11-11T11:44:31+08:00
+docker_ros1_logs local /var/lib/docker/volumes/docker_ros1_logs/_data 2026-11-11T11:36:46+08:00
+
+## runtime sizes (container view)
+ws/devel 539M; ws/build 757M; ws/install 4.0K（空）; ws/.profiles/x86_sim build 237M + devel 140M; logs 3.1G; sim_ws devel 20M/build 42M/install 5.7M; data/maps 136M

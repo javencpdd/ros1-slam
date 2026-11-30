@@ -1,0 +1,10 @@
+# map registry vs files @ 2026-11-30T14:49:29+08:00
+# 命令: python3 读 data/maps/registry.json 逐条 sha256 复算
+[OK]   nist_sensor data/maps/generated/nist_sensor_v2.json 99ca6ad0f4d0b75b
+[OK]   nist_sensor data/maps/generated/nist_sensor_v1.json 52917dd0431073b4
+[OK]   nist_stairs_120 data/maps/nist_stairs_120_s020x170_support.json bd0cc6c4177aa7dc
+[OK]   two_level_boxes ws/src/90_platform/v8_platform/contracts/fixtures/map_ml_two_surfaces.json 378645322a3d4f05
+[OK]   mapped_m1 data/maps/generated/mapped_m1_v1.json 23cdc070a7beb296
+[OK]   nist_stairs_120_nav data/maps/generated/nist_stairs_120_nav_v1.json 192d69fdcbcbea79
+[FAIL] v8_m1_hdl data/maps/generated/v8_m1_hdl_v1.json registry=a490d11adf934e551f725dfc918468a347b2043459110cb8674e497a221e77a1 actual=e92ccbaec96db4e54da32185c1a816af81ca4858ad9bdb378e553809b34f4251
+registry entries=7 ok=6 fail=1 missing=0
