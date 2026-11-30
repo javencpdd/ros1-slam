@@ -1,0 +1,14 @@
+{"scenario": "hold", "verdict": "PASS", "reason": "no nonzero cmd while disarmed", "nonzero_samples": 0, "samples": 46}
+hold_RC=0
+{"scenario": "health", "verdict": "PASS", "reason": "health missing => zero output", "nonzero_samples": 0, "samples": 64, "statuses_tail": ["HOLD|gen=0|hold:E_SAFETY_HEALTH_UNKNOWN", "HOLD|gen=0|reject:E_SAFETY_NOT_ACTIVE", "HOLD|gen=0|hold:E_SAFETY_HEALTH_UNKNOWN"]}
+health_RC=0
+{"scenario": "track", "verdict": "PASS", "reason": "nonzero authorized motion", "nonzero_samples": 16, "samples": 64, "max_linear": 0.2, "statuses_tail": ["HOLD|gen=1|reject:E_SAFETY_NOT_ACTIVE", "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT", "HOLD|gen=1|reject:E_SAFETY_NOT_ACTIVE", "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT", "HOLD|gen=1|reject:E_SAFETY_NOT_ACTIVE", "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT"]}
+track_RC=0
+{"scenario": "stop", "verdict": "PASS", "reason": "zero after stop and status suppressed", "zero_from_revoked": true, "statuses_tail": ["ACTIVE|gen=0|hold:E_SAFETY_SOURCE_STALE", "ACTIVE|gen=0|track:navigation", "HOLD|gen=1|stop_revoked:1", "HOLD|gen=1|stop_suppressed:1", "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT"]}
+stop_RC=0
+{"scenario": "oversize", "verdict": "PASS", "reason": "oversize payload rejected", "payload_bytes": 5412, "statuses_tail": ["READY|gen=0|hold:E_SAFETY_NO_PERMIT", "READY|gen=0|reject:E_SAFETY_PAYLOAD_TOO_LARGE", "READY|gen=0|hold:E_SAFETY_NO_PERMIT"]}
+oversize_RC=0
+{"scenario": "stop_expired", "verdict": "FAIL", "reason": "motion continued or status missing", "zero_from_revoked": false, "statuses_tail": ["HOLD|gen=1|hold:E_SAFETY_NO_PERMIT", "HOLD|gen=1|reject:E_SAFETY_NOT_ACTIVE", "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT", "HOLD|gen=1|stop_ignored:not_active", "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT"]}
+stop_expired_RC=1
+{"scenario": "permit_schema", "verdict": "PASS", "reason": "permit_request strict schema rejected", "unknown_field_rejected": true, "missing_seq_rejected": true, "nonzero_samples": 0, "statuses_tail": ["READY|gen=0|reject:E_SAFETY_NOT_ACTIVE", "READY|gen=0|hold:E_SAFETY_NO_PERMIT", "READY|gen=0|reject:E_SAFETY_NOT_ACTIVE", "READY|gen=0|hold:E_SAFETY_NO_PERMIT", "READY|gen=0|reject:E_SAFETY_NOT_ACTIVE", "READY|gen=0|hold:E_SAFETY_NO_PERMIT"]}
+permit_schema_RC=0
