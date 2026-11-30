@@ -50,7 +50,7 @@ if [ "${ROS_DISTRO:-noetic}" != noetic ] || [ ! -f /opt/ros/noetic/setup.bash ];
 fi
 # Preserve system SDKs via default compiler paths/ldconfig, not ambient overlays.
 # Only these inputs enter the compiler shell; workspace/jobs/flags stay in argv.
-exec /usr/bin/env -i HOME="${HOME}" \
+/usr/bin/env -i HOME="${HOME}" \
     PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     LANG=C.UTF-8 LC_ALL=C.UTF-8 CPATH=/opt/ros/noetic/include \
     /bin/bash --noprofile --norc -c '
@@ -58,3 +58,39 @@ exec /usr/bin/env -i HOME="${HOME}" \
         source /opt/ros/noetic/setup.bash
         exec /usr/bin/python3 -B "$@"
     ' target-build "${ARGS[@]}"
+rc=$?
+[ "$rc" = 0 ] || exit "$rc"
+
+# R1-04: install public pure-Python packages into the target devel view and
+# record a reproducible manifest. --no-deps + explicit order; no ROS import.
+/usr/bin/env -i HOME="${HOME}" PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 /usr/bin/python3 - "$PROFILES" "$WS_ROOT" "$WS_DIR" <<'PY'
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+profiles, root, workspace = sys.argv[1:4]
+try:
+    packages = json.load(open(profiles, encoding='utf-8')).get('python_packages') or {}
+except (OSError, ValueError) as exc:
+    print('[build] python_packages skipped: %s' % exc, file=sys.stderr)
+    raise SystemExit(0)
+if not packages:
+    print('[build] python_packages: none declared')
+    raise SystemExit(0)
+target = os.path.join(workspace, 'devel', 'lib', 'python3', 'dist-packages')
+os.makedirs(target, exist_ok=True)
+for name, relative in packages.items():
+    source = os.path.join(root, relative)
+    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--quiet', '--no-deps',
+                           '--target', target, source])
+manifest = os.path.join(workspace, 'devel', 'python_packages.sha256')
+with open(manifest, 'w', encoding='utf-8') as stream:
+    for base, _, files in os.walk(target):
+        for name in sorted(files):
+            path = os.path.join(base, name)
+            digest = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+            stream.write('%s  %s\n' % (digest, os.path.relpath(path, target)))
+print('[build] python_packages installed: %s' % ', '.join(sorted(packages)))
+PY

@@ -21,6 +21,10 @@ source "/opt/ros/${ROS_DISTRO}/setup.bash"
 if [ -f "${WS_DIR}/devel/setup.bash" ]; then
     # shellcheck disable=SC1091
     source "${WS_DIR}/devel/setup.bash"
+    # R1-04: public pure-Python packages installed by docker/build.sh
+    if [ -d "${WS_DIR}/devel/lib/python3/dist-packages" ]; then
+        export PYTHONPATH="${WS_DIR}/devel/lib/python3/dist-packages${PYTHONPATH:+:${PYTHONPATH}}"
+    fi
 else
     echo "[entrypoint] 警告：${WS_DIR}/devel/setup.bash 不存在 —— 尚未编译。"
     echo "[entrypoint]       进入容器后执行：bash /opt/ros1-slam/docker/build.sh"
