@@ -24,7 +24,7 @@ python3 -m venv /tmp/ni_venv
 |---|---|
 | `navigation_interfaces/validator.py` | mini JSON-Schema 子集 + 跨字段语义检查（stdlib） |
 | `navigation_interfaces/schema/` | 现有 9 个 schema 的独立副本（manifest/robot/map/map_delta/task 等） |
-| `type_registry.json` | 轻量类型清单：type_id/版本/schema hash/ROS type/MD5/生产者消费者 |
+| `navigation_interfaces/type_registry.json` | 轻量类型清单：type_id/版本/schema hash/ROS type/MD5/生产者消费者（随包安装） |
 | `tests/test_standalone.py` | 无 ROS 导入、合法/非法输入、registry hash 自检 |
 
 ## 消费者

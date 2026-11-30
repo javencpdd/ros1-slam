@@ -55,7 +55,7 @@ class StandaloneTest(unittest.TestCase):
 
     def test_registry_hashes_match_schemas(self):
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(here, 'type_registry.json'), encoding='utf-8') as stream:
+        with open(os.path.join(here, 'navigation_interfaces', 'type_registry.json'), encoding='utf-8') as stream:
             registry = json.load(stream)
         self.assertTrue(registry['types'])
         import hashlib
