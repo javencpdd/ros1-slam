@@ -12,7 +12,8 @@
 |---|---|
 | `live/nav_graph_final/` | 最终装配（`SKIP_PROBE=1 NO_GOAL=1`，未发运动目标）：render / readiness / run.log |
 | `live/nav_graph_first_attempt_INVALID/` | 首次误用 HDL 探针话题（`/hdl_odom`）的尝试，`speed_frames=0` 无运动，已作废留档 |
-| `live/tf_audit_relay_on.json` | TF 链审计（GT 评测中继起，8 边） |
+| `live/tf_audit_relay_on.json` | TF 链审计（GT 评测中继起，8 边，最终代码） |
+| `live/tf_audit_r2_03.json` | 首轮 TF 链审计（整改前代码、中继未起，7 边）；边集合与最终一致，仅少 `/gt_eval_relay` |
 | `live/loc_tf_runtime.json` | 位姿一致性 + T3 接触偏移（PASS） |
 | `live/contact_residual_60s.json` / `.csv` | 60 s 静止接触高度残差（第一次） |
 | `live/contact_residual_60s_run2.json` / `.csv` | 同上（第二次，用于看重复性） |
