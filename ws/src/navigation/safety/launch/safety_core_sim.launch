@@ -1,0 +1,20 @@
+<launch>
+  <!-- R2-02 最小仿真安全链：Safety 是唯一 /cmd_vel 写者。
+       默认 enable=false ⇒ 启动即 DISARMED，任何候选只得到零速。
+       真机入口（ros2qnx / lite3_safety）不在本 launch 内，也不得与本 launch 同时启动。 -->
+  <arg name="enable" default="false"/>
+  <arg name="frame" default="base_link"/>
+  <arg name="robot_id" default="lite3-01"/>
+  <arg name="capability_version" default="cap-1"/>
+  <arg name="output_topic" default="/cmd_vel"/>
+  <node pkg="navigation_safety" type="safety_core_node.py" name="safety_core" output="screen">
+    <param name="enable" value="$(arg enable)"/>
+    <param name="frame" value="$(arg frame)"/>
+    <param name="robot_id" value="$(arg robot_id)"/>
+    <param name="capability_version" value="$(arg capability_version)"/>
+    <param name="output_topic" value="$(arg output_topic)"/>
+    <param name="profile_ok" value="true"/>
+    <param name="calibration_ok" value="true"/>
+    <param name="cap_configured" value="false"/>
+  </node>
+</launch>

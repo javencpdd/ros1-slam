@@ -1,0 +1,11 @@
+# R2-02 最小仿真安全链 · 四场景（每场景独立进程运行）
+# identity: ros1-slam@container, py3.8.10, ROS_MASTER_URI=http://roscore:11312
+# note: 同一 shell 连续起停多个节点会在注册残留下互扰（track 变 FAIL），因此逐场景一次 exec 取证
+{"scenario": "hold", "verdict": "PASS", "reason": "no nonzero cmd while disarmed", "nonzero_samples": 0, "samples": 46}
+hold_RC=0
+{"scenario": "health", "verdict": "PASS", "reason": "health missing => zero output", "nonzero_samples": 0, "samples": 64, "statuses_tail": ["HOLD|gen=0|permit_reject:E_SAFETY_NO_PERMIT"]}
+health_RC=0
+{"scenario": "track", "verdict": "PASS", "reason": "nonzero authorized motion", "nonzero_samples": 16, "samples": 64, "max_linear": 0.2}
+track_RC=0
+{"scenario": "stop", "verdict": "PASS", "reason": "zero after stop and status suppressed", "statuses_tail": ["ACTIVE|gen=0|permit_granted", "ACTIVE|gen=0|hold:E_SAFETY_SOURCE_STALE", "ACTIVE|gen=0|track:navigation", "HOLD|gen=1|stop_suppressed:1", "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT"]}
+stop_RC=0

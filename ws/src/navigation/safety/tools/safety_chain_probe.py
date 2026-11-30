@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""最小安全链探针：对 `safety_core_node` 做真实 ROS 正反控（不启动真机、不发 goal）。
+
+场景：
+  hold    —— 未 enable：发候选后 1 s 内 /cmd_vel 必须全程为零；
+  track   —— 已 enable：先申请许可再发候选，必须出现非零，且在许可窗内；
+  stop    —— 在 track 基础上发停止请求，必须回到零速并收到 stop_suppressed 状态。
+
+输出 JSON：{"scenario":..., "verdict": "PASS|FAIL|INVALID", "samples":..., "statuses":[...]}
+rc：0 PASS / 1 FAIL / 9 INVALID（节点缺席或超时）
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+
+import rospy
+from geometry_msgs.msg import Twist
+from std_msgs.msg import String
+
+CANDIDATE = '/v8/safety/candidate'
+PERMIT = '/v8/safety/permit_request'
+STOP = '/v8/safety/stop'
+STATUS = '/v8/safety/status'
+CMD = '/cmd_vel'
+
+
+def motion_request(seq, generation=0, source='navigation', x=0.2, frame='base_link'):
+    import json as _json
+    return _json.dumps({
+        'type_id': 'v9.motion_request/1', 'schema_version': 1,
+        'identity': {'request_id': 'probe-%d' % seq, 'execution_generation': generation,
+                     'sender': '/probe'},
+        'robot_id': 'lite3-01', 'capability_version': 'cap-1',
+        'source_id': source, 'seq': seq, 'frame': frame, 'kind': 'twist',
+        'twist': {'x': x, 'y': 0.0, 'z': 0.0, 'wz': 0.0},
+        'source_stamp': time.monotonic(), 'validity': {'ttl_s': 0.5},
+        'stop_capability': 'service_stop',
+    })
+
+
+class Probe:
+    def __init__(self):
+        self.samples = []
+        self.statuses = []
+        rospy.Subscriber(CMD, Twist, self.on_cmd, queue_size=50)
+        rospy.Subscriber(STATUS, String, self.on_status, queue_size=50)
+        self.cand_pub = rospy.Publisher(CANDIDATE, String, queue_size=10)
+        self.permit_pub = rospy.Publisher(PERMIT, String, queue_size=10)
+        self.stop_pub = rospy.Publisher(STOP, String, queue_size=10)
+
+    def on_cmd(self, msg):
+        self.samples.append((time.monotonic(), msg.linear.x, msg.linear.y, msg.linear.z,
+                             msg.angular.z))
+
+    def on_status(self, msg):
+        self.statuses.append(msg.data)
+
+    def nonzero(self):
+        return [s for s in self.samples if abs(s[1]) > 1e-9 or abs(s[4]) > 1e-9]
+
+    def run(self, scenario):
+        # 等发布端注册完成：rospy 的 Publisher 连接是异步的，刚建就连发会丢包。
+        rospy.sleep(1.2)
+        deadline = time.monotonic() + 10.0
+        while time.monotonic() < deadline and not self.samples:
+            rospy.sleep(0.05)
+        if not self.samples:
+            return {'scenario': scenario, 'verdict': 'INVALID',
+                    'reason': 'no /cmd_vel samples; node absent'}
+        base = int(time.monotonic() * 1000) % 100000
+        if scenario == 'hold':
+            for seq in range(base + 1, base + 6):
+                self.cand_pub.publish(String(data=motion_request(seq)))
+                rospy.sleep(0.1)
+            rospy.sleep(0.6)
+            bad = self.nonzero()
+            verdict = 'PASS' if not bad else 'FAIL'
+            return {'scenario': scenario, 'verdict': verdict,
+                    'reason': 'no nonzero cmd while disarmed' if not bad else 'nonzero while disarmed',
+                    'nonzero_samples': len(bad), 'samples': len(self.samples)}
+        self.permit_pub.publish(String(data=json.dumps(
+            {'sources': ['navigation'], 'capabilities': ['planar_twist']})))
+        rospy.sleep(0.2)
+        count = 6 if scenario == 'stop' else 15
+        for seq in range(base + 10, base + 10 + count):
+            self.cand_pub.publish(String(data=motion_request(seq)))
+            rospy.sleep(0.1)
+        rospy.sleep(0.1 if scenario == 'stop' else 0.3)
+        tracked = self.nonzero()
+        if scenario == 'health':
+            refused = any(('E_SAFETY_HEALTH_UNKNOWN' in item)
+                          or ('permit_reject' in item) for item in self.statuses)
+            verdict = 'PASS' if (not tracked and refused) else 'FAIL'
+            return {'scenario': scenario, 'verdict': verdict,
+                    'reason': 'health missing => zero output' if verdict == 'PASS'
+                              else 'motion without required health or no status',
+                    'nonzero_samples': len(tracked), 'samples': len(self.samples),
+                    'statuses_tail': self.statuses[-3:]}
+        if scenario == 'track':
+            verdict = 'PASS' if tracked else 'FAIL'
+            return {'scenario': scenario, 'verdict': verdict,
+                    'reason': 'nonzero authorized motion' if tracked else 'no authorized motion',
+                    'nonzero_samples': len(tracked), 'samples': len(self.samples),
+                    'max_linear': max((abs(s[1]) for s in tracked), default=0.0)}
+        # stop
+        self.stop_pub.publish(String(data=json.dumps({
+            'type_id': 'v9.stop_request/1', 'schema_version': 1, 'stop_seq': 1,
+            'scope': 'task', 'reason': 'probe', 'origin': 'operator',
+            'execution_generation': None})))
+        rospy.sleep(0.5)
+        tail = [s for s in self.samples if s[0] > self.samples[-1][0] - 0.2]
+        still = [s for s in tail if abs(s[1]) > 1e-9 or abs(s[4]) > 1e-9]
+        suppressed = any('stop_suppressed' in item for item in self.statuses)
+        if not tracked:
+            return {'scenario': scenario, 'verdict': 'INVALID',
+                    'reason': 'no authorized motion before stop'}
+        verdict = 'PASS' if (not still and suppressed) else 'FAIL'
+        return {'scenario': scenario, 'verdict': verdict,
+                'reason': 'zero after stop and status suppressed' if verdict == 'PASS'
+                          else 'motion continued or status missing',
+                'statuses_tail': self.statuses[-5:]}
+
+
+def main(argv):
+    scenario = argv[1] if len(argv) > 1 else 'hold'
+    rospy.init_node('safety_chain_probe', disable_signals=True)
+    result = Probe().run(scenario)
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result['verdict'] == 'PASS' else (9 if result['verdict'] == 'INVALID' else 1)
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

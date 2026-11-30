@@ -1,0 +1,48 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.698,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_policy"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.bt_policy"
+    ],
+    "environment": "host",
+    "plan_id": "navigation",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "navigation:explicit:6c8d921a50aa",
+    "suite_ids": [
+      "navigation.bt_policy"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "PASS"
+}

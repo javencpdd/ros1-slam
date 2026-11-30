@@ -20,6 +20,20 @@
 `tests/test_*.py` 六文件合计 **133 例**：授权 36、契约 14、限幅 20、仲裁 29、看门狗 20、停止 14。宿主 3.13 全绿；容器 3.8 由切片 F 统一复跑。
 本目录 `host_safety_tests.txt` 是整改前的 84 例快照，保留原样不改；整改后读数见 `host_safety_tests_after_p1.txt`。
 
+## 切片 F 读数（最小仿真安全链 + 累计回归）
+
+| 证据文件 | 内容 | 读数 |
+|---|---|---|
+| `container_safety_chain.txt` | 四场景真实 ROS（每场景独立进程）：hold / health / track / stop | 4/4 PASS；track 非零 16 样、峰值 0.2 m/s；stop 后零速且 `stop_suppressed` |
+| `container_bypass_audit.txt` | 旁路审计探针（指向 roscore:11312） | verdict PASS，四个旁路入口无发布者，RC=0 |
+| `container_safety_full_final.json` | 容器 `dev.py verify safety` | 13/13 PASS（原 5 + 新 8） |
+| `container_integration_quick_final.json` | 容器 `verify integration --quick` | 7/7 PASS |
+| `host_navigation_bt_policy.json` | 宿主 3.13 `verify navigation --only navigation.bt_policy` | PASS（88 例） |
+| `host_local_quick.json` | 宿主 `verify local_planning --quick` | 4/4 PASS |
+| `host_safety_tests_after_p2.txt` / `container_safety_tests_after_p2.txt` | 单元合计 | 149 例（guards 加入后 158 例，见下） |
+
+运行口径：链探针的四个场景必须**每场景一次进程**，同一 shell 连续起停会因节点注册残留互相干扰（实测 track 会误判 FAIL）。
+
 ## 解释器口径（不得混算）
 - 宿主 3.13 缺 `PyYAML`，`framework` 系套件在本机装不起来 → 宿主只用于纯策略/契约/仲裁的快速回路。
 - 容器 3.8 有 rospy 与 PyYAML，是 `safety`、`integration` 方案的真实读数来源。

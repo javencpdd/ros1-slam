@@ -6,10 +6,11 @@ limits,guards,stop,supervisor}。ROS 出入口只放在 `scripts/` 与 `nodes/`�
 from . import arbiter  # noqa: F401
 from . import authorization  # noqa: F401
 from . import contracts  # noqa: F401
+from . import guards  # noqa: F401
 from . import limits  # noqa: F401
 from . import stop  # noqa: F401
 from . import watchdog  # noqa: F401
 from .authorization import AuthorizationCore, PreflightFacts, SafetyState  # noqa: F401
 
-__all__ = ['contracts', 'arbiter', 'authorization', 'limits', 'stop', 'watchdog',
+__all__ = ['contracts', 'guards', 'arbiter', 'authorization', 'limits', 'stop', 'watchdog',
            'AuthorizationCore', 'PreflightFacts', 'SafetyState']
