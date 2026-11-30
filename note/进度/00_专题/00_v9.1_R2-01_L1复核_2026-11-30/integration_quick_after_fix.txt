@@ -1,0 +1,114 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 7,
+    "actual": 7,
+    "expected": 7
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "integration",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.144,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.interfaces"
+    },
+    {
+      "duration_s": 0.129,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.capability"
+    },
+    {
+      "duration_s": 0.132,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.trajectory_validation"
+    },
+    {
+      "duration_s": 0.392,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.contracts"
+    },
+    {
+      "duration_s": 0.758,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.build_entrypoints"
+    },
+    {
+      "duration_s": 0.456,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.target_workspace"
+    },
+    {
+      "duration_s": 1.636,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.framework"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:integration.interfaces",
+      "criteria:integration.capability",
+      "criteria:integration.trajectory_validation",
+      "criteria:integration.contracts",
+      "criteria:integration.build_entrypoints",
+      "criteria:integration.target_workspace",
+      "criteria:integration.framework"
+    ],
+    "environment": "host",
+    "plan_id": "integration",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "integration:host_quick:7f476b564f03",
+    "suite_ids": [
+      "integration.interfaces",
+      "integration.capability",
+      "integration.trajectory_validation",
+      "integration.contracts",
+      "integration.build_entrypoints",
+      "integration.target_workspace",
+      "integration.framework"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Integration",
+  "verdict": "PASS"
+}

@@ -15,7 +15,7 @@ instances:
       status_topic: /v8_map_status
   - id: global
     component: v8.fw.global_far
-    namespace: /v8/3d/global
+    # include 不吃 namespace（ROS include 无 ns 参数）；端口话题均为绝对名。
     # params 不受 param_schema 校验：键名必须是 far_stack.launch 的 arg 名，写错了 check 照样绿
     params:
       world_frame: map
