@@ -44,10 +44,13 @@ def clamp(twist: Twist, max_linear_mps: Optional[float],
     angular = math.sqrt(twist.wz ** 2)
     linear_scale = 1.0
     angular_scale = 1.0
-    if max_linear_mps is not None and linear > max_linear_mps > 0.0:
-        linear_scale = max_linear_mps / linear
-    if max_angular_rps is not None and angular > max_angular_rps > 0.0:
-        angular_scale = max_angular_rps / angular
+    if max_linear_mps is not None:
+        # 门值为 0 表示"只允许静止"：必须把线速度压到 0，而不是因为 >0.0 守卫而跳过。
+        linear_scale = 0.0 if max_linear_mps <= 0.0 else (
+            max_linear_mps / linear if linear > max_linear_mps else 1.0)
+    if max_angular_rps is not None:
+        angular_scale = 0.0 if max_angular_rps <= 0.0 else (
+            max_angular_rps / angular if angular > max_angular_rps else 1.0)
     if linear_scale == 1.0 and angular_scale == 1.0:
         return twist
     return Twist(twist.x * linear_scale, twist.y * linear_scale, twist.z * linear_scale,

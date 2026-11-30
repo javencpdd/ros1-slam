@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 from .authorization import AuthorizationCore
-from .contracts import STOP_STAGES, ContractViolation, StopRequest, StopStatus
+from .contracts import STOP_STAGES, ContractViolation, StopRequest, StopStatus, finite
 
 EVIDENCE_KINDS = ('device_reported', 'measured_velocity_window')
 
@@ -67,13 +67,20 @@ class StopController:
     # ---- 阶段推进 ---------------------------------------------------
     def revoke(self, stop_seq: int, reason: str = '') -> StopStatus:
         record = self._require(stop_seq, 'accepted')
+        if record.generation != self.authorization.generation:
+            raise ContractViolation('E_SAFETY_GEN_MISMATCH',
+                                    'stop for generation %s while current is %s'
+                                    % (record.generation, self.authorization.generation))
         self.authorization.revoke(reason or record.reason)
+        # revoke 会换代次（作废旧候选）；记录跟到新代次，后续阶段才不会被误判为异地。
+        record.generation = self.authorization.generation
         record.stage = 'revoked'
         record.history.append('revoked')
         return record.snapshot()
 
     def suppress(self, stop_seq: int, reason: str = '') -> StopStatus:
         record = self._require(stop_seq, 'revoked')
+        self._same_generation(record)
         record.stage = 'suppressed'
         record.reason = reason or record.reason
         record.history.append('suppressed')
@@ -84,10 +91,12 @@ class StopController:
         if evidence_kind not in EVIDENCE_KINDS:
             raise ContractViolation('E_SAFETY_STOP_EVIDENCE',
                                     'stopped requires independent evidence, got %r' % (evidence_kind,))
+        stamp = finite(at, 'evidence.at')
         record = self._require(stop_seq, 'suppressed')
+        self._same_generation(record)
         record.stage = 'stopped'
         record.evidence_kind = evidence_kind
-        record.evidence_at = float(at)
+        record.evidence_at = stamp
         record.reason = reason or record.reason
         record.history.append('stopped')
         return record.snapshot()
@@ -103,6 +112,12 @@ class StopController:
     def is_stopped(self, stop_seq: int) -> bool:
         record = self._records.get(stop_seq)
         return bool(record is not None and record.stage == 'stopped')
+
+    def _same_generation(self, record: StopRecord) -> None:
+        if record.generation != self.authorization.generation:
+            raise ContractViolation('E_SAFETY_GEN_MISMATCH',
+                                    'stop for generation %s while current is %s'
+                                    % (record.generation, self.authorization.generation))
 
     def _require(self, stop_seq: int, expected: str) -> StopRecord:
         record = self._records.get(stop_seq)

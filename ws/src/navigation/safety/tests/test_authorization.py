@@ -279,6 +279,40 @@ class AuthorizationTest(unittest.TestCase):
         self.assertIsNone(self.core.permit)
         self.assertIs(self.core.state, SafetyState.DISARMED)
 
+    def test_preflight_failure_bumps_generation(self):
+        # M-1（P2 复核）：前置失效后旧候选不得在前置恢复后复活
+        self._active()
+        generation = self.core.generation
+        self.core.preflight(PreflightFacts('', '', False, False))
+        self.assertEqual(self.core.generation, generation + 1)
+
+    def test_disable_bumps_generation(self):
+        self._active()
+        generation = self.core.generation
+        self.core.disable('maintenance')
+        self.assertEqual(self.core.generation, generation + 1)
+        self.assertIs(self.core.state, SafetyState.DISARMED)
+
+    def test_begin_execution_refused_in_fault(self):
+        self._active()
+        self.core.fault('E_SAFETY_WATCHDOG')
+        with self.assertRaises(ContractViolation):
+            self.core.begin_execution()
+
+    def test_reset_fault_returns_to_disarmed(self):
+        self._active()
+        generation = self.core.generation
+        self.core.fault('E_SAFETY_WATCHDOG')
+        new_generation = self.core.reset_fault()
+        self.assertIs(self.core.state, SafetyState.DISARMED)
+        self.assertEqual(new_generation, generation + 1)
+        self.assertTrue(self.core.enable()[0])
+
+    def test_reset_fault_requires_fault(self):
+        with self.assertRaises(ContractViolation) as ctx:
+            self.core.reset_fault()
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_RESET')
+
 
 if __name__ == '__main__':
     unittest.main()

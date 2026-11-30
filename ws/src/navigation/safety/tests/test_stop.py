@@ -116,6 +116,33 @@ class StopControllerTest(unittest.TestCase):
                                                 self.core.generation))
         self.assertEqual(status.stage, 'accepted')
 
+    # ---- P2 复核整改回归 -------------------------------------------
+    def test_stale_stop_cannot_kill_new_execution(self):
+        self._request(1)
+        self.core.begin_execution()
+        self.core.grant(101.0, ['navigation'], ['planar_twist'])
+        permit = self.core.permit
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.revoke(1)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_GEN_MISMATCH')
+        self.assertIs(self.core.permit, permit)
+
+    def test_confirm_stopped_rejects_nonfinite_at(self):
+        self._request()
+        self.stops.revoke(1)
+        self.stops.suppress(1)
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.confirm_stopped(1, 'device_reported', float('nan'))
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_NONFINITE')
+
+    def test_suppress_after_new_execution_rejected(self):
+        self._request(1)
+        self.stops.revoke(1)
+        self.core.begin_execution()
+        with self.assertRaises(ContractViolation) as ctx:
+            self.stops.suppress(1)
+        self.assertEqual(ctx.exception.code, 'E_SAFETY_GEN_MISMATCH')
+
 
 if __name__ == '__main__':
     unittest.main()

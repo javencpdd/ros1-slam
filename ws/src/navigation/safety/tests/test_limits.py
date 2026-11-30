@@ -113,6 +113,22 @@ class LimitsTest(unittest.TestCase):
         self.assertEqual(outcome.cap_source, 'blind')
         self.assertAlmostEqual(outcome.twist.x, BLIND_CAP_MPS)
 
+    def test_zero_limit_stops_linear_motion(self):
+        # H-1（P2 复核）：门值为 0 不得因 >0 守卫而放行
+        out = clamp(Twist(1.0, 0.0, 0.0, 0.0), 0.0, 1.0)
+        self.assertTrue(out.is_zero)
+
+    def test_zero_cap_stops_linear_motion(self):
+        outcome = apply(Twist(1.0, 0.0, 0.0, 0.0), 100.0, cap=0.0, cap_at=100.0)
+        self.assertEqual(outcome.cap_source, 'dynamic')
+        self.assertTrue(outcome.twist.is_zero)
+        self.assertTrue(outcome.limited)
+
+    def test_zero_angular_limit_stops_rotation_only(self):
+        out = clamp(Twist(0.2, 0.0, 0.0, 0.5), 0.5, 0.0)
+        self.assertAlmostEqual(out.x, 0.2)
+        self.assertEqual(out.wz, 0.0)
+
 
 if __name__ == '__main__':
     unittest.main()

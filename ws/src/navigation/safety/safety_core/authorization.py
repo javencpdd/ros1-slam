@@ -75,6 +75,9 @@ class AuthorizationCore:
             return False, ('E_SAFETY_ESTOP_LATCHED' if self.state is SafetyState.ESTOP
                            else 'E_SAFETY_NO_PERMIT')
         if not facts.ok():
+            # 前置失效即结束本次执行：撤许可并换代次，旧候选不得在前置恢复后复活。
+            if self.permit is not None:
+                self.revoke('preflight_incomplete')
             self.permit = None
             self.state = SafetyState.DISARMED
             self.reason = 'preflight_incomplete'
@@ -105,6 +108,9 @@ class AuthorizationCore:
         if self._latched():
             return False, ('E_SAFETY_ESTOP_LATCHED' if self.state is SafetyState.ESTOP
                            else 'E_SAFETY_NO_PERMIT')
+        if self.permit is not None:
+            # 人工禁用同样结束本次执行：换代次，避免禁用期后旧候选被重新选中。
+            self.revoke(reason)
         self.permit = None
         self.state = SafetyState.DISARMED
         self.reason = reason
@@ -112,9 +118,11 @@ class AuthorizationCore:
 
     # ---- 执行代次 ---------------------------------------------------
     def begin_execution(self) -> int:
-        """新执行代次：单调递增，作废旧许可与旧候选。"""
-        if self.state is SafetyState.ESTOP:
-            raise ContractViolation('E_SAFETY_ESTOP_LATCHED', 'reset estop before new execution')
+        """新执行代次：单调递增，作废旧许可与旧候选。锁存态必须先复位。"""
+        if self._latched():
+            raise ContractViolation('E_SAFETY_ESTOP_LATCHED' if self.state is SafetyState.ESTOP
+                                    else 'E_SAFETY_NO_PERMIT',
+                                    'reset latch before new execution')
         self.generation += 1
         self.permit = None
         self._permit_seq = 0
@@ -227,6 +235,18 @@ class AuthorizationCore:
         self.permit = None
         self.state = SafetyState.DISARMED
         self.reason = 'estop_reset'
+        if new_execution:
+            self.generation += 1
+            self._permit_seq = 0
+        return self.generation
+
+    def reset_fault(self, new_execution: bool = True) -> int:
+        """故障复位：同样只能回 DISARMED，不直接回 ACTIVE。"""
+        if self.state is not SafetyState.FAULT:
+            raise ContractViolation('E_SAFETY_RESET', 'not in fault')
+        self.permit = None
+        self.state = SafetyState.DISARMED
+        self.reason = 'fault_reset'
         if new_execution:
             self.generation += 1
             self._permit_seq = 0

@@ -45,7 +45,11 @@ def parse_args(argv):
 
 
 def system_state():
-    """返回 {topic: [publisher nodes]}；ROS 不可用时抛 RuntimeError。"""
+    """返回 {topic: [publisher nodes]}；ROS 不可用时抛 RuntimeError。
+
+    `getSystemState()` 的返回形是 `[[topic, [node...]], ...]` 的**列表**，
+    必须显式转成 dict；直接 `.get()` 会在 ROS 可用时崩溃（2026-11-30 P2 复核 M-2）。
+    """
     try:
         import rosgraph  # noqa: F401
         from rosgraph import Master
@@ -53,10 +57,12 @@ def system_state():
         raise RuntimeError('rosgraph unavailable: %s' % error)
     try:
         master = Master('/safety_bypass_audit')
-        _pubs, _subs, _srvs = master.getSystemState()
+        publishers, _subs, _srvs = master.getSystemState()
     except Exception as error:  # 含连接失败：一律按 INVALID，不猜"没有发布者"
         raise RuntimeError('master unreachable: %s' % error)
-    return _pubs
+    if isinstance(publishers, dict):
+        return {topic: list(nodes) for topic, nodes in publishers.items()}
+    return {topic: list(nodes) for topic, nodes in publishers}
 
 
 def audit(publishers_by_topic, absent, only):
