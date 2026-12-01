@@ -231,6 +231,9 @@ instances:
       # 从目标提交就开始申请（申请≠授权）；等 leg_active 会晚于第一步运动。
       goal_topic: /v8/bt/goal
       goal_hold_s: 5.0
+      # 停止/撤权一旦发生就锁住申请，只有新目标才解除（否则 keeper 会把
+      # Safety 自动 enable 回 ACTIVE，显式停止被悄悄撤销）。
+      stop_status_topic: /v8/safety/stop_status
       period_s: 0.3
       sources: [navigation]
       capabilities: [planar_twist]

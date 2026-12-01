@@ -43,6 +43,12 @@ def main():
             return [item.strip().strip("'\"") for item in text.split(',') if item.strip()]
         return list(default)
 
+    def json_or_none(text):
+        try:
+            return json.loads(text or '')
+        except (TypeError, ValueError):
+            return None
+
     sources = _as_list(rospy.get_param('~sources', ['navigation']), ['navigation'])
     capabilities = _as_list(rospy.get_param('~capabilities', ['planar_twist']), ['planar_twist'])
     period_s = float(rospy.get_param('~period_s', 0.3))
@@ -55,17 +61,35 @@ def main():
     # 任务一有 outcome 或超过 goal_hold_s 立即停手，不留常驻许可。
     goal_topic = rospy.get_param('~goal_topic', '/v8/bt/goal')
     goal_hold_s = float(rospy.get_param('~goal_hold_s', 5.0))
-    state = {'active': False, 'blocked': None, 'head': '', 'goal_seen_at': None}
+    stop_status_topic = rospy.get_param('~stop_status_topic', '/v8/safety/stop_status')
+    state = {'active': False, 'blocked': None, 'head': '',
+             'goal_seen_at': None, 'stopped': True, 'stopped_seq': 0,
+             'goal_pending': False, 'last_seq': 0}
     pub = rospy.Publisher(permit_topic, String, queue_size=5)
     safety_status_topic = rospy.get_param('~safety_status_topic', '/v8/safety/status')
     enable_service = rospy.get_param('~enable_service', '/safety_core/enable')
 
     def on_goal(_msg):
+        # 新目标才能解除停止锁：否则停止/取消后 keeper 会在 goal_hold 窗口内自动
+        # 重新申请许可，Safety 被 enable 回 ACTIVE —— 停止语义被悄悄撤销。
         state['goal_seen_at'] = time.monotonic()
+        state['goal_pending'] = True
+        state['stopped'] = False
 
     rospy.Subscriber(goal_topic, PoseStamped, on_goal, queue_size=5)
 
+    def on_stop_status(msg):
+        payload = json_or_none(msg.data) or {}
+        if payload.get('stage') in ('accepted', 'revoked', 'suppressed'):
+            state['stopped'] = True
+            state['goal_pending'] = False
+            state['goal_seen_at'] = None
+
+    rospy.Subscriber(stop_status_topic, String, on_stop_status, queue_size=5)
+
     def wants_permit():
+        if state['stopped']:
+            return False
         if state['active']:
             return True
         seen = state['goal_seen_at']
@@ -76,9 +100,21 @@ def main():
             payload = json.loads(msg.data)
         except ValueError:
             return
-        state['active'] = bool(payload.get('leg_active')) and not payload.get('outcome')
-        if payload.get('outcome'):
+        outcome = payload.get('outcome')
+        seq = payload.get('current_seq')
+        state['active'] = bool(payload.get('leg_active')) and not outcome
+        # 任务序号前进＝BT 真的接了新目标：此时才允许解除停止锁。
+        if seq is not None and seq > state['last_seq']:
+            state['last_seq'] = seq
+            state['goal_pending'] = False
+            if not outcome:
+                state['stopped'] = False
+        if outcome and not state['goal_pending']:
+            # 终态锁停止；新目标在 BT 接受前会持续收到上一条 outcome，
+            # 用 goal_pending 挡住，避免把新任务误判成终态（实测恢复轮卡死）。
+            state['stopped'] = True
             state['goal_seen_at'] = None
+            state['stopped_seq'] = payload.get('outcome_seq') or seq or 0
 
     def on_safety(msg):
         # ★许可申请者不是授权者★：Safety 一旦锁存故障/急停，本节点只做一件事——停手。

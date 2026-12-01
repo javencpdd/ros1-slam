@@ -1,0 +1,281 @@
+... logging to /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/roslaunch-35ea6bfef95a-252498.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/note/进度/00_专题/00_v9.1_R2-06_证据_2026-12-02/live/stoplock_184256/graph.launch
+[1mstarted roslaunch server http://127.0.0.1:41487/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /v8/3d/global/global/goal_topic: /v8/3d/global/goal
+ * /v8/3d/global/global/map_topic: /v8_support_map
+ * /v8/3d/global/global/path_topic: /v8/3d/global/path
+ * /v8/3d/global/global/start_topic: /v8/3d/global/start
+ * /v8/3d/global/global/status_topic: /v8/3d/global/status
+ * /v8/3d/lio_gate/lio_gate/enabled: True
+ * /v8/3d/lio_gate/lio_gate/in_topic: /Odometry
+ * /v8/3d/lio_gate/lio_gate/out_topic: /Odometry_gated
+ * /v8/3d/lio_gate/lio_gate/source: sim_gt
+ * /v8/3d/lio_gate/lio_gate/tf_child: body
+ * /v8/3d/lio_gate/lio_gate/tf_parent: camera_init
+ * /v8/3d/loc/loc/error_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/extrinsics_file: /opt/ros1-slam/ws...
+ * /v8/3d/loc/loc/frame: map
+ * /v8/3d/loc/loc/lio_origin_pitch: 0.2617993877991494
+ * /v8/3d/loc/loc/lio_origin_roll: 0.0
+ * /v8/3d/loc/loc/lio_origin_x: 5.2
+ * /v8/3d/loc/loc/lio_origin_y: 2.45
+ * /v8/3d/loc/loc/lio_origin_yaw: 0.0
+ * /v8/3d/loc/loc/lio_origin_z: 0.45
+ * /v8/3d/loc/loc/lio_to_map: True
+ * /v8/3d/loc/loc/lio_topic: /Odometry_gated
+ * /v8/3d/loc/loc/localization_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/max_age_s: 1.0
+ * /v8/3d/loc/loc/plan_ref_z: -0.11
+ * /v8/3d/loc/loc/pose_plan_topic: /v8/local/pose_plan
+ * /v8/3d/loc/loc/pose_topic: /v8/local/pose
+ * /v8/3d/loc/loc/publish_tf: True
+ * /v8/3d/loc/loc/quality: converged
+ * /v8/3d/loc/loc/source: faster_lio
+ * /v8/3d/loc/loc/status_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/t2_source: extrinsics
+ * /v8/3d/local/local/cancel_ack_topic: /v8/local/cancel_ack
+ * /v8/3d/local/local/cancel_topic: /v8/local/cancel
+ * /v8/3d/local/local/command_topic: /v8/local/cmd_vel_3d
+ * /v8/3d/local/local/experimental_config/clearance_m: 0.1
+ * /v8/3d/local/local/experimental_config/goal_tolerance_m: 0.15
+ * /v8/3d/local/local/experimental_config/height_m: 0.35
+ * /v8/3d/local/local/experimental_config/horizon_s: 6.0
+ * /v8/3d/local/local/experimental_config/max_slope_deg: 35.0
+ * /v8/3d/local/local/experimental_config/max_speed_mps: 0.6
+ * /v8/3d/local/local/experimental_config/max_step_m: 0.3
+ * /v8/3d/local/local/experimental_config/radius_m: 0.15
+ * /v8/3d/local/local/experimental_config/resolution: 0.3
+ * /v8/3d/local/local/experimental_config/support_assoc_tol_m: 0.01
+ * /v8/3d/local/local/experimental_config/tick_s: 0.6
+ * /v8/3d/local/local/experimental_config/validity_s: 20.0
+ * /v8/3d/local/local/goal_topic: /v8/local/goal
+ * /v8/3d/local/local/input_max_age_s: 0.7
+ * /v8/3d/local/local/localization_topic: /v8/local/localiz...
+ * /v8/3d/local/local/map_topic: /v8_support_map
+ * /v8/3d/local/local/obstacles_topic: /v8/local/obstacles
+ * /v8/3d/local/local/pose_topic: /v8/local/pose
+ * /v8/3d/local/local/require_goal_seq: True
+ * /v8/3d/local/local/status_topic: /v8/local/status
+ * /v8/3d/local/local/trajectory_topic: /v8/local/trajectory
+ * /v8/3d/local/local/wall_watchdog_s: 90.0
+ * /v8/3d/map/map/map_json: data/maps/generat...
+ * /v8/3d/map/map/map_topic: /v8_support_map
+ * /v8/3d/map/map/status_topic: /v8_map_status
+ * /v8/3d/mux/mux3d/cmd_topic: /v8/local/cmd_vel_3d
+ * /v8/3d/mux/mux3d/hold_topic: /lite3/supervisor...
+ * /v8/3d/mux/mux3d/output_topic: /v8/mux/cmd_vel_arb
+ * /v8/3d/mux/mux3d/status_topic: /v8/3d/mux/status
+ * /v8/3d/mux/mux3d/timeout_s: 0.25
+ * /v8/3d/path_goal/path_goal/goal_topic: /v8/local/goal
+ * /v8/3d/path_goal/path_goal/path_topic: /v8/3d/global/path
+ * /v8/3d/path_goal/path_goal/status_topic: /v8/3d/path_goal/...
+ * /v8/3d/perception/perception/blind_timeout_s: 1.0
+ * /v8/3d/perception/perception/cloud_topic: /rslidar_points
+ * /v8/3d/perception/perception/enable: True
+ * /v8/3d/perception/perception/gate_m: 0.8
+ * /v8/3d/perception/perception/map_frame: map
+ * /v8/3d/perception/perception/max_depth: 2
+ * /v8/3d/perception/perception/max_height_m: 1.6
+ * /v8/3d/perception/perception/max_objects: 32
+ * /v8/3d/perception/perception/max_speed_mps: 1.5
+ * /v8/3d/perception/perception/min_extent_m: 0.45
+ * /v8/3d/perception/perception/min_fill: 0.45
+ * /v8/3d/perception/perception/min_height_m: 0.15
+ * /v8/3d/perception/perception/min_points: 16
+ * /v8/3d/perception/perception/rate_hz: 10.0
+ * /v8/3d/perception/perception/roi_forward_m: 6.0
+ * /v8/3d/perception/perception/roi_lateral_m: 3.0
+ * /v8/3d/perception/perception/self_radius_m: 0.45
+ * /v8/3d/perception/perception/voxel_m: 0.1
+ * /v8/3d/start_relay/start_relay/localization_topic: /v8/local/localiz...
+ * /v8/3d/start_relay/start_relay/pose_topic: /v8/local/pose
+ * /v8/3d/start_relay/start_relay/start_topic: /v8/3d/global/start
+ * /v8/bt/bt/cancel_ack_timeout: 2.0
+ * /v8/bt/bt/cancel_ack_topic: /v8/local/cancel_ack
+ * /v8/bt/bt/cancel_input_topic: /v8/bt/cancel
+ * /v8/bt/bt/cancel_topic: /v8/local/cancel
+ * /v8/bt/bt/goal_topic: /v8/bt/goal
+ * /v8/bt/bt/localization_topic: /v8/local/localiz...
+ * /v8/bt/bt/mission_topic: /v8/bt/goal_mission
+ * /v8/bt/bt/out_goal_topic: /v8/bt/out_goal
+ * /v8/bt/bt/path_status_topic: /v8/3d/global/status
+ * /v8/bt/bt/path_topic: /v8/3d/global/path
+ * /v8/bt/bt/planner_goal_topic: /v8/3d/global/goal
+ * /v8/bt/bt/policy_topic: /v8/bt/goal_policy
+ * /v8/bt/bt/pose_topic: /v8/local/pose
+ * /v8/bt/bt/recovery_mode: skip
+ * /v8/bt/bt/retry_delay_s: 0.0
+ * /v8/bt/bt/retry_max: 1
+ * /v8/bt/bt/stop_request_topic: /v8/safety/stop
+ * /v8/bt/bt/tree_file: /opt/ros1-slam/ws...
+ * /v8/permit_keeper/keeper/capabilities: ["planar_twist"]
+ * /v8/permit_keeper/keeper/enable_service: /v8/safety_core/s...
+ * /v8/permit_keeper/keeper/goal_hold_s: 5.0
+ * /v8/permit_keeper/keeper/goal_topic: /v8/bt/goal
+ * /v8/permit_keeper/keeper/period_s: 0.3
+ * /v8/permit_keeper/keeper/sources: ["navigation"]
+ * /v8/permit_keeper/keeper/stop_status_topic: /v8/safety/stop_s...
+ * /v8/safety_adapter/candidate/capability_version: cap-1
+ * /v8/safety_adapter/candidate/frame: base_link
+ * /v8/safety_adapter/candidate/in_topic: /v8/mux/cmd_vel_arb
+ * /v8/safety_adapter/candidate/out_topic: /v8/safety/candidate
+ * /v8/safety_adapter/candidate/rate_hz: 20.0
+ * /v8/safety_adapter/candidate/robot_id: lite3-01
+ * /v8/safety_adapter/candidate/safety_status_topic: /v8/safety/status
+ * /v8/safety_adapter/candidate/source_id: navigation
+ * /v8/safety_adapter/candidate/stale_s: 0.3
+ * /v8/safety_adapter/candidate/ttl_s: 0.3
+ * /v8/safety_core/safety/calibration_ok: True
+ * /v8/safety_core/safety/capability_version: cap-1
+ * /v8/safety_core/safety/enable: True
+ * /v8/safety_core/safety/frame: base_link
+ * /v8/safety_core/safety/output_topic: /cmd_vel
+ * /v8/safety_core/safety/permit_capabilities: ["planar_twist"]
+ * /v8/safety_core/safety/permit_sources: ["navigation"]
+ * /v8/safety_core/safety/profile_ok: True
+ * /v8/safety_core/safety/require_health: ["localization"]
+ * /v8/safety_core/safety/robot_id: lite3-01
+
+NODES
+  /v8/3d/global/
+    global (v8_algorithm/run_topic_node.py)
+  /v8/3d/lio_gate/
+    lio_gate (v8_platform/run_gate_relay.py)
+  /v8/3d/loc/
+    loc (v8_platform/run_localization_source.py)
+  /v8/3d/local/
+    local (v8_algorithm/run_local_ros_node.py)
+  /v8/3d/map/
+    map (v8_platform/run_map_file.py)
+  /v8/3d/mux/
+    mux3d (v8_algorithm/run_cmd3d_mux.py)
+  /v8/3d/path_goal/
+    path_goal (v8_platform/run_path_goal.py)
+  /v8/3d/perception/
+    perception (v8_platform/run_dynamic_obstacles.py)
+  /v8/3d/start_relay/
+    start_relay (v8_platform/run_start_relay.py)
+  /v8/bt/
+    bt (lite3_bt/bt_console)
+  /v8/permit_keeper/
+    keeper (v8_platform/run_permit_keeper.py)
+  /v8/safety_adapter/
+    candidate (v8_platform/run_safety_candidate_adapter.py)
+  /v8/safety_core/
+    safety (navigation_safety/safety_core_node.py)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+[33m[ WARN] [1796150585.063897151, 900.797000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796150585.113796066, 900.823000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796150692.513966399, 947.734000000]: [bt] arrival timeout after 60.0 s (budget 60.0 s)[0m
+[33m[ WARN] [1796150703.563652446, 952.501000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796150703.613635265, 952.526000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796150703.663708897, 952.539000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796150703.713752911, 952.564000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796150703.763635178, 952.589000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[WARN] [1796150585.847995, 901.149000]: [local] obstacles rejected: LocalError: E_LOCAL_INPUT: invalid obstacle bounds/time window
+[WARN] [1796150704.104626, 952.740000]: [local] localization lost > 0.80s: task dropped (goal cleared, stop latched)
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_map_file.py", line 18, in <module>
+    map_file_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/map_file_node.py", line 81, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_dynamic_obstacles.py", line 22, in <module>
+    impl.DynamicObstaclesNode().spin()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/dynamic_obstacles_node.py", line 262, in spin
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[33m[ WARN] [1796150709.925751812, 955.286000000]: Shutdown request received.[0m
+[33m[ WARN] [1796150709.926206752, 955.286000000]: Reason given for shutdown: [user request][0m
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_permit_keeper.py", line 14, in <module>
+    permit_keeper_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/permit_keeper_node.py", line 142, in main
+    pub.publish(String(data=json.dumps({
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[WARN] [1796150584.974397, 900.752000]: [candidate] source invalidated (stale>=0.30s): stop publishing
+[WARN] [1796150707.593650, 954.252000]: [candidate] source invalidated (stale>=0.30s): stop publishing
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_safety_candidate_adapter.py", line 14, in <module>
+    safety_candidate_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/safety_candidate_node.py", line 72, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[WARN] [1796150585.077615, 900.804000]: [safety] watchdog: output:no_first_beat,source:no_first_beat state=READY
+[WARN] [1796150600.689998, 907.578000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796150603.293238, 908.728000]: [safety] state ACTIVE -> HOLD (r2_06_probe)
+[WARN] [1796150617.586056, 914.960000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796150629.730593, 920.178000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796150632.067381, 921.228000]: [safety] state ACTIVE -> HOLD (E_SAFETY_PERMIT_EXPIRED)
+[31m[v8/3d/map/map-4] process has died [pid 252644, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_map_file.py __name:=map __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-map-map-4.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-map-map-4*.log[0m
+[31m[v8/3d/perception/perception-5] process has died [pid 252645, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_dynamic_obstacles.py /v8/local/pose:=/v8/local/pose __name:=perception __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-perception-perception-5.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-perception-perception-5*.log[0m
+[31m[v8/permit_keeper/keeper-1] process has died [pid 252641, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_permit_keeper.py /v8/bt/status:=/v8/bt/status __name:=keeper __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-permit_keeper-keeper-1.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-permit_keeper-keeper-1*.log[0m
+[31m[v8/safety_adapter/candidate-12] process has died [pid 252720, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_safety_candidate_adapter.py /v8/local/cmd_vel_3d:=/v8/mux/cmd_vel_arb __name:=candidate __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_adapter-candidate-12.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_adapter-candidate-12*.log[0m
+]2;/opt/ros1-slam/note/进度/00_专题/00_v9.1_R2-06_证据_2026-12-02/live/stoplock_184256/graph.launch http://127.0.0.1:11313
+[1mprocess[v8/permit_keeper/keeper-1]: started with pid [252641][0m
+[1mprocess[v8/3d/lio_gate/lio_gate-2]: started with pid [252642][0m
+[1mprocess[v8/3d/loc/loc-3]: started with pid [252643][0m
+[1mprocess[v8/3d/map/map-4]: started with pid [252644][0m
+[1mprocess[v8/3d/perception/perception-5]: started with pid [252645][0m
+[1mprocess[v8/3d/start_relay/start_relay-6]: started with pid [252646][0m
+[1mprocess[v8/3d/global/global-7]: started with pid [252647][0m
+[1mprocess[v8/bt/bt-8]: started with pid [252648][0m
+[1mprocess[v8/3d/path_goal/path_goal-9]: started with pid [252649][0m
+[1mprocess[v8/3d/local/local-10]: started with pid [252654][0m
+[1mprocess[v8/3d/mux/mux3d-11]: started with pid [252674][0m
+[1mprocess[v8/safety_adapter/candidate-12]: started with pid [252720][0m
+[1mprocess[v8/safety_core/safety-13]: started with pid [252763][0m
+[1m[v8/3d/global/global-7] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-global-global-7*.log[0m
+[1m[v8/3d/lio_gate/lio_gate-2] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-lio_gate-lio_gate-2*.log[0m
+[1m[v8/3d/loc/loc-3] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-loc-loc-3*.log[0m
+[1m[v8/3d/local/local-10] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-local-local-10*.log[0m
+[1m[v8/3d/mux/mux3d-11] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-mux-mux3d-11*.log[0m
+[1m[v8/3d/path_goal/path_goal-9] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-path_goal-path_goal-9*.log[0m
+[1m[v8/3d/start_relay/start_relay-6] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-start_relay-start_relay-6*.log[0m
+[1m[v8/bt/bt-8] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-bt-bt-8*.log[0m
+[1m[v8/safety_core/safety-13] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_core-safety-13*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m
