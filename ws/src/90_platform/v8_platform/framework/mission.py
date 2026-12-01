@@ -49,7 +49,9 @@ def goal_wire(goal, index, total, identity):
     mission_id = _token(identity.get('mission'), 'mission')
     session = _token(identity.get('session'), 'session')
     robot = _token(identity.get('robot'), 'robot')
-    request_id = _token(identity.get('request') or '%s-%d' % (mission_id, index), 'request')
+    # 默认 request 必须带 session：否则两次运行的同一条任务会互判重复（静默丢任务）。
+    request_id = _token(identity.get('request') or '%s-%s-%d' % (mission_id, session, index),
+                        'request')
     revision = identity.get('revision', 1)
     sequence = identity.get('sequence', index)
     generation = identity.get('generation', 0)

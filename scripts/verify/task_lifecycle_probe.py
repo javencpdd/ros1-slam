@@ -189,6 +189,13 @@ def main():
         wrong = send(envelope('r7', robot='other_robot', seq=5, rev=2))
         result['robot'] = {'code': wrong.get('task_code'), 'event': wrong.get('event')}
 
+        # 7b 引用类任务：无解引用器时必须拒（fail-closed），不得按 (0,0,0) 下发
+        ref_wire = ('req=r8;mission=m1;session=s1;robot=probe;gen=0;kind=path_ref;rev=2;seq=6;'
+                    'points=5;ref=mapv1')
+        ref_status = send(ref_wire)
+        result['reference'] = {'code': ref_status.get('task_code'),
+                               'event': ref_status.get('event')}
+
         # 8 停止语义：operator 取消 ⇒ 先 stop_request 后 cancel
         with rec.lock:
             stops_before = len(rec.stops)
@@ -274,6 +281,8 @@ def main():
             'expired_code': result['expired']['code'] == 'E_TASK_WINDOW_EXPIRED',
             'mission_code': result['mission']['code'] == 'E_TASK_MISSION_MISMATCH',
             'robot_code': result['robot']['code'] == 'E_TASK_ROBOT_MISMATCH',
+            'reference_fail_closed': result['reference']['code'] ==
+                                     'E_TASK_REFERENCE_UNSUPPORTED',
             'stop_first': result['stop_order']['stop_before_cancel'],
             'producer_accepted': bool(result.get('producer_wire', {}).get('wire'))
                                  and int(result['producer_wire'].get('accepted_after') or 0)

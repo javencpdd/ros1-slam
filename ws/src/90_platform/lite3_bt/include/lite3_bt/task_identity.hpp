@@ -39,6 +39,7 @@ static const char* const kErrMissionMismatch = "E_TASK_MISSION_MISMATCH";
 static const char* const kErrRevisionStale = "E_TASK_REVISION_STALE";
 static const char* const kErrSequenceBehind = "E_TASK_SEQUENCE_BEHIND";
 static const char* const kErrSequenceReplay = "E_TASK_SEQUENCE_REPLAY";
+static const char* const kErrReferenceUnsupported = "E_TASK_REFERENCE_UNSUPPORTED";
 
 struct TaskIdentity
 {
@@ -311,7 +312,9 @@ inline bool parse_task_envelope(const std::string& text, TaskEnvelope* out, std:
   }
   else
   {
-    if (!value.geometry.has_reference)
+    // ★引用类任务必须有可解析的 ref★：只有点数不算引用 —— 点数不能定位，
+    // 下游拿到的是"零坐标"，等于把 (0,0,0) 当目标执行（二轮 L1 实测的 fail-open）。
+    if (value.geometry.ref_id.empty() || value.geometry.points < 1)
     {
       *error = kErrFieldMissing;
       return false;

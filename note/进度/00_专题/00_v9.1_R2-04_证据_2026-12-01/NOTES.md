@@ -75,6 +75,20 @@
 `g_state.exec_generation`，出站停止请求与状态面用同一套代次；台账 `acks_` 上界 512 条；
 `StopExecutor` 也改为"先撤权后取消"。
 
+## 四之三、二轮正式 L1 的整改（2026-12-01）
+
+二轮（`workbuddy-l1-r204b` / `l1-sess-r204b`，被审 `7f204758`）判 FAIL：一轮三条 P1 均复现闭合，
+新阻断项是 B 上的 **fail-open**。
+
+| 项 | 问题 | 整改 |
+|---|---|---|
+| **P1（B）** | `kind=path_ref/support_ref` 被受理后不解引用，直接按 `(0,0,0)` 下发；仅带 `points` 也算引用齐备 | 引用类任务要求 `ref` + `points` 齐备，否则 `E_TASK_FIELD_MISSING`；BT 侧在本节点接上解引用器之前**一律拒** `E_TASK_REFERENCE_UNSUPPORTED`（新码，进契约表）；探针加 `reference_fail_closed` |
+| P2 | 裸 `seq` 被读成外来取消（实测把活腿停掉） | 解析器只认 `cancel_seq`；旧用例迁移为"裸 seq 不得被当外来取消"；FAR 侧改发 `cancel_seq` 之前该诊断通道视为未接（记在未覆盖项） |
+| P2 | 生产者默认 `request` 不含 session，跨运行互判重复 | 默认改为 `mission-session-index` |
+| P2 | `task_id` 带中文/超长时 `goal_wire` 抛错 | `app_runner_execute._mission_token` 规范化（非法字符换 `_`、截 64） |
+
+读数：`task_lifecycle` 13 项检查全绿（含 `reference_fail_closed`），框架 443 OK。
+
 ## 五、风险与已避开的坑
 
 - **去掉 BT 的零速发布**依赖 mux 的"无源即零速"（`safe_cmd_vel_mux.py` 的 C8 分支）与 Safety 撤权。

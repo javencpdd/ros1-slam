@@ -84,10 +84,10 @@ inline bool parse_status_cancel_seq(const std::string& text, std::uint64_t* seq)
 {
   if (seq == 0) return false;
   // ★字段契约（R2-04 S3）★：执行器报告"我收到了一个不是我发的取消"时，用 `cancel_seq`
-  // 承载该序号。旧适配器仍在用 `seq`，作为兼容读法保留（只影响解析，不影响任何判据）。
-  const std::string canonical = "\"cancel_seq\":";
-  const std::string legacy = "\"seq\":";
-  const std::string& key = text.find(canonical) != std::string::npos ? canonical : legacy;
+  // 承载该序号。**不再兼容裸 `seq`**：实测 `{"ok":false,"seq":1}`（另一路状态帧）会被读成
+  // 外来取消并把正在跑的腿停掉 —— 假阳性比漏一条诊断通道更危险。适配器侧改为发
+  // `cancel_seq` 之前，这条通道视为未接（记在证据索引未覆盖项里）。
+  const std::string key = "\"cancel_seq\":";
   const std::size_t pos = text.find(key);
   if (pos == std::string::npos) return false;
   std::size_t i = pos + key.size();

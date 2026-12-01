@@ -27,6 +27,19 @@ import safety  # noqa: E402
 from app_runner_prepare import _prepare_app, resolve_sim_launch, prepare_execution
 
 
+def _mission_token(value):
+    """任务 id → 合法身份串 [A-Za-z0-9_.:-]{1,64}。
+
+    task_id 常带中文或过长：BT 的身份串规则会直接拒，与其让整条 mission 被
+    `E_TASK_REFERENCE_SHAPE` 打回，不如在这里规范化——非法字符换成下划线，
+    再按 64 截断，保留可读性。
+    """
+    text = ''.join(ch if (ch.isascii() and (ch.isalnum() or ch in '_.:-')) else '_'
+                   for ch in str(value))
+    text = text.strip('_') or 'task'
+    return text[:64]
+
+
 def _terminate(proc, group=False):
     if proc is None or proc.poll() is not None:
         return
@@ -332,7 +345,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 # 身份随任务一起下发：mission 取任务 id，session 取本次运行的
                 # port+时刻（同一 master 内唯一即可），robot 取任务声明或默认机体。
                 identity = {
-                    'mission': str(task.get('task_id') or 'task').replace(' ', '_'),
+                    'mission': _mission_token(task.get('task_id') or 'task'),
                     'session': 'run-%d-%d' % (port, int(time.time() * 1000) % 1000000),
                     'robot': str(task.get('robot_id') or 'lite3'),
                     'generation': 0,

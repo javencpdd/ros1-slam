@@ -1404,6 +1404,18 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
   item.goal.pose.orientation.w = std::cos(envelope.geometry.yaw / 2.0);
 
   std::lock_guard<std::mutex> lock(g_state.mutex);
+  // ★引用类任务暂时一律拒★：本节点还没有 path_ref/support_ref 的解引用器，
+  // 收下就只能按 (0,0,0) 下发 —— 那是 fail-open（二轮 L1 实测）。等 R2-05 把
+  // 引用解析接到公共接口后再放开，判据与错误码先立好。
+  if (envelope.identity.reference != lite3_bt::kReferencePose)
+  {
+    g_state.last_event = "task_reject";
+    g_state.task_last_code = lite3_bt::kErrReferenceUnsupported;
+    g_state.task_rejected += 1;
+    ROS_WARN("[bt] task refused: reference=%s (resolver not wired)",
+             envelope.identity.reference.c_str());
+    return;
+  }
   // 机器人身份不符：这条任务不是发给本机的，收下就会在本机上执行别人的任务。
   if (g_state.task_enforce && envelope.identity.robot_id != g_state.robot_id)
   {

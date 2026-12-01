@@ -88,11 +88,12 @@ PASS  flip frame accounted -> no stop
 PASS  flip frame latched -> no stop
 PASS  frame verdict does not depend on the seq value
 PASS  ack verdict does not depend on the seq value
-PASS  status json seq is extracted
+PASS  cancel_seq is extracted
 PASS  compact json without spaces is extracted
-PASS  missing seq is rejected, not read as zero
-PASS  quoted seq is rejected (only bare integers are a protocol)
-PASS  empty seq value is rejected
+PASS  missing cancel_seq is rejected, not read as zero
+PASS  bare seq is NOT read as a foreign cancel
+PASS  quoted cancel_seq is rejected (only bare integers are a protocol)
+PASS  empty cancel_seq value is rejected
 PASS  null out-parameter is rejected
 ALL PASS (0 failures)
 TASK IDENTITY OK
@@ -101,7 +102,7 @@ TREE OK /opt/ros1-slam/ws/src/90_platform/lite3_bt/trees/navigate_single_goal.xm
 TREE OK /opt/ros1-slam/ws/src/90_platform/lite3_bt/trees/navigate_with_action.xml (16 nodes)
 .......................................................................
 ----------------------------------------------------------------------
-Ran 71 tests in 0.078s
+Ran 71 tests in 0.059s
 
 OK
 ......

@@ -81,8 +81,12 @@ int main()
   // 引用任务缺引用、或夹带位姿
   assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;gen=0;kind=path_ref;rev=1;seq=1") ==
          kErrFieldMissing);
+  // 只有点数不算"可解析引用"（点数不能定位）⇒ 缺项
   assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;gen=0;kind=path_ref;rev=1;seq=1;"
-                     "points=3;x=1") == kErrReferenceShape);
+                     "points=3") == kErrFieldMissing);
+  // 有 ref 又夹带位姿 ⇒ 形状错
+  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;gen=0;kind=path_ref;rev=1;seq=1;"
+                     "points=3;ref=mapv1;x=1") == kErrReferenceShape);
   // 序号/总数
   // 声明序号却不声明总数：无法判越界，按缺项拒（helper 只在 total>0 时才写 index）
   assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;kind=pose;rev=1;seq=1;"

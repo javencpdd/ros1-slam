@@ -23,6 +23,7 @@
     "idempotent": true,
     "mission_code": true,
     "producer_accepted": true,
+    "reference_fail_closed": true,
     "replay_code": true,
     "robot_code": true,
     "stale_rev_code": true,
@@ -51,9 +52,13 @@
     "accepted_after": 2,
     "accepted_before": 1,
     "code": "",
-    "wire": "req=producer-1;mission=producer;session=psess;robot=probe;gen=0;kind=pose;rev=1;seq=1;x=0.050000;y=0.450000;z=0.000000;yaw=0.000000;index=1;total=1"
+    "wire": "req=producer-psess-1;mission=producer;session=psess;robot=probe;gen=0;kind=pose;rev=1;seq=1;x=0.050000;y=0.450000;z=0.000000;yaw=0.000000;index=1;total=1"
   },
   "reason": "task identity + stop request behave as specified",
+  "reference": {
+    "code": "E_TASK_REFERENCE_UNSUPPORTED",
+    "event": "task_reject"
+  },
   "replay": {
     "code": "E_TASK_SEQUENCE_REPLAY",
     "event": "task_reject"
@@ -81,12 +86,12 @@
   },
   "stop_order": {
     "delta_s": 0.0,
-    "local_cancel_t": 160801.625041782,
+    "local_cancel_t": 161977.349071039,
     "local_cancels": [
       "77:current:lifecycle_probe"
     ],
     "stop_before_cancel": true,
-    "stop_t": 160801.624893012,
+    "stop_t": 161977.348692759,
     "stops": [
       {
         "execution_generation": 0,

@@ -200,26 +200,34 @@ int main()
   check(stop(ack_facts(true, false, false, true, true)),
         "ack verdict does not depend on the seq value");
 
-  // ---- 6. status-JSON seq extraction (the ack's corroborating channel).
+  // ---- 6. 外来取消序号：只认 `cancel_seq`（R2-04 二轮 L1 整改后的契约）。
   std::uint64_t seq = 0;
   check(lite3_bt::parse_status_cancel_seq("{\"ok\": false, \"points\": 0, "
-                                         "\"reason\": \"E_FAR_CANCEL_RECEIVED\", \"seq\": 900000001}",
+                                         "\"reason\": \"E_PLAN_BACKEND_CANCEL\", "
+                                         "\"cancel_seq\": 900000001}",
                                          &seq) &&
             seq == 900000001ULL,
-        "status json seq is extracted");
+        "cancel_seq is extracted");
   seq = 0;
-  check(lite3_bt::parse_status_cancel_seq("{\"seq\":42,\"ok\":false}", &seq) && seq == 42ULL,
+  check(lite3_bt::parse_status_cancel_seq("{\"cancel_seq\":42,\"ok\":false}", &seq) &&
+            seq == 42ULL,
         "compact json without spaces is extracted");
   seq = 7;
   check(!lite3_bt::parse_status_cancel_seq("{\"ok\": false, \"points\": 0}", &seq),
-        "missing seq is rejected, not read as zero");
+        "missing cancel_seq is rejected, not read as zero");
+  // ★裸 seq 不再被当成外来取消★：另一路状态帧带 seq 很常见，误判会把活腿停掉。
   seq = 7;
-  check(!lite3_bt::parse_status_cancel_seq("{\"seq\": \"900000001\"}", &seq),
-        "quoted seq is rejected (only bare integers are a protocol)");
+  check(!lite3_bt::parse_status_cancel_seq(
+            "{\"ok\": false, \"points\": 0, \"reason\": \"E_FAR_CANCEL_RECEIVED\", \"seq\": 900000001}",
+            &seq),
+        "bare seq is NOT read as a foreign cancel");
   seq = 7;
-  check(!lite3_bt::parse_status_cancel_seq("{\"seq\":}", &seq),
-        "empty seq value is rejected");
-  check(!lite3_bt::parse_status_cancel_seq("{\"seq\":1}", 0),
+  check(!lite3_bt::parse_status_cancel_seq("{\"cancel_seq\": \"900000001\"}", &seq),
+        "quoted cancel_seq is rejected (only bare integers are a protocol)");
+  seq = 7;
+  check(!lite3_bt::parse_status_cancel_seq("{\"cancel_seq\":}", &seq),
+        "empty cancel_seq value is rejected");
+  check(!lite3_bt::parse_status_cancel_seq("{\"cancel_seq\":1}", 0),
         "null out-parameter is rejected");
 
   std::printf("%s (%d failures)\n", failures ? "FAILED" : "ALL PASS", failures);

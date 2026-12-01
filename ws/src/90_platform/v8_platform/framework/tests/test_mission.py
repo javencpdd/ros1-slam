@@ -34,7 +34,8 @@ class GoalWireTests(unittest.TestCase):
                                   'dwell_s': 1.5, 'arrival_timeout_s': 90,
                                   'retry_max': 2, 'label': 'up'}, 1, 1, IDENTITY)
         # 身份字段必须排在前面且齐全：BT 准入缺一项就整条拒收
-        self.assertTrue(wire.startswith('req=m1-1;mission=m1;session=s1;robot=lite3;'))
+        # request 默认带 session（否则两次运行的同名任务会互判重复）
+        self.assertTrue(wire.startswith('req=m1-s1-1;mission=m1;session=s1;robot=lite3;'))
         self.assertIn('kind=pose', wire)
         self.assertIn('rev=1', wire)
         self.assertIn('seq=1', wire)
