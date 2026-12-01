@@ -1,0 +1,118 @@
+{
+  "bt_current_seq_after": 1,
+  "bt_current_seq_before": 1,
+  "bt_status_after_fault": {
+    "current_seq": 1,
+    "leg_active": false,
+    "outcome": ""
+  },
+  "bt_status_tail": {
+    "arrival_signal": false,
+    "attempts": 0,
+    "backend_cancel_seen": 0,
+    "cancel_ack": "",
+    "cancel_origin": "",
+    "cancel_requested": false,
+    "cancel_scope": "current",
+    "current_seq": 1,
+    "event": "localization_ok",
+    "external_cancel_seq": 0,
+    "goal_index": 1,
+    "goal_seq": 1,
+    "goals_total": 0,
+    "leg_active": false,
+    "localization_check": true,
+    "localization_ok": true,
+    "nodes": [
+      {
+        "name": "mission_or_cancel_or_recovery",
+        "status": "RUNNING"
+      },
+      {
+        "name": "mission",
+        "status": "RUNNING"
+      },
+      {
+        "name": "not_cancelled",
+        "status": "SUCCESS"
+      },
+      {
+        "name": "wait_goal",
+        "status": "SUCCESS"
+      },
+      {
+        "name": "check_localization",
+        "status": "SUCCESS"
+      },
+      {
+        "name": "request_path",
+        "status": "SUCCESS"
+      },
+      {
+        "name": "wait_path",
+        "status": "SUCCESS"
+      },
+      {
+        "name": "follow_path",
+        "status": "SUCCESS"
+      },
+      {
+        "name": "wait_arrival",
+        "status": "RUNNING"
+      },
+      {
+        "name": "dwell_at_goal",
+        "status": "IDLE"
+      },
+      {
+        "name": "stop_after_success",
+        "status": "IDLE"
+      },
+      {
+        "name": "cancel",
+        "status": "IDLE"
+      },
+      {
+        "name": "cancelled",
+        "status": "IDLE"
+      },
+      {
+        "name": "cancel_current",
+        "status": "IDLE"
+      },
+      {
+        "name": "recovery_on_failure",
+        "status": "IDLE"
+      }
+    ],
+    "outcome": "",
+    "outcome_seq": 0,
+    "path_points": 6,
+    "path_state": "ready",
+    "pending_dropped": 0,
+    "planner_mode": "pose",
+    "queue_depth": 0,
+    "recovery_mode": "skip",
+    "root": "RUNNING",
+    "stale_queue_dropped": 0,
+    "stray_ack_seen": 0,
+    "tree": "NavigateWithPlanner",
+    "wire_foreign_seen": 0
+  },
+  "cancel_seen": true,
+  "cancel_text": "1:mission:loc_health",
+  "cmd_nonzero_before_fault": false,
+  "goal_send_rc": 0,
+  "goal_send_tail": [
+    "{\"accepted\": true, \"verdict\": \"accepted\", \"attempts\": 1, \"queued_only\": false, \"depth_before\": 0, \"seq_before\": 0, \"seq_after\": 1, \"queue_depth\": 0, \"goal\": [0.05, 0.45, 0.0]}"
+  ],
+  "goals_after_recovery": 0,
+  "leg_idle_after_recovery": true,
+  "local_goals_after_recovery": 0,
+  "nonzero_cmd_after_recovery": 0,
+  "reason": "task aborted by localisation fault and not resumed after recovery",
+  "recovered": true,
+  "task_aborted": true,
+  "task_running": true,
+  "verdict": "PASS"
+}

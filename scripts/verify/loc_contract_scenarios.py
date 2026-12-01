@@ -287,10 +287,14 @@ def case_gate_no_resume(rec, result):
         goals = list(rec.goals)
         gates = [text for _, text in rec.gates][-3:]
     result.update({'cancel_fired': fired, 'cancel_text': cut_text,
-                   'cancels_before_cut': cancels_before,
-                   'cancels_after_recovery': cancels_after, 'goals_after_recovery': goals,
-                   'gate_status_tail': gates})
-    good = (fired and cancels_after == cancels_before + 1 and not goals)
+                   'startup_cancels': cancels_before,
+                   'cancels_after_cut': cancels_after - cancels_before,
+                   'cancels_total': cancels_after,
+                   'goals_after_recovery': goals,
+                   'gate_status_tail': gates,
+                   'note': '启动期 loc 无样本时 ok=False，门控先发一次取消属设计行为；'
+                           '本用例只看"健康期间不乱停"与"恢复后不再取消、不发目标"'})
+    good = (fired and (cancels_after - cancels_before) == 1 and not goals)
     result['reason'] = ('gate cancels once, recovery issues no new goal' if good
                         else 'gate kept cancelling or issued a goal after recovery')
     return 'PASS' if good else 'FAIL'

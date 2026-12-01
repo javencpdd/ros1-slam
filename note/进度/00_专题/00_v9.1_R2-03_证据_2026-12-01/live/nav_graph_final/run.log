@@ -8,7 +8,7 @@ launch_lines=127
 --- [2] 清理上一次的 v8 编排节点 ---
 v8_nodes_after_clean=0
 --- [3] 启动装配 ---
-roslaunch_pid=120914
+roslaunch_pid=134414
 nodes_ready_after=1x2s n=10
 v8_nodes=10 (expect>=9)
 /v8/3d/global/global /v8/3d/lio_gate/lio_gate /v8/3d/loc/loc /v8/3d/local/local /v8/3d/map/map /v8/3d/mux/mux3d /v8/3d/path_goal/path_goal /v8/3d/perception/perception /v8/3d/start_relay/start_relay /v8/bt/bt 
@@ -24,7 +24,7 @@ NODE local      ok=True  ok
 NODE mux3d      ok=True  ok
 TOPIC loc        /v8/local/pose                 stream    ok=True  pubs=['/v8/3d/loc/loc'] window=24（需≥5）
 TOPIC loc        /v8/local/localization_ok      heartbeat ok=True  pubs=['/v8/3d/loc/loc'] window=126
-TOPIC local      /v8/local/status               heartbeat ok=True  pubs=['/v8/3d/local/local'] window=253
+TOPIC local      /v8/local/status               heartbeat ok=True  pubs=['/v8/3d/local/local'] window=255
 TOPIC bt         /v8/bt/status                  heartbeat ok=True  pubs=['/v8/bt/bt'] window=10
 TOPIC map        /v8_support_map                latched   ok=True  pubs=['/v8/3d/map/map'] ok
 VERDICT PASS nodes=10 topics=5

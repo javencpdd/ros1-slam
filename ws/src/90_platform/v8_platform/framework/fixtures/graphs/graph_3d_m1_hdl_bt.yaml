@@ -139,8 +139,9 @@ instances:
       # HDL 的 odom_child_frame_id=base_link ⇒ /hdl_odom 已是 base 位姿，
       # 原生坐标系差异在这里显式声明，不再默认套 T2（R2-03 第 3 条）。
       t2_source: identity_base
-      # 本源不提供重定位/质量上报，这里显式声明"按已收敛处理"；
-      # 收敛由健康门、新鲜度门与跳变门守，未声明时适配层默认 unknown 并降级。
+      # 本图未接 HDL 的质量通道（算法侧有 Float64 质量但未接线），这里声明的是
+      # **操作者假设"按已收敛处理"**，不是算法证据；收敛只由健康门、新鲜度门与跳变门守。
+      # 未声明时适配层默认 unknown ⇒ 整链降级（fail-closed）。
       quality: converged
       # 适配路径仍是 faster_lio（/hdl_odom 同为 Odometry），对外如实报 hdl。
       source_id: hdl

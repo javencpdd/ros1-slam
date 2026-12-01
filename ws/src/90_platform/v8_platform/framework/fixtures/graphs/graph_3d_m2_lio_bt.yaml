@@ -156,6 +156,10 @@ instances:
       source: faster_lio
       lio_topic: /Odometry_gated   # production pose and TF both pass the graph gate
       # T1 camera_init -> map: full initial attitude (rslidar pitched 15 deg).
+      # ★lio_origin_* 必须与底座 map_spawn_* 一致★：两者都是"出生位姿"，图里写死 5.2/2.45、
+      # 底座默认 0/0，用默认值起会得到 ≈5.75 m 的常量偏移（位姿看"新鲜"却离真值 5.75 m）。
+      # 现行验收统一用 M2_MAP_SPAWN_X=5.2 M2_MAP_SPAWN_Y=2.45 M2_MAP_SPAWN_Z=0.45，
+      # 见 `docker/sim.sh base m2` 与证据 NOTES §二 的复现命令。
       lio_to_map: true
       lio_origin_x: 5.2
       lio_origin_y: 2.45

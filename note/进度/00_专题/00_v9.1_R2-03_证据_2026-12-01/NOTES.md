@@ -26,6 +26,7 @@
 | `live/loc_case_quality_unknown.json` | 未声明质量 ⇒ `degraded` + `E_LOC_QUALITY_UNKNOWN`、`localization_ok=False` |
 | `live/loc_case_quality_relocalizing.json` | 质量 relay→converged 三态：degraded / unhealthy / healthy |
 | `live/loc_case_gate_no_resume.json` | 门控断流发一次取消并锁存；恢复后不再取消、不发目标（旧任务不自动重启） |
+| `live/bt_no_resume.json` | **任务级**：真实 BT 跑到 `leg_active=true` → 断定位输入 → 门控取消 `1:mission:loc_health` → 腿卸掉 → 恢复后无新目标/无新局部目标/无速度/序号不变 |
 | `live/safety_scenarios/` | R2-02 六场景回归复跑（hold/health/track/stop/oversize/permit_schema） |
 | `offline_tests/*.log` | 六个套件日志（容器内实跑） |
 
@@ -148,6 +149,29 @@ ttl 模式（`loc_revoke_ttl.json`）：杀掉 loc 节点后 26 个尾样本全�
 
 另修 P2：`body_from_sensor` 与 `ws/src/10_slam/lite3_slam/config/faster_lio_outdoor.yaml` 的 `extrinsic_T`
 双份存在且无对表 —— 新增 `test_extrinsics.FasterLioConfigTest`（yaml 与 URDF `lidar_z/lidar_pitch_deg` 两处对表）。
+
+## 四之二、正式 L1 二轮（FAIL·窄口）与整改
+
+二轮 L1（`workbuddy-l1-r203b` / `l1-sess-r203b`，被审 `2306ba0b`）判 **FAIL（窄口）**：
+A/B/C/D/E/G/H PASS，F 部分。四条 P2：
+
+| 项 | 问题 | 整改 |
+|---|---|---|
+| P2-1 | `loc_tf_contract_probe.launch` 单独起 loc 时没声明质量 ⇒ 默认 unknown ⇒ 全帧 `degraded/ok=false`，把文档化复验路径打成假 FAIL | 探针 launch 显式 `<param name="quality" value="converged"/>` |
+| P2-2 | T1 双源：图里 `lio_origin=5.2/2.45`，`sim.sh` 默认 `map_spawn=0/0`，用默认值起会差 ≈5.75 m | 图内写明"`lio_origin_*` 必须与底座 `map_spawn_*` 一致"，并在本节记录现行验收用 `M2_MAP_SPAWN_X/Y/Z=5.2/2.45/0.45` |
+| P2-3 | 门控读数 `cancels_after_recovery` 是累计值，读起来与结论相反 | 拆成 `startup_cancels` / `cancels_after_cut` / `cancels_total`，并写明"启动期无样本先发一次取消属设计行为" |
+| P2-4 | HDL 图的质量声明写成"依据"，实际算法侧质量通道未接线 | 注释改为"操作者假设"，并注明未声明即降级（fail-closed） |
+
+F 的任务级证据本轮补齐：新增 `scripts/verify/loc_bt_no_resume_probe.py`，在真实装配（BT 在位）上
+发一条可达目标 → 跑到 `leg_active=true` → 用闸门 `set_enabled false` 断定位 → 门控发取消
+`1:mission:loc_health` → 腿卸掉 → 恢复后 12 s 观察窗内 **无新目标、无新局部目标、无速度、BT 序号不变**。
+读数见 `live/bt_no_resume.json`（`verdict=PASS`）。
+
+**任务级实测的两点环境事实（不冒充通过）**：本装配的 `/cmd_vel` 在任务运行期间仍为 0
+（速度出口的 mux/safety 组合归 R2-01/R2-06），因此"任务在跑"用 BT 的 `leg_active` 判；
+原任务 `0.05,3.45` 在本图 `E_PLAN_NO_ROUTE`（R3-01 范畴），故用可达目标 `0.05,0.45`。
+
+## 五、需登记的现状（不在本包范围，未改）
 
 顺带修一处判据顺序：跳变样本被拒收后位姿必然变旧，原实现先报 `E_LOC_STALE`，把根因藏了；
 现跳变优先（`test_jump_reason_wins_over_stale`）。
