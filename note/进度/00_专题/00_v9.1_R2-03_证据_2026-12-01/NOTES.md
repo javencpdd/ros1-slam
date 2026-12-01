@@ -26,7 +26,7 @@
 | `live/loc_case_quality_unknown.json` | 未声明质量 ⇒ `degraded` + `E_LOC_QUALITY_UNKNOWN`、`localization_ok=False` |
 | `live/loc_case_quality_relocalizing.json` | 质量 relay→converged 三态：degraded / unhealthy / healthy |
 | `live/loc_case_gate_no_resume.json` | 门控断流发一次取消并锁存；恢复后不再取消、不发目标（旧任务不自动重启） |
-| `live/bt_no_resume.json` | **任务级**：真实 BT 跑到 `leg_active=true` → 断定位输入 → 门控取消 `1:mission:loc_health` → 腿卸掉 → 恢复后无新目标/无新局部目标/无速度/序号不变 |
+| `live/bt_no_resume.json` | **任务级**：真实 BT 跑到 `leg_active=true` → 断定位输入 → 门控取消 `1:current:loc_health` → 腿卸掉 → 恢复后无新目标/无新局部目标/无速度/序号不变 |
 | `live/safety_scenarios/` | R2-02 六场景回归复跑（hold/health/track/stop/oversize/permit_schema） |
 | `offline_tests/*.log` | 六个套件日志（容器内实跑） |
 
@@ -135,50 +135,59 @@ ttl 模式（`loc_revoke_ttl.json`）：杀掉 loc 节点后 26 个尾样本全�
 原因是该计划含 `environment=container` 的 `localization.node_contract`（编目既定语义，非本轮引入），
 该套件已在容器内随上面的 79 项跑绿。
 
-## 四、正式 L1 首轮（FAIL）与整改
+## 四、正式 L1 复核（三轮）与整改
 
-首轮正式 L1（复核者 `workbuddy-l1-r203`、会话 `l1-sess-r203`，被审 `6878caa7`）判 **FAIL**，
-报告 `00_v9.1_R2-03_正式L1复核_2026-12-01.md`。四条 P1 与整改：
+### 4.1 首轮（FAIL）
+
+复核者 `workbuddy-l1-r203` / 会话 `l1-sess-r203`，被审 `6878caa7`，报告
+`00_v9.1_R2-03_正式L1复核_2026-12-01.md`。四条 P1 与整改：
 
 | P1 | 问题 | 整改 |
 |---|---|---|
-| ① | 重定位/跳变/质量缺端到端实跑 | 新增 `scripts/verify/loc_contract_scenarios.py` 四场景（jump / quality_unknown / quality_relocalizing / gate_no_resume），全部 PASS，读数见 `live/loc_case_*.json` |
-| ② | `E_EXTRINSIC_MODEL_DRIFT` 不在原因码白名单 ⇒ 状态面/健康面静默停更而位姿照发 | 原因码入契约 `REASONS` 与 schema enum（`test_localization_status` 有对表用例） |
-| ③ | `quality=unknown` 被映射成 healthy/converged | `classify` 把非 converged 一律降级为 `degraded`+`E_LOC_QUALITY_UNKNOWN`；节点默认值由 `converged` 改 `unknown`，三张 M2 图与 HDL/夹具图**显式声明** `quality: converged` 并注依据 |
-| ④ | F「旧任务不自动续跑」无 BT 侧证据 | `gate_no_resume` 场景：`loc_motion_gate` 异常时发一条 `seq:mission:loc_health` 并锁存，恢复后**不再取消、不发任何目标**（`goals_after_recovery=[]`）；BT 队列语义仍归 R2-04 |
+| ① | 重定位/跳变/质量缺端到端实跑 | 新增 `scripts/verify/loc_contract_scenarios.py` 四场景（jump / quality_unknown / quality_relocalizing / gate_no_resume），读数见 `live/loc_case_*.json` |
+| ② | `E_EXTRINSIC_MODEL_DRIFT` 不在原因码白名单 ⇒ 状态面/健康面静默停更而位姿照发 | 原因码入契约 `REASONS` 与 schema enum（`test_localization_status` 对表用例） |
+| ③ | `quality=unknown` 被映射成 healthy/converged | `classify` 非 converged 一律降级；节点默认值改 `unknown`，六张图显式声明 `quality: converged` 并注依据 |
+| ④ | F「旧任务不自动续跑」无 BT 侧证据 | 门控场景 + 任务级探针（见 4.3） |
 
-另修 P2：`body_from_sensor` 与 `ws/src/10_slam/lite3_slam/config/faster_lio_outdoor.yaml` 的 `extrinsic_T`
-双份存在且无对表 —— 新增 `test_extrinsics.FasterLioConfigTest`（yaml 与 URDF `lidar_z/lidar_pitch_deg` 两处对表）。
+顺带修判据顺序：跳变样本被拒收后位姿必然变旧，原实现先报 `E_LOC_STALE` 把根因藏了；现跳变优先
+（`test_jump_reason_wins_over_stale`）。另修 P2：外参双份无对表 —— 新增
+`test_extrinsics.FasterLioConfigTest`（yaml `extrinsic_T` 与 URDF `lidar_z/lidar_pitch_deg` 两处对表）。
 
-## 四之二、正式 L1 二轮（FAIL·窄口）与整改
+整改后复跑：框架 103、safety 196、interfaces 30、verification 33、tf 负控 24，rc 全 0；
+M2 生产链 `state=healthy / quality=converged / model_check=ok / digest=39cc8366…`，
+`loc−TF=0.0`、`loc−GT=5.6 mm`、TF 审计 8 边 PASS、撤权 revoke/ttl 双 PASS。
 
-二轮 L1（`workbuddy-l1-r203b` / `l1-sess-r203b`，被审 `2306ba0b`）判 **FAIL（窄口）**：
-A/B/C/D/E/G/H PASS，F 部分。四条 P2：
+### 4.2 二轮（FAIL·窄口）
+
+复核者 `workbuddy-l1-r203b` / `l1-sess-r203b`，被审 `2306ba0b`，报告 `..._二轮_2026-12-01.md`。
+A/B/C/D/E/G/H PASS、F 部分，四条 P2 与整改：
 
 | 项 | 问题 | 整改 |
 |---|---|---|
-| P2-1 | `loc_tf_contract_probe.launch` 单独起 loc 时没声明质量 ⇒ 默认 unknown ⇒ 全帧 `degraded/ok=false`，把文档化复验路径打成假 FAIL | 探针 launch 显式 `<param name="quality" value="converged"/>` |
-| P2-2 | T1 双源：图里 `lio_origin=5.2/2.45`，`sim.sh` 默认 `map_spawn=0/0`，用默认值起会差 ≈5.75 m | 图内写明"`lio_origin_*` 必须与底座 `map_spawn_*` 一致"，并在本节记录现行验收用 `M2_MAP_SPAWN_X/Y/Z=5.2/2.45/0.45` |
-| P2-3 | 门控读数 `cancels_after_recovery` 是累计值，读起来与结论相反 | 拆成 `startup_cancels` / `cancels_after_cut` / `cancels_total`，并写明"启动期无样本先发一次取消属设计行为" |
-| P2-4 | HDL 图的质量声明写成"依据"，实际算法侧质量通道未接线 | 注释改为"操作者假设"，并注明未声明即降级（fail-closed） |
+| P2-1 | `loc_tf_contract_probe.launch` 未声明质量 ⇒ 默认 unknown ⇒ 独立起 loc 全帧降级，文档化复验路径变假 FAIL | 探针 launch 显式 `<param name="quality" value="converged"/>` |
+| P2-2 | T1 双源：图内 `lio_origin=5.2/2.45`，`sim.sh` 默认 `map_spawn=0/0`，默认起会差 ≈5.75 m | 图内写死"两者必须相等"的约束，验收统一用 `M2_MAP_SPAWN_X/Y/Z=5.2/2.45/0.45`；真正单源仍归 R4-01 |
+| P2-3 | 门控读数 `cancels_after_recovery` 是累计值，读起来与结论相反 | 拆 `startup_cancels`/`cancels_after_cut`/`cancels_total`，注明启动期取消属设计行为 |
+| P2-4 | HDL 图质量声明写成"依据"，实际算法质量通道未接线 | 改称"操作者假设"，注明未声明即降级 |
 
-F 的任务级证据本轮补齐：新增 `scripts/verify/loc_bt_no_resume_probe.py`，在真实装配（BT 在位）上
-发一条可达目标 → 跑到 `leg_active=true` → 用闸门 `set_enabled false` 断定位 → 门控发取消
-`1:mission:loc_health` → 腿卸掉 → 恢复后 12 s 观察窗内 **无新目标、无新局部目标、无速度、BT 序号不变**。
-读数见 `live/bt_no_resume.json`（`verdict=PASS`）。
+### 4.3 三轮（FAIL）—— 抓到真缺陷
 
-**任务级实测的两点环境事实（不冒充通过）**：本装配的 `/cmd_vel` 在任务运行期间仍为 0
-（速度出口的 mux/safety 组合归 R2-01/R2-06），因此"任务在跑"用 BT 的 `leg_active` 判；
-原任务 `0.05,3.45` 在本图 `E_PLAN_NO_ROUTE`（R3-01 范畴），故用可达目标 `0.05,0.45`。
+复核者 `workbuddy-l1-r203c` / `l1-sess-r203c`，被审 `c93c0fcf`，报告 `..._三轮_2026-12-01.md`。
 
-## 五、需登记的现状（不在本包范围，未改）
+| 项 | 问题 | 整改 |
+|---|---|---|
+| **P1 取消被静默丢弃** | 门控发 `seq:mission:reason`，`bt_policy.hpp::parse_cancel` 只认 `current`/`all` ⇒ BT 判 malformed 丢弃；BT 停下其实是因为它自己订了 `localization_ok`。二轮那条"任务被撤"是假 PASS | 改发 `seq:current:reason`；新增跨语言契约测试（直接从 `bt_policy.hpp` 抽白名单比对，改回 `mission` 即红） |
+| H 证据哈希 | 清单残留已删的 `graph.launch`，`sha256sum -c` rc=1 | 重建清单；`.gitignore` 增 `note/**/graph.launch`，派生产物不入证据 |
+| F 迟到/旧代次 | 只有单测 | 新增 `late_msg` 场景：连续发 5 s 前旧戳 ⇒ `E_LOC_STAMP_INVALID`、`rej_back=24`、期间零位姿、恢复 healthy |
+| F 取消是否真被受理 | 只有话题消息 | `bt_no_resume` 增 rosout 证据 `[bt] cancel requested seq=1 scope=current`（`bt_parsed_cancel=true`） |
 
-顺带修一处判据顺序：跳变样本被拒收后位姿必然变旧，原实现先报 `E_LOC_STALE`，把根因藏了；
-现跳变优先（`test_jump_reason_wins_over_stale`）。
+任务级读数（`live/bt_no_resume.json`）：`task_running=true` → 断定位 → `cancel_text=1:current:loc_health`
+→ `bt_cancel_logs=[\"[bt] cancel requested seq=1 scope=current\"]` → `task_aborted=true`
+→ 恢复 `recovered=true` 后 12 s：`goals_after_recovery=0`、`local_goals_after_recovery=0`、
+`nonzero_cmd_after_recovery=0`、BT 序号不变、`leg_idle_after_recovery=true`，`verdict=PASS`。
 
-整改后复跑：框架 **103**、safety 196、interfaces 30、verification 33、tf 负控 24，rc 全 0；
-M2 生产链实跑 `state=healthy / quality=converged / model_check=ok / digest=39cc8366…`，
-`loc−TF=0.0`、`loc−GT=5.6 mm`、TF 审计 8 边 PASS、撤权 revoke/ttl 双 PASS。
+**如实登记（不冒充通过）**：本装配任务期间 `/cmd_vel` 出现过非零但整体速度出口仍不完整
+（mux/safety 组合归 R2-01/R2-06）；原任务目标 `0.05,3.45` 在本图 `E_PLAN_NO_ROUTE`（R3-01），
+故任务级用可达目标 `0.05,0.45`。T1 单源仍归 R4-01。
 
 ## 五、需登记的现状（不在本包范围，未改）
 

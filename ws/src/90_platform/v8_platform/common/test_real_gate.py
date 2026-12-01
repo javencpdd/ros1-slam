@@ -70,6 +70,24 @@ class ExtrinsicGateTest(unittest.TestCase):
         self.assertFalse(r['ok'])
 
 
+def bt_cancel_scopes():
+    """从 bt_policy.hpp 的 parse_cancel 里抽出 BT 接受的 scope 白名单。
+
+    为什么要跨语言取白名单：取消是"文本契约"，两侧各自演进就会像 2026-12-01 那次一样——
+    门控发 `mission`、BT 只认 `current/all`，取消被静默丢弃，而双方单测都绿。
+    """
+    import os
+    import re
+    path = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..',
+                                        'lite3_bt', 'include', 'lite3_bt', 'bt_policy.hpp'))
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8') as stream:
+        text = stream.read()
+    found = re.findall(r'head\s*!=\s*"([a-z_]+)"', text)
+    return set(found) if found else None
+
+
 class MotionGateTest(unittest.TestCase):
     def test_healthy_is_silent(self):
         g = rg.MotionGate(republish_s=2.0)
@@ -82,8 +100,13 @@ class MotionGateTest(unittest.TestCase):
         kinds = [a['type'] for a in acts]
         self.assertIn('cancel', kinds, '定位异常没有产出取消动作（只是打了日志）')
         cancel = [a for a in acts if a['type'] == 'cancel'][0]
-        self.assertRegex(cancel['payload'], r'^\d+:mission:loc_health')
         self.assertIn('E_LOC_JUMP', cancel['payload'])
+        scopes = bt_cancel_scopes()
+        self.assertIsNotNone(scopes, '读不出 bt_policy.hpp 的取消 scope 白名单')
+        scope = cancel['payload'].split(':')[1]
+        self.assertIn(scope, scopes,
+                      '取消 scope %r 不在 BT 解析器白名单 %s 里 —— BT 会判 malformed 丢弃'
+                      % (scope, sorted(scopes)))
 
     def test_no_goal_actions_ever(self):
         """结构反控：本闸永远不发目标，恢复后旧任务不可能被它重启。"""

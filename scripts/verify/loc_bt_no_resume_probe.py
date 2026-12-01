@@ -25,6 +25,7 @@ import time
 
 import rospy
 from geometry_msgs.msg import PoseStamped, Twist
+from rosgraph_msgs.msg import Log
 from std_msgs.msg import Bool, String
 from std_srvs.srv import SetBool
 
@@ -50,12 +51,16 @@ class Recorder:
         self.goals = []         # (t, data)
         self.local_goals = []   # (t, data)
         self.status = []        # (t, dict)
+        self.logs = []          # (t, text) —— BT 的取消受理日志
         rospy.Subscriber(CMD, Twist, lambda m: self._push('cmd', (time.monotonic(), m.linear.x)))
         rospy.Subscriber(OK, Bool, lambda m: self._push('ok', (time.monotonic(), bool(m.data))))
         rospy.Subscriber(CANCEL, String, lambda m: self._push('cancels', (time.monotonic(), m.data)))
         rospy.Subscriber(LOCAL_GOAL, PoseStamped,
                          lambda m: self._push('local_goals', (time.monotonic(), m.pose.position.x)))
         rospy.Subscriber(BT_STATUS, String, self.on_status, queue_size=50)
+        # BT 处理取消时只在 rosout 留一行 "[bt] cancel requested seq=N scope=S"；
+        # status 里的 cancel_requested 会被主循环消费后清掉，快照看不到，故认 rosout。
+        rospy.Subscriber('/rosout', Log, self.on_log, queue_size=200)
 
     def _push(self, name, item):
         with self.lock:
@@ -67,6 +72,11 @@ class Recorder:
         except ValueError:
             payload = {'raw': msg.data[:120]}
         self._push('status', (time.monotonic(), payload))
+
+    def on_log(self, msg):
+        text = '%s' % (msg.msg or '')
+        if 'cancel requested' in text:
+            self._push('logs', (time.monotonic(), text))
 
     def window(self, name, start, end=None):
         end = time.monotonic() if end is None else end
@@ -175,6 +185,9 @@ def main():
             return report(result, args.out, 9)
 
         seq_before = rec.last_status().get('current_seq')
+        # BT 自己记录的"收到的外部取消序号"：它换算说明 BT **解析并接受**了我们的取消文本，
+        # 而不只是话题上有一条消息（三轮 L1 就是靠这个把假 PASS 拆穿的）。
+        cancel_seq_before = int(rec.last_status().get('external_cancel_seq') or 0)
         fault_at = time.monotonic()
         set_enabled(False)
         cancelled = wait_for(lambda: rec.window('cancels', fault_at), 12)
@@ -182,6 +195,20 @@ def main():
         # 构建里可能为空或延后写，把它当辅助读数，不当必要条件。
         aborted = wait_for(lambda: not rec.last_status().get('leg_active'), 15)
         result['cancel_seen'] = cancelled
+        # ★BT 是否真的解析了这条取消★：看它自己记下的 cancel_reason / cancel_scope。
+        # `/v8/bt/cancel` 走 cancelCallback（operator 口），不会写 external_cancel_seq；
+        # 三轮 L1 抓到过"话题有消息、BT 判 malformed 丢弃"的假象，所以这里只认字段。
+        status_now = rec.last_status()
+        # 判 BT 是否真受理：看它自己打印的 "cancel requested seq=.. scope=.."，
+        # 并且 scope 必须是 current/all（不是被丢掉的 mission）。
+        parsed_logs = [text for _, text in rec.window('logs', fault_at)]
+        parsed = any('cancel requested' in text and 'scope=current' in text
+                     for text in parsed_logs)
+        result['bt_parsed_cancel'] = parsed
+        result['bt_cancel_logs'] = parsed_logs[:4]
+        result['bt_cancel_fields'] = {
+            k: status_now.get(k) for k in
+            ('cancel_requested', 'cancel_scope', 'cancel_reason', 'cancel_origin', 'last_event')}
         result['cancel_text'] = rec.window('cancels', fault_at)[0][1] if cancelled else None
         result['task_aborted'] = aborted
         result['bt_status_after_fault'] = {
@@ -210,7 +237,7 @@ def main():
         })
         still_idle = not rec.last_status().get('leg_active')
         result['leg_idle_after_recovery'] = still_idle
-        good = (cancelled and aborted and healthy and still_idle and not goals_after
+        good = (cancelled and parsed and aborted and healthy and still_idle and not goals_after
                 and not local_goals_after and not nonzero_after
                 and seq_after == seq_before)
         result['verdict'] = 'PASS' if good else 'FAIL'

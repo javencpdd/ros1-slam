@@ -136,6 +136,12 @@ class MotionGate(object):
         return actions
 
     def _cancel_text(self, detail):
-        """BT 取消契约是文本 seq:scope:reason（JSON 会被判 malformed 丢掉）。"""
-        return '%d:mission:%s' % (self.seq, self.reason if not detail else
+        """BT 取消契约是文本 `seq:scope:reason`（JSON 会被判 malformed 丢掉）。
+
+        ★scope 只能取 `current` 或 `all`★（`bt_policy.hpp:82` 的 parse_cancel 白名单）。
+        2026-12-01 三轮 L1 实测：这里原写 `mission`，BT 判 malformed 直接丢弃 ——
+        取消看起来"发出去了"，实际一次都没生效；BT 之所以停下，是因为它自己也订了
+        `localization_ok`。所以本文件与 BT 解析器之间必须有一条契约测试守着。
+        """
+        return '%d:current:%s' % (self.seq, self.reason if not detail else
                                   '%s_%s' % (self.reason, detail))

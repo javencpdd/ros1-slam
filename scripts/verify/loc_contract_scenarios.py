@@ -63,6 +63,7 @@ class Recorder:
         self._stop = threading.Event()
         self.publish_odom = threading.Event()
         self.jump_m = None
+        self.late_seconds = None
         self.x = 0.0
         rospy.Subscriber(POSE, PoseStamped, self.on_pose, queue_size=100)
         rospy.Subscriber(LOC_STATUS, String, self.on_status, queue_size=100)
@@ -118,7 +119,9 @@ class Recorder:
                 self.x += 0.01
                 value = self.x + (self.jump_m or 0.0)
                 message = Odometry()
-                message.header.stamp = rospy.Time.now()
+                # late_seconds 非空 ⇒ 故意发旧戳（迟到/重放），用于验证源戳拒绝
+                shift = float(self.late_seconds or 0.0)
+                message.header.stamp = rospy.Time.now() - rospy.Duration(shift)
                 message.header.frame_id = 'camera_init'
                 message.child_frame_id = 'body'
                 message.pose.pose.position.x = value
@@ -259,6 +262,37 @@ def case_quality_relocalizing(rec, result, quality_pub, topic):
     return 'PASS'
 
 
+def case_late_msg(rec, result):
+    """迟到/回退戳：源把旧戳再发一遍时必须被拒，且状态面给出 E_LOC_STAMP_INVALID。"""
+    rec.publish_odom.set()
+    if not wait_for(lambda: (rec.latest_status() or {}).get('state') == 'healthy', 15):
+        result.update({'reason': 'never healthy before late message'})
+        return 'FAIL'
+    with rec.lock:
+        poses_before = len(rec.poses)
+    rec.late_seconds = 5.0                 # 之后每条都带 5 s 前的旧戳
+    time.sleep(1.2)
+    late = dict(rec.latest_status() or {})
+    with rec.lock:
+        poses_during = len(rec.poses) - poses_before
+    rec.late_seconds = None
+    time.sleep(1.5)
+    recovered = rec.latest_status() or {}
+    result.update({
+        'late_status': {'state': late.get('state'), 'reasons': late.get('reasons'),
+                        'rejected': late.get('rejected')},
+        'poses_published_during_late': poses_during,
+        'status_after': {'state': recovered.get('state'), 'reasons': recovered.get('reasons')},
+    })
+    good = ('E_LOC_STAMP_INVALID' in (late.get('reasons') or [])
+            and late.get('state') == 'unhealthy'
+            and poses_during == 0
+            and recovered.get('state') == 'healthy')
+    result['reason'] = ('late/replayed stamps rejected and announced' if good
+                        else 'late stamps accepted or not announced')
+    return 'PASS' if good else 'FAIL'
+
+
 def case_gate_no_resume(rec, result):
     rec.publish_odom.set()
     # 启动期 loc 还没样本 ⇒ ok=False ⇒ 门控发取消是正确行为，不能算"误停"；
@@ -304,7 +338,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--case', required=True,
                         choices=('jump', 'quality_unknown', 'quality_relocalizing',
-                                 'gate_no_resume'))
+                                 'gate_no_resume', 'late_msg'))
     parser.add_argument('--out', default='')
     args = parser.parse_args()
 
@@ -333,6 +367,8 @@ def main():
             verdict = case_jump(rec, result)
         elif args.case == 'quality_unknown':
             verdict = case_quality_unknown(rec, result)
+        elif args.case == 'late_msg':
+            verdict = case_late_msg(rec, result)
         else:
             if not wait_for(lambda: rec.gates, 10):
                 result.update({'reason': 'gate node did not publish status'})

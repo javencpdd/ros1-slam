@@ -1,0 +1,22 @@
+{
+  "case": "late_msg",
+  "late_status": {
+    "reasons": [
+      "E_LOC_STAMP_INVALID"
+    ],
+    "rejected": {
+      "rej_back": 24,
+      "rej_bad": 0,
+      "rej_future": 0,
+      "rej_jump": 0
+    },
+    "state": "unhealthy"
+  },
+  "poses_published_during_late": 0,
+  "reason": "late/replayed stamps rejected and announced",
+  "status_after": {
+    "reasons": [],
+    "state": "healthy"
+  },
+  "verdict": "PASS"
+}

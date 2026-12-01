@@ -30,7 +30,7 @@
 
 | 变换 | 语义 | 数值来源 |
 |---|---|---|
-| T1 | `camera_init → map` | 图的 `lio_origin_*`（出生位姿，含初始姿态） |
+| T1 | `camera_init → map` | 图的 `lio_origin_*`（出生位姿，含初始姿态）。**必须与底座 `map_spawn_*` 相等**；两处仍是独立输入，验收命令绑定 `M2_MAP_SPAWN_X/Y/Z`，运行期单源归 R4-01 |
 | T2 | `body → base_link` | **`configs/lite3/robot_extrinsics.json` 单点派生** |
 | T3 | base → 规划接触点 | `plan_ref_z`（world-z 偏移） |
 
@@ -103,7 +103,10 @@ T2             = inverse(base_from_body)
 
 - 定位异常 ⇒ `HealthRegistry.require` 不成立 ⇒ `AuthorizationCore.revoke` ⇒ 立即 HOLD 并输出零速。
   这条路径**不经过 BT**，不依赖取消 ACK；BT 侧 `loc_motion_gate` 的取消只是任务级善后。
-- 定位恢复 ⇒ 只回到 `HOLD`。恢复运动需要显式 `enable`（HOLD→READY）、新 `permit_request`、
+- 定位恢复 ⇒ 只回到 `HOLD`。
+- **取消文本的 scope 只能取 `current` 或 `all`**（BT `parse_cancel` 白名单）：门控原发 `mission`
+  被 BT 判 malformed 丢弃，取消看起来"发出去了"却从未生效。该耦合由 `common/test_real_gate.py`
+  直接读 `bt_policy.hpp` 的对表用例守着，改动任一侧都会红。恢复运动需要显式 `enable`（HOLD→READY）、新 `permit_request`、
   新执行代次；旧代次的候选与迟到样本被拒（`E_SAFETY_GEN_MISMATCH` / `E_LOC_STAMP_INVALID`）。
 - 定位节点自身死亡 ⇒ 健康事实在 `ttl_s` 后过期 ⇒ 同样撤权（`E_SAFETY_HEALTH_UNKNOWN`）。
 
