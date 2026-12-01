@@ -73,7 +73,8 @@
 | **P1** | role-only 只在函数层可达：`cli.py` / `app_runner_prepare.py` 调 `load_graph` 不传 catalog | 两处生产调用点补 catalog（`app_runner_prepare` 把清单加载提到图加载之前） |
 | P2 | `resolve_roles` 不读计划顶层 `execution_mode/robot_id` | 缺省从计划顶层取；补 3 例（上下文生效/绑定机器人必须声明/两条解析路径一致） |
 | P2 | 无上下文时 role-only 可选中 `robot_lite3`（graph.check 还通过） | `resolve_roles` 与 `load_graph` 双处**fail-closed**：计划/图未声明 `robot_id` 而候选绑定具体机器人 ⇒ `E_SELECT_ROBOT` / `E_CFG_ROLE_UNRESOLVED` |
-| P2 | `apply` 对畸形 record 丢 `E_SWAP_RECORD`；`apply_instance` 缺命令所有者守卫 | `apply` 先 `validate_record` 再守卫；`apply_instance` 补同一守卫（重叠路径保留其专用 `E_SWAP_OVERLAP`） |
+| P2 | `apply_instance` 缺命令所有者守卫 | `apply_instance` 补守卫（重叠路径保留其专用 `E_SWAP_OVERLAP`） |
+| P2（**未修，记在此**） | `apply` 对畸形 record 仍抛 `TypeError` 而非 `E_SWAP_RECORD` | 四轮 L1 指出：上一条只改了 `apply_instance`；修一处断言不等于该族免疫——按同样判据复查 `apply`/`apply_overlap` 归 R2-06 |
 
 读数：`framework 472 OK`、`test_swap_sequence 7 OK`、`test_capability_selection 22 OK`；`live/swap_safety.json` PASS。
 
