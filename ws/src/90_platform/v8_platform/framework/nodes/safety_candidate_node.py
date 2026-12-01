@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""运动请求适配节点：Twist → v9.motion_request/1（R2-06 控制链缺口）。
+
+职责只有一条：把执行器（局部规划器）输出的 Twist 打包成 Safety 认可的候选运动请求。
+不授权、不写 /cmd_vel、不判断该不该动 —— 那些是 Safety 的事。
+"""
+import json
+import os
+import sys
+
+import rospy
+from geometry_msgs.msg import Twist
+from std_msgs.msg import String
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from motion_adapter import MotionAdapterPolicy  # noqa: E402
+
+
+def main():
+    rospy.init_node('v8_safety_candidate_adapter')
+    in_topic = rospy.get_param('~in_topic', '/v8/local/cmd_vel_3d')
+    out_topic = rospy.get_param('~out_topic', '/v8/safety/candidate')
+    rate_hz = float(rospy.get_param('~rate_hz', 20.0))
+    policy = MotionAdapterPolicy(
+        robot_id=rospy.get_param('~robot_id', 'lite3'),
+        capability_version=rospy.get_param('~capability_version', 'cap-1'),
+        frame=rospy.get_param('~frame', 'base_link'),
+        source_id=rospy.get_param('~source_id', 'navigation'),
+        sender=rospy.get_param('~sender', 'v8_safety_candidate_adapter'),
+        ttl_s=float(rospy.get_param('~ttl_s', 0.3)),
+        stale_s=float(rospy.get_param('~stale_s', 0.3)),
+        generation=int(rospy.get_param('~execution_generation', 0)))
+
+    pub = rospy.Publisher(out_topic, String, queue_size=5)
+
+    def on_twist(msg):
+        policy.ingest((msg.linear.x, msg.linear.y, msg.linear.z, msg.angular.z),
+                      rospy.get_time())
+
+    rospy.Subscriber(in_topic, Twist, on_twist, queue_size=5)
+    rospy.loginfo('[candidate] %s -> %s（%.0f Hz, stale=%.2fs）',
+                  in_topic, out_topic, rate_hz, policy.stale_s)
+
+    rate = rospy.Rate(rate_hz)
+    while not rospy.is_shutdown():
+        payload = policy.request(rospy.get_time())
+        pub.publish(String(data=json.dumps(payload, sort_keys=True, allow_nan=False)))
+        rate.sleep()
+
+
+if __name__ == '__main__':
+    main()

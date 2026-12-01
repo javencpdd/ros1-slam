@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "id": "v8.fw.safety_core",
+  "version": "0.1.0",
+  "roles": [
+    "safety_arbiter"
+  ],
+  "dimensions": 3,
+  "capability": {
+    "kinematics": "not_applicable",
+    "cancellation": "cooperative",
+    "supports_dynamic_obstacles": false
+  },
+  "ownership": {
+    "tf_edges": [],
+    "command_topics": [
+      "/cmd_vel"
+    ],
+    "namespace": "/",
+    "stop": "process_group_signal"
+  },
+  "launch": {
+    "kind": "node",
+    "package": "navigation_safety",
+    "type": "safety_core_node.py"
+  },
+  "ports": {
+    "inputs": [
+      {
+        "name": "candidate",
+        "topic": "/v8/safety/candidate",
+        "type": "std_msgs/String",
+        "schema": "v9.motion_request/1"
+      },
+      {
+        "name": "health",
+        "topic": "/v8/safety/health",
+        "type": "std_msgs/String",
+        "required": false,
+        "schema": "v9.health/1"
+      },
+      {
+        "name": "permit",
+        "topic": "/v8/safety/permit_request",
+        "type": "std_msgs/String",
+        "required": false,
+        "schema": "v9.permit_request/1"
+      },
+      {
+        "name": "stop",
+        "topic": "/v8/safety/stop",
+        "type": "std_msgs/String",
+        "required": false,
+        "schema": "v9.stop_request/1"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "cmd",
+        "topic": "/cmd_vel",
+        "type": "geometry_msgs/Twist",
+        "command_topic": "/cmd_vel"
+      },
+      {
+        "name": "status",
+        "topic": "/v8/safety/status",
+        "type": "std_msgs/String"
+      }
+    ]
+  },
+  "evidence": {
+    "level": "declared",
+    "reports": []
+  },
+  "execution": {
+    "modes": [
+      "simulation"
+    ],
+    "robot_id": null,
+    "selectors": []
+  }
+}

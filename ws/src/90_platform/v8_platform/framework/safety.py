@@ -6,6 +6,32 @@ def _component(catalog, instance):
     return catalog['components'][instance['component']]
 
 
+def _reaches_owner(edges, endpoint, owner):
+    """从某个输出端点出发，沿连线（跨实例）能否走到 owner。
+
+    连线是 output→input，所以要按"实例"推进：到达某个实例的输入后，可以继续从该
+    实例的任意输出往下走（数据在同实例内部是通的）。
+    """
+    frontier = [endpoint]
+    seen = set()
+    while frontier:
+        node = frontier.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        instance = node.split('.', 1)[0]
+        for edge in edges:
+            if edge['from'] != node and not edge['from'].startswith(instance + '.'):
+                continue
+            target = edge['to']
+            target_instance = target.split('.', 1)[0]
+            if target_instance == owner:
+                return True
+            if target not in seen:
+                frontier.append(target)
+    return False
+
+
 def check_plan(plan, catalog):
     instances = {item['id']: item for item in plan['instances']}
     owners = []
@@ -27,9 +53,10 @@ def check_plan(plan, catalog):
             if not topic or topic == '/cmd_vel':
                 continue
             endpoint = '%s.%s' % (iid, port['name'])
-            if owner is None or not any(
-                    edge['from'] == endpoint and edge['to'].startswith(owner + '.')
-                    for edge in plan['edges']):
+            # 建议必须**到达**仲裁器：直连，或经由声明的中继（例如把 Twist 打包成
+            # v9.motion_request 的适配器）。判据仍是"够得着"，不是"必须直连"——
+            # 直连在 R2-06 的 EST 链里被复用器+适配器隔开，但建议并没有绕过仲裁。
+            if owner is None or not _reaches_owner(plan['edges'], endpoint, owner):
                 raise FrameworkError('E_SAFETY_ADVICE',
                                      '%s not consumed by %s' % (endpoint, owner))
             advice.append({'endpoint': endpoint, 'topic': topic})

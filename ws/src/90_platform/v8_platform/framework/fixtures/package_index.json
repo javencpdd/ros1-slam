@@ -84,7 +84,9 @@
     "run_map_file.py",
     "run_path_goal.py",
     "sim_fake_a",
-    "sim_fake_b"
+    "sim_fake_b",
+    "run_safety_candidate_adapter.py",
+    "run_permit_keeper.py"
    ]
   },
   "lite3_localization": {
@@ -175,6 +177,15 @@
     "run_cmd3d_mux.py",
     "run_local_ros_node.py",
     "run_topic_node.py"
+   ]
+  },
+  "navigation_safety": {
+   "launches": [
+    "launch/safety_core_sim.launch"
+   ],
+   "files": [],
+   "executables": [
+    "safety_core_node.py"
    ]
   }
  }
