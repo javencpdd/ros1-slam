@@ -1,0 +1,2004 @@
+... logging to /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/roslaunch-35ea6bfef95a-276944.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/note/进度/00_专题/00_v9.1_R2-06_证据_2026-12-02/live/farswap_191608/graph.launch
+[1mstarted roslaunch server http://127.0.0.1:38061/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /far_planner/CDetector/filter_count_value: 3
+ * /far_planner/CDetector/img_folder_path: /path
+ * /far_planner/CDetector/is_save_img: False
+ * /far_planner/CDetector/resize_ratio: 3.0
+ * /far_planner/GPlanner/converge_distance: 0.5
+ * /far_planner/GPlanner/free_counter_thred: 7
+ * /far_planner/GPlanner/goal_adjust_radius: 2.0
+ * /far_planner/GPlanner/path_momentum_thred: 3
+ * /far_planner/GPlanner/reach_goal_vote_size: 3
+ * /far_planner/Graph/clear_dumper_thred: 4
+ * /far_planner/Graph/connect_votes_size: 10
+ * /far_planner/Graph/filter_pool_size: 12
+ * /far_planner/Graph/node_finalize_thred: 6
+ * /far_planner/GraphMsger/robot_id: 1
+ * /far_planner/MapHandler/cell_length: 5.0
+ * /far_planner/MapHandler/floor_height: 2.0
+ * /far_planner/MapHandler/map_grad_max_height: 100.0
+ * /far_planner/MapHandler/map_grid_max_length: 1000.0
+ * /far_planner/Util/accept_max_align_angle: 4.0
+ * /far_planner/Util/angle_noise: 15.0
+ * /far_planner/Util/dynamic_obs_dacay_time: 10.0
+ * /far_planner/Util/dyosb_update_thred: 4
+ * /far_planner/Util/new_intensity_thred: 2.0
+ * /far_planner/Util/new_point_counter: 5
+ * /far_planner/Util/new_points_decay_time: 1.0
+ * /far_planner/Util/obs_inflate_size: 1
+ * /far_planner/Util/terrain_free_Z: 0.2
+ * /far_planner/is_attempt_autoswitch: True
+ * /far_planner/is_debug_output: False
+ * /far_planner/is_multi_layer: True
+ * /far_planner/is_opencv_visual: False
+ * /far_planner/is_pub_boundary: False
+ * /far_planner/is_static_env: True
+ * /far_planner/is_viewpoint_extend: True
+ * /far_planner/local_planner_range: 5.0
+ * /far_planner/main_run_freq: 2.5
+ * /far_planner/robot_dim: 0.8
+ * /far_planner/sensor_range: 30.0
+ * /far_planner/terrain_range: 15.0
+ * /far_planner/vehicle_height: 0.0
+ * /far_planner/visualize_ratio: 0.75
+ * /far_planner/voxel_dim: 0.15
+ * /far_planner/world_frame: map
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /v8/3d/lio_gate/lio_gate/enabled: True
+ * /v8/3d/lio_gate/lio_gate/in_topic: /Odometry
+ * /v8/3d/lio_gate/lio_gate/out_topic: /Odometry_gated
+ * /v8/3d/lio_gate/lio_gate/source: sim_gt
+ * /v8/3d/lio_gate/lio_gate/tf_child: body
+ * /v8/3d/lio_gate/lio_gate/tf_parent: camera_init
+ * /v8/3d/loc/loc/error_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/extrinsics_file: /opt/ros1-slam/ws...
+ * /v8/3d/loc/loc/frame: map
+ * /v8/3d/loc/loc/lio_origin_pitch: 0.2617993877991494
+ * /v8/3d/loc/loc/lio_origin_roll: 0.0
+ * /v8/3d/loc/loc/lio_origin_x: 5.2
+ * /v8/3d/loc/loc/lio_origin_y: 2.45
+ * /v8/3d/loc/loc/lio_origin_yaw: 0.0
+ * /v8/3d/loc/loc/lio_origin_z: 0.45
+ * /v8/3d/loc/loc/lio_to_map: True
+ * /v8/3d/loc/loc/lio_topic: /Odometry_gated
+ * /v8/3d/loc/loc/localization_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/max_age_s: 1.0
+ * /v8/3d/loc/loc/plan_ref_z: -0.11
+ * /v8/3d/loc/loc/pose_plan_topic: /v8/local/pose_plan
+ * /v8/3d/loc/loc/pose_topic: /v8/local/pose
+ * /v8/3d/loc/loc/publish_tf: True
+ * /v8/3d/loc/loc/quality: converged
+ * /v8/3d/loc/loc/source: faster_lio
+ * /v8/3d/loc/loc/status_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/t2_source: extrinsics
+ * /v8/3d/local/local/cancel_ack_topic: /v8/local/cancel_ack
+ * /v8/3d/local/local/cancel_topic: /v8/local/cancel
+ * /v8/3d/local/local/command_topic: /v8/local/cmd_vel_3d
+ * /v8/3d/local/local/experimental_config/clearance_m: 0.1
+ * /v8/3d/local/local/experimental_config/goal_tolerance_m: 0.15
+ * /v8/3d/local/local/experimental_config/height_m: 0.35
+ * /v8/3d/local/local/experimental_config/horizon_s: 6.0
+ * /v8/3d/local/local/experimental_config/max_slope_deg: 35.0
+ * /v8/3d/local/local/experimental_config/max_speed_mps: 0.6
+ * /v8/3d/local/local/experimental_config/max_step_m: 0.3
+ * /v8/3d/local/local/experimental_config/radius_m: 0.15
+ * /v8/3d/local/local/experimental_config/resolution: 0.3
+ * /v8/3d/local/local/experimental_config/support_assoc_tol_m: 0.01
+ * /v8/3d/local/local/experimental_config/tick_s: 0.6
+ * /v8/3d/local/local/experimental_config/validity_s: 20.0
+ * /v8/3d/local/local/goal_topic: /v8/local/goal
+ * /v8/3d/local/local/input_max_age_s: 0.7
+ * /v8/3d/local/local/localization_topic: /v8/local/localiz...
+ * /v8/3d/local/local/map_topic: /v8_support_map
+ * /v8/3d/local/local/obstacles_topic: /v8/local/obstacles
+ * /v8/3d/local/local/pose_topic: /v8/local/pose
+ * /v8/3d/local/local/require_goal_seq: True
+ * /v8/3d/local/local/status_topic: /v8/local/status
+ * /v8/3d/local/local/trajectory_topic: /v8/local/trajectory
+ * /v8/3d/local/local/wall_watchdog_s: 90.0
+ * /v8/3d/map/map/map_json: data/maps/generat...
+ * /v8/3d/map/map/map_topic: /v8_support_map
+ * /v8/3d/map/map/status_topic: /v8_map_status
+ * /v8/3d/mux/mux3d/cmd_topic: /v8/local/cmd_vel_3d
+ * /v8/3d/mux/mux3d/hold_topic: /lite3/supervisor...
+ * /v8/3d/mux/mux3d/output_topic: /v8/mux/cmd_vel_arb
+ * /v8/3d/mux/mux3d/status_topic: /v8/3d/mux/status
+ * /v8/3d/mux/mux3d/timeout_s: 0.25
+ * /v8/3d/path_goal/path_goal/goal_topic: /v8/local/goal
+ * /v8/3d/path_goal/path_goal/path_topic: /v8/3d/global/path
+ * /v8/3d/path_goal/path_goal/status_topic: /v8/3d/path_goal/...
+ * /v8/3d/perception/perception/blind_timeout_s: 1.0
+ * /v8/3d/perception/perception/cloud_topic: /rslidar_points
+ * /v8/3d/perception/perception/enable: True
+ * /v8/3d/perception/perception/gate_m: 0.8
+ * /v8/3d/perception/perception/map_frame: map
+ * /v8/3d/perception/perception/max_depth: 2
+ * /v8/3d/perception/perception/max_height_m: 1.6
+ * /v8/3d/perception/perception/max_objects: 32
+ * /v8/3d/perception/perception/max_speed_mps: 1.5
+ * /v8/3d/perception/perception/min_extent_m: 0.45
+ * /v8/3d/perception/perception/min_fill: 0.45
+ * /v8/3d/perception/perception/min_height_m: 0.15
+ * /v8/3d/perception/perception/min_points: 16
+ * /v8/3d/perception/perception/rate_hz: 10.0
+ * /v8/3d/perception/perception/roi_forward_m: 6.0
+ * /v8/3d/perception/perception/roi_lateral_m: 3.0
+ * /v8/3d/perception/perception/self_radius_m: 0.45
+ * /v8/3d/perception/perception/voxel_m: 0.1
+ * /v8/3d/start_relay/start_relay/localization_topic: /v8/local/localiz...
+ * /v8/3d/start_relay/start_relay/pose_topic: /v8/local/pose
+ * /v8/3d/start_relay/start_relay/start_topic: /v8/3d/global/start
+ * /v8/bt/bt/cancel_ack_timeout: 2.0
+ * /v8/bt/bt/cancel_ack_topic: /v8/local/cancel_ack
+ * /v8/bt/bt/cancel_input_topic: /v8/bt/cancel
+ * /v8/bt/bt/cancel_topic: /v8/local/cancel
+ * /v8/bt/bt/goal_topic: /v8/bt/goal
+ * /v8/bt/bt/localization_topic: /v8/local/localiz...
+ * /v8/bt/bt/mission_topic: /v8/bt/goal_mission
+ * /v8/bt/bt/out_goal_topic: /v8/bt/out_goal
+ * /v8/bt/bt/path_status_topic: /v8/3d/global/status
+ * /v8/bt/bt/path_topic: /v8/3d/global/path
+ * /v8/bt/bt/planner_goal_topic: /v8/3d/global/goal
+ * /v8/bt/bt/policy_topic: /v8/bt/goal_policy
+ * /v8/bt/bt/pose_topic: /v8/local/pose
+ * /v8/bt/bt/recovery_mode: skip
+ * /v8/bt/bt/retry_delay_s: 0.0
+ * /v8/bt/bt/retry_max: 1
+ * /v8/bt/bt/stop_request_topic: /v8/safety/stop
+ * /v8/bt/bt/tree_file: /opt/ros1-slam/ws...
+ * /v8/permit_keeper/keeper/capabilities: ["planar_twist"]
+ * /v8/permit_keeper/keeper/enable_service: /v8/safety_core/s...
+ * /v8/permit_keeper/keeper/goal_hold_s: 5.0
+ * /v8/permit_keeper/keeper/goal_topic: /v8/bt/goal
+ * /v8/permit_keeper/keeper/period_s: 0.3
+ * /v8/permit_keeper/keeper/sources: ["navigation"]
+ * /v8/permit_keeper/keeper/stop_status_topic: /v8/safety/stop_s...
+ * /v8/safety_adapter/candidate/capability_version: cap-1
+ * /v8/safety_adapter/candidate/frame: base_link
+ * /v8/safety_adapter/candidate/in_topic: /v8/mux/cmd_vel_arb
+ * /v8/safety_adapter/candidate/out_topic: /v8/safety/candidate
+ * /v8/safety_adapter/candidate/rate_hz: 20.0
+ * /v8/safety_adapter/candidate/robot_id: lite3-01
+ * /v8/safety_adapter/candidate/safety_status_topic: /v8/safety/status
+ * /v8/safety_adapter/candidate/source_id: navigation
+ * /v8/safety_adapter/candidate/stale_s: 0.3
+ * /v8/safety_adapter/candidate/ttl_s: 0.3
+ * /v8/safety_core/safety/calibration_ok: True
+ * /v8/safety_core/safety/capability_version: cap-1
+ * /v8/safety_core/safety/enable: True
+ * /v8/safety_core/safety/frame: base_link
+ * /v8/safety_core/safety/output_topic: /cmd_vel
+ * /v8/safety_core/safety/permit_capabilities: ["planar_twist"]
+ * /v8/safety_core/safety/permit_sources: ["navigation"]
+ * /v8/safety_core/safety/profile_ok: True
+ * /v8/safety_core/safety/require_health: ["localization"]
+ * /v8/safety_core/safety/robot_id: lite3-01
+ * /v8_global_far/arrival_r_xy: 0.25
+ * /v8_global_far/arrival_topic: /v8/bt/arrived
+ * /v8_global_far/arrival_z_tol: 0.3
+ * /v8_global_far/cloud_topic: /rslidar_points
+ * /v8_global_far/gait_path_topic: /v8/gait_guard/path
+ * /v8_global_far/goal_topic: /v8/3d/global/goal
+ * /v8_global_far/lookahead_m: 1.5
+ * /v8_global_far/path_topic: /v8/3d/global/path
+ * /v8_global_far/start_topic: /v8/3d/global/start
+ * /v8_global_far/status_topic: /v8/3d/global/status
+ * /v8_global_far/terrain_flatten: True
+ * /v8_global_far/terrain_range_m: 15.0
+ * /v8_global_far/terrain_rate_hz: 2.5
+ * /v8_global_far/waypoint_timeout_s: 10.0
+ * /v8_global_far/world_frame: map
+
+NODES
+  /
+    far_planner (far_planner/far_planner)
+    v8_global_far (v8_platform/run_global_far.py)
+  /v8/3d/lio_gate/
+    lio_gate (v8_platform/run_gate_relay.py)
+  /v8/3d/loc/
+    loc (v8_platform/run_localization_source.py)
+  /v8/3d/local/
+    local (v8_algorithm/run_local_ros_node.py)
+  /v8/3d/map/
+    map (v8_platform/run_map_file.py)
+  /v8/3d/mux/
+    mux3d (v8_algorithm/run_cmd3d_mux.py)
+  /v8/3d/path_goal/
+    path_goal (v8_platform/run_path_goal.py)
+  /v8/3d/perception/
+    perception (v8_platform/run_dynamic_obstacles.py)
+  /v8/3d/start_relay/
+    start_relay (v8_platform/run_start_relay.py)
+  /v8/bt/
+    bt (lite3_bt/bt_console)
+  /v8/permit_keeper/
+    keeper (v8_platform/run_permit_keeper.py)
+  /v8/safety_adapter/
+    candidate (v8_platform/run_safety_candidate_adapter.py)
+  /v8/safety_core/
+    safety (navigation_safety/safety_core_node.py)
+[2J[0;0H
+[1;33m **************** STATIC ENV PLANNING **************** [0m
+
+
+
+[A[A[2K[1;32m V-Graph Initialized [0m
+
+[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 22
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.687ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 22
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.292ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.046ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.262ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.656ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.366ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.758ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.736ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.788ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.349ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.737ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.399ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 14.131ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.842ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.844ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.186ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.08ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.86ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.132ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.328ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.307ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.949ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.049ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.899ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.995ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.001ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.748ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.737ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.808ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.192ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.71ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.032ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.563ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.208ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.804ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.302ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.723ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.976ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.631ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 15.237ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.237ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.821ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 13.78ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 15.391ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.903ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.304ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.069ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.718ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.29ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.697ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.402ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.093ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.098ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.162ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.093ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.127ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.194ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.393ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.833ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.402ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.232ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.108ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.629ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.404ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.454ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.166ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.717ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.055ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.222ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.137ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.225ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.974ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.776ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.815ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.689ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.601ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.394ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.837ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.063ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.202ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.261ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.088ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.157ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.118ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.857ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.895ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.044ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.111ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.179ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.843ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.887ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 23
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.097ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 27
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.966ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 27
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.708ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 27
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.404ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.969ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.75ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.918ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.297ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.062ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.559ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.2ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.279ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.12ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.653ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.242ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.178ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.058ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 13.539ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.429ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.365ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.728ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.668ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.064ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.946ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.187ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.721ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 28
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.549ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 28
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.852ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 28
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.63ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 19.144ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.087ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.476ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.932ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.282ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.219ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.801ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.001ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.478ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.182ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.326ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.665ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.837ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.08ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.21ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.885ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 12.172ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.268ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.546ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.479ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.65ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.87ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.418ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.379ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.771ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.716ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.939ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.611ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.875ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.952ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.067ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.167ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.887ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.856ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.362ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.072ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.12ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.767ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.983ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.164ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 12.116ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.407ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 20.153ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.721ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.418ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.006ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.251ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.961ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.225ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.263ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.654ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.791ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.681ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 16.038ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.652ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.021ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.702ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.322ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.216ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.205ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.272ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.428ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.22ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.359ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.789ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.223ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.943ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.395ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.05ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.609ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.456ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.179ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.548ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0.005ms
+[2K    Path Search Time: 0.268ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 12.716ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.083ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.036ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.257ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.092ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.411ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.275ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.622ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.461ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.498ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.112ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.858ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.923ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.192ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.176ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.454ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.489ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.312ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 7.962ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.04ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.282ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.402ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.433ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.091ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.763ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.398ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.025ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.904ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.282ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.594ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.147ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.72ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.376ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.919ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.758ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.061ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.506ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.119ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.855ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 12.416ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.816ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.844ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.717ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.67ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 28.023ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.657ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.42ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.373ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.131ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.759ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.227ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.156ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.828ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.292ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.072ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.744ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.342ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.223ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.792ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.953ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.251ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.364ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.148ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.373ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.795ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.161ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.43ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.902ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.25ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.645ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.217ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.389ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.2ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.825ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.41ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.778ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 9.541ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 10.242ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.625ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 8.91ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 11.27ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[A[A[A[A[A[A[2K    Adding Goal to V-Graph Time: 0ms
+[2K    Path Search Time: 0ms
+[2K    Local V-Graph Updated. Number of local vertices: 24
+[2K    Number of new vertices adding to global V-Graph: 0
+    Total V-Graph Update Time: 14.593ms
+[2K    Global V-Graph Updated. Number of global vertices: 24
+[33m[ WARN] [1796152875.903251092, 1906.319000000]: Shutdown request received.[0m
+[33m[ WARN] [1796152875.905734785, 1906.319000000]: Reason given for shutdown: [user request][0m
+[WARN] [1796152826.140765, 1883.829000]: [local] cancel accepted seq=900000000 scope=all
+[WARN] [1796152826.193706, 1883.856000]: [local] cancel accepted seq=1 scope=all
+[A[A[A[A[A[ATraceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_map_file.py", line 18, in <module>
+    map_file_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/map_file_node.py", line 81, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_dynamic_obstacles.py", line 22, in <module>
+    impl.DynamicObstaclesNode().spin()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/dynamic_obstacles_node.py", line 262, in spin
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_permit_keeper.py", line 14, in <module>
+    permit_keeper_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/permit_keeper_node.py", line 152, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[WARN] [1796152624.543340, 1794.129000]: [candidate] source invalidated (stale>=0.30s): stop publishing
+[WARN] [1796152881.111500, 1908.379000]: [candidate] source invalidated (stale>=0.30s): stop publishing
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_safety_candidate_adapter.py", line 14, in <module>
+    safety_candidate_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/safety_candidate_node.py", line 72, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[WARN] [1796152624.513243, 1794.129000]: [safety] watchdog: output:no_first_beat,source:no_first_beat state=READY
+[WARN] [1796152642.719663, 1802.258000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796152648.316383, 1804.758000]: [safety] state ACTIVE -> HOLD (E_SAFETY_PERMIT_EXPIRED)
+[WARN] [1796152752.879065, 1851.882000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796152753.133173, 1851.946000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796152753.589010, 1852.074000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796152758.861671, 1854.156000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796152760.522139, 1854.752000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796152766.247994, 1857.068000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796152769.564332, 1858.390000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796152802.814626, 1873.358000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796152827.186161, 1884.308000]: [safety] state ACTIVE -> HOLD (E_SAFETY_PERMIT_EXPIRED)
+[WARN] [1796152877.853271, 1907.071000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796152878.613394, 1907.275000]: [safety] watchdog: output:expired state=HOLD
+shutdown request: user request
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_global_far.py", line 18, in <module>
+    raise SystemExit(far_node.main())
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_algorithm/planner/far_node.py", line 1200, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[31mERROR: cannot launch node of type [lite3_bt/bt_console]: Cannot locate node of type [bt_console] in package [lite3_bt]. Make sure file exists in package path and permission is set to executable (chmod +x)[0m
+[31m[v8/3d/map/map-6] process has died [pid 277110, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_map_file.py __name:=map __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-map-map-6.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-map-map-6*.log[0m
+[31m[v8/3d/perception/perception-7] process has died [pid 277111, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_dynamic_obstacles.py /v8/local/pose:=/v8/local/pose __name:=perception __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-perception-perception-7.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-perception-perception-7*.log[0m
+[31m[v8/permit_keeper/keeper-3] process has died [pid 277107, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_permit_keeper.py /v8/bt/status:=/v8/bt/status __name:=keeper __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-permit_keeper-keeper-3.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-permit_keeper-keeper-3*.log[0m
+[31m[v8/safety_adapter/candidate-13] process has died [pid 277116, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_safety_candidate_adapter.py /v8/local/cmd_vel_3d:=/v8/mux/cmd_vel_arb __name:=candidate __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_adapter-candidate-13.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_adapter-candidate-13*.log[0m
+[31m[v8_global_far-2] process has died [pid 277106, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_global_far.py __name:=v8_global_far __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8_global_far-2.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8_global_far-2*.log[0m
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/note/进度/00_专题/00_v9.1_R2-06_证据_2026-12-02/live/farswap_191608/graph.launch http://127.0.0.1:11313
+[1mprocess[far_planner-1]: started with pid [277105][0m
+[1mprocess[v8_global_far-2]: started with pid [277106][0m
+[1mprocess[v8/permit_keeper/keeper-3]: started with pid [277107][0m
+[1mprocess[v8/3d/lio_gate/lio_gate-4]: started with pid [277108][0m
+[1mprocess[v8/3d/loc/loc-5]: started with pid [277109][0m
+[1mprocess[v8/3d/map/map-6]: started with pid [277110][0m
+[1mprocess[v8/3d/perception/perception-7]: started with pid [277111][0m
+[1mprocess[v8/3d/start_relay/start_relay-8]: started with pid [277112][0m
+[1mprocess[v8/3d/path_goal/path_goal-10]: started with pid [277113][0m
+[1mprocess[v8/3d/local/local-11]: started with pid [277114][0m
+[1mprocess[v8/3d/mux/mux3d-12]: started with pid [277115][0m
+[1mprocess[v8/safety_adapter/candidate-13]: started with pid [277116][0m
+[1mprocess[v8/safety_core/safety-14]: started with pid [277117][0m
+[1m[v8/3d/lio_gate/lio_gate-4] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-lio_gate-lio_gate-4*.log[0m
+[1m[v8/3d/loc/loc-5] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-loc-loc-5*.log[0m
+[1m[v8/3d/local/local-11] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-local-local-11*.log[0m
+[1m[far_planner-1] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/far_planner-1*.log[0m
+[1m[v8/3d/mux/mux3d-12] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-mux-mux3d-12*.log[0m
+[1m[v8/3d/path_goal/path_goal-10] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-path_goal-path_goal-10*.log[0m
+[1m[v8/3d/start_relay/start_relay-8] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-start_relay-start_relay-8*.log[0m
+[1m[v8/safety_core/safety-14] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_core-safety-14*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

@@ -21,6 +21,7 @@ import time
 
 import rospy
 from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
+from nav_msgs.msg import Path
 from std_msgs.msg import String
 
 
@@ -90,8 +91,13 @@ class ChainProbe(object):
         self.timeline.append(row)
 
     def finish(self, label, goal, cancel_at, stop_at, args):
-        bt = json_or_none((self.last.get('bt') or (0, None))[1])
-        local = json_or_none((self.last.get('local_status') or (0, None))[1])
+        def status_row(name):
+            payload = (self.last.get(name) or (0, None))[1]
+            # 状态类订阅在 handler 里已解析成 dict；只有裸消息才是字符串。
+            return payload if isinstance(payload, dict) else json_or_none(payload or '')
+
+        bt = status_row('bt')
+        local = status_row('local_status')
         pose = (self.last.get('pose') or (0, None))[1]
         states = []
         for row in self.timeline:
@@ -112,10 +118,13 @@ class ChainProbe(object):
             'safety_state_runs': states,
             'bt_outcome': (bt or {}).get('outcome'),
             'bt_leg_active': (bt or {}).get('leg_active'),
+            'bt_goal_seq': (bt or {}).get('goal_seq'),
             'bt_current_seq': (bt or {}).get('current_seq'),
             'local_reason': (local or {}).get('reason'),
             'local_latched': (local or {}).get('latched'),
             'last_pose': pose,
+            'final_cmd': status_row('cmd'),
+            'final_safety': status_row('safety'),
             'events': self.events,
             'timeline': self.timeline,
         }
@@ -126,8 +135,18 @@ def main():
     parser.add_argument('--seconds', type=float, default=30.0)
     parser.add_argument('--sample-hz', type=float, default=10.0)
     parser.add_argument('--goal', default='', help='x,y,z；空则只观测')
+    parser.add_argument('--goal-seq', type=int, default=1,
+                        help='直发局部目标时的身份序号（local require_goal_seq）')
+    parser.add_argument('--local-goal', action='store_true',
+                        help='把 goal 直接发到 /v8/local/goal（旧通道，require_task_meta 下会被忽略）')
+    parser.add_argument('--local-task', action='store_true',
+                        help='把 goal 作为原子任务发到 /v8/local/goal_task（局部任务公共入口）')
+    parser.add_argument('--path', default='',
+                        help='x,y,z;x,y,z;... 直接发 nav_msgs/Path 给 path_goal（不经全局规划）')
     parser.add_argument('--cancel-at', type=float, default=0.0)
     parser.add_argument('--stop-at', type=float, default=0.0)
+    parser.add_argument('--await-outcome-s', type=float, default=0.0,
+                        help='采样窗口结束后继续等待 BT 终态的秒数（0=不等待）')
     parser.add_argument('--label', default='r2_06_chain')
     parser.add_argument('--out', default='')
     args = parser.parse_args()
@@ -137,6 +156,9 @@ def main():
     started = probe.started
 
     goal_pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1)
+    local_goal_pub = rospy.Publisher('/v8/local/goal', PoseStamped, queue_size=1)
+    local_task_pub = rospy.Publisher('/v8/local/goal_task', String, queue_size=1)
+    path_pub = rospy.Publisher('/v8/3d/global/path', Path, queue_size=1)
     cancel_pub = rospy.Publisher('/v8/bt/cancel', String, queue_size=1)
     stop_pub = rospy.Publisher('/v8/safety/stop', String, queue_size=1)
 
@@ -170,6 +192,8 @@ def main():
             'source_stamp': payload.get('source_stamp'),
             'sender': (payload.get('identity') or {}).get('sender'),
             'source_id': payload.get('source_id'),
+            'execution_generation': (payload.get('identity') or {}).get('execution_generation'),
+            'request_id': (payload.get('identity') or {}).get('request_id'),
         }
 
     bind('candidate', '/v8/safety/candidate', String, candidate_row)
@@ -220,16 +244,52 @@ def main():
     last_pose = None
     while not rospy.is_shutdown() and (time.monotonic() - started) < args.seconds:
         now = time.monotonic() - started
-        if goal and not sent_goal and now >= 1.0:
-            msg = PoseStamped()
-            msg.header.frame_id = 'map'
-            msg.header.stamp = rospy.Time.now()
-            msg.pose.position.x = goal['x']
-            msg.pose.position.y = goal['y']
-            msg.pose.position.z = goal['z']
-            msg.pose.orientation.w = 1.0
-            goal_pub.publish(msg)
-            probe.events.append({'t': round(now, 3), 'event': 'goal', 'value': goal})
+        if (goal or args.path) and not sent_goal and now >= 1.0:
+            if args.path:
+                path = Path()
+                path.header.frame_id = 'map'
+                path.header.stamp = rospy.Time.now()
+                for raw in args.path.split(';'):
+                    if not raw.strip():
+                        continue
+                    values = [finite(v) for v in raw.split(',')]
+                    if len(values) != 3:
+                        parser.error('--path must be x,y,z;x,y,z')
+                    pose = PoseStamped()
+                    pose.header = path.header
+                    pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = values
+                    pose.pose.orientation.w = 1.0
+                    path.poses.append(pose)
+                path_pub.publish(path)
+                probe.events.append({'t': round(now, 3), 'event': 'path',
+                                     'points': len(path.poses)})
+            elif args.local_task:
+                # ★局部任务公共入口★：身份与位姿同一条消息，mission_id 为任务身份。
+                # legacy /v8/local/goal 在 require_task_meta 下会被静默忽略（实测 E_LOCAL_NOT_READY）。
+                task = {
+                    'mission_id': max(1, int(args.goal_seq)),
+                    'path_revision': 0,
+                    'waypoint_index': 0,
+                    'execution_generation': 0,
+                    'x': goal['x'], 'y': goal['y'], 'z': goal['z'], 'yaw': 0.0,
+                }
+                local_task_pub.publish(String(data=json.dumps(task, sort_keys=True)))
+                probe.events.append({'t': round(now, 3), 'event': 'local_task',
+                                     'value': task})
+            else:
+                msg = PoseStamped()
+                msg.header.frame_id = 'map'
+                msg.header.stamp = rospy.Time.now()
+                msg.pose.position.x = goal['x']
+                msg.pose.position.y = goal['y']
+                msg.pose.position.z = goal['z']
+                msg.pose.orientation.w = 1.0
+                if args.local_goal:
+                    msg.header.seq = max(1, int(args.goal_seq))
+                (local_goal_pub if args.local_goal else goal_pub).publish(msg)
+                probe.events.append({'t': round(now, 3), 'event':
+                                     'local_goal' if args.local_goal else 'goal',
+                                     'value': goal})
             sent_goal = True
         if args.cancel_at > 0 and not sent_cancel and now >= args.cancel_at:
             cancel_pub.publish(String(data='%d:current:r2_06_probe' % int(now)))
@@ -265,6 +325,20 @@ def main():
             last_pose = pose
         probe.sample()
         rate.sleep()
+
+    # ★把 BT 终态绑进同一份运行记录★：采样窗口常短于 WaitArrival/取消收敛，
+    # 窗口一停就落盘会得到 bt_outcome=null，事后再读状态无法证明是同一任务。
+    if args.await_outcome_s > 0:
+        deadline = time.monotonic() + args.await_outcome_s
+        while not rospy.is_shutdown() and time.monotonic() < deadline:
+            payload = (probe.last.get('bt') or (0, None))[1]
+            if isinstance(payload, dict) and payload.get('outcome'):
+                break
+            rate.sleep()
+        final = (probe.last.get('bt') or (0, None))[1]
+        probe.events.append({'t': round(time.monotonic() - started, 3),
+                             'event': 'await_outcome',
+                             'outcome': (final or {}).get('outcome') if isinstance(final, dict) else None})
 
     result = probe.finish(args.label, goal, args.cancel_at, args.stop_at, args)
     if first_pose and last_pose:
