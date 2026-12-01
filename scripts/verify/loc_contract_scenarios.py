@@ -196,7 +196,7 @@ def case_jump(rec, result):
     jumped = rec.latest_status() or {}
     health = rec.latest_health() or {}
     with rec.lock:
-        jumped_poses = [x for _, x in rec.poses if x > x_before + 0.5]
+        jumped_poses = [item[1] for item in rec.poses if item[1] > x_before + 0.5]
     after_poses = len(jumped_poses)
     rec.jump_m = None                      # 源回到正常轨迹附近
     time.sleep(1.5)

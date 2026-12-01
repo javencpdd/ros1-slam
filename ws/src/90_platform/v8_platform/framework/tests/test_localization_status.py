@@ -187,12 +187,26 @@ class SchemaCrossCheckTest(unittest.TestCase):
     def setUp(self):
         interfaces = os.path.abspath(os.path.join(FRAMEWORK, '..', '..', '..', 'navigation',
                                                   'interfaces'))
-        if interfaces not in sys.path:
-            sys.path.insert(0, interfaces)
+        # 必须**置顶**而不是"没有才插"：前面的用例可能已把 devel 的旧副本排到前面。
+        while interfaces in sys.path:
+            sys.path.remove(interfaces)
+        sys.path.insert(0, interfaces)
+        # ★必须强制走源码树★：devel 里装的是旧副本（没有 localization_status schema），
+        # 只要同进程里有别的用例先 import 过它，这里就会拿到旧包，校验变成"找不到类型"。
+        # 先清掉缓存再按源码优先导入，顺序无关。
+        # 子模块也要清：包可以换来源，`navigation_interfaces.validator` 这些子模块
+        # 仍在缓存里指向 devel 的旧副本，表现为 SCHEMAS 里没有新类型（KeyError）。
+        for name in [n for n in sys.modules
+                     if n == 'navigation_interfaces' or n.startswith('navigation_interfaces.')]:
+            sys.modules.pop(name, None)
         try:
             import navigation_interfaces as nav
-        except ImportError:  # 容器/宿主未装该包时跳过，不把缺包当通过
+        except ImportError:  # 缺包就跳过，不把缺包当通过
             self.skipTest('navigation_interfaces not importable')
+        resolved = os.path.dirname(os.path.abspath(nav.__file__))
+        self.assertEqual(os.path.realpath(resolved), os.path.realpath(
+            os.path.join(interfaces, 'navigation_interfaces')),
+            'navigation_interfaces 解析到了 %s（应为源码树）；devel 副本可能已过期' % resolved)
         self.nav = nav
 
     def test_status_and_health_validate(self):

@@ -47,7 +47,7 @@
 | 量 | 读数 |
 |---|---|
 | `loc_minus_tf_m` | **0.0**（门 0.05，原容差未放宽） |
-| `loc_minus_gt_m` | 0.002612 |
+| `loc_minus_gt_m` | 0.005648（上一轮同项 0.002612，逐次重开仿真噪声） |
 | `contact_offset_error_m` | 0.0（`contact_offset_median=0.110`） |
 | 六项检查 | `localization_fresh / pose_and_plan_present / plan_orientation_matches_base / t3_contact_offset / loc_matches_tf / gt_available` 全 true |
 | verdict | **PASS** |
@@ -155,7 +155,7 @@ ttl 模式（`loc_revoke_ttl.json`）：杀掉 loc 节点后 26 个尾样本全�
 
 整改后复跑：框架 103、safety 196、interfaces 30、verification 33、tf 负控 24，rc 全 0；
 M2 生产链 `state=healthy / quality=converged / model_check=ok / digest=39cc8366…`，
-`loc−TF=0.0`、`loc−GT=5.6 mm`、TF 审计 8 边 PASS、撤权 revoke/ttl 双 PASS。
+`loc−TF=0.0`、`loc−GT=5.6 mm`（同项上一轮 2.6 mm，属重开仿真的噪声）、TF 审计 8 边 PASS、撤权 revoke/ttl 双 PASS。
 
 ### 4.2 二轮（FAIL·窄口）
 
@@ -184,6 +184,18 @@ A/B/C/D/E/G/H PASS、F 部分，四条 P2 与整改：
 → `bt_cancel_logs=[\"[bt] cancel requested seq=1 scope=current\"]` → `task_aborted=true`
 → 恢复 `recovered=true` 后 12 s：`goals_after_recovery=0`、`local_goals_after_recovery=0`、
 `nonzero_cmd_after_recovery=0`、BT 序号不变、`leg_idle_after_recovery=true`，`verdict=PASS`。
+
+### 4.5 五轮（FAIL·单点）与整改
+
+复核者 `workbuddy-l1-r203e` / `l1-sess-r203e`，被审 `e8613335`，报告 `..._五轮_2026-12-01.md`。
+**A–H 全部通过**，P1 只有一条，且是施工方自己引入的：
+
+| 项 | 问题 | 整改 |
+|---|---|---|
+| P1 | 上一轮把 `on_pose` 改三元组时漏改 `case_jump` 的二元解包 ⇒ 跳变用例 `ValueError`，交付代码已无法重跑，而索引仍称"五场景全部用最终代码重跑" | 修解包；五个场景再次全量重跑，五个 `verdict=PASS`，证据全部由最终代码产出 |
+| P2 | 裸跑（不设源码 PYTHONPATH）时 devel 旧 `navigation_interfaces` 被复用，`validate('localization_status')` KeyError 3 条 | 交叉校验强制清包与子模块缓存并置顶源码路径；两种执行顺序均 64/103 全绿 |
+| P2 | `loc_revoke_via_launch.json` 陈旧 | 删除（已被 `loc_revoke.json` 取代） |
+| P2 | `loc−GT` 三处读数不一致 | 统一为最新一次 5.648 mm，并注明逐次重开仿真的噪声（同项曾 2.612 mm） |
 
 ### 4.4 四轮（FAIL·窄口）与整改
 
