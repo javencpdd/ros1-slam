@@ -6,4 +6,5 @@ graph_check	python3 cli.py check fixtures/manifests graph_3d_m2_lio_est.yaml	0	o
 graph_far_check	python3 cli.py check fixtures/manifests graph_3d_m2_lio_est_far.yaml	0	ok, digest 322752fa
 probe_a	python3 r2_06_chain_probe.py --goal 4.6,2.36 --await-outcome-s 60	0	reached, moved 0.620 m, err 0.038 m
 probe_local	python3 r2_06_chain_probe.py --goal 4.0,2.35 --local-task --goal-seq 20	0	moved 0.699 m, final cmd 0
-probe_far	python3 r2_06_chain_probe.py --goal 4.6,2.35 --await-outcome-s 60	0	cancelled by FAR scope=all seq=900000000, moved 0.019 m
+probe_far	python3 r2_06_chain_probe.py --goal 5.2,2.35 --await-outcome-s 60	0	reached, moved 1.324 m, err 0.034 m (farswap5)
+swap_live	python3 scripts/verify/swap_safety_probe.py --out ...	9	INVALID: safety status never published (独立 safety launch 未起)
