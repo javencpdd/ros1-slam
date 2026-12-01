@@ -330,35 +330,75 @@ def main():
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD")
         ok(rc == 1 and "独立 L1" in out + err, "H4 needs_l1 缺复核被拒", out + err)
         # 2026-12-01 裁决：同工具可由独立子代理做正式 L1，但必须可核验
+        sha3 = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root3,
+                              stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+        with open(os.path.join(root3, "report_ok.md"), "w", encoding="utf-8") as f:
+            f.write("# L1 复核\n\n被审提交：%s\n结论：PASS\n" % sha3[:12])
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
-                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "baseline.txt")
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md")
         ok(rc == 1 and "独立审查单元" in out + err,
            "H5 同 agent 无 --l1-unit 被拒（禁自签）", out + err)
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
-                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "baseline.txt",
-                           "--l1-unit", "h1", "--l1-scope", "全量")
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md",
+                           "--l1-unit", "h1", "--l1-session", "sess-x", "--l1-scope", "全量")
         ok(rc == 1 and "自签" in out + err,
            "H5b 复核单元等于施工会话被拒", out + err)
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md",
+                           "--l1-unit", "sub-h1-a", "--l1-session", "sess-x", "--l1-scope", "全量")
+        ok(rc == 1 and "自签" in out + err,
+           "H5c 复核单元包含施工会话标识被拒", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md",
+                           "--l1-unit", "l1-sub-a", "--l1-session", "workbuddy@h1",
+                           "--l1-scope", "全量")
+        ok(rc == 1 and "不是独立上下文" in out + err,
+           "H5d 复核会话等于施工会话被拒", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md",
+                           "--l1-unit", "l1-sub-a", "--l1-session", "sess-a")
+        ok(rc == 1 and "l1-scope" in out + err,
+           "H5e 同工具缺 --l1-scope 被拒", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md",
+                           "--l1-unit", "l1-sub-a", "--l1-scope", "全量")
+        ok(rc == 1 and "l1-session" in out + err,
+           "H5f 同工具缺 --l1-session 被拒", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
                            "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "nope.md",
-                           "--l1-unit", "l1-subagent-a", "--l1-scope", "全量")
+                           "--l1-unit", "l1-sub-a", "--l1-session", "sess-a", "--l1-scope", "全量")
         ok(rc == 1 and "复核记录不存在" in out + err,
-           "H5c 复核报告不存在被拒", out + err)
+           "H5g 复核报告不存在被拒", out + err)
         with open(os.path.join(root3, "report_nosha.txt"), "w", encoding="utf-8") as f:
             f.write("我审过了，PASS。\n")
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
                            "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "report_nosha.txt",
-                           "--l1-unit", "l1-subagent-a", "--l1-scope", "全量")
+                           "--l1-unit", "l1-sub-a", "--l1-session", "sess-a", "--l1-scope", "全量")
         ok(rc == 1 and "没有出现被审提交" in out + err,
-           "H5d 报告没绑被审 SHA 被拒", out + err)
+           "H5h 报告没绑被审 SHA 被拒", out + err)
+        # 换工具同样不能拿一个无关文件冒充报告（这是复核实测出来的绕过面）
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
                            "--l1", "codex", "--l1-commit", "HEAD", "--l1-ref", "baseline.txt")
-        ok(rc == 0, "H6 换人复核后可 done", out + err)
+        ok(rc == 1 and "没有出现被审提交" in out + err,
+           "H5i 换工具也不许报告不绑 SHA", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "随便写", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md")
+        ok(rc != 0 and "invalid choice" in (out + err),
+           "H5j 未知工具名被参数层拒绝（堵换工具分支绕过）", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "codex", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md")
+        ok(rc == 0, "H6 换工具复核后可 done", out + err)
         with open(os.path.join(root3, ".ai", "state.json"), encoding="utf-8") as f:
             t3 = json.load(f)["tasks"][tid3]
         ok(t3["status"] == "done" and len(t3.get("commit") or "") == 40,

@@ -1264,18 +1264,22 @@ def _l1_report_text(path):
     return None
 
 
-def check_l1_independence(t, args, l1, l1_unit, l1_scope, l1c):
-    """正式 L1 的独立性判据（2026-12-01 主理人裁决）。
+def check_l1_independence(t, args, l1, l1_unit, l1_session, l1_scope, l1c):
+    """正式 L1 的独立性判据（2026-12-01 主理人裁决，2026-12-01 复核后收紧）。
 
     两条合法形态：
-      ① 换工具：`--l1` 与施工者不同 —— 沿用原判据；
-      ② 同工具内的**独立审查单元**：`--l1` 与施工者相同，但必须给出
-         `--l1-unit`（子代理/审查单元身份）与 `--l1-scope`（复核范围），
-         且复核报告必须真实存在并在正文里写明被审提交 SHA。
+      ① 换工具：`--l1` 是另一个**已知工具身份**（`VALID_AGENTS`）——沿用原判据；
+      ② 同工具内的**独立审查单元**：`--l1` 是施工工具本身，另须
+         `--l1-unit`（子代理/审查单元身份）、`--l1-session`（独立会话标识）、
+         `--l1-scope`（复核范围），且单元不得等于/包含施工会话标识。
 
-    仍然禁止：施工会话自审自签（unit 与施工会话相同）、用一句自报冒充报告、
-    复核提交与完成提交不一致（在校验之前由调用方先判）。
+    两种形态共同要求：`--l1-ref` 指向真实存在的复核报告，且正文写明被审提交 SHA。
+    没有报告或报告不绑 SHA，"审过了"就无从核对——这条对换工具同样成立，
+    否则随便写个工具名 + 一个已存在文件就能整链通过（复核实测出来的口子）。
     """
+    if l1 not in VALID_AGENTS:
+        die("--l1 只接受已知工具身份 %s；同工具复核填本工具名并配 --l1-unit"
+            % (sorted(VALID_AGENTS),))
     builder = (t.get("owner") or "").strip()
     builder_session = (t.get("session") or "").strip()
     same_tool = bool(builder) and l1 == builder
@@ -1287,26 +1291,31 @@ def check_l1_independence(t, args, l1, l1_unit, l1_scope, l1c):
     full = ref if os.path.isabs(ref) else os.path.join(ROOT, ref)
     if not os.path.exists(full):
         die("复核记录不存在：%s（先落报告再收口）" % ref)
+    text = _l1_report_text(ref)
+    if text is None:
+        die("复核记录读不出来：%s" % ref)
+    if l1c[:12] not in text:
+        die("复核记录正文里没有出现被审提交 %s —— "
+            "报告必须绑定同一 SHA，否则无法证明它审的就是这次交付" % l1c[:12])
 
     if not same_tool:
         return
 
     if not l1_unit:
-        die("同一工具内复核必须给出 --l1-unit <独立审查单元>（子代理身份/会话标识）；"
+        die("同一工具内复核必须给出 --l1-unit <独立审查单元>（子代理身份）；"
             "缺它就等同于施工者自签：施工者=%s 复核者=%s" % (builder, l1))
+    if not l1_session:
+        die("同一工具内复核必须给出 --l1-session <独立会话标识>："
+            "裁决要求保留子代理的真实会话，留空就无法证明是独立上下文")
     token = builder_session.split("@")[-1] if "@" in builder_session else builder_session
+    reviewer_token = l1_session.split("@")[-1]
     if token and (l1_unit == token or token in l1_unit):
         die("复核单元与施工会话相同（%s）⇒ 自签；须由独立上下文的子代理执行" % l1_unit)
+    if builder_session and (l1_session == builder_session or reviewer_token == token):
+        die("复核会话与施工会话相同（%s）⇒ 不是独立上下文" % l1_session)
     if not l1_scope:
         die("同工具复核必须给 --l1-scope：写明复核者实际读了什么"
             "（设计/源码/差异/原始证据/判据），否则无法判断它是不是只复述了总结")
-
-    text = _l1_report_text(ref)
-    if text is None:
-        die("复核记录读不出来：%s" % ref)
-    if l1c[:12] not in text and l1c not in text:
-        die("复核记录正文里没有出现被审提交 %s —— "
-            "报告必须绑定同一 SHA，否则无法证明它审的就是这次交付" % l1c[:12])
 
 
 def cmd_done(args):
@@ -1341,7 +1350,7 @@ def cmd_done(args):
                 die("复核针对的提交 %s 与本次完成提交 %s 不一致 —— "
                     "修改后原复核失效，须对最终提交重做复核"
                     % (l1c[:12], commit_sha[:12]))
-            check_l1_independence(t, args, l1, l1_unit, l1_scope, l1c)
+            check_l1_independence(t, args, l1, l1_unit, l1_session, l1_scope, l1c)
             t["l1"] = {"agent": l1,
                        "unit": l1_unit or None,
                        "session": l1_session or None,
@@ -1734,7 +1743,7 @@ def main():
     sp.add_argument("--evidence", nargs="*", default=[],
                     help="完成证据路径（相对项目根或绝对路径），至少一条且必须真实存在")
     sp.add_argument("--commit", default=None, help="完成所对应的提交SHA（可用 HEAD）")
-    sp.add_argument("--l1", default=None,
+    sp.add_argument("--l1", default=None, choices=list(VALID_AGENTS),
                     help="正式复核者 agent；换工具时填对方工具名，同工具时填本工具名并配 --l1-unit")
     sp.add_argument("--l1-commit", default=None, help="复核针对的提交；须与 --commit 一致")
     sp.add_argument("--l1-ref", default=None, help="复核记录路径（必须真实存在）")
