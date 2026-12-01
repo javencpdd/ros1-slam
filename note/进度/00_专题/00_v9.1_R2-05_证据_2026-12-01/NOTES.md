@@ -50,6 +50,20 @@
 读数更新：`framework 465 OK`、`test_swap_sequence 7 OK`、`test_capability_selection 15 OK`，
 `live/swap_safety.json` 仍 PASS（`step_order=[precheck, revoke, wait_stopped, drain, bump, start, permit]`）。
 
+## 二之三、二轮正式 L1 与整改
+
+二轮（`workbuddy-l1-r205b` / `l1-sess-r205b`，被审 `bc17b176`）判 FAIL：
+
+| 项 | 问题 | 整改 |
+|---|---|---|
+| **P1-①** | 清单加载只保留 `kinematics`，`capability` 整份被丢掉 ⇒ 任何 `requires` 恒判能力不满足 | `config.load_components` 保留 `capability` 全文；补 1 例 |
+| **P1-②** | role-only 只停在孤立函数层：`load_graph` 强制 `component:`，生产图 41/41 仍写死组件 | `config.load_graph(path, catalog=None)` 支持 `role:/prefer/requires/exclude/robot_id`，加载期解析（缺 catalog 直接 `E_CFG_ROLE_UNRESOLVED`）；补 3 例（角色图解析/无 catalog 拒/能力字段存在） |
+| **P2** | `precheck` 放行 `READY`，而 READY 无许可可撤 ⇒ 退净后换代失败且不回滚 | precheck 只接受 `ACTIVE`；README 与契约同步 |
+| **D** | 无"局部目标不强求全局规划"的专项证据 | 增 1 例：`graph_local_native.yaml` 含 `local_planner` 且不含 `global_planner` |
+
+读数更新：`framework 469 OK`、`test_swap_sequence 7 OK`、`test_capability_selection 19 OK`；
+`live/swap_safety.json` 仍 PASS（`permit_outcome=refused:E_SAFETY_NO_PERMIT`、`permit_regranted=false`）。
+
 ## 三、如实登记（未做/归他包）
 
 | 项 | 现状 | 归属 |

@@ -231,5 +231,68 @@ class CommandOwnerGuardTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 'E_SWAP_NEEDS_GATE')
 
 
+class RoleGraphLoadingTests(unittest.TestCase):
+    """A 项的可达性：只声明角色的**图**要能加载并通过端口/连线解析。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = config.load_components(MANIFESTS)
+
+    def _graph(self, body):
+        import tempfile
+        handle = tempfile.NamedTemporaryFile('w', suffix='.yaml', delete=False, encoding='utf-8')
+        handle.write(body)
+        handle.close()
+        self.addCleanup(lambda: os.unlink(handle.name))
+        return handle.name
+
+    def test_role_only_instance_resolves_through_graph_loader(self):
+        path = self._graph('\n'.join([
+            'schema: pipeline_graph/v1', 'execution_mode: simulation',
+            'robot_id: generic_sim', 'name: role_only',
+            'instances:', '  - id: global', '    role: global_planner',
+            '    prefer: [v8.fw.global3d_topic]',
+            'external:',
+            '  - {to: global.map, type: std_msgs/String, source: map_provider}',
+            '  - {to: global.start, type: geometry_msgs/PoseStamped, source: localization}',
+            '  - {to: global.goal, type: geometry_msgs/PoseStamped, source: operator}',
+            '']))
+        graph = config.load_graph(path, self.catalog)
+        self.assertEqual(graph['instances']['global']['component'], 'v8.fw.global3d_topic')
+
+    def test_role_only_without_catalog_is_refused(self):
+        path = self._graph('\n'.join([
+            'schema: pipeline_graph/v1', 'execution_mode: simulation',
+            'robot_id: generic_sim', 'name: role_only_nocat',
+            'instances:', '  - id: global', '    role: global_planner',
+            '    prefer: [v8.fw.global3d_topic]',
+            'external: []', '']))
+        with self.assertRaises(FrameworkError) as ctx:
+            config.load_graph(path)
+        self.assertEqual(ctx.exception.code, 'E_CFG_ROLE_UNRESOLVED')
+
+    def test_capability_declarations_are_kept(self):
+        component = self.catalog['components']['v8.fw.global3d_topic']
+        self.assertIn('capability', component)
+        self.assertIn('cancellation', component['capability'])
+
+
+class LocalOnlyAssemblyTests(unittest.TestCase):
+    """D 项：局部目标/非导航不要求全局规划器。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = config.load_components(MANIFESTS)
+
+    def test_local_only_graph_loads_without_global_planner(self):
+        path = os.path.join(FRAMEWORK, 'fixtures', 'graphs', 'graph_local_native.yaml')
+        graph = config.load_graph(path, self.catalog)
+        roles = [self.catalog['components'][inst['component']]['roles']
+                 for inst in graph['instances'].values()]
+        flat = [role for item in roles for role in item]
+        self.assertIn('local_planner', flat, '本图应含局部规划器')
+        self.assertNotIn('global_planner', flat, '局部目标装配不应被迫带全局规划器')
+
+
 if __name__ == '__main__':
     unittest.main()

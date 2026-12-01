@@ -84,7 +84,9 @@ def guarded_swap(assembly, catalog, record, new_plan, gate, ready_timeout=10.0,
     probe = getattr(gate, 'state', None)
     if callable(probe):
         state = probe()[0] if probe() else ''
-        if state and state not in ('ACTIVE', 'READY'):
+        # 只接受 ACTIVE：READY 表示"已使能但没许可"，此时撤权不会换代次，
+        # 退净之后再 bump 必然失败且已无可回滚的旧装配（二轮 L1 实测）。
+        if state and state != 'ACTIVE':
             fail('precheck', 'E_SWAP_NOT_ACTIVE',
                  'swap must start from an authorised state, got %s' % state)
         note('precheck', state=state)

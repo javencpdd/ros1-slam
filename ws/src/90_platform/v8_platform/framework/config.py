@@ -262,6 +262,9 @@ def load_components(path):
                            'inputs': inputs, 'outputs': outputs,
                            'dimensions': value['dimensions'],
                            'kinematics': value['capability']['kinematics'],
+                           # ★保留整份能力声明★：按能力选组件要读它（此前只留 kinematics，
+                           # 任何 requires 都会恒判"能力不满足"——二轮 L1 实测）。
+                           'capability': dict(value['capability']),
                            'param_schema': value.get('param_schema'),
                            'stop': value['ownership']['stop'],
                            'tf_edges': list(value['ownership'].get('tf_edges', [])),
@@ -272,7 +275,7 @@ def load_components(path):
     return {'components': components, 'sha256': digest.hexdigest(), 'path': str(path)}
 
 
-def load_graph(path):
+def load_graph(path, catalog=None):
     value, sha = load_yaml(path)
     if value.get('schema') != GRAPH_SCHEMA:
         raise FrameworkError('E_CFG_SCHEMA', 'graph schema must be %s' % GRAPH_SCHEMA)
@@ -294,7 +297,23 @@ def load_graph(path):
             raise FrameworkError('E_CFG_INSTANCE_ID', '%s: %s' % (where, iid))
         if iid in instances:
             raise FrameworkError('E_CFG_DUP_INSTANCE', iid)
-        component = _require(raw, 'component', str, where)
+        component = raw.get('component')
+        if not component:
+            # ★只声明角色的实例★：具体组件按能力选，换后端不必改图。
+            # 解析放在这里（而不是启动时）是为了让端口/连线在加载阶段就能算出来；
+            # 没有 catalog 就无法选，直接拒，不允许"先占位后补"。
+            role = _require(raw, 'role', str, where)
+            if catalog is None:
+                raise FrameworkError('E_CFG_ROLE_UNRESOLVED',
+                                     '%s: role=%s needs a catalog to resolve' % (where, role))
+            import execution as _execution
+            component, _detail = _execution.select_component(
+                catalog, [role], capabilities=raw.get('requires'),
+                execution_modes=(value.get('execution_mode'),) if value.get('execution_mode') else (),
+                exclude=raw.get('exclude') or (), prefer=raw.get('prefer'),
+                robot_id=raw.get('robot_id') or value.get('robot_id'))
+        else:
+            _require(raw, 'component', str, where)
         params = raw.get('params', {})
         if not isinstance(params, dict):
             raise FrameworkError('E_CFG_TYPE', '%s.params must be a mapping' % where)
