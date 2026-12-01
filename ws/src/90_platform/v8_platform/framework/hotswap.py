@@ -108,7 +108,8 @@ def _owns_command(catalog, component_id):
     return any(port.get('command_topic') for port in component.get('outputs', []))
 
 
-def apply(assembly, catalog, record, new_plan, ready_timeout=10.0, allow_unguarded=False):
+def apply(assembly, catalog, record, new_plan, ready_timeout=10.0, allow_unguarded=False,
+          gate=None):
     """停旧起新（**不做撤许可、不换代次**）。
 
     ★这不是换选路径★：本函数只保证"先停后起"，中间没有任何 Safety 参与。
@@ -121,8 +122,12 @@ def apply(assembly, catalog, record, new_plan, ready_timeout=10.0, allow_unguard
     # 守卫放在最前：命令所有者连"试一下"都不许——先拒绝，再谈计划是否一致。
     if not allow_unguarded and (_owns_command(catalog, record['old_component'])
                                or _owns_command(catalog, record['new_component'])):
-        raise FrameworkError('E_SWAP_NEEDS_GATE',
-                             'command owner must be swapped through guarded_swap')
+        if gate is None:
+            raise FrameworkError('E_SWAP_NEEDS_GATE',
+                                 'command owner must be swapped through guarded_swap')
+        # 生产调用方给了 gate：不再走“只停旧起新”，而是交给 Assembly 的
+        # guarded_swap（撤许可→停稳→退净→新代次→重新申请）。
+        return assembly.swap(catalog, record, new_plan, gate, ready_timeout=ready_timeout)
     _check_apply(assembly, catalog, record, new_plan)
     old_runners = list(assembly.runners.values())
     assembly.stop()

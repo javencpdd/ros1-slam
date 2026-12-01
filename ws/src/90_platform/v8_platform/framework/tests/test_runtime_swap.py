@@ -51,5 +51,41 @@ class AssemblySwapTests(unittest.TestCase):
         self.assertEqual(seen['kwargs'], {'ready_timeout': 3.0})
 
 
+class HotswapGateTests(unittest.TestCase):
+    def test_command_owner_with_gate_goes_through_assembly_swap(self):
+        import hotswap
+
+        class Stub(object):
+            def __init__(self):
+                self.called = None
+
+            def swap(self, catalog, record, new_plan, gate, **kwargs):
+                self.called = (catalog, record, new_plan, gate, kwargs)
+                return 'guarded'
+
+        catalog = {'components': {
+            'old': {'outputs': [{'command_topic': '/cmd_vel'}]},
+            'new': {'outputs': [{'command_topic': '/cmd_vel'}]},
+        }}
+        record = {'old_component': 'old', 'new_component': 'new'}
+        assembly = Stub()
+        gate = object()
+        out = hotswap.apply(assembly, catalog, record, 'PLAN', ready_timeout=7.0, gate=gate)
+        self.assertEqual(out, 'guarded')
+        self.assertEqual(assembly.called[3], gate)
+        self.assertEqual(assembly.called[4], {'ready_timeout': 7.0})
+
+    def test_command_owner_without_gate_is_refused(self):
+        import hotswap
+        catalog = {'components': {
+            'old': {'outputs': [{'command_topic': '/cmd_vel'}]},
+            'new': {'outputs': [{'command_topic': '/cmd_vel'}]},
+        }}
+        with self.assertRaises(runtime.FrameworkError) as ctx:
+            hotswap.apply(object(), catalog,
+                          {'old_component': 'old', 'new_component': 'new'}, 'PLAN')
+        self.assertEqual(ctx.exception.code, 'E_SWAP_NEEDS_GATE')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,5 +1,5 @@
 suite	command	rc	result
-framework	V8_SIM_ROOT=/opt/ros1-slam/subprojects/simulation python3 -m unittest discover	0	481 OK
+framework	V8_SIM_ROOT=/opt/ros1-slam/subprojects/simulation python3 -m unittest discover	0	483 OK
 trajectory_checker	python3 -m unittest test_trajectory_checker (validator)	0	11 OK
 local_planner	python3 -m unittest discover (local_planner/tests)	1	235 tests, 7 FAIL / 3 ERROR (与 ee2b4f9f 对照一致)
 graph_check	python3 cli.py check fixtures/manifests graph_3d_m2_lio_est.yaml	0	ok, command_owner=safety, digest 83f7bed0
