@@ -110,8 +110,10 @@ class RosSafetyGate(object):
                 return False
             if seq is not None and payload.get('stop_seq') != seq:
                 return False
-            return payload.get('evidence_kind') in ('device_reported',
-                                                    'measured_velocity_window')
+            # 契约里证据是嵌套对象 `{"evidence":{"kind","at"}}`，不是平铺字段。
+            evidence = payload.get('evidence') or {}
+            kind = evidence.get('kind') or payload.get('evidence_kind')
+            return kind in ('device_reported', 'measured_velocity_window')
 
         return self.wait_for(lambda *_: confirmed(), timeout_s)
 

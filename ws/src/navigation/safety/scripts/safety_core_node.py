@@ -294,6 +294,8 @@ class SafetyCoreNode:
             # 只把"从此刻起"的速度样本算作停稳证据，之前的巡航样本不算。
             self.motion = []
             self.pending_stop = status.stop_seq
+            rospy.logwarn('[safety] stop pending seq=%s (waiting measured stop)'
+                          % status.stop_seq)
 
     def on_odom(self, msg):
         """实测速度窗口：只回答“撤销许可后车是否真的停了”。"""
@@ -309,6 +311,8 @@ class SafetyCoreNode:
         if span < self.stop_confirm_window_s or len(window) < 3:
             return
         if max(window) > self.stop_confirm_mps:
+            rospy.logwarn_throttle(2.0, '[safety] stop waiting: max=%.3f span=%.2f'
+                                   % (max(window), span))
             return
         seq = self.pending_stop
         try:
@@ -319,7 +323,10 @@ class SafetyCoreNode:
             self.status('stop_confirm_reject:%s' % error.code)
             return
         self.pending_stop = None
-        self.publish_stop(status.stop_seq, 'stopped', status.reason)
+        self.publish_stop(status.stop_seq, 'stopped', status.reason,
+                          status.evidence_kind, status.evidence_at)
+        rospy.logwarn('[safety] stop confirmed seq=%s evidence=%s'
+                      % (status.stop_seq, status.evidence_kind))
         self.status('stop_stopped:%s' % status.stop_seq)
 
     def on_health(self, msg):
@@ -412,9 +419,17 @@ class SafetyCoreNode:
                 return
             self.publish(cmd, 'track:%s' % selection.source_id)
 
-    def publish_stop(self, stop_seq, stage, reason):
+    def publish_stop(self, stop_seq, stage, reason, evidence_kind=None, evidence_at=None):
         try:
-            payload = contracts.StopStatus(stop_seq=int(stop_seq), stage=stage, reason=reason or stage)
+            # ★stopped 帧必须带独立证据字段★：只发 stage 会被 schema 判
+            # E_SAFETY_STOP_EVIDENCE，换选侧永远等不到 stopped（实测）。
+            extra = {}
+            if evidence_kind is not None:
+                extra['evidence_kind'] = evidence_kind
+            if evidence_at is not None:
+                extra['evidence_at'] = evidence_at
+            payload = contracts.StopStatus(stop_seq=int(stop_seq), stage=stage,
+                                           reason=reason or stage, **extra)
             self.stop_status_pub.publish(String(data=contracts.dumps(payload)))
         except contracts.ContractViolation as error:
             rospy.logwarn('[safety] stop status not published: %s' % error.code)

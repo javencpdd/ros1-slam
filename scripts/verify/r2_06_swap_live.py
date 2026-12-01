@@ -211,6 +211,10 @@ def main():
             sampler.pose and start_pose and
             math.dist(sampler.pose, start_pose) > 0.05), 30)
         result['moved_after_swap'] = bool(moved)
+        result['pose_after'] = sampler.pose
+        result['moved_m_after'] = (round(math.dist(sampler.pose, start_pose), 4)
+                                   if sampler.pose and start_pose else None)
+        result['safety_after'] = sampler.status
         result['ok'] = bool(moved and record['postconditions'].get('permit_regranted'))
         result['reason'] = None if result['ok'] else 'new task did not move'
     except Exception as error:                       # noqa: BLE001
