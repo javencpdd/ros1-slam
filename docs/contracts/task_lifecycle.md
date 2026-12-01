@@ -141,7 +141,9 @@ BT 不感知算法名称、私有协议、路径点数；Assembly 按角色/能�
 - BT 不再发布任何 `geometry_msgs/Twist`；`stop_topic` 参数改名 `stop_request_topic`
   （默认 `/v8/safety/stop`），发 `v9.stop_request/1`（`origin=bt`）。
 - 取消路径**先发停止请求再发取消帧**（撤权先于执行器取消）。
-- 外来取消按执行器状态帧的 `cancel_seq` 字段识别，不再依赖后端专属 reason 字符串。
+- 外来取消按执行器状态帧的 **`cancel_seq`** 字段识别，不再依赖后端专属 reason 字符串。
+  **不再兼容裸 `seq`**：其他状态帧也常带 `seq`，读成外来取消会把正在跑的腿停掉（实测踩到）；
+  适配器改发 `cancel_seq` 之前，这条诊断通道视为未接 —— 漏一条诊断比误停一条腿安全。
 
 ### 8.3 尚未实现（如实登记，不冒充）
 
@@ -151,3 +153,21 @@ BT 不感知算法名称、私有协议、路径点数；Assembly 按角色/能�
 | `capability_version` / `map_id` / `map_version` 绑定 | 未在 BT 入口校验 | R2-05/R2-06 |
 | `deadline_s` 语义 | 用 `ttl`（绝对时刻）代替，语义偏"有效性"而非"预算" | R2-05 统一 |
 | `TaskAck`/`TaskFeedback`/`TaskResult` 三类消息 | 仍是 `/v8/bt/status` 单一 JSON 状态面 | R2-06（公共状态面收口） |
+
+### 8.4 BT 入口的拒绝码（实现值，与代码一致）
+
+| 拒绝码 | 判据 |
+|---|---|
+| `E_TASK_FIELD_MISSING` | 必填键缺失（含 `gen`）；`index` 无 `total`；引用类缺 `ref` 或缺 `points` |
+| `E_TASK_FIELD_UNKNOWN` | 出现未定义的键（拼错键名不许静默） |
+| `E_TASK_REFERENCE_TYPE` | `kind` 不在三种参考类型内 |
+| `E_TASK_REFERENCE_SHAPE` | 位姿任务夹带路径字段 / 引用任务夹带位姿 / 身份串非法 / 序号越界 |
+| `E_TASK_REFERENCE_UNSUPPORTED` | 引用类任务在解引用器接上之前一律拒（fail-closed，不许按 `(0,0,0)` 下发） |
+| `E_TASK_WINDOW_EXPIRED` | `ttl` 已过 |
+| `E_TASK_MISSION_MISMATCH` | 任务在跑时 mission/session/代次与在册不一致 |
+| `E_TASK_ROBOT_MISMATCH` | `robot` 与本节点 `~robot_id` 不符 |
+| `E_TASK_REVISION_STALE` | `rev` 小于同 scope 已接受的最大值 |
+| `E_TASK_SEQUENCE_REPLAY` | `seq` 等于已接受最大值但 `req` 不同 |
+| `E_TASK_SEQUENCE_BEHIND` | `seq` 小于已接受最大值 |
+
+结论会被记住：同一 `req` 重投返回 `DUPLICATE` 并带首次的码，不因重投翻案；台账只保留最近 512 条。
