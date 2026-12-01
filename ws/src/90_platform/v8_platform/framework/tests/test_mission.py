@@ -25,23 +25,39 @@ def flat_map():
     ]}
 
 
+IDENTITY = {'mission': 'm1', 'session': 's1', 'robot': 'lite3'}
+
+
 class GoalWireTests(unittest.TestCase):
     def test_single_goal_wire(self):
         wire = mission.goal_wire({'xyz': [1.25, -2.5, 1.6], 'yaw': 1.57,
                                   'dwell_s': 1.5, 'arrival_timeout_s': 90,
-                                  'retry_max': 2, 'label': 'up'}, 1, 1)
-        self.assertEqual(wire, 'x=1.250000;y=-2.500000;z=1.600000;yaw=1.570000;'
-                              'index=1;total=1;dwell=1.500;arrival=90.000;retry=2;label=up')
+                                  'retry_max': 2, 'label': 'up'}, 1, 1, IDENTITY)
+        # 身份字段必须排在前面且齐全：BT 准入缺一项就整条拒收
+        self.assertTrue(wire.startswith('req=m1-1;mission=m1;session=s1;robot=lite3;'))
+        self.assertIn('kind=pose', wire)
+        self.assertIn('rev=1', wire)
+        self.assertIn('seq=1', wire)
+        self.assertIn('x=1.250000;y=-2.500000;z=1.600000;yaw=1.570000', wire)
+        self.assertIn('index=1;total=1;dwell=1.500;arrival=90.000;retry=2;label=up', wire)
+
+    def test_identity_is_required_and_validated(self):
+        goal = {'xyz': [0, 0, 0]}
+        for bad in (None, {}, {'mission': 'm1', 'session': 's1'},
+                    {'mission': 'm1', 'session': 's1', 'robot': 'bad robot'},
+                    {'mission': 'm1', 'session': 's1', 'robot': 'lite3', 'sequence': -1}):
+            with self.assertRaises(ValueError):
+                mission.goal_wire(goal, 1, 1, bad)
 
     def test_timeout_fallback_and_rejections(self):
-        wire = mission.goal_wire({'xyz': [0, 0, 0], 'timeout_s': 45}, 2, 3)
+        wire = mission.goal_wire({'xyz': [0, 0, 0], 'timeout_s': 45}, 2, 3, IDENTITY)
         self.assertIn('index=2;total=3', wire)
         self.assertIn('arrival=45.000', wire)
         for goal in ({'xyz': [0, 0, None]}, {'xyz': [0, 0, 0], 'label': 'a;b'},
                      {'xyz': [0, 0, 0], 'retry_max': -1},
                      {'xyz': [0, 0, 0], 'label': 'x' * 81}):
             with self.assertRaises(ValueError):
-                mission.goal_wire(goal, 1, 1)
+                mission.goal_wire(goal, 1, 1, IDENTITY)
 
     def test_goals_single_and_multi(self):
         self.assertEqual(mission.goals({'goal': {'xyz': [0, 0, 0]}}),

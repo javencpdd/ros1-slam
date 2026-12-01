@@ -304,7 +304,13 @@ std_msgs::String cancelRequest(std::uint64_t seq, const std::string& scope,
 // ★公共停止请求★：BT 只声明"要停 + 为什么"，不写速度、不假称已停。
 // 幂等与限流：同 (reason, scope) 在 0.5 s 内只发一条，避免 20 Hz tick 把话题刷爆；
 // force 用于状态迁移的边沿（取消开始、任务结束、进程退出），必须立刻可见。
-void publishStopRequest(const std::string& reason, const std::string& scope, bool force)
+// 调用方**必须已持有** g_state.mutex。
+//
+// ★两个坑都在这里踩过（2026-12-01 一轮 L1 实测）★：
+//   1) 旧版在本函数里再加锁 ⇒ Recovery::applyLocked 持锁调用时自锁，进程挂死；
+//   2) 用 property_tree 写 JSON 会把数字写成字符串（"stop_seq":"1"），Safety 的
+//      schema 直接判 E_VERSION/E_SAFETY_FIELD 拒收，撤权根本没发生。
+void publishStopRequestLocked(const std::string& reason, const std::string& scope, bool force)
 {
   if (!g_state.stop_request_pub) return;
   const ros::WallTime now = ros::WallTime::now();
@@ -312,28 +318,29 @@ void publishStopRequest(const std::string& reason, const std::string& scope, boo
       (now - g_state.stop_last_at).toSec() < 0.5)
     return;
 
-  std::uint64_t generation = 0;
-  {
-    std::lock_guard<std::mutex> lock(g_state.mutex);
-    generation = g_state.ledger.has_live() ? g_state.ledger.live_generation() : 0;
-    g_state.stop_seq += 1;
-    g_state.stop_last_reason = reason;
-    g_state.stop_last_scope = scope;
-    g_state.stop_last_at = now;
-    boost::property_tree::ptree request;
-    request.put("type_id", "v9.stop_request/1");
-    request.put("schema_version", 1);
-    request.put("stop_seq", g_state.stop_seq);
-    request.put("scope", scope);
-    request.put("reason", reason);
-    request.put("origin", "bt");
-    request.put("execution_generation", generation);
-    std::ostringstream stream;
-    boost::property_tree::write_json(stream, request, false);
-    std_msgs::String message;
-    message.data = stream.str();
-    g_state.stop_request_pub.publish(message);
-  }
+  g_state.stop_seq += 1;
+  g_state.stop_last_reason = reason;
+  g_state.stop_last_scope = scope;
+  g_state.stop_last_at = now;
+  const std::uint64_t generation =
+      g_state.ledger.has_live() ? g_state.ledger.live_generation() : g_state.exec_generation;
+  std::ostringstream stream;
+  stream << "{\"type_id\":\"v9.stop_request/1\",\"schema_version\":1"
+         << ",\"stop_seq\":" << g_state.stop_seq
+         << ",\"scope\":\"" << scope << "\""
+         << ",\"reason\":\"" << reason << "\""
+         << ",\"origin\":\"bt\""
+         << ",\"execution_generation\":" << generation << "}";
+  std_msgs::String message;
+  message.data = stream.str();
+  g_state.stop_request_pub.publish(message);
+}
+
+// 未持锁入口（回调/树外的普通调用点用）。
+void publishStopRequest(const std::string& reason, const std::string& scope, bool force)
+{
+  std::lock_guard<std::mutex> lock(g_state.mutex);
+  publishStopRequestLocked(reason, scope, force);
 }
 
 bool transient_plan_reason(const std::string& reason)
@@ -1010,6 +1017,8 @@ public:
       g_state.last_event = "stopping_executor";
       rememberSelfIssuedLocked(seq_);
     }
+    // 与其他取消路径同上：先撤权，再让执行器收取消。
+    publishStopRequest("bt_terminal", "task", true);
     g_state.cancel_pub.publish(cancelRequest(seq_, "current", "bt_terminal"));
     start_ = std::chrono::steady_clock::now();
     return check();
@@ -1156,7 +1165,7 @@ private:
         return BT::NodeStatus::SUCCESS;
       }
     }
-    publishStopRequest("bt_recovery", "task", true);
+    publishStopRequestLocked("bt_recovery", "task", true);   // 本函数已被调用方持锁
     if (decision_.action == lite3_bt::RecoveryAction::ABORT)
     {
       g_state.pending.clear();
@@ -1435,6 +1444,9 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
   }
   g_state.task_last_code.clear();
   g_state.task_accepted += 1;
+  // 入站代次即本任务的执行代次：出站停止请求/状态面用的必须是同一套，
+  // 否则"入站 gen"和"出站 exec_generation"各说一套（一轮 L1 指出的问题）。
+  g_state.exec_generation = envelope.identity.generation;
   if (!g_state.pending.push(item))
   {
     g_state.last_event = "queue_full";

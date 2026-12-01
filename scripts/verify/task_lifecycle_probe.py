@@ -212,12 +212,55 @@ def main():
             'stop_before_cancel': ordered,
         }
 
+        # 8b 生产者产物：mission.goal_wire 生成的那串必须被 BT 接受（防"生产者没迁移"）
+        wire = ''
+        try:
+            sys.path.insert(0, os.path.join(REPO, 'ws', 'src', '90_platform', 'v8_platform', 'framework'))
+            import mission as mission_mod
+            wire = mission_mod.goal_wire(
+                {'xyz': [0.05, 0.45, 0.0], 'yaw': 0.0}, 1, 1,
+                {'mission': 'producer', 'session': 'psess', 'robot': 'probe'})
+        except Exception as error:      # noqa: BLE001 - 生产者不可导入时如实记 INVALID 依据
+            result['producer_error'] = repr(error)
+        if wire:
+            before = int(rec.latest().get('task_accepted') or 0)
+            after = send(wire)
+            result['producer_wire'] = {'wire': wire,
+                                       'accepted_before': before,
+                                       'accepted_after': after.get('task_accepted'),
+                                       'code': after.get('task_code')}
+        else:
+            result['producer_wire'] = {'wire': None}
+
+        # 8c BT 发出的停止帧必须过公共 schema（一轮 L1 抓到 property_tree 把数字写成字符串，
+        #     Safety 判 E_VERSION 整条拒收 —— 撤权根本没发生，而"有 stop 帧"看起来是通的）
+        frame_ok, frame_err = None, None
+        first_stop = (result['stop_order']['stops'] or [None])[0]
+        if first_stop:
+            try:
+                sys.path.insert(0, os.path.join(REPO, 'ws', 'src', 'navigation', 'interfaces'))
+                import navigation_interfaces as nav
+                nav.validate('stop_request', first_stop)
+                frame_ok = True
+            except Exception as error:      # noqa: BLE001
+                frame_ok, frame_err = False, repr(error)
+        result['stop_frame'] = {'frame': first_stop, 'schema_ok': frame_ok, 'error': frame_err}
+
         # 9 BT 不得在遥测速度口上有发布者
         info = subprocess.run(['rostopic', 'info', TELEOP], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, universal_newlines=True)
         publishers = [line for line in info.stdout.splitlines() if line.strip().startswith('*')]
         bt_vel = [line for line in publishers if '/bt_probe' in line]
         result['no_velocity'] = {'publishers': publishers, 'bt_publishers': bt_vel}
+
+        # 10 存活：状态面每 0.5 s 一条；数 3 s 内的条数，0/1 说明树被卡死
+        #    （一轮 L1 抓到 recovery 路径持锁重入导致 futex 自锁，表现就是"进程在、状态停"）
+        with rec.lock:
+            alive_start = len(rec.status)
+        time.sleep(3.0)
+        with rec.lock:
+            alive_count = len(rec.status) - alive_start
+        result['alive_status_in_3s'] = alive_count
 
         checks = {
             'idempotent': (int(result['duplicate']['accepted'] or 0) == accepted0
@@ -232,6 +275,11 @@ def main():
             'mission_code': result['mission']['code'] == 'E_TASK_MISSION_MISMATCH',
             'robot_code': result['robot']['code'] == 'E_TASK_ROBOT_MISMATCH',
             'stop_first': result['stop_order']['stop_before_cancel'],
+            'producer_accepted': bool(result.get('producer_wire', {}).get('wire'))
+                                 and int(result['producer_wire'].get('accepted_after') or 0)
+                                 > int(result['producer_wire'].get('accepted_before') or 0),
+            'stop_frame_schema': bool(result.get('stop_frame', {}).get('schema_ok')),
+            'bt_alive': alive_count >= 2,
             'bt_silent_on_cmd': not bt_vel,
         }
         result['checks'] = checks

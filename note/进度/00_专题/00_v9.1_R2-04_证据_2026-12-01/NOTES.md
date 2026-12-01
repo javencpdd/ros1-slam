@@ -61,6 +61,20 @@
 | 真机速度仲裁 | 未变，仍由 Safety + mux 负责 | 不在本包 |
 | 完整装配下的"取消→停车"端到端 | 只证到"停止请求→HOLD + 定位不停"；`/cmd_vel` 出口的 mux/safety 组合归 R2-01/R2-06 | R2-06 |
 
+## 四之二、一轮正式 L1 的整改（2026-12-01）
+
+一轮独立子代理（`workbuddy-l1-r204a` / `l1-sess-r204a`，被审 `8491812b`）判 FAIL，三条 P1：
+
+| P1 | 问题 | 整改 |
+|---|---|---|
+| 1 | **自锁**：`publishStopRequest` 内部加锁，而 `Recovery::applyLocked` 已持锁调用 ⇒ 出厂 `recovery_mode=skip` 下路径一失败就冻住（实测状态面 4 s 零新增，进程 futex 等待） | 拆成 `publishStopRequestLocked`（调用方持锁）与 `publishStopRequest`（自锁）；recovery 与 StopExecutor 走 Locked 版；探针增 `bt_alive`（3 s 内状态 ≥2 条） |
+| 2 | **停止帧被 Safety 全量拒收**：`property_tree` 把数字写成字符串（`"stop_seq":"1"`），Safety 判 `E_VERSION` / `E_SAFETY_FIELD` ⇒ 撤权从未发生，而"有 stop 帧"看起来是通的 | 改为手写 JSON 输出数字类型；探针用公共 schema 校验 BT 实际发出的帧（`stop_frame_schema=true`） |
+| 3 | **生产者没迁移**：`mission.goal_wire` 产物 4/4 被 `E_TASK_FIELD_MISSING` 拒收 | `goal_wire(goal, index, total, identity)` 身份必填并校验；`app_runner_execute` 按任务 id 生成 mission/session/robot/gen；探针增 `producer_accepted` |
+
+另修 P2：`gen` 按契约改为必填（缺项即 `E_TASK_FIELD_MISSING`）；接受任务时把入站代次落到
+`g_state.exec_generation`，出站停止请求与状态面用同一套代次；台账 `acks_` 上界 512 条；
+`StopExecutor` 也改为"先撤权后取消"。
+
 ## 五、风险与已避开的坑
 
 - **去掉 BT 的零速发布**依赖 mux 的"无源即零速"（`safe_cmd_vel_mux.py` 的 C8 分支）与 Safety 撤权。

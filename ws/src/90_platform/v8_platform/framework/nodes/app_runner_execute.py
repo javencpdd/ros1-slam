@@ -329,9 +329,18 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         start_pub.publish(signed(start))
         if not interactive:
             if len(mission_goals) > 1:
+                # 身份随任务一起下发：mission 取任务 id，session 取本次运行的
+                # port+时刻（同一 master 内唯一即可），robot 取任务声明或默认机体。
+                identity = {
+                    'mission': str(task.get('task_id') or 'task').replace(' ', '_'),
+                    'session': 'run-%d-%d' % (port, int(time.time() * 1000) % 1000000),
+                    'robot': str(task.get('robot_id') or 'lite3'),
+                    'generation': 0,
+                    'revision': 1,
+                }
                 for index, item in enumerate(mission_goals, 1):
                     mission_pub.publish(String(data=mission.goal_wire(
-                        item, index, len(mission_goals))))
+                        item, index, len(mission_goals), identity)))
                     time.sleep(0.05)
             else:
                 goal_pub.publish(signed(goal))

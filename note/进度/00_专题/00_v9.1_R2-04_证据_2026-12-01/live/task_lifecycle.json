@@ -1,4 +1,5 @@
 {
+  "alive_status_in_3s": 6,
   "baseline": {
     "accepted": 1,
     "duplicates": 0,
@@ -16,14 +17,17 @@
   },
   "checks": {
     "behind_code": true,
+    "bt_alive": true,
     "bt_silent_on_cmd": true,
     "expired_code": true,
     "idempotent": true,
     "mission_code": true,
+    "producer_accepted": true,
     "replay_code": true,
     "robot_code": true,
     "stale_rev_code": true,
-    "stop_first": true
+    "stop_first": true,
+    "stop_frame_schema": true
   },
   "duplicate": {
     "accepted": 1,
@@ -43,6 +47,12 @@
     "bt_publishers": [],
     "publishers": []
   },
+  "producer_wire": {
+    "accepted_after": 2,
+    "accepted_before": 1,
+    "code": "",
+    "wire": "req=producer-1;mission=producer;session=psess;robot=probe;gen=0;kind=pose;rev=1;seq=1;x=0.050000;y=0.450000;z=0.000000;yaw=0.000000;index=1;total=1"
+  },
   "reason": "task identity + stop request behave as specified",
   "replay": {
     "code": "E_TASK_SEQUENCE_REPLAY",
@@ -56,40 +66,53 @@
     "code": "E_TASK_REVISION_STALE",
     "event": "task_reject"
   },
+  "stop_frame": {
+    "error": null,
+    "frame": {
+      "execution_generation": 0,
+      "origin": "bt",
+      "reason": "bt_cancel",
+      "schema_version": 1,
+      "scope": "task",
+      "stop_seq": 1,
+      "type_id": "v9.stop_request/1"
+    },
+    "schema_ok": true
+  },
   "stop_order": {
     "delta_s": 0.0,
-    "local_cancel_t": 159601.957885175,
+    "local_cancel_t": 160801.625041782,
     "local_cancels": [
       "77:current:lifecycle_probe"
     ],
     "stop_before_cancel": true,
-    "stop_t": 159601.957765304,
+    "stop_t": 160801.624893012,
     "stops": [
       {
-        "execution_generation": "0",
+        "execution_generation": 0,
         "origin": "bt",
         "reason": "bt_cancel",
-        "schema_version": "1",
+        "schema_version": 1,
         "scope": "task",
-        "stop_seq": "1",
+        "stop_seq": 1,
         "type_id": "v9.stop_request/1"
       },
       {
-        "execution_generation": "0",
+        "execution_generation": 0,
         "origin": "bt",
         "reason": "bt_cancel",
-        "schema_version": "1",
+        "schema_version": 1,
         "scope": "task",
-        "stop_seq": "2",
+        "stop_seq": 2,
         "type_id": "v9.stop_request/1"
       },
       {
-        "execution_generation": "0",
+        "execution_generation": 0,
         "origin": "bt",
         "reason": "bt_cancel",
-        "schema_version": "1",
+        "schema_version": 1,
         "scope": "task",
-        "stop_seq": "3",
+        "stop_seq": 3,
         "type_id": "v9.stop_request/1"
       }
     ]

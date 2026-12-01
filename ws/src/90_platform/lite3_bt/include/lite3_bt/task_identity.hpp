@@ -132,7 +132,7 @@ inline bool parse_task_envelope(const std::string& text, TaskEnvelope* out, std:
   if (out == 0 || error == 0) return false;
   TaskEnvelope value;
   bool has_req = false, has_mission = false, has_session = false, has_robot = false;
-  bool has_kind = false, has_rev = false, has_seq = false;
+  bool has_kind = false, has_rev = false, has_seq = false, has_gen = false;
   bool has_x = false, has_y = false, has_z = false;
   std::size_t start = 0;
   while (start <= text.size())
@@ -181,6 +181,7 @@ inline bool parse_task_envelope(const std::string& text, TaskEnvelope* out, std:
           *error = kErrReferenceShape;
           return false;
         }
+        has_gen = true;
       }
       else if (key == "kind")
       {
@@ -282,7 +283,9 @@ inline bool parse_task_envelope(const std::string& text, TaskEnvelope* out, std:
     start = end + 1;
   }
 
-  if (!has_req || !has_mission || !has_session || !has_robot || !has_kind || !has_rev || !has_seq)
+  // 执行代次按契约必填：缺了就不知道这条任务属于哪一代执行上下文。
+  if (!has_req || !has_mission || !has_session || !has_robot || !has_gen || !has_kind ||
+      !has_rev || !has_seq)
   {
     *error = kErrFieldMissing;
     return false;
@@ -380,6 +383,8 @@ public:
     ack.verdict = decision.verdict;
     ack.code = decision.code;
     acks_[identity.request_id] = ack;
+    // 有界：长会话里 request 越来越多，只保留最近 512 条——被淘汰的只影响极早的重投
+    while (acks_.size() > 512) acks_.erase(acks_.begin());
     last_code_ = decision.code;
     if (decision.verdict == TaskVerdict::ACCEPT)
     {

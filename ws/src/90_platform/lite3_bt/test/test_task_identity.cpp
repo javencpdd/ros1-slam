@@ -66,19 +66,22 @@ int main()
          kErrFieldMissing);
   assert(parse_error("req=r1;mission=m1;robot=lite3;kind=pose;rev=1;seq=1;x=1;y=2;z=0") ==
          kErrFieldMissing);
-  // 未知键（拼错键名不许静默）
+  // 缺执行代次（契约必填）
   assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;kind=pose;rev=1;seq=1;"
+                     "x=1;y=2;z=0") == kErrFieldMissing);
+  // 未知键（拼错键名不许静默）
+  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;gen=0;kind=pose;rev=1;seq=1;"
                      "x=1;y=2;z=0;dwellx=1") == kErrFieldUnknown);
   // 参考类型
-  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;kind=cloud;rev=1;seq=1;"
+  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;gen=0;kind=cloud;rev=1;seq=1;"
                      "points=3") == kErrReferenceType);
   // 位姿任务夹带路径字段
-  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;kind=pose;rev=1;seq=1;"
+  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;gen=0;kind=pose;rev=1;seq=1;"
                      "x=1;y=2;z=0;points=3") == kErrReferenceShape);
   // 引用任务缺引用、或夹带位姿
-  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;kind=path_ref;rev=1;seq=1") ==
+  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;gen=0;kind=path_ref;rev=1;seq=1") ==
          kErrFieldMissing);
-  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;kind=path_ref;rev=1;seq=1;"
+  assert(parse_error("req=r1;mission=m1;session=s1;robot=lite3;gen=0;kind=path_ref;rev=1;seq=1;"
                      "points=3;x=1") == kErrReferenceShape);
   // 序号/总数
   // 声明序号却不声明总数：无法判越界，按缺项拒（helper 只在 total>0 时才写 index）
@@ -87,7 +90,7 @@ int main()
   assert(parse_error(pose_task("r1", "m1", 4, 3)) == kErrReferenceShape);
   assert(parse_error(pose_task("r1", "m1", 0, 3)) == kErrReferenceShape);
   // 身份串里出现空格/分号
-  assert(parse_error("req=r 1;mission=m1;session=s1;robot=lite3;kind=pose;rev=1;seq=1;"
+  assert(parse_error("req=r 1;mission=m1;session=s1;robot=lite3;gen=0;kind=pose;rev=1;seq=1;"
                      "x=1;y=2;z=0") == kErrReferenceShape);
 
   // 引用类任务正常路径
