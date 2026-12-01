@@ -22,6 +22,10 @@
 | `live/continuity.log` | 五条话题速率 |
 | `live/loc_revoke.json` | 定位断流 → 独立撤权（revoke 模式）PASS |
 | `live/loc_revoke_ttl.json` | 定位节点猝死 → 健康过期撤权（ttl 模式）PASS |
+| `live/loc_case_jump.json` | 跳变端到端：注入 1.0 m ⇒ `E_LOC_JUMP`、跳变样本不出位姿、健康面 unhealthy、连续样本后恢复 |
+| `live/loc_case_quality_unknown.json` | 未声明质量 ⇒ `degraded` + `E_LOC_QUALITY_UNKNOWN`、`localization_ok=False` |
+| `live/loc_case_quality_relocalizing.json` | 质量 relay→converged 三态：degraded / unhealthy / healthy |
+| `live/loc_case_gate_no_resume.json` | 门控断流发一次取消并锁存；恢复后不再取消、不发目标（旧任务不自动重启） |
 | `live/safety_scenarios/` | R2-02 六场景回归复跑（hold/health/track/stop/oversize/permit_schema） |
 | `offline_tests/*.log` | 六个套件日志（容器内实跑） |
 
@@ -119,7 +123,7 @@ ttl 模式（`loc_revoke_ttl.json`）：杀掉 loc 节点后 26 个尾样本全�
 
 | 日志 | 内容 | 结果 |
 |---|---|---|
-| `loc_contract_suites.log` | `test_extrinsics`+`test_localization_status`+`test_pose_contract`+`test_localization_contract` | 79 OK |
+| `loc_contract_suites.log` | 同上 ＋ `test_graph_3d_assembly`/`test_graph_wiring`/`test_node_entrypoints` | **103 OK** |
 | `graph_suites.log` | `test_graph_3d_assembly`+`test_graph_wiring`+`test_node_entrypoints`+`test_asset_paths` | 30 OK |
 | `safety_suites.log` | `navigation/safety/tests` 全量（含 `test_localization_revoke` 12 项） | 196 OK |
 | `interfaces_suites.log` | `navigation/interfaces/tests` | 30 OK |
@@ -130,7 +134,29 @@ ttl 模式（`loc_revoke_ttl.json`）：杀掉 loc 节点后 26 个尾样本全�
 原因是该计划含 `environment=container` 的 `localization.node_contract`（编目既定语义，非本轮引入），
 该套件已在容器内随上面的 79 项跑绿。
 
-## 四、需登记的现状（不在本包范围，未改）
+## 四、正式 L1 首轮（FAIL）与整改
+
+首轮正式 L1（复核者 `workbuddy-l1-r203`、会话 `l1-sess-r203`，被审 `6878caa7`）判 **FAIL**，
+报告 `00_v9.1_R2-03_正式L1复核_2026-12-01.md`。四条 P1 与整改：
+
+| P1 | 问题 | 整改 |
+|---|---|---|
+| ① | 重定位/跳变/质量缺端到端实跑 | 新增 `scripts/verify/loc_contract_scenarios.py` 四场景（jump / quality_unknown / quality_relocalizing / gate_no_resume），全部 PASS，读数见 `live/loc_case_*.json` |
+| ② | `E_EXTRINSIC_MODEL_DRIFT` 不在原因码白名单 ⇒ 状态面/健康面静默停更而位姿照发 | 原因码入契约 `REASONS` 与 schema enum（`test_localization_status` 有对表用例） |
+| ③ | `quality=unknown` 被映射成 healthy/converged | `classify` 把非 converged 一律降级为 `degraded`+`E_LOC_QUALITY_UNKNOWN`；节点默认值由 `converged` 改 `unknown`，三张 M2 图与 HDL/夹具图**显式声明** `quality: converged` 并注依据 |
+| ④ | F「旧任务不自动续跑」无 BT 侧证据 | `gate_no_resume` 场景：`loc_motion_gate` 异常时发一条 `seq:mission:loc_health` 并锁存，恢复后**不再取消、不发任何目标**（`goals_after_recovery=[]`）；BT 队列语义仍归 R2-04 |
+
+另修 P2：`body_from_sensor` 与 `ws/src/10_slam/lite3_slam/config/faster_lio_outdoor.yaml` 的 `extrinsic_T`
+双份存在且无对表 —— 新增 `test_extrinsics.FasterLioConfigTest`（yaml 与 URDF `lidar_z/lidar_pitch_deg` 两处对表）。
+
+顺带修一处判据顺序：跳变样本被拒收后位姿必然变旧，原实现先报 `E_LOC_STALE`，把根因藏了；
+现跳变优先（`test_jump_reason_wins_over_stale`）。
+
+整改后复跑：框架 **103**、safety 196、interfaces 30、verification 33、tf 负控 24，rc 全 0；
+M2 生产链实跑 `state=healthy / quality=converged / model_check=ok / digest=39cc8366…`，
+`loc−TF=0.0`、`loc−GT=5.6 mm`、TF 审计 8 边 PASS、撤权 revoke/ttl 双 PASS。
+
+## 五、需登记的现状（不在本包范围，未改）
 
 | 项 | 读数 | 归属 |
 |---|---|---|

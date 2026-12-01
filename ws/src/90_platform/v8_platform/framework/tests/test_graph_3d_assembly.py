@@ -89,6 +89,10 @@ class M2LioContactPoseWiringTests(unittest.TestCase):
                 self.assertNotIn('sensor_to_base_xyz', loc)
                 self.assertNotIn('sensor_to_base_rpy', loc)
                 self.assertNotIn('gt_topic', loc, '生产图不得订阅 GT')
+                # 质量默认 unknown（未声明即降级）；生产图必须显式写 converged 并给依据注释，
+                # 否则适配层会把整条链判 degraded，Safety 直接撤权。
+                self.assertEqual(loc.get('quality'), 'converged',
+                                 '生产图必须显式声明 quality 假设')
                 # 清单声明 body→base_link 归本组件所有；只对"派生 T2 且发 TF"的图成立，
                 # identity_base 的 HDL/委测图不发这条边，故两边必须成对出现。
                 ownership = self.catalog['components']['v8.fw.localization_source']['tf_edges']

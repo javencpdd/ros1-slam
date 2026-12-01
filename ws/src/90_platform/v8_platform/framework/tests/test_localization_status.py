@@ -47,10 +47,32 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(state, 'unhealthy')
         self.assertEqual(reasons, (lc.REASON_JUMP,))
 
+    def test_jump_reason_wins_over_stale(self):
+        """跳变样本被拒收后位姿也会变旧；成因必须报跳变，不能只报过期。"""
+        state, _, reasons = lc.classify(True, False, jump=True)
+        self.assertEqual(state, 'unhealthy')
+        self.assertEqual(reasons, (lc.REASON_JUMP,))
+
     def test_relocalizing_is_degraded(self):
         state, quality, reasons = lc.classify(True, True, reported_quality='relocalizing')
         self.assertEqual(state, 'degraded')
         self.assertEqual(quality, 'relocalizing')
+
+    def test_unreported_quality_cannot_be_healthy(self):
+        """源没声明收敛（含 unknown）就不能当健康源——默认不许替算法签"已收敛"。"""
+        for value in ('unknown', '', 'weird'):
+            with self.subTest(quality=value):
+                state, quality, reasons = lc.classify(True, True, reported_quality=value)
+                self.assertEqual(state, 'degraded')
+                self.assertEqual(quality, 'unknown')
+                self.assertEqual(reasons, (lc.REASON_QUALITY_UNKNOWN,))
+
+    def test_model_drift_reason_is_part_of_the_contract(self):
+        """外参漂移码必须被状态面接受，否则节点会静默停止发布状态面与健康面。"""
+        payload = lc.status_payload('faster_lio', 'unhealthy', 'lost', 'map', 1.0,
+                                    time.monotonic(), 0.0, True, reasons=(lc.REASON_MODEL_DRIFT,))
+        self.assertIn(lc.REASON_MODEL_DRIFT, payload['reasons'])
+        lc.health_payload(payload, 0.3)
 
     def test_reported_lost_is_unhealthy(self):
         """算法自报"丢了"时位姿可能仍然新鲜，但不能再当运动依据。"""

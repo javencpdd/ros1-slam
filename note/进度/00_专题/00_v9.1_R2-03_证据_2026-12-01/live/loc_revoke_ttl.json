@@ -6,18 +6,19 @@
     "READY|gen=0|reject:E_SAFETY_NOT_ACTIVE",
     "READY|gen=0|hold:E_SAFETY_NO_PERMIT",
     "READY|gen=0|reject:E_SAFETY_NOT_ACTIVE",
+    "READY|gen=0|hold:E_SAFETY_NO_PERMIT",
     "ACTIVE|gen=0|permit_granted",
-    "ACTIVE|gen=0|hold:E_SAFETY_SOURCE_STALE",
     "ACTIVE|gen=0|track:navigation"
   ],
   "b_cancel_messages": 0,
   "b_loc_stale_seen": true,
   "b_loc_state_tail": "unhealthy",
-  "b_tail_samples": 12,
+  "b_tail_samples": 13,
   "b_zero_after_cut": true,
-  "d_samples": 26,
+  "d_samples": 25,
   "d_zero_after_kill": true,
   "mode": "ttl",
   "reason": "ttl expiry revokes after localisation node death",
+  "safety_start": "launch",
   "verdict": "PASS"
 }

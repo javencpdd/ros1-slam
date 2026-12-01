@@ -248,6 +248,8 @@ def main():
                           # 本探针不关心位姿数值，但也不许用 identity_base 绕过配对校验。
                           '_t2_source:=extrinsics', '_extrinsics_file:=' + EXTRINSICS,
                           '_frame:=map', '_lio_to_map:=false',
+                          # 本探针不测质量维度，显式声明已收敛（默认 unknown 会降级）
+                          '_quality:=converged',
                           '_max_age_s:=0.5', '_health_ttl_s:=0.3',
                           '_pose_topic:=/v8/local/pose',
                           '_localization_topic:=/v8/local/localization_ok',

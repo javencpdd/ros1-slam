@@ -195,7 +195,10 @@ def main():
     health_ttl = float(rospy.get_param('~health_ttl_s', 0.3))
     # 定位质量由算法侧上报（NDT/HDL 的重定位状态），本节点不自造：
     # 初值取参数，运行期由 `~quality_topic`（std_msgs/String）覆盖。
-    quality_hint = rospy.get_param('~quality', 'converged')
+    # ★默认 unknown，不默认 converged★：源没有声明收敛就不能当健康源；
+    # 生产图必须显式写 `quality: converged` 并说明依据（当前 LIO 无重定位状态上报，
+    # 收敛由 health 门 + 跳变门守）。默认值放 converged 等于替算法签了字。
+    quality_hint = rospy.get_param('~quality', 'unknown')
     quality_topic = rospy.get_param('~quality_topic', '')
     # 状态面里的 source_id 默认等于适配器源；HDL 图沿用 faster_lio 适配路径，
     # 但对外应如实报 `hdl`，由该参数区分（否则状态面会把 HDL 说成 Faster-LIO）。

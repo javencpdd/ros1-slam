@@ -82,6 +82,49 @@ class DerivationTest(unittest.TestCase):
                          {'base': 'base_link', 'sensor': 'rslidar', 'body': 'body'})
 
 
+class FasterLioConfigTest(unittest.TestCase):
+    """`body_from_sensor` 与 LIO 自己的 extrinsic_T 必须一致。
+
+    这两个文件都在"声明雷达原点在 IMU 系中的位置"。只改一边（例如现场重新标定后只动
+    yaml）会让 T2 静默偏 4.4 cm，而两侧都没有任何运行期告警——正是 R0-03 D1 那一型的复发。
+    """
+
+    YAML = os.path.join(REPO, 'ws', 'src', '10_slam', 'lite3_slam', 'config',
+                        'faster_lio_outdoor.yaml')
+
+    def _yaml_xyz(self):
+        pattern = re.compile(r'extrinsic_T:\s*\[([^\]]+)\]')
+        with open(self.YAML, encoding='utf-8') as stream:
+            found = pattern.search(stream.read())
+        self.assertIsNotNone(found, 'faster_lio_outdoor.yaml 里找不到 extrinsic_T')
+        return [float(v) for v in found.group(1).split(',')]
+
+    def test_body_from_sensor_matches_lio_config(self):
+        ext = ex.load(EXTRINSICS)
+        yaml_xyz = self._yaml_xyz()
+        for index, value in enumerate(yaml_xyz):
+            self.assertAlmostEqual(ext.body_from_sensor_xyz[index], value, places=6,
+                                   msg='外参文件与 LIO yaml 的 extrinsic_T 不一致（第 %d 项）' % index)
+
+    def test_base_from_sensor_matches_urdf(self):
+        urdf = os.path.join(REPO, 'subprojects', 'simulation', 'ws', 'src', 'lite3_gazebo_sim',
+                            'urdf', 'lite3_planar.urdf.xacro')
+        if not os.path.exists(urdf):
+            self.skipTest('urdf not found')
+        with open(urdf, encoding='utf-8') as stream:
+            text = stream.read()
+        ext = ex.load(EXTRINSICS)
+        # URDF 用 xacro 变量写安装值（xyz="0 0 ${lidar_z}"），所以先取变量定义再比。
+        props = dict(re.findall(r'<xacro:property name="([\w_]+)" value="([^"]*)"/>', text))
+        self.assertIn('lidar_z', props, 'URDF 里找不到 lidar_z 定义')
+        self.assertIn('lidar_pitch_deg', props, 'URDF 里找不到 lidar_pitch_deg 定义')
+        self.assertAlmostEqual(ext.base_from_sensor_xyz[2], float(props['lidar_z']), places=6,
+                               msg='外参文件的安装高与 URDF lidar_z 不一致')
+        self.assertAlmostEqual(ext.base_from_sensor_rpy[1],
+                               math.radians(float(props['lidar_pitch_deg'])), places=9,
+                               msg='外参文件的安装俯仰与 URDF lidar_pitch_deg 不一致')
+
+
 class ValidationTest(unittest.TestCase):
     def test_identity_mounting_is_refused(self):
         doc = document()

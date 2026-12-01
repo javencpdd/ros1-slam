@@ -28,7 +28,8 @@
       "items": {
         "type": "string",
         "enum": ["E_LOC_NO_SAMPLE", "E_LOC_STAMP_INVALID", "E_LOC_STALE", "E_LOC_JUMP",
-                 "E_LOC_RELOCALIZING", "E_LOC_LOST", "E_LOC_NOT_NAV_SOURCE"]
+                 "E_LOC_RELOCALIZING", "E_LOC_LOST", "E_LOC_NOT_NAV_SOURCE",
+                 "E_LOC_QUALITY_UNKNOWN", "E_EXTRINSIC_MODEL_DRIFT"]
       }
     },
     "samples": {"type": "integer", "minimum": 0},

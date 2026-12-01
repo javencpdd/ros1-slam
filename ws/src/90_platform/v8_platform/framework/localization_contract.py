@@ -34,6 +34,9 @@ REASON_JUMP = 'E_LOC_JUMP'
 REASON_RELOCALIZING = 'E_LOC_RELOCALIZING'
 REASON_LOST = 'E_LOC_LOST'
 REASON_NOT_NAV = 'E_LOC_NOT_NAV_SOURCE'
+REASON_QUALITY_UNKNOWN = 'E_LOC_QUALITY_UNKNOWN'
+# 外参漂移：现场 TF 与模型/外参文件不一致（代码常量在 extrinsics.MODEL_DRIFT）。
+REASON_MODEL_DRIFT = 'E_EXTRINSIC_MODEL_DRIFT'
 
 
 def classify(sample_present, fresh, stamp_ok=True, jump=False, reported_quality='converged'):
@@ -48,15 +51,21 @@ def classify(sample_present, fresh, stamp_ok=True, jump=False, reported_quality=
         return 'unknown', 'unknown', (REASON_NO_SAMPLE,)
     if not stamp_ok:
         return 'unhealthy', 'lost', (REASON_STAMP_INVALID,)
+    if jump:
+        # 跳变先于"过期"：跳变样本被拒收之后，位姿自然也跟着变旧，
+        # 但根因是跳变。先报过期会把成因藏起来（L1 实跑就是这个现象）。
+        return 'unhealthy', 'lost', (REASON_JUMP,)
     if not fresh:
         return 'unhealthy', 'lost', (REASON_STALE,)
-    if jump:
-        return 'unhealthy', 'lost', (REASON_JUMP,)
     if reported_quality == 'lost':
         # 算法自报丢失：位姿仍可能"新鲜"，但它已经不是可用依据。
         return 'unhealthy', 'lost', (REASON_LOST,)
     if reported_quality == 'relocalizing':
         return 'degraded', 'relocalizing', (REASON_RELOCALIZING,)
+    if reported_quality != 'converged':
+        # 算法没有声明"已收敛"（含 unknown）就不能当健康源：宁可降级让 Safety 撤权，
+        # 也不许把未声明的质量当成 converged 放行。
+        return 'degraded', 'unknown', (REASON_QUALITY_UNKNOWN,)
     return 'healthy', 'converged', ()
 
 
@@ -178,9 +187,11 @@ def resolve_source(requested, allow_gt_source=False):
 
 # 状态面/健康面上允许出现的原因码全集；schema 的 enum 与此一致（有测试守）。
 REASONS = (REASON_NO_SAMPLE, REASON_STAMP_INVALID, REASON_STALE, REASON_JUMP,
-           REASON_RELOCALIZING, REASON_LOST, REASON_NOT_NAV)
+           REASON_RELOCALIZING, REASON_LOST, REASON_NOT_NAV, REASON_QUALITY_UNKNOWN,
+           REASON_MODEL_DRIFT)
 
 __all__ = ['STR_SOURCE_STATES', 'QUALITIES', 'REASONS', 'TYPE_STATUS', 'TYPE_HEALTH',
            'HEALTH_SOURCE_ID', 'REASON_NO_SAMPLE', 'REASON_STAMP_INVALID', 'REASON_STALE',
            'REASON_JUMP', 'REASON_RELOCALIZING', 'REASON_LOST', 'REASON_NOT_NAV',
+           'REASON_QUALITY_UNKNOWN', 'REASON_MODEL_DRIFT',
            'StatusError', 'classify', 'status_payload', 'health_payload', 'resolve_source']

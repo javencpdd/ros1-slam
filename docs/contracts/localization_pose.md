@@ -66,7 +66,7 @@ T2             = inverse(base_from_body)
 |---|---|
 | `source_id` | 实际生效的定位源标识 |
 | `state` | `healthy / degraded / unhealthy / unknown`（Safety 可消费口径） |
-| `quality` | `converged / relocalizing / lost / unknown`（算法自报口径，不替代 state；由算法经 `~quality_topic` 上报，适配层只做映射） |
+| `quality` | `converged / relocalizing / lost / unknown`（算法自报口径，不替代 state；由算法经 `~quality_topic` 上报，适配层只做映射）。**默认 `unknown`**：源没声明收敛就不当健康源，生产图必须显式写 `quality: converged` 并给依据 |
 | `frame` | 公共位姿坐标系 |
 | `src_stamp` / `observed_wall` | 源戳（ROS）与观测时刻（本地单调钟） |
 | `age_s` / `fresh` | 源戳年龄与活跃判定（双时钟） |
@@ -86,9 +86,13 @@ T2             = inverse(base_from_body)
 | 源戳停走超过 `max_age_s`（ROS 或墙钟任一） | `unhealthy` | `lost` | `E_LOC_STALE` |
 | 单步位移 > `jump_m`（该样本被拒收） | `unhealthy` | `lost` | `E_LOC_JUMP` |
 | 算法自报丢失（位姿仍新鲜） | `unhealthy` | `lost` | `E_LOC_LOST` |
+| 算法未声明收敛（quality=unknown 或未上报） | `degraded` | `unknown` | `E_LOC_QUALITY_UNKNOWN` |
 | 算法上报重定位中 | `degraded` | `relocalizing` | `E_LOC_RELOCALIZING` |
 | 该源不作导航依据（NDT） | `degraded` | 原质量 | `E_LOC_NOT_NAV_SOURCE` |
 | 现场 TF 与模型/外参文件不符 | `unhealthy` | `lost` | `E_EXTRINSIC_MODEL_DRIFT` |
+
+跳变与过期的优先级：跳变样本被拒收后位姿必然随之变旧，但成因报**跳变**（`E_LOC_JUMP`），不报过期 —— 否则根因被掩盖（R2-03 首轮 L1 实跑即此现象，已修）。
+
 | 以上皆无 | `healthy` | `converged` | （空） |
 
 ## 5. 与 Safety 的接线

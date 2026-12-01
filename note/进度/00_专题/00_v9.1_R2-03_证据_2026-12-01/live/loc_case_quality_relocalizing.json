@@ -1,0 +1,29 @@
+{
+  "case": "quality_relocalizing",
+  "reason": "quality transitions tracked end to end",
+  "seen": [
+    {
+      "quality": "relocalizing",
+      "reasons": [
+        "E_LOC_RELOCALIZING"
+      ],
+      "reported": "relocalizing",
+      "state": "degraded"
+    },
+    {
+      "quality": "lost",
+      "reasons": [
+        "E_LOC_LOST"
+      ],
+      "reported": "lost",
+      "state": "unhealthy"
+    },
+    {
+      "quality": "converged",
+      "reasons": [],
+      "reported": "converged",
+      "state": "healthy"
+    }
+  ],
+  "verdict": "PASS"
+}

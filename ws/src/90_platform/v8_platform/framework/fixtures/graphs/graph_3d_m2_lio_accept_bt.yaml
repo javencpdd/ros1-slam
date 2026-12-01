@@ -168,6 +168,9 @@ instances:
       # 生产 TF body->base_link 由本节点用同一派生值发出。R0-03 D1 的双口径
       # （TF 用雷达值、loc 用 IMU 值，相差 5.1 cm）自此不再存在。
       t2_source: extrinsics
+      # 本源不提供重定位/质量上报，这里显式声明"按已收敛处理"；
+      # 收敛由健康门、新鲜度门与跳变门守，未声明时适配层默认 unknown 并降级。
+      quality: converged
       # 仓库相对：render.py 会翻成 $(find v8_platform)/configs/…，换挂载点仍可解析。
       extrinsics_file: ws/src/90_platform/v8_platform/configs/lite3/robot_extrinsics.json
       publish_tf: true

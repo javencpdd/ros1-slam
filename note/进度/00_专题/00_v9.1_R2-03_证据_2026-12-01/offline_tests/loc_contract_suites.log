@@ -6,6 +6,8 @@ test_describe_carries_calibration_identity (test_extrinsics.DerivationTest) ... 
 test_digest_is_stable_and_sensitive (test_extrinsics.DerivationTest) ... ok
 test_radar_caliber_would_be_5cm_off (test_extrinsics.DerivationTest)
 反控：只用 URDF 反推的「雷达口径」T2 必须偏离 IMU 口径 5 cm 量级。 ... ok
+test_base_from_sensor_matches_urdf (test_extrinsics.FasterLioConfigTest) ... ok
+test_body_from_sensor_matches_lio_config (test_extrinsics.FasterLioConfigTest) ... ok
 test_matching_model_passes (test_extrinsics.ModelDriftTest) ... ok
 test_shifted_model_fails (test_extrinsics.ModelDriftTest) ... ok
 test_no_hardcoded_body_to_base_edge (test_extrinsics.SingleSourceTest)
@@ -24,11 +26,17 @@ test_wrong_schema_version_is_refused (test_extrinsics.ValidationTest) ... ok
 test_all_good_is_healthy_without_reasons (test_localization_status.ClassifyTest) ... ok
 test_bad_stamp_beats_stale (test_localization_status.ClassifyTest) ... ok
 test_jump_beats_relocalizing (test_localization_status.ClassifyTest) ... ok
+test_jump_reason_wins_over_stale (test_localization_status.ClassifyTest)
+跳变样本被拒收后位姿也会变旧；成因必须报跳变，不能只报过期。 ... ok
+test_model_drift_reason_is_part_of_the_contract (test_localization_status.ClassifyTest)
+外参漂移码必须被状态面接受，否则节点会静默停止发布状态面与健康面。 ... ok
 test_no_sample_is_unknown (test_localization_status.ClassifyTest) ... ok
 test_relocalizing_is_degraded (test_localization_status.ClassifyTest) ... ok
 test_reported_lost_is_unhealthy (test_localization_status.ClassifyTest)
 算法自报"丢了"时位姿可能仍然新鲜，但不能再当运动依据。 ... ok
 test_stale_is_unhealthy (test_localization_status.ClassifyTest) ... ok
+test_unreported_quality_cannot_be_healthy (test_localization_status.ClassifyTest)
+源没声明收敛（含 unknown）就不能当健康源——默认不许替算法签"已收敛"。 ... ok
 test_health_follows_status (test_localization_status.HealthPayloadTest) ... ok
 test_health_needs_a_status_payload (test_localization_status.HealthPayloadTest) ... ok
 test_health_ttl_range (test_localization_status.HealthPayloadTest) ... ok
@@ -85,8 +93,35 @@ test_clock_jump_backwards_expires_via_wall_clock (test_localization_contract.Wal
 test_frozen_ros_clock_expires_via_wall_clock (test_localization_contract.WallClockSafetyTest) ... ok
 test_healthy_flow_stays_fresh_on_both_clocks (test_localization_contract.WallClockSafetyTest) ... ok
 test_without_wall_input_keeps_legacy_behaviour (test_localization_contract.WallClockSafetyTest) ... ok
+test_path_goal_and_carrier_are_on_the_loop (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_safety_gate_accepts_assembly (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_single_3d_command_arbiter_and_feedback_edges (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_local_consumes_contact_pose_not_base_pose (test_graph_3d_assembly.M2LioContactPoseWiringTests) ... ok
+test_manifest_exposes_pose_plan_port (test_graph_3d_assembly.M2LioContactPoseWiringTests) ... ok
+test_detects_broken_goal (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_broken_path (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_broken_status (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_double_writer (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_missing_required_remap (test_graph_wiring.GraphWiringTest)
+删掉 path_goal 那条必要 remap，判据必须翻转（防止退化成"可能生成"）。 ... ok
+test_dotted_instance_id_keeps_port_name (test_graph_wiring.GraphWiringTest)
+INSTANCE_ID 允许点号（config.py:21）；切端口必须按最后一个点号。 ... ok
+test_known_param_name_exceptions_do_not_drift (test_graph_wiring.GraphWiringTest)
+渲染器只认 `<port>_topic`；已知例外若被改值，remap 会按默认名空转。 ... ok
+test_mux_output_not_confused_with_its_input (test_graph_wiring.GraphWiringTest)
+cmd3d_mux 的端口 `cmd` 在输入侧读 cmd_topic、输出侧读 output_topic。 ... ok
+test_stepwise_local_goal_requires_path_goal (test_graph_wiring.GraphWiringTest)
+lite3 两张 BT 图（support 与 FAR）都必须让 path_goal 独占局部目标。 ... ok
+test_stepwise_route_check_flags_param_collision (test_graph_wiring.GraphWiringTest)
+反控二：path_goal 还在，但 BT 的 out_goal 参数又撞回 /v8/local/goal。 ... ok
+test_stepwise_route_check_is_not_vacuous (test_graph_wiring.GraphWiringTest)
+反控：摘掉 path_goal、把 BT 指回 /v8/local/goal，判据必须翻转。 ... ok
+test_supported_graphs_render_connected (test_graph_wiring.GraphWiringTest)
+四张受支持图逐一加载→校验→渲染；任何一步失败即 FAIL，不跳过。 ... ok
+test_shims_exist_for_the_three_algorithm_nodes (test_node_entrypoints.NodeEntrypointTest) ... ok
+test_supported_graphs_use_top_level_node_types (test_node_entrypoints.NodeEntrypointTest) ... ok
 
 ----------------------------------------------------------------------
-Ran 79 tests in 0.668s
+Ran 103 tests in 2.691s
 
 OK

@@ -2,7 +2,7 @@
  "schema": "assembly_plan/v2",
  "execution_origin": "declared",
  "name": "nav3d_m2_lio_bt",
- "digest": "602c2078143b2e3b9899986eaa724b34fb8904d022ed6ae2db320d19bcff00e4",
+ "digest": "37e8fd0c9e2fff00c0aa039309d5dda9415912eb69a9ff282eff26a4b0a2cb14",
  "catalog": {
   "path": "fixtures/manifests",
   "sha256": "55f94436667e6e5de92145befc93e0e27e0661c89b3ff9f7c1af57f598e524da"
@@ -58,6 +58,7 @@
     "lio_origin_pitch": 0.2617993877991494,
     "lio_origin_yaw": 0.0,
     "t2_source": "extrinsics",
+    "quality": "converged",
     "extrinsics_file": "ws/src/90_platform/v8_platform/configs/lite3/robot_extrinsics.json",
     "publish_tf": true,
     "pose_plan_topic": "/v8/local/pose_plan",

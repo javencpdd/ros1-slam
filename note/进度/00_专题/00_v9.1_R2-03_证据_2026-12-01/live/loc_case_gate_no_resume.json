@@ -1,0 +1,15 @@
+{
+  "cancel_fired": true,
+  "cancel_text": "2:mission:loc_health",
+  "cancels_after_recovery": 2,
+  "cancels_before_cut": 1,
+  "case": "gate_no_resume",
+  "gate_status_tail": [
+    "{\"latched\": false, \"seq\": 2, \"healthy\": true, \"detail\": null, \"republish_s\": 2.0}",
+    "{\"latched\": false, \"seq\": 2, \"healthy\": true, \"detail\": null, \"republish_s\": 2.0}",
+    "{\"latched\": false, \"seq\": 2, \"healthy\": true, \"detail\": null, \"republish_s\": 2.0}"
+  ],
+  "goals_after_recovery": [],
+  "reason": "gate cancels once, recovery issues no new goal",
+  "verdict": "PASS"
+}
