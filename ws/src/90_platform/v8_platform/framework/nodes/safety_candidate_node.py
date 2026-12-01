@@ -33,6 +33,25 @@ def main():
 
     pub = rospy.Publisher(out_topic, String, queue_size=5)
 
+    # ★代次只能取自 Safety 自己发布的状态★（不能由本节点自增，也不能从任务状态猜）。
+    # Safety 撤权换代后，候选必须重新声明当前代次；同时 policy 会丢弃旧源，
+    # 防止撤权前的速度被贴上新代次复活。
+    safety_status_topic = rospy.get_param('~safety_status_topic', '/v8/safety/status')
+
+    def on_safety_status(msg):
+        text = msg.data or ''
+        marker = 'gen='
+        if marker not in text:
+            return
+        try:
+            value = int(text.split(marker, 1)[1].split('|', 1)[0])
+        except (ValueError, IndexError):
+            return
+        if policy.set_generation(value):
+            rospy.loginfo('[candidate] adopted safety generation=%s (old source dropped)', value)
+
+    rospy.Subscriber(safety_status_topic, String, on_safety_status, queue_size=5)
+
     def on_twist(msg):
         policy.ingest((msg.linear.x, msg.linear.y, msg.linear.z, msg.angular.z),
                       rospy.get_time())

@@ -205,6 +205,9 @@ instances:
       capability_version: cap-1
       frame: base_link
       source_id: navigation
+      # ★代次权威源＝Safety 状态★：撤权换代后必须丢弃旧源并重新声明当前代次，
+      # 否则候选会一直被 E_SAFETY_GEN_MISMATCH 拒绝（实测 HOLD↔ACTIVE 死循环）。
+      safety_status_topic: /v8/safety/status
   - id: safety
     component: v8.fw.safety_core
     namespace: /v8/safety_core
@@ -225,6 +228,9 @@ instances:
     params:
       # 使能服务必须指向本图里 Safety 实例的私有服务名（namespace+node）
       enable_service: /v8/safety_core/safety/enable
+      # 从目标提交就开始申请（申请≠授权）；等 leg_active 会晚于第一步运动。
+      goal_topic: /v8/bt/goal
+      goal_hold_s: 5.0
       period_s: 0.3
       sources: [navigation]
       capabilities: [planar_twist]

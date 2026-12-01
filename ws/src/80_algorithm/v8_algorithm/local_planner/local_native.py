@@ -595,15 +595,20 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
         if tail_supported:
             horizon = control_period_s + config.command_latency_bound_s
             end = tuple(pose[i] + (target[i] - pose[i]) * scale * horizon for i in range(3))
+            # pose/end 都是估计量 ⇒ 与上面的 observed/pose 判定同口径，用关联容差；
+            # 漏传 tol 会退回 1e-6 几何容差，LIO 的毫米级 z 噪声就把每段都判成
+            # creep_support hold（R2-06 实测）。碰撞/净空判据不动。
             if not _support_contains_segment(support, map_value['resolution'], pose, end,
-                                             config, cells=target_cells):
+                                             config, cells=target_cells,
+                                             tol=config.support_assoc_tol_m):
                 # Reuse the existing travel/tail reserve only when the normal
                 # creep would leave an already acquired support. Applying it
                 # outside that support would strand correction short of a cell.
                 scale = min(scale, max(0., distance - tail - 5e-8) / (horizon * distance))
                 end = tuple(pose[i] + (target[i] - pose[i]) * scale * horizon for i in range(3))
                 if not _support_contains_segment(support, map_value['resolution'], pose, end,
-                                                 config, cells=target_cells):
+                                                 config, cells=target_cells,
+                                                 tol=config.support_assoc_tol_m):
                     return dict(zero, reason='hold', hold_branch='creep_support')
     else:
         horizon = control_period_s + config.command_latency_bound_s
@@ -614,7 +619,8 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
                               (target[i] - pose[i]) * scale * horizon +
                               direction[i] * uncertainty_m for i in range(3))
         if not _support_contains_segment(support, map_value['resolution'], pose, uncertain_end,
-                                         config, cells=target_cells):
+                                         config, cells=target_cells,
+                                         tol=config.support_assoc_tol_m):
             return dict(zero, reason='hold', hold_branch='uncertainty_band')
     velocity = [(target[i] - pose[i]) * scale for i in range(3)]
     if contact_window is not None and contact_window.allow_old:
@@ -925,9 +931,23 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     # checker's time budget through floating-point roundoff at some start times.
     hold_s = max(1e-6, min(config.tick_s, config.horizon_s - (points[-1][3] - now)) - 1e-6)
     points.append((*points[-1][:3], points[-1][3] + hold_s))
+    # ★校验用首点 z 投影（R2-06 补齐；输出轨迹仍保留原始估计位姿）★
+    # xyz(first) 返回原始估计位姿；严格几何容差 1e-6 下 0.15 mm 的 LIO z 噪声
+    # 会让首点被判 E_TRAJ_UNSUPPORTED。resolve() 已用 support_assoc_tol_m 关联过面，
+    # 这里只给 checker 的首点 z 投影到该面的 z_reference：xy 不动、搜索起点不动、
+    # 输出轨迹/estimated_pose 仍保留原始值（终端 roundoff 测试钉住这一点）。
+    # 不能用放宽 checker z_tol 的办法替代：那会把脚下地面当成 0 净空顶棚，
+    # 且会让"低屋顶必须拒绝"的负控失去判据。
+    first_z = surfaces[first_sid]['z_reference']
+    if abs(points[0][2] - first_z) > config.support_assoc_tol_m + 1e-12:
+        raise LocalError('E_LOCAL_SUPPORT',
+                         'first point z deviates beyond support association tolerance')
+    check_points = list(points)
+    check_points[0] = (points[0][0], points[0][1], first_z, points[0][3])
     layers = [state[0][0] for state in chain] + [chain[-1][0][0]]
     try:
-        verdict = checker.check(map_value, points, z_tol=config.support_tol_m, min_clearance=required_ceiling,
+        verdict = checker.check(map_value, check_points, z_tol=config.support_tol_m,
+                                min_clearance=required_ceiling,
                                 max_step=config.max_speed_mps * config.tick_s + 1e-9,
                                 time_budget=config.horizon_s, expected_map_version=map_value['map_version'],
                                 max_step_height=config.max_step_m,
@@ -944,7 +964,8 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         first_only = bool(violations) and all(
             (len(v) >= 2 and v[0] == 'E_TRAJ_UNSUPPORTED' and v[1] == 0) for v in violations)
         if first_only and config.support_assoc_tol_m > config.support_tol_m:
-            relaxed = checker.check(map_value, points, z_tol=config.support_assoc_tol_m,
+            relaxed = checker.check(map_value, check_points,
+                                    z_tol=config.support_assoc_tol_m,
                                     min_clearance=required_ceiling,
                                     max_step=config.max_speed_mps * config.tick_s + 1e-9,
                                     time_budget=config.horizon_s,

@@ -1,0 +1,903 @@
+... logging to /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/roslaunch-35ea6bfef95a-230224.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/note/进度/00_专题/00_v9.1_R2-06_证据_2026-12-02/live/hop_180844/graph.launch
+[1mstarted roslaunch server http://127.0.0.1:43895/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /v8/3d/global/global/goal_topic: /v8/3d/global/goal
+ * /v8/3d/global/global/map_topic: /v8_support_map
+ * /v8/3d/global/global/path_topic: /v8/3d/global/path
+ * /v8/3d/global/global/start_topic: /v8/3d/global/start
+ * /v8/3d/global/global/status_topic: /v8/3d/global/status
+ * /v8/3d/lio_gate/lio_gate/enabled: True
+ * /v8/3d/lio_gate/lio_gate/in_topic: /Odometry
+ * /v8/3d/lio_gate/lio_gate/out_topic: /Odometry_gated
+ * /v8/3d/lio_gate/lio_gate/source: sim_gt
+ * /v8/3d/lio_gate/lio_gate/tf_child: body
+ * /v8/3d/lio_gate/lio_gate/tf_parent: camera_init
+ * /v8/3d/loc/loc/error_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/extrinsics_file: /opt/ros1-slam/ws...
+ * /v8/3d/loc/loc/frame: map
+ * /v8/3d/loc/loc/lio_origin_pitch: 0.2617993877991494
+ * /v8/3d/loc/loc/lio_origin_roll: 0.0
+ * /v8/3d/loc/loc/lio_origin_x: 5.2
+ * /v8/3d/loc/loc/lio_origin_y: 2.45
+ * /v8/3d/loc/loc/lio_origin_yaw: 0.0
+ * /v8/3d/loc/loc/lio_origin_z: 0.45
+ * /v8/3d/loc/loc/lio_to_map: True
+ * /v8/3d/loc/loc/lio_topic: /Odometry_gated
+ * /v8/3d/loc/loc/localization_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/max_age_s: 1.0
+ * /v8/3d/loc/loc/plan_ref_z: -0.11
+ * /v8/3d/loc/loc/pose_plan_topic: /v8/local/pose_plan
+ * /v8/3d/loc/loc/pose_topic: /v8/local/pose
+ * /v8/3d/loc/loc/publish_tf: True
+ * /v8/3d/loc/loc/quality: converged
+ * /v8/3d/loc/loc/source: faster_lio
+ * /v8/3d/loc/loc/status_topic: /v8/local/localiz...
+ * /v8/3d/loc/loc/t2_source: extrinsics
+ * /v8/3d/local/local/cancel_ack_topic: /v8/local/cancel_ack
+ * /v8/3d/local/local/cancel_topic: /v8/local/cancel
+ * /v8/3d/local/local/command_topic: /v8/local/cmd_vel_3d
+ * /v8/3d/local/local/experimental_config/clearance_m: 0.1
+ * /v8/3d/local/local/experimental_config/goal_tolerance_m: 0.15
+ * /v8/3d/local/local/experimental_config/height_m: 0.35
+ * /v8/3d/local/local/experimental_config/horizon_s: 6.0
+ * /v8/3d/local/local/experimental_config/max_slope_deg: 35.0
+ * /v8/3d/local/local/experimental_config/max_speed_mps: 0.6
+ * /v8/3d/local/local/experimental_config/max_step_m: 0.3
+ * /v8/3d/local/local/experimental_config/radius_m: 0.15
+ * /v8/3d/local/local/experimental_config/resolution: 0.3
+ * /v8/3d/local/local/experimental_config/support_assoc_tol_m: 0.01
+ * /v8/3d/local/local/experimental_config/tick_s: 0.6
+ * /v8/3d/local/local/experimental_config/validity_s: 20.0
+ * /v8/3d/local/local/goal_topic: /v8/local/goal
+ * /v8/3d/local/local/input_max_age_s: 0.7
+ * /v8/3d/local/local/localization_topic: /v8/local/localiz...
+ * /v8/3d/local/local/map_topic: /v8_support_map
+ * /v8/3d/local/local/obstacles_topic: /v8/local/obstacles
+ * /v8/3d/local/local/pose_topic: /v8/local/pose
+ * /v8/3d/local/local/require_goal_seq: True
+ * /v8/3d/local/local/status_topic: /v8/local/status
+ * /v8/3d/local/local/trajectory_topic: /v8/local/trajectory
+ * /v8/3d/local/local/wall_watchdog_s: 90.0
+ * /v8/3d/map/map/map_json: data/maps/generat...
+ * /v8/3d/map/map/map_topic: /v8_support_map
+ * /v8/3d/map/map/status_topic: /v8_map_status
+ * /v8/3d/mux/mux3d/cmd_topic: /v8/local/cmd_vel_3d
+ * /v8/3d/mux/mux3d/hold_topic: /lite3/supervisor...
+ * /v8/3d/mux/mux3d/output_topic: /v8/mux/cmd_vel_arb
+ * /v8/3d/mux/mux3d/status_topic: /v8/3d/mux/status
+ * /v8/3d/mux/mux3d/timeout_s: 0.25
+ * /v8/3d/path_goal/path_goal/goal_topic: /v8/local/goal
+ * /v8/3d/path_goal/path_goal/path_topic: /v8/3d/global/path
+ * /v8/3d/path_goal/path_goal/status_topic: /v8/3d/path_goal/...
+ * /v8/3d/perception/perception/blind_timeout_s: 1.0
+ * /v8/3d/perception/perception/cloud_topic: /rslidar_points
+ * /v8/3d/perception/perception/enable: True
+ * /v8/3d/perception/perception/gate_m: 0.8
+ * /v8/3d/perception/perception/map_frame: map
+ * /v8/3d/perception/perception/max_depth: 2
+ * /v8/3d/perception/perception/max_height_m: 1.6
+ * /v8/3d/perception/perception/max_objects: 32
+ * /v8/3d/perception/perception/max_speed_mps: 1.5
+ * /v8/3d/perception/perception/min_extent_m: 0.45
+ * /v8/3d/perception/perception/min_fill: 0.45
+ * /v8/3d/perception/perception/min_height_m: 0.15
+ * /v8/3d/perception/perception/min_points: 16
+ * /v8/3d/perception/perception/rate_hz: 10.0
+ * /v8/3d/perception/perception/roi_forward_m: 6.0
+ * /v8/3d/perception/perception/roi_lateral_m: 3.0
+ * /v8/3d/perception/perception/self_radius_m: 0.45
+ * /v8/3d/perception/perception/voxel_m: 0.1
+ * /v8/3d/start_relay/start_relay/localization_topic: /v8/local/localiz...
+ * /v8/3d/start_relay/start_relay/pose_topic: /v8/local/pose
+ * /v8/3d/start_relay/start_relay/start_topic: /v8/3d/global/start
+ * /v8/bt/bt/cancel_ack_timeout: 2.0
+ * /v8/bt/bt/cancel_ack_topic: /v8/local/cancel_ack
+ * /v8/bt/bt/cancel_input_topic: /v8/bt/cancel
+ * /v8/bt/bt/cancel_topic: /v8/local/cancel
+ * /v8/bt/bt/goal_topic: /v8/bt/goal
+ * /v8/bt/bt/localization_topic: /v8/local/localiz...
+ * /v8/bt/bt/mission_topic: /v8/bt/goal_mission
+ * /v8/bt/bt/out_goal_topic: /v8/bt/out_goal
+ * /v8/bt/bt/path_status_topic: /v8/3d/global/status
+ * /v8/bt/bt/path_topic: /v8/3d/global/path
+ * /v8/bt/bt/planner_goal_topic: /v8/3d/global/goal
+ * /v8/bt/bt/policy_topic: /v8/bt/goal_policy
+ * /v8/bt/bt/pose_topic: /v8/local/pose
+ * /v8/bt/bt/recovery_mode: skip
+ * /v8/bt/bt/retry_delay_s: 0.0
+ * /v8/bt/bt/retry_max: 1
+ * /v8/bt/bt/stop_request_topic: /v8/safety/stop
+ * /v8/bt/bt/tree_file: /opt/ros1-slam/ws...
+ * /v8/permit_keeper/keeper/capabilities: ["planar_twist"]
+ * /v8/permit_keeper/keeper/enable_service: /v8/safety_core/s...
+ * /v8/permit_keeper/keeper/period_s: 0.3
+ * /v8/permit_keeper/keeper/sources: ["navigation"]
+ * /v8/safety_adapter/candidate/capability_version: cap-1
+ * /v8/safety_adapter/candidate/frame: base_link
+ * /v8/safety_adapter/candidate/in_topic: /v8/mux/cmd_vel_arb
+ * /v8/safety_adapter/candidate/out_topic: /v8/safety/candidate
+ * /v8/safety_adapter/candidate/rate_hz: 20.0
+ * /v8/safety_adapter/candidate/robot_id: lite3-01
+ * /v8/safety_adapter/candidate/source_id: navigation
+ * /v8/safety_adapter/candidate/stale_s: 0.3
+ * /v8/safety_adapter/candidate/ttl_s: 0.3
+ * /v8/safety_core/safety/calibration_ok: True
+ * /v8/safety_core/safety/capability_version: cap-1
+ * /v8/safety_core/safety/enable: True
+ * /v8/safety_core/safety/frame: base_link
+ * /v8/safety_core/safety/output_topic: /cmd_vel
+ * /v8/safety_core/safety/permit_capabilities: ["planar_twist"]
+ * /v8/safety_core/safety/permit_sources: ["navigation"]
+ * /v8/safety_core/safety/profile_ok: True
+ * /v8/safety_core/safety/require_health: ["localization"]
+ * /v8/safety_core/safety/robot_id: lite3-01
+
+NODES
+  /v8/3d/global/
+    global (v8_algorithm/run_topic_node.py)
+  /v8/3d/lio_gate/
+    lio_gate (v8_platform/run_gate_relay.py)
+  /v8/3d/loc/
+    loc (v8_platform/run_localization_source.py)
+  /v8/3d/local/
+    local (v8_algorithm/run_local_ros_node.py)
+  /v8/3d/map/
+    map (v8_platform/run_map_file.py)
+  /v8/3d/mux/
+    mux3d (v8_algorithm/run_cmd3d_mux.py)
+  /v8/3d/path_goal/
+    path_goal (v8_platform/run_path_goal.py)
+  /v8/3d/perception/
+    perception (v8_platform/run_dynamic_obstacles.py)
+  /v8/3d/start_relay/
+    start_relay (v8_platform/run_start_relay.py)
+  /v8/bt/
+    bt (lite3_bt/bt_console)
+  /v8/permit_keeper/
+    keeper (v8_platform/run_permit_keeper.py)
+  /v8/safety_adapter/
+    candidate (v8_platform/run_safety_candidate_adapter.py)
+  /v8/safety_core/
+    safety (navigation_safety/safety_core_node.py)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/note/进度/00_专题/00_v9.1_R2-06_证据_2026-12-02/live/hop_180844/graph.launch http://127.0.0.1:11313
+[1mprocess[v8/permit_keeper/keeper-1]: started with pid [230367][0m
+[1mprocess[v8/3d/lio_gate/lio_gate-2]: started with pid [230368][0m
+[1mprocess[v8/3d/loc/loc-3]: started with pid [230369][0m
+[33m[ WARN] [1796148617.220809697, 71.506000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796148692.620692592, 104.379000000]: [bt] arrival timeout after 60.0 s (budget 60.0 s)[0m
+[WARN] [1796148617.240928, 71.516000]: [safety] watchdog: output:no_first_beat,source:no_first_beat state=READY
+[WARN] [1796148632.963917, 78.343000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148692.648503, 104.393000]: [safety] state ACTIVE -> HOLD (bt_recovery)
+[WARN] [1796148692.765824, 104.443000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148692.789619, 104.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 1)
+[WARN] [1796148692.865925, 104.493000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148692.890878, 104.504000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 1)
+[WARN] [1796148693.019844, 104.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 1)
+[WARN] [1796148693.120733, 104.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 1)
+[WARN] [1796148693.248702, 104.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 1)
+[WARN] [1796148693.276695, 104.668000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148693.325000, 104.693000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148746.553138, 127.742000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148771.109907, 138.343000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148771.132111, 138.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 2)
+[WARN] [1796148771.231516, 138.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 2)
+[WARN] [1796148771.351491, 138.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 2)
+[WARN] [1796148771.451682, 138.504000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 2)
+[WARN] [1796148771.511233, 138.524000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148771.549157, 138.543000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148771.769396, 138.643000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148771.792911, 138.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 3)
+[WARN] [1796148771.895737, 138.704000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 3)
+[WARN] [1796148772.040120, 138.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 3)
+[WARN] [1796148772.135995, 138.804000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 3)
+[WARN] [1796148772.168221, 138.810000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148772.239775, 138.843000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148772.476486, 138.943000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148772.500785, 138.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 4)
+[WARN] [1796148772.601696, 139.004000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 4)
+[WARN] [1796148772.725559, 139.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 4)
+[WARN] [1796148772.826359, 139.104000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 4)
+[WARN] [1796148772.874374, 139.116000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148772.927541, 139.143000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148773.159461, 139.243000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148773.180656, 139.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 5)
+[WARN] [1796148773.286247, 139.305000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 5)
+[WARN] [1796148773.411336, 139.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 5)
+[WARN] [1796148773.512821, 139.405000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 5)
+[WARN] [1796148773.533072, 139.413000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148773.620049, 139.443000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148773.856085, 139.543000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148773.879847, 139.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 6)
+[WARN] [1796148773.982407, 139.605000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 6)
+[WARN] [1796148774.108817, 139.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 6)
+[WARN] [1796148774.211568, 139.705000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 6)
+[WARN] [1796148774.238907, 139.718000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148774.315862, 139.743000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148774.543584, 139.843000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148774.566667, 139.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 7)
+[WARN] [1796148774.668864, 139.905000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 7)
+[WARN] [1796148774.800609, 139.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 7)
+[WARN] [1796148774.902634, 140.004000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 7)
+[WARN] [1796148774.944985, 140.023000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148775.016367, 140.043000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148775.239216, 140.143000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148775.264875, 140.155000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 8)
+[WARN] [1796148775.364881, 140.204000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 8)
+[WARN] [1796148775.497269, 140.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 8)
+[WARN] [1796148775.598942, 140.305000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 8)
+[WARN] [1796148775.652194, 140.320000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148775.706967, 140.343000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148775.930247, 140.443000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148775.956582, 140.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 9)
+[WARN] [1796148776.056770, 140.505000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 9)
+[WARN] [1796148776.175572, 140.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 9)
+[WARN] [1796148776.277453, 140.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 9)
+[WARN] [1796148776.312181, 140.614000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148776.369133, 140.643000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148776.586214, 140.743000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148776.608799, 140.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 10)
+[WARN] [1796148776.711606, 140.804000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 10)
+[WARN] [1796148776.831775, 140.855000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 10)
+[WARN] [1796148776.929819, 140.904000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 10)
+[WARN] [1796148776.976430, 140.921000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148777.029470, 140.943000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148777.247558, 141.043000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148777.271523, 141.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 11)
+[WARN] [1796148777.373280, 141.104000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 11)
+[WARN] [1796148777.487534, 141.154000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 11)
+[WARN] [1796148777.587602, 141.204000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 11)
+[WARN] [1796148777.640160, 141.222000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148777.680733, 141.243000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148777.898107, 141.343000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148777.921968, 141.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 12)
+[WARN] [1796148777.997996, 141.393000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148778.023609, 141.405000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 12)
+[WARN] [1796148778.142695, 141.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 12)
+[WARN] [1796148778.244632, 141.505000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 12)
+[WARN] [1796148778.368867, 141.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 12)
+[WARN] [1796148778.408243, 141.573000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148778.446349, 141.593000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148778.566799, 141.643000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148778.590216, 141.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 13)
+[WARN] [1796148778.667071, 141.693000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148778.691163, 141.704000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 13)
+[WARN] [1796148778.810785, 141.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 13)
+[WARN] [1796148778.911468, 141.804000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 13)
+[WARN] [1796148779.030706, 141.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 13)
+[WARN] [1796148779.072865, 141.875000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148779.107702, 141.893000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148779.227519, 141.943000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148779.251402, 141.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 14)
+[WARN] [1796148779.354505, 142.005000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 14)
+[WARN] [1796148779.472665, 142.055000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 14)
+[WARN] [1796148779.571545, 142.104000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 14)
+[WARN] [1796148779.637525, 142.125000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148779.671836, 142.143000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148779.891090, 142.243000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148779.916240, 142.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 15)
+[WARN] [1796148780.017097, 142.304000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 15)
+[WARN] [1796148780.141381, 142.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 15)
+[WARN] [1796148780.241923, 142.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 15)
+[WARN] [1796148780.302552, 142.424000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148780.340791, 142.443000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148780.566987, 142.543000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148780.589296, 142.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 16)
+[WARN] [1796148780.690885, 142.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 16)
+[WARN] [1796148780.814123, 142.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 16)
+[WARN] [1796148780.914860, 142.704000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 16)
+[WARN] [1796148780.961038, 142.710000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148781.027280, 142.743000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148781.256473, 142.843000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148781.280410, 142.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 17)
+[WARN] [1796148781.381698, 142.905000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 17)
+[WARN] [1796148781.506695, 142.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 17)
+[WARN] [1796148781.608105, 143.005000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 17)
+[WARN] [1796148781.669571, 143.022000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148781.741347, 143.043000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148781.966962, 143.143000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148781.989977, 143.154000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 18)
+[WARN] [1796148782.092194, 143.205000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 18)
+[WARN] [1796148782.212015, 143.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 18)
+[WARN] [1796148782.312508, 143.304000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 18)
+[WARN] [1796148782.376236, 143.324000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148782.414287, 143.343000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148782.632129, 143.443000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148782.657984, 143.455000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 19)
+[WARN] [1796148782.758083, 143.505000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 19)
+[WARN] [1796148782.884270, 143.555000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 19)
+[WARN] [1796148782.984163, 143.605000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 19)
+[WARN] [1796148783.033096, 143.620000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148783.076612, 143.643000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148783.295854, 143.743000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148783.320399, 143.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 20)
+[WARN] [1796148783.420093, 143.804000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 20)
+[WARN] [1796148783.542539, 143.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 20)
+[WARN] [1796148783.643407, 143.904000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 20)
+[WARN] [1796148783.691680, 143.913000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148783.755021, 143.943000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148783.975308, 144.043000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148783.999044, 144.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 21)
+[WARN] [1796148784.100148, 144.104000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 21)
+[WARN] [1796148784.226825, 144.154000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 21)
+[WARN] [1796148784.326996, 144.204000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 21)
+[WARN] [1796148784.397669, 144.227000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148784.429586, 144.243000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148784.653178, 144.343000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148784.676536, 144.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 22)
+[WARN] [1796148784.778262, 144.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 22)
+[WARN] [1796148784.914048, 144.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 22)
+[WARN] [1796148785.014470, 144.504000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 22)
+[WARN] [1796148785.053135, 144.514000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148785.110819, 144.543000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148785.360479, 144.643000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148785.384258, 144.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 23)
+[WARN] [1796148785.483720, 144.704000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 23)
+[WARN] [1796148785.613028, 144.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 23)
+[WARN] [1796148785.713091, 144.804000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 23)
+[WARN] [1796148785.759246, 144.816000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148785.821774, 144.843000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148786.044444, 144.943000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148786.067497, 144.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 24)
+[WARN] [1796148786.169169, 145.004000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 24)
+[WARN] [1796148786.299532, 145.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 24)
+[WARN] [1796148786.399992, 145.104000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 24)
+[WARN] [1796148786.465044, 145.125000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148786.499681, 145.143000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148786.733562, 145.243000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148786.757083, 145.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 25)
+[WARN] [1796148786.858647, 145.304000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 25)
+[WARN] [1796148786.984684, 145.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 25)
+[WARN] [1796148787.083409, 145.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 25)
+[WARN] [1796148787.121064, 145.417000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148787.198019, 145.443000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148787.422935, 145.543000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148787.446976, 145.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 26)
+[WARN] [1796148787.547284, 145.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 26)
+[WARN] [1796148787.667893, 145.655000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 26)
+[WARN] [1796148787.768632, 145.705000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 26)
+[WARN] [1796148787.829347, 145.721000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148787.871537, 145.743000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148788.132287, 145.843000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148788.159742, 145.855000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 27)
+[WARN] [1796148788.259407, 145.905000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 27)
+[WARN] [1796148788.387612, 145.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 27)
+[WARN] [1796148788.487081, 146.003000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148788.566849, 146.043000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148788.821295, 146.143000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148788.844485, 146.154000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 28)
+[WARN] [1796148788.945862, 146.204000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 28)
+[WARN] [1796148789.068690, 146.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 28)
+[WARN] [1796148789.172501, 146.304000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 28)
+[WARN] [1796148789.195539, 146.316000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148789.295993, 146.343000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148789.494148, 146.443000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148789.701619, 146.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 29)
+[WARN] [1796148789.702135, 146.454000]: [safety] watchdog: output:expired state=ACTIVE
+[WARN] [1796148789.779053, 146.493000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148790.493371, 146.743000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148790.518068, 146.755000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 30)
+[WARN] [1796148790.686495, 146.793000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148790.710127, 146.804000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 30)
+[WARN] [1796148790.810636, 146.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 30)
+[WARN] [1796148791.012695, 146.864000]: [safety] watchdog: output:expired,source:expired state=ACTIVE
+[WARN] [1796148791.107250, 146.893000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148791.418578, 146.956000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148791.676484, 147.043000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148791.699969, 147.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 31)
+[WARN] [1796148791.924380, 147.071000]: [safety] watchdog: output:expired state=ACTIVE
+[WARN] [1796148791.966668, 147.093000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148792.608993, 147.343000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148792.631128, 147.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 32)
+[WARN] [1796148792.752016, 147.393000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148792.775671, 147.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 32)
+[WARN] [1796148792.953203, 147.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 32)
+[WARN] [1796148793.054055, 147.504000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 32)
+[WARN] [1796148793.136240, 147.545000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148793.339576, 147.593000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148793.340276, 147.593000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148793.438576, 147.643000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148793.462126, 147.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 33)
+[WARN] [1796148793.647038, 147.668000]: [safety] watchdog: output:expired state=ACTIVE
+[WARN] [1796148793.726401, 147.693000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148794.326387, 147.943000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148794.350441, 147.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 34)
+[WARN] [1796148794.511085, 148.005000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 34)
+[WARN] [1796148794.611533, 148.055000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 34)
+[WARN] [1796148794.754524, 148.105000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 34)
+[WARN] [1796148794.757847, 148.106000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148794.828820, 148.143000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148795.105687, 148.243000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148795.164335, 148.255000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 35)
+[WARN] [1796148795.239152, 148.293000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148795.261353, 148.304000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 35)
+[WARN] [1796148795.399864, 148.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 35)
+[WARN] [1796148795.501850, 148.405000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 35)
+[WARN] [1796148795.623059, 148.448000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148795.712594, 148.493000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148795.813692, 148.543000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148795.838507, 148.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 36)
+[WARN] [1796148795.959095, 148.593000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148795.985214, 148.605000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 36)
+[WARN] [1796148796.086080, 148.655000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 36)
+[WARN] [1796148796.243754, 148.704000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 36)
+[WARN] [1796148796.333933, 148.750000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148796.473628, 148.793000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148796.571888, 148.843000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148796.595989, 148.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 37)
+[WARN] [1796148796.729311, 148.893000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148796.753945, 148.904000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 37)
+[WARN] [1796148796.889910, 148.955000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 37)
+[WARN] [1796148796.990641, 149.005000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 37)
+[WARN] [1796148797.090377, 149.055000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 37)
+[WARN] [1796148797.092512, 149.057000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148797.208684, 149.093000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148797.307502, 149.143000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148797.432877, 149.155000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 38)
+[WARN] [1796148797.532279, 149.205000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 38)
+[WARN] [1796148797.632390, 149.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 38)
+[WARN] [1796148797.752650, 149.292000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148797.856226, 149.343000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148798.103033, 149.443000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148798.173051, 149.456000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 39)
+[WARN] [1796148798.243955, 149.493000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148798.267686, 149.505000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 39)
+[WARN] [1796148798.363923, 149.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 39)
+[WARN] [1796148798.532296, 149.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 39)
+[WARN] [1796148798.612623, 149.645000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148798.821572, 149.692000]: [safety] watchdog: output:expired,source:expired state=HOLD
+[WARN] [1796148798.823009, 149.693000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148798.923022, 149.743000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148799.009894, 149.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 40)
+[WARN] [1796148799.086171, 149.793000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148799.111129, 149.805000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 40)
+[WARN] [1796148799.253809, 149.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 40)
+[WARN] [1796148799.355135, 149.905000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 40)
+[WARN] [1796148799.432252, 149.943000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148799.573093, 149.993000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148799.673220, 150.043000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148799.736766, 150.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 41)
+[WARN] [1796148799.838166, 150.105000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 41)
+[WARN] [1796148799.980465, 150.155000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 41)
+[WARN] [1796148800.078936, 150.205000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 41)
+[WARN] [1796148800.094840, 150.213000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148800.155465, 150.243000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148800.397029, 150.343000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148800.461208, 150.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 42)
+[WARN] [1796148800.536756, 150.393000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148800.560935, 150.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 42)
+[WARN] [1796148800.717100, 150.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 42)
+[WARN] [1796148800.818786, 150.505000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 42)
+[WARN] [1796148800.904496, 150.548000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148801.049438, 150.593000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148801.151088, 150.643000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148801.203636, 150.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 43)
+[WARN] [1796148801.280129, 150.693000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148801.304970, 150.705000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 43)
+[WARN] [1796148801.403088, 150.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 43)
+[WARN] [1796148801.614720, 150.805000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 43)
+[WARN] [1796148801.669979, 150.833000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148801.689008, 150.843000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148801.915783, 150.943000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148801.968044, 150.955000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 44)
+[WARN] [1796148802.068932, 151.004000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 44)
+[WARN] [1796148802.201571, 151.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 44)
+[WARN] [1796148802.301922, 151.105000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 44)
+[WARN] [1796148802.328363, 151.118000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148802.414259, 151.143000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148802.615273, 151.243000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148802.673044, 151.255000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 45)
+[WARN] [1796148802.748127, 151.293000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148802.773271, 151.305000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 45)
+[WARN] [1796148802.906671, 151.355000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 45)
+[WARN] [1796148803.006834, 151.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 45)
+[WARN] [1796148803.107144, 151.455000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 45)
+[WARN] [1796148803.138268, 151.462000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148803.247202, 151.493000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148803.346631, 151.543000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148803.370909, 151.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 46)
+[WARN] [1796148803.554254, 151.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 46)
+[WARN] [1796148803.656857, 151.655000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 46)
+[WARN] [1796148803.794389, 151.676000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148803.827623, 151.693000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148804.201166, 151.843000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148804.244968, 151.853000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 47)
+[WARN] [1796148804.415053, 151.893000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148804.436853, 151.904000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 47)
+[WARN] [1796148804.530314, 151.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 47)
+[WARN] [1796148804.705663, 151.978000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148804.746101, 151.993000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148805.104075, 152.143000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148805.128232, 152.154000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 48)
+[WARN] [1796148805.243800, 152.193000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148805.267699, 152.204000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 48)
+[WARN] [1796148805.427838, 152.256000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 48)
+[WARN] [1796148805.527601, 152.305000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 48)
+[WARN] [1796148805.614012, 152.349000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148805.733026, 152.393000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148805.834484, 152.443000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148805.889235, 152.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 49)
+[WARN] [1796148805.965017, 152.493000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148805.989531, 152.504000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 49)
+[WARN] [1796148806.116937, 152.555000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 49)
+[WARN] [1796148806.216762, 152.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 49)
+[WARN] [1796148806.317438, 152.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 49)
+[WARN] [1796148806.373288, 152.661000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148806.442296, 152.693000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148806.542731, 152.743000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148806.566040, 152.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 50)
+[WARN] [1796148806.685850, 152.793000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148806.710891, 152.805000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 50)
+[WARN] [1796148806.809584, 152.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 50)
+[WARN] [1796148807.001126, 152.905000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 50)
+[WARN] [1796148807.084202, 152.947000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148807.222218, 152.993000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148807.324425, 153.043000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148807.347746, 153.055000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 51)
+[WARN] [1796148807.459480, 153.093000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148807.483252, 153.105000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 51)
+[WARN] [1796148807.582156, 153.154000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 51)
+[WARN] [1796148807.725795, 153.204000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 51)
+[WARN] [1796148807.827460, 153.255000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 51)
+[WARN] [1796148807.842005, 153.262000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148807.940215, 153.293000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148808.042151, 153.343000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148808.065273, 153.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 52)
+[WARN] [1796148808.181424, 153.393000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148808.204746, 153.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 52)
+[WARN] [1796148808.305735, 153.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 52)
+[WARN] [1796148808.445485, 153.504000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 52)
+[WARN] [1796148808.544564, 153.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 52)
+[WARN] [1796148808.549762, 153.557000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148808.659174, 153.593000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148808.759928, 153.643000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148808.783913, 153.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 53)
+[WARN] [1796148808.901842, 153.693000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148808.930978, 153.704000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 53)
+[WARN] [1796148809.031728, 153.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 53)
+[WARN] [1796148809.202904, 153.805000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 53)
+[WARN] [1796148809.301433, 153.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 53)
+[WARN] [1796148809.307363, 153.857000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148809.477577, 153.893000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148809.576846, 153.943000]: [safety] state HOLD -> READY (enabled)
+[WARN] [1796148809.600999, 153.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 54)
+[WARN] [1796148809.723974, 153.993000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796148809.747513, 154.004000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 54)
+[WARN] [1796148809.848248, 154.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 54)
+[WARN] [1796148810.003953, 154.104000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 54)
+[WARN] [1796148810.113924, 154.148000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148810.211866, 154.193000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148810.313024, 154.243000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148810.363940, 154.255000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 55)
+[WARN] [1796148810.464286, 154.304000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 55)
+[WARN] [1796148810.588830, 154.354000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 55)
+[WARN] [1796148810.689062, 154.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 55)
+[WARN] [1796148810.719917, 154.420000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148810.765481, 154.443000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148810.994660, 154.543000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148811.038487, 154.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 56)
+[WARN] [1796148811.138428, 154.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 56)
+[WARN] [1796148811.239931, 154.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 56)
+[WARN] [1796148811.402412, 154.704000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 56)
+[WARN] [1796148811.425954, 154.716000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148811.478029, 154.743000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148811.796296, 154.843000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148811.914271, 154.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 57)
+[WARN] [1796148812.016645, 154.905000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 57)
+[WARN] [1796148812.116341, 154.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 57)
+[WARN] [1796148812.232174, 154.995000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148812.327746, 155.043000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148812.568763, 155.143000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148812.628836, 155.154000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 58)
+[WARN] [1796148812.731064, 155.204000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 58)
+[WARN] [1796148812.883385, 155.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 58)
+[WARN] [1796148812.984190, 155.304000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 58)
+[WARN] [1796148812.990611, 155.308000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148813.060004, 155.343000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148813.342780, 155.443000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148813.369653, 155.455000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 59)
+[WARN] [1796148813.518459, 155.504000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 59)
+[WARN] [1796148813.621010, 155.555000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 59)
+[WARN] [1796148813.748242, 155.601000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148813.831071, 155.643000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148814.059215, 155.743000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148814.113920, 155.754000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 60)
+[WARN] [1796148814.215657, 155.805000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 60)
+[WARN] [1796148814.314292, 155.854000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 60)
+[WARN] [1796148814.451755, 155.904000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 60)
+[WARN] [1796148814.507648, 155.933000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148814.528620, 155.943000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148814.806170, 156.043000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148814.829205, 156.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 61)
+[WARN] [1796148815.016647, 156.092000]: [safety] watchdog: output:expired state=ACTIVE
+[WARN] [1796148815.117943, 156.143000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148815.578637, 156.343000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148815.604716, 156.355000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 62)
+[WARN] [1796148815.831543, 156.404000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 62)
+[WARN] [1796148815.932518, 156.454000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 62)
+[WARN] [1796148816.027854, 156.469000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148816.130555, 156.493000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148816.132487, 156.494000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148816.438757, 156.591000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148816.541950, 156.643000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148816.566638, 156.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 63)
+[WARN] [1796148816.793655, 156.682000]: [safety] watchdog: output:expired state=ACTIVE
+[WARN] [1796148816.853185, 156.693000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148817.199009, 156.774000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148817.656495, 156.867000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148817.859488, 156.943000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148817.883173, 156.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 64)
+[WARN] [1796148818.030308, 157.004000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 64)
+[WARN] [1796148818.130993, 157.054000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 64)
+[WARN] [1796148818.265086, 157.099000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148818.351857, 157.143000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148818.598849, 157.243000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148818.646717, 157.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 65)
+[WARN] [1796148818.749610, 157.305000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 65)
+[WARN] [1796148818.847604, 157.355000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 65)
+[WARN] [1796148818.996248, 157.406000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 65)
+[WARN] [1796148819.023232, 157.420000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148819.067640, 157.443000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148819.303839, 157.543000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148819.328095, 157.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 66)
+[WARN] [1796148819.469763, 157.604000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 66)
+[WARN] [1796148819.571777, 157.655000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 66)
+[WARN] [1796148819.707371, 157.705000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 66)
+[WARN] [1796148819.737151, 157.720000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148819.782335, 157.743000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148820.025990, 157.843000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148820.051709, 157.855000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 67)
+[WARN] [1796148820.226336, 157.906000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 67)
+[WARN] [1796148820.327439, 157.956000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 67)
+[WARN] [1796148820.444980, 157.972000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148820.505792, 157.986000]: [safety] watchdog: output:expired,source:expired state=HOLD
+[WARN] [1796148820.523913, 157.994000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148820.892883, 158.143000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148820.918377, 158.155000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 68)
+[WARN] [1796148821.128009, 158.186000]: [safety] watchdog: output:expired state=ACTIVE
+[WARN] [1796148821.275834, 158.193000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148821.588480, 158.277000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148821.978917, 158.443000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148822.003776, 158.455000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 69)
+[WARN] [1796148822.143498, 158.505000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 69)
+[WARN] [1796148822.242300, 158.555000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 69)
+[WARN] [1796148822.378884, 158.605000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 69)
+[WARN] [1796148822.398013, 158.615000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148822.454216, 158.643000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148822.693690, 158.743000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148822.720812, 158.755000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 70)
+[WARN] [1796148822.867761, 158.806000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 70)
+[WARN] [1796148822.964699, 158.856000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 70)
+[WARN] [1796148823.096735, 158.904000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 70)
+[WARN] [1796148823.110175, 158.911000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148823.172420, 158.943000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148823.403998, 159.043000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148823.429106, 159.055000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 71)
+[WARN] [1796148823.577218, 159.105000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 71)
+[33m[ WARN] [1796148830.870684486, 161.944000000]: [bt] arrival timeout after 60.0 s (budget 60.0 s)[0m
+[WARN] [1796148823.678422, 159.155000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 71)
+[WARN] [1796148823.811638, 159.205000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 71)
+[WARN] [1796148823.820129, 159.210000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148823.887201, 159.243000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148824.131566, 159.343000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148824.156421, 159.355000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 72)
+[WARN] [1796148824.292795, 159.406000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 72)
+[WARN] [1796148824.389972, 159.455000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 72)
+[WARN] [1796148824.522104, 159.505000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 72)
+[WARN] [1796148824.530371, 159.509000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148824.596343, 159.543000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148824.842572, 159.643000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148824.867450, 159.655000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 73)
+[WARN] [1796148825.000832, 159.704000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 73)
+[WARN] [1796148825.103422, 159.755000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 73)
+[WARN] [1796148825.232236, 159.805000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 73)
+[WARN] [1796148825.291296, 159.834000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148825.309199, 159.843000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148825.539161, 159.943000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148825.562729, 159.954000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 74)
+[WARN] [1796148825.690698, 160.005000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 74)
+[WARN] [1796148825.826973, 160.055000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 74)
+[WARN] [1796148825.924433, 160.104000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 74)
+[WARN] [1796148825.952795, 160.119000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148826.000900, 160.143000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148826.234199, 160.243000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148826.257711, 160.255000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 75)
+[WARN] [1796148826.395218, 160.305000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 75)
+[WARN] [1796148826.500965, 160.355000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 75)
+[WARN] [1796148826.632972, 160.405000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 75)
+[WARN] [1796148826.662085, 160.420000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148826.705615, 160.443000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148826.972046, 160.543000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148826.997427, 160.555000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 76)
+[WARN] [1796148827.169140, 160.605000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 76)
+[WARN] [1796148827.267725, 160.654000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 76)
+[WARN] [1796148827.376383, 160.672000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148827.433761, 160.693000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148827.819840, 160.843000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148827.844430, 160.855000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 77)
+[WARN] [1796148828.024146, 160.905000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 77)
+[WARN] [1796148828.123389, 160.955000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 77)
+[WARN] [1796148828.238518, 160.994000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148828.336718, 161.043000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148828.547480, 161.077000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148828.784557, 161.143000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148828.809262, 161.155000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 78)
+[WARN] [1796148829.027005, 161.205000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 78)
+[WARN] [1796148829.124481, 161.254000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 78)
+[WARN] [1796148829.215803, 161.280000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148829.312180, 161.293000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148829.667624, 161.443000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148829.693208, 161.455000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 79)
+[WARN] [1796148829.842776, 161.505000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 79)
+[WARN] [1796148829.941425, 161.554000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 79)
+[WARN] [1796148830.083887, 161.604000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148830.090965, 161.605000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 79)
+[WARN] [1796148830.157248, 161.643000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148830.392468, 161.743000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796148830.419541, 161.755000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 80)
+[WARN] [1796148830.564225, 161.804000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 80)
+[WARN] [1796148830.664482, 161.855000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 80)
+[WARN] [1796148830.794781, 161.905000]: [safety] candidate submit reject: E_SAFETY_GEN_MISMATCH (candidate generation 0 != current 80)
+[WARN] [1796148830.806412, 161.911000]: [safety] watchdog: source:expired state=ACTIVE
+[WARN] [1796148830.868858, 161.943000]: [safety] state ACTIVE -> HOLD (E_SAFETY_WATCHDOG)
+[WARN] [1796148832.078667, 162.386000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148832.437726, 162.483000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148833.307415, 162.687000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148845.886352, 168.083000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148852.485396, 170.768000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148855.606460, 171.895000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148857.118669, 172.393000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148857.575178, 172.527000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148865.823565, 175.729000]: [safety] watchdog: output:expired state=HOLD
+[33m[ WARN] [1796148921.420712046, 198.134000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796148921.470764334, 198.134000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[33m[ WARN] [1796149090.670736658, 265.667000000]: [bt] localization lost: mission aborted, queued goals dropped (recovery requires a new goal)[0m
+[WARN] [1796148617.688405, 71.712000]: [local] obstacles rejected: LocalError: E_LOCAL_INPUT: invalid obstacle bounds/time window
+[WARN] [1796148631.206013, 77.557000]: Could not process inbound connection: topic types do not match: [geometry_msgs/Twist] vs. [geometry_msgs/TwistStamped]{'callerid': '/r2_06_chain_probe_231900_1796148630910', 'md5sum': '9f195f881246fdfa2798d1d3eebca84a', 'message_definition': '# This expresses velocity in free space broken into its linear and angular parts.\nVector3 linear\nVector3 angular\n\n================================================================================\nMSG: geometry_msgs/Vector3\n# This represents a vector in free space. \n# It is only meant to represent a direction. Therefore, it does not\n# make sense to apply a translation to it (e.g., when applying a \n# generic rigid transformation to a Vector3, tf2 will only apply the\n# rotation). If you want your data to be translatable too, use the\n# geometry_msgs/Point message instead.\n\nfloat64 x\nfloat64 y\nfloat64 z', 'tcp_nodelay': '0', 'topic': '/v8/local/cmd_vel_3d', 'type': 'geometry_msgs/Twist'}
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_map_file.py", line 18, in <module>
+    map_file_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/map_file_node.py", line 81, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_dynamic_obstacles.py", line 22, in <module>
+    impl.DynamicObstaclesNode().spin()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/dynamic_obstacles_node.py", line 262, in spin
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[33m[ WARN] [1796149096.697746610, 268.118000000]: Shutdown request received.[0m
+[33m[ WARN] [1796149096.697875101, 268.118000000]: Reason given for shutdown: [user request][0m
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_permit_keeper.py", line 14, in <module>
+    permit_keeper_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/permit_keeper_node.py", line 93, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[WARN] [1796148617.118727, 71.454000]: [candidate] source invalidated (stale>=0.30s): stop publishing
+[WARN] [1796149094.333716, 267.104000]: [candidate] source invalidated (stale>=0.30s): stop publishing
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_safety_candidate_adapter.py", line 14, in <module>
+    safety_candidate_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/safety_candidate_node.py", line 53, in main
+    rospy.Subscriber(safety_status_topic, String, on_safety_status, queue_size=5)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[WARN] [1796148866.484544, 175.933000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148867.545925, 176.229000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148868.552769, 176.517000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148869.162269, 176.740000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148869.769272, 176.941000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148870.076105, 177.024000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148888.902472, 184.626000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148889.366997, 184.730000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148910.586883, 193.919000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148913.302769, 194.931000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148920.911920, 198.035000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148921.327927, 198.134000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148922.092757, 198.326000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148952.578260, 211.226000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148959.672811, 214.142000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148960.128034, 214.243000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148965.513891, 216.241000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148975.580138, 220.436000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148978.451380, 221.632000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148979.109910, 221.839000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148991.274738, 227.040000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148991.730307, 227.142000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148992.085759, 227.237000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796148992.844989, 227.432000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149004.566811, 232.275000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149004.923277, 232.378000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149005.582570, 232.559000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149016.214692, 236.761000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149019.549000, 238.066000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149019.955249, 238.192000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149032.143957, 242.988000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149032.499114, 243.089000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149033.408837, 243.340000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149033.718561, 243.424000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149033.975025, 243.486000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149037.497645, 244.837000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149039.011286, 245.386000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149042.736750, 246.883000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149053.751853, 251.531000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149073.733912, 259.835000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149074.097417, 259.897000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149074.560118, 259.997000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149077.088779, 260.915000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149077.447313, 261.038000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149079.465487, 261.788000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149080.079440, 261.992000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149084.467616, 263.610000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149084.982023, 263.705000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149085.392937, 263.791000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149085.954412, 263.924000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149090.598838, 265.632000]: [safety] watchdog: output:expired state=HOLD
+[WARN] [1796149090.964635, 265.707000]: [safety] watchdog: output:expired state=HOLD
+[31m[v8/3d/map/map-4] process has died [pid 230370, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_map_file.py __name:=map __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-map-map-4.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-map-map-4*.log[0m
+[31m[v8/3d/perception/perception-5] process has died [pid 230371, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_dynamic_obstacles.py /v8/local/pose:=/v8/local/pose __name:=perception __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-perception-perception-5.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-perception-perception-5*.log[0m
+[31m[v8/permit_keeper/keeper-1] process has died [pid 230367, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_permit_keeper.py /v8/bt/status:=/v8/bt/status __name:=keeper __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-permit_keeper-keeper-1.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-permit_keeper-keeper-1*.log[0m
+[31m[v8/safety_adapter/candidate-12] process has died [pid 230754, exit code 1, cmd /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_safety_candidate_adapter.py /v8/local/cmd_vel_3d:=/v8/mux/cmd_vel_arb __name:=candidate __log:=/home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_adapter-candidate-12.log].
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_adapter-candidate-12*.log[0m
+[1mprocess[v8/3d/map/map-4]: started with pid [230370][0m
+[1mprocess[v8/3d/perception/perception-5]: started with pid [230371][0m
+[1mprocess[v8/3d/start_relay/start_relay-6]: started with pid [230372][0m
+[1mprocess[v8/3d/global/global-7]: started with pid [230373][0m
+[1mprocess[v8/bt/bt-8]: started with pid [230374][0m
+[1mprocess[v8/3d/path_goal/path_goal-9]: started with pid [230569][0m
+[1mprocess[v8/3d/local/local-10]: started with pid [230572][0m
+[1mprocess[v8/3d/mux/mux3d-11]: started with pid [230696][0m
+[1mprocess[v8/safety_adapter/candidate-12]: started with pid [230754][0m
+[1mprocess[v8/safety_core/safety-13]: started with pid [230766][0m
+[1m[v8/3d/global/global-7] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-global-global-7*.log[0m
+[1m[v8/3d/lio_gate/lio_gate-2] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-lio_gate-lio_gate-2*.log[0m
+[1m[v8/3d/loc/loc-3] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-loc-loc-3*.log[0m
+[1m[v8/3d/local/local-10] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-local-local-10*.log[0m
+[1m[v8/3d/mux/mux3d-11] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-mux-mux3d-11*.log[0m
+[1m[v8/3d/path_goal/path_goal-9] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-path_goal-path_goal-9*.log[0m
+[1m[v8/3d/start_relay/start_relay-6] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-3d-start_relay-start_relay-6*.log[0m
+[1m[v8/bt/bt-8] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-bt-bt-8*.log[0m
+[1m[v8/safety_core/safety-13] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/v8-safety_core-safety-13*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

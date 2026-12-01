@@ -76,6 +76,33 @@ class MotionAdapterPolicy(object):
         self.invalidated = False
         return True
 
+    def set_generation(self, generation):
+        """同步 Safety 发布的**权威**执行代次；换代即丢弃缓存源，不让旧候选借新代复活。
+
+        R2-06 实跑根因：Safety 看门狗撤权后 generation 自增，而适配器的 generation 是
+        启动参数固定值，于是所有候选都被判 E_SAFETY_GEN_MISMATCH；keeper 再 enable
+        又触发下一代，形成 HOLD↔ACTIVE 死循环，/cmd_vel 恒零。
+
+        安全边界（不可省）：
+          - 本层**不自行生成**代次，只接受 Safety 自己发布的值（调用方从 status 取）；
+          - 换代必须丢弃旧源：否则刚撤权前的候选会被贴上新代次重新进入，等于旧事实复活；
+          - 解析失败/非整数/回退一律不动（fail-closed），不猜、不回退到 0。
+        """
+        try:
+            value = int(generation)
+        except (TypeError, ValueError):
+            return False
+        if value < 0 or value == self.generation:
+            return False
+        self.generation = value
+        self._stamp = None
+        self._twist = (0.0, 0.0, 0.0, 0.0)
+        self._invalid = False
+        self._grace_left = 0          # 不降级发零：换代后必须有真实新源才允许出站
+        self.invalidated = True
+        self.last_reason = 'generation_changed'
+        return True
+
     # ---- 出站 ----
     def request(self, now):
         """返回候选请求 dict；**源失效且降级预算用尽时返回 None（停发）**。

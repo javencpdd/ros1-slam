@@ -84,6 +84,21 @@ class OutletTest(unittest.TestCase):
         self.assertEqual(list(step['velocity']), [0.0, 0.0, 0.0])
         self.assertEqual(step['reason'], 'E_LOCAL_SUPPORT')
 
+    def test_track_keeps_motion_within_association_z_noise(self):
+        """估计位姿的毫米级 z 噪声在关联容差内时，不得把跟踪判成 creep_support/uncertainty hold。
+
+        R2-06 实跑：pose/end 段判定漏传 support_assoc_tol_m，退回 1e-6 几何容差，
+        每次跟踪都 hold，车只能走 0.05 m。这里钉住"关联容差用于估计量"的出口行为。
+        """
+        cfg = ln.Config(support_assoc_tol_m=0.01)
+        m = _real_map()
+        start = (5.2, 2.45, 0.0008)
+        out = ln.plan(m, start, (5.6, 2.45, 0.0), obstacles=(), now=100.0, config=cfg)
+        self.assertTrue(out['ok'])
+        step = ln.track_segment(m, out, start, 100.05, (), config=cfg,
+                                feedback_pose=start, previous_velocity=(0.3, 0.0, 0.0))
+        self.assertFalse(step['stop'], '关联容差内的 z 噪声不得停车：%s' % step.get('reason'))
+
     def test_track_blocks_on_map_version_change(self):
         cfg = ln.Config()
         m = _real_map()

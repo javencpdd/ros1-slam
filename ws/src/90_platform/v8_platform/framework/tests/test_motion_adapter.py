@@ -74,6 +74,25 @@ class MotionAdapterTests(unittest.TestCase):
                             second['identity']['request_id'])
         self.assertLessEqual(second['validity']['ttl_s'], 5.0)
 
+    def test_generation_sync_drops_old_source(self):
+        """撤权换代后，旧速度不得贴着新代次复活（R2-06 实跑根因）。"""
+        self.policy.ingest((0.5, 0.0, 0.0, 0.0), 100.0)
+        self.assertTrue(self.policy.set_generation(8))
+        self.assertIsNone(self.policy.request(100.0),
+                          '换代后必须先停发，等真实新源，不能拿撤权前的速度续命')
+        self.policy.ingest((0.3, 0.0, 0.0, 0.0), 101.0)
+        payload = self.policy.request(101.0)
+        self.assertIsNotNone(payload)
+        self.assertEqual(payload['identity']['execution_generation'], 8)
+        self.assertEqual(payload['source_stamp'], 101.0)
+        self.assertEqual(payload['twist']['x'], 0.3)
+
+    def test_generation_never_rewinds_or_accepts_garbage(self):
+        for bad in ('bad', None, -1, {}, 7):
+            self.assertFalse(self.policy.set_generation(bad),
+                             '非法/回退代次一律不动：%r' % (bad,))
+        self.assertEqual(self.policy.generation, 7)
+
 
 if __name__ == '__main__':
     unittest.main()
