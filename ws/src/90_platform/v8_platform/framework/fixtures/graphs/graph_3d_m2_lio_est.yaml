@@ -223,6 +223,8 @@ instances:
     component: v8.fw.permit_keeper
     namespace: /v8/permit_keeper
     params:
+      # 使能服务必须指向本图里 Safety 实例的私有服务名（namespace+node）
+      enable_service: /v8/safety_core/safety/enable
       period_s: 0.3
       sources: [navigation]
       capabilities: [planar_twist]

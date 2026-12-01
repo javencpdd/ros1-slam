@@ -13,6 +13,7 @@ import sys
 
 import rospy
 from std_msgs.msg import String
+from std_srvs.srv import Trigger
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -21,13 +22,33 @@ def main():
     rospy.init_node('v8_permit_keeper')
     permit_topic = rospy.get_param('~permit_topic', '/v8/safety/permit_request')
     status_topic = rospy.get_param('~bt_status_topic', '/v8/bt/status')
-    sources = rospy.get_param('~sources', ['navigation'])
-    capabilities = rospy.get_param('~capabilities', ['planar_twist'])
+    def _as_list(value, default):
+        """列表参数防呆：roslaunch 的 `<param value="[a]">` 会落成字符串，逐字符迭代
+        会把 "[" 当成 source 发出去（实测：safety 判 E_SAFETY_SOURCE_UNKNOWN，
+        表面现象是"申请一直没被批准"）。这里同时接受 list 与 JSON 字符串。"""
+        if isinstance(value, (list, tuple)):
+            return list(value)
+        if isinstance(value, str):
+            text = value.strip()
+            try:
+                parsed = json.loads(text.replace("'", '"'))
+                if isinstance(parsed, list):
+                    return [str(item) for item in parsed]
+            except ValueError:
+                pass
+            if text.startswith('[') and text.endswith(']'):
+                text = text[1:-1]
+            return [item.strip().strip("'\"") for item in text.split(',') if item.strip()]
+        return list(default)
+
+    sources = _as_list(rospy.get_param('~sources', ['navigation']), ['navigation'])
+    capabilities = _as_list(rospy.get_param('~capabilities', ['planar_twist']), ['planar_twist'])
     period_s = float(rospy.get_param('~period_s', 0.3))
 
-    state = {'active': False, 'blocked': None}
+    state = {'active': False, 'blocked': None, 'head': ''}
     pub = rospy.Publisher(permit_topic, String, queue_size=5)
     safety_status_topic = rospy.get_param('~safety_status_topic', '/v8/safety/status')
+    enable_service = rospy.get_param('~enable_service', '/safety_core/enable')
 
     def on_status(msg):
         try:
@@ -41,6 +62,7 @@ def main():
         # 继续申请等于绕过 Safety 的显式授权与故障锁存。
         text = msg.data or ''
         head = text.split('|', 1)[0]
+        state['head'] = head
         state['blocked'] = head if head in ('FAULT', 'ESTOP') else None
         if 'latched' in text:
             state['blocked'] = 'latched'
@@ -54,6 +76,14 @@ def main():
         if state['blocked']:
             rate.sleep()
             continue
+        if state['active'] and state['head'] == 'HOLD':
+            # HOLD 只能被显式使能解除；这里只**申请**使能，能否成功由 Safety 判
+            # （FAULT/ESTOP 锁存时它会拒绝，本节点不做任何绕过）。
+            try:
+                rospy.wait_for_service(enable_service, timeout=0.5)
+                rospy.ServiceProxy(enable_service, Trigger)()
+            except Exception as error:                   # noqa: BLE001 - 服务缺失只记录
+                rospy.logwarn_throttle(10, '[permit] enable unavailable: %s', error)
         if state['active']:
             seq += 1
             pub.publish(String(data=json.dumps({

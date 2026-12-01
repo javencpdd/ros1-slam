@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 from config import FrameworkError, load_yaml
+import safety   # noqa: E402  （同目录，判据共用）
 
 
 def _endpoint(text, where):
@@ -183,7 +184,9 @@ def check(graph, catalog):
     for iid, rec in instances.items():
         comp = catalog['components'][rec['component']]
         for port in comp['outputs']:
-            topic = port.get('command_topic')
+            # 按**计划实际写的话题**判定（实例 output_topic 可覆盖静态声明）：
+            # 同一个复用器在旧图直接写 /cmd_vel、在 EST 图只写安全前候选流。
+            topic = safety._effective_command(rec, port)
             if topic is None:
                 continue
             if topic in writers:

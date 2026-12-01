@@ -99,7 +99,11 @@ class SafetyCoreNode:
         self.permit_sources = parse_names(rospy.get_param(
             '~permit_sources', [s.source_id for s in parse_sources(
                 rospy.get_param('~sources', DEFAULT_SOURCES))]))
-        self.permit_capabilities = tuple(rospy.get_param('~permit_capabilities', ['planar_twist']))
+        # ★必须走 parse_names★：`<param value="[planar_twist]"/>` 落盘是字符串，
+        # `tuple(str)` 会变成逐字符元组 ⇒ 任何许可请求都判 E_SAFETY_CAPABILITY。
+        # 实测：EST 链里 permit 一直被拒，状态面只留一行 permit_reject:E_SAFETY_CAPABILITY。
+        self.permit_capabilities = parse_names(
+            rospy.get_param('~permit_capabilities', ['planar_twist']))
         if nav_contracts is None:
             rospy.logfatal('[safety] navigation_interfaces unavailable; inbound validation disabled')
             raise RuntimeError('navigation_interfaces unavailable')
