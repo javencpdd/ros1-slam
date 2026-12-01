@@ -56,7 +56,7 @@ instances:
       # 哑话题：本图没有 bt.out_goal 边，必须退回 bt_console 缺省值，否则 BT 仍直写
       # /v8/local/goal，与 path_goal 成双写者
       out_goal_topic: /v8/bt/goal_request
-      stop_topic: /lite3/teleop/app_cmd_vel
+      stop_request_topic: /v8/safety/stop
       cancel_input_topic: /v8/bt/cancel
       cancel_topic: /v8/local/cancel
       cancel_ack_topic: /v8/local/cancel_ack

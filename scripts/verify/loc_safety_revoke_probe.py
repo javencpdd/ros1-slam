@@ -213,7 +213,7 @@ def drain(proc, limit=12):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', default='')
-    parser.add_argument('--mode', choices=('revoke', 'ttl'), default='revoke')
+    parser.add_argument('--mode', choices=('revoke', 'ttl', 'stop'), default='revoke')
     parser.add_argument('--safety', choices=('launch', 'script'), default='launch',
                         help='launch＝按交付 launch 起安全链（默认，证明生产装配路径）；'
                              'script＝直接起节点（调试用）')
@@ -313,6 +313,44 @@ def main():
             result.update({'verdict': 'FAIL',
                            'reason': 'candidate with foreign execution generation was not rejected'})
             return report(result, args.out, 1)
+
+        if args.mode == 'stop':
+            # ---- S 停止请求即撤权、定位继续出数据（R2-04 F）----
+            # 这是 BT 取消路径真正发出的那条请求：v9.stop_request/1, origin=bt。
+            with probe.lock:
+                samples_before = int((probe.loc_status[-1] or {}).get('samples') or 0) \
+                    if probe.loc_status else 0
+            stop_pub = rospy.Publisher('/v8/safety/stop', String, queue_size=5)
+            rospy.sleep(0.5)
+            stop_at = time.monotonic()
+            stop_pub.publish(String(data=json.dumps({
+                'type_id': 'v9.stop_request/1', 'schema_version': 1, 'stop_seq': 1,
+                'scope': 'task', 'reason': 'bt_cancel', 'origin': 'bt',
+                'execution_generation': 0})))
+            deadline = time.monotonic() + 6.0
+            hold_seen = False
+            while time.monotonic() < deadline and not hold_seen:
+                with probe.lock:
+                    hold_seen = any(text.startswith('HOLD') for _, text in probe.statuses)
+                rospy.sleep(0.1)
+            rospy.sleep(1.0)
+            moved_after = probe.nonzero(stop_at + 0.5, time.monotonic())
+            with probe.lock:
+                samples_after = int((probe.loc_status[-1] or {}).get('samples') or 0) \
+                    if probe.loc_status else 0
+                status_tail = [s[1] for s in probe.statuses[-4:]]
+                loc_state = (probe.loc_status[-1] or {}).get('state') if probe.loc_status else None
+            result.update({'s_hold_seen': hold_seen, 's_status_tail': status_tail,
+                           's_moved_after_stop': len(moved_after),
+                           's_samples_before': samples_before,
+                           's_samples_after': samples_after,
+                           's_loc_state': loc_state})
+            good = (hold_seen and not moved_after and samples_after > samples_before
+                    and loc_state == 'healthy')
+            result['verdict'] = 'PASS' if good else 'FAIL'
+            result['reason'] = ('stop request revoked motion, localisation kept running'
+                                if good else 'stop did not revoke, or localisation stalled')
+            return report(result, args.out, 0 if good else 1)
 
         # ---- B 反控：断流 ----
         cut = time.monotonic()

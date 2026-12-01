@@ -111,3 +111,43 @@ BT 不感知算法名称、私有协议、路径点数；Assembly 按角色/能�
 - 旧 `/v8/bt/goal`、`/v8/bt/cancel`、`task.v1` 仅经 [单向适配器](type_and_compatibility.md) 映射到本契约；旧 wire 只读，不新增生产者、不双写。
 - 缺身份旧消息 → `E_COMPAT_IDENTITY`；映射失败不猜身份。
 - 退出条件：R5-01 全链回归后，旧入口按 R5-02 退役审查；未迁移消费者保留兼容适配。
+
+## 8. 实现对照（R2-04，2026-12-01）
+
+本节只记录"哪些已经落进 BT 代码、如何落地、哪些还没做"，不改上文的契约判据。
+
+### 8.1 已实现：`lite3_bt` 任务入口准入
+
+实现位置：`ws/src/90_platform/lite3_bt/include/lite3_bt/task_identity.hpp`（纯判据）、
+`src/bt_console.cpp` 的 `missionCallback` / `goalCallback`。
+
+| 契约字段 | 线上键名 | 实现 |
+|---|---|---|
+| `request_id` | `req` | 幂等键；重投返回 `DUPLICATE` 并保留首次结论 |
+| `mission_id` | `mission` | 任务在跑时与在册不一致即拒（`E_TASK_MISSION_MISMATCH`） |
+| `session_id` | `session` | 同上，与 mission 一起构成 scope |
+| `robot_id` | `robot` | 与节点 `~robot_id` 不符即拒（`E_TASK_ROBOT_MISMATCH`） |
+| `execution_generation` | `gen` | 参与隔离判据；同时写进停止请求 |
+| `reference_type` | `kind` | `pose` / `path_ref` / `support_ref`；跨类型字段禁带 |
+| `reference_revision` | `rev` | 同 scope 内只增（`E_TASK_REVISION_STALE`） |
+| `goal_seq` | `seq` | 同 scope 内只增；重放/乱序分别报码 |
+| 有效窗 | `ttl` | 绝对时刻，过期即拒（`E_TASK_WINDOW_EXPIRED`） |
+| 多目标 | `index`/`total` | 成对出现；越界或缺项即拒 |
+
+操作者单位姿口（`/v8/bt/goal`）合成最小身份后走同一通道，不是旁路。
+
+### 8.2 已实现：停止与取消
+
+- BT 不再发布任何 `geometry_msgs/Twist`；`stop_topic` 参数改名 `stop_request_topic`
+  （默认 `/v8/safety/stop`），发 `v9.stop_request/1`（`origin=bt`）。
+- 取消路径**先发停止请求再发取消帧**（撤权先于执行器取消）。
+- 外来取消按执行器状态帧的 `cancel_seq` 字段识别，不再依赖后端专属 reason 字符串。
+
+### 8.3 尚未实现（如实登记，不冒充）
+
+| 项 | 现状 | 归属 |
+|---|---|---|
+| `task_id` | 未引入：BT 只用 `request_id` 做幂等，任务链未编号 | R2-05（多目标/任务链） |
+| `capability_version` / `map_id` / `map_version` 绑定 | 未在 BT 入口校验 | R2-05/R2-06 |
+| `deadline_s` 语义 | 用 `ttl`（绝对时刻）代替，语义偏"有效性"而非"预算" | R2-05 统一 |
+| `TaskAck`/`TaskFeedback`/`TaskResult` 三类消息 | 仍是 `/v8/bt/status` 单一 JSON 状态面 | R2-06（公共状态面收口） |

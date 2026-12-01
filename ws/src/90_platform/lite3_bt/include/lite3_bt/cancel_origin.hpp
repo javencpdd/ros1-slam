@@ -83,7 +83,11 @@ inline OriginSignal judge_origin_ack(const OriginAckFacts& facts)
 inline bool parse_status_cancel_seq(const std::string& text, std::uint64_t* seq)
 {
   if (seq == 0) return false;
-  const std::string key = "\"seq\":";
+  // ★字段契约（R2-04 S3）★：执行器报告"我收到了一个不是我发的取消"时，用 `cancel_seq`
+  // 承载该序号。旧适配器仍在用 `seq`，作为兼容读法保留（只影响解析，不影响任何判据）。
+  const std::string canonical = "\"cancel_seq\":";
+  const std::string legacy = "\"seq\":";
+  const std::string& key = text.find(canonical) != std::string::npos ? canonical : legacy;
   const std::size_t pos = text.find(key);
   if (pos == std::string::npos) return false;
   std::size_t i = pos + key.size();

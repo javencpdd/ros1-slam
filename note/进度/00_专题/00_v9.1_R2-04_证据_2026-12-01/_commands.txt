@@ -1,0 +1,33 @@
+# R2-04 证据复现命令
+# 环境：docker exec -u 1000 -w /opt/ros1-slam ros1-slam-sim-viz bash -lc '<cmd>'
+# 先 source /opt/ros/noetic/setup.bash 与 ws/devel/setup.bash
+
+## 1. BT 纯逻辑套件（宿主即可，不需要 ROS master）
+bash scripts/verify/check_bt.sh
+#   含 test_goal_queue / test_arrival_budget / test_bt_policy / test_arrival_progress
+#      test_cancel_origin / test_task_identity + 三棵树 XML 载入 + python 契约件
+
+## 2. 编译 BT 节点
+cd ws && catkin_make --pkg lite3_bt -j4
+
+## 3. 任务生命周期（七类拒绝 + 幂等 + 取消先撤权 + BT 不在速度口）
+#    每个场景独立 master：BT 节点名固定，同 master 连跑会有注册残留
+roscore -p 11445 &
+ROS_MASTER_URI=http://127.0.0.1:11445 python3 scripts/verify/task_lifecycle_probe.py \
+  --out <证据目录>/live/task_lifecycle.json
+
+## 4. 取消隔离（停止请求 → HOLD，定位继续出数据）
+roscore -p 11452 &
+ROS_MASTER_URI=http://127.0.0.1:11452 python3 scripts/verify/loc_safety_revoke_probe.py \
+  --mode stop --out <证据目录>/live/cancel_isolation.json
+
+## 5. 其余套件
+cd ws/src/90_platform/v8_platform/framework/tests && python3 -m unittest discover -s . -p 'test_*.py'
+cd ws/src/90_platform/v8_platform/common && PYTHONPATH=. python3 -m unittest discover -s . -p 'test_*.py'
+cd ws/src/navigation/safety && PYTHONPATH=.:../interfaces python3 -m unittest discover -s tests -p 'test_*.py'
+cd ws/src/navigation/interfaces && PYTHONPATH=. python3 -m unittest discover -s tests -p 'test_*.py'
+cd ws/src/navigation/verification && PYTHONPATH=/opt/ros1-slam/ws/src/navigation/interfaces python3 -m unittest discover -s tests -p 'test_*.py'
+cd scripts/verify && python3 -m unittest test_tf_chain_audit test_tf_extrinsic_gate
+
+## 6. 证据自检
+cd <证据目录> && sha256sum -c _sha256_manifest.txt

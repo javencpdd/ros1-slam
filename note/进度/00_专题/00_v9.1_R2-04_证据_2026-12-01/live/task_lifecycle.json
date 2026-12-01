@@ -1,0 +1,98 @@
+{
+  "baseline": {
+    "accepted": 1,
+    "duplicates": 0,
+    "mission": "m1",
+    "rejected": 0
+  },
+  "baseline_raw": {
+    "accepted": 1,
+    "code": "",
+    "event": "request_path"
+  },
+  "behind": {
+    "code": "E_TASK_SEQUENCE_BEHIND",
+    "event": "task_reject"
+  },
+  "checks": {
+    "behind_code": true,
+    "bt_silent_on_cmd": true,
+    "expired_code": true,
+    "idempotent": true,
+    "mission_code": true,
+    "replay_code": true,
+    "robot_code": true,
+    "stale_rev_code": true,
+    "stop_first": true
+  },
+  "duplicate": {
+    "accepted": 1,
+    "duplicates": 1,
+    "event": "task_duplicate"
+  },
+  "expired": {
+    "code": "E_TASK_WINDOW_EXPIRED",
+    "event": "task_reject"
+  },
+  "mission": {
+    "code": "E_TASK_MISSION_MISMATCH",
+    "event": "task_reject",
+    "leg_active": true
+  },
+  "no_velocity": {
+    "bt_publishers": [],
+    "publishers": []
+  },
+  "reason": "task identity + stop request behave as specified",
+  "replay": {
+    "code": "E_TASK_SEQUENCE_REPLAY",
+    "event": "task_reject"
+  },
+  "robot": {
+    "code": "E_TASK_ROBOT_MISMATCH",
+    "event": "task_reject"
+  },
+  "stale_rev": {
+    "code": "E_TASK_REVISION_STALE",
+    "event": "task_reject"
+  },
+  "stop_order": {
+    "delta_s": 0.0,
+    "local_cancel_t": 159601.957885175,
+    "local_cancels": [
+      "77:current:lifecycle_probe"
+    ],
+    "stop_before_cancel": true,
+    "stop_t": 159601.957765304,
+    "stops": [
+      {
+        "execution_generation": "0",
+        "origin": "bt",
+        "reason": "bt_cancel",
+        "schema_version": "1",
+        "scope": "task",
+        "stop_seq": "1",
+        "type_id": "v9.stop_request/1"
+      },
+      {
+        "execution_generation": "0",
+        "origin": "bt",
+        "reason": "bt_cancel",
+        "schema_version": "1",
+        "scope": "task",
+        "stop_seq": "2",
+        "type_id": "v9.stop_request/1"
+      },
+      {
+        "execution_generation": "0",
+        "origin": "bt",
+        "reason": "bt_cancel",
+        "schema_version": "1",
+        "scope": "task",
+        "stop_seq": "3",
+        "type_id": "v9.stop_request/1"
+      }
+    ]
+  },
+  "verdict": "PASS"
+}

@@ -1,0 +1,30 @@
+{
+  "a2_foreign_generation_rejected": 6,
+  "a2_foreign_generation_status": "ACTIVE|gen=0|reject:E_SAFETY_GEN_MISMATCH",
+  "a_health_seen": "healthy",
+  "a_moved": true,
+  "a_nonzero_samples": 9,
+  "a_status_tail": [
+    "READY|gen=0|reject:E_SAFETY_NOT_ACTIVE",
+    "READY|gen=0|hold:E_SAFETY_NO_PERMIT",
+    "READY|gen=0|reject:E_SAFETY_NOT_ACTIVE",
+    "ACTIVE|gen=0|permit_granted",
+    "ACTIVE|gen=0|hold:E_SAFETY_SOURCE_STALE",
+    "ACTIVE|gen=0|track:navigation"
+  ],
+  "mode": "stop",
+  "reason": "stop request revoked motion, localisation kept running",
+  "s_hold_seen": true,
+  "s_loc_state": "healthy",
+  "s_moved_after_stop": 0,
+  "s_samples_after": 92,
+  "s_samples_before": 60,
+  "s_status_tail": [
+    "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT",
+    "HOLD|gen=1|reject:E_SAFETY_NOT_ACTIVE",
+    "HOLD|gen=1|hold:E_SAFETY_NO_PERMIT",
+    "HOLD|gen=1|reject:E_SAFETY_NOT_ACTIVE"
+  ],
+  "safety_start": "launch",
+  "verdict": "PASS"
+}

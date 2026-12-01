@@ -79,7 +79,7 @@ instances:
       # BT 的 FollowPath 是 SyncActionNode 只发一次，之后进 wait_arrival 就不再发，
       # 结果车只走 0.30 m 就停。改由 path_goal3d 沿全局路径逐点下发。
       out_goal_topic: /v8/bt/out_goal
-      stop_topic: /lite3/teleop/app_cmd_vel
+      stop_request_topic: /v8/safety/stop
       cancel_input_topic: /v8/bt/cancel
       cancel_topic: /v8/local/cancel
       cancel_ack_topic: /v8/local/cancel_ack

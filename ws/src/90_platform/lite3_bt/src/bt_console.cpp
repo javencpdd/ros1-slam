@@ -3,7 +3,6 @@
 #include <behaviortree_cpp_v3/condition_node.h>
 #include <behaviortree_cpp_v3/loggers/bt_zmq_publisher.h>
 #include <geometry_msgs/PoseStamped.h>
-#include <geometry_msgs/Twist.h>
 #include <nav_msgs/Path.h>
 #include <ros/ros.h>
 #include <std_msgs/Bool.h>
@@ -14,6 +13,7 @@
 #include <lite3_bt/cancel_origin.hpp>
 #include <lite3_bt/goal_queue.hpp>
 #include <lite3_bt/bt_policy.hpp>
+#include <lite3_bt/task_identity.hpp>
 
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
@@ -38,6 +38,7 @@ struct GoalItem
 {
   geometry_msgs::PoseStamped goal;
   lite3_bt::GoalPolicy policy;
+  lite3_bt::TaskIdentity identity;   // 任务身份随条目一起排队，出队时不再"猜"属于谁
 };
 
 struct SharedState
@@ -99,6 +100,7 @@ struct SharedState
   // one actually fired instead of guessing from one log line.
   std::uint64_t wire_foreign_seen = 0;
   std::uint64_t backend_cancel_seen = 0;
+  std::string backend_cancel_reason;   // 原诊断：执行器给出的 reason 原样保留
   std::uint64_t stray_ack_seen = 0;
   // Queued goals thrown away because a foreign frame arrived with no live leg.
   // Separate from `pending_dropped` so a post-mortem can tell "the leg died and
@@ -107,6 +109,22 @@ struct SharedState
   std::uint64_t stale_queue_dropped = 0;
 
   // Localization readiness (disabled when the topic is empty).
+  // ★任务准入台账（R2-04 S1）★：幂等/单调/版本/有效窗/跨 mission 隔离都在这里判，
+  // 判据是纯函数（task_identity.hpp），本节点只负责喂入与记录拒绝码。
+  lite3_bt::TaskLedger ledger;
+  std::string robot_id = "lite3";
+  bool task_enforce = true;          // 关掉只用于对照实验，生产恒为 true
+  std::uint64_t operator_request_seq = 0;
+  std::uint64_t task_accepted = 0;
+  std::uint64_t task_duplicates = 0;
+  std::uint64_t task_rejected = 0;
+  std::string task_last_code;
+  std::string task_last_request;
+  std::string task_last_mission;
+  std::string task_last_session;
+  std::uint64_t task_last_revision = 0;
+  std::uint64_t task_last_sequence = 0;
+
   bool localization_check = false;
   bool localization_ok = true;
 
@@ -155,7 +173,13 @@ struct SharedState
   ros::Publisher goal_meta_pub;
   ros::Publisher goal_task_pub;   // ★原子任务：身份+位姿同一条消息（跨话题无保序）
   ros::Publisher cancel_pub;
-  ros::Publisher stop_pub;
+  // ★停止请求（R2-04 S2）★：BT 不再向速度流写任何速度，只发公共 stop_request，
+  // 由 Safety 撤权、mux 输出零速。发布者与限流状态：
+  ros::Publisher stop_request_pub;
+  std::uint64_t stop_seq = 0;
+  std::string stop_last_reason;
+  std::string stop_last_scope;
+  ros::WallTime stop_last_at;
 };
 
 SharedState g_state;
@@ -225,6 +249,7 @@ void latchExternalStopLocked(const char* origin, std::uint64_t seq)
   g_state.cancel_seq += 1;
   g_state.cancel_origin = origin;
   g_state.external_cancel_seq = seq;
+  g_state.ledger.release_mission();   // 任务被外来取消杀掉，允许下一条 mission
   g_state.last_event = "external_cancel";
   dropPendingLocked();
   ROS_WARN("[bt] cancel this node did not issue (%s, seq=%lu, current goal %lu): "
@@ -274,6 +299,41 @@ std_msgs::String cancelRequest(std::uint64_t seq, const std::string& scope,
   else
     message.data = std::to_string(seq) + ":" + scope + ":" + reason;
   return message;
+}
+
+// ★公共停止请求★：BT 只声明"要停 + 为什么"，不写速度、不假称已停。
+// 幂等与限流：同 (reason, scope) 在 0.5 s 内只发一条，避免 20 Hz tick 把话题刷爆；
+// force 用于状态迁移的边沿（取消开始、任务结束、进程退出），必须立刻可见。
+void publishStopRequest(const std::string& reason, const std::string& scope, bool force)
+{
+  if (!g_state.stop_request_pub) return;
+  const ros::WallTime now = ros::WallTime::now();
+  if (!force && g_state.stop_last_reason == reason && g_state.stop_last_scope == scope &&
+      (now - g_state.stop_last_at).toSec() < 0.5)
+    return;
+
+  std::uint64_t generation = 0;
+  {
+    std::lock_guard<std::mutex> lock(g_state.mutex);
+    generation = g_state.ledger.has_live() ? g_state.ledger.live_generation() : 0;
+    g_state.stop_seq += 1;
+    g_state.stop_last_reason = reason;
+    g_state.stop_last_scope = scope;
+    g_state.stop_last_at = now;
+    boost::property_tree::ptree request;
+    request.put("type_id", "v9.stop_request/1");
+    request.put("schema_version", 1);
+    request.put("stop_seq", g_state.stop_seq);
+    request.put("scope", scope);
+    request.put("reason", reason);
+    request.put("origin", "bt");
+    request.put("execution_generation", generation);
+    std::ostringstream stream;
+    boost::property_tree::write_json(stream, request, false);
+    std_msgs::String message;
+    message.data = stream.str();
+    g_state.stop_request_pub.publish(message);
+  }
 }
 
 bool transient_plan_reason(const std::string& reason)
@@ -830,8 +890,7 @@ public:
 
   BT::NodeStatus tick() override
   {
-    geometry_msgs::Twist zero;
-    g_state.stop_pub.publish(zero);
+    publishStopRequest("bt_terminal", "task", true);
     {
       std::lock_guard<std::mutex> lock(g_state.mutex);
       // The leg is over: `Stop` is the last node of the mission sequence, so
@@ -840,6 +899,7 @@ public:
       // every later idle moment looked like a live leg -- which is exactly the
       // hole the 2026-11-22 probe found on the origin rule's fourth fact.
       g_state.has_current = false;
+      g_state.ledger.release_mission();   // 任务结束才允许换 mission/session/代次
       g_state.last_event = "stop";
     }
     return BT::NodeStatus::SUCCESS;
@@ -877,9 +937,10 @@ public:
       if (scope == "all" || g_state.execution_fault) dropPendingLocked();
       rememberSelfIssuedLocked(seq);
     }
+    // ★先撤权再取消★：Safety 先拿到停止请求进入撤权，再让执行器收取消；
+    // 顺序反了就会出现"执行器已取消但授权仍热"的窗口。
+    publishStopRequest("bt_cancel", scope == "all" ? "all" : "task", true);
     g_state.cancel_pub.publish(cancelRequest(seq, scope, reason));
-    geometry_msgs::Twist zero;
-    g_state.stop_pub.publish(zero);
     start_ = std::chrono::steady_clock::now();
     return check(seq);
   }
@@ -902,7 +963,8 @@ private:
                > g_state.cancel_ack_timeout)
         outcome = "unacked";
     }
-    g_state.stop_pub.publish(geometry_msgs::Twist());
+    // 取消等待期间每 0.5 s 重申一次停止请求（限流由 helper 负责）。
+    publishStopRequest("bt_cancel", "task", false);
     if (outcome.empty()) return BT::NodeStatus::RUNNING;
     if (outcome != "cancelled")
     {
@@ -954,17 +1016,18 @@ public:
   }
 
   BT::NodeStatus onRunning() override { return check(); }
-  void onHalted() override { g_state.stop_pub.publish(geometry_msgs::Twist()); }
+  void onHalted() override { publishStopRequest("bt_halted", "task", true); }
 
 private:
   BT::NodeStatus check()
   {
-    g_state.stop_pub.publish(geometry_msgs::Twist());
+    publishStopRequest("bt_cancel", "task", false);
     std::lock_guard<std::mutex> lock(g_state.mutex);
     const auto found = g_state.cancel_results.find(seq_);
     if (found != g_state.cancel_results.end() && found->second == "cancelled")
     {
       g_state.execution_blocked = g_state.execution_fault;
+      g_state.ledger.release_mission();
       return BT::NodeStatus::SUCCESS;
     }
     const auto elapsed = std::chrono::duration<double>(
@@ -1093,11 +1156,11 @@ private:
         return BT::NodeStatus::SUCCESS;
       }
     }
-    geometry_msgs::Twist zero;
-    g_state.stop_pub.publish(zero);
+    publishStopRequest("bt_recovery", "task", true);
     if (decision_.action == lite3_bt::RecoveryAction::ABORT)
     {
       g_state.pending.clear();
+      g_state.ledger.release_mission();
       g_state.last_event = "recovered_abort";
     }
     else
@@ -1140,6 +1203,37 @@ void goalCallback(const geometry_msgs::PoseStamped::ConstPtr& msg)
   item.goal.header.frame_id = msg->header.frame_id.empty() ? "map" : msg->header.frame_id;
   std::lock_guard<std::mutex> lock(g_state.mutex);
   item.policy = g_state.next_policy;
+  // ★操作者单位姿也要有身份★：这里合成一条最小信封（request 单调、mission=operator），
+  // 让"幂等/单调/隔离"对所有入口一视同仁；否则操作者口就是绕过准入的后门。
+  item.identity.request_id = "op-" + std::to_string(++g_state.operator_request_seq);
+  item.identity.mission_id = "operator";
+  item.identity.session = g_state.execution_session.empty() ? "operator" : g_state.execution_session;
+  item.identity.robot_id = g_state.robot_id;
+  item.identity.generation = 0;
+  item.identity.reference = lite3_bt::kReferencePose;
+  item.identity.revision = 1;
+  item.identity.sequence = g_state.operator_request_seq;
+  const lite3_bt::TaskDecision decision =
+      g_state.ledger.admit(item.identity, ros::Time::now().toSec(), g_state.has_current);
+  g_state.task_last_request = item.identity.request_id;
+  g_state.task_last_mission = item.identity.mission_id;
+  g_state.task_last_session = item.identity.session;
+  g_state.task_last_sequence = item.identity.sequence;
+  if (decision.verdict == lite3_bt::TaskVerdict::REJECT)
+  {
+    g_state.last_event = "task_reject";
+    g_state.task_last_code = decision.code;
+    g_state.task_rejected += 1;
+    ROS_WARN("[bt] operator goal refused (%s)", decision.code.c_str());
+    return;
+  }
+  if (decision.verdict == lite3_bt::TaskVerdict::DUPLICATE)
+  {
+    g_state.last_event = "task_duplicate";
+    g_state.task_duplicates += 1;
+    return;
+  }
+  g_state.task_accepted += 1;
   g_state.next_policy = lite3_bt::GoalPolicy();
   if (!g_state.pending.push(item))
   {
@@ -1172,16 +1266,13 @@ void pathStatusCallback(const std_msgs::String::ConstPtr& msg)
                        : (!ok && !transient_plan_reason(reason)) ? "path_failed"
                        : "path_running";
 
-  // Second evidence channel for a foreign cancel.  The global adapter echoes
-  // every cancel it receives on this topic as `E_FAR_CANCEL_RECEIVED` and puts
-  // the seq it received in the frame (far_node.on_cancel).  That makes it the
-  // only signal available when the executor never acks -- and it arrives before
-  // the tick that refuses the path, so latching here happens while the leg is
-  // still live in every ordering.
+  // Second evidence channel for a foreign cancel: 执行器在失败帧里携带 `cancel_seq`，
+  // 表示"这个取消不是我发的"。★这里不认任何后端专属的 reason 字符串★（以前写死
+  // `E_FAR_CANCEL_RECEIVED`，等于把 FAR 的私有词表钉进 BT 核心）；reason 只作诊断保留。
   std::uint64_t cancel_seq = 0;
-  if (!ok && reason == "E_FAR_CANCEL_RECEIVED" &&
-      lite3_bt::parse_status_cancel_seq(msg->data, &cancel_seq))
+  if (!ok && lite3_bt::parse_status_cancel_seq(msg->data, &cancel_seq))
   {
+    g_state.backend_cancel_reason = reason;
     lite3_bt::OriginFacts facts;
     facts.self_issued = g_state.self_issued.count(cancel_seq) > 0;
     facts.leg_live = g_state.has_current;
@@ -1281,23 +1372,69 @@ void arrivalCallback(const std_msgs::Bool::ConstPtr& msg)
 
 void missionCallback(const std_msgs::String::ConstPtr& msg)
 {
-  double x = 0.0, y = 0.0, z = 0.0, yaw = 0.0;
-  lite3_bt::GoalPolicy policy;
-  if (!lite3_bt::parse_mission_goal(msg->data, &x, &y, &z, &yaw, &policy))
+  lite3_bt::TaskEnvelope envelope;
+  std::string error;
+  if (!lite3_bt::parse_task_envelope(msg->data, &envelope, &error))
   {
-    ROS_WARN("[bt] malformed mission goal ignored: %s", msg->data.c_str());
+    std::lock_guard<std::mutex> lock(g_state.mutex);
+    g_state.last_event = "task_reject";
+    g_state.task_last_code = error;
+    g_state.task_rejected += 1;
+    ROS_WARN("[bt] task refused (%s): %s", error.c_str(), msg->data.c_str());
     return;
   }
   GoalItem item;
+  item.identity = envelope.identity;
+  item.policy = envelope.policy;
   item.goal.header.frame_id = "map";
   item.goal.header.stamp = ros::Time::now();
-  item.goal.pose.position.x = x;
-  item.goal.pose.position.y = y;
-  item.goal.pose.position.z = z;
-  item.goal.pose.orientation.z = std::sin(yaw / 2.0);
-  item.goal.pose.orientation.w = std::cos(yaw / 2.0);
-  item.policy = policy;
+  item.goal.pose.position.x = envelope.geometry.x;
+  item.goal.pose.position.y = envelope.geometry.y;
+  item.goal.pose.position.z = envelope.geometry.z;
+  item.goal.pose.orientation.z = std::sin(envelope.geometry.yaw / 2.0);
+  item.goal.pose.orientation.w = std::cos(envelope.geometry.yaw / 2.0);
+
   std::lock_guard<std::mutex> lock(g_state.mutex);
+  // 机器人身份不符：这条任务不是发给本机的，收下就会在本机上执行别人的任务。
+  if (g_state.task_enforce && envelope.identity.robot_id != g_state.robot_id)
+  {
+    g_state.last_event = "task_reject";
+    g_state.task_last_code = "E_TASK_ROBOT_MISMATCH";
+    g_state.task_rejected += 1;
+    ROS_WARN("[bt] task refused: robot=%s, this node is %s",
+             envelope.identity.robot_id.c_str(), g_state.robot_id.c_str());
+    return;
+  }
+  const lite3_bt::TaskDecision decision =
+      g_state.ledger.admit(envelope.identity, ros::Time::now().toSec(), g_state.has_current);
+  g_state.task_last_request = envelope.identity.request_id;
+  g_state.task_last_mission = envelope.identity.mission_id;
+  g_state.task_last_session = envelope.identity.session;
+  g_state.task_last_revision = envelope.identity.revision;
+  g_state.task_last_sequence = envelope.identity.sequence;
+  if (decision.verdict == lite3_bt::TaskVerdict::REJECT)
+  {
+    g_state.last_event = "task_reject";
+    g_state.task_last_code = decision.code;
+    g_state.task_rejected += 1;
+    ROS_WARN("[bt] task refused (%s): req=%s mission=%s seq=%lu rev=%lu",
+             decision.code.c_str(), envelope.identity.request_id.c_str(),
+             envelope.identity.mission_id.c_str(),
+             static_cast<unsigned long>(envelope.identity.sequence),
+             static_cast<unsigned long>(envelope.identity.revision));
+    return;
+  }
+  if (decision.verdict == lite3_bt::TaskVerdict::DUPLICATE)
+  {
+    // ★幂等★：同一 request 再投递不重复入队，返回与首次相同的结论。
+    g_state.last_event = "task_duplicate";
+    g_state.task_last_code = decision.code;
+    g_state.task_duplicates += 1;
+    ROS_INFO("[bt] duplicate task ignored (req=%s)", envelope.identity.request_id.c_str());
+    return;
+  }
+  g_state.task_last_code.clear();
+  g_state.task_accepted += 1;
   if (!g_state.pending.push(item))
   {
     g_state.last_event = "queue_full";
@@ -1306,8 +1443,10 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
     return;
   }
   g_state.last_event = "queued";
-  ROS_INFO("[bt] mission goal %d/%d queued (depth=%zu)", policy.goal_index,
-           policy.goals_total, g_state.pending.depth());
+  ROS_INFO("[bt] mission goal %d/%d queued (depth=%zu, req=%s seq=%lu)",
+           envelope.identity.index, envelope.identity.total, g_state.pending.depth(),
+           envelope.identity.request_id.c_str(),
+           static_cast<unsigned long>(envelope.identity.sequence));
 }
 
 void policyCallback(const std_msgs::String::ConstPtr& msg)
@@ -1464,14 +1603,18 @@ int main(int argc, char** argv)
   std::string goal_topic = "/v8/bt/goal";
   std::string pose_topic = "/v8/local/pose";
   std::string out_goal_topic = "/v8/bt/goal_request";
-  std::string stop_topic = "/lite3/teleop/app_cmd_vel";
+  // ★S2 之后 BT 不写速度★：原来的 stop_topic（/lite3/teleop/app_cmd_vel）是把零速塞进
+  // 遥测复用器输入，等于 BT 间接控底盘。现在只发公共停止请求，走 Safety 撤权。
+  std::string stop_request_topic = "/v8/safety/stop";
   std::string planner_goal_topic = "/v8/global/goal";
   std::string path_status_topic = "/global_path/status";
   std::string path_topic = "/global_path";
   pnh.param<std::string>("goal_topic", goal_topic, goal_topic);
   pnh.param<std::string>("pose_topic", pose_topic, pose_topic);
   pnh.param<std::string>("out_goal_topic", out_goal_topic, out_goal_topic);
-  pnh.param<std::string>("stop_topic", stop_topic, stop_topic);
+  pnh.param<std::string>("stop_request_topic", stop_request_topic, stop_request_topic);
+  pnh.param<std::string>("robot_id", g_state.robot_id, g_state.robot_id);
+  pnh.param<bool>("task_enforce", g_state.task_enforce, g_state.task_enforce);
   pnh.param<std::string>("planner_goal_topic", planner_goal_topic, planner_goal_topic);
   pnh.param<std::string>("path_status_topic", path_status_topic, path_status_topic);
   pnh.param<std::string>("path_topic", path_topic, path_topic);
@@ -1546,7 +1689,7 @@ int main(int argc, char** argv)
       pnh.param<std::string>("goal_meta_topic", "/v8/bt/goal_meta"), 10, /*latch=*/true);
   g_state.goal_task_pub = nh.advertise<std_msgs::String>(
       pnh.param<std::string>("goal_task_topic", "/v8/bt/goal_task"), 10, /*latch=*/true);
-  g_state.stop_pub = nh.advertise<geometry_msgs::Twist>(stop_topic, 1);
+  g_state.stop_request_pub = nh.advertise<std_msgs::String>(stop_request_topic, 5);
   g_state.cancel_pub = nh.advertise<std_msgs::String>(cancel_topic, 1);
   ros::Publisher status_pub = nh.advertise<std_msgs::String>("/v8/bt/status", 1);
   std::string lease_topic = "/v8/bt/lease";
@@ -1672,6 +1815,9 @@ int main(int argc, char** argv)
       std::uint64_t pending_dropped = 0, external_cancel_seq = 0;
       std::uint64_t wire_foreign_seen = 0, backend_cancel_seen = 0, stray_ack_seen = 0;
       std::uint64_t stale_queue_dropped = 0;
+      std::uint64_t task_accepted = 0, task_duplicates = 0, task_rejected = 0;
+      std::string task_code, task_req, task_mission, task_session, backend_cancel_reason;
+      std::uint64_t task_revision = 0, task_sequence = 0;
       bool leg_active = false;
       int attempts = 0, goal_index = 0, goals_total = 0;
       bool localization_ok = true, localization_check = false;
@@ -1705,6 +1851,16 @@ int main(int argc, char** argv)
         goals_total = g_state.goals_total;
         localization_ok = g_state.localization_ok;
         localization_check = g_state.localization_check;
+        task_accepted = g_state.task_accepted;
+        task_duplicates = g_state.task_duplicates;
+        task_rejected = g_state.task_rejected;
+        task_code = g_state.task_last_code;
+        task_req = g_state.task_last_request;
+        task_mission = g_state.task_last_mission;
+        task_session = g_state.task_last_session;
+        task_revision = g_state.task_last_revision;
+        task_sequence = g_state.task_last_sequence;
+        backend_cancel_reason = g_state.backend_cancel_reason;
       }
       std::string nodes = "[";
       for (size_t i = 0; i < tree.nodes.size(); ++i)
@@ -1744,6 +1900,16 @@ int main(int argc, char** argv)
                     ",\"localization_ok\":" + std::string(localization_ok ? "true" : "false") +
                     ",\"localization_check\":" + std::string(localization_check ? "true" : "false") +
                     ",\"arrival_signal\":" + std::string(arrival_signal ? "true" : "false") +
+                    ",\"task_accepted\":" + std::to_string(task_accepted) +
+                    ",\"task_duplicates\":" + std::to_string(task_duplicates) +
+                    ",\"task_rejected\":" + std::to_string(task_rejected) +
+                    ",\"task_code\":\"" + task_code + "\"" +
+                    ",\"task_request\":\"" + task_req + "\"" +
+                    ",\"task_mission\":\"" + task_mission + "\"" +
+                    ",\"task_session\":\"" + task_session + "\"" +
+                    ",\"task_revision\":" + std::to_string(task_revision) +
+                    ",\"task_sequence\":" + std::to_string(task_sequence) +
+                    ",\"backend_cancel_reason\":\"" + backend_cancel_reason + "\"" +
                     ",\"nodes\":" + nodes + "}";
       status_pub.publish(status);
       last_status = std::chrono::steady_clock::now();
@@ -1754,6 +1920,6 @@ int main(int argc, char** argv)
   std_msgs::Bool lease;
   lease.data = false;
   lease_pub.publish(lease);
-  g_state.stop_pub.publish(geometry_msgs::Twist());
+  publishStopRequest("bt_shutdown", "all", true);
   return 0;
 }
