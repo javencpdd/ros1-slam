@@ -77,12 +77,16 @@ def _note_peak():
 
 class FakeGate(swapsequence.SwapGate):
     def __init__(self, stopped=True, fail=None, bump_to=None):
+        self._state = ('ACTIVE', 0, 'ACTIVE|gen=0|track:navigation')
         self.calls = []
         self.stopped = stopped
         self.fail = fail or set()
         self.bump_to = bump_to
         self.generation = 0
         self.permits = []
+
+    def state(self):
+        return self._state
 
     def revoke(self, generation):
         self.calls.append(('revoke', generation))
@@ -128,7 +132,9 @@ class GuardedSwapTests(unittest.TestCase):
             self.old, {}, record(), {'instances': []}, self.gate,
             new_assembly_factory=FakeAssembly)
         steps = [step['step'] for step in rec['postconditions']['steps']]
-        self.assertEqual(steps, ['revoke', 'wait_stopped', 'drain', 'bump', 'start', 'permit'])
+        # precheck 是"起点必须已授权"的前置，不算交接步骤
+        self.assertEqual(steps[0], 'precheck')
+        self.assertEqual(steps[1:], ['revoke', 'wait_stopped', 'drain', 'bump', 'start', 'permit'])
         self.assertEqual(self.gate.calls[0], ('revoke', 0))
         self.assertEqual(rec['postconditions']['generation'], 1)
         self.assertEqual(rec['epoch'], 1)
@@ -136,6 +142,14 @@ class GuardedSwapTests(unittest.TestCase):
         self.assertEqual(self.gate.permits, [1], '许可只能对新代次申请')
         self.assertTrue(new.ready())
         self.assertEqual(_peak['alive'], 1, '交接期间同时活着的装配必须恒为 1')
+
+    def test_non_active_start_is_refused_before_drain(self):
+        self.gate._state = ('DISARMED', 0, 'DISARMED|gen=0|hold:E_SAFETY_NO_PERMIT')
+        with self.assertRaises(FrameworkError) as ctx:
+            swapsequence.guarded_swap(self.old, {}, record(), {'instances': []}, self.gate,
+                                      new_assembly_factory=FakeAssembly)
+        self.assertEqual(ctx.exception.code, 'E_SWAP_NOT_ACTIVE')
+        self.assertTrue(self.old.started, '未授权起点不许把旧装配停掉')
 
     def test_revoke_failure_leaves_old_running(self):
         self.gate.fail = {'revoke'}

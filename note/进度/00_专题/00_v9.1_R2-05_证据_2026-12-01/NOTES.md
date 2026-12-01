@@ -36,6 +36,20 @@
 5. **判据测试**：`test_swap_sequence`（6 例，用变异体验证过"跳过撤许可必红"）、
    `test_capability_selection`（11 例，含 BT 源码清洁度与 MoveBase 兼容边界扫描）。
 
+## 二之二、一轮正式 L1 与整改
+
+一轮（`workbuddy-l1-r205a` / `l1-sess-r205a`，被审 `a7d6e301`）判 FAIL：
+
+| 项 | 问题 | 整改 |
+|---|---|---|
+| **P1（A）** | `select_component` 全仓无生产调用，Assembly 仍只按 `component:` 装配；且不校验 `execution.robot_id`，反例可选中 `robot_lite3` 而目标是 `test_b` | 新增 `runtime.resolve_roles()`：实例可只写 `role:`（配 `prefer/requires/exclude/robot_id`），Assembly **构造期**解析成组件；`select_component` 增 `robot_id` 过滤与 `E_SELECT_ROBOT`；补 3 例（角色解析/缺字段拒绝/机器人身份反例） |
+| P2 | 非 ACTIVE 起点换选会"先退净再换代次失败且不回滚" | `guarded_swap` 增 `precheck`：起点不在 `ACTIVE/READY` 直接 `E_SWAP_NOT_ACTIVE`，旧装配不动 |
+| P2 | `E_SWAP_NEEDS_GATE` 无回归 | 补 1 例：命令所有者走 `apply` 必拒 |
+| P2 | `permit=refused` 被当成"重新授权成功" | 拆成 `permit_outcome`（granted / refused:code）与 `permit_regranted`；探针 reason 明确写"被受理但**未**重新授权" |
+
+读数更新：`framework 465 OK`、`test_swap_sequence 7 OK`、`test_capability_selection 15 OK`，
+`live/swap_safety.json` 仍 PASS（`step_order=[precheck, revoke, wait_stopped, drain, bump, start, permit]`）。
+
 ## 三、如实登记（未做/归他包）
 
 | 项 | 现状 | 归属 |

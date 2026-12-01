@@ -166,17 +166,21 @@ def main():
             'new_ready': new.ready(),
             'safety_status_tail': [text for _, text in gate.history[-4:]],
         })
-        result['permit'] = record['postconditions'].get('permit')
+        result['permit_outcome'] = record['postconditions'].get('permit_outcome')
+        result['permit_regranted'] = record['postconditions'].get('permit_regranted')
         # 重新授权可能是"Safety 明确拒绝"（换选后回到无许可安全态）——这不是失败；
         # 只有流程没走完、代次没前进、或出现双活装配才算失败。
-        good = (active_before and order == ['revoke', 'wait_stopped', 'drain', 'bump',
-                                            'start', 'permit']
+        good = (active_before and order[1:] == ['revoke', 'wait_stopped', 'drain', 'bump',
+                                                'start', 'permit']
                 and result['generation_moved_forward'] and result['resumed_tasks'] == []
                 and _peak['alive'] == 1 and result['new_ready']
-                and str(result['permit']).startswith(('granted', 'refused:')))
+                and str(result['permit_outcome']).startswith(('granted', 'refused:')))
         result['verdict'] = 'PASS' if good else 'FAIL'
-        result['reason'] = ('safety revoke/stop/generation/permit sequence holds'
-                            if good else 'swap sequence did not hold against real safety')
+        result['reason'] = (
+            ('safety revoke/stop/generation/permit sequence holds'
+             + ('' if result['permit_regranted'] else
+                '; permit was answered but NOT re-granted (see permit_outcome)'))
+            if good else 'swap sequence did not hold against real safety')
         return report(result, args.out, 0 if good else 1)
     finally:
         if safety is not None and safety.poll() is None:

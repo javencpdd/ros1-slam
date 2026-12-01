@@ -175,5 +175,61 @@ class MoveBaseCompatTests(unittest.TestCase):
         self.assertEqual(offenders, [], '默认图把 compatibility adapter 当生产后端：%s' % offenders)
 
 
+class AssemblyRoleBindingTests(unittest.TestCase):
+    """A 项的**生产入口**：Assembly 构造期就把角色解成组件。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = config.load_components(MANIFESTS)
+
+    def _plan(self, instance):
+        return {'schema': 'assembly_plan/v2', 'name': 'role_test',
+                'catalog': {'sha256': self.catalog.get('sha256')},
+                'context': {'robot_id': 'lite3', 'modes': ['simulation']},
+                'instances': [dict({'id': 'g'}, **instance)]}
+
+    def test_role_only_instance_is_resolved(self):
+        import runtime
+        plan = runtime.resolve_roles(
+            self._plan({'role': 'global_planner', 'prefer': ['v8.fw.global3d']}), self.catalog)
+        self.assertEqual(plan['instances'][0]['component'], 'v8.fw.global3d')
+        self.assertIn('launch', plan['instances'][0])
+
+    def test_instance_with_neither_component_nor_role_is_rejected(self):
+        import runtime
+        with self.assertRaises(FrameworkError) as ctx:
+            runtime.resolve_roles(self._plan({'params': {}}), self.catalog)
+        self.assertEqual(ctx.exception.code, 'E_EXEC_INSTANCE')
+
+    def test_robot_id_mismatch_is_refused(self):
+        import runtime
+        # test_b 目标不得选中声明 real_robot/lite3 的组件
+        with self.assertRaises(FrameworkError) as ctx:
+            runtime.resolve_roles(
+                self._plan({'role': 'robot_adapter', 'robot_id': 'test_b',
+                            'prefer': ['v8.fw.robot_lite3']}), self.catalog)
+        self.assertIn(ctx.exception.code, ('E_SELECT_ROBOT', 'E_SELECT_AMBIGUOUS'))
+        self.assertIn('robot_lite3', ctx.exception.detail)
+
+
+class CommandOwnerGuardTests(unittest.TestCase):
+    """C 项：带命令输出的组件不许走无撤权的旧换选路径。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = config.load_components(MANIFESTS)
+
+    def test_apply_refuses_command_owner(self):
+        import hotswap
+        owner = next(cid for cid, component in self.catalog['components'].items()
+                     if any(port.get('command_topic') for port in component.get('outputs', [])))
+        record = {'schema_version': 1, 'task_id': 't', 'instance_id': 'a',
+                  'old_component': owner, 'new_component': owner, 'state': {}, 'epoch': 0,
+                  'preconditions': {}, 'postconditions': {}}
+        with self.assertRaises(FrameworkError) as ctx:
+            hotswap.apply(None, self.catalog, record, {'instances': []})
+        self.assertEqual(ctx.exception.code, 'E_SWAP_NEEDS_GATE')
+
+
 if __name__ == '__main__':
     unittest.main()

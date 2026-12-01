@@ -118,11 +118,12 @@ def apply(assembly, catalog, record, new_plan, ready_timeout=10.0, allow_unguard
     """
     from runtime import Assembly
 
-    _check_apply(assembly, catalog, record, new_plan)
+    # 守卫放在最前：命令所有者连"试一下"都不许——先拒绝，再谈计划是否一致。
     if not allow_unguarded and (_owns_command(catalog, record['old_component'])
                                or _owns_command(catalog, record['new_component'])):
         raise FrameworkError('E_SWAP_NEEDS_GATE',
                              'command owner must be swapped through guarded_swap')
+    _check_apply(assembly, catalog, record, new_plan)
     old_runners = list(assembly.runners.values())
     assembly.stop()
     if any(runner.is_alive() for runner in old_runners):

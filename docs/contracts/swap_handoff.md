@@ -14,6 +14,9 @@
 
 本契约把换选固定成五步，每步的**证据来源不同**，缺一步就不算换选完成：
 
+**前置**：换选只能从已授权态（`ACTIVE`/`READY`）发起；不在该态直接 `E_SWAP_NOT_ACTIVE`，
+旧装配不动 —— 否则会走成"旧装配已停、代次却没动"的半程。
+
 | 步 | 动作 | 证据来源 | 失败去向 |
 |---|---|---|---|
 | 1 | 撤旧许可（`v9.stop_request/1`，scope=all，origin=bt） | Safety | 旧装配原样保留 |
@@ -38,9 +41,10 @@
 | 代次 | 已停 | —— | `E_SWAP_GENERATION` |
 | 起新件 / 申请许可 | 重启 | **已增** | `E_SWAP_START` / `E_SWAP_PERMIT`，`rolled_back=true` |
 
-**明确拒绝 ≠ 失败**：Safety 有状态面应答但拒绝授权（`permit_reject:*`，或换选后停在 `HOLD`）
-属于**安全终态**（无许可 ⇒ 不输出运动），记为 `postconditions.permit='refused:<code>'`；
-"没有状态面应答"才是流程失败。
+**明确拒绝 ≠ 失败，但也 ≠ 已重新授权**：Safety 有状态面应答但拒绝授权
+（`permit_reject:*`，或换选后停在 `HOLD`）属于**安全终态**（无许可 ⇒ 不输出运动）。
+记录拆成两个字段：`permit_outcome`（`granted` / `refused:<code>`）与 `permit_regranted`（布尔），
+不允许把"被拒绝"读成"重新授权成功"。"没有状态面应答"才是流程失败（`E_SWAP_PERMIT`）。
 
 ## 4. 当前架构的两个已知缺口（如实登记）
 

@@ -4,8 +4,9 @@
   "generation_before": 0,
   "generation_moved_forward": true,
   "new_ready": true,
-  "permit": "refused:E_SAFETY_NO_PERMIT",
-  "reason": "safety revoke/stop/generation/permit sequence holds",
+  "permit_outcome": "refused:E_SAFETY_NO_PERMIT",
+  "permit_regranted": false,
+  "reason": "safety revoke/stop/generation/permit sequence holds; permit was answered but NOT re-granted (see permit_outcome)",
   "resumed_tasks": [],
   "safety_status_tail": [
     "HOLD|gen=1|stop_suppressed:900001",
@@ -15,6 +16,7 @@
   ],
   "single_writer_peak": 1,
   "step_order": [
+    "precheck",
     "revoke",
     "wait_stopped",
     "drain",

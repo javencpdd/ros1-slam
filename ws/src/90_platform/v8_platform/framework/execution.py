@@ -135,7 +135,7 @@ def loopback_endpoint(value, allow_zero=False):
 
 
 def select_component(catalog, roles, capabilities=None, execution_modes=(), exclude=(),
-                     prefer=None):
+                     prefer=None, robot_id=None):
     """按角色 + 声明能力选组件（R2-05 A 项）。
 
     为什么要有这一步：以前"选谁"写在图里（`component:` 写死后端名），换后端就得改图，
@@ -163,17 +163,29 @@ def select_component(catalog, roles, capabilities=None, execution_modes=(), excl
             rejected.append({'component': cid, 'reason': 'E_SELECT_CAPABILITY',
                              'missing': missing})
             continue
-        declared_modes = set((component.get('execution') or {}).get('modes') or [])
+        execution_block = component.get('execution') or {}
+        declared_modes = set(execution_block.get('modes') or [])
         if modes and declared_modes and not modes.issubset(declared_modes):
             rejected.append({'component': cid, 'reason': 'E_SELECT_MODE',
                              'declared': sorted(declared_modes)})
             continue
+        if robot_id is not None:
+            declared_robot = execution_block.get('robot_id')
+            # 组件声明的机器人身份必须与目标一致；None 表示"与具体机器人无关"。
+            if declared_robot not in (None, '', robot_id):
+                rejected.append({'component': cid, 'reason': 'E_SELECT_ROBOT',
+                                 'declared': declared_robot, 'wanted': robot_id})
+                continue
         candidates.append(cid)
     if not candidates:
         if not rejected:
             raise FrameworkError('E_SELECT_ROLE', 'no component declares roles %s' % sorted(wanted))
+        robot_only = [item for item in rejected if item['reason'] == 'E_SELECT_ROBOT']
+        if len(robot_only) == len(rejected):
+            raise FrameworkError('E_SELECT_ROBOT',
+                                 'role matched but robot_id did not: %s' % rejected)
         raise FrameworkError('E_SELECT_CAPABILITY',
-                             'role matched but capability/mode did not: %s' % rejected)
+                             'role matched but capability/mode/robot did not: %s' % rejected)
     order = list(prefer or [])
     ranked = sorted(candidates, key=lambda cid: (order.index(cid) if cid in order else len(order), cid))
     if len(ranked) > 1 and not any(cid in order for cid in ranked):

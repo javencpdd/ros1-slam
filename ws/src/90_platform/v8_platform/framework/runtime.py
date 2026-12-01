@@ -125,6 +125,47 @@ def default_command(instance, component, execution_context=None):
     return command, spec.get('ready_marker')
 
 
+def resolve_roles(plan, catalog, execution_modes=(), robot_id=None):
+    """把"只声明角色"的实例解成具体组件（R2-05 A 项的生产入口）。
+
+    装配图里可以写 `role: global_planner`（配 `prefer`/`requires`/`exclude`）而不写
+    `component:`：具体是哪个后端由清单与能力决定，换后端不必改图，也不许把算法名字
+    焊进装配。已经是 `component:` 的实例原样通过（兼容既有图）。
+
+    选择失败会带归因抛出（`E_SELECT_*`），不会退回"按名字取第一个"。
+    """
+    import copy as _copy
+
+    import execution as _execution
+
+    resolved = _copy.deepcopy(plan)
+    changed = False
+    for instance in resolved.get('instances', []):
+        if instance.get('component'):
+            continue
+        role = instance.get('role')
+        if not role:
+            raise FrameworkError('E_EXEC_INSTANCE',
+                                 'instance %s has neither component nor role' % instance.get('id'))
+        component_id, _ = _execution.select_component(
+            catalog, [role], capabilities=instance.get('requires'),
+            execution_modes=execution_modes or (), exclude=instance.get('exclude') or (),
+            prefer=instance.get('prefer'), robot_id=instance.get('robot_id') or robot_id)
+        component = catalog['components'][component_id]
+        instance['component'] = component_id
+        instance['launch'] = _copy.deepcopy(component['launch'])
+        instance['component_sha256'] = _execution.component_digest(component)
+        changed = True
+    if changed:
+        resolved['execution_sha256'] = _execution.plan_binding(resolved)
+        payload = {key: value for key, value in resolved.items() if key != 'digest'}
+        import hashlib as _hashlib
+        import json as _json
+        text = _json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+        resolved['digest'] = _hashlib.sha256(text.encode()).hexdigest()
+    return resolved
+
+
 def build_specs(plan, catalog):
     specs = []
     for instance in plan['instances']:
@@ -139,7 +180,10 @@ class Assembly:
     """Start an assembly plan through Orchestrator; stop/health are idempotent."""
 
     def __init__(self, plan, catalog, command_factory=None, budget=None,
-                 ready_timeout=10.0, run_timeout=None):
+                 ready_timeout=10.0, run_timeout=None, execution_modes=(), robot_id=None):
+        # ★角色解析在构造期完成★：之后所有校验/启动都只看"已解析"的计划，
+        # 避免出现"校验时按角色、启动时按组件"两套解释。
+        plan = resolve_roles(plan, catalog, execution_modes=execution_modes, robot_id=robot_id)
         self.plan = plan
         self.catalog = catalog
         self.command_factory = command_factory or default_command

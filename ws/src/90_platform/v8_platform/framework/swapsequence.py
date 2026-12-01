@@ -79,6 +79,16 @@ def guarded_swap(assembly, catalog, record, new_plan, gate, ready_timeout=10.0,
         raise FrameworkError(code, detail)
 
     old_generation = record.get('epoch', 0)
+    # 0) 起点必须是"有许可可撤"的活跃态：否则后面"退净→换代次"只走了一半就失败，
+    #    旧装配已经停了、代次却没动，回滚也没意义（二轮 L1 指出的 P2）。
+    probe = getattr(gate, 'state', None)
+    if callable(probe):
+        state = probe()[0] if probe() else ''
+        if state and state not in ('ACTIVE', 'READY'):
+            fail('precheck', 'E_SWAP_NOT_ACTIVE',
+                 'swap must start from an authorised state, got %s' % state)
+        note('precheck', state=state)
+
     # 1) 撤旧许可
     try:
         ack = gate.revoke(old_generation)
@@ -146,8 +156,10 @@ def guarded_swap(assembly, catalog, record, new_plan, gate, ready_timeout=10.0,
         'old_stopped': True,
         'generation': new_generation,
         'generation_policy': 'monotonic_no_rollback',
-        'permit': ('refused:' + str(permit.get('code') or 'unknown'))
-                  if refused else 'granted',
+        # 只声明"申请被受理并给出结论"：拒绝时是安全终态，但**不**等于已重新授权。
+        'permit_outcome': ('refused:' + str(permit.get('code') or 'unknown'))
+                          if refused else 'granted',
+        'permit_regranted': not refused,
         'resumed_tasks': [],          # 设计上恒为空：换选不恢复任何旧任务
     }
     record['epoch'] = new_generation
