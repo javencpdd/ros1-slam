@@ -99,6 +99,20 @@ class OutletTest(unittest.TestCase):
                                 feedback_pose=start, previous_velocity=(0.3, 0.0, 0.0))
         self.assertFalse(step['stop'], '关联容差内的 z 噪声不得停车：%s' % step.get('reason'))
 
+    def test_single_point_trajectory_projects_duplicate_start(self):
+        """目标在容忍内时轨迹只有起点 + hold 复制点；复制点也必须走校验投影。
+
+        R2-06 FAR 换选实测：goal 与起点几乎重合，index=1 的复制点保留原始 z，
+        被 checker 判 E_TRAJ_UNSUPPORTED。输出轨迹仍保留原始 z。
+        """
+        cfg = ln.Config(support_assoc_tol_m=0.01)
+        m = _real_map()
+        start = (5.2, 2.45, 0.0008)
+        out = ln.plan(m, start, (5.21, 2.45, 0.0), obstacles=(), now=100.0, config=cfg)
+        self.assertTrue(out['ok'])
+        self.assertEqual(len(out['trajectory']), 2)
+        self.assertEqual(out['trajectory'][1][2], start[2])
+
     def test_track_blocks_on_map_version_change(self):
         cfg = ln.Config()
         m = _real_map()

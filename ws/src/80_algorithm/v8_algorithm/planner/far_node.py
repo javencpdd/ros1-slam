@@ -290,6 +290,10 @@ class AdapterState:
         # 验收 3 的「偏置标定写回 z_tol」在那边无处落账。
         self.r_xy = float(r_xy)
         self.z_tol = float(z_tol)
+        # ★路径点 z 的适配口径★：FAR 的航点 z 是地形高度（本走廊实测 0.1176），
+        # 而局部规划器只接受支撑面上的接触点（z=0）。None＝原样透传（多层/坡地）；
+        # 给数值＝把主路径两点 z 统一到该值，仅在单层平地装配里使用。
+        self.path_z = None
         self.target = None           # 操作员目标（3D 元组），新 goal 才换
         self.arrived = False         # 上一次的判定结果，用于「只在变化时发」
         # 上游自报到达的旁证读数。**只作附加字段带走，不参与 ok/reason**：
@@ -645,11 +649,16 @@ class AdapterState:
             self.path_revision += 1
             self.waypoint_index += 1
             self.effective_changes += 1
+        start, goal = list(_xyz(pose)), list(_xyz(waypoint))
+        if self.path_z is not None:
+            # 原子任务帧与主路径必须同一口径；只改主路径会造成
+            # “Path 的 z=0，但 local goal 仍带地形高” 的半适配。
+            start[2] = goal[2] = self.path_z
         payload = {'mission_id': int(self.mission['mission_id']),
                    'path_revision': int(self.path_revision),
                    'waypoint_index': int(self.waypoint_index),
                    'execution_generation': int(self.mission['execution_generation']),
-                   'poses': [list(_xyz(pose)), list(_xyz(waypoint))],
+                   'poses': [start, goal],
                    'source': 'far'}
         self.task_publishes += 1
         return payload
@@ -710,6 +719,8 @@ class AdapterState:
         if not ok:
             return [], [], status_json(False, 0, reason, seq=self.cancel_seq), None
         path_points = two_point_path(pose, waypoint)
+        if self.path_z is not None:
+            path_points = [(p[0], p[1], self.path_z) for p in path_points]
         gait_points = gait_path(pose, waypoint, self.lookahead_m)
         # ★缓存记录"这条结果自身"的身份与生产时间★，不是拿当前 request 再补一遍
         self.last_waypoint = _xyz(waypoint)
@@ -795,6 +806,8 @@ def main():
     arrival_z_tol = float(rospy.get_param('~arrival_z_tol', ARRIVAL_Z_TOL_M))
 
     state = AdapterState(lookahead_m=lookahead_m, r_xy=arrival_r_xy, z_tol=arrival_z_tol)
+    _path_z = rospy.get_param('~path_z', None)
+    state.path_z = None if _path_z is None else float(_path_z)
     pose = {'value': None}
     gate = {'next_terrain': 0.0}
 

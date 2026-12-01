@@ -68,6 +68,14 @@ instances:
       # ★后端故障撤出不得走操作者取消线★：FAR 自己的 cancel 帧移到私有话题，
       # 由 /v8/3d/global/status 的 cancel_seq 让 BT 按 external_backend 处理。
       cancel_topic: /v8/3d/global/cancel
+      # 本走廊地面就是 z=0；FAR 默认按地形高度给路径点 z（实测 0.1176），
+      # 局部规划器只接受支撑面上的接触点。压平地形并显式给 ground_z。
+      terrain_ground_z: 0.0
+      terrain_flatten: true
+      # FAR 航点 z 是地形高度；本单层走廊把它适配成支撑面接触点 z=0。
+      path_z: 0.0
+      # 上游默认 2.0 m 会把 0.7 m 走廊目标判成“已在手边”而不规划。
+      goal_adjust_radius: 0.3
   - id: bt
     component: v8.fw.bt_console
     namespace: /v8/bt

@@ -943,7 +943,12 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         raise LocalError('E_LOCAL_SUPPORT',
                          'first point z deviates beyond support association tolerance')
     check_points = list(points)
-    check_points[0] = (points[0][0], points[0][1], first_z, points[0][3])
+    # 单点轨迹（目标在容忍内）会把起点复制成 hold 点；它们与首点同 xy，
+    # 必须同口径投影，否则 index=1 的复制点仍带原始 z 被判无支撑。
+    same_start = [(i, p) for i, p in enumerate(check_points)
+                  if abs(p[0] - points[0][0]) <= 1e-9 and abs(p[1] - points[0][1]) <= 1e-9]
+    for index, _ in same_start:
+        check_points[index] = (points[index][0], points[index][1], first_z, points[index][3])
     layers = [state[0][0] for state in chain] + [chain[-1][0][0]]
     try:
         verdict = checker.check(map_value, check_points, z_tol=config.support_tol_m,

@@ -23,6 +23,9 @@
   <!-- 后端故障撤出线：默认保持历史 `/v8/local/cancel`；EST 图改到私有时必须
        由 graph 实例 params 传入，避免被 BT 当成操作者取消。 -->
   <arg name="cancel_topic" default="/v8/local/cancel"/>
+  <!-- 路径点 z 的适配口径：none=原样透传（多层/坡地）；数值=把主路径两点 z 压到该值
+       （仅单层平地装配）。局部规划器只接受支撑面接触点，FAR 的航点 z 是地形高度。 -->
+  <arg name="path_z" default="none"/>
   <!-- ★ 步态路径是 manifest 端口表之外的一条线 ★
        /global_path 只放两点（末点＝FAR 航点本身），步态规划器要的前视延长点单独走这条。
        两条路径不能合并：path_goal_node 取 poses[-1] 当局部目标，延长点混进去就把目标推到航点之外。
@@ -94,6 +97,7 @@
     <param name="gait_path_topic" value="$(arg gait_path_topic)"/>
     <param name="status_topic" value="$(arg status_topic)"/>
     <param name="cancel_topic" value="$(arg cancel_topic)"/>
+    <param name="path_z" value="$(arg path_z)" if="$(eval arg('path_z') != 'none')"/>
     <param name="lookahead_m" value="$(arg lookahead_m)"/>
     <param name="arrival_topic" value="$(arg arrival_topic)"/>
     <param name="arrival_r_xy" value="$(arg arrival_r_xy)"/>
