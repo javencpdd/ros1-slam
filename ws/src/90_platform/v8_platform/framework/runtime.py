@@ -245,6 +245,16 @@ class Assembly:
         """
         if not self.started:
             raise FrameworkError('E_RUNTIME_NOT_STARTED', self.plan['name'])
+        # ★Safety 不能在可换选集合里★：整装配换选会把它一起停掉，
+        # 新实例代次从 0 起，撤权/换代次/重新授权全失去连续权威。
+        # 必须先把它移出换选集合（常驻进程/外部监督），否则明确拒绝。
+        embedded = [item.get('id') for item in self.plan.get('instances', [])
+                    if item.get('id') == 'safety'
+                    or 'safety' in str(item.get('component', ''))]
+        if embedded:
+            raise FrameworkError('E_SWAP_SAFETY_IN_ASSEMBLY',
+                                 'safety must be external to the swapped assembly: %s'
+                                 % ','.join(str(x) for x in embedded))
         from swapsequence import guarded_swap
         return guarded_swap(self, catalog, record, new_plan, gate, **kwargs)
 
