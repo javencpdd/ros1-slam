@@ -1,0 +1,42 @@
+# R2-03 证据复现命令（容器内；宿主只跑纯 Python 套件）
+# 环境：docker exec -u 1000 -w /opt/ros1-slam ros1-slam-sim-viz bash -lc '<cmd>'
+# Python 3.8.10 / ROS Noetic；宿主 Python 3.13.5 只跑不依赖 rospy 的套件
+
+## 1. 离线套件
+source /opt/ros/noetic/setup.bash; source ws/devel/setup.bash
+export PYTHONPATH=/opt/ros1-slam/ws/src/90_platform/v8_platform:/opt/ros1-slam/ws/src/navigation/interfaces:$PYTHONPATH
+
+cd ws/src/90_platform/v8_platform/framework/tests && python3 -m unittest -v \
+  test_extrinsics test_localization_status test_pose_contract test_localization_contract \
+  test_graph_3d_assembly test_graph_wiring test_node_entrypoints test_execution
+cd ws/src/90_platform/v8_platform/common && PYTHONPATH=. python3 -m unittest discover -s . -p 'test_*.py'
+cd ws/src/navigation/safety && PYTHONPATH=.:../interfaces python3 -m unittest discover -s tests -p 'test_*.py'
+cd ws/src/navigation/interfaces && PYTHONPATH=. python3 -m unittest discover -s tests -p 'test_*.py'
+cd ws/src/navigation/verification && PYTHONPATH=/opt/ros1-slam/ws/src/navigation/interfaces python3 -m unittest discover -s tests -p 'test_*.py'
+cd scripts/verify && python3 -m unittest test_tf_chain_audit test_tf_extrinsic_gate
+
+## 2. 仿真装配（生产链、位姿一致性、TF 审计、残差、GT 隔离）
+M2_ISOLATE_GT=1 M2_GT_RAW=1 M2_MAP_SPAWN_X=5.2 M2_MAP_SPAWN_Y=2.45 M2_MAP_SPAWN_Z=0.45 M2_SPAWN_Z=0.15 \
+  bash docker/sim.sh base m2
+SKIP_PROBE=1 NO_GOAL=1 GRAPH=<repo>/ws/src/90_platform/v8_platform/framework/fixtures/graphs/graph_3d_m2_lio_bt.yaml \
+  EV=<证据目录>/live/nav_graph_final bash scripts/verify/p4_nav_hdl.sh
+python3 scripts/verify/gt_eval_relay.py &                     # 仅评测域，不参与生产链
+python3 scripts/verify/tf_chain_audit.py --seconds 15 --out live/tf_audit_relay_on.json
+python3 scripts/verify/loc_tf_runtime_probe.py --seconds 10 --contact-dz -0.11 --out live/loc_tf_runtime.json
+python3 scripts/verify/contact_residual_probe.py --map data/maps/generated/v8_m1_hdl_v1.json \
+  --frame map --seconds 60 --out-json live/contact_residual_60s.json --out-csv live/contact_residual_60s.csv
+rosservice call /gt_eval_relay/set_tf false|true / set_topic false|true   # GT 五态
+
+## 3. 定位契约场景与撤权（每个场景必须独立 master，固定节点名不能同 master 连跑）
+roscore -p <port> &
+ROS_MASTER_URI=http://127.0.0.1:<port> python3 scripts/verify/loc_contract_scenarios.py \
+  --case jump|quality_unknown|quality_relocalizing|gate_no_resume|late_msg --out live/loc_case_<case>.json
+ROS_MASTER_URI=http://127.0.0.1:<port> python3 scripts/verify/loc_safety_revoke_probe.py \
+  --safety launch [--mode ttl] --out live/loc_revoke[_ttl].json
+
+## 4. 任务级"恢复不续跑"（需要完整装配 + BT）
+ROS_MASTER_URI=http://127.0.0.1:11313 python3 scripts/verify/loc_bt_no_resume_probe.py \
+  --goal-x 0.05 --goal-y 0.45 --start-x 0.05 --start-y -0.05 --out live/bt_no_resume.json
+
+## 5. 证据自检
+cd <证据目录> && sha256sum -c _sha256_manifest.txt

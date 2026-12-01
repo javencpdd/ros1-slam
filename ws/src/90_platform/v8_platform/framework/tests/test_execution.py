@@ -465,7 +465,10 @@ class ExecutionTests(unittest.TestCase):
         component = catalog['components']['v8.fw.localization_source']
         with no_execution_effects():
             command, _ = runtime.default_command({'id': 'loc', 'params': {}}, component)
-        self.assertIn('_source:=sim_gt', command)
+        # 2026-12-01（R2-03）：默认源由 sim_gt 改为 faster_lio —— GT 不能当缺省位姿源，
+        # 默认值本身就是"禁止 GT fallback"的一部分；这里随实现一起改，不是放宽断言。
+        self.assertIn('_source:=faster_lio', command)
+        self.assertNotIn('_source:=sim_gt', command)
         self.rejected('E_EXEC_BACKEND', lambda: runtime.default_command(
             {'id': 'loc', 'params': {'source': 'vendor_hardware'}}, component))
 
