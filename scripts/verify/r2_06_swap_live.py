@@ -10,6 +10,8 @@ import argparse
 import json
 import math
 import os
+import signal
+import subprocess
 import sys
 import time
 
@@ -31,9 +33,72 @@ from safety_bridge import RosSafetyGate  # noqa: E402
 
 def load_plan(path):
     catalog = config.load_components(os.path.join(FRAMEWORK, 'fixtures', 'manifests'))
-    plan = config.load_graph(path, catalog)
-    report = graph_mod.check(plan, catalog)
-    return render.render_plan(plan, catalog, report), catalog
+    graph = config.load_graph(path, catalog)
+    report = graph_mod.check(graph, catalog)
+    return graph, render.render_plan(graph, catalog, report), catalog, report
+
+
+class _Runner(object):
+    def __init__(self, proc):
+        self.proc = proc
+
+    def is_alive(self):
+        return self.proc.poll() is None
+
+
+class LaunchAssembly(object):
+    """用真实 roslaunch 当装配：runners 只反映进程存活，ready 看节点是否在线。"""
+
+    def __init__(self, launch_path, log_path, required, ready_timeout=45.0):
+        self.launch_path = launch_path
+        self.log_path = log_path
+        self.required = set(required)
+        self.ready_timeout = ready_timeout
+        self.proc = None
+        self.started = False
+        self.runners = {}
+
+    def _online(self):
+        try:
+            state = rospy.get_master().getSystemState()[2]
+        except Exception:                            # noqa: BLE001
+            return set()
+        names = set()
+        for group in state:
+            for _topic, nodes in group:
+                names.update(nodes)
+        return names
+
+    def start(self):
+        self.proc = subprocess.Popen(['roslaunch', self.launch_path],
+                                     start_new_session=True,
+                                     stdout=open(self.log_path, 'w'),
+                                     stderr=subprocess.STDOUT)
+        self.started = True
+        self.runners = {'roslaunch': _Runner(self.proc)}
+        deadline = time.monotonic() + self.ready_timeout
+        while time.monotonic() < deadline:
+            if self.ready():
+                return
+            time.sleep(0.2)
+        raise RuntimeError('ready timeout: missing %s' % sorted(self.required - self._online()))
+
+    def ready(self):
+        return bool(self.proc and self.proc.poll() is None
+                    and self.required <= self._online())
+
+    def stop(self):
+        if self.proc and self.proc.poll() is None:
+            try:
+                os.killpg(os.getpgid(self.proc.pid), signal.SIGINT)
+            except ProcessLookupError:
+                pass
+            try:
+                self.proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                os.killpg(os.getpgid(self.proc.pid), signal.SIGKILL)
+                self.proc.wait(timeout=5)
+        self.started = False
 
 
 class Sampler(object):
@@ -41,7 +106,9 @@ class Sampler(object):
         self.pose = None
         self.status = ''
         self.cmd = 0.0
+        self.bt = ''
         self.poses = []
+        rospy.Subscriber('/v8/bt/status', String, self.on_bt, queue_size=20)
         rospy.Subscriber('/v8/local/pose_plan', PoseStamped, self.on_pose, queue_size=50)
         rospy.Subscriber('/v8/safety/status', String, self.on_status, queue_size=20)
         rospy.Subscriber('/cmd_vel', Twist, self.on_cmd, queue_size=20)
@@ -53,8 +120,14 @@ class Sampler(object):
     def on_status(self, msg):
         self.status = msg.data
 
+    def on_bt(self, msg):
+        self.bt = msg.data
+
     def on_cmd(self, msg):
         self.cmd = (msg.linear.x ** 2 + msg.linear.y ** 2) ** 0.5
+
+
+_GOAL_PUB = {'pub': None}
 
 
 def publish_goal(x, y, z=0.0):
@@ -63,7 +136,12 @@ def publish_goal(x, y, z=0.0):
     msg.header.stamp = rospy.Time.now()
     msg.pose.position.x, msg.pose.position.y, msg.pose.position.z = x, y, z
     msg.pose.orientation.w = 1.0
-    rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1).publish(msg)
+    if _GOAL_PUB['pub'] is None:
+        # latch：body 刚起来，订阅者可能还没连上；一次性 publish 会丢。
+        _GOAL_PUB['pub'] = rospy.Publisher('/v8/bt/goal', PoseStamped,
+                                           queue_size=1, latch=True)
+        rospy.sleep(1.0)
+    _GOAL_PUB['pub'].publish(msg)
 
 
 def wait_state(sampler, predicate, timeout):
@@ -89,15 +167,23 @@ def main():
     new_assembly = None
     gate = RosSafetyGate(timeout_s=6.0)
     try:
-        plan, catalog = load_plan(args.graph)
-        assembly = runtime.Assembly(plan, catalog, ready_timeout=45.)
+        graph, plan, catalog, report = load_plan(args.graph)
+        base = os.path.dirname(os.path.abspath(args.out or os.path.join(REPO, 'swap_live.json')))
+        os.makedirs(base, exist_ok=True)
+        launch_path = os.path.join(base, 'body.launch')
+        open(launch_path, 'w', encoding='utf-8').write(render.render_launch(graph, catalog, report))
+        required = {'/v8/bt/bt', '/v8/3d/local/local', '/v8/3d/mux/mux3d',
+                    '/v8/safety_adapter/candidate'}
+        assembly = LaunchAssembly(launch_path, os.path.join(base, 'body_a.log'), required)
         assembly.start()
-        if not assembly.ready():
-            raise RuntimeError('body assembly not ready')
         x, y = [float(v) for v in args.goal.split(',')]
+        # BT 节点在线 ≠ BT 已初始化；先等它发过状态，否则 goal 会掉在空窗里。
+        if not wait_state(sampler, lambda s: bool(s.bt), 20):
+            raise RuntimeError('bt status never published')
         publish_goal(x, y)
         if not wait_state(sampler, lambda s: 'ACTIVE' in s.status, 30):
-            raise RuntimeError('no ACTIVE before swap: %s' % sampler.status)
+            raise RuntimeError('no ACTIVE before swap: %s | bt=%s | pose=%s'
+                               % (sampler.status, sampler.bt[:160], sampler.pose))
         start_pose = sampler.pose
         # 确认换选前确有运动命令（不是“停在原地也算活跃”）
         if not wait_state(sampler, lambda s: s.cmd > 0.05, 10):
@@ -109,8 +195,11 @@ def main():
             'postconditions': {}})
         result['generation_before'] = gate.state()[1]
         result['pose_before'] = start_pose
-        record, new_assembly = assembly.swap(catalog, record, plan, gate,
-                                             ready_timeout=45., stop_timeout=15.)
+        import swapsequence
+        record, new_assembly = swapsequence.guarded_swap(
+            assembly, catalog, record, plan, gate, stop_timeout=20.,
+            new_assembly_factory=lambda: LaunchAssembly(
+                launch_path, os.path.join(base, 'body_b.log'), required))
         result['generation_after'] = record['postconditions']['generation']
         result['permit_regranted'] = record['postconditions']['permit_regranted']
         result['postconditions'] = record['postconditions']
@@ -125,7 +214,9 @@ def main():
         result['ok'] = bool(moved and record['postconditions'].get('permit_regranted'))
         result['reason'] = None if result['ok'] else 'new task did not move'
     except Exception as error:                       # noqa: BLE001
+        import traceback
         result['reason'] = '%s: %s' % (type(error).__name__, error)
+        result['traceback'] = traceback.format_exc()[-1500:]
     finally:
         for item in (new_assembly, assembly):
             if item is not None:
