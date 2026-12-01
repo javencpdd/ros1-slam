@@ -1,0 +1,19 @@
+# R2-05 证据复现命令
+# 环境：docker exec -u 1000 -w /opt/ros1-slam ros1-slam-sim-viz bash -lc '<cmd>'
+# 先 source /opt/ros/noetic/setup.bash 与 ws/devel/setup.bash，并
+# export PYTHONPATH=/opt/ros1-slam/ws/src/90_platform/v8_platform:/opt/ros1-slam/ws/src/navigation/interfaces:$PYTHONPATH
+
+## 1. 离线套件（含换选顺序、能力选择、清洁度）
+cd ws/src/90_platform/v8_platform/framework/tests && python3 -m unittest discover -s . -p 'test_*.py'
+bash scripts/verify/check_bt.sh
+
+## 2. 换选闸门对真实 Safety（不需要 Gazebo）
+roscore -p 11490 &
+ROS_MASTER_URI=http://127.0.0.1:11490 python3 scripts/verify/swap_safety_probe.py \
+  --safety-launch "navigation_safety:safety_core_sim.launch" \
+  --out <证据目录>/live/swap_safety.json
+#  说明：探针自带健康事实源（observed_wall 用单调时钟，与 Safety 判据同源），
+#        只有 Safety 与 roscore，无仿真、无运动链。
+
+## 3. 证据自检
+cd <证据目录> && sha256sum -c _sha256_manifest.txt

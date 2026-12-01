@@ -134,6 +134,56 @@ def loopback_endpoint(value, allow_zero=False):
     return '%s:%d' % (('[' + host + ']') if address.version == 6 else host, int(port))
 
 
+def select_component(catalog, roles, capabilities=None, execution_modes=(), exclude=(),
+                     prefer=None):
+    """按角色 + 声明能力选组件（R2-05 A 项）。
+
+    为什么要有这一步：以前"选谁"写在图里（`component:` 写死后端名），换后端就得改图，
+    等于把算法的名字焊进装配。这里改成按**能力声明**选，装配只说"我要一个能取消的
+    全局规划器"，具体是谁由清单决定。
+
+    归因要求：选不出来时必须说清是哪一条不满足（角色不在 / 能力不满足 / 执行域不符 /
+    多个等价候选），不能只抛一句"找不到"。
+
+    `prefer` 是候选 id 的优先级列表（用于保留既有默认），只在候选集内生效。
+    """
+    wanted = list(roles)
+    needed = dict(capabilities or {})
+    modes = set(execution_modes)
+    rejected = []
+    candidates = []
+    for cid, component in catalog['components'].items():
+        if cid in exclude:
+            continue
+        if not set(wanted).issubset(set(component.get('roles', []))):
+            continue
+        declare = component.get('capability') or {}
+        missing = {key: value for key, value in needed.items() if declare.get(key) != value}
+        if missing:
+            rejected.append({'component': cid, 'reason': 'E_SELECT_CAPABILITY',
+                             'missing': missing})
+            continue
+        declared_modes = set((component.get('execution') or {}).get('modes') or [])
+        if modes and declared_modes and not modes.issubset(declared_modes):
+            rejected.append({'component': cid, 'reason': 'E_SELECT_MODE',
+                             'declared': sorted(declared_modes)})
+            continue
+        candidates.append(cid)
+    if not candidates:
+        if not rejected:
+            raise FrameworkError('E_SELECT_ROLE', 'no component declares roles %s' % sorted(wanted))
+        raise FrameworkError('E_SELECT_CAPABILITY',
+                             'role matched but capability/mode did not: %s' % rejected)
+    order = list(prefer or [])
+    ranked = sorted(candidates, key=lambda cid: (order.index(cid) if cid in order else len(order), cid))
+    if len(ranked) > 1 and not any(cid in order for cid in ranked):
+        # 等价候选必须**显式选中**：prefer 一个都不命中时也不许退回按名字排序取第一个 ——
+        # 那样会在清单增删后悄悄换后端，而且日志里看不出"换过"。
+        raise FrameworkError('E_SELECT_AMBIGUOUS',
+                             'candidates %s; none of prefer=%s matched' % (ranked, order))
+    return ranked[0], {'candidates': ranked, 'rejected': rejected}
+
+
 def check_component(instance, component, execution_context=None, load_yaml=None):
     value = declaration(component)
     resolved = context(execution_context or {})

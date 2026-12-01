@@ -1,0 +1,53 @@
+# R2-05 阶段证据索引（能力编排与安全换选）
+
+> 时间：2026-12-01 CST｜任务卡 `T-20261201-04`
+> 复现：见 `_commands.txt`；哈希：`_sha256_manifest.txt`；契约：`docs/contracts/swap_handoff.md`
+
+## 一、读数
+
+| 文件 | 证明什么 | 结论 |
+|---|---|---|
+| `live/swap_safety.json` | 换选五步对**真实 Safety** 的顺序、代次与单写者 | PASS |
+| `offline_tests/test_swap_sequence` | 顺序/回滚/代次/单写者（6 例，含变异验证） | OK |
+| `offline_tests/test_capability_selection` | 角色/能力/执行域/等价候选归因 + BT 清洁度 + MoveBase 兼容边界（11 例） | OK |
+| `offline_tests/framework.log` | 框架全量 | 460 OK |
+| `offline_tests/bt_host.log` | BT 宿主套件（含 task_identity） | 全绿 |
+
+`live/swap_safety.json` 关键读数：
+
+- `step_order = [revoke, wait_stopped, drain, bump, start, permit]`（顺序被钉住）
+- `generation 0 → 1` 且 `generation_moved_forward=true`（**代次由 Safety 增**，本模块只读回）
+- `single_writer_peak = 1`（交接窗口无双写）
+- `resumed_tasks = []`（旧任务不复活）
+- `permit = refused:E_SAFETY_NO_PERMIT`（换选后 Safety 停在 HOLD，运行期无 enable 入口）
+- `safety_status_tail` 含 `stop_suppressed:900001` / `permit_reject:E_SAFETY_NO_PERMIT`
+
+## 二、本轮改了什么
+
+1. **新增 `framework/swapsequence.py`**：五步换选 + 失败回退；`SwapGate` 接口把"撤许可/停稳/代次/授权"
+   留给 Safety 实现，顺序判据留在纯 Python 可单测。
+2. **新增 `framework/safety_bridge.py`**：对真实 Safety 的实现（`RosSafetyGate`）。
+   撤许可走 `v9.stop_request/1(scope=all)`；停稳看状态面是否离开 ACTIVE；代次**只读回**；授权走
+   `v9.permit_request/1`。
+3. **`framework/execution.py` 新增 `select_component`**：按角色/能力/执行域选组件，四种拒绝都能归因，
+   等价候选必须显式指定（`prefer` 一个都没命中就报 `E_SELECT_AMBIGUOUS`，不按名字静默取第一）。
+4. **`framework/hotswap.py`**：`apply` 对命令所有者（`command_topic`）直接拒绝（`E_SWAP_NEEDS_GATE`），
+   换选入口统一导出 `guarded_swap`；`apply*` 仅用于无命令/无许可组件。
+5. **判据测试**：`test_swap_sequence`（6 例，用变异体验证过"跳过撤许可必红"）、
+   `test_capability_selection`（11 例，含 BT 源码清洁度与 MoveBase 兼容边界扫描）。
+
+## 三、如实登记（未做/归他包）
+
+| 项 | 现状 | 归属 |
+|---|---|---|
+| 运行期 `enable` 入口 | Safety 从 HOLD 出来只能靠启动参数；换选后重新授权被拒 `E_SAFETY_NO_PERMIT` | R2-06 |
+| 健康事实时间基准 | `observed_wall` 实为单调时钟；跨机部署会恒判过期 | R2-06 / R4-01 |
+| 单实例热替换（`apply_instance`） | 仍是"停旧起新"，没有撤权/代次；仅允许非命令所有者 | R2-06 收口 |
+| 完整 EST 生产链证据 | 需要 mux/safety/BT 组合，归 R2-06 | R2-06 |
+| 引用类任务（path_ref）解引用器 | 仍 fail-closed 拒收 | R2-06/R3 |
+
+## 四、风险
+
+- `guarded_swap` 换的是**整个装配**；单实例换选仍在旧路径上，两者并存期间必须靠
+  `_owns_command` 守卫拦住"带命令的组件走旧路径"。
+- 探针自带健康事实源，因此它证明的是"换选顺序"，不证明"生产链有健康源"。

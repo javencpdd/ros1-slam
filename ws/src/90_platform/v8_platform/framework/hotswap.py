@@ -103,11 +103,26 @@ def _check_apply(assembly, catalog, record, new_plan):
         raise FrameworkError('E_SWAP_RECORD', 'record/plan component mismatch')
 
 
-def apply(assembly, catalog, record, new_plan, ready_timeout=10.0):
-    """Stop the old assembly, then start the new plan; no dual writers by order."""
+def _owns_command(catalog, component_id):
+    component = catalog['components'].get(component_id) or {}
+    return any(port.get('command_topic') for port in component.get('outputs', []))
+
+
+def apply(assembly, catalog, record, new_plan, ready_timeout=10.0, allow_unguarded=False):
+    """停旧起新（**不做撤许可、不换代次**）。
+
+    ★这不是换选路径★：本函数只保证"先停后起"，中间没有任何 Safety 参与。
+    带命令输出（`command_topic`）的组件一旦这样换，旧许可在窗口里仍热、旧代次也没变，
+    旧任务可能在新组件上复活。此类替换必须走 `swapsequence.guarded_swap`
+    （撤许可 → 停稳 → 退净 → 新代次 → 重新申请）。默认对命令所有者直接拒绝。
+    """
     from runtime import Assembly
 
     _check_apply(assembly, catalog, record, new_plan)
+    if not allow_unguarded and (_owns_command(catalog, record['old_component'])
+                               or _owns_command(catalog, record['new_component'])):
+        raise FrameworkError('E_SWAP_NEEDS_GATE',
+                             'command owner must be swapped through guarded_swap')
     old_runners = list(assembly.runners.values())
     assembly.stop()
     if any(runner.is_alive() for runner in old_runners):
@@ -311,3 +326,7 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
     if post_start is not None:
         post_start()
     return record, new_runner
+
+
+# ★Runtime 的换选入口★：需要撤许可与新代次的替换一律走这里（实现见 swapsequence）。
+from swapsequence import guarded_swap, SwapGate  # noqa: E402,F401

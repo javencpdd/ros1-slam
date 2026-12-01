@@ -1,0 +1,11 @@
+test_generation_must_move_forward (test_swap_sequence.GuardedSwapTests) ... ok
+test_happy_path_order_and_single_writer (test_swap_sequence.GuardedSwapTests) ... ok
+test_not_stopped_blocks_drain (test_swap_sequence.GuardedSwapTests) ... ok
+test_permit_failure_stops_new_and_restores_old (test_swap_sequence.GuardedSwapTests) ... ok
+test_revoke_failure_leaves_old_running (test_swap_sequence.GuardedSwapTests) ... ok
+test_start_failure_rolls_back_without_generation_rollback (test_swap_sequence.GuardedSwapTests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.022s
+
+OK
