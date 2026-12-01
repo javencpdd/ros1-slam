@@ -2,13 +2,13 @@
  "ok": true,
  "steps": [],
  "reason": null,
- "generation_before": 4,
+ "generation_before": 6,
  "pose_before": [
-  3.823105746050807,
-  2.4446107093476566,
-  0.00781976613282008
+  3.9287294573850198,
+  2.448290688586988,
+  0.006645868674535468
  ],
- "generation_after": 5,
+ "generation_after": 7,
  "permit_regranted": true,
  "postconditions": {
   "steps": [
@@ -16,23 +16,25 @@
     "step": "precheck",
     "ok": true,
     "state": "ACTIVE",
-    "generation": 4
+    "generation": 6
    },
    {
     "step": "revoke",
     "ok": true,
-    "generation": 4,
+    "generation": 6,
     "ack": {
-     "stop_seq": 900001,
-     "old_generation": 4
+     "stop_seq": 1796160207853,
+     "old_generation": 6,
+     "revoked_at": 198472.008115168
     }
    },
    {
     "step": "wait_stopped",
     "ok": true,
     "ack": {
-     "stop_seq": 900001,
-     "old_generation": 4
+     "stop_seq": 1796160207853,
+     "old_generation": 6,
+     "revoked_at": 198472.008115168
     }
    },
    {
@@ -43,7 +45,7 @@
    {
     "step": "bump",
     "ok": true,
-    "generation": 5
+    "generation": 7
    },
    {
     "step": "start",
@@ -53,10 +55,10 @@
    {
     "step": "permit",
     "ok": true,
-    "generation": 5,
+    "generation": 7,
     "permit": {
      "permit_seq": 2,
-     "generation": 5,
+     "generation": 7,
      "granted": true
     },
     "granted": true
@@ -65,7 +67,7 @@
   "new_ready": true,
   "single_command_writer": true,
   "old_stopped": true,
-  "generation": 5,
+  "generation": 7,
   "generation_policy": "monotonic_no_rollback",
   "permit_outcome": "granted",
   "permit_regranted": true,
@@ -73,10 +75,10 @@
  },
  "moved_after_swap": true,
  "pose_after": [
-  3.9110703274077028,
-  2.4493041328249627,
-  0.006939573407327135
+  4.001337005169847,
+  2.4504085472554697,
+  0.006365930236314696
  ],
- "moved_m_after": 0.0881,
- "safety_after": "ACTIVE|gen=5|track:navigation"
+ "moved_m_after": 0.0726,
+ "safety_after": "ACTIVE|gen=7|track:navigation"
 }

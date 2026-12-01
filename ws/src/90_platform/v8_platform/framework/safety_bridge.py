@@ -88,11 +88,15 @@ class RosSafetyGate(object):
 
     # ---- SwapGate 接口 ----
     def revoke(self, generation):
-        self.stop_seq += 1
+        # ★stop_seq 不能每次实例都从同一个基数重来★：两次换选都发 900001，
+        # 会读到上一次 latch 的 stopped 帧（实测被 L1 抓到）。
+        # 用 epoch 毫秒保证跨实例/跨次单调且不重复。
+        self.stop_seq = max(self.stop_seq + 1, int(time.time() * 1000))
         self._pub_stop.publish(self._rospy_message('v9.stop_request/1', {
             'stop_seq': self.stop_seq, 'scope': 'all', 'reason': 'bt_swap',
             'origin': 'bt', 'execution_generation': int(generation)}))
-        return {'stop_seq': self.stop_seq, 'old_generation': int(generation)}
+        return {'stop_seq': self.stop_seq, 'old_generation': int(generation),
+                'revoked_at': time.monotonic()}
 
     def wait_stopped(self, ack, timeout_s):
         """只认 Safety 的 `stop_status.stage=stopped` 且带独立证据。
@@ -103,6 +107,7 @@ class RosSafetyGate(object):
         `StopController.confirm_stopped` 的合法证据类型）。
         """
         seq = (ack or {}).get('stop_seq')
+        not_before = (ack or {}).get('revoked_at')
 
         def confirmed():
             payload = self._stop_status or {}
@@ -113,7 +118,11 @@ class RosSafetyGate(object):
             # 契约里证据是嵌套对象 `{"evidence":{"kind","at"}}`，不是平铺字段。
             evidence = payload.get('evidence') or {}
             kind = evidence.get('kind') or payload.get('evidence_kind')
-            return kind in ('device_reported', 'measured_velocity_window')
+            if kind not in ('device_reported', 'measured_velocity_window'):
+                return False
+            at = evidence.get('at')
+            # 同一主机 monotonic 可比；证据必须晚于本次撤权，不能拿旧帧充数。
+            return at is not None and (not_before is None or at >= not_before)
 
         return self.wait_for(lambda *_: confirmed(), timeout_s)
 
@@ -154,11 +163,15 @@ class RosSafetyGate(object):
         self._pub_permit.publish(self._rospy_message('v9.permit_request/1', {
             'seq': self.permit_seq, 'sources': self.sources,
             'capabilities': self.capabilities}))
+        # ★授权必须属于请求的这一代★：只看 ACTIVE 会把旧代次残留当新授权。
         granted = self.wait_for(
-            lambda state, gen, text: state == 'ACTIVE' or 'permit_granted' in text,
+            lambda state, gen, text: gen == generation
+            and (state == 'ACTIVE' or 'permit_granted' in text),
             self.timeout_s)
         if granted:
-            return {'permit_seq': self.permit_seq, 'generation': generation, 'granted': True}
+            state_now, gen_now, _text = self.state()
+            return {'permit_seq': self.permit_seq, 'generation': gen_now,
+                    'granted': True}
         # 没授权时区分两件事：
         #   - Safety **有状态面应答**但没给许可（明确拒绝，安全态，可接受）；
         #   - 压根没有状态面（链路断了/节点不在），那是流程失败。

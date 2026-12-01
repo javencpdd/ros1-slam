@@ -1,0 +1,48 @@
+[WARN] [1796159694.125800, 5006.604000]: [safety] watchdog: output:no_first_beat,source:no_first_beat state=READY
+[WARN] [1796159703.263733, 5010.729000]: [safety] state READY -> ACTIVE (permit_granted)
+[WARN] [1796159703.493417, 5010.817000]: [safety] stop pending seq=900001 (waiting measured stop)
+[WARN] [1796159703.515389, 5010.829000]: [safety] state ACTIVE -> HOLD (bt_swap)
+[WARN] [1796159703.982948, 5011.029000]: [safety] state HOLD -> ACTIVE (permit_granted)
+[WARN] [1796159704.209316, 5011.131000]: [safety] stop status not published: E_SAFETY_STOP_EVIDENCE
+[WARN] [1796159704.211905, 5011.132000]: [safety] stop confirmed seq=900001 evidence=measured_velocity_window
+[WARN] [1796159706.319592, 5012.079000]: [safety] state ACTIVE -> HOLD (E_SAFETY_PERMIT_EXPIRED)
+[WARN] [1796159724.529945, 5020.323000]: [safety] watchdog: output:expired state=HOLD
+[INFO] [1796159694.076247, 5006.579000]: [safety] up: state=READY gen=0 frame=base_link require_health=['localization']
+[INFO] [1796159703.911398, 5010.993000]: [safety] enabled by service; state=READY
+shutdown request: [/safety_core] Reason: new node registered with same name
+... logging to /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/roslaunch-35ea6bfef95a-333593.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/ws/src/90_platform/v8_platform/launch/safety_shell.launch
+[1mstarted roslaunch server http://127.0.0.1:42219/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /safety_core/calibration_ok: True
+ * /safety_core/cap_configured: False
+ * /safety_core/capability_version: cap-1
+ * /safety_core/enable: True
+ * /safety_core/frame: base_link
+ * /safety_core/output_topic: /cmd_vel
+ * /safety_core/profile_ok: True
+ * /safety_core/require_health: ['localization']
+ * /safety_core/robot_id: lite3-01
+
+NODES
+  /
+    safety_core (navigation_safety/safety_core_node.py)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/ws/src/90_platform/v8_platform/launch/safety_shell.launch http://127.0.0.1:11313
+[1mprocess[safety_core-1]: started with pid [333736][0m
+[1m[safety_core-1] process has finished cleanly
+log file: /home/ros1-slam/logs/07aec23a-edb2-11f1-abb3-b294927d99b2/safety_core-1*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

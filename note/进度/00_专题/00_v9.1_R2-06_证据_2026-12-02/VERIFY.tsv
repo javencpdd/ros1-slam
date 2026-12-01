@@ -7,4 +7,4 @@ graph_far_check	python3 cli.py check fixtures/manifests graph_3d_m2_lio_est_far.
 probe_a	python3 r2_06_chain_probe.py --goal 4.6,2.36 --await-outcome-s 60	0	reached, moved 0.620 m, err 0.038 m
 probe_local	python3 r2_06_chain_probe.py --goal 3.9,2.38 --local-task --goal-seq 21	0	moved 1.158 m, err 0.128 m, latched E_LOCAL_SUPPORT (partial)
 probe_far	python3 r2_06_chain_probe.py --goal 5.2,2.35 --await-outcome-s 60	0	reached, moved 1.324 m, err 0.034 m (farswap5)
-swap_live	python3 r2_06_swap_live.py --goal 5.0,2.35	0	PASS: gen 4->5, permit granted, moved 0.088 m, ACTIVE|gen=5
+swap_live	python3 r2_06_swap_live.py --goal 5.0,2.35	0	PASS: gen 6->7, permit granted, moved 0.0726 m, ACTIVE|gen=7

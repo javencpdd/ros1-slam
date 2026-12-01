@@ -1,6 +1,0 @@
-{
- "ok": false,
- "steps": [],
- "reason": "RuntimeError: no ACTIVE before swap: HOLD|gen=1|hold:E_SAFETY_NO_PERMIT | bt={\"tree\":\"NavigateWithPlanner\",\"root\":\"RUNNING\",\"event\":\"localization_ok\",\"queue_depth\":0,\"goal_seq\":1,\"current_seq\":1,\"outcome\":\"\",\"outcome_seq\":0,\"path_state\": | pose=(4.558878890096036, 2.3542397929924186, 0.004173012483583247)",
- "traceback": "Traceback (most recent call last):\n  File \"/opt/ros1-slam/scripts/verify/r2_06_swap_live.py\", line 185, in main\n    raise RuntimeError('no ACTIVE before swap: %s | bt=%s | pose=%s'\nRuntimeError: no ACTIVE before swap: HOLD|gen=1|hold:E_SAFETY_NO_PERMIT | bt={\"tree\":\"NavigateWithPlanner\",\"root\":\"RUNNING\",\"event\":\"localization_ok\",\"queue_depth\":0,\"goal_seq\":1,\"current_seq\":1,\"outcome\":\"\",\"outcome_seq\":0,\"path_state\": | pose=(4.558878890096036, 2.3542397929924186, 0.004173012483583247)\n"
-}
