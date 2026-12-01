@@ -110,7 +110,9 @@ class FakeGate(swapsequence.SwapGate):
         if 'permit' in self.fail:
             raise RuntimeError('permit failed')
         self.permits.append(generation)
-        return 'permit-%d' % generation
+        # permit 契约：必须是 dict 且 granted 为 bool；字符串会被 E_SWAP_PERMIT 拒。
+        return {'granted': True, 'permit_id': 'permit-%d' % generation,
+                'generation': generation}
 
 
 def record(epoch=0):
@@ -126,6 +128,17 @@ class GuardedSwapTests(unittest.TestCase):
         self.old = FakeAssembly()
         self.old.start()
         self.gate = FakeGate()
+
+    def test_malformed_permit_is_refused_not_counted_as_granted(self):
+        class BadPermit(FakeGate):
+            def request_permit(self, generation):
+                self.permits.append(generation)
+                return 'permit-%d' % generation
+
+        with self.assertRaises(FrameworkError) as ctx:
+            swapsequence.guarded_swap(self.old, {}, record(), {'instances': []},
+                                      BadPermit(), new_assembly_factory=FakeAssembly)
+        self.assertEqual(ctx.exception.code, 'E_SWAP_PERMIT')
 
     def test_happy_path_order_and_single_writer(self):
         rec, new = swapsequence.guarded_swap(

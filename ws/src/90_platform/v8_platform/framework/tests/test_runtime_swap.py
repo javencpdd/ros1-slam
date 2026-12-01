@@ -16,6 +16,12 @@ import runtime  # noqa: E402
 import swapsequence  # noqa: E402
 
 
+def valid_record():
+    return {'schema_version': 1, 'task_id': 'swap', 'instance_id': 'a',
+            'old_component': 'old', 'new_component': 'new', 'state': {},
+            'epoch': 0, 'preconditions': {}, 'postconditions': {}}
+
+
 def bare(started):
     assembly = runtime.Assembly.__new__(runtime.Assembly)
     assembly.plan = {'name': 'swap-test'}
@@ -67,13 +73,29 @@ class HotswapGateTests(unittest.TestCase):
             'old': {'outputs': [{'command_topic': '/cmd_vel'}]},
             'new': {'outputs': [{'command_topic': '/cmd_vel'}]},
         }}
-        record = {'old_component': 'old', 'new_component': 'new'}
+        record = valid_record()
         assembly = Stub()
         gate = object()
-        out = hotswap.apply(assembly, catalog, record, 'PLAN', ready_timeout=7.0, gate=gate)
+        original = hotswap._check_apply
+        hotswap._check_apply = lambda *args: None
+        try:
+            out = hotswap.apply(assembly, catalog, record, 'PLAN',
+                                ready_timeout=7.0, gate=gate)
+        finally:
+            hotswap._check_apply = original
         self.assertEqual(out, 'guarded')
         self.assertEqual(assembly.called[3], gate)
         self.assertEqual(assembly.called[4], {'ready_timeout': 7.0})
+
+    def test_malformed_record_is_refused_before_keys(self):
+        import hotswap
+        catalog = {'components': {
+            'old': {'outputs': [{'command_topic': '/cmd_vel'}]},
+            'new': {'outputs': [{'command_topic': '/cmd_vel'}]},
+        }}
+        with self.assertRaises(runtime.FrameworkError) as ctx:
+            hotswap.apply(object(), catalog, {}, 'PLAN')
+        self.assertEqual(ctx.exception.code, 'E_SWAP_RECORD')
 
     def test_command_owner_without_gate_is_refused(self):
         import hotswap
@@ -82,8 +104,7 @@ class HotswapGateTests(unittest.TestCase):
             'new': {'outputs': [{'command_topic': '/cmd_vel'}]},
         }}
         with self.assertRaises(runtime.FrameworkError) as ctx:
-            hotswap.apply(object(), catalog,
-                          {'old_component': 'old', 'new_component': 'new'}, 'PLAN')
+            hotswap.apply(object(), catalog, valid_record(), 'PLAN')
         self.assertEqual(ctx.exception.code, 'E_SWAP_NEEDS_GATE')
 
 

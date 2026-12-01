@@ -83,13 +83,19 @@ def guarded_swap(assembly, catalog, record, new_plan, gate, ready_timeout=10.0,
     #    旧装配已经停了、代次却没动，回滚也没意义（二轮 L1 指出的 P2）。
     probe = getattr(gate, 'state', None)
     if callable(probe):
-        state = probe()[0] if probe() else ''
+        snapshot = probe() or ('', None, '')
+        state = snapshot[0]
+        # ★代次以 Safety 现值为准★：外部 JSON 的 epoch 可能是旧的或手填的，
+        # 直接拿它撤权会得到 E_SAFETY_GEN_MISMATCH（实测）。
+        if len(snapshot) > 1 and isinstance(snapshot[1], int):
+            old_generation = snapshot[1]
+            record['epoch'] = old_generation
         # 只接受 ACTIVE：READY 表示"已使能但没许可"，此时撤权不会换代次，
         # 退净之后再 bump 必然失败且已无可回滚的旧装配（二轮 L1 实测）。
         if state and state != 'ACTIVE':
             fail('precheck', 'E_SWAP_NOT_ACTIVE',
                  'swap must start from an authorised state, got %s' % state)
-        note('precheck', state=state)
+        note('precheck', state=state, generation=old_generation)
 
     # 1) 撤旧许可
     try:
@@ -145,9 +151,17 @@ def guarded_swap(assembly, catalog, record, new_plan, gate, ready_timeout=10.0,
         rolled = _restart(assembly)
         fail('permit', 'E_SWAP_PERMIT', '%s: %s' % (type(error).__name__, error),
              rolled_back=rolled, generation=new_generation)
-    # ★"Safety 明确拒绝重新授权"不等于换选失败★：拒绝后装配处于无许可的安全态
+    # ★非法 permit 返回值必须拒绝★：不是 dict 或缺 bool granted 都不能被当成
+    # “已授权”——旧实现用 `is False` 判断，字符串/None 都会落到 granted 分支。
+    if not isinstance(permit, dict) or not isinstance(permit.get('granted'), bool):
+        new_assembly.stop()
+        rolled = _restart(assembly)
+        fail('permit', 'E_SWAP_PERMIT',
+             'permit must be a dict with bool granted, got %r' % (permit,),
+             rolled_back=rolled, generation=new_generation)
+    # "Safety 明确拒绝重新授权"不等于换选失败：拒绝后装配处于无许可的安全态
     # （不输出运动），这是可接受的终态；流程本身失败（异常/无响应）才是失败。
-    refused = isinstance(permit, dict) and permit.get('granted') is False
+    refused = permit['granted'] is False
     note('permit', generation=new_generation, permit=permit,
          granted=not refused)
 

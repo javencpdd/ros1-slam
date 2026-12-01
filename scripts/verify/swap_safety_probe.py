@@ -132,7 +132,9 @@ def main():
         old.start()
         # 先拿到许可与活跃态：没有 ACTIVE 就谈不上"撤权"
         try:
-            gate.request_permit(0)
+            # 代次必须取 Safety 当前权威值：写死 0 在 gen 已前进时会被判 mismatch，
+            # 后续 guarded_swap 也会以 DISARMED 拒绝（实测 E_SWAP_NOT_ACTIVE）。
+            gate.request_permit(gate.state()[1])
         except Exception as error:                       # noqa: BLE001
             result.update({'verdict': 'INVALID',
                            'safety_status_tail': [text for _, text in gate.history[-6:]],

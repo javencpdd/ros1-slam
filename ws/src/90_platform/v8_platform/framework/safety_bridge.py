@@ -30,7 +30,8 @@ class RosSafetyGate(object):
     def __init__(self, stop_topic='/v8/safety/stop', status_topic='/v8/safety/status',
                  permit_topic='/v8/safety/permit_request', sources=('navigation',),
                  capabilities=('planar_twist',), stop_seq_start=900000, permit_seq_start=1,
-                 timeout_s=5.0, enable_service='/safety_core/enable'):
+                 timeout_s=5.0, enable_service='/safety_core/enable',
+                 stop_status_topic='/v8/safety/stop_status'):
         import rospy
         from std_msgs.msg import String
 
@@ -38,7 +39,9 @@ class RosSafetyGate(object):
         self._pub_stop = rospy.Publisher(stop_topic, String, queue_size=5)
         self._pub_permit = rospy.Publisher(permit_topic, String, queue_size=5)
         self._status = None
+        self._stop_status = None
         rospy.Subscriber(status_topic, String, self._on_status, queue_size=20)
+        rospy.Subscriber(stop_status_topic, String, self._on_stop_status, queue_size=20)
         self.sources = list(sources)
         self.capabilities = list(capabilities)
         self.stop_seq = int(stop_seq_start)
@@ -53,6 +56,14 @@ class RosSafetyGate(object):
         self.history.append((time.monotonic(), msg.data))
         if len(self.history) > 200:
             del self.history[:100]
+
+    def _on_stop_status(self, msg):
+        try:
+            payload = json.loads(msg.data)
+        except ValueError:
+            return
+        if isinstance(payload, dict):
+            self._stop_status = payload
 
     def state(self):
         text = self._status or ''
@@ -84,15 +95,25 @@ class RosSafetyGate(object):
         return {'stop_seq': self.stop_seq, 'old_generation': int(generation)}
 
     def wait_stopped(self, ack, timeout_s):
-        # 撤权后 Safety 必须先离开 ACTIVE；只看自己发过请求不算停稳。
-        left_active = self.wait_for(lambda state, gen, text: state in ('HOLD', 'READY', 'DISARMED'),
-                                    timeout_s)
-        if not left_active:
-            return False
-        # 再确认没有许可残留：状态面 detail 里不得还是 permit_granted/track。
-        return self.wait_for(
-            lambda state, gen, text: 'permit_granted' not in text and 'track:' not in text,
-            timeout_s)
+        """只认 Safety 的 `stop_status.stage=stopped` 且带独立证据。
+
+        ★HOLD/READY/DISARMED 都不算停稳★：那只是“撤了许可”，车可能还在滑行。
+        必须等同一 `stop_seq` 的 stopped 帧，且 `evidence_kind` 是
+        device_reported / measured_velocity_window 之一（Safety 侧
+        `StopController.confirm_stopped` 的合法证据类型）。
+        """
+        seq = (ack or {}).get('stop_seq')
+
+        def confirmed():
+            payload = self._stop_status or {}
+            if payload.get('stage') != 'stopped':
+                return False
+            if seq is not None and payload.get('stop_seq') != seq:
+                return False
+            return payload.get('evidence_kind') in ('device_reported',
+                                                    'measured_velocity_window')
+
+        return self.wait_for(lambda *_: confirmed(), timeout_s)
 
     def bump_generation(self):
         state, generation, text = self.state()
