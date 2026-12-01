@@ -1,0 +1,55 @@
+"""生产换选入口（Assembly.swap）的契约测试。
+
+钉住两条：
+  1. 未启动的装配不许换选（E_RUNTIME_NOT_STARTED）；
+  2. 启动后的换选必须委托 `swapsequence.guarded_swap`，不得在 Runtime 里
+     另写一条跳过撤许可/停稳的路径。
+"""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+import runtime  # noqa: E402
+import swapsequence  # noqa: E402
+
+
+def bare(started):
+    assembly = runtime.Assembly.__new__(runtime.Assembly)
+    assembly.plan = {'name': 'swap-test'}
+    assembly.started = started
+    return assembly
+
+
+class AssemblySwapTests(unittest.TestCase):
+    def test_unstarted_assembly_refuses_swap(self):
+        with self.assertRaises(runtime.FrameworkError) as ctx:
+            bare(False).swap({}, {}, {}, object())
+        self.assertEqual(ctx.exception.code, 'E_RUNTIME_NOT_STARTED')
+
+    def test_started_assembly_delegates_to_guarded_swap(self):
+        original = swapsequence.guarded_swap
+        seen = {}
+
+        def fake(assembly, catalog, record, new_plan, gate, **kwargs):
+            seen.update(assembly=assembly, catalog=catalog, record=record,
+                        new_plan=new_plan, gate=gate, kwargs=kwargs)
+            return 'swapped'
+
+        swapsequence.guarded_swap = fake
+        try:
+            assembly = bare(True)
+            out = assembly.swap('CAT', 'REC', 'PLAN', 'GATE', ready_timeout=3.0)
+        finally:
+            swapsequence.guarded_swap = original
+        self.assertEqual(out, 'swapped')
+        self.assertIs(seen['assembly'], assembly)
+        self.assertEqual((seen['catalog'], seen['record'], seen['new_plan'], seen['gate']),
+                         ('CAT', 'REC', 'PLAN', 'GATE'))
+        self.assertEqual(seen['kwargs'], {'ready_timeout': 3.0})
+
+
+if __name__ == '__main__':
+    unittest.main()

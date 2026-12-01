@@ -235,6 +235,19 @@ class Assembly:
         self.started = True
         return task
 
+    def swap(self, catalog, record, new_plan, gate, **kwargs):
+        """生产换选入口：把当前活装配交给 `swapsequence.guarded_swap`。
+
+        为什么放在 Assembly 而不是让调用方自己 import：只有 Assembly 持有
+        runners/task/engine，能回答“旧件是否退净”“新件是否 ready”；探针和 CLI
+        不应各自复制一套装配生命周期。命令所有者换选必须走这里，禁止直接
+        `hotswap.apply` 跳过撤许可/停稳。
+        """
+        if not self.started:
+            raise FrameworkError('E_RUNTIME_NOT_STARTED', self.plan['name'])
+        from swapsequence import guarded_swap
+        return guarded_swap(self, catalog, record, new_plan, gate, **kwargs)
+
     def command_for(self, instance, component, plan=None):
         checked = execution.check_plan(self.plan if plan is None else plan, self.catalog, load_yaml)
         if self.command_factory is default_command:

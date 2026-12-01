@@ -65,6 +65,9 @@ instances:
       goal_topic: /v8/3d/global/goal
       path_topic: /v8/3d/global/path
       status_topic: /v8/3d/global/status
+      # ★后端故障撤出不得走操作者取消线★：FAR 自己的 cancel 帧移到私有话题，
+      # 由 /v8/3d/global/status 的 cancel_seq 让 BT 按 external_backend 处理。
+      cancel_topic: /v8/3d/global/cancel
   - id: bt
     component: v8.fw.bt_console
     namespace: /v8/bt
