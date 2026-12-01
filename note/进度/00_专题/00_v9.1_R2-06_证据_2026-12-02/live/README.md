@@ -10,3 +10,4 @@
 - `a2_190537/`：A 项完整绑定证据（goal_seq/四跳/位移/outcome/终点误差/final cmd 同一 JSON）。
 - `localtask_191129/`：局部任务（原子 goal_task，不经 BT/全局）证据。
 - `farswap_191608/`：FAR 兼容替换尝试；图检查通过但运行被 FAR 的 scope=all 取消帧终止，作为契约冲突证据保留。
+- `farswap2_193112/`：FAR 取消线分离后的复跑；roslaunch 停在 STATIC ENV PLANNING、BT 未启动，保留图/计划/日志作阻塞证据。
