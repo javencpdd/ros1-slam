@@ -273,7 +273,7 @@ def main():
         # ---- A 正控 ----
         # 等定位健康事实真正成立再申请许可：启动期 loc 还没发首包时许可会被
         # 健康前置拒掉（这正是本轮新增的门），不等就会把"链路正常"误判成"不能动"。
-        deadline = time.monotonic() + 10.0
+        deadline = time.monotonic() + 20.0
         while time.monotonic() < deadline:
             with probe.lock:
                 latest = probe.health[-1] if probe.health else None
@@ -294,6 +294,24 @@ def main():
         if not moved:
             result.update({'verdict': 'FAIL', 'reason': 'no motion while healthy and permitted',
                            'statuses_tail': [s[1] for s in probe.statuses[-5:]]})
+            return report(result, args.out, 1)
+
+        # ---- A2 代次隔离：ACTIVE 下用错代次发候选，必须被拒并留码 ----
+        # 注意必须在 ACTIVE 里做：撤权后状态是 HOLD，候选会先被 NOT_ACTIVE 拦下，
+        # 走不到代次判据（首版就踩了这个，读数里一条 GEN_MISMATCH 都没有）。
+        foreign_gen = probe.generation + 1
+        for offset in range(6):
+            probe.cand_pub.publish(String(data=motion_request(90000 + offset, foreign_gen)))
+            rospy.sleep(0.05)
+        rospy.sleep(0.6)
+        with probe.lock:
+            gen_rejects = [text for _, text in probe.statuses
+                           if 'E_SAFETY_GEN_MISMATCH' in (text or '')]
+        result['a2_foreign_generation_rejected'] = len(gen_rejects)
+        result['a2_foreign_generation_status'] = gen_rejects[-1] if gen_rejects else None
+        if not gen_rejects:
+            result.update({'verdict': 'FAIL',
+                           'reason': 'candidate with foreign execution generation was not rejected'})
             return report(result, args.out, 1)
 
         # ---- B 反控：断流 ----

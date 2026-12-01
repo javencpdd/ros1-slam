@@ -185,6 +185,19 @@ A/B/C/D/E/G/H PASS、F 部分，四条 P2 与整改：
 → 恢复 `recovered=true` 后 12 s：`goals_after_recovery=0`、`local_goals_after_recovery=0`、
 `nonzero_cmd_after_recovery=0`、BT 序号不变、`leg_idle_after_recovery=true`，`verdict=PASS`。
 
+### 4.4 四轮（FAIL·窄口）与整改
+
+复核者 `workbuddy-l1-r203d` / `l1-sess-r203d`，被审 `57406b6c`，报告 `..._四轮_2026-12-01.md`。
+A/B/C/D/E/G/H 通过、F 部分，两条 P1：
+
+| 项 | 问题 | 整改 |
+|---|---|---|
+| 门控证据陈旧 | `loc_case_gate_no_resume.json` 仍是 `2:mission:...`（最后提交 `2306ba0b`），与最终 `current` 代码矛盾 | 五个契约场景全部用最终代码重跑，证据重生成 |
+| 代次隔离只有单测 | `E_SAFETY_GEN_MISMATCH` 在证据零命中；撤权后发旧代次会被 `NOT_ACTIVE` 先拦，走不到代次判据 | 探针在 **ACTIVE** 态注入异代次候选：`a2_foreign_generation_rejected=6`、状态 `ACTIVE|gen=0|reject:E_SAFETY_GEN_MISMATCH` |
+
+`late_msg` 判据同时改按**位姿戳**判（原按条数，切换瞬间在途样本会造成假 FAIL）：
+现读 `poses_published_during_late=0`、`rej_back=24`、`E_LOC_STAMP_INVALID`、恢复 healthy。
+
 **如实登记（不冒充通过）**：本装配任务期间 `/cmd_vel` 出现过非零但整体速度出口仍不完整
 （mux/safety 组合归 R2-01/R2-06）；原任务目标 `0.05,3.45` 在本图 `E_PLAN_NO_ROUTE`（R3-01），
 故任务级用可达目标 `0.05,0.45`。T1 单源仍归 R4-01。

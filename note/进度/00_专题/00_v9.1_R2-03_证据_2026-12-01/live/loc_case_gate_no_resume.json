@@ -1,8 +1,8 @@
 {
   "cancel_fired": true,
-  "cancel_text": "2:mission:loc_health",
-  "cancels_after_recovery": 2,
-  "cancels_before_cut": 1,
+  "cancel_text": "2:current:loc_health",
+  "cancels_after_cut": 1,
+  "cancels_total": 2,
   "case": "gate_no_resume",
   "gate_status_tail": [
     "{\"latched\": false, \"seq\": 2, \"healthy\": true, \"detail\": null, \"republish_s\": 2.0}",
@@ -10,6 +10,8 @@
     "{\"latched\": false, \"seq\": 2, \"healthy\": true, \"detail\": null, \"republish_s\": 2.0}"
   ],
   "goals_after_recovery": [],
+  "note": "启动期 loc 无样本时 ok=False，门控先发一次取消属设计行为；本用例只看\"健康期间不乱停\"与\"恢复后不再取消、不发目标\"",
   "reason": "gate cancels once, recovery issues no new goal",
+  "startup_cancels": 1,
   "verdict": "PASS"
 }

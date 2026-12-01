@@ -77,7 +77,8 @@ class Recorder:
 
     def on_pose(self, msg):
         with self.lock:
-            self.poses.append((time.monotonic(), msg.pose.position.x))
+            self.poses.append((time.monotonic(), msg.pose.position.x,
+                               msg.header.stamp.to_sec()))
 
     def on_status(self, msg):
         try:
@@ -268,13 +269,14 @@ def case_late_msg(rec, result):
     if not wait_for(lambda: (rec.latest_status() or {}).get('state') == 'healthy', 15):
         result.update({'reason': 'never healthy before late message'})
         return 'FAIL'
-    with rec.lock:
-        poses_before = len(rec.poses)
+    cutoff_ros = rospy.Time.now().to_sec()
     rec.late_seconds = 5.0                 # 之后每条都带 5 s 前的旧戳
     time.sleep(1.2)
     late = dict(rec.latest_status() or {})
     with rec.lock:
-        poses_during = len(rec.poses) - poses_before
+        # 只数"戳明显早于切换时刻"的位姿：切换瞬间在途的那一帧仍是新戳，不算放行。
+        poses_during = len([item for item in rec.poses
+                            if item[2] < cutoff_ros - 1.0])
     rec.late_seconds = None
     time.sleep(1.5)
     recovered = rec.latest_status() or {}
