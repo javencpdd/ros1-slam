@@ -1277,9 +1277,10 @@ def check_l1_independence(t, args, l1, l1_unit, l1_session, l1_scope, l1c):
     没有报告或报告不绑 SHA，"审过了"就无从核对——这条对换工具同样成立，
     否则随便写个工具名 + 一个已存在文件就能整链通过（复核实测出来的口子）。
     """
-    if l1 not in VALID_AGENTS:
-        die("--l1 只接受已知工具身份 %s；同工具复核填本工具名并配 --l1-unit"
-            % (sorted(VALID_AGENTS),))
+    if l1 not in VALID_AGENTS or l1 == "unknown":
+        # `unknown` 是缺省占位，不是审查者：放它过去等于给"随便写个名字"留后门。
+        die("--l1 只接受真实工具身份 %s；同工具复核填本工具名并配 --l1-unit"
+            % (sorted(a for a in VALID_AGENTS if a != "unknown"),))
     builder = (t.get("owner") or "").strip()
     builder_session = (t.get("session") or "").strip()
     same_tool = bool(builder) and l1 == builder
@@ -1291,6 +1292,9 @@ def check_l1_independence(t, args, l1, l1_unit, l1_session, l1_scope, l1c):
     full = ref if os.path.isabs(ref) else os.path.join(ROOT, ref)
     if not os.path.exists(full):
         die("复核记录不存在：%s（先落报告再收口）" % ref)
+    if not os.path.isfile(full):
+        # 目录会把它下面所有文件拼起来：历史文档里偶然出现的 SHA 就能充当"报告"。
+        die("复核记录必须是单个文件，不能是目录：%s" % ref)
     text = _l1_report_text(ref)
     if text is None:
         die("复核记录读不出来：%s" % ref)
@@ -1343,7 +1347,7 @@ def cmd_done(args):
         if t.get("needs_l1") and not l1:
             die("任务 `%s` 要求独立 L1 复核才能收口：done 需带 --l1 <复核者> "
                 "--l1-commit <同一提交> --l1-ref <复核记录路径>"
-                "（同工具复核另需 --l1-unit/--l1-scope）" % args.id)
+                "（同工具复核另需 --l1-unit/--l1-session/--l1-scope）" % args.id)
         if l1:
             l1c = resolve_commit(getattr(args, "l1_commit", None), "--l1-commit")
             if l1c != commit_sha:

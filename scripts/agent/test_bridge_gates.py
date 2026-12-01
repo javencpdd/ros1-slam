@@ -81,6 +81,13 @@ def section(text, heading):
     return text[start:j if j >= 0 else len(text)].strip()
 
 
+def still_open(root, tid, what):
+    """拒绝类用例之后核对卡仍没收口：否则后续断言会红在"任务已终态"而非判据本身。"""
+    with open(os.path.join(root, ".ai", "state.json"), encoding="utf-8") as f:
+        status = json.load(f)["tasks"][tid]["status"]
+    ok(status != "done", what, "status=%s（说明前面某条误放行）" % status)
+
+
 def main():
     root = tempfile.mkdtemp(prefix="bridge-gates-")
     git_init(root)
@@ -390,6 +397,20 @@ def main():
                            "--l1", "codex", "--l1-commit", "HEAD", "--l1-ref", "baseline.txt")
         ok(rc == 1 and "没有出现被审提交" in out + err,
            "H5i 换工具也不许报告不绑 SHA", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "unknown", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md")
+        ok(rc == 1 and "只接受真实工具身份" in out + err,
+           "H5k unknown 占位身份被拒（不能当换工具用）", out + err)
+        os.makedirs(os.path.join(root3, "report_dir"), exist_ok=True)
+        with open(os.path.join(root3, "report_dir", "old.md"), "w", encoding="utf-8") as f:
+            f.write("历史文档，恰好提到 %s\n" % sha3[:12])
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "codex", "--l1-commit", "HEAD", "--l1-ref", "report_dir")
+        ok(rc == 1 and "必须是单个文件" in out + err,
+           "H5l 目录不能当复核报告（防拼历史文档凑 SHA）", out + err)
+        still_open(root3, tid3, "H5m 上述拒绝都没把卡误收口")
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
                            "--l1", "随便写", "--l1-commit", "HEAD", "--l1-ref", "report_ok.md")
