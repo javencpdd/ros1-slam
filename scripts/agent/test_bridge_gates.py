@@ -329,11 +329,32 @@ def main():
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD")
         ok(rc == 1 and "独立 L1" in out + err, "H4 needs_l1 缺复核被拒", out + err)
+        # 2026-12-01 裁决：同工具可由独立子代理做正式 L1，但必须可核验
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
-                           "--l1", "workbuddy", "--l1-commit", "HEAD")
-        ok(rc == 1 and "不得由施工者" in out + err,
-           "H5 同 agent 换 session 也拒（禁自签）", out + err)
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "baseline.txt")
+        ok(rc == 1 and "独立审查单元" in out + err,
+           "H5 同 agent 无 --l1-unit 被拒（禁自签）", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "baseline.txt",
+                           "--l1-unit", "h1", "--l1-scope", "全量")
+        ok(rc == 1 and "自签" in out + err,
+           "H5b 复核单元等于施工会话被拒", out + err)
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "nope.md",
+                           "--l1-unit", "l1-subagent-a", "--l1-scope", "全量")
+        ok(rc == 1 and "复核记录不存在" in out + err,
+           "H5c 复核报告不存在被拒", out + err)
+        with open(os.path.join(root3, "report_nosha.txt"), "w", encoding="utf-8") as f:
+            f.write("我审过了，PASS。\n")
+        rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "report_nosha.txt",
+                           "--l1-unit", "l1-subagent-a", "--l1-scope", "全量")
+        ok(rc == 1 and "没有出现被审提交" in out + err,
+           "H5d 报告没绑被审 SHA 被拒", out + err)
         rc, out, err = run(root3, "done", tid3, "--as", "workbuddy", "--session", "h1",
                            "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
                            "--l1", "codex", "--l1-commit", "HEAD", "--l1-ref", "baseline.txt")
@@ -344,6 +365,28 @@ def main():
            "H7 记录完整 commit", str(t3.get("commit")))
         ok((t3.get("l1") or {}).get("agent") == "codex", "H8 记录独立复核者", str(t3.get("l1")))
         ok(t3.get("accept_snapshot") == ["H"], "H9 记录验收快照", str(t3.get("accept_snapshot")))
+
+        # 反控：同工具 + 独立单元 + 绑 SHA 的报告 ⇒ 必须放行（否则上面的拒绝可能是无脑拒绝）
+        rc, out, err = run(root3, "new", "同工具复核卡", "--as", "workbuddy", "--scope", "scripts",
+                           "--goal", "H2", "--accept", "H2", "--needs-l1")
+        tid4 = out.strip().splitlines()[-1] if out.strip() else ""
+        ok(rc == 0 and tid4, "H10 建第二张 needs_l1 卡", out + err)
+        run(root3, "claim", tid4, "--as", "workbuddy", "--session", "h2")
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root3, stdout=subprocess.PIPE,
+                             universal_newlines=True).stdout.strip()
+        with open(os.path.join(root3, "l1_report.md"), "w", encoding="utf-8") as f:
+            f.write("# L1 复核\n\n被审提交：%s\n结论：PASS\n" % sha[:12])
+        rc, out, err = run(root3, "done", tid4, "--as", "workbuddy", "--session", "h2",
+                           "--generation", "1", "--evidence", "baseline.txt", "--commit", "HEAD",
+                           "--l1", "workbuddy", "--l1-commit", "HEAD", "--l1-ref", "l1_report.md",
+                           "--l1-unit", "l1-subagent-b", "--l1-session", "sess-l1-b",
+                           "--l1-scope", "设计/源码/差异/证据/判据")
+        ok(rc == 0, "H11 同工具独立单元复核后可 done", out + err)
+        with open(os.path.join(root3, ".ai", "state.json"), encoding="utf-8") as f:
+            t4 = json.load(f)["tasks"][tid4]
+        ok((t4.get("l1") or {}).get("unit") == "l1-subagent-b",
+           "H12 记录复核单元与范围", str(t4.get("l1")))
+        ok("l1-subagent-b" in card(root3, tid4), "H13 卡片元信息回写复核单元")
     finally:
         shutil.rmtree(root3, ignore_errors=True)
 

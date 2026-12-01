@@ -584,6 +584,12 @@ def refresh_card_meta(t):
     if t.get("l1"):
         extra += "- 独立复核：`%s`（提交 `%s`）\n" % (
             t["l1"].get("agent"), (t["l1"].get("commit") or "")[:12])
+        if t["l1"].get("unit"):
+            extra += "- 复核单元：`%s`%s\n" % (
+                t["l1"]["unit"],
+                ("；会话 `%s`" % t["l1"]["session"]) if t["l1"].get("session") else "")
+        if t["l1"].get("scope"):
+            extra += "- 复核范围：%s\n" % t["l1"]["scope"]
     new_block = (
         "## 元信息\n\n"
         "- ID：`%s`\n"
@@ -1235,6 +1241,74 @@ def cmd_handoff(args):
     print("handed off %s -> %s (epoch=%d)" % (args.id, args.to, load_state()["epoch"]))
 
 
+def _l1_report_text(path):
+    """读取复核报告正文；目录则拼接其下文本文件。读不到返回 None。"""
+    full = path if os.path.isabs(path) else os.path.join(ROOT, path)
+    if os.path.isdir(full):
+        chunks = []
+        for name in sorted(os.listdir(full)):
+            child = os.path.join(full, name)
+            if os.path.isfile(child):
+                try:
+                    with open(child, "r", encoding="utf-8", errors="replace") as f:
+                        chunks.append(f.read())
+                except OSError:
+                    continue
+        return "\n".join(chunks) if chunks else None
+    if os.path.isfile(full):
+        try:
+            with open(full, "r", encoding="utf-8", errors="replace") as f:
+                return f.read()
+        except OSError:
+            return None
+    return None
+
+
+def check_l1_independence(t, args, l1, l1_unit, l1_scope, l1c):
+    """正式 L1 的独立性判据（2026-12-01 主理人裁决）。
+
+    两条合法形态：
+      ① 换工具：`--l1` 与施工者不同 —— 沿用原判据；
+      ② 同工具内的**独立审查单元**：`--l1` 与施工者相同，但必须给出
+         `--l1-unit`（子代理/审查单元身份）与 `--l1-scope`（复核范围），
+         且复核报告必须真实存在并在正文里写明被审提交 SHA。
+
+    仍然禁止：施工会话自审自签（unit 与施工会话相同）、用一句自报冒充报告、
+    复核提交与完成提交不一致（在校验之前由调用方先判）。
+    """
+    builder = (t.get("owner") or "").strip()
+    builder_session = (t.get("session") or "").strip()
+    same_tool = bool(builder) and l1 == builder
+    ref = (getattr(args, "l1_ref", None) or "").strip()
+
+    if not ref:
+        die("正式 L1 必须给 --l1-ref <复核记录路径>："
+            "只有复核者的结论而没有可核对的报告，等于没有复核")
+    full = ref if os.path.isabs(ref) else os.path.join(ROOT, ref)
+    if not os.path.exists(full):
+        die("复核记录不存在：%s（先落报告再收口）" % ref)
+
+    if not same_tool:
+        return
+
+    if not l1_unit:
+        die("同一工具内复核必须给出 --l1-unit <独立审查单元>（子代理身份/会话标识）；"
+            "缺它就等同于施工者自签：施工者=%s 复核者=%s" % (builder, l1))
+    token = builder_session.split("@")[-1] if "@" in builder_session else builder_session
+    if token and (l1_unit == token or token in l1_unit):
+        die("复核单元与施工会话相同（%s）⇒ 自签；须由独立上下文的子代理执行" % l1_unit)
+    if not l1_scope:
+        die("同工具复核必须给 --l1-scope：写明复核者实际读了什么"
+            "（设计/源码/差异/原始证据/判据），否则无法判断它是不是只复述了总结")
+
+    text = _l1_report_text(ref)
+    if text is None:
+        die("复核记录读不出来：%s" % ref)
+    if l1c[:12] not in text and l1c not in text:
+        die("复核记录正文里没有出现被审提交 %s —— "
+            "报告必须绑定同一 SHA，否则无法证明它审的就是这次交付" % l1c[:12])
+
+
 def cmd_done(args):
     require_agent(args)
     ev = [str(x).strip() for x in (getattr(args, "evidence", None) or []) if str(x).strip()]
@@ -1254,19 +1328,24 @@ def cmd_done(args):
         require_holder(st, t, args)
         # ★BT04：施工身份 + 独立复核 + 复核失效★
         l1 = (getattr(args, "l1", None) or "").strip()
+        l1_unit = (getattr(args, "l1_unit", None) or "").strip()
+        l1_session = (getattr(args, "l1_session", None) or "").strip()
+        l1_scope = (getattr(args, "l1_scope", None) or "").strip()
         if t.get("needs_l1") and not l1:
             die("任务 `%s` 要求独立 L1 复核才能收口：done 需带 --l1 <复核者> "
-                "--l1-commit <同一提交> --l1-ref <复核记录路径>" % args.id)
+                "--l1-commit <同一提交> --l1-ref <复核记录路径>"
+                "（同工具复核另需 --l1-unit/--l1-scope）" % args.id)
         if l1:
-            if l1 == (t.get("owner") or "") or l1 == args.as_agent:
-                die("独立复核不得由施工者担任（同一 agent 换个 --session 也不行）："
-                    "施工者=%s 复核者=%s" % (t.get("owner"), l1))
             l1c = resolve_commit(getattr(args, "l1_commit", None), "--l1-commit")
             if l1c != commit_sha:
                 die("复核针对的提交 %s 与本次完成提交 %s 不一致 —— "
                     "修改后原复核失效，须对最终提交重做复核"
                     % (l1c[:12], commit_sha[:12]))
+            check_l1_independence(t, args, l1, l1_unit, l1_scope, l1c)
             t["l1"] = {"agent": l1,
+                       "unit": l1_unit or None,
+                       "session": l1_session or None,
+                       "scope": l1_scope or None,
                        "ref": (getattr(args, "l1_ref", None) or "").strip(),
                        "commit": l1c, "at": ts()}
         t["commit"] = commit_sha
@@ -1655,9 +1734,15 @@ def main():
     sp.add_argument("--evidence", nargs="*", default=[],
                     help="完成证据路径（相对项目根或绝对路径），至少一条且必须真实存在")
     sp.add_argument("--commit", default=None, help="完成所对应的提交SHA（可用 HEAD）")
-    sp.add_argument("--l1", default=None, help="独立复核者（必须是施工者以外的 agent）")
+    sp.add_argument("--l1", default=None,
+                    help="正式复核者 agent；换工具时填对方工具名，同工具时填本工具名并配 --l1-unit")
     sp.add_argument("--l1-commit", default=None, help="复核针对的提交；须与 --commit 一致")
-    sp.add_argument("--l1-ref", default=None, help="复核记录路径（证据指针）")
+    sp.add_argument("--l1-ref", default=None, help="复核记录路径（必须真实存在）")
+    sp.add_argument("--l1-unit", default=None,
+                    help="独立审查单元/子代理身份（同工具复核必填；禁止等于施工会话）")
+    sp.add_argument("--l1-session", default=None, help="复核会话标识（独立上下文的会话ID）")
+    sp.add_argument("--l1-scope", default=None,
+                    help="复核范围（同工具复核必填）：读了哪些设计/源码/差异/证据/判据")
     sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
                     choices=list(VALID_AGENTS))
     add_session(sp)

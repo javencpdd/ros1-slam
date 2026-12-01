@@ -44,6 +44,13 @@ python3 .ai/bridge.py handoff T-20261016-01 --to qoder --summary "下一步 / �
 python3 .ai/bridge.py done T-20261016-01 --as workbuddy --session s1 --generation 1 \
   --commit <SHA> --evidence note/xxx.md \
   [--l1 codex --l1-commit <同一SHA> --l1-ref note/复核记录.md]
+
+# 同工具内的独立验收子代理（2026-12-01 起允许）：--l1 填本工具名，另给单元与范围
+python3 .ai/bridge.py done T-20261016-01 --as workbuddy --session s1 --generation 1 \
+  --commit <SHA> --evidence note/xxx.md \
+  --l1 workbuddy --l1-unit l1-subagent-a1 --l1-session sess-l1-a1 \
+  --l1-commit <同一SHA> --l1-ref note/进度/00_专题/00_xxx_L1复核.md \
+  --l1-scope "设计/源码/差异/原始证据/判据"
 ```
 
 会被明确拒绝的情形（拒绝即停手，不要绕过）：
@@ -56,7 +63,9 @@ python3 .ai/bridge.py done T-20261016-01 --as workbuddy --session s1 --generatio
 | 非持有者写入、代次不符 | 沿用 claim 返回的代次，旧代次一律拒 |
 | `--commit` 不是本仓库提交或不在 HEAD 祖先链 | 未入库的改动不算完成 |
 | 卡标了 `--needs-l1` 却没给复核 | 缺独立复核不能收口 |
-| 复核者与施工者同一 agent | 换 `--session` 也算自签，拒绝 |
+| 同工具复核缺 `--l1-unit` 或 `--l1-scope` | 相当于自签，拒绝 |
+| `--l1-unit` 等于施工会话标识 | 自签，拒绝 |
+| `--l1-ref` 指向的记录不存在 / 正文没写被审 SHA | 报告无法证明审的是这次交付，拒绝 |
 | `--l1-commit` 与 `--commit` 不同 | 修改后原复核失效，须重做 |
 | scope 未限定 / 绝对路径 / 盘符 / `..` / `.git` / 软链逃逸 | 施工必须限定在白名单内 |
 
