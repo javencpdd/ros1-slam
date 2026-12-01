@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import rospy  # noqa: E402
 from std_srvs.srv import Trigger, TriggerResponse  # noqa: E402
 from geometry_msgs.msg import Twist  # noqa: E402
+from nav_msgs.msg import Odometry  # noqa: E402
 from std_msgs.msg import Float32, String  # noqa: E402
 
 # B5：入站必须先过公共 schema 校验再 parse；容器里该包不装进 site-packages，
@@ -153,6 +154,14 @@ class SafetyCoreNode:
                          self.on_health, queue_size=20)
         rospy.Subscriber(rospy.get_param('~cap_topic', '/v8/safety/speed_cap'), Float32,
                          self.on_cap, queue_size=5)
+        # ★独立停稳证据★：stop_status 的 stopped 段必须由实测速度窗口确认，
+        # 不能由 HOLD/撤许可推出。这里只读里程计，不参与控制。
+        self.odom_topic = rospy.get_param('~odom_topic', '/Odometry_gated')
+        self.stop_confirm_mps = float(rospy.get_param('~stop_confirm_mps', 0.05))
+        self.stop_confirm_window_s = float(rospy.get_param('~stop_confirm_window_s', 0.5))
+        self.motion = []
+        self.pending_stop = None
+        rospy.Subscriber(self.odom_topic, Odometry, self.on_odom, queue_size=50)
 
         # permit 时效由 AuthorizationCore.tick 单独负责，看门狗只盯"该有数据却没有"的链路。
         self.watchdog = Watchdog({'source': 0.5, 'output': 0.2}, tick_s=0.05)
@@ -282,6 +291,36 @@ class SafetyCoreNode:
                 return
             self.publish_stop(status.stop_seq, 'suppressed', status.reason)
             self.publish(Twist(), 'stop_suppressed:%s' % status.stop_seq)
+            # 只把"从此刻起"的速度样本算作停稳证据，之前的巡航样本不算。
+            self.motion = []
+            self.pending_stop = status.stop_seq
+
+    def on_odom(self, msg):
+        """实测速度窗口：只回答“撤销许可后车是否真的停了”。"""
+        if self.pending_stop is None:
+            return
+        now = time.monotonic()
+        linear = msg.twist.twist.linear
+        self.motion.append((now, (linear.x * linear.x + linear.y * linear.y) ** 0.5))
+        self.motion = [item for item in self.motion if now - item[0] <= 3.0]
+        window = [speed for at, speed in self.motion
+                  if now - at <= self.stop_confirm_window_s]
+        span = (self.motion[-1][0] - self.motion[0][0]) if self.motion else 0.0
+        if span < self.stop_confirm_window_s or len(window) < 3:
+            return
+        if max(window) > self.stop_confirm_mps:
+            return
+        seq = self.pending_stop
+        try:
+            status = self.stops.confirm_stopped(
+                seq, 'measured_velocity_window', now, now=now,
+                reason='measured_velocity<=%.3f' % self.stop_confirm_mps)
+        except contracts.ContractViolation as error:
+            self.status('stop_confirm_reject:%s' % error.code)
+            return
+        self.pending_stop = None
+        self.publish_stop(status.stop_seq, 'stopped', status.reason)
+        self.status('stop_stopped:%s' % status.stop_seq)
 
     def on_health(self, msg):
         payload, error = self._validated(msg.data)

@@ -72,6 +72,12 @@ def check_plan(plan, catalog):
             # 建议必须**到达**仲裁器：直连，或经由声明的中继（例如把 Twist 打包成
             # v9.motion_request 的适配器）。判据仍是"够得着"，不是"必须直连"——
             # 直连在 R2-06 的 EST 链里被复用器+适配器隔开，但建议并没有绕过仲裁。
+            # `safety_external: true`：Safety 常驻在可换选装配之外，建议经
+            # 公共话题到达外部仲裁器；装配内没有 owner 是预期形态，不是绕过。
+            if owner is None and plan.get('safety_external'):
+                advice.append({'endpoint': endpoint, 'topic': topic,
+                               'consumer': 'external_safety'})
+                continue
             if owner is None or not _reaches_owner(plan['edges'], endpoint, owner):
                 raise FrameworkError('E_SAFETY_ADVICE',
                                      '%s not consumed by %s' % (endpoint, owner))

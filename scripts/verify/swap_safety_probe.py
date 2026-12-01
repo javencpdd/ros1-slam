@@ -83,6 +83,30 @@ def _note():
 
 
 
+def start_odom_stub(topic='/Odometry_gated', rate_hz=20):
+    """零速里程计桩：给 Safety 的 measured_velocity_window 停稳证据用。
+
+    这不是“自证停稳”——探针里没有真实底盘；它只让 Safety 的独立证据链路
+    可被执行。真机验收必须换成设备/底盘的真实反馈。
+    """
+    from nav_msgs.msg import Odometry as OdomMsg
+
+    pub = rospy.Publisher(topic, OdomMsg, queue_size=5)
+
+    def loop():
+        rate = rospy.Rate(rate_hz)
+        while not rospy.is_shutdown():
+            message = OdomMsg()
+            message.header.stamp = rospy.Time.now()
+            message.twist.twist.linear.x = 0.0
+            message.twist.twist.linear.y = 0.0
+            message.twist.twist.angular.z = 0.0
+            pub.publish(message)
+            rate.sleep()
+
+    threading.Thread(target=loop, name='odom-stub', daemon=True).start()
+
+
 def start_health_stub(source_id='localization', ttl_s=1.0):
     """发最小的健康事实（v9.health/1）。
 
@@ -113,16 +137,20 @@ def main():
     parser.add_argument('--out', default='')
     parser.add_argument('--safety-launch', default='navigation_safety/safety_core_sim.launch')
     parser.add_argument('--timeout', type=float, default=8.0)
+    parser.add_argument('--launch-log', default='',
+                        help='roslaunch 子进程日志（默认仓库根 swap_safety_launch.log）')
     args = parser.parse_args()
 
     rospy.init_node('swap_safety_probe', anonymous=True, disable_signals=True)
+    launch_log = args.launch_log or os.path.join(REPO, 'swap_safety_launch.log')
     safety = subprocess.Popen(['roslaunch', '--screen'] + args.safety_launch.split(':') +
                               ['enable:=true'],   # launch 参数不带下划线；_enable 会被当私有参数丢掉
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              stdout=open(launch_log, 'w'), stderr=subprocess.STDOUT,
                               universal_newlines=True, preexec_fn=os.setsid)
     result = {}
     try:
         start_health_stub()
+        start_odom_stub()
         gate = RosSafetyGate(timeout_s=args.timeout)
         if not gate.wait_for(lambda state, gen, text: bool(state), 25):
             result.update({'verdict': 'INVALID', 'reason': 'safety status never published'})

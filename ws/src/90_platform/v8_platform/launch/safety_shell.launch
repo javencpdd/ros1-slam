@@ -1,0 +1,13 @@
+<launch>
+  <!-- Safety 常驻外壳（R2-06 架构裁决：Safety 不在可换选装配内）。
+
+       换选只替换算法/规划/适配装配；本外壳独立启动、不随 body 装配停止，
+       因此撤权、代次、重新授权有连续权威。
+
+       启动顺序：先本文件，再 body 图。body 图声明 safety_external: true，
+       其候选经 /v8/safety/candidate 到达这里，不再在装配内找 owner。 -->
+  <arg name="enable" default="true"/>
+  <include file="$(find navigation_safety)/launch/safety_core_sim.launch">
+    <arg name="enable" value="$(arg enable)"/>
+  </include>
+</launch>

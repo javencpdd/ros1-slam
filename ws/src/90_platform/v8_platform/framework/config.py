@@ -359,5 +359,8 @@ def load_graph(path, catalog=None):
         if not isinstance(source, str) or not source:
             raise FrameworkError('E_CFG_TYPE', '%s.source must be non-empty string' % where)
         external.append({'to': target, 'type': msg_type, 'source': source, 'index': index})
-    return dict({'name': name, 'instances': instances, 'edges': edges, 'external': external,
+    plan = dict({'name': name, 'instances': instances, 'edges': edges, 'external': external,
                  'sha256': sha, 'path': str(path), 'raw': value}, **(execution_context or {}))
+    if value.get('safety_external'):
+        plan['safety_external'] = True
+    return plan

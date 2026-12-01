@@ -152,6 +152,8 @@ def render_plan(graph, catalog, report):
         'feedback': copy.deepcopy(report['feedback']),
         'command_writers': dict(report['command_writers']),
     }, **(execution.context(report) or {}))
+    if graph.get('safety_external'):
+        plan['safety_external'] = True
     plan['execution_sha256'] = execution.plan_binding(plan)
     return plan
 
