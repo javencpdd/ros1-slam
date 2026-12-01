@@ -160,6 +160,7 @@ def apply_overlap(assembly, catalog, record, new_plan, ready_timeout=10.0,
     import orchestrator as orch
     from process_runner import ProcessRunner
 
+    # 重叠换选自己已有更具体的拒绝（`E_SWAP_OVERLAP`），这里不抢先报通用码。
     _check_apply(assembly, catalog, record, new_plan)
     instance_id = record['instance_id']
     old_runner = assembly.runners.get(instance_id)
@@ -250,6 +251,12 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
     import orchestrator as orch
     from process_runner import ProcessRunner
 
+    # 单实例/重叠换选同样不许绕过撤权：命令所有者必须走 guarded_swap。
+    validate_record(record)
+    if (_owns_command(catalog, record['old_component'])
+            or _owns_command(catalog, record['new_component'])):
+        raise FrameworkError('E_SWAP_NEEDS_GATE',
+                             'command owner must be swapped through guarded_swap')
     _check_apply(assembly, catalog, record, new_plan)
     instance_id = record['instance_id']
     old_runner = assembly.runners.get(instance_id)

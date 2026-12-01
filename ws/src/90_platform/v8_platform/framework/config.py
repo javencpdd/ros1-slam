@@ -312,6 +312,12 @@ def load_graph(path, catalog=None):
                 execution_modes=(value.get('execution_mode'),) if value.get('execution_mode') else (),
                 exclude=raw.get('exclude') or (), prefer=raw.get('prefer'),
                 robot_id=raw.get('robot_id') or value.get('robot_id'))
+            declared_robot = (catalog['components'][component].get('execution') or {}).get('robot_id')
+            target_robot = raw.get('robot_id') or value.get('robot_id')
+            if target_robot is None and declared_robot not in (None, ''):
+                raise FrameworkError('E_CFG_ROLE_UNRESOLVED',
+                                     '%s: component %s is bound to robot %s but the graph '
+                                     'declares no robot_id' % (where, component, declared_robot))
         else:
             _require(raw, 'component', str, where)
         params = raw.get('params', {})

@@ -23,7 +23,7 @@ def _run(args):
     if args.package_index:
         launch_summary = launch_mod.check_components(
             catalog, launch_mod.load_index(args.package_index))
-    graph = load_graph(args.graph)
+    graph = load_graph(args.graph, catalog)   # 带 catalog：role-only 实例在加载期解析
     report = graph_mod.check(graph, catalog)
     plan = render.render_plan(graph, catalog, report)
     safety_report = safety.check_plan(plan, catalog)

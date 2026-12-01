@@ -69,7 +69,9 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
     source = raw.get('localization', {}).get('source')
     selected_path = raw.get('localization', {}).get('graph') if source != 'carrier' else None
     selected_path = app_config._path(selected_path or raw.get('graph', ''), root)
-    graph = config.load_graph(selected_path)
+    # catalog 先加载：role-only 的图要在**加载期**解析组件（否则 role 无法变成组件）。
+    catalog = config.load_components(FRAMEWORK / 'fixtures' / 'manifests')
+    graph = config.load_graph(selected_path, catalog)
     if executable:
         resolved_context = execution.merge_context(raw, graph, real)
         execution.validate_app_request(raw, resolved_context, real, with_gazebo)
@@ -78,7 +80,6 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         if app_context and graph_context and app_context != graph_context:
             raise config.FrameworkError('E_EXEC_CONTEXT', 'app and graph disagree')
         resolved_context = app_context or graph_context
-    catalog = config.load_components(FRAMEWORK / 'fixtures' / 'manifests')
     origin = 'declared' if resolved_context else 'unclassified'
     if executable and resolved_context is None:
         # The narrow legacy fallback is simulation only, and only positively

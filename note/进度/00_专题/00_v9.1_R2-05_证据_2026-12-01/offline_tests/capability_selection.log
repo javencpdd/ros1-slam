@@ -28,8 +28,11 @@ test_no_shipped_graph_uses_navigation_executor_as_backend (test_capability_selec
 test_capability_declarations_are_kept (test_capability_selection.RoleGraphLoadingTests) ... ok
 test_role_only_instance_resolves_through_graph_loader (test_capability_selection.RoleGraphLoadingTests) ... ok
 test_role_only_without_catalog_is_refused (test_capability_selection.RoleGraphLoadingTests) ... ok
+test_loader_and_resolver_agree (test_capability_selection.RoleResolutionParityTests) ... ok
+test_plan_context_supplies_robot_and_mode (test_capability_selection.RoleResolutionParityTests) ... ok
+test_robot_bound_component_needs_declared_robot (test_capability_selection.RoleResolutionParityTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 0.226s
+Ran 22 tests in 0.277s
 
 OK

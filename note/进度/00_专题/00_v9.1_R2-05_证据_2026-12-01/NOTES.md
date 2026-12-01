@@ -64,6 +64,19 @@
 读数更新：`framework 469 OK`、`test_swap_sequence 7 OK`、`test_capability_selection 19 OK`；
 `live/swap_safety.json` 仍 PASS（`permit_outcome=refused:E_SAFETY_NO_PERMIT`、`permit_regranted=false`）。
 
+## 二之四、三轮正式 L1 与整改
+
+三轮（`workbuddy-l1-r205c` / `l1-sess-r205c`，被审 `2a61f174`）判 FAIL：
+
+| 项 | 问题 | 整改 |
+|---|---|---|
+| **P1** | role-only 只在函数层可达：`cli.py` / `app_runner_prepare.py` 调 `load_graph` 不传 catalog | 两处生产调用点补 catalog（`app_runner_prepare` 把清单加载提到图加载之前） |
+| P2 | `resolve_roles` 不读计划顶层 `execution_mode/robot_id` | 缺省从计划顶层取；补 3 例（上下文生效/绑定机器人必须声明/两条解析路径一致） |
+| P2 | 无上下文时 role-only 可选中 `robot_lite3`（graph.check 还通过） | `resolve_roles` 与 `load_graph` 双处**fail-closed**：计划/图未声明 `robot_id` 而候选绑定具体机器人 ⇒ `E_SELECT_ROBOT` / `E_CFG_ROLE_UNRESOLVED` |
+| P2 | `apply` 对畸形 record 丢 `E_SWAP_RECORD`；`apply_instance` 缺命令所有者守卫 | `apply` 先 `validate_record` 再守卫；`apply_instance` 补同一守卫（重叠路径保留其专用 `E_SWAP_OVERLAP`） |
+
+读数：`framework 472 OK`、`test_swap_sequence 7 OK`、`test_capability_selection 22 OK`；`live/swap_safety.json` PASS。
+
 ## 三、如实登记（未做/归他包）
 
 | 项 | 现状 | 归属 |

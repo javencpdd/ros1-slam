@@ -139,6 +139,13 @@ def resolve_roles(plan, catalog, execution_modes=(), robot_id=None):
     import execution as _execution
 
     resolved = _copy.deepcopy(plan)
+    # 上下文缺省从计划顶层取：图里写了 execution_mode/robot_id，解析时就必须用上，
+    # 否则同一个图换个入口就会选到 real_robot 组件（三轮 L1 的反例）。
+    if not execution_modes:
+        mode = resolved.get('execution_mode')
+        execution_modes = (mode,) if mode else ()
+    if robot_id is None:
+        robot_id = resolved.get('robot_id')
     changed = False
     for instance in resolved.get('instances', []):
         if instance.get('component'):
@@ -152,6 +159,14 @@ def resolve_roles(plan, catalog, execution_modes=(), robot_id=None):
             execution_modes=execution_modes or (), exclude=instance.get('exclude') or (),
             prefer=instance.get('prefer'), robot_id=instance.get('robot_id') or robot_id)
         component = catalog['components'][component_id]
+        declared_robot = (component.get('execution') or {}).get('robot_id')
+        target_robot = instance.get('robot_id') or robot_id
+        if target_robot is None and declared_robot not in (None, ''):
+            # 计划没声明机器人身份，而候选绑定具体机器人 ⇒ 不许替它默认。
+            raise FrameworkError('E_SELECT_ROBOT',
+                                 'instance %s: component %s is bound to robot %s but the plan '
+                                 'declares no robot_id' % (instance.get('id'), component_id,
+                                                           declared_robot))
         instance['component'] = component_id
         instance['launch'] = _copy.deepcopy(component['launch'])
         instance['component_sha256'] = _execution.component_digest(component)

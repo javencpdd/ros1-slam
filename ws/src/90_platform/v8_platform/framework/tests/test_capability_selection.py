@@ -294,5 +294,44 @@ class LocalOnlyAssemblyTests(unittest.TestCase):
         self.assertNotIn('global_planner', flat, '局部目标装配不应被迫带全局规划器')
 
 
+class RoleResolutionParityTests(unittest.TestCase):
+    """生产入口一致性：两条解析路径（load_graph / resolve_roles）必须给出同一组件。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = config.load_components(MANIFESTS)
+
+    def test_plan_context_supplies_robot_and_mode(self):
+        import runtime
+        plan = {'schema': 'assembly_plan/v2', 'name': 'ctx', 'execution_mode': 'simulation',
+                'robot_id': 'test_b', 'instances': [
+                    {'id': 'adapter', 'role': 'robot_adapter',
+                     'prefer': ['v8.fw.robot_test_b']}]}
+        resolved = runtime.resolve_roles(plan, self.catalog)
+        self.assertEqual(resolved['instances'][0]['component'], 'v8.fw.robot_test_b')
+
+    def test_robot_bound_component_needs_declared_robot(self):
+        import runtime
+        plan = {'schema': 'assembly_plan/v2', 'name': 'noctx',
+                'instances': [{'id': 'adapter', 'role': 'robot_adapter',
+                               'prefer': ['v8.fw.robot_lite3']}]}
+        with self.assertRaises(FrameworkError) as ctx:
+            runtime.resolve_roles(plan, self.catalog)
+        self.assertEqual(ctx.exception.code, 'E_SELECT_ROBOT')
+
+    def test_loader_and_resolver_agree(self):
+        import runtime
+        path = os.path.join(FRAMEWORK, 'fixtures', 'graphs', 'graph_global3d_topic.yaml')
+        graph = config.load_graph(path, self.catalog)
+        plan = {'schema': 'assembly_plan/v2', 'name': 'g',
+                'execution_mode': graph.get('execution_mode'),
+                'robot_id': graph.get('robot_id'),
+                'instances': [{'id': 'global', 'role': 'global_planner',
+                               'prefer': [graph['instances']['global']['component']]}]}
+        resolved = runtime.resolve_roles(plan, self.catalog)
+        self.assertEqual(resolved['instances'][0]['component'],
+                         graph['instances']['global']['component'])
+
+
 if __name__ == '__main__':
     unittest.main()
