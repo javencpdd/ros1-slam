@@ -209,6 +209,45 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         result['checks']['assembly_ready'] = assembly.ready()
         if not assembly.ready():
             raise RuntimeError('assembly not ready')
+        # ★生产换选触发点（可选）★：只有 app 显式声明 runtime_swap_topic 才订阅。
+        # 换选必须走 hotswap.apply(gate=...)：命令所有者无 gate 会被直接拒绝，
+        # 给了 gate 才进 Assembly.swap（撤许可→停稳→退净→新代次→重新申请）。
+        swap_topic = app.get('runtime_swap_topic', '')
+        if swap_topic:
+            import hotswap
+            from safety_bridge import RosSafetyGate
+            swap_status = rospy.Publisher(app.get('runtime_swap_status_topic',
+                                                  '/v8/runtime/swap_status'),
+                                          String, queue_size=4, latch=True)
+
+            def on_swap(message):
+                nonlocal assembly
+                try:
+                    request = json.loads(message.data)
+                    record = hotswap.validate_record(request['record'])
+                    plan_path = request['plan']
+                    if not os.path.isabs(plan_path):
+                        plan_path = str(Path(graph_path).parent / plan_path)
+                    new_plan = config.load_graph(plan_path, catalog)
+                    report = graph_mod.check(new_plan, catalog)
+                    if not report.get('ok'):
+                        raise config.FrameworkError('E_SWAP_PLAN', report.get('reason'))
+                    gate = RosSafetyGate(
+                        enable_service=app.get('safety_enable_service',
+                                               '/v8/safety_core/safety/enable'))
+                    record, new_assembly = hotswap.apply(
+                        assembly, catalog, record, new_plan, gate=gate)
+                    assembly = new_assembly
+                    swap_status.publish(String(data=json.dumps(
+                        {'ok': True, 'epoch': record.get('epoch'),
+                         'permit_regranted': record.get('postconditions', {}).get(
+                             'permit_regranted')})))
+                except Exception as error:            # noqa: BLE001
+                    swap_status.publish(String(data=json.dumps(
+                        {'ok': False, 'error': str(error)})))
+
+            rospy.Subscriber(swap_topic, String, on_swap, queue_size=2)
+            result['checks']['runtime_swap_topic'] = swap_topic
         if app.get('visualization', {}).get('markers', True):
             viz = subprocess.Popen(
                 ['rosrun', 'v8_platform', 'framework/nodes/nav3d_viz_node.py'],
