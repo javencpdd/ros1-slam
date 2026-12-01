@@ -25,8 +25,9 @@ def main():
     capabilities = rospy.get_param('~capabilities', ['planar_twist'])
     period_s = float(rospy.get_param('~period_s', 0.3))
 
-    state = {'active': False}
+    state = {'active': False, 'blocked': None}
     pub = rospy.Publisher(permit_topic, String, queue_size=5)
+    safety_status_topic = rospy.get_param('~safety_status_topic', '/v8/safety/status')
 
     def on_status(msg):
         try:
@@ -35,10 +36,24 @@ def main():
             return
         state['active'] = bool(payload.get('leg_active')) and not payload.get('outcome')
 
+    def on_safety(msg):
+        # ★许可申请者不是授权者★：Safety 一旦锁存故障/急停，本节点只做一件事——停手。
+        # 继续申请等于绕过 Safety 的显式授权与故障锁存。
+        text = msg.data or ''
+        head = text.split('|', 1)[0]
+        state['blocked'] = head if head in ('FAULT', 'ESTOP') else None
+        if 'latched' in text:
+            state['blocked'] = 'latched'
+
+    rospy.Subscriber(safety_status_topic, String, on_safety, queue_size=5)
+
     rospy.Subscriber(status_topic, String, on_status, queue_size=5)
     seq = 0
     rate = rospy.Rate(1.0 / max(0.05, period_s))
     while not rospy.is_shutdown():
+        if state['blocked']:
+            rate.sleep()
+            continue
         if state['active']:
             seq += 1
             pub.publish(String(data=json.dumps({

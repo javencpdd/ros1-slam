@@ -6,10 +6,21 @@ JSON 契约；R2-04 之后 BT 也不再写速度。于是"local → /cmd_vel"这
 
   Twist → 带身份/时戳/有效期的候选运动请求（**不是**运动命令）
 
-三条边界：
+四条边界：
   - 候选**不授权**：是否输出由 Safety 决定，本层只声明"我想怎么走"；
-  - 过期即零：源超时后继续发零候选，而不是停止发——停止发会让下游自行决定该干什么；
+  - **源时戳不重打**：`source_stamp` 永远是源数据真实到达时刻。源停了就让它变旧，
+    不靠刷新时戳"续命"——那等于把旧候选包装成新事实；
+  - **超时先降级再失效**：源超时先发有限次零候选（grace），随后**停发**并锁存
+    invalidated，直到源恢复；不允许用"永远发零"维持一条看起来健康的链路；
   - 身份齐全：request_id/执行代次/sender 一路带上，事后可回答"这条候选是谁、哪一代发的"。
+
+★本层的临时性（重要）★：裸 `Twist` 里没有任务身份、没有源时间戳、没有执行代次。
+本层能做的是"不回退"——缺的字段一律留空/取节点参数，绝不凭空编造：
+  - `mission_id`/`session_id`/`goal_seq` 只有在调用方显式给出时才会写，否则为 None；
+  - `request_id` 是本层自增序号，语义是"第几条候选"，**不是**任务 id；
+  - `source_stamp` 取入站时刻（`rospy.get_time()`），不是上游算出来的时刻。
+退出条件：局部规划器改为直接发布 `v9.motion_request/1`（携带真实 task/goal 身份与源时戳）
+后，本适配器退出；在此之前它只是把速度流接进安全域的最小桥。
 
 判据留在纯 Python（`MotionAdapterPolicy`），ROS 只做搬运，可单测。
 """
@@ -36,6 +47,11 @@ class MotionAdapterPolicy(object):
         self._twist = (0.0, 0.0, 0.0, 0.0)
         self._stamp = None
         self.last_reason = 'no_source'
+        # 源超时后的降级预算：先发 grace 帧零候选，然后停发（不让零候选冒充健康）
+        self.grace_frames = 3
+        self._grace_left = 0
+        self.invalidated = True
+        self._invalid = False   # 最近一帧源数据本身是否非法（值被降成零）
 
     # ---- 入站 ----
     def ingest(self, twist, now):
@@ -47,24 +63,39 @@ class MotionAdapterPolicy(object):
         except (TypeError, ValueError):
             self._twist = (0.0, 0.0, 0.0, 0.0)
             self._stamp = now
+            self._invalid = True
+            self._grace_left = self.grace_frames
+            self.invalidated = False
             self.last_reason = 'invalid_twist'
             return False
         self._twist = values
         self._stamp = now
+        self._invalid = False
         self.last_reason = 'fresh'
+        self._grace_left = self.grace_frames
+        self.invalidated = False
         return True
 
     # ---- 出站 ----
     def request(self, now):
-        """返回候选请求 dict；源过期时返回零候选（仍是一条合法请求）。"""
-        if self._stamp is None:
-            self.last_reason = 'no_source'
-            twist = (0.0, 0.0, 0.0, 0.0)
-        elif (now - self._stamp) > self.stale_s:
-            self.last_reason = 'stale'
-            twist = (0.0, 0.0, 0.0, 0.0)
-        else:
+        """返回候选请求 dict；**源失效且降级预算用尽时返回 None（停发）**。
+
+        返回 None 是刻意的：持续发零会让 Safety 与看门狗以为"上游还在，只是要求停车"，
+        而真实情况是"上游已经不在"。停发才能让下游的失联判据生效。
+        """
+        fresh = self._stamp is not None and (now - self._stamp) <= self.stale_s
+        if fresh:
             twist = self._twist
+            # 值非法要把原因带到出站侧：零候选和"上游要零速"必须能区分开。
+            self.last_reason = 'invalid_twist' if self._invalid else 'fresh'
+        else:
+            if self._grace_left <= 0:
+                self.last_reason = 'invalidated'
+                self.invalidated = True
+                return None
+            self._grace_left -= 1
+            self.last_reason = 'stale' if self._stamp is not None else 'no_source'
+            twist = (0.0, 0.0, 0.0, 0.0)
         self.seq += 1
         return {
             'type_id': TYPE_ID,
@@ -85,6 +116,7 @@ class MotionAdapterPolicy(object):
             'frame': self.frame,
             'kind': 'twist',
             'twist': {'x': twist[0], 'y': twist[1], 'z': twist[2], 'wz': twist[3]},
+            # ★真实源时刻，不重打★：源停了这条就自然过期；用 now 会让旧候选永远"新鲜"。
             'source_stamp': float(self._stamp if self._stamp is not None else now),
             'validity': {'ttl_s': max(0.001, min(5.0, self.ttl_s))},
             'stop_capability': 'process_group_signal',

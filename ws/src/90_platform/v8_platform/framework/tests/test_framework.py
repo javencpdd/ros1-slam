@@ -292,8 +292,10 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(mux['param_files'], ['config/cmd_vel_mux.yaml'])
         summary = launch_mod.check_components(
             catalog, launch_mod.load_index(INDEX))
+        # 52→55 / 43→46：R2-06 新增三个**真实的**组件（运动请求适配器、许可申请者、
+        # Safety 公共核心）。这是清单增长，不是判据放宽。
         self.assertEqual((summary['components'], summary['real'], summary['test_double']),
-                         (52, 43, 9))
+                         (55, 46, 9))
 
     def test_faster_lio_sim_and_real_configs_do_not_cross_load(self):
         catalog = config.load_components(MANIFESTS)
@@ -492,7 +494,7 @@ class FrameworkTests(unittest.TestCase):
                                       '--package-index', str(INDEX)]), 0)
         payload = json.loads(json_out.getvalue())
         self.assertTrue(payload['ok'])
-        self.assertEqual(payload['launch']['real'], 43)
+        self.assertEqual(payload['launch']['real'], 46)   # 含 R2-06 新增三个真实组件
         with tempfile.TemporaryDirectory() as directory:
             plan_path = Path(directory) / 'plan.json'
             launch_path = Path(directory) / 'graph.launch'

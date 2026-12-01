@@ -13,7 +13,9 @@
   },
   "ownership": {
     "tf_edges": [],
-    "command_topics": [],
+    "command_topics": [
+      "/cmd_vel"
+    ],
     "namespace": "/",
     "stop": "process_group_signal"
   },
@@ -39,7 +41,8 @@
       {
         "name": "cmd",
         "type": "geometry_msgs/Twist",
-        "topic": "/cmd_vel"
+        "topic": "/cmd_vel",
+        "command_topic": "/cmd_vel"
       },
       {
         "name": "status",

@@ -32,12 +32,28 @@ def _reaches_owner(edges, endpoint, owner):
     return False
 
 
+def _effective_command(instance, port):
+    """实例真正写到哪个话题：`output_topic` 参数覆盖清单里的静态声明。
+
+    为什么必须看实例参数：同一个复用器组件，在旧图里直接写 `/cmd_vel`，在 EST 图里
+    只写安全前的候选流。按清单静态声明算，就会同时数出"两个写者"——而那个冲突
+    在计划里并不存在。判据要落在**计划实际接的线**上，而不是组件可能怎么写。
+    """
+    declared = port.get('command_topic')
+    if not declared:
+        return None
+    override = (instance.get('params') or {}).get('output_topic')
+    if isinstance(override, str) and override.startswith('/'):
+        return override
+    return declared
+
+
 def check_plan(plan, catalog):
     instances = {item['id']: item for item in plan['instances']}
     owners = []
     for iid, instance in instances.items():
         for port in _component(catalog, instance)['outputs']:
-            if port.get('command_topic') == '/cmd_vel':
+            if _effective_command(instance, port) == '/cmd_vel':
                 owners.append(iid)
     if len(owners) > 1:
         raise FrameworkError('E_SAFETY_ARBITER',
@@ -49,7 +65,7 @@ def check_plan(plan, catalog):
     advice = []
     for iid, instance in instances.items():
         for port in _component(catalog, instance)['outputs']:
-            topic = port.get('command_topic')
+            topic = _effective_command(instance, port)
             if not topic or topic == '/cmd_vel':
                 continue
             endpoint = '%s.%s' % (iid, port['name'])

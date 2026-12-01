@@ -1,0 +1,28 @@
+{
+  "active_before_swap": true,
+  "generation_after": 1,
+  "generation_before": 0,
+  "generation_moved_forward": true,
+  "new_ready": true,
+  "permit_outcome": "granted",
+  "permit_regranted": true,
+  "reason": "safety revoke/stop/generation/permit sequence holds",
+  "resumed_tasks": [],
+  "safety_status_tail": [
+    "READY|gen=1|enable_ok",
+    "READY|gen=1|hold:E_SAFETY_NO_PERMIT",
+    "ACTIVE|gen=1|permit_granted",
+    "ACTIVE|gen=1|hold:E_SAFETY_SOURCE_STALE"
+  ],
+  "single_writer_peak": 1,
+  "step_order": [
+    "precheck",
+    "revoke",
+    "wait_stopped",
+    "drain",
+    "bump",
+    "start",
+    "permit"
+  ],
+  "verdict": "PASS"
+}

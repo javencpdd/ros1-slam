@@ -19,6 +19,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import rospy  # noqa: E402
+from std_srvs.srv import Trigger, TriggerResponse  # noqa: E402
 from geometry_msgs.msg import Twist  # noqa: E402
 from std_msgs.msg import Float32, String  # noqa: E402
 
@@ -110,6 +111,11 @@ class SafetyCoreNode:
             ok, code = self.core.enable()
             if not ok:
                 rospy.logwarn('[safety] enable refused: %s' % code)
+        # ★运行期使能服务（R2-06）★：HOLD 只能被显式 enable 解除，而换选/故障恢复
+        # 不可能每次都重启安全链。没有这个入口，"换选后重新授权"就是死路
+        # （实测：换选后 permit 恒被拒 E_SAFETY_NO_PERMIT）。
+        # 只做使能，不授予许可、不产生运动；故障/急停锁存由 core.enable() 自己拒。
+        self._enable_srv = rospy.Service('~enable', Trigger, self.on_enable)
         self.stops = StopController(self.core)
         self.arbiter = arbiter_mod.Arbiter(parse_sources(rospy.get_param('~sources', DEFAULT_SOURCES)),
                                            expected_frame=self.frame,
@@ -394,6 +400,16 @@ class SafetyCoreNode:
         if reason != self.last_status:
             self.status(reason)
             self.last_status = reason
+
+    def on_enable(self, _request):
+        with self.lock:
+            ok, code = self.core.enable()
+            self.status('enable_ok' if ok else 'enable_refused:%s' % code)
+        if ok:
+            rospy.loginfo('[safety] enabled by service; state=%s', self.core.state.value)
+        else:
+            rospy.logwarn('[safety] enable refused by service: %s', code)
+        return TriggerResponse(success=ok, message=code)
 
     def status(self, text):
         # 诊断性状态也会走这里：清空记账，让下一拍把权威 hold 原因写回去。

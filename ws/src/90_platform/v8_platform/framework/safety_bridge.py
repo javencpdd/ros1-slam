@@ -30,7 +30,7 @@ class RosSafetyGate(object):
     def __init__(self, stop_topic='/v8/safety/stop', status_topic='/v8/safety/status',
                  permit_topic='/v8/safety/permit_request', sources=('navigation',),
                  capabilities=('planar_twist',), stop_seq_start=900000, permit_seq_start=1,
-                 timeout_s=5.0):
+                 timeout_s=5.0, enable_service='/safety_core/enable'):
         import rospy
         from std_msgs.msg import String
 
@@ -44,6 +44,7 @@ class RosSafetyGate(object):
         self.stop_seq = int(stop_seq_start)
         self.permit_seq = int(permit_seq_start)
         self.timeout_s = float(timeout_s)
+        self.enable_service = enable_service
         self.history = []
 
     # ---- 状态面 ----
@@ -99,7 +100,33 @@ class RosSafetyGate(object):
             raise FrameworkError('E_SWAP_GENERATION', 'safety status has no gen: %s' % text)
         return generation
 
-    def request_permit(self, generation):
+    def enable(self):
+        """调用 Safety 的运行期 enable 服务（HOLD 只能被显式使能解除）。
+
+        这不是"申请许可"：使能只把状态从 HOLD 推到 READY，是否给许可仍由 Safety 判。
+        """
+        from std_srvs.srv import Trigger
+
+        try:
+            self._rospy.wait_for_service(self.enable_service, timeout=self.timeout_s)
+            proxy = self._rospy.ServiceProxy(self.enable_service, Trigger)
+            response = proxy()
+            return {'ok': bool(response.success), 'message': response.message}
+        except Exception as error:                       # noqa: BLE001 - 服务缺失属可记录状态
+            return {'ok': False, 'message': 'enable_unavailable: %s' % error}
+
+    def request_permit(self, generation, retry_after_enable=True):
+        outcome = self._request_permit_once(generation)
+        if (not outcome.get('granted') and retry_after_enable
+                and str(outcome.get('code')) == 'E_SAFETY_NO_PERMIT'):
+            enabled = self.enable()
+            outcome['enable'] = enabled
+            if enabled.get('ok'):
+                outcome = self._request_permit_once(generation)
+                outcome['enable'] = enabled
+        return outcome
+
+    def _request_permit_once(self, generation):
         self.permit_seq += 1
         self._pub_permit.publish(self._rospy_message('v9.permit_request/1', {
             'seq': self.permit_seq, 'sources': self.sources,

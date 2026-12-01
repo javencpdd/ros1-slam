@@ -44,6 +44,17 @@ def main():
     rate = rospy.Rate(rate_hz)
     while not rospy.is_shutdown():
         payload = policy.request(rospy.get_time())
+        if payload is None:
+            # 源失效且降级用尽：停发，让下游按"没有候选/失联"处理，而不是被零候选骗着。
+            if policy.last_reason == 'invalidated' and not getattr(policy, '_warned', False):
+                rospy.logwarn('[candidate] source invalidated (stale>=%.2fs): stop publishing',
+                              policy.stale_s)
+                policy._warned = True
+            rate.sleep()
+            continue
+        if getattr(policy, '_warned', False) and policy.last_reason == 'fresh':
+            rospy.loginfo('[candidate] source recovered')
+            policy._warned = False
         pub.publish(String(data=json.dumps(payload, sort_keys=True, allow_nan=False)))
         rate.sleep()
 
