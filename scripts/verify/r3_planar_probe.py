@@ -21,6 +21,7 @@ FRAME = 'r3_map'
 BASE_FRAME = 'r3_map_probe'
 MAP_TOPIC = '/r3_planar/map'
 RESOLUTION = 0.2
+SCAN_TOPIC = '/r3_planar/scan'
 
 
 def grid(closed=False):
@@ -65,6 +66,32 @@ def coordinates(path):
             for item in path.poses]
 
 
+def publish_scan(scan_pub, x, y, frame=FRAME, stamp=None, persist_s=0.0):
+    """在 (x,y) 打一个动态障碍；传感器在原点、朝向该点。"""
+    from sensor_msgs.msg import LaserScan
+    theta = math.atan2(y, x)
+    message = LaserScan()
+    message.header.frame_id = frame
+    message.header.stamp = stamp if stamp is not None else rospy.Time.now()
+    message.angle_min = theta - 0.05
+    message.angle_max = theta + 0.05
+    message.angle_increment = 0.1
+    message.range_min = 0.05
+    message.range_max = 20.0
+    message.ranges = [math.hypot(x, y)]
+    scan_pub.publish(message)
+    if persist_s:
+        deadline = time.monotonic() + persist_s
+        while time.monotonic() < deadline and not rospy.is_shutdown():
+            message.header.stamp = rospy.Time.now()
+            scan_pub.publish(message)
+            rospy.sleep(0.2)
+
+
+def near(point, x, y, tol=0.45):
+    return abs(point[0] - x) <= tol and abs(point[1] - y) <= tol
+
+
 def probe(binary, name, plugin, map_pub):
     namespace = '/' + name
     rospy.set_param(namespace + '/plugin', plugin)
@@ -74,8 +101,17 @@ def probe(binary, name, plugin, map_pub):
         'transform_tolerance': 1.0, 'track_unknown_space': True,
         'rolling_window': False, 'robot_radius': 0.08,
         'plugins': [{'name': 'static', 'type': 'costmap_2d::StaticLayer'},
+                    {'name': 'obstacle', 'type': 'costmap_2d::ObstacleLayer'},
                     {'name': 'inflation', 'type': 'costmap_2d::InflationLayer'}],
         'static': {'map_topic': MAP_TOPIC, 'first_map_only': False},
+        'obstacle': {'observation_sources': 'scan',
+                     'scan': {'topic': SCAN_TOPIC, 'data_type': 'LaserScan',
+                              'marking': True, 'clearing': True,
+                              'max_obstacle_height': 2.0,
+                              # 不因"没发数据"判 not current；标记保留到下一次
+                              # 合法 clearing 观测——断流不得被解释成空闲。
+                              'expected_update_rate': 0.0,
+                              'observation_persistence': 0.0}},
         'inflation': {'inflation_radius': 0.30, 'cost_scaling_factor': 5.0},
     })
     map_pub.publish(grid())
@@ -101,6 +137,54 @@ def probe(binary, name, plugin, map_pub):
         assert not make_plan(start, goal, 0.1).plan.poses
         negatives = ['nonplanar', 'wrong_frame', 'occupied_goal', 'unknown_goal',
                      'unsupported_tolerance', 'static_map_replaced_closed']
+        # ---- 动态观测时效（2.4 / D 项）----
+        dynamic = {}
+        try:
+            from sensor_msgs.msg import LaserScan
+            scan_pub = rospy.Publisher(SCAN_TOPIC, LaserScan, queue_size=1)
+            rospy.sleep(0.5)
+            # 1) 合法动态障碍被 Costmap 消费：路径不得再穿过 (2.3,0.7)
+            publish_scan(scan_pub, 2.3, 0.7, persist_s=1.5)
+            rospy.sleep(0.6)
+            blocked = coordinates(wait_for_reply(make_plan, start, goal, process,
+                                                 lambda item: bool(item.poses)))
+            dynamic['obstacle_cleared_path'] = not any(near(p, 2.3, 0.7, 0.18)
+                                                       for p in blocked)
+            # 2) 断流不清空：停发后 marking 必须保留，不得解释成"空闲"
+            rospy.sleep(1.5)
+            after = coordinates(wait_for_reply(make_plan, start, goal, process,
+                                               lambda item: bool(item.poses)))
+            dynamic['stream_loss_keeps_marking'] = not any(near(p, 2.3, 0.7, 0.18)
+                                                           for p in after)
+            # 3) 错 frame 观测被丢弃：不得把障碍标进去
+            publish_scan(scan_pub, 1.6, 2.6, frame='foreign_frame', persist_s=1.0)
+            rospy.sleep(0.6)
+            foreign = coordinates(wait_for_reply(make_plan, start, goal, process,
+                                                 lambda item: bool(item.poses)))
+            # 判据用"与基线路径一致"：错 frame 观测若被接受，路径会被推离基线，
+            # 而不是看某个点是否被经过（正常绕行路径本就经过地图中部）。
+            dynamic['wrong_frame_scan_ignored'] = (
+                len(foreign) == len(blocked)
+                and all(math.dist(a, b) < 0.05 for a, b in zip(foreign, blocked)))
+            # 4) 未来时间戳观测：不得当成有效观测标进 Costmap
+            publish_scan(scan_pub, 1.2, 1.2, persist_s=0.0,
+                         stamp=rospy.Time.now() + rospy.Duration(10.0))
+            rospy.sleep(0.6)
+            future = coordinates(wait_for_reply(make_plan, start, goal, process,
+                                                lambda item: bool(item.poses)))
+            dynamic['future_stamp_ignored'] = (
+                len(future) == len(blocked)
+                and all(math.dist(a, b) < 0.05 for a, b in zip(future, blocked)))
+            if dynamic['future_stamp_ignored']:
+                negatives.append('future_stamp_ignored')
+            if dynamic['obstacle_cleared_path']:
+                negatives.append('dynamic_obstacle_rerouted')
+            if dynamic['stream_loss_keeps_marking']:
+                negatives.append('stream_loss_keeps_marking')
+            if dynamic['wrong_frame_scan_ignored']:
+                negatives.append('wrong_frame_scan_ignored')
+        except Exception as error:  # 记录而非崩溃：动态层不可用时如实标红
+            dynamic['error'] = str(error)[:120]
         if plugin == 'navfn/NavfnROS':
             inflation = Client(namespace + '/global_costmap/inflation', timeout=3)
             try:
@@ -116,7 +200,8 @@ def probe(binary, name, plugin, map_pub):
         map_pub.publish(grid())
         restored = wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
         result = {'plugin': plugin, 'service': service, 'frame': plan.header.frame_id,
-                  'path': points, 'reopened_path': coordinates(restored), 'negatives': negatives}
+                  'path': points, 'reopened_path': coordinates(restored),
+                  'negatives': negatives, 'dynamic': dynamic}
     finally:
         if process.poll() is None:
             process.send_signal(signal.SIGINT)

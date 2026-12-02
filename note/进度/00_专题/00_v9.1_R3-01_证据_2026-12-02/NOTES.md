@@ -176,3 +176,16 @@
 4. 记录：容器整体 catkin 未纳入该包（重名/扫描路径），属**构建债**，正式镜像应把包放进被扫描的单一位置并纳入白名单。
 
 **2.4 仍未做**：Costmap 动态层真实观测时效（地图/观测时间一致、过期清除、断流不清空、错 frame/未来戳拒绝）——留待下一轮。
+
+## 12. 2.4 Costmap 动态观测时效（`planar_dynamic.txt`）
+
+探针增 ObstacleLayer（`observation_sources=scan`，`expected_update_rate=0`、`observation_persistence=0`：缺数据不判 not current，标记保留到合法 clearing），两插件各 4 项：
+
+| 用例 | GlobalPlanner | Navfn |
+|---|---|---|
+| 动态障碍被消费（路径绕开 (2.3,0.7)） | True | True |
+| 断流后标记保留（不解释为空闲） | True | True |
+| 错 frame 观测被忽略（路径与基线一致） | True | True |
+| 未来戳观测被忽略（路径与基线一致） | True | True |
+
+`exit_code=0`（两插件）。**边界**：这是"2D 宿主的 Costmap 动态层语义"验证，不等于感知侧 TTL 与真机观测；后者由 R3-03 的 `active_obstacles` 与 R3-02 承接。
