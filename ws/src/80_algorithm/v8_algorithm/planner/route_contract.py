@@ -171,13 +171,14 @@ class StreamCursor:
         self.last_observed_at = None
         self.invalidated = False
 
-    def _observe(self, now, execution_generation):
+    def _observe(self, now, execution_generation, active_request_id):
         if self.invalidated:
             raise RouteError('E_STREAM_TERMINAL', 'consumer invalidated this stream')
         if (not _integer(execution_generation)
-                or execution_generation != self.identity['execution_generation']):
+                or execution_generation != self.identity['execution_generation']
+                or active_request_id != self.identity['request_id']):
             self.invalidated = True
-            raise RouteError('E_STREAM_IDENTITY', 'the execution generation changed')
+            raise RouteError('E_STREAM_IDENTITY', 'the active request or execution generation changed')
         if not _number(now) or now < 0:
             raise RouteError('E_STREAM_CLOCK', 'observation time must be finite')
         if self.last_observed_at is not None and now < self.last_observed_at:
@@ -185,8 +186,8 @@ class StreamCursor:
             raise RouteError('E_STREAM_CLOCK', 'observation clock went backwards')
         self.last_observed_at = now
 
-    def accept(self, value, now, *, execution_generation):
-        self._observe(now, execution_generation)
+    def accept(self, value, now, *, execution_generation, active_request_id):
+        self._observe(now, execution_generation, active_request_id)
         _require(value, ('type_id', 'schema_version', 'identity', 'stream_id', 'frame',
                          'source', 'seq', 'base_revision', 'revision',
                          'validity', 'end_state', 'reason', 'waypoints'))
@@ -243,9 +244,9 @@ class StreamCursor:
         self.last = copy.deepcopy(value)
         return state
 
-    def is_usable(self, now, *, execution_generation):
+    def is_usable(self, now, *, execution_generation, active_request_id):
         try:
-            self._observe(now, execution_generation)
+            self._observe(now, execution_generation, active_request_id)
         except RouteError:
             return False
         return (self.last is not None and self.last['end_state'] == 'running'

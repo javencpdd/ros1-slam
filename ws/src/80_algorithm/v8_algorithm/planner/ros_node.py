@@ -88,6 +88,8 @@ def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
         check_deadline()
     result = plan_route(request, cancelled if deadline is not None else cancel)
     out = route_contract.support_reference(result, mapping, identity, revision)
+    if cancel is not None and cancel():
+        raise support_planner.PlannerError('E_PLAN_CANCELLED', 'request cancelled before route publication')
     if deadline is not None:
         check_deadline()
         out['validity'] = {'valid_from': observed_at, 'valid_until': deadline}

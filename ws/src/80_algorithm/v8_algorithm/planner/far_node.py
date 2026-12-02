@@ -363,6 +363,9 @@ class AdapterState:
         self.reference_frame = None
         self.reference_last = None
         self.reference_result_gen = None
+        self.reference_pending_end = None
+        self.reference_observed_at = None
+        self.reference_clock_invalid = False
 
     # ---- 生命周期 ----
     def next_cancel_seq(self):
@@ -520,6 +523,14 @@ class AdapterState:
                     return 'same' if reference == self.reference_identity else 'ignored'
                 # A native execution rebind must invalidate the old backend request.
                 transition = 'new_reference'
+        if (reference is not None and self.reference_identity is not None
+                and reference['request_id'] == self.reference_identity['request_id']):
+            return 'ignored'
+        previous = self.reference_last
+        if (previous is not None and previous['end_state'] == 'running'
+                and self._observe_reference_clock(now)):
+            self.reference_pending_end = self._reference_sample(
+                'aborted', 'E_FAR_REFERENCE_REPLACED', [], now, now + RESULT_MAX_AGE_S)
         self.mission = {'mission_id': mission,
                         'path_revision': 0,
                         'waypoint_index': 0,
@@ -532,6 +543,8 @@ class AdapterState:
         self.reference_frame = reference_frame
         self.reference_last = None
         self.reference_result_gen = None
+        self.reference_observed_at = None
+        self.reference_clock_invalid = False
         # ★换任务必须清空上一任务的结果缓存与代次★：新任务的 gen 从 1 开始，
         # 若沿用上一任务的大 gen，"代次不递增"会把新任务的第一条合法结果整段拒掉。
         self.cache_request_id = ''
@@ -751,7 +764,8 @@ class AdapterState:
         now = 0.0 if now is None else float(now)
         identity = self.reference_identity
         if identity is not None:
-            if (identity['execution_generation'] != self.mission['execution_generation']
+            if (not self._observe_reference_clock(now)
+                    or identity['execution_generation'] != self.mission['execution_generation']
                     or type(result_gen) is not int or result_gen <= 0
                     or produced_at is None or not math.isfinite(produced_at)
                     or not identity['created_at'] <= produced_at <= now):
@@ -781,12 +795,42 @@ class AdapterState:
                                                      far_reach=self.far_reach,
                                                      path_z_mode=self.path_z_mode), payload
 
+    def _observe_reference_clock(self, now):
+        if (self.reference_clock_invalid or not math.isfinite(now)
+                or (self.reference_observed_at is not None and now < self.reference_observed_at)):
+            self.reference_clock_invalid = True
+            return False
+        self.reference_observed_at = now
+        return True
+
+    def _reference_sample(self, state, reason, points, start, stop):
+        previous = self.reference_last
+        base = previous['revision'] if previous else 0
+        change = state == 'running' and (previous is None or points != previous['waypoints'])
+        return {
+            'type_id': 'v9.waypoint_stream/1', 'schema_version': 1,
+            'identity': copy.deepcopy(self.reference_identity), 'stream_id': self.request_id,
+            'frame': self.reference_frame, 'source': 'far',
+            'seq': previous['seq'] + 1 if previous else 1,
+            'base_revision': base, 'revision': base + int(change),
+            'validity': {'valid_from': start, 'valid_until': stop},
+            'waypoints': points, 'end_state': state, 'reason': reason,
+        }
+
     def waypoint_reference(self, frame, now):
         """Emit a rolling planning reference from the existing gated FAR result cache."""
+        pending = self.reference_pending_end
+        if pending is not None and pending['frame'] == frame:
+            validity = pending['validity']
+            if validity['valid_from'] <= now < validity['valid_until']:
+                self.reference_pending_end = None
+                return pending
+            if now >= validity['valid_until']:
+                self.reference_pending_end = None
         identity = self.reference_identity
         previous = self.reference_last
         if (identity is None or self.path_z is not None or not self.request_id
-                or self.reference_frame != frame or not math.isfinite(now)
+                or self.reference_frame != frame or not self._observe_reference_clock(now)
                 or now < identity['created_at']
                 or (previous is not None and previous['end_state'] != 'running')):
             return None
@@ -821,16 +865,7 @@ class AdapterState:
         if previous is not None and start < previous['validity']['valid_from']:
             return None
         points = [{'xyz': waypoint}] if waypoint is not None else []
-        base = previous['revision'] if previous else 0
-        revision = base + int(state == 'running' and (previous is None or points != previous['waypoints']))
-        value = {
-            'type_id': 'v9.waypoint_stream/1', 'schema_version': 1,
-            'identity': copy.deepcopy(identity), 'stream_id': self.request_id,
-            'frame': frame, 'source': 'far', 'seq': previous['seq'] + 1 if previous else 1,
-            'base_revision': base, 'revision': revision,
-            'validity': {'valid_from': start, 'valid_until': stop},
-            'waypoints': points, 'end_state': state, 'reason': reason,
-        }
+        value = self._reference_sample(state, reason, points, start, stop)
         self.reference_last = copy.deepcopy(value)
         self.reference_result_gen = self.cache_result_gen
         return value

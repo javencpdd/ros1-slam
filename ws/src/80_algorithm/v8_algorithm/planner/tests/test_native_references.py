@@ -70,6 +70,14 @@ class SupportReferenceTest(unittest.TestCase):
                     ros_node.plan_reference(self.request, identity('path'), clock=lambda: next(source))
                 self.assertEqual(expired.exception.code, 'E_REFERENCE_EXPIRED')
 
+    def test_late_cancel_at_completion_boundary(self):
+        from unittest.mock import patch
+        with patch.object(ros_node, 'plan_route', return_value={'path': [(0, 0, 0, 'm0')]}):
+            with self.assertRaises(ros_node.support_planner.PlannerError) as cancelled:
+                ros_node.plan_reference(self.request, identity('path'), cancel=lambda: True,
+                                        clock=lambda: 10.5)
+        self.assertEqual(cancelled.exception.code, 'E_PLAN_CANCELLED')
+
     def test_refuses_conflicting_transition_kinds(self):
         low = next(surface for surface in self.request['map']['surfaces']
                    if surface['surface_id'] == 'm1')
@@ -96,7 +104,7 @@ class FarReferenceTest(unittest.TestCase):
         self.cursor = contract.StreamCursor(self.identity, self.request_id, 'map')
 
     def accept(self, value, moment):
-        return self.cursor.accept(value, moment, execution_generation=5)
+        return self.cursor.accept(value, moment, execution_generation=5, active_request_id='request-9')
 
     def result(self, seq, waypoint, moment):
         self.adapter.on_waypoint(self.pose, waypoint, request_id=self.request_id,
@@ -133,7 +141,7 @@ class FarReferenceTest(unittest.TestCase):
         with self.assertRaises(contract.RouteError) as conflict:
             self.accept(tampered, 10.6)
         self.assertEqual(conflict.exception.code, 'E_STREAM_SEQUENCE')
-        self.assertFalse(self.cursor.is_usable(11.5, execution_generation=5))
+        self.assertFalse(self.cursor.is_usable(11.5, execution_generation=5, active_request_id='request-9'))
         self.adapter.revoke(reason='operator_cancel')
         cancelled = self.adapter.waypoint_reference('map', 11.6)
         self.assertEqual(self.accept(cancelled, 11.6), 'aborted')
@@ -172,8 +180,8 @@ class FarReferenceTest(unittest.TestCase):
     def test_clock_rollback_cannot_restore_an_expired_reference(self):
         first = self.result(1, (1., 1., .22), 10.5)
         self.accept(first, 10.5)
-        self.assertFalse(self.cursor.is_usable(11.5, execution_generation=5))
-        self.assertFalse(self.cursor.is_usable(10.6, execution_generation=5))
+        self.assertFalse(self.cursor.is_usable(11.5, execution_generation=5, active_request_id='request-9'))
+        self.assertFalse(self.cursor.is_usable(10.6, execution_generation=5, active_request_id='request-9'))
         with self.assertRaises(contract.RouteError):
             self.accept(first, 10.6)
 
@@ -190,7 +198,7 @@ class FarReferenceTest(unittest.TestCase):
         self.accept(first, 10.5)
         changed = {'mission_id': 7, 'execution_generation': 6, 'frame': 'map'}
         self.assertEqual(self.adapter.on_task_identity(changed, now=10.6), 'same')
-        self.assertFalse(self.cursor.is_usable(10.6, execution_generation=6))
+        self.assertFalse(self.cursor.is_usable(10.6, execution_generation=6, active_request_id='request-10'))
         self.assertIsNone(self.adapter.refresh_frame(self.pose, now=10.6))
         ended = self.adapter.waypoint_reference('map', 10.6)
         self.assertEqual(ended['end_state'], 'aborted')
@@ -206,6 +214,27 @@ class FarReferenceTest(unittest.TestCase):
         new_frame = self.result(1, (1., 1., .57), 11.3)
         self.assertEqual(new_frame['identity']['execution_generation'], 6)
         self.assertEqual(new_frame['seq'], 1)
+
+    def test_producer_wont_reuse_clock_after_rollback(self):
+        self.assertIsNotNone(self.result(1, (1., 1., .22), 10.5))
+        self.assertIsNone(self.adapter.waypoint_reference('map', 11.0))
+        self.assertIsNone(self.result(2, (1., 1., .51), 10.6))
+        self.assertIsNone(self.result(3, (1., 1., .51), 11.1))
+
+    def test_direct_replacement_keeps_old_terminal_and_invalidates_consumer(self):
+        frame = self.result(1, (1., 1., .22), 10.5)
+        self.assertEqual(self.accept(frame, 10.5), 'running')
+        changed = {'mission_id': 8, 'execution_generation': 5, 'frame': 'map',
+                   'reference_identity': dict(self.identity, mission_id='8')}
+        self.assertEqual(self.adapter.on_task_identity(changed, now=10.6), 'ignored')
+        changed['reference_identity']['request_id'] = 'request-10'
+        self.assertEqual(self.adapter.on_task_identity(changed, now=10.6), 'new')
+        old = self.adapter.waypoint_reference('map', 10.6)
+        self.assertEqual(old['stream_id'], self.request_id)
+        self.assertEqual(old['end_state'], 'aborted')
+        self.assertEqual(old['reason'], 'E_FAR_REFERENCE_REPLACED')
+        self.assertFalse(self.cursor.is_usable(10.6, execution_generation=5, active_request_id='request-10'))
+        self.assertIsNone(self.adapter.waypoint_reference('map', 10.7))
 
 
 if __name__ == '__main__':
