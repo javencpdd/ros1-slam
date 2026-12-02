@@ -110,3 +110,16 @@
 **能力登记**：`manifest.v3.json` 增可选 `capability.goal_layer_selection`；`global_far=false`、`global3d=true`；composer 增 `--require-goal-layer`，缺能力即 `E_COMP_GOAL_LAYER`（正反控 2 例，composer 19 OK）。
 
 **构建债**：容器 `devel` 的 `navigation_interfaces` 是 pip 安装副本，本轮用源码覆盖同步；正式镜像重建时须 `pip install`（已记入技术债）。
+
+## 8. `goal_layer_tol_m=0.10` 的边界（专项审查）
+
+| 项 | 结论 |
+|---|---|
+| 物理意义 | 请求目标高度与 FAR 实际航点高度的差，用来判"航点是否落在目标层附近" |
+| 数值依据 | 与规划器 `E_PLAN_GOAL_INVALID` 的支撑吸附窗（"within 0.10 m"）一致，不是新造阈值 |
+| 使用位置 | **仅** `status.goal_layer_matched` 的报告字段；不参与路径生成、不参与 `path_z`、不参与支撑关联、不参与碰撞/净空、不参与到达判据（0.25 m） |
+| 是否放行依据 | **不是**。Mission 是否成功仍由原 `arrived`/`E_LOCAL_TASK_COMPLETE`/Safety 状态决定 |
+| 权限边界 | 不得被用作验收放行阈值；若未来要把它升级为验收判据，须走 L2 专项裁决 |
+| 关联容差 | 与 `support_assoc_tol_m=1e-6`、`min_clearance_m` 无关，未做任何放宽 |
+
+**结论**：该参数是"如实报告"通道，不改变任何冻结判据；`require_goal_layer` 的能力拒绝由 Assembly 承担。
