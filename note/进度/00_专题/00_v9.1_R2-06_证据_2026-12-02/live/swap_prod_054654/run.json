@@ -1,0 +1,84 @@
+{
+ "ok": true,
+ "steps": [],
+ "reason": null,
+ "generation_before": 4,
+ "pose_before": [
+  4.0057593269308,
+  2.4433868913831853,
+  0.006957490913848438
+ ],
+ "generation_after": 5,
+ "permit_regranted": true,
+ "postconditions": {
+  "steps": [
+   {
+    "step": "precheck",
+    "ok": true,
+    "state": "ACTIVE",
+    "generation": 4
+   },
+   {
+    "step": "revoke",
+    "ok": true,
+    "generation": 4,
+    "ack": {
+     "stop_seq": 1796190427759,
+     "old_generation": 4,
+     "revoked_at": 228691.914888548
+    }
+   },
+   {
+    "step": "wait_stopped",
+    "ok": true,
+    "ack": {
+     "stop_seq": 1796190427759,
+     "old_generation": 4,
+     "revoked_at": 228691.914888548
+    }
+   },
+   {
+    "step": "drain",
+    "ok": true,
+    "instances": 12
+   },
+   {
+    "step": "bump",
+    "ok": true,
+    "generation": 5
+   },
+   {
+    "step": "start",
+    "ok": true,
+    "instances": 12
+   },
+   {
+    "step": "permit",
+    "ok": true,
+    "generation": 5,
+    "permit": {
+     "permit_seq": 2,
+     "generation": 5,
+     "granted": true
+    },
+    "granted": true
+   }
+  ],
+  "new_ready": true,
+  "single_command_writer": true,
+  "old_stopped": true,
+  "generation": 5,
+  "generation_policy": "monotonic_no_rollback",
+  "permit_outcome": "granted",
+  "permit_regranted": true,
+  "resumed_tasks": []
+ },
+ "moved_after_swap": true,
+ "pose_after": [
+  4.062390750812695,
+  2.4376401267725543,
+  0.004240123427832684
+ ],
+ "moved_m_after": 0.057,
+ "safety_after": "ACTIVE|gen=5|track:navigation"
+}

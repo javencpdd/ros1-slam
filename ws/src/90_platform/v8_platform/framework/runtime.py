@@ -269,14 +269,11 @@ class Assembly:
         # ★Safety 不能在可换选集合里★：整装配换选会把它一起停掉，
         # 新实例代次从 0 起，撤权/换代次/重新授权全失去连续权威。
         # 必须先把它移出换选集合（常驻进程/外部监督），否则明确拒绝。
-        embedded = []
-        for item in self.plan.get('instances', []):
-            component_id = item.get('component')
-            roles = (catalog.get('components', {}).get(component_id, {}) or {}).get('roles', [])
-            # 只看真正的仲裁器：`safety_candidate_adapter` 名字带 safety 但属于 body，
-            # 用子串会把外部 Safety 架构误判成“Safety 在装配内”。
-            if item.get('id') == 'safety' or 'safety_arbiter' in roles:
-                embedded.append(item.get('id'))
+        # ★只认 Safety 核心本体★：`cmd3d_mux` 等也声明 safety_arbiter，
+        # `safety_candidate_adapter` 名字也带 safety，按角色/子串都会误伤 body。
+        embedded = [item.get('id') for item in self.plan.get('instances', [])
+                    if item.get('id') == 'safety'
+                    or item.get('component') == 'v8.fw.safety_core']
         if embedded:
             raise FrameworkError('E_SWAP_SAFETY_IN_ASSEMBLY',
                                  'safety must be external to the swapped assembly: %s'

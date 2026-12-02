@@ -186,8 +186,15 @@ def main():
         assembly.start()
         if not assembly.ready():
             raise RuntimeError('body assembly not ready')
-        rospy.sleep(5.0)        # 等地图/全局先出首帧，避免局部在空地图上锁存
-        x, y = [float(v) for v in args.goal.split(',')]
+        import time as _time; _time.sleep(5.0)  # 等地图/全局先出首帧，避免局部在空地图上锁存
+        if args.goal == 'auto':
+            if not wait_state(sampler, lambda s: s.pose is not None, 15):
+                raise RuntimeError('no pose before goal')
+            # 固定 abs 目标很容易落在到达半径内（实测 0.17 m），换选前误判“没运动”；
+            # auto 按当前位置前推 1.2 m，保证有真实运动段。
+            x, y = sampler.pose[0] + 1.2, sampler.pose[1]
+        else:
+            x, y = [float(v) for v in args.goal.split(',')]
         # BT 节点在线 ≠ BT 已初始化；先等它发过状态，否则 goal 会掉在空窗里。
         if not wait_state(sampler, lambda s: bool(s.bt), 20):
             raise RuntimeError('bt status never published')
