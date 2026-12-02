@@ -338,9 +338,10 @@ digest 仍为 `808e5df5…`（与 B1 归一一致），6 层净空齐全。
 **BK1 斜坡支撑关联**（完整 body 图，`map_json=ramp_scan10_v1.json`，12 节点）：
 
 - 任务 301 被受理（goal `1.6,0`，`task_accepted_at_s=1.343`）；
-- `local_reason=E_LOCAL_SUPPORT`：支撑关联**真实执行并拒绝**（起点 `5.12,2.45` 不在 ramp 图 footprint `x∈[1.4,1.8]` 内），非 `NOT_READY`、非 `OBSTACLES_STALE`；
-- `moved_during_task_m=null`、`final_cmd=0`（未冒充运动）；
+- `local_reason=E_LOCAL_SUPPORT`：支撑关联**真实执行并拒绝**（起点 `5.12,2.45` 不在 ramp 图 footprint：`x∈[1.4,1.8]` 且 `y∈[-1.5,1.5]`），非 `NOT_READY`、非 `OBSTACLES_STALE`；
+- `moved_during_task_m=null`；`final_cmd` 为状态对象，其 `x/y/wz` 三轴均为 0（不是标量字段）；`ready` 亦为对象（`ready.ok=true`）；
 - 结论：斜坡地图进入了真实支撑关联路径；拒绝原因可定位（起点在图外），不是消费者缺失。
+- **证据边界**：`ramp_local_task.json` 只带 `map_version`，不带 `map_id`/节点清单；"12 节点 body 图 + ramp 图"由归档 `ramp_map/graph.launch`（6 节点 app 图，map_json 指向 registry `aae260e1…`）与本次运行配置推断，不冒充文件内自证。
 
 ## 11. 回归
 
