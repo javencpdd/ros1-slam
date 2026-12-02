@@ -203,6 +203,35 @@ def select_support(choices, point_z, tolerance=None):
     return min(pool, key=lambda surface: abs(point_z - surface['z_reference']))
 
 
+def support_diagnosis(choices, point_z, tolerance=None, ambiguity_eps=1e-6):
+    """支撑关联的**只读诊断**：不猜、不静默回退，供 R3-02/R3-05 引用。
+
+    与 select_support 的区别：显式容差下没有近邻时返回 out_of_window（而不是
+    回退到任意面）；同一最高层出现多个候选时返回 ambiguous（而不是任取一个）。
+    返回值只描述关联，不覆盖原始定位，也不当作新的传感器测量。
+    """
+    if not choices:
+        return {'state': 'none', 'candidates': []}
+    near = [surface for surface in choices
+            if tolerance is None
+            or abs(point_z - surface['z_reference']) <= tolerance + 1e-9]
+    if tolerance is not None and not near:
+        return {'state': 'out_of_window', 'candidates': []}
+    below = [surface for surface in near if surface['z_reference'] <= point_z + 1e-6]
+    if not below:
+        return {'state': 'above_only',
+                'candidates': [surface['surface_id'] for surface in near]}
+    top = max(below, key=lambda surface: surface['z_reference'])
+    peers = [surface for surface in below
+             if abs(surface['z_reference'] - top['z_reference']) <= ambiguity_eps]
+    if len(peers) > 1:
+        return {'state': 'ambiguous',
+                'candidates': [surface['surface_id'] for surface in peers],
+                'z': [surface['z_reference'] for surface in peers]}
+    return {'state': 'selected', 'surface_id': top['surface_id'],
+            'z': top['z_reference']}
+
+
 def _footprint_gap(fa, fb):
     """两足迹的最小 XY 间距（相交＝0）。"""
     dx = max(fa['min_x'] - fb['max_x'], fb['min_x'] - fa['max_x'], 0.0)
@@ -287,3 +316,49 @@ def column_at(value, x, y):
                 and fp['min_y'] <= y <= fp['max_y']):
             column.add(surface['z_reference'], surface['surface_id'])
     return column
+
+
+def edge_slope_deg(lower, upper):
+    """两支撑面之间的几何坡度 atan2(高差, 足迹间距)。
+
+    只表达几何，不判断机器人是否可通过；通行评估归 R3-05。
+    """
+    gap = _footprint_gap(lower['footprint'], upper['footprint'])
+    drop = abs(float(upper['z_reference']) - float(lower['z_reference']))
+    if gap <= 1e-9:
+        return 0.0 if drop <= 1e-12 else 90.0
+    return round(math.degrees(math.atan2(drop, gap)), 6)
+
+
+def edge_within_declared_slope(edge, lower, upper):
+    """几何坡度是否在边声明的 max_slope_deg 内；缺声明即拒绝，不猜。"""
+    limit = edge.get('max_slope_deg')
+    if limit is None:
+        raise RepresentationError('E_REP_EDGE_SLOPE', 'edge missing max_slope_deg')
+    return edge_slope_deg(lower, upper) <= float(limit) + 1e-9
+
+
+def active_obstacles(observations, now_s, source_digest):
+    """动态障碍时效过滤：过期剔除、错地图身份拒绝、未来戳拒绝。
+
+    观测必须绑定其来源地图的内容身份（source_digest）——换图后旧障碍不得继续生效。
+    """
+    active = []
+    for observation in observations or []:
+        if observation.get('source_digest') != source_digest:
+            raise RepresentationError(
+                'E_REP_OBS_SOURCE', 'observation source %r != map %r'
+                % (observation.get('source_digest'), source_digest))
+        stamp = observation.get('stamp')
+        ttl = observation.get('ttl_s')
+        if not isinstance(stamp, (int, float)) or not isinstance(ttl, (int, float)):
+            raise RepresentationError('E_REP_OBS_TIME', 'stamp/ttl_s must be numbers')
+        age = float(now_s) - float(stamp)
+        if age < 0:
+            raise RepresentationError('E_REP_OBS_FUTURE',
+                                      'stamp %.3f > now %.3f' % (stamp, now_s))
+        if age <= float(ttl):
+            item = dict(observation)
+            item['age_s'] = round(age, 3)
+            active.append(item)
+    return active

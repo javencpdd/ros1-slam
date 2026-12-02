@@ -66,3 +66,57 @@
 4. **S6 正式验证**：`terrain_tf_ab_probe.py` 未跑；独立建图质量/覆盖/错外参/断流负控未做。
 5. `v8_m1_hdl` 的 SHA 漂移尚未处置（需重新生成或入库并留命令）。
 6. 正式 L1 未做。
+
+## 7. S3 地图服务切片（`test_map_service_s3.py` 9 例）
+
+| 缺口 | 修复 |
+|---|---|
+| 快照保存调用方引用（外部可改已发布版本） | `publish/update` 深拷贝 `current`；测试外部改值后服务不变 |
+| `check_version` 只比 version，放过"同版本号不同内容" | 增加内容摘要比对（排除 `map_version` 与 `source.sha256` 自指），漂移 → `E_MAPSERVICE_STALE` |
+| 无派生视图与来源追溯 | `derive_view('2d'/'3d'/'layered')`，绑定 `source_digest` 与 `view_digest`；未知 kind → `E_MAPSERVICE_VIEW` |
+| delta 不记录基础/目标版本 | `applied_deltas` 记 `{digest, base_version, target_version}`；快照兼容旧字符串格式；重放幂等、冲突拒绝 |
+
+## 8. S4 公共地形切片（`test_terrain_s4.py` 6 例）
+
+- 同 XY 多层：`HeightColumn` 保留 `0.0/0.6` 两层，`clearance(0)=0.6`。
+- 未知不自由：`EvidenceGrid.state` 无证据即 `unknown`。
+- 断桥不误连：几何邻近只产生 `advisory_only` 候选；无显式 edges 时建图以 `E_MAP_DISCONNECTED` 拒绝，不静默连通。
+- 坡度几何：`edge_slope_deg`（atan2(高差, 足迹间距)）与 `edge_within_declared_slope`；缺 `max_slope_deg` → `E_REP_EDGE_SLOPE`。
+- 动态障碍：`active_obstacles` 按 `stamp/ttl_s/source_digest` 过滤；过期剔除、错图身份 `E_REP_OBS_SOURCE`、未来戳 `E_REP_OBS_FUTURE`。
+
+## 9. S5 支撑关联切片（`test_support_assoc_s5.py` 5 例）
+
+`support_diagnosis` 只读诊断，不改 `select_support`、不放宽容差：
+
+| 状态 | 含义 |
+|---|---|
+| `selected` | 唯一最高下方支撑面 |
+| `ambiguous` | 同 XY 同 z 多候选（不再任取一个） |
+| `out_of_window` | 显式容差内无近邻（不再回退到任意面） |
+| `above_only` | 只有上方候选（不冒充支撑） |
+| `none` | 无候选 |
+
+## 10. S6 真实运行（`terrain_tf_ab_probe.txt`，PASS，rc=0）
+
+底座 `M2_MAP_SPAWN_X=5.2 M2_MAP_SPAWN_Y=2.45 M2_MAP_SPAWN_Z=0.45 bash docker/sim.sh base m2`；
+`python3 scripts/verify/terrain_tf_ab_probe.py --no-terrain --expect-z 0.45`：
+
+- `/rslidar_points`：frame=`rslidar`，5232 点，RANSAC 地面倾角 14.98°、传感器到地面垂距 0.448 m。
+- TF 全部 `tf_at=stamp`；`map<-odom<-base_link<-rslidar` 链式与直查平移/旋转差均 0。
+- `map<-rslidar` t=`(5.200, 2.450, 0.450)`，rpy=`(0, 15.00°, 0)`。
+- map 系地面 RANSAC：倾角 0.020°，平面 z0=0.0039 m。
+- **工具缺陷修复**：原探针判决 `PASS` 但 `RESULT` 因 `numpy.bool_` 无法 JSON 序列化而崩溃（rc=1）；改为 `default=_json_default` 后 rc=0，判决行可机读。
+
+## 11. 回归
+
+| 套件 | 结果 |
+|---|---|
+| representation（含 S3/S4/S5 新例） | **97 OK**，rc=0（`representation_tests.txt`） |
+| framework 全量 | **493 OK**，rc=0（`framework_full.txt`） |
+| terrain_tf_ab_probe | **PASS**，rc=0（`terrain_tf_ab_probe.txt`） |
+
+## 12. R3-03 仍未闭合（不得 done）
+
+1. S6 尚未做：独立建图质量/覆盖、错外参/断流负控、感知地形/障碍/未知区的真实运行；现有 S3/S4/S5 为纯层与合成夹具，未接真实消费者。
+2. `v8_m1_hdl` 仍 `E_MAP_SHA`，未重新生成/入库。
+3. 正式 L1 未送审；按出口未满足，不送 FAIL 轮次以外的收口。

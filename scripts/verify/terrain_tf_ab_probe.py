@@ -78,6 +78,13 @@ def ransac_ground(P, thresh=0.03, iters=3000, seed=0):
     return inl, n, abs(c)
 
 
+def _json_default(value):
+    """numpy 标量 → Python 原生；判决行必须可机读，不能因 bool_ 崩掉整轮证据。"""
+    if hasattr(value, 'item'):
+        return value.item()
+    raise TypeError('not serializable: %r' % (type(value),))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--source', default='rslidar')
@@ -230,7 +237,7 @@ def main():
                     if med > 0.05:
                         result['verdict'] = 'FAIL'
 
-    print('RESULT ' + json.dumps(result, ensure_ascii=False))
+    print('RESULT ' + json.dumps(result, ensure_ascii=False, default=_json_default))
 
 
 if __name__ == '__main__':

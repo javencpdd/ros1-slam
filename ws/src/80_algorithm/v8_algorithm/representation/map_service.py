@@ -122,11 +122,13 @@ class MapService:
             raise MapServiceError('E_MAPSERVICE_MAP_ID',
                                   '%s ≠ %s' % (value.get('map_id'), self.map_id))
         self._validate(value)
-        self.current = value
+        # ★快照不可变★：调用方持有的 dict 不能再影响已发布版本。
+        self.current = copy.deepcopy(value)
         self.evidence = dict(evidence) if evidence else None
-        self.history.append((value['map_version'], content_digest(value, self.evidence)))
-        self._notify(value['map_version'])
-        return value['map_version']
+        self.history.append((self.current['map_version'],
+                             content_digest(self.current, self.evidence)))
+        self._notify(self.current['map_version'])
+        return self.current['map_version']
 
     def update(self, value, evidence=None):
         """更新：内容变化→升版；同内容→拒（不膨胀）；显式低版本→拒（不回退）。"""
@@ -142,19 +144,23 @@ class MapService:
         digest = content_digest(value, evidence)
         if digest == self.history[-1][1]:
             raise MapServiceError('E_MAPSERVICE_NO_CHANGE', '内容未变，不升版')
-        bumped = dict(value)
+        bumped = copy.deepcopy(value)
         bumped['map_version'] = self.current['map_version'] + 1
         bumped['source'] = dict(bumped.get('source', {}))
         bumped['source']['sha256'] = digest  # 服务自产图：source.sha256＝内容身份
         self._validate(bumped)
-        self.current = bumped
+        self.current = copy.deepcopy(bumped)
         self.evidence = dict(evidence) if evidence else None
         self.history.append((bumped['map_version'], content_digest(bumped, self.evidence)))
         self._notify(bumped['map_version'])
         return bumped['map_version']
 
     def check_version(self, consumer_map):
-        """消费者漂移检查：同 map_id 的 version 与内容 digest 必须一致。"""
+        """消费者漂移检查：同 map_id 的 version 与**内容身份**都必须一致。
+
+        只比 version 会放过"同版本号但内容被改"的消费者（R3-03 修复）：
+        内容摘要按内容重算，排除 map_version 与 source.sha256 自指字段。
+        """
         self._require_current()
         if consumer_map.get('map_id') != self.map_id:
             raise MapServiceError('E_MAPSERVICE_MAP_ID', '消费者持不同地图')
@@ -162,7 +168,53 @@ class MapService:
             raise MapServiceError('E_MAPSERVICE_STALE',
                                   '消费者 v%s，服务 v%s' % (consumer_map['map_version'],
                                                              self.current['map_version']))
+        consumer_digest = content_digest(consumer_map)
+        if consumer_digest != self.history[-1][1]:
+            raise MapServiceError('E_MAPSERVICE_STALE',
+                                  '消费者内容摘要漂移（同版本号但内容不同）')
         return True
+
+    VIEW_KINDS = ('2d', '3d', 'layered')
+
+    def derive_view(self, kind='3d'):
+        """从当前快照派生只读视图，并绑定源内容身份（同源可追溯）。
+
+        2d      ：XY 投影（保留 z_reference，避免同 XY 多层被压成一层）；
+        3d      ：完整支撑面（含 edges/几何）；
+        layered  ：按 z 排序的层清单（同 XY 多层逐层可见）。
+        视图不替代算法内部地图，也不强制所有消费者走同一结构。
+        """
+        self._require_current()
+        self._require_support()
+        if kind not in self.VIEW_KINDS:
+            raise MapServiceError('E_MAPSERVICE_VIEW', 'unknown view kind %r' % (kind,))
+        surfaces = []
+        if kind == '3d':
+            surfaces = [copy.deepcopy(surface) for surface in self.current['surfaces']]
+        elif kind == '2d':
+            for surface in self.current['surfaces']:
+                surfaces.append({'surface_id': surface['surface_id'],
+                                 'z_reference': surface['z_reference'],
+                                 'footprint': copy.deepcopy(surface['footprint']),
+                                 'traversability': surface['traversability']})
+        else:
+            ordered = sorted(self.current['surfaces'],
+                             key=lambda item: (item.get('z_reference', 0.0),
+                                               item.get('surface_id', '')))
+            for surface in ordered:
+                surfaces.append({'surface_id': surface['surface_id'],
+                                 'z_reference': surface['z_reference'],
+                                 'edges': copy.deepcopy(surface.get('edges', [])),
+                                 'traversability': surface['traversability']})
+        view = {'map_id': self.map_id,
+                'map_version': self.current['map_version'],
+                'kind': kind,
+                'source_digest': self.history[-1][1],
+                'surfaces': surfaces}
+        canonical = json.dumps(view, sort_keys=True, ensure_ascii=False,
+                               separators=(',', ':'))
+        view['view_digest'] = hashlib.sha256(canonical.encode()).hexdigest()
+        return view
 
     def evidence_summary(self):
         """按支撑面足迹统计证据（缺证＝unknown；服务无证据层时如实报无）。"""
@@ -214,8 +266,10 @@ class MapService:
         delta_digest = hashlib.sha256(
             json.dumps(delta, sort_keys=True, ensure_ascii=False,
                        separators=(',', ':')).encode()).hexdigest()
-        if delta['delta_id'] in self.applied_deltas:
-            if self.applied_deltas[delta['delta_id']] != delta_digest:
+        prior = self.applied_deltas.get(delta['delta_id'])
+        if prior is not None:
+            prior_digest = prior['digest'] if isinstance(prior, dict) else prior
+            if prior_digest != delta_digest:
                 raise MapServiceError('E_DELTA_REPLAY_CONFLICT',
                                       'delta_id %s reused with different content'
                                       % delta['delta_id'])
@@ -236,7 +290,11 @@ class MapService:
         self._validate(bumped)
         self.current = bumped
         self.history.append((bumped['map_version'], content_digest(bumped, self.evidence)))
-        self.applied_deltas[delta['delta_id']] = delta_digest
+        # 记录 base→target，重放/审计能回答"这条 delta 从哪一版到哪一版"。
+        self.applied_deltas[delta['delta_id']] = {
+            'digest': delta_digest,
+            'base_version': delta['base_version'],
+            'target_version': bumped['map_version']}
         self._notify(bumped['map_version'])
         return bumped['map_version']
 
@@ -358,15 +416,30 @@ class MapService:
         if clean_history[-1][0] != current['map_version'] or clean_history[-1][1] != digest:
             raise MapServiceError('E_MAPSERVICE_SNAPSHOT', 'snapshot digest/version mismatch')
         applied = raw.get('applied_deltas', {})
-        if not isinstance(applied, dict) or any(
-                not isinstance(key, str) or not isinstance(value, str) or len(value) != 64
-                for key, value in applied.items()):
+        if not isinstance(applied, dict):
             raise MapServiceError('E_MAPSERVICE_SNAPSHOT', 'bad applied_deltas')
+        clean_applied = {}
+        for key, value in applied.items():
+            if not isinstance(key, str) or not key:
+                raise MapServiceError('E_MAPSERVICE_SNAPSHOT', 'bad applied_deltas key')
+            if isinstance(value, str):  # 旧格式：仅 digest
+                if len(value) != 64:
+                    raise MapServiceError('E_MAPSERVICE_SNAPSHOT', 'bad applied_deltas')
+                clean_applied[key] = value
+            elif isinstance(value, dict):
+                if (not isinstance(value.get('digest'), str)
+                        or len(value['digest']) != 64
+                        or not isinstance(value.get('base_version'), int)
+                        or not isinstance(value.get('target_version'), int)):
+                    raise MapServiceError('E_MAPSERVICE_SNAPSHOT', 'bad applied_deltas')
+                clean_applied[key] = value
+            else:
+                raise MapServiceError('E_MAPSERVICE_SNAPSHOT', 'bad applied_deltas')
         service = cls(raw_id)
         service.current = current
         service.evidence = evidence
         service.history = clean_history
-        service.applied_deltas = dict(applied)
+        service.applied_deltas = clean_applied
         return service
 
     # -- 净空查询 API（对当前版本）--
