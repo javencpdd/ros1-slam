@@ -123,3 +123,27 @@
 | 关联容差 | 与 `support_assoc_tol_m=1e-6`、`min_clearance_m` 无关，未做任何放宽 |
 
 **结论**：该参数是"如实报告"通道，不改变任何冻结判据；`require_goal_layer` 的能力拒绝由 Assembly 承担。
+
+## 9. BT 公共 PlanRequest 接线（2026-12-03，L2-02）
+
+**代码改动**（`lite3_bt/src/bt_console.cpp`）：
+
+| 项 | 内容 |
+|---|---|
+| 状态字段 | `session_id`、`map_id`、`map_version`、`capability_version`、`reference_type`（默认空串，未给不伪造） |
+| 参数 | `~session_id`、`~map_id`、`~map_version`、`~capability_version`、`~reference_type` |
+| 原子消息 | `goal_task` JSON 增 `task_id`/`request_id`/`session_id`/`robot_id`/`map_id`/`map_version`/`capability_version`/`reference_type` |
+| 编译 | `catkin_make --pkg lite3_bt` BUILD_RC=0，`Built target bt_console` |
+
+**真实发布证据**（`goal_task_wire.txt`，图注入见 `bt_graph_injected.launch`）：
+
+```json
+{"mission_id":1,"task_id":1,"request_id":1,"path_revision":0,"waypoint_index":0,
+ "execution_generation":3,"session_id":"r3-01-bt-session","robot_id":"lite3",
+ "map_id":"v8_m1_hdl","map_version":2,"capability_version":"lite3-v1",
+ "reference_type":"path","x":5.2,"y":3.6,"z":0.0,"frame":"map"}
+```
+
+**消费者**（`planner/topic_node.py`）：新增 `goal_identity` 留存与 `identity_refusal`——字段非空时校验 `map_id`/`map_version`/`reference_type`（非 `path` 拒绝 `E_PLAN_REFERENCE_UNSUPPORTED`），旧消息（无字段）行为不变；planner 146 OK。
+
+**本轮发现的阻塞（未修，待查）**：在 `v8_m1_hdl v2` 为默认图时，Support 对 m2 spawn 邻近 goal 报 `E_PLAN_GOAL_INVALID: start height has no measured support within 0.10 m`（`/v8/3d/global/status`），BT 因此 `outcome=failed`。已验证 v2 的 cells 覆盖 `(5.2,2.45)`（`contains_xy=True`），故不是地图覆盖问题，需查 Support 从 `/v8_support_map` 收到的 z/cells 是否与文件一致——列为下一轮首项，不冒充通过。

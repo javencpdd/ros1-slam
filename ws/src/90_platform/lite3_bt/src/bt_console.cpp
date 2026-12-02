@@ -113,6 +113,13 @@ struct SharedState
   // 判据是纯函数（task_identity.hpp），本节点只负责喂入与记录拒绝码。
   lite3_bt::TaskLedger ledger;
   std::string robot_id = "lite3";
+  // ★公共 PlanRequest 身份（R3-01 L2-02）★：BT 只搬运公共字段，不猜算法名。
+  // 空串＝该权威未提供，原样置空，不伪造成"已绑定"。
+  std::string session_id;
+  std::string map_id;
+  std::uint64_t map_version = 0;
+  std::string capability_version;
+  std::string reference_type;   // path | waypoint_stream；空＝未声明
   bool task_enforce = true;          // 关掉只用于对照实验，生产恒为 true
   std::uint64_t operator_request_seq = 0;
   std::uint64_t task_accepted = 0;
@@ -464,13 +471,24 @@ public:
     // ★原子任务消息★：身份与位姿一起发（不依赖跨话题顺序，缺失/错配即无效）
     if (g_state.goal_task_pub) {
       std_msgs::String task;
-      char tbuf[320];
+      char tbuf[768];
       std::snprintf(tbuf, sizeof(tbuf),
-                    "{\"mission_id\":%lu,\"path_revision\":0,\"waypoint_index\":0,"
-                    "\"execution_generation\":%lu,\"x\":%.6f,\"y\":%.6f,\"z\":%.6f,"
-                    "\"frame\":\"%s\"}",
+                    "{\"mission_id\":%lu,\"task_id\":%lu,\"request_id\":%lu,"
+                    "\"path_revision\":0,\"waypoint_index\":0,"
+                    "\"execution_generation\":%lu,"
+                    "\"session_id\":\"%s\",\"robot_id\":\"%s\","
+                    "\"map_id\":\"%s\",\"map_version\":%lu,"
+                    "\"capability_version\":\"%s\",\"reference_type\":\"%s\","
+                    "\"x\":%.6f,\"y\":%.6f,\"z\":%.6f,\"frame\":\"%s\"}",
+                    static_cast<unsigned long>(g_state.current_seq),
+                    static_cast<unsigned long>(g_state.current_seq),
                     static_cast<unsigned long>(g_state.current_seq),
                     static_cast<unsigned long>(g_state.exec_generation),
+                    g_state.session_id.c_str(), g_state.robot_id.c_str(),
+                    g_state.map_id.c_str(),
+                    static_cast<unsigned long>(g_state.map_version),
+                    g_state.capability_version.c_str(),
+                    g_state.reference_type.c_str(),
                     goal.pose.position.x, goal.pose.position.y, goal.pose.position.z,
                     goal.header.frame_id.c_str());
       task.data = tbuf;
@@ -1638,6 +1656,18 @@ int main(int argc, char** argv)
   pnh.param<std::string>("out_goal_topic", out_goal_topic, out_goal_topic);
   pnh.param<std::string>("stop_request_topic", stop_request_topic, stop_request_topic);
   pnh.param<std::string>("robot_id", g_state.robot_id, g_state.robot_id);
+  pnh.param<std::string>("session_id", g_state.session_id, g_state.session_id);
+  pnh.param<std::string>("map_id", g_state.map_id, g_state.map_id);
+  {
+    int map_version_param = 0;
+    pnh.param<int>("map_version", map_version_param, 0);
+    g_state.map_version = map_version_param > 0
+        ? static_cast<std::uint64_t>(map_version_param) : 0;
+  }
+  pnh.param<std::string>("capability_version", g_state.capability_version,
+                         g_state.capability_version);
+  pnh.param<std::string>("reference_type", g_state.reference_type,
+                         g_state.reference_type);
   pnh.param<bool>("task_enforce", g_state.task_enforce, g_state.task_enforce);
   pnh.param<std::string>("planner_goal_topic", planner_goal_topic, planner_goal_topic);
   pnh.param<std::string>("path_status_topic", path_status_topic, path_status_topic);

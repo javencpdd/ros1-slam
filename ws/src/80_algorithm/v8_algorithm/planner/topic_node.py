@@ -69,7 +69,31 @@ def main():
     def publish(value):
         status_pub.publish(String(data=json.dumps(value, ensure_ascii=False)))
 
+    def identity_refusal(map_value, version):
+        """公共身份校验：只在该字段非空时生效，旧消息（无这些字段）行为不变。"""
+        identity = state.get('goal_identity') or {}
+        wanted_map = identity.get('map_id') or ''
+        current_map = (map_value or {}).get('map_id') or ''
+        if wanted_map and current_map and wanted_map != current_map:
+            return 'E_PLAN_MAP_MISMATCH'
+        wanted_version = int(identity.get('map_version') or 0)
+        if wanted_version and version and wanted_version != int(version):
+            return 'E_PLAN_MAP_VERSION'
+        reference = identity.get('reference_type') or ''
+        if reference and reference != 'path':
+            return 'E_PLAN_REFERENCE_UNSUPPORTED'
+        return None
+
     def run(map_value, start, goal, version, generation, cancel, meta=None):
+        refused = identity_refusal(map_value, version)
+        if refused:
+            with lock:
+                if generation != job['generation']:
+                    return
+            path_pub.publish(Path())
+            publish({'ok': False, 'reason': refused, 'map_version': version,
+                     'identity': state.get('goal_identity')})
+            return
         try:
             result = plan_request(map_value, start, goal, budget=budget,
                                   cancel=cancel.is_set,
@@ -169,6 +193,15 @@ def main():
             state['goal_meta'] = {k: int(value.get(k, 0)) for k in
                                   ('mission_id', 'path_revision', 'waypoint_index',
                                    'execution_generation')}
+            # 公共 PlanRequest 身份（R3-01 L2-02）：原样留存，未给就留空，不猜。
+            state['goal_identity'] = {
+                'session_id': str(value.get('session_id', '') or ''),
+                'robot_id': str(value.get('robot_id', '') or ''),
+                'map_id': str(value.get('map_id', '') or ''),
+                'map_version': int(value.get('map_version', 0) or 0),
+                'capability_version': str(value.get('capability_version', '') or ''),
+                'reference_type': str(value.get('reference_type', '') or ''),
+            }
         except (KeyError, TypeError, ValueError):
             return
         replan()
