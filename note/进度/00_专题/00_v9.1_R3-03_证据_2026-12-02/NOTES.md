@@ -283,10 +283,25 @@
 
 - 启动：`roscore -p 11313` + `map_node.py _map_json:=nist_mapped_v1.json _query_points:=[[0,-1,0.12],[0,-1,0.52],[3,2,0.05]]`
 - 调用真实 Trigger 服务 `/v8_support_map/query`：`success: True`
-- 返回 `map_id=nist_mapped`、`map_version=1`、`content_digest=0c8ab815…`
-- 6 层全部返回（z=-1e-06/0.1163/0.2167/0.3194/0.4191/0.5133，净空 0.116/0.100/0.103/0.0997/0.0942/None）
+- 返回 `map_id=nist_mapped`、`map_version=1`、`digest=808e5df5…`（与 `multi_layer_nist.json` 一致）
+- 前两点各返回 6 层（z=-1e-06/0.1163/0.2167/0.3194/0.4191/0.5133，净空 0.116/0.100/0.103/0.0997/0.0942/None）；第三点 (3,2,0.05) 只回 m0 一层（该处覆盖率约 0.66，非全层命中）
 - `state=unknown`（无 evidence）：未观测不冒充自由；`surface_id=null`（query 的 z 非精确层高，不猜）
-- 斜坡地图消费者：ramp 场景未生成 support map（`m2_mapping` 未落 PCD），仍为缺口；斜坡的现有真实消费是 `terrain_tf_ab_probe`（TF/点云/逐帧 z）。
+- 斜坡地图消费者：本轮采集 `data/maps/ramp_scan10_sensor.pcd`（8801 点）并尝试 `map_from_pcd`，但当前平面提取只得到 0.4 m 小面（坡面被 normal_filter 排除），**未登记为资产**；斜坡的现有真实消费仍是 `terrain_tf_ab_probe`（pitch -9.99°、逐帧 z）。
+
+
+## 10.19 六轮 L1 整改
+
+| 项 | 处置 |
+|---|---|
+| B1 同一地图两个摘要 | `content_digest` 空证据归一（`{}` 与 `None` 同身份）；新增 `test_empty_evidence_has_same_digest_as_none`；重跑 probe 与真实 Trigger，摘要均为 `808e5df5…` |
+| B2 斜坡地图消费者 | 采集 `ramp_scan10_sensor.pcd`（8801 点）→ 当前平面提取只得到 0.4 m 小面（坡面被 `normal_filter` 排除），**不登记**；限制如实记录，斜坡现有真实消费为 terrain 探针 |
+| B3 v1/v2 消费者 | 8 个 graph 默认切 v2；`map_combos` 与 `test_support_assoc*` 保留 v1 复现 R2 基线；裁定见 `00_v9.1_R3-03_资产裁定_2026-12-02.md` |
+| S1 记录矛盾 | §12-1 已改为“已部分覆盖”，不再写“只有契约夹具” |
+| N1 清单缺生产代码 | `HASHES.tsv` 增补 `map_node.py`、`map_service.py`、`cloud_to_pcd.py` 等 |
+| N2 10.08 Hz 无依据 | 该数字来自 `/rslidar_points` 实测，但未落入 `ramp_terrain.txt`；§10.16 已标明“探针未记录速率”，不据此判 PASS |
+| N3/N4 | 键名改为 `digest`；补第三点只回 m0 的限定 |
+
+回归：framework **493 OK**（v2 切换后）、representation **99 OK**（含空证据用例）。
 
 ## 11. 回归
 
@@ -301,7 +316,7 @@
 已做：独立建图复现与覆盖率、错外参（注入）/断流/错误源负控、感知点云→障碍真实运行（7.8 Hz、带地图身份）、同 XY 契约夹具查询、S3/S4/S5 纯层正反控。
 
 未闭合：
-1. 真实机器人/采集多层地图上的同 XY 运行（当前只有契约夹具）。
+1. 真实采集多层地图上的同 XY 运行：已由 §10.18 用 `nist_mapped` + 真实 Trigger 部分覆盖（单次、`state=unknown`、digest 已归一）；契约夹具仍是独立证据，不互相冒充。
 2. `v8_m1_hdl` 仍 `E_MAP_SHA`（来源与参数可恢复，cells 与当前生成器不一致，不刷新）。
 3. 正式 L1 五轮：1-2 轮记录整改，3 轮条件 PASS，4 轮 FAIL（B1 斜坡、B2 v2 日志），5 轮对 `8199ea52` 判 PASS（有条件）。
 4. S4 的未知区/斜坡逐帧 z：斜坡已有真实运行读数（`ramp_terrain.txt`：pitch -9.99°、RANSAC 4.14°、z 0.55/0.97/1.49），但尚未接 terrain/support_map 的真实消费者。

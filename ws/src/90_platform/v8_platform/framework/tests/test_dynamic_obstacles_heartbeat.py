@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent.parent          # .../v8_platform/framewo
 sys.path.insert(0, str(HERE))
 import nodes.dynamic_obstacles_node as node  # noqa: E402
 
+import time  # noqa: E402
 import unittest  # noqa: E402
 
 
@@ -59,7 +60,8 @@ class GateTest(unittest.TestCase):
 
     def test_cloud_timeout_is_blind(self):
         """②曾收过云但断流超时：不许发。"""
-        publish, state = _gate_obj(last_cloud_wall=90.0, cloud_stamp=90.0,
+        publish, state = _gate_obj(last_cloud_wall=time.monotonic() - 10.0,
+                                   cloud_stamp=90.0,
                                    processed_stamp=90.0)._gate(now=100.0)
         self.assertFalse(publish)
         self.assertEqual(state['state'], 'blind')
@@ -70,14 +72,16 @@ class GateTest(unittest.TestCase):
         注意语义：这**不是**"数据陈旧"（云是新鲜到达的，只是这一拍没新帧），
         故状态名用 duplicate_frame；本地 10Hz 轮询与 10Hz 点云撞帧属正常现象。
         """
-        publish, state = _gate_obj(last_cloud_wall=99.5, cloud_stamp=99.0,
+        publish, state = _gate_obj(last_cloud_wall=time.monotonic() - 0.5,
+                                   cloud_stamp=99.0,
                                    processed_stamp=99.0)._gate(now=100.0)
         self.assertFalse(publish)
         self.assertEqual(state['state'], 'duplicate_frame')
 
     # ---------- 反控：真 ok 必须放行 ----------
     def test_fresh_frame_passes_gate(self):
-        publish, state = _gate_obj(last_cloud_wall=99.9, cloud_stamp=99.8,
+        publish, state = _gate_obj(last_cloud_wall=time.monotonic() - 0.1,
+                                   cloud_stamp=99.8,
                                    processed_stamp=99.0)._gate(now=100.0)
         self.assertTrue(publish, '新鲜帧被闸掉了 —— 正常心跳会被掐死')
         self.assertIsNone(state)

@@ -78,6 +78,12 @@ class ContentIdentityTests(unittest.TestCase):
             service.check_version(consumer)
         self.assertEqual(caught.exception.code, 'E_MAPSERVICE_STALE')
 
+    def test_empty_evidence_has_same_digest_as_none(self):
+        value = two_floors()
+        self.assertEqual(svc.content_digest(value, {}), svc.content_digest(value, None))
+        self.assertEqual(svc.content_digest(value, {'a': 1}),
+                         svc.content_digest(value, {'a': 1}))
+
     def test_identical_copy_passes(self):
         service = svc.MapService('svc_map')
         service.publish(two_floors())

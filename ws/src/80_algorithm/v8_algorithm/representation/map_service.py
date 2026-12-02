@@ -49,7 +49,9 @@ def content_digest(value, evidence=None):
     source.pop('sha256', None)
     if source:
         payload['source'] = source
-    if evidence is not None:
+    # ★空证据必须与"无证据"同身份★：map_node 传 {}、probe 传 None 曾产生两个摘要，
+    # 消费者按 Trigger 摘要做 check_version 会被误判 E_MAPSERVICE_STALE（R3-03 六轮 L1）。
+    if evidence:
         payload['#evidence'] = sorted(evidence.items())
     canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     return hashlib.sha256(canonical.encode()).hexdigest()

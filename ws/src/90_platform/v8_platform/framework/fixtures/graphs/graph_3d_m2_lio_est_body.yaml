@@ -43,8 +43,8 @@ instances:
     component: v8.fw.map_file
     namespace: /v8/3d/map
     params:
-      # 会被 app.yaml 的 map id/version 覆盖成 data/maps/generated/v8_m1_hdl_v1.json
-      map_json: data/maps/generated/v8_m1_hdl_v1.json
+      # 会被 app.yaml 的 map id/version 覆盖成 data/maps/generated/v8_m1_hdl_v2.json
+      map_json: data/maps/generated/v8_m1_hdl_v2.json
       map_topic: /v8_support_map
       status_topic: /v8_map_status
   - id: start_relay
