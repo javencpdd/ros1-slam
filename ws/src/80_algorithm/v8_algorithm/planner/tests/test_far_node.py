@@ -304,15 +304,21 @@ class BtHandshakeTests(unittest.TestCase):
         self.assertEqual(payload['detail'], 'E_FAR_WARMUP')
 
     def test_T19_transient_list_matches_bt_console(self):
+        """R3-01 2.3：BT 不再把算法私有码写死在判定函数里。
+
+        判据改为两条：①判定函数只看装配声明的集合；②默认集合仍覆盖 FAR 的 transient 码
+        （默认值可被 `~transient_plan_reasons` 覆盖，但不得缺失，否则旧装配会误判为终态）。
+        """
         source = HERE.parents[4] / 'ws/src/90_platform/lite3_bt/src/bt_console.cpp'
         if not source.is_file():
             self.skipTest('bt_console.cpp not found: %s' % source)
         body = source.read_text(encoding='utf-8')
-        start = body.find('bool transient_plan_reason')
-        self.assertGreaterEqual(start, 0, 'transient_plan_reason not found')
-        chunk = body[start:start + 400]
+        self.assertIn('transient_reasons.count(reason)', body,
+                      '判定函数应查装配声明的集合，不得再次硬编码算法码')
+        self.assertIn('transient_plan_reasons', body, 'BT 需可装配覆盖未终态码')
         for reason in far_node.BT_TRANSIENT_REASONS:
-            self.assertIn('"%s"' % reason, chunk, '%s 不在 BT 白名单里' % reason)
+            self.assertIn('"%s"' % reason, body,
+                          '%s 不在 BT 默认集合里' % reason)
 
 
     def test_T20_reach_reads_do_not_write_path_status(self):

@@ -371,3 +371,29 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 负控覆盖：`nonplanar`、`wrong_frame`、`occupied_goal`、`unknown_goal`、`unsupported_tolerance`、`static_map_replaced_closed`、`difference`（Navfn 多 `underinflated_navfn_footprint_blocked`）、动态层四项（`future_stamp_rejected`、`dynamic_obstacle_changes_path`、`stream_loss_keeps_marking`、`wrong_frame_scan_ignored`）。
 
 **边界**：该宿主不经 move_base/MBF，Costmap 由宿主独占 `updateMap()`；构建债已登记（容器 catkin 未收该包）。
+
+## 切片 4：B 项契约与 FAR 边界（`far_replay_nist.txt`）
+
+**Route / WaypointStream 原生契约（B）**
+
+- `route_contract.py`：`v9.waypoint_stream/1` 类型、`reference_identity` 绑定 mission/revision/generation；FAR 产 `waypoint_stream`，Support 产完整 Route。
+- `local_planner/ros_node.py`：`REFERENCE_TYPES = ('path','waypoint_stream','trajectory','none')`，按类型分流消费。
+- `docs/contracts/{planning_contracts.md,task_lifecycle.md}` 已写死语义：`waypoint_stream` 与 `path` 的到达判据不同（前者按段推进）。
+- planner **146 OK**（含原生参考契约用例）。
+
+**BT 解耦回归修正**：`test_T19_transient_list_matches_bt_console` 原断言"判定函数体内逐字包含算法码"，与 2.3 的装配声明化冲突。判据改为①判定函数只查装配集合②默认集合仍覆盖 FAR 的 transient 码（默认可被 `~transient_plan_reasons` 覆盖，但不得缺失）。**不是放宽**：缺失仍红。
+
+**FAR 能力边界（真实运行复核，`far_replay_nist.txt`）**
+
+| 项 | 读数 |
+|---|---|
+| 请求目标 | `(-0.85,-0.35, z=0.513317)` |
+| 实收 tagged 航点 | `z=0.1163`（=起点层） |
+| 计数 | atomic 22 / path 1 / status 7 / tagged 1 |
+| 终态码 | `E_FAR_CANCEL_UNACKED`、`E_FAR_TERRAIN`（tf `far_waypoint_stale` 查不到 target_frame） |
+
+- 结论：FAR 原生是**滚动航点流**（在机器人邻域出点），不承诺"跨层到达目标层"；要求它像 Support 那样给完整 Route 是错误期待。
+- 处置：`far_node` 已加 `goal_layer_matched/goal_z/waypoint_z` 如实报告；跨层任务由 Assembly 按 `goal_layer_selection` 能力拒绝（`E_COMP_GOAL_LAYER`，composer 19 OK）。**不伪造 FAR 能力。**
+- `E_FAR_TERRAIN` 的 `target_frame does not exist` 是 FAR 自身 tf 依赖缺失，属 FAR 兼容装配问题，登记为遗留（不在本包改 FAR 核心）。
+
+**回归**：framework **493 OK**、planner **146 OK**。
