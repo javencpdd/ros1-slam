@@ -120,6 +120,9 @@ struct SharedState
   std::uint64_t map_version = 0;
   std::string capability_version;
   std::string reference_type;   // path | waypoint_stream；空＝未声明
+  // 规划"未终态"码由装配声明；BT 不再硬编码任何算法私有码。
+  std::set<std::string> transient_reasons{"E_PLAN_RUNNING", "E_PLAN_NOT_READY",
+                                          "E_PLAN_CANCELLED_REQUESTED"};
   bool task_enforce = true;          // 关掉只用于对照实验，生产恒为 true
   std::uint64_t operator_request_seq = 0;
   std::uint64_t task_accepted = 0;
@@ -352,8 +355,10 @@ void publishStopRequest(const std::string& reason, const std::string& scope, boo
 
 bool transient_plan_reason(const std::string& reason)
 {
-  return reason.empty() || reason == "E_PLAN_RUNNING" ||
-         reason == "E_PLAN_NOT_READY" || reason == "E_PLAN_CANCELLED_REQUESTED";
+  // ★不把算法私有码写死在 BT 里★（R3-01 2.3）：未终态的码由装配声明
+  // （~transient_plan_reasons），默认值仅为兼容旧装配。
+  if (reason.empty()) return true;
+  return g_state.transient_reasons.count(reason) > 0;
 }
 
 std::string pathState()
@@ -1668,6 +1673,18 @@ int main(int argc, char** argv)
                          g_state.capability_version);
   pnh.param<std::string>("reference_type", g_state.reference_type,
                          g_state.reference_type);
+  {
+    std::string text;
+    pnh.param<std::string>("transient_plan_reasons", text, "");
+    if (!text.empty()) {
+      g_state.transient_reasons.clear();
+      std::stringstream stream(text);
+      std::string item;
+      while (std::getline(stream, item, ',')) {
+        if (!item.empty()) g_state.transient_reasons.insert(item);
+      }
+    }
+  }
   pnh.param<bool>("task_enforce", g_state.task_enforce, g_state.task_enforce);
   pnh.param<std::string>("planner_goal_topic", planner_goal_topic, planner_goal_topic);
   pnh.param<std::string>("path_status_topic", path_status_topic, path_status_topic);
