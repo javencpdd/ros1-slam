@@ -236,6 +236,23 @@
 - 地面足迹 705.6 m²、真实 cells 46505（465.05 m²），覆盖率 **0.6591**；即 bbox 内约 **34% 未被观测**，属未知区域，不能当自由空间。
 - 结论：`two_level_boxes`（夹具）与 `nist_mapped`（仿真传感器采集）已分开登记；真实斜坡场景仍未取得，斜坡坡度只由几何函数覆盖，未做真实斜坡运行。
 
+## 10.15 断流 blind 复验与恢复（`stream_break.txt`，修复后）
+
+修复两处时钟域缺陷后（均实跑暴露）：
+
+1. `_gate` 的静默判定：仿真时钟 → 壁钟（`time.monotonic()`），`on_cloud` 同步。
+2. `spin` 的节拍：`rospy.Rate.sleep()`（仿真时钟，断流后永不返回）→ 壁钟 `time.sleep`。
+
+复验读数：
+
+| 阶段 | 读数 |
+|---|---|
+| 正常 | `/v8/local/obstacles` 8.57 Hz；status `ok` |
+| `pkill -x gzserver` 后 | `/rslidar_points`、`/v8/local/obstacles` 均 `no new messages`；status **`blind`**、`silent_s=19.85`、`heartbeat_valid=false` |
+| 重启底座+图 | obstacles 恢复（窗口 31 条）；status `ok`、`heartbeat_valid=true` |
+
+探针脚本：`scripts/verify/stream_break_probe.sh`（可复现）。
+
 ## 11. 回归
 
 | 套件 | 结果 |

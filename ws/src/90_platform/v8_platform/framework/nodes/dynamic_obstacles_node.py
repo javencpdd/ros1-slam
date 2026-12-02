@@ -255,7 +255,9 @@ class DynamicObstaclesNode(object):
         return payload, state
 
     def spin(self):
-        rate = rospy.Rate(self.rate_hz)
+        # ★不能用 rospy.Rate★：它是仿真时钟；断流后 /clock 冻结，sleep 永不返回，
+        # blind 状态也就发不出去（R3-03 第二次实测暴露）。用壁钟节拍。
+        period = 1.0 / max(1e-6, self.rate_hz)
         while not rospy.is_shutdown():
             started = time.monotonic()
             now = rospy.get_time()
@@ -279,6 +281,6 @@ class DynamicObstaclesNode(object):
             status['latency_ms'] = round((time.monotonic() - started) * 1000.0, 1)
             # 诊断话题：六态都发，且**不被 local 订阅**，只用于观察
             self.status_pub.publish(String(data=json.dumps(status)))
-            rate.sleep()
+            time.sleep(max(0.0, period - (time.monotonic() - started)))
 
 

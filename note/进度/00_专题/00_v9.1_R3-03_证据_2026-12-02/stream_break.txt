@@ -15,3 +15,46 @@ data: "{\"state\": \"ok\", \"points\": 5217, \"kept\": 1479, \"voxels\": 230, \"
   : 3, \"tracks\": 3, \"detections\": 3, \"heartbeat_valid\": true, \"latency_ms\"\
   : 5.6}"
 ---
+== phase=normal t=1796216047.580624291
+average rate: 8.571
+	min: 0.099s max: 0.200s std dev: 0.03698s window: 19
+== status_normal
+data: "{\"state\": \"ok\", \"points\": 5255, \"kept\": 1526, \"voxels\": 236, \"objects\"\
+  : 3, \"tracks\": 3, \"detections\": 3, \"heartbeat_valid\": true, \"latency_ms\"\
+  : 5.7}"
+== phase=broken t=1796216056.215373162 (gzserver killed)
+== cloud_after
+no new messages
+no new messages
+== obstacles_after
+no new messages
+no new messages
+== status_after_3s
+data: "{\"state\": \"ok\", \"points\": 5251, \"kept\": 1527, \"voxels\": 238, \"objects\"\
+  : 3, \"tracks\": 3, \"detections\": 3, \"heartbeat_valid\": true, \"latency_ms\"\
+  : 7.0}"
+---
+== phase=normal t=1796216213.506255891
+average rate: 10.022
+	min: 0.085s max: 0.138s std dev: 0.01839s window: 24
+== status_normal
+data: "{\"state\": \"ok\", \"points\": 5189, \"kept\": 1508, \"voxels\": 243, \"objects\"\
+  : 3, \"tracks\": 3, \"detections\": 3, \"heartbeat_valid\": true, \"latency_ms\"\
+  : 5.6}"
+== phase=broken t=1796216222.398267981 (gzserver killed)
+== cloud_after
+no new messages
+no new messages
+== obstacles_after
+no new messages
+no new messages
+== status_after_3s
+data: "{\"state\": \"blind\", \"silent_s\": 19.85, \"heartbeat_valid\": false, \"latency_ms\"\
+  : 0.1}"
+---
+== phase=recovered t=1796216368.906451036
+	min: 0.085s max: 0.139s std dev: 0.01870s window: 31
+no new messages
+data: "{\"state\": \"ok\", \"points\": 5195, \"kept\": 1493, \"voxels\": 237, \"objects\"\
+  : 3, \"tracks\": 3, \"detections\": 3, \"heartbeat_valid\": true, \"latency_ms\"\
+  : 6.2}"
