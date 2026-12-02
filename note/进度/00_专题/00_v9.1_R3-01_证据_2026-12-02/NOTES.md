@@ -325,3 +325,32 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 | G4 附：二进制换代 | 守卫版重建 `/tmp/planar_devel3`，`planar_binary_sha256.txt` 已更新命令/路径/rc | 文件内 |
 
 **未闭（跨轮，R3-01 整包 done 的前置）**：R1 实采坡道 `b01↔b12` 3.6 m 空洞、R2 FAR 目标层未消费（Assembly 未按能力拒绝）、`reached` 字段缺失（转 R3-02）。
+
+## 切片 2：三位置融合连续支撑源与真实 A*（2026-12-03）
+
+**多位置采集**（每处 20 帧，`cloud_to_pcd --frames 20 --transform`，显式 rslidar→map）：
+
+| spawn | map<-rslidar | 点数 | PCD |
+|---|---|---|---|
+| (-4.8, 0, 0.7) | t=(-4.838,-0.001,0.458), rpy=(0,12.60,-0.02) | 297325 | `ramp_multi_x48.pcd` |
+| (-3.6, 0, 0.9) | t=(-3.790,0,0.619), rpy=(0,4.99,0) | 218894 | `ramp_multi_x36.pcd` |
+| (-2.6, 0, 0.9) | t=(-2.704,0,0.810), rpy=(0,5.01,0) | 176269 | `ramp_scan10_multi.pcd` |
+
+- 三份 `map<-rslidar` 平移与 spawn 一致 ⇒ LIO map 原点即 world，可直接融合（不是各自 map 拼贴）。
+- 融合 692488 点，`--mode band --band-m 0.35` 生成 **15 段**：`b05(x -4.3..-3.9, z 0.126) … b19(x 0.6..1.0, z 0.731)`，**逐段相邻、无空洞**（此前单位置只有 9 段、b01↔b12 空 3.45 m）。
+
+**真实 A*（`ramp_astar.json`）**
+
+| 项 | 读数 |
+|---|---|
+| start / goal | b05 中心 / b19 中心 |
+| points | **63** |
+| transitions | **16** |
+| 高差 | **0.6045 m** |
+| 逐点 z == 面 z_reference | **True** |
+| 逐点在合法 cells | **True** |
+| 段序列 | b05→b06→…→b19 连续 |
+
+**负控（`ramp_astar_negatives.json`）**：start 跨层 +0.30、goal 跨层 +0.25、start/goal 越界 —— 四项全部 `E_PLAN_GOAL_INVALID`（"no measured support within 0.10 m" / "不在任何支撑面足迹内"）。
+
+**边界**：band 模式每 XY 格取最低点，图上不存在 z=0 的"坡下地面"面，因此路线不可能从坡下穿过；这是数据结构保证，不是判据放宽。地图登记 `ramp_scan10 v2`（sha `7f19f690…`）。
