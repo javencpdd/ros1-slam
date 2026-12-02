@@ -164,3 +164,15 @@
 **待复核（不冒充通过）**：该次 goal `4.9,2.0` 与 pose `5.19,2.45` 几何距离 ≈0.54 m，却报 `reached`，超出 0.25 m 到达判据；`moved_during_task_m`/`err_to_goal_m` 为 `null`。判定属 local 完成判据或探针口径问题，转 R3-02 复核，不在本包下结论。
 
 **回归**：framework 493 OK（`framework_start_relay.txt`）。
+
+## 11. 2D 全局宿主可复现性（`planar_host_rerun.txt`）
+
+**问题**：`navigation_global_planar` 源码在库（`ws/src/navigation/planning/global/planar`），但容器构建空间（catkin 扫 `ws/src`，且与 `40_navigation` 重名会冲突）从未产出二进制；Codex 原证据的二进制身份因此不可复现。
+
+**处理**：
+1. 移出重名副本（`40_navigation/navigation_global_planar`），保留唯一入库路径。
+2. 独立构建：`cmake <pkg> -DCMAKE_PREFIX_PATH=/opt/ros/noetic -DCATKIN_DEVEL_PREFIX=/tmp/planar_devel && make -j4` → **CMAKE_RC=0 / MAKE_RC=0 / 0 error**，产物 `/tmp/planar_devel/lib/navigation_global_planar/planar_planner_node`。
+3. 复跑 `r3_planar_probe.py`：`exit_code=0`，GlobalPlanner 与 Navfn 均出路径；负控 7 项全部命中（`nonplanar`、`wrong_frame`、`occupied_goal`、`unknown_goal`、`unsupported_tolerance`、`static_map_replaced_closed`、`underinflated_navfn_footprint_blocked`）。
+4. 记录：容器整体 catkin 未纳入该包（重名/扫描路径），属**构建债**，正式镜像应把包放进被扫描的单一位置并纳入白名单。
+
+**2.4 仍未做**：Costmap 动态层真实观测时效（地图/观测时间一致、过期清除、断流不清空、错 frame/未来戳拒绝）——留待下一轮。

@@ -1,0 +1,36 @@
+-- Using CATKIN_DEVEL_PREFIX: /opt/ros1-slam/ws/devel
+-- Using CMAKE_PREFIX_PATH: /opt/ros/noetic
+-- This workspace overlays: /opt/ros/noetic
+-- Using PYTHON_EXECUTABLE: /usr/bin/python3
+-- Using Debian Python package layout
+-- Using empy: /usr/lib/python3/dist-packages/em.py
+-- Using CATKIN_ENABLE_TESTING: OFF
+-- catkin 0.8.12
+-- BUILD_SHARED_LIBS is on
+-- BUILD_SHARED_LIBS is on
+-- Using CATKIN_WHITELIST_PACKAGES: lite3_bt
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- ~~  traversing 1 packages in topological order:
+-- ~~  - lite3_bt
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- +++ processing catkin package: 'lite3_bt'
+-- ==> add_subdirectory(90_platform/lite3_bt)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Installing devel-space wrapper /opt/ros1-slam/ws/src/90_platform/lite3_bt/scripts/goal_gate.py to /opt/ros1-slam/ws/devel/lib/lite3_bt
+-- Installing devel-space wrapper /opt/ros1-slam/ws/src/90_platform/lite3_bt/scripts/bt_stage_marker.py to /opt/ros1-slam/ws/devel/lib/lite3_bt
+-- Installing devel-space wrapper /opt/ros1-slam/ws/src/90_platform/lite3_bt/scripts/navigation_executor.py to /opt/ros1-slam/ws/devel/lib/lite3_bt
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /opt/ros1-slam/ws/build
+Base path: /opt/ros1-slam/ws
+Source space: /opt/ros1-slam/ws/src
+Build space: /opt/ros1-slam/ws/build
+Devel space: /opt/ros1-slam/ws/devel
+Install space: /opt/ros1-slam/ws/install
+####
+#### Running command: "cmake /opt/ros1-slam/ws/src -DCATKIN_DEVEL_PREFIX=/opt/ros1-slam/ws/devel -DCMAKE_INSTALL_PREFIX=/opt/ros1-slam/ws/install -G Unix Makefiles" in "/opt/ros1-slam/ws/build"
+####
+####
+#### Running command: "make -j4" in "/opt/ros1-slam/ws/build/navigation/planning/global/planar"
+####
+Failed command '['make', '-j4']': [Errno 2] No such file or directory: '/opt/ros1-slam/ws/build/navigation/planning/global/planar'
