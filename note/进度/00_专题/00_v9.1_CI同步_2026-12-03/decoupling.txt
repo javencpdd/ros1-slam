@@ -1,0 +1,16 @@
+......F..
+======================================================================
+FAIL: test_projects_live_under_subprojects (test_decoupling.DecouplingTests.test_projects_live_under_subprojects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/ws/src/90_platform/v8_platform/verify/test_decoupling.py", line 40, in test_projects_live_under_subprojects
+    self.assertFalse((REPO / 'scripts/console').exists(),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     'P3 must live under subprojects/, not scripts/console')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : P3 must live under subprojects/, not scripts/console
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.113s
+
+FAILED (failures=1)

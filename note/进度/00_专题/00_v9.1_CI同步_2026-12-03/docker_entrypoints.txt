@@ -1,0 +1,19 @@
+test_both_host_plan_entrypoints_select_x86_without_writes (__main__.BuildEntrypointTests.test_both_host_plan_entrypoints_select_x86_without_writes) ... ok
+test_compose_hardening_applies_to_every_service (__main__.BuildEntrypointTests.test_compose_hardening_applies_to_every_service)
+回归：日志轮转 / no-new-privileges / core=0 必须落到**每一个**服务上。 ... ok
+test_compose_rosbridge_passes_master_uri_at_runtime (__main__.BuildEntrypointTests.test_compose_rosbridge_passes_master_uri_at_runtime)
+回归：rosbridge 的 master URI 必须由容器运行期展开，不能是 compose 构建期替换。 ... ok
+test_compose_uses_four_fresh_target_volumes_and_retains_no_legacy_mounts (__main__.BuildEntrypointTests.test_compose_uses_four_fresh_target_volumes_and_retains_no_legacy_mounts) ... ok
+test_dockerfile_guard_is_first_and_rejects_core_slim_unknown (__main__.BuildEntrypointTests.test_dockerfile_guard_is_first_and_rejects_core_slim_unknown) ... ok
+test_gazebo_plugin_path_prefers_split_sim_workspace (__main__.BuildEntrypointTests.test_gazebo_plugin_path_prefers_split_sim_workspace)
+回归：GAZEBO_PLUGIN_PATH 必须让 sim_ws 排在 ws 前面。 ... ok
+test_no_ros_build_is_clear_and_does_not_create_outputs (__main__.BuildEntrypointTests.test_no_ros_build_is_clear_and_does_not_create_outputs) ... ok
+test_owned_fixture_passes_argv_and_discards_all_ambient_build_inputs (__main__.BuildEntrypointTests.test_owned_fixture_passes_argv_and_discards_all_ambient_build_inputs) ... ok
+test_profile_slim_and_jobs_rejected_before_ros (__main__.BuildEntrypointTests.test_profile_slim_and_jobs_rejected_before_ros) ... ok
+test_python_source_has_valid_ast (__main__.BuildEntrypointTests.test_python_source_has_valid_ast) ... ok
+test_unknown_arguments_and_plan_clean_fail_before_ros (__main__.BuildEntrypointTests.test_unknown_arguments_and_plan_clean_fail_before_ros) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.756s
+
+OK
