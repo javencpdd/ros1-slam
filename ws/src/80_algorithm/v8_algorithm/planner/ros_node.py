@@ -110,8 +110,9 @@ def main(argv=None):
 
     def policy(value):
         result = {key: number for key, number in policy_args.items() if number is not None}
-        if value.get('schema_version') == 2:
-            result.update(obstacle_schema='map/v2', obstacle_count=len(value.get('obstacles', [])))
+        if value.get('schema_version') in (2, 3):
+            result.update(obstacle_schema='map/v%d' % value['schema_version'],
+                          obstacle_count=len(value.get('obstacles', [])))
         return result
 
     publisher = rospy.Publisher(rospy.get_param('~path_topic', 'support_route'), Path, queue_size=1, latch=True)

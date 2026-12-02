@@ -74,6 +74,21 @@ def _nearest_cell_pairs(cells_a, cells_b, cancel=None):
     a new bridge across a blocked region. Keeping ties permits a safe portal
     alongside a box instead of depending on set iteration order.
     """
+    shared = cells_a & cells_b
+    if shared:
+        return [(cell, cell) for cell in sorted(shared)]
+    # A shared cell has distance zero. For disjoint sets, unit-grid neighbors
+    # are the shortest possible portals; only wider gaps need the full search.
+    adjacent = []
+    for index, (x, y) in enumerate(cells_a):
+        if cancel is not None and index % 4096 == 0 and cancel():
+            raise PlannerError('E_PLAN_CANCELLED', 'portal search cancelled')
+        for other in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if other in cells_b:
+                adjacent.append(((x, y), other))
+    if adjacent:
+        return sorted(adjacent)
+
     best, distance, seen = [], float('inf'), 0
     for a in sorted(cells_a):
         for b in sorted(cells_b):
@@ -113,7 +128,9 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
         contract.validate('map', value, allow_obstacles=True)
     except contract.ContractError as error:
         raise PlannerError('E_PLAN_MAP_INVALID', '%s: %s' % (error.code, error.detail))
-    resolution = value['resolution'] if resolution is None else resolution
+    schema = value['schema_version']
+    map_resolution = value['resolution']
+    resolution = map_resolution if resolution is None else resolution
     surfaces = {s['surface_id']: s for s in value['surfaces']}
     obstacles = value.get('obstacles', [])
     for name, number in (('robot_radius_m', robot_radius_m), ('robot_height_m', robot_height_m)):
@@ -127,6 +144,9 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
     if (isinstance(resolution, bool) or not isinstance(resolution, (int, float))
             or not math.isfinite(resolution) or resolution <= 0):
         raise PlannerError('E_PLAN_INPUT', 'resolution must be finite and positive')
+    if schema == 3 and abs(resolution - map_resolution) >= 1e-12 and any(
+            'cells' in surface for surface in surfaces.values()):
+        raise PlannerError('E_PLAN_INPUT', 'cannot resample a map/v3 support cell mask')
     for label, point in (('start', start), ('goal', goal)):
         if (not isinstance(point, (tuple, list)) or len(point) != 3
                 or any(isinstance(n, bool) or not isinstance(n, (int, float))
@@ -198,6 +218,13 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                                           cells=rep.surface_cells(s))]
         if not candidates:
             raise PlannerError('E_PLAN_GOAL_INVALID', '%s 不在任何支撑面足迹内' % label)
+        if schema == 3:
+            # Keep the existing association window. For measured maps an empty
+            # height window is unknown; do not project onto a different floor.
+            candidates = [item for item in candidates if item[0] <= 0.10 + 1e-9]
+            if not candidates:
+                raise PlannerError('E_PLAN_GOAL_INVALID',
+                                   '%s height has no measured support within 0.10 m' % label)
         if surface_id is not None:
             matches = [item for item in candidates if item[1]['surface_id'] == surface_id]
             if not matches:
@@ -252,8 +279,19 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
         cells = filtered
 
     def node_of(point, surface):
-        if value['schema_version'] == 2:
-            sid = surface['surface_id']
+        sid = surface['surface_id']
+        if schema == 3 and 'cells' in surface:
+            # A connector must stay in the measured endpoint cell. Moving to
+            # another cell could cross an unobserved corner or a thin obstacle.
+            ix, iy = (_grid.cell_snap(axis, resolution) for axis in point[:2])
+            cell = ix, iy
+            support_point = (*point[:2], surface['z_reference'])
+            center = xyz(sid, cell)
+            if (cell not in cells[sid] or not obstacle_free(support_point, center)
+                    or not segment_has_clearance(support_point, center, center[2])):
+                raise PlannerError('E_PLAN_NO_ROUTE', 'no safe measured cell connector for endpoint')
+            return sid, ix, iy
+        if schema >= 2:
             support_point = (point[0], point[1], surface['z_reference'])
             # Do not snap a free endpoint through a thin box into another cell.
             candidates = []
@@ -297,15 +335,17 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                 continue
             pairs = (_nearest_cell_pairs(geometry_cells[sid], geometry_cells[other],
                                          cancel=cancel)
-                     if value['schema_version'] == 2 else
+                     if schema >= 2 else
                      [_nearest_cell_pair(cells[sid], cells[other], cancel=cancel)])
             for pair in pairs:
                 if (pair[0] not in cells[sid] or pair[1] not in cells[other]
                         or not obstacle_free(xyz(sid, pair[0]), xyz(other, pair[1]))):
                     continue
-                bridges.setdefault((sid, other), set()).add(pair)
+                source = sid, *pair[0]
+                target = other, *pair[1]
+                bridges.setdefault(source, set()).add(target)
                 if edge['bidirectional']:
-                    bridges.setdefault((other, sid), set()).add((pair[1], pair[0]))
+                    bridges.setdefault(target, set()).add(source)
 
     def neighbors(node):
         sid, ix, iy = node
@@ -321,11 +361,7 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                                                   _cell_center(*nxt, resolution),
                                                   surfaces[sid]['z_reference'])):
                     out.append((sid, nxt[0], nxt[1]))
-        for (a, b), pairs in bridges.items():
-            if a == sid:
-                for ca, cb in sorted(pairs):
-                    if (ix, iy) == ca:
-                        out.append((b, cb[0], cb[1]))
+        out.extend(sorted(bridges.get(node, ())))
         return out
 
     gx, gy = goal_node[1], goal_node[2]
@@ -342,8 +378,8 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
         _, g, node = heapq.heappop(open_heap)
         if node == goal_node:
             result = _result(node, came, surfaces, resolution, expansions,
-                             exact=value['schema_version'] == 2)
-            if value['schema_version'] == 2:
+                             exact=schema >= 2)
+            if schema >= 2:
                 first = (start[0], start[1], start_surface['z_reference'], start_surface['surface_id'])
                 last = (goal[0], goal[1], goal_surface['z_reference'], goal_surface['surface_id'])
                 if result['path'][0] != first:
@@ -355,7 +391,7 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                 result['length'] = round(sum(math.dist(a[:2], b[:2]) for a, b in
                                              zip(result['path'], result['path'][1:]))
                                          + .1 * len(result['transitions']), 6)
-                result['policy'] = {'obstacle_schema': 'map/v2',
+                result['policy'] = {'obstacle_schema': 'map/v%d' % schema,
                                     'robot_radius_m': robot_radius_m,
                                     'robot_height_m': robot_height_m,
                                     'obstacle_count': len(obstacles)}
