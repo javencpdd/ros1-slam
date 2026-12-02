@@ -322,6 +322,26 @@
 - 记录修正：§10.19 “不登记”已被 §10.20 取代（ramp 现为 DIAGNOSTIC ONLY 登记）；`latched=false` 是停止/故障锁存语义，不读成“地图未锁存”。
 - ramp 图 footprint 仅 0.4×3.0 m、carrier `start_y=-3.06` 在图外；规划前须修（N5）。
 
+
+## 10.22 BK1/BK2 闭合（`ramp_local_task.json` + `consumer_multilayer_exact.txt`）
+
+**BK2 多层 supported 命中**（真实 Trigger，精确层高）：
+
+| 查询 z | surface_id | supported |
+|---|---|---|
+| 0.116308（=m1 层高） | m1 | **true** |
+| 0.513317（=m5 层高） | m5 | **true** |
+| 0.2（非层高） | null | false（不猜） |
+
+digest 仍为 `808e5df5…`（与 B1 归一一致），6 层净空齐全。
+
+**BK1 斜坡支撑关联**（完整 body 图，`map_json=ramp_scan10_v1.json`，12 节点）：
+
+- 任务 301 被受理（goal `1.6,0`，`task_accepted_at_s=1.343`）；
+- `local_reason=E_LOCAL_SUPPORT`：支撑关联**真实执行并拒绝**（起点 `5.12,2.45` 不在 ramp 图 footprint `x∈[1.4,1.8]` 内），非 `NOT_READY`、非 `OBSTACLES_STALE`；
+- `moved_during_task_m=null`、`final_cmd=0`（未冒充运动）；
+- 结论：斜坡地图进入了真实支撑关联路径；拒绝原因可定位（起点在图外），不是消费者缺失。
+
 ## 11. 回归
 
 | 套件 | 结果 |
