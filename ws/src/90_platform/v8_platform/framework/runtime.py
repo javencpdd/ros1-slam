@@ -48,7 +48,9 @@ def _resolve_node(package, node_type):
     try:
         import roslib.packages as packages
         found = packages.find_node(package, node_type)
-        return found[0] if found else None
+        # 只有“同名可执行出现在多条包路径”时才需要绝对化；唯一时保留 rosrun，
+        # 既保持原有命令形态，也避免把唯一包的启动方式一并改掉。
+        return found[0] if found and len(found) > 1 else None
     except Exception:                                # noqa: BLE001
         return None
 
@@ -102,7 +104,7 @@ def default_command(instance, component, execution_context=None):
         command = [executable] if executable else ['rosrun', spec['package'], spec['type']]
         # ★节点名必须与图/roslaunch 一致★：直接跑脚本会落到可执行文件名
         #（例如 v8_localization_source），私有参数与 /node 名全对不上。
-        if not any(item.startswith('__name:=') for item in command):
+        if executable and not any(item.startswith('__name:=') for item in command):
             command.append('__name:=' + re.sub(
                 r'[^A-Za-z0-9_]', '_', instance.get('runtime_name') or instance['id']))
         if instance.get('runtime_name'):

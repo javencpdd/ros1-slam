@@ -111,8 +111,11 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(payload['param_files'],
                          ['lite3_safety:config/cmd_vel_mux.yaml'])
         self.assertEqual(payload['params'], {'default_priority': 'navigation'})
-        self.assertEqual(payload['argv'][:3],
-                         ['rosrun', 'lite3_safety', 'safe_cmd_vel_mux.py'])
+        # 包路径唯一时是 rosrun；多条同名可执行时 runtime 会先解析绝对路径。
+        self.assertTrue(payload['argv'][0].endswith('safe_cmd_vel_mux.py')
+                        or payload['argv'][:3] == ['rosrun', 'lite3_safety',
+                                                  'safe_cmd_vel_mux.py'],
+                        payload['argv'])
         self.assertIn('__name:=mux', payload['argv'])
         self.assertIn('__ns:=/nav', payload['argv'])
         Path(command[2]).unlink()
@@ -128,8 +131,10 @@ class RuntimeTests(unittest.TestCase):
         payload = json.loads(Path(command[2]).read_text())
         self.assertEqual(payload['config_path'], local['config'])
         self.assertEqual((payload['name'], payload['namespace']), ('local', None))
-        self.assertEqual(payload['argv'][:3],
-                         ['rosrun', 'v8_algorithm', 'run_local_ros_node.py'])
+        self.assertTrue(payload['argv'][0].endswith('run_local_ros_node.py')
+                        or payload['argv'][:3] == ['rosrun', 'v8_algorithm',
+                                                  'run_local_ros_node.py'],
+                        payload['argv'])
         self.assertIn('__name:=local', payload['argv'])
         Path(command[2]).unlink()
         plugin_plan, plugin_catalog = plan_for(GPLUGIN)
