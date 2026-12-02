@@ -100,6 +100,11 @@ def default_command(instance, component, execution_context=None):
         # 先解析绝对路径；解析不到才退回 rosrun。
         executable = _resolve_node(spec['package'], spec['type'])
         command = [executable] if executable else ['rosrun', spec['package'], spec['type']]
+        # ★节点名必须与图/roslaunch 一致★：直接跑脚本会落到可执行文件名
+        #（例如 v8_localization_source），私有参数与 /node 名全对不上。
+        if not any(item.startswith('__name:=') for item in command):
+            command.append('__name:=' + re.sub(
+                r'[^A-Za-z0-9_]', '_', instance.get('runtime_name') or instance['id']))
         if instance.get('runtime_name'):
             command.append('__name:=' + re.sub(
                 r'[^A-Za-z0-9_]', '_', instance['runtime_name']))
