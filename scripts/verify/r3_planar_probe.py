@@ -21,7 +21,7 @@ FRAME = 'r3_map'
 BASE_FRAME = 'r3_map_probe'
 MAP_TOPIC = '/r3_planar/map'
 RESOLUTION = 0.2
-SCAN_TOPIC = '/r3_planar/scan'
+CLOUD_TOPIC = '/r3_planar/points'
 
 
 def grid(closed=False):
@@ -67,26 +67,33 @@ def coordinates(path):
 
 
 def publish_scan(scan_pub, x, y, frame=BASE_FRAME, stamp=None, persist_s=0.0):
-    """在 (x,y) 打一个动态障碍；传感器在原点、朝向该点。"""
-    from sensor_msgs.msg import LaserScan
-    theta = math.atan2(y, x)
-    message = LaserScan()
-    message.header.frame_id = frame
-    message.header.stamp = stamp if stamp is not None else rospy.Time.now()
-    # 单 ray：angle_min==angle_max，increment 必须 >0（costmap 会按 increment 反算期望点数）
-    distance = math.hypot(x, y)
-    message.angle_min = theta
-    message.angle_max = theta
-    message.angle_increment = max(0.01, abs(math.radians(1.0)))
-    message.range_min = 0.05
-    message.range_max = 20.0
-    message.ranges = [distance]
+    """在 (x,y) 打一个动态障碍（PointCloud2 单点，z=0.1 落入高度带）。"""
+    import struct
+
+    from sensor_msgs.msg import PointCloud2, PointField
+
+    def make(stamp_value):
+        message = PointCloud2()
+        message.header.frame_id = frame
+        message.header.stamp = stamp_value
+        message.height = 1
+        message.width = 1
+        message.fields = [PointField('x', 0, PointField.FLOAT32, 1),
+                          PointField('y', 4, PointField.FLOAT32, 1),
+                          PointField('z', 8, PointField.FLOAT32, 1)]
+        message.is_bigendian = False
+        message.point_step = 12
+        message.row_step = 12
+        message.is_dense = True
+        message.data = struct.pack('fff', x, y, 0.1)
+        return message
+
+    message = make(stamp if stamp is not None else rospy.Time.now())
     scan_pub.publish(message)
     if persist_s:
         deadline = time.monotonic() + persist_s
         while time.monotonic() < deadline and not rospy.is_shutdown():
-            message.header.stamp = rospy.Time.now()
-            scan_pub.publish(message)
+            scan_pub.publish(make(rospy.Time.now()))
             rospy.sleep(0.2)
 
 
@@ -117,16 +124,13 @@ def probe(binary, name, plugin, map_pub):
                     {'name': 'obstacle', 'type': 'costmap_2d::ObstacleLayer'},
                     {'name': 'inflation', 'type': 'costmap_2d::InflationLayer'}],
         'static': {'map_topic': MAP_TOPIC, 'first_map_only': False},
-        'obstacle': {'observation_sources': 'scan',
-                     'scan': {'topic': SCAN_TOPIC, 'data_type': 'LaserScan',
-                              'marking': True, 'clearing': True,
-                              # 默认 obstacle_range=2.5 m 会静默丢掉 3.5 m 处的标记点
-                              'obstacle_range': 8.0, 'raytrace_range': 8.0,
-                              'max_obstacle_height': 2.0, 'min_obstacle_height': -1.0,
-                              # 不因"没发数据"判 not current；标记保留到下一次
-                              # 合法 clearing 观测——断流不得被解释成空闲。
-                              'expected_update_rate': 0.0,
-                              'observation_persistence': 0.0}},
+        'obstacle': {'observation_sources': 'cloud',
+                     'cloud': {'topic': CLOUD_TOPIC, 'data_type': 'PointCloud2',
+                               'marking': True, 'clearing': True,
+                               'obstacle_range': 8.0, 'raytrace_range': 8.0,
+                               'max_obstacle_height': 2.0, 'min_obstacle_height': -1.0,
+                               'expected_update_rate': 0.0,
+                               'observation_persistence': 0.0}},
         'inflation': {'inflation_radius': 0.30, 'cost_scaling_factor': 5.0},
     })
     map_pub.publish(grid())
@@ -152,15 +156,30 @@ def probe(binary, name, plugin, map_pub):
         assert not make_plan(start, goal, 0.1).plan.poses
         negatives = ['nonplanar', 'wrong_frame', 'occupied_goal', 'unknown_goal',
                      'unsupported_tolerance', 'static_map_replaced_closed']
+        if plugin == 'navfn/NavfnROS':
+            inflation = Client(namespace + '/global_costmap/inflation', timeout=3)
+            try:
+                inflation.update_configuration({'inflation_radius': 0.10, 'cost_scaling_factor': 10.0})
+                wait_for_reply(make_plan, start, goal, process, lambda item: not item.poses)
+                inflation.update_configuration({'inflation_radius': 0.30, 'cost_scaling_factor': 5.0})
+                wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
+                negatives.append('underinflated_navfn_footprint_blocked')
+            finally:
+                inflation.close()
+        map_pub.publish(grid(closed=True))
+        wait_for_reply(make_plan, start, goal, process, lambda item: not item.poses)
+        map_pub.publish(grid())
+        restored = wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
         # ---- 动态观测时效（2.4 / D 项）----
         dynamic = {}
         try:
-            from sensor_msgs.msg import LaserScan
-            scan_pub = rospy.Publisher(SCAN_TOPIC, LaserScan, queue_size=1)
+            from sensor_msgs.msg import PointCloud2 as _Cloud
+            scan_pub = rospy.Publisher(CLOUD_TOPIC, _Cloud, queue_size=1)
             rospy.sleep(0.5)
             # 1) 合法动态障碍被 Costmap 消费：注入点取**基线路径上**的真实点，
             #    判据是"路径相对基线改变"——否则 (2.3,0.7) 这类静态已占点恒真、无鉴别力。
-            marker = points[len(points) // 2]
+            # 取基线路径前段（可绕行）而非最窄处：既具鉴别力，又不必然无解
+            marker = points[min(10, len(points) - 2)]
             publish_scan(scan_pub, marker[0], marker[1], persist_s=1.5)
             rospy.sleep(0.8)
             blocked = coordinates(make_plan(start, goal, 0.0).plan)
@@ -168,6 +187,12 @@ def probe(binary, name, plugin, map_pub):
             dynamic['obstacle_changes_path'] = not (
                 len(blocked) == len(points)
                 and all(math.dist(a, b) < 0.05 for a, b in zip(blocked, points)))
+            dynamic['obstacle_params'] = {
+                key: value for key, value in (rospy.get_param(
+                    namespace + '/global_costmap/obstacle', {}) or {}).items()
+                if key in ('observation_sources', 'combination_method')}
+            dynamic['cloud_params'] = rospy.get_param(
+                namespace + '/global_costmap/obstacle/cloud', {})
             try:
                 dynamic['marker_cost'] = cost_at(
                     namespace + '/global_costmap/costmap', marker[0], marker[1])
@@ -208,20 +233,7 @@ def probe(binary, name, plugin, map_pub):
                 negatives.append('wrong_frame_scan_ignored')
         except Exception as error:  # 记录而非崩溃：动态层不可用时如实标红
             dynamic['error'] = str(error)[:120]
-        if plugin == 'navfn/NavfnROS':
-            inflation = Client(namespace + '/global_costmap/inflation', timeout=3)
-            try:
-                inflation.update_configuration({'inflation_radius': 0.10, 'cost_scaling_factor': 10.0})
-                wait_for_reply(make_plan, start, goal, process, lambda item: not item.poses)
-                inflation.update_configuration({'inflation_radius': 0.30, 'cost_scaling_factor': 5.0})
-                wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
-                negatives.append('underinflated_navfn_footprint_blocked')
-            finally:
-                inflation.close()
-        map_pub.publish(grid(closed=True))
-        wait_for_reply(make_plan, start, goal, process, lambda item: not item.poses)
-        map_pub.publish(grid())
-        restored = wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
+
         result = {'plugin': plugin, 'service': service, 'frame': plan.header.frame_id,
                   'path': points, 'reopened_path': coordinates(restored),
                   'negatives': negatives, 'dynamic': dynamic}
