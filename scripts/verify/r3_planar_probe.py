@@ -86,7 +86,9 @@ def publish_scan(scan_pub, x, y, frame=BASE_FRAME, stamp=None, persist_s=0.0):
         message.point_step = 12
         message.row_step = 12
         message.is_dense = True
-        message.data = struct.pack('fff', x, y, 0.1)
+        # tf 里 r3_map_probe 位于 r3_map 的 (0.7,0.7)；base 系坐标必须扣掉该平移
+        bx, by = (x - 0.7, y - 0.7) if frame == BASE_FRAME else (x, y)
+        message.data = struct.pack('fff', bx, by, 0.1)
         return message
 
     message = make(stamp if stamp is not None else rospy.Time.now())
@@ -107,6 +109,13 @@ def cost_at(topic, x, y, timeout=5.0):
     if not (0 <= i < info.width and 0 <= j < info.height):
         return None
     return message.data[j * info.width + i]
+
+
+def max_delta(left, right):
+    """逐点最大偏差；长度不等返回 None（判据不可比）。"""
+    if len(left) != len(right):
+        return None
+    return round(max(math.dist(a, b) for a, b in zip(left, right)), 4)
 
 
 def near(point, x, y, tol=0.45):
@@ -230,17 +239,27 @@ def probe(binary, name, plugin, map_pub):
             dynamic['legit_stamp_changes_path'] = not (
                 len(legit) == len(blocked)
                 and all(math.dist(a, b) < 0.05 for a, b in zip(legit, blocked)))
+            dynamic.setdefault('positive_controls', [])
             if dynamic['legit_stamp_changes_path']:
-                negatives.append('legit_stamp_changes_path')
+                dynamic['positive_controls'].append('legit_stamp_changes_path')
             # 未来戳点离 legit_point >1.0 m，避开其膨胀区
+            # 必须同时满足：离 legit >1.0 m（避开其膨胀区）且离传感器原点 <2.5 m
+            # （远小于 obstacle_range=3.0，否则该点本就不会被标记 → 负控恒真）。
+            origin = (0.7, 0.7)
             future_point = None
-            for candidate in legit[::-1]:
-                if math.dist(candidate[:2], legit_point[:2]) > 1.0:
+            for candidate in legit[2:-1]:
+                far_from_legit = math.dist(candidate[:2], legit_point[:2]) > 1.0
+                near_enough = math.dist(candidate[:2], origin) < 2.5
+                if far_from_legit and near_enough:
                     future_point = candidate
                     break
             dynamic['future_point'] = ([round(future_point[0], 3), round(future_point[1], 3)]
                                        if future_point else None)
-            dynamic['future_point_precondition'] = bool(future_point)
+            dynamic['future_point_precondition'] = (
+                None if not future_point else {
+                    'dist_to_legit': round(math.dist(future_point[:2], legit_point[:2]), 3),
+                    'dist_to_origin': round(math.dist(future_point[:2], origin), 3),
+                    'obstacle_range': 3.0})
             if future_point and dynamic['legit_stamp_changes_path']:
                 publish_scan(scan_pub, future_point[0], future_point[1],
                              stamp=rospy.Time.now() + rospy.Duration(10.0))
@@ -253,6 +272,15 @@ def probe(binary, name, plugin, map_pub):
                     negatives.append('future_stamp_rejected')
             else:
                 dynamic['future_stamp_rejected'] = None
+            current_future = future if 'future' in dir() else None
+            dynamic['path_lengths'] = {'baseline': len(points), 'blocked': len(blocked),
+                                       'legit': len(legit),
+                                       'future': len(future) if current_future else None}
+            dynamic['max_delta'] = {
+                'blocked_vs_baseline': max_delta(blocked, points),
+                'legit_vs_blocked': max_delta(legit, blocked),
+                'future_vs_legit': max_delta(current_future, legit)}
+            dynamic['stream_loss_max_delta_vs_baseline'] = max_delta(after, points)
             if dynamic.get('obstacle_changes_path'):
                 negatives.append('dynamic_obstacle_changes_path')
             if dynamic['stream_loss_keeps_marking']:
