@@ -1,0 +1,751 @@
+{
+  "command": "python3 -B scripts/verify/r3_support_routes.py",
+  "revision": "618a7d011d4bdb3fb31e8c0a47e6ff7682014d73",
+  "planner_sha256": "d4f740fcc46a99afa8c990a399a05cff5ba057d36219ae605fd9be17b267e04d",
+  "same_xy_registered_map": {
+    "asset": "data/maps/generated/nist_mapped_v1.json",
+    "sha256": "6fbaf6b3878d3b88b8af519cf316e80e4fd2b8a8c8090d64c949437467aa5bc5",
+    "start": [
+      -0.85,
+      -0.35,
+      0.116308
+    ],
+    "goal": [
+      -0.85,
+      -0.35,
+      0.513317
+    ],
+    "inputs": {
+      "min_clearance_m": 0.05,
+      "start_surface_id": "m1",
+      "goal_surface_id": "m5"
+    },
+    "result": {
+      "ok": true,
+      "path": [
+        [
+          -0.85,
+          -0.35,
+          0.116308,
+          "m1"
+        ],
+        [
+          -0.8500000000000001,
+          -0.35000000000000003,
+          0.116308,
+          "m1"
+        ],
+        [
+          -0.8500000000000001,
+          -0.35000000000000003,
+          0.216664,
+          "m2"
+        ],
+        [
+          -0.75,
+          -0.25,
+          0.216664,
+          "m2"
+        ],
+        [
+          -0.75,
+          -0.25,
+          0.319393,
+          "m3"
+        ],
+        [
+          -0.75,
+          -0.25,
+          0.419078,
+          "m4"
+        ],
+        [
+          -0.75,
+          -0.35000000000000003,
+          0.419078,
+          "m4"
+        ],
+        [
+          -0.8500000000000001,
+          -0.35000000000000003,
+          0.419078,
+          "m4"
+        ],
+        [
+          -0.8500000000000001,
+          -0.35000000000000003,
+          0.513317,
+          "m5"
+        ],
+        [
+          -0.85,
+          -0.35,
+          0.513317,
+          "m5"
+        ]
+      ],
+      "segments": [
+        {
+          "surface": "m1",
+          "cells": 2
+        },
+        {
+          "surface": "m2",
+          "cells": 2
+        },
+        {
+          "surface": "m3",
+          "cells": 1
+        },
+        {
+          "surface": "m4",
+          "cells": 3
+        },
+        {
+          "surface": "m5",
+          "cells": 2
+        }
+      ],
+      "transitions": [
+        {
+          "from": "m1",
+          "to": "m2"
+        },
+        {
+          "from": "m2",
+          "to": "m3"
+        },
+        {
+          "from": "m3",
+          "to": "m4"
+        },
+        {
+          "from": "m4",
+          "to": "m5"
+        }
+      ],
+      "expansions": 108,
+      "length": 0.741421,
+      "policy": {
+        "obstacle_schema": "map/v3",
+        "robot_radius_m": null,
+        "robot_height_m": null,
+        "obstacle_count": 0,
+        "min_clearance_m": 0.05
+      }
+    }
+  },
+  "unhinted_nearest_layer": {
+    "requested_goal": [
+      -0.85,
+      -0.35,
+      0.51331
+    ],
+    "actual": [
+      -0.85,
+      -0.35,
+      0.513317,
+      "m5"
+    ]
+  },
+  "wrong_layer": {
+    "start": [
+      0.05,
+      -0.95,
+      0.116308
+    ],
+    "goal": [
+      0.05,
+      -0.95,
+      0.513317
+    ],
+    "inputs": {
+      "min_clearance_m": 0.05
+    },
+    "error": "E_PLAN_GOAL_INVALID",
+    "detail": "goal height has no measured support within 0.10 m"
+  },
+  "measured_mask_resampling": {
+    "start": [
+      -0.85,
+      -0.35,
+      0.116308
+    ],
+    "goal": [
+      -0.85,
+      -0.35,
+      0.513317
+    ],
+    "inputs": {
+      "resolution": 0.2
+    },
+    "error": "E_PLAN_INPUT",
+    "detail": "cannot resample a map/v3 support cell mask"
+  },
+  "declared_gazebo_ramp_topology": {
+    "asset": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/ramp_nav/maps/ramp.json",
+    "sha256": "3c256929e5b74caeeda526091112db8e4042a7fe627531b7e639ad97a0fdb93f",
+    "start": [
+      -2.0,
+      1.0,
+      0.0
+    ],
+    "goal": [
+      6.0,
+      1.0,
+      0.6
+    ],
+    "inputs": {
+      "min_clearance_m": 0.05,
+      "robot_radius_m": 0.3,
+      "robot_height_m": 0.5
+    },
+    "result": {
+      "ok": true,
+      "path": [
+        [
+          -2.0,
+          1.0,
+          0,
+          "ground"
+        ],
+        [
+          -1.9000000000000001,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -1.7000000000000002,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -1.5,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -1.3,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -1.1,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -0.9,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -0.7000000000000001,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -0.5,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -0.30000000000000004,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          -0.1,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          0.1,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          0.30000000000000004,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          0.5,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          0.7000000000000001,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          0.9,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          1.1,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          1.3,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          1.3,
+          1.1,
+          0.06,
+          "ramp01"
+        ],
+        [
+          1.5,
+          1.1,
+          0.12,
+          "ramp02"
+        ],
+        [
+          1.7000000000000002,
+          1.1,
+          0.12,
+          "ramp02"
+        ],
+        [
+          1.9000000000000001,
+          1.1,
+          0.18,
+          "ramp03"
+        ],
+        [
+          2.1,
+          1.1,
+          0.18,
+          "ramp03"
+        ],
+        [
+          2.3000000000000003,
+          1.1,
+          0.24,
+          "ramp04"
+        ],
+        [
+          2.5,
+          1.1,
+          0.24,
+          "ramp04"
+        ],
+        [
+          2.7,
+          1.1,
+          0.3,
+          "ramp05"
+        ],
+        [
+          2.9000000000000004,
+          1.1,
+          0.3,
+          "ramp05"
+        ],
+        [
+          3.1,
+          1.1,
+          0.36,
+          "ramp06"
+        ],
+        [
+          3.3000000000000003,
+          1.1,
+          0.36,
+          "ramp06"
+        ],
+        [
+          3.5,
+          1.1,
+          0.42,
+          "ramp07"
+        ],
+        [
+          3.7,
+          1.1,
+          0.42,
+          "ramp07"
+        ],
+        [
+          3.9000000000000004,
+          1.1,
+          0.48,
+          "ramp08"
+        ],
+        [
+          4.1000000000000005,
+          1.1,
+          0.48,
+          "ramp08"
+        ],
+        [
+          4.3,
+          1.1,
+          0.54,
+          "ramp09"
+        ],
+        [
+          4.5,
+          1.1,
+          0.54,
+          "ramp09"
+        ],
+        [
+          4.7,
+          1.1,
+          0.6,
+          "ramp10"
+        ],
+        [
+          4.9,
+          1.1,
+          0.6,
+          "ramp10"
+        ],
+        [
+          5.1000000000000005,
+          1.1,
+          0.6,
+          "platform"
+        ],
+        [
+          5.300000000000001,
+          1.1,
+          0.6,
+          "platform"
+        ],
+        [
+          5.5,
+          1.1,
+          0.6,
+          "platform"
+        ],
+        [
+          5.7,
+          1.1,
+          0.6,
+          "platform"
+        ],
+        [
+          5.9,
+          1.1,
+          0.6,
+          "platform"
+        ],
+        [
+          6.1000000000000005,
+          1.1,
+          0.6,
+          "platform"
+        ],
+        [
+          6.0,
+          1.0,
+          0.6,
+          "platform"
+        ]
+      ],
+      "segments": [
+        {
+          "surface": "ground",
+          "cells": 18
+        },
+        {
+          "surface": "ramp01",
+          "cells": 1
+        },
+        {
+          "surface": "ramp02",
+          "cells": 2
+        },
+        {
+          "surface": "ramp03",
+          "cells": 2
+        },
+        {
+          "surface": "ramp04",
+          "cells": 2
+        },
+        {
+          "surface": "ramp05",
+          "cells": 2
+        },
+        {
+          "surface": "ramp06",
+          "cells": 2
+        },
+        {
+          "surface": "ramp07",
+          "cells": 2
+        },
+        {
+          "surface": "ramp08",
+          "cells": 2
+        },
+        {
+          "surface": "ramp09",
+          "cells": 2
+        },
+        {
+          "surface": "ramp10",
+          "cells": 2
+        },
+        {
+          "surface": "platform",
+          "cells": 7
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ground",
+          "to": "ramp01"
+        },
+        {
+          "from": "ramp01",
+          "to": "ramp02"
+        },
+        {
+          "from": "ramp02",
+          "to": "ramp03"
+        },
+        {
+          "from": "ramp03",
+          "to": "ramp04"
+        },
+        {
+          "from": "ramp04",
+          "to": "ramp05"
+        },
+        {
+          "from": "ramp05",
+          "to": "ramp06"
+        },
+        {
+          "from": "ramp06",
+          "to": "ramp07"
+        },
+        {
+          "from": "ramp07",
+          "to": "ramp08"
+        },
+        {
+          "from": "ramp08",
+          "to": "ramp09"
+        },
+        {
+          "from": "ramp09",
+          "to": "ramp10"
+        },
+        {
+          "from": "ramp10",
+          "to": "platform"
+        }
+      ],
+      "expansions": 860,
+      "length": 9.382843,
+      "policy": {
+        "obstacle_schema": "map/v3",
+        "robot_radius_m": 0.3,
+        "robot_height_m": 0.5,
+        "obstacle_count": 0,
+        "min_clearance_m": 0.05
+      }
+    },
+    "geometry_clearance_verified": false,
+    "known_solid_overlap": {
+      "box": {
+        "color": [
+          0.65,
+          0.46,
+          0.24,
+          1
+        ],
+        "max": [
+          1.4,
+          2.0,
+          0.06
+        ],
+        "min": [
+          1.0,
+          0.0,
+          0
+        ],
+        "name": "ramp01"
+      },
+      "route_points": [
+        [
+          1.1,
+          1.1,
+          0,
+          "ground"
+        ],
+        [
+          1.3,
+          1.1,
+          0,
+          "ground"
+        ]
+      ]
+    }
+  },
+  "diagnostic_scan_flat_patch_only": {
+    "asset": "data/maps/generated/ramp_scan10_v1.json",
+    "sha256": "aae260e1a776d239720e1481667764a5e2958ce4ba38ebe2edcf340891f9edee",
+    "start": [
+      1.55,
+      -0.05,
+      -0.049209
+    ],
+    "goal": [
+      1.45,
+      1.45,
+      -0.049209
+    ],
+    "inputs": {},
+    "result": {
+      "ok": true,
+      "path": [
+        [
+          1.55,
+          -0.05,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.05,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.15000000000000002,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.25,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.35000000000000003,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.45,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.55,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.65,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.75,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.8500000000000001,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          0.9500000000000001,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          1.05,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          1.1500000000000001,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          1.25,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.55,
+          1.35,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.4500000000000002,
+          1.4500000000000002,
+          -0.049209,
+          "m1"
+        ],
+        [
+          1.45,
+          1.45,
+          -0.049209,
+          "m1"
+        ]
+      ],
+      "segments": [
+        {
+          "surface": "m1",
+          "cells": 17
+        }
+      ],
+      "transitions": [],
+      "expansions": 29,
+      "length": 1.541421,
+      "policy": {
+        "obstacle_schema": "map/v3",
+        "robot_radius_m": null,
+        "robot_height_m": null,
+        "obstacle_count": 0
+      }
+    }
+  }
+}

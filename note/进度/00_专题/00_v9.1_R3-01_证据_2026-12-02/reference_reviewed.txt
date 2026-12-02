@@ -1,0 +1,24 @@
+reference_source=3bbcb3d3415bfa14257b70b8bc4041a6f284b04c
+worktree=d0d4760960f42f3edbe725a39242c4ea600fdf38
+test_dir=ws/src/80_algorithm/v8_algorithm/planner/tests pattern=test_native_references.py
+test_clock_rollback_cannot_restore_an_expired_reference (test_native_references.FarReferenceTest) ... ok
+test_completed_stream_comes_from_existing_arrival_check (test_native_references.FarReferenceTest) ... ok
+test_deadline_beats_late_arrival (test_native_references.FarReferenceTest) ... ok
+test_direct_replacement_keeps_old_terminal_and_invalidates_consumer (test_native_references.FarReferenceTest) ... ok
+test_expired_stream_is_unknown_with_no_waypoints (test_native_references.FarReferenceTest) ... ok
+test_missing_result_generation_cannot_overwrite_cache (test_native_references.FarReferenceTest) ... ok
+test_next_execution_needs_a_fresh_request_and_cannot_relabel_old_data (test_native_references.FarReferenceTest) ... ok
+test_producer_wont_reuse_clock_after_rollback (test_native_references.FarReferenceTest) ... ok
+test_replay_tamper_expiry_and_cancellation (test_native_references.FarReferenceTest) ... ok
+test_updates_are_sequenced_without_reissuing_task (test_native_references.FarReferenceTest) ... ok
+test_already_at_goal_does_not_fabricate_a_route (test_native_references.SupportReferenceTest) ... ok
+test_late_cancel_at_completion_boundary (test_native_references.SupportReferenceTest) ... ok
+test_refuses_conflicting_transition_kinds (test_native_references.SupportReferenceTest) ... ok
+test_rejects_expiry_before_and_during_search (test_native_references.SupportReferenceTest) ... ok
+test_same_xy_finite_route_preserves_transitions (test_native_references.SupportReferenceTest) ... ok
+test_unbound_map_and_cancellation_are_rejected (test_native_references.SupportReferenceTest) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.936s
+
+OK

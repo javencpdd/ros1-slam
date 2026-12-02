@@ -1,0 +1,178 @@
+reference_source=3bbcb3d3415bfa14257b70b8bc4041a6f284b04c
+worktree=d0d4760960f42f3edbe725a39242c4ea600fdf38
+test_dir=ws/src/80_algorithm/v8_algorithm/planner/tests pattern=test_*.py
+test_offline_module_really_carries_the_query_token (test_capability_online_firewall.OnlineCapabilityFirewallTest) ... ok
+test_online_modules_do_not_import_offline_capability (test_capability_online_firewall.OnlineCapabilityFirewallTest) ... ok
+test_T14_radius_is_hypot_of_two_limits (test_far_node.ArrivalTests) ... ok
+test_T15_arrival_is_per_axis (test_far_node.ArrivalTests)
+★到达判据逐轴判（2026-11-26 裁决④）★ ... ok
+test_T16_new_goal_resets_arrival (test_far_node.ArrivalTests) ... ok
+test_T17_no_target_no_pose_or_halted_is_silent (test_far_node.ArrivalTests)
+没有目标 / 没有位姿 / 已被取消时不许发信号。 ... ok
+test_T18_warmup_reason_is_bt_transient (test_far_node.BtHandshakeTests) ... ok
+test_T19_transient_list_matches_bt_console (test_far_node.BtHandshakeTests) ... ok
+test_T20_reach_reads_do_not_write_path_status (test_far_node.BtHandshakeTests)
+上游「还没到」只能当附加字段，不能把路径状态改成失败。 ... ok
+test_08_cancel_frame_parsed_by_local_policy (test_far_node.ContractTests) ... ok
+test_09_ack_frame_roundtrip (test_far_node.ContractTests) ... ok
+test_01_two_point_path_is_exactly_two_frames (test_far_node.PathShapeTests) ... ok
+test_02_pose_stamped_z_is_not_flattened (test_far_node.PathShapeTests)
+z 被压平不是美观问题：局部规划器会拿到差几米的落点，多层场景直接撞层间平台。 ... ok
+test_02b_task_frame_keeps_real_z_when_path_z_unset (test_far_node.PathShapeTests)
+R3-01：path_z 未设时，任务帧必须保留 pose/waypoint 的真实 z（退出平面化）。 ... ok
+test_02c_task_frame_flattens_only_in_explicit_fixed_mode (test_far_node.PathShapeTests) ... ok
+test_03_height_classification_uses_strict_less_than (test_far_node.PathShapeTests) ... ok
+test_04_missing_input_publishes_status_only (test_far_node.StateTests) ... ok
+test_05_cancel_keeps_halted_until_new_goal (test_far_node.StateTests) ... ok
+test_06_near_waypoint_extends_to_lookahead (test_far_node.StateTests) ... ok
+test_07_far_waypoint_stays_two_points (test_far_node.StateTests) ... ok
+test_13_main_path_never_carries_lookahead_point (test_far_node.StateTests)
+`/global_path` 的末点必须就是航点本身；延长点只能走 `/v8/gait_guard/path`。 ... ok
+test_10_transform_rotates_then_translates (test_far_node.TransformAndFaultTests)
+转帧自己算（镜像里没有 tf2_sensor_msgs）。纯平移近似在 1 m 外就 >0.2 m 误差。 ... ok
+test_11_fault_cancel_tracks_ack_and_times_out (test_far_node.TransformAndFaultTests) ... ok
+test_12_new_goal_clears_pending_cancel (test_far_node.TransformAndFaultTests)
+新 goal ＝ 操作员重新下达任务，上一轮的 ack 欠账不该在正常行驶里冒出来。 ... ok
+test_expired_production_time_rejected (test_far_task_identity.CacheAndFreshness)
+生产时间过旧 ⇒ 过期，不看接收时间。 ... ok
+test_fresh_production_time_accepted (test_far_task_identity.CacheAndFreshness) ... ok
+test_new_mission_low_gen_not_rejected_by_old_cache (test_far_task_identity.CacheAndFreshness)
+上一任务跑到 gen=99，新任务 gen 从 1 开始也必须被接受。 ... ok
+test_refresh_uses_cached_identity_only (test_far_task_identity.CacheAndFreshness)
+刷新只用已通过校验的缓存身份；换任务后旧缓存不得继续发。 ... ok
+test_revoke_then_new_mission_works (test_far_task_identity.CacheAndFreshness) ... ok
+test_association_is_diagnostic_only (test_far_task_identity.TaskAssociation)
+★关联不再是判据（2026-11-27 裁决）★ ... ok
+test_concurrent_switch_uses_latest_request (test_far_task_identity.TaskAssociation)
+并发切换：连续两次换目标，只有**最后一次请求之后**的结果被接受。 ... ok
+test_late_waypoint_from_old_goal_rejected (test_far_task_identity.TaskAssociation)
+旧任务旧航点：结果时间够新，但**终点偏向上一目标** ⇒ 拒绝。 ... ok
+test_no_request_no_result (test_far_task_identity.TaskAssociation)
+没有请求就没有关联：任何航点都不得输出（防"无人认领"的结果被贴标）。 ... ok
+test_result_for_current_goal_accepted (test_far_task_identity.TaskAssociation)
+合法：结果晚于请求、终点朝新目标 ⇒ 接受。 ... ok
+test_revoked_blocks_even_when_associated (test_far_task_identity.TaskAssociation)
+撤销后即使结果关联成立也不得输出。 ... ok
+test_same_coordinate_repeat_request_is_idempotent (test_far_task_identity.TaskAssociation)
+重复请求（同坐标同 mission）：不推进版本；结果时间更新即可继续用。 ... ok
+test_detour_waypoint_allowed (test_far_task_identity.TaskIdentity) ... ok
+test_geometry_guard_expires (test_far_task_identity.TaskIdentity) ... ok
+test_halted_adapter_emits_no_task (test_far_task_identity.TaskIdentity) ... ok
+test_identity_source_priority (test_far_task_identity.TaskIdentity) ... ok
+test_invalidation_always_published (test_far_task_identity.TaskIdentity) ... ok
+test_jitter_below_quantum_keeps_revision (test_far_task_identity.TaskIdentity) ... ok
+test_late_old_mission_identity_ignored (test_far_task_identity.TaskIdentity) ... ok
+test_late_waypoint_boundary (test_far_task_identity.TaskIdentity) ... ok
+test_late_waypoint_from_old_request_is_rejected (test_far_task_identity.TaskIdentity)
+★缺陷回归（原 known_limitation）★：旧请求的航点在保护窗之后到达，必须被拒。 ... ok
+test_missing_now_drops_everything (test_far_task_identity.TaskIdentity)
+`now=None` 会退化成 0.0；对真钟时间戳来说恒落在保护窗内 ⇒ 每一帧都被丢。 ... ok
+test_mission_switch_guard_drops_inflight_waypoint (test_far_task_identity.TaskIdentity) ... ok
+test_new_result_then_old_result_interleaved (test_far_task_identity.TaskIdentity)
+新任务合法 Path 先到、旧任务结果随后到：旧结果不得借用新关联进入新任务。 ... ok
+test_pose_stream_does_not_advance_revision (test_far_task_identity.TaskIdentity) ... ok
+test_rapid_abc_switch_only_latest_request_passes (test_far_task_identity.TaskIdentity)
+A→B→C 快速切换：只有 C 的请求编号能通过，A/B 的结果一律拒。 ... ok
+test_real_waypoint_change_advances (test_far_task_identity.TaskIdentity) ... ok
+test_revoked_mission_never_rearmed (test_far_task_identity.TaskIdentity) ... ok
+test_same_coordinate_new_mission_is_new (test_far_task_identity.TaskIdentity) ... ok
+test_same_direction_waypoint_allowed (test_far_task_identity.TaskIdentity) ... ok
+test_same_mission_is_idempotent (test_far_task_identity.TaskIdentity) ... ok
+test_stale_waypoint_rejected_by_geometry (test_far_task_identity.TaskIdentity) ... ok
+test_waypoint_cannot_create_mission (test_far_task_identity.TaskIdentity) ... ok
+test_zero_seq_result_is_rejected (test_far_task_identity.TaskIdentity)
+无身份结果（seq=0，例如 FAR 重置时发的那条）一律拒。 ... ok
+test_no_top_faces_is_rejected (test_mesh_support.MeshSupportTests) ... ok
+test_top_face_and_map (test_mesh_support.MeshSupportTests) ... ok
+test_clock_rollback_cannot_restore_an_expired_reference (test_native_references.FarReferenceTest) ... ok
+test_completed_stream_comes_from_existing_arrival_check (test_native_references.FarReferenceTest) ... ok
+test_deadline_beats_late_arrival (test_native_references.FarReferenceTest) ... ok
+test_direct_replacement_keeps_old_terminal_and_invalidates_consumer (test_native_references.FarReferenceTest) ... ok
+test_expired_stream_is_unknown_with_no_waypoints (test_native_references.FarReferenceTest) ... ok
+test_missing_result_generation_cannot_overwrite_cache (test_native_references.FarReferenceTest) ... ok
+test_next_execution_needs_a_fresh_request_and_cannot_relabel_old_data (test_native_references.FarReferenceTest) ... ok
+test_producer_wont_reuse_clock_after_rollback (test_native_references.FarReferenceTest) ... ok
+test_replay_tamper_expiry_and_cancellation (test_native_references.FarReferenceTest) ... ok
+test_updates_are_sequenced_without_reissuing_task (test_native_references.FarReferenceTest) ... ok
+test_already_at_goal_does_not_fabricate_a_route (test_native_references.SupportReferenceTest) ... ok
+test_late_cancel_at_completion_boundary (test_native_references.SupportReferenceTest) ... ok
+test_refuses_conflicting_transition_kinds (test_native_references.SupportReferenceTest) ... ok
+test_rejects_expiry_before_and_during_search (test_native_references.SupportReferenceTest) ... ok
+test_same_xy_finite_route_preserves_transitions (test_native_references.SupportReferenceTest) ... ok
+test_unbound_map_and_cancellation_are_rejected (test_native_references.SupportReferenceTest) ... ok
+test_body_envelope_must_be_explicit (test_obstacles.ObstacleTests) ... ok
+test_builder_preserves_obstacles_without_aliasing (test_obstacles.ObstacleTests) ... ok
+test_derived_scenarios_and_unaware_output_negative_controls (test_obstacles.ObstacleTests) ... ok
+test_diagonal_corner_cannot_cut_box (test_obstacles.ObstacleTests) ... ok
+test_endpoint_connector_cannot_snap_across_wall (test_obstacles.ObstacleTests) ... ok
+test_independent_checker_rejects_forged_same_height_surface_id (test_obstacles.ObstacleTests) ... ok
+test_invalid_zero_or_false_resolution_does_not_default (test_obstacles.ObstacleTests) ... ok
+test_obstacle_shape_bounds_finite_and_duplicate_rejected (test_obstacles.ObstacleTests) ... ok
+test_ros_request_preserves_boxes_and_body_policy (test_obstacles.ObstacleTests) ... ok
+test_same_xy_obstacle_above_and_below_layer_are_not_flattened (test_obstacles.ObstacleTests) ... ok
+test_serialization_does_not_round_safe_route_into_box (test_obstacles.ObstacleTests) ... ok
+test_start_and_goal_body_collision_refused (test_obstacles.ObstacleTests) ... ok
+test_thin_wall_between_cell_centers_blocks_edges (test_obstacles.ObstacleTests) ... ok
+test_transition_segment_cannot_tunnel_through_floating_box (test_obstacles.ObstacleTests) ... ok
+test_unaligned_footprint_never_returns_outside_grid_center (test_obstacles.ObstacleTests) ... ok
+test_v2_requires_opt_in_and_old_schema_stays_frozen (test_obstacles.ObstacleTests) ... ok
+test_capable_robot_compares_direct_and_detour (test_offline_capability_cost.OfflineCostTests) ... ok
+test_insufficient_step_filters_direct_edge_before_cost (test_offline_capability_cost.OfflineCostTests) ... ok
+test_safety_limit_tightens_before_plan (test_offline_capability_cost.OfflineCostTests) ... ok
+test_three_layer_insufficient_step_filters_before_astar (test_offline_capability_cost.OfflineCostTests) ... ok
+test_three_layer_route_keeps_both_transitions (test_offline_capability_cost.OfflineCostTests) ... ok
+test_unknown_risk_is_not_zero (test_offline_capability_cost.OfflineCostTests) ... ok
+test_clearance_policy_reaches_planner (test_ros_node.RosNodeTests) ... ok
+test_refusal_is_reportable (test_ros_node.RosNodeTests) ... ok
+test_request_shape_and_z_required (test_ros_node.RosNodeTests) ... ok
+test_route_points_match_plan (test_ros_node.RosNodeTests) ... ok
+test_unknown_hint_refused (test_ros_node.RosNodeTests) ... ok
+test_complete_support_route_is_valid (test_route_contract.RouteContractTests) ... ok
+test_far_route_may_omit_surface_ids (test_route_contract.RouteContractTests) ... ok
+test_flat_cannot_cross_and_step_must_cross (test_route_contract.RouteContractTests) ... ok
+test_from_support_plan_marks_unknown_cost (test_route_contract.RouteContractTests) ... ok
+test_from_support_plan_preserves_three_layer_transitions (test_route_contract.RouteContractTests) ... ok
+test_support_points_need_surface_id (test_route_contract.RouteContractTests) ... ok
+test_transition_kind_and_order_are_checked (test_route_contract.RouteContractTests) ... ok
+test_unknown_risk_must_stay_null (test_route_contract.RouteContractTests) ... ok
+test_versions_are_required (test_route_contract.RouteContractTests) ... ok
+test_build_matches_world (test_scene_map.SceneMapTests) ... ok
+test_wrong_footprint_rejected (test_scene_map.SceneMapTests) ... ok
+test_wrong_z_rejected (test_scene_map.SceneMapTests) ... ok
+test_diagonal_does_not_connect_an_unknown_corner (test_support_map_v3.MeasuredSupportTest) ... ok
+test_empty_middle_layer_cannot_be_a_portal (test_support_map_v3.MeasuredSupportTest) ... ok
+test_explicit_empty_mask_does_not_get_a_box (test_support_map_v3.MeasuredSupportTest) ... ok
+test_goal_prefers_nearest_height_but_start_still_picks_support_below (test_support_map_v3.MeasuredSupportTest) ... ok
+test_measured_endpoint_connection_checks_thin_obstacle (test_support_map_v3.MeasuredSupportTest) ... ok
+test_portal_segment_checks_third_surface_clearance (test_support_map_v3.MeasuredSupportTest) ... ok
+test_slope_checks_actual_portal_angle (test_support_map_v3.MeasuredSupportTest) ... ok
+test_budget_exceeded (test_support_planner.PlannerTests) ... ok
+test_cancelled (test_support_planner.PlannerTests) ... ok
+test_clearance_policy_invalid_values_are_input_errors (test_support_planner.PlannerTests) ... ok
+test_clearance_policy_preserves_reachable_detour (test_support_planner.PlannerTests) ... ok
+test_clearance_policy_rejects_low_roof_goal_before_returning_path (test_support_planner.PlannerTests) ... ok
+test_goal_off_any_surface (test_support_planner.PlannerTests) ... ok
+test_invalid_map_rejected (test_support_planner.PlannerTests) ... ok
+test_oneway_edge_unreachable (test_support_planner.PlannerTests)
+单向边：map 合法（首面 ground 可达全图），mezz 出发回不去 ground＝无路。 ... ok
+test_positive_route_supported_and_continuous (test_support_planner.PlannerTests)
+A4 正例：地面→坡→夹层；路径逐点落其分段面足迹内（有支撑且连续安全）。 ... ok
+test_same_surface_short_route (test_support_planner.PlannerTests) ... ok
+test_thin_low_roof_between_grid_centers_is_not_crossed (test_support_planner.PlannerTests) ... ok
+test_unsupported_surface_inexpressible_in_map (test_support_planner.PlannerTests)
+语义发现断言：合法 support_map 结构性容不下 unsupported 面。 ... ok
+test_cell_center_boundary_semantics (test_support_planner_grid.CellsBoxCharacterizationTests) ... ok
+test_cells_box_matches_legacy_formula (test_support_planner_grid.CellsBoxCharacterizationTests) ... ok
+test_cells_result_is_a_set_of_int_tuples (test_support_planner_grid.CellsBoxCharacterizationTests) ... ok
+test_clamp_edge_matches_cell_clamp_edge (test_support_planner_grid.FallingCellCharacterizationTests) ... ok
+test_floor_landing_matches_cell_floor (test_support_planner_grid.FallingCellCharacterizationTests) ... ok
+test_cells_agrees_with_v8_grid_cell_center (test_support_planner_grid.GridModuleConsistencyTests) ... ok
+test_cancel_predicate_is_honoured (test_topic_node.TopicNodeTests) ... ok
+test_map_envelope_and_plan (test_topic_node.TopicNodeTests) ... ok
+test_raw_map_and_bad_messages (test_topic_node.TopicNodeTests) ... ok
+test_refusal_keeps_reason_code (test_topic_node.TopicNodeTests) ... ok
+
+----------------------------------------------------------------------
+Ran 144 tests in 4.728s
+
+OK

@@ -1,0 +1,35 @@
+before: f66ad22be523f6e056a558a766477a00a23463a0 (same graph bytes at reproduction)
+command: framework cli.py plan <fixtures/manifests> <graph_3d_m2_lio_est_far.yaml> --out-plan /tmp/r3-plan.json --out-launch /tmp/r3-plan.launch
+command: roslaunch --nodes /tmp/r3-plan.launch
+rc=1
+stdout:
+{"ok": true, "digest": "b5ffbab536f4cef0b7bacbfeee07d5cb7ea4a6f1a582e2013170789fed569682", "plan": "/tmp/r3-plan.json", "launch": "/tmp/r3-plan.launch", "safety": {"ok": true, "command_owner": "safety", "advice": [{"endpoint": "local.cmd", "topic": "/v8/local/cmd_vel_3d"}, {"endpoint": "mux3d.cmd", "topic": "/v8/mux/cmd_vel_arb"}], "validator": "absent"}}
+5:  <include file="$(find v8_platform)/launch/far_stack.launch">
+13:    <arg name="path_z_mode" value="none"/>
+stderr:
+unused args [path_z_mode] for include of [/opt/ros1-slam/ws/src/90_platform/v8_platform/launch/far_stack.launch]
+
+after: 4fa910e904e87dbc99adb6e0ef322e5dc3032278 (same graph bytes at reproduction)
+command: roslaunch --nodes /tmp/r3-plan.launch
+command: roslaunch --dump-params /tmp/r3-plan.launch
+rc=0
+stdout:
+{"ok": true, "digest": "8f8229e2f52af1e3fcaad01e8e51fac0ffd62f7e6e0eab89d90f11d1c16133c4", "plan": "/tmp/r3-plan.json", "launch": "/tmp/r3-plan.launch", "safety": {"ok": true, "command_owner": "safety", "advice": [{"endpoint": "local.cmd", "topic": "/v8/local/cmd_vel_3d"}, {"endpoint": "mux3d.cmd", "topic": "/v8/mux/cmd_vel_arb"}], "validator": "absent"}}
+5:  <include file="$(find v8_platform)/launch/far_stack.launch">
+13:    <arg name="path_z" value="none"/>
+/far_planner
+/v8_global_far
+/v8/permit_keeper/keeper
+/v8/3d/lio_gate/lio_gate
+/v8/3d/loc/loc
+/v8/3d/map/map
+/v8/3d/perception/perception
+/v8/3d/start_relay/start_relay
+/v8/bt/bt
+/v8/3d/path_goal/path_goal
+/v8/3d/local/local
+/v8/3d/mux/mux3d
+/v8/safety_adapter/candidate
+/v8/safety_core/safety
+{'/v8_global_far/gait_path_topic': '/v8/gait_guard/path', '/v8_global_far/path_topic': '/v8/3d/global/path', '/v8_global_far/start_topic': '/v8/3d/global/start'}
+loaded far_stack: default path_z_mode=none

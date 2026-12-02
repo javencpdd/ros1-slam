@@ -1,0 +1,40 @@
+Scanning dependencies of target gtest
+[ 25%] Building CXX object gtest/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[ 50%] Linking CXX shared library ../lib/libgtest.so
+[ 50%] Built target gtest
+Scanning dependencies of target footprint_sweep_test
+[ 75%] Building CXX object navigation_global_planar/CMakeFiles/footprint_sweep_test.dir/test/footprint_sweep_test.cpp.o
+[100%] Linking CXX executable /scratch/ws/devel/lib/navigation_global_planar/footprint_sweep_test
+[100%] Built target footprint_sweep_test
+Scanning dependencies of target run_tests_navigation_global_planar_gtest_footprint_sweep_test
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from PlanarFootprintSweep
+[ RUN      ] PlanarFootprintSweep.RejectsExactCellBoundaryContact
+[       OK ] PlanarFootprintSweep.RejectsExactCellBoundaryContact (0 ms)
+[ RUN      ] PlanarFootprintSweep.RejectsUnknownCellsAndOutOfMapFootprint
+[       OK ] PlanarFootprintSweep.RejectsUnknownCellsAndOutOfMapFootprint (0 ms)
+[----------] 2 tests from PlanarFootprintSweep (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (1 ms total)
+[  PASSED  ] 2 tests.
+-- run_tests.py: execute commands
+  /scratch/ws/devel/lib/navigation_global_planar/footprint_sweep_test --gtest_output=xml:/scratch/ws/build/test_results/navigation_global_planar/gtest-footprint_sweep_test.xml
+-- run_tests.py: verify result "/scratch/ws/build/test_results/navigation_global_planar/gtest-footprint_sweep_test.xml"
+[100%] Built target run_tests_navigation_global_planar_gtest_footprint_sweep_test
+Scanning dependencies of target run_tests_navigation_global_planar_gtest
+[100%] Built target run_tests_navigation_global_planar_gtest
+Scanning dependencies of target run_tests_navigation_global_planar
+[100%] Built target run_tests_navigation_global_planar
+Base path: /scratch/ws
+Source space: /scratch/ws/src
+Build space: /scratch/ws/build
+Devel space: /scratch/ws/devel
+Install space: /scratch/ws/install
+####
+#### Running command: "make cmake_check_build_system" in "/scratch/ws/build"
+####
+####
+#### Running command: "make -j2 run_tests_navigation_global_planar" in "/scratch/ws/build"
+####

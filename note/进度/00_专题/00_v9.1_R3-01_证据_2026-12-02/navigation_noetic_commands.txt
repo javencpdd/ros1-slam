@@ -1,0 +1,6 @@
+Verified source commit: b59bee46515298f48af6edd5b0f7bd397e1beb64
+python3 -B scripts/verify/r3_support_routes.py
+Container: local ros1-slam:noetic-sim (x86_64), --pull never --network none, source mounted at /opt/ros1-slam read-only; no shared volumes, ROS master or robot.
+source /opt/ros/noetic/setup.bash
+python3 -B -W ignore::ResourceWarning -m unittest discover -s ws/src/80_algorithm/v8_algorithm/planner/tests -p 'test_*.py' -q
+python3 -B -W ignore::ResourceWarning -m unittest discover -s ws/src/90_platform/v8_platform/framework/tests -p 'test_*.py' -q

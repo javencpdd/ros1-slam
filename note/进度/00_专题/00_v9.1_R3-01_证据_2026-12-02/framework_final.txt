@@ -1,0 +1,536 @@
+reference_source=3bbcb3d3415bfa14257b70b8bc4041a6f284b04c
+worktree=d0d4760960f42f3edbe725a39242c4ea600fdf38
+test_dir=ws/src/90_platform/v8_platform/framework/tests pattern=test_*.py
+test_first_dead_components_and_error_are_retained (test_app_health.AppHealthTests) ... ok
+test_healthy_poll_does_not_manufacture_a_component_failure (test_app_health.AppHealthTests) ... ok
+test_poll_exception_is_preserved_for_execute_error_handler (test_app_health.AppHealthTests) ... ok
+test_absolute_map_path_still_works (test_asset_paths.MapJsonTest) ... ok
+test_graph_declares_the_same_asset (test_asset_paths.MapJsonTest) ... ok
+test_missing_map_raises_instead_of_falling_back (test_asset_paths.MapJsonTest) ... ok
+test_repo_relative_map_resolves_from_any_cwd (test_asset_paths.MapJsonTest) ... ok
+test_active_apps_resolve_to_existing_assets (test_asset_paths.SimulationDeclarationTest) ... ok
+test_missing_asset_is_invalid_not_pass (test_asset_paths.SimulationDeclarationTest) ... ok
+test_no_app_points_at_removed_simulation_tree (test_asset_paths.SimulationDeclarationTest) ... ok
+test_four_supported_graphs_render_find_macro (test_asset_paths.TreeFilePathTest) ... ok
+test_missing_repo_relative_path_is_not_guessed (test_asset_paths.TreeFilePathTest) ... ok
+test_non_asset_values_are_left_alone (test_asset_paths.TreeFilePathTest) ... ok
+test_repo_relative_asset_becomes_find_macro (test_asset_paths.TreeFilePathTest) ... ok
+test_bt_component_is_registered_and_wired (test_bt_graph_assembly.BtGraphAssemblyTests) ... ok
+test_double_goal_writer_is_rejected (test_bt_graph_assembly.BtGraphAssemblyTests) ... ok
+test_request_path_loop_is_feedback_with_policy (test_bt_graph_assembly.BtGraphAssemblyTests) ... ok
+test_single_command_arbiter_unchanged (test_bt_graph_assembly.BtGraphAssemblyTests) ... ok
+test_startup_dag_orders_bt_between_global_and_local (test_bt_graph_assembly.BtGraphAssemblyTests) ... ok
+test_unbound_bt_goal_is_rejected (test_bt_graph_assembly.BtGraphAssemblyTests) ... ok
+test_wrong_type_on_bt_path_is_rejected (test_bt_graph_assembly.BtGraphAssemblyTests) ... ok
+test_same_port_swap_keeps_bt_and_wrong_type_fails (test_bt_swap_contract.PlannerSwapContractTests) ... ok
+test_instance_with_neither_component_nor_role_is_rejected (test_capability_selection.AssemblyRoleBindingTests) ... ok
+test_robot_id_mismatch_is_refused (test_capability_selection.AssemblyRoleBindingTests) ... ok
+test_role_only_instance_is_resolved (test_capability_selection.AssemblyRoleBindingTests) ... ok
+test_bt_instance_does_not_carry_backend_names (test_capability_selection.BackendCleanlinessTests)
+图里选谁由 assembly 决定，但 **BT 实例的参数**不得写后端名。 ... ok
+test_bt_source_has_no_backend_names_or_speed_publishing (test_capability_selection.BackendCleanlinessTests) ... ok
+test_mission_helper_has_no_backend_names (test_capability_selection.BackendCleanlinessTests) ... ok
+test_apply_refuses_command_owner (test_capability_selection.CommandOwnerGuardTests) ... ok
+test_ambiguous_requires_explicit_choice (test_capability_selection.ComponentSelectionTests) ... ok
+test_capability_mismatch_lists_what_is_missing (test_capability_selection.ComponentSelectionTests) ... ok
+test_exclude_removes_a_candidate (test_capability_selection.ComponentSelectionTests) ... ok
+test_execution_mode_filters_robot_only_components (test_capability_selection.ComponentSelectionTests) ... ok
+test_prefer_picks_one_of_the_candidates (test_capability_selection.ComponentSelectionTests) ... ok
+test_unknown_role_is_attributed (test_capability_selection.ComponentSelectionTests) ... ok
+test_local_only_graph_loads_without_global_planner (test_capability_selection.LocalOnlyAssemblyTests) ... ok
+test_executor_movebase_stays_in_the_compat_wrapper (test_capability_selection.MoveBaseCompatTests)
+MoveBase 只允许出现在 ROS 兼容外壳里，策略层必须是通用 client。 ... ok
+test_no_shipped_graph_uses_navigation_executor_as_backend (test_capability_selection.MoveBaseCompatTests) ... ok
+test_capability_declarations_are_kept (test_capability_selection.RoleGraphLoadingTests) ... ok
+test_role_only_instance_resolves_through_graph_loader (test_capability_selection.RoleGraphLoadingTests) ... ok
+test_role_only_without_catalog_is_refused (test_capability_selection.RoleGraphLoadingTests) ... ok
+test_loader_and_resolver_agree (test_capability_selection.RoleResolutionParityTests) ... ok
+test_plan_context_supplies_robot_and_mode (test_capability_selection.RoleResolutionParityTests) ... ok
+test_robot_bound_component_needs_declared_robot (test_capability_selection.RoleResolutionParityTests) ... ok
+test_interpolate_midpoint_and_clamp (test_demo_slam_survey.DemoSlamSurveyTests) ... ok
+test_load_waypoints_requires_two_points (test_demo_slam_survey.DemoSlamSurveyTests) ... ok
+test_empty_input (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_payload_schema (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_roi_and_ground_removed (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_self_filter (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_two_objects_two_boxes (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_velocity_clamped (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_velocity_from_motion (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_voxel_downsample (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_cloud_timeout_is_blind (test_dynamic_obstacles_heartbeat.GateTest)
+②曾收过云但断流超时：不许发。 ... ok
+test_duplicate_frame_not_new_data (test_dynamic_obstacles_heartbeat.GateTest)
+⑤同一 stamp 重复到达：不算新数据，不许借此维持"健康"。 ... ok
+test_fresh_frame_passes_gate (test_dynamic_obstacles_heartbeat.GateTest) ... ok
+test_never_received_cloud_is_blind (test_dynamic_obstacles_heartbeat.GateTest)
+①启动期从未收云：不许发（原实现从第一拍就 blind，正是车不走的直接原因）。 ... ok
+test_none_and_garbage_are_rejected (test_dynamic_obstacles_heartbeat.ShouldPublishTest) ... ok
+test_ok_publishes_even_when_empty (test_dynamic_obstacles_heartbeat.ShouldPublishTest) ... ok
+test_ok_with_objects_publishes (test_dynamic_obstacles_heartbeat.ShouldPublishTest) ... ok
+test_six_states_never_publish (test_dynamic_obstacles_heartbeat.ShouldPublishTest) ... ok
+test_all_six_gates_declared_with_authority (test_evt_gates.EvtGateTests) ... ok
+test_empty_evidence_refused_not_green (test_evt_gates.EvtGateTests) ... ok
+test_entry_does_not_release_inner_l2_gates (test_evt_gates.EvtGateTests) ... ok
+test_entry_token_is_explicit_and_not_inferred (test_evt_gates.EvtGateTests) ... ok
+test_injection_and_reverse_control (test_evt_gates.EvtGateTests) ... ok
+test_l2_gate_needs_explicit_release_token (test_evt_gates.EvtGateTests) ... ok
+test_missing_role_directory_does_not_raise (test_evt_gates.EvtGateTests) ... ok
+test_presence_guard_applies_to_estop_too (test_evt_gates.EvtGateTests) ... ok
+test_role_table_reads_the_real_role_directory (test_evt_gates.EvtGateTests) ... ok
+test_selftest_passes (test_evt_gates.EvtGateTests) ... ok
+test_sheet_has_no_vendor_numbers_from_official_stack (test_evt_gates.EvtGateTests) ... ok
+test_sheet_injection_effectiveness_and_reverse_control (test_evt_gates.EvtGateTests) ... ok
+test_sheet_is_blank_and_guarded (test_evt_gates.EvtGateTests) ... ok
+test_sheet_refuses_empty_and_detects_missing_guard (test_evt_gates.EvtGateTests) ... ok
+test_spawned_agent_role_is_not_physical_presence (test_evt_gates.EvtGateTests) ... ok
+test_unknown_gate_refused (test_evt_gates.EvtGateTests) ... ok
+test_withdrawing_entry_flips_stage_flag_but_not_gate_states (test_evt_gates.EvtGateTests) ... ok
+test_all_hot_swap_paths_refuse_forged_record_before_stop_or_callbacks (test_execution.ExecutionTests) ... ok
+test_app_execute_rejects_before_effects (test_execution.ExecutionTests) ... ok
+test_app_graph_context_and_carrier_cannot_be_overridden (test_execution.ExecutionTests) ... ok
+test_boundary_local_endpoint_controls_and_render_use_the_checked_params (test_execution.ExecutionTests) ... ok
+test_catalog_mutation_with_old_sha_cannot_change_launch_or_declaration (test_execution.ExecutionTests) ... ok
+test_checked_report_snapshot_does_not_alias_graph_catalog_or_new_plan (test_execution.ExecutionTests) ... ok
+test_cli_offline_plan_is_available_but_runnable_mixed_output_is_refused (test_execution.ExecutionTests) ... ok
+test_declared_sim_and_real_plans_are_positive_without_processes (test_execution.ExecutionTests) ... ok
+test_exit_hold_uses_existing_gate_before_assembly_stop (test_execution.ExecutionTests) ... ok
+test_graph_digest_contains_original_selected_component_hashes (test_execution.ExecutionTests) ... ok
+test_hardware_plan_cannot_attach_simulation_verification_backend (test_execution.ExecutionTests) ... ok
+test_hot_swap_cannot_change_mode_or_robot_binding (test_execution.ExecutionTests) ... ok
+test_independent_command_refuses_real_missing_mode_before_rospack_or_files (test_execution.ExecutionTests) ... ok
+test_legacy_sim_app_requires_only_positive_sim_components (test_execution.ExecutionTests) ... ok
+test_legacy_sim_graph_emits_explicit_bound_plan (test_execution.ExecutionTests) ... ok
+test_mode_and_identity_change_digest (test_execution.ExecutionTests) ... ok
+test_model_trace_sampling_keeps_current_sample_time_and_reports_errors (test_execution.ExecutionTests) ... ok
+test_offline_mixed_graph_remains_analyzable_but_never_executable (test_execution.ExecutionTests) ... ok
+test_owned_gazebo_clock_is_selected_before_node_initialization (test_execution.ExecutionTests) ... ok
+test_owned_real_and_sim_app_preparation_has_no_execution_effects (test_execution.ExecutionTests) ... ok
+test_path_summary_allows_missing_or_empty_global_path (test_execution.ExecutionTests) ... ok
+test_real_app_missing_or_partial_context_is_rejected (test_execution.ExecutionTests) ... ok
+test_real_plan_rejects_simulation_and_wrong_identity (test_execution.ExecutionTests) ... ok
+test_render_refuses_catalog_mutation_after_graph_check_before_any_new_seal (test_execution.ExecutionTests) ... ok
+test_render_refuses_changed_graph_context_or_report_context (test_execution.ExecutionTests) ... ok
+test_render_requires_bound_report_even_for_old_unclassified_inputs (test_execution.ExecutionTests) ... ok
+test_repository_root_resolution_does_not_spawn_git_before_preflight (test_execution.ExecutionTests) ... ok
+test_retired_v2_manifest_is_refused_at_load (test_execution.ExecutionTests)
+manifest v2 已于 2026-11-17 按真人裁定退役，加载层必须显式拒绝。 ... ok
+test_selector_checks_effective_config_precedence_and_hash (test_execution.ExecutionTests) ... ok
+test_selector_defaults_are_materialized_and_unknown_values_rejected (test_execution.ExecutionTests) ... ok
+test_selector_export_keeps_identity_and_rejects_real_variant (test_execution.ExecutionTests) ... ok
+test_simulation_cannot_resolve_bridge_or_hardware_middleware (test_execution.ExecutionTests) ... ok
+test_stale_deployment_binding_is_refused_and_checks_are_idempotent (test_execution.ExecutionTests) ... ok
+test_unclassified_component_and_old_plan_are_runtime_rejected (test_execution.ExecutionTests) ... ok
+test_derived_t2_is_inverse_of_composed_pair (test_extrinsics.DerivationTest)
+T2 与「base←sensor ∘ sensor←body」互为逆：代数自洽，不靠基线数字。 ... ok
+test_derived_t2_matches_measured_imu_caliber (test_extrinsics.DerivationTest)
+R0-03 §八：loc 用 IMU 口径 [0.076998,-0.02329,-0.284295] / pitch -15°。 ... ok
+test_describe_carries_calibration_identity (test_extrinsics.DerivationTest) ... ok
+test_digest_is_stable_and_sensitive (test_extrinsics.DerivationTest) ... ok
+test_radar_caliber_would_be_5cm_off (test_extrinsics.DerivationTest)
+反控：只用 URDF 反推的「雷达口径」T2 必须偏离 IMU 口径 5 cm 量级。 ... ok
+test_base_from_sensor_matches_urdf (test_extrinsics.FasterLioConfigTest) ... ok
+test_body_from_sensor_matches_lio_config (test_extrinsics.FasterLioConfigTest) ... ok
+test_matching_model_passes (test_extrinsics.ModelDriftTest) ... ok
+test_shifted_model_fails (test_extrinsics.ModelDriftTest) ... ok
+test_no_hardcoded_body_to_base_edge (test_extrinsics.SingleSourceTest)
+静态边写死在启动文件里，等于又造一个 T2 来源（旧 m2_mapping 的雷达口径）。 ... ok
+test_no_legacy_t2_parameter (test_extrinsics.SingleSourceTest) ... ok
+test_scan_catches_the_known_exception (test_extrinsics.SingleSourceTest)
+阳性对照：把白名单摘掉，扫描器必须把 lio_relay.launch 那条 identity 边报出来。 ... ok
+test_duplicate_frames_are_refused (test_extrinsics.ValidationTest) ... ok
+test_identity_body_needs_explicit_opt_in (test_extrinsics.ValidationTest)
+IMU 与雷达重合是合法物理情形，但不许"沉默地退化回雷达口径"。 ... ok
+test_identity_mounting_is_refused (test_extrinsics.ValidationTest) ... ok
+test_missing_block_is_refused (test_extrinsics.ValidationTest) ... ok
+test_missing_file_is_refused (test_extrinsics.ValidationTest) ... ok
+test_non_finite_is_refused (test_extrinsics.ValidationTest) ... ok
+test_wrong_schema_version_is_refused (test_extrinsics.ValidationTest) ... ok
+test_2d_startup_and_command_owner (test_framework.FrameworkTests) ... ok
+test_boundary_mux_chain_uses_real_adapter_as_middleware (test_framework.FrameworkTests) ... ok
+test_cli_check_and_plan (test_framework.FrameworkTests) ... ok
+test_cli_error_rc (test_framework.FrameworkTests) ... ok
+test_digest_is_stable_and_param_sensitive (test_framework.FrameworkTests) ... ok
+test_duplicate_command_writer_rejected (test_framework.FrameworkTests) ... ok
+test_duplicate_input_binding_rejected (test_framework.FrameworkTests) ... ok
+test_duplicate_yaml_key_rejected (test_framework.FrameworkTests) ... ok
+test_external_type_mismatch_rejected (test_framework.FrameworkTests) ... ok
+test_faster_lio_sim_and_real_configs_do_not_cross_load (test_framework.FrameworkTests) ... ok
+test_feedback_needs_policy (test_framework.FrameworkTests) ... ok
+test_gazebo_runtime_is_owned_by_simulation_package (test_framework.FrameworkTests) ... ok
+test_include_namespace_rejected_at_check (test_framework.FrameworkTests) ... ok
+test_launch_spec_rejects_bad_entries (test_framework.FrameworkTests) ... ok
+test_launch_specs_and_index_counts (test_framework.FrameworkTests) ... ok
+test_localization_swap_keeps_nav_chain_and_changes_digest (test_framework.FrameworkTests) ... ok
+test_map_cache_ros_graph_binds_support_map_inputs (test_framework.FrameworkTests) ... ok
+test_map_schema_mismatch_rejected (test_framework.FrameworkTests) ... ok
+test_missing_required_input_rejected (test_framework.FrameworkTests) ... ok
+test_nav2d_stack_graphs_bind_real_planners_and_mux (test_framework.FrameworkTests) ... ok
+test_nodelet_group_launch_spec_and_render (test_framework.FrameworkTests) ... ok
+test_non_feedback_cycle_rejected (test_framework.FrameworkTests) ... ok
+test_package_index_covers_all_manifests (test_framework.FrameworkTests)
+索引必须覆盖**全部** manifest 的引用，而不只是某一张图用到的组件。 ... ok
+test_package_index_rejects_unknowns (test_framework.FrameworkTests) ... ok
+test_plugin_launch_spec_and_render (test_framework.FrameworkTests) ... ok
+test_port_type_mismatch_rejected (test_framework.FrameworkTests) ... ok
+test_render_include_and_param_files (test_framework.FrameworkTests) ... ok
+test_render_plan_and_launch (test_framework.FrameworkTests) ... ok
+test_same_component_two_instances_and_feedback (test_framework.FrameworkTests) ... ok
+test_sanitized_node_name_collision_rejected (test_framework.FrameworkTests) ... ok
+test_semantic_provider_graph_has_no_command_owner (test_framework.FrameworkTests) ... ok
+test_unknown_component_and_port_rejected (test_framework.FrameworkTests) ... ok
+test_back_to_flat_when_clear (test_gait_decision.GaitDecisionTests) ... ok
+test_enter_once_no_repeat_change (test_gait_decision.GaitDecisionTests) ... ok
+test_hysteresis_keeps_climbing (test_gait_decision.GaitDecisionTests) ... ok
+test_no_switch_beyond_enter (test_gait_decision.GaitDecisionTests) ... ok
+test_small_ledge_ignored (test_gait_decision.GaitDecisionTests) ... ok
+test_switch_to_step_when_close (test_gait_decision.GaitDecisionTests) ... ok
+test_too_high_refused (test_gait_decision.GaitDecisionTests) ... ok
+test_contract_recomputes_gates (test_gait_gates.GaitGatesTests) ... ok
+test_declared_is_byte_identical_baseline (test_gait_gates.GaitGatesTests) ... ok
+test_empty_set_refused (test_gait_gates.GaitGatesTests) ... ok
+test_incomplete_contract_falls_back (test_gait_gates.GaitGatesTests) ... ok
+test_only_increasing_lookahead (test_gait_gates.GaitGatesTests) ... ok
+test_reverse_control (test_gait_gates.GaitGatesTests) ... ok
+test_template_not_effective_falls_back (test_gait_gates.GaitGatesTests) ... ok
+test_assist_vetoes_slope_misclassification (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_contract_gates_reach_decision (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_default_gait_sequence_unchanged (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_defaults_are_conservative (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_gait_change_republishes_inside_window_only (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_moving_pose_blocks_republish (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_shadow_channel_publishes_terrain (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_shadow_never_changes_gait (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_status_reports_source_and_mode (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_template_contract_falls_back (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_path_goal_and_carrier_are_on_the_loop (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_safety_gate_accepts_assembly (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_single_3d_command_arbiter_and_feedback_edges (test_graph_3d_assembly.Graph3DAssemblyTests) ... ok
+test_local_consumes_contact_pose_not_base_pose (test_graph_3d_assembly.M2LioContactPoseWiringTests) ... ok
+test_manifest_exposes_pose_plan_port (test_graph_3d_assembly.M2LioContactPoseWiringTests) ... ok
+test_detects_broken_goal (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_broken_path (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_broken_status (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_double_writer (test_graph_wiring.GraphWiringTest) ... ok
+test_detects_missing_required_remap (test_graph_wiring.GraphWiringTest)
+删掉 path_goal 那条必要 remap，判据必须翻转（防止退化成"可能生成"）。 ... ok
+test_dotted_instance_id_keeps_port_name (test_graph_wiring.GraphWiringTest)
+INSTANCE_ID 允许点号（config.py:21）；切端口必须按最后一个点号。 ... ok
+test_known_param_name_exceptions_do_not_drift (test_graph_wiring.GraphWiringTest)
+渲染器只认 `<port>_topic`；已知例外若被改值，remap 会按默认名空转。 ... ok
+test_mux_output_not_confused_with_its_input (test_graph_wiring.GraphWiringTest)
+cmd3d_mux 的端口 `cmd` 在输入侧读 cmd_topic、输出侧读 output_topic。 ... ok
+test_stepwise_local_goal_requires_path_goal (test_graph_wiring.GraphWiringTest)
+lite3 两张 BT 图（support 与 FAR）都必须让 path_goal 独占局部目标。 ... ok
+test_stepwise_route_check_flags_param_collision (test_graph_wiring.GraphWiringTest)
+反控二：path_goal 还在，但 BT 的 out_goal 参数又撞回 /v8/local/goal。 ... ok
+test_stepwise_route_check_is_not_vacuous (test_graph_wiring.GraphWiringTest)
+反控：摘掉 path_goal、把 BT 指回 /v8/local/goal，判据必须翻转。 ... ok
+test_supported_graphs_render_connected (test_graph_wiring.GraphWiringTest)
+四张受支持图逐一加载→校验→渲染；任何一步失败即 FAIL，不跳过。 ... ok
+test_apply_stops_old_before_new_starts (test_hotswap.HotSwapTests) ... ok
+test_incompatible_ports_are_rejected (test_hotswap.HotSwapTests) ... ok
+test_instance_swap_callbacks_wrap_handoff (test_hotswap.HotSwapTests) ... ok
+test_instance_swap_hands_state_file_to_new_component (test_hotswap.HotSwapTests) ... ok
+test_instance_swap_keeps_other_instances_alive (test_hotswap.HotSwapTests) ... ok
+test_instance_swap_rolls_back_on_start_failure (test_hotswap.HotSwapTests) ... ok
+test_overlap_rejects_command_owner_and_keeps_old_on_ready_failure (test_hotswap.HotSwapTests) ... ok
+test_overlap_starts_replacement_before_stopping_old (test_hotswap.HotSwapTests) ... ok
+test_prepare_compatible_robot_swap (test_hotswap.HotSwapTests) ... ok
+test_prepare_params_override_is_applied (test_hotswap.HotSwapTests) ... ok
+test_record_validation (test_hotswap.HotSwapTests) ... ok
+test_unknown_instance_and_component (test_hotswap.HotSwapTests) ... ok
+test_allow_unverified_releases_unknown_but_marks_degraded (test_lite3_carrier.CarrierTests)
+显式降级口：允许放行"未知"，但状态里必须留 degraded 痕迹（不得静默）。 ... ok
+test_bad_frame_source_cannot_be_reused_after_merely_fixing_label (test_lite3_carrier.CarrierTests) ... ok
+test_defaults_fail_closed_without_health_signals (test_lite3_carrier.CarrierTests)
+默认全开、但没有收敛/质量两路信号 ⇒ 必须报不健康。 ... ok
+test_duplicate_tf_cannot_renew_during_paused_ros_clock (test_lite3_carrier.CarrierTests) ... ok
+test_future_tf_requery_does_not_heal_when_ros_clock_catches_up (test_lite3_carrier.CarrierTests) ... ok
+test_lookup_after_clock_sampling_has_no_artificial_future (test_lite3_carrier.CarrierTests) ... ok
+test_lookup_failure_and_source_regression_need_new_measurement (test_lite3_carrier.CarrierTests) ... ok
+test_odom_relabel_zero_child_and_invalid_geometry_rejected (test_lite3_carrier.CarrierTests) ... ok
+test_old_future_zero_and_wrong_tf_frames_never_publish_pose (test_lite3_carrier.CarrierTests) ... ok
+test_old_tf_cache_cannot_restore_after_clock_reset_and_catchup (test_lite3_carrier.CarrierTests) ... ok
+test_publish_and_invalidation_are_serialized (test_lite3_carrier.CarrierTests) ... ok
+test_rollback_invalidates_then_new_epoch_sample_recovers (test_lite3_carrier.CarrierTests) ... ok
+test_spin_evaluates_wall_timeout_while_ros_time_stays_paused (test_lite3_carrier.CarrierTests) ... ok
+test_tf_new_epoch_can_cross_previous_stamp_without_blacklist (test_lite3_carrier.CarrierTests) ... ok
+test_topic_fault_needs_new_source_progress_not_duplicate (test_lite3_carrier.CarrierTests) ... ok
+test_valid_tf_uses_original_stamp_and_nonblocking_query (test_lite3_carrier.CarrierTests) ... ok
+test_valid_topic_preserves_frame_stamp_and_normalizes_without_mutation (test_lite3_carrier.CarrierTests) ... ok
+test_empty (test_localization_compare.CompareTests) ... ok
+test_error_stats_and_alignment (test_localization_compare.CompareTests) ... ok
+test_rpe_detects_relative_yaw (test_localization_compare.CompareTests) ... ok
+test_rpe_zero_for_constant_offset (test_localization_compare.CompareTests) ... ok
+test_tracking_stats_gaps_and_segments (test_localization_compare.CompareTests) ... ok
+test_tracking_stats_removes_constant_frame_offset (test_localization_compare.CompareTests) ... ok
+test_combined_roll_pitch_yaw_matches_independent_impl (test_localization_contract.CrossCheckTest) ... ok
+test_negative_yaw_and_pitch (test_localization_contract.CrossCheckTest) ... ok
+test_pure_roll_only (test_localization_contract.CrossCheckTest) ... ok
+test_clock_frozen_keeps_age_constant (test_localization_contract.FreshnessTest) ... ok
+test_clock_jump_backwards_does_not_produce_negative_age (test_localization_contract.FreshnessTest) ... ok
+test_duplicate_stamp_does_not_refresh (test_localization_contract.FreshnessTest) ... ok
+test_flow_stops_then_expires (test_localization_contract.FreshnessTest) ... ok
+test_health_loop_key_error_regression (test_localization_contract.FreshnessTest) ... ok
+test_no_sample_is_not_fresh (test_localization_contract.FreshnessTest) ... ok
+test_identity_keeps_pose (test_localization_contract.PoseTransformTest) ... ok
+test_translation_applies_to_all_three_axes (test_localization_contract.PoseTransformTest) ... ok
+test_yaw_90_preserves_relative_heading (test_localization_contract.PoseTransformTest) ... ok
+test_yaw_90_rotates_position_and_orientation (test_localization_contract.PoseTransformTest) ... ok
+test_advanced_stamp_renews (test_localization_contract.RenewPermissionTest) ... ok
+test_backwards_stamp_is_rejected_before_renewing (test_localization_contract.RenewPermissionTest) ... ok
+test_duplicate_stamp_does_not_renew (test_localization_contract.RenewPermissionTest) ... ok
+test_first_sample_renews (test_localization_contract.RenewPermissionTest) ... ok
+test_stuck_source_keeps_old_wall_so_it_expires (test_localization_contract.RenewPermissionTest) ... ok
+test_age_from_source_stamp_means_it_can_actually_expire (test_localization_contract.StampContractTest) ... ok
+test_backwards_rejected (test_localization_contract.StampContractTest) ... ok
+test_future_rejected (test_localization_contract.StampContractTest) ... ok
+test_ok_past_stamp (test_localization_contract.StampContractTest) ... ok
+test_zero_and_negative_and_nan_rejected (test_localization_contract.StampContractTest) ... ok
+test_accepts_list_and_launch_string (test_localization_contract.VectorParamTest) ... ok
+test_rejects_wrong_length (test_localization_contract.VectorParamTest) ... ok
+test_clock_jump_backwards_expires_via_wall_clock (test_localization_contract.WallClockSafetyTest) ... ok
+test_frozen_ros_clock_expires_via_wall_clock (test_localization_contract.WallClockSafetyTest) ... ok
+test_healthy_flow_stays_fresh_on_both_clocks (test_localization_contract.WallClockSafetyTest) ... ok
+test_without_wall_input_keeps_legacy_behaviour (test_localization_contract.WallClockSafetyTest) ... ok
+test_all_good_is_healthy_without_reasons (test_localization_status.ClassifyTest) ... ok
+test_bad_stamp_beats_stale (test_localization_status.ClassifyTest) ... ok
+test_jump_beats_relocalizing (test_localization_status.ClassifyTest) ... ok
+test_jump_reason_wins_over_stale (test_localization_status.ClassifyTest)
+跳变样本被拒收后位姿也会变旧；成因必须报跳变，不能只报过期。 ... ok
+test_model_drift_reason_is_part_of_the_contract (test_localization_status.ClassifyTest)
+外参漂移码必须被状态面接受，否则节点会静默停止发布状态面与健康面。 ... ok
+test_no_sample_is_unknown (test_localization_status.ClassifyTest) ... ok
+test_relocalizing_is_degraded (test_localization_status.ClassifyTest) ... ok
+test_reported_lost_is_unhealthy (test_localization_status.ClassifyTest)
+算法自报"丢了"时位姿可能仍然新鲜，但不能再当运动依据。 ... ok
+test_stale_is_unhealthy (test_localization_status.ClassifyTest) ... ok
+test_unreported_quality_cannot_be_healthy (test_localization_status.ClassifyTest)
+源没声明收敛（含 unknown）就不能当健康源——默认不许替算法签"已收敛"。 ... ok
+test_health_follows_status (test_localization_status.HealthPayloadTest) ... ok
+test_health_needs_a_status_payload (test_localization_status.HealthPayloadTest) ... ok
+test_health_ttl_range (test_localization_status.HealthPayloadTest) ... ok
+test_missing_required_field_is_rejected (test_localization_status.SchemaCrossCheckTest) ... ok
+test_reason_enum_matches_schema (test_localization_status.SchemaCrossCheckTest)
+契约常量与 schema enum 不得漂移：新增原因码必须两边一起改。 ... ok
+test_status_and_health_validate (test_localization_status.SchemaCrossCheckTest) ... ok
+test_gt_source_allowed_only_explicitly (test_localization_status.SourcePolicyTest) ... ok
+test_gt_source_is_refused_by_default (test_localization_status.SourcePolicyTest) ... ok
+test_known_sources_pass (test_localization_status.SourcePolicyTest) ... ok
+test_unknown_source_is_refused (test_localization_status.SourcePolicyTest) ... ok
+test_duplicate_reasons_are_refused (test_localization_status.StatusPayloadTest) ... ok
+test_gt_fallback_is_always_false (test_localization_status.StatusPayloadTest) ... ok
+test_healthy_must_be_fresh (test_localization_status.StatusPayloadTest) ... ok
+test_healthy_payload (test_localization_status.StatusPayloadTest) ... ok
+test_healthy_with_reasons_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_non_finite_stamp_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_unhealthy_without_reasons_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_unknown_cannot_be_fresh (test_localization_status.StatusPayloadTest) ... ok
+test_unknown_reason_code_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_unknown_state_name_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_sha_and_tracking_are_reported (test_map_frame_and_asset_audit.AssetAuditTests) ... ok
+test_explicit_identity_is_recorded (test_map_frame_and_asset_audit.FrameDeclarationTests) ... ok
+test_identity_requires_explicit_acceptance (test_map_frame_and_asset_audit.FrameDeclarationTests) ... ok
+test_map_frame_rejects_transform (test_map_frame_and_asset_audit.FrameDeclarationTests) ... ok
+test_translation_and_yaw_applied (test_map_frame_and_asset_audit.FrameDeclarationTests) ... ok
+test_entry_frame_mismatch_is_rejected (test_map_frame_and_asset_audit.RegistryFrameTests) ... ok
+test_missing_frame_is_rejected (test_map_frame_and_asset_audit.RegistryFrameTests) ... ok
+test_goals_single_and_multi (test_mission.GoalWireTests) ... ok
+test_identity_is_required_and_validated (test_mission.GoalWireTests) ... ok
+test_single_goal_wire (test_mission.GoalWireTests) ... ok
+test_timeout_fallback_and_rejections (test_mission.GoalWireTests) ... ok
+test_goal_and_goals_disagree_refused (test_mission.TaskResolutionTests) ... ok
+test_multi_goal_resolves_order_and_first_legacy_goal (test_mission.TaskResolutionTests) ... ok
+test_task_needs_goal (test_mission.TaskResolutionTests) ... ok
+test_fresh_source_maps_twist_and_identity (test_motion_adapter.MotionAdapterTests) ... ok
+test_generation_never_rewinds_or_accepts_garbage (test_motion_adapter.MotionAdapterTests) ... ok
+test_generation_sync_drops_old_source (test_motion_adapter.MotionAdapterTests)
+撤权换代后，旧速度不得贴着新代次复活（R2-06 实跑根因）。 ... ok
+test_invalid_twist_is_zero_not_passthrough (test_motion_adapter.MotionAdapterTests) ... ok
+test_recovery_resumes_after_invalidation (test_motion_adapter.MotionAdapterTests) ... ok
+test_seq_is_monotonic_and_ttl_bounded (test_motion_adapter.MotionAdapterTests) ... ok
+test_stale_source_gets_zero_then_stops (test_motion_adapter.MotionAdapterTests) ... ok
+test_callbacks_fill_signals_and_gate_becomes_ready (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_converged_none_is_ignored_not_treated_as_false (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_default_is_off_and_start_is_inert (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_empty_signals_refuse_not_green (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_injection_and_reverse_control_on_node (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_missing_converged_producer_stays_fail_closed (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_off_mode_never_publishes (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_projected_settings_refuses_backfill (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_shadow_publishes_json_diagnostic_only (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_shadow_subscribes_only_to_declared_inputs (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_start_without_ros_refuses_off_mode_silently_but_other_modes_raise (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_veto_is_recommendation_only_and_self_reports_no_hardware (test_nav_init_readiness.NavInitReadinessTests) ... ok
+test_app_resolves_task_and_graph (test_navigation_app.AppTests) ... ok
+test_lio_app_selects_loc_graph (test_navigation_app.AppTests) ... ok
+test_margin_widens_every_footprint_without_mutating_source (test_navigation_app.InflateTests) ... ok
+test_hint_beats_nearest_z (test_navigation_app.PlannerHintTests) ... ok
+test_missing_version_is_explicit (test_navigation_app.RegistryTests) ... ok
+test_registry_resolves_generated_map (test_navigation_app.RegistryTests) ... ok
+test_ambiguity_is_explicit_without_hint_or_z (test_navigation_app.SensorMapLayerTests) ... ok
+test_hint_and_z_select_upper_surface (test_navigation_app.SensorMapLayerTests) ... ok
+test_overlap_keeps_both_layers (test_navigation_app.SensorMapLayerTests) ... ok
+test_planner_selects_hinted_upper_surface (test_navigation_app.SensorMapLayerTests) ... ok
+test_task_resolution_fills_generated_surface_z (test_navigation_app.SensorMapLayerTests) ... ok
+test_hint_selects_layer (test_navigation_app.SurfaceTests) ... ok
+test_multilayer_requires_hint_or_z (test_navigation_app.SurfaceTests) ... ok
+test_pick_goal_returns_surface_z (test_navigation_app.SurfaceTests) ... ok
+test_single_layer_infers_z (test_navigation_app.SurfaceTests) ... ok
+test_task_fills_start_and_goal_z (test_navigation_app.SurfaceTests) ... ok
+test_surface_and_obstacle_specs (test_navigation_app.VizTests) ... ok
+test_trajectory_points (test_navigation_app.VizTests) ... ok
+test_shims_exist_for_the_three_algorithm_nodes (test_node_entrypoints.NodeEntrypointTest) ... ok
+test_supported_graphs_use_top_level_node_types (test_node_entrypoints.NodeEntrypointTest) ... ok
+test_box_size_preserved (test_object_tracker.TrackerTests) ... ok
+test_coast_then_drop (test_object_tracker.TrackerTests) ... ok
+test_constant_velocity_estimated (test_object_tracker.TrackerTests) ... ok
+test_new_object_gets_new_id (test_object_tracker.TrackerTests) ... ok
+test_static_object_velocity_near_zero (test_object_tracker.TrackerTests) ... ok
+test_two_objects_keep_two_tracks (test_object_tracker.TrackerTests) ... ok
+test_center_is_preserved (test_obstacle_contract.BoxContractTest) ... ok
+test_degenerate_axis_is_inflated (test_obstacle_contract.BoxContractTest) ... ok
+test_healthy_box_untouched (test_obstacle_contract.BoxContractTest) ... ok
+test_local_accepts_result (test_obstacle_contract.BoxContractTest) ... ok
+test_planner_requires_start_before_planning (test_p2_probe_contract.ProbeContractTest) ... ok
+test_probe_publishes_start_on_the_declared_topic (test_p2_probe_contract.ProbeContractTest) ... ok
+test_support_graphs_declare_global_start_as_external (test_p2_probe_contract.ProbeContractTest) ... ok
+test_app_safe_root_discovery_never_falls_back_to_a_process (test_paths.RootPathTests) ... ok
+test_environment_override_precedes_markers_and_git (test_paths.RootPathTests) ... ok
+test_failed_or_unavailable_git_uses_documented_fallback (test_paths.RootPathTests) ... ok
+test_git_fallback_remains_available_when_explicitly_enabled (test_paths.RootPathTests) ... ok
+test_runtime_image_structure_without_git_note_or_readme_needs_no_git (test_paths.RootPathTests) ... ok
+test_source_and_worktree_file_markers_need_no_git_process (test_paths.RootPathTests) ... ok
+test_ascii_and_binary_read (test_pcd_stats.PcdStatsTests) ... ok
+test_clearance_and_transform (test_pcd_stats.PcdStatsTests) ... ok
+test_contact_offset_is_world_z_from_base_reference (test_pose_contract.PoseContractTests) ... ok
+test_extrinsic_inverse_translation_and_rotation (test_pose_contract.PoseContractTests) ... ok
+test_full_t1_t2_recovers_nonzero_base_attitude (test_pose_contract.PoseContractTests) ... ok
+test_inverse_round_trip_for_nonzero_pose (test_pose_contract.PoseContractTests) ... ok
+test_pure_translation_t2_is_not_vacuous (test_pose_contract.PoseContractTests) ... ok
+test_rpy_round_trip (test_pose_contract.PoseContractTests) ... ok
+test_2d_local_with_3d_global_is_rejected (test_preflight.PreflightTests) ... ok
+test_command_overlap_graph_keeps_single_arbiter (test_preflight.PreflightTests) ... ok
+test_config_file_is_checked_and_rendered (test_preflight.PreflightTests) ... ok
+test_config_on_include_is_rejected (test_preflight.PreflightTests) ... ok
+test_map_schema_must_match_component_dimensions (test_preflight.PreflightTests) ... ok
+test_missing_bad_duplicate_and_non_mapping_configs_are_rejected (test_preflight.PreflightTests) ... ok
+test_native_planner_graph_binds_config_and_command (test_preflight.PreflightTests) ... ok
+test_pose_mux_graph_is_registrable (test_preflight.PreflightTests) ... ok
+test_real_3d_chain_wires_cache_merge_and_planners (test_preflight.PreflightTests) ... ok
+test_real_global3d_topic_graph_is_registrable (test_preflight.PreflightTests) ... ok
+test_semantic_obstacle_graph_binds_both_consumers (test_preflight.PreflightTests) ... ok
+test_semantic_planning_graph_wires_the_bridge (test_preflight.PreflightTests) ... ok
+test_adapter_ports (test_robot.RobotTests) ... ok
+test_declared_profile_cannot_drive_planning (test_robot.RobotTests) ... ok
+test_robot_switch_changes_launch_not_ports (test_robot.RobotTests) ... ok
+test_tested_profile_limits (test_robot.RobotTests) ... ok
+test_v2_declared_loads_but_cannot_drive_planning (test_robot.RobotTests) ... ok
+test_v2_tested_limits_keep_the_v1_consumer_surface (test_robot.RobotTests) ... ok
+test_boundary_graph_passes_twist_and_udp_params_to_real_node (test_runtime.RuntimeTests) ... ok
+test_default_commands_for_node_and_include (test_runtime.RuntimeTests) ... ok
+test_health_detects_death_and_stops (test_runtime.RuntimeTests) ... ok
+test_include_namespace_is_rejected (test_runtime.RuntimeTests) ... ok
+test_launch_remap_is_applied_to_node_and_plugin_commands (test_runtime.RuntimeTests) ... ok
+test_map_cache_ros_command_carries_absolute_topics (test_runtime.RuntimeTests) ... ok
+test_nav2d_graph_passes_planner_args_to_real_include (test_runtime.RuntimeTests) ... ok
+test_node_config_is_loaded_through_param_exec (test_runtime.RuntimeTests) ... ok
+test_nodelet_group_command_renders_manager_and_loaders (test_runtime.RuntimeTests) ... ok
+test_plugin_default_command_and_assembly_without_command_owner (test_runtime.RuntimeTests) ... ok
+test_semantic_provider_assembles_without_command_owner (test_runtime.RuntimeTests) ... ok
+test_start_failure_cleans_previous (test_runtime.RuntimeTests) ... ok
+test_start_ready_stop_order_and_cleanup (test_runtime.RuntimeTests) ... ok
+test_embedded_safety_refuses_swap (test_runtime_swap.AssemblySwapTests) ... ok
+test_started_assembly_delegates_to_guarded_swap (test_runtime_swap.AssemblySwapTests) ... ok
+test_unstarted_assembly_refuses_swap (test_runtime_swap.AssemblySwapTests) ... ok
+test_command_owner_with_gate_goes_through_assembly_swap (test_runtime_swap.HotswapGateTests) ... ok
+test_command_owner_without_gate_is_refused (test_runtime_swap.HotswapGateTests) ... ok
+test_malformed_record_is_refused_before_keys (test_runtime_swap.HotswapGateTests) ... ok
+test_advice_must_reach_the_arbiter (test_safety.SafetyTests) ... ok
+test_assembly_refuses_second_cmd_vel_writer (test_safety.SafetyTests) ... ok
+test_owner_without_arbiter_role_is_rejected (test_safety.SafetyTests) ... ok
+test_plan_without_command_topics_has_no_owner (test_safety.SafetyTests) ... ok
+test_startup_benchmark_is_reported (test_safety.SafetyTests) ... ok
+test_valid_plan_has_single_owner_and_advice (test_safety.SafetyTests) ... ok
+test_validator_must_sit_on_the_path (test_safety.SafetyTests) ... ok
+test_validator_reject_stops_running_assembly (test_safety.SafetyTests) ... ok
+test_cli_rejects_bad_combination_and_exports_good_one (test_select.SelectorTests) ... ok
+test_combination_validates_whole_choice_set (test_select.SelectorTests) ... ok
+test_html_is_self_contained_and_exportable (test_select.SelectorTests) ... ok
+test_selected_graph_passes_check_with_new_digest (test_select.SelectorTests) ... ok
+test_variant_matrix_marks_single_swaps (test_select.SelectorTests) ... ok
+test_declared_world_launch_resolves (test_sim_backends.SimBackendTests) ... ok
+test_legacy_default_preserved (test_sim_backends.SimBackendTests) ... ok
+test_missing_declaration_fails_closed (test_sim_backends.SimBackendTests) ... ok
+test_undeclared_backend_rejected (test_sim_backends.SimBackendTests) ... ok
+test_undeclared_world_launch_rejected (test_sim_backends.SimBackendTests) ... ok
+test_T1_near_waypoint_scan_reaches_lookahead (test_stair_ahead.FarPathTests)
+T1：航点 0.3 m、平地。延长段必须把扫描距离撑到 lookahead 附近。 ... ok
+test_T2_near_waypoint_still_sees_step_at_1m2 (test_stair_ahead.FarPathTests)
+T2：航点 0.3 m、台阶在 1.2 m。延长段生效时这一级台阶必须被看见。 ... ok
+test_T3_far_waypoint_two_points_still_works (test_stair_ahead.FarPathTests)
+T3：航点 2.5 m（不需延长，只有两点）。补齐逻辑不许把正常场景搞坏。 ... ok
+test_T4_flat_ground_reports_no_fake_step (test_stair_ahead.FarPathTests)
+T4（反向用例）：平地、航点 2 m。不许凭空造出 `step_m`。 ... ok
+test_T5_without_extension_must_flip_red (test_stair_ahead.FarPathTests)
+T5（反控）：把第三点摘掉退回两点，T1／T2 必须同时翻红。 ... ok
+test_T6_known_failure_right_turn_after_near_waypoint (test_stair_ahead.FarPathTests)
+T6（已知失败模式，只登记不判通过）：航点 0.5 m 后右转，台阶在右转之后 1.0 m。 ... ok
+test_detects_step_ahead (test_stair_ahead.StairAheadTests) ... ok
+test_lookahead_blocks_detection (test_stair_ahead.StairAheadTests) ... ok
+test_min_step_filters_small_ledges (test_stair_ahead.StairAheadTests) ... ok
+test_pose_off_support (test_stair_ahead.StairAheadTests) ... ok
+test_generation_must_move_forward (test_swap_sequence.GuardedSwapTests) ... ok
+test_happy_path_order_and_single_writer (test_swap_sequence.GuardedSwapTests) ... ok
+test_malformed_permit_is_refused_not_counted_as_granted (test_swap_sequence.GuardedSwapTests) ... ok
+test_non_active_start_is_refused_before_drain (test_swap_sequence.GuardedSwapTests) ... ok
+test_not_stopped_blocks_drain (test_swap_sequence.GuardedSwapTests) ... ok
+test_permit_failure_stops_new_and_restores_old (test_swap_sequence.GuardedSwapTests) ... ok
+test_revoke_failure_leaves_old_running (test_swap_sequence.GuardedSwapTests) ... ok
+test_start_failure_rolls_back_without_generation_rollback (test_swap_sequence.GuardedSwapTests) ... ok
+test_clearance_responds_to_half_width (test_terrain_observer.TerrainObserverTests) ... ok
+test_column_major_roundtrip (test_terrain_observer.TerrainObserverTests) ... ok
+test_empty_set_refused (test_terrain_observer.TerrainObserverTests) ... ok
+test_f10_step_vs_slope_same_envelope (test_terrain_observer.TerrainObserverTests) ... ok
+test_flat_ground_is_none (test_terrain_observer.TerrainObserverTests) ... ok
+test_injection_wall_becomes_blocked (test_terrain_observer.TerrainObserverTests) ... ok
+test_reverse_control (test_terrain_observer.TerrainObserverTests) ... ok
+test_shadow_compare_never_writes_gait (test_terrain_observer.TerrainObserverTests) ... ok
+test_world_to_cell_center (test_terrain_observer.TerrainObserverTests) ... ok
+test_clear (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_hysteresis_keeps_cap (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_hysteresis_keeps_clear (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_invalid_range (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_near_caps (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_stale_fail_closed (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_stale_fail_open (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_stop_tier (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_all_do_not_copy_keys_have_a_reason (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_assist_is_the_only_mode_that_vetoes (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_chain_diff_has_three_rows_with_a_step3_gap (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_default_mode_is_off_and_never_blocks (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_empty_signal_set_is_refused_not_green (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_injection_flips_ready_and_restore_flips_back (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_module_selftest_passes (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_no_backfill_detects_leak_and_reverse_control_clears_it (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_no_backfill_refuses_empty_settings (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_partial_unknown_is_not_ready_but_is_judged (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_report_is_read_only_and_lists_defaults (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_shadow_only_reports_even_when_not_ready (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_unknown_mode_is_refused_instead_of_defaulted (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_vendor_extrinsics_are_dead_code_and_marked_no_copy (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_vendor_script_inventory_matches_observed_host (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_vendor_use_sim_time_internal_conflict_is_recorded (test_vendor_nav_chain.VendorNavChainTests) ... ok
+test_backend_inside_algorithm_graph_is_rejected (test_verification.VerificationTests) ... ok
+test_backend_must_be_a_simulator (test_verification.VerificationTests) ... ok
+test_gazebo_backend_is_selected_outside_algorithm_graph (test_verification.VerificationTests) ... ok
+test_mujoco_backend_is_selected_outside_algorithm_graph (test_verification.VerificationTests) ... ok
+test_runner_success_and_failure_keep_algorithm_digest (test_verification.VerificationTests) ... ok
+test_simulation_verification_requires_companion_package (test_verification.VerificationTests) ... ok
+test_truth_channel_must_not_be_an_algorithm_topic (test_verification.VerificationTests) ... ok
+test_two_backends_share_algorithm_digest (test_verification.VerificationTests) ... ok
+
+----------------------------------------------------------------------
+Ran 493 tests in 23.173s
+
+OK
