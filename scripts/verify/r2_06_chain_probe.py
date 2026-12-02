@@ -24,6 +24,7 @@ sys.path.insert(0, '/opt/ros1-slam/ws/src/90_platform/v8_platform/framework')
 from safety_bridge import RosSafetyGate
 from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
 from nav_msgs.msg import Path
+from rosgraph_msgs.msg import Clock
 from std_msgs.msg import String
 
 
@@ -252,8 +253,18 @@ def main():
             except rospy.ROSException:
                 continue
             # 就绪＝地图已装载且不是“未就绪”态；latch 的定位丢失不算就绪。
+            clock_ok = False
+            try:
+                t1 = rospy.wait_for_message('/clock', Clock, timeout=1).clock.to_sec()
+                time.sleep(0.5)
+                t2 = rospy.wait_for_message('/clock', Clock, timeout=1).clock.to_sec()
+                # 时钟必须单调前进且已越过 0，避免 task 在首帧时钟跳变时发出。
+                clock_ok = 0.0 < t1 < t2
+            except rospy.ROSException:
+                clock_ok = False
+            pose_clock_ok = bool((state.get('pose_clock') or {}).get('ok'))
             if state.get('map_version') and not state.get('latched') and \
-                    state.get('reason') != 'E_LOCAL_NOT_READY':
+                    state.get('reason') != 'E_LOCAL_NOT_READY' and clock_ok and pose_clock_ok:
                 break
     gate = RosSafetyGate(timeout_s=4.0) if args.renew_permit else None
     rate = rospy.Rate(max(2.0, args.sample_hz))
