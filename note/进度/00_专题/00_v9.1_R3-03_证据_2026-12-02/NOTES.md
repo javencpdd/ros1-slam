@@ -313,6 +313,15 @@
 - 归档：`ramp_map/{ramp_scan10_v1.json,build.stdout.txt,ramp_scan10_v1_app.yaml,graph.launch,graph.log}`。
 - `app_runner_prepare --execute --no-gazebo` 在诊断场景 rc=0 但无 stdout/无 out 文件，未建立可观测运行；该失败也保留在 `ramp_app_run.txt`（空）与 `.rc`。
 
+
+## 10.21 八轮 L1 判读
+
+- **B2 闭合（加载层）**：真实 6 节点加载 `ramp_scan10 v1`，`ramp_consumer_run.txt` 与归档 `ramp_map/` 逐字段一致；local 解析 `map_version=1` 后如实停在 `E_LOCAL_OBSTACLES_STALE`。**只证“地图被消费者加载”，不证“斜坡通行/逐帧 z 消费”。**
+- **BK1 未闭**：斜坡逐帧 z 尚未进入支撑关联/规划（`E_LOCAL_OBSTACLES_STALE` 在 freshness 阶段返回，`result_at=0`）。
+- **BK2 未闭**：真实多层同 XY 仍单次 Trigger、`state=unknown`（无 support 命中）。
+- 记录修正：§10.19 “不登记”已被 §10.20 取代（ramp 现为 DIAGNOSTIC ONLY 登记）；`latched=false` 是停止/故障锁存语义，不读成“地图未锁存”。
+- ramp 图 footprint 仅 0.4×3.0 m、carrier `start_y=-3.06` 在图外；规划前须修（N5）。
+
 ## 11. 回归
 
 | 套件 | 结果 |
@@ -321,7 +330,7 @@
 | framework 全量 | **493 OK**，rc=0（`framework_full.txt`） |
 | terrain_tf_ab_probe | **PASS**，rc=0（`terrain_tf_ab_probe.txt`） |
 
-## 12. R3-03 闭合状态（更新至七轮 L1 后）
+## 12. R3-03 闭合状态（更新至八轮 L1 后）
 
 已做：独立建图复现与覆盖率、错外参（注入）/断流/错误源负控、感知点云→障碍真实运行（7.8 Hz、带地图身份）、同 XY 契约夹具查询、S3/S4/S5 纯层正反控。
 
