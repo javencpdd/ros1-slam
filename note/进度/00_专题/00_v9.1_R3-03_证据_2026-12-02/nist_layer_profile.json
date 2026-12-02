@@ -1,0 +1,113 @@
+{
+ "adjacent_pairs": [
+  {
+   "from": "m0",
+   "geometry_kind": "step",
+   "slope_deg": 90.0,
+   "to": "m1",
+   "xy_gap_m": 0.0,
+   "z_drop_m": 0.11631
+  },
+  {
+   "from": "m1",
+   "geometry_kind": "step",
+   "slope_deg": 90.0,
+   "to": "m2",
+   "xy_gap_m": 0.0,
+   "z_drop_m": 0.10036
+  },
+  {
+   "from": "m2",
+   "geometry_kind": "step",
+   "slope_deg": 90.0,
+   "to": "m3",
+   "xy_gap_m": 0.0,
+   "z_drop_m": 0.10273
+  },
+  {
+   "from": "m3",
+   "geometry_kind": "step",
+   "slope_deg": 90.0,
+   "to": "m4",
+   "xy_gap_m": 0.0,
+   "z_drop_m": 0.09969
+  },
+  {
+   "from": "m4",
+   "geometry_kind": "step",
+   "slope_deg": 90.0,
+   "to": "m5",
+   "xy_gap_m": 0.0,
+   "z_drop_m": 0.09424
+  }
+ ],
+ "coverage": {
+  "map_id": "nist_mapped",
+  "map_version": 1,
+  "obstacles": 0,
+  "resolution": 0.1,
+  "rows": [
+   {
+    "cell_area_m2": 465.05,
+    "cells": 46505,
+    "coverage": 0.6591,
+    "edges": 2,
+    "footprint_area_m2": 705.6,
+    "surface_id": "m0",
+    "z_reference": -1e-06
+   },
+   {
+    "cell_area_m2": 5.46,
+    "cells": 546,
+    "coverage": 0.4105,
+    "edges": 3,
+    "footprint_area_m2": 13.3,
+    "surface_id": "m1",
+    "z_reference": 0.116308
+   },
+   {
+    "cell_area_m2": 5.18,
+    "cells": 518,
+    "coverage": 0.3587,
+    "edges": 4,
+    "footprint_area_m2": 14.44,
+    "surface_id": "m2",
+    "z_reference": 0.216664
+   },
+   {
+    "cell_area_m2": 4.74,
+    "cells": 474,
+    "coverage": 0.3203,
+    "edges": 4,
+    "footprint_area_m2": 14.8,
+    "surface_id": "m3",
+    "z_reference": 0.319393
+   },
+   {
+    "cell_area_m2": 3.35,
+    "cells": 335,
+    "coverage": 0.1994,
+    "edges": 3,
+    "footprint_area_m2": 16.8,
+    "surface_id": "m4",
+    "z_reference": 0.419078
+   },
+   {
+    "cell_area_m2": 5.06,
+    "cells": 506,
+    "coverage": 0.234,
+    "edges": 2,
+    "footprint_area_m2": 21.62,
+    "surface_id": "m5",
+    "z_reference": 0.513317
+   }
+  ],
+  "surfaces": 6
+ },
+ "map": {
+  "frame": "map",
+  "map_id": "nist_mapped",
+  "map_version": 1,
+  "source_sha256": "8537cd2f6a03e0a0f6096239b8db9f9d7a04d61b5e70a26c30cfb4017aaef82f"
+ }
+}

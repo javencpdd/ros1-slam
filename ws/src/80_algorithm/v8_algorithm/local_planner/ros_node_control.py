@@ -288,6 +288,8 @@ class LocalControl:
                           plan_ref_source=snapshot.get('plan_ref_source'),
                           task_complete=bool(snapshot.get('task_complete')),
                           underlying_reason=snapshot.get('last_underlying_reason'),
+                          obstacles_map_verified=snapshot.get('obstacles_map_verified'),
+                          obstacles_map_reason=snapshot.get('obstacles_map_reason'),
                           pose_plan_age_s=(round(latest_wall - snapshot['pose_plan_at'], 3)
                                            if finite_number(snapshot.get('pose_plan_at'))
                                            and snapshot.get('pose_plan_at', -1e100) > -1e99 else None))

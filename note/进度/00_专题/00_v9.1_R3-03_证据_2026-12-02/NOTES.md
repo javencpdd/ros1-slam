@@ -220,6 +220,22 @@
 
 **复验状态**：修复后重启图的复验中，`/v8/3d/local/local` 报 `no_pose`（loc 节点未在 12 节点中），且 bt 有 `zmq Address already in use`；本轮未取得修复后的 blind 状态读数，**不作为已闭合**。已知第一轮“数据真的断了”（两话题均无消息）成立；状态面 blind 仍未验证。
 
+## 10.13 local 消费障碍地图身份（代码级）
+
+`ros_node.py` 的 `on_obstacles` 增加 `_obstacle_map_state`：
+
+- 障碍带 `map` 时，`map_id/map_version/source_sha256` 必须与 local 当前地图一致，否则 `E_LOCAL_OBSTACLES_MAP`；
+- 障碍不带 `map` 时不冒充已绑定（`obstacles_map_verified=False`，reason 记录）；
+- local 无地图时不校验（reason=`no_local_map`）。
+- status 新增 `obstacles_map_verified` / `obstacles_map_reason`。
+- 回归：local_planner 242 项保持 7 FAIL / 3 ERROR 基线（未新增红）。
+
+## 10.14 NIST 采集地图的逐层几何与未知区（`nist_layer_profile.json`）
+
+- 相邻面 5 对：`xy_gap=0`、`z_drop≈0.100–0.116`、`slope_deg=90.0` ⇒ 几何是**垂直台阶**，不是斜坡；不把台阶高差冒充斜坡坡度。
+- 地面足迹 705.6 m²、真实 cells 46505（465.05 m²），覆盖率 **0.6591**；即 bbox 内约 **34% 未被观测**，属未知区域，不能当自由空间。
+- 结论：`two_level_boxes`（夹具）与 `nist_mapped`（仿真传感器采集）已分开登记；真实斜坡场景仍未取得，斜坡坡度只由几何函数覆盖，未做真实斜坡运行。
+
 ## 11. 回归
 
 | 套件 | 结果 |

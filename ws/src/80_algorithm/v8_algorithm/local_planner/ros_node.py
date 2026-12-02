@@ -453,10 +453,34 @@ def main():
             if accept_task_json(shared, payload):
                 plan_wake.set()
 
+    def _obstacle_map_state(values):
+        """障碍必须与 local 当前地图同身份；缺身份不冒充已绑定。"""
+        current = shared.get('map') or {}
+        expected = {'map_id': current.get('map_id'),
+                    'map_version': current.get('map_version'),
+                    'source_sha256': (current.get('source') or {}).get('sha256')}
+        if not expected['map_id']:
+            return False, 'no_local_map'
+        observed_any = False
+        for item in values or []:
+            if not isinstance(item, dict):
+                continue
+            observed = item.get('map')
+            if observed is None:
+                continue
+            observed_any = True
+            for key in ('map_id', 'map_version', 'source_sha256'):
+                if observed.get(key) != expected[key]:
+                    raise native.LocalError(
+                        'E_LOCAL_OBSTACLES_MAP',
+                        '%s %r != %r' % (key, observed.get(key), expected[key]))
+        return observed_any, None
+
     def on_obstacles(msg):
         try:
             payload = json.loads(msg.data)
             values = payload['obstacles'] if isinstance(payload, dict) else payload
+            verified, reason = _obstacle_map_state(values)
             native._obstacles(values)
             # Repeated heartbeat with identical prediction does not discard valid motion.
             key = json.dumps(payload, sort_keys=True, separators=(',', ':'))
@@ -465,7 +489,8 @@ def main():
                     shared.update(generation=shared['generation'] + 1, result=None)
                     plan_wake.set()
                 shared['obstacles_cb'] = shared.get('obstacles_cb', 0) + 1
-                shared.update(obstacles=values, obstacles_at=time.monotonic(), obstacle_key=key)
+                shared.update(obstacles=values, obstacles_at=time.monotonic(), obstacle_key=key,
+                              obstacles_map_verified=verified, obstacles_map_reason=reason)
             rospy.loginfo_throttle(5.0, '[local] obstacles ok: %d',
                                    len(values) if isinstance(values, (list, tuple)) else -1)
         except (ValueError, TypeError, KeyError, native.LocalError) as error:
@@ -474,7 +499,9 @@ def main():
             rospy.logwarn_throttle(5.0, '[local] obstacles rejected: %s: %s',
                                    type(error).__name__, error)
             with lock:
-                shared.update(obstacles_at=-1e100, result=None, last_error='E_LOCAL_OBSTACLES_INVALID')
+                shared.update(obstacles_at=-1e100, result=None,
+                              last_error='E_LOCAL_OBSTACLES_INVALID',
+                              obstacles_map_verified=False, obstacles_map_reason='rejected')
 
     def on_localization(msg):
         with lock:
