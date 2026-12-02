@@ -1,0 +1,21 @@
+{
+ "config": {
+  "support_tol_m": 1e-06,
+  "support_assoc_tol_m": 1e-06
+ },
+ "samples": [
+  {
+   "tick": 0,
+   "x": -0.3942,
+   "z": 0.001455,
+   "vz": 0.145521
+  }
+ ],
+ "failure": {
+  "tick": 10,
+  "z": 0.007276,
+  "error": "E_LOCAL_SUPPORT",
+  "detail": "start requires a matching z support | z=0.0073 z_tol=1e-06 候选=0 歧义=False 地图=1"
+ },
+ "final_z": 0.007276
+}
