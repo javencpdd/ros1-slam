@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Turn a faster_lio PCD map into a support_map JSON and an interactive 3D app.
 
-The PCD is expected in the LIO camera_init frame; for a session started at the
-Gazebo origin, camera_init and map coincide. This is an offline mapper, not an
-online perception node: the operator maps with keyboard teleop, stops the SLAM
-node to flush the PCD, then runs this script and starts app_runner.
+The PCD is expected in the LIO camera_init frame. camera_init→map is **not**
+assumed to be identity: the operator must declare `--pcd-frame` /
+`--frame-transform`, and `--allow-identity-frame` is the only way to accept the
+sim-origin equivalence explicitly. This is an offline mapper, not an online
+perception node: the operator maps with keyboard teleop, stops the SLAM node to
+flush the PCD, then runs this script and starts app_runner.
 """
 import argparse
 import hashlib
@@ -30,6 +32,66 @@ sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '80_al
 sys.path.insert(0, str(PLATFORM / 'regression'))
 import gazebo3d_mapping as g3d  # noqa: E402
 import support_map as rep  # noqa: E402
+
+
+def parse_frame_transform(text):
+    """`identity` / 空串 ⇒ (0,0,0,0)；`x,y,z,yaw_deg` ⇒ (x,y,z,yaw_rad)。"""
+    value = (text or '').strip()
+    if not value or value.lower() == 'identity':
+        return (0.0, 0.0, 0.0, 0.0)
+    parts = [part.strip() for part in value.split(',')]
+    if len(parts) != 4:
+        raise SystemExit('E_MAP_FRAME_TRANSFORM: 需要 "x,y,z,yaw_deg"，收到 %r' % text)
+    try:
+        x, y, z, yaw_deg = [float(part) for part in parts]
+    except ValueError:
+        raise SystemExit('E_MAP_FRAME_TRANSFORM: 非数值 %r' % text)
+    return (x, y, z, math.radians(yaw_deg))
+
+
+def apply_frame_transform(points, transform):
+    """p_map = Rz(yaw) · p_camera_init + t；identity 原样返回副本。"""
+    points = np.asarray(points, dtype=float).reshape(-1, 3)
+    x, y, z, yaw = transform
+    if max(abs(x), abs(y), abs(z), abs(yaw)) < 1e-12:
+        return points.copy()
+    cos_v, sin_v = math.cos(yaw), math.sin(yaw)
+    out = points.copy()
+    out[:, 0] = cos_v * points[:, 0] - sin_v * points[:, 1] + x
+    out[:, 1] = sin_v * points[:, 0] + cos_v * points[:, 1] + y
+    out[:, 2] = points[:, 2] + z
+    return out
+
+
+def resolve_pcd_frame(points, pcd_frame, transform_text, allow_identity,
+                      registering=True):
+    """把 PCD 显式变到 map 系并返回 (points, frame_meta)。
+
+    ★不再假设"仿真从原点启动 ⇒ camera_init == map"★：identity 必须由
+    `--allow-identity-frame` 显式接受；否则要求 `--frame-transform` 或
+    `--pcd-frame map`，缺声明时拒绝生成/登记资产。
+    """
+    if pcd_frame == 'map':
+        if parse_frame_transform(transform_text) != (0.0, 0.0, 0.0, 0.0):
+            raise SystemExit('E_MAP_FRAME_CONFLICT: --pcd-frame map 时不允许再给变换')
+        return points.copy(), {'source_frame': 'map', 'target_frame': 'map',
+                               'transform': [0.0, 0.0, 0.0, 0.0],
+                               'transform_source': 'none'}
+    transform = parse_frame_transform(transform_text)
+    identity = max(abs(v) for v in transform) < 1e-12
+    if identity and registering and not allow_identity:
+        raise SystemExit(
+            'E_MAP_FRAME_UNDECLARED: 拒绝把 camera_init 静默当作 map —— '
+            '请给 --frame-transform x,y,z,yaw_deg，或 --pcd-frame map；'
+            '只有操作者确认仿真原点等价时才加 --allow-identity-frame')
+    if identity:
+        source = 'explicit_identity' if allow_identity else 'default_identity'
+    else:
+        source = 'declared'
+    meta = {'source_frame': 'camera_init', 'target_frame': 'map',
+            'transform': [round(v, 6) for v in transform],
+            'transform_source': source}
+    return apply_frame_transform(points, transform), meta
 
 
 def read_pcd(path):
@@ -305,6 +367,15 @@ def fill_start_platform(value, x, y, radius, resolution):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pcd', default='')
+    parser.add_argument('--pcd-frame', choices=('camera_init', 'map'),
+                        default='camera_init',
+                        help='PCD 所在坐标系；camera_init 需配 --frame-transform 或 --allow-identity-frame')
+    parser.add_argument('--frame-transform', default='',
+                        help='camera_init→map 变换 "x,y,z,yaw_deg"；identity 需 --allow-identity-frame')
+    parser.add_argument('--allow-identity-frame', action='store_true',
+                        help='显式接受 camera_init 与 map 等价（仅限操作者确认原点一致）')
+    parser.add_argument('--frame-declaration', default='',
+                        help='坐标系声明文件路径；其 sha256 记入 source')
     parser.add_argument('--map-id', default='mapped_m1')
     parser.add_argument('--version', type=int, default=1)
     parser.add_argument('--resolution', type=float, default=0.10)
@@ -415,6 +486,16 @@ def main():
         raise SystemExit('--pcd is required unless --task-only')
     pcd_path = Path(args.pcd).resolve()
     points = read_pcd(pcd_path)
+    points, frame_meta = resolve_pcd_frame(
+        points, args.pcd_frame, args.frame_transform,
+        args.allow_identity_frame, registering=True)
+    if args.frame_declaration:
+        declaration = Path(args.frame_declaration).resolve()
+        if not declaration.is_file():
+            raise SystemExit('E_MAP_FRAME_DECLARATION: %s' % declaration)
+        frame_meta['declaration'] = str(declaration)
+        frame_meta['declaration_sha256'] = hashlib.sha256(
+            declaration.read_bytes()).hexdigest()
     points = prepare(points, args.voxel, args.drop_self, args.z_min, args.z_max,
                      args.x_min, args.x_max, args.y_min, args.y_max,
                      nist_profile=args.nist_profile)
@@ -438,7 +519,8 @@ def main():
     source = {'uri': ('pcd://%s?points=%d&voxel=%.3f&horizontal=%.2f&obstacles=%s&z_align=%d'
                       % (pcd_path.name, len(points), args.voxel, args.min_horizontal,
                          args.obstacle_mode, int(args.z_align))),
-              'sha256': hashlib.sha256(pcd_path.read_bytes()).hexdigest()}
+              'sha256': hashlib.sha256(pcd_path.read_bytes()).hexdigest(),
+              'frame': frame_meta}
     value, build = g3d.build_map_from_points(
         horizontal, resolution=args.resolution, map_id=args.map_id,
         map_version=args.version, source=source, min_side=args.min_side,

@@ -268,8 +268,11 @@ docker compose exec sim-viz bash -lc '
 ```bash
 python3 -B ws/src/90_platform/v8_platform/framework/tools/map_from_pcd.py \
   --pcd data/maps/mapped_m1.pcd --map-id mapped_m1 --version 1 \
-  --x-min -5 --x-max 8 --y-min -5 --y-max 5 --write-app --register
+  --x-min -5 --x-max 8 --y-min -5 --y-max 5 --write-app --register \
+  --allow-identity-frame
 ```
+
+`--allow-identity-frame` 仅当本次 PCD 的 `camera_init` 与 `map` 原点一致（仿真从原点起图）时使用；真机或其他起点必须给 `--frame-transform x,y,z,yaw_deg` 或 `--pcd-frame map`，工具不再默认等价。
 
 生成本机 `data/maps/generated/mapped_m1_v1.json`、`_task.json`、`_app.yaml`，登记 registry。过滤、世界和出生点参数按采集实际选择，例子不作为现场参数。
 

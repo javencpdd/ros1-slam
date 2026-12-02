@@ -64,6 +64,15 @@ def load_map(entry, root=None):
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
     if entry.get('sha256') and sha != entry['sha256']:
         raise RegistryError('E_MAP_SHA', '%s sha256 mismatch' % entry['map_id'])
+    # ★坐标系是资产身份的一部分★：文件必须声明 map 系，条目若写了 frame 也必须一致。
+    frame = value.get('frame')
+    if frame != 'map':
+        raise RegistryError('E_MAP_FRAME',
+                            '%s frame=%r (expect map)' % (entry['map_id'], frame))
+    if entry.get('frame') and entry.get('frame') != frame:
+        raise RegistryError('E_MAP_FRAME_ENTRY',
+                            '%s registry frame=%r != file frame=%r'
+                            % (entry['map_id'], entry.get('frame'), frame))
     return value, path, sha
 
 

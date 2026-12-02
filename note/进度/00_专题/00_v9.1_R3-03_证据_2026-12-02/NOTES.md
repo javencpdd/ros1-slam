@@ -1,0 +1,68 @@
+# R3-03 建图、地图与感知地形 · 切片 1 证据（2026-12-02）
+
+> 任务 `T-20261202-02`；工作包 R3-03；施工基线 `9ecc528d`（R2-06 收口后 HEAD）。
+> 本文只记录**已实测**读数与已定位缺陷；未完成项见 §6，不得读成 R3-03 已收口。
+
+## 1. S1 现有组件与资产普查
+
+| 真实文件 | 现状职责 | 目标归属 | 本轮处置 |
+|---|---|---|---|
+| `ws/src/80_algorithm/v8_algorithm/representation/map_service.py` | `MapService` 全量发布/版本/订阅/delta；`MapStore` 文件存取 | 地图资产与视图服务 | 保留；本切片不改语义 |
+| `.../representation/support_map.py` | `HeightColumn`/`EvidenceGrid`/支撑面构建/`select_support` | 公共地形表示 | 保留；R3-05 再扩通行评估 |
+| `.../90_platform/v8_platform/framework/map_registry.py` | registry 加载/解析/文件+sha 校验 | 地图资产身份入口 | 增加 `frame` 校验 |
+| `.../framework/tools/map_from_pcd.py` | 离线 PCD→support_map/task/app/registry | 独立建图后处理 | 坐标系显式化，禁止静默 identity |
+| `data/maps/registry.json` | 7 条本机资产登记 | 资产身份表 | 修正一处版本滞后；一处 SHA 漂移保留 |
+| `faster_lio` / `lite3_slam` | 第三方内部 SLAM | 保留算法内部实现 | 不统一内部地图结构 |
+
+## 2. 地图资产审计（`asset_audit.json`，工具退出码 1）
+
+工具：`ws/src/90_platform/v8_platform/framework/tools/map_asset_audit.py`（只读，不刷新 registry）。
+
+| 条目 | 结果 | 处置 |
+|---|---|---|
+| `nist_sensor` v1/v2、`nist_stairs_120` v1、`nist_stairs_120_nav` v1、`mapped_m1` v1 | 文件/SHA/ID/版本/frame 全部一致 | 无 |
+| `two_level_boxes` | **E_MAP_ID_VERSION**：文件内 `map_version=2`，registry 登记 `v1`（sha 与文件一致） | 修正 registry `version 1→2`（有据登记滞后，非刷新哈希） |
+| `v8_m1_hdl` v1 | **E_MAP_SHA**：registry `a490d11adf93…`，磁盘实际 `e92ccbaec96d…`；且 `W_MAP_LOCAL_ONLY`（`.gitignore:13 data/maps/*`，未入库） | **不刷新**：保留原登记作为缺陷标记。资产来源命令缺失，重新生成/入库前不改哈希 |
+
+`v8_m1_hdl` 的消费者（`graph_3d_m2_lio_est.yaml` 等默认 `map_json`、`scripts/verify/p4_nav_hdl.sh`、`scripts/ops/fill_start_support.py` 示例）仍按路径加载；本切片不改变其行为，只把"哈希不可复现"如实暴露。
+
+## 3. S2 独立建图与坐标系声明
+
+`map_from_pcd.py` 原先在文件头写"仿真从原点启动 ⇒ camera_init 与 map 重合"，属静默默认。本切片改为：
+
+| 参数 | 语义 |
+|---|---|
+| `--pcd-frame camera_init`（默认） | PCD 在 LIO 相机系 |
+| `--frame-transform x,y,z,yaw_deg` | 显式 `p_map = Rz(yaw)·p_cam + t`（yaw 用度） |
+| `--pcd-frame map` | PCD 已在 map 系；再给变换 → `E_MAP_FRAME_CONFLICT` |
+| `--allow-identity-frame` | 操作者显式接受等价；否则 identity 在生成/登记时 → `E_MAP_FRAME_UNDECLARED` |
+| `--frame-declaration PATH` | 声明文件路径，sha256 写入 `source.frame` |
+
+- 变换在过滤前执行（过滤范围按 map 系理解）。
+- `source` 记录 `source_frame/target_frame/transform/transform_source`；`identity` 的来源区分为 `explicit_identity` 与 `default_identity`。
+- `map_registry.load_map` 增加：文件 `frame` 必须为 `map`（`E_MAP_FRAME`）；条目 `frame` 与文件不一致 → `E_MAP_FRAME_ENTRY`。
+- 现行入口 `docker/README.md` 的仿真命令已补 `--allow-identity-frame` 并注明仅限仿真原点；真机必须给变换。
+
+## 4. 测试与回归（原始输出同目录）
+
+| 套件 | 命令 | 结果 |
+|---|---|---|
+| R3-03 新用例 | `python3 -m unittest tests.test_map_frame_and_asset_audit` | **7 OK**，rc=0（`test_frame_audit.txt`） |
+| framework 全量 | `V8_SIM_ROOT=... python3 -m unittest discover -s framework/tests` | **493 OK**，rc=0（`framework_full.txt` / `.rc`） |
+
+493 = R2-06 基线 486 + 本切片 7；无既有红转绿或绿转红。
+
+## 5. 证据自检
+
+- `SHA256SUMS.txt`：本目录 6 个文件（不含自身）。
+- 顶层 `HASHES.tsv`：登记代码、`registry.json`、本目录文件。
+- 自检命令：`python3 scripts/verify/evidence_hash_check.py --root . --manifest <HASHES> <证据目录>`，要求 `bad 0`。
+
+## 6. 未完成（不当作 R3-03 已收口）
+
+1. **S3 地图版本/视图/delta**：`MapService` 的 delta 非法/失效负控、同源快照/多视图、消费者一致性尚未跑。
+2. **S4 感知地形**：点云/地面/动态障碍/未知区/同 XY 异层/斜坡逐帧 z 的真实运行与负控未做。
+3. **S5 支撑关联**：R2-06 登记的 `E_LOCAL_SUPPORT`（4.83 m 处）、停后 LIO 漂移尚未在本包给出可追溯输入结论。
+4. **S6 正式验证**：`terrain_tf_ab_probe.py` 未跑；独立建图质量/覆盖/错外参/断流负控未做。
+5. `v8_m1_hdl` 的 SHA 漂移尚未处置（需重新生成或入库并留命令）。
+6. 正式 L1 未做。
