@@ -139,14 +139,19 @@ def support_reference(result, mapping, identity, revision=1):
     for surface in mapping['surfaces']:
         sid = surface['surface_id']
         for edge in surface['edges']:
-            kinds[sid, edge['to']] = edge['kind']
+            kinds.setdefault((sid, edge['to']), set()).add(edge['kind'])
             if edge['bidirectional']:
-                kinds.setdefault((edge['to'], sid), edge['kind'])
-    if any((edge['from'], edge['to']) not in kinds for edge in result['transitions']):
-        raise RouteError('E_ROUTE_TRANSITION', 'planner returned an undeclared transition')
+                kinds.setdefault((edge['to'], sid), set()).add(edge['kind'])
+    actual_kinds = {}
+    for edge in result['transitions']:
+        pair = edge['from'], edge['to']
+        candidates = kinds.get(pair, ())
+        if len(candidates) != 1:
+            raise RouteError('E_ROUTE_TRANSITION', 'undeclared or conflicting kinds for %r' % (pair,))
+        actual_kinds[pair] = next(iter(candidates))
     route = from_support_plan(
         dict(result, map_id=mapping['map_id'], map_version=mapping['map_version']),
-        identity['robot_id'], identity['capability_version'], kinds)
+        identity['robot_id'], identity['capability_version'], actual_kinds)
     route['cost_decomposition']['distance_m'] = sum(
         math.dist(a[:3], b[:3]) for a, b in zip(path, path[1:]))
     route.update(type_id='v9.global_route/1', identity=identity, frame=mapping['frame'],
@@ -163,8 +168,25 @@ class StreamCursor:
             raise RouteError('E_STREAM_IDENTITY', 'stream_id and frame are required')
         self.stream_id, self.frame = stream_id, frame
         self.last = None
+        self.last_observed_at = None
+        self.invalidated = False
 
-    def accept(self, value, now):
+    def _observe(self, now, execution_generation):
+        if self.invalidated:
+            raise RouteError('E_STREAM_TERMINAL', 'consumer invalidated this stream')
+        if (not _integer(execution_generation)
+                or execution_generation != self.identity['execution_generation']):
+            self.invalidated = True
+            raise RouteError('E_STREAM_IDENTITY', 'the execution generation changed')
+        if not _number(now) or now < 0:
+            raise RouteError('E_STREAM_CLOCK', 'observation time must be finite')
+        if self.last_observed_at is not None and now < self.last_observed_at:
+            self.invalidated = True
+            raise RouteError('E_STREAM_CLOCK', 'observation clock went backwards')
+        self.last_observed_at = now
+
+    def accept(self, value, now, *, execution_generation):
+        self._observe(now, execution_generation)
         _require(value, ('type_id', 'schema_version', 'identity', 'stream_id', 'frame',
                          'source', 'seq', 'base_revision', 'revision',
                          'validity', 'end_state', 'reason', 'waypoints'))
@@ -189,9 +211,11 @@ class StreamCursor:
             raise RouteError('E_STREAM_STATE', 'terminal frames require a reason and no waypoints')
         if state == 'running' and (not points or value['reason'] is not None):
             raise RouteError('E_STREAM_STATE', 'running frames require waypoints and no terminal reason')
-        if (state == 'running' and 'deadline_s' in self.identity
-                and stop > self.identity['created_at'] + self.identity['deadline_s']):
-            raise RouteError('E_STREAM_EXPIRED', 'window exceeds the request deadline')
+        if 'deadline_s' in self.identity:
+            deadline = self.identity['created_at'] + self.identity['deadline_s']
+            if ((state == 'running' and stop > deadline)
+                    or (state == 'completed' and start >= deadline)):
+                raise RouteError('E_STREAM_EXPIRED', 'reference exceeds the request deadline')
         for point in points:
             _require(point, ('xyz',))
             xyz = point['xyz']
@@ -214,9 +238,15 @@ class StreamCursor:
         expected_base = previous['revision'] if previous else 0
         if seq != expected_seq or base != expected_base or not base <= revision <= base + 1:
             raise RouteError('E_STREAM_SEQUENCE', 'gap, replay or mismatched base revision')
+        if state == 'running' and (previous is None or points != previous['waypoints']) and revision == base:
+            raise RouteError('E_STREAM_SEQUENCE', 'changed waypoint needs a new revision')
         self.last = copy.deepcopy(value)
         return state
 
-    def is_usable(self, now):
-        return (self.last is not None and self.last['end_state'] == 'running' and _number(now)
+    def is_usable(self, now, *, execution_generation):
+        try:
+            self._observe(now, execution_generation)
+        except RouteError:
+            return False
+        return (self.last is not None and self.last['end_state'] == 'running'
                 and self.last['validity']['valid_from'] <= now < self.last['validity']['valid_until'])

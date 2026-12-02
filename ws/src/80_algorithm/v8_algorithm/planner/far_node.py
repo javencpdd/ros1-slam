@@ -504,14 +504,22 @@ class AdapterState:
             # 已撤销的 mission（或更早的）再出现 ⇒ 只可能是残留/重放，绝不重新武装
             return 'stale'
         current = self.mission
+        transition = 'new'
         if current is not None:
             if mission < int(current['mission_id']):
                 return 'stale'
             if mission == int(current['mission_id']):
-                if generation > int(current.get('execution_generation', 0)):
-                    current['execution_generation'] = generation
-                    self.reference_identity = None
-                return 'same'
+                active_generation = current['execution_generation']
+                if reference is not None and generation < active_generation:
+                    return 'stale'
+                if reference is None:
+                    current['execution_generation'] = max(active_generation, generation)
+                    return 'same'
+                if (self.reference_identity is not None
+                        and self.reference_identity['execution_generation'] == generation):
+                    return 'same' if reference == self.reference_identity else 'ignored'
+                # A native execution rebind must invalidate the old backend request.
+                transition = 'new_reference'
         self.mission = {'mission_id': mission,
                         'path_revision': 0,
                         'waypoint_index': 0,
@@ -534,7 +542,7 @@ class AdapterState:
         self.last_waypoint_at = None
         self.request_id = ''
         self.mission_switched_at = now
-        return 'new'
+        return transition
 
     def revoke(self, mission=None, reason='cancel'):
         """把 mission 写进撤销线：之后同一编号**永不重新武装**（同 mission 幂等、旧 mission 拒收）。"""
@@ -720,6 +728,9 @@ class AdapterState:
             return None
         if self.mission is None or self.halted:
             return None
+        if (self.reference_identity is not None
+                and self.reference_identity['execution_generation'] != self.mission['execution_generation']):
+            return None
         return self._frame(pose, self.last_waypoint)
 
     def on_waypoint(self, pose, waypoint, request_id=None, now=None, result_gen=None,
@@ -738,8 +749,15 @@ class AdapterState:
         if waypoint is None:
             return [], [], status_json(False, 0, 'E_FAR_NO_WAYPOINT'), None
         now = 0.0 if now is None else float(now)
-        # ★闸门在最前★：缓存（last_waypoint / waypoint_count）、两条路径、status、任务帧
-        # 全都在它之后才可能产生。任何一条出口都不许绕过它。
+        identity = self.reference_identity
+        if identity is not None:
+            if (identity['execution_generation'] != self.mission['execution_generation']
+                    or type(result_gen) is not int or result_gen <= 0
+                    or produced_at is None or not math.isfinite(produced_at)
+                    or not identity['created_at'] <= produced_at <= now):
+                self.rejected_results += 1
+                return [], [], status_json(False, 0, 'E_FAR_REFERENCE_RESULT'), None
+        # All outputs and the cached reference share the same admission check.
         ok, reason = self._gate(waypoint, request_id, now, result_gen, produced_at)
         if not ok:
             return [], [], status_json(False, 0, reason, seq=self.cancel_seq), None
@@ -778,10 +796,12 @@ class AdapterState:
         deadline = identity['created_at'] + identity['deadline_s'] if 'deadline_s' in identity else None
         if self.halted:
             state, reason = 'aborted', getattr(self, 'revoke_reason', None) or 'E_FAR_HALTED'
-        elif self.arrived:
-            state, reason = 'completed', 'ARRIVED'
+        elif identity['execution_generation'] != self.mission['execution_generation']:
+            state, reason = 'aborted', 'E_FAR_REFERENCE_GENERATION'
         elif deadline is not None and now >= deadline:
             state, reason = 'unknown', 'E_FAR_DEADLINE'
+        elif self.arrived:
+            state, reason = 'completed', 'ARRIVED'
         elif self.last_waypoint is not None and self.cache_request_id == self.request_id:
             produced = self.cache_produced_at
             if (produced is None or not math.isfinite(produced) or produced < identity['created_at']
@@ -1104,7 +1124,7 @@ def main():
             state.legacy_identity_ignored += 1
             return
         result = state.on_task_identity(payload, now=rospy.get_time())
-        if result in ('new', 'same'):
+        if result in ('new', 'new_reference', 'same'):
             state.identity_source = source
         if result == 'stale':
             state.stale_waypoints += 1
@@ -1112,7 +1132,7 @@ def main():
         # 不再依赖另一条 legacy PoseStamped 去解除 halted / 下发 FAR 目标点。
         # ★只有 `new` 才生效★（裁决⑤）：同 mission 的重复 goal_task 必须幂等——
         # 不能因为又收到一条就 apply_goal 一遍（那会把 halted 解开、把已撤销的任务重新武装）。
-        if source == 'goal_task' and result == 'new':
+        if source == 'goal_task' and result in ('new', 'new_reference'):
             try:
                 xyz = (float(payload['x']), float(payload['y']), float(payload.get('z', 0.0)))
             except (KeyError, TypeError, ValueError):

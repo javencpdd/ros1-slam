@@ -52,7 +52,7 @@ def plan_route(request, cancel=None):
                                 goal_surface_id=request.get('hint'))
 
 
-def plan_reference(request, identity, revision=1, cancel=None):
+def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
     """Independently compute a finite Support Route with the request's own identity."""
     identity = route_contract.reference_identity(identity, 'path')
     mapping = request['map']
@@ -60,8 +60,38 @@ def plan_reference(request, identity, revision=1, cancel=None):
         raise route_contract.RouteError('E_REFERENCE_MAP', 'exact-endpoint SupportMap v2/v3 required')
     if (identity['map_id'], identity['map_version']) != (mapping['map_id'], mapping['map_version']):
         raise route_contract.RouteError('E_REFERENCE_MAP', 'request does not match the loaded map')
-    result = plan_route(request, cancel)
-    return route_contract.support_reference(result, mapping, identity, revision)
+    deadline = None
+    observed_at = identity['created_at']
+    if 'deadline_s' in identity:
+        deadline = observed_at + identity['deadline_s']
+        if not callable(clock) or not math.isfinite(deadline):
+            raise route_contract.RouteError('E_REFERENCE_CLOCK', 'finite source deadline needs a clock')
+
+    def check_deadline():
+        nonlocal observed_at
+        moment = clock()
+        if (isinstance(moment, bool) or not isinstance(moment, (int, float))
+                or not math.isfinite(moment) or moment < observed_at):
+            raise route_contract.RouteError('E_REFERENCE_CLOCK', 'invalid or backwards source clock')
+        observed_at = moment
+        if observed_at >= deadline:
+            raise route_contract.RouteError('E_REFERENCE_EXPIRED', 'planning deadline elapsed')
+
+    def cancelled():
+        if cancel is not None and cancel():
+            return True
+        if deadline is not None:
+            check_deadline()
+        return False
+
+    if deadline is not None:
+        check_deadline()
+    result = plan_route(request, cancelled if deadline is not None else cancel)
+    out = route_contract.support_reference(result, mapping, identity, revision)
+    if deadline is not None:
+        check_deadline()
+        out['validity'] = {'valid_from': observed_at, 'valid_until': deadline}
+    return out
 
 
 def pose_xyz(pose):
