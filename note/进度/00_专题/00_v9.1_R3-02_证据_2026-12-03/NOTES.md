@@ -15,7 +15,7 @@
 | 7 | `test_r3_micro_correction_keeps_original_collision_and_lease_guards` | FAIL | A |
 | 8 | `test_r6_transfer_overshoot_continues_without_certifying_completion` | FAIL | A |
 | 9 | `test_mid_step_catchup_keeps_real_segment_trackable_without_support_snap` | FAIL | A |
-| 10 | `test_slightly_off_target_is_docked_not_completed` | FAIL | **B（另一类）** |
+| 10 | `test_slightly_off_target_is_docked_not_completed` | FAIL | A（复现后确认同源） |
 
 ## 2. 根因 A（9/10）：起点 z 关联窗 = 几何容差 1e-6
 
@@ -46,7 +46,19 @@ tick 10: z=0.007276 → E_LOCAL_SUPPORT
 | A2 | 装配侧显式给 `support_assoc_tol_m`（如 0.02），本包只把 9 项测试改成显式声明而非依赖默认 | 不改产品默认，但等于承认"默认配置下上台阶会拒" |
 | A3 | 视作夹具不真实：测试把机体 z 当支撑 z 积分；改为"支撑高度离散"（未上台阶前报下层高度） | 只动测试模型 |
 
-## 3. 根因 B（1/10）：`test_slightly_off_target_is_docked_not_completed`
+## 3. 根因 B 已被排除：docking 用例同属 A 类
+
+原判"另一类"是看断言得出的（`assertLess(vz,0)` 失败）。实跑该用例的输入后确认同源：
+
+```
+plan(layers, (-0.4,0,0) → (0.6,0,0.15))  → 4 段，第二段 z=0.15
+pose = (target.x+3.9e-5, 0, target.z+9.66e-6)
+track_segment → {velocity:[0,0,0], stop:True, reason:E_LOCAL_SUPPORT}
+```
+
+即 `vz=0` 不是"docking 分支被删"，而是**支撑关联先拒了**（9.66e-6 超出 1e-6 窗 10 倍）。故 **10/10 同一根因**。
+
+原始断言原文（备查）：
 
 ```
 assertLess(out['velocity'][2], 0.) → AssertionError: 0.0 not less than 0.0
@@ -58,3 +70,16 @@ assertLess(out['velocity'][2], 0.) → AssertionError: 0.0 not less than 0.0
 
 - 已做：基线固定（242/7F/3E）、根因 A 复现到 tick 与数值、9+1 分类、两套候选处置。
 - 未做：处置本身（等 L2 口径）、根因 B 的代码级定位、R3-02 其余出口（Local Native/TEB/SCAN 独立运行、Trajectory 消费者、候选运动经 Safety、真实运动读数）。
+
+## 5. 建议（提请 L2）
+
+证据表明 `support_assoc_tol_m` 的默认值 `1e-6` 与"位姿是估计值"这一事实不匹配：
+
+| 数据点 | 偏差 | 结果 |
+|---|---|---|
+| 台阶中段（`zdrift` tick10） | 7.276 mm | `E_LOCAL_SUPPORT` |
+| dock 用例 | 9.66 µm | `E_LOCAL_SUPPORT` |
+
+- 2026-11-27 裁决把 `support_tol_m`（几何）与 `support_assoc_tol_m`（起点关联）分离，正是为了让起点可以"近似落层"；但两者默认同值，等于没分离。
+- 建议：`support_assoc_tol_m` 默认取 **0.02**（远小于 support 规划的 0.10、到达的 0.25、`min_clearance` 0.05，且能覆盖实测 7.3 mm 与 9.7 µm 两类偏差），并在 status 里记录实际偏差 `assoc_delta_m`。
+- 若不准：则 10 项红测按"默认配置下上台阶/微调必拒"登记为已知限制，R3-02 出口降级为"归因完成、处置挂起"。
