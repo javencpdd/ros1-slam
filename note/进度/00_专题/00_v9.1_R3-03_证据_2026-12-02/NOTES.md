@@ -112,7 +112,7 @@
 - 用登记命令在容器内重跑 `mapped_m1`（`--pcd mapped_m1.pcd --x-min -5 --x-max 8 --y-min -5 --y-max 5 --allow-identity-frame`），`BUILD_RC=0`。
 - 与登记资产对比：几何近似但**不可逐字节复现**——旧 `source.uri` 指向 `mapped_m1_gt1.pcd`（GT 位姿配准版），且缺 `obstacles/z_align/frame` 参数；`z_reference` 差 7.4e-05。
 - 新生成 sha `da2b5c723df5…` ≠ 登记 `23cdc070a7be…`；**不刷新 registry**。
-- 审计新增 `W_MAP_SOURCE_NO_FRAME` / `W_MAP_SOURCE_PARTIAL`：7 条中 6 条来源不完整（均缺 frame），`mapped_m1` 另缺 obstacles/z_align；`v8_m1_hdl` 仍 `E_MAP_SHA`。
+- 审计新增 `W_MAP_SOURCE_NO_FRAME` / `W_MAP_SOURCE_PARTIAL`：7 条全部缺 frame（`W_MAP_SOURCE_NO_FRAME` 7/7）；其中 5 条另缺 obstacles/z_align（`W_MAP_SOURCE_PARTIAL` 5/7）；`v8_m1_hdl` 仍 `E_MAP_SHA`。
 - `map.v1` 的 `source` 是 `additionalProperties=false`：坐标声明编码进 `source.uri`（`frame=camera_init>map;T=...;src=explicit_identity`），未改公共契约。
 
 ## 10.2 负控与退出码
@@ -164,7 +164,7 @@
 - 按该参数重生成（`--z-align --allow-identity-frame`）：`BUILD_RC=0`，`points=72762`、`z_reference=0.0`、`footprint` 一致；**`cells` 逐格不同**。
 - 结论：`v8_m1_hdl` 的**来源与参数可恢复**，但当前代码生成的 `cells` 与历史不一致（生成器版本差异）；仍不刷新 registry、不标通过。registry 登记 `a490d11a…`、磁盘 `e92ccbae…`、文件内 source `b9bad7cd…` 三者是不同层次的身份，不互相冒充。
 
-## 10.8 外参偏移负控与同 XY 真实资产查询
+## 10.8 外参偏移负控与同 XY 契约夹具查询
 
 **外参偏移**（`--inject-tf-offset`，只在本探针内叠加，不写 TF）：
 
@@ -186,7 +186,7 @@
 
 | 套件 | 结果 |
 |---|---|
-| representation（含 S3/S4/S5 新例） | **97 OK**，rc=0（`representation_tests.txt`） |
+| representation（含 S3/S4/S5 新例） | **98 OK**，rc=0（`representation_tests.txt`） |
 | framework 全量 | **493 OK**，rc=0（`framework_full.txt`） |
 | terrain_tf_ab_probe | **PASS**，rc=0（`terrain_tf_ab_probe.txt`） |
 
@@ -199,3 +199,11 @@
 2. `v8_m1_hdl` 仍 `E_MAP_SHA`（来源与参数可恢复，cells 与当前生成器不一致，不刷新）。
 3. 正式 L1 首轮 PASS（有条件，4 项记录整改已修），待复审。
 4. S4 的未知区/斜坡逐帧 z 仅有单测层，未接真实消费者。
+
+## 10.9 记录更正（二轮 L1 R1–R4）
+
+- representation 重跑原始输出为 **98 OK**（`representation_tests.txt`），本节此前误写 97，已更正。
+- `same_xy_query.json` 的载体是**契约夹具**（`asset_kind=contract_fixture`），不是采集资产；§10.8 标题已改。
+- 审计警告计数更正：7 条全部缺 frame；5 条另缺生成参数。
+- `negative_stream_loss.txt/.rc` 是“ROS master 未启动”的环境失败（rc=124），**不是**传感器断流证据；断流证据是 `negative_stream.txt`（20 s 超时，rc=1）。该文件保留为环境失败样本，不计入任何 PASS。
+- 建图复现的原始 stdout 见 `build_mapped_m1.stdout.txt`、`build_v8_zalign.stdout.txt`。
