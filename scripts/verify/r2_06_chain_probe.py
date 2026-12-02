@@ -20,6 +20,8 @@ import sys
 import time
 
 import rospy
+sys.path.insert(0, '/opt/ros1-slam/ws/src/90_platform/v8_platform/framework')
+from safety_bridge import RosSafetyGate
 from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
 from nav_msgs.msg import Path
 from std_msgs.msg import String
@@ -147,6 +149,10 @@ def main():
     parser.add_argument('--stop-at', type=float, default=0.0)
     parser.add_argument('--await-outcome-s', type=float, default=0.0,
                         help='采样窗口结束后继续等待 BT 终态的秒数（0=不等待）')
+    parser.add_argument('--wait-ready', action='store_true',
+                        help='先等局部 map_version 就绪且非 NOT_READY 再发任务')
+    parser.add_argument('--renew-permit', action='store_true',
+                        help='采样期间持续向 Safety 申请许可（独立局部任务验收用）')
     parser.add_argument('--label', default='r2_06_chain')
     parser.add_argument('--out', default='')
     args = parser.parse_args()
@@ -238,6 +244,18 @@ def main():
             parser.error('--goal must be x,y,z')
         goal = {'x': parts[0], 'y': parts[1], 'z': parts[2]}
 
+    if args.wait_ready:
+        deadline = time.monotonic() + 40.0
+        while time.monotonic() < deadline and not rospy.is_shutdown():
+            try:
+                state = json.loads(rospy.wait_for_message('/v8/local/status', String, timeout=2).data)
+            except rospy.ROSException:
+                continue
+            # 就绪＝地图已装载且不是“未就绪”态；latch 的定位丢失不算就绪。
+            if state.get('map_version') and not state.get('latched') and \
+                    state.get('reason') != 'E_LOCAL_NOT_READY':
+                break
+    gate = RosSafetyGate(timeout_s=4.0) if args.renew_permit else None
     rate = rospy.Rate(max(2.0, args.sample_hz))
     sent_goal = sent_cancel = sent_stop = False
     first_pose = None
@@ -323,6 +341,8 @@ def main():
             if first_pose is None:
                 first_pose = pose
             last_pose = pose
+        if gate is not None:
+            gate.request_permit(gate.state()[1])
         probe.sample()
         rate.sleep()
 
