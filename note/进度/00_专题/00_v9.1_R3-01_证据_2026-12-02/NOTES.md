@@ -353,7 +353,7 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 
 **负控（`ramp_astar_negatives.json`）**：start 跨层 +0.30、goal 跨层 +0.25、start/goal 越界 —— 四项全部 `E_PLAN_GOAL_INVALID`（"no measured support within 0.10 m" / "不在任何支撑面足迹内"）。
 
-**边界**：band 模式每 XY 格取最低点，图上不存在 z=0 的"坡下地面"面，因此路线不可能从坡下穿过；这是数据结构保证，不是判据放宽。地图登记 `ramp_scan10 v2`（sha `7f19f690…`）。
+**边界**：band 模式每 XY 格取最低点，图上不存在 z=0 的"坡下地面"面，因此路线不可能从坡下穿过；这是数据结构保证，不是判据放宽。地图登记 `ramp_scan10 v2`（三源版 sha `0051380e…`；早期单源版 `7f19f690…` **superseded**）。
 
 ## 切片 3：2D GlobalPlanner/Navfn 独立宿主（C 项，`planar_host.txt`）
 
@@ -402,8 +402,8 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 
 | 阻断 | 整改 | 原件 |
 |---|---|---|
-| B1「146 OK」无原件 | 在被审提交 `e8622d22` 上重跑 planner 与 framework，`planner_tests.txt`/`framework_tests.txt` 头部写 `source=<SHA>` | 146 OK / 493 OK，rc=0 |
-| B2 证据未绑定被审提交 | 上述两件头部绑定 source；本文件所有切片读数均指 `e8622d22` | 同上 |
+| B1「146 OK」无原件 | 在 `e8622d22` 与 `0dbe3f17` 两次重跑 planner 与 framework，原件头部写 `source=<SHA>`（最终版为 `0dbe3f17`） | 146 OK / 493 OK，rc=0 |
+| B2 证据未绑定被审提交 | 两件原件头部现绑定 `source=0dbe3f17`（被审提交）；代码侧实测与 `e8622d22` 一致（该提交只含证据/笔记） | 同上 |
 | B3 融合/A\* 不可复现、source 单源 | ①`scripts/verify/build_layered_support.py` 确在库（12981 B，git 跟踪）；②新增 `scripts/verify/ramp_astar_probe.py` 并入库；③融合图 `source.uri` 改为 `pcd+三份` 并逐份记 sha 前缀；④`ramp_capture_manifest.json` 升为三位置 692488 点口径（含各自 sha） | `ramp_capture_manifest.json`、`ramp_band/build_fused.txt` |
 | B4 FAR 出口与装配 | ①`far_stack.launch` 显式传 `path_z_mode`；②`far_node` 默认改 `none`（仅显式 `fixed` 才平面化）；③D 项降级为"能力边界登记"，不计入通过；④`far_replay_m1.txt` 的 `result_associated=false`（assoc_diagnostic_fail 35→37、unnamed_results 35）登记为 FAR 关联遗留 | `far_node.py`、`far_stack.launch`、`far_replay_m1.txt` |
 
@@ -418,8 +418,17 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 
 | 阻断 | 整改 |
 |---|---|
-| R1 证据里的融合图是单源旧字节 | 用 `--mode band` 在 `e8622d22` 重建三源版并**重新归档**到 `ramp_band/ramp_scan10_v2_fused.json`；现 `source.uri = pcd+<三份>?...sources=<name>@<sha12>,...`，文件 sha = `0051380e…`，与 `ramp_astar.json` 的 `map.sha256` 一致。旧的 `7f19f690…` **superseded**，不再作有效原件。 |
+| R1 证据里的融合图是单源旧字节 | 用 `--mode band` 在 `e8622d22` 重建三源版（`0dbe3f17` 未改代码）并**重新归档**到 `ramp_band/ramp_scan10_v2_fused.json`；现 `source.uri = pcd+<三份>?...sources=<name>@<sha12>,...`，文件 sha = `0051380e…`，与 `ramp_astar.json` 的 `map.sha256` 一致。旧的 `7f19f690…` **superseded**，不再作有效原件。 |
 | R2 被 A* 读取的地图未按字节归档 | 同上：证据副本与 live 文件 sha 完全相同（`0051380e…`），已入 `SHA256SUMS`/`HASHES`。 |
 | R3 回归原件是摘录 | `planner_tests.txt`（2344 B）与 `framework_tests.txt`（1887 B）改为**全量 stdout**：含 `source=`、`cmd=`、进度点、分隔行、`Ran N tests`、`OK`、`rc=0`。 |
 
 **判据未变**：0.10 关联窗、1e-6 平票、0.25 到达、obstacle_range 3.0、min_clearance 0.05 全部保持。
+
+## 切片 7：三轮 L1 阻断 B-1~B-4 整改
+
+- **B-1**：`planner_tests.txt` / `framework_tests.txt` 在**被审提交 `0dbe3f17` 上重跑**并整件覆盖，头部 `source=0dbe3f177b5091ad4447ce40b6e31888ac4ac018`；146 OK / 493 OK、`rc=0`。
+- **B-2**：本文件 §5 两行改指 `0dbe3f17`，与原件一致。
+- **B-3**：§2 的 `7f19f690…` 更正为 `0051380e…` 并注明旧值 superseded。
+- **B-4**：单源 `ramp_band/ramp_scan10_v2_band.json`（176269 点 / 9 段，sha `48ac40…`）标为 **superseded**，仅作"单位置对照"，不是本切片有效原件。
+
+**结论口径**：A/C 项通过；B 项契约通过；D 项按"能力边界 + Assembly 拒绝"登记，不按"FAR 多层路径通过"计。
