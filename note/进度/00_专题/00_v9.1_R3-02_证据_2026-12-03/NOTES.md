@@ -101,3 +101,19 @@ assertLess(out['velocity'][2], 0.) → AssertionError: 0.0 not less than 0.0
 即使 `support_assoc_tol_m=0.02`，3 项 ERROR 仍存在（`z=0.0218 > 0.02`）——因为夹具的 z 是连续积分、漂移无界，任何固定窗都会被越过。**根因不止"窗太小"，还有"估计位姿是否应被投影到支撑面"这一语义**：真正的解法是选面后投影并记录 `assoc_delta_m`（A1），而非调窗。
 
 因此本项处置只能由 L2 定 A1/A2/A3；在此之前这 10 项保持红，不做数字粉饰。
+
+## 7. 参考类型与 Safety 契约现状（静态核查）
+
+| 项 | 现状 | 位置 |
+|---|---|---|
+| 四种 `reference_type` | `path / waypoint_stream / trajectory / none` 全枚举并校验 | `local_planner/ros_node.py:41-43,88-89,154-155` |
+| 原生参考契约用例 | **16 OK**（`tests.test_native_references`） | `planner/tests/test_native_references.py` |
+| Safety 候选两类 kinds | `twist` 与 `trajectory_ref`，非此二值即 `E_SAFETY_FIELD` | `safety/safety_core/contracts.py:163-164` |
+| `trajectory_ref` 生产者 | **无**（local 只发 twist）；契约具备、生产未接 | 全局检索仅命中 safety 自身 |
+| 7F/3E | 同源、受控默认值，处置待 L2（§5/§6） | — |
+
+**R3-02 剩余出口（本包内可继续，不受 L2 阻塞）**
+
+1. `trajectory_ref` 生产者：让 local 在装配声明时以 `kind=trajectory_ref` 输出候选，并跑一次 Safety 授权链路。
+2. TEB / DWA 组件独立运行（`manifest_nav2d_teb.json` / `manifest_nav2d_dwa.json` 存在，需实跑与消费者一致性）。
+3. 局部真实运动读数（vx/vy/wz 与轨迹跟踪误差）在 `v8_m1_hdl v2` 上复采。
