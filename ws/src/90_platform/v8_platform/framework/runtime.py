@@ -43,6 +43,16 @@ def _resolve_launch(package, launch_file):
     return str(candidate) if candidate.is_file() else None
 
 
+def _resolve_node(package, node_type):
+    """解析到唯一可执行文件的绝对路径；失败返回 None（调用方退回 rosrun）。"""
+    try:
+        import roslib.packages as packages
+        found = packages.find_node(package, node_type)
+        return found[0] if found else None
+    except Exception:                                # noqa: BLE001
+        return None
+
+
 def default_command(instance, component, execution_context=None):
     """Return (argv, ready_marker) for a plan instance."""
     instance = dict(instance)
@@ -85,7 +95,11 @@ def default_command(instance, component, execution_context=None):
         command = ['rosrun', spec['package'], 'nodelet', 'standalone', spec['plugin'],
                    '__name:=' + node_name]
     else:
-        command = ['rosrun', spec['package'], spec['type']]
+        # ★不要用 `rosrun pkg type`★：本机 ROS_PACKAGE_PATH 同时含 .profiles 与
+        # ws/src 时 rosrun 会弹交互式选择（非唯一可执行），子进程直接失败。
+        # 先解析绝对路径；解析不到才退回 rosrun。
+        executable = _resolve_node(spec['package'], spec['type'])
+        command = [executable] if executable else ['rosrun', spec['package'], spec['type']]
         if instance.get('runtime_name'):
             command.append('__name:=' + re.sub(
                 r'[^A-Za-z0-9_]', '_', instance['runtime_name']))

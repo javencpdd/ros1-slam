@@ -107,7 +107,11 @@ class Sampler(object):
         self.status = ''
         self.cmd = 0.0
         self.bt = ''
+        self.global_status = ''
+        self.local_status = ''
         self.poses = []
+        rospy.Subscriber('/v8/3d/global/status', String, self.on_global, queue_size=20)
+        rospy.Subscriber('/v8/local/status', String, self.on_local, queue_size=20)
         rospy.Subscriber('/v8/bt/status', String, self.on_bt, queue_size=20)
         rospy.Subscriber('/v8/local/pose_plan', PoseStamped, self.on_pose, queue_size=50)
         rospy.Subscriber('/v8/safety/status', String, self.on_status, queue_size=20)
@@ -122,6 +126,12 @@ class Sampler(object):
 
     def on_bt(self, msg):
         self.bt = msg.data
+
+    def on_global(self, msg):
+        self.global_status = msg.data
+
+    def on_local(self, msg):
+        self.local_status = msg.data
 
     def on_cmd(self, msg):
         self.cmd = (msg.linear.x ** 2 + msg.linear.y ** 2) ** 0.5
@@ -167,15 +177,16 @@ def main():
     new_assembly = None
     gate = RosSafetyGate(timeout_s=6.0)
     try:
+        os.chdir(REPO)          # 组件参数里的 data/… 与 tree_file 都按仓库根解析
         graph, plan, catalog, report = load_plan(args.graph)
         base = os.path.dirname(os.path.abspath(args.out or os.path.join(REPO, 'swap_live.json')))
         os.makedirs(base, exist_ok=True)
-        launch_path = os.path.join(base, 'body.launch')
-        open(launch_path, 'w', encoding='utf-8').write(render.render_launch(graph, catalog, report))
-        required = {'/v8/bt/bt', '/v8/3d/local/local', '/v8/3d/mux/mux3d',
-                    '/v8/safety_adapter/candidate'}
-        assembly = LaunchAssembly(launch_path, os.path.join(base, 'body_a.log'), required)
+        # ★生产入口★：runtime.Assembly（不是 roslaunch harness），换选走 Assembly.swap。
+        assembly = runtime.Assembly(plan, catalog, ready_timeout=60.)
         assembly.start()
+        if not assembly.ready():
+            raise RuntimeError('body assembly not ready')
+        rospy.sleep(5.0)        # 等地图/全局先出首帧，避免局部在空地图上锁存
         x, y = [float(v) for v in args.goal.split(',')]
         # BT 节点在线 ≠ BT 已初始化；先等它发过状态，否则 goal 会掉在空窗里。
         if not wait_state(sampler, lambda s: bool(s.bt), 20):
@@ -186,20 +197,19 @@ def main():
                                % (sampler.status, sampler.bt[:160], sampler.pose))
         start_pose = sampler.pose
         # 确认换选前确有运动命令（不是“停在原地也算活跃”）
-        if not wait_state(sampler, lambda s: s.cmd > 0.05, 10):
-            raise RuntimeError('no motion before swap')
+        if not wait_state(sampler, lambda s: s.cmd > 0.05, 30):
+            raise RuntimeError('no motion before swap | pose=%s | bt=%s | global=%s | local=%s'
+                               % (sampler.pose, sampler.bt[:120],
+                                  sampler.global_status[:200], sampler.local_status[:400]))
         record = hotswap.validate_record({
-            'schema_version': 1, 'task_id': 'r2-06-live', 'instance_id': 'body',
+            'schema_version': 1, 'task_id': 'r2-06-live', 'instance_id': 'local',
             'old_component': 'v8.fw.local_native', 'new_component': 'v8.fw.local_native',
             'state': {}, 'epoch': gate.state()[1], 'preconditions': {},
             'postconditions': {}})
         result['generation_before'] = gate.state()[1]
         result['pose_before'] = start_pose
-        import swapsequence
-        record, new_assembly = swapsequence.guarded_swap(
-            assembly, catalog, record, plan, gate, stop_timeout=20.,
-            new_assembly_factory=lambda: LaunchAssembly(
-                launch_path, os.path.join(base, 'body_b.log'), required))
+        record, new_assembly = assembly.swap(catalog, record, plan, gate,
+                                             ready_timeout=60., stop_timeout=20.)
         result['generation_after'] = record['postconditions']['generation']
         result['permit_regranted'] = record['postconditions']['permit_regranted']
         result['postconditions'] = record['postconditions']
