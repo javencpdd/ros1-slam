@@ -404,12 +404,22 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 |---|---|---|
 | B1「146 OK」无原件 | 在被审提交 `e8622d22` 上重跑 planner 与 framework，`planner_tests.txt`/`framework_tests.txt` 头部写 `source=<SHA>` | 146 OK / 493 OK，rc=0 |
 | B2 证据未绑定被审提交 | 上述两件头部绑定 source；本文件所有切片读数均指 `e8622d22` | 同上 |
-| B3 融合/A\* 不可复现、source 单源 | ①`scripts/verify/build_layered_support.py` 确在库（12631 B，git 跟踪）；②新增 `scripts/verify/ramp_astar_probe.py` 并入库；③融合图 `source.uri` 改为 `pcd+三份` 并逐份记 sha 前缀；④`ramp_capture_manifest.json` 升为三位置 692488 点口径（含各自 sha） | `ramp_capture_manifest.json`、`ramp_band/build_fused.txt` |
+| B3 融合/A\* 不可复现、source 单源 | ①`scripts/verify/build_layered_support.py` 确在库（12981 B，git 跟踪）；②新增 `scripts/verify/ramp_astar_probe.py` 并入库；③融合图 `source.uri` 改为 `pcd+三份` 并逐份记 sha 前缀；④`ramp_capture_manifest.json` 升为三位置 692488 点口径（含各自 sha） | `ramp_capture_manifest.json`、`ramp_band/build_fused.txt` |
 | B4 FAR 出口与装配 | ①`far_stack.launch` 显式传 `path_z_mode`；②`far_node` 默认改 `none`（仅显式 `fixed` 才平面化）；③D 项降级为"能力边界登记"，不计入通过；④`far_replay_m1.txt` 的 `result_associated=false`（assoc_diagnostic_fail 35→37、unnamed_results 35）登记为 FAR 关联遗留 | `far_node.py`、`far_stack.launch`、`far_replay_m1.txt` |
 
 **A 项读数口径修正（L1 指出）**：
 - `transitions=16` 中 **14 个是不同段界**，末尾 `b19→b18→b19` 是路径折返的 2 次回访；`sequence_contiguous=true` 指相邻段号差 ≤1。
 - `height_span_m=0.604499` 是 **goal−start** 的口径（0.730710−0.126211），不是路径极值差（0.732275−0.126211=0.606064）。
-- z 序列 0.126→0.732（b16 峰值），b17/b18/b19 为 0.732275/0.732271/0.730710，末段有 1.6 mm 回落，**近单调而非严格单调**（step ≤1.6 mm，不影响跨段可达性）。
+- z 序列 0.126→0.732（b17 峰值 0.732275），b16/b17/b18/b19 为 0.732273/0.732275/0.732271/0.730710，末段有 1.6 mm 回落，**近单调而非严格单调**（step ≤1.6 mm，不影响跨段可达性）。
 
 **D 项结论（不冒充通过）**：FAR 原生是滚动航点流，目标层不消费；跨层任务由 composer `E_COMP_GOAL_LAYER` 拒绝。R3-01 的 D 出口按"能力边界 + Assembly 拒绝"计，**不按"FAR 多层路径通过"计**。
+
+## 切片 6：二轮 L1 阻断 R1–R3 整改
+
+| 阻断 | 整改 |
+|---|---|
+| R1 证据里的融合图是单源旧字节 | 用 `--mode band` 在 `e8622d22` 重建三源版并**重新归档**到 `ramp_band/ramp_scan10_v2_fused.json`；现 `source.uri = pcd+<三份>?...sources=<name>@<sha12>,...`，文件 sha = `0051380e…`，与 `ramp_astar.json` 的 `map.sha256` 一致。旧的 `7f19f690…` **superseded**，不再作有效原件。 |
+| R2 被 A* 读取的地图未按字节归档 | 同上：证据副本与 live 文件 sha 完全相同（`0051380e…`），已入 `SHA256SUMS`/`HASHES`。 |
+| R3 回归原件是摘录 | `planner_tests.txt`（2344 B）与 `framework_tests.txt`（1887 B）改为**全量 stdout**：含 `source=`、`cmd=`、进度点、分隔行、`Ran N tests`、`OK`、`rc=0`。 |
+
+**判据未变**：0.10 关联窗、1e-6 平票、0.25 到达、obstacle_range 3.0、min_clearance 0.05 全部保持。
