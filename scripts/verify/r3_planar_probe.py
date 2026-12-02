@@ -73,12 +73,14 @@ def publish_scan(scan_pub, x, y, frame=FRAME, stamp=None, persist_s=0.0):
     message = LaserScan()
     message.header.frame_id = frame
     message.header.stamp = stamp if stamp is not None else rospy.Time.now()
-    message.angle_min = theta - 0.05
-    message.angle_max = theta + 0.05
-    message.angle_increment = 0.1
+    # 单 ray：angle_min==angle_max，increment 必须 >0（costmap 会按 increment 反算期望点数）
+    distance = math.hypot(x, y)
+    message.angle_min = theta
+    message.angle_max = theta
+    message.angle_increment = max(0.01, abs(math.radians(1.0)))
     message.range_min = 0.05
     message.range_max = 20.0
-    message.ranges = [math.hypot(x, y)]
+    message.ranges = [distance]
     scan_pub.publish(message)
     if persist_s:
         deadline = time.monotonic() + persist_s
@@ -143,19 +145,22 @@ def probe(binary, name, plugin, map_pub):
             from sensor_msgs.msg import LaserScan
             scan_pub = rospy.Publisher(SCAN_TOPIC, LaserScan, queue_size=1)
             rospy.sleep(0.5)
-            # 1) 合法动态障碍被 Costmap 消费：路径不得再穿过 (2.3,0.7)
-            publish_scan(scan_pub, 2.3, 0.7, persist_s=1.5)
-            rospy.sleep(0.6)
-            blocked = coordinates(wait_for_reply(make_plan, start, goal, process,
-                                                 lambda item: bool(item.poses)))
-            dynamic['obstacle_cleared_path'] = not any(near(p, 2.3, 0.7, 0.18)
-                                                       for p in blocked)
-            # 2) 断流不清空：停发后 marking 必须保留，不得解释成"空闲"
+            # 1) 合法动态障碍被 Costmap 消费：注入点取**基线路径上**的真实点，
+            #    判据是"路径相对基线改变"——否则 (2.3,0.7) 这类静态已占点恒真、无鉴别力。
+            marker = points[len(points) // 2]
+            publish_scan(scan_pub, marker[0], marker[1], persist_s=1.5)
+            rospy.sleep(0.8)
+            blocked = coordinates(make_plan(start, goal, 0.0).plan)
+            dynamic['marker'] = [round(marker[0], 3), round(marker[1], 3)]
+            dynamic['obstacle_changes_path'] = not (
+                len(blocked) == len(points)
+                and all(math.dist(a, b) < 0.05 for a, b in zip(blocked, points)))
+            # 2) 断流不清空：停发后标记必须保留 → 路径仍与基线不同
             rospy.sleep(1.5)
-            after = coordinates(wait_for_reply(make_plan, start, goal, process,
-                                               lambda item: bool(item.poses)))
-            dynamic['stream_loss_keeps_marking'] = not any(near(p, 2.3, 0.7, 0.18)
-                                                           for p in after)
+            after = coordinates(make_plan(start, goal, 0.0).plan)
+            dynamic['stream_loss_keeps_marking'] = not (
+                len(after) == len(points)
+                and all(math.dist(a, b) < 0.05 for a, b in zip(after, points)))
             # 3) 错 frame 观测被丢弃：不得把障碍标进去
             publish_scan(scan_pub, 1.6, 2.6, frame='foreign_frame', persist_s=1.0)
             rospy.sleep(0.6)
@@ -177,8 +182,8 @@ def probe(binary, name, plugin, map_pub):
                 and all(math.dist(a, b) < 0.05 for a, b in zip(future, blocked)))
             if dynamic['future_stamp_ignored']:
                 negatives.append('future_stamp_ignored')
-            if dynamic['obstacle_cleared_path']:
-                negatives.append('dynamic_obstacle_rerouted')
+            if dynamic.get('obstacle_changes_path'):
+                negatives.append('dynamic_obstacle_changes_path')
             if dynamic['stream_loss_keeps_marking']:
                 negatives.append('stream_loss_keeps_marking')
             if dynamic['wrong_frame_scan_ignored']:
