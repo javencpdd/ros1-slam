@@ -354,3 +354,20 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 **负控（`ramp_astar_negatives.json`）**：start 跨层 +0.30、goal 跨层 +0.25、start/goal 越界 —— 四项全部 `E_PLAN_GOAL_INVALID`（"no measured support within 0.10 m" / "不在任何支撑面足迹内"）。
 
 **边界**：band 模式每 XY 格取最低点，图上不存在 z=0 的"坡下地面"面，因此路线不可能从坡下穿过；这是数据结构保证，不是判据放宽。地图登记 `ramp_scan10 v2`（sha `7f19f690…`）。
+
+## 切片 3：2D GlobalPlanner/Navfn 独立宿主（C 项，`planar_host.txt`）
+
+**构建**：容器 catkin 未纳入该包（`build/navigation/...` 不存在），改独立构建：
+`cmake ws/src/navigation/planning/global/planar -DCMAKE_PREFIX_PATH=/opt/ros/noetic -DCATKIN_DEVEL_PREFIX=/tmp/pd && make -j4`
+→ `CMAKE_RC=0 / MAKE_RC=0 / 0 error`，产物 `/tmp/pd/lib/navigation_global_planar/planar_planner_node`。
+
+**真实运行**（`r3_planar_probe.py`，独立 roscore）：
+
+| 插件 | exit | 路径点 | 负控 |
+|---|---|---|---|
+| global_planner/GlobalPlanner | 0 | 55 | 10 |
+| navfn/NavfnROS | 0 | 53 | 11 |
+
+负控覆盖：`nonplanar`、`wrong_frame`、`occupied_goal`、`unknown_goal`、`unsupported_tolerance`、`static_map_replaced_closed`、`difference`（Navfn 多 `underinflated_navfn_footprint_blocked`）、动态层四项（`future_stamp_rejected`、`dynamic_obstacle_changes_path`、`stream_loss_keeps_marking`、`wrong_frame_scan_ignored`）。
+
+**边界**：该宿主不经 move_base/MBF，Costmap 由宿主独占 `updateMap()`；构建债已登记（容器 catkin 未收该包）。
