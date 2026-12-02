@@ -220,9 +220,14 @@ def probe(binary, name, plugin, map_pub):
             rospy.sleep(0.6)
             future = coordinates(wait_for_reply(make_plan, start, goal, process,
                                                 lambda item: bool(item.poses)))
-            dynamic['future_stamp_ignored'] = (
-                len(future) == len(blocked)
-                and all(math.dist(a, b) < 0.05 for a, b in zip(future, blocked)))
+            # 判据改"既有标记未被未来戳清除"：GP 对同一输入本就不保证路径唯一，
+            # 用"与 blocked 逐点一致"会把正常的等价路径判成缺陷。
+            dynamic['future_stamp_ignored'] = not any(
+                near(p, marker[0], marker[1], 0.18) for p in future)
+            # 真正要证的是"未来戳观测被拒绝"：注入点 (1.2,1.2) 在基线路径上，
+            # 若被接受，路径必须绕开它；仍经过 ⇒ 被丢弃。
+            dynamic['future_stamp_rejected'] = any(
+                near(p, 1.2, 1.2, 0.22) for p in future)
             if dynamic['future_stamp_ignored']:
                 negatives.append('future_stamp_ignored')
             if dynamic.get('obstacle_changes_path'):
