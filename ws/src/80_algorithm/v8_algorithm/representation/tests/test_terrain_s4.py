@@ -102,6 +102,18 @@ class DynamicObstacleTests(unittest.TestCase):
             rep.active_obstacles([self.observation()], 99.0, 'd' * 64)
         self.assertEqual(caught.exception.code, 'E_REP_OBS_FUTURE')
 
+    def test_map_identity_must_match(self):
+        identity = {'map_id': 'terrain_map', 'map_version': 2,
+                    'source_sha256': 'd' * 64}
+        observation = self.observation(map=dict(identity))
+        active = rep.active_obstacles([observation], 101.0,
+                                      map_identity=identity)
+        self.assertEqual(len(active), 1)
+        stale = dict(identity, map_version=1)
+        with self.assertRaises(rep.RepresentationError) as caught:
+            rep.active_obstacles([observation], 101.0, map_identity=stale)
+        self.assertEqual(caught.exception.code, 'E_REP_OBS_SOURCE')
+
 
 if __name__ == '__main__':
     unittest.main()

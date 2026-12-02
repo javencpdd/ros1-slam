@@ -63,6 +63,10 @@ def audit(registry_path, root):
                 row['warnings'].append('W_MAP_SOURCE_NO_FRAME')
             if not all(token in uri for token in ('voxel=', 'horizontal=')):
                 row['warnings'].append('W_MAP_SOURCE_PARTIAL')
+            surfaces = payload.get('surfaces') or []
+            if surfaces and any(not surface.get('cells') for surface in surfaces):
+                # 无真实格集＝bbox 冒充支撑，覆盖率与"空角"判据都不可信。
+                row['warnings'].append('W_MAP_NO_CELLS')
             try:
                 relative = str(path.relative_to(root))
             except ValueError:

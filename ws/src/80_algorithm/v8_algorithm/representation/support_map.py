@@ -338,17 +338,25 @@ def edge_within_declared_slope(edge, lower, upper):
     return edge_slope_deg(lower, upper) <= float(limit) + 1e-9
 
 
-def active_obstacles(observations, now_s, source_digest):
+def active_obstacles(observations, now_s, source_digest=None, map_identity=None):
     """动态障碍时效过滤：过期剔除、错地图身份拒绝、未来戳拒绝。
 
-    观测必须绑定其来源地图的内容身份（source_digest）——换图后旧障碍不得继续生效。
+    观测必须绑定其来源地图身份（`source_digest` 或 `map_identity`）——
+    换图后旧障碍不得继续生效。两种身份可单独使用，也可同时给。
     """
     active = []
     for observation in observations or []:
-        if observation.get('source_digest') != source_digest:
+        if source_digest is not None and observation.get('source_digest') != source_digest:
             raise RepresentationError(
                 'E_REP_OBS_SOURCE', 'observation source %r != map %r'
                 % (observation.get('source_digest'), source_digest))
+        if map_identity is not None:
+            observed = observation.get('map') or {}
+            for key in ('map_id', 'map_version', 'source_sha256'):
+                if observed.get(key) != map_identity.get(key):
+                    raise RepresentationError(
+                        'E_REP_OBS_SOURCE', 'observation map %s=%r != %r'
+                        % (key, observed.get(key), map_identity.get(key)))
         stamp = observation.get('stamp')
         ttl = observation.get('ttl_s')
         if not isinstance(stamp, (int, float)) or not isinstance(ttl, (int, float)):

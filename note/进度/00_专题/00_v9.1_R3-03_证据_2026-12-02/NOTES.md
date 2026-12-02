@@ -133,6 +133,30 @@
 - 采样到 3 个动态障碍，字段含 `min/max`（z 区间）、`velocity`、`stamp`、`active_from/active_until`、`track_id/age/missed`。
 - 时效字段存在，但**输出未携带地图内容摘要**（`source_digest`）——`support_map.active_obstacles` 要求的"障碍绑定地图身份"尚未接入生产节点，属未闭合项。
 
+## 10.4 独立建图质量/覆盖（`coverage_*.json`）
+
+工具：`scripts/verify/map_coverage_probe.py`（只读；`--min-coverage` 可作门）。
+
+| 资产 | surface | cells | 足迹面积 | 覆盖率 |
+|---|---|---|---|---|
+| `mapped_m1` v1 | 1 | **0** | 79.05 m² | **0.0** |
+| `v8_m1_hdl` v1 | 1 | 5852 | 144.30 m² | **0.4055** |
+
+- `mapped_m1` 的 surface 没有 `cells` 字段（旧格式，bbox 冒充真实格集）；覆盖率 0 是数据事实，不是脚本误差。审计已加 `W_MAP_NO_CELLS`，7 条中 6 条命中。
+- 结论：历史资产多数不具备"真实支撑格集"，不能用于覆盖率/空角验收；新生成资产（含 cells）才可作为质量样本。
+
+## 10.5 `v8_m1_hdl` 复现尝试（不复用哈希）
+
+用 `mapped_m1.pcd + fill-start 5.2,2.45` 重生成：`BUILD_RC=0`，1 个 surface，sha `02c2c491…`。
+与磁盘 `e92ccbae…` 对比：`z_reference` 0.0 vs 7.3e-05，`cells`/`footprint` 不同。
+⇒ 现有记录不足以恢复该资产的精确生成命令；**保留 `E_MAP_SHA` 缺陷，不刷新 registry、不标通过**。
+
+## 10.6 动态障碍的地图身份绑定
+
+`dynamic_obstacles_node.py` 新增 `~map_topic`（默认 `/v8_support_map`）订阅，每个障碍输出 `map: {map_id, map_version, source_sha256}`；未收到地图时为 `null`（不伪称）。
+`support_map.active_obstacles` 新增 `map_identity` 校验（`map_id/map_version/source_sha256` 任一不符 → `E_REP_OBS_SOURCE`），与旧 `source_digest` 并存。
+测试 `test_terrain_s4.py::test_map_identity_must_match` 覆盖匹配/换版拒绝；真实运行中该字段需随下一次感知采样复核（本轮生产节点已改，未重跑采样）。
+
 ## 11. 回归
 
 | 套件 | 结果 |

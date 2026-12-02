@@ -118,6 +118,8 @@ class DynamicObstaclesNode(object):
         self.status_topic = rospy.get_param('~status_topic', '/v8/3d/perception/status')
         self.pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
         self.blind_timeout_s = float(rospy.get_param('~blind_timeout_s', 0.0))
+        self.map_topic = rospy.get_param('~map_topic', '/v8_support_map')
+        self.map_identity = None
         self.last_cloud_wall = None
         self.use_tracker = bool(rospy.get_param('~use_tracker', True))
         self.tracker = (MultiObjectTracker(
@@ -143,6 +145,18 @@ class DynamicObstaclesNode(object):
         self.status_pub = rospy.Publisher(self.status_topic, String, queue_size=1, latch=True)
         rospy.Subscriber(self.cloud_topic, PointCloud2, self.on_cloud, queue_size=1)
         rospy.Subscriber(self.pose_topic, PoseStamped, self.on_pose, queue_size=1)
+        rospy.Subscriber(self.map_topic, String, self.on_map, queue_size=1)
+
+    def on_map(self, msg):
+        """记录地图身份：障碍必须能回答"它是在哪张地图/哪一版上看到的"。"""
+        try:
+            value = json.loads(msg.data)
+        except ValueError:
+            return
+        source = value.get('source') or {}
+        self.map_identity = {'map_id': value.get('map_id'),
+                             'map_version': value.get('map_version'),
+                             'source_sha256': source.get('sha256')}
 
     def _gate(self, now):
         """纯判据：这一次循环到底该不该发布有效障碍表。
@@ -218,7 +232,8 @@ class DynamicObstaclesNode(object):
                     'track_id': track.id, 'age': track.age, 'missed': track.missed,
                     'stamp': round(now, 3),
                     'active_from': round(now - self.ttl_s, 3),
-                    'active_until': round(now + self.ttl_s, 3)})
+                    'active_until': round(now + self.ttl_s, 3),
+                    'map': dict(self.map_identity) if self.map_identity else None})
             state = {'state': 'ok', 'points': int(len(points)),
                      'kept': int(len(kept)), 'voxels': int(len(keys)),
                      'objects': len(payload), 'tracks': len(tracks),
@@ -227,6 +242,8 @@ class DynamicObstaclesNode(object):
             velocities = dyn.associate(self.previous_boxes, boxes, dt,
                                        gate_m=self.gate_m, max_speed_mps=self.max_speed_mps)
             payload = dyn.to_payload(boxes, velocities, now, self.ttl_s)
+            for item in payload:
+                item['map'] = dict(self.map_identity) if self.map_identity else None
             state = {'state': 'ok', 'points': int(len(points)),
                      'kept': int(len(kept)), 'voxels': int(len(keys)),
                      'objects': len(boxes), 'tracker': 'off'}
