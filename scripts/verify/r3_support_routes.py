@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the real Support A* on signed-off map assets without ROS or motion."""
+"""Exercise the real Support A* on tracked map assets without ROS or motion."""
 
 import hashlib
 import json
@@ -56,6 +56,9 @@ def main():
     assert same_xy['result']['path'][0][3] == 'm1'
     assert same_xy['result']['path'][-1][3] == 'm5'
     assert same_xy['result']['transitions']
+    perturbed_goal = (-0.85, -0.35, 0.513310)
+    unhinted = support_planner.plan(nist, start, perturbed_goal, min_clearance_m=0.05)
+    assert unhinted['path'][-1] == (*goal, 'm5')
     wrong_layer = rejected(nist, (0.05, -0.95, 0.116308), (0.05, -0.95, 0.513317),
                            'E_PLAN_GOAL_INVALID', min_clearance_m=0.05)
     wrong_resolution = rejected(nist, start, goal, 'E_PLAN_INPUT', resolution=0.2)
@@ -73,6 +76,12 @@ def main():
                         robot_radius_m=envelope['radius_m'], robot_height_m=envelope['height_m'])
     assert [s['surface'] for s in ramp_result['result']['segments']] == (
         ['ground'] + ['ramp%02d' % i for i in range(1, 11)] + ['platform'])
+    first_riser = next(box for box in geometry['boxes'] if box['name'] == 'ramp01')
+    ground_under_solid = [point for point in ramp_result['result']['path']
+                          if point[3] == 'ground'
+                          and all(lo < x < hi for x, lo, hi in zip(point[:2], first_riser['min'], first_riser['max']))
+                          and first_riser['min'][2] <= point[2] < first_riser['max'][2]]
+    assert ground_under_solid, 'the legacy fixture overlap must be recorded with this asset'
 
     scan_path = MAPS / 'ramp_scan10_v1.json'
     scan, scan_digest = read_map(scan_path)
@@ -86,10 +95,14 @@ def main():
         'planner_sha256': hashlib.sha256((PLANNER / 'support_planner.py').read_bytes()).hexdigest(),
         'same_xy_registered_map': {'asset': str(nist_path.relative_to(ROOT)),
                                    'sha256': nist_digest, **same_xy},
+        'unhinted_nearest_layer': {'requested_goal': perturbed_goal, 'actual': unhinted['path'][-1]},
         'wrong_layer': wrong_layer,
         'measured_mask_resampling': wrong_resolution,
-        'declared_gazebo_ramp_geometry': {'asset': str(ramp_path.relative_to(ROOT)),
-                                          'sha256': ramp_digest, **ramp_result},
+        'declared_gazebo_ramp_topology': {
+            'asset': str(ramp_path.relative_to(ROOT)), 'sha256': ramp_digest,
+            **ramp_result, 'geometry_clearance_verified': False,
+            'known_solid_overlap': {'box': first_riser, 'route_points': ground_under_solid},
+        },
         'diagnostic_scan_flat_patch_only': {'asset': str(scan_path.relative_to(ROOT)),
                                             'sha256': scan_digest, **scan_path_result},
     }

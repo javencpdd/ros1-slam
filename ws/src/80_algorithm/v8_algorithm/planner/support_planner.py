@@ -128,6 +128,8 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
         contract.validate('map', value, allow_obstacles=True)
     except contract.ContractError as error:
         raise PlannerError('E_PLAN_MAP_INVALID', '%s: %s' % (error.code, error.detail))
+    if value['kind'] != 'support_map':
+        raise PlannerError('E_PLAN_MAP_KIND', 'a spatial planner requires a support map')
     schema = value['schema_version']
     map_resolution = value['resolution']
     resolution = map_resolution if resolution is None else resolution
@@ -210,12 +212,32 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                 return False
         return True
 
+    def portal_has_clearance(a, b, source, target):
+        if min_clearance_m is None or min_clearance_m <= 2e-9:
+            return True
+        for sid, surface in surfaces.items():
+            if sid in (source, target):
+                continue  # Contact with the two supports belongs to the declared portal.
+            box = surface['footprint']
+            z = surface['z_reference']
+            lower = box['min_x'], box['min_y'], z - min_clearance_m + 1e-9
+            upper = box['max_x'], box['max_y'], z - 1e-9
+            if _intersects_box(a, b, lower, upper):
+                return False
+        return True
+
+    measured_cells = {
+        sid: rep.surface_cells(surface) or set() for sid, surface in surfaces.items()
+        if schema == 3 and 'cells' in surface
+    }
+
     def resolve(point, label, surface_id=None):
         px, py, pz = point
-        candidates = [(abs(s['z_reference'] - pz), s) for s in value['surfaces']
+        candidates = [(abs(s['z_reference'] - pz), s) for sid, s in surfaces.items()
                       if s['traversability'] == 'supported'
-                      and rep.contains_xy(s, value['resolution'], px, py,
-                                          cells=rep.surface_cells(s))]
+                      and rep.contains_xy(s, map_resolution, px, py,
+                                          cells=measured_cells[sid] if sid in measured_cells
+                                          else rep.surface_cells(s))]
         if not candidates:
             raise PlannerError('E_PLAN_GOAL_INVALID', '%s 不在任何支撑面足迹内' % label)
         if schema == 3:
@@ -231,6 +253,12 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                 raise PlannerError('E_PLAN_GOAL_INVALID',
                                    '%s surface_hint %s 不在足迹内' % (label, surface_id))
             return matches[0][1]
+        if schema == 3 and label == 'goal':
+            nearest = min(item[0] for item in candidates)
+            matches = [s for distance, s in candidates if abs(distance - nearest) <= 1e-6]
+            if len(matches) != 1:
+                raise PlannerError('E_PLAN_GOAL_INVALID', 'goal support is ambiguous; supply a surface hint')
+            return matches[0]
         return rep.select_support([item[1] for item in candidates], pz, tolerance=0.10)
 
     start_surface = resolve(start, 'start', start_surface_id)
@@ -253,7 +281,8 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
     cells = {}
     for sid, surface in surfaces.items():
         if surface['traversability'] == 'supported':
-            cells[sid] = _cells(surface, resolution, value['resolution'])
+            cells[sid] = (measured_cells[sid] if sid in measured_cells
+                          else _cells(surface, resolution, map_resolution))
     # Keep geometry before masking: occupancy never invents a longer portal.
     geometry_cells = cells
     if min_clearance_m is not None:
@@ -338,9 +367,20 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                      if schema >= 2 else
                      [_nearest_cell_pair(cells[sid], cells[other], cancel=cancel)])
             for pair in pairs:
-                if (pair[0] not in cells[sid] or pair[1] not in cells[other]
-                        or not obstacle_free(xyz(sid, pair[0]), xyz(other, pair[1]))):
+                check_cancel('portal')
+                if pair[0] not in cells[sid] or pair[1] not in cells[other]:
                     continue
+                a, b = xyz(sid, pair[0]), xyz(other, pair[1])
+                if not obstacle_free(a, b):
+                    continue
+                if schema == 3:
+                    if not portal_has_clearance(a, b, sid, other):
+                        continue
+                    if edge['kind'] == 'slope':
+                        rise = abs(b[2] - a[2])
+                        run = math.dist(a[:2], b[:2])
+                        if math.degrees(math.atan2(rise, run)) > edge['max_slope_deg'] + 1e-9:
+                            continue
                 source = sid, *pair[0]
                 target = other, *pair[1]
                 bridges.setdefault(source, set()).add(target)
@@ -355,6 +395,10 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                 if dx == dy == 0:
                     continue
                 nxt = (ix + dx, iy + dy)
+                if (sid in measured_cells and dx and dy
+                        and ((ix + dx, iy) not in cells[sid]
+                             or (ix, iy + dy) not in cells[sid])):
+                    continue
                 if (nxt in cells[sid]
                         and obstacle_free(xyz(sid, (ix, iy)), xyz(sid, nxt))
                         and segment_has_clearance(_cell_center(ix, iy, resolution),
