@@ -1,5 +1,6 @@
 suite	command	rc	result
-framework	V8_SIM_ROOT=/opt/ros1-slam/subprojects/simulation python3 -m unittest discover	0	486 OK
+framework	V8_SIM_ROOT=/opt/ros1-slam/subprojects/simulation python3 -m unittest discover (已 source ROS)	0	486 OK (VERIFY_framework_ros.txt)
+framework_noros	同上，未 source ROS 的机器环境	1	456 tests, 1 ERROR (nav_msgs 缺失，环境分支，不作为回归；VERIFY_framework.txt)
 trajectory_checker	python3 -m unittest test_trajectory_checker (validator)	0	11 OK
 local_planner	python3 -m unittest discover (local_planner/tests)	1	242 tests, 7 FAIL / 3 ERROR (与 ee2b4f9f 对照一致；新增 6 例全过)
 graph_check	python3 cli.py check fixtures/manifests graph_3d_m2_lio_est.yaml	0	ok, command_owner=safety, digest fc507d94
