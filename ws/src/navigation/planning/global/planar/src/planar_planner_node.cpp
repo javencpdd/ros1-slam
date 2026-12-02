@@ -16,6 +16,8 @@
 #include <ros/ros.h>
 #include <ros/service_manager.h>
 #include <xmlrpcpp/XmlRpcValue.h>
+
+#include "footprint_sweep.h"
 #include <tf2_ros/transform_listener.h>
 
 namespace {
@@ -37,66 +39,7 @@ bool freeEndpoint(const costmap_2d::Costmap2D& map, const geometry_msgs::Point& 
          map.getCost(x, y) < costmap_2d::INSCRIBED_INFLATED_OBSTACLE;
 }
 
-bool withinClearance(const geometry_msgs::Point& a, const geometry_msgs::Point& b,
-                     double left, double bottom, double size, double radius) {
-  const double right = left + size, top = bottom + size;
-  const double dx = b.x - a.x, dy = b.y - a.y;
-  double lower = 0.0, upper = 1.0;
-  const auto clip = [&lower, &upper](double p, double delta, double lo, double hi) {
-    if (delta == 0.0) {
-      return lo <= p && p <= hi;
-    }
-    const double first = (lo - p) / delta;
-    const double second = (hi - p) / delta;
-    lower = std::max(lower, std::min(first, second));
-    upper = std::min(upper, std::max(first, second));
-    return lower <= upper;
-  };
-  if (clip(a.x, dx, left, right) && clip(a.y, dy, bottom, top)) {
-    return true;
-  }
-  for (const auto& end : {a, b}) {
-    if (std::hypot(end.x - std::min(right, std::max(left, end.x)),
-                   end.y - std::min(top, std::max(bottom, end.y))) <= radius) {
-      return true;
-    }
-  }
-  const double length_squared = dx * dx + dy * dy;
-  if (length_squared == 0.0) {
-    return false;
-  }
-  for (double x : {left, right}) {
-    for (double y : {bottom, top}) {
-      const double projection = ((x - a.x) * dx + (y - a.y) * dy) / length_squared;
-      if (0.0 <= projection && projection <= 1.0 &&
-          std::hypot(x - a.x - projection * dx, y - a.y - projection * dy) <= radius) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-bool clearSegment(const costmap_2d::Costmap2D& map, const geometry_msgs::Point& a,
-                  const geometry_msgs::Point& b, double radius) {
-  unsigned int start_x, start_y, end_x, end_y;
-  if (!map.worldToMap(std::min(a.x, b.x) - radius, std::min(a.y, b.y) - radius,
-                     start_x, start_y) ||
-      !map.worldToMap(std::max(a.x, b.x) + radius, std::max(a.y, b.y) + radius, end_x, end_y)) {
-    return false;  // The complete footprint must fit inside observed map bounds.
-  }
-  const double size = map.getResolution();
-  for (unsigned int y = start_y; y <= end_y; ++y) {
-    for (unsigned int x = start_x; x <= end_x; ++x) {
-      if (map.getCost(x, y) >= costmap_2d::LETHAL_OBSTACLE &&
-          withinClearance(a, b, map.getOriginX() + x * size, map.getOriginY() + y * size,
-                          size, radius)) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
+using navigation_global_planar::clearSegment;
 
 // Both Noetic plugins modify cells during makePlan. The host holds the map
 // lock and restores original occupancy before validating or returning a path.
@@ -121,7 +64,7 @@ class PlanarPlanner {
     if (name != "global_planner/GlobalPlanner" && name != "navfn/NavfnROS") {
       throw std::invalid_argument("E_PLAN_PLUGIN: plugin must be GlobalPlanner or NavfnROS");
     }
-    configureUnknownPolicy();
+    const auto static_layers = configureUnknownPolicy();
     const double frequency = private_nh_.param("global_costmap/update_frequency", 5.0);
     if (!std::isfinite(frequency) || frequency <= 0.0) {
       throw std::invalid_argument("E_PLAN_COSTMAP: update_frequency must be positive");
@@ -134,6 +77,12 @@ class PlanarPlanner {
     if (!ros::ServiceManager::instance()->unadvertiseService(
             private_nh_.resolveName("global_costmap/set_parameters"))) {
       throw std::runtime_error("E_PLAN_COSTMAP: unable to retain update ownership");
+    }
+    for (const auto& layer : static_layers) {
+      if (!ros::ServiceManager::instance()->unadvertiseService(
+              private_nh_.resolveName("global_costmap/" + layer + "/set_parameters"))) {
+        throw std::runtime_error("E_PLAN_COSTMAP: unable to protect the observed static layer");
+      }
     }
     planner_ = loader_.createInstance(name);
     planner_->initialize("planner", costmap_.get());
@@ -149,14 +98,14 @@ class PlanarPlanner {
   }
 
  private:
-  void configureUnknownPolicy() {
+  std::vector<std::string> configureUnknownPolicy() {
     private_nh_.setParam("global_costmap/track_unknown_space", true);
     XmlRpc::XmlRpcValue layers;
     if (!private_nh_.getParam("global_costmap/plugins", layers)
         || layers.getType() != XmlRpc::XmlRpcValue::TypeArray) {
       throw std::invalid_argument("E_PLAN_COSTMAP: explicit layers are required");
     }
-    bool has_static = false;
+    std::vector<std::string> names;
     for (int i = 0; i < layers.size(); ++i) {
       auto& layer = layers[i];
       if (layer.getType() != XmlRpc::XmlRpcValue::TypeStruct
@@ -172,12 +121,13 @@ class PlanarPlanner {
           throw std::invalid_argument("E_PLAN_COSTMAP: invalid static layer name");
         }
         private_nh_.setParam("global_costmap/" + name + "/track_unknown_space", true);
-        has_static = true;
+        names.push_back(name);
       }
     }
-    if (!has_static) {
+    if (names.empty()) {
       throw std::invalid_argument("E_PLAN_COSTMAP: an observed static layer is required");
     }
+    return names;
   }
 
   void update(const ros::TimerEvent&) { costmap_->updateMap(); }

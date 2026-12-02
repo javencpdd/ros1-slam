@@ -88,6 +88,7 @@ def probe(binary, name, plugin, map_pub):
         services = rosservice.get_service_list()
         assert namespace + '/planner/make_plan' not in services
         assert namespace + '/global_costmap/set_parameters' not in services
+        assert namespace + '/global_costmap/static/set_parameters' not in services
         plan = wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
         points = coordinates(plan)
         assert plan.header.frame_id == FRAME

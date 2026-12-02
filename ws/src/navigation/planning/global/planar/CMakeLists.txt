@@ -12,3 +12,12 @@ add_dependencies(planar_planner_node ${catkin_EXPORTED_TARGETS})
 
 install(TARGETS planar_planner_node
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+
+if(CATKIN_ENABLE_TESTING)
+  catkin_add_gtest(footprint_sweep_test test/footprint_sweep_test.cpp)
+  if(TARGET footprint_sweep_test)
+    target_compile_features(footprint_sweep_test PRIVATE cxx_std_14)
+    target_include_directories(footprint_sweep_test PRIVATE ${catkin_INCLUDE_DIRS})
+    target_link_libraries(footprint_sweep_test ${catkin_LIBRARIES})
+  endif()
+endif()
