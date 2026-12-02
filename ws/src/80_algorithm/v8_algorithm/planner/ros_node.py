@@ -7,6 +7,7 @@ import json
 import math
 import time
 
+import route_contract
 import support_planner
 
 
@@ -49,6 +50,18 @@ def plan_route(request, cancel=None):
                                 robot_radius_m=request.get('robot_radius_m'),
                                 robot_height_m=request.get('robot_height_m'),
                                 goal_surface_id=request.get('hint'))
+
+
+def plan_reference(request, identity, revision=1, cancel=None):
+    """Independently compute a finite Support Route with the request's own identity."""
+    identity = route_contract.reference_identity(identity, 'path')
+    mapping = request['map']
+    if mapping['schema_version'] not in (2, 3):
+        raise route_contract.RouteError('E_REFERENCE_MAP', 'exact-endpoint SupportMap v2/v3 required')
+    if (identity['map_id'], identity['map_version']) != (mapping['map_id'], mapping['map_version']):
+        raise route_contract.RouteError('E_REFERENCE_MAP', 'request does not match the loaded map')
+    result = plan_route(request, cancel)
+    return route_contract.support_reference(result, mapping, identity, revision)
 
 
 def pose_xyz(pose):

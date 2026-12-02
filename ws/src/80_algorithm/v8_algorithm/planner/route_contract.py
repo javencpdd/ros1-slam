@@ -1,9 +1,7 @@
-"""Versioned GlobalRoute -> LocalTrajectory handoff contract (CAP-05 design only).
+"""Global planning references and the unchanged CAP-05 complete-route validator."""
+import copy
+import math
 
-No planner calls this module yet. It makes the missing online handoff explicit:
-the complete route, per-point surface identity when available, transition kinds,
-capability/map versions and a decomposable cost. Unknown risk stays null.
-"""
 SCHEMA_VERSION = 1
 TRANSITION_KINDS = {'flat', 'slope', 'step', 'terrain'}
 
@@ -95,3 +93,130 @@ def from_support_plan(plan_result, robot_id, capability_version, transition_kind
     }
     validate_route(route)
     return route
+
+
+def _number(value):
+    return (not isinstance(value, bool) and isinstance(value, (int, float))
+            and math.isfinite(value))
+
+
+def _integer(value, minimum=0):
+    return type(value) is int and value >= minimum
+
+
+def _text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def reference_identity(value, reference_type):
+    """Validate and snapshot the caller's planning identity; never issue a task."""
+    strings = ('request_id', 'mission_id', 'task_id', 'session_id', 'sender',
+               'robot_id', 'capability_version', 'map_id')
+    integers = ('goal_seq', 'execution_generation', 'map_version')
+    _require(value, (*strings, *integers, 'created_at', 'reference_type'))
+    if (value['reference_type'] != reference_type
+            or not all(_text(value[key]) for key in strings)
+            or not all(_integer(value[key]) for key in integers)
+            or not _number(value['created_at']) or value['created_at'] < 0):
+        raise RouteError('E_REFERENCE_IDENTITY', 'invalid planning identity')
+    if 'deadline_s' in value and (not _number(value['deadline_s']) or value['deadline_s'] <= 0):
+        raise RouteError('E_REFERENCE_IDENTITY', 'invalid planning deadline')
+    return copy.deepcopy(value)
+
+
+def support_reference(result, mapping, identity, revision=1):
+    """Build a finite, identity-bound Route from an independently computed Support plan."""
+    identity = reference_identity(identity, 'path')
+    if (identity['map_id'], identity['map_version']) != (mapping['map_id'], mapping['map_version']):
+        raise RouteError('E_REFERENCE_MAP', 'request does not match the loaded map')
+    if not _integer(revision, 1):
+        raise RouteError('E_REFERENCE_REVISION', 'route revision must be positive')
+    path = result['path']
+    if path[0] == path[-1]:
+        return {'identity': identity, 'outcome': 'ALREADY_AT_GOAL'}
+    # Keep the declared transition type in both permitted directions.
+    kinds = {}
+    for surface in mapping['surfaces']:
+        sid = surface['surface_id']
+        for edge in surface['edges']:
+            kinds[sid, edge['to']] = edge['kind']
+            if edge['bidirectional']:
+                kinds.setdefault((edge['to'], sid), edge['kind'])
+    if any((edge['from'], edge['to']) not in kinds for edge in result['transitions']):
+        raise RouteError('E_ROUTE_TRANSITION', 'planner returned an undeclared transition')
+    route = from_support_plan(
+        dict(result, map_id=mapping['map_id'], map_version=mapping['map_version']),
+        identity['robot_id'], identity['capability_version'], kinds)
+    route['cost_decomposition']['distance_m'] = sum(
+        math.dist(a[:3], b[:3]) for a, b in zip(path, path[1:]))
+    route.update(type_id='v9.global_route/1', identity=identity, frame=mapping['frame'],
+                 route_id=identity['request_id'], revision=revision)
+    return route
+
+
+class StreamCursor:
+    """Validate a single rolling reference for the request already held by the consumer."""
+
+    def __init__(self, identity, stream_id, frame):
+        self.identity = reference_identity(identity, 'waypoint_stream')
+        if not _text(stream_id) or not _text(frame):
+            raise RouteError('E_STREAM_IDENTITY', 'stream_id and frame are required')
+        self.stream_id, self.frame = stream_id, frame
+        self.last = None
+
+    def accept(self, value, now):
+        _require(value, ('type_id', 'schema_version', 'identity', 'stream_id', 'frame',
+                         'source', 'seq', 'base_revision', 'revision',
+                         'validity', 'end_state', 'reason', 'waypoints'))
+        if (value['type_id'] != 'v9.waypoint_stream/1'
+                or type(value['schema_version']) is not int or value['schema_version'] != 1):
+            raise RouteError('E_STREAM_TYPE', 'unsupported rolling reference')
+        if (reference_identity(value['identity'], 'waypoint_stream') != self.identity
+                or value['stream_id'] != self.stream_id or value['frame'] != self.frame
+                or not _text(value['source'])
+                or (self.last is not None and value['source'] != self.last['source'])):
+            raise RouteError('E_STREAM_IDENTITY', 'foreign identity, frame or producer')
+        validity = value['validity']
+        _require(validity, ('valid_from', 'valid_until'))
+        start, stop = validity['valid_from'], validity['valid_until']
+        if (not all(_number(item) for item in (start, stop, now))
+                or not (self.identity['created_at'] <= start <= now < stop)):
+            raise RouteError('E_STREAM_EXPIRED', 'outside the producer validity window')
+        points, state = value['waypoints'], value['end_state']
+        if state not in ('running', 'completed', 'aborted', 'unknown') or not isinstance(points, list):
+            raise RouteError('E_STREAM_STATE', 'invalid stream state')
+        if state != 'running' and (points or not _text(value['reason'])):
+            raise RouteError('E_STREAM_STATE', 'terminal frames require a reason and no waypoints')
+        if state == 'running' and (not points or value['reason'] is not None):
+            raise RouteError('E_STREAM_STATE', 'running frames require waypoints and no terminal reason')
+        if (state == 'running' and 'deadline_s' in self.identity
+                and stop > self.identity['created_at'] + self.identity['deadline_s']):
+            raise RouteError('E_STREAM_EXPIRED', 'window exceeds the request deadline')
+        for point in points:
+            _require(point, ('xyz',))
+            xyz = point['xyz']
+            if not isinstance(xyz, (list, tuple)) or len(xyz) != 3 or not all(_number(n) for n in xyz):
+                raise RouteError('E_STREAM_POINT', 'a waypoint must contain finite xyz')
+        seq, base, revision = value['seq'], value['base_revision'], value['revision']
+        if not (_integer(seq, 1) and _integer(base) and _integer(revision)):
+            raise RouteError('E_STREAM_SEQUENCE', 'invalid sequence or revision')
+        previous = self.last
+        if previous is not None and seq == previous['seq']:
+            if value == previous:
+                return 'duplicate'
+            raise RouteError('E_STREAM_SEQUENCE', 'same sequence carries different content')
+        if previous is not None:
+            if previous['end_state'] != 'running':
+                raise RouteError('E_STREAM_TERMINAL', 'reference has ended')
+            if start < previous['validity']['valid_from']:
+                raise RouteError('E_STREAM_SEQUENCE', 'producer time went backwards')
+        expected_seq = previous['seq'] + 1 if previous else 1
+        expected_base = previous['revision'] if previous else 0
+        if seq != expected_seq or base != expected_base or not base <= revision <= base + 1:
+            raise RouteError('E_STREAM_SEQUENCE', 'gap, replay or mismatched base revision')
+        self.last = copy.deepcopy(value)
+        return state
+
+    def is_usable(self, now):
+        return (self.last is not None and self.last['end_state'] == 'running' and _number(now)
+                and self.last['validity']['valid_from'] <= now < self.last['validity']['valid_until'])

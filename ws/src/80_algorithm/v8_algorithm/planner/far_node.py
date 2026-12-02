@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FAR 全局后端适配器：语义地形云、两点/带前视的步态路径、取消写者。
 
-分层理由：本模块**顶层只 import json 与 math**，全部 ROS 依赖留在 `main()` 里。
+分层理由：本模块的参考流逻辑独立于 ROS，ROS 依赖留在 `main()` 里。
 这样七条判据（路径帧数、z 不被压平、h 归类、缺输入只出状态、取消后仍 halted、
 前视补点、远航点不补点）能在宿主上离线跑——不需要 roscore，也不需要 overlay 已经编译过。
 
@@ -24,10 +24,13 @@
 
 ★ 不要复用上游 `far_planner.launch`：它连带起 `rviz` 与 `graph_decoder`，两者都不在最小包集里。
 """
+import copy
 import json
 import math
 import os
 import time
+
+import route_contract
 
 FREE_Z_M = 0.2          # 与上游 `Util/terrain_free_Z: 0.2` 同值；h < 此值算地面
 GROUND_CELL_M = 0.2     # 地面栅格边长（米）
@@ -356,6 +359,10 @@ class AdapterState:
         self.path_stamp = None
         self.path_goal = None
         self.unassociated_waypoints = 0
+        self.reference_identity = None
+        self.reference_frame = None
+        self.reference_last = None
+        self.reference_result_gen = None
 
     # ---- 生命周期 ----
     def next_cancel_seq(self):
@@ -481,6 +488,17 @@ class AdapterState:
             generation = int(payload.get('execution_generation', 0))
         except (TypeError, ValueError):
             return 'ignored'
+        reference = payload.get('reference_identity')
+        reference_frame = payload.get('frame')
+        if reference is not None:
+            try:
+                reference = route_contract.reference_identity(reference, 'waypoint_stream')
+            except route_contract.RouteError:
+                return 'ignored'
+            if (reference['mission_id'] != str(mission)
+                    or reference['execution_generation'] != generation
+                    or not isinstance(reference_frame, str) or not reference_frame.strip()):
+                return 'ignored'
         now = 0.0 if now is None else float(now)
         if mission <= int(getattr(self, 'revoked_mission', -1)):
             # 已撤销的 mission（或更早的）再出现 ⇒ 只可能是残留/重放，绝不重新武装
@@ -492,6 +510,7 @@ class AdapterState:
             if mission == int(current['mission_id']):
                 if generation > int(current.get('execution_generation', 0)):
                     current['execution_generation'] = generation
+                    self.reference_identity = None
                 return 'same'
         self.mission = {'mission_id': mission,
                         'path_revision': 0,
@@ -501,6 +520,10 @@ class AdapterState:
         self.waypoint_index = 0
         self.waypoint_key = None
         self.waypoint_point = None
+        self.reference_identity = reference
+        self.reference_frame = reference_frame
+        self.reference_last = None
+        self.reference_result_gen = None
         # ★换任务必须清空上一任务的结果缓存与代次★：新任务的 gen 从 1 开始，
         # 若沿用上一任务的大 gen，"代次不递增"会把新任务的第一条合法结果整段拒掉。
         self.cache_request_id = ''
@@ -739,6 +762,58 @@ class AdapterState:
                                                      gait_points=len(gait_points),
                                                      far_reach=self.far_reach,
                                                      path_z_mode=self.path_z_mode), payload
+
+    def waypoint_reference(self, frame, now):
+        """Emit a rolling planning reference from the existing gated FAR result cache."""
+        identity = self.reference_identity
+        previous = self.reference_last
+        if (identity is None or self.path_z is not None or not self.request_id
+                or self.reference_frame != frame or not math.isfinite(now)
+                or now < identity['created_at']
+                or (previous is not None and previous['end_state'] != 'running')):
+            return None
+        waypoint, reason = None, None
+        state = 'running'
+        start, stop = now, now + RESULT_MAX_AGE_S
+        deadline = identity['created_at'] + identity['deadline_s'] if 'deadline_s' in identity else None
+        if self.halted:
+            state, reason = 'aborted', getattr(self, 'revoke_reason', None) or 'E_FAR_HALTED'
+        elif self.arrived:
+            state, reason = 'completed', 'ARRIVED'
+        elif deadline is not None and now >= deadline:
+            state, reason = 'unknown', 'E_FAR_DEADLINE'
+        elif self.last_waypoint is not None and self.cache_request_id == self.request_id:
+            produced = self.cache_produced_at
+            if (produced is None or not math.isfinite(produced) or produced < identity['created_at']
+                    or produced > now or not all(math.isfinite(v) for v in self.last_waypoint)):
+                return None
+            if now >= produced + RESULT_MAX_AGE_S:
+                state, reason = 'unknown', 'E_FAR_RESULT_EXPIRED'
+            elif self.cache_result_gen != self.reference_result_gen:
+                waypoint = list(self.last_waypoint)
+                start, stop = produced, produced + RESULT_MAX_AGE_S
+                if deadline is not None:
+                    stop = min(stop, deadline)
+            else:
+                return None
+        else:
+            return None
+        if previous is not None and start < previous['validity']['valid_from']:
+            return None
+        points = [{'xyz': waypoint}] if waypoint is not None else []
+        base = previous['revision'] if previous else 0
+        revision = base + int(state == 'running' and (previous is None or points != previous['waypoints']))
+        value = {
+            'type_id': 'v9.waypoint_stream/1', 'schema_version': 1,
+            'identity': copy.deepcopy(identity), 'stream_id': self.request_id,
+            'frame': frame, 'source': 'far', 'seq': previous['seq'] + 1 if previous else 1,
+            'base_revision': base, 'revision': revision,
+            'validity': {'valid_from': start, 'valid_until': stop},
+            'waypoints': points, 'end_state': state, 'reason': reason,
+        }
+        self.reference_last = copy.deepcopy(value)
+        self.reference_result_gen = self.cache_result_gen
+        return value
 
     def stale(self, now, timeout_s):
         """航点超时。正常返回 None，超时返回 `E_FAR_WAYPOINT_STALE` 状态帧。
