@@ -35,12 +35,17 @@ def main():
     max_age = float(rospy.get_param('~max_pose_age_s', 0.5))
     min_move = float(rospy.get_param('~min_move_m', 0.05))
     min_turn = float(rospy.get_param('~min_turn_rad', 0.05))
+    # ★高度基准★：/v8/local/pose 是**机体**位姿（m2 实测 z≈0.1125），
+    # 而支撑面是**地面**（z≈0）。Support 的 start 要地面接触点，不是机体中心。
+    # 这里只做显式平移，不放宽任何关联/净空/到达判据。
+    z_offset = float(rospy.get_param('~start_z_offset_m', 0.0))
 
     # ★必须 latch★（2026-11-29 实测）：起点是**状态**不是流。第一次实测 published=1 但
     # 全局仍 NOT_READY —— 因为那一条在全局订阅之前就发了，普通 publisher 之后订阅收不到。
     pub = rospy.Publisher(out_topic, PoseStamped, queue_size=5, latch=True)
     status_pub = rospy.Publisher('~status', String, queue_size=5, latch=True)
-    state = {'published': 0, 'held': 0, 'loc_ok': False, 'last_error': None}
+    state = {'published': 0, 'held': 0, 'loc_ok': False, 'last_error': None,
+             'z_offset_m': z_offset}
     last = {'pose': None, 't': None, 'yaw': None}
 
     def publish_status():
@@ -77,6 +82,7 @@ def main():
         out = PoseStamped()
         out.header = message.header
         out.pose = message.pose
+        out.pose.position.z = p.z + z_offset
         pub.publish(out)
         state.update(published=state['published'] + 1, last_error=None)
         last.update(pose=(p.x, p.y, p.z), t=stamp, yaw=yaw)

@@ -56,6 +56,9 @@ instances:
       pose_topic: /v8/local/pose
       localization_topic: /v8/local/localization_ok
       start_topic: /v8/3d/global/start
+      # 机体位姿 → 地面接触点：Lite3 站立高度 ≈0.11 m（m2 实测 pose z=0.1125）。
+      # 只做基准平移，不放宽 Support 的 0.10 m 关联窗。
+      start_z_offset_m: -0.11
   - id: global
     component: v8.fw.global3d_topic
     namespace: /v8/3d/global

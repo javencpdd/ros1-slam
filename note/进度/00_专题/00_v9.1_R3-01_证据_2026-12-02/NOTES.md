@@ -147,3 +147,20 @@
 **消费者**（`planner/topic_node.py`）：新增 `goal_identity` 留存与 `identity_refusal`——字段非空时校验 `map_id`/`map_version`/`reference_type`（非 `path` 拒绝 `E_PLAN_REFERENCE_UNSUPPORTED`），旧消息（无字段）行为不变；planner 146 OK。
 
 **本轮发现的阻塞（未修，待查）**：在 `v8_m1_hdl v2` 为默认图时，Support 对 m2 spawn 邻近 goal 报 `E_PLAN_GOAL_INVALID: start height has no measured support within 0.10 m`（`/v8/3d/global/status`），BT 因此 `outcome=failed`。已验证 v2 的 cells 覆盖 `(5.2,2.45)`（`contains_xy=True`），故不是地图覆盖问题，需查 Support 从 `/v8_support_map` 收到的 z/cells 是否与文件一致——列为下一轮首项，不冒充通过。
+
+## 10. v2 默认图下 Support 拒绝的根因与修复（2026-12-03）
+
+**根因不是地图**：
+- `/v8_support_map` 上 v2 内容正确（`map_id=v8_m1_hdl`、`v2`、`m0 z=0.0`、cells 5543、footprint `[-0.5,-5.2,12.5,5.9]`），`map_topic_v2.txt`。
+- 最小复现（直接发 start `5.2,2.45,0.0`）**成功**：`ok:true, points:7, map_version:2`。
+- 完整图里 `global/start` 的 z=**0.1125**（`global_start.txt`）——那是 `/v8/local/pose` 的**机体**高度，而支撑面是地面 `z=0`；`|0.1125-0| > 0.10` 直接撞 Support 的关联窗。
+
+**修复（不改判据）**：`start_relay` 增 `~start_z_offset_m`（默认 0，只做显式基准平移，不放宽 0.10 m/1e-6/0.25 m），状态记录 `z_offset_m`；`graph_3d_m2_lio_est_body.yaml` 的 start_relay 设 `-0.11`（Lite3 站立高度，m2 实测 0.1125）。
+
+**验证**：
+- 修复后 `global/start` z=**0.002833**（`global_start_after.txt`），Support `ok:true, points:7`。
+- 端到端 `bt_end_to_end.json`：`bt_outcome=reached`、local `hold`。
+
+**待复核（不冒充通过）**：该次 goal `4.9,2.0` 与 pose `5.19,2.45` 几何距离 ≈0.54 m，却报 `reached`，超出 0.25 m 到达判据；`moved_during_task_m`/`err_to_goal_m` 为 `null`。判定属 local 完成判据或探针口径问题，转 R3-02 复核，不在本包下结论。
+
+**回归**：framework 493 OK（`framework_start_relay.txt`）。
