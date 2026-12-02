@@ -253,6 +253,32 @@
 
 探针脚本：`scripts/verify/stream_break_probe.sh`（可复现）。
 
+## 10.16 真实斜坡场景（`ramp_terrain.txt`）
+
+场景：`subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/ramp_scan10.world`（10° 平滑下坡，坡面 pitch `-0.174533`）；spawn `(-2.6, 0, 0.9)`，`m2_gazebo.launch` + `m2_mapping.launch`。
+
+真实读数（`terrain_tf_ab_probe --no-terrain --expect-z 0.45`，rc=1）：
+
+| 项 | 读数 |
+|---|---|
+| 点云 | `frame=rslidar`、stamp 23.184、8816 点、10.08 Hz |
+| `odom←base_link` | rpy=`(0, **-9.99°**, 0)` ⇒ 机器人确实停在 10° 坡上 |
+| `base_link←rslidar` | rpy=`(0, 15.00°, 0)`（安装俯仰） |
+| `map←rslidar` | t=`(-2.726, 0, 0.806)`，rpy=`(0, **5.01°**, 0)` |
+| map 系地面 RANSAC | 内点 1232（14.0%）、倾角 **4.14°**、平面 z0=0.516 |
+| 逐帧 z | 1%=0.547、50%=0.971、99%=1.486；`z<0.1` 占 **0.0%** |
+| TF | 全部 `tf_at=stamp`，链式与直查差 0 |
+
+- 探针 `verdict=FAIL` 是**平地口径**（`expect-z 0.45`、`|z0|≤0.05`）在斜坡上的必然结果，不是斜坡数据错误；真实读数已逐项落盘。
+- `map` 系坡面倾角 4.14° ≠ world 的 10°：地图/地形坐标系受建图起点姿态影响，**地形几何不能直接等同机器人可通行**（归 R3-05）。
+- 该证据补齐 AR06「斜坡与逐帧 z」的真实运行项；NIST 台阶仍是独立的 step 证据，两者不互相冒充。
+
+## 10.17 `v8_m1_hdl` v2 可重复性原始日志（`v2_run1/2.stdout.txt`）
+
+- `v2_run1.stdout.txt`：`"ok": true`、`sha256=f0cfe4a9…`、`points=72762`
+- `v2_run2.stdout.txt`：`"ok": true`、`sha256=f0cfe4a9…`、`points=72762`
+- 两次独立运行输出一致，sha 断言有原始日志支撑（此前只有 NOTES 文字）。
+
 ## 11. 回归
 
 | 套件 | 结果 |

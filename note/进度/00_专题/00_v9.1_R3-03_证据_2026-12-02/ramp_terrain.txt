@@ -1,0 +1,12 @@
+[raw] /rslidar_points frame=rslidar stamp=23.184 n=8816
+[raw] 精确零点 0 (0.0%)；r 分位 1%=1.40 50%=2.06 99%=3.93
+[raw] RANSAC 地面: 内点 1232 (14.0%) 相对传感器 z 轴倾角 1.33° 传感器到地面垂距 0.096 m
+[hop] map<-odom          t=(0.000,0.000,0.000) rpy=(0.00,-0.00,0.00) tf_at=stamp
+[hop] odom<-base_link    t=(-2.667,0.000,0.472) rpy=(0.00,-9.99,-0.00) tf_at=stamp
+[hop] base_link<-rslidar t=(0.000,0.000,0.340) rpy=(0.00,15.00,0.00) tf_at=stamp
+[compose] 直查 vs 链式：平移最大差 0 m，旋转最大差 0°
+[map] map<-rslidar t=(-2.726,0.000,0.806) rpy=(0.00,5.01,-0.00) tf_at=stamp
+[map] z 分位 1%=0.55 50%=0.97 99%=1.49  z<0.1 占 0.0%
+[map] 地面 RANSAC: 内点 1232 (14.0%) 倾角 4.14° 平面 z0=0.516
+[verdict] FAIL  tf_at_stamp=True compose_consistent=True map_rslidar_z=False map_ground_level=False
+RESULT {"verdict": "FAIL", "checks": {"tf_at_stamp": true, "compose_consistent": true, "map_rslidar_z": false, "map_ground_level": false}, "compose_dt_m": 0.0, "compose_dr_deg": 0.0, "map_ground_tilt_deg": 4.1405511328166575, "map_ground_z0": 0.516259170942657, "raw_frame": "rslidar", "stamp": 23.184, "n_raw": 8816, "tf_at": "stamp", "map_to_source_t": [-2.726468479287861, 7.366031019634207e-14, 0.8063964923844045], "map_to_source_rpy_deg": [2.9379511673058534e-12, 5.005419465644211, -1.635863649005838e-11], "tf_offset_injected": [0.0, 0.0, 0.0], "map_z_percentiles": [0.547239642687721, 0.9712235507504444, 1.4859760502439583], "map_z_below_0p1_frac": 0.0, "ground_inliers": 1232, "ground_tilt_deg": 1.3295282607192362, "sensor_to_ground_m": 0.09602505955592765}
