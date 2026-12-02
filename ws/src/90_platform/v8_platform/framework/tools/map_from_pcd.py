@@ -94,6 +94,17 @@ def resolve_pcd_frame(points, pcd_frame, transform_text, allow_identity,
     return apply_frame_transform(points, transform), meta
 
 
+def frame_uri_text(meta):
+    """把坐标声明编码进 source.uri：map.v1 的 source 是 additionalProperties=false，
+    不新增字段、不静默改公共契约。"""
+    parts = ['frame=%s>%s' % (meta['source_frame'], meta['target_frame']),
+             'T=%s' % ','.join('%.6g' % v for v in meta['transform']),
+             'src=%s' % meta['transform_source']]
+    if meta.get('declaration_sha256'):
+        parts.append('decl=%s' % meta['declaration_sha256'])
+    return ';'.join(parts)
+
+
 def read_pcd(path):
     raw = Path(path).read_bytes()
     header, position = {}, 0
@@ -516,11 +527,10 @@ def main():
         if len(parts) != 2 or parts[0] >= parts[1]:
             raise SystemExit('--obstacle-band must be "lo,hi" with lo < hi')
         band = (parts[0], parts[1])
-    source = {'uri': ('pcd://%s?points=%d&voxel=%.3f&horizontal=%.2f&obstacles=%s&z_align=%d'
+    source = {'uri': ('pcd://%s?points=%d&voxel=%.3f&horizontal=%.2f&obstacles=%s&z_align=%d&%s'
                       % (pcd_path.name, len(points), args.voxel, args.min_horizontal,
-                         args.obstacle_mode, int(args.z_align))),
-              'sha256': hashlib.sha256(pcd_path.read_bytes()).hexdigest(),
-              'frame': frame_meta}
+                         args.obstacle_mode, int(args.z_align), frame_uri_text(frame_meta))),
+              'sha256': hashlib.sha256(pcd_path.read_bytes()).hexdigest()}
     value, build = g3d.build_map_from_points(
         horizontal, resolution=args.resolution, map_id=args.map_id,
         map_version=args.version, source=source, min_side=args.min_side,

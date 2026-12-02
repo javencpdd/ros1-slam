@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/opt/ros1-slam/scripts/verify/terrain_tf_ab_probe.py", line 247, in <module>
+    sys.exit(main())
+  File "/opt/ros1-slam/scripts/verify/terrain_tf_ab_probe.py", line 107, in main
+    raw = rospy.wait_for_message(args.cloud_topic, PointCloud2, timeout=20)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/client.py", line 420, in wait_for_message
+    raise rospy.exceptions.ROSException("timeout exceeded while waiting for message on topic %s"%resolve_name)
+rospy.exceptions.ROSException: timeout exceeded while waiting for message on topic /rslidar_points_missing

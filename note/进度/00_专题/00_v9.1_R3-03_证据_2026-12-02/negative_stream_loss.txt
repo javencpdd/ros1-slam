@@ -1,0 +1,9 @@
+Unable to register with master node [http://127.0.0.1:11313]: master may not be running yet. Will keep trying.
+Traceback (most recent call last):
+  File "/opt/ros1-slam/scripts/verify/terrain_tf_ab_probe.py", line 244, in <module>
+    main()
+  File "/opt/ros1-slam/scripts/verify/terrain_tf_ab_probe.py", line 101, in main
+    rospy.init_node('terrain_ab_probe', anonymous=True)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/client.py", line 336, in init_node
+    raise rospy.exceptions.ROSInitException("Failed to initialize time. Please check logs for additional details")
+rospy.exceptions.ROSInitException: Failed to initialize time. Please check logs for additional details

@@ -57,6 +57,12 @@ def audit(registry_path, root):
                 row['codes'].append('E_MAP_ID_VERSION')
             if payload.get('frame') != 'map':
                 row['codes'].append('E_MAP_FRAME')
+            uri = str((payload.get('source') or {}).get('uri', ''))
+            if 'frame=' not in uri:
+                # 旧资产多缺坐标声明/生成参数：不判失败，但明确标"来源不完整、不可严格复现"。
+                row['warnings'].append('W_MAP_SOURCE_NO_FRAME')
+            if not all(token in uri for token in ('voxel=', 'horizontal=')):
+                row['warnings'].append('W_MAP_SOURCE_PARTIAL')
             try:
                 relative = str(path.relative_to(root))
             except ValueError:

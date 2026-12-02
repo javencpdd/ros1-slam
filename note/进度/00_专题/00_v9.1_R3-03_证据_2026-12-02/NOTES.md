@@ -107,6 +107,24 @@
 - map 系地面 RANSAC：倾角 0.020°，平面 z0=0.0039 m。
 - **工具缺陷修复**：原探针判决 `PASS` 但 `RESULT` 因 `numpy.bool_` 无法 JSON 序列化而崩溃（rc=1）；改为 `default=_json_default` 后 rc=0，判决行可机读。
 
+## 10.1 建图复现与来源审计（2026-12-02 续）
+
+- 用登记命令在容器内重跑 `mapped_m1`（`--pcd mapped_m1.pcd --x-min -5 --x-max 8 --y-min -5 --y-max 5 --allow-identity-frame`），`BUILD_RC=0`。
+- 与登记资产对比：几何近似但**不可逐字节复现**——旧 `source.uri` 指向 `mapped_m1_gt1.pcd`（GT 位姿配准版），且缺 `obstacles/z_align/frame` 参数；`z_reference` 差 7.4e-05。
+- 新生成 sha `da2b5c723df5…` ≠ 登记 `23cdc070a7be…`；**不刷新 registry**。
+- 审计新增 `W_MAP_SOURCE_NO_FRAME` / `W_MAP_SOURCE_PARTIAL`：7 条中 6 条来源不完整（均缺 frame），`mapped_m1` 另缺 obstacles/z_align；`v8_m1_hdl` 仍 `E_MAP_SHA`。
+- `map.v1` 的 `source` 是 `additionalProperties=false`：坐标声明编码进 `source.uri`（`frame=camera_init>map;T=...;src=explicit_identity`），未改公共契约。
+
+## 10.2 负控与退出码
+
+| 用例 | rc | verdict |
+|---|---|---|
+| 正控（map 坐标/地面） | 0 | PASS |
+| 传感器断流（不存在话题，20 s 超时） | 1 | 异常退出 |
+| 错误源坐标系（`--source base_link`） | 1 | FAIL（map_rslidar_z / map_ground_level=false） |
+
+修复：`terrain_tf_ab_probe` 原先 FAIL 仍返回 rc=0，已改为随 verdict 返回 0/1（R3-03 实测暴露）。
+
 ## 11. 回归
 
 | 套件 | 结果 |

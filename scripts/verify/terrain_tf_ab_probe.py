@@ -21,6 +21,7 @@
 """
 import argparse
 import json
+import sys
 
 import numpy as np
 import rospy
@@ -238,7 +239,9 @@ def main():
                         result['verdict'] = 'FAIL'
 
     print('RESULT ' + json.dumps(result, ensure_ascii=False, default=_json_default))
+    # ★退出码必须跟判决走★：FAIL 仍 rc=0 会让门禁把负控当成功（R3-03 实测暴露）。
+    return 0 if result.get('verdict') == 'PASS' else 1
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
