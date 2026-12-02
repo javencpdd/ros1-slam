@@ -70,3 +70,22 @@
 | start_z=0.15（0.10 m 容差内） | 合法吸附 `b05`（既有容差，非放宽） |
 
 **边界**：坡底 x<-4.3、坡顶 x>1.0 仍未覆盖；本图登记为 `ramp_scan10 v2`（label 注明），不冒充全坡。
+
+## 6. B2：FAR 目标层定位与能力边界（2026-12-03）
+
+**源码结论**
+
+- 适配器不丢 z：`_frame` 用 `_xyz(waypoint)` 真实 z；`path_z_mode=none` 下不做平面化。
+- FAR 原生按点云连通性给航点（`/way_point` 的 z 由算法地形决定），**没有"指定目标层"接口**。
+- 因此 `goal z=0.513317 → 实收 0.1163` 不是适配器压平，而是 FAR 能力边界；`E_FAR_CANCEL_UNACKED/E_FAR_TERRAIN` 属算法侧失效，不能以消息连通判 PASS。
+
+**适配器改动（不伪造能力）**
+
+| 项 | 说明 |
+|---|---|
+| `~goal_layer_tol_m`（默认 0.10） | 目标层判据阈值 |
+| `status.goal_layer_matched` | `True/False/None`（无目标时不冒充） |
+| `status.goal_z` / `status.waypoint_z` | 如实记录两端高度 |
+| 测试 | `test_02d_goal_layer_mismatch_is_reported_not_hidden`；planner 23 OK |
+
+**能力边界**：FAR 不支持"指定目标层"的跨层场景时应由 Assembly 拒绝该组合；本轮只加判据与状态，不改 Assembly 选择逻辑（留待 C 项/装配校验）。

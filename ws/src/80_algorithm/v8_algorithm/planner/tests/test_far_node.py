@@ -77,6 +77,17 @@ class PathShapeTests(unittest.TestCase):
         self.assertEqual(frame['poses'][0][2], 0.0)
         self.assertEqual(frame['poses'][1][2], 0.0)
 
+    def test_02d_goal_layer_mismatch_is_reported_not_hidden(self):
+        """FAR 原生按点云连通性给航点；目标层不匹配必须如实报告（R3-01 B2）。"""
+        state = ready_state()
+        state.goal_layer_tol_m = 0.10
+        state.path_goal = (5.2, 2.35, 0.513317)
+        self.assertFalse(state._goal_layer_matched((5.2, 2.35, 0.1163)))
+        self.assertTrue(state._goal_layer_matched((5.2, 2.35, 0.5100)))
+        state.path_goal = None
+        state.target = None
+        self.assertIsNone(state._goal_layer_matched((5.2, 2.35, 0.1163)))
+
     def test_03_height_classification_uses_strict_less_than(self):
         self.assertEqual(far_node.classify(0.0), 'free')
         self.assertEqual(far_node.classify(0.3), 'obs')

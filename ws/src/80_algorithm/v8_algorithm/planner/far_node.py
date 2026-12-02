@@ -299,6 +299,9 @@ class AdapterState:
         self.path_z = None
         # ★R3-01：平面化必须是显式模式★。none＝保留真实 z（默认），fixed＝旧临时适配。
         self.path_z_mode = 'none'
+        # ★目标层判据★：FAR 原生按点云连通性给航点，不保证落在请求的目标层。
+        # 适配器只如实报告"航点是否在目标层附近"，不伪造能力、不改判据。
+        self.goal_layer_tol_m = 0.10
         self.target = None           # 操作员目标（3D 元组），新 goal 才换
         self.arrived = False         # 上一次的判定结果，用于「只在变化时发」
         # 上游自报到达的旁证读数。**只作附加字段带走，不参与 ok/reason**：
@@ -680,6 +683,16 @@ class AdapterState:
             return None
         return self._frame(pose, waypoint)
 
+    def _goal_layer_matched(self, waypoint):
+        """航点 z 是否落在请求目标层附近；无目标时返回 None（不冒充）。"""
+        goal = self.path_goal if self.path_goal is not None else self.target
+        if goal is None:
+            return None
+        try:
+            return abs(float(_xyz(waypoint)[2]) - float(goal[2])) <= self.goal_layer_tol_m
+        except (TypeError, ValueError):
+            return None
+
     def _frame(self, pose, waypoint):
         """只在**已通过身份闸门**之后调用：推进版本并组装原子任务帧。"""
         # ★按**距离**判"是不是同一个航点"，不要用量化分桶★：
@@ -793,7 +806,11 @@ class AdapterState:
         return path_points, gait_points, status_json(True, len(path_points), 'ok',
                                                      gait_points=len(gait_points),
                                                      far_reach=self.far_reach,
-                                                     path_z_mode=self.path_z_mode), payload
+                                                     path_z_mode=self.path_z_mode,
+                                                     goal_layer_matched=self._goal_layer_matched(waypoint),
+                                                     goal_z=(None if (self.path_goal or self.target) is None
+                                                             else round(float((self.path_goal or self.target)[2]), 6)),
+                                                     waypoint_z=round(float(_xyz(waypoint)[2]), 6)), payload
 
     def _observe_reference_clock(self, now):
         if (self.reference_clock_invalid or not math.isfinite(now)
@@ -944,6 +961,7 @@ def main():
     # 显式模式优先于"有没有 path_z"：none 表示即使配了 path_z 也不许平面化。
     state.path_z_mode = str(rospy.get_param('~path_z_mode', '',
                                             )).strip() or ('fixed' if state.path_z is not None else 'none')
+    state.goal_layer_tol_m = float(rospy.get_param('~goal_layer_tol_m', 0.10))
     if state.path_z_mode == 'none':
         state.path_z = None
     elif state.path_z_mode != 'fixed':
