@@ -12,7 +12,7 @@
 -- Detecting CXX compiler ABI info - done
 -- Detecting CXX compile features
 -- Detecting CXX compile features - done
--- Using CATKIN_DEVEL_PREFIX: /tmp/planar_devel2
+-- Using CATKIN_DEVEL_PREFIX: /tmp/planar_devel3
 -- Using CMAKE_PREFIX_PATH: /opt/ros/noetic
 -- This workspace overlays: /opt/ros/noetic
 -- Found PythonInterp: /usr/bin/python3 (found suitable version "3.8.10", minimum required is "3") 
@@ -22,7 +22,7 @@
 -- Using empy: /usr/lib/python3/dist-packages/em.py
 -- Using CATKIN_ENABLE_TESTING: ON
 -- Call enable_testing()
--- Using CATKIN_TEST_RESULTS_DIR: /tmp/planar_build2/test_results
+-- Using CATKIN_TEST_RESULTS_DIR: /tmp/planar_build3/test_results
 -- Forcing gtest/gmock from source, though one was otherwise available.
 -- Found gtest sources under '/usr/src/googletest': gtests will be built
 -- Found gmock sources under '/usr/src/googletest': gmock will be built
@@ -34,4 +34,10 @@
 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
 -- Configuring done
 -- Generating done
--- Build files have been written to: /tmp/planar_build2
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    CATCIN_DEVEL_PREFIX
+
+
+-- Build files have been written to: /tmp/planar_build3

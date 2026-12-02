@@ -190,7 +190,11 @@ def probe(binary, name, plugin, map_pub):
         dynamic = {}
         try:
             from sensor_msgs.msg import PointCloud2 as _Cloud
+            from std_msgs.msg import String as _Str
             scan_pub = rospy.Publisher(RAW_TOPIC, _Cloud, queue_size=1)
+            guard_stats = {}
+            rospy.Subscriber(namespace + '/guard_stats', _Str,
+                             lambda m: guard_stats.update(json.loads(m.data)), queue_size=5)
             rospy.sleep(0.5)
             # 1) 合法动态障碍被 Costmap 消费：注入点取**基线路径上**的真实点，
             #    判据是"路径相对基线改变"——否则 (2.3,0.7) 这类静态已占点恒真、无鉴别力。
@@ -273,6 +277,7 @@ def probe(binary, name, plugin, map_pub):
             else:
                 dynamic['future_stamp_rejected'] = None
             current_future = future if 'future' in dir() else None
+            dynamic['guard_stats'] = dict(guard_stats)
             dynamic['path_lengths'] = {'baseline': len(points), 'blocked': len(blocked),
                                        'legit': len(legit),
                                        'future': len(future) if current_future else None}

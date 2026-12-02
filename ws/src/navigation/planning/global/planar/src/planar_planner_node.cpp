@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -12,6 +13,7 @@
 #include <geometry_msgs/PoseStamped.h>
 #include <nav_core/base_global_planner.h>
 #include <sensor_msgs/PointCloud2.h>
+#include <std_msgs/String.h>
 #include <nav_msgs/GetPlan.h>
 #include <pluginlib/class_loader.hpp>
 #include <ros/ros.h>
@@ -104,6 +106,7 @@ class PlanarPlanner {
       const auto filtered = private_nh_.param<std::string>(
           "filtered_observation_topic", "/guarded_observation");
       observation_pub_ = private_nh_.advertise<sensor_msgs::PointCloud2>(filtered, 10);
+      guard_stats_pub_ = private_nh_.advertise<std_msgs::String>("guard_stats", 5);
       observation_sub_ = private_nh_.subscribe<sensor_msgs::PointCloud2>(
           raw, 10, &PlanarPlanner::guardObservation, this);
       ROS_INFO_STREAM("Observation guard: " << raw << " -> " << filtered
@@ -153,18 +156,35 @@ class PlanarPlanner {
     const double stamp = message->header.stamp.toSec();
     if (!std::isfinite(stamp)) {
       ++observation_rejected_invalid_;
+      publishGuardStats();
       return;
     }
     if (stamp > now + max_future_s_) {
       ++observation_rejected_future_;
+      publishGuardStats();
       return;
     }
     if (stamp + max_age_s_ < now) {
       ++observation_rejected_stale_;
+      publishGuardStats();
       return;
     }
     ++observation_forwarded_;
     observation_pub_.publish(*message);
+    publishGuardStats();
+  }
+
+  void publishGuardStats() {
+    std_msgs::String message;
+    char buffer[256];
+    std::snprintf(buffer, sizeof(buffer),
+                  "{\"forwarded\":%lu,\"future\":%lu,\"stale\":%lu,\"invalid\":%lu}",
+                  static_cast<unsigned long>(observation_forwarded_),
+                  static_cast<unsigned long>(observation_rejected_future_),
+                  static_cast<unsigned long>(observation_rejected_stale_),
+                  static_cast<unsigned long>(observation_rejected_invalid_));
+    message.data = buffer;
+    guard_stats_pub_.publish(message);
   }
 
   std::uint64_t observation_forwarded_{0};
@@ -249,6 +269,7 @@ class PlanarPlanner {
   std::unique_ptr<costmap_2d::Costmap2DROS> costmap_;
   ros::Subscriber observation_sub_;
   ros::Publisher observation_pub_;
+  ros::Publisher guard_stats_pub_;
   double max_future_s_{0.5};
   double max_age_s_{2.0};
   boost::shared_ptr<nav_core::BaseGlobalPlanner> planner_;
