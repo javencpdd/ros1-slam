@@ -1241,6 +1241,64 @@ def cmd_handoff(args):
     print("handed off %s -> %s (epoch=%d)" % (args.id, args.to, load_state()["epoch"]))
 
 
+def cmd_reclaim(args):
+    """授权人裁定失联后收回施工权 —— 唯一不检查 holder 的写入口。
+
+    设计边界（2026-12-03 真人裁定 codex 失联）：
+    - 它存在的理由就是 holder 无法自行释放；若再加 require_holder 就成了永远打不开的锁。
+    - 因此用三重强制约束代替持有权检查：理由、裁定人、二次确认（逐字等于任务ID），
+      三者缺一拒绝；原持有记录、裁定人与理由全部落 `state["reclaims"]` 审计数组，
+      并由 commit() 同步进 JOURNAL.md 与任务卡交接段。
+    - 只释放施工权，不替失联方宣称完成；任务转 blocked 等接手方正常 claim，代次继续递增。
+    """
+    require_agent(args)
+    tid = (args.id or "").strip()
+    reason = (args.reason or "").strip()
+    by = (args.by or "").strip()
+    confirm = (args.confirm or "").strip()
+    if not reason:
+        die("强制收回必须写明理由（--reason），例如『授权人裁定某工具失联』。")
+    if not by:
+        die("强制收回必须写明裁定人（--by），不能由施工者自己裁定。")
+    if not confirm or confirm != tid:
+        die("二次确认失败：--confirm 必须与任务ID逐字一致（%s）。" % tid)
+    with Lock():
+        st = load_state()
+        t = get_task(st, tid, for_write=True)
+        h = get_holder(st)
+        if not h:
+            die("当前无人持有施工权，无需收回；请正常 claim。")
+        if h.get("task") != tid:
+            die("当前施工权由 `%s` 持有任务 `%s`，不是 `%s`；"
+                "强收会打断无关工作，已拒绝。" % (h.get("key"), h.get("task"), tid))
+        audit = {
+            "ts": ts(), "task": tid, "reason": reason, "by": by,
+            "executor": args.as_agent, "session": getattr(args, "session", None),
+            "epoch": int(st.get("epoch", 0)),
+            "from": dict(h),
+        }
+        st.setdefault("reclaims", []).append(audit)
+        # 释放全局施工权与旧会话游标；不碰 owner（责任归属另行裁定）
+        st.pop("holder", None)
+        (st.get("cursors") or {}).pop(h.get("key"), None)
+        t["session"] = None
+        t["status"] = "blocked"          # 接手方仍需正常 claim，代次继续涨
+        t["updated_at"] = ts()
+        t["latest_handoff"] = "【强制收回】%s（裁定人 %s）" % (reason, by)
+        bump(st)
+        append_to_card(tid, SECTION_HANDOFF,
+                       "%s · %s 强制收回施工权" % (ts(), args.as_agent),
+                       "理由：%s\n\n裁定人：%s\n\n原持有者：%s（代次 %s，自 %s）\n\n"
+                       "执行者：%s\n\n接续状态：`blocked`　接手方须正常 `claim` 取权，"
+                       "不得沿用原代次。\n"
+                       % (reason, by, h.get("key"), h.get("generation"), h.get("since"),
+                          args.as_agent))
+        refresh_card_meta(t)
+        commit(st, "`%s` 强制收回：%s（裁定人 %s）" % (tid, reason, by))
+    print("reclaimed %s from %s (by %s, epoch=%d)"
+          % (tid, h.get("key"), by, load_state()["epoch"]))
+
+
 def _l1_report_text(path):
     """读取复核报告正文；目录则拼接其下文本文件。读不到返回 None。"""
     full = path if os.path.isabs(path) else os.path.join(ROOT, path)
@@ -1761,6 +1819,18 @@ def main():
     add_session(sp)
     add_generation(sp)
     sp.set_defaults(func=cmd_done)
+
+    # 失联裁定专用：不检查 holder，但强制 --reason/--by/--confirm 三重审计。
+    # 故意不加入 MUTATING：它存在的意义就是打破 holder 死锁，不能在死循环里等 holder 放行。
+    sp = add("reclaim")
+    sp.add_argument("id")
+    sp.add_argument("--reason", default="", help="强制收回理由（必填，进审计）")
+    sp.add_argument("--by", default="", help="裁定人（必填，不得是施工者自签）")
+    sp.add_argument("--confirm", default="", help="二次确认：必须与任务ID逐字一致")
+    sp.add_argument("--as", dest="as_agent", default=_AGENT_DEFAULT,
+                    choices=list(VALID_AGENTS))
+    add_session(sp)
+    sp.set_defaults(func=cmd_reclaim)
 
     sp = add("status", "ls")
     sp.set_defaults(func=cmd_status)

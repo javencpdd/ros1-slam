@@ -451,6 +451,51 @@ def main():
     finally:
         shutil.rmtree(root3, ignore_errors=True)
 
+    # ---------------- K：失联强制收回（BT01 例外口的审计约束）
+    root4 = tempfile.mkdtemp(prefix="bridge-reclaim-")
+    git_init(root4)
+    try:
+        run(root4, "init")
+        rc, out, err = run(root4, "new", "失联卡", "--as", "workbuddy", "--scope", "scripts",
+                           "--goal", "K", "--accept", "K")
+        tid4 = out.strip().splitlines()[-1] if out.strip() else ""
+        ok(rc == 0 and tid4, "K0 建卡", out + err)
+        rc, out, err = run(root4, "claim", tid4, "--as", "codex", "--session", "gone")
+        ok(rc == 0, "K1 原持有者认领", out + err)
+
+        bad = [
+            ("缺理由", ("--by", "human", "--confirm", tid4)),
+            ("缺裁定人", ("--reason", "失联", "--confirm", tid4)),
+            ("确认不符", ("--reason", "失联", "--by", "human", "--confirm", "WRONG")),
+        ]
+        for name, tail in bad:
+            rc, out, err = run(root4, "reclaim", tid4, "--as", "workbuddy", *tail)
+            ok(rc == 1, "K2 %s 被拒" % name, out + err)
+        with open(os.path.join(root4, ".ai", "state.json"), encoding="utf-8") as f:
+            st4 = json.load(f)
+        ok(st4.get("holder", {}).get("key") == "codex@gone", "K3 拒绝后 holder 未被误放")
+
+        rc, out, err = run(root4, "reclaim", tid4, "--as", "workbuddy", "--session", "w9",
+                           "--reason", "授权人裁定失联", "--by", "human", "--confirm", tid4)
+        ok(rc == 0 and "reclaimed" in out, "K4 三件套齐全后成功收回", out + err)
+        with open(os.path.join(root4, ".ai", "state.json"), encoding="utf-8") as f:
+            st4 = json.load(f)
+        ok(st4.get("holder") is None, "K5 全局 holder 已清除", str(st4.get("holder")))
+        log = st4.get("reclaims") or []
+        ok(len(log) == 1 and log[0]["from"]["key"] == "codex@gone"
+           and log[0]["by"] == "human" and log[0]["reason"] == "授权人裁定失联",
+           "K6 审计记下原持有者/裁定人/理由", str(log))
+        ok("codex@gone" not in (st4.get("cursors") or {}), "K7 旧会话游标已清", str(st4.get("cursors")))
+        ok(st4["tasks"][tid4]["status"] == "blocked"
+           and st4["tasks"][tid4]["session"] is None,
+           "K8 任务转 blocked 等接手方 claim", st4["tasks"][tid4]["status"])
+        rc, out, err = run(root4, "claim", tid4, "--as", "workbuddy", "--session", "w9")
+        ok(rc == 0 and "generation=2" in out, "K9 接手方正常 claim 且代次递增", out + err)
+        rc, out, err = run(root4, "check")
+        ok(rc == 0, "K10 收回后 check 一致", out + err)
+    finally:
+        shutil.rmtree(root4, ignore_errors=True)
+
     total = CHECKS[0]
     if FAILS:
         print("✘ %d/%d 条失败：" % (len(FAILS), total))
