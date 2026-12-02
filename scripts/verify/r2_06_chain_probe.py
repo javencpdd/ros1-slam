@@ -570,6 +570,8 @@ def main():
     result['task_complete_pose'] = complete_pose
     result['moved_during_task_m'] = _dist(accepted_pose, complete_pose)
     result['drift_after_complete_m'] = _dist(complete_pose, last_pose)
+    # 完成位姿到目标的直线距离：验收判 0.25 m 时直接引用本字段，避免复核方各自复算。
+    result['err_to_goal_m'] = _dist(complete_pose, goal)
     if first_pose and last_pose:
         result['moved_m'] = round(math.sqrt(
             (last_pose['x'] - first_pose['x']) ** 2 +
@@ -580,25 +582,36 @@ def main():
         result['moved_m'] = None
     text = json.dumps(result, ensure_ascii=False, sort_keys=True)
     if args.out:
+        # ★哈希必须对"落盘字节"算★：写文件是 text+\n，早先只对 text 算，
+        # 导致 sha256sum run.json 与 summary.source_run_sha256 永远对不上（L1R-1）。
+        payload = text + '\n'
         with open(args.out, 'w', encoding='utf-8') as handle:
-            handle.write(text + '\n')
+            handle.write(payload)
         # ★短小派生件★：run.json 含完整 timeline（数百 KB 单行），独立复核工具
-        # 往往读不动；summary.json 只留判决所需读数并绑定 run.json 的 sha256。
+        # 往往读不动；summary.json 只留判决所需读数并绑定 run.json 的文件字节 sha256。
         summary = {k: result.get(k) for k in
                    ('label', 'goal', 'ready', 'moved_m', 'moved_during_task_m',
-                    'drift_after_complete_m', 'start_pose', 'end_pose',
+                    'drift_after_complete_m', 'err_to_goal_m', 'start_pose', 'end_pose',
                     'task_accepted_pose', 'task_complete_pose',
                     'task_accepted_at_s', 'task_complete_at_s', 'permit_granted_at_s',
                     'permit_stopped_at_s', 'post_complete_stop_seq', 'post_complete_stop_at_s',
                     'local_reason', 'local_latched', 'final_cmd', 'final_safety',
                     'final_stop_status', 'peak', 'nonzero_frames', 'events')}
         summary['source_run_json'] = os.path.basename(args.out)
-        summary['source_run_sha256'] = hashlib.sha256(text.encode('utf-8')).hexdigest()
+        summary['source_run_sha256'] = hashlib.sha256(payload.encode('utf-8')).hexdigest()
+        summary['source_run_sha256_scope'] = 'file_bytes'
         summary['counts'] = result.get('counts')
         summary['bt_outcome'] = result.get('bt_outcome')
         summary_path = os.path.join(os.path.dirname(args.out) or '.', 'summary.json')
         with open(summary_path, 'w', encoding='utf-8') as handle:
             json.dump(summary, handle, ensure_ascii=False, sort_keys=True, indent=1)
+        # 自检：回读落盘文件重算，口径再漂移就明确失败而不是写一份对不上的清单。
+        with open(args.out, 'rb') as handle:
+            actual = hashlib.sha256(handle.read()).hexdigest()
+        if actual != summary['source_run_sha256']:
+            sys.stderr.write('E_PROBE_HASH_SELFCHECK: summary=%s actual=%s\n'
+                             % (summary['source_run_sha256'], actual))
+            sys.exit(5)
     sys.stdout.write(text + '\n')
 
 

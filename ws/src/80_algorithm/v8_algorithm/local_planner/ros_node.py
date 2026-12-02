@@ -97,7 +97,8 @@ def accept_goal(shared, message, meta=None):
                       stop_latched=False, stop_reason=None, last_error='ok',
                       cancel_requested=False, cancel_seq=0, cancel_reason=None,
                       mission_id=m, path_revision=r, waypoint_index=w, exec_gen=g,
-                      reference_type=reference_type, task_complete=False, task_complete_at=0.0)
+                      reference_type=reference_type, task_complete=False, task_complete_at=0.0,
+                  last_underlying_reason=None)
         return True
 
     """legacy（无 meta）：沿用 header.seq 语义"""
@@ -127,7 +128,8 @@ def accept_goal(shared, message, meta=None):
     shared.update(goal=(p.x, p.y, p.z), generation=shared['generation'] + 1, result=None,
                   stop_latched=False, stop_reason=None, last_error='ok',
                   cancel_requested=False, cancel_seq=0, cancel_reason=None,
-                  reference_type='path', task_complete=False, task_complete_at=0.0)
+                  reference_type='path', task_complete=False, task_complete_at=0.0,
+                  last_underlying_reason=None)
     return True
 
 def accept_task_json(shared, payload, require_task_meta=True):
@@ -181,7 +183,8 @@ def accept_goal_meta(shared, pose, meta, reference_type='path'):
                   stop_latched=False, stop_reason=None, last_error='ok',
                   cancel_requested=False, cancel_seq=0, cancel_reason=None,
                   mission_id=m, path_revision=r, waypoint_index=w, exec_gen=g,
-                  reference_type=reference_type, task_complete=False, task_complete_at=0.0)
+                  reference_type=reference_type, task_complete=False, task_complete_at=0.0,
+                  last_underlying_reason=None)
     return True
 
 
