@@ -279,6 +279,15 @@
 - `v2_run2.stdout.txt`：`"ok": true`、`sha256=f0cfe4a9…`、`points=72762`
 - 两次独立运行输出一致，sha 断言有原始日志支撑（此前只有 NOTES 文字）。
 
+## 10.18 真实消费者：map_node 读取多层地图（`consumer_multilayer.txt`）
+
+- 启动：`roscore -p 11313` + `map_node.py _map_json:=nist_mapped_v1.json _query_points:=[[0,-1,0.12],[0,-1,0.52],[3,2,0.05]]`
+- 调用真实 Trigger 服务 `/v8_support_map/query`：`success: True`
+- 返回 `map_id=nist_mapped`、`map_version=1`、`content_digest=0c8ab815…`
+- 6 层全部返回（z=-1e-06/0.1163/0.2167/0.3194/0.4191/0.5133，净空 0.116/0.100/0.103/0.0997/0.0942/None）
+- `state=unknown`（无 evidence）：未观测不冒充自由；`surface_id=null`（query 的 z 非精确层高，不猜）
+- 斜坡地图消费者：ramp 场景未生成 support map（`m2_mapping` 未落 PCD），仍为缺口；斜坡的现有真实消费是 `terrain_tf_ab_probe`（TF/点云/逐帧 z）。
+
 ## 11. 回归
 
 | 套件 | 结果 |
