@@ -959,8 +959,9 @@ def main():
     _path_z = rospy.get_param('~path_z', None)
     state.path_z = None if _path_z is None else float(_path_z)
     # 显式模式优先于"有没有 path_z"：none 表示即使配了 path_z 也不许平面化。
-    state.path_z_mode = str(rospy.get_param('~path_z_mode', '',
-                                            )).strip() or ('fixed' if state.path_z is not None else 'none')
+    # ★默认必须是 none★：只有在装配显式写 fixed 时才允许平面化，
+    # 否则他处一配 path_z 数值就会静默回到平面化（R3-01 L1 指出的风险）。
+    state.path_z_mode = str(rospy.get_param('~path_z_mode', 'none')).strip() or 'none'
     state.goal_layer_tol_m = float(rospy.get_param('~goal_layer_tol_m', 0.10))
     if state.path_z_mode == 'none':
         state.path_z = None

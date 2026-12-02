@@ -224,18 +224,21 @@ def main():
     for pcd in pcds:
         points.extend(read_ascii_pcd(pcd))
     bounds = (args.x_min, args.x_max, args.y_min, args.y_max, args.z_min, args.z_max)
-    digest = hashlib.sha256('|'.join(
-        hashlib.sha256(pcd.read_bytes()).hexdigest() for pcd in pcds).encode()).hexdigest()
+    # ★source 必须记录全部输入★：只写第一份 PCD 会让"多位置融合"不可追溯。
+    per_pcd = [(pcd.name, hashlib.sha256(pcd.read_bytes()).hexdigest()) for pcd in pcds]
+    digest = hashlib.sha256('|'.join(sha for _name, sha in per_pcd).encode()).hexdigest()
     if args.mode == 'band':
+        uri = 'pcd+%s?mode=band;band=%.3f;sources=%s' % (
+            '+'.join(name for name, _sha in per_pcd), args.band_m,
+            ','.join('%s@%s' % (name, sha[:12]) for name, sha in per_pcd))
         value = build_band(points, args.map_id, args.version, args.resolution,
-                           args.band_m, bounds, args.min_cells,
-                           'pcd://%s?mode=band;band=%.3f' % (pcd.name, args.band_m),
-                           digest)
+                           args.band_m, bounds, args.min_cells, uri, digest)
     else:
+        uri = 'pcd+%s?mode=layer;layers=%.3f;sources=%s' % (
+            '+'.join(name for name, _sha in per_pcd), args.layer_m,
+            ','.join('%s@%s' % (name, sha[:12]) for name, sha in per_pcd))
         value = build(points, args.map_id, args.version, args.resolution, args.layer_m,
-                      bounds, args.min_cells, args.max_slope_deg,
-                      'pcd://%s?mode=layer;layers=%.3f' % (pcd.name, args.layer_m),
-                      digest)
+                      bounds, args.min_cells, args.max_slope_deg, uri, digest)
     import navigation_interfaces.validator as contract
     contract.validate('map', value)
     text = json.dumps(value, ensure_ascii=False, sort_keys=True)

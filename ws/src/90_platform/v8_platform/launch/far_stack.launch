@@ -98,6 +98,9 @@
     <param name="status_topic" value="$(arg status_topic)"/>
     <param name="cancel_topic" value="$(arg cancel_topic)"/>
     <param name="path_z" value="$(arg path_z)" if="$(eval arg('path_z') != 'none')"/>
+    <!-- ★显式声明模式★：不再依赖"配了 path_z 就自动 fixed"的推断。
+         none=保留真实 z（默认，R3-01 退出平面化）；fixed=显式回到旧行为。 -->
+    <param name="path_z_mode" value="$(eval 'none' if arg('path_z') == 'none' else 'fixed')"/>
     <param name="lookahead_m" value="$(arg lookahead_m)"/>
     <param name="arrival_topic" value="$(arg arrival_topic)"/>
     <param name="arrival_r_xy" value="$(arg arrival_r_xy)"/>
