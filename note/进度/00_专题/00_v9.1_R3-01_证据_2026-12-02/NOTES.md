@@ -189,3 +189,12 @@
 | 未来戳观测被忽略（路径与基线一致） | True | True |
 
 `exit_code=0`（两插件）。**边界**：这是"2D 宿主的 Costmap 动态层语义"验证，不等于感知侧 TTL 与真机观测；后者由 R3-03 的 `active_obstacles` 与 R3-02 承接。
+
+## 13. 九轮 L1 FAIL 与整改状态（2026-12-03）
+
+| 阻断 | 事实 | 状态 |
+|---|---|---|
+| B2 服务原件空壳 | `support_service_ramp.txt` 原只有 header；已重取 `/support_route_status`（`ok:true`、`map_id=ramp_scan10`、`map_version=2`、`length=6.997`、`expansions=1157`、segments b05…） | **已补**（`support_service_ramp.txt`） |
+| B1 动态时效无鉴别力 | 注入点 (2.3,0.7) 与探针 `occupied_goal` 负控点重合，路径判据恒真；且无动态层基线路径完全一致 | **未整改**，下轮：注入点改到活动路径（如 (1.6,2.6)），断言"相对基线改变/绕开"，并把时效单列 |
+
+其余非阻断：composer 19 OK 无运行日志（需补跑入库）、§5 "PCD 不入库"与实存 4.78 MB 矛盾、§10 `reached` 表述应改为"到达误差 0.045 m，0.54 m 是发目标时距离"。
