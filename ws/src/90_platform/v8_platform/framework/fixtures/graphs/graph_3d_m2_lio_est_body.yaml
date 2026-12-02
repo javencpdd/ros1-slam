@@ -140,9 +140,8 @@ instances:
     namespace: /v8/3d/local
     config: ../configs/local_native_app_mapped_m2.yaml
     params:
-      # 规划起点用定位适配层已投影的 pose_plan（z 已落到支撑面）；
-      # 原始 /v8/local/pose 的 z 是机体高度，换仿真/姿态后会对不上地面。
-      pose_topic: /v8/local/pose_plan
+      # 不要用 pose_plan 当必需输入：它按投影成功才发，局部会 E_LOCAL_NOT_READY。
+      # z 语义差异应在支撑关联处处理，不能让位姿通道断流。
       cancel_topic: /v8/local/cancel
       cancel_ack_topic: /v8/local/cancel_ack
       # 任务身份校验：goal 的 header.seq 携带上游代次，只有严格更新的代次才能接管。
