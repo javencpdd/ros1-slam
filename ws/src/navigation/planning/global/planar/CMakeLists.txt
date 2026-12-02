@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(navigation_global_planar)
 
-find_package(catkin REQUIRED COMPONENTS costmap_2d geometry_msgs nav_core nav_msgs pluginlib roscpp tf2_ros)
+find_package(catkin REQUIRED COMPONENTS costmap_2d geometry_msgs nav_core nav_msgs pluginlib roscpp tf2_ros xmlrpcpp)
 catkin_package()
 
 add_executable(planar_planner_node src/planar_planner_node.cpp)

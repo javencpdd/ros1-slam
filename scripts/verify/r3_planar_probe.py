@@ -5,13 +5,16 @@ import argparse
 import json
 import math
 import os
+import signal
 import subprocess
 import time
 
+from dynamic_reconfigure.client import Client
 from geometry_msgs.msg import PoseStamped, TransformStamped
 from nav_msgs.msg import OccupancyGrid
 from nav_msgs.srv import GetPlan
 import rospy
+import rosservice
 import tf2_ros
 
 FRAME = 'r3_map'
@@ -73,7 +76,7 @@ def probe(binary, name, plugin, map_pub):
         'plugins': [{'name': 'static', 'type': 'costmap_2d::StaticLayer'},
                     {'name': 'inflation', 'type': 'costmap_2d::InflationLayer'}],
         'static': {'map_topic': MAP_TOPIC, 'first_map_only': False},
-        'inflation': {'inflation_radius': 0.10, 'cost_scaling_factor': 10.0},
+        'inflation': {'inflation_radius': 0.30, 'cost_scaling_factor': 5.0},
     })
     map_pub.publish(grid())
     start, goal = pose(0.7, 0.7), pose(3.9, 0.7)
@@ -82,30 +85,49 @@ def probe(binary, name, plugin, map_pub):
         service = namespace + '/make_plan'
         rospy.wait_for_service(service, timeout=10)
         make_plan = rospy.ServiceProxy(service, GetPlan)
+        services = rosservice.get_service_list()
+        assert namespace + '/planner/make_plan' not in services
+        assert namespace + '/global_costmap/set_parameters' not in services
         plan = wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
         points = coordinates(plan)
         assert plan.header.frame_id == FRAME
         assert len(points) > 2 and max(p[1] for p in points) > 2.1
+        assert math.dist(points[0], [0.7, 0.7, 0.0]) < 1e-6
         assert math.dist(points[-1], [3.9, 0.7, 0.0]) < 1e-6
         for invalid in (pose(3.9, 0.7, 0.4), pose(3.9, 0.7, frame='foreign'),
                         pose(2.3, 0.7), pose(0.7, 3.7)):
             assert not make_plan(start, invalid, 0.0).plan.poses
         assert not make_plan(start, goal, 0.1).plan.poses
+        negatives = ['nonplanar', 'wrong_frame', 'occupied_goal', 'unknown_goal',
+                     'unsupported_tolerance', 'static_map_replaced_closed']
+        if plugin == 'navfn/NavfnROS':
+            inflation = Client(namespace + '/global_costmap/inflation', timeout=3)
+            try:
+                inflation.update_configuration({'inflation_radius': 0.10, 'cost_scaling_factor': 10.0})
+                wait_for_reply(make_plan, start, goal, process, lambda item: not item.poses)
+                inflation.update_configuration({'inflation_radius': 0.30, 'cost_scaling_factor': 5.0})
+                wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
+                negatives.append('underinflated_navfn_footprint_blocked')
+            finally:
+                inflation.close()
         map_pub.publish(grid(closed=True))
         wait_for_reply(make_plan, start, goal, process, lambda item: not item.poses)
         map_pub.publish(grid())
         restored = wait_for_reply(make_plan, start, goal, process, lambda item: bool(item.poses))
-        return {'plugin': plugin, 'service': service, 'frame': plan.header.frame_id,
-                'path': points, 'reopened_path': coordinates(restored),
-                'negatives': ['nonplanar', 'wrong_frame', 'occupied_goal', 'unknown_goal',
-                              'unsupported_tolerance', 'static_map_replaced_closed']}
+        result = {'plugin': plugin, 'service': service, 'frame': plan.header.frame_id,
+                  'path': points, 'reopened_path': coordinates(restored), 'negatives': negatives}
     finally:
-        process.terminate()
+        if process.poll() is None:
+            process.send_signal(signal.SIGINT)
         try:
-            process.wait(timeout=5)
+            rc = process.wait(timeout=5)
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait()
+            raise
+    assert rc == 0 and service not in rosservice.get_service_list(), (rc, service)
+    result['exit_code'] = rc
+    return result
 
 
 def main():
