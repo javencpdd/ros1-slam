@@ -54,7 +54,7 @@
 
 ## 5. 证据自检
 
-- `SHA256SUMS.txt`：本目录 6 个文件（不含自身）。
+- `SHA256SUMS.txt`：本目录文件清单（不含自身与 `HASHES.tsv`；以文件实际条数为准）。
 - 顶层 `HASHES.tsv`：登记代码、`registry.json`、本目录文件。
 - 自检命令：`python3 scripts/verify/evidence_hash_check.py --root . --manifest <HASHES> <证据目录>`，要求 `bad 0`。
 
@@ -76,7 +76,7 @@
 | 无派生视图与来源追溯 | `derive_view('2d'/'3d'/'layered')`，绑定 `source_digest` 与 `view_digest`；未知 kind → `E_MAPSERVICE_VIEW` |
 | delta 不记录基础/目标版本 | `applied_deltas` 记 `{digest, base_version, target_version}`；快照兼容旧字符串格式；重放幂等、冲突拒绝 |
 
-## 8. S4 公共地形切片（`test_terrain_s4.py` 6 例）
+## 8. S4 公共地形切片（`test_terrain_s4.py` 7 例）
 
 - 同 XY 多层：`HeightColumn` 保留 `0.0/0.6` 两层，`clearance(0)=0.6`。
 - 未知不自由：`EvidenceGrid.state` 无证据即 `unknown`。
@@ -175,7 +175,7 @@
 
 ⇒ 0.1 m 外参偏移会被现有判据判出，退出码随 verdict。
 
-**同 XY 异层**（`same_xy_query.json`，真实两层资产 `two_level_boxes` v2 + `MapService`）：
+**同 XY 异层**（`same_xy_query.json`，**契约夹具** `two_level_boxes` v2 + `MapService`，非采集资产；生成器 `scripts/verify/same_xy_query_probe.py`）：
 
 - `clearance_profile(3.0,2.0)` = `[[0.0, 0.6], [0.6, null]]`（ground 净空 0.6 m，mezz 开顶）。
 - `point_z=0.05` → `selected layer@0`；`point_z=0.62` → `selected layer@0.6`。
@@ -190,8 +190,12 @@
 | framework 全量 | **493 OK**，rc=0（`framework_full.txt`） |
 | terrain_tf_ab_probe | **PASS**，rc=0（`terrain_tf_ab_probe.txt`） |
 
-## 12. R3-03 仍未闭合（不得 done）
+## 12. R3-03 闭合状态
 
-1. S6 尚未做：独立建图质量/覆盖、错外参/断流负控、感知地形/障碍/未知区的真实运行；现有 S3/S4/S5 为纯层与合成夹具，未接真实消费者。
-2. `v8_m1_hdl` 仍 `E_MAP_SHA`，未重新生成/入库。
-3. 正式 L1 未送审；按出口未满足，不送 FAIL 轮次以外的收口。
+已做：独立建图复现与覆盖率、错外参（注入）/断流/错误源负控、感知点云→障碍真实运行（7.8 Hz、带地图身份）、同 XY 契约夹具查询、S3/S4/S5 纯层正反控。
+
+未闭合：
+1. 真实机器人/采集多层地图上的同 XY 运行（当前只有契约夹具）。
+2. `v8_m1_hdl` 仍 `E_MAP_SHA`（来源与参数可恢复，cells 与当前生成器不一致，不刷新）。
+3. 正式 L1 首轮 PASS（有条件，4 项记录整改已修），待复审。
+4. S4 的未知区/斜坡逐帧 z 仅有单测层，未接真实消费者。

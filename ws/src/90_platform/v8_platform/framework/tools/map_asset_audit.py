@@ -7,7 +7,9 @@
   E_MAP_SHA         实际 sha256 与 registry 登记不符
   E_MAP_ID_VERSION  文件内 map_id/map_version 与条目不符
   E_MAP_FRAME       文件缺 frame 或 frame != map
-  E_MAP_UNTRACKED   资产未被 git 跟踪（克隆后缺失，不能作为可复现资产）
+  W_MAP_LOCAL_ONLY  资产未被 git 跟踪（本机数据；不算错误，但不可跨机复现）
+  W_MAP_SOURCE_NO_FRAME / W_MAP_SOURCE_PARTIAL  来源缺坐标声明/生成参数
+  W_MAP_NO_CELLS    surface 无真实格集（bbox 冒充支撑）
 
 有不一致时退出码 1；只读，不写任何文件。
 """
