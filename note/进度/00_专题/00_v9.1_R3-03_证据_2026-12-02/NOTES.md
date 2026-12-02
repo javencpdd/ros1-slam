@@ -182,6 +182,44 @@
 - `query(3,2,0.0)` 返回 `ground`，`layers` 含两层（同 XY 不丢层）。
 - 说明：`query(x,y,z)` 的 `surface_at` 是精确层高匹配，近似 z 应用 `clearance_profile` + `support_diagnosis`（文档语义，非缺陷）。
 
+## 10.10 `v8_m1_hdl` 处置：v2 候选登记（v1 缺陷保留）
+
+| 身份 | v1（保留） | v2（新登记） |
+|---|---|---|
+| 文件 | `data/maps/generated/v8_m1_hdl_v1.json`（未入库） | `data/maps/generated/v8_m1_hdl_v2.json`（已入库） |
+| registry | `a490d11a…`（E_MAP_SHA） | `f0cfe4a9…`（OK） |
+| 文件内 source | `b9bad7cd…`（mapped_m1.pcd） | 同 PCD + `frame=...;src=explicit_identity` |
+| cells / 覆盖率 | 5852 / 0.4055 | 5543 / 0.3841 |
+
+- 生成器：当前 HEAD `2f5d640e`；参数 `voxel=0.030&horizontal=0.80&obstacles=surfaces&z_align=1`；`points=72762`。
+- 两次独立生成 sha 完全一致（`f0cfe4a9…`），可重复。
+- 契约 `map` 校验通过；`map_registry.get_map('v8_m1_hdl', 2)` 加载成功（sha 匹配、frame=map）。
+- v1 仍保留 `E_MAP_SHA`、不刷新、不标通过；v2 是**新版本**，不抵消 v1 缺陷。
+- 消费者迁移：本轮只验证“生产加载路径可读 v2”；EST/P4/FAR 默认仍用 v1 app，切换需随 R3-01 全局规划接入统一验证，不在本包静默替换 R2 证据基线。
+
+## 10.11 真实采集多层地图（`nist_mapped` v1）
+
+- 数据：`data/maps/mapped_nist.pcd`（NIST 场景传感器采集，322436 点）→ `map_from_pcd`（当前生成器）。
+- 产物：**6 个支撑面**，z = -1e-06 / 0.1163 / 0.2167 / 0.3194 / 0.4191 / 0.5133（地面 + 5 级台阶），XY 全部重叠。
+- 覆盖率：`cell_area` 30.5 m² / 足迹 335+ m²；6 层均有真实 cells。
+- `multi_layer_nist.json`：`clearance_profile(0,-1)` 六层齐全（净空 0.116/0.100/0.103/0.0997/0.0942/None）。
+- 关联：`point_z=0.12 → selected m1`、`point_z=0.52 → selected m5`；`point_z=0.2 → above_only m2`、`point_z=0.6 → out_of_window`（容差 0.05，不猜）。
+- 契约校验通过；registry 登记 `nist_mapped` v1（sha `6fbaf6b3…`），文件已入库。
+- 声明：这是**仿真传感器采集**（Gazebo LiDAR 录制 PCD），不是真机；未使用 GT 构造地图。
+
+## 10.12 运行中途断流（`stream_break.txt` / `stream_break_fixed.txt`）
+
+**第一次实测（修复前）**：正常运行 7.0 Hz 后 `pkill -f gzserver`（误伤自身 shell，用 `pkill -x gzserver` 重试）：
+
+- `/rslidar_points` 与 `/v8/local/obstacles` 均 `no new messages`；
+- **但 `/v8/3d/perception/status` 仍为旧 `state=ok`**（latch），未转 blind。
+
+**根因**：`_gate` 的 `silent = now - last_cloud_wall` 两侧分别是 `rospy.get_time()`（仿真时钟）与 `last_cloud_wall`；断流后 `/clock` 冻结，silent 不再增长，blind 永不触发。`on_cloud` 记录的 `last_cloud_wall` 也来自 `rospy.get_time()`。
+
+**修复**：`last_cloud_wall` 与 `_gate` 的静默判定统一改用 `time.monotonic()`（壁钟），不随 `/clock` 冻结。
+
+**复验状态**：修复后重启图的复验中，`/v8/3d/local/local` 报 `no_pose`（loc 节点未在 12 节点中），且 bt 有 `zmq Address already in use`；本轮未取得修复后的 blind 状态读数，**不作为已闭合**。已知第一轮“数据真的断了”（两话题均无消息）成立；状态面 blind 仍未验证。
+
 ## 11. 回归
 
 | 套件 | 结果 |

@@ -172,7 +172,9 @@ class DynamicObstaclesNode(object):
         if self.blind_timeout_s > 0:
             if self.last_cloud_wall is None:
                 return False, {'state': 'blind', 'silent_s': 0.0}
-            silent = now - self.last_cloud_wall
+            # ★时钟域必须一致★：last_cloud_wall 是壁钟；断流后 /clock 冻结，
+            # 用仿真时间 now 相减会得到负值/常量，blind 永不触发（R3-03 实跑暴露）。
+            silent = time.monotonic() - self.last_cloud_wall
             if silent > self.blind_timeout_s:
                 return False, {'state': 'blind', 'silent_s': round(silent, 2)}
         if self.cloud_stamp is not None and self.cloud_stamp == self.processed_stamp:
@@ -186,7 +188,8 @@ class DynamicObstaclesNode(object):
     def on_cloud(self, msg):
         self.cloud = msg
         self.cloud_stamp = msg.header.stamp.to_sec() or rospy.get_time()
-        self.last_cloud_wall = rospy.get_time()
+        # 壁钟（不是 /clock）：断流时仿真时钟会冻结，壁钟才是"多久没收到云"的真依据。
+        self.last_cloud_wall = time.monotonic()
 
     def on_pose(self, msg):
         self.pose = (msg.pose.position.x, msg.pose.position.y, msg.pose.position.z)

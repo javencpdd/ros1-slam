@@ -1,0 +1,97 @@
+{
+ "asset_kind": "pcd://mapped_nist.pcd",
+ "clearance_profile": [
+  [
+   -1e-06,
+   0.116309
+  ],
+  [
+   0.116308,
+   0.100356
+  ],
+  [
+   0.216664,
+   0.10272899999999999
+  ],
+  [
+   0.319393,
+   0.09968500000000002
+  ],
+  [
+   0.419078,
+   0.09423900000000002
+  ],
+  [
+   0.513317,
+   null
+  ]
+ ],
+ "layers": [
+  {
+   "clearance_m": 0.116309,
+   "surface_id": "m0",
+   "traversability": "supported",
+   "z": -1e-06
+  },
+  {
+   "clearance_m": 0.100356,
+   "surface_id": "m1",
+   "traversability": "supported",
+   "z": 0.116308
+  },
+  {
+   "clearance_m": 0.10272899999999999,
+   "surface_id": "m2",
+   "traversability": "supported",
+   "z": 0.216664
+  },
+  {
+   "clearance_m": 0.09968500000000002,
+   "surface_id": "m3",
+   "traversability": "supported",
+   "z": 0.319393
+  },
+  {
+   "clearance_m": 0.09423900000000002,
+   "surface_id": "m4",
+   "traversability": "supported",
+   "z": 0.419078
+  },
+  {
+   "clearance_m": null,
+   "surface_id": "m5",
+   "traversability": "supported",
+   "z": 0.513317
+  }
+ ],
+ "map": {
+  "content_digest": "808e5df55b612f6774c8850e67c5cb03ebebe2f05043874538d93765977fabf3",
+  "frame": "map",
+  "map_id": "nist_mapped",
+  "map_version": 1,
+  "source_sha256": "8537cd2f6a03e0a0f6096239b8db9f9d7a04d61b5e70a26c30cfb4017aaef82f"
+ },
+ "queries": [
+  {
+   "diagnosis": {
+    "state": "selected",
+    "surface_id": "m1",
+    "z": 0.116308
+   },
+   "point_z": 0.12
+  },
+  {
+   "diagnosis": {
+    "state": "selected",
+    "surface_id": "m5",
+    "z": 0.513317
+   },
+   "point_z": 0.52
+  }
+ ],
+ "surface_count": 6,
+ "xy": [
+  0.0,
+  -1.0
+ ]
+}
