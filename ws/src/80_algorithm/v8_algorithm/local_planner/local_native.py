@@ -73,6 +73,9 @@ class Config:
     reaction_s: float = 0.10
     brake_decel_mps2: float = 1.0
     dynamic_margin_cap_m: float = 0.30
+    # ★任务到达判据，不是段规划容差★：独立任务进入 0.25 m 必须收口；
+    # goal_tolerance_m 仍只管单段轨迹能否终止，两者不得互相替代。
+    task_arrival_tolerance_m: float = 0.25
 
     def migration_notes(self):
         """历史配置迁移提示（只提示，不自动改值）。

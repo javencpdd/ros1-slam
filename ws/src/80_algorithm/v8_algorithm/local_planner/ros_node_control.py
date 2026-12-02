@@ -188,6 +188,17 @@ class LocalControl:
                 out = dict(velocity=[0., 0., 0.], stop=True, reason='E_LOCAL_INPUT', input_error=str(error))
         else:
             out = dict(velocity=[0., 0., 0.], stop=True, reason=reason or snapshot['last_error'])
+        # ★独立任务终态★：进入任务到达半径即收口，不再追 goal_tolerance 的 8 cm。
+        # 只对 path_revision==0 的原子局部任务生效；路径节点的分段任务仍由段逻辑推进。
+        if (float(getattr(self.config, 'support_assoc_tol_m', 1e-6)) > 1e-6
+                and not out.get('stop') and snapshot.get('goal') is not None
+                and int(snapshot.get('path_revision', 0)) == 0
+                and snapshot.get('pose') is not None):
+            goal, pose_now = snapshot['goal'], snapshot['pose']
+            if math.hypot(pose_now[0] - goal[0], pose_now[1] - goal[1]) <= \
+                    float(getattr(self.config, 'task_arrival_tolerance_m', 0.25)):
+                out = dict(velocity=[0., 0., 0.], stop=True, complete=True,
+                           reason='task_arrived')
         # A pose/clock callback may invalidate the snapshot while tracking runs.
         # Recheck and publish under the SAME lock used by all those callbacks.
         with self.lock:
