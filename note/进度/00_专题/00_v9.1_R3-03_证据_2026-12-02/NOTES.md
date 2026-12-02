@@ -125,6 +125,14 @@
 
 修复：`terrain_tf_ab_probe` 原先 FAIL 仍返回 rc=0，已改为随 verdict 返回 0/1（R3-03 实测暴露）。
 
+## 10.3 感知地形真实运行（`perception_live.txt`）
+
+底座 m2 + `graph_3d_m2_lio_est_body.yaml`：
+
+- `/rslidar_points` 约 10 Hz；`/v8/local/obstacles` 实测 7.8 Hz。
+- 采样到 3 个动态障碍，字段含 `min/max`（z 区间）、`velocity`、`stamp`、`active_from/active_until`、`track_id/age/missed`。
+- 时效字段存在，但**输出未携带地图内容摘要**（`source_digest`）——`support_map.active_obstacles` 要求的"障碍绑定地图身份"尚未接入生产节点，属未闭合项。
+
 ## 11. 回归
 
 | 套件 | 结果 |

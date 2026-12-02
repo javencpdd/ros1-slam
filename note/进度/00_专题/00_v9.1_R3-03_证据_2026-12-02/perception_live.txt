@@ -1,0 +1,26 @@
+== rosnode
+/map_to_lio_world
+/map_to_odom_compat
+/v8/3d/local/local
+/v8/3d/map/map
+/v8/3d/perception/perception
+== cloud
+	min: 0.083s max: 0.116s std dev: 0.01026s window: 13
+no new messages
+== obstacles hz
+	min: 0.099s max: 0.200s std dev: 0.04599s window: 14
+average rate: 7.778
+	min: 0.099s max: 0.200s std dev: 0.04502s window: 15
+== obstacles sample
+data: "[{\"min\":[4.695,0.975,0.346],\"max\":[5.068,1.271,0.658],\"velocity\":[-0.006,0.005,0.0],\"\
+  track_id\":1,\"age\":87,\"missed\":0,\"stamp\":52.737,\"active_from\":51.737,\"\
+  active_until\":53.737},{\"min\":[4.696,4.39,0.264],\"max\":[6.964,4.41,0.978],\"\
+  velocity\":[0.005,0.0,0.0],\"track_id\":2,\"age\":87,\"missed\":0,\"stamp\":52.737,\"\
+  active_from\":51.737,\"active_until\":53.737},{\"min\":[5.635,-0.539,0.267],\"max\"\
+  :[5.836,-0.459,0.742],\"velocity\":[-0.004,-0.001,0.0],\"track_id\":3,\"age\":87,\"\
+  missed\":0,\"stamp\":52.737,\"active_from\":51.737,\"active_until\":53.737}]"
+---
+== perception log
+ * /v8/3d/loc/loc/error_topic: /v8/local/localiz...
+ * /v8/3d/local/local/obstacles_topic: /v8/local/obstacles
+    perception (v8_platform/run_dynamic_obstacles.py)
