@@ -96,8 +96,10 @@ def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
     return out
 
 
-def pose_xyz(pose):
-    """从 PoseStamped 取 xyz 三元组；z 缺失即拒，不用 0 冒充。"""
+def pose_xyz(pose, frame=None):
+    """Read xyz in the advertised planning frame without inferring a transform."""
+    if frame is not None and pose.header.frame_id != frame:
+        raise support_planner.PlannerError('E_PLAN_FRAME', 'expected planning frame %s' % frame)
     point = (float(pose.pose.position.x), float(pose.pose.position.y), float(pose.pose.position.z))
     return point
 
@@ -215,13 +217,11 @@ def main(argv=None):
         take_cancel = cancel_flag['requested']
         cancel_flag['requested'] = False
         try:
-            planned = plan_route({'map': request_map(), 'start': pose_xyz(request.start),
-                                  'goal': pose_xyz(request.goal), 'budget': budget,
-                                  'hint': hint, **policy_args} if hint else
-                                 {'map': request_map(), 'start': pose_xyz(request.start),
-                                  'goal': pose_xyz(request.goal), 'budget': budget,
-                                  **policy_args},
-                                 cancel=(lambda: True) if take_cancel else None)
+            keys = {'map': request_map(), 'start': pose_xyz(request.start, frame),
+                    'goal': pose_xyz(request.goal, frame), 'budget': budget, **policy_args}
+            if hint:
+                keys['hint'] = hint
+            planned = plan_route(keys, cancel=(lambda: True) if take_cancel else None)
         except (ValueError, support_planner.PlannerError) as error:
             info = refusal(error) if hasattr(error, 'code') \
                 else {'ok': False, 'reason': 'E_PLAN_INPUT', 'detail': str(error)}
@@ -249,15 +249,14 @@ def main(argv=None):
         def getpath(goal):
             # SimpleActionServer 的 execute_cb 收到的是 goal 消息本身，不是 handle。
             target = getattr(goal, 'target_pose', None) or goal.goal   # 字段名为 target_pose
-            start = pose_xyz(goal.start_pose) if goal.use_start_pose else tuple(start_xyz)
-            keys = {'map': request_map(), 'start': start,
-                    'goal': pose_xyz(target), 'budget': budget,
-                    **policy_args}
-            if hint:
-                keys['hint'] = hint
             result = GetPathResult()
-            rospy.loginfo('getpath: start=%s target=%s hint=%s', start, pose_xyz(target), hint)
             try:
+                start = pose_xyz(goal.start_pose, frame) if goal.use_start_pose else start_xyz
+                keys = {'map': request_map(), 'start': start,
+                        'goal': pose_xyz(target, frame), 'budget': budget, **policy_args}
+                if hint:
+                    keys['hint'] = hint
+                rospy.loginfo('getpath: start=%s target=%s hint=%s', start, keys['goal'], hint)
                 planned = plan_route(keys)
                 rospy.loginfo('getpath: planned %s points', len(planned['path']))
             except (ValueError, support_planner.PlannerError) as error:

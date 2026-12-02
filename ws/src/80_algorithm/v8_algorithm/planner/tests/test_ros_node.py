@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ros_node
@@ -41,6 +42,14 @@ class RosNodeTests(unittest.TestCase):
         expect = first['surface_id'] if isinstance(first, dict) else first[3]
         self.assertEqual(points[0][3], expect)
         self.assertTrue(all(isinstance(p[2], float) for p in points))
+
+    def test_pose_in_foreign_frame_is_refused(self):
+        message = SimpleNamespace(header=SimpleNamespace(frame_id='odom'),
+                                  pose=SimpleNamespace(position=SimpleNamespace(x=1, y=2, z=0.4)))
+        self.assertEqual(ros_node.pose_xyz(message, 'odom'), (1, 2, 0.4))
+        with self.assertRaises(support_planner.PlannerError) as caught:
+            ros_node.pose_xyz(message, 'map')
+        self.assertEqual(caught.exception.code, 'E_PLAN_FRAME')
 
     def test_unknown_hint_refused(self):
         request = ros_node.to_request(self.path, [0, 0, 0], [2, 0, 0.6], 2000, 'attic')
