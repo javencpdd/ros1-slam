@@ -140,8 +140,10 @@ instances:
     namespace: /v8/3d/local
     config: ../configs/local_native_app_mapped_m2.yaml
     params:
-      # 不要用 pose_plan 当必需输入：它按投影成功才发，局部会 E_LOCAL_NOT_READY。
-      # z 语义差异应在支撑关联处处理，不能让位姿通道断流。
+      # 本实例 pose 端口接 loc.pose_plan（见 edges），语义是**规划接触参考**：
+      # xy 与连续定位同一估计，z 已按 loc 的 T3 契约落到支撑参考。
+      # 连续原始定位 loc.pose 仍供 bt/perception/start_relay 使用，两者不混用。
+      # 41c4ed05 曾注释"回退连续 pose"，但 edge/remap 未改——以实际接线为准。
       cancel_topic: /v8/local/cancel
       cancel_ack_topic: /v8/local/cancel_ack
       # 任务身份校验：goal 的 header.seq 携带上游代次，只有严格更新的代次才能接管。

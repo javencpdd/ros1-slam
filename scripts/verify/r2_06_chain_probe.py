@@ -152,6 +152,8 @@ def main():
                         help='采样窗口结束后继续等待 BT 终态的秒数（0=不等待）')
     parser.add_argument('--wait-ready', action='store_true',
                         help='先等局部 map_version 就绪且非 NOT_READY 再发任务')
+    parser.add_argument('--ready-timeout', type=float, default=40.0,
+                        help='--wait-ready 的独立超时；失败明确落盘并 exit 2，不进入采样')
     parser.add_argument('--renew-permit', action='store_true',
                         help='采样期间持续向 Safety 申请许可（独立局部任务验收用）')
     parser.add_argument('--label', default='r2_06_chain')
@@ -208,6 +210,7 @@ def main():
     def text_row(msg):
         return {'text': msg.data, 't': round(time.monotonic() - started, 3)}
     bind('safety', '/v8/safety/status', String, text_row)
+    bind('safety_stop', '/v8/safety/stop_status', String, text_row)
 
     def status_row(msg):
         payload = json_or_none(msg.data) or {}
@@ -227,7 +230,14 @@ def main():
             'reason': payload.get('reason'),
             'latched': payload.get('latched'),
             'stop': payload.get('stop'),
+            'complete': payload.get('complete'),
             'velocity': payload.get('velocity'),
+            'reference_type': payload.get('reference_type'),
+            'mission_id': payload.get('mission_id'),
+            'plan_ref_source': payload.get('plan_ref_source'),
+            'task_complete': payload.get('task_complete'),
+            # 任务受理/执行身份的证据面：mission/goal/result 来自 local 的 contract 快照。
+            'contract': payload.get('contract'),
         }
     bind('local_status', '/v8/local/status', String, local_status_row)
 
@@ -236,7 +246,10 @@ def main():
         return {'x': round(finite(p.x), 5), 'y': round(finite(p.y), 5),
                 'z': round(finite(p.z), 5),
                 't': round(time.monotonic() - started, 3)}
+    # ★位移读数必须用生产输入通道★：局部规划器消费 loc.pose_plan（规划接触参考），
+    # 探针改看 pose_plan 才与运行期接线一致；连续 pose 单独留作对照观测。
     bind('pose', '/v8/local/pose_plan', PoseStamped, pose_row)
+    bind('pose_raw', '/v8/local/pose', PoseStamped, pose_row)
 
     goal = None
     if args.goal:
@@ -245,35 +258,86 @@ def main():
             parser.error('--goal must be x,y,z')
         goal = {'x': parts[0], 'y': parts[1], 'z': parts[2]}
 
+    ready = {'requested': bool(args.wait_ready), 'ok': None, 'timeout': False,
+             'waited_s': 0.0, 'checks': 0, 'last': None}
     if args.wait_ready:
-        deadline = time.monotonic() + 40.0
+        wait_t0 = time.monotonic()
+        deadline = wait_t0 + float(args.ready_timeout)
         while time.monotonic() < deadline and not rospy.is_shutdown():
             try:
                 state = json.loads(rospy.wait_for_message('/v8/local/status', String, timeout=2).data)
             except rospy.ROSException:
+                ready['checks'] += 1
                 continue
-            # 就绪＝地图已装载且不是“未就绪”态；latch 的定位丢失不算就绪。
+            # 就绪＝地图已装载、未锁存、无失败码、时钟前进、位姿时钟正常。
             clock_ok = False
             try:
                 t1 = rospy.wait_for_message('/clock', Clock, timeout=1).clock.to_sec()
                 time.sleep(0.5)
                 t2 = rospy.wait_for_message('/clock', Clock, timeout=1).clock.to_sec()
-                # 时钟必须单调前进且已越过 0，避免 task 在首帧时钟跳变时发出。
                 clock_ok = 0.0 < t1 < t2
             except rospy.ROSException:
                 clock_ok = False
+            reason = str(state.get('reason') or '')
             pose_clock_ok = bool((state.get('pose_clock') or {}).get('ok'))
-            if state.get('map_version') and not state.get('latched') and \
-                    state.get('reason') != 'E_LOCAL_NOT_READY' and clock_ok and pose_clock_ok:
+            contract = state.get('contract') or {}
+            # 无任务时 `E_LOCAL_NOT_READY` 是正常待命；只有输入/时钟类失败码才算未就绪。
+            bad = reason in ('E_LOCAL_POSE_STALE', 'E_LOCAL_LOCALIZATION', 'E_LOCAL_CLOCK',
+                             'E_LOCAL_OBSTACLES_STALE', 'E_LOCAL_LOCALIZATION_LOST',
+                             'E_LOCAL_POSE_INVALID', 'E_LOCAL_ORIENTATION', 'E_LOCAL_FRAME')
+            ready['checks'] += 1
+            ready['last'] = {'reason': reason, 'map_version': state.get('map_version'),
+                             'latched': state.get('latched'), 'clock_ok': clock_ok,
+                             'pose_clock_ok': pose_clock_ok,
+                             'pose': contract.get('pose'), 'goal': contract.get('goal')}
+            if (state.get('map_version') and not state.get('latched')
+                    and not bad and clock_ok and pose_clock_ok
+                    and contract.get('pose') is not None):
+                ready['ok'] = True
                 break
+        ready['waited_s'] = round(time.monotonic() - wait_t0, 3)
+        if not ready['ok']:
+            ready['timeout'] = True
+            probe.events.append({'t': round(time.monotonic() - started, 3),
+                                 'event': 'ready_timeout', 'value': ready})
+            result = probe.finish(args.label, goal, args.cancel_at, args.stop_at, args)
+            result['ready'] = ready
+            text = json.dumps(result, ensure_ascii=False, sort_keys=True)
+            if args.out:
+                with open(args.out, 'w', encoding='utf-8') as handle:
+                    handle.write(text + '\n')
+            sys.stdout.write(text + '\n')
+            sys.exit(2)
+    else:
+        ready['ok'] = True
+
     gate = RosSafetyGate(timeout_s=4.0) if args.renew_permit else None
+    if gate is not None:
+        # 身份只能取 Safety 权威状态：等首个带 gen 的状态帧，拿不到就不发任务。
+        got_status = gate.wait_for(
+            lambda _state, generation, _text: generation is not None, timeout_s=5.0)
+        probe.events.append({'t': round(time.monotonic() - started, 3),
+                             'event': 'safety_status', 'ok': bool(got_status),
+                             'state': gate.state()[0], 'generation': gate.state()[1]})
     rate = rospy.Rate(max(2.0, args.sample_hz))
     sent_goal = sent_cancel = sent_stop = False
     first_pose = None
     last_pose = None
-    while not rospy.is_shutdown() and (time.monotonic() - started) < args.seconds:
+    accepted_at = None
+    task_mission = None
+    task_done_at = None
+    permit_granted_at = None
+    permit_stopped_at = None
+    not_accepted_logged = False
+    post_stop_seq = None
+    post_stop_at = None
+    last_enable_at = -1e9
+    window_t0 = time.monotonic()
+    # ★采样窗口与就绪等待分离★：seconds 只计正式采样，就绪耗时单列 ready.waited_s。
+    while not rospy.is_shutdown() and (time.monotonic() - window_t0) < args.seconds:
+        elapsed = time.monotonic() - window_t0
         now = time.monotonic() - started
-        if (goal or args.path) and not sent_goal and now >= 1.0:
+        if (goal or args.path) and not sent_goal and elapsed >= 1.0:
             if args.path:
                 path = Path()
                 path.header.frame_id = 'map'
@@ -295,11 +359,37 @@ def main():
             elif args.local_task:
                 # ★局部任务公共入口★：身份与位姿同一条消息，mission_id 为任务身份。
                 # legacy /v8/local/goal 在 require_task_meta 下会被静默忽略（实测 E_LOCAL_NOT_READY）。
+                generation = None
+                if gate is not None:
+                    generation = gate.state()[1]
+                if generation is None:
+                    safety_status = (probe.last.get('safety') or (0, {}))[1]
+                    if isinstance(safety_status, dict):
+                        text = safety_status.get('text', '')
+                        if 'gen=' in text:
+                            try:
+                                generation = int(text.split('gen=', 1)[1].split('|', 1)[0])
+                            except ValueError:
+                                generation = None
+                if generation is None:
+                    # ★不拿 0 冒充真实代次★：拿不到权威代次就不发任务，明确失败退出。
+                    probe.events.append({'t': round(now, 3), 'event': 'identity_missing',
+                                         'detail': 'Safety 未提供 execution_generation；拒绝以 0 冒充'})
+                    result = probe.finish(args.label, goal, args.cancel_at, args.stop_at, args)
+                    result['ready'] = ready
+                    text = json.dumps(result, ensure_ascii=False, sort_keys=True)
+                    if args.out:
+                        with open(args.out, 'w', encoding='utf-8') as handle:
+                            handle.write(text + '\n')
+                    sys.stdout.write(text + '\n')
+                    sys.exit(4)
+                task_mission = max(1, int(args.goal_seq))
                 task = {
-                    'mission_id': max(1, int(args.goal_seq)),
+                    'mission_id': task_mission,
                     'path_revision': 0,
                     'waypoint_index': 0,
-                    'execution_generation': 0,
+                    'execution_generation': int(generation),
+                    'reference_type': 'none',
                     'x': goal['x'], 'y': goal['y'], 'z': goal['z'], 'yaw': 0.0,
                 }
                 local_task_pub.publish(String(data=json.dumps(task, sort_keys=True)))
@@ -347,13 +437,80 @@ def main():
             stop_pub.publish(String(data=json.dumps(stop, sort_keys=True)))
             probe.events.append({'t': round(now, 3), 'event': 'stop', 'value': stop})
             sent_stop = True
+        # ★任务受理与成功终态的证据面★：只认 local 自己发布的 contract/终态，不猜。
+        local_payload = (probe.last.get('local_status') or (0, {}))[1]
+        if isinstance(local_payload, dict):
+            contract = local_payload.get('contract') or {}
+            if (sent_goal and task_mission is not None and accepted_at is None
+                    and int(contract.get('mission') or 0) == task_mission
+                    and contract.get('goal') is not None):
+                accepted_at = round(elapsed, 3)
+                probe.events.append({'t': round(now, 3), 'event': 'task_accepted',
+                                     'mission': task_mission,
+                                     'pose': contract.get('pose'),
+                                     'goal': contract.get('goal')})
+            elif (sent_goal and task_mission is not None and accepted_at is None
+                    and not not_accepted_logged and elapsed >= 8.0):
+                not_accepted_logged = True
+                probe.events.append({'t': round(now, 3), 'event': 'task_not_accepted',
+                                     'mission': task_mission,
+                                     'last_reason': local_payload.get('reason')})
+            if (task_mission is not None and task_done_at is None
+                    and (local_payload.get('task_complete')
+                         or local_payload.get('reason') == 'E_LOCAL_TASK_COMPLETE')):
+                task_done_at = round(elapsed, 3)
+                probe.events.append({'t': round(now, 3), 'event': 'task_complete',
+                                     'mission': task_mission,
+                                     'pose': contract.get('pose'),
+                                     'reason': local_payload.get('reason')})
+                # ★编排者收口★：收到任务完成反馈后发一次公共停止请求，让 Safety 走
+                # 既有停止流程并产出独立 stopped 证据；这是验收编排，不是替代生产生命周期。
+                generation_now = gate.state()[1] if gate is not None else None
+                if generation_now is None:
+                    safety_status = (probe.last.get('safety') or (0, {}))[1]
+                    if isinstance(safety_status, dict):
+                        text = safety_status.get('text', '')
+                        if 'gen=' in text:
+                            try:
+                                generation_now = int(text.split('gen=', 1)[1].split('|', 1)[0])
+                            except ValueError:
+                                generation_now = None
+                post_stop_seq = int(time.time() * 1000)
+                post_stop_at = round(elapsed, 3)
+                stop_pub.publish(String(data=json.dumps({
+                    'type_id': 'v9.stop_request/1', 'schema_version': 1,
+                    'stop_seq': post_stop_seq, 'scope': 'task',
+                    'reason': 'task_complete', 'origin': 'operator',
+                    'execution_generation': generation_now}, sort_keys=True)))
+                probe.events.append({'t': round(now, 3), 'event': 'post_complete_stop',
+                                     'stop_seq': post_stop_seq,
+                                     'generation': generation_now})
         pose = (probe.last.get('pose') or (None, None))[1]
         if isinstance(pose, dict):
             if first_pose is None:
                 first_pose = pose
             last_pose = pose
+        # ★任务完成后停止续期★：否则探针自己会把 Safety 一直续在 ACTIVE，
+        # 成功终态的"撤权→HOLD→/cmd_vel=0"就永远测不出来。
         if gate is not None:
-            gate.request_permit(gate.state()[1])
+            if task_done_at is None:
+                state_now, generation_now, _text = gate.state()
+                if generation_now is not None:
+                    # HOLD 只能被显式 enable 解除（既有 Safety 契约），探针作为编排者发起。
+                    if state_now == 'HOLD' and (elapsed - last_enable_at) > 2.0:
+                        last_enable_at = elapsed
+                        probe.events.append({'t': round(now, 3), 'event': 'safety_enable',
+                                             'result': gate.enable()})
+                    gate.request_permit_async()
+                    if permit_granted_at is None:
+                        state_now, gen_now, _text = gate.state()
+                        if state_now == 'ACTIVE' and gen_now == generation_now:
+                            permit_granted_at = round(elapsed, 3)
+                            probe.events.append({'t': round(now, 3), 'event': 'permit_granted',
+                                                 'generation': gen_now})
+            elif permit_stopped_at is None:
+                permit_stopped_at = round(elapsed, 3)
+                probe.events.append({'t': round(now, 3), 'event': 'permit_renewal_stopped'})
         probe.sample()
         rate.sleep()
 
@@ -372,6 +529,15 @@ def main():
                              'outcome': (final or {}).get('outcome') if isinstance(final, dict) else None})
 
     result = probe.finish(args.label, goal, args.cancel_at, args.stop_at, args)
+    result['ready'] = ready
+    result['task_accepted_at_s'] = accepted_at
+    result['task_complete_at_s'] = task_done_at
+    result['permit_granted_at_s'] = permit_granted_at
+    result['permit_stopped_at_s'] = permit_stopped_at
+    result['post_complete_stop_seq'] = post_stop_seq
+    result['post_complete_stop_at_s'] = post_stop_at
+    stop_row = (probe.last.get('safety_stop') or (0, None))[1]
+    result['final_stop_status'] = stop_row if isinstance(stop_row, dict) else None
     if first_pose and last_pose:
         result['moved_m'] = round(math.sqrt(
             (last_pose['x'] - first_pose['x']) ** 2 +

@@ -15,11 +15,18 @@ import json
 import local_native as native
 from contact_egress import ContactEgress, simulation_contact_egress
 from ros_node_signals import (NON_LATCHING, feedback_at, feedback_uncertainty,
-                              freshness, _local_pose_reason, stop_reason)
+                              freshness, _local_pose_reason, stop_reason, task_arrival)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / '90_platform/v8_platform'))
 from common.pose_safety import (PoseError, PoseFreshness, finite_number, finite_vector,
                                 map_to_body_planar, normalized_quaternion)
+
+# 已在任务到达半径内时，可被成功终态覆盖的非致命停止原因：
+# 支撑/轨迹/世界刷新属"这一段没规划出来"，不能推翻"任务目标已经到达"这一事实；
+# 输入失效类（定位/时钟/障碍/位姿）仍然优先，避免把断流当完成。
+TASK_ARRIVAL_OVERRIDABLE = {'E_LOCAL_SUPPORT', 'E_LOCAL_NO_TRAJECTORY', 'E_LOCAL_EXPIRED',
+                            'E_LOCAL_WORLD_UPDATED', 'hold', 'segment_complete'}
+
 
 def finalize_output(out, orientation, body_enabled):
     """Decide both command streams before either is published."""
@@ -188,17 +195,11 @@ class LocalControl:
                 out = dict(velocity=[0., 0., 0.], stop=True, reason='E_LOCAL_INPUT', input_error=str(error))
         else:
             out = dict(velocity=[0., 0., 0.], stop=True, reason=reason or snapshot['last_error'])
-        # ★独立任务终态★：进入任务到达半径即收口，不再追 goal_tolerance 的 8 cm。
-        # 只对 path_revision==0 的原子局部任务生效；路径节点的分段任务仍由段逻辑推进。
-        if (float(getattr(self.config, 'support_assoc_tol_m', 1e-6)) > 1e-6
-                and not out.get('stop') and snapshot.get('goal') is not None
-                and int(snapshot.get('path_revision', 0)) == 0
-                and snapshot.get('pose') is not None):
-            goal, pose_now = snapshot['goal'], snapshot['pose']
-            if math.hypot(pose_now[0] - goal[0], pose_now[1] - goal[1]) <= \
-                    float(getattr(self.config, 'task_arrival_tolerance_m', 0.25)):
-                out = dict(velocity=[0., 0., 0.], stop=True, complete=True,
-                           reason='task_arrived')
+        # ★独立任务终态★：进入任务到达半径即收口；只认公共契约 reference_type=='none'。
+        arrived = task_arrival(snapshot, self.config)
+        if arrived is not None and (not out.get('stop')
+                                    or out.get('reason') in TASK_ARRIVAL_OVERRIDABLE):
+            out = arrived
         # A pose/clock callback may invalidate the snapshot while tracking runs.
         # Recheck and publish under the SAME lock used by all those callbacks.
         with self.lock:
@@ -277,7 +278,14 @@ class LocalControl:
                           plan_ms=snapshot.get('plan_ms'), detail=snapshot.get('last_error_detail'),
                           map_version=snapshot.get('map_version'), plan_ms_max=snapshot.get('plan_ms_max'),
                           latched=bool(latched), plain_twist_frame='base_link_yaw_plane' if self.twist_pub else None,
-                          capability_domain='experimental_kinematic_carrier' if self.profile is None else 'validated_robot_profile')
+                          capability_domain='experimental_kinematic_carrier' if self.profile is None else 'validated_robot_profile',
+                          reference_type=snapshot.get('reference_type'),
+                          mission_id=snapshot.get('mission_id'),
+                          plan_ref_source=snapshot.get('plan_ref_source'),
+                          task_complete=bool(snapshot.get('task_complete')),
+                          pose_plan_age_s=(round(latest_wall - snapshot['pose_plan_at'], 3)
+                                           if finite_number(snapshot.get('pose_plan_at'))
+                                           and snapshot.get('pose_plan_at', -1e100) > -1e99 else None))
             status['cancel'] = {'requested': bool(snapshot.get('cancel_requested')),
                                 'seq': snapshot.get('cancel_seq'),
                                 'reason': snapshot.get('cancel_reason')}
@@ -302,7 +310,10 @@ class LocalControl:
                     'pose_detail': snapshot.get('pose_detail'),
                     'pose': snapshot.get('pose'),
                     'goal': snapshot.get('goal'),
-                    'mission': snapshot.get('mission') or snapshot.get('goal_mission'),
+                    # ★身份字段名是 mission_id★（此前误取 mission/goal_mission，
+                    # 导致验收探针永远读不到"任务已被受理"的证据）。
+                    'mission': snapshot.get('mission_id') or snapshot.get('mission')
+                                or snapshot.get('goal_mission'),
                     'revision': snapshot.get('revision') or snapshot.get('path_revision'),
                     'waypoint': snapshot.get('waypoint') or snapshot.get('waypoint_index'),
                     'revoked_mission': snapshot.get('revoked_mission'),
@@ -336,9 +347,20 @@ class LocalControl:
             self.status_pub.publish(self.messages[2](data=json.dumps(status)))
             if out.get('complete') or out['reason'].startswith('E_LOCAL_'):
                 if self.shared['result'] is snapshot['result']:
-                    terminal = self.shared['stop_latched'] or (latched and snapshot['result_at'] > 0)
-                    terminal_reason = (self.shared['stop_reason'] if self.shared['stop_latched']
-                                       else out['reason'])
-                    self.shared.update(result=None, last_error=out['reason'], stop_latched=terminal,
-                                       stop_reason=terminal_reason if terminal else None)
+                    if out['reason'] == 'task_arrived':
+                        # ★成功终态★：清执行结果并锁停。goal 保留使同一任务的重放被去重，
+                        # 撤销线抬高使旧 mission 不能复活；新任务经 accept_goal_meta 显式解锁。
+                        mission = int(self.shared.get('mission_id', 0))
+                        self.shared['revoked_mission'] = max(
+                            int(self.shared.get('revoked_mission', -1)), mission)
+                        self.shared.update(result=None, last_error='E_LOCAL_TASK_COMPLETE',
+                                           stop_latched=True, stop_reason='E_LOCAL_TASK_COMPLETE',
+                                           task_complete=True, task_complete_at=latest_wall,
+                                           plan_ref_source=None)
+                    else:
+                        terminal = self.shared['stop_latched'] or (latched and snapshot['result_at'] > 0)
+                        terminal_reason = (self.shared['stop_reason'] if self.shared['stop_latched']
+                                           else out['reason'])
+                        self.shared.update(result=None, last_error=out['reason'], stop_latched=terminal,
+                                           stop_reason=terminal_reason if terminal else None)
         return out

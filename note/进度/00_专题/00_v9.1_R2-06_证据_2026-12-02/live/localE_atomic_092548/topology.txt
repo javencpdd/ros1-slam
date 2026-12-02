@@ -1,0 +1,96 @@
+== rosnode list
+/faster_lio_online
+/gazebo
+/map_to_lio_world
+/map_to_odom_compat
+/robot_state_publisher
+/rosout
+/safety_core
+/sim_adapter
+/v8/3d/global/global
+/v8/3d/lio_gate/lio_gate
+/v8/3d/loc/loc
+/v8/3d/local/local
+/v8/3d/map/map
+/v8/3d/mux/mux3d
+/v8/3d/path_goal/path_goal
+/v8/3d/perception/perception
+/v8/3d/start_relay/start_relay
+/v8/bt/bt
+/v8/permit_keeper/keeper
+/v8/safety_adapter/candidate
+
+== /cmd_vel
+Type: geometry_msgs/Twist
+
+Publishers: 
+ * /safety_core (http://69aa573b8ab8:36231/)
+
+Subscribers: 
+ * /gazebo (http://69aa573b8ab8:40205/)
+
+
+
+== /v8/local/goal_task
+Type: std_msgs/String
+
+Publishers: 
+ * /v8/3d/path_goal/path_goal (http://69aa573b8ab8:39643/)
+
+Subscribers: 
+ * /v8/3d/local/local (http://69aa573b8ab8:41921/)
+
+
+
+== /v8/local/goal
+Type: geometry_msgs/PoseStamped
+
+Publishers: 
+ * /v8/3d/path_goal/path_goal (http://69aa573b8ab8:39643/)
+
+Subscribers: 
+ * /v8/3d/local/local (http://69aa573b8ab8:41921/)
+
+
+
+== /v8/3d/global/goal
+Type: geometry_msgs/PoseStamped
+
+Publishers: 
+ * /v8/bt/bt (http://69aa573b8ab8:34937/)
+
+Subscribers: 
+ * /v8/3d/global/global (http://69aa573b8ab8:45093/)
+
+
+
+== /v8/bt/goal
+Type: geometry_msgs/PoseStamped
+
+Publishers: None
+
+Subscribers: 
+ * /v8/bt/bt (http://69aa573b8ab8:34937/)
+ * /v8/permit_keeper/keeper (http://69aa573b8ab8:36453/)
+
+
+
+== /v8/bt/status
+Type: std_msgs/String
+
+Publishers: 
+ * /v8/bt/bt (http://69aa573b8ab8:34937/)
+
+Subscribers: 
+ * /v8/permit_keeper/keeper (http://69aa573b8ab8:36453/)
+
+
+
+== bt status
+data: "{\"tree\":\"NavigateWithPlanner\",\"root\":\"RUNNING\",\"event\":\"localization_ok\"\
+  ,\"queue_depth\":0,\"goal_seq\":0,\"current_seq\":0,\"outcome\":\"\",\"outcome_seq\"\
+  :0,\"path_state\":\"running\",\"path_points\":0,\"planner_mode\":\"pose\",\"cancel_requested\"\
+== global path hz
+WARNING: may be using simulated time
+subscribed to [/v8/3d/global/path]
+no new messages

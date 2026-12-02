@@ -369,6 +369,9 @@ class PathGoal(object):
             self.goal_meta_pub.publish(String(data=json.dumps(meta, ensure_ascii=False)))
             # ★原子任务★：身份 + 位姿一条消息（跨话题无保序，配对不可靠）
             task = dict(meta)
+            # ★显式参考类型★：本节点下发的是路径航点，不是无参考的原子任务；
+            # local 只对 reference_type=='none' 启用任务级到达终态。
+            task['reference_type'] = 'path'
             task['x'] = goal.pose.position.x
             task['y'] = goal.pose.position.y
             task['z'] = goal.pose.position.z

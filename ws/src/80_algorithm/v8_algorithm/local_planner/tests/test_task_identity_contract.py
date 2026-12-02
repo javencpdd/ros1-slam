@@ -161,6 +161,37 @@ class TaskIdentity(unittest.TestCase):
         self.assertEqual(sh['goal'], (4.0, 0.0, 0.0))
         self.assertEqual(sh['last_error'], 'ok')
 
+    def test_atomic_task_reference_type_contract(self):
+        """★任务类型来自公共契约 reference_type，不猜 revision/支撑容差★。"""
+        sh = _shared()
+        self.assertTrue(accept_task_json(sh, {'mission_id': 1, 'x': 1.0, 'y': 0.0}))
+        self.assertEqual(sh['reference_type'], 'path')      # 缺省保守：不启用任务终态
+        self.assertTrue(accept_task_json(sh, {'mission_id': 2, 'reference_type': 'none',
+                                              'x': 2.0, 'y': 0.0}))
+        self.assertEqual(sh['reference_type'], 'none')
+        self.assertFalse(accept_task_json(sh, {'mission_id': 3, 'reference_type': 'invented',
+                                               'x': 3.0, 'y': 0.0}))
+        self.assertEqual(sh['last_error'], 'E_LOCAL_TASK_MALFORMED')
+        self.assertEqual(sh['goal'], (2.0, 0.0, 0.0))       # 非法消息不得改目标
+
+    def test_new_mission_clears_completion_latch_old_replay_cannot(self):
+        sh = _shared()
+        self.assertTrue(accept_task_json(sh, {'mission_id': 2, 'reference_type': 'none',
+                                              'x': 1.0, 'y': 0.0}))
+        sh.update(stop_latched=True, stop_reason='E_LOCAL_TASK_COMPLETE',
+                  task_complete=True, task_complete_at=3.0, revoked_mission=2)
+        # 旧 mission 重放（即使 revision 更高）不得复活
+        self.assertFalse(accept_task_json(sh, {'mission_id': 2, 'path_revision': 5,
+                                               'reference_type': 'none',
+                                               'x': 1.0, 'y': 0.0}))
+        self.assertEqual(sh['last_error'], 'E_LOCAL_TASK_REVOKED')
+        self.assertTrue(sh['stop_latched'])
+        # 新 mission 才能解除终态
+        self.assertTrue(accept_task_json(sh, {'mission_id': 3, 'reference_type': 'none',
+                                              'x': 2.0, 'y': 0.0}))
+        self.assertFalse(sh['stop_latched'])
+        self.assertFalse(sh['task_complete'])
+
 
 if __name__ == '__main__':
     unittest.main()

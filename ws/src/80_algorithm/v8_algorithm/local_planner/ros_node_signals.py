@@ -86,6 +86,24 @@ def stop_reason(fresh, latched, latched_reason, result, result_at, wall_now,
         return 'E_LOCAL_WALL_EXPIRED'
     return None
 
+def task_arrival(snapshot, config):
+    """独立任务的成功终态判决；不是段规划容差。
+
+    只认公共契约 `reference_type=='none'`：路径/流/轨迹任务由各自段逻辑推进，
+    不得靠 `path_revision==0` 或支撑关联容差来猜任务类型。
+    返回 None 表示不适用；返回的 out 必须再经控制层确认未处于停止态才生效。
+    """
+    if snapshot.get('reference_type') != 'none':
+        return None
+    goal, pose = snapshot.get('goal'), snapshot.get('pose')
+    if goal is None or pose is None:
+        return None
+    tolerance = float(getattr(config, 'task_arrival_tolerance_m', 0.25))
+    if math.hypot(pose[0] - goal[0], pose[1] - goal[1]) <= tolerance:
+        return dict(velocity=[0., 0., 0.], stop=True, complete=True, reason='task_arrived')
+    return None
+
+
 def map_from_message(text):
     """Accept a raw support_map or a delta_map_node snapshot envelope."""
     value = json.loads(text)

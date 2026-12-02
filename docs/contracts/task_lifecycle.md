@@ -171,3 +171,18 @@ BT 不感知算法名称、私有协议、路径点数；Assembly 按角色/能�
 | `E_TASK_SEQUENCE_BEHIND` | `seq` 小于已接受最大值 |
 
 结论会被记住：同一 `req` 重投返回 `DUPLICATE` 并带首次的码，不因重投翻案；台账只保留最近 512 条。
+
+## 7. 局部执行入口的参考类型（R2-06）
+
+`/v8/local/goal_task` 的 JSON 在四元组身份（`mission_id/path_revision/waypoint_index/execution_generation`）
+之外接受 `reference_type`，与 §2 同枚举：
+
+| 值 | 语义 | 局部执行行为 |
+|---|---|---|
+| `path` / `waypoint_stream` / `trajectory` | 有路径/流/轨迹参考 | 按段推进；段容差 `goal_tolerance_m` 管单段终止 |
+| `none` | 无参考的原子任务 | 进入 `task_arrival_tolerance_m`（本包 0.25 m）即成功终态：`E_LOCAL_TASK_COMPLETE`、锁停、抬高 `revoked_mission` |
+| 缺省 | 保守按 `path` 处理 | 不启用任务级到达终态 |
+| 其他 | 非法 | `E_LOCAL_TASK_MALFORMED`，不改已有目标 |
+
+任务到达判据与段规划容差互相独立；不得用 `path_revision==0` 或支撑关联容差推断任务类型。
+成功终态后同一 `mission` 的重放被 `revoked_mission` 拒绝，必须由更大的 `mission_id` 新建任务解锁。

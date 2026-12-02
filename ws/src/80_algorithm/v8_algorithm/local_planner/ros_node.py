@@ -31,12 +31,16 @@ from common.pose_safety import (PoseError, PoseFreshness, finite_number, finite_
 # ── re-export（façade 契约：外部按旧名取用，导入路径与符号名都不变）──────────────
 from ros_node_signals import (  # noqa: F401
     NON_LATCHING, freshness, feedback_at, feedback_uncertainty, stop_reason,
-    map_from_message, _local_pose_reason)
+    map_from_message, _local_pose_reason, task_arrival)
 from ros_node_inputs import (  # noqa: F401
     PlannerWorker, LocalPoseInput, ClockWaiter, simulation_pose_clock_wait,
     simulation_thread_switch, accept_pose_with_clock_wait, _planner_worker)
 from ros_node_control import (  # noqa: F401
     LocalControl, finalize_output, publish_output)
+
+# ★任务参考类型★：与 docs/contracts/task_lifecycle.md §2 的 reference_type 同枚举。
+# 只有 `none`（无路径参考的原子任务）启用任务级到达终态；缺省按 `path` 保守处理。
+REFERENCE_TYPES = ('path', 'waypoint_stream', 'trajectory', 'none')
 
 
 def accept_goal(shared, message, meta=None):
@@ -81,6 +85,10 @@ def accept_goal(shared, message, meta=None):
                              int(shared.get('exec_gen', 0))) and shared.get('goal') is not None:
                 # ★重复消息：什么都不做★（不能重置 generation、不能清 stop 锁存）
                 return False
+        reference_type = meta.get('reference_type', 'path')
+        if reference_type not in REFERENCE_TYPES:
+            shared.update(last_error='E_LOCAL_TASK_MALFORMED')
+            return False
         if message.header.frame_id != 'map':
             shared.update(goal=None, last_error='E_LOCAL_FRAME')
             return False
@@ -88,7 +96,8 @@ def accept_goal(shared, message, meta=None):
         shared.update(goal=(p.x, p.y, p.z), generation=shared['generation'] + 1, result=None,
                       stop_latched=False, stop_reason=None, last_error='ok',
                       cancel_requested=False, cancel_seq=0, cancel_reason=None,
-                      mission_id=m, path_revision=r, waypoint_index=w, exec_gen=g)
+                      mission_id=m, path_revision=r, waypoint_index=w, exec_gen=g,
+                      reference_type=reference_type, task_complete=False, task_complete_at=0.0)
         return True
 
     """legacy（无 meta）：沿用 header.seq 语义"""
@@ -117,7 +126,8 @@ def accept_goal(shared, message, meta=None):
         pass
     shared.update(goal=(p.x, p.y, p.z), generation=shared['generation'] + 1, result=None,
                   stop_latched=False, stop_reason=None, last_error='ok',
-                  cancel_requested=False, cancel_seq=0, cancel_reason=None)
+                  cancel_requested=False, cancel_seq=0, cancel_reason=None,
+                  reference_type='path', task_complete=False, task_complete_at=0.0)
     return True
 
 def accept_task_json(shared, payload, require_task_meta=True):
@@ -138,10 +148,15 @@ def accept_task_json(shared, payload, require_task_meta=True):
     except (KeyError, TypeError, ValueError):
         shared.update(last_error='E_LOCAL_TASK_MALFORMED')
         return False
-    return accept_goal_meta(shared, pose, meta)
+    # ★显式任务语义★：不猜 path_revision，也不看支撑关联容差；缺省按 path 保守处理。
+    reference_type = payload.get('reference_type', 'path')
+    if reference_type not in REFERENCE_TYPES:
+        shared.update(last_error='E_LOCAL_TASK_MALFORMED')
+        return False
+    return accept_goal_meta(shared, pose, meta, reference_type=reference_type)
 
 
-def accept_goal_meta(shared, pose, meta):
+def accept_goal_meta(shared, pose, meta, reference_type='path'):
     """按四元组接受一个目标（位姿已是 (x,y,z) 形式，不再从消息里取）。"""
     m = int(meta.get('mission_id', 0))
     r = int(meta.get('path_revision', 0))
@@ -165,7 +180,8 @@ def accept_goal_meta(shared, pose, meta):
     shared.update(goal=pose, generation=shared['generation'] + 1, result=None,
                   stop_latched=False, stop_reason=None, last_error='ok',
                   cancel_requested=False, cancel_seq=0, cancel_reason=None,
-                  mission_id=m, path_revision=r, waypoint_index=w, exec_gen=g)
+                  mission_id=m, path_revision=r, waypoint_index=w, exec_gen=g,
+                  reference_type=reference_type, task_complete=False, task_complete_at=0.0)
     return True
 
 
@@ -194,6 +210,9 @@ def drop_task_on_pose_invalid(shared, now_wall, threshold_s):
     单帧抖动就清任务会破坏正常连续步进，所以这里用超时而不是即时。
     """
     if not shared.get('pose_error'):
+        return False
+    # 已完成任务的终态已锁存，不因后续定位丢失改写成功结论（故障仍在 status/新鲜度上可见）。
+    if shared.get('task_complete') and shared.get('stop_latched'):
         return False
     since = shared.get('pose_invalid_since')
     if since is None or (now_wall - since) < threshold_s:
@@ -329,6 +348,8 @@ def main():
             profile = json.load(stream)
     # Missing localization or obstacle heartbeat is unsafe, including at startup.
     shared = {'pose': None, 'goal': None, 'pose_at': -1e100, 'obstacles': [],
+              'pose_plan': None, 'pose_plan_at': -1e100, 'plan_ref_source': None,
+              'reference_type': None, 'task_complete': False, 'task_complete_at': 0.0,
               'require_goal_seq': require_goal_seq, 'last_goal_seq': 0,
               'obstacles_at': -1e100, 'localization_at': -1e100, 'localization_ok': False,
               'result': None, 'result_at': -1e100, 'map': None, 'generation': 0,
@@ -389,6 +410,16 @@ def main():
                 is_shutdown=rospy.is_shutdown)
             if error:
                 plan_wake.set()
+
+    def on_pose_plan(msg):
+        """★规划参考点★：定位适配层已投影到支撑面的位姿，与连续 `pose` 语义分开。
+
+        只作为**规划起点**的优先输入：缺失/过期时回落到 `pose`（不伪造高度），
+        连续反馈、新鲜度与时钟仍只认 `pose`——因此不会靠它掩盖定位断流。
+        """
+        with lock:
+            shared.update(pose_plan=(msg.pose.position.x, msg.pose.position.y, msg.pose.position.z),
+                          pose_plan_at=time.monotonic())
 
     pending_meta = {'value': None}
 
@@ -484,6 +515,10 @@ def main():
     if map_topic:
         rospy.Subscriber(map_topic, String, on_map, queue_size=1)
     rospy.Subscriber(rospy.get_param('~pose_topic', '/v8/local/pose'), PoseStamped, on_pose, queue_size=1)
+    # 规划参考点（可选，缺失不阻止运行；只在规划起点处优先于连续 pose）
+    pose_plan_topic = rospy.get_param('~pose_plan_topic', '/v8/local/pose_plan')
+    if pose_plan_topic:
+        rospy.Subscriber(pose_plan_topic, PoseStamped, on_pose_plan, queue_size=1)
     rospy.Subscriber(rospy.get_param('~goal_topic', '/v8/local/goal'), PoseStamped, on_goal, queue_size=1)
     # ★任务身份通道★（独立于 header.seq / timestamp）：path_goal 紧邻 goal 之前发布
     rospy.Subscriber(rospy.get_param('~goal_meta_topic', '/v8/local/goal_meta'),

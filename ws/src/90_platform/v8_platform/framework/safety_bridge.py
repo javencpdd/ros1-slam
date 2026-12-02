@@ -40,8 +40,6 @@ class RosSafetyGate(object):
         self._pub_permit = rospy.Publisher(permit_topic, String, queue_size=5)
         self._status = None
         self._stop_status = None
-        rospy.Subscriber(status_topic, String, self._on_status, queue_size=20)
-        rospy.Subscriber(stop_status_topic, String, self._on_stop_status, queue_size=20)
         self.sources = list(sources)
         self.capabilities = list(capabilities)
         self.stop_seq = int(stop_seq_start)
@@ -49,6 +47,10 @@ class RosSafetyGate(object):
         self.timeout_s = float(timeout_s)
         self.enable_service = enable_service
         self.history = []
+        # ★订阅必须在全部属性就绪之后★：回调走独立线程，先订阅后赋值会让
+        # `_on_status` 在 `history` 存在前触发（实测 AttributeError，状态面全丢）。
+        rospy.Subscriber(status_topic, String, self._on_status, queue_size=20)
+        rospy.Subscriber(stop_status_topic, String, self._on_stop_status, queue_size=20)
 
     # ---- 状态面 ----
     def _on_status(self, msg):
@@ -146,6 +148,17 @@ class RosSafetyGate(object):
             return {'ok': bool(response.success), 'message': response.message}
         except Exception as error:                       # noqa: BLE001 - 服务缺失属可记录状态
             return {'ok': False, 'message': 'enable_unavailable: %s' % error}
+
+    def request_permit_async(self):
+        """只发许可申请、不等待：给采样探针用，避免阻塞观测循环。
+
+        授权结果由 status 面（ACTIVE|gen=N）判定；本方法不返回 granted。
+        """
+        self.permit_seq += 1
+        self._pub_permit.publish(self._rospy_message('v9.permit_request/1', {
+            'seq': self.permit_seq, 'sources': self.sources,
+            'capabilities': self.capabilities}))
+        return self.permit_seq
 
     def request_permit(self, generation, retry_after_enable=True):
         outcome = self._request_permit_once(generation)

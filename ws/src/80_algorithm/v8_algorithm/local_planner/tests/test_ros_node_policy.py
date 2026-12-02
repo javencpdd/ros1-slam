@@ -2,7 +2,9 @@
 """Negative controls for the local planner node stop/expiry ordering."""
 import unittest
 
-from ros_node import NON_LATCHING, map_from_message, stop_reason
+from ros_node import NON_LATCHING, map_from_message, stop_reason, task_arrival
+
+import types
 
 RESULT = {'valid_until': 1.9}
 
@@ -65,6 +67,39 @@ class StopPolicyTest(unittest.TestCase):
         self.assertIn('E_LOCAL_EXPIRED', NON_LATCHING)
         self.assertIn('E_LOCAL_WORLD_UPDATED', NON_LATCHING)
         self.assertNotIn('E_LOCAL_WALL_EXPIRED', NON_LATCHING)
+
+
+class TaskArrivalTest(unittest.TestCase):
+    """独立任务终态：只认 reference_type=='none'，与段容差/路径版本解耦。"""
+
+    CONFIG = types.SimpleNamespace(task_arrival_tolerance_m=0.25)
+
+    def snapshot(self, **kw):
+        base = {'reference_type': 'none', 'goal': (1.0, 0.0, 0.0),
+                'pose': (1.2, 0.0, 0.0), 'path_revision': 0}
+        base.update(kw)
+        return base
+
+    def test_inside_tolerance_completes(self):
+        out = task_arrival(self.snapshot(), self.CONFIG)
+        self.assertEqual(out['reason'], 'task_arrived')
+        self.assertTrue(out['stop'])
+        self.assertTrue(out['complete'])
+        self.assertEqual(out['velocity'], [0., 0., 0.])
+
+    def test_outside_tolerance_is_not_terminal(self):
+        self.assertIsNone(task_arrival(self.snapshot(pose=(1.3, 0.0, 0.0)), self.CONFIG))
+
+    def test_path_task_never_uses_task_arrival(self):
+        self.assertIsNone(task_arrival(self.snapshot(reference_type='path'), self.CONFIG))
+        self.assertIsNone(task_arrival(self.snapshot(reference_type=None), self.CONFIG))
+        # 合法路径首版本 revision==0 不得被误判为独立任务
+        self.assertIsNone(task_arrival(self.snapshot(reference_type='path', path_revision=0),
+                                       self.CONFIG))
+
+    def test_missing_pose_or_goal_is_not_terminal(self):
+        self.assertIsNone(task_arrival(self.snapshot(pose=None), self.CONFIG))
+        self.assertIsNone(task_arrival(self.snapshot(goal=None), self.CONFIG))
 
 
 if __name__ == '__main__':
