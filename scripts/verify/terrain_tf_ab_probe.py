@@ -97,6 +97,8 @@ def main():
     ap.add_argument('--expect-z', type=float, default=0.45)
     ap.add_argument('--expect-tol', type=float, default=0.05)
     ap.add_argument('--no-terrain', action='store_true')
+    ap.add_argument('--inject-tf-offset', default='',
+                    help='负控专用：对 map<-source 平移注入 "x,y,z"（只在本探针内，不写 TF）')
     args = ap.parse_args()
 
     rospy.init_node('terrain_ab_probe', anonymous=True)
@@ -165,6 +167,17 @@ def main():
     dt = float(np.abs(chain[:3, 3] - t).max())
     dR = float(np.degrees(np.arccos(min(1.0, (np.trace(chain[:3, :3].T @ R) - 1) / 2))))
     print('[compose] 直查 vs 链式：平移最大差 %.3g m，旋转最大差 %.3g°' % (dt, dR))
+    injected = [0.0, 0.0, 0.0]
+    if args.inject_tf_offset:
+        try:
+            injected = [float(v) for v in args.inject_tf_offset.split(',')]
+        except ValueError:
+            raise SystemExit('--inject-tf-offset 需要 "x,y,z"')
+        if len(injected) != 3:
+            raise SystemExit('--inject-tf-offset 需要 "x,y,z"')
+        t = t + np.array(injected)
+        print('[inject] 负控：map<-%s 平移注入 %s（只在本探针，不写 TF）'
+              % (args.source, injected))
     M = P @ R.T + t
     print('[map] %s<-%s t=(%.3f,%.3f,%.3f) rpy=(%.2f,%.2f,%.2f) tf_at=%s'
           % (args.target, args.source, *t, *rpy_deg(R), tf_at))
@@ -193,6 +206,7 @@ def main():
               'raw_frame': raw.header.frame_id, 'stamp': stamp.to_sec(),
               'n_raw': int(len(P)), 'tf_at': tf_at,
               'map_to_source_t': t.tolist(), 'map_to_source_rpy_deg': list(rpy_deg(R)),
+              'tf_offset_injected': injected,
               'map_z_percentiles': [float(v) for v in np.percentile(zg, [1, 50, 99])],
               'map_z_below_0p1_frac': float((zg < 0.1).mean()),
               'ground_inliers': int(inl),

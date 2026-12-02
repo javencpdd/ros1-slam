@@ -1,0 +1,72 @@
+{
+ "clearance_profile": [
+  [
+   0.0,
+   0.6
+  ],
+  [
+   0.6,
+   null
+  ]
+ ],
+ "map": {
+  "content_digest": "9f493784fd5eb89063a6dbae85caf7b16073f02303cd4ff0e8cc8d8fce1dfcba",
+  "map_id": "two_level_boxes",
+  "map_version": 2,
+  "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"
+ },
+ "queries": [
+  {
+   "diagnosis": {
+    "state": "selected",
+    "surface_id": "layer@0",
+    "z": 0.0
+   },
+   "exact_layer_query": {
+    "layers": [
+     {
+      "clearance_m": 0.6,
+      "surface_id": "ground",
+      "traversability": "supported",
+      "z": 0.0
+     },
+     {
+      "clearance_m": null,
+      "surface_id": "mezz",
+      "traversability": "supported",
+      "z": 0.6
+     }
+    ],
+    "supported": true,
+    "surface_id": "ground"
+   },
+   "point_z": 0.05
+  },
+  {
+   "diagnosis": {
+    "state": "selected",
+    "surface_id": "layer@0.6",
+    "z": 0.6
+   },
+   "exact_layer_query": {
+    "layers": [
+     {
+      "clearance_m": 0.6,
+      "surface_id": "ground",
+      "traversability": "supported",
+      "z": 0.0
+     },
+     {
+      "clearance_m": null,
+      "surface_id": "mezz",
+      "traversability": "supported",
+      "z": 0.6
+     }
+    ],
+    "supported": true,
+    "surface_id": "ground"
+   },
+   "point_z": 0.62
+  }
+ ]
+}

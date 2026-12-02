@@ -164,6 +164,24 @@
 - 按该参数重生成（`--z-align --allow-identity-frame`）：`BUILD_RC=0`，`points=72762`、`z_reference=0.0`、`footprint` 一致；**`cells` 逐格不同**。
 - 结论：`v8_m1_hdl` 的**来源与参数可恢复**，但当前代码生成的 `cells` 与历史不一致（生成器版本差异）；仍不刷新 registry、不标通过。registry 登记 `a490d11a…`、磁盘 `e92ccbae…`、文件内 source `b9bad7cd…` 三者是不同层次的身份，不互相冒充。
 
+## 10.8 外参偏移负控与同 XY 真实资产查询
+
+**外参偏移**（`--inject-tf-offset`，只在本探针内叠加，不写 TF）：
+
+| 用例 | rc | verdict | 读数 |
+|---|---|---|---|
+| 正控（0 偏移） | 0 | PASS | map←rslidar z=0.4500；地面 z0=2.1e-06 |
+| 注入 z=+0.10 | 1 | FAIL | `map_rslidar_z=false`、`map_ground_level=false`；地面 z0=0.1000 |
+
+⇒ 0.1 m 外参偏移会被现有判据判出，退出码随 verdict。
+
+**同 XY 异层**（`same_xy_query.json`，真实两层资产 `two_level_boxes` v2 + `MapService`）：
+
+- `clearance_profile(3.0,2.0)` = `[[0.0, 0.6], [0.6, null]]`（ground 净空 0.6 m，mezz 开顶）。
+- `point_z=0.05` → `selected layer@0`；`point_z=0.62` → `selected layer@0.6`。
+- `query(3,2,0.0)` 返回 `ground`，`layers` 含两层（同 XY 不丢层）。
+- 说明：`query(x,y,z)` 的 `surface_at` 是精确层高匹配，近似 z 应用 `clearance_profile` + `support_diagnosis`（文档语义，非缺陷）。
+
 ## 11. 回归
 
 | 套件 | 结果 |
