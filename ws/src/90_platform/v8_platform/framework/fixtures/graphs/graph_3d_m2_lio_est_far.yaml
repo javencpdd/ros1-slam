@@ -72,8 +72,8 @@ instances:
       # 局部规划器只接受支撑面上的接触点。压平地形并显式给 ground_z。
       terrain_ground_z: 0.0
       terrain_flatten: true
-      # FAR 航点 z 是地形高度；本单层走廊把它适配成支撑面接触点 z=0。
-      path_z_mode: none
+      # far_stack.launch 的 path_z=none 保持航点 z，并让适配器使用默认 none 模式。
+      path_z: none
       # 上游默认 2.0 m 会把 0.7 m 走廊目标判成“已在手边”而不规划。
       goal_adjust_radius: 0.3
   - id: bt
