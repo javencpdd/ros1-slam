@@ -1,0 +1,185 @@
+{
+ "bt_outcome": "",
+ "counts": {
+  "bt": 71,
+  "candidate": 355,
+  "cmd": 357,
+  "local": 1742,
+  "local_status": 1740,
+  "mux": 1900,
+  "pose": 178,
+  "pose_raw": 178,
+  "safety": 715,
+  "safety_stop": 4
+ },
+ "drift_after_complete_m": 0.06644,
+ "end_pose": {
+  "t": 38.366,
+  "x": 4.61624,
+  "y": 2.34666,
+  "z": 0.00059
+ },
+ "events": [
+  {
+   "event": "safety_status",
+   "generation": 1,
+   "ok": true,
+   "state": "HOLD",
+   "t": 0.629
+  },
+  {
+   "event": "safety_enable",
+   "result": {
+    "message": "ok",
+    "ok": true
+   },
+   "t": 0.629
+  },
+  {
+   "event": "permit_granted",
+   "generation": 1,
+   "t": 0.844
+  },
+  {
+   "event": "local_task",
+   "t": 1.712,
+   "value": {
+    "execution_generation": 1,
+    "mission_id": 209,
+    "path_revision": 0,
+    "reference_type": "none",
+    "waypoint_index": 0,
+    "x": 4.45,
+    "y": 2.35,
+    "yaw": 0.0,
+    "z": 0.0
+   }
+  },
+  {
+   "event": "task_accepted",
+   "goal": [
+    4.45,
+    2.35,
+    0.0
+   ],
+   "mission": 209,
+   "pose": [
+    5.103072989018486,
+    2.342370427300017,
+    0.0005781386756592982
+   ],
+   "t": 1.83
+  },
+  {
+   "event": "task_complete",
+   "mission": 209,
+   "pose": [
+    4.682044383273064,
+    2.337466721861341,
+    0.0011016230949778966
+   ],
+   "reason": "E_LOCAL_TASK_COMPLETE",
+   "t": 9.516,
+   "underlying_reason": null
+  },
+  {
+   "event": "post_complete_stop",
+   "generation": 1,
+   "stop_seq": 1796204621387,
+   "t": 9.516
+  },
+  {
+   "event": "permit_renewal_stopped",
+   "t": 9.516
+  }
+ ],
+ "final_cmd": {
+  "t": 38.634,
+  "wz": 0.0,
+  "x": 0.0,
+  "y": 0.0
+ },
+ "final_safety": {
+  "t": 38.689,
+  "text": "HOLD|gen=2|reject:E_SAFETY_NOT_ACTIVE"
+ },
+ "final_stop_status": {
+  "t": 10.279,
+  "text": "{\"evidence\":{\"at\":242886.303781427,\"kind\":\"measured_velocity_window\"},\"reason\":\"measured_velocity<=0.050\",\"schema_version\":1,\"stage\":\"stopped\",\"stop_seq\":1796204621387,\"type_id\":\"v9.stop_status/1\"}"
+ },
+ "goal": {
+  "x": 4.45,
+  "y": 2.35,
+  "z": 0.0
+ },
+ "label": "r2_06_E_atomic",
+ "local_latched": true,
+ "local_reason": "E_LOCAL_TASK_COMPLETE",
+ "moved_during_task_m": 0.42106,
+ "moved_m": 0.49764,
+ "nonzero_frames": {
+  "candidate": 59,
+  "cmd": 59,
+  "local": 174,
+  "mux": 281,
+  "pose": 178,
+  "pose_raw": 178
+ },
+ "peak": {
+  "candidate": 0.598999,
+  "cmd": 0.499166,
+  "local": 0.598999,
+  "mux": 0.598999,
+  "pose": 5.12444,
+  "pose_raw": 5.12444
+ },
+ "permit_granted_at_s": 0.215,
+ "permit_stopped_at_s": 8.887,
+ "post_complete_stop_at_s": 8.887,
+ "post_complete_stop_seq": 1796204621387,
+ "ready": {
+  "checks": 1,
+  "last": {
+   "clock_ok": true,
+   "goal": [
+    4.45,
+    2.35,
+    0.0
+   ],
+   "latched": true,
+   "map_version": 1,
+   "pose": [
+    5.133340191562182,
+    2.348222997386999,
+    0.00225560697038156
+   ],
+   "pose_clock_ok": true,
+   "reason": "E_LOCAL_SUPPORT"
+  },
+  "latched_reason": "E_LOCAL_SUPPORT",
+  "ok": true,
+  "requested": true,
+  "timeout": false,
+  "waited_s": 0.595
+ },
+ "source_run_json": "E_atomic_094331.json",
+ "source_run_sha256": "5c5a95d0696b27d646e78edd818d415884aa435f359d3170edbde072f991e773",
+ "start_pose": {
+  "t": 0.529,
+  "x": 5.11387,
+  "y": 2.34418,
+  "z": 0.00407
+ },
+ "task_accepted_at_s": 1.201,
+ "task_accepted_pose": [
+  5.103072989018486,
+  2.342370427300017,
+  0.0005781386756592982
+ ],
+ "task_complete_at_s": 8.887,
+ "task_complete_pose": [
+  4.682044383273064,
+  2.337466721861341,
+  0.0011016230949778966
+ ]
+}

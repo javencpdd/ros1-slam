@@ -14,8 +14,10 @@
 输出 JSON 到 stdout（调用方重定向落盘）；--out 亦可直接写文件。
 """
 import argparse
+import hashlib
 import json
 import math
+import os
 import sys
 import time
 
@@ -290,10 +292,15 @@ def main():
                              'latched': state.get('latched'), 'clock_ok': clock_ok,
                              'pose_clock_ok': pose_clock_ok,
                              'pose': contract.get('pose'), 'goal': contract.get('goal')}
-            if (state.get('map_version') and not state.get('latched')
-                    and not bad and clock_ok and pose_clock_ok
-                    and contract.get('pose') is not None):
+            # 就绪判据是"能否接收新任务"，不是"当前没有锁存"：成功/段失败/取消
+            # 都可被合法新 mission 解除；只有输入/时钟不健康才不算就绪。
+            latched = bool(state.get('latched'))
+            healthy = (not bad and clock_ok and pose_clock_ok
+                       and contract.get('pose') is not None
+                       and not contract.get('pose_error'))
+            if state.get('map_version') and healthy:
                 ready['ok'] = True
+                ready['latched_reason'] = reason if latched else None
                 break
         ready['waited_s'] = round(time.monotonic() - wait_t0, 3)
         if not ready['ok']:
@@ -332,6 +339,8 @@ def main():
     post_stop_seq = None
     post_stop_at = None
     last_enable_at = -1e9
+    accepted_pose = None
+    complete_pose = None
     window_t0 = time.monotonic()
     # ★采样窗口与就绪等待分离★：seconds 只计正式采样，就绪耗时单列 ready.waited_s。
     while not rospy.is_shutdown() and (time.monotonic() - window_t0) < args.seconds:
@@ -445,6 +454,7 @@ def main():
                     and int(contract.get('mission') or 0) == task_mission
                     and contract.get('goal') is not None):
                 accepted_at = round(elapsed, 3)
+                accepted_pose = contract.get('pose')
                 probe.events.append({'t': round(now, 3), 'event': 'task_accepted',
                                      'mission': task_mission,
                                      'pose': contract.get('pose'),
@@ -459,10 +469,12 @@ def main():
                     and (local_payload.get('task_complete')
                          or local_payload.get('reason') == 'E_LOCAL_TASK_COMPLETE')):
                 task_done_at = round(elapsed, 3)
+                complete_pose = contract.get('pose')
                 probe.events.append({'t': round(now, 3), 'event': 'task_complete',
                                      'mission': task_mission,
                                      'pose': contract.get('pose'),
-                                     'reason': local_payload.get('reason')})
+                                     'reason': local_payload.get('reason'),
+                                     'underlying_reason': local_payload.get('underlying_reason')})
                 # ★编排者收口★：收到任务完成反馈后发一次公共停止请求，让 Safety 走
                 # 既有停止流程并产出独立 stopped 证据；这是验收编排，不是替代生产生命周期。
                 generation_now = gate.state()[1] if gate is not None else None
@@ -538,6 +550,26 @@ def main():
     result['post_complete_stop_at_s'] = post_stop_at
     stop_row = (probe.last.get('safety_stop') or (0, None))[1]
     result['final_stop_status'] = stop_row if isinstance(stop_row, dict) else None
+
+    def _dist(a, b):
+        def _xy(p):
+            if isinstance(p, dict):
+                return p.get('x'), p.get('y')
+            if isinstance(p, (list, tuple)) and len(p) >= 2:
+                return p[0], p[1]
+            return None, None
+        ax, ay = _xy(a)
+        bx, by = _xy(b)
+        if None in (ax, ay, bx, by):
+            return None
+        return round(math.hypot(float(ax) - float(bx), float(ay) - float(by)), 5)
+
+    # ★位移口径分开★：窗口首尾差会被停车后的 LIO 漂移污染（实测 0.5 m 反向漂移）；
+    # 任务位移只算"受理位姿→完成位姿"，停后漂移单列，不混成一个数。
+    result['task_accepted_pose'] = accepted_pose
+    result['task_complete_pose'] = complete_pose
+    result['moved_during_task_m'] = _dist(accepted_pose, complete_pose)
+    result['drift_after_complete_m'] = _dist(complete_pose, last_pose)
     if first_pose and last_pose:
         result['moved_m'] = round(math.sqrt(
             (last_pose['x'] - first_pose['x']) ** 2 +
@@ -550,6 +582,23 @@ def main():
     if args.out:
         with open(args.out, 'w', encoding='utf-8') as handle:
             handle.write(text + '\n')
+        # ★短小派生件★：run.json 含完整 timeline（数百 KB 单行），独立复核工具
+        # 往往读不动；summary.json 只留判决所需读数并绑定 run.json 的 sha256。
+        summary = {k: result.get(k) for k in
+                   ('label', 'goal', 'ready', 'moved_m', 'moved_during_task_m',
+                    'drift_after_complete_m', 'start_pose', 'end_pose',
+                    'task_accepted_pose', 'task_complete_pose',
+                    'task_accepted_at_s', 'task_complete_at_s', 'permit_granted_at_s',
+                    'permit_stopped_at_s', 'post_complete_stop_seq', 'post_complete_stop_at_s',
+                    'local_reason', 'local_latched', 'final_cmd', 'final_safety',
+                    'final_stop_status', 'peak', 'nonzero_frames', 'events')}
+        summary['source_run_json'] = os.path.basename(args.out)
+        summary['source_run_sha256'] = hashlib.sha256(text.encode('utf-8')).hexdigest()
+        summary['counts'] = result.get('counts')
+        summary['bt_outcome'] = result.get('bt_outcome')
+        summary_path = os.path.join(os.path.dirname(args.out) or '.', 'summary.json')
+        with open(summary_path, 'w', encoding='utf-8') as handle:
+            json.dump(summary, handle, ensure_ascii=False, sort_keys=True, indent=1)
     sys.stdout.write(text + '\n')
 
 

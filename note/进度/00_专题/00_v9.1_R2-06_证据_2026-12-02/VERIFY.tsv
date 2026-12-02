@@ -1,7 +1,7 @@
 suite	command	rc	result
 framework	V8_SIM_ROOT=/opt/ros1-slam/subprojects/simulation python3 -m unittest discover	0	486 OK
 trajectory_checker	python3 -m unittest test_trajectory_checker (validator)	0	11 OK
-local_planner	python3 -m unittest discover (local_planner/tests)	1	236 tests, 7 FAIL / 3 ERROR (与 ee2b4f9f 对照一致)
+local_planner	python3 -m unittest discover (local_planner/tests)	1	242 tests, 7 FAIL / 3 ERROR (与 ee2b4f9f 对照一致；新增 6 例全过)
 graph_check	python3 cli.py check fixtures/manifests graph_3d_m2_lio_est.yaml	0	ok, command_owner=safety, digest fc507d94
 graph_far_check	python3 cli.py check fixtures/manifests graph_3d_m2_lio_est_far.yaml	0	ok, digest 467b1bbb
 probe_a	python3 r2_06_chain_probe.py --goal 4.6,2.36 --await-outcome-s 60	0	reached, moved 0.620 m, err 0.038 m
@@ -9,3 +9,6 @@ probe_local	python3 r2_06_chain_probe.py --goal 3.9,2.38 --local-task --goal-seq
 probe_far	python3 r2_06_chain_probe.py --goal 5.2,2.35 --await-outcome-s 60	0	reached, moved 1.324 m, err 0.034 m (farswap5)
 swap_live	python3 r2_06_swap_live.py --goal 5.0,2.35	0	PASS: gen 6->7, permit granted, moved 0.0726 m, ACTIVE|gen=7
 swap_prod	python3 r2_06_swap_live.py --goal auto (Assembly.swap)	0	PASS: gen 4->5, permit regranted, moved 0.057 m, ACTIVE|gen=5
+probe_e_atomic	python3 r2_06_chain_probe.py --goal 4.45,2.35 --goal-seq 209 --local-task --wait-ready --renew-permit	0	PASS: moved_during_task 0.42106 m, err 0.2326 m, E_LOCAL_TASK_COMPLETE, stop_status stopped (stop_seq 1796204621387); live/localE_atomic_094331
+probe_e_support_neg	python3 r2_06_chain_probe.py --goal 4.45,2.35 --goal-seq 208 --local-task --wait-ready --renew-permit	0	FAIL(保留): E_LOCAL_SUPPORT at ~4.83 m, no task_complete; live/localE_support_094141
+probe_e_ready_timeout	python3 r2_06_chain_probe.py（故障锁存且输入健康）	2	就绪判据修复前实测 exit 2；修复后不再复现（代码证据）

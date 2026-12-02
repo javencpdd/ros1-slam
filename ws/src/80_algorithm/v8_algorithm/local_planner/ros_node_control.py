@@ -199,6 +199,10 @@ class LocalControl:
         arrived = task_arrival(snapshot, self.config)
         if arrived is not None and (not out.get('stop')
                                     or out.get('reason') in TASK_ARRIVAL_OVERRIDABLE):
+            # ★不丢底层失败原因★：支撑/轨迹类失败被"已到达"覆盖时必须留痕，
+            # 否则历史 E_LOCAL_SUPPORT 形态会被判成干净成功、故障从状态面消失。
+            if out.get('reason') not in (None, 'track'):
+                arrived = dict(arrived, underlying_reason=out.get('reason'))
             out = arrived
         # A pose/clock callback may invalidate the snapshot while tracking runs.
         # Recheck and publish under the SAME lock used by all those callbacks.
@@ -283,6 +287,7 @@ class LocalControl:
                           mission_id=snapshot.get('mission_id'),
                           plan_ref_source=snapshot.get('plan_ref_source'),
                           task_complete=bool(snapshot.get('task_complete')),
+                          underlying_reason=snapshot.get('last_underlying_reason'),
                           pose_plan_age_s=(round(latest_wall - snapshot['pose_plan_at'], 3)
                                            if finite_number(snapshot.get('pose_plan_at'))
                                            and snapshot.get('pose_plan_at', -1e100) > -1e99 else None))
@@ -356,7 +361,8 @@ class LocalControl:
                         self.shared.update(result=None, last_error='E_LOCAL_TASK_COMPLETE',
                                            stop_latched=True, stop_reason='E_LOCAL_TASK_COMPLETE',
                                            task_complete=True, task_complete_at=latest_wall,
-                                           plan_ref_source=None)
+                                           plan_ref_source=None,
+                                           last_underlying_reason=out.get('underlying_reason'))
                     else:
                         terminal = self.shared['stop_latched'] or (latched and snapshot['result_at'] > 0)
                         terminal_reason = (self.shared['stop_reason'] if self.shared['stop_latched']
