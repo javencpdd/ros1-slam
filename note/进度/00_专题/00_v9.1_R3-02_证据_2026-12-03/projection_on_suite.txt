@@ -1,0 +1,18 @@
+heavy_plan_s=1.253 in_thread_gap=0.0126 worker_gap=0.0052
+{
+ "projection_enabled_for_run_only": true,
+ "product_default_unchanged": true,
+ "ran": 242,
+ "failures": 5,
+ "errors": 3,
+ "failed_cases": [
+  "test_continuous_feedback_replans_only_after_segment_completion",
+  "test_delayed_feedback_terminal_controller_settles_with_replan",
+  "test_jittered_transport_completes_without_crossing_contact",
+  "test_mid_step_catchup_keeps_real_segment_trackable_without_support_snap",
+  "test_r3_actual_feedback_cannot_complete_in_removed_ground_cell",
+  "test_r3_far_overshoot_and_wrong_layer_hold_are_safe_refusals",
+  "test_r3_late_stop_and_delayed_feedback_settle_before_next_plan",
+  "test_r3_micro_correction_keeps_original_collision_and_lease_guards"
+ ]
+}

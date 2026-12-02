@@ -117,3 +117,36 @@ assertLess(out['velocity'][2], 0.) → AssertionError: 0.0 not less than 0.0
 1. `trajectory_ref` 生产者：让 local 在装配声明时以 `kind=trajectory_ref` 输出候选，并跑一次 Safety 授权链路。
 2. TEB / DWA 组件独立运行（`manifest_nav2d_teb.json` / `manifest_nav2d_dwa.json` 存在，需实跑与消费者一致性）。
 3. 局部真实运动读数（vx/vy/wz 与轨迹跟踪误差）在 `v8_m1_hdl v2` 上复采。
+
+## 8. A1 受控接触投影（R3-02 L2 裁决后）
+
+**判据未动**：`support_tol_m=1e-6`、`support_assoc_tol_m=1e-6` 默认均未变；0.01 特批范围未动；未新增全局数值阈值。
+
+**机制**（`local_planner/local_native.py`）：
+
+| 项 | 内容 |
+|---|---|
+| 开关 | `contact_projection_enabled`，**默认 False** ⇒ 与今天行为逐字节一致 |
+| 窗口 | `min(contact_projection_max_m or max_step_m, max_step_m)`，复用已治理的台阶能力，不引入新数 |
+| 候选 | 点落在真实 cells（接触点是点，不用机体半径）＋ 高度差在窗口内 ＋ 高度唯一 |
+| 拒绝 | 多层歧义（窗口内两个不同高度）、无 cells、超窗、面在估计位姿上方且无合法转层依据 |
+| 记录 | `assoc_delta_m`、`contact_projection{surface_id, assoc_delta_m, window_m, basis, map_version}`、`projected` |
+| 不覆盖 | `estimated_pose` 原样保留；TF/定位反馈不写；轨迹/碰撞/净空/制动判据未放宽 |
+| 认证禁止 | 投影**不得**用于 `target_supported`/到达认证；预测位姿一律严格关联 |
+
+**正反控探针**（`r3_02_contact_projection_probe.py`）：**11/11 PASS**
+
+平地 7.3 mm、台阶过渡 7.3 mm、坡道分带 10 mm 均按预期投影并记录 delta；同 XY 分层歧义、错误目标层、离开支撑 0.5 m、未观测区域、漂移 0.21 超窗、地图换版记录——全部按预期拒绝或如实记录。同一平地在**默认关闭**下仍返回 `E_LOCAL_SUPPORT`（证明默认未放宽）。
+
+**诊断：投影开启后 242 项变化**（`projection_on_suite.txt`，仅进程内改默认，产品默认不变）
+
+| | 默认关闭 | 投影开启 |
+|---|---|---|
+| 结果 | 7 FAIL / 3 ERROR | **5 FAIL / 3 ERROR** |
+| 修复 | — | `test_r6_transfer_overshoot...`、`test_slightly_off_target_is_docked...` |
+
+**剩余 3 ERROR 的独立归因（夹具问题，非产品）**
+
+以 `test_continuous_feedback_replans_only_after_segment_completion` 为例，失败点 `z=0.1164`；此时点位 `x≥0.4` 只落在 `deck(z=0.15)` 内，即估计位姿在**它自己所站支撑面下方 3.36 cm**——物理上不可能。夹具用 `actual += 0.01*vz` 连续积分、无高度观测校正，属夹具 z 积分语义问题。按裁决「不得未经裁决修改原验收预期」，此处**只呈现证据，不改测试**，提请 L2 定性。
+
+**剩余 5 FAIL** 均集中在 `track_segment` 的到段/保持/停止分支（`E_LOCAL_SUPPORT`/`hold`/`E_LOCAL_COLLISION`/`track` 与期望不符），需按 `track_segment` 的段完成与 tail 判据逐条收敛，未在本切片下结论。

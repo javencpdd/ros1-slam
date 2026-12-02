@@ -58,6 +58,13 @@ class Config:
     goal_tolerance_m: float = 0.08
     max_expansions: int = 20000
     command_latency_bound_s: float = 0.01
+    # ★受控接触投影（R3-02 L2 A1）★：默认关闭 => 行为与今天完全一致。
+    # 开启后，仅在"估计位姿落在合法支撑下方、且高度差不超过已治理的台阶能力"时，
+    # 才允许把**规划接触点**从估计位姿投到该支撑面；原始估计位姿/TF/反馈一律不被覆盖。
+    # 窗口不引入新阈值：取 min(contact_projection_max_m or max_step_m, max_step_m)。
+    # 多层歧义、未知区域、无支撑、超过窗口一律拒绝（见 _planned_contact）。
+    contact_projection_enabled: bool = False
+    contact_projection_max_m: float = 0.0
     support_tol_m: float = 1e-6
     # ★估计位姿的支撑面关联容差（2026-11-27 裁决批准）★
     # 与 support_tol_m 分离：support_tol_m 仍是**几何/接触**判据（目标点、轨迹点、碰撞、净空
@@ -93,8 +100,22 @@ class Config:
                          % self.support_tol_m)
         return notes
 
+    # 受控接触投影：开关是布尔、上限 0 表示"用 max_step_m"，二者都不适用"必须为正"的通则。
+    _FLAG_FIELDS = ('contact_projection_enabled',)
+    _NON_NEGATIVE_FIELDS = ('contact_projection_max_m',)
+
     def validate(self):
         for name, value in asdict(self).items():
+            if name in self._FLAG_FIELDS:
+                if not isinstance(value, bool):
+                    raise LocalError('E_LOCAL_INPUT', name + ' must be boolean')
+                continue
+            if name in self._NON_NEGATIVE_FIELDS:
+                if (isinstance(value, bool) or not isinstance(value, (int, float))
+                        or not math.isfinite(value) or value < 0):
+                    raise LocalError('E_LOCAL_INPUT',
+                                     name + ' must be finite non-negative numeric')
+                continue
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
                 raise LocalError('E_LOCAL_INPUT', name + ' must be finite numeric')
             if value <= 0:
@@ -152,8 +173,10 @@ def associate(map_value, point, config, tol=None, map_version=None,
         cell_sets = {sid: rep.surface_cells(s) for sid, s in surfaces.items()}
     cands = []
     for sid, s in surfaces.items():
+        # 接触点是**点**，不是机体圆盘：这里按"点落在真实格集内"判定。
+        # 半径相关的判据（碰撞/净空/可通行）在别处照原样用 radius_m，未被放宽。
         if not rep.contains_xy(s, map_value['resolution'], point[0], point[1],
-                               config.radius_m, cells=cell_sets[sid]):
+                               0.0, cells=cell_sets[sid]):
             continue
         residual = point[2] - s['z_reference']
         if abs(residual) <= z_tol:
@@ -174,10 +197,73 @@ def associate(map_value, point, config, tol=None, map_version=None,
     # ★歧义即拒绝★（2026-11-27 真人指出）：上一版在这里仍写 valid=True，
     # 与"多层歧义必须拒绝运动"的契约自相矛盾，而且诊断说歧义、控制照走，
     # 等于两套安全语义。surface_id 仍回填，仅供日志判读，valid 必须为 False。
+    residual = point[2] - chosen['z_reference']
     result.update(valid=not ambiguous, ambiguous=ambiguous,
                   surface_id=chosen['surface_id'],
-                  residual_z=point[2] - chosen['z_reference'])
+                  residual_z=residual,
+                  # 契约字段：估计位姿与该支撑面的高度差（未投影、未被覆盖）
+                  assoc_delta_m=residual,
+                  projected=False)
     return result
+
+
+def _projection_window(config):
+    """接触投影允许的最大高度差：复用已治理的 max_step_m，不引入新数值阈值。"""
+    cap = config.contact_projection_max_m
+    if cap is None or cap <= 0.:
+        cap = config.max_step_m
+    return min(float(cap), float(config.max_step_m))
+
+
+def _planned_contact(map_value, point, config, surfaces=None, cell_sets=None,
+                     restrict_to=None):
+    """把**估计位姿**关联成**规划接触点**（仅在显式开启时使用）。
+
+    判据（全部必须成立，否则返回 None 由调用方拒绝）：
+      1. 支撑面在 xy 上真实包含该点（cells + radius，与规划同口径）；
+      2. 支撑面在估计位姿**下方**：0 <= z_est - z_ref <= 窗口（不向上投影）；
+      3. 唯一的合法候选：窗口内出现两个不同高度的面即视为多层歧义，拒绝；
+      4. restrict_to 非空时只允许其中声明的面（跟踪阶段只认本段声明的支撑）。
+    绝不修改 point；返回值只描述"允许的接触高度与依据"。
+    """
+    if not config.contact_projection_enabled:
+        return None
+    window = _projection_window(config)
+    if window <= 0.:
+        return None
+    if surfaces is None:
+        surfaces = {s['surface_id']: s for s in map_value.get('surfaces', ())
+                    if s.get('traversability') == 'supported'}
+    if cell_sets is None:
+        cell_sets = {sid: rep.surface_cells(s) for sid, s in surfaces.items()}
+    cands = []
+    for sid, s in surfaces.items():
+        if restrict_to is not None and sid not in restrict_to:
+            continue
+        if not rep.contains_xy(s, map_value['resolution'], point[0], point[1],
+                               config.radius_m, cells=cell_sets[sid]):
+            continue
+        residual = point[2] - s['z_reference']
+        if residual < -config.support_tol_m:
+            # 该面在估计位姿上方：投影只会把接触点抬高，属伪造接触，直接排除。
+            continue
+        if residual > window:
+            continue
+        cands.append({'surface_id': sid, 'residual_z': residual,
+                      'z_reference': s['z_reference']})
+    if not cands:
+        return None
+    heights = {round(c['z_reference'], 9) for c in cands}
+    if len(heights) > 1:
+        # 多层歧义：拒绝，不做"挑最近的"。
+        return None
+    chosen = cands[0]
+    return {'surface_id': chosen['surface_id'],
+            'assoc_delta_m': chosen['residual_z'],
+            'z_reference': chosen['z_reference'],
+            'window_m': window,
+            'basis': 'point_in_cells+below_only+unique_height',
+            'map_version': map_value.get('map_version')}
 
 
 def _support_contains_segment(surface, resolution, a, b, config, cells=None, tol=None):
@@ -520,14 +606,33 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
         if contact_window is None:
             return dict(zero, reason='hold')
     # observed / predicted 都是**估计量**，用关联容差；后续碰撞/净空/制动仍走几何判据
-    support = _support_at(map_value, observed, config, tol=config.support_assoc_tol_m)
+    # R3-02 L2-A1：严格关联失败时，只允许投影到**本段已声明的支撑**（contacts）。
+    # 这样"跨层过渡中机体高度位于两层之间"可继续跟踪，但不能把漂移投影到任意面。
+    surface_index = {s['surface_id']: s for s in map_value.get('surfaces', ())}
+
+    def contact_for(point):
+        found = _support_at(map_value, point, config, tol=config.support_assoc_tol_m)
+        if found is not None:
+            return found, None
+        declared = tuple(sid for sid in contacts if isinstance(sid, str))
+        projection = _planned_contact(map_value, point, config,
+                                      restrict_to=declared or None)
+        if projection is None:
+            return None, None
+        return surface_index.get(projection['surface_id']), projection
+
+    support, observed_projection = contact_for(observed)
     # ★运动中失去支撑关联必须立即停车★（2026-11-27 实测出来的洞）：
     # 原来 support 只在"段末判定是否到段"处用到，跟踪过程中它可以是 None 而车照走。
     # 实测：把反馈位姿抬 0.5 m（完全脱离支撑面）后 track_segment 仍返回 stop=False。
     # 这里在**跟踪入口**就拒绝：关联不上就没有合法的接触语义，继续发速度等于盲走。
     if support is None:
         return dict(zero, reason='E_LOCAL_SUPPORT')
-    target_supported = support is not None and support['surface_id'] == contacts[1]
+    # ★投影只允许用于"继续运动中"，绝不允许用来**认证到达/到段**★：
+    # 过冲或错高度的位姿若靠投影被判 target_supported，等于把真实偏差说成已到支撑面。
+    target_supported = (support is not None and support['surface_id'] == contacts[1]
+                        and observed_projection is None)
+    # 预测位姿一律严格关联：投影只处理"当前反馈"的过渡态，不外推到下一秒。
     predicted_support = _support_at(map_value, pose, config, tol=config.support_assoc_tol_m)
     predicted_target_supported = predicted_support is not None and predicted_support['surface_id'] == contacts[1]
     tail_end = tuple(pose[i] + previous[i] * config.command_latency_bound_s for i in range(3))
@@ -725,6 +830,13 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         #   support_tol_m★（2026-11-27 裁决：两类容差分离，几何/碰撞/净空判据一律不动）。
         tol = config.support_assoc_tol_m if label == 'start' else None
         chosen = _support_at(map_value, point, config, surfaces, cell_sets, tol=tol)
+        projection = None
+        if chosen is None and label == 'start':
+            # R3-02 L2-A1：受控投影（默认关闭）。只把**规划接触点**投到合法支撑，
+            # 估计位姿不覆盖；窗口=已治理 max_step_m；歧义/未知/超窗一律拒绝。
+            projection = _planned_contact(map_value, point, config, surfaces, cell_sets)
+            if projection is not None:
+                chosen = surfaces[projection['surface_id']]
         if chosen is None:
             info = associate(map_value, point, config,
                              tol=config.support_assoc_tol_m if label == 'start' else None,
@@ -736,7 +848,15 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                                 len(info['candidates']), info['ambiguous'], info['map_version']))
         if not safe_ceiling(point, chosen['surface_id']):
             raise LocalError('E_LOCAL_CLEARANCE', label + ' is below a low ceiling')
-        return chosen['surface_id'], assoc_info(point, tol)
+        info = assoc_info(point, tol)
+        if projection is not None:
+            # 严格关联未通过、由受控投影补出接触点：如实标记来源与差值。
+            info = dict(info)
+            info.update(valid=True, ambiguous=False,
+                        surface_id=projection['surface_id'],
+                        assoc_delta_m=projection['assoc_delta_m'],
+                        projected=True, contact_projection=projection)
+        return chosen['surface_id'], info
 
     first_sid, start_assoc = resolve(start, 'start')
     goal_sid, goal_assoc = resolve(goal, 'goal')
@@ -942,7 +1062,12 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     # 不能用放宽 checker z_tol 的办法替代：那会把脚下地面当成 0 净空顶棚，
     # 且会让"低屋顶必须拒绝"的负控失去判据。
     first_z = surfaces[first_sid]['z_reference']
-    if abs(points[0][2] - first_z) > config.support_assoc_tol_m + 1e-12:
+    # 首点容差：严格关联时用 support_assoc_tol_m；经**受控投影**成立时，
+    # 只允许到实际投影量为止（不是把关联容差放宽到整条轨迹）。
+    first_tol = config.support_assoc_tol_m
+    if start_assoc.get('projected'):
+        first_tol = max(first_tol, abs(float(start_assoc.get('assoc_delta_m') or 0.)))
+    if abs(points[0][2] - first_z) > first_tol + 1e-12:
         raise LocalError('E_LOCAL_SUPPORT',
                          'first point z deviates beyond support association tolerance')
     check_points = list(points)
