@@ -89,3 +89,24 @@
 | 测试 | `test_02d_goal_layer_mismatch_is_reported_not_hidden`；planner 23 OK |
 
 **能力边界**：FAR 不支持"指定目标层"的跨层场景时应由 Assembly 拒绝该组合；本轮只加判据与状态，不改 Assembly 选择逻辑（留待 C 项/装配校验）。
+
+## 7. Support 坡道补证与能力登记（2026-12-03）
+
+**TF 来源与时效**：4 个采集位姿的 `map<-rslidar` 均由 `terrain_tf_ab_probe` 实跑读取（`tf_at=stamp`，链式与直查差 0），逐条记入 `ramp_capture_manifest.json`；不是事后手工填写。
+
+**`gap ≤0.15 m` 依据**：= 1.5×resolution(0.1 m)，只作"两带是否实际相邻"的**拓扑**判据；不参与净空、碰撞、支撑关联或到达判据。坡面 10° 在 0.35 m 带内高差 0.062 m < 层厚 0.08 m，0.15 m 不允许跨带虚假连通。
+
+**14 次转层语义**：路线跨 14 个相邻带（b05→b19），每次 step 高差 ≈0.06 m，是连续坡的离散表达，**不是跳层**；`b05` 与 `b19` 的 z 分别为 0.107/0.729，与实采点云层中位数一致。
+
+**最大连通块筛选**：被剔除的 `b01`（x≈-5.3）与主链 `b05` 的 footprint gap 2.1 m，是远处平台而非坡面；未删除与坡面相邻的任何有效带。
+
+**真实 Support 服务消费**（`support_service_ramp.txt` / `_negative.txt`）：
+
+| 用例 | 结果 |
+|---|---|
+| `/make_plan` start b05 → goal b19（hint b19） | 返回 **54 poses** Route；`map_id=ramp_scan10`、`map_version=2` |
+| 目标 z=0.50（错层） | 空 plan + `E_PLAN_GOAL_INVALID`（"goal height has no measured support within 0.10 m"） |
+
+**能力登记**：`manifest.v3.json` 增可选 `capability.goal_layer_selection`；`global_far=false`、`global3d=true`；composer 增 `--require-goal-layer`，缺能力即 `E_COMP_GOAL_LAYER`（正反控 2 例，composer 19 OK）。
+
+**构建债**：容器 `devel` 的 `navigation_interfaces` 是 pip 安装副本，本轮用源码覆盖同步；正式镜像重建时须 `pip install`（已记入技术债）。

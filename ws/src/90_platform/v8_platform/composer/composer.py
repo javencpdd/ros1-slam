@@ -86,7 +86,7 @@ def _topo_cycle(roles):
     return []
 
 
-def compatibility(store, entries):
+def compatibility(store, entries, require_goal_layer=False):
     """流程3 兼容比对（本切片面）：地图供需＋运动学配对；冲突抛错，通过返回报告条目。
 
     消息级语义匹配（io.inputs/outputs 逐对）归 V8-06/07 适配器层，报告留 adapters 槽位。
@@ -132,10 +132,22 @@ def compatibility(store, entries):
                                     planner['id'], pair[0], controller['id'], pair[1]))
         report.append({'check': 'kinematics_pair', 'planner': planner['id'],
                        'controller': controller['id'], 'pair': list(pair)})
+    # 目标层选择能力：FAR 原生按点云连通性给航点、不表达指定目标层（R3-01 B2 实测）。
+    # 需要指定目标层的任务必须显式声明 require_goal_layer，否则缺能力的 planner 一律拒绝。
+    for entry in entries:
+        if 'global_planner' not in entry['roles']:
+            continue
+        declared = raw(entry)['capability'].get('goal_layer_selection')
+        if require_goal_layer and declared is not True:
+            raise ComposerError('E_COMP_GOAL_LAYER',
+                                '%s 未声明 goal_layer_selection=true，不能承担需要指定目标层的任务'
+                                % entry['id'])
+        report.append({'check': 'goal_layer_selection', 'component': entry['id'],
+                       'declared': declared, 'required': bool(require_goal_layer)})
     return report
 
 
-def compose(store, component_ids):
+def compose(store, component_ids, require_goal_layer=False):
     """对选中组件做结构检测；通过返回组合摘要，否则抛 ComposerError（fail-closed）。"""
     component_ids = list(dict.fromkeys(component_ids))  # 去重保序
     if not component_ids:
@@ -209,7 +221,7 @@ def compose(store, component_ids):
             topic_owner[topic_name] = entry['id']
 
     declared = sorted(e['id'] for e in entries if e['evidence']['claimed_only'])
-    report = compatibility(store, entries)
+    report = compatibility(store, entries, require_goal_layer)
     return {
         'ok': True,
         'components': sorted(component_ids),
@@ -223,12 +235,12 @@ def compose(store, component_ids):
     }
 
 
-def lock(store, component_ids):
+def lock(store, component_ids, require_goal_layer=False):
     """流程6 确定性锁文件：compose+compat 全过后生成；digest＝规范序列化的 sha256。
 
     declared_only 组件在锁内如实标注（22 号铁则的登记面：未验证组件不得宣称支持）。
     """
-    result = compose(store, component_ids)
+    result = compose(store, component_ids, require_goal_layer)
     component_ids = list(dict.fromkeys(component_ids))  # 与 compose 同口径去重，锁摘要不受重复选择影响
     payload = {
         'lock_version': 1,
@@ -273,6 +285,8 @@ def main(argv):
     parser.add_argument('--select', required=True)
     parser.add_argument('--provenance')
     parser.add_argument('--lock', help='组合通过后写锁文件到该路径')
+    parser.add_argument('--require-goal-layer', action='store_true',
+                        help='任务需要指定目标层：缺 goal_layer_selection 的 planner 一律拒绝')
     try:
         args = parser.parse_args(argv)
     except SystemExit:
@@ -282,7 +296,8 @@ def main(argv):
     try:
         store = load(args.directory, args.provenance)
         ids = [part.strip() for part in args.select.split(',') if part.strip()]
-        result = lock(store, ids) if args.lock else compose(store, ids)
+        result = (lock(store, ids, args.require_goal_layer) if args.lock
+                  else compose(store, ids, args.require_goal_layer))
     except (ComposerError, reg.RegistryError) as error:
         print(json.dumps({'ok': False, 'reason': error.code if isinstance(error, ComposerError)
                           else 'E_REG_INVALID', 'detail': str(error)}, ensure_ascii=False))

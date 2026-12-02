@@ -38,6 +38,29 @@ class ComposerTests(unittest.TestCase):
     def setUpClass(cls):
         cls.store = comp.load(MDIR)
 
+    def test_goal_layer_required_rejects_planner_without_capability(self):
+        """FAR 不声明目标层选择：需要指定目标层的任务必须被 Assembly 拒绝。"""
+        fstore = comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
+        ids = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map3d', 'v8.fw.global_far']
+        with self.assertRaises(comp.ComposerError) as ctx:
+            comp.compose(fstore, ids, require_goal_layer=True)
+        self.assertEqual(ctx.exception.code, 'E_COMP_GOAL_LAYER')
+        result = comp.compose(fstore, ids)
+        self.assertTrue(any(item['check'] == 'goal_layer_selection'
+                            and item['component'] == 'v8.fw.global_far'
+                            and item['declared'] is False
+                            for item in result['compatibility']))
+
+    def test_goal_layer_required_accepts_support_planner(self):
+        """Support（global3d）声明 goal_layer_selection=true，可承担指定目标层任务。"""
+        fstore = comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
+        ids = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map3d', 'v8.fw.global3d']
+        result = comp.compose(fstore, ids, require_goal_layer=True)
+        self.assertTrue(any(item['check'] == 'goal_layer_selection'
+                            and item['component'] == 'v8.fw.global3d'
+                            and item['declared'] is True
+                            for item in result['compatibility']))
+
     def test_positive_real_stack(self):
         result = comp.compose(self.store, STACK)
         self.assertTrue(result['ok'])
