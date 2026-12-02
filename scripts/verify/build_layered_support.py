@@ -138,6 +138,12 @@ def build_band(points, map_id, version, resolution, band_m, bounds, min_cells,
                          'cells': {'encoding': 'rle', 'runs': rep.encode_cells(cells)},
                          'edges': []})
     by_id = {surface['surface_id']: surface for surface in surfaces}
+
+    def gap(left, right):
+        dx = max(0.0, max(left['min_x'], right['min_x']) - min(left['max_x'], right['max_x']))
+        dy = max(0.0, max(left['min_y'], right['min_y']) - min(left['max_y'], right['max_y']))
+        return max(dx, dy)
+
     present = [band for band in sorted(bands) if ('b%02d' % band) in by_id]
     for position, band in enumerate(present):
         surface = by_id['b%02d' % band]
@@ -146,6 +152,9 @@ def build_band(points, map_id, version, resolution, band_m, bounds, min_cells,
             if not 0 <= neighbour < len(present):
                 continue
             other = by_id['b%02d' % present[neighbour]]
+            # ★只连真正相邻的带★：2.1 m 空洞若靠"编号相邻"硬连，就是虚构连通。
+            if gap(surface['footprint'], other['footprint']) > 0.15:
+                continue
             drop = abs(other['z_reference'] - surface['z_reference'])
             # ★边必须连通所有相邻带★：drop<=EDGE_TOL 时仍要加边，只是不外扩足迹，
             # 否则契约会报 unreachable（之前正是漏了这条）。
@@ -156,6 +165,27 @@ def build_band(points, map_id, version, resolution, band_m, bounds, min_cells,
                 # 只向右外扩 0.05 m：与下一带左边缘重叠即可满足 multiple_surfaces_per_xy；
                 # 双向外扩会让隔带也重叠，触发 E_MAP_ML_SAME_Z。
                 surface['footprint']['max_x'] = round(surface['footprint']['max_x'] + 0.05, 6)
+    # 只保留最大连通块：连不到主链的带（跨空洞）直接丢弃，不留"孤立面"充数。
+    if surfaces:
+        adjacency = {surface['surface_id']: {edge['to'] for edge in surface['edges']}
+                     for surface in surfaces}
+        for sid, links in list(adjacency.items()):
+            for other in list(links):
+                adjacency.setdefault(other, set()).add(sid)
+        best = set()
+        for sid in adjacency:
+            component = set()
+            stack = [sid]
+            while stack:
+                current = stack.pop()
+                if current in component:
+                    continue
+                component.add(current)
+                stack.extend(adjacency.get(current, set()) - component)
+            if len(component) > len(best):
+                best = component
+        surfaces = [surface for surface in surfaces
+                    if surface['surface_id'] in best]
     return {'schema_version': 3, 'map_id': map_id, 'map_version': int(version),
             'frame': 'map', 'kind': 'support_map', 'resolution': float(resolution),
             'origin': [float(x_min), float(y_min), 0.0],
@@ -170,7 +200,8 @@ def build_band(points, map_id, version, resolution, band_m, bounds, min_cells,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--pcd', required=True)
+    parser.add_argument('--pcd', nargs='+', required=True,
+                        help='一个或多个 PCD；多份必须已在同一 world/map 系')
     parser.add_argument('--map-id', default='ramp_scan10')
     parser.add_argument('--version', type=int, default=2)
     parser.add_argument('--resolution', type=float, default=0.1)
@@ -188,10 +219,13 @@ def main():
     parser.add_argument('--band-m', type=float, default=0.35)
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
-    pcd = Path(args.pcd)
-    points = read_ascii_pcd(pcd)
+    pcds = [Path(item) for item in args.pcd]
+    points = []
+    for pcd in pcds:
+        points.extend(read_ascii_pcd(pcd))
     bounds = (args.x_min, args.x_max, args.y_min, args.y_max, args.z_min, args.z_max)
-    digest = hashlib.sha256(pcd.read_bytes()).hexdigest()
+    digest = hashlib.sha256('|'.join(
+        hashlib.sha256(pcd.read_bytes()).hexdigest() for pcd in pcds).encode()).hexdigest()
     if args.mode == 'band':
         value = build_band(points, args.map_id, args.version, args.resolution,
                            args.band_m, bounds, args.min_cells,

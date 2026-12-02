@@ -1,0 +1,52 @@
+{
+ "capture_tool": "scripts/verify/cloud_to_pcd.py --frames 10",
+ "captures": [
+  {
+   "pcd": "data/maps/ramp_multi_x50.pcd",
+   "points": 154817,
+   "sha256": "7c99ce0992fb7043f29b1ddeea2dab219c52ce0b5cb779b50317fd2a94a81a55",
+   "spawn": [
+    -5.0,
+    0.0,
+    0.6
+   ],
+   "transform": "0,15,0,-5.0,0,0.45"
+  },
+  {
+   "pcd": "data/maps/ramp_multi_x40.pcd",
+   "points": 118297,
+   "sha256": "3b61a58e15764c430ad1d16355e12a23cd0c9656d8ad04c72e3931d666dc0ece",
+   "spawn": [
+    -4.0,
+    0.0,
+    0.7
+   ],
+   "transform": "0,4.99,0,-4.099,0,0.564"
+  },
+  {
+   "pcd": "data/maps/ramp_scan10_multi.pcd",
+   "points": 176269,
+   "sha256": "f15299585a72058cfa1f44ac8c4f5bb6f0690b2dad00ebc6a73ca067f718fb5c",
+   "spawn": [
+    -2.6,
+    0.0,
+    0.9
+   ],
+   "transform": "0,5.01,0,-2.704,0,0.810"
+  },
+  {
+   "pcd": "data/maps/ramp_multi_x10.pcd",
+   "points": 66814,
+   "sha256": "f0df73612378469e45b787e757a1987e8d6c34316296f4b4f147e81b4decd0b9",
+   "spawn": [
+    -1.0,
+    0.0,
+    1.0
+   ],
+   "transform": "0,5.01,0,-1.102,0,1.093"
+  }
+ ],
+ "frame_map": "map (LIO origin == world origin; spawn anchors recorded)",
+ "note": "PCD 不入库（体积），只登记 sha256 与采集参数；融合地图见 ramp_scan10_v2_fused.json",
+ "scene": "ramp_scan10.world (10 deg)"
+}
