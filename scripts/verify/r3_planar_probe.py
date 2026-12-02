@@ -21,7 +21,8 @@ FRAME = 'r3_map'
 BASE_FRAME = 'r3_map_probe'
 MAP_TOPIC = '/r3_planar/map'
 RESOLUTION = 0.2
-CLOUD_TOPIC = '/r3_planar/points'
+CLOUD_TOPIC = '/r3_planar/guarded'
+RAW_TOPIC = '/r3_planar/raw'
 
 
 def grid(closed=False):
@@ -115,6 +116,12 @@ def near(point, x, y, tol=0.45):
 def probe(binary, name, plugin, map_pub):
     namespace = '/' + name
     rospy.set_param(namespace + '/plugin', plugin)
+    # 宿主观测入口守卫：未来/过期观测在入口丢弃，costmap 只订阅 filtered 话题
+    rospy.set_param(namespace + '/observation_guard', True)
+    rospy.set_param(namespace + '/raw_observation_topic', RAW_TOPIC)
+    rospy.set_param(namespace + '/filtered_observation_topic', CLOUD_TOPIC)
+    rospy.set_param(namespace + '/observation_max_future_s', 0.5)
+    rospy.set_param(namespace + '/observation_max_age_s', 2.0)
     rospy.set_param(namespace + '/global_costmap', {
         'global_frame': FRAME, 'robot_base_frame': BASE_FRAME,
         'update_frequency': 8.0, 'publish_frequency': 2.0,
@@ -127,7 +134,7 @@ def probe(binary, name, plugin, map_pub):
         'obstacle': {'observation_sources': 'cloud',
                      'cloud': {'topic': CLOUD_TOPIC, 'data_type': 'PointCloud2',
                                'marking': True, 'clearing': True,
-                               'obstacle_range': 8.0, 'raytrace_range': 8.0,
+                               'obstacle_range': 3.0, 'raytrace_range': 3.0,
                                'max_obstacle_height': 2.0, 'min_obstacle_height': -1.0,
                                'expected_update_rate': 0.0,
                                'observation_persistence': 0.0}},
@@ -174,7 +181,7 @@ def probe(binary, name, plugin, map_pub):
         dynamic = {}
         try:
             from sensor_msgs.msg import PointCloud2 as _Cloud
-            scan_pub = rospy.Publisher(CLOUD_TOPIC, _Cloud, queue_size=1)
+            scan_pub = rospy.Publisher(RAW_TOPIC, _Cloud, queue_size=1)
             rospy.sleep(0.5)
             # 1) 合法动态障碍被 Costmap 消费：注入点取**基线路径上**的真实点，
             #    判据是"路径相对基线改变"——否则 (2.3,0.7) 这类静态已占点恒真、无鉴别力。
@@ -214,22 +221,25 @@ def probe(binary, name, plugin, map_pub):
             dynamic['wrong_frame_scan_ignored'] = (
                 len(foreign) == len(blocked)
                 and all(math.dist(a, b) < 0.05 for a, b in zip(foreign, blocked)))
-            # 4) 未来时间戳观测：不得当成有效观测标进 Costmap
-            publish_scan(scan_pub, 1.2, 1.2, persist_s=0.0,
-                         stamp=rospy.Time.now() + rospy.Duration(10.0))
-            rospy.sleep(0.6)
-            future = coordinates(wait_for_reply(make_plan, start, goal, process,
-                                                lambda item: bool(item.poses)))
-            # 判据改"既有标记未被未来戳清除"：GP 对同一输入本就不保证路径唯一，
-            # 用"与 blocked 逐点一致"会把正常的等价路径判成缺陷。
-            dynamic['future_stamp_ignored'] = not any(
-                near(p, marker[0], marker[1], 0.18) for p in future)
-            # 真正要证的是"未来戳观测被拒绝"：注入点 (1.2,1.2) 在基线路径上，
-            # 若被接受，路径必须绕开它；仍经过 ⇒ 被丢弃。
-            dynamic['future_stamp_rejected'] = any(
-                near(p, 1.2, 1.2, 0.22) for p in future)
-            if dynamic['future_stamp_ignored']:
-                negatives.append('future_stamp_ignored')
+            # 4) 未来时间戳观测：先证"注入点确实在 blocked 路径上"，再判"路径是否被改变"
+            future_point = blocked[len(blocked) // 2] if blocked else None
+            dynamic['future_point'] = ([round(future_point[0], 3), round(future_point[1], 3)]
+                                       if future_point else None)
+            dynamic['future_point_precondition'] = bool(
+                future_point and any(near(p, future_point[0], future_point[1], 0.05)
+                                     for p in blocked))
+            if dynamic['future_point_precondition']:
+                publish_scan(scan_pub, future_point[0], future_point[1],
+                             stamp=rospy.Time.now() + rospy.Duration(10.0))
+                rospy.sleep(0.6)
+                future = coordinates(make_plan(start, goal, 0.0).plan)
+                dynamic['future_stamp_rejected'] = (
+                    len(future) == len(blocked)
+                    and all(math.dist(a, b) < 0.05 for a, b in zip(future, blocked)))
+                if dynamic['future_stamp_rejected']:
+                    negatives.append('future_stamp_rejected')
+            else:
+                dynamic['future_stamp_rejected'] = None
             if dynamic.get('obstacle_changes_path'):
                 negatives.append('dynamic_obstacle_changes_path')
             if dynamic['stream_loss_keeps_marking']:

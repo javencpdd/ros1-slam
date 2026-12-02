@@ -47,7 +47,7 @@
 | (-1.0,0,1.0) | t=(-1.102,0,1.093), rpy=(0,5.01,0) | `ramp_multi_x10.pcd` |
 
 - 各 `map<-rslidar` 平移与 spawn 一致 ⇒ LIO 的 map 原点=world 原点，可直接融合；不是"各自独立 map 拼贴"。
-- PCD 不入库（14 MB），只登记 sha256 与采集参数。
+- 单帧 PCD 不入库（4.8 MB 的多帧合并件随证据入库 `ramp_band/ramp_scan10_multi.pcd`），其余只登记 sha256 与采集参数。
 
 **融合分带**（`build_layered_support.py --mode band`）：
 
@@ -161,7 +161,7 @@
 - 修复后 `global/start` z=**0.002833**（`global_start_after.txt`），Support `ok:true, points:7`。
 - 端到端 `bt_end_to_end.json`：`bt_outcome=reached`、local `hold`。
 
-**待复核（不冒充通过）**：该次 goal `4.9,2.0` 与 pose `5.19,2.45` 几何距离 ≈0.54 m，却报 `reached`，超出 0.25 m 到达判据；`moved_during_task_m`/`err_to_goal_m` 为 `null`。判定属 local 完成判据或探针口径问题，转 R3-02 复核，不在本包下结论。
+**口径澄清**：`reached` 时的 `end_pose=(4.945,2.002)` 与 goal `(4.9,2.0)` 误差 **0.045 m**，在 0.25 m 判据内；0.54 m 是"发目标那一刻 pose→goal"的距离，不是到达误差。`moved_during_task_m`/`err_to_goal_m` 为 `null` 属探针未填，转 R3-02 补字段。
 
 **回归**：framework 493 OK（`framework_start_relay.txt`）。
 
@@ -177,7 +177,7 @@
 
 **2.4 仍未做**：Costmap 动态层真实观测时效（地图/观测时间一致、过期清除、断流不清空、错 frame/未来戳拒绝）——留待下一轮。
 
-## 12. 2.4 Costmap 动态观测时效（`planar_dynamic.txt`）
+## 12. 2.4 Costmap 动态观测时效（**已作废，最终口径见 §18**）
 
 探针增 ObstacleLayer（`observation_sources=scan`，`expected_update_rate=0`、`observation_persistence=0`：缺数据不判 not current，标记保留到合法 clearing），两插件各 4 项：
 
@@ -238,7 +238,7 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 
 **当前结论**：R3-01 的 2.4 **未通过**，未用参数/判据掩盖。
 
-## 16. 2.4 动态层定位结论（PointCloud2 + 顺序修正后）
+## 16. 2.4 动态层定位结论（**已作废，最终口径见 §18**）
 
 **根因链**：
 1. 原注入点 (2.3,0.7) 是探针自己的 `occupied_goal` 负控点（静态已占）→ 判据恒真；
@@ -258,7 +258,7 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 
 **结论**：2.4 的四项里三项已真实通过；**GlobalPlanner 未拒绝未来时间戳观测**——这是真缺陷（Navfn 拒绝），不是判据问题。`marker_cost` 读数恒 0，属发布栅格索引口径问题，已降级为辅助读数，判据统一用路径变化。
 
-## 17. 2.4 定案：三项通过、未来戳未被拒绝（既有行为，转下游）
+## 17. 2.4 定案（**已作废：当时结论"未来戳未拒绝"已被 §18 的宿主守卫推翻**）
 
 | 用例 | GlobalPlanner | Navfn | 判据 |
 |---|---|---|---|
@@ -270,3 +270,25 @@ marker 格代价恒为 0（free），且路径与基线逐点一致 → **Obstac
 **性质判定**：`costmap_2d::ObstacleLayer` 本身不校验观测 stamp 是否为未来（只用 stamp 查 tf，`transform_tolerance` 允许向前插值）。这是 costmap 既有行为，不是本次改动引入；R3-01 的 2D 宿主直连该层，因此"未来戳拒绝"在宿主侧不成立。
 
 **处置**：不伪造拒绝。记为 R3-01 遗留缺陷，交**观测入口层**（R3-03 `dynamic_obstacles_node` 已有 stamp 语义 / R3-02 局部观测入口）做入口级拒绝，或在宿主观测回调前加包装层——需主理人确认归属，未擅自扩 R3-01 范围。
+
+## 18. 2.4 最终口径（唯一有效，2026-12-03）
+
+**宿主新增观测入口守卫**（`planar_planner_node.cpp`）：`~observation_guard` 开启后，宿主订阅 `~raw_observation_topic`，按 stamp 丢弃 `> now+0.5 s`（未来）与 `> now-2.0 s`（过期）的观测，合规者转发到 `~filtered_observation_topic`；costmap 只订阅 filtered。**这是代码级拒绝，不是探针口径。**
+
+**实测（`planar_dynamic.txt`，守卫二进制 `/tmp/planar_devel2/...`，BUILD_RC=0、0 error）**：
+
+| 用例 | GlobalPlanner | Navfn |
+|---|---|---|
+| 动态障碍改变路径 | True | True |
+| 断流后保留标记 | True | True |
+| 错 frame 忽略 | True | True |
+| 未来戳前置控制（注入点在 blocked 路径上） | True | True |
+| **未来戳拒绝（路径与 blocked 逐点一致）** | **True** | **True** |
+
+`exit_code=0`（两插件）。`obstacle_range/raytrace_range` 已回默认 3.0（不靠放大参数喂绿）。
+
+**Support 服务原件**（`support_service_ramp.txt`，python 直调，避免 rosservice YAML 解析问题）：
+- 正控：`poses=54`、`ok=true`、`map_id=ramp_scan10`、`map_version=2`
+- 负控：`poses=0`、`ok=false`、`reason=E_PLAN_GOAL_INVALID`
+
+**仍非本包**：`costmap_2d::ObstacleLayer` 自身不校验未来戳（源码不在库）；宿主守卫是本包的补齐，若其他消费方直连该层，仍需各自入口校验。

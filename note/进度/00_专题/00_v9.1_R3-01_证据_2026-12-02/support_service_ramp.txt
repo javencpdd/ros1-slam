@@ -1,13 +1,152 @@
-== poses_count=0
-expansions: 1157
-length: 6.997056
-map_id: ramp_scan10
-map_version: 2
-ok: true
-policy:
-  min_clearance_m: 0.05
-  obstacle_count: 0
-  obstacle_schema: map/v3
-segments:
-- cells: 3
-  surface: b05
+{
+ "positive": {
+  "poses": 54,
+  "status": {
+   "ok": true,
+   "segments": [
+    {
+     "surface": "b05",
+     "cells": 3
+    },
+    {
+     "surface": "b06",
+     "cells": 3
+    },
+    {
+     "surface": "b07",
+     "cells": 4
+    },
+    {
+     "surface": "b08",
+     "cells": 3
+    },
+    {
+     "surface": "b09",
+     "cells": 4
+    },
+    {
+     "surface": "b10",
+     "cells": 3
+    },
+    {
+     "surface": "b11",
+     "cells": 4
+    },
+    {
+     "surface": "b12",
+     "cells": 3
+    },
+    {
+     "surface": "b13",
+     "cells": 4
+    },
+    {
+     "surface": "b14",
+     "cells": 3
+    },
+    {
+     "surface": "b15",
+     "cells": 4
+    },
+    {
+     "surface": "b16",
+     "cells": 3
+    },
+    {
+     "surface": "b17",
+     "cells": 4
+    },
+    {
+     "surface": "b18",
+     "cells": 3
+    },
+    {
+     "surface": "b19",
+     "cells": 6
+    }
+   ],
+   "transitions": [
+    {
+     "from": "b05",
+     "to": "b06"
+    },
+    {
+     "from": "b06",
+     "to": "b07"
+    },
+    {
+     "from": "b07",
+     "to": "b08"
+    },
+    {
+     "from": "b08",
+     "to": "b09"
+    },
+    {
+     "from": "b09",
+     "to": "b10"
+    },
+    {
+     "from": "b10",
+     "to": "b11"
+    },
+    {
+     "from": "b11",
+     "to": "b12"
+    },
+    {
+     "from": "b12",
+     "to": "b13"
+    },
+    {
+     "from": "b13",
+     "to": "b14"
+    },
+    {
+     "from": "b14",
+     "to": "b15"
+    },
+    {
+     "from": "b15",
+     "to": "b16"
+    },
+    {
+     "from": "b16",
+     "to": "b17"
+    },
+    {
+     "from": "b17",
+     "to": "b18"
+    },
+    {
+     "from": "b18",
+     "to": "b19"
+    }
+   ],
+   "expansions": 1157,
+   "length": 6.997056,
+   "map_id": "ramp_scan10",
+   "map_version": 2,
+   "policy": {
+    "min_clearance_m": 0.05,
+    "obstacle_schema": "map/v3",
+    "obstacle_count": 0
+   }
+  }
+ },
+ "negative": {
+  "poses": 0,
+  "status": {
+   "ok": false,
+   "reason": "E_PLAN_GOAL_INVALID",
+   "detail": "goal height has no measured support within 0.10 m",
+   "map_id": "ramp_scan10",
+   "map_version": 2,
+   "policy": {
+    "min_clearance_m": 0.05,
+    "obstacle_schema": "map/v3",
+    "obstacle_count": 0
+   }
+  }
+ }
+}

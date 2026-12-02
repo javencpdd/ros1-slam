@@ -11,6 +11,7 @@
 #include <costmap_2d/costmap_2d_ros.h>
 #include <geometry_msgs/PoseStamped.h>
 #include <nav_core/base_global_planner.h>
+#include <sensor_msgs/PointCloud2.h>
 #include <nav_msgs/GetPlan.h>
 #include <pluginlib/class_loader.hpp>
 #include <ros/ros.h>
@@ -93,6 +94,21 @@ class PlanarPlanner {
       throw std::runtime_error("E_PLAN_PLUGIN_INTERFACE: unable to close unguarded service");
     }
     update_ = private_nh_.createTimer(ros::Duration(1.0 / frequency), &PlanarPlanner::update, this);
+    // ★观测入口守卫★：costmap_2d 的 ObstacleLayer 只用 stamp 查 tf、不校验未来戳，
+    // 这里在宿主入口把"未来 / 过期"观测挡掉，再转给 costmap 订阅的 filtered 话题。
+    if (private_nh_.param("observation_guard", false)) {
+      max_future_s_ = private_nh_.param("observation_max_future_s", 0.5);
+      max_age_s_ = private_nh_.param("observation_max_age_s", 2.0);
+      const auto raw = private_nh_.param<std::string>(
+          "raw_observation_topic", "/raw_observation");
+      const auto filtered = private_nh_.param<std::string>(
+          "filtered_observation_topic", "/guarded_observation");
+      observation_pub_ = private_nh_.advertise<sensor_msgs::PointCloud2>(filtered, 10);
+      observation_sub_ = private_nh_.subscribe<sensor_msgs::PointCloud2>(
+          raw, 10, &PlanarPlanner::guardObservation, this);
+      ROS_INFO_STREAM("Observation guard: " << raw << " -> " << filtered
+                      << " (future>" << max_future_s_ << "s, age>" << max_age_s_ << "s)");
+    }
     service_ = private_nh_.advertiseService("make_plan", &PlanarPlanner::makePlan, this);
     ROS_INFO_STREAM("Planar planner " << name << " using " << costmap_->getGlobalFrameID());
   }
@@ -131,6 +147,30 @@ class PlanarPlanner {
   }
 
   void update(const ros::TimerEvent&) { costmap_->updateMap(); }
+
+  void guardObservation(const sensor_msgs::PointCloud2::ConstPtr& message) {
+    const double now = ros::Time::now().toSec();
+    const double stamp = message->header.stamp.toSec();
+    if (!std::isfinite(stamp)) {
+      ++observation_rejected_invalid_;
+      return;
+    }
+    if (stamp > now + max_future_s_) {
+      ++observation_rejected_future_;
+      return;
+    }
+    if (stamp + max_age_s_ < now) {
+      ++observation_rejected_stale_;
+      return;
+    }
+    ++observation_forwarded_;
+    observation_pub_.publish(*message);
+  }
+
+  std::uint64_t observation_forwarded_{0};
+  std::uint64_t observation_rejected_future_{0};
+  std::uint64_t observation_rejected_stale_{0};
+  std::uint64_t observation_rejected_invalid_{0};
 
   static bool reject(const char* reason) {
     ROS_WARN_STREAM("Planar plan refused: " << reason);
@@ -207,6 +247,10 @@ class PlanarPlanner {
   tf2_ros::TransformListener listener_;
   pluginlib::ClassLoader<nav_core::BaseGlobalPlanner> loader_;
   std::unique_ptr<costmap_2d::Costmap2DROS> costmap_;
+  ros::Subscriber observation_sub_;
+  ros::Publisher observation_pub_;
+  double max_future_s_{0.5};
+  double max_age_s_{2.0};
   boost::shared_ptr<nav_core::BaseGlobalPlanner> planner_;
   ros::Timer update_;
   ros::ServiceServer service_;
