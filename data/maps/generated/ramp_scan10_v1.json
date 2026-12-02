@@ -1,0 +1,211 @@
+{
+ "schema_version": 3,
+ "map_id": "ramp_scan10",
+ "map_version": 1,
+ "frame": "map",
+ "kind": "support_map",
+ "resolution": 0.1,
+ "origin": [
+  1.4000000000000001,
+  -1.5,
+  0.0
+ ],
+ "extent": {
+  "width": 4,
+  "height": 30
+ },
+ "cell_states": [
+  "free",
+  "occupied",
+  "unknown"
+ ],
+ "unknown_policy": "unknown_not_traversable",
+ "multiple_surfaces_per_xy": false,
+ "source": {
+  "uri": "pcd://ramp_scan10_sensor.pcd?points=6198&voxel=0.030&horizontal=0.80&obstacles=surfaces&z_align=0&frame=camera_init>map;T=0,0,0,0;src=explicit_identity",
+  "sha256": "26d30b3f3cdbdadaa1f0c7009c5058b892bf97d8f1b51ae29874d7073c2757d9"
+ },
+ "surfaces": [
+  {
+   "surface_id": "m1",
+   "z_reference": -0.049209,
+   "thickness_m": 0.05,
+   "representation": "elevation_grid",
+   "data_uri": "elevation://m1",
+   "traversability": "supported",
+   "clearance_min_m": 0.4,
+   "footprint": {
+    "min_x": 1.4000000000000001,
+    "min_y": -1.5,
+    "max_x": 1.8,
+    "max_y": 1.5
+   },
+   "edges": [],
+   "cells": {
+    "encoding": "rle",
+    "runs": [
+     [
+      -15,
+      14,
+      4
+     ],
+     [
+      -14,
+      14,
+      3
+     ],
+     [
+      -13,
+      14,
+      3
+     ],
+     [
+      -12,
+      14,
+      3
+     ],
+     [
+      -11,
+      14,
+      4
+     ],
+     [
+      -10,
+      14,
+      4
+     ],
+     [
+      -9,
+      14,
+      4
+     ],
+     [
+      -8,
+      14,
+      4
+     ],
+     [
+      -7,
+      15,
+      3
+     ],
+     [
+      -6,
+      15,
+      2
+     ],
+     [
+      -5,
+      14,
+      3
+     ],
+     [
+      -4,
+      14,
+      2
+     ],
+     [
+      -3,
+      14,
+      3
+     ],
+     [
+      -2,
+      14,
+      3
+     ],
+     [
+      -1,
+      14,
+      3
+     ],
+     [
+      0,
+      14,
+      3
+     ],
+     [
+      1,
+      14,
+      3
+     ],
+     [
+      2,
+      14,
+      3
+     ],
+     [
+      3,
+      14,
+      3
+     ],
+     [
+      4,
+      14,
+      4
+     ],
+     [
+      5,
+      14,
+      4
+     ],
+     [
+      6,
+      14,
+      2
+     ],
+     [
+      6,
+      17,
+      1
+     ],
+     [
+      7,
+      14,
+      2
+     ],
+     [
+      7,
+      17,
+      1
+     ],
+     [
+      8,
+      14,
+      2
+     ],
+     [
+      9,
+      14,
+      2
+     ],
+     [
+      10,
+      14,
+      2
+     ],
+     [
+      11,
+      14,
+      2
+     ],
+     [
+      12,
+      14,
+      2
+     ],
+     [
+      13,
+      14,
+      3
+     ],
+     [
+      14,
+      14,
+      2
+     ]
+    ]
+   }
+  }
+ ]
+}

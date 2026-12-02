@@ -1,0 +1,364 @@
+{
+ "ok": true,
+ "map": "/opt/ros1-slam/data/maps/generated/r3_03_ramp/ramp_scan10_v1.json",
+ "sha256": "aae260e1a776d239720e1481667764a5e2958ce4ba38ebe2edcf340891f9edee",
+ "surfaces": 1,
+ "start": [
+  1.55,
+  -0.05,
+  -0.049209
+ ],
+ "goal": [
+  1.4500000000000002,
+  1.4500000000000002,
+  -0.049209
+ ],
+ "app": "/opt/ros1-slam/data/maps/generated/r3_03_ramp/ramp_scan10_v1_app.yaml",
+ "task": "/opt/ros1-slam/data/maps/generated/r3_03_ramp/ramp_scan10_v1_task.json",
+ "points": 6198,
+ "horizontal": 696,
+ "build": {
+  "points": 696,
+  "columns": 164,
+  "raw_surfaces": 6,
+  "consolidated_surfaces": 2,
+  "supported_surfaces": 1,
+  "absorbed_surfaces": [],
+  "z_shift": 0.0,
+  "dropped_clusters": [
+   [
+    -0.019969,
+    1
+   ]
+  ],
+  "rejected_surfaces": [
+   {
+    "surface_id": "m0",
+    "z_reference": -0.127568,
+    "footprint": {
+     "min_x": 1.0,
+     "min_y": -1.5,
+     "max_x": 1.5,
+     "max_y": 1.5
+    },
+    "cells": [
+     [
+      10,
+      -15
+     ],
+     [
+      10,
+      -14
+     ],
+     [
+      10,
+      -13
+     ],
+     [
+      10,
+      -12
+     ],
+     [
+      10,
+      10
+     ],
+     [
+      10,
+      11
+     ],
+     [
+      10,
+      12
+     ],
+     [
+      11,
+      -15
+     ],
+     [
+      11,
+      -14
+     ],
+     [
+      11,
+      -13
+     ],
+     [
+      11,
+      -12
+     ],
+     [
+      11,
+      -11
+     ],
+     [
+      11,
+      -10
+     ],
+     [
+      11,
+      -9
+     ],
+     [
+      11,
+      7
+     ],
+     [
+      11,
+      8
+     ],
+     [
+      11,
+      9
+     ],
+     [
+      11,
+      10
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      13
+     ],
+     [
+      12,
+      -15
+     ],
+     [
+      12,
+      -14
+     ],
+     [
+      12,
+      -13
+     ],
+     [
+      12,
+      -12
+     ],
+     [
+      12,
+      -11
+     ],
+     [
+      12,
+      -10
+     ],
+     [
+      12,
+      -9
+     ],
+     [
+      12,
+      -8
+     ],
+     [
+      12,
+      -7
+     ],
+     [
+      12,
+      -6
+     ],
+     [
+      12,
+      -5
+     ],
+     [
+      12,
+      3
+     ],
+     [
+      12,
+      4
+     ],
+     [
+      12,
+      5
+     ],
+     [
+      12,
+      6
+     ],
+     [
+      12,
+      7
+     ],
+     [
+      12,
+      8
+     ],
+     [
+      12,
+      9
+     ],
+     [
+      12,
+      10
+     ],
+     [
+      12,
+      11
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      13,
+      -15
+     ],
+     [
+      13,
+      -14
+     ],
+     [
+      13,
+      -13
+     ],
+     [
+      13,
+      -12
+     ],
+     [
+      13,
+      -11
+     ],
+     [
+      13,
+      -10
+     ],
+     [
+      13,
+      -9
+     ],
+     [
+      13,
+      -8
+     ],
+     [
+      13,
+      -7
+     ],
+     [
+      13,
+      -6
+     ],
+     [
+      13,
+      -5
+     ],
+     [
+      13,
+      -4
+     ],
+     [
+      13,
+      -3
+     ],
+     [
+      13,
+      -2
+     ],
+     [
+      13,
+      -1
+     ],
+     [
+      13,
+      0
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      13,
+      2
+     ],
+     [
+      13,
+      3
+     ],
+     [
+      13,
+      4
+     ],
+     [
+      13,
+      5
+     ],
+     [
+      13,
+      6
+     ],
+     [
+      13,
+      7
+     ],
+     [
+      13,
+      8
+     ],
+     [
+      13,
+      9
+     ],
+     [
+      13,
+      10
+     ],
+     [
+      13,
+      11
+     ],
+     [
+      13,
+      12
+     ],
+     [
+      13,
+      13
+     ],
+     [
+      13,
+      14
+     ],
+     [
+      14,
+      -7
+     ],
+     [
+      14,
+      -6
+     ]
+    ],
+    "reason": "z_out_of_band"
+   }
+  ],
+  "disconnected_surfaces": [],
+  "promoted_edges": [],
+  "rejected_edges": [],
+  "obstacle_mode": "surfaces",
+  "obstacles": 0,
+  "map_version": 1,
+  "levels": [
+   -0.049209
+  ]
+ },
+ "normal_filter": {
+  "input": 6198,
+  "sampled": 6198,
+  "horizontal": 696,
+  "normal_radius_m": 0.16,
+  "normal_k": 10,
+  "normal_threshold": 0.8
+ }
+}
+NEXT: python3 -B /opt/ros1-slam/ws/src/90_platform/v8_platform/framework/nodes/app_runner.py --app /opt/ros1-slam/data/maps/generated/r3_03_ramp/ramp_scan10_v1_app.yaml --execute --interactive --rviz

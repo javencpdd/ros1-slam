@@ -261,7 +261,7 @@
 
 | 项 | 读数 |
 |---|---|
-| 点云 | `frame=rslidar`、stamp 23.184、8816 点、10.08 Hz |
+| 点云 | `frame=rslidar`、stamp 23.184、8816 点（探针未记录速率，约 10 Hz） |
 | `odom←base_link` | rpy=`(0, **-9.99°**, 0)` ⇒ 机器人确实停在 10° 坡上 |
 | `base_link←rslidar` | rpy=`(0, 15.00°, 0)`（安装俯仰） |
 | `map←rslidar` | t=`(-2.726, 0, 0.806)`，rpy=`(0, **5.01°**, 0)` |
@@ -303,28 +303,38 @@
 
 回归：framework **493 OK**（v2 切换后）、representation **99 OK**（含空证据用例）。
 
+
+## 10.20 斜坡地图真实消费（`ramp_consumer_run.txt` + `ramp_map/`）
+
+- 真实图：`graph_3d_gazebo_app_mapped.yaml` 渲染后把 `map_json` 指向 `ramp_scan10_v1.json`；起图后 6 个 `/v8` 节点。
+- `/v8_support_map` 实际发布：`map_id=ramp_scan10`、`map_version=1`、`frame=map`、origin `[1.4,-1.5,0]`、`extent 4×30`。
+- `/v8/local/status`：`latched=false`、`pose_clock.ok=true`、`reason=E_LOCAL_OBSTACLES_STALE`（障碍 TTL 未满足，非支撑关联 PASS）。
+- 这是“斜坡地图被真实消费者加载并读状态”的运行；结果**如实 FAIL/未就绪**，不冒充通过。
+- 归档：`ramp_map/{ramp_scan10_v1.json,build.stdout.txt,ramp_scan10_v1_app.yaml,graph.launch,graph.log}`。
+- `app_runner_prepare --execute --no-gazebo` 在诊断场景 rc=0 但无 stdout/无 out 文件，未建立可观测运行；该失败也保留在 `ramp_app_run.txt`（空）与 `.rc`。
+
 ## 11. 回归
 
 | 套件 | 结果 |
 |---|---|
-| representation（含 S3/S4/S5 新例） | **98 OK**，rc=0（`representation_tests.txt`） |
+| representation（含 S3/S4/S5 新例） | **99 OK**，rc=0（`representation_tests.txt`） |
 | framework 全量 | **493 OK**，rc=0（`framework_full.txt`） |
 | terrain_tf_ab_probe | **PASS**，rc=0（`terrain_tf_ab_probe.txt`） |
 
-## 12. R3-03 闭合状态（更新至五轮 L1 后）
+## 12. R3-03 闭合状态（更新至七轮 L1 后）
 
 已做：独立建图复现与覆盖率、错外参（注入）/断流/错误源负控、感知点云→障碍真实运行（7.8 Hz、带地图身份）、同 XY 契约夹具查询、S3/S4/S5 纯层正反控。
 
 未闭合：
 1. 真实采集多层地图上的同 XY 运行：已由 §10.18 用 `nist_mapped` + 真实 Trigger 部分覆盖（单次、`state=unknown`、digest 已归一）；契约夹具仍是独立证据，不互相冒充。
 2. `v8_m1_hdl` 仍 `E_MAP_SHA`（来源与参数可恢复，cells 与当前生成器不一致，不刷新）。
-3. 正式 L1 五轮：1-2 轮记录整改，3 轮条件 PASS，4 轮 FAIL（B1 斜坡、B2 v2 日志），5 轮对 `8199ea52` 判 PASS（有条件）。
+3. 正式 L1：1-2 轮记录整改，3 轮条件 PASS，4 轮 FAIL（B1 斜坡、B2 v2 日志），5 轮 `8199ea52` PASS（有条件），6 轮 `00249758` FAIL（B1 双摘要、B2 斜坡消费者、B3 v1 裁定），7 轮 `3100df67` FAIL（B2 主阻断，B1/B3 已闭合）。
 4. S4 的未知区/斜坡逐帧 z：斜坡已有真实运行读数（`ramp_terrain.txt`：pitch -9.99°、RANSAC 4.14°、z 0.55/0.97/1.49），但尚未接 terrain/support_map 的真实消费者。
 5. 五轮 L1 D1：斜坡/未知区真实消费者未做；D3：v8_m1_hdl v1 消费者仍走 v1，需书面保留或切换裁定。
 
 ## 10.9 记录更正（二轮 L1 R1–R4）
 
-- representation 重跑原始输出为 **98 OK**（`representation_tests.txt`），本节此前误写 97，已更正。
+- representation 重跑原始输出为 **99 OK**（`representation_tests.txt`），本节此前误写 97，已更正。
 - `same_xy_query.json` 的载体是**契约夹具**（`asset_kind=contract_fixture`），不是采集资产；§10.8 标题已改。
 - 审计警告计数更正：7 条全部缺 frame；5 条另缺生成参数。
 - `negative_stream_loss.txt/.rc` 是“ROS master 未启动”的环境失败（rc=124），**不是**传感器断流证据；断流证据是 `negative_stream.txt`（20 s 超时，rc=1）。该文件保留为环境失败样本，不计入任何 PASS。

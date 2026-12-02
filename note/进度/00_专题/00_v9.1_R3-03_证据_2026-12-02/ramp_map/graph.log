@@ -1,0 +1,134 @@
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_algorithm/scripts/run_cmd3d_mux.py", line 19, in <module>
+    cmd3d_mux_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_algorithm/local_planner/cmd3d_mux_node.py", line 73, in main
+    time.sleep(.02)
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/scripts/run_map_file.py", line 18, in <module>
+    map_file_node.main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_platform/framework/nodes/map_file_node.py", line 81, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[ERROR] [1796218110.882690, 44.084000]: kinematic carrier loop failed:
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_simulation/scripts/gazebo_carrier3d_node.py", line 162, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/devel/lib/v8_simulation/gazebo_carrier3d_node.py", line 15, in <module>
+    exec(compile(fh.read(), python_script, 'exec'), context)
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_simulation/scripts/gazebo_carrier3d_node.py", line 177, in <module>
+    main()
+  File "/opt/ros1-slam/ws/.profiles/x86_sim/src/v8_simulation/scripts/gazebo_carrier3d_node.py", line 162, in main
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[31mWARNING: disk usage in log directory [/opt/ros1-slam/logs] is over 1GB.
+It's recommended that you use the 'rosclean' command.[0m
+... logging to /opt/ros1-slam/logs/fe420548-ee53-11f1-888e-de7a68343a75/roslaunch-69aa573b8ab8-149598.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+]2;/tmp/r3_03_ramp_run/graph.launch
+[1mstarted roslaunch server http://69aa573b8ab8:44889/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /v8/3d/carrier/carrier/center_z: 0.1
+ * /v8/3d/carrier/carrier/cmd_topic: /cmd_vel
+ * /v8/3d/carrier/carrier/localization_topic: /v8/local/localiz...
+ * /v8/3d/carrier/carrier/map_topic: /v8_support_map
+ * /v8/3d/carrier/carrier/model_name: app_carrier
+ * /v8/3d/carrier/carrier/pose_topic: /v8/local/pose
+ * /v8/3d/carrier/carrier/rate_hz: 50.0
+ * /v8/3d/carrier/carrier/snap_m: 0.03
+ * /v8/3d/carrier/carrier/spawn: True
+ * /v8/3d/carrier/carrier/start_x: 0.0
+ * /v8/3d/carrier/carrier/start_y: -3.06
+ * /v8/3d/carrier/carrier/start_z: 0.0
+ * /v8/3d/carrier/carrier/status_topic: /v8/3d/carrier/st...
+ * /v8/3d/global/global/goal_topic: /v8/3d/global/goal
+ * /v8/3d/global/global/map_topic: /v8_support_map
+ * /v8/3d/global/global/path_topic: /v8/3d/global/path
+ * /v8/3d/global/global/start_topic: /v8/3d/global/start
+ * /v8/3d/global/global/status_topic: /v8/3d/global/status
+ * /v8/3d/local/local/command_topic: /v8/local/cmd_vel_3d
+ * /v8/3d/local/local/experimental_config/clearance_m: 0.1
+ * /v8/3d/local/local/experimental_config/goal_tolerance_m: 0.15
+ * /v8/3d/local/local/experimental_config/height_m: 0.35
+ * /v8/3d/local/local/experimental_config/horizon_s: 6.0
+ * /v8/3d/local/local/experimental_config/max_slope_deg: 35.0
+ * /v8/3d/local/local/experimental_config/max_speed_mps: 0.6
+ * /v8/3d/local/local/experimental_config/max_step_m: 0.3
+ * /v8/3d/local/local/experimental_config/radius_m: 0.15
+ * /v8/3d/local/local/experimental_config/resolution: 0.3
+ * /v8/3d/local/local/experimental_config/tick_s: 0.6
+ * /v8/3d/local/local/experimental_config/validity_s: 20.0
+ * /v8/3d/local/local/goal_topic: /v8/local/goal
+ * /v8/3d/local/local/input_max_age_s: 0.7
+ * /v8/3d/local/local/localization_topic: /v8/local/localiz...
+ * /v8/3d/local/local/map_topic: /v8_support_map
+ * /v8/3d/local/local/obstacles_topic: /v8/local/obstacles
+ * /v8/3d/local/local/pose_topic: /v8/local/pose
+ * /v8/3d/local/local/status_topic: /v8/local/status
+ * /v8/3d/local/local/trajectory_topic: /v8/local/trajectory
+ * /v8/3d/local/local/wall_watchdog_s: 90.0
+ * /v8/3d/map/map/map_json: /opt/ros1-slam/da...
+ * /v8/3d/map/map/map_topic: /v8_support_map
+ * /v8/3d/map/map/status_topic: /v8_map_status
+ * /v8/3d/mux/mux3d/cmd_topic: /v8/local/cmd_vel_3d
+ * /v8/3d/mux/mux3d/hold_topic: /lite3/supervisor...
+ * /v8/3d/mux/mux3d/output_topic: /cmd_vel
+ * /v8/3d/mux/mux3d/status_topic: /v8/3d/mux/status
+ * /v8/3d/mux/mux3d/timeout_s: 0.4
+ * /v8/3d/path_goal/path_goal/goal_topic: /v8/local/goal
+ * /v8/3d/path_goal/path_goal/path_topic: /v8/3d/global/path
+ * /v8/3d/path_goal/path_goal/status_topic: /v8/3d/path_goal/...
+
+NODES
+  /v8/3d/carrier/
+    carrier (v8_simulation/gazebo_carrier3d_node.py)
+  /v8/3d/global/
+    global (v8_algorithm/run_topic_node.py)
+  /v8/3d/local/
+    local (v8_algorithm/run_local_ros_node.py)
+  /v8/3d/map/
+    map (v8_platform/run_map_file.py)
+  /v8/3d/mux/
+    mux3d (v8_algorithm/run_cmd3d_mux.py)
+  /v8/3d/path_goal/
+    path_goal (v8_platform/run_path_goal.py)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/tmp/r3_03_ramp_run/graph.launch http://127.0.0.1:11313
+[1mprocess[v8/3d/map/map-1]: started with pid [149676][0m
+[1mprocess[v8/3d/global/global-2]: started with pid [149677][0m
+[1mprocess[v8/3d/path_goal/path_goal-3]: started with pid [149678][0m
+[1mprocess[v8/3d/local/local-4]: started with pid [149679][0m
+[1mprocess[v8/3d/mux/mux3d-5]: started with pid [149680][0m
+[1mprocess[v8/3d/carrier/carrier-6]: started with pid [149681][0m
+[v8/3d/carrier/carrier-6] killing on exit
+[v8/3d/mux/mux3d-5] killing on exit
+[v8/3d/local/local-4] killing on exit
+[v8/3d/path_goal/path_goal-3] killing on exit
+[v8/3d/global/global-2] killing on exit
+[v8/3d/map/map-1] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m
