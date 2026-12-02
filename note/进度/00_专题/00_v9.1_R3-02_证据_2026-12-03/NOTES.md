@@ -83,3 +83,21 @@ assertLess(out['velocity'][2], 0.) → AssertionError: 0.0 not less than 0.0
 - 2026-11-27 裁决把 `support_tol_m`（几何）与 `support_assoc_tol_m`（起点关联）分离，正是为了让起点可以"近似落层"；但两者默认同值，等于没分离。
 - 建议：`support_assoc_tol_m` 默认取 **0.02**（远小于 support 规划的 0.10、到达的 0.25、`min_clearance` 0.05，且能覆盖实测 7.3 mm 与 9.7 µm 两类偏差），并在 status 里记录实际偏差 `assoc_delta_m`。
 - 若不准：则 10 项红测按"默认配置下上台阶/微调必拒"登记为已知限制，R3-02 出口降级为"归因完成、处置挂起"。
+
+## 6. 反证：默认值不能单方面改（负结果，已回退）
+
+把 `support_assoc_tol_m` 默认改成 0.02 后实测 **7F/3E → 11F/3E**，新增 5 项红测全部在锁默认值语义：
+
+| 新增红测 | 说明 |
+|---|---|
+| `test_default_tol_keeps_history` | 断言默认值就是 1e-6 |
+| `test_explicit_large_support_tol_emits_note_not_silent_inherit` | 断言不静默继承大容差 |
+| `test_outside_support_tolerance_is_still_rejected` | 断言超出窗必拒 |
+| `test_overshoot_wrong_height_does_not_certify_target_support` | 同上 |
+| `test_cellless_completion_uses_existing_radius_and_vertical_tail` | 依赖严格关联 |
+
+**结论**：`1e-6` 是被测试锁定的受控默认值，改它属判据变更，必须 L2 裁决。已**完整回退**（`git checkout` 两文件），基线恢复 7F/3E。
+
+即使 `support_assoc_tol_m=0.02`，3 项 ERROR 仍存在（`z=0.0218 > 0.02`）——因为夹具的 z 是连续积分、漂移无界，任何固定窗都会被越过。**根因不止"窗太小"，还有"估计位姿是否应被投影到支撑面"这一语义**：真正的解法是选面后投影并记录 `assoc_delta_m`（A1），而非调窗。
+
+因此本项处置只能由 L2 定 A1/A2/A3；在此之前这 10 项保持红，不做数字粉饰。
