@@ -157,6 +157,13 @@
 `support_map.active_obstacles` 新增 `map_identity` 校验（`map_id/map_version/source_sha256` 任一不符 → `E_REP_OBS_SOURCE`），与旧 `source_digest` 并存。
 测试 `test_terrain_s4.py::test_map_identity_must_match` 覆盖匹配/换版拒绝；真实运行中该字段需随下一次感知采样复核（本轮生产节点已改，未重跑采样）。
 
+## 10.7 感知地图身份实测与 `v8_m1_hdl` 参数恢复
+
+- 真实运行采样：障碍输出已带 `map: {map_id: v8_m1_hdl, map_version: 1, source_sha256: b9bad7cd…}`（`perception_map_identity.txt`）。
+- `b9bad7cd…` = `data/maps/mapped_m1.pcd` 的 sha256；该文件 `source.uri` 完整记录 `voxel=0.030&horizontal=0.80&obstacles=surfaces&z_align=1`，`points=72762`。
+- 按该参数重生成（`--z-align --allow-identity-frame`）：`BUILD_RC=0`，`points=72762`、`z_reference=0.0`、`footprint` 一致；**`cells` 逐格不同**。
+- 结论：`v8_m1_hdl` 的**来源与参数可恢复**，但当前代码生成的 `cells` 与历史不一致（生成器版本差异）；仍不刷新 registry、不标通过。registry 登记 `a490d11a…`、磁盘 `e92ccbae…`、文件内 source `b9bad7cd…` 三者是不同层次的身份，不互相冒充。
+
 ## 11. 回归
 
 | 套件 | 结果 |
