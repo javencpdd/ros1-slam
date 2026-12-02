@@ -66,7 +66,7 @@ def coordinates(path):
             for item in path.poses]
 
 
-def publish_scan(scan_pub, x, y, frame=FRAME, stamp=None, persist_s=0.0):
+def publish_scan(scan_pub, x, y, frame=BASE_FRAME, stamp=None, persist_s=0.0):
     """在 (x,y) 打一个动态障碍；传感器在原点、朝向该点。"""
     from sensor_msgs.msg import LaserScan
     theta = math.atan2(y, x)
@@ -90,6 +90,17 @@ def publish_scan(scan_pub, x, y, frame=FRAME, stamp=None, persist_s=0.0):
             rospy.sleep(0.2)
 
 
+def cost_at(topic, x, y, timeout=5.0):
+    """直接读 Costmap 发布栅格里 (x,y) 的代价：区分"标记没生效"与"路径没变"。"""
+    message = rospy.wait_for_message(topic, OccupancyGrid, timeout=timeout)
+    info = message.info
+    i = int((x - info.origin.position.x) / info.resolution)
+    j = int((y - info.origin.position.y) / info.resolution)
+    if not (0 <= i < info.width and 0 <= j < info.height):
+        return None
+    return message.data[j * info.width + i]
+
+
 def near(point, x, y, tol=0.45):
     return abs(point[0] - x) <= tol and abs(point[1] - y) <= tol
 
@@ -99,7 +110,7 @@ def probe(binary, name, plugin, map_pub):
     rospy.set_param(namespace + '/plugin', plugin)
     rospy.set_param(namespace + '/global_costmap', {
         'global_frame': FRAME, 'robot_base_frame': BASE_FRAME,
-        'update_frequency': 8.0, 'publish_frequency': 0.0,
+        'update_frequency': 8.0, 'publish_frequency': 2.0,
         'transform_tolerance': 1.0, 'track_unknown_space': True,
         'rolling_window': False, 'robot_radius': 0.08,
         'plugins': [{'name': 'static', 'type': 'costmap_2d::StaticLayer'},
@@ -109,7 +120,9 @@ def probe(binary, name, plugin, map_pub):
         'obstacle': {'observation_sources': 'scan',
                      'scan': {'topic': SCAN_TOPIC, 'data_type': 'LaserScan',
                               'marking': True, 'clearing': True,
-                              'max_obstacle_height': 2.0,
+                              # 默认 obstacle_range=2.5 m 会静默丢掉 3.5 m 处的标记点
+                              'obstacle_range': 8.0, 'raytrace_range': 8.0,
+                              'max_obstacle_height': 2.0, 'min_obstacle_height': -1.0,
                               # 不因"没发数据"判 not current；标记保留到下一次
                               # 合法 clearing 观测——断流不得被解释成空闲。
                               'expected_update_rate': 0.0,
@@ -155,6 +168,11 @@ def probe(binary, name, plugin, map_pub):
             dynamic['obstacle_changes_path'] = not (
                 len(blocked) == len(points)
                 and all(math.dist(a, b) < 0.05 for a, b in zip(blocked, points)))
+            try:
+                dynamic['marker_cost'] = cost_at(
+                    namespace + '/global_costmap/costmap', marker[0], marker[1])
+            except Exception as error:
+                dynamic['marker_cost'] = 'err:' + str(error)[:40]
             # 2) 断流不清空：停发后标记必须保留 → 路径仍与基线不同
             rospy.sleep(1.5)
             after = coordinates(make_plan(start, goal, 0.0).plan)

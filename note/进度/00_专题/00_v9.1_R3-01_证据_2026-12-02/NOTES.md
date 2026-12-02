@@ -213,3 +213,27 @@
 即：LaserScan marking 未进入 Costmap（或未影响路径），2.4 的"动态障碍被消费"**不成立**；此前 `ac696a65` 的 True 是恒真判据造成的假绿。已修正判据并暴露真实缺陷，未用参数或判据掩盖。
 
 **下轮**：查 obstacle layer 的 observation 配置/坐标系（LaserScan frame=r3_map、传感器原点、tf 恒等），必要时改发 PointCloud2；通过后才可声称 2.4。
+
+## 15. 2.4 动态层：三次试错后的根因分析与替代方案（停止试错）
+
+**已排除（每次都有 costmap 栅格直读，非路径推断）**：
+
+| 尝试 | 结果 | 结论 |
+|---|---|---|
+| 默认 obstacle_range=2.5（标记点 3.55 m） | 配 8.0 m 后 `marker_cost=0` | 不是 range 截断 |
+| scan frame = `r3_map`（与 global_frame 同） | `marker_cost=0` | 不是 frame 不匹配 |
+| scan frame = `r3_map_probe`（base） | `marker_cost=0` | 不是 sensor origin 问题 |
+
+marker 格代价恒为 0（free），且路径与基线逐点一致 → **ObstacleLayer 的 marking 未进入代价栅格**。
+
+**剩余可疑点（未再试，避免无证据重复）**：
+1. Costmap2DROS 的 `updateMap()` 与探针的 `map_pub`（latch）时序：static 层每帧 reset 可能覆盖 obstacle 标记；
+2. LaserScan 单 ray 的 `angle_increment/len(ranges)` 一致性检查在 Noetic 中的边界行为；
+3. 宿主 `/tmp/planar_devel` 构建的 costmap_2d 版本与 apt 插件的 ABI 组合（obstacle 层虽加载但未 update）。
+
+**替代方案（下一轮择一执行，不再盲试）**：
+- A（推荐、成本最低）：改用 **PointCloud2** 作 observation source（`voxel_layer` 或 obstacle 的 `data_type: PointCloud2`），并在 gtest 里直接断言 `obstacle_layer` 的 cells 被标记；
+- B：在 `planar_planner_node.cpp` 增加 `~publish_costmap` 或导出层内 cost 的调试服务，绕开话题时序；
+- C：把 2.4 的动态时效整体移交 R3-02（局部规划器的 Costmap 消费者），R3-01 只保留已绿的"静态+膨胀+地图替换恢复"三组。
+
+**当前结论**：R3-01 的 2.4 **未通过**，未用参数/判据掩盖。
