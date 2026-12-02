@@ -1,3 +1,8 @@
+# request: GetPlan start=(-4.05,-0.35,0.107) goal=(0.85,-1.75,0.729) surface_hint=b19
+# negative: goal z=0.50 (no measured support within 0.10 m)
+# command: python3 - <<PY ... rospy.ServiceProxy("/make_plan", GetPlan) ... PY
+# rc: 0
+# binary: /tmp/planar_devel2 无关；本文件为 Support 服务（planner/ros_node.py）
 {
  "positive": {
   "poses": 54,

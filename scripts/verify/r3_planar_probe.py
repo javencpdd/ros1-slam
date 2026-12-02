@@ -221,21 +221,34 @@ def probe(binary, name, plugin, map_pub):
             dynamic['wrong_frame_scan_ignored'] = (
                 len(foreign) == len(blocked)
                 and all(math.dist(a, b) < 0.05 for a, b in zip(foreign, blocked)))
-            # 4) 未来时间戳观测：先证"注入点确实在 blocked 路径上"，再判"路径是否被改变"
-            future_point = blocked[len(blocked) // 2] if blocked else None
+            # 4) 未来戳：先做同判据的**合法戳正控**（同一点必须改路），再判未来戳
+            legit_point = points[min(6, len(points) - 2)]
+            publish_scan(scan_pub, legit_point[0], legit_point[1], persist_s=1.2)
+            rospy.sleep(0.8)
+            legit = coordinates(make_plan(start, goal, 0.0).plan)
+            dynamic['legit_point'] = [round(legit_point[0], 3), round(legit_point[1], 3)]
+            dynamic['legit_stamp_changes_path'] = not (
+                len(legit) == len(blocked)
+                and all(math.dist(a, b) < 0.05 for a, b in zip(legit, blocked)))
+            if dynamic['legit_stamp_changes_path']:
+                negatives.append('legit_stamp_changes_path')
+            # 未来戳点离 legit_point >1.0 m，避开其膨胀区
+            future_point = None
+            for candidate in legit[::-1]:
+                if math.dist(candidate[:2], legit_point[:2]) > 1.0:
+                    future_point = candidate
+                    break
             dynamic['future_point'] = ([round(future_point[0], 3), round(future_point[1], 3)]
                                        if future_point else None)
-            dynamic['future_point_precondition'] = bool(
-                future_point and any(near(p, future_point[0], future_point[1], 0.05)
-                                     for p in blocked))
-            if dynamic['future_point_precondition']:
+            dynamic['future_point_precondition'] = bool(future_point)
+            if future_point and dynamic['legit_stamp_changes_path']:
                 publish_scan(scan_pub, future_point[0], future_point[1],
                              stamp=rospy.Time.now() + rospy.Duration(10.0))
-                rospy.sleep(0.6)
+                rospy.sleep(0.8)
                 future = coordinates(make_plan(start, goal, 0.0).plan)
                 dynamic['future_stamp_rejected'] = (
-                    len(future) == len(blocked)
-                    and all(math.dist(a, b) < 0.05 for a, b in zip(future, blocked)))
+                    len(future) == len(legit)
+                    and all(math.dist(a, b) < 0.05 for a, b in zip(future, legit)))
                 if dynamic['future_stamp_rejected']:
                     negatives.append('future_stamp_rejected')
             else:
