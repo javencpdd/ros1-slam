@@ -73,7 +73,7 @@ instances:
       terrain_ground_z: 0.0
       terrain_flatten: true
       # FAR 航点 z 是地形高度；本单层走廊把它适配成支撑面接触点 z=0。
-      path_z: 0.0
+      path_z_mode: none
       # 上游默认 2.0 m 会把 0.7 m 走廊目标判成“已在手边”而不规划。
       goal_adjust_radius: 0.3
   - id: bt

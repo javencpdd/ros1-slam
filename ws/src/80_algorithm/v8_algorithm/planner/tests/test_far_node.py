@@ -60,6 +60,23 @@ class PathShapeTests(unittest.TestCase):
         # 补点那条分支同样不许把 z 抹掉
         self.assertEqual(far_node.gait_path(message, (0.2, 0., 1.4))[-1][2], 1.4)
 
+    def test_02b_task_frame_keeps_real_z_when_path_z_unset(self):
+        """R3-01：path_z 未设时，任务帧必须保留 pose/waypoint 的真实 z（退出平面化）。"""
+        state = ready_state()
+        state.path_z = None
+        state.path_z_mode = 'none'
+        frame = state._frame(stamped(1., 2., 0.3), (5., 6., 0.7))
+        self.assertEqual(frame['poses'][0][2], 0.3)
+        self.assertEqual(frame['poses'][1][2], 0.7)
+
+    def test_02c_task_frame_flattens_only_in_explicit_fixed_mode(self):
+        state = ready_state()
+        state.path_z = 0.0
+        state.path_z_mode = 'fixed'
+        frame = state._frame(stamped(1., 2., 0.3), (5., 6., 0.7))
+        self.assertEqual(frame['poses'][0][2], 0.0)
+        self.assertEqual(frame['poses'][1][2], 0.0)
+
     def test_03_height_classification_uses_strict_less_than(self):
         self.assertEqual(far_node.classify(0.0), 'free')
         self.assertEqual(far_node.classify(0.3), 'obs')

@@ -294,6 +294,8 @@ class AdapterState:
         # 而局部规划器只接受支撑面上的接触点（z=0）。None＝原样透传（多层/坡地）；
         # 给数值＝把主路径两点 z 统一到该值，仅在单层平地装配里使用。
         self.path_z = None
+        # ★R3-01：平面化必须是显式模式★。none＝保留真实 z（默认），fixed＝旧临时适配。
+        self.path_z_mode = 'none'
         self.target = None           # 操作员目标（3D 元组），新 goal 才换
         self.arrived = False         # 上一次的判定结果，用于「只在变化时发」
         # 上游自报到达的旁证读数。**只作附加字段带走，不参与 ok/reason**：
@@ -735,7 +737,8 @@ class AdapterState:
         # 两个数混用一个字段，事后查日志就分不清「谁少了一点」。
         return path_points, gait_points, status_json(True, len(path_points), 'ok',
                                                      gait_points=len(gait_points),
-                                                     far_reach=self.far_reach), payload
+                                                     far_reach=self.far_reach,
+                                                     path_z_mode=self.path_z_mode), payload
 
     def stale(self, now, timeout_s):
         """航点超时。正常返回 None，超时返回 `E_FAR_WAYPOINT_STALE` 状态帧。
@@ -808,6 +811,14 @@ def main():
     state = AdapterState(lookahead_m=lookahead_m, r_xy=arrival_r_xy, z_tol=arrival_z_tol)
     _path_z = rospy.get_param('~path_z', None)
     state.path_z = None if _path_z is None else float(_path_z)
+    # 显式模式优先于"有没有 path_z"：none 表示即使配了 path_z 也不许平面化。
+    state.path_z_mode = str(rospy.get_param('~path_z_mode', '',
+                                            )).strip() or ('fixed' if state.path_z is not None else 'none')
+    if state.path_z_mode == 'none':
+        state.path_z = None
+    elif state.path_z_mode != 'fixed':
+        raise SystemExit('E_FAR_PATH_Z_MODE: ~path_z_mode 只接受 none|fixed，收到 %r'
+                         % state.path_z_mode)
     pose = {'value': None}
     gate = {'next_terrain': 0.0}
 
