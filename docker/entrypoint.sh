@@ -66,9 +66,9 @@ else
 fi
 
 # ---- 2.4 迁移期源码根（v9.1）----
-# 2026-12-03 起 Platform 的 catkin 包已迁到 navigation/platform/v8_platform，旧
-# ws/src/90_platform/v8_platform 不再存在。devel 的 setup.bash 只登记 ws/src，
-# 因此重启的旧代际容器会找不到 v8_platform（rospack 报 not found）。
+# 2026-12-03 起 Platform 的 catkin 包已迁到 navigation/platform/nav_platform，旧
+# ws/src/90_platform/nav_platform 不再存在。devel 的 setup.bash 只登记 ws/src，
+# 因此重启的旧代际容器会找不到 nav_platform（rospack 报 not found）。
 # 这里把 navigation/ 追加到包搜索面：只加不覆盖，仅在目录存在时生效；等部署按
 # 目标 install 换版后，这条可由安装空间自带的前缀取代。
 if [ -d "${WS_ROOT}/navigation" ]; then

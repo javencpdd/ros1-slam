@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R2-06 生产换选实跑：外置 Safety + body 装配真实换选。
 
-前提：Safety 外壳已由 `v8_platform/safety_shell.launch` 常驻启动。
+前提：Safety 外壳已由 `nav_platform/safety_shell.launch` 常驻启动。
 本脚本用 `runtime.Assembly` 启动 body 图（不含 safety），发目标取得 ACTIVE，
 再用 `Assembly.swap → guarded_swap` 换到同一 body 的新装配，验证：
   撤许可 → 实测停稳 → 旧件退净 → 代次前进 → 重新申请 → 新任务运动。
@@ -20,7 +20,7 @@ from geometry_msgs.msg import PoseStamped, Twist
 from std_msgs.msg import String
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-FRAMEWORK = os.path.join(REPO, 'navigation', 'platform', 'v8_platform', 'framework')
+FRAMEWORK = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework')
 sys.path.insert(0, FRAMEWORK)
 
 import config  # noqa: E402

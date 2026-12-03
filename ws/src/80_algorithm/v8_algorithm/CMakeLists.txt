@@ -4,7 +4,7 @@ project(v8_algorithm)
 find_package(catkin REQUIRED)
 
 # 纯 Python 算法层：节点入口安装到 devel/lib/<pkg>；框架/矩阵的 rosrun 用子路径，
-# roslaunch 的 <node type> 用包根别名（原 v8_platform 的同名安装随目录迁移）。
+# roslaunch 的 <node type> 用包根别名（原 nav_platform 的同名安装随目录迁移）。
 catkin_package()
 
 catkin_install_python(PROGRAMS

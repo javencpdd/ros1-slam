@@ -1,0 +1,67 @@
+{
+ "schema_version": 3,
+ "id": "v8.fw.local2d",
+ "version": "0.0.0",
+ "roles": [
+  "local_planner",
+  "controller"
+ ],
+ "dimensions": 2,
+ "capability": {
+  "kinematics": "differential",
+  "cancellation": "cooperative",
+  "supports_dynamic_obstacles": false
+ },
+ "ownership": {
+  "tf_edges": [],
+  "command_topics": [
+   "/cmd_vel_advice/local"
+  ],
+  "namespace": "/",
+  "stop": "process_group_signal"
+ },
+ "launch": {
+  "kind": "node",
+  "package": "nav_platform",
+  "type": "local2d_test_double",
+  "test_double": true
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "path",
+    "type": "nav_msgs/Path",
+    "topic": "/global_path"
+   },
+   {
+    "name": "map",
+    "type": "nav_msgs/OccupancyGrid",
+    "schema": "occupancy_grid/v1",
+    "topic": "/map"
+   },
+   {
+    "name": "odom",
+    "type": "nav_msgs/Odometry",
+    "topic": "/Odometry"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "cmd",
+    "type": "geometry_msgs/TwistStamped",
+    "topic": "/cmd_vel_advice/local",
+    "command_topic": "/cmd_vel_advice/local"
+   }
+  ]
+ },
+ "evidence": {
+  "level": "declared",
+  "reports": []
+ },
+ "execution": {
+  "modes": [
+   "simulation"
+  ],
+  "robot_id": null
+ }
+}

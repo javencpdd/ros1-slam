@@ -12,7 +12,7 @@ ONLINE = [
     V8 / 'local_planner' / 'local_native.py',
     V8 / 'planner' / 'support_planner.py',
 ]
-NODES = SRC / '90_platform' / 'v8_platform' / 'framework' / 'nodes'
+NODES = SRC / '90_platform' / 'nav_platform' / 'framework' / 'nodes'
 
 
 class OnlineCapabilityFirewallTest(unittest.TestCase):

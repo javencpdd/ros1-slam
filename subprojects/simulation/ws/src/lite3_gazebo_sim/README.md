@@ -116,7 +116,7 @@ z mean **0.9713 m**、max 2.03 m；0 个 >1 s 间隔/xy>0.5 m 段。仍只测 SL
 - **键盘建图 → 自建图 3D 导航（R1119）**：
   `m2_gazebo.launch gui:=true` + `mapping_recorder.py` + `rviz_mapping3d.rviz` +
   `keyboard_teleop.py`（四个独立进程）；记录器用 `/rslidar_points` + `/sim/odom_gt`
-  写 PCD，再由 `v8_platform/framework/tools/map_from_pcd.py` 生成 support_map/app/task，
+  写 PCD，再由 `nav_platform/framework/tools/map_from_pcd.py` 生成 support_map/app/task，
   最后 `app_runner.py` 用自建图起 3D 交互导航。完整命令见 `docker/README.md` §4.7。
 - 端口：2D/建图 11313/11345；3D app 11537/11538；`sim` 与 `sim-viz` 一次只起一个。
 - 边界：R1119 是**仿真 GT 位姿建图**，不是 LIO/SLAM；自建图目前是一层平地支撑面，

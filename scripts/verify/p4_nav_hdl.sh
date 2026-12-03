@@ -18,7 +18,7 @@ set -uo pipefail
 
 WS=${WS:-/opt/ros1-slam/ws}
 REPO=/opt/ros1-slam
-FW=$REPO/navigation/platform/v8_platform/framework
+FW=$REPO/navigation/platform/nav_platform/framework
 APP=${APP:-$REPO/data/maps/generated/v8_m1_hdl_v1_app.yaml}
 GRAPH=${GRAPH:-$FW/fixtures/graphs/graph_3d_m1_hdl_bt.yaml}
 DURATION=${DURATION:-45}

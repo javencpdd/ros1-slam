@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 ROOT = Path(os.environ.get('V8_REPO_ROOT') or '/opt/ros1-slam')
-PLATFORM = ROOT / 'navigation/platform/v8_platform'
+PLATFORM = ROOT / 'navigation/platform/nav_platform'
 ALGO = Path(os.environ.get('V8_ALGORITHM_ROOT') or (ROOT / 'ws/src/80_algorithm/v8_algorithm'))
 for directory in ('planner', 'representation', 'local_planner'):
     sys.path.insert(0, str(ALGO / directory))

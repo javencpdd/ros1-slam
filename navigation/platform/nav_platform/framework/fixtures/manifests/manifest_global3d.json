@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "id": "v8.fw.global3d",
+  "version": "0.0.0",
+  "roles": [
+    "global_planner"
+  ],
+  "dimensions": 3,
+  "capability": {
+    "kinematics": "not_applicable",
+    "cancellation": "none",
+    "supports_dynamic_obstacles": false,
+    "goal_layer_selection": true
+  },
+  "ownership": {
+    "tf_edges": [],
+    "command_topics": [],
+    "namespace": "/",
+    "stop": "process_group_signal"
+  },
+  "launch": {
+    "kind": "node",
+    "package": "nav_platform",
+    "type": "global3d_test_double",
+    "test_double": true
+  },
+  "ports": {
+    "inputs": [
+      {
+        "name": "map",
+        "type": "v8_msgs/SupportMap",
+        "schema": "support_map/v1",
+        "topic": "/v8_support_map"
+      },
+      {
+        "name": "odom",
+        "type": "nav_msgs/Odometry",
+        "topic": "/Odometry"
+      },
+      {
+        "name": "goal",
+        "type": "geometry_msgs/PoseStamped",
+        "topic": "/move_base_simple/goal"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "path",
+        "type": "nav_msgs/Path",
+        "topic": "/global_path"
+      }
+    ]
+  },
+  "evidence": {
+    "level": "declared",
+    "reports": []
+  },
+  "execution": {
+    "modes": [
+      "simulation"
+    ],
+    "robot_id": null
+  }
+}

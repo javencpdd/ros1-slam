@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '80_algorithm/v8_algorithm/representation').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/v8_platform/contracts').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/contracts').resolve()))
 import mesh_support
 
 DAE = '''<?xml version="1.0"?>

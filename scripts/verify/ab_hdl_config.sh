@@ -11,7 +11,7 @@
 set -uo pipefail
 
 W=/opt/ros1-slam
-GRAPH=$W/navigation/platform/v8_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt_far.yaml
+GRAPH=$W/navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt_far.yaml
 EV=${EV:-/tmp/ab_hdl_$(date +%H%M%S)}
 START_X=${START_X:-5.2}; START_Y=${START_Y:-2.45}
 GOAL_X=${GOAL_X:-3.9};   GOAL_Y=${GOAL_Y:-2.45}
@@ -42,7 +42,7 @@ run_case() {  # $1=hdl|no-hdl
   python3 "$W/scripts/verify/pose_gap_probe.py" --duration 34 --out "$d/gaps.json" > "$d/gaps.out" 2>&1 &
   local gap_pid=$!
 
-  ( cd "$W/navigation/platform/v8_platform/framework" && \
+  ( cd "$W/navigation/platform/nav_platform/framework" && \
     python3 cli.py plan fixtures/manifests "$GRAPH" --package-index fixtures/package_index.json \
       --out-plan "$d/plan.json" --out-launch "$d/graph.launch" ) > "$d/plan.out" 2>&1
   export ROS_PACKAGE_PATH="$W/ws/.profiles/x86_sim/src:$W/tooling/far_overlay/src:/opt/ros/noetic/share"

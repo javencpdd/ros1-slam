@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v9.1 Platform 独立安装实载探针（T-20261203-02）。
 
-目的：证明 Platform 从目标源码 `navigation/platform/v8_platform` 独立构建安装后，
+目的：证明 Platform 从目标源码 `navigation/platform/nav_platform` 独立构建安装后，
 在不含仓库源码的环境里能完成装配（组件登记 → graph 校验 → launch 渲染），并且
 非法组合被拒绝。全部读数落盘，不以 stdout 自报代替证据。
 
@@ -60,7 +60,7 @@ def main(argv=None):
 
     import rospkg
 
-    v8p = Path(rospkg.RosPack().get_path("v8_platform")).resolve()
+    v8p = Path(rospkg.RosPack().get_path("nav_platform")).resolve()
     cli = v8p / "framework/cli.py"
     manifests = v8p / "framework/fixtures/manifests"
     graph = v8p / args.graph
@@ -75,8 +75,8 @@ def main(argv=None):
     record["module_file"] = str(module_file)
     record["module_under_install"] = str(module_file).startswith(str(prefix))
     # 迁移后旧路径应恒不存在；新源码路径若可见说明容器还挂了仓库（用于判读，不作通过条件）
-    record["legacy_source_present"] = Path("/opt/ros1-slam/ws/src/90_platform/v8_platform").exists()
-    record["repo_source_visible"] = Path("/opt/ros1-slam/navigation/platform/v8_platform").exists()
+    record["legacy_source_present"] = Path("/opt/ros1-slam/ws/src/90_platform/nav_platform").exists()
+    record["repo_source_visible"] = Path("/opt/ros1-slam/navigation/platform/nav_platform").exists()
 
     # B 正控：已装 graph 渲染
     plan_out = work / "plan.json"

@@ -42,7 +42,7 @@
 
   <!-- 前置闸（只告警）：本入口不发布速度，require_calibrated:=false，
        标定数据与内点下限未定时允许干跑；但日志会一直报缺什么。 -->
-  <node pkg="v8_platform" type="real_preflight_guard.py" name="v8_real_preflight_guard"
+  <node pkg="nav_platform" type="real_preflight_guard.py" name="v8_real_preflight_guard"
         output="screen">
     <param name="extrinsic_attestation" value="$(arg extrinsic_attestation)"/>
     <param name="quality_min" value="$(arg quality_min)"/>

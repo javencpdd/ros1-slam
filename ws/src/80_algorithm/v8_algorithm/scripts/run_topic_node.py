@@ -3,7 +3,7 @@
 
 roslaunch 的 <node type="..."> 只认包内**顶层**可执行名（roslib.find_node 搜
 `<pkg>/scripts` 与 devel/lib，不递归子目录），而实现在 `planner/` 下。本 shim 与
-`v8_platform/scripts/run_*.py` 同一写法：rospkg 定位包路径后改 sys.path，
+`nav_platform/scripts/run_*.py` 同一写法：rospkg 定位包路径后改 sys.path，
 devel 与真机镜像都成立，不写死绝对路径，也不复制实现。
 """
 import os

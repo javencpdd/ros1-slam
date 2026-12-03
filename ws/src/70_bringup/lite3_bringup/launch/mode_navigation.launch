@@ -62,7 +62,7 @@
   <!-- ★真机启动前置闸（2026-11-24）★：required="true" 是它与"只打警告"的分水岭——
        本节点判定未标定/阈值占位时 sys.exit(1)，roslaunch 见到 required 节点退出即
        带走整个 launch。require_calibrated 绑 enable_motion：只有会动的入口才阻断。 -->
-  <node pkg="v8_platform" type="real_preflight_guard.py" name="v8_real_preflight_guard"
+  <node pkg="nav_platform" type="real_preflight_guard.py" name="v8_real_preflight_guard"
         required="true" output="screen">
     <param name="extrinsic_attestation" value="$(arg extrinsic_attestation)"/>
     <param name="quality_min" value="$(arg quality_min)"/>
@@ -75,7 +75,7 @@
        发 seq:scope:reason 中止任务；恢复后不发任何目标（旧任务不得自动重启）。
        注：BT 的 cancel 输入在 v8 图里登记为 external（operator），本节点是第二个发布者，
        同一条话题在 ROS 层允许多发布者；图侧不登记它，故不触 E_GRAPH_INPUT_DUP。 -->
-  <node pkg="v8_platform" type="loc_motion_gate_node.py" name="v8_loc_motion_gate" output="screen">
+  <node pkg="nav_platform" type="loc_motion_gate_node.py" name="v8_loc_motion_gate" output="screen">
     <param name="localization_topic" value="/v8/local/localization_ok"/>
     <param name="carrier_status_topic" value="/v8/3d/carrier/status"/>
     <param name="cancel_topic" value="/v8/bt/cancel"/>
@@ -102,7 +102,7 @@
   </group>
 
   <!-- 前方超声保底：发布 /v8/safety/speed_cap，由 mux 取 min(静态上限, cap) -->
-  <node pkg="v8_platform" type="framework/nodes/ultrasonic_guard_node.py"
+  <node pkg="nav_platform" type="framework/nodes/ultrasonic_guard_node.py"
         name="v8_ultrasonic_guard" output="screen">
     <param name="fail_cap" value="true"/>
     <param name="cap_distance_m" value="0.8"/>

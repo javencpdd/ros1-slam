@@ -18,6 +18,6 @@
 `config/elevation_costmap.yaml` 是 M3 自研高程节点的私有 `~elevation/...` 参数规范位。
 TOP 可以下行组合各模块，其他平级壳包的互 include 仍受隔离规则约束。
 
-仿真 GT 键盘建图及 v8 app 导航入口在 `lite3_gazebo_sim` 与 `v8_platform`，不在本包。
+仿真 GT 键盘建图及 v8 app 导航入口在 `lite3_gazebo_sim` 与 `nav_platform`，不在本包。
 真机导航仍须单项窗口、现场条件与 `scripts/preflight_navigation.sh` 前置；
 默认关闭运动桥和静态配置存在均不能作为真机验收结论。

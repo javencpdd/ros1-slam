@@ -35,7 +35,7 @@ R1127 upstairs-r3 的完成前原始点仍在地面格内，随后旧负向命�
 从仓根、已加载工作区环境且专用 master 就绪时运行：
 
 ```bash
-python3 -B navigation/platform/v8_platform/local_planner/ros_node.py \
+python3 -B navigation/platform/nav_platform/local_planner/ros_node.py \
   _map_json:=/absolute/support-map.json
 ```
 
@@ -70,21 +70,21 @@ pose/obstacles/localization 需持续心跳，缺失/过期输出零速。PoseSt
 
 [cmd3d_mux_node.py](cmd3d_mux_node.py) 为实验三维 carrier 保留 map 系 xyz，检查 frame/时效/hold 后写唯一 `/cmd_vel`；它不是 Lite3 平面 mux 的同义替代。[pose_mux.py](pose_mux.py) 提供定位源交接门，相关 smoke 验证一致切换与跳变拒绝。
 
-Lite3 app 采用 plain Twist→`/cmd_vel_raw`→生产 safe_cmd_vel_mux→`/cmd_vel`。启用plain输出时验证有限非零四元数并规范化，按 Rz(yaw) 的逆旋转 map XY 到同一base原点的机体航向平面：yaw=π/2时 map(1,0)→body(0,-1)。非零vz请求（绝对值>1e-6，仅数值零容差）、非法姿态/速度（含数值转换溢出）或源时间均在两条命令发布之前决定归零，plain六轴零；关闭plain时保留map三维运动。此适配不含完整6D参考点平移、roll/pitch动态控制或支撑高度补偿，目标机/爬阶能力尚未验证。完整配置与限速/感知边界见[Lite3 配置](../../../../../navigation/platform/v8_platform/configs/lite3/README.md)。
+Lite3 app 采用 plain Twist→`/cmd_vel_raw`→生产 safe_cmd_vel_mux→`/cmd_vel`。启用plain输出时验证有限非零四元数并规范化，按 Rz(yaw) 的逆旋转 map XY 到同一base原点的机体航向平面：yaw=π/2时 map(1,0)→body(0,-1)。非零vz请求（绝对值>1e-6，仅数值零容差）、非法姿态/速度（含数值转换溢出）或源时间均在两条命令发布之前决定归零，plain六轴零；关闭plain时保留map三维运动。此适配不含完整6D参考点平移、roll/pitch动态控制或支撑高度补偿，目标机/爬阶能力尚未验证。完整配置与限速/感知边界见[Lite3 配置](../../../../../navigation/platform/nav_platform/configs/lite3/README.md)。
 
-轨迹计算后，在与输入回调共用的锁内重新核generation、最新位姿/姿态、所有心跳及原有ROS/墙钟租约，再双发布和记录最终命令。header与反馈积分history记录实际发布时刻，锁步tick只选择计算时刻；/clock事件等待超时仍发零速。位姿撤销及时间epoch改变均清旧history/轨迹，即使失效后在两次控制tick之间恢复也不能复用旧反馈预测；worker结果的最终接受/轨迹发布同样与回调撤销互斥，旧generation不能恢复旧结果。被拒样本不续租，同一未来样本不得仅靠ROS追平恢复；新epoch经新的有效源推进恢复后不永久封禁旧stamp数值。新鲜源推进后可对现有goal重新规划。已经锁存的终端停止继续保持，只有新的map frame goal被接受才解除；这不宣称已完成goal全部几何校验。公共纯策略见[pose_safety.py](../../../../../navigation/platform/v8_platform/common/pose_safety.py)。
+轨迹计算后，在与输入回调共用的锁内重新核generation、最新位姿/姿态、所有心跳及原有ROS/墙钟租约，再双发布和记录最终命令。header与反馈积分history记录实际发布时刻，锁步tick只选择计算时刻；/clock事件等待超时仍发零速。位姿撤销及时间epoch改变均清旧history/轨迹，即使失效后在两次控制tick之间恢复也不能复用旧反馈预测；worker结果的最终接受/轨迹发布同样与回调撤销互斥，旧generation不能恢复旧结果。被拒样本不续租，同一未来样本不得仅靠ROS追平恢复；新epoch经新的有效源推进恢复后不永久封禁旧stamp数值。新鲜源推进后可对现有goal重新规划。已经锁存的终端停止继续保持，只有新的map frame goal被接受才解除；这不宣称已完成goal全部几何校验。公共纯策略见[pose_safety.py](../../../../../navigation/platform/nav_platform/common/pose_safety.py)。
 
 ## 测试和运行探针
 
 ```bash
-python3 -B navigation/platform/v8_platform/local_planner/test_local_native.py
-python3 -B navigation/platform/v8_platform/local_planner/test_execution.py
-python3 -B navigation/platform/v8_platform/local_planner/test_ros_node_policy.py
-python3 -B navigation/platform/v8_platform/local_planner/test_pose_command_adapter.py
-python3 -B -m unittest discover -s navigation/platform/v8_platform/common
-python3 -B navigation/platform/v8_platform/local_planner/test_planner_worker.py
-python3 -B navigation/platform/v8_platform/local_planner/test_cmd3d_arbiter.py
-python3 -B navigation/platform/v8_platform/local_planner/demo.py --out /tmp/a5-local.json
+python3 -B navigation/platform/nav_platform/local_planner/test_local_native.py
+python3 -B navigation/platform/nav_platform/local_planner/test_execution.py
+python3 -B navigation/platform/nav_platform/local_planner/test_ros_node_policy.py
+python3 -B navigation/platform/nav_platform/local_planner/test_pose_command_adapter.py
+python3 -B -m unittest discover -s navigation/platform/nav_platform/common
+python3 -B navigation/platform/nav_platform/local_planner/test_planner_worker.py
+python3 -B navigation/platform/nav_platform/local_planner/test_cmd3d_arbiter.py
+python3 -B navigation/platform/nav_platform/local_planner/demo.py --out /tmp/a5-local.json
 ```
 
 `runtime_probe.py --out /tmp/a5-ros.json` 在已有专用 master 上创建/退净节点，含移动盒、短转层、封路、定位失效、规划刷新暂停探针；`--case dynamic` 仅跑子集并标 complete_suite=false。它用实收命令零阶保持积分和完整 execution_trace 评价，明确 gazebo=false/dynamics=false，不能当接触动力学证据。

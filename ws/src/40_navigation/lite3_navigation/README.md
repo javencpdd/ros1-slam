@@ -18,4 +18,4 @@
 是历史占位；新主链使用 `navigation_executor.launch` 和 BT action 守卫，不依赖此 relay。
 
 本包只输出 `/v8/navigation/cmd_vel_raw_candidate`，经 BT action/租约守卫到 `/cmd_vel_raw`，再由 M6 mux 输出 `/cmd_vel`。TEB 的 MBF 接口包依赖仍保留，不将“无 MBF 服务器”写成“无 MBF 依赖”。
-二维代价图中的高程障碍标记不等于三维全局/局部规划，v8 3D 栈另见 v8_platform。
+二维代价图中的高程障碍标记不等于三维全局/局部规划，v8 3D 栈另见 nav_platform。

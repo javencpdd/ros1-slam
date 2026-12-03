@@ -1,0 +1,192 @@
+{
+ "schema": "package_index/v1",
+ "packages": {
+  "lite3_drivers": {
+   "launches": [
+    "launch/01_sensors.launch"
+   ],
+   "files": [],
+   "executables": [
+    "sim_adapter.py"
+   ]
+  },
+  "lite3_slam": {
+   "launches": [
+    "launch/10_slam_mapping.launch",
+    "launch/10_slam_mapping_sim.launch"
+   ],
+   "files": [
+    "config/faster_lio_outdoor.yaml"
+   ],
+   "executables": [
+    "run_mapping_online"
+   ]
+  },
+  "map_server": {
+   "launches": [],
+   "files": [],
+   "executables": [
+    "map_server"
+   ]
+  },
+  "lite3_safety": {
+   "launches": [
+    "launch/60_safety.launch"
+   ],
+   "files": [
+    "config/cmd_vel_mux.yaml"
+   ],
+   "executables": [
+    "safe_cmd_vel_mux.py"
+   ]
+  },
+  "message_transformer": {
+   "launches": [],
+   "files": [],
+   "executables": [
+    "ros2qnx"
+   ]
+  },
+  "nav_platform": {
+   "launches": [
+    "launch/far_stack.launch"
+   ],
+   "files": [],
+   "executables": [
+    "boundary/ros_bridge.py",
+    "framework/localization_compare.py",
+    "framework/nodes/app_runner.py",
+    "framework/nodes/dynamic_obstacles_node.py",
+    "framework/nodes/lite3_carrier_node.py",
+    "framework/nodes/loc_motion_gate_node.py",
+    "framework/nodes/localization_node.py",
+    "framework/nodes/map_file_node.py",
+    "framework/nodes/nav3d_viz_node.py",
+    "framework/nodes/obstacle_heartbeat_node.py",
+    "framework/nodes/operator_surface_picker.py",
+    "framework/nodes/real_preflight_guard.py",
+    "framework/nodes/stair_gait_guard_node.py",
+    "framework/nodes/ultrasonic_guard_node.py",
+    "framework/stair_ahead.py",
+    "global2d_test_double",
+    "global3d_test_double",
+    "local2d_test_double",
+    "local3d_test_double",
+    "map3d_test_double",
+    "map3d_v2_test_double",
+    "map_cache_test_double",
+    "map_merge_test_double",
+    "robot_test_b",
+    "run_dynamic_obstacles.py",
+    "run_gate_relay.py",
+    "run_start_relay.py",
+    "run_localization_source.py",
+    "run_map_file.py",
+    "run_path_goal.py",
+    "sim_fake_a",
+    "sim_fake_b",
+    "run_safety_candidate_adapter.py",
+    "run_permit_keeper.py"
+   ]
+  },
+  "lite3_localization": {
+   "launches": [
+    "launch/hdl_localization.launch"
+   ],
+   "files": [],
+   "executables": []
+  },
+  "nodelet": {
+   "launches": [],
+   "files": [],
+   "executables": [
+    "nodelet"
+   ]
+  },
+  "nodelet_tutorial_math": {
+   "launches": [],
+   "files": [],
+   "executables": [],
+   "plugin_classes": [
+    "nodelet_tutorial_math/Plus"
+   ]
+  },
+  "v8_msgs": {
+   "launches": [],
+   "files": [],
+   "executables": []
+  },
+  "hdl_localization": {
+   "launches": [],
+   "files": [],
+   "executables": [],
+   "plugin_classes": [
+    "hdl_localization/GlobalmapServerNodelet",
+    "hdl_localization/HdlLocalizationNodelet"
+   ]
+  },
+  "lite3_bt": {
+   "launches": [
+    "launch/bt_console.launch"
+   ],
+   "files": [
+    "config/bt_console_demo.yaml",
+    "trees/navigate_single_goal.xml",
+    "trees/navigate_with_planner.xml",
+    "include/lite3_bt/bt_policy.hpp",
+    "test/test_bt_policy.cpp"
+   ],
+   "executables": [
+    "bt_console",
+    "bt_stage_marker.py",
+    "goal_gate.py"
+   ]
+  },
+  "v8_simulation": {
+   "launches": [
+    "launch/verification_gazebo.launch",
+    "launch/verification_mujoco.launch"
+   ],
+   "files": [],
+   "executables": [
+    "gazebo_carrier3d_node.py",
+    "gazebo_truth.py",
+    "mujoco_truth.py"
+   ]
+  },
+  "v8_algorithm": {
+   "launches": [
+    "calibration/flat2d/flat2d_stack_sc09_f64nli25.launch",
+    "calibration/flat2d/flat2d_stack_sc09_f64nli25_teb.launch"
+   ],
+   "files": [],
+   "executables": [
+    "local_planner/cmd3d_mux_node.py",
+    "local_planner/kinematic3d_node.py",
+    "local_planner/path_goal_node.py",
+    "local_planner/pose_mux_node.py",
+    "local_planner/ros_node.py",
+    "planner/topic_node.py",
+    "representation/delta_map_node.py",
+    "representation/map_cache_node.py",
+    "representation/map_delta_relay.py",
+    "representation/map_merge_node.py",
+    "representation/semantic_map_node.py",
+    "representation/semantic_obstacle_bridge_node.py",
+    "representation/semantic_support_bridge_node.py",
+    "run_cmd3d_mux.py",
+    "run_local_ros_node.py",
+    "run_topic_node.py"
+   ]
+  },
+  "navigation_safety": {
+   "launches": [
+    "launch/safety_core_sim.launch"
+   ],
+   "files": [],
+   "executables": [
+    "safety_core_node.py"
+   ]
+  }
+ }
+}

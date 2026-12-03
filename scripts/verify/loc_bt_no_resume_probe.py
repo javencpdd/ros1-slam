@@ -30,7 +30,7 @@ from std_msgs.msg import Bool, String
 from std_srvs.srv import SetBool
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-GATE_SCRIPT = os.path.join(REPO, 'navigation', 'platform', 'v8_platform', 'framework',
+GATE_SCRIPT = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework',
                            'nodes', 'loc_motion_gate_node.py')
 CMD = '/cmd_vel'
 OK = '/v8/local/localization_ok'

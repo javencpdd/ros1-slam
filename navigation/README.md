@@ -5,7 +5,7 @@
 | 组件 | 职责 |
 |---|---|
 | [Interfaces](interfaces/README.md) | 地图、任务与安全等公共 Schema、类型清单和校验器 |
-| [Platform](platform/v8_platform/README.md) | 组件登记、装配求解、graph 校验与渲染、运行会话与 BT 编排（包名过渡期保留 `v8_platform`） |
+| [Platform](platform/nav_platform/README.md) | 组件登记、装配求解、graph 校验与渲染、运行会话与 BT 编排（包名过渡期保留 `nav_platform`） |
 | [Geometry](algorithms/common/geometry/) | 格索引、RLE 格集和支撑面覆盖判定 |
 | [Robots Capability](robots/capability/) | 条件能力读取和授权检查 |
 | [Trajectory Validation](algorithms/common/trajectory_validation/) | 支撑、净空、连续性、时效与运动学校验 |

@@ -7,14 +7,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / '../../navigation/platform/v8_platform/contracts'))
+sys.path.insert(0, str(ROOT / '../../navigation/platform/nav_platform/contracts'))
 sys.path.insert(0, str(ROOT / '80_algorithm/v8_algorithm/representation'))
 import offline_capability_cost as cost  # noqa: E402
 import support_map as rep  # noqa: E402
 
 SRC = {'uri': 'design://two-routes', 'sha256': 'a' * 64}
-TESTED = json.loads((ROOT / '../../navigation/platform/v8_platform/contracts/fixtures/robot_v2_tested_fixture.json').read_text())
-DECLARED = json.loads((ROOT / '../../navigation/platform/v8_platform/contracts/fixtures/robot_lite3_v2_declared.json').read_text())
+TESTED = json.loads((ROOT / '../../navigation/platform/nav_platform/contracts/fixtures/robot_v2_tested_fixture.json').read_text())
+DECLARED = json.loads((ROOT / '../../navigation/platform/nav_platform/contracts/fixtures/robot_lite3_v2_declared.json').read_text())
 
 
 def two_routes():

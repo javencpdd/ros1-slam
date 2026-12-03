@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 
 import v_tf_extrinsic_gate as tfg  # noqa: E402
 
-GRAPH = 'navigation/platform/v8_platform/configs/lite3/graph_3d_lite3_bt.yaml'
+GRAPH = 'navigation/platform/nav_platform/configs/lite3/graph_3d_lite3_bt.yaml'
 NAV_LAUNCH = 'ws/src/70_bringup/lite3_bringup/launch/mode_navigation.launch'
 ATT_DEFAULT = 'data/calib/rslidar_extrinsic.json'
 

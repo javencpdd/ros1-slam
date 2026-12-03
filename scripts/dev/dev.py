@@ -11,7 +11,7 @@
 子命令：
     status              环境自检（在哪、容器在不在、ROS/devel 就绪否）
     build [--plan|--clean]
-    test [路径...]       不给路径则扫 v8_platform 下全部 test_*.py
+    test [路径...]       不给路径则扫 nav_platform 下全部 test_*.py
     verify <方案>        统一验证入口（navigation/verification Catalog/Runner/Evaluator）
     gate [成员,...]      跑门禁串并**汇总退出码**（见下）
     smoke [stage]        仿真冒烟，默认 stageA
@@ -117,7 +117,7 @@ def cmd_build(args) -> int:
 
 
 def cmd_test(args) -> int:
-    targets = args.paths or ['navigation/platform/v8_platform']
+    targets = args.paths or ['navigation/platform/nav_platform']
     inner = with_env('; '.join(_test_cmd(t) for t in targets))
     if in_container():
         return subprocess.run(['bash', '-lc', inner]).returncode
@@ -210,7 +210,7 @@ def main(argv=None) -> int:
     b.set_defaults(fn=cmd_build)
 
     t = sub.add_parser('test', help='跑单测')
-    t.add_argument('paths', nargs='*', help='目录或 test_*.py；缺省扫 v8_platform')
+    t.add_argument('paths', nargs='*', help='目录或 test_*.py；缺省扫 nav_platform')
     t.set_defaults(fn=cmd_test)
 
     v = sub.add_parser('verify', help='统一验证入口（PASS=0/FAIL=1/INVALID=9）')

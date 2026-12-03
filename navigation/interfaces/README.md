@@ -29,11 +29,11 @@ python3 -m venv /tmp/ni_venv
 
 ## 消费者
 
-- `ws/src/80_algorithm/v8_algorithm/representation/map_service.py` 已改为 `import navigation_interfaces.validator as contract`，不再插入 `v8_platform/contracts` 源码路径。
-- 旧入口 `navigation/platform/v8_platform/contracts/validate.py` 变为薄转发，保留原 API/CLI；旧调用方零改动。
+- `ws/src/80_algorithm/v8_algorithm/representation/map_service.py` 已改为 `import navigation_interfaces.validator as contract`，不再插入 `nav_platform/contracts` 源码路径。
+- 旧入口 `navigation/platform/nav_platform/contracts/validate.py` 变为薄转发，保留原 API/CLI；旧调用方零改动。
 
 ## 边界
 
 - 本包只承载公共 schema 与校验；不实现算法、不建运行时注册中心、不依赖 ROS。
 - 新 wire 类型（TaskRequest/GlobalRoute 等）随 R2 增量登记；当前 registry 先覆盖现有 schema 与 SupportMap/MapDelta 的 ROS MD5。
-- 旧 schema 文件仍在 `v8_platform/contracts/schema/` 保留为兼容快照；新包是契约真身，旧入口转发到新包。
+- 旧 schema 文件仍在 `nav_platform/contracts/schema/` 保留为兼容快照；新包是契约真身，旧入口转发到新包。

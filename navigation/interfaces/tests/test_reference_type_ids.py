@@ -21,7 +21,7 @@ TARGETS = {
     'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py': ('REFERENCE_SCHEMAS',),
     'ws/src/80_algorithm/v8_algorithm/planner/route_contract.py': (
         'ROUTE_TYPE_ID', 'WAYPOINT_STREAM_TYPE_ID', 'TRAJECTORY_TYPE_ID'),
-    'navigation/platform/v8_platform/composer/composer.py': ('REFERENCE_SCHEMAS',),
+    'navigation/platform/nav_platform/composer/composer.py': ('REFERENCE_SCHEMAS',),
 }
 
 

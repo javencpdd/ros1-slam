@@ -222,7 +222,7 @@ def main():
         # 8b 生产者产物：mission.goal_wire 生成的那串必须被 BT 接受（防"生产者没迁移"）
         wire = ''
         try:
-            sys.path.insert(0, os.path.join(REPO, 'navigation', 'platform', 'v8_platform', 'framework'))
+            sys.path.insert(0, os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework'))
             import mission as mission_mod
             wire = mission_mod.goal_wire(
                 {'xyz': [0.05, 0.45, 0.0], 'yaw': 0.0}, 1, 1,

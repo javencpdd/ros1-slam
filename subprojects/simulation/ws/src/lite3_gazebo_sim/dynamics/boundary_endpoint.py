@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-BOUNDARY = HERE.parents[2] / '90_platform' / 'v8_platform'
+BOUNDARY = HERE.parents[2] / '90_platform' / 'nav_platform'
 sys.path.insert(0, str(BOUNDARY))
 
 import mj_dreamwaq_walk as walk  # noqa: E402

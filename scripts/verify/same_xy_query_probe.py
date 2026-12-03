@@ -17,7 +17,7 @@ for entry in ('ws/src/80_algorithm/v8_algorithm/representation',
 import map_service as svc  # noqa: E402
 import support_map as rep  # noqa: E402
 
-DEFAULT_MAP = ROOT / 'navigation/platform/v8_platform/contracts/fixtures/map_ml_two_surfaces.json'
+DEFAULT_MAP = ROOT / 'navigation/platform/nav_platform/contracts/fixtures/map_ml_two_surfaces.json'
 
 
 def report(map_path, x, y, point_zs, tolerance):

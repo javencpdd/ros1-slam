@@ -20,7 +20,7 @@ set -uo pipefail
 
 REPO="${REPO:-/opt/ros1-slam}"
 BASE="${BASE:-m1}"
-FW="$REPO/navigation/platform/v8_platform/framework/fixtures/graphs"
+FW="$REPO/navigation/platform/nav_platform/framework/fixtures/graphs"
 
 if [ "$BASE" = "m1" ]; then
   export GRAPH="${GRAPH:-$FW/graph_3d_m1_hdl_bt_far.yaml}"

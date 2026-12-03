@@ -1,0 +1,58 @@
+{
+ "schema_version": 3,
+ "id": "v8.fw.map_merge",
+ "version": "0.0.0",
+ "roles": [
+  "map_merge"
+ ],
+ "dimensions": 3,
+ "capability": {
+  "kinematics": "not_applicable",
+  "cancellation": "none",
+  "supports_dynamic_obstacles": false
+ },
+ "ownership": {
+  "tf_edges": [],
+  "command_topics": [],
+  "namespace": "/",
+  "stop": "process_group_signal"
+ },
+ "launch": {
+  "kind": "node",
+  "package": "nav_platform",
+  "type": "map_merge_test_double",
+  "test_double": true
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "delta_a",
+    "type": "v8_msgs/MapDelta",
+    "schema": "support_map_delta/v1"
+   },
+   {
+    "name": "delta_b",
+    "type": "v8_msgs/MapDelta",
+    "schema": "support_map_delta/v1"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "delta",
+    "type": "v8_msgs/MapDelta",
+    "schema": "support_map_delta/v1",
+    "topic": "/map_delta"
+   }
+  ]
+ },
+ "evidence": {
+  "level": "declared",
+  "reports": []
+ },
+ "execution": {
+  "modes": [
+   "simulation"
+  ],
+  "robot_id": null
+ }
+}

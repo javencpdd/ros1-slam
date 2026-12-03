@@ -130,7 +130,7 @@
   <!-- 定位健康适配器（2026-11-24）：hdl 的 `/status`（ScanMatchingStatus）里有
        has_converged 与 inlier_fraction，而平台层的 carrier 只认通用契约
        （std_msgs/Bool 收敛 + std_msgs/Float64 质量）。本节点属于定位包、负责折算，
-       这样 v8_platform 不必依赖 hdl 的 msg 包。
+       这样 nav_platform 不必依赖 hdl 的 msg 包。
        ★不发布＝不健康★：解码失败时本节点选择不发布，下游 carrier 对"没有新鲜信号"
        本来就是 fail-closed。 -->
   <node pkg="lite3_localization" type="hdl_status_adapter.py" name="v8_hdl_status_adapter"

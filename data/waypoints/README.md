@@ -14,4 +14,4 @@
 
 录制 JSON 的主要字段为 `order`、`robot_pose`（`pos_x/pos_y/pos_z`、`ori_x/ori_y/ori_z/ori_w`）及 `option`（三类步态布尔值）；准确格式以录制工具和 [TaskPoint](../../ws/src/50_task/pipeline_tracking/scripts/TaskPoint.py) 为准。包内加载器不会按扩展名筛选文件，说明文件不应混入它的 `data/`。
 
-v8 应用使用另一套 task 契约与 map registry，入口见 [v8 平台](../../navigation/platform/v8_platform/README.md)。本目录是否有 JSON 不表示地图、定位或真机任务已验收；当前地图准备和真机排程以[执行队列](../../note/计划书v9.1/23_v9.1任务队列.md)为准。
+v8 应用使用另一套 task 契约与 map registry，入口见 [v8 平台](../../navigation/platform/nav_platform/README.md)。本目录是否有 JSON 不表示地图、定位或真机任务已验收；当前地图准备和真机排程以[执行队列](../../note/计划书v9.1/23_v9.1任务队列.md)为准。

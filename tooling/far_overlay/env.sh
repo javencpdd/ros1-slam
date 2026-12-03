@@ -2,7 +2,7 @@
 # FAR overlay 的**唯一推荐入口**（source 本文件，不要直接 source overlay 的 setup.bash）。
 #
 # 为什么需要它：独立 overlay 的 setup.bash 会**覆盖**三个环境变量，实测每一个都会单独致命：
-#   ROS_PACKAGE_PATH   → 覆盖后 `rospack find v8_platform` 报 not found，roslaunch 说
+#   ROS_PACKAGE_PATH   → 覆盖后 `rospack find nav_platform` 报 not found，roslaunch 说
 #                        `far_stack.launch` 不是 launch 文件（实质是找不到包）。
 #   CMAKE_PREFIX_PATH  → 覆盖后 `find_node` 找不到 ws 的 C++ 可执行，报
 #                        `Cannot locate node of type [bt_console]`。
@@ -73,11 +73,11 @@ unset -f _far_prepend
 
 # 自检：三处都必须真的可用，否则尽早失败而不是等到车不动再查
 _far_fail() { echo "[far-env] FAIL: $*" >&2; return 1; }
-rospack find v8_platform >/dev/null 2>&1 || { _far_fail "找不到 v8_platform（ROS_PACKAGE_PATH 未补回）"; return 1; }
+rospack find nav_platform >/dev/null 2>&1 || { _far_fail "找不到 nav_platform（ROS_PACKAGE_PATH 未补回）"; return 1; }
 rospack find far_planner >/dev/null 2>&1 || { _far_fail "找不到 far_planner（overlay 未构建？）"; return 1; }
 python3 -c 'import livox_laser_simulation' 2>/dev/null || { _far_fail "import livox_laser_simulation 失败（PYTHONPATH 未补回，sim_adapter 会退出）"; return 1; }
 # HDL nodelet 库只做**告警**，不中止：本仓该 .so 目前存在 undefined symbol（构建层缺陷，
 # 属待修项），中止会让所有不依赖 HDL 的跑法都跑不起来。
 python3 -c "import ctypes; ctypes.CDLL('libhdl_localization_nodelet.so')" 2>/dev/null \
   || echo "[far-env] WARN: libhdl_localization_nodelet.so dlopen 失败（HDL 会起不来，见 04 记录）" >&2
-echo "[far-env] ok: v8_platform / far_planner / livox_laser_simulation / HDL nodelet 库均可解析"
+echo "[far-env] ok: nav_platform / far_planner / livox_laser_simulation / HDL nodelet 库均可解析"

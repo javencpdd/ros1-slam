@@ -21,7 +21,7 @@ WAIT_SCAN=${WAIT_SCAN:-60}
 # 坐标契约/P0 对照用 `MAP_COMBO=m1_synth`（与世界几何同源），但合成 PCD 尚无配套支撑图，
 # 所以它**不能**做 Support 验收的默认值。
 MAP_COMBO=${MAP_COMBO:-m1_slam}
-COMBO_JSON=/opt/ros1-slam/navigation/platform/v8_platform/framework/fixtures/map_combos/${MAP_COMBO}.json
+COMBO_JSON=/opt/ros1-slam/navigation/platform/nav_platform/framework/fixtures/map_combos/${MAP_COMBO}.json
 if [ ! -f "$COMBO_JSON" ]; then
   echo "[asan] ABORT: 地图组合不存在 $COMBO_JSON（见 ws/.../fixtures/map_combos/）" >&2
   exit 9

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HDL `/status` → 通用健康信号的适配器。
 
-为什么要它：`v8_platform` 的 carrier 只认通用契约（`std_msgs/Bool` 收敛 + `std_msgs/Float64`
+为什么要它：`nav_platform` 的 carrier 只认通用契约（`std_msgs/Bool` 收敛 + `std_msgs/Float64`
 质量），不该为了一个指标去依赖 `hdl_localization` 的 msg 包——那会把平台层钉死在某个
 定位后端上。本节点属于定位包（本来就依赖 hdl），负责把后端特有的消息折成通用信号。
 

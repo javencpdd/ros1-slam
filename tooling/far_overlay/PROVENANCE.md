@@ -51,8 +51,8 @@ bash tooling/far_overlay/build.sh          # 内部 catkin_make --extend <ws>/de
 ```
 
 ★`--extend` 不是可选项★：不加它，overlay 生成的 `setup.sh` 会把 `ROS_PACKAGE_PATH`
-覆盖成「overlay + /opt/ros」，ws 的包全部消失；实测表现为 `rospack find v8_platform` not found、
-`roslaunch v8_platform far_stack.launch` 报 "neither a launch file..."。
+覆盖成「overlay + /opt/ros」，ws 的包全部消失；实测表现为 `rospack find nav_platform` not found、
+`roslaunch nav_platform far_stack.launch` 报 "neither a launch file..."。
 
 产物（git 忽略）：`tooling/far_overlay/{build,devel,install,logs}`。
 
@@ -63,7 +63,7 @@ source /opt/ros/noetic/setup.bash
 source <ws>/devel/setup.bash
 source tooling/far_overlay/devel/setup.bash
 export ROS_PACKAGE_PATH=<ws>/.profiles/x86_sim/src:tooling/far_overlay/src:$ROS_PACKAGE_PATH
-roscore -p 11399 & roslaunch v8_platform far_stack.launch
+roscore -p 11399 & roslaunch nav_platform far_stack.launch
 ```
 
 | 项 | 读数 |
@@ -79,9 +79,9 @@ roscore -p 11399 & roslaunch v8_platform far_stack.launch
 
 | 症状 | 原因 | 正解 |
 | --- | --- | --- |
-| `rospack find v8_platform` not found、roslaunch 说 far_stack.launch 不是 launch 文件 | overlay setup 把 `ROS_PACKAGE_PATH` 覆盖成「overlay + /opt/ros」 | 补 `ROS_PACKAGE_PATH=<ws>/.profiles/x86_sim/src:<overlay>/src:$ROS_PACKAGE_PATH` |
+| `rospack find nav_platform` not found、roslaunch 说 far_stack.launch 不是 launch 文件 | overlay setup 把 `ROS_PACKAGE_PATH` 覆盖成「overlay + /opt/ros」 | 补 `ROS_PACKAGE_PATH=<ws>/.profiles/x86_sim/src:<overlay>/src:$ROS_PACKAGE_PATH` |
 | `Cannot locate node of type [bt_console]` | `CMAKE_PREFIX_PATH` 同样被覆盖，ws 的 C++ 可执行找不到 | 补 `CMAKE_PREFIX_PATH=<ws>/devel:<ws>/.profiles/x86_sim/devel:$CMAKE_PREFIX_PATH` |
-| `multiple files named [far_stack.launch] in package [v8_platform]` | 同一条路径在 `ROS_PACKAGE_PATH` 里出现两次 | 不要把 profile src 重复 prepend |
+| `multiple files named [far_stack.launch] in package [nav_platform]` | 同一条路径在 `ROS_PACKAGE_PATH` 里出现两次 | 不要把 profile src 重复 prepend |
 
 固定顺序：
 
