@@ -10,11 +10,12 @@ DYNAMICS = HERE.parents[3] / 'subprojects/simulation/ws/src/lite3_gazebo_sim' / 
 #   而 boundary 包在本平台仓（nav_platform/boundary/）而不是仿真仓里 ⇒ 两个根都要在 path 上。
 #   分仓前 95_simulation 与 nav_platform 同处 ws/src 下，靠 cwd 侥幸能 import；
 #   分仓后 DYNAMICS 指向新位置，若不补 PLATFORM 则报 ModuleNotFoundError: boundary。
+sys.path.insert(0, str(HERE.parent / 'src'))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(DYNAMICS))
 import boundary_endpoint as endpoint  # noqa: E402
-import boundary.gazebo_endpoint as gazebo  # noqa: E402
-from boundary.protocol import TELEM_FAULT, TELEM_OK  # noqa: E402
+from nav_platform.adapters.boundary import gazebo_endpoint as gazebo  # noqa: E402
+from nav_platform.adapters.boundary.protocol import TELEM_FAULT, TELEM_OK  # noqa: E402
 
 
 class BoundaryEndpointTests(unittest.TestCase):

@@ -29,7 +29,6 @@ set(V8P_RUNTIME_DIRS
   orchestrator
   validator
   adapters
-  boundary
   common
   contracts
   configs

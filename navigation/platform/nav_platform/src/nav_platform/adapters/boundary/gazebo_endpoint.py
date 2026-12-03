@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from boundary.protocol import (FAULT_POLICY, MODE_ACTIVE, ProtocolError, TELEM_FAULT,
+from nav_platform.adapters.boundary.protocol import (FAULT_POLICY, MODE_ACTIVE, ProtocolError, TELEM_FAULT,
                                TELEM_OK, TelemetryFrame, decode)
 
 
@@ -48,7 +48,7 @@ def main():
     from gazebo_msgs.msg import ModelState
     from gazebo_msgs.srv import SetModelState
 
-    from boundary.udp_link import TelemetrySender
+    from nav_platform.adapters.boundary.udp_link import TelemetrySender
 
     position = tuple(float(v) for v in args.initial.split(','))
     yaw = 0.

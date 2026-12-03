@@ -17,11 +17,13 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-BOUNDARY = HERE.parents[2] / '90_platform' / 'nav_platform'
-sys.path.insert(0, str(BOUNDARY))
+# v9.1：boundary 已迁入 nav_platform.adapters；按仓根定位正式包源码（安装态由 dist-packages 提供）
+PLATFORM_SRC = HERE.parents[5] / 'navigation' / 'nav_platform' / 'src'
+if str(PLATFORM_SRC) not in sys.path:
+    sys.path.insert(0, str(PLATFORM_SRC))
 
 import mj_dreamwaq_walk as walk  # noqa: E402
-from boundary.protocol import (FAULT_NONFINITE, FAULT_POLICY,  # noqa: E402
+from nav_platform.adapters.boundary.protocol import (FAULT_NONFINITE, FAULT_POLICY,  # noqa: E402
                                ProtocolError, TELEM_FAULT, TELEM_OK, TelemetryFrame,
                                decode)
 

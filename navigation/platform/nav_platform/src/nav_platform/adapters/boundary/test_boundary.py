@@ -6,14 +6,14 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from boundary import protocol
-from boundary.rate_bridge import CommandBridge, Limits
-from boundary.protocol import (CommandFrame, ProtocolError, TelemetryFrame,
+from nav_platform.adapters.boundary import protocol
+from nav_platform.adapters.boundary.rate_bridge import CommandBridge, Limits
+from nav_platform.adapters.boundary.protocol import (CommandFrame, ProtocolError, TelemetryFrame,
                                decode, decode_telemetry)
-from boundary.udp_link import (CommandReceiver, CommandSender, TelemetryReceiver,
+from nav_platform.adapters.boundary.udp_link import (CommandReceiver, CommandSender, TelemetryReceiver,
                                TelemetrySender)
-from boundary.recording import Recorder, load, replay, summarize
-from boundary.ros_bridge import NodeCore, policy_command
+from nav_platform.adapters.boundary.recording import Recorder, load, replay, summarize
+from nav_platform.adapters.boundary.ros_bridge import NodeCore, policy_command
 
 
 class ProtocolTests(unittest.TestCase):
