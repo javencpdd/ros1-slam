@@ -12,8 +12,8 @@ from pathlib import Path
 _sys_root = Path(__file__).resolve().parents[1]
 if str(_sys_root) not in sys.path:
     sys.path.insert(0, str(_sys_root))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / '../../navigation/platform/nav_platform'))
-from common.pose_safety import finite_number  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/pose_safety'))
+from pose_safety import finite_number  # noqa: E402
 
 
 

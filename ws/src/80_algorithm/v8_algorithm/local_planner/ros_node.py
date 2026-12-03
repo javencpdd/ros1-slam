@@ -23,8 +23,8 @@ import gait_switch
 import route_execution
 from contact_egress import ContactEgress, simulation_contact_egress
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / '../../navigation/platform/nav_platform'))
-from common.pose_safety import (PoseError, PoseFreshness, finite_number, finite_vector,
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/pose_safety'))
+from pose_safety import (PoseError, PoseFreshness, finite_number, finite_vector,
                                 map_to_body_planar, normalized_quaternion)
 
 

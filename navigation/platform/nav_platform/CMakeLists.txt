@@ -20,7 +20,15 @@ find_package(catkin REQUIRED)
 # `import nav_platform.<组>.<模块>` 消费。下面 share 规则是迁移期兼容：尚未迁入
 # src/ 的扁平模块仍按原布局安装，迁完一组删一组，最终只留正式包与资源。
 catkin_package()
-catkin_python_setup()
+
+# ★2026-12-03（G2）实测★ catkin_python_setup() 走 `setup.py install --install-layout=deb`，
+# 该参数在 setuptools>=60 已被移除；而本仓公共包（pyproject/PEP 621）又要求 >=61，
+# 两者在同一解释器里互斥。因此正式包改用显式目录安装：产物仍是标准
+# lib/python3/dist-packages/nav_platform/，模块以绝对包导入消费，不依赖 sys.path 拼接。
+install(DIRECTORY src/nav_platform
+        DESTINATION ${CATKIN_GLOBAL_PYTHON_DESTINATION}
+        PATTERN "__pycache__" EXCLUDE
+        PATTERN "*.pyc" EXCLUDE)
 
 set(V8P_RUNTIME_DIRS
   framework

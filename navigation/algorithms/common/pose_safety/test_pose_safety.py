@@ -4,8 +4,8 @@ from pathlib import Path
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.pose_safety import (PoseError, PoseFreshness, finite_number, finite_vector,
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pose_safety import (PoseError, PoseFreshness, finite_number, finite_vector,
                                 map_to_body_planar, normalized_quaternion, validated_yaw)
 
 

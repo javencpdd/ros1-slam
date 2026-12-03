@@ -18,8 +18,8 @@ from contact_egress import ContactEgress, simulation_contact_egress
 from ros_node_signals import (NON_LATCHING, feedback_at, feedback_uncertainty,
                               freshness, _local_pose_reason, stop_reason, task_arrival)
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / '../../navigation/platform/nav_platform'))
-from common.pose_safety import (PoseError, PoseFreshness, finite_number, finite_vector,
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/pose_safety'))
+from pose_safety import (PoseError, PoseFreshness, finite_number, finite_vector,
                                 map_to_body_planar, normalized_quaternion)
 
 # 已在任务到达半径内时，可被成功终态覆盖的非致命停止原因：

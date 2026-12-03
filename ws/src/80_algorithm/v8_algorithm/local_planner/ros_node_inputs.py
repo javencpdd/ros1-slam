@@ -16,8 +16,8 @@ from pathlib import Path
 import local_native as native
 from ros_node_signals import _local_pose_reason
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / '../../navigation/platform/nav_platform'))
-from common.pose_safety import (PoseError, PoseFreshness, finite_number,
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/pose_safety'))
+from pose_safety import (PoseError, PoseFreshness, finite_number,
                                 finite_vector, normalized_quaternion)
 
 def _planner_worker(requests, responses):

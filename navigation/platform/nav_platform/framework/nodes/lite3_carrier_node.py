@@ -16,7 +16,11 @@ from std_msgs.msg import Bool, Float64, String
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from common.localization_health import HealthConfig, evaluate as health_evaluate
-from common.pose_safety import PoseError, PoseFreshness, finite_vector, normalized_quaternion
+try:
+    from pose_safety import PoseError, PoseFreshness, finite_vector, normalized_quaternion
+except ModuleNotFoundError:  # 源码树未安装公共包时按仓根定位
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/pose_safety'))
+    from pose_safety import PoseError, PoseFreshness, finite_vector, normalized_quaternion
 
 
 def _validate_pose(pose):
