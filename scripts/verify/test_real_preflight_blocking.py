@@ -16,7 +16,7 @@ import textwrap
 import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-NODE = os.path.join(REPO, 'ws/src/90_platform/v8_platform/framework/nodes/real_preflight_guard.py')
+NODE = os.path.join(REPO, 'navigation/platform/v8_platform/framework/nodes/real_preflight_guard.py')
 LAUNCH = os.path.join(REPO, 'ws/src/70_bringup/lite3_bringup/launch')
 NAV = os.path.join(LAUNCH, 'mode_navigation.launch')
 LOCALIZE = os.path.join(LAUNCH, 'mode_localize.launch')

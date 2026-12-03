@@ -30,7 +30,7 @@ python3 -m venv /tmp/ni_venv
 ## 消费者
 
 - `ws/src/80_algorithm/v8_algorithm/representation/map_service.py` 已改为 `import navigation_interfaces.validator as contract`，不再插入 `v8_platform/contracts` 源码路径。
-- 旧入口 `ws/src/90_platform/v8_platform/contracts/validate.py` 变为薄转发，保留原 API/CLI；旧调用方零改动。
+- 旧入口 `navigation/platform/v8_platform/contracts/validate.py` 变为薄转发，保留原 API/CLI；旧调用方零改动。
 
 ## 边界
 

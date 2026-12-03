@@ -17,7 +17,7 @@ from pathlib import Path
 # 2026-11-18（M7）：测试已移入 tests/ 子目录，HERE 指回包目录以保持
 # 原有全部派生表达式（str(HERE)/HERE.parent/HERE/"x.py"）语义不变。
 HERE = Path(__file__).resolve().parent.parent
-FRAMEWORK = Path(__file__).resolve().parent / '../../../..' / '90_platform/v8_platform/framework'
+FRAMEWORK = Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/v8_platform/framework'
 FIXTURE = FRAMEWORK / 'fixtures' / 'maps' / 'sem_obstacle.json'
 OUT = Path('/tmp/r1032_smoke.json')
 PORT = 11518
@@ -27,7 +27,7 @@ os.environ.update(ROS_MASTER_URI='http://127.0.0.1:%d' % PORT,
 Path('/tmp/r1032_ros').mkdir(exist_ok=True)
 Path('/tmp/r1032_logs').mkdir(exist_ok=True)
 sys.path.insert(0, str(FRAMEWORK))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '90_platform/v8_platform/contracts').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/v8_platform/contracts').resolve()))
 import config  # noqa: E402
 import graph as graph_mod  # noqa: E402
 import render  # noqa: E402

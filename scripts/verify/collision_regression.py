@@ -19,7 +19,7 @@ import sys
 import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(REPO, 'ws/src/90_platform/v8_platform/framework'))
+sys.path.insert(0, os.path.join(REPO, 'navigation/platform/v8_platform/framework'))
 sys.path.insert(0, os.path.join(REPO, 'ws/src/80_algorithm/v8_algorithm/local_planner'))
 import dynamic_obstacles as do  # noqa: E402
 import local_native as native  # noqa: E402

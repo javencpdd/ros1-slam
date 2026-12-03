@@ -10,8 +10,8 @@
 set -uo pipefail
 
 EV="${HOOK_EV:-/opt/ros1-slam/note/进度/00_专题/far_p2_2026-11-25/evidence/hook_nav}"
-GRAPH=/opt/ros1-slam/ws/src/90_platform/v8_platform/framework/fixtures/graphs/graph_3d_m2_lio_bt_far.yaml
-FW=/opt/ros1-slam/ws/src/90_platform/v8_platform/framework
+GRAPH=/opt/ros1-slam/navigation/platform/v8_platform/framework/fixtures/graphs/graph_3d_m2_lio_bt_far.yaml
+FW=/opt/ros1-slam/navigation/platform/v8_platform/framework
 mkdir -p "$EV"
 log() { printf '[hook-nav %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 

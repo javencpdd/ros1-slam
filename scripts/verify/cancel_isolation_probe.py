@@ -22,9 +22,9 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import String
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-LOC = os.path.join(REPO, 'ws', 'src', '90_platform', 'v8_platform', 'framework', 'nodes',
+LOC = os.path.join(REPO, 'navigation', 'platform', 'v8_platform', 'framework', 'nodes',
                    'localization_node.py')
-EXTRINSICS = os.path.join(REPO, 'ws', 'src', '90_platform', 'v8_platform', 'configs', 'lite3',
+EXTRINSICS = os.path.join(REPO, 'navigation', 'platform', 'v8_platform', 'configs', 'lite3',
                           'robot_extrinsics.json')
 ODOM = '/probe/odom'
 LOC_STATUS = '/v8/local/localization_status'

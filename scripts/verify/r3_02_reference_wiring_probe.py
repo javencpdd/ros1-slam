@@ -41,7 +41,7 @@ WIRING = (
      None, 'manifest_local_native.json'),
 )
 
-MANDIR = ROOT / 'ws/src/90_platform/v8_platform/framework/fixtures/manifests'
+MANDIR = ROOT / 'navigation/platform/v8_platform/framework/fixtures/manifests'
 
 
 def param_defaults(source):

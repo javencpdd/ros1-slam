@@ -117,7 +117,7 @@ def cmd_build(args) -> int:
 
 
 def cmd_test(args) -> int:
-    targets = args.paths or ['ws/src/90_platform/v8_platform']
+    targets = args.paths or ['navigation/platform/v8_platform']
     inner = with_env('; '.join(_test_cmd(t) for t in targets))
     if in_container():
         return subprocess.run(['bash', '-lc', inner]).returncode

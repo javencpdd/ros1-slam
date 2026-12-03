@@ -46,32 +46,32 @@ jobs:
       # 逐个目录跑（sys.path 依赖 cwd，不能用 python -m unittest 从仓根裸调）。
       - name: 契约层单测
         run: |
-          cd ws/src/90_platform/v8_platform/contracts
+          cd navigation/platform/v8_platform/contracts
           python -m unittest discover -p 'test_*.py'
 
       - name: 注册表层单测
         run: |
-          cd ws/src/90_platform/v8_platform/registry
+          cd navigation/platform/v8_platform/registry
           python -m unittest discover -p 'test_*.py'
 
       - name: 组合层单测
         run: |
-          cd ws/src/90_platform/v8_platform/composer
+          cd navigation/platform/v8_platform/composer
           python -m unittest discover -p 'test_*.py'
 
       - name: 适配层单测
         run: |
-          cd ws/src/90_platform/v8_platform/adapters
+          cd navigation/platform/v8_platform/adapters
           python -m unittest discover -p 'test_*.py'
 
       - name: 编排层单测
         run: |
-          cd ws/src/90_platform/v8_platform/orchestrator
+          cd navigation/platform/v8_platform/orchestrator
           python -m unittest discover -p 'test_*.py'
 
       - name: 解耦守卫
         run: |
-          cd ws/src/90_platform/v8_platform/verify
+          cd navigation/platform/v8_platform/verify
           python -m unittest test_decoupling
 
       # R1-05 统一验证入口：目录单测 + 真实 integration quick 全链，

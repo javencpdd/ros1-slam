@@ -117,7 +117,7 @@ def main(argv=None):
                         help='本地执行节点入口（容器内须传容器路径；不用 rosrun，'
                              'profiles 下同名拷贝会让 rosrun 要求交互选择）')
     parser.add_argument('--map-json',
-                        default=str(ROOT / 'ws/src/90_platform/v8_platform/contracts/'
+                        default=str(ROOT / 'navigation/platform/v8_platform/contracts/'
                                           'fixtures/map_single_floor.json'),
                         help='节点必需的支撑地图（只读装载，地图内容不参与本探针判据）')
     args = parser.parse_args(argv)

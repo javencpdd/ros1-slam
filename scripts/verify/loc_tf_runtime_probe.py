@@ -15,7 +15,7 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                '../../ws/src/90_platform/v8_platform/framework'))
+                                '../../navigation/platform/v8_platform/framework'))
 import pose_contract as pc  # noqa: E402
 
 

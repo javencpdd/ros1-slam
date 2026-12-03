@@ -7,7 +7,7 @@ from pathlib import Path
 
 # 2026-11-18（M7）：测试已移入 tests/，HERE 指回包目录以保持派生语义。
 HERE = Path(__file__).resolve().parent.parent
-PLATFORM = HERE.parents[2] / '90_platform/v8_platform'
+PLATFORM = HERE.parents[2] / '../../navigation/platform/v8_platform'
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '80_algorithm/v8_algorithm/representation').resolve()))
 import contact_egress
@@ -17,7 +17,7 @@ from test_pose_command_adapter import Data, Publisher, Stamp, Stamped, Twist, po
 
 
 def scene_map():
-    path = PLATFORM.parents[3] / 'subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json'
+    path = PLATFORM.parents[2] / 'subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json'
     return json.loads(path.read_text())
 
 

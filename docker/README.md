@@ -217,8 +217,8 @@ docker compose exec sim-viz bash -lc '
   export ROS_MASTER_URI=http://127.0.0.1:11537 ROS_IP=127.0.0.1
   export GAZEBO_MASTER_URI=http://127.0.0.1:11538
   cd /opt/ros1-slam
-  python3 -B ws/src/90_platform/v8_platform/framework/nodes/app_runner.py \
-    --app ws/src/90_platform/v8_platform/framework/fixtures/apps/nist_sensor_3d.yaml \
+  python3 -B navigation/platform/v8_platform/framework/nodes/app_runner.py \
+    --app navigation/platform/v8_platform/framework/fixtures/apps/nist_sensor_3d.yaml \
     --execute --interactive --rviz --out /tmp/nav3d_interactive.json'
 ```
 
@@ -277,7 +277,7 @@ docker compose exec sim-viz bash -lc '
 **离线转换**：在具备工具依赖的环境，从仓库根执行：
 
 ```bash
-python3 -B ws/src/90_platform/v8_platform/framework/tools/map_from_pcd.py \
+python3 -B navigation/platform/v8_platform/framework/tools/map_from_pcd.py \
   --pcd data/maps/mapped_m1.pcd --map-id mapped_m1 --version 1 \
   --x-min -5 --x-max 8 --y-min -5 --y-max 5 --write-app --register \
   --allow-identity-frame
@@ -296,7 +296,7 @@ docker compose exec sim-viz bash -lc '
   export ROS_MASTER_URI=http://127.0.0.1:11537 ROS_IP=127.0.0.1
   export GAZEBO_MASTER_URI=http://127.0.0.1:11538
   cd /opt/ros1-slam
-  python3 -B ws/src/90_platform/v8_platform/framework/nodes/app_runner.py \
+  python3 -B navigation/platform/v8_platform/framework/nodes/app_runner.py \
     --app data/maps/generated/mapped_m1_v1_app.yaml \
     --execute --interactive --rviz --out /tmp/mapped_nav.json'
 ```
@@ -318,7 +318,7 @@ roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=true \
 
 采集同§4.7；输出名要贯穿采集/转换，不能直接引用未生成的 `mapped_nist_gt1.pcd`。
 
-[map_from_pcd.py](../ws/src/90_platform/v8_platform/framework/tools/map_from_pcd.py) 支持 `--nist-profile/--world/--model-path`。[inflate_support_map.py](../ws/src/90_platform/v8_platform/framework/tools/inflate_support_map.py) 只写外扩地图并可登记 registry，**不生成 `_app.yaml/_task.json`**。历史声明楼梯 app 需连同本机数据包恢复，核地图ID/版本/世界；不能只跑 inflate 就调用假定存在的 app。
+[map_from_pcd.py](../navigation/platform/v8_platform/framework/tools/map_from_pcd.py) 支持 `--nist-profile/--world/--model-path`。[inflate_support_map.py](../navigation/platform/v8_platform/framework/tools/inflate_support_map.py) 只写外扩地图并可登记 registry，**不生成 `_app.yaml/_task.json`**。历史声明楼梯 app 需连同本机数据包恢复，核地图ID/版本/世界；不能只跑 inflate 就调用假定存在的 app。
 
 [R1120](../note/进度/v8/M5/26-10-29/R1120.md)地面采集没有完整覆盖楼梯；[R1121](../note/进度/v8/M5/26-10-29/R1121.md)是声明支撑面外扩后的运动学导航。两者地图来源不同，均非物理四足/formal结论。
 

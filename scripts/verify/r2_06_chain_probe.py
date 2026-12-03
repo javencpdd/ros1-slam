@@ -22,7 +22,7 @@ import sys
 import time
 
 import rospy
-sys.path.insert(0, '/opt/ros1-slam/ws/src/90_platform/v8_platform/framework')
+sys.path.insert(0, '/opt/ros1-slam/navigation/platform/v8_platform/framework')
 from safety_bridge import RosSafetyGate
 from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
 from nav_msgs.msg import Path

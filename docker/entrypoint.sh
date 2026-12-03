@@ -65,6 +65,16 @@ else
     echo "[entrypoint]       进入容器后执行：bash /opt/ros1-slam/docker/build.sh"
 fi
 
+# ---- 2.4 迁移期源码根（v9.1）----
+# 2026-12-03 起 Platform 的 catkin 包已迁到 navigation/platform/v8_platform，旧
+# ws/src/90_platform/v8_platform 不再存在。devel 的 setup.bash 只登记 ws/src，
+# 因此重启的旧代际容器会找不到 v8_platform（rospack 报 not found）。
+# 这里把 navigation/ 追加到包搜索面：只加不覆盖，仅在目录存在时生效；等部署按
+# 目标 install 换版后，这条可由安装空间自带的前缀取代。
+if [ -d "${WS_ROOT}/navigation" ]; then
+    export ROS_PACKAGE_PATH="${WS_ROOT}/navigation${ROS_PACKAGE_PATH:+:${ROS_PACKAGE_PATH}}"
+fi
+
 # ---- 2.5 清掉分仓前的旧仿真插件（2026-11-16）----
 # 11-14 物理分仓把仿真源码从 ws/src 搬到 sim_ws/src，但 ws/devel/lib 里留着 11-02 编的
 # liblivox_laser_simulation.so。它与 sim_ws 那份符号集完全相同、源码同一份，**唯一差别是

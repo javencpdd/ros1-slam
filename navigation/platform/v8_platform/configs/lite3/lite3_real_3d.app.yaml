@@ -1,0 +1,21 @@
+# 模板件：不要在本机直接改它（各机地图版本/任务不同）
+# 真机请用本机覆盖：lite3_real_3d.local.app.yaml（*.local.app.yaml 已忽略）
+# 地图/registry 约定见 data/maps/README.local.md（本机、不入库）
+schema: navigation_app/v1
+execution_mode: real_robot
+robot_id: lite3
+name: lite3_real_3d
+graph: navigation/platform/v8_platform/configs/lite3/graph_3d_lite3.yaml
+map_registry: data/maps/real_lite3_20261103/registry.json
+map: {id: lite3_real, version: 4}
+task: data/maps/real_lite3_20261103/lite3_real_v4_task.json
+localization: {source: carrier}
+carrier:
+  backend: lite3
+  pose_source: tf
+  map_frame: map
+  base_frame: base_link
+  rate_hz: 20.0
+  stale_s: 0.5
+visualization: {markers: false, rviz: false}
+global: {budget: 20000, min_clearance_m: 0.4}

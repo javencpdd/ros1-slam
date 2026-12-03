@@ -15,7 +15,7 @@ set -uo pipefail
 
 EV="${1:?evidence dir}"
 W=${W:-/opt/ros1-slam}
-FW=$W/ws/src/90_platform/v8_platform/framework
+FW=$W/navigation/platform/v8_platform/framework
 GRAPH=${GRAPH:-$FW/fixtures/graphs/graph_3d_m1_hdl_bt.yaml}
 mkdir -p "$EV"
 

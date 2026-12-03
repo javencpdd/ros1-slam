@@ -9322,3 +9322,29 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **未做**：Route 生产端补齐。当前 `topic_node` 仍发精简 wire（`waypoints` 扁数组、无 transitions/代价/capability），
   与已签发矩阵不符；差异逐字段列在 `note/进度/00_专题/00_v9.1_R3-02_证据_2026-12-03/参考契约差异_2026-12-03.md`，
   并有一条测试钉住该缺口（`test_route_legacy_wire_shape_is_rejected`）。等裁决后再改生产端，不以放宽 Schema 迁就。
+
+## 2026-12-03 / T-20261203-02 R3-02 Platform 迁到 navigation/platform 与独立安装口径
+
+- **包物理迁移**：`ws/src/90_platform/v8_platform` → `navigation/platform/v8_platform`（540 跟踪件，全 rename）。
+  过渡期保留 Catkin 包名 `v8_platform` 与包内资源名；旧路径整体退出，无第二份源码。
+  旧→新：`ws/src/90_platform/v8_platform/**` → `navigation/platform/v8_platform/**`。
+- **安装口径变更**（`navigation/platform/v8_platform/CMakeLists.txt`）：从「只装 package.xml + cmake 配置」
+  改为「装运行树 + 入口可执行位」。`framework composer registry orchestrator validator adapters boundary
+  common contracts configs scenarios launch scripts` 落 `<install>/share/v8_platform/`；
+  `scripts/*.py` 与 `framework/nodes/*.py` 走 `install(PROGRAMS)` 保留 755；`tests` 与 `__pycache__` 不装。
+  理由：旧口径装出的 install 只有 package.xml，`rospkg` 解析到 `share/v8_platform` 后取不到 `framework/`，
+  节点在无源码环境起不来；v9.1 要求 Platform 独立安装实载。
+- **包内锚点去仓根化**：包内模块的 `sys.path` 注入由「上跳到仓根再拼 `…/platform/v8_platform/<子目录>`」
+  改为相对包根的 `parents[K] / '<子目录>'`（54 文件 76 处）。源码布局与安装布局同一套锚点，
+  不再依赖 `navigation/platform/v8_platform` 这个仓内形状。
+- **`contracts/validate.py` 回退守卫**：沿用「优先装好的 `navigation_interfaces`」，但回退前先断言
+  源码路径存在；装不出公共包时直接抛 ImportError，不把「没装」伪装成「能用」。
+- **容器入口**（`docker/entrypoint.sh`）：加载安装/devel 前置后追加
+  `ROS_PACKAGE_PATH=${WS_ROOT}/navigation`（只追加、目录存在才生效）。迁出的包不在 `ws/devel`
+  的包搜索面里，重启的 devel 代际容器需要这条；部署按目标 install 换版后可由安装前缀取代。
+- **引用面同步**：仓根锚 577 文件、上跳锚 35 文件、元组式 7 脚本 11 处、`parents[N]` 7 处 + 6 条
+  `FRAMEWORK/..` 链、文档链接 5 文件（`ws/README.md`、三个算法 README、`p4_nav_hdl.sh`）。
+  每处 `__file__` 表达式按「旧位置意图值 = 新位置实际值」断言，96 条全绿。
+- **未改**：`support_tol_m` / `support_assoc_tol_m` / `contact_projection_*` 等判据与默认值；
+  公共 Schema 与 `type_registry.json`；`port_truth.json` 快照（既有红灯，待 Route A 真实接线后重录）；
+  算法源码行为；2D 后端；`ws/src/90_platform/lite3_bt`（BT 尚未迁入 orchestration）。

@@ -14,10 +14,10 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 _P2_ROOT = HERE.parents[5]
 _P1_ROOT = Path(os.environ.get('V8_REPO_ROOT') or (_P2_ROOT.parent))
-if os.environ.get('V8_REPO_ROOT') is None and Path('/opt/ros1-slam/ws/src/90_platform/v8_platform').is_dir():
+if os.environ.get('V8_REPO_ROOT') is None and Path('/opt/ros1-slam/navigation/platform/v8_platform').is_dir():
     _P1_ROOT = Path('/opt/ros1-slam')
 ROOT = _P1_ROOT
-PLATFORM = Path(os.environ.get('V8_PLATFORM_ROOT') or (ROOT / 'ws/src/90_platform/v8_platform'))
+PLATFORM = Path(os.environ.get('V8_PLATFORM_ROOT') or (ROOT / 'navigation/platform/v8_platform'))
 ALGO = ROOT / 'ws/src/80_algorithm/v8_algorithm'
 for folder in ('representation', 'planner', 'local_planner'):
     sys.path.insert(0, str(ALGO / folder))

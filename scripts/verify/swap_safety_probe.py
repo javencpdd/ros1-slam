@@ -27,7 +27,7 @@ import rospy
 from std_msgs.msg import String
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-FRAMEWORK = os.path.join(REPO, 'ws', 'src', '90_platform', 'v8_platform', 'framework')
+FRAMEWORK = os.path.join(REPO, 'navigation', 'platform', 'v8_platform', 'framework')
 sys.path.insert(0, FRAMEWORK)
 
 import swapsequence  # noqa: E402
