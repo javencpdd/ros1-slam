@@ -25,7 +25,7 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorit
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'registry').resolve()))
 import calibration as cal  # noqa: E402
-import composer as comp  # noqa: E402
+from nav_platform.assembly import composer as comp  # noqa: E402
 import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402
 

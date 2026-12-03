@@ -6,7 +6,8 @@ checked in for tests; a deployment can generate it from rospack/rospkg.
 import json
 from pathlib import Path
 
-from config import FrameworkError
+import sys
+from nav_platform.assembly.config import FrameworkError
 
 INDEX_SCHEMA = 'package_index/v1'
 

@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[3] / 'contracts').resolve()))
 import validate as contract  # noqa: E402
 
 CATALOG_SCHEMA = 'component_catalog/v1'
@@ -279,7 +279,7 @@ def load_graph(path, catalog=None):
     value, sha = load_yaml(path)
     if value.get('schema') != GRAPH_SCHEMA:
         raise FrameworkError('E_CFG_SCHEMA', 'graph schema must be %s' % GRAPH_SCHEMA)
-    import execution
+    from nav_platform.assembly import execution
     execution_context = execution.context(value)
     name = _require(value, 'name', str, 'graph')
     if not name:
@@ -306,7 +306,7 @@ def load_graph(path, catalog=None):
             if catalog is None:
                 raise FrameworkError('E_CFG_ROLE_UNRESOLVED',
                                      '%s: role=%s needs a catalog to resolve' % (where, role))
-            import execution as _execution
+            from nav_platform.assembly import execution as _execution
             component, _detail = _execution.select_component(
                 catalog, [role], capabilities=raw.get('requires'),
                 execution_modes=(value.get('execution_mode'),) if value.get('execution_mode') else (),

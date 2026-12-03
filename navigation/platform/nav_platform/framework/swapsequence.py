@@ -14,7 +14,9 @@
 判据留在纯 Python，不依赖 ROS：`gate` 由调用方注入（生产里是 Safety 的 ROS 桥，测试里
 是记录器）。这样"停止顺序"可以被单测钉住，而不是靠现场的日志顺序去猜。
 """
-from config import FrameworkError
+from pathlib import Path
+import sys
+from nav_platform.assembly.config import FrameworkError
 
 
 class SwapGate(object):

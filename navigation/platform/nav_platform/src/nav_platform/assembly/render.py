@@ -5,14 +5,28 @@ import os
 import re
 from pathlib import Path
 
-import execution
+from nav_platform.assembly import execution
 from xml.sax.saxutils import escape, quoteattr
 
 PLAN_SCHEMA = 'assembly_plan/v2'
 _NAME = re.compile(r'[^A-Za-z0-9_]')
 
 
-REPO_ROOT = Path(__file__).resolve().parents[4]      # …/framework→nav_platform→90_platform→src→ws→repo
+def _repo_root():
+    """资产根：优先 NAV_ASSET_ROOT，其次按「同时存在 navigation/ 与 ws/」识别源码树。
+
+    不再用固定层数推导——包一旦移动层数就变，旧写法会静默指错（2026-12-03 实测）。
+    """
+    override = os.environ.get('NAV_ASSET_ROOT')
+    if override:
+        return Path(override).resolve()
+    for parent in Path(__file__).resolve().parents:
+        if (parent / 'navigation').is_dir() and (parent / 'ws').is_dir():
+            return parent
+    return None
+
+
+REPO_ROOT = _repo_root()
 
 
 def _pkg_rel(value):
@@ -159,7 +173,7 @@ def render_plan(graph, catalog, report):
 
 
 def render_launch(graph, catalog, report):
-    from config import load_yaml
+    from nav_platform.assembly.config import load_yaml
     plan = render_plan(graph, catalog, report)
     execution.check_plan(plan, catalog, load_yaml)
     executable_instances = {item['id']: item for item in plan['instances']}

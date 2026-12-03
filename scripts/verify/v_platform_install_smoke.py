@@ -61,7 +61,7 @@ def main(argv=None):
     import rospkg
 
     v8p = Path(rospkg.RosPack().get_path("nav_platform")).resolve()
-    cli = v8p / "framework/cli.py"
+    cli = v8p / "src/nav_platform/assembly/cli.py"
     manifests = v8p / "framework/fixtures/manifests"
     graph = v8p / args.graph
     record = {"install_prefix": str(prefix), "package_path": str(v8p)}

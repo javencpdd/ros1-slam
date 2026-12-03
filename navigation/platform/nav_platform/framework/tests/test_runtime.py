@@ -14,9 +14,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
-import config  # noqa: E402
-import graph as graph_mod  # noqa: E402
-import render  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
 import runtime  # noqa: E402
 import orchestrator as orch  # noqa: E402
 

@@ -14,14 +14,14 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
-import app_config  # noqa: E402
-import config  # noqa: E402
-import graph as graph_mod  # noqa: E402
-import render  # noqa: E402
+from nav_platform.assembly import app_config  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
 import runtime  # noqa: E402
-import execution  # noqa: E402
+from nav_platform.assembly import execution  # noqa: E402
 import mission  # noqa: E402
-import safety  # noqa: E402
+from nav_platform.assembly import safety  # noqa: E402
 
 
 from app_runner_prepare import _prepare_app, resolve_sim_launch, prepare_execution

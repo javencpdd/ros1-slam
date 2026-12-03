@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 class RuntimeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.proc = subprocess.Popen([sys.executable, '-B', str(HERE / 'registry_service.py')],
+        cls.proc = subprocess.Popen([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/assembly/registry_service.py')],
                                     stdout=subprocess.PIPE, text=True)
         ready = json.loads(cls.proc.stdout.readline())
         cls.base = 'http://127.0.0.1:%d' % ready['port']

@@ -17,9 +17,10 @@ FRAMEWORK = os.path.dirname(HERE)
 REPO = os.path.abspath(os.path.join(FRAMEWORK, '..', '..', '..', '..'))
 sys.path.insert(0, FRAMEWORK)
 
-import config  # noqa: E402
-import execution  # noqa: E402
-from config import FrameworkError  # noqa: E402
+from pathlib import Path
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import execution  # noqa: E402
+from nav_platform.assembly.config import FrameworkError  # noqa: E402
 
 MANIFESTS = os.path.join(FRAMEWORK, 'fixtures', 'manifests')
 GRAPH_DIRS = [

@@ -12,8 +12,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
-import composer  # noqa: E402
-import registry as reg  # noqa: E402
+from nav_platform.assembly import composer  # noqa: E402
+from nav_platform.assembly import registry as reg  # noqa: E402
 
 V3 = HERE.parent / 'framework' / 'fixtures' / 'manifests'
 V1 = HERE / 'data' / 'manifests'

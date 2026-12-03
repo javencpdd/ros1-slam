@@ -19,7 +19,7 @@ SUPPORT_GRAPHS = [
 ]
 
 sys.path.insert(0, str(FRAMEWORK))
-import config                                   # noqa: E402
+from nav_platform.assembly import config                                   # noqa: E402
 
 
 class ProbeContractTest(unittest.TestCase):

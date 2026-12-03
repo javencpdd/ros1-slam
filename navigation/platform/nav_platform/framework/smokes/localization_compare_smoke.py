@@ -30,9 +30,9 @@ Path('/tmp/r1042_ros').mkdir(exist_ok=True)
 Path('/tmp/r1042_logs').mkdir(exist_ok=True)
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
-import config  # noqa: E402
-import graph as graph_mod  # noqa: E402
-import render  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
 import runtime  # noqa: E402
 
 

@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import composer as comp  # noqa: E402
+from nav_platform.assembly import composer as comp  # noqa: E402
 
 MDIR = HERE.parent / 'registry' / 'data' / 'manifests'
 STACK = ['v8.odometry.faster_lio', 'v8.global_localization.lite3',
@@ -263,7 +263,7 @@ class ComposerTests(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'lock.json'
-            result = subprocess.run([sys.executable, '-B', str(HERE / 'composer.py'),
+            result = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/assembly/composer.py'),
                                      str(MDIR), '--select', ','.join(STACK), '--lock', str(out)],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0)
@@ -274,7 +274,7 @@ class ComposerTests(unittest.TestCase):
             self.assertEqual(saved['digest'], verdict['digest'])
             self.assertEqual(saved['lock_version'], 1)
 
-            result = subprocess.run([sys.executable, '-B', str(HERE / 'composer.py'),
+            result = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/assembly/composer.py'),
                                      str(MDIR), '--select',
                                      'v8.controller.dwa_adapter,v8.controller.teb_adapter',
                                      '--lock', str(Path(tmp) / 'no.json')],
@@ -284,7 +284,7 @@ class ComposerTests(unittest.TestCase):
 
     def test_cli(self):
         def run(*args):
-            result = subprocess.run([sys.executable, '-B', str(HERE / 'composer.py'), *args],
+            result = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/assembly/composer.py'), *args],
                                     capture_output=True, text=True)
             return result.returncode, json.loads(result.stdout) if result.stdout.strip() else None
 

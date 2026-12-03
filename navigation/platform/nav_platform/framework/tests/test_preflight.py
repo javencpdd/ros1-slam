@@ -17,9 +17,9 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
-import config  # noqa: E402
-import graph as graph_mod  # noqa: E402
-import render  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
 
 MANIFESTS = FRAMEWORK / 'fixtures' / 'manifests'
 G2D = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_2d.yaml'
@@ -179,7 +179,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(report['startup_order'], ['mux'])
         self.assertEqual(report['command_writers'], {'/cmd_vel': 'mux'})
         plan = render.render_plan(graph, catalog, report)
-        checked = __import__('safety').check_plan(plan, catalog)
+        checked = __import__('nav_platform.assembly.safety', fromlist=['check_plan']).check_plan(plan, catalog)
         self.assertEqual(checked['command_owner'], 'mux')
 
     def test_real_global3d_topic_graph_is_registrable(self):

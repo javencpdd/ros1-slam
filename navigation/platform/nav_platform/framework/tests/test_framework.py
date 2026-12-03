@@ -19,12 +19,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
-import cli  # noqa: E402
-import config  # noqa: E402
-import graph as graph_mod  # noqa: E402
-import launch as launch_mod  # noqa: E402
-import render  # noqa: E402
-import safety  # noqa: E402
+from nav_platform.assembly import cli  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import launch as launch_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
+from nav_platform.assembly import safety  # noqa: E402
 
 MANIFESTS = FRAMEWORK / 'fixtures' / 'manifests'
 V1_MANIFESTS = FRAMEWORK.parent / 'registry' / 'data' / 'manifests'

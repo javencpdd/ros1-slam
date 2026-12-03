@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'registry').resolve()))
-import composer as comp  # noqa: E402
+from nav_platform.assembly import composer as comp  # noqa: E402
 import io_match  # noqa: E402
 
 # 逐适配器损失声明（kind/description/domain/evidence 四要素齐；空列表＝接口同形无损）。

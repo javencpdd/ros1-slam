@@ -5,9 +5,10 @@ from pathlib import Path
 
 
 import map_registry
-import paths
+import sys
+from nav_platform.assembly import paths
 import surface_resolver
-import execution
+from nav_platform.assembly import execution
 
 ROOT = paths.repo_root(__file__, allow_git=False)
 APP_SCHEMA = 'navigation_app/v1'
@@ -40,7 +41,7 @@ def load_app(path, root=None):
     path = Path(path)
     if not path.is_file():
         raise AppError('E_APP_MISSING', str(path))
-    from config import load_yaml
+    from nav_platform.assembly.config import load_yaml
     app, _ = load_yaml(path)
     if not isinstance(app, dict) or app.get('schema') != APP_SCHEMA:
         raise AppError('E_APP_SCHEMA', str(path))

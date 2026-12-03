@@ -18,10 +18,10 @@ APPS = FRAMEWORK / 'fixtures' / 'apps'
 
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str(FRAMEWORK / 'nodes'))
-import render as render_mod                     # noqa: E402
-import app_config                              # noqa: E402
+from nav_platform.assembly import render as render_mod                     # noqa: E402
+from nav_platform.assembly import app_config                              # noqa: E402
 from app_runner_prepare import resolve_sim_launch   # noqa: E402
-import config                                  # noqa: E402
+from nav_platform.assembly import config                                  # noqa: E402
 
 TREE = '$(find nav_bt)/trees/navigate_with_planner.xml'
 GRAPHS = [
@@ -49,7 +49,7 @@ class TreeFilePathTest(unittest.TestCase):
 
     def test_four_supported_graphs_render_find_macro(self):
         catalog = config.load_components(str(FRAMEWORK / 'fixtures/manifests'))
-        import graph as graph_mod
+        from nav_platform.assembly import graph as graph_mod
         for path in GRAPHS:
             graph = config.load_graph(str(path))
             report = graph_mod.check(graph, catalog)

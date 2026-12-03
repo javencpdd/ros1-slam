@@ -10,8 +10,9 @@ import json
 import re
 from pathlib import Path
 
-from config import FrameworkError, load_yaml
-import safety   # noqa: E402  （同目录，判据共用）
+import sys
+from nav_platform.assembly.config import FrameworkError, load_yaml
+from nav_platform.assembly import safety   # noqa: E402  （同目录，判据共用）
 
 
 def _endpoint(text, where):
@@ -119,7 +120,7 @@ def _topological(instances, edges):
 
 
 def check(graph, catalog):
-    import execution
+    from nav_platform.assembly import execution
     execution_context = execution.context(graph)
     instances, edges, external = resolve(graph, catalog)
     bindings = {iid: {} for iid in instances}

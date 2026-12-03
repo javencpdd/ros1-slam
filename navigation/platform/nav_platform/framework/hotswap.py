@@ -10,9 +10,10 @@ import tempfile
 import time
 from pathlib import Path
 
-import safety
-import execution
-from config import FrameworkError, load_yaml
+from nav_platform.assembly import safety
+from nav_platform.assembly import execution
+import sys
+from nav_platform.assembly.config import FrameworkError, load_yaml
 
 
 def _digest(plan):

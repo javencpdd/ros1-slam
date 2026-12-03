@@ -1,8 +1,10 @@
 """F7 startup-only overhead benchmark; never used in the 500 Hz send path."""
 import time
 
-import graph as graph_mod
-import render
+from pathlib import Path
+import sys
+from nav_platform.assembly import graph as graph_mod
+from nav_platform.assembly import render
 
 
 def benchmark(graph, catalog, iterations=50):

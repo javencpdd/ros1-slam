@@ -15,8 +15,8 @@ PLATFORM = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'framework').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
-import config  # noqa: E402
-import graph  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph  # noqa: E402
 import port_conformance  # noqa: E402
 
 TRUTH = HERE / 'port_truth.json'

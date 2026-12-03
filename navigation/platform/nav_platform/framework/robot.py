@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
 import validate as contract  # noqa: E402
 
-from config import FrameworkError  # noqa: E402
+from nav_platform.assembly.config import FrameworkError  # noqa: E402
 
 COMMAND_TYPE = 'geometry_msgs/TwistStamped'
 TELEMETRY_TYPES = {'odom': 'nav_msgs/Odometry', 'imu': 'sensor_msgs/Imu'}

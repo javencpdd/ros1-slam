@@ -22,7 +22,7 @@ import numpy as np
 import os as _os
 import sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
-import paths
+from nav_platform.assembly import paths
 
 HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent

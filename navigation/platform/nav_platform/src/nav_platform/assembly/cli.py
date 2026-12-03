@@ -10,11 +10,11 @@ import json
 import sys
 from pathlib import Path
 
-from config import FrameworkError, load_components, load_graph
-import graph as graph_mod
-import launch as launch_mod
-import render
-import safety
+from nav_platform.assembly.config import FrameworkError, load_components, load_graph
+from nav_platform.assembly import graph as graph_mod
+from nav_platform.assembly import launch as launch_mod
+from nav_platform.assembly import render
+from nav_platform.assembly import safety
 
 
 def _run(args):

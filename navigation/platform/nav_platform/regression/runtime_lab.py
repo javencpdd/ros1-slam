@@ -208,9 +208,9 @@ def main():
     if args.graph:
         # Validate the selected graph before creating the simulation environment.
         sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'framework').resolve()))
-        import config as fw_config
-        import graph as fw_graph
-        import render as fw_render
+        from nav_platform.assembly import config as fw_config
+        from nav_platform.assembly import graph as fw_graph
+        from nav_platform.assembly import render as fw_render
         import runtime as fw_runtime
         catalog = fw_config.load_components(BASE / 'framework/fixtures/manifests')
         source_graph = fw_config.load_graph(args.graph)
@@ -273,10 +273,10 @@ def main():
                 make_map(output)
                 if args.graph:
                     sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'framework').resolve()))
-                    import config as fw_config
-                    import graph as fw_graph
-                    import launch as fw_launch
-                    import render as fw_render
+                    from nav_platform.assembly import config as fw_config
+                    from nav_platform.assembly import graph as fw_graph
+                    from nav_platform.assembly import launch as fw_launch
+                    from nav_platform.assembly import render as fw_render
                     import runtime as fw_runtime
                     raw, source_sha = fw_config.load_yaml(args.graph)
                     for inst in raw['instances']:

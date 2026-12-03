@@ -14,11 +14,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
-import config  # noqa: E402
-import graph as graph_mod  # noqa: E402
-import render  # noqa: E402
-import safety
-import execution  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
+from nav_platform.assembly import safety
+from nav_platform.assembly import execution  # noqa: E402
 
 
 def _signature(component):
@@ -127,7 +127,7 @@ textarea{width:100%%;height:220px;background:#0d1117;color:#e6edf3;border:1px so
 <h2 style="font-size:15px;margin-top:22px">连线</h2><div id="edges"></div>
 <p><button id="export">导出选配图（JSON，可被 YAML 读取）</button>
 <span class="muted"> 保存为 graph_selected.json 后运行：
-<code>python3 -B framework/cli.py check %(manifest)s graph_selected.json</code></span></p>
+<code>python3 -B ../../src/nav_platform/assembly/cli.py check %(manifest)s graph_selected.json</code></span></p>
 <textarea id="out" readonly></textarea>
 <script id="data" type="application/json">%(payload)s</script>
 <script>

@@ -24,11 +24,11 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 import app_runner
-import config
-import execution
-import graph as graph_mod
+from nav_platform.assembly import config
+from nav_platform.assembly import execution
+from nav_platform.assembly import graph as graph_mod
 import hotswap
-import render
+from nav_platform.assembly import render
 import runtime
 import selector
 import verification
@@ -171,7 +171,7 @@ class ExecutionTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, code)
 
     def test_repository_root_resolution_does_not_spawn_git_before_preflight(self):
-        import paths
+        from nav_platform.assembly import paths
         with patch.dict(os.environ):
             os.environ.pop('ROS1_SLAM_ROOT', None)
             with no_execution_effects():
@@ -308,7 +308,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertIn('v1/v2 are retired', str(caught.exception))
 
     def test_cli_offline_plan_is_available_but_runnable_mixed_output_is_refused(self):
-        import cli
+        from nav_platform.assembly import cli
         with tempfile.TemporaryDirectory() as directory:
             plan_path, launch_path = Path(directory) / 'plan.json', Path(directory) / 'graph.launch'
             argv = ['plan', str(MANIFESTS), str(GRAPHS / 'graph_2d.yaml'), '--out-plan', str(plan_path)]
@@ -554,7 +554,7 @@ class ExecutionTests(unittest.TestCase):
         plan, catalog = plan_for(LITE3)
         backends = verification.load_backends(FRAMEWORK / 'fixtures/verification_manifests')
         spec = verification.load_config(FRAMEWORK / 'fixtures/verification_gazebo.yaml')
-        packages = __import__('launch').load_index(FRAMEWORK / 'fixtures/package_index.json')
+        packages = __import__('nav_platform.assembly.launch', fromlist=['load_index']).load_index(FRAMEWORK / 'fixtures/package_index.json')
         self.rejected('E_EXEC_MODE', lambda: verification.check(spec, plan, catalog, backends, packages))
 
 

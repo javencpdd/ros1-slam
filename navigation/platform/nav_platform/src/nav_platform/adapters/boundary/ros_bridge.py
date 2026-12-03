@@ -103,7 +103,7 @@ def telemetry_status(frame):
 
 def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'framework'))
-    import execution
+    from nav_platform.assembly import execution
     import rospy
     from geometry_msgs.msg import Twist, TwistStamped
     from nav_msgs.msg import Odometry

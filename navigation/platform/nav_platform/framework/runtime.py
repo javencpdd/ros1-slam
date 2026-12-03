@@ -17,10 +17,10 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').re
 import orchestrator as orch  # noqa: E402
 from process_runner import ProcessRunner  # noqa: E402
 
-import safety
-import render
-import execution
-from config import FrameworkError, load_yaml  # noqa: E402
+from nav_platform.assembly import safety
+from nav_platform.assembly import render
+from nav_platform.assembly import execution
+from nav_platform.assembly.config import FrameworkError, load_yaml  # noqa: E402
 
 
 def _resolve_launch(package, launch_file):
@@ -157,7 +157,7 @@ def resolve_roles(plan, catalog, execution_modes=(), robot_id=None):
     """
     import copy as _copy
 
-    import execution as _execution
+    from nav_platform.assembly import execution as _execution
 
     resolved = _copy.deepcopy(plan)
     # 上下文缺省从计划顶层取：图里写了 execution_mode/robot_id，解析时就必须用上，

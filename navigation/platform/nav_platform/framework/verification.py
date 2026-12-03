@@ -11,9 +11,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import config  # noqa: E402
-import launch as launch_mod  # noqa: E402
-import execution  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import launch as launch_mod  # noqa: E402
+from nav_platform.assembly import execution  # noqa: E402
 
 SCHEMA = 'verification/v1'
 

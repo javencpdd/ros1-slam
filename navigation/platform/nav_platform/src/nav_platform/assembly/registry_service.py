@@ -7,6 +7,7 @@ certification of the selected algorithms.
 import argparse
 import hashlib
 import json
+import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -15,8 +16,8 @@ from urllib.parse import parse_qs, urlsplit
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
-import registry
-import composer
+from nav_platform.assembly import registry
+from nav_platform.assembly import composer
 
 
 def make_server(directory, address=('127.0.0.1', 0)):
@@ -81,7 +82,9 @@ def make_server(directory, address=('127.0.0.1', 0)):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--directory', default=str(HERE / 'data' / 'manifests'))
+    default_dir = os.environ.get('NAV_REGISTRY_MANIFEST_DIR') or str(
+        Path(__file__).resolve().parents[3] / 'registry' / 'data' / 'manifests')
+    parser.add_argument('--directory', default=default_dir)
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=0)
     args = parser.parse_args(argv)

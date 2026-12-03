@@ -28,11 +28,11 @@ FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'orchestrator').resolve()))
-import config  # noqa: E402
-import graph as graph_mod  # noqa: E402
-import render  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
 import runtime  # noqa: E402
-import safety  # noqa: E402
+from nav_platform.assembly import safety  # noqa: E402
 from process_runner import ProcessRunner  # noqa: E402
 
 MOTION_TOPICS = ('/cmd_vel', '/v8/local/cmd_vel_3d')

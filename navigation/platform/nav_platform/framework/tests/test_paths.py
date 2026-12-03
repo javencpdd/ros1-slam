@@ -16,7 +16,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
-import paths
+from nav_platform.assembly import paths
 
 
 class RootPathTests(unittest.TestCase):

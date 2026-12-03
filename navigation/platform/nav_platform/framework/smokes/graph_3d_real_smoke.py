@@ -29,11 +29,11 @@ Path('/tmp/r1040_logs').mkdir(exist_ok=True)
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[5] / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
-import config  # noqa: E402
-import graph as graph_mod  # noqa: E402
-import render  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
 import runtime  # noqa: E402
-import safety  # noqa: E402
+from nav_platform.assembly import safety  # noqa: E402
 import ros_map_codec  # noqa: E402
 
 

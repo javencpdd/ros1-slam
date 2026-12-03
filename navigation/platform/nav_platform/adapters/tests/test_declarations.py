@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'composer').resolve()))
-import composer as comp  # noqa: E402
+from nav_platform.assembly import composer as comp  # noqa: E402
 import declarations as decl  # noqa: E402
 
 MDIR = HERE.parent / 'registry' / 'data' / 'manifests'

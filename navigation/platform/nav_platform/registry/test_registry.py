@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import registry as reg  # noqa: E402
+from nav_platform.assembly import registry as reg  # noqa: E402
 
 FIX = HERE / 'fixtures'
 POS_IDS = ['v8.controller.teb_adapter', 'v8.map_server.occupancy', 'v8.support_graph.astar']
@@ -142,7 +142,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_cli_provenance(self):
         def run(*args):
-            result = subprocess.run([sys.executable, '-B', str(HERE / 'registry.py'), *args],
+            result = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/assembly/registry.py'), *args],
                                     capture_output=True, text=True)
             return result.returncode, json.loads(result.stdout) if result.stdout.strip() else None
 
@@ -182,7 +182,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_cli(self):
         def run(*args):
-            result = subprocess.run([sys.executable, '-B', str(HERE / 'registry.py'), *args],
+            result = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/assembly/registry.py'), *args],
                                     capture_output=True, text=True)
             return result.returncode, json.loads(result.stdout) if result.stdout.strip() else None
 

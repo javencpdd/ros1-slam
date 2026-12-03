@@ -21,9 +21,9 @@ BASE = HERE.parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'framework').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').resolve()))
 
-import config as fw_config  # noqa: E402
-import graph as fw_graph  # noqa: E402
-import render as fw_render  # noqa: E402
+from nav_platform.assembly import config as fw_config  # noqa: E402
+from nav_platform.assembly import graph as fw_graph  # noqa: E402
+from nav_platform.assembly import render as fw_render  # noqa: E402
 import runtime as fw_runtime  # noqa: E402
 import orchestrator as orch  # noqa: E402
 from process_runner import ProcessRunner  # noqa: E402

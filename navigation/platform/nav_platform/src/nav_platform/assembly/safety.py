@@ -1,5 +1,7 @@
 """F7 safety wiring: one /cmd_vel owner, advice into the arbiter, validator path."""
-from config import FrameworkError
+from pathlib import Path
+import sys
+from nav_platform.assembly.config import FrameworkError
 
 
 def _component(catalog, instance):

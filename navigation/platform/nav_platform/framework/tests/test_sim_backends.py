@@ -19,9 +19,9 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
-import app_config  # noqa: E402
+from nav_platform.assembly import app_config  # noqa: E402
 import app_runner  # noqa: E402
-import config  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
 
 ROOT = app_config.ROOT
 SIM_ROOT = Path(os.environ.get('V8_SIM_ROOT') or (ROOT / 'subprojects' / 'simulation'))

@@ -8,7 +8,9 @@ import hashlib
 import ipaddress
 import json
 
-from config import FrameworkError
+from pathlib import Path
+import sys
+from nav_platform.assembly.config import FrameworkError
 
 MODES = ('simulation', 'real_robot')
 CONTEXT_KEYS = ('execution_mode', 'robot_id')

@@ -32,9 +32,9 @@ SUPPORTED = [
 ]
 
 sys.path.insert(0, str(FRAMEWORK))
-from config import load_components, load_graph            # noqa: E402
-import graph as graph_mod                                  # noqa: E402
-import render as render_mod                                # noqa: E402
+from nav_platform.assembly.config import load_components, load_graph            # noqa: E402
+from nav_platform.assembly import graph as graph_mod                                  # noqa: E402
+from nav_platform.assembly import render as render_mod                                # noqa: E402
 
 _MANIFESTS = {}
 

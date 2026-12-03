@@ -15,7 +15,9 @@ ROS 依赖只在 `RosSafetyGate` 里，规则本身仍可单测。
 import json
 import time
 
-from config import FrameworkError
+from pathlib import Path
+import sys
+from nav_platform.assembly.config import FrameworkError
 
 
 class RosSafetyGate(object):

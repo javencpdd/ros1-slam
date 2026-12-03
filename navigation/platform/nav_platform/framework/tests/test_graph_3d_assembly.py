@@ -16,10 +16,10 @@ FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'orchestrator').resolve()))
-import config  # noqa: E402
-import graph  # noqa: E402
-import render  # noqa: E402
-import safety  # noqa: E402
+from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import graph  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
+from nav_platform.assembly import safety  # noqa: E402
 
 
 class Graph3DAssemblyTests(unittest.TestCase):

@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'registry').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
-import composer as comp  # noqa: E402  消费组合层与注册表
+from nav_platform.assembly import composer as comp  # noqa: E402  消费组合层与注册表
 
 SENSOR_PREFIX = 'sensor_msgs/'
 EXTERNAL_MARKS = ('/initial_path', '任务级', '（任务', 'liveness', 'health', '静态地图文件', '地图文件')
