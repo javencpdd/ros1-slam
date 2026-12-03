@@ -11,10 +11,17 @@
 oracle 就是这些出处表达式的字面拷贝。
 """
 import math
+from pathlib import Path
+import sys
 
 import numpy as np
 
-EPS = 1e-9  # 冻结自 support_map.py:157 的 epsilon
+try:
+    from navigation_geometry import EPS, cell_snap
+except ModuleNotFoundError:
+    navigation_root = Path(__file__).resolve().parents[5] / 'navigation'
+    sys.path.insert(0, str(navigation_root / 'algorithms/common/geometry'))
+    from navigation_geometry import EPS, cell_snap
 
 
 def cell_floor(x, res):
@@ -24,16 +31,6 @@ def cell_floor(x, res):
     x=0.3, res=0.1 → 2（浮点商 2.999...，floor 后取 2）。
     """
     return int(x // res)
-
-
-def cell_snap(x, res, eps=EPS):
-    """绝对索引，商加 epsilon 再 floor。
-
-    冻结自 representation/support_map.py:157 `math.floor(x / resolution + 1e-9)`。
-    x=0.3, res=0.1 → 3。epsilon 吸收「x=k*res 的浮点商是 (k-ε)」这一类误差，
-    使世界坐标恰为格边界时判给右格（左闭右开约定）。
-    """
-    return math.floor(x / res + eps)
 
 
 def cell_clamp_edge(v, res):

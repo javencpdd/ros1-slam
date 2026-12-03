@@ -60,7 +60,7 @@ T2             = inverse(base_from_body)
 ## 3. 状态面 `v9.localization_status/1`
 
 `std_msgs/String` 承载 JSON，schema 见
-[localization_status.v1.json](../../ws/src/navigation/interfaces/navigation_interfaces/schema/localization_status.v1.json)。
+[localization_status.v1.json](../../navigation/interfaces/navigation_interfaces/schema/localization_status.v1.json)。
 
 | 字段 | 含义 |
 |---|---|

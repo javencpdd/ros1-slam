@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE))
 try:
     import robots_capability as capability  # noqa: E402
 except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'robots' / 'capability'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation' / 'robots' / 'capability'))
     import robots_capability as capability  # noqa: E402
 import support_planner  # noqa: E402
 

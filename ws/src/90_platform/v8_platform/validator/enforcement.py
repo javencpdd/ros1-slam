@@ -15,7 +15,7 @@ try:
         usable as _usable, validated_robot as _validated_robot)
     from trajectory_validation import check_kinematics  # noqa: F401
 except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
-    _ROOT = Path(__file__).resolve().parents[3] / 'navigation'
+    _ROOT = Path(__file__).resolve().parents[5] / 'navigation'
     sys.path.insert(0, str(_ROOT / 'robots' / 'capability'))
     sys.path.insert(0, str(_ROOT / 'algorithms' / 'common' / 'trajectory_validation'))
     from robots_capability import (  # noqa: F401

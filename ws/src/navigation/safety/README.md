@@ -27,7 +27,7 @@
 ## 独立验证
 
 ```bash
-cd ws/src/navigation/safety && PYTHONPATH=.:../interfaces python3 -m unittest discover -s tests -p 'test_*.py'
+cd ws/src/navigation/safety && PYTHONPATH=.:../../../../navigation/interfaces python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
 或走统一入口：`python3 scripts/dev/dev.py verify safety`（切片 F 起纳入 catalog）。

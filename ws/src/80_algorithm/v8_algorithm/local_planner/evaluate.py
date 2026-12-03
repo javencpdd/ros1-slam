@@ -12,7 +12,7 @@ from pathlib import Path
 try:
     import trajectory_validation as trajectory_checker
 except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'algorithms' / 'common' / 'trajectory_validation'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation' / 'algorithms' / 'common' / 'trajectory_validation'))
     import trajectory_validation as trajectory_checker
 
 

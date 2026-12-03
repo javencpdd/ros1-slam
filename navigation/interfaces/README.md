@@ -6,15 +6,15 @@
 ## 安装与自检
 
 ```bash
-python3 -m pip install ./ws/src/navigation/interfaces
-python3 -m unittest discover -s ws/src/navigation/interfaces/tests -v
+python3 -m pip install ./navigation/interfaces
+python3 -m unittest discover -s navigation/interfaces/tests -v
 ```
 
 独立 venv 验证（不加载 ROS）：
 
 ```bash
 python3 -m venv /tmp/ni_venv
-/tmp/ni_venv/bin/pip install ./ws/src/navigation/interfaces
+/tmp/ni_venv/bin/pip install ./navigation/interfaces
 /tmp/ni_venv/bin/python -c "import navigation_interfaces as ni; print(sorted(ni.SCHEMAS))"
 ```
 

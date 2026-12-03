@@ -185,7 +185,7 @@ class SchemaCrossCheckTest(unittest.TestCase):
     """状态面必须过得了公共 schema（navigation/interfaces 独立包）。"""
 
     def setUp(self):
-        interfaces = os.path.abspath(os.path.join(FRAMEWORK, '..', '..', '..', 'navigation',
+        interfaces = os.path.abspath(os.path.join(FRAMEWORK, '..', '..', '..', '..', '..', 'navigation',
                                                   'interfaces'))
         # 必须**置顶**而不是"没有才插"：前面的用例可能已把 devel 的旧副本排到前面。
         while interfaces in sys.path:
@@ -220,7 +220,7 @@ class SchemaCrossCheckTest(unittest.TestCase):
         """契约常量与 schema enum 不得漂移：新增原因码必须两边一起改。"""
         import json
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..',
-                            '..', 'navigation', 'interfaces', 'navigation_interfaces',
+                            '..', '..', '..', 'navigation', 'interfaces', 'navigation_interfaces',
                             'schema', 'localization_status.v1.json')
         if not os.path.exists(path):
             self.skipTest('schema not found')

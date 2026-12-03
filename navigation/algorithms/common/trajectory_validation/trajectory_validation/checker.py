@@ -19,19 +19,13 @@ from pathlib import Path
 
 try:
     import navigation_interfaces.validator as contract
-except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
-    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'interfaces'))
+    from navigation_geometry import contains_xy, surface_cells
+except ModuleNotFoundError:  # Source checkout, before the independent libraries are installed.
+    navigation_root = Path(__file__).resolve().parents[4]
+    sys.path.insert(0, str(navigation_root / 'interfaces'))
+    sys.path.insert(0, str(navigation_root / 'algorithms/common/geometry'))
     import navigation_interfaces.validator as contract
-
-
-def _map_rep():
-    """地图表示依赖（算法侧）；不在模块导入期绑定，便于独立安装自检。"""
-    try:
-        import support_map as rep
-    except ModuleNotFoundError:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[5] / '80_algorithm' / 'v8_algorithm' / 'representation'))
-        import support_map as rep
-    return rep
+    from navigation_geometry import contains_xy, surface_cells
 
 
 class CheckerError(Exception):
@@ -51,7 +45,6 @@ def check(map_value, trajectory, z_tol=0.1, min_clearance=0.2, max_step=None,
     （22 号「地图版本」核验位：消费者持旧版地图不得判轨迹）。运动学上限核验需 robot
     profile 接线，归次切片。
     """
-    rep = _map_rep()
     try:
         contract.validate('map', map_value, allow_obstacles=True)
     except contract.ContractError as error:
@@ -97,11 +90,11 @@ def check(map_value, trajectory, z_tol=0.1, min_clearance=0.2, max_step=None,
         return min(abs(x - box['min_x']), abs(x - box['max_x']),
                    abs(y - box['min_y']), abs(y - box['max_y']))
 
-    cell_sets = {s['surface_id']: rep.surface_cells(s) for s in surfaces}
+    cell_sets = {s['surface_id']: surface_cells(s) for s in surfaces}
 
     def surface_at(x, y, z):
         for s in surfaces:
-            if (rep.contains_xy(s, resolution, x, y, cells=cell_sets[s['surface_id']])
+            if (contains_xy(s, resolution, x, y, cells=cell_sets[s['surface_id']])
                     and abs(z - s['z_reference']) <= z_tol):
                 return s
         return None
@@ -146,7 +139,7 @@ def check(map_value, trajectory, z_tol=0.1, min_clearance=0.2, max_step=None,
                     continue
                 if other['surface_id'] == surface['surface_id'] and abs(h - z) <= min(z_tol, 1e-6):
                     continue
-                if not rep.contains_xy(other, resolution, x, y,
+                if not contains_xy(other, resolution, x, y,
                                        cells=cell_sets[other['surface_id']]):
                     continue
                 if (other['surface_id'] in step_targets

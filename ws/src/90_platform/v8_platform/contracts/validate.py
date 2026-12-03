@@ -10,7 +10,7 @@ try:
     from navigation_interfaces.validator import *  # noqa: F401,F403
     from navigation_interfaces.validator import __all__  # noqa: F401
 except ModuleNotFoundError:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'interfaces'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation' / 'interfaces'))
     from navigation_interfaces.validator import *  # noqa: F401,F403
     from navigation_interfaces.validator import __all__  # noqa: F401
 

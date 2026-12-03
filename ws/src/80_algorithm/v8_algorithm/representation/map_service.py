@@ -26,7 +26,7 @@ import support_map as rep  # noqa: E402
 try:
     import navigation_interfaces.validator as contract  # R1-02 独立契约包
 except ModuleNotFoundError:  # 构建期安装前的源码树回退（仅独立包，不 import 平台源码）
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'interfaces'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation' / 'interfaces'))
     import navigation_interfaces.validator as contract
 
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 import sys
 import threading
 import time
@@ -26,10 +27,9 @@ from std_msgs.msg import Float32, String  # noqa: E402
 
 # B5：入站必须先过公共 schema 校验再 parse；容器里该包不装进 site-packages，
 # 因此按仓库布局把它加到 sys.path（同仓源码，不是另装副本）。
-_INTERFACES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__)))), 'interfaces')
-if _INTERFACES not in sys.path:
-    sys.path.insert(0, _INTERFACES)
+_INTERFACES = Path(__file__).resolve().parents[5] / 'navigation/interfaces'
+if _INTERFACES.is_dir() and str(_INTERFACES) not in sys.path:
+    sys.path.insert(0, str(_INTERFACES))
 try:
     import navigation_interfaces as nav_contracts
 except ImportError:  # pragma: no cover - 装配缺包时由启动自检报出，不静默降级

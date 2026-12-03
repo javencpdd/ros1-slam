@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 for entry in ('ws/src/80_algorithm/v8_algorithm/representation',
-              'ws/src/navigation/interfaces'):
+              'navigation/interfaces'):
     sys.path.insert(0, str(ROOT / entry))
 
 import map_service as svc  # noqa: E402

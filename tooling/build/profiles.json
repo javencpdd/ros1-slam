@@ -113,8 +113,9 @@
     }
   },
   "python_packages": {
-    "navigation_interfaces": "ws/src/navigation/interfaces",
-    "robots_capability": "ws/src/navigation/robots/capability",
-    "trajectory_validation": "ws/src/navigation/algorithms/common/trajectory_validation"
+    "navigation_interfaces": "navigation/interfaces",
+    "navigation_geometry": "navigation/algorithms/common/geometry",
+    "robots_capability": "navigation/robots/capability",
+    "trajectory_validation": "navigation/algorithms/common/trajectory_validation"
   }
 }

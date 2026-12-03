@@ -338,6 +338,7 @@ ENV WS_ROOT=/opt/ros1-slam \
 
 # 只拷源码空间：build/ devel/ 由本阶段生成
 COPY ws/src ${WS_DIR}/src
+COPY navigation ${WS_ROOT}/navigation
 
 # ★2026-11-18：仿真侧源码也要进镜像★
 #   target_workspace.py:430 把 subprojects/simulation/ws/src 作为**默认额外源**
@@ -388,6 +389,7 @@ ENV WS_ROOT=/opt/ros1-slam \
 
 # ---- 4.1 接住编译产物（Livox SDK 已在 /usr/local，随 livox-sdk 层继承）----
 COPY --from=builder ${WS_DIR} ${WS_DIR}
+COPY --from=builder ${WS_ROOT}/navigation ${WS_ROOT}/navigation
 # Preserve the same helper/configuration in a pure image, without Compose bind mounts.
 COPY scripts/build ${WS_ROOT}/scripts/build
 COPY tooling/build ${WS_ROOT}/tooling/build

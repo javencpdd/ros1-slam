@@ -245,7 +245,7 @@ def main():
         first_stop = (result['stop_order']['stops'] or [None])[0]
         if first_stop:
             try:
-                sys.path.insert(0, os.path.join(REPO, 'ws', 'src', 'navigation', 'interfaces'))
+                sys.path.insert(0, os.path.join(REPO, 'navigation', 'interfaces'))
                 import navigation_interfaces as nav
                 nav.validate('stop_request', first_stop)
                 frame_ok = True

@@ -108,7 +108,7 @@
 
 ## 8. 实施与退出
 
-- **R1-02**：已落 `ws/src/navigation/interfaces/` 纯 schema 包与轻量 `type_registry.json`（不新增常驻服务/DB）；选 map service 为真实消费者贯通独立 install；旧 `contracts/validate.py` 薄转发。R2 必需的新 wire 类型随 R2 增量。
+- **R1-02**：已落 `navigation/interfaces/` 纯 schema 包与轻量 `type_registry.json`（不新增常驻服务/DB）；选 map service 为真实消费者贯通独立 install；旧 `contracts/validate.py` 薄转发。R2 必需的新 wire 类型随 R2 增量。
 - **R2～R4**：按消费者迁移；旧适配器保留只读；每次新构建/配置/样本按 OPN09-09 在本阶段核验实载身份。
 - **R5**：R5-01 全链回归后，旧入口按 R5-02 退役审查；未迁移消费者保留适配并登记理由。
 - 本册不新增常驻注册服务/数据库；若未来确有运行时注册需求，另立 OPN 裁决。

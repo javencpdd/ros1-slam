@@ -18,14 +18,14 @@ sys.path.insert(0, str(ROOT / 'representation'))
 try:
     import navigation_interfaces.validator as contract
 except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation' / 'interfaces'))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation' / 'interfaces'))
     import navigation_interfaces.validator as contract
 
 try:
     import robots_capability as capability
     import trajectory_validation as checker
 except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
-    _NAV = Path(__file__).resolve().parents[3] / 'navigation'
+    _NAV = Path(__file__).resolve().parents[5] / 'navigation'
     sys.path.insert(0, str(_NAV / 'robots' / 'capability'))
     sys.path.insert(0, str(_NAV / 'algorithms' / 'common' / 'trajectory_validation'))
     import robots_capability as capability

@@ -60,7 +60,7 @@
 
 ## 5. 版本、兼容与退出
 
-- **R1-02 落点**：纯 schema 包位于 `ws/src/navigation/interfaces/`（pip 独立安装，不 import ROS）；旧 `v8_platform/contracts/validate.py` 为薄转发；map service 为首个真实消费者。
+- **R1-02 落点**：纯 schema 包位于 `navigation/interfaces/`（pip 独立安装，不 import ROS）；旧 `v8_platform/contracts/validate.py` 为薄转发；map service 为首个真实消费者。
 
 
 - `type_id` 形如 `v9.task_request/1`；`schema_version` 整数；纯 schema 内容哈希用于非 ROS 消费者；ROS1 wire 仍用 `ros_type`/`MD5`。
