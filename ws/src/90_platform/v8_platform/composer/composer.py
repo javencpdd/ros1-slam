@@ -53,6 +53,14 @@ PLANNER_CONTROLLER_OK = {
     ('differential', 'differential'), ('holonomic', 'holonomic'),
 }
 
+# 3D 参考类型（R3-02 分型）：TypeId 是权威语义，ROS 通道只做传输。
+# 三个类型各有能力边界，互不冒充：
+#   v9.route/1            完整有限路线（Support 全局规划产出）
+#   v9.waypoint_stream/1  滚动航点流（FAR 产出，带 seq/revision/validity，不是完整路线）
+#   v9.trajectory/1       有时序与运动约束的可执行轨迹（须真实生成者）
+# 声明方式＝manifest ports 的 schema 槽位（port.schema 本就是自由字符串，无需改契约）。
+REFERENCE_SCHEMAS = ('v9.route/1', 'v9.waypoint_stream/1', 'v9.trajectory/1')
+
 
 class ComposerError(Exception):
     def __init__(self, code, detail):
@@ -84,6 +92,16 @@ def _topo_cycle(roles):
             if found:
                 return found
     return []
+
+
+def _reference_ports(store, entry, direction):
+    """取组件的参考类端口：{schema: [port_name, ...]}，只认 REFERENCE_SCHEMAS 内的 TypeId。"""
+    found = {}
+    for port in _raw_manifest(store, entry)['ports'][direction]:
+        schema = port.get('schema')
+        if schema in REFERENCE_SCHEMAS:
+            found.setdefault(schema, []).append(port['name'])
+    return found
 
 
 def compatibility(store, entries, require_goal_layer=False):
@@ -144,6 +162,37 @@ def compatibility(store, entries, require_goal_layer=False):
                                 % entry['id'])
         report.append({'check': 'goal_layer_selection', 'component': entry['id'],
                        'declared': declared, 'required': bool(require_goal_layer)})
+
+    # 参考分型供需（R3-02）：全局规划器产出的参考类型，必须被组合内局部执行组件接住。
+    # 只在组合里出现 v9 参考声明时启用 ⇒ 纯 2D 栈（nav_msgs/Path 旧链）零影响。
+    # 语义边界：Route 是完整路线、WaypointStream 是滚动流、Trajectory 是可执行轨迹；
+    # 三者互不冒充，接不上的类型一律拒绝，不做"取一个兼容位姿顶上"。
+    produced = {}
+    for entry in entries:
+        if 'global_planner' not in entry['roles']:
+            continue
+        for schema in _reference_ports(store, entry, 'outputs'):
+            produced.setdefault(schema, []).append(entry['id'])
+    served = {}
+    for entry in entries:
+        if 'local_planner' not in entry['roles']:
+            continue
+        for schema in _reference_ports(store, entry, 'inputs'):
+            served.setdefault(schema, []).append(entry['id'])
+    if produced or served:
+        unserved = sorted(schema for schema in produced if schema not in served)
+        if unserved:
+            raise ComposerError(
+                'E_COMP_REFERENCE_UNSERVED',
+                '参考类型 %s 由 %s 产出，组合内无局部执行组件声明消费'
+                % ('/'.join(unserved),
+                   '/'.join(sorted({cid for schema in unserved for cid in produced[schema]}))))
+        report.append({'check': 'reference_types',
+                       'produced': {schema: sorted(ids) for schema, ids in sorted(produced.items())},
+                       'consumed': {schema: sorted(ids) for schema, ids in sorted(served.items())},
+                       # 接受但无产出者：无全局规划的局部目标任务是合法组合，只登记不拒绝；
+                       # 轨迹这类"契约已立、生成者未落地"的类型据此在装配报告里显式留空，不造空壳。
+                       'unproduced': sorted(schema for schema in served if schema not in produced)})
     return report
 
 

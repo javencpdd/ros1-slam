@@ -39,9 +39,15 @@ class ComposerTests(unittest.TestCase):
         cls.store = comp.load(MDIR)
 
     def test_goal_layer_required_rejects_planner_without_capability(self):
-        """FAR 不声明目标层选择：需要指定目标层的任务必须被 Assembly 拒绝。"""
+        """FAR 不声明目标层选择：需要指定目标层的任务必须被 Assembly 拒绝。
+
+        R3-02：栈里补上真实局部执行组件 local_native——3D 组合缺它本身就是非法组合
+        （FAR 产出 waypoint_stream 无人消费会被 E_COMP_REFERENCE_UNSERVED 先拦），
+        补全后本用例只考察目标层选择能力这一件事。
+        """
         fstore = comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
-        ids = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map3d', 'v8.fw.global_far']
+        ids = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map3d',
+               'v8.fw.global_far', 'v8.fw.local_native']
         with self.assertRaises(comp.ComposerError) as ctx:
             comp.compose(fstore, ids, require_goal_layer=True)
         self.assertEqual(ctx.exception.code, 'E_COMP_GOAL_LAYER')
@@ -54,12 +60,49 @@ class ComposerTests(unittest.TestCase):
     def test_goal_layer_required_accepts_support_planner(self):
         """Support（global3d）声明 goal_layer_selection=true，可承担指定目标层任务。"""
         fstore = comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
-        ids = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map3d', 'v8.fw.global3d']
+        ids = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map3d',
+               'v8.fw.global3d', 'v8.fw.local_native']
         result = comp.compose(fstore, ids, require_goal_layer=True)
         self.assertTrue(any(item['check'] == 'goal_layer_selection'
                             and item['component'] == 'v8.fw.global3d'
                             and item['declared'] is True
                             for item in result['compatibility']))
+
+    # -- 参考分型（R3-02）：Route / WaypointStream / Trajectory 供需 --
+
+    def _fixture_store(self):
+        return comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
+
+    def test_reference_route_served_by_local_native(self):
+        """Support 真实生产者（global3d_topic）产 v9.route/1，被 local_native 声明消费。"""
+        store = self._fixture_store()
+        ids = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map3d',
+               'v8.fw.global3d_topic', 'v8.fw.local_native']
+        result = comp.compose(store, ids, require_goal_layer=True)
+        item = next(i for i in result['compatibility'] if i['check'] == 'reference_types')
+        self.assertEqual(item['produced'], {'v9.route/1': ['v8.fw.global3d_topic']})
+        self.assertIn('v9.route/1', item['consumed'])
+        self.assertNotIn('v9.route/1', item['unproduced'])
+
+    def test_reference_stream_unserved_rejected(self):
+        """FAR 产滚动航点流，但组合内没有接得住它的执行组件 ⇒ Assembly 拒绝。
+
+        这条是能力边界裁决的装配落点：流不能冒充完整路线，也不能被"取一个位姿顶上"。
+        """
+        store = self._fixture_store()
+        ids = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map3d',
+               'v8.fw.global_far', 'v8.fw.local3d']
+        with self.assertRaises(comp.ComposerError) as ctx:
+            comp.compose(store, ids)
+        self.assertEqual(ctx.exception.code, 'E_COMP_REFERENCE_UNSERVED')
+        self.assertIn('v9.waypoint_stream/1', ctx.exception.detail)
+        self.assertIn('v8.fw.global_far', ctx.exception.detail)
+
+    def test_reference_absent_on_2d_stack(self):
+        """纯 2D 栈（旧 nav_msgs/Path 链）没有任何 v9 参考声明 ⇒ 本项校验不介入。"""
+        result = comp.compose(self.store, STACK)
+        checks = {item['check'] for item in result['compatibility']}
+        self.assertNotIn('reference_types', checks)
 
     def test_positive_real_stack(self):
         result = comp.compose(self.store, STACK)

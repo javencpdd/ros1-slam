@@ -9275,3 +9275,21 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   （HEAD 编目已是 57，R2-02 加套件时未同步，属既有红）。
 - **未改**：`support_tol_m`、`support_assoc_tol_m`、位姿一致 0.05 门、0.01 scoped 容差、`ros2qnx.cpp`、
   `60_safety`/`90_supervisor`、真机与 CAP 在线均未动。
+
+## 2026-12-03 / T-20261203-02 R3-02 参考分型装配声明与接线一致性判据
+
+- **组件清单补参考端口**（`framework/fixtures/manifests/`，端口 `schema` 槽位表达 TypeId，不改契约 schema）：
+  `manifest_global3d_topic.json` outputs 增 `route`＝`v9.route/1` @ `/v8/local/route`；
+  `manifest_global_far.json` outputs 增 `waypoint_stream`＝`v9.waypoint_stream/1` @ `/v8/local/waypoint_stream`；
+  `manifest_local_native.json` inputs 增 `route`/`waypoint_stream`/`trajectory_ref` 三路（均 `required: false`，
+  保留 `goal` 位姿入口以承载"无全局规划的局部目标任务"）。三个 topic 与节点 `rospy.get_param` 默认值逐字一致，
+  由新探针守（见下）。此前三处生产/消费话题全靠默认值巧合对齐，装配面完全看不到这条线。
+- **能力声明更正**：`manifest_global3d_topic.json` 补 `capability.goal_layer_selection: true`。
+  真实 Support 生产者（`planner/topic_node.py`）具备指定目标层能力，此前只有测试替身 `global3d` 声明了该项，
+  真实件漏声明 ⇒ 需要指定目标层的任务会被误拒。
+- **装配判据**（`composer/composer.py`）：新增 `E_COMP_REFERENCE_UNSERVED`——全局规划器产出的参考类型
+  在组合内无局部执行组件声明消费即拒绝；兼容报告增 `reference_types`（produced/consumed/unproduced）。
+  只在组合出现 v9 参考声明时启用，纯 2D 栈（`nav_msgs/Path` 旧链）零影响。`unproduced` 如实留空记录
+  "契约已立、生成者未落地"的 `v9.trajectory/1`，不造空壳生成者。
+- **未改**：`support_tol_m`、`support_assoc_tol_m`、`contact_projection_*` 全部判据与默认值；2D 后端；算法参数；
+  `type_registry.json` 未加三个参考类型（新增 schema 属公共 wire 变更，待 OPN-01/03 裁决与正式 L1，本批只登记缺口）。

@@ -1,0 +1,47 @@
+# R3-02 参考接线探针三连（2026-12-03 12:47:35）
+
+## 主测：真实声明
+{
+ "ok": true,
+ "wiring": [
+  {
+   "schema": "v9.route/1",
+   "status": "wired",
+   "producer_default": "/v8/local/route",
+   "consumer_default": "/v8/local/route",
+   "manifest_producer_topic": "/v8/local/route",
+   "manifest_consumer_topic": "/v8/local/route",
+   "ok": true,
+   "failures": []
+  },
+  {
+   "schema": "v9.waypoint_stream/1",
+   "status": "wired",
+   "producer_default": "/v8/local/waypoint_stream",
+   "consumer_default": "/v8/local/waypoint_stream",
+   "manifest_producer_topic": "/v8/local/waypoint_stream",
+   "manifest_consumer_topic": "/v8/local/waypoint_stream",
+   "ok": true,
+   "failures": []
+  },
+  {
+   "schema": "v9.trajectory/1",
+   "status": "consumer_only",
+   "producer_default": null,
+   "consumer_default": "/v8/local/trajectory_ref",
+   "manifest_producer_topic": null,
+   "manifest_consumer_topic": "/v8/local/trajectory_ref",
+   "ok": true,
+   "failures": []
+  }
+ ]
+}
+RC=0
+
+## 注入A：route topic 改错
+ok False
+v9.route/1 fail [['manifest 两端不一致', '/v8/local/route_wrong vs /v8/local/route', 'FAIL'], ['生产 topic ≠ 消费默认', '/v8/local/route_wrong vs /v8/local/route', 'FAIL']]
+
+## 注入B：删 waypoint_stream 消费端口
+ok False
+v9.waypoint_stream/1 fail [['消费者 manifest 无该参考端口（或文件缺失）', 'manifest_local_native.json', 'FAIL']]

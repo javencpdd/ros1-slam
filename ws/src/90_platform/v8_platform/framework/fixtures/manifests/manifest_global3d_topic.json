@@ -9,7 +9,8 @@
  "capability": {
   "kinematics": "not_applicable",
   "cancellation": "cooperative",
-  "supports_dynamic_obstacles": false
+  "supports_dynamic_obstacles": false,
+  "goal_layer_selection": true
  },
  "ownership": {
   "tf_edges": [],
@@ -46,6 +47,12 @@
     "name": "path",
     "type": "nav_msgs/Path",
     "topic": "/global_path"
+   },
+   {
+    "name": "route",
+    "type": "std_msgs/String",
+    "schema": "v9.route/1",
+    "topic": "/v8/local/route"
    },
    {
     "name": "status",

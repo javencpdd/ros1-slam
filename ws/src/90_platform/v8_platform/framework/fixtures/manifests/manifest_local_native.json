@@ -58,6 +58,27 @@
     "type": "std_msgs/String",
     "topic": "/v8/local/cancel",
     "required": false
+   },
+   {
+    "name": "route",
+    "type": "std_msgs/String",
+    "schema": "v9.route/1",
+    "topic": "/v8/local/route",
+    "required": false
+   },
+   {
+    "name": "waypoint_stream",
+    "type": "std_msgs/String",
+    "schema": "v9.waypoint_stream/1",
+    "topic": "/v8/local/waypoint_stream",
+    "required": false
+   },
+   {
+    "name": "trajectory_ref",
+    "type": "std_msgs/String",
+    "schema": "v9.trajectory/1",
+    "topic": "/v8/local/trajectory_ref",
+    "required": false
    }
   ],
   "outputs": [

@@ -56,6 +56,12 @@
         "topic": "/global_path"
       },
       {
+        "name": "waypoint_stream",
+        "type": "std_msgs/String",
+        "schema": "v9.waypoint_stream/1",
+        "topic": "/v8/local/waypoint_stream"
+      },
+      {
         "name": "status",
         "type": "std_msgs/String",
         "topic": "/global_path/status"
