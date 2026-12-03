@@ -350,3 +350,32 @@ roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=true \
 ## 统一工程约束
 
 工程标准真源：`note/架构/工程标准.md`。[工程标准](../note/架构/工程标准.md)统一阶段验证落账后本地commit、用户决定push、Lite3/M20真机不构建仿真、x86仿真与训练开发，以及算法标准接口。声明闭包、目标视图与 Docker 入口已接通并经离线控制验证；真实镜像编译、目标环境、模式守卫及真实接线/TF/热替换仍待验证或实现；M20真实适配和可复现训练器也尚未提供，详见[审查记录](../note/进度/00_架构与工程标准审查_2026-11-05.md)。规范统一不等于这些能力已实现。
+
+## 用目标安装启动（v9.1，2026-12-04 验证）
+
+目标安装由构建器生成在仓内稳定路径：
+
+```text
+workspaces/navigation/x86_sim/<abi>/<key>/install
+```
+
+启动时把该路径传给入口（`identity.json` 里的 `paths.install` 必须与实际挂载路径一致）：
+
+```bash
+INST=/opt/ros1-slam/workspaces/navigation/x86_sim/<abi>/<key>/install
+docker run --rm --entrypoint /opt/ros1-slam/docker/entrypoint.sh \
+  -e NAV_INSTALL_PREFIX=$INST -e ROS_HOME=/tmp/ros -e ROS_LOG_DIR=/tmp/roslog \
+  -v "$PWD":/opt/ros1-slam:ro ros1-slam:noetic-sim bash -lc 'rospack find nav_platform'
+```
+
+实测结果（2026-12-04）：两包解析到 `install/share`、`nav_platform.__file__` 在
+`install/lib/python3/dist-packages`、`rosrun nav_platform map_file_node.py` 日志 `READY`、
+`/v8_support_map` 收到真实支撑地图；证据见
+`note/进度/00_专题/00_v9.1_Platform依赖核查_2026-12-03/deploy_install_run.txt`。
+
+**两个已知前提**：
+
+1. 镜像内 `/usr/local/bin/entrypoint.sh` 可能是旧版（不含 `NAV_INSTALL_PREFIX` 分支）。
+   要么用上面的 `--entrypoint` 指向仓内脚本（已验证），要么重建镜像让脚本进层。
+2. 入口只在**未设** `NAV_INSTALL_PREFIX` 时才把 `WS_ROOT/navigation` 前置到
+   `ROS_PACKAGE_PATH`；设了之后一律只吃安装产物，避免 rospack 解析到源码树。
