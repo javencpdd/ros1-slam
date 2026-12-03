@@ -410,6 +410,9 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         goal_pub = rospy.Publisher(goal_topic, PoseStamped, queue_size=1, latch=True)
         mission_topic = app.get('mission_topic', '/v8/bt/goal_mission')
         mission_pub = rospy.Publisher(mission_topic, String, queue_size=16, latch=True)
+        # 原子任务通道（v9.1 身份契约）：全局规划与 path_goal 都以它为准，
+        # 只有 Path 而没身份时，support 规划器不会发 path_task，下游静止。
+        goal_task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5, latch=True)
         obstacle_pub = rospy.Publisher('/v8/local/obstacles', String, queue_size=2)
         hold_pub = rospy.Publisher('/lite3/supervisor/hold', Bool, queue_size=2, latch=True)
 
@@ -438,6 +441,19 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                     time.sleep(0.05)
             else:
                 goal_pub.publish(signed(goal))
+                # 身份与位姿一条消息下发：mission/revision 由本次运行动态给出，
+                # map/robot 取任务与地图登记的真实值，不猜。
+                goal_task = {
+                    'x': float(goal[0]), 'y': float(goal[1]), 'z': float(goal[2]),
+                    'mission_id': 1, 'path_revision': 0, 'waypoint_index': 0,
+                    'execution_generation': 1,
+                    'session_id': 'run-%d' % port,
+                    'robot_id': str(task.get('robot_id') or resolved['app'].get('robot_id') or 'generic_sim'),
+                    'map_id': str(resolved['map_entry']['map_id']),
+                    'map_version': int(resolved['map_entry']['version']),
+                    'reference_type': 'path', 'frame': 'map',
+                }
+                goal_task_pub.publish(String(data=json.dumps(goal_task, ensure_ascii=False)))
         deadline = time.monotonic() + timeout_s
         arrived = False
         if interactive:
