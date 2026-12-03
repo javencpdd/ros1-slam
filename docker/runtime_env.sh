@@ -21,6 +21,22 @@ ros1_runtime_env() {
     # shellcheck disable=SC1091
     source /opt/ros/noetic/setup.bash
 
+    # ---- 无头显示（2026-12-04）----
+    # entrypoint 里的 export DISPLAY 只属于 PID 1；`docker exec` 起的 shell 没有，
+    # 于是从 exec 里拉 gzserver 会因无显示导致 OGRE 初始化失败、gazebo_ros 的
+    # spawn_sdf_model 等服务根本不注册（表现为 app_runner 等它超时）。
+    # 判据是「容器内确实有 Xvfb 在 :99 上跑」，不是猜。
+    if [ -z "${DISPLAY:-}" ] && [ -S /tmp/.X11-unix/X99 ]; then
+        export DISPLAY=:99
+    fi
+
+    # ---- 模型库离线化（2026-12-04）----
+    # gzserver 默认会去 models.gazebosim.org 拉模型库；无外网时这一步一直挂着，
+    # 世界加载不完 ⇒ gazebo_ros 的 spawn_sdf_model 等服务根本不注册，表现为
+    # app_runner 等 spawn 超时。模型资产由 GAZEBO_MODEL_PATH 提供，远端库关掉。
+    export GAZEBO_MODEL_DATABASE_URI="${GAZEBO_MODEL_DATABASE_URI:-}"
+
+
     if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
         local verifier="${NAV_VERIFY_INSTALL:-/usr/local/bin/verify_install.py}"
         [ -f "$verifier" ] || verifier="/opt/ros1-slam/docker/verify_install.py"
