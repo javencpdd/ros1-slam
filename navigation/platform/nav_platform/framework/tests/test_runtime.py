@@ -21,7 +21,7 @@ from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
 from nav_platform.assembly import render  # noqa: E402
 from nav_platform.runtime import runtime  # noqa: E402
-from nav_platform.orchestration import internal_task as orch  # noqa: E402
+from nav_platform.runtime import session as orch  # noqa: E402
 
 MANIFESTS = FRAMEWORK / 'fixtures' / 'manifests'
 G2D = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_2d_sim.yaml'

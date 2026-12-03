@@ -12,7 +12,7 @@ sys.path.insert(0, str(HERE))
 _PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 测试直跑时定位正式包
 if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
-from nav_platform.orchestration import internal_task as orch  # noqa: E402
+from nav_platform.runtime import session as orch  # noqa: E402
 from nav_platform.runtime.process_runner import ProcessRunner  # noqa: E402
 
 PY = sys.executable

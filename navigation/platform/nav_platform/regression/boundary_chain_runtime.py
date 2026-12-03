@@ -25,7 +25,7 @@ from nav_platform.assembly import config as fw_config  # noqa: E402
 from nav_platform.assembly import graph as fw_graph  # noqa: E402
 from nav_platform.assembly import render as fw_render  # noqa: E402
 from nav_platform.runtime import runtime as fw_runtime  # noqa: E402
-from nav_platform.orchestration import internal_task as orch  # noqa: E402
+from nav_platform.runtime import session as orch  # noqa: E402
 from nav_platform.runtime.process_runner import ProcessRunner  # noqa: E402
 
 GRAPH = BASE / 'framework/fixtures/graphs/graph_boundary_mux.yaml'

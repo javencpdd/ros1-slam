@@ -24,7 +24,7 @@ import time
 BASE = Path(__file__).resolve().parents[1]
 SCRIPT = Path(__file__).resolve()
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').resolve()))
-from nav_platform.orchestration import internal_task as orch
+from nav_platform.runtime import session as orch
 
 
 def yaw_of(q):

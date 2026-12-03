@@ -1,7 +1,7 @@
 """Runtime：组件运行面与停止链。
 
 从 v8 orchestrator 拆出，只保留「进程/运行面」：就绪轮询、逆序停止、运行器抽象。
-任务状态机在 nav_platform.orchestration.internal_task；两者不共享状态对象。
+任务状态机在 nav_platform.runtime.session；两者不共享状态对象。
 """
 import enum
 import math

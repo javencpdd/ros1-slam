@@ -166,7 +166,7 @@ def apply_overlap(assembly, catalog, record, new_plan, ready_timeout=10.0,
     read-only/latched providers. `ready_check()` is polled when given; otherwise
     the runner's ready marker is used.
     """
-    from nav_platform.orchestration import internal_task as orch
+    from nav_platform.runtime import session as orch
     from nav_platform.runtime.process_runner import ProcessRunner
 
     # 重叠换选自己已有更具体的拒绝（`E_SWAP_OVERLAP`），这里不抢先报通用码。
@@ -257,7 +257,7 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
     no command/TF overlap. On start failure the old component is restarted; the
     task object stays RUNNING and carries the opaque state record.
     """
-    from nav_platform.orchestration import internal_task as orch
+    from nav_platform.runtime import session as orch
     from nav_platform.runtime.process_runner import ProcessRunner
 
     # 单实例/重叠换选同样不许绕过撤权：命令所有者必须走 guarded_swap。
