@@ -47,7 +47,7 @@ def stream_sample():
         'base_revision': 1,
         'revision': 2,
         'validity': {'valid_from': 100.0, 'valid_until': 160.0},
-        'waypoints': [{'xyz': [1.0, 2.0, 0.0]}, [1.5, 2.0, 0.0, 's0']],
+        'waypoints': [{'xyz': [1.0, 2.0, 0.0]}, {'xyz': [1.5, 2.0, 0.0], 'surface_id': 's0'}],
         'end_state': 'running',
         'reason': None,
     }
@@ -129,22 +129,25 @@ class ReferenceContractTest(unittest.TestCase):
         self.assertTrue(ni.validate('trajectory', trajectory_sample()))
 
     def test_matches_planner_route_contract(self):
-        """与算法侧同判据：route_contract 产的 Route 必须能过公共校验（反之亦然）。
+        """与算法侧同判据：走真实生产者入口 support_reference，产物必须双侧通过。
 
-        L1 复核发现过这条不一致（实现产物被公共 schema 拒），这里钉住它不再复发。
+        L1 复核发现过这条不一致（实现产物被公共 schema 拒），也曾指出首版正控是自己
+        手工补字段而不是调生产者——这里直接调 support_reference。
         """
         import route_contract
-        plan = {
-            'path': [[0.0, 0.0, 0.0, 's0'], [1.0, 0.0, 0.0, 's0'], [2.0, 0.0, 1.0, 's1']],
-            'transitions': [{'from': 's0', 'to': 's1'}],
-            'length': 2.236,
-            'map_id': 'v8_m1_hdl',
-            'map_version': 3,
+        mapping = {
+            'map_id': 'v8_m1_hdl', 'map_version': 3, 'frame': 'map',
+            'surfaces': [
+                {'surface_id': 's0', 'edges': [{'to': 's1', 'kind': 'step',
+                                                'bidirectional': False}]},
+                {'surface_id': 's1', 'edges': []},
+            ],
         }
-        produced = route_contract.from_support_plan(plan, 'lite3', 'v1',
-                                                    {('s0', 's1'): 'step'})
-        produced.update(type_id=route_contract.ROUTE_TYPE_ID, identity=identity('path'),
-                        frame='map', route_id='req-7', revision=1)
+        result = {'path': [[0.0, 0.0, 0.0, 's0'], [1.0, 0.0, 0.0, 's0'],
+                           [2.0, 0.0, 1.0, 's1']],
+                  'transitions': [{'from': 's0', 'to': 's1'}],
+                  'length': 2.236}
+        produced = route_contract.support_reference(result, mapping, identity('path'), revision=1)
         self.assertTrue(route_contract.validate_route(produced))
         self.assertTrue(ni.validate('route', produced))
 
@@ -217,23 +220,47 @@ class ReferenceContractTest(unittest.TestCase):
     def test_stream_running_without_waypoints(self):
         bad = stream_sample()
         bad['waypoints'] = []
-        self._reject('waypoint_stream', bad, 'E_REFERENCE_POINT')
+        self._reject('waypoint_stream', bad, 'E_REFERENCE_STATE')
+
+    def test_stream_running_with_terminal_reason(self):
+        bad = stream_sample()
+        bad['reason'] = 'ok'
+        self._reject('waypoint_stream', bad, 'E_REFERENCE_STATE')
+
+    def test_stream_terminal_with_waypoints(self):
+        bad = stream_sample()
+        bad['end_state'] = 'completed'
+        bad['reason'] = 'ARRIVED'
+        self._reject('waypoint_stream', bad, 'E_REFERENCE_STATE')
 
     def test_stream_terminal_may_have_no_waypoints(self):
         good = stream_sample()
         good['waypoints'] = []
         good['end_state'] = 'completed'
+        good['reason'] = 'ARRIVED'
         self.assertTrue(ni.validate('waypoint_stream', good))
+
+    def test_stream_terminal_needs_reason(self):
+        bad = stream_sample()
+        bad['waypoints'] = []
+        bad['end_state'] = 'aborted'
+        bad['reason'] = None
+        self._reject('waypoint_stream', bad, 'E_REFERENCE_STATE')
+
+    def test_stream_id_must_be_string(self):
+        bad = stream_sample()
+        bad['stream_id'] = 7
+        self._reject('waypoint_stream', bad, 'E_SCHEMA_TYPE')
 
     def test_stream_point_too_short(self):
         bad = stream_sample()
-        bad['waypoints'] = [[1.0, 2.0]]
-        self._reject('waypoint_stream', bad, 'E_REFERENCE_POINT')
+        bad['waypoints'] = [{'xyz': [1.0, 2.0]}]
+        self._reject('waypoint_stream', bad, 'E_SCHEMA_MINITEMS')
 
     def test_stream_point_non_numeric(self):
         bad = stream_sample()
-        bad['waypoints'] = [['1.0', 2.0, 0.0]]
-        self._reject('waypoint_stream', bad, 'E_REFERENCE_POINT')
+        bad['waypoints'] = [{'xyz': ['1.0', 2.0, 0.0]}]
+        self._reject('waypoint_stream', bad, 'E_SCHEMA_TYPE')
 
     def test_stream_unknown_field(self):
         bad = stream_sample()

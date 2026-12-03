@@ -8,13 +8,15 @@
     "schema_version",
     "identity",
     "stream_id",
+    "frame",
+    "source",
     "seq",
     "revision",
     "base_revision",
     "validity",
     "waypoints",
     "end_state",
-    "source"
+    "reason"
   ],
   "properties": {
     "type_id": {
@@ -27,10 +29,8 @@
       "type": "object"
     },
     "stream_id": {
-      "type": [
-        "string",
-        "integer"
-      ]
+      "type": "string",
+      "minLength": 1
     },
     "frame": {
       "type": "string",
@@ -86,15 +86,32 @@
       "type": "array",
       "minItems": 0,
       "items": {
-        "type": [
-          "array",
-          "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "xyz"
         ],
-        "items": {
-          "type": [
-            "number",
-            "string"
-          ]
+        "properties": {
+          "xyz": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "yaw": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "surface_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       }
     },
@@ -111,7 +128,10 @@
       ]
     },
     "reason": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     }
   }
 }

@@ -590,10 +590,17 @@ def semantic(kind, value):
             raise ContractError('E_REFERENCE_SEQ', 'stream seq starts at 1')
         if value['revision'] < value['base_revision']:
             raise ContractError('E_REFERENCE_REVISION', 'revision cannot precede base_revision')
-        # running 却没有航点＝"在跑但没有参考"，只能当断流处理，不能算一帧合法样本。
-        if value['end_state'] == 'running' and not value['waypoints']:
-            raise ContractError('E_REFERENCE_POINT', 'running stream without waypoints')
-        for index, point in enumerate(value['waypoints']):
+        # 与消费端 StreamCursor 同判据：running 帧必须带航点且不带终止原因；
+        # 终态帧必须带非空原因且不带航点。两边不一致会出现"wire 合法但消费端拒收"。
+        state, points, reason = value['end_state'], value['waypoints'], value['reason']
+        if state != 'running':
+            if points or not (isinstance(reason, str) and reason.strip()):
+                raise ContractError('E_REFERENCE_STATE',
+                                    'terminal frames require a reason and no waypoints')
+        elif not points or reason is not None:
+            raise ContractError('E_REFERENCE_STATE',
+                                'running frames require waypoints and no terminal reason')
+        for index, point in enumerate(points):
             _reference_point(point, 'waypoints[%d]' % index)
     elif kind == 'trajectory':
         _check_identity(value['identity'], 'trajectory')
