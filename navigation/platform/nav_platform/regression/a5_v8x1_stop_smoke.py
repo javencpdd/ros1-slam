@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOCAL = (Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')
-DYNAMICS = HERE.parents[4] / 'subprojects/simulation/ws/src/lite3_gazebo_sim' / 'dynamics'
+DYNAMICS = HERE.parents[3] / 'subprojects/simulation/ws/src/lite3_gazebo_sim' / 'dynamics'
 sys.path.insert(0, str(DYNAMICS))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner').resolve()))

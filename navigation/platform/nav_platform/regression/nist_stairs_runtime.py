@@ -13,9 +13,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 for sub in ('contracts',):
     sys.path.insert(0, str(ROOT / sub))
-sys.path.insert(0, str(ROOT.parent.parent / '80_algorithm/v8_algorithm/planner'))
-sys.path.insert(0, str(ROOT.parent.parent / '80_algorithm/v8_algorithm/local_planner'))
-sys.path.insert(0, str(ROOT.parent.parent / '80_algorithm/v8_algorithm/representation'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/planner'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/representation'))
 
 # A single planning call on this map needs ~1.8 s; validity is counted from the
 # request stamp, so 3.0 s left less than one tick of execution and plans expired

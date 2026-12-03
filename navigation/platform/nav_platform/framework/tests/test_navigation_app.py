@@ -22,7 +22,7 @@ import surface_resolver
 import support_map_viz
 import support_planner
 
-REGISTRY = HERE.parents[5] / 'data' / 'maps' / 'registry.json'
+REGISTRY = HERE.parents[4] / 'data' / 'maps' / 'registry.json'
 SKIP_REGISTRY = 'local map registry missing; generate maps before running this test'
 
 

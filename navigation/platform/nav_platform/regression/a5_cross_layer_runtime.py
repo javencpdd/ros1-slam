@@ -13,9 +13,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 for sub in ('scenarios', 'contracts'):
     sys.path.insert(0, str(ROOT / sub))
-sys.path.insert(0, str(ROOT.parent.parent / '80_algorithm/v8_algorithm/planner'))
-sys.path.insert(0, str(ROOT.parent.parent / '80_algorithm/v8_algorithm/local_planner'))
-sys.path.insert(0, str(ROOT.parent.parent / '80_algorithm/v8_algorithm/representation'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/planner'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/representation'))
 import support_map as rep  # noqa: E402
 
 SOURCE = {'uri': 'design://kinematic_staircase', 'sha256': '6' * 64}

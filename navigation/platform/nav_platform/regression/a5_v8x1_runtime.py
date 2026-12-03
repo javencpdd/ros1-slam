@@ -22,7 +22,7 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorit
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
 import support_planner  # noqa: E402
 LOCAL = (Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')
-DYNAMICS = HERE.parents[4] / 'subprojects/simulation/ws/src/lite3_gazebo_sim' / 'dynamics'
+DYNAMICS = HERE.parents[3] / 'subprojects/simulation/ws/src/lite3_gazebo_sim' / 'dynamics'
 sys.path.insert(0, str(DYNAMICS))
 import mj_dreamwaq_walk as walk  # noqa: E402
 
