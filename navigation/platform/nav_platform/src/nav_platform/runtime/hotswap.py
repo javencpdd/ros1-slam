@@ -166,7 +166,7 @@ def apply_overlap(assembly, catalog, record, new_plan, ready_timeout=10.0,
     read-only/latched providers. `ready_check()` is polled when given; otherwise
     the runner's ready marker is used.
     """
-    import orchestrator as orch
+    from nav_platform.orchestration import internal_task as orch
     from nav_platform.runtime.process_runner import ProcessRunner
 
     # 重叠换选自己已有更具体的拒绝（`E_SWAP_OVERLAP`），这里不抢先报通用码。
@@ -215,7 +215,7 @@ def apply_overlap(assembly, catalog, record, new_plan, ready_timeout=10.0,
                     raise TimeoutError('replacement not ready')
                 time.sleep(.1)
         else:
-            from orchestrator import wait_ready
+            from nav_platform.runtime.process_control import wait_ready
             wait_ready([new_runner], timeout=ready_timeout)
     except Exception as error:
         new_runner.stop(new_component['stop'])
@@ -257,7 +257,7 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
     no command/TF overlap. On start failure the old component is restarted; the
     task object stays RUNNING and carries the opaque state record.
     """
-    import orchestrator as orch
+    from nav_platform.orchestration import internal_task as orch
     from nav_platform.runtime.process_runner import ProcessRunner
 
     # 单实例/重叠换选同样不许绕过撤权：命令所有者必须走 guarded_swap。
@@ -307,7 +307,7 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
     new_runner = ProcessRunner(new_spec, new_argv, ready_marker=new_marker, env=env)
     try:
         new_runner.start()
-        from orchestrator import wait_ready
+        from nav_platform.runtime.process_control import wait_ready
         wait_ready([new_runner], timeout=ready_timeout)
     except Exception as error:
         new_runner.stop(new_component['stop'])
@@ -315,7 +315,7 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
         rollback = ProcessRunner(old_spec, old_argv, ready_marker=old_marker)
         try:
             rollback.start()
-            from orchestrator import wait_ready
+            from nav_platform.runtime.process_control import wait_ready
             wait_ready([rollback], timeout=ready_timeout)
         except Exception as rollback_error:
             record['postconditions'] = {'new_ready': False,

@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 
-import mission  # noqa: E402
+from nav_platform.orchestration import mission  # noqa: E402
 import surface_resolver  # noqa: E402
 
 

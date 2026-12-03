@@ -21,7 +21,7 @@ from nav_platform.assembly import graph as graph_mod  # noqa: E402
 from nav_platform.assembly import render  # noqa: E402
 from nav_platform.runtime import runtime  # noqa: E402
 from nav_platform.assembly import execution  # noqa: E402
-import mission  # noqa: E402
+from nav_platform.orchestration import mission  # noqa: E402
 from nav_platform.assembly import safety  # noqa: E402
 
 

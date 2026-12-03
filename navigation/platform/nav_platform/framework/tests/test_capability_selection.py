@@ -28,7 +28,7 @@ GRAPH_DIRS = [
     os.path.join(FRAMEWORK, '..', 'configs', 'lite3'),
 ]
 BT_SOURCE = os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'src', 'bt_console.cpp')
-MISSION_SOURCE = os.path.join(FRAMEWORK, 'mission.py')
+MISSION_SOURCE = os.path.join(FRAMEWORK, '..', 'src/nav_platform/orchestration/mission.py')
 EXECUTOR_SOURCE = os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'scripts',
                                'navigation_executor.py')
 

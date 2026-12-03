@@ -121,7 +121,7 @@ def _run_tracking_cell(case, combo, lock_digest, track, run_class):
 
 def _run_orchestration_cell(case, combo, lock_digest, track, run_class):
     """SC12：双任务隔离——A 崩溃退净、B 正常完成（A2 判据3）。"""
-    import orchestrator as orch
+    from nav_platform.orchestration import internal_task as orch
     specs = [orch.ComponentSpec('a.scan', ['local_planner']),
              orch.ComponentSpec('a.odo', ['odometry']),
              orch.ComponentSpec('b.scan', ['local_planner']),

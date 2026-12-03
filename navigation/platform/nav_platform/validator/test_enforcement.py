@@ -13,7 +13,7 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorit
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').resolve()))
 import enforcement as enf  # noqa: E402
-import orchestrator as orch  # noqa: E402
+from nav_platform.orchestration import internal_task as orch  # noqa: E402
 import support_map as rep  # noqa: E402
 import support_planner as pln  # noqa: E402
 import trajectory_checker as chk  # noqa: E402

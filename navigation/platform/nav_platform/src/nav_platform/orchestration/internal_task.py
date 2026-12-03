@@ -1,18 +1,16 @@
-"""V8-06 编排、任务 API 与停止链（设计层，R646）。
+"""Orchestration：内部 Task 状态机与组件规格。
 
-交付面（23 号 V8-06 行）：启停/取消（任务状态机）、就绪与健康检查（**可观测条件轮询，
-禁止固定等待冒充就绪**——A2 判据的设计层落点）、进程清理（停止链：逆角色序＋仲裁器最后＋
-挂起升级 force）、仲裁分层（/cmd_vel 唯一写者最后停，保证拆除期间输出仍被闸住）。
-资源预算校验（requires.resources）在此闭合 V8-05 留白。
-
-边界：真实进程/ROS/容器运行面与活体故障注入按 25 号活体窗纪律归仿真阶段（V8-07+/V8-13），
-本层以 SimulatedRunner 注入等价故障（死进程/永就绪超时/停止挂起）验证停止链逻辑。
-消费 composer 锁文件（流程6 产物）构造组件规格。
+边界：Task 是「一次内部装配运行」，不是公共 Mission；进程启停、健康与停止链归 runtime。
 """
 import enum
 import math
 import time
 from collections import defaultdict
+
+from nav_platform.runtime.process_control import (ComponentRunner, SimulatedRunner, OrchestratorError,
+                                                  wait_ready, stop_chain, _finite_seconds,
+                                                  ROLE_STOP_ORDER, SAFETY_ROLE,
+                                                  READY_TIMEOUT, STOP_GRACE)
 
 READY_TIMEOUT = 1.0
 READY_INTERVAL = 0.005
@@ -24,13 +22,6 @@ ROLE_STOP_ORDER = ['controller', 'trajectory_validator', 'local_planner', 'globa
                    'representation', 'map_server', 'mapping', 'global_localization',
                    'odometry', 'simulator', 'evaluator']
 SAFETY_ROLE = 'safety_arbiter'
-
-
-class OrchestratorError(Exception):
-    def __init__(self, code, detail):
-        super().__init__(code + ': ' + detail)
-        self.code = code
-        self.detail = detail
 
 
 class TaskState(enum.Enum):
@@ -96,135 +87,6 @@ def check_budget(specs, budget):
             raise OrchestratorError('E_ORCH_RESOURCE',
                                     '%s 需求 %d 超预算 %d' % (resource, demand[resource], quota))
     return dict(demand)
-
-
-def _finite_seconds(value, code, positive=False):
-    if (isinstance(value, bool) or not isinstance(value, (int, float))
-            or not math.isfinite(value) or value < 0 or (positive and value == 0)):
-        raise OrchestratorError(code, '预算必须为有限%s秒数' % ('正' if positive else '非负'))
-    return value
-
-
-def wait_ready(runners, timeout=READY_TIMEOUT, interval=READY_INTERVAL):
-    """就绪＝可观测条件（runner.ready()），条件轮询＋超时拒绝。
-
-    A2 判据「无固定等待冒充就绪」：永不因睡满一段时间而宣布就绪，只认条件成立；
-    条件在超时内不成立＝E_ORCH_READY_TIMEOUT（进入停止链，不冒充 RUNNING）。
-    """
-    _finite_seconds(timeout, 'E_ORCH_READY_BUDGET_INVALID')
-    _finite_seconds(interval, 'E_ORCH_READY_BUDGET_INVALID', positive=True)
-    deadline = time.monotonic() + timeout
-    while True:
-        pending = [r.id for r in runners if not r.ready()]
-        if not pending:
-            return
-        if time.monotonic() >= deadline:
-            raise OrchestratorError('E_ORCH_READY_TIMEOUT', '未就绪: %s' % ','.join(sorted(pending)))
-        time.sleep(interval)
-
-
-def stop_order(specs):
-    def rank(spec):
-        if SAFETY_ROLE in spec.roles:
-            return len(ROLE_STOP_ORDER) + 1  # 仲裁器最后
-        for index, role in enumerate(ROLE_STOP_ORDER):
-            if role in spec.roles:
-                return index
-        return len(ROLE_STOP_ORDER)  # 未知角色：仲裁器之前、其余之后
-
-    return sorted(specs, key=rank)
-
-
-def stop_chain(runners, specs, grace=STOP_GRACE):
-    """按序停止＋挂起升级：declared stop_method（none→kill 兜底）；grace 内未死→force。
-
-    返回逐件停止记录（id, method, outcome）；终态仍有活件＝E_ORCH_STOP_FAILED。
-    """
-    _finite_seconds(grace, 'E_ORCH_STOP_BUDGET_INVALID')
-    record = []
-    for spec in stop_order(specs):
-        runner = runners.get(spec.id)
-        if runner is None:
-            raise OrchestratorError('E_ORCH_NO_RUNNER', '组件 %s 无运行件' % spec.id)
-        method = spec.stop_method if spec.stop_method != 'none' else 'kill'
-        runner.stop(method)
-        deadline = time.monotonic() + grace
-        while not runner.is_stopped() and time.monotonic() < deadline:
-            time.sleep(0.002)
-        if not runner.is_stopped():
-            runner.force()
-            deadline = time.monotonic() + STOP_FORCE_GRACE
-            while not runner.is_stopped() and time.monotonic() < deadline:
-                time.sleep(0.002)
-            outcome = 'forced'
-        else:
-            outcome = 'stopped'
-        if runner.is_stopped() and hasattr(runner, 'reap'):
-            runner.reap()
-        record.append({'id': spec.id, 'method': method, 'outcome': outcome})
-    alive = [r.id for r in runners.values() if not r.is_stopped()]
-    if alive:
-        raise OrchestratorError('E_ORCH_STOP_FAILED', '无法退净: %s' % ','.join(sorted(alive)))
-    return record
-
-
-class ComponentRunner:
-    """运行面抽象：真实进程/ROS 适配器与 SimulatedRunner 实现同一接口。"""
-
-    def start(self):
-        raise NotImplementedError
-
-    def stop(self, method):
-        raise NotImplementedError
-
-    def force(self):
-        raise NotImplementedError
-
-    def ready(self):
-        raise NotImplementedError
-
-    def is_alive(self):
-        raise NotImplementedError
-
-    def is_stopped(self):
-        """停止判定允许运行件计入子进程/资源，健康判定仍检查主进程。"""
-        return not self.is_alive()
-
-
-class SimulatedRunner(ComponentRunner):
-    """故障注入载体：ready_polls（就绪前轮询次数）、hang_stop（停止挂起）、手动 die()。"""
-
-    def __init__(self, spec, ready_polls=0, hang_stop=False):
-        self.id = spec.id
-        self.spec = spec
-        self.ready_polls = ready_polls
-        self.hang_stop = hang_stop
-        self.alive = False
-        self.poll_count = 0
-        self.stops = []
-
-    def start(self):
-        self.alive = True
-        self.poll_count = 0
-
-    def ready(self):
-        self.poll_count += 1
-        return self.alive and self.poll_count > self.ready_polls
-
-    def is_alive(self):
-        return self.alive
-
-    def die(self):
-        self.alive = False  # 注入：进程死亡
-
-    def stop(self, method):
-        self.stops.append(method)
-        if not self.hang_stop:
-            self.alive = False
-
-    def force(self):
-        self.stops.append('force')
-        self.alive = False
 
 
 class Orchestrator:

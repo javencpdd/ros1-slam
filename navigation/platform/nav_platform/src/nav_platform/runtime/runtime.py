@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').resolve()))
-import orchestrator as orch  # noqa: E402
+from nav_platform.orchestration import internal_task as orch  # noqa: E402
 from nav_platform.runtime.process_runner import ProcessRunner  # noqa: E402
 
 from nav_platform.assembly import safety
