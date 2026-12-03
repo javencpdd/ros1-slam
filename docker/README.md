@@ -379,3 +379,16 @@ docker run --rm --entrypoint /opt/ros1-slam/docker/entrypoint.sh \
    要么用上面的 `--entrypoint` 指向仓内脚本（已验证），要么重建镜像让脚本进层。
 2. 入口只在**未设** `NAV_INSTALL_PREFIX` 时才把 `WS_ROOT/navigation` 前置到
    `ROS_PACKAGE_PATH`；设了之后一律只吃安装产物，避免 rospack 解析到源码树。
+
+### 常驻 compose 与安装态的差距（2026-12-04 记录）
+
+`docker run` 用 `NAV_INSTALL_PREFIX` 从安装产物启动已验证可用（见上）。但 **compose 还不能直接用**：
+7 个服务里 4 个自己写了 `environment:`，YAML 合并是整体覆盖，锚点 `&ros-env` 加的变量传不进去；
+另外 `workspaces/` 目录没挂进容器。要切过去需要两件事，属独立可评审的改动：
+
+1. 给 `&ros-volumes` 与各服务加 `../workspaces:/opt/ros1-slam/workspaces:ro`；
+2. 四个自写 `environment:` 的服务改成 `<<: *ros-env` 合并写法后追加自己的键，或逐服务显式列出
+   `NAV_INSTALL_PREFIX: ${NAV_INSTALL_PREFIX:-}`。
+
+本次尝试改了 compose 后渲染校验发现覆盖不全（sim / sim-viz 拿不到变量），已整文件回退，
+不留半成品配置。
