@@ -1,0 +1,33 @@
+{
+  "install_prefix": "/opt/inst",
+  "package_path": "/opt/inst/share/v8_platform",
+  "resolved_under_install": true,
+  "module_file": "/opt/inst/share/v8_platform/framework/config.py",
+  "module_under_install": true,
+  "source_tree_present": true,
+  "positive": {
+    "rc": 0,
+    "ok": true,
+    "digest": "409defc3ff34b3d460b66b26d7523397b26c795e549ed5667124a72fed867a57",
+    "launch_bytes": 8213,
+    "node_count": 10,
+    "include_count": 0,
+    "stderr": ""
+  },
+  "duplicate_writer": {
+    "rc": 5,
+    "reason": "E_GRAPH_COMMAND"
+  },
+  "unknown_component": {
+    "rc": 5,
+    "reason": "E_GRAPH_COMPONENT"
+  },
+  "checks": {
+    "A_install_resolution": true,
+    "B_render_ok": true,
+    "C_duplicate_writer_rejected": true,
+    "D_unknown_component_rejected": true,
+    "E_injections_effective": true
+  },
+  "ok": true
+}

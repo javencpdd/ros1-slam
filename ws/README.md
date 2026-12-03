@@ -30,16 +30,16 @@
 | --- | --- |
 | 显式目标构建/只读依赖计划 | [构建说明](../tooling/build/README.md)；`lite3` 与 `x86_sim` 分开输出，`m20` 明确拒绝 |
 | 传统建图/定位/导航组合 | [`lite3_bringup/launch/`](src/70_bringup/lite3_bringup/launch/)中的 `mode_mapping` / `mode_localize` / `mode_navigation` |
-| v8 app、task、地图与 graph 绑定 | [`v8_platform/framework/nodes/app_runner.py`](src/90_platform/v8_platform/framework/nodes/app_runner.py)与[framework 说明](src/90_platform/v8_platform/framework/README.md) |
-| v3执行域、机器人身份与运行前拒绝 | [`execution.py`](src/90_platform/v8_platform/framework/execution.py)和[框架说明](src/90_platform/v8_platform/framework/README.md)；声明/静态检查不作硬件许可 |
-| Lite3 本机 graph/应用模板 | [`v8_platform/configs/lite3/`](src/90_platform/v8_platform/configs/lite3/)；各机覆盖使用 `*.local.app.yaml` |
-| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](src/90_platform/v8_platform/common/pose_safety.py)、[`local ros_node.py`](src/80_algorithm/v8_algorithm/local_planner/ros_node.py)、[`Lite3 carrier`](src/90_platform/v8_platform/framework/nodes/lite3_carrier_node.py)；物理停止链另验 |
+| v8 app、task、地图与 graph 绑定 | [`v8_platform/framework/nodes/app_runner.py`](../navigation/platform/v8_platform/framework/nodes/app_runner.py)与[framework 说明](../navigation/platform/v8_platform/framework/README.md) |
+| v3执行域、机器人身份与运行前拒绝 | [`execution.py`](../navigation/platform/v8_platform/framework/execution.py)和[框架说明](../navigation/platform/v8_platform/framework/README.md)；声明/静态检查不作硬件许可 |
+| Lite3 本机 graph/应用模板 | [`v8_platform/configs/lite3/`](../navigation/platform/v8_platform/configs/lite3/)；各机覆盖使用 `*.local.app.yaml` |
+| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](../navigation/platform/v8_platform/common/pose_safety.py)、[`local ros_node.py`](src/80_algorithm/v8_algorithm/local_planner/ros_node.py)、[`Lite3 carrier`](../navigation/platform/v8_platform/framework/nodes/lite3_carrier_node.py)；物理停止链另验 |
 | v8 装配/算法/协议阅读地图 | [项目架构与目录](../note/架构/项目架构与目录.md) |
-| 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](src/90_platform/v8_platform/framework/tools/map_from_pcd.py) |
+| 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](../navigation/platform/v8_platform/framework/tools/map_from_pcd.py) |
 | Gazebo world/launch | [`lite3_gazebo_sim/`](../subprojects/simulation/ws/src/lite3_gazebo_sim/) |
 | MuJoCo 力矩/接触与阶面障碍 | [`dynamics/README.md`](../subprojects/simulation/ws/src/lite3_gazebo_sim/dynamics/README.md) |
 | 安全源表与最后速度仲裁 | [`cmd_vel_mux.yaml`](src/60_safety/lite3_safety/config/cmd_vel_mux.yaml)、[`safe_cmd_vel_mux.py`](src/60_safety/lite3_safety/scripts/safe_cmd_vel_mux.py) |
-| 组件单测、场景与仿真回归 | [`v8_platform/`](src/90_platform/v8_platform/)各模块的 `test_*.py`、[`regression/`](src/90_platform/v8_platform/regression/) |
+| 组件单测、场景与仿真回归 | [`v8_platform/`](../navigation/platform/v8_platform/)各模块的 `test_*.py`、[`regression/`](../navigation/platform/v8_platform/regression/) |
 | 正式门禁 | [`scripts/verify/gate_chain.txt`](../scripts/verify/gate_chain.txt)及[复验作业单](../note/05_复验作业单.md) |
 
 ## 自研包与接口索引
@@ -60,7 +60,7 @@
 | `lite3_gazebo_sim` | [README](../subprojects/simulation/ws/src/lite3_gazebo_sim/README.md) |
 | `v8_simulation` | [仿真薄入口与依赖](../subprojects/simulation/ws/src/v8_simulation/README.md) |
 | `lite3_description` | [README](../subprojects/simulation/ws/src/lite3_description/README.md) |
-| `v8_platform` | [README](src/90_platform/v8_platform/README.md) |
+| `v8_platform` | [README](../navigation/platform/v8_platform/README.md) |
 | `v8_algorithm` | [包目录](src/80_algorithm/v8_algorithm/)（representation／planner／local_planner／calibration，无独立 README；各子目录有 README） |
 | `v8_grid` | [栅格化基元](src/80_algorithm/v8_grid/v8_grid/indexing.py)（包体在 `v8_grid/v8_grid/`，`tests/test_differential.py` 为差异自测） |
 | `lite3_bt` | [README](src/90_platform/lite3_bt/README.md)（BT 编排、三棵树与 goal gate） |

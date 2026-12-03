@@ -74,7 +74,9 @@ def main(argv=None):
     module_file = Path(framework_config.__file__).resolve()
     record["module_file"] = str(module_file)
     record["module_under_install"] = str(module_file).startswith(str(prefix))
-    record["source_tree_present"] = (Path("/opt/ros1-slam/ws/src/90_platform/v8_platform").exists())
+    # 迁移后旧路径应恒不存在；新源码路径若可见说明容器还挂了仓库（用于判读，不作通过条件）
+    record["legacy_source_present"] = Path("/opt/ros1-slam/ws/src/90_platform/v8_platform").exists()
+    record["repo_source_visible"] = Path("/opt/ros1-slam/navigation/platform/v8_platform").exists()
 
     # B 正控：已装 graph 渲染
     plan_out = work / "plan.json"

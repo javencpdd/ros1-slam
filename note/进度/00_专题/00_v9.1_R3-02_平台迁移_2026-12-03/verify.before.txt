@@ -1,0 +1,13 @@
+.........F.....
+======================================================================
+FAIL: test_bt_graph_conforms_to_live_snapshot (test_port_conformance.PortConformanceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/src/90_platform/v8_platform/verify/test_port_conformance.py", line 43, in test_bt_graph_conforms_to_live_snapshot
+    self.assertTrue(result['ok'], result['violations'])
+AssertionError: False is not true : [{'code': 'E_PORT_UNOBSERVED', 'at': 'global.route', 'topic': '/v8/local/route'}, {'code': 'E_PORT_UNOBSERVED', 'at': 'bt.stop', 'topic': '/v8/safety/stop'}, {'code': 'E_PORT_UNOBSERVED', 'at': 'perception.cloud', 'topic': '/cloud_registered'}, {'code': 'E_PORT_UNOBSERVED', 'at': 'perception.status', 'topic': '/v8/3d/perception/status'}, {'code': 'E_PORT_UNOBSERVED', 'at': 'local.route', 'topic': '/v8/local/route'}, {'code': 'E_PORT_UNOBSERVED', 'at': 'local.waypoint_stream', 'topic': '/v8/local/waypoint_stream'}, {'code': 'E_PORT_UNOBSERVED', 'at': 'local.trajectory_ref', 'topic': '/v8/local/trajectory_ref'}]
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.558s
+
+FAILED (failures=1)
