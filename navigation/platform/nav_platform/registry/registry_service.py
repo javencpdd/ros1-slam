@@ -1,4 +1,4 @@
-"""Read-only runtime discovery and composition endpoint (loopback by default).
+"""Read-only registry discovery and composition endpoint (loopback by default).
 
 GET /components?tag=indoor&role=controller; POST /compose {"components": [...]}.
 Replies retain manifest evidence levels: successful composition is not runtime

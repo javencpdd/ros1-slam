@@ -34,7 +34,7 @@ python3 -B navigation/platform/nav_platform/registry/registry.py \
   --provenance navigation/platform/nav_platform/registry/data/provenance_core.json
 python3 -B navigation/platform/nav_platform/registry/registry.py \
   navigation/platform/nav_platform/registry/fixtures --tag indoor
-python3 -B navigation/platform/nav_platform/registry/runtime.py --port 8088
+python3 -B navigation/platform/nav_platform/registry/registry_service.py --port 8088
 ```
 
 CLI 支持 `--tag`、`--role`、`--id`、`--provenance`。HTTP 缺省监听 127.0.0.1：`GET /components?tag=...&role=...&id=...` 交集筛选；`POST /compose` 请求体为 `{"components":["id1","id2"]}`，返回组合报告或冲突理由；响应携 registry_digest。服务使用启动时加载的目录，不热重载或执行组件。
