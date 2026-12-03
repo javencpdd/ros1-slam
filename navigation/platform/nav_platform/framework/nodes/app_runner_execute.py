@@ -106,7 +106,16 @@ def assembly_failed(assembly, result):
     """Retain the first health result; polling can transition the task state."""
     dead = assembly.health()
     if dead:
-        result.update(assembly_health=dead, error='assembly component failure: %s' % dead)
+        # 组件死了必须带出它自己的最后几行输出，否则只剩一个组件名，排障等于重新猜。
+        tails = {}
+        for name in dead:
+            runner = (assembly.runners or {}).get(name)
+            if runner is not None and hasattr(runner, 'tail'):
+                tails[name] = runner.tail(40)
+        result.update(assembly_health=dead, component_tails=tails,
+                      error='assembly component failure: %s%s' % (
+                          dead, ('\n' + '\n'.join('%s: %s' % kv for kv in tails.items()))
+                          if tails else ''))
     return bool(dead)
 
 

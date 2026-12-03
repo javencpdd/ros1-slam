@@ -10,9 +10,13 @@ import os
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
+_PKG = os.path.dirname(_HERE)
+_PREFIX = os.path.dirname(os.path.dirname(_PKG)) if _PKG.endswith(os.sep + 'v8_algorithm') else None
 for _cand in (os.path.join(_HERE, 'planner'),
-              os.path.join(os.path.dirname(_HERE), 'planner'),
-              os.path.join(os.path.dirname(_HERE), 'representation')):
+              os.path.join(_PKG, 'planner'),
+              os.path.join(_PKG, 'representation'),
+              os.path.join(_PREFIX, 'lib') if _PREFIX else '',
+              _PKG if _PKG.endswith(os.sep + 'v8_algorithm') else ''):
     if os.path.isdir(_cand) and _cand not in sys.path:
         sys.path.append(_cand)
 
