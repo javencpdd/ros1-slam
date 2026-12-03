@@ -95,7 +95,7 @@ Assembly（含自定义命令工厂）、独立 default_command、三条 hotswap
 
 `verification.py` 将模拟器/真值后端放在算法图之外，拒绝真值话题与算法端口重叠及 real_robot 计划配仿真 backend。Gazebo 静态物体与 MuJoCo 落体后端证明验证通道可运行，不等于已完成场景化算法轨迹评价。`perf.py` 只测启动前 check+plan 开销，不测控制周期。
 
-`selector.py ... --out-html /tmp/selector.html` 生成候选下拉与预计算拒绝报告；导出的组合仍须 cli check。示例见[framework-selector.html](../../../../../docs/architecture/framework-selector.html)。
+`selector.py ... --out-html /tmp/selector.html` 生成候选下拉与预计算拒绝报告；导出的组合仍须 cli check。示例见[framework-selector.html](../../../../../archive/architecture/framework-selector.html)。
 
 `hotswap.prepare` 核同角色/端口与命令所有权；apply 停整图，apply_instance 先停目标再启替换，失败回滚；状态经 V8_HOT_SWAP_* 临时文件/环境传递，组件须自己读取。apply_overlap 仅允许无命令、无 TF 的只读 provider，先确认新实例就绪再停旧实例。命令/位姿源另有专用 mux 交接探针，不能据此称任意命令/TF 链热换已实现零中断。
 
