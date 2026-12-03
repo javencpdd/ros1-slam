@@ -3,57 +3,115 @@
   "description": "FAR 一类滚动参考的公共 wire 形态。它是流不是路线：样本更新不必然重置执行，重复样本幂等，滚动参考不是新任务、不自动产生运动许可。终止必须显式给 end_state，消费者不得把「没有新样本」当成到达。字段按 docs/contracts/planning_contracts.md §3 的已签发矩阵。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["type_id", "schema_version", "identity", "stream_id", "seq", "revision",
-               "base_revision", "validity", "waypoints", "end_state", "source"],
+  "required": [
+    "type_id",
+    "schema_version",
+    "identity",
+    "stream_id",
+    "seq",
+    "revision",
+    "base_revision",
+    "validity",
+    "waypoints",
+    "end_state",
+    "source"
+  ],
   "properties": {
-    "type_id": {"const": "v9.waypoint_stream/1"},
-    "schema_version": {"const": 1},
-    "identity": {
-      "type": "object",
-      "additionalProperties": true,
-      "required": ["mission_id", "path_revision", "execution_generation"],
-      "properties": {
-        "mission_id": {"type": "integer", "minimum": 1},
-        "path_revision": {"type": "integer", "minimum": 0},
-        "execution_generation": {"type": "integer", "minimum": 0},
-        "waypoint_index": {"type": "integer", "minimum": 0},
-        "task_id": {"type": "string"},
-        "request_id": {"type": ["string", "integer"]},
-        "session_id": {"type": "string"},
-        "robot_id": {"type": "string"},
-        "capability_version": {"type": "string"},
-        "map_id": {"type": "string"},
-        "map_version": {"type": "integer", "minimum": 0},
-        "goal_seq": {"type": "integer", "minimum": 0}
-      }
+    "type_id": {
+      "const": "v9.waypoint_stream/1"
     },
-    "stream_id": {"type": ["string", "integer"]},
-    "frame": {"type": "string", "minLength": 1},
-    "source": {"type": "string", "minLength": 1},
-    "seq": {"type": "integer", "minimum": 1},
-    "revision": {"type": "integer", "minimum": 0},
-    "base_revision": {"type": "integer", "minimum": 0},
+    "schema_version": {
+      "const": 1
+    },
+    "identity": {
+      "type": "object"
+    },
+    "stream_id": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "frame": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "base_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
     "validity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["valid_from", "valid_until"],
+      "required": [
+        "valid_from",
+        "valid_until"
+      ],
       "properties": {
-        "valid_from": {"type": "number", "minimum": 0},
-        "valid_until": {"type": "number", "minimum": 0},
-        "lease_s": {"type": ["number", "null"]},
-        "max_age_s": {"type": ["number", "null"]}
+        "valid_from": {
+          "type": "number",
+          "minimum": 0
+        },
+        "valid_until": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lease_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_age_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
       }
     },
     "waypoints": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "items": {
-        "type": ["array", "object"],
-        "items": {"type": ["number", "string"]}
+        "type": [
+          "array",
+          "object"
+        ],
+        "items": {
+          "type": [
+            "number",
+            "string"
+          ]
+        }
       }
     },
-    "waypoint_index": {"type": "integer", "minimum": 0},
-    "end_state": {"enum": ["running", "completed", "aborted", "unknown"]},
-    "reason": {"type": "string"}
+    "waypoint_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "end_state": {
+      "enum": [
+        "running",
+        "completed",
+        "aborted",
+        "unknown"
+      ]
+    },
+    "reason": {
+      "type": ["string", "null"]
+    }
   }
 }

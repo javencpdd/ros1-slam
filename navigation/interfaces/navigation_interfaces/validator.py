@@ -197,6 +197,43 @@ def _reachable(surfaces):
     return seen
 
 
+# 共同身份信封（task_lifecycle.md §2 矩阵）。三种参考类型共用这一份实现：
+# schema 里只声明 identity 是对象，不在每份 schema 重复 required/properties ——
+# 三处各写一份必然漂移，且已实测与 route_contract.reference_identity 判据不一致。
+IDENTITY_TEXT = ('request_id', 'mission_id', 'task_id', 'session_id', 'sender',
+                 'robot_id', 'capability_version', 'map_id')
+IDENTITY_COUNT = ('goal_seq', 'execution_generation', 'map_version')
+
+
+def _check_identity(identity, expected_reference_type):
+    if not isinstance(identity, dict):
+        raise ContractError('E_REFERENCE_IDENTITY', 'identity must be an object')
+    missing = [name for name in (*IDENTITY_TEXT, *IDENTITY_COUNT,
+                                 'created_at', 'reference_type') if name not in identity]
+    if missing:
+        raise ContractError('E_REFERENCE_IDENTITY', 'identity missing %s' % missing)
+    for name in IDENTITY_TEXT:
+        value = identity[name]
+        if not isinstance(value, str) or not value.strip():
+            raise ContractError('E_REFERENCE_IDENTITY',
+                                'identity.%s must be a non-empty string' % name)
+    for name in IDENTITY_COUNT:
+        value = identity[name]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ContractError('E_REFERENCE_IDENTITY',
+                                'identity.%s must be a non-negative integer' % name)
+    created = identity['created_at']
+    if (isinstance(created, bool) or not isinstance(created, (int, float))
+            or not math.isfinite(created) or created < 0):
+        raise ContractError('E_REFERENCE_IDENTITY',
+                            'identity.created_at must be a finite non-negative number')
+    if identity['reference_type'] != expected_reference_type:
+        raise ContractError('E_REFERENCE_IDENTITY',
+                            'identity.reference_type %r does not match this type (%s)'
+                            % (identity['reference_type'], expected_reference_type))
+    return True
+
+
 def _finite3(values):
     """三个有限的实数（bool 不算数）。"""
     if not isinstance(values, (list, tuple)) or len(values) < 3:
@@ -511,6 +548,7 @@ def semantic(kind, value):
             raise ContractError('E_SAFETY_MOTION_WINDOW',
                                 'expires_wall must be greater than issued_wall')
     elif kind == 'route':
+        _check_identity(value['identity'], 'path')
         path = value['path']
         for index, point in enumerate(path):
             # support 路线的每一点都必须落在某个支撑面上；far 允许不带 surface。
@@ -544,6 +582,7 @@ def semantic(kind, value):
             if window['valid_until'] <= window['valid_from']:
                 raise ContractError('E_REFERENCE_WINDOW', 'valid_until must be after valid_from')
     elif kind == 'waypoint_stream':
+        _check_identity(value['identity'], 'waypoint_stream')
         validity = value['validity']
         if validity['valid_until'] <= validity['valid_from']:
             raise ContractError('E_REFERENCE_WINDOW', 'valid_until must be after valid_from')
@@ -551,9 +590,13 @@ def semantic(kind, value):
             raise ContractError('E_REFERENCE_SEQ', 'stream seq starts at 1')
         if value['revision'] < value['base_revision']:
             raise ContractError('E_REFERENCE_REVISION', 'revision cannot precede base_revision')
+        # running 却没有航点＝"在跑但没有参考"，只能当断流处理，不能算一帧合法样本。
+        if value['end_state'] == 'running' and not value['waypoints']:
+            raise ContractError('E_REFERENCE_POINT', 'running stream without waypoints')
         for index, point in enumerate(value['waypoints']):
             _reference_point(point, 'waypoints[%d]' % index)
     elif kind == 'trajectory':
+        _check_identity(value['identity'], 'trajectory')
         validity = value['validity']
         if validity['valid_until'] <= validity['valid_from']:
             raise ContractError('E_REFERENCE_WINDOW', 'valid_until must be after valid_from')
