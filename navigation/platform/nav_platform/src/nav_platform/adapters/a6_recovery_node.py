@@ -9,8 +9,11 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from localization_state import LocalizationState
-from recovery_supervisor import RecoverySupervisor, TRACKING, RELOCALIZING, RECOVERING, FAILED
+_SRC = Path(__file__).resolve().parents[2]  # 脚本方式运行时定位正式包；import 时无副作用
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+from nav_platform.adapters.localization_state import LocalizationState
+from nav_platform.adapters.recovery_supervisor import RecoverySupervisor, TRACKING, RELOCALIZING, RECOVERING, FAILED
 
 
 def main(argv=None):

@@ -14,7 +14,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'adapters').resolve()))
-from candidate_consensus import CandidateConsensus  # noqa: E402
+from nav_platform.adapters.candidate_consensus import CandidateConsensus  # noqa: E402
 
 SIM = Path(__file__).resolve().parents[4] / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
 PORT, GAZEBO_PORT = 11630, 11631

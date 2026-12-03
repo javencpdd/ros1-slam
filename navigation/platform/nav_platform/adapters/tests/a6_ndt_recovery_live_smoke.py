@@ -28,7 +28,10 @@ import yaml
 # 2026-11-18（M7）：测试已移入 tests/，HERE 指回包目录以保持派生语义。
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
-from candidate_consensus import CandidateConsensus  # noqa: E402
+_PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+from nav_platform.adapters.candidate_consensus import CandidateConsensus  # noqa: E402
 
 SIM = Path(__file__).resolve().parents[5] / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
 PCD = '/opt/ros1-slam/data/maps/m1_world_synth_v1.pcd'

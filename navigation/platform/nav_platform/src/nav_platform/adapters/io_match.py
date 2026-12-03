@@ -16,6 +16,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'registry').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
+_SRC = Path(__file__).resolve().parents[2]  # 脚本方式运行时定位正式包
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
 from nav_platform.assembly import composer as comp  # noqa: E402  消费组合层与注册表
 
 SENSOR_PREFIX = 'sensor_msgs/'

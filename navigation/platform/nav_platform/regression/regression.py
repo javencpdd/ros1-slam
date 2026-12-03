@@ -99,9 +99,9 @@ def _cell(case, combo, lock_digest, track, run_class, stage, reason, outcome):
 
 def _run_tracking_cell(case, combo, lock_digest, track, run_class):
     """SC11：planner 参考→注入偏差→tracking 违例→on_rejection→Tracker 达限停。"""
-    import enforcement as enf
+    from nav_platform.runtime.validation import enforcement as enf
     import support_planner as pln
-    import tracking as trk
+    from nav_platform.runtime.validation import tracking as trk
     route = pln.plan(case['map'], case['start'], case['goal'])
     reference = [(x, y, z) for x, y, z, _sid in route['path']]
     mid = reference[len(reference) // 2]
@@ -148,7 +148,7 @@ def _run_versioning_cell(case, combo, lock_digest, track, run_class):
     """SC13：MapService 升版→消费者持旧版→E_TRAJ_MAP_STALE 拒判。"""
     import copy as _copy
     import map_service as svc
-    import trajectory_checker as chk
+    from nav_platform.runtime.validation import trajectory_checker as chk
     service = svc.MapService(case['map']['map_id'])
     service.publish(case['map'])
     stale_map = _copy.deepcopy(case['map'])

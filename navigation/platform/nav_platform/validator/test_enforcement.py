@@ -1,5 +1,12 @@
 """V8-10 次切片测试：运动学三上限＋铁则拒判（declared+prohibited）＋
 失效撤销（on_rejection→V8-06 停止链联动、持续被拒强制停）。"""
+import sys
+from pathlib import Path
+
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+
 import copy
 import json
 import sys
@@ -12,14 +19,11 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resol
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').resolve()))
-import enforcement as enf  # noqa: E402
-_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 测试直跑时定位正式包
-if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
-    sys.path.insert(0, str(_PKG_SRC))
+from nav_platform.runtime.validation import enforcement as enf  # noqa: E402
 from nav_platform.orchestration import internal_task as orch  # noqa: E402
 import support_map as rep  # noqa: E402
 import support_planner as pln  # noqa: E402
-import trajectory_checker as chk  # noqa: E402
+from nav_platform.runtime.validation import trajectory_checker as chk  # noqa: E402
 
 ROBOT = json.loads((HERE.parent / 'contracts' / 'fixtures' / 'robot_lite3_design.json').read_text())
 ROBOT_V2_TESTED = json.loads((HERE.parent / 'contracts' / 'fixtures' / 'robot_v2_tested_fixture.json').read_text())

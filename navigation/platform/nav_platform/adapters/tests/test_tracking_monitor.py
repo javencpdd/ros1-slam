@@ -6,7 +6,10 @@ from pathlib import Path
 # 2026-11-18（M7）：测试已移入 tests/，HERE 指回包目录以保持派生语义。
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
-import tracking_monitor
+_PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+from nav_platform.adapters import tracking_monitor
 
 REFERENCE = [(0., 0., 0.), (1., 0., 0.)]
 CLEAN = (0., .05, 0.)

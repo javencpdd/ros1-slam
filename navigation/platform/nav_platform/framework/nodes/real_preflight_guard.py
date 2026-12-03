@@ -20,7 +20,7 @@ import tf2_ros
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))))   # .../nav_platform，common 在其下
-from common.real_gate import check_extrinsic, load_attestation  # noqa: E402
+from nav_platform.runtime.real_gate import check_extrinsic, load_attestation  # noqa: E402
 
 
 def _resolve(path, repo_root):

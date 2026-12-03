@@ -15,7 +15,7 @@ for folder in ('contracts', 'scenarios', 'validator'):
     sys.path.insert(0, str(ROOT / folder))
 sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/representation'))
 from nav_platform.contracts import validate as contract
-import trajectory_checker as checker
+from nav_platform.runtime.validation import trajectory_checker as checker
 
 
 def segment_hits_box(a, b, lower, upper):

@@ -1,6 +1,13 @@
 """V8-10 首切片测试：独立轨迹检查器四核验＋V8-09 规划器输出全链通过＋
 V8-03「悬空轨迹」场景被拒（优化器兜底掩盖的对策实证）。"""
 import sys
+from pathlib import Path
+
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+
+import sys
 import unittest
 from pathlib import Path
 
@@ -11,7 +18,7 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorit
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 import support_map as rep  # noqa: E402
 import support_planner as pln  # noqa: E402
-import trajectory_checker as chk  # noqa: E402
+from nav_platform.runtime.validation import trajectory_checker as chk  # noqa: E402
 
 RES = 0.5
 SOURCE = {'uri': 'design://floors', 'sha256': 'a' * 64}

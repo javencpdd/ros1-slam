@@ -15,8 +15,9 @@ _PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 测试直跑时定位�
 if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.assembly import composer as comp  # noqa: E402
-import io_match  # noqa: E402
+from nav_platform.adapters import io_match  # noqa: E402
 
+_PKG = HERE.parent if HERE.name == 'adapters' else HERE.parents[1]  # 包根（nav_platform）
 MDIR = HERE.parent / 'registry' / 'data' / 'manifests'
 SEVEN = ['v8.odometry.faster_lio', 'v8.global_localization.lite3', 'v8.map_server.apt',
          'v8.local_planner.scan_planner', 'v8.global_planner.apt',
@@ -81,7 +82,7 @@ class IoMatchTests(unittest.TestCase):
 
     def test_cli(self):
         import subprocess
-        result = subprocess.run([sys.executable, '-B', str(HERE / 'io_match.py'),
+        result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/io_match.py'),
                                  'wiring', str(MDIR), '--select=' + ','.join(EIGHT)],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
@@ -89,7 +90,7 @@ class IoMatchTests(unittest.TestCase):
         verdict = json.loads(result.stdout)
         self.assertTrue(verdict['ok'])
         self.assertGreaterEqual(len(verdict['wires']), 8)
-        result = subprocess.run([sys.executable, '-B', str(HERE / 'io_match.py')],
+        result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/io_match.py')],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 9)
 

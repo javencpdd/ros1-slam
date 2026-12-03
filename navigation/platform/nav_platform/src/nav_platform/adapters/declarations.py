@@ -13,8 +13,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'registry').resolve()))
+_SRC = Path(__file__).resolve().parents[2]  # 脚本方式运行时定位正式包
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
 from nav_platform.assembly import composer as comp  # noqa: E402
-import io_match  # noqa: E402
+from nav_platform.adapters import io_match  # noqa: E402
 
 # 逐适配器损失声明（kind/description/domain/evidence 四要素齐；空列表＝接口同形无损）。
 # 证据指针只引已证事实：V8-03 探针（probe_mode3/R633—R635）与 R616 历史判读。

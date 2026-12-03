@@ -1,5 +1,12 @@
 """V8-10 第三切片测试：三向偏差核验、时戳配准、越限→撤销全环、参考耗尽、守卫。"""
 import sys
+from pathlib import Path
+
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+
+import sys
 import unittest
 from pathlib import Path
 
@@ -8,10 +15,10 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
-import enforcement as enf  # noqa: E402
+from nav_platform.runtime.validation import enforcement as enf  # noqa: E402
 import support_map as rep  # noqa: E402
 import support_planner as pln  # noqa: E402
-import tracking as trk  # noqa: E402
+from nav_platform.runtime.validation import tracking as trk  # noqa: E402
 
 SRC = {'uri': 'design://x', 'sha256': 'a' * 64}
 

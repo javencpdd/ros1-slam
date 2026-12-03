@@ -12,8 +12,8 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'validator').resolve()))
-import enforcement as enf  # noqa: E402
-import tracking as trk  # noqa: E402
+from nav_platform.runtime.validation import enforcement as enf  # noqa: E402
+from nav_platform.runtime.validation import tracking as trk  # noqa: E402
 
 REASON = 'E_TRACK_DEVIATION'
 

@@ -4,7 +4,7 @@ import math
 
 import rospy
 from geometry_msgs.msg import Twist
-import follower
+from nav_platform.adapters import follower
 
 
 class FollowerNode(object):

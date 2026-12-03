@@ -10,7 +10,11 @@
 import unittest
 from pathlib import Path
 
-import real_gate as rg
+import sys
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+from nav_platform.runtime import real_gate as rg
 
 GOOD_ATT = {'xyz': [0.10, 0.0, 0.30], 'measured_at': '2026-11-24', 'measured_by': 'G8-作业单-07'}
 

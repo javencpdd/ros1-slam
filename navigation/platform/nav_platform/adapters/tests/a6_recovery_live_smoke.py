@@ -16,7 +16,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / 'regression'))
-from candidate_consensus import CandidateConsensus  # noqa: E402
+_PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+from nav_platform.adapters.candidate_consensus import CandidateConsensus  # noqa: E402
 from hdl_global_consensus_smoke import read_pcd, RESOLUTIONS  # noqa: E402
 
 SIM = Path(__file__).resolve().parents[5] / 'subprojects/simulation/ws/src/lite3_gazebo_sim'

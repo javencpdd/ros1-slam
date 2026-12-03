@@ -15,7 +15,7 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool, Float64, String
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from common.localization_health import HealthConfig, evaluate as health_evaluate
+from nav_platform.runtime.localization_health import HealthConfig, evaluate as health_evaluate
 try:
     from pose_safety import PoseError, PoseFreshness, finite_vector, normalized_quaternion
 except ModuleNotFoundError:  # 源码树未安装公共包时按仓根定位

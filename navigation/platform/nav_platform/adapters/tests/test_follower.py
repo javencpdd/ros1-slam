@@ -1,6 +1,11 @@
 import math, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import follower
+from pathlib import Path
+import sys
+_PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+from nav_platform.adapters import follower
 
 class FollowerTests(unittest.TestCase):
     def test_forward(self):

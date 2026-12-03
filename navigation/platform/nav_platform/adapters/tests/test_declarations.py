@@ -15,8 +15,9 @@ _PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 测试直跑时定位�
 if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.assembly import composer as comp  # noqa: E402
-import declarations as decl  # noqa: E402
+from nav_platform.adapters import declarations as decl  # noqa: E402
 
+_PKG = HERE.parent if HERE.name == 'adapters' else HERE.parents[1]  # 包根（nav_platform）
 MDIR = HERE.parent / 'registry' / 'data' / 'manifests'
 
 
@@ -70,12 +71,12 @@ class DeclarationTests(unittest.TestCase):
     def test_cli(self):
         import json
         import subprocess
-        result = subprocess.run([sys.executable, '-B', str(HERE / 'declarations.py'),
+        result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/declarations.py'),
                                  'matrix', str(MDIR)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
         verdict = json.loads(result.stdout)
         self.assertEqual(verdict['ok_count'], 4)
-        result = subprocess.run([sys.executable, '-B', str(HERE / 'declarations.py')],
+        result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/declarations.py')],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 9)
 

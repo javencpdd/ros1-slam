@@ -12,7 +12,10 @@ import time
 import rospy
 from std_msgs.msg import String
 
-from consensus_policy import decide, distance
+_SRC = Path(__file__).resolve().parents[2]  # 脚本方式运行时定位正式包；import 时无副作用
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+from nav_platform.adapters.consensus_policy import decide, distance
 
 
 def main(argv=None):

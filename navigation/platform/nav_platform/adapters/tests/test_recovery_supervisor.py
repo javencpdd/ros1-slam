@@ -3,8 +3,11 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from localization_state import LocalizationState
-from recovery_supervisor import RecoverySupervisor, TRACKING, RELOCALIZING, RECOVERING, FAILED
+_PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+from nav_platform.adapters.localization_state import LocalizationState
+from nav_platform.adapters.recovery_supervisor import RecoverySupervisor, TRACKING, RELOCALIZING, RECOVERING, FAILED
 
 
 def healthy(state, start=1.0, stamp=1.0, position=(0, 0, 0), count=3):
