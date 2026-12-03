@@ -110,6 +110,27 @@ def assembly_failed(assembly, result):
     return bool(dead)
 
 
+
+def _port_busy(port):
+    """端口是否已被占用（本地回环探测，只读不改任何东西）。"""
+    import socket
+
+    sock = socket.socket()
+    try:
+        return sock.connect_ex(('127.0.0.1', int(port))) == 0
+    finally:
+        sock.close()
+
+
+def _require_free_ports(port):
+    """运行会话自建域前先确认端口空闲：两套实例并存会让 gzserver 直接 bind 失败，
+    表现为 spawn 服务永远不出现、90s 后超时，看不出真因。"""
+    for label, value in (("ROS master", port), ("Gazebo master", port + 1)):
+        if _port_busy(value):
+            raise config.FrameworkError(
+                'E_EXEC_PORT_BUSY',
+                '%s port %d already in use: another simulation instance is running' % (label, value))
+
 def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             interactive=False, rviz=False, real=False, trace_path=None):
     prepared = prepare_execution(app_path, real=real, with_gazebo=with_gazebo)
@@ -148,6 +169,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                           PYTHONDONTWRITEBYTECODE='1')
         Path(ros_home).mkdir(exist_ok=True)
         Path(ros_logs).mkdir(exist_ok=True)
+        _require_free_ports(port)
         master = subprocess.Popen(['roscore', '-p', str(port)], start_new_session=True,
                                   stdout=open(log_paths['master'], 'ab'),
                                   stderr=subprocess.STDOUT, env=dict(os.environ))
@@ -204,7 +226,10 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 ['roslaunch'] + launch_args,
                 start_new_session=True, stdout=open(log_paths['gazebo'], 'ab'),
                 stderr=subprocess.STDOUT, env=dict(os.environ))
-            rospy.wait_for_service('/gazebo/spawn_sdf_model', timeout=30.)
+            # 30s 对纯 CPU 软渲染的世界加载太紧：实测 gzserver 起世界到 gazebo_ros
+            # 服务全注册要 25-40s，到点就判失败会把正常启动误杀。给足余量。
+            rospy.wait_for_service('/gazebo/spawn_sdf_model',
+                                   timeout=float(os.environ.get('NAV_SPAWN_WAIT_S', '90')))
         assembly = runtime.Assembly(plan, catalog, ready_timeout=45.,
                                     run_timeout=timeout_s + 40.)
         assembly.start()
