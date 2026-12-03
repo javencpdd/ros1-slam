@@ -29,7 +29,7 @@ from nav_platform.orchestration import mission  # noqa: E402
 from nav_platform.assembly import safety  # noqa: E402
 
 
-from app_runner_prepare import _prepare_app, resolve_sim_launch, prepare_execution
+from app_runner_prepare import _prepare_app, dry_run, resolve_sim_launch, prepare_execution
 
 
 def _mission_token(value):
