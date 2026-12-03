@@ -28,7 +28,7 @@
 //      promotion);
 //   4. anti-control: every single-fact flip away from the one STOP_LEG cell
 //      must fall back, and the seq value must not change the verdict.
-#include "lite3_bt/cancel_origin.hpp"
+#include "nav_bt/cancel_origin.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -51,10 +51,10 @@ void check(bool cond, const char* what)
   }
 }
 
-lite3_bt::OriginFacts frame_facts(bool self_issued, bool live, bool accounted,
+nav_bt::OriginFacts frame_facts(bool self_issued, bool live, bool accounted,
                                   bool latched = false)
 {
-  lite3_bt::OriginFacts f;
+  nav_bt::OriginFacts f;
   f.self_issued = self_issued;
   f.leg_live = live;
   f.already_accounted = accounted;
@@ -62,10 +62,10 @@ lite3_bt::OriginFacts frame_facts(bool self_issued, bool live, bool accounted,
   return f;
 }
 
-lite3_bt::OriginAckFacts ack_facts(bool confirmed, bool self_issued, bool accounted,
+nav_bt::OriginAckFacts ack_facts(bool confirmed, bool self_issued, bool accounted,
                                    bool corroborated, bool live, bool latched = false)
 {
-  lite3_bt::OriginAckFacts f;
+  nav_bt::OriginAckFacts f;
   f.confirmed = confirmed;
   f.self_issued = self_issued;
   f.already_recorded = accounted;
@@ -75,24 +75,24 @@ lite3_bt::OriginAckFacts ack_facts(bool confirmed, bool self_issued, bool accoun
   return f;
 }
 
-bool stop(const lite3_bt::OriginFacts& f)
+bool stop(const nav_bt::OriginFacts& f)
 {
-  return lite3_bt::judge_origin_frame(f) == lite3_bt::OriginSignal::STOP_LEG;
+  return nav_bt::judge_origin_frame(f) == nav_bt::OriginSignal::STOP_LEG;
 }
 
-bool stop(const lite3_bt::OriginAckFacts& f)
+bool stop(const nav_bt::OriginAckFacts& f)
 {
-  return lite3_bt::judge_origin_ack(f) == lite3_bt::OriginSignal::STOP_LEG;
+  return nav_bt::judge_origin_ack(f) == nav_bt::OriginSignal::STOP_LEG;
 }
 
-bool remember(const lite3_bt::OriginFacts& f)
+bool remember(const nav_bt::OriginFacts& f)
 {
-  return lite3_bt::judge_origin_frame(f) == lite3_bt::OriginSignal::REMEMBER;
+  return nav_bt::judge_origin_frame(f) == nav_bt::OriginSignal::REMEMBER;
 }
 
-bool remember(const lite3_bt::OriginAckFacts& f)
+bool remember(const nav_bt::OriginAckFacts& f)
 {
-  return lite3_bt::judge_origin_ack(f) == lite3_bt::OriginSignal::REMEMBER;
+  return nav_bt::judge_origin_ack(f) == nav_bt::OriginSignal::REMEMBER;
 }
 }  // namespace
 
@@ -202,32 +202,32 @@ int main()
 
   // ---- 6. 外来取消序号：只认 `cancel_seq`（R2-04 二轮 L1 整改后的契约）。
   std::uint64_t seq = 0;
-  check(lite3_bt::parse_status_cancel_seq("{\"ok\": false, \"points\": 0, "
+  check(nav_bt::parse_status_cancel_seq("{\"ok\": false, \"points\": 0, "
                                          "\"reason\": \"E_PLAN_BACKEND_CANCEL\", "
                                          "\"cancel_seq\": 900000001}",
                                          &seq) &&
             seq == 900000001ULL,
         "cancel_seq is extracted");
   seq = 0;
-  check(lite3_bt::parse_status_cancel_seq("{\"cancel_seq\":42,\"ok\":false}", &seq) &&
+  check(nav_bt::parse_status_cancel_seq("{\"cancel_seq\":42,\"ok\":false}", &seq) &&
             seq == 42ULL,
         "compact json without spaces is extracted");
   seq = 7;
-  check(!lite3_bt::parse_status_cancel_seq("{\"ok\": false, \"points\": 0}", &seq),
+  check(!nav_bt::parse_status_cancel_seq("{\"ok\": false, \"points\": 0}", &seq),
         "missing cancel_seq is rejected, not read as zero");
   // ★裸 seq 不再被当成外来取消★：另一路状态帧带 seq 很常见，误判会把活腿停掉。
   seq = 7;
-  check(!lite3_bt::parse_status_cancel_seq(
+  check(!nav_bt::parse_status_cancel_seq(
             "{\"ok\": false, \"points\": 0, \"reason\": \"E_FAR_CANCEL_RECEIVED\", \"seq\": 900000001}",
             &seq),
         "bare seq is NOT read as a foreign cancel");
   seq = 7;
-  check(!lite3_bt::parse_status_cancel_seq("{\"cancel_seq\": \"900000001\"}", &seq),
+  check(!nav_bt::parse_status_cancel_seq("{\"cancel_seq\": \"900000001\"}", &seq),
         "quoted cancel_seq is rejected (only bare integers are a protocol)");
   seq = 7;
-  check(!lite3_bt::parse_status_cancel_seq("{\"cancel_seq\":}", &seq),
+  check(!nav_bt::parse_status_cancel_seq("{\"cancel_seq\":}", &seq),
         "empty cancel_seq value is rejected");
-  check(!lite3_bt::parse_status_cancel_seq("{\"cancel_seq\":1}", 0),
+  check(!nav_bt::parse_status_cancel_seq("{\"cancel_seq\":1}", 0),
         "null out-parameter is rejected");
 
   std::printf("%s (%d failures)\n", failures ? "FAILED" : "ALL PASS", failures);

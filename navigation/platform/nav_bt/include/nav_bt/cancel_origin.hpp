@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string>
 
-namespace lite3_bt
+namespace nav_bt
 {
 // 取消信号的来路判定（2026-11-22 T-20261122-04 第二施工段）。
 //
@@ -104,6 +104,6 @@ inline bool parse_status_cancel_seq(const std::string& text, std::uint64_t* seq)
   *seq = value;
   return true;
 }
-}  // namespace lite3_bt
+}  // namespace nav_bt
 
 #endif  // LITE3_BT_CANCEL_ORIGIN_HPP

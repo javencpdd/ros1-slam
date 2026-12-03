@@ -4,7 +4,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[5]
-BT = ROOT / 'ws/src/90_platform/lite3_bt'
+BT = ROOT / 'navigation/platform/nav_bt'
 NAV = ROOT / 'ws/src/40_navigation/lite3_navigation'
 BRINGUP = ROOT / 'ws/src/70_bringup/lite3_bringup/launch'
 

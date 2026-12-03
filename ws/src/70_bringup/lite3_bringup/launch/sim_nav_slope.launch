@@ -103,7 +103,7 @@
 
   <!-- 9) 编排层：Nav2 式 BT + goal gate。 -->
   <group if="$(arg enable_bt)">
-    <include file="$(find lite3_bt)/launch/bt_console.launch">
+    <include file="$(find nav_bt)/launch/bt_console.launch">
       <arg name="profile" value="$(arg bt_profile)"/>
       <arg name="zmq_pub_port" value="$(arg zmq_pub_port)"/>
       <arg name="zmq_sub_port" value="$(arg zmq_sub_port)"/>

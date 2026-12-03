@@ -14,7 +14,7 @@
 #include <deque>
 #include <string>
 
-namespace lite3_bt
+namespace nav_bt
 {
 
 template <typename T>
@@ -152,6 +152,6 @@ inline bool parse_path_status(const std::string& text, bool* ok, int* points,
   return true;
 }
 
-}  // namespace lite3_bt
+}  // namespace nav_bt
 
 #endif  // LITE3_BT_GOAL_QUEUE_HPP

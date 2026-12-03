@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.0.2)
-project(lite3_bt)
+project(nav_bt)
 
 find_package(catkin REQUIRED COMPONENTS roscpp geometry_msgs nav_msgs std_msgs)
 # Prefer the in-image prefix (docker/Dockerfile "btcpp" stage).  The mounted
@@ -43,12 +43,12 @@ catkin_install_python(PROGRAMS scripts/goal_gate.py scripts/bt_stage_marker.py s
 install(FILES scripts/goal_gate_policy.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 
-# The devel space executes the relay wrapper from devel/lib/lite3_bt and puts
+# The devel space executes the relay wrapper from devel/lib/nav_bt and puts
 # that directory on sys.path, but plain install(FILES) only lands at
 # `make install` -- so a fresh catkin_make left the wrapper without its module
 # and goal_gate died with ModuleNotFoundError (hit on 2026-11-11 and again on
 # 2026-11-12).  Keep the devel copy in sync on every build.
-add_custom_target(lite3_bt_devel_policy ALL
+add_custom_target(nav_bt_devel_policy ALL
   COMMAND ${CMAKE_COMMAND} -E make_directory
           ${CATKIN_DEVEL_PREFIX}/${CATKIN_PACKAGE_BIN_DESTINATION}
   COMMAND ${CMAKE_COMMAND} -E copy_if_different

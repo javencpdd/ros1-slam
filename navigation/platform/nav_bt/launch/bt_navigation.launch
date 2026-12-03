@@ -3,9 +3,9 @@
   <arg name="profile" default="demo"/>
   <arg name="zmq_pub_port" default="5555"/>
   <arg name="zmq_sub_port" default="5556"/>
-  <node pkg="lite3_bt" type="bt_console" name="bt_console" output="screen" required="true">
-    <rosparam command="load" file="$(find lite3_bt)/config/bt_console_$(arg profile).yaml"/>
-    <param name="tree_file" value="$(find lite3_bt)/trees/navigate_with_action.xml"/>
+  <node pkg="nav_bt" type="bt_console" name="bt_console" output="screen" required="true">
+    <rosparam command="load" file="$(find nav_bt)/config/bt_console_$(arg profile).yaml"/>
+    <param name="tree_file" value="$(find nav_bt)/trees/navigate_with_action.xml"/>
     <param name="goal_topic" value="$(arg goal_topic)"/>
     <param name="execution_request_topic" value="/v8/navigation/goal"/>
     <param name="execution_status_topic" value="/v8/navigation/status"/>
@@ -20,5 +20,5 @@
     <param name="zmq_pub_port" value="$(arg zmq_pub_port)"/>
     <param name="zmq_sub_port" value="$(arg zmq_sub_port)"/>
   </node>
-  <node pkg="lite3_bt" type="navigation_executor.py" name="bt_navigation_executor" output="screen" required="true"/>
+  <node pkg="nav_bt" type="navigation_executor.py" name="bt_navigation_executor" output="screen" required="true"/>
 </launch>

@@ -1,4 +1,4 @@
-# lite3_bt · ROS1 behavior-tree orchestration
+# nav_bt · ROS1 behavior-tree orchestration
 
 Updated 2026-11-21. BT owns mission order, cancellation and bounded recovery.
 `bt_navigation.launch` replaces the MBF server path with a guarded ROS1
@@ -63,7 +63,7 @@ Use the reproducible bootstrap (host, needs the sim-viz container running):
 
 ```bash
 bash scripts/ops/bootstrap_bt_demo.sh --check
-bash scripts/ops/bootstrap_bt_demo.sh --build   # BT.CPP + lite3_bt
+bash scripts/ops/bootstrap_bt_demo.sh --build   # BT.CPP + nav_bt
 bash scripts/ops/bootstrap_bt_demo.sh --groot2  # optional host Groot2 AppImage
 ```
 
@@ -98,9 +98,9 @@ The default tree is `trees/navigate_with_planner.xml` (Nav2-style orchestration)
 the legacy single-goal tree can be selected with `tree_file:=...`:
 
 ```bash
-roslaunch lite3_bt bt_console.launch
-# legacy: roslaunch lite3_bt bt_console.launch \
-#   tree_file:=/opt/ros1-slam/ws/src/90_platform/lite3_bt/trees/navigate_single_goal.xml
+roslaunch nav_bt bt_console.launch
+# legacy: roslaunch nav_bt bt_console.launch \
+#   tree_file:=/opt/ros1-slam/navigation/platform/nav_bt/trees/navigate_single_goal.xml
 ```
 
 Topics:
@@ -227,7 +227,7 @@ timeout still applies so a silent executor cannot hang the tree forever.
 To hand arrival ownership to an executor:
 
 ```bash
-roslaunch lite3_bt bt_console.launch \
+roslaunch nav_bt bt_console.launch \
   planner_result_topic:=/v8/planner/goal_result
 ```
 
@@ -239,7 +239,7 @@ BOUNDARY — integration of the **hand-off contract**, not of the planner:
 - No downstream executor in this repo publishes the ack topic yet.  With the
   parameter empty (default) pose-based arrival keeps the demo from deadlocking.
 - The pure queue / ack / path-status helpers live in
-  `include/lite3_bt/goal_queue.hpp` and are compiled and exercised by
+  `include/nav_bt/goal_queue.hpp` and are compiled and exercised by
   `test/test_goal_queue.cpp` on a plain host.
 - `navigate_single_goal.xml` still loads: `SendGoal` is registered as an alias
   of `FollowPath`.  It skips the path-request / dwell / recovery stages.

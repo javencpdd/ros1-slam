@@ -79,7 +79,7 @@ def bt_cancel_scopes():
     """
     import os
     import re
-    path = Path(__file__).resolve().parents[4] / 'ws/src/90_platform/lite3_bt/include/lite3_bt/bt_policy.hpp'
+    path = Path(__file__).resolve().parents[4] / 'navigation/platform/nav_bt/include/nav_bt/bt_policy.hpp'
     if not os.path.exists(path):
         return None
     with open(path, encoding='utf-8') as stream:

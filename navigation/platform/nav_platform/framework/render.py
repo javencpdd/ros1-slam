@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]      # …/framework→nav_platf
 def _pkg_rel(value):
     """把「仓库相对、且落在某个 catkin 包内」的资产路径改写成 $(find pkg)/子路径。
 
-    背景（2026-11-23）：graph 里的 `tree_file: ws/src/.../lite3_bt/trees/x.xml` 是**仓库相对**的，
+    背景（2026-11-23）：graph 里的 `tree_file: ws/src/.../nav_bt/trees/x.xml` 是**仓库相对**的，
     节点以 devel 前缀为 cwd 运行时解析不到；而 `$(find pkg)` 由 roslaunch 解析，两处都成立。
     非路径、绝对路径、找不到对应包的一律原样返回（不猜）。
     """

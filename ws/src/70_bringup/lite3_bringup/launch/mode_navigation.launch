@@ -96,7 +96,7 @@
        BT 是目标所有者：请求路径、等到点、停顿、恢复；不算路径、不写速度。
        action 接线由 bt_navigation 承载；真实物理运行仍按作业单单独授权。 -->
   <group if="$(arg enable_bt)">
-    <include file="$(find lite3_bt)/launch/bt_navigation.launch">
+    <include file="$(find nav_bt)/launch/bt_navigation.launch">
       <arg name="profile" value="$(arg bt_profile)"/>
     </include>
   </group>

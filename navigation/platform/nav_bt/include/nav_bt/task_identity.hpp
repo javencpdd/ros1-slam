@@ -19,9 +19,9 @@
 #include <map>
 #include <string>
 
-#include <lite3_bt/bt_policy.hpp>
+#include <nav_bt/bt_policy.hpp>
 
-namespace lite3_bt
+namespace nav_bt
 {
 
 // 任务参考类型
@@ -485,6 +485,6 @@ private:
   std::string last_request_;
 };
 
-}  // namespace lite3_bt
+}  // namespace nav_bt
 
 #endif  // LITE3_BT_TASK_IDENTITY_HPP

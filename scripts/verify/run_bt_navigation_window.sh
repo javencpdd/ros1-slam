@@ -43,7 +43,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-sha256sum "$ROOT/ws/devel/lib/lite3_bt/bt_console" "$ROOT/ws/src/90_platform/lite3_bt/scripts/navigation_executor.py" > "$OUT/runtime_fingerprints.txt"
+sha256sum "$ROOT/ws/devel/lib/nav_bt/bt_console" "$ROOT/navigation/platform/nav_bt/scripts/navigation_executor.py" > "$OUT/runtime_fingerprints.txt"
 roslaunch lite3_bringup mode_sim_teb.launch $LAUNCH_ARGS > "$OUT/launch.log" 2>&1 &
 LAUNCH_PID=$!
 python3 - <<'PY'

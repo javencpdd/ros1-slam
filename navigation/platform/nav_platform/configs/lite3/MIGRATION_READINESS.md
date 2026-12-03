@@ -24,8 +24,8 @@
   ★2026-11-25 更正（原文保留）★：原文写"需把 `/home/ros1-slam/ws/src` 修为指向 `/opt/ros1-slam/ws/src`
   的符号链接（有删实目录风险）"——**这句已过时**：实测 `/home/ros1-slam/ws` 早在 2026-11-18 就已是
   指向 `/opt/ros1-slam/ws` 的符号链接，不存在删实目录的风险，也不需要再改。
-  真正卡点换成了另一层：`rospack find lite3_bt` 无论从 `/home` 还是从 `/opt` 视角 source，都返回
-  `/opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_bt`（devel/setup 记的是实路径，别名不参与解析），
+  真正卡点换成了另一层：`rospack find nav_bt` 无论从 `/home` 还是从 `/opt` 视角 source，都返回
+  `/opt/ros1-slam/ws/.profiles/x86_sim/src/nav_bt`（devel/setup 记的是实路径，别名不参与解析），
   所以 item[4] 的字面要求在容器里靠改文件系统无法满足；且该返回值是 **x86_sim profile** 的源码视图，
   正式窗应走 lite3 profile。⇒ 处置：**不改 item[4] 判据、不改历史裁决**，留待 G8 真机窗口在
   真机镜像里以 `/home` 视角构建后再验（见 `note/04` 对应批段）。
@@ -62,7 +62,7 @@ cd ../verify && python3 -m unittest test_port_conformance
 
 证据链（全部离线可复跑，不涉真机）：
 
-1. `lite3_bt` 的 `FollowPath` 是 **`BT::SyncActionNode`**（`bt_console.cpp:472`），`tick` 里
+1. `nav_bt` 的 `FollowPath` 是 **`BT::SyncActionNode`**（`bt_console.cpp:472`），`tick` 里
    `goal_pub.publish(goal)` **只发一次**（`:522`），随后返回 SUCCESS，序列进入 `wait_arrival`。
 2. 真机局部执行 `v8.fw.local_native_raw` 的输入口只有 `goal`，**没有 `path`**
    （`framework/fixtures/manifests/manifest_local_native_raw.json`），与仿真同源，
@@ -92,7 +92,7 @@ cd ../verify && python3 -m unittest test_port_conformance
 - `cli.py check .../graph_3d_lite3_bt.yaml` 今日仍 `ok: true`，digest **`e09e2b2e…`**。
   §1 引的 `c3ad3d01…` 是旧值，图已变更过，引用时以现跑为准。
 - lite3 构建闭包（`scripts/build/target_workspace.py plan --target lite3`）今日 **27 包**：
-  含 `v8_algorithm`／`nav_platform`／`v8_grid`／`lite3_bt`／`lite3_slam`／`faster_lio`／
+  含 `v8_algorithm`／`nav_platform`／`v8_grid`／`nav_bt`／`lite3_slam`／`faster_lio`／
   `hdl_localization`／`hdl_global_localization`／`lite3_navigation`／`lite3_safety`／
   `lite3_supervisor`／`lite3_scan`／`lite3_drivers`／`lite3_bringup`／`v8_ndt_odom`／
   `message_transformer`／`livox_ros_driver2`／`pipeline` 及 3rd 件。

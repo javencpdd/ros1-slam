@@ -1,11 +1,11 @@
 // Host-only tests for the task identity envelope and admission ledger (R2-04 S1).
-#include <lite3_bt/task_identity.hpp>
+#include <nav_bt/task_identity.hpp>
 
 #include <cassert>
 #include <cstdio>
 #include <string>
 
-using namespace lite3_bt;
+using namespace nav_bt;
 
 namespace
 {

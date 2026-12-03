@@ -51,7 +51,7 @@
   </node>
 
   <!-- 2) BT：RequestPath 直发 SCAN goal；到达权交给 /v8/bt/arrived。 -->
-  <include file="$(find lite3_bt)/launch/bt_console.launch">
+  <include file="$(find nav_bt)/launch/bt_console.launch">
     <arg name="profile" value="$(arg bt_profile)"/>
     <arg name="planner_goal_topic" value="$(arg scan_goal_topic)"/>
     <arg name="path_status_topic" value="$(arg path_status_topic)"/>
@@ -63,7 +63,7 @@
   </include>
 
   <!-- 3) 编排阶段 3D 文本标记（Foxglove/RViz 只读）：/v8/bt/stage_markers。 -->
-  <node pkg="lite3_bt" type="bt_stage_marker.py" name="bt_stage_marker" output="screen">
+  <node pkg="nav_bt" type="bt_stage_marker.py" name="bt_stage_marker" output="screen">
     <param name="status_topic" value="/v8/bt/status"/>
     <param name="pose_topic" value="$(arg pose_out_topic)"/>
     <param name="marker_topic" value="/v8/bt/stage_markers"/>

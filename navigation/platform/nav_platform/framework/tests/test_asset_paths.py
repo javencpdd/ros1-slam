@@ -1,6 +1,6 @@
 """资产路径的两条回归：graph 的 tree_file（F2）与 app 的 simulation_declaration（F3）。
 
-F2 背景：graph 里 `tree_file: ws/src/.../lite3_bt/trees/x.xml` 是**仓库相对**路径；节点以 devel 前缀
+F2 背景：graph 里 `tree_file: ws/src/.../nav_bt/trees/x.xml` 是**仓库相对**路径；节点以 devel 前缀
 为 cwd 运行时解析不到，BT 起不来。修法是把「落在 catkin 包内的仓库相对路径」在渲染时改写成
 `$(find pkg)/…`（roslaunch 解析），不改 graph、不写死绝对路径。
 
@@ -23,7 +23,7 @@ import app_config                              # noqa: E402
 from app_runner_prepare import resolve_sim_launch   # noqa: E402
 import config                                  # noqa: E402
 
-TREE = '$(find lite3_bt)/trees/navigate_with_planner.xml'
+TREE = '$(find nav_bt)/trees/navigate_with_planner.xml'
 GRAPHS = [
     V8P / 'configs/lite3/graph_3d_lite3_bt.yaml',
     V8P / 'configs/lite3/graph_3d_lite3_far.yaml',
@@ -35,7 +35,7 @@ GRAPHS = [
 class TreeFilePathTest(unittest.TestCase):
 
     def test_repo_relative_asset_becomes_find_macro(self):
-        got = render_mod._pkg_rel('ws/src/90_platform/lite3_bt/trees/navigate_with_planner.xml')
+        got = render_mod._pkg_rel('navigation/platform/nav_bt/trees/navigate_with_planner.xml')
         self.assertEqual(TREE, got)
 
     def test_non_asset_values_are_left_alone(self):
@@ -56,7 +56,7 @@ class TreeFilePathTest(unittest.TestCase):
             launch = render_mod.render_launch(graph, catalog, report)
             self.assertIn('name="tree_file" value="%s"' % TREE.replace('"', '&quot;'),
                           launch, '%s 的 tree_file 未改写成 $(find …)' % path.name)
-            self.assertNotIn('value="ws/src/90_platform/lite3_bt/trees/', launch,
+            self.assertNotIn('value="navigation/platform/nav_bt/trees/', launch,
                              '%s 仍保留仓库相对路径' % path.name)
 
 

@@ -309,7 +309,7 @@ class BtHandshakeTests(unittest.TestCase):
         判据改为两条：①判定函数只看装配声明的集合；②默认集合仍覆盖 FAR 的 transient 码
         （默认值可被 `~transient_plan_reasons` 覆盖，但不得缺失，否则旧装配会误判为终态）。
         """
-        source = HERE.parents[4] / 'ws/src/90_platform/lite3_bt/src/bt_console.cpp'
+        source = HERE.parents[4] / 'navigation/platform/nav_bt/src/bt_console.cpp'
         if not source.is_file():
             self.skipTest('bt_console.cpp not found: %s' % source)
         body = source.read_text(encoding='utf-8')

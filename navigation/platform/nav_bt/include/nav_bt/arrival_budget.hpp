@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-namespace lite3_bt
+namespace nav_bt
 {
 // Wall-clock budget for WaitArrival.  The tree's timeout stays the floor, so
 // short goals keep the old behaviour; longer paths get budget proportional to
@@ -19,6 +19,6 @@ inline double arrival_budget_s(double base_s, double path_length_m,
   if (!(speed_floor_mps > 0.0) || !(path_length_m > 0.0)) return base_s;
   return std::max(base_s, path_length_m / speed_floor_mps);
 }
-}  // namespace lite3_bt
+}  // namespace nav_bt
 
 #endif  // LITE3_BT_ARRIVAL_BUDGET_HPP

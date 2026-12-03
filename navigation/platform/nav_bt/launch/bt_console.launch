@@ -18,7 +18,7 @@
        config/bt_console_real.yaml to exist; only the .yaml.template is shipped,
        so a real run without a copied+confirmed profile fails closed instead of
        silently using demo topics. -->
-  <arg name="tree_file" default="$(find lite3_bt)/trees/navigate_with_planner.xml"/>
+  <arg name="tree_file" default="$(find nav_bt)/trees/navigate_with_planner.xml"/>
   <arg name="profile" default="demo"/>
   <arg name="request_topic" default="/v8/bt/goal_request"/>
   <arg name="planner_goal_topic" default="/v8/global/goal"/>
@@ -41,10 +41,10 @@
   <arg name="zmq_pub_port" default="5555"/>
   <arg name="zmq_sub_port" default="5556"/>
 
-  <node pkg="lite3_bt" type="bt_console" name="bt_console" output="screen">
+  <node pkg="nav_bt" type="bt_console" name="bt_console" output="screen">
     <!-- Inside <node>, rosparam's default namespace is the node's private one
          (/bt_console); adding ns= would nest it again. -->
-    <rosparam command="load" file="$(find lite3_bt)/config/bt_console_$(arg profile).yaml"/>
+    <rosparam command="load" file="$(find nav_bt)/config/bt_console_$(arg profile).yaml"/>
     <param name="tree_file" value="$(arg tree_file)"/>
     <param name="out_goal_topic" value="$(arg request_topic)"/>
     <param name="planner_goal_topic" value="$(arg planner_goal_topic)"/>
@@ -57,7 +57,7 @@
     <param name="zmq_sub_port" value="$(arg zmq_sub_port)"/>
   </node>
 
-  <node pkg="lite3_bt" type="goal_gate.py" name="v8_goal_gate" output="screen">
+  <node pkg="nav_bt" type="goal_gate.py" name="v8_goal_gate" output="screen">
     <param name="request_topic" value="$(arg request_topic)"/>
     <param name="lease_topic" value="$(arg lease_topic)"/>
     <param name="output_topic" value="/v8/3d/global/goal"/>

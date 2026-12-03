@@ -33,8 +33,8 @@ import rospy
 from std_msgs.msg import String
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-BT_BIN = os.path.join(REPO, 'ws', 'devel', 'lib', 'lite3_bt', 'bt_console')
-TREE = os.path.join(REPO, 'ws', 'src', '90_platform', 'lite3_bt', 'trees',
+BT_BIN = os.path.join(REPO, 'ws', 'devel', 'lib', 'nav_bt', 'bt_console')
+TREE = os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'trees',
                     'navigate_with_planner.xml')
 
 MISSION = '/v8/bt/goal_mission'

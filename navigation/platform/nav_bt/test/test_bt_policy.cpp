@@ -1,11 +1,11 @@
 // Host-only tests for the cancel/recovery/goal-policy wire helpers.
-#include <lite3_bt/bt_policy.hpp>
+#include <nav_bt/bt_policy.hpp>
 
 #include <cassert>
 #include <cstdio>
 #include <string>
 
-using namespace lite3_bt;
+using namespace nav_bt;
 
 int main()
 {

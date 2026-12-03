@@ -8,7 +8,7 @@
 #ifndef LITE3_BT_ARRIVAL_PROGRESS_HPP
 #define LITE3_BT_ARRIVAL_PROGRESS_HPP
 
-namespace lite3_bt
+namespace nav_bt
 {
 
 struct ProgressTracker
@@ -39,6 +39,6 @@ struct ProgressTracker
   }
 };
 
-}  // namespace lite3_bt
+}  // namespace nav_bt
 
 #endif  // LITE3_BT_ARRIVAL_PROGRESS_HPP

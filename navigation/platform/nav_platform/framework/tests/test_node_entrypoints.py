@@ -17,7 +17,7 @@ FRAMEWORK = V8P / 'framework'
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'
 # 本轮只收口**可运行的 support 图**（FAR 依赖缺失，其图保持 INVALID，见证据 §8.4）。
 # FAR 图与其独有的 local_native / path_goal3d 等仍带子目录 type，属同类待办，不在本轮范围。
-# 本轮收口目标＝**可运行的 Gazebo support 图**。lite3_bt 图里另有 4 个组件
+# 本轮收口目标＝**可运行的 Gazebo support 图**。nav_bt 图里另有 4 个组件
 # （ultrasonic_guard / dynamic_obstacles / gait_guard / carrier_lite3）仍写子目录 type，
 # 属同类待办，不属本轮（真机链）范围，见证据 §8.6。
 GRAPHS = [

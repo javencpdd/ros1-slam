@@ -8,12 +8,12 @@
 #include <std_msgs/Bool.h>
 #include <std_msgs/String.h>
 
-#include <lite3_bt/arrival_budget.hpp>
-#include <lite3_bt/arrival_progress.hpp>
-#include <lite3_bt/cancel_origin.hpp>
-#include <lite3_bt/goal_queue.hpp>
-#include <lite3_bt/bt_policy.hpp>
-#include <lite3_bt/task_identity.hpp>
+#include <nav_bt/arrival_budget.hpp>
+#include <nav_bt/arrival_progress.hpp>
+#include <nav_bt/cancel_origin.hpp>
+#include <nav_bt/goal_queue.hpp>
+#include <nav_bt/bt_policy.hpp>
+#include <nav_bt/task_identity.hpp>
 
 #include <boost/property_tree/json_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
@@ -59,19 +59,19 @@ std::string jsonString(const std::string& value)
 struct GoalItem
 {
   geometry_msgs::PoseStamped goal;
-  lite3_bt::GoalPolicy policy;
-  lite3_bt::TaskIdentity identity;   // 任务身份随条目一起排队，出队时不再"猜"属于谁
+  nav_bt::GoalPolicy policy;
+  nav_bt::TaskIdentity identity;   // 任务身份随条目一起排队，出队时不再"猜"属于谁
 };
 
 struct SharedState
 {
   std::mutex mutex;
   // FIFO goals: a fast multi-goal submission must not collapse into one goal.
-  lite3_bt::GoalQueue<GoalItem> pending;
+  nav_bt::GoalQueue<GoalItem> pending;
   geometry_msgs::PoseStamped current_goal;
-  lite3_bt::TaskIdentity current_identity;
-  lite3_bt::GoalPolicy current_policy;
-  lite3_bt::GoalPolicy next_policy;
+  nav_bt::TaskIdentity current_identity;
+  nav_bt::GoalPolicy current_policy;
+  nav_bt::GoalPolicy next_policy;
   geometry_msgs::PoseStamped pose;
   bool has_current = false;
   bool has_pose = false;
@@ -134,7 +134,7 @@ struct SharedState
   // Localization readiness (disabled when the topic is empty).
   // ★任务准入台账（R2-04 S1）★：幂等/单调/版本/有效窗/跨 mission 隔离都在这里判，
   // 判据是纯函数（task_identity.hpp），本节点只负责喂入与记录拒绝码。
-  lite3_bt::TaskLedger ledger;
+  nav_bt::TaskLedger ledger;
   std::string robot_id = "lite3";
   // ★公共 PlanRequest 身份（R3-01 L2-02）★：BT 只搬运公共字段，不猜算法名。
   // 空串＝该权威未提供，原样置空，不伪造成"已绑定"。
@@ -466,7 +466,7 @@ public:
   BT::NodeStatus tick() override
   {
     geometry_msgs::PoseStamped goal;
-    lite3_bt::TaskIdentity admitted;
+    nav_bt::TaskIdentity admitted;
     std::uint64_t goal_seq = 0;
     std::uint64_t generation = 0;
     {
@@ -774,7 +774,7 @@ public:
     // Freeze the budget once per arrival: the planner replans from the moving
     // start, so the remaining path shrinks while we drive and a per-tick
     // recompute would shrink the budget below the elapsed time mid-leg.
-    budget_ = lite3_bt::arrival_budget_s(timeout_, seen ? length : 0.0,
+    budget_ = nav_bt::arrival_budget_s(timeout_, seen ? length : 0.0,
                                          g_state.arrival_speed_floor);
     if (budget_ > timeout_)
     {
@@ -830,7 +830,7 @@ private:
         }
         return BT::NodeStatus::FAILURE;
       }
-      if (lite3_bt::ack_advances(ack_seq, ack_ok, current_seq))
+      if (nav_bt::ack_advances(ack_seq, ack_ok, current_seq))
       {
         {
           std::lock_guard<std::mutex> lock(g_state.mutex);
@@ -906,7 +906,7 @@ private:
   double budget_;
   double progress_timeout_;
   double progress_epsilon_;
-  lite3_bt::ProgressTracker progress_;
+  nav_bt::ProgressTracker progress_;
   std::chrono::steady_clock::time_point start_;
 };
 
@@ -1193,12 +1193,12 @@ public:
         const auto rule = g_state.recovery_rules.find(g_state.failure_reason);
         mode = rule == g_state.recovery_rules.end() ? "abort" : rule->second;
       }
-      decision_ = lite3_bt::decide_recovery(mode, g_state.attempts, budget, "abort");
+      decision_ = nav_bt::decide_recovery(mode, g_state.attempts, budget, "abort");
       goal_ = g_state.current_goal;
       policy_ = g_state.current_policy;
       delay_ = g_state.retry_delay;
       start_ = std::chrono::steady_clock::now();
-      if (decision_.action != lite3_bt::RecoveryAction::RETRY || delay_ <= 0.0)
+      if (decision_.action != nav_bt::RecoveryAction::RETRY || delay_ <= 0.0)
         return applyLocked();
     }
     return BT::NodeStatus::RUNNING;
@@ -1220,7 +1220,7 @@ private:
   {
     if (g_state.cancel_requested) return BT::NodeStatus::FAILURE;
     if (g_state.execution_blocked) return BT::NodeStatus::RUNNING;
-    if (decision_.action == lite3_bt::RecoveryAction::RETRY)
+    if (decision_.action == nav_bt::RecoveryAction::RETRY)
     {
       GoalItem item;
       item.goal = goal_;
@@ -1240,7 +1240,7 @@ private:
       }
     }
     publishStopRequestLocked("bt_recovery", "task", true);   // 本函数已被调用方持锁
-    if (decision_.action == lite3_bt::RecoveryAction::ABORT)
+    if (decision_.action == nav_bt::RecoveryAction::ABORT)
     {
       g_state.pending.clear();
       g_state.ledger.release_mission();
@@ -1260,9 +1260,9 @@ private:
     return BT::NodeStatus::SUCCESS;
   }
 
-  lite3_bt::RecoveryDecision decision_{lite3_bt::RecoveryAction::SKIP, false};
+  nav_bt::RecoveryDecision decision_{nav_bt::RecoveryAction::SKIP, false};
   geometry_msgs::PoseStamped goal_;
-  lite3_bt::GoalPolicy policy_;
+  nav_bt::GoalPolicy policy_;
   double delay_ = 0.0;
   std::chrono::steady_clock::time_point start_;
 };
@@ -1293,16 +1293,16 @@ void goalCallback(const geometry_msgs::PoseStamped::ConstPtr& msg)
   item.identity.session = g_state.execution_session.empty() ? "operator" : g_state.execution_session;
   item.identity.robot_id = g_state.robot_id;
   item.identity.generation = 0;
-  item.identity.reference = lite3_bt::kReferencePose;
+  item.identity.reference = nav_bt::kReferencePose;
   item.identity.revision = 1;
   item.identity.sequence = g_state.operator_request_seq;
-  const lite3_bt::TaskDecision decision =
+  const nav_bt::TaskDecision decision =
       g_state.ledger.admit(item.identity, ros::Time::now().toSec(), g_state.has_current);
   g_state.task_last_request = item.identity.request_id;
   g_state.task_last_mission = item.identity.mission_id;
   g_state.task_last_session = item.identity.session;
   g_state.task_last_sequence = item.identity.sequence;
-  if (decision.verdict == lite3_bt::TaskVerdict::REJECT)
+  if (decision.verdict == nav_bt::TaskVerdict::REJECT)
   {
     g_state.last_event = "task_reject";
     g_state.task_last_code = decision.code;
@@ -1310,14 +1310,14 @@ void goalCallback(const geometry_msgs::PoseStamped::ConstPtr& msg)
     ROS_WARN("[bt] operator goal refused (%s)", decision.code.c_str());
     return;
   }
-  if (decision.verdict == lite3_bt::TaskVerdict::DUPLICATE)
+  if (decision.verdict == nav_bt::TaskVerdict::DUPLICATE)
   {
     g_state.last_event = "task_duplicate";
     g_state.task_duplicates += 1;
     return;
   }
   g_state.task_accepted += 1;
-  g_state.next_policy = lite3_bt::GoalPolicy();
+  g_state.next_policy = nav_bt::GoalPolicy();
   if (!g_state.pending.push(item))
   {
     g_state.last_event = "queue_full";
@@ -1335,7 +1335,7 @@ void pathStatusCallback(const std_msgs::String::ConstPtr& msg)
   bool ok = false;
   int points = 0;
   std::string reason;
-  if (!lite3_bt::parse_path_status(msg->data, &ok, &points, &reason))
+  if (!nav_bt::parse_path_status(msg->data, &ok, &points, &reason))
   {
     ROS_WARN("[bt] malformed /global_path/status ignored");
     return;
@@ -1353,10 +1353,10 @@ void pathStatusCallback(const std_msgs::String::ConstPtr& msg)
   // 表示"这个取消不是我发的"。★这里不认任何后端专属的 reason 字符串★（以前写死
   // `E_FAR_CANCEL_RECEIVED`，等于把 FAR 的私有词表钉进 BT 核心）；reason 只作诊断保留。
   std::uint64_t cancel_seq = 0;
-  if (!ok && lite3_bt::parse_status_cancel_seq(msg->data, &cancel_seq))
+  if (!ok && nav_bt::parse_status_cancel_seq(msg->data, &cancel_seq))
   {
     g_state.backend_cancel_reason = reason;
-    lite3_bt::OriginFacts facts;
+    nav_bt::OriginFacts facts;
     facts.self_issued = g_state.self_issued.count(cancel_seq) > 0;
     facts.leg_live = g_state.has_current;
     facts.already_accounted = g_state.external_cancel_seq == cancel_seq;
@@ -1364,12 +1364,12 @@ void pathStatusCallback(const std_msgs::String::ConstPtr& msg)
     // must not promote again (that produced two "cancel this node did not
     // issue" lines, and hence two origins, for one foreign stop).
     facts.already_latched = g_state.cancel_requested;
-    const lite3_bt::OriginSignal verdict = lite3_bt::judge_origin_frame(facts);
-    if (verdict != lite3_bt::OriginSignal::IGNORE)
+    const nav_bt::OriginSignal verdict = nav_bt::judge_origin_frame(facts);
+    if (verdict != nav_bt::OriginSignal::IGNORE)
     {
       ++g_state.backend_cancel_seen;
       noteForeignSeqLocked(cancel_seq);
-      if (verdict == lite3_bt::OriginSignal::STOP_LEG)
+      if (verdict == nav_bt::OriginSignal::STOP_LEG)
         latchExternalStopLocked("external_backend", cancel_seq);
       else
         dropStaleQueueLocked("external_backend", cancel_seq);
@@ -1400,8 +1400,8 @@ void plannerAckCallback(const std_msgs::String::ConstPtr& msg)
   bool ok = false;
   std::string reason;
   const bool valid = g_state.execution_request_pub
-      ? lite3_bt::parse_execution_ack(msg->data, &seq, &ok, &reason)
-      : lite3_bt::parse_planner_ack(msg->data, &seq, &ok);
+      ? nav_bt::parse_execution_ack(msg->data, &seq, &ok, &reason)
+      : nav_bt::parse_planner_ack(msg->data, &seq, &ok);
   if (!valid)
   {
     ROS_WARN("[bt] malformed planner ack ignored: %s", msg->data.c_str());
@@ -1455,9 +1455,9 @@ void arrivalCallback(const std_msgs::Bool::ConstPtr& msg)
 
 void missionCallback(const std_msgs::String::ConstPtr& msg)
 {
-  lite3_bt::TaskEnvelope envelope;
+  nav_bt::TaskEnvelope envelope;
   std::string error;
-  if (!lite3_bt::parse_task_envelope(msg->data, &envelope, &error))
+  if (!nav_bt::parse_task_envelope(msg->data, &envelope, &error))
   {
     std::lock_guard<std::mutex> lock(g_state.mutex);
     g_state.last_event = "task_reject";
@@ -1481,10 +1481,10 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
   // ★引用类任务暂时一律拒★：本节点还没有 path_ref/support_ref 的解引用器，
   // 收下就只能按 (0,0,0) 下发 —— 那是 fail-open（二轮 L1 实测）。等 R2-05 把
   // 引用解析接到公共接口后再放开，判据与错误码先立好。
-  if (envelope.identity.reference != lite3_bt::kReferencePose)
+  if (envelope.identity.reference != nav_bt::kReferencePose)
   {
     g_state.last_event = "task_reject";
-    g_state.task_last_code = lite3_bt::kErrReferenceUnsupported;
+    g_state.task_last_code = nav_bt::kErrReferenceUnsupported;
     g_state.task_rejected += 1;
     ROS_WARN("[bt] task refused: reference=%s (resolver not wired)",
              envelope.identity.reference.c_str());
@@ -1500,14 +1500,14 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
              envelope.identity.robot_id.c_str(), g_state.robot_id.c_str());
     return;
   }
-  const lite3_bt::TaskDecision decision =
+  const nav_bt::TaskDecision decision =
       g_state.ledger.admit(envelope.identity, ros::Time::now().toSec(), g_state.has_current);
   g_state.task_last_request = envelope.identity.request_id;
   g_state.task_last_mission = envelope.identity.mission_id;
   g_state.task_last_session = envelope.identity.session;
   g_state.task_last_revision = envelope.identity.revision;
   g_state.task_last_sequence = envelope.identity.sequence;
-  if (decision.verdict == lite3_bt::TaskVerdict::REJECT)
+  if (decision.verdict == nav_bt::TaskVerdict::REJECT)
   {
     g_state.last_event = "task_reject";
     g_state.task_last_code = decision.code;
@@ -1519,7 +1519,7 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
              static_cast<unsigned long>(envelope.identity.revision));
     return;
   }
-  if (decision.verdict == lite3_bt::TaskVerdict::DUPLICATE)
+  if (decision.verdict == nav_bt::TaskVerdict::DUPLICATE)
   {
     // ★幂等★：同一 request 再投递不重复入队，返回与首次相同的结论。
     g_state.last_event = "task_duplicate";
@@ -1549,8 +1549,8 @@ void missionCallback(const std_msgs::String::ConstPtr& msg)
 
 void policyCallback(const std_msgs::String::ConstPtr& msg)
 {
-  lite3_bt::GoalPolicy policy;
-  if (!lite3_bt::parse_goal_policy(msg->data, &policy))
+  nav_bt::GoalPolicy policy;
+  if (!nav_bt::parse_goal_policy(msg->data, &policy))
   {
     ROS_WARN("[bt] malformed goal policy ignored: %s", msg->data.c_str());
     return;
@@ -1564,7 +1564,7 @@ void cancelCallback(const std_msgs::String::ConstPtr& msg)
 {
   std::uint64_t seq = 0;
   std::string scope, reason;
-  if (!lite3_bt::parse_cancel(msg->data, &seq, &scope, &reason))
+  if (!nav_bt::parse_cancel(msg->data, &seq, &scope, &reason))
   {
     ROS_WARN("[bt] malformed cancel ignored: %s", msg->data.c_str());
     return;
@@ -1589,13 +1589,13 @@ void cancelAckCallback(const std_msgs::String::ConstPtr& msg)
 {
   std::uint64_t seq = 0;
   std::string outcome;
-  if (!lite3_bt::parse_cancel_ack(msg->data, &seq, &outcome))
+  if (!nav_bt::parse_cancel_ack(msg->data, &seq, &outcome))
   {
     ROS_WARN("[bt] malformed cancel ack ignored: %s", msg->data.c_str());
     return;
   }
   std::lock_guard<std::mutex> lock(g_state.mutex);
-  lite3_bt::OriginAckFacts facts;
+  nav_bt::OriginAckFacts facts;
   facts.confirmed = outcome == "cancelled";
   facts.self_issued = g_state.self_issued.count(seq) > 0;
   facts.already_recorded = g_state.cancel_results.count(seq) > 0;
@@ -1609,7 +1609,7 @@ void cancelAckCallback(const std_msgs::String::ConstPtr& msg)
   // Already cancelling for another reason: this ack is confirmation, not a new
   // stop, and must not overwrite the recorded origin.
   facts.already_latched = g_state.cancel_requested;
-  const lite3_bt::OriginSignal verdict = lite3_bt::judge_origin_ack(facts);
+  const nav_bt::OriginSignal verdict = nav_bt::judge_origin_ack(facts);
 
   g_state.cancel_ack_seen = true;
   g_state.cancel_ack_seq = seq;
@@ -1619,14 +1619,14 @@ void cancelAckCallback(const std_msgs::String::ConstPtr& msg)
   while (g_state.cancel_results.size() > 128)
     g_state.cancel_results.erase(g_state.cancel_results.begin());
 
-  if (verdict == lite3_bt::OriginSignal::REMEMBER && facts.confirmed &&
+  if (verdict == nav_bt::OriginSignal::REMEMBER && facts.confirmed &&
       !facts.self_issued && !facts.corroborated)
   {
     ++g_state.stray_ack_seen;
     ROS_WARN("[bt] ack seq=%lu has no matching cancel frame on the wire; "
              "recorded, not acted on", static_cast<unsigned long>(seq));
   }
-  if (verdict != lite3_bt::OriginSignal::STOP_LEG) return;
+  if (verdict != nav_bt::OriginSignal::STOP_LEG) return;
   latchExternalStopLocked("external_ack", seq);
 }
 
@@ -1640,22 +1640,22 @@ void wireCancelCallback(const std_msgs::String::ConstPtr& msg)
 {
   std::uint64_t seq = 0;
   std::string scope, reason;
-  if (!lite3_bt::parse_cancel(msg->data, &seq, &scope, &reason))
+  if (!nav_bt::parse_cancel(msg->data, &seq, &scope, &reason))
   {
     ROS_WARN("[bt] malformed frame on the cancel wire ignored: %s", msg->data.c_str());
     return;
   }
   std::lock_guard<std::mutex> lock(g_state.mutex);
-  lite3_bt::OriginFacts facts;
+  nav_bt::OriginFacts facts;
   facts.self_issued = g_state.self_issued.count(seq) > 0;
   facts.leg_live = g_state.has_current;
   facts.already_accounted = g_state.external_cancel_seq == seq;
   // Same event, second channel: do not promote twice.
   facts.already_latched = g_state.cancel_requested;
-  const lite3_bt::OriginSignal verdict = lite3_bt::judge_origin_frame(facts);
-  if (verdict == lite3_bt::OriginSignal::IGNORE) return;
+  const nav_bt::OriginSignal verdict = nav_bt::judge_origin_frame(facts);
+  if (verdict == nav_bt::OriginSignal::IGNORE) return;
   noteForeignSeqLocked(seq);
-  if (verdict == lite3_bt::OriginSignal::STOP_LEG)
+  if (verdict == nav_bt::OriginSignal::STOP_LEG)
     latchExternalStopLocked("external_wire", seq);
   else
     dropStaleQueueLocked("external_wire", seq);

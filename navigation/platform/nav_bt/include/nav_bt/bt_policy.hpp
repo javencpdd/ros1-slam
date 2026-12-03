@@ -13,7 +13,7 @@
 #include <cstdlib>
 #include <string>
 
-namespace lite3_bt
+namespace nav_bt
 {
 
 struct GoalPolicy
@@ -229,6 +229,6 @@ inline RecoveryDecision decide_recovery(const std::string& mode, int attempts, i
   return {RecoveryAction::SKIP, false};
 }
 
-}  // namespace lite3_bt
+}  // namespace nav_bt
 
 #endif  // LITE3_BT_BT_POLICY_HPP

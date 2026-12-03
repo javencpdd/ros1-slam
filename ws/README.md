@@ -19,7 +19,7 @@
 | `src/70_bringup/` | 传统 mode 顶层 launch |
 | `src/80_algorithm/` | v8 算法实现：`v8_algorithm`（representation／planner／local_planner／calibration）与 `v8_grid`（栅格化几何基元）；2026-11-21 自平台层迁出 |
 | `src/90_supervisor/` | 心跳监管与 hold，不直接输出速度 |
-| `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `lite3_bt` 编排与 `v8_msgs`、`v8_ndt_odom` 接口；算法实现不在本层 |
+| `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `nav_bt` 编排与 `v8_msgs`、`v8_ndt_odom` 接口；算法实现不在本层 |
 | `src/95_simulation/` | **2026-11-14 迁入 `subprojects/simulation`**：见 [subprojects/simulation](../subprojects/simulation/README.md)（独立 `ws/` 工作区） |
 
 > 子项目：仿真源码在 `subprojects/simulation/`，控制台在 `subprojects/console/`；主仓 `origin` 一次同步全部，两者保留独立 `ws/` 与发布物。
@@ -63,7 +63,7 @@
 | `nav_platform` | [README](../navigation/platform/nav_platform/README.md) |
 | `v8_algorithm` | [包目录](src/80_algorithm/v8_algorithm/)（representation／planner／local_planner／calibration，无独立 README；各子目录有 README） |
 | `v8_grid` | [栅格化基元](src/80_algorithm/v8_grid/v8_grid/indexing.py)（包体在 `v8_grid/v8_grid/`，`tests/test_differential.py` 为差异自测） |
-| `lite3_bt` | [README](src/90_platform/lite3_bt/README.md)（BT 编排、三棵树与 goal gate） |
+| `nav_bt` | [README](navigation/platform/nav_bt/README.md)（BT 编排、三棵树与 goal gate） |
 | `v8_ndt_odom` | [README](src/90_platform/v8_ndt_odom/README.md) |
 | `v8_msgs` | [消息定义与构建入口](src/90_platform/v8_msgs/)（当前没有独立 README） |
 

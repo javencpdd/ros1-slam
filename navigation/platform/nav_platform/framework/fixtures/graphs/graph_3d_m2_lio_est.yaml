@@ -67,7 +67,7 @@ instances:
     component: v8.fw.bt_console
     namespace: /v8/bt
     params:
-      tree_file: ws/src/90_platform/lite3_bt/trees/navigate_with_planner.xml
+      tree_file: navigation/platform/nav_bt/trees/navigate_with_planner.xml
       goal_topic: /v8/bt/goal
       pose_topic: /v8/local/pose
       planner_goal_topic: /v8/3d/global/goal

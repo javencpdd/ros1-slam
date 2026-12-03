@@ -2,7 +2,7 @@
 # Reproducible bootstrap/check for the host-only BehaviorTree/Groot2 demo.
 #
 #   bash scripts/ops/bootstrap_bt_demo.sh --check
-#   bash scripts/ops/bootstrap_bt_demo.sh --build   # build BT.CPP 3.8.8 + lite3_bt in sim-viz
+#   bash scripts/ops/bootstrap_bt_demo.sh --build   # build BT.CPP 3.8.8 + nav_bt in sim-viz
 #   bash scripts/ops/bootstrap_bt_demo.sh --groot2 # fetch/extract Groot2 1.9.0 on the host
 #   bash scripts/ops/bootstrap_bt_demo.sh --all
 #
@@ -22,7 +22,7 @@ GROOT2_SHA='26d040255cb1462c6511954f345ee73280d72c7f88a2f9d13bbaff9902de6c70'
 GROOT2_URL="https://pub-32cef6782a9e411e82222dee82af193e.r2.dev/Groot2-v${GROOT2_VERSION}-x86_64.AppImage"
 GROOT2_DIR="${GROOT2_DIR:-$HOME/.cache/groot2}"
 BT_LIB="$ROOT/opt/btcpp_v3/lib/libbehaviortree_cpp_v3.so"
-BT_BIN_CONTAINER='/opt/ros1-slam/ws/devel/lib/lite3_bt/bt_console'
+BT_BIN_CONTAINER='/opt/ros1-slam/ws/devel/lib/nav_bt/bt_console'
 
 ok() { printf 'PASS  %s\n' "$1"; }
 warn() { printf 'WARN  %s\n' "$1"; }
@@ -82,10 +82,10 @@ build() {
     set -e
     source /opt/ros/noetic/setup.bash
     cd /opt/ros1-slam/ws
-    catkin_make --pkg lite3_bt -DCMAKE_BUILD_TYPE=Release \
+    catkin_make --pkg nav_bt -DCMAKE_BUILD_TYPE=Release \
       -Dbehaviortree_cpp_v3_DIR=/opt/ros1-slam/opt/btcpp_v3/lib/cmake/behaviortree_cpp_v3
   "
-  ok 'lite3_bt built'
+  ok 'nav_bt built'
 }
 
 fetch_groot2() {

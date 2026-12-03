@@ -112,7 +112,7 @@
        arrival_topic 必须在这一层透传：bt_console 的私有参数只能经 bt_console.launch 的 arg 送进去，
        同级的兄弟 group 里写 param 传不到节点（实读 bt_console.cpp:1228-1230 与启动日志那行判定）。 -->
   <group if="$(arg enable_bt)">
-    <include file="$(find lite3_bt)/launch/bt_console.launch">
+    <include file="$(find nav_bt)/launch/bt_console.launch">
       <arg name="profile" value="$(arg bt_profile)"/>
       <arg name="zmq_pub_port" value="$(arg zmq_pub_port)"/>
       <arg name="zmq_sub_port" value="$(arg zmq_sub_port)"/>

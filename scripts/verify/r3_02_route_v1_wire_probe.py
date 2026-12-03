@@ -15,7 +15,7 @@ import xmlrpc.client
 
 ROOT = Path(__file__).resolve().parents[2]
 ALGORITHM = ROOT / 'ws/src/80_algorithm/v8_algorithm'
-BT = ROOT / 'ws/src/90_platform/lite3_bt'
+BT = ROOT / 'navigation/platform/nav_bt'
 PREFIX = '/r302_route_v1'
 MAP = ROOT / 'data/maps/generated/nist_mapped_v1.json'
 PROFILE = ROOT / 'navigation/platform/nav_platform/framework/fixtures/robot_test_b.json'

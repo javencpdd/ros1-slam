@@ -167,11 +167,11 @@ SUITES: Tuple[Suite, ...] = (
           _NAV_PY),
     # navigation
     Suite('navigation.contract', 'navigation',
-          'ws/src/90_platform/lite3_bt/test',
+          'navigation/platform/nav_bt/test',
           _PY + ('test_navigation_contract',),
           ()),
     Suite('navigation.bt_policy', 'navigation',
-          'ws/src/90_platform/lite3_bt/scripts',
+          'navigation/platform/nav_bt/scripts',
           _PY + ('test_goal_gate_policy', 'test_navigation_executor'),
           ()),
     Suite('navigation.app', 'navigation',
