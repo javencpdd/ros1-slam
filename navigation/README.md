@@ -1,6 +1,6 @@
 # Navigation 源码与迁移状态
 
-本目录是 Navigation 业务源码的唯一权威目标。现有公共契约、地图格集几何、机器人能力和轨迹校验已各自提供 Python 分发入口。Platform、Maps、3D 算法、Robots、Safety 与 Verification 的后续实物按[专项 13 的职责分层](../docs/architecture/13_总体架构整合与冻结审查.md#3-唯一目标目录与组件归属)逐片落位。尚未迁出的 ROS 包查 [ws 过渡入口](../ws/README.md)。
+本目录是 Navigation 业务源码的唯一权威目标。现有公共契约、地图格集几何、机器人能力和轨迹校验已各自提供 Python 分发入口。Platform、Maps、3D 算法、Robots、Safety 与 Verification 的后续实物按[专项 13 的职责分层](../note/计划书v9.1/13_总体架构整合与冻结审查.md#3-唯一目标目录与组件归属)逐片落位。尚未迁出的 ROS 包查 [ws 过渡入口](../ws/README.md)。
 
 | 组件 | 职责 |
 |---|---|
@@ -18,4 +18,4 @@ python3 -m pip install ./navigation/interfaces \
 
 轨迹校验直接消费公共地图对象和公共几何。旧 `support_map`、`v8_grid.indexing` 和平台校验入口沿用原 API。Docker 构建的公共包安装段按 [Python 安装清单](../tooling/build/profiles.json)写入 devel 和 install。当前 ROS1 package 和既有装配入口查 [Catkin 工作区](../ws/README.md)。
 
-目录依据 [v9.1 冻结构架](../docs/architecture/13_总体架构整合与冻结审查.md)。
+目录依据 [v9.1 冻结构架](../note/计划书v9.1/13_总体架构整合与冻结审查.md)。

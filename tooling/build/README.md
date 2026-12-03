@@ -1,6 +1,6 @@
 # 目标构建计划与隔离空间
 
-> 最新更新时间：2026-12-03 CST。[工程标准](../../note/架构/工程标准.md) · [构建部署设计](../../docs/architecture/12_构建部署与依赖管理架构.md)。
+> 最新更新时间：2026-12-03 CST。[工程标准](../../note/架构/工程标准.md) · [构建部署设计](../../note/计划书v9.1/12_构建部署与依赖管理架构.md)。
 
 Target Builder 从根 `navigation/` 解析已迁移源码，并为待迁组件读取旧 `ws/src/`。同名 Catkin 包重复出现会终止计划。公共 Python 包从 `profiles.json` 登记的目标源码构建，安装至目标的 devel 和 install 空间。
 
@@ -62,4 +62,4 @@ Docker 镜像构建与容器内重编通过 [build.sh](../../docker/build.sh) / 
 
 镜像 builder/runtime 都包含工具、配置和同路径源码视图；`.dockerignore` 保留两个工具目录、排除 WS 生成物。Compose 使用新的 x86 专属 build/devel/install/profile 卷，旧全量卷保留但不自动挂接，避免新身份文件误认旧产物。`PROFILE=core`、旧 `SLIM=1` 明确拒绝；使用方式和缓存边界见 [Docker 说明](../../docker/README.md)。
 
-Lite3 原生目标与 SDK 验证以对应原生构建及运行证据为准。详见 [正式施工计划](../../docs/architecture/施工计划.md)。
+Lite3 原生目标与 SDK 验证以对应原生构建及运行证据为准。详见 [正式施工计划](../../note/计划书v9.1/施工计划.md)。

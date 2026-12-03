@@ -10,12 +10,14 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = Path('docs/architecture/版本映射.json')
+DESIGN_DIR = Path('note/计划书v9.1')
+MANIFEST = DESIGN_DIR / '版本映射.json'
+DESIGN_INDEX = DESIGN_DIR / '正式设计索引.md'
 SERIES = ['top'] + ['%02d' % n for n in range(1, 14)] + ['plan']
 PHASE_COUNTS = (5, 5, 6, 6, 7, 3)
 BASELINE = 'ROS1-SLAM-v9.1-20261130'
 SOURCE = 'https://app.notion.com/p/'
-QUEUE = Path('note/计划书v9.1/23_v9.1任务队列.md')
+QUEUE = DESIGN_DIR / '23_v9.1任务队列.md'
 LINK = re.compile(r'\[[^\]\n]*\]\(([^()\n]+)\)')
 
 
@@ -88,7 +90,7 @@ def work_rows(plan):
 def queue_index(rows):
     lines = ['| 原工作包 | 全部前置条件（原文） |', '| --- | --- |']
     for number, name, deps, _, _ in rows:
-        lines.append('| [%s %s](../../docs/architecture/施工计划.md#phase-%s) | %s |'
+        lines.append('| [%s %s](施工计划.md#phase-%s) | %s |'
                      % (number, name, number[:2].lower(), deps))
     return '\n'.join(lines)
 
@@ -134,7 +136,7 @@ def verify(root, snapshot):
     indexed_rows = re.findall(r'^\| \[(R[0-5]-\d\d) ', queue, re.M)
     require(indexed_rows == [row[0] for row in rows] and queue_index(rows) in queue,
             '23 号与正式工作包或依赖不一致')
-    directory = (root / MANIFEST.parent / 'README.md').read_text(encoding='utf-8')
+    directory = (root / DESIGN_INDEX).read_text(encoding='utf-8')
     indexed_files = LINK.findall(directory)
     for page in pages:
         require(indexed_files.count(Path(page['path']).name) == 1, '设计索引缺件或重复：' + page['title'])

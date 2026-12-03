@@ -1,6 +1,6 @@
 # navigation/safety —— v9.1 安全核心（R2-02）
 
-目标树位置：`ws/src/navigation/safety`，对应 [05 安全与运行监督架构](../../../../docs/architecture/05_安全与运行监督架构.md) §7 的
+目标树位置：`ws/src/navigation/safety`，对应 [05 安全与运行监督架构](../../../../note/计划书v9.1/05_安全与运行监督架构.md) §7 的
 `safety/{authorization,arbiter,limits,guards,stop,supervisor}`。
 
 ## 结构

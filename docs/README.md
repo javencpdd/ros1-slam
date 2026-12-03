@@ -1,7 +1,7 @@
-# v9.1 正式技术文档
+# 项目技术文档
 
-> 最新更新时间：2026-12-03 CST · `ROS1-SLAM-v9.1-20261130`
+> 最新更新时间：2026-12-03 CST
 
-- [正式设计目录](architecture/README.md) · [施工计划](architecture/施工计划.md) · [Notion 版本映射](architecture/版本映射.json)
-- [v9.1 施工入口](../note/计划书v9.1/README.md) · [源码结构](../note/架构/项目架构与目录.md)
-- [历史架构资料](../archive/architecture/README.md)
+[v9.1 统一施工入口](../note/计划书v9.1/README.md)汇合签发设计、施工计划与实施进度。
+
+[接口与消息契约](contracts/README.md) · [历史架构资料](../archive/architecture/README.md)
