@@ -104,6 +104,17 @@ python3 -B docker/test_build_entrypoints.py
 
 计划返回选中包、外部依赖 `NOT_CHECKED` 及 `cache_conflicts`；不创建视图、删除缓存或启动编译。外部依赖安装不由 wrapper 自动执行，不能把全树 rosdep 安装当作机器人隔离。
 
+生成工作区使用同一 Docker 构建入口。用固定构建环境的 SHA-256 作为 `BUILDER_ENV_SHA256`，在计划和构建时提供相同参数：
+
+```bash
+bash docker/build.sh --plan --workspaces-root "$PWD/workspaces" \
+  --abi linux-amd64-noetic --environment-sha256 "$BUILDER_ENV_SHA256"
+bash docker/build.sh --workspaces-root "$PWD/workspaces" \
+  --abi linux-amd64-noetic --environment-sha256 "$BUILDER_ENV_SHA256"
+```
+
+用计划中 `paths.install` 的绝对路径设置 `NAV_INSTALL_PREFIX`，交给 [容器入口](entrypoint.sh) 加载。入口检查目标、安装完成标记、身份和摘要。旧 Compose 服务沿用过渡卷，切换单个服务时使用该服务已验证的安装空间。仿真源码工作区依旧独立。
+
 在已准备好的仿真容器内，增量构建与受控重建分别执行：
 
 ```bash

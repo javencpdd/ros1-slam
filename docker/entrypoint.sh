@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # ros1-slam 容器入口
-# 职责：装 ROS 环境 → 装 devel → 落网络口径 → exec "$@"；不写源码空间。
+# 职责：装 ROS 环境 → 加载目标安装环境 → 落网络口径 → exec "$@"；不写源码空间。
 # 网络口径由环境变量决定，不写死 IP（原 scripts/env.sh 硬编码 192.168.1.103）
 # =============================================================================
 # ★ 不要用 set -u：ROS 的 setup.bash / catkin devel setup.bash 里有未定义变量引用，
@@ -16,14 +16,49 @@ WS_DIR="${WS_DIR:-${WS_ROOT}/ws}"
 # shellcheck disable=SC1091
 source "/opt/ros/${ROS_DISTRO}/setup.bash"
 
-# ---- 2. devel space（构建视图与顶层 CMake 只由 target helper 维护）----
-# 未编译时不要静默失败：明确提示先编（原 scripts/env.sh 的 devel 守卫精神）
-if [ -f "${WS_DIR}/devel/setup.bash" ]; then
+# ---- 2. 目标安装环境，或过渡 devel ----
+RUNTIME_PREFIX="${NAV_INSTALL_PREFIX:-${WS_DIR}/devel}"
+if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
+    /usr/bin/python3 -B - "$RUNTIME_PREFIX" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+prefix = Path(sys.argv[1])
+
+def read(path):
+    if path.resolve() != path or not path.is_file():
+        raise ValueError(f"invalid installation metadata or output: {path}")
+    return path.read_bytes()
+
+try:
+    profile = prefix.parent
+    identity_data = read(profile / "identity.json")
+    identity = json.loads(identity_data)
+    ready = json.loads(read(profile / "install.ready.json"))
+    if (prefix.name != "install" or str(prefix) != ready["install_prefix"]
+            or str(prefix) != identity["paths"]["install"]
+            or identity["target"] != "x86_sim" or identity["ros_distro"] != "noetic"
+            or identity["generation"]["system"] != "navigation"):
+        raise ValueError("expected an x86_sim Navigation installation")
+    for data, field in ((identity_data, "identity_sha256"),
+                        (read(prefix / "setup.bash"), "setup_sha256")):
+        if hashlib.sha256(data).hexdigest() != ready[field]:
+            raise ValueError(f"installation digest mismatch: {field}")
+    if "python_inventory_sha256" in ready:
+        inventory = read(prefix / "python_packages.sha256")
+        if hashlib.sha256(inventory).hexdigest() != ready["python_inventory_sha256"]:
+            raise ValueError("public Python inventory digest mismatch")
+except (OSError, ValueError, KeyError, TypeError) as exc:
+    raise SystemExit(f"[entrypoint] {exc}")
+PY
+fi
+if [ -f "${RUNTIME_PREFIX}/setup.bash" ]; then
     # shellcheck disable=SC1091
-    source "${WS_DIR}/devel/setup.bash"
-    # R1-04: public pure-Python packages installed by docker/build.sh
-    if [ -d "${WS_DIR}/devel/lib/python3/dist-packages" ]; then
-        export PYTHONPATH="${WS_DIR}/devel/lib/python3/dist-packages${PYTHONPATH:+:${PYTHONPATH}}"
+    source "${RUNTIME_PREFIX}/setup.bash"
+    if [ -d "${RUNTIME_PREFIX}/lib/python3/dist-packages" ]; then
+        export PYTHONPATH="${RUNTIME_PREFIX}/lib/python3/dist-packages${PYTHONPATH:+:${PYTHONPATH}}"
     fi
 else
     echo "[entrypoint] 警告：${WS_DIR}/devel/setup.bash 不存在 —— 尚未编译。"
@@ -38,7 +73,7 @@ fi
 # 路径优先级已在 sim.sh/viz.sh/Dockerfile 改成 sim_ws 优先；这里再做一次「点名删旧件」，
 # 让两件事互为兜底。只删这一枚具名文件，不动 devel 卷里其它产物。
 _LEGACY_PLUGIN="${WS_DIR}/devel/lib/liblivox_laser_simulation.so"
-if [ -f "${_LEGACY_PLUGIN}" ] && [ -f "${WS_ROOT}/sim_ws/devel/lib/liblivox_laser_simulation.so" ]; then
+if [ -z "${NAV_INSTALL_PREFIX:-}" ] && [ -f "${_LEGACY_PLUGIN}" ] && [ -f "${WS_ROOT}/sim_ws/devel/lib/liblivox_laser_simulation.so" ]; then
     # 2026-11-18（M10）：加 || true。容器可能以非 root（HOST_UID）运行，若该产物
     # 属主是 root（历史构建留下的），rm 会失败；set -e 下会把整个 entrypoint 打断，
     # 表现成"容器起来就退出"。删不掉只说明它是旧的 root 产物，不该阻断启动。

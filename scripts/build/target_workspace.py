@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 TARGETS = ("lite3", "m20", "x86_sim")
@@ -27,7 +28,11 @@ class PlanError(ValueError):
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    checksum = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            checksum.update(block)
+    return checksum.hexdigest()
 
 
 def active(element):
@@ -140,15 +145,56 @@ def check_outputs(paths, workspace):
             raise PlanError(f"output is not a directory: {path}")
 
 
-def plan(workspace, target, profiles_path, extra_sources=()):
+def public_packages(config, navigation):
+    declared = config.get("python_packages", {})
+    if not isinstance(declared, dict):
+        raise PlanError("python_packages must map package names to source directories")
+    checked = {}
+    for name, entry in declared.items():
+        if (not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name)
+                or not isinstance(entry, str) or Path(entry).is_absolute()):
+            raise PlanError(f"invalid public package entry: {name}")
+        path = navigation.parent / entry
+        if path.resolve() != path or not within(path, navigation) or not (path / "pyproject.toml").is_file():
+            raise PlanError(f"public package must resolve to one Navigation source: {path}")
+        checked[name] = str(path)
+    return checked
+
+
+def source_fingerprint(sources):
+    """Record actual source bytes and in-package symlinks for an output key."""
+    result = hashlib.sha256()
+    for name, source in sorted(sources.items()):
+        root = Path(source)
+        for path in sorted(root.rglob("*")):
+            relative = path.relative_to(root)
+            if any(part in {".git", "__pycache__"} or part.endswith(".egg-info") for part in relative.parts):
+                continue
+            if path.is_symlink():
+                if not path.exists() or not within(path.resolve(), root):
+                    raise PlanError(f"build-key source link escapes its package: {path}")
+                value = "link:" + os.readlink(path)
+            elif path.is_file() and path.suffix != ".pyc":
+                value = "file:" + digest(path)
+            else:
+                continue
+            result.update(json.dumps([name, relative.as_posix(), value]).encode() + b"\n")
+    return result.hexdigest()
+
+
+def plan(workspace, target, profiles_path, extra_sources=(), *, navigation_source=None,
+         workspaces_root=None, abi=None, environment_sha256=None):
     if target not in TARGETS:
         raise PlanError(f"unknown target: {target}")
     workspace = Path(os.path.abspath(workspace))
-    if workspace.resolve() != workspace or not (workspace / "src").is_dir():
-        raise PlanError(f"workspace must be a real directory with src/: {workspace}")
     source = workspace / "src"
+    navigation = Path(os.path.abspath(navigation_source or workspace.parent / "navigation"))
+    if workspace.resolve() != workspace or not (source.is_dir() or navigation.is_dir()):
+        raise PlanError(f"workspace must resolve to a real source location: {workspace}")
     if source.is_symlink():
         raise PlanError(f"source root must not be a symlink: {source}")
+    if navigation.resolve() != navigation or (navigation.exists() and not navigation.is_dir()):
+        raise PlanError(f"Navigation source must be a real directory: {navigation}")
     try:
         config = json.loads(Path(profiles_path).read_text())
         profile = config["targets"][target]
@@ -161,12 +207,18 @@ def plan(workspace, target, profiles_path, extra_sources=()):
     roots = profile.get("roots")
     if not isinstance(roots, list) or not roots or not all(isinstance(n, str) for n in roots):
         raise PlanError(f"target {target} requires explicit nonempty package roots")
-    packages, ignored = discover(source, config.get("manifest_overrides", {}))
-    for extra in extra_sources:
+    overrides = config.get("manifest_overrides", {})
+    legacy_overrides = {key: value for key, value in overrides.items() if not key.startswith("navigation/")}
+    navigation_overrides = {key[len("navigation/"):]: value for key, value in overrides.items()
+                            if key.startswith("navigation/")}
+    packages, ignored = (discover(source, legacy_overrides)
+                         if source.is_dir() else ({}, set()))
+    roots_to_merge = ([navigation] if navigation.is_dir() else []) + list(extra_sources)
+    for extra in roots_to_merge:
         extra = Path(os.path.abspath(extra))
         if not extra.is_dir():
             raise PlanError(f"extra source is not a directory: {extra}")
-        extra_packages, extra_ignored = discover(extra, {})
+        extra_packages, extra_ignored = discover(extra, navigation_overrides if extra == navigation else {})
         for name, package in extra_packages.items():
             if name in packages:
                 raise PlanError(f"duplicate package {name}: {packages[name]['path']}, {package['path']}")
@@ -211,14 +263,44 @@ def plan(workspace, target, profiles_path, extra_sources=()):
         if name not in packages:
             raise PlanError(f"target root missing/ignored: {name}")
         select(name, [])
+    python_packages = public_packages(config, navigation)
+    output_root = workspace
+    generation = None
     paths = output_paths(workspace, target)
-    check_outputs(paths, workspace)
+    if workspaces_root is not None:
+        if not isinstance(abi, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", abi):
+            raise PlanError("generated workspace layout requires an explicit safe ABI")
+        if not isinstance(environment_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", environment_sha256):
+            raise PlanError("generated workspace layout requires a pinned environment SHA-256")
+        output_root = Path(os.path.abspath(workspaces_root))
+        if output_root.resolve() != output_root or any(within(output_root, root) for root in (source, navigation)):
+            raise PlanError(f"unsafe generated workspace root: {output_root}")
+        sources = {name: package["path"] for name, package in selected.items()}
+        sources.update({f"python/{name}": path for name, path in python_packages.items()})
+        generation = {"system": "navigation", "target": target, "abi": abi,
+                      "profiles_sha256": digest(Path(profiles_path)),
+                      "package_sources_sha256": source_fingerprint(sources),
+                      "builder_sha256": digest(Path(__file__)),
+                      "environment_sha256": environment_sha256,
+                      "python_version": sys.version.split()[0], "ros_distro": "noetic"}
+        build_key = hashlib.sha256(json.dumps(generation, sort_keys=True).encode()).hexdigest()
+        generation["build_key"] = build_key
+        profile_path = output_root / generation["system"] / target / abi / build_key
+        paths = {"profile": profile_path, "source_view": profile_path / "src",
+                 **{name: profile_path / name for name in ("build", "devel", "install")}}
+    check_outputs(paths, output_root)
     result = {"schema_version": 1, "target": target, "ros_distro": "noetic", "ros_version": 1,
               "extra_sources": [str(Path(item).resolve()) for item in extra_sources],
               "workspace": str(workspace), "roots": roots, "packages": sorted(selected.values(), key=lambda p: p["name"]),
               "external_dependencies": sorted(external), "external_dependency_status": "NOT_CHECKED",
               "ignored_packages": sorted(ignored), "paths": {k: str(v) for k, v in paths.items()},
               "profiles_sha256": digest(Path(profiles_path)), "tests_enabled": False}
+    if navigation.is_dir():
+        result["navigation_source"] = str(navigation)
+    if python_packages:
+        result["python_packages"] = python_packages
+    if generation is not None:
+        result.update(output_root=str(output_root), generation=generation)
     result["rosdep_check_command"] = ["rosdep", "check", "--from-paths",
         *[str(paths["source_view"] / p["name"]) for p in result["packages"]],
         "--ignore-src", "--rosdistro", "noetic",
@@ -248,13 +330,15 @@ def plan(workspace, target, profiles_path, extra_sources=()):
 
 
 def identity(result):
-    return {key: result[key] for key in ("schema_version", "target", "ros_distro", "ros_version",
-            "workspace", "extra_sources", "roots", "packages", "paths", "profiles_sha256", "tests_enabled")}
+    fields = ("schema_version", "target", "ros_distro", "ros_version", "workspace",
+              "extra_sources", "roots", "packages", "paths", "profiles_sha256", "tests_enabled",
+              "generation", "output_root")
+    return {key: result[key] for key in fields if key in result}
 
 
 def check_cache(result):
     paths = {key: Path(value) for key, value in result["paths"].items()}
-    check_outputs(paths, Path(result["workspace"]))
+    check_outputs(paths, Path(result.get("output_root", result["workspace"])))
     marker = paths["profile"] / "identity.json"
     if marker.is_symlink():
         raise PlanError(f"symlink profile identity forbidden: {marker}")
@@ -265,8 +349,11 @@ def check_cache(result):
             raise PlanError(f"invalid profile identity: {marker}") from exc
         if previous != identity(result):
             raise PlanError("profile/cache identity mismatch; use a separately reviewed clean target space")
-    elif any(p.exists() and any(p.iterdir()) for p in paths.values()):
-        raise PlanError("unowned existing target output; refusing legacy/full-workspace cache reuse")
+    else:
+        lock_file = paths["profile"] / ".build.lock"
+        if any(p.exists() and any("generation" not in result or entry != lock_file
+                                  for entry in p.iterdir()) for p in paths.values()):
+            raise PlanError("unowned existing target output; refusing legacy/full-workspace cache reuse")
     cache = paths["build"] / "CMakeCache.txt"
     if cache.is_symlink():
         raise PlanError("symlink CMakeCache.txt forbidden")
@@ -330,7 +417,7 @@ def clean_owned(result, mount_check=is_mount_point):
     Mounted outputs are emptied instead of removed; see clear_owned_output().
     """
     paths = {key: Path(value) for key, value in result["paths"].items()}
-    check_outputs(paths, Path(result["workspace"]))
+    check_outputs(paths, Path(result.get("output_root", result["workspace"])))
     marker = paths["profile"] / "identity.json"
     if marker.is_symlink() or not marker.is_file():
         raise PlanError("--clean requires an owned profile identity; migrate legacy outputs explicitly")
@@ -342,11 +429,22 @@ def clean_owned(result, mount_check=is_mount_point):
         if previous.get(key) != identity(result)[key]:
             raise PlanError(f"--clean ownership mismatch: {key}")
     allowed = {"src", "identity.json"}
-    if result["target"] != "x86_sim":
+    if result["target"] != "x86_sim" or "generation" in result:
         allowed |= {"build", "devel", "install"}
+    if "generation" in result:
+        allowed |= {".build.lock", ".catkin_workspace", "install.ready.json"}
     if {p.name for p in paths["profile"].iterdir()} - allowed:
         raise PlanError("--clean refuses unexpected files in the profile directory")
+    generated_markers = []
+    if "generation" in result:
+        generated_markers = [paths["profile"] / name
+                             for name in ("install.ready.json", ".catkin_workspace")]
+        for path in generated_markers:
+            if path.is_symlink() or (path.exists() and not path.is_file()):
+                raise PlanError(f"--clean refuses invalid generated marker: {path}")
     # Every check above runs before the first mutation; a refusal leaves all outputs intact.
+    for path in generated_markers:
+        path.unlink(missing_ok=True)
     cleared = {key: clear_owned_output(paths[key], mount_check)
                for key in ("source_view", "build", "devel", "install")}
     marker.unlink()
@@ -411,11 +509,79 @@ def prepare_view(result, paths):
     (paths["profile"] / "identity.json").write_text(json.dumps(identity(result), indent=2) + "\n")
 
 
+def stage_missing_install_libs(paths, runner):
+    devel, install = paths["devel"] / "lib", paths["install"] / "lib"
+    if not (devel.is_dir() and install.is_dir()):
+        return
+    before = {path for path in install.rglob("*") if path.is_file() and not path.is_symlink()}
+    runner(["cp", "-a", "-n", str(devel) + "/.", str(install)], check=True)
+    staged = sorted(path for path in install.rglob("*")
+                    if path.is_file() and not path.is_symlink() and path not in before)
+    manifest = paths["install"] / "staged_libs.sha256"
+    manifest.write_text("".join(f"{digest(path)}  ./{path.relative_to(install)}\n" for path in staged))
+
+
+def install_public_packages(result, paths, runner):
+    packages = result.get("python_packages", {})
+    if not packages:
+        return
+    with tempfile.TemporaryDirectory(prefix="navigation-public-") as directory:
+        stage = Path(directory)
+        sources = []
+        for name, source in packages.items():
+            destination = stage / name
+            shutil.copytree(source, destination, ignore=shutil.ignore_patterns(
+                ".git", "__pycache__", "*.egg-info", "build"))
+            sources.append(str(destination))
+        built = stage / "packages"
+        pip_command = [sys.executable, "-m", "pip", "--isolated", "install", "--quiet",
+                       "--no-deps", "--no-compile", "--disable-pip-version-check"]
+        if "generation" in result:
+            # The supplied build environment already contains the packaging tools.
+            pip_command.extend(("--no-index", "--no-build-isolation"))
+        runner([*pip_command, "--target", str(built), *sources], check=True)
+        installed = [item for item in sorted(built.rglob("*"))
+                     if item.is_file() and item.suffix != ".pyc"]
+        if not installed:
+            raise PlanError("public packages produced no installable files")
+        inventory = "".join(f"{digest(item)}  {item.relative_to(built)}\n" for item in installed)
+        for label in ("devel", "install"):
+            prefix = paths[label]
+            destination = prefix / "lib/python3/dist-packages"
+            if not within(destination.resolve(), prefix) or destination.resolve() != destination:
+                raise PlanError(f"unsafe public Python install prefix: {destination}")
+            shutil.copytree(built, destination, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            (prefix / "python_packages.sha256").write_text(inventory)
+
+
 def build(result, jobs, runner=subprocess.run, clean=False, install=False):
     require_noetic()
+    if "generation" not in result:
+        return _build(result, jobs, runner, clean, install)
+    import fcntl
+
+    paths = {key: Path(value) for key, value in result["paths"].items()}
+    check_outputs(paths, Path(result["output_root"]))
+    paths["profile"].mkdir(parents=True, exist_ok=True)
+    lock = paths["profile"] / ".build.lock"
+    with os.fdopen(os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+") as handle:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise PlanError(f"target build already active: {paths['profile']}") from exc
+        return _build(result, jobs, runner, clean, install)
+
+
+def _build(result, jobs, runner, clean, install):
     if clean:
         clean_owned(result)
     paths = check_cache(result)
+    ready = paths["profile"] / "install.ready.json"
+    if "generation" in result and (ready.exists() or ready.is_symlink()):
+        if ready.is_symlink() or not ready.is_file():
+            raise PlanError(f"invalid install readiness marker: {ready}")
+        ready.unlink()
     prepare_view(result, paths)
     names = ";".join(p["name"] for p in result["packages"])
     cmake_args = ["-DCMAKE_BUILD_TYPE=Release", "-DROS_EDITION=ROS1", "-DPYTHON_EXECUTABLE=/usr/bin/python3",
@@ -434,13 +600,29 @@ def build(result, jobs, runner=subprocess.run, clean=False, install=False):
             runner(["make", "-j1", *message_targets], cwd=paths["build"], check=True)
         else:
             jobs = 1
-    base = Path(result["workspace"]) if result["target"] == "x86_sim" else paths["profile"]
+    base = (Path(result["workspace"]) if result["target"] == "x86_sim" and "generation" not in result
+            else paths["profile"])
     command = ["catkin_make", "-C", str(base), "--source", str(paths["source_view"]),
                "--build", str(paths["build"]), *cmake_args]
     runner(command + [f"-j{jobs}"], check=True)
     if install:
         # Same cache/args as build; install space is verified by the caller.
         runner(command + ["install", f"-j{jobs}"], check=True)
+        if result["target"] == "x86_sim":
+            stage_missing_install_libs(paths, runner)
+        install_public_packages(result, paths, runner)
+        if "generation" in result:
+            setup = paths["install"] / "setup.bash"
+            if not setup.is_file():
+                raise PlanError(f"missing Catkin installation: {setup}")
+            record = {"identity_sha256": digest(paths["profile"] / "identity.json"),
+                      "install_prefix": str(paths["install"]), "setup_sha256": digest(setup)}
+            inventory = paths["install"] / "python_packages.sha256"
+            if inventory.is_file():
+                record["python_inventory_sha256"] = digest(inventory)
+            with ready.open("x") as stream:
+                json.dump(record, stream, indent=2)
+                stream.write("\n")
     return command
 
 
@@ -452,6 +634,11 @@ def main(argv=None):
     parser.add_argument("--workspace", type=Path, default=repo / "ws")
     parser.add_argument("--profiles", type=Path, default=repo / "tooling/build/profiles.json")
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--workspaces-root", type=Path,
+                        help="generate under system/target/ABI/build-key at this root")
+    parser.add_argument("--abi", help="explicit target ABI for a generated workspace")
+    parser.add_argument("--environment-sha256",
+                        help="SHA-256 of the pinned builder image or environment lock")
     parser.add_argument("--clean", action="store_true", help="build only: clean fixed outputs owned by this target")
     parser.add_argument("--install", action="store_true", help="build only: also run catkin_make install with the same cache/args")
     parser.add_argument("--extra-source", action="append", default=[],
@@ -469,7 +656,13 @@ def main(argv=None):
             default_extra = repo / "subprojects" / "simulation" / "ws" / "src"
             if default_extra.is_dir():
                 extra.append(str(default_extra))
-        result = plan(args.workspace, args.target, args.profiles, extra)
+        layout_inputs = (args.workspaces_root, args.abi, args.environment_sha256)
+        if any(layout_inputs) and not all(layout_inputs):
+            raise PlanError("--workspaces-root, --abi and --environment-sha256 must be supplied together")
+        result = plan(args.workspace, args.target, args.profiles, extra,
+                      navigation_source=repo / "navigation",
+                      workspaces_root=args.workspaces_root, abi=args.abi,
+                      environment_sha256=args.environment_sha256)
         if args.action == "build":
             build(result, args.jobs, clean=args.clean, install=args.install)
         else:

@@ -36,9 +36,9 @@ class TargetWorkspaceTests(unittest.TestCase):
         (directory / filename).write_text(f'<package format="3"><name>{name}</name><version>0.1.0</version>{dependencies}</package>')
         return directory
 
-    def plan(self, target="lite3"):
+    def plan(self, target="lite3", **layout):
         self.profiles.write_text(json.dumps(self.config))
-        return tw.plan(self.ws, target, self.profiles)
+        return tw.plan(self.ws, target, self.profiles, **layout)
 
     def build(self, result, runner=None):
         runner = runner or mock.Mock(return_value=subprocess.CompletedProcess([], 0, stdout=""))
@@ -52,6 +52,82 @@ class TargetWorkspaceTests(unittest.TestCase):
         self.assertEqual([p["name"] for p in result["packages"]], ["app", "core"])
         self.assertEqual(result["external_dependencies"], ["rospy"])
         self.assertEqual(result["external_dependency_status"], "NOT_CHECKED")
+        self.assertFalse((self.ws / ".profiles").exists())
+
+    def test_moved_package_is_resolved_with_no_legacy_duplicate(self):
+        destination = self.root / "navigation/platform/core"
+        destination.parent.mkdir(parents=True)
+        (self.ws / "src/core").rename(destination)
+        result = self.plan()
+        self.assertEqual(result["packages"][1]["path"], str(destination))
+        self.assertEqual([p["name"] for p in result["packages"]], ["app", "core"])
+        self.pkg("core")
+        with self.assertRaisesRegex(tw.PlanError, "duplicate package core"):
+            self.plan()
+
+    def test_all_navigation_source_can_resolve_without_a_legacy_ws(self):
+        navigation = self.root / "navigation"
+        (self.ws / "src").rename(navigation)
+        self.ws.rmdir()
+        result = self.plan()
+        self.assertEqual([p["name"] for p in result["packages"]], ["app", "core"])
+        self.assertFalse(self.ws.exists())
+
+    def test_generated_profile_keys_change_with_source_abi_and_environment(self):
+        workspace_root = self.root / "workspaces"
+        layout = {"workspaces_root": workspace_root, "abi": "linux-amd64-noetic",
+                  "environment_sha256": "1" * 64}
+        result = self.plan("x86_sim", **layout)
+        key = result["generation"]["build_key"]
+        profile = workspace_root / "navigation/x86_sim/linux-amd64-noetic" / key
+        self.assertEqual(result["paths"]["profile"], str(profile))
+        self.assertEqual(result, self.plan("x86_sim", **layout))
+        (self.ws / "src/core/resource.txt").write_text("changed bytes")
+        next_key = self.plan("x86_sim", **layout)["generation"]["build_key"]
+        self.assertNotEqual(key, next_key)
+        for change in ({"abi": "linux-arm64-noetic"}, {"environment_sha256": "2" * 64}):
+            self.assertNotEqual(next_key, self.plan("x86_sim", **{**layout, **change})["generation"]["build_key"])
+        with self.assertRaisesRegex(tw.PlanError, "unsafe generated workspace"):
+            self.plan("x86_sim", **{**layout, "workspaces_root": self.ws / "src/workspaces"})
+        self.assertFalse(workspace_root.exists())
+
+    def test_public_package_must_be_declared_in_navigation(self):
+        source = self.root / "navigation/interfaces"
+        source.mkdir(parents=True)
+        (source / "pyproject.toml").touch()
+        self.config["python_packages"] = {"navigation_interfaces": "navigation/interfaces"}
+        self.assertEqual(self.plan()["python_packages"], {"navigation_interfaces": str(source)})
+        self.config["python_packages"]["navigation_interfaces"] = "ws/src/core"
+        with self.assertRaisesRegex(tw.PlanError, "public package must resolve"):
+            self.plan()
+
+    @unittest.skipUnless(os.name == "posix", "generated Catkin build locks use Linux flock")
+    def test_generated_clean_preserves_other_keys_and_failed_install_is_not_ready(self):
+        layout = {"workspaces_root": self.root / "workspaces", "abi": "test",
+                  "environment_sha256": "1" * 64}
+        result = self.plan("x86_sim", **layout)
+        profile = Path(result["paths"]["profile"])
+        prefix = Path(result["paths"]["install"])
+        ready = profile / "install.ready.json"
+
+        def runner(command, **_kwargs):
+            if "install" in command:
+                (prefix / "setup.bash").touch()
+            return subprocess.CompletedProcess(command, 0)
+
+        with mock.patch.object(tw, "require_noetic"):
+            tw.build(result, 1, runner=runner, install=True)
+            self.assertTrue(ready.is_file())
+            self.assertEqual(json.loads(ready.read_text())["install_prefix"], str(prefix))
+            adjacent = profile.with_name("adjacent")
+            adjacent.mkdir()
+            (adjacent / "data").touch()
+            (profile / ".catkin_workspace").touch()
+            with self.assertRaises(subprocess.CalledProcessError):
+                tw.build(result, 1, runner=mock.Mock(side_effect=subprocess.CalledProcessError(1, ["catkin_make"])),
+                         clean=True, install=True)
+        self.assertFalse(ready.exists())
+        self.assertTrue((adjacent / "data").is_file())
         self.assertFalse((self.ws / ".profiles").exists())
 
     def test_transitive_local_simulation_forbidden_on_robot_allowed_on_x86(self):
