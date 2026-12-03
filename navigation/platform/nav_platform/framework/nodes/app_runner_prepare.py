@@ -65,6 +65,37 @@ def resolve_sim_launch(app, root=None):
     return {'argv': [default['package'], default['launch']], 'declared': False}
 
 
+
+CARRIER_COMPONENTS = {'gazebo': 'v8.fw.gazebo_carrier3d',
+                      'kinematic': 'v8.fw.carrier3d',
+                      'lite3': 'v8.fw.carrier_lite3'}
+
+
+def resolve_carrier_mode(app, graph):
+    """判定本装配用「内部载体」还是「外部物理载体」，不合法直接抛。
+
+    - 内部：app.carrier.backend 决定必须存在哪个载体实例；
+    - 外部（app.carrier.external: true，2026-12-04）：仿真域已经把物理载体起好并驱动，
+      图里**不得**再有内部载体（否则两套载体＝双重控制），且图必须声明 external 端口面。
+    返回 True 表示外部载体。
+    """
+    decl = app.get('carrier') or {}
+    external = bool(decl.get('external'))
+    carrier = graph['instances'].get('carrier')
+    if external:
+        if carrier is not None:
+            raise config.FrameworkError(
+                'E_EXEC_BACKEND',
+                'external carrier declared but graph also contains an internal carrier')
+        if not graph.get('external'):
+            raise config.FrameworkError(
+                'E_EXEC_BACKEND', 'external carrier requires the graph to declare external ports')
+        return True
+    expected = CARRIER_COMPONENTS.get(decl.get('backend'))
+    if expected is None or carrier is None or carrier['component'] != expected:
+        raise config.FrameworkError('E_EXEC_BACKEND', 'app backend and actual graph carrier disagree')
+    return False
+
 def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=True):
     """Read/resolve/check only. No environment, directory, process or ROS effects."""
     raw, _ = config.load_yaml(app_path)
@@ -101,12 +132,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         origin = 'legacy_sim'
     if resolved_context:
         graph.update(resolved_context)
-    carrier_id = {'gazebo': 'v8.fw.gazebo_carrier3d',
-                  'kinematic': 'v8.fw.carrier3d', 'lite3': 'v8.fw.carrier_lite3'}.get(
-                      raw.get('carrier', {}).get('backend'))
-    carrier = graph['instances'].get('carrier')
-    if carrier_id is None or carrier is None or carrier['component'] != carrier_id:
-        raise config.FrameworkError('E_EXEC_BACKEND', 'app backend and actual graph carrier disagree')
+    external = resolve_carrier_mode(raw, graph)
     if raw['carrier'].get('backend') == 'lite3' and raw['carrier'].get('pose_source', 'tf') not in ('tf', 'topic'):
         raise config.FrameworkError('E_EXEC_BACKEND', 'unknown Lite3 pose source')
     sim_launch = (resolve_sim_launch(raw, root)
@@ -119,7 +145,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         instance['params'] = copy.deepcopy(instance['params'])
         if instance['id'] == 'map':
             instance['params'].update(map_json=str(resolved['map_path']), map_topic='/v8_support_map')
-        if instance['id'] == 'carrier':
+        if instance['id'] == 'carrier' and not external:
             instance['params'].update(start_x=start[0], start_y=start[1], start_z=start[2])
             if raw['carrier']['backend'] == 'gazebo':
                 instance['params'].update(model_name=raw['carrier'].get('model_name', 'app_carrier'),

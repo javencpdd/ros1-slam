@@ -268,6 +268,15 @@ RUN apt-get update \
     && python3 -c 'import numpy, scipy; print("[T1] numpy", numpy.__version__, numpy.__file__); print("[T1] scipy", scipy.__version__, scipy.__file__)' \
     && grep PRETTY_NAME /etc/os-release
 
+# ---- 构建工具版本（2026-12-04，deps 段：builder 与 runtime 都继承）----
+# 目标构建器用 pip 装公共 Python 包；setuptools<61 不认 [project] 元数据，会产出
+# UNKNOWN-0.0.0 空壳（模块一个都没有）。这里把版本钉进镜像层，避免"每次手工补装"。
+# 索引走国内源，超时重试；装不上就构建失败，不带病出镜像。
+ARG SETUPTOOLS_VERSION=69.5.1
+RUN pip3 install --no-cache-dir --retries 3 --timeout 60 -i "${PIP_INDEX_URL}" \
+        "setuptools==${SETUPTOOLS_VERSION}" \
+    && python3 -c "import setuptools,sys; v=tuple(int(x) for x in setuptools.__version__.split('.')[:2]); sys.exit(0 if v>=(61,0) else 1)"
+
 # =============================================================================
 # Stage 2 · livox-sdk —— 编译 Livox-SDK2（第三方源码，原样编译不改）
 # =============================================================================
@@ -411,8 +420,9 @@ RUN groupadd -g "${HOST_GID}" -o "${USERNAME}" 2>/dev/null || true \
 # ---- 4.3 入口 ----
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY docker/profile.d-ros1-runtime.sh /etc/profile.d/ros1-runtime.sh
+COPY docker/verify_install.py /usr/local/bin/verify_install.py
 COPY docker/env.sh        /usr/local/bin/ros1_env.sh
-RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/ros1_env.sh
+RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/ros1_env.sh /usr/local/bin/verify_install.py
 
 WORKDIR ${WS_ROOT}
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -524,10 +524,24 @@ def stage_missing_install_libs(paths, runner):
     manifest.write_text("".join(f"{digest(path)}  ./{path.relative_to(install)}\n" for path in staged))
 
 
+def _require_modern_setuptools():
+    """公共包用 [project] 元数据；setuptools<61 会装成空壳。构建前就把版本挡在这里。"""
+    import setuptools
+
+    parts = setuptools.__version__.split(".")
+    major, minor = int(parts[0]), int(parts[1])
+    if (major, minor) < (61, 0):
+        raise PlanError(
+            "public packages need setuptools>=61, build environment has %s "
+            "(the image pins it; do not pip-install by hand)"
+            % setuptools.__version__)
+
+
 def install_public_packages(result, paths, runner):
     packages = result.get("python_packages", {})
     if not packages:
         return
+    _require_modern_setuptools()
     with tempfile.TemporaryDirectory(prefix="navigation-public-") as directory:
         stage = Path(directory)
         sources = []

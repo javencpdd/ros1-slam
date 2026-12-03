@@ -470,6 +470,8 @@ services:
   rosbridge:
     image: ${SIM_IMAGE:-ros1-slam:noetic-sim}
     container_name: ros1-slam-rosbridge
+    volumes:
+      - ../workspaces:/opt/ros1-slam/workspaces:ro   # 只挂安装产物（非源码），供 rosbridge 取消息类型
     profiles: ["extras"]
     # ★ 2026-11-16：逐项引用 anchor 的加固三项（本服务不继承 ros-base）。
     logging: *ros-logging

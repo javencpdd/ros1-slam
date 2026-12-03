@@ -10,7 +10,16 @@ import sys
 
 import rospkg
 
-sys.path.insert(0, os.path.join(rospkg.RosPack().get_path('v8_algorithm'), 'planner'))
+# 安装闭包：模块装在 <prefix>/lib/v8_algorithm/planner，shim 也在同目录 ⇒ 先按自身位置找，
+# 再退到源码树（scripts/../planner），最后才问 rospkg 的 share（旧布局）。
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_CANDIDATES = [os.path.join(_HERE, 'planner'),
+               os.path.join(os.path.dirname(_HERE), 'planner'),
+               os.path.join(rospkg.RosPack().get_path('v8_algorithm'), 'planner')]
+for _cand in _CANDIDATES:
+    if os.path.isdir(_cand):
+        sys.path.insert(0, _cand)
+        break
 
 import far_node  # noqa: E402
 

@@ -325,6 +325,10 @@ def validate_app_request(app, resolved, real, with_gazebo):
     hardware = bool(effective and effective['execution_mode'] == 'real_robot')
     if hardware != bool(real):
         raise FrameworkError('E_EXEC_MODE', '--real and configured mode disagree')
+    external = bool((app.get('carrier') or {}).get('external'))
+    if external and (real or backend != 'gazebo'):
+        raise FrameworkError('E_EXEC_BACKEND',
+                             'external carrier is simulation-only and requires the gazebo backend')
     if real:
         if backend != 'lite3' or source != 'carrier' or with_gazebo:
             raise FrameworkError('E_EXEC_BACKEND', 'real requires Lite3 carrier, live pose and no Gazebo')

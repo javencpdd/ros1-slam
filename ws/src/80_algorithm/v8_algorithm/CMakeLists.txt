@@ -28,3 +28,13 @@ install(PROGRAMS local_planner/path_goal_node.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME v8_path_goal.py)
 install(PROGRAMS local_planner/ros_node.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME v8_local_planner.py)
+
+# 模块闭包（2026-12-04）：入口文件需要同目录的兄弟模块（support_planner、local_native…），
+# 只装入口会在安装态 ModuleNotFoundError。把两个实现目录整片装到 lib/<pkg>/<sub>，
+# 与入口同层，shim 按自身位置即可找到；不装 tests，避免把测试件带进运行面。
+install(DIRECTORY planner local_planner
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  PATTERN "__pycache__" EXCLUDE
+  PATTERN "tests" EXCLUDE
+  PATTERN "test_*.py" EXCLUDE
+  PATTERN "*.pyc" EXCLUDE)

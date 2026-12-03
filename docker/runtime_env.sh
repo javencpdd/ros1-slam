@@ -15,14 +15,21 @@
 # =============================================================================
 
 ros1_runtime_env() {
+    # ★ 成功之后才置 DONE：中途失败时调用方必须还能看到失败，不能第二次被静默短路
     [ -n "${_ROS1_RUNTIME_ENV_DONE:-}" ] && return 0
-    export _ROS1_RUNTIME_ENV_DONE=1
 
     # shellcheck disable=SC1091
     source /opt/ros/noetic/setup.bash
 
     if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
-        if [ ! -f "${NAV_INSTALL_PREFIX}/setup.bash" ]; then
+        local verifier="${NAV_VERIFY_INSTALL:-/usr/local/bin/verify_install.py}"
+        [ -f "$verifier" ] || verifier="/opt/ros1-slam/docker/verify_install.py"
+        if [ -f "$verifier" ]; then
+            /usr/bin/python3 -B "$verifier" "${NAV_INSTALL_PREFIX}" || {
+                echo "[runtime_env] 安装前缀未通过身份校验：${NAV_INSTALL_PREFIX}" >&2
+                return 1
+            }
+        elif [ ! -f "${NAV_INSTALL_PREFIX}/setup.bash" ]; then
             echo "[runtime_env] 安装前缀缺少 setup.bash：${NAV_INSTALL_PREFIX}" >&2
             return 1
         fi
@@ -38,6 +45,7 @@ ros1_runtime_env() {
                 *) export PYTHONPATH="${prefix}/lib/python3/dist-packages${PYTHONPATH:+:${PYTHONPATH}}" ;;
             esac
         fi
+        export _ROS1_RUNTIME_ENV_DONE=1
         return 0
     fi
 
@@ -49,5 +57,6 @@ ros1_runtime_env() {
     export GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib
     export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/worlds
     export GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/sim_ws/src
+    export _ROS1_RUNTIME_ENV_DONE=1
     return 0
 }

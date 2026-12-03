@@ -19,40 +19,13 @@ source "/opt/ros/${ROS_DISTRO}/setup.bash"
 # ---- 2. 目标安装环境，或过渡 devel ----
 RUNTIME_PREFIX="${NAV_INSTALL_PREFIX:-${WS_DIR}/devel}"
 if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
-    /usr/bin/python3 -B - "$RUNTIME_PREFIX" <<'PY'
-import hashlib
-import json
-from pathlib import Path
-import sys
-
-prefix = Path(sys.argv[1])
-
-def read(path):
-    if path.resolve() != path or not path.is_file():
-        raise ValueError(f"invalid installation metadata or output: {path}")
-    return path.read_bytes()
-
-try:
-    profile = prefix.parent
-    identity_data = read(profile / "identity.json")
-    identity = json.loads(identity_data)
-    ready = json.loads(read(profile / "install.ready.json"))
-    if (prefix.name != "install" or str(prefix) != ready["install_prefix"]
-            or str(prefix) != identity["paths"]["install"]
-            or identity["target"] != "x86_sim" or identity["ros_distro"] != "noetic"
-            or identity["generation"]["system"] != "navigation"):
-        raise ValueError("expected an x86_sim Navigation installation")
-    for data, field in ((identity_data, "identity_sha256"),
-                        (read(prefix / "setup.bash"), "setup_sha256")):
-        if hashlib.sha256(data).hexdigest() != ready[field]:
-            raise ValueError(f"installation digest mismatch: {field}")
-    if "python_inventory_sha256" in ready:
-        inventory = read(prefix / "python_packages.sha256")
-        if hashlib.sha256(inventory).hexdigest() != ready["python_inventory_sha256"]:
-            raise ValueError("public Python inventory digest mismatch")
-except (OSError, ValueError, KeyError, TypeError) as exc:
-    raise SystemExit(f"[entrypoint] {exc}")
-PY
+    _VERIFIER=/usr/local/bin/verify_install.py
+    [ -f "$_VERIFIER" ] || _VERIFIER=/opt/ros1-slam/docker/verify_install.py
+    if [ ! -f "$_VERIFIER" ]; then
+        echo "[entrypoint] 找不到安装校验器 verify_install.py" >&2
+        exit 2
+    fi
+    /usr/bin/python3 -B "$_VERIFIER" "$RUNTIME_PREFIX" || exit 2
 fi
 if [ -f "${RUNTIME_PREFIX}/setup.bash" ]; then
     # shellcheck disable=SC1091
