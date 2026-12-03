@@ -1,11 +1,11 @@
 {
   "design_baseline_id": "ROS1-SLAM-v9.1-20261130",
   "status": "DESIGN_FROZEN",
-  "sync_batch": "T-20261130-17",
-  "approval_ref": "2026-11-30 CST 主理人明确认可 R0-01 并确定 v9.1 路线，限定本轮为计划书正式落册及规划切换",
-  "approval_record": "note/进度/00_专题/00_v9.1正式落册与入口切换验收.md",
-  "git_before": "4d68b765936be231a067e06c6f87ebd19b7cc14f",
-  "export_captured_at": "2026-11-29T19:34:32+00:00",
+  "sync_batch": "T-20261203-06",
+  "approval_ref": "2026-12-03 CST 主理人正式批准同一 v9.1 基线内目标目录优先、逐组件解耦迁移构建验证。",
+  "approval_record": "note/进度/00_专题/00_v9.1_渐进目录迁移正式裁决同步_2026-12-03.md",
+  "git_before": "dfb777b71a02ab1253cc0d12a1da52ef4e82062b",
+  "export_captured_at": "2026-12-03T07:18:34.910Z",
   "normalization": "UTF-8/LF，正文按原顺序，Notion 页面和提及转链接，导航目录由标题生成，清除文件名的自动网页链接，保留表格、代码图和审查原注。源摘要为 <content> 正文。签发回执元数据不计入源摘要。",
   "commit_binding": "Notion 各页的签发回执与 Bridge 复核记录绑定真实 Git 提交。",
   "pages": [
@@ -15,11 +15,13 @@
       "page_id": "42680c1f022081428361fdf0046c6593",
       "url": "https://app.notion.com/p/42680c1f022081428361fdf0046c6593",
       "path": "docs/architecture/总体系统架构设计基线.md",
-      "notion_as_of": "2026-11-29T19:04:50.044Z",
-      "last_edited_at_export": "2026-11-29T19:04:44.729Z",
+      "notion_as_of": "2026-12-03T07:18:34.910Z",
+      "last_edited_at_export": "2026-12-03T07:18:34.910Z",
       "source_review_sha": "562ee3de3e24f01f98422482cacb2440bba87453",
-      "source_sha256": "57a50674fa20ad658bd5d9155aab011a5e5fe9238defc342a2cbba836b14d492",
-      "content_sha256": "e287f823f0800b2f2c234290670c8c92e1cc44c35bdb179aead31cf4e9936304"
+      "source_sha256": "81c14dcb8fbc2173a336fce0691698c3c8bb2e5996573307e03f38969314879d",
+      "content_sha256": "39b9d2cc4ef0c1fee95da3978bd6b4d6cc8d5dd0c7ada469565db013ba8396e9",
+      "publication_date_cst": "2026-12-03",
+      "implementation_review_base": "dfb777b71a02ab1253cc0d12a1da52ef4e82062b"
     },
     {
       "key": "01",
@@ -159,11 +161,13 @@
       "page_id": "42780c1f02208184ae20c3d46237cd85",
       "url": "https://app.notion.com/p/42780c1f02208184ae20c3d46237cd85",
       "path": "docs/architecture/12_构建部署与依赖管理架构.md",
-      "notion_as_of": "2026-11-29T17:45:47.479Z",
-      "last_edited_at_export": "2026-11-29T17:45:47.479Z",
+      "notion_as_of": "2026-12-03T07:16:32.425Z",
+      "last_edited_at_export": "2026-12-03T07:16:32.425Z",
       "source_review_sha": "562ee3de3e24f01f98422482cacb2440bba87453",
-      "source_sha256": "8c74cff1cb5a628f8415140b1dddeebd2c767a83dc3484227c70948ae2047571",
-      "content_sha256": "c063eca587afba96aa3a02574172327fe680c4dfac59543f9d4d660a5abad3aa"
+      "source_sha256": "684401e84e83721716572bbf4d55f671305575286a45036857a0d24a96421540",
+      "content_sha256": "a0bedd862a4baadd11536b09f75bea32f410973b8cce13c4d96cc106ddc7fe08",
+      "publication_date_cst": "2026-12-03",
+      "implementation_review_base": "dfb777b71a02ab1253cc0d12a1da52ef4e82062b"
     },
     {
       "key": "13",
@@ -171,11 +175,13 @@
       "page_id": "42780c1f022081638d95ef419525bc86",
       "url": "https://app.notion.com/p/42780c1f022081638d95ef419525bc86",
       "path": "docs/architecture/13_总体架构整合与冻结审查.md",
-      "notion_as_of": "2026-11-29T19:04:46.481Z",
-      "last_edited_at_export": "2026-11-29T19:04:46.481Z",
+      "notion_as_of": "2026-12-03T07:16:40.132Z",
+      "last_edited_at_export": "2026-12-03T07:16:40.132Z",
       "source_review_sha": "562ee3de3e24f01f98422482cacb2440bba87453",
-      "source_sha256": "8261f71ed1e617dea2382a8e9a50deee3a2fc7c3375b680dbfb2b05656434505",
-      "content_sha256": "d26ad56ae909478cfbbcc1ccb2afdca29a412fb4b4bce729e0a2e85d649aa07c"
+      "source_sha256": "f938ac47b6e4f6f95903a7aac669f9e619bd2b4d268f453aabe2a855e4f90c7f",
+      "content_sha256": "229c6c47422c6bb424e176fbda9e4bc76485827592cd752105a76f227b95710b",
+      "publication_date_cst": "2026-12-03",
+      "implementation_review_base": "dfb777b71a02ab1253cc0d12a1da52ef4e82062b"
     },
     {
       "key": "plan",
@@ -183,11 +189,28 @@
       "page_id": "42780c1f02208140ad12e23c614ccdc7",
       "url": "https://app.notion.com/p/42780c1f02208140ad12e23c614ccdc7",
       "path": "docs/architecture/施工计划.md",
-      "notion_as_of": "2026-11-29T19:04:48.025Z",
-      "last_edited_at_export": "2026-11-29T19:04:48.025Z",
+      "notion_as_of": "2026-12-03T07:18:34.910Z",
+      "last_edited_at_export": "2026-12-03T07:18:34.910Z",
       "source_review_sha": "562ee3de3e24f01f98422482cacb2440bba87453",
-      "source_sha256": "4aa839a7f3cfbf714f094d27d3096968046dbfd7934b7aff6b3f3b693a5ac65c",
-      "content_sha256": "ec3f7669cdf750b7e12b7e99dfbd5e61162663f1501fc23de3272b30d53eb544"
+      "source_sha256": "043247c68089203e93c5767462167ae5d352f05115e84f9ba3932ba3edb85a1b",
+      "content_sha256": "6b68e491dedbc137a01f60f2b567249ff1bf4c20e761d88f39d4da2afa5dbb4b",
+      "publication_date_cst": "2026-12-03",
+      "implementation_review_base": "dfb777b71a02ab1253cc0d12a1da52ef4e82062b"
     }
-  ]
+  ],
+  "approved_implementation_revision": {
+    "date_cst": "2026-12-03",
+    "previous_sync_batch": "T-20261130-17",
+    "previous_mapping_sha256": "fd0482b4ea2459eed48b11d4952d61950a0917d3867f942d3f576e763df015a2",
+    "original_snapshot_sha256": "7cb2dbf24de7a24ae1b5569b4d72d7872e8cdaea380737d52c9ebc5b7baa3bc7",
+    "current_snapshot_sha256": "2c7541cd1b490291650962d13fc1fbd096fa678b04322c0fb99c6d4b11a72799",
+    "retained_work_package_dependencies_sha256": "ff058de6230e02fe479561399a97ded3e19494b3f381be78b78837cf20096e23",
+    "amended_page_keys": [
+      "top",
+      "12",
+      "13",
+      "plan"
+    ],
+    "scope": "迁移实施时机、目标源码/生成工作区及对应责任包。同步既有独立复核裁定。"
+  }
 }

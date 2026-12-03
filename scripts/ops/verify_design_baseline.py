@@ -31,6 +31,16 @@ def require(condition, detail):
 def render(row, pages):
     """Convert Notion presentation markup. Preserve paragraphs, tables and fenced bodies."""
     paths = {SOURCE + p['page_id']: Path(p['path']).name for p in pages}
+    page = next(p for p in pages if p['key'] == row['key'])
+    publication = page.get('publication_date_cst')
+    if publication is not None:
+        require(re.fullmatch(r'\d{4}-\d{2}-\d{2}', publication), '签发日期格式错误')
+        header = ('> 最新更新时间：%s CST · 正式设计基线 `%s`。'
+                  '本页包含经批准的实施修订，原审查及验收记录按其时点解读。' % (publication, BASELINE))
+    else:
+        header = ('> 最新更新时间：2026-11-30 CST · 正式设计基线 `%s`。'
+                  '主理人已签发重构路线并认可 R0-01。原文的待签发、未同步及现场状态均按原审查时点解读。'
+                  'R0-02 待明确施工授权，R0-05 仍按原五项裁定。' % BASELINE)
 
     def link(match):
         url, label = match.groups()
@@ -61,11 +71,9 @@ def render(row, pages):
                           (m[1].lower(), m[1]), part, flags=re.M)
         fragments[i] = part
     body = ''.join(fragments).strip('\n')
-    return ('# %s\n\n> 最新更新时间：2026-11-30 CST · 正式设计基线 `%s`。'
-            '主理人已签发重构路线并认可 R0-01。原文的待签发、未同步及现场状态均按原审查时点解读。'
-            'R0-02 待明确施工授权，R0-05 仍按原五项裁定。\n>\n'
+    return ('# %s\n\n%s\n>\n'
             '> [Notion 原页](%s%s) · [逐页版本映射](版本映射.json) · [正式计划书](../../note/计划书v9.1/README.md)\n\n%s\n'
-            % (row['title'], BASELINE, SOURCE, row['page_id'], body)).encode('utf-8')
+            % (row['title'], header, SOURCE, row['page_id'], body)).encode('utf-8')
 
 
 def work_rows(plan):

@@ -1,8 +1,8 @@
-# ws/ · 源码与配置入口
+# ws/ · ROS1 过渡工作区
 
-> 最新更新时间：2026-11-30 CST。现行路线：[计划书 v9.1](../note/计划书v9.1/README.md)；实际架构：[项目架构与目录](../note/架构/项目架构与目录.md)；进度与能力边界：[进度入口](../note/进度/README.md)。
+> 最新更新时间：2026-12-03 CST。[计划书 v9.1](../note/计划书v9.1/README.md) · [项目架构与目录](../note/架构/项目架构与目录.md) · [进度入口](../note/进度/README.md)。
 
-本目录是 catkin 工作区。`src/` 放源码、配置与源码测试；`build/`、`devel/`、`install/` 与 `.profiles/` 是忽略的编译产物。地图和运行输出在仓根 `data/maps/`、`logs/`；进度、验收和证据在 `note/`。
+本目录保留尚待迁移的包及过渡构建入口。已迁组件从 [navigation](../navigation/README.md) 读取唯一源码，正式生成工作区归根 `workspaces/`。旧 `src/` 入口在消费者、包名与资源、安装后启动、真实行为及等价回归通过后逐片退出，R4-07 核最终收敛。当前 `build/`、`devel/`、`install/` 与 `.profiles/` 是过渡编译产物。地图、日志与验收分别查 `data/maps/`、`logs/` 和 `note/`。
 
 ## 源码分层
 
