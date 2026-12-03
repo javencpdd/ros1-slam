@@ -189,6 +189,9 @@ services:
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     ports:
       - "${ROS_PORT:-11312}:${ROS_PORT:-11312}"
+    environment:
+      <<: *ros-env
+      NAV_INSTALL_PREFIX: ""        # roscore 只要 ROS 基础环境，不依赖 Navigation 安装空间
     volumes: []                     # master 不需要源码
     healthcheck:
       # ★ healthcheck 不走 entrypoint，必须自己把 ROS_MASTER_URI 装上
@@ -207,6 +210,7 @@ services:
                                    # 直接让 m2_smoke.sh 的「退净/进程面」判据判死。
     <<: *ros-base
     container_name: ros1-slam-dev
+    entrypoint: ["/opt/ros1-slam/docker/entrypoint.sh"]   # 用仓内入口（单一权威），镜像内副本仅给无挂载的 roscore 用
     depends_on:
       roscore:
         condition: service_healthy
@@ -251,6 +255,7 @@ services:
                                    # 直接让 m2_smoke.sh 的「退净/进程面」判据判死。
     <<: *ros-base
     container_name: ros1-slam-host
+    entrypoint: ["/opt/ros1-slam/docker/entrypoint.sh"]   # 用仓内入口（单一权威），镜像内副本仅给无挂载的 roscore 用
     profiles: ["hostnet"]
     network_mode: host              # 与宿主机共用网络栈，ports 配置被忽略
     environment:
@@ -283,6 +288,7 @@ services:
                                    # 容器默认 PID1=sleep infinity 不收割，被 kill 的子进程会变 <defunct>，
                                    # 直接让 m2_smoke.sh 的「退净/进程面」判据判死。
     container_name: ros1-slam-sim
+    entrypoint: ["/opt/ros1-slam/docker/entrypoint.sh"]   # 用仓内入口（单一权威），镜像内副本仅给无挂载的 roscore 用
     profiles: ["sim"]
     image: ${SIM_IMAGE:-ros1-slam:noetic-sim}
     build: *build-sim
@@ -349,6 +355,7 @@ services:
                                    # 容器默认 PID1=sleep infinity 不收割，被 kill 的子进程会变 <defunct>，
                                    # 直接让 m2_smoke.sh 的「退净/进程面」判据判死。
     container_name: ros1-slam-sim-viz
+    entrypoint: ["/opt/ros1-slam/docker/entrypoint.sh"]   # 用仓内入口（单一权威），镜像内副本仅给无挂载的 roscore 用
     profiles: ["viz"]
     image: ${SIM_IMAGE:-ros1-slam:noetic-sim}
     build: *build-sim

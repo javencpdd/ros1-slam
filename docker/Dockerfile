@@ -410,6 +410,7 @@ RUN groupadd -g "${HOST_GID}" -o "${USERNAME}" 2>/dev/null || true \
 
 # ---- 4.3 入口 ----
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY docker/profile.d-ros1-runtime.sh /etc/profile.d/ros1-runtime.sh
 COPY docker/env.sh        /usr/local/bin/ros1_env.sh
 RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/ros1_env.sh
 

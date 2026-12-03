@@ -127,5 +127,20 @@ fi
 
 echo "[entrypoint] ROS_DISTRO=${ROS_DISTRO}  MASTER=${ROS_MASTER_URI}  IP=${ROS_IP:-${ROS_HOSTNAME}}"
 
+# ---- 5.5 让 docker exec / 新 shell 也拿到同一套环境（2026-12-04）----
+# 起因：entrypoint 里 export 的变量只属于 PID 1 的进程树；`docker exec bash -lc` 起的是
+# 新进程，既没有 ROS 环境也没有安装前缀，实测 exec 里 rospack/import 全部失败。
+# 写法：装一个 profile.d 片段（登录 shell 自动吃）+ 目标用户的 .bashrc（非登录也吃）。
+# 内容只调统一入口 runtime_env.sh，不重复实现第二套解析逻辑。
+_RUNTIME_ENV_SNIPPET='source /opt/ros1-slam/docker/runtime_env.sh 2>/dev/null && ros1_runtime_env >/dev/null 2>&1 || true'
+if [ -d /etc/profile.d ] && [ -w /etc/profile.d ]; then
+    printf '%s\n' "$_RUNTIME_ENV_SNIPPET" > /etc/profile.d/ros1-runtime.sh 2>/dev/null || true
+fi
+_TARGET_HOME="${HOME:-/opt/ros1-slam}"
+if [ -w "$_TARGET_HOME" ]; then
+    grep -qs 'ros1-runtime' "$_TARGET_HOME/.bashrc" 2>/dev/null || \
+        printf '\n# ros1-runtime (entrypoint 写入)\n%s\n' "$_RUNTIME_ENV_SNIPPET" >> "$_TARGET_HOME/.bashrc" 2>/dev/null || true
+fi
+
 # ---- 6. 交棒 ----
 exec "$@"
