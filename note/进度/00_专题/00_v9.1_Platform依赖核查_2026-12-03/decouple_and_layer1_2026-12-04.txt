@@ -1,0 +1,33 @@
+# 平台去算法依赖 + 第一层装配尝试（2026-12-04）
+
+## 渲染结果：入口归属已正确
+graph_3d_gazebo_app 渲染出的 pkg/type（去重）：
+  nav_platform / run_map_file.py
+  v8_algorithm / run_cmd3d_mux.py
+  v8_algorithm / run_local_ros_node.py
+  v8_algorithm / run_topic_node.py
+  v8_algorithm / v8_path_goal.py
+  v8_simulation / gazebo_carrier3d_node.py
+
+## 节点可定位（find_node，安装态）
+v8_algorithm run_topic_node.py / run_local_ros_node.py / run_cmd3d_mux.py / v8_path_goal.py /
+run_global_far.py 全部命中 install/lib/v8_algorithm/；
+nav_platform run_map_file.py 命中 install/share/nav_platform/scripts/。
+
+## 关键根因：type 带子路径不可解析
+find_node("nav_platform", "framework/nodes/lite3_carrier_node.py") -> []
+find_node("nav_platform", "lite3_carrier_node.py")              -> [install/share/nav_platform/framework/nodes/...]
+⇒ 之前 "Cannot locate node lite3_carrier_node/ultrasonic_guard/stair_gait_guard" 是 manifest 的 type 写了
+  带目录的形式，不是安装缺失。四个平台的 framework/nodes/*.py 已改成裸名，索引同步。
+
+## 第一层装配尝试（nist_sensor_3d，安装态 app_runner --execute）
+prepare 通过（地图/任务/载体/世界 launch 解析 OK），执行到载体生成失败：
+  error: ROSException('timeout exceeded while waiting for service /gazebo/spawn_sdf_model')
+  rc=6
+现场：容器内 gzserver 存在，但 app 连的 master 与 gazebo_ros 服务的 master 不是同一个
+（sim 域 11313 / gazebo 域 11345），属运行拓扑未对齐，不是组件缺失。
+
+## 未完成
+- 世界/仿真实例与导航装配的 master 对齐后重跑第一层；
+- 第二层（真实 LiDAR/IMU/SLAM/EST）与第三层（任务链、取消、停稳、换选、Safety 授权）；
+- 七个节点中，全局/局部/path_goal/map 的启动验证需在有 master 的装配里才有意义。
