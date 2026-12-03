@@ -14,7 +14,7 @@ sys.path.insert(0, str(FRAMEWORK / 'tools'))
 
 import map_asset_audit
 import map_from_pcd
-import map_registry
+from nav_platform.assembly import map_registry
 
 
 class FrameDeclarationTests(unittest.TestCase):

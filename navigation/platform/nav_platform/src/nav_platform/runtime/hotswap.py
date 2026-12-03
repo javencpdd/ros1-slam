@@ -346,4 +346,4 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
 
 
 # ★Runtime 的换选入口★：需要撤许可与新代次的替换一律走这里（实现见 swapsequence）。
-from swapsequence import guarded_swap, SwapGate  # noqa: E402,F401
+from nav_platform.orchestration.swapsequence import guarded_swap, SwapGate  # noqa: E402,F401

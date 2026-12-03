@@ -14,7 +14,7 @@ import rospy
 from geometry_msgs.msg import PointStamped, PoseStamped
 from std_msgs.msg import String
 
-import surface_resolver
+from nav_platform.assembly import surface_resolver
 
 
 def main():

@@ -14,7 +14,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-import swapsequence  # noqa: E402
+from nav_platform.orchestration import swapsequence  # noqa: E402
 from pathlib import Path
 from nav_platform.assembly.config import FrameworkError  # noqa: E402
 

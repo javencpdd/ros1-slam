@@ -4,10 +4,10 @@ import os
 from pathlib import Path
 
 
-import map_registry
+from nav_platform.assembly import map_registry
 import sys
 from nav_platform.assembly import paths
-import surface_resolver
+from nav_platform.assembly import surface_resolver
 from nav_platform.assembly import execution
 
 ROOT = paths.repo_root(__file__, allow_git=False)

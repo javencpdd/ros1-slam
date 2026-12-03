@@ -17,8 +17,8 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resol
 sys.path.insert(0, str((Path(__file__).resolve().parents[5] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 from nav_platform.assembly import app_config
 import inflate_support_map
-import map_registry
-import surface_resolver
+from nav_platform.assembly import map_registry
+from nav_platform.assembly import surface_resolver
 import support_map_viz
 import support_planner
 

@@ -10,7 +10,7 @@ FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 
 from nav_platform.orchestration import mission  # noqa: E402
-import surface_resolver  # noqa: E402
+from nav_platform.assembly import surface_resolver  # noqa: E402
 
 
 def flat_map():

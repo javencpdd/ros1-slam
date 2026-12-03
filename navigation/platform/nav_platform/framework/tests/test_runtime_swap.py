@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 from nav_platform.runtime import runtime  # noqa: E402
-import swapsequence  # noqa: E402
+from nav_platform.orchestration import swapsequence  # noqa: E402
 
 
 def valid_record():

@@ -278,7 +278,7 @@ class Assembly:
             raise FrameworkError('E_SWAP_SAFETY_IN_ASSEMBLY',
                                  'safety must be external to the swapped assembly: %s'
                                  % ','.join(str(x) for x in embedded))
-        from swapsequence import guarded_swap
+        from nav_platform.orchestration.swapsequence import guarded_swap
         return guarded_swap(self, catalog, record, new_plan, gate, **kwargs)
 
     def command_for(self, instance, component, plan=None):
