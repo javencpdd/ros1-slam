@@ -21,6 +21,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'registry').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[3] / 'contracts').resolve()))
+_SRC = Path(__file__).resolve().parents[2]  # 直接以脚本运行时定位正式包；被 import 时无副作用
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
 from nav_platform.assembly import registry as reg  # noqa: E402  领域层消费注册表
 from nav_platform.contracts import validate as contract  # noqa: E402  v2 manifest -> v1-compatible io
 

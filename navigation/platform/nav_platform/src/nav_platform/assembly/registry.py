@@ -15,6 +15,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[3] / 'contracts').resolve()))
+_SRC = Path(__file__).resolve().parents[2]  # 直接以脚本运行时定位正式包；被 import 时无副作用
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
 from nav_platform.contracts import validate as contract  # noqa: E402  契约层（领域层只消费契约层）
 
 MANIFEST_GLOB = 'manifest_*.json'

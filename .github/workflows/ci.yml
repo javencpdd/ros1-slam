@@ -13,6 +13,9 @@ on:
 jobs:
   static-and-unit:
     runs-on: ubuntu-22.04
+    # v9.1：平台模块已进正式包 src/nav_platform，单测按包导入而不再靠 cwd 偶然命中
+    env:
+      PYTHONPATH: ${{ github.workspace }}/navigation/platform/nav_platform/src:${{ github.workspace }}/navigation/interfaces
     steps:
       - uses: actions/checkout@v4
 

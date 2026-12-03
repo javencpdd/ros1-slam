@@ -10,6 +10,10 @@ import json
 import sys
 from pathlib import Path
 
+_SRC = Path(__file__).resolve().parents[2]  # 直接以脚本运行时定位正式包；被 import 时无副作用
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
 from nav_platform.assembly.config import FrameworkError, load_components, load_graph
 from nav_platform.assembly import graph as graph_mod
 from nav_platform.assembly import launch as launch_mod
