@@ -11,7 +11,7 @@ from pathlib import Path
 # 原有全部派生表达式（str(HERE)/HERE.parent/HERE/"x.py"）语义不变。
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/contracts').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
 import map_router  # noqa: E402
 import map_service as svc  # noqa: E402
 import test_map_delta as td  # noqa: E402

@@ -7,7 +7,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / '../../navigation/platform/nav_platform/contracts'))
+sys.path.insert(0, str(ROOT / '../../navigation/platform/nav_platform/src'))
 sys.path.insert(0, str(ROOT / '80_algorithm/v8_algorithm/representation'))
 import offline_capability_cost as cost  # noqa: E402
 import support_map as rep  # noqa: E402

@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '../../navigation/platform/nav_platform/scenarios').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '../../navigation/platform/nav_platform/contracts').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '../../navigation/platform/nav_platform/src').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '80_algorithm/v8_algorithm/planner')))
 import calibration as cal  # noqa: E402
 import scenarios as scn  # noqa: E402

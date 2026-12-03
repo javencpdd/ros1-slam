@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent.parent
 for folder in (HERE, (Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform' / 'contracts'), HERE.parent / 'representation',
                (Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform' / 'regression')):
     sys.path.insert(0, str(folder))
-import validate as contract
+from nav_platform.contracts import validate as contract
 import support_map
 import support_planner as planner
 import ros_node

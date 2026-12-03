@@ -29,6 +29,26 @@ def _repo_root():
 REPO_ROOT = _repo_root()
 
 
+def _find_from_package_space(value):
+    """安装态：把 a/b/<pkg>/rest 里的 <pkg> 段换成 $(find <pkg>)；认不出就返回 None。"""
+    try:
+        import rospkg
+    except ImportError:
+        return None
+    pack = rospkg.RosPack()
+    parts = value.split('/')
+    for index, candidate in enumerate(parts[:-1]):
+        rest = '/'.join(parts[index + 1:])
+        if not rest or not candidate:
+            continue
+        try:
+            pack.get_path(candidate)
+        except Exception:
+            continue
+        return '$(find %s)/%s' % (candidate, rest)
+    return None
+
+
 def _pkg_rel(value):
     """把「仓库相对、且落在某个 catkin 包内」的资产路径改写成 $(find pkg)/子路径。
 
@@ -40,6 +60,9 @@ def _pkg_rel(value):
         return value
     if '/' not in value:
         return value
+    if REPO_ROOT is None:
+        # 安装态没有仓根：按实际 ROS 包空间判断路径里哪一段是包名，不写死包名表
+        return _find_from_package_space(value) or value
     target = (REPO_ROOT / value)
     if not target.exists():
         return value

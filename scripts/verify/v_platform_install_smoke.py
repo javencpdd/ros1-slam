@@ -61,15 +61,15 @@ def main(argv=None):
     import rospkg
 
     v8p = Path(rospkg.RosPack().get_path("nav_platform")).resolve()
-    cli = v8p / "src/nav_platform/assembly/cli.py"
+    from nav_platform.assembly import cli as cli_mod
+    cli = Path(cli_mod.__file__)
     manifests = v8p / "framework/fixtures/manifests"
     graph = v8p / args.graph
     record = {"install_prefix": str(prefix), "package_path": str(v8p)}
 
     # A 包与模块都来自安装前缀
     record["resolved_under_install"] = str(v8p).startswith(str(prefix))
-    sys.path.insert(0, str(v8p / "framework"))
-    import config as framework_config  # noqa: E402
+    from nav_platform.assembly import config as framework_config
 
     module_file = Path(framework_config.__file__).resolve()
     record["module_file"] = str(module_file)
