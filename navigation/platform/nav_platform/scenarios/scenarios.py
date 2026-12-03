@@ -9,9 +9,13 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 源码树直跑定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
+from nav_platform import resources  # noqa: E402
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
+sys.path.insert(0, str((resources.repo_root() / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
+sys.path.insert(0, str((resources.repo_root() / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'validator').resolve()))
 import support_map as rep  # noqa: E402
 import trajectory_checker as chk  # noqa: E402

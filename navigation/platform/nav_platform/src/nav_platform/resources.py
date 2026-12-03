@@ -34,3 +34,20 @@ def fixtures_dir(*parts):
 
 def configs_dir(*parts):
     return package_root().joinpath("configs", *parts)
+
+
+def repo_root():
+    """仓库根：优先 ROS1_SLAM_ROOT，其次按「同时存在 navigation/ 与 ws/」的显式判据上溯。
+
+    只给「需要跨仓资产（ws/src 下的算法源码、data/）」的少数调用方用；一般代码应走
+    package_root()/fixtures_dir()，不要为了取资源而找仓根。
+    """
+    import os
+
+    override = os.environ.get("ROS1_SLAM_ROOT")
+    if override:
+        return Path(override).resolve()
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "navigation").is_dir() and (parent / "ws").is_dir():
+            return parent
+    return None
