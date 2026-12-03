@@ -49,12 +49,14 @@
 | 组件声明与仿真 app | [manifest 目录](ws/src/90_platform/v8_platform/framework/fixtures/manifests/) · [app 目录](ws/src/90_platform/v8_platform/framework/fixtures/apps/) |
 | 地图与本机覆盖 | [地图登记模板](data/maps/registry.template.json)。各机独立维护地图与 `*.local.app.yaml`。 |
 
-在仿真环境中，`mode_sim_bt.launch` 的 `global_backend` 可选 Support 或 FAR。Support 使用仓内支撑图规划器。FAR 使用第三方 overlay，需要显式传入到达反馈话题，已登记的跨层目标由 Assembly 按能力拒绝。[FAR 实载与适用范围](note/进度/00_专题/00_v9.1_R3-01_正式L1复核_四轮_2026-12-03.md)
+在仿真环境中，`mode_sim_bt.launch` 的 `global_backend` 可选 Support 或 FAR。Support 使用仓内支撑图规划器。FAR 使用第三方 overlay，需要显式传入到达反馈话题。
 
 ```bash
 roslaunch lite3_bringup mode_sim_bt.launch global_backend:=support
 roslaunch lite3_bringup mode_sim_bt.launch global_backend:=far arrival_topic:=/v8/bt/arrived
 ```
+
+基于 graph 的 Assembly 装配会拒绝 FAR 与需要目标层选择能力的组合。[FAR 实载与适用范围](note/进度/00_专题/00_v9.1_R3-01_正式L1复核_四轮_2026-12-03.md)
 
 ## 构建与验证
 
