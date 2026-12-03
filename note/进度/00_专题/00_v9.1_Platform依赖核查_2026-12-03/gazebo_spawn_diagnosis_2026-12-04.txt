@@ -33,3 +33,36 @@ app_runner 自己起的 gazebo 仍等不到 spawn_sdf_model（rc=6），即使�
    与 app_runner 完全同参，看 gzserver 是否同样卡住；
 2. 若同参能起、app_runner 起不来，则问题在 app_runner 的进程编排（env、进程组、start_new_session）；
 3. 把 gzserver 的 stdout 纳入 app 日志（现在只落了 roslaunch 的摘要），否则永远只能看到"启动又退出"。
+
+## 干净容器上的决定性证据（2026-12-04 06:1x）
+
+进程树（app_runner 自建域）：
+```
+180 timeout python3 .../app_runner.py
+182  python3 .../app_runner.py --app ... --execute
+254   rosmaster --core -p 11537
+402   roslaunch lite3_gazebo_sim nist_stairs_120_s020x170.launch gui:=false
+482    /bin/sh /opt/ros/noetic/lib/gazebo_ros/gzserver -e ode <install>/share/lite3_gazebo_sim/worlds/...
+520     gzserver -e ode ... -s libgazebo_ros_api_plugin.so
+```
+即：**进程树正确、master 正确（子进程 ROS_MASTER_URI=11537）**，但服务没注册。
+
+gzserver 自身日志（`~/.gazebo/server-11538/gzserver.log`）给出真正原因：
+```
+[Err] [Master.cc:96] EXCEPTION: Unable to start server[bind: Address already in use].
+      There is probably another Gazebo process running.
+```
+**Gazebo Master 11538 被上一次运行的 gazebo 占着** ⇒ 新的 gzserver 起不了 server ⇒ 世界不加载 ⇒
+gazebo_ros 的 spawn_sdf_model 不注册 ⇒ app_runner 等 90s 超时。这是"两套同一用途实例并存"的典型后果，
+不是端口协议问题，也不是拓扑问题。
+
+第二条仍未解决的现象：子进程环境里 `GAZEBO_MODEL_DATABASE_URI` 仍是 `http://models.gazebosim.org`，
+即使统一入口强制置空——说明该值在 **gzserver 包装脚本/gazebo 自身 setup** 里又被写回来了，
+需要在这条链上再压一次（或改用 gzserver 参数），不是改一次 export 就够。
+
+## 结论与下一步
+1. 先解决实例唯一性：app_runner 起 gazebo 前检查 `port+1` 是否被占，占用即明确拒绝（E_EXEC_PORT_BUSY），
+   而不是等 90s 超时；清理用「按端口找属主」而不是模糊 pkill（本次我自己用模糊 pkill 误杀过 shell，
+   也留下了多个 rosmaster 残留，已用 force-recreate 清掉）。
+2. 再解决模型库：在 gzserver 命令行或包装脚本层禁用远端库（export 已被覆盖），并复验世界能加载。
+3. 两条都过之后，spawn_sdf_model 才可能出现；之后才谈第一层装配是否通过。
