@@ -24,7 +24,8 @@ try:
     import navigation_interfaces.validator as contract
     from navigation_geometry import contains_xy, decode_cells, encode_cells, surface_cells
 except ModuleNotFoundError:  # Installed consumers already have the public distributions.
-    navigation_root = Path(__file__).resolve().parents[5] / 'navigation'
+    navigation_root = next((_p / 'navigation' for _p in Path(__file__).resolve().parents
+                 if (_p / 'navigation' / 'algorithms').is_dir()), None)
     sys.path.insert(0, str(navigation_root / 'interfaces'))
     sys.path.insert(0, str(navigation_root / 'algorithms/common/geometry'))
     import navigation_interfaces.validator as contract

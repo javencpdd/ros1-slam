@@ -27,7 +27,8 @@ from std_msgs.msg import Float32, String  # noqa: E402
 
 # B5：入站必须先过公共 schema 校验再 parse；容器里该包不装进 site-packages，
 # 因此按仓库布局把它加到 sys.path（同仓源码，不是另装副本）。
-_INTERFACES = Path(__file__).resolve().parents[5] / 'navigation/interfaces'
+_INTERFACES = next((_p / 'navigation' / 'interfaces' for _p in Path(__file__).resolve().parents
+                      if (_p / 'navigation' / 'interfaces').is_dir()), None)
 if _INTERFACES.is_dir() and str(_INTERFACES) not in sys.path:
     sys.path.insert(0, str(_INTERFACES))
 try:

@@ -19,7 +19,8 @@ import numpy as np
 try:
     from navigation_geometry import EPS, cell_snap
 except ModuleNotFoundError:
-    navigation_root = Path(__file__).resolve().parents[5] / 'navigation'
+    navigation_root = next((_p / 'navigation' for _p in Path(__file__).resolve().parents
+                 if (_p / 'navigation' / 'algorithms').is_dir()), None)
     sys.path.insert(0, str(navigation_root / 'algorithms/common/geometry'))
     from navigation_geometry import EPS, cell_snap
 
