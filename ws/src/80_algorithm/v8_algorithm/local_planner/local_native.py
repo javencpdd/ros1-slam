@@ -59,7 +59,7 @@ class Config:
     max_expansions: int = 20000
     command_latency_bound_s: float = 0.01
     # ★受控接触投影（R3-02 L2 A1）★：默认关闭 => 行为与今天完全一致。
-    # 开启后，仅在"估计位姿落在合法支撑下方、且高度差不超过已治理的台阶能力"时，
+    # 开启后，仅在"估计位姿位于已观测支撑面上方、且高度差不超过已治理的台阶能力"时，
     # 才允许把**规划接触点**从估计位姿投到该支撑面；原始估计位姿/TF/反馈一律不被覆盖。
     # 窗口不引入新阈值：取 min(contact_projection_max_m or max_step_m, max_step_m)。
     # 多层歧义、未知区域、无支撑、超过窗口一律拒绝（见 _planned_contact）。
@@ -173,10 +173,9 @@ def associate(map_value, point, config, tol=None, map_version=None,
         cell_sets = {sid: rep.surface_cells(s) for sid, s in surfaces.items()}
     cands = []
     for sid, s in surfaces.items():
-        # 接触点是**点**，不是机体圆盘：这里按"点落在真实格集内"判定。
-        # 半径相关的判据（碰撞/净空/可通行）在别处照原样用 radius_m，未被放宽。
+        # 格集地图按点所在格判定。无格集的历史地图沿用原有内缩范围。
         if not rep.contains_xy(s, map_value['resolution'], point[0], point[1],
-                               0.0, cells=cell_sets[sid]):
+                               config.radius_m, cells=cell_sets[sid]):
             continue
         residual = point[2] - s['z_reference']
         if abs(residual) <= z_tol:
@@ -200,6 +199,7 @@ def associate(map_value, point, config, tol=None, map_version=None,
     residual = point[2] - chosen['z_reference']
     result.update(valid=not ambiguous, ambiguous=ambiguous,
                   surface_id=chosen['surface_id'],
+                  z_reference=chosen['z_reference'],
                   residual_z=residual,
                   # 契约字段：估计位姿与该支撑面的高度差（未投影、未被覆盖）
                   assoc_delta_m=residual,
@@ -220,10 +220,10 @@ def _planned_contact(map_value, point, config, surfaces=None, cell_sets=None,
     """把**估计位姿**关联成**规划接触点**（仅在显式开启时使用）。
 
     判据（全部必须成立，否则返回 None 由调用方拒绝）：
-      1. 支撑面在 xy 上真实包含该点（cells + radius，与规划同口径）；
+      1. 支撑面在 xy 上有实际格集覆盖；
       2. 支撑面在估计位姿**下方**：0 <= z_est - z_ref <= 窗口（不向上投影）；
       3. 唯一的合法候选：窗口内出现两个不同高度的面即视为多层歧义，拒绝；
-      4. restrict_to 非空时只允许其中声明的面（跟踪阶段只认本段声明的支撑）。
+      4. restrict_to 提供时，只有本段声明的面可用。先判全图歧义，再检查面是否声明。
     绝不修改 point；返回值只描述"允许的接触高度与依据"。
     """
     if not config.contact_projection_enabled:
@@ -238,16 +238,12 @@ def _planned_contact(map_value, point, config, surfaces=None, cell_sets=None,
         cell_sets = {sid: rep.surface_cells(s) for sid, s in surfaces.items()}
     cands = []
     for sid, s in surfaces.items():
-        if restrict_to is not None and sid not in restrict_to:
-            continue
-        if not rep.contains_xy(s, map_value['resolution'], point[0], point[1],
-                               config.radius_m, cells=cell_sets[sid]):
+        cells = cell_sets[sid]
+        if cells is None or not rep.contains_xy(s, map_value['resolution'], point[0], point[1],
+                                                cells=cells):
             continue
         residual = point[2] - s['z_reference']
-        if residual < -config.support_tol_m:
-            # 该面在估计位姿上方：投影只会把接触点抬高，属伪造接触，直接排除。
-            continue
-        if residual > window:
+        if not 0. <= residual <= window:
             continue
         cands.append({'surface_id': sid, 'residual_z': residual,
                       'z_reference': s['z_reference']})
@@ -257,6 +253,10 @@ def _planned_contact(map_value, point, config, surfaces=None, cell_sets=None,
     if len(heights) > 1:
         # 多层歧义：拒绝，不做"挑最近的"。
         return None
+    if restrict_to is not None:
+        cands = [candidate for candidate in cands if candidate['surface_id'] in restrict_to]
+        if not cands:
+            return None
     chosen = cands[0]
     return {'surface_id': chosen['surface_id'],
             'assoc_delta_m': chosen['residual_z'],
@@ -608,20 +608,18 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
     # observed / predicted 都是**估计量**，用关联容差；后续碰撞/净空/制动仍走几何判据
     # R3-02 L2-A1：严格关联失败时，只允许投影到**本段已声明的支撑**（contacts）。
     # 这样"跨层过渡中机体高度位于两层之间"可继续跟踪，但不能把漂移投影到任意面。
-    surface_index = {s['surface_id']: s for s in map_value.get('surfaces', ())}
-
-    def contact_for(point):
-        found = _support_at(map_value, point, config, tol=config.support_assoc_tol_m)
-        if found is not None:
-            return found, None
-        declared = tuple(sid for sid in contacts if isinstance(sid, str))
-        projection = _planned_contact(map_value, point, config,
-                                      restrict_to=declared or None)
-        if projection is None:
-            return None, None
-        return surface_index.get(projection['surface_id']), projection
-
-    support, observed_projection = contact_for(observed)
+    surfaces = {s['surface_id']: s for s in map_value.get('surfaces', ())
+                if s.get('traversability') == 'supported'}
+    cell_sets = {sid: rep.surface_cells(surface) for sid, surface in surfaces.items()}
+    association = associate(map_value, observed, config, surfaces=surfaces, cell_sets=cell_sets)
+    support = surfaces[association['surface_id']] if association['valid'] else None
+    observed_projection = None
+    if support is None and not association['ambiguous'] and config.contact_projection_enabled:
+        declared = {sid for sid in contacts if isinstance(sid, str)}
+        observed_projection = _planned_contact(map_value, observed, config, surfaces, cell_sets,
+                                               restrict_to=declared)
+        if observed_projection is not None:
+            support = surfaces[observed_projection['surface_id']]
     # ★运动中失去支撑关联必须立即停车★（2026-11-27 实测出来的洞）：
     # 原来 support 只在"段末判定是否到段"处用到，跟踪过程中它可以是 None 而车照走。
     # 实测：把反馈位姿抬 0.5 m（完全脱离支撑面）后 track_segment 仍返回 stop=False。
@@ -633,7 +631,8 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
     target_supported = (support is not None and support['surface_id'] == contacts[1]
                         and observed_projection is None)
     # 预测位姿一律严格关联：投影只处理"当前反馈"的过渡态，不外推到下一秒。
-    predicted_support = _support_at(map_value, pose, config, tol=config.support_assoc_tol_m)
+    predicted_support = _support_at(map_value, pose, config, surfaces, cell_sets,
+                                    tol=config.support_assoc_tol_m)
     predicted_target_supported = predicted_support is not None and predicted_support['surface_id'] == contacts[1]
     tail_end = tuple(pose[i] + previous[i] * config.command_latency_bound_s for i in range(3))
     target_cells = rep.surface_cells(support) if target_supported else None
@@ -736,9 +735,12 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
                     for i in range(3))
         if not contact_egress.outward(pose, end, uncertainty_m):
             return dict(zero, reason='hold')
-    return {'velocity': velocity,
-            'stop': False, 'complete': False, 'reason': 'track',
-            'segment_target': list(target[:3]), 'execution_checked_at': now}
+    output = {'velocity': velocity, 'stop': False, 'complete': False, 'reason': 'track',
+              'segment_target': list(target[:3]), 'execution_checked_at': now}
+    if observed_projection is not None:
+        output.update(contact_projection=observed_projection,
+                      assoc_delta_m=observed_projection['assoc_delta_m'])
+    return output
 
 
 def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
@@ -820,40 +822,30 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                        and s['z_reference'] - s.get('thickness_m', 0.) - point[2] < required_ceiling
                        for s in map_value['surfaces'])
 
-    def assoc_info(point, tol):
-        return associate(map_value, point, config, tol=tol,
-                         surfaces=surfaces, cell_sets=cell_sets,
-                         map_version=map_value.get('map_version'))
-
     def resolve(point, label):
         # ★起点是**估计位姿**，用 support_assoc_tol_m 关联；目标是标称路径点，仍用几何容差
         #   support_tol_m★（2026-11-27 裁决：两类容差分离，几何/碰撞/净空判据一律不动）。
-        tol = config.support_assoc_tol_m if label == 'start' else None
-        chosen = _support_at(map_value, point, config, surfaces, cell_sets, tol=tol)
+        tol = config.support_assoc_tol_m if label == 'start' else config.support_tol_m
+        info = associate(map_value, point, config, tol=tol, surfaces=surfaces, cell_sets=cell_sets)
+        chosen = surfaces[info['surface_id']] if info['valid'] else None
         projection = None
-        if chosen is None and label == 'start':
+        if chosen is None and label == 'start' and not info['ambiguous']:
             # R3-02 L2-A1：受控投影（默认关闭）。只把**规划接触点**投到合法支撑，
             # 估计位姿不覆盖；窗口=已治理 max_step_m；歧义/未知/超窗一律拒绝。
             projection = _planned_contact(map_value, point, config, surfaces, cell_sets)
             if projection is not None:
                 chosen = surfaces[projection['surface_id']]
         if chosen is None:
-            info = associate(map_value, point, config,
-                             tol=config.support_assoc_tol_m if label == 'start' else None,
-                             map_version=map_value.get('map_version'))
             raise LocalError('E_LOCAL_SUPPORT',
                              '%s requires a matching z support | z=%s z_tol=%.6g 候选=%d 歧义=%s 地图=%s'
-                             % (label, round(point[2], 4),
-                                config.support_assoc_tol_m if label == 'start' else config.support_tol_m,
+                             % (label, round(point[2], 4), tol,
                                 len(info['candidates']), info['ambiguous'], info['map_version']))
         if not safe_ceiling(point, chosen['surface_id']):
             raise LocalError('E_LOCAL_CLEARANCE', label + ' is below a low ceiling')
-        info = assoc_info(point, tol)
         if projection is not None:
-            # 严格关联未通过、由受控投影补出接触点：如实标记来源与差值。
-            info = dict(info)
-            info.update(valid=True, ambiguous=False,
-                        surface_id=projection['surface_id'],
+            info.update(valid=True, surface_id=projection['surface_id'],
+                        z_reference=projection['z_reference'],
+                        residual_z=projection['assoc_delta_m'],
                         assoc_delta_m=projection['assoc_delta_m'],
                         projected=True, contact_projection=projection)
         return chosen['surface_id'], info

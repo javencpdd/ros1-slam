@@ -1,5 +1,6 @@
 """Real local input/control/publish paths with injected ROS and clocks only."""
 import copy
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
@@ -73,6 +74,40 @@ class LocalAdapterTests(unittest.TestCase):
             self.assertEqual((message.linear.x,message.linear.y,message.linear.z,
                               message.angular.x,message.angular.y,message.angular.z),(0.,)*6)
         self.assertEqual(self.control.history[-1][1],(0.,0.,0.))
+
+    def test_contact_projection_alone_cannot_complete_independent_task(self):
+        self.fixture(body=False)
+        surface = {
+            'surface_id': 'ground', 'z_reference': 0., 'data_uri': 'fixture://ground',
+            'footprint': dict(min_x=-1., min_y=-1., max_x=2., max_y=2.), 'edges': [],
+            'cells': {(i, j) for i in range(-10, 20) for j in range(-10, 20)},
+        }
+        value = node.native.rep.build_support_map(
+            'projection_arrival', .1, [-1., -1., 0.], [surface], [],
+            {'uri': 'fixture://arrival', 'sha256': '0' * 64})
+        cfg = replace(self.control.config, contact_projection_enabled=True)
+        self.control.config = cfg
+        goal = (.2, 0., 0.)
+        result = node.native.plan(value, (0., 0., .007), goal, now=100., config=cfg)
+        self.shared.update(map=value, goal=goal, result=result, reference_type='none', mission_id=1)
+        message = pose(stamp=100.001)
+        message.pose.position.z = .007
+        self.clock.update(ros=100.001, wall=10.001)
+        self.assertIsNone(self.input.accept(message, 100.001, 10.001))
+        output = self.tick()
+        self.assertEqual(output['reason'], 'track')
+        self.assertFalse(output['complete'])
+        status = json.loads(self.status.messages[-1].data)
+        self.assertEqual(status['contact_projection']['map_version'], value['map_version'])
+        self.assertAlmostEqual(status['assoc_delta_m'], .007)
+        self.assertEqual(self.shared['pose'][2], .007)
+
+        self.clock.update(ros=100.002, wall=10.002)
+        self.assertIsNone(self.input.accept(pose(stamp=100.002), 100.002, 10.002))
+        output = self.tick()
+        self.assertEqual(output['reason'], 'task_arrived')
+        self.assertTrue(output['complete'])
+        self.assert_zero()
 
     def test_gait_switch_holds_zero_until_chassis_confirms_and_settles(self):
         self.fixture()

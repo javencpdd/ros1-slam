@@ -1,0 +1,17 @@
+54d61aece4a8f56691e30045302bf098980214c38a338b2924a9223f47d8831e  /tmp/r302_planar
+ros-noetic-dwa-local-planner	1.17.3-1focal.20250521.005823
+ros-noetic-teb-local-planner	0.9.1-1focal.20250521.005922
+[33m[ WARN] [1796261505.726718867]: TebLocalPlannerROS: trajectory is not feasible. Resetting planner...[0m
+[0m[ INFO] [1796261505.191382832]: No robot footprint model specified for trajectory optimization. Using point-shaped model.[0m
+[0m[ INFO] [1796261505.192892433]: Parallel planning in distinctive topologies enabled.[0m
+[0m[ INFO] [1796261505.192938746]: No costmap conversion plugin specified. All occupied costmap cells are treaten as point obstacles.[0m
+[0m[ INFO] [1796261505.198956643]: odom received![0m
+FREE plugin=teb_local_planner/TebLocalPlannerROS ok=1 vx=0.247509 vy=0 wz=0 plan_points=21
+OCCUPIED plugin=teb_local_planner/TebLocalPlannerROS ok=0 vx=0 vy=0 wz=0 robot_cell=254
+[33m[ WARN] [1796261507.164204642]: DWA planner failed to produce path.[0m
+[0m[ INFO] [1796261506.721856333]: Sim period is set to 0.10[0m
+[0m[ INFO] [1796261506.733555050]: odom received![0m
+[0m[ INFO] [1796261507.103943891]: Got new plan[0m
+FREE plugin=dwa_local_planner/DWAPlannerROS ok=1 vx=0.0894737 vy=0 wz=0 plan_points=21
+OCCUPIED plugin=dwa_local_planner/DWAPlannerROS ok=0 vx=0 vy=0 wz=0 robot_cell=254
+TEB_RC=0 DWA_RC=0

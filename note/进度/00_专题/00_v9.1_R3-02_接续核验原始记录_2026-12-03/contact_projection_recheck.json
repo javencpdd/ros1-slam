@@ -1,0 +1,231 @@
+{
+ "config": {
+  "support_tol_m": 1e-06,
+  "support_assoc_tol_m": 1e-06,
+  "contact_projection_enabled": true,
+  "projection_window_m": 0.2,
+  "max_step_m": 0.2
+ },
+ "cases": [
+  {
+   "case": "1_flat_7mm_offset",
+   "passed": true,
+   "observed": {
+    "ok": true,
+    "projected": true,
+    "surface_id": "s0",
+    "assoc_delta_m": 0.0073,
+    "contact_z": 0.0,
+    "estimated_pose": [
+     0.0,
+     0.0,
+     0.0073
+    ],
+    "first_point_z": 0.0073
+   },
+   "expected": {
+    "projected": true,
+    "surface_id": "s0",
+    "assoc_delta_m": 0.0073,
+    "contact_z": 0.0
+   }
+  },
+  {
+   "case": "1b_flat_7mm_offset_projection_off",
+   "passed": true,
+   "observed": {
+    "ok": false,
+    "error": "E_LOCAL_SUPPORT",
+    "detail": "start requires a matching z support | z=0.0073 z_tol=1e-06 候选=0 歧义=False 地图=1"
+   },
+   "expected": {
+    "error": "E_LOCAL_SUPPORT"
+   }
+  },
+  {
+   "case": "2_step_transition_7mm",
+   "passed": true,
+   "observed": {
+    "ok": true,
+    "projected": true,
+    "surface_id": "s0",
+    "assoc_delta_m": 0.0073,
+    "contact_z": 0.0,
+    "estimated_pose": [
+     -0.4,
+     0.0,
+     0.0073
+    ],
+    "first_point_z": 0.0073
+   },
+   "expected": {
+    "projected": true,
+    "surface_id": "s0",
+    "assoc_delta_m": 0.0073
+   }
+  },
+  {
+   "case": "3_band_ramp_10mm",
+   "passed": true,
+   "observed": {
+    "ok": true,
+    "projected": true,
+    "surface_id": "b01",
+    "assoc_delta_m": 0.01,
+    "contact_z": 0.06,
+    "estimated_pose": [
+     -1.0,
+     0.0,
+     0.07
+    ],
+    "first_point_z": 0.07
+   },
+   "expected": {
+    "projected": true,
+    "surface_id": "b01",
+    "assoc_delta_m": 0.01
+   }
+  },
+  {
+   "case": "4_ambiguous_layers",
+   "passed": true,
+   "observed": {
+    "ok": false,
+    "error": "E_LOCAL_SUPPORT",
+    "detail": "start requires a matching z support | z=0.05 z_tol=1e-06 候选=0 歧义=False 地图=1"
+   },
+   "expected": {
+    "error": "E_LOCAL_SUPPORT"
+   }
+  },
+  {
+   "case": "5_wrong_goal_layer",
+   "passed": true,
+   "observed": {
+    "ok": false,
+    "error": "E_LOCAL_SUPPORT",
+    "detail": "goal requires a matching z support | z=0.4 z_tol=1e-06 候选=0 歧义=False 地图=1"
+   },
+   "expected": {
+    "error": "E_LOCAL_SUPPORT"
+   }
+  },
+  {
+   "case": "6_left_support_0p5",
+   "passed": true,
+   "observed": {
+    "ok": false,
+    "error": "E_LOCAL_SUPPORT",
+    "detail": "start requires a matching z support | z=0.5 z_tol=1e-06 候选=0 歧义=False 地图=1"
+   },
+   "expected": {
+    "error": "E_LOCAL_SUPPORT"
+   }
+  },
+  {
+   "case": "7_unobserved_area",
+   "passed": true,
+   "observed": {
+    "ok": false,
+    "error": "E_LOCAL_SUPPORT",
+    "detail": "start requires a matching z support | z=0.01 z_tol=1e-06 候选=0 歧义=False 地图=1"
+   },
+   "expected": {
+    "error": "E_LOCAL_SUPPORT"
+   }
+  },
+  {
+   "case": "8_drift_0p19_within_window",
+   "passed": true,
+   "observed": {
+    "ok": true,
+    "projected": true,
+    "surface_id": "s0",
+    "assoc_delta_m": 0.19,
+    "contact_z": 0.0,
+    "estimated_pose": [
+     0.0,
+     0.0,
+     0.19
+    ],
+    "first_point_z": 0.19
+   },
+   "expected": {
+    "projected": true,
+    "assoc_delta_m": 0.19
+   }
+  },
+  {
+   "case": "8b_drift_0p21_over_window",
+   "passed": true,
+   "observed": {
+    "ok": false,
+    "error": "E_LOCAL_SUPPORT",
+    "detail": "start requires a matching z support | z=0.21 z_tol=1e-06 候选=0 歧义=False 地图=1"
+   },
+   "expected": {
+    "error": "E_LOCAL_SUPPORT"
+   }
+  },
+  {
+   "case": "12_map_version_recorded",
+   "passed": true,
+   "observed": {
+    "map_version_recorded": true
+   },
+   "expected": {
+    "map_version": 3
+   }
+  },
+  {
+   "case": "13_footprint_without_observed_cells",
+   "passed": true,
+   "observed": {
+    "ok": false,
+    "error": "E_LOCAL_SUPPORT",
+    "detail": "start requires a matching z support | z=0.007 z_tol=1e-06 候选=0 歧义=False 地图=1"
+   },
+   "expected": {
+    "error": "E_LOCAL_SUPPORT"
+   }
+  },
+  {
+   "case": "14_tracking_rejects_layers_outside_declared_segment",
+   "passed": true,
+   "observed": {
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "stop": true,
+    "complete": false,
+    "reason": "E_LOCAL_SUPPORT"
+   },
+   "expected": {
+    "reason": "E_LOCAL_SUPPORT",
+    "stop": true
+   }
+  },
+  {
+   "case": "15_tracking_requires_declared_support",
+   "passed": true,
+   "observed": {
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "stop": true,
+    "complete": false,
+    "reason": "E_LOCAL_SUPPORT"
+   },
+   "expected": {
+    "reason": "E_LOCAL_SUPPORT",
+    "stop": true
+   }
+  }
+ ],
+ "passed": 14,
+ "total": 14
+}

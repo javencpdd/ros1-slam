@@ -28,6 +28,19 @@ TASK_ARRIVAL_OVERRIDABLE = {'E_LOCAL_SUPPORT', 'E_LOCAL_NO_TRAJECTORY', 'E_LOCAL
                             'E_LOCAL_WORLD_UPDATED', 'hold', 'segment_complete'}
 
 
+def _has_arrival_support(snapshot, config):
+    """In projection mode, completion still requires actual support on the goal layer."""
+    value = snapshot.get('map')
+    if value is None:
+        return False
+    try:
+        observed = native._support_at(value, snapshot['pose'], config, tol=config.support_assoc_tol_m)
+        goal = native._support_at(value, snapshot['goal'], config)
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return False
+    return observed is not None and goal is not None and observed['surface_id'] == goal['surface_id']
+
+
 def finalize_output(out, orientation, body_enabled):
     """Decide both command streams before either is published."""
     try:
@@ -197,8 +210,9 @@ class LocalControl:
             out = dict(velocity=[0., 0., 0.], stop=True, reason=reason or snapshot['last_error'])
         # ★独立任务终态★：进入任务到达半径即收口；只认公共契约 reference_type=='none'。
         arrived = task_arrival(snapshot, self.config)
-        if arrived is not None and (not out.get('stop')
-                                    or out.get('reason') in TASK_ARRIVAL_OVERRIDABLE):
+        if (arrived is not None and isinstance(out, dict)
+                and (not self.config.contact_projection_enabled or _has_arrival_support(snapshot, self.config))
+                and (not out.get('stop') or out.get('reason') in TASK_ARRIVAL_OVERRIDABLE)):
             # ★不丢底层失败原因★：支撑/轨迹类失败被"已到达"覆盖时必须留痕，
             # 否则历史 E_LOCAL_SUPPORT 形态会被判成干净成功、故障从状态面消失。
             if out.get('reason') not in (None, 'track'):
@@ -251,6 +265,12 @@ class LocalControl:
                     contact_action = ('clear', None)
             if final_reason:
                 out = dict(velocity=[0., 0., 0.], stop=True, reason=final_reason)
+            elif (self.config.contact_projection_enabled and isinstance(out, dict)
+                  and out.get('reason') == 'task_arrived'
+                  and (task_arrival(self.shared, self.config) is None
+                       or not _has_arrival_support(self.shared, self.config))):
+                out = dict(velocity=[0., 0., 0.], stop=True, complete=False,
+                           reason='hold', hold_branch='arrival_support_recheck')
             # Gait changes happen only while stopped: hold zero from the desired
             # change until the chassis reports the new gait active and settled.
             # Timeout/stale keep the hold; a fail-closed reason above still wins.

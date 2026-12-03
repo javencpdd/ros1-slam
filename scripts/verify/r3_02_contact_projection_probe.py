@@ -108,12 +108,14 @@ def run_case(name, map_value, start, goal, config, expect):
                     'contact_z': result['contact_pose']['z_reference'],
                     'estimated_pose': [round(v, 6) for v in result['estimated_pose']],
                     'first_point_z': round(result['trajectory'][0][2], 6)}
-        passed = observed['projected'] is expect.get('projected', observed['projected'])
+        passed = 'error' not in expect and observed['projected'] is expect.get('projected', observed['projected'])
         if 'surface_id' in expect:
             passed = passed and observed['surface_id'] == expect['surface_id']
         if 'assoc_delta_m' in expect:
             passed = passed and abs((observed['assoc_delta_m'] or 0)
                                     - expect['assoc_delta_m']) <= 2e-3
+        if 'contact_z' in expect:
+            passed = passed and observed['contact_z'] == expect['contact_z']
     except native.LocalError as error:
         observed = {'ok': False, 'error': error.code, 'detail': str(error.detail)[:96]}
         passed = error.code == expect.get('error')
@@ -133,7 +135,7 @@ def main():
     # 1 平地毫米级偏差：7.3 mm（实测台阶中段同量级）
     rows.append(run_case('1_flat_7mm_offset', flat(), (0.0, 0.0, 0.0073), (1.2, 0.0, 0.0),
                          on, {'projected': True, 'surface_id': 's0',
-                              'assoc_delta_m': 0.0073}))
+                              'assoc_delta_m': 0.0073, 'contact_z': 0.0}))
     # 1b 同一场景在投影关闭时仍必须拒绝（证明默认不变）
     rows.append(run_case('1b_flat_7mm_offset_projection_off', flat(),
                          (0.0, 0.0, 0.0073), (1.2, 0.0, 0.0), off,
@@ -181,6 +183,20 @@ def main():
     rows.append({'case': '12_map_version_recorded', 'passed': result_ok,
                  'observed': {'map_version_recorded': result_ok},
                  'expected': {'map_version': 3}})
+    bbox_only = flat()
+    del bbox_only['surfaces'][0]['cells']
+    rows.append(run_case('13_footprint_without_observed_cells', bbox_only,
+                         (0.0, 0.0, 0.007), (1.2, 0.0, 0.0), on, {'error': 'E_LOCAL_SUPPORT'}))
+    for label, value, support in (
+            ('14_tracking_rejects_layers_outside_declared_segment', ambiguous_layers(), 'low'),
+            ('15_tracking_requires_declared_support', flat(), None)):
+        segment = {'ok': True, 'map_id': value['map_id'], 'map_version': value['map_version'],
+                   'trajectory': [(-.5, 0., 0., 0.), (.5, 0., 0., 1.)],
+                   'surfaces': [support, support], 'created_at': 0., 'valid_until': 1.}
+        out = native.track_segment(value, segment, (0., 0., .05), .1, [], config=on)
+        rows.append({'case': label,
+                     'passed': out['reason'] == 'E_LOCAL_SUPPORT' and out['stop'] and not out['complete'],
+                     'observed': out, 'expected': {'reason': 'E_LOCAL_SUPPORT', 'stop': True}})
 
     report = {'config': {'support_tol_m': on.support_tol_m,
                          'support_assoc_tol_m': on.support_assoc_tol_m,

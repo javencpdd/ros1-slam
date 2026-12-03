@@ -1,0 +1,39 @@
+{
+  "master": "http://127.0.0.1:11311",
+  "map": "probe",
+  "map_version": 1,
+  "estimated_pose": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "start_candidate": [
+    0.6,
+    0.0,
+    0.0
+  ],
+  "start_task_complete": false,
+  "supported_task_status": "task_arrived",
+  "supported_candidate": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "writer": "/r302_local",
+  "input": "published pose and known support cells",
+  "motion_request_type": "v9.motion_request/1",
+  "disarmed_zero_frames": 3,
+  "permitted_twist_xyw": [
+    0.5,
+    0.0,
+    0.0
+  ],
+  "supported_safety_twist_xyw": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "authorized_output_writers": [
+    "/r302_safety"
+  ]
+}

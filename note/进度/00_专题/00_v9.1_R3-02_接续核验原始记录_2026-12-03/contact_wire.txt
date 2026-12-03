@@ -1,0 +1,32 @@
+{
+  "master": "http://127.0.0.1:11311",
+  "map": "probe",
+  "map_version": 1,
+  "estimated_pose": [
+    0.0,
+    0.0,
+    0.007
+  ],
+  "projection": {
+    "surface_id": "s0",
+    "assoc_delta_m": 0.007,
+    "z_reference": 0.0,
+    "window_m": 0.2,
+    "basis": "point_in_cells+below_only+unique_height",
+    "map_version": 1
+  },
+  "offset_candidate": [
+    0.5996328372963192,
+    0.0,
+    -0.020987149305371173
+  ],
+  "offset_task_complete": false,
+  "supported_task_status": "task_arrived",
+  "supported_candidate": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "writer": "/r302_local",
+  "input": "published pose and known support cells"
+}
