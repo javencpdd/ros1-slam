@@ -42,13 +42,18 @@ set(V8P_RUNTIME_DIRS
   configs
   scenarios
   launch
-  scripts)
+  scripts
+  delivery
+  probe_mode3)
 
 install(DIRECTORY ${V8P_RUNTIME_DIRS}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
         PATTERN "__pycache__" EXCLUDE
         PATTERN "*.pyc" EXCLUDE
-        PATTERN "tests" EXCLUDE)
+        PATTERN "tests" EXCLUDE
+        PATTERN "test_*.py" EXCLUDE
+        PATTERN "__pycache__" EXCLUDE
+        PATTERN "*.pyc" EXCLUDE)
 
 install(FILES regression_scenes.py README.md
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
