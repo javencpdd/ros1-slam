@@ -1,0 +1,21 @@
+== launch 命令来源（应全为 install 路径）==
+cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install/lib/v8_algorithm/run_local_ros_node.py
+cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install/lib/v8_algorithm/run_topic_node.py
+cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install/share/nav_platform/scripts/run_map_file.py
+cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install/share/nav_platform/scripts/run_path_goal.py
+
+== 退出节点与首条错误 ==
+pid 827, exit code 1, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install/share/nav_platform/scripts/run_map_file.py __name:=map __log:=/opt/ros1-slam/logs/880704fa-ef4d-11f1-a799-562961470211/v8-3d-map-map-2.log
+pid 828, exit code 1, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install/lib/v8_algorithm/run_topic_node.py /v8/3d/global/goal:=/v8/3d/global/goal /v8_support_map:=/v8_support_map __name:=global __log:=/opt/ros1-slam/logs/880704fa-ef4d-11f1-a799-562961470211/v8-3d-global-global-4.log
+pid 831, exit code 1, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install/share/nav_platform/scripts/run_path_goal.py /v8/3d/global/path:=/v8/3d/global/path __name:=path_goal __log:=/opt/ros1-slam/logs/880704fa-ef4d-11f1-a799-562961470211/v8-3d-path_goal-path_goal-8.log
+pid 832, exit code 1, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install/lib/v8_algorithm/run_local_ros_node.py /v8/chassis/gait:=/v8/chassis/gait /v8/local/cancel:=/v8/local/cancel /v8/local/goal:=/v8/local/goal /v8/local/localization_ok:=/v8/local/localization_ok /v8/local/obstacles:=/v8/local/obstacles /v8/local/pose:=/v8/local/pose /v8_support_map:=/v8_support_map __name:=local __log:=/opt/ros1-slam/logs/880704fa-ef4d-11f1-a799-562961470211/v8-3d-local-local-9.log
+
+== 错误样本 ==
+ModuleNotFoundError: No module named 'topic_node'
+ModuleNotFoundError: No module named 'path_goal_node'
+ModuleNotFoundError: No module named 'ros_node'
+    raise KeyError(key)
+KeyError: '~map_json'
+[31mERROR: cannot launch node of type [nav_platform/framework/nodes/lite3_carrier_node.py]: Cannot locate node of type [framework/nodes/lite3_carrier_node.py] in package [nav_platform]. Make sure file exists in package path and permission is set to executable (chmod +x)[0m
+[31mERROR: cannot launch node of type [nav_platform/framework/nodes/ultrasonic_guard_node.py]: Cannot locate node of type [framework/nodes/ultrasonic_guard_node.py] in package [nav_platform]. Make sure file exists in package path and permission is set to executable (chmod +x)[0m
+[31mERROR: cannot launch node of type [nav_platform/framework/nodes/stair_gait_guard_node.py]: Cannot locate node of type [framework/nodes/stair_gait_guard_node.py] in package [nav_platform]. Make sure file exists in package path and permission is set to executable (chmod +x)[0m
