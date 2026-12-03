@@ -1,0 +1,79 @@
+{
+ "velocity": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "stop": true,
+ "reason": "E_LOCAL_NOT_READY",
+ "clock": "ros_source+monotonic_progress",
+ "pose_clock": {
+  "ok": false,
+  "reason": "E_POSE_MISSING",
+  "source_stamp": null,
+  "observed_source_stamp": null,
+  "source_age_s": null,
+  "progress_age_s": null,
+  "epoch": 0
+ },
+ "wall_watchdog_s": 5.0,
+ "plan_ms": null,
+ "detail": null,
+ "map_version": null,
+ "plan_ms_max": 0.0,
+ "latched": true,
+ "plain_twist_frame": null,
+ "capability_domain": "experimental_kinematic_carrier",
+ "reference_type": "path",
+ "reference": {
+  "type_id": "v9.route/1",
+  "reference_type": "path",
+  "source": "path",
+  "mission_id": 21,
+  "path_revision": 1,
+  "execution_generation": 1,
+  "waypoint_index": 0,
+  "waypoints": 2,
+  "seq": 0,
+  "valid_until": 1796270553.965051,
+  "map_id": "v8_m1_hdl",
+  "map_version": 2,
+  "surface_id": "s0"
+ },
+ "mission_id": 21,
+ "plan_ref_source": null,
+ "task_complete": false,
+ "underlying_reason": null,
+ "obstacles_map_verified": null,
+ "obstacles_map_reason": null,
+ "pose_plan_age_s": null,
+ "cancel": {
+  "requested": true,
+  "seq": 0,
+  "reason": null
+ },
+ "input_ages": {
+  "pose": 1e+100,
+  "obstacles": 1e+100,
+  "localization": 1e+100,
+  "obstacles_cb": 0,
+  "max_age": 1.0
+ },
+ "contract": {
+  "pose_error": "E_LOCAL_NOT_READY",
+  "pose_detail": "E_POSE_MISSING",
+  "pose": null,
+  "goal": null,
+  "mission": 21,
+  "revision": 1,
+  "waypoint": 0,
+  "revoked_mission": 21,
+  "stop_latched": true,
+  "last_error": "E_LOCAL_NOT_READY",
+  "worker_alive": null,
+  "worker_pending": null,
+  "generation": 3,
+  "result_generation": -1,
+  "result_at": -1e+100
+ }
+}

@@ -305,6 +305,10 @@ class LocalControl:
                           capability_domain='experimental_kinematic_carrier' if self.profile is None else 'validated_robot_profile',
                           reference_type=snapshot.get('reference_type'),
                           reference=snapshot.get('reference'),
+                          # 参考被拒时给出明确码（跟踪类 reason 会盖住 last_error）
+                          reference_error=(snapshot.get('last_error')
+                                           if str(snapshot.get('last_error') or '')
+                                           .startswith('E_LOCAL_REFERENCE') else None),
                           mission_id=snapshot.get('mission_id'),
                           plan_ref_source=snapshot.get('plan_ref_source'),
                           task_complete=bool(snapshot.get('task_complete')),
