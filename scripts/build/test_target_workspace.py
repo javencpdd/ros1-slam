@@ -91,6 +91,17 @@ class TargetWorkspaceTests(unittest.TestCase):
             self.plan("x86_sim", **{**layout, "workspaces_root": self.ws / "src/workspaces"})
         self.assertFalse(workspace_root.exists())
 
+    def test_generated_outputs_cannot_overlap_target_or_extra_sources(self):
+        extra = self.root / "simulation/ws/src"
+        extra.mkdir(parents=True)
+        (self.root / "navigation").mkdir()
+        for root in (self.root, extra, extra / "outputs"):
+            with self.subTest(root=root), self.assertRaisesRegex(tw.PlanError, "unsafe generated workspace"):
+                self.plan("x86_sim", extra_sources=[extra], workspaces_root=root, abi="test",
+                          environment_sha256="1" * 64)
+        self.assertEqual(list(extra.iterdir()), [])
+        self.assertEqual(list((self.root / "navigation").iterdir()), [])
+
     def test_public_package_must_be_declared_in_navigation(self):
         source = self.root / "navigation/interfaces"
         source.mkdir(parents=True)

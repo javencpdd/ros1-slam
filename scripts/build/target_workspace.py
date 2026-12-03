@@ -213,9 +213,9 @@ def plan(workspace, target, profiles_path, extra_sources=(), *, navigation_sourc
                             if key.startswith("navigation/")}
     packages, ignored = (discover(source, legacy_overrides)
                          if source.is_dir() else ({}, set()))
-    roots_to_merge = ([navigation] if navigation.is_dir() else []) + list(extra_sources)
+    extra_sources = [Path(os.path.abspath(path)) for path in extra_sources]
+    roots_to_merge = ([navigation] if navigation.is_dir() else []) + extra_sources
     for extra in roots_to_merge:
-        extra = Path(os.path.abspath(extra))
         if not extra.is_dir():
             raise PlanError(f"extra source is not a directory: {extra}")
         extra_packages, extra_ignored = discover(extra, navigation_overrides if extra == navigation else {})
@@ -273,7 +273,10 @@ def plan(workspace, target, profiles_path, extra_sources=(), *, navigation_sourc
         if not isinstance(environment_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", environment_sha256):
             raise PlanError("generated workspace layout requires a pinned environment SHA-256")
         output_root = Path(os.path.abspath(workspaces_root))
-        if output_root.resolve() != output_root or any(within(output_root, root) for root in (source, navigation)):
+        profile_base = output_root / "navigation" / target / abi
+        source_roots = (source, navigation, *(path.resolve() for path in extra_sources))
+        if (output_root.resolve() != output_root
+                or any(within(profile_base, root) or within(root, profile_base) for root in source_roots)):
             raise PlanError(f"unsafe generated workspace root: {output_root}")
         sources = {name: package["path"] for name, package in selected.items()}
         sources.update({f"python/{name}": path for name, path in python_packages.items()})
@@ -285,7 +288,7 @@ def plan(workspace, target, profiles_path, extra_sources=(), *, navigation_sourc
                       "python_version": sys.version.split()[0], "ros_distro": "noetic"}
         build_key = hashlib.sha256(json.dumps(generation, sort_keys=True).encode()).hexdigest()
         generation["build_key"] = build_key
-        profile_path = output_root / generation["system"] / target / abi / build_key
+        profile_path = profile_base / build_key
         paths = {"profile": profile_path, "source_view": profile_path / "src",
                  **{name: profile_path / name for name in ("build", "devel", "install")}}
     check_outputs(paths, output_root)
