@@ -39,7 +39,7 @@ make release    # install + dist/ros1-slam-simulation-<version>.tar.gz + manifes
 - P1 manifest 以 `launch.package: v8_simulation` / `lite3_gazebo_sim` 装配本仓包，包名不变。
 - 容器把本仓 `ws` 挂到 `/opt/ros1-slam/sim_ws`，入口 source `sim_ws/devel/setup.bash`；`roslaunch <pkg>` 经 `ROS_PACKAGE_PATH` 解析。
 - 场景脚本 `scenarios/two_floor_nav/scene.py` 的 `PLATFORM` 走 `V8_PLATFORM_ROOT`（集成期依赖 P1 平台源码），不硬编码单仓路径。
-- 本仓**不 import** P1 包源码；`grep -rn "import v8_platform\|from v8_platform"` 为空。
+- 本仓**不 import** P1 包源码；`grep -rn "import nav_platform\|from nav_platform"` 为空。
 
 ## 来源
 
