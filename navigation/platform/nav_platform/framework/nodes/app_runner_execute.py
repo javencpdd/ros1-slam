@@ -553,6 +553,16 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         except Exception as error:
             result['ok'] = False
             result['trace_error'] = repr(error)
+    if assembly is not None and not result['ok']:
+        # 没到目标也把各组件最后几十行交出来：不起来和"起来了但不干活"是两类问题，
+        # 只有 stdout 尾部能区分（例如 local 收到 goal 却没出轨迹）。
+        tails = {}
+        for name, runner in (getattr(assembly, 'runners', None) or {}).items():
+            if hasattr(runner, 'tail'):
+                line = runner.tail(40)
+                if line:
+                    tails[name] = line
+        result['component_tails'] = tails
     Path(out_path).write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n')
     print(json.dumps({k: result[k] for k in ('ok', 'checks', 'path', 'local_trajectory',
                                              'carrier_final', 'markers', 'error')},
