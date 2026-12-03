@@ -141,7 +141,9 @@ def default_command(instance, component, execution_context=None):
             encoding='utf-8')
         json.dump(payload, handle, ensure_ascii=False)
         handle.close()
-        return (['python3', str(HERE / 'param_exec.py'), handle.name],
+        # 以模块方式起：param_exec 在 G15 迁到 nav_platform/adapters/，写死 HERE/param_exec.py
+        # 会指向 runtime 目录下的不存在文件（安装态实测 E_ORCH_READY_TIMEOUT: local）。
+        return (['python3', '-m', 'nav_platform.adapters.param_exec', handle.name],
                 spec.get('ready_marker'))
     return command, spec.get('ready_marker')
 

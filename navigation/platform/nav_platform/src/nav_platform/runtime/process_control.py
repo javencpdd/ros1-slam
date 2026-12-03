@@ -48,7 +48,16 @@ def wait_ready(runners, timeout=READY_TIMEOUT, interval=READY_INTERVAL):
         if not pending:
             return
         if time.monotonic() >= deadline:
-            raise OrchestratorError('E_ORCH_READY_TIMEOUT', '未就绪: %s' % ','.join(sorted(pending)))
+            detail = []
+            for runner in runners:
+                if runner.id in pending and hasattr(runner, 'tail'):
+                    line = runner.tail()
+                    if line:
+                        detail.append('%s: %s' % (runner.id, line))
+            raise OrchestratorError(
+                'E_ORCH_READY_TIMEOUT',
+                '未就绪: %s%s' % (','.join(sorted(pending)),
+                                 ('\n' + '\n'.join(detail)) if detail else ''))
         time.sleep(interval)
 
 

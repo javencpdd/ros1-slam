@@ -114,7 +114,7 @@ def main():
         command, marker = runtime.default_command(plan['instances'][0],
                                                   catalog['components'][plan['instances'][0]['component']])
         result['command'] = command[:2]
-        result['uses_param_exec'] = command[1].endswith('param_exec.py')
+        result['uses_param_exec'] = 'nav_platform.adapters.param_exec' in command
         result['ready_marker'] = marker
         runner = runtime.ProcessRunner(spec, command, ready_marker=marker)
         runner.start()

@@ -59,6 +59,7 @@ class ProcessRunner(orch.ComponentRunner):
         self._reader = None
         self._tracked_pids = set()
         self._tracked_pgids = set()
+        self._tail = []
 
     def start(self):
         # Orchestrator.start() owns startup. Repeated calls for an already live runner
@@ -69,7 +70,9 @@ class ProcessRunner(orch.ComponentRunner):
             raise orch.OrchestratorError('E_ORCH_RUNNER_RESTART',
                                          '%s 运行件已用过，请创建新实例' % self.id)
         self.proc = subprocess.Popen(
-            self.cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            # stderr 必须并到同一股流：组件起不来时真正的 Traceback 都在 stderr，
+            # 丢进 DEVNULL 就只剩"未就绪"这句没有信息量的结论（本地排障已因此空转过）。
+            self.cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             start_new_session=True, env=self.env)
         self.pgid = self.proc.pid
         self._tracked_pids, self._tracked_pgids = set(), set()
@@ -78,6 +81,10 @@ class ProcessRunner(orch.ComponentRunner):
         self._reader = threading.Thread(target=self._drain_stdout, daemon=True)
         self._reader.start()
         return self
+
+    def tail(self, limit=20):
+        """最近若干行（含 stderr），只用于失败诊断，不参与就绪判据。"""
+        return ' | '.join(self._tail[-limit:])
 
     def _drain_stdout(self):
         """持续读出，避免 READY 后日志塞满管道反过来挂住任务。
@@ -95,8 +102,12 @@ class ProcessRunner(orch.ComponentRunner):
                 pending += chunk
                 while b'\n' in pending:
                     line, pending = pending.split(b'\n', 1)
+                    text = line.decode('utf-8', 'replace').strip()
                     if marker and marker in line:
                         self._ready_line_seen = True
+                    if text:
+                        self._tail.append(text)
+                        del self._tail[:-200]
                 pending = pending[-65536:]
         except (OSError, ValueError):
             pass  # reap() may close the stream once all group members have stopped.

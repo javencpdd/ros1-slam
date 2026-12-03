@@ -107,9 +107,9 @@ class RuntimeTests(unittest.TestCase):
         mux['namespace'] = '/nav'
         command, _ = runtime.default_command(
             mux, catalog['components'][mux['component']])
-        self.assertEqual((command[0], Path(command[1]).name),
-                         ('python3', 'param_exec.py'))
-        payload = json.loads(Path(command[2]).read_text())
+        self.assertEqual(command[:3],
+                         ['python3', '-m', 'nav_platform.adapters.param_exec'])
+        payload = json.loads(Path(command[3]).read_text())
         self.assertEqual(payload['namespace'], '/nav')
         self.assertEqual(payload['param_files'],
                          ['lite3_safety:config/cmd_vel_mux.yaml'])
@@ -121,17 +121,17 @@ class RuntimeTests(unittest.TestCase):
                         payload['argv'])
         self.assertIn('__name:=mux', payload['argv'])
         self.assertIn('__ns:=/nav', payload['argv'])
-        Path(command[2]).unlink()
+        Path(command[3]).unlink()
 
     def test_node_config_is_loaded_through_param_exec(self):
         plan, catalog = plan_for(G_LOCAL_NATIVE)
         local = plan['instances'][0]
         command, marker = runtime.default_command(
             local, catalog['components'][local['component']])
-        self.assertEqual((command[0], Path(command[1]).name),
-                         ('python3', 'param_exec.py'))
+        self.assertEqual(command[:3],
+                         ['python3', '-m', 'nav_platform.adapters.param_exec'])
         self.assertIsNone(marker)
-        payload = json.loads(Path(command[2]).read_text())
+        payload = json.loads(Path(command[3]).read_text())
         self.assertEqual(payload['config_path'], local['config'])
         self.assertEqual((payload['name'], payload['namespace']), ('local', None))
         self.assertTrue(payload['argv'][0].endswith('run_local_ros_node.py')
@@ -139,17 +139,17 @@ class RuntimeTests(unittest.TestCase):
                                                   'run_local_ros_node.py'],
                         payload['argv'])
         self.assertIn('__name:=local', payload['argv'])
-        Path(command[2]).unlink()
+        Path(command[3]).unlink()
         plugin_plan, plugin_catalog = plan_for(GPLUGIN)
         plus = copy.deepcopy(plugin_plan['instances'][0])
         plus['config'] = local['config']
         command, _ = runtime.default_command(
             plus, plugin_catalog['components'][plus['component']])
-        payload = json.loads(Path(command[2]).read_text())
+        payload = json.loads(Path(command[3]).read_text())
         self.assertEqual(payload['argv'][:3], ['rosrun', 'nodelet', 'nodelet'])
         self.assertIn('standalone', payload['argv'])
         self.assertTrue(payload['config_path'].endswith('configs/local_native.yaml'))
-        Path(command[2]).unlink()
+        Path(command[3]).unlink()
 
     def test_boundary_graph_passes_twist_and_udp_params_to_real_node(self):
         plan, catalog = plan_for(BOUNDARY)
