@@ -1,0 +1,16 @@
+== 安装态（新代际）==
+install=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/b581e05d4b9a972f78d9e0d56e83dd1c286fb9ab68e008dd90a55a0136cb4b39/install
+graph_digest=6f827c35b0be4a7c
+
+== 裸 graph 启动失败根因 ==
+grep: /tmp/plan.launch: No such file or directory
+渲染里 map 节点只有 map_topic/status_topic，无 map_json ⇒ 节点读 ~map_json 失败退出；
+生产路径由 app 配置的 map_registry + map{id,version} 解析出具体文件并注入。
+
+== app_runner 修复前后 ==
+修复前：NameError: dry_run（安装产物 exit 1）
+修复后：dry_run ok，task lite3_real_v4 → graph 6f827c35 → map v4 sha bc9838c5
+
+== --execute 失败面 ==
+  File "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/b581e05d4b9a972f78d9e0d56e83dd1c286fb9ab68e008dd90a55a0136cb4b39/install/lib/python3/dist-packages/nav_platform/assembly/execution.py", line 327, in validate_app_request
+    raise FrameworkError('E_EXEC_MODE', '--real and configured mode disagree')
