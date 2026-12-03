@@ -35,6 +35,9 @@ ros1_runtime_env() {
     # 世界加载不完 ⇒ gazebo_ros 的 spawn_sdf_model 等服务根本不注册，表现为
     # app_runner 等 spawn 超时。模型资产由 GAZEBO_MODEL_PATH 提供，远端库关掉。
     export GAZEBO_MODEL_DATABASE_URI="${GAZEBO_MODEL_DATABASE_URI:-}"
+    # gzserver 没有 GAZEBO_MASTER_URI 时会一直等 master（日志停在 "Waiting for master"，
+    # 世界不加载、gazebo_ros 服务不注册）。exec 起的 shell 拿不到 entrypoint 的值，这里给默认。
+    export GAZEBO_MASTER_URI="${GAZEBO_MASTER_URI:-http://127.0.0.1:11345}"
 
 
     if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then

@@ -1,0 +1,35 @@
+# spawn_sdf_model 超时诊断（2026-12-04）
+
+## 先纠正上一轮的错判
+11313 是 ROS Master，11345 是 Gazebo Master，两者协议与职责不同，本来就不要求同端口；
+/gazebo/spawn_sdf_model 是 ROS Service。上一轮把「服务没注册」归因成「两个 master 端口不一致」是错的，
+本轮按进程与服务注册情况重查。
+
+## 已确认的两个真实缺陷（有对照读数）
+
+### 1) exec 里没有 DISPLAY
+- 现象：容器内 Xvfb 在 :99 跑（PID 47），但 `docker exec bash -lc 'echo $DISPLAY'` 为空。
+- 原因：entrypoint 的 export 只属于 PID 1，exec 起的新 shell 不继承。
+- 处置：docker/runtime_env.sh 增加「/tmp/.X11-unix/X99 存在则 DISPLAY=:99」判据（两种模式都生效）。
+
+### 2) gzserver 去外网拉模型库，世界加载不完
+- 现象：手起世界 60s 后 `rosservice list | grep /gazebo/` 只有 2 个（get_loggers / set_logger_level），
+  没有 spawn_sdf_model；gazebo 自身日志停在
+  `[Wrn] [ModelDatabase.cc:341] Getting models from[http://models.gazebosim.org/]`。
+- 对照：设 `GAZEBO_MODEL_DATABASE_URI=""` 后同一世界 25s 内出现 **30 个 gazebo 服务**，
+  `/gazebo/spawn_sdf_model` 在列。
+- 处置：统一入口把 GAZEBO_MODEL_DATABASE_URI 置空；模型资产由 GAZEBO_MODEL_PATH 提供。
+
+## 仍未解决
+app_runner 自己起的 gazebo 仍等不到 spawn_sdf_model（rc=6），即使已：
+- 用 runtime_env 加载（DISPLAY=:99、模型库关闭、GAZEBO_MASTER_URI 默认 11345）；
+- 等待从 30s 放宽到 NAV_SPAWN_WAIT_S（默认 90s）。
+`/tmp/r1103_gazebo.log` 只显示 `process[gazebo-1]: started with pid ...` 然后 `[gazebo-1] killing on exit`，
+**看不到 gzserver 自己的 stderr**——这就是下一步要拿的证据（app_runner 的 roslaunch 输出被重定向后没有
+把 gzserver 的 stdout/stderr 落盘，只能从 ~/.gazebo/server-*/default.log 或加 --screen 取）。
+
+## 下一步（有明确取证动作，不再猜）
+1. 在容器内以 `roslaunch ... --screen` 单跑同一条世界 launch，ROS_MASTER_URI 取 11537，
+   与 app_runner 完全同参，看 gzserver 是否同样卡住；
+2. 若同参能起、app_runner 起不来，则问题在 app_runner 的进程编排（env、进程组、start_new_session）；
+3. 把 gzserver 的 stdout 纳入 app 日志（现在只落了 roslaunch 的摘要），否则永远只能看到"启动又退出"。
