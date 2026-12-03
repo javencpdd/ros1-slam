@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, str((Path(__file__).resolve().parents[3] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[0] / 'contracts').resolve()))
 import support_planner  # noqa: E402
-import validate  # noqa: E402
+from nav_platform.contracts import validate  # noqa: E402
 
 MAX_STEP = 0.2
 

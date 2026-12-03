@@ -10,7 +10,7 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resol
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402
-import validate as contract  # noqa: E402
+from nav_platform.contracts import validate as contract  # noqa: E402
 
 
 class ScenarioTests(unittest.TestCase):

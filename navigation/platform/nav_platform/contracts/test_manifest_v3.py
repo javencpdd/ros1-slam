@@ -7,7 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import validate
+from nav_platform.contracts import validate
 
 
 def ports_manifest():

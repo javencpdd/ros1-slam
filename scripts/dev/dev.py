@@ -85,6 +85,10 @@ def with_env(inner: str) -> str:
     return (f'source {ROS_SETUP} && '
             f'[ -f {DEVEL_SETUP} ] && source {DEVEL_SETUP} || true; '
             f'export PYTHONNOUSERSITE=1 GIT_OPTIONAL_LOCKS=0; '
+            f'export PYTHONPATH={CONT_DIR}/navigation/platform/nav_platform/src'
+            f':{CONT_DIR}/navigation/interfaces'
+            f':{CONT_DIR}/navigation/algorithms/common/pose_safety'
+            f'${{PYTHONPATH:+:$PYTHONPATH}}; '
             f'git config --global --add safe.directory {CONT_DIR} 2>/dev/null || true; '
             f'{inner}')
 
@@ -117,8 +121,18 @@ def cmd_build(args) -> int:
 
 
 def cmd_test(args) -> int:
+    """逐个套件跑、逐个记 rc；任一失败即非零，且不因后一套件成功而掩盖前一套失败。
+
+    v9.1（2026-12-03）：原实现用 '; ' 串接，退出码只反映最后一套；且靠 cwd 找模块。
+    现在每套件显式记 rc，PYTHONPATH 由 with_env 统一补正式包与公共包源码目录。
+    """
     targets = args.paths or ['navigation/platform/nav_platform']
-    inner = with_env('; '.join(_test_cmd(t) for t in targets))
+    script = ['set -o pipefail']
+    for t in targets:
+        script.append(f'{_test_cmd(t)}; rc=$?; echo "[test] {t} rc=$rc"; '
+                      'if [ $rc -ne 0 ]; then failed=1; fi')
+    script.append('exit ${failed:-0}')
+    inner = with_env('; '.join(script))
     if in_container():
         return subprocess.run(['bash', '-lc', inner]).returncode
     return exec_in('sim-viz', [inner])

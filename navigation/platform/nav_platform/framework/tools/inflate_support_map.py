@@ -18,7 +18,7 @@ FRAMEWORK = HERE.parent
 ROOT = FRAMEWORK.parents[3]
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str(ROOT / 'navigation/platform/nav_platform/contracts'))
-import validate as contract  # noqa: E402
+from nav_platform.contracts import validate as contract  # noqa: E402
 import map_from_pcd  # noqa: E402
 
 

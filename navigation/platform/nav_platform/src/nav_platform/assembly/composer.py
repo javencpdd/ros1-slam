@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'registry').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[3] / 'contracts').resolve()))
 from nav_platform.assembly import registry as reg  # noqa: E402  领域层消费注册表
-import validate as contract  # noqa: E402  v2 manifest -> v1-compatible io
+from nav_platform.contracts import validate as contract  # noqa: E402  v2 manifest -> v1-compatible io
 
 ROLE_DEPS = {
     'odometry': set(),

@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import validate as contract  # noqa: E402
+from nav_platform.contracts import validate as contract  # noqa: E402
 
 
 def load(name):

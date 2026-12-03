@@ -15,7 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[3] / 'contracts').resolve()))
-import validate as contract  # noqa: E402  契约层（领域层只消费契约层）
+from nav_platform.contracts import validate as contract  # noqa: E402  契约层（领域层只消费契约层）
 
 MANIFEST_GLOB = 'manifest_*.json'
 TESTED_LEVELS = ('contract_tested', 'simulation_verified', 'robot_verified')
