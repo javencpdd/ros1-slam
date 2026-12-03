@@ -5,6 +5,15 @@ import math
 SCHEMA_VERSION = 1
 TRANSITION_KINDS = {'flat', 'slope', 'step', 'terrain'}
 
+# ★公共类型标识★（R3-02 L2）：唯一权威在 navigation/interfaces/type_registry.json。
+# 历史问题：Route 在本文件叫 v9.global_route/1、在 wire 上叫 v9.route/1 —— 同一语义两个名字，
+# 消费端认一个，另一个就成了"看不见的类型"。现统一为公共登记的 v9.route/1。
+# 不 import 公共包：未换版的安装空间里它还是旧版，节点会在 import 阶段直接起不来。
+# 一致性由 navigation/interfaces/tests/test_reference_type_ids.py 扫描本文件守住。
+ROUTE_TYPE_ID = 'v9.route/1'
+WAYPOINT_STREAM_TYPE_ID = 'v9.waypoint_stream/1'
+TRAJECTORY_TYPE_ID = 'v9.trajectory/1'
+
 
 class RouteError(Exception):
     def __init__(self, code, detail):
@@ -154,7 +163,7 @@ def support_reference(result, mapping, identity, revision=1):
         identity['robot_id'], identity['capability_version'], actual_kinds)
     route['cost_decomposition']['distance_m'] = sum(
         math.dist(a[:3], b[:3]) for a, b in zip(path, path[1:]))
-    route.update(type_id='v9.global_route/1', identity=identity, frame=mapping['frame'],
+    route.update(type_id=ROUTE_TYPE_ID, identity=identity, frame=mapping['frame'],
                  route_id=identity['request_id'], revision=revision)
     return route
 

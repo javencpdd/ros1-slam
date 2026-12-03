@@ -9300,3 +9300,25 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   反控（期望码统一改错）RC=1 全红。
 - **未改**：`support_tol_m`、`support_assoc_tol_m`、`contact_projection_*` 全部判据与默认值；2D 后端；算法参数；
   `type_registry.json` 未加三个参考类型（新增 schema 属公共 wire 变更，待 OPN-01/03 裁决与正式 L1，本批只登记缺口）。
+
+## 2026-12-03 / T-20261203-02 R3-02 公共参考类型正式登记（OPN-01/03 受控）
+
+- **新增三份公共 Schema**（`navigation/interfaces/navigation_interfaces/schema/`）：
+  `route.v1.json`（GlobalRoute 矩阵：identity/route_id/revision/backend/map/capability/path/transitions/cost_decomposition）、
+  `waypoint_stream.v1.json`（stream_id/seq/revision/base_revision/validity/waypoints/end_state/source）、
+  `trajectory.v1.json`（trajectory_id/绑定参考/frame/command_frame/samples[t,xyz]/validity）。
+  三者均 `additionalProperties:false`，字段矩阵逐条取自 `docs/contracts/planning_contracts.md` §2—§4。
+- **类型注册表登记三条**（`type_registry.json`）：`v9.route/1`（producers=Support）、
+  `v9.waypoint_stream/1`（producers=FAR）、`v9.trajectory/1`（producers 为空——无真实生产者，不造）；
+  均 `ros_type=std_msgs/String`、`ros_md5=992ce8a1687cec8c8bd883ec73ca41d1`，`schema_sha256` 为文件实际摘要。
+- **validator 增公共标识与语义检查**：`SCHEMAS` 加 `route/waypoint_stream/trajectory`；
+  新增 `REFERENCE_TYPES`（type_id → {channel, kind}）与派生视图 `REFERENCE_CHANNELS`，
+  作为「参考类型标识」的唯一定义；`semantic()` 增三类检查（支撑面必填、过渡顺序/不换面规则、
+  代价风险一致性、有效窗、seq≥1、revision≥base、轨迹绑定与时间单调）。
+- **同名异义收敛**：`planner/route_contract.py` 的 `v9.global_route/1` 统一为 `v9.route/1`
+  （与注册表一致），三个标识改为模块常量；`composer` 与 `local ros_node` 的参考类型清单
+  改为同值常量并注明权威在注册表。运行时不 import 公共包——未换版的安装空间里公共包仍是旧版，
+  import 新符号会在启动阶段崩；一致性由 `tests/test_reference_type_ids.py` 扫描源码字面量守住。
+- **未做**：Route 生产端补齐。当前 `topic_node` 仍发精简 wire（`waypoints` 扁数组、无 transitions/代价/capability），
+  与已签发矩阵不符；差异逐字段列在 `note/进度/00_专题/00_v9.1_R3-02_证据_2026-12-03/参考契约差异_2026-12-03.md`，
+  并有一条测试钉住该缺口（`test_route_legacy_wire_shape_is_rejected`）。等裁决后再改生产端，不以放宽 Schema 迁就。

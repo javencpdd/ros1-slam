@@ -33,7 +33,7 @@ class SupportReferenceTest(unittest.TestCase):
     def test_same_xy_finite_route_preserves_transitions(self):
         request_identity = identity('path')
         route = ros_node.plan_reference(self.request, request_identity, revision=2, clock=lambda: 10.5)
-        self.assertEqual(route['type_id'], 'v9.global_route/1')
+        self.assertEqual(route['type_id'], 'v9.route/1')
         self.assertEqual(route['identity'], request_identity)
         self.assertEqual(route['revision'], 2)
         self.assertEqual(route['route_id'], request_identity['request_id'])

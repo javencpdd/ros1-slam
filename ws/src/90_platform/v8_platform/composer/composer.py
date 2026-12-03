@@ -53,13 +53,19 @@ PLANNER_CONTROLLER_OK = {
     ('differential', 'differential'), ('holonomic', 'holonomic'),
 }
 
+# 声明方式＝manifest ports 的 schema 槽位（port.schema 本就是自由字符串，无需改契约）。
+# 标识真值以公共注册表为准；本文件留常量而非 import，原因同 route_contract：
+# 未换版的安装空间里公共包还是旧版，import 新符号会让装配在启动阶段就崩。
+# 一致性由 navigation/interfaces/tests/test_reference_type_ids.py 扫描本文件守住。
+REFERENCE_SCHEMAS = ('v9.route/1', 'v9.waypoint_stream/1', 'v9.trajectory/1')
+
 # 3D 参考类型（R3-02 分型）：TypeId 是权威语义，ROS 通道只做传输。
 # 三个类型各有能力边界，互不冒充：
 #   v9.route/1            完整有限路线（Support 全局规划产出）
 #   v9.waypoint_stream/1  滚动航点流（FAR 产出，带 seq/revision/validity，不是完整路线）
 #   v9.trajectory/1       有时序与运动约束的可执行轨迹（须真实生成者）
-# 声明方式＝manifest ports 的 schema 槽位（port.schema 本就是自由字符串，无需改契约）。
-REFERENCE_SCHEMAS = ('v9.route/1', 'v9.waypoint_stream/1', 'v9.trajectory/1')
+# ★标识清单不在本文件维护★：从公共契约层取（navigation_interfaces.REFERENCE_TYPES），
+# 否则装配校验与 wire 登记会各自漂移，出现"装配认可、消费端不认"的静默错配。
 
 
 class ComposerError(Exception):

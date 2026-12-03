@@ -1,0 +1,82 @@
+{
+  "title": "LocalTrajectory v1 — 可用执行轨迹",
+  "description": "真实具备轨迹输出能力的局部组件发布的公共轨迹形态。与显示路径、SCAN 样条、路径点列严格区分：本类型必须带时间参数、有效窗与命令 frame，缺其一即不是本类型。只公开速度的局部器不得发布本类型（用 MotionRequest），无真实生产者时该类型只登记不使用。字段按 docs/contracts/planning_contracts.md §4 的已签发矩阵。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "identity", "trajectory_id", "frame",
+               "samples", "validity", "source", "command_frame"],
+  "properties": {
+    "type_id": {"const": "v9.trajectory/1"},
+    "schema_version": {"const": 1},
+    "identity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["mission_id", "path_revision", "execution_generation"],
+      "properties": {
+        "mission_id": {"type": "integer", "minimum": 1},
+        "path_revision": {"type": "integer", "minimum": 0},
+        "execution_generation": {"type": "integer", "minimum": 0},
+        "waypoint_index": {"type": "integer", "minimum": 0},
+        "task_id": {"type": "string"},
+        "request_id": {"type": ["string", "integer"]},
+        "session_id": {"type": "string"},
+        "robot_id": {"type": "string"},
+        "capability_version": {"type": "string"},
+        "map_id": {"type": "string"},
+        "map_version": {"type": "integer", "minimum": 0},
+        "goal_seq": {"type": "integer", "minimum": 0}
+      }
+    },
+    "trajectory_id": {"type": ["string", "integer"]},
+    "route_id": {"type": ["string", "integer", "null"]},
+    "route_revision": {"type": ["integer", "null"], "minimum": 0},
+    "stream_seq": {"type": ["integer", "null"], "minimum": 0},
+    "frame": {"type": "string", "minLength": 1},
+    "command_frame": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "map_id": {"type": "string"},
+    "map_version": {"type": "integer", "minimum": 0},
+    "samples": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["t", "xyz"],
+        "properties": {
+          "t": {"type": "number", "minimum": 0},
+          "xyz": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {"type": "number"}
+          },
+          "yaw": {"type": ["number", "null"]},
+          "surface_id": {"type": ["string", "null"]},
+          "twist": {
+            "type": ["object", "null"],
+            "additionalProperties": true,
+            "properties": {
+              "x": {"type": "number"},
+              "y": {"type": "number"},
+              "z": {"type": "number"},
+              "wz": {"type": "number"}
+            }
+          }
+        }
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid_from", "valid_until"],
+      "properties": {
+        "valid_from": {"type": "number", "minimum": 0},
+        "valid_until": {"type": "number", "minimum": 0},
+        "lease_s": {"type": ["number", "null"]},
+        "max_age_s": {"type": ["number", "null"]}
+      }
+    }
+  }
+}

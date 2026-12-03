@@ -262,6 +262,52 @@
     "Verification",
     "Viz"
    ]
+  },
+  {
+   "type_id": "v9.waypoint_stream/1",
+   "schema_version": 1,
+   "schema_path": "schema/waypoint_stream.v1.json",
+   "schema_sha256": "0b283252829f1a31a2d5be3a75ee89a394103e58e07f0d4459de7feb30632548",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "FAR"
+   ],
+   "consumers": [
+    "Local"
+   ]
+  },
+  {
+   "type_id": "v9.trajectory/1",
+   "schema_version": 1,
+   "schema_path": "schema/trajectory.v1.json",
+   "schema_sha256": "281b67a8d411e1d0d361278b48a831851c4735f9aba956a80b5644725455faac",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [],
+   "consumers": [
+    "Local",
+    "Safety"
+   ]
+  },
+  {
+   "type_id": "v9.route/1",
+   "schema_version": 1,
+   "schema_path": "schema/route.v1.json",
+   "schema_sha256": "00c11b4d4841b65cbc647967f5df4d1b551976c731fc9e956198ba0cf1dec2ba",
+   "ros_type": "std_msgs/String",
+   "ros_md5": "992ce8a1687cec8c8bd883ec73ca41d1",
+   "status": "active",
+   "producers": [
+    "Support"
+   ],
+   "consumers": [
+    "BT",
+    "PathGoal",
+    "Local"
+   ]
   }
  ]
 }

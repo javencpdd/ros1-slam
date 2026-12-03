@@ -825,7 +825,7 @@ class AdapterState:
         base = previous['revision'] if previous else 0
         change = state == 'running' and (previous is None or points != previous['waypoints'])
         return {
-            'type_id': 'v9.waypoint_stream/1', 'schema_version': 1,
+            'type_id': route_contract.WAYPOINT_STREAM_TYPE_ID, 'schema_version': 1,
             'identity': copy.deepcopy(self.reference_identity), 'stream_id': self.request_id,
             'frame': self.reference_frame, 'source': 'far',
             'seq': previous['seq'] + 1 if previous else 1,

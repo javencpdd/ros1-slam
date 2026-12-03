@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import support_planner  # noqa: E402
 import ros_node as legacy  # noqa: E402
+import route_contract  # noqa: E402  公共参考类型标识的唯一来源
 
 
 def plan_request(map_value, start, goal, budget=20000, cancel=None,
@@ -138,7 +139,7 @@ def main():
                 'execution_generation': int(meta.get('execution_generation', 0) or 0),
                 'waypoint_index': int(meta.get('waypoint_index', 0) or 0),
             }
-            route = {'type_id': 'v9.route/1', 'schema_version': 1,
+            route = {'type_id': route_contract.ROUTE_TYPE_ID, 'schema_version': 1,
                      'identity': identity,
                      'route_id': meta.get('request_id') or identity['mission_id'],
                      'frame': frame, 'source': 'support',

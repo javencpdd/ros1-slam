@@ -1,0 +1,116 @@
+{
+  "title": "GlobalRoute v1 — 完整有限路线（v9.route/1）",
+  "description": "全局规划产出的完整有限路线。字段矩阵取自 docs/contracts/planning_contracts.md §2（OPN-01 已批准），与 route_contract.GlobalRoute v1 一致：身份、revision、backend、地图、能力、逐点支撑面、过渡、代价分解。本 schema 按设计落册；当前 topic_node 发布的精简载荷（waypoints 扁数组、无 transitions/cost_decomposition）不满足本件，属待补缺口，见 note/进度/00_专题/00_v9.1_R3-02_证据_2026-12-03/参考契约差异_2026-12-03.md，不得以放宽本件的方式迁就。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type_id", "schema_version", "identity", "route_id", "revision", "backend",
+               "map", "capability", "path", "transitions", "cost_decomposition"],
+  "properties": {
+    "type_id": {"const": "v9.route/1"},
+    "schema_version": {"const": 1},
+    "identity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["mission_id", "path_revision", "execution_generation"],
+      "properties": {
+        "mission_id": {"type": "integer", "minimum": 1},
+        "path_revision": {"type": "integer", "minimum": 0},
+        "execution_generation": {"type": "integer", "minimum": 0},
+        "waypoint_index": {"type": "integer", "minimum": 0},
+        "task_id": {"type": "string"},
+        "request_id": {"type": ["string", "integer"]},
+        "session_id": {"type": "string"},
+        "sender": {"type": "string"},
+        "robot_id": {"type": "string"},
+        "capability_version": {"type": "string"},
+        "map_id": {"type": "string"},
+        "map_version": {"type": "integer", "minimum": 0},
+        "goal_seq": {"type": "integer", "minimum": 0},
+        "created_at": {"type": "number", "minimum": 0},
+        "reference_type": {"type": "string"}
+      }
+    },
+    "route_id": {"type": ["string", "integer"]},
+    "revision": {"type": "integer", "minimum": 1},
+    "backend": {"enum": ["support", "far"]},
+    "frame": {"type": "string", "minLength": 1},
+    "map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["map_id", "map_version"],
+      "properties": {
+        "map_id": {"type": "string", "minLength": 1},
+        "map_version": {"type": "integer", "minimum": 0}
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["robot_id", "capability_version"],
+      "properties": {
+        "robot_id": {"type": "string", "minLength": 1},
+        "capability_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "path": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 8192,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["xyz"],
+        "properties": {
+          "xyz": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {"type": "number"}
+          },
+          "surface_id": {"type": ["string", "null"]},
+          "yaw": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from_index", "to_index", "kind"],
+        "properties": {
+          "from_index": {"type": "integer", "minimum": 0},
+          "to_index": {"type": "integer", "minimum": 1},
+          "kind": {"enum": ["flat", "slope", "step", "terrain"]},
+          "from_surface": {"type": ["string", "null"]},
+          "to_surface": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "cost_decomposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["distance_m", "time_s", "risk_expected_m", "risk_known"],
+      "properties": {
+        "distance_m": {"type": ["number", "null"]},
+        "time_s": {"type": ["number", "null"]},
+        "risk_expected_m": {"type": ["number", "null"]},
+        "risk_known": {"type": "boolean"}
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid_from", "valid_until"],
+      "properties": {
+        "valid_from": {"type": "number", "minimum": 0},
+        "valid_until": {"type": "number", "minimum": 0},
+        "lease_s": {"type": ["number", "null"]},
+        "max_age_s": {"type": ["number", "null"]}
+      }
+    },
+    "valid_until": {"type": "number", "minimum": 0},
+    "evidence_ref": {"type": "string"}
+  }
+}

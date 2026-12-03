@@ -21,14 +21,28 @@ SCHEMAS = {'manifest': 'manifest.v3.json', 'robot': 'robot.v1.json',
            'stop_request': 'stop_request.v1.json',
            'stop_status': 'stop_status.v1.json',
            'authorized_motion': 'authorized_motion.v1.json',
-           'localization_status': 'localization_status.v1.json'}
+           'localization_status': 'localization_status.v1.json',
+           'waypoint_stream': 'waypoint_stream.v1.json',
+           'trajectory': 'trajectory.v1.json',
+           'route': 'route.v1.json'}
+
+# 公共参考类型标识 → {消费通道名, 契约 kind}（R3-02 单一权威）。
+# 算法侧原先各自维护同内容的字典；此处成为唯一定义，生产者与消费者都从这里取。
+# 通道名 'path' 是 Route 的历史命名，保留以免改动下游话题；语义由 type_id 决定，不由通道决定。
+REFERENCE_TYPES = {
+    'v9.route/1': {'channel': 'path', 'kind': 'route'},
+    'v9.waypoint_stream/1': {'channel': 'waypoint_stream', 'kind': 'waypoint_stream'},
+    'v9.trajectory/1': {'channel': 'trajectory', 'kind': 'trajectory'},
+}
+# 消费者按通道分流的便捷视图（由 REFERENCE_TYPES 派生，不另立一份）。
+REFERENCE_CHANNELS = {type_id: spec['channel'] for type_id, spec in REFERENCE_TYPES.items()}
 KNOWN = {'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'enum', 'const',
          'pattern', 'minLength', 'minimum', 'maximum', 'items', 'minItems', 'maxItems', 'uniqueItems',
          'allOf', 'definitions', '$ref'}
 EDGE_TOL = 0.05
 
-__all__ = ['ContractError', 'SCHEMAS', 'KNOWN', 'normalize_manifest',
-           'semantic', 'load', 'validate', 'check_pair', 'main']
+__all__ = ['ContractError', 'SCHEMAS', 'KNOWN', 'REFERENCE_TYPES', 'REFERENCE_CHANNELS',
+           'normalize_manifest', 'semantic', 'load', 'validate', 'check_pair', 'main']
 
 
 class ContractError(Exception):
@@ -181,6 +195,40 @@ def _reachable(surfaces):
                 seen.add(nxt)
                 stack.append(nxt)
     return seen
+
+
+def _finite3(values):
+    """三个有限的实数（bool 不算数）。"""
+    if not isinstance(values, (list, tuple)) or len(values) < 3:
+        return False
+    for item in values[:3]:
+        if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
+            return False
+    return True
+
+
+def _reference_point(point, where):
+    """参考路点：允许 [x,y,z] / [x,y,z,surface_id] 或 {xyz|pose, surface_id}。
+
+    形状在 schema 里只约束到「数组或对象」，真正的语义在这里判定 ——
+    放行一个能跑但含义不明的点，下游就会把它当成合法参考执行。
+    """
+    if isinstance(point, (list, tuple)):
+        if len(point) not in (3, 4):
+            raise ContractError('E_REFERENCE_POINT', '%s needs 3 or 4 elements' % where)
+        if not _finite3(point):
+            raise ContractError('E_REFERENCE_POINT', '%s xyz must be finite numbers' % where)
+        if len(point) == 4 and point[3] is not None and not isinstance(point[3], str):
+            raise ContractError('E_REFERENCE_POINT', '%s surface_id must be a string' % where)
+        return True
+    if isinstance(point, dict):
+        xyz = point.get('xyz', point.get('pose'))
+        if not _finite3(xyz):
+            raise ContractError('E_REFERENCE_POINT', '%s needs xyz or pose with three numbers' % where)
+        if point.get('surface_id') is not None and not isinstance(point['surface_id'], str):
+            raise ContractError('E_REFERENCE_POINT', '%s surface_id must be a string' % where)
+        return True
+    raise ContractError('E_REFERENCE_POINT', '%s must be an array or an object' % where)
 
 
 def _manifest_named_ports(value):
@@ -462,6 +510,67 @@ def semantic(kind, value):
         if value['expires_wall'] <= value['issued_wall']:
             raise ContractError('E_SAFETY_MOTION_WINDOW',
                                 'expires_wall must be greater than issued_wall')
+    elif kind == 'route':
+        path = value['path']
+        for index, point in enumerate(path):
+            # support 路线的每一点都必须落在某个支撑面上；far 允许不带 surface。
+            if value['backend'] == 'support' and not point.get('surface_id'):
+                raise ContractError('E_ROUTE_SURFACE',
+                                    'support route point %d lacks surface_id' % index)
+        last = -1
+        for item in value['transitions']:
+            if not (0 <= item['from_index'] < item['to_index'] < len(path)):
+                raise ContractError('E_ROUTE_TRANSITION', 'transition indexes out of order')
+            if item['from_index'] < last:
+                raise ContractError('E_ROUTE_TRANSITION', 'transitions overlap/backtrack')
+            last = item['to_index']
+            if value['backend'] == 'support':
+                source = path[item['from_index']].get('surface_id')
+                target = path[item['to_index']].get('surface_id')
+                if item.get('from_surface') != source or item.get('to_surface') != target:
+                    raise ContractError('E_ROUTE_TRANSITION',
+                                        'transition surface mismatch at %d' % item['from_index'])
+                if item['kind'] == 'flat' and source != target:
+                    raise ContractError('E_ROUTE_TRANSITION', 'flat transfer cannot change surface')
+                if item['kind'] in ('slope', 'step') and source == target:
+                    raise ContractError('E_ROUTE_TRANSITION', 'slope/step must change surface')
+        cost = value['cost_decomposition']
+        if cost['risk_known'] and cost['risk_expected_m'] is None:
+            raise ContractError('E_ROUTE_COST', 'known risk needs a value')
+        if not cost['risk_known'] and cost['risk_expected_m'] is not None:
+            raise ContractError('E_ROUTE_COST', 'unknown risk must stay null')
+        if 'validity' in value:
+            window = value['validity']
+            if window['valid_until'] <= window['valid_from']:
+                raise ContractError('E_REFERENCE_WINDOW', 'valid_until must be after valid_from')
+    elif kind == 'waypoint_stream':
+        validity = value['validity']
+        if validity['valid_until'] <= validity['valid_from']:
+            raise ContractError('E_REFERENCE_WINDOW', 'valid_until must be after valid_from')
+        if value['seq'] < 1:
+            raise ContractError('E_REFERENCE_SEQ', 'stream seq starts at 1')
+        if value['revision'] < value['base_revision']:
+            raise ContractError('E_REFERENCE_REVISION', 'revision cannot precede base_revision')
+        for index, point in enumerate(value['waypoints']):
+            _reference_point(point, 'waypoints[%d]' % index)
+    elif kind == 'trajectory':
+        validity = value['validity']
+        if validity['valid_until'] <= validity['valid_from']:
+            raise ContractError('E_REFERENCE_WINDOW', 'valid_until must be after valid_from')
+        # 轨迹必须绑定到一条参考：要么 route_id，要么 stream_seq。
+        # 两条都不给的轨迹没有语义来源，只能是无主点列 —— 不允许当成可执行轨迹。
+        if value.get('route_id') is None and value.get('stream_seq') is None:
+            raise ContractError('E_REFERENCE_BINDING',
+                                'trajectory must bind a route or a stream sample')
+        previous = None
+        for index, sample in enumerate(value['samples']):
+            if not _finite3(sample['xyz']):
+                raise ContractError('E_REFERENCE_POINT',
+                                    'samples[%d] xyz must be three finite numbers' % index)
+            if previous is not None and sample['t'] < previous:
+                raise ContractError('E_REFERENCE_TIME',
+                                    'samples[%d] time goes backwards' % index)
+            previous = sample['t']
 
 
 def load(kind):

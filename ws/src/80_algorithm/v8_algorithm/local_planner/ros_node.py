@@ -189,6 +189,11 @@ def accept_goal_meta(shared, pose, meta, reference_type='path'):
 
 
 # ★原生参考类型（R3-02 分型接线）★：TypeId 是权威，通道只是传输方式。
+# 唯一权威在公共注册表（navigation/interfaces/type_registry.json + validator.REFERENCE_TYPES）。
+# 这里不复用 import 而是留常量，是因为**未换版的安装空间里公共包还是旧版**：
+# 节点 import 新符号会直接起不来，等于用"契约收敛"打停了正在跑的链。
+# 真值一致性由 navigation/interfaces/tests/test_reference_type_ids.py 扫描本文件守住，
+# 任何一侧漂移即红——门禁在，但运行时不依赖安装版本。
 REFERENCE_SCHEMAS = {
     'v9.route/1': 'path',
     'v9.waypoint_stream/1': 'waypoint_stream',
