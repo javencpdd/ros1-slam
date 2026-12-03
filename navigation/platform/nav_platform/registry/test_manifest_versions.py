@@ -12,6 +12,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.assembly import composer  # noqa: E402
 from nav_platform.assembly import registry as reg  # noqa: E402
 

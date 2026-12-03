@@ -15,6 +15,9 @@ PLATFORM = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'framework').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph  # noqa: E402
 import port_conformance  # noqa: E402

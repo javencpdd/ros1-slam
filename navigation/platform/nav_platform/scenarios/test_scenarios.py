@@ -10,6 +10,9 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resol
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.contracts import validate as contract  # noqa: E402
 
 

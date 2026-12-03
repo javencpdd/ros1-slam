@@ -6,6 +6,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+_PKG_SRC = Path(__file__).resolve().parents[4] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.adapters.boundary import protocol
 from nav_platform.adapters.boundary.rate_bridge import CommandBridge, Limits
 from nav_platform.adapters.boundary.protocol import (CommandFrame, ProtocolError, TelemetryFrame,

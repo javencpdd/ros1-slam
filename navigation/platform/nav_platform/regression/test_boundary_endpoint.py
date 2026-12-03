@@ -14,6 +14,9 @@ sys.path.insert(0, str(HERE.parent / 'src'))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(DYNAMICS))
 import boundary_endpoint as endpoint  # noqa: E402
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 测试直跑时定位正式包
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.adapters.boundary import gazebo_endpoint as gazebo  # noqa: E402
 from nav_platform.adapters.boundary.protocol import TELEM_FAULT, TELEM_OK  # noqa: E402
 
