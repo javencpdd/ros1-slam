@@ -18,6 +18,9 @@ FRAMEWORK = HERE.parent
 ROOT = FRAMEWORK.parents[3]
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str(ROOT / 'navigation/platform/nav_platform/contracts'))
+_PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 源码树直跑；安装态由 dist-packages 提供
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.contracts import validate as contract  # noqa: E402
 import map_from_pcd  # noqa: E402
 

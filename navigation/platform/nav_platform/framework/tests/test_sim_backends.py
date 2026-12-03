@@ -19,6 +19,9 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
+_PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 源码树直跑；安装态由 dist-packages 提供
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.assembly import app_config  # noqa: E402
 import app_runner  # noqa: E402
 from nav_platform.assembly import config  # noqa: E402

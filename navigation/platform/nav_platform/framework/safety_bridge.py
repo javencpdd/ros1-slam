@@ -17,6 +17,9 @@ import time
 
 from pathlib import Path
 import sys
+_PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 源码树直跑；安装态由 dist-packages 提供
+if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+    sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.assembly.config import FrameworkError
 
 
