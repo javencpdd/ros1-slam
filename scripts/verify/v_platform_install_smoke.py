@@ -75,6 +75,9 @@ def main(argv=None):
     record["module_file"] = str(module_file)
     record["module_under_install"] = str(module_file).startswith(str(prefix))
     # 迁移后旧路径应恒不存在；新源码路径若可见说明容器还挂了仓库（用于判读，不作通过条件）
+    # 源码污染负控：sys.path 里不应残留仓库路径（安装态必须只吃安装产物）
+    record["sys_path_repo_entries"] = [item for item in sys.path
+                                       if "/ros1-slam/" in item and not item.startswith(str(prefix))]
     record["legacy_source_present"] = Path("/opt/ros1-slam/ws/src/90_platform/nav_platform").exists()
     record["repo_source_visible"] = Path("/opt/ros1-slam/navigation/platform/nav_platform").exists()
 
@@ -146,6 +149,8 @@ def main(argv=None):
     }
     # 负控必须与正控不同：负控若也 rc=0 说明注入无效
     checks["E_injections_effective"] = (rc_dup != rc) and (rc_unk != rc)
+    # 负控：安装态不得从仓库源码取模块
+    checks["F_no_repo_path_leak"] = not record["sys_path_repo_entries"]
     record["checks"] = checks
     record["ok"] = all(checks.values())
     (evidence / "platform_install_smoke.json").write_text(
