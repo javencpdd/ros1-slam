@@ -1,0 +1,19 @@
+# 第一层装配链路打通记录（2026-12-04 07:5x）
+
+## 已打通（按实际读数）
+- 世界加载：`Loading world file` / `Init world` 出现，场景模型进 GAZEBO_MODEL_PATH。
+- 装配：assembly_ready / map_configured / global_path 全 True，全局路径 25–50 点。
+- 身份链：运行会话下发 `/v8/bt/goal_task`（x/y/z + mission/revision + map_id/version + robot_id）后，
+  support 规划器才发 `path_task`，path_goal 才发 `/v8/local/goal`，local 退出 E_LOCAL_NOT_READY。
+- 其中一次运行 `local_arrived: True`，载体从 [0,-3.06] 移动到 [0.33,-1.72]。
+
+## 仍卡住
+`/v8/local/cmd_vel_3d` 有消息但 **linear 恒 0.0**，mux 输出 `/cmd_vel` 也恒 0（mux status: reason=track,
+hold=false，velocity [0,0,0,0]），carrier 因此几乎不动。local 侧 `local_trajectory.reason = horizon`，
+说明它算了轨迹但没给出速度。
+
+## 下一步（单一问题）
+查 local 在"有轨迹、有位姿、有目标"的情况下为何输出零速度：优先级看
+① 轨迹首步是否就在当前位置（horizon 采样起点问题）；
+② `experimental_config.max_speed_mps` / `max_step_m` 与实际位姿误差的裁剪；
+③ 任务到达终态与 stop_latch 的交互。
