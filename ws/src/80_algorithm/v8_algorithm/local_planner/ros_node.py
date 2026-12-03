@@ -188,6 +188,119 @@ def accept_goal_meta(shared, pose, meta, reference_type='path'):
     return True
 
 
+# ★原生参考类型（R3-02 分型接线）★：TypeId 是权威，通道只是传输方式。
+REFERENCE_SCHEMAS = {
+    'v9.route/1': 'path',
+    'v9.waypoint_stream/1': 'waypoint_stream',
+    'v9.trajectory/1': 'trajectory',
+}
+
+
+def _reference_pose(raw):
+    """参考里的位姿可以是 [x,y,z] 或 {x,y,z}；其它形式一律视为非法。"""
+    if isinstance(raw, (list, tuple)) and len(raw) >= 3:
+        values = raw[:3]
+    elif isinstance(raw, dict):
+        values = [raw.get('x'), raw.get('y'), raw.get('z')]
+    else:
+        return None
+    try:
+        point = tuple(float(v) for v in values)
+    except (TypeError, ValueError):
+        return None
+    return point if all(math.isfinite(v) for v in point) else None
+
+
+def accept_reference(shared, payload, channel_type, now):
+    """按原生参考契约消费一条 Route / WaypointStream / Trajectory。
+
+    ★不做"兼容位姿"简化★：身份、地图、修订、代次、序号、时效、支撑都要对得上，
+    任何一项不成立就拒绝并写明确错误码（调用方可据此诊断，而不是看到一条能跑的点）。
+    真正下发仍是**一个下一个航点**——局部执行只走一段，但语义来自原生参考本身。
+    """
+    if not isinstance(payload, dict):
+        shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED')
+        return False
+    type_id = payload.get('type_id')
+    expected = REFERENCE_SCHEMAS.get(type_id)
+    if expected is None:
+        shared.update(last_error='E_LOCAL_REFERENCE_TYPE')
+        return False
+    if expected != channel_type:
+        # 同一份内容从错误通道进来：拒绝，不按通道降级解释。
+        shared.update(last_error='E_LOCAL_REFERENCE_CHANNEL')
+        return False
+    identity = payload.get('identity') if isinstance(payload.get('identity'), dict) else {}
+    mission = int(identity.get('mission_id') or payload.get('mission_id') or 0)
+    revision = int(identity.get('path_revision') or payload.get('path_revision') or 0)
+    generation = int(identity.get('execution_generation')
+                     or payload.get('execution_generation') or 0)
+    if mission <= 0:
+        shared.update(last_error='E_LOCAL_REFERENCE_IDENTITY')
+        return False
+    current_map = shared.get('map') or {}
+    wanted_map = payload.get('map_id') or identity.get('map_id')
+    if wanted_map and current_map.get('map_id') and wanted_map != current_map.get('map_id'):
+        shared.update(last_error='E_LOCAL_REFERENCE_MAP')
+        return False
+    wanted_version = payload.get('map_version') or identity.get('map_version')
+    if wanted_version and shared.get('map_version'):
+        if int(wanted_version) != int(shared['map_version']):
+            shared.update(last_error='E_LOCAL_REFERENCE_MAP_VERSION')
+            return False
+    validity = payload.get('validity') if isinstance(payload.get('validity'), dict) else {}
+    valid_until = payload.get('valid_until', validity.get('valid_until'))
+    if valid_until is not None:
+        try:
+            if float(valid_until) <= float(now):
+                shared.update(last_error='E_LOCAL_REFERENCE_EXPIRED')
+                return False
+        except (TypeError, ValueError):
+            shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED')
+            return False
+    if channel_type == 'waypoint_stream':
+        seq = int(payload.get('seq') or 0)
+        previous = int((shared.get('reference') or {}).get('seq') or -1)
+        if seq and seq <= previous:
+            # 乱序/重复的滚动航点：丢弃旧帧，绝不倒退执行。
+            shared.update(last_error='E_LOCAL_REFERENCE_SEQ')
+            return False
+    waypoints = payload.get('waypoints')
+    if not isinstance(waypoints, list) or not waypoints:
+        shared.update(last_error='E_LOCAL_REFERENCE_EMPTY')
+        return False
+    index = int(payload.get('waypoint_index')
+                or identity.get('waypoint_index') or 0)
+    if index < 0 or index >= len(waypoints):
+        shared.update(last_error='E_LOCAL_REFERENCE_INDEX')
+        return False
+    item = waypoints[index]
+    if isinstance(item, dict):
+        point = _reference_pose(item.get('pose') or item.get('xyz') or item)
+        surface = item.get('surface_id')
+    else:
+        point = _reference_pose(item)
+        # Route 的逐点支撑面是第 4 个元素（[x,y,z,surface_id]）；没有就如实置空。
+        surface = (item[3] if isinstance(item, (list, tuple)) and len(item) > 3
+                   and isinstance(item[3], str) else None)
+    if point is None:
+        shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED')
+        return False
+    meta = {'mission_id': mission, 'path_revision': revision,
+            'waypoint_index': index, 'execution_generation': generation}
+    accepted = accept_goal_meta(shared, point, meta, reference_type=expected)
+    if not accepted:
+        return False
+    shared['reference'] = {
+        'type_id': type_id, 'reference_type': expected, 'source': channel_type,
+        'mission_id': mission, 'path_revision': revision,
+        'execution_generation': generation, 'waypoint_index': index,
+        'waypoints': len(waypoints), 'seq': int(payload.get('seq') or 0),
+        'valid_until': valid_until, 'map_id': wanted_map,
+        'map_version': wanted_version, 'surface_id': surface}
+    return True
+
+
 def accept_legacy_goal(shared, message, meta, require_task_meta):
     """legacy 目标通道：原子身份模式下静默忽略，不写 reason、不污染状态。
 
@@ -352,7 +465,8 @@ def main():
     # Missing localization or obstacle heartbeat is unsafe, including at startup.
     shared = {'pose': None, 'goal': None, 'pose_at': -1e100, 'obstacles': [],
               'pose_plan': None, 'pose_plan_at': -1e100, 'plan_ref_source': None,
-              'reference_type': None, 'task_complete': False, 'task_complete_at': 0.0,
+              'reference_type': None, 'reference': None,
+              'task_complete': False, 'task_complete_at': 0.0,
               'require_goal_seq': require_goal_seq, 'last_goal_seq': 0,
               'obstacles_at': -1e100, 'localization_at': -1e100, 'localization_ok': False,
               'result': None, 'result_at': -1e100, 'map': None, 'generation': 0,
@@ -554,6 +668,30 @@ def main():
     rospy.Subscriber(rospy.get_param('~goal_meta_topic', '/v8/local/goal_meta'),
                      String, on_goal_meta, queue_size=10)
     # ★原子任务通道（首选）★
+    # ★原生参考三路（R3-02）★：Route / WaypointStream / Trajectory 分型消费，
+    # 不再把完整路线压成一个兼容位姿。类型由 TypeId 决定，通道只做传输。
+    reference_topics = (
+        ('path', rospy.get_param('~route_topic', '/v8/local/route')),
+        ('waypoint_stream', rospy.get_param('~waypoint_stream_topic',
+                                            '/v8/local/waypoint_stream')),
+        ('trajectory', rospy.get_param('~trajectory_ref_topic',
+                                       '/v8/local/trajectory_ref')),
+    )
+
+    def on_reference(msg, channel):
+        try:
+            payload = json.loads(msg.data)
+        except (TypeError, ValueError):
+            with lock:
+                shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED')
+            return
+        with lock:
+            accept_reference(shared, payload, channel, rospy.get_time())
+
+    for _channel, _topic in reference_topics:
+        rospy.Subscriber(_topic, String,
+                         lambda msg, channel=_channel: on_reference(msg, channel),
+                         queue_size=1)
     rospy.Subscriber(rospy.get_param('~goal_task_topic', '/v8/local/goal_task'),
                      String, on_goal_task, queue_size=10)
     rospy.Subscriber(rospy.get_param('~obstacles_topic', '/v8/local/obstacles'), String, on_obstacles, queue_size=1)

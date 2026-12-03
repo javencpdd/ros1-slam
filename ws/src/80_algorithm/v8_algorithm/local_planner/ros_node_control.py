@@ -304,6 +304,7 @@ class LocalControl:
                           latched=bool(latched), plain_twist_frame='base_link_yaw_plane' if self.twist_pub else None,
                           capability_domain='experimental_kinematic_carrier' if self.profile is None else 'validated_robot_profile',
                           reference_type=snapshot.get('reference_type'),
+                          reference=snapshot.get('reference'),
                           mission_id=snapshot.get('mission_id'),
                           plan_ref_source=snapshot.get('plan_ref_source'),
                           task_complete=bool(snapshot.get('task_complete')),

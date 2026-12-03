@@ -981,6 +981,12 @@ def main():
     # 两条路径话题都**不 latch**：路径是「这一刻的位姿 + 这一刻的航点」，
     # 一旦 latched，后加入的订阅者会先吃一条过期路径，把车往已经走过的地方带。
     path_pub = rospy.Publisher(path_topic, Path, queue_size=1, latch=False)
+    # ★原生 WaypointStream（R3-02）★：FAR 的滚动航点以契约形态单独发一条，
+    # 不再让下游从 Path 里反推"这是流还是完整路线"。不 latch：滚动参考过期即失效。
+    waypoint_stream_topic = rospy.get_param('~waypoint_stream_topic',
+                                            '/v8/local/waypoint_stream')
+    waypoint_stream_pub = rospy.Publisher(waypoint_stream_topic, String,
+                                          queue_size=5, latch=False)
     gait_path_pub = rospy.Publisher(gait_path_topic, Path, queue_size=1, latch=False)
     # 原子路径帧也**不 latch**：它是"这一刻的位姿 + 这一刻的航点"，latch 会把过期首点喂给后来者。
     path_task_pub = rospy.Publisher(path_task_topic, String, queue_size=5, latch=False)
@@ -1211,6 +1217,11 @@ def main():
             return
         stamp = rospy.Time.now()
         path_pub.publish(to_path(path_points, stamp))
+        # 原生滚动航点流：与路径同一次闸门结果，字段带身份/序号/有效期/终点状态。
+        reference = state.waypoint_reference(state.reference_frame, now)
+        if reference is not None:
+            waypoint_stream_pub.publish(
+                String(data=json.dumps(reference, ensure_ascii=False)))
         # 任务帧与两条路径同源同判：payload 为空说明闸门已拒，这里根本不会执行
         publish_task(pose['value'], (point.x, point.y, point.z), now=now, payload=payload)
         # 步态路径另发一条：`/global_path` 的末点必须就是 FAR 航点本身，

@@ -50,6 +50,8 @@ def main():
                                     _String, queue_size=10)
     path_task_pub = rospy.Publisher(rospy.get_param('~path_task_topic', '/v8/3d/global/path_task'),
                                     _String, queue_size=10)
+    route_topic = rospy.get_param('~route_topic', '/v8/local/route')
+    route_pub = rospy.Publisher(route_topic, _String, queue_size=5, latch=False)
     path_pub = rospy.Publisher(rospy.get_param('~path_topic', '/global_path'),
                                Path, queue_size=1, latch=True)
     status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/global_path/status'),
@@ -127,6 +129,26 @@ def main():
             if generation != job['generation']:
                 return
         path_pub.publish(message)
+        # ★原生 Route（R3-02）★：完整有限路线按契约单独发一条，带身份/地图/修订/有效期/
+        # 逐点支撑面，供局部执行按 Route 语义消费；Path 保留为可视化/兼容出口。
+        if meta:
+            identity = {
+                'mission_id': int(meta.get('mission_id', 0) or 0),
+                'path_revision': int(meta.get('path_revision', 0) or 0),
+                'execution_generation': int(meta.get('execution_generation', 0) or 0),
+                'waypoint_index': int(meta.get('waypoint_index', 0) or 0),
+            }
+            route = {'type_id': 'v9.route/1', 'schema_version': 1,
+                     'identity': identity,
+                     'route_id': meta.get('request_id') or identity['mission_id'],
+                     'frame': frame, 'source': 'support',
+                     'map_id': (map_value or {}).get('map_id'),
+                     'map_version': version,
+                     'valid_until': result.get('valid_until',
+                                               rospy.get_time() + 30.0),
+                     'waypoints': [[round(x, 6), round(y, 6), round(z, 6), surface]
+                                   for x, y, z, surface in points]}
+            route_pub.publish(_String(data=json.dumps(route, ensure_ascii=False)))
         publish({'ok': True, 'reason': result.get('reason'),
                  'points': len(points), 'map_version': version,
                  'expansions': result.get('expansions'), 'goal': list(goal)})
