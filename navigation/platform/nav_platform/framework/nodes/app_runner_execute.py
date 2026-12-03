@@ -166,6 +166,9 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                           ROS_IP='127.0.0.1', ROS_HOSTNAME='127.0.0.1',
                           ROS_HOME=ros_home, ROS_LOG_DIR=ros_logs,
                           GAZEBO_MASTER_URI='http://127.0.0.1:%d' % (port + 1),
+                          # 离线：gzserver 会去 models.gazebosim.org 拉库，无外网时世界加载不完，
+                          # spawn_sdf_model 永不注册。运行会话里显式压掉，不依赖调用方 shell。
+                          GAZEBO_MODEL_DATABASE_URI='',
                           PYTHONDONTWRITEBYTECODE='1')
         Path(ros_home).mkdir(exist_ok=True)
         Path(ros_logs).mkdir(exist_ok=True)

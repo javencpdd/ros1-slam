@@ -66,3 +66,26 @@ gazebo_ros 的 spawn_sdf_model 不注册 ⇒ app_runner 等 90s 超时。这是"
    也留下了多个 rosmaster 残留，已用 force-recreate 清掉）。
 2. 再解决模型库：在 gzserver 命令行或包装脚本层禁用远端库（export 已被覆盖），并复验世界能加载。
 3. 两条都过之后，spawn_sdf_model 才可能出现；之后才谈第一层装配是否通过。
+
+## 06:2x 突破：两处根因都定位并修掉，装配推进到 local 就绪
+
+### 1) GAZEBO_MODEL_DATABASE_URI 为什么改不掉（已查实，非猜测）
+`/usr/share/gazebo/setup.sh:15` 无条件 `export GAZEBO_MODEL_DATABASE_URI=http://models.gazebosim.org`；
+`/opt/ros/noetic/lib/gazebo_ros/gzserver` 包装脚本虽然保存/恢复该变量，但判据是
+`if [ "$desired_model_database_uri" = "" ]; then desired=setup.sh 的值; fi` —— **空值被当成"未设置"**，
+所以从外部 export 空串永远压不住它。这条路封死，正确解法是**不触发远端库**。
+
+### 2) 真正触发远端库的是场景模型不在搜索面
+世界引用 `model://nist_stairs_120_s020x170`，该模型在 `data/maps/worlds/`（资产），
+而工程原先的 GAZEBO_MODEL_PATH 只有 `/usr/share/gazebo-11/models` 与安装 share。
+补上 `data/maps/worlds` 后，gzserver 日志立刻变成
+`Loading world file …/nist_stairs_120_s020x170.world` / `Init world[...]`，不再去外网。
+
+### 3) 现在的失败点已经换了一级
+装配真的起来了（载体 spawn 成功、世界加载完成），当前失败是
+`E_ORCH_READY_TIMEOUT: 未就绪: local` —— 局部规划组件 45s 内没报就绪。
+这正是"七个节点启动问题"里的一项，属于**下一层要查的具体组件**，不是环境问题了。
+
+### 4) 我自己踩的坑（记录在案）
+- 模糊 `pkill -f` 会匹配到自己的命令行把 shell 杀掉；也留下过多个 rosmaster 残留占端口。
+- 现在改成按端口属主清理（`ss -ltnp` 取 pid），并要求运行会话自带端口预检（E_EXEC_PORT_BUSY 已加）。
