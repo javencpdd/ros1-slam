@@ -71,7 +71,10 @@ fi
 # 因此重启的旧代际容器会找不到 nav_platform（rospack 报 not found）。
 # 这里把 navigation/ 追加到包搜索面：只加不覆盖，仅在目录存在时生效；等部署按
 # 目标 install 换版后，这条可由安装空间自带的前缀取代。
-if [ -d "${WS_ROOT}/navigation" ]; then
+# ★2026-12-04★ 只在「过渡期用 devel」时注入源码根。用 NAV_INSTALL_PREFIX 启动目标
+# 安装时不得再前置源码目录，否则 rospack 会解析到源码树、与 dist-packages 的模块
+# 不是同一份产物（安装态探针 F 判据就是抓这个）。
+if [ -z "${NAV_INSTALL_PREFIX:-}" ] && [ -d "${WS_ROOT}/navigation" ]; then
     export ROS_PACKAGE_PATH="${WS_ROOT}/navigation${ROS_PACKAGE_PATH:+:${ROS_PACKAGE_PATH}}"
 fi
 
