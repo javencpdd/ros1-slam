@@ -5,7 +5,12 @@
 | 组件 | 职责 |
 |---|---|
 | [Interfaces](interfaces/README.md) | 地图、任务与安全等公共 Schema、类型清单和校验器 |
-| [Platform](platform/nav_platform/README.md) | 组件登记、装配求解、graph 校验与渲染、运行会话与 BT 编排（包名过渡期保留 `nav_platform`） |
+| [Platform](platform/nav_platform/README.md) | 组件登记、装配求解、graph 校验与渲染、运行会话与 BT 编排（包名过渡期保留 `nav_platform`）|
+| Platform · assembly（15 模块） | manifest 解析、能力组合与合法性、graph 校验、launch 渲染、计划期 safety 接线检查 |
+| Platform · runtime（16 模块） | 运行会话与内部 Task、进程启停/就绪/停止链、受控换选、执行域准入与轨迹校验 |
+| Platform · orchestration（3 模块） | 任务接收与身份、mission、换选序列 |
+| Platform · adapters（28 模块） | 通用执行协议、设备/仿真边界（boundary）、follower/consensus/recovery 适配 |
+| Platform · contracts（2 模块） | 契约校验转发，只消费已安装的 navigation_interfaces |
 | [Geometry](algorithms/common/geometry/) | 格索引、RLE 格集和支撑面覆盖判定 |
 | [Robots Capability](robots/capability/) | 条件能力读取和授权检查 |
 | [Trajectory Validation](algorithms/common/trajectory_validation/) | 支撑、净空、连续性、时效与运动学校验 |
