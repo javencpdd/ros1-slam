@@ -13,7 +13,7 @@ for _entry in ('', 'nodes', 'tools', 'smokes'):
 import copy
 import unittest
 
-import vendor_nav_chain as v
+from nav_platform.adapters import vendor_nav_chain as v
 
 
 ALL_TRUE = {k: True for k in v.REQUIRED_SIGNALS}

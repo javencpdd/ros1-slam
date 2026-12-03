@@ -13,7 +13,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-import motion_adapter  # noqa: E402
+from nav_platform.adapters import motion_adapter  # noqa: E402
 
 
 class MotionAdapterTests(unittest.TestCase):

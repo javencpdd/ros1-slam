@@ -18,7 +18,7 @@ if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
-import perf  # noqa: E402
+from nav_platform.runtime import perf  # noqa: E402
 from nav_platform.assembly import render  # noqa: E402
 from nav_platform.runtime import runtime  # noqa: E402
 from nav_platform.assembly import safety  # noqa: E402

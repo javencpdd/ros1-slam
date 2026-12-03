@@ -29,7 +29,7 @@ _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)
 
 import json
 
-from vendor_nav_chain import (
+from nav_platform.adapters.vendor_nav_chain import (
     REQUIRED_SIGNALS,
     initial_pose_gate,
     no_backfill_report,

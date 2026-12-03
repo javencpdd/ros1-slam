@@ -14,7 +14,7 @@ for _entry in ('', 'nodes', 'tools', 'smokes'):
 import os
 import unittest
 
-import evt_gates as e
+from nav_platform.runtime import evt_gates as e
 
 SHEET = str(_BASE.parent / 'configs' / 'lite3' / 'SIM_TO_REAL_PARAM_SHEET.yaml.template')
 

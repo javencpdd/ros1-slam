@@ -149,7 +149,7 @@ class ExecutionTests(unittest.TestCase):
         ros.init_node.assert_called_once_with('navigation_app_runner', anonymous=True, disable_signals=True)
 
     def test_model_trace_sampling_keeps_current_sample_time_and_reports_errors(self):
-        from app_trace import Trace
+        from nav_platform.runtime.app_trace import Trace
         clocks = {'wall': 1., 'ros': 20.}
         trace = Trace({})
         convert = Mock(side_effect=lambda value: {'sample': value})

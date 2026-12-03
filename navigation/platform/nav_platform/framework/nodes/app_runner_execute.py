@@ -120,7 +120,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
     ros_home, ros_logs = '/tmp/r1103_ros', '/tmp/r1103_logs'
     trace = None
     if trace_path is not None:
-        from app_trace import Trace, prepare_logs
+        from nav_platform.runtime.app_trace import Trace, prepare_logs
         log_paths, ros_home, ros_logs = prepare_logs(trace_path)
         trace = Trace({'app': str(resolved['app_path']),
                        'map_id': resolved['map_entry']['map_id'],

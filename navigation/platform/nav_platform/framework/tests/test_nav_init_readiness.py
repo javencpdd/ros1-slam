@@ -14,7 +14,7 @@ import json
 import unittest
 
 import nav_init_readiness_node as n
-import vendor_nav_chain as v
+from nav_platform.adapters import vendor_nav_chain as v
 
 
 class _Msg:

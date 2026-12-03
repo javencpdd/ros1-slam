@@ -13,7 +13,7 @@ from geometry_msgs.msg import Twist
 from std_msgs.msg import String
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from motion_adapter import MotionAdapterPolicy  # noqa: E402
+from nav_platform.adapters.motion_adapter import MotionAdapterPolicy  # noqa: E402
 
 
 def main():
