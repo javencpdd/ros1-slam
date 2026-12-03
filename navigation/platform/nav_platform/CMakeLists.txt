@@ -14,7 +14,13 @@ find_package(catkin REQUIRED)
 # 现在把运行树按包内原有相对布局装进 share/nav_platform。模块之间的相互定位已改成
 # 「相对包根」的 parents[K] 写法：源码布局与安装布局共用同一套锚点，不再依赖仓根
 # 目录形状。测试目录仍只按源码路径运行，不装。
+#
+# ★2026-12-03（G0，T-20261203-02 接续）★ 引入正式 Python 包：src/nav_platform 由
+# setuptools 经 catkin_python_setup() 装进 lib/python3/dist-packages，模块以
+# `import nav_platform.<组>.<模块>` 消费。下面 share 规则是迁移期兼容：尚未迁入
+# src/ 的扁平模块仍按原布局安装，迁完一组删一组，最终只留正式包与资源。
 catkin_package()
+catkin_python_setup()
 
 set(V8P_RUNTIME_DIRS
   framework

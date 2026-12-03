@@ -1,0 +1,84 @@
+## framework/nodes/app_runner_prepare.py
+imports=['app_config', 'argparse', 'config', 'copy', 'execution', 'graph', 'json', 'mission', 'os', 'pathlib', 'render', 'runtime', 'safety', 'signal', 'subprocess', 'sys', 'time']
+deferred=[]
+inbound=['framework/nodes/app_runner.py', 'framework/nodes/app_runner_execute.py', 'framework/tests/test_asset_paths.py']
+sys.path.insert=2
+
+## framework/nodes/app_runner_execute.py
+imports=['app_config', 'app_runner_prepare', 'argparse', 'config', 'copy', 'execution', 'graph', 'json', 'mission', 'os', 'pathlib', 'render', 'runtime', 'safety', 'signal', 'subprocess', 'sys', 'time']
+deferred=['app_trace', 'gazebo_msgs', 'geometry_msgs', 'hotswap', 'nav_msgs', 'rosgraph_msgs', 'rospy', 'safety_bridge', 'std_msgs', 'traceback', 'visualization_msgs']
+inbound=['framework/nodes/app_runner.py']
+sys.path.insert=2
+
+## framework/runtime.py
+imports=['config', 'execution', 'json', 'orchestrator', 'pathlib', 'process_runner', 're', 'render', 'safety', 'shutil', 'subprocess', 'sys', 'tempfile']
+deferred=['copy', 'hashlib', 'roslib', 'swapsequence']
+inbound=[]
+sys.path.insert=1
+
+## framework/execution.py
+imports=['config', 'hashlib', 'ipaddress', 'json']
+deferred=[]
+inbound=['boundary/ros_bridge.py', 'framework/app_config.py', 'framework/config.py', 'framework/graph.py', 'framework/hotswap.py', 'framework/nodes/app_runner_execute.py', 'framework/nodes/app_runner_prepare.py', 'framework/render.py', 'framework/runtime.py', 'framework/selector.py', 'framework/tests/test_capability_selection.py', 'framework/tests/test_execution.py', 'framework/tests/test_safety.py', 'framework/verification.py']
+sys.path.insert=0
+
+## framework/render.py
+imports=['copy', 'execution', 'json', 'os', 'pathlib', 're', 'xml']
+deferred=['config']
+inbound=['framework/cli.py', 'framework/nodes/app_runner_execute.py', 'framework/nodes/app_runner_prepare.py', 'framework/perf.py', 'framework/runtime.py', 'framework/selector.py', 'framework/smokes/command_overlap_smoke.py', 'framework/smokes/faster_lio_motion_smoke.py', 'framework/smokes/faster_lio_smoke.py', 'framework/smokes/gazebo_verification_smoke.py', 'framework/smokes/graph_3d_assembly_smoke.py', 'framework/smokes/graph_3d_real_smoke.py', 'framework/smokes/hdl_group_smoke.py', 'framework/smokes/hdl_sensor_smoke.py', 'framework/smokes/local_native_graph_smoke.py', 'framework/smokes/localization_compare_smoke.py', 'framework/smokes/m2_no_motion_smoke.py', 'framework/smokes/map_cache_graph_smoke.py', 'framework/smokes/mujoco_verification_smoke.py', 'framework/smokes/nodelet_group_smoke.py', 'framework/smokes/overlap_swap_smoke.py', 'framework/smokes/plugin_smoke.py', 'framework/smokes/semantic_graph_smoke.py', 'framework/tests/test_asset_paths.py', 'framework/tests/test_bt_graph_assembly.py', 'framework/tests/test_execution.py', 'framework/tests/test_framework.py', 'framework/tests/test_graph_3d_assembly.py', 'framework/tests/test_graph_wiring.py', 'framework/tests/test_hotswap.py', 'framework/tests/test_preflight.py', 'framework/tests/test_robot.py', 'framework/tests/test_runtime.py', 'framework/tests/test_safety.py', 'framework/tests/test_verification.py', 'regression/boundary_chain_runtime.py', 'regression/runtime_lab.py']
+sys.path.insert=0
+
+## framework/paths.py
+imports=['os', 'pathlib', 'subprocess']
+deferred=[]
+inbound=['framework/app_config.py', 'framework/tests/test_execution.py', 'framework/tests/test_paths.py', 'framework/tools/map_from_pcd.py']
+sys.path.insert=0
+
+## registry/runtime.py
+imports=['argparse', 'composer', 'hashlib', 'http', 'json', 'pathlib', 'registry', 'sys', 'urllib']
+deferred=[]
+inbound=[]
+sys.path.insert=2
+
+## composer/composer.py
+imports=['argparse', 'hashlib', 'json', 'pathlib', 'registry', 'sys', 'validate']
+deferred=[]
+inbound=['adapters/declarations.py', 'adapters/io_match.py', 'adapters/tests/test_declarations.py', 'adapters/tests/test_io_match.py', 'composer/test_composer.py', 'orchestrator/test_orchestrator.py', 'registry/runtime.py', 'registry/test_manifest_versions.py', 'regression/regression.py']
+sys.path.insert=2
+
+## orchestrator/orchestrator.py
+imports=['collections', 'enum', 'math', 'time']
+deferred=[]
+inbound=['framework/hotswap.py', 'framework/runtime.py', 'framework/tests/test_runtime.py', 'orchestrator/process_runner.py', 'orchestrator/test_orchestrator.py', 'orchestrator/test_process_runner.py', 'regression/a2_gazebo_stop.py', 'regression/a2_process_lifecycle.py', 'regression/a5_gazebo_runtime.py', 'regression/boundary_chain_runtime.py', 'regression/regression.py', 'validator/test_enforcement.py']
+sys.path.insert=0
+
+## orchestrator/process_runner.py
+imports=['orchestrator', 'os', 'pathlib', 'signal', 'subprocess', 'sys', 'threading', 'time']
+deferred=[]
+inbound=['framework/hotswap.py', 'framework/runtime.py', 'framework/smokes/m2_no_motion_smoke.py', 'orchestrator/test_process_runner.py', 'regression/a2_gazebo_stop.py', 'regression/a2_process_lifecycle.py', 'regression/boundary_chain_runtime.py', 'regression/runtime_lab.py']
+sys.path.insert=1
+
+## contracts/validate.py
+imports=['navigation_interfaces', 'pathlib', 'sys']
+deferred=[]
+inbound=['composer/composer.py', 'contracts/test_contracts.py', 'contracts/test_manifest_v3.py', 'contracts/test_robot_v2.py', 'framework/config.py', 'framework/robot.py', 'framework/tools/inflate_support_map.py', 'registry/registry.py', 'regression/global_obstacles.py', 'regression_scenes.py', 'scenarios/test_scenarios.py', 'validator/tracking.py']
+sys.path.insert=1
+
+## common/pose_safety.py
+imports=['math']
+deferred=[]
+inbound=[]
+sys.path.insert=0
+
+## scripts/run_global_far.py
+imports=['far_node', 'os', 'rospkg', 'sys']
+deferred=[]
+inbound=[]
+sys.path.insert=1
+
+## scripts/dev/dev.py
+imports=None
+deferred=None
+inbound=None
+sys.path.insert=None
+

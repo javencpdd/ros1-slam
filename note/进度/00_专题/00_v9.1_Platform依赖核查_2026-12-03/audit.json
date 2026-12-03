@@ -1,0 +1,6803 @@
+{
+ "modules": {
+  "regression_scenes.py": {
+   "top_imports": [
+    "json",
+    "os",
+    "pathlib",
+    "support_planner",
+    "sys",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "0",
+    "3"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "verify/port_conformance.py": {
+   "top_imports": [
+    "json",
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "verify/test_decoupling.py": {
+   "top_imports": [
+    "os",
+    "pathlib",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "3"
+   ],
+   "resource_strings": [
+    ".launch",
+    ".xml",
+    "fixtures",
+    "package.xml"
+   ],
+   "test_only": true
+  },
+  "verify/test_port_conformance.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "graph",
+    "pathlib",
+    "port_conformance",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "json",
+    "tempfile"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    ".json",
+    "fixtures",
+    "graph_3d_gazebo_bt.yaml",
+    "port_truth.json"
+   ],
+   "test_only": true
+  },
+  "orchestrator/test_process_runner.py": {
+   "top_imports": [
+    "orchestrator",
+    "os",
+    "pathlib",
+    "process_runner",
+    "subprocess",
+    "sys",
+    "time",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "orchestrator/process_runner.py": {
+   "top_imports": [
+    "orchestrator",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "orchestrator/orchestrator.py": {
+   "top_imports": [
+    "collections",
+    "enum",
+    "math",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "orchestrator/test_orchestrator.py": {
+   "top_imports": [
+    "orchestrator",
+    "pathlib",
+    "sys",
+    "time",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "composer"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "contracts/test_robot_v2.py": {
+   "top_imports": [
+    "copy",
+    "json",
+    "pathlib",
+    "sys",
+    "unittest",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "fixtures",
+    "robot_lite3_design.json",
+    "robot_lite3_v2_declared.json",
+    "robot_v2_tested_fixture.json"
+   ],
+   "test_only": true
+  },
+  "contracts/test_manifest_v3.py": {
+   "top_imports": [
+    "copy",
+    "json",
+    "pathlib",
+    "sys",
+    "unittest",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    ")\n\n    def test_all_runtime_manifests_declare_their_domains_without_evidence_upgrade(self):\n        \"\"\"双向完整性守卫：独立清单 ↔ 磁盘枚举，缺件/多件/重复件都红。\n\n        ★不用\"文件数等于文件数\"★（2026-11-25 修）：原先是 `assertEqual(len(paths), 53)`，\n        新增 `manifest_global_far.json` 后变 54 就红；而如果改成\"从同一个 glob 派生总数再和自己比\"，\n        删掉一个 manifest 也会绿——那等于取消了完整性校验。这里用**独立工件**\n        `contracts/expected_components.txt`（人维护、与磁盘互为校验）：\n        清单有磁盘无 → 缺件；磁盘有清单无 → 未登记新件；同 id 两次 → 重复。\n        逐件的 schema / 执行域 / 能力 / 证据等级校验全部保留在下面，一条没减。\n        \"\"\"\n        expected = {}\n        for line in (HERE / ",
+    "fixtures",
+    "framework/fixtures/manifests",
+    "framework/fixtures/verification_manifests",
+    "manifest_*.json",
+    "manifest_bt_console.json",
+    "manifest_local_native.json",
+    "manifest_local_native_raw.json"
+   ],
+   "test_only": true
+  },
+  "contracts/test_contracts.py": {
+   "top_imports": [
+    "copy",
+    "json",
+    "math",
+    "pathlib",
+    "subprocess",
+    "sys",
+    "unittest",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "])\n        self.assertEqual(len(seen), len(EXPECT))\n        # 2026-11-18：62 -> 61。移除 neg_manifest_v11_map_none.json——它测的是\n        # v1 `io.map_schema` 的枚举约束（值为 \"none\" 时 E_SCHEMA_ENUM）。manifest 统一到\n        # v3 后该字段不复存在，v3 的 port.schema 是自由字符串（只要求 minLength 1），\n        # 无处表达这一缺陷 ⇒ 负例随 v1 一并退役，正例数（10）不变。\n        self.assertEqual((len(EXPECT), len([c for c in EXPECT if c[",
+    "fixtures",
+    "fixtures/expectations.json",
+    "fixtures/map_ml_two_surfaces.json",
+    "fixtures/neg_map_collapse.json",
+    "map_2d_flat.json",
+    "map_ml_two_surfaces.json",
+    "task_2d_goal.json"
+   ],
+   "test_only": true
+  },
+  "contracts/validate.py": {
+   "top_imports": [
+    "navigation_interfaces",
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "common/localization_health.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "common/test_pose_safety.py": {
+   "top_imports": [
+    "common",
+    "math",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "common/pose_safety.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "common/__init__.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "common/test_real_gate.py": {
+   "top_imports": [
+    "pathlib",
+    "real_gate",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "os",
+    "re"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "common/test_localization_health.py": {
+   "top_imports": [
+    "localization_health",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "common/real_gate.py": {
+   "top_imports": [
+    "json",
+    "os"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "registry/test_runtime.py": {
+   "top_imports": [
+    "json",
+    "pathlib",
+    "subprocess",
+    "sys",
+    "unittest",
+    "urllib"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "registry/registry.py": {
+   "top_imports": [
+    "argparse",
+    "hashlib",
+    "json",
+    "pathlib",
+    "sys",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    "manifest_*.json"
+   ],
+   "test_only": false
+  },
+  "registry/test_manifest_versions.py": {
+   "top_imports": [
+    "composer",
+    "json",
+    "pathlib",
+    "registry",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    "fixtures",
+    "manifest_map2d.json"
+   ],
+   "test_only": true
+  },
+  "registry/test_registry.py": {
+   "top_imports": [
+    "hashlib",
+    "json",
+    "pathlib",
+    "registry",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ")\n\n        rc, _ = run()\n        self.assertEqual(rc, 9)\n\n    def test_twin_fixtures_match_contracts_source(self):\n        \"\"\"三件正例夹具在 registry/fixtures 与 contracts/fixtures 各存一份。\n\n        两处服务于不同层的测试：本目录是 registry 层的工作目录（load_dir 断言恰好\n        3 个 id，invalid/ 负例也在其下），contracts/fixtures 是契约校验的样本集\n        （另有 50+ 个 neg_* 负例，不能与它合并成同一个 load_dir 目标）。因此物理\n        上只能各存一份，但内容必须逐字节一致——否则改一边忘另一边，两份各自测试\n        都绿，而\"同一组件两份声明\"已经分裂。\n        本断言把隐性重复变成显式约束：任一边单独改动即红。\n        2026-11-17 实测：三对 md5 曾完全相同，说明当前是纯副本。\n        \"\"\"\n        other = HERE.parent / ",
+    "*.json",
+    "array.json",
+    "fixtures",
+    "manifest_controller_2d.json",
+    "manifest_dup_a.json",
+    "manifest_dup_b.json",
+    "manifest_map_server_2d.json"
+   ],
+   "test_only": true
+  },
+  "registry/runtime.py": {
+   "top_imports": [
+    "argparse",
+    "composer",
+    "hashlib",
+    "http",
+    "json",
+    "pathlib",
+    "registry",
+    "sys",
+    "urllib"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "probe_mode3/mode3_probe.py": {
+   "top_imports": [
+    "math",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_dynamic_obstacles.py": {
+   "top_imports": [
+    "nodes",
+    "os",
+    "rospkg",
+    "rospy",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_global_far.py": {
+   "top_imports": [
+    "far_node",
+    "os",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_map_file.py": {
+   "top_imports": [
+    "nodes",
+    "os",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_local_planner.py": {
+   "top_imports": [
+    "os",
+    "ros_node",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_gate_relay.py": {
+   "top_imports": [
+    "nodes",
+    "os",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_localization_source.py": {
+   "top_imports": [
+    "nodes",
+    "os",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_start_relay.py": {
+   "top_imports": [
+    "nodes",
+    "os",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_global_planner.py": {
+   "top_imports": [
+    "os",
+    "rospkg",
+    "sys",
+    "topic_node"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_safety_candidate_adapter.py": {
+   "top_imports": [
+    "nodes",
+    "os",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_path_goal.py": {
+   "top_imports": [
+    "os",
+    "path_goal_node",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scripts/run_permit_keeper.py": {
+   "top_imports": [
+    "nodes",
+    "os",
+    "rospkg",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/candidate_consensus.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/tracking_monitor.py": {
+   "top_imports": [
+    "enforcement",
+    "json",
+    "math",
+    "pathlib",
+    "sys",
+    "tracking"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/consensus_gate.py": {
+   "top_imports": [
+    "argparse",
+    "consensus_policy",
+    "json",
+    "rospy",
+    "std_msgs",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/a6_recovery_node.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "localization_state",
+    "math",
+    "pathlib",
+    "recovery_supervisor",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_msgs",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/declarations.py": {
+   "top_imports": [
+    "composer",
+    "io_match",
+    "json",
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/consensus_policy.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/follower_node.py": {
+   "top_imports": [
+    "follower",
+    "geometry_msgs",
+    "json",
+    "math",
+    "rospy"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/recovery_supervisor.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/localization_state.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/io_match.py": {
+   "top_imports": [
+    "composer",
+    "json",
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/ndt_recovery_bridge.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "nav_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "adapters/follower.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scenarios/scenarios.py": {
+   "top_imports": [
+    "pathlib",
+    "support_map",
+    "sys",
+    "trajectory_checker"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "scenarios/test_scenarios.py": {
+   "top_imports": [
+    "pathlib",
+    "scenarios",
+    "support_planner",
+    "sys",
+    "unittest",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "composer/composer.py": {
+   "top_imports": [
+    "argparse",
+    "hashlib",
+    "json",
+    "pathlib",
+    "registry",
+    "sys",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "composer/test_composer.py": {
+   "top_imports": [
+    "composer",
+    "json",
+    "pathlib",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "hashlib"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "fixtures",
+    "lock.json",
+    "manifest_*.json",
+    "no.json"
+   ],
+   "test_only": true
+  },
+  "framework/surface_resolver.py": {
+   "top_imports": [
+    "copy"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/stair_ahead.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/mission.py": {
+   "top_imports": [
+    "__future__",
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/gait_gates.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ")\n\n# 契约字段 -> 反算用途。逐字取自 gait_param_contract.yaml.template，勿凭印象改。\nCONTRACT_FIELDS = {\n    "
+   ],
+   "test_only": false
+  },
+  "framework/cli.py": {
+   "top_imports": [
+    "argparse",
+    "config",
+    "graph",
+    "json",
+    "launch",
+    "pathlib",
+    "render",
+    "safety",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "configs"
+   ],
+   "test_only": false
+  },
+  "framework/render.py": {
+   "top_imports": [
+    "copy",
+    "execution",
+    "json",
+    "os",
+    "pathlib",
+    "re",
+    "xml"
+   ],
+   "deferred_imports": [
+    "config"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [
+    ")\n\n\nREPO_ROOT = Path(__file__).resolve().parents[4]      # …/framework→nav_platform→90_platform→src→ws→repo\n\n\ndef _pkg_rel(value):\n    \"\"\"把「仓库相对、且落在某个 catkin 包内」的资产路径改写成 $(find pkg)/子路径。\n\n    背景（2026-11-23）：graph 里的 `tree_file: ws/src/.../nav_bt/trees/x.xml` 是**仓库相对**的，\n    节点以 devel 前缀为 cwd 运行时解析不到；而 `$(find pkg)` 由 roslaunch 解析，两处都成立。\n    非路径、绝对路径、找不到对应包的一律原样返回（不猜）。\n    \"\"\"\n    if not isinstance(value, str) or value.startswith((",
+    "configs",
+    "package.xml"
+   ],
+   "test_only": false
+  },
+  "framework/motion_adapter.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/app_config.py": {
+   "top_imports": [
+    "execution",
+    "json",
+    "map_registry",
+    "os",
+    "pathlib",
+    "paths",
+    "surface_resolver"
+   ],
+   "deferred_imports": [
+    "config"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/app_trace.py": {
+   "top_imports": [
+    "json",
+    "math",
+    "pathlib",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "shutil",
+    "subprocess"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/support_map_viz.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/extrinsics.py": {
+   "top_imports": [
+    "hashlib",
+    "json",
+    "math",
+    "pose_contract"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/robot.py": {
+   "top_imports": [
+    "config",
+    "json",
+    "pathlib",
+    "sys",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/config.py": {
+   "top_imports": [
+    "hashlib",
+    "json",
+    "pathlib",
+    "re",
+    "sys",
+    "validate",
+    "yaml"
+   ],
+   "deferred_imports": [
+    "execution"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    "%s include needs a .launch file",
+    ".launch",
+    "manifest_*.json"
+   ],
+   "test_only": false
+  },
+  "framework/param_exec.py": {
+   "top_imports": [
+    "json",
+    "os",
+    "rosgraph",
+    "subprocess",
+    "sys",
+    "yaml"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "usage: param_exec.py <spec.json>"
+   ],
+   "test_only": false
+  },
+  "framework/__init__.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/swapsequence.py": {
+   "top_imports": [
+    "config"
+   ],
+   "deferred_imports": [
+    "runtime"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/launch.py": {
+   "top_imports": [
+    "config",
+    "json",
+    "pathlib"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/pcd_stats.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "numpy",
+    "pathlib"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/ultrasonic_guard.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/vendor_nav_chain.py": {
+   "top_imports": [
+    "__future__",
+    "argparse",
+    "copy",
+    "json"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/evt_gates.py": {
+   "top_imports": [
+    "__future__",
+    "argparse",
+    "copy",
+    "json",
+    "os",
+    "pathlib",
+    "re"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [
+    "s explicit per-item release.\nGATES = (\n    {\n        \"id\": \"G0\",\n        \"name\": \"离线设计冻结\",\n        \"authority\": \"self\",\n        \"requires\": (\n            \"vendor_chain_contract\",\n            \"shadow_readiness_gate\",\n            \"directed_tests\",\n        ),\n        \"note\": \"Read-only vendor interface contract + fail-closed shadow gate + tests.\",\n    },\n    {\n        \"id\": \"G1\",\n        \"name\": \"仿真→真机参数对照件就绪\",\n        \"authority\": \"L2\",\n        \"requires\": (\n            \"param_sheet_template\",\n            \"param_sheet_signed\",\n        ),\n        \"note\": (\n            \"note/11 (sim-to-real migration rules draft, 2026-10-28) already \"\n            \"exists; this machine-auditable sign-off skeleton complements it. \"\n            \"Runbook:230 means no EFFECTIVE sheet with measured real values. \"\n            \"Any real_value filled in is a real-robot backfill and needs L2 + \"\n            \"a single work order; the gap is still open.\"\n        ),\n    },\n    {\n        \"id\": \"G2\",\n        \"name\": \"作业窗与单项作业单批准\",\n        \"authority\": \"L2\",\n        \"requires\": (\n            \"work_window\",\n            \"single_work_order\",\n            \"estop_reachable\",\n            \"watch_present\",\n        ),\n        \"note\": (\n            \"Runbook:4; mode_navigation.launch header prerequisite 1 and 3. \"\n            \"watch_present/estop_reachable mean a person physically at the \"\n            \"robot; a spawned sub-agent role name (note/09:221) is refused, \"\n            \"never counted as on-site.\"\n        ),\n    },\n    {\n        \"id\": \"G3\",\n        \"name\": \"现场预检与外参实测\",\n        \"authority\": \"L2\",\n        \"requires\": (\n            \"preflight_rc0\",\n            \"extrinsics_measured\",\n            \"param_sheet_signed\",\n        ),\n        \"note\": \"G8-2 rejects an identity extrinsics matrix; values must be measured.\",\n    },\n    {\n        \"id\": \"G4\",\n        \"name\": \"真机执行\",\n        \"authority\": \"L2\",\n        \"requires\": (\n            \"work_window\",\n            \"single_work_order\",\n            \"preflight_rc0\",\n            \"enable_motion_release\",\n        ),\n        \"note\": \"boundary/protocol.py:3-4 keeps the QNX 43893 link untouched until L2.\",\n    },\n    {\n        \"id\": \"G5\",\n        \"name\": \"判据面签字与正式验收\",\n        \"authority\": \"L2\",\n        \"requires\": (\n            \"criteria_signoff\",\n            \"formal_acceptance\",\n        ),\n        \"note\": \"Official wording authority stays with the real person (§9.213).\",\n    },\n)\n\nGATE_BY_ID = {g[\"id\"]: g for g in GATES}\n\n\ndef entry_authorized(authorization):\n    \"\"\"Only the explicit evt_entry token counts; nothing is inferred.\"\"\"\n    if authorization is None:\n        return False\n    if isinstance(authorization, str):\n        return authorization == ENTRY_TOKEN\n    return ENTRY_TOKEN in set(authorization)\n\n\ndef evaluate_gate(gate_id, evidence, authorization=None, role_names=None):\n    \"\"\"Return the state of one gate.  Empty evidence is refused, never green.\n\n    role_names defaults to the real role directory; pass a set to override it,\n    which is how the self-test injects a known role table without touching disk.\n    \"\"\"\n    if gate_id not in GATE_BY_ID:\n        raise ValueError(\"unknown gate id\")\n    gate = GATE_BY_ID[gate_id]\n    roles = agent_role_names() if role_names is None else set(role_names)\n    if not evidence:\n        return {\n            \"gate\": gate_id,\n            \"state\": \"insufficient_data\",\n            \"open\": False,\n            \"authority\": gate[\"authority\"],\n            \"missing\": list(gate[\"requires\"]),\n            \"reasons\": [\"no evidence supplied; refusing to judge\"],\n        }\n\n    present, unknown, false_items, notes = [], [], [], []\n    for key in gate[\"requires\"]:\n        value = evidence.get(key, None)\n        if key in PHYSICAL_PRESENCE_KEYS and _is_agent_role(value, roles):\n            false_items.append(key)\n            notes.append(\n                \"%s names a spawned sub-agent (%s); a sub-agent is not a person \"\n                \"at the robot\" % (key, value.strip())\n            )\n        elif value is None:\n            unknown.append(key)\n        elif bool(value) is False:\n            false_items.append(key)\n        else:\n            present.append(key)\n\n    # A gate that needs L2 also needs an explicit per-gate release token.\n    release_key = \"release:\" + gate_id\n    if gate[\"authority\"] == \"L2\":\n        released = bool(evidence.get(release_key, False))\n    else:\n        released = True\n\n    if len(present) == 0:\n        return {\n            \"gate\": gate_id,\n            \"state\": \"insufficient_data\",\n            \"open\": False,\n            \"authority\": gate[\"authority\"],\n            \"missing\": list(unknown) + list(false_items),\n            \"reasons\": notes + [\"no usable evidence; refusing to judge\"],\n        }\n\n    missing = list(unknown) + list(false_items)\n    if not released:\n        missing.append(release_key)\n    open_ = not missing\n    return {\n        \"gate\": gate_id,\n        \"state\": \"open\" if open_ else \"blocked\",\n        \"open\": open_,\n        \"authority\": gate[\"authority\"],\n        \"missing\": missing,\n        \"reasons\": notes + (\n            [\"L2 per-gate release absent: \" + release_key] if not released else []\n        ),\n        \"entry_authorized\": entry_authorized(authorization),\n    }\n\n\ndef stage_status(evidence, authorization=None, role_names=None):\n    \"\"\"Highest reachable gate plus the full per-gate table.\n\n    Only self-authority gates can ever be reported open without an explicit\n    release token.  stage_entered is independent of gate states: it records\n    the real person"
+   ],
+   "test_only": false
+  },
+  "framework/runtime.py": {
+   "top_imports": [
+    "config",
+    "execution",
+    "json",
+    "orchestrator",
+    "pathlib",
+    "process_runner",
+    "re",
+    "render",
+    "safety",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile"
+   ],
+   "deferred_imports": [
+    "copy",
+    "hashlib",
+    "roslib",
+    "swapsequence"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    ").resolve()))\nimport orchestrator as orch  # noqa: E402\nfrom process_runner import ProcessRunner  # noqa: E402\n\nimport safety\nimport render\nimport execution\nfrom config import FrameworkError, load_yaml  # noqa: E402\n\n\ndef _resolve_launch(package, launch_file):\n    \"\"\"Return an absolute launch path when rospack can find it.\n\n    roslaunch <pkg> <nested/file.launch> only resolves basenames; the\n    generated skeleton uses $(find pkg)/<file>, so the real command\n    must use the same absolute path rather than fail at launch time.\n    \"\"\"\n    rospack = shutil.which(",
+    ".json",
+    ".launch"
+   ],
+   "test_only": false
+  },
+  "framework/path_clearance_live.py": {
+   "top_imports": [
+    "argparse",
+    "gazebo_msgs",
+    "json",
+    "math",
+    "numpy",
+    "pathlib",
+    "rospy",
+    "sensor_msgs"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/path_clearance_live.json"
+   ],
+   "test_only": false
+  },
+  "framework/hotswap.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "execution",
+    "hashlib",
+    "json",
+    "pathlib",
+    "safety",
+    "swapsequence",
+    "tempfile",
+    "time"
+   ],
+   "deferred_imports": [
+    "orchestrator",
+    "process_runner",
+    "runtime"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ".json"
+   ],
+   "test_only": false
+  },
+  "framework/verification.py": {
+   "top_imports": [
+    "config",
+    "execution",
+    "hashlib",
+    "json",
+    "launch",
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/object_tracker.py": {
+   "top_imports": [
+    "math",
+    "numpy"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/localization_contract.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/localization_compare.py": {
+   "top_imports": [
+    "argparse",
+    "collections",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [],
+   "resource_strings": [
+    "),\n                           stderr=subprocess.STDOUT, env=dict(os.environ)) if args.launch else None\n    gt_buffer, est_buffer = deque(maxlen=60), deque(maxlen=60)\n    lock = __import__(",
+    "/tmp/localization_compare.json",
+    "10_slam_mapping_sim.launch",
+    ": args.launch, ",
+    "start 10_slam_mapping_sim.launch"
+   ],
+   "test_only": false
+  },
+  "framework/dynamic_obstacles.py": {
+   "top_imports": [
+    "math",
+    "numpy"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/safety.py": {
+   "top_imports": [
+    "config"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/graph.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "hashlib",
+    "json",
+    "pathlib",
+    "re",
+    "safety"
+   ],
+   "deferred_imports": [
+    "execution"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ")}\n\n    configs = {}\n    for iid, rec in instances.items():\n        comp = catalog[",
+    ": configs.get(iid, {}).get(",
+    "]).resolve().parent / path\n            value, sha = load_yaml(path)\n            configs[iid] = {",
+    "], config_sha256=configs[iid][",
+    "]]\n        checked_instance = dict(rec)\n        if iid in configs:\n            checked_instance.update(config=configs[iid][",
+    "configs"
+   ],
+   "test_only": false
+  },
+  "framework/terrain_observer.py": {
+   "top_imports": [
+    "math",
+    "pathlib",
+    "sys",
+    "v8_grid"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/gait_decision.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/safety_bridge.py": {
+   "top_imports": [
+    "config",
+    "json",
+    "time"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "std_msgs",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/selector.py": {
+   "top_imports": [
+    "argparse",
+    "config",
+    "copy",
+    "execution",
+    "graph",
+    "json",
+    "pathlib",
+    "render",
+    "safety",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    "<!doctype html>\n<html lang=\"zh\"><head><meta charset=\"utf-8\"><title>V8 组件选配 · %(name)s</title>\n<style>\n:root{color-scheme:light dark;font-family:system-ui,sans-serif}\nbody{margin:24px;max-width:1100px;background:#101418;color:#e6edf3}\nh1{font-size:20px} .muted{color:#8b949e}\n.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}\n.card{border:1px solid #30363d;border-radius:10px;padding:14px;background:#161b22}\n.card.bad{border-color:#f85149}.card.ok{border-color:#3fb950}\n.card h2{font-size:15px;margin:0 0 6px}\nselect{width:100%%;padding:6px;margin:6px 0;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px}\n.status{font-size:12px;min-height:32px}.bad .status{color:#f85149}.ok .status{color:#3fb950}\n.edge{font-family:ui-monospace,monospace;font-size:12px;color:#8b949e}\nbutton{padding:8px 12px;border-radius:6px;border:1px solid #30363d;background:#238636;color:white;cursor:pointer}\ntextarea{width:100%%;height:220px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px}\n</style></head><body>\n<h1>V8 组件选配 · %(name)s</h1>\n<p class=\"muted\">单实例替换已由 graph.check + safety.check_plan 预检；组合结果导出后用 CLI 复核。\n当前基线 digest: <code>%(digest)s</code>。manifest: <code>%(manifest)s</code></p>\n<div class=\"grid\" id=\"cards\"></div>\n<h2 style=\"font-size:15px;margin-top:22px\">连线</h2><div id=\"edges\"></div>\n<p><button id=\"export\">导出选配图（JSON，可被 YAML 读取）</button>\n<span class=\"muted\"> 保存为 graph_selected.json 后运行：\n<code>python3 -B framework/cli.py check %(manifest)s graph_selected.json</code></span></p>\n<textarea id=\"out\" readonly></textarea>\n<script id=\"data\" type=\"application/json\">%(payload)s</script>\n<script>\nconst DATA = JSON.parse(document.getElementById(",
+    "graph_selected.json"
+   ],
+   "test_only": false
+  },
+  "framework/paths.py": {
+   "top_imports": [
+    "os",
+    "pathlib",
+    "subprocess"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/map_registry.py": {
+   "top_imports": [
+    "hashlib",
+    "json",
+    "os",
+    "pathlib"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [
+    "registry.json"
+   ],
+   "test_only": false
+  },
+  "framework/execution.py": {
+   "top_imports": [
+    "config",
+    "hashlib",
+    "ipaddress",
+    "json"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/pose_contract.py": {
+   "top_imports": [
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/perf.py": {
+   "top_imports": [
+    "graph",
+    "render",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "delivery/test_delivery.py": {
+   "top_imports": [
+    "delivery",
+    "json",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "subprocess"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "delivery/delivery.py": {
+   "top_imports": [
+    "hashlib",
+    "json",
+    "pathlib",
+    "support_map",
+    "support_planner",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/recording.py": {
+   "top_imports": [
+    "json",
+    "pathlib",
+    "time"
+   ],
+   "deferred_imports": [
+    "argparse",
+    "socket"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/rate_bridge.py": {
+   "top_imports": [
+    "dataclasses",
+    "math"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/s3_gazebo_check.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "socket",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "rospy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/s2_ros_check.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/__init__.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/udp_link.py": {
+   "top_imports": [
+    "collections",
+    "socket",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/loopback_demo.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/protocol.py": {
+   "top_imports": [
+    "dataclasses",
+    "math",
+    "struct"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/s2_loopback.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/gazebo_endpoint.py": {
+   "top_imports": [
+    "argparse",
+    "boundary",
+    "json",
+    "math",
+    "pathlib",
+    "signal",
+    "socket",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "rospy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/ros_bridge.py": {
+   "top_imports": [
+    "json",
+    "math",
+    "pathlib",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "execution",
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs",
+    "udp_link"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "boundary/test_boundary.py": {
+   "top_imports": [
+    "boundary",
+    "math",
+    "pathlib",
+    "socket",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "tempfile"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "frames.jsonl"
+   ],
+   "test_only": true
+  },
+  "regression/a3_runtime.py": {
+   "top_imports": [
+    "a4_runtime",
+    "argparse",
+    "copy",
+    "json",
+    "os",
+    "pathlib",
+    "subprocess",
+    "support_map",
+    "sys",
+    "tempfile"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "evidence.json",
+    "map.json"
+   ],
+   "test_only": false
+  },
+  "regression/a6_ndt_replay.py": {
+   "top_imports": [
+    "a6_backend_compare",
+    "argparse",
+    "json",
+    "math",
+    "pathlib",
+    "time"
+   ],
+   "deferred_imports": [
+    "nav_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/test_a5_gazebo3d_runtime.py": {
+   "top_imports": [
+    "a5_gazebo3d_runtime",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/pcd_util.py": {
+   "top_imports": [
+    "numpy"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/global_obstacles.py": {
+   "top_imports": [
+    "argparse",
+    "copy",
+    "json",
+    "math",
+    "pathlib",
+    "sys",
+    "trajectory_checker",
+    "validate"
+   ],
+   "deferred_imports": [
+    "scenarios",
+    "support_planner"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/test_a6_runtime.py": {
+   "top_imports": [
+    "copy",
+    "pathlib",
+    "runtime_evaluator",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/noisy_localization.py": {
+   "top_imports": [
+    "argparse",
+    "estimated_track",
+    "math",
+    "rospy",
+    "tf",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/a5_v8x1_stop_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "hashlib",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "support_planner",
+    "sys",
+    "tempfile",
+    "time",
+    "xml"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_msgs",
+    "traceback"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [
+    "1",
+    "3",
+    "4"
+   ],
+   "resource_strings": [
+    ", args.xml, ",
+    "/tmp/mjcf/Lite3.xml",
+    ": args.xml}}\n    try:\n        time.sleep(3.)\n        import rospy\n        from geometry_msgs.msg import PoseStamped\n        from nav_msgs.msg import Odometry\n        from std_msgs.msg import Bool, String\n        rospy.init_node(",
+    "contracts/fixtures/map_single_floor.json",
+    "map.json",
+    "sensor.xml"
+   ],
+   "test_only": false
+  },
+  "regression/test_gazebo3d_mapping.py": {
+   "top_imports": [
+    "gazebo3d_mapping",
+    "json",
+    "math",
+    "numpy",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/a3d_algorithm_matrix.py": {
+   "top_imports": [
+    "a4_runtime",
+    "argparse",
+    "copy",
+    "evaluate",
+    "json",
+    "local_native",
+    "os",
+    "pathlib",
+    "regression",
+    "subprocess",
+    "support_map",
+    "support_planner",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "rospy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 5,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/opt/ros1-slam/data/maps/nist_stairs_120_s020x170_support.json",
+    "fixtures",
+    "map_ml_two_surfaces.json",
+    "map_single_floor.json",
+    "results.json",
+    "summary.json"
+   ],
+   "test_only": false
+  },
+  "regression/a7_exec_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "pathlib",
+    "scenarios",
+    "sys"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "runtime_probe"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/runtime_evaluator.py": {
+   "top_imports": [
+    "argparse",
+    "hashlib",
+    "json",
+    "math",
+    "pathlib",
+    "random"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/a6_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "copy",
+    "json",
+    "pathlib",
+    "runtime_evaluator",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/a6_backend_compare.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "pathlib",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/boundary_chain_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "config",
+    "graph",
+    "json",
+    "math",
+    "orchestrator",
+    "os",
+    "pathlib",
+    "process_runner",
+    "render",
+    "runtime",
+    "sys",
+    "time",
+    "xmlrpc",
+    "yaml"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [
+    "1",
+    "3"
+   ],
+   "resource_strings": [
+    "boundary_chain.json",
+    "endpoint.json",
+    "framework/fixtures/graphs/graph_boundary_mux.yaml",
+    "framework/fixtures/manifests",
+    "graph.launch",
+    "graph.materialized.yaml",
+    "launch/m1_gazebo.launch",
+    "plan.json"
+   ],
+   "test_only": false
+  },
+  "regression/gazebo3d_live_map.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "random",
+    "signal",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "a4_runtime",
+    "gazebo_msgs",
+    "geometry_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "3",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/test_estimated_track.py": {
+   "top_imports": [
+    "estimated_track",
+    "math",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/test_a4_runtime.py": {
+   "top_imports": [
+    "a4_runtime",
+    "pathlib",
+    "scenarios",
+    "support_planner",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/a5_gazebo3d_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "a4_runtime",
+    "gazebo_msgs",
+    "geometry_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "3",
+    "4"
+   ],
+   "resource_strings": [
+    "map.json"
+   ],
+   "test_only": false
+  },
+  "regression/hdl_global_map_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "numpy",
+    "os",
+    "pathlib",
+    "pcd_util",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "hdl_global_localization",
+    "rospy",
+    "sensor_msgs",
+    "yaml"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "bbs_config.yaml",
+    "general_config.yaml"
+   ],
+   "test_only": false
+  },
+  "regression/test_a3_runtime.py": {
+   "top_imports": [
+    "a3_runtime",
+    "copy",
+    "json",
+    "map_node",
+    "pathlib",
+    "support_planner",
+    "sys",
+    "tempfile",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "evidence.json",
+    "map.json"
+   ],
+   "test_only": true
+  },
+  "regression/nist_stairs_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "runtime_probe"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/a1_combo_matrix.py": {
+   "top_imports": [
+    "argparse",
+    "concurrent",
+    "hashlib",
+    "json",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "driver.json",
+    "framework/fixtures/graphs",
+    "graph_2d_stack_%s.yaml",
+    "preregistered.json",
+    "results.json",
+    "results.json.tmp",
+    "summary.json"
+   ],
+   "test_only": false
+  },
+  "regression/test_regression.py": {
+   "top_imports": [
+    "calibration",
+    "pathlib",
+    "regression",
+    "scenarios",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "json",
+    "subprocess"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/hdl_global_consensus_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "candidate_consensus",
+    "json",
+    "math",
+    "numpy",
+    "os",
+    "pathlib",
+    "pcd_util",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "hdl_global_localization",
+    "rospy",
+    "sensor_msgs",
+    "yaml"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "2",
+    "4"
+   ],
+   "resource_strings": [
+    "bbs_config.yaml",
+    "general_config.yaml",
+    "launch/m1_gazebo.launch"
+   ],
+   "test_only": false
+  },
+  "regression/a45_3d_test.py": {
+   "top_imports": [
+    "argparse",
+    "dataclasses",
+    "evaluate",
+    "fixtures",
+    "json",
+    "local_native",
+    "math",
+    "pathlib",
+    "scenarios",
+    "support_planner",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 5,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "))\n\nimport scenarios as scn  # noqa: E402\nimport support_planner as pln  # noqa: E402\nimport local_native as native  # noqa: E402\nimport evaluate as local_eval  # noqa: E402\nfrom fixtures import layers as step_fixture  # noqa: E402  2026-11-18（M7）：改取中性夹具模块\n\nSCENARIOS = ("
+   ],
+   "test_only": false
+  },
+  "regression/test_a7_runtime_matrix.py": {
+   "top_imports": [
+    "a7_runtime_matrix",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/a4_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "calibration",
+    "copy",
+    "json",
+    "os",
+    "pathlib",
+    "regression",
+    "scenarios",
+    "subprocess",
+    "support_planner",
+    "sys",
+    "tempfile",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [
+    ".json"
+   ],
+   "test_only": false
+  },
+  "regression/test_a5_v8x1_stop_smoke.py": {
+   "top_imports": [
+    "a5_v8x1_stop_smoke",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/gazebo3d_mapping.py": {
+   "top_imports": [
+    "argparse",
+    "collections",
+    "elevation",
+    "hashlib",
+    "json",
+    "math",
+    "numpy",
+    "pathlib",
+    "random",
+    "support_map",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "nav_msgs",
+    "rospy",
+    "scipy",
+    "sensor_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [
+    "data/maps/nist_stairs_120_s020x170_support.json"
+   ],
+   "test_only": false
+  },
+  "regression/a5_cross_layer_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "pathlib",
+    "support_map",
+    "sys"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "runtime_probe"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/a2_gazebo_stop.py": {
+   "top_imports": [
+    "a5_gazebo_runtime",
+    "argparse",
+    "collections",
+    "json",
+    "math",
+    "orchestrator",
+    "os",
+    "pathlib",
+    "process_runner",
+    "signal",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "rosgraph",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/a5_gazebo_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "collections",
+    "faulthandler",
+    "json",
+    "math",
+    "orchestrator",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "a4_runtime",
+    "gazebo_msgs",
+    "geometry_msgs",
+    "nav_msgs",
+    "rosgraph",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs",
+    "tf2_ros"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    "contracts/fixtures/map_single_floor.json",
+    "floor.json"
+   ],
+   "test_only": false
+  },
+  "regression/regression.py": {
+   "top_imports": [
+    "calibration",
+    "composer",
+    "copy",
+    "json",
+    "pathlib",
+    "scenarios",
+    "support_planner",
+    "sys"
+   ],
+   "deferred_imports": [
+    "enforcement",
+    "map_service",
+    "orchestrator",
+    "tracking",
+    "trajectory_checker"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 9,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/hdl_native_relocalize_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "numpy",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "hdl_global_localization",
+    "hdl_localization",
+    "nav_msgs",
+    "rosgraph",
+    "rosgraph_msgs",
+    "rospy",
+    "sensor_msgs",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [
+    "/opt/ros1-slam/ws/src/20_localization/lite3_localization/launch/hdl_m1_global_smoke.launch",
+    "launch/m1_gazebo.launch"
+   ],
+   "test_only": false
+  },
+  "regression/test_a5_cross_layer_runtime.py": {
+   "top_imports": [
+    "a5_cross_layer_runtime",
+    "dataclasses",
+    "local_native",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/test_boundary_endpoint.py": {
+   "top_imports": [
+    "boundary",
+    "boundary_endpoint",
+    "math",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "3"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/test_a7_exec_runtime.py": {
+   "top_imports": [
+    "a7_exec_runtime",
+    "pathlib",
+    "runtime_probe",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/a2_process_lifecycle.py": {
+   "top_imports": [
+    "argparse",
+    "ctypes",
+    "fcntl",
+    "json",
+    "orchestrator",
+    "os",
+    "pathlib",
+    "process_runner",
+    "signal",
+    "socket",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    ".json",
+    "peer.json"
+   ],
+   "test_only": false
+  },
+  "regression/estimated_track.py": {
+   "top_imports": [
+    "math",
+    "random"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/test_a5_gazebo_runtime.py": {
+   "top_imports": [
+    "a5_gazebo_runtime",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/a1_3d_combo_matrix.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "os",
+    "pathlib",
+    "random",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ".json",
+    "/opt/ros1-slam/data/maps/nist_stairs_120_s020x170_support.json",
+    "_state.json",
+    "fixtures",
+    "graph_3d_real.yaml",
+    "graph_3d_real_stairs.yaml",
+    "map_ml_two_surfaces.json",
+    "preregistered.json"
+   ],
+   "test_only": false
+  },
+  "regression/test_nist_stairs_runtime.py": {
+   "top_imports": [
+    "nist_stairs_runtime",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/test_runtime_lab.py": {
+   "top_imports": [
+    "copy",
+    "pathlib",
+    "runtime_lab",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "flat2d_stack_sc09_f64nli25.launch（DWA 参数在 DWAPlannerROS ns；DWA 默认块）",
+    "flat2d_stack_sc09_f64nli25_teb.launch"
+   ],
+   "test_only": true
+  },
+  "regression/a2_stop_chain.py": {
+   "top_imports": [
+    "argparse",
+    "geometry_msgs",
+    "json",
+    "pathlib",
+    "rospy",
+    "std_msgs",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/a7_runtime_matrix.py": {
+   "top_imports": [
+    "a4_runtime",
+    "argparse",
+    "json",
+    "pathlib",
+    "scenarios",
+    "sys"
+   ],
+   "deferred_imports": [
+    "rospy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/a5_v8x1_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "mj_dreamwaq_walk",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "support_planner",
+    "sys",
+    "tempfile",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "rospy",
+    "std_msgs",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "3",
+    "4"
+   ],
+   "resource_strings": [
+    "/tmp/mjcf/Lite3.xml",
+    "map.json",
+    "}\n    stairs_xml = walk.make_stairs_xml(args.xml, args.step_h, args.steps, args.step_depth,\n                                      3.0, 1.0, args.landing_depth,\n                                      contact_profile=contact_profile)\n    boundaries = [1.0 + args.step_depth * i for i in range(1, args.steps + 1)]\n\n    import rospy\n    from geometry_msgs.msg import PoseStamped\n    from std_msgs.msg import Bool, String\n    rospy.init_node("
+   ],
+   "test_only": false
+  },
+  "regression/runtime_lab.py": {
+   "top_imports": [
+    "argparse",
+    "copy",
+    "geometry",
+    "hashlib",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "process_runner",
+    "random",
+    "signal",
+    "subprocess",
+    "sys",
+    "time",
+    "xml",
+    "xmlrpc",
+    "yaml"
+   ],
+   "deferred_imports": [
+    "config",
+    "gazebo_msgs",
+    "graph",
+    "launch",
+    "nav_msgs",
+    "render",
+    "rospy",
+    "runtime"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "3"
+   ],
+   "resource_strings": [
+    "*_%s_g0_r1.json",
+    ".json",
+    ".launch",
+    "a5_gazebo.json",
+    "driver.json",
+    "flat2d_stack_sc09_f64nli25%s.launch",
+    "flat2d_stack_sc09_f64nli25.launch",
+    "flat2d_stack_sc09_f64nli25_teb.launch"
+   ],
+   "test_only": false
+  },
+  "regression/a7_tracking_runtime.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "pathlib",
+    "scenarios",
+    "subprocess",
+    "support_planner",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "regression/hdl_global_live_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "json",
+    "math",
+    "numpy",
+    "os",
+    "pathlib",
+    "pcd_util",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "hdl_global_localization",
+    "rospy",
+    "sensor_msgs",
+    "yaml"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "2",
+    "4"
+   ],
+   "resource_strings": [
+    "bbs_config.yaml",
+    "general_config.yaml",
+    "launch/m1_gazebo.launch"
+   ],
+   "test_only": false
+  },
+  "regression/a5_v8x1_replay.py": {
+   "top_imports": [
+    "argparse",
+    "gzip",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ", args.xml,\n               ",
+    "/repo/data/maps/nist_stairs_120_s020x170_support.json",
+    "/tmp/mjcf/Lite3.xml",
+    "replay_%d.jsonl",
+    "summary.json"
+   ],
+   "test_only": false
+  },
+  "regression/runtime_batch.py": {
+   "top_imports": [
+    "argparse",
+    "hashlib",
+    "json",
+    "pathlib",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "calibration/flat2d/teb_runtime.json",
+    "driver.json",
+    "preregistered.json",
+    "results.json"
+   ],
+   "test_only": false
+  },
+  "regression/test_a3d_algorithm_matrix.py": {
+   "top_imports": [
+    "a3d_algorithm_matrix",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 6,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/test_a5_v8x1_bridge.py": {
+   "top_imports": [
+    "a5_v8x1_bridge",
+    "numpy",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "3"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "regression/a5_v8x1_top_hold.py": {
+   "top_imports": [
+    "argparse",
+    "gzip",
+    "json",
+    "math",
+    "pathlib",
+    "subprocess",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ", args.xml,\n               ",
+    "/tmp/mjcf/Lite3.xml",
+    "replay_1.jsonl",
+    "summary.json",
+    "top_hold.trace.jsonl"
+   ],
+   "test_only": false
+  },
+  "regression/hdl_runtime_probe.py": {
+   "top_imports": [
+    "argparse",
+    "collections",
+    "hashlib",
+    "json",
+    "math",
+    "numpy",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "threading",
+    "time",
+    "xml"
+   ],
+   "deferred_imports": [
+    "calibration",
+    "geometry_msgs",
+    "hdl_localization",
+    "nav_msgs",
+    "rosnode",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs",
+    "unittest"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    "candidate.launch"
+   ],
+   "test_only": false
+  },
+  "validator/tracking.py": {
+   "top_imports": [
+    "math",
+    "pathlib",
+    "sys",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "validator/trajectory_checker.py": {
+   "top_imports": [
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "validator/enforcement.py": {
+   "top_imports": [
+    "pathlib",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "validator/test_enforcement.py": {
+   "top_imports": [
+    "copy",
+    "enforcement",
+    "json",
+    "orchestrator",
+    "pathlib",
+    "support_map",
+    "support_planner",
+    "sys",
+    "trajectory_checker",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 5,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [
+    "fixtures",
+    "reports/brake.json",
+    "reports/kin.json",
+    "robot_lite3_design.json",
+    "robot_lite3_v2_declared.json",
+    "robot_v2_tested_fixture.json"
+   ],
+   "test_only": true
+  },
+  "validator/test_trajectory_checker.py": {
+   "top_imports": [
+    "pathlib",
+    "support_map",
+    "support_planner",
+    "sys",
+    "trajectory_checker",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "copy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "validator/test_tracking.py": {
+   "top_imports": [
+    "enforcement",
+    "pathlib",
+    "support_map",
+    "support_planner",
+    "sys",
+    "tracking",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "1",
+    "4"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "configs/lite3/check_gait_contract_template.py": {
+   "top_imports": [
+    "io",
+    "pathlib",
+    "re",
+    "sys",
+    "tempfile",
+    "tokenize"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [
+    ")\n    probe.write_text(\"# 仅注释提及 gait_param_contract.yaml.template\\n\"\n                     \"x = 1\\n\", encoding=",
+    "*.launch",
+    "*.yaml",
+    ".yaml.template",
+    "gait_param_contract.yaml.template"
+   ],
+   "test_only": false
+  },
+  "framework/smokes/faster_lio_motion_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "sensor_msgs",
+    "traceback"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "/tmp/r1038_smoke.json",
+    "fixtures",
+    "graph_faster_lio.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/map_cache_graph_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "ros_map_codec",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "std_srvs",
+    "v8_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "2",
+    "3",
+    "5"
+   ],
+   "resource_strings": [
+    "/tmp/r1016_smoke.json",
+    "fixtures",
+    "graph_map_cache_ros.yaml",
+    "map_ml_two_surfaces.json"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/local_native_graph_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "safety",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "rospy",
+    "std_msgs",
+    "traceback"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "2",
+    "3"
+   ],
+   "resource_strings": [
+    "/tmp/r1025_smoke.json",
+    "/tmp/r1025_state.json",
+    "configs",
+    "fixtures",
+    "graph_local_native.yaml",
+    "map_ml_two_surfaces.json"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/gazebo_verification_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "launch",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time",
+    "verification"
+   ],
+   "deferred_imports": [
+    "nav_msgs",
+    "rospy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/r1006_smoke.json",
+    "fixtures",
+    "graph_2d.yaml",
+    "package_index.json",
+    "verification_gazebo.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/graph_3d_real_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "ros_map_codec",
+    "runtime",
+    "safety",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_msgs",
+    "std_srvs",
+    "traceback",
+    "v8_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "2",
+    "5"
+   ],
+   "resource_strings": [
+    "/tmp/r1040_smoke.json",
+    "/tmp/r1040_state.json",
+    "fixtures",
+    "graph_3d_real.yaml",
+    "map_ml_two_surfaces.json"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/hdl_group_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "nodelet",
+    "rospy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/r1017_smoke.json",
+    "fixtures",
+    "graph_hdl_group.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/overlap_swap_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "hotswap",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "std_msgs",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/r1009_sem_v1.json",
+    "/tmp/r1009_sem_v2.json",
+    "/tmp/r1009_smoke.json",
+    "fixtures",
+    "graph_semantic.yaml",
+    "sem_a.json"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/nodelet_group_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/r1011_smoke.json",
+    "fixtures",
+    "graph_nodelet_group.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/__init__.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/smokes/command_overlap_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "rospy",
+    "traceback"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "/tmp/r1034_smoke.json",
+    "dual_cmd_mux.yaml",
+    "fixtures",
+    "graph_command_overlap.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/demo_slam_survey.py": {
+   "top_imports": [
+    "argparse",
+    "collections",
+    "gazebo_msgs",
+    "json",
+    "localization_compare",
+    "math",
+    "nav_msgs",
+    "os",
+    "pathlib",
+    "rospy",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [],
+   "resource_strings": [
+    "),\n                            stderr=subprocess.STDOUT, env=dict(os.environ))\n           if args.launch else None)\n    gt_buffer, est_buffer = deque(maxlen=args.buffer), deque(maxlen=args.buffer)\n    lock = __import__(",
+    "/tmp/demo_slam_survey.json",
+    "10_slam_mapping_sim.launch",
+    ": args.launch, "
+   ],
+   "test_only": true
+  },
+  "framework/smokes/plugin_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/r1005_smoke.json",
+    "fixtures",
+    "graph_plugin_nodelet.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/hdl_sensor_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "nodelet",
+    "rospy",
+    "sensor_msgs",
+    "tf2_ros"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/r1018_smoke.json",
+    "fixtures",
+    "graph_hdl_group.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/semantic_graph_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "rospy",
+    "std_msgs",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/r1008_sem_a.json",
+    "/tmp/r1008_smoke.json",
+    "fixtures",
+    "graph_semantic.yaml",
+    "sem_a.json"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/mujoco_verification_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "launch",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time",
+    "verification"
+   ],
+   "deferred_imports": [
+    "nav_msgs",
+    "rospy"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/r1010_smoke.json",
+    "fixtures",
+    "graph_2d.yaml",
+    "package_index.json",
+    "verification_mujoco.launch",
+    "verification_mujoco.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/faster_lio_smoke.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "nav_msgs",
+    "rospy",
+    "sensor_msgs",
+    "traceback"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "/tmp/r1028_smoke.json",
+    "fixtures",
+    "graph_faster_lio.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/m2_no_motion_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "config",
+    "graph",
+    "hashlib",
+    "json",
+    "os",
+    "pathlib",
+    "process_runner",
+    "render",
+    "runtime",
+    "safety",
+    "signal",
+    "subprocess",
+    "sys",
+    "time",
+    "yaml"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "rosnode",
+    "rospy",
+    "traceback"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    ".yaml",
+    "/tmp/r201_no_motion.json",
+    "configs",
+    "fixtures/graphs/graph_3d_m2_lio_bt.yaml",
+    "fixtures/manifests"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/graph_3d_assembly_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "config",
+    "graph",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "render",
+    "ros_map_codec",
+    "runtime",
+    "safety",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_msgs",
+    "std_srvs",
+    "traceback",
+    "v8_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "2",
+    "5"
+   ],
+   "resource_strings": [
+    "/tmp/r1097_3d_assembly.json",
+    "/tmp/r1097_3d_state.json",
+    "fixtures",
+    "graph_3d_real.yaml",
+    "map_ml_two_surfaces.json"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/localization_compare_smoke.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "graph",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs",
+    "tf2_ros",
+    "traceback"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "/tmp/r1042_smoke.json",
+    "fixtures",
+    "graph_localization_compare.yaml",
+    "graph_pose_mux.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/smokes/command_hold_smoke.py": {
+   "top_imports": [
+    "json",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/repo/ws/src/60_safety/lite3_safety/launch/60_safety.launch",
+    "/tmp/r1020_smoke.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_object_tracker.py": {
+   "top_imports": [
+    "object_tracker",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_graph_3d_assembly.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "math",
+    "pathlib",
+    "render",
+    "safety",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "fixtures",
+    "graph_3d_m2_lio_accept_bt.yaml",
+    "graph_3d_m2_lio_bt.yaml",
+    "graph_3d_m2_lio_bt_far.yaml",
+    "graph_3d_real.yaml",
+    "robot_extrinsics.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_extrinsics.py": {
+   "top_imports": [
+    "extrinsics",
+    "json",
+    "math",
+    "os",
+    "pose_contract",
+    "re",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    " % offenders)\n\n    def test_scan_catches_the_known_exception(self):\n        \"\"\"阳性对照：把白名单摘掉，扫描器必须把 lio_relay.launch 那条 identity 边报出来。\n\n        没有这条，`test_no_hardcoded_body_to_base_edge` 的\"零命中\"可能只是扫描器没工作。\n        \"\"\"\n        offenders = self.scan_edges(set())\n        self.assertTrue(any(",
+    ")\n\n    def test_shifted_model_fails(self):\n        ext = ex.load(EXTRINSICS)\n        shifted = list(ext.base_from_sensor_xyz)\n        shifted[2] += 0.038  # 雷达 0.34 vs 实测 0.378 那一型的安装差异\n        ok, detail = ex.check_observed(ext, shifted, ext.base_from_sensor_rpy)\n        self.assertFalse(ok)\n        self.assertEqual(detail, ex.MODEL_DRIFT)\n\n\nclass SingleSourceTest(unittest.TestCase):\n    \"\"\"仓内不得再有第二处 T2 数值来源。\"\"\"\n\n    # 例外必须写清理由，且只能是一条：\n    # 30_3rd/lio_relay.launch 的 identity body→base_link 属 v7 SCAN 线的可视化连通，\n    # 不进 v9.1 EST 链；lite3_scan 已用 lio_relay_sim.launch 规避重复边，\n    # 并有 v_tf_edge_conflict.sh 作负控。R2-03 不改 30_3rd（不在授权面）。\n    ALLOWED_EDGE_FILES = {\n        ",
+    ".json",
+    ".launch",
+    ".xml",
+    ".yaml",
+    "configs",
+    "does-not-exist.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_robot.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "graph",
+    "pathlib",
+    "render",
+    "robot",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "fixtures",
+    "graph_2d.yaml",
+    "robot_lite3_design.json",
+    "robot_lite3_v2_declared.json",
+    "robot_test_b.json",
+    "robot_v2_tested_fixture.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_navigation_app.py": {
+   "top_imports": [
+    "app_config",
+    "inflate_support_map",
+    "json",
+    "map_registry",
+    "pathlib",
+    "support_map_viz",
+    "support_planner",
+    "surface_resolver",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "2",
+    "4",
+    "5"
+   ],
+   "resource_strings": [
+    "fixtures",
+    "graph_3d_gazebo_loc.yaml",
+    "map_ml_two_surfaces.json",
+    "nist_sensor_3d.yaml",
+    "nist_sensor_3d_lio.yaml",
+    "registry.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_motion_adapter.py": {
+   "top_imports": [
+    "motion_adapter",
+    "os",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_runtime.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "graph",
+    "json",
+    "orchestrator",
+    "pathlib",
+    "render",
+    "runtime",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "_semantic_files:=framework/fixtures/maps/sem_a.json",
+    "configs/local_native.yaml",
+    "fixtures",
+    "flat2d_stack_sc09_f64nli25_teb.launch",
+    "graph_2d_sim.yaml",
+    "graph_2d_stack_gp_teb.yaml",
+    "graph_boundary_mux.yaml",
+    "graph_local_native.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_gait_guard_wiring.py": {
+   "top_imports": [
+    "importlib",
+    "json",
+    "pathlib",
+    "sys",
+    "time",
+    "types",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_demo_slam_survey.py": {
+   "top_imports": [
+    "json",
+    "pathlib",
+    "sys",
+    "tempfile",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "path.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_pcd_stats.py": {
+   "top_imports": [
+    "json",
+    "math",
+    "numpy",
+    "pathlib",
+    "pcd_stats",
+    "struct",
+    "sys",
+    "tempfile",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "path.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_dynamic_obstacles_heartbeat.py": {
+   "top_imports": [
+    "nodes",
+    "pathlib",
+    "sys",
+    "time",
+    "types",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_vendor_nav_chain.py": {
+   "top_imports": [
+    "copy",
+    "pathlib",
+    "sys",
+    "unittest",
+    "vendor_nav_chain"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_hotswap.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "graph",
+    "hotswap",
+    "json",
+    "pathlib",
+    "render",
+    "runtime",
+    "sys",
+    "tempfile",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "/tmp/sem_b.json",
+    "fixtures",
+    "graph_2d_sim.yaml",
+    "graph_semantic.yaml",
+    "state.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_p2_probe_contract.py": {
+   "top_imports": [
+    "config",
+    "json",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [
+    "configs/lite3/graph_3d_lite3_bt.yaml",
+    "fixtures/graphs/graph_3d_gazebo_bt.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_runtime_swap.py": {
+   "top_imports": [
+    "os",
+    "runtime",
+    "swapsequence",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "hotswap"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_evt_gates.py": {
+   "top_imports": [
+    "evt_gates",
+    "os",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "SIM_TO_REAL_PARAM_SHEET.yaml.template",
+    "configs"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_execution.py": {
+   "top_imports": [
+    "app_runner",
+    "builtins",
+    "config",
+    "contextlib",
+    "copy",
+    "execution",
+    "graph",
+    "hashlib",
+    "hotswap",
+    "io",
+    "json",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "selector",
+    "sys",
+    "tempfile",
+    "unittest",
+    "verification",
+    "yaml"
+   ],
+   "deferred_imports": [
+    "app_trace",
+    "cli",
+    "paths"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [],
+   "resource_strings": [
+    "app.yaml",
+    "configs/lite3/graph_3d_lite3.yaml",
+    "contracts/fixtures/map_ml_two_surfaces.json",
+    "fixtures/graphs",
+    "fixtures/manifests",
+    "fixtures/package_index.json",
+    "fixtures/verification_gazebo.yaml",
+    "fixtures/verification_manifests"
+   ],
+   "test_only": true
+  },
+  "framework/tests/__init__.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_safety.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "execution",
+    "graph",
+    "pathlib",
+    "perf",
+    "render",
+    "runtime",
+    "safety",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "fixtures",
+    "graph_2d_sim.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_dynamic_obstacles.py": {
+   "top_imports": [
+    "dynamic_obstacles",
+    "numpy",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_nav_init_readiness.py": {
+   "top_imports": [
+    "json",
+    "nav_init_readiness_node",
+    "pathlib",
+    "sys",
+    "unittest",
+    "vendor_nav_chain"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_bt_graph_assembly.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "graph",
+    "pathlib",
+    "render",
+    "safety",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 4,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "fixtures",
+    "graph_3d_gazebo_bt.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_gait_decision.py": {
+   "top_imports": [
+    "gait_decision",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_bt_swap_contract.py": {
+   "top_imports": [
+    "json",
+    "pathlib",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "unittest",
+    "yaml"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "3"
+   ],
+   "resource_strings": [
+    ")\n\n\nclass PlannerSwapContractTests(unittest.TestCase):\n    def test_same_port_swap_keeps_bt_and_wrong_type_fails(self):\n        with tempfile.TemporaryDirectory() as tmp:\n            tmp = Path(tmp)\n            fixtures = tmp / ",
+    ")\n            alt_graph = fixtures / ",
+    ")\n            bad_graph = fixtures / ",
+    ")\n            text = (fixtures / ",
+    "fixtures",
+    "graph_3d_gazebo_bt.yaml",
+    "graph_bt_alt.yaml",
+    "graph_bt_bad.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_node_entrypoints.py": {
+   "top_imports": [
+    "config",
+    "json",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [
+    "*.json",
+    "fixtures/graphs/graph_3d_gazebo_bt.yaml",
+    "fixtures/manifests"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_localization_status.py": {
+   "top_imports": [
+    "localization_contract",
+    "os",
+    "pathlib",
+    "sys",
+    "time",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "json",
+    "navigation_interfaces"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [
+    "navigation/interfaces/navigation_interfaces/schema/localization_status.v1.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_graph_wiring.py": {
+   "top_imports": [
+    "config",
+    "graph",
+    "json",
+    "pathlib",
+    "render",
+    "sys",
+    "unittest",
+    "xml"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [
+    "*.json",
+    "configs/lite3/graph_3d_lite3_bt.yaml",
+    "configs/lite3/graph_3d_lite3_far.yaml",
+    "fixtures/graphs/graph_3d_gazebo_bt.yaml",
+    "fixtures/graphs/graph_3d_gazebo_far.yaml",
+    "fixtures/graphs/graph_3d_m2_lio_accept_bt.yaml",
+    "fixtures/graphs/graph_3d_m2_lio_bt.yaml",
+    "fixtures/graphs/graph_3d_m2_lio_bt_far.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_pose_contract.py": {
+   "top_imports": [
+    "math",
+    "pathlib",
+    "pose_contract",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_map_frame_and_asset_audit.py": {
+   "top_imports": [
+    "json",
+    "map_asset_audit",
+    "map_from_pcd",
+    "map_registry",
+    "numpy",
+    "pathlib",
+    "sys",
+    "tempfile",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "m_v1.json",
+    "registry.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_capability_selection.py": {
+   "top_imports": [
+    "config",
+    "execution",
+    "io",
+    "os",
+    "re",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "hotswap",
+    "runtime",
+    "tempfile"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ".yaml",
+    "configs",
+    "fixtures",
+    "graph_global3d_topic.yaml",
+    "graph_local_native.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_ultrasonic_guard.py": {
+   "top_imports": [
+    "pathlib",
+    "sys",
+    "ultrasonic_guard",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_swap_sequence.py": {
+   "top_imports": [
+    "config",
+    "os",
+    "swapsequence",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_stair_ahead.py": {
+   "top_imports": [
+    "pathlib",
+    "stair_ahead",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_lite3_carrier.py": {
+   "top_imports": [
+    "copy",
+    "importlib",
+    "json",
+    "pathlib",
+    "sys",
+    "threading",
+    "types",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_localization_contract.py": {
+   "top_imports": [
+    "localization_node",
+    "math",
+    "os",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_preflight.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "graph",
+    "pathlib",
+    "render",
+    "shutil",
+    "sys",
+    "tempfile",
+    "unittest",
+    "xml"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "])\n\n    def test_missing_bad_duplicate_and_non_mapping_configs_are_rejected(self):\n        catalog, graph = setup()\n        with tempfile.TemporaryDirectory() as directory:\n            base = Path(directory)\n            source = G2D.read_text(encoding=",
+    "bad.yaml",
+    "configs",
+    "configs/local2d.yaml",
+    "configs/local_native.yaml",
+    "dup.yaml",
+    "fixtures",
+    "graph.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_asset_paths.py": {
+   "top_imports": [
+    "app_config",
+    "app_runner_prepare",
+    "config",
+    "pathlib",
+    "render",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "graph",
+    "map_file_node"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [
+    "$(find nav_bt)/trees/navigate_with_planner.xml",
+    "$(find x)/y.xml",
+    "*.yaml",
+    "/abs/already.xml",
+    "configs/lite3/graph_3d_lite3_bt.yaml",
+    "configs/lite3/graph_3d_lite3_far.yaml",
+    "data/maps/generated/does_not_exist.json",
+    "data/maps/generated/nist_sensor_v2.json"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_mission.py": {
+   "top_imports": [
+    "mission",
+    "pathlib",
+    "surface_resolver",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_sim_backends.py": {
+   "top_imports": [
+    "app_config",
+    "app_runner",
+    "config",
+    "os",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "app_world.launch",
+    "nist_stairs_120_s020x170.launch",
+    "sim_ws/src/lite3_gazebo_sim/launch/app_world.launch",
+    "sim_ws/src/lite3_gazebo_sim/launch/other.launch",
+    "sim_ws/src/v8_simulation/config/sim_backends.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_paths.py": {
+   "top_imports": [
+    "os",
+    "pathlib",
+    "paths",
+    "sys",
+    "tempfile",
+    "types",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_obstacle_contract.py": {
+   "top_imports": [
+    "dynamic_obstacles_node",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "local_native"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_localization_compare.py": {
+   "top_imports": [
+    "json",
+    "localization_compare",
+    "math",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_gait_gates.py": {
+   "top_imports": [
+    "gait_gates",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_terrain_observer.py": {
+   "top_imports": [
+    "math",
+    "pathlib",
+    "sys",
+    "terrain_observer",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_framework.py": {
+   "top_imports": [
+    "cli",
+    "config",
+    "contextlib",
+    "copy",
+    "graph",
+    "io",
+    "json",
+    "launch",
+    "os",
+    "pathlib",
+    "render",
+    "safety",
+    "sys",
+    "tempfile",
+    "unittest",
+    "xml"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "3"
+   ],
+   "resource_strings": [
+    "$(find lite3_safety)/config/cmd_vel_mux.yaml",
+    "$(find lite3_slam)/launch/10_slam_mapping_sim.launch",
+    ")\n\n    def test_package_index_covers_all_manifests(self):\n        \"\"\"索引必须覆盖**全部** manifest 的引用，而不只是某一张图用到的组件。\n\n        2026-11-24 的既有红灯就出在这个缝里：下面那条 `..._rejects_unknowns` 只拿\n        `graph_3d_cache.yaml` 的 catalog 去对表，于是 `manifest_path_goal3d.json` 与\n        `manifest_localization_source.json` 引用了两个新脚本时无人发现；而\n        `fixtures/package_index.json` 是**手工快照、没有任何生产者**（仓库内 8 处消费、\n        0 处生成），漂移只能靠一条\"全量对表\"的测来拦。\n        \"\"\"\n        catalog = config.load_components(MANIFESTS)\n        index = launch_mod.load_index(INDEX)\n        try:\n            report = launch_mod.check_components(catalog, index)\n        except config.FrameworkError as exc:\n            self.fail(",
+    "10_slam/lite3_slam/launch/10_slam_mapping.launch",
+    "10_slam/lite3_slam/launch/10_slam_mapping_sim.launch",
+    "]),\n                         (55, 46, 9))\n\n    def test_faster_lio_sim_and_real_configs_do_not_cross_load(self):\n        catalog = config.load_components(MANIFESTS)\n        self.assertEqual(catalog[",
+    "_hdl.yaml",
+    "config/cmd_vel_mux.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_verification.py": {
+   "top_imports": [
+    "config",
+    "copy",
+    "graph",
+    "launch",
+    "pathlib",
+    "render",
+    "sys",
+    "unittest",
+    "verification"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "fixtures",
+    "graph_2d.yaml",
+    "package_index.json",
+    "verification_fake_a.yaml",
+    "verification_fake_b.yaml",
+    "verification_gazebo.yaml",
+    "verification_mujoco.yaml"
+   ],
+   "test_only": true
+  },
+  "framework/tests/test_app_health.py": {
+   "top_imports": [
+    "app_runner",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "framework/tests/test_select.py": {
+   "top_imports": [
+    "config",
+    "contextlib",
+    "graph",
+    "io",
+    "json",
+    "pathlib",
+    "selector",
+    "sys",
+    "tempfile",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "fixtures",
+    "graph_2d.yaml",
+    "graph_selected.json",
+    "selector.json"
+   ],
+   "test_only": true
+  },
+  "framework/nodes/obstacle_heartbeat_node.py": {
+   "top_imports": [
+    "json",
+    "os",
+    "rospy",
+    "std_msgs",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/safety_candidate_node.py": {
+   "top_imports": [
+    "geometry_msgs",
+    "json",
+    "motion_adapter",
+    "os",
+    "rospy",
+    "std_msgs",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/loc_motion_gate_node.py": {
+   "top_imports": [
+    "common",
+    "json",
+    "os",
+    "rospy",
+    "std_msgs",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/app_runner_execute.py": {
+   "top_imports": [
+    "app_config",
+    "app_runner_prepare",
+    "argparse",
+    "config",
+    "copy",
+    "execution",
+    "graph",
+    "json",
+    "mission",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "safety",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "app_trace",
+    "gazebo_msgs",
+    "geometry_msgs",
+    "hotswap",
+    "nav_msgs",
+    "rosgraph_msgs",
+    "rospy",
+    "safety_bridge",
+    "std_msgs",
+    "traceback",
+    "visualization_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "/tmp/navigation_app.json",
+    "fixtures",
+    "start RViz with fixtures/rviz/nav3d.rviz (implies interactive)"
+   ],
+   "test_only": false
+  },
+  "framework/nodes/lite3_carrier_node.py": {
+   "top_imports": [
+    "common",
+    "copy",
+    "geometry_msgs",
+    "json",
+    "math",
+    "nav_msgs",
+    "pathlib",
+    "rospy",
+    "std_msgs",
+    "sys",
+    "tf2_ros",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/stair_gait_guard_node.py": {
+   "top_imports": [
+    "gait_decision",
+    "geometry_msgs",
+    "json",
+    "math",
+    "nav_msgs",
+    "os",
+    "rospy",
+    "stair_ahead",
+    "std_msgs",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "gait_gates",
+    "grid_map_msgs",
+    "terrain_observer"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/app_runner_prepare.py": {
+   "top_imports": [
+    "app_config",
+    "argparse",
+    "config",
+    "copy",
+    "execution",
+    "graph",
+    "json",
+    "mission",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "safety",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [
+    "fixtures"
+   ],
+   "test_only": false
+  },
+  "framework/nodes/map_file_node.py": {
+   "top_imports": [
+    "hashlib",
+    "json",
+    "os",
+    "rospy",
+    "std_msgs",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "))):\n            return d\n        parent = _os.path.dirname(d)\n        if parent == d:\n            return _os.path.dirname(_os.path.dirname(_os.path.dirname(d)))\n        d = parent\n\n\nREPO_ROOT = _repo_root()\n\n\ndef resolve_map_path(value):\n    \"\"\"把 ~map_json 解析成真实文件路径；相对路径按**仓库根**解析，不依赖 cwd。\n\n    2026-11-23（F5）：graph 里写的是 `data/maps/generated/nist_sensor_v2.json`（仓库相对），\n    而节点 cwd 是 `.ros`，`open()` 直接 FileNotFoundError。该资产属仓库 data/，不在任何\n    catkin 包内，因此不能用 `$(find pkg)`；也不写死开发机绝对路径。\n    缺失时抛 FileNotFoundError 并带上原始值与尝试过的绝对路径（明确失败，不静默兜底）。\n    \"\"\"\n    path = str(value or "
+   ],
+   "test_only": false
+  },
+  "framework/nodes/operator_surface_picker.py": {
+   "top_imports": [
+    "geometry_msgs",
+    "json",
+    "os",
+    "rospy",
+    "std_msgs",
+    "surface_resolver",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/nav_init_readiness_node.py": {
+   "top_imports": [
+    "__future__",
+    "json",
+    "os",
+    "sys",
+    "vendor_nav_chain"
+   ],
+   "deferred_imports": [
+    "geometry_msgs",
+    "nav_msgs",
+    "rospy",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/__init__.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/nav3d_viz_node.py": {
+   "top_imports": [
+    "geometry_msgs",
+    "json",
+    "nav_msgs",
+    "os",
+    "rospy",
+    "std_msgs",
+    "support_map_viz",
+    "sys",
+    "visualization_msgs"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [
+    "__import__("
+   ],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/permit_keeper_node.py": {
+   "top_imports": [
+    "geometry_msgs",
+    "json",
+    "os",
+    "rospy",
+    "std_msgs",
+    "std_srvs",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/localization_node.py": {
+   "top_imports": [
+    "extrinsics",
+    "geometry_msgs",
+    "json",
+    "localization_contract",
+    "math",
+    "nav_msgs",
+    "os",
+    "pose_contract",
+    "re",
+    "rospy",
+    "std_msgs",
+    "sys",
+    "tf2_ros",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    ", daemon=True).start()\n    rospy.spin()\n\n\ndef _publish_static_tf(calibration, xyz, rpy):\n    \"\"\"把派生出的 T2 作为**唯一**的 body→base_link 生产 TF 发出。\n\n    这条边以前由 `m2_mapping.launch` 用雷达口径硬编码，与定位位姿的 IMU 口径\n    并存（R0-03 D1）。现在两边都取同一个派生结果，静态边由定位适配器持有，\n    `manifest_localization_source.json` 的 ownership.tf_edges 也如实声明。\n    \"\"\"\n    broadcaster = tf2_ros.StaticTransformBroadcaster()\n    message = TransformStamped()\n    message.header.stamp = rospy.Time.now()\n    message.header.frame_id = calibration.body_frame\n    message.child_frame_id = calibration.base_frame\n    message.transform.translation.x, message.transform.translation.y = xyz[0], xyz[1]\n    message.transform.translation.z = xyz[2]\n    quaternion = pc.quat_from_rpy(*rpy)\n    message.transform.rotation.x, message.transform.rotation.y = quaternion[0], quaternion[1]\n    message.transform.rotation.z, message.transform.rotation.w = quaternion[2], quaternion[3]\n    broadcaster.sendTransform(message)\n    rospy.loginfo("
+   ],
+   "test_only": false
+  },
+  "framework/nodes/gate_relay_node.py": {
+   "top_imports": [
+    "geometry_msgs",
+    "json",
+    "nav_msgs",
+    "rospy",
+    "std_msgs",
+    "std_srvs",
+    "tf2_ros"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/ultrasonic_guard_node.py": {
+   "top_imports": [
+    "json",
+    "os",
+    "rospy",
+    "std_msgs",
+    "sys",
+    "ultrasonic_guard"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/dynamic_obstacles_node.py": {
+   "top_imports": [
+    "dynamic_obstacles",
+    "geometry_msgs",
+    "json",
+    "numpy",
+    "object_tracker",
+    "os",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs",
+    "sys",
+    "tf2_ros",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/start_relay_node.py": {
+   "top_imports": [
+    "geometry_msgs",
+    "json",
+    "math",
+    "rospy",
+    "std_msgs"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/pose_tf_broadcaster.py": {
+   "top_imports": [
+    "geometry_msgs",
+    "os",
+    "rospy",
+    "sys",
+    "tf2_ros"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/app_runner.py": {
+   "top_imports": [
+    "app_runner_execute",
+    "app_runner_prepare",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/nodes/real_preflight_guard.py": {
+   "top_imports": [
+    "common",
+    "os",
+    "rospy",
+    "sys",
+    "tf2_ros",
+    "time"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [
+    "data/calib/rslidar_extrinsic.json"
+   ],
+   "test_only": false
+  },
+  "framework/tools/inflate_support_map.py": {
+   "top_imports": [
+    "argparse",
+    "copy",
+    "hashlib",
+    "json",
+    "map_from_pcd",
+    "pathlib",
+    "sys",
+    "validate"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "3"
+   ],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/tools/__init__.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": false
+  },
+  "framework/tools/map_asset_audit.py": {
+   "top_imports": [
+    "argparse",
+    "hashlib",
+    "json",
+    "pathlib",
+    "subprocess",
+    "sys"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [
+    "data/maps/registry.json"
+   ],
+   "test_only": false
+  },
+  "framework/tools/map_from_pcd.py": {
+   "top_imports": [
+    "argparse",
+    "gazebo3d_mapping",
+    "hashlib",
+    "io",
+    "json",
+    "math",
+    "numpy",
+    "os",
+    "pathlib",
+    "paths",
+    "re",
+    "support_map",
+    "sys"
+   ],
+   "deferred_imports": [
+    "collections"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 3,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [
+    "%s_v%d.json",
+    "%s_v%d_app.yaml",
+    "%s_v%d_live_task.json",
+    "%s_v%d_task.json",
+    "]]).astype(float)\n\n\ndef prepare(points, voxel, drop_self, z_min, z_max, x_min, x_max, y_min, y_max,\n            nist_profile=False):\n    points = np.asarray(points, dtype=float).reshape(-1, 3)\n    finite = np.isfinite(points).all(axis=1)\n    points = points[finite]\n    if x_min is not None:\n        points = points[points[:, 0] >= x_min]\n    if x_max is not None:\n        points = points[points[:, 0] <= x_max]\n    if y_min is not None:\n        points = points[points[:, 1] >= y_min]\n    if y_max is not None:\n        points = points[points[:, 1] <= y_max]\n    if z_min is not None:\n        points = points[points[:, 2] >= z_min]\n    if z_max is not None:\n        points = points[points[:, 2] <= z_max]\n    if nist_profile:\n        # NIST stair geometry: keep the front ground strip and the stair treads;\n        # drop ground-plane points underneath the staircase.\n        x, y, z = points[:, 0], points[:, 1], points[:, 2]\n        region = ((np.abs(x) <= 1.1) & (y >= -3.2) & (y <= 1.7)\n                  & (z >= -0.15) & (z <= 1.05))\n        ground = z < 0.08\n        ground &= y <= -1.7\n        stairs = z >= 0.08\n        stairs &= (np.abs(x) <= 1.15) & (y >= -1.7) & (y <= 1.15)\n        points = points[region & (ground | stairs)]\n    if drop_self:\n        inside = ((np.abs(points[:, 0]) <= 0.35) & (np.abs(points[:, 1]) <= 0.35)\n                  & (points[:, 2] >= -0.20) & (points[:, 2] <= 0.50))\n        points = points[~inside]\n    return g3d.voxel_downsample(points, voxel)\n\n\ndef _blocked(point, obstacles, margin, body_height=0.44):\n    \"\"\"XY margin test against boxes that overlap the body, not the whole box list.\n\n    High tabletops/shelves and ceiling fixtures must not veto a floor cell; only\n    boxes whose z span crosses [floor, floor + body_height] do.\n    \"\"\"\n    for obstacle in obstacles or []:\n        lo, hi = obstacle[",
+    "data/maps/registry.json",
+    "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_gazebo_app_mapped.yaml"
+   ],
+   "test_only": false
+  },
+  "adapters/tests/test_closed_loop.py": {
+   "top_imports": [
+    "follower",
+    "math",
+    "os",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/a6_native_recovery_live_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "candidate_consensus",
+    "collections",
+    "hdl_global_consensus_smoke",
+    "json",
+    "math",
+    "numpy",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "hdl_global_localization",
+    "nav_msgs",
+    "rosgraph_msgs",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs",
+    "std_srvs",
+    "yaml"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "2",
+    "5"
+   ],
+   "resource_strings": [
+    "/opt/ros1-slam/ws/src/20_localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch",
+    "bbs_config.yaml",
+    "general_config.yaml",
+    "launch/m1_gazebo.launch"
+   ],
+   "test_only": true
+  },
+  "adapters/tests/test_declarations.py": {
+   "top_imports": [
+    "composer",
+    "declarations",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "json",
+    "subprocess"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/test_ndt_recovery_bridge.py": {
+   "top_imports": [
+    "math",
+    "ndt_recovery_bridge",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/__init__.py": {
+   "top_imports": [],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/a6_ndt_recovery_live_smoke.py": {
+   "top_imports": [
+    "argparse",
+    "candidate_consensus",
+    "collections",
+    "json",
+    "math",
+    "numpy",
+    "os",
+    "pathlib",
+    "rospy",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time",
+    "yaml"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "hdl_global_localization",
+    "nav_msgs",
+    "rosgraph_msgs",
+    "sensor_msgs",
+    "std_msgs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "5"
+   ],
+   "resource_strings": [
+    "bbs_config.yaml",
+    "general_config.yaml",
+    "launch/m1_gazebo.launch"
+   ],
+   "test_only": true
+  },
+  "adapters/tests/a6_recovery_live_smoke.py": {
+   "top_imports": [
+    "candidate_consensus",
+    "hdl_global_consensus_smoke",
+    "json",
+    "math",
+    "numpy",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred_imports": [
+    "gazebo_msgs",
+    "geometry_msgs",
+    "hdl_global_localization",
+    "nav_msgs",
+    "rospy",
+    "sensor_msgs",
+    "std_msgs",
+    "std_srvs",
+    "yaml"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "2",
+    "5"
+   ],
+   "resource_strings": [
+    "bbs_config.yaml",
+    "general_config.yaml",
+    "launch/m1_gazebo.launch"
+   ],
+   "test_only": true
+  },
+  "adapters/tests/test_io_match.py": {
+   "top_imports": [
+    "composer",
+    "io_match",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [
+    "json",
+    "subprocess"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 2,
+   "dynamic": [],
+   "parents_anchor": [
+    "2"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/test_tracking_monitor.py": {
+   "top_imports": [
+    "pathlib",
+    "sys",
+    "tracking_monitor",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/test_localization_state.py": {
+   "top_imports": [
+    "localization_state",
+    "math",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/a6_recovery_smoke.py": {
+   "top_imports": [
+    "json",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred_imports": [
+    "nav_msgs",
+    "rospy",
+    "std_msgs",
+    "std_srvs"
+   ],
+   "wildcard": [],
+   "sys_path_inject": 0,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/test_follower.py": {
+   "top_imports": [
+    "follower",
+    "math",
+    "os",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/test_candidate_consensus.py": {
+   "top_imports": [
+    "candidate_consensus",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/test_consensus_gate.py": {
+   "top_imports": [
+    "consensus_policy",
+    "pathlib",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  },
+  "adapters/tests/test_recovery_supervisor.py": {
+   "top_imports": [
+    "localization_state",
+    "pathlib",
+    "recovery_supervisor",
+    "sys",
+    "unittest"
+   ],
+   "deferred_imports": [],
+   "wildcard": [],
+   "sys_path_inject": 1,
+   "dynamic": [],
+   "parents_anchor": [
+    "1"
+   ],
+   "resource_strings": [],
+   "test_only": true
+  }
+ },
+ "duplicate_names": {
+  "__init__": [
+   "common/__init__.py",
+   "framework/__init__.py",
+   "boundary/__init__.py",
+   "framework/smokes/__init__.py",
+   "framework/tests/__init__.py",
+   "framework/nodes/__init__.py",
+   "framework/tools/__init__.py",
+   "adapters/tests/__init__.py"
+  ],
+  "test_runtime": [
+   "registry/test_runtime.py",
+   "framework/tests/test_runtime.py"
+  ],
+  "runtime": [
+   "registry/runtime.py",
+   "framework/runtime.py"
+  ]
+ },
+ "cycles": [
+  [
+   "framework/config.py",
+   "framework/execution.py",
+   "framework/config.py"
+  ]
+ ],
+ "ambiguous_imports": {
+  "framework/swapsequence.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/hotswap.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "regression/boundary_chain_runtime.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "regression/runtime_lab.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/faster_lio_motion_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/map_cache_graph_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/local_native_graph_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/gazebo_verification_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/graph_3d_real_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/hdl_group_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/overlap_swap_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/nodelet_group_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/command_overlap_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/plugin_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/hdl_sensor_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/semantic_graph_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/mujoco_verification_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/faster_lio_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/m2_no_motion_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/graph_3d_assembly_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/smokes/localization_compare_smoke.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/tests/test_runtime.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/tests/test_hotswap.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/tests/test_runtime_swap.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/tests/test_execution.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/tests/test_safety.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/tests/test_capability_selection.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/nodes/app_runner_execute.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ],
+  "framework/nodes/app_runner_prepare.py": [
+   {
+    "import": "runtime",
+    "candidates": [
+     "registry/runtime.py",
+     "framework/runtime.py"
+    ]
+   }
+  ]
+ },
+ "external_consumers": {
+  "subprojects/simulation/ws/src/lite3_gazebo_sim/dynamics/boundary_endpoint.py": [],
+  "subprojects/simulation/ws/src/lite3_gazebo_sim/dynamics/mj_navigation_stop.py": [],
+  "subprojects/simulation/ws/src/lite3_gazebo_sim/dynamics/mj_step_obstacles.py": [],
+  "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/ramp_nav/scene.py": [],
+  "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py": [],
+  "ws/src/20_localization/lite3_localization/scripts/hdl_status_adapter.py": [],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/ros_node_inputs.py": [],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/ros_node_control.py": [],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/ros_node_signals.py": [],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/fixtures.py": [],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py": [],
+  "ws/src/80_algorithm/v8_algorithm/scripts/run_local_ros_node.py": [
+   "scripts/run_"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/scripts/run_topic_node.py": [
+   "scripts/run_"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/scripts/run_cmd3d_mux.py": [
+   "scripts/run_"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/calibration/calibration.py": [
+   "scenarios"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/calibration/test_calibration.py": [
+   "contracts",
+   "scenarios"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/semantic_obstacle_planning_smoke.py": [
+   "contracts",
+   "framework"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/map_bundle_smoke.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_delta_map.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/multi_map_smoke.py": [
+   "contracts/fixtures/map_2d_flat.json",
+   "contracts/fixtures/map_ml_two_surfaces.json"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_semantic_support_bridge.py": [
+   "contracts",
+   "framework"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_router.py": [
+   "contracts",
+   "contracts/fixtures/map_2d_flat.json"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_delta.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_bundle.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_elevation.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/semantic_planning_smoke.py": [
+   "contracts",
+   "framework"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_multi_map_node.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_cache.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_support_map.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/map_cache_delta_smoke.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/representation/tests/test_semantic_obstacle_bridge.py": [
+   "framework"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_a5_dynamic_local.py": [
+   "contracts",
+   "validator"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_local_native.py": [],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_contact_egress.py": [],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/tests/pose_mux_smoke.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_planner_worker.py": [],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/test_capability_online_firewall.py": [],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/a4_runtime_smoke.py": [
+   "contracts",
+   "validator"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/test_topic_node.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/a4_cancel_smoke.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/test_support_planner.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/test_obstacles.py": [],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/global3d_topic_smoke.py": [
+   "contracts"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/test_offline_capability_cost.py": [
+   "contracts",
+   "contracts/fixtures/robot_lite3_v2_declared.json",
+   "contracts/fixtures/robot_v2_tested_fixture.json"
+  ],
+  "ws/src/80_algorithm/v8_algorithm/planner/tests/test_mesh_support.py": [
+   "contracts"
+  ],
+  "ws/src/navigation/verification/verification/catalog.py": [
+   "adapters/tests",
+   "common",
+   "contracts",
+   "framework/tests"
+  ],
+  "navigation/interfaces/tests/test_reference_type_ids.py": [
+   "composer/composer.py"
+  ],
+  "scripts/verify/check_map_combo.py": [
+   "framework/fixtures/map_combos"
+  ],
+  "scripts/verify/r2_06_chain_probe.py": [
+   "framework"
+  ],
+  "scripts/verify/r3_02_reference_wiring_probe.py": [
+   "framework/fixtures/manifests"
+  ],
+  "scripts/verify/test_real_preflight_blocking.py": [
+   "framework/nodes/real_preflight_guard.py"
+  ],
+  "scripts/verify/loc_contract_scenarios.py": [],
+  "scripts/verify/loc_bt_no_resume_probe.py": [],
+  "scripts/verify/r3_02_route_v1_wire_probe.py": [
+   "framework/fixtures/robot_test_b.json"
+  ],
+  "scripts/verify/obstacle_aabb_audit.py": [
+   "framework"
+  ],
+  "scripts/verify/collision_regression.py": [
+   "framework"
+  ],
+  "scripts/verify/r3_02_reference_negative_probe.py": [
+   "contracts/"
+  ],
+  "scripts/verify/swap_safety_probe.py": [],
+  "scripts/verify/same_xy_query_probe.py": [
+   "contracts/fixtures/map_ml_two_surfaces.json"
+  ],
+  "scripts/verify/cancel_isolation_probe.py": [],
+  "scripts/verify/loc_tf_runtime_probe.py": [
+   "framework"
+  ],
+  "scripts/verify/v_real_migration_gate.py": [
+   "configs/lite3/graph_3d_lite3_bt.yaml"
+  ],
+  "scripts/verify/task_lifecycle_probe.py": [],
+  "scripts/verify/r2_06_swap_live.py": [
+   "safety_shell.launch"
+  ],
+  "scripts/verify/v_platform_install_smoke.py": [],
+  "scripts/verify/loc_safety_revoke_probe.py": [],
+  "scripts/dev/dev.py": []
+ },
+ "focus": {
+  "framework/nodes/app_runner_prepare.py": {
+   "imports": [
+    "app_config",
+    "argparse",
+    "config",
+    "copy",
+    "execution",
+    "graph",
+    "json",
+    "mission",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "safety",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred": [],
+   "inbound": [
+    "framework/nodes/app_runner.py",
+    "framework/nodes/app_runner_execute.py",
+    "framework/tests/test_asset_paths.py"
+   ],
+   "sys_path_inject": 2
+  },
+  "framework/nodes/app_runner_execute.py": {
+   "imports": [
+    "app_config",
+    "app_runner_prepare",
+    "argparse",
+    "config",
+    "copy",
+    "execution",
+    "graph",
+    "json",
+    "mission",
+    "os",
+    "pathlib",
+    "render",
+    "runtime",
+    "safety",
+    "signal",
+    "subprocess",
+    "sys",
+    "time"
+   ],
+   "deferred": [
+    "app_trace",
+    "gazebo_msgs",
+    "geometry_msgs",
+    "hotswap",
+    "nav_msgs",
+    "rosgraph_msgs",
+    "rospy",
+    "safety_bridge",
+    "std_msgs",
+    "traceback",
+    "visualization_msgs"
+   ],
+   "inbound": [
+    "framework/nodes/app_runner.py"
+   ],
+   "sys_path_inject": 2
+  },
+  "framework/runtime.py": {
+   "imports": [
+    "config",
+    "execution",
+    "json",
+    "orchestrator",
+    "pathlib",
+    "process_runner",
+    "re",
+    "render",
+    "safety",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile"
+   ],
+   "deferred": [
+    "copy",
+    "hashlib",
+    "roslib",
+    "swapsequence"
+   ],
+   "inbound": [],
+   "sys_path_inject": 1
+  },
+  "framework/execution.py": {
+   "imports": [
+    "config",
+    "hashlib",
+    "ipaddress",
+    "json"
+   ],
+   "deferred": [],
+   "inbound": [
+    "boundary/ros_bridge.py",
+    "framework/app_config.py",
+    "framework/config.py",
+    "framework/graph.py",
+    "framework/hotswap.py",
+    "framework/nodes/app_runner_execute.py",
+    "framework/nodes/app_runner_prepare.py",
+    "framework/render.py",
+    "framework/runtime.py",
+    "framework/selector.py",
+    "framework/tests/test_capability_selection.py",
+    "framework/tests/test_execution.py",
+    "framework/tests/test_safety.py",
+    "framework/verification.py"
+   ],
+   "sys_path_inject": 0
+  },
+  "framework/render.py": {
+   "imports": [
+    "copy",
+    "execution",
+    "json",
+    "os",
+    "pathlib",
+    "re",
+    "xml"
+   ],
+   "deferred": [
+    "config"
+   ],
+   "inbound": [
+    "framework/cli.py",
+    "framework/nodes/app_runner_execute.py",
+    "framework/nodes/app_runner_prepare.py",
+    "framework/perf.py",
+    "framework/runtime.py",
+    "framework/selector.py",
+    "framework/smokes/command_overlap_smoke.py",
+    "framework/smokes/faster_lio_motion_smoke.py",
+    "framework/smokes/faster_lio_smoke.py",
+    "framework/smokes/gazebo_verification_smoke.py",
+    "framework/smokes/graph_3d_assembly_smoke.py",
+    "framework/smokes/graph_3d_real_smoke.py",
+    "framework/smokes/hdl_group_smoke.py",
+    "framework/smokes/hdl_sensor_smoke.py",
+    "framework/smokes/local_native_graph_smoke.py",
+    "framework/smokes/localization_compare_smoke.py",
+    "framework/smokes/m2_no_motion_smoke.py",
+    "framework/smokes/map_cache_graph_smoke.py",
+    "framework/smokes/mujoco_verification_smoke.py",
+    "framework/smokes/nodelet_group_smoke.py",
+    "framework/smokes/overlap_swap_smoke.py",
+    "framework/smokes/plugin_smoke.py",
+    "framework/smokes/semantic_graph_smoke.py",
+    "framework/tests/test_asset_paths.py",
+    "framework/tests/test_bt_graph_assembly.py",
+    "framework/tests/test_execution.py",
+    "framework/tests/test_framework.py",
+    "framework/tests/test_graph_3d_assembly.py",
+    "framework/tests/test_graph_wiring.py",
+    "framework/tests/test_hotswap.py",
+    "framework/tests/test_preflight.py",
+    "framework/tests/test_robot.py",
+    "framework/tests/test_runtime.py",
+    "framework/tests/test_safety.py",
+    "framework/tests/test_verification.py",
+    "regression/boundary_chain_runtime.py",
+    "regression/runtime_lab.py"
+   ],
+   "sys_path_inject": 0
+  },
+  "framework/paths.py": {
+   "imports": [
+    "os",
+    "pathlib",
+    "subprocess"
+   ],
+   "deferred": [],
+   "inbound": [
+    "framework/app_config.py",
+    "framework/tests/test_execution.py",
+    "framework/tests/test_paths.py",
+    "framework/tools/map_from_pcd.py"
+   ],
+   "sys_path_inject": 0
+  },
+  "registry/runtime.py": {
+   "imports": [
+    "argparse",
+    "composer",
+    "hashlib",
+    "http",
+    "json",
+    "pathlib",
+    "registry",
+    "sys",
+    "urllib"
+   ],
+   "deferred": [],
+   "inbound": [],
+   "sys_path_inject": 2
+  },
+  "composer/composer.py": {
+   "imports": [
+    "argparse",
+    "hashlib",
+    "json",
+    "pathlib",
+    "registry",
+    "sys",
+    "validate"
+   ],
+   "deferred": [],
+   "inbound": [
+    "adapters/declarations.py",
+    "adapters/io_match.py",
+    "adapters/tests/test_declarations.py",
+    "adapters/tests/test_io_match.py",
+    "composer/test_composer.py",
+    "orchestrator/test_orchestrator.py",
+    "registry/runtime.py",
+    "registry/test_manifest_versions.py",
+    "regression/regression.py"
+   ],
+   "sys_path_inject": 2
+  },
+  "orchestrator/orchestrator.py": {
+   "imports": [
+    "collections",
+    "enum",
+    "math",
+    "time"
+   ],
+   "deferred": [],
+   "inbound": [
+    "framework/hotswap.py",
+    "framework/runtime.py",
+    "framework/tests/test_runtime.py",
+    "orchestrator/process_runner.py",
+    "orchestrator/test_orchestrator.py",
+    "orchestrator/test_process_runner.py",
+    "regression/a2_gazebo_stop.py",
+    "regression/a2_process_lifecycle.py",
+    "regression/a5_gazebo_runtime.py",
+    "regression/boundary_chain_runtime.py",
+    "regression/regression.py",
+    "validator/test_enforcement.py"
+   ],
+   "sys_path_inject": 0
+  },
+  "orchestrator/process_runner.py": {
+   "imports": [
+    "orchestrator",
+    "os",
+    "pathlib",
+    "signal",
+    "subprocess",
+    "sys",
+    "threading",
+    "time"
+   ],
+   "deferred": [],
+   "inbound": [
+    "framework/hotswap.py",
+    "framework/runtime.py",
+    "framework/smokes/m2_no_motion_smoke.py",
+    "orchestrator/test_process_runner.py",
+    "regression/a2_gazebo_stop.py",
+    "regression/a2_process_lifecycle.py",
+    "regression/boundary_chain_runtime.py",
+    "regression/runtime_lab.py"
+   ],
+   "sys_path_inject": 1
+  },
+  "contracts/validate.py": {
+   "imports": [
+    "navigation_interfaces",
+    "pathlib",
+    "sys"
+   ],
+   "deferred": [],
+   "inbound": [
+    "composer/composer.py",
+    "contracts/test_contracts.py",
+    "contracts/test_manifest_v3.py",
+    "contracts/test_robot_v2.py",
+    "framework/config.py",
+    "framework/robot.py",
+    "framework/tools/inflate_support_map.py",
+    "registry/registry.py",
+    "regression/global_obstacles.py",
+    "regression_scenes.py",
+    "scenarios/test_scenarios.py",
+    "validator/tracking.py"
+   ],
+   "sys_path_inject": 1
+  },
+  "common/pose_safety.py": {
+   "imports": [
+    "math"
+   ],
+   "deferred": [],
+   "inbound": [],
+   "sys_path_inject": 0
+  },
+  "scripts/run_global_far.py": {
+   "imports": [
+    "far_node",
+    "os",
+    "rospkg",
+    "sys"
+   ],
+   "deferred": [],
+   "inbound": [],
+   "sys_path_inject": 1
+  },
+  "scripts/dev/dev.py": {
+   "missing": true
+  }
+ },
+ "counts": {
+  "modules": 277,
+  "test_like": 120
+ }
+}
