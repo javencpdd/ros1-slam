@@ -63,7 +63,7 @@ for path in ('console/ui/assets/data/maps.json', 'console/ui/assets/data/worlds/
 print('PASS  json schema')
 PY
 # --- P1 integration checks (only when the platform repo is beside us) ---
-if [[ -d "$REPO_ROOT/ws/src/90_platform/lite3_bt" ]]; then
+if [[ -d "$REPO_ROOT/navigation/platform/nav_bt" ]]; then
   python3 "$ROOT/console/test_bt_config.py" >/dev/null 2>&1 \
     && ok 'BT config profile keys' || bad 'BT config profile keys'
   python3 - "$REPO_ROOT" <<'PY'
@@ -77,7 +77,7 @@ else:
     print('SKIP  web 3d_runs')
 PY
 else
-  echo 'SKIP  P1 integration（lite3_bt 不在 V8_REPO_ROOT）'
+  echo 'SKIP  P1 integration（nav_bt 不在 V8_REPO_ROOT）'
 fi
 [[ $FAIL -eq 0 ]] && echo 'ALL PASS' || echo 'HAS FAILURES'
 exit $FAIL
