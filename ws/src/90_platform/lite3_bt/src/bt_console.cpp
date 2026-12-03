@@ -21,6 +21,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <iomanip>
 #include <mutex>
 #include <map>
 #include <set>
@@ -34,6 +35,27 @@
 // decides the planner's replanning cadence.  Those remain downstream concerns.
 namespace
 {
+std::string jsonString(const std::string& value)
+{
+  static const char hex[] = "0123456789abcdef";
+  std::string out = "\"";
+  for (unsigned char c : value)
+  {
+    if (c < 0x20)
+    {
+      out += "\\u00";
+      out += hex[c >> 4];
+      out += hex[c & 0xf];
+    }
+    else
+    {
+      if (c == '\\' || c == '"') out += '\\';
+      out += static_cast<char>(c);
+    }
+  }
+  return out + '"';
+}
+
 struct GoalItem
 {
   geometry_msgs::PoseStamped goal;
@@ -47,6 +69,7 @@ struct SharedState
   // FIFO goals: a fast multi-goal submission must not collapse into one goal.
   lite3_bt::GoalQueue<GoalItem> pending;
   geometry_msgs::PoseStamped current_goal;
+  lite3_bt::TaskIdentity current_identity;
   lite3_bt::GoalPolicy current_policy;
   lite3_bt::GoalPolicy next_policy;
   geometry_msgs::PoseStamped pose;
@@ -393,6 +416,7 @@ private:
     GoalItem next;
     if (!g_state.pending.pop(next)) return BT::NodeStatus::RUNNING;
     g_state.current_goal = next.goal;
+    g_state.current_identity = next.identity;
     g_state.current_policy = next.policy;
     g_state.has_current = true;
     g_state.current_seq = ++g_state.goal_seq;
@@ -442,6 +466,9 @@ public:
   BT::NodeStatus tick() override
   {
     geometry_msgs::PoseStamped goal;
+    lite3_bt::TaskIdentity admitted;
+    std::uint64_t goal_seq = 0;
+    std::uint64_t generation = 0;
     {
       std::lock_guard<std::mutex> lock(g_state.mutex);
       if (g_state.cancel_requested)
@@ -451,6 +478,9 @@ public:
       }
       if (!g_state.has_current) return BT::NodeStatus::FAILURE;
       goal = g_state.current_goal;
+      admitted = g_state.current_identity;
+      goal_seq = g_state.current_seq;
+      generation = g_state.exec_generation;
       g_state.path_status_seen = false;
       g_state.path_ok = false;
       g_state.path_points = 0;
@@ -458,6 +488,13 @@ public:
       g_state.last_event = "request_path";
     }
     goal.header.stamp = ros::Time::now();
+    const double created_at = goal.header.stamp.toSec();
+    const bool route_bound = g_state.reference_type == "path" &&
+        !admitted.request_id.empty() && !admitted.mission_id.empty() &&
+        !admitted.session.empty() && admitted.robot_id == g_state.robot_id &&
+        !g_state.map_id.empty() && !g_state.capability_version.empty() &&
+        admitted.generation == generation &&
+        (admitted.valid_until == 0.0 || admitted.valid_until > created_at);
     // ★任务代次盖章（真人裁决 2026-11-26）★：把本任务代次写进 goal.header.seq，
     // 规划器原样带到 path 的 header.seq，path_goal 再带到 local 的 goal。
     // 下游据此区分"同一任务的滚动重发"与"新任务"——**只靠时间戳区分不了**（旧任务刷新时间戳照样会来）。
@@ -468,38 +505,51 @@ public:
       std::snprintf(buf, sizeof(buf),
                     "{\"mission_id\":%lu,\"path_revision\":0,\"waypoint_index\":0,"
                     "\"execution_generation\":%lu}",
-                    static_cast<unsigned long>(g_state.current_seq),
-                    static_cast<unsigned long>(g_state.exec_generation));
+                    static_cast<unsigned long>(goal_seq),
+                    static_cast<unsigned long>(generation));
       meta.data = buf;
       g_state.goal_meta_pub.publish(meta);
     }
     // ★原子任务消息★：身份与位姿一起发（不依赖跨话题顺序，缺失/错配即无效）
     if (g_state.goal_task_pub) {
       std_msgs::String task;
-      char tbuf[768];
-      std::snprintf(tbuf, sizeof(tbuf),
-                    "{\"mission_id\":%lu,\"task_id\":%lu,\"request_id\":%lu,"
-                    "\"path_revision\":0,\"waypoint_index\":0,"
-                    "\"execution_generation\":%lu,"
-                    "\"session_id\":\"%s\",\"robot_id\":\"%s\","
-                    "\"map_id\":\"%s\",\"map_version\":%lu,"
-                    "\"capability_version\":\"%s\",\"reference_type\":\"%s\","
-                    "\"x\":%.6f,\"y\":%.6f,\"z\":%.6f,\"frame\":\"%s\"}",
-                    static_cast<unsigned long>(g_state.current_seq),
-                    static_cast<unsigned long>(g_state.current_seq),
-                    static_cast<unsigned long>(g_state.current_seq),
-                    static_cast<unsigned long>(g_state.exec_generation),
-                    g_state.session_id.c_str(), g_state.robot_id.c_str(),
-                    g_state.map_id.c_str(),
-                    static_cast<unsigned long>(g_state.map_version),
-                    g_state.capability_version.c_str(),
-                    g_state.reference_type.c_str(),
-                    goal.pose.position.x, goal.pose.position.y, goal.pose.position.z,
-                    goal.header.frame_id.c_str());
-      task.data = tbuf;
+      std::ostringstream json;
+      json << std::setprecision(17)
+           << "{\"mission_id\":" << goal_seq << ",\"task_id\":" << goal_seq
+           << ",\"request_id\":" << goal_seq << ",\"path_revision\":0,\"waypoint_index\":0"
+           << ",\"execution_generation\":" << generation
+           << ",\"session_id\":" << jsonString(g_state.session_id)
+           << ",\"robot_id\":" << jsonString(g_state.robot_id)
+           << ",\"map_id\":" << jsonString(g_state.map_id)
+           << ",\"map_version\":" << g_state.map_version
+           << ",\"capability_version\":" << jsonString(g_state.capability_version)
+           << ",\"reference_type\":" << jsonString(g_state.reference_type)
+           << ",\"x\":" << goal.pose.position.x << ",\"y\":" << goal.pose.position.y
+           << ",\"z\":" << goal.pose.position.z << ",\"frame\":" << jsonString(goal.header.frame_id);
+      if (route_bound)
+      {
+        // Each admitted request creates one goal item. Retain its identity
+        // instead of using the numeric compatibility sequence as an ID.
+        json << ",\"reference_identity\":{\"request_id\":" << jsonString(admitted.request_id)
+             << ",\"task_id\":" << jsonString(admitted.request_id)
+             << ",\"mission_id\":" << jsonString(admitted.mission_id)
+             << ",\"session_id\":" << jsonString(admitted.session)
+             << ",\"sender\":" << jsonString(ros::this_node::getName())
+             << ",\"goal_seq\":" << goal_seq << ",\"execution_generation\":" << admitted.generation
+             << ",\"robot_id\":" << jsonString(admitted.robot_id)
+             << ",\"capability_version\":" << jsonString(g_state.capability_version)
+             << ",\"map_id\":" << jsonString(g_state.map_id)
+             << ",\"map_version\":" << g_state.map_version
+             << ",\"created_at\":" << created_at << ",\"reference_type\":\"path\"";
+        if (admitted.valid_until > 0.0)
+          json << ",\"deadline_s\":" << admitted.valid_until - created_at;
+        json << "}";
+      }
+      json << "}";
+      task.data = json.str();
       g_state.goal_task_pub.publish(task);
     }
-    goal.header.seq = static_cast<std::uint32_t>(g_state.current_seq);
+    goal.header.seq = static_cast<std::uint32_t>(goal_seq);
     g_state.planner_goal_pub.publish(goal);
     // ★goal 之后再发一次 meta★：规划器的 replan 由 goal 回调同步触发，可能先于首条 meta 到达；
     // 随后 10 Hz 的 map/pose 更新会再次 replan，那时必须能读到本任务的身份。
@@ -1175,6 +1225,7 @@ private:
       GoalItem item;
       item.goal = goal_;
       item.policy = policy_;
+      item.identity = g_state.current_identity;
       if (g_state.pending.push_front(item))
       {
         g_state.attempts += 1;

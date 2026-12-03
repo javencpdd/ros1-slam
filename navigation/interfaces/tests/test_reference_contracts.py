@@ -199,6 +199,15 @@ class ReferenceContractTest(unittest.TestCase):
         """
         self._reject('route', legacy_route_wire(), 'E_SCHEMA_REQUIRED')
 
+    def test_route_map_and_capability_must_match_identity(self):
+        for section, key, value, reason in (
+                ('map', 'map_version', 99, 'E_REFERENCE_MAP'),
+                ('capability', 'capability_version', 'other', 'E_REFERENCE_CAPABILITY')):
+            with self.subTest(section=section):
+                route = route_sample()
+                route[section][key] = value
+                self._reject('route', route, reason)
+
     # -- WaypointStream 专属 --
 
     def test_stream_window_inverted(self):

@@ -548,7 +548,13 @@ def semantic(kind, value):
             raise ContractError('E_SAFETY_MOTION_WINDOW',
                                 'expires_wall must be greater than issued_wall')
     elif kind == 'route':
-        _check_identity(value['identity'], 'path')
+        identity = value['identity']
+        _check_identity(identity, 'path')
+        if any(value['map'][key] != identity[key] for key in ('map_id', 'map_version')):
+            raise ContractError('E_REFERENCE_MAP', 'route map differs from task identity')
+        if any(value['capability'][key] != identity[key]
+               for key in ('robot_id', 'capability_version')):
+            raise ContractError('E_REFERENCE_CAPABILITY', 'route capability differs from task identity')
         path = value['path']
         for index, point in enumerate(path):
             # support 路线的每一点都必须落在某个支撑面上；far 允许不带 surface。

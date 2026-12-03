@@ -133,6 +133,48 @@ def reference_identity(value, reference_type):
     return copy.deepcopy(value)
 
 
+def validate_reference_route(value):
+    """Check the public reference envelope in addition to the CAP-05 route."""
+    validate_route(value)
+    _require(value, ('type_id', 'identity', 'route_id', 'revision'))
+    if set(value) - {'type_id', 'schema_version', 'identity', 'route_id', 'revision',
+                     'backend', 'frame', 'map', 'capability', 'path', 'transitions',
+                     'cost_decomposition', 'validity', 'valid_until', 'evidence_ref'}:
+        raise RouteError('E_ROUTE_TYPE', 'unexpected field in Route v1')
+    if (value['type_id'] != ROUTE_TYPE_ID or type(value['schema_version']) is not int
+            or not _integer(value['revision'], 1)
+            or not (_text(value['route_id']) or type(value['route_id']) is int)):
+        raise RouteError('E_REFERENCE_REVISION', 'invalid route type, id or revision')
+    identity = reference_identity(value['identity'], 'path')
+    if (value['map']['map_id'], value['map']['map_version']) != (
+            identity['map_id'], identity['map_version']):
+        raise RouteError('E_REFERENCE_MAP', 'route map differs from task identity')
+    if (value['capability']['robot_id'], value['capability']['capability_version']) != (
+            identity['robot_id'], identity['capability_version']):
+        raise RouteError('E_REFERENCE_CAPABILITY', 'route capability differs from task identity')
+    if not _integer(value['map']['map_version']) or len(value['path']) > 8192:
+        raise RouteError('E_ROUTE_PATH', 'invalid map version or point count')
+    for point in value['path']:
+        if (not isinstance(point['xyz'], list) or not all(_number(v) for v in point['xyz'])
+                or (value['backend'] == 'support' and not _text(point.get('surface_id')))):
+            raise RouteError('E_ROUTE_PATH', 'invalid position or support surface')
+    for edge in value['transitions']:
+        if not _integer(edge['from_index']) or not _integer(edge['to_index'], 1):
+            raise RouteError('E_ROUTE_TRANSITION', 'transition indexes must be integers')
+    cost = value['cost_decomposition']
+    if type(cost['risk_known']) is not bool or any(
+            cost[key] is not None and not _number(cost[key])
+            for key in ('distance_m', 'time_s', 'risk_expected_m')):
+        raise RouteError('E_ROUTE_COST', 'invalid cost decomposition')
+    if 'validity' in value:
+        window = value['validity']
+        _require(window, ('valid_from', 'valid_until'))
+        begin, end = window['valid_from'], window['valid_until']
+        if not (_number(begin) and _number(end) and 0 <= begin < end):
+            raise RouteError('E_REFERENCE_WINDOW', 'invalid route validity')
+    return True
+
+
 def support_reference(result, mapping, identity, revision=1):
     """Build a finite, identity-bound Route from an independently computed Support plan."""
     identity = reference_identity(identity, 'path')

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ROS1 topic adapter for the real support planner: map/start/goal in, Path out."""
 import json
+import math
 import sys
 import threading
 import time
@@ -43,6 +44,9 @@ def main():
     rospy.init_node('v8_support_planner_topic')
     frame = rospy.get_param('~frame', 'map')
     budget = int(rospy.get_param('~budget', 20000))
+    require_route_binding = rospy.get_param('~require_route_binding', False)
+    if type(require_route_binding) is not bool:
+        raise ValueError('require_route_binding must be a boolean')
     policy = {key: rospy.get_param('~' + key, None)
               for key in ('min_clearance_m', 'robot_radius_m', 'robot_height_m')}
     goal_surface_id = rospy.get_param('~surface_hint', None)
@@ -65,16 +69,16 @@ def main():
              # ★任务身份快照★：由 /v8/bt/goal_meta 提供（mission_id/path_revision/waypoint_index/
              # execution_generation）。**在请求时快照**，异步结果回写时只用这份快照，
              # 绝不读"最新的"共享值给旧结果盖章。
-             'goal_meta': None}
-    lock = threading.Lock()
-    job = {'generation': 0, 'cancel': None}
+             'goal_meta': None, 'goal_identity': {}, 'reference_identity': None,
+             'revoked_goal_seq': -1}
+    lock = threading.RLock()
+    job = {'generation': 0, 'cancel': None, 'route_key': None}
 
     def publish(value):
         status_pub.publish(String(data=json.dumps(value, ensure_ascii=False)))
 
-    def identity_refusal(map_value, version):
+    def identity_refusal(map_value, version, identity):
         """公共身份校验：只在该字段非空时生效，旧消息（无这些字段）行为不变。"""
-        identity = state.get('goal_identity') or {}
         wanted_map = identity.get('map_id') or ''
         current_map = (map_value or {}).get('map_id') or ''
         if wanted_map and current_map and wanted_map != current_map:
@@ -87,39 +91,45 @@ def main():
             return 'E_PLAN_REFERENCE_UNSUPPORTED'
         return None
 
-    def run(map_value, start, goal, version, generation, cancel, meta=None):
-        refused = identity_refusal(map_value, version)
-        if refused:
-            with lock:
-                if generation != job['generation']:
-                    return
-            path_pub.publish(Path())
-            publish({'ok': False, 'reason': refused, 'map_version': version,
-                     'identity': state.get('goal_identity')})
-            return
+    def run(map_value, start, goal, version, seq, meta, identity, reference, generation, cancel):
+        route = None
+        reason = None
         try:
+            refused = identity_refusal(map_value, version, identity)
+            if refused:
+                raise route_contract.RouteError(refused, 'task binding differs from planner input')
+            if reference is not None:
+                if (reference['map_id'], reference['map_version']) != (map_value['map_id'], version):
+                    raise route_contract.RouteError('E_REFERENCE_MAP', 'request map does not match')
+                deadline = reference['created_at'] + reference.get('deadline_s', 30.0)
+                if not reference['created_at'] <= rospy.get_time() < deadline:
+                    raise route_contract.RouteError('E_REFERENCE_EXPIRED', 'planning request is not current')
             result = plan_request(map_value, start, goal, budget=budget,
                                   cancel=cancel.is_set,
                                   goal_surface_id=goal_surface_id, **policy)
+            reason = result.get('reason')
+            if reference is not None:
+                now = rospy.get_time()
+                if not reference['created_at'] <= now < deadline:
+                    raise route_contract.RouteError('E_REFERENCE_EXPIRED', 'planning request expired')
+                candidate = route_contract.support_reference(result, map_value, reference, generation)
+                if candidate.get('outcome') == 'ALREADY_AT_GOAL':
+                    reason = 'ALREADY_AT_GOAL'
+                else:
+                    candidate['validity'] = {'valid_from': now, 'valid_until': deadline}
+                    route_contract.validate_reference_route(candidate)
+                    route = candidate
         except Exception as error:
             with lock:
                 if generation != job['generation']:
                     return
-            path_pub.publish(Path())
-            publish(dict(legacy.refusal(error), map_version=version))
+                path_pub.publish(Path())
+                publish(dict(legacy.refusal(error), map_version=version))
             return
         points = legacy.to_path_points(result)
-        # ★原子路径：身份与点列同一条消息★（跨话题不保序，配对不可靠）
-        if meta:
-            payload = dict(meta)
-            payload['poses'] = [[round(x, 6), round(y, 6), round(z, 6)] for x, y, z, _s in points]
-            path_task_pub.publish(_String(data=json.dumps(payload, ensure_ascii=False)))
-        # 兼容：仍发 meta + Path 给旧消费者
-        if meta:
-            path_meta_pub.publish(_String(data=json.dumps(meta, ensure_ascii=False)))
         message = Path()
         message.header.frame_id, message.header.stamp = frame, rospy.Time.now()
-        message.header.seq = int(state.get('goal_seq') or 0)
+        message.header.seq = seq
         for x, y, z, _surface in points:
             pose = PoseStamped()
             pose.header = message.header
@@ -127,57 +137,57 @@ def main():
             pose.pose.orientation.w = 1.
             message.poses.append(pose)
         with lock:
-            if generation != job['generation']:
+            if generation != job['generation'] or cancel.is_set():
                 return
-        path_pub.publish(message)
-        # ★原生 Route（R3-02）★：完整有限路线按契约单独发一条，带身份/地图/修订/有效期/
-        # 逐点支撑面，供局部执行按 Route 语义消费；Path 保留为可视化/兼容出口。
-        if meta:
-            identity = {
-                'mission_id': int(meta.get('mission_id', 0) or 0),
-                'path_revision': int(meta.get('path_revision', 0) or 0),
-                'execution_generation': int(meta.get('execution_generation', 0) or 0),
-                'waypoint_index': int(meta.get('waypoint_index', 0) or 0),
-            }
-            route = {'type_id': route_contract.ROUTE_TYPE_ID, 'schema_version': 1,
-                     'identity': identity,
-                     'route_id': meta.get('request_id') or identity['mission_id'],
-                     'frame': frame, 'source': 'support',
-                     'map_id': (map_value or {}).get('map_id'),
-                     'map_version': version,
-                     'valid_until': result.get('valid_until',
-                                               rospy.get_time() + 30.0),
-                     'waypoints': [[round(x, 6), round(y, 6), round(z, 6), surface]
-                                   for x, y, z, surface in points]}
-            route_pub.publish(_String(data=json.dumps(route, ensure_ascii=False)))
-        publish({'ok': True, 'reason': result.get('reason'),
-                 'points': len(points), 'map_version': version,
-                 'expansions': result.get('expansions'), 'goal': list(goal)})
+            if route is not None and rospy.get_time() >= route['validity']['valid_until']:
+                publish({'ok': False, 'reason': 'E_REFERENCE_EXPIRED', 'map_version': version})
+                return
+            if meta:
+                payload = dict(meta)
+                payload['poses'] = [[round(x, 6), round(y, 6), round(z, 6)] for x, y, z, _s in points]
+                path_task_pub.publish(_String(data=json.dumps(payload, ensure_ascii=False)))
+                path_meta_pub.publish(_String(data=json.dumps(meta, ensure_ascii=False)))
+            path_pub.publish(message)
+            if route is not None:
+                route_pub.publish(_String(data=json.dumps(route, ensure_ascii=False, allow_nan=False)))
+            publish({'ok': True, 'reason': reason, 'points': len(points), 'map_version': version,
+                     'expansions': result.get('expansions'), 'goal': list(goal),
+                     'route_id': route['route_id'] if route else None})
 
     def replan():
-        if state['map'] is None or state['start'] is None or state['goal'] is None:
-            publish({'ok': False, 'reason': 'E_PLAN_NOT_READY',
-                     'map_version': state['map_version']})
-            return
-        # 身份快照与几何快照一起取，保证"这一份结果"配的就是"这一份身份"
-        snapshot = (state['map'], state['start'], state['goal'], state['map_version'],
-                    state['goal_meta'])
         with lock:
+            if state['map'] is None or state['start'] is None or state['goal'] is None:
+                publish({'ok': False, 'reason': 'E_PLAN_NOT_READY',
+                         'map_version': state['map_version']})
+                return
+            reference = state['reference_identity']
+            route_key = None
+            if reference is not None:
+                # A finite Route is tied to the admitted request, not to each
+                # subsequent start-pose heartbeat. A new request or map rebinds it.
+                route_key = (reference['session_id'], reference['request_id'], reference['goal_seq'],
+                             reference['execution_generation'], state['goal'],
+                             state['map'].get('map_id'), state['map_version'])
+                if job['route_key'] == route_key:
+                    return
+            snapshot = (state['map'], state['start'], state['goal'], state['map_version'],
+                        state['goal_seq'], state['goal_meta'], state['goal_identity'], reference)
             job['generation'] += 1
             if job['cancel'] is not None:
                 job['cancel'].set()
             cancel = threading.Event()
-            job['cancel'] = cancel
+            job.update(cancel=cancel, route_key=route_key)
             generation = job['generation']
-        threading.Thread(target=run, args=snapshot[:4] + (generation, cancel) + (snapshot[4],),
-                         daemon=True).start()
-        publish({'ok': False, 'reason': 'E_PLAN_RUNNING',
-                 'map_version': snapshot[3]})
+            publish({'ok': False, 'reason': 'E_PLAN_RUNNING', 'map_version': snapshot[3]})
+        threading.Thread(target=run, args=snapshot + (generation, cancel), daemon=True).start()
 
     def on_cancel(_request):
         with lock:
             if job['cancel'] is not None:
                 job['cancel'].set()
+            job.update(generation=job['generation'] + 1, route_key=None)
+            state.update(goal=None, reference_identity=None,
+                         revoked_goal_seq=max(state['revoked_goal_seq'], state['goal_seq']))
         publish({'ok': False, 'reason': 'E_PLAN_CANCELLED_REQUESTED'})
         return TriggerResponse(success=True, message='cancel requested')
 
@@ -187,8 +197,9 @@ def main():
         except ValueError:
             publish({'ok': False, 'reason': 'E_PLAN_MAP_JSON'})
             return
-        state['map'], state['map_version'] = value, value.get('map_version')
-        replan()
+        with lock:
+            state['map'], state['map_version'] = value, value.get('map_version')
+            replan()
 
     def on_pose(key):
         def callback(message):
@@ -196,8 +207,9 @@ def main():
                 publish({'ok': False, 'reason': 'E_PLAN_FRAME'})
                 return
             p = message.pose.position
-            state[key] = (p.x, p.y, p.z)
-            replan()
+            with lock:
+                state[key] = (p.x, p.y, p.z)
+                replan()
         return callback
 
     rospy.Subscriber(rospy.get_param('~map_topic', '/v8_support_map'), String,
@@ -206,18 +218,15 @@ def main():
                      on_pose('start'), queue_size=1)
     def on_goal_task(message):
         """★原子任务★：身份与位姿同一条消息，直接设置 state（不依赖跨话题顺序）。"""
-        state['atomic_goal'] = True
         try:
             value = json.loads(message.data)
-        except Exception:
-            return
-        try:
-            state['goal'] = (float(value['x']), float(value['y']), float(value.get('z', 0.0)))
-            state['goal_meta'] = {k: int(value.get(k, 0)) for k in
-                                  ('mission_id', 'path_revision', 'waypoint_index',
-                                   'execution_generation')}
+            goal = (float(value['x']), float(value['y']), float(value.get('z', 0.0)))
+            if not all(math.isfinite(component) for component in goal):
+                raise ValueError('goal must be finite')
+            meta = {k: int(value.get(k, 0)) for k in
+                    ('mission_id', 'path_revision', 'waypoint_index', 'execution_generation')}
             # 公共 PlanRequest 身份（R3-01 L2-02）：原样留存，未给就留空，不猜。
-            state['goal_identity'] = {
+            identity = {
                 'session_id': str(value.get('session_id', '') or ''),
                 'robot_id': str(value.get('robot_id', '') or ''),
                 'map_id': str(value.get('map_id', '') or ''),
@@ -225,15 +234,37 @@ def main():
                 'capability_version': str(value.get('capability_version', '') or ''),
                 'reference_type': str(value.get('reference_type', '') or ''),
             }
-        except (KeyError, TypeError, ValueError):
+            reference = value.get('reference_identity')
+            if require_route_binding and reference is None:
+                raise route_contract.RouteError('E_REFERENCE_IDENTITY', 'missing route identity')
+            if reference is not None:
+                reference = route_contract.reference_identity(reference, 'path')
+                if (value.get('frame') != frame or reference['goal_seq'] != meta['mission_id']
+                        or reference['execution_generation'] != meta['execution_generation']):
+                    raise route_contract.RouteError('E_REFERENCE_IDENTITY', 'mismatched goal envelope')
+        except (KeyError, TypeError, ValueError, AttributeError, route_contract.RouteError):
+            publish({'ok': False, 'reason': 'E_REFERENCE_IDENTITY'})
             return
-        replan()
+        with lock:
+            if reference is not None:
+                previous = state['reference_identity']
+                if reference['goal_seq'] <= state['revoked_goal_seq'] or (
+                        previous is not None and (
+                            reference['execution_generation'] < previous['execution_generation']
+                            or reference['goal_seq'] < previous['goal_seq']
+                            or (reference['goal_seq'] == previous['goal_seq']
+                                and (reference != previous or goal != state['goal'])))):
+                    publish({'ok': False, 'reason': 'E_REFERENCE_IDENTITY'})
+                    return
+            state.update(atomic_goal=True, goal=goal, goal_meta=meta, goal_identity=identity,
+                         goal_seq=meta['mission_id'], reference_identity=reference)
+            replan()
 
     rospy.Subscriber(rospy.get_param('~goal_task_topic', '/v8/bt/goal_task'),
                      _String, on_goal_task, queue_size=5)
 
     def on_goal_meta(message):
-        if state.get('atomic_goal'):
+        if require_route_binding or state.get('atomic_goal'):
             return          # ★原子模式下 legacy meta 不参与★
         try:
             value = json.loads(message.data)
@@ -248,7 +279,7 @@ def main():
     _goal_cb = on_pose('goal')
 
     def on_goal(message):
-        if state.get('atomic_goal'):
+        if require_route_binding or state.get('atomic_goal'):
             return          # ★原子目标已在用，legacy goal 不再改 state★
         # 记录任务代次后再走通用路径（顺序无关，但要保证 run() 读到的是本任务的值）
         try:

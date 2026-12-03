@@ -20,6 +20,7 @@ import time
 import local_native as native
 import cancel_policy
 import gait_switch
+import route_execution
 from contact_egress import ContactEgress, simulation_contact_egress
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / '../../navigation/platform/v8_platform'))
@@ -216,7 +217,7 @@ def _reference_pose(raw):
     return point if all(math.isfinite(v) for v in point) else None
 
 
-def accept_reference(shared, payload, channel_type, now):
+def accept_reference(shared, payload, channel_type, now, config=None):
     """按原生参考契约消费一条 Route / WaypointStream / Trajectory。
 
     ★不做"兼容位姿"简化★：身份、地图、修订、代次、序号、时效、支撑都要对得上，
@@ -240,6 +241,10 @@ def accept_reference(shared, payload, channel_type, now):
         return reject('E_LOCAL_REFERENCE_TYPE')
     if expected != channel_type:
         # 同一份内容从错误通道进来：拒绝，不按通道降级解释。
+        return reject('E_LOCAL_REFERENCE_CHANNEL')
+    if channel_type == 'path':
+        return route_execution.accept_route(shared, payload, now, accept_goal_meta, config)
+    if shared.get('route_execution'):
         return reject('E_LOCAL_REFERENCE_CHANNEL')
     identity = payload.get('identity') if isinstance(payload.get('identity'), dict) else {}
     mission = int(identity.get('mission_id') or payload.get('mission_id') or 0)
@@ -283,7 +288,7 @@ def accept_reference(shared, payload, channel_type, now):
         surface = item.get('surface_id')
     else:
         point = _reference_pose(item)
-        # Route 的逐点支撑面是第 4 个元素（[x,y,z,surface_id]）；没有就如实置空。
+        # 兼容滚动参考的逐点支撑面是可选的第 4 个元素。
         surface = (item[3] if isinstance(item, (list, tuple)) and len(item) > 3
                    and isinstance(item[3], str) else None)
     if point is None:
@@ -482,6 +487,13 @@ def main():
               'chassis_speed': None, 'chassis_refusal': None}
     lock = threading.Lock()
     plan_wake = threading.Event()
+    execute_route = rospy.get_param('~route_execution', False)
+    route_capability = {'robot_id': rospy.get_param('~robot_id', ''),
+                        'capability_version': rospy.get_param('~capability_version', '')}
+    if type(execute_route) is not bool or (execute_route and not all(
+            isinstance(value, str) and value.strip() for value in route_capability.values())):
+        raise ValueError('Route execution requires an explicit robot_id and capability_version')
+    shared.update(route_execution=execute_route, route_capability=route_capability)
     command_pub = rospy.Publisher(rospy.get_param('~command_topic', '/v8/local/cmd_vel_3d'),
                                   TwistStamped, queue_size=1)
     # Optional plain-Twist mirror for the real-robot safety mux, whose sources are
@@ -550,6 +562,8 @@ def main():
             pending_meta['value'] = None
 
     def on_goal(msg):
+        if execute_route:
+            return
         with lock:
             # ★原子身份模式：legacy goal 无身份，静默忽略且不刷失败原因★
             # （header.seq 会被 publisher 覆写，不可当身份；目标只认 goal_task 的 mission_id）
@@ -560,6 +574,8 @@ def main():
 
     def on_goal_task(msg):
         """原子任务：身份与位姿同一条消息（跨话题无保序，配对不可靠）。"""
+        if execute_route:
+            return
         try:
             payload = json.loads(msg.data)
         except Exception:
@@ -694,7 +710,10 @@ def main():
                               reference_error_at=now)
             return
         with lock:
-            accept_reference(shared, payload, channel, now)
+            previous_generation = shared['generation']
+            accept_reference(shared, payload, channel, now, config)
+            if shared['generation'] != previous_generation:
+                plan_wake.set()
 
     for _channel, _topic in reference_topics:
         rospy.Subscriber(_topic, String,
@@ -745,6 +764,13 @@ def main():
             clock_ready = not lockstep_command or clock_event.wait(1.0)
             if lockstep_command:
                 clock_event.clear()
+            if execute_route and clock_ready:
+                with lock:
+                    previous_generation = shared['generation']
+                    route_execution.advance_route(shared, config, rospy.get_time(), time.monotonic(),
+                                                  max_age, accept_goal_meta)
+                    if shared['generation'] != previous_generation:
+                        plan_wake.set()
             controller.tick(lambda: rospy.Time.now().to_sec(), time.monotonic, rospy.Time.from_sec,
                             clock_ready=clock_ready,
                             clock_stamp=clock_sec[0] if lockstep_command else None)

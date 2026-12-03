@@ -13,6 +13,7 @@ from pathlib import Path
 import json
 
 import local_native as native
+from route_execution import check_active_route
 from contact_egress import ContactEgress, simulation_contact_egress
 from ros_node_signals import (NON_LATCHING, feedback_at, feedback_uncertainty,
                               freshness, _local_pose_reason, stop_reason, task_arrival)
@@ -170,6 +171,7 @@ class LocalControl:
     def tick(self, ros_clock, wall_clock, stamp_factory, clock_ready=True, clock_stamp=None):
         with self.lock:
             ros_now, wall_now = ros_clock(), wall_clock()
+            check_active_route(self.shared, ros_now)
             self.pose_input.check(ros_now, wall_now)
             stamp_sec = ros_now if clock_stamp is None else clock_stamp
             if (not clock_ready or not finite_number(stamp_sec) or stamp_sec <= 0.
@@ -222,6 +224,7 @@ class LocalControl:
         # Recheck and publish under the SAME lock used by all those callbacks.
         with self.lock:
             latest_ros, latest_wall = ros_clock(), wall_clock()
+            check_active_route(self.shared, latest_ros)
             latest_status = self.pose_input.check(latest_ros, latest_wall)
             latest_fresh = self.shared.get('pose_error') or freshness(
                 latest_wall, self.shared['pose_at'], self.shared['obstacles_at'],

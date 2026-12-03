@@ -9348,3 +9348,27 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **未改**：`support_tol_m` / `support_assoc_tol_m` / `contact_projection_*` 等判据与默认值；
   公共 Schema 与 `type_registry.json`；`port_truth.json` 快照（既有红灯，待 Route A 真实接线后重录）；
   算法源码行为；2D 后端；`ws/src/90_platform/lite3_bt`（BT 尚未迁入 orchestration）。
+
+## 2026-12-03 / T-20261203-02 R3-02 Route 方案 A：公共 Route v1 生产端与消费端接线
+
+- **生产端**（`ws/src/80_algorithm/v8_algorithm/planner/topic_node.py`）：Route 由精简 wire 改为完整
+  `v9.route/1`——path 逐点带 surface_id、transitions（step/换面）、cost_decomposition、validity 与
+  valid_until、identity（13 字段信封）与 capability；新增 `_require_route_binding`，身份/机器人/能力
+  不绑定时拒绝发布。
+- **契约校验**（`planner/route_contract.py`）：新增 `validate_reference_route()`，在既有 CAP-05 校验之上
+  校公共信封与语义，错误码 `E_REFERENCE_MAP`、`E_REFERENCE_CAPABILITY`、`E_ROUTE_TRANSITION`、
+  `E_ROUTE_COST`、`E_REFERENCE_WINDOW`、`E_ROUTE_TYPE`。字段集合按白名单收口，不做宽松接受。
+- **消费端**（`local_planner/route_execution.py` 新增、`ros_node.py`/`ros_node_control.py` 接线）：
+  Route 按段推进游标，revision/seq 去重；能力/地图/身份不符即拒并写 `reference_error`；
+  status 增 `reference` 游标字段。未放宽 `support_tol_m`、`support_assoc_tol_m`、`contact_projection_*`。
+- **BT**（`ws/src/90_platform/lite3_bt/src/bt_console.cpp`）：任务帧携带 `reference_identity`，
+  新增 JSON 字符串转义；BT 仍不计算路径、不发速度、不识别算法私有状态码。
+- **公共接口**（`navigation/interfaces/navigation_interfaces/validator.py` 与 `tests/test_reference_contracts.py`）：
+  参考类型语义校验与 Route v1 字段矩阵对齐，补三类样本与负控。
+- **验证入口**：新增 `scripts/verify/r3_02_route_v1_wire_probe.py`（私有 master 上的真实线探针）；
+  修正其对 local/BT 的定位话题参数名（`localization_topic`）。
+- **读面**：interfaces 66、contracts 32、framework 493（9 skip）、planner 146 全绿；
+  local 264 项 7F/3E，红灯名单与迁移前逐项相同。探针 rc=0，规格见
+  `note/进度/00_专题/00_v9.1_R3-02_RouteA_公共参考接线_2026-12-03.md`。
+- **未改**：Schema 字段矩阵（按已签发版执行，不放宽）；安全阈值；`type_registry` 的 trajectory
+  producers 仍为空（无真实生产者，不造）。
