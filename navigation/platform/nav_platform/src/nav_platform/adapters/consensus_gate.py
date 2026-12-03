@@ -7,7 +7,9 @@ A missing or stale independent candidate fails closed.
 """
 import argparse
 import json
+import sys
 import time
+from pathlib import Path
 
 import rospy
 from std_msgs.msg import String
