@@ -23,7 +23,14 @@ import gait_switch
 import route_execution
 from contact_egress import ContactEgress, simulation_contact_egress
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/pose_safety'))
+try:
+    import pose_safety  # noqa: F401  已安装或已在 PYTHONPATH 上
+except ModuleNotFoundError:  # 源码树直跑：按标记找仓根，不数层数
+    for _p in Path(__file__).resolve().parents:
+        _c = _p / 'navigation/algorithms/common/pose_safety'
+        if _c.is_dir():
+            sys.path.insert(0, str(_c))
+            break
 from pose_safety import (PoseError, PoseFreshness, finite_number, finite_vector,
                                 map_to_body_planar, normalized_quaternion)
 

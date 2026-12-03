@@ -12,7 +12,14 @@ from pathlib import Path
 _sys_root = Path(__file__).resolve().parents[1]
 if str(_sys_root) not in sys.path:
     sys.path.insert(0, str(_sys_root))
-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/pose_safety'))
+try:
+    import pose_safety  # noqa: F401  已安装或已在 PYTHONPATH 上
+except ModuleNotFoundError:  # 源码树直跑：按标记找仓根，不数层数
+    for _p in Path(__file__).resolve().parents:
+        _c = _p / 'navigation/algorithms/common/pose_safety'
+        if _c.is_dir():
+            sys.path.insert(0, str(_c))
+            break
 from pose_safety import finite_number  # noqa: E402
 
 
