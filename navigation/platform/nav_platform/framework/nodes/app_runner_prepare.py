@@ -18,6 +18,7 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'orchestrator').re
 _PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 源码树直跑；安装态由 dist-packages 提供
 if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
+from nav_platform import resources  # noqa: E402
 from nav_platform.assembly import app_config  # noqa: E402
 from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
@@ -74,7 +75,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
     selected_path = raw.get('localization', {}).get('graph') if source != 'carrier' else None
     selected_path = app_config._path(selected_path or raw.get('graph', ''), root)
     # catalog 先加载：role-only 的图要在**加载期**解析组件（否则 role 无法变成组件）。
-    catalog = config.load_components(FRAMEWORK / 'fixtures' / 'manifests')
+    catalog = config.load_components(resources.fixtures_dir() / 'manifests')
     graph = config.load_graph(selected_path, catalog)
     if executable:
         resolved_context = execution.merge_context(raw, graph, real)

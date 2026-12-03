@@ -18,6 +18,7 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'orchestrator').re
 _PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 源码树直跑；安装态由 dist-packages 提供
 if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
+from nav_platform import resources  # noqa: E402
 from nav_platform.assembly import app_config  # noqa: E402
 from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
@@ -304,7 +305,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                     stdout=open(log_paths['pose_tf'], 'ab'),
                     stderr=subprocess.STDOUT, env=dict(os.environ))
             rviz_proc = subprocess.Popen(
-                ['rviz', '-d', str(FRAMEWORK / 'fixtures' / 'rviz' / 'nav3d.rviz')],
+                ['rviz', '-d', str(resources.fixtures_dir() / 'rviz' / 'nav3d.rviz')],
                 start_new_session=True, stdout=open(log_paths['rviz'], 'ab'),
                 stderr=subprocess.STDOUT, env=dict(os.environ))
         state = {'path': None, 'trajectory': None, 'pose': None, 'markers': 0,
