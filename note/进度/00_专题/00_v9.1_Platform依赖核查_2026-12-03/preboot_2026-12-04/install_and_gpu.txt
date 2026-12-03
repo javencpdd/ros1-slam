@@ -1,0 +1,16 @@
+# 安装代际
+host_install=workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+target x86_sim ros noetic generation navigation
+container_install /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+setup_sha256 42e35f97c2012748 python_inventory_sha256 dd33570a0530ea18
+
+# NVIDIA
+Failed to initialize NVML: Driver/library version mismatch
+NVML library version: 580.196
+loaded_module=580.178.04
+disk_module=580.196.07
+kernel=6.8.0-149-generic
+nvidia/580.196.07, 6.8.0-149-generic, x86_64: installed
+persistenced=inactive
+libnvidia-compute-580:amd64 580.196.07-0ubuntu0.22.04.1
+nvidia-utils-580 580.196.07-0ubuntu0.22.04.1

@@ -1,0 +1,944 @@
+[
+    {
+        "Id": "32d4a1a7c51984a8b0f366fef5950110554581ecad9dba7d494b56b75ca1dfdc",
+        "Created": "2026-12-03T19:12:17.00563419Z",
+        "Path": "/usr/local/bin/entrypoint.sh",
+        "Args": [
+            "bash",
+            "-lc",
+            "roscore -p 11312"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2071638,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-12-03T19:12:18.209719023Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0,
+                "Log": [
+                    {
+                        "Start": "2026-12-04T03:32:11.004857009+08:00",
+                        "End": "2026-12-04T03:32:12.476970642+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-04T03:32:22.479820047+08:00",
+                        "End": "2026-12-04T03:32:23.666511116+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-04T03:32:33.669239542+08:00",
+                        "End": "2026-12-04T03:32:34.963220118+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-04T03:32:44.965046468+08:00",
+                        "End": "2026-12-04T03:32:46.440573021+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-12-04T03:32:56.442571137+08:00",
+                        "End": "2026-12-04T03:32:57.976520915+08:00",
+                        "ExitCode": 0,
+                        "Output": ""
+                    }
+                ]
+            }
+        },
+        "Image": "sha256:1337dfc0fc61dc5dde8ac65de63deda4be24842bd296bc149b452718908f9f58",
+        "ResolvConfPath": "/var/lib/docker/containers/32d4a1a7c51984a8b0f366fef5950110554581ecad9dba7d494b56b75ca1dfdc/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/32d4a1a7c51984a8b0f366fef5950110554581ecad9dba7d494b56b75ca1dfdc/hostname",
+        "HostsPath": "/var/lib/docker/containers/32d4a1a7c51984a8b0f366fef5950110554581ecad9dba7d494b56b75ca1dfdc/hosts",
+        "LogPath": "/var/lib/docker/containers/32d4a1a7c51984a8b0f366fef5950110554581ecad9dba7d494b56b75ca1dfdc/32d4a1a7c51984a8b0f366fef5950110554581ecad9dba7d494b56b75ca1dfdc-json.log",
+        "Name": "/ros1-slam-roscore",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {
+                    "max-file": "3",
+                    "max-size": "10m"
+                }
+            },
+            "NetworkMode": "ros1-slam-net",
+            "PortBindings": {
+                "11312/tcp": [
+                    {
+                        "HostIp": "",
+                        "HostPort": "11312"
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "unless-stopped",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "no-new-privileges:true"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 1073741824,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 2147483648,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [
+                {
+                    "Name": "core",
+                    "Hard": 0,
+                    "Soft": 0
+                },
+                {
+                    "Name": "nofile",
+                    "Hard": 8192,
+                    "Soft": 4096
+                }
+            ],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware",
+                "/sys/devices/system/cpu/cpu0/thermal_throttle",
+                "/sys/devices/system/cpu/cpu1/thermal_throttle",
+                "/sys/devices/system/cpu/cpu2/thermal_throttle",
+                "/sys/devices/system/cpu/cpu3/thermal_throttle",
+                "/sys/devices/system/cpu/cpu4/thermal_throttle",
+                "/sys/devices/system/cpu/cpu5/thermal_throttle",
+                "/sys/devices/system/cpu/cpu6/thermal_throttle",
+                "/sys/devices/system/cpu/cpu7/thermal_throttle",
+                "/sys/devices/system/cpu/cpu8/thermal_throttle",
+                "/sys/devices/system/cpu/cpu9/thermal_throttle",
+                "/sys/devices/system/cpu/cpu10/thermal_throttle",
+                "/sys/devices/system/cpu/cpu11/thermal_throttle",
+                "/sys/devices/system/cpu/cpu12/thermal_throttle",
+                "/sys/devices/system/cpu/cpu13/thermal_throttle",
+                "/sys/devices/system/cpu/cpu14/thermal_throttle",
+                "/sys/devices/system/cpu/cpu15/thermal_throttle",
+                "/sys/devices/system/cpu/cpu16/thermal_throttle",
+                "/sys/devices/system/cpu/cpu17/thermal_throttle",
+                "/sys/devices/system/cpu/cpu18/thermal_throttle",
+                "/sys/devices/system/cpu/cpu19/thermal_throttle",
+                "/sys/devices/system/cpu/cpu20/thermal_throttle",
+                "/sys/devices/system/cpu/cpu21/thermal_throttle",
+                "/sys/devices/system/cpu/cpu22/thermal_throttle",
+                "/sys/devices/system/cpu/cpu23/thermal_throttle",
+                "/sys/devices/system/cpu/cpu24/thermal_throttle",
+                "/sys/devices/system/cpu/cpu25/thermal_throttle",
+                "/sys/devices/system/cpu/cpu26/thermal_throttle",
+                "/sys/devices/system/cpu/cpu27/thermal_throttle",
+                "/sys/devices/system/cpu/cpu28/thermal_throttle",
+                "/sys/devices/system/cpu/cpu29/thermal_throttle",
+                "/sys/devices/system/cpu/cpu30/thermal_throttle",
+                "/sys/devices/system/cpu/cpu31/thermal_throttle",
+                "/sys/devices/system/cpu/cpu32/thermal_throttle",
+                "/sys/devices/system/cpu/cpu33/thermal_throttle",
+                "/sys/devices/system/cpu/cpu34/thermal_throttle",
+                "/sys/devices/system/cpu/cpu35/thermal_throttle",
+                "/sys/devices/system/cpu/cpu36/thermal_throttle",
+                "/sys/devices/system/cpu/cpu37/thermal_throttle",
+                "/sys/devices/system/cpu/cpu38/thermal_throttle",
+                "/sys/devices/system/cpu/cpu39/thermal_throttle",
+                "/sys/devices/system/cpu/cpu40/thermal_throttle",
+                "/sys/devices/system/cpu/cpu41/thermal_throttle",
+                "/sys/devices/system/cpu/cpu42/thermal_throttle",
+                "/sys/devices/system/cpu/cpu43/thermal_throttle",
+                "/sys/devices/system/cpu/cpu44/thermal_throttle",
+                "/sys/devices/system/cpu/cpu45/thermal_throttle",
+                "/sys/devices/system/cpu/cpu46/thermal_throttle",
+                "/sys/devices/system/cpu/cpu47/thermal_throttle",
+                "/sys/devices/system/cpu/cpu48/thermal_throttle",
+                "/sys/devices/system/cpu/cpu49/thermal_throttle",
+                "/sys/devices/system/cpu/cpu50/thermal_throttle",
+                "/sys/devices/system/cpu/cpu51/thermal_throttle",
+                "/sys/devices/system/cpu/cpu52/thermal_throttle",
+                "/sys/devices/system/cpu/cpu53/thermal_throttle",
+                "/sys/devices/system/cpu/cpu54/thermal_throttle",
+                "/sys/devices/system/cpu/cpu55/thermal_throttle",
+                "/sys/devices/system/cpu/cpu56/thermal_throttle",
+                "/sys/devices/system/cpu/cpu57/thermal_throttle",
+                "/sys/devices/system/cpu/cpu58/thermal_throttle",
+                "/sys/devices/system/cpu/cpu59/thermal_throttle",
+                "/sys/devices/system/cpu/cpu60/thermal_throttle",
+                "/sys/devices/system/cpu/cpu61/thermal_throttle",
+                "/sys/devices/system/cpu/cpu62/thermal_throttle",
+                "/sys/devices/system/cpu/cpu63/thermal_throttle",
+                "/sys/devices/system/cpu/cpu64/thermal_throttle",
+                "/sys/devices/system/cpu/cpu65/thermal_throttle",
+                "/sys/devices/system/cpu/cpu66/thermal_throttle",
+                "/sys/devices/system/cpu/cpu67/thermal_throttle",
+                "/sys/devices/system/cpu/cpu68/thermal_throttle",
+                "/sys/devices/system/cpu/cpu69/thermal_throttle",
+                "/sys/devices/system/cpu/cpu70/thermal_throttle",
+                "/sys/devices/system/cpu/cpu71/thermal_throttle"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ],
+            "Init": true
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [],
+        "Config": {
+            "Hostname": "32d4a1a7c519",
+            "Domainname": "",
+            "User": "1000:1000",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "ExposedPorts": {
+                "11312/tcp": {}
+            },
+            "Tty": true,
+            "OpenStdin": true,
+            "StdinOnce": false,
+            "Env": [
+                "NAV_INSTALL_PREFIX=",
+                "PYTHONNOUSERSITE=1",
+                "ROS1_IP=",
+                "ROS1_MASTER_URI=http://roscore:11312",
+                "ROS_DISTRO=noetic",
+                "ROS_HOME=/opt/ros1-slam/.ros",
+                "ROS_LOG_DIR=/opt/ros1-slam/logs",
+                "TERM=xterm-256color",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "LC_ALL=C.UTF-8",
+                "DEBIAN_FRONTEND=noninteractive",
+                "GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/worlds",
+                "GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/sim_ws/src",
+                "GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib",
+                "LIBGL_ALWAYS_SOFTWARE=1",
+                "USE_XVFB=0",
+                "WS_ROOT=/opt/ros1-slam",
+                "WS_DIR=/opt/ros1-slam/ws"
+            ],
+            "Cmd": [
+                "bash",
+                "-lc",
+                "roscore -p 11312"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "bash -lc 'export ROS_MASTER_URI=\"http://roscore:11312\"; source /opt/ros/noetic/setup.bash; rosnode list >/dev/null 2>&1'"
+                ],
+                "Interval": 10000000000,
+                "Timeout": 5000000000,
+                "StartPeriod": 15000000000,
+                "Retries": 10
+            },
+            "Image": "ros1-slam:noetic-sim",
+            "Volumes": null,
+            "WorkingDir": "/opt/ros1-slam",
+            "Entrypoint": [
+                "/usr/local/bin/entrypoint.sh"
+            ],
+            "Labels": {
+                "com.docker.compose.config-hash": "03983e2425cb869865732070f24bf7bf1a252651b474595db02eb833ee16c71d",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:32ed8b70c85d6fc0cbbbac55b734245b59cbcd6d2db2ba307f03328d554666d3",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "docker",
+                "com.docker.compose.project.config_files": "/home/jack/ysc-code/ros1-slam/docker/docker-compose.yml",
+                "com.docker.compose.project.working_dir": "/home/jack/ysc-code/ros1-slam/docker",
+                "com.docker.compose.replace": "ros1-slam-roscore",
+                "com.docker.compose.service": "roscore",
+                "com.docker.compose.version": "5.8.1"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "098566d7cf8167a230362be1a4285742b9dbd65dd42178a7070daa6da76a36a3",
+            "SandboxKey": "/var/run/docker/netns/098566d7cf81",
+            "Ports": {
+                "11312/tcp": [
+                    {
+                        "HostIp": "0.0.0.0",
+                        "HostPort": "11312"
+                    },
+                    {
+                        "HostIp": "::",
+                        "HostPort": "11312"
+                    }
+                ]
+            },
+            "Networks": {
+                "ros1-slam-net": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": [
+                        "ros1-slam-roscore",
+                        "roscore"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "b64188be825e9b38c2230dfbcbfc2faed4d50538a0c1e9e32c9e6b6108dab120",
+                    "EndpointID": "5594d4ea1e2788efff7788424ab112c3b290899a341ee91b02e904fbf6b3330a",
+                    "Gateway": "172.22.0.1",
+                    "IPAddress": "172.22.0.2",
+                    "MacAddress": "26:f8:3f:25:43:59",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "ros1-slam-roscore",
+                        "roscore",
+                        "32d4a1a7c519"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:32ed8b70c85d6fc0cbbbac55b734245b59cbcd6d2db2ba307f03328d554666d3",
+            "size": 8106,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    },
+    {
+        "Id": "596730ae0bafbec97dbe9f46cfe04f95520757ed87dd1063484b8b0e95e3f37a",
+        "Created": "2026-12-03T19:11:32.694622663Z",
+        "Path": "/opt/ros1-slam/docker/entrypoint.sh",
+        "Args": [
+            "bash",
+            "-lc",
+            "sleep infinity"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2069123,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-12-03T19:11:32.830206754Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:97aed397ce34403b10d28dbfa060725bb6552a1a2bc7cf922b06805f3845cf4e",
+        "ResolvConfPath": "/var/lib/docker/containers/596730ae0bafbec97dbe9f46cfe04f95520757ed87dd1063484b8b0e95e3f37a/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/596730ae0bafbec97dbe9f46cfe04f95520757ed87dd1063484b8b0e95e3f37a/hostname",
+        "HostsPath": "/var/lib/docker/containers/596730ae0bafbec97dbe9f46cfe04f95520757ed87dd1063484b8b0e95e3f37a/hosts",
+        "LogPath": "/var/lib/docker/containers/596730ae0bafbec97dbe9f46cfe04f95520757ed87dd1063484b8b0e95e3f37a/596730ae0bafbec97dbe9f46cfe04f95520757ed87dd1063484b8b0e95e3f37a-json.log",
+        "Name": "/ros1-slam-sim",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/home/jack/ysc-code/ros1-slam/tooling:/home/ros1-slam/tooling:rw",
+                "/home/jack/ysc-code/ros1-slam/.git:/opt/ros1-slam/.git:ro",
+                "docker_ros1_ros_home:/opt/ros1-slam/.ros:rw",
+                "/home/jack/ysc-code/ros1-slam/archive:/opt/ros1-slam/archive:ro",
+                "/home/jack/ysc-code/ros1-slam/data:/opt/ros1-slam/data:rw",
+                "/home/jack/ysc-code/ros1-slam/docker:/opt/ros1-slam/docker:rw",
+                "/home/jack/far_overlay:/opt/ros1-slam/far_overlay:rw",
+                "docker_ros1_logs:/opt/ros1-slam/logs:rw",
+                "/home/jack/ysc-code/ros1-slam/navigation:/opt/ros1-slam/navigation:ro",
+                "/home/jack/ysc-code/ros1-slam/note:/opt/ros1-slam/note:rw",
+                "/home/jack/ysc-code/ros1-slam/opt:/opt/ros1-slam/opt:rw",
+                "/home/jack/ysc-code/ros1-slam/scripts:/opt/ros1-slam/scripts:rw",
+                "/home/jack/ysc-code/ros1-slam/subprojects/console/console:/opt/ros1-slam/scripts/console:ro",
+                "/home/jack/ysc-code/ros1-slam/subprojects/simulation:/opt/ros1-slam/sim_repo:ro",
+                "/home/jack/ysc-code/ros1-slam/subprojects/simulation/ws:/opt/ros1-slam/sim_ws:rw",
+                "/home/jack/ysc-code/ros1-slam/subprojects:/opt/ros1-slam/subprojects:rw",
+                "/home/jack/ysc-code/ros1-slam/tooling:/opt/ros1-slam/tooling:rw",
+                "/home/jack/ysc-code/ros1-slam/workspaces:/opt/ros1-slam/workspaces:ro",
+                "docker_ros1_x86_sim_profiles:/opt/ros1-slam/ws/.profiles/x86_sim:rw",
+                "docker_ros1_x86_sim_build:/opt/ros1-slam/ws/build:rw",
+                "docker_ros1_x86_sim_devel:/opt/ros1-slam/ws/devel:rw",
+                "docker_ros1_x86_sim_install:/opt/ros1-slam/ws/install:rw",
+                "/home/jack/ysc-code/ros1-slam/ws/src:/opt/ros1-slam/ws/src:rw",
+                "/tmp/.X11-unix:/tmp/.X11-unix:rw"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {
+                    "max-file": "3",
+                    "max-size": "10m"
+                }
+            },
+            "NetworkMode": "ros1-slam-net",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "unless-stopped",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "no-new-privileges:true"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 2147483648,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 6442450944,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 12884901888,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [
+                {
+                    "Name": "core",
+                    "Hard": 0,
+                    "Soft": 0
+                },
+                {
+                    "Name": "nofile",
+                    "Hard": 8192,
+                    "Soft": 4096
+                }
+            ],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware",
+                "/sys/devices/system/cpu/cpu0/thermal_throttle",
+                "/sys/devices/system/cpu/cpu1/thermal_throttle",
+                "/sys/devices/system/cpu/cpu2/thermal_throttle",
+                "/sys/devices/system/cpu/cpu3/thermal_throttle",
+                "/sys/devices/system/cpu/cpu4/thermal_throttle",
+                "/sys/devices/system/cpu/cpu5/thermal_throttle",
+                "/sys/devices/system/cpu/cpu6/thermal_throttle",
+                "/sys/devices/system/cpu/cpu7/thermal_throttle",
+                "/sys/devices/system/cpu/cpu8/thermal_throttle",
+                "/sys/devices/system/cpu/cpu9/thermal_throttle",
+                "/sys/devices/system/cpu/cpu10/thermal_throttle",
+                "/sys/devices/system/cpu/cpu11/thermal_throttle",
+                "/sys/devices/system/cpu/cpu12/thermal_throttle",
+                "/sys/devices/system/cpu/cpu13/thermal_throttle",
+                "/sys/devices/system/cpu/cpu14/thermal_throttle",
+                "/sys/devices/system/cpu/cpu15/thermal_throttle",
+                "/sys/devices/system/cpu/cpu16/thermal_throttle",
+                "/sys/devices/system/cpu/cpu17/thermal_throttle",
+                "/sys/devices/system/cpu/cpu18/thermal_throttle",
+                "/sys/devices/system/cpu/cpu19/thermal_throttle",
+                "/sys/devices/system/cpu/cpu20/thermal_throttle",
+                "/sys/devices/system/cpu/cpu21/thermal_throttle",
+                "/sys/devices/system/cpu/cpu22/thermal_throttle",
+                "/sys/devices/system/cpu/cpu23/thermal_throttle",
+                "/sys/devices/system/cpu/cpu24/thermal_throttle",
+                "/sys/devices/system/cpu/cpu25/thermal_throttle",
+                "/sys/devices/system/cpu/cpu26/thermal_throttle",
+                "/sys/devices/system/cpu/cpu27/thermal_throttle",
+                "/sys/devices/system/cpu/cpu28/thermal_throttle",
+                "/sys/devices/system/cpu/cpu29/thermal_throttle",
+                "/sys/devices/system/cpu/cpu30/thermal_throttle",
+                "/sys/devices/system/cpu/cpu31/thermal_throttle",
+                "/sys/devices/system/cpu/cpu32/thermal_throttle",
+                "/sys/devices/system/cpu/cpu33/thermal_throttle",
+                "/sys/devices/system/cpu/cpu34/thermal_throttle",
+                "/sys/devices/system/cpu/cpu35/thermal_throttle",
+                "/sys/devices/system/cpu/cpu36/thermal_throttle",
+                "/sys/devices/system/cpu/cpu37/thermal_throttle",
+                "/sys/devices/system/cpu/cpu38/thermal_throttle",
+                "/sys/devices/system/cpu/cpu39/thermal_throttle",
+                "/sys/devices/system/cpu/cpu40/thermal_throttle",
+                "/sys/devices/system/cpu/cpu41/thermal_throttle",
+                "/sys/devices/system/cpu/cpu42/thermal_throttle",
+                "/sys/devices/system/cpu/cpu43/thermal_throttle",
+                "/sys/devices/system/cpu/cpu44/thermal_throttle",
+                "/sys/devices/system/cpu/cpu45/thermal_throttle",
+                "/sys/devices/system/cpu/cpu46/thermal_throttle",
+                "/sys/devices/system/cpu/cpu47/thermal_throttle",
+                "/sys/devices/system/cpu/cpu48/thermal_throttle",
+                "/sys/devices/system/cpu/cpu49/thermal_throttle",
+                "/sys/devices/system/cpu/cpu50/thermal_throttle",
+                "/sys/devices/system/cpu/cpu51/thermal_throttle",
+                "/sys/devices/system/cpu/cpu52/thermal_throttle",
+                "/sys/devices/system/cpu/cpu53/thermal_throttle",
+                "/sys/devices/system/cpu/cpu54/thermal_throttle",
+                "/sys/devices/system/cpu/cpu55/thermal_throttle",
+                "/sys/devices/system/cpu/cpu56/thermal_throttle",
+                "/sys/devices/system/cpu/cpu57/thermal_throttle",
+                "/sys/devices/system/cpu/cpu58/thermal_throttle",
+                "/sys/devices/system/cpu/cpu59/thermal_throttle",
+                "/sys/devices/system/cpu/cpu60/thermal_throttle",
+                "/sys/devices/system/cpu/cpu61/thermal_throttle",
+                "/sys/devices/system/cpu/cpu62/thermal_throttle",
+                "/sys/devices/system/cpu/cpu63/thermal_throttle",
+                "/sys/devices/system/cpu/cpu64/thermal_throttle",
+                "/sys/devices/system/cpu/cpu65/thermal_throttle",
+                "/sys/devices/system/cpu/cpu66/thermal_throttle",
+                "/sys/devices/system/cpu/cpu67/thermal_throttle",
+                "/sys/devices/system/cpu/cpu68/thermal_throttle",
+                "/sys/devices/system/cpu/cpu69/thermal_throttle",
+                "/sys/devices/system/cpu/cpu70/thermal_throttle",
+                "/sys/devices/system/cpu/cpu71/thermal_throttle"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ],
+            "Init": true
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/tmp/.X11-unix",
+                "Destination": "/tmp/.X11-unix",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/tooling",
+                "Destination": "/home/ros1-slam/tooling",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/.git",
+                "Destination": "/opt/ros1-slam/.git",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "volume",
+                "Name": "docker_ros1_ros_home",
+                "Source": "/var/lib/docker/volumes/docker_ros1_ros_home/_data",
+                "Destination": "/opt/ros1-slam/.ros",
+                "Driver": "local",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/archive",
+                "Destination": "/opt/ros1-slam/archive",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/data",
+                "Destination": "/opt/ros1-slam/data",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/docker",
+                "Destination": "/opt/ros1-slam/docker",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/far_overlay",
+                "Destination": "/opt/ros1-slam/far_overlay",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "volume",
+                "Name": "docker_ros1_logs",
+                "Source": "/var/lib/docker/volumes/docker_ros1_logs/_data",
+                "Destination": "/opt/ros1-slam/logs",
+                "Driver": "local",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/navigation",
+                "Destination": "/opt/ros1-slam/navigation",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/note",
+                "Destination": "/opt/ros1-slam/note",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/opt",
+                "Destination": "/opt/ros1-slam/opt",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/scripts",
+                "Destination": "/opt/ros1-slam/scripts",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/subprojects/simulation",
+                "Destination": "/opt/ros1-slam/sim_repo",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/subprojects/simulation/ws",
+                "Destination": "/opt/ros1-slam/sim_ws",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/subprojects",
+                "Destination": "/opt/ros1-slam/subprojects",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/tooling",
+                "Destination": "/opt/ros1-slam/tooling",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/workspaces",
+                "Destination": "/opt/ros1-slam/workspaces",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/subprojects/console/console",
+                "Destination": "/opt/ros1-slam/scripts/console",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "volume",
+                "Name": "docker_ros1_x86_sim_build",
+                "Source": "/var/lib/docker/volumes/docker_ros1_x86_sim_build/_data",
+                "Destination": "/opt/ros1-slam/ws/build",
+                "Driver": "local",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "volume",
+                "Name": "docker_ros1_x86_sim_devel",
+                "Source": "/var/lib/docker/volumes/docker_ros1_x86_sim_devel/_data",
+                "Destination": "/opt/ros1-slam/ws/devel",
+                "Driver": "local",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "volume",
+                "Name": "docker_ros1_x86_sim_install",
+                "Source": "/var/lib/docker/volumes/docker_ros1_x86_sim_install/_data",
+                "Destination": "/opt/ros1-slam/ws/install",
+                "Driver": "local",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": ""
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/jack/ysc-code/ros1-slam/ws/src",
+                "Destination": "/opt/ros1-slam/ws/src",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "volume",
+                "Name": "docker_ros1_x86_sim_profiles",
+                "Source": "/var/lib/docker/volumes/docker_ros1_x86_sim_profiles/_data",
+                "Destination": "/opt/ros1-slam/ws/.profiles/x86_sim",
+                "Driver": "local",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "596730ae0baf",
+            "Domainname": "",
+            "User": "1000:1000",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": true,
+            "OpenStdin": true,
+            "StdinOnce": false,
+            "Env": [
+                "GAZEBO_MASTER_URI=http://127.0.0.1:11345",
+                "LIBGL_ALWAYS_SOFTWARE=1",
+                "NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install",
+                "PYTHONNOUSERSITE=1",
+                "ROS1_IP=127.0.0.1",
+                "ROS1_MASTER_URI=http://127.0.0.1:11313",
+                "ROS_DISTRO=noetic",
+                "ROS_HOME=/opt/ros1-slam/.ros",
+                "ROS_LOG_DIR=/opt/ros1-slam/logs",
+                "ROS_MASTER_URI=http://127.0.0.1:11313",
+                "TERM=xterm-256color",
+                "USE_XVFB=1",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "LC_ALL=C.UTF-8",
+                "DEBIAN_FRONTEND=noninteractive",
+                "GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/worlds",
+                "GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/sim_ws/src",
+                "GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib",
+                "WS_ROOT=/opt/ros1-slam",
+                "WS_DIR=/opt/ros1-slam/ws"
+            ],
+            "Cmd": [
+                "bash",
+                "-lc",
+                "sleep infinity"
+            ],
+            "Image": "ros1-slam:noetic-sim",
+            "Volumes": null,
+            "WorkingDir": "/opt/ros1-slam",
+            "Entrypoint": [
+                "/opt/ros1-slam/docker/entrypoint.sh"
+            ],
+            "Labels": {
+                "com.docker.compose.config-hash": "0175d3c5b9b085c6cb2d0cd6aea53c1a3b808243a37c95ea3926a104da873c29",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:16ce6ae9618e86cfcacdb2cf5aa6ec084659a877356f673043bd72f33c783734",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "docker",
+                "com.docker.compose.project.config_files": "/home/jack/ysc-code/ros1-slam/docker/docker-compose.yml",
+                "com.docker.compose.project.working_dir": "/home/jack/ysc-code/ros1-slam/docker",
+                "com.docker.compose.service": "sim",
+                "com.docker.compose.version": "5.8.1"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "fb289e204589ba376648be0318b042909a83c74b39fc9881143df51e95f9200f",
+            "SandboxKey": "/var/run/docker/netns/fb289e204589",
+            "Ports": {},
+            "Networks": {
+                "ros1-slam-net": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": [
+                        "ros1-slam-sim",
+                        "sim"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "b64188be825e9b38c2230dfbcbfc2faed4d50538a0c1e9e32c9e6b6108dab120",
+                    "EndpointID": "26a4cba5666bfcb1c665e5fd054157147d81f07e9aaafb21f3d8a2a8ca253f82",
+                    "Gateway": "172.22.0.1",
+                    "IPAddress": "172.22.0.3",
+                    "MacAddress": "56:29:61:47:02:11",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "ros1-slam-sim",
+                        "sim",
+                        "596730ae0baf"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:16ce6ae9618e86cfcacdb2cf5aa6ec084659a877356f673043bd72f33c783734",
+            "size": 8106,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]

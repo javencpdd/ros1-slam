@@ -1,0 +1,21 @@
+# 重启前现场快照 2026-12-04T03:32:47+08:00
+
+## git
+649c142d708d18d593c97c8a8f68c9e8b18d8842 docs: 记录 Compose 安装态切换与常驻容器实测
+worktree_dirty=1
+
+## 镜像
+id=sha256:1337dfc0fc61dc5dde8ac65de63deda4be24842bd296bc149b452718908f9f58 created=2026-12-04T03:12:09.790364354+08:00
+
+## 容器
+ros1-slam-roscore	ros1-slam:noetic-sim	Up 20 minutes (healthy)
+ros1-slam-sim	97aed397ce34	Up 21 minutes
+
+## 安装代际
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json;d=json.load(open('/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/identity.json'));print('target',d['target'],'abi',d.get('abi'),'key',d['paths']['install'].split('/')[-3]);print('install',d['paths']['install'])
+                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/identity.json'
+sha256sum: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install.ready.json: 没有那个文件或目录

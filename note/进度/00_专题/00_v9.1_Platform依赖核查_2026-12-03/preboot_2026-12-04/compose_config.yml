@@ -1,0 +1,983 @@
+name: docker
+services:
+  rosbridge:
+    profiles:
+      - extras
+    restart: unless-stopped
+    container_name: ros1-slam-rosbridge
+    command:
+      - bash
+      - -lc
+      - source /opt/ros/noetic/setup.bash && export ROS_MASTER_URI="$${ROS1_MASTER_URI}"
+        && exec roslaunch rosbridge_server rosbridge_websocket.launch
+    environment:
+      NAV_INSTALL_PREFIX: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+      ROS_MASTER_URI: http://roscore:11312
+      ROS1_MASTER_URI: http://roscore:11312
+    image: ros1-slam:noetic-sim
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+    mem_limit: "536870912"
+    networks:
+      default: null
+      frontend: null
+    security_opt:
+      - no-new-privileges:true
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+      nofile:
+        soft: 4096
+        hard: 8192
+    user: 1000:1000
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -lc 'source /opt/ros/noetic/setup.bash; rosnode list >/dev/null 2>&1'
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 20s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 9090
+        published: "9090"
+        protocol: tcp
+  roscore:
+    restart: unless-stopped
+    container_name: ros1-slam-roscore
+    command:
+      - bash
+      - -lc
+      - roscore -p 11312
+    environment:
+      NAV_INSTALL_PREFIX: ""
+      PYTHONNOUSERSITE: "1"
+      ROS_DISTRO: noetic
+      ROS_HOME: /opt/ros1-slam/.ros
+      ROS_LOG_DIR: /opt/ros1-slam/logs
+      ROS1_IP: ""
+      ROS1_MASTER_URI: http://roscore:11312
+      TERM: xterm-256color
+    image: ros1-slam:noetic-sim
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+    mem_limit: "1073741824"
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+      nofile:
+        soft: 4096
+        hard: 8192
+    user: 1000:1000
+    working_dir: /opt/ros1-slam
+    build:
+      context: /home/jack/ysc-code/ros1-slam
+      dockerfile: docker/Dockerfile
+      args:
+        BUILD_HTTP_PROXY: ""
+        BUILD_HTTPS_PROXY: ""
+        BUILD_NO_PROXY: localhost,127.0.0.1
+        HOST_GID: "1000"
+        HOST_UID: "1000"
+        JOBS: "8"
+        PROFILE: sim
+        ROS_BASE_IMAGE: fishros2/ros
+        ROS_BASE_TAG: noetic-desktop-full
+        SLIM: "0"
+        WITH_RVIZ: "1"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -lc 'export ROS_MASTER_URI="http://roscore:11312"; source /opt/ros/noetic/setup.bash;
+          rosnode list >/dev/null 2>&1'
+      timeout: 5s
+      interval: 10s
+      retries: 10
+      start_period: 15s
+    ports:
+      - mode: ingress
+        target: 11312
+        published: "11312"
+        protocol: tcp
+    stdin_open: true
+    tty: true
+  sim:
+    profiles:
+      - sim
+    restart: unless-stopped
+    container_name: ros1-slam-sim
+    command:
+      - bash
+      - -lc
+      - sleep infinity
+    entrypoint:
+      - /opt/ros1-slam/docker/entrypoint.sh
+    environment:
+      GAZEBO_MASTER_URI: http://127.0.0.1:11345
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      NAV_INSTALL_PREFIX: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+      PYTHONNOUSERSITE: "1"
+      ROS_DISTRO: noetic
+      ROS_HOME: /opt/ros1-slam/.ros
+      ROS_LOG_DIR: /opt/ros1-slam/logs
+      ROS_MASTER_URI: http://127.0.0.1:11313
+      ROS1_IP: 127.0.0.1
+      ROS1_MASTER_URI: http://127.0.0.1:11313
+      TERM: xterm-256color
+      USE_XVFB: "1"
+    image: ros1-slam:noetic-sim
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+    mem_limit: "6442450944"
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    shm_size: "2147483648"
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+      nofile:
+        soft: 4096
+        hard: 8192
+    user: 1000:1000
+    volumes:
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/ws/src
+        target: /opt/ros1-slam/ws/src
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/navigation
+        target: /opt/ros1-slam/navigation
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/archive
+        target: /opt/ros1-slam/archive
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/scripts
+        target: /opt/ros1-slam/scripts
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/console/console
+        target: /opt/ros1-slam/scripts/console
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/docker
+        target: /opt/ros1-slam/docker
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/data
+        target: /opt/ros1-slam/data
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/opt
+        target: /opt/ros1-slam/opt
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/workspaces
+        target: /opt/ros1-slam/workspaces
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/simulation/ws
+        target: /opt/ros1-slam/sim_ws
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/simulation
+        target: /opt/ros1-slam/sim_repo
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects
+        target: /opt/ros1-slam/subprojects
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/note
+        target: /opt/ros1-slam/note
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/.git
+        target: /opt/ros1-slam/.git
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/tooling
+        target: /opt/ros1-slam/tooling
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/tooling
+        target: /home/ros1-slam/tooling
+        bind: {}
+      - type: bind
+        source: /home/jack/far_overlay
+        target: /opt/ros1-slam/far_overlay
+        bind: {}
+      - type: volume
+        source: ros1_x86_sim_build
+        target: /opt/ros1-slam/ws/build
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_devel
+        target: /opt/ros1-slam/ws/devel
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_install
+        target: /opt/ros1-slam/ws/install
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_profiles
+        target: /opt/ros1-slam/ws/.profiles/x86_sim
+        volume: {}
+      - type: volume
+        source: ros1_logs
+        target: /opt/ros1-slam/logs
+        volume: {}
+      - type: volume
+        source: ros1_ros_home
+        target: /opt/ros1-slam/.ros
+        volume: {}
+      - type: bind
+        source: /tmp/.X11-unix
+        target: /tmp/.X11-unix
+        bind: {}
+    working_dir: /opt/ros1-slam
+    build:
+      context: /home/jack/ysc-code/ros1-slam
+      dockerfile: docker/Dockerfile
+      args:
+        BUILD_HTTP_PROXY: ""
+        BUILD_HTTPS_PROXY: ""
+        BUILD_NO_PROXY: localhost,127.0.0.1
+        HOST_GID: "1000"
+        HOST_UID: "1000"
+        JOBS: "8"
+        PROFILE: sim
+        ROS_BASE_IMAGE: fishros2/ros
+        ROS_BASE_TAG: noetic-desktop-full
+        SLIM: "0"
+        WITH_RVIZ: "1"
+    stdin_open: true
+    tty: true
+  sim-viz:
+    profiles:
+      - viz
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities:
+                - gpu
+              driver: nvidia
+              count: -1
+    restart: unless-stopped
+    container_name: ros1-slam-sim-viz
+    command:
+      - bash
+      - -lc
+      - sleep infinity
+    entrypoint:
+      - /opt/ros1-slam/docker/entrypoint.sh
+    environment:
+      DISPLAY: :1
+      GAZEBO_MASTER_URI: http://127.0.0.1:11345
+      LIBGL_ALWAYS_SOFTWARE: "0"
+      NAV_INSTALL_PREFIX: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+      NVIDIA_DRIVER_CAPABILITIES: all
+      PYTHONNOUSERSITE: "1"
+      ROS_DISTRO: noetic
+      ROS_HOME: /opt/ros1-slam/.ros
+      ROS_LOG_DIR: /opt/ros1-slam/logs
+      ROS_MASTER_URI: http://127.0.0.1:11313
+      ROS1_IP: 127.0.0.1
+      ROS1_MASTER_URI: http://127.0.0.1:11313
+      TERM: xterm-256color
+      USE_XVFB: "0"
+    image: ros1-slam:noetic-sim
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+    mem_limit: "6442450944"
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    shm_size: "2147483648"
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+      nofile:
+        soft: 4096
+        hard: 8192
+    user: 1000:1000
+    volumes:
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/ws/src
+        target: /opt/ros1-slam/ws/src
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/navigation
+        target: /opt/ros1-slam/navigation
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/scripts
+        target: /opt/ros1-slam/scripts
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/console/console
+        target: /opt/ros1-slam/scripts/console
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/docker
+        target: /opt/ros1-slam/docker
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/data
+        target: /opt/ros1-slam/data
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/opt
+        target: /opt/ros1-slam/opt
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/workspaces
+        target: /opt/ros1-slam/workspaces
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/simulation/ws
+        target: /opt/ros1-slam/sim_ws
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/simulation
+        target: /opt/ros1-slam/sim_repo
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects
+        target: /opt/ros1-slam/subprojects
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/note
+        target: /opt/ros1-slam/note
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/.git
+        target: /opt/ros1-slam/.git
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/tooling
+        target: /opt/ros1-slam/tooling
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/tooling
+        target: /home/ros1-slam/tooling
+        bind: {}
+      - type: volume
+        source: ros1_x86_sim_build
+        target: /opt/ros1-slam/ws/build
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_devel
+        target: /opt/ros1-slam/ws/devel
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_install
+        target: /opt/ros1-slam/ws/install
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_profiles
+        target: /opt/ros1-slam/ws/.profiles/x86_sim
+        volume: {}
+      - type: volume
+        source: ros1_logs
+        target: /opt/ros1-slam/logs
+        volume: {}
+      - type: volume
+        source: ros1_ros_home
+        target: /opt/ros1-slam/.ros
+        volume: {}
+      - type: bind
+        source: /tmp/.X11-unix
+        target: /tmp/.X11-unix
+        bind: {}
+    working_dir: /opt/ros1-slam
+    build:
+      context: /home/jack/ysc-code/ros1-slam
+      dockerfile: docker/Dockerfile
+      args:
+        BUILD_HTTP_PROXY: ""
+        BUILD_HTTPS_PROXY: ""
+        BUILD_NO_PROXY: localhost,127.0.0.1
+        HOST_GID: "1000"
+        HOST_UID: "1000"
+        JOBS: "8"
+        PROFILE: sim
+        ROS_BASE_IMAGE: fishros2/ros
+        ROS_BASE_TAG: noetic-desktop-full
+        SLIM: "0"
+        WITH_RVIZ: "1"
+    ports:
+      - mode: ingress
+        target: 11313
+        published: "11313"
+        protocol: tcp
+      - mode: ingress
+        target: 11345
+        published: "11345"
+        protocol: tcp
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5555
+        published: "5555"
+        protocol: tcp
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 5556
+        published: "5556"
+        protocol: tcp
+    stdin_open: true
+    tty: true
+  slam:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities:
+                - gpu
+              driver: nvidia
+              count: -1
+    restart: unless-stopped
+    container_name: ros1-slam-dev
+    command:
+      - bash
+      - -lc
+      - sleep infinity
+    entrypoint:
+      - /opt/ros1-slam/docker/entrypoint.sh
+    environment:
+      NAV_INSTALL_PREFIX: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+      PYTHONNOUSERSITE: "1"
+      ROS_DISTRO: noetic
+      ROS_HOME: /opt/ros1-slam/.ros
+      ROS_LOG_DIR: /opt/ros1-slam/logs
+      ROS1_IP: ""
+      ROS1_MASTER_URI: http://roscore:11312
+      TERM: xterm-256color
+    image: ros1-slam:noetic-sim
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+    mem_limit: "1073741824"
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    shm_size: "2147483648"
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+      nofile:
+        soft: 4096
+        hard: 8192
+    user: 1000:1000
+    volumes:
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/ws/src
+        target: /opt/ros1-slam/ws/src
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/navigation
+        target: /opt/ros1-slam/navigation
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/archive
+        target: /opt/ros1-slam/archive
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/scripts
+        target: /opt/ros1-slam/scripts
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/console/console
+        target: /opt/ros1-slam/scripts/console
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/docker
+        target: /opt/ros1-slam/docker
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/data
+        target: /opt/ros1-slam/data
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/opt
+        target: /opt/ros1-slam/opt
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/workspaces
+        target: /opt/ros1-slam/workspaces
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/simulation/ws
+        target: /opt/ros1-slam/sim_ws
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/simulation
+        target: /opt/ros1-slam/sim_repo
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects
+        target: /opt/ros1-slam/subprojects
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/note
+        target: /opt/ros1-slam/note
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/.git
+        target: /opt/ros1-slam/.git
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/tooling
+        target: /opt/ros1-slam/tooling
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/tooling
+        target: /home/ros1-slam/tooling
+        bind: {}
+      - type: bind
+        source: /home/jack/far_overlay
+        target: /opt/ros1-slam/far_overlay
+        bind: {}
+      - type: volume
+        source: ros1_x86_sim_build
+        target: /opt/ros1-slam/ws/build
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_devel
+        target: /opt/ros1-slam/ws/devel
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_install
+        target: /opt/ros1-slam/ws/install
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_profiles
+        target: /opt/ros1-slam/ws/.profiles/x86_sim
+        volume: {}
+      - type: volume
+        source: ros1_logs
+        target: /opt/ros1-slam/logs
+        volume: {}
+      - type: volume
+        source: ros1_ros_home
+        target: /opt/ros1-slam/.ros
+        volume: {}
+      - type: bind
+        source: /tmp/.X11-unix
+        target: /tmp/.X11-unix
+        bind: {}
+    working_dir: /opt/ros1-slam
+    build:
+      context: /home/jack/ysc-code/ros1-slam
+      dockerfile: docker/Dockerfile
+      args:
+        BUILD_HTTP_PROXY: ""
+        BUILD_HTTPS_PROXY: ""
+        BUILD_NO_PROXY: localhost,127.0.0.1
+        HOST_GID: "1000"
+        HOST_UID: "1000"
+        JOBS: "8"
+        PROFILE: sim
+        ROS_BASE_IMAGE: fishros2/ros
+        ROS_BASE_TAG: noetic-desktop-full
+        SLIM: "0"
+        WITH_RVIZ: "1"
+    depends_on:
+      roscore:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        target: 11311
+        published: "11311"
+        protocol: tcp
+      - mode: ingress
+        target: 56301
+        published: "56301"
+        protocol: udp
+      - mode: ingress
+        target: 56401
+        published: "56401"
+        protocol: udp
+    stdin_open: true
+    tty: true
+  slam-host:
+    profiles:
+      - hostnet
+    restart: unless-stopped
+    container_name: ros1-slam-host
+    command:
+      - bash
+      - -lc
+      - sleep infinity
+    entrypoint:
+      - /opt/ros1-slam/docker/entrypoint.sh
+    environment:
+      NAV_INSTALL_PREFIX: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+      PYTHONNOUSERSITE: "1"
+      ROS_HOME: /opt/ros1-slam/.ros
+      ROS_LOG_DIR: /opt/ros1-slam/logs
+      ROS1_IP: 192.168.2.57
+      ROS1_MASTER_URI: http://roscore:11312
+    image: ros1-slam:noetic-sim
+    init: true
+    ipc: host
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+    mem_limit: "1073741824"
+    network_mode: host
+    security_opt:
+      - no-new-privileges:true
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+      nofile:
+        soft: 4096
+        hard: 8192
+    user: 1000:1000
+    volumes:
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/ws/src
+        target: /opt/ros1-slam/ws/src
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/navigation
+        target: /opt/ros1-slam/navigation
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/archive
+        target: /opt/ros1-slam/archive
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/scripts
+        target: /opt/ros1-slam/scripts
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/console/console
+        target: /opt/ros1-slam/scripts/console
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/docker
+        target: /opt/ros1-slam/docker
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/data
+        target: /opt/ros1-slam/data
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/opt
+        target: /opt/ros1-slam/opt
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/workspaces
+        target: /opt/ros1-slam/workspaces
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/simulation/ws
+        target: /opt/ros1-slam/sim_ws
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects/simulation
+        target: /opt/ros1-slam/sim_repo
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/subprojects
+        target: /opt/ros1-slam/subprojects
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/note
+        target: /opt/ros1-slam/note
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/.git
+        target: /opt/ros1-slam/.git
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/tooling
+        target: /opt/ros1-slam/tooling
+        bind: {}
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam/tooling
+        target: /home/ros1-slam/tooling
+        bind: {}
+      - type: bind
+        source: /home/jack/far_overlay
+        target: /opt/ros1-slam/far_overlay
+        bind: {}
+      - type: volume
+        source: ros1_x86_sim_build
+        target: /opt/ros1-slam/ws/build
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_devel
+        target: /opt/ros1-slam/ws/devel
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_install
+        target: /opt/ros1-slam/ws/install
+        volume: {}
+      - type: volume
+        source: ros1_x86_sim_profiles
+        target: /opt/ros1-slam/ws/.profiles/x86_sim
+        volume: {}
+      - type: volume
+        source: ros1_logs
+        target: /opt/ros1-slam/logs
+        volume: {}
+      - type: volume
+        source: ros1_ros_home
+        target: /opt/ros1-slam/.ros
+        volume: {}
+      - type: bind
+        source: /tmp/.X11-unix
+        target: /tmp/.X11-unix
+        bind: {}
+    working_dir: /opt/ros1-slam
+    build:
+      context: /home/jack/ysc-code/ros1-slam
+      dockerfile: docker/Dockerfile
+      args:
+        BUILD_HTTP_PROXY: ""
+        BUILD_HTTPS_PROXY: ""
+        BUILD_NO_PROXY: localhost,127.0.0.1
+        HOST_GID: "1000"
+        HOST_UID: "1000"
+        JOBS: "8"
+        PROFILE: sim
+        ROS_BASE_IMAGE: fishros2/ros
+        ROS_BASE_TAG: noetic-desktop-full
+        SLIM: "0"
+        WITH_RVIZ: "1"
+    stdin_open: true
+    tty: true
+  web:
+    restart: unless-stopped
+    container_name: ros1-slam-web
+    command:
+      - -u
+      - /srv/web/serve.py
+      - --port
+      - "8000"
+      - --bind
+      - 0.0.0.0
+    entrypoint:
+      - python3
+    image: ros1-slam:noetic-sim
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 10m
+    mem_limit: "536870912"
+    networks:
+      frontend: null
+    security_opt:
+      - no-new-privileges:true
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+      nofile:
+        soft: 4096
+        hard: 8192
+    user: 1000:1000
+    volumes:
+      - type: bind
+        source: /home/jack/ysc-code/ros1-slam
+        target: /srv
+        read_only: true
+        bind: {}
+    working_dir: /opt/ros1-slam
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/web/',
+          timeout=2)"
+      timeout: 5s
+      interval: 30s
+      retries: 3
+      start_period: 5s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8000
+        published: "80"
+        protocol: tcp
+networks:
+  default:
+    name: ros1-slam-net
+  frontend:
+    name: ros1-slam-front
+volumes:
+  ros1_logs:
+    name: docker_ros1_logs
+  ros1_ros_home:
+    name: docker_ros1_ros_home
+  ros1_x86_sim_build:
+    name: docker_ros1_x86_sim_build
+  ros1_x86_sim_devel:
+    name: docker_ros1_x86_sim_devel
+  ros1_x86_sim_install:
+    name: docker_ros1_x86_sim_install
+  ros1_x86_sim_profiles:
+    name: docker_ros1_x86_sim_profiles
+x-build:
+  args:
+    BUILD_HTTP_PROXY: ""
+    BUILD_HTTPS_PROXY: ""
+    BUILD_NO_PROXY: localhost,127.0.0.1
+    HOST_GID: "1000"
+    HOST_UID: "1000"
+    JOBS: "8"
+    PROFILE: sim
+    ROS_BASE_IMAGE: fishros2/ros
+    ROS_BASE_TAG: noetic-desktop-full
+    SLIM: "0"
+    WITH_RVIZ: "1"
+  context: ..
+  dockerfile: docker/Dockerfile
+x-build-sim:
+  args:
+    BUILD_HTTP_PROXY: ""
+    BUILD_HTTPS_PROXY: ""
+    BUILD_NO_PROXY: localhost,127.0.0.1
+    HOST_GID: "1000"
+    HOST_UID: "1000"
+    JOBS: "8"
+    PROFILE: sim
+    ROS_BASE_IMAGE: fishros2/ros
+    ROS_BASE_TAG: noetic-desktop-full
+    SLIM: "0"
+    WITH_RVIZ: "1"
+  context: ..
+  dockerfile: docker/Dockerfile
+x-ros-base:
+  build:
+    args:
+      BUILD_HTTP_PROXY: ""
+      BUILD_HTTPS_PROXY: ""
+      BUILD_NO_PROXY: localhost,127.0.0.1
+      HOST_GID: "1000"
+      HOST_UID: "1000"
+      JOBS: "8"
+      PROFILE: sim
+      ROS_BASE_IMAGE: fishros2/ros
+      ROS_BASE_TAG: noetic-desktop-full
+      SLIM: "0"
+      WITH_RVIZ: "1"
+    context: ..
+    dockerfile: docker/Dockerfile
+  environment:
+    NAV_INSTALL_PREFIX: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/834cf4a38185650d349ee9941de18777f4db56d10472ab1e21666b2cdbfa530a/install
+    PYTHONNOUSERSITE: "1"
+    ROS_DISTRO: noetic
+    ROS_HOME: /opt/ros1-slam/.ros
+    ROS_LOG_DIR: /opt/ros1-slam/logs
+    ROS1_IP: ""
+    ROS1_MASTER_URI: http://roscore:11312
+    TERM: xterm-256color
+  image: ros1-slam:noetic-sim
+  logging:
+    driver: json-file
+    options:
+      max-file: "3"
+      max-size: 10m
+  mem_limit: 1g
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  stdin_open: true
+  tty: true
+  ulimits:
+    core: 0
+    nofile:
+      hard: 8192
+      soft: 4096
+  volumes:
+    - ../ws/src:/opt/ros1-slam/ws/src
+    - ../navigation:/opt/ros1-slam/navigation:ro
+    - ../archive:/opt/ros1-slam/archive:ro
+    - ../scripts:/opt/ros1-slam/scripts
+    - ../subprojects/console/console:/opt/ros1-slam/scripts/console:ro
+    - ../docker:/opt/ros1-slam/docker
+    - ../data:/opt/ros1-slam/data
+    - ../opt:/opt/ros1-slam/opt
+    - ../workspaces:/opt/ros1-slam/workspaces:ro
+    - ../subprojects/simulation/ws:/opt/ros1-slam/sim_ws
+    - ../subprojects/simulation:/opt/ros1-slam/sim_repo:ro
+    - ../subprojects:/opt/ros1-slam/subprojects
+    - ../note:/opt/ros1-slam/note
+    - ../.git:/opt/ros1-slam/.git:ro
+    - ../tooling:/opt/ros1-slam/tooling
+    - ../tooling:/home/ros1-slam/tooling
+    - /home/jack/far_overlay:/opt/ros1-slam/far_overlay
+    - ros1_x86_sim_build:/opt/ros1-slam/ws/build
+    - ros1_x86_sim_devel:/opt/ros1-slam/ws/devel
+    - ros1_x86_sim_install:/opt/ros1-slam/ws/install
+    - ros1_x86_sim_profiles:/opt/ros1-slam/ws/.profiles/x86_sim
+    - ros1_logs:/opt/ros1-slam/logs
+    - ros1_ros_home:/opt/ros1-slam/.ros
+    - /tmp/.X11-unix:/tmp/.X11-unix:rw
+  working_dir: /opt/ros1-slam
