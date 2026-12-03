@@ -1,7 +1,8 @@
-# navigation/interfaces · 公共契约族（v9.1）
+# v9.1 公共接口契约
 
 > 2026-11-30 CST｜R1-01 正式落册｜设计基线 `ROS1-SLAM-v9.1-20261130`｜OPN-01 已由主理人批准（含六项补充要求）
 > 本目录是 Platform / Algorithms / Robots / Safety / Verification 之间的**公共契约**；算法内部状态、私有协议与专属宿主不在此列。
+> 可安装的 Schema、类型注册表和校验器见 [navigation/interfaces](../../navigation/interfaces/README.md)。
 > 设计追溯：[01 平台/BT](../../note/计划书v9.1/01_多组件运行平台与BT编排架构.md) · [02 算法/公共接口](../../note/计划书v9.1/02_算法组件库与公共接口架构.md) · [03 地图/视图](../../note/计划书v9.1/03_地图管理与同源异视图架构.md) · [OPN-01 裁决](../../note/进度/00_专题/00_v9.1_R1-01_公共契约裁定_2026-11-30.md)
 
 ## 1. 原则

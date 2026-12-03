@@ -1,7 +1,7 @@
 # navigation/interfaces（R1-02 最小独立契约）
 
 > 纯 JSON Schema + stdlib 校验器；**不 import ROS、不依赖平台源码路径**。
-> 契约语义见 [docs/contracts](../../../../docs/contracts/README.md)；本包是 R1-02 的最小可安装载体。
+> 契约语义见 [公共接口契约](../../docs/contracts/README.md)；本包是 R1-02 的最小可安装载体。
 
 ## 安装与自检
 
@@ -23,7 +23,7 @@ python3 -m venv /tmp/ni_venv
 | 路径 | 作用 |
 |---|---|
 | `navigation_interfaces/validator.py` | mini JSON-Schema 子集 + 跨字段语义检查（stdlib） |
-| `navigation_interfaces/schema/` | 现有 9 个 schema 的独立副本（manifest/robot/map/map_delta/task 等） |
+| `navigation_interfaces/schema/` | 公共 JSON Schema（组件清单、机器人、地图、任务、规划参考与安全等） |
 | `navigation_interfaces/type_registry.json` | 轻量类型清单：type_id/版本/schema hash/ROS type/MD5/生产者消费者（随包安装） |
 | `tests/test_standalone.py` | 无 ROS 导入、合法/非法输入、registry hash 自检 |
 
