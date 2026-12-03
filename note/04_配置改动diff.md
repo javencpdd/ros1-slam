@@ -9291,5 +9291,12 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   在组合内无局部执行组件声明消费即拒绝；兼容报告增 `reference_types`（produced/consumed/unproduced）。
   只在组合出现 v9 参考声明时启用，纯 2D 栈（`nav_msgs/Path` 旧链）零影响。`unproduced` 如实留空记录
   "契约已立、生成者未落地"的 `v9.trajectory/1`，不造空壳生成者。
+- **参考错误独立留痕**（`local_planner/ros_node.py`、`ros_node_control.py`）：`accept_reference` 的拒绝分支
+  统一走局部 `reject(code)`，同时写 `last_error` / `reference_error` / `reference_error_at`；非 JSON 分支同办；
+  接受成功清空。status 的 `reference_error` 改读专属字段，`last_error` 仅作兼容回退，并新增 `reference_error_at`。
+  起因：控制循环每帧覆写 `last_error`，参考被拒只存在一帧，现场与负控都采不到。判据/阈值/控制语义零改动。
+- **新增负控探针** `scripts/verify/r3_02_reference_negative_probe.py`：自起隔离 master 与本地执行节点，
+  持续订阅 status，逐条注入八类非法参考并比对 `reference_error`。真实线读数 8/8 命中（98 帧采样），
+  反控（期望码统一改错）RC=1 全红。
 - **未改**：`support_tol_m`、`support_assoc_tol_m`、`contact_projection_*` 全部判据与默认值；2D 后端；算法参数；
   `type_registry.json` 未加三个参考类型（新增 schema 属公共 wire 变更，待 OPN-01/03 裁决与正式 L1，本批只登记缺口）。

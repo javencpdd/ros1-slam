@@ -217,63 +217,61 @@ def accept_reference(shared, payload, channel_type, now):
     ★不做"兼容位姿"简化★：身份、地图、修订、代次、序号、时效、支撑都要对得上，
     任何一项不成立就拒绝并写明确错误码（调用方可据此诊断，而不是看到一条能跑的点）。
     真正下发仍是**一个下一个航点**——局部执行只走一段，但语义来自原生参考本身。
+
+    ★参考错误单独留痕★（R3-02）：控制循环每帧会覆写 `last_error`（无任务时写
+    `E_LOCAL_NOT_READY`），只靠它会让"某条参考被拒"这件事在 status 上闪一帧就消失，
+    现场与负控都抓不到。因此拒绝时同时写 `reference_error` / `reference_error_at`，
+    该字段只由本函数维护，规划循环不覆盖；接受成功时清空。
     """
-    if not isinstance(payload, dict):
-        shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED')
+    def reject(code):
+        shared.update(last_error=code, reference_error=code, reference_error_at=now)
         return False
+
+    if not isinstance(payload, dict):
+        return reject('E_LOCAL_REFERENCE_MALFORMED')
     type_id = payload.get('type_id')
     expected = REFERENCE_SCHEMAS.get(type_id)
     if expected is None:
-        shared.update(last_error='E_LOCAL_REFERENCE_TYPE')
-        return False
+        return reject('E_LOCAL_REFERENCE_TYPE')
     if expected != channel_type:
         # 同一份内容从错误通道进来：拒绝，不按通道降级解释。
-        shared.update(last_error='E_LOCAL_REFERENCE_CHANNEL')
-        return False
+        return reject('E_LOCAL_REFERENCE_CHANNEL')
     identity = payload.get('identity') if isinstance(payload.get('identity'), dict) else {}
     mission = int(identity.get('mission_id') or payload.get('mission_id') or 0)
     revision = int(identity.get('path_revision') or payload.get('path_revision') or 0)
     generation = int(identity.get('execution_generation')
                      or payload.get('execution_generation') or 0)
     if mission <= 0:
-        shared.update(last_error='E_LOCAL_REFERENCE_IDENTITY')
-        return False
+        return reject('E_LOCAL_REFERENCE_IDENTITY')
     current_map = shared.get('map') or {}
     wanted_map = payload.get('map_id') or identity.get('map_id')
     if wanted_map and current_map.get('map_id') and wanted_map != current_map.get('map_id'):
-        shared.update(last_error='E_LOCAL_REFERENCE_MAP')
-        return False
+        return reject('E_LOCAL_REFERENCE_MAP')
     wanted_version = payload.get('map_version') or identity.get('map_version')
     if wanted_version and shared.get('map_version'):
         if int(wanted_version) != int(shared['map_version']):
-            shared.update(last_error='E_LOCAL_REFERENCE_MAP_VERSION')
-            return False
+            return reject('E_LOCAL_REFERENCE_MAP_VERSION')
     validity = payload.get('validity') if isinstance(payload.get('validity'), dict) else {}
     valid_until = payload.get('valid_until', validity.get('valid_until'))
     if valid_until is not None:
         try:
             if float(valid_until) <= float(now):
-                shared.update(last_error='E_LOCAL_REFERENCE_EXPIRED')
-                return False
+                return reject('E_LOCAL_REFERENCE_EXPIRED')
         except (TypeError, ValueError):
-            shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED')
-            return False
+            return reject('E_LOCAL_REFERENCE_MALFORMED')
     if channel_type == 'waypoint_stream':
         seq = int(payload.get('seq') or 0)
         previous = int((shared.get('reference') or {}).get('seq') or -1)
         if seq and seq <= previous:
             # 乱序/重复的滚动航点：丢弃旧帧，绝不倒退执行。
-            shared.update(last_error='E_LOCAL_REFERENCE_SEQ')
-            return False
+            return reject('E_LOCAL_REFERENCE_SEQ')
     waypoints = payload.get('waypoints')
     if not isinstance(waypoints, list) or not waypoints:
-        shared.update(last_error='E_LOCAL_REFERENCE_EMPTY')
-        return False
+        return reject('E_LOCAL_REFERENCE_EMPTY')
     index = int(payload.get('waypoint_index')
                 or identity.get('waypoint_index') or 0)
     if index < 0 or index >= len(waypoints):
-        shared.update(last_error='E_LOCAL_REFERENCE_INDEX')
-        return False
+        return reject('E_LOCAL_REFERENCE_INDEX')
     item = waypoints[index]
     if isinstance(item, dict):
         point = _reference_pose(item.get('pose') or item.get('xyz') or item)
@@ -284,8 +282,7 @@ def accept_reference(shared, payload, channel_type, now):
         surface = (item[3] if isinstance(item, (list, tuple)) and len(item) > 3
                    and isinstance(item[3], str) else None)
     if point is None:
-        shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED')
-        return False
+        return reject('E_LOCAL_REFERENCE_MALFORMED')
     meta = {'mission_id': mission, 'path_revision': revision,
             'waypoint_index': index, 'execution_generation': generation}
     accepted = accept_goal_meta(shared, point, meta, reference_type=expected)
@@ -298,6 +295,7 @@ def accept_reference(shared, payload, channel_type, now):
         'waypoints': len(waypoints), 'seq': int(payload.get('seq') or 0),
         'valid_until': valid_until, 'map_id': wanted_map,
         'map_version': wanted_version, 'surface_id': surface}
+    shared.update(reference_error=None, reference_error_at=now)
     return True
 
 
@@ -679,14 +677,19 @@ def main():
     )
 
     def on_reference(msg, channel):
+        now = rospy.get_time()
         try:
             payload = json.loads(msg.data)
         except (TypeError, ValueError):
+            # 非 JSON 也走同一条留痕路径：这是最基础的负控，不能只有 last_error
+            # （控制循环下一帧就会把它覆盖掉，等于没记）。
             with lock:
-                shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED')
+                shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED',
+                              reference_error='E_LOCAL_REFERENCE_MALFORMED',
+                              reference_error_at=now)
             return
         with lock:
-            accept_reference(shared, payload, channel, rospy.get_time())
+            accept_reference(shared, payload, channel, now)
 
     for _channel, _topic in reference_topics:
         rospy.Subscriber(_topic, String,
