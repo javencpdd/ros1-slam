@@ -12,7 +12,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-import runtime  # noqa: E402
+from nav_platform.runtime import runtime  # noqa: E402
 import swapsequence  # noqa: E402
 
 
@@ -67,7 +67,7 @@ class AssemblySwapTests(unittest.TestCase):
 
 class HotswapGateTests(unittest.TestCase):
     def test_command_owner_with_gate_goes_through_assembly_swap(self):
-        import hotswap
+        from nav_platform.runtime import hotswap
 
         class Stub(object):
             def __init__(self):
@@ -96,7 +96,7 @@ class HotswapGateTests(unittest.TestCase):
         self.assertEqual(assembly.called[4], {'ready_timeout': 7.0})
 
     def test_malformed_record_is_refused_before_keys(self):
-        import hotswap
+        from nav_platform.runtime import hotswap
         catalog = {'components': {
             'old': {'outputs': [{'command_topic': '/cmd_vel'}]},
             'new': {'outputs': [{'command_topic': '/cmd_vel'}]},
@@ -106,7 +106,7 @@ class HotswapGateTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 'E_SWAP_RECORD')
 
     def test_command_owner_without_gate_is_refused(self):
-        import hotswap
+        from nav_platform.runtime import hotswap
         catalog = {'components': {
             'old': {'outputs': [{'command_topic': '/cmd_vel'}]},
             'new': {'outputs': [{'command_topic': '/cmd_vel'}]},

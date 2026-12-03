@@ -190,20 +190,20 @@ class AssemblyRoleBindingTests(unittest.TestCase):
                 'instances': [dict({'id': 'g'}, **instance)]}
 
     def test_role_only_instance_is_resolved(self):
-        import runtime
+        from nav_platform.runtime import runtime
         plan = runtime.resolve_roles(
             self._plan({'role': 'global_planner', 'prefer': ['v8.fw.global3d']}), self.catalog)
         self.assertEqual(plan['instances'][0]['component'], 'v8.fw.global3d')
         self.assertIn('launch', plan['instances'][0])
 
     def test_instance_with_neither_component_nor_role_is_rejected(self):
-        import runtime
+        from nav_platform.runtime import runtime
         with self.assertRaises(FrameworkError) as ctx:
             runtime.resolve_roles(self._plan({'params': {}}), self.catalog)
         self.assertEqual(ctx.exception.code, 'E_EXEC_INSTANCE')
 
     def test_robot_id_mismatch_is_refused(self):
-        import runtime
+        from nav_platform.runtime import runtime
         # test_b 目标不得选中声明 real_robot/lite3 的组件
         with self.assertRaises(FrameworkError) as ctx:
             runtime.resolve_roles(
@@ -221,7 +221,7 @@ class CommandOwnerGuardTests(unittest.TestCase):
         cls.catalog = config.load_components(MANIFESTS)
 
     def test_apply_refuses_command_owner(self):
-        import hotswap
+        from nav_platform.runtime import hotswap
         owner = next(cid for cid, component in self.catalog['components'].items()
                      if any(port.get('command_topic') for port in component.get('outputs', [])))
         record = {'schema_version': 1, 'task_id': 't', 'instance_id': 'a',
@@ -303,7 +303,7 @@ class RoleResolutionParityTests(unittest.TestCase):
         cls.catalog = config.load_components(MANIFESTS)
 
     def test_plan_context_supplies_robot_and_mode(self):
-        import runtime
+        from nav_platform.runtime import runtime
         plan = {'schema': 'assembly_plan/v2', 'name': 'ctx', 'execution_mode': 'simulation',
                 'robot_id': 'test_b', 'instances': [
                     {'id': 'adapter', 'role': 'robot_adapter',
@@ -312,7 +312,7 @@ class RoleResolutionParityTests(unittest.TestCase):
         self.assertEqual(resolved['instances'][0]['component'], 'v8.fw.robot_test_b')
 
     def test_robot_bound_component_needs_declared_robot(self):
-        import runtime
+        from nav_platform.runtime import runtime
         plan = {'schema': 'assembly_plan/v2', 'name': 'noctx',
                 'instances': [{'id': 'adapter', 'role': 'robot_adapter',
                                'prefer': ['v8.fw.robot_lite3']}]}
@@ -321,7 +321,7 @@ class RoleResolutionParityTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 'E_SELECT_ROBOT')
 
     def test_loader_and_resolver_agree(self):
-        import runtime
+        from nav_platform.runtime import runtime
         path = os.path.join(FRAMEWORK, 'fixtures', 'graphs', 'graph_global3d_topic.yaml')
         graph = config.load_graph(path, self.catalog)
         plan = {'schema': 'assembly_plan/v2', 'name': 'g',

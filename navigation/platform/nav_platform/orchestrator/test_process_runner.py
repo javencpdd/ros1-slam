@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import orchestrator as orch  # noqa: E402
-from process_runner import ProcessRunner  # noqa: E402
+from nav_platform.runtime.process_runner import ProcessRunner  # noqa: E402
 
 PY = sys.executable
 # 哑进程：打印 READY 后长眠（trap TERM 可控：hang 版忽略 TERM）

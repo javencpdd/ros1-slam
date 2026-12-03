@@ -27,11 +27,11 @@ import app_runner
 from nav_platform.assembly import config
 from nav_platform.assembly import execution
 from nav_platform.assembly import graph as graph_mod
-import hotswap
+from nav_platform.runtime import hotswap
 from nav_platform.assembly import render
-import runtime
-import selector
-import verification
+from nav_platform.runtime import runtime
+from nav_platform.runtime import selector
+from nav_platform.runtime import verification
 
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'
 GRAPHS = FRAMEWORK / 'fixtures/graphs'

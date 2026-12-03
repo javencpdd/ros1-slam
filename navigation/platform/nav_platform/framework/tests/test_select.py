@@ -19,7 +19,7 @@ sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
 from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
-import selector  # noqa: E402
+from nav_platform.runtime import selector  # noqa: E402
 
 MANIFESTS = FRAMEWORK / 'fixtures' / 'manifests'
 G2D = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_2d.yaml'

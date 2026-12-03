@@ -21,8 +21,8 @@ from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
 from nav_platform.assembly import launch as launch_mod  # noqa: E402
 from nav_platform.assembly import render  # noqa: E402
-import runtime  # noqa: E402
-import verification  # noqa: E402
+from nav_platform.runtime import runtime  # noqa: E402
+from nav_platform.runtime import verification  # noqa: E402
 
 OUT = Path('/tmp/r1010_smoke.json')
 PORT = 11483

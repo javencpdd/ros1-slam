@@ -28,7 +28,7 @@ FLAT = BASE / 'calibration/flat2d'
 sys.path.insert(0, str(FLAT))
 from geometry import box_dist
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').resolve()))
-from process_runner import process_group_members
+from nav_platform.runtime.process_runner import process_group_members
 
 
 class Processes:
@@ -211,7 +211,7 @@ def main():
         from nav_platform.assembly import config as fw_config
         from nav_platform.assembly import graph as fw_graph
         from nav_platform.assembly import render as fw_render
-        import runtime as fw_runtime
+        from nav_platform.runtime import runtime as fw_runtime
         catalog = fw_config.load_components(BASE / 'framework/fixtures/manifests')
         source_graph = fw_config.load_graph(args.graph)
         source_plan = fw_render.render_plan(source_graph, catalog, fw_graph.check(source_graph, catalog))
@@ -277,7 +277,7 @@ def main():
                     from nav_platform.assembly import graph as fw_graph
                     from nav_platform.assembly import launch as fw_launch
                     from nav_platform.assembly import render as fw_render
-                    import runtime as fw_runtime
+                    from nav_platform.runtime import runtime as fw_runtime
                     raw, source_sha = fw_config.load_yaml(args.graph)
                     for inst in raw['instances']:
                         if inst['id'] == 'nav':

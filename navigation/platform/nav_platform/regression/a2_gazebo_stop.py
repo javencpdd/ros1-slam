@@ -20,7 +20,7 @@ import time
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').resolve()))
 import orchestrator as orch  # noqa: E402
-from process_runner import ProcessRunner  # noqa: E402
+from nav_platform.runtime.process_runner import ProcessRunner  # noqa: E402
 from a5_gazebo_runtime import sensed_box  # noqa: E402
 
 

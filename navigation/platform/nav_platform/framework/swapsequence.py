@@ -61,7 +61,7 @@ def guarded_swap(assembly, catalog, record, new_plan, gate, ready_timeout=10.0,
     代次在"旧装配退净"之后才增，且在回滚时**不回退**：代次是"发生过一次换选"的事实，
     回退会让旧代次的许可重新变得有效。这一点写在 `record['postconditions']['generation_policy']`。
     """
-    from runtime import Assembly
+    from nav_platform.runtime.runtime import Assembly
 
     steps = []
 

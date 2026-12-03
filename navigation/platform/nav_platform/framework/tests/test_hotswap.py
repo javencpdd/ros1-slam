@@ -17,9 +17,9 @@ FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
-import hotswap  # noqa: E402
+from nav_platform.runtime import hotswap  # noqa: E402
 from nav_platform.assembly import render  # noqa: E402
-import runtime  # noqa: E402
+from nav_platform.runtime import runtime  # noqa: E402
 
 MANIFESTS = FRAMEWORK / 'fixtures' / 'manifests'
 G2D = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_2d_sim.yaml'

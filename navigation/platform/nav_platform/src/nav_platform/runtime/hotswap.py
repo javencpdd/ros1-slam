@@ -118,7 +118,7 @@ def apply(assembly, catalog, record, new_plan, ready_timeout=10.0, allow_unguard
     旧任务可能在新组件上复活。此类替换必须走 `swapsequence.guarded_swap`
     （撤许可 → 停稳 → 退净 → 新代次 → 重新申请）。默认对命令所有者直接拒绝。
     """
-    from runtime import Assembly
+    from nav_platform.runtime.runtime import Assembly
 
     # ★先验记录再读字段★：残缺 record 必须得到 E_SWAP_RECORD，不能是 KeyError。
     record = validate_record(record)
@@ -167,7 +167,7 @@ def apply_overlap(assembly, catalog, record, new_plan, ready_timeout=10.0,
     the runner's ready marker is used.
     """
     import orchestrator as orch
-    from process_runner import ProcessRunner
+    from nav_platform.runtime.process_runner import ProcessRunner
 
     # 重叠换选自己已有更具体的拒绝（`E_SWAP_OVERLAP`），这里不抢先报通用码。
     _check_apply(assembly, catalog, record, new_plan)
@@ -258,7 +258,7 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
     task object stays RUNNING and carries the opaque state record.
     """
     import orchestrator as orch
-    from process_runner import ProcessRunner
+    from nav_platform.runtime.process_runner import ProcessRunner
 
     # 单实例/重叠换选同样不许绕过撤权：命令所有者必须走 guarded_swap。
     validate_record(record)

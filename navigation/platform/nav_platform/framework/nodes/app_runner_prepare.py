@@ -14,11 +14,12 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'orchestrator').resolve()))  # 迁移期：编排器尚未迁入正式包
 from nav_platform.assembly import app_config  # noqa: E402
 from nav_platform.assembly import config  # noqa: E402
 from nav_platform.assembly import graph as graph_mod  # noqa: E402
 from nav_platform.assembly import render  # noqa: E402
-import runtime  # noqa: E402
+from nav_platform.runtime import runtime  # noqa: E402
 from nav_platform.assembly import execution  # noqa: E402
 import mission  # noqa: E402
 from nav_platform.assembly import safety  # noqa: E402
