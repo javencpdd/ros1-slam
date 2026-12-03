@@ -20,6 +20,7 @@ catkin_install_python(PROGRAMS
   scripts/run_topic_node.py
   scripts/run_local_ros_node.py
   scripts/run_cmd3d_mux.py
+  scripts/run_global_far.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 
 install(PROGRAMS planner/topic_node.py
@@ -32,9 +33,14 @@ install(PROGRAMS local_planner/ros_node.py
 # 模块闭包（2026-12-04）：入口文件需要同目录的兄弟模块（support_planner、local_native…），
 # 只装入口会在安装态 ModuleNotFoundError。把两个实现目录整片装到 lib/<pkg>/<sub>，
 # 与入口同层，shim 按自身位置即可找到；不装 tests，避免把测试件带进运行面。
-install(DIRECTORY planner local_planner
+install(DIRECTORY planner local_planner representation
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
   PATTERN "__pycache__" EXCLUDE
   PATTERN "tests" EXCLUDE
   PATTERN "test_*.py" EXCLUDE
   PATTERN "*.pyc" EXCLUDE)
+
+# FAR 专属 launch 归属本组件（2026-12-04）：平台不再持有算法专属装配资源。
+install(DIRECTORY launch
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+  PATTERN "__pycache__" EXCLUDE)

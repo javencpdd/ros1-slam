@@ -2,7 +2,7 @@
 <package format="2">
   <name>nav_platform</name>
   <version>0.1.0</version>
-  <description>v8 公共平台与 ROS 包装；仿真运行入口由 v8_simulation 提供，仓内定标/回归夹具仅供测试。</description>
+  <description>v9.1 公共平台与 ROS 包装；算法实现由组件 Manifest 显式选择，平台不声明具体算法包依赖。</description>
   <maintainer email="dev@example.com">ros1-slam</maintainer>
   <license>Proprietary</license>
 
@@ -23,8 +23,6 @@
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>v8_msgs</exec_depend>
-  <exec_depend>v8_algorithm</exec_depend>
-  <exec_depend>v8_grid</exec_depend>
   <test_depend>gazebo_msgs</test_depend>
   <test_depend>gazebo_ros</test_depend>
   <test_depend>lite3_gazebo_sim</test_depend>
