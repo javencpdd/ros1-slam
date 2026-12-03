@@ -9,6 +9,7 @@ truth is used only for the post-recovery XY gate and to report the candidate's
 distance from truth.  The certified slice is the static-loss case; `--move`
 is exploratory because a nearest-prior candidate may stay at the prior.
 """
+from nav_platform import resources
 import argparse
 import json
 import math
@@ -33,7 +34,7 @@ if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.adapters.candidate_consensus import CandidateConsensus  # noqa: E402
 
-SIM = Path(__file__).resolve().parents[5] / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
+SIM = resources.repo_root() / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
 PCD = '/opt/ros1-slam/data/maps/m1_world_synth_v1.pcd'
 BBS_RESOLUTIONS = ((0.5, 'res05'), (0.2, 'res02'), (0.1, 'res01'))
 PORT, GAZEBO_PORT = 11950, 11951

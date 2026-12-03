@@ -6,12 +6,13 @@
 
 本测试不跑 ROS：只要 type 带 `/` 就判失败，因为那种写法在 roslaunch 下必然找不到。
 """
+from nav_platform import resources
 import json
 import sys
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[5]
+REPO = resources.repo_root()
 V8P = REPO / 'navigation/platform/nav_platform'
 FRAMEWORK = V8P / 'framework'
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'

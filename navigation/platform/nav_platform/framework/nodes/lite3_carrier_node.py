@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validated map/base pose and localization health; never a command publisher."""
+from nav_platform import resources
 import copy
 import json
 import math
@@ -19,7 +20,7 @@ from nav_platform.runtime.localization_health import HealthConfig, evaluate as h
 try:
     from pose_safety import PoseError, PoseFreshness, finite_vector, normalized_quaternion
 except ModuleNotFoundError:  # 源码树未安装公共包时按仓根定位
-    sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/pose_safety'))
+    sys.path.insert(0, str(resources.repo_root() / 'navigation/algorithms/common/pose_safety'))
     from pose_safety import PoseError, PoseFreshness, finite_vector, normalized_quaternion
 
 

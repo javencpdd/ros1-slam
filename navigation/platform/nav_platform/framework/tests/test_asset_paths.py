@@ -7,11 +7,12 @@ F2 背景：graph 里 `tree_file: ws/src/.../nav_bt/trees/x.xml` 是**仓库相�
 F3 背景：app 夹具引用的 `ws/src/95_simulation/...` 在分仓后已不存在，实际资产在
 `subprojects/simulation/ws/src/...`；引用失效会让 app_runner 直接 `E_EXEC_BACKEND`。
 """
+from nav_platform import resources
 import sys
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[5]
+REPO = resources.repo_root()
 V8P = REPO / 'navigation/platform/nav_platform'
 FRAMEWORK = V8P / 'framework'
 APPS = FRAMEWORK / 'fixtures' / 'apps'

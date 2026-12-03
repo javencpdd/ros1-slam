@@ -4,12 +4,13 @@
 而 `topic_node.replan()` 在 `start is None` 时只发 `E_PLAN_NOT_READY`，不会自己找起点。
 探针因此必须先发起点，否则整条链停在地图之后。
 """
+from nav_platform import resources
 import json
 import sys
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[5]
+REPO = resources.repo_root()
 V8P = REPO / 'navigation/platform/nav_platform'
 FRAMEWORK = V8P / 'framework'
 PROBE = REPO / 'scripts/verify/p2_runtime_probe.py'

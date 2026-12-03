@@ -8,6 +8,7 @@ sim-origin equivalence explicitly. This is an offline mapper, not an online
 perception node: the operator maps with keyboard teleop, stops the SLAM node to
 flush the PCD, then runs this script and starts app_runner.
 """
+from nav_platform import resources
 import argparse
 import hashlib
 import math
@@ -31,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 ROOT = paths.repo_root(__file__)
 PLATFORM = ROOT / 'navigation/platform/nav_platform'
-sys.path.insert(0, str((Path(__file__).resolve().parents[5] / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
+sys.path.insert(0, str((resources.repo_root() / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
 sys.path.insert(0, str(PLATFORM / 'regression'))
 import gazebo3d_mapping as g3d  # noqa: E402
 import support_map as rep  # noqa: E402

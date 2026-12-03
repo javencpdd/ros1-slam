@@ -3,6 +3,7 @@
 不 import ROS：状态分类与 payload 构造必须能脱离运行时验证，
 这样"定位异常撤权"的证据链不依赖仿真是否起得来。
 """
+from nav_platform import resources
 import os
 import sys
 import time
@@ -220,7 +221,7 @@ class SchemaCrossCheckTest(unittest.TestCase):
     def test_reason_enum_matches_schema(self):
         """契约常量与 schema enum 不得漂移：新增原因码必须两边一起改。"""
         import json
-        path = Path(__file__).resolve().parents[5] / 'navigation/interfaces/navigation_interfaces/schema/localization_status.v1.json'
+        path = resources.repo_root() / 'navigation/interfaces/navigation_interfaces/schema/localization_status.v1.json'
         if not os.path.exists(path):
             self.skipTest('schema not found')
         with open(path, encoding='utf-8') as stream:

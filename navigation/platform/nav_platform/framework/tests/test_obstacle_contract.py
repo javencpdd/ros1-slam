@@ -3,11 +3,12 @@
 2026-11-24 实测：薄墙在 3 位小数舍入后某一轴厚度为 0，local 的 `_obstacles()`
 整帧抛 `E_LOCAL_INPUT`，表现为 `E_LOCAL_OBSTACLES_STALE` + 永久零速。
 """
+from nav_platform import resources
 import sys
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[5]
+REPO = resources.repo_root()
 FRAMEWORK = REPO / 'navigation/platform/nav_platform/framework'
 sys.path.insert(0, str(FRAMEWORK / 'nodes'))
 

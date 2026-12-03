@@ -10,6 +10,7 @@
 - include 实例不生成 remap，两侧参数不同名 ⇒ 目标无人消费；
 - 节点改了参数，而 remap 的 from 取的是 manifest 默认名 ⇒ remap 空转、连线静默断。
 """
+from nav_platform import resources
 import json
 import sys
 import unittest
@@ -17,7 +18,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-REPO = Path(__file__).resolve().parents[5]
+REPO = resources.repo_root()
 V8P = REPO / 'navigation/platform/nav_platform'
 FRAMEWORK = V8P / 'framework'
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'

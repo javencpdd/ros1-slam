@@ -1,4 +1,5 @@
 """A/B/C/E pure-layer tests: app config, registry, surface resolution, markers."""
+from nav_platform import resources
 import sys as _sys
 from pathlib import Path as _Path
 
@@ -14,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parents[5] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
+sys.path.insert(0, str((resources.repo_root() / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
 _PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 源码树直跑；安装态由 dist-packages 提供
 if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))

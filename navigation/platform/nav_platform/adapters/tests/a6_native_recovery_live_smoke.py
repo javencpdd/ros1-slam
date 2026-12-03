@@ -13,6 +13,7 @@ instances + CandidateConsensus) and the backend switch adapter: on the A6 node's
 nodelet through the native `/initialpose` topic.  It does not call the hdl
 `/relocalize` service; that single-candidate service is covered by R1078.
 """
+from nav_platform import resources
 import argparse
 import json
 import math
@@ -37,7 +38,7 @@ if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
 from nav_platform.adapters.candidate_consensus import CandidateConsensus  # noqa: E402
 from hdl_global_consensus_smoke import RESOLUTIONS, read_pcd  # noqa: E402
 
-SIM = Path(__file__).resolve().parents[5] / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
+SIM = resources.repo_root() / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
 TRACK_LAUNCH = Path('/opt/ros1-slam/ws/src/20_localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch')
 PCD = '/opt/ros1-slam/data/maps/m1_world_synth_v1.pcd'
 PORT, GAZEBO_PORT = 11670, 11671

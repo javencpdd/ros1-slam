@@ -13,6 +13,7 @@
 
 有不一致时退出码 1；只读，不写任何文件。
 """
+from nav_platform import resources
 import argparse
 import hashlib
 import json
@@ -92,7 +93,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--registry', default='data/maps/registry.json')
     parser.add_argument('--root',
-                        default=str(Path(__file__).resolve().parents[5]))
+                        default=str(resources.repo_root()))
     parser.add_argument('--out', default='')
     args = parser.parse_args()
     report = audit(args.registry, args.root)
