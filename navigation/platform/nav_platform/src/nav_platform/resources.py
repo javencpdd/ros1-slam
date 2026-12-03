@@ -9,14 +9,22 @@ from pathlib import Path
 
 
 def package_root():
+    """返回包根：安装态用 rospkg 结果，源码树用本文件上跳两级。
+
+    只吞「没有 rospkg」和「rospkg 找不到包」这两种预期情况；其它异常照常抛出，
+    免得把配置错误伪装成"路径可用"。
+    """
     try:
         import rospkg
-
-        path = rospkg.RosPack().get_path("nav_platform")
+    except ImportError:
+        rospkg = None
+    if rospkg is not None:
+        try:
+            path = rospkg.RosPack().get_path("nav_platform")
+        except Exception:
+            path = None
         if path:
             return Path(path)
-    except Exception:
-        pass
     return Path(__file__).resolve().parents[2]
 
 

@@ -28,7 +28,9 @@ catkin_package()
 install(DIRECTORY src/nav_platform
         DESTINATION ${CATKIN_GLOBAL_PYTHON_DESTINATION}
         PATTERN "__pycache__" EXCLUDE
-        PATTERN "*.pyc" EXCLUDE)
+        PATTERN "*.pyc" EXCLUDE
+        PATTERN "test_*.py" EXCLUDE
+        PATTERN "tests" EXCLUDE)
 
 set(V8P_RUNTIME_DIRS
   framework

@@ -1,0 +1,39 @@
+{
+  "install_prefix": "/opt/inst",
+  "package_path": "/opt/inst/share/nav_platform",
+  "resolved_under_install": true,
+  "module_file": "/opt/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py",
+  "module_under_install": false,
+  "sys_path_repo_entries": [
+    "/opt/ros1-slam/navigation/platform/nav_platform/contracts",
+    "/opt/ros1-slam/navigation/platform/nav_platform/src"
+  ],
+  "legacy_source_present": false,
+  "repo_source_visible": true,
+  "positive": {
+    "rc": 0,
+    "ok": true,
+    "digest": "1e4f2f9a89262f33ddf7454ff13e1faee7cbe1161fd98d9d747196684a34f53d",
+    "launch_bytes": 8205,
+    "node_count": 10,
+    "include_count": 0,
+    "stderr": ""
+  },
+  "duplicate_writer": {
+    "rc": 5,
+    "reason": "E_GRAPH_COMMAND"
+  },
+  "unknown_component": {
+    "rc": 5,
+    "reason": "E_GRAPH_COMPONENT"
+  },
+  "checks": {
+    "A_install_resolution": false,
+    "B_render_ok": true,
+    "C_duplicate_writer_rejected": true,
+    "D_unknown_component_rejected": true,
+    "E_injections_effective": true,
+    "F_no_repo_path_leak": false
+  },
+  "ok": false
+}

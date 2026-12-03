@@ -1,7 +1,7 @@
 """兼容薄转发：契约真身已迁至 navigation/interfaces（R1-02）。
 
 保留原 validate.py 的 API 与 CLI；旧调用方零改动。
-优先使用已安装的 navigation-interfaces；源码树未安装时回退到仓库内包路径。
+只消费已安装的 navigation-interfaces；没装就 ImportError，不搜索仓库源码。
 """
 import sys
 from pathlib import Path

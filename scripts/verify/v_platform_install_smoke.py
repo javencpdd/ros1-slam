@@ -26,6 +26,9 @@ import sys
 from pathlib import Path
 
 
+EXPECTED_NODES = 10  # graph_3d_lite3_bt 的节点数；改图必须同步改这里，否则 B 判据会红
+
+
 def run(cmd, cwd=None, env=None):
     proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
     return proc.returncode, proc.stdout, proc.stderr
@@ -140,8 +143,9 @@ def main(argv=None):
     # E 判据
     checks = {
         "A_install_resolution": record["resolved_under_install"] and record["module_under_install"],
+        # B：不只是「有节点」，而是节点集合与数量都对（防渲染退化成空壳还判绿）
         "B_render_ok": rc == 0 and record["positive"]["ok"]
-                       and record["positive"]["node_count"] > 0
+                       and record["positive"]["node_count"] == EXPECTED_NODES
                        and record["positive"]["launch_bytes"] > 0,
         "C_duplicate_writer_rejected": rc_dup == 5
                                        and body_dup.get("reason") == "E_GRAPH_COMMAND",
