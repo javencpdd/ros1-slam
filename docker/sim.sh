@@ -22,10 +22,8 @@ STAGE="${2:-}"
 
 # ---- 0. 环境 ----
 # shellcheck disable=SC1091
-source /opt/ros/noetic/setup.bash
-# shellcheck disable=SC1091
-[ -f "$WS/ws/devel/setup.bash" ] && source "$WS/ws/devel/setup.bash"
-[ -f "$WS/sim_ws/devel/setup.bash" ] && source "$WS/sim_ws/devel/setup.bash"
+source /opt/ros1-slam/docker/runtime_env.sh
+ros1_runtime_env || { echo "[sim.sh] 运行环境加载失败（安装前缀无效？）" >&2; exit 1; }
 
 # ★ 2026-11-16 修（顺序有讲究，别把 ws 放回第一位）：
 #   11-14 物理分仓后，sim 的插件编在 sim_ws/devel/lib，而 ws/devel/lib 里还留着一份
@@ -34,9 +32,7 @@ source /opt/ros/noetic/setup.bash
 #   已不存在）⇒ 插件 Load() 里读 CSV 失败后直接 return，话题照 advertise 但零数据。
 #   实测＝旧件优先时 /livox/lidar 无消息，sim_ws 优先时 10.05Hz。
 #   ⇒ sim_ws 必须排在前面，否则 m1 系列世界的仿真雷达是空转的。
-export GAZEBO_PLUGIN_PATH=$WS/sim_ws/devel/lib:$WS/ws/devel/lib:/opt/ros/noetic/lib
-export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:$WS/sim_ws/src:$SIM_PKG/worlds
-export GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:$WS/sim_ws/src
+# Gazebo 插件/模型/资源路径由 ros1_runtime_env 按模式设置（安装模式指安装树）
 export LIBGL_ALWAYS_SOFTWARE=1
 
 # Xvfb 兜底（2026-11-25 改为**存活检测**，不再只看 DISPLAY 是否为空）

@@ -25,16 +25,12 @@ WS=/opt/ros1-slam
 MODE="${1:-check}"
 
 # shellcheck disable=SC1091
-source /opt/ros/noetic/setup.bash
-# shellcheck disable=SC1091
-[ -f "$WS/ws/devel/setup.bash" ] && source "$WS/ws/devel/setup.bash"
-[ -f "$WS/sim_ws/devel/setup.bash" ] && source "$WS/sim_ws/devel/setup.bash"
+source /opt/ros1-slam/docker/runtime_env.sh
+ros1_runtime_env || { echo "[viz.sh] 运行环境加载失败（安装前缀无效？）" >&2; exit 1; }
 
 # ★ 2026-11-16 修：同 sim.sh 同一枚缺陷（旧 .so 里烧死的 __FILE__ 路径导致 CSV 读不到、
 #   雷达静默零数据）。sim_ws 的插件必须排在 ws 前面。见 sim.sh 处那段长注释。
-export GAZEBO_PLUGIN_PATH=$WS/sim_ws/devel/lib:$WS/ws/devel/lib:/opt/ros/noetic/lib
-export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:$WS/sim_ws/src:$WS/sim_ws/src/lite3_gazebo_sim/worlds
-export GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:$WS/sim_ws/src
+# Gazebo 路径由 ros1_runtime_env 按模式设置（与 sim.sh 同一入口）
 # 仿真域口径与 m2_smoke.sh 保持一致
 export ROS_MASTER_URI="${OBSERVE_URI:-${ROS_MASTER_URI:-http://127.0.0.1:11313}}"
 export GAZEBO_MASTER_URI="${OBSERVE_GAZEBO_URI:-${GAZEBO_MASTER_URI:-http://127.0.0.1:11345}}"
