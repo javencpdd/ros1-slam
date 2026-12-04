@@ -1,0 +1,48 @@
+{
+ "graph": "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_est.yaml",
+ "plan_schema": "assembly_plan/v2",
+ "plan_digest": "7148b12f07102e70f21405d68954e066a9baa8b339f31056a4071952d7452743",
+ "instances": 13,
+ "command_writers": {
+  "/cmd_vel": "safety",
+  "/v8/local/cmd_vel_3d": "local",
+  "/v8/mux/cmd_vel_arb": "mux3d"
+ },
+ "safety_chain": [
+  {
+   "id": "keeper",
+   "component": "v8.fw.permit_keeper",
+   "namespace": "/v8/permit_keeper"
+  },
+  {
+   "id": "mux3d",
+   "component": "v8.fw.cmd3d_mux",
+   "namespace": "/v8/3d/mux"
+  },
+  {
+   "id": "candidate",
+   "component": "v8.fw.safety_candidate_adapter",
+   "namespace": "/v8/safety_adapter"
+  },
+  {
+   "id": "safety",
+   "component": "v8.fw.safety_core",
+   "namespace": "/v8/safety_core"
+  }
+ ],
+ "safety_verdict": {
+  "ok": true,
+  "command_owner": "safety",
+  "advice": [
+   {
+    "endpoint": "local.cmd",
+    "topic": "/v8/local/cmd_vel_3d"
+   },
+   {
+    "endpoint": "mux3d.cmd",
+    "topic": "/v8/mux/cmd_vel_arb"
+   }
+  ],
+  "validator": "absent"
+ }
+}
