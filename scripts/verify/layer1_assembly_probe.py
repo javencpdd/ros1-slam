@@ -1,140 +1,252 @@
 #!/usr/bin/env python3
-"""第一层装配探针：跑一次 nist_sensor_3d，并把运行中的可观测量落盘。
+"""Measure first-layer assembly on a verified installation in a private ROS domain."""
 
-为什么要有它：app_runner 的结果 JSON 只给 checks，节点自己的订阅/发布、定位标志、
-TF、轨迹频率这些"为什么没到"的证据都在运行的几十秒里，跑完就没了。这个探针在正跑的时候
-抓一轮，写进 evidence 目录，避免每次靠手工 rostopic 猜。
-"""
 import argparse
+import hashlib
+import http.client
 import json
+import math
 import os
+from pathlib import Path
+import signal
+import socket
 import subprocess
 import sys
+import tempfile
 import time
-from pathlib import Path
-
-DEFAULT_APP = ('navigation/platform/nav_platform/framework/fixtures/apps/'
-               'nist_sensor_3d.yaml')
+import xmlrpc.client
+from xml.parsers.expat import ExpatError
 
 
-def detect_master_port(default=11537):
-    """app_runner 自己起的 master 端口从他自己的进程表读，别假设还是默认值。"""
+FIXTURES = Path("navigation/platform/nav_platform/framework/fixtures/apps")
+ASSEMBLY_CHECKS = (
+    "assembly_ready", "map_configured", "global_path", "local_arrived",
+    "carrier_at_local_goal", "markers_published",
+)
+SESSION_ENV = "NAV_LAYER1_PROBE_SESSION"
+CLEANUP_TIMEOUT_S = 85
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def resolve_install(repo, app_arg):
+    prefix_value = os.environ.get("NAV_INSTALL_PREFIX")
+    if not prefix_value:
+        raise ValueError("NAV_INSTALL_PREFIX is required")
+    prefix = Path(prefix_value)
+    verifier = repo / "docker/verify_install.py"
+    subprocess.run([sys.executable, str(verifier), str(prefix)], check=True)
+    if os.environ.get("CMAKE_PREFIX_PATH", "").split(os.pathsep)[0] != str(prefix):
+        raise ValueError("source the selected installation before running the probe")
+    package = prefix / "share/nav_platform"
+    package_lookup = subprocess.run(
+        ["rospack", "find", "nav_platform"], capture_output=True, text=True, check=True,
+    )
+    if Path(package_lookup.stdout.strip()).resolve() != package:
+        raise ValueError("nav_platform resolves outside the selected installation")
+    runner = package / "framework/nodes/app_runner.py"
+    app_arg = Path(app_arg)
+    if app_arg.parent not in (Path("."), FIXTURES):
+        raise ValueError("select an installed app by fixture name")
+    app = package / "framework/fixtures/apps" / app_arg.name
+    for path in (runner, app):
+        if path != path.resolve() or not path.is_file():
+            raise ValueError("missing or noncanonical installed input: %s" % path)
+    profile = prefix.parent
+    identity = json.loads((profile / "identity.json").read_text())
+    return runner, app, {
+        "prefix": str(prefix),
+        "build_key": identity["generation"]["build_key"],
+        "identity_sha256": digest(profile / "identity.json"),
+        "ready_sha256": digest(profile / "install.ready.json"),
+        "runner_sha256": digest(runner),
+        "app_sha256": digest(app),
+    }
+
+
+def listening(port):
+    with socket.socket() as client:
+        client.settimeout(.25)
+        return client.connect_ex(("127.0.0.1", port)) == 0
+
+
+def has_session(process, token):
     try:
-        out = subprocess.run(['pgrep', '-af', 'rosmaster --core -p'],
-                             capture_output=True, text=True, timeout=5).stdout
-    except (OSError, subprocess.SubprocessError):
-        return default
-    for line in out.splitlines():
-        parts = line.split('-p')
-        if len(parts) > 1:
-            digits = parts[1].strip().split()[0]
-            if digits.isdigit():
-                return int(digits)
-    return default
+        return (SESSION_ENV + "=" + token).encode() in (process / "environ").read_bytes().split(b"\0")
+    except OSError:
+        return False
 
 
-def run(cmd, master, timeout=8):
-    env = dict(os.environ, ROS_MASTER_URI=master)
+def session_pids(token):
+    return sorted(
+        int(path.name) for path in Path("/proc").iterdir()
+        if path.name.isdecimal() and has_session(path, token)
+    )
+
+
+def master_call(port, method):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=.5)
     try:
-        out = subprocess.run(cmd, shell=True, capture_output=True, text=True,
-                             timeout=timeout, env=env)
-        return (out.stdout or '').strip()
-    except subprocess.TimeoutExpired:
-        return '<timeout>'
+        data = xmlrpc.client.dumps(("/layer1_probe",), methodname=method)
+        conn.request("POST", "/RPC2", data, {"Content-Type": "text/xml"})
+        response = conn.getresponse()
+        if response.status != 200:
+            return None
+        reply, _ = xmlrpc.client.loads(response.read())
+        code, _, value = reply[0]
+        return value if code == 1 else None
+    except (OSError, ValueError, http.client.HTTPException, xmlrpc.client.Error, ExpatError):
+        return None
+    finally:
+        conn.close()
+
+
+def arrival(result):
+    # An observed pose in the task's position tolerance is one part of task
+    # acceptance. The assembly runner does not certify yaw, stop or task state.
+    goal = result.get("task_resolved", {}).get("goal") or {}
+    tolerance = (goal.get("tolerance") or {}).get("position_m")
+    pose, target = result.get("carrier_final"), goal.get("xyz")
+    distance = math.dist(pose, target) if pose is not None and target is not None else None
+    within = distance <= tolerance if distance is not None and tolerance is not None else None
+    return {
+        "local_arrived": result.get("checks", {}).get("local_arrived"),
+        "local_goal_xy_distance_m": result.get("carrier_distance_to_local_goal_m"),
+        "task_goal_distance_m": distance,
+        "task_position_tolerance_m": tolerance,
+        "task_position_within_tolerance": within,
+        "formal_task_acceptance": "not_evaluated",
+    }
+
+
+def observe_run(args, directory, payload, interrupted):
+    repo = Path(args.repo).resolve()
+    runner, app, payload["installation"] = resolve_install(repo, args.app)
+    token = directory.name
+    ports = (args.port, args.port + 1)
+    payload.update(runner_path=str(runner), app_path=str(app),
+                   ros_master="http://127.0.0.1:%d" % ports[0],
+                   gazebo_master="http://127.0.0.1:%d" % ports[1])
+    if any(listening(port) for port in ports):
+        raise ValueError("requested ROS/Gazebo domain is already in use")
+    result_file = directory / "runner.json"
+    log = directory / "runner.log"
+    trace = directory / "trace.json"
+    command = [
+        sys.executable, str(runner), "--app", str(app), "--execute",
+        "--port", str(args.port), "--timeout-s", str(args.timeout),
+        "--out", str(result_file), "--trace-out", str(trace),
+    ]
+    env = dict(os.environ, ROS1_SLAM_ROOT=str(repo), **{SESSION_ENV: token})
+    env.setdefault("NAV_ASSET_ROOT", str(repo))
+    payload["command"] = command
+    deadline = time.monotonic() + args.wall_timeout
+    master_pid = None
+    state = None
+    with log.open("xb") as stream:
+        proc = subprocess.Popen(command, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+        payload["runner_pid"] = proc.pid
+        try:
+            while proc.poll() is None and not interrupted[0] and time.monotonic() < deadline:
+                pid = master_call(args.port, "getPid")
+                if isinstance(pid, int) and pid > 0 and has_session(Path("/proc") / str(pid), token):
+                    master_pid = pid
+                    latest = master_call(args.port, "getSystemState")
+                    if latest and (state is None or sum(map(len, latest)) >= sum(map(len, state))):
+                        state = latest
+                time.sleep(.2)
+        finally:
+            if proc.poll() is None:
+                payload["stop_reason"] = ("signal_%d" % interrupted[0] if interrupted[0]
+                                          else "wall_timeout")
+                try:
+                    proc.send_signal(signal.SIGINT)
+                    proc.wait(timeout=CLEANUP_TIMEOUT_S)
+                except subprocess.TimeoutExpired:
+                    payload["cleanup_timeout"] = True
+                except ProcessLookupError:
+                    proc.wait()
+            payload["runner_returncode"] = proc.poll()
+            payload["ros_master_pid"] = master_pid
+            payload["ros_system_state"] = state
+            payload["session_pids_remaining"] = session_pids(token)
+            payload["listening_ports_remaining"] = [port for port in ports if listening(port)]
+
+    if result_file.is_file():
+        result = json.loads(result_file.read_text())
+        payload["runner_result_sha256"] = digest(result_file)
+        payload["runner"] = result
+        payload["arrival"] = arrival(result)
+    else:
+        result = {}
+    if trace.is_file():
+        value = json.loads(trace.read_text())
+        meta = value["metadata"]
+        if meta.get("app") == str(app) and meta.get("port") == args.port:
+            payload["trace"] = {"sha256": digest(trace), "events": len(value["events"]),
+                                "capture_ok": value["capture_ok"]}
+    payload["assembly_passed"] = (
+        payload["runner_returncode"] == 0 and not payload.get("stop_reason")
+        and result.get("scope") == "navigation_app_execute" and result.get("app") == str(app)
+        and result.get("ok") is True and not result.get("stop_error")
+        and all(result.get("checks", {}).get(check) is True for check in ASSEMBLY_CHECKS)
+        and state is not None and payload.get("trace", {}).get("capture_ok") is True
+        and not payload["session_pids_remaining"] and not payload["listening_ports_remaining"]
+    )
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--repo', default='/opt/ros1-slam')
-    ap.add_argument('--app', default=DEFAULT_APP)
-    ap.add_argument('--port', type=int, default=11537)
-    ap.add_argument('--timeout', type=float, default=90.)
-    ap.add_argument('--out', default='/tmp/layer1_probe.json')
-    ap.add_argument('--evidence', default=None)
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", default=str(Path(__file__).resolve().parents[2]))
+    parser.add_argument("--app", default="nist_sensor_3d.yaml")
+    parser.add_argument("--port", type=int, default=11537)
+    parser.add_argument("--timeout", type=float, default=90., help="runner navigation budget in seconds")
+    parser.add_argument("--wall-timeout", type=float, help="total probe budget before graceful interrupt")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--evidence", type=Path, help="optional second copy of the evidence summary")
+    args = parser.parse_args()
+    if not 1024 <= args.port <= 65534:
+        parser.error("--port must leave room for the consecutive Gazebo port")
+    if args.wall_timeout is None:
+        args.wall_timeout = args.timeout + 165
+    if not all(math.isfinite(v) and v > 0 for v in (args.timeout, args.wall_timeout)):
+        parser.error("timeouts must be finite and positive")
 
-    repo = Path(args.repo)
-    runner = repo / 'navigation/platform/nav_platform/framework/nodes/app_runner.py'
-    app_path = repo / args.app
-    # 安装态复验必须打安装产物本身：源码 app_runner + 源码 app 配置跑通只能证明
-    # 源码可用，不能证明 install 闭包可用。设了 NAV_INSTALL_PREFIX 就优先用它。
-    prefix = os.environ.get('NAV_INSTALL_PREFIX', '').rstrip('/')
-    if prefix:
-        installed = Path(prefix)
-        installed_runner = installed / 'share/nav_platform/framework/nodes/app_runner.py'
-        installed_app = installed / ('share/nav_platform/framework/fixtures/apps/'
-                                     + Path(args.app).name)
-        if installed_runner.is_file() and installed_app.is_file():
-            runner, app_path = installed_runner, installed_app
-    master = 'http://127.0.0.1:%d' % args.port
-    result_path = Path('/tmp/layer1_runner.json')
-    log_path = Path('/tmp/layer1_runner.log')
-    proc = subprocess.Popen(
-        [sys.executable or 'python3', str(runner), '--app', str(app_path),
-         '--out', str(result_path), '--execute', '--port', str(args.port),
-         '--timeout-s', str(args.timeout)],
-        stdout=log_path.open('wb'), stderr=subprocess.STDOUT, start_new_session=True)
+    outputs = [args.out.absolute()]
+    if args.evidence is not None and args.evidence.absolute() != outputs[0]:
+        outputs.append(args.evidence.absolute())
+    for path in outputs:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists() or path.is_symlink():
+            parser.error("evidence already exists: %s" % path)
+    directory = Path(tempfile.mkdtemp(prefix="layer1-", dir=outputs[0].parent))
+    payload = {"schema": "navigation_layer1_probe/v2", "scope": "first_layer_assembly",
+               "session": directory.name, "artifacts": str(directory), "assembly_passed": False,
+               "runner_returncode": None, "probe_sha256": digest(Path(__file__))}
+    interrupted = [0]
 
-    probe = {}
-    deadline = time.time() + 240
-    # 45 s 才能首采会把失败后的锁死态当成唯一现场；零速度要抓“第一次出错时”。
-    # 更关键的是 hz 会先白等 6 s，把一次性/短生命消息全错过，所以先把 echo 类字段采完。
-    time.sleep(2)
-    port = detect_master_port(args.port)
-    master = 'http://127.0.0.1:%d' % port
-    probe['master'] = master
-    probe['nav_install_prefix'] = prefix
-    probe['runner'] = str(runner)
-    probe['app'] = str(app_path)
-    # 先只盯 trajectory：它一出现就采其余短生命状态；hz 字段放最后。
-    trajectory = ''
-    while time.time() < deadline and proc.poll() is None:
-        trajectory = run('rostopic echo -n1 /v8/local/trajectory', master, 3)
-        if trajectory and trajectory != '<timeout>':
-            break
-        time.sleep(1)
-    sample = {'trajectory': trajectory or '<timeout>'}
-    probe.update({
-        'ts': time.strftime('%H:%M:%S'),
-        'nodes': run('rosnode list', master),
-        'topics': run('rostopic list', master),
-        'local_ports': run('rosnode info /v8/3d/local/local', master, 8),
-    })
-    sample.update({
-        # 零速度诊断面：轨迹算出来了却没出速度，必须同时看 planner 结果、
-        # local 当帧状态、实际命令与 path_goal 的推进公告，否则只能猜。
-        'local_status': run('rostopic echo -n1 /v8/local/status', master, 6),
-        'cmd_vel': run('rostopic echo -n1 /v8/local/cmd_vel_3d', master, 6),
-        'path_goal_status': run('rostopic echo -n1 /v8/3d/path_goal/status', master, 6),
-        'mux_status': run('rostopic echo -n1 /v8/3d/mux/status', master, 6),
-        'goal_task': run('rostopic echo -n1 /v8/local/goal_task', master, 6),
-        'pose': run('rostopic echo -n1 /v8/local/pose', master, 6),
-        'local_params': run(
-            'rosparam list | grep -E "max_speed_mps|max_step_m|horizon_s|tick_s|'
-            'command_latency_bound_s|goal_tolerance_m|min_goal_m" | while read p; do '
-            'printf "%s=" "$p"; rosparam get "$p"; done', master, 8),
-        'localization_ok': run('rostopic echo -n1 /v8/local/localization_ok', master, 6),
-        'trajectory_hz': run('rostopic hz /v8/local/trajectory', master, 6),
-        'cmd_hz': run('rostopic hz /v8/local/cmd_vel_3d', master, 6),
-    })
-    probe.update(sample)
+    def stop(signum, _frame):
+        interrupted[0] = signum
 
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
     try:
-        proc.wait(timeout=180)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-    payload = {'probe': probe}
-    if result_path.is_file():
-        payload['runner'] = json.loads(result_path.read_text())
-    text = json.dumps(payload, ensure_ascii=False, indent=1)
-    Path(args.out).write_text(text + '\n')
-    if args.evidence:
-        Path(args.evidence).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.evidence).write_text(text + '\n')
-    print(text[:1200])
-    ok = bool(payload.get('runner', {}).get('ok'))
-    return 0 if ok else 1
+        observe_run(args, directory, payload, interrupted)
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        payload["probe_error"] = str(error)
+    payload["probe_returncode"] = 0 if payload["assembly_passed"] else 1
+    for path in outputs:
+        with path.open("x", encoding="utf-8") as stream:
+            json.dump(payload, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.write("\n")
+    print(json.dumps({key: payload.get(key) for key in
+                     ("session", "assembly_passed", "runner_returncode", "arrival",
+                      "stop_reason", "probe_error", "artifacts")}, ensure_ascii=False))
+    return payload["probe_returncode"]
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())
