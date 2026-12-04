@@ -1,0 +1,63 @@
+{
+ "label": "install_factory_extrinsic",
+ "seconds": 30.0,
+ "sim_time": true,
+ "cloud": {
+  "count": 115,
+  "width": 5435,
+  "height": 1,
+  "point_step": 32,
+  "fields": [
+   {
+    "name": "x",
+    "offset": 0,
+    "datatype": 7
+   },
+   {
+    "name": "y",
+    "offset": 4,
+    "datatype": 7
+   },
+   {
+    "name": "z",
+    "offset": 8,
+    "datatype": 7
+   },
+   {
+    "name": "intensity",
+    "offset": 16,
+    "datatype": 7
+   },
+   {
+    "name": "time",
+    "offset": 20,
+    "datatype": 7
+   },
+   {
+    "name": "ring",
+    "offset": 24,
+    "datatype": 4
+   }
+  ],
+  "frame_id": "rslidar",
+  "stamp_first": 5.955,
+  "stamp_last": 18.122,
+  "hz": 9.37
+ },
+ "imu": {
+  "count": 2440,
+  "hz": 200.0,
+  "acc_norm_mean": 9.7995,
+  "frame_id": "rslidar"
+ },
+ "odometry": {
+  "count": 115,
+  "hz": 9.37,
+  "z_first": -0.041638,
+  "z_last": -0.039528,
+  "z_mean": -0.040428,
+  "z_min": -0.043773,
+  "z_max": -0.035735,
+  "frame_id": "body"
+ }
+}
