@@ -12,6 +12,11 @@ from nav_platform.assembly import execution
 
 ROOT = paths.repo_root(__file__, allow_git=False)
 APP_SCHEMA = 'navigation_app/v1'
+INSTALLED_PACKAGES = {
+    ('navigation', 'platform', 'nav_platform'): 'nav_platform',
+    ('navigation', 'platform', 'nav_bt'): 'nav_bt',
+    ('subprojects', 'simulation', 'ws', 'src', 'v8_simulation'): 'v8_simulation',
+}
 LOCALIZATION_SOURCES = ('carrier', 'sim_gt', 'faster_lio', 'ndt')
 CARRIER_BACKENDS = ('gazebo', 'kinematic', 'lite3')
 
@@ -30,6 +35,14 @@ def _path(value, root):
     path = Path(value)
     if path.is_absolute():
         return path
+    prefix = os.environ.get('NAV_INSTALL_PREFIX')
+    if prefix:
+        for source, package in INSTALLED_PACKAGES.items():
+            if path.parts[:len(source)] == source:
+                suffix = path.parts[len(source):]
+                if '..' in suffix:
+                    raise AppError('E_APP_PATH', text)
+                return Path(prefix) / 'share' / package / Path(*suffix)
     sim_root = os.environ.get('V8_SIM_ROOT')
     if sim_root and path.parts[:1] == ('sim_ws',):
         return Path(sim_root) / 'ws' / Path(*path.parts[1:])

@@ -145,6 +145,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
     prepared = prepare_execution(app_path, real=real, with_gazebo=with_gazebo)
     resolved, catalog, report, plan = (prepared[key] for key in ('resolved', 'catalog', 'report', 'plan'))
     sim_launch = prepared.get('sim_launch')
+    fixture_inputs = prepared['layer1_fixture_inputs']
     log_paths = {name: '/tmp/r1103_' + name + '.log' for name in
                  ('master', 'gazebo', 'viz', 'picker', 'rviz', 'tf_static', 'robot_state', 'joint_state', 'pose_tf')}
     ros_home, ros_logs = '/tmp/r1103_ros', '/tmp/r1103_logs'
@@ -198,6 +199,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
     old_handlers = {}
     stop_requested = {'value': False}
     result = {'scope': 'navigation_app_execute', 'app': str(resolved['app_path']),
+              'layer1_fixture_inputs': fixture_inputs,
               'ok': False, 'map': {'id': resolved['map_entry']['map_id'],
                                    'version': resolved['map_entry']['version'],
                                    'path': str(resolved['map_path']),
@@ -413,8 +415,9 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         # 原子任务通道（v9.1 身份契约）：全局规划与 path_goal 都以它为准，
         # 只有 Path 而没身份时，support 规划器不会发 path_task，下游静止。
         goal_task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5, latch=True)
-        obstacle_pub = rospy.Publisher('/v8/local/obstacles', String, queue_size=2)
-        hold_pub = rospy.Publisher('/lite3/supervisor/hold', Bool, queue_size=2, latch=True)
+        if fixture_inputs:
+            obstacle_pub = rospy.Publisher('/v8/local/obstacles', String, queue_size=2)
+            hold_pub = rospy.Publisher('/lite3/supervisor/hold', Bool, queue_size=2, latch=True)
 
         def signed(xyz):
             message = PoseStamped()
@@ -467,7 +470,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                   flush=True)
             try:
                 while not rospy.is_shutdown() and not stop_requested['value']:
-                    if not real:
+                    if fixture_inputs:
                         obstacle_pub.publish(String(data='[]'))
                         hold_pub.publish(Bool(data=False))
                     time.sleep(.2)
@@ -476,7 +479,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             if stop_requested['value']:
                 result['interrupted'] = True
         while not interactive and time.monotonic() < deadline and not rospy.is_shutdown():
-            if not real:
+            if fixture_inputs:
                 obstacle_pub.publish(String(data='[]'))
                 hold_pub.publish(Bool(data=False))
             trajectory = state['trajectory']

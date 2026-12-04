@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import unittest
+from unittest import mock
 
 import yaml
 
@@ -20,7 +21,7 @@ for _entry in ('', 'nodes'):
     sys.path.insert(0, str(_BASE / _entry) if _entry else str(_BASE))
 
 import app_runner_prepare as prep  # noqa: E402
-from nav_platform.assembly import config  # noqa: E402
+from nav_platform.assembly import app_config, config  # noqa: E402
 
 _ROOT = Path(__file__).resolve().parents[5]
 _NIST_APP = (_ROOT / 'navigation/platform/nav_platform/framework/fixtures/apps/'
@@ -68,6 +69,30 @@ class CarrierModeTests(unittest.TestCase):
         with self.assertRaises(config.FrameworkError) as caught:
             prep.resolve_carrier_mode({'carrier': {'backend': 'gazebo'}}, graph())
         self.assertEqual(caught.exception.code, 'E_EXEC_BACKEND')
+
+
+class FixtureInputTests(unittest.TestCase):
+    def test_opt_in_is_required(self):
+        self.assertFalse(prep.layer1_fixture_inputs({}, {}, True, False))
+
+    def test_opt_in_is_bounded_to_the_kinematic_fixture(self):
+        prepared = prep.prepare_execution(str(_NIST_APP), root=str(_ROOT))
+        self.assertTrue(prepared['layer1_fixture_inputs'])
+        raw = prepared['resolved']['app']
+        with self.assertRaises(config.FrameworkError) as physical:
+            prep.layer1_fixture_inputs(raw, prepared['graph'], True, False)
+        self.assertEqual(physical.exception.code, 'E_EXEC_FIXTURE_INPUTS')
+        with self.assertRaises(config.FrameworkError) as robot:
+            prep.layer1_fixture_inputs(raw, prepared['graph'], False, True)
+        self.assertEqual(robot.exception.code, 'E_EXEC_FIXTURE_INPUTS')
+
+    def test_install_path_does_not_fall_back_to_source(self):
+        reference = _NIST_APP.relative_to(_ROOT)
+        with mock.patch.dict('os.environ', {'NAV_INSTALL_PREFIX': '/selected/install'}):
+            self.assertEqual(
+                app_config._path(reference, _ROOT),
+                Path('/selected/install/share/nav_platform/framework/fixtures/apps') / reference.name,
+            )
 
 
 class CarrierParameterTests(unittest.TestCase):

@@ -75,5 +75,5 @@ edges:
 external:
   - {to: global.start, type: geometry_msgs/PoseStamped, source: operator}
   - {to: global.goal, type: geometry_msgs/PoseStamped, source: operator}
-  - {to: local.obstacles, type: std_msgs/String, source: perception}
-  - {to: mux3d.hold, type: std_msgs/Bool, source: supervisor}
+  - {to: local.obstacles, type: std_msgs/String, source: layer1_fixture}
+  - {to: mux3d.hold, type: std_msgs/Bool, source: layer1_fixture}

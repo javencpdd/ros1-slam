@@ -19,7 +19,7 @@ import copy
 import json
 import os
 import re
-from pathlib import Path
+from nav_platform.assembly import paths
 
 AUTHORIZED_AT = "2026-11-09 16:17"
 ENTRY_TOKEN = "evt_entry"
@@ -30,9 +30,7 @@ ENTRY_TOKEN = "evt_entry"
 # Naming one of them must never count as presence.
 PHYSICAL_PRESENCE_KEYS = ("estop_reachable", "watch_present")
 
-# Resolved from this file: framework -> nav_platform -> platform -> navigation
-# -> repo root.
-ROLE_DIR = Path(__file__).resolve().parents[4] / 'tooling/skill/software-company/agents'
+ROLE_DIR = paths.repo_root(__file__, allow_git=False) / 'tooling/skill/software-company/agents'
 
 
 def agent_role_names(role_dir=None):

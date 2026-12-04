@@ -96,6 +96,21 @@ def resolve_carrier_mode(app, graph):
         raise config.FrameworkError('E_EXEC_BACKEND', 'app backend and actual graph carrier disagree')
     return False
 
+def layer1_fixture_inputs(app, graph, external, real):
+    """Allow synthetic inputs only in the declared private kinematic fixture."""
+    enabled = app.get('layer1_fixture_inputs', False)
+    if enabled is False:
+        return False
+    ports = {item['to'] for item in graph['external'] if item['source'] == 'layer1_fixture'}
+    if (enabled is not True or real or external or app.get('execution_mode') != 'simulation'
+            or app['localization']['source'] != 'carrier'
+            or graph['instances'].get('carrier', {}).get('component') != CARRIER_COMPONENTS['gazebo']
+            or ports != {'local.obstacles', 'mux3d.hold'}):
+        raise config.FrameworkError('E_EXEC_FIXTURE_INPUTS',
+                                    'synthetic inputs require the private kinematic fixture')
+    return True
+
+
 def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=True):
     """Read/resolve/check only. No environment, directory, process or ROS effects."""
     raw, _ = config.load_yaml(app_path)
@@ -133,6 +148,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
     if resolved_context:
         graph.update(resolved_context)
     external = resolve_carrier_mode(raw, graph)
+    fixture_inputs = layer1_fixture_inputs(raw, graph, external, real)
     if raw['carrier'].get('backend') == 'lite3' and raw['carrier'].get('pose_source', 'tf') not in ('tf', 'topic'):
         raise config.FrameworkError('E_EXEC_BACKEND', 'unknown Lite3 pose source')
     sim_launch = (resolve_sim_launch(raw, root)
@@ -172,9 +188,12 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
     plan['execution_origin'] = origin if origin != 'unclassified' else report['execution_origin']
     if executable:
         execution.check_plan(plan, catalog, config.load_yaml)
-    safety.check_plan(plan, catalog)
+    safety_report = safety.check_plan(plan, catalog)
+    if fixture_inputs and safety_report['command_owner'] != 'mux3d':
+        raise config.FrameworkError('E_EXEC_FIXTURE_INPUTS',
+                                    'fixture control topics must terminate at its own mux')
     return {'resolved': resolved, 'catalog': catalog, 'graph': graph, 'report': report,
-            'plan': plan, 'sim_launch': sim_launch}
+            'plan': plan, 'sim_launch': sim_launch, 'layer1_fixture_inputs': fixture_inputs}
 
 
 def prepare_execution(app_path, real=False, with_gazebo=False, root=None):
