@@ -33,9 +33,14 @@ import rospy
 from std_msgs.msg import String
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-BT_BIN = os.path.join(REPO, 'ws', 'devel', 'lib', 'nav_bt', 'bt_console')
-TREE = os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'trees',
-                    'navigate_with_planner.xml')
+INSTALL = os.environ.get('NAV_INSTALL_PREFIX')
+if INSTALL:
+    BT_BIN = os.path.join(INSTALL, 'lib', 'nav_bt', 'bt_console')
+    TREE = os.path.join(INSTALL, 'share', 'nav_bt', 'trees', 'navigate_with_planner.xml')
+else:
+    BT_BIN = os.path.join(REPO, 'ws', 'devel', 'lib', 'nav_bt', 'bt_console')
+    TREE = os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'trees',
+                        'navigate_with_planner.xml')
 
 MISSION = '/v8/bt/goal_mission'
 CANCEL = '/v8/bt/cancel'
@@ -109,6 +114,11 @@ def main():
     parser.add_argument('--out', default='')
     args = parser.parse_args()
 
+    if not os.access(BT_BIN, os.X_OK) or not os.path.isfile(TREE):
+        return report({'verdict': 'INVALID', 'reason': 'BT binary/tree unavailable',
+                       'bt': BT_BIN, 'tree': TREE,
+                       'install_prefix': INSTALL}, args.out, 9)
+
     rospy.init_node('task_lifecycle_probe', anonymous=True, disable_signals=True)
     rec = Recorder()
     mission_pub = rospy.Publisher(MISSION, String, queue_size=20)
@@ -132,7 +142,7 @@ def main():
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
         preexec_fn=os.setsid)
 
-    result = {}
+    result = {'bt': BT_BIN, 'tree': TREE, 'install_prefix': INSTALL}
     try:
         if not rec.wait_status(lambda payload: payload.get('root') is not None, 20):
             result.update({'verdict': 'INVALID', 'reason': 'bt_console did not publish status'})
@@ -222,8 +232,10 @@ def main():
         # 8b 生产者产物：mission.goal_wire 生成的那串必须被 BT 接受（防"生产者没迁移"）
         wire = ''
         try:
-            sys.path.insert(0, os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework'))
-            import mission as mission_mod
+            if not INSTALL:
+                sys.path.insert(0, os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'src'))
+            from nav_platform.orchestration import mission as mission_mod
+
             wire = mission_mod.goal_wire(
                 {'xyz': [0.05, 0.45, 0.0], 'yaw': 0.0}, 1, 1,
                 {'mission': 'producer', 'session': 'psess', 'robot': 'probe'})
@@ -245,7 +257,8 @@ def main():
         first_stop = (result['stop_order']['stops'] or [None])[0]
         if first_stop:
             try:
-                sys.path.insert(0, os.path.join(REPO, 'navigation', 'interfaces'))
+                if not INSTALL:
+                    sys.path.insert(0, os.path.join(REPO, 'navigation', 'interfaces'))
                 import navigation_interfaces as nav
                 nav.validate('stop_request', first_stop)
                 frame_ok = True
