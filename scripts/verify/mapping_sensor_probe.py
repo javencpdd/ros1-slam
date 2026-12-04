@@ -25,6 +25,8 @@ def main():
     parser.add_argument('--seconds', type=float, default=20.)
     parser.add_argument('--out', required=True)
     parser.add_argument('--label', default='')
+    parser.add_argument('--gt-topic', default='',
+                       help='可选：GT 里程计话题，给出 EST 与 GT 的位置差统计（EST/GT 隔离用）')
     args = parser.parse_args()
 
     rospy.init_node('mapping_sensor_probe', anonymous=True)
@@ -32,6 +34,10 @@ def main():
     rospy.Subscriber('/rslidar_points', PointCloud2, lambda m: clouds.append(m), queue_size=8)
     rospy.Subscriber('/livox/imu', Imu, lambda m: imus.append((m.header.stamp.to_sec(), m)), queue_size=64)
     rospy.Subscriber('/Odometry', Odometry, lambda m: odoms.append((m.header.stamp.to_sec(), m)), queue_size=64)
+    gts = deque(maxlen=4000)
+    if args.gt_topic:
+        rospy.Subscriber(args.gt_topic, Odometry,
+                         lambda m: gts.append((m.header.stamp.to_sec(), m)), queue_size=64)
     deadline = time.time() + args.seconds
     while time.time() < deadline and not rospy.is_shutdown():
         time.sleep(.2)
@@ -72,6 +78,27 @@ def main():
         'frame_id': imu_snap[-1][1].header.frame_id if imu_snap else None,
     }
     zs = [m.pose.pose.position.z for _s, m in odom_snap]
+    if args.gt_topic:
+        gt_snap = list(gts)
+        errors = []
+        stamps = [stamp for stamp, _m in odom_snap]
+        for stamp, message in odom_snap:
+            # 同一 sim 时钟下按最近戳配对；超过 20 ms 视为不可比，不进统计。
+            if not gt_snap:
+                break
+            near = min(gt_snap, key=lambda item: abs(item[0] - stamp))
+            if abs(near[0] - stamp) > .02:
+                continue
+            a = message.pose.pose.position
+            b = near[1].pose.pose.position
+            errors.append(math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2))
+        result['gt'] = {
+            'topic': args.gt_topic, 'count': len(gt_snap),
+            'paired': len(errors),
+            'err_m_mean': round(sum(errors) / len(errors), 4) if errors else None,
+            'err_m_max': round(max(errors), 4) if errors else None,
+            'est_stamps': len(stamps),
+        }
     result['odometry'] = {
         'count': len(odom_snap), 'hz': rate(odom_snap),
         'z_first': round(zs[0], 6) if zs else None,

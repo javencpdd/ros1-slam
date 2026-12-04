@@ -1,0 +1,71 @@
+{
+ "label": "m2_est_gt",
+ "seconds": 30.0,
+ "sim_time": true,
+ "cloud": {
+  "count": 126,
+  "width": 5425,
+  "height": 1,
+  "point_step": 32,
+  "fields": [
+   {
+    "name": "x",
+    "offset": 0,
+    "datatype": 7
+   },
+   {
+    "name": "y",
+    "offset": 4,
+    "datatype": 7
+   },
+   {
+    "name": "z",
+    "offset": 8,
+    "datatype": 7
+   },
+   {
+    "name": "intensity",
+    "offset": 16,
+    "datatype": 7
+   },
+   {
+    "name": "time",
+    "offset": 20,
+    "datatype": 7
+   },
+   {
+    "name": "ring",
+    "offset": 24,
+    "datatype": 4
+   }
+  ],
+  "frame_id": "rslidar",
+  "stamp_first": 8.861,
+  "stamp_last": 22.45,
+  "hz": 9.199
+ },
+ "imu": {
+  "count": 2720,
+  "hz": 200.0,
+  "acc_norm_mean": 9.8001,
+  "frame_id": "rslidar"
+ },
+ "gt": {
+  "topic": "/sim/odom_gt",
+  "count": 680,
+  "paired": 124,
+  "err_m_mean": 0.1268,
+  "err_m_max": 0.1662,
+  "est_stamps": 126
+ },
+ "odometry": {
+  "count": 126,
+  "hz": 9.199,
+  "z_first": 0.151568,
+  "z_last": 0.107423,
+  "z_mean": 0.145961,
+  "z_min": 0.101951,
+  "z_max": 0.215612,
+  "frame_id": "body"
+ }
+}
