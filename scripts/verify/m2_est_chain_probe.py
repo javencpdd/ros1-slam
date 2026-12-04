@@ -20,6 +20,7 @@ import statistics
 import subprocess
 import sys
 import time
+import traceback
 
 SCHEMA = "m2_est_chain_probe/2"
 SCRIPT_PATH = os.path.abspath(__file__)
@@ -327,6 +328,7 @@ def build_identity(args, topics, started_wall, finished_wall, extra=None):
         "git_root": repo_root,
         "git_commit": _git(repo_root, "rev-parse", "HEAD"),
         "git_dirty": _git_dirty(repo_root),
+        "git_status": _git_status(repo_root),
         "argv": list(sys.argv),
         "cwd": os.getcwd(),
         "hostname": socket.gethostname(),
@@ -374,6 +376,27 @@ def _git(repo_root, *args):
 def _git_dirty(repo_root):
     output = _git(repo_root, "status", "--porcelain")
     return None if output is None else bool(output)
+
+
+def _git_status(repo_root):
+    output = _git(repo_root, "status", "--porcelain")
+    if output is None:
+        return None
+    counts = {"entries": 0, "deleted": 0, "modified": 0, "untracked": 0, "other": 0}
+    for line in output.splitlines():
+        if not line.strip():
+            continue
+        counts["entries"] += 1
+        code = line[:2]
+        if line.startswith("??"):
+            counts["untracked"] += 1
+        elif "D" in code:
+            counts["deleted"] += 1
+        elif "M" in code:
+            counts["modified"] += 1
+        else:
+            counts["other"] += 1
+    return counts
 
 
 def transform_to_edge(transform):
@@ -590,7 +613,17 @@ def build_parser():
 
 def main():
     args = build_parser().parse_args()
-    run(args)
+    try:
+        run(args)
+    except BaseException:
+        traceback.print_exc()
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(1)
+    # rospy 的订阅线程不是 daemon，正常返回后进程仍会挂住；一次性 CLI 直接退出。
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
 
 
 if __name__ == "__main__":

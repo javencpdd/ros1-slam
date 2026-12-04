@@ -32,6 +32,7 @@ scripts/verify/m2_est_chain_probe.py --seconds 120 \
 | `git_root` | 探测到的仓库根；无 git 时为 `null`。 |
 | `git_commit` | 运行时 `git rev-parse HEAD`；不可用为 `null`。 |
 | `git_dirty` | 仓库工作区是否有改动；不可用为 `null`。 |
+| `git_status` | `git status --porcelain` 的分类计数（`entries`/`deleted`/`modified`/`untracked`/`other`），用于解释 `git_dirty` 的来源；不可用为 `null`。容器只挂载仓库部分子树时，未挂载的跟踪文件会记为 `deleted`、被 `.gitignore` 覆盖的挂载数据会记为 `untracked`，这两类都是环境裁剪，不是人为改动。 |
 | `argv` | 完整命令行参数。 |
 | `cwd` / `hostname` / `user` | 运行时工作目录、主机名、用户。 |
 | `python` / `ros_distro` | Python 与 ROS 发行版。 |
