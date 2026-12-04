@@ -7,7 +7,7 @@
 ## 输入
 
 - `--probe`：探针主 JSON。必须含 `tf_chain["map->camera_init"]` 的 `xyz` 与
-  `rpy_deg`（现场 T1），以及 `raw_readings.path` 所在原始 JSONL 的旁证。
+  `rpy_deg`（现场 T1）；`raw_readings` 只作证据旁证，不参与定位复算。
 - `--raw`：探针 raw JSONL。只用 `kind=odom` 的 `pos/quat`、`kind=gt` 的
   `pos`、`kind=pair` 的 `est/gt/odom` 三时间戳。
 - `--extrinsics`：v1 单源外参文件（`schema_version: 1`）。A 组取文件里的
