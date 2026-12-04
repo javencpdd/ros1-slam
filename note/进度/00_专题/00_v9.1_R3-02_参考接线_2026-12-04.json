@@ -1,0 +1,35 @@
+{
+ "ok": true,
+ "wiring": [
+  {
+   "schema": "v9.route/1",
+   "status": "wired",
+   "producer_default": "/v8/local/route",
+   "consumer_default": "/v8/local/route",
+   "manifest_producer_topic": "/v8/local/route",
+   "manifest_consumer_topic": "/v8/local/route",
+   "ok": true,
+   "failures": []
+  },
+  {
+   "schema": "v9.waypoint_stream/1",
+   "status": "wired",
+   "producer_default": "/v8/local/waypoint_stream",
+   "consumer_default": "/v8/local/waypoint_stream",
+   "manifest_producer_topic": "/v8/local/waypoint_stream",
+   "manifest_consumer_topic": "/v8/local/waypoint_stream",
+   "ok": true,
+   "failures": []
+  },
+  {
+   "schema": "v9.trajectory/1",
+   "status": "consumer_only",
+   "producer_default": null,
+   "consumer_default": "/v8/local/trajectory_ref",
+   "manifest_producer_topic": null,
+   "manifest_consumer_topic": "/v8/local/trajectory_ref",
+   "ok": true,
+   "failures": []
+  }
+ ]
+}

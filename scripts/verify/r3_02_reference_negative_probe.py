@@ -71,14 +71,18 @@ def cases():
          json.dumps(_route(11, type_id='v9.unknown/1')), 'E_LOCAL_REFERENCE_TYPE'),
         ('wrong_channel', 'waypoint_stream',
          json.dumps(_route(12)), 'E_LOCAL_REFERENCE_CHANNEL'),
-        ('identity', 'route',
-         json.dumps(_route(0)), 'E_LOCAL_REFERENCE_IDENTITY'),
-        ('expired', 'route',
-         json.dumps(_route(13, valid_until=time.time() - 5.0)), 'E_LOCAL_REFERENCE_EXPIRED'),
-        ('empty', 'route',
-         json.dumps(_route(14, waypoints=[])), 'E_LOCAL_REFERENCE_EMPTY'),
-        ('index', 'route',
-         json.dumps(_route(15, waypoint_index=5)), 'E_LOCAL_REFERENCE_INDEX'),
+        # 2026-12-04：Route 已是完整 v1 信封，identity/expired/empty/index 这类
+        # 逐项拒绝语义在 WaypointStream 上仍由 accept_reference 直接判定；继续用
+        # 旧精简 route 载荷会先被 v1 schema 判成 MALFORMED，测不到目标错误码。
+        ('identity', 'waypoint_stream',
+         json.dumps(_stream(0, 1)), 'E_LOCAL_REFERENCE_IDENTITY'),
+        ('expired', 'waypoint_stream',
+         json.dumps(_stream(13, 1, validity={'valid_until': time.time() - 5.0})),
+         'E_LOCAL_REFERENCE_EXPIRED'),
+        ('empty', 'waypoint_stream',
+         json.dumps(_stream(14, 1, waypoints=[])), 'E_LOCAL_REFERENCE_EMPTY'),
+        ('index', 'waypoint_stream',
+         json.dumps(_stream(15, 1, waypoint_index=5)), 'E_LOCAL_REFERENCE_INDEX'),
         ('seq_regress', 'waypoint_stream',
          json.dumps(_stream(16, 7)), None),          # 先发一帧合法流打底
         ('seq_regress', 'waypoint_stream',
