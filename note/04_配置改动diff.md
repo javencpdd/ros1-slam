@@ -9446,3 +9446,14 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   生产 Mid-360 工厂外参在仿真里是错的（实测 `/Odometry.z` 均值差 0.0433 m）。
 - **未改**：`support_tol_m`/`support_assoc_tol_m`/`contact_projection_*` 与到达/碰撞/净空/制动判据；
   建图侧 `faster_lio_outdoor.yaml` 一个字节未动（生产值原样，仿真差异只在 launch 覆盖）。
+
+## 2026-12-05 / T-20261204-04 R3-03 地图视图（nav_maps.views）
+
+- **新增 `nav_maps/views.py`**：把已登记地图压成只读摘要 `map_view/v1`——面数/可通行面数、
+  z 层、外包、边数与逐边（from/to/kind/height/bidirectional）、逐面（z、面积、格数、边数）、
+  障碍数；另有 `compare(left, right)` 出逐版差异（新增/删除/高度或面积变化）。
+- **不改判定**：视图只做投影，不解析点云、不改地图、不做运行时查询；面积按 footprint 矩形算，
+  带 cells 的图另给格数，不宣称精确几何面积。
+- **CLI**：`python3 -m nav_maps.views MAP_JSON [SECOND_JSON]`（需 `PYTHONPATH=navigation/maps/nav_maps`）。
+- **验证**：`tests/test_views.py` 3 项（含"仓内已登记地图都要能出视图"），
+  真实图 `nist_sensor_v2` 读出 6 面 / z 层 0…0.8881 / 10 条边 / 外包 4.2×5.4 m。
