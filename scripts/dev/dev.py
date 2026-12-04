@@ -87,6 +87,7 @@ def with_env(inner: str) -> str:
             f'export PYTHONNOUSERSITE=1 GIT_OPTIONAL_LOCKS=0; '
             f'export PYTHONPATH={CONT_DIR}/navigation/platform/nav_platform/src'
             f':{CONT_DIR}/navigation/interfaces'
+            f':{CONT_DIR}/navigation/maps/nav_maps'
             f':{CONT_DIR}/navigation/algorithms/common/pose_safety'
             f'${{PYTHONPATH:+:$PYTHONPATH}}; '
             f'git config --global --add safe.directory {CONT_DIR} 2>/dev/null || true; '
@@ -127,7 +128,7 @@ def cmd_test(args) -> int:
     现在每套件显式记 rc，PYTHONPATH 由 with_env 统一补正式包与公共包源码目录。
     """
     targets = args.paths or ['navigation/platform/nav_platform']
-    script = ['set -o pipefail']
+    script = ['set -o pipefail', 'unset NAV_INSTALL_PREFIX']
     for t in targets:
         script.append(f'{_test_cmd(t)}; rc=$?; echo "[test] {t} rc=$rc"; '
                       'if [ $rc -ne 0 ]; then failed=1; fi')

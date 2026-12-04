@@ -69,10 +69,11 @@ def load_app(path, root=None):
     if backend not in CARRIER_BACKENDS:
         raise AppError('E_APP_CARRIER', repr(backend))
     map_spec = app['map']
+    asset_root = Path(os.environ.get('NAV_ASSET_ROOT') or root)
     entry, map_value, map_path, map_sha = map_registry.get_map(
         map_spec.get('id') or map_spec.get('map_id'), map_spec.get('version'),
         registry_path=_path(app['map_registry'], root) if app.get('map_registry') else None,
-        root=root)
+        root=asset_root)
     task_path = _path(app['task'], root)
     task = json.loads(task_path.read_text(encoding='utf-8'))
     task_map = task.get('map') or {}

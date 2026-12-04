@@ -43,9 +43,9 @@ def resolve_map_path(value, root=None):
 
 
 def load_registry(path=None, root=None):
-    value = path or os.environ.get('NAV_MAP_REGISTRY_PATH') or 'data/maps/registry.json'
+    explicit = path or os.environ.get('NAV_MAP_REGISTRY_PATH')
     try:
-        path = asset_path(value, root)
+        path = Path(explicit) if explicit else asset_path('data/maps/registry.json', root)
     except FileNotFoundError as error:
         raise RegistryError('E_MAP_REGISTRY', str(error)) from error
     if not path.is_file():

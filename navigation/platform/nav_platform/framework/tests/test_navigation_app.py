@@ -7,8 +7,12 @@ _BASE = _Path(__file__).resolve().parent.parent
 for _entry in ('', 'nodes', 'tools', 'smokes'):
     _sys.path.insert(0, str(_BASE / _entry) if _entry else str(_BASE))
 import json
+import os
+import shutil
 import sys
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -100,6 +104,11 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(value['surfaces']), 6)
         self.assertTrue(path.is_file())
 
+    def test_explicit_relative_registry_is_relative_to_caller(self):
+        with tempfile.TemporaryDirectory() as other_root:
+            registry = map_registry.load_registry(os.path.relpath(REGISTRY), root=other_root)
+            self.assertEqual(registry['schema'], 'map_registry/v1')
+
     def test_missing_version_is_explicit(self):
         registry = map_registry.load_registry()
         with self.assertRaises(map_registry.RegistryError):
@@ -132,6 +141,23 @@ class AppTests(unittest.TestCase):
         self.assertEqual(resolved['task_resolved']['start']['xyz'][2], -1e-06)
         self.assertEqual(resolved['task_resolved']['goal']['xyz'][2], 0.888142)
         self.assertTrue(resolved['graph_path'].is_file())
+
+    def test_app_uses_explicit_asset_root_without_repo_fallback(self):
+        app_path = FRAMEWORK / 'fixtures/apps/nist_sensor_3d.yaml'
+        repo = resources.repo_root()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with mock.patch.dict(os.environ, {'NAV_ASSET_ROOT': str(root)}):
+                with self.assertRaises(map_registry.RegistryError) as caught:
+                    app_config.load_app(app_path, root=repo)
+                self.assertEqual(caught.exception.code, 'E_MAP_REGISTRY')
+                map_path = root / 'data/maps/generated/nist_sensor_v2.json'
+                map_path.parent.mkdir(parents=True)
+                shutil.copyfile(REGISTRY, root / 'data/maps/registry.json')
+                shutil.copyfile(repo / 'data/maps/generated/nist_sensor_v2.json', map_path)
+                resolved = app_config.load_app(app_path, root=repo)
+                self.assertEqual(resolved['map_path'], map_path)
+                self.assertIn(repo, resolved['task_path'].parents)
 
     def test_lio_app_selects_loc_graph(self):
         app_path = FRAMEWORK / 'fixtures' / 'apps' / 'nist_sensor_3d_lio.yaml'
