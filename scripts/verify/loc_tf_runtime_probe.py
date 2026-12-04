@@ -15,8 +15,8 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                '../../navigation/platform/nav_platform/framework'))
-import pose_contract as pc  # noqa: E402
+                                '../../navigation/algorithms/localization'))
+from navigation_localization import pose_contract as pc  # noqa: E402
 
 
 def pose_of(message):

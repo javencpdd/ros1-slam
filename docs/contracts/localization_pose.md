@@ -31,7 +31,7 @@
 | 变换 | 语义 | 数值来源 |
 |---|---|---|
 | T1 | `camera_init → map` | 图的 `lio_origin_*`（出生位姿，含初始姿态）。**必须与底座 `map_spawn_*` 相等**；两处仍是独立输入，验收命令绑定 `M2_MAP_SPAWN_X/Y/Z`，运行期单源归 R4-01 |
-| T2 | `body → base_link` | **`configs/lite3/robot_extrinsics.json` 单点派生** |
+| T2 | `body → base_link` | **`navigation/robots/lite3_calibration/calibration/robot_extrinsics.json`（schema v2）单点派生**；Profile 由 Assembly 按运行域选择 |
 | T3 | base → 规划接触点 | `plan_ref_z`（world-z 偏移） |
 
 T2 由 `pose_contract.body_to_base_from_pair(base_from_sensor, body_from_sensor)` 唯一派生：
@@ -43,8 +43,33 @@ T2             = inverse(base_from_body)
 
 - `base_from_sensor` 必须与机器人模型的 `base_link→rslidar` 一致，节点启动时用现场 TF 核对，
   不一致即 `E_EXTRINSIC_MODEL_DRIFT`，状态面转 `unhealthy`；
-- 外参为恒等（未标定）一律拒绝 `E_EXTRINSIC_IDENTITY`；
+- `body_from_sensor` 是 Profile 的名义安装值，`body_to_base` 才是有效 T2；状态面两者分列，
+  不得把名义值当成已生效变换。`body_from_sensor=identity` 只在 Profile 显式
+  `allow_identity_body=true` 且运行域为 `simulation` 时允许，且不表示 T2 是单位变换；
+- 恒等外参（未标定）无显式放行一律拒绝 `E_EXTRINSIC_IDENTITY`；
 - 旧的 `~sensor_to_base_xyz/rpy` 参数已废止，出现即拒起 `E_EXTRINSIC_LEGACY_PARAM`。
+
+### 2.1.1 Profile 身份与选择（schema v2）
+
+标定数据归 Robots（`lite3_calibration` 包），加载/结构校验/T2 派生归 Localization
+（`navigation_localization.extrinsics`），Profile 选择归 Assembly
+（`nav_platform.assembly.calibration`）。一条 Profile 由以下面唯一命中：
+
+```
+execution_mode + robot_model + sensor_set + estimator mode + extrinsic_est_en
+（生产域另加 robot_id；显式 calibration_id 解析时仍重核适用面）
+```
+
+- 生产 Profile：`execution_mode=real_robot`、`extrinsic_est_en=true`、
+  `t2_status=nominal_pending_field_freeze`——数值为名义工厂标定，**未经现场运动验证
+  不得宣称已固化**；
+- 仿真 Profile：`execution_mode=simulation`、`extrinsic_est_en=false`、
+  `body_from_sensor=identity`、`t2_status=exact`；
+- 缺失 Profile、多 Profile 同时命中、跨运行域混用、估计模式不符均拒绝
+  （`E_EXTRINSIC_NO_PROFILE` / `E_EXTRINSIC_AMBIGUOUS` / `E_EXTRINSIC_PROFILE_MISMATCH`）；
+- 定位节点必须收到 Assembly 注入的 `~calibration_id`、`~calibration_digest`、运行域选择参数
+  与 `~calibration_t2_status`，逐项核对后才启用 T2；摘要不符拒起 `E_EXTRINSIC_DIGEST`；
+- 不再加载 v1 文件，也不保留双版本回退。
 
 ### 2.2 各定位器的原生坐标系差异
 
@@ -72,7 +97,7 @@ T2             = inverse(base_from_body)
 | `age_s` / `fresh` | 源戳年龄与活跃判定（双时钟） |
 | `gt_fallback` | 恒为 `false` |
 | `reasons` | 失效原因码（见 §4） |
-| `extrinsics` | `calibration_id`、数值核 `digest`、派生出的 `t2_body_to_base` |
+| `extrinsics` | `calibration_id`、数值核 `digest`、`applies_to`（含 `execution_mode`）、`estimator.mode/extrinsic_est_en`、`t2_status`、名义 `body_from_sensor` 与派生 `effective_t2_body_to_base`（含 `is_identity`） |
 | `rejected` | `bad/future/back/jump` 计数；`duplicate` 单列 |
 
 `ok` 是与 `state` 同源派生的兼容字段，不是第二个判据。

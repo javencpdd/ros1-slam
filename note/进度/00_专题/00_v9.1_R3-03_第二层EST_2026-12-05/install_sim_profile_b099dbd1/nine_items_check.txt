@@ -1,0 +1,55 @@
+# T-20261205-03 九项验收逐项核对（2026-12-05 CST）
+
+结论符号：PASS=证据支持；FAIL=证据反对；INVALID=证据不足。本文件只记录卡上九项，不外推。
+
+## 1. schema v2 加载器只接受 v2，无 v1 双版本回退；缺键/重复 id/恒等生产 body 未声明等 fail-closed
+PASS。
+- 加载器：navigation/algorithms/localization/navigation_localization/extrinsics.py（load 校验 schema_version==2、必填键、profiles 唯一 id、allow_identity_body 语义）。
+- 用例：navigation/algorithms/localization/tests/test_extrinsics.py（20 tests OK，含缺失/重复 id/生产 body 恒等未声明等拒绝用例）；同包 test_extrinsics_repo.py 约束仓库实际文件。
+- 代码中无 v1 路径回退；旧 v1 文件与 framework 外参副本已列入删除（见第 6 项）。
+
+## 2. Profile 由 execution_mode+robot_model+sensor_set+estimator mode+extrinsic_est_en(+robot_id) 唯一选择；缺失、歧义、跨域、估计模式不符均拒绝
+PASS。
+- 选择函数 select() 按上述六元组筛选，0 个命中 → E_EXTRINSIC_NO_PROFILE；>1 命中 → E_EXTRINSIC_AMBIGUOUS；适用面不符 → E_EXTRINSIC_PROFILE_MISMATCH（用例覆盖）。
+- 运行侧负控（安装代际 b099dbd1 环境）：sim calibration_id + real_robot → rc=1；sim profile + extrinsic_est_en=True → rc=1；两例均 E_EXTRINSIC_PROFILE_MISMATCH（run_sim_profile/negative_*.log、negative_rc.txt）。
+
+## 3. 生产 Profile 数值与 v1 逐项一致，t2_status=nominal_pending_field_freeze；仿真 Profile 仅 body=identity 且 allow_identity_body=true，T2 仍非恒等
+PASS。
+- 生产 Profile lite3-m2-mid360-factory-20261128：base_from_sensor xyz [0,0,0.34] rpy [0,0.261799…,0]、body_from_sensor xyz [-0.011,-0.02329,0.04412] rpy [0,0,0]，与 v1 文件逐项相等（元素级比较全 True）；t2_status=nominal_pending_field_freeze；digest 30309d73…。
+- 仿真 Profile lite3-m2-mid360-sim-zero-20261205：body_from_sensor 全 0 且 allow_identity_body=true；base_from_sensor 同上；派生 T2 xyz [0.08799847533485705,-0.0,-0.32841478093828325] rpy [0,-0.2617993877991494,0]，非恒等；digest ab84fc6f…；t2_status=exact。
+- 安装态状态面 body_is_identity=true 且 effective_t2_body_to_base.is_identity=false（probe status_last），TF 打印与派生值一致。
+
+## 4. 标定 JSON 安装在 lite3_calibration 包，加载/派生在 navigation_localization 包，Assembly 只做选择并注入 calibration_id/digest
+PASS。
+- 数据：navigation/robots/lite3_calibration/calibration/robot_extrinsics.json（sha 95272928…）；安装空间 share 副本同 sha（verify_bundle.txt）。
+- 派生：navigation/algorithms/localization/navigation_localization/extrinsics.py（select/digest/body_to_base_rpy/resolve/check_observed）。
+- 选择：navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py 只调 extrinsics.select 并注入 9 个平铺参数；节点再按 id 解析复核，不自行选择。
+- 安装态 status.extrinsics.source 指向 b099dbd1 install/share/lite3_calibration/…，证明运行态从安装包读取。
+
+## 5. loc 节点强制 calibration_id/digest/estimator 校验，状态面显示 profile/estimator/t2_status/effective
+PASS。
+- framework/nodes/localization_node.py:173-198：_required('calibration_id') / _required('calibration_digest')；digest 不符 → E_EXTRINSIC_DIGEST；t2_status 不符 → E_EXTRINSIC_T2_STATUS；resolve 按 10 参数选择面复核适用面。
+- 状态面（probe status_last.extrinsics）：schema_version、calibration_id、digest、applies_to、estimator{mode, extrinsic_est_en}、t2_status、body_is_identity、nominal_body_from_sensor、effective_t2_body_to_base、source 全部在列。
+
+## 6. 六个 M2 图、验证脚本、探针/A-B 消费者全部改用 v2；旧 v1 文件与 framework 外参副本删除
+PASS。
+- 六个 M2 图（fixtures/graphs/graph_3d_m2_lio_{bt,bt_far,accept_bt,est,est_body,est_far}.yaml）均声明 extrinsics_file: navigation/robots/lite3_calibration/calibration/robot_extrinsics.json。
+- 脚本/消费者引用同一 v2 路径：test_execution.py、test_graph_3d_assembly.py、test_extrinsics*.py、test_m2_extrinsic_ab.py、loc_tf_contract_probe.launch、calibration_profile.py、m2_mapping.launch（注释）。
+- 全仓检索无 v1 路径（configs/lite3/robot_extrinsics.json）与 framework/extrinsics.py 的有效引用；旧文件已 staged 删除：configs/lite3/robot_extrinsics.json、framework/extrinsics.py、framework/pose_contract.py、tests/test_extrinsics.py、tests/test_pose_contract.py。
+
+## 7. 同一 raw JSONL 上 A/B 复算 PASS，invariant 对实测 EST 保持；错误运行域组合仅作负控拒绝
+PASS。
+- 同一探针 JSON（sha 202f1af3…）与同一 raw（sha cfcbb374…，4375 行）：
+  - sim_zero_body → PASS，invariant resid_norm_max 0.0（逐帧复算与实测 EST 零残差）；
+  - production → FAIL，reason "recomputed production profile disagrees with measured EST"，resid 0.051088；配对差 production−sim：dx +0.0008、dy −0.0233、dz +0.0454、norm 0.0511，std≈0（确定性系统平移，非 LIO 漂移）。
+- 错域与错估计模式仅出现在负控日志（rc=1），未接入运动链；主运行只用 sim Profile。
+
+## 8. 生成安装代际并在安装态以正确仿真 Profile 实测；EST 仍满足既有判据
+PASS。
+- 代际：b099dbd16742fba2fa5af94cc02ec6b9a6cce43263d28d3d383c2bbb9b64f53f（sources bb376a49…、env 3ea6015f…、builder 8ecdf7ba…），install-ready 记录与安装空间实物齐备（README §1）。
+- 安装态运行：探针 120 s/skip 5 s；status_last 为 sim calibration_id + digest ab84fc6f… + t2_status exact + source 指向本代际 install；TF body->base_link 与派生 T2 一致。
+- EST 既有判据：steady n=497，dxy mean 0.0514 / max 0.0786，dz mean 0.0426 / max 0.069，pair_quality 0.996，est_gap_max_s 0.121，status_parse_errors 0；EST（/v8/local/pose）与 GT（/sim/odom_gt）话题隔离。
+
+## 9. 受影响回归通过；独立 L1 复核无阻断项
+- 回归：PASS（scripts.verify 12 模块、框架全量 discover、localization 外参用例、calibration_profile rc=0；命令与读数见 regression_tests.txt；宿主缺 rospy 导致的 test_localization_contract 环境性报错单列，不属本片改动）。
+- 独立 L1：待提交后由同工具独立审查单元（独立 session，只读）执行，报告绑定被审提交 SHA 后另行提交；本文件在 L1 前不代签。

@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 
+import calibration_profile as profiles
 import rospy
 from nav_msgs.msg import Odometry
 from std_msgs.msg import String
@@ -24,8 +25,7 @@ from std_msgs.msg import String
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 LOC = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework', 'nodes',
                    'localization_node.py')
-EXTRINSICS = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'configs', 'lite3',
-                          'robot_extrinsics.json')
+CALIBRATION_ARGS = profiles.node_args()
 ODOM = '/probe/odom'
 LOC_STATUS = '/v8/local/localization_status'
 STOP = '/v8/safety/stop'
@@ -131,7 +131,7 @@ def main():
     try:
         loc = spawn([sys.executable, LOC,
                      '_source:=faster_lio', '_lio_topic:=' + ODOM,
-                     '_t2_source:=extrinsics', '_extrinsics_file:=' + EXTRINSICS,
+                     '_t2_source:=extrinsics'] + CALIBRATION_ARGS + [
                      '_frame:=map', '_lio_to_map:=false', '_quality:=converged',
                      '_localization_topic:=/v8/local/localization_ok'])
         safety = spawn(['roslaunch', '--screen', 'navigation_safety', 'safety_core_sim.launch'])

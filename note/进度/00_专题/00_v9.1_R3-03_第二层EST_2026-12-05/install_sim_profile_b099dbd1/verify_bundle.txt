@@ -1,0 +1,36 @@
+READY: 2026-12-04T19:30:07Z
+--- identity ---
+build_key b099dbd16742fba2fa5af94cc02ec6b9a6cce43263d28d3d383c2bbb9b64f53f
+env_sha256 3ea6015f45e4d526053bc7e83f118e12f33eddd3e42edba1a5f476a080393a86
+sources_sha256 bb376a499ec2633a620686c03509f3f3ea3ce2b2919c9f86c084fc4bc82bb8d9
+ready_keys ['identity_sha256', 'install_prefix', 'python_inventory_sha256', 'setup_sha256']
+ready_schema None
+--- verify_install ---
+[verify_install] expected an x86_sim Navigation installation
+verify_rc=2
+--- extrinsics byte-identity ---
+95272928b42c3a9fce1900a7f0eaa81343d84c5d7e4007973f81798d647340e6  navigation/robots/lite3_calibration/calibration/robot_extrinsics.json
+95272928b42c3a9fce1900a7f0eaa81343d84c5d7e4007973f81798d647340e6  /home/jack/ysc-code/ros1-slam/workspaces/navigation/x86_sim/x86_64/b099dbd16742fba2fa5af94cc02ec6b9a6cce43263d28d3d383c2bbb9b64f53f/install/share/lite3_calibration/calibration/robot_extrinsics.json
+--- localization package ---
+extrinsics.py
+__init__.py
+pose_contract.py
+--- scripts present ---
+run_dynamic_obstacles.py
+run_gate_relay.py
+run_localization_source.py
+run_permit_keeper.py
+run_safety_candidate_adapter.py
+run_start_relay.py
+--- plugins ---
+libbspline_opt.so
+libelevation_mapping_library.so
+libelevation_mapping_pcl_types.so
+libfaster_lio.so
+libfast_gicp.so
+libglobalmap_server_nodelet.so
+libhdl_global_localization.so
+libhdl_localization_nodelet.so
+liblite3_planar_drive.so
+liblivox_laser_simulation.so
+VERIFY_DONE

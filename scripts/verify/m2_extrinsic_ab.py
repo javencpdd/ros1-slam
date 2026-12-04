@@ -23,17 +23,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FRAMEWORK = ROOT / 'navigation/platform/nav_platform/framework'
-sys.path.insert(0, str(FRAMEWORK))
+LOCALIZATION = ROOT / 'navigation/algorithms/localization'
+sys.path.insert(0, str(LOCALIZATION))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import extrinsics as ex  # noqa: E402
-import pose_contract as pc  # noqa: E402
+from navigation_localization import extrinsics as ex  # noqa: E402
+from navigation_localization import pose_contract as pc  # noqa: E402
 from m2_est_chain_probe import (  # noqa: E402
     matmul, pose_to_matrix, stats, transform_point,
 )
 
-SCHEMA = 'm2_extrinsic_ab/1'
+SCHEMA = 'm2_extrinsic_ab/2'
 SIM_MARK = 'sim_zero_body'
 
 
@@ -75,19 +75,29 @@ def t1_from_probe(probe):
     return matrix_from_xyz_rpy_deg(edge['xyz'], edge['rpy_deg'])
 
 
-def t2_matrices(document):
-    if document.get('schema_version') != 1:
-        raise ValueError('extrinsics schema_version %r is not the v1 baseline'
-                         % document.get('schema_version'))
-    base = document['base_from_sensor']
-    body = document['body_from_sensor']
-    production = pc.body_to_base_from_pair(base['xyz'], base['rpy'],
-                                           body['xyz'], body['rpy'])
-    sim_zero = pc.body_to_base_from_pair(base['xyz'], base['rpy'],
-                                         [0.0, 0.0, 0.0], [0.0, 0.0, 0.0])
+def _select(document, execution_mode, args, extrinsic_est_en):
+    return ex.select(document, execution_mode, args.robot_model, args.sensor_set,
+                     args.estimator_mode, extrinsic_est_en,
+                     robot_id=args.production_robot_id if execution_mode == 'real_robot'
+                     else args.simulation_robot_id)
+
+
+def t2_matrices(document, args):
+    doc = ex.parse(document)
+    prod = _select(doc, 'real_robot', args, True)
+    sim = _select(doc, 'simulation', args, False)
     return {
-        'production': production,
-        SIM_MARK: sim_zero,
+        'production': ex.body_to_base(prod),
+        SIM_MARK: ex.body_to_base(sim),
+    }, {
+        'production': {'calibration_id': prod.calibration_id,
+                       'estimator': {'mode': prod.estimator_mode,
+                                     'extrinsic_est_en': prod.extrinsic_est_en},
+                       't2_status': prod.t2_status},
+        SIM_MARK: {'calibration_id': sim.calibration_id,
+                   'estimator': {'mode': sim.estimator_mode,
+                                 'extrinsic_est_en': sim.extrinsic_est_en},
+                   't2_status': sim.t2_status},
     }
 
 
@@ -108,8 +118,10 @@ def load_raw(path):
     return odom, gt, est, pairs
 
 
-def ab(probe, odom, gt, pairs, t2s, est):
+def ab(probe, odom, gt, pairs, t2s, est, profile_meta=None, est_profile='production'):
     t1 = t1_from_probe(probe)
+    if est_profile not in t2s:
+        raise ValueError('unknown est_profile %r' % est_profile)
     errors = {name: {'dx': [], 'dy': [], 'dz': [], 'dxy': [], 'norm': []}
               for name in t2s}
     deltas = {'dx': [], 'dy': [], 'dz': [], 'norm': []}
@@ -139,7 +151,7 @@ def ab(probe, odom, gt, pairs, t2s, est):
         deltas['dy'].append(delta[1])
         deltas['dz'].append(delta[2])
         deltas['norm'].append(math.sqrt(sum(v * v for v in delta)))
-        invariant.append((pair['est_stamp'], predicted[names[0]]))
+        invariant.append((pair['est_stamp'], predicted[est_profile]))
     residual = []
     for stamp, predicted in invariant:
         if stamp in est:
@@ -148,8 +160,9 @@ def ab(probe, odom, gt, pairs, t2s, est):
     report = {
         'schema': SCHEMA,
         'profiles': {
-            name: {'t2_body_to_base_xyz': list(t2[:3]),
-                   't2_body_to_base_rpy': list(pc.rpy_from_quat(t2[3:]))}
+            name: dict(profile_meta[name] if profile_meta else {},
+                       t2_body_to_base_xyz=list(t2[:3]),
+                       t2_body_to_base_rpy=list(pc.rpy_from_quat(t2[3:])))
             for name, t2 in t2s.items()
         },
         'pairs': {'input': len(pairs), 'matched': matched},
@@ -162,6 +175,7 @@ def ab(probe, odom, gt, pairs, t2s, est):
             'axes': {axis: stats(values) for axis, values in deltas.items()},
         },
         'invariant_against_first_profile': {
+            'profile': est_profile,
             'n': len(residual),
             'resid_norm_max': round(max(residual, default=0.0), 6),
             'resid_norm_mean': round(sum(residual) / len(residual), 6) if residual else None,
@@ -175,7 +189,7 @@ def ab(probe, odom, gt, pairs, t2s, est):
         report['reason'] = 'raw file lacks est rows for paired stamps'
     elif max(residual) > 1e-3:
         report['verdict'] = 'FAIL'
-        report['reason'] = 'recomputed first profile disagrees with measured EST'
+        report['reason'] = 'recomputed %s profile disagrees with measured EST' % est_profile
     else:
         report['verdict'] = 'PASS'
     return report
@@ -204,13 +218,23 @@ def main():
     parser.add_argument('--raw', required=True)
     parser.add_argument('--extrinsics', required=True)
     parser.add_argument('--out', required=True)
+    parser.add_argument('--robot-model', default='lite3')
+    parser.add_argument('--sensor-set', default='mid360')
+    parser.add_argument('--estimator-mode', default='faster_lio')
+    parser.add_argument('--production-robot-id', default='lite3')
+    parser.add_argument('--simulation-robot-id', default='generic_sim')
+    parser.add_argument('--est-profile', default='production',
+                        choices=['production', SIM_MARK],
+                        help='measured EST compares against this profile')
     args = parser.parse_args()
     with open(args.probe, 'r', encoding='utf-8') as stream:
         probe = json.load(stream)
     with open(args.extrinsics, 'r', encoding='utf-8') as stream:
         document = json.load(stream)
     odom, gt, est, pairs = load_raw(args.raw)
-    report = ab(probe, odom, gt, pairs, t2_matrices(document), est)
+    t2s, profile_meta = t2_matrices(document, args)
+    report = ab(probe, odom, gt, pairs, t2s, est, profile_meta,
+                est_profile=args.est_profile)
     report['identities'] = {
         'ab': identity(args, args.probe, args.raw),
         'probe': probe.get('identity'),
@@ -220,7 +244,16 @@ def main():
         'raw_sha256': sha256_file(args.raw),
         'extrinsics': os.path.abspath(args.extrinsics),
         'extrinsics_sha256': sha256_file(args.extrinsics),
-        'calibration_id': document['calibration_id'],
+        'extrinsics_schema': document.get('schema_version'),
+        'calibration_ids': {name: meta['calibration_id']
+                            for name, meta in profile_meta.items()},
+        'selection': {
+            'robot_model': args.robot_model,
+            'sensor_set': args.sensor_set,
+            'estimator_mode': args.estimator_mode,
+            'production_robot_id': args.production_robot_id,
+            'simulation_robot_id': args.simulation_robot_id,
+        },
     }
     rendered = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False)
     with open(args.out, 'w', encoding='utf-8') as stream:

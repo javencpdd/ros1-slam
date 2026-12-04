@@ -1,0 +1,31 @@
+# 2026-12-05 CST 受影响回归复跑（宿主 jack，python3 3.10.12，源码树对应安装代际 b099dbd1 + 本片幂等修复）
+
+# 1) scripts.verify 12 模块（探针、A/B、连通、隔离、第三方等，含本片新增/改写的 m2_extrinsic_ab 用例）
+$ python3 -m unittest scripts.verify.test_bt_navigation_runtime scripts.verify.test_graph_readiness scripts.verify.test_ledger_source_migration scripts.verify.test_m2_est_chain_probe scripts.verify.test_m2_extrinsic_ab scripts.verify.test_p4_judge_identity scripts.verify.test_project_standards scripts.verify.test_real_migration_gate scripts.verify.test_tf_chain_audit scripts.verify.test_tf_extrinsic_gate scripts.verify.test_third_party_coverage scripts.verify.test_v8_isolation
+Ran 213 tests in 30.454s
+OK
+rc=0
+
+# 2) nav_platform framework 全量 discover（绝对 PYTHONPATH；bt_swap 等子进程测试以 REPO 为 cwd）
+$ cd navigation/platform/nav_platform/framework
+$ PYTHONPATH="$PWD/../src:$PWD/../../../algorithms/common/geometry:$PWD/../../../algorithms/common/pose_safety:$PWD/../../../algorithms/common/trajectory_validation:$PWD/../../../algorithms/localization:$PWD/../../../interfaces:$PWD/../../../maps/nav_maps:$PWD/../../../robots/capability" python3 -m unittest discover -s tests
+Ran 468 tests in 76.131s
+FAILED (errors=1, skipped=1)
+rc=1
+# 唯一 error：test_localization_contract 加载失败 ModuleNotFoundError: nav_msgs
+#   宿主未装 ROS，环境性；该测试文件不在本片改动集内。其余 467 个用例通过（含 test_graph_wiring 12 项、
+#   test_execution 含 v2 选择/幂等复核/篡改拒绝用例）。
+
+# 3) localization 包用例（v2 加载器与仓库文件约束）
+$ cd navigation/algorithms/localization && python3 -m unittest discover -s tests
+Ran 33 tests in 1.712s
+OK
+rc=0
+# 其中 test_extrinsics.py 20 项覆盖：仅 v2、缺键/重复 id/生产 body 恒等未声明拒绝、六元组唯一选择、
+# 缺失/歧义/跨域/估计模式不符拒绝。
+
+# 4) 验证辅助脚本自检
+$ python3 scripts/verify/calibration_profile.py
+rc=0（静默通过）
+
+# 说明：安装态运行原件与 A/B 不在本文件重跑，见 run_sim_profile/（探针 JSON、raw JSONL、两臂 A/B、负控日志）。

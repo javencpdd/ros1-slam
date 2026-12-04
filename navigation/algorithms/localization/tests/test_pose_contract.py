@@ -1,11 +1,7 @@
 import math
-import sys
 import unittest
-from pathlib import Path
 
-FRAMEWORK = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(FRAMEWORK))
-import pose_contract as pc  # noqa: E402
+from navigation_localization import pose_contract as pc
 
 MOUNT_XYZ = (0.0, 0.0, 0.34)
 MOUNT_RPY = (0.0, math.radians(15.0), 0.0)
@@ -33,14 +29,14 @@ class PoseContractTests(unittest.TestCase):
 
     def test_inverse_round_trip_for_nonzero_pose(self):
         pose = pc.rigid((1.2, -0.7, 0.8), (0.2, -0.3, 1.1))
-        assert_pose_close(self, pc.compose(pose, pc.inverse(pose)), pc.rigid((0, 0, 0), (0, 0, 0)))
+        assert_pose_close(self, pc.compose(pose, pc.inverse(pose)),
+                          pc.rigid((0, 0, 0), (0, 0, 0)))
 
     def test_full_t1_t2_recovers_nonzero_base_attitude(self):
         initial_map_base = pc.rigid(BASE0_XYZ, BASE0_RPY)
         mount = pc.rigid(MOUNT_XYZ, MOUNT_RPY)
         map_camera = pc.compose(initial_map_base, mount)
         t2_xyz, t2_rpy = pc.invert_extrinsic(MOUNT_XYZ, MOUNT_RPY)
-
         for map_base in (
             pc.rigid((5.8, 2.1, 0.4), (0.0, 0.0, math.radians(35.0))),
             pc.rigid((4.3, 3.2, 0.6), (0.12, -0.18, -0.7)),
@@ -72,7 +68,8 @@ class PoseContractTests(unittest.TestCase):
 
     def test_rpy_round_trip(self):
         rpy = (0.2, -0.3, 1.1)
-        self.assertTrue(all(abs(a - b) < 1e-9 for a, b in zip(pc.rpy_from_quat(pc.quat_from_rpy(*rpy)), rpy)))
+        self.assertTrue(all(abs(a - b) < 1e-9
+                            for a, b in zip(pc.rpy_from_quat(pc.quat_from_rpy(*rpy)), rpy)))
 
 
 if __name__ == '__main__':

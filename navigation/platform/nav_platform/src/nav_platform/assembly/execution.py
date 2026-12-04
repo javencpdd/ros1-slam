@@ -10,6 +10,7 @@ import json
 
 from pathlib import Path
 import sys
+from nav_platform.assembly import calibration as calibration_profiles
 from nav_platform.assembly.config import FrameworkError
 
 MODES = ('simulation', 'real_robot')
@@ -215,7 +216,7 @@ def check_component(instance, component, execution_context=None, load_yaml=None)
             raise FrameworkError('E_EXEC_MODE', 'UDP boundary currently supports simulation only')
         params['target'] = loopback_endpoint(params.get('target'))
         params['bind'] = loopback_endpoint(params.get('bind', '127.0.0.1:0'), allow_zero=True)
-    return params
+    return calibration_profiles.apply(component, params, resolved)
 
 
 def component_digest(component):

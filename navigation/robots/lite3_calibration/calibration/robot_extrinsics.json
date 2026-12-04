@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "_doc": [
+    "Lite3 标定唯一真源（v2 单源多 Profile；2026-12-05 真人裁定）。",
+    "标定数据归 Robots；Profile 选择归 Assembly；T2 派生与位姿变换归 Localization。",
+    "共享几何只写一次：frames 与 base_from_sensor 在文件顶层；每个 Profile 只写",
+    "自己的 body_from_sensor 与适用面。任何消费者不得自存第二套转换参数。",
+    "生产 Profile 数值与 v1 逐项一致：body_from_sensor 是 Mid-360 工厂标定值，",
+    "t2_status=nominal_pending_field_freeze 表示该值仍是名义工厂值、尚未经现场",
+    "运动验证固化；生产在线估计 extrinsic_est_en=true 不变。",
+    "仿真 Profile：已核实仿真 LIO 的 body 与 rslidar 同点，故 body_from_sensor=identity，",
+    "并显式 allow_identity_body=true；这不等于 T2 是单位变换——T2 仍由",
+    "base_from_sensor ∘ inverse(body_from_sensor) 派生。仿真 LIO 的",
+    "extrinsic_est_en=false，t2_status=exact。",
+    "选择必须同时匹配 execution_mode / robot_model / sensor_set / estimator mode /",
+    "extrinsic_est_en（生产再匹配 robot_id）；缺失、歧义、跨域混用与估计模式不符均拒绝。",
+    "格式用 JSON：宿主 Python 没有保证可用的 PyYAML，外参读取不能依赖可选包。"
+  ],
+  "frames": {
+    "base": "base_link",
+    "sensor": "rslidar",
+    "body": "body"
+  },
+  "base_from_sensor": {
+    "xyz": [0.0, 0.0, 0.34],
+    "rpy": [0.0, 0.2617993877991494, 0.0]
+  },
+  "profiles": [
+    {
+      "calibration_id": "lite3-m2-mid360-factory-20261128",
+      "applies_to": {
+        "robot_model": "lite3",
+        "sensor_set": "mid360",
+        "execution_mode": "real_robot",
+        "robot_ids": ["lite3"]
+      },
+      "estimator": {
+        "mode": "faster_lio",
+        "extrinsic_est_en": true,
+        "t2_status": "nominal_pending_field_freeze"
+      },
+      "body_from_sensor": {
+        "xyz": [-0.011, -0.02329, 0.04412],
+        "rpy": [0.0, 0.0, 0.0]
+      }
+    },
+    {
+      "calibration_id": "lite3-m2-mid360-sim-zero-20261205",
+      "applies_to": {
+        "robot_model": "lite3",
+        "sensor_set": "mid360",
+        "execution_mode": "simulation"
+      },
+      "estimator": {
+        "mode": "faster_lio",
+        "extrinsic_est_en": false,
+        "t2_status": "exact"
+      },
+      "body_from_sensor": {
+        "xyz": [0.0, 0.0, 0.0],
+        "rpy": [0.0, 0.0, 0.0]
+      },
+      "allow_identity_body": true
+    }
+  ]
+}

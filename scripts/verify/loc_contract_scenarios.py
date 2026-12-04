@@ -27,6 +27,7 @@ import sys
 import threading
 import time
 
+import calibration_profile as profiles
 import rospy
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Odometry
@@ -37,8 +38,7 @@ LOC_SCRIPT = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'frame
                           'nodes', 'localization_node.py')
 GATE_SCRIPT = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework',
                            'nodes', 'loc_motion_gate_node.py')
-EXTRINSICS = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'configs', 'lite3',
-                          'robot_extrinsics.json')
+CALIBRATION_ARGS = profiles.node_args()
 
 ODOM = '/probe/odom'
 POSE = '/v8/local/pose'
@@ -176,7 +176,7 @@ def wait_for(predicate, timeout, step=0.1):
 def loc_argv(extra=()):
     return [sys.executable, LOC_SCRIPT,
             '_source:=faster_lio', '_lio_topic:=' + ODOM,
-            '_t2_source:=extrinsics', '_extrinsics_file:=' + EXTRINSICS,
+            '_t2_source:=extrinsics'] + CALIBRATION_ARGS + [
             '_frame:=map', '_lio_to_map:=false', '_max_age_s:=0.5',
             '_health_ttl_s:=0.3', '_pose_topic:=' + POSE,
             '_localization_topic:=' + OK, '_status_topic:=' + LOC_STATUS,

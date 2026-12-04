@@ -39,9 +39,9 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool, String
 import tf2_ros
 
-import extrinsics as ex
 import localization_contract as lc
-import pose_contract as pc
+from navigation_localization import extrinsics as ex
+from navigation_localization import pose_contract as pc
 
 
 def parse_vector(value, size=3):
@@ -157,16 +157,46 @@ def _flag(name, default):
     return bool(value)
 
 
+def _required(name):
+    if not rospy.has_param('~' + name):
+        raise SystemExit('E_EXTRINSIC_SELECTION: ~%s is required' % name)
+    return rospy.get_param('~' + name)
+
+
 def load_extrinsics(path, required):
-    """外参加载：要求时缺失即拒起，不退回"零外参"这种静默错误。"""
+    """按 Assembly 注入的身份解析 Profile；不接受"按文件取默认 Profile"。"""
     if not path:
         if required:
             raise SystemExit('E_EXTRINSIC_REQUIRED: ~extrinsics_file is empty')
         return None
+    selection = {
+        'calibration_id': _required('calibration_id'),
+        'calibration_digest': _required('calibration_digest'),
+        'execution_mode': _required('execution_mode'),
+        'robot_model': _required('robot_model'),
+        'sensor_set': _required('sensor_set'),
+        'estimator_mode': _required('estimator_mode'),
+        'robot_id': _required('robot_id'),
+    }
+    if not isinstance(_required('extrinsic_est_en'), bool):
+        raise SystemExit('E_EXTRINSIC_SELECTION: ~extrinsic_est_en must be boolean')
+    selection['extrinsic_est_en'] = rospy.get_param('~extrinsic_est_en')
     try:
-        return ex.load(path)
+        document = ex.load(path)
+        resolved = ex.resolve(document, selection['calibration_id'],
+                             selection['execution_mode'], selection['robot_model'],
+                             selection['sensor_set'], selection['estimator_mode'],
+                             selection['extrinsic_est_en'], robot_id=selection['robot_id'])
     except ex.ExtrinsicError as error:
         raise SystemExit('%s: %s' % (error.code, error.detail))
+    if ex.digest(resolved) != selection['calibration_digest']:
+        raise SystemExit('E_EXTRINSIC_DIGEST: selected profile digest != Assembly-provided '
+                         'calibration_digest')
+    declared_status = rospy.get_param('~calibration_t2_status', None)
+    if declared_status is not None and declared_status != resolved.t2_status:
+        raise SystemExit('E_EXTRINSIC_T2_STATUS: ~calibration_t2_status %r != profile %r'
+                         % (declared_status, resolved.t2_status))
+    return resolved
 
 
 def main():

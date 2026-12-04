@@ -194,7 +194,12 @@ instances:
       # 收敛由健康门、新鲜度门与跳变门守，未声明时适配层默认 unknown 并降级。
       quality: converged
       # 仓库相对：render.py 会翻成 $(find nav_platform)/configs/…，换挂载点仍可解析。
-      extrinsics_file: navigation/platform/nav_platform/configs/lite3/robot_extrinsics.json
+      calibration:
+        robot_model: lite3
+        sensor_set: mid360
+        estimator_mode: faster_lio
+        extrinsic_est_en: false
+      extrinsics_file: navigation/robots/lite3_calibration/calibration/robot_extrinsics.json
       publish_tf: true
       # T3 base -> planning contact reference.
       pose_plan_topic: /v8/local/pose_plan

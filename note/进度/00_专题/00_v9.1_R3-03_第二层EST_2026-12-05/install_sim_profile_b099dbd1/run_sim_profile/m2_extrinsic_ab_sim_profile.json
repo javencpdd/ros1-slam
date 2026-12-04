@@ -1,0 +1,267 @@
+{
+  "identities": {
+    "ab": {
+      "argv": [
+        "scripts/verify/m2_extrinsic_ab.py",
+        "--probe",
+        "note/进度/00_专题/00_v9.1_R3-03_第二层EST_2026-12-05/install_sim_profile_b099dbd1/run_sim_profile/m2_est_chain_probe.json",
+        "--raw",
+        "note/进度/00_专题/00_v9.1_R3-03_第二层EST_2026-12-05/install_sim_profile_b099dbd1/run_sim_profile/m2_est_chain_probe.raw.jsonl",
+        "--extrinsics",
+        "navigation/robots/lite3_calibration/calibration/robot_extrinsics.json",
+        "--out",
+        "note/进度/00_专题/00_v9.1_R3-03_第二层EST_2026-12-05/install_sim_profile_b099dbd1/run_sim_profile/m2_extrinsic_ab_sim_profile.json",
+        "--est-profile",
+        "sim_zero_body"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam",
+      "host": "jack",
+      "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+      "probe": "/home/jack/ysc-code/ros1-slam/note/进度/00_专题/00_v9.1_R3-03_第二层EST_2026-12-05/install_sim_profile_b099dbd1/run_sim_profile/m2_est_chain_probe.json",
+      "probe_sha256": "202f1af358c6cd60987ba250f0889d66ce6783facc94cb47163774451fa00eb6",
+      "python": "3.10.12",
+      "raw": "/home/jack/ysc-code/ros1-slam/note/进度/00_专题/00_v9.1_R3-03_第二层EST_2026-12-05/install_sim_profile_b099dbd1/run_sim_profile/m2_est_chain_probe.raw.jsonl",
+      "raw_sha256": "cfcbb374165c7b038e181733edadc8f9f20482a37af256b820fd56e246d9dd88",
+      "script": "/home/jack/ysc-code/ros1-slam/scripts/verify/m2_extrinsic_ab.py",
+      "script_sha256": "71397036b0c9b4eac6a2211da922ddb0af3d21995611a675134f7aad00b66dbc",
+      "user": "jack"
+    },
+    "probe": {
+      "argv": [
+        "/opt/ros1-slam/scripts/verify/m2_est_chain_probe.py",
+        "--seconds",
+        "120",
+        "--skip",
+        "5",
+        "--pair-tol",
+        "0.02",
+        "--out",
+        "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R3-03_第二层EST_2026-12-05/install_sim_profile_b099dbd1/run_sim_profile/m2_est_chain_probe.json",
+        "--raw-out",
+        "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R3-03_第二层EST_2026-12-05/install_sim_profile_b099dbd1/run_sim_profile/m2_est_chain_probe.raw.jsonl",
+        "--git-root",
+        "/opt/ros1-slam"
+      ],
+      "cwd": "/opt/ros1-slam",
+      "field_doc": "scripts/verify/m2_est_chain_probe_fields.md",
+      "finished_wall": 1796412840.1357677,
+      "gazebo_master_uri": "http://127.0.0.1:11451",
+      "git_commit": "60e5f2e37b80d475e2f16903af0796058cf1b4da",
+      "git_dirty": true,
+      "git_root": "/opt/ros1-slam",
+      "git_status": {
+        "deleted": 35,
+        "entries": 411,
+        "modified": 22,
+        "other": 0,
+        "untracked": 354
+      },
+      "hostname": "4999c7bb25e2",
+      "nav_install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/b099dbd16742fba2fa5af94cc02ec6b9a6cce43263d28d3d383c2bbb9b64f53f/install",
+      "pair_tol_s": 0.02,
+      "probe_blob_sha256": "e89c4894ca5b3c4bc2c79538428c165efeec827f94c0b4d342bd2a298270919a",
+      "probe_script": "scripts/verify/m2_est_chain_probe.py",
+      "probe_source": "/opt/ros1-slam/scripts/verify/m2_est_chain_probe.py",
+      "python": "3.8.10",
+      "raw_readings": {
+        "field_doc": "scripts/verify/m2_est_chain_probe_fields.md",
+        "lines": 4375,
+        "path": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R3-03_第二层EST_2026-12-05/install_sim_profile_b099dbd1/run_sim_profile/m2_est_chain_probe.raw.jsonl",
+        "sha256": "cfcbb374165c7b038e181733edadc8f9f20482a37af256b820fd56e246d9dd88"
+      },
+      "ros_distro": "noetic",
+      "ros_master_uri": "http://127.0.0.1:11441",
+      "schema": "m2_est_chain_probe/2",
+      "seconds_requested": 120.0,
+      "skip_s": 5.0,
+      "started_wall": 1796412720.0773675,
+      "topics": {
+        "cloud": "/rslidar_points",
+        "est": "/v8/local/pose",
+        "gt": "/sim/odom_gt",
+        "imu": "/livox/imu",
+        "odom": "/Odometry",
+        "status": "/v8/local/localization_status"
+      },
+      "user": "ros1-slam"
+    }
+  },
+  "inputs": {
+    "calibration_ids": {
+      "production": "lite3-m2-mid360-factory-20261128",
+      "sim_zero_body": "lite3-m2-mid360-sim-zero-20261205"
+    },
+    "extrinsics": "/home/jack/ysc-code/ros1-slam/navigation/robots/lite3_calibration/calibration/robot_extrinsics.json",
+    "extrinsics_schema": 2,
+    "extrinsics_sha256": "95272928b42c3a9fce1900a7f0eaa81343d84c5d7e4007973f81798d647340e6",
+    "probe_sha256": "202f1af358c6cd60987ba250f0889d66ce6783facc94cb47163774451fa00eb6",
+    "raw_sha256": "cfcbb374165c7b038e181733edadc8f9f20482a37af256b820fd56e246d9dd88",
+    "selection": {
+      "estimator_mode": "faster_lio",
+      "production_robot_id": "lite3",
+      "robot_model": "lite3",
+      "sensor_set": "mid360",
+      "simulation_robot_id": "generic_sim"
+    }
+  },
+  "invariant_against_first_profile": {
+    "n": 497,
+    "profile": "sim_zero_body",
+    "resid_norm_max": 0.0,
+    "resid_norm_mean": 0.0
+  },
+  "paired_delta_first_minus_second": {
+    "axes": {
+      "dx": {
+        "max": 0.0013,
+        "mean": 0.0008,
+        "min": 0.0003,
+        "n": 497,
+        "std": 0.0001
+      },
+      "dy": {
+        "max": -0.0224,
+        "mean": -0.0233,
+        "min": -0.024,
+        "n": 497,
+        "std": 0.0003
+      },
+      "dz": {
+        "max": 0.0459,
+        "mean": 0.0454,
+        "min": 0.0451,
+        "n": 497,
+        "std": 0.0001
+      },
+      "norm": {
+        "max": 0.0511,
+        "mean": 0.0511,
+        "min": 0.0511,
+        "n": 497,
+        "std": 0.0
+      }
+    },
+    "first": "production",
+    "second": "sim_zero_body"
+  },
+  "pairs": {
+    "input": 497,
+    "matched": 497
+  },
+  "per_profile_error": {
+    "production": {
+      "dx": {
+        "max": -0.0248,
+        "mean": -0.0481,
+        "min": -0.0761,
+        "n": 497,
+        "std": 0.0088
+      },
+      "dxy": {
+        "max": 0.0766,
+        "mean": 0.0498,
+        "min": 0.0248,
+        "n": 497,
+        "std": 0.0087
+      },
+      "dy": {
+        "max": 0.0138,
+        "mean": -0.0097,
+        "min": -0.0312,
+        "n": 497,
+        "std": 0.008
+      },
+      "dz": {
+        "max": 0.1145,
+        "mean": 0.088,
+        "min": 0.0513,
+        "n": 497,
+        "std": 0.0103
+      },
+      "norm": {
+        "max": 0.1261,
+        "mean": 0.1016,
+        "min": 0.0733,
+        "n": 497,
+        "std": 0.0088
+      }
+    },
+    "sim_zero_body": {
+      "dx": {
+        "max": -0.0255,
+        "mean": -0.0489,
+        "min": -0.0771,
+        "n": 497,
+        "std": 0.0088
+      },
+      "dxy": {
+        "max": 0.0786,
+        "mean": 0.0514,
+        "min": 0.031,
+        "n": 497,
+        "std": 0.0086
+      },
+      "dy": {
+        "max": 0.0366,
+        "mean": 0.0136,
+        "min": -0.0077,
+        "n": 497,
+        "std": 0.0079
+      },
+      "dz": {
+        "max": 0.069,
+        "mean": 0.0426,
+        "min": 0.0056,
+        "n": 497,
+        "std": 0.0103
+      },
+      "norm": {
+        "max": 0.0908,
+        "mean": 0.0676,
+        "min": 0.0523,
+        "n": 497,
+        "std": 0.0078
+      }
+    }
+  },
+  "profiles": {
+    "production": {
+      "calibration_id": "lite3-m2-mid360-factory-20261128",
+      "estimator": {
+        "extrinsic_est_en": true,
+        "mode": "faster_lio"
+      },
+      "t2_body_to_base_rpy": [
+        0.0,
+        -0.2617993877991494,
+        0.0
+      ],
+      "t2_body_to_base_xyz": [
+        0.07699847533485706,
+        -0.02329,
+        -0.28429478093828325
+      ],
+      "t2_status": "nominal_pending_field_freeze"
+    },
+    "sim_zero_body": {
+      "calibration_id": "lite3-m2-mid360-sim-zero-20261205",
+      "estimator": {
+        "extrinsic_est_en": false,
+        "mode": "faster_lio"
+      },
+      "t2_body_to_base_rpy": [
+        0.0,
+        -0.2617993877991494,
+        0.0
+      ],
+      "t2_body_to_base_xyz": [
+        0.08799847533485705,
+        -0.0,
+        -0.32841478093828325
+      ],
+      "t2_status": "exact"
+    }
+  },
+  "schema": "m2_extrinsic_ab/2",
+  "verdict": "PASS"
+}

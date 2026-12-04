@@ -47,6 +47,14 @@ def plan_for(path):
     return render.render_plan(graph, catalog, graph_mod.check(graph, catalog)), catalog
 
 
+def calibration_params():
+    return {
+        'calibration': {'robot_model': 'lite3', 'sensor_set': 'mid360',
+                        'estimator_mode': 'faster_lio', 'extrinsic_est_en': False},
+        'extrinsics_file': 'navigation/robots/lite3_calibration/calibration/robot_extrinsics.json',
+    }
+
+
 @contextmanager
 def no_execution_effects():
     original_import = builtins.__import__
@@ -467,7 +475,7 @@ class ExecutionTests(unittest.TestCase):
         catalog = config.load_components(MANIFESTS)
         component = catalog['components']['v8.fw.localization_source']
         with no_execution_effects():
-            command, _ = runtime.default_command({'id': 'loc', 'params': {}}, component)
+            command, _ = runtime.default_command({'id': 'loc', 'params': calibration_params()}, component)
         # 2026-12-01（R2-03）：默认源由 sim_gt 改为 faster_lio —— GT 不能当缺省位姿源，
         # 默认值本身就是"禁止 GT fallback"的一部分；这里随实现一起改，不是放宽断言。
         self.assertIn('_source:=faster_lio', command)
@@ -475,13 +483,60 @@ class ExecutionTests(unittest.TestCase):
         self.rejected('E_EXEC_BACKEND', lambda: runtime.default_command(
             {'id': 'loc', 'params': {'source': 'vendor_hardware'}}, component))
 
+    def test_calibration_profile_is_selected_from_context_and_fails_closed(self):
+        catalog = config.load_components(MANIFESTS)
+        component = catalog['components']['v8.fw.localization_source']
+        graph = config.load_graph(GRAPHS / 'graph_3d_m2_lio_est.yaml')
+        instance = next(item for item in graph['instances'].values()
+                        if item['component'] == 'v8.fw.localization_source')
+        with no_execution_effects():
+            sim = execution.check_component(
+                instance, component,
+                {'execution_mode': 'simulation', 'robot_id': 'generic_sim'},
+                config.load_yaml)
+        self.assertEqual(sim['calibration_id'], 'lite3-m2-mid360-sim-zero-20261205')
+        self.assertEqual(sim['calibration_t2_status'], 'exact')
+        self.assertFalse(sim['extrinsic_est_en'])
+        self.assertNotIn('calibration', sim)
+        # 仿真图只声明 simulation：真实运行域套进来必须拒，生产 Profile 不能
+        # 被装进未接真实位姿链的仿真图。
+        self.rejected('E_EXEC_MODE', lambda: execution.check_component(
+            instance, component,
+            {'execution_mode': 'real_robot', 'robot_id': 'lite3'},
+            config.load_yaml))
+        mismatched = copy.deepcopy(instance)
+        mismatched['params']['calibration']['extrinsic_est_en'] = True
+        self.rejected('E_CALIBRATION_PROFILE', lambda: execution.check_component(
+            mismatched, component,
+            {'execution_mode': 'simulation', 'robot_id': 'generic_sim'},
+            config.load_yaml))
+        undeclared = copy.deepcopy(instance)
+        undeclared['params'].pop('calibration')
+        self.rejected('E_CALIBRATION_DECL', lambda: execution.check_component(
+            undeclared, component,
+            {'execution_mode': 'simulation', 'robot_id': 'generic_sim'},
+            config.load_yaml))
+        # graph.check 注入后 render 的 check_plan 会再复核同一实例：必须幂等，
+        # 且注入值被改过要拒——复核按文件重算并逐项比对，不是原样放行。
+        again = execution.check_component(
+            {'id': 'loc', 'params': copy.deepcopy(sim)}, component,
+            {'execution_mode': 'simulation', 'robot_id': 'generic_sim'},
+            config.load_yaml)
+        self.assertEqual(again, sim)
+        tampered = copy.deepcopy(sim)
+        tampered['calibration_digest'] = '0' * 64
+        self.rejected('E_CALIBRATION_PROFILE', lambda: execution.check_component(
+            {'id': 'loc', 'params': tampered}, component,
+            {'execution_mode': 'simulation', 'robot_id': 'generic_sim'},
+            config.load_yaml))
+
     def test_selector_checks_effective_config_precedence_and_hash(self):
         catalog = config.load_components(MANIFESTS)
         component = catalog['components']['v8.fw.localization_source']
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'params.yaml'
             path.write_text('source: unknown_backend\n')
-            item = {'id': 'loc', 'params': {}, 'config': str(path)}
+            item = {'id': 'loc', 'params': calibration_params(), 'config': str(path)}
             self.rejected('E_EXEC_BACKEND', lambda: execution.check_component(item, component, load_yaml=config.load_yaml))
             item['params']['source'] = 'faster_lio'
             with no_execution_effects():

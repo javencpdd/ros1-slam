@@ -27,6 +27,7 @@ import sys
 import threading
 import time
 
+import calibration_profile as profiles
 import rospy
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
@@ -156,8 +157,7 @@ SAFETY_SCRIPT = os.path.join(REPO, 'ws', 'src', 'navigation', 'safety', 'scripts
                              'safety_core_node.py')
 LOC_SCRIPT = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework',
                           'nodes', 'localization_node.py')
-EXTRINSICS = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'configs', 'lite3',
-                          'robot_extrinsics.json')
+CALIBRATION_ARGS = profiles.node_args()
 
 
 def detect_stale_nodes(names=('/safety_core', '/v8/3d/loc/loc')):
@@ -246,7 +246,7 @@ def main():
                           '_source:=faster_lio', '_lio_topic:=' + ODOM,
                           # faster_lio 的位姿是 body(IMU) 系，必须走外参派生 T2；
                           # 本探针不关心位姿数值，但也不许用 identity_base 绕过配对校验。
-                          '_t2_source:=extrinsics', '_extrinsics_file:=' + EXTRINSICS,
+                          '_t2_source:=extrinsics'] + CALIBRATION_ARGS + [
                           '_frame:=map', '_lio_to_map:=false',
                           # 本探针不测质量维度，显式声明已收敛（默认 unknown 会降级）
                           '_quality:=converged',
