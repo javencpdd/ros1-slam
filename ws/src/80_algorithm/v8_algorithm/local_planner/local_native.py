@@ -279,13 +279,12 @@ def _planned_contact(map_value, point, config, surfaces=None, cell_sets=None,
             'map_version': map_value.get('map_version')}
 
 
-def declared_transfer_edge(surfaces, source_id, target_id):
+def declared_transfer_edge(surfaces, source_id, target_id, config):
     """source→target 若是**已声明**的跨面转移边（step/slope），返回该边，否则 None。
 
     为什么抽出来：R3-02 D 项实测出三套语义——plan 拒中间高度、track_segment 放行、
     evaluate 又按直线放行。三处必须认同一份"合法跨面转移"的定义，否则同一条腿在
-    计划、执行、评价里各说各话。本函数只判"边上有没有声明"，高差上限在
-    transfer_state() 里按 max_step_m 判——执行侧的历史语义不含高差判据，不在此收紧。
+    计划、执行、评价里各说各话。高差仍受既有 max_step_m 约束，不引入新阈值。
     """
     source = surfaces.get(source_id)
     if source is None or target_id not in surfaces or source_id == target_id:
@@ -300,6 +299,9 @@ def declared_transfer_edge(surfaces, source_id, target_id):
                         if item.get('to') == source_id and item.get('bidirectional')), None)
         edge = reverse
     if edge is None or edge.get('kind') not in ('step', 'slope'):
+        return None
+    height = abs(surfaces[target_id]['z_reference'] - source['z_reference'])
+    if not math.isfinite(height) or height > config.max_step_m + 1e-9:
         return None
     return edge
 
@@ -330,15 +332,11 @@ def transfer_state(map_value, source_id, target_id, point, config,
     if surfaces is None:
         surfaces = {s['surface_id']: s for s in map_value.get('surfaces', ())
                     if s.get('traversability') == 'supported'}
-    edge = declared_transfer_edge(surfaces, source_id, target_id)
+    edge = declared_transfer_edge(surfaces, source_id, target_id, config)
     if edge is None:
         return None
     source_z = surfaces[source_id]['z_reference']
     target_z = surfaces[target_id]['z_reference']
-    height = abs(target_z - source_z)
-    if not math.isfinite(height) or height > config.max_step_m + 1e-9:
-        # 高差超过已治理台阶能力：不是"已声明可转移"，不给受控转移。
-        return None
     low, high = sorted((source_z, target_z))
     if not low - 1e-9 <= point[2] <= high + 1e-9:
         return None
@@ -798,7 +796,7 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
         target_surface = surfaces.get(contacts[1])
         if source_surface is not None and target_surface is not None:
             # 与 plan() 共用同一份"已声明转移"定义：含双向边的反向一侧。
-            edge = declared_transfer_edge(surfaces, contacts[0], contacts[1])
+            edge = declared_transfer_edge(surfaces, contacts[0], contacts[1], config)
             low, high = sorted((source_surface['z_reference'],
                                 target_surface['z_reference']))
             declared_transfer = bool(
