@@ -12,27 +12,17 @@ catkin_install_python(PROGRAMS
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}/planner)
 
 catkin_install_python(PROGRAMS
-  local_planner/path_goal_node.py
-  local_planner/ros_node.py
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}/local_planner)
-
-catkin_install_python(PROGRAMS
   scripts/run_topic_node.py
-  scripts/run_local_ros_node.py
   scripts/run_cmd3d_mux.py
   scripts/run_global_far.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 
 install(PROGRAMS planner/topic_node.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME v8_global_planner.py)
-install(PROGRAMS local_planner/path_goal_node.py
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME v8_path_goal.py)
-install(PROGRAMS local_planner/ros_node.py
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME v8_local_planner.py)
-
-# 模块闭包（2026-12-04）：入口文件需要同目录的兄弟模块（support_planner、local_native…），
-# 只装入口会在安装态 ModuleNotFoundError。把两个实现目录整片装到 lib/<pkg>/<sub>，
-# 与入口同层，shim 按自身位置即可找到；不装 tests，避免把测试件带进运行面。
+# 模块闭包（2026-12-04）：入口文件需要同目录的兄弟模块（support_planner 等），
+# 只装入口会在安装态 ModuleNotFoundError。R3-02 起局部规划/跟踪已迁出本包
+# （lite3_local_planning / lite3_tracking），local_planner 仅余 cmd3d_mux 与
+# kinematic3d 两个暂留件（责任包 R3-02 Safety 切片），仍随本目录闭合安装。
 install(DIRECTORY planner local_planner representation
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
   PATTERN "__pycache__" EXCLUDE

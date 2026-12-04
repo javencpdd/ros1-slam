@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>lite3_local_planning</name>
+  <version>0.1.0</version>
+  <description>v9.1 局部规划：路径点/Route 入口、时空搜索与规划状态面（R3-02 自 v8_algorithm/local_planner 迁入）。</description>
+  <maintainer email="dev@example.com">ros1-slam</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>roslaunch</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>actionlib</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>v8_msgs</exec_depend>
+  <!-- 过渡依赖：support_map 仍在 v8_algorithm/representation，R3-03 迁移地图表示后解除。 -->
+  <exec_depend>v8_algorithm</exec_depend>
+  <exec_depend>lite3_tracking</exec_depend>
+</package>

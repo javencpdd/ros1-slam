@@ -35,7 +35,7 @@ R1127 upstairs-r3 的完成前原始点仍在地面格内，随后旧负向命�
 从仓根、已加载工作区环境且专用 master 就绪时运行：
 
 ```bash
-python3 -B navigation/platform/nav_platform/local_planner/ros_node.py \
+python3 -B navigation/algorithms/planning/local/lite3_local_planning/ros_node.py \
   _map_json:=/absolute/support-map.json
 ```
 
@@ -68,7 +68,7 @@ pose/obstacles/localization 需持续心跳，缺失/过期输出零速。PoseSt
 
 ## 两种命令链
 
-[cmd3d_mux_node.py](cmd3d_mux_node.py) 为实验三维 carrier 保留 map 系 xyz，检查 frame/时效/hold 后写唯一 `/cmd_vel`；它不是 Lite3 平面 mux 的同义替代。[pose_mux.py](pose_mux.py) 提供定位源交接门，相关 smoke 验证一致切换与跳变拒绝。
+[cmd3d_mux_node.py](../../../../../ws/src/80_algorithm/v8_algorithm/local_planner/cmd3d_mux_node.py) 为实验三维 carrier 保留 map 系 xyz，检查 frame/时效/hold 后写唯一 `/cmd_vel`；它不是 Lite3 平面 mux 的同义替代（暂留 v8_algorithm，退出条件见迁移切片记录）。[pose_mux_node.py](../../../../tracking/lite3_tracking/pose_mux_node.py) 提供定位源交接门，相关 smoke 验证一致切换与跳变拒绝。
 
 Lite3 app 采用 plain Twist→`/cmd_vel_raw`→生产 safe_cmd_vel_mux→`/cmd_vel`。启用plain输出时验证有限非零四元数并规范化，按 Rz(yaw) 的逆旋转 map XY 到同一base原点的机体航向平面：yaw=π/2时 map(1,0)→body(0,-1)。非零vz请求（绝对值>1e-6，仅数值零容差）、非法姿态/速度（含数值转换溢出）或源时间均在两条命令发布之前决定归零，plain六轴零；关闭plain时保留map三维运动。此适配不含完整6D参考点平移、roll/pitch动态控制或支撑高度补偿，目标机/爬阶能力尚未验证。完整配置与限速/感知边界见[Lite3 配置](../../../../../navigation/platform/nav_platform/configs/lite3/README.md)。
 
@@ -77,14 +77,14 @@ Lite3 app 采用 plain Twist→`/cmd_vel_raw`→生产 safe_cmd_vel_mux→`/cmd_
 ## 测试和运行探针
 
 ```bash
-python3 -B navigation/platform/nav_platform/local_planner/test_local_native.py
-python3 -B navigation/platform/nav_platform/local_planner/test_execution.py
-python3 -B navigation/platform/nav_platform/local_planner/test_ros_node_policy.py
-python3 -B navigation/platform/nav_platform/local_planner/test_pose_command_adapter.py
+python3 -B navigation/algorithms/planning/local/lite3_local_planning/tests/test_local_native.py
+python3 -B navigation/algorithms/planning/local/lite3_local_planning/tests/test_execution.py
+python3 -B navigation/algorithms/planning/local/lite3_local_planning/tests/test_ros_node_policy.py
+python3 -B navigation/algorithms/planning/local/lite3_local_planning/tests/test_pose_command_adapter.py
 python3 -B -m unittest discover -s navigation/platform/nav_platform/common
-python3 -B navigation/platform/nav_platform/local_planner/test_planner_worker.py
-python3 -B navigation/platform/nav_platform/local_planner/test_cmd3d_arbiter.py
-python3 -B navigation/platform/nav_platform/local_planner/demo.py --out /tmp/a5-local.json
+python3 -B navigation/algorithms/planning/local/lite3_local_planning/tests/test_planner_worker.py
+python3 -B ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_cmd3d_arbiter.py
+python3 -B navigation/algorithms/planning/local/lite3_local_planning/demo.py --out /tmp/a5-local.json
 ```
 
 `runtime_probe.py --out /tmp/a5-ros.json` 在已有专用 master 上创建/退净节点，含移动盒、短转层、封路、定位失效、规划刷新暂停探针；`--case dynamic` 仅跑子集并标 complete_suite=false。它用实收命令零阶保持积分和完整 execution_trace 评价，明确 gazebo=false/dynamics=false，不能当接触动力学证据。

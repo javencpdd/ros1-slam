@@ -19,7 +19,11 @@ import time
 # 下面这些 re-export 让 9 处外部导入（import ros_node / from ros_node import X）零改动。
 import local_native as native
 import cancel_policy
-import gait_switch
+try:
+    import gait_switch
+except ModuleNotFoundError:  # 跟踪模块已迁至 lite3_tracking：复用 façade 的解析
+    native._tracking_module()
+    import gait_switch
 import route_execution
 from contact_egress import ContactEgress, simulation_contact_egress
 

@@ -20,6 +20,7 @@
     "lite3_description",
     "lite3_drivers",
     "lite3_gazebo_sim",
+    "lite3_local_planning",
     "lite3_localization",
     "lite3_navigation",
     "lite3_perception",
@@ -27,6 +28,7 @@
     "lite3_scan",
     "lite3_slam",
     "lite3_supervisor",
+    "lite3_tracking",
     "livox_laser_simulation",
     "livox_ros_driver2",
     "local_sensing_node",
@@ -70,6 +72,7 @@
         "message_transformer",
         "lite3_slam",
         "faster_lio",
+        "lite3_local_planning",
         "lite3_localization",
         "hdl_localization",
         "hdl_global_localization",
@@ -77,6 +80,7 @@
         "lite3_scan",
         "lite3_safety",
         "lite3_supervisor",
+        "lite3_tracking",
         "pipeline"
       ]
     },
@@ -100,6 +104,7 @@
         "message_transformer",
         "lite3_slam",
         "faster_lio",
+        "lite3_local_planning",
         "lite3_localization",
         "hdl_localization",
         "hdl_global_localization",
@@ -107,6 +112,7 @@
         "lite3_scan",
         "lite3_safety",
         "lite3_supervisor",
+        "lite3_tracking",
         "pipeline",
         "lite3_gazebo_sim",
         "livox_laser_simulation",
@@ -126,6 +132,7 @@
     "robots_capability": "navigation/robots/capability",
     "trajectory_validation": "navigation/algorithms/common/trajectory_validation",
     "pose_safety": "navigation/algorithms/common/pose_safety",
+    "local_motion": "navigation/algorithms/common/local_motion",
     "nav_maps": "navigation/maps/nav_maps"
   }
 }

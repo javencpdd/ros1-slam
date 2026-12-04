@@ -10,7 +10,8 @@ from pathlib import Path
 # 2026-11-18（M7）：测试已移入 tests/，HERE 指回包目录以保持派生语义。
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '80_algorithm/v8_algorithm/representation').resolve()))
+from repo_paths import find  # noqa: E402
+sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/representation')))
 import support_map
 import local_native as native
 import evaluate
@@ -287,13 +288,13 @@ class NativeTests(unittest.TestCase):
         self.assertIn(out['reason'], ('hold', 'E_LOCAL_SUPPORT'))
 
     def test_prohibited_robot_profile_is_not_promoted(self):
-        profile = json.loads((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform' / 'contracts/fixtures/robot_lite3_design.json').read_text())
+        profile = json.loads((find('navigation/platform/nav_platform') / 'contracts/fixtures/robot_lite3_design.json').read_text())
         with self.assertRaises(native.LocalError) as caught:
             native.plan(flat(), (0., 0., 0.), (1., 0., 0.), robot_profile=profile)
         self.assertEqual(caught.exception.code, 'E_TRAJ_CAPABILITY_UNVERIFIED')
 
     def test_v2_profiles_keep_the_same_local_consumer_contract(self):
-        base = Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform' / 'contracts/fixtures'
+        base = find('navigation/platform/nav_platform') / 'contracts/fixtures'
         declared = json.loads((base / 'robot_lite3_v2_declared.json').read_text())
         with self.assertRaises(native.LocalError) as caught:
             native.plan(flat(), (0., 0., 0.), (1., 0., 0.), robot_profile=declared)

@@ -1,0 +1,42 @@
+.......................E..E.....E.....................................................................................heavy_plan_s=1.446 in_thread_gap=0.0104 worker_gap=0.0059
+.............................................................................................................................
+======================================================================
+ERROR: test_continuous_feedback_replans_only_after_segment_completion (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/tests/test_execution.py", line 576, in test_continuous_feedback_replans_only_after_segment_completion
+    active = native.plan(value, actual, goal, obstacles, now=stamp, config=config)
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/planner_core.py", line 169, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/planner_core.py", line 155, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0073 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+ERROR: test_delayed_feedback_terminal_controller_settles_with_replan (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/tests/test_execution.py", line 371, in test_delayed_feedback_terminal_controller_settles_with_replan
+    result = native.plan(value, actual, goal, [], now=now, config=cfg)
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/planner_core.py", line 169, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/planner_core.py", line 155, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0074 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+ERROR: test_jittered_transport_completes_without_crossing_contact (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/tests/test_execution.py", line 421, in test_jittered_transport_completes_without_crossing_contact
+    result = native.plan(value, actual, goal, [], now=now, config=cfg)
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/planner_core.py", line 169, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/lite3_local_planning/planner_core.py", line 155, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0073 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+----------------------------------------------------------------------
+Ran 243 tests in 17.510s
+
+FAILED (errors=3)

@@ -1,0 +1,55 @@
+{
+ "ok": true,
+ "master": "http://127.0.0.1:11399",
+ "status_frames": 99,
+ "cases": [
+  {
+   "case": "malformed",
+   "expected": "E_LOCAL_REFERENCE_MALFORMED",
+   "observed": "E_LOCAL_REFERENCE_MALFORMED",
+   "ok": true
+  },
+  {
+   "case": "unknown_type",
+   "expected": "E_LOCAL_REFERENCE_TYPE",
+   "observed": "E_LOCAL_REFERENCE_TYPE",
+   "ok": true
+  },
+  {
+   "case": "wrong_channel",
+   "expected": "E_LOCAL_REFERENCE_CHANNEL",
+   "observed": "E_LOCAL_REFERENCE_CHANNEL",
+   "ok": true
+  },
+  {
+   "case": "identity",
+   "expected": "E_LOCAL_REFERENCE_IDENTITY",
+   "observed": "E_LOCAL_REFERENCE_IDENTITY",
+   "ok": true
+  },
+  {
+   "case": "expired",
+   "expected": "E_LOCAL_REFERENCE_EXPIRED",
+   "observed": "E_LOCAL_REFERENCE_EXPIRED",
+   "ok": true
+  },
+  {
+   "case": "empty",
+   "expected": "E_LOCAL_REFERENCE_EMPTY",
+   "observed": "E_LOCAL_REFERENCE_EMPTY",
+   "ok": true
+  },
+  {
+   "case": "index",
+   "expected": "E_LOCAL_REFERENCE_INDEX",
+   "observed": "E_LOCAL_REFERENCE_INDEX",
+   "ok": true
+  },
+  {
+   "case": "seq_regress",
+   "expected": "E_LOCAL_REFERENCE_SEQ",
+   "observed": "E_LOCAL_REFERENCE_SEQ",
+   "ok": true
+  }
+ ]
+}

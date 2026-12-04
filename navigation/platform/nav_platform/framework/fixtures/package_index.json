@@ -159,9 +159,6 @@
       "executables": [
         "local_planner/cmd3d_mux_node.py",
         "local_planner/kinematic3d_node.py",
-        "local_planner/path_goal_node.py",
-        "local_planner/pose_mux_node.py",
-        "local_planner/ros_node.py",
         "planner/topic_node.py",
         "representation/delta_map_node.py",
         "representation/map_cache_node.py",
@@ -172,11 +169,26 @@
         "representation/semantic_support_bridge_node.py",
         "run_cmd3d_mux.py",
         "run_global_far.py",
-        "run_local_ros_node.py",
         "run_topic_node.py",
-        "v8_global_planner.py",
+        "v8_global_planner.py"
+      ]
+    },
+    "lite3_local_planning": {
+      "launches": [],
+      "files": [],
+      "executables": [
+        "path_goal_node.py",
+        "ros_node.py",
+        "run_local_ros_node.py",
         "v8_local_planner.py",
         "v8_path_goal.py"
+      ]
+    },
+    "lite3_tracking": {
+      "launches": [],
+      "files": [],
+      "executables": [
+        "pose_mux_node.py"
       ]
     },
     "navigation_safety": {

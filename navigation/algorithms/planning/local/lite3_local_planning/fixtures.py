@@ -18,14 +18,19 @@ import json
 import sys
 from pathlib import Path
 
+from repo_paths import find
+
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '80_algorithm/v8_algorithm/representation').resolve()))
+try:
+    sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/representation')))
+except ModuleNotFoundError:  # 安装态：support_map 已由运行垫片放入 sys.path
+    pass
 import support_map  # noqa: E402  夹具里造双层支撑面要用它的构造器
 
 
 def flat(ymin=-2.0, ymax=2.0):
     """单层平面场景：把 contract 夹具的 footprint 改成指定 y 范围。"""
-    value = json.loads((Path(__file__).resolve().parent / '../../..' / '../../navigation/platform/nav_platform' / 'contracts/fixtures/map_single_floor.json').read_text())
+    value = json.loads((find('navigation/platform/nav_platform') / 'contracts/fixtures/map_single_floor.json').read_text())
     value['surfaces'][0]['footprint'].update(min_x=-2.0, max_x=3.0, min_y=ymin, max_y=ymax)
     return value
 

@@ -3,8 +3,11 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / '80_algorithm/v8_algorithm/representation'))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+from repo_paths import find  # noqa: E402
+sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/representation')))
 import local_native
 from test_local_native import layers
 

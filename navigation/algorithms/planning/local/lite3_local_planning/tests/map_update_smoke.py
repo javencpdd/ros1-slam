@@ -15,7 +15,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REP = ROOT.parent.parent / '80_algorithm/v8_algorithm/representation'
+sys.path.insert(0, str(ROOT))
+from repo_paths import find  # noqa: E402
+REP = find('ws/src/80_algorithm/v8_algorithm/representation')
+CONTRACTS = find('navigation/platform/nav_platform/contracts/fixtures')
 OUT = Path('/tmp/r1024_smoke.json')
 STATE = Path('/tmp/r1024_state.json')
 PORT = 11503
@@ -79,8 +82,7 @@ def main():
     import rospy
     from geometry_msgs.msg import PoseStamped
     from std_msgs.msg import Bool, String
-    fixture = json.loads((ROOT / 'contracts' / 'fixtures'
-                          / 'map_ml_two_surfaces.json').read_text())
+    fixture = json.loads((CONTRACTS / 'map_ml_two_surfaces.json').read_text())
     mezz = next(item for item in fixture['surfaces'] if item['surface_id'] == 'mezz')
     raised = json.loads(json.dumps(mezz))
     raised['z_reference'] = 0.8
@@ -93,15 +95,13 @@ def main():
         time.sleep(3)
         rospy.init_node('r1024_smoke', anonymous=True, disable_signals=True)
         delta_node = start([sys.executable, '-B', str(REP / 'delta_map_node.py'),
-                            '_map_json:=' + str(ROOT / 'contracts' / 'fixtures'
-                                                / 'map_ml_two_surfaces.json'),
+                            '_map_json:=' + str(CONTRACTS / 'map_ml_two_surfaces.json'),
                             '_state_path:=' + str(STATE),
                             '_delta_topic:=/map_delta',
                             '_map_topic:=/v8_support_map',
                             '_status_topic:=/v8_map_status'],
                            '/tmp/r1024_delta.log')
-        planner = start([sys.executable, '-B', str(Path(__file__).resolve().parent
-                                                  / 'ros_node.py'),
+        planner = start([sys.executable, '-B', str(ROOT / 'ros_node.py'),
                          '_map_topic:=/v8_support_map',
                          '_pose_topic:=/v8/local/pose',
                          '_goal_topic:=/v8/local/goal',

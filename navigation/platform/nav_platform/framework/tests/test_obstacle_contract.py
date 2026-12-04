@@ -32,7 +32,7 @@ class BoxContractTest(unittest.TestCase):
         self.assertEqual((lo, hi), ([0.0, 0.0, 0.0], [1.0, 2.0, 3.0]))
 
     def test_local_accepts_result(self):
-        sys.path.insert(0, str(REPO / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+        sys.path.insert(0, str(REPO / 'navigation/algorithms/planning/local/lite3_local_planning'))
         import local_native
         lo, hi = node.box_minmax([1.34, -0.724, 0.172], [1.34, -0.089, 0.632])
         out = local_native._obstacles([{'min': lo, 'max': hi, 'velocity': [0, 0, 0],

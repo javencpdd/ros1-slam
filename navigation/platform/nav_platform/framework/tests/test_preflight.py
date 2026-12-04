@@ -134,7 +134,7 @@ class PreflightTests(unittest.TestCase):
         root = ET.fromstring(render.render_launch(graph, catalog, report))
         node = root.find('node')
         self.assertEqual((node.get('pkg'), node.get('type'), node.get('name')),
-                         ('v8_algorithm', 'run_local_ros_node.py', 'local'))
+                         ('lite3_local_planning', 'run_local_ros_node.py', 'local'))
         loads = [item.get('file') for item in node.findall('rosparam')]
         self.assertTrue(any(item.endswith('configs/local_native.yaml') for item in loads))
         self.assertEqual(report['bindings']['local']['map']['schema'], 'support_map/v1')
@@ -173,7 +173,7 @@ class PreflightTests(unittest.TestCase):
         root = ET.fromstring(render.render_launch(graph, catalog, report))
         node = root.find('node')
         self.assertEqual((node.get('pkg'), node.get('type')),
-                         ('v8_algorithm', 'local_planner/pose_mux_node.py'))
+                         ('lite3_tracking', 'pose_mux_node.py'))
 
     def test_command_overlap_graph_keeps_single_arbiter(self):
         catalog = config.load_components(MANIFESTS)

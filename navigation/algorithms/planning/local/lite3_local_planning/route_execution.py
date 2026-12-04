@@ -6,10 +6,16 @@ import sys
 import local_native as native
 from ros_node_signals import freshness
 
-# Both ROS nodes belong to v8_algorithm. Reuse the pure reference contract
-# without requiring a newer navigation_interfaces in the installed overlay.
-sys.path.append(str(Path(__file__).resolve().parents[1] / 'planner'))
-import route_contract
+# route_contract 仍留在 v8_algorithm/planner（R3-01 全局规划切片再迁）。
+try:
+    import route_contract
+except ModuleNotFoundError:  # 源码树直跑：按标记找仓根，不数层数
+    try:
+        from repo_paths import find
+        sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/planner')))
+    except ModuleNotFoundError:
+        pass
+    import route_contract
 
 
 def _reject(shared, code, now):

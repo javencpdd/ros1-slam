@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """Process isolation: planning must not starve the parent heartbeat."""
 import json
+import sys
 import threading
 import time
 import unittest
 from pathlib import Path
 
-import local_native as native
-from ros_node import PlannerWorker
-
 # 2026-11-18（M7）：测试已移入 tests/，HERE 指回包目录以保持派生语义。
 HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+from repo_paths import find  # noqa: E402
+
+import local_native as native  # noqa: E402
+from ros_node import PlannerWorker  # noqa: E402
 
 
 def flat():
-    value = json.loads((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform' / 'contracts/fixtures/map_single_floor.json').read_text())
+    value = json.loads((find('navigation/platform/nav_platform') / 'contracts/fixtures/map_single_floor.json').read_text())
     value['surfaces'][0]['footprint'].update(min_x=-2.0, max_x=3.0, min_y=-2.0, max_y=2.0)
     return value
 
