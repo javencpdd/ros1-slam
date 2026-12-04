@@ -2,13 +2,16 @@
 """app_runner execute module — façade split (M9); external imports unchanged."""
 import argparse
 import copy
+import http.client
 import json
 import os
 import signal
 import subprocess
 import sys
 import time
+import xmlrpc.client
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
@@ -140,6 +143,52 @@ def _require_free_ports(port):
                 'E_EXEC_PORT_BUSY',
                 '%s port %d already in use: another simulation instance is running' % (label, value))
 
+
+def _master_pid(port):
+    address = http.client.HTTPConnection('127.0.0.1', port, timeout=.5)
+    try:
+        request = xmlrpc.client.dumps(('/navigation_app_runner',), methodname='getPid')
+        address.request('POST', '/RPC2', request, {'Content-Type': 'text/xml'})
+        response = address.getresponse()
+        if response.status != 200:
+            return None
+        values, _ = xmlrpc.client.loads(response.read())
+        code, _, pid = values[0]
+        return pid if code == 1 and isinstance(pid, int) and pid > 1 else None
+    except (OSError, ValueError, http.client.HTTPException, xmlrpc.client.Error, ExpatError):
+        return None
+    finally:
+        address.close()
+
+
+def _is_child_process(pid, owner):
+    # roslaunch puts rosmaster in its own process group. Use its parent
+    # chain so only a child of this roscore can authorize an isolated run.
+    while pid > 1:
+        if pid == owner:
+            return True
+        try:
+            fields = Path('/proc/%d/stat' % pid).read_text().rsplit(')', 1)[1].split()
+            pid = int(fields[1])
+        except (OSError, IndexError, ValueError):
+            return False
+    return False
+
+
+def _wait_for_owned_master(master, port, timeout=12.):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline and master.poll() is None:
+        pid = _master_pid(port)
+        if pid is not None:
+            if _is_child_process(pid, master.pid):
+                return
+            raise config.FrameworkError('E_EXEC_MASTER_OWNER',
+                                        'ROS master on port %d is outside this session' % port)
+        time.sleep(.1)
+    raise config.FrameworkError('E_EXEC_MASTER_OWNER',
+                                'owned ROS master on port %d did not start' % port)
+
+
 def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             interactive=False, rviz=False, real=False, trace_path=None):
     prepared = prepare_execution(app_path, real=real, with_gazebo=with_gazebo)
@@ -212,7 +261,10 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
               'carrier_final': None, 'markers': 0, 'error': None,
               'logs': {}}
     try:
-        time.sleep(3.0)
+        if master is None:
+            time.sleep(3.0)
+        else:
+            _wait_for_owned_master(master, port)
         import rospy
         from geometry_msgs.msg import PoseStamped, Twist
         from nav_msgs.msg import Path as RosPath

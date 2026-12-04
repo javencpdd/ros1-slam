@@ -20,6 +20,7 @@ _BASE = Path(__file__).resolve().parent.parent
 for _entry in ('', 'nodes'):
     sys.path.insert(0, str(_BASE / _entry) if _entry else str(_BASE))
 
+import app_runner_execute as runner  # noqa: E402
 import app_runner_prepare as prep  # noqa: E402
 from nav_platform.assembly import app_config, config  # noqa: E402
 
@@ -93,6 +94,16 @@ class FixtureInputTests(unittest.TestCase):
                 app_config._path(reference, _ROOT),
                 Path('/selected/install/share/nav_platform/framework/fixtures/apps') / reference.name,
             )
+
+
+class MasterOwnershipTests(unittest.TestCase):
+    def test_foreign_master_is_rejected_before_ros_writes(self):
+        process = mock.Mock(pid=100, **{'poll.return_value': None})
+        with mock.patch.object(runner, '_master_pid', return_value=200):
+            with mock.patch.object(runner, '_is_child_process', return_value=False):
+                with self.assertRaises(config.FrameworkError) as caught:
+                    runner._wait_for_owned_master(process, 11761)
+        self.assertEqual(caught.exception.code, 'E_EXEC_MASTER_OWNER')
 
 
 class CarrierParameterTests(unittest.TestCase):
