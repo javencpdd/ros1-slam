@@ -379,6 +379,8 @@ def accept_worker_result(shared, payload, wall_now):
         plan_ms = payload.get('plan_ms')
         shared.update(result=payload['result'], result_at=wall_now,
                       result_generation=payload['generation'], last_error='ok',
+                      # 新轨迹自己就是下一条转移段的来源，旧副本到此为止。
+                      transfer_source=None,
                       plan_ms=plan_ms,
                       plan_ms_max=max(shared.get('plan_ms_max', 0.), plan_ms or 0.))
         return True
@@ -485,6 +487,9 @@ def main():
               'require_goal_seq': require_goal_seq, 'last_goal_seq': 0,
               'obstacles_at': -1e100, 'localization_at': -1e100, 'localization_ok': False,
               'result': None, 'result_at': -1e100, 'map': None, 'generation': 0,
+              # 受控转移上下文的**候选来源**：只有到期（非取消/撤权）时才留一份只读副本，
+              # 供下一次 plan 重新验证剩余转移；旧轨迹本身已作废，有效期不延长。
+              'transfer_source': None,
               'result_generation': -1, 'last_error': 'E_LOCAL_NOT_READY', 'last_error_detail': None,
               'obstacle_key': None,
               'cancel_requested': False, 'cancel_seq': 0, 'cancel_reason': None,
@@ -853,8 +858,11 @@ def main():
                                 pace(max(.01, .2 - (time.monotonic() - started)))
                                 continue
                             last_plan_tick = tick
+                        transfer = native.transfer_candidate(
+                            snapshot.get('transfer_source'), snapshot['generation'])
                         if not worker.submit(value, snapshot['pose'], snapshot['goal'],
-                                             snapshot['obstacles'], stamp, snapshot['generation']):
+                                             snapshot['obstacles'], stamp, snapshot['generation'],
+                                             transfer=transfer):
                             if not worker.process.is_alive():
                                 with lock:
                                     shared.update(result=None, last_error='E_LOCAL_PLANNER_DEAD')

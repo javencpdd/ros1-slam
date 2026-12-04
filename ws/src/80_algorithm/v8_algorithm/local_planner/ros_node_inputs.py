@@ -37,7 +37,11 @@ def _planner_worker(requests, responses):
         try:
             result = native.plan(item['map'], item['pose'], item['goal'], item['obstacles'],
                                  now=item['now'], config=item['config'],
-                                 robot_profile=item['profile'])
+                                 robot_profile=item['profile'],
+                                 transfer=item.get('transfer'))
+            # 执行代次随结果落地：受控转移上下文靠它核"还是同一次执行"，
+            # 不能拿上一条执行线的转移段给这一条用。
+            result['generation'] = item['generation']
             responses.put({'seq': item['seq'], 'generation': item['generation'],
                            'ok': True, 'result': result,
                            'plan_ms': round((time.perf_counter() - started) * 1e3, 3)})
@@ -70,7 +74,7 @@ class PlannerWorker:
         self.seq = 0
         self.pending = None
 
-    def submit(self, map_value, pose, goal, obstacles, now, generation):
+    def submit(self, map_value, pose, goal, obstacles, now, generation, transfer=None):
         if self.pending is not None or not self.process.is_alive():
             return False
         self.seq += 1
@@ -78,7 +82,10 @@ class PlannerWorker:
             self.requests.put_nowait({'seq': self.seq, 'map': map_value, 'pose': pose,
                                       'goal': goal, 'obstacles': obstacles, 'now': now,
                                       'generation': generation, 'config': self.config,
-                                      'profile': self.profile})
+                                      'profile': self.profile,
+                                      # 受控转移的**候选依据**：已作废结果的只读副本。
+                                      # plan() 会重新验证，验证不过就当没有。
+                                      'transfer': transfer})
         except queue.Full:
             return False
         self.pending = self.seq
@@ -126,6 +133,8 @@ class LocalPoseInput:
             value['pose_invalid_since'] = __import__('time').monotonic()
         value.update(pose=None, pose_orientation=None, pose_at=-1e100,
                      result=None, result_at=-1e100, result_generation=-1,
+                     # 撤权/失效立即丢弃转移上下文：撤权后的转移段不再可复用。
+                     transfer_source=None,
                      pose_error=reason, pose_detail=detail or reason,
                      last_error=reason)
         return reason

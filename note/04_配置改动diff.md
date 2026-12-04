@@ -9407,3 +9407,22 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   （显式 opt-in 过、缺标记拒、owner 非 safety 拒、图里无 safety 实例拒）与载体窗口两例；本文件 16 项 OK。
 - **未改**：`support_tol_m`/`support_assoc_tol_m`/`contact_projection_*` 全部判据与默认值；
   三层支撑几何；`agent` 侧 Safety 许可判据本身。
+
+## 2026-12-04 / T-20261203-02 R3-02 D 项：受控转移上下文替代放宽容差
+
+- **新增开关**：`local_native.Config.transfer_context_enabled`，默认 `False`（行为与今天一致）。
+  仅 `framework/fixtures/configs/local_native_app.yaml` 显式开启；`local_native_app_mapped*.yaml`、
+  M2 三张图与 `local_native_3d_stairs.yaml` 未开。
+- **判据不改**：`support_tol_m=1e-6`、`support_assoc_tol_m=1e-6`（M2 三张图 0.01）、
+  `contact_projection_*`、到达/碰撞/净空/制动判据全部未动；不新增数值阈值，
+  转移窗口复用 `command_latency_bound_s * max_speed_mps`，高度带复用 `max_step_m`。
+- **单一判据**：`local_native` 新增 `declared_transfer_edge` / `transfer_state` /
+  `transfer_context` / `transfer_candidate`；`plan`、`track_segment` 共用同一份
+  "已声明跨面转移"定义。★含双向边反向一侧★：旧实现只查源面 `edges`，下行转移恒判不出。
+- **不伪造支撑**：转移态起点的接触归属仍是源面，但轨迹首点保留实际高度，
+  `contact_pose.source` 写 `controlled_transfer`，`z_reference` 仍记源面标高。
+- **到期语义**：`E_LOCAL_EXPIRED` 只保留一份只读结果副本供下一次 `plan` 重新验证；
+  旧轨迹照旧作废、停车照旧；取消/撤权/安全失效/位姿撤销即时清空；有效期不延长。
+- **执行代次**：`plan()` 结果带 `generation`；`transfer_candidate` 代次不符即不给上下文。
+- **验证**：local_planner 280 OK（原 264 + 新增 16 项 `test_transfer_context`）；
+  framework 484（1 项宿主缺 `nav_msgs`）；planner 146 OK。D 项原 3 条 ERROR 转绿。
