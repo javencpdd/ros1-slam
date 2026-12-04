@@ -101,6 +101,17 @@ class CarrierKinematicsTests(unittest.TestCase):
             (0.3, 0.2, 1.), (1., 0., 0.), 1., [plain], resolution=None, snap_m=.03)
         self.assertAlmostEqual(out[0], 1.3, places=12)
 
+    def test_cellless_footprint_respects_local_body_radius_margin(self):
+        # local 用 radius_m 内缩足迹判支撑；载体不能开进内缩带再让 local 拒动。
+        ground = surface('m0', None,
+                         footprint={'min_x': -2.1, 'max_x': 2.1,
+                                    'min_y': -3.6, 'max_y': -1.5}, z=0.)
+        out = carrier_kinematics.piecewise_advance(
+            (0.3, -1.7, 0.), (0., 1., 0.), 1., [ground], resolution=None,
+            snap_m=.03, body_radius_m=.15)
+        self.assertAlmostEqual(out[1], -1.65, places=12)
+        self.assertAlmostEqual(out[2], 0., places=12)
+
     def test_tied_candidates_on_shared_boundary_height_snap_without_dict_compare(self):
         value = scene_map()
         # 楼梯口 step10/upper_floor 同高 1.6；x=-4.0 是两者 cell 线，±1e-9 邻域
@@ -110,6 +121,23 @@ class CarrierKinematicsTests(unittest.TestCase):
                 out = carrier_kinematics.snap_position(
                     (x, 1.2, 1.6), (0.6, 0., 0.), value['surfaces'], snap_m=.03)
                 self.assertAlmostEqual(out[2], 1.6, places=12)
+
+    def test_upward_transfer_before_next_footprint_holds_current_support(self):
+        lower = surface('lower', None,
+                        footprint={'min_x': 0., 'max_x': 1.2,
+                                   'min_y': 0., 'max_y': 1.}, z=0.)
+        upper = surface('upper', None,
+                        footprint={'min_x': 1.2, 'max_x': 2.,
+                                   'min_y': 0., 'max_y': 1.}, z=.2)
+        surfaces = [lower, upper]
+        # 已进入上升段但还没走上 m1：中间高度不是地图支撑面，必须留在 m0。
+        out = carrier_kinematics.snap_position(
+            (1.15, .5, .01), (0., 0., .3), surfaces, snap_m=.03)
+        self.assertAlmostEqual(out[2], 0., places=12)
+        # 上一级足迹内、高度也接近时仍按原语义吸附到上一级。
+        out = carrier_kinematics.snap_position(
+            (1.25, .5, .19), (0., 0., .3), surfaces, snap_m=.03)
+        self.assertAlmostEqual(out[2], .2, places=12)
 
     def test_same_height_cross_surface_walk_continues_onto_top_tread(self):
         value = scene_map()

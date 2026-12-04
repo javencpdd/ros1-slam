@@ -148,9 +148,16 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         if instance['id'] == 'carrier' and not external:
             instance['params'].update(start_x=start[0], start_y=start[1], start_z=start[2])
             if raw['carrier']['backend'] == 'gazebo':
-                instance['params'].update(model_name=raw['carrier'].get('model_name', 'app_carrier'),
-                                         center_z=raw['carrier'].get('center_z', .1),
-                                         snap_m=raw['carrier'].get('snap_m', .03), spawn=True)
+                # app 层是载体物理参数入口：未声明时保留图里已经写好的值，不能用
+                # 字面默认覆盖图配置（旧行为让图里的 snap_m/body_radius_m 静默空转）。
+                instance['params'].update(
+                    model_name=raw['carrier'].get('model_name',
+                                                  instance['params'].get('model_name', 'app_carrier')),
+                    center_z=raw['carrier'].get('center_z', instance['params'].get('center_z', .1)),
+                    snap_m=raw['carrier'].get('snap_m', instance['params'].get('snap_m', .03)),
+                    body_radius_m=raw['carrier'].get(
+                        'body_radius_m', instance['params'].get('body_radius_m', 0.)),
+                    spawn=True)
             if raw['carrier']['backend'] == 'lite3':
                 for key, default in (('pose_source', 'tf'), ('map_frame', 'map'),
                                      ('base_frame', 'base_link'), ('input_pose_topic', '/odom'),

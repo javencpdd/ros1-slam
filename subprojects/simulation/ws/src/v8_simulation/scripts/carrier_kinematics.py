@@ -21,7 +21,7 @@ def _candidate_indices(position, resolution):
     return {(i, j) for i in axes[0] for j in axes[1]}
 
 
-def _eligible_supports(position, surfaces, snap_m, resolution=None):
+def _eligible_supports(position, surfaces, snap_m, resolution=None, body_radius_m=0.):
     choices = []
     use_cells = resolution is not None and math.isfinite(resolution) and resolution > 0.
     for surface in surfaces:
@@ -34,22 +34,30 @@ def _eligible_supports(position, surfaces, snap_m, resolution=None):
         if cells is not None:
             if not (_candidate_indices(position, resolution) & cells):
                 continue
-        elif not rep.contains_xy(surface, 1., position[0], position[1], cells=None):
+        elif not rep.contains_xy(surface, 1., position[0], position[1],
+                                 margin=body_radius_m, cells=None):
             continue
         choices.append((dz, surface['z_reference'], surface))
     return choices
 
 
-def snap_position(position, velocity, surfaces, snap_m):
+def snap_position(position, velocity, surfaces, snap_m, body_radius_m=0.):
     if not _finite_vector(position):
         return position
-    choices = _eligible_supports(position, surfaces, snap_m)
-    if velocity[2] > 1e-9:
-        choices = [item for item in choices if item[1] >= position[2] - 1e-9]
-    elif velocity[2] < -1e-9:
-        choices = [item for item in choices if item[1] <= position[2] + 1e-9]
+    choices = _eligible_supports(position, surfaces, snap_m, body_radius_m=body_radius_m)
     if not choices:
         return position
+    if velocity[2] > 1e-9:
+        # 上升转移时优先上一级支撑；但还没走进上一级足迹之前，必须保留当前
+        # 下方支撑作为合法接触。中间高度不是支撑面，若让载体报告它，local
+        # 的严格支撑关联会把这段物理上可能、地图上无面的过渡锁成 E_LOCAL_SUPPORT。
+        upward = [item for item in choices if item[1] >= position[2] - 1e-9]
+        if upward:
+            choices = upward
+    elif velocity[2] < -1e-9:
+        downward = [item for item in choices if item[1] <= position[2] + 1e-9]
+        if downward:
+            choices = downward
     return (position[0], position[1],
             min(choices, key=lambda item: (item[0], item[1]))[1])
 
@@ -91,12 +99,14 @@ def _cell_run_limit(position, velocity, cells, resolution):
     return (min(limits), tuple(clamped)) if limits else None
 
 
-def _footprint_run_limit(position, velocity, surface):
+def _footprint_run_limit(position, velocity, surface, body_radius_m=0.):
     clamped = list(position)
     footprint = surface['footprint']
     bounds = []
-    for axis, (lo, hi) in enumerate(((footprint['min_x'], footprint['max_x']),
-                                     (footprint['min_y'], footprint['max_y']))):
+    for axis, (lo, hi) in enumerate(((footprint['min_x'] + body_radius_m,
+                                      footprint['max_x'] - body_radius_m),
+                                     (footprint['min_y'] + body_radius_m,
+                                      footprint['max_y'] - body_radius_m))):
         speed = velocity[axis]
         if abs(speed) <= 1e-15:
             continue
@@ -118,7 +128,7 @@ def _movement_limit(position, velocity, surface, resolution):
     return _footprint_run_limit(position, velocity, surface)
 
 
-def _support_union_limit(position, velocity, supports, resolution):
+def _support_union_limit(position, velocity, supports, resolution, body_radius_m=0.):
     """Limit against the union of same-height eligible supports.
 
     Contiguous cells of any eligible (same-height, supported) surface form one
@@ -142,14 +152,14 @@ def _support_union_limit(position, velocity, supports, resolution):
     for surface in supports:
         cells = rep.surface_cells(surface) if use_cells else None
         if cells is None:
-            limit = _footprint_run_limit(position, velocity, surface)
+            limit = _footprint_run_limit(position, velocity, surface, body_radius_m)
             if limit is not None:
                 limits.append(limit)
     return max(limits, key=lambda item: item[0]) if limits else None
 
 
 def piecewise_advance(position, velocity, dt, surfaces, resolution=None, snap_m=.03,
-                      z_transfer_speed=1e-9):
+                      z_transfer_speed=1e-9, body_radius_m=0.):
     """Advance horizontally only while the same-height support continues.
 
     A nonzero vertical command is an explicit stair transfer and may cross the
@@ -165,10 +175,10 @@ def piecewise_advance(position, velocity, dt, surfaces, resolution=None, snap_m=
         return position
     if abs(velocity[2]) > z_transfer_speed:
         return advance(position, velocity, dt)
-    supports = _eligible_supports(position, surfaces, snap_m, resolution)
+    supports = _eligible_supports(position, surfaces, snap_m, resolution, body_radius_m)
     union = _support_union_limit(position, velocity,
                                  [surface for _, _, surface in supports],
-                                 resolution)
+                                 resolution, body_radius_m)
     if union is None:
         return advance(position, velocity, dt)
     limit, clamped = union

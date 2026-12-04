@@ -34,6 +34,9 @@ def main():
              float(rospy.get_param('~start_z', 0.)))
     center_z = float(rospy.get_param('~center_z', .1))
     snap_m = float(rospy.get_param('~snap_m', .03))
+    # 运动学载体不能走到 local 支撑关联半径之外的“足迹边缘带”：那里地图仍算
+    # contained，但 local 按机体半径内缩后已判无支撑，会 fail-closed 停车。
+    body_radius_m = float(rospy.get_param('~body_radius_m', 0.))
     rate_hz = float(rospy.get_param('~rate_hz', 50.))
     cmd_topic = rospy.get_param('~cmd_topic', '/cmd_vel')
     map_topic = rospy.get_param('~map_topic', '/v8_support_map')
@@ -117,9 +120,11 @@ def main():
                 map_value['surfaces'] = list(map_value.get('surfaces', []))
             position = carrier_kinematics.piecewise_advance(
                 position, velocity, max(0., now - last), map_value['surfaces'],
-                resolution=map_value.get('resolution'), snap_m=snap_m)
+                resolution=map_value.get('resolution'), snap_m=snap_m,
+                body_radius_m=body_radius_m)
             position = carrier_kinematics.snap_position(position, velocity,
-                                                        map_value['surfaces'], snap_m)
+                                                        map_value['surfaces'], snap_m,
+                                                        body_radius_m=body_radius_m)
             last = now
             stamp = rospy.Time.now()
             pose = PoseStamped()

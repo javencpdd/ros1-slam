@@ -9372,3 +9372,16 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   `note/进度/00_专题/00_v9.1_R3-02_RouteA_公共参考接线_2026-12-03.md`。
 - **未改**：Schema 字段矩阵（按已签发版执行，不放宽）；安全阈值；`type_registry` 的 trajectory
   producers 仍为空（无真实生产者，不造）。
+
+## 2026-12-04 / T-20261203-02 第一层 3D 装配载体参数收敛
+
+- **App 配置**：`framework/fixtures/apps/nist_sensor_3d.yaml`、`nist_sensor_3d_lio.yaml` 的
+  `carrier.snap_m` 由 `0.03` 改为 `0.25`（覆盖 local `max_step_m=0.20` 的台阶转移窗口），
+  显式补 `carrier.body_radius_m: 0.15`（与 local `radius_m` 同值）。图里同名参数与 app 值一致。
+- **参数注入**：`framework/nodes/app_runner_prepare.py` 的 gazebo carrier 分支不再用字面默认覆盖图里
+  已声明的 `snap_m`/`body_radius_m`；app 未声明时保留图值，声明时按 app 值下发，并透传 `body_radius_m`。
+  此前 app 的 `snap_m: 0.03` 静默盖掉图里的 `0.25`，且 `body_radius_m` 根本不入 launch。
+- **探针**：`scripts/verify/layer1_assembly_probe.py` 在设了 `NAV_INSTALL_PREFIX` 时优先运行安装空间内的
+  `app_runner.py` 与 app YAML，并把 prefix/runner/app 绝对路径写进证据；不再用源码入口冒充安装态验收。
+- **未改**：local 的 `support_assoc_tol_m=1e-6`、`support_tol_m=1e-6`、`max_step_m=0.20`、
+  `radius_m=0.15` 等冻结判据；载体运动学只在已有支撑足迹内缩边界与台阶窗口内修正。

@@ -48,7 +48,13 @@ instances:
       start_y: -3.06
       start_z: 0.0
       center_z: 0.1
-      snap_m: 0.03
+      # 台阶转移窗口取 local 的 max_step_m=0.20 再加一点余量；运动学载体必须在
+      # 跨出 m0 足迹的那一 tick 直接吸附到 m1，不能把中间高度当成位姿发布，
+      # 否则 local 的 1e-6 支撑关联会把这段锁成 E_LOCAL_SUPPORT。
+      snap_m: 0.25
+      # 与 local.experimental_config.radius_m 同值：运动学载体不得开进 local
+      # 按机体半径内缩后已判无支撑的足迹边缘带。
+      body_radius_m: 0.15
       rate_hz: 50.0
       cmd_topic: /cmd_vel
       map_topic: /v8_support_map
