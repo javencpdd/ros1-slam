@@ -1,0 +1,63 @@
+{
+ "label": "m2_generation_dd59f14f",
+ "seconds": 25.0,
+ "sim_time": true,
+ "cloud": {
+  "count": 112,
+  "width": 5460,
+  "height": 1,
+  "point_step": 32,
+  "fields": [
+   {
+    "name": "x",
+    "offset": 0,
+    "datatype": 7
+   },
+   {
+    "name": "y",
+    "offset": 4,
+    "datatype": 7
+   },
+   {
+    "name": "z",
+    "offset": 8,
+    "datatype": 7
+   },
+   {
+    "name": "intensity",
+    "offset": 16,
+    "datatype": 7
+   },
+   {
+    "name": "time",
+    "offset": 20,
+    "datatype": 7
+   },
+   {
+    "name": "ring",
+    "offset": 24,
+    "datatype": 4
+   }
+  ],
+  "frame_id": "rslidar",
+  "stamp_first": 9.187,
+  "stamp_last": 20.286,
+  "hz": 10.001
+ },
+ "imu": {
+  "count": 2243,
+  "hz": 200.0,
+  "acc_norm_mean": 9.7997,
+  "frame_id": "rslidar"
+ },
+ "odometry": {
+  "count": 112,
+  "hz": 10.001,
+  "z_first": 0.159377,
+  "z_last": 0.188514,
+  "z_mean": 0.163259,
+  "z_min": 0.098302,
+  "z_max": 0.274427,
+  "frame_id": "body"
+ }
+}
