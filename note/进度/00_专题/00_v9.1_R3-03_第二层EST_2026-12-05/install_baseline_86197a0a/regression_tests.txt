@@ -1,0 +1,10 @@
+# 2026-12-05 CST host python3 3.10.12
+$ python3 -m unittest scripts.verify.test_bt_navigation_runtime scripts.verify.test_graph_readiness scripts.verify.test_ledger_source_migration scripts.verify.test_m2_est_chain_probe scripts.verify.test_m2_extrinsic_ab scripts.verify.test_p4_judge_identity scripts.verify.test_project_standards scripts.verify.test_real_migration_gate scripts.verify.test_tf_chain_audit scripts.verify.test_tf_extrinsic_gate scripts.verify.test_third_party_coverage scripts.verify.test_v8_isolation
+----------------------------------------------------------------------
+Ran 212 tests in 28.622s
+
+OK
+
+# 全量 discover 的环境依赖项（与本改动无关）:
+# 3 个模块 ModuleNotFoundError: rospy（主机未装 ROS）: test_a1_sensor_chain_probe, test_far_identity_attribution, test_task_chain_ros
+# 2 个用例依赖 roslaunch 时序: test_real_preflight_blocking.test_calibrated_motion_entry_stays_alive / test_warn_only_entry_does_not_exit

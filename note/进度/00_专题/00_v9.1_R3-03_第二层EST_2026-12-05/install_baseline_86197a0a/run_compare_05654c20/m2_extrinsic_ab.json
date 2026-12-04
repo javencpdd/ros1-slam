@@ -1,0 +1,234 @@
+{
+  "identities": {
+    "ab": {
+      "argv": [
+        "scripts/verify/m2_extrinsic_ab.py",
+        "--probe",
+        "/tmp/m2_est_evidence_86197a0a/m2_est_chain_probe.json",
+        "--raw",
+        "/tmp/m2_est_evidence_86197a0a/m2_est_chain_probe.raw.jsonl",
+        "--extrinsics",
+        "navigation/platform/nav_platform/configs/lite3/robot_extrinsics.json",
+        "--out",
+        "/tmp/m2_ab_prev.json"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam",
+      "host": "jack",
+      "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+      "probe": "/tmp/m2_est_evidence_86197a0a/m2_est_chain_probe.json",
+      "probe_sha256": "ffbc296ecf206ebe96cc254deaf14369e913737f6b6f47afe2f503dc8a531724",
+      "python": "3.10.12",
+      "raw": "/tmp/m2_est_evidence_86197a0a/m2_est_chain_probe.raw.jsonl",
+      "raw_sha256": "e38b82e96f216cfd3408fd50897672f472b87ba3428bcb6abb81805c4964851f",
+      "script": "/home/jack/ysc-code/ros1-slam/scripts/verify/m2_extrinsic_ab.py",
+      "script_sha256": "e750e3a8f20881bd9f94742843140eac5712e62e1e086d3c1ec3ada5be0d8f83",
+      "user": "jack"
+    },
+    "probe": {
+      "argv": [
+        "/opt/ros1-slam/scripts/verify/m2_est_chain_probe.py",
+        "--seconds",
+        "120",
+        "--skip",
+        "5",
+        "--pair-tol",
+        "0.02",
+        "--out",
+        "/tmp/m2_est_evidence_86197a0a/m2_est_chain_probe.json",
+        "--raw-out",
+        "/tmp/m2_est_evidence_86197a0a/m2_est_chain_probe.raw.jsonl",
+        "--git-root",
+        "/opt/ros1-slam"
+      ],
+      "cwd": "/opt/ros1-slam",
+      "field_doc": "scripts/verify/m2_est_chain_probe_fields.md",
+      "finished_wall": 1796408517.4302306,
+      "gazebo_master_uri": "http://127.0.0.1:11451",
+      "git_commit": "05654c20b9151dbf5f60c2dc8f88179d5baa9200",
+      "git_dirty": true,
+      "git_root": "/opt/ros1-slam",
+      "hostname": "4999c7bb25e2",
+      "nav_install_prefix": "/tmp/workspaces/navigation/x86_sim/x86_64/86197a0a1468f5d6c1f01788d7a274e335e96689ad8f39f8637c672a61505085/install",
+      "pair_tol_s": 0.02,
+      "probe_blob_sha256": "a1208bb412ad9597ca084b98cac3382b7a5dda0cd49acbb37a4ded8c1f3f280a",
+      "probe_script": "scripts/verify/m2_est_chain_probe.py",
+      "probe_source": "/opt/ros1-slam/scripts/verify/m2_est_chain_probe.py",
+      "python": "3.8.10",
+      "raw_readings": {
+        "field_doc": "scripts/verify/m2_est_chain_probe_fields.md",
+        "lines": 4354,
+        "path": "/tmp/m2_est_evidence_86197a0a/m2_est_chain_probe.raw.jsonl",
+        "sha256": "e38b82e96f216cfd3408fd50897672f472b87ba3428bcb6abb81805c4964851f"
+      },
+      "ros_distro": "noetic",
+      "ros_master_uri": "http://127.0.0.1:11441",
+      "schema": "m2_est_chain_probe/2",
+      "seconds_requested": 120.0,
+      "skip_s": 5.0,
+      "started_wall": 1796408397.2616947,
+      "topics": {
+        "cloud": "/rslidar_points",
+        "est": "/v8/local/pose",
+        "gt": "/sim/odom_gt",
+        "imu": "/livox/imu",
+        "odom": "/Odometry",
+        "status": "/v8/local/localization_status"
+      },
+      "user": "ros1-slam"
+    }
+  },
+  "inputs": {
+    "calibration_id": "lite3-m2-mid360-factory-20261128",
+    "extrinsics": "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/configs/lite3/robot_extrinsics.json",
+    "extrinsics_sha256": "5ad7ee94af62cfe2dd37582982f9810a62870c951df62aa72927e9f66021de86",
+    "probe_sha256": "ffbc296ecf206ebe96cc254deaf14369e913737f6b6f47afe2f503dc8a531724",
+    "raw_sha256": "e38b82e96f216cfd3408fd50897672f472b87ba3428bcb6abb81805c4964851f"
+  },
+  "invariant_against_first_profile": {
+    "n": 493,
+    "resid_norm_max": 0.0,
+    "resid_norm_mean": 0.0
+  },
+  "paired_delta_first_minus_second": {
+    "axes": {
+      "dx": {
+        "max": 0.0015,
+        "mean": 0.0009,
+        "min": 0.0005,
+        "n": 493,
+        "std": 0.0002
+      },
+      "dy": {
+        "max": -0.0224,
+        "mean": -0.0232,
+        "min": -0.0242,
+        "n": 493,
+        "std": 0.0003
+      },
+      "dz": {
+        "max": 0.0459,
+        "mean": 0.0455,
+        "min": 0.045,
+        "n": 493,
+        "std": 0.0002
+      },
+      "norm": {
+        "max": 0.0511,
+        "mean": 0.0511,
+        "min": 0.0511,
+        "n": 493,
+        "std": 0.0
+      }
+    },
+    "first": "production",
+    "second": "sim_zero_body"
+  },
+  "pairs": {
+    "input": 493,
+    "matched": 493
+  },
+  "per_profile_error": {
+    "production": {
+      "dx": {
+        "max": -0.2392,
+        "mean": -0.2764,
+        "min": -0.3171,
+        "n": 493,
+        "std": 0.0177
+      },
+      "dxy": {
+        "max": 0.3192,
+        "mean": 0.2783,
+        "min": 0.2406,
+        "n": 493,
+        "std": 0.0174
+      },
+      "dy": {
+        "max": -0.0043,
+        "mean": -0.0304,
+        "min": -0.0501,
+        "n": 493,
+        "std": 0.0086
+      },
+      "dz": {
+        "max": 0.2068,
+        "mean": 0.1392,
+        "min": 0.103,
+        "n": 493,
+        "std": 0.0143
+      },
+      "norm": {
+        "max": 0.3552,
+        "mean": 0.3115,
+        "min": 0.2759,
+        "n": 493,
+        "std": 0.0163
+      }
+    },
+    "sim_zero_body": {
+      "dx": {
+        "max": -0.2403,
+        "mean": -0.2773,
+        "min": -0.3176,
+        "n": 493,
+        "std": 0.0177
+      },
+      "dxy": {
+        "max": 0.3179,
+        "mean": 0.2776,
+        "min": 0.2403,
+        "n": 493,
+        "std": 0.0177
+      },
+      "dy": {
+        "max": 0.0187,
+        "mean": -0.0071,
+        "min": -0.0269,
+        "n": 493,
+        "std": 0.0086
+      },
+      "dz": {
+        "max": 0.1614,
+        "mean": 0.0937,
+        "min": 0.0573,
+        "n": 493,
+        "std": 0.0143
+      },
+      "norm": {
+        "max": 0.33,
+        "mean": 0.2933,
+        "min": 0.2597,
+        "n": 493,
+        "std": 0.017
+      }
+    }
+  },
+  "profiles": {
+    "production": {
+      "t2_body_to_base_rpy": [
+        0.0,
+        -0.2617993877991494,
+        0.0
+      ],
+      "t2_body_to_base_xyz": [
+        0.07699847533485706,
+        -0.02329,
+        -0.28429478093828325
+      ]
+    },
+    "sim_zero_body": {
+      "t2_body_to_base_rpy": [
+        0.0,
+        -0.2617993877991494,
+        0.0
+      ],
+      "t2_body_to_base_xyz": [
+        0.08799847533485705,
+        -0.0,
+        -0.32841478093828325
+      ]
+    }
+  },
+  "schema": "m2_extrinsic_ab/1",
+  "verdict": "PASS"
+}

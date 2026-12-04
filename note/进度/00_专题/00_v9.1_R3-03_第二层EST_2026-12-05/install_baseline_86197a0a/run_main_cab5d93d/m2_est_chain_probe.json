@@ -1,0 +1,738 @@
+{
+  "cloud_points": {
+    "max": 5275.0,
+    "mean": 5223.9872,
+    "min": 5184.0,
+    "n": 546,
+    "std": 28.5677
+  },
+  "counts": {
+    "cloud": 546,
+    "est": 545,
+    "est_raw": 546,
+    "gt": 2734,
+    "gt_raw": 2734,
+    "imu": 10939,
+    "odom": 546,
+    "odom_raw": 546,
+    "ok": 2926,
+    "ok_false": 0,
+    "status": 2926,
+    "status_parse_errors": 0
+  },
+  "err_timeline": [
+    {
+      "dxy": 0.254,
+      "dz": 0.0602,
+      "est_z": 0.1702,
+      "gt_z": 0.11,
+      "n": 11,
+      "sim_s": 0
+    },
+    {
+      "dxy": 0.2298,
+      "dz": 0.0742,
+      "est_z": 0.1842,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 1
+    },
+    {
+      "dxy": 0.2857,
+      "dz": 0.0736,
+      "est_z": 0.1836,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 2
+    },
+    {
+      "dxy": 0.2932,
+      "dz": 0.0624,
+      "est_z": 0.1724,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 3
+    },
+    {
+      "dxy": 0.2517,
+      "dz": 0.0825,
+      "est_z": 0.1925,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 4
+    },
+    {
+      "dxy": 0.2445,
+      "dz": 0.0573,
+      "est_z": 0.1673,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 5
+    },
+    {
+      "dxy": 0.2852,
+      "dz": 0.0669,
+      "est_z": 0.1769,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 6
+    },
+    {
+      "dxy": 0.3007,
+      "dz": 0.0658,
+      "est_z": 0.1758,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 7
+    },
+    {
+      "dxy": 0.2478,
+      "dz": 0.0636,
+      "est_z": 0.1736,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 8
+    },
+    {
+      "dxy": 0.2395,
+      "dz": 0.059,
+      "est_z": 0.169,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 9
+    },
+    {
+      "dxy": 0.2732,
+      "dz": 0.0537,
+      "est_z": 0.1637,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 10
+    },
+    {
+      "dxy": 0.2975,
+      "dz": 0.0525,
+      "est_z": 0.1625,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 11
+    },
+    {
+      "dxy": 0.2538,
+      "dz": 0.0598,
+      "est_z": 0.1698,
+      "gt_z": 0.11,
+      "n": 9,
+      "sim_s": 12
+    },
+    {
+      "dxy": 0.248,
+      "dz": 0.0572,
+      "est_z": 0.1672,
+      "gt_z": 0.11,
+      "n": 11,
+      "sim_s": 13
+    },
+    {
+      "dxy": 0.2714,
+      "dz": 0.0555,
+      "est_z": 0.1655,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 14
+    },
+    {
+      "dxy": 0.3054,
+      "dz": 0.0741,
+      "est_z": 0.1841,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 15
+    },
+    {
+      "dxy": 0.2405,
+      "dz": 0.0549,
+      "est_z": 0.1649,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 16
+    },
+    {
+      "dxy": 0.2457,
+      "dz": 0.0683,
+      "est_z": 0.1783,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 17
+    },
+    {
+      "dxy": 0.2885,
+      "dz": 0.0699,
+      "est_z": 0.1799,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 18
+    },
+    {
+      "dxy": 0.2957,
+      "dz": 0.0705,
+      "est_z": 0.1805,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 19
+    },
+    {
+      "dxy": 0.2408,
+      "dz": 0.0484,
+      "est_z": 0.1584,
+      "gt_z": 0.11,
+      "n": 9,
+      "sim_s": 20
+    },
+    {
+      "dxy": 0.2373,
+      "dz": 0.0571,
+      "est_z": 0.1671,
+      "gt_z": 0.11,
+      "n": 11,
+      "sim_s": 21
+    },
+    {
+      "dxy": 0.2731,
+      "dz": 0.0574,
+      "est_z": 0.1674,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 22
+    },
+    {
+      "dxy": 0.2943,
+      "dz": 0.0606,
+      "est_z": 0.1706,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 23
+    },
+    {
+      "dxy": 0.2526,
+      "dz": 0.0747,
+      "est_z": 0.1847,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 24
+    },
+    {
+      "dxy": 0.2401,
+      "dz": 0.0645,
+      "est_z": 0.1745,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 25
+    },
+    {
+      "dxy": 0.2821,
+      "dz": 0.068,
+      "est_z": 0.178,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 26
+    },
+    {
+      "dxy": 0.2943,
+      "dz": 0.0483,
+      "est_z": 0.1583,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 27
+    },
+    {
+      "dxy": 0.2449,
+      "dz": 0.0656,
+      "est_z": 0.1756,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 28
+    },
+    {
+      "dxy": 0.2525,
+      "dz": 0.0741,
+      "est_z": 0.1841,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 29
+    },
+    {
+      "dxy": 0.2812,
+      "dz": 0.0696,
+      "est_z": 0.1796,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 30
+    },
+    {
+      "dxy": 0.298,
+      "dz": 0.0559,
+      "est_z": 0.1659,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 31
+    },
+    {
+      "dxy": 0.2442,
+      "dz": 0.0518,
+      "est_z": 0.1618,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 32
+    },
+    {
+      "dxy": 0.2466,
+      "dz": 0.0657,
+      "est_z": 0.1757,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 33
+    },
+    {
+      "dxy": 0.2739,
+      "dz": 0.0603,
+      "est_z": 0.1703,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 34
+    },
+    {
+      "dxy": 0.295,
+      "dz": 0.0615,
+      "est_z": 0.1715,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 35
+    },
+    {
+      "dxy": 0.2512,
+      "dz": 0.0656,
+      "est_z": 0.1756,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 36
+    },
+    {
+      "dxy": 0.2476,
+      "dz": 0.0675,
+      "est_z": 0.1775,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 37
+    },
+    {
+      "dxy": 0.281,
+      "dz": 0.0718,
+      "est_z": 0.1818,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 38
+    },
+    {
+      "dxy": 0.2984,
+      "dz": 0.0601,
+      "est_z": 0.1701,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 39
+    },
+    {
+      "dxy": 0.2401,
+      "dz": 0.0243,
+      "est_z": 0.1343,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 40
+    },
+    {
+      "dxy": 0.2495,
+      "dz": 0.0677,
+      "est_z": 0.1777,
+      "gt_z": 0.11,
+      "n": 9,
+      "sim_s": 41
+    },
+    {
+      "dxy": 0.2866,
+      "dz": 0.071,
+      "est_z": 0.181,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 42
+    },
+    {
+      "dxy": 0.3021,
+      "dz": 0.0725,
+      "est_z": 0.1825,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 43
+    },
+    {
+      "dxy": 0.2448,
+      "dz": 0.0491,
+      "est_z": 0.1591,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 44
+    },
+    {
+      "dxy": 0.2443,
+      "dz": 0.0607,
+      "est_z": 0.1707,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 45
+    },
+    {
+      "dxy": 0.2762,
+      "dz": 0.0614,
+      "est_z": 0.1714,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 46
+    },
+    {
+      "dxy": 0.299,
+      "dz": 0.0618,
+      "est_z": 0.1718,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 47
+    },
+    {
+      "dxy": 0.248,
+      "dz": 0.0576,
+      "est_z": 0.1676,
+      "gt_z": 0.11,
+      "n": 10,
+      "sim_s": 48
+    },
+    {
+      "dxy": 0.2509,
+      "dz": 0.057,
+      "est_z": 0.167,
+      "gt_z": 0.11,
+      "n": 5,
+      "sim_s": 49
+    }
+  ],
+  "est_gap_max_s": 0.207,
+  "est_z_all": {
+    "max": 0.2073,
+    "mean": 0.1725,
+    "min": 0.0937,
+    "n": 546,
+    "std": 0.0142
+  },
+  "gt_z_all": {
+    "max": 0.11,
+    "mean": 0.11,
+    "min": 0.11,
+    "n": 2735,
+    "std": 0.0
+  },
+  "hz": {
+    "cloud": 9.982,
+    "est": 9.984,
+    "gt": 50.0,
+    "imu": 199.996,
+    "odom": 9.982
+  },
+  "identity": {
+    "argv": [
+      "/opt/ros1-slam/scripts/verify/m2_est_chain_probe.py",
+      "--seconds",
+      "120",
+      "--skip",
+      "5",
+      "--pair-tol",
+      "0.02",
+      "--out",
+      "/tmp/m2_est_evidence_cab5d93d/m2_est_chain_probe.json",
+      "--raw-out",
+      "/tmp/m2_est_evidence_cab5d93d/m2_est_chain_probe.raw.jsonl",
+      "--git-root",
+      "/opt/ros1-slam"
+    ],
+    "cwd": "/opt/ros1-slam",
+    "field_doc": "scripts/verify/m2_est_chain_probe_fields.md",
+    "finished_wall": 1796408911.4894907,
+    "gazebo_master_uri": "http://127.0.0.1:11451",
+    "git_commit": "cab5d93d0607d55a3eed5a76a5f32c5e71bb5689",
+    "git_dirty": true,
+    "git_root": "/opt/ros1-slam",
+    "git_status": {
+      "deleted": 30,
+      "entries": 378,
+      "modified": 0,
+      "other": 0,
+      "untracked": 348
+    },
+    "hostname": "4999c7bb25e2",
+    "nav_install_prefix": "/tmp/workspaces/navigation/x86_sim/x86_64/86197a0a1468f5d6c1f01788d7a274e335e96689ad8f39f8637c672a61505085/install",
+    "pair_tol_s": 0.02,
+    "probe_blob_sha256": "e89c4894ca5b3c4bc2c79538428c165efeec827f94c0b4d342bd2a298270919a",
+    "probe_script": "scripts/verify/m2_est_chain_probe.py",
+    "probe_source": "/opt/ros1-slam/scripts/verify/m2_est_chain_probe.py",
+    "python": "3.8.10",
+    "raw_readings": {
+      "field_doc": "scripts/verify/m2_est_chain_probe_fields.md",
+      "lines": 4370,
+      "path": "/tmp/m2_est_evidence_cab5d93d/m2_est_chain_probe.raw.jsonl",
+      "sha256": "a06de11074f42f5b9df129f6e6c5cf1e3cc6c3f438b2dd197440ce4bef60d802"
+    },
+    "ros_distro": "noetic",
+    "ros_master_uri": "http://127.0.0.1:11441",
+    "schema": "m2_est_chain_probe/2",
+    "seconds_requested": 120.0,
+    "skip_s": 5.0,
+    "started_wall": 1796408791.2547889,
+    "topics": {
+      "cloud": "/rslidar_points",
+      "est": "/v8/local/pose",
+      "gt": "/sim/odom_gt",
+      "imu": "/livox/imu",
+      "odom": "/Odometry",
+      "status": "/v8/local/localization_status"
+    },
+    "user": "ros1-slam"
+  },
+  "invariant": {
+    "n": 495,
+    "resid_dx": {
+      "max": 0.0,
+      "mean": -0.0,
+      "min": -0.0,
+      "n": 495,
+      "std": 0.0
+    },
+    "resid_dy": {
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "n": 495,
+      "std": 0.0
+    },
+    "resid_dz": {
+      "max": 0.0,
+      "mean": 0.0,
+      "min": -0.0,
+      "n": 495,
+      "std": 0.0
+    },
+    "resid_norm_max": 0.0
+  },
+  "pair_quality": 0.998,
+  "pairs": 544,
+  "raw_odom_z_all": {
+    "max": 0.1227,
+    "mean": 0.0774,
+    "min": -0.0073,
+    "n": 546,
+    "std": 0.0175
+  },
+  "raw_readings": {
+    "field_doc": "scripts/verify/m2_est_chain_probe_fields.md",
+    "lines": 4370,
+    "path": "/tmp/m2_est_evidence_cab5d93d/m2_est_chain_probe.raw.jsonl",
+    "sha256": "a06de11074f42f5b9df129f6e6c5cf1e3cc6c3f438b2dd197440ce4bef60d802"
+  },
+  "schema": "m2_est_chain_probe/2",
+  "sim_span_s": 54.489,
+  "skip_s": 5.0,
+  "status_last": {
+    "age_s": -0.508,
+    "duplicate": 0,
+    "extrinsics": {
+      "base_from_sensor": {
+        "rpy": [
+          0.0,
+          0.2617993877991494,
+          0.0
+        ],
+        "xyz": [
+          0.0,
+          0.0,
+          0.34
+        ]
+      },
+      "body_from_sensor": {
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "xyz": [
+          -0.011,
+          -0.02329,
+          0.04412
+        ]
+      },
+      "calibration_id": "lite3-m2-mid360-factory-20261128",
+      "digest": "39cc836605493d359e416b4afad2964d72f81a4d7f3fc21f02169a6a40b40537",
+      "frames": {
+        "base": "base_link",
+        "body": "body",
+        "sensor": "rslidar"
+      },
+      "source": "/tmp/workspaces/navigation/x86_sim/x86_64/86197a0a1468f5d6c1f01788d7a274e335e96689ad8f39f8637c672a61505085/install/share/nav_platform/configs/lite3/robot_extrinsics.json",
+      "t2_body_to_base": {
+        "rpy": [
+          0.0,
+          -0.2617993877991494,
+          0.0
+        ],
+        "xyz": [
+          0.07699847533485706,
+          -0.02329,
+          -0.28429478093828325
+        ]
+      }
+    },
+    "frame": "map",
+    "fresh": true,
+    "gt_fallback": false,
+    "model_check": "ok",
+    "navigation_allowed": true,
+    "observed_wall": 82332.845737879,
+    "ok": true,
+    "quality": "converged",
+    "reasons": [],
+    "rejected": {
+      "rej_back": 0,
+      "rej_bad": 0,
+      "rej_future": 0,
+      "rej_jump": 0
+    },
+    "samples": 563,
+    "schema_version": 1,
+    "source_id": "faster_lio",
+    "src_stamp": 75.674,
+    "state": "healthy",
+    "type_id": "v9.localization_status/1"
+  },
+  "steady": {
+    "dx_signed": {
+      "max": 0.2986,
+      "mean": 0.2355,
+      "min": 0.1796,
+      "n": 495,
+      "std": 0.03
+    },
+    "dxy": {
+      "max": 0.3286,
+      "mean": 0.2666,
+      "min": 0.2174,
+      "n": 495,
+      "std": 0.0287
+    },
+    "dy_signed": {
+      "max": -0.0957,
+      "mean": -0.1243,
+      "min": -0.1526,
+      "n": 495,
+      "std": 0.0092
+    },
+    "dz": {
+      "max": 0.0973,
+      "mean": 0.0623,
+      "min": -0.0163,
+      "n": 495,
+      "std": 0.0138
+    },
+    "dz_slope_mps": -0.000109,
+    "est_z": {
+      "max": 0.2073,
+      "mean": 0.1723,
+      "min": 0.0937,
+      "n": 495,
+      "std": 0.0138
+    },
+    "est_z_slope_mps": -0.000109,
+    "gt_z": {
+      "max": 0.11,
+      "mean": 0.11,
+      "min": 0.11,
+      "n": 495,
+      "std": 0.0
+    },
+    "n": 495,
+    "raw_z": {
+      "max": 0.1227,
+      "mean": 0.077,
+      "min": -0.0073,
+      "n": 495,
+      "std": 0.0174
+    }
+  },
+  "t1_t2_found": true,
+  "tf_chain": {
+    "base_link->rslidar": {
+      "rpy_deg": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "xyz": [
+        0.0,
+        0.0,
+        0.34
+      ]
+    },
+    "body->base_link": {
+      "rpy_deg": [
+        0.0,
+        -15.0,
+        0.0
+      ],
+      "xyz": [
+        0.077,
+        -0.02329,
+        -0.28429
+      ]
+    },
+    "camera_init->body": {
+      "rpy_deg": [
+        0.073,
+        -0.088,
+        -0.067
+      ],
+      "xyz": [
+        0.20422,
+        -0.09902,
+        0.06634
+      ]
+    },
+    "map->base_link": {
+      "rpy_deg": [
+        0.053,
+        -0.088,
+        -0.084
+      ],
+      "xyz": [
+        5.41565,
+        2.32796,
+        0.16667
+      ]
+    },
+    "map->camera_init": {
+      "rpy_deg": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "xyz": [
+        5.2,
+        2.45,
+        0.45
+      ]
+    }
+  },
+  "wall_s": 120.23
+}
