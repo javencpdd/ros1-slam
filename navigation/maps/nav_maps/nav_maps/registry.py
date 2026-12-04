@@ -1,4 +1,4 @@
-"""Read-only map registry: map_id/version -> support_map JSON path."""
+"""Resolve and verify immutable support-map assets by identity and version."""
 import hashlib
 import json
 import os
@@ -12,28 +12,42 @@ class RegistryError(Exception):
         self.detail = detail
 
 
-def _repo_root():
-    """仓根：环境覆盖优先，其次按「同时存在 navigation/ 与 data/」的显式判据识别。
-
-    不再用固定层数——模块一移动层数就变，旧写法会把默认清单指到不存在的目录。
-    """
-    import os
-    override = os.environ.get('NAV_ASSET_ROOT')
+def _asset_root():
+    override = os.environ.get('NAV_ASSET_ROOT') or os.environ.get('ROS1_SLAM_ROOT')
     if override:
         return Path(override).resolve()
     for parent in Path(__file__).resolve().parents:
-        if (parent / 'navigation').is_dir() and (parent / 'data').is_dir():
+        if (parent / 'data/maps').is_dir() and (parent / 'navigation').is_dir():
             return parent
     return None
 
 
-ROOT = _repo_root()
-DEFAULT_PATH = Path(os.environ.get('NAV_MAP_REGISTRY_PATH') or
-                    ((ROOT / 'data' / 'maps' / 'registry.json') if ROOT else 'data/maps/registry.json'))
+def asset_path(value, root=None):
+    path = Path(value)
+    if path.is_absolute():
+        return path.resolve()
+    sim_root = os.environ.get('V8_SIM_ROOT')
+    if sim_root and path.parts[:1] == ('sim_ws',):
+        return (Path(sim_root) / 'ws' / Path(*path.parts[1:])).resolve()
+    root = Path(root) if root is not None else _asset_root()
+    if root is None:
+        raise FileNotFoundError('map asset root not configured for %s' % value)
+    return (root / path).resolve()
 
 
-def load_registry(path=None):
-    path = Path(path or DEFAULT_PATH)
+def resolve_map_path(value, root=None):
+    path = asset_path(str(value or ''), root)
+    if not path.is_file():
+        raise FileNotFoundError('map_json not found: %s' % path)
+    return str(path)
+
+
+def load_registry(path=None, root=None):
+    value = path or os.environ.get('NAV_MAP_REGISTRY_PATH') or 'data/maps/registry.json'
+    try:
+        path = asset_path(value, root)
+    except FileNotFoundError as error:
+        raise RegistryError('E_MAP_REGISTRY', str(error)) from error
     if not path.is_file():
         raise RegistryError('E_MAP_REGISTRY', 'registry missing: %s' % path)
     value = json.loads(path.read_text(encoding='utf-8'))
@@ -61,14 +75,10 @@ def resolve_entry(registry, map_id, version=None):
 
 
 def load_map(entry, root=None):
-    root = Path(root or ROOT)
-    path = Path(entry['path'])
-    sim_root = os.environ.get('V8_SIM_ROOT')
-    if sim_root and path.parts[:1] == ('sim_ws',):
-        path = Path(sim_root) / 'ws' / Path(*path.parts[1:])
-    else:
-        path = root / path
-    path = path.resolve()
+    try:
+        path = asset_path(entry['path'], root)
+    except FileNotFoundError as error:
+        raise RegistryError('E_MAP_FILE', str(error)) from error
     if not path.is_file():
         raise RegistryError('E_MAP_FILE', str(path))
     value = json.loads(path.read_text(encoding='utf-8'))
@@ -93,7 +103,7 @@ def load_map(entry, root=None):
 
 
 def get_map(map_id, version=None, registry_path=None, root=None):
-    registry = load_registry(registry_path)
+    registry = load_registry(registry_path, root=root)
     entry = resolve_entry(registry, map_id, version)
     value, path, sha = load_map(entry, root)
     return dict(entry), value, path, sha

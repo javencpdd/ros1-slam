@@ -26,6 +26,7 @@ from nav_platform.assembly import render as render_mod                     # noq
 from nav_platform.assembly import app_config                              # noqa: E402
 from app_runner_prepare import resolve_sim_launch   # noqa: E402
 from nav_platform.assembly import config                                  # noqa: E402
+from nav_maps.registry import resolve_map_path                            # noqa: E402
 
 TREE = '$(find nav_bt)/trees/navigate_with_planner.xml'
 GRAPHS = [
@@ -67,24 +68,29 @@ class TreeFilePathTest(unittest.TestCase):
 class MapJsonTest(unittest.TestCase):
     """F5：graph 里的仓库相对地图路径必须能被解析；缺失必须明确失败。"""
 
-    def setUp(self):
-        import sys as _s
-        _s.path.insert(0, str(FRAMEWORK / 'nodes'))
-        import map_file_node
-        self.mod = map_file_node
+    def test_explicit_asset_root_without_source_tree(self):
+        import os
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            map_path = Path(directory) / 'test.json'
+            map_path.write_text('{}', encoding='utf-8')
+            with mock.patch.dict(os.environ, {'NAV_ASSET_ROOT': directory}):
+                self.assertEqual(str(map_path), resolve_map_path('test.json'))
 
     def test_repo_relative_map_resolves_from_any_cwd(self):
-        got = self.mod.resolve_map_path('data/maps/generated/nist_sensor_v2.json')
+        got = resolve_map_path('data/maps/generated/nist_sensor_v2.json')
         self.assertTrue(Path(got).is_file())
         self.assertTrue(Path(got).is_absolute())
 
     def test_absolute_map_path_still_works(self):
         abs_path = str(REPO / 'data/maps/generated/nist_sensor_v2.json')
-        self.assertEqual(abs_path, self.mod.resolve_map_path(abs_path))
+        self.assertEqual(abs_path, resolve_map_path(abs_path))
 
     def test_missing_map_raises_instead_of_falling_back(self):
         with self.assertRaises(FileNotFoundError) as ctx:
-            self.mod.resolve_map_path('data/maps/generated/does_not_exist.json')
+            resolve_map_path('data/maps/generated/does_not_exist.json')
         self.assertIn('map_json not found', str(ctx.exception))
 
     def test_graph_declares_the_same_asset(self):

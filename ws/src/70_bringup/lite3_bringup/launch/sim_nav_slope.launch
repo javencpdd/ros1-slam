@@ -60,7 +60,7 @@
   </node>
 
   <!-- 5) 支撑图发布：ramp_nav 同源地图。 -->
-  <node pkg="nav_platform" type="run_map_file.py" name="v8_map_file" output="screen">
+  <node pkg="nav_maps" type="run_map_file.py" name="v8_map_file" output="screen">
     <param name="map_json" value="$(arg scene_dir)/maps/ramp.json"/>
     <param name="map_topic" value="/v8_support_map"/>
   </node>

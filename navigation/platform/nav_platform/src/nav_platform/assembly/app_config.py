@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 
-from nav_platform.assembly import map_registry
+from nav_maps import registry as map_registry
 import sys
 from nav_platform.assembly import paths
 from nav_platform.assembly import surface_resolver

@@ -21,7 +21,7 @@ if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
 from nav_platform.assembly import app_config
 import inflate_support_map
-from nav_platform.assembly import map_registry
+from nav_maps import registry as map_registry
 from nav_platform.assembly import surface_resolver
 import support_map_viz
 import support_planner
