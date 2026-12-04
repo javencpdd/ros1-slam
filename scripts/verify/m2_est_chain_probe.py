@@ -30,7 +30,7 @@ DEFAULT_TOPICS = {
     "odom": "/Odometry",
     "est": "/v8/local/pose",
     "gt": "/sim/odom_gt",
-    "status": "/v8/local/status",
+    "status": "/v8/local/localization_status",
 }
 
 

@@ -117,7 +117,7 @@ scripts/verify/m2_est_chain_probe.py --seconds 120 \
 `body→base_link`、`base_link→rslidar`、`map→base_link`；每条记录 `xyz`（5 位）与
 `rpy_deg`（3 位，ZYX）。读取失败时该边只有 `error`。
 
-`status_last` 是最后一条可解析的 `/v8/local/status` JSON 原文，外加：
+`status_last` 是最后一条可解析的 `/v8/local/localization_status` JSON 原文，外加：
 
 - `age_s`：采集结束时距该消息到达的墙钟秒数（3 位）；
 - `rejected.*` / `duplicate` / `samples`：适配器自身的**累计计数**，不是本探针窗口
