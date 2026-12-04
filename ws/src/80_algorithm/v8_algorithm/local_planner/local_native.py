@@ -625,11 +625,37 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
                                                restrict_to=declared)
         if observed_projection is not None:
             support = surfaces[observed_projection['surface_id']]
+    # 原始反馈已落在既有 5e-6 微修正带内时，先不要用严格支撑关联把它拒掉：
+    # 该带本来就是唯一允许“用原始反馈决定微速修正方向”的窗口，且下方仍会
+    # 重做预测/实际碰撞检查。target_supported 保持 False，所以这只允许继续
+    # 跟踪，不允许认证到段/到达，支撑阈值一字未改。
+    observed_distance = _distance(observed, target)
+    micro_band = observed_distance <= 5e-6 and distance <= 5e-6
+    # 显式 step/slope 过渡中，反馈高度天然位于两张支撑之间，严格 z 关联必然
+    # 失败；只有同时满足「本段声明的源/目标面、真实边存在、观测 XY 同时在两面、
+    # z 位于两面之间」才允许继续跟踪。它不把 support 置为任一单面，
+    # target_supported 仍为 False，因此绝不认证到段/到达。
+    declared_transfer = False
+    if support is None and contacts[0] != contacts[1]:
+        source_surface = surfaces.get(contacts[0])
+        target_surface = surfaces.get(contacts[1])
+        if source_surface is not None and target_surface is not None:
+            edge = next((item for item in source_surface.get('edges', ())
+                         if item.get('to') == contacts[1]), None)
+            low, high = sorted((source_surface['z_reference'],
+                                target_surface['z_reference']))
+            declared_transfer = bool(
+                edge is not None
+                and low - 1e-9 <= observed[2] <= high + 1e-9
+                and all(rep.contains_xy(item, map_value['resolution'],
+                                        observed[0], observed[1],
+                                        cells=cell_sets.get(item['surface_id']))
+                        for item in (source_surface, target_surface)))
     # ★运动中失去支撑关联必须立即停车★（2026-11-27 实测出来的洞）：
     # 原来 support 只在"段末判定是否到段"处用到，跟踪过程中它可以是 None 而车照走。
     # 实测：把反馈位姿抬 0.5 m（完全脱离支撑面）后 track_segment 仍返回 stop=False。
     # 这里在**跟踪入口**就拒绝：关联不上就没有合法的接触语义，继续发速度等于盲走。
-    if support is None:
+    if support is None and not (micro_band or declared_transfer):
         return dict(zero, reason='E_LOCAL_SUPPORT')
     # ★投影只允许用于"继续运动中"，绝不允许用来**认证到达/到段**★：
     # 过冲或错高度的位姿若靠投影被判 target_supported，等于把真实偏差说成已到支撑面。
@@ -673,7 +699,6 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
     if target_supported and not tail_supported:
         # 目标面已支撑但**旧指令的在途尾段**还没落到目标面：等尾段过去再走
         return dict(zero, reason='hold', hold_branch='tail_pending')
-    observed_distance = _distance(observed, target)
     if target_supported and (overshot or observed_distance + tail <= 1e-6):
         return dict(zero, reason='segment_complete', complete=True)
     # The geometric segment is committed; its actual-time collision check below
