@@ -1,0 +1,20 @@
+[rospy.client][INFO] 2026-12-04 20:49:23,827: init_node, name[/v8/3d/mux/cmd3d_mux], pid[5465]
+[xmlrpc][INFO] 2026-12-04 20:49:23,828: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-04 20:49:23,828: Started XML-RPC server [http://127.0.0.1:41993/]
+[rospy.init][INFO] 2026-12-04 20:49:23,828: ROS Slave URI: [http://127.0.0.1:41993/]
+[rospy.impl.masterslave][INFO] 2026-12-04 20:49:23,828: _ready: http://127.0.0.1:41993/
+[rospy.registration][INFO] 2026-12-04 20:49:23,829: Registering with master node http://127.0.0.1:11537
+[xmlrpc][INFO] 2026-12-04 20:49:23,829: xml rpc node: starting XML-RPC server
+[rospy.init][INFO] 2026-12-04 20:49:23,929: registered with master
+[rospy.rosout][INFO] 2026-12-04 20:49:23,940: initializing /rosout core topic
+[rospy.rosout][INFO] 2026-12-04 20:49:23,941: connected to core topic /rosout
+[rospy.simtime][INFO] 2026-12-04 20:49:23,942: initializing /clock core topic
+[rospy.simtime][INFO] 2026-12-04 20:49:23,944: connected to core topic /clock
+[rospy.internal][INFO] 2026-12-04 20:49:23,948: topic[/clock] adding connection to [http://127.0.0.1:45087/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,221: topic[/rosout] adding connection to [/rosout], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,311: topic[/cmd_vel] adding connection to [/v8/3d/carrier/gazebo_carrier3d], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,329: topic[/v8/local/cmd_vel_3d] adding connection to [http://127.0.0.1:40679/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,407: topic[/cmd_vel] adding connection to [/navigation_app_runner_4783_1796417358770], count 1
+[rospy.internal][INFO] 2026-12-04 20:49:24,477: topic[/lite3/supervisor/hold] adding connection to [http://127.0.0.1:35233/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:37,031: topic[/v8/local/cmd_vel_3d] removing connection to http://127.0.0.1:40679/
+[rospy.internal][INFO] 2026-12-04 20:49:37,342: topic[/cmd_vel] removing connection to /v8/3d/carrier/gazebo_carrier3d

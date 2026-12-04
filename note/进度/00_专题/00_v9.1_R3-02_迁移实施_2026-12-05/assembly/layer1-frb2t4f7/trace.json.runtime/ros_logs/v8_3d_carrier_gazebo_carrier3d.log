@@ -1,0 +1,36 @@
+[rospy.client][INFO] 2026-12-04 20:49:23,869: init_node, name[/v8/3d/carrier/gazebo_carrier3d], pid[5467]
+[xmlrpc][INFO] 2026-12-04 20:49:23,872: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-04 20:49:23,874: Started XML-RPC server [http://127.0.0.1:43231/]
+[rospy.init][INFO] 2026-12-04 20:49:23,874: ROS Slave URI: [http://127.0.0.1:43231/]
+[rospy.impl.masterslave][INFO] 2026-12-04 20:49:23,875: _ready: http://127.0.0.1:43231/
+[rospy.registration][INFO] 2026-12-04 20:49:23,877: Registering with master node http://127.0.0.1:11537
+[xmlrpc][INFO] 2026-12-04 20:49:23,877: xml rpc node: starting XML-RPC server
+[rospy.init][INFO] 2026-12-04 20:49:23,976: registered with master
+[rospy.rosout][INFO] 2026-12-04 20:49:24,009: initializing /rosout core topic
+[rospy.rosout][INFO] 2026-12-04 20:49:24,012: connected to core topic /rosout
+[rospy.simtime][INFO] 2026-12-04 20:49:24,014: initializing /clock core topic
+[rospy.simtime][INFO] 2026-12-04 20:49:24,017: connected to core topic /clock
+[rospy.internal][INFO] 2026-12-04 20:49:24,021: topic[/clock] adding connection to [http://127.0.0.1:45087/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,221: topic[/rosout] adding connection to [/rosout], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,303: topic[/cmd_vel] adding connection to [http://127.0.0.1:41993/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,309: topic[/v8_support_map] adding connection to [http://127.0.0.1:35395/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,336: topic[/v8/local/pose] adding connection to [/v8/3d/path_goal/path_goal3d], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,339: topic[/v8/local/localization_ok] adding connection to [/v8/3d/path_goal/path_goal3d], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,354: topic[/v8/local/pose] adding connection to [/v8/3d/local/local], count 1
+[rospy.internal][INFO] 2026-12-04 20:49:24,380: topic[/v8/local/pose] adding connection to [/navigation_app_runner_4783_1796417358770], count 2
+[rospy.internal][INFO] 2026-12-04 20:49:24,384: topic[/v8/3d/carrier/status] adding connection to [/navigation_app_runner_4783_1796417358770], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,394: topic[/v8/local/localization_ok] adding connection to [/v8/3d/local/local], count 1
+[rospy.internal][INFO] 2026-12-04 20:49:25,336: topic[/v8/local/pose] adding connection to [/nav3d_viz], count 3
+[rospy.internal][INFO] 2026-12-04 20:49:37,052: topic[/v8/local/pose] removing connection to /v8/3d/local/local
+[rospy.internal][INFO] 2026-12-04 20:49:37,053: topic[/v8/local/localization_ok] removing connection to /v8/3d/local/local
+[rospy.internal][INFO] 2026-12-04 20:49:37,190: topic[/v8_support_map] removing connection to http://127.0.0.1:35395/
+[rospy.core][INFO] 2026-12-04 20:49:37,295: signal_shutdown [signal-15]
+[rospy.internal][INFO] 2026-12-04 20:49:37,297: topic[/v8/local/pose] removing connection to /v8/3d/path_goal/path_goal3d
+[rospy.internal][INFO] 2026-12-04 20:49:37,297: topic[/v8/local/localization_ok] removing connection to /v8/3d/path_goal/path_goal3d
+[rospy.internal][INFO] 2026-12-04 20:49:37,302: topic[/rosout] removing connection to /rosout
+[rospy.internal][INFO] 2026-12-04 20:49:37,303: topic[/v8/local/pose] removing connection to /navigation_app_runner_4783_1796417358770
+[rospy.internal][INFO] 2026-12-04 20:49:37,303: topic[/v8/local/pose] removing connection to /nav3d_viz
+[rospy.internal][INFO] 2026-12-04 20:49:37,303: topic[/v8/3d/carrier/status] removing connection to /navigation_app_runner_4783_1796417358770
+[rospy.internal][INFO] 2026-12-04 20:49:37,304: topic[/clock] removing connection to http://127.0.0.1:45087/
+[rospy.internal][INFO] 2026-12-04 20:49:37,304: topic[/cmd_vel] removing connection to http://127.0.0.1:41993/
+[rospy.impl.masterslave][INFO] 2026-12-04 20:49:37,305: signal-15

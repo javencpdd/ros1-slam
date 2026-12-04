@@ -1,0 +1,40 @@
+[rospy.client][INFO] 2026-12-04 20:49:23,636: init_node, name[/v8/3d/global/v8_support_planner_topic], pid[5453]
+[xmlrpc][INFO] 2026-12-04 20:49:23,638: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-04 20:49:23,639: Started XML-RPC server [http://127.0.0.1:34919/]
+[rospy.init][INFO] 2026-12-04 20:49:23,640: ROS Slave URI: [http://127.0.0.1:34919/]
+[rospy.impl.masterslave][INFO] 2026-12-04 20:49:23,640: _ready: http://127.0.0.1:34919/
+[rospy.registration][INFO] 2026-12-04 20:49:23,642: Registering with master node http://127.0.0.1:11537
+[xmlrpc][INFO] 2026-12-04 20:49:23,642: xml rpc node: starting XML-RPC server
+[rospy.init][INFO] 2026-12-04 20:49:23,741: registered with master
+[rospy.rosout][INFO] 2026-12-04 20:49:23,780: initializing /rosout core topic
+[rospy.rosout][INFO] 2026-12-04 20:49:23,783: connected to core topic /rosout
+[rospy.simtime][INFO] 2026-12-04 20:49:23,785: initializing /clock core topic
+[rospy.simtime][INFO] 2026-12-04 20:49:23,788: connected to core topic /clock
+[rospy.internal][INFO] 2026-12-04 20:49:23,792: topic[/clock] adding connection to [http://127.0.0.1:45087/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:23,875: topic[/v8/3d/global/path_meta] adding connection to [/v8/3d/path_goal/path_goal3d], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:23,882: topic[/v8/3d/global/path_task] adding connection to [/v8/3d/path_goal/path_goal3d], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:23,914: topic[/v8/3d/global/path] adding connection to [/v8/3d/path_goal/path_goal3d], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,012: topic[/rosout] adding connection to [/rosout], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,017: topic[/v8_support_map] adding connection to [http://127.0.0.1:35395/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,358: topic[/v8/3d/global/path] adding connection to [/navigation_app_runner_4783_1796417358770], count 1
+[rospy.internal][INFO] 2026-12-04 20:49:24,369: topic[/v8/local/route] adding connection to [/v8/3d/local/local], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,393: topic[/v8/3d/global/status] adding connection to [/navigation_app_runner_4783_1796417358770], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,453: topic[/v8/3d/global/start] adding connection to [http://127.0.0.1:35233/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,458: topic[/v8/3d/global/goal] adding connection to [http://127.0.0.1:35233/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:24,470: topic[/v8/bt/goal_task] adding connection to [http://127.0.0.1:35233/], count 0
+[rospy.internal][INFO] 2026-12-04 20:49:25,340: topic[/v8/3d/global/path] adding connection to [/nav3d_viz], count 2
+[rospy.core][INFO] 2026-12-04 20:49:37,089: signal_shutdown [signal-15]
+[rospy.internal][INFO] 2026-12-04 20:49:37,092: topic[/v8/local/route] removing connection to /v8/3d/local/local
+[rospy.internal][INFO] 2026-12-04 20:49:37,100: topic[/rosout] removing connection to /rosout
+[rospy.internal][INFO] 2026-12-04 20:49:37,101: topic[/v8/3d/global/path_meta] removing connection to /v8/3d/path_goal/path_goal3d
+[rospy.internal][INFO] 2026-12-04 20:49:37,102: topic[/v8/3d/global/path_task] removing connection to /v8/3d/path_goal/path_goal3d
+[rospy.internal][INFO] 2026-12-04 20:49:37,102: topic[/v8/3d/global/path] removing connection to /v8/3d/path_goal/path_goal3d
+[rospy.internal][INFO] 2026-12-04 20:49:37,103: topic[/v8/3d/global/path] removing connection to /navigation_app_runner_4783_1796417358770
+[rospy.internal][INFO] 2026-12-04 20:49:37,103: topic[/v8/3d/global/path] removing connection to /nav3d_viz
+[rospy.internal][INFO] 2026-12-04 20:49:37,104: topic[/v8/3d/global/status] removing connection to /navigation_app_runner_4783_1796417358770
+[rospy.internal][INFO] 2026-12-04 20:49:37,104: topic[/clock] removing connection to http://127.0.0.1:45087/
+[rospy.internal][INFO] 2026-12-04 20:49:37,105: topic[/v8_support_map] removing connection to http://127.0.0.1:35395/
+[rospy.internal][INFO] 2026-12-04 20:49:37,106: topic[/v8/3d/global/start] removing connection to http://127.0.0.1:35233/
+[rospy.internal][INFO] 2026-12-04 20:49:37,108: topic[/v8/bt/goal_task] removing connection to http://127.0.0.1:35233/
+[rospy.internal][INFO] 2026-12-04 20:49:37,110: topic[/v8/3d/global/goal] removing connection to http://127.0.0.1:35233/
+[rospy.impl.masterslave][INFO] 2026-12-04 20:49:37,111: signal-15
