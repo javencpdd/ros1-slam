@@ -9426,3 +9426,23 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   x=−0.371、z=7.276 mm 处 `E_LOCAL_SUPPORT` 停住 —— 卡点在"中间高度无法关联"，不在"到期"。
 - **证据**：`note/进度/00_专题/00_v9.1_R3-02_D项处置_2026-12-04.md`；
   诊断与安装态读数仍在 `00_v9.1_R3-02_受控转移上下文_2026-12-04.md`（已标注回退）。
+
+## 2026-12-05 / T-20261204-04 R3-03 感知地形事实与建图安装闭包
+
+- **新增公共类型**：`v9.terrain_status/1`（`std_msgs/String` JSON，`schema/terrain_status.v1.json`，
+  已登记进 `type_registry.json`：producers `Support`、consumers `Local/BT/Viz`；`validator.SCHEMAS`
+  加同名 kind）。字段：`state`（ok/unknown/stale）、`surface_id/surface_z`、
+  `step_direction/step_distance_m/step_height_m/step_to_surface`、`slope_deg`、`clearance_m`、
+  `reasons`。未观测一律哨兵：数值 -1、字符串空、方向 `none`。
+- **纯逻辑与节点分离**：`framework/terrain_status.py` 只做构造（无 ROS），
+  `framework/nodes/terrain_status_node.py` 取地图/位姿、算 yaw、按 `~rate_hz` 发布；
+  默认 `/v8/perception/terrain_status`，`ttl_s` 0.5、`input_max_age_s` 1.0、`lookahead_m` 1.5。
+  只报事实，不发速度/许可/步态，不猜接触状态。
+- **建图安装闭包**：`ws/src/00_drivers/lite3_drivers/CMakeLists.txt` 补
+  `install(DIRECTORY launch config)` 与 `catkin_install_python(scripts/sim_adapter.py)`；
+  此前 install 空间只有 `cmake` 与 `package.xml`，`sim_adapter` 起不来、`/rslidar_points` 无生产者。
+- **建图 launch**：`m1_mapping.launch` 补 `sim_extrinsic_zero`（默认 true）与 m2 同口径；
+  `m2_mapping.launch` 该开关默认由 false 改 true。仿真 IMU 挂在 `rslidar` link、偏移全零，
+  生产 Mid-360 工厂外参在仿真里是错的（实测 `/Odometry.z` 均值差 0.0433 m）。
+- **未改**：`support_tol_m`/`support_assoc_tol_m`/`contact_projection_*` 与到达/碰撞/净空/制动判据；
+  建图侧 `faster_lio_outdoor.yaml` 一个字节未动（生产值原样，仿真差异只在 launch 覆盖）。

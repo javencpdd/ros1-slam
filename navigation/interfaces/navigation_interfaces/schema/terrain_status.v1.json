@@ -1,0 +1,41 @@
+{
+  "title": "Terrain Status v1 — 地形事实（不授运动权）",
+  "description": "感知侧只发布地形、台阶、坡度与净空的事实与时效；不得发布许可、速度或步态。任一字段取哨兵值表示未观测：surface_id 为空串、step_distance_m/step_height_m/slope_deg/clearance_m 为 -1、step_direction 为 none。超期按 unknown 处理，消费方必须按 fail-closed 使用。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type_id",
+    "schema_version",
+    "source_id",
+    "map_id",
+    "map_version",
+    "observed_wall",
+    "ttl_s",
+    "state"
+  ],
+  "properties": {
+    "type_id": {"const": "v9.terrain_status/1"},
+    "schema_version": {"const": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "map_id": {"type": "string", "minLength": 1},
+    "map_version": {"type": "integer", "minimum": 0},
+    "observed_wall": {"type": "number", "minimum": 0},
+    "ttl_s": {"type": "number", "minimum": 0.001, "maximum": 60.0},
+    "state": {"enum": ["ok", "unknown", "stale"]},
+    "surface_id": {"type": "string"},
+    "surface_z": {"type": "number"},
+    "step_direction": {"enum": ["up", "down", "none"]},
+    "step_distance_m": {"type": "number", "minimum": -1.0, "maximum": 60.0},
+    "step_height_m": {"type": "number", "minimum": -1.0, "maximum": 2.0},
+    "step_to_surface": {"type": "string"},
+    "slope_deg": {"type": "number", "minimum": -1.0, "maximum": 90.0},
+    "clearance_m": {"type": "number", "minimum": -1.0, "maximum": 20.0},
+    "reasons": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

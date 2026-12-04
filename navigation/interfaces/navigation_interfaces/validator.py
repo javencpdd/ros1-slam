@@ -24,7 +24,9 @@ SCHEMAS = {'manifest': 'manifest.v3.json', 'robot': 'robot.v1.json',
            'localization_status': 'localization_status.v1.json',
            'waypoint_stream': 'waypoint_stream.v1.json',
            'trajectory': 'trajectory.v1.json',
-           'route': 'route.v1.json'}
+           'route': 'route.v1.json',
+           # R3-03 二.4：感知侧地形/台阶/坡度/净空的事实输出（只报事实，不授运动权）
+           'terrain_status': 'terrain_status.v1.json'}
 
 # 公共参考类型标识 → {消费通道名, 契约 kind}（R3-02 单一权威）。
 # 算法侧原先各自维护同内容的字典；此处成为唯一定义，生产者与消费者都从这里取。
