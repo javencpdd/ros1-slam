@@ -109,7 +109,7 @@
 
 - `generation_identity.json` / `generation_install_ready.json`：代际身份与安装就绪记录
 - `robot_extrinsics.installed.json`：安装空间标定文件副本（sha `95272928…`）
-- `verify_bundle.txt` / `verify_bundle.sh`：安装包清点与宿主侧 verify_install 留档（rc=2，路径语义预期）
+- `verify_bundle.txt`：安装包清点与宿主侧 verify_install 留档（rc=2，路径语义预期）；对应脚本按 L1-N1 已自本目录迁至 `scripts/verify/install_sim_profile_bundle.sh`（内容字节一致，sha `60b895bb…`）
 - `run_sim_profile/m2_est_chain_probe.json`：探针汇总（TF、invariant、steady、status_last、identity）
 - `run_sim_profile/m2_est_chain_probe.raw.jsonl`：4375 行逐帧原始数据
 - `run_sim_profile/m2_extrinsic_ab_sim_profile.json`：A/B sim 臂（PASS）
