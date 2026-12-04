@@ -70,13 +70,6 @@ class Config:
     # 多层歧义、未知区域、无支撑、超过窗口一律拒绝（见 _planned_contact）。
     contact_projection_enabled: bool = False
     contact_projection_max_m: float = 0.0
-    # ★受控转移上下文（R3-02 L2 2026-12-04 裁决第 2/3/5 条）★
-    # 默认关闭：关闭时 plan() 不收任何转移上下文，行为与今天逐字一致。
-    # 开启后，只允许「已提交轨迹里**声明的跨面转移段**」把转移中的起点关联成受控转移，
-    # 仍不接受任意悬空位姿：位姿必须落在那条已提交线段的传输界内，z 必须严格落在
-    # 源/目标两面支撑高度之间，且地图身份与执行代次必须一致。
-    # 只在实验运动学载体域（robot_profile is None）生效；真机/受验证 profile 一律不收。
-    transfer_context_enabled: bool = False
     support_tol_m: float = 1e-6
     # ★估计位姿的支撑面关联容差（2026-11-27 裁决批准）★
     # 与 support_tol_m 分离：support_tol_m 仍是**几何/接触**判据（目标点、轨迹点、碰撞、净空
@@ -112,9 +105,8 @@ class Config:
                          % self.support_tol_m)
         return notes
 
-    # 受控接触投影与受控转移上下文：开关是布尔、上限 0 表示"用 max_step_m"，
-    # 二者都不适用"必须为正"的通则。
-    _FLAG_FIELDS = ('contact_projection_enabled', 'transfer_context_enabled')
+    # 受控接触投影：开关是布尔、上限 0 表示"用 max_step_m"，二者都不适用"必须为正"的通则。
+    _FLAG_FIELDS = ('contact_projection_enabled',)
     _NON_NEGATIVE_FIELDS = ('contact_projection_max_m',)
 
     def validate(self):
@@ -277,152 +269,6 @@ def _planned_contact(map_value, point, config, surfaces=None, cell_sets=None,
             'window_m': window,
             'basis': 'point_in_cells+below_only+unique_height',
             'map_version': map_value.get('map_version')}
-
-
-def declared_transfer_edge(surfaces, source_id, target_id, config):
-    """source→target 若是**已声明**的跨面转移边（step/slope），返回该边，否则 None。
-
-    为什么抽出来：R3-02 D 项实测出三套语义——plan 拒中间高度、track_segment 放行、
-    evaluate 又按直线放行。三处必须认同一份"合法跨面转移"的定义，否则同一条腿在
-    计划、执行、评价里各说各话。高差仍受既有 max_step_m 约束，不引入新阈值。
-    """
-    source = surfaces.get(source_id)
-    if source is None or target_id not in surfaces or source_id == target_id:
-        return None
-    edge = next((item for item in source.get('edges', ())
-                 if item.get('to') == target_id), None)
-    if edge is None:
-        # ★双向边两侧都要认★（2026-12-04 实测）：转移边只挂在低面一侧，
-        # 下行时 source 的 edges 是空的；plan 的 allowed 表本来就把 bidirectional
-        # 反向也展开，判定必须用同一份口径，否则下楼永远判不出"已声明转移"。
-        reverse = next((item for item in surfaces[target_id].get('edges', ())
-                        if item.get('to') == source_id and item.get('bidirectional')), None)
-        edge = reverse
-    if edge is None or edge.get('kind') not in ('step', 'slope'):
-        return None
-    height = abs(surfaces[target_id]['z_reference'] - source['z_reference'])
-    if not math.isfinite(height) or height > config.max_step_m + 1e-9:
-        return None
-    return edge
-
-
-def _segment_parameter(a, b, point):
-    """点到线段 a→b 的未裁剪参数 t 与三维垂距；退化线段按端点处理。"""
-    delta = tuple(b[i] - a[i] for i in range(3))
-    length2 = sum(value * value for value in delta)
-    if length2 <= 1e-18:
-        return 0., _distance(a, point)
-    t = sum((point[i] - a[i]) * delta[i] for i in range(3)) / length2
-    clamped = min(1., max(0., t))
-    closest = tuple(a[i] + clamped * delta[i] for i in range(3))
-    return t, _distance(closest, point)
-
-
-def transfer_state(map_value, source_id, target_id, point, config,
-                   segment=None, cell_sets=None, surfaces=None):
-    """point 是否处在 source→target 的**受控转移**过程中（既非静态支撑也未到目标支撑）。
-
-    三个必要条件缺一不可：
-      1. source→target 是已声明 step/slope 边，高差不超过 max_step_m；
-      2. point.z 严格落在两面支撑高度之间（中间高度只是过渡态，不冒充任何支撑面）；
-      3. 位姿与已提交线段一致：给了 segment 就按**线段**判（垂距不超过既有传输界
-         command_latency_bound_s * max_speed_mps），否则按两面格集覆盖判。
-    basis 说明用了哪一支，供 status 与评价独立复核；不成立返回 None。
-    """
-    if surfaces is None:
-        surfaces = {s['surface_id']: s for s in map_value.get('surfaces', ())
-                    if s.get('traversability') == 'supported'}
-    edge = declared_transfer_edge(surfaces, source_id, target_id, config)
-    if edge is None:
-        return None
-    source_z = surfaces[source_id]['z_reference']
-    target_z = surfaces[target_id]['z_reference']
-    low, high = sorted((source_z, target_z))
-    if not low - 1e-9 <= point[2] <= high + 1e-9:
-        return None
-    if abs(point[2] - source_z) <= config.support_tol_m or abs(point[2] - target_z) <= config.support_tol_m:
-        # 已经在某一面的接触高度上，不算转移态：交给常规关联判据。
-        return None
-    if segment is not None:
-        t, lateral = _segment_parameter(segment[0], segment[1], point)
-        bound = config.command_latency_bound_s * config.max_speed_mps
-        if not -1e-9 <= t <= 1. + 1e-9 or lateral > bound + 1e-12:
-            return None
-        return {'source': source_id, 'target': target_id, 'edge_kind': edge['kind'],
-                't': min(1., max(0., t)), 'lateral_m': lateral, 'basis': 'committed_segment'}
-    if cell_sets is None:
-        cell_sets = {sid: rep.surface_cells(s) for sid, s in surfaces.items()}
-    covered = [sid for sid in (source_id, target_id)
-               if rep.contains_xy(surfaces[sid], map_value['resolution'],
-                                  point[0], point[1], cells=cell_sets.get(sid))]
-    if not covered:
-        return None
-    return {'source': source_id, 'target': target_id, 'edge_kind': edge['kind'],
-            't': None, 'lateral_m': None, 'basis': 'surface_coverage'}
-
-
-def transfer_candidate(result, generation):
-    """执行代次绑定：结果自带的 generation 必须与当前代次一致，否则不给上下文。
-
-    为什么单独一步：转移段是"同一次执行"里的东西，位姿撤销/新任务会推进 generation；
-    拿旧代次的转移段给新代次用，等于把上一次执行的几何当成这一次的许可。
-    """
-    if not isinstance(result, dict):
-        return None
-    bound = result.get('generation')
-    if bound is not None and generation is not None and bound != generation:
-        return None
-    return result
-
-
-def transfer_context(map_value, result, pose, now, config=None):
-    """从**已提交结果**里取受控转移上下文，并核验 pose 是否仍在该转移段上。
-
-    返回 None 表示"没有可用上下文"，调用方必须照旧拒绝；返回 dict 也只是描述，
-    不构成运动许可。绑定项：地图身份与版本、源面、目标面、方向、转移段端点、
-    该段到点时刻、有效期与执行代次。**不延长旧轨迹有效期**：expired 只表示旧轨迹
-    已到期（必须已停车），此时能否恢复由 plan() 重新验证剩余转移后再定。
-    """
-    config = config or Config()
-    if not config.transfer_context_enabled:
-        return None
-    if not isinstance(result, dict) or not result.get('ok'):
-        return None
-    if (result.get('map_id') != map_value.get('map_id')
-            or result.get('map_version') != map_value.get('map_version')):
-        return None
-    points = result.get('trajectory') or ()
-    names = result.get('surfaces') or ()
-    if len(points) < 2 or len(names) != len(points):
-        return None
-    if isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(now):
-        return None
-    surfaces = {s['surface_id']: s for s in map_value.get('surfaces', ())
-                if s.get('traversability') == 'supported'}
-    cell_sets = {sid: rep.surface_cells(s) for sid, s in surfaces.items()}
-    for index in range(len(points) - 1):
-        source_id, target_id = names[index], names[index + 1]
-        if source_id == target_id:
-            continue
-        segment = (tuple(points[index][:3]), tuple(points[index + 1][:3]))
-        state = transfer_state(map_value, source_id, target_id, pose, config,
-                               segment=segment, cell_sets=cell_sets, surfaces=surfaces)
-        if state is None:
-            continue
-        source_z = surfaces[source_id]['z_reference']
-        target_z = surfaces[target_id]['z_reference']
-        remaining = max(0., float(points[index + 1][3]) - max(now, float(points[index][3])))
-        return dict(state,
-                    index=index, segment=segment,
-                    direction='up' if target_z > source_z else 'down',
-                    source_z=source_z, target_z=target_z,
-                    z=float(pose[2]),
-                    created_at=result.get('created_at'), valid_until=result.get('valid_until'),
-                    expired=(now >= float(result['valid_until'])),
-                    remaining_s=remaining,
-                    map_id=result.get('map_id'), map_version=result.get('map_version'),
-                    generation=result.get('generation'))
-    return None
 
 
 def _support_contains_segment(surface, resolution, a, b, config, cells=None, tol=None):
@@ -795,8 +641,8 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
         source_surface = surfaces.get(contacts[0])
         target_surface = surfaces.get(contacts[1])
         if source_surface is not None and target_surface is not None:
-            # 与 plan() 共用同一份"已声明转移"定义：含双向边的反向一侧。
-            edge = declared_transfer_edge(surfaces, contacts[0], contacts[1], config)
+            edge = next((item for item in source_surface.get('edges', ())
+                         if item.get('to') == contacts[1]), None)
             low, high = sorted((source_surface['z_reference'],
                                 target_surface['z_reference']))
             declared_transfer = bool(
@@ -819,20 +665,11 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
                 transfer_overshoot = target_z - 1e-9 <= observed[2] <= target_z + overshoot_band
             elif edge is not None and on_target and target_z < source_z:
                 transfer_overshoot = target_z - overshoot_band <= observed[2] <= target_z + 1e-9
-    # ★受控转移线（R3-02 L2 2026-12-04 裁决第 2 条）★：启用后，转移态的判定与
-    # plan() 用**同一份**判据——位姿必须落在本段已提交的那条直线上（垂距不超过既有
-    # 传输界），不是"在两面附近就算"。默认关闭 ⇒ 与今天逐字一致。
-    transfer_line = None
-    if support is None and contacts[0] != contacts[1] and config.transfer_context_enabled:
-        transfer_line = transfer_state(map_value, contacts[0], contacts[1], observed, config,
-                                       segment=(a, target), cell_sets=cell_sets,
-                                       surfaces=surfaces)
     # ★运动中失去支撑关联必须立即停车★（2026-11-27 实测出来的洞）：
     # 原来 support 只在"段末判定是否到段"处用到，跟踪过程中它可以是 None 而车照走。
     # 实测：把反馈位姿抬 0.5 m（完全脱离支撑面）后 track_segment 仍返回 stop=False。
     # 这里在**跟踪入口**就拒绝：关联不上就没有合法的接触语义，继续发速度等于盲走。
-    if support is None and not (micro_band or declared_transfer or transfer_overshoot
-                                or transfer_line is not None):
+    if support is None and not (micro_band or declared_transfer or transfer_overshoot):
         return dict(zero, reason='E_LOCAL_SUPPORT')
     # ★投影只允许用于"继续运动中"，绝不允许用来**认证到达/到段**★：
     # 过冲或错高度的位姿若靠投影被判 target_supported，等于把真实偏差说成已到支撑面。
@@ -947,23 +784,16 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
     if observed_projection is not None:
         output.update(contact_projection=observed_projection,
                       assoc_delta_m=observed_projection['assoc_delta_m'])
-    if transfer_line is not None:
-        # 转移态随 status 透出（basis/lateral/t），供独立评价与事后复核。
-        output.update(transfer=dict(transfer_line, index=index,
-                                    source=contacts[0], target=contacts[1]))
     return output
 
 
 def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
-         robot_profile=None, cancel=None, transfer=None):
+         robot_profile=None, cancel=None):
     """Return a newly searched finite 3D trajectory or an explicit refusal.
 
     A trajectory has absolute timestamps, map id/version, valid_until, layer
     identities and a stationary terminal segment. A partial horizon must make
     geometric progress; a trapped robot is refused, not returned as success.
-
-    `transfer` 是**已提交结果**（不是许可）：只有本函数能从它重新验证出受控转移
-    上下文时才用，且只在实验运动学载体域生效。见 transfer_context()。
     """
     config = config or Config()
     config.validate()
@@ -1036,13 +866,6 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                        and s['z_reference'] - s.get('thickness_m', 0.) - point[2] < required_ceiling
                        for s in map_value['surfaces'])
 
-    # ★受控转移上下文（R3-02 L2 2026-12-04 裁决）★：只在实验运动学载体域、
-    # 且配置显式开启时，才允许拿**已提交结果**重新验证"起点还在那条转移段上"。
-    # 验证不过就是 None ⇒ resolve() 照旧按严格关联拒绝，不放宽任何容差。
-    transfer_info = None
-    if transfer is not None and config.transfer_context_enabled and robot_profile is None:
-        transfer_info = transfer_context(map_value, transfer, start, now, config)
-
     def resolve(point, label):
         # ★起点是**估计位姿**，用 support_assoc_tol_m 关联；目标是标称路径点，仍用几何容差
         #   support_tol_m★（2026-11-27 裁决：两类容差分离，几何/碰撞/净空判据一律不动）。
@@ -1056,15 +879,6 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
             projection = _planned_contact(map_value, point, config, surfaces, cell_sets)
             if projection is not None:
                 chosen = surfaces[projection['surface_id']]
-        if chosen is None and label == 'start' and transfer_info is not None:
-            # 受控转移：起点在已提交转移段上。接触归属仍是**源面**（未到目标支撑），
-            # 中间高度按转移态记录，不写成任何一面的支撑高度。
-            chosen = surfaces[transfer_info['source']]
-            info.update(valid=True, surface_id=transfer_info['source'],
-                        z_reference=chosen['z_reference'],
-                        residual_z=point[2] - chosen['z_reference'],
-                        assoc_delta_m=point[2] - chosen['z_reference'],
-                        transfer=True, transfer_context=transfer_info)
         if chosen is None:
             raise LocalError('E_LOCAL_SUPPORT',
                              '%s requires a matching z support | z=%s z_tol=%.6g 候选=%d 歧义=%s 地图=%s'
@@ -1289,37 +1103,22 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     first_tol = config.support_assoc_tol_m
     if start_assoc.get('projected'):
         first_tol = max(first_tol, abs(float(start_assoc.get('assoc_delta_m') or 0.)))
-    transfer_head = bool(start_assoc.get('transfer'))
-    if transfer_head:
-        # 受控转移：首点是**转移态**，其高度只允许落在该转移两面的高度带内
-        # （transfer_context 已保证 low<=z<=high），不是把关联容差放宽成任意值。
-        first_tol = max(first_tol, abs(float(transfer_info['target_z'])
-                                       - float(transfer_info['source_z'])))
-    if not transfer_head and abs(points[0][2] - first_z) > first_tol + 1e-12:
+    if abs(points[0][2] - first_z) > first_tol + 1e-12:
         raise LocalError('E_LOCAL_SUPPORT',
                          'first point z deviates beyond support association tolerance')
     check_points = list(points)
-    dropped_s = 0.
-    if transfer_head and len(check_points) >= 3:
-        # ★转移态首点不能按"静态支撑点"校验★（2026-12-04 实测）：中途位姿的 XY
-        # 可能已离开源面内缩边界，投到源面高度反而判悬空。它的合法性由受控转移
-        # 上下文（地图身份/边/高度带/已提交线段）保证，checker 从第一段末端起核。
-        # 时间预算按被丢弃的头部时长扣减，不因跳过首点而放松。
-        dropped_s = float(check_points[1][3]) - float(check_points[0][3])
-        check_points = check_points[1:]
-    else:
-        # 单点轨迹（目标在容忍内）会把起点复制成 hold 点；它们与首点同 xy，
-        # 必须同口径投影，否则 index=1 的复制点仍带原始 z 被判无支撑。
-        same_start = [(i, p) for i, p in enumerate(check_points)
-                      if abs(p[0] - points[0][0]) <= 1e-9 and abs(p[1] - points[0][1]) <= 1e-9]
-        for index, _ in same_start:
-            check_points[index] = (points[index][0], points[index][1], first_z, points[index][3])
+    # 单点轨迹（目标在容忍内）会把起点复制成 hold 点；它们与首点同 xy，
+    # 必须同口径投影，否则 index=1 的复制点仍带原始 z 被判无支撑。
+    same_start = [(i, p) for i, p in enumerate(check_points)
+                  if abs(p[0] - points[0][0]) <= 1e-9 and abs(p[1] - points[0][1]) <= 1e-9]
+    for index, _ in same_start:
+        check_points[index] = (points[index][0], points[index][1], first_z, points[index][3])
     layers = [state[0][0] for state in chain] + [chain[-1][0][0]]
     try:
         verdict = checker.check(map_value, check_points, z_tol=config.support_tol_m,
                                 min_clearance=required_ceiling,
                                 max_step=config.max_speed_mps * config.tick_s + 1e-9,
-                                time_budget=config.horizon_s - dropped_s, expected_map_version=map_value['map_version'],
+                                time_budget=config.horizon_s, expected_map_version=map_value['map_version'],
                                 max_step_height=config.max_step_m,
                                 robot_radius=config.radius_m, robot_height=config.height_m)
     except checker.CheckerError as error:
@@ -1338,7 +1137,7 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                                     z_tol=config.support_assoc_tol_m,
                                     min_clearance=required_ceiling,
                                     max_step=config.max_speed_mps * config.tick_s + 1e-9,
-                                    time_budget=config.horizon_s - dropped_s,
+                                    time_budget=config.horizon_s,
                                     expected_map_version=map_value['map_version'],
                                     max_step_height=config.max_step_m,
                                     robot_radius=config.radius_m, robot_height=config.height_m)
@@ -1358,24 +1157,16 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     # 分开表达。接触点只用于规划层与日志，**不覆盖** estimated_pose；
     # 轨迹、碰撞、净空、制动仍按原几何判据计算，未因关联而放宽。
     start_valid = bool(start_assoc.get('valid'))
-    if start_assoc.get('transfer'):
-        # ★转移态不伪造接触高度★（L2 裁决第 2 条）：中间高度就是实际高度，
-        # 不投到源面；来源字段写 controlled_transfer，供 status 与评价独立复核。
-        contact_z = start[2]
-        contact_source = 'controlled_transfer'
-    else:
-        contact_z = start_assoc.get('z_reference', start[2]) if start_valid else start[2]
-        contact_source = 'support_association' if start_valid else 'estimated_pose'
+    contact_z = start_assoc.get('z_reference', start[2]) if start_valid else start[2]
     contact_pose = (start[0], start[1], contact_z)
     first_pt = points[0][:3] if points else None
     return {'ok': True, 'reason': 'arrived' if _distance(points[-1], goal) <= config.goal_tolerance_m else 'horizon',
             'estimated_pose': estimated_pose,
             'support_association': {'start': start_assoc, 'goal': goal_assoc},
-            'transfer_context': transfer_info,
             'contact_pose': {'xyz': contact_pose,
-                             'z_reference': start_assoc.get('z_reference') if start_valid else None,
+                             'z_reference': contact_z,
                              'surface_id': start_assoc.get('surface_id') if start_valid else None,
-                             'source': contact_source},
+                             'source': 'support_association' if start_valid else 'estimated_pose'},
             'pose_uncertainty': {'support_assoc_tol_m': config.support_assoc_tol_m,
                                  'support_tol_m': config.support_tol_m},
             'trajectory_first_matches_contact': bool(

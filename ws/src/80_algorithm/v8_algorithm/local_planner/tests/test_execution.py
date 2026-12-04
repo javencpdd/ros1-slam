@@ -330,10 +330,7 @@ class ExecutionTests(unittest.TestCase):
     def test_delayed_feedback_terminal_controller_settles_with_replan(self):
         value = layers()
         goal = (.6, 0., .15)
-        # 受控转移按 L2 2026-12-04 裁决接入：实验运动学载体域显式开启，
-        # 中途重规划必须带上**已到期的上一条结果**做转移上下文重验证（旧轨迹仍作废）。
-        cfg = replace(native.Config(), tick_s=1.2, validity_s=2.0,
-                      transfer_context_enabled=True)
+        cfg = replace(native.Config(), tick_s=1.2, validity_s=2.0)
         result = native.plan(value, (-.4, 0., 0.), goal, config=cfg)
         actual, velocity = (-.4, 0., 0.), (0., 0., 0.)
         feedback, feedback_stamp = actual, 0.
@@ -370,8 +367,7 @@ class ExecutionTests(unittest.TestCase):
                 if out.get('complete'):
                     done = True
             if not done and now >= result['valid_until']:
-                result = native.plan(value, actual, goal, [], now=now, config=cfg,
-                                     transfer=result)
+                result = native.plan(value, actual, goal, [], now=now, config=cfg)
             if done and pending == [] and not any(abs(v) > 0 for v in velocity):
                 break
         self.assertTrue(done, (actual, now))
@@ -383,8 +379,7 @@ class ExecutionTests(unittest.TestCase):
     def test_jittered_transport_completes_without_crossing_contact(self):
         value = layers()
         goal = (.6, 0., .15)
-        cfg = replace(native.Config(), tick_s=1.2, validity_s=2.0,
-                      transfer_context_enabled=True)
+        cfg = replace(native.Config(), tick_s=1.2, validity_s=2.0)
         for seed in range(10):
             rng = random.Random(seed)
             result = native.plan(value, (-.4, 0., 0.), goal, config=cfg)
@@ -422,8 +417,7 @@ class ExecutionTests(unittest.TestCase):
                     if out.get('complete'):
                         done = True
                     if not done and now >= result['valid_until']:
-                        result = native.plan(value, actual, goal, [], now=now, config=cfg,
-                                             transfer=result)
+                        result = native.plan(value, actual, goal, [], now=now, config=cfg)
                 if done and pending == [] and not any(abs(v) > 0 for v in velocity):
                     break
             self.assertTrue(done, (seed, actual, now))
@@ -567,27 +561,23 @@ class ExecutionTests(unittest.TestCase):
         self.assertIn('execution_unsupported', verdict['failures'])
 
     def test_continuous_feedback_replans_only_after_segment_completion(self):
-        # 台阶那例显式开启受控转移：完成/失败后仍然从当前位姿重规划，
-        # 但带的是**上一条结果**（生产节点同样在到期时只留只读副本）。
         for name, value, start, goal, obstacles, config in (
             ('dynamic', flat(), (0., 0., 0.), (1.2, 0., 0.),
              [dict(BOX, min=[.6, .8, -.05], max=[1., 1.2, .8], velocity=[0., -.4, 0.])], native.Config()),
             ('step', layers(), (-.4, 0., 0.), (.6, 0., .15), [],
-             replace(native.Config(), tick_s=1.2, validity_s=2.0, transfer_context_enabled=True))):
+             replace(native.Config(), tick_s=1.2, validity_s=2.0))):
             actual, command, active = start, (0., 0., 0.), None
-            previous = None
             execution, contacts = [(*start, 0.)], [(*start, 0.)]
             for tick in range(2500):
                 stamp = tick * .01
                 if tick % 5 == 0:
                     if active is None:
-                        active = native.plan(value, actual, goal, obstacles, now=stamp,
-                                             config=config, transfer=previous)
+                        active = native.plan(value, actual, goal, obstacles, now=stamp, config=config)
                     output = native.track_segment(value, active, actual, stamp, obstacles, config,
                                                   previous_velocity=command)
                     command = output['velocity']
                     if output['complete'] or output['reason'].startswith('E_LOCAL_'):
-                        previous, active = active, None
+                        active = None
                 actual = tuple(actual[i] + .01 * command[i] for i in range(3))
                 point = (*actual, stamp + .01)
                 execution.append(point)

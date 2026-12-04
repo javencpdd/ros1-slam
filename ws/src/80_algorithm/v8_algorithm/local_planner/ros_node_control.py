@@ -408,13 +408,6 @@ class LocalControl:
                         terminal = self.shared['stop_latched'] or (latched and snapshot['result_at'] > 0)
                         terminal_reason = (self.shared['stop_reason'] if self.shared['stop_latched']
                                            else out['reason'])
-                        # ★到期≠撤权（L2 裁决第 4 条）★：只保留一份**只读**转移上下文，
-                        # 让下一次 plan 能重新验证"还在同一条已声明转移段上"；旧轨迹照旧作废、
-                        # 停车照旧执行，有效期不延长。取消/撤权/安全失效不走这一支。
-                        if out['reason'] == 'E_LOCAL_EXPIRED':
-                            self.shared['transfer_source'] = dict(snapshot['result'])
-                        else:
-                            self.shared['transfer_source'] = None
                         self.shared.update(result=None, last_error=out['reason'], stop_latched=terminal,
                                            stop_reason=terminal_reason if terminal else None)
         return out

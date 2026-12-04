@@ -10,10 +10,6 @@ experimental_config:
   height_m: 0.35
   clearance_m: 0.10
   goal_tolerance_m: 0.15
-  # 受控转移上下文（R3-02 D 项，L2 2026-12-04 裁决）：只在本实验运动学载体域开启。
-  # 开启后，中途重规划仍须由**已提交结果**重新验证"还在同一条声明转移段上"，
-  # 不放大 support_tol_m / support_assoc_tol_m，也不接受任意悬空位姿。
-  transfer_context_enabled: true
 input_max_age_s: 1.0
 wall_watchdog_s: 7.5
 map_topic: /v8_support_map
