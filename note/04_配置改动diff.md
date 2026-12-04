@@ -9457,3 +9457,16 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **CLI**：`python3 -m nav_maps.views MAP_JSON [SECOND_JSON]`（需 `PYTHONPATH=navigation/maps/nav_maps`）。
 - **验证**：`tests/test_views.py` 3 项（含"仓内已登记地图都要能出视图"），
   真实图 `nist_sensor_v2` 读出 6 面 / z 层 0…0.8881 / 10 条边 / 外包 4.2×5.4 m。
+
+## 2026-12-05 / T-20261204-04 R3-03 Gazebo 插件路径安装优先
+
+- `subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch` 的
+  `GAZEBO_PLUGIN_PATH` 改为 `$(optenv NAV_INSTALL_PREFIX)/lib:` 打头，其后仍是
+  `sim_ws/devel/lib`、主 ws `devel/lib`、`/opt/ros/noetic/lib`。未设 `NAV_INSTALL_PREFIX`
+  时首项退化为不存在的 `/lib`，旧调用方行为不变。
+- 动机：原来只有 devel 路径，实载哪一份取决于 `LD_LIBRARY_PATH` 与 `GAZEBO_PLUGIN_PATH`
+  的命中顺序；实测两份 `liblivox_laser_simulation.so` 不是同一次构建
+  （sha256 与内嵌编译期源码路径都不同），来源不唯一。
+- 冒烟：安装态 `m2_gazebo` 起台后点云 8.661 Hz / 5445 点、IMU 200.0 Hz、frame `rslidar`，
+  插件路径改动不影响启动。**注意**：本次冒烟是把手改的 launch 拷进代际 `f3e96574` 的
+  `install/share/lite3_gazebo_sim/launch/` 跑的，正式生效要重建代际。
