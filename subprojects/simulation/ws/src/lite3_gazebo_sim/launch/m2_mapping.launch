@@ -13,7 +13,12 @@
        /Odometry.z 从第一帧起就有 -0.044 的固定偏置（实测 -0.047..-0.054），
        经 T1/T2 后 base_z 从 0.11 掉到约 0.06。
        这里只改仿真 launch，不动生产 yaml；sim_extrinsic_zero:=false 可复现旧行为。 -->
-  <arg name="sim_extrinsic_zero" default="false"/>
+  <!-- ★默认改为 true（2026-12-04，R3-03 安装态核查）★：URDF lite3_planar.urdf.xacro:123-137
+       的 IMU 传感器挂在 rslidar link 上，xyzOffset/rpyOffset 全零 ⇒ 仿真真值外参是
+       单位/零平移，不是 2026-11-28 注释里说的"sim_adapter 合成 IMU"（那之后已改成
+       Gazebo IMU 插件直发，但同点同向的结论不变）。沿用生产 Mid-360 工厂外参会让
+       /Odometry.z 从第一帧带 -4.4 cm 固定偏置。sim_extrinsic_zero:=false 可复现旧读数。 -->
+  <arg name="sim_extrinsic_zero" default="true"/>
   <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_R"
          value="[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]"/>
   <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_T" value="[0.0, 0.0, 0.0]"/>
