@@ -47,7 +47,7 @@
 | 包 | 入口 |
 | --- | --- |
 | `lite3_drivers` | [README](src/00_drivers/lite3_drivers/README.md) |
-| `lite3_slam` | [README](src/10_slam/lite3_slam/README.md) |
+| `lite3_slam` | [目标目录](../navigation/algorithms/mapping/lite3_slam/README.md) |
 | `lite3_localization` | [README](src/20_localization/lite3_localization/README.md) |
 | `lite3_perception` | [README](src/30_perception/lite3_perception/README.md) |
 | `lite3_navigation` | [README](src/40_navigation/lite3_navigation/README.md) |

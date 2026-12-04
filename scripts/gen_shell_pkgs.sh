@@ -3,7 +3,6 @@ set -euo pipefail
 ROOT=/home/ros1-slam/ws/src
 declare -A PKGS=(
   [00_drivers/lite3_drivers]="M0"
-  [10_slam/lite3_slam]="M1"
   [20_localization/lite3_localization]="M2"
   [30_perception/lite3_perception]="M3"
   [40_navigation/lite3_navigation]="M4"

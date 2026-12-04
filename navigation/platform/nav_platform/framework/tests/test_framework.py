@@ -306,9 +306,9 @@ class FrameworkTests(unittest.TestCase):
                          'launch/10_slam_mapping.launch')
         self.assertEqual(catalog['components']['v8.fw.faster_lio_sim']['launch']['launch_file'],
                          'launch/10_slam_mapping_sim.launch')
-        root = FRAMEWORK.parents[3] / 'ws/src'
-        real = (root / '10_slam/lite3_slam/launch/10_slam_mapping.launch').read_text()
-        sim = (root / '10_slam/lite3_slam/launch/10_slam_mapping_sim.launch').read_text()
+        launch_dir = FRAMEWORK.parents[3] / 'navigation/algorithms/mapping/lite3_slam/launch'
+        real = (launch_dir / '10_slam_mapping.launch').read_text()
+        sim = (launch_dir / '10_slam_mapping_sim.launch').read_text()
         self.assertIn('faster_lio_outdoor.yaml', real)
         self.assertNotIn('faster_lio_sim.yaml', real)
         self.assertIn('faster_lio_sim.yaml', sim)

@@ -47,10 +47,10 @@ M=$(free -m | awk 'NR==2{print $7}')
 if [ "${M:-0}" -ge 2000 ]; then ok "可用 ${M}MB"; else warn "仅 ${M}MB——走位控制在 15 分钟内，防内存压力"; fi
 
 echo "[9] 编译产物与 launch 在位"
-if [ -f $ROOT/ws/devel/setup.bash ] && [ -f $ROOT/ws/src/00_drivers/lite3_drivers/launch/01_sensors.launch ] && [ -f $ROOT/ws/src/10_slam/lite3_slam/launch/10_slam_mapping.launch ]; then ok "devel + 两 launch 在位"; else bad "devel 或 launch 缺失（先完成 P5 / 检查文件）"; fi
+if [ -f $ROOT/ws/devel/setup.bash ] && [ -f $ROOT/ws/src/00_drivers/lite3_drivers/launch/01_sensors.launch ] && [ -f $ROOT/navigation/algorithms/mapping/lite3_slam/launch/10_slam_mapping.launch ]; then ok "devel + 两 launch 在位"; else bad "devel 或 launch 缺失（先完成 P5 / 检查文件）"; fi
 
 echo "[10] 采图参数核验（faster_lio_outdoor.yaml）"
-Y=$ROOT/ws/src/10_slam/lite3_slam/config/faster_lio_outdoor.yaml
+Y=$ROOT/navigation/algorithms/mapping/lite3_slam/config/faster_lio_outdoor.yaml
 if grep -q "interval: -1" "$Y" && grep -q "imu_topic: /livox/imu" "$Y"; then ok "interval=-1（全量落盘，停序须等日志打完）/ imu=/livox/imu"; else bad "关键参数与预期不符（interval 必须 -1、imu_topic 必须 /livox/imu）——勿凭记忆改回，走 04 台账"; fi
 if grep -q "filter_size_surf: 0.3" "$Y"; then ok "filter_size_surf 0.3（CPU 安全档）"; else warn "filter_size_surf 非 0.3（0.15 实测 load11 超载）"; fi
 

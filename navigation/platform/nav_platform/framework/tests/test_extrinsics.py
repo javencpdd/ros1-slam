@@ -89,7 +89,7 @@ class FasterLioConfigTest(unittest.TestCase):
     yaml）会让 T2 静默偏 4.4 cm，而两侧都没有任何运行期告警——正是 R0-03 D1 那一型的复发。
     """
 
-    YAML = os.path.join(REPO, 'ws', 'src', '10_slam', 'lite3_slam', 'config',
+    YAML = os.path.join(REPO, 'navigation', 'algorithms', 'mapping', 'lite3_slam', 'config',
                         'faster_lio_outdoor.yaml')
 
     def _yaml_xyz(self):

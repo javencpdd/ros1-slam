@@ -11,6 +11,7 @@
 | Platform · orchestration（3 模块） | 任务接收与身份、mission、换选序列 |
 | Platform · adapters（28 模块） | 通用执行协议、设备/仿真边界（boundary）、follower/consensus/recovery 适配 |
 | Platform · contracts（2 模块） | 契约校验转发，只消费已安装的 navigation_interfaces |
+| [3D 建图装配](algorithms/mapping/lite3_slam/README.md) | Faster-LIO 启动、参数与 ROS 装配 |
 | [Maps](maps/nav_maps/README.md) | 地图登记、版本和摘要验证、SupportMap 发布 |
 | [Geometry](algorithms/common/geometry/) | 格索引、RLE 格集和支撑面覆盖判定 |
 | [Robots Capability](robots/capability/) | 条件能力读取和授权检查 |
