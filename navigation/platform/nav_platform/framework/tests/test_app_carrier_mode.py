@@ -27,6 +27,8 @@ from nav_platform.assembly import app_config, config  # noqa: E402
 _ROOT = Path(__file__).resolve().parents[5]
 _NIST_APP = (_ROOT / 'navigation/platform/nav_platform/framework/fixtures/apps/'
              'nist_sensor_3d.yaml')
+_SAFETY_APP = (_ROOT / 'navigation/platform/nav_platform/framework/fixtures/apps/'
+               'nist_sensor_3d_safety.yaml')
 
 
 def graph(instances=None, external=None):
@@ -94,6 +96,54 @@ class FixtureInputTests(unittest.TestCase):
                 app_config._path(reference, _ROOT),
                 Path('/selected/install/share/nav_platform/framework/fixtures/apps') / reference.name,
             )
+
+
+class SafetyFixtureInputTests(unittest.TestCase):
+    """第一层 Safety 夹具：/cmd_vel 写者从 mux3d 换成 safety，放行口必须仍是唯一的。
+
+    为什么单独测：`layer1_fixture_inputs` 只放行「合成控制流终止在自己的 mux」这一种形态；
+    Safety 图里 mux3d 退化成候选出口，真正写 /cmd_vel 的是 safety_core。若不显式区分，
+    要么 Safety 图永远起不来，要么把放行口放宽成任意 command_owner 都能过。
+    """
+
+    def test_safety_graph_passes_with_explicit_opt_in(self):
+        prepared = prep.prepare_execution(str(_SAFETY_APP), root=str(_ROOT))
+        self.assertTrue(prepared['layer1_fixture_inputs'])
+        self.assertEqual(prep.safety.check_plan(prepared['plan'],
+                                                prepared['catalog'])['command_owner'],
+                         'safety')
+
+    def test_safety_opt_in_is_required(self):
+        raw = yaml.safe_load(_SAFETY_APP.read_text())
+        raw.pop('safety_fixture_inputs')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'app.yaml'
+            path.write_text(yaml.safe_dump(raw))
+            with self.assertRaises(config.FrameworkError) as caught:
+                prep.prepare_execution(str(path), root=str(_ROOT))
+        self.assertEqual(caught.exception.code, 'E_EXEC_FIXTURE_INPUTS')
+
+    def test_other_command_owner_is_still_rejected(self):
+        # 只认字面 'safety'：换成第四个写者（例如载体自带仲裁）不得借 Safety 的口过门。
+        with mock.patch.object(prep.safety, 'check_plan',
+                               return_value={'command_owner': 'carrier'}):
+            with self.assertRaises(config.FrameworkError) as caught:
+                prep.prepare_execution(str(_SAFETY_APP), root=str(_ROOT))
+        self.assertEqual(caught.exception.code, 'E_EXEC_FIXTURE_INPUTS')
+
+    def test_safety_instance_is_required_in_graph(self):
+        # app 声明了 safety 夹具、owner 也报 safety，但图里没有名为 safety 的实例时仍拒：
+        # 光有标记不算，必须图上真装着 v8.fw.safety_core。
+        raw = yaml.safe_load(_NIST_APP.read_text())
+        raw['safety_fixture_inputs'] = True
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'app.yaml'
+            path.write_text(yaml.safe_dump(raw))
+            with mock.patch.object(prep.safety, 'check_plan',
+                                   return_value={'command_owner': 'safety'}):
+                with self.assertRaises(config.FrameworkError) as caught:
+                    prep.prepare_execution(str(path), root=str(_ROOT))
+        self.assertEqual(caught.exception.code, 'E_EXEC_FIXTURE_INPUTS')
 
 
 class MasterOwnershipTests(unittest.TestCase):

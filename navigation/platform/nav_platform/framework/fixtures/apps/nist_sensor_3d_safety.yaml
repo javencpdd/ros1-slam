@@ -1,0 +1,13 @@
+schema: navigation_app/v1
+execution_mode: simulation
+robot_id: generic_sim
+name: nist_sensor_3d_safety
+layer1_fixture_inputs: true
+safety_fixture_inputs: true
+graph: navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_gazebo_app_safety.yaml
+map: {id: nist_sensor, version: 2}
+task: navigation/platform/nav_platform/framework/fixtures/tasks/nist_sensor_top.json
+localization: {source: carrier}
+carrier: {backend: gazebo, model_name: app_carrier, center_z: 0.1, snap_m: 0.25, body_radius_m: 0.15, spawn: true, simulation_declaration: subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml}
+visualization: {markers: true, rviz: false}
+global: {budget: 20000, min_clearance_m: 0.4}

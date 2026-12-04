@@ -1,0 +1,1612 @@
+{
+  "schema": "navigation_layer1_probe/v2",
+  "scope": "first_layer_assembly",
+  "session": "layer1-e4x5faiv",
+  "artifacts": "/tmp/layer1-e4x5faiv",
+  "assembly_passed": true,
+  "runner_returncode": 0,
+  "probe_sha256": "dee76aa5d175fca32fef827a7a0cf77afdf9491197b3191c219d3a3e109172d0",
+  "installation": {
+    "prefix": "/tmp/workspaces/navigation/x86_sim/x86_64/8e501e59d1fcdfd1f4f74b30e463da35d1110aefb87d7e8159dc351cbde0350b/install",
+    "build_key": "8e501e59d1fcdfd1f4f74b30e463da35d1110aefb87d7e8159dc351cbde0350b",
+    "identity_sha256": "4abcb4299d949775b8aaaec98be6a1353cc5ef5bc86772e85736c49410d60f06",
+    "ready_sha256": "44e1a80f61e1ec65d543d010d50c02a04f152885d7843759442afbe6e00a0126",
+    "runner_sha256": "6db0d4f74b19e83322adb575b69991d33620070be94d1d8243d6fa7d06d723cf",
+    "app_sha256": "4ed9c39d4be89c4180af551d450790125e33035990276f36974048e8f039e7cf"
+  },
+  "runner_path": "/tmp/workspaces/navigation/x86_sim/x86_64/8e501e59d1fcdfd1f4f74b30e463da35d1110aefb87d7e8159dc351cbde0350b/install/share/nav_platform/framework/nodes/app_runner.py",
+  "app_path": "/tmp/workspaces/navigation/x86_sim/x86_64/8e501e59d1fcdfd1f4f74b30e463da35d1110aefb87d7e8159dc351cbde0350b/install/share/nav_platform/framework/fixtures/apps/nist_sensor_3d_safety.yaml",
+  "ros_master": "http://127.0.0.1:11537",
+  "gazebo_master": "http://127.0.0.1:11538",
+  "command": [
+    "/usr/bin/python3",
+    "/tmp/workspaces/navigation/x86_sim/x86_64/8e501e59d1fcdfd1f4f74b30e463da35d1110aefb87d7e8159dc351cbde0350b/install/share/nav_platform/framework/nodes/app_runner.py",
+    "--app",
+    "/tmp/workspaces/navigation/x86_sim/x86_64/8e501e59d1fcdfd1f4f74b30e463da35d1110aefb87d7e8159dc351cbde0350b/install/share/nav_platform/framework/fixtures/apps/nist_sensor_3d_safety.yaml",
+    "--execute",
+    "--port",
+    "11537",
+    "--timeout-s",
+    "90.0",
+    "--out",
+    "/tmp/layer1-e4x5faiv/runner.json",
+    "--trace-out",
+    "/tmp/layer1-e4x5faiv/trace.json"
+  ],
+  "runner_pid": 82916,
+  "ros_master_pid": 83003,
+  "ros_system_state": [
+    [
+      [
+        "/rosout_agg",
+        [
+          "/rosout"
+        ]
+      ],
+      [
+        "/rosout",
+        [
+          "/navigation_app_runner_82916_1796387161857",
+          "/gazebo",
+          "/v8/3d/map/v8_map_file",
+          "/v8/3d/path_goal/path_goal3d",
+          "/v8/3d/global/v8_support_planner_topic",
+          "/v8/3d/mux/cmd3d_mux",
+          "/v8/safety_core/safety_core_node",
+          "/v8/permit_keeper/v8_permit_keeper",
+          "/v8/3d/carrier/gazebo_carrier3d",
+          "/v8/safety_adapter/v8_safety_candidate_adapter",
+          "/v8/3d/local/local",
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/clock",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/link_states",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/model_states",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/performance_metrics",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/parameter_descriptions",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/parameter_updates",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/v8_support_map",
+        [
+          "/v8/3d/map/v8_map_file"
+        ]
+      ],
+      [
+        "/v8_map_status",
+        [
+          "/v8/3d/map/v8_map_file"
+        ]
+      ],
+      [
+        "/v8/local/goal",
+        [
+          "/v8/3d/path_goal/path_goal3d"
+        ]
+      ],
+      [
+        "/v8/3d/path_goal/status",
+        [
+          "/v8/3d/path_goal/path_goal3d"
+        ]
+      ],
+      [
+        "/v8/local/goal_meta",
+        [
+          "/v8/3d/path_goal/path_goal3d"
+        ]
+      ],
+      [
+        "/v8/local/goal_task",
+        [
+          "/v8/3d/path_goal/path_goal3d"
+        ]
+      ],
+      [
+        "/v8/3d/global/path_meta",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/3d/global/path_task",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/mux/cmd_vel_arb",
+        [
+          "/v8/3d/mux/cmd3d_mux"
+        ]
+      ],
+      [
+        "/v8/local/route",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/3d/mux/status",
+        [
+          "/v8/3d/mux/cmd3d_mux"
+        ]
+      ],
+      [
+        "/v8/3d/global/path",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/3d/global/status",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/safety/permit_request",
+        [
+          "/v8/permit_keeper/v8_permit_keeper"
+        ]
+      ],
+      [
+        "/cmd_vel",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/safety/authorized_motion",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/safety/stop_status",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/safety/status",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/safety/candidate",
+        [
+          "/v8/safety_adapter/v8_safety_candidate_adapter"
+        ]
+      ],
+      [
+        "/v8/local/cmd_vel_3d",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/trajectory",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/status",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/cancel_ack",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/pose",
+        [
+          "/v8/3d/carrier/gazebo_carrier3d"
+        ]
+      ],
+      [
+        "/tf",
+        [
+          "/v8/3d/carrier/gazebo_carrier3d"
+        ]
+      ],
+      [
+        "/v8/local/localization_ok",
+        [
+          "/v8/3d/carrier/gazebo_carrier3d"
+        ]
+      ],
+      [
+        "/v8/3d/carrier/status",
+        [
+          "/v8/3d/carrier/gazebo_carrier3d"
+        ]
+      ],
+      [
+        "/v8/3d/global/start",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/v8/3d/global/goal",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/v8/bt/goal_mission",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/v8/bt/goal_task",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/v8/local/obstacles",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/lite3/supervisor/hold",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/image_raw/compressedDepth",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/compressedDepth/parameter_descriptions",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/compressedDepth/parameter_updates",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/compressed",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/compressed/parameter_descriptions",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/compressed/parameter_updates",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/theora",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/theora/parameter_descriptions",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/theora/parameter_updates",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/camera_info",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/cloud_registered",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/depth/image_raw",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/depth/camera_info",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/v8/3d/viz/markers",
+        [
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/v8/3d/viz/local_path",
+        [
+          "/nav3d_viz"
+        ]
+      ]
+    ],
+    [
+      [
+        "/rosout",
+        [
+          "/rosout"
+        ]
+      ],
+      [
+        "/clock",
+        [
+          "/navigation_app_runner_82916_1796387161857",
+          "/gazebo",
+          "/v8/3d/map/v8_map_file",
+          "/v8/3d/path_goal/path_goal3d",
+          "/v8/3d/global/v8_support_planner_topic",
+          "/v8/3d/mux/cmd3d_mux",
+          "/v8/safety_core/safety_core_node",
+          "/v8/permit_keeper/v8_permit_keeper",
+          "/v8/3d/local/local",
+          "/v8/3d/carrier/gazebo_carrier3d",
+          "/v8/safety_adapter/v8_safety_candidate_adapter",
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/gazebo/set_link_state",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_model_state",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/v8/3d/global/path",
+        [
+          "/v8/3d/path_goal/path_goal3d",
+          "/navigation_app_runner_82916_1796387161857",
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/v8/local/pose",
+        [
+          "/v8/3d/path_goal/path_goal3d",
+          "/v8/3d/local/local",
+          "/navigation_app_runner_82916_1796387161857",
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/v8/local/cancel",
+        [
+          "/v8/3d/path_goal/path_goal3d",
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/3d/global/path_meta",
+        [
+          "/v8/3d/path_goal/path_goal3d"
+        ]
+      ],
+      [
+        "/v8/3d/global/path_task",
+        [
+          "/v8/3d/path_goal/path_goal3d"
+        ]
+      ],
+      [
+        "/v8/local/localization_ok",
+        [
+          "/v8/3d/path_goal/path_goal3d",
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/cmd_vel_3d",
+        [
+          "/v8/3d/mux/cmd3d_mux"
+        ]
+      ],
+      [
+        "/lite3/supervisor/hold",
+        [
+          "/v8/3d/mux/cmd3d_mux"
+        ]
+      ],
+      [
+        "/v8_support_map",
+        [
+          "/v8/3d/global/v8_support_planner_topic",
+          "/v8/3d/local/local",
+          "/v8/3d/carrier/gazebo_carrier3d",
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/v8/3d/global/goal",
+        [
+          "/v8/permit_keeper/v8_permit_keeper",
+          "/v8/3d/global/v8_support_planner_topic",
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/v8/3d/global/start",
+        [
+          "/v8/3d/global/v8_support_planner_topic",
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/v8/safety/stop_status",
+        [
+          "/v8/permit_keeper/v8_permit_keeper"
+        ]
+      ],
+      [
+        "/v8/safety/status",
+        [
+          "/v8/permit_keeper/v8_permit_keeper",
+          "/v8/safety_adapter/v8_safety_candidate_adapter"
+        ]
+      ],
+      [
+        "/v8/bt/goal_task",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/safety/candidate",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/bt/status",
+        [
+          "/v8/permit_keeper/v8_permit_keeper"
+        ]
+      ],
+      [
+        "/v8/bt/goal_meta",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/safety/permit_request",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/mux/cmd_vel_arb",
+        [
+          "/v8/safety_adapter/v8_safety_candidate_adapter"
+        ]
+      ],
+      [
+        "/v8/safety/stop",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/safety/health",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/safety/speed_cap",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/Odometry_gated",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/local/pose_plan",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/goal",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/goal_meta",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/route",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/waypoint_stream",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/trajectory_ref",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/goal_task",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/local/obstacles",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/cmd_vel",
+        [
+          "/v8/3d/carrier/gazebo_carrier3d",
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/v8/local/trajectory",
+        [
+          "/navigation_app_runner_82916_1796387161857",
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/v8/local/status",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/v8/3d/carrier/status",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/v8/3d/viz/markers",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/v8/3d/global/status",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/gazebo/model_states",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ]
+    ],
+    [
+      [
+        "/rosout/get_loggers",
+        [
+          "/rosout"
+        ]
+      ],
+      [
+        "/rosout/set_logger_level",
+        [
+          "/rosout"
+        ]
+      ],
+      [
+        "/navigation_app_runner_82916_1796387161857/get_loggers",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/navigation_app_runner_82916_1796387161857/set_logger_level",
+        [
+          "/navigation_app_runner_82916_1796387161857"
+        ]
+      ],
+      [
+        "/gazebo/get_loggers",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_logger_level",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/spawn_sdf_model",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/spawn_urdf_model",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/delete_model",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/delete_light",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/get_model_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/get_model_state",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/get_world_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/get_joint_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/get_link_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/get_link_state",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/get_light_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_light_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/get_physics_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_link_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_physics_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_model_state",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_model_configuration",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_joint_properties",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_link_state",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/set_parameters",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/pause_physics",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/unpause_physics",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/apply_body_wrench",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/apply_joint_effort",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/clear_joint_forces",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/clear_body_wrenches",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/reset_simulation",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/gazebo/reset_world",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/v8/3d/map/v8_map_file/get_loggers",
+        [
+          "/v8/3d/map/v8_map_file"
+        ]
+      ],
+      [
+        "/v8/3d/map/v8_map_file/set_logger_level",
+        [
+          "/v8/3d/map/v8_map_file"
+        ]
+      ],
+      [
+        "/v8/3d/path_goal/path_goal3d/get_loggers",
+        [
+          "/v8/3d/path_goal/path_goal3d"
+        ]
+      ],
+      [
+        "/v8/3d/path_goal/path_goal3d/set_logger_level",
+        [
+          "/v8/3d/path_goal/path_goal3d"
+        ]
+      ],
+      [
+        "/v8/3d/global/v8_support_planner_topic/get_loggers",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/3d/global/v8_support_planner_topic/set_logger_level",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/v8/3d/mux/cmd3d_mux/get_loggers",
+        [
+          "/v8/3d/mux/cmd3d_mux"
+        ]
+      ],
+      [
+        "/v8/safety_core/safety_core_node/get_loggers",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/3d/mux/cmd3d_mux/set_logger_level",
+        [
+          "/v8/3d/mux/cmd3d_mux"
+        ]
+      ],
+      [
+        "/v8/permit_keeper/v8_permit_keeper/get_loggers",
+        [
+          "/v8/permit_keeper/v8_permit_keeper"
+        ]
+      ],
+      [
+        "/v8/safety_core/safety_core_node/set_logger_level",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/permit_keeper/v8_permit_keeper/set_logger_level",
+        [
+          "/v8/permit_keeper/v8_permit_keeper"
+        ]
+      ],
+      [
+        "/v8/safety_core/safety_core_node/enable",
+        [
+          "/v8/safety_core/safety_core_node"
+        ]
+      ],
+      [
+        "/v8/3d/carrier/gazebo_carrier3d/get_loggers",
+        [
+          "/v8/3d/carrier/gazebo_carrier3d"
+        ]
+      ],
+      [
+        "/v8/safety_adapter/v8_safety_candidate_adapter/get_loggers",
+        [
+          "/v8/safety_adapter/v8_safety_candidate_adapter"
+        ]
+      ],
+      [
+        "/v8/3d/carrier/gazebo_carrier3d/set_logger_level",
+        [
+          "/v8/3d/carrier/gazebo_carrier3d"
+        ]
+      ],
+      [
+        "/v8/safety_adapter/v8_safety_candidate_adapter/set_logger_level",
+        [
+          "/v8/safety_adapter/v8_safety_candidate_adapter"
+        ]
+      ],
+      [
+        "/v8/3d/local/local/get_loggers",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/3d/local/local/set_logger_level",
+        [
+          "/v8/3d/local/local"
+        ]
+      ],
+      [
+        "/v8/3d/global/v8_support_planner_topic/cancel",
+        [
+          "/v8/3d/global/v8_support_planner_topic"
+        ]
+      ],
+      [
+        "/set_camera_info",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/compressedDepth/set_parameters",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/compressed/set_parameters",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/image_raw/theora/set_parameters",
+        [
+          "/gazebo"
+        ]
+      ],
+      [
+        "/nav3d_viz/get_loggers",
+        [
+          "/nav3d_viz"
+        ]
+      ],
+      [
+        "/nav3d_viz/set_logger_level",
+        [
+          "/nav3d_viz"
+        ]
+      ]
+    ]
+  ],
+  "session_pids_remaining": [],
+  "listening_ports_remaining": [],
+  "runner_result_sha256": "52177dbb01c3b6cf9798b406b8c6b9ee5c60eadf6f18a188df4eeae037ec6578",
+  "runner": {
+    "scope": "navigation_app_execute",
+    "app": "/tmp/workspaces/navigation/x86_sim/x86_64/8e501e59d1fcdfd1f4f74b30e463da35d1110aefb87d7e8159dc351cbde0350b/install/share/nav_platform/framework/fixtures/apps/nist_sensor_3d_safety.yaml",
+    "layer1_fixture_inputs": true,
+    "ok": true,
+    "map": {
+      "id": "nist_sensor",
+      "version": 2,
+      "path": "/opt/ros1-slam/data/maps/generated/nist_sensor_v2.json",
+      "sha256": "99ca6ad0f4d0b75ba36b4d50d18835079cb61b84859ad2cbcc871200bb61e228"
+    },
+    "task_resolved": {
+      "schema_version": 1,
+      "task_id": "nist_sensor_top",
+      "map": {
+        "map_id": "nist_sensor",
+        "map_version": 2
+      },
+      "frame": "map",
+      "goal_reference": "support_surface",
+      "start": {
+        "xyz": [
+          0.0,
+          -3.06,
+          -1e-06
+        ],
+        "yaw": 0
+      },
+      "goal": {
+        "xyz": [
+          0.0,
+          1.34,
+          0.888142
+        ],
+        "yaw": 0,
+        "tolerance": {
+          "position_m": 0.15,
+          "yaw_rad": 0.1,
+          "source": "operator"
+        },
+        "surface_hint": null,
+        "surface_disambiguation": "declared_search"
+      },
+      "timeout": {
+        "budget_s": 120,
+        "harness_deadline_s": 180,
+        "source": "operator"
+      },
+      "resolved": {
+        "start_surface": "m0",
+        "start_surface_z": -1e-06,
+        "goal_surface": "m5",
+        "goal_surface_z": 0.888142,
+        "goal_candidates": [
+          {
+            "surface_id": "m5",
+            "z_reference": 0.888142
+          }
+        ]
+      }
+    },
+    "start": [
+      0.0,
+      -3.06,
+      -1e-06
+    ],
+    "goal": [
+      0.0,
+      1.34,
+      0.888142
+    ],
+    "goals": [
+      [
+        0.0,
+        1.34,
+        0.888142
+      ]
+    ],
+    "mission": false,
+    "interactive": false,
+    "rviz": false,
+    "checks": {
+      "assembly_ready": true,
+      "map_configured": true,
+      "global_path": true,
+      "local_arrived": true,
+      "carrier_at_local_goal": true,
+      "markers_published": true
+    },
+    "path": {
+      "poses": 25,
+      "last": [
+        0.15,
+        1.35,
+        0.888142
+      ]
+    },
+    "local_trajectory": {
+      "map_version": 2,
+      "reason": "arrived",
+      "last": [
+        0.15,
+        1.35,
+        0.888142,
+        17.608998999999997
+      ]
+    },
+    "carrier_final": [
+      0.2826552955335933,
+      1.2680679198755924,
+      0.888142
+    ],
+    "markers": 17,
+    "error": null,
+    "logs": {
+      "master": "/tmp/layer1-e4x5faiv/trace.json.runtime/master.log",
+      "gazebo": "/tmp/layer1-e4x5faiv/trace.json.runtime/gazebo.log",
+      "viz": "/tmp/layer1-e4x5faiv/trace.json.runtime/viz.log",
+      "picker": "/tmp/layer1-e4x5faiv/trace.json.runtime/picker.log",
+      "rviz": "/tmp/layer1-e4x5faiv/trace.json.runtime/rviz.log",
+      "tf_static": "/tmp/layer1-e4x5faiv/trace.json.runtime/tf_static.log",
+      "robot_state": "/tmp/layer1-e4x5faiv/trace.json.runtime/robot_state.log",
+      "joint_state": "/tmp/layer1-e4x5faiv/trace.json.runtime/joint_state.log",
+      "pose_tf": "/tmp/layer1-e4x5faiv/trace.json.runtime/pose_tf.log"
+    },
+    "graph": {
+      "path": "/tmp/workspaces/navigation/x86_sim/x86_64/8e501e59d1fcdfd1f4f74b30e463da35d1110aefb87d7e8159dc351cbde0350b/install/share/nav_platform/framework/fixtures/graphs/graph_3d_gazebo_app_safety.yaml",
+      "digest": "568a40a9bcf946000161bb892bd9ce25ab00152e303967dd5bb104f6e9a701f9",
+      "startup_order": [
+        "keeper",
+        "map",
+        "global",
+        "path_goal",
+        "local",
+        "mux3d",
+        "candidate",
+        "safety",
+        "carrier"
+      ],
+      "command_writers": {
+        "/cmd_vel": "safety",
+        "/v8/local/cmd_vel_3d": "local",
+        "/v8/mux/cmd_vel_arb": "mux3d"
+      }
+    },
+    "carrier_status": {
+      "ok": true,
+      "position": [
+        0.3508170551354561,
+        1.2259690746945033,
+        0.888142
+      ],
+      "velocity": [
+        -0.42540197077938097,
+        0.2627416283290844,
+        0.0
+      ],
+      "surfaces": 6,
+      "model": "app_carrier"
+    },
+    "start_status": null,
+    "local_goal": [
+      0.15,
+      1.35,
+      0.888142
+    ],
+    "carrier_distance_to_local_goal_m": 0.15591758459717536,
+    "carrier_distance_to_task_goal_m": 0.29166460231609725,
+    "carrier_z_error_m": 0.0,
+    "local_status_tail": [
+      {
+        "velocity": [
+          -0.5104823649352375,
+          0.31528995399493315,
+          0.0
+        ],
+        "stop": false,
+        "complete": false,
+        "reason": "track",
+        "segment_target": [
+          0.15,
+          1.35,
+          0.888142
+        ],
+        "execution_checked_at": 16.18,
+        "clock": "ros_source+monotonic_progress",
+        "pose_clock": {
+          "ok": true,
+          "reason": "ok",
+          "source_stamp": 16.177,
+          "observed_source_stamp": 16.177,
+          "source_age_s": 0.0030000000000001137,
+          "progress_age_s": 0.0025628559960750863,
+          "epoch": 0
+        },
+        "wall_watchdog_s": 7.5,
+        "plan_ms": 9.086,
+        "detail": null,
+        "map_version": 2,
+        "plan_ms_max": 35.03,
+        "latched": false,
+        "plain_twist_frame": null,
+        "capability_domain": "experimental_kinematic_carrier",
+        "reference_type": "path",
+        "reference": null,
+        "reference_error": null,
+        "reference_error_at": null,
+        "mission_id": 1,
+        "plan_ref_source": null,
+        "task_complete": false,
+        "underlying_reason": null,
+        "obstacles_map_verified": false,
+        "obstacles_map_reason": null,
+        "pose_plan_age_s": null,
+        "cancel": {
+          "requested": false,
+          "seq": 0,
+          "reason": null
+        },
+        "contract": {
+          "pose_error": null,
+          "pose_detail": null,
+          "pose": [
+            0.32530204346757763,
+            1.2417279478848946,
+            0.888142
+          ],
+          "goal": [
+            0.15,
+            1.35,
+            0.888142
+          ],
+          "mission": 1,
+          "revision": 0,
+          "waypoint": 24,
+          "revoked_mission": null,
+          "stop_latched": false,
+          "last_error": "ok",
+          "worker_alive": null,
+          "worker_pending": null,
+          "generation": 21,
+          "result_generation": 21,
+          "result_at": 60601.321697115
+        },
+        "plan_valid_until": 17.608998999999997
+      },
+      {
+        "velocity": [
+          -0.5104823649352372,
+          0.3152899539949335,
+          0.0
+        ],
+        "stop": false,
+        "complete": false,
+        "reason": "track",
+        "segment_target": [
+          0.15,
+          1.35,
+          0.888142
+        ],
+        "execution_checked_at": 16.201,
+        "clock": "ros_source+monotonic_progress",
+        "pose_clock": {
+          "ok": true,
+          "reason": "ok",
+          "source_stamp": 16.197,
+          "observed_source_stamp": 16.197,
+          "source_age_s": 0.004000000000001336,
+          "progress_age_s": 0.0032081410026876256,
+          "epoch": 0
+        },
+        "wall_watchdog_s": 7.5,
+        "plan_ms": 9.086,
+        "detail": null,
+        "map_version": 2,
+        "plan_ms_max": 35.03,
+        "latched": false,
+        "plain_twist_frame": null,
+        "capability_domain": "experimental_kinematic_carrier",
+        "reference_type": "path",
+        "reference": null,
+        "reference_error": null,
+        "reference_error_at": null,
+        "mission_id": 1,
+        "plan_ref_source": null,
+        "task_complete": false,
+        "underlying_reason": null,
+        "obstacles_map_verified": false,
+        "obstacles_map_reason": null,
+        "pose_plan_age_s": null,
+        "cancel": {
+          "requested": false,
+          "seq": 0,
+          "reason": null
+        },
+        "contract": {
+          "pose_error": null,
+          "pose_detail": null,
+          "pose": [
+            0.31674309959978547,
+            1.24701422064118,
+            0.888142
+          ],
+          "goal": [
+            0.15,
+            1.35,
+            0.888142
+          ],
+          "mission": 1,
+          "revision": 0,
+          "waypoint": 24,
+          "revoked_mission": null,
+          "stop_latched": false,
+          "last_error": "ok",
+          "worker_alive": null,
+          "worker_pending": null,
+          "generation": 21,
+          "result_generation": 21,
+          "result_at": 60601.321697115
+        },
+        "plan_valid_until": 17.608998999999997
+      },
+      {
+        "velocity": [
+          -0.5104823649352371,
+          0.31528995399493365,
+          0.0
+        ],
+        "stop": false,
+        "complete": false,
+        "reason": "track",
+        "segment_target": [
+          0.15,
+          1.35,
+          0.888142
+        ],
+        "execution_checked_at": 16.223,
+        "clock": "ros_source+monotonic_progress",
+        "pose_clock": {
+          "ok": true,
+          "reason": "ok",
+          "source_stamp": 16.217,
+          "observed_source_stamp": 16.217,
+          "source_age_s": 0.006000000000000227,
+          "progress_age_s": 0.004427981002663728,
+          "epoch": 0
+        },
+        "wall_watchdog_s": 7.5,
+        "plan_ms": 9.086,
+        "detail": null,
+        "map_version": 2,
+        "plan_ms_max": 35.03,
+        "latched": false,
+        "plain_twist_frame": null,
+        "capability_domain": "experimental_kinematic_carrier",
+        "reference_type": "path",
+        "reference": null,
+        "reference_error": null,
+        "reference_error_at": null,
+        "mission_id": 1,
+        "plan_ref_source": null,
+        "task_complete": false,
+        "underlying_reason": null,
+        "obstacles_map_verified": false,
+        "obstacles_map_reason": null,
+        "pose_plan_age_s": null,
+        "cancel": {
+          "requested": false,
+          "seq": 0,
+          "reason": null
+        },
+        "contract": {
+          "pose_error": null,
+          "pose_detail": null,
+          "pose": [
+            0.3081962890506224,
+            1.2522929994785075,
+            0.888142
+          ],
+          "goal": [
+            0.15,
+            1.35,
+            0.888142
+          ],
+          "mission": 1,
+          "revision": 0,
+          "waypoint": 24,
+          "revoked_mission": null,
+          "stop_latched": false,
+          "last_error": "ok",
+          "worker_alive": null,
+          "worker_pending": null,
+          "generation": 21,
+          "result_generation": 21,
+          "result_at": 60601.321697115
+        },
+        "plan_valid_until": 17.608998999999997
+      },
+      {
+        "velocity": [
+          -0.5104823649352372,
+          0.3152899539949336,
+          0.0
+        ],
+        "stop": false,
+        "complete": false,
+        "reason": "track",
+        "segment_target": [
+          0.15,
+          1.35,
+          0.888142
+        ],
+        "execution_checked_at": 16.244,
+        "clock": "ros_source+monotonic_progress",
+        "pose_clock": {
+          "ok": true,
+          "reason": "ok",
+          "source_stamp": 16.237,
+          "observed_source_stamp": 16.237,
+          "source_age_s": 0.0070000000000014495,
+          "progress_age_s": 0.006504764998680912,
+          "epoch": 0
+        },
+        "wall_watchdog_s": 7.5,
+        "plan_ms": 9.086,
+        "detail": null,
+        "map_version": 2,
+        "plan_ms_max": 35.03,
+        "latched": false,
+        "plain_twist_frame": null,
+        "capability_domain": "experimental_kinematic_carrier",
+        "reference_type": "path",
+        "reference": null,
+        "reference_error": null,
+        "reference_error_at": null,
+        "mission_id": 1,
+        "plan_ref_source": null,
+        "task_complete": false,
+        "underlying_reason": null,
+        "obstacles_map_verified": false,
+        "obstacles_map_reason": null,
+        "pose_plan_age_s": null,
+        "cancel": {
+          "requested": false,
+          "seq": 0,
+          "reason": null
+        },
+        "contract": {
+          "pose_error": null,
+          "pose_detail": null,
+          "pose": [
+            0.29971343045224214,
+            1.2575322795809027,
+            0.888142
+          ],
+          "goal": [
+            0.15,
+            1.35,
+            0.888142
+          ],
+          "mission": 1,
+          "revision": 0,
+          "waypoint": 24,
+          "revoked_mission": null,
+          "stop_latched": false,
+          "last_error": "ok",
+          "worker_alive": null,
+          "worker_pending": null,
+          "generation": 21,
+          "result_generation": 21,
+          "result_at": 60601.321697115
+        },
+        "plan_valid_until": 17.608998999999997
+      },
+      {
+        "velocity": [
+          -0.5104823649352374,
+          0.3152899539949333,
+          0.0
+        ],
+        "stop": false,
+        "complete": false,
+        "reason": "track",
+        "segment_target": [
+          0.15,
+          1.35,
+          0.888142
+        ],
+        "execution_checked_at": 16.265,
+        "clock": "ros_source+monotonic_progress",
+        "pose_clock": {
+          "ok": true,
+          "reason": "ok",
+          "source_stamp": 16.257,
+          "observed_source_stamp": 16.257,
+          "source_age_s": 0.007999999999999119,
+          "progress_age_s": 0.0064661050055292435,
+          "epoch": 0
+        },
+        "wall_watchdog_s": 7.5,
+        "plan_ms": 9.086,
+        "detail": null,
+        "map_version": 2,
+        "plan_ms_max": 35.03,
+        "latched": false,
+        "plain_twist_frame": null,
+        "capability_domain": "experimental_kinematic_carrier",
+        "reference_type": "path",
+        "reference": null,
+        "reference_error": null,
+        "reference_error_at": null,
+        "mission_id": 1,
+        "plan_ref_source": null,
+        "task_complete": false,
+        "underlying_reason": null,
+        "obstacles_map_verified": false,
+        "obstacles_map_reason": null,
+        "pose_plan_age_s": null,
+        "cancel": {
+          "requested": false,
+          "seq": 0,
+          "reason": null
+        },
+        "contract": {
+          "pose_error": null,
+          "pose_detail": null,
+          "pose": [
+            0.29122834147266946,
+            1.2627729372368275,
+            0.888142
+          ],
+          "goal": [
+            0.15,
+            1.35,
+            0.888142
+          ],
+          "mission": 1,
+          "revision": 0,
+          "waypoint": 24,
+          "revoked_mission": null,
+          "stop_latched": false,
+          "last_error": "ok",
+          "worker_alive": null,
+          "worker_pending": null,
+          "generation": 21,
+          "result_generation": 21,
+          "result_at": 60601.321697115
+        },
+        "plan_valid_until": 17.608998999999997
+      }
+    ],
+    "trace": {
+      "path": "/tmp/layer1-e4x5faiv/trace.json",
+      "events": 2782,
+      "capture_ok": true
+    }
+  },
+  "arrival": {
+    "local_arrived": true,
+    "local_goal_xy_distance_m": 0.15591758459717536,
+    "task_goal_distance_m": 0.29166460231609725,
+    "task_position_tolerance_m": 0.15,
+    "task_position_within_tolerance": false,
+    "formal_task_acceptance": "not_evaluated"
+  },
+  "trace": {
+    "sha256": "267d1365424ce87f196a8293cd146a72229e4453beae0fcf2cd63845f08389e1",
+    "events": 2782,
+    "capture_ok": true
+  },
+  "probe_returncode": 0
+}

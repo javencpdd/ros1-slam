@@ -9385,3 +9385,25 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   `app_runner.py` 与 app YAML，并把 prefix/runner/app 绝对路径写进证据；不再用源码入口冒充安装态验收。
 - **未改**：local 的 `support_assoc_tol_m=1e-6`、`support_tol_m=1e-6`、`max_step_m=0.20`、
   `radius_m=0.15` 等冻结判据；载体运动学只在已有支撑足迹内缩边界与台阶窗口内修正。
+
+## 2026-12-04 / T-20261203-02 第一层 3D 装配接入 Safety 授权，safety 包纳入安装闭包
+
+- **构建闭包**：`tooling/build/profiles.json` 的 `local_packages`、`targets.lite3.roots`、
+  `targets.x86_sim.roots` 增 `navigation_safety`。此前该包能单独 colcon 构建但不在闭包内，
+  `rospack find navigation_safety` 在安装空间失败，第一层 Safety 图无法起 `safety_core`。
+- **安装形态**：`ws/src/navigation/safety/CMakeLists.txt` 去掉 `catkin_python_setup()`，改
+  `install(DIRECTORY safety_core DESTINATION ${CATKIN_GLOBAL_PYTHON_DESTINATION})`。原写法在
+  setuptools>=61 下链接失败；改后 `import safety_core` 落在全局 dist-packages，与其余包一致。
+  `scripts/safety_core_node.py` 在安装态 `_INTERFACES` 为空时不再崩溃。
+- **第一层图与 app**：新增 `framework/fixtures/graphs/graph_3d_gazebo_app_safety.yaml`（`mux3d` 只出
+  `/v8/mux/cmd_vel_arb`、`timeout_s: 0.25`，链为 `mux3d→candidate→safety→carrier`，`keeper→safety`）
+  与 `framework/fixtures/apps/nist_sensor_3d_safety.yaml`（`layer1_fixture_inputs` +
+  `safety_fixture_inputs`）。既有两张 3D app 与图不动。
+- **夹具放行**：`framework/nodes/app_runner_prepare.py` 原判据要求合成控制流终止在 `mux3d`；
+  Safety 图里 `/cmd_vel` 唯一写者是 `safety_core`，因此加一条窄放行——app 显式声明
+  `safety_fixture_inputs: true`、`command_owner == "safety"`、图里实例 `safety` 组件为
+  `v8.fw.safety_core` 三者同时成立才放行，其余 owner 仍报 `E_EXEC_FIXTURE_INPUTS`。
+- **测试**：`framework/tests/test_app_carrier_mode.py` 增 `SafetyFixtureInputTests` 四例
+  （显式 opt-in 过、缺标记拒、owner 非 safety 拒、图里无 safety 实例拒）与载体窗口两例；本文件 16 项 OK。
+- **未改**：`support_tol_m`/`support_assoc_tol_m`/`contact_projection_*` 全部判据与默认值；
+  三层支撑几何；`agent` 侧 Safety 许可判据本身。

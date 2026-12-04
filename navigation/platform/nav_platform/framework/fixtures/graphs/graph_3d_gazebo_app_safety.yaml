@@ -1,0 +1,123 @@
+schema: pipeline_graph/v1
+execution_mode: simulation
+robot_id: generic_sim
+name: nav3d_gazebo_app_safety
+instances:
+  - id: map
+    component: v8.fw.map_file
+    namespace: /v8/3d/map
+    params:
+      map_json: data/maps/generated/nist_sensor_v2.json
+      map_topic: /v8_support_map
+      status_topic: /v8_map_status
+  - id: global
+    component: v8.fw.global3d_topic
+    namespace: /v8/3d/global
+    params:
+      map_topic: /v8_support_map
+      start_topic: /v8/3d/global/start
+      goal_topic: /v8/3d/global/goal
+      path_topic: /v8/3d/global/path
+      status_topic: /v8/3d/global/status
+  - id: path_goal
+    component: v8.fw.path_goal3d
+    namespace: /v8/3d/path_goal
+    params:
+      path_topic: /v8/3d/global/path
+      goal_topic: /v8/local/goal
+      status_topic: /v8/3d/path_goal/status
+  - id: local
+    component: v8.fw.local_native
+    namespace: /v8/3d/local
+    config: ../configs/local_native_app.yaml
+  - id: mux3d
+    component: v8.fw.cmd3d_mux
+    namespace: /v8/3d/mux
+    params:
+      cmd_topic: /v8/local/cmd_vel_3d
+      hold_topic: /lite3/supervisor/hold
+      # 只出安全前候选流；/cmd_vel 由 Safety 最终写出。
+      output_topic: /v8/mux/cmd_vel_arb
+      status_topic: /v8/3d/mux/status
+      timeout_s: 0.25
+  - id: candidate
+    component: v8.fw.safety_candidate_adapter
+    namespace: /v8/safety_adapter
+    params:
+      in_topic: /v8/mux/cmd_vel_arb
+      out_topic: /v8/safety/candidate
+      rate_hz: 20.0
+      ttl_s: 0.3
+      stale_s: 0.3
+      robot_id: generic_sim
+      capability_version: sim-cap-1
+      frame: base_link
+      source_id: navigation
+      safety_status_topic: /v8/safety/status
+  - id: safety
+    component: v8.fw.safety_core
+    namespace: /v8/safety_core
+    params:
+      enable: true
+      frame: base_link
+      robot_id: generic_sim
+      capability_version: sim-cap-1
+      output_topic: /cmd_vel
+      require_health: []
+      permit_sources: [navigation]
+      permit_capabilities: [planar_twist]
+      profile_ok: true
+      calibration_ok: true
+  - id: keeper
+    component: v8.fw.permit_keeper
+    namespace: /v8/permit_keeper
+    params:
+      enable_service: /v8/safety_core/safety/enable
+      # 第一层 app 由 app_runner 直接发全局目标（PoseStamped），不是 BT。
+      goal_topic: /v8/3d/global/goal
+      goal_hold_s: 30.0
+      stop_status_topic: /v8/safety/stop_status
+      period_s: 0.3
+      sources: [navigation]
+      capabilities: [planar_twist]
+  - id: carrier
+    component: v8.fw.gazebo_carrier3d
+    namespace: /v8/3d/carrier
+    params:
+      model_name: app_carrier
+      start_x: 0.0
+      start_y: -3.06
+      start_z: 0.0
+      center_z: 0.1
+      # 台阶转移窗口取 local 的 max_step_m=0.20 再加一点余量；运动学载体必须在
+      # 跨出 m0 足迹的那一 tick 直接吸附到 m1，不能把中间高度当成位姿发布，
+      # 否则 local 的 1e-6 支撑关联会把这段锁成 E_LOCAL_SUPPORT。
+      snap_m: 0.25
+      # 与 local.experimental_config.radius_m 同值：运动学载体不得开进 local
+      # 按机体半径内缩后已判无支撑的足迹边缘带。
+      body_radius_m: 0.15
+      rate_hz: 50.0
+      cmd_topic: /cmd_vel
+      map_topic: /v8_support_map
+      pose_topic: /v8/local/pose
+      localization_topic: /v8/local/localization_ok
+      status_topic: /v8/3d/carrier/status
+      spawn: true
+edges:
+  - {from: map.map, to: global.map}
+  - {from: map.map, to: local.map}
+  - {from: map.map, to: carrier.map}
+  - {from: global.path, to: path_goal.path}
+  - {from: path_goal.goal, to: local.goal}
+  - {from: carrier.pose, to: local.pose, feedback: true, policy: {period_s: 0.05, max_age_s: 1.0}}
+  - {from: carrier.localization, to: local.localization, feedback: true, policy: {period_s: 0.05, max_age_s: 1.0}}
+  - {from: local.cmd, to: mux3d.cmd}
+  - {from: mux3d.cmd, to: candidate.cmd}
+  - {from: candidate.candidate, to: safety.candidate}
+  - {from: keeper.permit, to: safety.permit}
+  - {from: safety.cmd, to: carrier.cmd}
+external:
+  - {to: global.start, type: geometry_msgs/PoseStamped, source: operator}
+  - {to: global.goal, type: geometry_msgs/PoseStamped, source: operator}
+  - {to: local.obstacles, type: std_msgs/String, source: layer1_fixture}
+  - {to: mux3d.hold, type: std_msgs/Bool, source: layer1_fixture}

@@ -29,7 +29,9 @@ from std_msgs.msg import Float32, String  # noqa: E402
 # 因此按仓库布局把它加到 sys.path（同仓源码，不是另装副本）。
 _INTERFACES = next((_p / 'navigation' / 'interfaces' for _p in Path(__file__).resolve().parents
                       if (_p / 'navigation' / 'interfaces').is_dir()), None)
-if _INTERFACES.is_dir() and str(_INTERFACES) not in sys.path:
+# 安装态没有源码树，navigation_interfaces 已由公共包安装到 dist-packages；
+# 此时 _INTERFACES 为 None，不能对 None 调 is_dir()。
+if _INTERFACES is not None and str(_INTERFACES) not in sys.path:
     sys.path.insert(0, str(_INTERFACES))
 try:
     import navigation_interfaces as nav_contracts

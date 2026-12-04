@@ -190,8 +190,16 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         execution.check_plan(plan, catalog, config.load_yaml)
     safety_report = safety.check_plan(plan, catalog)
     if fixture_inputs and safety_report['command_owner'] != 'mux3d':
-        raise config.FrameworkError('E_EXEC_FIXTURE_INPUTS',
-                                    'fixture control topics must terminate at its own mux')
+        # 第一层 Safety 夹具：候选流仍由 mux3d 收口，但 /cmd_vel 最终写者是
+        # safety_core；只有 app 显式声明 safety_fixture_inputs 且图里确有 safety
+        # 实例时才允许，不能把它变成任意 command_owner 的放行口。
+        safety_fixture = (raw.get('safety_fixture_inputs') is True
+                          and safety_report['command_owner'] == 'safety'
+                          and graph['instances'].get('safety', {}).get('component')
+                          == 'v8.fw.safety_core')
+        if not safety_fixture:
+            raise config.FrameworkError('E_EXEC_FIXTURE_INPUTS',
+                                        'fixture control topics must terminate at its own mux')
     return {'resolved': resolved, 'catalog': catalog, 'graph': graph, 'report': report,
             'plan': plan, 'sim_launch': sim_launch, 'layer1_fixture_inputs': fixture_inputs}
 
