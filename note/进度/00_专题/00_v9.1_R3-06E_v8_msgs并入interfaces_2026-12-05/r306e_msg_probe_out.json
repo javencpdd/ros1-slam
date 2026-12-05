@@ -1,0 +1,72 @@
+{
+ "python": "3.8.10",
+ "v8_msgs_file": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/3156a994da1750619114352e70c7aa2c51474066b9df65b742e3bb3360d5bc10/install/lib/python3/dist-packages/v8_msgs/__init__.py",
+ "types": {
+  "SupportMap": {
+   "module": "v8_msgs.msg._SupportMap",
+   "md5": "5850c995a0f440c1c8c89ef89142f2e3"
+  },
+  "MapDelta": {
+   "module": "v8_msgs.msg._MapDelta",
+   "md5": "588bc2391d0cb7a03af347c4b9f2fc80"
+  },
+  "SupportSurface": {
+   "md5": "6c65ad405d5a3598961a0caae74ce986"
+  },
+  "SurfaceEdge": {
+   "md5": "00f1c1f0a0ded0c8505b782f776b839a"
+  },
+  "MapOp": {
+   "md5": "5694f7c667f5f22a19ca5380976fc654"
+  }
+ },
+ "delta_bytes": 274,
+ "delta_sha256": "d0be0cdc5ebb5fe5cac3813b1de27b359ce2b14f4be51e8310f57bc156a25978",
+ "delta_roundtrip": {
+  "header_seq": 7,
+  "header_stamp_secs": 123.456,
+  "map_id": "map1",
+  "base_version": 3,
+  "ops": [
+   {
+    "op": "upsert_surface",
+    "surface_id": "s1",
+    "has_surface": true,
+    "surface_id_nested": "s1",
+    "z_reference": 0.6,
+    "edge_to": "s2",
+    "edge_bidirectional": true
+   }
+  ]
+ },
+ "map_bytes": 352,
+ "map_sha256": "886a19ba795a3aa835d1b927659a494a306055957d8a7b51aadfc26a6d5f6ca2",
+ "map_roundtrip": {
+  "header_seq": 9,
+  "schema": "v8.support_map.v1",
+  "map_version": 4,
+  "frame": "map",
+  "resolution": 0.05,
+  "origin": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "width": 4,
+  "height": 3,
+  "cell_states": [
+   "supported",
+   "unknown"
+  ],
+  "multiple_surfaces_per_xy": true,
+  "surface_ids": [
+   "s1"
+  ],
+  "surface_xy": [
+   -1.0,
+   2.0
+  ],
+  "edge_count": 1
+ },
+ "PROBE_OK": true
+}

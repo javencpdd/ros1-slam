@@ -19,7 +19,7 @@
 | `src/70_bringup/` | 传统 mode 顶层 launch |
 | `src/80_algorithm/` | v8 算法过渡实现：`v8_algorithm`（representation／local_planner／calibration，全局规划已于 R3-01 迁往 [`navigation/algorithms/planning/global/spatial/support`](../navigation/algorithms/planning/global/spatial/support/)，`support_map` 与 `v8_grid` 已于 R3-03A 迁往 [`navigation/algorithms/common/geometry`](../navigation/algorithms/common/geometry/)）；2026-11-21 自平台层迁出 |
 | `src/90_supervisor/` | 心跳监管与 hold，不直接输出速度 |
-| `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `nav_bt` 编排与 `v8_msgs`、`v8_ndt_odom` 接口；算法实现不在本层 |
+| `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `nav_bt` 编排与 `v8_ndt_odom` 接口；`v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces`；算法实现不在本层 |
 | `src/95_simulation/` | **2026-11-14 迁入 `subprojects/simulation`**：见 [subprojects/simulation](../subprojects/simulation/README.md)（独立 `ws/` 工作区） |
 
 > 子项目：仿真源码在 `subprojects/simulation/`，控制台在 `subprojects/console/`；主仓 `origin` 一次同步全部，两者保留独立 `ws/` 与发布物。
@@ -67,7 +67,7 @@
 | `navigation_geometry` | [几何公共包](../navigation/algorithms/common/geometry/)（含 `v8_grid` 栅格化基元与 `support_map` 支撑图生产者；R3-03A 自 `80_algorithm` 迁入，差异自测在 `tests/test_differential.py`） |
 | `nav_bt` | [README](navigation/platform/nav_bt/README.md)（BT 编排、三棵树与 goal gate） |
 | `v8_ndt_odom` | [README](src/90_platform/v8_ndt_odom/README.md) |
-| `v8_msgs` | [消息定义与构建入口](src/90_platform/v8_msgs/)（当前没有独立 README） |
+| `v8_msgs` | [消息定义与构建入口](../navigation/interfaces/)（R3-06E 迁入 interfaces；包名保留） |
 
 ## 工作边界
 
