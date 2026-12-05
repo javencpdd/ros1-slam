@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Relay v8_msgs/MapDelta to the JSON map_delta/v1 string bus."""
+"""Relay nav_msgs_ext/MapDelta to the JSON map_delta/v1 string bus."""
 import json
 import sys
 from pathlib import Path
@@ -12,7 +12,7 @@ import ros_map_codec  # noqa: E402
 def main():
     import rospy
     from std_msgs.msg import String
-    from v8_msgs.msg import MapDelta
+    from nav_msgs_ext.msg import MapDelta
 
     rospy.init_node('v8_map_delta_relay')
     delta_topic = rospy.get_param('~delta_topic', '/v8/cache/delta')

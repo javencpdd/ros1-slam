@@ -1,0 +1,500 @@
+........................F........F..F.....F.FFF.......                   [100%]
+=================================== FAILURES ===================================
+____________________ FrameworkTests.test_cli_check_and_plan ____________________
+
+self = <framework.tests.test_framework.FrameworkTests testMethod=test_cli_check_and_plan>
+
+    def test_cli_check_and_plan(self):
+        json_out = io.StringIO()
+        with redirect_stdout(json_out):
+>           self.assertEqual(cli.main(['check', str(MANIFESTS), str(G3D),
+                                      '--package-index', str(INDEX)]), 0)
+E           AssertionError: 5 != 0
+
+navigation/platform/nav_platform/framework/tests/test_framework.py:496: AssertionError
+______ FrameworkTests.test_gazebo_runtime_is_owned_by_simulation_package _______
+
+self = <framework.tests.test_framework.FrameworkTests testMethod=test_gazebo_runtime_is_owned_by_simulation_package>
+
+    def test_gazebo_runtime_is_owned_by_simulation_package(self):
+        catalog, value = load_pair(FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_app.yaml')
+        packages = launch_mod.load_index(INDEX)
+>       launch_mod.check_components(catalog, packages)
+
+navigation/platform/nav_platform/framework/tests/test_framework.py:425: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+catalog = {'components': {'v8.boundary.adapter': {'capability': {'cancellation': 'cooperative', 'kinematics': 'not_applicable', ...v_platform/framework/fixtures/manifests', 'sha256': 'f0b1da2ede857da8782cb422dd0609f037f8f834448de580601c0b51be7d986c'}
+packages = {'hdl_localization': {'executables': [], 'files': [], 'launches': [], 'plugin_classes': ['hdl_localization/GlobalmapSe...les': ['ros_node.py', 'run_topic_node.py', 'topic_node.py', 'v8_global_planner.py'], 'files': [], 'launches': []}, ...}
+
+    def check_components(catalog, packages):
+        """Reject unknown package / launch file / executable / param file."""
+        report = []
+        for cid, comp in sorted(catalog['components'].items()):
+            spec = comp['launch']
+            package = spec['package']
+            entry = packages.get(package)
+            if entry is None:
+                raise FrameworkError('E_LAUNCH_PACKAGE', '%s needs package %s' % (cid, package))
+            if spec['kind'] == 'include':
+                if spec['launch_file'] not in entry.get('launches', []):
+                    raise FrameworkError('E_LAUNCH_FILE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['launch_file']))
+            elif spec['kind'] == 'plugin':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                plugin_package = spec['plugin'].split('/')[0]
+                if plugin_package not in packages:
+                    raise FrameworkError('E_LAUNCH_PACKAGE',
+                                         '%s needs plugin package %s'
+                                         % (cid, plugin_package))
+                classes = packages[plugin_package].get('plugin_classes')
+                if classes is not None and spec['plugin'] not in classes:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s not in plugin_classes'
+                                         % (cid, spec['plugin']))
+            elif spec['kind'] == 'nodelet_group':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                for plugin in spec['plugins']:
+                    plugin_package = plugin['type'].split('/')[0]
+                    if plugin_package not in packages:
+                        raise FrameworkError('E_LAUNCH_PACKAGE',
+                                             '%s needs plugin package %s'
+                                             % (cid, plugin_package))
+                    classes = packages[plugin_package].get('plugin_classes')
+                    if classes is not None and plugin['type'] not in classes:
+                        raise FrameworkError('E_LAUNCH_TYPE',
+                                             '%s: %s not in plugin_classes'
+                                             % (cid, plugin['type']))
+            else:
+                executables = entry.get('executables')
+                if executables is not None and spec['type'] not in executables:
+>                   raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['type']))
+E                   nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+navigation/platform/nav_platform/src/nav_platform/assembly/launch.py:87: FrameworkError
+______________ FrameworkTests.test_launch_specs_and_index_counts _______________
+
+self = <framework.tests.test_framework.FrameworkTests testMethod=test_launch_specs_and_index_counts>
+
+    def test_launch_specs_and_index_counts(self):
+        catalog, _ = load_pair(G3D)
+        lio = catalog['components']['v8.fw.faster_lio']['launch']
+        self.assertEqual((lio['kind'], lio['launch_file']),
+                         ('include', 'launch/10_slam_mapping.launch'))
+        mux = catalog['components']['v8.fw.mux']['launch']
+        self.assertEqual(mux['param_files'], ['config/cmd_vel_mux.yaml'])
+>       summary = launch_mod.check_components(
+            catalog, launch_mod.load_index(INDEX))
+
+navigation/platform/nav_platform/framework/tests/test_framework.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+catalog = {'components': {'v8.boundary.adapter': {'capability': {'cancellation': 'cooperative', 'kinematics': 'not_applicable', ...v_platform/framework/fixtures/manifests', 'sha256': 'f0b1da2ede857da8782cb422dd0609f037f8f834448de580601c0b51be7d986c'}
+packages = {'hdl_localization': {'executables': [], 'files': [], 'launches': [], 'plugin_classes': ['hdl_localization/GlobalmapSe...les': ['ros_node.py', 'run_topic_node.py', 'topic_node.py', 'v8_global_planner.py'], 'files': [], 'launches': []}, ...}
+
+    def check_components(catalog, packages):
+        """Reject unknown package / launch file / executable / param file."""
+        report = []
+        for cid, comp in sorted(catalog['components'].items()):
+            spec = comp['launch']
+            package = spec['package']
+            entry = packages.get(package)
+            if entry is None:
+                raise FrameworkError('E_LAUNCH_PACKAGE', '%s needs package %s' % (cid, package))
+            if spec['kind'] == 'include':
+                if spec['launch_file'] not in entry.get('launches', []):
+                    raise FrameworkError('E_LAUNCH_FILE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['launch_file']))
+            elif spec['kind'] == 'plugin':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                plugin_package = spec['plugin'].split('/')[0]
+                if plugin_package not in packages:
+                    raise FrameworkError('E_LAUNCH_PACKAGE',
+                                         '%s needs plugin package %s'
+                                         % (cid, plugin_package))
+                classes = packages[plugin_package].get('plugin_classes')
+                if classes is not None and spec['plugin'] not in classes:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s not in plugin_classes'
+                                         % (cid, spec['plugin']))
+            elif spec['kind'] == 'nodelet_group':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                for plugin in spec['plugins']:
+                    plugin_package = plugin['type'].split('/')[0]
+                    if plugin_package not in packages:
+                        raise FrameworkError('E_LAUNCH_PACKAGE',
+                                             '%s needs plugin package %s'
+                                             % (cid, plugin_package))
+                    classes = packages[plugin_package].get('plugin_classes')
+                    if classes is not None and plugin['type'] not in classes:
+                        raise FrameworkError('E_LAUNCH_TYPE',
+                                             '%s: %s not in plugin_classes'
+                                             % (cid, plugin['type']))
+            else:
+                executables = entry.get('executables')
+                if executables is not None and spec['type'] not in executables:
+>                   raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['type']))
+E                   nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+navigation/platform/nav_platform/src/nav_platform/assembly/launch.py:87: FrameworkError
+___________ FrameworkTests.test_nodelet_group_launch_spec_and_render ___________
+
+self = <framework.tests.test_framework.FrameworkTests testMethod=test_nodelet_group_launch_spec_and_render>
+
+    def test_nodelet_group_launch_spec_and_render(self):
+        catalog, value = load_pair(GGROUP)
+        spec = catalog['components']['v8.fw.nodelet_group_plus']['launch']
+        self.assertEqual((spec['kind'], spec['manager']), ('nodelet_group', 'v8_group_mgr'))
+        self.assertEqual(spec['plugins'][0]['type'], 'nodelet_tutorial_math/Plus')
+        report = graph_mod.check(value, catalog)
+        root = ET.fromstring(render.render_launch(value, catalog, report))
+        nodes = {node.get('name'): node for node in root.findall('node')}
+        self.assertEqual(nodes['v8_group_mgr'].get('args'), 'manager')
+        plus = nodes['plus']
+        self.assertEqual(plus.get('args'), 'load nodelet_tutorial_math/Plus v8_group_mgr --no-bond')
+        self.assertEqual(plus.get('ns'), '/v8_group')
+        params = {item.get('name'): item.get('value') for item in plus.findall('param')}
+        self.assertEqual(params['value'], '2.5')
+        index = launch_mod.load_index(INDEX)
+>       launch_mod.check_components(catalog, index)
+
+navigation/platform/nav_platform/framework/tests/test_framework.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+catalog = {'components': {'v8.boundary.adapter': {'capability': {'cancellation': 'cooperative', 'kinematics': 'not_applicable', ...v_platform/framework/fixtures/manifests', 'sha256': 'f0b1da2ede857da8782cb422dd0609f037f8f834448de580601c0b51be7d986c'}
+packages = {'hdl_localization': {'executables': [], 'files': [], 'launches': [], 'plugin_classes': ['hdl_localization/GlobalmapSe...les': ['ros_node.py', 'run_topic_node.py', 'topic_node.py', 'v8_global_planner.py'], 'files': [], 'launches': []}, ...}
+
+    def check_components(catalog, packages):
+        """Reject unknown package / launch file / executable / param file."""
+        report = []
+        for cid, comp in sorted(catalog['components'].items()):
+            spec = comp['launch']
+            package = spec['package']
+            entry = packages.get(package)
+            if entry is None:
+                raise FrameworkError('E_LAUNCH_PACKAGE', '%s needs package %s' % (cid, package))
+            if spec['kind'] == 'include':
+                if spec['launch_file'] not in entry.get('launches', []):
+                    raise FrameworkError('E_LAUNCH_FILE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['launch_file']))
+            elif spec['kind'] == 'plugin':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                plugin_package = spec['plugin'].split('/')[0]
+                if plugin_package not in packages:
+                    raise FrameworkError('E_LAUNCH_PACKAGE',
+                                         '%s needs plugin package %s'
+                                         % (cid, plugin_package))
+                classes = packages[plugin_package].get('plugin_classes')
+                if classes is not None and spec['plugin'] not in classes:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s not in plugin_classes'
+                                         % (cid, spec['plugin']))
+            elif spec['kind'] == 'nodelet_group':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                for plugin in spec['plugins']:
+                    plugin_package = plugin['type'].split('/')[0]
+                    if plugin_package not in packages:
+                        raise FrameworkError('E_LAUNCH_PACKAGE',
+                                             '%s needs plugin package %s'
+                                             % (cid, plugin_package))
+                    classes = packages[plugin_package].get('plugin_classes')
+                    if classes is not None and plugin['type'] not in classes:
+                        raise FrameworkError('E_LAUNCH_TYPE',
+                                             '%s: %s not in plugin_classes'
+                                             % (cid, plugin['type']))
+            else:
+                executables = entry.get('executables')
+                if executables is not None and spec['type'] not in executables:
+>                   raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['type']))
+E                   nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+navigation/platform/nav_platform/src/nav_platform/assembly/launch.py:87: FrameworkError
+____________ FrameworkTests.test_package_index_covers_all_manifests ____________
+
+self = <framework.tests.test_framework.FrameworkTests testMethod=test_package_index_covers_all_manifests>
+
+    def test_package_index_covers_all_manifests(self):
+        """索引必须覆盖**全部** manifest 的引用，而不只是某一张图用到的组件。
+    
+        2026-11-24 的既有红灯就出在这个缝里：下面那条 `..._rejects_unknowns` 只拿
+        `graph_3d_cache.yaml` 的 catalog 去对表，于是 `manifest_path_goal3d.json` 与
+        `manifest_localization_source.json` 引用了两个新脚本时无人发现；而
+        `fixtures/package_index.json` 是**手工快照、没有任何生产者**（仓库内 8 处消费、
+        0 处生成），漂移只能靠一条"全量对表"的测来拦。
+        """
+        catalog = config.load_components(MANIFESTS)
+        index = launch_mod.load_index(INDEX)
+        try:
+>           report = launch_mod.check_components(catalog, index)
+
+navigation/platform/nav_platform/framework/tests/test_framework.py:449: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+catalog = {'components': {'v8.boundary.adapter': {'capability': {'cancellation': 'cooperative', 'kinematics': 'not_applicable', ...v_platform/framework/fixtures/manifests', 'sha256': 'f0b1da2ede857da8782cb422dd0609f037f8f834448de580601c0b51be7d986c'}
+packages = {'hdl_localization': {'executables': [], 'files': [], 'launches': [], 'plugin_classes': ['hdl_localization/GlobalmapSe...les': ['ros_node.py', 'run_topic_node.py', 'topic_node.py', 'v8_global_planner.py'], 'files': [], 'launches': []}, ...}
+
+    def check_components(catalog, packages):
+        """Reject unknown package / launch file / executable / param file."""
+        report = []
+        for cid, comp in sorted(catalog['components'].items()):
+            spec = comp['launch']
+            package = spec['package']
+            entry = packages.get(package)
+            if entry is None:
+                raise FrameworkError('E_LAUNCH_PACKAGE', '%s needs package %s' % (cid, package))
+            if spec['kind'] == 'include':
+                if spec['launch_file'] not in entry.get('launches', []):
+                    raise FrameworkError('E_LAUNCH_FILE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['launch_file']))
+            elif spec['kind'] == 'plugin':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                plugin_package = spec['plugin'].split('/')[0]
+                if plugin_package not in packages:
+                    raise FrameworkError('E_LAUNCH_PACKAGE',
+                                         '%s needs plugin package %s'
+                                         % (cid, plugin_package))
+                classes = packages[plugin_package].get('plugin_classes')
+                if classes is not None and spec['plugin'] not in classes:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s not in plugin_classes'
+                                         % (cid, spec['plugin']))
+            elif spec['kind'] == 'nodelet_group':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                for plugin in spec['plugins']:
+                    plugin_package = plugin['type'].split('/')[0]
+                    if plugin_package not in packages:
+                        raise FrameworkError('E_LAUNCH_PACKAGE',
+                                             '%s needs plugin package %s'
+                                             % (cid, plugin_package))
+                    classes = packages[plugin_package].get('plugin_classes')
+                    if classes is not None and plugin['type'] not in classes:
+                        raise FrameworkError('E_LAUNCH_TYPE',
+                                             '%s: %s not in plugin_classes'
+                                             % (cid, plugin['type']))
+            else:
+                executables = entry.get('executables')
+                if executables is not None and spec['type'] not in executables:
+>                   raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['type']))
+E                   nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+navigation/platform/nav_platform/src/nav_platform/assembly/launch.py:87: FrameworkError
+
+During handling of the above exception, another exception occurred:
+
+self = <framework.tests.test_framework.FrameworkTests testMethod=test_package_index_covers_all_manifests>
+
+    def test_package_index_covers_all_manifests(self):
+        """索引必须覆盖**全部** manifest 的引用，而不只是某一张图用到的组件。
+    
+        2026-11-24 的既有红灯就出在这个缝里：下面那条 `..._rejects_unknowns` 只拿
+        `graph_3d_cache.yaml` 的 catalog 去对表，于是 `manifest_path_goal3d.json` 与
+        `manifest_localization_source.json` 引用了两个新脚本时无人发现；而
+        `fixtures/package_index.json` 是**手工快照、没有任何生产者**（仓库内 8 处消费、
+        0 处生成），漂移只能靠一条"全量对表"的测来拦。
+        """
+        catalog = config.load_components(MANIFESTS)
+        index = launch_mod.load_index(INDEX)
+        try:
+            report = launch_mod.check_components(catalog, index)
+        except config.FrameworkError as exc:
+>           self.fail('%s —— fixtures/package_index.json 是手工快照（无生产者），'
+                      '新增或改名入口时必须同步该文件' % exc)
+E           AssertionError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index —— fixtures/package_index.json 是手工快照（无生产者），新增或改名入口时必须同步该文件
+
+navigation/platform/nav_platform/framework/tests/test_framework.py:451: AssertionError
+______________ FrameworkTests.test_package_index_rejects_unknowns ______________
+
+self = <framework.tests.test_framework.FrameworkTests testMethod=test_package_index_rejects_unknowns>
+
+    def test_package_index_rejects_unknowns(self):
+        catalog, _ = load_pair(G3D)
+        index = launch_mod.load_index(INDEX)
+>       launch_mod.check_components(catalog, index)
+
+navigation/platform/nav_platform/framework/tests/test_framework.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+catalog = {'components': {'v8.boundary.adapter': {'capability': {'cancellation': 'cooperative', 'kinematics': 'not_applicable', ...v_platform/framework/fixtures/manifests', 'sha256': 'f0b1da2ede857da8782cb422dd0609f037f8f834448de580601c0b51be7d986c'}
+packages = {'hdl_localization': {'executables': [], 'files': [], 'launches': [], 'plugin_classes': ['hdl_localization/GlobalmapSe...les': ['ros_node.py', 'run_topic_node.py', 'topic_node.py', 'v8_global_planner.py'], 'files': [], 'launches': []}, ...}
+
+    def check_components(catalog, packages):
+        """Reject unknown package / launch file / executable / param file."""
+        report = []
+        for cid, comp in sorted(catalog['components'].items()):
+            spec = comp['launch']
+            package = spec['package']
+            entry = packages.get(package)
+            if entry is None:
+                raise FrameworkError('E_LAUNCH_PACKAGE', '%s needs package %s' % (cid, package))
+            if spec['kind'] == 'include':
+                if spec['launch_file'] not in entry.get('launches', []):
+                    raise FrameworkError('E_LAUNCH_FILE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['launch_file']))
+            elif spec['kind'] == 'plugin':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                plugin_package = spec['plugin'].split('/')[0]
+                if plugin_package not in packages:
+                    raise FrameworkError('E_LAUNCH_PACKAGE',
+                                         '%s needs plugin package %s'
+                                         % (cid, plugin_package))
+                classes = packages[plugin_package].get('plugin_classes')
+                if classes is not None and spec['plugin'] not in classes:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s not in plugin_classes'
+                                         % (cid, spec['plugin']))
+            elif spec['kind'] == 'nodelet_group':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                for plugin in spec['plugins']:
+                    plugin_package = plugin['type'].split('/')[0]
+                    if plugin_package not in packages:
+                        raise FrameworkError('E_LAUNCH_PACKAGE',
+                                             '%s needs plugin package %s'
+                                             % (cid, plugin_package))
+                    classes = packages[plugin_package].get('plugin_classes')
+                    if classes is not None and plugin['type'] not in classes:
+                        raise FrameworkError('E_LAUNCH_TYPE',
+                                             '%s: %s not in plugin_classes'
+                                             % (cid, plugin['type']))
+            else:
+                executables = entry.get('executables')
+                if executables is not None and spec['type'] not in executables:
+>                   raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['type']))
+E                   nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+navigation/platform/nav_platform/src/nav_platform/assembly/launch.py:87: FrameworkError
+______________ FrameworkTests.test_plugin_launch_spec_and_render _______________
+
+self = <framework.tests.test_framework.FrameworkTests testMethod=test_plugin_launch_spec_and_render>
+
+    def test_plugin_launch_spec_and_render(self):
+        catalog, value = load_pair(GPLUGIN)
+        spec = catalog['components']['v8.fw.nodelet_plus']['launch']
+        self.assertEqual((spec['kind'], spec['package'], spec['plugin']),
+                         ('plugin', 'nodelet', 'nodelet_tutorial_math/Plus'))
+        report = graph_mod.check(value, catalog)
+        self.assertEqual(report['startup_order'], ['plus'])
+        root = ET.fromstring(render.render_launch(value, catalog, report))
+        node = root.find('node')
+        self.assertEqual((node.get('pkg'), node.get('type'), node.get('name')),
+                         ('nodelet', 'nodelet', 'plus'))
+        self.assertEqual(node.get('args'), 'standalone nodelet_tutorial_math/Plus')
+        self.assertEqual(node.get('ns'), '/v8_plugin_smoke')
+        params = {item.get('name'): item.get('value') for item in node.findall('param')}
+        self.assertEqual(params['value'], '2.5')
+        index = launch_mod.load_index(INDEX)
+>       launch_mod.check_components(catalog, index)
+
+navigation/platform/nav_platform/framework/tests/test_framework.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+catalog = {'components': {'v8.boundary.adapter': {'capability': {'cancellation': 'cooperative', 'kinematics': 'not_applicable', ...v_platform/framework/fixtures/manifests', 'sha256': 'f0b1da2ede857da8782cb422dd0609f037f8f834448de580601c0b51be7d986c'}
+packages = {'hdl_localization': {'executables': [], 'files': [], 'launches': [], 'plugin_classes': ['hdl_localization/GlobalmapSe...les': ['ros_node.py', 'run_topic_node.py', 'topic_node.py', 'v8_global_planner.py'], 'files': [], 'launches': []}, ...}
+
+    def check_components(catalog, packages):
+        """Reject unknown package / launch file / executable / param file."""
+        report = []
+        for cid, comp in sorted(catalog['components'].items()):
+            spec = comp['launch']
+            package = spec['package']
+            entry = packages.get(package)
+            if entry is None:
+                raise FrameworkError('E_LAUNCH_PACKAGE', '%s needs package %s' % (cid, package))
+            if spec['kind'] == 'include':
+                if spec['launch_file'] not in entry.get('launches', []):
+                    raise FrameworkError('E_LAUNCH_FILE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['launch_file']))
+            elif spec['kind'] == 'plugin':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                plugin_package = spec['plugin'].split('/')[0]
+                if plugin_package not in packages:
+                    raise FrameworkError('E_LAUNCH_PACKAGE',
+                                         '%s needs plugin package %s'
+                                         % (cid, plugin_package))
+                classes = packages[plugin_package].get('plugin_classes')
+                if classes is not None and spec['plugin'] not in classes:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s not in plugin_classes'
+                                         % (cid, spec['plugin']))
+            elif spec['kind'] == 'nodelet_group':
+                executables = entry.get('executables')
+                if executables is not None and 'nodelet' not in executables:
+                    raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/nodelet not in index' % (cid, package))
+                for plugin in spec['plugins']:
+                    plugin_package = plugin['type'].split('/')[0]
+                    if plugin_package not in packages:
+                        raise FrameworkError('E_LAUNCH_PACKAGE',
+                                             '%s needs plugin package %s'
+                                             % (cid, plugin_package))
+                    classes = packages[plugin_package].get('plugin_classes')
+                    if classes is not None and plugin['type'] not in classes:
+                        raise FrameworkError('E_LAUNCH_TYPE',
+                                             '%s: %s not in plugin_classes'
+                                             % (cid, plugin['type']))
+            else:
+                executables = entry.get('executables')
+                if executables is not None and spec['type'] not in executables:
+>                   raise FrameworkError('E_LAUNCH_TYPE',
+                                         '%s: %s/%s not in index'
+                                         % (cid, package, spec['type']))
+E                   nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+navigation/platform/nav_platform/src/nav_platform/assembly/launch.py:87: FrameworkError
+=========================== short test summary info ============================
+FAILED navigation/platform/nav_platform/framework/tests/test_framework.py::FrameworkTests::test_cli_check_and_plan
+FAILED navigation/platform/nav_platform/framework/tests/test_framework.py::FrameworkTests::test_gazebo_runtime_is_owned_by_simulation_package
+FAILED navigation/platform/nav_platform/framework/tests/test_framework.py::FrameworkTests::test_launch_specs_and_index_counts
+FAILED navigation/platform/nav_platform/framework/tests/test_framework.py::FrameworkTests::test_nodelet_group_launch_spec_and_render
+FAILED navigation/platform/nav_platform/framework/tests/test_framework.py::FrameworkTests::test_package_index_covers_all_manifests
+FAILED navigation/platform/nav_platform/framework/tests/test_framework.py::FrameworkTests::test_package_index_rejects_unknowns
+FAILED navigation/platform/nav_platform/framework/tests/test_framework.py::FrameworkTests::test_plugin_launch_spec_and_render
+7 failed, 47 passed in 1.95s

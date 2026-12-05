@@ -26,7 +26,7 @@
 | [localization_pose.md](localization_pose.md) | 定位位姿面、`v9.localization_status/1`、T1/T2/T3 与外参单一来源、失效语义、与 Safety 健康通道接线 | R2-03 落册；真机标定与支撑关联容差按 R3 责任包 |
 | [type_and_compatibility.md](type_and_compatibility.md) | TypeRegistry、type_id/schema hash、ROS MD5 映射、旧 wire 单向适配与退出条件 | R1-02 必需 |
 
-地图基础契约沿用：`SupportMap`、`SupportSurface`、`SurfaceEdge`、`MapDelta`、`MapOp`（v8_msgs）；`map_id/map_version` 保持原义，视图身份见 [type_and_compatibility.md](type_and_compatibility.md) 与 03 号设计。
+地图基础契约沿用：`SupportMap`、`SupportSurface`、`SurfaceEdge`、`MapDelta`、`MapOp`（nav_msgs_ext）；`map_id/map_version` 保持原义，视图身份见 [type_and_compatibility.md](type_and_compatibility.md) 与 03 号设计。
 
 ## 3. 共同身份（摘要）
 

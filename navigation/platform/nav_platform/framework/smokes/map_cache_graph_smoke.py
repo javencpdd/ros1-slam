@@ -77,7 +77,7 @@ def main():
         time.sleep(3)
         import rospy
         from std_srvs.srv import Trigger
-        from v8_msgs.msg import MapDelta, SupportMap
+        from nav_msgs_ext.msg import MapDelta, SupportMap
         rospy.init_node('r1016_smoke', anonymous=True, disable_signals=True)
         assembly = runtime.Assembly(plan, catalog, ready_timeout=20)
         assembly.start()

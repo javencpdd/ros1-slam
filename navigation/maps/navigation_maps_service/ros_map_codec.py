@@ -1,5 +1,5 @@
-"""Conversions between map_delta/v1 JSON and v8_msgs ROS messages."""
-import v8_msgs.msg as msgs
+"""Conversions between map_delta/v1 JSON and nav_msgs_ext ROS messages."""
+import nav_msgs_ext.msg as msgs
 
 
 def surface_msg(value):

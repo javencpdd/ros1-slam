@@ -13,7 +13,7 @@ import ros_map_codec  # noqa: E402
 def main():
     import rospy
     from std_msgs.msg import String
-    from v8_msgs.msg import MapDelta
+    from nav_msgs_ext.msg import MapDelta
 
     rospy.init_node('v8_map_merge')
     topic_a = rospy.get_param('~delta_a', '/v8/delta_a')

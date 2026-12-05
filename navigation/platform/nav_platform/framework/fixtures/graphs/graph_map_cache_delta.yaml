@@ -20,6 +20,6 @@ instances:
       delta_topic: /v8/cache/delta
       json_topic: /map_delta
 external:
-  - {to: cache.base_map, type: v8_msgs/SupportMap, source: operator}
+  - {to: cache.base_map, type: nav_msgs_ext/SupportMap, source: operator}
 edges:
   - {from: cache.delta, to: relay.delta}

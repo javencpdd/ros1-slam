@@ -100,7 +100,7 @@ def main():
         from nav_msgs.msg import Path as RosPath
         from std_msgs.msg import Bool, String
         from std_srvs.srv import Trigger
-        from v8_msgs.msg import SupportMap
+        from nav_msgs_ext.msg import SupportMap
         rospy.init_node('r1097_assembly_smoke', anonymous=True, disable_signals=True)
         assembly = runtime.Assembly(plan, catalog, ready_timeout=30.0, run_timeout=120.0)
         assembly.start()

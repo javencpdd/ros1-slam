@@ -14,7 +14,7 @@ def main():
     import rospy
     from std_msgs.msg import String, UInt32
     from std_srvs.srv import Trigger, TriggerResponse
-    from v8_msgs.msg import MapDelta, SupportMap
+    from nav_msgs_ext.msg import MapDelta, SupportMap
 
     rospy.init_node('v8_map_cache')
     map_id = rospy.get_param('~map_id')

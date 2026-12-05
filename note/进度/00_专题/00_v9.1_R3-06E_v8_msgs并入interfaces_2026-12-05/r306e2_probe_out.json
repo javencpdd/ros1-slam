@@ -1,0 +1,296 @@
+{
+ "support": [
+  {
+   "type": "nav_msgs_ext/SupportMap",
+   "md5": "5850c995a0f440c1c8c89ef89142f2e3",
+   "seq": 1,
+   "schema": "v8.support_map.v1",
+   "map_version": 4,
+   "width": 4,
+   "surface_ids": [
+    "s1"
+   ],
+   "z_reference": 0.6,
+   "edge_to": "s2"
+  }
+ ],
+ "delta": [
+  {
+   "type": "nav_msgs_ext/MapDelta",
+   "md5": "588bc2391d0cb7a03af347c4b9f2fc80",
+   "seq": 1,
+   "delta_id": "d1",
+   "base_version": 3,
+   "ops": [
+    "upsert_surface"
+   ],
+   "surface_id": "s1"
+  },
+  {
+   "type": "nav_msgs_ext/MapDelta",
+   "md5": "588bc2391d0cb7a03af347c4b9f2fc80",
+   "seq": 2,
+   "delta_id": "d2",
+   "base_version": 3,
+   "ops": [
+    "upsert_surface"
+   ],
+   "surface_id": "s1"
+  },
+  {
+   "type": "nav_msgs_ext/MapDelta",
+   "md5": "588bc2391d0cb7a03af347c4b9f2fc80",
+   "seq": 3,
+   "delta_id": "d3",
+   "base_version": 3,
+   "ops": [
+    "upsert_surface"
+   ],
+   "surface_id": "s1"
+  },
+  {
+   "type": "nav_msgs_ext/MapDelta",
+   "md5": "588bc2391d0cb7a03af347c4b9f2fc80",
+   "seq": 4,
+   "delta_id": "d4",
+   "base_version": 3,
+   "ops": [
+    "upsert_surface"
+   ],
+   "surface_id": "s1"
+  },
+  {
+   "type": "nav_msgs_ext/MapDelta",
+   "md5": "588bc2391d0cb7a03af347c4b9f2fc80",
+   "seq": 5,
+   "delta_id": "d5",
+   "base_version": 3,
+   "ops": [
+    "upsert_surface"
+   ],
+   "surface_id": "s1"
+  }
+ ],
+ "relay": [
+  {
+   "schema_version": 1,
+   "map_id": "map1",
+   "base_version": 3,
+   "delta_id": "d1",
+   "source": {
+    "uri": "probe://",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ops": [
+    {
+     "op": "upsert_surface",
+     "surface": {
+      "surface_id": "s1",
+      "z_reference": 0.6,
+      "thickness_m": 0.1,
+      "representation": "grid",
+      "data_uri": "file:///tmp/x",
+      "traversability": "supported",
+      "clearance_min_m": 0.05,
+      "footprint": {
+       "min_x": -1.0,
+       "min_y": -2.0,
+       "max_x": 1.0,
+       "max_y": 2.0
+      },
+      "edges": [
+       {
+        "to": "s2",
+        "kind": "step",
+        "max_slope_deg": 30.0,
+        "bidirectional": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schema_version": 1,
+   "map_id": "map1",
+   "base_version": 3,
+   "delta_id": "d2",
+   "source": {
+    "uri": "probe://",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ops": [
+    {
+     "op": "upsert_surface",
+     "surface": {
+      "surface_id": "s1",
+      "z_reference": 0.6,
+      "thickness_m": 0.1,
+      "representation": "grid",
+      "data_uri": "file:///tmp/x",
+      "traversability": "supported",
+      "clearance_min_m": 0.05,
+      "footprint": {
+       "min_x": -1.0,
+       "min_y": -2.0,
+       "max_x": 1.0,
+       "max_y": 2.0
+      },
+      "edges": [
+       {
+        "to": "s2",
+        "kind": "step",
+        "max_slope_deg": 30.0,
+        "bidirectional": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schema_version": 1,
+   "map_id": "map1",
+   "base_version": 3,
+   "delta_id": "d3",
+   "source": {
+    "uri": "probe://",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ops": [
+    {
+     "op": "upsert_surface",
+     "surface": {
+      "surface_id": "s1",
+      "z_reference": 0.6,
+      "thickness_m": 0.1,
+      "representation": "grid",
+      "data_uri": "file:///tmp/x",
+      "traversability": "supported",
+      "clearance_min_m": 0.05,
+      "footprint": {
+       "min_x": -1.0,
+       "min_y": -2.0,
+       "max_x": 1.0,
+       "max_y": 2.0
+      },
+      "edges": [
+       {
+        "to": "s2",
+        "kind": "step",
+        "max_slope_deg": 30.0,
+        "bidirectional": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schema_version": 1,
+   "map_id": "map1",
+   "base_version": 3,
+   "delta_id": "d4",
+   "source": {
+    "uri": "probe://",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ops": [
+    {
+     "op": "upsert_surface",
+     "surface": {
+      "surface_id": "s1",
+      "z_reference": 0.6,
+      "thickness_m": 0.1,
+      "representation": "grid",
+      "data_uri": "file:///tmp/x",
+      "traversability": "supported",
+      "clearance_min_m": 0.05,
+      "footprint": {
+       "min_x": -1.0,
+       "min_y": -2.0,
+       "max_x": 1.0,
+       "max_y": 2.0
+      },
+      "edges": [
+       {
+        "to": "s2",
+        "kind": "step",
+        "max_slope_deg": 30.0,
+        "bidirectional": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schema_version": 1,
+   "map_id": "map1",
+   "base_version": 3,
+   "delta_id": "d5",
+   "source": {
+    "uri": "probe://",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "ops": [
+    {
+     "op": "upsert_surface",
+     "surface": {
+      "surface_id": "s1",
+      "z_reference": 0.6,
+      "thickness_m": 0.1,
+      "representation": "grid",
+      "data_uri": "file:///tmp/x",
+      "traversability": "supported",
+      "clearance_min_m": 0.05,
+      "footprint": {
+       "min_x": -1.0,
+       "min_y": -2.0,
+       "max_x": 1.0,
+       "max_y": 2.0
+      },
+      "edges": [
+       {
+        "to": "s2",
+        "kind": "step",
+        "max_slope_deg": 30.0,
+        "bidirectional": true
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "types": {
+  "SupportMap": {
+   "type": "nav_msgs_ext/SupportMap",
+   "md5": "5850c995a0f440c1c8c89ef89142f2e3"
+  },
+  "MapDelta": {
+   "type": "nav_msgs_ext/MapDelta",
+   "md5": "588bc2391d0cb7a03af347c4b9f2fc80"
+  },
+  "SupportSurface": {
+   "type": "nav_msgs_ext/SupportSurface",
+   "md5": "6c65ad405d5a3598961a0caae74ce986"
+  },
+  "SurfaceEdge": {
+   "type": "nav_msgs_ext/SurfaceEdge",
+   "md5": "00f1c1f0a0ded0c8505b782f776b839a"
+  },
+  "MapOp": {
+   "type": "nav_msgs_ext/MapOp",
+   "md5": "5694f7c667f5f22a19ca5380976fc654"
+  }
+ },
+ "file": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8f402a6a87045816b9681418a1fc6b1e32dea400e3a6a80353db864e035ce456/install/lib/python3/dist-packages/nav_msgs_ext/__init__.py",
+ "connections": {
+  "support_map": 1,
+  "map_delta": 2
+ },
+ "map_bytes": 352,
+ "map_sha256": "18a2abeb018b6d9ace7ae3d08dfcff9cdbdced23555ce851d293757def75f0f8",
+ "PROBE_OK": true
+}

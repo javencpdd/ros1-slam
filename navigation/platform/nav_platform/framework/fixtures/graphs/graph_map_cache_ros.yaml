@@ -32,8 +32,8 @@ instances:
       delta_topic: /v8/merge/delta
       status_topic: /v8/merge/status
 external:
-  - {to: cache_a.base_map, type: v8_msgs/SupportMap, source: operator}
-  - {to: cache_b.base_map, type: v8_msgs/SupportMap, source: operator}
+  - {to: cache_a.base_map, type: nav_msgs_ext/SupportMap, source: operator}
+  - {to: cache_b.base_map, type: nav_msgs_ext/SupportMap, source: operator}
 edges:
   - {from: cache_a.delta, to: merge.delta_a}
   - {from: cache_b.delta, to: merge.delta_b}

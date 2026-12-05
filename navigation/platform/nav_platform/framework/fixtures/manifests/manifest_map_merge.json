@@ -27,19 +27,19 @@
   "inputs": [
    {
     "name": "delta_a",
-    "type": "v8_msgs/MapDelta",
+    "type": "nav_msgs_ext/MapDelta",
     "schema": "support_map_delta/v1"
    },
    {
     "name": "delta_b",
-    "type": "v8_msgs/MapDelta",
+    "type": "nav_msgs_ext/MapDelta",
     "schema": "support_map_delta/v1"
    }
   ],
   "outputs": [
    {
     "name": "delta",
-    "type": "v8_msgs/MapDelta",
+    "type": "nav_msgs_ext/MapDelta",
     "schema": "support_map_delta/v1",
     "topic": "/map_delta"
    }

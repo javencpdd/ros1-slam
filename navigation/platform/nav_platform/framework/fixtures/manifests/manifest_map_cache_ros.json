@@ -26,7 +26,7 @@
   "inputs": [
    {
     "name": "base_map",
-    "type": "v8_msgs/SupportMap",
+    "type": "nav_msgs_ext/SupportMap",
     "topic": "base_map"
    },
    {
@@ -39,7 +39,7 @@
   "outputs": [
    {
     "name": "delta",
-    "type": "v8_msgs/MapDelta",
+    "type": "nav_msgs_ext/MapDelta",
     "topic": "delta"
    }
   ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real ROS smoke: v8_msgs MapDelta through map_cache_node and map_merge_node."""
+"""Real ROS smoke: nav_msgs_ext MapDelta through map_cache_node and map_merge_node."""
 import json
 import os
 import signal
@@ -58,7 +58,7 @@ def main():
     import rospy
     from std_msgs.msg import String, UInt32
     from std_srvs.srv import Trigger
-    from v8_msgs.msg import MapDelta
+    from nav_msgs_ext.msg import MapDelta
     master = start(['roscore', '-p', str(PORT)], '/tmp/r1014_master.log')
     cache = merge = None
     result = {'ros_master': PORT}

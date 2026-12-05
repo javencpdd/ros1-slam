@@ -1,0 +1,46 @@
+== v8_msgs outside history (exclude .git/workspaces/note/.ai/.workbuddy/.ros/__pycache__/archive/subprojects):
+./navigation/interfaces/README.md:5:> catkin 消息载体 `nav_msgs_ext`（R3-06E 自 `ws/src/90_platform/v8_msgs` 迁入并按正式名接入）与本纯 Python 契约包共存；消息仅由 catkin 构建，不改变 stdlib 自检路径。
+./ws/README.md:22:| `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `nav_bt` 编排与 `v8_ndt_odom` 接口；旧 `v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces` 并按正式名 `nav_msgs_ext` 接入；算法实现不在本层 |
+./ws/README.md:70:| `nav_msgs_ext` | [消息定义与构建入口](../navigation/interfaces/)（R3-06E 自 `v8_msgs` 迁入 interfaces 并更名） |
+./data/maps/real_lite3_20261103/env_inventory.txt:52:v8_msgs
+./data/maps/real_lite3_20261103/env_inventory.txt:499:v8_msgs
+== nav_msgs_ext presence:
+./docs/contracts/README.md
+./navigation/algorithms/planning/global/spatial/support/package.xml
+./navigation/algorithms/planning/local/spatial/local_native/package.xml
+./navigation/algorithms/tracking/lite3_tracking/package.xml
+./navigation/interfaces/CMakeLists.txt
+./navigation/interfaces/navigation_interfaces/type_registry.json
+./navigation/interfaces/package.xml
+./navigation/interfaces/README.md
+./navigation/maps/navigation_maps_service/map_cache_node.py
+./navigation/maps/navigation_maps_service/map_cache.py
+./navigation/maps/navigation_maps_service/map_delta_relay.py
+./navigation/maps/navigation_maps_service/map_merge_node.py
+./navigation/maps/navigation_maps_service/package.xml
+./navigation/maps/navigation_maps_service/README.md
+./navigation/maps/navigation_maps_service/ros_map_codec.py
+./navigation/maps/navigation_maps_service/tests/map_cache_smoke.py
+./navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_real_stairs.yaml
+./navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_real.yaml
+./navigation/platform/nav_platform/framework/fixtures/graphs/graph_map_cache_delta.yaml
+./navigation/platform/nav_platform/framework/fixtures/graphs/graph_map_cache_ros.yaml
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_global3d.json
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_local3d.json
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_map3d.json
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_map3d_v2.json
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_map_cache.json
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_map_cache_ros.json
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_map_delta_relay.json
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_map_merge.json
+./navigation/platform/nav_platform/framework/fixtures/manifests/manifest_map_merge_ros.json
+./navigation/platform/nav_platform/framework/fixtures/package_index.json
+./navigation/platform/nav_platform/framework/README.md
+./navigation/platform/nav_platform/framework/smokes/graph_3d_assembly_smoke.py
+./navigation/platform/nav_platform/framework/smokes/graph_3d_real_smoke.py
+./navigation/platform/nav_platform/framework/smokes/map_cache_graph_smoke.py
+./navigation/platform/nav_platform/framework/tests/test_preflight.py
+./navigation/platform/nav_platform/package.xml
+./tooling/build/profiles.json
+./ws/README.md
+./ws/src/80_algorithm/v8_algorithm/package.xml

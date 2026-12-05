@@ -47,7 +47,7 @@ def main():
     from nav_msgs.msg import Path
     from std_msgs.msg import Bool, String
     from std_srvs.srv import Trigger
-    from v8_msgs.msg import SupportMap
+    from nav_msgs_ext.msg import SupportMap
     catalog = config.load_components(FRAMEWORK / 'fixtures' / 'manifests')
     graph = config.load_graph(FRAMEWORK / 'fixtures' / 'graphs' / 'graph_3d_real.yaml')
     report = graph_mod.check(graph, catalog)

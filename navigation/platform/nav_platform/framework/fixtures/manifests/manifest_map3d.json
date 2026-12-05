@@ -32,7 +32,7 @@
    },
    {
     "name": "delta",
-    "type": "v8_msgs/MapDelta",
+    "type": "nav_msgs_ext/MapDelta",
     "schema": "support_map_delta/v1",
     "topic": "/map_delta"
    }
@@ -40,7 +40,7 @@
   "outputs": [
    {
     "name": "map",
-    "type": "v8_msgs/SupportMap",
+    "type": "nav_msgs_ext/SupportMap",
     "schema": "support_map/v1",
     "topic": "/v8_support_map"
    }

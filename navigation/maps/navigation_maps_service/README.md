@@ -14,13 +14,13 @@
 | [map_cache.py](map_cache.py) | 按 surface_id 聚合操作、生成/合并 map_delta；ack 推进 base |
 | [map_bundle.py](map_bundle.py) / [map_router.py](map_router.py) | 带校验的地图交付包与多图路由 |
 | [occupancy_adapter.py](occupancy_adapter.py) / [open_data_import.py](open_data_import.py) | PGM/占据栅格适配与公开地图、world、数据集导入/来源校验 |
-| [ros_map_codec.py](ros_map_codec.py) | `v8_msgs` 与 JSON 快照/delta 的编解码 |
+| [ros_map_codec.py](ros_map_codec.py) | `nav_msgs_ext` 与 JSON 快照/delta 的编解码 |
 
 ## ROS 入口（catkin_install_python，顶层可执行）
 
 - `map_node.py`：Trigger 查询；参数 `~map_json`、可选 `~evidence_json`、`~query_points`。每次重新读取并返回 map_id/version/digest 与各点全部层、支撑、净空和观测状态。
 - `delta_map_node.py`：订阅 JSON `map_delta/v1`，发布版本化 `/v8_support_map`、`/v8_map_status`，`~query` 返回快照；`~state_path` 用于重启恢复。
-- `map_cache_node.py`、`map_merge_node.py`、`map_delta_relay.py`：typed `v8_msgs` 的 cache/merge/relay。
+- `map_cache_node.py`、`map_merge_node.py`、`map_delta_relay.py`：typed `nav_msgs_ext` 的 cache/merge/relay。
 - `multi_map_node.py`：多图适配节点。
 
 ## 契约要点

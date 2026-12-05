@@ -1,9 +1,9 @@
 """Map cache and merge core over map_delta/v1.
 
-No ROS import and no v8_msgs dependency: caches buffer surface operations for a
+No ROS import and no nav_msgs_ext dependency: caches buffer surface operations for a
 known base version, and the merger combines deltas from several caches before
 the MapService applies one atomic delta. The ROS message layer remains a test
-double until v8_msgs exists.
+double until nav_msgs_ext exists.
 """
 import copy
 import hashlib

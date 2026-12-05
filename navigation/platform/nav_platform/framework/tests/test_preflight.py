@@ -107,7 +107,7 @@ class PreflightTests(unittest.TestCase):
 
     def test_map_schema_must_match_component_dimensions(self):
         component = {'roles': ['local_planner'], 'launch': {'kind': 'node'},
-                     'inputs': [{'name': 'map', 'type': 'v8_msgs/SupportMap',
+                     'inputs': [{'name': 'map', 'type': 'nav_msgs_ext/SupportMap',
                                  'schema': 'support_map/v1', 'direction': 'input',
                                  'required': True}],
                      'outputs': [], 'dimensions': 2}
@@ -115,7 +115,7 @@ class PreflightTests(unittest.TestCase):
         graph = {'name': 'x', 'path': 'x',
                  'instances': {'l': {'id': 'l', 'component': 'bad', 'params': {},
                                      'namespace': None}},
-                 'edges': [], 'external': [{'to': 'l.map', 'type': 'v8_msgs/SupportMap',
+                 'edges': [], 'external': [{'to': 'l.map', 'type': 'nav_msgs_ext/SupportMap',
                                             'source': 'operator'}]}
         with self.assertRaises(config.FrameworkError) as caught:
             graph_mod.check(graph, catalog)
