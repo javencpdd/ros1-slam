@@ -1,0 +1,26 @@
+[entrypoint] 警告：/opt/ros1-slam/ws/devel/setup.bash 不存在 —— 尚未编译。
+[entrypoint]       进入容器后执行：bash /opt/ros1-slam/docker/build.sh
+[entrypoint] ROS_DISTRO=noetic  MASTER=http://127.0.0.1:11311  IP=93ba0892b76c
+ENV_PYTHONPATH_stripped_len=190
+ENV_ROS_PACKAGE_PATH_stripped_len=150
+ENV_CMAKE_PREFIX_PATH_stripped_len=138
+NAV_SRC_ENTRIES=0
+WS_SRC_EXISTS=NO
+NOSRC_MODULE map_service /opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/python3/dist-packages/map_service.py INSIDE_GEN=True
+NOSRC_MODULE map_bundle /opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/python3/dist-packages/map_bundle.py INSIDE_GEN=True
+NOSRC_MODULE map_cache /opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/python3/dist-packages/map_cache.py INSIDE_GEN=True
+NOSRC_MODULE map_router /opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/python3/dist-packages/map_router.py INSIDE_GEN=True
+NOSRC_MODULE navigation_geometry /opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/python3/dist-packages/navigation_geometry/__init__.py INSIDE_GEN=True
+NOSRC_MODULE support_map /opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/python3/dist-packages/support_map.py INSIDE_GEN=True
+NOSRC_MODULE elevation /opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/python3/dist-packages/elevation.py INSIDE_GEN=True
+NOSRC_MODULE semantic_map /opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/python3/dist-packages/semantic_map.py INSIDE_GEN=True
+MODULE_RC=0
+ROSPACK_OLD_ABSENT_OK
+ROSPACK_MAP_SKIP=target_not_in_roots
+INSTALL_TREE_OLD_HITS=0
+IDENTITY_HAS_OLD=False
+SHIM_REGISTERED=False SHIM_POLL=1
+SHIM_OUTPUT=Traceback (most recent call last): |   File "/opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/lib/lite3_global_planning/run_topic_node.py", line 18, in <module> |     _V8 = rospkg.RosPack().get_path('v8_algorithm') |   File "/usr/lib/python3/dist-packages/rospkg/rospack.py", line 207, in get_path |     raise ResourceNotFound(name, ros_paths=self._ros_paths) | rospkg.common.ResourceNotFound: v8_algorithm | ROS path [0]=/opt/ros/noetic/share/ros | ROS path [1]=/opt/ros1-slam/workspaces/navigation/lite3/x86_64/4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24/install/share | ROS path [2]=/opt/ros/noetic/share | 
+SHIM_PROBE_RC=1
+PROBE_FAIL_COUNT=1
+PROBE_DONE

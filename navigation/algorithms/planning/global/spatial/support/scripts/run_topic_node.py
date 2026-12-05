@@ -15,11 +15,8 @@ import rospkg
 # ★不能把兄弟包目录一起上：lite3_local_planning 也有 ros_node.py，谁先上就 import 谁。
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _PKG = rospkg.RosPack().get_path('lite3_global_planning')
-_V8 = rospkg.RosPack().get_path('v8_algorithm')
 _SHARE_SUFFIX = os.sep + 'share' + os.sep
 _PREFIX = os.path.dirname(os.path.dirname(_PKG)) if _PKG.endswith(_SHARE_SUFFIX + 'lite3_global_planning') else None
-if _PREFIX is None and _V8.endswith(_SHARE_SUFFIX + 'v8_algorithm'):
-    _PREFIX = os.path.dirname(os.path.dirname(_V8))
 _CANDS = [os.path.dirname(_PKG), _PKG, _HERE]
 if _PREFIX:
     _CANDS += [os.path.join(_PREFIX, 'lib'),

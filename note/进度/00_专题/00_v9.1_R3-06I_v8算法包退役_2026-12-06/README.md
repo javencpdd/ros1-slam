@@ -55,6 +55,9 @@
 
 > `r306i_framework_tests.log`（31 项 2F/5E）为 `test_framework.py` 单文件子集；
 > 与基线可比口径以全量 `r306i_framework_tests_full.log` 为准。
+> 250 项口径的调用式：`cd navigation/platform/nav_platform && python3 -B -m unittest discover -s framework/tests -t .`；
+> 另以正式包路径（`PYTHONPATH=nav_platform/src:navigation/interfaces`）复跑为
+> 333 项 3F/13E/1S，HEAD 与基线两层口径失败集均逐条相同。
 
 ## 5. 双代际构建（生成代）
 
@@ -67,6 +70,8 @@
   首次因误加 `--jobs` 被 build.sh 拒绝，改 `JOBS=8` 重跑；该次又因 600s 任务
   上限在 `make install` 中被截断，随后以同 build_key 增量续跑至 rc=0，日志内
   有 RESUME 标记）。
+  `r306i_build_both.log` 末尾的 `BUILD_RC=1` 是外层聚合值（因同日志前段记录的
+  x86 首试 `--jobs` 被拒 rc=2），lite3 自身的终态为 `LITE3_BUILD_RC=0`。
 - 构建元数据：`r306i_gen_meta_lite3.txt`、`r306i_gen_meta_x86_sim.txt`
   （keys、ready sha256、identity 摘录）。
 
@@ -102,8 +107,9 @@
   属冻结判据面，待 L2/后续切片。
 - `test_a5_cross_layer_runtime`、`test_a5_v8x1_stop_smoke`：本地 callee
   （local_native/navigation_interfaces）缺路径，属 R3-02 遗留消费者债。
-- 旧路径残余 26 处（regression/verify 脚本指向已迁 `local_planner`），同属
-  R3-02 遗留；本卡只清理本次移动会新增的 calibration 引用（3 个文件）。
+- 旧路径残余 25 处（`r306i_old_path_grep.txt` 26 行含 1 行表头；regression/verify
+  脚本指向已迁 `local_planner`），同属 R3-02 遗留；本卡只清理本次移动会新增的
+  calibration 引用（3 个文件）。
 - `r306i_regression_debt_baseline.log` / `r306i_regression_debt_head.log`：
   修复 trajectory_validation 路径后，test_regression 失败点由缺模块前移为
   `E_COMP_UNKNOWN_ID`（未更糟）。
@@ -111,9 +117,57 @@
 ## 8. 作用域与授权
 
 - 任务卡作用域＋已登记扩围：三处 package.xml 悬空依赖删除、四份现状文档
-  指针纠正、本次移动引入的旧 calibration 插入清理。
+  指针纠正、本次移动引入的旧 calibration 插入清理；轮次 2 追加（承 L1 B1/D5）：
+  `run_topic_node.py` 删已过时 `_V8` 兜底、`run_local_ros_node.py` 删已死
+  `v8_algorithm` try/except 块、`package_index.json` 删空条目 `v8_algorithm`。
 - 未改冻结判据值与组件表；未改机器人外参；未引入 ROS2。
 
 ## 9. 索引
 
 - 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`。
+
+## 10. 轮次 2：B1 修复后重建与安装态复验
+
+首轮独立 L1（报告 `L1_独立复核报告_f4ede530.md`，本报告保持未跟踪）判定 FAIL，
+唯一阻断 B1：删包后 3D 主链全局规划入口 `run_topic_node.py` 两代新安装态
+`ResourceNotFound: v8_algorithm`（L18 无守卫）。修复与复验如下（承接任务卡
+2026-12-06 02:52 扩围登记）：
+
+- 修复面（3 件）：
+  - `planning/global/spatial/support/scripts/run_topic_node.py`：删除 `_V8`
+    查询与失效兜底；安装态 `_PREFIX` 由本包自身 `share/lite3_global_planning`
+    解析，源码树走 `_CANDS` 兜底。
+  - `planning/local/spatial/local_native/scripts/run_local_ros_node.py`：删除
+    已死的 `v8_algorithm` try/except 块（包退役后永不命中）。
+  - `framework/fixtures/package_index.json`：删除空条目 `v8_algorithm`
+    （L1 D5 陈旧元数据；全量套件失败集不变）。
+- 修复后重建（同一环境口径 `environment_sha256=3ea6015f…`、`builder_sha256=b2f42a4b…`、
+  `profiles_sha256=dc5621b5…`；两目标均一遍 rc=0，无 RESUME）：
+  - lite3：build_key `59e8613b613ae391f4a971583a913abc98a385096deda6d0c87d4b2994bc8c27`，
+    identity sha256 `e1a4259e…`，ready sha256 `5fc968ee…`，roots 21/packages 30。
+  - x86_sim：build_key `c31f44c3bb7ecada56a772ecad3f375dd1dc3177d63d970d79ad9591174567ac`，
+    identity sha256 `0f2b299f…`，ready sha256 `254ae4e0…`，roots 31/packages 43。
+  - 日志：`r306i2_build_lite3.log`（`LITE3_BUILD_RC=0`）、
+    `r306i2_build_x86_sim.log`（`X86_SIM_BUILD_RC=0`）；元数据
+    `r306i2_gen_meta_{lite3,x86_sim}.txt`。
+- 无源码探针（口径同 §6，另增入口烟测）：
+  - 新增 `probe_shim.py`：roscore + `rosrun lite3_global_planning
+    run_topic_node.py`，断言节点 `/v8_support_planner_topic` 注册且
+    `rosnode info` 发布面含 `/global_path`、`/global_path/status`。
+  - lite3（`r306i2_probe_lite3.log`）：8 模块 `INSIDE_GEN=True`、
+    `ROSPACK_OLD_ABSENT_OK`、树 0 命中、identity 无旧包、
+    `SHIM_ALIVE_OK node=/v8_support_planner_topic pubs_ok=True`、
+    `PROBE_FAIL_COUNT=0`。
+  - x86_sim（`r306i2_probe_x86_sim.log`）：同上全部 PASS；
+    `SHIM_PROBE_RC=0`；另 `map_cache_node.py` 实跑 `/v8/cache/status`
+    读数正常（`map_id=r306i_probe`）、`PROBE_FAIL_COUNT=0`。
+  - 对照（`r306i2_probe_lite3_prefix_contrast.log`）：同一探针跑首轮代际
+    `4e99d770…` 复现 `ResourceNotFound: v8_algorithm`（L18，rc=1）——证明
+    修复前后差异确由本修复引入。
+- Host 复验：`cd navigation/platform/nav_platform && python3 -B -m unittest
+  discover -s framework/tests -t .` 仍为 250 项 1F/14E/1S，与基线失败集相同；
+  两脚本 `py_compile` OK；`package_index.json` 解析 OK；`git grep` 全仓已无
+  `get_path('v8_algorithm')` 调用。
+- 本轮新增证据文件：`r306i2_build_{lite3,x86_sim}.log`、
+  `r306i2_gen_meta_{lite3,x86_sim}.txt`、
+  `r306i2_probe_{lite3,x86_sim}.log`、`r306i2_probe_lite3_prefix_contrast.log`。

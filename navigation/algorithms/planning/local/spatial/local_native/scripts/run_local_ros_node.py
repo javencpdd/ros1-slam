@@ -50,14 +50,6 @@ if _SUPPORT:
         for _sub in ('', 'lite3_global_planning'):
             _append(os.path.join(_base, _sub))
 
-try:
-    _V8 = _PACKAGES.get_path('v8_algorithm')
-    _V8_PREFIX = os.path.dirname(os.path.dirname(_V8)) if _V8.endswith(os.sep + 'share' + os.sep + 'v8_algorithm') else None
-    if _V8_PREFIX:
-        _append(os.path.join(_V8_PREFIX, 'lib', 'python3', 'dist-packages'))
-except Exception:
-    pass
-
 for _p in (os.path.dirname(_HERE), _HERE):
     _cursor = _p
     while _cursor != os.path.dirname(_cursor):
