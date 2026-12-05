@@ -1343,6 +1343,10 @@ def main():
             return
         stamp = rospy.Time.now()
         path_pub.publish(to_path(path_points, stamp))
+        reference = state.waypoint_reference(state.reference_frame, now)
+        if reference is not None:
+            waypoint_stream_pub.publish(
+                String(data=json.dumps(reference, ensure_ascii=False)))
         publish_task(pose['value'], pt, now=now, payload=task)
         gait_path_pub.publish(to_path(gait_points, stamp))
 

@@ -164,6 +164,7 @@ SUITES: Tuple[Suite, ...] = (
                  'test_cmd3d_arbiter', 'test_ros_node_policy',
                  'test_planner_worker', 'test_path_goal_tick_advance'),
           ('navigation/interfaces',
+           'navigation/algorithms/planning/local/spatial/local_native',
            'navigation/algorithms/tracking/lite3_tracking/tests',
            'ws/src/80_algorithm/v8_algorithm/local_planner/tests'),
           expected_rc=1, known_red=True,
