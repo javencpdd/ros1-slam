@@ -1,0 +1,62 @@
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_bt.sh
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p3.sh
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4.sh
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_body_frame_probe.sh
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_boxface_probe.sh
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_cloud_map_probe.sh
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_geom_probe.sh
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_layer_probe.sh
+ M navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_prepost_probe.sh
+ M navigation/platform/nav_platform/configs/lite3/MIGRATION_READINESS.md
+ M navigation/platform/nav_platform/configs/lite3/README.md
+ M navigation/platform/nav_platform/configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template
+ M navigation/platform/nav_platform/framework/fixtures/manifests/manifest_mux.json
+ M navigation/platform/nav_platform/framework/fixtures/manifests/manifest_mux_dual.json
+ M navigation/platform/nav_platform/framework/fixtures/manifests/manifest_nav2d_mux.json
+ M navigation/platform/nav_platform/framework/fixtures/manifests/manifest_safety_mux_lite3.json
+ M navigation/platform/nav_platform/framework/fixtures/package_index.json
+ M navigation/platform/nav_platform/framework/smokes/command_hold_smoke.py
+ M navigation/platform/nav_platform/framework/tests/test_framework.py
+ M navigation/platform/nav_platform/framework/tests/test_runtime.py
+ M navigation/platform/nav_platform/registry/data/manifests/manifest_local_planner_scan_planner.json
+ M navigation/platform/nav_platform/registry/data/manifests/manifest_safety_arbiter_lite3.json
+ M navigation/platform/nav_platform/registry/data/provenance_core.json
+ M navigation/platform/nav_platform/regression/runtime_lab.py
+ M scripts/gen_shell_pkgs.sh
+ M scripts/preflight_navigation.sh
+ M scripts/verify/pyst_face.txt
+ M scripts/verify/syn_face.txt
+ M scripts/verify/v3_isolation.sh
+ M subprojects/console/console/stacks.json
+ M tooling/build/profiles.json
+D  ws/src/60_safety/lite3_safety/CMakeLists.txt
+D  ws/src/60_safety/lite3_safety/package.xml
+ M ws/src/70_bringup/lite3_bringup/launch/mode_localize.launch
+ M ws/src/70_bringup/lite3_bringup/launch/mode_mapping.launch
+ M ws/src/70_bringup/lite3_bringup/launch/mode_nav_sim.launch
+ M ws/src/70_bringup/lite3_bringup/launch/mode_nav_stub.launch
+ M ws/src/70_bringup/lite3_bringup/launch/mode_navigation.launch
+ M ws/src/70_bringup/lite3_bringup/launch/mode_sim_teb.launch
+ M ws/src/70_bringup/lite3_bringup/launch/scan_nav_real.launch
+ M ws/src/70_bringup/lite3_bringup/launch/scan_nav_sim.launch
+D  ws/src/90_supervisor/lite3_supervisor/CMakeLists.txt
+D  ws/src/90_supervisor/lite3_supervisor/package.xml
+ M ws/src/navigation/safety/CMakeLists.txt
+ M ws/src/navigation/safety/README.md
+RM ws/src/60_safety/lite3_safety/README.md -> ws/src/navigation/safety/README_MUX.md
+RM ws/src/90_supervisor/lite3_supervisor/README.md -> ws/src/navigation/safety/README_SUPERVISOR.md
+R  ws/src/60_safety/lite3_safety/config/cmd_vel_mux.yaml -> ws/src/navigation/safety/config/cmd_vel_mux.yaml
+R  ws/src/60_safety/lite3_safety/config/cmd_vel_mux_demo.yaml -> ws/src/navigation/safety/config/cmd_vel_mux_demo.yaml
+RM ws/src/90_supervisor/lite3_supervisor/config/health_watch.yaml -> ws/src/navigation/safety/config/health_watch.yaml
+RM ws/src/60_safety/lite3_safety/launch/60_safety.launch -> ws/src/navigation/safety/launch/60_safety.launch
+RM ws/src/90_supervisor/lite3_supervisor/launch/90_supervisor.launch -> ws/src/navigation/safety/launch/90_supervisor.launch
+RM ws/src/60_safety/lite3_safety/launch/console_demo_mux.launch -> ws/src/navigation/safety/launch/console_demo_mux.launch
+ M ws/src/navigation/safety/launch/safety_core_sim.launch
+ M ws/src/navigation/safety/package.xml
+RM ws/src/90_supervisor/lite3_supervisor/scripts/health_monitor.py -> ws/src/navigation/safety/scripts/health_monitor.py
+RM ws/src/60_safety/lite3_safety/scripts/safe_cmd_vel_mux.py -> ws/src/navigation/safety/scripts/safe_cmd_vel_mux.py
+R  ws/src/60_safety/lite3_safety/scripts/velocity_limit.py -> ws/src/navigation/safety/scripts/velocity_limit.py
+RM ws/src/60_safety/lite3_safety/test_velocity_limit.py -> ws/src/navigation/safety/tests/test_velocity_limit.py
+RM ws/src/60_safety/lite3_safety/verify/v_mux_sources.sh -> ws/src/navigation/safety/verify/v_mux_sources.sh
+ M ws/src/navigation/verification/verification/catalog.py
+?? note/进度/00_专题/00_v9.1_R3-06C_safety适配层并入_2026-12-05/

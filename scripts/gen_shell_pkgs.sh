@@ -7,9 +7,8 @@ declare -A PKGS=(
   [30_perception/lite3_perception]="M3"
   [40_navigation/lite3_navigation]="M4"
   [50_task/lite3_task]="M5"
-  [60_safety/lite3_safety]="M6"
+  [navigation/safety]="M6"
   [70_bringup/lite3_bringup]="TOP"
-  [90_supervisor/lite3_supervisor]="SUP"
 )
 for rel in "${!PKGS[@]}"; do
   name=$(basename "$rel"); d="$ROOT/$rel"

@@ -1,0 +1,10 @@
+# R3-06C stale-name grep (code surface: ws/src scripts navigation/platform subprojects tooling, excl note/.ai)
+# [A] path refs ws/src/60_safety|90_supervisor|lite3_safety/|lite3_supervisor/
+count_A=0
+# [B] package-name lite3_safety
+count_B=0
+# [C] lite3_supervisor (allowed: node name only)
+ws/src/navigation/safety/scripts/health_monitor.py:80:    rospy.init_node('lite3_supervisor')
+ws/src/navigation/safety/launch/90_supervisor.launch:9:  <node pkg="navigation_safety" type="health_monitor.py" name="lite3_supervisor" output="screen">
+ws/src/navigation/safety/README_SUPERVISOR.md:1:# navigation_safety · 心跳监管与 hold（R3-06C 并入，节点名保留 lite3_supervisor）
+count_C=3

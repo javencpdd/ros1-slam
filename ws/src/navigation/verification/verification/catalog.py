@@ -199,7 +199,7 @@ SUITES: Tuple[Suite, ...] = (
           ()),
     # safety
     Suite('safety.velocity_limit', 'safety',
-          'ws/src/60_safety/lite3_safety',
+          'ws/src/navigation/safety',
           _PY + ('test_velocity_limit',),
           ()),
     Suite('safety.pose_safety', 'safety',

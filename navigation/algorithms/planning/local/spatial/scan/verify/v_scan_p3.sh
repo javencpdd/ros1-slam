@@ -99,7 +99,7 @@ wait_topic /Odometry 360 || { echo "P3 判据③ 结论 = INVALID|/Odometry 未�
 note "本段只等 /Odometry；/LIO/odom_vehicle 归 [5] 段（relay 在 70_scan 里）"
 
 say "== [4] 60_safety（mux 上链，/cmd_vel 唯一写者）=="
-roslaunch lite3_safety 60_safety.launch > "$RUN/mux.log" 2>&1 &
+roslaunch navigation_safety 60_safety.launch > "$RUN/mux.log" 2>&1 &
 PIDS+=($!)
 MUX_PID=$(pgrep -f 'safe_cmd_vel_mux' | head -1)
 note "mux 起链自证：rosnode 在位=$(rosnode list 2>/dev/null | grep -c '/safe_cmd_vel_mux')（须 1）pgrep 命中=${MUX_PID:-空}"

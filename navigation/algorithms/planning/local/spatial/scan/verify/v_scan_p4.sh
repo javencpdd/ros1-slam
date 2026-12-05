@@ -103,7 +103,7 @@ PIDS+=($!)
 wait_topic /Odometry 360 || { echo "P4 重规划结论 = INVALID|/Odometry 未就绪"; exit 9; }
 
 say "== [4] 60_safety（mux 上链）=="
-roslaunch lite3_safety 60_safety.launch > "$RUN/mux.log" 2>&1 &
+roslaunch navigation_safety 60_safety.launch > "$RUN/mux.log" 2>&1 &
 PIDS+=($!)
 wait_topic /cmd_vel 240 || { echo "P4 重规划结论 = INVALID|/cmd_vel 未就绪（mux 未起）"; exit 9; }
 note "C-1 面：/cmd_vel Publishers＝$(timeout 8 rostopic info /cmd_vel 2>/dev/null | sed -n '/Publishers:/,/Subscribers:/p' | grep -oE '^ \* /[^ ]*' | tr '\n' ' ')"

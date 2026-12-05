@@ -1,0 +1,9 @@
+# old package names in install tree (expect 0)
+0
+# launch pkg refs
+<node pkg="navigation_safety" type="safe_cmd_vel_mux.py" name="safe_cmd_vel_mux" output="screen">
+<node pkg="rostopic" type="rostopic" name="liveness_m6" args="pub -r 1 /lite3/liveness/m6_safety std_msgs/Empty"/>
+<node pkg="navigation_safety" type="health_monitor.py" name="lite3_supervisor" output="screen">
+<node pkg="navigation_safety" type="safe_cmd_vel_mux.py" name="safe_cmd_vel_mux" output="screen">
+<node pkg="rostopic" type="rostopic" name="liveness_m6" args="pub -r 1 /lite3/liveness/m6_safety std_msgs/Empty"/>
+<node pkg="navigation_safety" type="safety_core_node.py" name="safety_core" output="screen">

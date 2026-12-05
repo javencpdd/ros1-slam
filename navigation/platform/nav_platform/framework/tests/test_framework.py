@@ -473,7 +473,7 @@ class FrameworkTests(unittest.TestCase):
             launch_mod.check_components(catalog, broken)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_TYPE')
         broken = copy.deepcopy(index)
-        broken['lite3_safety']['files'] = []
+        broken['navigation_safety']['files'] = []
         with self.assertRaises(config.FrameworkError) as caught:
             launch_mod.check_components(catalog, broken)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_FILE')
@@ -486,7 +486,7 @@ class FrameworkTests(unittest.TestCase):
         self.assertIn('$(find lite3_slam)/launch/10_slam_mapping_sim.launch', includes)
         mux = next(node for node in root.findall('node') if node.get('name') == 'mux')
         loads = [item.get('file') for item in mux.findall('rosparam')]
-        self.assertIn('$(find lite3_safety)/config/cmd_vel_mux.yaml', loads)
+        self.assertIn('$(find navigation_safety)/config/cmd_vel_mux.yaml', loads)
         sensors = next(node for node in root.findall('node') if node.get('name') == 'sensors')
         self.assertEqual(sensors.get('pkg'), 'lite3_drivers')
 

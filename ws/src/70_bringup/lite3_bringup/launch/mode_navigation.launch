@@ -44,7 +44,7 @@
   <arg name="bt_profile" default="real"/>
 
   <!-- SUP 最先起（v4 §12 铁律/N5；mode 名与 health_watch.yaml#modes 键名逐字一致） -->
-  <include file="$(find lite3_supervisor)/launch/90_supervisor.launch">
+  <include file="$(find navigation_safety)/launch/90_supervisor.launch">
     <arg name="mode" value="mode_navigation"/>
   </include>
 
@@ -83,7 +83,7 @@
   </node>
 
   <!-- M6：安全仲裁（最终速度通道唯一写者；liveness_m6 心跳在其内） -->
-  <include file="$(find lite3_safety)/launch/60_safety.launch">
+  <include file="$(find navigation_safety)/launch/60_safety.launch">
     <arg name="rviz" value="$(arg rviz)"/>
   </include>
 

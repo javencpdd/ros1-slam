@@ -54,7 +54,7 @@
     "build_entry": "Dockerfile apt 段"
   },
   "v8.safety_arbiter.lite3": {
-    "source": "ws/src/60_safety/lite3_safety（＋lite3_supervisor）",
+    "source": "ws/src/navigation/safety（safety_core＋mux/supervisor 适配层）",
     "version": "0.1.0",
     "license": "Proprietary",
     "build_entry": "catkin_package()（safe_cmd_vel_mux.py 运行件）"

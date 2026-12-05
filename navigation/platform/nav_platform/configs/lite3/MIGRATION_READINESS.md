@@ -93,8 +93,8 @@ cd ../verify && python3 -m unittest test_port_conformance
   §1 引的 `c3ad3d01…` 是旧值，图已变更过，引用时以现跑为准。
 - lite3 构建闭包（`scripts/build/target_workspace.py plan --target lite3`）今日 **27 包**：
   含 `v8_algorithm`／`nav_platform`／`v8_grid`／`nav_bt`／`lite3_slam`／`faster_lio`／
-  `hdl_localization`／`hdl_global_localization`／`lite3_navigation`／`lite3_safety`／
-  `lite3_supervisor`／`lite3_scan`／`lite3_drivers`／`lite3_bringup`／`v8_ndt_odom`／
+  `hdl_localization`／`hdl_global_localization`／`lite3_navigation`／`navigation_safety`／
+  `lite3_scan`／`lite3_drivers`／`lite3_bringup`／`v8_ndt_odom`／
   `message_transformer`／`livox_ros_driver2`／`pipeline` 及 3rd 件。
   **不在闭包**：`v8_simulation`、`lite3_gazebo_sim`、`elevation_mapping`、`mockamap`、
   `pcd2grid`、`lite3_description`、`lite3_perception`。

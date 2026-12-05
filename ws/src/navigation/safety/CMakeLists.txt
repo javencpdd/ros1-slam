@@ -15,10 +15,16 @@ install(DIRECTORY safety_core
   PATTERN "*.pyc" EXCLUDE
 )
 
-install(PROGRAMS
+catkin_install_python(PROGRAMS
   scripts/safety_core_node.py
+  scripts/safe_cmd_vel_mux.py
+  scripts/health_monitor.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
-install(DIRECTORY launch
+install(PROGRAMS
+  scripts/velocity_limit.py
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
+install(DIRECTORY launch config
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )

@@ -45,15 +45,18 @@
         "map_server"
       ]
     },
-    "lite3_safety": {
+    "navigation_safety": {
       "launches": [
-        "launch/60_safety.launch"
+        "launch/60_safety.launch",
+        "launch/90_supervisor.launch"
       ],
       "files": [
-        "config/cmd_vel_mux.yaml"
+        "config/cmd_vel_mux.yaml",
+        "config/health_watch.yaml"
       ],
       "executables": [
-        "safe_cmd_vel_mux.py"
+        "safe_cmd_vel_mux.py",
+        "health_monitor.py"
       ]
     },
     "message_transformer": {

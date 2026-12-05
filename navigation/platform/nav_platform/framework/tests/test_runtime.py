@@ -112,11 +112,11 @@ class RuntimeTests(unittest.TestCase):
         payload = json.loads(Path(command[3]).read_text())
         self.assertEqual(payload['namespace'], '/nav')
         self.assertEqual(payload['param_files'],
-                         ['lite3_safety:config/cmd_vel_mux.yaml'])
+                         ['navigation_safety:config/cmd_vel_mux.yaml'])
         self.assertEqual(payload['params'], {'default_priority': 'navigation'})
         # 包路径唯一时是 rosrun；多条同名可执行时 runtime 会先解析绝对路径。
         self.assertTrue(payload['argv'][0].endswith('safe_cmd_vel_mux.py')
-                        or payload['argv'][:3] == ['rosrun', 'lite3_safety',
+                        or payload['argv'][:3] == ['rosrun', 'navigation_safety',
                                                   'safe_cmd_vel_mux.py'],
                         payload['argv'])
         self.assertIn('__name:=mux', payload['argv'])

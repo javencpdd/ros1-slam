@@ -117,7 +117,7 @@ PIDS+=($!)
 wait_topic /Odometry 360 || { echo "SCAN-BT 结论 = INVALID|/Odometry 未就绪"; exit 9; }
 
 say "== [4] 60_safety（mux）=="
-roslaunch lite3_safety 60_safety.launch > "$RUN/mux.log" 2>&1 &
+roslaunch navigation_safety 60_safety.launch > "$RUN/mux.log" 2>&1 &
 PIDS+=($!)
 wait_topic /cmd_vel 240 || { echo "SCAN-BT 结论 = INVALID|/cmd_vel 未就绪"; exit 9; }
 # mux 的 speed_cap_required=true，无 /v8/safety/speed_cap 时按 blind 0.1m/s 限速；

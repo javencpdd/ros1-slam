@@ -81,7 +81,7 @@ roslaunch lite3_gazebo_sim m2_mapping.launch > "$OUT/mapping.log" 2>&1 &
 PIDS+=($!)
 wait_topic /Odometry 360 || { echo "P4 几何对齐探针 = INVALID|/Odometry 未就绪"; exit 9; }
 say "== [4] 60_safety =="
-roslaunch lite3_safety 60_safety.launch > "$OUT/mux.log" 2>&1 &
+roslaunch navigation_safety 60_safety.launch > "$OUT/mux.log" 2>&1 &
 PIDS+=($!)
 wait_topic /cmd_vel 240 || { echo "P4 几何对齐探针 = INVALID|/cmd_vel 未就绪"; exit 9; }
 say "== [5] 70_scan（navi_mode:=1，不投 goal）=="

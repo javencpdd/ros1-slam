@@ -266,7 +266,7 @@ def main():
                 cfg.write_text('output_topic: /cmd_vel\noutput_rate_hz: 20\n'
                                'hold_topic: /lite3/supervisor/hold\nsources:\n'
                                '  - {name: follow, topic: /follow/cmd_vel, priority: 1, timeout_s: 0.5}\n')
-                processes.start('mux', [sys.executable, str(REPO / 'ws/src/60_safety/lite3_safety/scripts/safe_cmd_vel_mux.py'),
+                processes.start('mux', [sys.executable, str(REPO / 'ws/src/navigation/safety/scripts/safe_cmd_vel_mux.py'),
                                         '__name:=mux', '_mux_config:=' + str(cfg)])
             if args.backend or args.graph:
                 backend, global_backend = args.backend, args.global_backend

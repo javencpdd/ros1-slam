@@ -47,12 +47,12 @@ navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py
 navigation/algorithms/planning/local/spatial/scan/verify/p4_selfmask_probe.py
 # 2026-11-22 清理失效条目：`lite3_task/scripts/task_smach_min.py` 随 lite3_task 归档，本面未同步
 #   清理 ⇒ PYST 报「文件不存在」而红。已剔除，面条目 61→60。
-ws/src/60_safety/lite3_safety/scripts/safe_cmd_vel_mux.py
+ws/src/navigation/safety/scripts/safe_cmd_vel_mux.py
 ws/src/70_bringup/lite3_bringup/scripts/map_snapshot_pub.py
 ws/src/70_bringup/lite3_bringup/scripts/sim_map_bridge.py
 ws/src/70_bringup/lite3_bringup/scripts/sim_pose_tf.py
 ws/src/70_bringup/lite3_bringup/scripts/stub_tf_broadcaster.py
-ws/src/90_supervisor/lite3_supervisor/scripts/health_monitor.py
+ws/src/navigation/safety/scripts/health_monitor.py
 subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/m2_cmd_relay.py
 subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/m2_free_map.py
 subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/m2_pose_source_audit.py

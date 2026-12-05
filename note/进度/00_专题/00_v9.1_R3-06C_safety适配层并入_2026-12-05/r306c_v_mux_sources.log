@@ -1,0 +1,10 @@
+[PASS] M1 阳性对照：源表解析出 N=7 个源 ⇒ 后续「零命中/唯一」类断言有资格成立
+[PASS] M2 表结构：七源、优先级恰为 1..7 且互不重复（并列 5 会把 teb 与 SCAN 同时活跃变成时序竞态，小张 §4.2 β 已排除）
+[PASS] M3 J3 行在位：scan_planner → /scan_planner/cmd_vel，priority=7（最低，只在无其他导航源时被选中）
+[PASS] M4 红线守恒：output_topic=/cmd_vel、output_rate_hz=20.0（Lite3 250ms 超时不能断）、hold 源=SUP
+[PASS] M5 唯一写者由构造：mux 脚本内 rospy.Publisher 计数=1（J3 加的是订阅面，发布出口未增）
+[PASS] M6 SUP 侧零 cmd_vel 类发布者（Publisher 话题名共 1 个，全部非速度话题；红线：SUP 绝不写 /cmd_vel）
+[PASS] M7 话题名逐字对账：源表 topic 与 70_scan.launch 的 remap 目标同为 /scan_planner/cmd_vel（改任一侧不同步即红）
+[PASS] M8 文案一致：mux 脚本内「六源」字样已清零（源数在代码里本就动态读取，无硬编码）
+==================================================
+MUX SOURCES VERDICT: PASS=8 FAIL=0

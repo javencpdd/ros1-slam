@@ -53,17 +53,17 @@ extrinsics_tf:
 speed_limits:
   max_linear_mps:
     sim_value: null
-    sim_value_source: ws/src/60_safety/lite3_safety/config/cmd_vel_mux.yaml
+    sim_value_source: ws/src/navigation/safety/config/cmd_vel_mux.yaml
     real_value: null
     unit: m/s
   max_angular_rps:
     sim_value: null
-    sim_value_source: ws/src/60_safety/lite3_safety/config/cmd_vel_mux.yaml
+    sim_value_source: ws/src/navigation/safety/config/cmd_vel_mux.yaml
     real_value: null
     unit: rad/s
   blind_cap_mps:
     sim_value: null
-    sim_value_source: ws/src/60_safety/lite3_safety/config/cmd_vel_mux.yaml
+    sim_value_source: ws/src/navigation/safety/config/cmd_vel_mux.yaml
     real_value: null
     unit: m/s
   gait_min_speed:

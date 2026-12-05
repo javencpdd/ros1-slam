@@ -38,7 +38,7 @@
   <arg name="publish_reference_path" default="false"/>
   <arg name="start_safety" default="true"/>
 
-  <include file="$(find lite3_safety)/launch/60_safety.launch" if="$(arg start_safety)"/>
+  <include file="$(find navigation_safety)/launch/60_safety.launch" if="$(arg start_safety)"/>
 
   <include file="$(find lite3_scan)/launch/70_scan.launch">
     <arg name="navi_mode" value="$(arg navi_mode)"/>

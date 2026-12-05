@@ -87,7 +87,7 @@ grep -rln "/home/ysc" /home/ros1-slam/ws/src/*/lite3_* 2>/dev/null && FAIL=1
 say "[3] .bashrc 是否 source 了其他 devel"
 grep -qn "lite_cog\|/home/ysc" /home/ros1-slam/.bashrc 2>/dev/null && { echo "  违规"; FAIL=1; }
 say "[4] rospack 解析路径是否都在 /home/ros1-slam（teb 例外：系统包）"
-for p in faster_lio hdl_localization lite3_bringup lite3_safety; do
+for p in faster_lio hdl_localization lite3_bringup navigation_safety; do
   found=$(rospack find "$p" 2>/dev/null)
   case "$found" in
     /home/ros1-slam/*|"$ISO_ROOT"/*) : ;;                       # 符号链接视图 或 真实根
@@ -104,9 +104,9 @@ for L in /home/ros1-slam/ws/src/*/lite3_*/launch/*.launch; do
   while read -r n; do [ "$n" != "$SELF" ] && echo "$L -> $n" >> "$TMP"; done
 done
 [ -s "$TMP" ] && { cat "$TMP"; FAIL=1; }
-say "[6] ★ 是否有人绕过 M6 直写 /cmd_vel（20 号 K2）—— v3 修复管道计数 bug；v4 语义注记：lite3_supervisor 亦在扫描范围（SUP 红线：绝不写 /cmd_vel，N5/C13）"
+say "[6] ★ 是否有人绕过 M6 直写 /cmd_vel（20 号 K2）—— v3 修复管道计数 bug；v4 语义注记：navigation_safety（含 supervisor 适配层）亦在扫描范围（SUP 红线：绝不写 /cmd_vel，N5/C13）"
 grep -rn "cmd_vel" /home/ros1-slam/ws/src/*/lite3_*/launch/ 2>/dev/null \
-  | grep -v "lite3_safety" | grep -v "cmd_vel_raw" > "$TMP" || true
+  | grep -v "navigation_safety" | grep -v "cmd_vel_raw" > "$TMP" || true
 [ -s "$TMP" ] && { cat "$TMP"; FAIL=1; }
 say "[7] 磁盘余量 ≥ 15 GB（19 号反判据④）"
 AVAIL=$(df -BG /home/ros1-slam | awk 'NR==2{gsub("G","",$4); print $4}')

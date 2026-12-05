@@ -46,7 +46,7 @@ else
 fi
 
 # 6) 安全件在位（提示性）
-for f in "$ROOT/ws/src/60_safety/lite3_safety/scripts/safe_cmd_vel_mux.py" \
+for f in "$ROOT/ws/src/navigation/safety/scripts/safe_cmd_vel_mux.py" \
          "$ROOT/navigation/platform/nav_platform/framework/nodes/ultrasonic_guard_node.py"; do
   [ -f "$f" ] && say PASS "件在位 $(basename "$f")" || { say FAIL "缺件 $f"; rc=9; }
 done

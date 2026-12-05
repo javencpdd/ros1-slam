@@ -16,7 +16,7 @@
     <arg name="tf_source" value="$(arg tf_source)"/>
     <arg name="cmd_relay" value="false"/>
   </include>
-  <include file="$(find lite3_safety)/launch/60_safety.launch"/>
+  <include file="$(find navigation_safety)/launch/60_safety.launch"/>
   <node pkg="lite3_gazebo_sim" type="sim_speed_cap.py" name="sim_speed_cap" output="screen">
     <param name="topic" value="/v8/safety/speed_cap"/>
     <param name="value" value="0.5"/>

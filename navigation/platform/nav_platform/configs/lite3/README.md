@@ -38,7 +38,7 @@ carrier保留TF/odom的原非零源stamp；frame/child必须匹配配置map/base
 
 local_native.yaml 当前速度上限0.5 m/s、半径0.35 m、高0.436 m、台阶0.15 m、坡度40°、clearance0.10 m、support_tol0.05 m。这些是配置采用值；手册几何/声明能力不能代替装载后实测，也不是 tested/allowed robot profile 的自动证明。
 
-[生产mux配置](../../../../60_safety/lite3_safety/config/cmd_vel_mux.yaml) 当前恒20 Hz，线性上限0.5 m/s、角速度1.0 rad/s；cap required=true，cap过期退到0.1 m/s。它没有把超声缺失解释为正常全速，也不是所有失效均停车：超声缺失的现行策略是低速限制。
+[生产mux配置](../../../../navigation/safety/config/cmd_vel_mux.yaml) 当前恒20 Hz，线性上限0.5 m/s、角速度1.0 rad/s；cap required=true，cap过期退到0.1 m/s。它没有把超声缺失解释为正常全速，也不是所有失效均停车：超声缺失的现行策略是低速限制。
 
 图中超声前方 index=0：≤0.3 m cap0，≤0.8 m cap0.1，≥1.2 m恢复0.5（迟滞），过期按 fail_cap 限到0.1。gait_guard 前视1.5 m、进入1.0 m/退出1.5 m，超出声明台阶上限拒绝；它产生步态请求，不证明底盘已执行。
 

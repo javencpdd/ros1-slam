@@ -28,7 +28,7 @@
   <arg name="quality_min" default="0.0"/>  <!-- C10：rviz 默认关闭（SSH 无 X）；仅透传给声明了该 arg 的子 launch -->
   <!-- SUP 最先起（v4 §12 铁律/N5；mode 逐字 = health_watch.yaml#modes 键名；N-4 后 SUP 不再
        声明 rviz arg，本 include 不透传——roslaunch 未声明 arg 传参必报错） -->
-  <include file="$(find lite3_supervisor)/launch/90_supervisor.launch">
+  <include file="$(find navigation_safety)/launch/90_supervisor.launch">
     <arg name="mode" value="mode_localize"/>
   </include>
   <!-- M0：Livox Mid-360 驱动 + qnx2ros（liveness_m0 心跳在其内，A1；43897 前置见头注） -->
@@ -51,7 +51,7 @@
     <param name="repo_root" value="$(optenv ROS1_SLAM_ROOT /opt/ros1-slam)"/>
   </node>
   <!-- M6：安全 mux（底盘速度唯一写者，§2.6-a；liveness_m6 心跳在其内） -->
-  <include file="$(find lite3_safety)/launch/60_safety.launch">
+  <include file="$(find navigation_safety)/launch/60_safety.launch">
     <arg name="rviz" value="$(arg rviz)"/>
   </include>
 </launch>

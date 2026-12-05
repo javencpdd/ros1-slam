@@ -64,7 +64,7 @@
   <arg name="post_surface_res" default="0.03"/>
 
   <!-- SUP 最先起（v4 §12 铁律/N5；mode 逐字 = health_watch.yaml#modes.mode_nav_sim 键名） -->
-  <include file="$(find lite3_supervisor)/launch/90_supervisor.launch">
+  <include file="$(find navigation_safety)/launch/90_supervisor.launch">
     <arg name="mode" value="mode_nav_sim"/>
   </include>
 
@@ -107,7 +107,7 @@
   <node pkg="lite3_bringup" type="sim_pose_tf.py" name="sim_pose_tf" output="screen"/>
 
   <!-- M6：安全 mux（底盘速度唯一写者，§2.6-a；liveness_m6 心跳在其内） -->
-  <include file="$(find lite3_safety)/launch/60_safety.launch">
+  <include file="$(find navigation_safety)/launch/60_safety.launch">
     <arg name="rviz" value="$(arg rviz)"/>
   </include>
 

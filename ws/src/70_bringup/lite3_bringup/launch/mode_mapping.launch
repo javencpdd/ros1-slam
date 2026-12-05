@@ -23,7 +23,7 @@
        ══════════════════════════════════════════════════════════════════════════════ -->
   <!-- SUP 最先起（v4 §12 铁律/N5；mode 逐字 = health_watch.yaml#modes 键名；N-4 后 SUP 不再
        声明 rviz arg，本 include 不透传——roslaunch 未声明 arg 传参必报错） -->
-  <include file="$(find lite3_supervisor)/launch/90_supervisor.launch">
+  <include file="$(find navigation_safety)/launch/90_supervisor.launch">
     <arg name="mode" value="mode_mapping"/>
   </include>
   <!-- M0：Livox Mid-360 驱动 + qnx2ros（liveness_m0 心跳在其内，A1） -->

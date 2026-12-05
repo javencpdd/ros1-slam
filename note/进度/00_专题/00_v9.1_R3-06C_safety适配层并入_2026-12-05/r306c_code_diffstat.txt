@@ -1,0 +1,62 @@
+ .../planning/local/spatial/scan/verify/v_scan_bt.sh        |  2 +-
+ .../planning/local/spatial/scan/verify/v_scan_p3.sh        |  2 +-
+ .../planning/local/spatial/scan/verify/v_scan_p4.sh        |  2 +-
+ .../spatial/scan/verify/v_scan_p4_body_frame_probe.sh      |  2 +-
+ .../local/spatial/scan/verify/v_scan_p4_boxface_probe.sh   |  2 +-
+ .../local/spatial/scan/verify/v_scan_p4_cloud_map_probe.sh |  2 +-
+ .../local/spatial/scan/verify/v_scan_p4_geom_probe.sh      |  2 +-
+ .../local/spatial/scan/verify/v_scan_p4_layer_probe.sh     |  2 +-
+ .../local/spatial/scan/verify/v_scan_p4_prepost_probe.sh   |  2 +-
+ .../nav_platform/configs/lite3/MIGRATION_READINESS.md      |  4 ++--
+ navigation/platform/nav_platform/configs/lite3/README.md   |  2 +-
+ .../configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template    |  6 +++---
+ .../framework/fixtures/manifests/manifest_mux.json         |  2 +-
+ .../framework/fixtures/manifests/manifest_mux_dual.json    |  2 +-
+ .../framework/fixtures/manifests/manifest_nav2d_mux.json   |  2 +-
+ .../fixtures/manifests/manifest_safety_mux_lite3.json      |  2 +-
+ .../nav_platform/framework/fixtures/package_index.json     | 11 +++++++----
+ .../nav_platform/framework/smokes/command_hold_smoke.py    |  2 +-
+ .../nav_platform/framework/tests/test_framework.py         |  4 ++--
+ .../platform/nav_platform/framework/tests/test_runtime.py  |  4 ++--
+ .../manifests/manifest_local_planner_scan_planner.json     |  2 +-
+ .../data/manifests/manifest_safety_arbiter_lite3.json      |  2 +-
+ .../nav_platform/registry/data/provenance_core.json        |  2 +-
+ navigation/platform/nav_platform/regression/runtime_lab.py |  2 +-
+ scripts/gen_shell_pkgs.sh                                  |  3 +--
+ scripts/preflight_navigation.sh                            |  2 +-
+ scripts/verify/pyst_face.txt                               |  4 ++--
+ scripts/verify/syn_face.txt                                |  2 +-
+ scripts/verify/v3_isolation.sh                             |  6 +++---
+ subprojects/console/console/stacks.json                    |  2 +-
+ tooling/build/profiles.json                                |  8 +-------
+ ws/src/60_safety/lite3_safety/CMakeLists.txt               | 14 --------------
+ ws/src/60_safety/lite3_safety/package.xml                  |  9 ---------
+ .../70_bringup/lite3_bringup/launch/mode_localize.launch   |  4 ++--
+ ws/src/70_bringup/lite3_bringup/launch/mode_mapping.launch |  2 +-
+ ws/src/70_bringup/lite3_bringup/launch/mode_nav_sim.launch |  4 ++--
+ .../70_bringup/lite3_bringup/launch/mode_nav_stub.launch   |  4 ++--
+ .../70_bringup/lite3_bringup/launch/mode_navigation.launch |  4 ++--
+ ws/src/70_bringup/lite3_bringup/launch/mode_sim_teb.launch |  2 +-
+ .../70_bringup/lite3_bringup/launch/scan_nav_real.launch   |  2 +-
+ ws/src/70_bringup/lite3_bringup/launch/scan_nav_sim.launch |  2 +-
+ ws/src/90_supervisor/lite3_supervisor/CMakeLists.txt       |  4 ----
+ ws/src/90_supervisor/lite3_supervisor/package.xml          |  9 ---------
+ ws/src/navigation/safety/CMakeLists.txt                    | 10 ++++++++--
+ ws/src/navigation/safety/README.md                         |  2 +-
+ .../README.md => navigation/safety/README_MUX.md}          |  2 +-
+ .../README.md => navigation/safety/README_SUPERVISOR.md}   |  2 +-
+ .../safety}/config/cmd_vel_mux.yaml                        |  0
+ .../safety}/config/cmd_vel_mux_demo.yaml                   |  0
+ .../safety}/config/health_watch.yaml                       |  2 +-
+ .../safety}/launch/60_safety.launch                        |  4 ++--
+ .../safety}/launch/90_supervisor.launch                    |  4 ++--
+ .../safety}/launch/console_demo_mux.launch                 |  4 ++--
+ ws/src/navigation/safety/launch/safety_core_sim.launch     |  2 +-
+ ws/src/navigation/safety/package.xml                       |  4 ++++
+ .../safety}/scripts/health_monitor.py                      |  2 +-
+ .../safety}/scripts/safe_cmd_vel_mux.py                    |  2 +-
+ .../safety}/scripts/velocity_limit.py                      |  0
+ .../safety/tests}/test_velocity_limit.py                   |  2 +-
+ .../safety}/verify/v_mux_sources.sh                        |  6 +++---
+ ws/src/navigation/verification/verification/catalog.py     |  2 +-
+ 61 files changed, 87 insertions(+), 117 deletions(-)
