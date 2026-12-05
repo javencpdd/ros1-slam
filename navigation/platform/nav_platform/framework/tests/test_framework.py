@@ -335,9 +335,9 @@ class FrameworkTests(unittest.TestCase):
             render.render_plan(value, catalog, report), catalog)['command_owner'])
         root = ET.fromstring(render.render_launch(value, catalog, report))
         types = sorted(node.get('type') for node in root.findall('node'))
-        self.assertEqual(types, ['representation/map_cache_node.py',
-                                 'representation/map_cache_node.py',
-                                 'representation/map_merge_node.py'])
+        self.assertEqual(types, ['map_cache_node.py',
+                                 'map_cache_node.py',
+                                 'map_merge_node.py'])
 
     def test_nodelet_group_launch_spec_and_render(self):
         catalog, value = load_pair(GGROUP)

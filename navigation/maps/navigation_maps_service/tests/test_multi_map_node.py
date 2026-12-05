@@ -11,10 +11,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 # R3-03C：map_service 与其测试迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service/tests'))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service/tests'))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
 import multi_map_node as node  # noqa: E402
 import test_map_delta as td  # noqa: E402
 import test_map_service as tm  # noqa: E402

@@ -11,10 +11,10 @@ catkin_install_python(PROGRAMS
   scripts/run_cmd3d_mux.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 
-# 模块闭包：representation 仍被其它组件按过渡依赖引用（R3-03 迁地图表示）；
+# 模块闭包：地图服务族已按 R3-03C/C2 迁至 navigation/maps/navigation_maps_service；
 # local_planner 仅余 cmd3d_mux 与 kinematic3d 两个暂留件（责任包 R3-02 Safety 切片），
 # 仍随本目录闭合安装。
-install(DIRECTORY local_planner representation
+install(DIRECTORY local_planner
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
   PATTERN "__pycache__" EXCLUDE
   PATTERN "tests" EXCLUDE

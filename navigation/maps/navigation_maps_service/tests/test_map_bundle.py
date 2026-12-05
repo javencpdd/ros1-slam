@@ -10,13 +10,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 # R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
 import map_bundle  # noqa: E402
 import map_service  # noqa: E402
 
-FIXTURE = Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src' / 'fixtures' / 'map_single_floor.json'
+FIXTURE = Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts' / 'fixtures' / 'map_single_floor.json'
 
 
 def make_state(root, map_id, map_path):

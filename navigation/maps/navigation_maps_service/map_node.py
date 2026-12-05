@@ -10,8 +10,8 @@ import time
 from pathlib import Path
 
 # R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/geometry'))
-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/maps/navigation_maps_service'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/algorithms/common/geometry'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/maps/navigation_maps_service'))
 
 from map_service import MapService, MapServiceError, content_digest
 

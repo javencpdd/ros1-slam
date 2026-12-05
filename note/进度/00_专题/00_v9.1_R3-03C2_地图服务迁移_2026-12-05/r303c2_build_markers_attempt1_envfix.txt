@@ -1,0 +1,74 @@
+== verify_install ==
+VERIFY_RC=0
+== dist-packages import (no source fallback) ==
+DIST_MODULE map_service /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/map_service.py
+DIST_MODULE map_bundle /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/map_bundle.py
+DIST_MODULE map_cache /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/map_cache.py
+DIST_MODULE map_router /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/map_router.py
+DIST_MODULE occupancy_adapter /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/occupancy_adapter.py
+DIST_MODULE open_data_import /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/open_data_import.py
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "/usr/lib/python3.8/importlib/__init__.py", line 127, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "<frozen importlib._bootstrap>", line 1014, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 991, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 975, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 671, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 848, in exec_module
+  File "<frozen importlib._bootstrap>", line 219, in _call_with_frames_removed
+  File "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/ros_map_codec.py", line 2, in <module>
+    import v8_msgs.msg as msgs
+  File "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/v8_msgs/msg/__init__.py", line 1, in <module>
+    from ._MapDelta import *
+  File "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/v8_msgs/msg/_MapDelta.py", line 6, in <module>
+    import genpy
+ModuleNotFoundError: No module named 'genpy'
+DIST_IMPORT_EXT_RC=1
+== roslib find_node / rospack ==
+/probe.sh: line 31: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/setup.bash: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'roslib'
+FINDNODE_EXT_RC=1
+/probe.sh: line 44: rospack: command not found
+ROSPACK_RC=127
+== install tree ==
+total 112
+-rwxr-xr-x 1 root root  5812 Dec  5 07:46 delta_map_node.py
+-rw-r--r-- 1 root root  8544 Dec  5 07:39 map_bundle.py
+-rw-r--r-- 1 root root  5419 Dec  3 17:30 map_cache.py
+-rwxr-xr-x 1 root root  3906 Dec  5 07:46 map_cache_node.py
+-rwxr-xr-x 1 root root   955 Dec  5 07:46 map_delta_relay.py
+-rwxr-xr-x 1 root root  2198 Dec  5 07:46 map_merge_node.py
+-rwxr-xr-x 1 root root  3194 Dec  5 07:46 map_node.py
+-rw-r--r-- 1 root root  3515 Dec  5 07:39 map_router.py
+-rw-r--r-- 1 root root 24627 Dec  5 04:02 map_service.py
+-rwxr-xr-x 1 root root  6324 Dec  5 07:46 multi_map_node.py
+-rw-r--r-- 1 root root  3319 Nov 21 07:51 occupancy_adapter.py
+-rw-r--r-- 1 root root 14009 Dec  5 07:39 open_data_import.py
+-rw-r--r-- 1 root root  5285 Nov 21 07:51 ros_map_codec.py
+EXEC_OK delta_map_node.py
+EXEC_OK map_cache_node.py
+EXEC_OK map_delta_relay.py
+EXEC_OK map_merge_node.py
+EXEC_OK map_node.py
+EXEC_OK multi_map_node.py
+== src/lib/dist sha256 ==
+SHA map_service.py src=a0816acb0efc30300deba6ddc7049d1c15f19d0cd72aabd5ad9a1b62ac9fd05c lib=a0816acb0efc30300deba6ddc7049d1c15f19d0cd72aabd5ad9a1b62ac9fd05c dist=a0816acb0efc30300deba6ddc7049d1c15f19d0cd72aabd5ad9a1b62ac9fd05c
+SHA map_bundle.py src=b4265d42473db7fc560286fdf95f5354c8a90ee7beef1656ca0af8f5092b2d65 lib=b4265d42473db7fc560286fdf95f5354c8a90ee7beef1656ca0af8f5092b2d65 dist=b4265d42473db7fc560286fdf95f5354c8a90ee7beef1656ca0af8f5092b2d65
+SHA map_cache.py src=b1f0e20440140cd1317aee915211f1c30417f19d5bd3aa25af74d949a04ea872 lib=b1f0e20440140cd1317aee915211f1c30417f19d5bd3aa25af74d949a04ea872 dist=b1f0e20440140cd1317aee915211f1c30417f19d5bd3aa25af74d949a04ea872
+SHA map_router.py src=5888ecdf40b90d8ccd4c5e0ef476cfea5c39375ad704ee6f9d18513c9d6bb190 lib=5888ecdf40b90d8ccd4c5e0ef476cfea5c39375ad704ee6f9d18513c9d6bb190 dist=5888ecdf40b90d8ccd4c5e0ef476cfea5c39375ad704ee6f9d18513c9d6bb190
+SHA occupancy_adapter.py src=88287df72296c4b565772dbca40860e26e0313f69c8f26fbd5f887d170e12383 lib=88287df72296c4b565772dbca40860e26e0313f69c8f26fbd5f887d170e12383 dist=88287df72296c4b565772dbca40860e26e0313f69c8f26fbd5f887d170e12383
+SHA open_data_import.py src=8a2dcf2c3833c80584527b0330a34dd39265d89afedbd1d0ddfd79ba063205e5 lib=8a2dcf2c3833c80584527b0330a34dd39265d89afedbd1d0ddfd79ba063205e5 dist=8a2dcf2c3833c80584527b0330a34dd39265d89afedbd1d0ddfd79ba063205e5
+SHA ros_map_codec.py src=5c063704a6af33f607a00f339d2618b0467c711202d34334317d36df6a7c7554 lib=5c063704a6af33f607a00f339d2618b0467c711202d34334317d36df6a7c7554 dist=5c063704a6af33f607a00f339d2618b0467c711202d34334317d36df6a7c7554
+== ready / identity ==
+{
+  "identity_sha256": "2a05bb70d79f3b3de06fd938950a167cce450963382d2ad4a255bf24bd69ecb6",
+  "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install",
+  "setup_sha256": "42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9",
+  "python_inventory_sha256": "2fb919e4b31e77e259695a0e30859253ee2755ea5ed7a88c336dcb867e2bc609"
+}
+IDENT {"build_key": "2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232", "environment_sha256": "3ea6015f45e4d526053bc7e83f118e12f33eddd3e42edba1a5f476a080393a86", "package_sources_sha256": "cbcca9711a7e91110090cbd2db957ff4cd7af4efd4443e8deac4f261aef81fe3", "profiles_sha256": "083bdf196bc1fd828c867059cc6df641b3f9765e26a71903cafec17c8b4279ad"}
+ROOTS_MAPS True
+R303C2_MARKERS_DONE

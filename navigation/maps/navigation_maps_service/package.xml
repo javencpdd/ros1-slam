@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>navigation_maps_service</name>
+  <version>0.2.0</version>
+  <description>v9.1 地图服务族：MapService 版本/查询/增量、路由/打包/缓存/编解码与六个 ROS 只读节点（R3-03C/C2 自 v8_algorithm/representation 迁入）。</description>
+  <maintainer email="dev@example.com">ros1-slam</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>v8_msgs</exec_depend>
+  <!-- support_map 由 navigation/algorithms/common/geometry（navigation-geometry）提供；安装态为 dist-packages。 -->
+</package>

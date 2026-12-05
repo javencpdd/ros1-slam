@@ -230,8 +230,8 @@ class RuntimeTests(unittest.TestCase):
         cache = next(item for item in plan['instances'] if item['id'] == 'cache_a')
         command, _ = runtime.default_command(
             cache, catalog['components'][cache['component']])
-        self.assertEqual(command[:3], ['rosrun', 'v8_algorithm',
-                                       'representation/map_cache_node.py'])
+        self.assertEqual(command[:3], ['rosrun', 'navigation_maps_service',
+                                       'map_cache_node.py'])
         self.assertIn('__ns:=/v8/cache_a', command)
         self.assertIn('_base_map_topic:=/v8/cache_a/base_map', command)
         self.assertIn('_delta_topic:=/v8/cache_a/delta', command)

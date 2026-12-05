@@ -1,0 +1,251 @@
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/delta_map_node.py
++++ navigation/maps/navigation_maps_service/delta_map_node.py
+@@ -13,8 +13,8 @@
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/maps/navigation_maps_service'))
+ import map_service as svc  # noqa: E402
+ 
+ 
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/map_bundle.py
++++ navigation/maps/navigation_maps_service/map_bundle.py
+@@ -15,8 +15,8 @@
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/maps/navigation_maps_service'))
+ import map_service  # noqa: E402
+ 
+ SCHEMA = 'map_bundle/v1'
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/map_node.py
++++ navigation/maps/navigation_maps_service/map_node.py
+@@ -10,8 +10,8 @@
+ from pathlib import Path
+ 
+ # R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/maps/navigation_maps_service'))
+ 
+ from map_service import MapService, MapServiceError, content_digest
+ 
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/map_router.py
++++ navigation/maps/navigation_maps_service/map_router.py
+@@ -11,8 +11,8 @@
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/maps/navigation_maps_service'))
+ import map_service as svc  # noqa: E402
+ 
+ 
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/open_data_import.py
++++ navigation/maps/navigation_maps_service/open_data_import.py
+@@ -33,7 +33,7 @@
+     """
+     global _GRID_READY
+     if not _GRID_READY:
+-        sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/geometry'))
++        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'navigation/algorithms/common/geometry'))
+         _GRID_READY = True
+     from v8_grid import indexing
+     return indexing
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/test_delta_map.py
++++ navigation/maps/navigation_maps_service/tests/test_delta_map.py
+@@ -10,10 +10,10 @@
+ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 与其测试迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service/tests'))
+-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service/tests'))
++sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
+ import delta_map_node as node  # noqa: E402
+ import test_map_delta as td  # noqa: E402
+ import test_map_service as tm  # noqa: E402
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_bundle.py
++++ navigation/maps/navigation_maps_service/tests/test_map_bundle.py
+@@ -10,13 +10,13 @@
+ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
+-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
+ import map_bundle  # noqa: E402
+ import map_service  # noqa: E402
+ 
+-FIXTURE = Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src' / 'fixtures' / 'map_single_floor.json'
++FIXTURE = Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts' / 'fixtures' / 'map_single_floor.json'
+ 
+ 
+ def make_state(root, map_id, map_path):
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_cache.py
++++ navigation/maps/navigation_maps_service/tests/test_map_cache.py
+@@ -8,10 +8,10 @@
+ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 与其测试迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service/tests'))
+-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service/tests'))
++sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
+ import map_cache  # noqa: E402
+ import map_service as svc  # noqa: E402
+ import test_map_service as tm  # noqa: E402
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_delta.py
++++ navigation/maps/navigation_maps_service/tests/test_map_delta.py
+@@ -9,10 +9,10 @@
+ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 与其测试迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service/tests'))
+-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service/tests'))
++sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
+ import map_service as svc  # noqa: E402
+ import test_map_service as tm  # noqa: E402
+ 
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_router.py
++++ navigation/maps/navigation_maps_service/tests/test_map_router.py
+@@ -12,10 +12,10 @@
+ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 与其测试迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service/tests'))
+-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service/tests'))
++sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
+ import map_router  # noqa: E402
+ import map_service as svc  # noqa: E402
+ import test_map_delta as td  # noqa: E402
+@@ -23,7 +23,7 @@
+ 
+ # 2026-11-18（M7）：改用 HERE 表达（HERE 已指 representation 目录，HERE.parent = nav_platform），
+ # 避免再写一条不跟 HERE 同步的内联 __file__ 层级。
+-FLAT = Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/contracts/fixtures/map_2d_flat.json'
++FLAT = Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts/fixtures/map_2d_flat.json'
+ 
+ 
+ def map_value(map_id):
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/test_multi_map_node.py
++++ navigation/maps/navigation_maps_service/tests/test_multi_map_node.py
+@@ -11,10 +11,10 @@
+ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE))
+ # R3-03C：map_service 与其测试迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
+-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service/tests'))
+-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
++sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service/tests'))
++sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
+ import multi_map_node as node  # noqa: E402
+ import test_map_delta as td  # noqa: E402
+ import test_map_service as tm  # noqa: E402
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/map_bundle_smoke.py
++++ navigation/maps/navigation_maps_service/tests/map_bundle_smoke.py
+@@ -18,7 +18,7 @@
+ # 2026-11-18（M7）：测试已移入 tests/ 子目录，HERE 指回包目录以保持
+ # 原有全部派生表达式（str(HERE)/HERE.parent/HERE/"x.py"）语义不变。
+ HERE = Path(__file__).resolve().parent.parent
+-FIXTURE = Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src' / 'fixtures' / 'map_ml_two_surfaces.json'
++FIXTURE = Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts' / 'fixtures' / 'map_ml_two_surfaces.json'
+ OUT = Path('/tmp/r1031_smoke.json')
+ ROOT = Path('/tmp/r1031')
+ PORT = 11517
+@@ -28,7 +28,7 @@
+ Path('/tmp/r1031_ros').mkdir(exist_ok=True)
+ Path('/tmp/r1031_logs').mkdir(exist_ok=True)
+ sys.path.insert(0, str(HERE))
+-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
++sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
+ import map_bundle  # noqa: E402
+ 
+ 
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/map_cache_delta_smoke.py
++++ navigation/maps/navigation_maps_service/tests/map_cache_delta_smoke.py
+@@ -41,7 +41,7 @@
+     import rospy
+     from std_msgs.msg import String
+     from std_srvs.srv import Trigger
+-    fixture = json.loads((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src' / 'fixtures'
++    fixture = json.loads((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts' / 'fixtures'
+                           / 'map_ml_two_surfaces.json').read_text())
+     mezz = next(item for item in fixture['surfaces'] if item['surface_id'] == 'mezz')
+     mezz['z_reference'] = 0.8
+@@ -54,7 +54,7 @@
+         time.sleep(3)
+         rospy.init_node('r1022_smoke', anonymous=True, disable_signals=True)
+         delta_node = start([sys.executable, '-B', str(HERE / 'delta_map_node.py'),
+-                            '_map_json:=' + str(Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src' / 'fixtures'
++                            '_map_json:=' + str(Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts' / 'fixtures'
+                                                 / 'map_ml_two_surfaces.json'),
+                             '_state_path:=' + str(STATE),
+                             '_delta_topic:=/map_delta',
+
+--- HEAD:ws/src/80_algorithm/v8_algorithm/representation/tests/multi_map_smoke.py
++++ navigation/maps/navigation_maps_service/tests/multi_map_smoke.py
+@@ -12,7 +12,7 @@
+ # 2026-11-18（M7）：测试已移入 tests/ 子目录，HERE 指回包目录以保持
+ # 原有全部派生表达式（str(HERE)/HERE.parent/HERE/"x.py"）语义不变。
+ HERE = Path(__file__).resolve().parent.parent
+-FIXTURE = Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/contracts/fixtures/map_ml_two_surfaces.json'
++FIXTURE = Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts/fixtures/map_ml_two_surfaces.json'
+ NODE = HERE / 'multi_map_node.py'
+ OUT = Path('/tmp/r998_smoke.json')
+ STATE = Path('/tmp/r998_state')
+@@ -80,7 +80,7 @@
+         value = copy.deepcopy(base)
+         value['map_id'] = map_id
+         path.write_text(json.dumps(value))
+-    flat = json.loads((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/contracts/fixtures/map_2d_flat.json').read_text())
++    flat = json.loads((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts/fixtures/map_2d_flat.json').read_text())
+     flat['map_id'] = 'map_c'
+     flat['layers'][0]['data_uri'] = str(PGM_C)
+     MAP_C.write_text(json.dumps(flat))
+

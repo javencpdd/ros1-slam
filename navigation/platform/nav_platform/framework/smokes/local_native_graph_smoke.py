@@ -101,7 +101,7 @@ def main():
         from std_msgs.msg import Bool, String
         rospy.init_node('r1025_smoke', anonymous=True, disable_signals=True)
         delta_node = start([sys.executable, '-B',
-                            str(FRAMEWORK.parents[3] / 'ws/src/80_algorithm/v8_algorithm/representation' / 'delta_map_node.py'),
+                            str(FRAMEWORK.parents[3] / 'navigation/maps/navigation_maps_service' / 'delta_map_node.py'),
                             '_map_json:=' + str(FRAMEWORK.parent / 'contracts' / 'fixtures'
                                                 / 'map_ml_two_surfaces.json'),
                             '_state_path:=' + str(STATE),

@@ -1,0 +1,140 @@
+{
+  "counts": {
+    "FAIL": 1,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 8,
+    "actual": 9,
+    "expected": 9
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "mapping.map_bundle"
+  ],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "mapping",
+  "quick": false,
+  "reasons": [
+    "failed suites: mapping.map_bundle"
+  ],
+  "records": [
+    {
+      "duration_s": 0.277,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_service"
+    },
+    {
+      "duration_s": 0.124,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 1,
+      "reason": "rc=1 expected 0",
+      "status": "FAIL",
+      "suite_id": "mapping.map_bundle"
+    },
+    {
+      "duration_s": 0.224,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_cache_delta"
+    },
+    {
+      "duration_s": 0.356,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.elevation_router"
+    },
+    {
+      "duration_s": 0.154,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.multi_map"
+    },
+    {
+      "duration_s": 0.127,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.semantic"
+    },
+    {
+      "duration_s": 0.306,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.open_data"
+    },
+    {
+      "duration_s": 0.106,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.occupancy"
+    },
+    {
+      "duration_s": 0.122,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.support_map"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:mapping.map_service",
+      "criteria:mapping.map_bundle",
+      "criteria:mapping.map_cache_delta",
+      "criteria:mapping.elevation_router",
+      "criteria:mapping.multi_map",
+      "criteria:mapping.semantic",
+      "criteria:mapping.open_data",
+      "criteria:mapping.occupancy",
+      "criteria:mapping.support_map"
+    ],
+    "environment": "host",
+    "plan_id": "mapping",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "mapping:host_full:58d65eb4ab56",
+    "suite_ids": [
+      "mapping.map_service",
+      "mapping.map_bundle",
+      "mapping.map_cache_delta",
+      "mapping.elevation_router",
+      "mapping.multi_map",
+      "mapping.semantic",
+      "mapping.open_data",
+      "mapping.occupancy",
+      "mapping.support_map"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Mapping",
+  "verdict": "FAIL"
+}

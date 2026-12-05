@@ -4,11 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "navigation-maps-service"
-version = "0.1.0"
-description = "Versioned map content service for navigation (map.v1 identity / delta / snapshot)"
+version = "0.2.0"
+description = "Versioned map content service and map service family (identity / delta / snapshot / router / cache / bundle)"
 requires-python = ">=3.8"
 dependencies = []
 
 [tool.setuptools]
 packages = []
-py-modules = ["map_service"]
+py-modules = [
+    "map_service",
+    "map_bundle",
+    "map_cache",
+    "map_router",
+    "occupancy_adapter",
+    "open_data_import",
+    "ros_map_codec",
+]

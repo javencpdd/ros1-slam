@@ -1,0 +1,27 @@
+test_clearance_api (test_map_service.MapServiceTests) ... ok
+test_evidence_integration (test_map_service.MapServiceTests)
+证据层随版本管理：证据变化即内容变化（升版）；摘要按足迹统计。 ... ok
+test_existing_unsupported_surface_is_not_reported_as_support (test_map_service.MapServiceTests) ... ok
+test_fractional_query_does_not_extend_roof_past_footprint (test_map_service.MapServiceTests) ... ok
+test_map_id_and_contract_guards (test_map_service.MapServiceTests) ... ok
+test_negative_fractional_query_does_not_truncate_toward_zero (test_map_service.MapServiceTests) ... ok
+test_publish_and_update_semantics (test_map_service.MapServiceTests) ... ok
+test_snapshot_rejects_foreign_or_tampered_state (test_map_service.MapServiceTests) ... ok
+test_snapshot_round_trip_restores_evidence_and_continues (test_map_service.MapServiceTests) ... ok
+test_store_round_trips_multiple_map_ids (test_map_service.MapServiceTests) ... ok
+test_version_drift_check (test_map_service.MapServiceTests) ... ok
+test_empty_evidence_has_same_digest_as_none (test_map_service_s3.ContentIdentityTests) ... ok
+test_identical_copy_passes (test_map_service_s3.ContentIdentityTests) ... ok
+test_same_version_but_changed_content_is_rejected (test_map_service_s3.ContentIdentityTests) ... ok
+test_delta_records_base_and_target_and_survives_reload (test_map_service_s3.DeltaTraceTests) ... ok
+test_stale_base_and_replay_conflict (test_map_service_s3.DeltaTraceTests) ... ok
+test_publish_keeps_its_own_snapshot (test_map_service_s3.ImmutabilityTests) ... ok
+test_update_keeps_its_own_snapshot (test_map_service_s3.ImmutabilityTests) ... ok
+test_unknown_view_is_rejected (test_map_service_s3.ViewTests) ... ok
+test_view_digest_changes_with_map_content (test_map_service_s3.ViewTests) ... ok
+test_views_keep_same_xy_layers_and_bind_source (test_map_service_s3.ViewTests) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.071s
+
+OK

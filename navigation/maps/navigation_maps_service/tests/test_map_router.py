@@ -12,10 +12,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 # R3-03C：map_service 与其测试迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/algorithms/common/geometry'))
-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service'))
-sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'navigation/maps/navigation_maps_service/tests'))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service/tests'))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src').resolve()))
 import map_router  # noqa: E402
 import map_service as svc  # noqa: E402
 import test_map_delta as td  # noqa: E402
@@ -23,7 +23,7 @@ import test_map_service as tm  # noqa: E402
 
 # 2026-11-18（M7）：改用 HERE 表达（HERE 已指 representation 目录，HERE.parent = nav_platform），
 # 避免再写一条不跟 HERE 同步的内联 __file__ 层级。
-FLAT = Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/contracts/fixtures/map_2d_flat.json'
+FLAT = Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/contracts/fixtures/map_2d_flat.json'
 
 
 def map_value(map_id):

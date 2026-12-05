@@ -1,0 +1,35 @@
+== verify_install ==
+VERIFY_RC=0
+== dist-packages import, pure python modules (no ROS, no source) ==
+DIST_MODULE map_service /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/map_service.py
+DIST_MODULE map_bundle /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/map_bundle.py
+DIST_MODULE map_cache /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/map_cache.py
+DIST_MODULE map_router /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/map_router.py
+DIST_MODULE occupancy_adapter /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/occupancy_adapter.py
+DIST_MODULE open_data_import /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/open_data_import.py
+DIST_IMPORT_RC= 0
+DIST_IMPORT_EXT_RC=0
+== ROS env: find_node / rospack / ros-dependent codec ==
+FIND_NODE delta_map_node.py ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/navigation_maps_service/delta_map_node.py']
+FIND_NODE map_cache_node.py ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/navigation_maps_service/map_cache_node.py']
+FIND_NODE map_delta_relay.py ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/navigation_maps_service/map_delta_relay.py']
+FIND_NODE map_merge_node.py ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/navigation_maps_service/map_merge_node.py']
+FIND_NODE map_node.py ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/navigation_maps_service/map_node.py']
+FIND_NODE multi_map_node.py ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/navigation_maps_service/multi_map_node.py']
+FINDNODE_RC= 0
+DIST_MODULE ros_map_codec /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/lib/python3/dist-packages/ros_map_codec.py
+CODEC_RC= 0
+FINDNODE_EXT_RC=0
+[rospack] Unable to create temporary cache file /opt/ros1-slam/.ros/.rospack_cache.kvpfdr: Read-only file system
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install/share/navigation_maps_service
+ROSPACK_RC=0
+== ready / identity ==
+{
+  "identity_sha256": "2a05bb70d79f3b3de06fd938950a167cce450963382d2ad4a255bf24bd69ecb6",
+  "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232/install",
+  "setup_sha256": "42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9",
+  "python_inventory_sha256": "2fb919e4b31e77e259695a0e30859253ee2755ea5ed7a88c336dcb867e2bc609"
+}
+IDENT {"build_key": "2e7ebcc7dd820e9d245bf132e2f9b821127029d07348bbd752cc3c0669003232", "environment_sha256": "3ea6015f45e4d526053bc7e83f118e12f33eddd3e42edba1a5f476a080393a86", "package_sources_sha256": "cbcca9711a7e91110090cbd2db957ff4cd7af4efd4443e8deac4f261aef81fe3", "profiles_sha256": "083bdf196bc1fd828c867059cc6df641b3f9765e26a71903cafec17c8b4279ad"}
+ROOTS_MAPS True
+R303C2_MARKERS_DONE

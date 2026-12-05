@@ -167,10 +167,6 @@
       "executables": [
         "local_planner/cmd3d_mux_node.py",
         "local_planner/kinematic3d_node.py",
-        "representation/delta_map_node.py",
-        "representation/map_cache_node.py",
-        "representation/map_delta_relay.py",
-        "representation/map_merge_node.py",
         "run_cmd3d_mux.py"
       ]
     },
@@ -212,6 +208,16 @@
       "files": [],
       "executables": [
         "safety_core_node.py"
+      ]
+    },
+    "navigation_maps_service": {
+      "launches": [],
+      "files": [],
+      "executables": [
+        "delta_map_node.py",
+        "map_cache_node.py",
+        "map_delta_relay.py",
+        "map_merge_node.py"
       ]
     }
   }
