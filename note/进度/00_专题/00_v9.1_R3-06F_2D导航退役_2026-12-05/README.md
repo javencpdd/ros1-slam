@@ -20,7 +20,7 @@
 | 类别 | 行数 |
 | --- | ---: |
 | `planning/global/planar` | 6 |
-| `40_navigation/lite3_navigation`（含其 launch 5 件） | 25 |
+| `40_navigation/lite3_navigation`（含其自带 launch 3 件） | 25 |
 | `calibration/flat2d` | 296 |
 | 顶层 2D launch（mode_navigation/mode_nav_stub/mode_nav_sim/mode_sim_teb/interactive_2d） | 5 |
 | 其余随迁测试/夹具/构建/verify 同步 | 24 |
@@ -57,7 +57,8 @@
 
 ### 4.1 退役包缺失
 
-两代际 `install/` 树对 `lite3_navigation`、`navigation_global_planar`、`flat2d` 查找均为 0 命中；
+两代际 `install/` 树对 `lite3_navigation`、`navigation_global_planar`、`flat2d` 路径级查找均为 0 命中
+（内容级仍有带退役注/§6 例外的旧引用，见复核 D1）；
 `rospack find lite3_navigation` 在两代 install 环境下均报 `not found`。
 
 ### 4.2 x86_sim 无源码安装态真实运行（`r306f_install_probe_x86_sim_round3.log`，`PROBE_RC=0`，代际 `4c83130c…`）
@@ -156,5 +157,6 @@
 ## 7. 独立 L1
 
 首轮 L1 对 `8f575c06` 判 FAIL（阻断 B1 已修，见 §6）；第二轮 L1 对 `5736cedd` 判 FAIL（阻断 B1–B4 已修，见 §6）。
-第三轮提交后由独立 unit/session 重做 L1；被审提交与 L1 绑定见 Bridge `done` 记录；本 README、清单与全部日志
-随被审提交入库（报告另起 `docs(verify)` 提交）。
+第三轮 L1（`l1-r306f-r3` / session `4d444148…`）对 `384933df` 总评 **PASS**、0 阻断，D1–D10 为非阻断记录；
+报告随本 `docs(verify)` 提交入库，并接受 D1（路径级 0 命中口径）、D7（launch 件数括注）与 D9（web 措辞）订正。
+被审提交与 L1 绑定见 Bridge `done` 记录；本 README、清单与全部日志随被审提交入库。

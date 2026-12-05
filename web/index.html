@@ -1377,7 +1377,7 @@ bash web/assets/demo/start_lite3_mujoco_demo.sh --stop
         </article>
         <article class="card reveal">
           <h3>设置起点 / 终点</h3>
-          <p><b>Stage A 是固定脚本，不能设任意目标。</b>原 2D 交互栈（<code>interactive_2d.launch</code>）已随 R3-06F 退役；当前 3D 仿真入口为 <code>mode_sim_bt.launch</code>。<br>以下 <span class="mono">sim_pose.py --goal</span> 示例仅对应已退役的 flat2d <span class="mono">move_base</span>，不再构成导航入口；3D 链请走 BT/任务入口。<b>起点</b>：用脚本改模型位姿。</p>
+          <p><b>Stage A 是固定脚本，不能设任意目标。</b>原 2D 交互栈（<code>interactive_2d.launch</code>）已随 R3-06F 退役；当前 3D 仿真入口为 <code>mode_sim_bt.launch</code>。<br>原 <span class="mono">sim_pose.py --goal</span> 目标示例随已退役的 flat2d <span class="mono">move_base</span> 一并删除，不再构成导航入口；3D 链请走 BT/任务入口。<b>起点</b>：用脚本改模型位姿。</p>
           <pre><code><span class="cmt"># 在仓库根目录执行</span>
 <span class="kw">cd</span> subprojects/simulation/ws/src/lite3_gazebo_sim/scripts
 <span class="cmt"># 起点 (1.0, 0.5)、朝 30°；落稳 2 s 并取消当前目标</span>
