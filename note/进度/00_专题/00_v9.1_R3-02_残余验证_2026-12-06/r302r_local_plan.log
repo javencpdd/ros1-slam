@@ -1,0 +1,112 @@
+{
+  "counts": {
+    "FAIL": 2,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 4,
+    "actual": 6,
+    "expected": 6
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "local.execution_known_red",
+    "local.pose_mux"
+  ],
+  "invalid": [],
+  "known_red": [
+    "local.execution_known_red",
+    "local.pose_mux"
+  ],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "local_planning",
+  "quick": false,
+  "reasons": [
+    "failed suites: local.execution_known_red, local.pose_mux",
+    "known red: local.execution_known_red, local.pose_mux"
+  ],
+  "records": [
+    {
+      "duration_s": 4.969,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.native"
+    },
+    {
+      "duration_s": 0.339,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.contracts"
+    },
+    {
+      "duration_s": 9.088,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 1,
+      "reason": "original 27 tests: 6 FAIL/3 ERROR; R0 baseline b04bb072 (execution.log)",
+      "status": "FAIL",
+      "suite_id": "local.execution_known_red"
+    },
+    {
+      "duration_s": 0.412,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.dynamic"
+    },
+    {
+      "duration_s": 3.492,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 0,
+      "reason": "80 tests: 79 pass + the 7th failure of the registered 234-test R0 baseline (test_mid_step_catchup, E_LOCAL_SUPPORT != track); reproduced at b04bb072",
+      "status": "FAIL",
+      "suite_id": "local.pose_mux"
+    },
+    {
+      "duration_s": 0.09,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.trajectory_validation"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:local.native",
+      "criteria:local.contracts",
+      "criteria:local.execution_known_red",
+      "criteria:local.dynamic",
+      "criteria:local.pose_mux",
+      "criteria:local.trajectory_validation"
+    ],
+    "environment": "host",
+    "plan_id": "local_planning",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "local_planning:host_full:5879faed6e0c",
+    "suite_ids": [
+      "local.native",
+      "local.contracts",
+      "local.execution_known_red",
+      "local.dynamic",
+      "local.pose_mux",
+      "local.trajectory_validation"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Local Planning",
+  "verdict": "FAIL"
+}

@@ -1,0 +1,61 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "local_planning",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_a5_dynamic_local",
+        "test_dynamic_margin",
+        "test_contact_egress",
+        "test_gait_switch",
+        "test_localization_loss_task_drop"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/tests",
+      "duration_s": 0.667,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "...................................\n----------------------------------------------------------------------\nRan 35 tests in 0.276s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "local.dynamic"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:local.dynamic"
+    ],
+    "environment": "host",
+    "plan_id": "local_planning",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "local_planning:explicit:b2381c091bf5",
+    "suite_ids": [
+      "local.dynamic"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Local Planning",
+  "verdict": "PASS"
+}
