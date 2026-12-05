@@ -1,0 +1,57 @@
+test_T1_near_waypoint_scan_reaches_lookahead (test_stair_ahead.FarPathTests)
+T1：航点 0.3 m、平地。延长段必须把扫描距离撑到 lookahead 附近。 ... ok
+test_T2_near_waypoint_still_sees_step_at_1m2 (test_stair_ahead.FarPathTests)
+T2：航点 0.3 m、台阶在 1.2 m。延长段生效时这一级台阶必须被看见。 ... ok
+test_T3_far_waypoint_two_points_still_works (test_stair_ahead.FarPathTests)
+T3：航点 2.5 m（不需延长，只有两点）。补齐逻辑不许把正常场景搞坏。 ... ok
+test_T4_flat_ground_reports_no_fake_step (test_stair_ahead.FarPathTests)
+T4（反向用例）：平地、航点 2 m。不许凭空造出 `step_m`。 ... ok
+test_T5_without_extension_must_flip_red (test_stair_ahead.FarPathTests)
+T5（反控）：把第三点摘掉退回两点，T1／T2 必须同时翻红。 ... ok
+test_T6_known_failure_right_turn_after_near_waypoint (test_stair_ahead.FarPathTests)
+T6（已知失败模式，只登记不判通过）：航点 0.5 m 后右转，台阶在右转之后 1.0 m。 ... ok
+test_detects_step_ahead (test_stair_ahead.StairAheadTests) ... ok
+test_lookahead_blocks_detection (test_stair_ahead.StairAheadTests) ... ok
+test_min_step_filters_small_ledges (test_stair_ahead.StairAheadTests) ... ok
+test_pose_off_support (test_stair_ahead.StairAheadTests) ... ok
+test_clearance_responds_to_half_width (test_terrain_observer.TerrainObserverTests) ... ok
+test_column_major_roundtrip (test_terrain_observer.TerrainObserverTests) ... ok
+test_empty_set_refused (test_terrain_observer.TerrainObserverTests) ... ok
+test_f10_step_vs_slope_same_envelope (test_terrain_observer.TerrainObserverTests) ... ok
+test_flat_ground_is_none (test_terrain_observer.TerrainObserverTests) ... ok
+test_injection_wall_becomes_blocked (test_terrain_observer.TerrainObserverTests) ... ok
+test_reverse_control (test_terrain_observer.TerrainObserverTests) ... ok
+test_shadow_compare_never_writes_gait (test_terrain_observer.TerrainObserverTests) ... ok
+test_world_to_cell_center (test_terrain_observer.TerrainObserverTests) ... ok
+test_assist_vetoes_slope_misclassification (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_contract_gates_reach_decision (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_default_gait_sequence_unchanged (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_defaults_are_conservative (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_gait_change_republishes_inside_window_only (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_moving_pose_blocks_republish (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_shadow_channel_publishes_terrain (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_shadow_never_changes_gait (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_status_reports_source_and_mode (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_template_contract_falls_back (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_all_six_gates_declared_with_authority (test_evt_gates.EvtGateTests) ... ok
+test_empty_evidence_refused_not_green (test_evt_gates.EvtGateTests) ... ok
+test_entry_does_not_release_inner_l2_gates (test_evt_gates.EvtGateTests) ... ok
+test_entry_token_is_explicit_and_not_inferred (test_evt_gates.EvtGateTests) ... ok
+test_injection_and_reverse_control (test_evt_gates.EvtGateTests) ... ok
+test_l2_gate_needs_explicit_release_token (test_evt_gates.EvtGateTests) ... ok
+test_missing_role_directory_does_not_raise (test_evt_gates.EvtGateTests) ... ok
+test_presence_guard_applies_to_estop_too (test_evt_gates.EvtGateTests) ... ok
+test_role_table_reads_the_real_role_directory (test_evt_gates.EvtGateTests) ... ok
+test_selftest_passes (test_evt_gates.EvtGateTests) ... ok
+test_sheet_has_no_vendor_numbers_from_official_stack (test_evt_gates.EvtGateTests) ... ok
+test_sheet_injection_effectiveness_and_reverse_control (test_evt_gates.EvtGateTests) ... ok
+test_sheet_is_blank_and_guarded (test_evt_gates.EvtGateTests) ... ok
+test_sheet_refuses_empty_and_detects_missing_guard (test_evt_gates.EvtGateTests) ... ok
+test_spawned_agent_role_is_not_physical_presence (test_evt_gates.EvtGateTests) ... ok
+test_unknown_gate_refused (test_evt_gates.EvtGateTests) ... ok
+test_withdrawing_entry_flips_stage_flag_but_not_gate_states (test_evt_gates.EvtGateTests) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.076s
+
+OK

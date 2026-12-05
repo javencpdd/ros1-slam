@@ -1,0 +1,32 @@
+test_all_six_gates_declared_with_authority (test_evt_gates.EvtGateTests) ... ok
+test_empty_evidence_refused_not_green (test_evt_gates.EvtGateTests) ... ok
+test_entry_does_not_release_inner_l2_gates (test_evt_gates.EvtGateTests) ... ok
+test_entry_token_is_explicit_and_not_inferred (test_evt_gates.EvtGateTests) ... ok
+test_injection_and_reverse_control (test_evt_gates.EvtGateTests) ... ok
+test_l2_gate_needs_explicit_release_token (test_evt_gates.EvtGateTests) ... ok
+test_missing_role_directory_does_not_raise (test_evt_gates.EvtGateTests) ... ok
+test_presence_guard_applies_to_estop_too (test_evt_gates.EvtGateTests) ... ok
+test_role_table_reads_the_real_role_directory (test_evt_gates.EvtGateTests) ... ok
+test_selftest_passes (test_evt_gates.EvtGateTests) ... ok
+test_sheet_has_no_vendor_numbers_from_official_stack (test_evt_gates.EvtGateTests) ... ok
+test_sheet_injection_effectiveness_and_reverse_control (test_evt_gates.EvtGateTests) ... ok
+test_sheet_is_blank_and_guarded (test_evt_gates.EvtGateTests) ... ok
+test_sheet_refuses_empty_and_detects_missing_guard (test_evt_gates.EvtGateTests) ... ok
+test_spawned_agent_role_is_not_physical_presence (test_evt_gates.EvtGateTests) ... ok
+test_unknown_gate_refused (test_evt_gates.EvtGateTests) ... ok
+test_withdrawing_entry_flips_stage_flag_but_not_gate_states (test_evt_gates.EvtGateTests) ... ok
+test_assist_vetoes_slope_misclassification (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_contract_gates_reach_decision (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_default_gait_sequence_unchanged (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_defaults_are_conservative (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_gait_change_republishes_inside_window_only (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_moving_pose_blocks_republish (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_shadow_channel_publishes_terrain (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_shadow_never_changes_gait (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_status_reports_source_and_mode (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_template_contract_falls_back (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.236s
+
+OK

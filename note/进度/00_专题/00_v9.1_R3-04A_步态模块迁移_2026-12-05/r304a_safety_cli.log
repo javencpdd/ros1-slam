@@ -1,0 +1,79 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 2,
+    "actual": 2,
+    "expected": 2
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "safety",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_gait_gates",
+        "test_gait_decision"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/navigation/robots/gait/tests",
+      "duration_s": 0.105,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.001s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "safety.gait_pure"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_evt_gates",
+        "test_gait_guard_wiring"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests",
+      "duration_s": 0.391,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "...........................\n----------------------------------------------------------------------\nRan 27 tests in 0.171s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "safety.gates"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:safety.gait_pure",
+      "criteria:safety.gates"
+    ],
+    "environment": "host",
+    "plan_id": "safety",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "safety:explicit:c7e01ee636ba",
+    "suite_ids": [
+      "safety.gait_pure",
+      "safety.gates"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Safety",
+  "verdict": "PASS"
+}

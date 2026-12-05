@@ -7,7 +7,13 @@ consumer of the gait topic and the safety mux stays the only /cmd_vel writer.
 """
 import os as _os
 import sys as _sys
-_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_sys.path.insert(0, _os.path.dirname(_HERE))
+_ROBOTS_GAIT = _os.path.join(
+    _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))),
+    'robots', 'gait')
+if _os.path.isdir(_ROBOTS_GAIT):
+    _sys.path.insert(0, _ROBOTS_GAIT)
 import json
 import math
 import time
@@ -20,7 +26,7 @@ from std_msgs.msg import String
 import stair_ahead
 
 
-from gait_decision import GaitDecision
+from robots_gait.gait_decision import GaitDecision
 
 
 class GaitGuardNode(object):
@@ -74,7 +80,7 @@ class GaitGuardNode(object):
         # 故上面 1—39 行不得改动；新逻辑一律追加在此之后。
         # 默认 gate_source=declared、perception_mode=shadow 时，
         # /v8/chassis/gait 的输出与改造前逐字一致（可用双版本对表证明）。
-        import gait_gates
+        from robots_gait import gait_gates
         import terrain_observer
         self._gait_gates = gait_gates
         self._terrain = terrain_observer

@@ -4,18 +4,12 @@
 门值数值一律不在此硬编码为「应改成多少」：没有真机实测就没有依据改数值，
 本件只验证「可反算、可拒用、可回退」这套机制本身。
 """
-import sys as _sys
-from pathlib import Path as _Path
-
-_BASE = _Path(__file__).resolve().parent.parent
-for _entry in ('', 'nodes', 'tools', 'smokes'):
-    _sys.path.insert(0, str(_BASE / _entry) if _entry else str(_BASE))
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(_BASE))
-from gait_gates import resolve_gates, validate_declared  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from robots_gait.gait_gates import resolve_gates, validate_declared  # noqa: E402
 
 
 DECLARED = {'lookahead_m': 1.5, 'enter_m': 1.0, 'exit_m': 1.5,

@@ -1,16 +1,10 @@
 """步态决策状态机单测（纯 Python，无 ROS）。"""
-import sys as _sys
-from pathlib import Path as _Path
-
-_BASE = _Path(__file__).resolve().parent.parent
-for _entry in ('', 'nodes', 'tools', 'smokes'):
-    _sys.path.insert(0, str(_BASE / _entry) if _entry else str(_BASE))
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(_BASE))
-from gait_decision import GaitDecision  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from robots_gait.gait_decision import GaitDecision  # noqa: E402
 
 
 def ahead(step_m, distance_m):
