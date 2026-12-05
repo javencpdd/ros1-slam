@@ -5,8 +5,8 @@
 
 ## 1. 迁移与改动
 
-- 9 受管文件 `ws/src/20_localization/lite3_localization` → `navigation/algorithms/localization/lite3_localization`：
-  8 件 sha256 全同（launch×3、package.xml、README、两脚本、测试；见 `g7_sha_before/after.txt`），
+- 10 受管文件 `ws/src/20_localization/lite3_localization` → `navigation/algorithms/localization/lite3_localization`：
+  8 件 sha256 全同（D1 计数口径：含 CMakeLists 与 verify 共 10 件）（launch×3、package.xml、README、两脚本、测试；见 `g7_sha_before/after.txt`），
   `CMakeLists.txt` 仅新增 `catkin_install_python(scripts)`＋`install(launch)`（基包此前不安装 launch/scripts，
   安装态无法 `$(find)/rosrun`，G7 退出条件要求安装探针）；`verify/v_fd_h_name_contract.sh` 仅 HDL 路径锚点。
 - 消费者改指（8 文件）：`manifest_global_localization_lite3.json` source、`provenance_core.json` source、
@@ -32,10 +32,24 @@
 
 ## 3. 作用域
 
-- 卡作用域＋扩围登记：`a6_native_recovery_live_smoke.py`、`SIM_TO_REAL_PARAM_SHEET.yaml.template`、
-  `v_deferred_clause_scan.sh`（均为旧路径消费者）；CMakeLists 安装规则按 G7 退出条件新增。
+- 卡作用域＋扩围登记：`a6_native_recovery_live_smoke.py`（原卡误写为 a6_ndt，实件为 a6_native，D2）、
+  `SIM_TO_REAL_PARAM_SHEET.yaml.template`、`v_deferred_clause_scan.sh`（均为旧路径消费者）；CMakeLists 安装规则按 G7 退出条件新增。
+- 既有/格式登记（L1 D3–D5）：活动树仅余 3 处非功能旧路径文本（两处注释与 VCC 历史引用键）；
+  CMakeLists 末尾缺换行（D4）留待后续格式化；`mode_localize` 全链受既有 `livox_ros_driver2` 安装
+  symlink 断链阻断（旧代际同值，D5，非本切片引入）。
 - 未改第三方 HDL、未改冻结判据/外参/ROS2。
 
 ## 4. 索引
 
 - 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`。
+
+## 5. 独立 L1 复核
+
+- 复核单元 `l1-g7-r1`，session `d886d42d-bf1c-526d-a70f-8fc57fba6c4f`；被审提交
+  `a18d7a7bc611e134874dd3c5e98446c8ff147953`；报告 `L1_独立复核报告_a18d7a7b.md`（本轮收口提交入库）。
+- 总评：PASS（0 阻断，D1–D5）。36 件差异全在作用域/扩围；8 件字节全同、CMakeLists 旧 4 行＋安装段、
+  verify 仅 HDL 行；消费面 0 旧功能引用；双 plan 与代际 build_key 独立复算命中；安装树 launch×3＋
+  可执行脚本×2；双代际无源码探针 `PROBE_FAIL_COUNT=0`（无外参 fail-closed、带外参 rc=0）；
+  SYN 88/PYST 70/DC 自测 rc=0；证据索引 16/16。
+- 接受 D1–D5：D1 计数已订正为 10 件；D2 扩围命名已订正为 a6_native；D3 非功能旧路径文本登记；
+  D4 CMakeLists 换行留格式债；D5 livox 安装断链为旧代际既有。
