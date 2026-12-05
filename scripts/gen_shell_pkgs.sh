@@ -10,8 +10,13 @@ declare -A PKGS=(
   [navigation/safety]="M6"
   [70_bringup/lite3_bringup]="TOP"
 )
+# 显式包名覆盖：目录 basename 与 ROS 包名不一致时必须在此登记，
+# 否则脚手架会以错误包名覆写目标包 CMakeLists/package.xml。
+declare -A PKG_NAMES=(
+  [navigation/safety]="navigation_safety"
+)
 for rel in "${!PKGS[@]}"; do
-  name=$(basename "$rel"); d="$ROOT/$rel"
+  name=${PKG_NAMES[$rel]:-$(basename "$rel")}; d="$ROOT/$rel"
   mkdir -p "$d"/{launch/stub,launch/sink,config,scripts,verify}
   cat > "$d/package.xml" <<EOF
 <?xml version="1.0"?>
