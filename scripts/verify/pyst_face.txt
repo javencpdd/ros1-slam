@@ -107,3 +107,8 @@ scripts/build/test_target_workspace.py
 #   本面只增不减、不改既有 rc 语义 ⇒ 属可自走。★纯 `.py` 只入 PYST、不入 SYN★（先例同上）。
 navigation/algorithms/planning/global/spatial/far/far_node.py
 navigation/algorithms/planning/global/spatial/far/scripts/run_global_far.py
+navigation/algorithms/common/local_motion/scripts/cmd3d_mux_node.py
+navigation/algorithms/common/local_motion/scripts/run_cmd3d_mux.py
+navigation/algorithms/common/local_motion/tests/test_cmd3d_arbiter.py
+navigation/algorithms/tracking/lite3_tracking/kinematic3d_node.py
+navigation/algorithms/tracking/lite3_tracking/tests/test_kinematic3d.py

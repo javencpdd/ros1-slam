@@ -166,7 +166,7 @@ SUITES: Tuple[Suite, ...] = (
           ('navigation/interfaces',
            'navigation/algorithms/planning/local/spatial/local_native',
            'navigation/algorithms/tracking/lite3_tracking/tests',
-           'ws/src/80_algorithm/v8_algorithm/local_planner/tests'),
+           'navigation/algorithms/common/local_motion/tests'),
           expected_rc=1, known_red=True,
           description='80 tests: 79 pass + the 7th failure of the registered '
                       '234-test R0 baseline (test_mid_step_catchup, '

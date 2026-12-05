@@ -148,13 +148,13 @@ gaits:
 # 字段组 → 仓内注入点（现读事实，不是待填数值）。
 injection_map:
   envelope:
-    - 'local_planner/cmd3d_mux_node.py:2-6，唯一 /cmd_vel 写者，按步态名动态限速'
+    - 'navigation/algorithms/common/local_motion/scripts/cmd3d_mux_node.py:2-6，唯一 /cmd_vel 写者，按步态名动态限速'
     - 'configs/lite3/graph_3d_lite3.yaml:85-100，gait_guard 门限'
   tracking:
-    - 'local_planner/kinematic3d_node.py:15-19，integrate 误差注入'
+    - 'navigation/algorithms/tracking/lite3_tracking/kinematic3d_node.py:15-19，integrate 误差注入'
     - 'boundary/gazebo_endpoint.py:24-30，平面运动学积分'
   latency_jitter:
-    - 'local_planner/kinematic3d_node.py:89-90，stale 超时'
+    - 'navigation/algorithms/tracking/lite3_tracking/kinematic3d_node.py:89-90，stale 超时'
     - 'boundary/gazebo_endpoint.py:108-115，SetModelState 抖动注入'
   failure:
     - 'framework/nodes/stair_gait_guard_node.py:53-55，步态名与降级'

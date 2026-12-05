@@ -68,7 +68,7 @@ pose/obstacles/localization 需持续心跳，缺失/过期输出零速。PoseSt
 
 ## 两种命令链
 
-[cmd3d_mux_node.py](../../../../../../ws/src/80_algorithm/v8_algorithm/local_planner/cmd3d_mux_node.py) 为实验三维 carrier 保留 map 系 xyz，检查 frame/时效/hold 后写唯一 `/cmd_vel`；它不是 Lite3 平面 mux 的同义替代（暂留 v8_algorithm，退出条件见迁移切片记录）。[pose_mux_node.py](../../../../../tracking/lite3_tracking/pose_mux_node.py) 提供定位源交接门，相关 smoke 验证一致切换与跳变拒绝。
+[cmd3d_mux_node.py](../../../../common/local_motion/scripts/cmd3d_mux_node.py) 为实验三维 carrier 保留 map 系 xyz，检查 frame/时效/hold 后写唯一 `/cmd_vel`；它不是 Lite3 平面 mux 的同义替代（R3-06D 已迁入 navigation/algorithms/common/local_motion）。[pose_mux_node.py](../../../../../tracking/lite3_tracking/pose_mux_node.py) 提供定位源交接门，相关 smoke 验证一致切换与跳变拒绝。
 
 Lite3 app 采用 plain Twist→`/cmd_vel_raw`→生产 safe_cmd_vel_mux→`/cmd_vel`。启用plain输出时验证有限非零四元数并规范化，按 Rz(yaw) 的逆旋转 map XY 到同一base原点的机体航向平面：yaw=π/2时 map(1,0)→body(0,-1)。非零vz请求（绝对值>1e-6，仅数值零容差）、非法姿态/速度（含数值转换溢出）或源时间均在两条命令发布之前决定归零，plain六轴零；关闭plain时保留map三维运动。此适配不含完整6D参考点平移、roll/pitch动态控制或支撑高度补偿，目标机/爬阶能力尚未验证。完整配置与限速/感知边界见[Lite3 配置](../../../../../../navigation/platform/nav_platform/configs/lite3/README.md)。
 
@@ -83,7 +83,7 @@ python3 -B navigation/algorithms/planning/local/spatial/local_native/tests/test_
 python3 -B navigation/algorithms/planning/local/spatial/local_native/tests/test_pose_command_adapter.py
 python3 -B -m unittest discover -s navigation/platform/nav_platform/common
 python3 -B navigation/algorithms/planning/local/spatial/local_native/tests/test_planner_worker.py
-python3 -B ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_cmd3d_arbiter.py
+python3 -B navigation/algorithms/common/local_motion/tests/test_cmd3d_arbiter.py
 python3 -B navigation/algorithms/planning/local/spatial/local_native/demo.py --out /tmp/a5-local.json
 ```
 

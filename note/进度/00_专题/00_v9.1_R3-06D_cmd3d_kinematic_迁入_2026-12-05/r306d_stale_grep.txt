@@ -1,0 +1,28 @@
+# 旧路径/旧入口残留扫描（代码+文档面，排除 note/workspaces/.git/archive/web/.workbuddy/.ai）
+./scripts/verify/r3_02_zdrift_probe.py:15:LOCAL = ROOT / 'ws/src/80_algorithm/v8_algorithm/local_planner'
+./scripts/verify/r3_02_reference_wiring_probe.py:32:     'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py', 'route_topic',
+./scripts/verify/r3_02_reference_wiring_probe.py:36:     'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py', 'waypoint_stream_topic',
+./scripts/verify/r3_02_reference_wiring_probe.py:40:     'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py', 'trajectory_ref_topic',
+./scripts/verify/collision_regression.py:23:sys.path.insert(0, os.path.join(REPO, 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+./scripts/verify/test_task_chain_ros.py:37:NODE = os.path.join(REPO, 'ws/src/80_algorithm/v8_algorithm/local_planner/path_goal_node.py')
+./scripts/verify/r3_02_projection_on_suite.py:18:LOCAL = ROOT / 'ws/src/80_algorithm/v8_algorithm/local_planner'
+./scripts/verify/r3_02_contact_projection_probe.py:18:LOCAL = ROOT / 'ws/src/80_algorithm/v8_algorithm/local_planner'
+./navigation/platform/nav_platform/README.md:49:python3 -B ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_local_native.py
+./navigation/platform/nav_platform/regression/a5_v8x1_stop_smoke.py:25:LOCAL = (Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')
+./navigation/platform/nav_platform/regression/a5_v8x1_stop_smoke.py:29:sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner').resolve()))
+./navigation/platform/nav_platform/regression/a5_v8x1_stop_smoke.py:279:                              str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')) + ':' +
+./navigation/platform/nav_platform/regression/a3d_algorithm_matrix.py:23:sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+./navigation/platform/nav_platform/regression/a7_exec_runtime.py:20:sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+./navigation/platform/nav_platform/regression/gazebo3d_live_map.py:24:LOCAL = (Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')
+./navigation/platform/nav_platform/regression/a5_gazebo3d_runtime.py:22:LOCAL = (Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')
+./navigation/platform/nav_platform/regression/nist_stairs_runtime.py:17:sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+./navigation/platform/nav_platform/regression/a45_3d_test.py:25:sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+./navigation/platform/nav_platform/regression/test_a5_v8x1_stop_smoke.py:9:sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner').resolve()))
+./navigation/platform/nav_platform/regression/a5_cross_layer_runtime.py:17:sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+./navigation/platform/nav_platform/regression/test_a5_cross_layer_runtime.py:9:sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner').resolve()))
+./navigation/platform/nav_platform/regression/a7_runtime_matrix.py:16:sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
+./navigation/platform/nav_platform/regression/a5_v8x1_runtime.py:24:LOCAL = (Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')
+./navigation/platform/nav_platform/regression/test_a3d_algorithm_matrix.py:11:sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner').resolve()))
+./navigation/algorithms/planning/local/spatial/local_native/package.xml:5:  <description>v9.1 局部规划：路径点/Route 入口、时空搜索与规划状态面（R3-02 自 v8_algorithm/local_planner 迁入）。</description>
+./ws/README.md:36:| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](../navigation/platform/nav_platform/common/pose_safety.py)、[`local ros_node.py`](src/80_algorithm/v8_algorithm/local_planner/ros_node.py)、[`Lite3 carrier`](../navigation/platform/nav_platform/framework/nodes/lite3_carrier_node.py)；物理停止链另验 |
+STALE_COUNT=22

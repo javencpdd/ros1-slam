@@ -1,0 +1,10 @@
+MUX_ALIVE=1
+CARRIER_ALIVE=1
+== mux cmdline ==
+python3 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c73cc3bbf10aaf14c2c39957896ab39b562a09edc35de4347fb0256cad90e61e/install/lib/local_motion/run_cmd3d_mux.py 
+== carrier cmdline ==
+python3 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c73cc3bbf10aaf14c2c39957896ab39b562a09edc35de4347fb0256cad90e61e/install/lib/lite3_tracking/kinematic3d_node.py 
+== mux exe ==
+/usr/bin/python3.8
+== carrier exe ==
+/usr/bin/python3.8

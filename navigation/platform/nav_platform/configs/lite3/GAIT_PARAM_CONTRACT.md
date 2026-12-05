@@ -168,9 +168,9 @@ python3 -B navigation/platform/nav_platform/configs/lite3/check_gait_contract_te
 | --- | --- |
 | 步态名与指令码全集 | `ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:40-46, 206-212` |
 | 当前在用的两个步态名 | `configs/lite3/graph_3d_lite3.yaml:95-96`、`framework/nodes/stair_gait_guard_node.py:38-39` |
-| 运动学载体积分器 | `local_planner/kinematic3d_node.py:15-19, 22-35, 89-90` |
+| 运动学载体积分器 | `navigation/algorithms/tracking/lite3_tracking/kinematic3d_node.py:15-19, 22-35, 89-90` |
 | Gazebo 位姿注入 | `boundary/gazebo_endpoint.py:24-30, 108-115` |
-| 唯一 `/cmd_vel` 写者 | `local_planner/cmd3d_mux_node.py:2-6` |
+| 唯一 `/cmd_vel` 写者 | `navigation/algorithms/common/local_motion/scripts/cmd3d_mux_node.py:2-6` |
 | 位姿汇不证明接触 / 步态 | `boundary/README.md:45` |
 | 参数迁移表缺口、禁止事项 | `note/10_真机上机Runbook.md:230-236` |
 | MuJoCo 接触动力学链 | `subprojects/simulation/ws/src/lite3_gazebo_sim/dynamics/README.md:47-49` |
