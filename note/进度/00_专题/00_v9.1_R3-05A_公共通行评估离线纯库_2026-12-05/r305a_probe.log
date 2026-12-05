@@ -1,0 +1,93 @@
+=== probe context ===
+PYTHONPATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/58ac036461c6666eb9d04017f54b2c29ac89eb795511a93c4e24764e36c60248/install/lib/python3/dist-packages
+CWD=/tmp
+SYS_PATH_ROSLAM ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/58ac036461c6666eb9d04017f54b2c29ac89eb795511a93c4e24764e36c60248/install/lib/python3/dist-packages']
+=== probe script ===
+import copy
+import json
+
+from navigation_traversability import TraversabilityError, assess
+import navigation_traversability as nt
+from navigation_traversability.fixtures import tested_profile
+
+print('MODULE_FILE', nt.__file__)
+profile = tested_profile()
+obs = {
+    'observation_id': 'obs-1', 'map_id': 'map-mezz', 'map_version': 2,
+    'frame': 'map', 'stamp': 100.0, 'source': 'fixture://terrain/obs-1',
+    'unknown_policy': 'keep_unknown',
+    'coverage': {'brake_margin_m': 1.0},
+    'validity': {'max_age_s': 2.0},
+    'cells': [
+        {'cell_id': 'c-free', 'x': 1, 'y': 0, 'slope_deg': 5,
+         'step_height_m': 0.02, 'roughness_m': 0.01, 'clearance_m': 0.6},
+        {'cell_id': 'c-risky', 'x': 2, 'y': 0, 'slope_deg': 18,
+         'step_height_m': 0.08, 'roughness_m': 0.025, 'clearance_m': 0.31},
+        {'cell_id': 'c-inf', 'x': 3, 'y': 0, 'slope_deg': 25,
+         'step_height_m': 0.02, 'roughness_m': 0.01, 'clearance_m': 0.6},
+        {'cell_id': 'c-unk', 'x': 4, 'y': 0, 'unknown': True, 'clearance_m': None},
+    ],
+}
+ctx = {
+    'robot': profile, 'robot_id': profile['robot_id'],
+    'capability_version': 'cap-fixture-1',
+    'map_id': 'map-mezz', 'map_version': 2, 'now': 100.5,
+    'conditions': {'speed_mps': 0.4},
+    'assessment_version': 'trav-assessment/1',
+    'provenance': {'planner': 'r3-05a-probe'},
+}
+a = assess(obs, ctx)
+print('ASSESSMENT', json.dumps({
+    'assessment_id': a['assessment_id'],
+    'classes': [c['class'] for c in a['cells']],
+    'summary': a['summary'], 'grants_motion': a['grants_motion'],
+    'brake': a['brake'], 'valid_until': a['validity']['valid_until'],
+    'unknown_class': a['cells'][-1]['class'],
+}, sort_keys=True))
+assert assess(obs, ctx)['assessment_id'] == a['assessment_id'], 'non-deterministic id'
+assert a['grants_motion'] is False
+assert a['summary'] == {'free': 1, 'risky': 1, 'infeasible': 1, 'unknown': 1}
+
+
+def expect(code, o, c):
+    try:
+        assess(o, c)
+    except TraversabilityError as exc:
+        print('REJECT', exc.code, 'OK' if exc.code == code else 'MISMATCH expected ' + code)
+        assert exc.code == code
+    else:
+        raise AssertionError('expected rejection ' + code)
+
+
+o = copy.deepcopy(obs); o['unknown_policy'] = 'treat_as_free'
+expect('E_TRAV_UNKNOWN_AS_FREE', o, ctx)
+o = copy.deepcopy(obs); o['stamp'] = 90.0
+expect('E_TRAV_OBSERVATION_EXPIRED', o, ctx)
+c = dict(ctx); c['map_version'] = 3
+expect('E_TRAV_MAP_MISMATCH', obs, c)
+c = dict(ctx); c['robot_id'] = 'other'
+expect('E_TRAV_ROBOT_MISMATCH', obs, c)
+o = copy.deepcopy(obs); o['cells'][0]['tested_prohibited'] = True
+expect('E_TRAV_CAPABILITY_UNVERIFIED', o, ctx)
+c = copy.deepcopy(ctx)
+c['robot']['capability']['max_slope_deg']['composition_use'] = 'prohibited'
+expect('E_TRAV_CAPABILITY_UNVERIFIED', obs, c)
+c = copy.deepcopy(ctx); c['conditions'] = {'speed_mps': 1.5}
+expect('E_TRAV_BRAKE_BOUNDARY', obs, c)
+c = copy.deepcopy(ctx); c['conditions'] = {'speed_mps': 0.8}
+o = copy.deepcopy(obs); o['coverage'] = {'brake_margin_m': 0.2}
+expect('E_TRAV_BRAKE_BOUNDARY', o, c)
+print('PROBE_OK')
+=== probe output ===
+MODULE_FILE /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/58ac036461c6666eb9d04017f54b2c29ac89eb795511a93c4e24764e36c60248/install/lib/python3/dist-packages/navigation_traversability/__init__.py
+ASSESSMENT {"assessment_id": "trav-fbc07a5501eb6cca", "brake": {"margin_m": 1.0, "speed_mps": 0.4, "stopping_distance_m": 0.098667, "within_boundary": true}, "classes": ["free", "risky", "infeasible", "unknown"], "grants_motion": false, "summary": {"free": 1, "infeasible": 1, "risky": 1, "unknown": 1}, "unknown_class": "unknown", "valid_until": 102.0}
+REJECT E_TRAV_UNKNOWN_AS_FREE OK
+REJECT E_TRAV_OBSERVATION_EXPIRED OK
+REJECT E_TRAV_MAP_MISMATCH OK
+REJECT E_TRAV_ROBOT_MISMATCH OK
+REJECT E_TRAV_CAPABILITY_UNVERIFIED OK
+REJECT E_TRAV_CAPABILITY_UNVERIFIED OK
+REJECT E_TRAV_BRAKE_BOUNDARY OK
+REJECT E_TRAV_BRAKE_BOUNDARY OK
+PROBE_OK
+PROBE_RC=0

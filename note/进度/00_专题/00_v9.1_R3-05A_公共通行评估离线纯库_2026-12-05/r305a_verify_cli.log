@@ -1,0 +1,57 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "traversability",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_assessment"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/navigation/algorithms/common/traversability/tests",
+      "duration_s": 0.151,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.002s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "traversability.public"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:traversability.public"
+    ],
+    "environment": "host",
+    "plan_id": "traversability",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "traversability:host_full:d6ab34089f40",
+    "suite_ids": [
+      "traversability.public"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Traversability",
+  "verdict": "PASS"
+}
