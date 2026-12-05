@@ -1,3 +1,4 @@
+5ed5692b refactor(R3-06D): cmd3d_mux 与 kinematic3d 迁入 local_motion/lite3_tracking
  .../algorithms/common/local_motion/CMakeLists.txt  |    12 +
  .../algorithms/common/local_motion/package.xml     |    12 +
  .../common/local_motion/scripts}/cmd3d_mux_node.py |     0
@@ -20,11 +21,11 @@
  .../r306d_build2.log                               |  5584 ++++
  .../r306d_build2_rc.txt                            |     1 +
  .../r306d_build_rc.txt                             |     1 +
- .../r306d_code_diffstat.txt                        |     2 +
+ .../r306d_code_diffstat.txt                        |    51 +
  .../r306d_fw_tests.log                             |     2 +
  .../r306d_gate_syn_pyst.log                        |     8 +
  .../r306d_generation_sha256.txt                    |     8 +
- .../r306d_git_status_porcelain.txt                 |    20 +
+ .../r306d_git_status_porcelain.txt                 |    50 +
  .../r306d_install_tree.txt                         |    19 +
  .../r306d_plan.json                                |   502 +
  .../r306d_plan_container.json                      |   502 +
@@ -38,6 +39,7 @@
  .../r306d_probe/r306d_roscore.log                  |    30 +
  .../r306d_pyflakes.log                             |     0
  .../r306d_pytest.log                               |     2 +
+ .../r306d_sha256.txt                               |    26 +
  .../r306d_source_sha256.txt                        |    15 +
  .../r306d_stale_grep.txt                           |    28 +
  .../r306d_tree_after.txt                           |   325 +
@@ -48,4 +50,4 @@
  ws/src/80_algorithm/v8_algorithm/package.xml       |     2 +-
  .../v8_algorithm/scripts/run_cmd3d_mux.py          |    31 -
  .../verification/verification/catalog.py           |     2 +-
- 50 files changed, 40669 insertions(+), 131 deletions(-)
+ 51 files changed, 40774 insertions(+), 131 deletions(-)
