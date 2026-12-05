@@ -9,3 +9,8 @@ VERIFY_RC=0
 IMPORT_RC=0 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/f54cc0304e3ebde9745c3fdb349b2ef572c85e859d29850286ed919bb63a8d40/install/lib/python3/dist-packages/elevation.py /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/f54cc0304e3ebde9745c3fdb349b2ef572c85e859d29850286ed919bb63a8d40/install/lib/python3/dist-packages/support_map.py /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/f54cc0304e3ebde9745c3fdb349b2ef572c85e859d29850286ed919bb63a8d40/install/lib/python3/dist-packages/v8_grid/__init__.py
 IMPORT_CHAIN_RC=0
 R303B_BUILD_DONE
+
+# 二轮失败摘录（workspaces/r303b_build2.log:3338-3339，L1 D5）：
+[target-build] public packages installed without importable modules: navigation_perception (check setuptools>=61 in the build environment)
+BUILD_SH_RC=2
+

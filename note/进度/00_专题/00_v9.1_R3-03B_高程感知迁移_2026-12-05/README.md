@@ -17,11 +17,11 @@
 
 ## 二、迁移清单与旧路径残留检索
 
-- 迁移清单：见 `migration_inventory.txt`（提交前 `git status --porcelain` 快照；两文件为 rename）。
+- 迁移清单：见 `migration_inventory.txt`（提交前 `git status --porcelain` 快照；两文件为 rename）。该快照早于构建面修复，实际提交另含 `scripts/build/target_workspace.py` 与 `tooling/build/profiles.json` 的登记改动（L1 D2）。
 - 旧路径检索：`git grep "representation/elevation" -- ws navigation scripts subprojects tooling docker` 仅 2 处，均为冻结来源注记（非功能性），按“历史快照不回改”保留：
   1. `navigation/algorithms/common/geometry/v8_grid/indexing.py:31`
   2. `navigation/algorithms/common/geometry/tests/test_differential.py:29`
-- 实现体等价：`elevation.py` 迁移前后 sha256 均为 `7c26bee6…`（见 `post_migration_sha256.txt`）。`test_elevation.py` 仅 sys.path 前导段按新位置改写（旧表达式在新位置会解析到仓库外），测试体未动。
+- 实现体等价：`elevation.py` 迁移前后 sha256 均为 `7c26bee6…`（见 `post_migration_sha256.txt`）。`test_elevation.py` 仅文件头注释与 sys.path 前导段按新位置改写（旧表达式在新位置会解析到仓库外），测试体零变更（L1 复算测试体 sha `e453ad94…` 两侧相同）。
 
 ## 三、迁移后回归与基线对比（源码树视图）
 
@@ -53,9 +53,11 @@
 | 编号 | 内容 | 归属 |
 |---|---|---|
 | R1 | `mapping.map_bundle` 红态（fixture 路径）| R3-03 后续切片 |
-| R2 | `elevation.py` 自插入 sys.path 段在安装态为防御式空操作；注释过期（"representation" 语境） | E 切片（docs/comments）|
+| R2 | `elevation.py` 自插入 sys.path 段在安装态为防御式空操作；源码树内已解析为仓外路径（如 `/home/jack/navigation/algorithms/common/geometry`），注释过期（"representation" 语境）；修注释时一并决定是否改寻根表达式（L1 D1） | E 切片（docs/comments）|
 | R3 | geometry 两处冻结来源注记（不回改） | 按历史快照纪律保留 |
 | R4 | `terrain.observer` 之外的地形能力（elevation_mapping 第三方包、斜坡证据链） | R3-03 后续切片 |
+| R5 | `representation/README.md` 的 elevation 行与运行命令死链清账（L1 D3） | E 切片 |
+| R6 | 构建产物断言可加固：按 dist-info `top_level.txt` 校验，恢复目录型包与单文件模块的形态区分强度（L1 D4，可选） | 构建域后续切片 |
 
 ## 六、下一切片
 
