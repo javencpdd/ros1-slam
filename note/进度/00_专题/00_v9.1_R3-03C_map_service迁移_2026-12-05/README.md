@@ -12,7 +12,7 @@
   - `ws/src/80_algorithm/v8_algorithm/representation/tests/test_map_router.py`
   - `ws/src/80_algorithm/v8_algorithm/representation/tests/test_delta_map.py`
   - `ws/src/80_algorithm/v8_algorithm/representation/tests/test_multi_map_node.py`
-  - 改动仅限各文件 sys.path 前导段新增三行（geometry、`navigation/maps/navigation_maps_service` 及其 `tests/` 目录），测试体零变更。
+  - 改动仅限各文件 sys.path 前导段（2–3 行）与一行注释（`test_map_bundle.py` 为 2 行 sys.path + 注释，其余 5 个为 3 行 sys.path + 注释），测试体零变更（L1 D3 订正）。
 - **非目标**：不重构 map_router/map_bundle/map_cache/语义地图等其余 maps 资产（留 R3-03D）；不改 `map_service.py` 字节。
 
 ## 二、迁移清单与哈希
@@ -26,6 +26,7 @@
 | 新增 | — | `navigation/maps/navigation_maps_service/tests/__init__.py` | 空 |
 
 - 迁移前哈希：`pre_migration_sha256.txt`；迁移后哈希：`post_migration_sha256.txt`。
+- `migration_inventory.txt` 为提交前早期快照（不含其后生成的两份最终测试前导改写与 9 个证据文件；自含 `??` 条目）；完整清单以提交 `fa0517a6` 的 `git show --name-status -M` 为准（L1 D2）。
 - 消费者路径同步（均只加注释 + 两/三行 sys.path，不改逻辑）：
   - `representation/map_bundle.py`、`map_router.py`、`delta_map_node.py`、`map_node.py`（map_node 补 sys/pathlib 前导）
   - `navigation/platform/nav_platform/regression/regression.py`（追加 geometry 与 maps-service 两行）
@@ -34,7 +35,7 @@
 - 验证入口：`ws/src/navigation/verification/verification/catalog.py` 中 `mapping.map_service` 套件 cwd 改为 `navigation/maps/navigation_maps_service/tests`；`mapping.elevation_router` pythonpath 增补 `navigation/maps/navigation_maps_service`。
 - 构建注册：`tooling/build/profiles.json` 新增 `"map_service": "navigation/maps/navigation_maps_service"`（构建产物断言按 `built/map_service.py` 通过）。
 - `map_service.py` 内部 `HERE.parents[4]` 的 geometry 源码树回退在新位置解析为仓外路径（安装态由 dist-packages 提供，为防御式空操作）；按「实现体字节等价」要求保持原样，登记为 E 切片欠账（见 §五）。
-- 旧路径检查（`old_path_reference_grep.txt`）：功能性引用 0 处；剩余均为非功能性注记：`navigation/interfaces/README.md:32`（历史说明）、`note/计划书v9.1/*`（历史链接）、`note/进度/*`（历史证据快照）。
+- 旧路径检查（`old_path_reference_grep.txt`，两式：`representation/map_service` 与 `import map_service`）：功能性引用 0 处；剩余均为非功能性注记：`navigation/interfaces/README.md:32`（历史说明）、`note/计划书v9.1/*`（历史链接）、`note/进度/*`（历史证据快照）。旧测试路径变体不在上述两式覆盖内，`representation/README.md:47` 死链单独登记于 §五.3（L1 D4）。
 
 ## 三、回归（源码树视图）
 
@@ -62,10 +63,11 @@
 ## 五、剩余义务
 
 1. `mapping.map_bundle` 既有红态（fixture 路径）→ R3-03 后续切片（与 R3-03B §五 R1 一致）。
-2. `map_service.py` 内部 geometry 回退段在新位置解析仓外（防御式空操作）→ E 切片订正。
+2. `map_service.py` 内部 geometry 回退段在新位置解析仓外（防御式空操作）→ E 切片订正；文件内注释仍为 R3-03A 旧语境（"回退指向新位置"），与新位置事实不符，E 切片一并订正（L1 D1）。
 3. `representation/README.md:47` 旧测试路径死链 → E 切片（并 `map_service.py` 行链接跟进）。
 4. `navigation/interfaces/README.md:32` 历史注记保留不改。
 5. 语义感知及支撑、障碍转换（`semantic_map.py`、语义桥等）按已复核归属迁入 `navigation/algorithms/perception/semantic/`（不归 Maps）；本卡早期工作稿曾误写入 Maps，按 2026-12-05 指令纠正。
+6. 可选加固（L1 D5/D6，不阻塞）：`mapping.map_service` 套件可在 catalog pythonpath 显式登记 geometry（现由测试自插入承担）；`map_service.py:33` 契约包回退候选 `_p/'navigation'/'navigation'/'interfaces'` 疑为历史笔误，并入 E 切片审视（字节等价约束下原样保留）。
 
 ## 六、下一片
 
