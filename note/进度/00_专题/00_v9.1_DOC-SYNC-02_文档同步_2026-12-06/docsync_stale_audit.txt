@@ -1,4 +1,5 @@
 # stale-row audit after update (ws/README)
+16:| `src/40_navigation/` | 已退出（R3-06F/R3-06B）：2D 导航专用栈退役，SCAN 适配族迁 [`planning/local/spatial/scan`](../navigation/algorithms/planning/local/spatial/scan/) |
 18:| `src/60_safety/` | 已退役（R3-06C）：`lite3_safety` 适配层并入 [`src/navigation/safety`](src/navigation/safety/) |
 21:| `src/90_supervisor/` | 已退役（R3-06C）：`lite3_supervisor` 并入 [`src/navigation/safety`](src/navigation/safety/README_SUPERVISOR.md) |
 22:| `src/90_platform/` | 已退出（R3-06 系列）：平台包迁 [`navigation/platform/nav_platform`](../navigation/platform/nav_platform/)、`nav_bt` 归 `navigation/platform`；NDT 监测（原 `v8_ndt_odom`）已于 R3-06G 按正式名 `ndt_odom_monitor` 迁入 `navigation/algorithms/localization`；旧 `v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces` 并按正式名 `nav_msgs_ext` 接入；目录现无受管源码 |

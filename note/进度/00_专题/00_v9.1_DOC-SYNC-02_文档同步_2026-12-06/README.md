@@ -14,7 +14,8 @@
     `common/pose_safety.py`（已独立为 `navigation/algorithms/common/pose_safety` 公共包）。
 - `note/计划书v9.1/README.md`
   - 核对点停在 `82af112f`（2026-12-05）；「下一步」仍指 `ws/src/80_algorithm/v8_algorithm/local_planner/`
-    的迁移切片（该目录已由 R3-02/R3-06I 处置），落后 HEAD 59 个提交的现状。
+    的迁移切片（该目录已由 R3-02/R3-06I 处置）。盘点口径 `82af112f..98ee6bf4` 为 59 个提交；
+    本题施工时 HEAD 已为 66 个提交。
 
 ## 2. 修改（2 文件）
 
@@ -44,3 +45,15 @@
 ## 5. 索引
 
 - 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`。
+
+## 6. 轮次 2（首轮 L1 FAIL 修复）
+
+- 首轮独立 L1（报告 `L1_独立复核报告_a6457155.md`，保持未跟踪）判 FAIL，阻断 B1：任务卡
+  验收要求 `lite3_localization`/`lite3_perception`「保留原位并注明待迁」，但 `ws/README.md`
+  的 `lite3_perception` 行无待迁注记（`lite3_localization` 已有）。
+- 修复：`ws/README.md` 该行补「R3-06 暂留 G6：w3 高程节点受 R278 落点裁定与仿真合同件 W5/W8
+  约束，待设计域裁定；不在构建闭包」；证据 README 将「落后 HEAD 59 个提交」订正为「盘点口径
+  `82af112f..98ee6bf4` 为 59，本题施工时 HEAD 为 66」（D1）；`docsync_stale_audit.txt` 增补
+  `src/40_navigation/` 行覆盖（D2）。
+- 复验：两文件本地链接 63/29 missing=0（`docsync_links_round2.log`）；`verify_design_baseline.py`
+  rc=0；证据索引按终稿重封。
