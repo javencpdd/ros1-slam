@@ -48,7 +48,7 @@
 | --- | --- |
 | `lite3_drivers` | [README](src/00_drivers/lite3_drivers/README.md) |
 | `lite3_slam` | [目标目录](../navigation/algorithms/mapping/lite3_slam/README.md) |
-| `lite3_localization` | [README](src/20_localization/lite3_localization/README.md)（R3-06G 仅迁 NDT 监测，项目侧适配层待 R3-06 残余处置） |
+| `lite3_localization` | [目标目录](../navigation/algorithms/localization/lite3_localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 留 `ws/src/20_localization`） |
 | `lite3_perception` | [README](src/30_perception/lite3_perception/README.md)（R3-06 暂留 G6：w3 高程节点受 R278 落点裁定与仿真合同件 W5/W8 约束，待设计域裁定；不在构建闭包） |
 | `lite3_scan` | [目标目录](../navigation/algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
 | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |

@@ -1,0 +1,223 @@
+diff --git a/navigation/algorithms/localization/lite3_localization/CMakeLists.txt b/navigation/algorithms/localization/lite3_localization/CMakeLists.txt
+new file mode 100644
+index 00000000..47bdfb88
+--- /dev/null
++++ b/navigation/algorithms/localization/lite3_localization/CMakeLists.txt
+@@ -0,0 +1,12 @@
++cmake_minimum_required(VERSION 3.0.2)
++project(lite3_localization)
++
++catkin_package()
++
++catkin_install_python(PROGRAMS
++  scripts/hdl_status_adapter.py
++  scripts/loc_status_codec.py
++  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
++
++install(DIRECTORY launch
++        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+\ No newline at end of file
+diff --git a/ws/src/20_localization/lite3_localization/README.md b/navigation/algorithms/localization/lite3_localization/README.md
+similarity index 100%
+rename from ws/src/20_localization/lite3_localization/README.md
+rename to navigation/algorithms/localization/lite3_localization/README.md
+diff --git a/ws/src/20_localization/lite3_localization/launch/hdl_localization.launch b/navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
+similarity index 100%
+rename from ws/src/20_localization/lite3_localization/launch/hdl_localization.launch
+rename to navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
+diff --git a/ws/src/20_localization/lite3_localization/launch/hdl_m1_global_smoke.launch b/navigation/algorithms/localization/lite3_localization/launch/hdl_m1_global_smoke.launch
+similarity index 100%
+rename from ws/src/20_localization/lite3_localization/launch/hdl_m1_global_smoke.launch
+rename to navigation/algorithms/localization/lite3_localization/launch/hdl_m1_global_smoke.launch
+diff --git a/ws/src/20_localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch b/navigation/algorithms/localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch
+similarity index 100%
+rename from ws/src/20_localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch
+rename to navigation/algorithms/localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch
+diff --git a/ws/src/20_localization/lite3_localization/package.xml b/navigation/algorithms/localization/lite3_localization/package.xml
+similarity index 100%
+rename from ws/src/20_localization/lite3_localization/package.xml
+rename to navigation/algorithms/localization/lite3_localization/package.xml
+diff --git a/ws/src/20_localization/lite3_localization/scripts/hdl_status_adapter.py b/navigation/algorithms/localization/lite3_localization/scripts/hdl_status_adapter.py
+similarity index 100%
+rename from ws/src/20_localization/lite3_localization/scripts/hdl_status_adapter.py
+rename to navigation/algorithms/localization/lite3_localization/scripts/hdl_status_adapter.py
+diff --git a/ws/src/20_localization/lite3_localization/scripts/loc_status_codec.py b/navigation/algorithms/localization/lite3_localization/scripts/loc_status_codec.py
+similarity index 100%
+rename from ws/src/20_localization/lite3_localization/scripts/loc_status_codec.py
+rename to navigation/algorithms/localization/lite3_localization/scripts/loc_status_codec.py
+diff --git a/ws/src/20_localization/lite3_localization/test/test_loc_status_codec.py b/navigation/algorithms/localization/lite3_localization/test/test_loc_status_codec.py
+similarity index 100%
+rename from ws/src/20_localization/lite3_localization/test/test_loc_status_codec.py
+rename to navigation/algorithms/localization/lite3_localization/test/test_loc_status_codec.py
+diff --git a/ws/src/20_localization/lite3_localization/verify/v_fd_h_name_contract.sh b/navigation/algorithms/localization/lite3_localization/verify/v_fd_h_name_contract.sh
+similarity index 98%
+rename from ws/src/20_localization/lite3_localization/verify/v_fd_h_name_contract.sh
+rename to navigation/algorithms/localization/lite3_localization/verify/v_fd_h_name_contract.sh
+index 36a98354..2de6d392 100755
+--- a/ws/src/20_localization/lite3_localization/verify/v_fd_h_name_contract.sh
++++ b/navigation/algorithms/localization/lite3_localization/verify/v_fd_h_name_contract.sh
+@@ -10,7 +10,7 @@
+ set -u
+ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
+ cd "$ROOT" || exit 9
+-HDL=ws/src/20_localization/lite3_localization/launch/hdl_localization.launch
++HDL=navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
+ NODE=ws/src/20_localization/hdl_localization/apps/hdl_localization_nodelet.cpp
+ MH=subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_hdl.launch
+ SM=subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_smoke.sh
+diff --git a/navigation/platform/nav_platform/adapters/tests/a6_native_recovery_live_smoke.py b/navigation/platform/nav_platform/adapters/tests/a6_native_recovery_live_smoke.py
+index 1effb379..1249bdcd 100644
+--- a/navigation/platform/nav_platform/adapters/tests/a6_native_recovery_live_smoke.py
++++ b/navigation/platform/nav_platform/adapters/tests/a6_native_recovery_live_smoke.py
+@@ -39,7 +39,7 @@ from nav_platform.adapters.candidate_consensus import CandidateConsensus  # noqa
+ from hdl_global_consensus_smoke import RESOLUTIONS, read_pcd  # noqa: E402
+ 
+ SIM = resources.repo_root() / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
+-TRACK_LAUNCH = Path('/opt/ros1-slam/ws/src/20_localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch')
++TRACK_LAUNCH = Path('/opt/ros1-slam/navigation/algorithms/localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch')
+ PCD = '/opt/ros1-slam/data/maps/m1_world_synth_v1.pcd'
+ PORT, GAZEBO_PORT = 11670, 11671
+ os.environ.update(ROS_MASTER_URI='http://127.0.0.1:%d' % PORT,
+diff --git a/navigation/platform/nav_platform/configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template b/navigation/platform/nav_platform/configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template
+index b2f3d827..08ed6fd7 100644
+--- a/navigation/platform/nav_platform/configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template
++++ b/navigation/platform/nav_platform/configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template
+@@ -27,22 +27,22 @@ signed_by: null
+ extrinsics_tf:
+   base_link_to_rslidar_x:
+     sim_value: null
+-    sim_value_source: ws/src/20_localization/lite3_localization/launch/hdl_localization.launch:31
++    sim_value_source: navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch:31
+     real_value: null
+     unit: m
+   base_link_to_rslidar_y:
+     sim_value: null
+-    sim_value_source: ws/src/20_localization/lite3_localization/launch/hdl_localization.launch:32
++    sim_value_source: navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch:32
+     real_value: null
+     unit: m
+   base_link_to_rslidar_z:
+     sim_value: null
+-    sim_value_source: ws/src/20_localization/lite3_localization/launch/hdl_localization.launch:33
++    sim_value_source: navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch:33
+     real_value: null
+     unit: m
+   base_link_to_rslidar_pitch:
+     sim_value: null
+-    sim_value_source: ws/src/20_localization/lite3_localization/launch/hdl_localization.launch:34
++    sim_value_source: navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch:34
+     real_value: null
+     unit: rad
+   map_to_odom_frame:
+@@ -101,12 +101,12 @@ criteria_gates:
+     unit: m
+   ndt_resolution:
+     sim_value: null
+-    sim_value_source: ws/src/20_localization/lite3_localization/launch/hdl_localization.launch
++    sim_value_source: navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
+     real_value: null
+     unit: m
+   downsample_resolution:
+     sim_value: null
+-    sim_value_source: ws/src/20_localization/lite3_localization/launch/hdl_localization.launch
++    sim_value_source: navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
+     real_value: null
+     unit: m
+   inflation_radius:
+@@ -118,7 +118,7 @@ criteria_gates:
+ map_version:
+   globalmap_pcd:
+     sim_value: null
+-    sim_value_source: ws/src/20_localization/lite3_localization/launch/hdl_localization.launch
++    sim_value_source: navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
+     real_value: null
+     unit: path
+   map_yaml_origin:
+diff --git a/navigation/platform/nav_platform/registry/data/manifests/manifest_global_localization_lite3.json b/navigation/platform/nav_platform/registry/data/manifests/manifest_global_localization_lite3.json
+index 5fe7c06f..e9dcf83b 100644
+--- a/navigation/platform/nav_platform/registry/data/manifests/manifest_global_localization_lite3.json
++++ b/navigation/platform/nav_platform/registry/data/manifests/manifest_global_localization_lite3.json
+@@ -24,7 +24,7 @@
+   "reports": []
+  },
+  "source": {
+-  "uri": "ws/src/20_localization/lite3_localization",
++  "uri": "navigation/algorithms/localization/lite3_localization",
+   "license": "Proprietary",
+   "commit": "0.1.0"
+  },
+diff --git a/navigation/platform/nav_platform/registry/data/provenance_core.json b/navigation/platform/nav_platform/registry/data/provenance_core.json
+index 7de23401..3f895601 100644
+--- a/navigation/platform/nav_platform/registry/data/provenance_core.json
++++ b/navigation/platform/nav_platform/registry/data/provenance_core.json
+@@ -18,7 +18,7 @@
+     "build_entry": "catkin_package()＋nodelet add_library（CMakeLists:66,:82）"
+   },
+   "v8.global_localization.lite3": {
+-    "source": "ws/src/20_localization/lite3_localization",
++    "source": "navigation/algorithms/localization/lite3_localization",
+     "version": "0.1.0",
+     "license": "Proprietary",
+     "build_entry": "catkin"
+diff --git a/navigation/platform/nav_platform/regression/hdl_native_relocalize_smoke.py b/navigation/platform/nav_platform/regression/hdl_native_relocalize_smoke.py
+index 3020d175..56a69540 100644
+--- a/navigation/platform/nav_platform/regression/hdl_native_relocalize_smoke.py
++++ b/navigation/platform/nav_platform/regression/hdl_native_relocalize_smoke.py
+@@ -23,7 +23,7 @@ import numpy as np
+ 
+ HERE = Path(__file__).resolve().parent
+ SIM = Path(__file__).resolve().parents[4] / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
+-LAUNCH = Path('/opt/ros1-slam/ws/src/20_localization/lite3_localization/launch/hdl_m1_global_smoke.launch')
++LAUNCH = Path('/opt/ros1-slam/navigation/algorithms/localization/lite3_localization/launch/hdl_m1_global_smoke.launch')
+ PORT, GAZEBO_PORT = 11650, 11651
+ os.environ.update(ROS_MASTER_URI='http://127.0.0.1:%d' % PORT,
+                   GAZEBO_MASTER_URI='http://127.0.0.1:%d' % GAZEBO_PORT,
+diff --git a/scripts/verify/syn_face.txt b/scripts/verify/syn_face.txt
+index 2da53cde..e9a6a851 100644
+--- a/scripts/verify/syn_face.txt
++++ b/scripts/verify/syn_face.txt
+@@ -58,7 +58,7 @@ scripts/verify/v_window_preflight.sh
+ #   ★本件写作形有一条非风格约束★：`python3 -` 与其 heredoc 重定向必须在同一行——否则 SYN 的双条件跨行、判「无内嵌 python 段」而印绿（本批自曝）。
+ scripts/verify/v_patch_landing.sh
+ tooling/skill/RESTORE.sh
+-ws/src/20_localization/lite3_localization/verify/v_fd_h_name_contract.sh
++navigation/algorithms/localization/lite3_localization/verify/v_fd_h_name_contract.sh
+ navigation/algorithms/planning/local/spatial/scan/verify/v_scan_launch_expand.sh
+ navigation/algorithms/planning/local/spatial/scan/verify/v_scan_o1.sh
+ navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p1.sh
+diff --git a/scripts/verify/v_deferred_clause_scan.sh b/scripts/verify/v_deferred_clause_scan.sh
+index 1d7bb15e..064477b7 100755
+--- a/scripts/verify/v_deferred_clause_scan.sh
++++ b/scripts/verify/v_deferred_clause_scan.sh
+@@ -176,7 +176,7 @@ if mode == '--selftest':
+     # T4 已知假阳性不得复现（首轮实跑 6 条里 4 条是噪声：本件的"代号邻接＋凭据近距离"两条收紧就是为它们写的）
+     FP = [('navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch', 'A6 不适用行'),
+           ('ws/src/95_simulation/lite3_gazebo_sim/verify/m2_smoke.sh', '加压档'),
+-          ('ws/src/20_localization/lite3_localization/launch/hdl_localization.launch', 'G8 演练'),
++          ('navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch', 'G8 演练'),
+           ('v_deferred_clause_scan.sh', '不与 SM／B3／GTC 各层互认')]
+     bad = []
+     for fp, frag in FP:
+diff --git a/ws/README.md b/ws/README.md
+index fe564f64..56a12a17 100644
+--- a/ws/README.md
++++ b/ws/README.md
+@@ -48,7 +48,7 @@
+ | --- | --- |
+ | `lite3_drivers` | [README](src/00_drivers/lite3_drivers/README.md) |
+ | `lite3_slam` | [目标目录](../navigation/algorithms/mapping/lite3_slam/README.md) |
+-| `lite3_localization` | [README](src/20_localization/lite3_localization/README.md)（R3-06G 仅迁 NDT 监测，项目侧适配层待 R3-06 残余处置） |
++| `lite3_localization` | [目标目录](../navigation/algorithms/localization/lite3_localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 留 `ws/src/20_localization`） |
+ | `lite3_perception` | [README](src/30_perception/lite3_perception/README.md)（R3-06 暂留 G6：w3 高程节点受 R278 落点裁定与仿真合同件 W5/W8 约束，待设计域裁定；不在构建闭包） |
+ | `lite3_scan` | [目标目录](../navigation/algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
+ | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
+diff --git a/ws/src/20_localization/lite3_localization/CMakeLists.txt b/ws/src/20_localization/lite3_localization/CMakeLists.txt
+deleted file mode 100644
+index bab84d93..00000000
+--- a/ws/src/20_localization/lite3_localization/CMakeLists.txt
++++ /dev/null
+@@ -1,4 +0,0 @@
+-cmake_minimum_required(VERSION 3.0.2)
+-project(lite3_localization)
+-
+-catkin_package()

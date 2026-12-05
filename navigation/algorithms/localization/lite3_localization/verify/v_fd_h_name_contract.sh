@@ -10,7 +10,7 @@
 set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 cd "$ROOT" || exit 9
-HDL=ws/src/20_localization/lite3_localization/launch/hdl_localization.launch
+HDL=navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
 NODE=ws/src/20_localization/hdl_localization/apps/hdl_localization_nodelet.cpp
 MH=subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_hdl.launch
 SM=subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_smoke.sh

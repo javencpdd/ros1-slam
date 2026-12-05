@@ -39,7 +39,7 @@ from nav_platform.adapters.candidate_consensus import CandidateConsensus  # noqa
 from hdl_global_consensus_smoke import RESOLUTIONS, read_pcd  # noqa: E402
 
 SIM = resources.repo_root() / 'subprojects/simulation/ws/src/lite3_gazebo_sim'
-TRACK_LAUNCH = Path('/opt/ros1-slam/ws/src/20_localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch')
+TRACK_LAUNCH = Path('/opt/ros1-slam/navigation/algorithms/localization/lite3_localization/launch/hdl_m1_tracking_smoke.launch')
 PCD = '/opt/ros1-slam/data/maps/m1_world_synth_v1.pcd'
 PORT, GAZEBO_PORT = 11670, 11671
 os.environ.update(ROS_MASTER_URI='http://127.0.0.1:%d' % PORT,

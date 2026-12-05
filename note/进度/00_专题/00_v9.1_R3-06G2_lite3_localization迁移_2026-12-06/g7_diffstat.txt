@@ -1,0 +1,20 @@
+ .../localization/lite3_localization/CMakeLists.txt         | 12 ++++++++++++
+ .../algorithms/localization}/lite3_localization/README.md  |  0
+ .../lite3_localization/launch/hdl_localization.launch      |  0
+ .../lite3_localization/launch/hdl_m1_global_smoke.launch   |  0
+ .../lite3_localization/launch/hdl_m1_tracking_smoke.launch |  0
+ .../localization}/lite3_localization/package.xml           |  0
+ .../lite3_localization/scripts/hdl_status_adapter.py       |  0
+ .../lite3_localization/scripts/loc_status_codec.py         |  0
+ .../lite3_localization/test/test_loc_status_codec.py       |  0
+ .../lite3_localization/verify/v_fd_h_name_contract.sh      |  2 +-
+ .../adapters/tests/a6_native_recovery_live_smoke.py        |  2 +-
+ .../configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template    | 14 +++++++-------
+ .../data/manifests/manifest_global_localization_lite3.json |  2 +-
+ .../nav_platform/registry/data/provenance_core.json        |  2 +-
+ .../nav_platform/regression/hdl_native_relocalize_smoke.py |  2 +-
+ scripts/verify/syn_face.txt                                |  2 +-
+ scripts/verify/v_deferred_clause_scan.sh                   |  2 +-
+ ws/README.md                                               |  2 +-
+ ws/src/20_localization/lite3_localization/CMakeLists.txt   |  4 ----
+ 19 files changed, 27 insertions(+), 19 deletions(-)
