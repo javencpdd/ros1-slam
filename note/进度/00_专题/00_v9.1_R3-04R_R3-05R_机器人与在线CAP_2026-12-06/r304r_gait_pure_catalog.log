@@ -1,0 +1,48 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "safety",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.089,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.gait_pure"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:safety.gait_pure"
+    ],
+    "environment": "host",
+    "plan_id": "safety",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "safety:explicit:a0679e0b1f89",
+    "suite_ids": [
+      "safety.gait_pure"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Safety",
+  "verdict": "PASS"
+}
