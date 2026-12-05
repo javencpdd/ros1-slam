@@ -1,0 +1,16 @@
+# stale-row audit after update (ws/README)
+18:| `src/60_safety/` | 已退役（R3-06C）：`lite3_safety` 适配层并入 [`src/navigation/safety`](src/navigation/safety/) |
+21:| `src/90_supervisor/` | 已退役（R3-06C）：`lite3_supervisor` 并入 [`src/navigation/safety`](src/navigation/safety/README_SUPERVISOR.md) |
+22:| `src/90_platform/` | 已退出（R3-06 系列）：平台包迁 [`navigation/platform/nav_platform`](../navigation/platform/nav_platform/)、`nav_bt` 归 `navigation/platform`；NDT 监测（原 `v8_ndt_odom`）已于 R3-06G 按正式名 `ndt_odom_monitor` 迁入 `navigation/algorithms/localization`；旧 `v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces` 并按正式名 `nav_msgs_ext` 接入；目录现无受管源码 |
+53:| `lite3_scan` | [目标目录](../navigation/algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
+56:| `lite3_safety` | 已并入 [navigation/safety](src/navigation/safety/README.md)（R3-06C，不并存第二套授权） |
+58:| `lite3_supervisor` | 已并入 [navigation/safety](src/navigation/safety/README_SUPERVISOR.md)（R3-06C） |
+# ws/src dirs
+ws/src/00_drivers
+ws/src/10_slam
+ws/src/20_localization
+ws/src/30_3rd
+ws/src/30_perception
+ws/src/70_bringup
+ws/src/90_platform
+ws/src/navigation

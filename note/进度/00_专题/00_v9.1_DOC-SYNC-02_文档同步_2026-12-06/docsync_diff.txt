@@ -1,0 +1,111 @@
+diff --git a/note/计划书v9.1/README.md b/note/计划书v9.1/README.md
+index 2400715a..fe8d0b6f 100644
+--- a/note/计划书v9.1/README.md
++++ b/note/计划书v9.1/README.md
+@@ -1,6 +1,6 @@
+ # v9.1 施工入口
+ 
+-> 最新更新时间：2026-12-05 CST · 设计基线 `ROS1-SLAM-v9.1-20261130`
++> 最新更新时间：2026-12-06 CST · 设计基线 `ROS1-SLAM-v9.1-20261130`
+ 
+ | 要查什么 | 入口 |
+ | --- | --- |
+@@ -11,14 +11,16 @@
+ 
+ ## 下一步
+ 
+-**转入 R3 组件目标目录迁移。** 第一层装配（`c8232510`，L1 2026-12-04，38 包安装代际 `c2e0fac6`）、Maps 资产登记与发布（`46767eb7`，L1 PASS）、R3-02（`T-20261203-02`，`38038643`）和第二层 EST 探针（`T-20261205-02`，`a4981a67`，L1 PASS）均已收口；外参 schema v2 收口于 `82af112f`（被审 `3f29bbaa`，独立 L1 无阻断，安装代际 `b099dbd1`）。优先推进 [R3-02 局部规划与跟踪迁移切片](../进度/00_专题/00_v9.1_R3-02_迁移切片_2026-12-05.md)：把仍在 `ws/src/80_algorithm/v8_algorithm/local_planner/` 的实现按职责归入 `navigation/algorithms/planning/local/` 与 `navigation/algorithms/tracking/`，再从新安装空间复验 Route、WaypointStream、运动输出和停止。随后核对 R3-01 全局迁移，推进 R3-04/R3-05、Safety 与 Verification、R3-06 覆盖核查。
++**按 2026-12-06 清单推进 R3-06 收口与 R4 准备。** R3-06 全部可迁切片已收口：G1–G5、G7–G9 按 R3-06B～J 迁移/退役并有独立 L1（R3-06H `65eb9087`、R3-06I `78dbf289` 等）；G10 依主理人 2026-12-05 裁定移出 v9.1；G6（`lite3_perception`/w3 高程节点）因 R278 落点裁定与仿真合同件 W5/W8 冲突，按施工计划登记暂留（`84fd1106`），待设计域裁定。R4-01 已启动并完成首片 R4-01A（仿真侧陈旧路径同步，`c71873c9`，L1 PASS，x86_sim 代际 `1aa607f7`）。当前队列：1) 设计基线哈希同步（`1d727d08`，已收口）；2) 退役目录文档与核对点同步（本页）；3) R3-02 残余验证（WaypointStream 前向/到达/取消、三条停车路径、0.15 m 正式到达、FAR 跨层口径）；4) G6/G7 逐项处置；5) R3-04 完整包与 R3-05 在线防火墙按前置推进。
+ 
+-FAR 跨层验收口径仍待裁，2D 调优暂缓；正式任务到达按 0.15 m 容差继续开放（第一层历史终点 0.298/0.326 m）。[签发的迁移路线](施工计划.md#1-施工路线)
++FAR 跨层验收口径仍待裁，2D 调优按裁定移出；正式任务到达按 0.15 m 容差继续开放（第一层历史终点 0.298/0.326 m）；R3-05 在线防火墙需 OPN-03/原权限裁决，Safety 最终授权仍待真人。[签发的迁移路线](施工计划.md#1-施工路线)
+ 
+ ## 实施进度快照
+ 
+-本页记录可核验的阶段证据，核对点为 196 工作区 `82af112f`（2026-12-05）。实时任务状态以 Bridge 为准。
++本页记录可核验的阶段证据，核对点为 196 工作区 `f611a108`（2026-12-06）。实时任务状态以 Bridge 为准。
+ 
++- **R3-06 归位收口。** G1–G5、G7–G9 按 R3-06B～J 完成迁移/退役，R3-06H（`65eb9087`）、R3-06I（`78dbf289`）、R3-06J（`66f14e40`）等有独立 L1；G10 依主理人 2026-12-05 裁定移出 v9.1；G6（`lite3_perception`/w3 高程节点）按施工计划登记暂留（`84fd1106`，依赖设计域裁定，不进入构建/运行闭包）。[R3-06 阶段收口登记](../进度/00_专题/00_v9.1_R3-06_阶段收口登记_2026-12-06/)
++- **R4-01A 仿真基线修复。** 仿真侧 parity/ALGO/nav_maps/registry 陈旧路径同步与 two_floor 场景清单重封；`c71873c9` 经独立 L1 PASS（docs `81c57531`），x86_sim 代际 `1aa607f7` 安装树四件与源码一致。[R4-01A 证据](../进度/00_专题/00_v9.1_R4-01A_仿真侧陈旧路径同步_2026-12-06/)
+ - **R0 已放行。** 五项原条件中一项完整通过，其余四项含批准延期子项，按原判据复验。真机和在线 CAP 另行授权。[R0-05 放行记录](../进度/00_专题/00_v9.1_R0-05_冻结放行_2026-11-30.md) · [独立复核](../进度/00_专题/00_v9.1_R0-05_独立复核_2026-11-30.md)
+ - **R1、R2 原工作包已通过验收。** 公共契约、机器人能力、共享格集几何和轨迹校验已经在根 `navigation/` 提供安装入口。Platform 等已验收包的物理迁移以专项切片接续。[R2-06 复核](../进度/00_专题/00_v9.1_R2-06_正式L1复核_五轮_2026-12-02.md) · [3D 公共底座取证](../进度/00_专题/00_v9.1_3D架构公共底座迁移_2026-12-03.md)
+ - **第一层装配已通过 L1。** 38 包正式构建与安装摘要通过，安装-only 与 Compose 中断恢复三个隔离会话 6/6 通过，framework 507 项与 BT 生命周期 13 项通过；两次正常到达距任务目标 0.298/0.326 m，仍超 0.15 m，正式任务验收开放。[第一层装配正式 L1](../进度/00_专题/00_v9.1_R3-02_第一层装配正式L1_2026-12-04.md) · [安装与会话复验](../进度/00_专题/00_v9.1_R3-02_第一层安装与会话复验_2026-12-04.md)
+diff --git a/ws/README.md b/ws/README.md
+index 81c6c704..aae44bcb 100644
+--- a/ws/README.md
++++ b/ws/README.md
+@@ -1,6 +1,6 @@
+ # ws/ · ROS1 过渡工作区
+ 
+-> 最新更新时间：2026-12-03 CST。[计划书 v9.1](../note/计划书v9.1/README.md) · [项目架构与目录](../note/架构/项目架构与目录.md) · [进度入口](../note/进度/README.md)。
++> 最新更新时间：2026-12-06 CST。[计划书 v9.1](../note/计划书v9.1/README.md) · [项目架构与目录](../note/架构/项目架构与目录.md) · [进度入口](../note/进度/README.md)。
+ 
+ 本目录保留尚待迁移的包及过渡构建入口。已迁组件从 [navigation](../navigation/README.md) 读取唯一源码，正式生成工作区归根 `workspaces/`。旧 `src/` 入口在消费者、包名与资源、安装后启动、真实行为及等价回归通过后逐片退出，R4-07 核最终收敛。当前 `build/`、`devel/`、`install/` 与 `.profiles/` 是过渡编译产物。地图、日志与验收分别查 `data/maps/`、`logs/` 和 `note/`。
+ 
+@@ -13,13 +13,13 @@
+ | `src/20_localization/` | hdl/NDT/GICP 定位后端与包装 |
+ | `src/30_3rd/` | SCAN 上游规划包，保持其基线 |
+ | `src/30_perception/` | 自研高程/感知与厂商、kindr 依赖 |
+-| `src/40_navigation/` | MBF 导航装配、SCAN 接缝、自研 costmap 层 |
++| `src/40_navigation/` | 已退出（R3-06F/R3-06B）：2D 导航专用栈退役，SCAN 适配族迁 [`planning/local/spatial/scan`](../navigation/algorithms/planning/local/spatial/scan/) |
+ | `src/50_task/` | 已退役（R3-06H）：任务工具包按正式名 [`lite3_task_tools`](../navigation/platform/lite3_task_tools/) 迁入 `navigation/platform`（位点录制与步态/UDP 指令封装，不在运行链）；2D 专用的任务加载/转移器已随 R3-06F 退役 |
+-| `src/60_safety/` | M6 速度仲裁、超时、限速与 hold |
++| `src/60_safety/` | 已退役（R3-06C）：`lite3_safety` 适配层并入 [`src/navigation/safety`](src/navigation/safety/) |
+ | `src/70_bringup/` | 传统 mode 顶层 launch |
+ | `src/80_algorithm/` | 已退役（R3-06I）：标定判据迁 [`nav_platform/regression`](../navigation/platform/nav_platform/regression/)、地形守卫迁 [`geometry/tests`](../navigation/algorithms/common/geometry/tests/)；全局规划已于 R3-01 迁往 [`spatial/support`](../navigation/algorithms/planning/global/spatial/support/)，`support_map` 与 `v8_grid` 已于 R3-03A 迁往 [`geometry`](../navigation/algorithms/common/geometry/)，局部规划已于 R3-02 迁往 [`local_native`](../navigation/algorithms/planning/local/spatial/local_native/) |
+-| `src/90_supervisor/` | 心跳监管与 hold，不直接输出速度 |
+-| `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `nav_bt` 编排；NDT 监测（原 `v8_ndt_odom`）已于 R3-06G 按正式名 `ndt_odom_monitor` 迁入 `navigation/algorithms/localization`；旧 `v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces` 并按正式名 `nav_msgs_ext` 接入；算法实现不在本层 |
++| `src/90_supervisor/` | 已退役（R3-06C）：`lite3_supervisor` 并入 [`src/navigation/safety`](src/navigation/safety/README_SUPERVISOR.md) |
++| `src/90_platform/` | 已退出（R3-06 系列）：平台包迁 [`navigation/platform/nav_platform`](../navigation/platform/nav_platform/)、`nav_bt` 归 `navigation/platform`；NDT 监测（原 `v8_ndt_odom`）已于 R3-06G 按正式名 `ndt_odom_monitor` 迁入 `navigation/algorithms/localization`；旧 `v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces` 并按正式名 `nav_msgs_ext` 接入；目录现无受管源码 |
+ | `src/95_simulation/` | **2026-11-14 迁入 `subprojects/simulation`**：见 [subprojects/simulation](../subprojects/simulation/README.md)（独立 `ws/` 工作区） |
+ 
+ > 子项目：仿真源码在 `subprojects/simulation/`，控制台在 `subprojects/console/`；主仓 `origin` 一次同步全部，两者保留独立 `ws/` 与发布物。
+@@ -31,14 +31,14 @@
+ | 显式目标构建/只读依赖计划 | [构建说明](../tooling/build/README.md)；`lite3` 与 `x86_sim` 分开输出，`m20` 明确拒绝 |
+ | 建图/定位组合与 3D 仿真入口 | [`lite3_bringup/launch/`](src/70_bringup/lite3_bringup/launch/)中的 `mode_mapping` / `mode_localize` / `mode_sim_bt`；2D 专用组合已随 R3-06F 退役 |
+ | v8 app、task、地图与 graph 绑定 | [`nav_platform/framework/nodes/app_runner.py`](../navigation/platform/nav_platform/framework/nodes/app_runner.py)与[framework 说明](../navigation/platform/nav_platform/framework/README.md) |
+-| v3执行域、机器人身份与运行前拒绝 | [`execution.py`](../navigation/platform/nav_platform/framework/execution.py)和[框架说明](../navigation/platform/nav_platform/framework/README.md)；声明/静态检查不作硬件许可 |
++| v3执行域、机器人身份与运行前拒绝 | [`execution.py`](../navigation/platform/nav_platform/src/nav_platform/assembly/execution.py)和[框架说明](../navigation/platform/nav_platform/framework/README.md)；声明/静态检查不作硬件许可 |
+ | Lite3 本机 graph/应用模板 | [`nav_platform/configs/lite3/`](../navigation/platform/nav_platform/configs/lite3/)；各机覆盖使用 `*.local.app.yaml` |
+-| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](../navigation/platform/nav_platform/common/pose_safety.py)、[`local ros_node.py`](../navigation/algorithms/planning/local/spatial/local_native/ros_node.py)、[`Lite3 carrier`](../navigation/platform/nav_platform/framework/nodes/lite3_carrier_node.py)；物理停止链另验 |
++| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](../navigation/algorithms/common/pose_safety/pose_safety/__init__.py)、[`local ros_node.py`](../navigation/algorithms/planning/local/spatial/local_native/ros_node.py)、[`Lite3 carrier`](../navigation/platform/nav_platform/framework/nodes/lite3_carrier_node.py)；物理停止链另验 |
+ | v8 装配/算法/协议阅读地图 | [项目架构与目录](../note/架构/项目架构与目录.md) |
+ | 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](../navigation/platform/nav_platform/framework/tools/map_from_pcd.py) |
+ | Gazebo world/launch | [`lite3_gazebo_sim/`](../subprojects/simulation/ws/src/lite3_gazebo_sim/) |
+ | MuJoCo 力矩/接触与阶面障碍 | [`dynamics/README.md`](../subprojects/simulation/ws/src/lite3_gazebo_sim/dynamics/README.md) |
+-| 安全源表与最后速度仲裁 | [`cmd_vel_mux.yaml`](src/60_safety/lite3_safety/config/cmd_vel_mux.yaml)、[`safe_cmd_vel_mux.py`](src/60_safety/lite3_safety/scripts/safe_cmd_vel_mux.py) |
++| 安全源表与最后速度仲裁 | [`cmd_vel_mux.yaml`](src/navigation/safety/config/cmd_vel_mux.yaml)、[`safe_cmd_vel_mux.py`](src/navigation/safety/scripts/safe_cmd_vel_mux.py)（R3-06C 并入 `navigation/safety`） |
+ | 组件单测、场景与仿真回归 | [`nav_platform/`](../navigation/platform/nav_platform/)各模块的 `test_*.py`、[`regression/`](../navigation/platform/nav_platform/regression/) |
+ | 正式门禁 | [`scripts/verify/gate_chain.txt`](../scripts/verify/gate_chain.txt)及[复验作业单](../note/05_复验作业单.md) |
+ 
+@@ -48,14 +48,14 @@
+ | --- | --- |
+ | `lite3_drivers` | [README](src/00_drivers/lite3_drivers/README.md) |
+ | `lite3_slam` | [目标目录](../navigation/algorithms/mapping/lite3_slam/README.md) |
+-| `lite3_localization` | [README](src/20_localization/lite3_localization/README.md) |
++| `lite3_localization` | [README](src/20_localization/lite3_localization/README.md)（R3-06G 仅迁 NDT 监测，项目侧适配层待 R3-06 残余处置） |
+ | `lite3_perception` | [README](src/30_perception/lite3_perception/README.md) |
+-| `lite3_scan` | [README](src/40_navigation/lite3_scan/README.md) |
++| `lite3_scan` | [目标目录](../navigation/algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
+ | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
+ | ~~`lite3_task`~~ | 2026-11-21 归档 → [archive](../archive/lite3_task/) |
+-| `lite3_safety` | [README](src/60_safety/lite3_safety/README.md) |
++| `lite3_safety` | 已并入 [navigation/safety](src/navigation/safety/README.md)（R3-06C，不并存第二套授权） |
+ | `lite3_bringup` | [README](src/70_bringup/lite3_bringup/README.md) |
+-| `lite3_supervisor` | [README](src/90_supervisor/lite3_supervisor/README.md) |
++| `lite3_supervisor` | 已并入 [navigation/safety](src/navigation/safety/README_SUPERVISOR.md)（R3-06C） |
+ | `lite3_gazebo_sim` | [README](../subprojects/simulation/ws/src/lite3_gazebo_sim/README.md) |
+ | `v8_simulation` | [仿真薄入口与依赖](../subprojects/simulation/ws/src/v8_simulation/README.md) |
+ | `lite3_description` | [README](../subprojects/simulation/ws/src/lite3_description/README.md) |
+@@ -63,9 +63,10 @@
+ | `lite3_global_planning` | [README](../navigation/algorithms/planning/global/spatial/support/README.md)（支撑图全局规划与 ROS 入口；R3-01 自 `v8_algorithm/planner` 迁入，R3-SPATIAL 拆至 `spatial/support`） |
+ | `lite3_global_far` | [README](../navigation/algorithms/planning/global/spatial/far/README.md)（FAR 项目侧适配与 launch；R3-SPATIAL 自 `lite3_global_planning` 拆分） |
+ | `navigation_geometry` | [几何公共包](../navigation/algorithms/common/geometry/)（含 `v8_grid` 栅格化基元与 `support_map` 支撑图生产者；R3-03A 自 `80_algorithm` 迁入，差异自测在 `tests/test_differential.py`） |
+-| `nav_bt` | [README](navigation/platform/nav_bt/README.md)（BT 编排、三棵树与 goal gate） |
++| `nav_bt` | [README](../navigation/platform/nav_bt/README.md)（BT 编排、三棵树与 goal gate） |
+ | `ndt_odom_monitor` | [README](../navigation/algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 自 `v8_ndt_odom` 更名迁入定位域） |
+ | `nav_msgs_ext` | [消息定义与构建入口](../navigation/interfaces/)（R3-06E 自 `v8_msgs` 迁入 interfaces 并更名） |
++| `lite3_task_tools` | [README](../navigation/platform/lite3_task_tools/README.md)（R3-06H 自 `50_task/pipeline_tracking` 按正式名迁入） |
+ 
+ ## 工作边界
+ 
