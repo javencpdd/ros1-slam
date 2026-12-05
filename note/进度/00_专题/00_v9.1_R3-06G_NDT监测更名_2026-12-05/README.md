@@ -86,4 +86,5 @@
   「源码迁移＋构建接入＋安装态运行」；定位域现有纯 Python 包
   `navigation_localization` 与新 catkin 包 `ndt_odom_monitor` 并存，职责不重叠。
 - 本卡作用域白名单外未改动；`note/` 未新增可执行代码。
-- L1 复核：待独立复核后回填。
+- L1 复核：第三轮 `l1-r306g-r3`（session `7c7af548…`）对 `6f0d4a16` 总评 **PASS**、0 阻断，
+  D1–D10 为非阻断记录；首轮/次轮 FAIL 报告保持未跟踪；报告随本 `docs(verify)` 提交入库。
