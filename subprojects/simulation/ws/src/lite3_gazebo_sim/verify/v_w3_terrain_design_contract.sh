@@ -96,8 +96,10 @@ if has "小张接口复核" && has "主理人批准" && [ "$HAS_REL" -ge 1 ]; th
 else
   bad "W5 §9 前置句被删或放行明文不在计划书里（文字命中／明文命中＝$HAS_REL）⇒ 这才是真正的红线"
 fi
-NODE_LANDED="$ROOT/ws/src/30_perception/lite3_perception/scripts/w3_elevation_node.py"
-NODE_ALL=$(find "$ROOT/ws/src" -type f -name 'w3_elevation_node.py' 2>/dev/null | wc -l)
+# R3-06-G6：v9.1 签发目标把该节点归位 navigation/algorithms/perception；R278 落点留底作为历史保留，
+# 本段"落点唯一"语义不变，只把断言路径随目标树同步。
+NODE_LANDED="$ROOT/navigation/algorithms/perception/lite3_perception/scripts/w3_elevation_node.py"
+NODE_ALL=$(find "$ROOT/ws/src" "$ROOT/navigation" -type f -name 'w3_elevation_node.py' 2>/dev/null | wc -l)
 if [ -z "$PKG_BRINGUP" ]; then
   bad "W5 按包名找不到 lite3_bringup（在册规范位所在包不在盘上 ⇒ 对账无锚，先修这条）"
 elif [ ! -d "$PKG_BRINGUP/config" ]; then
@@ -107,7 +109,7 @@ else
   # 不用 `grep -vxF <(...)`：进程替换是管道、grep 读模式文件时要 seek ⇒ 静默不生效（实测报 1 而非 0，见 02 坑18 追加例）
   Y_ELSE=$(find "$ROOT/ws/src" -name '*elevation*.yaml' 2>/dev/null | grep -v "^$PKG_BRINGUP/config/" | grep -v '/deeprobotics_local_height_map/' | wc -l)
   if [ -f "$NODE_LANDED" ] && [ "$NODE_ALL" = 1 ] && [ "$Y_SPEC" -ge 1 ]; then
-    ok "W5 联合判过：落点件在位且全盘唯一（命中 $NODE_ALL）＋规范位 yaml $Y_SPEC 件（小张 R278 落点裁定形态）"
+    ok "W5 联合判过：落点件在位且全盘唯一（命中 $NODE_ALL）＋规范位 yaml $Y_SPEC 件（v9.1 目标归位形态；R278 留底并存）"
   elif [ ! -f "$NODE_LANDED" ] && [ "$NODE_ALL" -gt 0 ]; then
     bad "W5 节点落错包：裁定落点缺件而全盘命中 $NODE_ALL ⇒ 违落点裁定"
   elif [ -f "$NODE_LANDED" ] && { [ "$Y_SPEC" = 0 ] || [ "$NODE_ALL" -gt 1 ]; }; then

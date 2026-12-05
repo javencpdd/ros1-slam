@@ -1,0 +1,85 @@
+diff --git a/navigation/algorithms/perception/lite3_perception/README.md b/navigation/algorithms/perception/lite3_perception/README.md
+new file mode 100644
+index 00000000..4588ee89
+--- /dev/null
++++ b/navigation/algorithms/perception/lite3_perception/README.md
+@@ -0,0 +1,20 @@
++# lite3_perception · 高程与三态栅格
++
++> 最新更新时间：2026-11-30 CST。现行规划见仓库[计划书 v9.1](../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../note/进度/README.md)。
++
++本包已有自研 `scripts/w3_elevation_node.py`，不是空壳，也不是完整的多层地图或感知导航系统。
++
++该节点订阅 `/rslidar_points`，以 `ElevGrid` 累积列统计，按 slope、step、roughness 生成
++`/elevation_grid`（`nav_msgs/OccupancyGrid`）与 `/elevation_stats`（`std_msgs/String`）。
++当前 `cost_map()` 实现为：未覆盖列 `-1`，有覆盖且未越阈值为 `0`，越阈值为 `100`。
++这是现实现语义，不据此代签旧三态判据或 formal。
++
++参数读取私有 `~elevation/...`，规范参数文件在
++`../../../../ws/src/70_bringup/lite3_bringup/config/elevation_costmap.yaml`。
++其中 slope 25°、step 0.15 m、roughness 0.05 m 均为未标定施工值，不能作为真机通行能力上限。
++
++`python3 scripts/w3_elevation_node.py --selftest` 是不连 ROS 的自测入口；
++设计合同另见 `lite3_gazebo_sim/verify/v_w3_terrain_design_contract.sh`。
++
++第三方 `deeprobotics_local_height_map` 仍受其独立来源/禁编规则约束。
++本包二维三态栅格与 v8 多层支撑图是不同表征，不能互相替代能力结论。
+diff --git a/scripts/verify/pyst_face.txt b/scripts/verify/pyst_face.txt
+index 8a1566e2..b68393a2 100644
+--- a/scripts/verify/pyst_face.txt
++++ b/scripts/verify/pyst_face.txt
+@@ -7,6 +7,7 @@
+ # 建单时间：2026-10-14 01:28（R273）；建单时条目数=**51**。★B5 在册原文写"实测 50 件"，差 1 的成因**已查明、不是猜**＝`scripts/verify/v_claim_field_audit.py`（规矩⑨报告器，b6944a7，2026-10-13 入面）落在本面的 `scripts/` 段内 ⇒ 50 是该件入面**之前**的旧值；★同段 r242 留底打印的 `被检件数=50` 同属该时点，**引用须带面号/时点**（A39-乙）。
+ # ★踩过的坑（R273 建单当场）：**xargs 不会跳过 # 注释行**——本清单头含派生式与说明，若直接 `xargs … < 本文件`，注释里的词会被当文件名传进件，实测 SYN 报「被检件数=130 语法 FAIL」、PYST 报「被检件数=125 FAIL」⇒ **是喂法错、不是盘上有语法红**（正确喂法见上行；对照＝剥注释后 SYN 84/46 OK、PYST 51 OK）。
+ # ★R280 刷新（放行 3D 后 S1 落盘）：新增 `ws/src/30_perception/lite3_perception/scripts/w3_elevation_node.py` ⇒ 清单数 51→**52**＝派生式现拼数 52（两次同数＝验收式过；反向差集为空 ⇒ 无失效条目）
++# ★R3-06-G6（2026-12-06）刷新：w3_elevation_node 按 v9.1 目标归位 navigation/algorithms/perception，退出 ws/src 派生面 ⇒ 清单数 70→69（派生式同步；能力仍搁置）
+ # ★R281 刷新（S1 离线真帧冒烟件落盘）：新增 `note/进度/v7/S1/SCAN集成/设计/scripts/s1_offline_frames_smoke.py` ⇒ 清单数 52→**53**＝派生式现拼数 53（两次同数＝验收式过；反向差集为空 ⇒ 无失效条目；新增差集仅此一条）
+ # ★R295 刷新（T1 多高度列离线栅格化器落盘，A47＝丙 授权的零窗首件）：新增 `note/进度/v7/S1/SCAN集成/设计/scripts/t1_multilevel_raster_offline.py` ⇒ 清单数 53→**54**＝派生式现拼数 54（两次同数＝验收式；★该件只进 PYST 的"范围甲"面，不入 ws/src 生产代码面、不新建包）
+ note/进度/v7/S1/SCAN集成/设计/scripts/k_a14_offline.py
+@@ -60,7 +61,6 @@ subprojects/simulation/ws/src/lite3_gazebo_sim/stairstudy/fixtures.py
+ subprojects/simulation/ws/src/lite3_gazebo_sim/stairstudy/precheck.py
+ subprojects/simulation/ws/src/lite3_gazebo_sim/stairstudy/sweep.py
+ subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_press_gate.py
+-ws/src/30_perception/lite3_perception/scripts/w3_elevation_node.py
+ 
+ note/进度/v7/S1/SCAN集成/设计/scripts/s1_offline_frames_smoke.py
+ note/进度/v7/S1/SCAN集成/设计/scripts/t1_multilevel_raster_offline.py
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_w3_terrain_design_contract.sh b/subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_w3_terrain_design_contract.sh
+index 9878cea4..d822be06 100755
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_w3_terrain_design_contract.sh
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_w3_terrain_design_contract.sh
+@@ -96,8 +96,10 @@ if has "小张接口复核" && has "主理人批准" && [ "$HAS_REL" -ge 1 ]; th
+ else
+   bad "W5 §9 前置句被删或放行明文不在计划书里（文字命中／明文命中＝$HAS_REL）⇒ 这才是真正的红线"
+ fi
+-NODE_LANDED="$ROOT/ws/src/30_perception/lite3_perception/scripts/w3_elevation_node.py"
+-NODE_ALL=$(find "$ROOT/ws/src" -type f -name 'w3_elevation_node.py' 2>/dev/null | wc -l)
++# R3-06-G6：v9.1 签发目标把该节点归位 navigation/algorithms/perception；R278 落点留底作为历史保留，
++# 本段"落点唯一"语义不变，只把断言路径随目标树同步。
++NODE_LANDED="$ROOT/navigation/algorithms/perception/lite3_perception/scripts/w3_elevation_node.py"
++NODE_ALL=$(find "$ROOT/ws/src" "$ROOT/navigation" -type f -name 'w3_elevation_node.py' 2>/dev/null | wc -l)
+ if [ -z "$PKG_BRINGUP" ]; then
+   bad "W5 按包名找不到 lite3_bringup（在册规范位所在包不在盘上 ⇒ 对账无锚，先修这条）"
+ elif [ ! -d "$PKG_BRINGUP/config" ]; then
+@@ -107,7 +109,7 @@ else
+   # 不用 `grep -vxF <(...)`：进程替换是管道、grep 读模式文件时要 seek ⇒ 静默不生效（实测报 1 而非 0，见 02 坑18 追加例）
+   Y_ELSE=$(find "$ROOT/ws/src" -name '*elevation*.yaml' 2>/dev/null | grep -v "^$PKG_BRINGUP/config/" | grep -v '/deeprobotics_local_height_map/' | wc -l)
+   if [ -f "$NODE_LANDED" ] && [ "$NODE_ALL" = 1 ] && [ "$Y_SPEC" -ge 1 ]; then
+-    ok "W5 联合判过：落点件在位且全盘唯一（命中 $NODE_ALL）＋规范位 yaml $Y_SPEC 件（小张 R278 落点裁定形态）"
++    ok "W5 联合判过：落点件在位且全盘唯一（命中 $NODE_ALL）＋规范位 yaml $Y_SPEC 件（v9.1 目标归位形态；R278 留底并存）"
+   elif [ ! -f "$NODE_LANDED" ] && [ "$NODE_ALL" -gt 0 ]; then
+     bad "W5 节点落错包：裁定落点缺件而全盘命中 $NODE_ALL ⇒ 违落点裁定"
+   elif [ -f "$NODE_LANDED" ] && { [ "$Y_SPEC" = 0 ] || [ "$NODE_ALL" -gt 1 ]; }; then
+diff --git a/ws/README.md b/ws/README.md
+index 56a12a17..8c5161e3 100644
+--- a/ws/README.md
++++ b/ws/README.md
+@@ -49,7 +49,7 @@
+ | `lite3_drivers` | [README](src/00_drivers/lite3_drivers/README.md) |
+ | `lite3_slam` | [目标目录](../navigation/algorithms/mapping/lite3_slam/README.md) |
+ | `lite3_localization` | [目标目录](../navigation/algorithms/localization/lite3_localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 留 `ws/src/20_localization`） |
+-| `lite3_perception` | [README](src/30_perception/lite3_perception/README.md)（R3-06 暂留 G6：w3 高程节点受 R278 落点裁定与仿真合同件 W5/W8 约束，待设计域裁定；不在构建闭包） |
++| `lite3_perception` | [目标目录](../navigation/algorithms/perception/lite3_perception/README.md)（R3-06-G6 按 v9.1 目标归位；w3 高程节点仍属搁置能力，不在构建闭包） |
+ | `lite3_scan` | [目标目录](../navigation/algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
+ | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
+ | ~~`lite3_task`~~ | 2026-11-21 归档 → [archive](../archive/lite3_task/) |
