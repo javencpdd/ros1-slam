@@ -5,11 +5,11 @@
 # Q3 换盒能留多少点），全部答案都在 `/rslidar_points` 原始流里 ⇒ **不起 faster-lio、不起 safety、不起 70_scan、
 # 不投 goal、不发 /cmd_vel**。机体靠 SetModelState 搬（障碍物 obs_5 一字不动＝主理人口径），跑完搬回起始位。
 #
-# 调用姿势自证：bash ws/src/40_navigation/lite3_scan/verify/v_scan_p4_selfmask_probe.sh
+# 调用姿势自证：bash navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_selfmask_probe.sh
 # rc：0=测量成立（Q1 可答）1=站全废 2=env/锁 9=前置不成立或探针未产出判据行
 set -u
 ROOT=/home/ros1-slam
-PROBE=$ROOT/ws/src/40_navigation/lite3_scan/verify/p4_selfmask_probe.py
+PROBE=$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/p4_selfmask_probe.py
 WORLD=$ROOT/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
 STAMP=$(date +%Y%m%d_%H%M%S)
 OUT=${SM_EVIDENCE:-$ROOT/note/进度/SCAN集成/证据/log/raw/r82_selfmask_$STAMP}

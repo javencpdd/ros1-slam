@@ -1,0 +1,10 @@
+被替代代际：2cf6de229b1e176b15f41841048754f83ccdfcaf6c4c3e89f3da08e6942fd0dc
+identity.json sha256       = 45ae0fc7223221dfba402d1db6eddc3fea9e34f9d32a5823c3d2b5d45718398f
+install.ready.json sha256  = 628aafafe10770db447f388b45d8c93c54107c30896703aad8c5f11dfa0bcb3d
+
+原因：该代际在 §4 安装规则修复（lite3_bringup/lite3_safety 补 install 规则）之前构建，
+安装态缺 share/lite3_bringup/launch 与 share/lite3_safety/{launch,config}，
+无法从安装空间解析 scan_nav_sim.launch 启动 SCAN 链。
+其可复用结论：R3-03C 的 map_service/map_cache/map_router 已在该代际 dist-packages 验证可从安装态加载；
+该结论在最终代际 8dfaae12… 上已重跑并再次成立（见 r3_spatial_probe2_gen8dfaae12.out）。
+最终验收代际：8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9。

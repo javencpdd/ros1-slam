@@ -1,0 +1,31 @@
+== post-move state (final layout) 2026-12-05 18:28 CST
+target dir: navigation/algorithms/planning/local/spatial/scan
+old dir ws/src/40_navigation/lite3_scan: GONE
+tracked files at target: 53
+disk files at target: 53 (no __pycache__)
+old-path refs (algorithms/tracking/lite3_scan) in navigation|ws/src|scripts|subprojects|tooling|docker: 0
+old-path refs (40_navigation/lite3_scan) in same roots: 0
+
+== git rename sample (full list via: git status --short | grep lite3_scan)
+R  ws/src/40_navigation/lite3_scan/CMakeLists.txt -> navigation/algorithms/planning/local/spatial/scan/CMakeLists.txt
+RM ws/src/40_navigation/lite3_scan/README.md -> navigation/algorithms/planning/local/spatial/scan/README.md
+R  ws/src/40_navigation/lite3_scan/package.xml -> navigation/algorithms/planning/local/spatial/scan/package.xml
+R  ws/src/40_navigation/lite3_scan/launch/70_scan.launch -> navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch
+R  ws/src/40_navigation/lite3_scan/scripts/scan_bt_bridge.py -> navigation/algorithms/planning/local/spatial/scan/scripts/scan_bt_bridge.py
+... (53 renames total, see git status)
+
+== tree (target, dirs only)
+navigation/algorithms/planning/local/spatial/scan
+navigation/algorithms/planning/local/spatial/scan/launch
+navigation/algorithms/planning/local/spatial/scan/scripts
+navigation/algorithms/planning/local/spatial/scan/verify
+
+== build generation src link (generation 2cf6de22..., 2026-12-05 18:16)
+src/lite3_scan -> ../../../../../../navigation/algorithms/planning/local/spatial/scan
+
+== consumer references (synced)
+navigation/platform/nav_platform/registry/data/manifests/manifest_local_planner_lite3_scan.json:29  "uri": "navigation/algorithms/planning/local/spatial/scan"
+navigation/platform/nav_platform/registry/data/provenance_core.json:27    "source": "navigation/algorithms/planning/local/spatial/scan"
+
+== source sha256
+see r306b_source_sha256.txt (53 tracked files + runner/probe scripts)

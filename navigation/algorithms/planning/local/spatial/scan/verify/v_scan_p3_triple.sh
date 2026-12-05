@@ -18,7 +18,7 @@
 set -u
 ROOT=/home/ros1-slam
 SELF=$(readlink -f "$0")
-LIVE_HARNESS=$ROOT/ws/src/40_navigation/lite3_scan/verify/v_scan_p3.sh
+LIVE_HARNESS=$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p3.sh
 HARNESS=${P3_TRIPLE_HARNESS:-$LIVE_HARNESS}
 NEED_RUNS=${P3_TRIPLE_NEED_RUNS:-1}                 # 每 launch 期望轮数（加严形态=1，靠 3 个 launch 凑三连）
 N_LAUNCH=${P3_TRIPLE_LAUNCHES:-3}
@@ -268,7 +268,7 @@ BAD
 if [ "${1:-}" = "--selftest" ]; then selftest; fi
 
 raw "== v_scan_p3_triple.sh 起跑（$N_LAUNCH 次独立 launch × 每 launch $NEED_RUNS 轮）｜被试=$HARNESS｜OUT=$BASE｜PRECHECK=$PRECHECK =="
-FS=$(sha_of "$SELF"); HS=$(sha_of "$HARNESS"); PS=$(sha_of "$ROOT/ws/src/40_navigation/lite3_scan/verify/p3_track.py")
+FS=$(sha_of "$SELF"); HS=$(sha_of "$HARNESS"); PS=$(sha_of "$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/p3_track.py")
 raw "   件指纹 self=${FS:0:12} harness=${HS:0:12} p3_track=${PS:0:12}"
 L=$(awk '{print $1}' /proc/loadavg)
 raw "   环境预检 loadavg=$L（门 <$LOAD_MAX）11313=$(listeners 11313) 11312=$(listeners 11312) 残留(comm)=$(resid)（gate 模式均须 0）"

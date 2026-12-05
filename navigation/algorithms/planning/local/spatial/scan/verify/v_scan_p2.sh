@@ -91,7 +91,7 @@ wait_topic /grid_map/occupancy 240 || { echo "FAIL: /grid_map/occupancy"; tail -
 note "F9 互斥（节点级）: move_base 节点数=$(rosnode list 2>/dev/null | grep -cE 'move_base|/teb') 须=0"
 
 say "== [5] 判据② 取证 =="
-python3 /home/ros1-slam/ws/src/40_navigation/lite3_scan/verify/p2_goal_plan.py > "$RUN/p2.json" 2>"$RUN/p2.err"
+python3 /home/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/p2_goal_plan.py > "$RUN/p2.json" 2>"$RUN/p2.err"
 RC=$?
 note "p2 python rc=$RC"
 cat "$RUN/p2.json" | tee -a "$LOG"

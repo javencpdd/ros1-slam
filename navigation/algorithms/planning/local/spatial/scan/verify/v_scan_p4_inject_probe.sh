@@ -6,11 +6,11 @@
 # 零改点：不动 p4_replan.py、不动任何门值、世界件 m1_world.world 一字不动（只运行时搬模型并还原）。
 #
 # 调用姿势自证（在册教训：漏 source 三步会把「跑不动」报成隔离违规）：
-#   bash ws/src/40_navigation/lite3_scan/verify/v_scan_p4_inject_probe.sh
+#   bash navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_inject_probe.sh
 # rc：0=PASS 1=FAIL 2=前置不成立（并发锁/env）9=探针判 INVALID
 set -u
 ROOT=/home/ros1-slam
-PROBE=$ROOT/ws/src/40_navigation/lite3_scan/verify/p4_inject_probe.py
+PROBE=$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/p4_inject_probe.py
 WORLD=$ROOT/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
 STAMP=$(date +%Y%m%d_%H%M%S)
 OUT=${PROBE_EVIDENCE:-$ROOT/note/进度/SCAN集成/证据/log/raw/p4_inject_probe_$STAMP}

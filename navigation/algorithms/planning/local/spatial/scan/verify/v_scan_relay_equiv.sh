@@ -10,7 +10,7 @@
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 set -u
 UP=$ROOT/ws/src/30_3rd/plan_manage/launch/lio_relay.launch
-SH=$ROOT/ws/src/40_navigation/lite3_scan/launch/lio_relay_sim.launch
+SH=$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch
 FAIL=0
 chk() { if [ "$1" = "0" ]; then echo "[PASS] $2"; else echo "[FAIL] $2"; FAIL=1; fi; }
 [ -f "$SH" ]; chk $? "壳包 relay 件在位 $SH"
@@ -50,7 +50,7 @@ LC_ALL=C; cd "$ROOT/ws/src/30_3rd" && LC_ALL=C sha256sum -c "$ROOT/note/进度/v
 N=$(grep -vc ': OK$' /tmp/relay_equiv_base.txt); [ "$N" = 0 ] && [ "$(find . -type f | wc -l)" = 49 ]
 chk $? "30_3rd 基线双条件未被触动（非 OK=$N，计数=$(find . -type f | wc -l)）"
 # ---- 批2 接线回归断言：70_scan.launch 必须指壳包自持件，且不得再指上游件（两者同时成立才算接线生效）----
-L7=$ROOT/ws/src/40_navigation/lite3_scan/launch/70_scan.launch
+L7=$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch
 grep -q "find lite3_scan)/launch/lio_relay_sim.launch" "$L7" && ! grep -q "find scan_planner)/launch/lio_relay.launch" "$L7"
 chk $? "批2 接线在位：70_scan.launch 的 include 目标＝壳包 lio_relay_sim.launch，且上游件引用已消失"
 [ "$FAIL" = 0 ] && echo "RELAY EQUIV VERDICT: PASS" || echo "RELAY EQUIV VERDICT: FAIL"

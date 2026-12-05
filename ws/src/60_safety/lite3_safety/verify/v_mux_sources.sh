@@ -10,7 +10,7 @@ ROOT=/home/ros1-slam
 Y=${MUX_Y:-$ROOT/ws/src/60_safety/lite3_safety/config/cmd_vel_mux.yaml}   # MUX_Y 仅供阴性对照用临时表跑同一份判据（05 C4a），默认值是在册真件
 M=$ROOT/ws/src/60_safety/lite3_safety/scripts/safe_cmd_vel_mux.py
 S=$ROOT/ws/src/90_supervisor/lite3_supervisor
-L7=$ROOT/ws/src/40_navigation/lite3_scan/launch/70_scan.launch
+L7=$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch
 cd "$ROOT" || exit 5
 NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }

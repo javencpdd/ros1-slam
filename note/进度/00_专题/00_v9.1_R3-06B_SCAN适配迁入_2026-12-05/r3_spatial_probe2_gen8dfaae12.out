@@ -1,0 +1,358 @@
+MAP_SERVICE_FILE /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/lib/python3/dist-packages/map_service.py
+MAP_CACHE_FILE /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/lib/python3/dist-packages/map_cache.py
+MAP_ROUTER_FILE /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/lib/python3/dist-packages/map_router.py
+{
+ "packages": {
+  "lite3_global_planning": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/share/lite3_global_planning",
+  "lite3_global_far": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/share/lite3_global_far",
+  "lite3_local_planning": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/share/lite3_local_planning"
+ },
+ "entrypoints": {
+  "lite3_global_planning": {
+   "run_topic_node.py": [
+    "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/lib/lite3_global_planning/run_topic_node.py"
+   ]
+  },
+  "lite3_global_far": {
+   "run_global_far.py": [
+    "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/lib/lite3_global_far/run_global_far.py"
+   ]
+  },
+  "lite3_local_planning": {
+   "run_local_ros_node.py": [
+    "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8dfaae1241f36b5d85e3ab5bb156a4d67436af1897803240874ac64daab02bd9/install/lib/lite3_local_planning/run_local_ros_node.py"
+   ]
+  }
+ },
+ "master": true,
+ "support": {
+  "running": true,
+  "path": {
+   "poses": 6,
+   "last": [
+    3.45,
+    1.95,
+    0.6
+   ],
+   "frame": "map"
+  },
+  "status": {
+   "ok": true,
+   "reason": null,
+   "points": 6,
+   "map_version": 2,
+   "expansions": 5,
+   "goal": [
+    3.5,
+    2.0,
+    0.6
+   ],
+   "route_id": null
+  },
+  "route": null,
+  "ok": true
+ },
+ "far_request_id": "m1-r1@359-521874",
+ "far": {
+  "running": true,
+  "path": {
+   "poses": 2,
+   "last": [
+    3.5,
+    2.0,
+    0.6
+   ],
+   "frame": "map"
+  },
+  "stream": {
+   "type_id": "v9.waypoint_stream/1",
+   "schema_version": 1,
+   "identity": {
+    "request_id": "probe-far-ref-1",
+    "mission_id": "1",
+    "task_id": "probe-task-1",
+    "session_id": "probe-session",
+    "sender": "r3-spatial-probe",
+    "robot_id": "probe-robot",
+    "capability_version": "probe-v1",
+    "map_id": "probe-map",
+    "goal_seq": 0,
+    "execution_generation": 1,
+    "map_version": 1,
+    "created_at": 1796467523.2327034,
+    "reference_type": "waypoint_stream"
+   },
+   "stream_id": "m1-r1@359-521874",
+   "frame": "map",
+   "source": "far",
+   "seq": 1,
+   "base_revision": 0,
+   "revision": 1,
+   "validity": {
+    "valid_from": 1796467523.9345303,
+    "valid_until": 1796467524.9345303
+   },
+   "waypoints": [
+    {
+     "xyz": [
+      3.5,
+      2.0,
+      0.6
+     ]
+    }
+   ],
+   "end_state": "running",
+   "reason": null
+  },
+  "status": {
+   "ok": true,
+   "points": 2,
+   "reason": "ok",
+   "gait_points": 3,
+   "far_reach": null,
+   "path_z_mode": "none",
+   "goal_layer_matched": true,
+   "goal_z": 0.6,
+   "waypoint_z": 0.6,
+   "task": {
+    "mission_id": 1,
+    "path_revision": 1,
+    "waypoint_index": 1,
+    "execution_generation": 1,
+    "task_publishes": 1,
+    "effective_changes": 1,
+    "stale_waypoints": 0,
+    "stale_goal_waypoints": 0,
+    "invalidations": 0,
+    "identity_source": "goal_task",
+    "legacy_identity_ignored": 0,
+    "legacy_goal_ignored": 1,
+    "unassociated_waypoints": 0,
+    "result_associated": false,
+    "request_id": "m1-r1@359-521874",
+    "cache_request_id": "m1-r1@359-521874",
+    "cache_result_gen": 1,
+    "cache_produced_at": 1796467523.9345303,
+    "cache_received_at": 1796467523.9358895,
+    "rejected_results": 0,
+    "stale_gen_results": 0,
+    "bad_results": 0,
+    "unnamed_results": 0,
+    "assoc_diagnostic_fail": 1
+   }
+  },
+  "ok": true
+ },
+ "local": {
+  "running": true,
+  "trajectory": {
+   "ok": true,
+   "reason": "arrived",
+   "estimated_pose": [
+    3.0,
+    2.0,
+    0.6
+   ],
+   "support_association": {
+    "start": {
+     "valid": true,
+     "surface_id": "mezz",
+     "residual_z": 0.0,
+     "candidates": [
+      {
+       "surface_id": "mezz",
+       "residual_z": 0.0,
+       "z_reference": 0.6
+      }
+     ],
+     "ambiguous": false,
+     "map_version": 2,
+     "z_reference": 0.6,
+     "assoc_delta_m": 0.0,
+     "projected": false
+    },
+    "goal": {
+     "valid": true,
+     "surface_id": "mezz",
+     "residual_z": 0.0,
+     "candidates": [
+      {
+       "surface_id": "mezz",
+       "residual_z": 0.0,
+       "z_reference": 0.6
+      }
+     ],
+     "ambiguous": false,
+     "map_version": 2,
+     "z_reference": 0.6,
+     "assoc_delta_m": 0.0,
+     "projected": false
+    }
+   },
+   "contact_pose": {
+    "xyz": [
+     3.0,
+     2.0,
+     0.6
+    ],
+    "z_reference": 0.6,
+    "surface_id": "mezz",
+    "source": "support_association"
+   },
+   "pose_uncertainty": {
+    "support_assoc_tol_m": 1e-06,
+    "support_tol_m": 1e-06
+   },
+   "trajectory_first_matches_contact": true,
+   "trajectory": [
+    [
+     3.0,
+     2.0,
+     0.6,
+     1796467528.8894813
+    ],
+    [
+     3.2,
+     2.0,
+     0.6,
+     1796467529.3894813
+    ],
+    [
+     3.5,
+     2.0,
+     0.6,
+     1796467529.8894813
+    ],
+    [
+     3.5,
+     2.0,
+     0.6,
+     1796467530.3894804
+    ]
+   ],
+   "surfaces": [
+    "mezz",
+    "mezz",
+    "mezz",
+    "mezz"
+   ],
+   "map_id": "two_level_boxes",
+   "map_version": 2,
+   "created_at": 1796467528.8894813,
+   "valid_until": 1796467529.6394813,
+   "expansions": 3,
+   "checker": {
+    "ok": true,
+    "violations": [],
+    "checked_points": 4
+   },
+   "config": {
+    "resolution": 0.2,
+    "tick_s": 0.5,
+    "horizon_s": 6.0,
+    "validity_s": 0.75,
+    "max_speed_mps": 0.6,
+    "max_step_m": 0.2,
+    "max_slope_deg": 35.0,
+    "radius_m": 0.15,
+    "height_m": 0.35,
+    "clearance_m": 0.2,
+    "goal_tolerance_m": 0.08,
+    "max_expansions": 20000,
+    "command_latency_bound_s": 0.01,
+    "contact_projection_enabled": false,
+    "contact_projection_max_m": 0.0,
+    "support_tol_m": 1e-06,
+    "support_assoc_tol_m": 1e-06,
+    "reaction_s": 0.1,
+    "brake_decel_mps2": 1.0,
+    "dynamic_margin_cap_m": 0.3,
+    "task_arrival_tolerance_m": 0.25
+   },
+   "capability_domain": "experimental_kinematic_carrier"
+  },
+  "status": {
+   "velocity": [
+    0.6,
+    0.0,
+    0.0
+   ],
+   "stop": false,
+   "complete": false,
+   "reason": "track",
+   "segment_target": [
+    3.2,
+    2.0,
+    0.6
+   ],
+   "execution_checked_at": 1796467528.9473808,
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 1796467528.8861237,
+    "observed_source_stamp": 1796467528.8861237,
+    "source_age_s": 0.07252192497253418,
+    "progress_age_s": 0.0717407850024756,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 5.0,
+   "plan_ms": 5.846,
+   "detail": null,
+   "map_version": null,
+   "plan_ms_max": 5.846,
+   "latched": false,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": null,
+   "reference_error": null,
+   "reference_error_at": null,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     3.0,
+     2.0,
+     0.6
+    ],
+    "goal": [
+     3.5,
+     2.0,
+     0.6
+    ],
+    "mission": 1,
+    "revision": 1,
+    "waypoint": 0,
+    "revoked_mission": 0,
+    "stop_latched": false,
+    "last_error": "ok",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 3,
+    "result_generation": 3,
+    "result_at": 140949.766633359
+   },
+   "plan_valid_until": 1796467529.6394813
+  },
+  "ok": true
+ },
+ "ok": true,
+ "log_tails": {
+  "support": "",
+  "far": "[ERROR] [1796463176.254597]: far_result_topic(/global_path) 与 path_topic 同名：结果关联不可用，已停止订阅\n[ERROR] [1796466610.734992]: far_result_topic(/global_path) 与 path_topic 同名：结果关联不可用，已停止订阅\n[ERROR] [1796467521.913891]: far_result_topic(/global_path) 与 path_topic 同名：结果关联不可用，已停止订阅\n",
+  "local": "[WARN] [1796463181.438338]: [local] localization lost > 0.80s: task dropped (goal cleared, stop latched)\n[INFO] [1796463181.741704]: [local] obstacles ok: 0\n[WARN] [1796466615.485097]: [local] localization lost > 0.80s: task dropped (goal cleared, stop latched)\n[INFO] [1796466616.017873]: [local] obstacles ok: 0\n[WARN] [1796467526.809405]: [local] localization lost > 0.80s: task dropped (goal cleared, stop latched)\n[INFO] [1796467527.380502]: [local] obstacles ok: 0\n"
+ }
+}

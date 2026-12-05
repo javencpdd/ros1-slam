@@ -117,7 +117,7 @@ note "SCAN 节点清单:"; rosnode list 2>/dev/null | tee -a "$LOG"
 
 # ---------- 6) 判据① 采样 ----------
 say "== [6] 判据① 采样 ${WIN}s =="
-python3 /home/ros1-slam/ws/src/40_navigation/lite3_scan/verify/p1_occ_sample.py \
+python3 /home/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/p1_occ_sample.py \
   /grid_map/occupancy "$WIN" /cloud_registered > "$RUN/occ.json" 2>"$RUN/occ.err"
 note "occ.json:"; cat "$RUN/occ.json" | tee -a "$LOG"
 note "sampler stderr:"; tail -5 "$RUN/occ.err" | tee -a "$LOG"

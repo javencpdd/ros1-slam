@@ -5,6 +5,14 @@
 本包提供 SCAN 上游五包的自有 launch、参数外化、消息适配与验证入口；
 `ws/src/30_3rd/` 中上游源码保持基线，当前包无算法编译目标。
 
+## 上游来源
+
+- 上游项目：SCAN-Planner <https://github.com/wuyi2121/SCAN-Planner>
+- 本仓上游核心：`ws/src/30_3rd/` 的 `plan_manage`（ROS 包名 `scan_planner`，`version 0.0.0`）、
+  `plan_env`、`bspline_opt`、`path_searching`、`traj_utils`；`elevation_mapping`、
+  `message_logger` 为其依赖。
+- 上游源码原样保留、不修改；本包只承载项目侧 launch、参数、桥接与验证入口。
+
 | 入口 | 实际职责 |
 | --- | --- |
 | `launch/70_scan.launch` | include 上游 `plan_manage/launch/advanced_param.xml` 并装配自有参数/到达观测 |

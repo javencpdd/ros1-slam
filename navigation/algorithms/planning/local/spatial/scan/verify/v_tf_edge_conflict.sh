@@ -13,7 +13,7 @@ cd "$ROOT" || exit 5
 NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }
 MINI=ws/src/30_perception/deeprobotics_local_height_map/launch/height_map_mini.launch
-RELAY_SIM=ws/src/40_navigation/lite3_scan/launch/lio_relay_sim.launch
+RELAY_SIM=navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch
 RELAY_3R=ws/src/30_3rd/plan_manage/launch/lio_relay.launch
 EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
 

@@ -1,0 +1,23 @@
+== derived vs written face (final layout, 2026-12-05 18:29 CST)
+target dir: navigation/algorithms/planning/local/spatial/scan
+syn derived=107 written=91
+  (derivation: git ls-files 'scripts/*.sh' 'note/进度/**/scripts/*.sh' 'ws/src/**/verify/*.sh'
+   'navigation/algorithms/planning/local/spatial/scan/verify/*.sh' 'tooling/*.sh')
+  written face entries = 91 (unchanged from pre-migration 91)
+pyst derived=184 written=68
+  (derivation: find ws/src -path '*/lite3_*' -name '*.py';
+   find navigation/algorithms/planning/local/spatial/scan -name '*.py';
+   find scripts -name '*.py'; find note/进度 -path '*/scripts/*.py' -name '*.py')
+  written face entries = 68 (unchanged from pre-migration 68)
+
+== gate results (r306b_gate_syn_pyst.log)
+SYN  PY SYNTAX OK（被检件数=91，内嵌 python 段合计=40） RC=0
+PYST PY STATIC OK（被检件数=68） RC=0
+
+== scan entries in written faces (all point to final path)
+syn_face.txt: navigation/algorithms/planning/local/spatial/scan/verify/v_scan_*.sh 等 17 件
+pyst_face.txt: navigation/algorithms/planning/local/spatial/scan/scripts/scan_*.py 等 4 件 + verify 探针 .py
+
+== manifest/provenance (final)
+navigation/platform/nav_platform/registry/data/manifests/manifest_local_planner_lite3_scan.json:29  "uri": "navigation/algorithms/planning/local/spatial/scan"
+navigation/platform/nav_platform/registry/data/provenance_core.json:27    "source": "navigation/algorithms/planning/local/spatial/scan"

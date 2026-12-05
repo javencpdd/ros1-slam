@@ -5,7 +5,7 @@
          的 body_to_base_link（body 到 base_link）同两端点、反方向：两者同窗即 TF 有向图成环且 base_link 复现双父
          （与 02 坑21／M2R4 U1 闭合过的病根同型）。故 enable_urdf 缺省由 true 改为 false（上游 height_map_lite.launch:7
          本就是 false，此处只是对齐）。确需 urdf 可视化时显式传 enable_urdf:=true，且**不得与 lio_relay 同窗**。
-         零节点静态防线：ws/src/40_navigation/lite3_scan/verify/v_tf_edge_conflict.sh -->
+         零节点静态防线：navigation/algorithms/planning/local/spatial/scan/verify/v_tf_edge_conflict.sh -->
     <!-- 相机竖放或平放 vertical or horizontal -->
     <arg name="camera_pose" default="vertical" />
     <!-- 是否打开可视化界面Rviz --> 

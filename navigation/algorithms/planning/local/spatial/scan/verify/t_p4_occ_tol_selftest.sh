@@ -3,7 +3,7 @@
 # 性质＝★施工自测、不入门禁串（新增判据自测件入门仍归主理人）；★不改任何判据／门值／rc 语义／串成员
 # 判据权威＝v5.3 §16.4 的 Z6 格原文＋`ap` 稿 #7 行（两者逐字均写：`min_dist_to_any_occ` 纳入判定、门值 0.10、
 #            来源＝env 覆盖 `P4_OCC_TOL`（缺省 0.10、单一真身在代码）；本件只验"名实是否相符"，不新增语义）
-# 被验件＝ws/src/40_navigation/lite3_scan/verify/p4_replan.py（本件对它零写入）
+# 被验件＝navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py（本件对它零写入）
 # 用法＝bash t_p4_occ_tol_selftest.sh    退出码＝0 全过／9 有 FAIL（自测件语义，与门禁串无关）
 set +u
 cd /home/ros1-slam || exit 9
@@ -11,7 +11,7 @@ export PYTHONNOUSERSITE=1
 unset ROS_DISTRO ROS_VERSION ROS_PYTHON_VERSION
 source /opt/ros/noetic/setup.bash >/dev/null 2>&1
 [ -f ws/devel/setup.bash ] && source ws/devel/setup.bash >/dev/null 2>&1
-P=ws/src/40_navigation/lite3_scan/verify/p4_replan.py
+P=navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py
 NPASS=0; NTOT=0
 chk() { NTOT=$((NTOT+1)); if [ "$2" = "$3" ]; then NPASS=$((NPASS+1)); echo "[PASS] $1：期望=$3／实得=$2"; else echo "[FAIL] $1：期望=$3／实得=$2"; fi; }
 rd() { python3 -c "

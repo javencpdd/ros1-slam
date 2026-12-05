@@ -124,7 +124,7 @@ sec_pre() {
   snap start
   log "  指纹（载体＋被测件＋配套件）："; sha256sum "$PKG/verify/m2_smoke.sh" "$PKG/verify/m2_exitclean_lib.sh" \
     "$PKG/urdf/lite3_planar.urdf.xacro" "$PKG/src/lite3_planar_drive.cpp" "$ROOT/ws/devel/lib/liblite3_planar_drive.so" \
-    "$PKG/verify/v_pose_source.sh" "$ROOT/ws/src/40_navigation/lite3_scan/launch/70_scan.launch" | tee "$OUT/sha_inputs.txt"
+    "$PKG/verify/v_pose_source.sh" "$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch" | tee "$OUT/sha_inputs.txt"
   return 0
 }
 
@@ -172,8 +172,8 @@ sec_dwa() {
 sec_scan() {
   log "===== 4) SCAN P1／P2（批2 接线的活体面） $(now) ====="
   local rc1 rc2
-  bash "$ROOT/ws/src/40_navigation/lite3_scan/verify/v_scan_p1.sh" > "$OUT/p1.log" 2>&1; rc1=$?
-  bash "$ROOT/ws/src/40_navigation/lite3_scan/verify/v_scan_p2.sh" > "$OUT/p2.log" 2>&1; rc2=$?
+  bash "$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p1.sh" > "$OUT/p1.log" 2>&1; rc1=$?
+  bash "$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p2.sh" > "$OUT/p2.log" 2>&1; rc2=$?
   log "  p1 rc=$rc1 p2 rc=$rc2"
   # 回显口径修正：P1/P2 的结论行不是行首 [PASS] 而是「P1 判据① 结论 = PASS」「判定: PASS|全部 7 项通过」，
   #   旧 grep 匹配不到 ⇒ 驱动的关键读数回显长期空着（不是件在假绿，是我这层看不见；两者都必须纠）。

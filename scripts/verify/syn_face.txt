@@ -1,6 +1,6 @@
 # syn_face.txt —— SYN（v_sh_py_syntax.sh）的**写死门用面**（A37＝丙 第三格；主理人-佳文＋验收-小美 2026-10-14 裁，#112 格二"门用面写死"的落地件）
 # 派生式（可原样复跑，两次同数＝验收式）：
-#   git -c core.quotepath=false ls-files 'scripts/*.sh' 'note/进度/**/scripts/*.sh' 'ws/src/**/verify/*.sh' 'tooling/*.sh'
+#   git -c core.quotepath=false ls-files 'scripts/*.sh' 'note/进度/**/scripts/*.sh' 'ws/src/**/verify/*.sh' 'navigation/algorithms/planning/local/spatial/scan/verify/*.sh' 'tooling/*.sh'
 # ★面取自 **git 索引** ⇒ **未跟踪的新件天然不在面内**（R270 实测：新件落盘未 stage 时 83、stage 后 84）。
 # 每批用法（在册调用式，清单数与现拼数须并打）：
 #   grep -vE "^ *(#|$)" scripts/verify/syn_face.txt | xargs bash scripts/verify/v_sh_py_syntax.sh
@@ -61,25 +61,25 @@ tooling/skill/RESTORE.sh
 ws/src/20_localization/lite3_localization/verify/v_fd_h_name_contract.sh
 ws/src/40_navigation/lite3_navigation/verify/v_dwa_recheck.sh
 ws/src/40_navigation/lite3_navigation/verify/v_dwr_exitclean_selftest.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_launch_expand.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_o1.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p1.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p2.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p3.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p3_triple.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4_body_frame_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4_boxface_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4_cloud_map_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4_geom_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4_inject_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4_layer_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4_prepost_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_p4_selfmask_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_relay_equiv.sh
-ws/src/40_navigation/lite3_scan/verify/v_scan_tf_parent_probe.sh
-ws/src/40_navigation/lite3_scan/verify/v_tf_edge_conflict.sh
-ws/src/40_navigation/lite3_scan/verify/witness_units.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_launch_expand.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_o1.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p1.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p2.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p3.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p3_triple.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_body_frame_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_boxface_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_cloud_map_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_geom_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_inject_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_layer_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_prepost_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_selfmask_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_relay_equiv.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_tf_parent_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_tf_edge_conflict.sh
+navigation/algorithms/planning/local/spatial/scan/verify/witness_units.sh
 # 2026-11-22 清理失效条目：上面三条 `lite3_task/verify/*.sh` 随 lite3_task 于 2026-11-21 归档
 #   （见 archive/README.md），本面未同步清理 ⇒ SYN 长期报「不存在」而红。本行起该三条已剔除，面条目 94→91。
 ws/src/60_safety/lite3_safety/verify/v_mux_sources.sh
@@ -97,9 +97,9 @@ subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_m2_exitclean_selftest.sh
 subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_pose_source.sh
 subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_rd_archive_selftest.sh
 subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_w3_terrain_design_contract.sh
-ws/src/40_navigation/lite3_scan/verify/t_p4_occ_tol_selftest.sh
+navigation/algorithms/planning/local/spatial/scan/verify/t_p4_occ_tol_selftest.sh
 note/进度/v7/S1/SCAN集成/设计/scripts/probe_x2_fourcells.sh
-# ★R332 刷新（＝按本件自带派生式补两条，先例同 R274／R280／R281）：①`ws/src/40_navigation/lite3_scan/verify/t_p4_occ_tol_selftest.sh`＝R323 落盘当时的**滞后项**（本批按派生式现跑逮到并补齐）②`note/进度/v7/S1/SCAN集成/设计/scripts/probe_x2_fourcells.sh`＝R332 新探针（X2 四格窗包载体，★只入语法面、不入门禁串）。⇒ 清单数 85→**87**（单位＝条目）；★复验＝派生式现拼数同为 **87**（两次同数＝验收式）。
+# ★R332 刷新（＝按本件自带派生式补两条，先例同 R274／R280／R281）：①`navigation/algorithms/planning/local/spatial/scan/verify/t_p4_occ_tol_selftest.sh`＝R323 落盘当时的**滞后项**（本批按派生式现跑逮到并补齐）②`note/进度/v7/S1/SCAN集成/设计/scripts/probe_x2_fourcells.sh`＝R332 新探针（X2 四格窗包载体，★只入语法面、不入门禁串）。⇒ 清单数 85→**87**（单位＝条目）；★复验＝派生式现拼数同为 **87**（两次同数＝验收式）。
 tooling/skill/window-scheduler/scripts/window_watch.sh
 # ★R333 刷新（同一条派生式现跑逮到一条滞后项，先例 R274／R280／R281／R332）＝`tooling/skill/window-scheduler/scripts/window_watch.sh`＝该件在 R332 随七格勾复⑤ 入索引，而 R332 那次刷面只补了两条、★漏了这一条（派生式里 `tooling/*.sh` 这个 pathspec 在 git 语义下 `*` 跨 `/`，故子目录里的 .sh 也命中＝我以为只吃 tooling 顶层）。⇒ 清单数 87→**88**（单位＝条目）；★复验＝派生式现拼数同为 **88**（两次同数＝验收式）、且 SYN 重跑被检件数＝88。
 # 刷新记录：2026-10-16 16:2x（R337-6）＝依主理人-佳文 2026-10-16 07:1x《＃243 处置决定》第②节 **甲** 那一格，把 `scripts/ops/window_watch.sh`（34 行／1423 字节／模 755／sha 前 8=1e4f2e26）纳入 git 索引 ⇒ 本清单由 88 刷到 **89**；同批并打两数＝`清单数=89 ↔ 现拼数=89`（★覆盖面变化、非新红；读法＝05 追加三十「双向并报」）；★两份同名件不互为替换、不并比 sha（本件＝本机具体版，`tooling/skill/window-scheduler/scripts/window_watch.sh`＝技能通用版 sha 前 8=47b20948，两版各自在位）；★`pyst_face`／`parity_face`／`claim_face` 三张零 diff（`claim_face` 仍 70、不刷＝真人 ＃232 终审⑶已登记为档）。

@@ -1,0 +1,62 @@
+== 3D planning component roots (2026-12-05)
+
+--- navigation/algorithms/planning/global/spatial/support
+CMakeLists.txt
+mesh_support.py
+offline_capability_cost.py
+package.xml
+README.md
+repo_paths.py
+ros_node.py
+route_contract.py
+scene_map.py
+scripts
+support_planner.py
+tests
+topic_node.py
+
+--- navigation/algorithms/planning/global/spatial/far
+CMakeLists.txt
+far_node.py
+launch
+package.xml
+__pycache__
+README.md
+scripts
+tests
+
+--- navigation/algorithms/planning/local/spatial/local_native
+cancel_policy.py
+CMakeLists.txt
+contact_egress.py
+demo.py
+evaluate.py
+fixtures.py
+local_native.py
+package.xml
+path_goal_node.py
+planner_core.py
+README.md
+repo_paths.py
+ros_node_control.py
+ros_node_inputs.py
+ros_node.py
+ros_node_signals.py
+route_execution.py
+runtime_probe.py
+scripts
+tests
+
+--- navigation/algorithms/planning/local/spatial/scan
+CMakeLists.txt
+launch
+package.xml
+README.md
+scripts
+verify
+
+== package names
+navigation/algorithms/planning/global/spatial/support                  lite3_global_planning
+navigation/algorithms/planning/global/spatial/far                      lite3_global_far
+navigation/algorithms/planning/local/spatial/local_native              lite3_local_planning
+navigation/algorithms/planning/local/spatial/scan                      lite3_scan

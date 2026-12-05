@@ -118,7 +118,7 @@ note "F9 互斥（节点级）: move_base/teb 节点数=$(rosnode list 2>/dev/nu
 note "链上节点: $(rosnode list 2>/dev/null | grep -cE 'scan_planner_node|closed_loop_controller|scan_arrival_monitor|safe_cmd_vel_mux')/4 须=4"
 
 say "== [6] 判据③④⑤ 取证（三连在同一个 sim 窗内跑，逐跑 goal 重选）=="
-python3 /home/ros1-slam/ws/src/40_navigation/lite3_scan/verify/p3_track.py > "$RUN/p3.json" 2>"$RUN/p3.err"
+python3 /home/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/p3_track.py > "$RUN/p3.json" 2>"$RUN/p3.err"
 RC=$?
 note "p3 python rc=$RC"
 cat "$RUN/p3.json" | tee -a "$LOG"

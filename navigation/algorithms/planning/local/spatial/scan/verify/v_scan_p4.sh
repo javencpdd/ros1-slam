@@ -121,7 +121,7 @@ say "== [6] P4 取证（投障碍→看见→重规划→仍到达）=="
 # R220（主理人 2026-10-12 裁"15 号两者都撤"）：撤销 R135 的分件形状——判据行与 JSON 同走 stdout，
 #   整份收进 p4.json ⇒ 首行是中文结论句、**整份不是合法 JSON**（这是裁定的已知代价，不是本 harness 的缺陷）。
 #   取证件内部仍保单一真值（机读字段由判据行反推），故 R124／R125 那种"字段与判据行反向"不会回来。
-SCAN_FSM_LOG="$RUN/scan.log" python3 /home/ros1-slam/ws/src/40_navigation/lite3_scan/verify/p4_replan.py > "$RUN/p4.json" 2>"$RUN/p4.err"
+SCAN_FSM_LOG="$RUN/scan.log" python3 /home/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py > "$RUN/p4.json" 2>"$RUN/p4.err"
 RC=$?
 note "p4 python rc=$RC"
 cat "$RUN/p4.json" | tee -a "$LOG"
