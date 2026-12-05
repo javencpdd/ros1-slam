@@ -1,0 +1,46 @@
+== R3-06J CI 残留红：基线对照与登记 ==
+
+### 1. GitHub Actions 在基线（00fb3bd3）与本片之前已连续红
+66f14e40	failure	2026-12-05T16:57:21Z
+00fb3bd3	failure	2026-12-05T16:20:26Z
+a5096360	failure	2026-12-05T12:47:15Z
+5829c9fc	failure	2026-12-05T12:44:43Z
+c1c06f84	failure	2026-12-05T12:44:22Z
+ce62d132	failure	2026-12-05T12:21:03Z
+b76d29a7	failure	2026-12-05T08:22:22Z
+18b57240	failure	2026-12-05T05:41:06Z
+b6a90379	failure	2026-12-05T05:26:10Z
+33d0f40b	failure	2026-12-05T02:25:28Z
+
+### 2. static-and-unit 当前首红 = 设计基线漂移（本卡未触及 note/计划书v9.1）
+$ git diff --stat 654477eb 66f14e40 -- note/计划书v9.1/
+(空 = 本片未触及)
+$ git log -1 --format="%h %ci %s" 384933df -- note/计划书v9.1/施工计划.md
+384933df 2026-12-05 23:26:58 +0800 fix(verify): R3-06F 修复第二轮 L1 四项阻断并重建双目标代际
+$ git log -1 --format="%h %ci %s" -- note/计划书v9.1/版本映射.json
+fa7a5c8d 2026-12-05 04:10:08 +0800 docs(plan): 施工入口同步、R3-02 迁移切片与签发勘误（Notion 待同步）
+$ python3 -B scripts/ops/verify_design_baseline.py
+设计核验失败：Git 正文漂移 note/计划书v9.1/施工计划.md
+DESIGN_RC=1
+
+### 3. integration.build_entrypoints 预存红 = 739ff89d 统一运行环境入口后测试未同步
+$ git show -s --format="%h %ci %s" 739ff89d
+739ff89d 2026-12-04 03:08:06 +0800 feat(deploy): compose 安装态开关与统一运行环境入口
+$ git log -1 --format="%h %s" -- docker/sim.sh docker/viz.sh docker/test_build_entrypoints.py
+739ff89d feat(deploy): compose 安装态开关与统一运行环境入口
+$ git diff --stat 00fb3bd3 66f14e40 -- docker/
+(空 = 本片未触及 docker/；基线工作树复跑同样 2 项失败，见 r306j_ci_fail_detail.log)
+
+### 4. integration.framework 预存红 = R3-06C 遗留（R3-06D L1 D9 / R3-06E D7 / R3-06F 已登记）
+$ grep -n "E_LAUNCH_TYPE" note/进度/00_专题/00_v9.1_R3-06F_2D导航退役_2026-12-05/README.md
+91:  `E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index` 存量债，
+$ grep -n "R3-06C 遗留" note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/README.md
+7:- 结论：迁入 + 全消费面更名完成；一次性 builder 重建（`BUILD_RC=0`）生成代际 `8f402a6a…`；无源码安装态用真实发布端/订阅端与安装的 `map_delta_relay.py` 消费者验证 `nav_msgs_ext/SupportMap`、`nav_msgs_ext/MapDelta` 通信 PASS，五个消息 MD5 与更名前一致，安装空间内 `v8_msgs` 不可解析；SYN/PYST 门禁、interfaces 66 项全绿；framework 子集 47 过 7 红与更名前同因（R3-06C 遗留）。等独立 L1 复核后绑定被审提交（`bridge done --l1-commit` 同值）。
+53:- framework 主机安全子集（`test_node_entrypoints` / `test_paths` / `test_asset_paths` / `test_platform_dependency_policy` / `test_framework`）：**47 passed, 7 failed**；7 红全部止于 `E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index`，与更名前同因（R3-06C 遗留，R3-06D L1 D9 已登记父提交同因），非本卡引入。见 `r306e2_fw_tests.log`。
+$ git diff --stat 00fb3bd3 66f14e40 -- navigation/platform/nav_platform/framework/
+(空 = 本片未触及 framework fixtures；基线工作树复跑 2F/5E 同句)
+
+### 5. 结论
+- 两项 integration quick 残留失败在基线 00fb3bd3 工作树逐项同值复现（r306j_ci_fail_detail.log），且载体文件在本片零改动。
+- 设计基线漂移导致 static-and-unit 在验证步骤之前即失败，属签发文档面（L2 待裁，本卡只登记不处置）。
+- 本片修复后，CI 验证步骤的旧路径/环境类失败清零；残留红均非本片引入、均已有登记线索。

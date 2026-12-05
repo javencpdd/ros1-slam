@@ -1,0 +1,30 @@
+ navigation/README.md                               |   3 +-
+ .../verification/README.md                         |   2 +-
+ .../verification/criteria/README.md                |   0
+ .../verification/plans/README.md                   |   0
+ .../verification/pyproject.toml                    |   0
+ .../verification/tests/test_verification.py        |   0
+ .../verification/verification/__init__.py          |   0
+ .../verification/verification/__main__.py          |   0
+ .../verification/verification/catalog.py           |   0
+ .../verification/verification/cli.py               |   0
+ .../verification/verification/criteria.py          |   0
+ .../verification/verification/evaluator.py         |   0
+ .../verification/verification/models.py            |   0
+ .../verification/verification/runner.py            |   0
+ .../verification/verification/spec.py              |   0
+ .../README.md                                      |  40 +++++
+ .../r306j_catalog.log                              | 170 +++++++++++++++++++++
+ .../r306j_dev_verify.log                           | 137 +++++++++++++++++
+ .../r306j_mapping.log                              | 137 +++++++++++++++++
+ .../r306j_mapping_before.log                       | 137 +++++++++++++++++
+ .../r306j_migration_check.txt                      |  11 ++
+ .../r306j_plan_from_tmp.log                        | 140 +++++++++++++++++
+ .../r306j_sha256.txt                               |  12 ++
+ .../r306j_source_sha256_after.txt                  |  14 ++
+ .../r306j_source_sha256_before.txt                 |  14 ++
+ .../r306j_tests.log                                |  43 ++++++
+ .../r306j_tests_discover_vacuous.log               |   6 +
+ scripts/dev/dev.py                                 |   2 +-
+ ws/src/navigation/README.md                        |   2 +-
+ 29 files changed, 866 insertions(+), 4 deletions(-)

@@ -81,12 +81,12 @@ jobs:
       # 与本地 `scripts/dev/dev.py verify integration --quick` 是同一入口。
       - name: 验证入口自测
         run: |
-          cd ws/src/navigation/verification/tests
+          cd navigation/verification/tests
           PYTHONPATH=.. python -m unittest test_verification
 
       - name: 统一验证入口（integration quick）
         run: |
-          PYTHONPATH="$PWD/ws/src/navigation/verification" \
+          PYTHONPATH="$PWD/navigation/verification:$PYTHONPATH" \
             python3 -m verification run integration --quick
 
       - name: 入口脚本自检

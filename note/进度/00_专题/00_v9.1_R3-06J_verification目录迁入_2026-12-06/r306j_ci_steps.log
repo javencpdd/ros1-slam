@@ -1,0 +1,14 @@
+== CI 等价第 1 步：验证入口自测（.github/workflows/ci.yml 步骤同命令） ==
+$ cd navigation/verification/tests && PYTHONPATH=.. python3 -m unittest test_verification
+Ran 33 tests in 0.129s
+
+OK
+SELFTEST_RC=0
+
+== CI 等价第 2 步：统一验证入口 integration quick（job env 保留） ==
+$ PYTHONPATH="$PWD/navigation/verification:$PYTHONPATH" python3 -m verification run integration --quick
+counts: {"FAIL": 2, "INVALID": 0, "NOT_RUN": 0, "PASS": 5, "actual": 7, "expected": 7}
+failures: integration.build_entrypoints, integration.framework
+verdict: FAIL
+INTEGRATION_RC=1
+注：build_entrypoints 与 framework 两项为基线既存失败；00fb3bd3 工作树同命令同两项（r306j_int_quick_baseline.log、r306j_ci_pre_existing_debt.txt）。

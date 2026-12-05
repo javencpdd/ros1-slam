@@ -1,0 +1,32 @@
+== 修复树（66f14e40 + ci.yml 路径/环境修复） ==
+-- integration.build_entrypoints（docker/test_build_entrypoints.py） --
+FAIL: test_gazebo_plugin_path_prefers_split_sim_workspace (__main__.BuildEntrypointTests) (file='sim.sh')
+FAIL: test_gazebo_plugin_path_prefers_split_sim_workspace (__main__.BuildEntrypointTests) (file='viz.sh')
+Ran 11 tests in 1.760s
+FAILED (failures=2)
+-- integration.framework（job env 保留） --
+        1 AssertionError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index —— fixtures/package_index.json 是手工快照（无生产者），新增或改名入口时必须同步该文件
+        1 FAILED (failures=2, errors=5)
+        6 nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+        6     raise FrameworkError('E_LAUNCH_TYPE',
+        1 Ran 31 tests in 1.529s
+-- integration.framework（模拟修复前 CI 覆盖式 PYTHONPATH=仅包路径） --
+  ModuleNotFoundError: No module named 'navigation_interfaces'
+  Ran 1 test in 0.000s
+  FAILED (errors=1)
+
+== 基线工作树 /tmp/r306j_base（00fb3bd3） ==
+-- quick 汇总 --
+counts: {"FAIL": 2, "INVALID": 0, "NOT_RUN": 0, "PASS": 5, "actual": 7, "expected": 7}
+failures: integration.build_entrypoints, integration.framework
+-- integration.build_entrypoints --
+FAIL: test_gazebo_plugin_path_prefers_split_sim_workspace (__main__.BuildEntrypointTests) (file='sim.sh')
+FAIL: test_gazebo_plugin_path_prefers_split_sim_workspace (__main__.BuildEntrypointTests) (file='viz.sh')
+Ran 11 tests in 1.556s
+FAILED (failures=2)
+-- integration.framework（job env 保留） --
+        1 AssertionError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index —— fixtures/package_index.json 是手工快照（无生产者），新增或改名入口时必须同步该文件
+        1 FAILED (failures=2, errors=5)
+        6 nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+        6     raise FrameworkError('E_LAUNCH_TYPE',
+        1 Ran 31 tests in 1.487s

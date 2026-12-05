@@ -1,0 +1,7 @@
+== 活动面旧路径扫描（含 .github；排除 note/ .ai/ .git/ workspaces/ archive/ .ros/ __pycache__/ subprojects/） ==
+$ grep -rIn --exclude-dir=... "ws/src/navigation/verification" .
+(无命中)
+ACTIVE_OLD_REFS=0
+
+== 旧目录存在性 ==
+OLD_PATH=ABSENT
