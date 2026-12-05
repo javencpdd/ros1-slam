@@ -1,0 +1,330 @@
+{
+ "gen": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a",
+ "install": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install",
+ "steps": {
+  "probe_start": "{\"goal\": [2.5, 0.0, 0.0], \"cancel_goal\": [3.6, 0.0, 0.0]}",
+  "goal_sent": "(2.5, 0.0, 0.0)",
+  "injected": "{\"attempt\": true, \"orig\": [0.9, -1.2, 1.13], \"map_at\": [1.431, 0.341], \"world_at\": [-1.632, -0.344, 0.841], \"robot_world\": [-0.025, 0.003], \"surface_z\": 0.541}",
+  "leg1_done": "{\"goal\": [2.5, 0.0, 0.0], \"dt_wall_s\": 240.1, \"bt_outcome\": \"\", \"bt_event\": \"path_ready\", \"path_points\": 120, \"planner_mode\": \"signal\", \"end\": [-5081.75, -8508.238], \"end_error_m\": 9911.595, \"samples\": 1198, \"bsplines\": [{\"traj_id\": 1, \"start_time\": 1.681, \"n_pos\": 24}, {\"traj_id\": 2, \"start_time\": 3.94, \"n_pos\": 12}, {\"traj_id\": 3, \"start_time\": 5.608, \"n_pos\": 11}, {\"traj_id\": 4, \"start_time\": 6.471, \"n_pos\": 6}, {\"traj_id\": 5, \"start_time\": 6.489, \"n_pos\": 43}, {\"traj_id\": 6, \"start_time\": 7.371, \"n_pos\": 6}], \"avoidance\": {\"injected\": true, \"new_bspline\": {\"traj_id\": 2, \"start_time\": 3.94, \"n_pos\": 12}, \"min_odom_to_box\": 0.665, \"max_abs_y\": 8483.127}}",
+  "cancel_goal_sent": "(3.6, 0.0, 0.0)",
+  "cancel_done": "{\"triggered\": true, \"feedback\": \"sim_odom_gt\", \"speed_before\": 0.3, \"speed_min_after\": 0.3, \"speed_samples\": [0.3, 0.301, 0.301, 0.301, 0.301, 0.3, 0.3, 0.301, 0.301, 0.301, 0.301, 0.301, 0.302, 0.302, 0.302, 0.302, 0.302, 0.302, 0.302, 0.303, 0.303, 0.303, 0.303, 0.303, 0.302, 0.302, 0.302, 0.302, 0.303, 0.303, 0.303, 0.303, 0.303, 0.303, 0.302, 0.301, 0.301, 0.301, 0.3, 0.3], \"time_to_stop_s\": null, \"final_speed\": 0.301, \"drift_2s_m\": 0.008, \"cmd_vel_min\": 0.0, \"safety_stop_msgs\": [\"{\\\"type_id\\\":\\\"v9.stop_request/1\\\",\\\"schema_version\\\":1,\\\"stop_seq\\\":1,\\\"scope\\\":\\\"task\\\",\\\"reason\\\":\\\"bt_cancel\\\",\\\"origin\\\":\\\"bt\\\",\\\"execution_generation\\\":0}\", \"{\\\"type_id\\\":\\\"v9.stop_request/1\\\",\\\"schema_version\\\":1,\\\"stop_seq\\\":2,\\\"scope\\\":\\\"task\\\",\\\"reason\\\":\\\"bt_cancel\\\",\\\"origin\\\":\\\"bt\\\",\\\"execution_generation\\\":0}\", \"{\\\"type_id\\\":\\\"v9.stop_request/1\\\",\\\"schema_version\\\":1,\\\"stop_seq\\\":3,\\\"scope\\\":\\\"task\\\",\\\"reason\\\":\\\"bt_cancel\\\",\\\"origin\\\":\\\"bt\\\",\\\"execution_generation\\\":0}\", \"{\\\"type_id\\\":\\\"v9.stop_request/1\\\",\\\"schema_version\\\":1,\\\"stop_seq\\\":4,\\\"scope\\\":\\\"task\\\",\\\"reason\\\":\\\"bt_cancel\\\",\\\"origin\\\":\\\"bt\\\",\\\"execution_generation\\\":0}\", \"{\\\"type_id\\\":\\\"v9.stop_request/1\\\",\\\"schema_version\\\":1,\\\"stop_seq\\\":5,\\\"scope\\\":\\\"task\\\",\\\"reason\\\":\\\"bt_cancel\\\",\\\"origin\\\":\\\"bt\\\",\\\"execution_generation\\\":0}\"], \"stopped_verified\": false}"
+ },
+ "packages": {
+  "lite3_scan": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/share/lite3_scan",
+  "scan_planner": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/share/scan_planner",
+  "lite3_bringup": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/share/lite3_bringup",
+  "lite3_gazebo_sim": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/share/lite3_gazebo_sim",
+  "lite3_safety": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/share/lite3_safety",
+  "nav_bt": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/share/nav_bt"
+ },
+ "entrypoints": {
+  "scan_arrival_monitor.py": {
+   "path": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_scan/scan_arrival_monitor.py",
+   "exists": true,
+   "exec": true
+  },
+  "scan_bt_bridge.py": {
+   "path": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_scan/scan_bt_bridge.py",
+   "exists": true,
+   "exec": true
+  },
+  "scan_cloud_ground_filter.py": {
+   "path": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_scan/scan_cloud_ground_filter.py",
+   "exists": true,
+   "exec": true
+  },
+  "scan_cloud_ground_segment.py": {
+   "path": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_scan/scan_cloud_ground_segment.py",
+   "exists": true,
+   "exec": true
+  }
+ },
+ "rospack_ok": true,
+ "launch_started": true,
+ "stack_ready": true,
+ "stack_ready_s": 19.8,
+ "arrived_seen_before_goal": true,
+ "installed_procs": [
+  "409 python3 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_safety/safe_cmd_vel_mux.py __name:=safe_cmd_vel_mux __log:=/tmp/r306b_scan_logs/ed36a7ca-f09e-11f1-821b-2ec11a860517/safe_cmd_vel_mux-8.log",
+  "558 python3 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_scan/scan_cloud_ground_filter.py __name:=scan_cloud_ground_filter __log:=/tmp/r306b_scan_logs/ed36a7ca-f09e-11f1-821b-2ec11a860517/scan_cloud_ground_filter-15.log",
+  "560 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/scan_planner/scan_planner_node /move_base_simple/goal:=/scan_planner/goal /grid_map/body_pose:=/LIO/odom_vehicle /grid_map/sensor_pose:=/LIO/odom_imu /grid_map/cloud:=/LIO/clouds_lidar_ground_filtered /grid_map/depth:=/camera/aligned_depth_to_color/image_raw __name:=scan_planner_node __log:=/tmp/r306b_scan_logs/ed36a7ca-f09e-11f1-821b-2ec11a860517/scan_planner_node-16.log",
+  "568 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/scan_planner/closed_loop_controller cmd_vel:=/scan_planner/cmd_vel __name:=closed_loop_controller __log:=/tmp/r306b_scan_logs/ed36a7ca-f09e-11f1-821b-2ec11a860517/closed_loop_controller-17.log",
+  "579 python3 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_scan/scan_arrival_monitor.py __name:=scan_arrival_monitor __log:=/tmp/r306b_scan_logs/ed36a7ca-f09e-11f1-821b-2ec11a860517/scan_arrival_monitor-18.log",
+  "581 python3 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_scan/scan_bt_bridge.py __name:=scan_bt_bridge __log:=/tmp/r306b_scan_logs/ed36a7ca-f09e-11f1-821b-2ec11a860517/scan_bt_bridge-19.log",
+  "587 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/nav_bt/bt_console __name:=bt_console __log:=/tmp/r306b_scan_logs/ed36a7ca-f09e-11f1-821b-2ec11a860517/bt_console-20.log"
+ ],
+ "rosnode_count": 23,
+ "mode": "reference",
+ "scan_planner_goal": {
+  "frame": "map",
+  "x": 2.5,
+  "y": 0.0,
+  "z": 0.0
+ },
+ "leg1": {
+  "goal": [
+   2.5,
+   0.0,
+   0.0
+  ],
+  "dt_wall_s": 240.1,
+  "bt_outcome": "",
+  "bt_event": "path_ready",
+  "path_points": 120,
+  "planner_mode": "signal",
+  "end": [
+   -5081.75,
+   -8508.238
+  ],
+  "end_error_m": 9911.595,
+  "samples": 1198,
+  "bsplines": [
+   {
+    "traj_id": 1,
+    "start_time": 1.681,
+    "n_pos": 24
+   },
+   {
+    "traj_id": 2,
+    "start_time": 3.94,
+    "n_pos": 12
+   },
+   {
+    "traj_id": 3,
+    "start_time": 5.608,
+    "n_pos": 11
+   },
+   {
+    "traj_id": 4,
+    "start_time": 6.471,
+    "n_pos": 6
+   },
+   {
+    "traj_id": 5,
+    "start_time": 6.489,
+    "n_pos": 43
+   },
+   {
+    "traj_id": 6,
+    "start_time": 7.371,
+    "n_pos": 6
+   }
+  ],
+  "avoidance": {
+   "injected": true,
+   "new_bspline": {
+    "traj_id": 2,
+    "start_time": 3.94,
+    "n_pos": 12
+   },
+   "min_odom_to_box": 0.665,
+   "max_abs_y": 8483.127
+  }
+ },
+ "initial_path": {
+  "frame": "map",
+  "count": 11,
+  "first": [
+   -0.171,
+   -0.041,
+   0.0
+  ],
+  "last": [
+   2.5,
+   0.0,
+   0.0
+  ]
+ },
+ "global_path": {
+  "frame": "camera_init",
+  "count": 120,
+  "first": [
+   -0.184,
+   -0.031,
+   0.0
+  ],
+  "mid": [
+   1.167,
+   -0.016,
+   0.0
+  ],
+  "last": [
+   2.5,
+   -0.0,
+   0.0
+  ]
+ },
+ "path_status_first": {
+  "ok": true,
+  "points": 120
+ },
+ "cancel": {
+  "triggered": true,
+  "feedback": "sim_odom_gt",
+  "speed_before": 0.3,
+  "speed_min_after": 0.3,
+  "speed_samples": [
+   0.3,
+   0.301,
+   0.301,
+   0.301,
+   0.301,
+   0.3,
+   0.3,
+   0.301,
+   0.301,
+   0.301,
+   0.301,
+   0.301,
+   0.302,
+   0.302,
+   0.302,
+   0.302,
+   0.302,
+   0.302,
+   0.302,
+   0.303,
+   0.303,
+   0.303,
+   0.303,
+   0.303,
+   0.302,
+   0.302,
+   0.302,
+   0.302,
+   0.303,
+   0.303,
+   0.303,
+   0.303,
+   0.303,
+   0.303,
+   0.302,
+   0.301,
+   0.301,
+   0.301,
+   0.3,
+   0.3
+  ],
+  "time_to_stop_s": null,
+  "final_speed": 0.301,
+  "drift_2s_m": 0.008,
+  "cmd_vel_min": 0.0,
+  "safety_stop_msgs": [
+   "{\"type_id\":\"v9.stop_request/1\",\"schema_version\":1,\"stop_seq\":1,\"scope\":\"task\",\"reason\":\"bt_cancel\",\"origin\":\"bt\",\"execution_generation\":0}",
+   "{\"type_id\":\"v9.stop_request/1\",\"schema_version\":1,\"stop_seq\":2,\"scope\":\"task\",\"reason\":\"bt_cancel\",\"origin\":\"bt\",\"execution_generation\":0}",
+   "{\"type_id\":\"v9.stop_request/1\",\"schema_version\":1,\"stop_seq\":3,\"scope\":\"task\",\"reason\":\"bt_cancel\",\"origin\":\"bt\",\"execution_generation\":0}",
+   "{\"type_id\":\"v9.stop_request/1\",\"schema_version\":1,\"stop_seq\":4,\"scope\":\"task\",\"reason\":\"bt_cancel\",\"origin\":\"bt\",\"execution_generation\":0}",
+   "{\"type_id\":\"v9.stop_request/1\",\"schema_version\":1,\"stop_seq\":5,\"scope\":\"task\",\"reason\":\"bt_cancel\",\"origin\":\"bt\",\"execution_generation\":0}"
+  ],
+  "stopped_verified": false
+ },
+ "bt_status_last": {
+  "tree": "NavigateWithPlanner",
+  "root": "RUNNING",
+  "event": "cancel_unacked",
+  "queue_depth": 16,
+  "goal_seq": 1,
+  "current_seq": 1,
+  "outcome": "cancel_unacked",
+  "outcome_seq": 1,
+  "path_state": "ready",
+  "path_points": 120,
+  "planner_mode": "signal",
+  "cancel_requested": true,
+  "cancel_scope": "current",
+  "cancel_ack": "",
+  "cancel_origin": "operator",
+  "external_cancel_seq": 0,
+  "wire_foreign_seen": 0,
+  "backend_cancel_seen": 0,
+  "stray_ack_seen": 0,
+  "stale_queue_dropped": 0,
+  "leg_active": false,
+  "pending_dropped": 0,
+  "attempts": 0,
+  "recovery_mode": "skip",
+  "goal_index": 1,
+  "goals_total": 0,
+  "localization_ok": true,
+  "localization_check": true,
+  "arrival_signal": false,
+  "task_accepted": 40,
+  "task_duplicates": 0,
+  "task_rejected": 0,
+  "task_code": "",
+  "task_request": "op-40",
+  "task_mission": "operator",
+  "task_session": "1796470083910315831",
+  "task_revision": 0,
+  "task_sequence": 40,
+  "backend_cancel_reason": "",
+  "nodes": [
+   {
+    "name": "mission_or_cancel_or_recovery",
+    "status": "RUNNING"
+   },
+   {
+    "name": "mission",
+    "status": "FAILURE"
+   },
+   {
+    "name": "not_cancelled",
+    "status": "IDLE"
+   },
+   {
+    "name": "wait_goal",
+    "status": "IDLE"
+   },
+   {
+    "name": "check_localization",
+    "status": "IDLE"
+   },
+   {
+    "name": "request_path",
+    "status": "IDLE"
+   },
+   {
+    "name": "wait_path",
+    "status": "IDLE"
+   },
+   {
+    "name": "follow_path",
+    "status": "IDLE"
+   },
+   {
+    "name": "wait_arrival",
+    "status": "IDLE"
+   },
+   {
+    "name": "dwell_at_goal",
+    "status": "IDLE"
+   },
+   {
+    "name": "stop_after_success",
+    "status": "IDLE"
+   },
+   {
+    "name": "cancel",
+    "status": "RUNNING"
+   },
+   {
+    "name": "cancelled",
+    "status": "SUCCESS"
+   },
+   {
+    "name": "cancel_current",
+    "status": "RUNNING"
+   },
+   {
+    "name": "recovery_on_failure",
+    "status": "IDLE"
+   }
+  ]
+ },
+ "ok": false,
+ "launch_rc": -9,
+ "logs": {
+  "r306b_scan_launch.log": " observed: path status reset to E_PLAN_RUNNING\n[INFO] [1796470100.161755, 1.243000]: SCAN arrival=False\n[INFO] [1796470100.164126, 1.244000]: reference path -> /initial_path: 11 pts, 2.67m\n[INFO] [1796470101.180284, 1.683000]: bspline -> /global_path: 120 points\n[INFO] [1796470115.643423, 7.371000]: bspline -> /global_path: 120 points\n[WARN] [1796470085.951456, 0.065000]: [M6] 活跃源切换: INIT -> NONE\n[WARN] [1796470097.357106, 0.150000]: [M6] 活跃源切换: NONE -> scan_planner\n[INFO] [1796470084.782760, 0.000000]: [M6] safe_cmd_vel_mux up: 7 sources, out=/cmd_vel @20 Hz, hold_in=/lite3/supervisor/hold\nTraceback (most recent call last):\n  File \"/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/56bcc757e62811b924ae2c4c2c8740bb697dab884d06b0cd1e8552b14162c16a/install/lib/lite3_gazebo_sim/sim_speed_cap.py\", line 18, in <module>\n    rate.sleep()\n  File \"/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py\", line 103, in sleep\n    sleep(self._remaining(curr_time))\n  File \"/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py\", line 165, in sleep\n    raise rospy.exceptions.ROSInterruptException(\"ROS shutdown request\")\nrospy.exceptions.ROSInterruptException: ROS shutdown request\n.039,0.201,0.000) w_phy=(-0.001,-0.000,-1.007) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470342.507677151, 86.028000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.30,0.00) v_phy=(0.010,0.202,0.000) w_phy=(0.006,-0.005,1.009) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470344.788570330, 87.028000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.02,0.30,0.00) v_phy=(0.026,0.202,-0.000) w_phy=(0.008,-0.005,1.009) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470347.103647384, 88.028000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.04,0.30,0.00) v_phy=(0.051,0.201,-0.001) w_phy=(0.007,-0.002,1.008) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470349.424855112, 89.028000000]: [lite3_planar_drive] beat: stale=0 cmd=(-0.02,0.30,0.00) v_phy=(-0.011,0.201,-0.000) w_phy=(0.006,-0.002,1.008) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470351.757881727, 90.028000000]: [lite3_planar_drive] beat: stale=0 cmd=(-0.01,0.30,0.00) v_phy=(0.001,0.201,0.000) w_phy=(0.007,-0.006,1.008) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470354.131657194, 91.028000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.01,0.30,0.00) v_phy=(0.016,0.201,-0.000) w_phy=(0.007,-0.004,1.008) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470356.520625792, 92.028000000]: [lite3_planar_drive] beat: stale=0 cmd=(-0.03,0.30,0.00) v_phy=(-0.023,0.202,0.000) w_phy=(0.008,-0.008,1.009) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470359.337928389, 93.028000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.01,0.30,0.00) v_phy=(0.021,0.202,-0.000) w_phy=(0.008,-0.005,1.009) mode=dynamic\u001b[0m\n\u001b[0m[ INFO] [1796470361.854723202, 94.037000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.02,0.30,0.00) v_phy=(0.031,0.203,-0.007) w_phy=(0.008,0.030,1.013) mode=dynamic\u001b[0m\n[INFO] [1796470084.414833, 0.000000]: [sim_adapter] up: mode=adapt input=custommsg time-unit=s rate_lidar=10 rate_imu=200 no_imu=True\n",
+  "r306b_scan_probe.log": null
+ }
+}

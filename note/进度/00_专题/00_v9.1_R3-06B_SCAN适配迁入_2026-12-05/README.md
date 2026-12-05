@@ -172,8 +172,8 @@ install(DIRECTORY launch config DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
   即 navi_mode=3 下闭环跟踪器消费外部参考并持续产出可行轨迹。
 - 注入避障：路径 60% + 0.35 侧偏注入箱体后，新 B-spline 出现——首轮 `traj_id=2,n_pos=12`、
   attempt1 `traj_id=2,n_pos=6`、run2 `traj_id=2,n_pos=12`（起于 3.802 s）；
-  最小机器人-箱体间距 0.353/0.353/0.396 m，未穿越注入体。
-- 到达：未达成。首轮 `max_abs_y=8483`（物理倾覆叠 LIO 发散）、attempt1 `max_abs_y=2797`、
+  最小机器人-箱体间距 0.665/0.353/0.396 m（首轮/attempt1/run2），未穿越注入体。
+- 到达：未达成。首轮 `max_abs_y=8483.127`（LIO 发散；「物理倾覆」为依 beat 日志的推断，非直证）、attempt1 `max_abs_y=2797`、
   run2 `max_abs_y=0.951` 但前向漂移 `end_error_m=44.026`、`bt_outcome=''`。
 - 判定：参考跟随、局部重规划、避障响应均有观测证据；**end-to-end 到达不作为本卡判据**，
   三轮失败均为夹具物理/LIO 退化（低速行走下 faster_lio 位姿漂移，非规划链缺陷；
@@ -196,7 +196,7 @@ install(DIRECTORY launch config DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
 | `r306b_install_tree.txt` | 安装树与入口权限 |
 | `r3_spatial_probe3_gen56bcc757.out` / `r3_spatial_run3_gen56bcc757.log` | 最终代际四组件无源码安装态探针（PROBE_RC=0） |
 | `r306b_scan_probe_cancel.json` | SCAN 取消轮载体速度读数（未停稳，缺口登记见 §6.2.1） |
-| `r306b_scan_probe.json` | SCAN 坡道安装态探针首轮读数（LIO 发散，留档） |
+| `r306b_scan_probe.json` | SCAN 坡道安装态探针首轮读数（前版探针产出；LIO 发散，随本提交留档，sha 在清单末行） |
 | `r306b_scan_probe_full_attempt1.json` | full 轮 attempt1 读数（注入后新 B-spline；LIO 发散） |
 | `r306b_scan_probe_full_run2.json` | full 轮最终读数（参考跟随/注入避障成立；前向漂移 44.0 m，未到达） |
 | `r306b_scan_json_sha256.txt` | 三份 SCAN 探针 JSON 的 sha256（可复算） |
@@ -205,3 +205,17 @@ install(DIRECTORY launch config DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
 
 - G2 safety/supervisor、G3 cmd3d/kinematic3d、G5 v8_msgs 等按 R3-06A 矩阵接续。
 - `lite3_scan` 的运行语义未改：仍是 SCAN 独立进程壳（观测/中继/桥接），SCAN 核心仍在第三方 `scan_planner`。
+
+## 9. 独立 L1 复核与订正（2026-12-05）
+
+复核单元 `qoder-l1-63585e1b`（独立 session `1305ad14-ded6-4cee-854e-c8e961172bef`）
+对 `df5751fb` 独立复算，总评 **PASS**，阻断 0、非阻断 6，报告见 `L1_复核_T-20261205-19.md`。
+本文件按复核意见订正如下（均在 docs(verify) 提交内）：
+
+- D1：首轮 `r306b_scan_probe.json` 已归档入本目录并补入 `r306b_scan_json_sha256.txt` 末行
+  （sha256 `55ea71a7f52e…`），「sha256 见清单」对首轮自此成立。
+- D2：§6.2.2 首轮最小间距笔误订正为 `0.665`（原 0.353 系 attempt1 值误植；方向为低估，结论不变）。
+- D3：§1「盘上 53 件」为迁移快照时点读数；复核时点 67 件 = 53 跟踪件 + 2 个 `__pycache__` 下 14 个
+  `.pyc`（gitignore，不入跟踪面）。
+- D4：「物理倾覆」降格为「LIO 发散，倾覆为依 beat 日志的推断」。
+- D6：`ws/README.md:54` 旧路径文档残留不在本卡作用域，列入 R3-06 后续文档同步项。
