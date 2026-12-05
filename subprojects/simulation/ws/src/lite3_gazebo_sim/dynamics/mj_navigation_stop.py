@@ -22,10 +22,8 @@ import numpy as np
 
 ROOT = Path(os.environ.get('V8_REPO_ROOT') or '/opt/ros1-slam')
 PLATFORM = ROOT / 'navigation/platform/nav_platform'
-ALGO = Path(os.environ.get('V8_ALGORITHM_ROOT') or (ROOT / 'ws/src/80_algorithm/v8_algorithm'))
 GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/spatial/support'
 LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/spatial/local_native'
-sys.path.insert(0, str(ALGO / 'representation'))
 sys.path.insert(0, str(ROOT / 'navigation/interfaces'))
 sys.path.insert(0, str(GLOBAL_PLANNING))
 sys.path.insert(0, str(LOCAL_PLANNING))

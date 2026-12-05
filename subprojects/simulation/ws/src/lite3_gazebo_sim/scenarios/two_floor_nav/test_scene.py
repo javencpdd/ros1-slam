@@ -3,6 +3,7 @@ import copy
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +22,8 @@ import local_native
 sys.path.insert(0, str(scene.PLATFORM / 'framework' / 'nodes'))
 sys.path.insert(0, str(scene.PLATFORM / 'framework'))
 sys.path.insert(0, str(scene.PLATFORM / 'src'))
+sys.path.insert(0, str(scene.ROOT / 'navigation' / 'maps' / 'nav_maps'))
+sys.path.insert(0, str(scene.ROOT / 'navigation' / 'interfaces'))
 from nav_platform.runtime.app_trace import Trace, prepare_logs
 
 spec = importlib.util.spec_from_file_location('scene_cli', scene.ROOT / 'scripts/sim/two_floor_nav.py')
@@ -67,9 +70,10 @@ class SceneTests(unittest.TestCase):
 
     def test_committed_artifacts_and_private_registry(self):
         self.assertEqual(scene.check_artifacts(), [])
-        import map_registry
+        from nav_maps import registry as map_registry  # noqa: F401  (public module reachable)
         with tempfile.TemporaryDirectory(prefix='two-floor-no-site-registry-') as t:
-            with mock.patch.object(map_registry, 'DEFAULT_PATH', Path(t) / 'missing-registry.json'):
+            with mock.patch.dict(os.environ, {'NAV_MAP_REGISTRY_PATH':
+                                              str(Path(t) / 'missing-registry.json')}):
                 for case in scene.CASES:
                     result = cli.plan_case(case)
                     self.assertTrue(result['ok'])
