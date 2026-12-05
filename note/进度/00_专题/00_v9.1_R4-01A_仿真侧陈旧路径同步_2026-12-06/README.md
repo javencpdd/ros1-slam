@@ -8,7 +8,7 @@
 | 项 | 读数 | 成因 |
 |---|---|---|
 | `make test`（v8_simulation） | 17 项 OK/1 skipped | `test_support_cells` 的 PLATFORM 路径仍指 `ws/src/80_algorithm/v8_algorithm/representation`，R3-03A 迁 geometry 后不存在 ⇒ parity 守卫被跳过 |
-| `two_floor_nav/test_scene.py`（容器内） | 15 项 3 红（manifest 失败＋`import map_registry` 缺失＋CLI 红） | `scene_manifest.json` 哈希块陈旧；`map_registry` 已并入 `nav_maps.registry`（R3-03C 族） |
+| `two_floor_nav/test_scene.py`（容器内） | 15 项 1F＋2E | 就地三红为 manifest 断言 FAIL、CLI `ValueError`、`app_runner→app_config` 的 `nav_maps` 缺失；旧测试自身的 `import map_registry` 缺失为潜在红，修 manifest 后单跑即暴露 |
 | `two_floor_nav/scene.py` 自检 | rc=1 `changed_or_missing: [scene_manifest.json]` | 同上：17 件场景产物逐字节相同，仅清单内 4 条 app 哈希陈旧 |
 | 陈旧路径 | 3 处 `ws/src/80_algorithm/v8_algorithm` | R3-06I 已删该目录：`ramp_nav/scene.py`、`two_floor_nav/scene.py` 的未用 `ALGO`；`dynamics/mj_navigation_stop.py` 的 `ALGO` 与 `sys.path` |
 
@@ -46,4 +46,17 @@
 
 ## 5. 索引
 
-- 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`。
+- 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`；终版 14 条（含 §6 PASS 报告）。
+
+## 6. 独立 L1 复核
+
+- 复核单元 `l1-r401a-r1`，session `54b85a69-ffaa-5bd7-a07b-3a2d8f2539a1`；被审提交
+  `c71873c99d8356a629e335a876bf68f187b532cf`；报告 `L1_独立复核报告_c71873c9.md`（本轮收口提交入库）。
+- 总评：PASS（0 阻断，3 项非阻断 D）。基线红态三路独立复现；修复正确性与 registry 负控成立；
+  `make test` 17 OK(skipped=0)+2 OK、容器 test_scene 15 OK、源码/安装树场景自检双 rc=0；
+  x86_sim `1aa607f7` 的 source_fingerprint 闭式复算（现树 `7a6834d8…`、六文件回退基线
+  `52355238…`＝旧代际值）证明差异仅本次仿真源码；安装树四件字节一致且实跑 rc=0；
+  lite3 `811c6b0a` 30 包无仿真包；证据索引 13/13。
+- 接受 D1–D3 处置：D1（基线红态归因）已在 §1 按「nav_maps 缺失＋map_registry 潜在红」订正；
+  D2（构建日志尾无 rc 行）成功由 ready/安装树实测背书，登记后续补 rc 尾行；D3（`note/` 历史
+  `.py/.sh` 存量）非本提交引入，维持旧证据不回改。
