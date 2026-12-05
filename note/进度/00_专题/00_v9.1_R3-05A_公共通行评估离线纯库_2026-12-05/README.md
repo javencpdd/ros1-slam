@@ -46,7 +46,7 @@
   `"navigation_traversability": "navigation/algorithms/common/traversability"`。
 - `ws/src/navigation/verification/verification/catalog.py` 的 `traversability.public` 占位套件已激活为真实路径/命令/产品路径，编目测试 33 项与 12 plan 结构不变。
 - 安装代际：`58ac036461c6666eb9d04017f54b2c29ac89eb795511a93c4e24764e36c60248`
-  - `BUILD_RC=0`（`r305a_build.log` 末行）；identity.json sha256 `4fc55736a78c2730af2aa565ff651bb634b1db27017ea8117349a06d071ad2c1`（与 install.ready 内 `identity_sha256` 一致）；install.ready.json sha256 `26b9486a0b9bb54908b09a11b57ed20c788ce22eec0280a4d880e4dc558ffee6`。
+  - `BUILD_RC=0`（宿主侧包装输出见 `r305a_build_rc.log`；容器内日志 `r305a_build.log` 止于 install 命令）；identity.json sha256 `4fc55736a78c2730af2aa565ff651bb634b1db27017ea8117349a06d071ad2c1`（与 install.ready 内 `identity_sha256` 一致）；install.ready.json sha256 `26b9486a0b9bb54908b09a11b57ed20c788ce22eec0280a4d880e4dc558ffee6`。
   - 构建日志：`r305a_build.log`。
 
 ## 4. 测试读数（宿主）
@@ -73,7 +73,7 @@
 
 - `r305a_source_sha256.txt`：五个源码文件的 sha256
 - `r305a_unittest_lib.log`、`r305a_catalog_test.log`、`r305a_verify_cli.log`
-- `r305a_build.log`：代际构建日志（BUILD_RC 行）
+- `r305a_build.log`：容器内代际构建日志；`r305a_build_rc.log`：宿主侧构建完成输出（BUILD_RC=0）
 - `r305a_generation_identity.json`、`r305a_install_ready.json`、`r305a_generation_sha256.txt`
 - `r305a_probe.log`：安装态 import/行为探针
 - `r305a_install_tree.txt`：安装包文件清单与 sha256
