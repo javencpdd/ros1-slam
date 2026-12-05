@@ -147,13 +147,15 @@
     identity sha256 `e1a4259e…`，ready sha256 `5fc968ee…`，roots 21/packages 30。
   - x86_sim：build_key `c31f44c3bb7ecada56a772ecad3f375dd1dc3177d63d970d79ad9591174567ac`，
     identity sha256 `0f2b299f…`，ready sha256 `254ae4e0…`，roots 31/packages 43。
-  - 日志：`r306i2_build_lite3.log`（`LITE3_BUILD_RC=0`）、
-    `r306i2_build_x86_sim.log`（`X86_SIM_BUILD_RC=0`）；元数据
-    `r306i2_gen_meta_{lite3,x86_sim}.txt`。
+  - 日志：`r306i2_build_lite3.log`、`r306i2_build_x86_sim.log`；元数据
+    `r306i2_gen_meta_{lite3,x86_sim}.txt`。`LITE3_BUILD_RC=0`/`X86_SIM_BUILD_RC=0`
+    为外层包装回显（在主会话任务输出，两份日志内不含该字符串）；构建成功另由
+    `install.ready.json` 落盘语义（build/install 均成功才落盘）与
+    identity/setup/inventory 哈希联动独立复算。
 - 无源码探针（口径同 §6，另增入口烟测）：
-  - 新增 `probe_shim.py`：roscore + `rosrun lite3_global_planning
-    run_topic_node.py`，断言节点 `/v8_support_planner_topic` 注册且
-    `rosnode info` 发布面含 `/global_path`、`/global_path/status`。
+  - 新增一次性 `probe_shim.py`（/tmp 件，不入仓）：roscore + `rosrun
+    lite3_global_planning run_topic_node.py`，断言节点 `/v8_support_planner_topic`
+    注册且 `rosnode info` 发布面含 `/global_path`、`/global_path/status`。
   - lite3（`r306i2_probe_lite3.log`）：8 模块 `INSIDE_GEN=True`、
     `ROSPACK_OLD_ABSENT_OK`、树 0 命中、identity 无旧包、
     `SHIM_ALIVE_OK node=/v8_support_planner_topic pubs_ok=True`、
@@ -171,3 +173,16 @@
 - 本轮新增证据文件：`r306i2_build_{lite3,x86_sim}.log`、
   `r306i2_gen_meta_{lite3,x86_sim}.txt`、
   `r306i2_probe_{lite3,x86_sim}.log`、`r306i2_probe_lite3_prefix_contrast.log`。
+
+## 11. 独立 L1 复核（轮次 2）
+
+- 复核单元 `l1-r306i-r2`，session `d2ffd768-0213-5773-a58c-c3fa97d91555`；
+  被审提交 `78dbf2891a6d632845aec0ffb5d1ec05afdc437e`；报告
+  `L1_独立复核报告_78dbf289.md`（本轮收口提交入库）。
+- 总评：PASS（0 阻断，3 项非阻断 D）。B1 经两代安装态实跑＋首轮代际对照确认
+  修复；首轮 PASS 面（calibration 63、geometry 35、framework 250 同失败集、
+  mapping 9+9、SYN 88/PYST 70）无回退；证据自索引 36 条干净检出 rc=0；
+  作用域与形态合规。
+- 接受报告 D1–D3 订正：构建 rc 的外层回显归属（§10 已改述）、任务卡轮次 2
+  笔记时间戳（已改为 02:10/02:22）、`probe_shim.py` 为一次性 /tmp 件
+  （§10 已注明）。首轮 FAIL 报告 `L1_独立复核报告_f4ede530.md` 保持未跟踪。
