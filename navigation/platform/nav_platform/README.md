@@ -58,4 +58,4 @@ python3 -B navigation/platform/nav_platform/framework/tests/test_preflight.py
 
 旧注册表 `registry/data/manifests/` 中的 apt 与 SCAN 条目主要用于声明、组合与接线检查：这些 v1 条目**未接入** v2 命名端口图的实际启动，不能凭登记即计为运行支持。framework 中另有已接入的 `v8.nav2d.mux` 安全仲裁组件；2D DWA/TEB 导航栈已随 R3-06F 移出 v9.1。
 
-NDT 包 [v8_ndt_odom](../v8_ndt_odom/README.md) 仍仅为 monitor，不承担连续导航定位。formal、真机与各 A 项状态统一查[进度](../../../../note/进度/README.md)，本文件不签署验收。
+NDT 包 [ndt_odom_monitor](../../algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 自 `v8_ndt_odom` 更名迁入定位域）仍仅为 monitor，不承担连续导航定位。formal、真机与各 A 项状态统一查[进度](../../../../note/进度/README.md)，本文件不签署验收。

@@ -3,7 +3,7 @@
 #include <Eigen/Geometry>
 #include <cmath>
 
-namespace v8_ndt_odom {
+namespace ndt_odom_monitor {
 
 // Only accepted observations advance history or freshness.  Keeping the previous
 // transform before committing current fixes the former identity-motion predictor.
@@ -52,4 +52,4 @@ class PoseHistory {
   double stamp_ = 0.0;
 };
 
-}  // namespace v8_ndt_odom
+}  // namespace ndt_odom_monitor

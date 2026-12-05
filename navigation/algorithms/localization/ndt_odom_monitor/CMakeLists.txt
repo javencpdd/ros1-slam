@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.0.2)
-project(v8_ndt_odom)
+project(ndt_odom_monitor)
 find_package(catkin REQUIRED COMPONENTS roscpp sensor_msgs nav_msgs geometry_msgs std_msgs std_srvs pcl_ros ndt_omp)
 find_package(PCL REQUIRED)
 catkin_package(INCLUDE_DIRS include CATKIN_DEPENDS roscpp sensor_msgs nav_msgs geometry_msgs std_msgs std_srvs pcl_ros ndt_omp)

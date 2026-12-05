@@ -38,7 +38,7 @@ CLI rc 0 为报告、rc 5 为拒绝、rc 9 为用法错误。
 
 默认接线为 `/a6/recovery/candidate_raw` + `/a6/consensus/candidate` → `/a6/recovery/candidate`，生产 graph 必须显式接入。BBS 共识不是第二个真实传感器。
 
-R1114 记录了超出局部搜索范围仍恢复租约的 NDT-only fail-open；R1115 共识门在该探针中拒绝候选。短时局部失锁结果与限制见[进度](../../../../../note/进度/v8/README.md)及 [NDT 说明](../../v8_ndt_odom/README.md)。NDT 仍 monitor-only，任意 kidnapping、连续导航后端切换和真机没有由本目录获得认证。
+R1114 记录了超出局部搜索范围仍恢复租约的 NDT-only fail-open；R1115 共识门在该探针中拒绝候选。短时局部失锁结果与限制见[进度](../../../../../note/进度/v8/README.md)及 [NDT 说明](../../../algorithms/localization/ndt_odom_monitor/README.md)。NDT 仍 monitor-only，任意 kidnapping、连续导航后端切换和真机没有由本目录获得认证。
 
 ## 测试入口
 

@@ -1,11 +1,11 @@
-#include <v8_ndt_odom/pose_history.h>
+#include <ndt_odom_monitor/pose_history.h>
 #include <iostream>
 #include <limits>
 
 static bool near(float a, float b) { return std::fabs(a - b) < 1e-5f; }
 
 int main() {
-  v8_ndt_odom::PoseHistory history;
+  ndt_odom_monitor::PoseHistory history;
   Eigen::Matrix4f first = Eigen::Matrix4f::Identity();
   Eigen::Matrix4f second = first;
   second(0, 3) = 0.10f;

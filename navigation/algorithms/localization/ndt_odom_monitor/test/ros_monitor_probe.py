@@ -26,7 +26,7 @@ def wait_for(predicate, label, seconds=15):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', default='/tmp/v8-ndt-build/devel/lib/v8_ndt_odom/ndt_odom_node')
+    parser.add_argument('--binary', default='/tmp/ndt_odom_monitor-build/devel/lib/ndt_odom_monitor/ndt_odom_node')
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
     import rospy

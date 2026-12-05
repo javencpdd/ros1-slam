@@ -1,0 +1,7 @@
+navigation/algorithms/localization/ndt_odom_monitor/README.md:1:# ndt_odom_monitor · NDT 定位监测与局部重定位（原 v8_ndt_odom）
+navigation/algorithms/localization/ndt_odom_monitor/README.md:3:> 最新更新时间：2026-12-06 CST。R3-06G：自 `ws/src/90_platform/v8_ndt_odom` 迁入 `navigation/algorithms/localization/ndt_odom_monitor`，包名改为 `ndt_odom_monitor`；可执行名与接口不变，来源与原始 sha256 表保留。验收状态以[项目进度](../../../../note/进度/README.md)为准。
+navigation/algorithms/localization/ndt_odom_monitor/README.md:11:来源根目录：`/home/jack/temp/ndt_priv/src/v8_ndt_odom/`，只读复制，原件未修改。
+navigation/platform/nav_platform/README.md:61:NDT 包 [ndt_odom_monitor](../../algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 自 `v8_ndt_odom` 更名迁入定位域）仍仅为 monitor，不承担连续导航定位。formal、真机与各 A 项状态统一查[进度](../../../../note/进度/README.md)，本文件不签署验收。
+navigation/platform/nav_platform/configs/lite3/MIGRATION_READINESS.md:99:  `lite3_scan`／`lite3_drivers`／`lite3_bringup`／`v8_ndt_odom`（R3-06G 后更名 `ndt_odom_monitor`）／
+ws/README.md:22:| `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `nav_bt` 编排；NDT 监测（原 `v8_ndt_odom`）已于 R3-06G 按正式名 `ndt_odom_monitor` 迁入 `navigation/algorithms/localization`；旧 `v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces` 并按正式名 `nav_msgs_ext` 接入；算法实现不在本层 |
+ws/README.md:68:| `ndt_odom_monitor` | [README](../navigation/algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 自 `v8_ndt_odom` 更名迁入定位域） |

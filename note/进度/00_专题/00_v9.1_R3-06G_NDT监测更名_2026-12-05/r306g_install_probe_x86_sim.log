@@ -1,0 +1,51 @@
+[entrypoint] 警告：/opt/ros1-slam/ws/devel/setup.bash 不存在 —— 尚未编译。
+[entrypoint]       进入容器后执行：bash /opt/ros1-slam/docker/build.sh
+[entrypoint] ROS_DISTRO=noetic  MASTER=http://127.0.0.1:11311  IP=23a0bcbaa010
+GEN=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/92f2195ffc07ae94735d643f8cc454eab574a476d7e701bf207f042b0975b8e4
+SOURCE_TREE_PRESENT=NO
+NAV_TREE_PRESENT=NO
+ROSPACK_NDT=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/92f2195ffc07ae94735d643f8cc454eab574a476d7e701bf207f042b0975b8e4/install/share/ndt_odom_monitor
+OLD_ROSPACK=NOT_FOUND
+BIN_DIR:
+total 440
+-rwxr-xr-x 1 root root 333992 Dec  5 16:16 ndt_odom_node
+-rwxr-xr-x 1 root root 113144 Dec  5 16:16 ndt_score_probe
+SHARE_DIR:
+cmake
+package.xml
+PCD_OK
+TOPICS=/ndt_probe/debug /ndt_probe/healthy /ndt_probe/initialpose /ndt_probe/odom /ndt_probe/relocalized /ndt_probe/score 
+RESET_RC=0
+success: True
+message: "monitor reset; next cloud uses configured seed/global search"
+--------------------------------------------------------------------------------
+Node [/ndt_probe]
+Publications: 
+ * /ndt_probe/debug [std_msgs/Float32MultiArray]
+ * /ndt_probe/healthy [std_msgs/Bool]
+ * /ndt_probe/odom [nav_msgs/Odometry]
+ * /ndt_probe/relocalized [std_msgs/Bool]
+ * /ndt_probe/score [std_msgs/Float32]
+ * /rosout [rosgraph_msgs/Log]
+
+Subscriptions: 
+ * /ndt_probe/initialpose [unknown type]
+ * /probe/cloud [unknown type]
+
+Services: 
+ * /ndt_probe/get_loggers
+ * /ndt_probe/relocalize
+ * /ndt_probe/reset
+ * /ndt_probe/set_logger_level
+
+HEALTHY_RC=0
+data: False
+---
+SCORE_RC=0
+data: 0.7402932643890381
+---
+NODE_LOG_TAIL:
+Failed to find match for field 'intensity'.
+Failed to find match for field 'intensity'.
+Failed to find match for field 'intensity'.
+PROBE_RC=0

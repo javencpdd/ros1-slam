@@ -1,0 +1,16 @@
+ .../localization/ndt_odom_monitor}/CMakeLists.txt  |  2 +-
+ .../localization/ndt_odom_monitor}/README.md       |  8 +++----
+ .../include/ndt_odom_monitor}/pose_history.h       |  4 ++--
+ .../localization/ndt_odom_monitor}/package.xml     |  2 +-
+ .../ndt_odom_monitor}/src/ndt_odom_node.cpp        | 26 +++++++++++-----------
+ .../ndt_odom_monitor}/src/ndt_score_probe.cpp      |  0
+ .../ndt_odom_monitor}/test/history_test.cpp        |  4 ++--
+ .../ndt_odom_monitor}/test/ros_monitor_probe.py    |  2 +-
+ navigation/platform/nav_platform/README.md         |  2 +-
+ .../platform/nav_platform/adapters/README.md       |  2 +-
+ .../adapters/tests/a6_ndt_recovery_live_smoke.py   |  2 +-
+ .../configs/lite3/MIGRATION_READINESS.md           |  2 +-
+ .../configs/lite3/SENSOR_ODOMETRY_INVENTORY.md     |  2 +-
+ tooling/build/profiles.json                        |  6 ++---
+ ws/README.md                                       |  4 ++--
+ 15 files changed, 34 insertions(+), 34 deletions(-)

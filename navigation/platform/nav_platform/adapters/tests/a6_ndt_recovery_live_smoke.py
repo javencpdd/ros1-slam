@@ -212,7 +212,7 @@ def main(argv=None):
                     rospy.wait_for_service(service, timeout=30)
                 rospy.ServiceProxy('/%s/set_global_map' % name, SetGlobalMap)(global_cloud)
 
-        ndt = subprocess.Popen(['rosrun', 'v8_ndt_odom', 'ndt_odom_node', '__name:=a6_ndt',
+        ndt = subprocess.Popen(['rosrun', 'ndt_odom_monitor', 'ndt_odom_node', '__name:=a6_ndt',
                                 '_map_path:=' + PCD, '_cloud_topic:=/a6_ndt/cloud',
                                 '_resolution:=0.5', '_score_max:=30.0',
                                 '_ext_z:=0.34', '_ext_pitch:=0.2617993878',

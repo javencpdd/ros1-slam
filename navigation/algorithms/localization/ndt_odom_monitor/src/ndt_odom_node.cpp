@@ -18,7 +18,7 @@
 #include <mutex>
 #include <limits>
 #include <vector>
-#include <v8_ndt_odom/pose_history.h>
+#include <ndt_odom_monitor/pose_history.h>
 
 using PointT = pcl::PointXYZI;
 using Cloud = pcl::PointCloud<PointT>;
@@ -39,12 +39,12 @@ class NdtOdom {
     std::string role;
     nh_.param<std::string>("output_role", role, "monitor");
     if (role != "monitor") {
-      ROS_FATAL("[v8_ndt] only monitor role is authorized; continuous backend is not enabled");
+      ROS_FATAL("[ndt_odom_monitor] only monitor role is authorized; continuous backend is not enabled");
       ros::shutdown();
       return;
     }
     if (!nh_.getParam("map_path", map_path) || map_path.empty()) {
-      ROS_FATAL("[v8_ndt] map_path must be explicit");
+      ROS_FATAL("[ndt_odom_monitor] map_path must be explicit");
       ros::shutdown();
       return;
     }
@@ -81,14 +81,14 @@ class NdtOdom {
     if (relocalize_radius_m_ < 0.0 || relocalize_xy_step_m_ <= 0.0
         || relocalize_yaw_span_deg_ < 0.0 || relocalize_yaw_step_deg_ <= 0.0
         || relocalize_budget_s_ <= 0.0) {
-      ROS_FATAL("[v8_ndt] relocalize radius/step/span/budget must be finite and positive");
+      ROS_FATAL("[ndt_odom_monitor] relocalize radius/step/span/budget must be finite and positive");
       ros::shutdown();
       return;
     }
 
     Cloud::Ptr map(new Cloud);
     if (pcl::io::loadPCDFile<PointT>(map_path, *map) < 0 || map->empty()) {
-      ROS_FATAL("[v8_ndt] cannot load map %s", map_path.c_str());
+      ROS_FATAL("[ndt_odom_monitor] cannot load map %s", map_path.c_str());
       ros::shutdown();
       return;
     }
@@ -110,7 +110,7 @@ class NdtOdom {
     t_base_map_ = makeT(init_x_, init_y_, 0.0, 0.0, 0.0, init_yaw_deg_ * M_PI / 180.0);
     have_pose_ = (init_x_ != 0.0 || init_y_ != 0.0 || init_yaw_deg_ != 0.0);
     history_.reset(t_base_map_);
-    if (have_pose_) ROS_INFO("[v8_ndt] initial pose seed (%.2f, %.2f, %.1f deg)", init_x_, init_y_, init_yaw_deg_);
+    if (have_pose_) ROS_INFO("[ndt_odom_monitor] initial pose seed (%.2f, %.2f, %.1f deg)", init_x_, init_y_, init_yaw_deg_);
 
     odom_pub_ = nh_.advertise<nav_msgs::Odometry>("odom", 10);
     score_pub_ = nh_.advertise<std_msgs::Float32>("score", 10);
@@ -125,7 +125,7 @@ class NdtOdom {
     std::string cloud_topic;
     nh_.param<std::string>("cloud_topic", cloud_topic, "/rslidar_points");
     sub_ = nh_.subscribe(cloud_topic, 1, &NdtOdom::cloudCb, this);
-    ROS_INFO("[v8_ndt] map=%s points=%zu res=%.2f score_max=%.2f", map_path.c_str(),
+    ROS_INFO("[ndt_odom_monitor] map=%s points=%zu res=%.2f score_max=%.2f", map_path.c_str(),
              target_->size(), resolution_, score_max_);
   }
 
@@ -185,7 +185,7 @@ class NdtOdom {
                                   + orientation.z * orientation.z + orientation.w * orientation.w);
     if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z)
         || !std::isfinite(norm) || norm < 1e-6) {
-      ROS_WARN("[v8_ndt] rejected non-finite initialpose");
+      ROS_WARN("[ndt_odom_monitor] rejected non-finite initialpose");
       return;
     }
     const double yaw = std::atan2(2.0 * (orientation.w * orientation.z
@@ -203,7 +203,7 @@ class NdtOdom {
     last_accept_score_ = 1e9;
     publishHealth(false);  // A seed is not an accepted observation.
     publishRelocalized(false);
-    ROS_INFO("[v8_ndt] initialpose seed (%.3f, %.3f, %.1f deg)", position.x, position.y,
+    ROS_INFO("[ndt_odom_monitor] initialpose seed (%.3f, %.3f, %.1f deg)", position.x, position.y,
              yaw * 180.0 / M_PI);
   }
 
@@ -281,7 +281,7 @@ class NdtOdom {
     }
     relocalize_attempts_ = attempts;
     relocalize_exhausted_ = exhausted;
-    ROS_INFO("[v8_ndt] relocalize attempts=%d %s best=%.4f", attempts,
+    ROS_INFO("[ndt_odom_monitor] relocalize attempts=%d %s best=%.4f", attempts,
              exhausted ? "budget-exhausted" : "complete", best_score);
     relocalize_best_score_ = near_score;
     if (exhausted) {
@@ -383,7 +383,7 @@ class NdtOdom {
       if (best_score < 1e8) {
         t_base_map_ = best; have_pose_ = true;
         history_.reset(t_base_map_);
-        ROS_INFO("[v8_ndt] global search best score=%.4f", best_score);
+        ROS_INFO("[ndt_odom_monitor] global search best score=%.4f", best_score);
       }
     }
     Eigen::Matrix4f guess = history_.predict(use_prediction_) * t_base_lidar_;
@@ -457,7 +457,7 @@ class NdtOdom {
   bool one_shot_relocalize_ = false;
   bool relocalize_exhausted_ = false;
   int relocalize_attempts_ = 0;
-  v8_ndt_odom::PoseHistory history_;
+  ndt_odom_monitor::PoseHistory history_;
   Eigen::Matrix4f rej_pose_ = Eigen::Matrix4f::Identity();
   int rej_consistent_ = 0;
   bool have_rej_pose_ = false;
@@ -474,7 +474,7 @@ class NdtOdom {
 };
 
 int main(int argc, char** argv) {
-  ros::init(argc, argv, "v8_ndt_odom");
+  ros::init(argc, argv, "ndt_odom_monitor");
   NdtOdom node;
   ros::spin();
   return 0;
