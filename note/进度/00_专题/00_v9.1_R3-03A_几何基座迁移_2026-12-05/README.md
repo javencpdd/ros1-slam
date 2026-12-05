@@ -1,7 +1,7 @@
 # v9.1 R3-03A 几何基座迁入 `navigation/algorithms/common/geometry` · 证据
 
 - 任务卡：`T-20261205-10`（Qoder 代次 1）
-- 基线提交：`2d9421dd`（会话开工时 `main` HEAD）
+- 基线提交：`cc996b52`（证据比对基线；会话开工时 `main` HEAD 为 `2d9421dd`）
 - 执行日期：2026-12-05 CST
 - 目标：把 `support_map.py`（support/contact 栅格基座）与 `v8_grid` 包从 `ws/src/80_algorithm/` 迁入 R3 目标目录 `navigation/algorithms/common/geometry/`，归入既有 `navigation_geometry` Python 发行（pyproject `packages = ["navigation_geometry", "v8_grid"]` + `py-modules = ["support_map"]`）；全部消费者同步到安装态 `dist-packages` 或迁移后源码路径。实现体保持字节等价，不新增能力或语义断言。
 
@@ -23,7 +23,7 @@
 
 ## 二、迁移清单与旧路径残留检索
 
-- 迁移清单：见 `migration_inventory.txt`（提交前工作区 `git status --porcelain` 快照，66 项：8 项重命名、2 项删除、56 项修改+新增证据）。
+- 迁移清单：见 `migration_inventory.txt`（提交前工作区 `git status --porcelain` 快照，65 项：7 项重命名、2 项删除、56 项修改+新增证据）。
 - 活跃代码旧路径检索：`git grep "80_algorithm/v8_grid\|v8_grid/v8_grid\|representation/support_map" -- ws navigation scripts subprojects tooling docker` 仅 4 处，均为非功能性引用，逐条登记：
   1. `navigation/algorithms/common/geometry/navigation_geometry/__init__.py:12` — 冻结来源注记（`冻结自 representation/support_map.py:157`），按“历史快照不回改”保留。
   2. `navigation/algorithms/common/geometry/tests/test_differential.py:33` — 同上，差分金标来源注记。
