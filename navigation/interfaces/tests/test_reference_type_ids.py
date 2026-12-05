@@ -5,7 +5,7 @@
 因此运行时代码保留常量，由本测试**扫描源码**核对真值，任何一侧漂移即红。
 
 被扫描的三处是唯一允许出现参考类型字面量的地方：
-  - local_planner/ros_node.py     消费者分型表（type_id → 通道）
+  - lite3_local_planning/ros_node.py  消费者分型表（type_id → 通道）
   - planner/route_contract.py     生产者标识常量
   - composer/composer.py          装配参考类型清单
 """
@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # navigatio
 ROOT = os.path.dirname(os.path.dirname(HERE))                        # repo 根
 
 TARGETS = {
-    'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py': ('REFERENCE_SCHEMAS',),
+    'navigation/algorithms/planning/local/lite3_local_planning/ros_node.py': ('REFERENCE_SCHEMAS',),
     'ws/src/80_algorithm/v8_algorithm/planner/route_contract.py': (
         'ROUTE_TYPE_ID', 'WAYPOINT_STREAM_TYPE_ID', 'TRAJECTORY_TYPE_ID'),
     'navigation/platform/nav_platform/src/nav_platform/assembly/composer.py': ('REFERENCE_SCHEMAS',),

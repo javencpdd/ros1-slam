@@ -93,7 +93,7 @@ python3 scripts/verify/layer1_assembly_probe.py --app nist_sensor_3d.yaml \
 - framework：宿主（仅 ROS2）`Ran 468 tests ... FAILED (errors=1)`（`test_localization_contract` 无法导入 `nav_msgs`）；Noetic 容器内补齐 `nav_maps`/`navigation`（interfaces）/`localization` PYTHONPATH 并清除陈旧 `NAV_INSTALL_PREFIX`/`NAV_ASSET_ROOT` 后 `Ran 498 tests ... OK`。
 - 仿真 pilot 导入：`mj_navigation_stop.local` 解析到新规划包，`plan` 来源 `planner_core`。
 
-日志：`offline_tests/planning_tests.full.log`、`tracking_tests.log`、`framework_tests.log`、`framework_tests_noetic.log`。
+日志：`offline_tests/planning_tests.full.log`、`tracking_tests.log`、`framework_tests.log`、`framework_tests_noetic.log`、`interfaces_gate.log`、`interfaces_suite.log`。
 
 ## 六、结论与边界
 
@@ -101,12 +101,14 @@ python3 scripts/verify/layer1_assembly_probe.py --app nist_sensor_3d.yaml \
 
 未证（不并入结论）：WaypointStream 正向推进与到达（装配图仍为 legacy mux3d，无 Route/WaypointStream 生产者接线）；supervisor `hold`/取消/换步态三条停止路径；正式到达 0.15 m 验收；FAR 跨层（保持待裁）。
 
+**L1 阻断项与裁示（2026-12-05，审 `33d0f40b`）：** `navigation/interfaces/tests/test_reference_type_ids.py` 的 `TARGETS` 首项仍指已迁走的旧 `local_planner/ros_node.py`，HEAD 实测 2 errors（基线 `fa7a5c8d` 为绿）。主理人先裁不扩围、后于同日正式授权最小扩围至该文件：扫描目标与路径说明改指 `navigation/algorithms/planning/local/lite3_local_planning/ros_node.py`，断言、参考类型标识与门禁语义不变，无旧路径回退。修复后门禁 2 passed、interfaces 全量 66 passed（`offline_tests/interfaces_gate.log`、`interfaces_suite.log`，后者需 PYTHONPATH 前置 `navigation/interfaces`）。主理人并授权：后续同类纯路径迁移、构建引用及测试入口同步问题，登记精确扩围后自主修复；公共契约语义、安全判据、机器人能力边界与真机权限仍单独裁定。其余 L1 记录项：到达距离取 `carrier_status` 位姿，与 `carrier_final` 快照存在基线既有竞态（`app_runner_execute.py` 不在本片 diff 内）；构建时 `verify_install.py` 无 stdout，rc 记于 `verify_install_postrun.txt`；framework 498 OK 依赖仓库 `navigation_interfaces` 等在 PYTHONPATH 前置（否则被旧代际遮蔽）；`assembly/.../ros_logs/latest` 已改为相对软链（指向证据树内真实目录）。
+
 ## 七、剩余义务
 
 1. WaypointStream 正向推进、到达推进与取消/停稳读数 → 完整 3D 任务切片（施工指令第四项）。
 2. 正式到达按 0.15 m 容差验收，同时记录局部目标、任务目标、终态速度、停止原因、任务身份。
 3. FAR 跨层保持待裁。
-4. `scripts/verify`、`nav_platform/regression/*.py`、`catalog.py` 等 28 处旧 `local_planner` 路径引用（本卡作用域外）→ 后续卡清理。
+4. `scripts/verify`、`nav_platform/regression/*.py`、`catalog.py` 等 28 处旧 `local_planner` 路径引用（本卡作用域外）→ 后续卡清理。`navigation/interfaces/tests/test_reference_type_ids.py` 已按主理人授权最小扩围在本卡修复并跑绿，不在此列。
 5. 旧 `cmd3d_mux_node.py`/`kinematic3d_node.py` 暂留件 → Safety 切片退出条件（唯一 `/cmd_vel` 出口接管 + 运动学载体迁移）。
 6. 部署侧旧 `ws/src` 挂载迁离后，R3-06 核查旧入口无活引用。
 
@@ -118,8 +120,8 @@ negative/         result.json、logs/{node,roscore}.log
 wire/             run.log、tree.txt、probe_sha.txt、iface.txt
 assembly/         assembly.json、layer1-frb2t4f7/{runner.json,runner.log,trace.json,trace.json.runtime/…}
 offline_tests/    planning_tests.log、planning_tests.full.log、tracking_tests.log、
-                  framework_tests.log、framework_tests_noetic.log
-SHA256SUMS.txt    本目录全部文件的 sha256（46 项）
+                  framework_tests.log、framework_tests_noetic.log、interfaces_gate.log、interfaces_suite.log
+SHA256SUMS.txt    本目录全部文件的 sha256（48 项；README 修订后同步更新其摘要，原始运行文件未改动）
 ```
 
 关键哈希：本切片探针来源 `layer1_assembly_probe.py` `dee76aa5d175fca32fef827a7a0cf77afdf9491197b3191c219d3a3e109172d0`（与 `assembly.json` 的 `probe_sha256` 一致）、`r3_02_route_v1_wire_probe.py` `5b684598…142153d`、`r3_02_reference_negative_probe.py` `dccbc474…53d7000e`、trace `3e396b0b…5a3ab1a0`。
