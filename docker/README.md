@@ -178,35 +178,13 @@ docker compose exec -e VIZ_HOST_X=1 -e X_DISPLAY="$DISPLAY" sim-viz \
 
 在同一个 `sim-viz` 内另开终端运行场地/smoke，以及 `viz.sh gzclient` 或 `viz.sh rviz-raw`。`viz.sh` 宿主 X 模式缺省软件渲染；是否硬件加速看实际 renderer，不因选择了 `sim-viz` 就称“真 GPU”。撤销本次 X 放行用 `xhost -si:localuser:root`。
 
-`rviz-raw` 固定 `rslidar`、看 `/rslidar_points`。`rviz-map` 缺 `/cloud_registered` 时会**自动启动 `m2_mapping.launch`**，不是无副作用旁观器，还会触及 faster-lio 默认 PCD 输出。`rviz-nav` 使用旧 `x2_g6` 命名空间，未必适合 MBF 或3D graph。
+`rviz-raw` 固定 `rslidar`、看 `/rslidar_points`。`rviz-map` 缺 `/cloud_registered` 时会**自动启动 `m2_mapping.launch`**，不是无副作用旁观器，还会触及 faster-lio 默认 PCD 输出。`rviz-nav` 使用旧 `x2_g6` 命名空间，未必适合当前 3D graph。
 
 浏览器观察见 [Foxglove](foxglove/README.md)。当前 Compose 未发布 VNC 5900；`sim` 的 entrypoint 已可能起 Xvfb :99，不能照旧段再起同号并宣称宿主5900可连。远程 GUI 需另行提供端口、认证和生命周期方案，本文不假定 VNC 已可用。
 
-### 4.6.1 交互式2D导航（MBF）
+### 4.6.1 交互式2D导航（已退役）
 
-先退出同域旧场地/smoke：
-
-```bash
-docker compose exec sim-viz bash -lc '
-  source /opt/ros/noetic/setup.bash
-  source /opt/ros1-slam/ws/devel/setup.bash
-  export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
-  export GAZEBO_MASTER_URI=http://127.0.0.1:11345
-  roslaunch lite3_bringup mode_localize.launch rviz:=true'
-```
-
-RViz **2D Nav Goal** 经 `mbf_goal_bridge` 转成 `/move_base_flex/move_base` action。脚本客户端另开终端：
-
-```bash
-docker compose exec sim-viz bash -lc '
-  source /opt/ros/noetic/setup.bash
-  source /opt/ros1-slam/ws/devel/setup.bash
-  export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
-  python3 -B /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/scripts/sim_pose.py \
-    --goal 3.0 0.0 --goal-backend mbf --wait-result-s 60'
-```
-
-默认 `sim_pose.py --goal` 面向另一 `move_base` 入口，MBF 必须显式选 `mbf`。本链使用平面地图/costmap，不走 support_map；操作演示不等于正式 A1—A7。
+2D 导航专用栈（`lite3_navigation`、MBF/move_base_flex、`mbf_goal_bridge`、平面 costmap 链）已随 R3-06F 移出 v9.1 交付范围，启动入口与适配代码已删除。交互式导航统一走 §4.6.2 的 3D 选面链；历史操作说明仅见历史提交与 `note/进度/00_专题/00_v9.1_R3-06F_2D导航退役_2026-12-05/` 证据目录。
 
 ### 4.6.2 交互式3D导航与选面
 

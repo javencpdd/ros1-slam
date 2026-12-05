@@ -7,7 +7,7 @@
 （`Runbook:4` 仍要求作业窗＋单项作业单）。本件不构成单项作业许可，不代替权利方签字，
 不产生 PASS/FAIL。所有官方数值均为只读勘察读数，一律标为「禁止回填」。
 
-> **R3-06F（2026-12-05）退役注**：`mode_navigation.launch` 等 2D 导航 launch 已随 2D 导航栈退役删除（见 `note/进度/00_专题/00_v9.1_R3-06F_2D导航退役_2026-12-05/`）；本文对该 launch 的引用仅为历史记录。现行 3D 入口见 `mode_sim_bt.launch` 与 `lite3_real_3d.app.yaml`。
+> **R3-06F（2026-12-05）退役注**：`mode_navigation.launch` 等 2D 导航 launch 已随 2D 导航栈退役删除（见 `note/进度/00_专题/00_v9.1_R3-06F_2D导航退役_2026-12-05/`）；本文对该 launch 的引用仅为历史记录。现行 3D 入口见 `mode_sim_bt.launch` 与 `lite3_real_3d.app.yaml`。同批退役的还有 `framework/nodes/nav_init_readiness_node.py`、`framework/tests/test_nav_init_readiness.py`、`framework/vendor_nav_chain.py` 及其单测；下文对它们的描述仅作为设计历史，不再对应仓内现行件。
 
 采集时间 2026-11-09；采集方式＝对 `192.168.1.103`（hostname `lite`，用户 `ysc`）的**只读** SSH
 勘察，未写远端、未下载官方源文件、未启动任何官方脚本、未执行任何策略或二进制。

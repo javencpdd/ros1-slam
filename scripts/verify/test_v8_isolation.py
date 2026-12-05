@@ -16,7 +16,12 @@ class IsolationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.nav = self.root / 'ws/src/40_navigation'
-        shutil.copytree(iso.HERE.parent.parent / 'ws/src/40_navigation', self.nav)
+        # R3-06F：lite3_navigation 退役后活树可为空/缺席；夹具自建骨架目录。
+        live_nav = iso.HERE.parent.parent / 'ws/src/40_navigation'
+        if live_nav.is_dir() and any(live_nav.iterdir()):
+            shutil.copytree(live_nav, self.nav)
+        else:
+            (self.nav / 'lite3_scan').mkdir(parents=True)
         self.plugin = self.root / iso.PLUGIN_ARCHIVE_REL
         shutil.copytree(iso.HERE.parent.parent / iso.PLUGIN_ARCHIVE_REL, self.plugin)
 
@@ -84,8 +89,15 @@ class IsolationTests(unittest.TestCase):
         (self.nav / 'lite3_scan/empty.cpp').write_text('')
         self.reject()
 
-    def test_missing_root(self):
+    def test_absent_root_accepted_as_zero_packages(self):
+        # R3-06F：2D 栈退役后 ws/src/40_navigation 整体缺席属达标态（零包）。
         shutil.rmtree(self.nav)
+        self.check()
+
+    def test_present_root_with_retired_package_rejected(self):
+        p = self.nav / 'lite3_navigation'
+        p.mkdir()
+        (p / 'package.xml').write_text('<package><name>lite3_navigation</name></package>')
         self.reject()
 
     def test_package_rename(self):
@@ -139,7 +151,7 @@ class IsolationTests(unittest.TestCase):
 
     def test_legacy_approved_snapshot(self):
         raw = (iso.HERE / 'v3_isolation.sh').read_bytes()
-        approved = '6b39e0d8a5819963ccf2238fb2170d349abadaf2a2a9c8b45a4cc102b70c4dde'
+        approved = 'e1c9984da35bacac7c4520be65ab22ef397375647ac9aa6d5e0e5444a15dde2c'
         self.assertEqual(iso.LEGACY_SHA, approved)
         self.assertEqual(iso.sha(raw), approved)
         self.assertIn('say "[9] v8 shell/source/plugin boundary"', iso.derive_legacy(raw))

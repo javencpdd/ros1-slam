@@ -186,7 +186,7 @@ SUITES: Tuple[Suite, ...] = (
           ()),
     Suite('navigation.app', 'navigation',
           'navigation/platform/nav_platform/framework/tests',
-          _PY + ('test_navigation_app', 'test_nav_init_readiness'),
+          _PY + ('test_navigation_app',),
           ()),
     Suite('navigation.bt_assembly', 'navigation',
           'navigation/platform/nav_platform/framework/tests',

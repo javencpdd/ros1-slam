@@ -10,11 +10,13 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-LEGACY_SHA = '6b39e0d8a5819963ccf2238fb2170d349abadaf2a2a9c8b45a4cc102b70c4dde'
+LEGACY_SHA = 'e1c9984da35bacac7c4520be65ab22ef397375647ac9aa6d5e0e5444a15dde2c'
 CMAKE_SHA = '64a1cd98637364e4690d5b6f3eb20c7e328b29711cb55782a0aa2dcfbb8c698c'
 # 2026-11-21（真人勾选⑥）：costmap 插件包移出 40_navigation、移入 30_perception；
 # 政策层恢复「零源码」，插件契约改在新层校验（包名/导出/CMake 快照不变）。
-PACKAGES = {'lite3_scan'}
+# 2026-12-05（R3-06F）：lite3_navigation 随 2D 栈退役、lite3_scan 已迁入
+# navigation/algorithms/planning/local/spatial/scan ⇒ 40_navigation 归零，许可集为空。
+PACKAGES = set()
 SOURCES = set()
 SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.c++', '.CPP', '.h', '.hh', '.hpp', '.hxx', '.C', '.H'}
 
@@ -78,33 +80,36 @@ def sha(data):
 def check_navigation(root):
     root = Path(root).resolve(strict=True)
     nav = root / 'ws/src/40_navigation'
-    if not nav.is_dir() or nav.resolve() != nav:
+    # R3-06F：lite3_navigation 退役后 40_navigation 目录可整体缺席；缺席即「零包」达标。
+    if os.path.lexists(str(nav)) and (not nav.is_dir() or nav.resolve() != nav):
         raise ValueError('navigation root missing or symlinked')
     found_sources, found_packages = set(), set()
-    for parent, dirs, files in os.walk(nav, onerror=lambda error: (_ for _ in ()).throw(error)):
-        for name in dirs + files:
-            p = Path(parent) / name
-            mode = p.lstat().st_mode
-            if not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
-                raise ValueError('nonregular navigation entry: ' + str(p))
-            if p.suffix in SUFFIXES:
-                if not stat.S_ISREG(mode) or p.stat().st_size == 0:
-                    raise ValueError('empty or nonregular source: ' + str(p))
-                found_sources.add(p.relative_to(nav).as_posix())
-            if name == 'package.xml':
-                package = ET.parse(p).getroot()
-                expected = p.parent.name
-                names = package.findall('name')
-                if (p.parent.parent != nav or expected not in PACKAGES or package.tag != 'package'
-                        or len(names) != 1 or names[0].text != expected):
-                    raise ValueError('unapproved package identity: ' + str(p))
-                found_packages.add(expected)
+    if os.path.lexists(str(nav)):
+        for parent, dirs, files in os.walk(nav, onerror=lambda error: (_ for _ in ()).throw(error)):
+            for name in dirs + files:
+                p = Path(parent) / name
+                mode = p.lstat().st_mode
+                if not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
+                    raise ValueError('nonregular navigation entry: ' + str(p))
+                if p.suffix in SUFFIXES:
+                    if not stat.S_ISREG(mode) or p.stat().st_size == 0:
+                        raise ValueError('empty or nonregular source: ' + str(p))
+                    found_sources.add(p.relative_to(nav).as_posix())
+                if name == 'package.xml':
+                    package = ET.parse(p).getroot()
+                    expected = p.parent.name
+                    names = package.findall('name')
+                    if (p.parent.parent != nav or expected not in PACKAGES or package.tag != 'package'
+                            or len(names) != 1 or names[0].text != expected):
+                        raise ValueError('unapproved package identity: ' + str(p))
+                    found_packages.add(expected)
     if found_packages != PACKAGES:
         raise ValueError('package set mismatch: ' + repr(sorted(found_packages)))
     if found_sources != SOURCES:
         raise ValueError('source set mismatch: ' + repr(sorted(found_sources)))
     plugin_state = check_plugin_placement(root)
-    print('[9-v8] approved packages=2 sources=0; plugin ' + plugin_state, flush=True)
+    print('[9-v8] approved packages=%d sources=%d; plugin %s'
+          % (len(PACKAGES), len(SOURCES), plugin_state), flush=True)
 
 
 def derive_legacy(raw):
