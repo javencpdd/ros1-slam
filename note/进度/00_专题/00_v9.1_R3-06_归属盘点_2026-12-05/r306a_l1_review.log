@@ -1,0 +1,73 @@
+== audited commit
+a90e3ade docs(R3-06A): 全组件归属盘点与迁移完整性矩阵（T-20261205-18）
+ .../README.md                                      | 162 +++++++++++++++++++++
+ .../r306a_catkin_packages.txt                      |  50 +++++++
+ .../r306a_manifests.txt                            |  13 ++
+ .../r306a_old_dir_counts.txt                       |  42 ++++++
+ .../r306a_profiles_dump.txt                        | 152 +++++++++++++++++++
+ .../r306a_references.txt                           | 119 +++++++++++++++
+ 6 files changed, 538 insertions(+)
+
+== whitelist check (paths outside evidence dir?)
+none
+
+== sha256 recheck
+62512bc03692f1794e1b50d7b27d927ede619f94f3b7bc575d0e250bddebdddf  r306a_catkin_packages.txt
+d111a25755579c5c7f5d168be9dda147f0fb647321d245b7a8bda99c659032bb  r306a_manifests.txt
+44d0d347de572fe48e06557875b2a1f48911c40e9a39af7c41505639a08a503e  r306a_old_dir_counts.txt
+c66ece9c8cd51358f37a3ea940fb157896e79ba4005b3a35777c5a7b4fe759b3  r306a_profiles_dump.txt
+181c484c407a9a6ecd21e992c7aec0c81aad70c204154f56d8a7f3a9fd303f65  r306a_references.txt
+
+== tree status
+?? note/进度/00_专题/00_v9.1_R3-06_归属盘点_2026-12-05/r306a_l1_review.log
+
+== catkin recompute diff
+catkin: IDENTICAL
+target catkin pkgs under navigation/+ws/src/navigation: 15
+
+== profiles counts
+python_packages 13 local_packages 52
+
+== manifest ids diff
+manifest ids: IDENTICAL
+
+== file counts
+ws/src/40_navigation/lite3_scan 81
+ws/src/60_safety/lite3_safety 13
+ws/src/90_supervisor/lite3_supervisor 8
+ws/src/80_algorithm/v8_algorithm 463
+ws/src/50_task/pipeline_tracking 13
+ws/src/90_platform/v8_msgs 7
+ws/src/90_platform/v8_ndt_odom 8
+ws/src/40_navigation/lite3_navigation 27
+
+== exact target catkin counts
+navigation/: 11
+ws/src/navigation/: 2
+
+== gap consumer spot checks
+29: "source": {
+30-  "uri": "ws/src/40_navigation/lite3_scan",
+31-  "license": "Proprietary",
+28: "source": {
+29-  "uri": "ws/src/60_safety/lite3_safety（＋lite3_supervisor）",
+30-  "license": "Proprietary",
+26: "source": {
+27-  "uri": "ws/src/20_localization/lite3_localization",
+28-  "license": "Proprietary",
+24:    "package": "v8_algorithm",
+58:   "ros_type": "v8_msgs/SupportMap",
+106:   "ros_type": "v8_msgs/MapDelta",
+semantic catkin root: present
+navigation/verification: ABSENT
+ws/src/navigation/verification: present
+9734d461 9734d461 refactor(R3-01): 全局规划包迁入 navigation/algorithms/planning/global
+f2e81f49 f2e81f49 refactor(R3-02): 局部规划与跟踪迁入目标目录并完成安装态复验
+08391c7f 08391c7f docs(verify): 落 R3-02 正式 L1 复核并绑定被审 SHA
+f4a9ae63 f4a9ae63 refactor(R3-03A): support_map/v8_grid 迁入 navigation/algorithms/common/geometry
+6a96de2c 6a96de2c fix(verify): 补入 R3-03A catalog 路径同步，登记 local/tracking/geometry 复跑读数
+5185790e 5185790e refactor(R3-03B): elevation 迁入 navigation/algorithms/perception
+fa0517a6 fa0517a6 refactor(R3-03C): map_service 迁入 navigation/maps/navigation_maps_service
+dad4aa6a dad4aa6a refactor(R3-04A): 步态纯模块迁入 navigation/robots/gait 并重建代际
+bfd48927 bfd48927 refactor(R3-SPATIAL): 3D 规划组件重根为 support/far/local_native
+199b8b00 199b8b00 feat(R3-05A): 公共通行评估离线纯库与安装态夹具验证
