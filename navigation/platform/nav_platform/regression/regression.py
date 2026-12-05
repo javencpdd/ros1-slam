@@ -20,6 +20,9 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorit
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'validator').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
+# R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/maps/navigation_maps_service').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/lite3_global_planning').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))

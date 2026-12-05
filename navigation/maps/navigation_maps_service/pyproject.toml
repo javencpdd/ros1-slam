@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "navigation-maps-service"
+version = "0.1.0"
+description = "Versioned map content service for navigation (map.v1 identity / delta / snapshot)"
+requires-python = ">=3.8"
+dependencies = []
+
+[tool.setuptools]
+packages = []
+py-modules = ["map_service"]

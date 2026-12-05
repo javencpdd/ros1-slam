@@ -29,7 +29,7 @@ _NAV_PY = (
 SUITES: Tuple[Suite, ...] = (
     # mapping
     Suite('mapping.map_service', 'mapping',
-          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          'navigation/maps/navigation_maps_service/tests',
           _PY + ('test_map_service',),
           ('navigation/interfaces',)),
     Suite('mapping.map_bundle', 'mapping',
@@ -45,6 +45,7 @@ SUITES: Tuple[Suite, ...] = (
           _PY + ('test_elevation', 'test_map_router'),
           ('navigation/algorithms/common/geometry',
            'ws/src/80_algorithm/v8_algorithm/representation/tests',
+           'navigation/maps/navigation_maps_service',
            'navigation/interfaces')),
     Suite('mapping.multi_map', 'mapping',
           'ws/src/80_algorithm/v8_algorithm/representation/tests',

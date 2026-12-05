@@ -5,7 +5,13 @@ query_points。每次调用重新载入，版本身份随响应返回；不修�
 """
 import json
 import math
+import sys
 import time
+from pathlib import Path
+
+# R3-03C：map_service 迁至 navigation/maps；源码树回退（安装态由 dist-packages 提供）
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/algorithms/common/geometry'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/maps/navigation_maps_service'))
 
 from map_service import MapService, MapServiceError, content_digest
 

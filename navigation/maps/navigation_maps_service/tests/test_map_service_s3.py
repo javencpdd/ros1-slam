@@ -6,9 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# 2026-12-05（R3-03C）：随 map_service 迁入 navigation/maps/navigation_maps_service。
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parents[6] / 'navigation' / 'interfaces').resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/interfaces'))
 import map_service as svc  # noqa: E402
 import support_map as rep  # noqa: E402
 
