@@ -14,7 +14,7 @@ if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))
 from nav_platform import resources  # noqa: E402
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
-sys.path.insert(0, str((resources.repo_root() / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
+sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
 sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/planning/global/lite3_global_planning').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'validator').resolve()))
 import support_map as rep  # noqa: E402

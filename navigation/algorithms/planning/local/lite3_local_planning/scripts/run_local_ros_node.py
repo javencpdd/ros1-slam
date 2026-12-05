@@ -3,9 +3,9 @@
 
 roslaunch resolves <node type> only at package top level, so this shim adjusts
 sys.path before importing ros_node. Installed closure: this package's lib dir,
-the sibling tracking package and the v8_algorithm representation (transitional
-until R3-03 relocates support_map). devel and source-tree runs both work; no
-absolute paths and no implementation copies.
+the sibling tracking package and the prefix dist-packages (public geometry
+distribution provides support_map since R3-03A). devel and source-tree runs both
+work; no absolute paths and no implementation copies.
 """
 import os
 import sys
@@ -42,15 +42,15 @@ if _TRACK:
 try:
     _V8 = _PACKAGES.get_path('v8_algorithm')
     _V8_PREFIX = os.path.dirname(os.path.dirname(_V8)) if _V8.endswith(os.sep + 'share' + os.sep + 'v8_algorithm') else None
-    for _base in ([os.path.join(_V8_PREFIX, 'lib', 'v8_algorithm')] if _V8_PREFIX else []) + [os.path.dirname(_V8), _V8]:
-        _append(os.path.join(_base, 'representation'))
+    if _V8_PREFIX:
+        _append(os.path.join(_V8_PREFIX, 'lib', 'python3', 'dist-packages'))
 except Exception:
     pass
 
 for _p in (os.path.dirname(_HERE), _HERE):
     _cursor = _p
     while _cursor != os.path.dirname(_cursor):
-        _candidate = os.path.join(_cursor, 'ws', 'src', '80_algorithm', 'v8_algorithm', 'representation')
+        _candidate = os.path.join(_cursor, 'navigation', 'algorithms', 'common', 'geometry')
         if os.path.isdir(_candidate):
             _append(_candidate)
             break

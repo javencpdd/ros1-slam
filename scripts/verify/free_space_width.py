@@ -138,7 +138,7 @@ def main():
 
     if args.mask_map:
         import json as _json
-        sys.path.insert(0, os.path.join(REPO, 'ws/src/80_algorithm/v8_algorithm/representation'))
+        sys.path.insert(0, os.path.join(REPO, 'navigation/algorithms/common/geometry'))
         import support_map as rep
         map_value = _json.load(open(args.mask_map))
         support = np.zeros_like(free)

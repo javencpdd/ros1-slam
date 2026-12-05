@@ -7,7 +7,7 @@ from pathlib import Path
 # 原有全部派生表达式（str(HERE)/HERE.parent/HERE/"x.py"）语义不变。
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / 'navigation/platform/nav_platform/src'))
 import support_map as rep  # noqa: E402
 from nav_platform.contracts import validate as contract  # noqa: E402
 

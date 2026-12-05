@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 for entry in ('ws/src/80_algorithm/v8_algorithm/representation',
+              'navigation/algorithms/common/geometry',
               'navigation/interfaces'):
     sys.path.insert(0, str(ROOT / entry))
 

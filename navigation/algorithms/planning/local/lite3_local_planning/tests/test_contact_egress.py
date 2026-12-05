@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 from repo_paths import find  # noqa: E402
 PLATFORM = find('navigation/platform/nav_platform')
-sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/representation')))
+sys.path.insert(0, str(find('navigation/algorithms/common/geometry')))
 import contact_egress
 import local_native as native
 import ros_node as node

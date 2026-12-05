@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 for folder in ('contracts', 'scenarios', 'validator'):
     sys.path.insert(0, str(ROOT / folder))
-sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/representation'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/common/geometry'))
 from nav_platform.contracts import validate as contract
 from nav_platform.runtime.validation import trajectory_checker as checker
 

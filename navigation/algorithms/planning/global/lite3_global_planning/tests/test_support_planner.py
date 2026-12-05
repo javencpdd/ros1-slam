@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 from repo_paths import find  # noqa: E402
 sys.path.insert(0, str(find('navigation/platform/nav_platform/src')))
-sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/representation')))
+sys.path.insert(0, str(find('navigation/algorithms/common/geometry')))
 import support_map as rep  # noqa: E402
 import support_planner as pln  # noqa: E402
 from nav_platform.contracts import validate as contract  # noqa: E402

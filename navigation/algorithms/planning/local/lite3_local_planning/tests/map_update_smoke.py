@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from repo_paths import find  # noqa: E402
-REP = find('ws/src/80_algorithm/v8_algorithm/representation')
+REP = find('navigation/algorithms/common/geometry')
 CONTRACTS = find('navigation/platform/nav_platform/contracts/fixtures')
 OUT = Path('/tmp/r1024_smoke.json')
 STATE = Path('/tmp/r1024_state.json')

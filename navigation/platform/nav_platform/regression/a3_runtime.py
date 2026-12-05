@@ -15,7 +15,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/planning/global/lite3_global_planning'))
-sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/representation'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/common/geometry'))
 import support_map as rep
 import a4_runtime as a4
 

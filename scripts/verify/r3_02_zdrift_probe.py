@@ -17,7 +17,7 @@ sys.path.insert(0, str(LOCAL))
 sys.path.insert(0, str(LOCAL / 'tests'))
 
 import local_native as native  # noqa: E402
-sys.path.insert(0, str(ROOT / 'ws/src/80_algorithm/v8_algorithm/representation'))
+sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/geometry'))
 import support_map as rep  # noqa: E402
 
 

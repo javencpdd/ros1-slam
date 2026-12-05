@@ -11,7 +11,7 @@ import unittest
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 from repo_paths import find  # noqa: E402
-for folder in (HERE, find('navigation/platform/nav_platform/contracts'), find('ws/src/80_algorithm/v8_algorithm/representation'),
+for folder in (HERE, find('navigation/platform/nav_platform/contracts'), find('navigation/algorithms/common/geometry'),
                find('navigation/platform/nav_platform/regression')):
     sys.path.insert(0, str(folder))
 from nav_platform.contracts import validate as contract

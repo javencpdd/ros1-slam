@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'ws/src/80_algorithm/v8_algorithm/representation'))
+sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/geometry'))
 sys.path.insert(0, str(ROOT / 'navigation/interfaces'))
 import support_map as rep  # noqa: E402
 

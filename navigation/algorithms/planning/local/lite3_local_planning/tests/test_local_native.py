@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 from repo_paths import find  # noqa: E402
-sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/representation')))
+sys.path.insert(0, str(find('navigation/algorithms/common/geometry')))
 import support_map
 import local_native as native
 import evaluate

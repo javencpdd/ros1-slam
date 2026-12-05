@@ -22,7 +22,7 @@ from repo_paths import find
 
 HERE = Path(__file__).resolve().parent
 try:
-    sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/representation')))
+    sys.path.insert(0, str(find('navigation/algorithms/common/geometry')))
 except ModuleNotFoundError:  # 安装态：support_map 已由运行垫片放入 sys.path
     pass
 import support_map  # noqa: E402  夹具里造双层支撑面要用它的构造器

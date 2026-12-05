@@ -1,0 +1,100 @@
+[
+ {
+  "suite": "mapping.map_bundle",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ },
+ {
+  "suite": "global.support_planner",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ },
+ {
+  "suite": "local.native",
+  "status": "PASS",
+  "rc": 0,
+  "known_red": false,
+  "reason": ""
+ },
+ {
+  "suite": "local.contracts",
+  "status": "PASS",
+  "rc": 0,
+  "known_red": false,
+  "reason": ""
+ },
+ {
+  "suite": "local.execution_known_red",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": true,
+  "reason": "original 27 tests: 6 FAIL/3 ERROR; R0 baseline b04bb072 (execution.log)"
+ },
+ {
+  "suite": "local.dynamic",
+  "status": "PASS",
+  "rc": 0,
+  "known_red": false,
+  "reason": ""
+ },
+ {
+  "suite": "local.pose_mux",
+  "status": "FAIL",
+  "rc": 0,
+  "known_red": true,
+  "reason": "80 tests: 79 pass + the 7th failure of the registered 234-test R0 baseline (test_mid_step_catchup, E_LOCAL_SUPPORT != track); reproduced at b04bb072"
+ },
+ {
+  "suite": "tracking.monitor",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ },
+ {
+  "suite": "navigation.contract",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ },
+ {
+  "suite": "navigation.app",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ },
+ {
+  "suite": "navigation.bt_assembly",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ },
+ {
+  "suite": "navigation.bt_swap",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ },
+ {
+  "suite": "integration.build_entrypoints",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ },
+ {
+  "suite": "integration.framework",
+  "status": "FAIL",
+  "rc": 1,
+  "known_red": false,
+  "reason": "rc=1 expected 0"
+ }
+]

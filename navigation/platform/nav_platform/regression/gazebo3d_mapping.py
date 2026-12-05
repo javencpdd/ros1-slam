@@ -23,6 +23,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
 import elevation  # noqa: E402
 import support_map as rep  # noqa: E402

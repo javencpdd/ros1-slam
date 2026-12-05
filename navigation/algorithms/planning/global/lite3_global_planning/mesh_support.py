@@ -15,10 +15,10 @@ import xml.etree.ElementTree as ET
 HERE = Path(__file__).resolve().parent
 try:
     from repo_paths import find
-    _REPRESENTATION = find('ws/src/80_algorithm/v8_algorithm/representation')
-except ModuleNotFoundError:  # 安装空间：<prefix>/lib/<pkg>，共享包在 <prefix>/lib
-    _REPRESENTATION = HERE.parents[1] / 'lib' / 'v8_algorithm' / 'representation'
-sys.path.insert(0, str(_REPRESENTATION))
+    _GEOMETRY = find('navigation/algorithms/common/geometry')
+except ModuleNotFoundError:  # 安装空间：<prefix>/lib/<pkg>，support_map 在 dist-packages
+    _GEOMETRY = HERE.parents[1] / 'lib' / 'python3' / 'dist-packages'
+sys.path.insert(0, str(_GEOMETRY))
 import support_map as representation  # noqa: E402
 
 NS = '{http://www.collada.org/2005/11/COLLADASchema}'

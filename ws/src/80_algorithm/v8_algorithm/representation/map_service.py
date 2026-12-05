@@ -22,6 +22,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+# R3-03A：support_map 已迁至几何公共包；源码树回退指向新位置（安装态由 dist-packages 提供）
+sys.path.insert(0, str(HERE.parents[4] / 'navigation' / 'algorithms' / 'common' / 'geometry'))
 import support_map as rep  # noqa: E402
 try:
     import navigation_interfaces.validator as contract  # R1-02 独立契约包

@@ -11,7 +11,7 @@
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>v8_msgs</exec_depend>
-  <!-- 过渡依赖：support_map 仍在 v8_algorithm/representation，R3-03 迁移地图表示后解除。 -->
+  <!-- support_map 由 navigation/algorithms/common/geometry（navigation-geometry）提供（R3-03A）。 -->
   <exec_depend>v8_algorithm</exec_depend>
   <exec_depend>local-motion</exec_depend>
 </package>

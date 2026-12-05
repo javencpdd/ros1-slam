@@ -15,7 +15,7 @@ for sub in ('scenarios', 'contracts'):
     sys.path.insert(0, str(ROOT / sub))
 sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/planning/global/lite3_global_planning'))
 sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/local_planner'))
-sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/representation'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/common/geometry'))
 import support_map as rep  # noqa: E402
 
 SOURCE = {'uri': 'design://kinematic_staircase', 'sha256': '6' * 64}

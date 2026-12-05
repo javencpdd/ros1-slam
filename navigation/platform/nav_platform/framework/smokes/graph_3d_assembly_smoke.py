@@ -28,7 +28,7 @@ FRAMEWORK = HERE.parent
 ROOT = FRAMEWORK.parent
 sys.path.insert(0, str(FRAMEWORK))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / 'contracts').resolve()))
-sys.path.insert(0, str((resources.repo_root() / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
+sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
 _PKG_SRC = Path(__file__).resolve().parents[2] / 'src'  # 源码树直跑；安装态由 dist-packages 提供
 if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
     sys.path.insert(0, str(_PKG_SRC))

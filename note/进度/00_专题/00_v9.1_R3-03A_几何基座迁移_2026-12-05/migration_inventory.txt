@@ -1,0 +1,67 @@
+ M navigation/algorithms/common/geometry/pyproject.toml
+R  ws/src/80_algorithm/v8_algorithm/representation/support_map.py -> navigation/algorithms/common/geometry/support_map.py
+R  ws/src/80_algorithm/v8_grid/tests/__init__.py -> navigation/algorithms/common/geometry/tests/__init__.py
+R  ws/src/80_algorithm/v8_grid/tests/test_differential.py -> navigation/algorithms/common/geometry/tests/test_differential.py
+RM ws/src/80_algorithm/v8_algorithm/representation/tests/test_support_assoc_s5.py -> navigation/algorithms/common/geometry/tests/test_support_assoc_s5.py
+RM ws/src/80_algorithm/v8_algorithm/representation/tests/test_support_map.py -> navigation/algorithms/common/geometry/tests/test_support_map.py
+R  ws/src/80_algorithm/v8_grid/v8_grid/__init__.py -> navigation/algorithms/common/geometry/v8_grid/__init__.py
+R  ws/src/80_algorithm/v8_grid/v8_grid/indexing.py -> navigation/algorithms/common/geometry/v8_grid/indexing.py
+ M navigation/algorithms/common/local_motion/local_motion/base.py
+ M navigation/algorithms/planning/global/lite3_global_planning/mesh_support.py
+ M navigation/algorithms/planning/global/lite3_global_planning/package.xml
+ M navigation/algorithms/planning/global/lite3_global_planning/scripts/run_global_far.py
+ M navigation/algorithms/planning/global/lite3_global_planning/scripts/run_topic_node.py
+ M navigation/algorithms/planning/global/lite3_global_planning/support_planner.py
+ M navigation/algorithms/planning/global/lite3_global_planning/tests/test_mesh_support.py
+ M navigation/algorithms/planning/global/lite3_global_planning/tests/test_obstacles.py
+ M navigation/algorithms/planning/global/lite3_global_planning/tests/test_offline_capability_cost.py
+ M navigation/algorithms/planning/global/lite3_global_planning/tests/test_support_planner.py
+ M navigation/algorithms/planning/local/lite3_local_planning/fixtures.py
+ M navigation/algorithms/planning/local/lite3_local_planning/package.xml
+ M navigation/algorithms/planning/local/lite3_local_planning/scripts/run_local_ros_node.py
+ M navigation/algorithms/planning/local/lite3_local_planning/tests/map_update_smoke.py
+ M navigation/algorithms/planning/local/lite3_local_planning/tests/test_contact_egress.py
+ M navigation/algorithms/planning/local/lite3_local_planning/tests/test_local_native.py
+ M navigation/algorithms/planning/local/lite3_local_planning/tests/test_local_native_tolerance.py
+ M navigation/algorithms/tracking/lite3_tracking/package.xml
+ M navigation/platform/nav_platform/delivery/delivery.py
+ M navigation/platform/nav_platform/framework/smokes/graph_3d_assembly_smoke.py
+ M navigation/platform/nav_platform/framework/smokes/graph_3d_real_smoke.py
+ M navigation/platform/nav_platform/framework/smokes/map_cache_graph_smoke.py
+ M navigation/platform/nav_platform/framework/terrain_observer.py
+ M navigation/platform/nav_platform/framework/tools/map_from_pcd.py
+ M navigation/platform/nav_platform/regression/a3_runtime.py
+ M navigation/platform/nav_platform/regression/a3d_algorithm_matrix.py
+ M navigation/platform/nav_platform/regression/a45_3d_test.py
+ M navigation/platform/nav_platform/regression/a5_cross_layer_runtime.py
+ M navigation/platform/nav_platform/regression/gazebo3d_mapping.py
+ M navigation/platform/nav_platform/regression/global_obstacles.py
+ M navigation/platform/nav_platform/regression/nist_stairs_runtime.py
+ M navigation/platform/nav_platform/regression/test_a3d_algorithm_matrix.py
+ M navigation/platform/nav_platform/scenarios/scenarios.py
+ M navigation/platform/nav_platform/validator/test_enforcement.py
+ M navigation/platform/nav_platform/validator/test_tracking.py
+ M navigation/platform/nav_platform/validator/test_trajectory_checker.py
+ M scripts/verify/build_layered_support.py
+ M scripts/verify/free_space_width.py
+ M scripts/verify/multi_layer_probe.py
+ M scripts/verify/r3_02_contact_projection_probe.py
+ M scripts/verify/r3_02_zdrift_probe.py
+ M scripts/verify/r3_ramp_band_route.py
+ M scripts/verify/ramp_astar_probe.py
+ M scripts/verify/same_xy_query_probe.py
+ M subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/ramp_nav/scene.py
+ M subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py
+ M subprojects/simulation/ws/src/v8_simulation/scripts/support_cells.py
+ M tooling/build/profiles.json
+ M ws/README.md
+ M ws/src/80_algorithm/v8_algorithm/package.xml
+ M ws/src/80_algorithm/v8_algorithm/representation/elevation.py
+ M ws/src/80_algorithm/v8_algorithm/representation/map_service.py
+ M ws/src/80_algorithm/v8_algorithm/representation/open_data_import.py
+ M ws/src/80_algorithm/v8_algorithm/representation/semantic_support_bridge.py
+ M ws/src/80_algorithm/v8_algorithm/representation/tests/test_terrain_s4.py
+D  ws/src/80_algorithm/v8_grid/CMakeLists.txt
+D  ws/src/80_algorithm/v8_grid/package.xml
+ M ws/src/navigation/verification/verification/catalog.py
+?? note/进度/00_专题/00_v9.1_R3-03A_几何基座迁移_2026-12-05/

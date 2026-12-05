@@ -5,9 +5,8 @@ holds no ROS and no search loop. Coordinates are support/contact coordinates,
 not base_link height. Limits without a robot profile describe an experimental
 kinematic carrier and do not establish Lite3 capability.
 
-support_map still lives in the v8_algorithm representation tree until R3-03
-relocates the map representation; callers must make it importable (installed
-run shim or source-tree fallback below).
+support_map lives in the common geometry package (R3-03A); callers must make it
+importable (installed dist-packages or source-tree fallback below).
 """
 import math
 import sys
@@ -18,7 +17,7 @@ try:
     import support_map as rep
 except ModuleNotFoundError:  # 源码树直跑回退；安装态由入口 shim 提供路径
     for _p in Path(__file__).resolve().parents:
-        _candidate = _p / 'ws' / 'src' / '80_algorithm' / 'v8_algorithm' / 'representation'
+        _candidate = _p / 'navigation' / 'algorithms' / 'common' / 'geometry'
         if _candidate.is_dir():
             sys.path.insert(0, str(_candidate))
             break

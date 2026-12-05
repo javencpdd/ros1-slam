@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 ROOT = paths.repo_root(__file__)
 PLATFORM = ROOT / 'navigation/platform/nav_platform'
-sys.path.insert(0, str((resources.repo_root() / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
+sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
 sys.path.insert(0, str(PLATFORM / 'regression'))
 import gazebo3d_mapping as g3d  # noqa: E402
 import support_map as rep  # noqa: E402

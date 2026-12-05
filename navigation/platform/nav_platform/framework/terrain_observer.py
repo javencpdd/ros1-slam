@@ -24,8 +24,8 @@ import math
 import sys
 from pathlib import Path
 
-# 2026-11-18（M3）：格索引改由 v8_grid 提供（口径 E＝image_axis）。
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_grid'))
+# 2026-11-18（M3）：格索引改由 v8_grid 提供（口径 E＝image_axis）；R3-03A 迁入几何公共包。
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
 from v8_grid import indexing as _grid  # noqa: E402
 
 DISCONTINUITY_TYPES = ('none', 'vertical_step', 'continuous_slope',

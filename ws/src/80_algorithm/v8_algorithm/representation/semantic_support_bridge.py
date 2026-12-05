@@ -13,6 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[4] / 'navigation' / 'algorithms' / 'common' / 'geometry'))  # R3-03A：support_map 已迁至几何公共包
 import semantic_map  # noqa: E402
 import support_map  # noqa: E402
 

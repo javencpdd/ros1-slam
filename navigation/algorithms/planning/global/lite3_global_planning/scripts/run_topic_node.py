@@ -11,7 +11,7 @@ import sys
 
 import rospkg
 
-# 安装闭包：只上**本组件自己的**实现目录、共享 representation 与 v8_grid 模块根。
+# 安装闭包：只上**本组件自己的**实现目录与 prefix dist-packages（support_map/v8_grid 随几何公共包）。
 # ★不能把兄弟包目录一起上：lite3_local_planning 也有 ros_node.py，谁先上就 import 谁。
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _PKG = rospkg.RosPack().get_path('lite3_global_planning')
@@ -23,7 +23,7 @@ if _PREFIX is None and _V8.endswith(_SHARE_SUFFIX + 'v8_algorithm'):
 _CANDS = [os.path.dirname(_PKG), _PKG, _HERE]
 if _PREFIX:
     _CANDS += [os.path.join(_PREFIX, 'lib'),
-               os.path.join(_PREFIX, 'lib', 'v8_algorithm', 'representation')]
+               os.path.join(_PREFIX, 'lib', 'python3', 'dist-packages')]
 for _cand in _CANDS:
     if os.path.isdir(_cand) and _cand not in sys.path:
         sys.path.append(_cand)
