@@ -1,0 +1,170 @@
+{
+  "plans": [
+    {
+      "plan_id": "mapping",
+      "subplan": false,
+      "suite_ids": [
+        "mapping.map_service",
+        "mapping.map_bundle",
+        "mapping.map_cache_delta",
+        "mapping.elevation_router",
+        "mapping.multi_map",
+        "mapping.semantic",
+        "mapping.open_data",
+        "mapping.occupancy",
+        "mapping.support_map"
+      ],
+      "title": "Mapping"
+    },
+    {
+      "plan_id": "localization",
+      "subplan": false,
+      "suite_ids": [
+        "localization.tf_negctl",
+        "localization.pose_contract",
+        "localization.node_contract",
+        "localization.extrinsics",
+        "localization.status_contract",
+        "localization.adapters",
+        "localization.recovery"
+      ],
+      "title": "Localization"
+    },
+    {
+      "plan_id": "global_planning",
+      "subplan": false,
+      "suite_ids": [
+        "global.route_contract",
+        "global.capability_firewall",
+        "global.support_planner",
+        "global.offline_capability",
+        "global.far",
+        "global.scene_map"
+      ],
+      "title": "Global Planning"
+    },
+    {
+      "plan_id": "local_planning",
+      "subplan": false,
+      "suite_ids": [
+        "local.native",
+        "local.contracts",
+        "local.execution_known_red",
+        "local.dynamic",
+        "local.pose_mux",
+        "local.trajectory_validation"
+      ],
+      "title": "Local Planning"
+    },
+    {
+      "plan_id": "navigation",
+      "subplan": false,
+      "suite_ids": [
+        "navigation.contract",
+        "navigation.bt_policy",
+        "navigation.app",
+        "navigation.bt_assembly",
+        "navigation.bt_swap"
+      ],
+      "title": "Navigation"
+    },
+    {
+      "plan_id": "safety",
+      "subplan": false,
+      "suite_ids": [
+        "safety.velocity_limit",
+        "safety.pose_safety",
+        "safety.framework",
+        "safety.gates",
+        "safety.gait_pure",
+        "safety.ultrasonic",
+        "safety.contracts",
+        "safety.authorization",
+        "safety.arbiter",
+        "safety.limits",
+        "safety.watchdog",
+        "safety.stop",
+        "safety.guards",
+        "safety.bypass",
+        "safety.localization_revoke"
+      ],
+      "title": "Safety"
+    },
+    {
+      "plan_id": "integration",
+      "subplan": false,
+      "suite_ids": [
+        "integration.interfaces",
+        "integration.capability",
+        "integration.trajectory_validation",
+        "integration.contracts",
+        "integration.build_entrypoints",
+        "integration.target_workspace",
+        "integration.framework",
+        "integration.gate_chain"
+      ],
+      "title": "Integration"
+    },
+    {
+      "plan_id": "perception",
+      "subplan": true,
+      "suite_ids": [
+        "perception.object_tracker"
+      ],
+      "title": "Perception"
+    },
+    {
+      "plan_id": "terrain",
+      "subplan": true,
+      "suite_ids": [
+        "terrain.observer"
+      ],
+      "title": "Terrain"
+    },
+    {
+      "plan_id": "tracking",
+      "subplan": true,
+      "suite_ids": [
+        "tracking.monitor"
+      ],
+      "title": "Tracking"
+    },
+    {
+      "plan_id": "traversability",
+      "subplan": true,
+      "suite_ids": [
+        "traversability.public"
+      ],
+      "title": "Traversability"
+    },
+    {
+      "plan_id": "map_views",
+      "subplan": true,
+      "suite_ids": [
+        "map_views.views"
+      ],
+      "title": "Map Views"
+    }
+  ],
+  "scenarios": [
+    {
+      "environment": "host",
+      "scenario_id": "host_quick",
+      "selection": "quick",
+      "title": "Host quick (E0, no known red)"
+    },
+    {
+      "environment": "host",
+      "scenario_id": "host_full",
+      "selection": "full",
+      "title": "Host full (E0, known red included)"
+    },
+    {
+      "environment": "host",
+      "scenario_id": "explicit",
+      "selection": "explicit",
+      "title": "Explicit suite selection"
+    }
+  ]
+}
+CATALOG_RC=0

@@ -1,6 +1,6 @@
 # Navigation 源码与迁移状态
 
-本目录是 Navigation 业务源码的唯一权威目标。现有公共契约、地图格集几何、机器人能力和轨迹校验已各自提供 Python 分发入口，Platform 的 Catkin 包也已落到 `platform/` 并可独立构建安装。地图资产登记和 SupportMap 发布已进入 `maps/`。Maps 其他视图、3D 算法、Robots、Safety 与 Verification 的后续实物按[专项 13 的职责分层](../note/计划书v9.1/13_总体架构整合与冻结审查.md#3-唯一目标目录与组件归属)逐片落位。尚未迁出的 ROS 包查 [ws 过渡入口](../ws/README.md)。
+本目录是 Navigation 业务源码的唯一权威目标。现有公共契约、地图格集几何、机器人能力和轨迹校验已各自提供 Python 分发入口，Platform 的 Catkin 包也已落到 `platform/` 并可独立构建安装。地图资产登记和 SupportMap 发布已进入 `maps/`。Maps 其他视图、3D 算法、Robots 与 Safety 的后续实物按[专项 13 的职责分层](../note/计划书v9.1/13_总体架构整合与冻结审查.md#3-唯一目标目录与组件归属)逐片落位；Verification 已按同一分层落位。尚未迁出的 ROS 包查 [ws 过渡入口](../ws/README.md)。
 
 | 组件 | 职责 |
 |---|---|
@@ -18,6 +18,7 @@
 | [Geometry](algorithms/common/geometry/) | 格索引、RLE 格集和支撑面覆盖判定 |
 | [Robots Capability](robots/capability/) | 条件能力读取和授权检查 |
 | [Trajectory Validation](algorithms/common/trajectory_validation/) | 支撑、净空、连续性、时效与运动学校验 |
+| [Verification](verification/README.md) | 统一验证入口：七类主方案＋子方案编目、Runner/Evaluator 与 JSON 判定 |
 
 ```bash
 python3 -m pip install ./navigation/interfaces \

@@ -1,0 +1,43 @@
+test_container_suites_are_declared (test_verification.CatalogTest) ... ok
+test_every_suite_in_exactly_one_plan (test_verification.CatalogTest) ... ok
+test_known_reds_are_registered (test_verification.CatalogTest) ... ok
+test_only_cross_plan_rejected (test_verification.CatalogTest) ... ok
+test_plan_refs_resolve_and_match_plan (test_verification.CatalogTest) ... ok
+test_quick_excludes_known_red_and_non_host (test_verification.CatalogTest) ... ok
+test_repo_root_survives_shallow_install (test_verification.CatalogTest) ... ok
+test_suite_ids_unique (test_verification.CatalogTest) ... ok
+test_twelve_plans (test_verification.CatalogTest) ... ok
+test_catalog_json (test_verification.CliTest) ... ok
+test_plan_lists_suites (test_verification.CliTest) ... ok
+test_run_unknown_suite_is_two (test_verification.CliTest) ... ok
+test_unknown_plan_is_usage_error (test_verification.CliTest) ... usage: verification run [-h] [--quick] [--only ONLY] [--timeout TIMEOUT]
+                        [--verbose]
+                        {global_planning,integration,local_planning,localization,map_views,mapping,navigation,perception,safety,terrain,tracking,traversability}
+verification run: error: argument plan_id: invalid choice: 'no_such_plan' (choose from 'global_planning', 'integration', 'local_planning', 'localization', 'map_views', 'mapping', 'navigation', 'perception', 'safety', 'terrain', 'tracking', 'traversability')
+ok
+test_duplicate_is_fail (test_verification.EvaluatorTest) ... ok
+test_empty_is_invalid (test_verification.EvaluatorTest) ... ok
+test_extra_is_fail (test_verification.EvaluatorTest) ... ok
+test_fail_beats_invalid (test_verification.EvaluatorTest) ... ok
+test_known_red_is_fail_not_pass (test_verification.EvaluatorTest) ... ok
+test_missing_is_fail (test_verification.EvaluatorTest) ... ok
+test_not_run_is_invalid (test_verification.EvaluatorTest) ... ok
+test_pass (test_verification.EvaluatorTest) ... ok
+test_prior_fail_later_success_is_fail (test_verification.EvaluatorTest) ... ok
+test_container_not_run (test_verification.RunnerTest) ... ok
+test_fail_rc (test_verification.RunnerTest) ... ok
+test_known_red_expected_rc1_records_fail (test_verification.RunnerTest) ... ok
+test_missing_command_not_run (test_verification.RunnerTest) ... ok
+test_pass_rc (test_verification.RunnerTest) ... ok
+test_criteria_domain_and_red (test_verification.SpecTest) ... ok
+test_evaluate_spec_uses_spec_expected (test_verification.SpecTest) ... ok
+test_explicit_spec (test_verification.SpecTest) ... ok
+test_full_spec_keeps_known_red (test_verification.SpecTest) ... ok
+test_quick_spec_excludes_known_red_and_container (test_verification.SpecTest) ... ok
+test_scenarios_enumerable (test_verification.SpecTest) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.118s
+
+OK
+TESTS_RC=0

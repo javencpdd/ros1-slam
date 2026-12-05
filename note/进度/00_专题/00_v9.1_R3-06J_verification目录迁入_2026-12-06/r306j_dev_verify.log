@@ -1,0 +1,137 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 9,
+    "actual": 9,
+    "expected": 9
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "mapping",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.139,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_service"
+    },
+    {
+      "duration_s": 0.121,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_bundle"
+    },
+    {
+      "duration_s": 0.17,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_cache_delta"
+    },
+    {
+      "duration_s": 0.527,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.elevation_router"
+    },
+    {
+      "duration_s": 0.25,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.multi_map"
+    },
+    {
+      "duration_s": 0.203,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.semantic"
+    },
+    {
+      "duration_s": 0.42,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.open_data"
+    },
+    {
+      "duration_s": 0.179,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.occupancy"
+    },
+    {
+      "duration_s": 0.167,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.support_map"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:mapping.map_service",
+      "criteria:mapping.map_bundle",
+      "criteria:mapping.map_cache_delta",
+      "criteria:mapping.elevation_router",
+      "criteria:mapping.multi_map",
+      "criteria:mapping.semantic",
+      "criteria:mapping.open_data",
+      "criteria:mapping.occupancy",
+      "criteria:mapping.support_map"
+    ],
+    "environment": "host",
+    "plan_id": "mapping",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "mapping:host_quick:58d65eb4ab56",
+    "suite_ids": [
+      "mapping.map_service",
+      "mapping.map_bundle",
+      "mapping.map_cache_delta",
+      "mapping.elevation_router",
+      "mapping.multi_map",
+      "mapping.semantic",
+      "mapping.open_data",
+      "mapping.occupancy",
+      "mapping.support_map"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Mapping",
+  "verdict": "PASS"
+}
+DEV_VERIFY_RC=0

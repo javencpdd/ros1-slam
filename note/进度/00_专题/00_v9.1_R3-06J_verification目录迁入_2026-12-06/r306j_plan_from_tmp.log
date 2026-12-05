@@ -1,0 +1,140 @@
+{
+  "plan_id": "mapping",
+  "quick": false,
+  "subplan": false,
+  "suites": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_map_service"
+      ],
+      "cwd": "navigation/maps/navigation_maps_service/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.map_service",
+      "known_red": false,
+      "not_run_reason": null
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_map_bundle"
+      ],
+      "cwd": "navigation/maps/navigation_maps_service/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.map_bundle",
+      "known_red": false,
+      "not_run_reason": null
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_map_cache",
+        "test_map_delta",
+        "test_delta_map"
+      ],
+      "cwd": "navigation/maps/navigation_maps_service/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.map_cache_delta",
+      "known_red": false,
+      "not_run_reason": null
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_elevation",
+        "test_map_router"
+      ],
+      "cwd": "navigation/algorithms/perception/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.elevation_router",
+      "known_red": false,
+      "not_run_reason": null
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_multi_map_node"
+      ],
+      "cwd": "navigation/maps/navigation_maps_service/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.multi_map",
+      "known_red": false,
+      "not_run_reason": null
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_semantic_map",
+        "test_semantic_obstacle_bridge",
+        "test_semantic_support_bridge"
+      ],
+      "cwd": "navigation/algorithms/perception/semantic/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.semantic",
+      "known_red": false,
+      "not_run_reason": null
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_open_data_import"
+      ],
+      "cwd": "navigation/maps/navigation_maps_service/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.open_data",
+      "known_red": false,
+      "not_run_reason": null
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_occupancy_adapter"
+      ],
+      "cwd": "navigation/maps/navigation_maps_service/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.occupancy",
+      "known_red": false,
+      "not_run_reason": null
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "test_support_map"
+      ],
+      "cwd": "navigation/algorithms/common/geometry/tests",
+      "environment": "host",
+      "expected_rc": 0,
+      "id": "mapping.support_map",
+      "known_red": false,
+      "not_run_reason": null
+    }
+  ],
+  "title": "Mapping"
+}
+PLAN_FROM_TMP_RC=0

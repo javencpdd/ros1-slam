@@ -6,7 +6,7 @@ PASS/FAIL/INVALID 判定。原测试文件、判据与返回码原址保留，�
 ## 用法
 
 ```bash
-export PYTHONPATH=ws/src/navigation/verification
+export PYTHONPATH=navigation/verification
 python3 -m verification catalog
 python3 -m verification plan integration --quick
 python3 -m verification run integration --quick

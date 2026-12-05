@@ -149,7 +149,7 @@ def _test_cmd(target: str) -> str:
 
 def cmd_verify(args) -> int:
     """统一验证入口：与 CI 走同一条 `python -m verification run`，不在本脚本另立判据。"""
-    pkg = (Path(CONT_DIR) if in_container() else REPO) / 'ws/src/navigation/verification'
+    pkg = (Path(CONT_DIR) if in_container() else REPO) / 'navigation/verification'
     if not pkg.is_dir():
         return fail(f'验证包不存在：{pkg}')
     env = dict(os.environ)
