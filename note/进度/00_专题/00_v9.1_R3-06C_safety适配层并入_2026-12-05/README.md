@@ -60,3 +60,17 @@
 ## 8. 证据清单
 
 本目录文件与 sha256 见 `r306c_sha256.txt`（含本 README 之外的证据件；本 README 以提交内容为准）。
+
+## 9. L1 复核后订正记录（D1–D9，均非阻断）
+
+独立复核报告见 `L1_复核_T-20261205-20.md`（被审 SHA `c1c06f84`，总评 PASS）。本节为复核后处置与口径订正，不改动前文原始读数。
+
+- **D1 已消除**：中止代际目录 `workspaces/navigation/x86_sim/linux-amd64-noetic/`（含 `f0408a49…`，install 空、无 ready）已于 2026-12-05 用容器内 root 删除；现 `workspaces/navigation/x86_sim/` 仅存 `x86_64`。§3「已删除」声明自此属实。
+- **D2 口径订正**：§5 的 `PROBE_RC=0` 仅为终端读数，未随证据落盘；可留存证据为 `new_probe.json` 的 `PROBE_OK` 与 `new_probe.log` 完整 P1–P3 记录。探针工装源码未入证据（临时工装），该读数以证据文件为准。
+- **D3 口径订正**：§4 的 256 行为过滤子集（lib 4 + share 10 + dist-packages 241，剔除 pyc 与 15 个 nav_platform 文件），全量 install 为 1486 文件；子集未含 `install/lib/pkgconfig/navigation_safety.pc`。旧名 0 的结论经 L1 全量复核对账仍成立。
+- **D4 说明**：`r306c_build.log` 尾部截于 `make install -j8` 命令头，install 成功由 `install.ready.json`（工具仅在 install 成功后写入）＋哈希绑定独立证明；`r306c_build_rc.txt` 为手工记录文本。
+- **D5 扩围订正**：fixtures 实际改 4 件 manifest（非 3 件）；另含 `registry/data/provenance_core.json`、`registry/data/manifests/manifest_local_planner_scan_planner.json` 的同包路径同步，均无语义变化。
+- **D6 已修复**：提交 `5829c9fc` 为 `scripts/gen_shell_pkgs.sh` 增加 `PKG_NAMES` 显式包名映射（`navigation/safety→navigation_safety`），消除脚手架以 basename 覆写真实包 CMakeLists/package.xml 的隐患。
+- **D7 措辞订正**：§2 P1 样本应为新 32 / 旧 34；`navigation -> NONE` 两代皆有，新增边实为 `navigation -> HOLD`（supervisor hold 链驱动）。
+- **D8 注释补正**：`old_pyenv.txt` 的 `No module named 'velocity_limit'` 系探针 sys.path 取路径差异（旧 `install/lib/lite3_safety/velocity_limit.py` 存在且旧 mux P1 运行正常可证），非旧包装缺件；旧代际 `share/lite3_supervisor` 有 cmake 配置，「无 supervisor 安装件」应读作「无执行件/launch/config」。
+- **D9 登记后续**：`ws/README.md` 与 `archive/`、`data/maps/.../env_inventory.txt` 的旧名属文档/归档面，在本卡作用域外，转后续文档清理专项。
