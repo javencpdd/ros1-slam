@@ -1,0 +1,48 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "terrain",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.248,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "terrain.observer"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:terrain.observer"
+    ],
+    "environment": "host",
+    "plan_id": "terrain",
+    "scenario_id": "host_full",
+    "scenario_title": "Host full (E0, known red included)",
+    "selection": "full",
+    "spec_id": "terrain:host_full:5c29ec8aeee8",
+    "suite_ids": [
+      "terrain.observer"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Terrain",
+  "verdict": "PASS"
+}

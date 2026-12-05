@@ -4,11 +4,13 @@ import sys
 import unittest
 from pathlib import Path
 
-# 2026-11-18（M7）：测试已移入 tests/ 子目录，HERE 指回包目录以保持
-# 原有全部派生表达式（str(HERE)/HERE.parent/HERE/"x.py"）语义不变。
+# 2026-11-18（M7）：测试位于 tests/ 子目录，HERE 指回包目录以保持
+# 原有全部派生表达式（str(HERE)/HERE/"x.py"）语义不变。
+# 2026-12-05（R3-03B）：随 elevation 迁入 navigation/algorithms/perception。
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../../..' / '../../navigation/platform/nav_platform/src').resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/algorithms/common/geometry'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'navigation/platform/nav_platform/src'))
 import elevation as elev  # noqa: E402
 import support_map as rep  # noqa: E402
 

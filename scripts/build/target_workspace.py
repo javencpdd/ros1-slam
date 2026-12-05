@@ -563,9 +563,11 @@ def install_public_packages(result, paths, runner):
             raise PlanError("public packages produced no installable files")
         # ★2026-12-03（G2）★ 构建工具版本不足时，pip 会把 pyproject 包装成
         # `UNKNOWN-0.0.0.dist-info` 空壳（setuptools<61 不认 [project] 元数据），
-        # 产物看着有文件、实际一个模块都没有。这里按清单逐个断言顶层包目录存在，
-        # 把「错产物」挡在安装之前，而不是等运行时 ImportError。
-        missing = [name for name in packages if not (built / name).is_dir()]
+        # 产物看着有文件、实际一个模块都没有。这里按清单逐个断言顶层包目录
+        # （或单文件模块 <name>.py）存在，把「错产物」挡在安装之前，而不是等
+        # 运行时 ImportError。
+        missing = [name for name in packages
+                   if not ((built / name).is_dir() or (built / f"{name}.py").is_file())]
         if missing:
             raise PlanError(
                 "public packages installed without importable modules: %s "

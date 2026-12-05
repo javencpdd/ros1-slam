@@ -1,0 +1,261 @@
+[
+ {
+  "suite": "mapping.map_service",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.17
+ },
+ {
+  "suite": "mapping.map_bundle",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.13
+ },
+ {
+  "suite": "mapping.map_cache_delta",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.18
+ },
+ {
+  "suite": "mapping.elevation_router",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.31
+ },
+ {
+  "suite": "mapping.multi_map",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.16
+ },
+ {
+  "suite": "mapping.semantic",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.12
+ },
+ {
+  "suite": "mapping.open_data",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.23
+ },
+ {
+  "suite": "mapping.occupancy",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.09
+ },
+ {
+  "suite": "mapping.support_map",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.12
+ },
+ {
+  "suite": "global.route_contract",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.11
+ },
+ {
+  "suite": "global.capability_firewall",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.1
+ },
+ {
+  "suite": "global.support_planner",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.36
+ },
+ {
+  "suite": "global.offline_capability",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.71
+ },
+ {
+  "suite": "global.far",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.13
+ },
+ {
+  "suite": "global.scene_map",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.1
+ },
+ {
+  "suite": "local.native",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.1
+ },
+ {
+  "suite": "local.contracts",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.09
+ },
+ {
+  "suite": "local.execution_known_red",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "original 27 tests: 6 FAIL/3 ERROR; R0 baseline b04bb072 (execution.log)",
+  "dur": 0.07
+ },
+ {
+  "suite": "local.dynamic",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.08
+ },
+ {
+  "suite": "local.pose_mux",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "80 tests: 79 pass + the 7th failure of the registered 234-test R0 baseline (test_mid_step_catchup, E_LOCAL_SUPPORT != track); reproduced at b04bb072",
+  "dur": 0.09
+ },
+ {
+  "suite": "local.trajectory_validation",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.12
+ },
+ {
+  "suite": "terrain.observer",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.26
+ },
+ {
+  "suite": "tracking.monitor",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.1
+ },
+ {
+  "suite": "perception.object_tracker",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.29
+ },
+ {
+  "suite": "navigation.contract",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.1
+ },
+ {
+  "suite": "navigation.bt_policy",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.3
+ },
+ {
+  "suite": "navigation.app",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.11
+ },
+ {
+  "suite": "navigation.bt_assembly",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.15
+ },
+ {
+  "suite": "navigation.bt_swap",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.36
+ },
+ {
+  "suite": "integration.interfaces",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.22
+ },
+ {
+  "suite": "integration.capability",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.1
+ },
+ {
+  "suite": "integration.trajectory_validation",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.09
+ },
+ {
+  "suite": "integration.contracts",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.42
+ },
+ {
+  "suite": "integration.build_entrypoints",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 1.66
+ },
+ {
+  "suite": "integration.target_workspace",
+  "status": "PASS",
+  "rc": 0,
+  "reason": "",
+  "dur": 0.62
+ },
+ {
+  "suite": "integration.framework",
+  "status": "FAIL",
+  "rc": 1,
+  "reason": "rc=1 expected 0",
+  "dur": 0.15
+ },
+ {
+  "suite": "integration.gate_chain",
+  "status": "NOT_RUN",
+  "rc": null,
+  "reason": "needs the ROS sim container (roscore 11312/devel)",
+  "dur": 0.0
+ }
+]
