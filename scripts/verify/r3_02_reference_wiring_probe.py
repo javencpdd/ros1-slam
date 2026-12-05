@@ -28,11 +28,11 @@ ROOT = HERE.parents[1]
 # (参考类型, 生产者源码, 生产者参数, 消费者源码, 消费者参数, 生产 manifest, 消费 manifest)
 WIRING = (
     ('v9.route/1',
-     'ws/src/80_algorithm/v8_algorithm/planner/topic_node.py', 'route_topic',
+     'navigation/algorithms/planning/global/lite3_global_planning/topic_node.py', 'route_topic',
      'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py', 'route_topic',
      'manifest_global3d_topic.json', 'manifest_local_native.json'),
     ('v9.waypoint_stream/1',
-     'ws/src/80_algorithm/v8_algorithm/planner/far_node.py', 'waypoint_stream_topic',
+     'navigation/algorithms/planning/global/lite3_global_planning/far_node.py', 'waypoint_stream_topic',
      'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py', 'waypoint_stream_topic',
      'manifest_global_far.json', 'manifest_local_native.json'),
     ('v9.trajectory/1',

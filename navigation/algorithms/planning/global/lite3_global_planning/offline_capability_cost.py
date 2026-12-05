@@ -15,7 +15,7 @@ try:
     import robots_capability as capability  # noqa: E402
 except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
     for _p in Path(__file__).resolve().parents:
-        _cand = _p / 'navigation'/ 'navigation'/ 'robots'/ 'capability'
+        _cand = _p / 'navigation' / 'robots' / 'capability'
         if _cand.is_dir():
             sys.path.insert(0, str(_cand))
             break

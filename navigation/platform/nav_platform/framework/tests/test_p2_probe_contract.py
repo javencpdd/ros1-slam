@@ -45,7 +45,7 @@ class ProbeContractTest(unittest.TestCase):
         self.assertIn('start_pub.publish', text, '探针没有实际发布起点')
 
     def test_planner_requires_start_before_planning(self):
-        src = (REPO / 'ws/src/80_algorithm/v8_algorithm/planner/topic_node.py').read_text()
+        src = (REPO / 'navigation/algorithms/planning/global/lite3_global_planning/topic_node.py').read_text()
         self.assertIn("state['start'] is None", src)
         self.assertIn('E_PLAN_NOT_READY', src)
 

@@ -2,7 +2,7 @@
 
 > 2026-11-30 CST｜R1-01 落册｜OPN-01 已批准｜R2 必需
 > 上游：[公共契约族总册](README.md)｜设计追溯：[02 §3/§4](../../note/计划书v9.1/02_算法组件库与公共接口架构.md)、[03 §5](../../note/计划书v9.1/03_地图管理与同源异视图架构.md)
-> 现有实物：`v8_algorithm/planner/route_contract.py`（GlobalRoute v1，未接 planner）；本册在其上补身份/版本/流/轨迹语义，不机械复制旧 wire。
+> 现有实物：`lite3_global_planning/route_contract.py`（GlobalRoute v1，未接 planner）；本册在其上补身份/版本/流/轨迹语义，不机械复制旧 wire。
 
 ## 1. 语义分型
 

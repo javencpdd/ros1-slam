@@ -45,7 +45,7 @@ python3 -B navigation/platform/nav_platform/framework/nodes/app_runner.py \
 
 ```bash
 python3 -B navigation/platform/nav_platform/contracts/test_contracts.py
-python3 -B ws/src/80_algorithm/v8_algorithm/planner/tests/test_support_planner.py
+python3 -B navigation/algorithms/planning/global/lite3_global_planning/tests/test_support_planner.py
 python3 -B ws/src/80_algorithm/v8_algorithm/local_planner/tests/test_local_native.py
 python3 -B navigation/platform/nav_platform/framework/tests/test_preflight.py
 ```

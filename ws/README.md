@@ -17,7 +17,7 @@
 | `src/50_task/` | 传统任务状态机与原语 |
 | `src/60_safety/` | M6 速度仲裁、超时、限速与 hold |
 | `src/70_bringup/` | 传统 mode 顶层 launch |
-| `src/80_algorithm/` | v8 算法实现：`v8_algorithm`（representation／planner／local_planner／calibration）与 `v8_grid`（栅格化几何基元）；2026-11-21 自平台层迁出 |
+| `src/80_algorithm/` | v8 算法实现：`v8_algorithm`（representation／local_planner／calibration，全局规划已于 R3-01 迁往 [`navigation/algorithms/planning/global/lite3_global_planning`](../navigation/algorithms/planning/global/lite3_global_planning/)）与 `v8_grid`（栅格化几何基元）；2026-11-21 自平台层迁出 |
 | `src/90_supervisor/` | 心跳监管与 hold，不直接输出速度 |
 | `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `nav_bt` 编排与 `v8_msgs`、`v8_ndt_odom` 接口；算法实现不在本层 |
 | `src/95_simulation/` | **2026-11-14 迁入 `subprojects/simulation`**：见 [subprojects/simulation](../subprojects/simulation/README.md)（独立 `ws/` 工作区） |
@@ -61,7 +61,8 @@
 | `v8_simulation` | [仿真薄入口与依赖](../subprojects/simulation/ws/src/v8_simulation/README.md) |
 | `lite3_description` | [README](../subprojects/simulation/ws/src/lite3_description/README.md) |
 | `nav_platform` | [README](../navigation/platform/nav_platform/README.md) |
-| `v8_algorithm` | [包目录](src/80_algorithm/v8_algorithm/)（representation／planner／local_planner／calibration，无独立 README；各子目录有 README） |
+| `v8_algorithm` | [包目录](src/80_algorithm/v8_algorithm/)（representation／local_planner／calibration 过渡包，无独立 README；各子目录有 README） |
+| `lite3_global_planning` | [README](../navigation/algorithms/planning/global/lite3_global_planning/README.md)（支撑图全局规划与 ROS 入口；R3-01 自 `v8_algorithm/planner` 迁入） |
 | `v8_grid` | [栅格化基元](src/80_algorithm/v8_grid/v8_grid/indexing.py)（包体在 `v8_grid/v8_grid/`，`tests/test_differential.py` 为差异自测） |
 | `nav_bt` | [README](navigation/platform/nav_bt/README.md)（BT 编排、三棵树与 goal gate） |
 | `v8_ndt_odom` | [README](src/90_platform/v8_ndt_odom/README.md) |

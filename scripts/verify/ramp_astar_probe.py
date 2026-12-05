@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'ws/src/80_algorithm/v8_algorithm/planner'))
+sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/lite3_global_planning'))
 sys.path.insert(0, str(ROOT / 'ws/src/80_algorithm/v8_algorithm/representation'))
 import support_planner  # noqa: E402
 import support_map as rep  # noqa: E402

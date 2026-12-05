@@ -16,8 +16,15 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '80_algorithm/v8_algorithm/representation').resolve()))
-sys.path.insert(0, str(HERE.parents[2] / '80_algorithm/v8_grid'))
+try:
+    from repo_paths import find
+    _REPRESENTATION = find('ws/src/80_algorithm/v8_algorithm/representation')
+    _GRID_ROOT = find('ws/src/80_algorithm/v8_grid')
+except ModuleNotFoundError:  # 安装空间：<prefix>/lib/<pkg>，共享包在 <prefix>/lib
+    _REPRESENTATION = HERE.parents[1] / 'lib' / 'v8_algorithm' / 'representation'
+    _GRID_ROOT = HERE.parents[1] / 'lib' / 'v8_grid'
+sys.path.insert(0, str(_REPRESENTATION))
+sys.path.insert(0, str(_GRID_ROOT))
 try:
     import navigation_interfaces.validator as contract  # R1-02 独立契约包
 except ModuleNotFoundError:  # 构建期安装前的源码树回退（仅独立包）

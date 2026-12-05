@@ -116,7 +116,7 @@ def derived_case(scenario_id, variant):
 
 
 def run():
-    sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
+    sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/lite3_global_planning').resolve()))
     import support_planner
     rows = []
     radius, height = .12, .35  # declared experiment geometry, not Lite3 capability

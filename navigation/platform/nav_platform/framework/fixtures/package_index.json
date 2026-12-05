@@ -152,14 +152,12 @@
     "v8_algorithm": {
       "launches": [
         "calibration/flat2d/flat2d_stack_sc09_f64nli25.launch",
-        "calibration/flat2d/flat2d_stack_sc09_f64nli25_teb.launch",
-        "launch/far_stack.launch"
+        "calibration/flat2d/flat2d_stack_sc09_f64nli25_teb.launch"
       ],
       "files": [],
       "executables": [
         "local_planner/cmd3d_mux_node.py",
         "local_planner/kinematic3d_node.py",
-        "planner/topic_node.py",
         "representation/delta_map_node.py",
         "representation/map_cache_node.py",
         "representation/map_delta_relay.py",
@@ -167,9 +165,19 @@
         "representation/semantic_map_node.py",
         "representation/semantic_obstacle_bridge_node.py",
         "representation/semantic_support_bridge_node.py",
-        "run_cmd3d_mux.py",
+        "run_cmd3d_mux.py"
+      ]
+    },
+    "lite3_global_planning": {
+      "launches": [
+        "launch/far_stack.launch"
+      ],
+      "files": [],
+      "executables": [
+        "ros_node.py",
         "run_global_far.py",
         "run_topic_node.py",
+        "topic_node.py",
         "v8_global_planner.py"
       ]
     },

@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """CAP-03/04/05 在线接入防火墙（静态）：离线能力/路线模块不得被在线规划/节点导入。"""
+import sys
 import unittest
 from pathlib import Path
 
-V8 = Path(__file__).resolve().parents[2]
-SRC = V8.parent.parent
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+from repo_paths import find  # noqa: E402
+
 FORBIDDEN = ('offline_capability_cost', 'route_contract',
              'query_capabilities', 'authorize_capabilities')
 
 ONLINE = [
-    V8 / 'local_planner' / 'local_native.py',
-    V8 / 'planner' / 'support_planner.py',
+    find('navigation/algorithms/planning/local/lite3_local_planning/local_native.py'),
+    find('navigation/algorithms/planning/global/lite3_global_planning/support_planner.py'),
 ]
-NODES = SRC / '90_platform' / 'nav_platform' / 'framework' / 'nodes'
+NODES = find('navigation/platform/nav_platform/framework/nodes')
+OFFLINE = find('navigation/algorithms/planning/global/lite3_global_planning/offline_capability_cost.py')
 
 
 class OnlineCapabilityFirewallTest(unittest.TestCase):
@@ -25,7 +29,7 @@ class OnlineCapabilityFirewallTest(unittest.TestCase):
             self.assertEqual(found, [], '%s 出现在线能力接入标记 %s' % (path, found))
 
     def test_offline_module_really_carries_the_query_token(self):
-        text = (V8 / 'planner' / 'offline_capability_cost.py').read_text()
+        text = OFFLINE.read_text()
         self.assertIn('query_capabilities', text)
 
 

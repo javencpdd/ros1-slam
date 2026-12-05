@@ -86,7 +86,7 @@
   </node>
 
   <!-- 5) v8 侧适配器：语义地形、两点/带前视的步态路径、取消写者、3D 到达判据。 -->
-  <node pkg="v8_algorithm" type="run_global_far.py" name="v8_global_far" output="screen">
+  <node pkg="lite3_global_planning" type="run_global_far.py" name="v8_global_far" output="screen">
     <param name="terrain_ground_z" value="$(arg terrain_ground_z)" if="$(eval arg('terrain_ground_z') != 'none')"/>
     <param name="terrain_flatten" value="$(arg terrain_flatten)"/>
     <param name="world_frame" value="$(arg world_frame)"/>

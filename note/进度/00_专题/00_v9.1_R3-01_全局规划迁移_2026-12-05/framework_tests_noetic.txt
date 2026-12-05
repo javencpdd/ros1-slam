@@ -1,0 +1,14 @@
+.........................................../opt/ros1-slam/navigation/platform/nav_platform/framework/tests/test_capability_selection.py:134: ResourceWarning: unclosed file <_io.TextIOWrapper name='/opt/ros1-slam/navigation/platform/nav_bt/src/bt_console.cpp' mode='r' encoding='utf-8'>
+  code = strip_cpp_comments(io.open(BT_SOURCE, encoding='utf-8').read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./opt/ros1-slam/navigation/platform/nav_platform/framework/tests/test_capability_selection.py:139: ResourceWarning: unclosed file <_io.TextIOWrapper name='/opt/ros1-slam/navigation/platform/nav_platform/framework/../src/nav_platform/orchestration/mission.py' mode='r' encoding='utf-8'>
+  code = io.open(MISSION_SOURCE, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........./opt/ros1-slam/navigation/platform/nav_platform/framework/tests/test_capability_selection.py:167: ResourceWarning: unclosed file <_io.TextIOWrapper name='/opt/ros1-slam/navigation/platform/nav_bt/scripts/navigation_executor.py' mode='r' encoding='utf-8'>
+  raw = io.open(EXECUTOR_SOURCE, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.............................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 498 tests in 29.346s
+
+OK

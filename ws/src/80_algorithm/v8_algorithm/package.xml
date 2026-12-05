@@ -2,7 +2,7 @@
 <package format="2">
   <name>v8_algorithm</name>
   <version>0.1.0</version>
-  <description>v8 算法层：地图/高程序列化、支撑图规划与局部规划。平台层通过 manifest/launch 引用本包，不反向导入。</description>
+  <description>v8 算法过渡包：地图/高程序列化表示与 local_planner 暂留件。全局规划已迁 lite3_global_planning；平台层通过 manifest/launch 引用本包，不反向导入。</description>
   <maintainer email="dev@example.com">ros1-slam</maintainer>
   <license>Proprietary</license>
   <buildtool_depend>catkin</buildtool_depend>

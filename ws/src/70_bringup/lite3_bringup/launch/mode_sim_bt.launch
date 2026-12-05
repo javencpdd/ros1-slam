@@ -74,11 +74,11 @@
        far：第三方 FAR overlay，地形与航点由 run_global_far.py 转；参数与话题默认值
             在 far_stack.launch 里，且必须与 manifest_global_far.json 的 port topic 逐字相同。 -->
   <group if="$(eval arg('global_backend') == 'support')">
-    <node pkg="v8_algorithm" type="run_topic_node.py" name="v8_global_planner" output="screen"/>
+    <node pkg="lite3_global_planning" type="run_topic_node.py" name="v8_global_planner" output="screen"/>
   </group>
 
   <group if="$(eval arg('global_backend') == 'far')">
-    <include file="$(find nav_platform)/launch/far_stack.launch">
+    <include file="$(find lite3_global_planning)/launch/far_stack.launch">
       <arg name="cloud_topic" value="/rslidar_points"/>
       <arg name="start_topic" value="/v8/local/pose"/>
       <arg name="goal_topic" value="/v8/global/goal"/>

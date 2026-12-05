@@ -116,7 +116,8 @@ def main(argv=None):
     parser.add_argument('--out', help='结果 JSON 落盘路径')
     parser.add_argument('--log-dir', default='/home/jack/.cache/r302-negative-probe')
     parser.add_argument('--node-script',
-                        default=str(ROOT / 'ws/src/80_algorithm/v8_algorithm/scripts/'
+                        default=str(ROOT / 'navigation/algorithms/planning/local/'
+                                          'lite3_local_planning/scripts/'
                                           'run_local_ros_node.py'),
                         help='本地执行节点入口（容器内须传容器路径；不用 rosrun，'
                              'profiles 下同名拷贝会让 rosrun 要求交互选择）')

@@ -1,4 +1,4 @@
-# planner · 支撑图全局规划与 ROS 接口
+# lite3_global_planning · 支撑图全局规划与 ROS 接口
 
 > 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
 
@@ -40,10 +40,10 @@ min_clearance_m 可筛除低顶格和面内连接段；起终点低顶报 `E_PLA
 从仓根执行：
 
 ```bash
-python3 -B navigation/platform/nav_platform/planner/test_support_planner.py
-python3 -B navigation/platform/nav_platform/planner/test_obstacles.py
-python3 -B navigation/platform/nav_platform/planner/test_ros_node.py
-python3 -B navigation/platform/nav_platform/planner/test_topic_node.py
+python3 -B navigation/algorithms/planning/global/lite3_global_planning/tests/test_support_planner.py
+python3 -B navigation/algorithms/planning/global/lite3_global_planning/tests/test_obstacles.py
+python3 -B navigation/algorithms/planning/global/lite3_global_planning/tests/test_ros_node.py
+python3 -B navigation/algorithms/planning/global/lite3_global_planning/tests/test_topic_node.py
 python3 -B navigation/platform/nav_platform/regression/global_obstacles.py \
   --out /tmp/global-obstacles.json
 ```

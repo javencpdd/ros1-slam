@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))                        # repo 根
 
 TARGETS = {
     'navigation/algorithms/planning/local/lite3_local_planning/ros_node.py': ('REFERENCE_SCHEMAS',),
-    'ws/src/80_algorithm/v8_algorithm/planner/route_contract.py': (
+    'navigation/algorithms/planning/global/lite3_global_planning/route_contract.py': (
         'ROUTE_TYPE_ID', 'WAYPOINT_STREAM_TYPE_ID', 'TRAJECTORY_TYPE_ID'),
     'navigation/platform/nav_platform/src/nav_platform/assembly/composer.py': ('REFERENCE_SCHEMAS',),
 }

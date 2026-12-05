@@ -21,7 +21,7 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'orchestrator').re
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'validator').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/representation').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/lite3_global_planning').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'registry').resolve()))
 import calibration as cal  # noqa: E402

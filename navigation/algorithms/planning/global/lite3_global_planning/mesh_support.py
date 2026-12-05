@@ -13,7 +13,12 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '80_algorithm/v8_algorithm/representation').resolve()))
+try:
+    from repo_paths import find
+    _REPRESENTATION = find('ws/src/80_algorithm/v8_algorithm/representation')
+except ModuleNotFoundError:  # 安装空间：<prefix>/lib/<pkg>，共享包在 <prefix>/lib
+    _REPRESENTATION = HERE.parents[1] / 'lib' / 'v8_algorithm' / 'representation'
+sys.path.insert(0, str(_REPRESENTATION))
 import support_map as representation  # noqa: E402
 
 NS = '{http://www.collada.org/2005/11/COLLADASchema}'

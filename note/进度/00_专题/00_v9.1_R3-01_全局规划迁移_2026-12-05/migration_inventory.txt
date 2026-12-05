@@ -1,0 +1,92 @@
+# R3-01 迁移清单（2026-12-05 生成）
+
+## 重命名/迁移（git status R）
+RM ws/src/80_algorithm/v8_algorithm/planner/README.md -> navigation/algorithms/planning/global/lite3_global_planning/README.md
+ws/src/80_algorithm/v8_algorithm/planner/far_node.py -> navigation/algorithms/planning/global/lite3_global_planning/far_node.py
+RM ws/src/80_algorithm/v8_algorithm/launch/far_stack.launch -> navigation/algorithms/planning/global/lite3_global_planning/launch/far_stack.launch
+RM ws/src/80_algorithm/v8_algorithm/planner/mesh_support.py -> navigation/algorithms/planning/global/lite3_global_planning/mesh_support.py
+RM ws/src/80_algorithm/v8_algorithm/planner/offline_capability_cost.py -> navigation/algorithms/planning/global/lite3_global_planning/offline_capability_cost.py
+ws/src/80_algorithm/v8_algorithm/planner/ros_node.py -> navigation/algorithms/planning/global/lite3_global_planning/ros_node.py
+ws/src/80_algorithm/v8_algorithm/planner/route_contract.py -> navigation/algorithms/planning/global/lite3_global_planning/route_contract.py
+ws/src/80_algorithm/v8_algorithm/planner/scene_map.py -> navigation/algorithms/planning/global/lite3_global_planning/scene_map.py
+RM ws/src/80_algorithm/v8_algorithm/scripts/run_global_far.py -> navigation/algorithms/planning/global/lite3_global_planning/scripts/run_global_far.py
+RM ws/src/80_algorithm/v8_algorithm/scripts/run_topic_node.py -> navigation/algorithms/planning/global/lite3_global_planning/scripts/run_topic_node.py
+RM ws/src/80_algorithm/v8_algorithm/planner/support_planner.py -> navigation/algorithms/planning/global/lite3_global_planning/support_planner.py
+ws/src/80_algorithm/v8_algorithm/planner/tests/__init__.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/__init__.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/a4_cancel_smoke.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/a4_cancel_smoke.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/a4_runtime_smoke.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/a4_runtime_smoke.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/global3d_topic_smoke.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/global3d_topic_smoke.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/test_capability_online_firewall.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_capability_online_firewall.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/test_far_node.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_far_node.py
+ws/src/80_algorithm/v8_algorithm/planner/tests/test_far_task_identity.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_far_task_identity.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/test_mesh_support.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_mesh_support.py
+ws/src/80_algorithm/v8_algorithm/planner/tests/test_native_references.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_native_references.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/test_obstacles.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_obstacles.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/test_offline_capability_cost.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_offline_capability_cost.py
+ws/src/80_algorithm/v8_algorithm/planner/tests/test_ros_node.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_ros_node.py
+ws/src/80_algorithm/v8_algorithm/planner/tests/test_route_contract.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_route_contract.py
+ws/src/80_algorithm/v8_algorithm/planner/tests/test_scene_map.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_scene_map.py
+ws/src/80_algorithm/v8_algorithm/planner/tests/test_support_map_v3.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_support_map_v3.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/test_support_planner.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_support_planner.py
+ws/src/80_algorithm/v8_algorithm/planner/tests/test_support_planner_grid.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_support_planner_grid.py
+RM ws/src/80_algorithm/v8_algorithm/planner/tests/test_topic_node.py -> navigation/algorithms/planning/global/lite3_global_planning/tests/test_topic_node.py
+ws/src/80_algorithm/v8_algorithm/planner/topic_node.py -> navigation/algorithms/planning/global/lite3_global_planning/topic_node.py
+
+## 修改（路径引用同步）
+M docs/contracts/planning_contracts.md
+M navigation/algorithms/planning/local/lite3_local_planning/route_execution.py
+M navigation/interfaces/tests/test_reference_contracts.py
+M navigation/interfaces/tests/test_reference_type_ids.py
+M navigation/platform/nav_bt/README.md
+M navigation/platform/nav_platform/README.md
+M navigation/platform/nav_platform/delivery/delivery.py
+M navigation/platform/nav_platform/framework/fixtures/manifests/manifest_global3d_topic.json
+M navigation/platform/nav_platform/framework/fixtures/manifests/manifest_global_far.json
+M navigation/platform/nav_platform/framework/fixtures/package_index.json
+M navigation/platform/nav_platform/framework/tests/test_navigation_app.py
+M navigation/platform/nav_platform/framework/tests/test_node_entrypoints.py
+M navigation/platform/nav_platform/framework/tests/test_p2_probe_contract.py
+M navigation/platform/nav_platform/framework/tests/test_preflight.py
+M navigation/platform/nav_platform/probe_mode3/README.md
+M navigation/platform/nav_platform/regression/a3_runtime.py
+M navigation/platform/nav_platform/regression/a3d_algorithm_matrix.py
+M navigation/platform/nav_platform/regression/a45_3d_test.py
+M navigation/platform/nav_platform/regression/a4_runtime.py
+M navigation/platform/nav_platform/regression/a5_cross_layer_runtime.py
+M navigation/platform/nav_platform/regression/a5_v8x1_runtime.py
+M navigation/platform/nav_platform/regression/a5_v8x1_stop_smoke.py
+M navigation/platform/nav_platform/regression/a7_exec_runtime.py
+M navigation/platform/nav_platform/regression/a7_runtime_matrix.py
+M navigation/platform/nav_platform/regression/a7_tracking_runtime.py
+M navigation/platform/nav_platform/regression/global_obstacles.py
+M navigation/platform/nav_platform/regression/nist_stairs_runtime.py
+M navigation/platform/nav_platform/regression/regression.py
+M navigation/platform/nav_platform/regression/test_a3d_algorithm_matrix.py
+M navigation/platform/nav_platform/regression/test_a4_runtime.py
+M navigation/platform/nav_platform/regression/test_a5_v8x1_stop_smoke.py
+M navigation/platform/nav_platform/regression_scenes.py
+M navigation/platform/nav_platform/scenarios/scenarios.py
+M navigation/platform/nav_platform/scenarios/test_scenarios.py
+M navigation/platform/nav_platform/validator/test_enforcement.py
+M navigation/platform/nav_platform/validator/test_tracking.py
+M navigation/platform/nav_platform/validator/test_trajectory_checker.py
+M scripts/verify/pyst_face.txt
+M scripts/verify/r3_02_reference_negative_probe.py
+M scripts/verify/r3_02_reference_wiring_probe.py
+M scripts/verify/r3_02_route_v1_wire_probe.py
+M scripts/verify/r3_ramp_band_route.py
+M scripts/verify/r3_support_routes.py
+M scripts/verify/ramp_astar_probe.py
+M tooling/build/profiles.json
+M ws/src/70_bringup/lite3_bringup/launch/mode_sim_bt.launch
+M ws/src/70_bringup/lite3_bringup/launch/sim_nav_slope.launch
+M ws/src/80_algorithm/v8_algorithm/CMakeLists.txt
+M ws/src/80_algorithm/v8_algorithm/calibration/test_calibration.py
+M ws/src/80_algorithm/v8_algorithm/package.xml
+M ws/src/navigation/verification/verification/catalog.py
+
+## 新增
+navigation/algorithms/planning/global/lite3_global_planning/CMakeLists.txt
+navigation/algorithms/planning/global/lite3_global_planning/package.xml
+navigation/algorithms/planning/global/lite3_global_planning/repo_paths.py
+note/进度/00_专题/00_v9.1_R3-01_全局规划迁移_2026-12-05/

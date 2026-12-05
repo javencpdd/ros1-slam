@@ -14,7 +14,8 @@ import time
 import xmlrpc.client
 
 ROOT = Path(__file__).resolve().parents[2]
-ALGORITHM = ROOT / 'ws/src/80_algorithm/v8_algorithm'
+GLOBAL = ROOT / 'navigation/algorithms/planning/global/lite3_global_planning'
+LOCAL = ROOT / 'navigation/algorithms/planning/local/lite3_local_planning'
 BT = ROOT / 'navigation/platform/nav_bt'
 PREFIX = '/r302_route_v1'
 MAP = ROOT / 'data/maps/generated/nist_mapped_v1.json'
@@ -62,7 +63,7 @@ def main():
 
     master = 'http://127.0.0.1:%d' % args.port
     os.environ.update(ROS_MASTER_URI=master, ROS_HOSTNAME='127.0.0.1', ROS_IP='127.0.0.1')
-    scripts = ALGORITHM / 'scripts'
+    scripts = GLOBAL / 'scripts'
     processes = []
     with tempfile.TemporaryDirectory(prefix='route-v1-wire-') as temporary:
         out = Path(temporary)
@@ -96,7 +97,7 @@ def main():
                              '_path_topic:=' + plan_topic, '_status_topic:=' + plan_status_topic,
                              '_route_topic:=' + route_topic, '_require_route_binding:=true',
                              '_min_clearance_m:=0.05'))
-            spawn('local', (sys.executable, '-B', scripts / 'run_local_ros_node.py',
+            spawn('local', (sys.executable, '-B', LOCAL / 'scripts' / 'run_local_ros_node.py',
                            '_map_topic:=' + map_topic, '_pose_topic:=' + pose_topic,
                            '_obstacles_topic:=' + obs_topic, '_localization_topic:=' + loc_topic,
                            '_route_topic:=' + route_topic, '_route_execution:=true',

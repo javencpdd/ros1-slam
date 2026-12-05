@@ -195,7 +195,7 @@ class PreflightTests(unittest.TestCase):
         root = ET.fromstring(render.render_launch(graph, catalog, report))
         node = root.find('node')
         self.assertEqual((node.get('pkg'), node.get('type')),
-                         ('v8_algorithm', 'run_topic_node.py'))
+                         ('lite3_global_planning', 'run_topic_node.py'))
 
     def test_real_3d_chain_wires_cache_merge_and_planners(self):
         catalog = config.load_components(MANIFESTS)

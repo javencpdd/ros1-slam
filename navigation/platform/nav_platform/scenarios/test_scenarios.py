@@ -7,7 +7,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/planner').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/lite3_global_planning').resolve()))
 import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402
 _PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 测试直跑时定位正式包

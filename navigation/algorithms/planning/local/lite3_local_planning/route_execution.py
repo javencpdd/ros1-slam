@@ -6,13 +6,13 @@ import sys
 import local_native as native
 from ros_node_signals import freshness
 
-# route_contract 仍留在 v8_algorithm/planner（R3-01 全局规划切片再迁）。
+# route_contract 已随 R3-01 迁至 lite3_global_planning，本文件只经 repo_paths 定位。
 try:
     import route_contract
 except ModuleNotFoundError:  # 源码树直跑：按标记找仓根，不数层数
     try:
         from repo_paths import find
-        sys.path.insert(0, str(find('ws/src/80_algorithm/v8_algorithm/planner')))
+        sys.path.insert(0, str(find('navigation/algorithms/planning/global/lite3_global_planning')))
     except ModuleNotFoundError:
         pass
     import route_contract

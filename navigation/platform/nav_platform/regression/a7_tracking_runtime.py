@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 for sub in ('scenarios', 'validator'):
     sys.path.insert(0, str(ROOT / sub))
-sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/planner'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/planning/global/lite3_global_planning'))
 import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402
 

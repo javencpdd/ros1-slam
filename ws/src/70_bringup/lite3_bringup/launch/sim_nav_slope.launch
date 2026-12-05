@@ -66,7 +66,7 @@
   </node>
 
   <!-- 6) 全局规划器：默认订阅 /v8/global/goal（demo 链 BT 直发口）＋ start ＋ map。 -->
-  <node pkg="v8_algorithm" type="run_topic_node.py" name="v8_global_planner" output="screen"/>
+  <node pkg="lite3_global_planning" type="run_topic_node.py" name="v8_global_planner" output="screen"/>
 
   <!-- 7) 全局路径 -> 局部目标。 -->
   <node pkg="lite3_local_planning" type="v8_path_goal.py" name="v8_path_goal" output="screen">
