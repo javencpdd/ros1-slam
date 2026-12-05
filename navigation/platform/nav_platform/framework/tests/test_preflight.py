@@ -149,9 +149,9 @@ class PreflightTests(unittest.TestCase):
         self.assertIn('map_topic', report['configs']['local']['keys'])
         root = ET.fromstring(render.render_launch(graph, catalog, report))
         types = sorted(node.get('type') for node in root.findall('node'))
-        self.assertEqual(types, ['representation/semantic_map_node.py',
-                                 'representation/semantic_support_bridge_node.py',
-                                 'run_local_ros_node.py'])
+        self.assertEqual(types, ['run_local_ros_node.py',
+                                 'semantic_map_node.py',
+                                 'semantic_support_bridge_node.py'])
 
     def test_semantic_obstacle_graph_binds_both_consumers(self):
         catalog = config.load_components(MANIFESTS)
@@ -162,7 +162,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(report['bindings']['support']['semantic_map']['from'], 'semantic.map')
         root = ET.fromstring(render.render_launch(graph, catalog, report))
         types = sorted(node.get('type') for node in root.findall('node'))
-        self.assertIn('representation/semantic_obstacle_bridge_node.py', types)
+        self.assertIn('semantic_obstacle_bridge_node.py', types)
 
     def test_pose_mux_graph_is_registrable(self):
         catalog = config.load_components(MANIFESTS)

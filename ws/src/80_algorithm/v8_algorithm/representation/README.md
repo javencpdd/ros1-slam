@@ -1,6 +1,6 @@
 # representation · 支撑图、证据、版本与增量
 
-> 最新更新时间：2026-11-30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-05 CST。语义资产已按 R3-03D 迁出本目录；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
 
 本目录提供支撑图数据结构和建图后处理，以及地图服务、ROS 适配和语义桥。核心算法与 ROS 节点已分文件实现，不能把整个目录仍描述为“运行时尚未接入”。
 
@@ -13,7 +13,7 @@
 | [map_service.py](map_service.py) | MapService 版本/内容身份、证据、查询、原子增量、快照；MapStore 多图文件与锁 |
 | [map_cache.py](map_cache.py) | 按 surface_id 聚合操作、生成/合并 map_delta；ack 推进 base |
 | [map_bundle.py](map_bundle.py) / [map_router.py](map_router.py) | 带校验的地图交付包与多图路由 |
-| [semantic_map.py](semantic_map.py) | semantic_map/v1、语义 catalog；support/obstacle bridge 转入相应规划输入 |
+| [semantic_map.py](../../../../../navigation/algorithms/perception/semantic/README.md) | 已由 R3-03D 迁入 `navigation/algorithms/perception/semantic/`；support/obstacle bridge 同迁 |
 | [occupancy_adapter.py](occupancy_adapter.py) / [open_data_import.py](open_data_import.py) | PGM/占据栅格适配与公开地图、world、数据集导入/来源校验 |
 
 支撑面表示可接触几何；free 必须来自正向观测，缺证为 unknown。开顶净空查询可为 None，不能冒充测得无穷净空。相邻面不会仅因距离近自动连边，必须显式确认 edges。
@@ -33,7 +33,7 @@ MapService 以内容 digest、map_id/version 防止回退和无变化升版；pr
 - [map_node.py](map_node.py)：Trigger 查询；参数 `~map_json`、可选 `~evidence_json`、`~query_points`。每次重新读取并返回 map_id/version/digest 与各点全部层、支撑、净空和观测状态。evidence 格式为 `[{"xyz":[0.25,0.25,0],"state":"free"}]`，未列点为 unknown。
 - [delta_map_node.py](delta_map_node.py)：订阅 JSON `map_delta/v1`，发布版本化 `/v8_support_map`、`/v8_map_status`，`~query` 返回快照；`~state_path` 用于重启恢复。
 - [map_cache_node.py](map_cache_node.py)、[map_merge_node.py](map_merge_node.py) 与 [map_delta_relay.py](map_delta_relay.py)：typed v8_msgs 的 cache/merge/relay。需先构建 v8_msgs，不能把旧 graph_3d_cache 测试替身当成真实 typed 服务。
-- multi_map、semantic_map、semantic_support_bridge、semantic_obstacle_bridge 节点提供相应适配，组件清单和连线见 [framework](../../../../../navigation/platform/nav_platform/framework/README.md)。
+- multi_map 节点提供相应适配；semantic provider 与 support/obstacle bridge 三节点已随 R3-03D 迁入 `navigation_semantic`（`navigation/algorithms/perception/semantic/`），组件清单和连线见 [framework](../../../../../navigation/platform/nav_platform/framework/README.md)。
 
 ## 建图与定向测试
 
@@ -47,7 +47,7 @@ python3 -B navigation/platform/nav_platform/representation/test_elevation.py
 python3 -B navigation/platform/nav_platform/representation/test_map_service.py
 python3 -B navigation/platform/nav_platform/representation/test_map_delta.py
 python3 -B navigation/platform/nav_platform/representation/test_map_cache.py
-python3 -B navigation/platform/nav_platform/representation/test_semantic_map.py
+python3 -B navigation/algorithms/perception/semantic/tests/test_semantic_map.py
 ```
 
 真实 ROS smoke 脚本会创建节点，按[作业单](../../../../../note/计划书v9.1/25_v9.1执行与迁移规则.md)执行。本文没有重跑历史 survey，不新增 A3 或真机验收结论。

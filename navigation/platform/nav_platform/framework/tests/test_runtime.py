@@ -200,8 +200,8 @@ class RuntimeTests(unittest.TestCase):
         sem = plan['instances'][0]
         command, marker = runtime.default_command(
             sem, catalog['components'][sem['component']])
-        self.assertEqual(command, ['rosrun', 'v8_algorithm',
-                                   'representation/semantic_map_node.py',
+        self.assertEqual(command, ['rosrun', 'navigation_semantic',
+                                   'semantic_map_node.py',
                                    '_keep_alive_s:=30',
                                    '_semantic_files:=framework/fixtures/maps/sem_a.json'])
         self.assertIsNone(marker)

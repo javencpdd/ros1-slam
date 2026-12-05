@@ -29,6 +29,15 @@
         "run_map_file.py"
       ]
     },
+    "navigation_semantic": {
+      "launches": [],
+      "files": [],
+      "executables": [
+        "semantic_map_node.py",
+        "semantic_obstacle_bridge_node.py",
+        "semantic_support_bridge_node.py"
+      ]
+    },
     "map_server": {
       "launches": [],
       "files": [],
@@ -162,9 +171,6 @@
         "representation/map_cache_node.py",
         "representation/map_delta_relay.py",
         "representation/map_merge_node.py",
-        "representation/semantic_map_node.py",
-        "representation/semantic_obstacle_bridge_node.py",
-        "representation/semantic_support_bridge_node.py",
         "run_cmd3d_mux.py"
       ]
     },

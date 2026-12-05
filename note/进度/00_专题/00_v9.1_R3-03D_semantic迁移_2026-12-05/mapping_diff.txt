@@ -1,0 +1,5 @@
+BASELINE counts: {'FAIL': 1, 'INVALID': 0, 'NOT_RUN': 0, 'PASS': 8, 'actual': 9, 'expected': 9} verdict: FAIL
+AFTER    counts: {'FAIL': 1, 'INVALID': 0, 'NOT_RUN': 0, 'PASS': 8, 'actual': 9, 'expected': 9} verdict: FAIL
+BASELINE records: [('mapping.map_service', 'PASS', 0), ('mapping.map_bundle', 'FAIL', 1), ('mapping.map_cache_delta', 'PASS', 0), ('mapping.elevation_router', 'PASS', 0), ('mapping.multi_map', 'PASS', 0), ('mapping.semantic', 'PASS', 0), ('mapping.open_data', 'PASS', 0), ('mapping.occupancy', 'PASS', 0), ('mapping.support_map', 'PASS', 0)]
+AFTER    records: [('mapping.map_service', 'PASS', 0), ('mapping.map_bundle', 'FAIL', 1), ('mapping.map_cache_delta', 'PASS', 0), ('mapping.elevation_router', 'PASS', 0), ('mapping.multi_map', 'PASS', 0), ('mapping.semantic', 'PASS', 0), ('mapping.open_data', 'PASS', 0), ('mapping.occupancy', 'PASS', 0), ('mapping.support_map', 'PASS', 0)]
+DIFF: NONE

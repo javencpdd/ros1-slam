@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "navigation-semantic"
+version = "0.1.0"
+description = "Semantic map (semantic_map/v1) validation and support/obstacle bridges for navigation"
+requires-python = ">=3.8"
+dependencies = []
+
+[tool.setuptools]
+packages = []
+py-modules = ["semantic_map", "semantic_obstacle_bridge", "semantic_support_bridge"]

@@ -52,7 +52,7 @@ SUITES: Tuple[Suite, ...] = (
           _PY + ('test_multi_map_node',),
           ('navigation/interfaces',)),
     Suite('mapping.semantic', 'mapping',
-          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          'navigation/algorithms/perception/semantic/tests',
           _PY + ('test_semantic_map', 'test_semantic_obstacle_bridge',
                  'test_semantic_support_bridge'),
           ('navigation/interfaces',)),

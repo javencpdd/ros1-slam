@@ -1,0 +1,26 @@
+# 首轮代际构建（682f68c4…）：FIND_NODE [] 诊断与修复
+
+## 现象
+- BUILD_SH_RC=0、VERIFY_RC=0、IMPORT_CHAIN_RC=0，语义模块可从
+  install/lib/python3/dist-packages 独立导入；
+- 但 roslib.packages.find_node('navigation_semantic','semantic_map_node.py') 返回 []；
+- install/lib/navigation_semantic/ 内三个入口脚本为 -rw-r--r--（无执行位）。
+
+## 根因
+- Noetic roslib.packages.find_node → find_resource(filter_fn=_executable_filter)；
+  _executable_filter 要求 stat.S_IRUSR|stat.S_IXUSR，安装副本缺执行位即被过滤。
+- install(DIRECTORY .) 以缺省 0644 复制文件，且与 catkin_install_python 的
+  0755 副本目标同路径；由于 install 规则顺序在后，DIRECTORY 副本覆盖了执行位。
+  （对照：lite3_global_planning 的 topic_node.py / ros_node.py 同样被覆盖为 0644，
+  但其被框架引用的入口 run_topic_node.py 来自 scripts/ 子目录安装或 RENAME 副本，未受影响。）
+
+## 修复
+- 在 install(DIRECTORY .) 中排除三个入口脚本：
+  semantic_map_node.py / semantic_obstacle_bridge_node.py / semantic_support_bridge_node.py，
+  保留 catkin_install_python 的 0755 安装副本。
+
+## 复检项（重建后）
+- FIND_NODE 返回 install/lib/navigation_semantic/semantic_map_node.py；
+- EXEC_OK ×3；源码/install lib/dist-packages 三方 sha256 一致；
+- identity.json generation（build_key / package_sources_sha256 / environment_sha256）
+  与 install.ready.json 三哈希入档。

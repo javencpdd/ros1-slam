@@ -123,7 +123,8 @@
         "mockamap",
         "local_sensing_node",
         "v8_simulation",
-        "elevation_mapping"
+        "elevation_mapping",
+        "navigation_semantic"
       ]
     }
   },
@@ -137,6 +138,7 @@
     "local_motion": "navigation/algorithms/common/local_motion",
     "nav_maps": "navigation/maps/nav_maps",
     "elevation": "navigation/algorithms/perception",
+    "semantic_map": "navigation/algorithms/perception/semantic",
     "map_service": "navigation/maps/navigation_maps_service"
   }
 }

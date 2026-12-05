@@ -1,0 +1,19 @@
+test_all_geometry_kinds_validate (test_semantic_map.SemanticMapTests) ... ok
+test_box_bounds_and_non_finite_points (test_semantic_map.SemanticMapTests) ... ok
+test_duplicate_feature_ids_and_bad_features (test_semantic_map.SemanticMapTests) ... ok
+test_load_and_catalog (test_semantic_map.SemanticMapTests) ... ok
+test_schema_version_and_map_id_are_checked (test_semantic_map.SemanticMapTests) ... ok
+test_bad_geometry_vector_and_time_are_rejected (test_semantic_obstacle_bridge.SemanticObstacleTests) ... ok
+test_box_obstacle_is_converted (test_semantic_obstacle_bridge.SemanticObstacleTests) ... ok
+test_support_only_map_yields_no_obstacles (test_semantic_obstacle_bridge.SemanticObstacleTests) ... ok
+test_velocity_and_window_are_passed (test_semantic_obstacle_bridge.SemanticObstacleTests) ... ok
+test_bad_geometry_id_and_resolution_are_rejected (test_semantic_support_bridge.SemanticBridgeTests) ... ok
+test_boxes_become_contract_checked_surfaces (test_semantic_support_bridge.SemanticBridgeTests) ... ok
+test_disconnected_surfaces_are_refused_by_contract (test_semantic_support_bridge.SemanticBridgeTests) ... ok
+test_non_support_features_are_ignored (test_semantic_support_bridge.SemanticBridgeTests) ... ok
+test_version_and_resolution_follow_input (test_semantic_support_bridge.SemanticBridgeTests) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.009s
+
+OK

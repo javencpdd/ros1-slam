@@ -7,6 +7,7 @@ from pathlib import Path
 
 # 2026-11-18（M7）：测试已移入 tests/ 子目录，HERE 指回包目录以保持
 # 原有全部派生表达式（str(HERE)/HERE.parent/HERE/"x.py"）语义不变。
+# R3-03D：随语义组件迁至 navigation/algorithms/perception/semantic。
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 import semantic_map as smap  # noqa: E402

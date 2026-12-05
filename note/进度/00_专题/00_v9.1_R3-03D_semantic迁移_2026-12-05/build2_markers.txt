@@ -1,0 +1,31 @@
+#### Running command: "make cmake_check_build_system" in "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/646f42b8fe9583d8d065c7febeb8ec3fc50ba74c0fb00adbed24f3d346628b93/build"
+####
+####
+#### Running command: "make install -j4" in "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/646f42b8fe9583d8d065c7febeb8ec3fc50ba74c0fb00adbed24f3d346628b93/build"
+####
+BUILD_SH_RC=0
+PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/646f42b8fe9583d8d065c7febeb8ec3fc50ba74c0fb00adbed24f3d346628b93/
+VERIFY_RC=0
+SEMANTIC_MODULES_OK /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/646f42b8fe9583d8d065c7febeb8ec3fc50ba74c0fb00adbed24f3d346628b93/install/lib/python3/dist-packages/semantic_map.py
+IMPORT_CHAIN_RC=0
+FIND_NODE ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/646f42b8fe9583d8d065c7febeb8ec3fc50ba74c0fb00adbed24f3d346628b93/install/lib/navigation_semantic/semantic_map_node.py']
+FINDNODE_RC=0
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/646f42b8fe9583d8d065c7febeb8ec3fc50ba74c0fb00adbed24f3d346628b93/install/share/navigation_semantic
+ROSPACK_RC=0
+total 28
+-rw-r--r-- 1 root root 4796 Nov 21 07:51 semantic_map.py
+-rwxr-xr-x 1 root root 2503 Dec  5 06:01 semantic_map_node.py
+-rw-r--r-- 1 root root 2376 Nov 21 07:51 semantic_obstacle_bridge.py
+-rwxr-xr-x 1 root root 2144 Dec  5 06:01 semantic_obstacle_bridge_node.py
+-rw-r--r-- 1 root root 4015 Dec  5 05:44 semantic_support_bridge.py
+-rwxr-xr-x 1 root root 2304 Dec  5 06:01 semantic_support_bridge_node.py
+SHA semantic_map.py src=a3d485d5cd4f772b2cb211783705ef31f0385bcddd053f097923dc9717e4c618 lib=a3d485d5cd4f772b2cb211783705ef31f0385bcddd053f097923dc9717e4c618 dist=a3d485d5cd4f772b2cb211783705ef31f0385bcddd053f097923dc9717e4c618
+SHA semantic_obstacle_bridge.py src=7cf633d17cc3420018602810d68e73e78761c8d40d6c63c86a6c5e68287b59df lib=7cf633d17cc3420018602810d68e73e78761c8d40d6c63c86a6c5e68287b59df dist=7cf633d17cc3420018602810d68e73e78761c8d40d6c63c86a6c5e68287b59df
+SHA semantic_support_bridge.py src=918d07a26a489911c8c28f594d2550e2c87924e147f1ccd31968333842f7af97 lib=918d07a26a489911c8c28f594d2550e2c87924e147f1ccd31968333842f7af97 dist=918d07a26a489911c8c28f594d2550e2c87924e147f1ccd31968333842f7af97
+SHA semantic_support_bridge_node.py src=0d4e0e2f7a539ea4028e7e98d085cd750c8402f79bb99037d34aeefb7b5da992 lib=0d4e0e2f7a539ea4028e7e98d085cd750c8402f79bb99037d34aeefb7b5da992 dist=
+EXEC_OK semantic_map_node.py
+EXEC_OK semantic_obstacle_bridge_node.py
+EXEC_OK semantic_support_bridge_node.py
+READY {"identity_sha256": "35829c429d41074f564032efeed88e117a1ee5331683128275e4bed2b0e5e1bc", "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/646f42b8fe9583d8d065c7febeb8ec3fc50ba74c0fb00adbed24f3d346628b93/install", "python_inventory_sha256": "1fb33f8e700a42de1214065b7da37e682e9f99971704d96d81e89eeca9c3c6c2", "setup_sha256": "42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9"}
+IDENT {"build_key": "646f42b8fe9583d8d065c7febeb8ec3fc50ba74c0fb00adbed24f3d346628b93", "environment_sha256": "3ea6015f45e4d526053bc7e83f118e12f33eddd3e42edba1a5f476a080393a86", "package_sources_sha256": "f7fa6ff542ae46ebe68d4262d9612401845780e4eae41ab8f12a06285e05a189", "profiles_sha256": "39947f0a6552078218ce5b524f8c877acedca4032dd25935e752eebee7d01212"}
+R303D_BUILD2_DONE

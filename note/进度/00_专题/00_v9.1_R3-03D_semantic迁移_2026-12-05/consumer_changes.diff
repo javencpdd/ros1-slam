@@ -1,0 +1,218 @@
+diff --git a/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_bridge.json b/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_bridge.json
+index 3a7c50b5..b4100a51 100644
+--- a/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_bridge.json
++++ b/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_bridge.json
+@@ -19,8 +19,8 @@
+  },
+  "launch": {
+   "kind": "node",
+-  "package": "v8_algorithm",
+-  "type": "representation/semantic_support_bridge_node.py"
++  "package": "navigation_semantic",
++  "type": "semantic_support_bridge_node.py"
+  },
+  "ports": {
+   "inputs": [
+diff --git a/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_obstacles.json b/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_obstacles.json
+index b96bfeed..7b678000 100644
+--- a/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_obstacles.json
++++ b/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_obstacles.json
+@@ -19,8 +19,8 @@
+  },
+  "launch": {
+   "kind": "node",
+-  "package": "v8_algorithm",
+-  "type": "representation/semantic_obstacle_bridge_node.py"
++  "package": "navigation_semantic",
++  "type": "semantic_obstacle_bridge_node.py"
+  },
+  "ports": {
+   "inputs": [
+diff --git a/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_provider.json b/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_provider.json
+index 7a6d13ec..4644f84a 100644
+--- a/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_provider.json
++++ b/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_provider.json
+@@ -19,8 +19,8 @@
+  },
+  "launch": {
+   "kind": "node",
+-  "package": "v8_algorithm",
+-  "type": "representation/semantic_map_node.py"
++  "package": "navigation_semantic",
++  "type": "semantic_map_node.py"
+  },
+  "ports": {
+   "inputs": [],
+diff --git a/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_provider_support.json b/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_provider_support.json
+index 130d6cef..433460ef 100644
+--- a/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_provider_support.json
++++ b/navigation/platform/nav_platform/framework/fixtures/manifests/manifest_semantic_provider_support.json
+@@ -19,8 +19,8 @@
+  },
+  "launch": {
+   "kind": "node",
+-  "package": "v8_algorithm",
+-  "type": "representation/semantic_map_node.py"
++  "package": "navigation_semantic",
++  "type": "semantic_map_node.py"
+  },
+  "ports": {
+   "inputs": [],
+diff --git a/navigation/platform/nav_platform/framework/fixtures/package_index.json b/navigation/platform/nav_platform/framework/fixtures/package_index.json
+index cff23b9e..508fa5ba 100644
+--- a/navigation/platform/nav_platform/framework/fixtures/package_index.json
++++ b/navigation/platform/nav_platform/framework/fixtures/package_index.json
+@@ -29,6 +29,15 @@
+         "run_map_file.py"
+       ]
+     },
++    "navigation_semantic": {
++      "launches": [],
++      "files": [],
++      "executables": [
++        "semantic_map_node.py",
++        "semantic_obstacle_bridge_node.py",
++        "semantic_support_bridge_node.py"
++      ]
++    },
+     "map_server": {
+       "launches": [],
+       "files": [],
+@@ -162,9 +171,6 @@
+         "representation/map_cache_node.py",
+         "representation/map_delta_relay.py",
+         "representation/map_merge_node.py",
+-        "representation/semantic_map_node.py",
+-        "representation/semantic_obstacle_bridge_node.py",
+-        "representation/semantic_support_bridge_node.py",
+         "run_cmd3d_mux.py"
+       ]
+     },
+diff --git a/navigation/platform/nav_platform/framework/tests/test_framework.py b/navigation/platform/nav_platform/framework/tests/test_framework.py
+index dc9858d4..efda337b 100644
+--- a/navigation/platform/nav_platform/framework/tests/test_framework.py
++++ b/navigation/platform/nav_platform/framework/tests/test_framework.py
+@@ -371,7 +371,7 @@ class FrameworkTests(unittest.TestCase):
+         root = ET.fromstring(render.render_launch(value, catalog, report))
+         node = root.find('node')
+         self.assertEqual((node.get('pkg'), node.get('type')),
+-                         ('v8_algorithm', 'representation/semantic_map_node.py'))
++                         ('navigation_semantic', 'semantic_map_node.py'))
+ 
+     def test_plugin_launch_spec_and_render(self):
+         catalog, value = load_pair(GPLUGIN)
+diff --git a/navigation/platform/nav_platform/framework/tests/test_preflight.py b/navigation/platform/nav_platform/framework/tests/test_preflight.py
+index 8c021301..79763662 100644
+--- a/navigation/platform/nav_platform/framework/tests/test_preflight.py
++++ b/navigation/platform/nav_platform/framework/tests/test_preflight.py
+@@ -149,9 +149,9 @@ class PreflightTests(unittest.TestCase):
+         self.assertIn('map_topic', report['configs']['local']['keys'])
+         root = ET.fromstring(render.render_launch(graph, catalog, report))
+         types = sorted(node.get('type') for node in root.findall('node'))
+-        self.assertEqual(types, ['representation/semantic_map_node.py',
+-                                 'representation/semantic_support_bridge_node.py',
+-                                 'run_local_ros_node.py'])
++        self.assertEqual(types, ['run_local_ros_node.py',
++                                 'semantic_map_node.py',
++                                 'semantic_support_bridge_node.py'])
+ 
+     def test_semantic_obstacle_graph_binds_both_consumers(self):
+         catalog = config.load_components(MANIFESTS)
+@@ -162,7 +162,7 @@ class PreflightTests(unittest.TestCase):
+         self.assertEqual(report['bindings']['support']['semantic_map']['from'], 'semantic.map')
+         root = ET.fromstring(render.render_launch(graph, catalog, report))
+         types = sorted(node.get('type') for node in root.findall('node'))
+-        self.assertIn('representation/semantic_obstacle_bridge_node.py', types)
++        self.assertIn('semantic_obstacle_bridge_node.py', types)
+ 
+     def test_pose_mux_graph_is_registrable(self):
+         catalog = config.load_components(MANIFESTS)
+diff --git a/navigation/platform/nav_platform/framework/tests/test_runtime.py b/navigation/platform/nav_platform/framework/tests/test_runtime.py
+index 89c62a98..a4a7def7 100644
+--- a/navigation/platform/nav_platform/framework/tests/test_runtime.py
++++ b/navigation/platform/nav_platform/framework/tests/test_runtime.py
+@@ -200,8 +200,8 @@ class RuntimeTests(unittest.TestCase):
+         sem = plan['instances'][0]
+         command, marker = runtime.default_command(
+             sem, catalog['components'][sem['component']])
+-        self.assertEqual(command, ['rosrun', 'v8_algorithm',
+-                                   'representation/semantic_map_node.py',
++        self.assertEqual(command, ['rosrun', 'navigation_semantic',
++                                   'semantic_map_node.py',
+                                    '_keep_alive_s:=30',
+                                    '_semantic_files:=framework/fixtures/maps/sem_a.json'])
+         self.assertIsNone(marker)
+diff --git a/tooling/build/profiles.json b/tooling/build/profiles.json
+index 21c75737..bac25e1d 100644
+--- a/tooling/build/profiles.json
++++ b/tooling/build/profiles.json
+@@ -123,7 +123,8 @@
+         "mockamap",
+         "local_sensing_node",
+         "v8_simulation",
+-        "elevation_mapping"
++        "elevation_mapping",
++        "navigation_semantic"
+       ]
+     }
+   },
+@@ -137,6 +138,7 @@
+     "local_motion": "navigation/algorithms/common/local_motion",
+     "nav_maps": "navigation/maps/nav_maps",
+     "elevation": "navigation/algorithms/perception",
++    "semantic_map": "navigation/algorithms/perception/semantic",
+     "map_service": "navigation/maps/navigation_maps_service"
+   }
+ }
+diff --git a/ws/src/80_algorithm/v8_algorithm/representation/README.md b/ws/src/80_algorithm/v8_algorithm/representation/README.md
+index 5f1a73ca..19882bcd 100644
+--- a/ws/src/80_algorithm/v8_algorithm/representation/README.md
++++ b/ws/src/80_algorithm/v8_algorithm/representation/README.md
+@@ -1,6 +1,6 @@
+ # representation · 支撑图、证据、版本与增量
+ 
+-> 最新更新时间：2026-11-30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
++> 最新更新时间：2026-12-05 CST。语义资产已按 R3-03D 迁出本目录；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+ 
+ 本目录提供支撑图数据结构和建图后处理，以及地图服务、ROS 适配和语义桥。核心算法与 ROS 节点已分文件实现，不能把整个目录仍描述为“运行时尚未接入”。
+ 
+@@ -13,7 +13,7 @@
+ | [map_service.py](map_service.py) | MapService 版本/内容身份、证据、查询、原子增量、快照；MapStore 多图文件与锁 |
+ | [map_cache.py](map_cache.py) | 按 surface_id 聚合操作、生成/合并 map_delta；ack 推进 base |
+ | [map_bundle.py](map_bundle.py) / [map_router.py](map_router.py) | 带校验的地图交付包与多图路由 |
+-| [semantic_map.py](semantic_map.py) | semantic_map/v1、语义 catalog；support/obstacle bridge 转入相应规划输入 |
++| [semantic_map.py](../../../../../navigation/algorithms/perception/semantic/README.md) | 已由 R3-03D 迁入 `navigation/algorithms/perception/semantic/`；support/obstacle bridge 同迁 |
+ | [occupancy_adapter.py](occupancy_adapter.py) / [open_data_import.py](open_data_import.py) | PGM/占据栅格适配与公开地图、world、数据集导入/来源校验 |
+ 
+ 支撑面表示可接触几何；free 必须来自正向观测，缺证为 unknown。开顶净空查询可为 None，不能冒充测得无穷净空。相邻面不会仅因距离近自动连边，必须显式确认 edges。
+@@ -33,7 +33,7 @@ MapService 以内容 digest、map_id/version 防止回退和无变化升版；pr
+ - [map_node.py](map_node.py)：Trigger 查询；参数 `~map_json`、可选 `~evidence_json`、`~query_points`。每次重新读取并返回 map_id/version/digest 与各点全部层、支撑、净空和观测状态。evidence 格式为 `[{"xyz":[0.25,0.25,0],"state":"free"}]`，未列点为 unknown。
+ - [delta_map_node.py](delta_map_node.py)：订阅 JSON `map_delta/v1`，发布版本化 `/v8_support_map`、`/v8_map_status`，`~query` 返回快照；`~state_path` 用于重启恢复。
+ - [map_cache_node.py](map_cache_node.py)、[map_merge_node.py](map_merge_node.py) 与 [map_delta_relay.py](map_delta_relay.py)：typed v8_msgs 的 cache/merge/relay。需先构建 v8_msgs，不能把旧 graph_3d_cache 测试替身当成真实 typed 服务。
+-- multi_map、semantic_map、semantic_support_bridge、semantic_obstacle_bridge 节点提供相应适配，组件清单和连线见 [framework](../../../../../navigation/platform/nav_platform/framework/README.md)。
++- multi_map 节点提供相应适配；semantic provider 与 support/obstacle bridge 三节点已随 R3-03D 迁入 `navigation_semantic`（`navigation/algorithms/perception/semantic/`），组件清单和连线见 [framework](../../../../../navigation/platform/nav_platform/framework/README.md)。
+ 
+ ## 建图与定向测试
+ 
+@@ -47,7 +47,7 @@ python3 -B navigation/platform/nav_platform/representation/test_elevation.py
+ python3 -B navigation/platform/nav_platform/representation/test_map_service.py
+ python3 -B navigation/platform/nav_platform/representation/test_map_delta.py
+ python3 -B navigation/platform/nav_platform/representation/test_map_cache.py
+-python3 -B navigation/platform/nav_platform/representation/test_semantic_map.py
++python3 -B navigation/algorithms/perception/semantic/tests/test_semantic_map.py
+ ```
+ 
+ 真实 ROS smoke 脚本会创建节点，按[作业单](../../../../../note/计划书v9.1/25_v9.1执行与迁移规则.md)执行。本文没有重跑历史 survey，不新增 A3 或真机验收结论。
+diff --git a/ws/src/navigation/verification/verification/catalog.py b/ws/src/navigation/verification/verification/catalog.py
+index a53a8d7c..e91ef805 100644
+--- a/ws/src/navigation/verification/verification/catalog.py
++++ b/ws/src/navigation/verification/verification/catalog.py
+@@ -52,7 +52,7 @@ SUITES: Tuple[Suite, ...] = (
+           _PY + ('test_multi_map_node',),
+           ('navigation/interfaces',)),
+     Suite('mapping.semantic', 'mapping',
+-          'ws/src/80_algorithm/v8_algorithm/representation/tests',
++          'navigation/algorithms/perception/semantic/tests',
+           _PY + ('test_semantic_map', 'test_semantic_obstacle_bridge',
+                  'test_semantic_support_bridge'),
+           ('navigation/interfaces',)),
