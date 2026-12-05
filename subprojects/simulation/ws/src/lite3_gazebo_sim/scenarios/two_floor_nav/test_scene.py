@@ -18,8 +18,10 @@ import scene
 import validation
 import support_planner
 import local_native
+sys.path.insert(0, str(scene.PLATFORM / 'framework' / 'nodes'))
 sys.path.insert(0, str(scene.PLATFORM / 'framework'))
-from app_trace import Trace, prepare_logs
+sys.path.insert(0, str(scene.PLATFORM / 'src'))
+from nav_platform.runtime.app_trace import Trace, prepare_logs
 
 spec = importlib.util.spec_from_file_location('scene_cli', scene.ROOT / 'scripts/sim/two_floor_nav.py')
 cli = importlib.util.module_from_spec(spec); spec.loader.exec_module(cli)

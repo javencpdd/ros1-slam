@@ -19,8 +19,11 @@ if os.environ.get('V8_REPO_ROOT') is None and Path('/opt/ros1-slam/navigation/pl
 ROOT = _P1_ROOT
 PLATFORM = Path(os.environ.get('V8_PLATFORM_ROOT') or (ROOT / 'navigation/platform/nav_platform'))
 ALGO = ROOT / 'ws/src/80_algorithm/v8_algorithm'
-for folder in ('representation', 'planner', 'local_planner'):
-    sys.path.insert(0, str(ALGO / folder))
+GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/lite3_global_planning'
+LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/lite3_local_planning'
+sys.path.insert(0, str(ALGO / 'representation'))
+sys.path.insert(0, str(GLOBAL_PLANNING))
+sys.path.insert(0, str(LOCAL_PLANNING))
 for folder in ('contracts', 'framework'):
     sys.path.insert(0, str(PLATFORM / folder))
 import support_map
