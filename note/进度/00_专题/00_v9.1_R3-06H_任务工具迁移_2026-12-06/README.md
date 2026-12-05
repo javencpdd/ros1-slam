@@ -44,7 +44,9 @@
   （目标源码，manifest sha256 `4b125829…`）；构建视图与安装树由该源码生成 7 条 MoveBase 消息
   （`r306h_build_traces.txt`：`Generating .msg files …/src/lite3_task_tools/action/MoveBase.action`）。
 - 日志与元数据：`r306h_build_lite3.log`、`r306h_build_x86_sim.log`、
-  `r306h_gen_meta_lite3.txt`、`r306h_gen_meta_x86_sim.txt`。
+  `r306h_gen_meta_lite3.txt`、`r306h_gen_meta_x86_sim.txt`。三枚构建输入哈希取自两代
+  `identity.json` 的 `generation` 字段（工作树 profiles 实算同值）；日志尾部截断于第二次
+  `make install` 抬头（既有口径），完成性由外层 rc 回显、`install.ready` 与安装树/探针互证（L1 D1）。
 
 ## 5. 无源码安装态探针
 
@@ -62,9 +64,10 @@
 - x86_sim（`r306h_probe_x86_sim.log`）：同上全过，另 `map_cache_node.py` 实跑
   `/v8/cache/status` 读数正常（`map_id=r306i_probe`）、`ROS_PROBE_RC=0`、`PROBE_FAIL_COUNT=0`。
 - 口径订正（如实登记）：首跑 x86 探针的旧包检测用 `find -iname '*pipeline*'`，
-  误命中 vendor 头文件 `elevation_mapping/…/PostprocessingPipelineFunctor.hpp`（`PROBE_FAIL_COUNT=1`）；
-  改为按旧包实际安装路径（share/include/dist-packages/gennodejs/roseus/common-lisp 下的 `pipeline`）
-  精确检测后重跑两目标，`PROBE_FAIL_COUNT=0`。v8_algorithm 仍按文件名检测（0 命中）。
+  误命中 vendor 头文件 `elevation_mapping/…/PostprocessingPipelineFunctor.hpp`（`PROBE_FAIL_COUNT=1`；
+  首跑原文未留档，误报源已由 L1 实物复核证实）；改为按旧包实际安装路径（share/include/dist-packages/
+  gennodejs/roseus/common-lisp 下的 `pipeline`）精确检测后重跑两目标，`PROBE_FAIL_COUNT=0`。
+  v8_algorithm 仍按文件名检测（0 命中）。
 
 ## 6. 目标源码实跑
 
@@ -101,4 +104,19 @@
 
 ## 10. 索引
 
-- 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`。
+- 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`；终版 22 条
+  （含 §11 的 PASS 报告）。
+
+## 11. 独立 L1 复核
+
+- 复核单元 `l1-r306h-r1`，session `d62bcb75-6a2f-5609-a80d-6d3039ec98f1`；
+  被审提交 `65eb9087dbb7eed609da7d29e0137761fddea55b`；报告
+  `L1_独立复核报告_65eb9087.md`（本轮收口提交入库）。
+- 总评：PASS（0 阻断，5 项非阻断 D）。九必核项全部独立复跑：38 文件 0 越界、
+  9 件 sha256 全同＋2 件仅锚点、双目标 plan 21/30 与 31/43、两代 identity/ready
+  sha 实算一致、build_key 按本提交源码独立复算精确命中目录名、两代无源码探针
+  `PROBE_FAIL_COUNT=0`、源码实跑读数复现、SYN 88/PYST 70、证据索引 21/21。
+- 接受 D1–D5 处置：D1（安装日志尾部截断）已在 §4 注明既有口径与互证；D2（工作树
+  root 属主 `__pycache__`）收口前已清理且未入提交；D3（构建输入哈希仅 identity 回显）
+  已在 §4 注明出处；D4（首跑误报原文未留档）已在 §5 如实登记；D5（`archive/` 历史
+  快照旧路径）属归档，不处理。
