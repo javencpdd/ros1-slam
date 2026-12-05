@@ -1,0 +1,39 @@
+test_cell_center_matches_planner_cells_oracle (tests.test_differential.DifferentialScalarTests) ... ok
+test_cell_clamp_edge_matches_planner_oracle (tests.test_differential.DifferentialScalarTests) ... ok
+test_cell_floor_matches_elevation_oracle (tests.test_differential.DifferentialScalarTests) ... ok
+test_cell_snap_matches_support_map_oracle (tests.test_differential.DifferentialScalarTests) ... ok
+test_image_axis_matches_terrain_observer_oracle (tests.test_differential.DifferentialScalarTests) ... ok
+test_cells_floor_min_matches_import_oracle (tests.test_differential.DifferentialVectorTests) ... ok
+test_cells_floor_origin_matches_publisher_oracle (tests.test_differential.DifferentialVectorTests) ... ok
+test_fuzz_one_hundred_k_points (tests.test_differential.NamedCaseTests) ... ok
+test_the_03_disagreement_is_real_and_documented (tests.test_differential.NamedCaseTests) ... ok
+test_scalar_kinds (tests.test_differential.ReturnShapeTests) ... ok
+test_vector_kinds (tests.test_differential.ReturnShapeTests) ... ok
+test_above_only_and_none (tests.test_support_assoc_s5.DiagnosisTests) ... ok
+test_default_tolerance_keeps_legacy_point_below_rule (tests.test_support_assoc_s5.DiagnosisTests) ... ok
+test_same_xy_same_z_is_ambiguous_not_arbitrary (tests.test_support_assoc_s5.DiagnosisTests) ... ok
+test_tolerance_does_not_fall_back_to_far_surface (tests.test_support_assoc_s5.DiagnosisTests) ... ok
+test_unique_lower_surface_is_selected (tests.test_support_assoc_s5.DiagnosisTests) ... ok
+test_build_valid_and_extent_defined (tests.test_support_map.BuilderTests)
+R631 挂账闭合：support_map 的 extent＝足迹并集外包框格数。 ... ok
+test_disconnected_rejected_per_component_split (tests.test_support_map.BuilderTests)
+不连通支撑域按契约拒（E_MAP_DISCONNECTED）——登记的语义裁定＝按连通分量拆 map。 ... ok
+test_extent_scales_with_footprints (tests.test_support_map.BuilderTests) ... ok
+test_no_surfaces_rejected (tests.test_support_map.BuilderTests) ... ok
+test_cell_map_validates_as_v3_and_legacy_v2_still_ok (tests.test_support_map.CellSetTests) ... ok
+test_contains_uses_cells_not_box (tests.test_support_map.CellSetTests)
+L 形面：bbox 空角不再算命中，但 bbox 回退仍算。 ... ok
+test_rle_roundtrip (tests.test_support_map.CellSetTests) ... ok
+test_clearance (tests.test_support_map.ColumnTests) ... ok
+test_same_xy_keeps_all_layers (tests.test_support_map.ColumnTests)
+A3-1：同 XY 双层不丢层——构造上无『取最高』入口，查询返回全部。 ... ok
+test_z_conflict_rejected (tests.test_support_map.ColumnTests) ... ok
+test_suggest_edges_advisory_only (tests.test_support_map.EdgeTests)
+A3-3：几何邻近只出咨询候选，不自动成边。 ... ok
+test_unknown_never_free_by_default (tests.test_support_map.EvidenceTests)
+A3-2：缺证＝unknown，没有默认 free 路径。 ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.730s
+
+OK

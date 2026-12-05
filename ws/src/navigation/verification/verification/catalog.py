@@ -62,9 +62,9 @@ SUITES: Tuple[Suite, ...] = (
           _PY + ('test_occupancy_adapter',),
           ('navigation/interfaces',)),
     Suite('mapping.support_map', 'mapping',
-          'ws/src/80_algorithm/v8_algorithm/representation/tests',
+          'navigation/algorithms/common/geometry/tests',
           _PY + ('test_support_map',),
-          ('navigation/interfaces',)),
+          ('navigation/algorithms/common/geometry', 'navigation/interfaces')),
     # localization
     Suite('localization.tf_negctl', 'localization',
           'scripts/verify',

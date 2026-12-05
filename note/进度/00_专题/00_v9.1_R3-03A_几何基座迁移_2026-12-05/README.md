@@ -40,6 +40,10 @@
 | mapping 计划（9 套件） | 8 PASS + `mapping.map_bundle` FAIL | 同左，逐套件状态一致 | PASS（与基线等价） |
 | global_planning 计划（6 套件） | 5 PASS + `global.support_planner` FAIL | 同左，逐套件状态一致 | PASS（与基线等价） |
 
+- 补充复跑（卡片验收“planning/local/tracking/geometry 单测复跑”，与基线 `baseline_suites_cc996b52.json` 逐套件比对差异均为 0）：
+  - `local_planning` 计划（6 套件）：`local.native/contracts/execution_known_red/dynamic/pose_mux` FAIL + `local.trajectory_validation` PASS，与基线一致（`local_planning_after_migration.json`，rc=1 属既有红态）。
+  - `tracking` 子计划：`tracking.monitor` FAIL，与基线一致（`tracking_after_migration.json`，rc=1 属既有红态）。
+  - geometry 迁移后单测直跑：`python3 -m unittest discover -s tests -t .` 共 28 项 `OK`，rc=0（`geometry_unittests_after_migration.log`）。
 - 原始 JSON：`baseline_plan_runs_cc996b52.json`、`baseline_plan_runs_prior.json`、`mapping_plan_after_migration.json`、`global_plan_after_migration.json`；全套件基线清单 `baseline_suites_cc996b52.json`。
 - `mapping.map_bundle` 与 `global.support_planner` 的 FAIL 属既有红态（基线即红），非本片引入；归 R3-03 后续切片与全局规划切片各自清账（见 §五）。
 
@@ -52,6 +56,7 @@
 - `install.ready.json`（`generation_install_ready.json`）：`identity_sha256=01f6cfa3…`，`setup_sha256=42e35f97…`，`python_inventory_sha256=ec8e2b87…`。
 - 安装态探针（builder 容器内，`PYTHONPATH=<prefix>/lib/python3/dist-packages`）：`import support_map` 与 `from v8_grid import indexing` 均 **rc=0**，均解析到 `dist-packages`（`installed_import_probe.log`）。安装字节与源码 sha256 逐位一致：`support_map.py=7def8f04…`，`v8_grid/indexing.py=2cd51c77…`。
 - 原始证据：本目录 `generation_identity.json`、`generation_install_ready.json`、`installed_import_probe.log`、`build_log_excerpt.txt`；完整构建输出另存于当次任务日志（摘要已入 excerpt）。
+- 补记：§一登记的 `catalog.py` 路径同步在迁移时已改好并参与了上述全部复跑，但漏入切片提交 `f4a9ae63` 的暂存清单；以独立 `fix(verify)` 提交补齐。补齐后 HEAD 树与复跑取数时的树逐位一致，构建代际不受影响（构建不读 catalog.py）。
 
 ## 五、剩余义务
 
