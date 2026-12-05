@@ -48,9 +48,9 @@
 | --- | --- | --- | --- |
 | Support 专属 | support/tests | `Ran 73 tests ... OK` | `r3spatial_support_unittest.log` |
 | FAR 专属 | far/tests | `Ran 73 tests ... OK (skipped=1)` | `r3spatial_far_unittest.log` |
-| local_native 官方六套件 | catalog 判定范围 | `Ran 85 tests ... OK` | `r3spatial_local_native_unittest.log` |
+| local.pose_mux 子套件 | catalog 判定范围 | `Ran 85 tests ... OK` | `r3spatial_local_native_unittest.log` |
 | verification catalog | 全量 | `Ran 33 tests ... OK` | `r3spatial_catalog_unittest.log` |
-| `verify local_planning` CLI | 6 套件 | 4 PASS + 2 已知红 FAIL（`local.execution_known_red`、`local.pose_mux`） | `r3spatial_local_planning_cli.log` |
+| `verify local_planning` CLI | 6 套件 | 合计 247 tests；4 PASS + 2 已知红 FAIL（`local.execution_known_red` 27 tests 报 3 errors、`local.pose_mux` 85 tests 实跑 rc=0 但按登记仍记 FAIL） | `r3spatial_local_planning_cli.log` |
 
 ## 5. 正式构建与安装代际
 
