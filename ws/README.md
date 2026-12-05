@@ -14,7 +14,7 @@
 | `src/30_3rd/` | SCAN 上游规划包，保持其基线 |
 | `src/30_perception/` | 自研高程/感知与厂商、kindr 依赖 |
 | `src/40_navigation/` | MBF 导航装配、SCAN 接缝、自研 costmap 层 |
-| `src/50_task/` | 传统任务状态机与原语 |
+| `src/50_task/` | 已退役（R3-06H）：任务工具包按正式名 [`lite3_task_tools`](../navigation/platform/lite3_task_tools/) 迁入 `navigation/platform`（位点录制与步态/UDP 指令封装，不在运行链）；2D 专用的任务加载/转移器已随 R3-06F 退役 |
 | `src/60_safety/` | M6 速度仲裁、超时、限速与 hold |
 | `src/70_bringup/` | 传统 mode 顶层 launch |
 | `src/80_algorithm/` | 已退役（R3-06I）：标定判据迁 [`nav_platform/regression`](../navigation/platform/nav_platform/regression/)、地形守卫迁 [`geometry/tests`](../navigation/algorithms/common/geometry/tests/)；全局规划已于 R3-01 迁往 [`spatial/support`](../navigation/algorithms/planning/global/spatial/support/)，`support_map` 与 `v8_grid` 已于 R3-03A 迁往 [`geometry`](../navigation/algorithms/common/geometry/)，局部规划已于 R3-02 迁往 [`local_native`](../navigation/algorithms/planning/local/spatial/local_native/) |

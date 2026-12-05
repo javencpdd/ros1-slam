@@ -1,0 +1,25 @@
+## build source traces (lite3)
+30:-- Using CATKIN_WHITELIST_PACKAGES: bspline_opt;fast_gicp;faster_lio;hdl_global_localization;hdl_localization;lite3_bringup;lite3_calibration;lite3_drivers;lite3_global_far;lite3_global_planning;lite3_local_planning;lite3_localization;lite3_scan;lite3_slam;lite3_task_tools;lite3_tracking;livox_ros_driver2;local_motion;message_transformer;nav_bt;nav_maps;nav_msgs_ext;nav_platform;navigation_safety;ndt_odom_monitor;ndt_omp;path_searching;plan_env;scan_planner;traj_utils
+48:-- ~~  - lite3_task_tools
+242:-- +++ processing catkin package: 'lite3_task_tools'
+243:-- ==> add_subdirectory(lite3_task_tools)
+245:-- Generating .msg files for action lite3_task_tools/MoveBase /opt/ros1-slam/workspaces/navigation/lite3/x86_64/811c6b0ab7fa9574356e0d83a036803279571e8f02c21e3ab16c8e5b4da407d8/src/lite3_task_tools/action/MoveBase.action
+247:-- lite3_task_tools: 7 messages, 0 services
+1081:Scanning dependencies of target _lite3_task_tools_generate_messages_check_deps_MoveBaseResult
+1088:Scanning dependencies of target _lite3_task_tools_generate_messages_check_deps_MoveBaseAction
+## build source traces (x86_sim)
+31:-- Using CATKIN_WHITELIST_PACKAGES: bspline_opt;elevation_mapping;fast_gicp;faster_lio;hdl_global_localization;hdl_localization;kindr;kindr_ros;lite3_bringup;lite3_calibration;lite3_description;lite3_drivers;lite3_gazebo_sim;lite3_global_far;lite3_global_planning;lite3_local_planning;lite3_localization;lite3_scan;lite3_slam;lite3_task_tools;lite3_tracking;livox_laser_simulation;livox_ros_driver2;local_motion;local_sensing_node;map_generator;message_logger;message_transformer;mockamap;nav_bt;nav_maps;nav_msgs_ext;nav_platform;navigation_maps_service;navigation_safety;navigation_semantic;ndt_odom_monitor;ndt_omp;path_searching;plan_env;scan_planner;traj_utils;v8_simulation
+54:-- ~~  - lite3_task_tools
+285:-- +++ processing catkin package: 'lite3_task_tools'
+286:-- ==> add_subdirectory(lite3_task_tools)
+288:-- Generating .msg files for action lite3_task_tools/MoveBase /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/83b72905df4567d6c428bfe0a629bf84bd2c11bcf4aab502fb320bf3d577c2dd/src/lite3_task_tools/action/MoveBase.action
+290:-- lite3_task_tools: 7 messages, 0 services
+1425:Scanning dependencies of target _lite3_task_tools_generate_messages_check_deps_MoveBaseResult
+1426:[  0%] Built target _lite3_task_tools_generate_messages_check_deps_MoveBaseResult
+## tails
+####
+#### Running command: "make install -j8" in "/opt/ros1-slam/workspaces/navigation/lite3/x86_64/811c6b0ab7fa9574356e0d83a036803279571e8f02c21e3ab16c8e5b4da407d8/build"
+####
+####
+#### Running command: "make install -j8" in "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/83b72905df4567d6c428bfe0a629bf84bd2c11bcf4aab502fb320bf3d577c2dd/build"
+####
