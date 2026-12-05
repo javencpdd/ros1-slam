@@ -14,8 +14,8 @@ import time
 import xmlrpc.client
 
 ROOT = Path(__file__).resolve().parents[2]
-GLOBAL = ROOT / 'navigation/algorithms/planning/global/lite3_global_planning'
-LOCAL = ROOT / 'navigation/algorithms/planning/local/lite3_local_planning'
+GLOBAL = ROOT / 'navigation/algorithms/planning/global/spatial/support'
+LOCAL = ROOT / 'navigation/algorithms/planning/local/spatial/local_native'
 BT = ROOT / 'navigation/platform/nav_bt'
 PREFIX = '/r302_route_v1'
 MAP = ROOT / 'data/maps/generated/nist_mapped_v1.json'

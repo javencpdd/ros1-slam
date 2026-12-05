@@ -28,9 +28,28 @@ import copy
 import json
 import math
 import os
+import sys
 import time
 
-import route_contract
+try:
+    import route_contract
+except ModuleNotFoundError:
+    # FAR 已独立成包：Route/WaypointStream 契约仍由 Support 组件提供。
+    _HERE = os.path.dirname(os.path.abspath(__file__))
+    _CANDS = [os.path.join(os.path.dirname(_HERE), 'support'),
+              os.path.join(_HERE, os.pardir, 'lite3_global_planning')]
+    try:
+        import rospkg
+        _PKG = rospkg.RosPack().get_path('lite3_global_planning')
+        _CANDS += [_PKG, os.path.join(_PKG, os.pardir, os.pardir, 'lib',
+                                      'lite3_global_planning')]
+    except Exception:
+        pass
+    for _cand in _CANDS:
+        _cand = os.path.abspath(_cand)
+        if os.path.isdir(_cand) and _cand not in sys.path:
+            sys.path.append(_cand)
+    import route_contract
 
 FREE_Z_M = 0.2          # 与上游 `Util/terrain_free_Z: 0.2` 同值；h < 此值算地面
 GROUND_CELL_M = 0.2     # 地面栅格边长（米）

@@ -40,6 +40,17 @@ if _TRACK:
             _append(os.path.join(_base, _sub))
 
 try:
+    _SUPPORT = _PACKAGES.get_path('lite3_global_planning')
+except Exception:  # 包未索引（源码树单包直跑）：由 route_execution 自身回退解析
+    _SUPPORT = None
+if _SUPPORT:
+    _SUPPORT_SHARE = os.sep + 'share' + os.sep + 'lite3_global_planning'
+    _SUPPORT_PREFIX = os.path.dirname(os.path.dirname(_SUPPORT)) if _SUPPORT.endswith(_SUPPORT_SHARE) else None
+    for _base in ([os.path.join(_SUPPORT_PREFIX, 'lib')] if _SUPPORT_PREFIX else []) + [os.path.dirname(_SUPPORT), _SUPPORT]:
+        for _sub in ('', 'lite3_global_planning'):
+            _append(os.path.join(_base, _sub))
+
+try:
     _V8 = _PACKAGES.get_path('v8_algorithm')
     _V8_PREFIX = os.path.dirname(os.path.dirname(_V8)) if _V8.endswith(os.sep + 'share' + os.sep + 'v8_algorithm') else None
     if _V8_PREFIX:

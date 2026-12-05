@@ -1,7 +1,7 @@
 """FAR 适配器的离线判据（不 import ROS、不需要 roscore、不需要 overlay 已编译）。
 
 跑法（宿主即可，容器外）：
-    cd navigation/algorithms/planning/global/lite3_global_planning
+    cd navigation/algorithms/planning/global/spatial/far
     /usr/bin/python3 -B -m unittest discover -s tests -p 'test_far_node.py' -v
 
 七条必测对应计划 §三；末尾两条是跨包契约互检，防取消帧格式在两侧各自漂移。
@@ -14,9 +14,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE.parent / 'support'))
+sys.path.insert(0, str(HERE.parents[2] / 'local' / 'spatial' / 'local_native'))
 sys.path.insert(0, str(HERE))
-from repo_paths import find  # noqa: E402
-sys.path.insert(0, str(find('navigation/algorithms/planning/local/lite3_local_planning')))
 import far_node  # noqa: E402
 import cancel_policy  # noqa: E402
 

@@ -12,11 +12,11 @@ FORBIDDEN = ('offline_capability_cost', 'route_contract',
              'query_capabilities', 'authorize_capabilities')
 
 ONLINE = [
-    find('navigation/algorithms/planning/local/lite3_local_planning/local_native.py'),
-    find('navigation/algorithms/planning/global/lite3_global_planning/support_planner.py'),
+    find('navigation/algorithms/planning/local/spatial/local_native/local_native.py'),
+    find('navigation/algorithms/planning/global/spatial/support/support_planner.py'),
 ]
 NODES = find('navigation/platform/nav_platform/framework/nodes')
-OFFLINE = find('navigation/algorithms/planning/global/lite3_global_planning/offline_capability_cost.py')
+OFFLINE = find('navigation/algorithms/planning/global/spatial/support/offline_capability_cost.py')
 
 
 class OnlineCapabilityFirewallTest(unittest.TestCase):

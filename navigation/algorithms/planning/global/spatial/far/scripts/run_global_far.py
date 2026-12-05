@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """FAR 组件的 roslaunch 入口（随 R3-01 迁入本包）。
 
-平台不持有 FAR 的专属适配与 launch：`far_stack.launch` 与这个入口都在全局规划包内。
+平台不持有 FAR 的专属适配与 launch：`far_stack.launch` 与这个入口都在本组件根内。
 入口只做「把本包实现目录放上 sys.path，再调 far_node.main()」——
-源码树实现在 scripts/ 的上一层，安装空间实现在 <prefix>/lib/lite3_global_planning
-与本入口同层；support_map/v8_grid 随几何公共包（navigation/algorithms/common/geometry）
-由 far_node 链内的 support_planner 自行定位。
+源码树实现在 scripts/ 的上一层，安装空间实现在 <prefix>/lib/lite3_global_far
+与本入口同层；route_contract 由 Support 包提供，far_node 自行解析其位置。
 """
 import os
 import sys

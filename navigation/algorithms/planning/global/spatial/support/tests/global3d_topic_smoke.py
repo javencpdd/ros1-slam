@@ -145,7 +145,7 @@ def main():
         ps = subprocess.check_output(['ps', '-eo', 'pid,stat,cmd'], text=True)
         rows = [line.split(None, 2) for line in ps.splitlines()[1:]]
         leftover = [row[2] for row in rows
-                    if 'planner/topic_node.py' in row[2]
+                    if 'spatial/support/topic_node.py' in row[2]
                     and 'r1035_smoke' not in row[2] and not row[1].startswith('Z')]
         result['processes_after_stop'] = leftover
         result['ok'] = (result.get('first') is not None

@@ -2,12 +2,11 @@
 <package format="2">
   <name>lite3_global_planning</name>
   <version>0.1.0</version>
-  <description>v9.1 全局规划：支撑图 A* 规划器、ROS 规划接口与 FAR 装配（R3-01 自 v8_algorithm/planner 迁入）。</description>
+  <description>v9.1 支撑面全局规划（spatial/support）：有界 A* 支撑图规划器、Route 契约与 ROS 规划接口。FAR 适配不在本包。</description>
   <maintainer email="dev@example.com">ros1-slam</maintainer>
   <license>Proprietary</license>
   <buildtool_depend>catkin</buildtool_depend>
   <exec_depend>rospy</exec_depend>
-  <exec_depend>roslaunch</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>

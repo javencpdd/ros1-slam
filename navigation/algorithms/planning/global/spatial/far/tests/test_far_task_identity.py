@@ -17,6 +17,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE.parent / 'support'))
 sys.path.insert(0, str(HERE))
 import far_node as fn  # noqa: E402
 

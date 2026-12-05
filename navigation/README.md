@@ -13,7 +13,8 @@
 | Platform · contracts（2 模块） | 契约校验转发，只消费已安装的 navigation_interfaces |
 | [3D 建图装配](algorithms/mapping/lite3_slam/README.md) | Faster-LIO 启动、参数与 ROS 装配 |
 | [Maps](maps/nav_maps/README.md) | 地图登记、版本和摘要验证、SupportMap 发布 |
-| [Global Planning](algorithms/planning/global/lite3_global_planning/README.md) | 支撑图全局规划、FAR 适配与 ROS 入口（2026-12-05 R3-01 自 `v8_algorithm/planner` 迁入） |
+| [Global Planning · Support](algorithms/planning/global/spatial/support/README.md) | 支撑图全局规划与 Route 输出（R3-SPATIAL 拆分自 `lite3_global_planning`，兼容包名保留） |
+| [Global Planning · FAR](algorithms/planning/global/spatial/far/README.md) | FAR 项目侧适配、launch 与 WaypointStream 输出（包名 `lite3_global_far`） |
 | [Geometry](algorithms/common/geometry/) | 格索引、RLE 格集和支撑面覆盖判定 |
 | [Robots Capability](robots/capability/) | 条件能力读取和授权检查 |
 | [Trajectory Validation](algorithms/common/trajectory_validation/) | 支撑、净空、连续性、时效与运动学校验 |

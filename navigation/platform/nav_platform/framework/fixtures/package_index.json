@@ -170,14 +170,21 @@
         "run_cmd3d_mux.py"
       ]
     },
-    "lite3_global_planning": {
+    "lite3_global_far": {
       "launches": [
         "launch/far_stack.launch"
       ],
       "files": [],
       "executables": [
+        "far_node.py",
+        "run_global_far.py"
+      ]
+    },
+    "lite3_global_planning": {
+      "launches": [],
+      "files": [],
+      "executables": [
         "ros_node.py",
-        "run_global_far.py",
         "run_topic_node.py",
         "topic_node.py",
         "v8_global_planner.py"

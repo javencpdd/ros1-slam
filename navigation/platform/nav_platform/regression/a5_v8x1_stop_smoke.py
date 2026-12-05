@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 LOCAL = (Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')
 DYNAMICS = HERE.parents[3] / 'subprojects/simulation/ws/src/lite3_gazebo_sim' / 'dynamics'
 sys.path.insert(0, str(DYNAMICS))
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/lite3_global_planning').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/spatial/support').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
 import support_planner  # noqa: E402
@@ -275,7 +275,7 @@ def main():
                            '--cmd-timeout', '.5', '--seed', str(args.seed)]
         node = start(node_argv, node_log.open('ab'), cwd=str(LOCAL),
                      env=dict(os.environ, PYTHONPATH=str(DYNAMICS) + ':' +
-                              str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/lite3_global_planning')) + ':' +
+                              str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/spatial/support')) + ':' +
                               str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner')) + ':' +
                               str(HERE.parent / 'contracts') + ':' +
                               os.environ.get('PYTHONPATH', '')))

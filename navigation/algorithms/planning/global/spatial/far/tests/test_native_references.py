@@ -5,6 +5,7 @@ import sys
 import unittest
 
 HERE = Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[2] / 'support'))
 sys.path.insert(0, str(HERE.parents[1]))
 import far_node as far
 import ros_node

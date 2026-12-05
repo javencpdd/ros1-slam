@@ -78,7 +78,7 @@
   </group>
 
   <group if="$(eval arg('global_backend') == 'far')">
-    <include file="$(find lite3_global_planning)/launch/far_stack.launch">
+    <include file="$(find lite3_global_far)/launch/far_stack.launch">
       <arg name="cloud_topic" value="/rslidar_points"/>
       <arg name="start_topic" value="/v8/local/pose"/>
       <arg name="goal_topic" value="/v8/global/goal"/>

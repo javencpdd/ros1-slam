@@ -4,7 +4,7 @@ project(v8_algorithm)
 find_package(catkin REQUIRED)
 
 # 纯 Python 过渡包：地图/高程表示与 local_planner 两个暂留入口。
-# 全局规划已于 R3-01 迁往 navigation/algorithms/planning/global/lite3_global_planning。
+# 全局规划已于 R3-01 迁往 navigation/algorithms/planning/global/spatial/support。
 catkin_package()
 
 catkin_install_python(PROGRAMS

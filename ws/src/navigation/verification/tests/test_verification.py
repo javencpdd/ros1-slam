@@ -30,9 +30,10 @@ class CatalogTest(unittest.TestCase):
     def test_suite_ids_unique(self):
         ids = [s.suite_id for s in catalog.SUITES]
         self.assertEqual(len(ids), len(set(ids)))
-        # 计数是编目快照：R2-02 由 49→57 时未同步（HEAD 即红），R2-03 补 3 项到 60。
+        # 计数是编目快照：R2-02 由 49→57 时未同步（HEAD 即红），R2-03 补 3 项到 60，
+        # R3-04A 增 safety.gait_pure 后补到 61。
         # 加套件必须同时改这里和 PLANS，否则 test_every_suite_in_exactly_one_plan 也会红。
-        self.assertEqual(len(ids), 60)
+        self.assertEqual(len(ids), 61)
 
     def test_known_reds_are_registered(self):
         reds = {s.suite_id for s in catalog.SUITES if s.known_red}

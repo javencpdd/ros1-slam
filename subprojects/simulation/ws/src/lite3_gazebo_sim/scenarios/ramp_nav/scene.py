@@ -26,8 +26,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get('V8_REPO_ROOT') or '/opt/ros1-slam')
 PLATFORM = ROOT / 'navigation/platform/nav_platform'
 ALGO = ROOT / 'ws/src/80_algorithm/v8_algorithm'
-GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/lite3_global_planning'
-LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/lite3_local_planning'
+GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/spatial/support'
+LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/spatial/local_native'
 sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/geometry'))
 sys.path.insert(0, str(GLOBAL_PLANNING))
 sys.path.insert(0, str(LOCAL_PLANNING))

@@ -23,7 +23,7 @@ from mj_step_baseline import DEFAULT_POSE, rollout
 ROOT = Path(os.environ.get('V8_REPO_ROOT') or '/opt/ros1-slam')
 PLATFORM = ROOT / 'navigation/platform/nav_platform'
 sys.path.insert(0, str(ROOT / 'navigation/interfaces'))
-sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/lite3_global_planning'))
+sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/spatial/support'))
 import support_planner  # noqa: E402
 
 DECK = 'step_obstacles_deck'

@@ -105,5 +105,5 @@ scripts/build/test_target_workspace.py
 #   只入两件而不是三件：`test_far_node.py` 由 `unittest discover` 与 `dev.py test` 覆盖（跑得起来就等于语法过了），
 #   而 `run_global_far.py`（已归算法包）只在 roslaunch 下被解释执行、离线无任何入口 ⇒ 静态门禁是它唯一的兜底，必须入面。
 #   本面只增不减、不改既有 rc 语义 ⇒ 属可自走。★纯 `.py` 只入 PYST、不入 SYN★（先例同上）。
-navigation/algorithms/planning/global/lite3_global_planning/far_node.py
-navigation/algorithms/planning/global/lite3_global_planning/scripts/run_global_far.py
+navigation/algorithms/planning/global/spatial/far/far_node.py
+navigation/algorithms/planning/global/spatial/far/scripts/run_global_far.py

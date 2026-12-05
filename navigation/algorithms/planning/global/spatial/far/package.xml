@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>lite3_global_far</name>
+  <version>0.1.0</version>
+  <description>v9.1 FAR 项目侧适配（spatial/far）：语义地形、原子任务/滚动 WaypointStream、取消与 3D 到达；依赖 Support 提供的 route_contract。</description>
+  <maintainer email="dev@example.com">ros1-slam</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>roslaunch</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- Route/WaypointStream 共享契约由 Support 组件提供；FAR 不反向被 Support 依赖。 -->
+  <exec_depend>lite3_global_planning</exec_depend>
+</package>
