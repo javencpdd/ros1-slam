@@ -121,7 +121,7 @@ sha256 同为 `a0816acb0efc30300deba6ddc7049d1c15f19d0cd72aabd5ad9a1b62ac9fd05c`
 - 卡片白名单：`navigation/maps`、`navigation/verification`、`navigation/platform/nav_platform`、
   `navigation/algorithms/common/geometry`、`ws/src/80_algorithm/v8_algorithm`、
   `tooling/build/profiles.json`、`subprojects/simulation`、`note/进度/00_专题`。
-- 实际改动面（`git status` 44 项）：上述目录内的路径迁移、消费者同步、包元数据与证据；
+- 实际改动面（提交 57 文件：43 项代码/元数据改动 + 14 份证据文件）：上述目录内的路径迁移、消费者同步、包元数据与证据；
   `subprojects/simulation` 无引用改动，未改。代际输出位于 `workspaces/`（root 所有，构建产物，不入库）。
 - 扩围类型：纯路径迁移的构建引用与测试入口同步，按常设授权自主执行并在此登记精确范围。
 
