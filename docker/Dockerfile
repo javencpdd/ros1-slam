@@ -176,7 +176,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # ★ grid-map 为什么补装（R563／批219，真人裁10 预授权「判可装即走」）：
 #   容器内实测 grid_map_core / grid_map_ros / grid_map_msgs 三件全缺，
-#   而 40_navigation/lite3_navigation/package.xml 里那三条 exec_depend 声明一直在
+#   而原 40_navigation/lite3_navigation/package.xml（2026-12-05 R3-06F 已随 2D 栈退役）里那三条 exec_depend 声明一直在
 #   （代码零使用）⇒ 声明与实装不一致，属"依赖声明类"补装。
 #   可装性已判：ros-noetic-grid-map 候选 1.6.4-1focal（USTC 源 focal/main）。
 #   注意：R59 §8.1 那句「grid_map_msgs 全族在装可导入」是 tegra194 真机读数、不是本镜像。\
@@ -184,7 +184,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ★ 上面三枚（dwa / spatio-temporal-voxel-layer / sob-layer）为什么不能省（2026-10-17 x86 侧实测）：
 #   它们由**本项目自己的 costmap 配置**点名，却不在任何 package.xml 里声明 ⇒
 #   没有任何工具（rosdep / catkin / 本 Dockerfile 的反推清单）能替你发现它们。
-#   真身：40_navigation/lite3_navigation/config/{global,local}_costmap_params.yaml 的 plugins 行
+#   原真身：40_navigation/lite3_navigation/config/{global,local}_costmap_params.yaml 的 plugins 行（现存于 git 历史）
 #         {name: stvl_obstacle_layer, type: "spatio_temporal_voxel_layer/SpatioTemporalVoxelLayer"}
 #         {name: sob_layer,  type: "sob_layer::SobLayer"}
 #         与 mbf_navigation.yaml 的 controllers: [{name: DWAPlannerROS, ...}]
@@ -368,7 +368,7 @@ RUN chmod 0755 /usr/local/bin/catkin_build.sh \
 # 编译产物自检：仿真关键件必须齐
 RUN bash -lc 'source /opt/ros/${ROS_DISTRO}/setup.bash \
     && source ${WS_DIR}/devel/setup.bash \
-    && for p in livox_ros_driver2 livox_laser_simulation lite3_gazebo_sim faster_lio lite3_slam lite3_drivers lite3_bringup lite3_navigation; do \
+    && for p in livox_ros_driver2 livox_laser_simulation lite3_gazebo_sim faster_lio lite3_slam lite3_drivers lite3_bringup; do \
          rospack find "$p" >/dev/null 2>&1 && echo "[OK]   $p" || { echo "[MISS] $p（仿真关键件，必须修）" >&2; exit 1; }; \
        done \
     && ls -1 ${WS_DIR}/devel/lib/liblite3_planar_drive.so \

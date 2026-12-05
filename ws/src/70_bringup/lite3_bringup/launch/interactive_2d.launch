@@ -1,9 +1,0 @@
-<launch>
-  <arg name="rviz" default="true"/>
-  <arg name="rviz_config" default="$(find lite3_gazebo_sim)/../../../../docker/rviz_sim_preview.rviz"/>
-  <include file="$(find lite3_bringup)/launch/mode_sim_teb.launch">
-    <arg name="goal_topic" value="/move_base_simple/goal"/>
-  </include>
-  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz_nav2d"
-        args="-d $(arg rviz_config)"/>
-</launch>

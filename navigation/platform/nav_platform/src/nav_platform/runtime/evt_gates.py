@@ -104,7 +104,7 @@ GATES = (
             "watch_present",
         ),
         "note": (
-            "Runbook:4; mode_navigation.launch header prerequisite 1 and 3. "
+            "Runbook:4; carrier bringup work-order prerequisites 1 and 3. "
             "watch_present/estop_reachable mean a person physically at the "
             "robot; a spawned sub-agent role name (note/09:221) is refused, "
             "never counted as on-site."

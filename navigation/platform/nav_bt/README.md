@@ -22,9 +22,9 @@ Lite3 hardware.
 
 ## Native navigation execution
 
-Use the TOP-level `lite3_bringup/mode_sim_teb.launch` in an approved isolated
-simulation window; it includes the backend, BT adapter and safety mux. RViz's
-`interactive_2d.launch` sends goals into BT, not directly into the backend.
+Use a TOP-level 3D entry (for example `lite3_bringup/mode_sim_bt.launch`) in an
+approved isolated simulation window; it includes the backend, BT adapter and
+safety mux. RViz goals via `/move_base_simple/goal` enter BT, not the backend.
 The real navigation entry retains disabled motion/BT defaults and the required
 real profile; do not launch it on hardware without its work order.
 

@@ -14,7 +14,7 @@ LEGACY_SHA = '6b39e0d8a5819963ccf2238fb2170d349abadaf2a2a9c8b45a4cc102b70c4dde'
 CMAKE_SHA = '64a1cd98637364e4690d5b6f3eb20c7e328b29711cb55782a0aa2dcfbb8c698c'
 # 2026-11-21（真人勾选⑥）：costmap 插件包移出 40_navigation、移入 30_perception；
 # 政策层恢复「零源码」，插件契约改在新层校验（包名/导出/CMake 快照不变）。
-PACKAGES = {'lite3_navigation', 'lite3_scan'}
+PACKAGES = {'lite3_scan'}
 SOURCES = set()
 SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.c++', '.CPP', '.h', '.hh', '.hpp', '.hxx', '.C', '.H'}
 

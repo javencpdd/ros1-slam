@@ -5,7 +5,6 @@ declare -A PKGS=(
   [00_drivers/lite3_drivers]="M0"
   [20_localization/lite3_localization]="M2"
   [30_perception/lite3_perception]="M3"
-  [40_navigation/lite3_navigation]="M4"
   [50_task/lite3_task]="M5"
   [navigation/safety]="M6"
   [70_bringup/lite3_bringup]="TOP"

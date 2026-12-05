@@ -30,7 +30,6 @@ scripts/mapping/pcd_slice.py
 scripts/raw_preview_pub.py
 scripts/verify/v_claim_field_audit.py
 ws/src/00_drivers/lite3_drivers/scripts/sim_adapter.py
-ws/src/40_navigation/lite3_navigation/verify/dwa_recheck.py
 navigation/algorithms/planning/local/spatial/scan/scripts/scan_arrival_monitor.py
 navigation/algorithms/planning/local/spatial/scan/verify/o1_arrival_probe.py
 navigation/algorithms/planning/local/spatial/scan/verify/p1_occ_sample.py
@@ -49,9 +48,7 @@ navigation/algorithms/planning/local/spatial/scan/verify/p4_selfmask_probe.py
 #   清理 ⇒ PYST 报「文件不存在」而红。已剔除，面条目 61→60。
 ws/src/navigation/safety/scripts/safe_cmd_vel_mux.py
 ws/src/70_bringup/lite3_bringup/scripts/map_snapshot_pub.py
-ws/src/70_bringup/lite3_bringup/scripts/sim_map_bridge.py
 ws/src/70_bringup/lite3_bringup/scripts/sim_pose_tf.py
-ws/src/70_bringup/lite3_bringup/scripts/stub_tf_broadcaster.py
 ws/src/navigation/safety/scripts/health_monitor.py
 subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/m2_cmd_relay.py
 subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/m2_free_map.py

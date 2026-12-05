@@ -119,8 +119,7 @@ class ComponentSelectionTests(unittest.TestCase):
     def test_exclude_removes_a_candidate(self):
         chosen, _ = execution.select_component(
             self.catalog, ['global_planner'], exclude=['v8.fw.global2d'],
-            prefer=['v8.fw.global3d', 'v8.fw.global3d_topic', 'v8.fw.global_far',
-                    'v8.nav2d.dwa_stack', 'v8.nav2d.teb_stack'])
+            prefer=['v8.fw.global3d', 'v8.fw.global3d_topic', 'v8.fw.global_far'])
         self.assertNotEqual(chosen, 'v8.fw.global2d')
 
 

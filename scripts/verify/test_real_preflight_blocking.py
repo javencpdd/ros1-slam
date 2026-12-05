@@ -18,7 +18,6 @@ import unittest
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 NODE = os.path.join(REPO, 'navigation/platform/nav_platform/framework/nodes/real_preflight_guard.py')
 LAUNCH = os.path.join(REPO, 'ws/src/70_bringup/lite3_bringup/launch')
-NAV = os.path.join(LAUNCH, 'mode_navigation.launch')
 LOCALIZE = os.path.join(LAUNCH, 'mode_localize.launch')
 SIM = os.path.join(LAUNCH, 'mode_sim_hdl.launch')
 
@@ -115,23 +114,6 @@ class BlockingTest(unittest.TestCase):
 
 class LaunchStaticTest(unittest.TestCase):
     """launch 侧的两个前提也必须钉住，否则节点判得再对也拦不住。"""
-
-    def test_navigation_guard_is_required_and_bound_to_motion(self):
-        body = open(NAV, encoding='utf-8').read()
-        self.assertIn('real_preflight_guard.py', body)
-        guard = body[body.index('real_preflight_guard.py'):]
-        guard = guard[:guard.index('</node>')]
-        self.assertRegex(guard, r'required="true"',
-                         '前置闸没写 required="true" ⇒ 非零退出不会带走整窗')
-        self.assertRegex(guard, r'name="require_calibrated"\s+value="\$\(arg enable_motion\)"',
-                         'require_calibrated 没绑 enable_motion ⇒ 建图/定位干跑会被阻断')
-
-    def test_motion_gate_cancels_into_bt(self):
-        body = open(NAV, encoding='utf-8').read()
-        self.assertIn('loc_motion_gate_node.py', body)
-        gate = body[body.index('loc_motion_gate_node.py'):]
-        gate = gate[:gate.index('</node>')]
-        self.assertIn('/v8/bt/cancel', gate, '运动门控没有指向 BT 取消入口')
 
     def test_localize_warns_only(self):
         body = open(LOCALIZE, encoding='utf-8').read()

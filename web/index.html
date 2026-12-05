@@ -1379,7 +1379,7 @@ bash web/assets/demo/start_lite3_mujoco_demo.sh --stop
         </article>
         <article class="card reveal">
           <h3>设置起点 / 终点</h3>
-          <p><b>Stage A 是固定脚本，不能设任意目标。</b>要交互式导航，先按 <code>interactive_2d.launch</code> 起 MBF 栈（步骤见 <a href="../docker/README.md">Docker 手册 4.6.1.1</a>）。<br><b>终点</b>：默认 <span class="mono">sim_pose.py --goal</span> 发 <span class="mono">/move_base_simple/goal</span>，只适用于 flat2d <span class="mono">move_base</span>；MBF 必须加 <span class="mono">--goal-backend mbf</span>。<b>起点</b>：用脚本改模型位姿，2D Pose Estimate 没有消费者。</p>
+          <p><b>Stage A 是固定脚本，不能设任意目标。</b>原 2D 交互栈（<code>interactive_2d.launch</code>）已随 R3-06F 退役；当前 3D 仿真入口为 <code>mode_sim_bt.launch</code>。<br>以下 <span class="mono">sim_pose.py --goal</span> 示例仅对应已退役的 flat2d <span class="mono">move_base</span>，不再构成导航入口；3D 链请走 BT/任务入口。<b>起点</b>：用脚本改模型位姿。</p>
           <pre><code><span class="cmt"># 在仓库根目录执行</span>
 <span class="kw">cd</span> subprojects/simulation/ws/src/lite3_gazebo_sim/scripts
 <span class="cmt"># 起点 (1.0, 0.5)、朝 30°；落稳 2 s 并取消当前目标</span>
@@ -1888,7 +1888,7 @@ python3 -B regression/a45_3d_test.py --out /tmp/3d_nav.json --svg /tmp/3d_nav.sv
         <a class="doc" href="../tooling/build/README.md"><div><b>目标构建</b><span>lite3/x86_sim 显式目标与依赖闭包；目标环境未验</span></div><em>→</em></a>
         <a class="doc" href="../docker/README.md"><div><b>Docker 环境手册</b><span>仿真命令、GUI、Foxglove、排障</span></div><em>→</em></a>
         <a class="doc" href="../docker/foxglove/README.md"><div><b>Foxglove 布局与连接</b><span>rosbridge、固定帧、话题表</span></div><em>→</em></a>
-        <a class="doc" href="../ws/src/40_navigation/lite3_navigation/README.md"><div><b>导航参数</b><span>costmap / MBF / 局部规划配置</span></div><em>→</em></a>
+        <a class="doc" href="../navigation/platform/nav_platform/configs/lite3/README.md"><div><b>Lite3 运行参数</b><span>3D 入口、迁移就绪度与历史 2D 说明</span></div><em>→</em></a>
       </div>
     </div>
   </section>

@@ -52,7 +52,7 @@ class IsolationTests(unittest.TestCase):
         self.reject()
 
     def test_shell_injection_and_recovery(self):
-        p = self.nav / 'lite3_navigation/injected.cpp'
+        p = self.nav / 'lite3_scan/injected.cpp'
         p.write_text('int x;')
         self.reject()
         p.unlink()
@@ -61,7 +61,7 @@ class IsolationTests(unittest.TestCase):
     def test_extra_source_suffixes(self):
         for suffix in sorted(iso.SUFFIXES):
             with self.subTest(suffix=suffix):
-                p = self.nav / ('lite3_navigation/extra' + suffix)
+                p = self.nav / ('lite3_scan/extra' + suffix)
                 p.write_text('int x;')
                 self.reject()
                 p.unlink()
@@ -209,8 +209,8 @@ class IsolationTests(unittest.TestCase):
         bindir = self.root / 'bin'
         bindir.mkdir(exist_ok=True)
         rospack = bindir / 'rospack'
-        package = home / 'ws/src/40_navigation/lite3_navigation'
-        rospack.write_text('#!/bin/bash\nif [ "$1" = list ]; then printf "lite3_navigation %s\\n" "' + str(package)
+        package = home / 'ws/src/40_navigation/lite3_scan'
+        rospack.write_text('#!/bin/bash\nif [ "$1" = list ]; then printf "lite3_scan %s\\n" "' + str(package)
                            + '"; else printf "%s\\n" "' + str(package) + '"; fi\n')
         rospack.chmod(0o700)
         df = bindir / 'df'
@@ -278,7 +278,7 @@ class IsolationTests(unittest.TestCase):
 
     def test_independent_cmake_suffix_cases(self):
         for suffix in ('.c++', '.CPP'):
-            p = self.nav / ('lite3_navigation/injected' + suffix)
+            p = self.nav / ('lite3_scan/injected' + suffix)
             p.write_text('int x;')
             self.reject()
             p.unlink()

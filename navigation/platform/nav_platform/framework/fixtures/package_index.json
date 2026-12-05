@@ -47,16 +47,11 @@
     },
     "navigation_safety": {
       "launches": [
-        "launch/60_safety.launch",
-        "launch/90_supervisor.launch"
+        "launch/safety_core_sim.launch"
       ],
-      "files": [
-        "config/cmd_vel_mux.yaml",
-        "config/health_watch.yaml"
-      ],
+      "files": [],
       "executables": [
-        "safe_cmd_vel_mux.py",
-        "health_monitor.py"
+        "safety_core_node.py"
       ]
     },
     "message_transformer": {
@@ -162,10 +157,7 @@
       ]
     },
     "v8_algorithm": {
-      "launches": [
-        "calibration/flat2d/flat2d_stack_sc09_f64nli25.launch",
-        "calibration/flat2d/flat2d_stack_sc09_f64nli25_teb.launch"
-      ],
+      "launches": [],
       "files": [],
       "executables": []
     },
@@ -214,15 +206,6 @@
       "executables": [
         "run_cmd3d_mux.py",
         "cmd3d_mux_node.py"
-      ]
-    },
-    "navigation_safety": {
-      "launches": [
-        "launch/safety_core_sim.launch"
-      ],
-      "files": [],
-      "executables": [
-        "safety_core_node.py"
       ]
     },
     "navigation_maps_service": {

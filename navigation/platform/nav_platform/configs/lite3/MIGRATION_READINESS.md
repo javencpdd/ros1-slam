@@ -3,6 +3,8 @@
 > 本件是**运行准备**，不是上机许可。物理真机运行属 L2：需 `note/10` 作业窗/单项作业单签署、
 > 原版 preflight rc0、真人在场。lite3 读侧只读；不得向 `120:43893` 发帧；M20 属未授权扩展（V81-11）。
 
+> **R3-06F（2026-12-05）退役注**：`mode_navigation.launch` 等 2D 导航 launch 已随 2D 导航栈退役删除（见 `note/进度/00_专题/00_v9.1_R3-06F_2D导航退役_2026-12-05/`）；本文对该 launch 的引用仅为历史记录。现行 3D 入口见 `mode_sim_bt.launch` 与 `lite3_real_3d.app.yaml`。
+
 ## 1. 已就绪（可离线验证）
 
 - `graph_3d_lite3_bt.yaml`：lite3 真机 BT 编排图，`execution_mode=real_robot, robot_id=lite3`，

@@ -192,7 +192,7 @@ docker compose exec sim-viz bash -lc '
   source /opt/ros1-slam/ws/devel/setup.bash
   export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
   export GAZEBO_MASTER_URI=http://127.0.0.1:11345
-  roslaunch lite3_bringup interactive_2d.launch rviz:=true'
+  roslaunch lite3_bringup mode_localize.launch rviz:=true'
 ```
 
 RViz **2D Nav Goal** 经 `mbf_goal_bridge` 转成 `/move_base_flex/move_base` action。脚本客户端另开终端：

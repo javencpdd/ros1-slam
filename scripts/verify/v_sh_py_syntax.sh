@@ -5,7 +5,7 @@
 # R46 修的三处（小美 M2R8 实测；属门禁件精度修订，不改任何门值）：
 #   （一）无参数即打 PY SYNTAX OK 并 exit 0 ＝空集真命题 ⇒ 被检件数必须 ≥1，否则判 FAIL 并 exit 5。
 #   （二）旧正则只认「python3 - <<PYEOF」紧邻形态，实测漏 4 段：v_tf_edge_conflict.sh（- 与 << 之间有重定向）、
-#         sim_nav_smoke.sh／v_scan_p1.sh／v_scan_p2.sh（定界符为 PY，P1/P2 前还有命令替换）
+#         v_scan_p1.sh／v_scan_p2.sh（定界符为 PY，P1/P2 前还有命令替换）
 #         ⇒ 改为「行内含 python 调用 ＋ 行内任意位置的 heredoc 重定向」，定界符按捕获组取（不再写死 PYEOF），
 #           且未闭合的 heredoc 判 FAIL（旧式会一路扫到文件尾当成一段，等于把语法错吞掉）。
 #   （三）旧式「找不到段即绿」使零段不可指认 ⇒ 现打印被扫行数与段数合计，零段成为一条可核对的断言。

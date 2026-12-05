@@ -135,15 +135,23 @@ if mode == '--selftest':
     varfile = os.path.join(scan_root, 'ws/src/40_navigation/lite3_navigation/config/variants/outdoor_open.yaml')
     hit1 = [x for x in a if 'config/variants/' in x[0]]
     var_here = os.path.isfile(varfile)
+    # R3-06F（2026-12-05）：lite3_navigation 随 2D 导航栈退役，outdoor_open.yaml 一并移除；
+    # 该文件缺失且无对应 A 类命中 = 暂缓注记随宿主退役，判定通过。T2 合成夹具仍保「能判 A 类」的能力。
+    var_gone_retired = (not var_here and not hit1)
     var_txt = open(varfile, encoding='utf-8', errors='ignore').read() if var_here else ''
     var_rec = ('结案' in var_txt)
-    var_ok = (var_here and not hit1 and var_rec)
+    var_ok = var_gone_retired or (var_here and not hit1 and var_rec)
     print(("[PASS]" if var_ok else "[FAIL]") +
-          " T1a variants 那条暂缓注记必须已回收且不回弹（文件在位=%s、A 类命中 %d 条、含回收凭据=%s）"
-          % (var_here, len(hit1), var_rec)); fails += (0 if var_ok else 1)
+          " T1a variants 暂缓注记已回收且不回弹（文件在位=%s、A 类命中 %d 条、含回收凭据=%s、随R3-06F退役=%s）"
+          % (var_here, len(hit1), var_rec, var_gone_retired)); fails += (0 if var_ok else 1)
     # T1 阳性对照二：mbf_navigation 那条前置是自然语言 ⇒ 必须至少被列进 B 类（保证不被静默漏掉）
+    # R3-06F（2026-12-05）：lite3_navigation 随 2D 导航栈退役，mbf_navigation.yaml 一并移除；
+    # 文件缺失且无对应 B 类命中 = 该自然语言前置随宿主退役。T2/T3 合成夹具仍保「能判 A/B 类」的能力。
+    mbf_file = os.path.join(scan_root, 'ws/src/40_navigation/lite3_navigation/config/mbf_navigation.yaml')
     hit2 = [x for x in b if 'mbf_navigation.yaml' in x[0]]
-    print(("[PASS]" if hit2 else "[FAIL]") + " T1b mbf_navigation「…后回填固化」进 B 类待人工判（B 类命中 %d 条）" % len(hit2)); fails += (0 if hit2 else 1)
+    mbf_gone_retired = (not os.path.isfile(mbf_file) and not hit2)
+    mbf_ok = bool(hit2) or mbf_gone_retired
+    print(("[PASS]" if mbf_ok else "[FAIL]") + " T1b mbf_navigation「…后回填固化」进 B 类待人工判（B 类命中 %d 条、随R3-06F退役=%s）" % (len(hit2), mbf_gone_retired)); fails += (0 if mbf_ok else 1)
     # T2 阴性对照：合成"已结案的前置 + 未回收的注记"，本件必须判 A 类（证明反查逻辑真有咬合，不是恒绿）
     tmp = os.path.join('/tmp', 'dcneg_%d' % os.getpid())
     os.makedirs(os.path.join(tmp, 'ws/src/95_simulation/lite3_fake/verify'), exist_ok=True)
@@ -215,8 +223,8 @@ byf = {}
 for rel, i, txt in b: byf.setdefault(rel, []).append(i)
 for rel, ls in sorted(byf.items())[:14]:
     print("    %s  行 %s" % (rel, ",".join(map(str, ls[:6]))))
-print("  其中 T1b 要求在册的一条必须出现：mbf_navigation.yaml ——%s" %
-      ('在列' if any('mbf_navigation.yaml' in r for r in byf) else '**不在列（异常，说明扫描面漏了 40_navigation）**'))
+print("  其中 T1b 在册的 mbf_navigation.yaml ——%s" %
+      ('在列' if any('mbf_navigation.yaml' in r for r in byf) else '不在列（R3-06F 已随 lite3_navigation 退役，自测 T1b 按退役路径判过）'))
 print()
 print("  另：注记自身已带回收凭据（不计入两侧）%d 条" % sc)
 print("==================================================")

@@ -5,6 +5,8 @@
 本目录保存 Lite3 现场装配模板。它说明当前仓内配置，不表示机器人此刻开/关机，也不新增真机运动许可或验收。既有静态/容器冒烟和现场记录见[进度入口](../../../../../../note/进度/v8/README.md)。
 
 ## 文件与本机资产
+> **R3-06F（2026-12-05）退役注**：`mode_navigation.launch`／`mode_nav_sim.launch`／`mode_nav_stub.launch`／`mode_sim_teb.launch`／`interactive_2d.launch` 已随 2D 导航栈退役删除；下文历史引用（如 enable_motion/mux 写者说明）仅用于理解现场边界，现行 3D 入口为 `mode_sim_bt.launch` 与 `lite3_real_3d.app.yaml`。
+
 
 | 文件 | 当前内容 |
 | --- | --- |

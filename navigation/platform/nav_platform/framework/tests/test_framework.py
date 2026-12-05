@@ -37,16 +37,6 @@ GPLUGIN = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_plugin_nodelet.yaml'
 GSEMANTIC = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_semantic.yaml'
 GGROUP = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_nodelet_group.yaml'
 GMAPCACHE = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_map_cache_ros.yaml'
-G2D_STACKS = [
-    ('graph_2d_stack_gp_dwa.yaml', 'global_planner/GlobalPlanner',
-     'dwa_local_planner/DWAPlannerROS'),
-    ('graph_2d_stack_gp_teb.yaml', 'global_planner/GlobalPlanner',
-     'teb_local_planner/TebLocalPlannerROS'),
-    ('graph_2d_stack_navfn_dwa.yaml', 'navfn/NavfnROS',
-     'dwa_local_planner/DWAPlannerROS'),
-    ('graph_2d_stack_navfn_teb.yaml', 'navfn/NavfnROS',
-     'teb_local_planner/TebLocalPlannerROS'),
-]
 MISSING = FRAMEWORK / 'fixtures' / 'graphs' / 'invalid_missing_input.yaml'
 DUP_KEY = FRAMEWORK / 'fixtures' / 'graphs' / 'invalid_dup_key.yaml'
 INDEX = FRAMEWORK / 'fixtures' / 'package_index.json'
@@ -101,19 +91,6 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotEqual(digests[0], digests[1])
         self.assertEqual(reports['graph_2d_loc_hdl.yaml']['instances']['loc']['component'],
                          'v8.fw.hdl_localization')
-
-    def test_nav2d_stack_graphs_bind_real_planners_and_mux(self):
-        catalog = config.load_components(MANIFESTS)
-        for filename, global_name, local_name in G2D_STACKS:
-            graph = config.load_graph(FRAMEWORK / 'fixtures' / 'graphs' / filename)
-            report = graph_mod.check(graph, catalog)
-            self.assertEqual(report['startup_order'], ['nav', 'mux'])
-            self.assertEqual(report['command_writers'],
-                             {'/cmd_vel': 'mux', '/cmd_vel_raw': 'nav'})
-            params = report['instances']['nav']['params']
-            self.assertEqual(params['global_planner'], global_name)
-            self.assertEqual(params['local_planner'], local_name)
-            self.assertEqual(params['cmd_topic'], '/cmd_vel_raw')
 
     def test_2d_startup_and_command_owner(self):
         catalog, value = load_pair(G2D)

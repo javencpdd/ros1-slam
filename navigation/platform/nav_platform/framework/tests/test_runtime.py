@@ -25,7 +25,6 @@ from nav_platform.runtime import session as orch  # noqa: E402
 
 MANIFESTS = FRAMEWORK / 'fixtures' / 'manifests'
 G2D = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_2d_sim.yaml'
-G2D_STACK = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_2d_stack_gp_teb.yaml'
 BOUNDARY = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_boundary_mux.yaml'
 GPLUGIN = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_plugin_nodelet.yaml'
 GSEMANTIC = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_semantic.yaml'
@@ -235,20 +234,6 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn('__ns:=/v8/cache_a', command)
         self.assertIn('_base_map_topic:=/v8/cache_a/base_map', command)
         self.assertIn('_delta_topic:=/v8/cache_a/delta', command)
-
-    def test_nav2d_graph_passes_planner_args_to_real_include(self):
-        plan, catalog = plan_for(G2D_STACK)
-        nav = next(item for item in plan['instances'] if item['id'] == 'nav')
-        command, marker = runtime.default_command(
-            nav, catalog['components'][nav['component']])
-        self.assertEqual(command[0], 'roslaunch')
-        self.assertTrue(any(item.endswith('flat2d_stack_sc09_f64nli25_teb.launch')
-                            for item in command), command)
-        self.assertIn('global_planner:=global_planner/GlobalPlanner', command)
-        self.assertIn('local_planner:=teb_local_planner/TebLocalPlannerROS', command)
-        self.assertIn('cmd_topic:=/cmd_vel_raw', command)
-        self.assertIn('map_yaml:=/tmp/v8_graph_map.yaml', command)
-        self.assertIsNone(marker)
 
     def test_include_namespace_is_rejected(self):
         plan, catalog = plan_for(G2D)
