@@ -1,10 +1,59 @@
- {ws/src/90_platform/v8_msgs => navigation/interfaces}/CMakeLists.txt  | 0
- navigation/interfaces/README.md                                       | 2 ++
- .../90_platform/v8_msgs => navigation/interfaces}/msg/MapDelta.msg    | 0
- {ws/src/90_platform/v8_msgs => navigation/interfaces}/msg/MapOp.msg   | 0
- .../90_platform/v8_msgs => navigation/interfaces}/msg/SupportMap.msg  | 0
- .../v8_msgs => navigation/interfaces}/msg/SupportSurface.msg          | 0
- .../90_platform/v8_msgs => navigation/interfaces}/msg/SurfaceEdge.msg | 0
- {ws/src/90_platform/v8_msgs => navigation/interfaces}/package.xml     | 0
- ws/README.md                                                          | 4 ++--
- 9 files changed, 4 insertions(+), 2 deletions(-)
+21f1c1fb32e2ea0f5b3c3b459a83c11190060e0b refactor(R3-06E): v8_msgs 消息载体并入 navigation/interfaces
+
+ .../interfaces}/CMakeLists.txt                     |    0
+ navigation/interfaces/README.md                    |    2 +
+ .../interfaces}/msg/MapDelta.msg                   |    0
+ .../interfaces}/msg/MapOp.msg                      |    0
+ .../interfaces}/msg/SupportMap.msg                 |    0
+ .../interfaces}/msg/SupportSurface.msg             |    0
+ .../interfaces}/msg/SurfaceEdge.msg                |    0
+ .../v8_msgs => navigation/interfaces}/package.xml  |    0
+ .../README.md                                      |   59 +
+ .../r306e_build.log                                | 5593 ++++++++++++++++++++
+ .../r306e_build_rc.txt                             |    1 +
+ .../r306e_code_diffstat.txt                        |   10 +
+ .../r306e_fw_tests.log                             |  501 ++
+ .../r306e_gate_syn_pyst.log                        |    9 +
+ .../r306e_generation_sha256.txt                    |    8 +
+ .../r306e_git_status_porcelain.txt                 |   10 +
+ .../r306e_install_msg_sha.txt                      |   12 +
+ .../r306e_install_msgs.txt                         |   26 +
+ .../r306e_install_tree.txt                         |   26 +
+ .../r306e_interfaces_tests.log                     |    3 +
+ .../r306e_msg_probe.log                            |    1 +
+ .../r306e_msg_probe_out.json                       |   72 +
+ .../r306e_msg_probe_rc.txt                         |    1 +
+ .../r306e_plan.json                                |  502 ++
+ .../r306e_plan_raw.log                             |  505 ++
+ .../r306e_run_console.log                          |    4 +
+ .../r306e_source_sha256.txt                        |    9 +
+ .../r306e_stale_grep.txt                           |    3 +
+ ws/README.md                                       |    4 +-
+ 29 files changed, 7359 insertions(+), 2 deletions(-)
+ rename {ws/src/90_platform/v8_msgs => navigation/interfaces}/CMakeLists.txt (100%)
+ rename {ws/src/90_platform/v8_msgs => navigation/interfaces}/msg/MapDelta.msg (100%)
+ rename {ws/src/90_platform/v8_msgs => navigation/interfaces}/msg/MapOp.msg (100%)
+ rename {ws/src/90_platform/v8_msgs => navigation/interfaces}/msg/SupportMap.msg (100%)
+ rename {ws/src/90_platform/v8_msgs => navigation/interfaces}/msg/SupportSurface.msg (100%)
+ rename {ws/src/90_platform/v8_msgs => navigation/interfaces}/msg/SurfaceEdge.msg (100%)
+ rename {ws/src/90_platform/v8_msgs => navigation/interfaces}/package.xml (100%)
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/README.md
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_build.log
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_build_rc.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_code_diffstat.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_fw_tests.log
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_gate_syn_pyst.log
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_generation_sha256.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_git_status_porcelain.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_install_msg_sha.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_install_msgs.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_install_tree.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_interfaces_tests.log
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_msg_probe.log
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_msg_probe_out.json
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_msg_probe_rc.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_plan.json
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_plan_raw.log
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_run_console.log
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_source_sha256.txt
+ create mode 100644 note/进度/00_专题/00_v9.1_R3-06E_v8_msgs并入interfaces_2026-12-05/r306e_stale_grep.txt
