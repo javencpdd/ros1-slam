@@ -106,3 +106,5 @@ python3 -B scripts/verify/layer1_assembly_probe.py --app nist_sensor_3d.yaml \
 - FAR 跨层正式验收继续待裁，本片只做安装入口可启动与 Route/GetPlan 复验。
 - `support_map` 仍由 `v8_algorithm/representation` 提供，属 R3-03 地图表示迁移范围。
 - 框架全量宿主侧因缺 `nav_msgs` 报 1 error；已在 Noetic 容器内复跑 `Ran 498 tests … OK`，此项已闭合。
+- L1 复核：`L1_review_9734d461.md`（unit `qoder-l1-r301-global`，session `l1-r301-20261205`），七项全 PASS，无阻断项；N1/N3 文档精度、N4–N6 证据完备性、N7/N8 行为面提示均不改结论。
+- L1 发现 N2（作用域外，登记待办）：`subprojects/simulation` 4 个脚本与 `two_floor_nav/test_scene.py` 仍导入已删除的 `ws/src/80_algorithm/v8_algorithm/planner` 路径，实测导入失败。属本卡作用域外，列入后续纯路径同步切片（R3-06 汇总核查）。
