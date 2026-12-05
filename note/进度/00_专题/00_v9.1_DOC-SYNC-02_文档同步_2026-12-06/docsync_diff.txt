@@ -31,7 +31,7 @@ index 2400715a..fe8d0b6f 100644
  - **R1、R2 原工作包已通过验收。** 公共契约、机器人能力、共享格集几何和轨迹校验已经在根 `navigation/` 提供安装入口。Platform 等已验收包的物理迁移以专项切片接续。[R2-06 复核](../进度/00_专题/00_v9.1_R2-06_正式L1复核_五轮_2026-12-02.md) · [3D 公共底座取证](../进度/00_专题/00_v9.1_3D架构公共底座迁移_2026-12-03.md)
  - **第一层装配已通过 L1。** 38 包正式构建与安装摘要通过，安装-only 与 Compose 中断恢复三个隔离会话 6/6 通过，framework 507 项与 BT 生命周期 13 项通过；两次正常到达距任务目标 0.298/0.326 m，仍超 0.15 m，正式任务验收开放。[第一层装配正式 L1](../进度/00_专题/00_v9.1_R3-02_第一层装配正式L1_2026-12-04.md) · [安装与会话复验](../进度/00_专题/00_v9.1_R3-02_第一层安装与会话复验_2026-12-04.md)
 diff --git a/ws/README.md b/ws/README.md
-index 81c6c704..aae44bcb 100644
+index 81c6c704..fe564f64 100644
 --- a/ws/README.md
 +++ b/ws/README.md
 @@ -1,6 +1,6 @@
@@ -83,9 +83,10 @@ index 81c6c704..aae44bcb 100644
  | `lite3_drivers` | [README](src/00_drivers/lite3_drivers/README.md) |
  | `lite3_slam` | [目标目录](../navigation/algorithms/mapping/lite3_slam/README.md) |
 -| `lite3_localization` | [README](src/20_localization/lite3_localization/README.md) |
-+| `lite3_localization` | [README](src/20_localization/lite3_localization/README.md)（R3-06G 仅迁 NDT 监测，项目侧适配层待 R3-06 残余处置） |
- | `lite3_perception` | [README](src/30_perception/lite3_perception/README.md) |
+-| `lite3_perception` | [README](src/30_perception/lite3_perception/README.md) |
 -| `lite3_scan` | [README](src/40_navigation/lite3_scan/README.md) |
++| `lite3_localization` | [README](src/20_localization/lite3_localization/README.md)（R3-06G 仅迁 NDT 监测，项目侧适配层待 R3-06 残余处置） |
++| `lite3_perception` | [README](src/30_perception/lite3_perception/README.md)（R3-06 暂留 G6：w3 高程节点受 R278 落点裁定与仿真合同件 W5/W8 约束，待设计域裁定；不在构建闭包） |
 +| `lite3_scan` | [目标目录](../navigation/algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
  | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
  | ~~`lite3_task`~~ | 2026-11-21 归档 → [archive](../archive/lite3_task/) |

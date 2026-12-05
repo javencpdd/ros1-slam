@@ -57,3 +57,13 @@
   `src/40_navigation/` 行覆盖（D2）。
 - 复验：两文件本地链接 63/29 missing=0（`docsync_links_round2.log`）；`verify_design_baseline.py`
   rc=0；证据索引按终稿重封。
+
+## 7. 独立 L1 复核（二轮）
+
+- 复核单元 `l1-docsync-r2`，session `50658df8-4246-57c5-a642-c7cef38cfa22`；被审提交
+  `a7fb19d2af34e45e46bd4bc919d86362ef0f6d8b`；报告 `L1_独立复核报告_a7fb19d2.md`（本轮收口提交入库）。
+- 总评：PASS（B1 闭合，D1/D2 修复经独立复算，新增非阻断 D3）。B1 注记与 `84fd1106` 阶段登记逐项一致；
+  D1 计数 59/66 复算吻合；D2 stale 审计 7 行逐字节 + 目录集 diff 为空；`f611a108..a7fb19d2` 8 件、
+  链接 63/29 missing=0、基线 rc=0、15/15 页哈希相符；证据索引 5/5，两份未跟踪 L1 报告未入档。
+- 接受 D3：`docsync_diff.txt` 原为轮次 1 差分，终版已按 `f611a108..a7fb19d2` 重封；首轮 FAIL 报告
+  `L1_独立复核报告_a6457155.md` 按惯例保持未跟踪。
