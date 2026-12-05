@@ -12,7 +12,7 @@
   `navigation/maps/navigation_maps_service/`（R3-03C/C2），未写入 Maps。
 - 施工计划已登记「2D 导航移出 v9.1 交付范围」（`note/计划书v9.1/施工计划.md` R3-06 行验收格；
   `23_v9.1任务队列.md` 行名同步）。
-- 历史保留：删除前 blob 清单 `r306f_deleted_manifest.tsv`（355 行，`baseline=0d603a6b`），
+- 历史保留：删除前 blob 清单 `r306f_deleted_manifest.tsv`（356 行，`baseline=0d603a6b`），
   每行 path + sha256 + bytes，可用 `git show 0d603a6b:<path>` 复算。
 
 ## 2. 删除清单分类
@@ -23,26 +23,26 @@
 | `40_navigation/lite3_navigation`（含其 launch 5 件） | 25 |
 | `calibration/flat2d` | 296 |
 | 顶层 2D launch（mode_navigation/mode_nav_stub/mode_nav_sim/mode_sim_teb/interactive_2d） | 5 |
-| 其余随迁测试/夹具/构建/verify 同步 | 23 |
-| 合计 | 355 |
+| 其余随迁测试/夹具/构建/verify 同步 | 24 |
+| 合计 | 356 |
 
 `git diff --diff-filter=D HEAD` 的删除面与该清单逐行为同一集合；首轮提交时 `git status` 另含 30 个修改件、
 1 个新增证据目录，不含未跟踪源码。复核后的修复提交追加 7 个修改件与本文证据日志（见 §6）。
 
 ## 3. 构建代际（目标源码干净构建）
 
-> 2026-12-05 22:53 复核后重建：首轮代际 `1447bf02`/`693efd63` 建自 `8f575c06`，其后为修 L1 阻断 B1 调整了
-> `lite3_bringup/README.md`、`nav_platform/configs/lite3/VENDOR_NAV_EVT_READINESS.md` 等落入
-> `package_sources_sha256` 指纹面的文档，故按同一 builder/环境重新构建**现行代际**如下；首轮代际保留在盘上仅作历史。
+> 2026-12-05 23:2x 复核后重建（第三轮）：第二轮 L1 对 `5736cedd` 判 FAIL 后的 B1–B4 修复再次改到落入
+> `package_sources_sha256` 指纹面的文档（`nav_platform/configs/lite3/VENDOR_NAV_EVT_READINESS.md` 等），
+> 故按同一 builder/环境重新构建**现行代际**如下；前两轮代际保留在盘上仅作历史。
 
 | 目标 | build_key | identity sha256 | install.ready sha256 | 构建日志 |
 | --- | --- | --- | --- | --- |
-| `x86_sim` | `ad380e1b35f5ad47449b4c40a6100af540db9f5ea0d001f0e8c6c0f35d44b978` | `0cd6b0a3b20f9ace4453be96213fb692c53e1cecc6c445507db5651afc3b11bc` | `267a907f6bd97e4ac7066ea3c0966520dc45032a53f567df1ce8e9c7862bf571` | `r306f_build_x86_sim_after_fix.log`（`BUILD_RC=0`，sha256 `83ab5365…`） |
-| `lite3` | `78cdf14718d8f6874ccb2ffd668b0c7e848a19c8639a93e6d79b869934e41c0f` | `27a9d555d26c5422b8da8f1ce6e7ae9ca9462a30a082f7874fd25bc4abd00158` | `39f0c4aae0069d430177fb4d6ecb6e074fa7dd756e9e6c32be45580582aff25e` | `r306f_build_lite3_after_fix.log`（`BUILD_RC=0`，sha256 `e8c5a77b…`） |
+| `x86_sim` | `4c83130c09692db7d017553cacc1954c4adf8ec27544829bb05c2a6b971a1fb4` | `4a8a5afdf4194b32fb7881a276de55b90b2c994836bd9f1be547000d184fae98` | `36a2ad71a6aef2daf4b034f11185b8a8d860a2bc3e2df11b159ffaa4539cc2e5` | `r306f_build_x86_sim_round3.log`（`BUILD_RC=0`，sha256 `423619a7…`） |
+| `lite3` | `6a5b1219c69b684f3b734ef102bdc608a38bbc61163ffce7de8c35bd543e5055` | `9aa20e88ea99cdc7b5f044840179df83d18c9d6b15a7bb8c0136fe9a072e0f49` | `321d47ca0407e803f90201f2e27cf48566c500ffe6525b6e3bbba7ef9565a5a9` | `r306f_build_lite3_round3.log`（`BUILD_RC=0`，sha256 `cef77b2b…`） |
 
 - 两代际 `generation` 记录：`environment_sha256=3ea6015f…`、`builder_sha256=b2f42a4b…`、
   `profiles_sha256=9f8973a4…` 一致；`package_sources_sha256` 分别为
-  `6890e55b…`（x86_sim，44 包/32 roots）与 `e42147a8…`（lite3，31 包/22 roots）。
+  `e15f6276…`（x86_sim，44 包/32 roots）与 `453eae78…`（lite3，31 包/22 roots）。
 - 两代际均 `install.ready.json` 带 `identity_sha256/install_prefix/setup_sha256/python_inventory_sha256`；
   `setup_sha256=42e35f97…`、`python_inventory_sha256=f222650e…` 两代一致。
 - 两次构建均由 `ros1-slam:noetic-sim-builder` 一次性容器执行，参数
@@ -50,6 +50,8 @@
   lite3 传入同一 builder 指纹（`abi` 记录为构建宿主 x86_64；Jetson/ARM 原生部署构建仍属真机前置，未在本卡声称）。
 - profiles 两目标已移除 `lite3_navigation` root；`docker/Dockerfile` 自检清单与 `scripts/gen_shell_pkgs.sh`
   同步删名；x86_sim 源视图/CMakeCache 中不再出现三处 2D 名。
+- 历史代际（只读保留）：第二轮 `ad380e1b…`（x86_sim）/`78cdf147…`（lite3），由 `5736cedd` 内容所建，
+  第二轮 L1 抽样对象；第一轮 `1447bf02…`/`693efd63…`，由 `8f575c06` 所建。
 
 ## 4. 安装态核验
 
@@ -58,7 +60,7 @@
 两代际 `install/` 树对 `lite3_navigation`、`navigation_global_planar`、`flat2d` 查找均为 0 命中；
 `rospack find lite3_navigation` 在两代 install 环境下均报 `not found`。
 
-### 4.2 x86_sim 无源码安装态真实运行（`r306f_install_probe_x86_sim_after_fix.log`，`PROBE_RC=0`）
+### 4.2 x86_sim 无源码安装态真实运行（`r306f_install_probe_x86_sim_round3.log`，`PROBE_RC=0`，代际 `4c83130c…`）
 
 容器仅只读挂载该代际目录，并把镜像内 `/opt/ros1-slam/ws`、`/opt/ros1-slam/navigation` 以空目录遮蔽：
 
@@ -68,32 +70,41 @@
 - `nav_msgs_ext/MapDelta` 全类型名 `nav_msgs_ext/MapDelta`、MD5 `588bc2391d0cb7a03af347c4b9f2fc80`；
   真实 `rospy` 发布/订阅回环收到 `map_id=r306f-probe`、`base_version=7`、`delta_id=probe-1`（`PUBSUB_OK`）。
 
-### 4.3 lite3 安装态导入（`r306f_install_probe_lite3_after_fix.log`，`PROBE_RC=0`）
+### 4.3 lite3 安装态导入（`r306f_install_probe_lite3_round3.log`，`PROBE_RC=0`，代际 `6a5b1219…`）
 
 同样遮蔽源码后，`nav_msgs_ext`/`map_service`/`local_motion` 均从 lite3 代际 dist-packages 导入，
 `MapDelta` 类型与 MD5 同 x86_sim，`RETIRED_HITS=0`、`lite3_navigation` 不可见。
 
 ## 5. 门禁与回归
 
-- 门禁（复核后复跑）：`GATE_ONLY=SYN,PYST bash scripts/verify/run_gate_chain.sh` → `SYN rc=0`（88 件）、
-  `PYST rc=0`（70 件）、`GATE_RC=0`（`r306f_gate_syn_pyst_after_fix.log`，sha256 `49c5cede…`）。
-- 隔离件单测（B1 修复后）：`python3 -B scripts/verify/test_v8_isolation.py` → `Ran 37 tests … OK`
-  （`r306f_isolation_tests_after_fix.log`，`ISOLATION_RC=0`）；基线 `0d603a6b` 为 `2F/19E`，
+- 门禁（第三轮复跑）：`GATE_ONLY=SYN,PYST bash scripts/verify/run_gate_chain.sh` → `SYN rc=0`（88 件）、
+  `PYST rc=0`（70 件）、串头成员 11 行（`r306f_gate_syn_pyst_round3.log`，sha256 `c0c366ec…`；
+  成员 12 REALGATE 撤出见 §6 B1）。
+- 隔离件单测（B1 修复后，第三轮复跑）：`python3 -B scripts/verify/test_v8_isolation.py` → `Ran 37 tests … OK`
+  （`r306f_isolation_tests_round3.log`，sha256 `62a9b9ab…`，`ISOLATION_RC=0`）；基线 `0d603a6b` 为 `2F/19E`，
   其中 2F 系 `LEGACY_SHA` 未随 R3-06C 的 `v3_isolation.sh` 改动更新，本次一并校正。
-- framework 套件（容器内 unittest discover，含安装代际环境）：454 项，`failures=3, errors=5`；
-  8 项全部为既有 `E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index`
-  存量债，非本卡引入（`r306f_framework_tests.log`）。
+- verification 包单测（第三轮复跑）：`Ran 33 tests … OK`
+  （`r306f_verification_tests_round3.log`，sha256 `325b27c3…`）。
+- framework 套件（容器内 unittest discover，含安装代际环境；第三轮未改 framework 源码，沿用第二轮读数）：
+  454 项，`failures=3, errors=5`；8 项全部为既有
+  `E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index` 存量债，
+  非本卡引入（`r306f_framework_tests.log`）。
 - `nav_bt` 导航契约：`Ran 1 test … OK`（`r306f_nav_bt_contract.log`）——`parents[5]→parents[4]` 路径修正后通过。
-- mapping 九套现跑（复核后复跑）：`verdict=PASS`, `counts PASS=9 FAIL=0 actual=9 expected=9`, `failures=[]`
-  （`r306f_mapping_9sets_after_fix.log`，`MAPPING_RC=0`）。
+- mapping 九套现跑（第三轮复跑）：`verdict=PASS`, `counts PASS=9 FAIL=0 actual=9 expected=9`, `failures=[]`
+  （`r306f_mapping_9sets_round3.log`，sha256 `47e7a4f6…`，`MAPPING_RC=0`）。
   说明：用户目标中「八套通过、map_bundle 基线红」是 R3-03C2 之前的口径；该红态已由 R3-03C2
   夹具基准修正（8 PASS/1 FAIL 基线证据见
   `note/进度/00_专题/00_v9.1_R3-03C2_地图服务迁移_2026-12-05/r303c2_mapping_baseline.log`，
   修后 9/9 见同目录 `r303c2_mapping_after.log`）。本卡在退役后重跑仍为 9/9，未回退。
 - map_service 两份测试 21 项：沿用 R3-03C2 实跑 `Ran 21 tests … OK`
   （`00_v9.1_R3-03C2_地图服务迁移_2026-12-05/r303c2_map_service_21.log`）；本卡未改 map_service 源码。
-- lite3 依赖闭包（复核后复跑）：`target_workspace.py plan --target lite3` → roots=22、packages=31、
-  退役包名命中 0、`cache_conflicts` 空（`r306f_plan_lite3_after_fix.json`，`PLAN_RC=0`）。
+- 预检自测（第三轮）：`test_real_preflight_blocking.py` 现跑 5 项 `2F`；基线 `0d603a6b` worktree 同跑 7 项 `2F`
+  （两项 NAV 用例随 `mode_navigation` 退役删除）⇒ 既有失败、非本卡新增红；
+  `r306f_preflight_selftest_round3.log`（sha256 `2f3cefc1…`）与
+  `r306f_preflight_selftest_baseline_0d603a6b.log`（sha256 `669239ce…`）。
+- lite3 依赖闭包（第三轮复跑）：`target_workspace.py plan --target lite3` → roots=22、packages=31、
+  退役包名命中 0、`cache_conflicts` 空（`r306f_plan_lite3_round3.json`，sha256 `6d1be711…`，`PLAN_RC=0`；
+  stderr 空文件）。
 
 ## 6. 已知例外与遗留（不阻塞本卡验收）
 
@@ -122,9 +133,28 @@
     `configs/lite3/VENDOR_NAV_EVT_READINESS.md`、`ws/src/70_bringup/lite3_bringup/README.md`、
     `ws/src/navigation/verification/verification/catalog.py`。
   - 上述落在 `package_sources_sha256` 指纹面的文档改动已触发两代际重建（见 §3），安装态探针已在新代际重跑。
+  - L1 第二轮复核（对 `5736cedd`）判 FAIL，四项阻断修复（第三次提交，2026-12-05 23:1x）：
+    - **B1 门禁悬空成员**：`gate_chain.txt` 第 12 件 REALGATE 撤出名单（成员 12→11，前 11 件与 rc 语义未动），
+      `run_gate_chain.sh` 的 REALGATE 分支同批撤除；删除 `test_real_migration_gate.py`（其被测件已在 `8f575c06` 删除）。
+      清单补入该件（356 行）；`GATE_ONLY=SYN,PYST` 复跑 `SYN rc=0`/`PYST rc=0`，串头现读 11 行。
+    - **B2 VENDOR 文档**：顶注补 `scripts/preflight_navigation.sh` 退役；L209/L234 标注为设计历史；
+      G3（L255）与推荐项（L268）的现场回执改由 `scripts/verify/v8_window_preflight.sh` 承担，不再引导已删脚本。
+    - **B3 根 README**：「传统启动」行改为 `mode_sim_bt.launch`/`mode_mapping`/`mode_localize`，并注明 2D launch 已退役。
+    - **B4 web 控制台**：02 节 2D 交互卡改为 `mode_sim_bt.launch` 3D 主链卡；`sim_pose.py --goal` 的已删入口命令删除；
+      「未实现/未接」行改述为 3D 主链真机通路；`lite3_gazebo_sim/README.md` 的 2D 交互条改为退役声明。
+    - **D5 字面登记**：`施工计划.md` R3-06 行与 `23_v9.1任务队列.md` 行名加入逐字「2D 导航移出 v9.1 交付范围」。
+    - 仍保留的退役名字面（均有归属）：`calibration_data.py`/`test_calibration.py` 的 `v8_flat2d_calibration_*`
+      为版本化协议标识；Safety `health_watch`/`health_monitor`/`90_supervisor`/`cmd_vel_mux` 键移交 Safety 战线（D3）；
+      `mode_localize.launch`/`scan_nav_real.launch`/`95_sim.launch`/`elevation_costmap.yaml`/`sim_pose_tf.py`/`sim_pose.py`
+      为历史注释（D2）；`web/assets/data/3d_runs.json` 与 `data/maps/real_lite3_20261103/env_inventory.txt`
+      为历史运行/现场盘点数据；`v_deferred_clause_scan.sh` 自测与 `test_v8_isolation.py`/`v8_isolation.py` 为退役反控夹具。
+    - `test_real_preflight_blocking.py` 现跑 2F（5 项），在基线 `0d603a6b` worktree 同跑同为 2F（7 项；两项 NAV 用例随
+      `mode_navigation` 退役删除）⇒ 既有失败、非本卡新增红；两份日志 `r306f_preflight_selftest_{baseline_0d603a6b,round3}.log`。
+    - 第三轮修复同样落在 `package_sources_sha256` 指纹面（VENDOR 文档），已再次触发两代际重建：
+      x86_sim `4c83130c…` / lite3 `6a5b1219…`，安装态无源码探针均 `PROBE_RC=0`（§3/§4）。
 
 ## 7. 独立 L1
 
-首轮 L1 对 `8f575c06` 判 FAIL（阻断 B1 已修，见 §6）。第二次提交后由独立 unit/session 重做 L1；
-被审提交与 L1 绑定见 Bridge `done` 记录；本 README、清单与全部日志随被审提交入库（报告另起
-`docs(verify)` 提交）。
+首轮 L1 对 `8f575c06` 判 FAIL（阻断 B1 已修，见 §6）；第二轮 L1 对 `5736cedd` 判 FAIL（阻断 B1–B4 已修，见 §6）。
+第三轮提交后由独立 unit/session 重做 L1；被审提交与 L1 绑定见 Bridge `done` 记录；本 README、清单与全部日志
+随被审提交入库（报告另起 `docs(verify)` 提交）。

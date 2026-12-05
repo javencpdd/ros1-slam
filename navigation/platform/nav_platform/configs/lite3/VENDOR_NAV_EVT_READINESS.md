@@ -7,7 +7,7 @@
 （`Runbook:4` 仍要求作业窗＋单项作业单）。本件不构成单项作业许可，不代替权利方签字，
 不产生 PASS/FAIL。所有官方数值均为只读勘察读数，一律标为「禁止回填」。
 
-> **R3-06F（2026-12-05）退役注**：`mode_navigation.launch` 等 2D 导航 launch 已随 2D 导航栈退役删除（见 `note/进度/00_专题/00_v9.1_R3-06F_2D导航退役_2026-12-05/`）；本文对该 launch 的引用仅为历史记录。现行 3D 入口见 `mode_sim_bt.launch` 与 `lite3_real_3d.app.yaml`。同批退役的还有 `framework/nodes/nav_init_readiness_node.py`、`framework/tests/test_nav_init_readiness.py`、`framework/vendor_nav_chain.py` 及其单测；下文对它们的描述仅作为设计历史，不再对应仓内现行件。
+> **R3-06F（2026-12-05）退役注**：`mode_navigation.launch` 等 2D 导航 launch 已随 2D 导航栈退役删除（见 `note/进度/00_专题/00_v9.1_R3-06F_2D导航退役_2026-12-05/`）；本文对该 launch 的引用仅为历史记录。现行 3D 入口见 `mode_sim_bt.launch` 与 `lite3_real_3d.app.yaml`。同批退役的还有 `framework/nodes/nav_init_readiness_node.py`、`framework/tests/test_nav_init_readiness.py`、`framework/vendor_nav_chain.py`、`scripts/preflight_navigation.sh` 及其单测；下文对它们的描述仅作为设计历史，不再对应仓内现行件。G3/G4 的现场回执改由 `scripts/verify/v8_window_preflight.sh` 承担。
 
 采集时间 2026-11-09；采集方式＝对 `192.168.1.103`（hostname `lite`，用户 `ysc`）的**只读** SSH
 勘察，未写远端、未下载官方源文件、未启动任何官方脚本、未执行任何策略或二进制。
@@ -206,7 +206,7 @@ mbf_costmap_nav + safe_cmd_vel_mux**。两者不是同一框架，**接口名可
 | `framework/tests/test_vendor_nav_chain.py` | 16 个定向单测 | — |
 | `framework/tests/test_nav_init_readiness.py` | 12 个定向单测（ROS stub，无需 roscore） | — |
 | `framework/tests/test_evt_gates.py` | 13 个定向单测（入场不放门、空白模板审计） | — |
-| `scripts/preflight_navigation.sh` 追加第 7 项 | 显式 `VENDOR_NAV_REPORT=1` 才打印官方链对照 | 默认关闭，**不参与 rc** |
+| `scripts/preflight_navigation.sh` 追加第 7 项 | 显式 `VENDOR_NAV_REPORT=1` 才打印官方链对照 | 默认关闭，**不参与 rc**（该脚本已于 R3-06F 退役删除，本行为设计历史） |
 
 就绪门三档：`off`（完全惰性，`start()` 在需要 ROS 之前就返回）｜`shadow`（只报不拦）｜
 `assist`（只在诊断话题里给 `veto` **建议**，不写 `/cmd_vel`、不碰 mux／hold／ros2qnx、
@@ -233,7 +233,8 @@ mbf_costmap_nav + safe_cmd_vel_mux**。两者不是同一框架，**接口名可
   反推复原、模块三连、模板空白审计、默认路径零回归、文档数字与实物对表。
 - `preflight_navigation.sh` 默认路径：改前改后 stdout 与 rc **逐字一致**
   （`VENDOR_NAV_REPORT` 未设时新增分支完全不打印）；`VENDOR_NAV_REPORT=1` 时打印对照，
-  rc 与默认路径相同；`bash -n` 通过。
+  rc 与默认路径相同；`bash -n` 通过。（该脚本已于 R3-06F 退役删除；本条为当批历史读数，
+  现行现场回执由 `scripts/verify/v8_window_preflight.sh` 与门禁串承担。）
 - 既有相关单测与门禁 `SYN`／`PYST` 见收口报告。
 - 证据自带字段：`hardware=false`／`live_topic_writes=0`／`motion_topic_writes=0`／
   `gate_thresholds_modified=false`／`produces_pass_fail=false`／
@@ -252,7 +253,8 @@ mbf_costmap_nav + safe_cmd_vel_mux**。两者不是同一框架，**接口名可
    `evt_gates.py` 的 `physical presence` 检查已按该角色目录**逐个点名拒判**；
    判据面（L1 独立实例裁定）署名仍是合规用法，两者不混。
 2. **G3**：外参实测值、`base_link→rslidar` 实装方式（驱动提供还是静态 TF）、
-   `preflight_navigation.sh` 现场 rc=0 回执。
+   现场窗口预检 rc=0 回执（原 `preflight_navigation.sh` 已随 R3-06F 退役，
+   改由 `scripts/verify/v8_window_preflight.sh` 承担，G3 判据不变）。
 3. **G1 签值**：`SIM_TO_REAL_PARAM_SHEET.yaml.template` 的 20 个 `real_value`
    （外参／TF／速度上限／判据门值／地图版本）逐项给值与依据；本批一个都没填。
 4. **G4**：`enable_motion`／`ros2qnx` 真机链路、`assist` 档接安全链的授权。
@@ -265,7 +267,7 @@ mbf_costmap_nav + safe_cmd_vel_mux**。两者不是同一框架，**接口名可
 ### 推荐选项（供真人勾）
 
 - **甲（推荐）**：按门推进——先给 G2 作业窗与单项作业单，同时让现场量外参填 G1/G3；
-  G4 真机执行前再跑一次 `preflight_navigation.sh`。理由是 G4 一旦放行即产生实物动作，
+  G4 真机执行前再跑一次 `scripts/verify/v8_window_preflight.sh`。理由是 G4 一旦放行即产生实物动作，
   且 `Runbook:4/:236` 的硬约束需要留痕。
 - **乙**：先用现有仿真台做一次 EVT 预演（不接真机、不填外参），把影子门 `shadow` 档
   与门控状态机在仿真里跑通，再进 G2。适合先验证门本身是否好用。

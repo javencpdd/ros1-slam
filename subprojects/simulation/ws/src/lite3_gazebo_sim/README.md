@@ -105,8 +105,9 @@ z mean **0.9713 m**、max 2.03 m；0 个 >1 s 间隔/xy>0.5 m 段。仍只测 SL
 无导航/运动学、非 formal。只验证 SLAM 时不需要 support_map/app/step 语义；
 地图/楼梯语义缺口只影响 03 导航全链。
 
-- **2D 交互**：`roslaunch lite3_bringup interactive_2d.launch rviz:=true`（Gazebo m1 + MBF +
-  `mbf_goal_bridge`）；RViz 显示 `/map`、MID360 点云和 Lite3 模型，2D Nav Goal 走 MBF。
+- **2D 交互（已退役）**：原 `roslaunch lite3_bringup interactive_2d.launch rviz:=true` 入口
+  已随 R3-06F 退役删除（证据见 `note/进度/00_专题/00_v9.1_R3-06F_2D导航退役_2026-12-05/`）；
+  现行 3D 主链入口为 `roslaunch lite3_bringup mode_sim_bt.launch`（见下表 3D 交互）。
 - **3D 交互（预生成图）**：`app_runner.py --app .../nist_sensor_3d.yaml --execute --interactive --rviz`；
   RViz 显示 support surface、Lite3 和路径，Publish Point 选面。
   **这张卡本身只做 3D 导航**：固定预生成 `nist_sensor@2` 图、`localization.source=carrier`、

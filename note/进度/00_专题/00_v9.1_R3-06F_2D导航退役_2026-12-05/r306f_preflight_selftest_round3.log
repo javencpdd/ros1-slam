@@ -1,0 +1,38 @@
+test_calibrated_motion_entry_stays_alive (__main__.BlockingTest)
+达标 ⇒ 常驻不退出（required 语义要求它活着）。 ... FAIL
+test_uncalibrated_blocks_with_nonzero_exit (__main__.BlockingTest)
+未标定 + 会动的入口 ⇒ 必须非零退出（这是"阻断启动"的唯一硬证据）。 ... ok
+test_warn_only_entry_does_not_exit (__main__.BlockingTest)
+反控：不运动的入口（require_calibrated=false）必须**不退出**，否则采不到标定数据。 ... FAIL
+test_localize_warns_only (__main__.LaunchStaticTest) ... /home/jack/ysc-code/ros1-slam/scripts/verify/test_real_preflight_blocking.py:119: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/jack/ysc-code/ros1-slam/ws/src/70_bringup/lite3_bringup/launch/mode_localize.launch' mode='r' encoding='utf-8'>
+  body = open(LOCALIZE, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_simulation_entry_is_independent (__main__.LaunchStaticTest)
+仿真域必须完全不含这两个真机闸（域独立）。 ... /home/jack/ysc-code/ros1-slam/scripts/verify/test_real_preflight_blocking.py:127: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/jack/ysc-code/ros1-slam/ws/src/70_bringup/lite3_bringup/launch/mode_sim_hdl.launch' mode='r' encoding='utf-8'>
+  body = open(SIM, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+======================================================================
+FAIL: test_calibrated_motion_entry_stays_alive (__main__.BlockingTest)
+达标 ⇒ 常驻不退出（required 语义要求它活着）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/scripts/verify/test_real_preflight_blocking.py", line 112, in test_calibrated_motion_entry_stays_alive
+    self.assertEqual('timeout', rc, '达标后节点退出了：required 会误杀整窗')
+AssertionError: 'timeout' != 1 : 达标后节点退出了：required 会误杀整窗
+
+======================================================================
+FAIL: test_warn_only_entry_does_not_exit (__main__.BlockingTest)
+反控：不运动的入口（require_calibrated=false）必须**不退出**，否则采不到标定数据。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/scripts/verify/test_real_preflight_blocking.py", line 101, in test_warn_only_entry_does_not_exit
+    self.assertEqual('timeout', rc, '只告警的入口退出了，建图/定位干跑会被打死')
+AssertionError: 'timeout' != 1 : 只告警的入口退出了，建图/定位干跑会被打死
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.535s
+
+FAILED (failures=2)

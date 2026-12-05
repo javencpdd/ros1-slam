@@ -590,7 +590,7 @@
           <thead><tr><th>状态</th><th>内容</th></tr></thead>
           <tbody>
             <tr><td><span class="badge ok">已实现（机制/装配/运行面）</span></td><td>graph YAML · manifest v2 · 端口/边/DAG/命令唯一 · 2D/3D Path 与地图维度检查 · Assembly/ProcessRunner · MapService/MapDelta · app/task/map registry + surface resolver · Gazebo carrier · GT/LIO 对比 · 全局→MuJoCo 四足 2/2 · A6 NDT 静态 relocalize/lease · 源时间/单调时钟守卫 · 仿真退出 hold 零速 · two_floor_nav 自动四例 4/4</td></tr>
-            <tr><td><span class="badge pend">未实现/未接</span></td><td>M20 真实适配 · 可复现训练器 · 真机 formal 与真实目标编译/接线 · A1/A4/A5 formal 签署 · A6 运动/kidnapped/真机 · #151 formal 两键 · <code>mode_navigation</code>/<code>ros2qnx</code> 真机运动通路 · Gazebo 四足步态（物理四足仅在 MuJoCo）</td></tr>
+            <tr><td><span class="badge pend">未实现/未接</span></td><td>M20 真实适配 · 可复现训练器 · 真机 formal 与真实目标编译/接线 · A1/A4/A5 formal 签署 · A6 运动/kidnapped/真机 · #151 formal 两键 · 3D 主链真机运动通路（<code>ros2qnx</code> 接线；原 2D <code>mode_navigation</code> 入口已随 R3-06F 退役） · Gazebo 四足步态（物理四足仅在 MuJoCo）</td></tr>
             <tr><td><span class="badge info">开发中/边界</span></td><td>two_floor_nav 交互式/真机未验 · 跨主机实际异机传输 · include 入边通用 remap · 完整全局走廊传递 · V8-X1 0.6 m 阶沿鲁棒性 · 以上运行证据均非 formal/真机</td></tr>
           </tbody>
         </table>
@@ -841,23 +841,21 @@ docker exec -d ros1-slam-sim-viz bash -lc 'source /opt/ros/noetic/setup.bash; ex
 
       <div class="notice reveal"><b>Gazebo 11 EOL</b>：启动时提示 Gazebo 11 classic 于 2025-01 EOL，属上游公告，不是启动失败。本仓冻结 ROS1 Noetic + Gazebo 11.15.1；新 Gazebo（<span class="mono">gz-sim</span>）需 ROS2 + 插件/世界重写，属独立 L2 迁移，不在当前 ROS1 线内替换。当前读数继续以 Gazebo 11 为准。</div>
 
-      <div class="subhead" id="sim-interactive"><span class="idx">02</span><h3>交互式导航：已有地图上选目标（2D / 3D）</h3><span class="badge info">更新：2026-11-08</span><span class="rule"></span></div>
+      <div class="subhead" id="sim-interactive"><span class="idx">02</span><h3>交互式导航：已有地图上选目标（3D）</h3><span class="badge info">更新：2026-12-05</span><span class="rule"></span></div>
 
-      <div class="notice info reveal"><b>这一节只做导航</b>：地图和定位已经就绪，这里的“交互”指在 RViz 里点目标，<b>不是</b>边跑边建图。2D 走 MBF；3D 用预生成支撑图和 carrier 位姿。要“先建图再导航”，去 03。</div>
+      <div class="notice info reveal"><b>这一节只做导航</b>：地图和定位已经就绪，这里的“交互”指在 RViz 里点目标，<b>不是</b>边跑边建图。3D 用预生成支撑图和 carrier 位姿。原 2D 交互链（<span class="mono">interactive_2d.launch</span> / MBF）已随 R3-06F 退役删除。要“先建图再导航”，去 03。</div>
 
       <div class="grid g2 code-cards">
         <article class="card reveal">
-          <h3>2D · RViz 2D Nav Goal → MBF</h3>
-          <p>起 Gazebo m1 + MBF + <span class="mono">mbf_goal_bridge</span> + RViz。RViz 默认显示 <span class="mono">/map</span> 底图、MID360 点云和 Lite3 模型；工具栏点 <b>2D Nav Goal</b>，桥把 <span class="mono">/move_base_simple/goal</span> 转成 MBF action。</p>
-          <pre><code><span class="cmt"># 容器 sim-viz；一条命令起 2D 交互场景</span>
+          <h3>3D 主链 · mode_sim_bt.launch（自研导航链）</h3>
+          <p>仿真里由 <span class="mono">mode_sim_bt.launch</span> 起自研全局规划、局部执行与 Safety 链（BT 入口）；<span class="mono">global_backend</span> 可选 Support 或 FAR。地图与位姿就绪后，在 RViz 里对目标发 3D 目标。BT/任务链的验收口径见 05。</p>
+          <pre><code><span class="cmt"># 容器 sim-viz；3D 主链仿真入口</span>
 <span class="kw">cd</span> /home/jack/ysc-code/ros1-slam/docker
 docker compose exec sim-viz bash -lc '
   source /opt/ros/noetic/setup.bash
   source /opt/ros1-slam/ws/devel/setup.bash
-  export ROS_MASTER_URI=http://127.0.0.1:11313
-  export GAZEBO_MASTER_URI=http://127.0.0.1:11345
-  roslaunch lite3_gazebo_sim interactive_2d.launch rviz:=true'</code><button class="copy">复制</button></pre>
-          <div class="tags"><span class="tag">11313/11345</span><span class="tag">MBF</span><span class="tag">2D Nav Goal</span></div>
+  roslaunch lite3_bringup mode_sim_bt.launch global_backend:=support'</code><button class="copy">复制</button></pre>
+          <div class="tags"><span class="tag">mode_sim_bt</span><span class="tag">3D 主链</span><span class="tag">BT 入口</span></div>
         </article>
         <article class="card reveal">
           <h3>3D · RViz Publish Point 选面</h3>
@@ -1384,10 +1382,7 @@ bash web/assets/demo/start_lite3_mujoco_demo.sh --stop
 <span class="kw">cd</span> subprojects/simulation/ws/src/lite3_gazebo_sim/scripts
 <span class="cmt"># 起点 (1.0, 0.5)、朝 30°；落稳 2 s 并取消当前目标</span>
 python3 sim_pose.py --start 1.0 0.5 --yaw 30
-<span class="cmt"># flat2d move_base 目标</span>
-python3 sim_pose.py --goal 3.0 0.0 --yaw 0
-<span class="cmt"># MBF 目标（interactive_2d 已起）</span>
-python3 sim_pose.py --goal 3.0 0.0 --goal-backend mbf --wait-result-s 60
+<span class="cmt"># 说明：flat2d move_base / MBF 目标入口已随 2D 栈退役，不再提供命令示例</span>
 <span class="cmt"># 读当前模型位姿与 /odom</span>
 python3 sim_pose.py --status</code><button class="copy">复制</button></pre>
           <div class="tags"><span class="tag">map 系</span><span class="tag">lite3_planar</span><span class="tag">不直写 cmd_vel</span></div>

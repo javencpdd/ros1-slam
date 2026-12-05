@@ -1,0 +1,46 @@
+test_calibrated_motion_entry_stays_alive (__main__.BlockingTest)
+达标 ⇒ 常驻不退出（required 语义要求它活着）。 ... FAIL
+test_uncalibrated_blocks_with_nonzero_exit (__main__.BlockingTest)
+未标定 + 会动的入口 ⇒ 必须非零退出（这是"阻断启动"的唯一硬证据）。 ... ok
+test_warn_only_entry_does_not_exit (__main__.BlockingTest)
+反控：不运动的入口（require_calibrated=false）必须**不退出**，否则采不到标定数据。 ... FAIL
+test_localize_warns_only (__main__.LaunchStaticTest) ... /tmp/r306f_base/scripts/verify/test_real_preflight_blocking.py:137: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/r306f_base/ws/src/70_bringup/lite3_bringup/launch/mode_localize.launch' mode='r' encoding='utf-8'>
+  body = open(LOCALIZE, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_motion_gate_cancels_into_bt (__main__.LaunchStaticTest) ... /tmp/r306f_base/scripts/verify/test_real_preflight_blocking.py:130: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/r306f_base/ws/src/70_bringup/lite3_bringup/launch/mode_navigation.launch' mode='r' encoding='utf-8'>
+  body = open(NAV, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_navigation_guard_is_required_and_bound_to_motion (__main__.LaunchStaticTest) ... /tmp/r306f_base/scripts/verify/test_real_preflight_blocking.py:120: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/r306f_base/ws/src/70_bringup/lite3_bringup/launch/mode_navigation.launch' mode='r' encoding='utf-8'>
+  body = open(NAV, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_simulation_entry_is_independent (__main__.LaunchStaticTest)
+仿真域必须完全不含这两个真机闸（域独立）。 ... /tmp/r306f_base/scripts/verify/test_real_preflight_blocking.py:145: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/r306f_base/ws/src/70_bringup/lite3_bringup/launch/mode_sim_hdl.launch' mode='r' encoding='utf-8'>
+  body = open(SIM, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+======================================================================
+FAIL: test_calibrated_motion_entry_stays_alive (__main__.BlockingTest)
+达标 ⇒ 常驻不退出（required 语义要求它活着）。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r306f_base/scripts/verify/test_real_preflight_blocking.py", line 113, in test_calibrated_motion_entry_stays_alive
+    self.assertEqual('timeout', rc, '达标后节点退出了：required 会误杀整窗')
+AssertionError: 'timeout' != 1 : 达标后节点退出了：required 会误杀整窗
+
+======================================================================
+FAIL: test_warn_only_entry_does_not_exit (__main__.BlockingTest)
+反控：不运动的入口（require_calibrated=false）必须**不退出**，否则采不到标定数据。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r306f_base/scripts/verify/test_real_preflight_blocking.py", line 102, in test_warn_only_entry_does_not_exit
+    self.assertEqual('timeout', rc, '只告警的入口退出了，建图/定位干跑会被打死')
+AssertionError: 'timeout' != 1 : 只告警的入口退出了，建图/定位干跑会被打死
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.455s
+
+FAILED (failures=2)
