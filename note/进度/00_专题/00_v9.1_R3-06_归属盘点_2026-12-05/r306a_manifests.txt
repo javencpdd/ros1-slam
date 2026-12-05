@@ -1,0 +1,13 @@
+v8.fw.carrier_lite3	?	declared	manifest_carrier_lite3.json
+v8.controller.dwa_adapter	apt ros-noetic-dwa-local-planner（Dockerfile:149；配置面 16 件引用 DWAPlannerROS/move_base）	declared	manifest_controller_dwa_adapter.json
+v8.controller.teb_adapter	apt ros-noetic-teb-local-planner（Dockerfile:148）	declared	manifest_controller_teb_adapter.json
+v8.global_localization.hdl	ws/src/20_localization/hdl_localization（＋hdl_global_localization/ndt_omp/fast_gicp）	declared	manifest_global_localization_hdl.json
+v8.global_localization.lite3	ws/src/20_localization/lite3_localization	declared	manifest_global_localization_lite3.json
+v8.global_planner.apt	apt ros-noetic-global-planner（Dockerfile:146—149；实栈 /planners=[GlobalPlanner]）	declared	manifest_global_planner_apt.json
+v8.local_planner.lite3_scan	ws/src/40_navigation/lite3_scan	declared	manifest_local_planner_lite3_scan.json
+v8.local_planner.scan_planner	ws/src/30_3rd/plan_manage（＋plan_env/path_searching/bspline_opt/traj_utils）	contract_tested	manifest_local_planner_scan_planner.json
+v8.map_server.apt	apt ros-noetic-map-server（R616 G6：不在仓内）	declared	manifest_map_server_apt.json
+v8.odometry.faster_lio	ws/src/10_slam/faster_lio	declared	manifest_odometry_faster_lio.json
+v8.odometry.lite3_slam	navigation/algorithms/mapping/lite3_slam	declared	manifest_odometry_lite3_slam.json
+v8.safety_arbiter.lite3	ws/src/60_safety/lite3_safety（＋lite3_supervisor）	declared	manifest_safety_arbiter_lite3.json
+v8.simulator.lite3_gazebo	ros1-slam-simulation/ws/src/lite3_gazebo_sim（＋local_sensing GPLv3、mockamap GPLv3、Mid360 插件 TODO、map_generator TODO）	declared	manifest_simulator_lite3_gazebo.json
