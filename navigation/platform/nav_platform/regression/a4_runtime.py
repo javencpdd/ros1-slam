@@ -24,8 +24,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 for sub in ('scenarios', 'contracts'):
     sys.path.insert(0, str(ROOT / sub))
-sys.path.insert(0, str(ROOT.parent.parent.parent / 'ws/src/80_algorithm/v8_algorithm/calibration'))
-sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/planning/global/spatial/support'))
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT.parents[2] / 'navigation/algorithms/common/trajectory_validation'))
+sys.path.insert(0, str(ROOT.parents[2] / 'navigation/algorithms/planning/global/spatial/support'))
 
 import calibration as cal  # noqa: E402
 import regression as reg  # noqa: E402

@@ -365,8 +365,9 @@ def measure(args):
               'p95_xy_m': float(np.percentile(values, 95)) if len(values) else None,
               'max_abs_yaw_rad': max((abs(row['yaw_error_rad']) for row in paired), default=None),
               'z_forced_zero_by_upstream': True}
-    from_calibration = ROOT / 'calibration/calibration.py'
-    sys.path.insert(0, str(from_calibration.parent))
+    sys.path.insert(0, str(ROOT / 'regression'))
+    sys.path.insert(0, str(ROOT / 'scenarios'))
+    sys.path.insert(0, str(ROOT.parents[2] / 'navigation/algorithms/common/trajectory_validation'))
     import calibration
     comparator = calibration.FROZEN['tolerances']['max_localization_error_m']['value']
     result = {'measurement_complete': failure is None and len(paired) >= 3,

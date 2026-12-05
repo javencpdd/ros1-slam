@@ -17,7 +17,7 @@
 | `src/50_task/` | 传统任务状态机与原语 |
 | `src/60_safety/` | M6 速度仲裁、超时、限速与 hold |
 | `src/70_bringup/` | 传统 mode 顶层 launch |
-| `src/80_algorithm/` | v8 算法过渡实现：`v8_algorithm`（representation／local_planner／calibration，全局规划已于 R3-01 迁往 [`navigation/algorithms/planning/global/spatial/support`](../navigation/algorithms/planning/global/spatial/support/)，`support_map` 与 `v8_grid` 已于 R3-03A 迁往 [`navigation/algorithms/common/geometry`](../navigation/algorithms/common/geometry/)）；2026-11-21 自平台层迁出 |
+| `src/80_algorithm/` | 已退役（R3-06I）：标定判据迁 [`nav_platform/regression`](../navigation/platform/nav_platform/regression/)、地形守卫迁 [`geometry/tests`](../navigation/algorithms/common/geometry/tests/)；全局规划已于 R3-01 迁往 [`spatial/support`](../navigation/algorithms/planning/global/spatial/support/)，`support_map` 与 `v8_grid` 已于 R3-03A 迁往 [`geometry`](../navigation/algorithms/common/geometry/)，局部规划已于 R3-02 迁往 [`local_native`](../navigation/algorithms/planning/local/spatial/local_native/) |
 | `src/90_supervisor/` | 心跳监管与 hold，不直接输出速度 |
 | `src/90_platform/` | v8 平台面：contracts／composer／registry／framework／orchestrator／validator／regression／boundary，加 `nav_bt` 编排；NDT 监测（原 `v8_ndt_odom`）已于 R3-06G 按正式名 `ndt_odom_monitor` 迁入 `navigation/algorithms/localization`；旧 `v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces` 并按正式名 `nav_msgs_ext` 接入；算法实现不在本层 |
 | `src/95_simulation/` | **2026-11-14 迁入 `subprojects/simulation`**：见 [subprojects/simulation](../subprojects/simulation/README.md)（独立 `ws/` 工作区） |
@@ -33,7 +33,7 @@
 | v8 app、task、地图与 graph 绑定 | [`nav_platform/framework/nodes/app_runner.py`](../navigation/platform/nav_platform/framework/nodes/app_runner.py)与[framework 说明](../navigation/platform/nav_platform/framework/README.md) |
 | v3执行域、机器人身份与运行前拒绝 | [`execution.py`](../navigation/platform/nav_platform/framework/execution.py)和[框架说明](../navigation/platform/nav_platform/framework/README.md)；声明/静态检查不作硬件许可 |
 | Lite3 本机 graph/应用模板 | [`nav_platform/configs/lite3/`](../navigation/platform/nav_platform/configs/lite3/)；各机覆盖使用 `*.local.app.yaml` |
-| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](../navigation/platform/nav_platform/common/pose_safety.py)、[`local ros_node.py`](src/80_algorithm/v8_algorithm/local_planner/ros_node.py)、[`Lite3 carrier`](../navigation/platform/nav_platform/framework/nodes/lite3_carrier_node.py)；物理停止链另验 |
+| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](../navigation/platform/nav_platform/common/pose_safety.py)、[`local ros_node.py`](../navigation/algorithms/planning/local/spatial/local_native/ros_node.py)、[`Lite3 carrier`](../navigation/platform/nav_platform/framework/nodes/lite3_carrier_node.py)；物理停止链另验 |
 | v8 装配/算法/协议阅读地图 | [项目架构与目录](../note/架构/项目架构与目录.md) |
 | 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](../navigation/platform/nav_platform/framework/tools/map_from_pcd.py) |
 | Gazebo world/launch | [`lite3_gazebo_sim/`](../subprojects/simulation/ws/src/lite3_gazebo_sim/) |
@@ -60,7 +60,6 @@
 | `v8_simulation` | [仿真薄入口与依赖](../subprojects/simulation/ws/src/v8_simulation/README.md) |
 | `lite3_description` | [README](../subprojects/simulation/ws/src/lite3_description/README.md) |
 | `nav_platform` | [README](../navigation/platform/nav_platform/README.md) |
-| `v8_algorithm` | [包目录](src/80_algorithm/v8_algorithm/)（representation／local_planner／calibration 过渡包，无独立 README；各子目录有 README；`support_map` 已迁出至几何公共包） |
 | `lite3_global_planning` | [README](../navigation/algorithms/planning/global/spatial/support/README.md)（支撑图全局规划与 ROS 入口；R3-01 自 `v8_algorithm/planner` 迁入，R3-SPATIAL 拆至 `spatial/support`） |
 | `lite3_global_far` | [README](../navigation/algorithms/planning/global/spatial/far/README.md)（FAR 项目侧适配与 launch；R3-SPATIAL 自 `lite3_global_planning` 拆分） |
 | `navigation_geometry` | [几何公共包](../navigation/algorithms/common/geometry/)（含 `v8_grid` 栅格化基元与 `support_map` 支撑图生产者；R3-03A 自 `80_algorithm` 迁入，差异自测在 `tests/test_differential.py`） |

@@ -9,9 +9,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '../../navigation/platform/nav_platform/scenarios').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '../../navigation/platform/nav_platform/src').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '../../navigation/algorithms/planning/global/spatial/support').resolve()))
+sys.path.insert(0, str((HERE.parent / 'scenarios').resolve()))
+sys.path.insert(0, str((HERE.parent / 'src').resolve()))
+sys.path.insert(0, str((HERE.parents[3] / 'navigation/algorithms/planning/global/spatial/support').resolve()))
+sys.path.insert(0, str((HERE.parents[3] / 'navigation/algorithms/common/trajectory_validation').resolve()))
 import calibration as cal  # noqa: E402
 import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402

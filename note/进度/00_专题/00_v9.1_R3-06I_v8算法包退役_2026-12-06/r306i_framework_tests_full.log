@@ -1,0 +1,544 @@
+test_app_carrier_mode (unittest.loader._FailedTest) ... ERROR
+test_app_health (unittest.loader._FailedTest) ... ERROR
+test_asset_paths (unittest.loader._FailedTest) ... ERROR
+test_bt_graph_assembly (unittest.loader._FailedTest) ... ERROR
+test_same_port_swap_keeps_bt_and_wrong_type_fails (test_bt_swap_contract.PlannerSwapContractTests) ... FAIL
+test_capability_selection (unittest.loader._FailedTest) ... ERROR
+skipped 'rospy unavailable'
+test_empty_input (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_payload_schema (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_roi_and_ground_removed (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_self_filter (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_two_objects_two_boxes (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_velocity_clamped (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_velocity_from_motion (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_voxel_downsample (test_dynamic_obstacles.DynamicObstacleTests) ... ok
+test_cloud_timeout_is_blind (test_dynamic_obstacles_heartbeat.GateTest)
+②曾收过云但断流超时：不许发。 ... ok
+test_duplicate_frame_not_new_data (test_dynamic_obstacles_heartbeat.GateTest)
+⑤同一 stamp 重复到达：不算新数据，不许借此维持"健康"。 ... ok
+test_fresh_frame_passes_gate (test_dynamic_obstacles_heartbeat.GateTest) ... ok
+test_never_received_cloud_is_blind (test_dynamic_obstacles_heartbeat.GateTest)
+①启动期从未收云：不许发（原实现从第一拍就 blind，正是车不走的直接原因）。 ... ok
+test_none_and_garbage_are_rejected (test_dynamic_obstacles_heartbeat.ShouldPublishTest) ... ok
+test_ok_publishes_even_when_empty (test_dynamic_obstacles_heartbeat.ShouldPublishTest) ... ok
+test_ok_with_objects_publishes (test_dynamic_obstacles_heartbeat.ShouldPublishTest) ... ok
+test_six_states_never_publish (test_dynamic_obstacles_heartbeat.ShouldPublishTest) ... ok
+test_all_six_gates_declared_with_authority (test_evt_gates.EvtGateTests) ... ok
+test_empty_evidence_refused_not_green (test_evt_gates.EvtGateTests) ... ok
+test_entry_does_not_release_inner_l2_gates (test_evt_gates.EvtGateTests) ... ok
+test_entry_token_is_explicit_and_not_inferred (test_evt_gates.EvtGateTests) ... ok
+test_injection_and_reverse_control (test_evt_gates.EvtGateTests) ... ok
+test_l2_gate_needs_explicit_release_token (test_evt_gates.EvtGateTests) ... ok
+test_missing_role_directory_does_not_raise (test_evt_gates.EvtGateTests) ... ok
+test_presence_guard_applies_to_estop_too (test_evt_gates.EvtGateTests) ... ok
+test_role_table_reads_the_real_role_directory (test_evt_gates.EvtGateTests) ... ok
+test_selftest_passes (test_evt_gates.EvtGateTests) ... ok
+test_sheet_has_no_vendor_numbers_from_official_stack (test_evt_gates.EvtGateTests) ... ok
+test_sheet_injection_effectiveness_and_reverse_control (test_evt_gates.EvtGateTests) ... ok
+test_sheet_is_blank_and_guarded (test_evt_gates.EvtGateTests) ... ok
+test_sheet_refuses_empty_and_detects_missing_guard (test_evt_gates.EvtGateTests) ... ok
+test_spawned_agent_role_is_not_physical_presence (test_evt_gates.EvtGateTests) ... ok
+test_unknown_gate_refused (test_evt_gates.EvtGateTests) ... ok
+test_withdrawing_entry_flips_stage_flag_but_not_gate_states (test_evt_gates.EvtGateTests) ... ok
+test_execution (unittest.loader._FailedTest) ... ERROR
+test_framework (unittest.loader._FailedTest) ... ERROR
+test_assist_vetoes_slope_misclassification (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_contract_gates_reach_decision (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_default_gait_sequence_unchanged (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_defaults_are_conservative (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_gait_change_republishes_inside_window_only (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_moving_pose_blocks_republish (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_shadow_channel_publishes_terrain (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_shadow_never_changes_gait (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_status_reports_source_and_mode (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_template_contract_falls_back (test_gait_guard_wiring.GaitGuardWiringTests) ... ok
+test_graph_3d_assembly (unittest.loader._FailedTest) ... ERROR
+test_graph_wiring (unittest.loader._FailedTest) ... ERROR
+test_hotswap (unittest.loader._FailedTest) ... ERROR
+test_allow_unverified_releases_unknown_but_marks_degraded (test_lite3_carrier.CarrierTests)
+显式降级口：允许放行"未知"，但状态里必须留 degraded 痕迹（不得静默）。 ... ok
+test_bad_frame_source_cannot_be_reused_after_merely_fixing_label (test_lite3_carrier.CarrierTests) ... ok
+test_defaults_fail_closed_without_health_signals (test_lite3_carrier.CarrierTests)
+默认全开、但没有收敛/质量两路信号 ⇒ 必须报不健康。 ... ok
+test_duplicate_tf_cannot_renew_during_paused_ros_clock (test_lite3_carrier.CarrierTests) ... ok
+test_future_tf_requery_does_not_heal_when_ros_clock_catches_up (test_lite3_carrier.CarrierTests) ... ok
+test_lookup_after_clock_sampling_has_no_artificial_future (test_lite3_carrier.CarrierTests) ... ok
+test_lookup_failure_and_source_regression_need_new_measurement (test_lite3_carrier.CarrierTests) ... ok
+test_odom_relabel_zero_child_and_invalid_geometry_rejected (test_lite3_carrier.CarrierTests) ... ok
+test_old_future_zero_and_wrong_tf_frames_never_publish_pose (test_lite3_carrier.CarrierTests) ... ok
+test_old_tf_cache_cannot_restore_after_clock_reset_and_catchup (test_lite3_carrier.CarrierTests) ... ok
+test_publish_and_invalidation_are_serialized (test_lite3_carrier.CarrierTests) ... ok
+test_rollback_invalidates_then_new_epoch_sample_recovers (test_lite3_carrier.CarrierTests) ... ok
+test_spin_evaluates_wall_timeout_while_ros_time_stays_paused (test_lite3_carrier.CarrierTests) ... ok
+test_tf_new_epoch_can_cross_previous_stamp_without_blacklist (test_lite3_carrier.CarrierTests) ... ok
+test_topic_fault_needs_new_source_progress_not_duplicate (test_lite3_carrier.CarrierTests) ... ok
+test_valid_tf_uses_original_stamp_and_nonblocking_query (test_lite3_carrier.CarrierTests) ... ok
+test_valid_topic_preserves_frame_stamp_and_normalizes_without_mutation (test_lite3_carrier.CarrierTests) ... ok
+test_empty (test_localization_compare.CompareTests) ... ok
+test_error_stats_and_alignment (test_localization_compare.CompareTests) ... ok
+test_rpe_detects_relative_yaw (test_localization_compare.CompareTests) ... ok
+test_rpe_zero_for_constant_offset (test_localization_compare.CompareTests) ... ok
+test_tracking_stats_gaps_and_segments (test_localization_compare.CompareTests) ... ok
+test_tracking_stats_removes_constant_frame_offset (test_localization_compare.CompareTests) ... ok
+test_localization_contract (unittest.loader._FailedTest) ... ERROR
+test_all_good_is_healthy_without_reasons (test_localization_status.ClassifyTest) ... ok
+test_bad_stamp_beats_stale (test_localization_status.ClassifyTest) ... ok
+test_jump_beats_relocalizing (test_localization_status.ClassifyTest) ... ok
+test_jump_reason_wins_over_stale (test_localization_status.ClassifyTest)
+跳变样本被拒收后位姿也会变旧；成因必须报跳变，不能只报过期。 ... ok
+test_model_drift_reason_is_part_of_the_contract (test_localization_status.ClassifyTest)
+外参漂移码必须被状态面接受，否则节点会静默停止发布状态面与健康面。 ... ok
+test_no_sample_is_unknown (test_localization_status.ClassifyTest) ... ok
+test_relocalizing_is_degraded (test_localization_status.ClassifyTest) ... ok
+test_reported_lost_is_unhealthy (test_localization_status.ClassifyTest)
+算法自报"丢了"时位姿可能仍然新鲜，但不能再当运动依据。 ... ok
+test_stale_is_unhealthy (test_localization_status.ClassifyTest) ... ok
+test_unreported_quality_cannot_be_healthy (test_localization_status.ClassifyTest)
+源没声明收敛（含 unknown）就不能当健康源——默认不许替算法签"已收敛"。 ... ok
+test_health_follows_status (test_localization_status.HealthPayloadTest) ... ok
+test_health_needs_a_status_payload (test_localization_status.HealthPayloadTest) ... ok
+test_health_ttl_range (test_localization_status.HealthPayloadTest) ... ok
+test_missing_required_field_is_rejected (test_localization_status.SchemaCrossCheckTest) ... ok
+test_reason_enum_matches_schema (test_localization_status.SchemaCrossCheckTest)
+契约常量与 schema enum 不得漂移：新增原因码必须两边一起改。 ... ok
+test_status_and_health_validate (test_localization_status.SchemaCrossCheckTest) ... ok
+test_gt_source_allowed_only_explicitly (test_localization_status.SourcePolicyTest) ... ok
+test_gt_source_is_refused_by_default (test_localization_status.SourcePolicyTest) ... ok
+test_known_sources_pass (test_localization_status.SourcePolicyTest) ... ok
+test_unknown_source_is_refused (test_localization_status.SourcePolicyTest) ... ok
+test_duplicate_reasons_are_refused (test_localization_status.StatusPayloadTest) ... ok
+test_gt_fallback_is_always_false (test_localization_status.StatusPayloadTest) ... ok
+test_healthy_must_be_fresh (test_localization_status.StatusPayloadTest) ... ok
+test_healthy_payload (test_localization_status.StatusPayloadTest) ... ok
+test_healthy_with_reasons_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_non_finite_stamp_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_unhealthy_without_reasons_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_unknown_cannot_be_fresh (test_localization_status.StatusPayloadTest) ... ok
+test_unknown_reason_code_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_unknown_state_name_is_refused (test_localization_status.StatusPayloadTest) ... ok
+test_map_frame_and_asset_audit (unittest.loader._FailedTest) ... ERROR
+test_goals_single_and_multi (test_mission.GoalWireTests) ... ok
+test_identity_is_required_and_validated (test_mission.GoalWireTests) ... ok
+test_single_goal_wire (test_mission.GoalWireTests) ... ok
+test_timeout_fallback_and_rejections (test_mission.GoalWireTests) ... ok
+test_goal_and_goals_disagree_refused (test_mission.TaskResolutionTests) ... ok
+test_multi_goal_resolves_order_and_first_legacy_goal (test_mission.TaskResolutionTests) ... ok
+test_task_needs_goal (test_mission.TaskResolutionTests) ... ok
+test_fresh_source_maps_twist_and_identity (test_motion_adapter.MotionAdapterTests) ... ok
+test_generation_never_rewinds_or_accepts_garbage (test_motion_adapter.MotionAdapterTests) ... ok
+test_generation_sync_drops_old_source (test_motion_adapter.MotionAdapterTests)
+撤权换代后，旧速度不得贴着新代次复活（R2-06 实跑根因）。 ... ok
+test_invalid_twist_is_zero_not_passthrough (test_motion_adapter.MotionAdapterTests) ... ok
+test_recovery_resumes_after_invalidation (test_motion_adapter.MotionAdapterTests) ... ok
+test_seq_is_monotonic_and_ttl_bounded (test_motion_adapter.MotionAdapterTests) ... ok
+test_stale_source_gets_zero_then_stops (test_motion_adapter.MotionAdapterTests) ... ok
+test_navigation_app (unittest.loader._FailedTest) ... ERROR
+test_shims_exist_for_the_three_algorithm_nodes (test_node_entrypoints.NodeEntrypointTest) ... ok
+test_supported_graphs_use_top_level_node_types (test_node_entrypoints.NodeEntrypointTest) ... ok
+test_box_size_preserved (test_object_tracker.TrackerTests) ... ok
+test_coast_then_drop (test_object_tracker.TrackerTests) ... ok
+test_constant_velocity_estimated (test_object_tracker.TrackerTests) ... ok
+test_new_object_gets_new_id (test_object_tracker.TrackerTests) ... ok
+test_static_object_velocity_near_zero (test_object_tracker.TrackerTests) ... ok
+test_two_objects_keep_two_tracks (test_object_tracker.TrackerTests) ... ok
+test_center_is_preserved (test_obstacle_contract.BoxContractTest) ... ok
+test_degenerate_axis_is_inflated (test_obstacle_contract.BoxContractTest) ... ok
+test_healthy_box_untouched (test_obstacle_contract.BoxContractTest) ... ok
+test_local_accepts_result (test_obstacle_contract.BoxContractTest) ... ok
+test_planner_requires_start_before_planning (test_p2_probe_contract.ProbeContractTest) ... ok
+test_probe_publishes_start_on_the_declared_topic (test_p2_probe_contract.ProbeContractTest) ... ok
+test_support_graphs_declare_global_start_as_external (test_p2_probe_contract.ProbeContractTest) ... ok
+test_app_safe_root_discovery_never_falls_back_to_a_process (test_paths.RootPathTests) ... ok
+test_environment_override_precedes_markers_and_git (test_paths.RootPathTests) ... ok
+test_failed_or_unavailable_git_uses_documented_fallback (test_paths.RootPathTests) ... ok
+test_git_fallback_remains_available_when_explicitly_enabled (test_paths.RootPathTests) ... ok
+test_runtime_image_structure_without_git_note_or_readme_needs_no_git (test_paths.RootPathTests) ... ok
+test_source_and_worktree_file_markers_need_no_git_process (test_paths.RootPathTests) ... ok
+test_ascii_and_binary_read (test_pcd_stats.PcdStatsTests) ... ok
+test_clearance_and_transform (test_pcd_stats.PcdStatsTests) ... ok
+test_algorithm_entries_are_declared_by_manifests_only (test_platform_dependency_policy.DependencyPolicyTests)
+入口属于算法包：平台 scripts/ 下不应再出现算法私有入口。 ... ok
+test_package_xml_has_no_algorithm_implementation_depend (test_platform_dependency_policy.DependencyPolicyTests) ... ok
+test_2d_local_with_3d_global_is_rejected (test_preflight.PreflightTests) ... ok
+test_command_overlap_graph_keeps_single_arbiter (test_preflight.PreflightTests) ... ok
+test_config_file_is_checked_and_rendered (test_preflight.PreflightTests) ... ok
+test_config_on_include_is_rejected (test_preflight.PreflightTests) ... ok
+test_map_schema_must_match_component_dimensions (test_preflight.PreflightTests) ... ok
+test_missing_bad_duplicate_and_non_mapping_configs_are_rejected (test_preflight.PreflightTests) ... ok
+test_native_planner_graph_binds_config_and_command (test_preflight.PreflightTests) ... ok
+test_pose_mux_graph_is_registrable (test_preflight.PreflightTests) ... ok
+test_real_3d_chain_wires_cache_merge_and_planners (test_preflight.PreflightTests) ... ok
+test_real_global3d_topic_graph_is_registrable (test_preflight.PreflightTests) ... ok
+test_semantic_obstacle_graph_binds_both_consumers (test_preflight.PreflightTests) ... ok
+test_semantic_planning_graph_wires_the_bridge (test_preflight.PreflightTests) ... ok
+test_adapter_ports (test_robot.RobotTests) ... ok
+test_declared_profile_cannot_drive_planning (test_robot.RobotTests) ... ok
+test_robot_switch_changes_launch_not_ports (test_robot.RobotTests) ... ok
+test_tested_profile_limits (test_robot.RobotTests) ... ok
+test_v2_declared_loads_but_cannot_drive_planning (test_robot.RobotTests) ... ok
+test_v2_tested_limits_keep_the_v1_consumer_surface (test_robot.RobotTests) ... ok
+test_boundary_graph_passes_twist_and_udp_params_to_real_node (test_runtime.RuntimeTests) ... ok
+test_default_commands_for_node_and_include (test_runtime.RuntimeTests) ... ok
+test_health_detects_death_and_stops (test_runtime.RuntimeTests) ... ok
+test_include_namespace_is_rejected (test_runtime.RuntimeTests) ... ok
+test_launch_remap_is_applied_to_node_and_plugin_commands (test_runtime.RuntimeTests) ... ok
+test_map_cache_ros_command_carries_absolute_topics (test_runtime.RuntimeTests) ... ok
+test_node_config_is_loaded_through_param_exec (test_runtime.RuntimeTests) ... ok
+test_nodelet_group_command_renders_manager_and_loaders (test_runtime.RuntimeTests) ... ok
+test_plugin_default_command_and_assembly_without_command_owner (test_runtime.RuntimeTests) ... ok
+test_semantic_provider_assembles_without_command_owner (test_runtime.RuntimeTests) ... ok
+test_start_failure_cleans_previous (test_runtime.RuntimeTests) ... ok
+test_start_ready_stop_order_and_cleanup (test_runtime.RuntimeTests) ... ok
+test_embedded_safety_refuses_swap (test_runtime_swap.AssemblySwapTests) ... ok
+test_started_assembly_delegates_to_guarded_swap (test_runtime_swap.AssemblySwapTests) ... ok
+test_unstarted_assembly_refuses_swap (test_runtime_swap.AssemblySwapTests) ... ok
+test_command_owner_with_gate_goes_through_assembly_swap (test_runtime_swap.HotswapGateTests) ... ok
+test_command_owner_without_gate_is_refused (test_runtime_swap.HotswapGateTests) ... ok
+test_malformed_record_is_refused_before_keys (test_runtime_swap.HotswapGateTests) ... ok
+test_advice_must_reach_the_arbiter (test_safety.SafetyTests) ... ok
+test_assembly_refuses_second_cmd_vel_writer (test_safety.SafetyTests) ... ok
+test_owner_without_arbiter_role_is_rejected (test_safety.SafetyTests) ... ok
+test_plan_without_command_topics_has_no_owner (test_safety.SafetyTests) ... ok
+test_startup_benchmark_is_reported (test_safety.SafetyTests) ... ok
+test_valid_plan_has_single_owner_and_advice (test_safety.SafetyTests) ... ok
+test_validator_must_sit_on_the_path (test_safety.SafetyTests) ... ok
+test_validator_reject_stops_running_assembly (test_safety.SafetyTests) ... ok
+test_cli_rejects_bad_combination_and_exports_good_one (test_select.SelectorTests) ... ok
+test_combination_validates_whole_choice_set (test_select.SelectorTests) ... ok
+test_html_is_self_contained_and_exportable (test_select.SelectorTests) ... ok
+test_selected_graph_passes_check_with_new_digest (test_select.SelectorTests) ... ok
+test_variant_matrix_marks_single_swaps (test_select.SelectorTests) ... ok
+test_sim_backends (unittest.loader._FailedTest) ... ERROR
+test_T1_near_waypoint_scan_reaches_lookahead (test_stair_ahead.FarPathTests)
+T1：航点 0.3 m、平地。延长段必须把扫描距离撑到 lookahead 附近。 ... ok
+test_T2_near_waypoint_still_sees_step_at_1m2 (test_stair_ahead.FarPathTests)
+T2：航点 0.3 m、台阶在 1.2 m。延长段生效时这一级台阶必须被看见。 ... ok
+test_T3_far_waypoint_two_points_still_works (test_stair_ahead.FarPathTests)
+T3：航点 2.5 m（不需延长，只有两点）。补齐逻辑不许把正常场景搞坏。 ... ok
+test_T4_flat_ground_reports_no_fake_step (test_stair_ahead.FarPathTests)
+T4（反向用例）：平地、航点 2 m。不许凭空造出 `step_m`。 ... ok
+test_T5_without_extension_must_flip_red (test_stair_ahead.FarPathTests)
+T5（反控）：把第三点摘掉退回两点，T1／T2 必须同时翻红。 ... ok
+test_T6_known_failure_right_turn_after_near_waypoint (test_stair_ahead.FarPathTests)
+T6（已知失败模式，只登记不判通过）：航点 0.5 m 后右转，台阶在右转之后 1.0 m。 ... ok
+test_detects_step_ahead (test_stair_ahead.StairAheadTests) ... ok
+test_lookahead_blocks_detection (test_stair_ahead.StairAheadTests) ... ok
+test_min_step_filters_small_ledges (test_stair_ahead.StairAheadTests) ... ok
+test_pose_off_support (test_stair_ahead.StairAheadTests) ... ok
+test_generation_must_move_forward (test_swap_sequence.GuardedSwapTests) ... ok
+test_happy_path_order_and_single_writer (test_swap_sequence.GuardedSwapTests) ... ok
+test_malformed_permit_is_refused_not_counted_as_granted (test_swap_sequence.GuardedSwapTests) ... ok
+test_non_active_start_is_refused_before_drain (test_swap_sequence.GuardedSwapTests) ... ok
+test_not_stopped_blocks_drain (test_swap_sequence.GuardedSwapTests) ... ok
+test_permit_failure_stops_new_and_restores_old (test_swap_sequence.GuardedSwapTests) ... ok
+test_revoke_failure_leaves_old_running (test_swap_sequence.GuardedSwapTests) ... ok
+test_start_failure_rolls_back_without_generation_rollback (test_swap_sequence.GuardedSwapTests) ... ok
+test_clearance_responds_to_half_width (test_terrain_observer.TerrainObserverTests) ... ok
+test_column_major_roundtrip (test_terrain_observer.TerrainObserverTests) ... ok
+test_empty_set_refused (test_terrain_observer.TerrainObserverTests) ... ok
+test_f10_step_vs_slope_same_envelope (test_terrain_observer.TerrainObserverTests) ... ok
+test_flat_ground_is_none (test_terrain_observer.TerrainObserverTests) ... ok
+test_injection_wall_becomes_blocked (test_terrain_observer.TerrainObserverTests) ... ok
+test_reverse_control (test_terrain_observer.TerrainObserverTests) ... ok
+test_shadow_compare_never_writes_gait (test_terrain_observer.TerrainObserverTests) ... ok
+test_world_to_cell_center (test_terrain_observer.TerrainObserverTests) ... ok
+test_map_version_and_id_are_carried_through (test_terrain_status.TerrainStatusTests) ... ok
+test_missing_heading_is_stated_not_guessed (test_terrain_status.TerrainStatusTests) ... ok
+test_no_step_within_lookahead_is_stated_not_guessed (test_terrain_status.TerrainStatusTests) ... ok
+test_not_ready_payload_is_also_schema_valid (test_terrain_status.TerrainStatusTests) ... ok
+test_payload_matches_registered_schema (test_terrain_status.TerrainStatusTests) ... ok
+test_pose_off_support_is_unknown (test_terrain_status.TerrainStatusTests) ... ok
+test_stale_inputs_win_over_everything (test_terrain_status.TerrainStatusTests) ... ok
+test_step_ahead_reports_direction_and_height (test_terrain_status.TerrainStatusTests) ... ok
+test_clear (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_hysteresis_keeps_cap (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_hysteresis_keeps_clear (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_invalid_range (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_near_caps (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_stale_fail_closed (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_stale_fail_open (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_stop_tier (test_ultrasonic_guard.SpeedCapTests) ... ok
+test_backend_inside_algorithm_graph_is_rejected (test_verification.VerificationTests) ... ok
+test_backend_must_be_a_simulator (test_verification.VerificationTests) ... ok
+test_gazebo_backend_is_selected_outside_algorithm_graph (test_verification.VerificationTests) ... ok
+test_mujoco_backend_is_selected_outside_algorithm_graph (test_verification.VerificationTests) ... ok
+test_runner_success_and_failure_keep_algorithm_digest (test_verification.VerificationTests) ... ok
+test_simulation_verification_requires_companion_package (test_verification.VerificationTests) ... ok
+test_truth_channel_must_not_be_an_algorithm_topic (test_verification.VerificationTests) ... ok
+test_two_backends_share_algorithm_digest (test_verification.VerificationTests) ... ok
+
+======================================================================
+ERROR: test_app_carrier_mode (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_app_carrier_mode
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_app_carrier_mode.py", line 23, in <module>
+    import app_runner_execute as runner  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_execute.py", line 25, in <module>
+    from nav_platform.assembly import app_config  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/app_config.py", line 7, in <module>
+    from nav_maps import registry as map_registry
+ModuleNotFoundError: No module named 'nav_maps'
+
+
+======================================================================
+ERROR: test_app_health (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_app_health
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_app_health.py", line 14, in <module>
+    import app_runner
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner.py", line 9, in <module>
+    from app_runner_prepare import (  # noqa: F401
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py", line 22, in <module>
+    from nav_platform.assembly import app_config  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/app_config.py", line 7, in <module>
+    from nav_maps import registry as map_registry
+ModuleNotFoundError: No module named 'nav_maps'
+
+
+======================================================================
+ERROR: test_asset_paths (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_asset_paths
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_asset_paths.py", line 25, in <module>
+    from nav_platform.assembly import render as render_mod                     # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/render.py", line 8, in <module>
+    from nav_platform.assembly import execution
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/execution.py", line 13, in <module>
+    from nav_platform.assembly import calibration as calibration_profiles
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 12, in <module>
+    from nav_platform.assembly.config import FrameworkError
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py", line 17, in <module>
+    from nav_platform.contracts import validate as contract  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/contracts/validate.py", line 9, in <module>
+    from navigation_interfaces.validator import *  # noqa: F401,F403
+ModuleNotFoundError: No module named 'navigation_interfaces'
+
+
+======================================================================
+ERROR: test_bt_graph_assembly (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_bt_graph_assembly
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_bt_graph_assembly.py", line 26, in <module>
+    from nav_platform.assembly import config  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py", line 17, in <module>
+    from nav_platform.contracts import validate as contract  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/contracts/validate.py", line 9, in <module>
+    from navigation_interfaces.validator import *  # noqa: F401,F403
+ModuleNotFoundError: No module named 'navigation_interfaces'
+
+
+======================================================================
+ERROR: test_capability_selection (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_capability_selection
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_capability_selection.py", line 24, in <module>
+    from nav_platform.assembly import config  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py", line 17, in <module>
+    from nav_platform.contracts import validate as contract  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/contracts/validate.py", line 9, in <module>
+    from navigation_interfaces.validator import *  # noqa: F401,F403
+ModuleNotFoundError: No module named 'navigation_interfaces'
+
+
+======================================================================
+ERROR: test_execution (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_execution
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_execution.py", line 26, in <module>
+    import app_runner
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner.py", line 9, in <module>
+    from app_runner_prepare import (  # noqa: F401
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py", line 22, in <module>
+    from nav_platform.assembly import app_config  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/app_config.py", line 7, in <module>
+    from nav_maps import registry as map_registry
+ModuleNotFoundError: No module named 'nav_maps'
+
+
+======================================================================
+ERROR: test_framework (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_framework
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 25, in <module>
+    from nav_platform.assembly import cli  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/cli.py", line 17, in <module>
+    from nav_platform.assembly.config import FrameworkError, load_components, load_graph
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py", line 17, in <module>
+    from nav_platform.contracts import validate as contract  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/contracts/validate.py", line 9, in <module>
+    from navigation_interfaces.validator import *  # noqa: F401,F403
+ModuleNotFoundError: No module named 'navigation_interfaces'
+
+
+======================================================================
+ERROR: test_graph_3d_assembly (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_graph_3d_assembly
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_graph_3d_assembly.py", line 22, in <module>
+    from nav_platform.assembly import config  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py", line 17, in <module>
+    from nav_platform.contracts import validate as contract  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/contracts/validate.py", line 9, in <module>
+    from navigation_interfaces.validator import *  # noqa: F401,F403
+ModuleNotFoundError: No module named 'navigation_interfaces'
+
+
+======================================================================
+ERROR: test_graph_wiring (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_graph_wiring
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_graph_wiring.py", line 39, in <module>
+    from nav_platform.assembly.config import load_components, load_graph            # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py", line 17, in <module>
+    from nav_platform.contracts import validate as contract  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/contracts/validate.py", line 9, in <module>
+    from navigation_interfaces.validator import *  # noqa: F401,F403
+ModuleNotFoundError: No module named 'navigation_interfaces'
+
+
+======================================================================
+ERROR: test_hotswap (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_hotswap
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_hotswap.py", line 21, in <module>
+    from nav_platform.assembly import config  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py", line 17, in <module>
+    from nav_platform.contracts import validate as contract  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/contracts/validate.py", line 9, in <module>
+    from navigation_interfaces.validator import *  # noqa: F401,F403
+ModuleNotFoundError: No module named 'navigation_interfaces'
+
+
+======================================================================
+ERROR: test_localization_contract (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_localization_contract
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_localization_contract.py", line 17, in <module>
+    import localization_node as loc  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/nodes/localization_node.py", line 38, in <module>
+    from nav_msgs.msg import Odometry
+ModuleNotFoundError: No module named 'nav_msgs'
+
+
+======================================================================
+ERROR: test_map_frame_and_asset_audit (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_map_frame_and_asset_audit
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_map_frame_and_asset_audit.py", line 20, in <module>
+    from nav_maps import registry as map_registry
+ModuleNotFoundError: No module named 'nav_maps'
+
+
+======================================================================
+ERROR: test_navigation_app (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_navigation_app
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_navigation_app.py", line 26, in <module>
+    from nav_platform.assembly import app_config
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/app_config.py", line 7, in <module>
+    from nav_maps import registry as map_registry
+ModuleNotFoundError: No module named 'nav_maps'
+
+
+======================================================================
+ERROR: test_sim_backends (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_sim_backends
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_sim_backends.py", line 25, in <module>
+    from nav_platform.assembly import app_config  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/app_config.py", line 7, in <module>
+    from nav_maps import registry as map_registry
+ModuleNotFoundError: No module named 'nav_maps'
+
+
+======================================================================
+FAIL: test_same_port_swap_keeps_bt_and_wrong_type_fails (test_bt_swap_contract.PlannerSwapContractTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_bt_swap_contract.py", line 71, in test_same_port_swap_keeps_bt_and_wrong_type_fails
+    self.assertEqual(code, 0, raw[-800:])
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/cli.py", line 17, in <module>
+    from nav_platform.assembly.config import FrameworkError, load_components, load_graph
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py", line 17, in <module>
+    from nav_platform.contracts import validate as contract  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/contracts/validate.py", line 9, in <module>
+    from navigation_interfaces.validator import *  # noqa: F401,F403
+ModuleNotFoundError: No module named 'navigation_interfaces'
+
+
+----------------------------------------------------------------------
+Ran 250 tests in 26.733s
+
+FAILED (failures=1, errors=14, skipped=1)

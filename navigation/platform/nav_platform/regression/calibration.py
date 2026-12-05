@@ -17,7 +17,9 @@ from calibration_data import (  # noqa: F401
     SAMPLING_MIN_REPETITIONS, SUCCESS_RATE_SCOPE, DIGEST)
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str((Path(__file__).resolve().parent / '../../..' / '../../navigation/platform/nav_platform/scenarios').resolve()))
+_REPO = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str((_REPO / 'navigation/platform/nav_platform/scenarios').resolve()))
+sys.path.insert(0, str((_REPO / 'navigation/algorithms/common/trajectory_validation').resolve()))
 import scenarios as scn  # noqa: E402
 
 # 冻结值来源＝各批次已定判据（引用在 evidence 字段）

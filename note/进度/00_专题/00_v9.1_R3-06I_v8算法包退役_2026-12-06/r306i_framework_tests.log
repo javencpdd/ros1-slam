@@ -1,0 +1,82 @@
+..F........E..E....E.FEE.......
+======================================================================
+ERROR: test_gazebo_runtime_is_owned_by_simulation_package (test_framework.FrameworkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 402, in test_gazebo_runtime_is_owned_by_simulation_package
+    launch_mod.check_components(catalog, packages)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/launch.py", line 87, in check_components
+    raise FrameworkError('E_LAUNCH_TYPE',
+nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+======================================================================
+ERROR: test_launch_specs_and_index_counts (test_framework.FrameworkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 273, in test_launch_specs_and_index_counts
+    summary = launch_mod.check_components(
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/launch.py", line 87, in check_components
+    raise FrameworkError('E_LAUNCH_TYPE',
+nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+======================================================================
+ERROR: test_nodelet_group_launch_spec_and_render (test_framework.FrameworkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 334, in test_nodelet_group_launch_spec_and_render
+    launch_mod.check_components(catalog, index)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/launch.py", line 87, in check_components
+    raise FrameworkError('E_LAUNCH_TYPE',
+nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+======================================================================
+ERROR: test_package_index_rejects_unknowns (test_framework.FrameworkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 436, in test_package_index_rejects_unknowns
+    launch_mod.check_components(catalog, index)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/launch.py", line 87, in check_components
+    raise FrameworkError('E_LAUNCH_TYPE',
+nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+======================================================================
+ERROR: test_plugin_launch_spec_and_render (test_framework.FrameworkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 369, in test_plugin_launch_spec_and_render
+    launch_mod.check_components(catalog, index)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/launch.py", line 87, in check_components
+    raise FrameworkError('E_LAUNCH_TYPE',
+nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+======================================================================
+FAIL: test_cli_check_and_plan (test_framework.FrameworkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 473, in test_cli_check_and_plan
+    self.assertEqual(cli.main(['check', str(MANIFESTS), str(G3D),
+AssertionError: 5 != 0
+
+======================================================================
+FAIL: test_package_index_covers_all_manifests (test_framework.FrameworkTests)
+索引必须覆盖**全部** manifest 的引用，而不只是某一张图用到的组件。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 426, in test_package_index_covers_all_manifests
+    report = launch_mod.check_components(catalog, index)
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/launch.py", line 87, in check_components
+    raise FrameworkError('E_LAUNCH_TYPE',
+nav_platform.assembly.config.FrameworkError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_framework.py", line 428, in test_package_index_covers_all_manifests
+    self.fail('%s —— fixtures/package_index.json 是手工快照（无生产者），'
+AssertionError: E_LAUNCH_TYPE: v8.fw.mux: navigation_safety/safe_cmd_vel_mux.py not in index —— fixtures/package_index.json 是手工快照（无生产者），新增或改名入口时必须同步该文件
+
+----------------------------------------------------------------------
+Ran 31 tests in 1.668s
+
+FAILED (failures=2, errors=5)
+FW_RC=1

@@ -1,0 +1,119 @@
+# R3-06I v8_algorithm 残余处置（T-20261206-03）证据
+
+> 基线：`64bcf1dfbf3d913e28ea5c0af8a3ebd00f94bba2`（2026-12-06）。
+> 口径：纯路径/字节等价迁移＋空壳退役；实现体不动（calibration.py 仅导入定位行）。
+> 归属依据：`note/进度/00_专题/00_v9.1_R3-06_归属盘点_2026-12-05/README.md` G4。
+
+## 1. 处置决定
+
+| 原路径 | 去向 | 判定 |
+|---|---|---|
+| `ws/src/80_algorithm/v8_algorithm/calibration/calibration.py` | `navigation/platform/nav_platform/regression/calibration.py` | V8 判据封版，与消费者同域；非机器人外参，纠正盘点表「迁 lite3_calibration」 |
+| `…/calibration/calibration_data.py` | `navigation/platform/nav_platform/regression/calibration_data.py` | 纯数据，字节不变 |
+| `…/calibration/test_calibration.py` | `navigation/platform/nav_platform/regression/test_calibration.py` | 63 项回归随件 |
+| `…/representation/tests/test_terrain_s4.py` | `navigation/algorithms/common/geometry/tests/test_terrain_s4.py` | 地形守卫归公共几何 |
+| `…/representation/README.md`、`package.xml`、`CMakeLists.txt` | 删除 | 空壳包退役 |
+| `ws/src/80_algorithm/v8_algorithm`（整目录） | 删除 | 退出 lite3/x86_sim 构建闭包 |
+
+补：`ws/src/80_algorithm` 随之整体消失；语义桥已在 R3-03D 归
+`navigation/algorithms/perception/semantic/`，地图服务在 R3-03C 归
+`navigation/maps/navigation_maps_service/`，本卡不重复处置。
+
+## 2. 字节与路径对照
+
+- `r306i_before_sha.txt` / `r306i_after_sha256.txt`：迁移前后 sha256。
+  - `calibration_data.py` 迁移前后字节一致（`fc656e65…`）。
+  - `test_calibration.py`、`test_terrain_s4.py` 仅路径锚点改动。
+- `r306i_calibration.diff`：`calibration.py` 唯一实现体文件改动为导入定位块
+  （`HERE`/`_REPO`/scenarios/trajectory_validation 路径），其余逐字节不变；
+  基线自带的重复 `HERE = Path(__file__).resolve().parent` 原样保留（最小 diff）。
+- `r306i_changeset.txt`：18 项源码/构建改动＋4 份文档纠偏（ws/README、
+  nav_platform/README、framework/README、interfaces/README）。
+
+## 3. 构建闭包
+
+- `r306i_profiles.diff`：`tooling/build/profiles.json` 三处删除 `v8_algorithm`
+  （local_packages、lite3 roots、x86_sim roots）。
+- `r306i_plan_lite3.json/.err`、`r306i_plan_x86_sim.json/.err`：
+  lite3 roots=21/packages=30；x86_sim roots=31/packages=43；JSON 无
+  `v8_algorithm`，两目标 rc=0。
+- 修复三处悬空 `exec_depend`（support / local_native / lite3_tracking 的
+  package.xml）——R3-03A 后 support_map 由 `navigation_geometry` 提供，旧依赖
+  悬空致 plan rc=2。
+
+## 4. Host 侧验证
+
+| 项 | 读数 | 证据 |
+|---|---|---|
+| calibration 回归 | 63 项 OK，CAL_RC=0 | `r306i_test_calibration.log` |
+| geometry 全量 | 35 项 OK，GEOM_RC=0 | `r306i_geometry_tests.log` |
+| framework 全量 | 250 项 1F/14E/1S，FW_RC=1；失败集与基线 `64bcf1df` 完全相同 | `r306i_framework_tests_full.log` / `r306i_framework_tests_baseline.log` |
+| mapping 套件 | PASS | `r306i_mapping.log` |
+| dev 验证 | PASS | `r306i_dev_verify.log` |
+| 门禁 SYN/PYST | SYN 88 / PYST 70，双 rc=0 | `r306i_gate_syn_pyst.log` |
+| 旧路径 grep | 见登记（残余为 R3-02 遗留消费者） | `r306i_old_path_grep.txt` |
+
+> `r306i_framework_tests.log`（31 项 2F/5E）为 `test_framework.py` 单文件子集；
+> 与基线可比口径以全量 `r306i_framework_tests_full.log` 为准。
+
+## 5. 双代际构建（生成代）
+
+- x86_sim：`cea37ab010ccd37ec1a63757c2b2c62c5118ba058e6c02c34b28d076c89091ea`，ready 落盘（identity sha256 `c52b4246…`），X86_SIM_BUILD_RC=0。
+- lite3：`4e99d7703be2213a807ab828f7bccc75feb0acd7c9b3921f01b37790b43d3b24`，
+  ready 落盘（identity sha256 `76ab11f6…`，python inventory `f222650e…`），LITE3_BUILD_RC=0。
+- 两代际 `identity.json` 均无 `v8_algorithm`；安装树
+  `find install -iname '*v8_algorithm*'` 均为 0。
+- 构建日志：`r306i_build_both.log`（lite3）；`r306i_build_x86_sim.log`（x86_sim：
+  首次因误加 `--jobs` 被 build.sh 拒绝，改 `JOBS=8` 重跑；该次又因 600s 任务
+  上限在 `make install` 中被截断，随后以同 build_key 增量续跑至 rc=0，日志内
+  有 RESUME 标记）。
+- 构建元数据：`r306i_gen_meta_lite3.txt`、`r306i_gen_meta_x86_sim.txt`
+  （keys、ready sha256、identity 摘录）。
+
+## 6. 无源码安装态探针
+
+- 方法：代际只读挂回同绝对路径 `/opt/ros1-slam/workspaces/...`；空卷遮蔽
+  `/opt/ros1-slam/ws` 与 `/opt/ros1-slam/navigation`；source 代际
+  `install/setup.bash` 后剔除 `PYTHONPATH`/`ROS_PACKAGE_PATH`/`CMAKE_PREFIX_PATH`
+  中 `/opt/ros1-slam/ws/` 前缀项。
+- 断言：`map_service`/`map_bundle`/`map_cache`/`map_router`/
+  `navigation_geometry`/`support_map`/`elevation`/`semantic_map` 的
+  `__file__` 均位于该代际 install dist-packages；`rospack find v8_algorithm`
+  失败；`rospack find navigation_maps_service` 指向代际；安装树旧包 0 命中。
+- x86_sim 追加 ROS 实跑：`rosrun navigation_maps_service map_cache_node.py
+  _map_id:=r306i_probe`，`rostopic echo -n1 /v8/cache/status` 取得运行读数；
+  首次探针按不带 `.py` 的节点名调用失败后已改用安装树实名（见工作笔记）。
+- lite3 实测（`r306i_probe_lite3.log`）：8 个模块全部 `INSIDE_GEN=True`；
+  `ROSPACK_OLD_ABSENT_OK`、`INSTALL_TREE_OLD_HITS=0`、`IDENTITY_HAS_OLD=False`、
+  `PROBE_FAIL_COUNT=0`；源码树遮蔽生效（NAV_SRC_ENTRIES=0、WS_SRC_EXISTS=NO）。
+- x86_sim 实测（`r306i_probe_x86_sim.log`）：8 模块全部 `INSIDE_GEN=True`；
+  `ROSPACK_OLD_ABSENT_OK`、`ROSPACK_MAP_OK`、`INSTALL_TREE_OLD_HITS=0`、
+  `IDENTITY_HAS_OLD=False`、`PROBE_FAIL_COUNT=0`；ROS 实跑
+  `/v8/cache/status` 读数：`data: "{\"map_id\": \"r306i_probe\", \"base_version\": 1, \"pending\": 0, \"last_delta\"\   : null, \"errors\": []}" ---`。
+- 日志：`r306i_probe_x86_sim.log`、`r306i_probe_lite3.log`；探针脚本为一次性
+  /tmp 文件，不入仓（note/ 不放可执行代码）。
+
+## 7. 既有债登记（非本卡引入）
+
+基线 `64bcf1df` worktree 同值复现：
+
+- `test_regression`：V8 矩阵仍含已退役组件 `v8.representation.costmap_layers`
+  （2026-11-25 b38ec273 退役）与 `v8.controller.teb_adapter`（R3-06F 退役）；
+  属冻结判据面，待 L2/后续切片。
+- `test_a5_cross_layer_runtime`、`test_a5_v8x1_stop_smoke`：本地 callee
+  （local_native/navigation_interfaces）缺路径，属 R3-02 遗留消费者债。
+- 旧路径残余 26 处（regression/verify 脚本指向已迁 `local_planner`），同属
+  R3-02 遗留；本卡只清理本次移动会新增的 calibration 引用（3 个文件）。
+- `r306i_regression_debt_baseline.log` / `r306i_regression_debt_head.log`：
+  修复 trajectory_validation 路径后，test_regression 失败点由缺模块前移为
+  `E_COMP_UNKNOWN_ID`（未更糟）。
+
+## 8. 作用域与授权
+
+- 任务卡作用域＋已登记扩围：三处 package.xml 悬空依赖删除、四份现状文档
+  指针纠正、本次移动引入的旧 calibration 插入清理。
+- 未改冻结判据值与组件表；未改机器人外参；未引入 ROS2。
+
+## 9. 索引
+
+- 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`。
