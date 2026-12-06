@@ -191,6 +191,32 @@
     el.bridgeStatus.textContent = text;
     el.bridgeStatus.className = 'pill ' + cls;
   }
+  function taskKey() {
+    try { return crypto.randomUUID(); } catch (e) { return 'k-' + Date.now() + '-' + Math.random().toString(16).slice(2); }
+  }
+  async function apiTask(request) {
+    try {
+      const response = await fetch('api/tasks', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) {
+        log('任务 API 拒绝: ' + (payload.error || ('HTTP ' + response.status)), 'err');
+        return null;
+      }
+      log('任务 ' + payload.task.task_id + (payload.duplicate ? '（重复请求已去重）' : '') +
+          ' gen=' + payload.task.generation, 'ok');
+      return payload.task;
+    } catch (e) {
+      log('任务 API 失败: ' + e.message, 'err');
+      return null;
+    }
+  }
+  function taskMap() {
+    return { id: (current && current.id) || 'live',
+             version: (current && (current.version || current.hash)) || 1 };
+  }
   function pub(topic, type, msg) {
     if (!bridge || !online) { log('未连接，丢弃 ' + topic, 'err'); return false; }
     try { bridge.publish(topic, type, msg); return true; }
@@ -1348,10 +1374,10 @@
         log((fromClick ? '设起点并' : '') + '发 /initialpose', 'ok');
       }
     } else {
-      const msg = poseStamped(start.x, start.y, start.z, start.yaw);
-      if (pub('/v8/3d/global/start', 'geometry_msgs/PoseStamped', msg)) {
-        log((fromClick ? '设起点并' : '') + '发 /v8/3d/global/start', 'ok');
-      }
+      apiTask({ type: 'start3d', idempotency_key: taskKey(), generation: 1,
+                map: taskMap(),
+                start: { x: start.x, y: start.y, z: start.z || 0, yaw: start.yaw || 0 } });
+      log((fromClick ? '设起点并' : '') + '提交 3D 起点到任务 API', 'ok');
     }
   }
   function goalOwner() {
@@ -1374,11 +1400,13 @@
       }
       if (start) publishStart(false);
       else log('提示：3D 未设起点，规划器可能用当前位姿；可先“设起点”', 'err');
-      const msg = poseStamped(goal.x, goal.y, goal.z, goal.yaw);
-      if (pub('/v8/bt/goal', 'geometry_msgs/PoseStamped', msg)) {
-        goal.state = '已交 BT'; log('发 /v8/bt/goal z=' + fmt(goal.z, 2) + '（BT 拥有 3D goal 写入权）', 'ok');
-        return true;
-      }
+      apiTask({ type: 'goal3d', idempotency_key: taskKey(), generation: 1,
+                map: taskMap(),
+                goal: { x: goal.x, y: goal.y, z: goal.z || 0, yaw: goal.yaw || 0,
+                        surface_id: (goal.surface_id || (current && current.surface_id) || 'auto') } });
+      goal.state = '已交任务 API';
+      log('提交 3D 目标到任务 API z=' + fmt(goal.z, 2) + '（服务端身份/幂等/审计）', 'ok');
+      return true;
     }
     goal.state = '失败';
     return false;

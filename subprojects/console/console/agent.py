@@ -115,7 +115,7 @@ def classify_client(client_ip, known_host_ips=None, cidrs=None):
 AUDIT_JSONL = 'audit.jsonl'
 TASKS_DIR_NAME = 'tasks.dir'
 TASK_RESULTS = 'tasks_result.jsonl'
-TASK_TYPES = ('goal3d',)
+TASK_TYPES = ('goal3d', 'start3d')
 
 
 def audit_json(client, action, task_id='', key='', result='ok', detail=''):
@@ -174,15 +174,24 @@ def validate_task(body):
     generation = body.get('generation')
     if not isinstance(generation, int) or generation < 1:
         return 'generation must be a positive integer'
-    for name in ('start', 'goal'):
-        point = body.get(name)
-        if not isinstance(point, dict):
-            return '%s required' % name
+    if body.get('type') == 'goal3d':
+        goal = body.get('goal')
+        if not isinstance(goal, dict):
+            return 'goal required'
         for axis in ('x', 'y'):
-            if not isinstance(point.get(axis), (int, float)):
-                return '%s.%s must be numeric' % (name, axis)
-    if not point.get('surface_id'):
-        return 'goal.surface_id required'
+            if not isinstance(goal.get(axis), (int, float)):
+                return 'goal.%s must be numeric' % axis
+        if not goal.get('surface_id'):
+            return 'goal.surface_id required'
+    start = body.get('start')
+    if start is not None:
+        if not isinstance(start, dict):
+            return 'start must be an object'
+        for axis in ('x', 'y'):
+            if not isinstance(start.get(axis), (int, float)):
+                return 'start.%s must be numeric' % axis
+    if body.get('type') == 'start3d' and start is None:
+        return 'start required for start3d'
     return None
 
 

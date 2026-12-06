@@ -64,9 +64,14 @@ def publish(goal, start, task, dry):
         msg.pose.orientation.z, msg.pose.orientation.w = qz, qw
         return msg
     request = task['request']
-    goal.publish(pose(request['goal']))
-    start.publish(pose(request['start']))
-    return True, 'published goal+start'
+    sent = []
+    if request.get('goal'):
+        goal.publish(pose(request['goal']))
+        sent.append('goal')
+    if request.get('start'):
+        start.publish(pose(request['start']))
+        sent.append('start')
+    return True, 'published ' + '+'.join(sent)
 
 
 def main():
