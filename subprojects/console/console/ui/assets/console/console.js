@@ -1376,8 +1376,8 @@
     } else {
       apiTask({ type: 'start3d', idempotency_key: taskKey(), generation: 1,
                 map: taskMap(),
-                start: { x: start.x, y: start.y, z: start.z || 0, yaw: start.yaw || 0 } });
-      log((fromClick ? '设起点并' : '') + '提交 3D 起点到任务 API', 'ok');
+                start: { x: start.x, y: start.y, z: start.z || 0, yaw: start.yaw || 0 } })
+        .then((task) => { if (task) log((fromClick ? '设起点并' : '') + '提交 3D 起点到任务 API', 'ok'); });
     }
   }
   function goalOwner() {
