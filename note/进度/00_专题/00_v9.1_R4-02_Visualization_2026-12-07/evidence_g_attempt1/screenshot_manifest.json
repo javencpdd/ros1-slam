@@ -1,0 +1,28 @@
+{
+ "image": {
+  "path": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R4-02_Visualization_2026-12-07/evidence_gateway/rviz_replay.png",
+  "sha256": "5e91c17f239c9bdbdaa6957c4e2b0ef97b8e725010a31aee8c15a3f1a4ce3fa2",
+  "bytes": 57634
+ },
+ "source": {
+  "path": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R4-01C_M2_FAR闭环_2026-12-06/evidence_c4/cancel_r1/raw.jsonl.gz",
+  "sha256": "3a822b79b9c72a3c655417c812c43ca88e7d1e90e4d8fb75534b9c4a586940f7"
+ },
+ "layout": {
+  "path": "/opt/ros1-slam/subprojects/visualization/layouts/rviz/replay.rviz",
+  "sha256": "9ca36bb6f929263ccd410226f1a9b5befd3880da385931c189f948f23455a21b"
+ },
+ "replay_rate": "2.0",
+ "client": "rviz (ROS1 Noetic, container r4c-run)",
+ "domains": {
+  "est": "EST pose/TF from recording (display-only derived TF)",
+  "gt": "/sim/odom_gt independent layer, layout default hidden",
+  "commands": "/cmd_vel mirrored under /visualization/replay/ (display-only)"
+ },
+ "display_loss": [
+  "no point cloud in R4-01C recording (none displayed)",
+  "numeric precision limited by layout rendering",
+  "screenshot is not formal evidence; criteria stay with the RunRecord"
+ ],
+ "annotations": "R4-01C cancel_r1 replay; EST/TF visible, GT hidden, no point cloud in recording"
+}

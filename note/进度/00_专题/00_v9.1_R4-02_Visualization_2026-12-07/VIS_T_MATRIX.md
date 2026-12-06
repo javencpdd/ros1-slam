@@ -10,10 +10,10 @@
 | VIS-T03 真实客户端渲染 | 部分 | 真实 RViz Noetic 渲染回放：fixed frame=map、global_path、EST/base_link TF 轴（`rviz_replay.png`） | Foxglove 浏览器实际导入/导出、Raw/Plot 逐面板未测；Path 显示在真机版布局中未验 |
 | VIS-T04 TF、模型、身份 | 部分（TF/身份已验） | 生产图客户端实收 TF 边集 map→base_link 连通（edges=7）；`tf_tree_check` 正控 PASS；双父、环路（`cycles=[map_bad]`）、超龄（10.5 s>4 s）三类负控均 FAIL；取消 ACK 后 0.0 s 空 Path 清屏 | robot model 标记未接（需 Robots 模型资源）；其它代次切换清理路径仅以取消 ACK 样本验证 |
 | VIS-T05 只读权限 | **通过**（本地域） | 网关 6 类写操作全拒+白名单外订阅拒；无 ROS Publisher 路径；客户端拿不到 `/cmd_vel` 数据 | 真机/远程域的隔离观察图（单向中继）属于 OPN-06 裁定后工作 |
-| VIS-T06 资源及退净 | 部分（预算已测） | 观察关闭后源存活（切片 B/C）；detach 仅停自有进程；四相位开销：两客户端 ~56–59 KB/s、网关 RSS +1.3 MB、断连后网络 ~0（`evidence_d/overhead`） | 未测生产/真机图开销与 GPU/RTF/传感器频率/控制周期（回放域无 Gazebo/物理步进）；重载布局与大屏渲染未测 |
+| VIS-T06 资源及退净 | **通过**（本地两域） | 回放域四相位（`evidence_d/overhead`）；正式联调三相位（`evidence_g`）：附着前后导航 RSS/pose·cmd·GT·lidar 速率与 RTF 均在噪声内（RTF 0.453→0.448），观察侧 +59 MB 关闭后回落，到达 GT 0.0025 m 停稳；断连/退净 PASS | GPU 与大屏重载布局渲染未测（无 GUI 场景）；真机开销另属 OPN-06 远程观察 |
 | VIS-T07 回放复现 | **通过**（本地动作面） | 同一 raw 多倍率复跑：13,716/13,716、源戳不变；暂停零数据/续放恢复/倍率生效；按**源时间戳** seek 先发空 Path 清屏再从 24.64 s 续播；坏 sha256 exit 2（`evidence_e/`） | 缺版本/坏文件结构提示粒度可再细化；跨平台客户端时间轴显示未验 |
 | VIS-T08 客户端及部署兼容 | 部分 | doctor X/GL/工具链自检；软件渲染（LIBGL_ALWAYS_SOFTWARE=1）下 RViz 实渲 | Foxglove 版本兼容矩阵、错误协议/网络失败、跨机可达性未测 |
-| VIS-T09 交付及证据边界 | 部分 | RViz 截图附源 raw sha256/布局 hash/REPLAY 标注；观察开/关对正式结果由切片 C 对照（GT 0.0032 m） | 显示损失（降采样/丢帧）标注、视频/GIF 导出、Website 发布白名单流程未做 |
+| VIS-T09 交付及证据边界 | 部分（清单已补） | 截图交付清单 `evidence_g/screenshot_manifest.json`：图像/源/布局 sha256、倍率、GT/EST/命令域与显示损失；观察开/关对正式结果由 C/G 两轮对照 | 视频/GIF 导出与 Website 发布白名单流程未做（归 R4-05）；显示降采样参数化标注待接大数据源 |
 
 ## 出口判读
 

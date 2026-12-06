@@ -6,12 +6,13 @@
 # usage: joint_observer_check.sh --product <install-prefix> --out <evidence-dir>
 set -uo pipefail
 
-PRODUCT=""; OUT=""
+PRODUCT=""; OUT=""; MEASURE=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --product) PRODUCT="$2"; shift 2;;
         --out) OUT="$2"; shift 2;;
-        *) echo "usage: $0 --product <prefix> --out <dir>" >&2; exit 2;;
+        --measure) MEASURE=1; shift;;
+        *) echo "usage: $0 --product <prefix> --out <dir> [--measure]" >&2; exit 2;;
     esac
 done
 [ -n "$PRODUCT" ] && [ -n "$OUT" ] || { echo "--product and --out required" >&2; exit 2; }
@@ -69,6 +70,10 @@ PY
 
 rostopic list | sort > "$OUT/topics_before_attach.txt" 2>&1
 rosnode list | sort > "$OUT/nodes_before_attach.txt" 2>&1
+if [ "$MEASURE" = "1" ]; then
+    python3 "$VIZ/tests/phase_sampler.py" --seconds 4 --label pre_attach \
+        --out "$OUT/phase_pre_attach.json" > "$OUT/phase_pre_attach.stdout" 2>&1 || true
+fi
 
 echo "=== attach observer ==="
 python3 "$VIZ/connections/readonly_gateway.py" --port "$GW_PORT" > "$OUT/gateway_prod.log" 2>&1 &
@@ -80,6 +85,14 @@ timeout 45 python3 "$VIZ/connections/foxglove_ws_check.py" "ws://127.0.0.1:$GW_P
 echo PROBE_RC=$? >> "$OUT/probe_prod.out"
 rostopic list | sort > "$OUT/topics_attached.txt" 2>&1
 rosnode list | sort > "$OUT/nodes_attached.txt" 2>&1
+if [ "$MEASURE" = "1" ]; then
+    # 第二个客户端：运动中再挂一个只读观察者
+    timeout 8 python3 "$VIZ/connections/foxglove_ws_check.py" "ws://127.0.0.1:$GW_PORT" \
+        --need-topics /v8/local/pose,/v8/bt/status --tf-chain map:base_link \
+        --timeout 6 > "$OUT/probe_second_client.out" 2>&1 || true
+    python3 "$VIZ/tests/phase_sampler.py" --seconds 4 --label attached \
+        --out "$OUT/phase_attached.json" > "$OUT/phase_attached.stdout" 2>&1 || true
+fi
 
 echo "=== close observer while running ==="
 kill "$GW" 2>/dev/null; wait "$GW" 2>/dev/null
@@ -87,6 +100,10 @@ sleep 2
 ps -ef | grep -E "readonly_gateway.py --port $GW_PORT" | grep -v grep > "$OUT/gateway_after_close.txt" || true
 rostopic list | sort > "$OUT/topics_after_close.txt" 2>&1
 rosnode list | sort > "$OUT/nodes_after_close.txt" 2>&1
+if [ "$MEASURE" = "1" ]; then
+    python3 "$VIZ/tests/phase_sampler.py" --seconds 4 --label post_close \
+        --out "$OUT/phase_post_close.json" > "$OUT/phase_post_close.stdout" 2>&1 || true
+fi
 diff -q "$OUT/topics_before_attach.txt" "$OUT/topics_after_close.txt" > "$OUT/topics_diff.txt" 2>&1; echo TOPICS_DIFF_RC=$? >> "$OUT/topics_diff.txt"
 diff -q "$OUT/nodes_before_attach.txt" "$OUT/nodes_after_close.txt" > "$OUT/nodes_diff.txt" 2>&1; echo NODES_DIFF_RC=$? >> "$OUT/nodes_diff.txt"
 
