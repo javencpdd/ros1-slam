@@ -13,7 +13,7 @@ headless 启动 M2 世界/载体/虚拟设备成功；同一次运行采集到 `
 
 | 文件 | 改动 |
 |---|---|
-| `subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/CMakeLists.txt` | 新增 `install(TARGETS livox_laser_simulation)`、`install(DIRECTORY include/...)`、`install(DIRECTORY scan_mode ...)`——此前插件与扫描表只产在 devel，安装态缺件；移除硬编码 `libprotobuf.so.9` 链接（无 protobuf 符号使用，镜像为 .17/.23，版本钉死不可移植） |
+| `subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/CMakeLists.txt` | 新增 `install(TARGETS livox_laser_simulation)`、`install(DIRECTORY include/...)`、`install(DIRECTORY scan_mode ...)`——此前插件与扫描表只产在 devel，安装态缺件；移除硬编码 `libprotobuf.so.9` 链接（无直接 protobuf API 调用，符号经 Gazebo/PCL 传递满足；镜像为 .17/.23，版本钉死不可链接） |
 | `.../livox_laser_simulation/src/livox_points_plugin.cpp` | CSV 解析改为**安装优先**：`LIVOX_LASER_SIM_SCAN_DIR` 环境覆盖 → `ros::package::getPath("livox_laser_simulation")/scan_mode` → 源码回退；缺表改 `ROS_ERROR` 明确报错并返回（原按编译期 `__FILE__` 找源树，安装态必缺） |
 | `.../lite3_gazebo_sim/scripts/m2_env_probe.sh`（新） | 隔离前置检查（缺件逐条 `[MISSING]`）、端口/资源/插件/扫描表来源记录、headless 启动与数据采集、退净判定 |
 | `.../lite3_gazebo_sim/scripts/m2_env_collect.py`（新） | `/clock`、`/livox/lidar`(CustomMsg)、`/rslidar_points`、`/livox/imu`、`/sim/odom_gt` 与 TF 采集；按**消息源时间戳**算频率、记录坐标系 |
@@ -42,13 +42,14 @@ docker run --rm --name r4m2-run \
   -e SIM_INSTALL_PREFIX=/opt/sim-install -e PUBLIC_INSTALL_PREFIX=/opt/public-install \
   -v "$PWD/subprojects/simulation/ws/install:/opt/sim-install:ro" \
   -v "$PWD/$G:/opt/public-install:ro" \
-  -v "$PWD/$EV:/work" \
+  -v /tmp/m2_run:/work \
   -v /tmp/r4m2/empty_ws:/opt/ros1-slam/ws \
   -v /tmp/r4m2/empty_nav:/opt/ros1-slam/navigation \
   ros1-slam:noetic-sim \
   bash -lc 'bash /opt/sim-install/lib/lite3_gazebo_sim/m2_env_probe.sh --out /work/rerun --duration 15'
 ```
-> 遮蔽卷为两个空目录；探针断言 `/opt/ros1-slam/ws/src` 不存在、`navigation` 为空。端口 11313/11345 为本窗专用。
+> 运行输出挂 `/tmp/m2_run`（`mkdir -p` 即可），证据目录保持只读；遮蔽卷为两个空目录；探针断言
+> `/opt/ros1-slam/ws/src` 不存在、`navigation` 为空。端口 11313/11345 为本窗专用。
 
 ## 5. 同一次 headless 运行读数（`run5_*`，duration=15 s）
 
@@ -67,8 +68,11 @@ docker run --rm --name r4m2-run \
 | 节点面 | 仅 `/gazebo /robot_state_publisher /rosout /sim_adapter`；无 SLAM/规划/BT/CAP |
 | 退净 | 端口 11313/11345 已释放；相关进程 0（`run5_probe_result.txt`） |
 
-缺件负控：以空前缀运行探针 → rc=2，`[MISSING] SIM_INSTALL_PREFIX 未设置或缺少 setup.bash`（`r4m2_negative_missing.log`）；
-插件缺 CSV 时亦改为 `ROS_ERROR` 明确报错。
+缺件负控：以空前缀运行探针 → `[MISSING] SIM_INSTALL_PREFIX 未设置或缺少 setup.bash`、`NEG_RC=2`
+（`r4m2_negative_missing.log`）；插件级负控（`LIVOX_LASER_SIM_SCAN_DIR` 指空目录）实测
+`[ERROR] cannot get csv file! … (install scan_mode or set LIVOX_LASER_SIM_SCAN_DIR)`（`r4m2_plugin_missing_csv.log`）。
+L1 两次独立复跑的 `/rslidar_points` 源时间戳频率为 8.81/8.30 Hz（施工 run5 为 9.99 Hz），均 ≥5 Hz 阈值；
+波动归因于宿主负载/队列与 RTF 差异（D6），不改变“持续出帧”结论。
 
 ## 6. 回归与边界
 
@@ -79,3 +83,14 @@ docker run --rm --name r4m2-run \
 ## 7. 索引
 
 - 本目录 `index.sha256`：自索引（排除自身），干净检出 `sha256sum -c`。
+
+## 8. 独立 L1 复核
+
+- 复核单元 `l1-r401b-r1`，session `1c6a0379-f4de-5e68-ad22-deaa07dbfeee`；被审提交
+  `e22293d7f2f2ff8d3b77d26659b75c005a91db93`；报告 `L1_独立复核报告_e22293d7.md`（本轮收口提交入库）。
+- 总评：PASS（0 阻断，D1–D7）。L1 按同一安装产物在隔离容器独立复跑两轮：rospack/遮蔽、世界/插件/CSV
+  来源、clock、~10 Hz 云、200 Hz IMU、50 Hz GT 与 `gt_odom→gt_base`、退净均通过；缺件负控 rc=2；
+  `make test` 17+2；证据索引 15/15。
+- 接受 D1–D7：D1 配方输出改 `/tmp`；D2 负控日志补 `NEG_RC=2`；D3 protobuf 措辞订正；D4 sha 自断言
+  留作后续增强（当前由 `install_identity.txt` 与 L1 人工核对）；D5 两个新脚本已 `+x`；D6 频率波动已登记；
+  D7 插件级缺 CSV 负控已补跑并留日志。

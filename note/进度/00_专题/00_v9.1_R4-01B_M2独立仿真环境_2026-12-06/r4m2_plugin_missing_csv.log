@@ -1,0 +1,71 @@
+[33m[ WARN] [1796525629.234777335]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
+[0m[ INFO] [1796525630.705066062]: Finished loading Gazebo ROS API Plugin.[0m
+[0m[ INFO] [1796525630.707534994]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
+[0m[ INFO] [1796525631.110061123]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
+[0m[ INFO] [1796525631.154593306, 0.005000000]: Physics dynamic reconfigure ready.[0m
+[0m[ INFO] [1796525631.902803132, 0.158000000]: load csv file name:/tmp/empty_scan/mid360-real-centr.csv[0m
+cannot read csv file!/tmp/empty_scan/mid360-real-centr.csv
+[31m[ERROR] [1796525631.903004322, 0.158000000]: cannot get csv file! /tmp/empty_scan/mid360-real-centr.csv (install scan_mode or set LIVOX_LASER_SIM_SCAN_DIR)[0m
+[0m[ INFO] [1796525631.915456174, 0.158000000]: <initialOrientationAsReference> is unset, using default value of false to comply with REP 145 (world as orientation reference)[0m
+[0m[ INFO] [1796525631.915532143, 0.158000000]: <robotNamespace> set to: //[0m
+[0m[ INFO] [1796525631.915562599, 0.158000000]: <topicName> set to: /livox/imu[0m
+[0m[ INFO] [1796525631.915576248, 0.158000000]: <frameName> set to: rslidar[0m
+[0m[ INFO] [1796525631.915650522, 0.158000000]: <updateRateHZ> set to: 200[0m
+[0m[ INFO] [1796525631.915683998, 0.158000000]: <gaussianNoise> set to: 0.01[0m
+[0m[ INFO] [1796525631.915780896, 0.158000000]: <xyzOffset> set to: 0 0 0[0m
+[0m[ INFO] [1796525631.915860693, 0.158000000]: <rpyOffset> set to: 0 -0 0[0m
+[0m[ INFO] [1796525632.026694800, 0.158000000]: [lite3_planar_drive] loaded: mode=dynamic cmd=cmd_vel odom=/sim/odom_gt base=gt_base[0m
+[0m[ INFO] [1796525633.715704751, 1.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525635.718089697, 2.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525637.720827753, 3.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525639.723659271, 4.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525641.727701707, 5.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525643.728145129, 6.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525645.732633610, 7.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525647.735149092, 8.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525649.738119128, 9.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796525651.740948534, 10.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[31mERROR: cannot launch node of type [lite3_drivers/sim_adapter.py]: Cannot locate node of type [sim_adapter.py] in package [lite3_drivers]. Make sure file exists in package path and permission is set to executable (chmod +x)[0m
+... logging to /opt/ros1-slam/logs/420b7812-f120-11f1-b091-4a45a067b142/roslaunch-09917c54d1ec-85.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/sim-install/share/lite3_gazebo_sim/launch/m2_gazebo.launch
+[1mstarted roslaunch server http://09917c54d1ec:38303/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /gazebo/enable_ros_network: True
+ * /robot_description: <?xml version="1....
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /use_sim_time: True
+
+NODES
+  /
+    gazebo (gazebo_ros/gzserver)
+    robot_state_publisher (robot_state_publisher/robot_state_publisher)
+    sim_adapter (lite3_drivers/sim_adapter.py)
+    spawn_lite3_planar (gazebo_ros/spawn_model)
+
+auto-starting new master
+[1mprocess[master]: started with pid [221][0m
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/sim-install/share/lite3_gazebo_sim/launch/m2_gazebo.launch http://127.0.0.1:11313
+[1msetting /run_id to 420b7812-f120-11f1-b091-4a45a067b142[0m
+[1mprocess[rosout-1]: started with pid [294][0m
+started core service [/rosout]
+[1mprocess[gazebo-2]: started with pid [300][0m
+[1mprocess[robot_state_publisher-3]: started with pid [304][0m
+[1mprocess[spawn_lite3_planar-4]: started with pid [307][0m
+[1m[spawn_lite3_planar-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/420b7812-f120-11f1-b091-4a45a067b142/spawn_lite3_planar-4*.log[0m
+[robot_state_publisher-3] killing on exit
+[gazebo-2] killing on exit
+[rosout-1] killing on exit
+[master] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m
