@@ -367,6 +367,10 @@ def goal_authority_conflict(stack, state_of=None):
     return None
 
 
+def cmdline_matches(cmdline, marker):
+    return bool(cmdline) and bool(marker) and marker in cmdline
+
+
 def start_stack(stack, selected_world=None):
     name = stack['name']
     state, pid, error = stack_state(stack)
@@ -374,6 +378,9 @@ def start_stack(stack, selected_world=None):
         return False, error
     if state == 'running':
         return True, 'already running (pid %s)' % pid
+    if state == 'stale':
+        return False, ('stale pidfile (pid %s)：进程身份不符或已退出；'
+                       '先 stop/手工清场再启动' % pid)
     required_world = stack.get('requires_world')
     if required_world:
         caps = required_world if isinstance(required_world, list) else []
@@ -520,6 +527,17 @@ def stop_stack(stack, cascade=True):
         if errors:
             suffix += '；依赖错误 ' + '; '.join(errors)
         return not errors, 'not running' + suffix + ('；' + saved if saved else '')
+    marker = stack.get('pid_match') or stack['cmd'].split()[0]
+    try:
+        ident = docker(['exec', container, 'bash', '-lc',
+                        'tr "\\0" " " < /proc/%s/cmdline 2>/dev/null || true' % pid],
+                       timeout=5)
+        cmdline = (ident.stdout or '')
+    except (OSError, subprocess.SubprocessError) as error:
+        cmdline = ''
+    if not cmdline_matches(cmdline, marker):
+        return False, ('pid %s 的 cmdline 不含 pid_match=%r；拒绝发送信号（防误杀）'
+                       % (pid, marker))
     timeout = float(stack.get('stop_timeout', 10))
     stages = [('INT', timeout), ('TERM', 5), ('KILL', 2)]
     for sig, wait in stages:

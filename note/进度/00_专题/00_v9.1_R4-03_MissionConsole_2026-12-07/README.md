@@ -85,3 +85,11 @@ MISSION 进程内计数不持久（重启归 1，mission 仅进程内唯一）�
 - Agent 中途死亡联调（正式 normal）：运动中（moving=true）起 Agent → 杀 Agent → 自主任务照常 `ok=true`，GT 0.0007 m ≤0.15、停稳、末 cmd 0；`agent_after_kill` 无进程残留；RUNNER_RC=0。
 - 证据：`evidence_e/`（联调 result/whoami/motion/after_kill + 单测 10/10）。
 - 边界：浏览器“冻结”等价于观察连接断开（已由 R4-02 切片 C/G 覆盖）；人工遥控恢复需独立会话心跳 + Safety 授权，属 D3.2/后续；未向真机发任何负控。
+
+## 9. R4-03F 部署管理护栏（局部）
+
+- 停止前复核：`stop_stack` 先读容器内 `/proc/<pid>/cmdline`，必须包含 `pid_match`（缺省取 cmd 首词）；不符→拒绝发送任何信号（防 PID/PGID 复用误杀）。
+- 启动前拒绝 stale：`stack_state='stale'` 时 `start_stack` 直接拒绝并提示先清场，不覆盖 pidfile。
+- 负控单测 `test_deploy_guard.py` 3/3（cmdline 匹配、stale 拒启且无启动命令、身份不符拒 kill）。
+- 未见/未做：错误 master 探针、启动后 ready 校验、停前撤权接线（需栈级联与运行器配合）——登记后续 F 余/联合切片。
+- 证据：`evidence_f/`（tasks 10/10、guard 3/3、executor ROS 1/1）。
