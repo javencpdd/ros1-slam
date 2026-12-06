@@ -113,6 +113,7 @@ def classify_client(client_ip, known_host_ips=None, cidrs=None):
 
 
 AUDIT_JSONL = 'audit.jsonl'
+RUNS_DIR = os.environ.get('V8_RUN_RECORDS_DIR') or str(ROOT / 'data' / 'console' / 'runs')
 TASKS_DIR_NAME = 'tasks.dir'
 TASK_RESULTS = 'tasks_result.jsonl'
 TASK_TYPES = ('goal3d', 'start3d')
@@ -235,6 +236,73 @@ def submit_task(client, body):
         audit_json(client, 'task_submit', task_id=task_id, key=key, result='ok')
         return 200, {'ok': True, 'duplicate': False, 'task': public_task(record)}
 
+
+
+def run_spec_digest(suite_ids):
+    # mirrors navigation/verification/verification/spec.py digest rule
+    return hashlib.sha1(','.join(suite_ids).encode('utf-8')).hexdigest()[:12]
+
+
+def summarize_run(bundle):
+    spec = bundle.get('run_spec') or {}
+    records = bundle.get('records') or []
+    suite_ids = list(spec.get('suite_ids') or [])
+    criteria_ids = list(spec.get('criteria_ids') or [])
+    problems = []
+    if not spec.get('spec_id') or not spec.get('plan_id') or not suite_ids:
+        problems.append('run_spec incomplete')
+    else:
+        digest = run_spec_digest(suite_ids)
+        if not str(spec.get('spec_id')).endswith(digest):
+            problems.append('spec digest mismatch')
+    seen = {}
+    for record in records:
+        suite = record.get('suite_id')
+        seen.setdefault(suite, []).append(record)
+    duplicates = [k for k, v in seen.items() if len(v) > 1]
+    missing = [s for s in suite_ids if s not in seen]
+    extra = [k for k in seen if k not in suite_ids]
+    if duplicates:
+        problems.append('duplicate: %s' % duplicates[:3])
+    if missing:
+        problems.append('missing: %s' % missing[:3])
+    if extra:
+        problems.append('extra: %s' % extra[:3])
+    counts = {}
+    for record in records:
+        status = record.get('status')
+        counts[status] = counts.get(status, 0) + 1
+    denominator = len(suite_ids)
+    expected = len(criteria_ids) if criteria_ids else denominator
+    verdict = 'INVALID' if problems else (
+        'PASS' if denominator and counts.get('PASS', 0) == denominator else 'FAIL')
+    return {
+        'spec_id': spec.get('spec_id'), 'plan_id': spec.get('plan_id'),
+        'scenario_id': spec.get('scenario_id'),
+        'digest': run_spec_digest(suite_ids) if suite_ids else None,
+        'denominator': denominator, 'criteria': expected,
+        'counts': counts, 'verdict': verdict,
+        'problems': problems,
+    }
+
+
+def list_runs():
+    folder = Path(RUNS_DIR)
+    items = []
+    if not folder.is_dir():
+        return items
+    for path in sorted(folder.glob('*.json'))[:50]:
+        try:
+            bundle = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            items.append({'file': path.name, 'verdict': 'INVALID',
+                          'problems': ['unreadable']})
+            continue
+        summary = summarize_run(bundle)
+        summary['file'] = path.name
+        summary['mtime'] = int(path.stat().st_mtime)
+        items.append(summary)
+    return items
 
 
 def public_task(record):
@@ -695,6 +763,13 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == '/api/health':
             self._json(200, {'ok': True, 'stacks': len(STACKS)})
             return
+        if parts == ['api', 'runs']:
+            self._json(200, {'ok': True, 'runs': list_runs()})
+            return
+        if parts[:2] == ['api', 'runs'] and len(parts) > 2:
+            self._json(405, {'ok': False,
+                             'error': 'run records are read-only (owned by 06 Verification)'})
+            return
         if parts[:2] == ['api', 'tasks'] and len(parts) == 3:
             record = TASKS.get(parts[2])
             if record is None:
@@ -774,6 +849,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         parts = [p for p in parsed.path.split('/') if p]
+        if parts[:1] == ['api'] and parts[1:2] == ['runs']:
+            self._json(405, {'ok': False,
+                             'error': 'run records are read-only (owned by 06 Verification)'})
+            return
         same, origin_reason = self._same_origin()
         if not same:
             audit_json(self.client_address[0], 'cross_origin', result='reject',

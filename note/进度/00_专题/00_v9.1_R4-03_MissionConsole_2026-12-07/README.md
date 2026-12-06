@@ -93,3 +93,10 @@ MISSION 进程内计数不持久（重启归 1，mission 仅进程内唯一）�
 - 负控单测 `test_deploy_guard.py` 3/3（cmdline 匹配、stale 拒启且无启动命令、身份不符拒 kill）。
 - 未见/未做：错误 master 探针、启动后 ready 校验、停前撤权接线（需栈级联与运行器配合）——登记后续 F 余/联合切片。
 - 证据：`evidence_f/`（tasks 10/10、guard 3/3、executor ROS 1/1）。
+
+## 10. R4-03G Console 只读 RunRecord（局部）
+
+- `/api/runs`（GET）：扫描 `V8_RUN_RECORDS_DIR`（默认 `data/console/runs`）最多 50 份 JSON 包；输出 spec_id/plan/scenario、复算 digest（sha1(suite_ids)[:12]，与 06 `verification.spec.build_run_spec` 交叉测试一致）、分母与 PASS/FAIL/INVALID/NOT_RUN 计数。
+- 负控：suite 重复/缺失/多余、spec_id 不带正确 digest → `verdict=INVALID` 并给 problems；任何 `/api/runs/*` 写 → 405（记录归 06）。
+- 不执行判据、不改 RunRecord；只读展示。
+- 证据：`evidence_g/`（4/4，含 digest 交叉测试）。
