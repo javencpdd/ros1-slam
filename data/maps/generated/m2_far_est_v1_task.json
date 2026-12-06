@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "task_id": "m2_far_est_v1",
+  "map": {
+    "map_id": "v8_m1_hdl",
+    "map_version": 2
+  },
+  "frame": "map",
+  "goal_reference": "support_surface",
+  "start": {
+    "xyz": [
+      5.2,
+      2.45,
+      0.0
+    ],
+    "yaw": 0.0
+  },
+  "goal": {
+    "xyz": [
+      3.9,
+      2.45,
+      0.0
+    ],
+    "yaw": 0.0,
+    "tolerance": {
+      "position_m": 0.15,
+      "yaw_rad": 0.1,
+      "source": "operator"
+    },
+    "surface_hint": "m0",
+    "surface_disambiguation": "explicit_hint"
+  },
+  "timeout": {
+    "budget_s": 120,
+    "harness_deadline_s": 180,
+    "source": "operator"
+  }
+}

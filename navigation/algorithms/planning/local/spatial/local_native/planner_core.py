@@ -175,6 +175,14 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     # 只把 z 投影到该平面（xy 不动），原始估计位姿仍原样保存在 estimated_pose。
     # 投影量受 support_assoc_tol_m 约束（默认 1e-6，M2 验收 0.01），不是任意平移。
     estimated_pose = start
+    # ★仅当受控投影生效时，搜索起点也用投影后的规划接触点★（R4-01C）：
+    # A* 链的 first 节点若用原始估计 z（M2 实测量级 0.11 m），到同面首个格点
+    # （z_reference）的欧氏步长会超过 max_speed*tick，链一开始就无邻居并报
+    # E_LOCAL_NO_ROUTE。受控投影已把规划接触点限定在支撑面上，链与轨迹应同口径。
+    # 投影默认关闭；未投影时 search_start 仍为原始估计位姿，dock 垂直修正语义不变。
+    search_start = start
+    if start_assoc.get('projected'):
+        search_start = (start[0], start[1], float(surfaces[first_sid]['z_reference'])) + tuple(start[3:])
     # ★只把**轨迹首点**投到关联平面，不动 search start★（2026-11-29 实测两轮）：
     # 改 start 会把 dock 的垂直修正抹掉（11 项 execution 测试失败，已回退）；
     # 而 checker 的 z_tol 是几何容差 1e-6，首点沿用原始 z（实测 -0.00076）会判"不在支撑面"。
@@ -240,7 +248,7 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
 
     def xyz(node):
         if node == first:
-            return start
+            return search_start
         if node == last:
             return goal
         return (grid_x + node[1] * config.resolution,
@@ -279,11 +287,11 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     ticks = int(math.floor(config.horizon_s / config.tick_s)) - 1
     serial = itertools.count()
     initial = (first, 0)
-    frontier = [(_distance(start, goal) / config.max_speed_mps, next(serial), initial)]
+    frontier = [(_distance(search_start, goal) / config.max_speed_mps, next(serial), initial)]
     parents, costs = {}, {initial: 0.0}
     expansions, terminal, best = 0, None, None
     best_score = float('inf')
-    start_distance = _distance(start, goal)
+    start_distance = _distance(search_start, goal)
     while frontier:
         if cancel is not None and cancel():
             raise LocalError('E_LOCAL_CANCELLED', 'cancelled before candidate acceptance')

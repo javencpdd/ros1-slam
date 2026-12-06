@@ -216,6 +216,7 @@ void PointCloudPreprocess::C16Handler(const sensor_msgs::PointCloud2::ConstPtr &
         added_pt.normal_x = 0;
         added_pt.normal_y = 0;
         added_pt.normal_z = 0;
+        added_pt.curvature = 0.0f;  // C16 msg has no per-point time; curvature is the deskew time, keep zero
 
         cloud_out_.points.push_back(added_pt);
     }

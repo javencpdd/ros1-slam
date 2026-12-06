@@ -107,6 +107,17 @@
         <visual name="vis"><geometry><box><size>0.6 0.6 1.0</size></box></geometry><material><ambient>0.6 0.6 0.2 1</ambient></material></visual>
       </link>
     </model>
+    <!-- R4-01C（真人 2026-12-06 批准）：走廊 x 向可观测特征。
+         原场景只有 y 法向南北墙，Faster-LIO 沿走廊前向无平面约束；
+         加一面垂直于 x 的静态薄墙，给前向点面配准提供法向。 -->
+    <model name="feature_corridor_xwall">
+      <static>true</static>
+      <pose>2.6 2.7 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.15 3.0 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.15 3.0 1.0</size></box></geometry><material><ambient>0.7 0.7 0.7 1</ambient></material></visual>
+      </link>
+    </model>
 
   </world>
 </sdf>
