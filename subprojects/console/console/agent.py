@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import ipaddress
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -42,7 +43,7 @@ ROOT = paths.REPO_ROOT
 STACKS_FILE = Path(__file__).resolve().parent / 'stacks.json'
 VOXEL_DIR = paths.DATA_DIR / 'voxels'
 DIR = str(paths.RUN_DIR)
-LOCK = threading.Lock()
+LOCK = threading.RLock()
 UI_DIR = Path(__file__).resolve().parent / 'ui'
 FOXGLOVE_DIR = paths.FOXGLOVE_DIR
 ALLOWED_CONTAINERS = {'ros1-slam-sim-viz', 'ros1-slam-ros1'}
@@ -109,6 +110,126 @@ def classify_client(client_ip, known_host_ips=None, cidrs=None):
         if address.version == network.version and address in network:
             return True, 'local-cidr'
     return False, 'lan'
+
+
+AUDIT_JSONL = 'audit.jsonl'
+TASKS_DIR_NAME = 'tasks.dir'
+TASK_RESULTS = 'tasks_result.jsonl'
+TASK_TYPES = ('goal3d',)
+
+
+def audit_json(client, action, task_id='', key='', result='ok', detail=''):
+    """D4.1 append-only JSONL audit (0600); stack actions also land here."""
+    try:
+        Path(DIR).mkdir(parents=True, exist_ok=True)
+        record = {
+            'ts': time.strftime('%Y-%m-%dT%H:%M:%S'),
+            'client': normalize_ip(client),
+            'local': classify_client(client)[0],
+            'action': action,
+            'task_id': task_id or '',
+            'idempotency_key': key or '',
+            'result': result,
+            'detail': (detail or '')[:300],
+        }
+        path = Path(DIR) / AUDIT_JSONL
+        with LOCK:
+            fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            with os.fdopen(fd, 'a', encoding='utf-8') as handle:
+                handle.write(json.dumps(record, ensure_ascii=False) + '\n')
+            try:
+                os.chmod(str(path), 0o600)
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
+def canonical(obj):
+    return json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+
+
+TASKS = {}
+TASK_LOCK = threading.RLock() if False else None  # placeholder; LOCK is shared below
+
+
+def task_id_for(key, body=None):
+    digest = hashlib.sha256(key.encode('utf-8')).hexdigest()
+    return 'task-' + digest[:12]
+
+
+def validate_task(body):
+    if not isinstance(body, dict):
+        return 'body must be an object'
+    if body.get('type') not in TASK_TYPES:
+        return 'unsupported task type'
+    key = body.get('idempotency_key')
+    if not isinstance(key, str) or not (8 <= len(key) <= 128):
+        return 'idempotency_key required (8..128 chars)'
+    map_info = body.get('map') or {}
+    if not isinstance(map_info.get('id'), str) or not map_info.get('id'):
+        return 'map.id required'
+    if map_info.get('version') in (None, ''):
+        return 'map.version required'
+    generation = body.get('generation')
+    if not isinstance(generation, int) or generation < 1:
+        return 'generation must be a positive integer'
+    for name in ('start', 'goal'):
+        point = body.get(name)
+        if not isinstance(point, dict):
+            return '%s required' % name
+        for axis in ('x', 'y'):
+            if not isinstance(point.get(axis), (int, float)):
+                return '%s.%s must be numeric' % (name, axis)
+    if not point.get('surface_id'):
+        return 'goal.surface_id required'
+    return None
+
+
+def submit_task(client, body):
+    """Create or replay a task; returns (code, payload)."""
+    problem = validate_task(body)
+    if problem:
+        audit_json(client, 'task_submit', result='reject', detail=problem)
+        return 400, {'ok': False, 'error': problem}
+    key = body['idempotency_key']
+    task_id = task_id_for(key, body)
+    with LOCK:
+        existing = TASKS.get(task_id)
+        if existing is not None:
+            if canonical(existing['request']) == canonical(body):
+                audit_json(client, 'task_submit', task_id=task_id, key=key,
+                           result='duplicate')
+                return 200, {'ok': True, 'duplicate': True,
+                             'task': public_task(existing)}
+            audit_json(client, 'task_submit', task_id=task_id, key=key,
+                       result='conflict', detail='same key different payload')
+            return 409, {'ok': False, 'error': 'idempotency key reused with different payload'}
+        record = {'task_id': task_id, 'request': body, 'state': 'accepted',
+                  'cancel_requested': False, 'created': time.time()}
+        TASKS[task_id] = record
+        Path(DIR).mkdir(parents=True, exist_ok=True)
+        queue = Path(DIR) / TASKS_DIR_NAME
+        queue.mkdir(exist_ok=True)
+        payload = {'task_id': task_id, 'request': body, 'state': 'accepted'}
+        path = queue / (task_id + '.json')
+        with open(path, 'w', encoding='utf-8') as handle:
+            json.dump(payload, handle, ensure_ascii=False)
+        try:
+            os.chmod(str(path), 0o600)
+        except OSError:
+            pass
+        audit_json(client, 'task_submit', task_id=task_id, key=key, result='ok')
+        return 200, {'ok': True, 'duplicate': False, 'task': public_task(record)}
+
+
+def public_task(record):
+    body = record['request']
+    return {'task_id': record['task_id'], 'state': record['state'],
+            'generation': body.get('generation'), 'type': body.get('type'),
+            'map': body.get('map'), 'goal': body.get('goal'),
+            'cancel_requested': record['cancel_requested'],
+            'created': round(record['created'], 3)}
 
 
 def load_stacks():
@@ -527,6 +648,13 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == '/api/health':
             self._json(200, {'ok': True, 'stacks': len(STACKS)})
             return
+        if parts[:2] == ['api', 'tasks'] and len(parts) == 3:
+            record = TASKS.get(parts[2])
+            if record is None:
+                self._json(404, {'ok': False, 'error': 'unknown task'})
+                return
+            self._json(200, {'ok': True, 'task': public_task(record)})
+            return
         if parts == ['api', 'whoami']:
             client = self.client_address[0]
             local, reason = classify_client(client)
@@ -583,6 +711,50 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         parts = [p for p in parsed.path.split('/') if p]
+        if parts[:2] == ['api', 'tasks']:
+            local, reason = classify_client(self.client_address[0])
+            if not local:
+                audit_json(self.client_address[0], 'task_write', result='reject',
+                           detail='remote write refused (%s)' % reason)
+                self._json(403, {'ok': False,
+                                 'error': 'task API is local-only (%s)' % reason})
+                return
+            if parts == ['api', 'tasks']:
+                length = int(self.headers.get('Content-Length') or 0)
+                try:
+                    body = json.loads(self.rfile.read(length).decode('utf-8') or '{}')
+                except ValueError:
+                    self._json(400, {'ok': False, 'error': 'bad json'})
+                    return
+                code, payload = submit_task(self.client_address[0], body)
+                self._json(code, payload)
+                return
+            if len(parts) == 4 and parts[3] == 'cancel':
+                record = TASKS.get(parts[2])
+                if record is None:
+                    self._json(404, {'ok': False, 'error': 'unknown task'})
+                    return
+                with LOCK:
+                    record['cancel_requested'] = True
+                    record['state'] = 'cancel_requested'
+                    queue = Path(DIR) / TASKS_DIR_NAME
+                    queue.mkdir(parents=True, exist_ok=True)
+                    marker = queue / (parts[2] + '.cancel')
+                    with open(marker, 'w', encoding='utf-8') as handle:
+                        json.dump({'task_id': parts[2],
+                                   'requested': time.time()}, handle)
+                    try:
+                        os.chmod(str(marker), 0o600)
+                    except OSError:
+                        pass
+                audit_json(self.client_address[0], 'task_cancel',
+                           task_id=parts[2], result='ok')
+                self._json(200, {'ok': True, 'task': public_task(record),
+                                 'cancel_ack': None,
+                                 'note': 'local ACK and physical stop are recorded by the executor separately'})
+                return
+            self._json(404, {'ok': False, 'error': 'not found'})
+            return
         if parts == ['api', 'maps', 'refresh']:
             try:
                 result = run_script(['python3', 'scripts/ops/build_maps_index.py'], 120)
@@ -726,6 +898,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 ok, message = stop_stack(stack)
         audit(self.client_address[0], parts[3], stack['name'], ok, message)
+        audit_json(self.client_address[0], 'stack_' + parts[3], result='ok' if ok else 'fail',
+                   detail='%s: %s' % (stack['name'], message))
         self._json(200 if ok else 500, {
             'ok': ok, 'message': message, 'stack': public_stack(stack),
         })
