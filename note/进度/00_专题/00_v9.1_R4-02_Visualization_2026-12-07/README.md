@@ -65,3 +65,21 @@
   资源开销与断连退净矩阵（VIS-T06）、客户端/部署兼容（VIS-T08）、截图/视频交付边界（VIS-T09）；
 - 观察端关闭后导航继续运行的联合验证（与运行器联调切片）；
 - Gazebo 实联归 R4-06。
+## 7. 切片 B：只读网关、真实 RViz 渲染与断连退净（T-20261207-07）
+
+证据目录：`evidence_gateway/`。
+
+| 项 | 命令/输入 | 读数 | 结论（判据） |
+|---|---|---|---|
+| 网关只读数据面 | `foxglove_ws_check.py ws://127.0.0.1:19096 --need-topics /v8/local/pose,/v8/bt/status,/v8/local/status,/v8/3d/global/path --tf-chain map:base_link` | HANDSHAKE OK；TOPICS n=27 关键集齐；DATA n=3；TF(local) OK；TF(ws) OK；**PASS** | VIS-T02 正控 PASS |
+| 拒写负控 | `ws_write_attempt.py ws://127.0.0.1:19096`（advertise/publish/call_service/set_param/advertise_service/白名单外 subscribe） | 六项全 **REFUSED**，`disallowed-subscribe-data NONE`；服务端 `gateway.log` 6 条 `refused`（含 `/cmd_vel outside observation whitelist`）；**PASS** | VIS-T05 PASS |
+| 错误数据源 | 空图 roscore 11445 + 网关 19097，probe 同域 | HANDSHAKE OK 但 `TOPICS n=2 m2_ok=False`、缺关键话题、DATA 0、TF FAIL；**VERDICT FAIL（RC=1）** | VIS-T02 负控 PASS（判负） |
+| 真实客户端渲染 | RViz（ROS1 Noetic 实际版本）+ `layouts/rviz/replay.rviz`，Xvfb `:99`，`xwd|convert` | `rviz_replay.png`：fixed frame=map、Grid、`global_path`（黄线）、EST/base_link TF 轴、Displays 列表 `global_path/est_pose` 有数据；EOL 弹窗版留存 `rviz_replay_dialog.png`（`DISABLE_ROS1_EOL_WARNINGS=1` 后重拍干净版） | VIS-T03 部分 PASS（Path/TF/Pose；Raw/Plot 与 Foxglove 客户端实导未测） |
+| 关闭客户端不影响源 | 渲染后 kill RViz，`after_client_close.txt` | roscore(11443) 与只读网关仍在，回放继续 | VIS-T06 部分 PASS |
+| 退净 | `visualization.py detach`；`after_detach.txt` | `stopped=['roscore','gateway'] remaining=[]`；无残留进程 | VIS-T06 部分 PASS |
+
+备注：
+- 回放三轮均 `13,716/13,716` 发布（rate 3 主跑、rate 6 L1 复跑、rate 10 拒写短跑）；源 sha256 未变。
+- 网关 `rosapi/topics` 经 master 图返回 27 条（rosbridge 29 条；关键集与类型均齐），探针判据按关键集，不以数量等价。
+- 截图依赖容器安装 `x11-apps`+`imagemagick`（镜像原无，属本容器一次性增量；复跑需同装或改用其他抓屏）。`xwd.err` 为空。
+- Foxglove 浏览器客户端导入导出与 Raw/Plot 逐面板仍待后续切片；远程/正式观察待 OPN-06。

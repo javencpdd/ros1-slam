@@ -1,0 +1,8 @@
+HANDSHAKE OK
+TOPICS n=2 m2_ok=False
+DATA FAIL n=0 topic=/v8/local/pose
+TF(local ROS) map:base_link FAIL
+TF(ws client)   map:base_link FAIL  edges=0
+VERDICT FAIL
+REASON 桥接的域不对，缺关键话题 ['/v8/local/pose', '/v8/bt/status', '/v8/local/status']
+PROBE_RC=1

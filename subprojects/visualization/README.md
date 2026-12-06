@@ -19,7 +19,9 @@ subprojects/visualization/
 │   ├── viz.sh              # doctor/gzclient/rviz-*（旧 docker/viz.sh 迁入，旧路径转发）
 │   └── visualization.py    # doctor/attach/status/detach/replay 统一入口
 ├── connections/
-│   └── foxglove_ws_check.py  # 参数化连接探针（旧 scripts/verify 迁入，旧路径转发）
+│   ├── foxglove_ws_check.py  # 参数化连接探针（旧 scripts/verify 迁入，旧路径转发）
+│   ├── readonly_gateway.py   # 只读 rosbridge 兼容网关（subscribe 白名单；写操作全拒）
+│   └── ws_write_attempt.py   # 拒写负控客户端（advertise/publish/service/param 全应被拒）
 ├── layouts/foxglove/
 │   └── gen_layouts.py      # 布局生成器（旧 scripts/ops 迁入，旧路径转发）
 ├── replay/
@@ -46,6 +48,22 @@ python3 subprojects/visualization/launchers/visualization.py status|detach
   命令/目标/取消/障碍输入镜像到 `/visualization/replay/...`，绝不以生产话题名出现在回放图。
 - `/tf` 的 `map→base_link` 由 EST 位姿派生，标注 display-only；GT（`/sim/odom_gt`）独立图层且默认关闭。
 - 回放 master 端口必须在隔离域（拒绝 11311/11312/11313/11345/11537）。
+
+## 只读网关（VIS-T05）
+
+```bash
+# 与回放/被观察图同域；只监听 loopback
+python3 subprojects/visualization/connections/readonly_gateway.py --port 19091 --address 127.0.0.1
+# 或随回放一起起：visualization.py replay ... --gateway-port 19091
+# 负控：六类写操作必须全被拒
+python3 subprojects/visualization/connections/ws_write_attempt.py ws://127.0.0.1:19091
+```
+
+- 允许：`subscribe/unsubscribe`（话题白名单 `^(/v8/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$`）、
+  `/rosapi/topics|topic_type|services` 只读查询。
+- 拒绝并计数：`advertise/unadvertise/publish/advertise_service/unadvertise_service/call_service(非 rosapi)/set_param/delete_param/send_action_goal`。
+- 网关自身从不向 ROS 发布；`/visualization/replay/...` 派生只在回放域内。
+- 远程/正式观察仍待 OPN-06；本网关默认 loopback。
 
 ## 验证
 

@@ -1,0 +1,7 @@
+{"event": "gateway_listening", "address": "127.0.0.1", "port": 19100, "allow": "^(/v8/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$", "mode": "read-only"}
+{"event": "refused", "op": "advertise", "why": "write operation not allowed", "total": 1}
+{"event": "refused", "op": "publish", "why": "write operation not allowed", "total": 2}
+{"event": "refused", "op": "call_service", "why": "service '/v8/local/cancel' not in read-only set", "total": 3}
+{"event": "refused", "op": "set_param", "why": "write operation not allowed", "total": 4}
+{"event": "refused", "op": "advertise_service", "why": "write operation not allowed", "total": 5}
+{"event": "refused", "op": "subscribe", "why": "topic '/cmd_vel' outside observation whitelist", "total": 6}
