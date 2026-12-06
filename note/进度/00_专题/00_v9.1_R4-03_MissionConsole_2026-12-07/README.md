@@ -100,3 +100,11 @@ MISSION 进程内计数不持久（重启归 1，mission 仅进程内唯一）�
 - 负控：suite 重复/缺失/多余、spec_id 不带正确 digest → `verdict=INVALID` 并给 problems；任何 `/api/runs/*` 写 → 405（记录归 06）。
 - 不执行判据、不改 RunRecord；只读展示。
 - 证据：`evidence_g/`（4/4，含 digest 交叉测试）。
+
+## 11. R4-03H 地图资产护栏（局部）
+
+- 活动任务（accepted/running）下任何 `/api/maps/*` 写 → 409（不静默换图/派生）；cancel_requested 不阻塞（停稳中允许后续换图）。
+- regrid 支持 `source_sha256` 期望值：不符 → 409 且不执行 `regrid_map.py`，响应回传实际 sha256；无期望值时回传实际值供登记。
+- 负控 `test_maps_guard.py` 2/2；全量回归 tasks 10/10、guard 3/3、runs 4/4。
+- 未做：并发派生互斥（LOCK 覆盖脚本执行）、派生版本目录与冻结原图 hash 全链路（需真实 PCD/`build_maps_index.py` 环境）——留 H 余/R4-06。
+- 证据：`evidence_h/`。

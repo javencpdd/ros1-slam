@@ -305,6 +305,22 @@ def list_runs():
     return items
 
 
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for block in iter(lambda: handle.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def active_task_guard():
+    with LOCK:
+        for record in TASKS.values():
+            if record.get('state') in ('accepted', 'running'):
+                return 'active task %s; map change refused' % record['task_id']
+    return None
+
+
 def public_task(record):
     body = record['request']
     return {'task_id': record['task_id'], 'state': record['state'],
@@ -849,6 +865,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         parts = [p for p in parsed.path.split('/') if p]
+        if parts[:2] == ['api', 'maps']:
+            blocked = active_task_guard()
+            if blocked:
+                audit_json(self.client_address[0], 'map_write', result='reject',
+                           detail=blocked)
+                self._json(409, {'ok': False, 'error': blocked})
+                return
         if parts[:1] == ['api'] and parts[1:2] == ['runs']:
             self._json(405, {'ok': False,
                              'error': 'run records are read-only (owned by 06 Verification)'})
@@ -994,6 +1017,12 @@ class Handler(BaseHTTPRequestHandler):
             if not str(source_path).startswith(str((ROOT / 'data/maps').resolve())) or not source_path.exists():
                 self._json(400, {'ok': False, 'error': 'source not found'})
                 return
+            expected_hash = str(body.get('source_sha256') or '').lower()
+            actual_hash = sha256_file(source_path)
+            if expected_hash and expected_hash != actual_hash:
+                self._json(409, {'ok': False, 'error': 'source_sha256 mismatch',
+                                 'source_sha256': actual_hash})
+                return
             try:
                 resolution = float(body.get('resolution') or 0.05)
                 min_z = float(body.get('min_z', -1.0))
@@ -1018,6 +1047,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(500, {'ok': False, 'error': str(error)})
                 return
             self._json(200, {'ok': refresh.returncode == 0, 'map_id': 'console_' + name,
+                             'source_sha256': actual_hash,
                              'output': (result.stdout + result.stderr)[-2000:] +
                                        (refresh.stdout or '')[-1000:]})
             return
