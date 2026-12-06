@@ -5,6 +5,8 @@
 #include "livox_laser_simulation/livox_points_plugin.h"
 #include <pcl_conversions/pcl_conversions.h>
 #include <ros/ros.h>
+#include <ros/package.h>
+#include <cstdlib>
 #include <sensor_msgs/PointCloud2.h>
 #include <sensor_msgs/PointCloud.h>
 #include <ignition/math/Vector3.hh>
@@ -50,13 +52,29 @@ void LivoxPointsPlugin::Load(gazebo::sensors::SensorPtr _parent, sdf::ElementPtr
     std::vector<std::vector<double>> datas;
     std::string file_name = sdf->Get<std::string>("csv_file_name");
 
-    std::string filePath(__FILE__);
-    size_t found = filePath.find_last_of("/\\");
-    file_name = std::string(filePath.substr(0, found)) + "/../scan_mode/" + file_name;
+    // Install-first: resolve scan table from the installed package (share/scan_mode),
+    // an explicit override, or the source tree fallback. Missing table is a hard error.
+    std::string scan_dir;
+    const char* scan_dir_env = std::getenv("LIVOX_LASER_SIM_SCAN_DIR");
+    if (scan_dir_env && *scan_dir_env) {
+        scan_dir = scan_dir_env;
+    } else {
+        std::string pkg_path = ros::package::getPath("livox_laser_simulation");
+        if (!pkg_path.empty()) {
+            scan_dir = pkg_path + "/scan_mode";
+        }
+    }
+    if (scan_dir.empty()) {
+        std::string filePath(__FILE__);
+        size_t found = filePath.find_last_of("/\\");
+        scan_dir = std::string(filePath.substr(0, found)) + "/../scan_mode";
+    }
+    file_name = scan_dir + "/" + file_name;
 
     ROS_INFO_STREAM("load csv file name:" << file_name);
     if (!CsvReader::ReadCsvFile(file_name, datas)) {
-        ROS_INFO_STREAM("cannot get csv file!" << file_name << "will return !");
+        ROS_ERROR_STREAM("cannot get csv file! " << file_name
+                         << " (install scan_mode or set LIVOX_LASER_SIM_SCAN_DIR)");
         return;
     }
     

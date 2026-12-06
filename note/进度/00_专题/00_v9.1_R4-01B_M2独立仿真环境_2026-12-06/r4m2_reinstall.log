@@ -1,0 +1,349 @@
+[entrypoint] ROS_DISTRO=noetic  MASTER=http://127.0.0.1:11311  IP=3cf37d4286f4
+source /opt/ros/noetic/setup.bash && { [ -z "" ] || source ""; } && cd /opt/simrepo/ws && catkin_make install -DCMAKE_BUILD_TYPE=Release -j8
+make[1]: Entering directory '/opt/simrepo/ws/build'
+make[1]: Leaving directory '/opt/simrepo/ws/build'
+make[1]: Entering directory '/opt/simrepo/ws/build'
+make[2]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+[  0%] Built target std_msgs_generate_messages_lisp
+make[3]: Entering directory '/opt/simrepo/ws/build'
+[  0%] Built target std_msgs_generate_messages_py
+[  0%] Built target std_msgs_generate_messages_nodejs
+make[3]: Entering directory '/opt/simrepo/ws/build'
+[  0%] Built target std_msgs_generate_messages_eus
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+[  7%] Built target lite3_planar_drive
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+[ 14%] Built target map_pub
+[ 14%] Built target std_msgs_generate_messages_cpp
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+[ 14%] Built target _livox_laser_simulation_generate_messages_check_deps_CustomPoint
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+[ 14%] Built target _livox_laser_simulation_generate_messages_check_deps_CustomMsg
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+[ 46%] Built target mockamap_node
+[ 46%] Built target pcl_render_node
+[ 57%] Built target livox_laser_simulation_generate_messages_eus
+[ 67%] Built target livox_laser_simulation_generate_messages_py
+[ 75%] Built target livox_laser_simulation_generate_messages_nodejs
+[ 89%] Built target livox_laser_simulation_generate_messages_cpp
+[ 89%] Built target livox_laser_simulation_generate_messages_lisp
+[100%] Built target livox_laser_simulation
+make[3]: Entering directory '/opt/simrepo/ws/build'
+make[3]: Leaving directory '/opt/simrepo/ws/build'
+[100%] Built target livox_laser_simulation_generate_messages
+make[2]: Leaving directory '/opt/simrepo/ws/build'
+Install the project...
+-- Install configuration: "Release"
+-- Up-to-date: /opt/simrepo/ws/install/_setup_util.py
+-- Up-to-date: /opt/simrepo/ws/install/env.sh
+-- Up-to-date: /opt/simrepo/ws/install/setup.bash
+-- Up-to-date: /opt/simrepo/ws/install/local_setup.bash
+-- Up-to-date: /opt/simrepo/ws/install/setup.sh
+-- Up-to-date: /opt/simrepo/ws/install/local_setup.sh
+-- Up-to-date: /opt/simrepo/ws/install/setup.zsh
+-- Up-to-date: /opt/simrepo/ws/install/local_setup.zsh
+-- Up-to-date: /opt/simrepo/ws/install/setup.fish
+-- Up-to-date: /opt/simrepo/ws/install/local_setup.fish
+-- Up-to-date: /opt/simrepo/ws/install/.rosinstall
+-- Up-to-date: /opt/simrepo/ws/install/lib/pkgconfig/v8_simulation.pc
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/cmake/v8_simulationConfig.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/cmake/v8_simulationConfig-version.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/package.xml
+-- Up-to-date: /opt/simrepo/ws/install/lib/v8_simulation/gazebo_carrier3d_node.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/v8_simulation/gazebo_truth.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/v8_simulation/mujoco_truth.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/v8_simulation/carrier_kinematics.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/v8_simulation/support_cells.py
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/launch
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/launch/verification_gazebo.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/launch/verification_mujoco.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/fixtures
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/fixtures/drop_world.xml
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/config
+-- Up-to-date: /opt/simrepo/ws/install/share/v8_simulation/config/sim_backends.yaml
+-- Up-to-date: /opt/simrepo/ws/install/lib/pkgconfig/map_generator.pc
+-- Up-to-date: /opt/simrepo/ws/install/share/map_generator/cmake/map_generatorConfig.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/map_generator/cmake/map_generatorConfig-version.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/map_generator/package.xml
+-- Up-to-date: /opt/simrepo/ws/install/lib/pkgconfig/lite3_gazebo_sim.pc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/cmake/lite3_gazebo_simConfig.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/cmake/lite3_gazebo_simConfig-version.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/package.xml
+-- Up-to-date: /opt/simrepo/ws/install/lib/liblite3_planar_drive.so
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/m2_gazebo.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/stairstudy.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/m1_gazebo.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/m2_hdl.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/stairstudy_visual.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/nist_stairs_120_s020x170.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/m2_teb.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/app_world.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/m2_mapping.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/mj_bridge_nav.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/nist_stairs_120.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/launch/m1_mapping.launch
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/worlds
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/worlds/ramp_scan10.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/worlds/nist_stairs_120_s020x170.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/worlds/ramp_scan.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/worlds/m1_world_v2.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/worlds/demo_two_floor.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/worlds/m1_world.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/worlds/nist_stairs_120.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/sweep.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_ramp_envelope.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_wall_h045.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_sidewall_envelope.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_stairs_steep.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_blank.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_stairs_blocked_mid.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_stairs_mid.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_stairs_easy.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/worlds/stair_lab_wall_h080.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/precheck.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/precheck.cpython-310.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/bandstudy.cpython-310.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/fixtures.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/precheck.cpython-313.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/sweep.cpython-310.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/bandstudy.cpython-313.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/bandstudy.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/sweep.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/fixtures.cpython-313.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/fixtures.cpython-310.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/__pycache__/sweep.cpython-313.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/precheck.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/bandstudy.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/stairstudy/fixtures.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav/scene.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav/scene_manifest.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav/worlds
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav/worlds/ramp.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav/geometry
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav/geometry/ramp.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav/maps
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/ramp_nav/maps/ramp.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/graphs
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/test_scene.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/upper_detour.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/inspection.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/downstairs.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/upstairs.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/blocked.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/worlds
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/open.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/blocked.world
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/validation.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upper_detour.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upstairs_bt.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/inspection_bt.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upstairs.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/apps/blocked.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/geometry
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/geometry/open.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/geometry/blocked.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/__pycache__
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/configs
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/configs/local.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/README.md
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/maps
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/scenarios/two_floor_nav/maps/blocked.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/config
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/config/demo_hospital_path.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/config/demo_two_floor_path.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/config/demo_hospital_path_safe_a.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/config/demo_hospital_path_safe_c.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/config/faster_lio_sim.yaml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/config/demo_hospital_path_safe_b.json
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/urdf
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_force_crawl.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/boundary_endpoint.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_stair_pilot.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_mj_navigation_stop.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/mj_step_baseline.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_mj_braking.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/step_criteria.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/force_crawl.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_mj_step_obstacles.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/stair_pilot.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_step_criteria.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/a5_v8x1_stop_bridge45.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/crawl_gait.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/a5_v8x1_bridge.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_support_shift.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/mj_dreamwaq_walk.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_mj_dreamwaq_walk.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/__pycache__
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/__pycache__/mj_step_baseline.cpython-310.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/__pycache__/mj_dreamwaq_walk.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/__pycache__/a5_v8x1_bridge.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/__pycache__/boundary_endpoint.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/__pycache__/mj_navigation_stop.cpython-310.pyc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/a5_kinematic_stop_bridge.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/mj_navigation_stop.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/support_shift.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/mj_step_obstacles.py
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/README.md
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_gazebo_sim/dynamics/test_gait_completion.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/gazebo_3d_carrier.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/gazebo_dog_visual.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/keyboard_teleop.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/m2_cmd_relay.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/m2_env_collect.py
+-- Installing: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/m2_env_probe.sh
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/m2_free_map.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/m2_pose_source_audit.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/m2_tf_fresh.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/m2_v6_probe.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/mapping_recorder.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/mbf_goal_bridge.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/mj_ros2_bridge.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/mj_ros_bridge.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/sim_empty_obstacles.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/sim_pose.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/sim_pose_bridge.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/sim_pose_source.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/sim_scene.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/sim_speed_cap.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/test_sim_pose.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/test_sim_scene.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/tf_frame_assert.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/wait_sim_clock.sh
+-- Up-to-date: /opt/simrepo/ws/install/lib/lite3_gazebo_sim/world_load_assert.py
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/msg/CustomPoint.msg
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/msg/CustomMsg.msg
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/cmake/livox_laser_simulation-msg-paths.cmake
+-- Up-to-date: /opt/simrepo/ws/install/include/livox_laser_simulation
+-- Up-to-date: /opt/simrepo/ws/install/include/livox_laser_simulation/CustomMsg.h
+-- Up-to-date: /opt/simrepo/ws/install/include/livox_laser_simulation/CustomPoint.h
+-- Up-to-date: /opt/simrepo/ws/install/share/roseus/ros/livox_laser_simulation
+-- Up-to-date: /opt/simrepo/ws/install/share/roseus/ros/livox_laser_simulation/manifest.l
+-- Up-to-date: /opt/simrepo/ws/install/share/roseus/ros/livox_laser_simulation/msg
+-- Up-to-date: /opt/simrepo/ws/install/share/roseus/ros/livox_laser_simulation/msg/CustomMsg.l
+-- Up-to-date: /opt/simrepo/ws/install/share/roseus/ros/livox_laser_simulation/msg/CustomPoint.l
+-- Up-to-date: /opt/simrepo/ws/install/share/common-lisp/ros/livox_laser_simulation
+-- Up-to-date: /opt/simrepo/ws/install/share/common-lisp/ros/livox_laser_simulation/msg
+-- Up-to-date: /opt/simrepo/ws/install/share/common-lisp/ros/livox_laser_simulation/msg/livox_laser_simulation-msg.asd
+-- Up-to-date: /opt/simrepo/ws/install/share/common-lisp/ros/livox_laser_simulation/msg/_package_CustomPoint.lisp
+-- Up-to-date: /opt/simrepo/ws/install/share/common-lisp/ros/livox_laser_simulation/msg/_package_CustomMsg.lisp
+-- Up-to-date: /opt/simrepo/ws/install/share/common-lisp/ros/livox_laser_simulation/msg/CustomMsg.lisp
+-- Up-to-date: /opt/simrepo/ws/install/share/common-lisp/ros/livox_laser_simulation/msg/_package.lisp
+-- Up-to-date: /opt/simrepo/ws/install/share/common-lisp/ros/livox_laser_simulation/msg/CustomPoint.lisp
+-- Up-to-date: /opt/simrepo/ws/install/share/gennodejs/ros/livox_laser_simulation
+-- Up-to-date: /opt/simrepo/ws/install/share/gennodejs/ros/livox_laser_simulation/msg
+-- Up-to-date: /opt/simrepo/ws/install/share/gennodejs/ros/livox_laser_simulation/msg/CustomMsg.js
+-- Up-to-date: /opt/simrepo/ws/install/share/gennodejs/ros/livox_laser_simulation/msg/CustomPoint.js
+-- Up-to-date: /opt/simrepo/ws/install/share/gennodejs/ros/livox_laser_simulation/msg/_index.js
+-- Up-to-date: /opt/simrepo/ws/install/share/gennodejs/ros/livox_laser_simulation/_index.js
+Listing '/opt/simrepo/ws/devel/lib/python3/dist-packages/livox_laser_simulation'...
+Listing '/opt/simrepo/ws/devel/lib/python3/dist-packages/livox_laser_simulation/msg'...
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/msg
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/msg/_CustomPoint.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/msg/_CustomMsg.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/msg/__init__.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/msg/__pycache__
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/msg/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/msg/__pycache__/_CustomMsg.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/msg/__pycache__/_CustomPoint.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/__init__.py
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/__pycache__
+-- Up-to-date: /opt/simrepo/ws/install/lib/python3/dist-packages/livox_laser_simulation/__pycache__/__init__.cpython-38.pyc
+-- Up-to-date: /opt/simrepo/ws/install/lib/pkgconfig/livox_laser_simulation.pc
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/cmake/livox_laser_simulation-msg-extras.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/cmake/livox_laser_simulationConfig.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/cmake/livox_laser_simulationConfig-version.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/package.xml
+-- Up-to-date: /opt/simrepo/ws/install/lib/liblivox_laser_simulation.so
+-- Up-to-date: /opt/simrepo/ws/install/include/livox_laser_simulation
+-- Up-to-date: /opt/simrepo/ws/install/include/livox_laser_simulation/livox_ode_multiray_shape.h
+-- Up-to-date: /opt/simrepo/ws/install/include/livox_laser_simulation/livox_point_xyzrtl.h
+-- Up-to-date: /opt/simrepo/ws/install/include/livox_laser_simulation/csv_reader.hpp
+-- Up-to-date: /opt/simrepo/ws/install/include/livox_laser_simulation/livox_points_plugin.h
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/scan_mode
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/scan_mode/horizon.csv
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/scan_mode/mid40.csv
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/scan_mode/avia.csv
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/scan_mode/mid70.csv
+-- Up-to-date: /opt/simrepo/ws/install/share/livox_laser_simulation/scan_mode/tele.csv
+-- Up-to-date: /opt/simrepo/ws/install/lib/pkgconfig/local_sensing_node.pc
+-- Up-to-date: /opt/simrepo/ws/install/share/local_sensing_node/cmake/local_sensing_nodeConfig.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/local_sensing_node/cmake/local_sensing_nodeConfig-version.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/local_sensing_node/package.xml
+-- Up-to-date: /opt/simrepo/ws/install/lib/pkgconfig/mockamap.pc
+-- Up-to-date: /opt/simrepo/ws/install/share/mockamap/cmake/mockamapConfig.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/mockamap/cmake/mockamapConfig-version.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/mockamap/package.xml
+-- Up-to-date: /opt/simrepo/ws/install/lib/pkgconfig/lite3_description.pc
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/cmake/lite3_descriptionConfig.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/cmake/lite3_descriptionConfig-version.cmake
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/package.xml
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/meshes
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/meshes/shank.STL
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/meshes/torso.STL
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/meshes/hip.STL
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/meshes/thigh.STL
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/urdf
+-- Up-to-date: /opt/simrepo/ws/install/share/lite3_description/urdf/Lite3.urdf
+make[1]: Leaving directory '/opt/simrepo/ws/build'
+Base path: /opt/simrepo/ws
+Source space: /opt/simrepo/ws/src
+Build space: /opt/simrepo/ws/build
+Devel space: /opt/simrepo/ws/devel
+Install space: /opt/simrepo/ws/install
+####
+#### Running command: "make cmake_check_build_system" in "/opt/simrepo/ws/build"
+####
+####
+#### Running command: "make install -j8" in "/opt/simrepo/ws/build"
+####

@@ -1,0 +1,18 @@
+[TRACE] rospack lite3_gazebo_sim=/opt/sim-install/share/lite3_gazebo_sim
+[TRACE] rospack lite3_drivers=/opt/public-install/share/lite3_drivers
+[PASS] 源码树(/opt/ros1-slam/ws/src)与旧 navigation 已遮蔽
+[TRACE] gzserver_pid=482
+[TRACE] gzserver_pid=659
+/opt/sim-install/lib/liblite3_planar_drive.so
+/opt/sim-install/lib/liblivox_laser_simulation.so
+[0m[ INFO] [1796524506.943664165, 0.165000000]: load csv file name:/opt/sim-install/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv[0m
+[PASS] 仅仿真节点（/gazebo /robot_state_publisher /rosout /sim_adapter ）
+clock count=5605 rate_src=817.8633975481611 frames=[]
+livox_lidar count=69 rate_src=9.986782200029372 frames=['rslidar']
+rslidar_points count=68 rate_src=9.991052788547568 frames=['rslidar']
+livox_imu count=1369 rate_src=199.99999999999997 frames=['rslidar']
+sim_odom_gt count=342 rate_src=50.0 frames=['gt_odom']
+tf_gt_odom_to_gt_base=True child=['gt_base']
+[PASS] 端口 11313/11345 已释放
+[PASS] 本次进程已退净
+M2_ENV_VERDICT=PASS

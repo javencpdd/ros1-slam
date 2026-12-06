@@ -1,0 +1,12 @@
+[TRACE] gzserver_pid=482
+/bin/sh /opt/ros/noetic/lib/gazebo_ros/gzserver -e ode /opt/sim-install/share/lite3_gazebo_sim/worlds/m1_world.world __name:=gazebo __log:=/opt/ros1-slam/logs/a3501996-f11d-11f1-b251-36badef95f88/gazebo-2.log 
+[TRACE] gzserver_pid=659
+gzserver -e ode /opt/sim-install/share/lite3_gazebo_sim/worlds/m1_world.world -s /opt/ros/noetic/lib/libgazebo_ros_paths_plugin.so -s /opt/ros/noetic/lib/libgazebo_ros_api_plugin.so __name:=gazebo __log:=/opt/ros1-slam/logs/a3501996-f11d-11f1-b251-36badef95f88/gazebo-2.log 
+/opt/sim-install/lib/liblite3_planar_drive.so
+/opt/sim-install/lib/liblivox_laser_simulation.so
+[0m[ INFO] [1796524506.943664165, 0.165000000]: load csv file name:/opt/sim-install/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv[0m
+fb52d5e6ed3eda3014b33c8c4e2ec146417e82fa86ffbbd3c2dc2c1c3776bc35  /opt/sim-install/share/lite3_gazebo_sim/worlds/m1_world.world
+a583493712b7e05d25c58ca242b2b0e231c038c26d0b40eb1e24fe544b340a2e  /opt/sim-install/share/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro
+a01ed0b204c7b77e8b0b48f21fbb5fc95f128791984c7d6452b6db8e9bfafe44  /opt/sim-install/lib/liblite3_planar_drive.so
+d0e5d9766fc6b059484fc4adba2196649d2492c80be092023f5d9596a773e54d  /opt/sim-install/lib/liblivox_laser_simulation.so
+aa486c66092af45eab59fccb1119421470ba01981434b75d04367dd374576553  /opt/sim-install/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv

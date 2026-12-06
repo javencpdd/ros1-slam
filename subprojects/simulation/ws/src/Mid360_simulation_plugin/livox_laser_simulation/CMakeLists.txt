@@ -49,4 +49,14 @@ catkin_package(
 add_library(livox_laser_simulation SHARED src/livox_points_plugin.cpp src/livox_ode_multiray_shape.cpp)
 target_link_libraries(livox_laser_simulation ${catkin_LIBRARIES} RayPlugin)
 
-target_link_libraries(livox_laser_simulation libprotobuf.so.9)
+# protobuf is pulled transitively by PCL/Gazebo; do not pin a versioned .so name
+# target_link_libraries(livox_laser_simulation libprotobuf.so.9)
+
+install(TARGETS livox_laser_simulation
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(DIRECTORY include/${PROJECT_NAME}/
+  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
+install(DIRECTORY scan_mode
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

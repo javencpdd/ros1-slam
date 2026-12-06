@@ -1,0 +1,59 @@
+{
+  "duration_wall_s": 15.014664866990643,
+  "topics": {
+    "clock": {
+      "count": 5605,
+      "first_stamp": 3.783,
+      "last_stamp": 10.635,
+      "rate_by_source_stamp_hz": 817.8633975481611,
+      "rate_by_wall_hz": 373.3017053429177,
+      "frames": []
+    },
+    "livox_imu": {
+      "count": 1369,
+      "first_stamp": 3.79,
+      "last_stamp": 10.63,
+      "rate_by_source_stamp_hz": 199.99999999999997,
+      "rate_by_wall_hz": 91.17752624700346,
+      "frames": [
+        "rslidar"
+      ]
+    },
+    "sim_odom_gt": {
+      "count": 342,
+      "first_stamp": 3.805,
+      "last_stamp": 10.625,
+      "rate_by_source_stamp_hz": 50.0,
+      "rate_by_wall_hz": 22.77773117346617,
+      "frames": [
+        "gt_odom"
+      ],
+      "child_frames": [
+        "gt_base"
+      ]
+    },
+    "livox_lidar": {
+      "count": 69,
+      "first_stamp": 3.787,
+      "last_stamp": 10.596,
+      "rate_by_source_stamp_hz": 9.986782200029372,
+      "rate_by_wall_hz": 4.595507166576508,
+      "frames": [
+        "rslidar"
+      ]
+    },
+    "rslidar_points": {
+      "count": 68,
+      "first_stamp": 3.691,
+      "last_stamp": 10.397,
+      "rate_by_source_stamp_hz": 9.991052788547568,
+      "rate_by_wall_hz": 4.5289056134377175,
+      "frames": [
+        "rslidar"
+      ]
+    }
+  },
+  "tf_gt_odom_to_gt_base": true,
+  "tf_lookup_error": null,
+  "livox_custom_msg_available": true
+}

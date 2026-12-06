@@ -1,0 +1,31 @@
+python3 -B -m unittest discover -s /home/jack/ysc-code/ros1-slam/subprojects/simulation/ws/src/v8_simulation/test -p 'test_*.py' -v
+test_cellless_footprint_respects_local_body_radius_margin (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_cellless_surface_and_unknown_height_keep_original_integration (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_contiguous_cell_run_allows_full_internal_crossing (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_contiguous_cells_do_not_stop_at_internal_grid_line (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_exact_half_open_boundary_does_not_reintegrate_into_missing_cell (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_explicit_vertical_transfer_may_cross_xy_edge (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_nonfinite_motion_input_holds_finite_position (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_same_height_command_cannot_integrate_past_step_edge (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_same_height_cross_surface_walk_continues_onto_top_tread (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_sparse_next_cell_stops_at_current_cell_edge (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_tied_candidates_on_shared_boundary_height_snap_without_dict_compare (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_true_edge_without_same_height_successor_still_pins (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_upward_transfer_before_next_footprint_holds_current_support (test_gazebo_carrier3d.CarrierKinematicsTests) ... ok
+test_node_has_no_unbound_referenced_names (test_gazebo_carrier3d.CarrierNodeSourceTests) ... ok
+test_cmake_installs_every_runtime_entry (test_install_space.InstallSpaceTests) ... ok
+test_geometry_modules_import_without_platform_source (test_install_space.InstallSpaceTests) ... ok
+test_copy_matches_platform_contract (test_support_cells.SupportCellParityTests) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.073s
+
+OK
+python3 -B -m unittest discover -s /home/jack/ysc-code/ros1-slam/subprojects/simulation/ws/src/lite3_gazebo_sim/test -p 'test_*.py' -v
+test_app_and_graph_contract (test_inspection_task.InspectionTaskTests) ... ok
+test_ordered_goals (test_inspection_task.InspectionTaskTests) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK

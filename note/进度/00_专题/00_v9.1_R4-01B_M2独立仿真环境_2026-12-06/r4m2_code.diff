@@ -1,0 +1,70 @@
+ .../livox_laser_simulation/CMakeLists.txt          | 12 +++++++++-
+ .../src/livox_points_plugin.cpp                    | 26 ++++++++++++++++++----
+ 2 files changed, 33 insertions(+), 5 deletions(-)
+diff --git a/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/CMakeLists.txt b/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/CMakeLists.txt
+index 81e34748..64df3d01 100755
+--- a/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/CMakeLists.txt
++++ b/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/CMakeLists.txt
+@@ -49,4 +49,14 @@ catkin_package(
+ add_library(livox_laser_simulation SHARED src/livox_points_plugin.cpp src/livox_ode_multiray_shape.cpp)
+ target_link_libraries(livox_laser_simulation ${catkin_LIBRARIES} RayPlugin)
+ 
+-target_link_libraries(livox_laser_simulation libprotobuf.so.9)
++# protobuf is pulled transitively by PCL/Gazebo; do not pin a versioned .so name
++# target_link_libraries(livox_laser_simulation libprotobuf.so.9)
++
++install(TARGETS livox_laser_simulation
++  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
++  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
++  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
++install(DIRECTORY include/${PROJECT_NAME}/
++  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
++install(DIRECTORY scan_mode
++  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+diff --git a/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/src/livox_points_plugin.cpp b/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/src/livox_points_plugin.cpp
+index 258de09c..e1c8a194 100755
+--- a/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/src/livox_points_plugin.cpp
++++ b/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/src/livox_points_plugin.cpp
+@@ -5,6 +5,8 @@
+ #include "livox_laser_simulation/livox_points_plugin.h"
+ #include <pcl_conversions/pcl_conversions.h>
+ #include <ros/ros.h>
++#include <ros/package.h>
++#include <cstdlib>
+ #include <sensor_msgs/PointCloud2.h>
+ #include <sensor_msgs/PointCloud.h>
+ #include <ignition/math/Vector3.hh>
+@@ -50,13 +52,29 @@ void LivoxPointsPlugin::Load(gazebo::sensors::SensorPtr _parent, sdf::ElementPtr
+     std::vector<std::vector<double>> datas;
+     std::string file_name = sdf->Get<std::string>("csv_file_name");
+ 
+-    std::string filePath(__FILE__);
+-    size_t found = filePath.find_last_of("/\\");
+-    file_name = std::string(filePath.substr(0, found)) + "/../scan_mode/" + file_name;
++    // Install-first: resolve scan table from the installed package (share/scan_mode),
++    // an explicit override, or the source tree fallback. Missing table is a hard error.
++    std::string scan_dir;
++    const char* scan_dir_env = std::getenv("LIVOX_LASER_SIM_SCAN_DIR");
++    if (scan_dir_env && *scan_dir_env) {
++        scan_dir = scan_dir_env;
++    } else {
++        std::string pkg_path = ros::package::getPath("livox_laser_simulation");
++        if (!pkg_path.empty()) {
++            scan_dir = pkg_path + "/scan_mode";
++        }
++    }
++    if (scan_dir.empty()) {
++        std::string filePath(__FILE__);
++        size_t found = filePath.find_last_of("/\\");
++        scan_dir = std::string(filePath.substr(0, found)) + "/../scan_mode";
++    }
++    file_name = scan_dir + "/" + file_name;
+ 
+     ROS_INFO_STREAM("load csv file name:" << file_name);
+     if (!CsvReader::ReadCsvFile(file_name, datas)) {
+-        ROS_INFO_STREAM("cannot get csv file!" << file_name << "will return !");
++        ROS_ERROR_STREAM("cannot get csv file! " << file_name
++                         << " (install scan_mode or set LIVOX_LASER_SIM_SCAN_DIR)");
+         return;
+     }
+     
