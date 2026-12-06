@@ -66,3 +66,7 @@
 - **UI**：设起点按钮单独走 `start3d`；带起点的 3D 目标把 start 并入同一 `goal3d` 请求，消除两条异步请求的先后竞态。
 - **证据**：`evidence_c/`（6/6 单测 + ROS 集成：goal 帧 map/坐标、goal_task mission=7/task_id/generation/map、ACK 关联 `E_LOCAL_CANCELLED`、cmd_zero 事件；临时 roscore 独立域）。
 - **已知语义**：rospy 发布时自动覆盖 `header.seq`（实测置 7 收到 1），任务身份以 `goal_task.mission_id` 为准；重连快照/乱序/超时策略与 ACK≤2s 类判据留待 C 后续或 D。
+
+### 6.1 L1 观察登记（72829925，PASS）
+
+MISSION 进程内计数不持久（重启归 1，mission 仅进程内唯一）；ACK 未校验 payload 内 task_id（单任务假设）；孤儿 `.cancel` 不消费；GET events 读失败静默空；重连快照/乱序/超时与 ACK 时延阈值留后续切片（C 余/D）。
