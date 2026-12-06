@@ -270,7 +270,9 @@ def case_cancel(a, rows, gt, events):
         if r.get('topic') != '/v8/bt/goal_task':
             continue
         d = (r.get('data') or {}).get('data') or ''
-        if '"mission_id": 9' in d.replace(' ', ''):
+        import re as _re
+        m9 = _re.search(r'"mission_id":\s*(\d+)', d)
+        if m9 and int(m9.group(1)) >= 9:
             t_new = sim_of(gt, r['t_mono'])
             break
     if t_new is None:

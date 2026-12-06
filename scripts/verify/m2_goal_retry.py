@@ -27,6 +27,7 @@ def main():
     ap.add_argument('--period-s', type=float, default=2.0)
     ap.add_argument('--deadline-s', type=float, default=40.0)
     ap.add_argument('--max-missions', type=int, default=6)
+    ap.add_argument('--start-mission', type=int, default=1)
     ap.add_argument('--warmup-wait-s', type=float, default=6.0)
     ap.add_argument('--far-status-topic', default='/v8/3d/global/status')
     ap.add_argument('--session', default='run-11537')
@@ -100,7 +101,7 @@ def main():
         rospy.sleep(0.1)
     log('warmup_done', far_ok=state['far_ok'])
     started = time.monotonic()
-    mission = 0
+    mission = max(args.start_mission - 1, 0)
     last_send = 0.0
     while not rospy.is_shutdown():
         now = time.monotonic()
