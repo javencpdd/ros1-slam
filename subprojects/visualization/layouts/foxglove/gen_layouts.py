@@ -96,9 +96,9 @@ def replay_layouts(out_dir):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]
     replay = '--replay' in sys.argv[1:]
-    out_dir = args[0] if args else os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-        'docker', 'foxglove')
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__),
+                                             '..', '..', '..', '..'))
+    out_dir = args[0] if args else os.path.join(repo_root, 'docker', 'foxglove')
     os.makedirs(out_dir, exist_ok=True)
     if replay:
         replay_layouts(out_dir)

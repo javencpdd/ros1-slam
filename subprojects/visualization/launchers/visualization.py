@@ -143,7 +143,12 @@ def cmd_replay(args):
 def pid_alive(pid):
     try:
         os.kill(pid, 0)
-        return True
+    except OSError:
+        return False
+    try:
+        with open('/proc/%d/stat' % pid, encoding='utf-8') as handle:
+            state = handle.read().rsplit(')', 1)[1].split()[0]
+        return state != 'Z'
     except OSError:
         return False
 

@@ -44,6 +44,12 @@
 | 退净 | `visualization.py detach`；3 s 后 `ps` 复查 | 只停本会话 roscore/replayer/rosbridge；`after_detach.txt` 为空 | PASS |
 
 注：`detach.out` 为加固前输出（`remaining` 因 SIGTERM 延迟未即时归零，3 s 后实测已清空）；`visualization.py detach` 已改为最多等待 5 s 再判定，后续复跑以新语义为准。
+
+### 4.1 L1 复核与两处加固（绑定 `a93c899d`）
+
+- 独立 L1 报告：`L1_REPORT_a93c899d.md`，**PASS**（范围 25 文件无越界、迁移等价、隔离护栏 11313 实测 exit 2、rate 6 独立复跑 13,716/13,716 + 探针 PASS、单测 3/3）。
+- A1（已修）：布局生成器默认输出目录按新位置层数解析，实测无参运行写回仓库 `docker/foxglove/`，三份 sim 布局与提交版逐字节一致（无 diff）。
+- A2（已修）：`pid_alive` 将 zombie 视为已退出；复跑 detach 实测 `remaining=[]`、`DETACH_RC=0`、会话文件删除。
 | 布局 | `gen_layouts.py --replay` | 3 份 JSON；sha256 见 `layout_sha256.txt` | 产出 |
 
 ## 5. VIS-T 覆盖（本切片）
