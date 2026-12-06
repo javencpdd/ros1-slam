@@ -145,3 +145,16 @@
 | 控制记录 | 摘要 `controls=[pause,resume,rate,seek]` | 判正 |
 
 结论：11/11 全过（RC=0）。seek 语义为**源时间戳**（未带戳记录按前向填充定位），暂停期间虚拟时钟不前进，倍率切换即时生效；清屏事件与源时间恢复均可从证据复算。
+
+## 11. 切片 F：取消身份清屏与 TF 环路/超龄负控（T-20261207-11，VIS-T04 余项）
+
+证据目录：`evidence_f/`（`identity_result.json`、`identity_stdout.json` 与三个子场景日志）。工具变更：回放遇 `/v8/local/cancel_ack` 时发布空 Path（清屏）并广播 `identity_clear`；`tf_inject --mode loop` 注入 2-环；`tf_tree_check` 环路检测改为全图 DFS。
+
+| 场景 | 读数 | 判定 |
+|---|---|---|
+| 取消 ACK 清屏 | 客户端在 mirror `cancel_ack` 后 **0.0 s** 收到空 Path（n=0），路径序列 `[2,2,2,0,2,2,...]` | PASS |
+| 环路注入负控 | `base_link<->map_bad` 2-环：verdict **FAIL**，`cycles=["map_bad"]`，multi_parent 同时可见 | 判负成立 |
+| 停止发布超龄负控 | rate 8 回放结束后继续观察：verdict **FAIL**，`stale=[{edge:[map,base_link], age_s:10.5}]`（阈值 4 s） | 判负成立 |
+| 汇总 | `identity_result.json ok=true` | 3/3 |
+
+语义说明：清屏事件按源记录中的取消 ACK 触发，与任务身份/代次变化对应；环路与超龄负控均在隔离回放域注入，不写生产图。剩余 T04 项：robot model 标记（需 Robots 模型资源接入，属后续切片）。

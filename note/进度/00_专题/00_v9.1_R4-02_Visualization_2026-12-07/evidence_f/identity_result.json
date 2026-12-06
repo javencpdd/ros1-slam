@@ -1,0 +1,52 @@
+{
+ "ok": true,
+ "results": {
+  "cancel_clear": {
+   "pass": true,
+   "ack_seen": true,
+   "clear_delay_s": 0.0,
+   "paths": [
+    2,
+    2,
+    2,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "loop_negative": {
+   "pass": true,
+   "verdict": "FAIL",
+   "cycles": [
+    "map_bad"
+   ],
+   "multi_parent": {
+    "base_link": [
+     "map",
+     "map_bad"
+    ]
+   },
+   "rc": null,
+   "raw": null
+  },
+  "stale_negative": {
+   "pass": true,
+   "verdict": "FAIL",
+   "stale": [
+    {
+     "edge": [
+      "map",
+      "base_link"
+     ],
+     "age_s": 10.5
+    }
+   ],
+   "edge_count": 1,
+   "rc": null,
+   "raw": null
+  }
+ }
+}

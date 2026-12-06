@@ -225,7 +225,8 @@ def main():
     signal.signal(signal.SIGINT, _stop)
 
     lock = threading.Lock()
-    state = {'paused': False, 'rate': args.rate, 'seek': None, 'controls': []}
+    state = {'paused': False, 'rate': args.rate, 'seek': None, 'controls': [],
+             'clears': []}
 
     def on_command(msg):
         try:
@@ -307,6 +308,17 @@ def main():
             msg = build_message(topic, data)
             publishers[topic].publish(msg)
             counts[topic] = counts.get(topic, 0) + 1
+            if topic == '/v8/local/cancel_ack':
+                clear = Path()
+                clear.header.frame_id = 'map'
+                clear.header.stamp = rospy.Time.now()
+                publishers['/v8/3d/global/path'].publish(clear)
+                with lock:
+                    state['clears'].append({'reason': 'cancel_ack',
+                                            't_wall': time.time()})
+                control_pub.publish(String(data=json.dumps(
+                    {'op': 'identity_clear', 'reason': 'cancel_ack'},
+                    ensure_ascii=False)))
             if topic == '/v8/local/pose' and data.get('xyz'):
                 last_pose = msg
                 tf = TransformStamped()
@@ -339,6 +351,7 @@ def main():
         'derived_tf': 'map->base_link(display-only)' if last_pose is not None else None,
         'mirror_prefix': '/visualization/replay',
         'controls': state['controls'],
+        'identity_clears': state['clears'],
     }
     if args.summary:
         with open(args.summary, 'w', encoding='utf-8') as handle:

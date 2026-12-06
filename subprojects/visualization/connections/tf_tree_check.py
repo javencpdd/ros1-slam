@@ -58,15 +58,23 @@ def main():
     multi_parent = {c: sorted(ps) for c, ps in parents.items() if len(ps) > 1}
 
     cycles = []
-    for child in parents:
-        node, hops, seen = child, 0, set()
-        while node in parents and hops < 50:
-            if node in seen:
-                cycles.append(child)
-                break
-            seen.add(node)
-            node = sorted(parents[node])[0]
-            hops += 1
+    color = {}
+
+    def _dfs(node):
+        color[node] = 1
+        for parent in sorted(parents.get(node, ())):
+            if color.get(parent) == 1:
+                cycles.append(node)
+                return True
+            if color.get(parent) is None and _dfs(parent):
+                return True
+        color[node] = 2
+        return False
+
+    for child in list(parents):
+        if color.get(child) is None:
+            _dfs(child)
+    cycles = sorted(set(cycles))
 
     stale = []
     now = time.time()
