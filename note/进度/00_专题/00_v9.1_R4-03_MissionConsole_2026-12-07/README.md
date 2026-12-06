@@ -58,3 +58,11 @@
 - **边界**：不触碰 Safety 唯一出口；不写生产 TF/参数；D3.2 前远程只读。
 
 **后端进度（2026-12-07）**：`agent.py` 已加 `/api/tasks`（submit/status/cancel；本地主体、幂等键→task_id、同键异参 409、缺字段 400、remote write 403）、`audit.jsonl`（0600，主体/任务/键/结果）与栈操作 JSONL 双写；`task_executor.py` 文件队列消费（dry-run/once，先撤后发抑制）；`test_tasks_api.py` 6/6 通过（幂等、冲突、400、取消标记 0600、审计字段/权限、远程判别、执行器 dry-run 消费）。**未完成**：console.js 两处 3D `bridge.publish` 改走 API 与 UI 标识展示。
+
+## 6. R4-03C 身份与取消关联（实现中）
+
+- **mission 由服务端递增**（agent `MISSION.next`），task 响应/GET 含 `mission_id`；GET 另返回 `events`（该 task 的最近 20 条结果，来自 tasks_result.jsonl）。
+- **执行器**：start → goal → `goal_task`（latch）顺序发布；身份含 `task_id/mission_id/execution_generation/map_id/map_version/frame=map/reference_type=path`；订阅 `/v8/local/cancel_ack` 与 `/cmd_vel`（只读），取消后记录 `cancel_ack(reason)` 与 **首个零 `/cmd_vel`** 为独立观察（物理停稳仍由导航栈/判据给结论）；取消标记在发布前→`suppressed`，发布后→`cancelled_after_publish` 并等待 ACK。
+- **UI**：设起点按钮单独走 `start3d`；带起点的 3D 目标把 start 并入同一 `goal3d` 请求，消除两条异步请求的先后竞态。
+- **证据**：`evidence_c/`（6/6 单测 + ROS 集成：goal 帧 map/坐标、goal_task mission=7/task_id/generation/map、ACK 关联 `E_LOCAL_CANCELLED`、cmd_zero 事件；临时 roscore 独立域）。
+- **已知语义**：rospy 发布时自动覆盖 `header.seq`（实测置 7 收到 1），任务身份以 `goal_task.mission_id` 为准；重连快照/乱序/超时策略与 ACK≤2s 类判据留待 C 后续或 D。

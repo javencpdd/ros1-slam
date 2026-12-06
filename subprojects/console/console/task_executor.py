@@ -43,11 +43,12 @@ def load_pending(queue):
     return pending
 
 
-def publish(goal, start, task, dry):
+def publish(goal, start, task_pub, task, dry, mission_id):
     if dry:
-        return True, 'dry-run publish'
+        return True, 'dry-run publish goal_task(mission=%s)' % mission_id
     import rospy
     from geometry_msgs.msg import PoseStamped
+    from std_msgs.msg import String
     from tf.transformations import quaternion_from_euler
     if not rospy.core.is_initialized():
         rospy.init_node('console_task_executor', anonymous=False, disable_signals=True)
@@ -65,12 +66,26 @@ def publish(goal, start, task, dry):
         return msg
     request = task['request']
     sent = []
-    if request.get('goal'):
-        goal.publish(pose(request['goal']))
-        sent.append('goal')
     if request.get('start'):
         start.publish(pose(request['start']))
         sent.append('start')
+    if request.get('goal'):
+        goal_msg = pose(request['goal'])
+        goal_msg.header.seq = mission_id
+        goal.publish(goal_msg)
+        sent.append('goal')
+        identity = {
+            'x': request['goal']['x'], 'y': request['goal']['y'],
+            'z': request['goal'].get('z', 0.0),
+            'mission_id': mission_id, 'path_revision': 0, 'waypoint_index': 0,
+            'execution_generation': request.get('generation', 1),
+            'session_id': 'console', 'robot_id': request.get('robot_id', 'generic_sim'),
+            'map_id': request['map']['id'], 'map_version': request['map']['version'],
+            'reference_type': 'path', 'frame': 'map',
+            'task_id': task['task_id'],
+        }
+        task_pub.publish(String(data=json.dumps(identity, ensure_ascii=False)))
+        sent.append('goal_task')
     return True, 'published ' + '+'.join(sent)
 
 
@@ -86,31 +101,72 @@ def main():
     queue.mkdir(parents=True, exist_ok=True)
     done.mkdir(exist_ok=True)
 
-    goal = start = None
+    goal = start = task_pub = None
+    cancel_state = {'task_id': None, 'ack_at': None, 'ack_seen': False}
     if not args.dry_run:
         import rospy
-        from geometry_msgs.msg import PoseStamped
+        from geometry_msgs.msg import PoseStamped, Twist
+        from std_msgs.msg import String
         rospy.init_node('console_task_executor', anonymous=False, disable_signals=True)
         goal = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=10)
         start = rospy.Publisher('/v8/3d/global/start', PoseStamped, queue_size=10)
+        task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5, latch=True)
+
+        def on_ack(message):
+            if not cancel_state['task_id'] or cancel_state['ack_seen']:
+                return
+            try:
+                payload = json.loads(message.data or '{}')
+            except ValueError:
+                payload = {'raw': message.data}
+            cancel_state['ack_seen'] = True
+            cancel_state['ack_at'] = time.time()
+            append_result(args.run_dir, {'ts': time.time(),
+                                         'task_id': cancel_state['task_id'],
+                                         'action': 'cancel_ack', 'ok': True,
+                                         'detail': str(payload.get('reason', ''))[:200]})
+
+        def on_cmd(message):
+            if cancel_state['ack_seen'] and cancel_state['ack_at'] is not None:
+                speed = abs(message.linear.x) + abs(message.linear.y) + abs(message.angular.z)
+                if speed <= 1e-6:
+                    append_result(args.run_dir, {'ts': time.time(),
+                                                 'task_id': cancel_state['task_id'],
+                                                 'action': 'cmd_zero', 'ok': True,
+                                                 'detail': 'first zero /cmd_vel after ACK (physical stop judged separately)'})
+                    cancel_state['ack_seen'] = False
+                    cancel_state['ack_at'] = None
+
+        rospy.Subscriber('/v8/local/cancel_ack', String, on_ack, queue_size=10)
+        rospy.Subscriber('/cmd_vel', Twist, on_cmd, queue_size=50)
         time.sleep(1.0)
 
     started = time.monotonic()
     while True:
         progressed = False
-        for name, task in load_pending(queue):
-            task_id = task.get('task_id') or Path(name).stem
-            cancel = Path(name).with_suffix('.cancel')
-            if cancel.exists():
+        for marker in sorted(glob.glob(str(queue / '*.cancel'))):
+            task_id = Path(marker).stem
+            pending = queue / (task_id + '.json')
+            finished = done / (task_id + '.json')
+            if pending.exists():
                 append_result(args.run_dir, {'ts': time.time(), 'task_id': task_id,
                                              'action': 'suppressed', 'ok': True,
                                              'detail': 'cancel before publish'})
-                os.replace(name, done / Path(name).name)
-                cancel.unlink(missing_ok=True)
+                os.replace(str(pending), done / (task_id + '.json'))
+                Path(marker).unlink(missing_ok=True)
                 progressed = True
-                continue
+            elif finished.exists():
+                cancel_state['task_id'] = task_id
+                append_result(args.run_dir, {'ts': time.time(), 'task_id': task_id,
+                                             'action': 'cancelled_after_publish', 'ok': True,
+                                             'detail': 'cancel requested; waiting for local ACK'})
+                Path(marker).unlink(missing_ok=True)
+                progressed = True
+        for name, task in load_pending(queue):
+            task_id = task.get('task_id') or Path(name).stem
             try:
-                ok, detail = publish(goal, start, task, args.dry_run)
+                mission_id = task.get('mission_id') or 1
+                ok, detail = publish(goal, start, task_pub, task, args.dry_run, mission_id)
             except Exception as error:  # noqa: BLE001
                 append_result(args.run_dir, {'ts': time.time(), 'task_id': task_id,
                                              'action': 'publish', 'ok': False,

@@ -1398,12 +1398,13 @@
         log('3D 目标写入权在 bt_console；先启动作业栈“行为树控制台”', 'err');
         return false;
       }
-      if (start) publishStart(false);
-      else log('提示：3D 未设起点，规划器可能用当前位姿；可先“设起点”', 'err');
-      apiTask({ type: 'goal3d', idempotency_key: taskKey(), generation: 1,
+      const goalRequest = { type: 'goal3d', idempotency_key: taskKey(), generation: 1,
                 map: taskMap(),
                 goal: { x: goal.x, y: goal.y, z: goal.z || 0, yaw: goal.yaw || 0,
-                        surface_id: (goal.surface_id || (current && current.surface_id) || 'auto') } });
+                        surface_id: (goal.surface_id || (current && current.surface_id) || 'auto') } };
+      if (start) goalRequest.start = { x: start.x, y: start.y, z: start.z || 0, yaw: start.yaw || 0 };
+      else log('提示：3D 未设起点，规划器可能用当前位姿；可先“设起点”', 'err');
+      apiTask(goalRequest);
       goal.state = '已交任务 API';
       log('提交 3D 目标到任务 API z=' + fmt(goal.z, 2) + '（服务端身份/幂等/审计）', 'ok');
       return true;

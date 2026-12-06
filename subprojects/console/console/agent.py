@@ -150,6 +150,7 @@ def canonical(obj):
 
 
 TASKS = {}
+MISSION = {'next': 1}
 TASK_LOCK = threading.RLock() if False else None  # placeholder; LOCK is shared below
 
 
@@ -214,8 +215,11 @@ def submit_task(client, body):
             audit_json(client, 'task_submit', task_id=task_id, key=key,
                        result='conflict', detail='same key different payload')
             return 409, {'ok': False, 'error': 'idempotency key reused with different payload'}
+        mission_id = MISSION['next']
+        MISSION['next'] += 1
         record = {'task_id': task_id, 'request': body, 'state': 'accepted',
-                  'cancel_requested': False, 'created': time.time()}
+                  'cancel_requested': False, 'created': time.time(),
+                  'mission_id': mission_id}
         TASKS[task_id] = record
         Path(DIR).mkdir(parents=True, exist_ok=True)
         queue = Path(DIR) / TASKS_DIR_NAME
@@ -230,6 +234,7 @@ def submit_task(client, body):
             pass
         audit_json(client, 'task_submit', task_id=task_id, key=key, result='ok')
         return 200, {'ok': True, 'duplicate': False, 'task': public_task(record)}
+
 
 
 def public_task(record):
@@ -662,7 +667,21 @@ class Handler(BaseHTTPRequestHandler):
             if record is None:
                 self._json(404, {'ok': False, 'error': 'unknown task'})
                 return
-            self._json(200, {'ok': True, 'task': public_task(record)})
+            events = []
+            try:
+                results = Path(DIR) / TASK_RESULTS
+                if results.exists():
+                    for line in results.read_text(encoding='utf-8').splitlines():
+                        if not line.strip():
+                            continue
+                        item = json.loads(line)
+                        if item.get('task_id') == record['task_id']:
+                            events.append(item)
+                    events = events[-20:]
+            except (OSError, ValueError):
+                events = []
+            payload = {'ok': True, 'task': public_task(record), 'events': events}
+            self._json(200, payload)
             return
         if parts == ['api', 'whoami']:
             client = self.client_address[0]
