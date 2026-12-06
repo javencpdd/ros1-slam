@@ -1,0 +1,16 @@
+{
+ "configById": {
+  "RawMessages!stop": {
+   "topicName": "/v8/safety/stop_status"
+  },
+  "RawMessages!cmd": {
+   "topicName": "/visualization/replay/cmd_vel"
+  }
+ },
+ "globalVariables": {},
+ "userNodes": {},
+ "playbackConfig": {
+  "speed": 1
+ },
+ "layout": "{\"direction\": \"row\", \"first\": \"RawMessages!stop\", \"second\": \"RawMessages!cmd\", \"splitPercentage\": 50}"
+}

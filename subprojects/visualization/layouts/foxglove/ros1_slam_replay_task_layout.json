@@ -1,0 +1,16 @@
+{
+ "configById": {
+  "RawMessages!goal_task": {
+   "topicName": "/v8/bt/goal_task"
+  },
+  "RawMessages!bt": {
+   "topicName": "/v8/bt/status"
+  }
+ },
+ "globalVariables": {},
+ "userNodes": {},
+ "playbackConfig": {
+  "speed": 1
+ },
+ "layout": "{\"direction\": \"row\", \"first\": \"RawMessages!goal_task\", \"second\": \"RawMessages!bt\", \"splitPercentage\": 50}"
+}

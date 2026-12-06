@@ -1,0 +1,66 @@
+{
+ "configById": {
+  "3D!replay": {
+   "cameraState": {
+    "distance": 12,
+    "fovy": 0.7853981852531433,
+    "near": 0.1,
+    "far": 5000,
+    "perspective": true,
+    "phi": 0.7853981852531433,
+    "target": [
+     0,
+     0,
+     0
+    ],
+    "targetOffset": [
+     0,
+     0,
+     0
+    ],
+    "thetaOffset": 0
+   },
+   "followMode": "follow-pose",
+   "scene": {
+    "enableStats": false,
+    "grid": {
+     "color": "#248eff",
+     "divisions": 10,
+     "size": 40
+    },
+    "labelScaleFactor": 1
+   },
+   "topics": {
+    "/v8/local/pose": {
+     "visible": true
+    },
+    "/v8/3d/global/path": {
+     "visible": true
+    },
+    "/visualization/replay/goal": {
+     "visible": true
+    },
+    "/visualization/replay/local_goal": {
+     "visible": false
+    },
+    "/sim/odom_gt": {
+     "visible": false
+    },
+    "/tf": {
+     "visible": true,
+     "axisScale": 1
+    }
+   },
+   "transforms": {}
+  },
+  "RawMessages!safety": {
+   "topicName": "/v8/safety/status"
+  }
+ },
+ "globalVariables": {},
+ "userNodes": {},
+ "playbackConfig": {
+  "speed": 1
+ },
+ "layout": "{\"direction\": \"row\", \"first\": \"3D!replay\", \"second\": \"RawMessages!safety\", \"splitPercentage\": 70}"
+}

@@ -111,7 +111,7 @@ VERDICT PASS
    - `ros1_slam_sim_nav_layout.json`  导航诊断（全局/局部路径、障碍、地形）
    - `ros1_slam_sim_task_layout.json` 任务生命周期（BT status + cancel_ack）
 3. 3D 面板里把 **Fixed frame** 设为 `map`，否则点云与轨迹会因缺 TF 不显示。
-4. 三类布局由 `scripts/ops/gen_foxglove_layouts.py` 生成，话题名按实际图核过，改图后重跑该脚本即可。
+4. 三类布局由 `subprojects/visualization/layouts/foxglove/gen_layouts.py` 生成（旧路径 `scripts/ops/gen_foxglove_layouts.py` 为等价转发），话题名按实际图核过，改图后重跑该脚本即可。
 
 ## 本目录每个文件是干什么的
 
@@ -125,9 +125,12 @@ VERDICT PASS
 | `ros1_slam_scan_layout.json` | 旧版**建图/编排阶段**布局（`/cloud_registered`、`/global_path`、`/v8/bt/stage_markers`） | 建图（Stage A）阶段用，不是导航排查 |
 
 ### 三份新布局怎么来、怎么改
-- 生成器：`scripts/ops/gen_foxglove_layouts.py`（话题名按**实际图**核过，不按默认猜）。
+- 生成器：`subprojects/visualization/layouts/foxglove/gen_layouts.py`（R4-02 迁入；旧路径为等价转发。话题名按**实际图**核过，不按默认猜）。
 - 改图后重跑生成器即可，别手改 JSON：
-  `python3 scripts/ops/gen_foxglove_layouts.py`
+  `python3 subprojects/visualization/layouts/foxglove/gen_layouts.py`
+- 归档回放布局（R4-01C）：加 `--replay` 生成 `ros1_slam_replay{,_task,_stop}_layout.json`；
+  回放域入口与证据见 `subprojects/visualization/README.md` 与
+  `note/进度/00_专题/00_v9.1_R4-02_Visualization_2026-12-07/README.md`。
 - 格式要点（踩过的坑）：顶层必须是 `configById / globalVariables / userNodes / playbackConfig / layout`；
   `configById` 的**值直接是面板配置**，不能再包 `{id,title,config}`，否则客户端报「未知的面板类型」；
   面板类型由 key 前缀表达（`3D!` / `RawMessages!`）；`layout` 是 JSON **字符串**。

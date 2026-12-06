@@ -1,0 +1,59 @@
+# R4-02 Visualization 切片 A（2026-12-07）
+
+> 任务卡 `T-20261207-06` · 计划 `R4-02` 切片 A · 基线 `0f48166a` · 设计依据 [08 专项](../../计划书v9.1/08_Visualization独立可视化系统架构.md)。
+> 本件登记：`subprojects/visualization/` 骨架、三份既有资产迁入与等价转发、R4-01C 归档回放首个可运行交付、参数化连接探针实测。
+> 证据目录：`evidence_replay/`（doctor.out、tests.out、replay_start.out、topics.txt、probe.out、replay_summary.json、layout_sha256.txt、session_processes.txt、detach.out、after_detach.txt）。
+
+## 1. 前置核对
+
+| 前置 | 证据 | 结论 |
+|---|---|---|
+| R3-06 | [R3-06 阶段收口登记](../00_v9.1_R3-06_阶段收口登记_2026-12-06/README.md)（G1–G10；G6 已 `84ed6cb6` 复核关闭） | 满足 |
+| R1-05 | [R1-05 统一验证入口](../00_v9.1_R1-05_统一验证入口_2026-11-30.md)（L1 PASS `1a4a48c1`） | 满足 |
+| OPN-06 | 施工计划：「Console/观察权限在 R4-02/03，对应远程/正式观察服务启用前」。本切片仅本地 loopback 只读观察与离线回放，**不启用**远程/正式观察服务（认证、资源预算未裁） | 未触发；远程入口保持关闭 |
+
+## 2. 迁移映射（旧→新，旧入口保留等价转发）
+
+| 旧入口 | 新位置 | 转发 |
+|---|---|---|
+| `docker/viz.sh` | `subprojects/visualization/launchers/viz.sh` | `docker/viz.sh` 薄转发 |
+| `scripts/ops/gen_foxglove_layouts.py` | `subprojects/visualization/layouts/foxglove/gen_layouts.py`（新增 `--replay`） | 旧脚本 `runpy` 转发 |
+| `scripts/verify/foxglove_ws_check.py` | `subprojects/visualization/connections/foxglove_ws_check.py`（新增 `--need-topics/--tf-chain/--min-data`） | 旧脚本 `runpy` 转发 |
+
+行为变更（按专项 08 §2/§4）：`viz.sh` 移除隐式生产启动与第三方布局回落——缺 master 只提示不代起（`need_master`），缺 `rviz_sim_nav.rviz` 直接报错；`doctor` 只自检不起服务。
+
+## 3. 回放交付（R4-01C 已归档数据）
+
+- 输入：`../00_v9.1_R4-01C_M2_FAR闭环_2026-12-06/evidence_c4/cancel_r1/raw.jsonl.gz`，
+  sha256 `3a822b79b9c72a3c655417c812c43ca88e7d1e90e4d8fb75534b9c4a586940f7`，13,716 条记录。
+- 隔离域：master `http://127.0.0.1:11437`（`FORBIDDEN_PORTS` 拒绝 11311/11312/11313/11345/11537），rosbridge `127.0.0.1:19090`。
+- 身份保留：状态/位姿/路径/任务话题原名 + **源时间戳**；命令/目标/取消/障碍输入镜像到 `/visualization/replay/...`；
+  `/tf` 的 `map→base_link` 为 EST 派生 display-only；GT（`/sim/odom_gt`）独立图层且布局默认关闭；`/visualization/replay/status` 带 REPLAY 标记与源 sha256。
+- 用户可见：任务身份（`/v8/bt/goal_task`，6 条）、EST 轨迹（`/v8/local/pose` 193 条 + 派生 TF）、规划输出（`/v8/3d/global/path` 37 条）、
+  Safety 状态（`/v8/safety/status` 413 条、`stop_status`）、停稳过程（EST 停驻 + 命令镜像 `/visualization/replay/cmd_vel` 448 条 + stop_status）。
+- 回放倍率：本次证据用 `--rate 2.0`（仅播放节奏；消息源时间戳不变、未平滑/插值）。全量 `13,716/13,716` 发布、0 话题零发布；源戳 4.537→27.437 s。
+
+## 4. 实测读数（容器 `r4c-run`）
+
+| 项 | 命令 | 读数 | 结论 |
+|---|---|---|---|
+| 单元测试 | `python3 subprojects/visualization/tests/test_replay_jsonl.py` | `OK 3 tests`（无 pytest 直跑；含空输入负控、gzip 输入、计数/时间戳断言） | PASS |
+| doctor | `visualization.py doctor` | X:99、glxinfo/gzclient/rviz/roslaunch/roscore 全在；`production graphs started no` | PASS |
+| 回放+连接探针 | `foxglove_ws_check.py ws://127.0.0.1:19090 --need-topics /v8/local/pose,/v8/bt/status,/v8/local/status,/v8/3d/global/path --tf-chain map:base_link` | HANDSHAKE OK；TOPICS n=29 关键集齐；DATA n=3；TF(local) OK；TF(ws) OK edges=1；**VERDICT PASS** | PASS |
+| 观察隔离 | `rostopic list`（回放域） | 29 话题；**无 `/cmd_vel`**；含 `/visualization/replay/cmd_vel`、`cmd_vel_arb` 镜像 | PASS |
+| 退净 | `visualization.py detach`；3 s 后 `ps` 复查 | 只停本会话 roscore/replayer/rosbridge；`after_detach.txt` 为空 | PASS |
+| 布局 | `gen_layouts.py --replay` | 3 份 JSON；sha256 见 `layout_sha256.txt` | 产出 |
+
+## 5. VIS-T 覆盖（本切片）
+
+- VIS-T01（部分）：doctor 缺服务只提示、不启 roscore/gzserver/算法；回放会话 detach 只清自有进程。
+- VIS-T07（部分）：同一 raw + 布局可复跑，源戳保留、源证据只读、无跨域发布（生产话题名不在回放域）。
+- VIS-T02/T03/T05/T06/T08/T09：待后续切片（真实客户端导入导出、网关拒写负控、资源预算、兼容矩阵、交付边界）。
+- 远程/正式观察（认证/授权/资源预算）待 **OPN-06** 裁定后另行实施，不在本切片宣称。
+
+## 6. 未完成（后续切片）
+
+- 真实 Foxglove/RViz 客户端导入导出与逐面板渲染（VIS-T03）、错误数据源识别（VIS-T02）、网关拒写与跨域负控（VIS-T05）、
+  资源开销与断连退净矩阵（VIS-T06）、客户端/部署兼容（VIS-T08）、截图/视频交付边界（VIS-T09）；
+- 观察端关闭后导航继续运行的联合验证（与运行器联调切片）；
+- Gazebo 实联归 R4-06。

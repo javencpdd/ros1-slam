@@ -1,0 +1,10 @@
+DISPLAY                      :99                                                          PASS
+X socket                     /tmp/.X11-unix/X99                                           PASS
+binary glxinfo               /usr/bin/glxinfo                                             PASS
+binary gzclient              /usr/bin/gzclient                                            PASS
+binary rviz                  /opt/ros/noetic/bin/rviz                                     PASS
+binary roslaunch             /opt/ros/noetic/bin/roslaunch                                PASS
+binary roscore               /opt/ros/noetic/bin/roscore                                  PASS
+ROS_MASTER_URI               http://localhost:11311                                       PASS
+production graphs started    no (doctor never starts services)                            PASS
+VERDICT PASS
