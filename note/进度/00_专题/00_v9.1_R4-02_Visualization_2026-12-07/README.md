@@ -83,3 +83,4 @@
 - 网关 `rosapi/topics` 经 master 图返回 27 条（rosbridge 29 条；关键集与类型均齐），探针判据按关键集，不以数量等价。
 - 截图依赖容器安装 `x11-apps`+`imagemagick`（镜像原无，属本容器一次性增量；复跑需同装或改用其他抓屏）。`xwd.err` 为空。
 - Foxglove 浏览器客户端导入导出与 Raw/Plot 逐面板仍待后续切片；远程/正式观察待 OPN-06。
+- 独立 L1 报告：`L1_REPORT_dae3048e.md`，**PASS**（21 文件范围、网关静态性质、rate 6 正控、空图负控、截图实看、证据复算全过）。记名异常：A1 白名单 `/tf_static` 类型竞态误计拒绝（已修：有界重试 + 无类型记 `no_type` 信息事件，复跑 6 拒绝 + 1 信息、双探针 PASS）；A2 探针须先导出 `ROS_MASTER_URI`（原 L1 两次挂死即此因，README 已注明）；A3 高倍率空窗时序（README 已注明建议 rate 2~3）。

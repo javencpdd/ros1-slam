@@ -16,6 +16,7 @@ import argparse
 import json
 import re
 import signal
+import time
 import sys
 import threading
 
@@ -129,14 +130,29 @@ class GatewayProtocol(WebSocketServerProtocol):
         if not ALLOW_RE.match(topic):
             self._refuse('subscribe', 'topic %r outside observation whitelist' % topic)
             return
-        try:
-            _topics, types = topic_types()
-            msg_class = roslib.message.get_message_class(types.get(topic))
-        except Exception as error:  # noqa: BLE001
-            self._refuse('subscribe', 'type lookup failed for %r: %s' % (topic, error))
-            return
+        # 类型表在回放启动初期可能尚未就绪：对白名单读订阅做有界重试；
+        # 仍无类型（如 /tf_static 无发布者）属“无数据可订”，记为信息事件，
+        # 不计入拒写（L1 A1）。
+        msg_class = None
+        topic_type = ''
+        for _attempt in range(5):
+            try:
+                _topics, types = topic_types()
+            except Exception:  # noqa: BLE001
+                types = {}
+            topic_type = types.get(topic) or ''
+            if topic_type:
+                try:
+                    msg_class = roslib.message.get_message_class(topic_type)
+                except Exception:  # noqa: BLE001
+                    msg_class = None
+            if msg_class is not None:
+                break
+            time.sleep(0.1)
         if msg_class is None:
-            self._refuse('subscribe', 'unknown type for %r' % topic)
+            print(json.dumps({'event': 'no_type', 'topic': topic,
+                              'type': topic_type or None}))
+            sys.stdout.flush()
             return
         sub_id = msg.get('id') or topic
 

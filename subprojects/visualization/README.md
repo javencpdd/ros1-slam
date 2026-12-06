@@ -60,15 +60,22 @@ python3 subprojects/visualization/connections/ws_write_attempt.py ws://127.0.0.1
 ```
 
 - 允许：`subscribe/unsubscribe`（话题白名单 `^(/v8/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$`）、
-  `/rosapi/topics|topic_type|services` 只读查询。
+  `/rosapi/topics|topic_type|services` 只读查询。白名单内但当前无发布者/无类型的话题（如无发布的 `/tf_static`）
+  记 `no_type` 信息事件且不建订阅，不计入拒写；类型表就绪前对有类型话题做 ≤0.5 s 有界重试。
 - 拒绝并计数：`advertise/unadvertise/publish/advertise_service/unadvertise_service/call_service(非 rosapi)/set_param/delete_param/send_action_goal`。
 - 网关自身从不向 ROS 发布；`/visualization/replay/...` 派生只在回放域内。
 - 远程/正式观察仍待 OPN-06；本网关默认 loopback。
 
+## 验证（回放倍率）
+
+- 行为复跑建议 `--rate 2~3`：更高倍率（如 6）下滑毁存活窗口仅数秒，探针必须紧耦合启动，否则空窗判负。
+- 探针与拒写负控都要在**同一 shell 内** `export ROS_MASTER_URI=<回放 master>` 后执行。
+
 ## 验证
 
 ```bash
-# 连接探针（在回放 master 环境内，只读）
+# 连接探针（必须导出同一 master；未导出时 rospy 会永续重试而挂死）
+export ROS_MASTER_URI=http://127.0.0.1:11437
 python3 subprojects/visualization/connections/foxglove_ws_check.py ws://127.0.0.1:19090 \
   --need-topics /v8/local/pose,/v8/bt/status,/v8/local/status,/v8/3d/global/path \
   --tf-chain map:base_link
