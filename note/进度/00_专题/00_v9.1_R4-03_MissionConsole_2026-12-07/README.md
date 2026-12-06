@@ -41,3 +41,18 @@
 
 - D3.2 未裁前：观察网关仅 127.0.0.1；Console **远程只读**，不做远程写。
 - 不绕过 Safety 唯一出口；Console 不拥有速度/授权；不改冻结判据；不用前端隐藏按钮充当权限边界。
+
+## 5. R4-03B 契约（实现中卡 T-20261207-17）
+
+- **API**：`POST /api/tasks`（本地主体；远程 403）
+  - body：`{type:"goal3d", idempotency_key, map:{id,version}, generation, start:{x,y,z,yaw}, goal:{x,y,z,yaw,surface_id}}`
+  - 幂等：同键同 canonical JSON → 200 返回原 `task_id`（`duplicate=true`）；同键异参 → 409；缺键 → 400。
+  - 任务身份：`task_id = "task-" + sha256(key|canonical)[:12]`；响应含 `state=accepted|running|cancelled`、`generation`、`created_at`。
+  - `GET /api/tasks/<id>`：状态与最近事件；`POST /api/tasks/<id>/cancel`：仅本地主体，写 cancel 请求并返回 `cancel_ack` 关联字段（ACK 由执行器回填，物理停稳另判）。
+  - 越权/非法组合（缺 surface_id、非 map id/version、非 local）→ 4xx 并审计。
+- **审计（D4.1）**：`audit.jsonl`（`$DIR/audit.jsonl`，0600，append-only）每行 JSON：
+  `{ts, client, local, action, task_id, idempotency_key, result, detail}`；栈启停沿用并迁移为同格式（保留旧 audit.log 只读）。
+- **执行器拓扑**：agent 不直连 ROS。`task_executor.py` 在 ROS 可达侧运行，轮询 `$DIR/tasks.dir/`（0600）任务文件，向 `/v8/bt/goal`（含 `goal_task` 身份/代次）与 `/v8/3d/global/start` 发布；回写 `tasks_result.jsonl`（published/ack/cancelled）。文件队列离线可测，容器/宿主路径由部署配置。
+- **UI**：`console.js` 的 3D 目标/起点改 `POST /api/tasks`；删除这两处 `bridge.publish`；显示 task_id/generation/duplicate 与取消状态；rosbridge 仅保留订阅与 2D 兼容路径（退役另裁）。
+- **测试**：本地 agent 无 ROS 起服；幂等（同/异参）、远程 403、缺字段 400、cancel 关联、audit.jsonl 0600/字段齐、执行器文件队列（无 ROS mock 发布计数）。
+- **边界**：不触碰 Safety 唯一出口；不写生产 TF/参数；D3.2 前远程只读。
