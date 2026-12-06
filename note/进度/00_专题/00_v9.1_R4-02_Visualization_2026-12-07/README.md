@@ -174,3 +174,18 @@
 - 观察代价：导航侧 RSS/关键话题速率/RTF 在附着窗口内无可见变化（±2% 内）；观察侧 +~59 MB，关闭后回落。
 - 局限：CPU 为容器整体读数（宿主负载噪声）；未测 GPU 与重载布局渲染；RTF 为 /clock 差分。
 - T09：`screenshot_manifest.json` 记录图像/源/布局 sha256、回放倍率、GT/EST/命令域标注与显示损失（无点云、非正式证据）。
+
+## 13. 切片 H：协议负控与布局完整性自检（T-20261207-13，VIS-T01/T08，T03 结构护栏）
+
+证据：`evidence_h/`。工具：`tests/layout_check.py`（离线结构校验，非客户端导入证明）、`connections/ws_protocol_negative.py`。
+
+| 项 | 读数 | 判定 |
+|---|---|---|
+| 离线 doctor（无 ROS_MASTER_URI） | 全项自检 + `production graphs started no` | PASS（VIS-T01） |
+| 布局正样本（回放 3 份，`--replay`） | `ok=true`：顶层键精确、面板类型前缀合法、树引用存在、话题在回放名册、GT 默认隐藏 | PASS |
+| 布局正样本（sim 3 份，生产名册） | `ok=true` | PASS |
+| 布局负样本 ×3 | 额外顶层键 / GT 可见 / 未知面板前缀 → 均 `ok=false`（RC=1） | 判负成立 |
+| 协议负控（活网关） | 非 JSON、未知 op、Foxglove-WS 风格 hello → 均 error status；随后 rosapi 仍可查询（网关存活） | PASS |
+| 关闭端口 | 连接 19199 快速失败（fast_fail=True） | PASS（VIS-T08） |
+
+说明：布局校验只证明导出结构与绑定名册一致，**不替代**真实 Foxglove 浏览器导入导出（T03 仍列为受限项）；协议负控在隔离回放域执行。

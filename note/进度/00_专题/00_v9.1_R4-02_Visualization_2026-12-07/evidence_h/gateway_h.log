@@ -1,0 +1,4 @@
+{"event": "gateway_listening", "address": "127.0.0.1", "port": 19146, "allow": "^(/v8/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$", "mode": "read-only"}
+{"event": "refused", "op": "malformed", "why": "invalid json", "total": 1}
+{"event": "refused", "op": "subscribe_all", "why": "unsupported op", "total": 2}
+{"event": "refused", "op": "hello", "why": "unsupported op", "total": 3}
