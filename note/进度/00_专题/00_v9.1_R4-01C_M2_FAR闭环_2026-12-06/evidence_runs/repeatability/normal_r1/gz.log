@@ -1,0 +1,39 @@
+[33m[ WARN] [1796575416.429824130]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
+[0m[ INFO] [1796575417.354681460]: Finished loading Gazebo ROS API Plugin.[0m
+[0m[ INFO] [1796575417.358096410]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
+[0m[ INFO] [1796575418.212419433]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
+[0m[ INFO] [1796575418.254397986, 0.006000000]: Physics dynamic reconfigure ready.[0m
+[0m[ INFO] [1796575418.923629570, 0.060000000]: load csv file name:/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/eb60a068c394a2566e811768a440e4b564b7b5f1b9a345317a8d04af2e440fdc/install/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv[0m
+cannot convert str:
+data size:800000
+[0m[ INFO] [1796575420.259171091, 0.060000000]: ros topic name:/livox/lidar[0m
+[0m[ INFO] [1796575420.259214094, 0.060000000]: ros frame id: rslidar[0m
+[0m[ INFO] [1796575420.291428922, 0.060000000]: scan info size:800000[0m
+[0m[ INFO] [1796575420.292493324, 0.060000000]: sample:20000[0m
+[0m[ INFO] [1796575420.292516875, 0.060000000]: downsample:1[0m
+[0m[ INFO] [1796575420.292530896, 0.060000000]: publish_pointcloud_type: 3[0m
+[0m[ INFO] [1796575430.782074195, 0.060000000]: <initialOrientationAsReference> is unset, using default value of false to comply with REP 145 (world as orientation reference)[0m
+[0m[ INFO] [1796575430.782226245, 0.060000000]: <robotNamespace> set to: //[0m
+[0m[ INFO] [1796575430.782243323, 0.060000000]: <topicName> set to: /livox/imu[0m
+[0m[ INFO] [1796575430.782253558, 0.060000000]: <frameName> set to: rslidar[0m
+[0m[ INFO] [1796575430.782288588, 0.060000000]: <updateRateHZ> set to: 200[0m
+[0m[ INFO] [1796575430.782304510, 0.060000000]: <gaussianNoise> set to: 0.01[0m
+[0m[ INFO] [1796575430.782337500, 0.060000000]: <xyzOffset> set to: 0 0 0[0m
+[0m[ INFO] [1796575430.782428993, 0.060000000]: <rpyOffset> set to: 0 -0 0[0m
+[0m[ INFO] [1796575430.875643611, 0.060000000]: [lite3_planar_drive] loaded: mode=dynamic cmd=cmd_vel odom=/sim/odom_gt base=gt_base[0m
+[0m[ INFO] [1796575433.136306616, 1.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575435.494694386, 2.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575437.836935911, 3.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575440.354977302, 4.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575442.593392506, 5.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575444.911334709, 6.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575447.195920927, 7.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575449.480065586, 8.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575451.756017064, 9.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575454.019891834, 10.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575456.319934112, 11.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575458.579122931, 12.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.000,0.000) w_phy=(-0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575460.922954515, 13.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796575463.266959402, 14.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.000,0.000) w_phy=(0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796575465.582894469, 15.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796575467.905465414, 16.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000

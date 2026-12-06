@@ -1,0 +1,22 @@
+schema: navigation_app/v1
+execution_mode: simulation
+robot_id: generic_sim
+name: m2_far_est
+graph: navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_est_far_r401c.yaml
+map: {id: v8_m1_hdl, version: 2}
+map_registry: data/maps/registry.json
+task: data/maps/generated/m2_far_est_v1_task.json
+goal_topic: /v8/bt/goal
+localization: {source: faster_lio}
+carrier:
+  backend: gazebo
+  model_name: lite3_planar
+  center_z: 0.1
+  snap_m: 0.03
+  spawn: false
+  world: ""
+  model_path: data/maps/worlds
+  simulation_declaration: subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml
+  external: true
+visualization: {markers: true, rviz: false}
+global: {budget: 50000, min_clearance_m: 0.4}

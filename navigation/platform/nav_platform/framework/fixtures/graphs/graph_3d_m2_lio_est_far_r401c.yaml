@@ -207,7 +207,9 @@ instances:
       publish_tf: true
       # T3 base -> planning contact reference.
       pose_plan_topic: /v8/local/pose_plan
-      plan_ref_z: 0.0
+      # R4-01C：LIO 估计 z 在运动中有厘米级漂移（实测 0.11→0.15）；计划位姿 z 下压
+      # 0.05 使估计面 z 落 0.06–0.10，配合 contact_projection（0.25 上窗）稳定关联支撑面。
+      plan_ref_z: -0.05
       frame: map
       max_age_s: 1.0
       pose_topic: /v8/local/pose
@@ -249,7 +251,10 @@ instances:
     namespace: /v8/permit_keeper
     params:
       # 使能服务必须指向本图里 Safety 实例的私有服务名（namespace+node）
-      enable_service: /v8/safety_core/safety/enable
+      # R4-01C 修：与节点实际私有服务一致（safety_core_node.py `rospy.Service('~enable')`,
+      # 运行时节点名 /v8/safety_core/safety_core_node）。原值 /v8/safety_core/safety/enable
+      # 不存在 ⇒ HOLD 后 keeper 无法重新 enable（L1 第三轮已标）。
+      enable_service: /v8/safety_core/safety_core_node/enable
       # 从目标提交就开始申请（申请≠授权）；等 leg_active 会晚于第一步运动。
       goal_topic: /v8/bt/goal
       goal_hold_s: 5.0

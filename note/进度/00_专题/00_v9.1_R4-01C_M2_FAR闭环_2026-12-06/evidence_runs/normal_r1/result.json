@@ -1,0 +1,27 @@
+{
+ "ok": true,
+ "checks": {
+  "bt_reached": true,
+  "bt_arrived_true": true,
+  "gt_terminal_le_tol": true,
+  "stopped_last_1s": true,
+  "gt_v_zero": true,
+  "cmd_zero": true,
+  "cmd_only_active": true
+ },
+ "readings": {
+  "gt_final": [
+   3.8729,
+   2.4407
+  ],
+  "gt_distance": 0.0286,
+  "tol": 0.15,
+  "last_1s_disp": 0.0,
+  "gt_v_final": 0.0,
+  "bt_reached_seq": 1,
+  "nonzero_cmd": 82,
+  "outside_active": 0,
+  "last_cmd_vx": 0.0
+ },
+ "case": "normal"
+}

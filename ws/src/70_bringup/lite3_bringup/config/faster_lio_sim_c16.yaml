@@ -1,0 +1,59 @@
+# R4-01C M2 仿真 Faster-LIO 配置（C16 分支，200 Hz IMU）
+# 由真机 c16.yaml 派生；差异逐项列明（与 c16.yaml 对读）：
+# ① lid_topic "/rslidar_points"：仿真 GPU 射线经 m2_gpu3d_cloud 合成的 32 字节 PCL 云。
+# ② imu_topic "/livox/imu"：仿真 200 Hz IMU，与雷达同一 link（rslidar）。
+# ③ lidar_type 4（C16Handler）：C16 无逐点时间，curvature（去畸变时间）由固件置零；
+#    time_scale 1e3 仅为兼容占位。
+# ④ extrinsic 单位阵/零平移：仿真雷达与 IMU 同系（sim_adapter 契约）。
+# ⑤ 运动段信任：acc_cov 300 / gyr_cov 10 / max_iteration 20。仿真加速度计含机体
+#    接触/驱动尖峰（实测 x ±14 m/s²），低信任度交给几何测量；R4-01C 四轮单变量
+#    归因（曲率→BT→acc_cov→点云速率）后定为该组合。
+# ⑥ 建图轻量化：blind 0.2、filter 0.1/0.2、ivox 0.3；关闭 pcd/path 存盘与点云发布。
+common:
+    lid_topic:  "/rslidar_points"
+    imu_topic:  "/livox/imu"
+    time_sync_en: true
+
+preprocess:
+    lidar_type: 4
+    scan_line: 32
+    blind: 0.2
+    time_scale: 1.0e3
+
+mapping:
+    acc_cov: 300.0
+    gyr_cov: 10.0
+    b_acc_cov: 0.0001
+    b_gyr_cov: 0.0001
+    fov_degree:    180
+    det_range:     150.0
+    extrinsic_est_en: false
+    extrinsic_T: [0.0, 0.0, 0.0]
+    extrinsic_R: [1.0, 0.0, 0.0,
+                  0.0, 1.0, 0.0,
+                  0.0, 0.0, 1.0]
+
+publish:
+    path_publish_en:  false
+    scan_publish_en:  false
+    scan_effect_pub_en: false
+    dense_publish_en: false
+    scan_bodyframe_pub_en: false
+
+path_save_en: false
+
+pcd_save:
+    pcd_save_en: false
+    interval: -1
+
+feature_extract_enable: false
+point_filter_num: 1
+max_iteration: 20
+filter_size_surf: 0.1
+filter_size_map: 0.2
+cube_side_length: 1000
+
+ivox_grid_resolution: 0.3
+ivox_nearby_type: 18
+esti_plane_threshold: 0.1
+use_sim_time: false

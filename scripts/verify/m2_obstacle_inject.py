@@ -28,6 +28,7 @@ def main():
     ap.add_argument('--height', type=float, default=1.0)
     ap.add_argument('--duration-s', type=float, default=8.0)
     ap.add_argument('--rate', type=float, default=10.0)
+    ap.add_argument('--events', default='/out/m2_obstacle_events.jsonl')
     args = ap.parse_args()
 
     rospy.init_node('m2_obstacle_inject', anonymous=True)
@@ -49,13 +50,13 @@ def main():
             state['fired_at'] = now
             state['id'] += 1
             rospy.loginfo('[obstacle_inject] fired at pose=%r sim=%.3f', pose, now)
-            with open('/out/m2_obstacle_events.jsonl', 'a') as fh:
+            with open(args.events, 'a') as fh:
                 fh.write(json.dumps({'event': 'fire', 'sim': now, 'pose': list(pose)}) + '\n')
         active = (state['fired_at'] is not None
                   and now - state['fired_at'] <= args.duration_s)
         if state['fired_at'] is not None and not active and not state.get('cleared'):
             state['cleared'] = True
-            with open('/out/m2_obstacle_events.jsonl', 'a') as fh:
+            with open(args.events, 'a') as fh:
                 fh.write(json.dumps({'event': 'clear', 'sim': now}) + '\n')
         if active:
             half = args.size / 2.0

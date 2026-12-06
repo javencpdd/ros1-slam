@@ -1,0 +1,49 @@
+experimental_config:
+  # ★M2 验收专用（2026-11-29 L2 裁决"甲"）★
+  # 实测 60s 静止接触残差 abs max=4.861mm、std=1.700mm，而默认 1e-6 会整段拒发。
+  # 取 0.01 = 实测 abs max 的 2 倍余量（0.005 仅余 0.139mm 太薄）。
+  # **仅 M2 验收图使用**；formal 与真机路径保持 1e-6，不得复制此值。
+  # 该值只放宽"估计位姿的支撑面关联"，support_tol_m/碰撞/净空/制动/到达判据一律不动。
+  # R4-01C：与交接的 0.15 m 分开记录——0.15 m 是**任务终点判据**（GT 实测），
+  # 不是本项支撑关联容差；本项维持 M2 已批准值 0.01。
+  support_assoc_tol_m: 0.01
+  # R4-01C：LIO 估计 z 相对地图面有厘米级偏置/噪声；只把**规划接触点**在窗口内
+  # 投到已观测支撑面，原始估计位姿、TF 与到达判据不动。实测运动 z 漂移达 0.15，
+  # 窗口取 0.25（验收位姿 z 计划 0.06–0.10，留足余量；离线与运行复验通过）。
+  contact_projection_enabled: true
+  contact_projection_max_m: 0.25
+  resolution: 0.30
+  # tick_s 是"检查新鲜度"的周期，不只影响规划频率：定位中断后，local 最坏要等一个
+  # tick 才发现输入过期。原来 1.20 s 这一项就是失效延迟的主因（实测 1.518 s ≈ 0.7+1.2 分量的叠加）。
+  # ★步长不能跟着收★：实测 max_step_m 0.20 会让每次规划的前视距离不足，
+  # 在开阔位置也只走了 0.34/0.65 m（52%）—— 导航被破坏而失效延迟并没有更优。
+  # 最终取 tick 0.60 + step 0.30：0.30/0.60 = 0.5 m/s 不超 max_speed_mps 0.6，
+  # 且步长保持原值。失效延迟约 0.7+0.6+0.25 ≈ 1.55 s 最坏、期望 0.9~1.0 s，
+  # 比原来的 tick 1.20（最坏 2.15 s）明显收紧，又不牺牲通行能力。
+  tick_s: 0.60
+  horizon_s: 6.0
+  validity_s: 20.0
+  max_speed_mps: 0.6
+  max_step_m: 0.30
+  max_slope_deg: 35.0
+  radius_m: 0.15
+  height_m: 0.35
+  clearance_m: 0.10
+  # ★R4-01C 局部到位容差★：0.005 m（LIO 系）——局部须真正收敛到目标，
+  # 由 BT WaitArrival 0.05 与末端航点刷新在目标附近收口；**任务到达判据是
+  # GT 实测 ≤0.15 m（外部评价），与这里的 0.005 是两件事**。原 0.15 会让
+  # 局部停在 0.15 圈上、BT 0.05 永不触发（R4-01C 实测）。
+  goal_tolerance_m: 0.005
+# 0.7 s 由实测确定，不是随手调小：/hdl_odom 实测 4.16 Hz、间隔 p99 472 ms、max 544 ms
+# （scripts/verify/topic_interval.py），0.7 s 覆盖最长空档并留 156 ms 余量。
+# 原先的 1.0 s 会让定位中断后多放行约 0.3 s 的运动。
+input_max_age_s: 0.7
+wall_watchdog_s: 90.0
+map_topic: /v8_support_map
+pose_topic: /v8/local/pose
+goal_topic: /v8/local/goal
+obstacles_topic: /v8/local/obstacles
+localization_topic: /v8/local/localization_ok
+command_topic: /v8/local/cmd_vel_3d
+trajectory_topic: /v8/local/trajectory
+status_topic: /v8/local/status
