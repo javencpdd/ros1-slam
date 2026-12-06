@@ -16,6 +16,7 @@ import math
 import os
 import signal
 import sys
+import threading
 import time
 
 from geometry_msgs.msg import PoseStamped, Twist
@@ -161,9 +162,19 @@ def main():
     ap.add_argument('--rate', type=float, default=1.0)
     ap.add_argument('--summary', default=None)
     ap.add_argument('--max-late-s', type=float, default=2.0)
+    ap.add_argument('--expect-sha256', default=None,
+                    help='源记录 sha256；不符立即拒绝，不启动 ROS')
+    ap.add_argument('--command-topic', default='/visualization/replay/command')
+    ap.add_argument('--status-topic', default='/visualization/replay/control_status')
     ap.add_argument('--dry-run', action='store_true',
                     help='只解析与校验记录，不初始化 ROS、不发布')
     args = ap.parse_args()
+
+    digest = sha256_file(args.input)
+    if args.expect_sha256 and digest.lower() != args.expect_sha256.lower():
+        print('FAIL: sha256 不符（期望 %s，实际 %s），拒绝回放' %
+              (args.expect_sha256, digest), file=sys.stderr)
+        return 2
 
     if args.dry_run:
         records = load_records(args.input)
@@ -171,7 +182,7 @@ def main():
         for r in records:
             topics[r['topic']] = topics.get(r['topic'], 0) + 1
         summary = {'mode': 'DRY_RUN', 'source': os.path.abspath(args.input),
-                   'sha256': sha256_file(args.input), 'records_total': len(records),
+                   'sha256': digest, 'sha_ok': True, 'records_total': len(records),
                    'topics': dict(sorted(topics.items())),
                    'stamps': [r['data'].get('stamp') for r in records
                               if r['data'].get('stamp') is not None][:3]}
@@ -200,9 +211,10 @@ def main():
     status_pub = rospy.Publisher('/visualization/replay/status', String, queue_size=10, latch=True)
     status_pub.publish(String(data=json.dumps({
         'mode': 'REPLAY', 'source': os.path.abspath(args.input),
-        'sha256': sha256_file(args.input), 'rate': args.rate,
+        'sha256': digest, 'rate': args.rate,
         'records': len(records), 'derived_tf': 'map->base_link(display-only)',
     }, ensure_ascii=False)))
+    control_pub = rospy.Publisher(args.status_topic, String, queue_size=10, latch=True)
 
     stop = {'flag': False}
 
@@ -212,43 +224,113 @@ def main():
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
 
+    lock = threading.Lock()
+    state = {'paused': False, 'rate': args.rate, 'seek': None, 'controls': []}
+
+    def on_command(msg):
+        try:
+            cmd = json.loads(msg.data)
+        except ValueError:
+            return
+        op = cmd.get('op')
+        with lock:
+            if op == 'pause':
+                state['paused'] = True
+            elif op == 'resume':
+                state['paused'] = False
+            elif op == 'rate' and cmd.get('rate'):
+                state['rate'] = max(float(cmd['rate']), 1e-3)
+            elif op == 'seek' and cmd.get('t') is not None:
+                state['seek'] = float(cmd['t'])
+            else:
+                return
+            state['controls'].append({'op': op, 't_wall': time.time(),
+                                      'arg': cmd.get('t') or cmd.get('rate')})
+        control_pub.publish(String(data=json.dumps(
+            {'op': op, 'paused': state['paused'], 'rate': state['rate']},
+            ensure_ascii=False)))
+
+    rospy.Subscriber(args.command_topic, String, on_command, queue_size=10)
+
     rospy.sleep(1.0)
     counts = {}
     base_wall = records[0]['t_wall']
-    started = time.monotonic()
+    import bisect
+    flat_stamp = []
+    last_stamp = 0.0
+    for r in records:
+        stamp = r['data'].get('stamp')
+        if stamp is not None:
+            last_stamp = stamp
+        flat_stamp.append(last_stamp)
+    idx = 0
+    vpos = 0.0
+    last = time.monotonic()
     last_pose = None
-    for record in records:
-        if stop['flag'] or rospy.is_shutdown():
-            break
-        due = started + (record['t_wall'] - base_wall) / max(args.rate, 1e-6)
-        delay = due - time.monotonic()
-        if delay > 0:
-            time.sleep(delay)
-        elif -delay > args.max_late_s:
+    last_status = 0.0
+
+    while idx < len(records) and not stop['flag'] and not rospy.is_shutdown():
+        now = time.monotonic()
+        dt = now - last
+        last = now
+        with lock:
+            if state['seek'] is not None:
+                target = state['seek']
+                state['seek'] = None
+                idx = bisect.bisect_left(flat_stamp, target)
+                if idx >= len(records):
+                    idx = len(records) - 1
+                vpos = max(records[idx]['t_wall'] - base_wall, 0.0)
+                clear = Path()
+                clear.header.frame_id = 'map'
+                clear.header.stamp = rospy.Time.now()
+                publishers['/v8/3d/global/path'].publish(clear)
+                control_pub.publish(String(data=json.dumps(
+                    {'op': 'seek_done', 'source_t': vpos, 'index': idx},
+                    ensure_ascii=False)))
+            paused = state['paused']
+            rate = state['rate']
+        if paused:
+            if now - last_status > 1.0:
+                control_pub.publish(String(data=json.dumps(
+                    {'op': 'heartbeat', 'paused': True, 'source_t': round(vpos, 3)},
+                    ensure_ascii=False)))
+                last_status = now
+            time.sleep(0.05)
             continue
-        topic = record['topic']
-        data = record.get('data') or {}
-        msg = build_message(topic, data)
-        publishers[topic].publish(msg)
-        counts[topic] = counts.get(topic, 0) + 1
-        if topic == '/v8/local/pose' and data.get('xyz'):
-            last_pose = msg
-            tf = TransformStamped()
-            tf.header.stamp = msg.header.stamp if data.get('stamp') is not None else rospy.Time.now()
-            tf.header.frame_id = msg.header.frame_id or 'map'
-            tf.child_frame_id = 'base_link'
-            tf.transform.translation.x = msg.pose.position.x
-            tf.transform.translation.y = msg.pose.position.y
-            tf.transform.translation.z = msg.pose.position.z
-            tf.transform.rotation = msg.pose.orientation
-            tf_broadcaster.sendTransform(tf)
+        vpos += dt * rate
+        while idx < len(records) and (records[idx]['t_wall'] - base_wall) <= vpos:
+            record = records[idx]
+            idx += 1
+            topic = record['topic']
+            data = record.get('data') or {}
+            msg = build_message(topic, data)
+            publishers[topic].publish(msg)
+            counts[topic] = counts.get(topic, 0) + 1
+            if topic == '/v8/local/pose' and data.get('xyz'):
+                last_pose = msg
+                tf = TransformStamped()
+                tf.header.stamp = msg.header.stamp if data.get('stamp') is not None else rospy.Time.now()
+                tf.header.frame_id = msg.header.frame_id or 'map'
+                tf.child_frame_id = 'base_link'
+                tf.transform.translation.x = msg.pose.position.x
+                tf.transform.translation.y = msg.pose.position.y
+                tf.transform.translation.z = msg.pose.position.z
+                tf.transform.rotation = msg.pose.orientation
+                tf_broadcaster.sendTransform(tf)
+        if now - last_status > 1.0:
+            control_pub.publish(String(data=json.dumps(
+                {'op': 'heartbeat', 'paused': False, 'source_t': round(vpos, 3)},
+                ensure_ascii=False)))
+            last_status = now
+        time.sleep(0.02)
     if last_pose is not None:
         rospy.sleep(0.5)
     summary = {
         'mode': 'REPLAY',
         'source': os.path.abspath(args.input),
-        'sha256': sha256_file(args.input),
-        'rate': args.rate,
+        'sha256': digest,
+        'rate': state['rate'],
         'records_total': len(records),
         'published': counts,
         'published_total': sum(counts.values()),
@@ -256,6 +338,7 @@ def main():
         'last_source_stamp': max((r['data'].get('stamp') for r in records if r['data'].get('stamp')), default=None),
         'derived_tf': 'map->base_link(display-only)' if last_pose is not None else None,
         'mirror_prefix': '/visualization/replay',
+        'controls': state['controls'],
     }
     if args.summary:
         with open(args.summary, 'w', encoding='utf-8') as handle:

@@ -127,3 +127,21 @@
 - 客户端交付：1 客户端 6 s 内 pose 28 / safety 124；2 客户端 pose 30 / safety 69 / path 6（订阅时点不同，量级一致）。
 - 结论口径：观测经网关引入的稳定开销约 +1.3 MB RSS（网关自身 55.9→57.2 MB）、两客户端 ~56–59 KB/s WS 流量；断连后网络回落到 ~0；replayer/roscore RSS 不变。
 - 局限：CPU% 为容器整体读数、受宿主负载影响，不作精确归因；未测 GPU/RTF/传感器频率（回放域无 Gazebo 与物理步进），未做真机/生产图开销测量（不在本卡范围）。
+
+## 10. 切片 E：回放控制与坏输入（T-20261207-10，VIS-T07）
+
+证据目录：`evidence_e/`（`control_result.json`、`control_stdout.json`、`logs/`）。工具：`replay_jsonl.py` 新增 `--expect-sha256`、`/visualization/replay/command` 与 `/visualization/replay/control_status`；`tests/replay_control_check.py` 端到端。
+
+| 检查 | 读数 | 判定 |
+|---|---|---|
+| 坏 sha256 | `--expect-sha256 deadbeef` → exit 2，输出“sha256 不符…拒绝回放”，未初始化 ROS | 判负 |
+| 正确 sha256 | 同摘要 dry-run → exit 0，`sha_ok=true` | 判正 |
+| 暂停前有数据 | 暂停前 4 帧 pose | 防空窗 |
+| 暂停期间零数据 | 命令后 2 s 窗口内 pose **0** | 判正 |
+| 续放恢复 | 续放后 1.2 s 窗口 pose 7 | 判正 |
+| 倍率生效 | `rate=3.0` 后摘要 `rate=3.0` | 判正 |
+| seek 清屏 | seek 后首个 Path 消息 **n=0**（清空旧路径），随后 n=2 | 判正 |
+| seek 续播 | 从源时间 22.0 s 起，最后 pose 源戳 **24.639 ≥22.0** | 判正 |
+| 控制记录 | 摘要 `controls=[pause,resume,rate,seek]` | 判正 |
+
+结论：11/11 全过（RC=0）。seek 语义为**源时间戳**（未带戳记录按前向填充定位），暂停期间虚拟时钟不前进，倍率切换即时生效；清屏事件与源时间恢复均可从证据复算。
