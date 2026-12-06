@@ -94,7 +94,7 @@
 | 运动中途附着 | `attach_motion.json`：`moving=true`，位移 0.107 m，pose (5.094, 2.440)；目标已下发（mission 2，goal.json ok） | 附着时机成立 |
 | 生产图只读探针 | `probe_prod.out`：HANDSHAKE OK；**TOPICS n=121 m2_ok=True**；DATA n=3；TF(local) OK；TF(ws) OK **edges=7**；**VERDICT PASS** | VIS-T02 正控（真实图）PASS |
 | 观察关闭 | kill 网关后 `gateway_after_close.txt` 0 字节；`nodes_attached` 含 `/visualization_readonly_gateway`，关闭后不在场 | VIS-T06 退净 PASS |
-| 前后图一致 | `topics_before_attach` vs `topics_after_close`：**121=121，diff RC=0**；节点差异仅运行器自身的 `/m2_wait_arrival_*`（观察关闭后才启动），无观察残留 | 观察零副作用 |
+| 前后图一致 | `topics_before_attach` vs `topics_after_close`：**121=121，diff RC=0**；节点差异仅运行器自身的 `/m2_wait_arrival_*`（附着前尚未启动、属正常到达流程），无观察残留 | 观察零副作用 |
 | 关闭后任务完成 | `result.json`：`ok=true`；gt_terminal_le_tol=true；**gt_final (3.8968, 2.4502)，GT 距离 0.0032 m ≤0.15**；stopped_last_1s=true（1 s 位移 0）；gt_v_zero=true；cmd_zero=true（末 cmd 0）；cmd_only_active=true（outside_active=0） | 到达与停稳 PASS |
 | 运行器整体 | `runner_rc.txt` 见目录；`arrival.json` 在案 | 结束正常 |
 
