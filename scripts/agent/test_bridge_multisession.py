@@ -69,10 +69,10 @@ def main():
         ok(rc == 0, "干净临时仓库 init 成功", out + err)
 
         rc, out, err = run(root, "new", "A任务", "--as", "workbuddy",
-                           "--scope", "scripts", "--goal", "A", "--accept", "A")
+                           "--scope", "note", "--goal", "A", "--accept", "A")
         a = out.strip().splitlines()[-1] if out.strip() else ""
         rc2, out2, err2 = run(root, "new", "B任务", "--as", "workbuddy",
-                              "--scope", "note", "--goal", "B", "--accept", "B")
+                              "--scope", "docs", "--goal", "B", "--accept", "B")
         b = out2.strip().splitlines()[-1] if out2.strip() else ""
         ok(rc == 0 and rc2 == 0 and a and b, "两张不同 scope 的卡建立成功", err + err2)
 

@@ -116,7 +116,7 @@ def main():
     root = tempfile.mkdtemp(prefix="bridge-concurrency-")
     try:
         make_repo(root)
-        tid = new_card(root, "RaceCard", "scripts")
+        tid = new_card(root, "RaceCard", "note")
         state_path = os.path.join(root, ".ai", "state.json")
         before = digest(state_path)
 
@@ -146,7 +146,7 @@ def main():
         winner_session = t["session"].split("@", 1)[1] if "@" in t["session"] else t["session"]
 
         # 单战线：同会话再抢别的卡应被拒（一人一卡，换卡要先释放）
-        other = new_card(root, "OtherCard", "note")
+        other = new_card(root, "OtherCard", "docs")
         rc, out, err = cli(root, "claim", other, "--as", "workbuddy",
                            "--session", winner_session)
         ok(rc == 1 and "已持有" in out + err,

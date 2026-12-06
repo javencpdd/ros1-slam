@@ -41,6 +41,10 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import pitfall_preflight  # noqa: E402
 from datetime import datetime, timezone, timedelta
 
 # 本项目 note/02_问题与坑.md 坑17 明确记录：
@@ -533,6 +537,9 @@ def render(st):
             h += ["**作用域（本次只允许碰这些路径）**：", ""]
             h += ["- `%s`" % s for s in cur["scope"]]
             h += [""]
+        if (cur.get("pitfall") or {}).get("required"):
+            h += ["**坑位预检**：必须（`.ai/pitfall/%s.json`）；claim/done 会自动校验。"
+                  % cur["id"], ""]
         if cur.get("latest_handoff"):
             h += ["## 上一棒留下的话", "", "> %s" % cur["latest_handoff"].replace("\n", "\n> "), ""]
         h += [
@@ -579,6 +586,10 @@ def refresh_card_meta(t):
         extra += "- 基线：`%s`\n" % t["baseline"]
     if t.get("generation") is not None:
         extra += "- 代次：`%s`\n" % t.get("generation")
+    if t.get("pitfall"):
+        extra += "- 坑位预检：%s\n" % (
+            "必须（`.ai/pitfall/%s.json`）" % t["id"]
+            if t["pitfall"].get("required") else "豁免（docs-only / 未命中敏感路径）")
     if t.get("commit"):
         extra += "- 完成提交：`%s`\n" % t["commit"][:12]
     if t.get("l1"):
@@ -787,6 +798,7 @@ def cmd_new(args):
             "updated_at": ts(),
             "created_date": form_date,
             "scope": args.scope or [],
+            "pitfall": pitfall_preflight.task_policy(args.scope or []),
             "blocked_by": [x for x in (getattr(args, "blocked_by", None) or []) if str(x).strip()],
             "plan_id": plan_id,
             "source_refs": [x for x in (getattr(args, "source_refs", None) or []) if str(x).strip()],
@@ -889,6 +901,16 @@ def _accept_block(t):
 
 def render_task_card(t):
     scoped = "\n".join("  - `%s`" % s for s in t.get("scope", [])) or "  - （未限定，开工前请补上）"
+    pit = t.get("pitfall") or {}
+    if pit.get("required"):
+        pit_line = ("必须（命中代码 / 构建 / 运行 scope）；先跑 "
+                    "`python3 scripts/agent/pitfall_preflight.py init --task %s`，"
+                    "填 `.ai/pitfall/%s.json` 的 reviewed，再 "
+                    "`validate --task %s --require-reviewed`" % (t["id"], t["id"], t["id"]))
+    elif pit:
+        pit_line = "豁免（docs-only / 未命中敏感路径）"
+    else:
+        pit_line = "未登记（历史卡，不追溯）"
     return """# `%s` %s
 
 ## 元信息
@@ -900,6 +922,7 @@ def render_task_card(t):
 - 最后更新：%s
 - 作用域（本次只允许改动的文件/目录）：
 %s
+- 坑位预检：%s
 
 ## 目标
 
@@ -925,7 +948,7 @@ def render_task_card(t):
 
 ## 交接记录
 """ % (t["id"], t["title"], t["id"], t.get("owner") or "-", t["status"],
-       t.get("created_at", ""), t.get("updated_at", ""), scoped,
+       t.get("created_at", ""), t.get("updated_at", ""), scoped, pit_line,
        _goal_block(t), _accept_block(t))
 
 
@@ -1150,6 +1173,15 @@ def cmd_claim(args):
                 "先 `check` 对账再认领（不自动选赢家）。" % ", ".join(sorted(stale)))
         # ★硬闸门3：前置依赖必须完成（BR-02）★
         check_dependencies(st, t)
+        # ★硬闸门4：坑位预检★ 命中代码 / 构建 / 运行 scope 的新任务，必须先有
+        # 已填写的 .ai/pitfall/<ID>.json；docs-only 与历史卡没有该字段，自动豁免。
+        if (t.get("pitfall") or {}).get("required"):
+            ok, errs = pitfall_preflight.validate_artifact(
+                ROOT, args.id, scope, require_reviewed=True)
+            if not ok:
+                die("坑位预检未通过，拒绝 claim：\n  - " + "\n  - ".join(errs) +
+                    "\n  先生成并填写：python3 scripts/agent/pitfall_preflight.py "
+                    "init --task %s" % args.id)
         t["owner"] = args.as_agent
         t["session"] = key
         t["status"] = "in_progress"
@@ -1397,6 +1429,14 @@ def cmd_done(args):
         st = load_state()
         t = get_task(st, args.id, for_write=True)
         require_holder(st, t, args)
+        # ★坑位预检★ done 再核一次：指南变化或 reviewed 不完整都拒绝。
+        if (t.get("pitfall") or {}).get("required"):
+            ok, errs = pitfall_preflight.validate_artifact(
+                ROOT, args.id, t.get("scope"), require_reviewed=True)
+            if not ok:
+                die("坑位预检未通过或指南已变化，拒绝 done：\n  - " +
+                    "\n  - ".join(errs) +
+                    "\n  重新 init / 填写 reviewed / validate 后再 done")
         # ★BT04：施工身份 + 独立复核 + 复核失效★
         l1 = (getattr(args, "l1", None) or "").strip()
         l1_unit = (getattr(args, "l1_unit", None) or "").strip()
@@ -1657,6 +1697,9 @@ def cmd_resume(args):
         out.append("非目标：%s" % non_goal[:300])
     out.append("作用域（之外不要动）：%s"
                % (", ".join(cur["scope"]) if cur.get("scope") else "未限定——先确认再改"))
+    if (cur.get("pitfall") or {}).get("required"):
+        out.append("坑位预检：必须（.ai/pitfall/%s.json）；未通过 claim/done 会被拒"
+                   % cur["id"])
     if cur.get("blocked_by"):
         states = []
         for dep in cur["blocked_by"]:

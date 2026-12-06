@@ -79,6 +79,7 @@
 | --- | --- |
 | 2026-12-07 | 建立目录；首批 P-101 ~ P-306 共 17 条 + 04 算法与路径映射（主表 / 组件 ID / 旧→新 / 核对命令）；目录纳入 `lint_notes.py` 现行面 |
 | 2026-12-07 | 从 `02` / `00` / `03` / `06` / `07` / `09` / `10` / `11` 与项目架构 §5 筛选补充 14 条（P-108/109、P-205~209、P-307~311、P-401~402）；新增 05 仿真与真机；修订 P-303；过期项见 §7 |
+| 2026-12-07 | 新增 Bridge 坑位预检（pitfall_preflight/v1）：claim/done 硬前置，docs-only 豁免；正式 L1 抽查 reviewed |
 
 ## 7. 来源筛选记录（2026-12-07）
 
@@ -99,3 +100,16 @@
 - `01_部署记录.md`、`历史追溯入口.md`：指针 / 追溯入口，不是坑；不搬正文。
 
 **原则**：不确定是否仍成立的，不入正文；需要时按 `02` 原文与现行代码重新复核后再加。
+
+## 8. 预检协议（2026-12-07 起）
+
+命中代码 / 构建 / 运行 scope 的新任务，Bridge 的 claim / done 会要求 `.ai/pitfall/<ID>.json`：
+
+1. `python3 scripts/agent/pitfall_preflight.py init --task <ID>`
+2. 逐条填 `reviewed[].applicable` / `reason`（不适用也要写理由）
+3. `python3 scripts/agent/pitfall_preflight.py validate --task <ID> --require-reviewed`
+
+- docs-only（scope 仅 `note/` 等）豁免；2026-12-07 前建的历史卡不追溯。
+- 指南或任务 scope 变化后预检失效，需重新 init。
+- 预检只强制留痕；正式 L1 须抽查至少 1 条 `applicable=true` 的条目与 diff 是否对应。
+- 候选条目状态不是「有效」时，先按 §1 复核并更新指南，再跑预检。

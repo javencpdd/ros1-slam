@@ -93,7 +93,7 @@ def main():
     try:
         rc, out, err = run(root, "init")
         ok(rc == 0, "临时仓库 init 成功", out + err)
-        rc, out, err = run(root, "new", "A任务", "--as", "workbuddy", "--scope", "scripts",
+        rc, out, err = run(root, "new", "A任务", "--as", "workbuddy", "--scope", "note",
                            "--goal", "A", "--accept", "A")
         a = out.strip().splitlines()[-1] if out.strip() else ""
         ok(rc == 0 and a, "建卡成功", out + err)

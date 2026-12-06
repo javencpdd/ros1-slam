@@ -53,7 +53,7 @@ class CrosshostCLI(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.a, self.b = self.base / 'source', self.base / 'target'
         (self.a / 'scripts/agent').mkdir(parents=True)
-        for name in ('bridge.py', 'crosshost.py'):
+        for name in ('bridge.py', 'crosshost.py', 'pitfall_preflight.py'):
             shutil.copyfile(HERE / name, self.a / 'scripts/agent' / name)
         (self.a / 'note').mkdir()
         (self.a / 'note/09_跨工具协作契约.md').write_text('# owned contract\n')

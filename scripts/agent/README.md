@@ -1,6 +1,6 @@
 # Agent 协作与跨主机任务交接
 
-> 最新更新时间：2026-11-30 02:22:00 CST。Python 标准库、Git、本机文件锁；Python 3.8+。工程标准真源：[工程标准](../../note/架构/工程标准.md)，进场规则：[跨工具协作契约](../../note/09_跨工具协作契约.md)。
+> 最新更新时间：2026-12-07 CST。Python 标准库、Git、本机文件锁；Python 3.8+。工程标准真源：[工程标准](../../note/架构/工程标准.md)，进场规则：[跨工具协作契约](../../note/09_跨工具协作契约.md)。
 
 **不碰命令的用户请看 [用户使用手册（对话版）](../../note/tools/协作工具-用户使用手册.md)：只说人话，Agent 跑命令。**
 
@@ -32,6 +32,11 @@ python3 .ai/bridge.py resume  --as workbuddy --session s1
 python3 .ai/bridge.py claim   T-20261016-01 --as workbuddy --session s1
 # 或让工具按创建顺序原子挑第一张合格卡（需目标/验收/scope 齐全、依赖已 done）
 python3 .ai/bridge.py claim   --next --as workbuddy --session s1
+
+# 命中代码/构建/运行 scope 的新任务：claim 前必须先跑坑位预检（note/ 等纯文档卡豁免）
+python3 scripts/agent/pitfall_preflight.py init --task T-20261016-01
+#   填 .ai/pitfall/T-20261016-01.json 的 reviewed[].applicable / reason
+python3 scripts/agent/pitfall_preflight.py validate --task T-20261016-01 --require-reviewed
 python3 .ai/bridge.py status                                     # 未结束任务分组：在办/待复核/阻塞/待办，每行给下一步
 
 # 认领后的写入必须带 claim 返回的代次
@@ -69,6 +74,7 @@ python3 .ai/bridge.py done T-20261016-01 --as workbuddy --session s1 --generatio
 | `--l1-ref` 不存在、是目录、或正文没写被审 SHA | 报告无法证明审的是这次交付，拒绝（两种形态都适用） |
 | `--l1-commit` 与 `--commit` 不同 | 修改后原复核失效，须重做 |
 | scope 未限定 / 绝对路径 / 盘符 / `..` / `.git` / 软链逃逸 | 施工必须限定在白名单内 |
+| 敏感 scope 缺坑位预检 / reviewed 未填 / 指南已变化 | claim/done 拒绝；先跑 `pitfall_preflight.py init` 并填 reviewed |
 
 同一任务重复 `claim` 幂等（不涨代次）；`done` 后原复核随任务终态一起失效。**同一工作区、同一集成分支、同一份公共状态**：不为每个工具建分支，不并行施工。
 

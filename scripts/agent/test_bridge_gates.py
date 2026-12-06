@@ -29,6 +29,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 # 允许指向被注入缺陷的副本，用来证明这套自测真的会红（自测自己也可能是瞎的）
 BRIDGE = os.environ.get("BRIDGE_UNDER_TEST") or os.path.join(HERE, "bridge.py")
+PREFLIGHT = os.path.join(HERE, "pitfall_preflight.py")
 PLACEHOLDER_GOAL = "一句话说清要交付什么"
 
 FAILS = []
@@ -46,6 +47,13 @@ def ok(cond, what, detail=""):
 def run(root, *argv):
     """跑 bridge.py，返回 (rc, stdout, stderr)。--root 必须放在子命令之前。"""
     cmd = [sys.executable, BRIDGE, "--root", root] + [str(x) for x in argv]
+    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                       universal_newlines=True)
+    return p.returncode, p.stdout, p.stderr
+
+
+def run_pre(root, *argv):
+    cmd = [sys.executable, PREFLIGHT, "--root", root] + [str(x) for x in argv]
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                        universal_newlines=True)
     return p.returncode, p.stdout, p.stderr
@@ -100,7 +108,7 @@ def main():
         os.makedirs(os.path.join(root, "note"), exist_ok=True)
 
         # ---------------- A：new 收目标与验收
-        rc, out, err = run(root, "new", "空卡", "--as", "human", "--scope", "scripts")
+        rc, out, err = run(root, "new", "空卡", "--as", "human", "--scope", "note")
         tid_empty = out.strip().splitlines()[-1] if out.strip() else ""
         ok(rc == 0 and tid_empty, "A1 空卡应创建成功", "rc=%d out=%r" % (rc, out))
         body = card(root, tid_empty)
@@ -108,7 +116,7 @@ def main():
         ok("- [ ]" in section(body, "## 验收标准"), "A3 不带 --accept 时验收标准应为空占位")
         ok("警告" in err and "--goal" in err, "A4 不带 --goal 应打警告并给出补法", "err=%r" % err)
 
-        rc, out, err = run(root, "new", "满卡", "--as", "human", "--scope", "scripts",
+        rc, out, err = run(root, "new", "满卡", "--as", "human", "--scope", "note",
                            "--goal", "把 X 做成 Y", "--accept", "验一条", "验二条")
         tid_full = out.strip().splitlines()[-1] if out.strip() else ""
         ok(rc == 0 and tid_full, "A5 带目标/验收的卡应创建成功", "rc=%d out=%r" % (rc, out))
@@ -320,7 +328,7 @@ def main():
     git_init(root3)
     try:
         run(root3, "init")
-        rc, out, err = run(root3, "new", "需复核卡", "--as", "workbuddy", "--scope", "scripts",
+        rc, out, err = run(root3, "new", "需复核卡", "--as", "workbuddy", "--scope", "note",
                            "--goal", "H", "--accept", "H", "--needs-l1")
         tid3 = out.strip().splitlines()[-1] if out.strip() else ""
         ok(rc == 0 and tid3, "H0 建带 needs_l1 的卡", out + err)
@@ -428,7 +436,7 @@ def main():
         ok(t3.get("accept_snapshot") == ["H"], "H9 记录验收快照", str(t3.get("accept_snapshot")))
 
         # 反控：同工具 + 独立单元 + 绑 SHA 的报告 ⇒ 必须放行（否则上面的拒绝可能是无脑拒绝）
-        rc, out, err = run(root3, "new", "同工具复核卡", "--as", "workbuddy", "--scope", "scripts",
+        rc, out, err = run(root3, "new", "同工具复核卡", "--as", "workbuddy", "--scope", "note",
                            "--goal", "H2", "--accept", "H2", "--needs-l1")
         tid4 = out.strip().splitlines()[-1] if out.strip() else ""
         ok(rc == 0 and tid4, "H10 建第二张 needs_l1 卡", out + err)
@@ -456,7 +464,7 @@ def main():
     git_init(root4)
     try:
         run(root4, "init")
-        rc, out, err = run(root4, "new", "失联卡", "--as", "workbuddy", "--scope", "scripts",
+        rc, out, err = run(root4, "new", "失联卡", "--as", "workbuddy", "--scope", "note",
                            "--goal", "K", "--accept", "K")
         tid4 = out.strip().splitlines()[-1] if out.strip() else ""
         ok(rc == 0 and tid4, "K0 建卡", out + err)
@@ -495,6 +503,61 @@ def main():
         ok(rc == 0, "K10 收回后 check 一致", out + err)
     finally:
         shutil.rmtree(root4, ignore_errors=True)
+
+    # ---------------- L：坑位预检（Bridge 前置 + docs-only 豁免）
+    root5 = tempfile.mkdtemp(prefix="bridge-pitfall-")
+    git_init(root5)
+    try:
+        run(root5, "init")
+        guide = os.path.join(root5, "note", "开发避坑指南")
+        os.makedirs(guide)
+        with open(os.path.join(guide, "03_文档与协作.md"), "w", encoding="utf-8") as f:
+            f.write(
+                "# 03 · 测试指南\n\n"
+                "> 最新更新时间：2026-12-07 CST\n\n"
+                "## P-301 · 测试条目\n"
+                "- 登记：2026-12-07 ｜ 最近复核：2026-12-07 ｜ 状态：有效 ｜ "
+                "复核深度：文档+脚本核对\n"
+                "- 适用环境：测试\n- 现象：测试\n- 根因：测试\n- 处置：测试\n"
+                "- 失效条件：测试\n- 复核方法：测试\n- 出处：测试\n")
+        rc, out, err = run(root5, "new", "敏感卡", "--as", "workbuddy", "--scope", "scripts",
+                           "--goal", "测试预检", "--accept", "预检")
+        tid5 = out.strip().splitlines()[-1] if out.strip() else ""
+        ok(rc == 0 and tid5, "L0 建敏感卡", out + err)
+        ok("坑位预检：必须" in card(root5, tid5), "L1 敏感卡应标必须预检")
+        rc, out, err = run(root5, "claim", tid5, "--as", "workbuddy", "--session", "l1")
+        ok(rc != 0 and "坑位预检" in out + err, "L2 缺预检 claim 应被拒", out + err)
+        rc, out, err = run_pre(root5, "init", "--task", tid5)
+        ok(rc == 0, "L3 preflight init 应成功", out + err)
+        p = os.path.join(root5, ".ai", "pitfall", "%s.json" % tid5)
+        art = json.load(open(p, encoding="utf-8"))
+        for r in art["reviewed"]:
+            r["applicable"] = False
+            r["reason"] = "测试：本卡不涉及该条"
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(art, f, ensure_ascii=False, indent=2)
+        rc, out, err = run_pre(root5, "validate", "--task", tid5, "--require-reviewed")
+        ok(rc == 0, "L4 填写 reviewed 后 validate 应通过", out + err)
+        rc, out, err = run(root5, "claim", tid5, "--as", "workbuddy", "--session", "l1")
+        ok(rc == 0, "L5 预检通过后 claim 应放行", out + err)
+        rc, out, err = run(root5, "new", "文档卡", "--as", "workbuddy", "--scope", "note",
+                           "--goal", "文档", "--accept", "文档")
+        tid5d = out.strip().splitlines()[-1] if out.strip() else ""
+        ok("坑位预检：豁免" in card(root5, tid5d), "L6 文档卡应标豁免")
+        with open(os.path.join(guide, "03_文档与协作.md"), "a", encoding="utf-8") as f:
+            f.write("\n")
+        ev = os.path.join(root5, "note", "证据.md")
+        with open(ev, "w", encoding="utf-8") as f:
+            f.write("evidence\n")
+        rc, out, err = run(root5, "done", tid5, "--as", "workbuddy", "--session", "l1",
+                           "--generation", "1", "--commit", "HEAD", "--evidence", "note/证据.md")
+        ok(rc != 0 and "坑位预检" in out + err, "L7 指南变化后 done 应拒绝", out + err)
+        run(root5, "handoff", tid5, "--to", "human", "--summary", "L收尾",
+            "--as", "workbuddy", "--session", "l1", "--generation", "1")
+        rc, out, err = run(root5, "check")
+        ok(rc == 0, "L8 拒绝后 check 仍一致", out + err)
+    finally:
+        shutil.rmtree(root5, ignore_errors=True)
 
     total = CHECKS[0]
     if FAILS:
