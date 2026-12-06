@@ -23,9 +23,12 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def post(url, body):
-    data = json.dumps(body).encode()
-    req = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'})
+def post(url, body, headers=None, raw=None):
+    data = raw if raw is not None else json.dumps(body).encode()
+    hdrs = {'Content-Type': 'application/json'}
+    if headers:
+        hdrs.update(headers)
+    req = urllib.request.Request(url, data=data, headers=hdrs)
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
             return resp.status, json.loads(resp.read().decode())
@@ -145,6 +148,31 @@ class TasksApiTest(unittest.TestCase):
                             and r['ok'] for r in records))
         self.assertTrue((Path(self.tmp.name) / 'tasks.dir' / 'done' /
                          (task_id + '.json')).exists())
+
+    def test_cross_origin_write_refused_and_no_wildcard(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, payload = post(url, self.body(key='key-0101'),
+                             headers={'Origin': 'http://evil.example'})
+        self.assertEqual(code, 403)
+        with urllib.request.urlopen('http://127.0.0.1:%d/api/health' % self.port,
+                                    timeout=5) as resp:
+            self.assertIsNone(resp.headers.get('Access-Control-Allow-Origin'))
+        same = 'http://127.0.0.1:%d' % self.port
+        code, payload = post(url, self.body(key='key-0102'), headers={'Origin': same})
+        self.assertEqual(code, 200)
+
+    def test_content_type_enforced(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, payload = post(url, None, headers={'Content-Type': 'text/plain'},
+                             raw=b'type=goal3d')
+        self.assertEqual(code, 415)
+
+    def test_xff_header_ignored(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, payload = post(url, self.body(key='key-0103'),
+                             headers={'X-Forwarded-For': '203.0.113.9',
+                                      'X-Real-IP': '203.0.113.9'})
+        self.assertEqual(code, 200)
 
     def test_remote_classification_blocks_writes(self):
         sys.path.insert(0, str(HERE))

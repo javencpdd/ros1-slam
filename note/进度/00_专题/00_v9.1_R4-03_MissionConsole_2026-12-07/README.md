@@ -70,3 +70,11 @@
 ### 6.1 L1 观察登记（72829925，PASS）
 
 MISSION 进程内计数不持久（重启归 1，mission 仅进程内唯一）；ACK 未校验 payload 内 task_id（单任务假设）；孤儿 `.cancel` 不消费；GET events 读失败静默空；重连快照/乱序/超时与 ACK 时延阈值留后续切片（C 余/D）。
+
+## 7. R4-03D 跨域与伪造来源负控（实现中）
+
+- CORS：删除 `Access-Control-Allow-Origin: *`；仅当 `Origin` 与 `Host` 同源时回显并加 `Vary: Origin`；静/动/二进制响应一致。
+- 写请求：任何 POST（tasks/stacks/maps）先查 Origin——跨域→403 并审计 `cross_origin`；同源或无 Origin（本机 curl/CLI）放行；task POST 另强制 `Content-Type: application/json`（否则 415）。
+- 来源：`classify_client` 仅用 socket 对端地址；`X-Forwarded-For`/`X-Real-IP` 不参与（测试置 203.0.113.9 仍按本地处理）。
+- 证据：`evidence_d/`（单测 9/9、ROS 集成 1/1）。
+- 边界：令牌/过期/远程认证属 D3.2 另裁，不在本地首版。

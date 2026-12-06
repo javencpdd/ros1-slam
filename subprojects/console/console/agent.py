@@ -603,14 +603,31 @@ def run_script(args, timeout=120):
 class Handler(BaseHTTPRequestHandler):
     server_version = 'Lite3ConsoleAgent/1.0'
 
+    def _cors(self):
+        # same-origin only: echo Origin when it matches Host, never '*'
+        origin = self.headers.get('Origin')
+        host = self.headers.get('Host')
+        if origin and host and origin.split('//', 1)[-1] == host:
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+
+    def _same_origin(self):
+        origin = self.headers.get('Origin')
+        host = self.headers.get('Host')
+        if not origin:
+            return True, 'no-origin'
+        if host and origin.split('//', 1)[-1] == host:
+            return True, 'same-origin'
+        return False, 'cross-origin'
+
     def _json(self, code, payload):
         body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self._cors()
         self.end_headers()
         self.wfile.write(body)
 
@@ -618,9 +635,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type', 'application/octet-stream')
         self.send_header('Content-Length', str(len(body)))
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self._cors()
         self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(body)
@@ -638,7 +653,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header('Content-Type', MIME.get(path.suffix.lower(), 'application/octet-stream'))
         self.send_header('Content-Length', str(len(data)))
-        self.send_header('Access-Control-Allow-Origin', '*')
+        self._cors()
         self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(data)
@@ -739,7 +754,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         parts = [p for p in parsed.path.split('/') if p]
+        same, origin_reason = self._same_origin()
+        if not same:
+            audit_json(self.client_address[0], 'cross_origin', result='reject',
+                       detail='%s %s' % (origin_reason, self.headers.get('Origin', '')))
+            self._json(403, {'ok': False, 'error': 'cross-origin write refused'})
+            return
         if parts[:2] == ['api', 'tasks']:
+            ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if ctype != 'application/json':
+                self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
             local, reason = classify_client(self.client_address[0])
             if not local:
                 audit_json(self.client_address[0], 'task_write', result='reject',
