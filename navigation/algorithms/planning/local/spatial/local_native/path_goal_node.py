@@ -65,6 +65,11 @@ class PathGoal(object):
         # （实测：路径点间距 0.1 m，发出去之后 `mux reason=track` 而 cmd 恒零，车一动不动）。
         # 这里要求推进后的目标至少离当前位姿这么远；接近终点时才允许更近（见 tick 的兜底）。
         self.min_goal_m = float(rospy.get_param('~min_goal_m', 0.30))
+        # ★末端刷新★：中间点靠 index 前进刷新 local 目标；末点没有下一格，若只发一次，
+        # local 目标 TTL 老化后报 E_LOCAL_EXPIRED，在距终点 0.1–0.3 m 的残差处停车
+        # （实测 0.12–0.17 m，正好压在 0.15 m 到达判据边界）。按墙钟周期强制重发末点。
+        self.final_refresh_s = float(rospy.get_param('~final_refresh_s', 0.5))
+        self.final_refresh_floor_m = float(rospy.get_param('~final_refresh_floor_m', 0.03))
         self.goal_pub = rospy.Publisher(self.goal_topic, PoseStamped, queue_size=10)
         self.status_pub = rospy.Publisher(self.status_topic, String, queue_size=10)
         self.poses = []
@@ -427,8 +432,17 @@ class PathGoal(object):
                 self.publish_current()
                 return
         # 兜底：后面没有"够远"的点了 ⇒ 直接以最后一点为目标（末段可能很近，但必须发出，
-        # 否则永远到不了终点）。同一坐标重复发会被 publish_current 的去重键吃掉，不会刷屏。
+        # 否则永远到不了终点）。中间点靠 index 变化穿透去重键；末点没有下一格，
+        # 必须按墙钟周期清键重发，否则 local 目标过期会在残差处停车（见 __init__ 注释）。
         self.index = len(self.poses) - 1
+        last = self.poses[self.index].pose.position
+        rest_last = math.hypot(last.x - self.pose.x, last.y - self.pose.y)
+        floor_m = float(getattr(self, 'final_refresh_floor_m', 0.03))
+        refresh_s = float(getattr(self, 'final_refresh_s', 0.5))
+        if (rest_last > floor_m
+                and (self.published_at is None
+                     or now - self.published_at >= refresh_s)):
+            self.last_goal_key = None
         self.publish_current()
 
 
