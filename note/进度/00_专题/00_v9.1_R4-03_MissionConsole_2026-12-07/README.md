@@ -1,0 +1,43 @@
+# R4-03A Mission Console 盘点与契约缺口（2026-12-07）
+
+> 任务卡 `T-20261207-16` · 计划 `R4-03` 切片 A · 基线 `0248e06e` · 前置：R3-06（收口）、R2-06（done）、R1-05（L1 PASS）；OPN-06 已签发 **D1.1/D2.1/D3.1/D4.1/D6**（观察网关仍只绑 127.0.0.1；D3.2 另裁）。
+> 本切片**只盘点与列缺口，不改行为**。设计依据：[09 Mission Console](../计划书v9.1/09_MissionConsole任务控制台架构.md) §11 CON-T01–10、[08](../计划书v9.1/08_Visualization独立可视化系统架构.md)。
+
+## 1. 现状（源码事实）
+
+| 件 | 事实 | 证据 |
+|---|---|---|
+| `subprojects/console/console/agent.py`（758 行） | HTTP API：`/api/health`、`/api/stacks`（白名单启停）、`/api/whoami`（按来源 IP）、`/api/voxels/*`、`/api/maps/*`；静态服务 `ui/`；启动时 `validate_stacks()` 禁元字符；审计写 `/tmp/v8-console/audit.log`（文本行）；**无任务提交/取消/状态 API** | agent.py:527/530/455/707/135-142 |
+| `ui/assets/console/console.js`（2219 行） | 浏览器**经 rosbridge 直连**：`bridge.advertise`（166）、`bridge.publish`（196，含 3D 目标 `/v8/bt/goal`、起点 `/v8/3d/global/start`、2D goal/initialpose）、`callService('/move_base/cancel')`（1560）、`/rosapi/*`（1918/1930）。页面注释即 "mission + monitor + teleop over rosbridge" | console.js:1/166/196/1560 |
+| `ui/assets/console/mission_events.js`（100 行） | 纯函数：`/v8/bt/status` → 任务判定事件（reached / fail 类）；可 node 单测 | mission_events.js:1-30 |
+| 权限 | `whoami`：回环/宿主 IP/`LITE3_LOCAL_CIDRS` 为本地，其余远程；远程把本机卡片灰化、`local_only` 栈 agent 侧 403；**无令牌/无主体签名，默认 bind 0.0.0.0 信任 LAN** | agent.py:455/530/707；README §栈与权限 |
+| 审计 | append 文本 `audit.log`（client/action/stack/ok/message），**不是 D4.1 的 JSONL 结构，也无任务身份/幂等键/授权结果** | agent.py:135-142 |
+| 测试 | `test_agent_contract.py`、`test_mission_events.js`、`test_bt_config.py`、`check_console.sh` | 目录实查 |
+
+## 2. CON-T01～10 缺口矩阵
+
+| ID | 现状 | 缺口（切片归属） |
+|---|---|---|
+| T01 独立性 | Agent 可无 ROS 启、离线记录浏览（maps.json）；关页面不影响任务 | 需补“主系统无 Console 运行”对照与离线记录浏览实测（B） |
+| T02 身份与权限 | IP 判别 + local_only 403；无令牌/CSRF/CORS 策略；浏览器可直写 rosbridge | **浏览器直写路径退役**；本地首版主体=OS/loopback（D3.1）；远程写拒绝；CORS/Origin 最小策略（B/D） |
+| T03 任务提交 | 3D 目标由浏览器直发 `/v8/bt/goal`；无原子任务 API、无幂等键、无并发/旧代次负控 | 服务端任务 API：原子任务（map/高度/支撑面）+ 幂等键 + 重复/并发/旧代次拒绝（B/C） |
+| T04 生命周期 | 多目标前端状态机 + `mission_events` 判定；3D 无独立 cancel；超时语义未定义 | 服务端快照/重连、乱序/迟到结果、取消 ACK 与物理停稳分离（C） |
+| T05 安全与人工会话 | teleop 经 rosbridge；无会话/心跳/断连停止 | 移除浏览器 teleop 直写；人工会话独立心跳+Safety 保护（受限域，E；D3.2 前不做远程） |
+| T06 部署管理 | 栈白名单/级联停/pid 身份校验；audit | 错误 master/端口探针、进程存在非 ready、停止前撤权、误伤负控（F） |
+| T07 测试方案 | 现有 CLI/CI 入口；Console 未接统一 RunSpec | Console→Verification API 同计划同 digest、run 取消/失败/无效/少跑分母（G） |
+| T08 资产操作 | maps/world registry 主源；派生版本机制未见 | 派生新版本、错 hash/路径/并发、冻结图不变、活动任务不静默换图（H） |
+| T09 状态与显示 | 每 4 s 重试 stacks；断线日志 | STALE/UNKNOWN 显式、身份一致、只读嵌入（D） |
+| T10 审计与报告 | 文本 audit | D4.1 append-only JSONL（主体/动作/任务身份/幂等键/结果/时间），权限 0600，证据链接（B） |
+
+## 3. 实施切片建议（作用域与顺序）
+
+1. **B（R4-03B）服务端任务 API 与审计**：`agent.py` 增 `/api/tasks`（submit/cancel/status，仅本地主体；3D 原子任务：map_id/version、goal、支撑面、start；幂等键；返回 task_id/generation）；审计改 JSONL/0600；**console.js 3D 目标/起点改走该 API**，保留 rosbridge 仅订阅显示与 2D 兼容路径（退役另裁）。
+2. **C 生命周期与取消**：重连快照、乱序/迟到、取消 ACK 等待（`/v8/local/cancel_ack`）与物理停稳分离判定；超时不自动重发。
+3. **D 权限负控**：伪造身份/跨域/CSRF/过期键/越权任务类型；远程写 403；Origin/CORS 最小化。
+4. **E 安全会话（受限域）**：浏览器冻结/Agent 死亡/断连不改变任务；teleop 退出浏览器直写。
+5. **F–H**：部署/测试/资产三组按 CON-T 表补证据；G 接 Verification RunSpec。
+
+## 4. 约束
+
+- D3.2 未裁前：观察网关仅 127.0.0.1；Console **远程只读**，不做远程写。
+- 不绕过 Safety 唯一出口；Console 不拥有速度/授权；不改冻结判据；不用前端隐藏按钮充当权限边界。
