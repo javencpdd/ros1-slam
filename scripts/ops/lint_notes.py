@@ -27,7 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NOTE = ROOT / 'note'
 CUR = ['note/00_README.md', 'note/进度/README.md']
-CUR_DIRS = ['note/索引', 'note/编译', 'note/架构', 'note/进度/00_专题', 'note/计划书v9.1']
+CUR_DIRS = ['note/索引', 'note/编译', 'note/架构', 'note/进度/00_专题', 'note/计划书v9.1',
+            'note/开发避坑指南']
 HIST_PREFIX = ('note/进度/v4/', 'note/进度/v5/', 'note/进度/v6/', 'note/进度/v7/', 'note/进度/v8/',
                'note/计划书v3/', 'note/计划书v4/', 'note/计划书v5/', 'note/计划书v6/', 'note/计划书v7/',
                'note/计划书v8/', 'note/计划书v8.1/')
