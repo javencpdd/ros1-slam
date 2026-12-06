@@ -89,7 +89,7 @@ def main():
                 'robot_id': 'generic_sim', 'map_id': 'v8_m1_hdl', 'map_version': 2,
                 'path_revision': 0, 'waypoint_index': 0, 'execution_generation': 1,
                 'reference_type': 'path', 'frame': 'map'}, ensure_ascii=False)))
-            event('old_goal_replayed', mission=mission)
+            event('old_goal_replayed', mission=mission, stamp=goal.header.stamp.to_sec())
         rate.sleep()
     return 0
 

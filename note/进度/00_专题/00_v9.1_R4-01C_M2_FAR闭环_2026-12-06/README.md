@@ -54,6 +54,12 @@
 - 运行输出：本目录 `evidence_runs/<case>_rN/raw.jsonl`（全量话题 JSONL）、`result.json`（正式判决）、触发事件、runner/gz/map 日志。
 - 仓库内以 gzip 压缩件随本目录提交（放不进 git 的大文件不删、仅压缩）；校验：`gunzip -c <file>.jsonl.gz | sha256sum` 与索引登记一致。
 
+## 4.1 C4 运动中取消增量（2026-12-07，T-20261207-05）
+
+- 产物不变（同 build key `eb60a068…`）；判决器收紧为 13 项：局部 ACK 时延（实测 **0.038 s** ≤2 s）、ACK 后 ≤1 s 归零（停稳 12.357 vs ACK 12.377 同帧级）、持续停稳 5 s、ACK 起 **10 s 零非零 /cmd_vel（201 采样、0 非零）**、观察窗内**新时间戳**重放旧任务（13.689 s、mission 2、零位移）、**窗满后**（23.937 ≥ 取消+10 s）同坐标合法新任务（mission 9 起重试）**重新起步 0.4685 m**；缺重放事件/缺 ACK/采样窗不足判负。
+- 证据：`evidence_c4/cancel_r1/`（raw.jsonl.gz、result.json、cancel_events.jsonl、new_task.json、new_task_watch.json、日志）。
+- 起步 watchdog 瞬态沿用留档与限次重试/安全门限（原 R4-01C 记录保留于 `evidence_runs/cancel_r1` 各轮）。
+
 ## 5. 独立 L1（绑定被审提交）
 
 - 被审提交：`02f68569`（正式产物与运行器；本轮产物前缀 build key `eb60a068…`）。

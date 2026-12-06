@@ -18,6 +18,7 @@
 import argparse
 import json
 import math
+import re
 import sys
 
 
@@ -238,7 +239,18 @@ def case_obstacle(a, rows, gt):
 
 
 def case_cancel(a, rows, gt, events):
-    ack = False
+    """C4 运动中取消正式判决（R4-01C 增量）。
+
+    判据（缺重放事件 / 缺 ACK / 采样窗口不足一律未通过）：
+      - 局部 ACK（E_LOCAL_CANCELLED）相对取消请求 <=2 s；BT ack cancelled 佐证
+      - ACK 后 <=1 s 载体速度归零；随后持续停稳 5 s（<=1 cm）
+      - ACK 起完整 10 s 无非零 /cmd_vel（采样数 >=50，记录须覆盖到 +10.5 s）
+      - 观察窗内（取消后 10 s 内）以新时间戳重放旧任务，且重放期零位移
+      - 窗满后（>=取消+10 s）发送同坐标合法新任务（mission>=9），载体重新起步 >0.15 m
+    """
+    ack_bt = False
+    ack_local_sim = None
+    ack_bt_sim = None
     revoked = False
     stop_evidence = False
     for r in rows:
@@ -247,31 +259,76 @@ def case_cancel(a, rows, gt, events):
         if not d:
             continue
         if t == '/v8/bt/status' and '"cancel_ack":"cancelled"' in d.replace(' ', ''):
-            ack = True
+            ack_bt = True
+            if ack_bt_sim is None:
+                ack_bt_sim = sim_of(gt, r['t_mono'])
         if t == '/v8/local/status':
-            if 'revoked_mission' in d and '"revoked_mission":0' not in d.replace(' ', ''):
-                revoked = True
-            if 'E_LOCAL_CANCELLED' in d:
+            try:
+                j = json.loads(d)
+            except Exception:  # noqa: BLE001
+                j = {}
+            if j.get('reason') == 'E_LOCAL_CANCELLED':
+                if ack_local_sim is None:
+                    ack_local_sim = sim_of(gt, r['t_mono'])
                 stop_evidence = True
+            try:
+                if int((j.get('contract') or {}).get('revoked_mission') or 0) > 0:
+                    revoked = True
+            except Exception:  # noqa: BLE001
+                pass
         if t == '/v8/safety/stop_status' and 'stopped' in d:
             stop_evidence = True
     cancel_sim = None
     replay_sim = None
+    replay_mission = None
+    replay_stamp = None
     for e in events:
         if e.get('event') in ('cancel_sent', 'cancel'):
             cancel_sim = e.get('sim')
         if e.get('event') in ('replay_sent', 'replay', 'old_goal_replayed'):
             replay_sim = e.get('sim')
-    stopped = bool(gt) and gt[-1][4] <= 1e-6
-    # 新任务发送时刻（先由 goal_task mission 9，其后 new_task.json 落盘）
+            replay_mission = e.get('mission')
+            replay_stamp = e.get('stamp')
+    ack_sim = ack_local_sim if ack_local_sim is not None else ack_bt_sim
+    ack_latency = None
+    if ack_sim is not None and cancel_sim is not None:
+        ack_latency = ack_sim - cancel_sim
+    last_sim = gt[-1][1] if gt else None
+    window_10s = (cancel_sim is not None and last_sim is not None
+                  and last_sim >= cancel_sim + 10.5)
+    stop_sim = None
+    zero_1s = False
+    sustained5 = False
+    if ack_sim is not None:
+        mv = [g for g in gt
+              if ack_sim - 0.05 <= (g[1] or 0) <= ack_sim + 10.0 and g[4] > 1e-3]
+        stop_sim = mv[-1][1] if mv else ack_sim
+        zero_1s = stop_sim <= ack_sim + 1.0
+        sustained5 = gmoved(gt, stop_sim, stop_sim + 5.0) <= 0.01
+    cmd_nz_10 = None
+    cmd_samples_10 = 0
+    if ack_sim is not None:
+        cmds = [(sim_of(gt, r['t_mono']), abs(float((r.get('data') or {}).get('vx') or 0.0)))
+                for r in rows if r.get('topic') == '/cmd_vel']
+        win = [c for c in cmds if ack_sim <= c[0] <= ack_sim + 10.0]
+        cmd_samples_10 = len(win)
+        cmd_nz_10 = sum(1 for c in win if c[1] > 1e-6)
+    replay_in_window = (replay_sim is not None and cancel_sim is not None
+                        and cancel_sim < replay_sim <= cancel_sim + 10.0)
+    replay_new_stamp = False
+    if replay_stamp is not None and cancel_sim is not None:
+        try:
+            replay_new_stamp = float(replay_stamp) >= cancel_sim
+        except Exception:  # noqa: BLE001
+            replay_new_stamp = False
+    # 合法新任务发送时刻（mission >= 9）
     new_motion = None
     t_new = None
     for r in rows:
         if r.get('topic') != '/v8/bt/goal_task':
             continue
         d = (r.get('data') or {}).get('data') or ''
-        import re as _re
-        m9 = _re.search(r'"mission_id":\s*(\d+)', d)
+        m9 = re.search(r'"mission_id":\s*(\d+)', d)
         if m9 and int(m9.group(1)) >= 9:
             t_new = sim_of(gt, r['t_mono'])
             break
@@ -295,35 +352,43 @@ def case_cancel(a, rows, gt, events):
             t_new = None
     if t_new is not None:
         new_motion = gmoved(gt, t_new, t_new + 40.0)
-    # 取消停稳：取消后、新任务发送前的最后一帧运动（减速滑行不算“重放复动”）
-    stop_c = None
-    if cancel_sim is not None:
-        upper = (t_new - 0.5) if t_new is not None else (cancel_sim + 15.0)
-        mv = [g for g in gt
-              if cancel_sim - 0.05 <= (g[1] or 0) <= upper and g[4] > 1e-3]
-        stop_c = mv[-1][1] if mv else cancel_sim
     replay_motion = 0.0
     if replay_sim is not None:
-        start = replay_sim if stop_c is None else max(replay_sim, stop_c)
-        end = (t_new if t_new is not None else replay_sim + 15.0)
+        start = max(replay_sim, stop_sim if stop_sim is not None else replay_sim)
+        end = t_new if t_new is not None else replay_sim + 15.0
         if end > start:
             replay_motion = gmoved(gt, start, end)
-    # （新任务窗口已在上方按发送时刻计算）
+    new_after_window = (t_new is not None and cancel_sim is not None
+                        and t_new >= cancel_sim + 10.0)
+    stopped = bool(gt) and gt[-1][4] <= 1e-6
     cmd = cmd_outside_active(rows)
     checks = {
-        'cancel_ack': ack,
+        'cancel_ack': ack_bt,
+        'ack_le_2s': ack_latency is not None and 0.0 <= ack_latency <= 2.0,
+        'zero_within_1s_after_ack': zero_1s,
+        'sustained_stop_5s': sustained5,
+        'zero_cmd_10s_after_ack': bool(window_10s and cmd_nz_10 == 0
+                                       and cmd_samples_10 >= 50),
+        'replay_event_in_window': replay_in_window,
+        'replay_new_timestamp': replay_new_stamp,
+        'replay_no_motion': replay_motion <= 1e-6,
+        'new_task_after_window': new_after_window,
+        'new_task_accepted': new_motion is not None and new_motion > 0.15,
         'revoked_or_stop_evidence': revoked or stop_evidence,
         'stopped': stopped,
-        'replay_no_motion': replay_motion <= 1e-6,
-        'new_task_accepted': new_motion is not None and new_motion > 0.15,
         'cmd_only_active': cmd['outside_active'] == 0,
     }
     return {
         'ok': all(checks.values()),
         'checks': checks,
         'readings': {
-            'cancel_sim': cancel_sim, 'replay_sim': replay_sim,
-            'replay_motion_15s': round(replay_motion, 6),
+            'cancel_sim': cancel_sim, 'ack_sim': ack_sim,
+            'ack_latency_s': None if ack_latency is None else round(ack_latency, 3),
+            'stop_sim': stop_sim,
+            'replay_sim': replay_sim, 'replay_mission': replay_mission,
+            'replay_stamp': replay_stamp, 'replay_motion': round(replay_motion, 6),
+            'cmd_samples_10s': cmd_samples_10, 'cmd_nonzero_10s': cmd_nz_10,
+            'new_task_t': t_new,
             'new_task_motion': None if new_motion is None else round(new_motion, 4),
             'gt_final': [round(gt[-1][2], 4), round(gt[-1][3], 4)] if gt else None,
             **cmd,

@@ -1,0 +1,280 @@
+{
+ "schema": "m2_loop_record_summary/v1",
+ "started_wall": 1796584104.2241304,
+ "duration_s": 51.835,
+ "counts": {
+  "/Odometry": 203,
+  "/cmd_vel": 448,
+  "/sim/odom_gt": 1153,
+  "/v8/3d/global/path": 37,
+  "/v8/3d/global/status": 43,
+  "/v8/3d/mux/status": 2449,
+  "/v8/3d/path_goal/status": 104,
+  "/v8/bt/arrived": 3,
+  "/v8/bt/goal": 4,
+  "/v8/bt/goal_task": 6,
+  "/v8/bt/status": 91,
+  "/v8/local/cancel": 1,
+  "/v8/local/cancel_ack": 1,
+  "/v8/local/goal": 1,
+  "/v8/local/localization_ok": 1153,
+  "/v8/local/localization_status": 1154,
+  "/v8/local/obstacles": 411,
+  "/v8/local/pose": 193,
+  "/v8/local/status": 2250,
+  "/v8/mux/cmd_vel_arb": 2449,
+  "/v8/safety/health": 1154,
+  "/v8/safety/status": 413,
+  "/v8/safety/stop_status": 4
+ },
+ "topics_requested": [
+  "/Odometry",
+  "/cmd_vel",
+  "/sim/odom_gt",
+  "/v8/3d/global/path",
+  "/v8/3d/global/status",
+  "/v8/3d/mux/status",
+  "/v8/3d/path_goal/status",
+  "/v8/bt/arrived",
+  "/v8/bt/goal",
+  "/v8/bt/goal_mission",
+  "/v8/bt/goal_task",
+  "/v8/bt/status",
+  "/v8/local/cancel",
+  "/v8/local/cancel_ack",
+  "/v8/local/goal",
+  "/v8/local/localization_ok",
+  "/v8/local/localization_status",
+  "/v8/local/obstacles",
+  "/v8/local/pose",
+  "/v8/local/status",
+  "/v8/local/waypoint_stream",
+  "/v8/mux/cmd_vel_arb",
+  "/v8/safety/health",
+  "/v8/safety/status",
+  "/v8/safety/stop_status"
+ ],
+ "gt": {
+  "n": 1146,
+  "first": [
+   5.200000000001137,
+   2.450000000002383,
+   0.10999999992620897
+  ],
+  "last": [
+   4.3794370543180206,
+   2.3380357050076697,
+   0.10999999992620853
+  ],
+  "path_length_m": 1.0703,
+  "max_speed_mps": 0.4948
+ },
+ "goal_xy": [
+  3.9,
+  2.45
+ ],
+ "gt_final_distance_m": 0.4923,
+ "gt_min_distance_m": 0.4923,
+ "pose_est": {
+  "n": 193,
+  "first": [
+   5.199437692116258,
+   2.449826044739768,
+   0.11076053978254996
+  ],
+  "last": [
+   4.407702536993599,
+   2.346125547838007,
+   0.1117752054213691
+  ]
+ },
+ "cmd_vel": {
+  "n": 448,
+  "nonzero_n": 45,
+  "max_v": 0.4948,
+  "max_wz": 0.0,
+  "last": {
+   "frame": null,
+   "stamp": null,
+   "vx": 0.0,
+   "vy": 0.0,
+   "vz": 0.0,
+   "v": 0.0,
+   "wz": 0.0
+  }
+ },
+ "cmd_vel_arb": {
+  "n": 2449,
+  "nonzero_n": 198
+ },
+ "global_path": {
+  "n": 37,
+  "last_n": 2,
+  "last": {
+   "xyz": [
+    3.9,
+    2.45,
+    0.0
+   ],
+   "yaw": 0.0
+  }
+ },
+ "goal_task": {
+  "x": 3.9,
+  "y": 2.45,
+  "z": 0.0,
+  "mission_id": 9,
+  "path_revision": 0,
+  "waypoint_index": 0,
+  "execution_generation": 1,
+  "session_id": "run-11537",
+  "robot_id": "generic_sim",
+  "map_id": "v8_m1_hdl",
+  "map_version": 2,
+  "reference_type": "path",
+  "frame": "map"
+ },
+ "goal_task_n": 6,
+ "goal_first": {
+  "frame": "map",
+  "stamp": 10.432,
+  "xyz": [
+   3.9,
+   2.45,
+   0.0
+  ],
+  "yaw": 0.0
+ },
+ "goal_last": {
+  "frame": "map",
+  "stamp": 23.933,
+  "xyz": [
+   3.9,
+   2.45,
+   0.0
+  ],
+  "yaw": 0.0
+ },
+ "local_goal": {
+  "n": 1,
+  "first": [
+   3.9,
+   2.45,
+   0.0
+  ],
+  "last": [
+   3.9,
+   2.45,
+   0.0
+  ]
+ },
+ "bt_status_n": 91,
+ "bt_status_last": {
+  "tree": "NavigateWithPlanner",
+  "root": "RUNNING",
+  "event": "localization_ok",
+  "queue_depth": 1,
+  "goal_seq": 2,
+  "current_seq": 2,
+  "outcome": "",
+  "outcome_seq": 0,
+  "path_state": "ready",
+  "path_points": 2,
+  "planner_mode": "pose",
+  "cancel_requested": false,
+  "cancel_scope": "all",
+  "cancel_ack": "cancelled",
+  "cancel_origin": "operator",
+  "external_cancel_seq": 0,
+  "wire_foreign_seen": 0,
+  "backend_cancel_seen": 0,
+  "stray_ack_seen": 0,
+  "stale_queue_dropped": 0,
+  "leg_active": true,
+  "pending_dropped": 1,
+  "attempts": 0,
+  "recovery_mode": "skip",
+  "goal_index": 2,
+  "goals_total": 0,
+  "localization_ok": true,
+  "localization_check": true,
+  "arrival_signal": false,
+  "task_accepted": 4,
+  "task_duplicates": 0,
+  "task_rejected": 0,
+  "task_code": "",
+  "task_request": "op-4",
+  "task_mission": "operator",
+  "task_session": "1796584076116766781",
+  "task_revision": 0,
+  "task_sequence": 4,
+  "backend_cancel_reason": "",
+  "nodes": [
+   {
+    "name": "mission_or_cancel_or_recovery",
+    "status": "RUNNING"
+   },
+   {
+    "name": "mission",
+    "status": "RUNNING"
+   },
+   {
+    "name": "not_cancelled",
+    "status": "SUCCESS"
+   },
+   {
+    "name": "wait_goal",
+    "status": "SUCCESS"
+   },
+   {
+    "name": "check_localization",
+    "status": "SUCCESS"
+   },
+   {
+    "name": "request_path",
+    "status": "SUCCESS"
+   },
+   {
+    "name": "wait_path",
+    "status": "SUCCESS"
+   },
+   {
+    "name": "follow_path",
+    "status": "SUCCESS"
+   },
+   {
+    "name": "wait_arrival",
+    "status": "RUNNING"
+   },
+   {
+    "name": "dwell_at_goal",
+    "status": "IDLE"
+   },
+   {
+    "name": "stop_after_success",
+    "status": "IDLE"
+   },
+   {
+    "name": "cancel",
+    "status": "IDLE"
+   },
+   {
+    "name": "cancelled",
+    "status": "IDLE"
+   },
+   {
+    "name": "cancel_current",
+    "status": "IDLE"
+   },
+   {
+    "name": "recovery_on_failure",
+    "status": "IDLE"
+   }
+  ]
+ },
+ "safety_status_n": 413,
+ "safety_status_last": "HOLD|gen=2|hold:E_SAFETY_HEALTH_UNKNOWN",
+ "cancel_ack": "5:cancelled",
+ "local_status_n": 2250,
+ "local_status_last": "{\"velocity\": [0.0, 0.0, 0.0], \"stop\": true, \"reason\": \"E_LOCAL_NO_TRAJECTORY\", \"clock\": \"ros_source+monotonic_progress\", \"pose_clock\": {\"ok\": true, \"reason\": \"ok\", \"source_stamp\": 25.943999999, \"observed_source_stamp\": 25.943999999, \"source_age_s\": 0.1800000009999998, \"progress_age_s\": 0.019464526998490328, \"epoch\": 0}, \"wall_watchdog_s\": 90.0, \"plan_ms\": 36.967, \"detail\": null, \"map_version\": 2, \"plan_ms_max\": 104.403, \"latched\": false, \"plain_twist_frame\": null, \"capability_domain\": \"experimental_kinematic_carrier\", \"reference_type\": \"path\", \"reference\": null, \"reference_error\": null, \"reference_error_at\": null, \"mission_id\": 9, \"plan_ref_source\": null, \"task_complete\": false, \"underlying_reason\": null, \"obstacles_map_verified\": false, \"obstacles_map_reason\": null, \"pose_plan_age_s\": 0.019, \"cancel\": {\"requested\": false, \"seq\": 0, \"reason\": null}, \"input_ages\": {\"pose\": 0.019, \"obstacles\": 0.025, \"localization\": 0.019, \"obstacles_cb\": 395, \"max_age\": 0.7}, \"contract\": {\"pose_error\": null, \"pose_detail\": null, \"pose\": [4.48628772930482, 2.3698288916793016, 0.06143203672474916], \"goal\": [3.9, 2.45, 0.0], \"mission\": 9, \"revision\": 1, \"waypoint\": 1, \"revoked_mission\": 2, \"stop_latched\": false, \"last_error\": \"ok\", \"worker_alive\": null, \"worker_pending\": null, \"generation\": 948, \"result_generation\": 947, \"result_at\": 15423.206741963}}"
+}

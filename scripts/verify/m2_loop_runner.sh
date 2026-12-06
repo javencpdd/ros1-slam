@@ -215,7 +215,8 @@ run_one() { # case name dir
       # 等取消事件真正发生（运动中触发），再等 6 s 让旧任务重放窗口过去
       for i in $(seq 1 120); do grep -q 'cancel_sent' "$dir/cancel_events.jsonl" 2>/dev/null && break; sleep 1; done
       echo CANCEL_EVENT=$(cat "$dir/cancel_events.jsonl" 2>/dev/null | head -c 160)
-      sleep 6
+      # 观察窗 10 s（仿真）满后再发合法新任务：24 s 墙钟 ≈ 12 s 仿真（RTF≈0.5）
+      sleep 24
       # 合法新任务：以更高 mission 下发同目标（mission 9），验证可正常启动
       python3 "$V/m2_operator_goal.py" --x $GOAL_X --y $GOAL_Y --mission 9 > "$dir/new_task.json" 2>&1
       cat "$dir/new_task.json"
