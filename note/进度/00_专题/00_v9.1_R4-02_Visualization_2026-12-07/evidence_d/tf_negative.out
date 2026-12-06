@@ -1,0 +1,25 @@
+{
+ "chain": "map:base_link",
+ "edges": [
+  [
+   "map",
+   "base_link"
+  ],
+  [
+   "map_bad",
+   "base_link"
+  ]
+ ],
+ "edge_count": 2,
+ "chain_reachable": true,
+ "multi_parent": {
+  "base_link": [
+   "map",
+   "map_bad"
+  ]
+ },
+ "cycles": [],
+ "stale": [],
+ "verdict": "FAIL"
+}
+RC=1

@@ -1,0 +1,54 @@
+{
+ "mode": "observe_overhead",
+ "source": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R4-01C_M2_FAR闭环_2026-12-06/evidence_c4/cancel_r1/raw.jsonl.gz",
+ "rate": 1.5,
+ "phases": {
+  "base": {
+   "cpu_pct": 6.5,
+   "net_kBps": 3.0,
+   "rss_mb": {
+    "roscore": 41.6,
+    "replayer": 65.5,
+    "gateway": 56.0
+   }
+  },
+  "one_client": {
+   "cpu_pct": 3.99,
+   "net_kBps": 81.9,
+   "rss_mb": {
+    "roscore": 41.6,
+    "replayer": 65.7,
+    "gateway": 57.1
+   }
+  },
+  "two_clients": {
+   "cpu_pct": 3.54,
+   "net_kBps": 68.5,
+   "rss_mb": {
+    "roscore": 41.6,
+    "replayer": 65.7,
+    "gateway": 57.2
+   }
+  },
+  "after_disconnect": {
+   "cpu_pct": 6.9,
+   "net_kBps": 0.0,
+   "rss_mb": {
+    "roscore": 41.6,
+    "replayer": 65.7,
+    "gateway": 57.3
+   }
+  }
+ },
+ "client_messages": [
+  {
+   "/v8/safety/status": 104,
+   "/v8/local/pose": 22
+  },
+  {
+   "/v8/local/pose": 25,
+   "/v8/safety/status": 59,
+   "/v8/3d/global/path": 2
+  }
+ ]
+}

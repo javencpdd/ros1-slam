@@ -99,3 +99,31 @@
 | 运行器整体 | `runner_rc.txt` 见目录；`arrival.json` 在案 | 结束正常 |
 
 备注：本切片观察端为只读网关（与切片 B 同一实现，含类型竞态修复）；联调不引入任何观察侧发布/授权/参数写。远程/正式观察仍待 OPN-06。
+
+## 9. 切片 D：观察开销与 TF 树负控（T-20261207-09）
+
+证据目录：`evidence_d/`。工具：`connections/tf_tree_check.py`、`connections/tf_inject.py`、`tests/observe_overhead.py`。
+
+### 9.1 TF 客户端实收校验（VIS-T04）
+
+| 场景 | 命令 | 读数 | 判定 |
+|---|---|---|---|
+| 正控（回放域） | `tf_tree_check.py --chain map:base_link --seconds 5` | edge_count=1；chain_reachable=true；multi_parent={}；cycles=[]；stale=[]；**verdict PASS** | PASS |
+| 负控（注入第二父帧） | 同图并发 `tf_inject.py --child base_link --parent map_bad --rate 4` 后重跑 | **multi_parent={base_link:[map,map_bad]}**；verdict FAIL（RC=1） | 判负成立 |
+
+校验器按客户端方式订阅 `/tf`+`/tf_static`，检查所请求链的可达、双父、环路与动态超龄；注入器仅用于隔离测试图。
+
+### 9.2 观察开销（VIS-T06，隔离回放域）
+
+`observe_overhead.py` 四相位（无客户端 → 1 客户端 → 2 客户端 → 断连后），回放 rate 1.2，相位 6 s（另存 4 s 首测 `overhead/overhead_phase4s.json`）：
+
+| 相位 | CPU%（容器整体，噪声±2） | 网络 KB/s | 观察侧 RSS（roscore/replayer/gateway） |
+|---|---|---|---|
+| base | 5.68 | 14.0 | 41.6 / 65.5 / 55.9 MB |
+| 1 客户端 | 4.11 | 58.9 | 41.6 / 65.6 / 57.0 MB |
+| 2 客户端 | 8.82 | 56.0 | 41.6 / 65.6 / 57.2 MB |
+| 断连后 | 4.34 | 0.1 | 41.6 / 65.6 / 57.2 MB |
+
+- 客户端交付：1 客户端 6 s 内 pose 28 / safety 124；2 客户端 pose 30 / safety 69 / path 6（订阅时点不同，量级一致）。
+- 结论口径：观测经网关引入的稳定开销约 +1.3 MB RSS（网关自身 55.9→57.2 MB）、两客户端 ~56–59 KB/s WS 流量；断连后网络回落到 ~0；replayer/roscore RSS 不变。
+- 局限：CPU% 为容器整体读数、受宿主负载影响，不作精确归因；未测 GPU/RTF/传感器频率（回放域无 Gazebo 与物理步进），未做真机/生产图开销测量（不在本卡范围）。
