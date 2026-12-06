@@ -707,6 +707,8 @@ class Handler(BaseHTTPRequestHandler):
                 'reason': reason,
                 'client': normalize_ip(client),
                 'host': socket.gethostname(),
+                'capabilities': {'task_api': True, 'teleop': False,
+                                 'note': 'browser writes disabled; teleop needs a separate authorized session'},
             })
             return
         if parts[:2] == ['api', 'stacks'] and len(parts) == 2:

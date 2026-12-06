@@ -174,6 +174,16 @@ class TasksApiTest(unittest.TestCase):
                                       'X-Real-IP': '203.0.113.9'})
         self.assertEqual(code, 200)
 
+    def test_teleop_direct_write_disabled(self):
+        text = (HERE / 'ui/assets/console/console.js').read_text(encoding='utf-8')
+        self.assertNotIn("pub(TELEOP_TOPIC", text)
+        self.assertNotIn("pub(ESTOP_TOPIC", text)
+        self.assertIn('teleopBlocked', text)
+        code, payload = get('http://127.0.0.1:%d/api/whoami' % self.port)
+        self.assertEqual(code, 200)
+        self.assertFalse(payload['capabilities']['teleop'])
+        self.assertTrue(payload['capabilities']['task_api'])
+
     def test_remote_classification_blocks_writes(self):
         sys.path.insert(0, str(HERE))
         import agent  # noqa: E402

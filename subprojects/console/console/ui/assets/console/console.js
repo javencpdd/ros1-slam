@@ -1969,8 +1969,18 @@
   }
 
   // ---------------------------------------------------------------- teleop
-  function publishApp(v, w) { pub(TELEOP_TOPIC, 'geometry_msgs/Twist', twist(v, w)); }
-  function publishEstop(v, w) { pub(ESTOP_TOPIC, 'geometry_msgs/Twist', twist(v, w)); }
+  // D3.1：浏览器不直写 ROS。人工遥控/急停需独立会话、心跳与 Safety 授权（D3.2 另裁），
+  // 本页仅保留只读显示；按钮调用此函数只会给出提示，不产生任何发布。
+  let teleopNoticeShown = false;
+  function teleopBlocked() {
+    if (!teleopNoticeShown) {
+      teleopNoticeShown = true;
+      log('人工遥控/急停未启用：需独立会话与 Safety 授权（浏览器直写已停用）', 'err');
+    }
+    return false;
+  }
+  function publishApp(_v, _w) { return teleopBlocked(); }
+  function publishEstop(_v, _w) { return teleopBlocked(); }
   function setCommand(v, w, holding) {
     if (estopLatched) return;
     const wasActive = teleop.active;

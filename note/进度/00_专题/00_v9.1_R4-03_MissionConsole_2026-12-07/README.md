@@ -78,3 +78,10 @@ MISSION 进程内计数不持久（重启归 1，mission 仅进程内唯一）�
 - 来源：`classify_client` 仅用 socket 对端地址；`X-Forwarded-For`/`X-Real-IP` 不参与（测试置 203.0.113.9 仍按本地处理）。
 - 证据：`evidence_d/`（单测 9/9、ROS 集成 1/1）。
 - 边界：令牌/过期/远程认证属 D3.2 另裁，不在本地首版。
+
+## 8. R4-03E 安全会话边界与 Agent 独立性（实现中）
+
+- 浏览器遥操作/急停直写停用：`publishApp/publishEstop` 仅提示“需独立会话与 Safety 授权”，不再调用 `pub`；`/api/whoami` 增 `capabilities {task_api:true, teleop:false}`。
+- Agent 中途死亡联调（正式 normal）：运动中（moving=true）起 Agent → 杀 Agent → 自主任务照常 `ok=true`，GT 0.0007 m ≤0.15、停稳、末 cmd 0；`agent_after_kill` 无进程残留；RUNNER_RC=0。
+- 证据：`evidence_e/`（联调 result/whoami/motion/after_kill + 单测 10/10）。
+- 边界：浏览器“冻结”等价于观察连接断开（已由 R4-02 切片 C/G 覆盖）；人工遥控恢复需独立会话心跳 + Safety 授权，属 D3.2/后续；未向真机发任何负控。
