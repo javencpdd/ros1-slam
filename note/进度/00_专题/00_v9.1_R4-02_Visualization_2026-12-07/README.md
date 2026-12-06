@@ -42,6 +42,8 @@
 | 回放+连接探针 | `foxglove_ws_check.py ws://127.0.0.1:19090 --need-topics /v8/local/pose,/v8/bt/status,/v8/local/status,/v8/3d/global/path --tf-chain map:base_link` | HANDSHAKE OK；TOPICS n=29 关键集齐；DATA n=3；TF(local) OK；TF(ws) OK edges=1；**VERDICT PASS** | PASS |
 | 观察隔离 | `rostopic list`（回放域） | 29 话题；**无 `/cmd_vel`**；含 `/visualization/replay/cmd_vel`、`cmd_vel_arb` 镜像 | PASS |
 | 退净 | `visualization.py detach`；3 s 后 `ps` 复查 | 只停本会话 roscore/replayer/rosbridge；`after_detach.txt` 为空 | PASS |
+
+注：`detach.out` 为加固前输出（`remaining` 因 SIGTERM 延迟未即时归零，3 s 后实测已清空）；`visualization.py detach` 已改为最多等待 5 s 再判定，后续复跑以新语义为准。
 | 布局 | `gen_layouts.py --replay` | 3 份 JSON；sha256 见 `layout_sha256.txt` | 产出 |
 
 ## 5. VIS-T 覆盖（本切片）
