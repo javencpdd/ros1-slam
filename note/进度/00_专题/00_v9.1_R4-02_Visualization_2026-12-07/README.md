@@ -189,3 +189,15 @@
 | 关闭端口 | 连接 19199 快速失败（fast_fail=True） | PASS（VIS-T08） |
 
 说明：布局校验只证明导出结构与绑定名册一致，**不替代**真实 Foxglove 浏览器导入导出（T03 仍列为受限项）；协议负控在隔离回放域执行。
+
+## 14. 切片 I：生产中机器人模型渲染（T-20261207-14，VIS-T04 模型/身份收口）
+
+证据：`evidence_i/`（`rviz_production_model.png`、`robot_description_head.txt`、`robot_description_params.txt`、`result.json`、`probe_prod.out`）。
+
+| 项 | 读数 | 判定 |
+|---|---|---|
+| 生产 /robot_description | 参数存在（URDF XML 头 ~200 B），`rosparam list` 命中 1 项 | 客户端可读取 |
+| RViz RobotModel 实渲 | `Displays` 中 `robot` 启用；画面可见灰色连杆环绕 base_link（map 帧），与 `global_path`、EST 轴、TF 同屏 | PASS |
+| 观察内联调 | 运动中附着，probe PASS；关闭观察后 normal 判决 `ok=true`，GT 0.0126 m ≤0.15、停稳、末 cmd 0 | PASS |
+
+说明：模型与 TF 权威仍属 Robots/Localization；本切片仅只读渲染生产 `robot_description` 与 TF，不写参数、不补生产 TF。

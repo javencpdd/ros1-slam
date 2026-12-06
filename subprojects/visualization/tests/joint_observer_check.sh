@@ -6,12 +6,13 @@
 # usage: joint_observer_check.sh --product <install-prefix> --out <evidence-dir>
 set -uo pipefail
 
-PRODUCT=""; OUT=""; MEASURE=0
+PRODUCT=""; OUT=""; MEASURE=0; RVIZMODEL=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --product) PRODUCT="$2"; shift 2;;
         --out) OUT="$2"; shift 2;;
         --measure) MEASURE=1; shift;;
+        --rviz-model) RVIZMODEL=1; shift;;
         *) echo "usage: $0 --product <prefix> --out <dir> [--measure]" >&2; exit 2;;
     esac
 done
@@ -85,6 +86,17 @@ timeout 45 python3 "$VIZ/connections/foxglove_ws_check.py" "ws://127.0.0.1:$GW_P
 echo PROBE_RC=$? >> "$OUT/probe_prod.out"
 rostopic list | sort > "$OUT/topics_attached.txt" 2>&1
 rosnode list | sort > "$OUT/nodes_attached.txt" 2>&1
+if [ "$RVIZMODEL" = "1" ]; then
+    rosparam get /robot_description 2>/dev/null | head -c 200 > "$OUT/robot_description_head.txt"
+    rosparam list 2>/dev/null | grep -c robot_description > "$OUT/robot_description_params.txt" || true
+    DISPLAY=:99 DISABLE_ROS1_EOL_WARNINGS=1 rviz -d "$VIZ/layouts/rviz/production_model.rviz" \
+        > "$OUT/rviz_model.log" 2>&1 &
+    RVIZPID=$!
+    sleep 12
+    xwd -root -display :99 > /tmp/joint_model.xwd 2> "$OUT/xwd_model.err" && \
+        convert xwd:/tmp/joint_model.xwd "png:$OUT/rviz_production_model.png" 2>> "$OUT/xwd_model.err" || echo XWD_FAIL >> "$OUT/xwd_model.err"
+    kill $RVIZPID 2>/dev/null || true
+fi
 if [ "$MEASURE" = "1" ]; then
     # 第二个客户端：运动中再挂一个只读观察者
     timeout 8 python3 "$VIZ/connections/foxglove_ws_check.py" "ws://127.0.0.1:$GW_PORT" \
