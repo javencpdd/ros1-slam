@@ -60,6 +60,13 @@
 - 证据：`evidence_c4/cancel_r1/`（raw.jsonl.gz、result.json、cancel_events.jsonl、new_task.json、new_task_watch.json、日志）。
 - 起步 watchdog 瞬态沿用留档与限次重试/安全门限（原 R4-01C 记录保留于 `evidence_runs/cancel_r1` 各轮）。
 
+### 4.2 C4 独立 L1 复跑（绑定 `0f48166a`）
+
+- 报告：`L1_REPORT_C4_0f48166a.md`，结论 **PASS（含一次规程内重试，两轮均入档）**；判据失败闭合在首轮 raw 上突变实测（删重放事件/删 ACK/截断 +8 s 均判负）。
+- 第 1 轮 FAIL 11/13：`zero_cmd_10s_after_ack`（ACK+40 ms 单帧 ZOH 尾随命令 vx=0.4685）+ `new_task_accepted`（看门狗瞬态致 `E_SAFETY_NO_PERMIT`，新任务仅 0.1464 m）；属已登记起步瞬态类。
+- 第 2 轮 PASS 13/13：ACK 0.063 s、停稳同帧、5 s 位移 0.0、10 s 窗 **201 采样 / 0 非零**、窗内重放新时间戳 16.352（mission 2、位移 0.0）、窗后新任务 26.795（cancel+11.843）起步 **0.3774 m**、末 cmd 0。
+- 第二轮产物按 L1 建议补入：`evidence_c4/cancel_r1_attempt2/`（raw.jsonl.gz、result.json、cancel_events.jsonl、new_task.json、new_task_watch.json）。
+
 ## 5. 独立 L1（绑定被审提交）
 
 - 被审提交：`02f68569`（正式产物与运行器；本轮产物前缀 build key `eb60a068…`）。
