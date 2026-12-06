@@ -26,7 +26,9 @@ def main():
     ap.add_argument('--move-eps', type=float, default=0.2)
     ap.add_argument('--period-s', type=float, default=2.0)
     ap.add_argument('--deadline-s', type=float, default=40.0)
-    ap.add_argument('--max-missions', type=int, default=3)
+    ap.add_argument('--max-missions', type=int, default=6)
+    ap.add_argument('--warmup-wait-s', type=float, default=6.0)
+    ap.add_argument('--far-status-topic', default='/v8/3d/global/status')
     ap.add_argument('--session', default='run-11537')
     ap.add_argument('--map-id', default='v8_m1_hdl')
     ap.add_argument('--map-version', type=int, default=2)
@@ -36,7 +38,7 @@ def main():
     rospy.init_node('m2_goal_retry', anonymous=True)
     goal_pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1, latch=True)
     task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5, latch=True)
-    state = {'status': None, 'pose': None}
+    state = {'status': None, 'pose': None, 'far_ok': False}
 
     def on_status(msg):
         try:
@@ -48,8 +50,17 @@ def main():
         p = msg.pose.position
         state['pose'] = (p.x, p.y, p.z)
 
+    def on_far(msg):
+        try:
+            j = json.loads(msg.data)
+        except Exception:  # noqa: BLE001
+            return
+        if j.get('ok') and int(j.get('points', 0) or 0) >= 1:
+            state['far_ok'] = True
+
     rospy.Subscriber('/v8/local/status', String, on_status, queue_size=5)
     rospy.Subscriber('/v8/local/pose_plan', PoseStamped, on_pose, queue_size=10)
+    rospy.Subscriber(args.far_status_topic, String, on_far, queue_size=5)
 
     def log(event, **extra):
         row = {'event': event, 'sim': rospy.Time.now().to_sec()}
@@ -81,6 +92,13 @@ def main():
         s = state['status'] or {}
         return bool((s.get('contract') or {}).get('stop_latched'))
 
+    # ★FAR 预热门★：栈刚起时首个 mission 会撞 E_FAR_WARMUP/E_FAR_STALE_WAYPOINT，
+    # 三个任务在 4 s 内被耗尽（L1 无效起步实测）。等首份 ok 全局状态（限时兜底），
+    # 再用更多次限次重试覆盖预热窗口。
+    warmup_deadline = time.monotonic() + args.warmup_wait_s
+    while not rospy.is_shutdown() and not state['far_ok'] and time.monotonic() < warmup_deadline:
+        rospy.sleep(0.1)
+    log('warmup_done', far_ok=state['far_ok'])
     started = time.monotonic()
     mission = 0
     last_send = 0.0
