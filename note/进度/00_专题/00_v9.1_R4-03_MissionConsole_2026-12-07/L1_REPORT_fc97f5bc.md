@@ -21,3 +21,5 @@
 
 - "默认 bind 0.0.0.0" 出自 `start_agent.sh:15` 与 console README L12；`agent.py` argparse 默认仍为 127.0.0.1（L739），盘点按部署默认表述，引用来源正确。
 - "Console 远程只读"为 D3.1 边界＋D3.2 未签的推论，§5 未逐字表述，与裁定方向一致。
+
+- 被审提交（全）：`fc97f5bc5aa33fa40c8314fa479fa7f8321c7f16`（qoder 补记，供 Bridge 绑定核验）
