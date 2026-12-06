@@ -225,7 +225,10 @@ def cmd_detach(_args):
     while remaining and time.monotonic() < deadline:
         time.sleep(0.3)
         remaining = [role for role, pid in session.get('roles', {}).items() if pid_alive(pid)]
-    os.unlink(SESSION)
+    try:
+        os.unlink(SESSION)
+    except FileNotFoundError:
+        pass
     print('DETACH stopped=%s remaining=%s' % (stopped, remaining))
     return 0 if not remaining else 1
 

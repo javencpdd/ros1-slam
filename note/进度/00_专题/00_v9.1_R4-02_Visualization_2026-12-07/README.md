@@ -84,3 +84,18 @@
 - 截图依赖容器安装 `x11-apps`+`imagemagick`（镜像原无，属本容器一次性增量；复跑需同装或改用其他抓屏）。`xwd.err` 为空。
 - Foxglove 浏览器客户端导入导出与 Raw/Plot 逐面板仍待后续切片；远程/正式观察待 OPN-06。
 - 独立 L1 报告：`L1_REPORT_dae3048e.md`，**PASS**（21 文件范围、网关静态性质、rate 6 正控、空图负控、截图实看、证据复算全过）。记名异常：A1 白名单 `/tf_static` 类型竞态误计拒绝（已修：有界重试 + 无类型记 `no_type` 信息事件，复跑 6 拒绝 + 1 信息、双探针 PASS）；A2 探针须先导出 `ROS_MASTER_URI`（原 L1 两次挂死即此因，README 已注明）；A3 高倍率空窗时序（README 已注明建议 rate 2~3）。
+
+## 8. 切片 C：观察端开关与正式导航联调（T-20261207-08）
+
+证据目录：`evidence_joint/`（脚本 `subprojects/visualization/tests/joint_observer_check.sh`）。正式产物同 build key `eb60a068…`，normal 工况全流程单跑。
+
+| 项 | 读数 | 判定 |
+|---|---|---|
+| 运动中途附着 | `attach_motion.json`：`moving=true`，位移 0.107 m，pose (5.094, 2.440)；目标已下发（mission 2，goal.json ok） | 附着时机成立 |
+| 生产图只读探针 | `probe_prod.out`：HANDSHAKE OK；**TOPICS n=121 m2_ok=True**；DATA n=3；TF(local) OK；TF(ws) OK **edges=7**；**VERDICT PASS** | VIS-T02 正控（真实图）PASS |
+| 观察关闭 | kill 网关后 `gateway_after_close.txt` 0 字节；`nodes_attached` 含 `/visualization_readonly_gateway`，关闭后不在场 | VIS-T06 退净 PASS |
+| 前后图一致 | `topics_before_attach` vs `topics_after_close`：**121=121，diff RC=0**；节点差异仅运行器自身的 `/m2_wait_arrival_*`（观察关闭后才启动），无观察残留 | 观察零副作用 |
+| 关闭后任务完成 | `result.json`：`ok=true`；gt_terminal_le_tol=true；**gt_final (3.8968, 2.4502)，GT 距离 0.0032 m ≤0.15**；stopped_last_1s=true（1 s 位移 0）；gt_v_zero=true；cmd_zero=true（末 cmd 0）；cmd_only_active=true（outside_active=0） | 到达与停稳 PASS |
+| 运行器整体 | `runner_rc.txt` 见目录；`arrival.json` 在案 | 结束正常 |
+
+备注：本切片观察端为只读网关（与切片 B 同一实现，含类型竞态修复）；联调不引入任何观察侧发布/授权/参数写。远程/正式观察仍待 OPN-06。
