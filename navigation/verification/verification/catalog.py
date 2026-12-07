@@ -181,9 +181,10 @@ SUITES: Tuple[Suite, ...] = (
            'navigation/algorithms/tracking/lite3_tracking/tests',
            'navigation/algorithms/common/local_motion/tests'),
           expected_rc=1, known_red=True,
-          description='80 tests: 79 pass + the 7th failure of the registered '
-                      '234-test R0 baseline (test_mid_step_catchup, '
-                      'E_LOCAL_SUPPORT != track); reproduced at b04bb072'),
+          description='82 tests OK (rc=0); known_red retained from the registered '
+                      '234-test R0 baseline 7th failure (test_mid_step_catchup, '
+                      'E_LOCAL_SUPPORT != track); failure not reproduced in this '
+                      'suite run at b04bb072'),
     Suite('local.trajectory_validation', 'local_planning',
           'navigation/algorithms/common/trajectory_validation/tests',
           _PY + ('test_kinematics',),
