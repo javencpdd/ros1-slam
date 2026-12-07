@@ -25,7 +25,7 @@
 
 | 项 | 当前 | 阻塞 / 责任 / 退出 |
 | --- | --- | --- |
-| LIO / Stage A | 两轮 A④ 2.23%/10.23%；T-20 补采（`2d8b2700…`）raw 0/1,782,894、锚点正确；B0 陀螺契约成立（差≤1.19°），但逐点 `time` 全 0、C16 `curvature=0`；B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、末端 24.5 m；结论降级为“转向触发、机制未定”；T-26 输入侧 time 已修（代际 `6e2319fc…`，294/294 帧非零），T-27 消费侧 C16 仍 `curvature=0`，同轮 A④ 0.1220/`lio_loop=114.714 m`；T-29 Velodyne 诊断 A④ 0.1213/`lio_loop=54.064 m` 仍发散，B 证伪 | C16 消费 time（A，需 vendored 例外）；退出：消费侧修后 A④<1% **且** LIO 轨迹与 GT 一致可重复；A④ 单独不足 |
+| LIO / Stage A | 两轮 A④ 2.23%/10.23%；T-20 补采（`2d8b2700…`）raw 0/1,782,894、锚点正确；B0 陀螺契约成立（差≤1.19°），但逐点 `time` 全 0、C16 `curvature=0`；B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、末端 24.5 m；结论降级为“转向触发、机制未定”；T-26 输入侧 time 已修（代际 `6e2319fc…`，294/294 帧非零），T-27 消费侧 C16 仍 `curvature=0`，同轮 A④ 0.1220/`lio_loop=114.714 m`；T-29 Velodyne 诊断 A④ 0.1213/`lio_loop=54.064 m` 仍发散，B 证伪；T-33 C16 消费 time（vendored 第二例外）后三跑 A④ 0.1182/0.1398/0.1515 FAIL、分析末端 383.6–663.1 m ⇒ **A 不足** | 逐点 time 链已修至消费端仍不收敛；LIO 内部/时序语义需主理人新授权另卡；退出：修后 A④<1% **且** LIO 轨迹与 GT 一致可重复；A④ 单独不足 |
 | P4 HDL 四工况 | 安装链 `/hdl_odom` 10 Hz 可起；`place` est_gt 11.8/31.9 m；对齐探针 t+3 接近、t+10/-49 m、t+20/-382 m | HDL 仿真定位发散（同 LIO 族）+ `hdl_gate` 缺失；责任算法/运行门禁；退出：HDL 稳定且 gate 可注入后跑四工况 |
 | SCAN 正常 | FAIL：重规划段漂移、dist_end 3872.659 | 与 LIO 同族；责任算法/建图线；退出：稳定到点 |
 | SCAN 取消 | FAIL：无 ACK、停后 0.4983 m | SCAN/BT 取消接线（缺 ACK 消费者/停止链）；责任 SCAN 集成；退出：ACK、Safety 撤权、停稳全证 |
@@ -51,6 +51,10 @@
   run3–run8 失败原件；run6 cloud=map=0、run7 raw=cloud=map=0；`SCAN_OBSTACLE_INSTALL.md` §3。
 - T-26 `ae1950df`：输入侧 `sim_adapter` 逐点 time 落地；T-27 `26be9cfb` 只读评估消费侧；
   T-29 `a462fa80` Velodyne 诊断 A④ 0.1213/`lio_loop=54.064 m` 仍发散，B 证伪，生产未改。
+- T-33 `eae1b172`+`f0a8c8a6`（vendored 第二例外，note/04 登记）：C16Handler 消费逐点 time；
+  代际 `f54652f5…`、identity `797c0b1a…`，Stage A 三跑 rc=1、A④ 0.1182/0.1398/0.1515 FAIL、
+  `lio_loop` 113.2/148.7/199.7 m；C16 路径实载但 **A 不足**，转向后发散不变；
+  `evidence_lio_c16/READING.md` 与两轮 L1 报告。后续 LIO 内部/时序语义需主理人新授权另卡。
 - 这些批次只改判读/阻塞/证据，不改判据、阈值、生产件；不改变本评估“未达正式出口”。
 
 ## 5. 边界

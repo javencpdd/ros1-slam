@@ -108,7 +108,7 @@
 | 项 | 状态 | 阻塞 / 责任 / 退出条件 |
 | --- | --- | --- |
 | P4 HDL 组合 | NOT_RUN（链通、回归前置未对齐） | `/hdl_odom` 约 10 Hz、零加载/spawn 错误（`evidence_p4_probe`）；P4 安装态两跑 `place` 的 est_gt 偏 **11.829/31.951 m**；对齐探针显示 HDL 初值 t+3 接近 (3.43,2.25)、t+10/-49 m、t+20/-382 m 发散 ⇒ 阻塞为 **HDL 仿真定位发散**（同 LIO 族）+ `hdl_gate` 缺失（`evidence_p4_install/P4_INSTALL_ATTEMPT.md`）；退出：HDL 定位稳定且 gate 可注入后跑四工况 |
-| Stage A / LIO | FAIL（安装接线 PASS；结论降级为“转向触发、机制未定”） | 两轮 10/11：A④ 2.23%/10.23%、LIO 14.7/79.4 m；开阔场景仍 9.73/10.09%。T-20/B0（`2d8b2700…`）补采：输入 raw 0/1,782,894 点、15° 锚点正确；陀螺契约成立（差 1.19°/0.65°），但逐点 `time` 全 0 且 C16 deskew 时间 `curvature` 硬置 0；锚点校正后发散从 turn 起。B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、分析末端 24.5 m ⇒ **A④ PASS 不能当 LIO 稳定**。T-26 已修输入侧：`sim_adapter` 透传逐点 `time`，代际 `6e2319fc…` 的 Stage A 采到 **294/294 帧 time 非零（0.00584–0.094495 s）**；但 T-27 确认消费侧 C16Handler 仍 `curvature=0`，同轮 A④ **0.1220 FAIL**、`lio_loop=114.714 m`。T-29 已做 Velodyne 诊断（temp 副本，生产未改）：A④ **0.1213 FAIL**、`lio_loop=54.064 m`（C16 为 114.714 m），仍几十米级发散，且失去 C16 机体盒 ⇒ **B 证伪**。责任：C16 消费 time（A，需 vendored 例外）；退出：消费侧修后 A④<1% **且** LIO 轨迹与 GT 一致可重复 |
+| Stage A / LIO | FAIL（安装接线 PASS；结论降级为“转向触发、机制未定”） | 两轮 10/11：A④ 2.23%/10.23%、LIO 14.7/79.4 m；开阔场景仍 9.73/10.09%。T-20/B0（`2d8b2700…`）补采：输入 raw 0/1,782,894 点、15° 锚点正确；陀螺契约成立（差 1.19°/0.65°），但逐点 `time` 全 0 且 C16 deskew 时间 `curvature` 硬置 0；锚点校正后发散从 turn 起。B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、分析末端 24.5 m ⇒ **A④ PASS 不能当 LIO 稳定**。T-26 已修输入侧：`sim_adapter` 透传逐点 `time`，代际 `6e2319fc…` 的 Stage A 采到 **294/294 帧 time 非零（0.00584–0.094495 s）**；但 T-27 确认消费侧 C16Handler 仍 `curvature=0`，同轮 A④ **0.1220 FAIL**、`lio_loop=114.714 m`。T-29 已做 Velodyne 诊断（temp 副本，生产未改）：A④ **0.1213 FAIL**、`lio_loop=54.064 m`（C16 为 114.714 m），仍几十米级发散，且失去 C16 机体盒 ⇒ **B 证伪**。T-33 已按授权 A 让 C16Handler 消费逐点 time（vendored 第二例外，note/04 登记，`eae1b172`+`f0a8c8a6`）：代际 `f54652f5…` 三跑 A④ **0.1182/0.1398/0.1515 FAIL**、`lio_loop` 113.2/148.7/199.7 m、分析末端 383.6/411.7/663.1 m；C16 路径实载（`lidar_type 4`、C13 盒回执、`In num≈2734`）且 time 逐帧非零 ⇒ **A 不足**，turn 后失一致不变。退出：LIO 内部/时序语义需主理人新授权后另卡，修后 A④<1% **且** LIO 轨迹与 GT 一致可重复 |
 | G5 | PASS（活动消费链） | 安装包 `nav_platform/nav_maps` 解析 `v8_m1_hdl@2`，注册/实物 sha `f0cfe4a9…` 一致、task map 同版；全表 9/11 OK，`v8_m1_hdl@1`、`ramp_scan10@2` 为未消费历史偏差，登记数据债不擅改（`evidence_g5/G5_MAP_CONSUMPTION.md`） |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
 | SCAN 正常 | FAIL（登记缺口） | 里程计/规划发散；修复属 SCAN 行为决策 |
@@ -130,8 +130,10 @@
 | T-26 输入侧 time | `6e2319fc…`：294/294 帧非零，0.00584–0.094495 s；selfcheck PASS | 输入侧已修；`ae1950df`；`evidence_lio_time_input/READING.md` |
 | T-27 消费侧 | C16 仍 `curvature=0`；同轮 A④ 0.1220、`lio_loop=114.714 m` | Velodyne 布局同形但失 C16 盒；A/B 待裁；`26be9cfb` |
 | T-29 Velodyne 诊断 | A④ **0.1213 FAIL**、`lio_loop=54.064 m`；time 295/295 非零 | B 证伪；生产未改；`a462fa80`；`evidence_lio_velodyne/READING.md` |
+| T-33 C16 消费 time（A） | 代际 `f54652f5…`、identity `797c0b1a…`；三跑 A④ **0.1182/0.1398/0.1515 FAIL**、`lio_loop` 113.2/148.7/199.7 m、分析末端 383.6/411.7/663.1 m；time 290–297/290–297 非零；A③ 与退净全 PASS | 例外已装载实跑但 **A 不足**，turn 后发散模式不变；`eae1b172`+`f0a8c8a6`；`evidence_lio_c16/READING.md` |
 | T-07 P4 | run6 cloud=map=0；run7 raw=cloud=map=0；同窗 LIO 公里级发散（`ee805c11…`） | P4 行为判据未成立，blocked；`946b7e7a`、`a53d2be9` |
 
-- 卡 B 方向：按裁定 §7.5，B0-2 失败 ⇒ 先修仿真驱动逐点时间/deskew 链（待裁），
-  不先做 faster_lio 可观测输出。
+- 卡 B 方向：B0-2 失败后，输入侧（T-26）与消费侧（T-33）逐点 time 链均已落地；
+  C16 消费后 A④ 三跑仍 FAIL ⇒ 发散主因不在“逐点 time 未消费”，转 LIO 内部/时序语义
+  需主理人另裁新授权；不再续开无授权的 LIO 参数或 vendor 改动。
 - 本表不改变 §1 的 57/2/2=61；Stage A/SCAN 障碍仍不计入 PASS。
