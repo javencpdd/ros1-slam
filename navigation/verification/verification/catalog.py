@@ -383,6 +383,9 @@ SCENARIOS: Tuple[Scenario, ...] = (
     Scenario('explicit', 'Explicit suite selection', 'host', 'explicit'),
     Scenario('container_quick', 'Target container quick (Python 3.8/ROS)', 'container', 'quick'),
     Scenario('container_full', 'Target container full (Python 3.8/ROS)', 'container', 'full'),
+    Scenario('install_quick', 'Installed tree quick (business code from install)', 'install', 'quick'),
+    Scenario('install_full', 'Installed tree full (business code from install)', 'install', 'full'),
+    Scenario('install_explicit', 'Installed tree explicit suite selection', 'install', 'explicit'),
 )
 
 SCENARIO_BY_ID: Dict[str, Scenario] = {s.scenario_id: s for s in SCENARIOS}

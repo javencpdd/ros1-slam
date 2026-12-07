@@ -1,0 +1,22 @@
+== commits after I-5 clean build 40afbdd2 ==
+96f51657 docs(verify): T-68 L1 复核 PASS（42360a54）
+42360a54 fix(R4-07I): 残留测试读者优先 navigation 源根
+13561e5d docs(verify): R4-07I 出口登记 L1 复核 PASS（183aeea3）
+183aeea3 docs(R4-07I): 出口登记与矩阵终版；26 包去向、无重复源码、旧入口退出
+37d956d3 docs(verify): L1 增量复审报告补全被审提交完整 SHA
+3148807d docs(verify): R4-07I-5 首轮 L1 FAIL 与增量复审 PASS（修复 fe3a09b2）
+fe3a09b2 fix(R4-07I-5): 删除 sim-viz 的 ws/src 挂载并同步 docker README
+e30b031c fix(R4-07I-5): repo_root 标记改 note+(ws/src|navigation)；干净重建与 C4/R5 复验证据
+
+== touched paths outside note/ and docker docs ==
+docker/docker-compose.yml
+navigation/platform/nav_platform/framework/smokes/m2_no_motion_smoke.py
+navigation/platform/nav_platform/framework/tests/test_execution.py
+navigation/platform/nav_platform/src/nav_platform/assembly/paths.py
+navigation/verification/verification/catalog.py
+scripts/verify/v_tf_extrinsic_gate.py
+
+== touched under build closure roots ==
+navigation/platform/nav_platform/framework/smokes/m2_no_motion_smoke.py
+navigation/platform/nav_platform/framework/tests/test_execution.py
+navigation/platform/nav_platform/src/nav_platform/assembly/paths.py

@@ -75,16 +75,21 @@ def cmd_run(args: argparse.Namespace) -> int:
     try:
         plan = get_plan(args.plan_id)
         spec = build_run_spec(args.plan_id, quick=args.quick,
-                              only=tuple(only), timeout_s=args.timeout)
+                              only=tuple(only), timeout_s=args.timeout,
+                              install_prefix=args.install_prefix)
     except KeyError as exc:
         _print({'verdict': 'INVALID', 'error': str(exc),
                 'exit_code': 2})
         return 2
-    records = run_spec(spec)
+    if spec.install_prefix and args.install_evidence:
+        from pathlib import Path
+        Path(args.install_evidence).mkdir(parents=True, exist_ok=True)
+    records = run_spec(spec, import_dir=args.install_evidence or '')
     verdict = evaluate_spec(spec, records)
     _print({
         'plan_id': plan.plan_id, 'title': plan.title, 'quick': args.quick,
         'run_spec': scenario_doc(spec),
+        'install_evidence': args.install_evidence or None,
         'verdict': verdict['verdict'], 'counts': verdict['counts'],
         'reasons': verdict['reasons'], 'missing': verdict['missing'],
         'extra': verdict['extra'], 'duplicates': verdict['duplicates'],
@@ -115,6 +120,10 @@ def build_parser() -> argparse.ArgumentParser:
                            help='suite id(s), comma separated; repeatable')
         p_run.add_argument('--timeout', type=float, default=600.0)
         p_run.add_argument('--verbose', action='store_true')
+        p_run.add_argument('--install-prefix', default='',
+                           help='run suites against this installed x86_sim tree')
+        p_run.add_argument('--install-evidence', default='',
+                           help='directory for per-suite install import logs')
         p_run.set_defaults(func=cmd_run)
     return parser
 

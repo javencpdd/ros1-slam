@@ -7,10 +7,15 @@ from .models import RunSpec
 
 
 def build_run_spec(plan_id: str, quick: bool = False,
-                  only=(), timeout_s: float = 600.0) -> RunSpec:
+                  only=(), timeout_s: float = 600.0,
+                  install_prefix: str = '') -> RunSpec:
     get_plan(plan_id)
     only = tuple(only)
-    if only:
+    install_prefix = str(install_prefix or '')
+    selection = 'explicit' if only else ('quick' if quick else 'full')
+    if install_prefix:
+        scenario_id = 'install_%s' % selection
+    elif only:
         scenario_id = 'explicit'
     else:
         env = 'container' if __import__('os').environ.get('V8_VERIFY_CONTAINER') == '1' else 'host'
@@ -23,7 +28,7 @@ def build_run_spec(plan_id: str, quick: bool = False,
         spec_id='%s:%s:%s' % (plan_id, scenario_id, digest),
         plan_id=plan_id, scenario_id=scenario_id, suite_ids=suite_ids,
         criteria_ids=tuple(c.criteria_id for c in criteria),
-        timeout_s=timeout_s)
+        timeout_s=timeout_s, install_prefix=install_prefix)
 
 
 def scenario_doc(spec: RunSpec) -> dict:
@@ -35,4 +40,5 @@ def scenario_doc(spec: RunSpec) -> dict:
         'suite_ids': list(spec.suite_ids),
         'criteria_ids': list(spec.criteria_ids),
         'timeout_s': spec.timeout_s,
+        'install_prefix': spec.install_prefix or None,
     }

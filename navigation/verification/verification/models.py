@@ -51,6 +51,7 @@ class RunSpec:
     suite_ids: Tuple[str, ...]
     criteria_ids: Tuple[str, ...]
     timeout_s: float
+    install_prefix: str = ''
 
 
 @dataclass

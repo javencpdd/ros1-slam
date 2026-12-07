@@ -86,7 +86,10 @@ class CatalogTest(unittest.TestCase):
 class SpecTest(unittest.TestCase):
     def test_scenarios_enumerable(self):
         ids = {s.scenario_id for s in catalog.SCENARIOS}
-        self.assertEqual(ids, {'host_quick', 'host_full', 'explicit'})
+        self.assertEqual(ids, {'host_quick', 'host_full', 'explicit',
+                               'container_quick', 'container_full',
+                               'install_quick', 'install_full',
+                               'install_explicit'})
 
     def test_quick_spec_excludes_known_red_and_container(self):
         spec = spec_mod.build_run_spec('local_planning', quick=True)
