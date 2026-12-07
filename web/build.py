@@ -114,7 +114,7 @@ def render_reports(data):
 def design_check(root):
     script = pathlib.Path(root) / DESIGN_CHECK
     if not script.is_file():
-        return 'skipped'
+        raise SystemExit('设计核验脚本缺失（%s），拒绝构建' % DESIGN_CHECK)
     proc = subprocess.run([sys.executable, str(script)], cwd=str(root), text=True,
                           capture_output=True)
     if proc.returncode != 0:

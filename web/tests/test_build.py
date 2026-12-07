@@ -136,6 +136,10 @@ class BuildTests(unittest.TestCase):
         script.write_text('import sys\nsys.exit(3)\n')
         with self.assertRaises(SystemExit):
             build.design_check(fake)
+        empty = self.tmp / 'emptyroot'
+        empty.mkdir()
+        with self.assertRaises(SystemExit):
+            build.design_check(empty)
         self.assertEqual(build.design_check(ROOT), 'ok')
 
     def test_serve_built_dist(self):
