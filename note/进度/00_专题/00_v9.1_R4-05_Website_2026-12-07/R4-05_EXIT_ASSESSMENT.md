@@ -5,7 +5,7 @@
   - R4-05A 静态服务加固：`28fc4663`（路径规约/符号链接拒绝/目录列表关闭；6/6；L1 PASS `L1_REPORT_28fc4663.md`）。
   - R4-05B 离线构建与原子发布：`aaf32bc5`（白名单+sha256 manifest+`.prev`+verify；8/8；L1 PASS `L1_REPORT_aaf32bc5.md`）。
   - R4-05C 发布门禁与验收报告页：`aebd80bb`（设计基线漂移拒发；reports.json L1/分母/NOT_RUN 校验；112 条产物；12/12；L1 PASS `L1_REPORT_aebd80bb.md`）。
-  - R4-05D 门禁 fail-closed：本切片（verifier 缺失即拒绝构建；L1 报告见 `L1_REPORT_R4-05D.md`）。
+  - R4-05D 门禁 fail-closed：本切片（verifier 缺失即拒绝构建；L1 报告见 `L1_REPORT_fd5cc2cd.md`）。
 - 浏览器实测（headless Chrome，`evidence_c/shots/`，提交 `e8b0f072`）：桌面 1280×900、移动 390×844 首页与 `/web/reports/` 均正常渲染；导航含“验收报告”入口；报告页显示 PASS/LOCAL_EXIT 与 NOT_RUN。
 
 ## 1. WEB-T01–10 状态
