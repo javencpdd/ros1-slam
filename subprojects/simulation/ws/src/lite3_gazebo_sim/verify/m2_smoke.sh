@@ -27,10 +27,28 @@ mkdir -p "$LOGDIR"; echo "[m2] 日志目录: $LOGDIR"
 echo "[m2] HARNESS sha256=$(sha256sum "${BASH_SOURCE[0]}" | awk '{print $1}') path=${BASH_SOURCE[0]}"
 
 source /opt/ros/noetic/setup.bash
-[ -f /home/ros1-slam/ws/devel/setup.bash ] && source /home/ros1-slam/ws/devel/setup.bash
-export ROS_MASTER_URI=http://127.0.0.1:11313 GAZEBO_MASTER_URI=http://127.0.0.1:11345
-# 2026-11-21：拆仓后 livox 插件在 sim_ws/devel/lib（与 docker/sim.sh 同序：sim_ws → 主 ws → gazebo_ros）
-export GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/home/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib
+# 2026-12-08：安装模式（NAV_INSTALL_PREFIX 非空）只 source 安装树，不 source 任何 devel；
+# 业务包/launch/插件/资源全部由安装树解析。开发模式保持旧口径不变。
+INSTALL_MODE=0
+if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
+  INSTALL_MODE=1
+  source "$NAV_INSTALL_PREFIX/setup.bash"
+  export ROS_MASTER_URI=http://127.0.0.1:11313 GAZEBO_MASTER_URI=http://127.0.0.1:11345
+  export GAZEBO_PLUGIN_PATH="$NAV_INSTALL_PREFIX/lib:/opt/ros/noetic/lib"
+else
+  [ -f /home/ros1-slam/ws/devel/setup.bash ] && source /home/ros1-slam/ws/devel/setup.bash
+  export ROS_MASTER_URI=http://127.0.0.1:11313 GAZEBO_MASTER_URI=http://127.0.0.1:11345
+  # 2026-11-21：拆仓后 livox 插件在 sim_ws/devel/lib（与 docker/sim.sh 同序：sim_ws → 主 ws → gazebo_ros）
+  export GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/home/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib
+fi
+if [ "$INSTALL_MODE" = "1" ]; then
+  echo "[m2] MODE=install prefix=$NAV_INSTALL_PREFIX"
+  for _p in lite3_gazebo_sim lite3_bringup lite3_slam livox_laser_simulation; do
+    echo "[m2] rospack $_p = $(rospack find "$_p" 2>/dev/null || echo ABSENT)"
+  done
+else
+  echo "[m2] MODE=devel"
+fi
 
 PASS=1
 INVALID=0  # A0 前置：运动窗 RTF<0.25（M2R2 主理人裁决 0.3→0.25：D-01 后 200Hz IMU 正确配置合理 RTF 平台 0.288，门意抓塌缩非惩罚正确配置）→ 本轮作废重跑，不计 FAIL
@@ -44,10 +62,15 @@ mark() { if [ "$1" = "1" ]; then NPMARK=$((NPMARK+1)); echo "[PASS] $2"; else NF
 # 而原先这里打的是 /home/ros1-slam/ws/devel/lib 那份（sha 19211b76…）——两者同尺寸不同 sha。
 # 这里按 GAZEBO_PLUGIN_PATH 的先后取第一个存在件，并在行里标出是哪一个。
 _plug=""
-for _d in /opt/ros1-slam/sim_ws/devel/lib /home/ros1-slam/ws/devel/lib; do
+if [ "$INSTALL_MODE" = "1" ]; then
+  _dirs="$NAV_INSTALL_PREFIX/lib /opt/ros/noetic/lib"
+else
+  _dirs="/opt/ros1-slam/sim_ws/devel/lib /home/ros1-slam/ws/devel/lib"
+fi
+for _d in $_dirs; do
   [ -f "$_d/liblite3_planar_drive.so" ] && { _plug="$_d/liblite3_planar_drive.so"; break; }
 done
-_plug=${_plug:-/home/ros1-slam/ws/devel/lib/liblite3_planar_drive.so}
+_plug=${_plug:-${_dirs%% *}/liblite3_planar_drive.so}
 for _f in "$SIM_PKG/verify/m2_exitclean_lib.sh" "$SIM_PKG/urdf/lite3_planar.urdf.xacro" "$SIM_PKG/src/lite3_planar_drive.cpp" "$_plug"; do
   if [ -f "$_f" ]; then echo "[m2] FP $(basename "$_f") sha256=$(sha256sum "$_f" | awk '{print $1}')";
   else echo "[m2] FP $(basename "$_f") ABSENT path=$_f"; mark 0 "自证不可指认：指纹件缺位 $_f（R35：缺件即判不洁）"; fi

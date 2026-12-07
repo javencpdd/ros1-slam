@@ -11,7 +11,7 @@
   `70_scan.launch` 默认值与其 `scan_advanced_param_base.xml` 资源，矩阵已在 10644a56 复跑。
 - 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final/`、
   `evidence_matrix_final2/`、`evidence_gate_head/`、`evidence_runtime{2,3b,3c}/`、
-  `evidence_scan/`。
+  `evidence_scan/`、`evidence_stagea/`。
 
 ## 1. 12 计划安装态矩阵（`evidence_matrix_final2/`）
 
@@ -90,12 +90,13 @@
 ## 6. 出口判定与阻塞
 
 **R5-01 未达正式出口。** 已完成安装态矩阵、代表加载、M2 四工况、SCAN 安装资源与
-三工况取证；下列项仍缺证据或裁决：
+三工况取证，以及 Stage A 安装态实跑（接线 PASS、验收 FAIL）；下列项仍缺证据或裁决：
 
 | 项 | 状态 | 阻塞 / 责任 / 退出条件 |
 | --- | --- | --- |
 | P4 HDL 组合 | NOT_RUN | `p4_regression.sh` 固定 `ws/devel` 与常驻 HDL/Gazebo；需运行器接 `--product install` 并起可复现 HDL 组合；责任：R5-01 运行门禁后继片 |
-| Stage A/G5 | NOT_RUN | `docker/sim.sh smoke` 走 compose `sim` 与旧 devel 面，非安装态；需安装态仿真烟测入口 |
+| Stage A | FAIL（安装接线 PASS） | 两轮 10/11：A0–A③ 全过，A④ 飞点 2.23%/10.23%；LIO 相对位移 14.7/79.4 m。见 `STAGE_A_INSTALL.md`；阻塞＝LIO/建图发散（与 SCAN 正常同族），责任算法/建图线；退出＝A④<1% 可重复后同代际复跑 |
+| G5 | NOT_RUN | 真实消费链未在安装态实跑 |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
 | SCAN 正常/取消 | FAIL（登记缺口） | 里程计/规划发散、无取消 ACK；修复属 SCAN 行为决策 |
 | SCAN 障碍 | NOT_RUN | 未证注入进入栅格（I-3 曾 0<20 点） |

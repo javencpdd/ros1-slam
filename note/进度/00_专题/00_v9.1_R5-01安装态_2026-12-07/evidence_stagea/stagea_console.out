@@ -1,0 +1,47 @@
+[xvfb] :99 不等于存活（进程已死或残留锁），重新起一个
+[xvfb] :99 已就绪
+[m2] 日志目录: /tmp/m2_payload/logs-20261207_172729
+[m2] HARNESS sha256=187b490b69a58059bffbc5261403316a078301529797c89c934beccf4901717f path=/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/verify/m2_smoke.sh
+[m2] MODE=install prefix=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/10644a56558e95810172590200be98b96b1d475de985c7f147eb6930fd812678/install
+[m2] rospack lite3_gazebo_sim = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/10644a56558e95810172590200be98b96b1d475de985c7f147eb6930fd812678/install/share/lite3_gazebo_sim
+[m2] rospack lite3_bringup = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/10644a56558e95810172590200be98b96b1d475de985c7f147eb6930fd812678/install/share/lite3_bringup
+[m2] rospack lite3_slam = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/10644a56558e95810172590200be98b96b1d475de985c7f147eb6930fd812678/install/share/lite3_slam
+[m2] rospack livox_laser_simulation = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/10644a56558e95810172590200be98b96b1d475de985c7f147eb6930fd812678/install/share/livox_laser_simulation
+[m2] FP m2_exitclean_lib.sh sha256=b17022766fa415314aa6967c41370e990d74b80b38b75cec520e8bc388dd5353
+[m2] FP lite3_planar.urdf.xacro sha256=a583493712b7e05d25c58ca242b2b0e231c038c26d0b40eb1e24fe544b340a2e
+[m2] FP lite3_planar_drive.cpp sha256=5d310f4725b13b2bcf582b4aaac05e2e1d5cc709177bbd0e9bbb851bf0961bb7
+[m2] FP liblite3_planar_drive.so sha256=71cc13b608806bcbb9bd6984a438a561c178851e6fa5d3703f7db9a38a95c1e9
+[PASS] 探针敏感度自检：临时口 44701 读出 TCP=1 UDP=0 身份=TCP/p44701/8350/ros1-slam（R27 三 阳性对照命中，探针对非零态有分辨力）
+[exitbase] # exitbase @2026-12-07 17:27:30 stage=stageA seg=pre
+[exitbase] PIDS 
+[exitbase] PORT 11311 TCP=0 UDP=0
+[exitbase] PORT 11312 TCP=0 UDP=0
+[exitbase] PORT 11313 TCP=0 UDP=0
+[exitbase] PORT 11345 TCP=0 UDP=0
+[m2] 样张 pcd 已备份（O2 勘误：比对前移至此）
+FAIL A: /rslidar_points 未出
+[FAIL] A: 段提前中止（环境未就绪，见上方 FAIL 行）
+[PASS] 样张 lite3.pcd sha256 未变
+killing:
+ * /gazebo
+ * /robot_state_publisher
+ * /rosout
+ * /sim_adapter
+killed
+[exitclean] # 退净核验 @2026-12-07 17:36:45  stage=stageA seg=A
+[exitclean] -- 命中进程（ps -o pid,user,ppid,lstart,args，R21 一：属主与起时落成件字段）--
+[exitclean]   （零命中）
+[exitclean] -- 监听端口分查（计数面）--
+[exitclean]   port 11311 TCP=0 UDP=0
+[exitclean]   port 11312 TCP=0 UDP=0
+[exitclean]   port 11313 TCP=0 UDP=0
+[exitclean]   port 11345 TCP=0 UDP=0
+[exitclean] -- 监听端口分查（身份三元组面，R26 二）--
+[PASS] 退净/端口面：四口相对基线零新增（R22 一）
+[PASS] 退净/端口身份面：相对基线零新增监听身份（R26 二）
+[PASS] 退净/进程面：本跑派生零残留（差集为空；既存命中不入判据，R26 一）
+SUMMARY marks pass=5 fail=1
+==================================================
+M2 SMOKE: FAIL
+==================================================
+rc=1
