@@ -1,12 +1,45 @@
 # LIO 发散因果定向（卡 A · 纯离线，2026-12-08）
 
-- 任务：`T-20261208-17`；数据：`evidence_flypoint_raw/run1`（294 对齐样本，14.977–44.280 s）。
-- 探针：`scripts/verify/lio_cause_analysis.py`；`evidence_lio_cause/lio_cause.json`、`a3_curves.csv`、`lio_cause_stdout.txt`。
+- 任务：`T-20261208-17` 初版 + `T-20261208-20` 补采；数据：
+  `evidence_flypoint_raw/run1`（294 对齐样本，14.977–44.280 s）与
+  `evidence_lio_capture/run1`（284 帧 raw、1,782,894 点，15.339–44.667 s）。
+- 探针：`scripts/verify/lio_cause_analysis.py`；`evidence_lio_cause/lio_cause.json`、
+  `a3_curves.csv`、`lio_cause_stdout.txt`；补采分析在
+  `evidence_lio_capture/run1/analysis/`。
 - 不重跑仿真；不改 LIO/launch/阈值。
-- **结论：`(d) 证据不足以判别`**；缺 A1 `/Odometry` 首帧四元数与 A4 raw 全帧点云。
-  未选 (a)/(b)/(c)，不能用现有证据把锚点、输入或 LIO 内部任一钉为病因。
+- **结论（T-20 补采后修订）：`(c) 锚点与输入都正常，病因在 LIO 内部`**。
+  A1 初始姿态≈单位阵，`camera_init` 确为首帧 body 系，15° 锚点与 `base_link←rslidar`
+  的 15° 静态俯仰一致；A4 raw 输入 map 系 `|z|>10 m` = **0 / 1,782,894 点**，
+  四个相位全 0；A3 换四种锚点仍发散到 218 m 量级。初版 `(d)` 的缺件已由 §0 补上。
 
-## A1 · camera_init 首帧姿态
+## 0. T-20 补采（2026-12-08，`evidence_lio_capture/run1`）
+
+- 安装代际 `2d8b2700…`，identity `483169f2…`；提交基线 `68402a3d`。
+- 同轮 Stage A：`rc=1`、A0 0.432、A① 9.7 Hz、A② 199.9 Hz、A③ 0.488 m、
+  A④ `0.1118`、`lio_loop=93.736 m`、`lio_gt_delta=93.248 m`。
+- **A1**：`/Odometry` 首个捕获帧 stamp 15.339、frame `camera_init`，
+  RPY=**(0.096°, -0.076°, 0.030°)**；前 1 s pitch ∈ [-0.223, -0.030]°。
+  静态边 `base_link←rslidar` pitch +15.000°、`map←camera_init` pitch +15.000°。
+  ⇒ `camera_init` 是首帧 body 系；锚点 15° 是必要的坐标对齐，不是重复施加。
+- **A4**：raw `/rslidar_points` 经 `base_link←rslidar` 与 `/sim/odom_gt` 配准到 map，
+  284 帧全部 `map_error=null`；`|z|>10 m` **0 点 / 1,782,894 点**（0.000000）；
+  运动窗 0 / 1,492,760；out/turn/back/post 分相位均为 0。
+  GT 时差 -0.203..-0.042 s，运动量级对应 ≤6 cm，不改变计数结论。
+  ⇒ 输入无成片野值；同轮 A④ 的 11.18% 是 `/cloud_registered` 输出云，
+  为位姿发散后的结果。`/rslidar_points` 是 `sim_adapter` 的输出（`min_range=0.1`、地下 `zcut`），
+  也是 faster_lio 实际消费的输入；它不做高 z 截断，`|z|>10` 计数不受影响。
+- **A2/A3 复核**：未加锚点旋转时首达 0.15 m 在 16.671 s，dz=+0.1537（占 99.4%）；
+  这是 `camera_init` 与 map 的 15° 帧差投影，不是真实发散起点。
+  按实际锚点 +15° 旋转后，**首达 0.15 m 推迟到 25.863 s**
+  （turn 相位 25.068 s 起，即转向前约 0.8 s），101/283 样本 ≤0.15 m；
+  0° 仅 11/283、-15° 仅 6/283。四种锚点末端均 218.5 m 量级。
+  ⇒ +15° 锚点方向/量级正确；正确配准后轨迹在直行段贴合 GT，**发散从转向开始**，
+  转向后的失一致属 LIO 内部机制。
+- 详细读数与复跑命令：`evidence_lio_capture/run1/READING.md`、`sha256sums.txt`。
+
+以下 A1–A5 为 T-17 初版记录，保留供追溯；冲突处以 §0 补采为准。
+
+## A1 · camera_init 首帧姿态（T-17 初版：当时缺四元数）
 
 - 现有 `poses.jsonl` 只有 x/y/z，**无四元数**，无法按裁定直接读 `/Odometry` 首帧 roll/pitch。
 - 旁证（Kabsch 用前 60 样本估 LIO→GT 旋转）：RPY = (-79.797°, 2.689°, -15.230°)。
@@ -32,7 +65,7 @@
 
 - 三种锚点都发散到同一量级；**锚点不是单独充分病因**（即使它对早期 z 分量有贡献）。
 
-## A4 · raw 扫描按真值配准后野值率
+## A4 · raw 扫描按真值配准后野值率（T-17 初版：当时缺 raw 全帧）
 
 - 现有证据 **无 raw 全帧点云**：`raw_cloud_files=[]`；`frames.jsonl` 只有 raw 计数/飞点。
 - 不能重算“配准到 map 后 |z|>10”比例；此前的 `B_registration_only` 撤回继续有效。
@@ -55,7 +88,7 @@
 
 ## 缺项与下一卡
 
-- 缺 A1 首帧 `/Odometry` 四元数（或一条非退化小运动轨迹）。
-- 缺 A4 raw 全帧点云（需保留 raw 帧；不能重跑则无法补）。
-- 按裁定 §3(d)：只补缺失项，不进卡 B；补到可判别后再在 (a)/(b)/(c) 中选。
+- 初版缺的 A1 四元数、A4 raw 配准计数已由 T-20 补采补齐（§0），结论改为 (c)。
+- 仍缺：LIO 内部量（重力向量、IMU 零偏、状态协方差逐帧）——属裁定 §3(c) 卡 B，
+  未开卡、未改参数。
 - 不写“已解决”；R5-01 出口维持未达。

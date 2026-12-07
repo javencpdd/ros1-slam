@@ -1,0 +1,30 @@
+shutdown request: user request
+{
+  "frames": 284,
+  "duration_s": 68.1,
+  "phase_end": "post",
+  "static_edges": [
+    "base_link<- TORSO",
+    "base_link<- rslidar",
+    "camera_init<- lio_body_raw",
+    "map<- camera_init",
+    "map<- odom",
+    "odom<- base_link"
+  ],
+  "odom_first": {
+    "stamp": 15.339,
+    "frame_id": "camera_init",
+    "q": [
+      0.0008340473647296145,
+      -0.0006591319323434069,
+      0.0002662535353559305,
+      0.9999993995093978
+    ],
+    "rpy_deg": [
+      0.096,
+      -0.076,
+      0.03
+    ]
+  }
+}
+

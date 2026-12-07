@@ -1,0 +1,189 @@
+{
+  "run": null,
+  "samples": 283,
+  "window": [
+    15.438,
+    44.667
+  ],
+  "error_end_m": 218.561,
+  "error_max_m": 218.561,
+  "A1": {
+    "quaternion_fields": false,
+    "note": "poses.jsonl has x/y/z only; no /Odometry quaternion",
+    "kabsch_rpy_deg": [
+      123.627,
+      -9.298,
+      12.408
+    ],
+    "kabsch_samples": 60
+  },
+  "A2": {
+    "samples": 20,
+    "stamp_start": 15.438,
+    "stamp_end": 17.476,
+    "dz_horizontal_median": 0.2523,
+    "dz_horizontal_std": 0.032,
+    "dz_sign_changes": 1,
+    "first_exceed_015": {
+      "stamp": 16.671,
+      "err_m": 0.1546,
+      "dx": -0.0158,
+      "dy": 0.0059,
+      "dz": 0.1537
+    }
+  },
+  "A3": {
+    "pitch_deg_0.0": {
+      "end_m": 218.561,
+      "max_m": 218.561,
+      "samples_under_015": 11,
+      "samples": 283,
+      "under_015_all": false
+    },
+    "pitch_deg_15.0": {
+      "end_m": 218.556,
+      "max_m": 218.556,
+      "samples_under_015": 101,
+      "samples": 283,
+      "under_015_all": false
+    },
+    "pitch_deg_-15.0": {
+      "end_m": 218.595,
+      "max_m": 218.595,
+      "samples_under_015": 6,
+      "samples": 283,
+      "under_015_all": false
+    },
+    "pitch_deg_-9.3": {
+      "end_m": 218.579,
+      "max_m": 218.579,
+      "samples_under_015": 7,
+      "samples": 283,
+      "under_015_all": false
+    }
+  },
+  "A4": {
+    "raw_cloud_files": [],
+    "raw_frames_in_jsonl": 0,
+    "note": "not applicable: capture mode uses raw_frames.jsonl"
+  },
+  "A5": {
+    "m2_mapping_launch": {
+      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch",
+      "present": true,
+      "keys": [
+        "map_spawn",
+        "sim_extrinsic_zero",
+        "use_sim_time",
+        "world"
+      ]
+    },
+    "faster_lio_yaml": {
+      "path": "navigation/algorithms/mapping/lite3_slam/config/faster_lio_outdoor.yaml",
+      "present": true,
+      "keys": [
+        "time_sync_en",
+        "use_sim_time",
+        "world"
+      ]
+    },
+    "m2_gazebo_launch": {
+      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch",
+      "present": true,
+      "keys": [
+        "use_sim_time",
+        "world"
+      ]
+    },
+    "urdf": {
+      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro",
+      "present": true,
+      "keys": []
+    },
+    "world": {
+      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world",
+      "present": true,
+      "keys": [
+        "use_sim_time",
+        "world"
+      ]
+    }
+  },
+  "A1_capture": {
+    "source": "note/\u8fdb\u5ea6/00_\u4e13\u9898/00_v9.1_R5-01\u5b89\u88c5\u6001_2026-12-07/evidence_lio_capture/run1/odom_first.json",
+    "first": {
+      "stamp": 15.339,
+      "frame_id": "camera_init",
+      "q": [
+        0.0008340473647296145,
+        -0.0006591319323434069,
+        0.0002662535353559305,
+        0.9999993995093978
+      ],
+      "rpy_deg": [
+        0.096,
+        -0.076,
+        0.03
+      ]
+    },
+    "first_1s_samples": 9,
+    "first_1s_roll_range_deg": [
+      0.006,
+      0.307
+    ],
+    "first_1s_pitch_range_deg": [
+      -0.223,
+      -0.03
+    ],
+    "first_1s_yaw_range_deg": [
+      -0.302,
+      0.038
+    ],
+    "pitch_class": "camera_init_first_body",
+    "odometry_messages": 284
+  },
+  "A4_capture": {
+    "source": "note/\u8fdb\u5ea6/00_\u4e13\u9898/00_v9.1_R5-01\u5b89\u88c5\u6001_2026-12-07/evidence_lio_capture/run1/raw_frames.jsonl",
+    "frames": 284,
+    "valid_frames": 284,
+    "invalid_frames_by_reason": {},
+    "points": 1782894,
+    "fly_points": 0,
+    "ratio": 0.0,
+    "motion_points": 1492760,
+    "motion_fly_points": 0,
+    "motion_ratio": 0.0,
+    "by_phase": {
+      "out": {
+        "frames": 94,
+        "total": 614384,
+        "fly": 0,
+        "ratio": 0.0
+      },
+      "turn": {
+        "frames": 53,
+        "total": 332076,
+        "fly": 0,
+        "ratio": 0.0
+      },
+      "back": {
+        "frames": 84,
+        "total": 546300,
+        "fly": 0,
+        "ratio": 0.0
+      },
+      "post": {
+        "frames": 53,
+        "total": 290134,
+        "fly": 0,
+        "ratio": 0.0
+      }
+    },
+    "gt_age_s": {
+      "min": -0.203,
+      "max": -0.042
+    }
+  },
+  "missing": [],
+  "conclusion": "c_lio_internal_or_other"
+}
