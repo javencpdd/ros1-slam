@@ -44,7 +44,7 @@
 
 | 类型 | 位置 |
 | --- | --- |
-| 传统启动 | [`lite3_bringup/launch/`](ws/src/70_bringup/lite3_bringup/launch/) 的 `mode_sim_bt.launch`（3D 主链入口）、`mode_mapping.launch`、`mode_localize.launch`；2D 导航 launch 已随 R3-06F 退役 |
+| 传统启动 | [`lite3_bringup/launch/`](navigation/robots/lite3_bringup/launch/) 的 `mode_sim_bt.launch`（3D 主链入口）、`mode_mapping.launch`、`mode_localize.launch`；2D 导航 launch 已随 R3-06F 退役 |
 | 装配图和本机模板 | [`nav_platform/configs/lite3/`](navigation/platform/nav_platform/configs/lite3/) 的 `graph_3d_lite3_bt.yaml`、`graph_3d_lite3_far.yaml`、`local_native.yaml` |
 | 组件声明与仿真 app | [manifest 目录](navigation/platform/nav_platform/framework/fixtures/manifests/) · [app 目录](navigation/platform/nav_platform/framework/fixtures/apps/) |
 | 地图与本机覆盖 | [地图登记模板](data/maps/registry.template.json)。各机独立维护地图与 `*.local.app.yaml`。 |
