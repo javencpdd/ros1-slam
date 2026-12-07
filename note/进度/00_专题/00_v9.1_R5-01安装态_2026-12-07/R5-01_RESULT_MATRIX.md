@@ -7,10 +7,11 @@
   `4573151a`（仅 SCAN L1 文档）。
 - **安装代际**：`10644a56558e95810172590200be98b96b1d475de985c7f147eb6930fd812678`
   （identity `e7662526…`；由 83f2518e/b638d61a 正式重建，symlinks=0）。
-- 早期代表/M2 证据绑定 `23f4d62a…`（identity `cb0afd77…`）；两代差异仅 SCAN
-  `scan_advanced_param_base.xml` 资源，矩阵已在 10644a56 复跑。
-- 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final2/`、
-  `evidence_runtime{2,3b,3c}/`、`evidence_scan/`。
+- 早期代表/M2 证据绑定 `23f4d62a…`（identity `cb0afd77…`）；两代差异为 SCAN
+  `70_scan.launch` 默认值与其 `scan_advanced_param_base.xml` 资源，矩阵已在 10644a56 复跑。
+- 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final/`、
+  `evidence_matrix_final2/`、`evidence_gate_head/`、`evidence_runtime{2,3b,3c}/`、
+  `evidence_scan/`。
 
 ## 1. 12 计划安装态矩阵（`evidence_matrix_final2/`）
 
@@ -30,12 +31,13 @@
 | map_views | INVALID | 0 | 0 | 1 | 1 |
 | **合计** | — | **57** | **2** | **2** | **61** |
 
-- 全部 spec 为 `install_full`，prefix 指 10644a56 install；57 份套件 import 日志
+- 全部 spec 为 `install_full`，prefix 指 10644a56 install；59 份套件 import 日志
   `outside=[]`、`source_business=[]`（业务代码全落安装树）。
 - 对照源矩阵 **58/2/1**：唯一差异 `integration.build_entrypoints` 为源码 build 入口
   套件，安装场景 NOT_RUN；`map_views.views` 两侧同为 R3-03 NOT_RUN。
 - 登记红（`evidence_matrix_final2/local_planning.out`；明细见
-  `evidence_matrix_final/red_verbose.out`）：`local.execution_known_red` 27 tests、**3 ERROR**
+  `evidence_matrix_final/red_verbose.out`，后者为 15:10 代际记录，其 `pose_mux` 旧文案
+  以 final2 为准）：`local.execution_known_red` 27 tests、**3 ERROR**
   （E_LOCAL_SUPPORT；原 6 FAIL 未复现，成分漂移）；`local.pose_mux` **82 tests OK**
   但 known_red 恒记 FAIL；`map_views` 未跑，原因 R3-03。
 
@@ -77,8 +79,11 @@
 ## 5. 最终门禁
 
 - `dev.py gate`：11 件，非零 2 件 → **ISO(rc=1)** 在册已知态、**VCC(rc=6)** 在册基线；
-  其余 9 件 rc=0（`evidence_matrix_final/dev_gate.out`，2026-12-07 15:10，代际 23f4d62a，
-  早于 SCAN 资源提交 83f2518e；该提交只动 SCAN launch/资源，不入门禁面）。
+  其余 9 件 rc=0。
+  - 初跑：`evidence_matrix_final/dev_gate.out`，2026-12-07 15:10，代际 23f4d62a。
+  - HEAD 复跑（b638d61a 触及 `syn_face` 内脚本后）：`evidence_gate_head/dev_gate_head.out`，
+    2026-12-07 17:17，提交 0d61f617，读数同（PYST 69 件全过）；首跑 PYST rc=123 为
+    只读挂载下 `py_compile` 写缓存失败，非语法失败，处置见同目录 `README.md`。
 - `gate_chain`：同读数（`evidence_matrix_final/gate_chain.out`）。
 - `p4_judge`：历史根 rc=1（见 §3），安装态未跑。
 
