@@ -65,3 +65,7 @@
 
 - `ws/README.md`、`configs/lite3/README.md` 的 safety/note/paths/mux/registry 链接已修复，落点检查 0 悬空。
 - 第三方消息双份（livox `CustomMsg`/`CustomPoint` vs 仿真插件）登记“分离分发、内容对齐”；若改复用须另片并复验消息注册。
+
+## 4. S3 消息双份处置（2026-12-07）
+
+**不做 + 理由**：livox 驱动包与仿真插件包含同名 `CustomMsg/CustomPoint`，因 ROS1 消息定义须随包分发、跨包复用需改造第三方原件（OPN-05 不改），且两者 blob 内容对齐；保留双份、不做合并。若未来插件改为依赖驱动包，须另片并复验消息注册。
