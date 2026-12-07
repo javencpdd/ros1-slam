@@ -414,7 +414,6 @@ services:
               count: all
               capabilities: [gpu]
     volumes:
-      - ../ws/src:/opt/ros1-slam/ws/src
       - ../navigation:/opt/ros1-slam/navigation:ro
       - ../scripts:/opt/ros1-slam/scripts
       # P3 控制台源码（voxel_stream 等作业栈）兼容旧 /opt/ros1-slam/scripts/console 路径
