@@ -22,14 +22,16 @@
 - 链路从 install 启动：Gazebo 插件日志明确
   `load csv file name:<install>/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv`，
   `data size:800000`；BT/SCAN 节点 7/7。
-- BT 目标：`(-0.474, 3.598, 0)`（地图侧）；SCAN FSM 收到
-  `start=(-0.0918,-0.00295)` / `goal=(-0.463,3.49)`，而载具实际 spawn 为 `(5.2,2.45)`。
+- 本工况未传 spawn 参数，`m2_gazebo` 采用默认 `(0,0)`；BT 目标
+  `(-0.474, 3.598, 0)` 与 SCAN 首段 `start=(-0.0918,-0.00295)` /
+  `goal=(-0.463,3.49)` 同帧，目标/坐标系一致。
 - 结果：`probe.json` **FAIL**，`outcome=failed`、`path_points=120`、
   `reached_s=176.4`、`dist_end_m=3872.659`、`arrived=false`。
-- 判定：**既有 SCAN 坐标系/里程计原点缺口**（LIO camera_init 与 map 目标未对齐），
-  非本次安装资源缺陷；I-3 已登记同类正常工况失败。安装接线本身成立（资源在 install、
-  节点与插件加载成功、规划器有 120 点输出）。
-- 处置：分项登记为 SCAN 局部缺口；修复需在 SCAN 侧引入 LIO→map 变换（另裁）。
+- 判定：**既有 SCAN 执行/里程计发散缺口**——规划器后续重规划段
+  `start=(1.43,-2.64)`、`(2.63,-5.2)`、`(3.36,-8.09)` 持续漂移，与 I-3 登记的
+  正常工况 odom 发散同类；非本次安装资源缺陷。安装接线本身成立（资源在 install、
+  节点 7/7、插件从 install 加载、规划器有 120 点输出）。
+- 处置：分项登记为 SCAN 局部执行缺口，修复涉及里程计/规划链（另裁）。
 
 ## 3. 取消 / 定位失效 / 障碍
 
