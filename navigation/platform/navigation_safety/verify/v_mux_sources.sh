@@ -7,9 +7,9 @@
 # 性质：零 ROS 节点、零活体、零 ws 写、无 sudo；二态 rc（0 全过／5 有 FAIL），件内无有效性门可折（06 普查口径）。
 set -u
 ROOT=/home/ros1-slam
-Y=${MUX_Y:-$ROOT/ws/src/navigation/safety/config/cmd_vel_mux.yaml}   # MUX_Y 仅供阴性对照用临时表跑同一份判据（05 C4a），默认值是在册真件
-M=$ROOT/ws/src/navigation/safety/scripts/safe_cmd_vel_mux.py
-S=$ROOT/ws/src/navigation/safety
+Y=${MUX_Y:-$ROOT/navigation/platform/navigation_safety/config/cmd_vel_mux.yaml}   # MUX_Y 仅供阴性对照用临时表跑同一份判据（05 C4a），默认值是在册真件
+M=$ROOT/navigation/platform/navigation_safety/scripts/safe_cmd_vel_mux.py
+S=$ROOT/navigation/platform/navigation_safety
 L7=$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch
 cd "$ROOT" || exit 5
 NP=0; NF=0

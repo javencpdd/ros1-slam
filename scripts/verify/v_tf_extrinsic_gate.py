@@ -16,7 +16,7 @@ TF 边；只发恒等则等于"雷达装在 base_link 原点"，整条定位与�
 launch 或本机覆盖件。未知一律 fail-closed（rc=5）。
 
 用法：
-  v_tf_extrinsic_gate.py --entry ws/src/70_bringup/lite3_bringup/launch/mode_localize.launch
+  v_tf_extrinsic_gate.py --entry navigation/robots/lite3_bringup/launch/mode_localize.launch
   v_tf_extrinsic_gate.py --entry ... --attestation data/calib/rslidar_extrinsic.json --json
 rc：0 通过／5 不通过／9 前置缺失
 """
@@ -227,7 +227,7 @@ def main():
     repo = os.path.abspath(a.repo)
     roots = package_roots(repo)
     entries = a.entry or [
-        os.path.join(repo, 'ws/src/70_bringup/lite3_bringup/launch/mode_localize.launch'),
+        os.path.join(repo, 'navigation/robots/lite3_bringup/launch/mode_localize.launch'),
     ]
     missing = [e for e in entries if not os.path.isfile(e)]
     if missing or not roots:

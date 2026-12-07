@@ -60,7 +60,7 @@ docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ros
 | 2D导航 | `map` | `/map`、实际MBF costmap话题和TF；旧 `x2_g6` 探针命名空间不能套用所有栈 |
 | v8 3D导航 | `map` | 当前graph的 `/v8/3d/...` markers/path等，先确认桥连接的是11537域 |
 
-LIO快照生产者真身是 [lite3_bringup/scripts/map_snapshot_pub.py](../../ws/src/70_bringup/lite3_bringup/scripts/map_snapshot_pub.py)，不是已不存在的 `scripts/map_snapshot_pub.py`；伴侣launch见 [mapping_viz.launch](../../ws/src/70_bringup/lite3_bringup/launch/mapping_viz.launch)。真机包装脚本 `m_viz.sh` 不应直接套到Gazebo GT记录器链。
+LIO快照生产者真身是 [lite3_bringup/scripts/map_snapshot_pub.py](../../navigation/robots/lite3_bringup/scripts/map_snapshot_pub.py)，不是已不存在的 `scripts/map_snapshot_pub.py`；伴侣launch见 [mapping_viz.launch](../../navigation/robots/lite3_bringup/launch/mapping_viz.launch)。真机包装脚本 `m_viz.sh` 不应直接套到Gazebo GT记录器链。
 
 ## 布局
 

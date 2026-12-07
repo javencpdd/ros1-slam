@@ -1,6 +1,6 @@
 # navigation/safety —— v9.1 安全核心（R2-02）
 
-目标树位置：`ws/src/navigation/safety`，对应 [05 安全与运行监督架构](../../../../note/计划书v9.1/05_安全与运行监督架构.md) §7 的
+目标树位置：`navigation/platform/navigation_safety`，对应 [05 安全与运行监督架构](../../../../note/计划书v9.1/05_安全与运行监督架构.md) §7 的
 `safety/{authorization,arbiter,limits,guards,stop,supervisor}`。
 
 ## 结构
@@ -27,7 +27,7 @@
 ## 独立验证
 
 ```bash
-cd ws/src/navigation/safety && PYTHONPATH=.:../../../../navigation/interfaces python3 -m unittest discover -s tests -p 'test_*.py'
+cd navigation/platform/navigation_safety && PYTHONPATH=.:../../../../navigation/interfaces python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
 或走统一入口：`python3 scripts/dev/dev.py verify safety`（切片 F 起纳入 catalog）。

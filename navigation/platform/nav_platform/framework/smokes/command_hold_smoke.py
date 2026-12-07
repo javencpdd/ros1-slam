@@ -26,7 +26,7 @@ os.environ.update(ROS_MASTER_URI='http://127.0.0.1:%d' % PORT,
                   ROS_LOG_DIR='/tmp/r1020_logs', PYTHONDONTWRITEBYTECODE='1')
 Path('/tmp/r1020_ros').mkdir(exist_ok=True)
 Path('/tmp/r1020_logs').mkdir(exist_ok=True)
-LAUNCH = '/repo/ws/src/navigation/safety/launch/60_safety.launch'
+LAUNCH = '/repo/navigation/platform/navigation_safety/launch/60_safety.launch'
 
 
 def start(argv, log):

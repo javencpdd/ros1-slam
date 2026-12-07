@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# /home/ros1-slam/ws/src/navigation/safety/scripts/health_monitor.py
+# /home/ros1-slam/navigation/platform/navigation_safety/scripts/health_monitor.py
 # SUP 一期最小监控骨架（C13，N5）。红线：本脚本绝不发布任何 cmd_vel 类话题（唯一输出 = hold）。
 # P7 修正批（D-P7-1，04 台账）：启动宽限参数化 startup_grace_s（详见 __init__ 内注释）。
 # L1 修复（G6-③，04 台账 D-L1-1）：hold 自动复位语义——FATAL 后该模块心跳恢复且连续

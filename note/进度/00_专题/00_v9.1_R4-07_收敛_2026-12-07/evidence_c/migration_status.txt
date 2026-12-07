@@ -1,0 +1,75 @@
+ M docker/foxglove/README.md
+ M navigation/algorithms/perception/lite3_perception/README.md
+ M navigation/platform/nav_platform/configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template
+ M navigation/platform/nav_platform/framework/smokes/command_hold_smoke.py
+ M navigation/platform/nav_platform/registry/data/manifests/manifest_safety_arbiter_lite3.json
+ M navigation/platform/nav_platform/registry/data/provenance_core.json
+R  ws/src/navigation/safety/CMakeLists.txt -> navigation/platform/navigation_safety/CMakeLists.txt
+RM ws/src/navigation/safety/README.md -> navigation/platform/navigation_safety/README.md
+R  ws/src/navigation/safety/README_MUX.md -> navigation/platform/navigation_safety/README_MUX.md
+R  ws/src/navigation/safety/README_SUPERVISOR.md -> navigation/platform/navigation_safety/README_SUPERVISOR.md
+R  ws/src/navigation/safety/config/cmd_vel_mux.yaml -> navigation/platform/navigation_safety/config/cmd_vel_mux.yaml
+R  ws/src/navigation/safety/config/cmd_vel_mux_demo.yaml -> navigation/platform/navigation_safety/config/cmd_vel_mux_demo.yaml
+RM ws/src/navigation/safety/config/health_watch.yaml -> navigation/platform/navigation_safety/config/health_watch.yaml
+R  ws/src/navigation/safety/launch/60_safety.launch -> navigation/platform/navigation_safety/launch/60_safety.launch
+R  ws/src/navigation/safety/launch/90_supervisor.launch -> navigation/platform/navigation_safety/launch/90_supervisor.launch
+R  ws/src/navigation/safety/launch/console_demo_mux.launch -> navigation/platform/navigation_safety/launch/console_demo_mux.launch
+R  ws/src/navigation/safety/launch/safety_core_sim.launch -> navigation/platform/navigation_safety/launch/safety_core_sim.launch
+R  ws/src/navigation/safety/package.xml -> navigation/platform/navigation_safety/package.xml
+R  ws/src/navigation/safety/pyproject.toml -> navigation/platform/navigation_safety/pyproject.toml
+RM ws/src/navigation/safety/safety_core/__init__.py -> navigation/platform/navigation_safety/safety_core/__init__.py
+R  ws/src/navigation/safety/safety_core/arbiter.py -> navigation/platform/navigation_safety/safety_core/arbiter.py
+R  ws/src/navigation/safety/safety_core/authorization.py -> navigation/platform/navigation_safety/safety_core/authorization.py
+R  ws/src/navigation/safety/safety_core/contracts.py -> navigation/platform/navigation_safety/safety_core/contracts.py
+R  ws/src/navigation/safety/safety_core/guards.py -> navigation/platform/navigation_safety/safety_core/guards.py
+R  ws/src/navigation/safety/safety_core/limits.py -> navigation/platform/navigation_safety/safety_core/limits.py
+R  ws/src/navigation/safety/safety_core/stop.py -> navigation/platform/navigation_safety/safety_core/stop.py
+R  ws/src/navigation/safety/safety_core/watchdog.py -> navigation/platform/navigation_safety/safety_core/watchdog.py
+RM ws/src/navigation/safety/scripts/health_monitor.py -> navigation/platform/navigation_safety/scripts/health_monitor.py
+R  ws/src/navigation/safety/scripts/safe_cmd_vel_mux.py -> navigation/platform/navigation_safety/scripts/safe_cmd_vel_mux.py
+R  ws/src/navigation/safety/scripts/safety_core_node.py -> navigation/platform/navigation_safety/scripts/safety_core_node.py
+R  ws/src/navigation/safety/scripts/velocity_limit.py -> navigation/platform/navigation_safety/scripts/velocity_limit.py
+R  ws/src/navigation/safety/setup.py -> navigation/platform/navigation_safety/setup.py
+R  ws/src/navigation/safety/tests/__init__.py -> navigation/platform/navigation_safety/tests/__init__.py
+R  ws/src/navigation/safety/tests/test_arbiter.py -> navigation/platform/navigation_safety/tests/test_arbiter.py
+R  ws/src/navigation/safety/tests/test_authorization.py -> navigation/platform/navigation_safety/tests/test_authorization.py
+R  ws/src/navigation/safety/tests/test_bypass_audit.py -> navigation/platform/navigation_safety/tests/test_bypass_audit.py
+R  ws/src/navigation/safety/tests/test_contracts.py -> navigation/platform/navigation_safety/tests/test_contracts.py
+R  ws/src/navigation/safety/tests/test_guards.py -> navigation/platform/navigation_safety/tests/test_guards.py
+R  ws/src/navigation/safety/tests/test_limits.py -> navigation/platform/navigation_safety/tests/test_limits.py
+R  ws/src/navigation/safety/tests/test_localization_revoke.py -> navigation/platform/navigation_safety/tests/test_localization_revoke.py
+R  ws/src/navigation/safety/tests/test_stop.py -> navigation/platform/navigation_safety/tests/test_stop.py
+R  ws/src/navigation/safety/tests/test_velocity_limit.py -> navigation/platform/navigation_safety/tests/test_velocity_limit.py
+R  ws/src/navigation/safety/tests/test_watchdog.py -> navigation/platform/navigation_safety/tests/test_watchdog.py
+R  ws/src/navigation/safety/tools/bypass_audit.py -> navigation/platform/navigation_safety/tools/bypass_audit.py
+RM ws/src/navigation/safety/tools/run_safety_chain_scenarios.sh -> navigation/platform/navigation_safety/tools/run_safety_chain_scenarios.sh
+R  ws/src/navigation/safety/tools/safety_chain_probe.py -> navigation/platform/navigation_safety/tools/safety_chain_probe.py
+R  ws/src/navigation/safety/tools/targeted_api_repro.py -> navigation/platform/navigation_safety/tools/targeted_api_repro.py
+RM ws/src/navigation/safety/verify/v_mux_sources.sh -> navigation/platform/navigation_safety/verify/v_mux_sources.sh
+R  ws/src/70_bringup/lite3_bringup/CMakeLists.txt -> navigation/robots/lite3_bringup/CMakeLists.txt
+R  ws/src/70_bringup/lite3_bringup/README.md -> navigation/robots/lite3_bringup/README.md
+R  ws/src/70_bringup/lite3_bringup/config/elevation_costmap.yaml -> navigation/robots/lite3_bringup/config/elevation_costmap.yaml
+R  ws/src/70_bringup/lite3_bringup/config/faster_lio_sim_c16.yaml -> navigation/robots/lite3_bringup/config/faster_lio_sim_c16.yaml
+R  ws/src/70_bringup/lite3_bringup/launch/m2_mapping_sim.launch -> navigation/robots/lite3_bringup/launch/m2_mapping_sim.launch
+RM ws/src/70_bringup/lite3_bringup/launch/mapping_viz.launch -> navigation/robots/lite3_bringup/launch/mapping_viz.launch
+R  ws/src/70_bringup/lite3_bringup/launch/mode_localize.launch -> navigation/robots/lite3_bringup/launch/mode_localize.launch
+R  ws/src/70_bringup/lite3_bringup/launch/mode_mapping.launch -> navigation/robots/lite3_bringup/launch/mode_mapping.launch
+R  ws/src/70_bringup/lite3_bringup/launch/mode_sim_bt.launch -> navigation/robots/lite3_bringup/launch/mode_sim_bt.launch
+R  ws/src/70_bringup/lite3_bringup/launch/mode_sim_hdl.launch -> navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch
+R  ws/src/70_bringup/lite3_bringup/launch/scan_bt_nav.launch -> navigation/robots/lite3_bringup/launch/scan_bt_nav.launch
+R  ws/src/70_bringup/lite3_bringup/launch/scan_nav_real.launch -> navigation/robots/lite3_bringup/launch/scan_nav_real.launch
+R  ws/src/70_bringup/lite3_bringup/launch/scan_nav_sim.launch -> navigation/robots/lite3_bringup/launch/scan_nav_sim.launch
+R  ws/src/70_bringup/lite3_bringup/launch/sim_nav_slope.launch -> navigation/robots/lite3_bringup/launch/sim_nav_slope.launch
+R  ws/src/70_bringup/lite3_bringup/package.xml -> navigation/robots/lite3_bringup/package.xml
+R  ws/src/70_bringup/lite3_bringup/scripts/map_snapshot_pub.py -> navigation/robots/lite3_bringup/scripts/map_snapshot_pub.py
+R  ws/src/70_bringup/lite3_bringup/scripts/sim_pose_tf.py -> navigation/robots/lite3_bringup/scripts/sim_pose_tf.py
+R  ws/src/70_bringup/lite3_bringup/urdf/Lite3_prim.urdf -> navigation/robots/lite3_bringup/urdf/Lite3_prim.urdf
+ M navigation/verification/verification/catalog.py
+ M scripts/verify/m2_loop_runner.sh
+ M scripts/verify/pyst_face.txt
+ M scripts/verify/syn_face.txt
+ M scripts/verify/test_real_preflight_blocking.py
+ M scripts/verify/v3_isolation.sh
+ M scripts/verify/v_tf_extrinsic_gate.py
+ D ws/src/navigation/README.md
+?? note/进度/00_专题/00_v9.1_R4-07_收敛_2026-12-07/evidence_c/

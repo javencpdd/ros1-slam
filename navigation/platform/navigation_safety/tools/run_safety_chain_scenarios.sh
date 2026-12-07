@@ -36,7 +36,7 @@ case "$SCENARIO" in
         ;;
 esac
 
-python3 "$REPO/ws/src/navigation/safety/scripts/safety_core_node.py" \
+python3 "$REPO/navigation/platform/navigation_safety/scripts/safety_core_node.py" \
     __name:=safety_core \
     "_enable:=${ENABLE}" \
     "_require_health:=${REQUIRE_HEALTH}" \
@@ -45,7 +45,7 @@ python3 "$REPO/ws/src/navigation/safety/scripts/safety_core_node.py" \
 NODE_PID=$!
 sleep 1.2
 
-python3 "$REPO/ws/src/navigation/safety/tools/safety_chain_probe.py" "$SCENARIO" \
+python3 "$REPO/navigation/platform/navigation_safety/tools/safety_chain_probe.py" "$SCENARIO" \
     >"$LOG_DIR/probe_${SCENARIO}.json"
 RC=$?
 cat "$LOG_DIR/probe_${SCENARIO}.json"

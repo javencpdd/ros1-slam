@@ -10,7 +10,7 @@ if [ "${1:-}" = "--selftest" ]; then
   SELF=$(readlink -f "${BASH_SOURCE[0]}")
   W=$(mktemp -d /tmp/iso_selftest.XXXXXX)
   mkdir -p "$W/ws/src/95_simulation/lite3_gazebo_sim/launch" "$W/ws/src/95_simulation/lite3_nav/launch" \
-           "$W/ws/src/70_bringup/lite3_bringup/launch" "$W/ws/src/40_navigation" \
+           "$W/navigation/robots/lite3_bringup/launch" "$W/ws/src/40_navigation" \
            "$W/pkgs/iso10_fake" "$W/ws/devel/lib" "$W/ws/src/iso10_pkg"
   echo clean > "$W/ws/src/95_simulation/lite3_gazebo_sim/launch/ok.launch"
   : > "$W/pkgs/iso10_fake/__init__.py"
@@ -57,9 +57,9 @@ if [ "${1:-}" = "--selftest" ]; then
   printf '<launch><include file="$(find lite3_nav)" /></launch>\n' > "$W/ws/src/95_simulation/lite3_gazebo_sim/launch/i.launch"
   expect T2 拦 "平级 lite3_* 互 include ⇒ [5] 必须红" "$(runit)"
   rm -f "$W/ws/src/95_simulation/lite3_gazebo_sim/launch/i.launch"
-  printf '<launch><include file="$(find lite3_nav)" /></launch>\n' > "$W/ws/src/70_bringup/lite3_bringup/launch/t.launch"
+  printf '<launch><include file="$(find lite3_nav)" /></launch>\n' > "$W/navigation/robots/lite3_bringup/launch/t.launch"
   expect T2b 放 "TOP 编排层（lite3_bringup）include 必须仍被豁免（P7 裁决在位；误删豁免即红）" "$(runit)"
-  rm -f "$W/ws/src/70_bringup/lite3_bringup/launch/t.launch"
+  rm -f "$W/navigation/robots/lite3_bringup/launch/t.launch"
   echo 'int main(){return 0;}' > "$W/ws/src/40_navigation/alg.cpp"
   expect T3 拦 "40_navigation 壳包混进 .cpp ⇒ [9] 必须红" "$(runit)"
   rm -f "$W/ws/src/40_navigation/alg.cpp"

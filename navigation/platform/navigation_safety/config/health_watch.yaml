@@ -1,5 +1,5 @@
 # health_watch.yaml —— SUP 一期 watch 清单（v4 新增 C13，N5）
-# 位置：/home/ros1-slam/ws/src/navigation/safety/config/health_watch.yaml
+# 位置：/home/ros1-slam/navigation/platform/navigation_safety/config/health_watch.yaml
 # 红线：SUP 绝不写 /cmd_vel（唯一写者 = M6 safe_cmd_vel_mux，§2.6-a / 自检 [6]）
 # L1 修复（G6-③，04 台账 D-L1-2）：defaults 新增恢复语义参数（均可被 mode 覆盖）——
 #   auto_recover:  FATAL 后是否允许 hold 自动复位。true = 该模块心跳恢复且连续 recover_beats

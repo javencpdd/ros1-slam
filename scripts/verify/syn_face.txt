@@ -80,7 +80,7 @@ navigation/algorithms/planning/local/spatial/scan/verify/v_tf_edge_conflict.sh
 navigation/algorithms/planning/local/spatial/scan/verify/witness_units.sh
 # 2026-11-22 清理失效条目：上面三条 `lite3_task/verify/*.sh` 随 lite3_task 于 2026-11-21 归档
 #   （见 archive/README.md），本面未同步清理 ⇒ SYN 长期报「不存在」而红。本行起该三条已剔除，面条目 94→91。
-ws/src/navigation/safety/verify/v_mux_sources.sh
+navigation/platform/navigation_safety/verify/v_mux_sources.sh
 subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m1_smoke.sh
 subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_batch_runner.sh
 subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_exitclean_lib.sh

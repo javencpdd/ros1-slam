@@ -164,8 +164,8 @@ start_runner() { # case_dir
 
 start_mapping() { # case_dir
   local case="$1" i
-  roslaunch "$REPO/ws/src/70_bringup/lite3_bringup/launch/m2_mapping_sim.launch" \
-    lio_config:="$REPO/ws/src/70_bringup/lite3_bringup/config/faster_lio_sim_c16.yaml" \
+  roslaunch "$REPO/navigation/robots/lite3_bringup/launch/m2_mapping_sim.launch" \
+    lio_config:="$REPO/navigation/robots/lite3_bringup/config/faster_lio_sim_c16.yaml" \
     spawn_x:=$START_X spawn_y:=$START_Y > "$case/map.log" 2>&1 &
   for i in $(seq 1 90); do
     if rostopic list 2>/dev/null | grep -qx /Odometry && timeout 5 rostopic echo -n1 /Odometry >/dev/null 2>&1; then

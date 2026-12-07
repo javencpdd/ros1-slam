@@ -47,29 +47,29 @@ extrinsics_tf:
     unit: rad
   map_to_odom_frame:
     sim_value: null
-    sim_value_source: ws/src/70_bringup/lite3_bringup/scripts/sim_pose_tf.py
+    sim_value_source: navigation/robots/lite3_bringup/scripts/sim_pose_tf.py
     real_value: null
     unit: frame
 
 speed_limits:
   max_linear_mps:
     sim_value: null
-    sim_value_source: ws/src/navigation/safety/config/cmd_vel_mux.yaml
+    sim_value_source: navigation/platform/navigation_safety/config/cmd_vel_mux.yaml
     real_value: null
     unit: m/s
   max_angular_rps:
     sim_value: null
-    sim_value_source: ws/src/navigation/safety/config/cmd_vel_mux.yaml
+    sim_value_source: navigation/platform/navigation_safety/config/cmd_vel_mux.yaml
     real_value: null
     unit: rad/s
   blind_cap_mps:
     sim_value: null
-    sim_value_source: ws/src/navigation/safety/config/cmd_vel_mux.yaml
+    sim_value_source: navigation/platform/navigation_safety/config/cmd_vel_mux.yaml
     real_value: null
     unit: m/s
   gait_min_speed:
     sim_value: null
-    sim_value_source: ws/src/70_bringup/lite3_bringup/launch/mode_navigation.launch
+    sim_value_source: navigation/robots/lite3_bringup/launch/mode_navigation.launch
     real_value: null
     unit: m/s
 
@@ -123,7 +123,7 @@ map_version:
     unit: path
   map_yaml_origin:
     sim_value: null
-    sim_value_source: ws/src/70_bringup/lite3_bringup/launch/mode_localize.launch
+    sim_value_source: navigation/robots/lite3_bringup/launch/mode_localize.launch
     real_value: null
     unit: m
   map_yaml_resolution:

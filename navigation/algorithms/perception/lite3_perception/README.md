@@ -10,7 +10,7 @@
 这是现实现语义，不据此代签旧三态判据或 formal。
 
 参数读取私有 `~elevation/...`，规范参数文件在
-`../../../../ws/src/70_bringup/lite3_bringup/config/elevation_costmap.yaml`。
+`../../../../navigation/robots/lite3_bringup/config/elevation_costmap.yaml`。
 其中 slope 25°、step 0.15 m、roughness 0.05 m 均为未标定施工值，不能作为真机通行能力上限。
 
 `python3 scripts/w3_elevation_node.py --selftest` 是不连 ROS 的自测入口；
