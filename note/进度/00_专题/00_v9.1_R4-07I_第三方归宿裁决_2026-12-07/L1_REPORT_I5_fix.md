@@ -1,7 +1,7 @@
 # L1 增量复审 · R4-07I-5 · fe3a09b2
 
 - 前序报告：`L1_REPORT_I5.md`（针对 40afbdd2/e30b031c，FAIL：`docker/docker-compose.yml:417` sim-viz 仍挂载 `../ws/src`）。
-- 被审增量：`fe3a09b2`（fix(R4-07I-5): 删除 sim-viz 的 ws/src 挂载并同步 docker README）。
+- 被审增量：`fe3a09b25a6ea164be8e060109541f34481e3e6a`（fix(R4-07I-5): 删除 sim-viz 的 ws/src 挂载并同步 docker README）。
 - 审验方式：独立 L1 子代理、只读复核，2026-12-07；主代理未参与判断。
 - 结论：**PASS（原唯一阻断已消除）**
 
