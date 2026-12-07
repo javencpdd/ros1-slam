@@ -514,6 +514,19 @@ class MaterializeSymlinkTests(unittest.TestCase):
         self.assertEqual(tw.materialize_external_symlinks(self.prefix), [])
         self.assertTrue((self.prefix / "share" / "alias").is_symlink())
 
+    def test_broken_link_resolved_through_source_view(self):
+        source_view = self.root / "view"
+        real = source_view / "pkg" / "tables"
+        real.mkdir(parents=True)
+        (real / "a.csv").write_text("a\n")
+        (self.prefix / "share" / "pkg").mkdir()
+        (self.prefix / "share" / "pkg" / "tables").symlink_to(
+            "../../../../../../data/third_party_profiles")
+        moved = tw.materialize_external_symlinks(self.prefix, source_view)
+        self.assertEqual(moved, ["share/pkg/tables"])
+        self.assertFalse((self.prefix / "share" / "pkg" / "tables").is_symlink())
+        self.assertEqual((self.prefix / "share" / "pkg" / "tables" / "a.csv").read_text(), "a\n")
+
     def test_broken_external_link_is_fatal(self):
         (self.prefix / "share" / "gone").symlink_to(self.outside / "missing.csv")
         with self.assertRaises(tw.PlanError):

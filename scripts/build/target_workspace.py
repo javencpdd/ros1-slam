@@ -551,15 +551,18 @@ def stage_missing_install_libs(paths, runner):
     manifest.write_text("".join(f"{digest(path)}  ./{path.relative_to(install)}\n" for path in staged))
 
 
-def materialize_external_symlinks(prefix):
+def materialize_external_symlinks(prefix, source_view=None):
     """Replace install symlinks that point outside the prefix with real copies.
 
     CMake preserves symlinks from the generated source view, so directory
     installs of linked resources would otherwise leave dangling links in the
-    install tree. Internal links are kept; broken external links are fatal.
+    install tree. A link target that does not resolve from the install location
+    is re-resolved through the matching source-view entry when available.
+    Internal links are kept; unresolvable external links are fatal.
     """
     prefix = Path(prefix)
     resolved_prefix = prefix.resolve()
+    source_view = Path(source_view).resolve() if source_view else None
     external, broken = [], []
     for dirpath, dirnames, filenames in os.walk(str(prefix), followlinks=False):
         for name in [*dirnames, *filenames]:
@@ -569,6 +572,12 @@ def materialize_external_symlinks(prefix):
             target = Path(os.path.realpath(path))
             if within(target, resolved_prefix):
                 continue
+            if not target.exists() and source_view is not None:
+                relative = path.relative_to(prefix)
+                if len(relative.parts) >= 3 and relative.parts[0] == "share":
+                    candidate = source_view.joinpath(*relative.parts[1:])
+                    if candidate.exists():
+                        target = candidate.resolve()
             if not target.exists():
                 broken.append(str(path.relative_to(prefix)))
                 continue
@@ -704,7 +713,7 @@ def _build(result, jobs, runner, clean, install):
         if result["target"] == "x86_sim":
             stage_missing_install_libs(paths, runner)
         install_public_packages(result, paths, runner)
-        materialize_external_symlinks(paths["install"])
+        materialize_external_symlinks(paths["install"], paths["source_view"])
         if "generation" in result:
             setup = paths["install"] / "setup.bash"
             if not setup.is_file():
