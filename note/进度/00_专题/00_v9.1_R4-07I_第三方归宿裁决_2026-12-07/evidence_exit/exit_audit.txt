@@ -1,0 +1,179 @@
+== R4-07I exit audit · 2026-12-07T19:29:01+08:00 · HEAD=37d956d3 ==
+== 1. ws entry ==
+WS_SRC_ABSENT
+package.xml under ws: 0
+== 2. main-tree manifest uniqueness ==
+manifests=46 unique_names=45
+DUP livox_ros_driver2 ['navigation/vendored/00_drivers/livox_ros_driver2/package.xml', 'navigation/vendored/00_drivers/livox_ros_driver2/package_ROS1.xml']
+original=26 missing=['deeprobotics_local_height_map']
+== 3. data plane ==
+33903403 data/third_party_profiles/avia.csv
+33902843 data/third_party_profiles/horizon.csv
+25399988 data/third_party_profiles/mid360-real-centr.csv
+12866992 data/third_party_profiles/mid40.csv
+12866693 data/third_party_profiles/mid70.csv
+33901106 data/third_party_profiles/tele.csv
+TOTAL_BYTES=152841025
+aa486c66092af45eab59fccb1119421470ba01981434b75d04367dd374576553  data/third_party_profiles/mid360-real-centr.csv
+a54b84b564e041d412a429abc8825a9fc8b01c866a361ff3802b2e0d350d9e91  data/maps/hdl_localization_map.pcd
+== 4. build generations ==
+== 5. launch xml ==
+[launch-xml] 检查 93 份，失败 0 份
+rc=0
+== 6. legacy literal ws/src refs (non-sim, non-note, non-archive) ==
+docker/docker-compose.yml
+docker/Dockerfile
+docker/entrypoint.sh
+docker/README.md
+docker/restart_slam_clean.sh
+docker/runtime_env.sh
+docker/sim.sh
+docker/test_build_entrypoints.py
+navigation/algorithms/localization/lite3_localization/verify/v_fd_h_name_contract.sh
+navigation/algorithms/localization/ndt_odom_monitor/README.md
+navigation/algorithms/localization/tests/test_extrinsics_repo.py
+navigation/algorithms/mapping/pcd2grid/PROVENANCE.md
+navigation/algorithms/perception/semantic/README.md
+navigation/algorithms/planning/local/spatial/local_native/tests/test_contact_egress.py
+navigation/algorithms/planning/local/spatial/local_native/tests/test_execution.py
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p3_triple.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_body_frame_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_boxface_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_cloud_map_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_geom_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_inject_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_layer_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_prepost_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4_selfmask_probe.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p4.sh
+navigation/algorithms/planning/local/spatial/scan/verify/v_tf_edge_conflict.sh
+navigation/interfaces/README.md
+navigation/platform/lite3_task_tools/README.md
+navigation/platform/navigation_safety/verify/v_mux_sources.sh
+navigation/platform/nav_platform/adapters/tests/a6_native_recovery_live_smoke.py
+navigation/platform/nav_platform/adapters/tests/a6_ndt_recovery_live_smoke.py
+navigation/platform/nav_platform/adapters/tests/a6_recovery_live_smoke.py
+navigation/platform/nav_platform/configs/lite3/check_gait_contract_template.py
+navigation/platform/nav_platform/configs/lite3/GAIT_PARAM_CONTRACT.md
+navigation/platform/nav_platform/configs/lite3/MIGRATION_READINESS.md
+navigation/platform/nav_platform/configs/lite3/SENSOR_ODOMETRY_INVENTORY.md
+navigation/platform/nav_platform/configs/lite3/SIM_TO_REAL_PARAM_SHEET.yaml.template
+navigation/platform/nav_platform/configs/lite3/VENDOR_NAV_EVT_READINESS.md
+navigation/platform/nav_platform/contracts/fixtures/neg_manifest_v11_source_missing.json
+navigation/platform/nav_platform/framework/fixtures/apps/m2_far_est_r401c.yaml
+navigation/platform/nav_platform/framework/fixtures/apps/nist_sensor_3d_lio.yaml
+navigation/platform/nav_platform/framework/fixtures/apps/nist_sensor_3d_safety.yaml
+navigation/platform/nav_platform/framework/fixtures/apps/nist_sensor_3d.yaml
+navigation/platform/nav_platform/framework/README.md
+navigation/platform/nav_platform/framework/smokes/m2_no_motion_smoke.py
+navigation/platform/nav_platform/framework/tests/test_asset_paths.py
+navigation/platform/nav_platform/framework/tests/test_framework.py
+navigation/platform/nav_platform/framework/tests/test_paths.py
+navigation/platform/nav_platform/framework/tests/test_sim_backends.py
+navigation/platform/nav_platform/README.md
+navigation/platform/nav_platform/registry/data/manifests/manifest_simulator_lite3_gazebo.json
+navigation/platform/nav_platform/registry/data/provenance_core.json
+navigation/platform/nav_platform/regression/a5_gazebo3d_runtime.py
+navigation/platform/nav_platform/regression/a5_v8x1_runtime.py
+navigation/platform/nav_platform/regression/a5_v8x1_stop_smoke.py
+navigation/platform/nav_platform/regression/boundary_chain_runtime.py
+navigation/platform/nav_platform/regression/gazebo3d_live_map.py
+navigation/platform/nav_platform/regression/hdl_global_consensus_smoke.py
+navigation/platform/nav_platform/regression/hdl_global_live_smoke.py
+navigation/platform/nav_platform/regression/hdl_native_relocalize_smoke.py
+navigation/platform/nav_platform/regression/test_a5_v8x1_bridge.py
+navigation/platform/nav_platform/regression/test_boundary_endpoint.py
+navigation/platform/nav_platform/src/nav_platform/assembly/paths.py
+navigation/platform/nav_platform/src/nav_platform/assembly/render.py
+navigation/platform/nav_platform/src/nav_platform/resources.py
+navigation/platform/nav_platform/src/nav_platform/runtime/runtime.py
+navigation/platform/nav_platform/verify/test_decoupling.py
+navigation/robots/drivers/lite3_drivers/PROVENANCE.md
+navigation/robots/drivers/lite3_drivers/README.md
+navigation/robots/drivers/lite3_drivers/scripts/sim_adapter.py
+navigation/vendored/00_drivers/livox_ros_driver2/PROVENANCE.md
+navigation/vendored/00_drivers/lslidar_driver/PROVENANCE.md
+navigation/vendored/00_drivers/lslidar_msgs/PROVENANCE.md
+navigation/vendored/00_drivers/message_transformer/PROVENANCE.md
+navigation/vendored/00_drivers/README.md
+navigation/vendored/10_slam/faster_lio/docker/docker-compose.yml
+navigation/vendored/10_slam/faster_lio/docker/Dockerfile
+navigation/vendored/10_slam/faster_lio/docker/ros_entrypoint.sh
+navigation/vendored/10_slam/faster_lio/PROVENANCE.md
+navigation/vendored/10_slam/faster_lio/README.MD
+navigation/vendored/10_slam/faster_lio/result/rpe_odom.py
+navigation/vendored/10_slam/README.md
+navigation/vendored/20_localization/fast_gicp/docker/kinetic/Dockerfile
+navigation/vendored/20_localization/fast_gicp/docker/melodic/Dockerfile
+navigation/vendored/20_localization/fast_gicp/docker/melodic_llvm/Dockerfile
+navigation/vendored/20_localization/fast_gicp/docker/noetic/Dockerfile
+navigation/vendored/20_localization/fast_gicp/docker/noetic_llvm/Dockerfile
+navigation/vendored/20_localization/fast_gicp/PROVENANCE.md
+navigation/vendored/20_localization/fast_gicp/README.md
+navigation/vendored/20_localization/hdl_global_localization/docker/melodic/Dockerfile
+navigation/vendored/20_localization/hdl_global_localization/docker/melodic_llvm/Dockerfile
+navigation/vendored/20_localization/hdl_global_localization/docker/noetic/Dockerfile
+navigation/vendored/20_localization/hdl_global_localization/docker/noetic_llvm/Dockerfile
+navigation/vendored/20_localization/hdl_global_localization/PROVENANCE.md
+navigation/vendored/20_localization/hdl_global_localization/src/bbs_test.cpp
+navigation/vendored/20_localization/hdl_localization/docker/melodic/Dockerfile
+navigation/vendored/20_localization/hdl_localization/docker/melodic_llvm/Dockerfile
+navigation/vendored/20_localization/hdl_localization/docker/noetic/Dockerfile
+navigation/vendored/20_localization/hdl_localization/docker/noetic_llvm/Dockerfile
+navigation/vendored/20_localization/hdl_localization/PROVENANCE.md
+navigation/vendored/20_localization/hdl_localization/README.md
+navigation/vendored/20_localization/ndt_omp/docker/foxy/Dockerfile
+navigation/vendored/20_localization/ndt_omp/docker/foxy_llvm/Dockerfile
+navigation/vendored/20_localization/ndt_omp/docker/galactic/Dockerfile
+navigation/vendored/20_localization/ndt_omp/docker/galactic_llvm/Dockerfile
+navigation/vendored/20_localization/ndt_omp/docker/melodic/Dockerfile
+navigation/vendored/20_localization/ndt_omp/docker/melodic_llvm/Dockerfile
+navigation/vendored/20_localization/ndt_omp/docker/noetic/Dockerfile
+navigation/vendored/20_localization/ndt_omp/docker/noetic_llvm/Dockerfile
+navigation/vendored/20_localization/ndt_omp/PROVENANCE.md
+navigation/vendored/20_localization/README.md
+navigation/vendored/30_3rd/bspline_opt/PROVENANCE.md
+navigation/vendored/30_3rd/elevation_mapping/PROVENANCE.md
+navigation/vendored/30_3rd/message_logger/PROVENANCE.md
+navigation/vendored/30_3rd/path_searching/PROVENANCE.md
+navigation/vendored/30_3rd/plan_env/PROVENANCE.md
+navigation/vendored/30_3rd/plan_manage/PROVENANCE.md
+navigation/vendored/30_3rd/README.md
+navigation/vendored/30_3rd/traj_utils/PROVENANCE.md
+navigation/vendored/30_perception/libraries/kindr/doc/doxygen/mainpage.dox
+navigation/vendored/30_perception/libraries/kindr/README.md
+navigation/verification/verification/catalog.py
+scripts/build/test_target_workspace.py
+scripts/gen_shell_pkgs.sh
+scripts/ops/sim_viz.sh
+scripts/sim/two_floor_nav.py
+scripts/verify/citation_known_pseudo_reds.tsv
+scripts/verify/_iso_alt_wrapper.sh
+scripts/verify/pyst_face.txt
+scripts/verify/r3_support_routes.py
+scripts/verify/smoke_hook_nav.sh
+scripts/verify/syn_face.txt
+scripts/verify/test_v8_isolation.py
+scripts/verify/third_party_unbaselined.tsv
+scripts/verify/v3_isolation.sh
+scripts/verify/v8_isolation.py
+scripts/verify/vcc_known_findings.tsv
+scripts/verify/v_citation_refscan.sh
+scripts/verify/v_deferred_clause_scan.sh
+scripts/verify/v_evidence_reachability.sh
+scripts/verify/v_harness_generation_table.sh
+scripts/verify/v_platform_install_smoke.py
+scripts/verify/v_tf_extrinsic_gate.py
+tooling/build/README.md
+tooling/far_overlay/env.sh
+tooling/far_overlay/PROVENANCE.md
+tooling/_forbid_str_exempt.tsv
+ws/README.md
+== 7. docs/lint ==
+[fail] 04 段数 548 ≠ 期望 537
+docs_rc=9
+[lint] 范围 471 份 md（现行面）
+  断链: 36
+    note/进度/00_专题/00_v9.1_DOC-P8-01_施工计划基线同步_2026-12-06/L1_独立复核报告_1d727d08.md → 施工计划.md
+    note/进度/00_专题/00_v9.1_DOC-P8-01_施工计划基线同步_2026-12-06/README.md → 施工计划.md
+lint_rc=5
