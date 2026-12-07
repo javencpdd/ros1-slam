@@ -1,0 +1,20 @@
+--- /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/verify/m2_smoke.sh	2026-12-07 19:06:01.217493851 +0000
++++ /tmp/m2_smoke_turn_probe.sh	2026-12-07 21:31:15.395883579 +0000
+@@ -16,7 +16,7 @@
+ PAYLOAD=/tmp/m2_payload
+ # 2026-11-21：仿真包物理拆仓后旧绝对路径 /home/ros1-slam/ws/src/95_simulation 悬空（跑不了而非没跑）；
+ # 改为按脚本自身位置自推导包根，布局再变不断链（容器内解析到 /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim）。
+-SIM_PKG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++SIM_PKG=/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim
+ MAP=/home/ros1-slam/data/maps/lite3.pcd
+ VENUE=/home/ros1-slam/data/maps/sim_venue.pcd
+ STAGE=${1:-all}
+@@ -264,7 +264,7 @@
+ S['lio0'] = None
+ S['mot']=1; S['m0_wall']=time.time()  # F4：运动窗起点（墙钟，供 A0 RTF 前置判据）
+ ok_out = phase('fwd_out', 0.5, 0.0, lambda: S['odom'].pose.pose.position.x - sx >= 4.85)
+-ok_turn = phase('turn180', 0.0, 0.6, lambda: math.degrees(abs(qyaw(S['iq'])-i_yaw0)) >= 178.0)
++ok_turn = phase('turn180', 0.0, 0.3, lambda: math.degrees(abs(qyaw(S['iq'])-i_yaw0)) >= 178.0)
+ # ★回程终止判据必须能"越过起点即停"★（2026-11-27 实测）：原来只判"离起点 ≤0.5 m"，
+ # 而回程是**定速开环**直行（vx=0.5），只要某一帧跨过 0.5 m 圆就再也不会满足条件——
+ # 实测一路开到 27.17 m 才被 150 s 墙钟掐断，判据与里程同时爆表（drift=gt_drift=27.170）。

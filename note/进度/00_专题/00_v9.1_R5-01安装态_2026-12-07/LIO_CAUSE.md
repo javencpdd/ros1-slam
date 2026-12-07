@@ -7,10 +7,12 @@
   `a3_curves.csv`、`lio_cause_stdout.txt`；补采分析在
   `evidence_lio_capture/run1/analysis/`。
 - 不重跑仿真；不改 LIO/launch/阈值。
-- **结论（T-20 补采后修订）：`(c) 锚点与输入都正常，病因在 LIO 内部`**。
-  A1 初始姿态≈单位阵，`camera_init` 确为首帧 body 系，15° 锚点与 `base_link←rslidar`
-  的 15° 静态俯仰一致；A4 raw 输入 map 系 `|z|>10 m` = **0 / 1,782,894 点**，
-  四个相位全 0；A3 换四种锚点仍发散到 218 m 量级。初版 `(d)` 的缺件已由 §0 补上。
+- **结论（按补充裁定 §7.1 降级）：发散由 180° 转向触发，机制未定；
+  候选在 LIO 内部，或在转向时不成立的输入契约。**
+  T-20 读数成立：A1 初始姿态≈单位阵、A4 raw map 系 `|z|>10 m` = **0 / 1,782,894 点**、
+  A3 换锚点仍发散；但 A1–A5 只排除了锚点与位置野值，未检验合成 IMU 陀螺与逐点时戳。
+  初版 `(d)` 的缺件已由 §0 补上。B0 回报：陀螺契约成立、逐点时戳契约不成立；
+  卡 B 方向待主理人按 §7.5 裁定，暂不开。
 
 ## 0. T-20 补采（2026-12-08，`evidence_lio_capture/run1`）
 
@@ -80,6 +82,7 @@
 | `time_sync_en` | true | 未知（同 yaml 可能 true） | 仅量化时域，未判因 |
 | `use_sim_time` | yaml=false、launch 覆盖 true | 未知 | 当前 IMU/扫描均 sim 域 |
 | 世界 | `m1_world.world` | 5 m 开阔（历史文档） | 当前障碍布局不同 |
+| 历史 1.5 cm 基线 | — | 仅直行结论：turn 段机体**物理上从未转向**（IMU/LIO 姿态恒等），同次判据③记 26.411 m FAIL | 按补充裁定 §7.2 更正；物理仿真链无“真实转向且 LIO 稳定”基线 |
 | LIO 二进制 | install `run_mapping_online` sha `a8a832ac…` | 历史构建未知 | 未做二进制差分 |
 | Gazebo 驱动插件 | install `liblite3_planar_drive.so` `71cc13b6…` | 历史 `fcc3852b…`/`19211b76…`（R4-07I 前） | 版本差异未做 A/B |
 
@@ -88,7 +91,24 @@
 
 ## 缺项与下一卡
 
-- 初版缺的 A1 四元数、A4 raw 配准计数已由 T-20 补采补齐（§0），结论改为 (c)。
-- 仍缺：LIO 内部量（重力向量、IMU 零偏、状态协方差逐帧）——属裁定 §3(c) 卡 B，
-  未开卡、未改参数。
+- 初版缺的 A1 四元数、A4 raw 配准计数已由 T-20 补采补齐（§0），结论已按 §7.1 降级，见 §8。
+- 转向输入契约（B0-1 陀螺积分、B0-2 逐点时戳）由卡 B0 检验；LIO 内部量
+  （重力、零偏、协方差）仍缺，卡 B 待 B0 回报后另裁。未改参数。
 - 不写“已解决”；R5-01 出口维持未达。
+
+## 8. B0 转向输入契约（2026-12-08）
+
+- 证据：`evidence_lio_turn/run1_default`（缺省）、`run2_slow`（Stage A turn 指令 0.6→0.3 的 /tmp 副本）；
+  脚本 `scripts/verify/lio_turn_capture.py`、`lio_turn_analysis.py`、`lio_turn_rate_probe.sh`；
+  读数汇总 `evidence_lio_turn/B0_READINGS.md`。
+- **B0-1 陀螺契约成立**：turn 窗内 `∫ω_world,z` 对 GT 航向变化，两跑差 **1.186° / 0.645°**（<5°）。
+- **B0-2 逐点时戳契约不成立**：`/rslidar_points` 的 `time` 字段在 turn 帧 min=max=0、nonzero=0；
+  `sim_adapter` 写全 0；faster_lio `pointcloud_preprocess.cc:219` 的 C16Handler 把 deskew 时间
+  `curvature` 硬置 0（注释明写 C16 无逐点时间）。`mappingA.log` 无 deskew 行。
+- **B0-3 慢转诊断**：0.3 rad/s 仍发散（末端 618.1 m 对缺省 24.5 m；各 1 轮，跑间方差大）；
+  不能判“与速率无关”，只能判“单靠降速不收敛”。
+- **B0-4 缺省重复**：A④ 0.0021 PASS，但 `lio_loop=15.800 m`、分析口径末端 24.5 m；
+  锚点 15° 校正后首达 0.15 m 在 turn 起点后 0.72 s。**A④ PASS 不能当作 LIO 稳定**。
+- 判读：转向输入契约（逐点时间/deskew）不成立；按 §7.5，卡 B 不应先做 faster_lio 可观测输出，
+  应先修仿真驱动的逐点时间/deskew 链（待另批）。
+- 本卡零生产改动；未改 faster_lio、launch、sim_adapter、验收阈值；不写 PASS/FAIL 解。
