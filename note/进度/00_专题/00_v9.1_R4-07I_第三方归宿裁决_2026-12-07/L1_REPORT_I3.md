@@ -14,3 +14,4 @@
 2. b76fea67 夹带 .gitignore+data/maps/README.md（I-2 主题、闭合 L1_REPORT_I2 备注），在 T-64 作用域外，内容无害。
 3. R4-07_CLOSURE_MATRIX 仍记「保留 ws/src」（历史裁决，已被 I-3 取代，待统一）。
 4. diag/locloss harness.log 末行「SCAN-BT 结论=PASS」为 rc=0 通用文案，判读以 probe.json 为准。
+- 绑定提交（完整）：`b76fea6724a63a669b646533d1a4ebc433dbda1f`（迁移/引用同步）、`8e9d92e027fac4ab7c44db9e84224d1aba8051c0`（四工况探针/证据）。
