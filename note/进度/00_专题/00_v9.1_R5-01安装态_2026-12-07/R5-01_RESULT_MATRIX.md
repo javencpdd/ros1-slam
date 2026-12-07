@@ -11,7 +11,7 @@
   `70_scan.launch` 默认值与其 `scan_advanced_param_base.xml` 资源，矩阵已在 10644a56 复跑。
 - 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final/`、
   `evidence_matrix_final2/`、`evidence_gate_head/`、`evidence_runtime{2,3b,3c}/`、
-  `evidence_scan/`、`evidence_stagea/`。
+  `evidence_scan/`、`evidence_stagea/`、`evidence_hdl_install/`、`evidence_hdl_probe/`。
 
 ## 1. 12 计划安装态矩阵（`evidence_matrix_final2/`）
 
@@ -94,7 +94,7 @@
 
 | 项 | 状态 | 阻塞 / 责任 / 退出条件 |
 | --- | --- | --- |
-| P4 HDL 组合 | NOT_RUN | `p4_regression.sh` 固定 `ws/devel` 与常驻 HDL/Gazebo；需运行器接 `--product install` 并起可复现 HDL 组合；责任：R5-01 运行门禁后继片 |
+| P4 HDL 组合 | NOT_RUN | 安装补装已修：nodelet XML 随装、pluginlib 可解析、类可加载（`HDL_INSTALL.md`）；出流未证：spawn 失败/TF 未就绪，180 s 无 `/hdl_odom`。责任：仿真启动链；退出：spawn＋IMU/TF 就绪后复跑探针并起 P4 四工况 |
 | Stage A | FAIL（安装接线 PASS） | 两轮 10/11：A0–A③ 全过，A④ 飞点 2.23%/10.23%；LIO 相对位移 14.7/79.4 m。见 `STAGE_A_INSTALL.md`；阻塞＝LIO/建图发散（与 SCAN 正常同族），责任算法/建图线；退出＝A④<1% 可重复后同代际复跑 |
 | G5 | NOT_RUN | 真实消费链未在安装态实跑 |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |

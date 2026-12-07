@@ -1,0 +1,8 @@
+hdl_odom_message=0 elapsed=180s
+== errors ==
+2:[ERROR] [1796668833.409479, 0.000000]: Spawn service failed. Exiting.
+3:[ERROR] [1796668863.505349, 0.000000]: [m2_cmd_relay] 取 TF 失败，**阻断 IMU 输出**（不转发）：TF base_link←rslidar 在 30s 内不可得（"base_link" passed to lookupTransform argument target_frame does not exist. ）
+== tail ==
+[33m[ WARN] [1796668832.529554657]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
+[ERROR] [1796668833.409479, 0.000000]: Spawn service failed. Exiting.
+[ERROR] [1796668863.505349, 0.000000]: [m2_cmd_relay] 取 TF 失败，**阻断 IMU 输出**（不转发）：TF base_link←rslidar 在 30s 内不可得（"base_link" passed to lookupTransform argument target_frame does not exist. ）

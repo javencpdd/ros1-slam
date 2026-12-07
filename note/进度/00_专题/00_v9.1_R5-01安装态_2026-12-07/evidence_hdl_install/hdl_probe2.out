@@ -1,0 +1,27 @@
+== plugin declaration ==
+hdl_localization /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/ee805c1189edb19224090f6903dbff4b56559b289dbb1c85727a357b5c45a2ed/install/share/hdl_localization/nodelet_plugins.xml
+hdl_odom_present=1
+WARNING: may be using simulated time
+subscribed to [/hdl_odom]
+no new messages
+no new messages
+no new messages
+no new messages
+no new messages
+no new messages
+no new messages
+== topics ==
+/clock
+/hdl_localization/status
+/hdl_odom
+/rslidar_points
+== nodelet errors ==
+== tail ==
+[33m[ WARN] [1796668805.639371706]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
+[0m[ INFO] [1796668806.846172889]: Finished loading Gazebo ROS API Plugin.[0m
+[0m[ INFO] [1796668806.849196614]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
+[0m[ INFO] [1796668807.653911850]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
+[0m[ INFO] [1796668807.719733604, 0.019000000]: Physics dynamic reconfigure ready.[0m
+[0m[ INFO] [1796668808.324899892, 0.056000000]: load csv file name:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/ee805c1189edb19224090f6903dbff4b56559b289dbb1c85727a357b5c45a2ed/install/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv[0m
+cannot convert str:
+data size:800000

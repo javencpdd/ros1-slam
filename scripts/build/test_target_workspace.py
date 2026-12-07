@@ -562,6 +562,28 @@ class FingerprintSymlinkTests(unittest.TestCase):
         with self.assertRaises(tw.PlanError):
             self.fingerprint()
 
+    def test_backfill_declared_nodelet_plugin_assets(self):
+        source = self.root / "packages" / "plugin_pkg"
+        source.mkdir(parents=True)
+        (source / "package.xml").write_text(
+            '<package format="3"><name>plug</name><version>1</version>'
+            '<export><nodelet plugin="${prefix}/nodelet_plugins.xml"/></export></package>')
+        (source / "nodelet_plugins.xml").write_text("<library/>")
+        view = self.root / "view"
+        view.mkdir()
+        (view / "plugin_pkg").symlink_to(source, target_is_directory=True)
+        install = self.root / "install"
+        (install / "share" / "plug").mkdir(parents=True)
+        copied = tw.backfill_declared_plugin_assets(install, view)
+        self.assertEqual(copied, ["share/plug/nodelet_plugins.xml"])
+        target = install / "share" / "plug" / "nodelet_plugins.xml"
+        self.assertEqual(target.read_text(), "<library/>")
+        self.assertEqual(tw.backfill_declared_plugin_assets(install, view), [])
+        target.write_text("")
+        self.assertEqual(tw.backfill_declared_plugin_assets(install, self.root / "view"),
+                         ["share/plug/nodelet_plugins.xml"])
+        self.assertEqual(target.read_text(), "<library/>")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

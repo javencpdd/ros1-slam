@@ -598,6 +598,50 @@ def materialize_external_symlinks(prefix, source_view=None):
     return sorted(str(path.relative_to(prefix)) for path, _ in external)
 
 
+def backfill_declared_plugin_assets(prefix, source_view):
+    """Install plugin XMLs that package.xml declares but CMake does not install.
+
+    Vendored packages keep the upstream files byte-for-byte, so a missing
+    install(FILES) rule cannot be fixed in their CMakeLists. Copy only the
+    exact XML paths declared as ``<nodelet plugin="${prefix}/...">`` from the
+    source package into the install share; valid installed copies are kept.
+    """
+    prefix = Path(prefix)
+    copied = []
+    for entry in Path(source_view).iterdir():
+        package_xml = entry / "package.xml"
+        if not package_xml.is_file():
+            continue
+        try:
+            root = ET.parse(package_xml).getroot()
+        except (ET.ParseError, OSError):
+            continue
+        name = root.findtext("name")
+        if not name:
+            continue
+        package_share = prefix / "share" / name
+        if not package_share.is_dir():
+            continue
+        for nodelet in root.findall(".//nodelet"):
+            declared = nodelet.get("plugin") or ""
+            if not declared.startswith("${prefix}/"):
+                continue
+            relative = declared[len("${prefix}/"):]
+            source = package_xml.parent / relative
+            destination = prefix / "share" / name / relative
+            if not source.is_file():
+                continue
+            if destination.is_file() and destination.stat().st_size > 0:
+                continue
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+            copied.append((str(destination.relative_to(prefix)), digest(source)))
+    if copied:
+        manifest = prefix / "backfilled.plugin_assets.txt"
+        manifest.write_text("".join("%s  %s\n" % (sha, path) for path, sha in sorted(copied)))
+    return sorted(path for path, _ in copied)
+
+
 def _require_modern_setuptools():
     """公共包用 [project] 元数据；setuptools<61 会装成空壳。构建前就把版本挡在这里。"""
     import setuptools
@@ -714,6 +758,7 @@ def _build(result, jobs, runner, clean, install):
             stage_missing_install_libs(paths, runner)
         install_public_packages(result, paths, runner)
         materialize_external_symlinks(paths["install"], paths["source_view"])
+        backfill_declared_plugin_assets(paths["install"], paths["source_view"])
         if "generation" in result:
             setup = paths["install"] / "setup.bash"
             if not setup.is_file():
