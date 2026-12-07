@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # sim_adapter.py —— G8-sim 仿真预演适配器（Q14 自研件；设计依据：小张 payload 03 + faster_lio 契约实测）
 # ① sensor_cloud(PointXYZI)→/rslidar_points（velodyne_ros::Point 布局 intensity@16/time@20/ring@24,step=32；
-#    time=0（坑13-R1④：render 单位姿整帧成像，合成扫掠时戳致 deskew 剪切，改全 0=帧内瞬时）；ring=i%32；
+#    time：custommsg 由 offset_time(纳秒) 透传为秒；sensor_cloud 无逐点时间保持 0；ring=i%32；
 #    intensity 透传；world 系 z≥-0.02 地下幻影点剔除（坑13-R1①，配对 lidar_pose 同戳）；frame_id=rslidar；
 #    限频 10Hz 最新者胜）
 # ② /quad_0/lidar_pose 差分合成→/livox/imu @200Hz（陀螺四元数差+中值+低通→R^T·ω_w；加速度 5 点 SG 二阶
@@ -49,9 +49,9 @@ Z_MIN_WORLD = -0.02     # 坑13-R1①：world 系地下幻影点剔除阈值（m
 MIN_RANGE_M = 0.1
 
 # 输入视图 pcl::PointXYZI（x@0,y@4,z@8,intensity@16）/ 输出视图 velodyne_ros::Point（preprocess.h:12-20）
-DTYPE_IN = np.dtype({'names': ['x', 'y', 'z', 'p0', 'intensity', 'p1'],
-                     'formats': ['<f4', '<f4', '<f4', '<f4', '<f4', 'V12'],
-                     'offsets': [0, 4, 8, 12, 16, 20], 'itemsize': 32})
+DTYPE_IN = np.dtype({'names': ['x', 'y', 'z', 'p0', 'intensity', 'time', 'p1'],
+                     'formats': ['<f4', '<f4', '<f4', '<f4', '<f4', '<f4', 'V8'],
+                     'offsets': [0, 4, 8, 12, 16, 20, 24], 'itemsize': 32})
 DTYPE_OUT = np.dtype({'names': ['x', 'y', 'z', 'w', 'intensity', 'time', 'ring', 'p2'],
                       'formats': ['<f4', '<f4', '<f4', '<f4', '<f4', '<f4', '<u2', 'V6'],
                       'offsets': [0, 4, 8, 12, 16, 20, 24, 26], 'itemsize': 32})
@@ -120,7 +120,8 @@ def repack_cloud(msg, time_unit, zcut=None, min_range=MIN_RANGE_M):
     n = len(pts)
     out = np.zeros(n, dtype=DTYPE_OUT)
     out['x'], out['y'], out['z'], out['intensity'] = pts['x'], pts['y'], pts['z'], pts['intensity']
-    out['time'] = 0.0   # 坑13-R1④：render 单位姿整帧成像，合成 0..0.1s 扫掠时戳致 deskew 剪切（0.5m/s 端点~5cm/帧），改全 0=帧内瞬时
+    # time: custommsg 模式由 offset_time(纳秒) 换成秒后透传；sensor_cloud 模式无逐点时间，保持 0。
+    out['time'] = pts['time']
     out['ring'] = np.arange(n) % 32
     # ★先剔无效返回，再做任何几何处理★：未命中点全在原点，留着等于给下游灌 70% 假数据
     if min_range is not None and min_range > 0:
@@ -180,16 +181,19 @@ class SimAdapter(object):
         if n == 0:
             return
         arr = np.empty((n, 4), dtype=np.float32)
+        times = np.empty(n, dtype=np.float64)
         for i, p in enumerate(msg.points):
             arr[i] = (p.x, p.y, p.z, float(p.reflectivity))   # intensity←reflectivity（fratopa 恒 100，透传）
+            times[i] = float(p.offset_time) * 1e-9             # fratopa: 5000 ns/点，0..0.1 s
         pts = np.zeros(n, dtype=DTYPE_IN)
         pts['x'], pts['y'], pts['z'], pts['intensity'] = arr[:, 0], arr[:, 1], arr[:, 2], arr[:, 3]
+        pts['time'] = times
         pc = PointCloud2()
         pc.header.stamp = msg.header.stamp              # fratopa 用 ros::Time::now()（use_sim_time 下=sim 时）
         pc.height, pc.width = 1, n
         pc.is_bigendian, pc.is_dense = False, True
         pc.point_step, pc.row_step, pc.data = 32, 32 * n, pts.tobytes()
-        self.on_cloud(pc)                               # → repack（time=0/ring=i%32/frame=rslidar，契约不变）
+        self.on_cloud(pc)                               # → repack（time=offset_time/ring=i%32/frame=rslidar）
 
     def on_pose(self, msg):
         t = msg.header.stamp.to_sec()
@@ -344,20 +348,25 @@ def selfcheck():
     n = 128                                        # 点云重排布局自检（字段偏移/步长/值透传）
     din = np.zeros(n, dtype=DTYPE_IN)
     din['x'], din['y'], din['z'], din['intensity'] = 1, 2, 3, 7
+    din['time'] = np.linspace(0.0, SCAN_PERIOD, n)
     msg = PointCloud2()
     msg.point_step, msg.data, msg.header.stamp = 32, din.tobytes(), rospy.Time(0)
     out = np.frombuffer(repack_cloud(msg, 's').data, dtype=DTYPE_OUT)
     layout_ok = (out['x'][0] == 1 and out['intensity'][0] == 7 and
-                 out['time'][-1] == 0 and out['ring'][33] == 1 and DTYPE_OUT.itemsize == 32)
+                 out['ring'][33] == 1 and DTYPE_OUT.itemsize == 32)
+    out_t = out
+    time_ok = (abs(float(out_t['time'][0])) < 1e-7 and
+               abs(float(out_t['time'][-1]) - SCAN_PERIOD) < 1e-6 and
+               int(np.count_nonzero(out_t['time'])) >= n - 1)
     din2 = np.zeros(2, dtype=DTYPE_IN)             # 坑13-R1① zcut 自检：配对位姿=单位阵（R 第3行=(0,0,1), pz=0）
     din2['x'], din2['y'], din2['z'] = 0, 0, [-0.5, 0.5]
     msg2 = PointCloud2()
     msg2.point_step, msg2.data = 32, din2.tobytes()
     out2 = np.frombuffer(repack_cloud(msg2, 's', zcut=(np.array([0.0, 0.0, 1.0]), 0.0, Z_MIN_WORLD)).data, dtype=DTYPE_OUT)
     zcut_ok = len(out2) == 1 and out2['z'][0] == 0.5     # 地下 z=-0.5 剔除、地上 z=0.5 保留 → N=1
-    ok = a_err_max <= 0.05 and w_max < 0.01 and layout_ok and n == len(out) and zcut_ok
-    print('[selfcheck] |acc|误差峰值=%.4f(≤0.05) |w|峰值=%.6f(<0.01) 点云布局=%s zcut剔除=%s → %s'
-          % (a_err_max, w_max, layout_ok, zcut_ok, 'PASS' if ok else 'FAIL'))
+    ok = a_err_max <= 0.05 and w_max < 0.01 and layout_ok and time_ok and n == len(out) and zcut_ok
+    print('[selfcheck] |acc|误差峰值=%.4f(≤0.05) |w|峰值=%.6f(<0.01) 点云布局=%s time透传=%s zcut剔除=%s → %s'
+          % (a_err_max, w_max, layout_ok, time_ok, zcut_ok, 'PASS' if ok else 'FAIL'))
     return 0 if ok else 1
 
 
