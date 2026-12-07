@@ -346,7 +346,7 @@ ENV WS_ROOT=/opt/ros1-slam \
 #     补上，并把 tf 加进 package.xml 的 build_depend。
 
 # 只拷源码空间：build/ devel/ 由本阶段生成
-COPY ws/src ${WS_DIR}/src
+# R4-07I-5：主仓 ws/src 已物理清空，源码只来自 navigation 与仿真分仓。
 COPY navigation ${WS_ROOT}/navigation
 
 # ★2026-11-18：仿真侧源码也要进镜像★

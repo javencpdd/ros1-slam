@@ -102,7 +102,7 @@ x-ros-base: &ros-base
     # XAUTHORITY: /tmp/.Xauthority
   volumes: &ros-volumes
     # ---- 源码热更新：改宿主机文件，容器里立刻可见 ----
-    - ../ws/src:/opt/ros1-slam/ws/src
+    # R4-07I-5：主仓 ws/src 已物理清空，不再挂载（缺失的 bind 源会被 docker 建出 root 空目录）。
     - ../navigation:/opt/ros1-slam/navigation:ro
     # ★ 2026-11-22 补：归档层必须可见。b38ec273 把 lite3_costmap_layers 整包 git mv 进
     #   仓根 archive/，而 v8_isolation 的四态判据要在 ws/src 与 archive 之间二选一核对，

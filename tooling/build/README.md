@@ -2,7 +2,7 @@
 
 > 最新更新时间：2026-12-03 CST。[工程标准](../../note/架构/工程标准.md) · [构建部署设计](../../note/计划书v9.1/12_构建部署与依赖管理架构.md)。
 
-Target Builder 从根 `navigation/` 解析已迁移源码，并为待迁组件读取旧 `ws/src/`。同名 Catkin 包重复出现会终止计划。公共 Python 包从 `profiles.json` 登记的目标源码构建，安装至目标的 devel 和 install 空间。
+Target Builder 从根 `navigation/` 解析全部源码（R4-07I-5 起主仓 `ws/src` 已物理清空；仿真分仓经 `subprojects/simulation/ws/src` 并入 x86_sim）。同名 Catkin 包重复出现会终止计划。公共 Python 包从 `profiles.json` 登记的目标源码构建，安装至目标的 devel 和 install 空间。
 
 从仓库根执行：
 

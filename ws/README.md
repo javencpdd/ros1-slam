@@ -2,7 +2,7 @@
 
 > 最新更新时间：2026-12-06 CST。[计划书 v9.1](../note/计划书v9.1/README.md) · [项目架构与目录](../note/架构/项目架构与目录.md) · [进度入口](../note/进度/README.md)。
 
-本目录保留尚待迁移的包及过渡构建入口。已迁组件从 [navigation](../navigation/README.md) 读取唯一源码，正式生成工作区归根 `workspaces/`。旧 `src/` 入口在消费者、包名与资源、安装后启动、真实行为及等价回归通过后逐片退出，R4-07 核最终收敛。当前 `build/`、`devel/`、`install/` 与 `.profiles/` 是过渡编译产物。地图、日志与验收分别查 `data/maps/`、`logs/` 和 `note/`。
+**R4-07I-5 起 `ws/src` 已物理清空**：全部源码从 [navigation](../navigation/README.md)（及仿真分仓）读取，正式生成工作区归根 `workspaces/`。下表 `src/*` 行仅保留历史迁移去向，现行寻址以 [04 算法与路径映射](../note/开发避坑指南/04_算法与路径映射.md) 为准。当前 `build/`、`devel/`、`install/` 为空/过渡产物。地图、日志与验收分别查 `data/maps/`、`logs/` 和 `note/`。
 
 ## 源码分层
 

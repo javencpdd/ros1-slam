@@ -17,6 +17,6 @@ while IFS= read -r f; do
     head -2 /tmp/xmlerr.txt | sed 's/^/        /'
     bad=$((bad+1))
   fi
-done < <(find "$ROOT/ws/src" "$ROOT/subprojects" -name '*.launch' -not -path '*/archive/*' 2>/dev/null)
+done < <(find "$ROOT/navigation" "$ROOT/subprojects" -name '*.launch' -not -path '*/archive/*' 2>/dev/null)
 echo "[launch-xml] 检查 $n 份，失败 $bad 份"
 [ "$bad" = "0" ] || exit 1
