@@ -1,0 +1,157 @@
+{
+  "frames": 278,
+  "fly_frames": 171,
+  "total_points": 128160,
+  "fly_points": 32717,
+  "fly_ratio": 0.255282,
+  "phases": {
+    "pre": {
+      "frames": 1,
+      "total": 400,
+      "fly": 0,
+      "fly_ratio": 0.0
+    },
+    "out": {
+      "frames": 91,
+      "total": 35775,
+      "fly": 36,
+      "fly_ratio": 0.001006
+    },
+    "turn": {
+      "frames": 51,
+      "total": 23127,
+      "fly": 35,
+      "fly_ratio": 0.001513
+    },
+    "back": {
+      "frames": 84,
+      "total": 38039,
+      "fly": 3222,
+      "fly_ratio": 0.084703
+    },
+    "post": {
+      "frames": 51,
+      "total": 30819,
+      "fly": 29424,
+      "fly_ratio": 0.954736
+    }
+  },
+  "map_transform_missing": 0,
+  "bbox": {
+    "min": [
+      -115.265,
+      -133.987,
+      -33.403
+    ],
+    "max": [
+      47.248,
+      11.837,
+      0.787
+    ],
+    "diagonal_m": 221.007
+  },
+  "centroid": [
+    -44.432,
+    -88.855,
+    -11.157
+  ],
+  "dominant_cell": [
+    -21,
+    -73,
+    -7
+  ],
+  "dominant_cell_share": 0.002,
+  "unique_1m_cells": 6842,
+  "dominant_phase": "post",
+  "dominant_phase_share": 0.8993,
+  "phase_ratio_span": 0.95373,
+  "truth_samples": 22897,
+  "truth_nn_median_m": 96.234,
+  "truth_nn_p90_m": 131.639,
+  "truth_near_0_3_frac": 0.0,
+  "truth_free_gt_2m_frac": 1.0,
+  "phase_positions": {
+    "out": {
+      "points": 36,
+      "bbox_min": [
+        43.055,
+        -7.445,
+        -0.835
+      ],
+      "bbox_max": [
+        46.579,
+        11.837,
+        -0.675
+      ],
+      "centroid": [
+        44.59,
+        3.223,
+        -0.748
+      ],
+      "truth_nn_median_m": 37.731,
+      "truth_free_gt_2m_frac": 1.0
+    },
+    "turn": {
+      "points": 35,
+      "bbox_min": [
+        -40.059,
+        -11.61,
+        -0.83
+      ],
+      "bbox_max": [
+        47.248,
+        11.047,
+        -0.127
+      ],
+      "centroid": [
+        23.75,
+        0.95,
+        -0.662
+      ],
+      "truth_nn_median_m": 37.518,
+      "truth_free_gt_2m_frac": 1.0
+    },
+    "back": {
+      "points": 3222,
+      "bbox_min": [
+        -50.699,
+        -90.177,
+        -15.902
+      ],
+      "bbox_max": [
+        -15.851,
+        -2.097,
+        0.787
+      ],
+      "centroid": [
+        -24.873,
+        -48.474,
+        -6.468
+      ],
+      "truth_nn_median_m": 52.685,
+      "truth_free_gt_2m_frac": 1.0
+    },
+    "post": {
+      "points": 29424,
+      "bbox_min": [
+        -115.265,
+        -133.987,
+        -33.403
+      ],
+      "bbox_max": [
+        -16.022,
+        -33.419,
+        -4.399
+      ],
+      "centroid": [
+        -46.764,
+        -93.496,
+        -11.696
+      ],
+      "truth_nn_median_m": 100.387,
+      "truth_free_gt_2m_frac": 1.0
+    }
+  },
+  "conclusion": "a_phase",
+  "rationale": ">=70% flypoints in phase post (ratio span 0.954)"
+}
