@@ -1,0 +1,27 @@
+=== 1 正常导航 ===
+[place] target=(5.2,2.45) err=0.000 m ok=1
+[place] est_gt_offset=31.951 m (限 0.15 m)
+[place] 定位未收敛：拒绝在该状态下跑验收
+[nav] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[nav] ABORT：p4_nav_hdl rc=9（见 /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_p4_install/nav2/nav_setup.log / nav_graph/graph.log）
+    [far-env] WARN: libhdl_localization_nodelet.so dlopen 失败（HDL 会起不来，见 04 记录）
+    [far-env] ok: nav_platform / far_planner / livox_laser_simulation / HDL nodelet 库均可解析
+    [env] far_planner pkg=/opt/ros1-slam/tooling/far_overlay/src/far_planner
+    [env] far_planner bin=/opt/ros1-slam/tooling/far_overlay/devel/lib/far_planner/far_planner sha256=ef7b947fb51b9229
+    ===== P4 EV=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_p4_install/nav2/nav_graph =====
+    graph=/opt/ros1-slam/navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt.yaml
+    --- [1] 渲染 launch（每次重渲，避免跑到旧组件）---
+    python3: can't open file 'cli.py': [Errno 2] No such file or directory
+    GATE_FAIL: 渲染失败
+=== 1 正常导航：前置未就绪，用例阻断 ===
+=== 收尾：拆掉本轮编排 ===
+=== 汇总（机器判定）===
+项            判定       读数                                                         备注
+1 正常导航       INVALID  缺 nav_arrival.json                                         -
+2 障碍安全       INVALID  缺 obstacle.json                                            -
+3 定位失效       INVALID  缺 loc_stop.json                                            -
+4 取消安全       INVALID  缺 cancel.json                                              -
+————————————————————————————————————————————————————————————————————————————————————————————————————
+四项：0 PASS / 4 未通过
+EV_ROOT=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_p4_install/nav2
+judge_rc=1（0=四项全 PASS，非零=有项未通过）

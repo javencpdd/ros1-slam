@@ -59,7 +59,13 @@ exec > >(tee "$EV_ROOT/run.log") 2>&1
 say() { printf '%s\n' "$*"; }
 
 source /opt/ros/noetic/setup.bash
-source $WS/devel/setup.bash
+if [ -n "${P4_WS_SETUP:-}" ]; then
+  source "$P4_WS_SETUP"
+  PREFIX=$(cd "$(dirname "$P4_WS_SETUP")" && pwd)
+  export GAZEBO_PLUGIN_PATH="$PREFIX/lib:/opt/ros/noetic/lib"
+else
+  source $WS/devel/setup.bash
+fi
 export ROS_MASTER_URI=${ROS_MASTER_URI:-http://127.0.0.1:11313}
 
 teleport() {
@@ -165,6 +171,8 @@ reset_stack() {
     # ★M2 验收模式★：定位输入链（闸门）由图内 `v8.fw.lio_gate` 组件提供，不在本脚本里 rosrun。
     # 就绪判定放在**图起来之后**（见函数末尾），判的是 loc 真正消费的位姿话题。
     say "[$tag] M2 验收模式（闸门由图内 lio_gate 组件提供）"
+  elif [ "${HDL_INSTALL:-0}" = "1" ]; then
+    say "[$tag] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化"
   else
     SKIP_GAZEBO=1 NO_LAUNCH_GAZEBO=1 MODE=normal DUR=8 WAIT_SCAN=40 \
       INIT_X=$START_X INIT_Y=$START_Y \

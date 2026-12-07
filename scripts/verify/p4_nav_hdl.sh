@@ -61,7 +61,13 @@ gate_fail() {
 }
 
 source /opt/ros/noetic/setup.bash
-source $WS/devel/setup.bash
+if [ -n "${P4_WS_SETUP:-}" ]; then
+  source "$P4_WS_SETUP"
+  PREFIX=$(cd "$(dirname "$P4_WS_SETUP")" && pwd)
+  export GAZEBO_PLUGIN_PATH="$PREFIX/lib:/opt/ros/noetic/lib"
+else
+  source $WS/devel/setup.bash
+fi
 # ★FAR 后端需要 overlay，且必须在这里补★：`$WS/devel/setup.bash` 会把 ROS_PACKAGE_PATH
 # **重置**成它自己那套，调用方在外面 source 过的 overlay 路径会被抹掉 ⇒ roslaunch 报
 # `Resource not found: far_planner`、整图 0 节点（实测两轮都是这条）。
