@@ -1,10 +1,12 @@
 # R5-01 HDL nodelet 安装补装（2026-12-08）
 
 - 任务：`T-20261208-04`；新安装代际 `ee805c1189…`（identity `fb36267d…`）。
-- 问题来源：P4 HDL 安装态探针 `evidence_hdl_probe/hdl_probe.out` 报
+- 问题来源：P4 HDL 安装态探针原始控制台
+  `evidence_hdl_probe/hdl_first_probe_console.log` 报
   `nodelet_plugins.xml has no Root Element` 与
-  `Failed to load nodelet [hdl_localization/...]`，安装树缺
-  `share/hdl_localization/nodelet_plugins.xml`。
+  `Failed to load nodelet [hdl_localization/...]`；安装树缺
+  `share/hdl_localization/nodelet_plugins.xml`。同目录 `hdl_probe.out` 为该次
+  探针的摘要输出（话题/频率/尾日志）。
 - 约束：`hdl_localization` 属 vendored 第三方，源件保持字节不变；修复只在
   构建工具的安装后处理。
 
@@ -39,6 +41,14 @@
   - `build.log`：正式 builder 成功。
 
 ## 3. 安装态 HDL 探针
+
+- 探针复跑姿势（容器 `ros1-slam-sim`，显式前缀；`<gen>`＝上述代际目录）：
+  `docker exec -e NAV_INSTALL_PREFIX=<gen>/install ros1-slam-sim bash -lc
+  'source "$NAV_INSTALL_PREFIX/setup.bash"; export ROS_MASTER_URI=...:11313;
+  GAZEBO_MASTER_URI=...:11345; GAZEBO_PLUGIN_PATH="$NAV_INSTALL_PREFIX/lib:/opt/ros/noetic/lib";
+  roslaunch lite3_bringup mode_sim_hdl.launch gui:=false'`。
+- 代际实物抄录：`install.ready.json`、`identity.json`、`backfilled.plugin_assets.txt`、
+  `install_hdl_nodelet_plugins.xml`（401 B，sha256 `d31bcc59…`）。
 
 - `rospack plugins --attrib=plugin nodelet` 解析到安装树 XML
   （`…/ee805c11…/install/share/hdl_localization/nodelet_plugins.xml`）。
