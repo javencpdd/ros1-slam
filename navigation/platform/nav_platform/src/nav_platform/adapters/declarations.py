@@ -44,12 +44,6 @@ ADAPTER_LOSSES = {
          'domain': '平面运动',
          'evidence': 'DWAPlannerROS 语义（R616 配置面十六件引用）'},
     ],
-    'v8.controller.teb_adapter': [
-        {'kind': 'dimension_loss',
-         'description': '3D 轨迹→平面速度指令，z 不受控；TEB 2D 刚体假设（台阶前沿被当可绕障碍）',
-         'domain': '平面运动（台阶场景失守，历史「优化三」注记）',
-         'evidence': '历史证据面「TEB 2D 刚体假设／台阶两处失守」'},
-    ],
     'v8.odometry.faster_lio': [],
     'v8.odometry.lite3_slam': [],
     'v8.global_localization.hdl': [],
@@ -80,14 +74,15 @@ def losses(store, component_ids):
     return report
 
 
-# 组合样例矩阵：八件套基底上，定位 {hdl, lite3} × 控制 {dwa, teb} × 全局 {GlobalPlanner.apt}
+# 组合样例矩阵：七件套基底上，定位 {hdl, lite3} × 控制 {dwa} × 全局 {GlobalPlanner.apt}
+# 2026-12-07：`v8.controller.teb_adapter` 随 R3-06F 2D 栈退役（manifest 已删），矩阵同步为单控制器。
 # 2026-11-25：`v8.representation.costmap_layers` 按 b38ec273 整包退役（manifest 与源码均已删），
 # 从基底组合移除；供图角色由 BASE 里原有的 `v8.map_server.apt` 承担，角色覆盖不减。8 件 → 7 件。
 BASE = ['v8.odometry.faster_lio', 'v8.global_localization.lite3', 'v8.map_server.apt',
         'v8.local_planner.scan_planner',
         'v8.global_planner.apt', 'v8.controller.dwa_adapter', 'v8.safety_arbiter.lite3']
 AXIS_LOCALIZATION = ('v8.global_localization.lite3', 'v8.global_localization.hdl')
-AXIS_CONTROLLER = ('v8.controller.dwa_adapter', 'v8.controller.teb_adapter')
+AXIS_CONTROLLER = ('v8.controller.dwa_adapter',)
 
 
 def matrix(store):
@@ -109,7 +104,7 @@ def matrix(store):
             except (comp.ComposerError, io_match.AdapterError) as error:
                 combos.append({'ok': False, 'ids': sorted(ids),
                                'reason': getattr(error, 'code', 'ERROR')})
-    negative = list(BASE) + [AXIS_CONTROLLER[1]]  # 双控制器＝天然负例
+    negative = list(BASE) + [AXIS_CONTROLLER[0]]  # 双控制器（同件重复）＝天然负例
     try:
         comp.compose(store, negative)
         negative_result = {'ok': True, 'unexpected': True}

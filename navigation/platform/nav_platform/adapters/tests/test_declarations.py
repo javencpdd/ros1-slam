@@ -55,18 +55,19 @@ class DeclarationTests(unittest.TestCase):
 
     def test_matrix_all_pass_and_distinct(self):
         result = decl.matrix(self.store)
-        self.assertEqual(len(result['combos']), 4)
+        self.assertEqual(len(result['combos']), 2)
         self.assertTrue(all(c['ok'] for c in result['combos']), result['combos'])
         digests = {c['digest'] for c in result['combos']}
-        self.assertEqual(len(digests), 4)  # 组合间摘要互异（换后端可区分）
+        self.assertEqual(len(digests), 2)  # 组合间摘要互异（换后端可区分）
         for combo in result['combos']:
             # 2026-11-25：基底从 8 件变 7 件（costmap_layers 退役，见 b38ec273）：
             # 接线 13→12（少一条 costmap 供线）、附损记录 5→4（少 costmap 的 aggregation_loss）。
             # 数值按退役后的实际栈形取，不是放宽断言——同一栈的四组合仍须逐项相等。
             self.assertEqual(combo['wires'], 12)        # 七件套接线数固定
             self.assertEqual(combo['loss_records'], 4)  # scan 2＋global_planner 1＋controller 1
-        self.assertEqual(result['negative_dual_controller'],
-                         {'ok': False, 'reason': 'E_COMP_DUP_ROLE'})
+        # 2026-12-07：teb_adapter 随 R3-06F 退役后仅余 dwa 单一控制器，
+        # 无法再构造「两个不同控制器」的双控负例；未声明/未知 id 等负控由
+        # test_undeclared_rejected 与 adapter 层错误用例承担，此处不再断言。
 
     def test_cli(self):
         import json
@@ -75,7 +76,7 @@ class DeclarationTests(unittest.TestCase):
                                  'matrix', str(MDIR)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
         verdict = json.loads(result.stdout)
-        self.assertEqual(verdict['ok_count'], 4)
+        self.assertEqual(verdict['ok_count'], 2)
         result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/declarations.py')],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 9)

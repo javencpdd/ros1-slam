@@ -1,0 +1,103 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 6,
+    "actual": 6,
+    "expected": 6
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "localization",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.107,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.tf_negctl"
+    },
+    {
+      "duration_s": 0.072,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.pose_contract"
+    },
+    {
+      "duration_s": 0.087,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.extrinsics"
+    },
+    {
+      "duration_s": 0.084,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.status_contract"
+    },
+    {
+      "duration_s": 0.454,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.adapters"
+    },
+    {
+      "duration_s": 0.096,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.recovery"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:localization.tf_negctl",
+      "criteria:localization.pose_contract",
+      "criteria:localization.extrinsics",
+      "criteria:localization.status_contract",
+      "criteria:localization.adapters",
+      "criteria:localization.recovery"
+    ],
+    "environment": "host",
+    "plan_id": "localization",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "localization:host_quick:b5d38319df10",
+    "suite_ids": [
+      "localization.tf_negctl",
+      "localization.pose_contract",
+      "localization.extrinsics",
+      "localization.status_contract",
+      "localization.adapters",
+      "localization.recovery"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Localization",
+  "verdict": "PASS"
+}
