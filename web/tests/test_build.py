@@ -166,3 +166,17 @@ class BuildTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+class A11yTests(unittest.TestCase):
+    def test_index_and_reports_pass(self):
+        import build
+        self.assertEqual(build.check_accessibility(
+            (ROOT / 'web/index.html').read_text(encoding='utf-8'), 'index'), 'ok')
+        data = build.load_reports(ROOT)
+        self.assertEqual(build.check_accessibility(build.render_reports(data), 'reports'), 'ok')
+
+    def test_negative_missing_lang_alt_nav(self):
+        import build
+        bad = '<html><body><nav><a href="x"></a></nav><img src="a.png"><h1>t</h1></body></html>'
+        with self.assertRaises(SystemExit):
+            build.check_accessibility(bad, 'bad')

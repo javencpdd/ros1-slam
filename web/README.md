@@ -123,3 +123,7 @@ python3 web/serve.py --root web/dist # 只服务构建产物，/note/ 与源码�
 - `web/reports.json` 为验收报告数据集：每条须有真实 `l1_ref` 且正文绑定 `commit`；`formal PASS` 校验 `passed==checks`；`local` 报告必须有非空 `not_run`，否则构建失败。
 - 构建生成 `reports/index.html`（确定性、无脚本），与资产同 manifest 计入 sha256；首页导航新增“验收报告”入口。
 - 回归：`python3 web/tests/test_build.py`（12 项，含伪造 formal、缺 NOT_RUN、设计门禁失败）。
+
+## 可访问性门禁（2026-12-07）
+
+`build.py` 在构建期对 `web/index.html` 与生成的报告页执行静态可访问性校验：`html[lang]`、恰一 `<h1>`、`img[alt]`、`nav[aria-label]`、链接须有文本/`aria-label` 或内部图片 `alt`。任一项不满足即拒绝构建。回归见 `web/tests/test_build.py` 的 `A11yTests`（正控 + 负控）。

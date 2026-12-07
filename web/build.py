@@ -23,6 +23,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = ROOT / 'web' / 'release_whitelist.json'
 REPORTS = ROOT / 'web' / 'reports.json'
+A11Y_PAGES = ('web/index.html', 'web/reports/index.html')
 DESIGN_CHECK = 'scripts/ops/verify_design_baseline.py'
 REPORT_STATUS = ('PASS', 'FAIL', 'LOCAL_EXIT', 'IN_PROGRESS')
 REPORT_SCOPE = ('formal', 'local')
@@ -46,6 +47,68 @@ def load_config(path):
         if pure.is_absolute() or '..' in pure.parts:
             raise SystemExit('配置含越界模式: %s' % pattern)
     return cfg
+
+
+def check_accessibility(html_text, label):
+    import html.parser
+
+    class Audit(html.parser.HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.lang = None
+            self.h1 = 0
+            self.img_missing_alt = 0
+            self.nav_missing_label = 0
+            self.empty_links = 0
+            self._in_link = False
+            self._link_text = ''
+            self._link_aria = False
+            self._link_img_alt = False
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag == 'html':
+                self.lang = (attrs.get('lang') or '').strip() or None
+            elif tag == 'h1':
+                self.h1 += 1
+            elif tag == 'img':
+                if 'alt' not in attrs:
+                    self.img_missing_alt += 1
+                elif self._in_link and (attrs.get('alt') or '').strip():
+                    self._link_img_alt = True
+            elif tag == 'nav' and not (attrs.get('aria-label') or '').strip():
+                self.nav_missing_label += 1
+            elif tag == 'a' and attrs.get('href') is not None:
+                self._in_link = True
+                self._link_text = ''
+                self._link_aria = bool((attrs.get('aria-label') or '').strip())
+
+        def handle_data(self, data):
+            if self._in_link:
+                self._link_text += data
+
+        def handle_endtag(self, tag):
+            if tag == 'a' and self._in_link:
+                if not self._link_text.strip() and not self._link_aria and not self._link_img_alt:
+                    self.empty_links += 1
+                self._in_link = False
+
+    audit = Audit()
+    audit.feed(html_text)
+    problems = []
+    if not audit.lang:
+        problems.append('html 缺 lang')
+    if audit.h1 != 1:
+        problems.append('h1 数量 %d != 1' % audit.h1)
+    if audit.img_missing_alt:
+        problems.append('%d 个 img 缺 alt' % audit.img_missing_alt)
+    if audit.nav_missing_label:
+        problems.append('%d 个 nav 缺 aria-label' % audit.nav_missing_label)
+    if audit.empty_links:
+        problems.append('%d 个链接无文本/aria-label' % audit.empty_links)
+    if problems:
+        raise SystemExit('可访问性校验失败(%s): %s' % (label, '; '.join(problems)))
+    return 'ok'
 
 
 def load_reports(root, path=None):
@@ -172,6 +235,7 @@ def git_provenance(root, files):
 def build(root, cfg, out, reports_path=None):
     files = collect(root, cfg)
     reports = load_reports(root, reports_path)
+    check_accessibility((root / 'web/index.html').read_text(encoding='utf-8'), 'web/index.html')
     config_bytes = json.dumps(cfg, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
     commit, dirty = git_provenance(root, files)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -189,7 +253,9 @@ def build(root, cfg, out, reports_path=None):
                                       'sha256': sha256_file(dest)})
         generated = tmp / 'web' / 'reports' / 'index.html'
         generated.parent.mkdir(parents=True, exist_ok=True)
-        generated.write_text(render_reports(reports), encoding='utf-8')
+        page_text = render_reports(reports)
+        check_accessibility(page_text, 'reports/index.html')
+        generated.write_text(page_text, encoding='utf-8')
         manifest['files'].append({'path': 'web/reports/index.html',
                                   'size': generated.stat().st_size,
                                   'sha256': sha256_file(generated)})
