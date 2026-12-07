@@ -1,0 +1,95 @@
+[entrypoint] 警告：/opt/ros1-slam/ws/devel/setup.bash 不存在 —— 尚未编译。
+[entrypoint]       进入容器后执行：bash /opt/ros1-slam/docker/build.sh
+[entrypoint] ROS_DISTRO=noetic  MASTER=http://127.0.0.1:11311  IP=888d27fec276
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 5,
+    "actual": 5,
+    "expected": 5
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.123,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.contract"
+    },
+    {
+      "duration_s": 0.263,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_policy"
+    },
+    {
+      "duration_s": 5.901,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.app"
+    },
+    {
+      "duration_s": 2.677,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_assembly"
+    },
+    {
+      "duration_s": 0.65,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_swap"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.contract",
+      "criteria:navigation.bt_policy",
+      "criteria:navigation.app",
+      "criteria:navigation.bt_assembly",
+      "criteria:navigation.bt_swap"
+    ],
+    "environment": "host",
+    "plan_id": "navigation",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "navigation:host_quick:83fb362af15e",
+    "suite_ids": [
+      "navigation.contract",
+      "navigation.bt_policy",
+      "navigation.app",
+      "navigation.bt_assembly",
+      "navigation.bt_swap"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "PASS"
+}

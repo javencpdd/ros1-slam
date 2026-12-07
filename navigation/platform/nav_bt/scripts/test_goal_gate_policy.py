@@ -22,6 +22,19 @@ GATE = os.path.join(HERE, "goal_gate.py")
 LAUNCH = os.path.join(HERE, "..", "launch", "bt_console.launch")
 
 
+
+def _call_name(node):
+    """Python 3.8 兼容的调用名渲染（ast.unparse 仅 3.9+）。"""
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+    else:
+        parts.append(type(node).__name__)
+    return ".".join(reversed(parts))
+
 class PolicyTests(unittest.TestCase):
 
     def test_main_check_refuses_unlisted_publisher(self):
@@ -85,7 +98,7 @@ class WiringTests(unittest.TestCase):
                    if isinstance(n, ast.FunctionDef) and n.name == "on_request"),
                   None)
         self.assertIsNotNone(fn, "on_request not found in goal_gate.py")
-        calls = sorted((n.lineno, ast.unparse(n.func))
+        calls = sorted((n.lineno, _call_name(n.func))
                        for n in ast.walk(fn) if isinstance(n, ast.Call))
         return tree, fn, calls
 
