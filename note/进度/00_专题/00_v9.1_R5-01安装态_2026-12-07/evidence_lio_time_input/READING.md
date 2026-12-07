@@ -1,6 +1,6 @@
 # T-20261208-26 · sim_adapter 逐点 time 透传（run1）
 
-- 时间：2026-12-08 05:23–05:25 CST；宿主/容器 `ros1-slam-sim`。
+- 时间：2026-12-08 06:23–06:25 CST；宿主/容器 `ros1-slam-sim`。
 - 基线：`2babe13a`；改动只涉及
   `navigation/robots/drivers/lite3_drivers/scripts/sim_adapter.py`。
 - 安装代际：`6e2319fcf370aca81cef98696e84c3859066987843aade03bee5f3beb7717163`，
@@ -33,14 +33,15 @@
   `/rslidar_points` 的 `time` 字段逐帧统计：
   - **time_nonzero=0 的帧：0 / 294**；
   - 全场 `time_min` 最小 **0.005840 s**、`time_max` 最大 **0.094495 s**；
-  - 逐帧 `time_max-time_min` 约 0.08–0.09 s，符合约 0.1 s 扫描周期
-    （首尾点被 `min_range=0.1` 等过滤，故极值略窄）。
+  - 逐帧跨度（`time_max-time_min`）中位 **0.0656 s**，min 0.0487 s、max 0.0873 s；
+    首尾点被 `min_range=0.1` 等过滤，跨度不必等于 0.1 s。
 - 同轮 Stage A 判据：`rc=1`、A④ **0.1220 FAIL**、`lio_loop=114.714 m`、
   `gt_loop=0.482 m`、IMU 200 Hz、点云 10 Hz。
 - 判读：**输入侧 time 已从“全 0”变为真实逐点扫描时间**；但消费侧 C16Handler 仍把
   `curvature` 置 0，因此本轮 LIO 未改善、A④ 仍 FAIL，符合本卡“单变量、不碰消费侧”的边界。
-- 退净：四口零新增监听、本跑派生零残留；样张 `lite3.pcd` 与 `m1_world.world`
-  起前=退后（`raw_logs/exitclean.A.txt`、`*.sha`）。
+- 退净：四口零新增监听、本跑派生零残留；样张 `lite3.pcd` 起前=退后
+  （`raw_logs/exitclean.A.txt`、`pcd.sha256.*`）。`m1_world.world` 本跑未留前后 sha，
+  不作“未变”声明。
 
 ## 4. 证据
 

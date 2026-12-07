@@ -19,7 +19,7 @@
   A④ 仍 0.1213 FAIL；本轮 `gt_loop` 0.490 m 正常。**单靠切 Velodyne 不能作为解**。
   同时该路径失去 C16 机体盒、只留 `blind=0.2` 球，P4 近场障碍可见性有回归风险；
   yaml `:33` 也明写“绝不可修正为 2”。因此本跑只作诊断，不替换生产路径。
-- 退净：四口零新增、本跑派生零残留；样张/世界件起前=退后（`raw_logs/`）。
+- 退净：四口零新增、本跑派生零残留；样张 `lite3.pcd` 起前=退后（`raw_logs/`）；世界件未留前后 sha，不作声明。
 - 证据：`run1/cloud_time.jsonl`、`run1_console.out`、`run1.rc`、`temp_diff.txt`、
   `install_identity.txt`、`run1/raw_logs/`。
 

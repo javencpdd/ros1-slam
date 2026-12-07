@@ -58,6 +58,6 @@
 ## 退净与完整性
 
 - 两跑 Stage A 退净：四口零新增、本跑派生零残留（`run*/raw_logs/exitclean.A.txt`、console）。
-- 样张 `lite3.pcd` 与 `m1_world.world` 起前=退后（`raw_logs/*.sha`）。
+- 样张 `lite3.pcd` 起前=退后（`raw_logs/pcd.sha256.*`）；世界件未留前后 sha，不作声明。
 - 采集进程随 Stage A teardown 收尾；`meta.json` 记录 phase_log 和计数。
 - 采集/分析脚本、`turn_probe.diff`、原始 console/logs 全部在 `run1_default/`、`run2_slow/`。
