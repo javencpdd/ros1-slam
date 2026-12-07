@@ -80,7 +80,10 @@ SUITES: Tuple[Suite, ...] = (
     Suite('localization.node_contract', 'localization',
           'navigation/platform/nav_platform/framework/tests',
           _PY + ('test_localization_contract',),
-          (), environment='container',
+          ('navigation/algorithms/localization',
+           'navigation/platform/nav_platform/src', 'navigation/interfaces',
+           'navigation/algorithms/common/trajectory_validation',
+           'navigation/algorithms/common/geometry'), environment='container',
           not_run_reason='needs rospy; container run 29/29 on 2026-11-30'),
     # localization · R2-03 外参单源与状态面（纯 Python，宿主亦可跑）
     Suite('localization.extrinsics', 'localization',
@@ -370,6 +373,8 @@ SCENARIOS: Tuple[Scenario, ...] = (
     Scenario('host_quick', 'Host quick (E0, no known red)', 'host', 'quick'),
     Scenario('host_full', 'Host full (E0, known red included)', 'host', 'full'),
     Scenario('explicit', 'Explicit suite selection', 'host', 'explicit'),
+    Scenario('container_quick', 'Target container quick (Python 3.8/ROS)', 'container', 'quick'),
+    Scenario('container_full', 'Target container full (Python 3.8/ROS)', 'container', 'full'),
 )
 
 SCENARIO_BY_ID: Dict[str, Scenario] = {s.scenario_id: s for s in SCENARIOS}
@@ -401,8 +406,10 @@ def select_suites(plan_id: str, quick: bool = False,
         return tuple(out)
     suites = tuple(SUITE_BY_ID[sid] for sid in plan.suite_ids)
     if quick:
+        container = __import__('os').environ.get('V8_VERIFY_CONTAINER') == '1'
         suites = tuple(
             s for s in suites
-            if s.environment == 'host' and not s.not_run_reason
-            and not s.known_red)
+            if not s.known_red
+            and ((s.environment == 'host' and not s.not_run_reason)
+                 or (container and s.environment == 'container')))
     return suites

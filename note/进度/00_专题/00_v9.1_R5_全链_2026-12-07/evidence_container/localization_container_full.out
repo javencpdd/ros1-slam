@@ -1,0 +1,117 @@
+[entrypoint] 警告：/opt/ros1-slam/ws/devel/setup.bash 不存在 —— 尚未编译。
+[entrypoint]       进入容器后执行：bash /opt/ros1-slam/docker/build.sh
+[entrypoint] ROS_DISTRO=noetic  MASTER=http://127.0.0.1:11311  IP=d7998a2df9c3
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 7,
+    "actual": 7,
+    "expected": 7
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "localization",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.122,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.tf_negctl"
+    },
+    {
+      "duration_s": 0.115,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.pose_contract"
+    },
+    {
+      "duration_s": 0.61,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.node_contract"
+    },
+    {
+      "duration_s": 0.139,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.extrinsics"
+    },
+    {
+      "duration_s": 0.168,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.status_contract"
+    },
+    {
+      "duration_s": 0.514,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.adapters"
+    },
+    {
+      "duration_s": 0.175,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.recovery"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:localization.tf_negctl",
+      "criteria:localization.pose_contract",
+      "criteria:localization.node_contract",
+      "criteria:localization.extrinsics",
+      "criteria:localization.status_contract",
+      "criteria:localization.adapters",
+      "criteria:localization.recovery"
+    ],
+    "environment": "container",
+    "plan_id": "localization",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "localization:container_full:72021454e875",
+    "suite_ids": [
+      "localization.tf_negctl",
+      "localization.pose_contract",
+      "localization.node_contract",
+      "localization.extrinsics",
+      "localization.status_contract",
+      "localization.adapters",
+      "localization.recovery"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Localization",
+  "verdict": "PASS"
+}

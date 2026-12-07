@@ -10,7 +10,11 @@ def build_run_spec(plan_id: str, quick: bool = False,
                   only=(), timeout_s: float = 600.0) -> RunSpec:
     get_plan(plan_id)
     only = tuple(only)
-    scenario_id = 'explicit' if only else ('host_quick' if quick else 'host_full')
+    if only:
+        scenario_id = 'explicit'
+    else:
+        env = 'container' if __import__('os').environ.get('V8_VERIFY_CONTAINER') == '1' else 'host'
+        scenario_id = '%s_%s' % (env, 'quick' if quick else 'full')
     suites = select_suites(plan_id, quick=quick, only=only)
     suite_ids = tuple(s.suite_id for s in suites)
     criteria = tuple(criteria_for(s) for s in suites)

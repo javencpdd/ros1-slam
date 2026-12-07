@@ -32,7 +32,11 @@ def _command(suite: Suite) -> Tuple[str, ...]:
 def run_suite(suite: Suite, timeout: float = 600.0) -> RunRecord:
     cwd = str((REPO_ROOT / suite.cwd).resolve())
     cmd = _command(suite)
-    if suite.environment != 'host' or suite.not_run_reason or not cmd:
+    container = os.environ.get('V8_VERIFY_CONTAINER') == '1'
+    runnable = suite.environment == 'host' and not suite.not_run_reason
+    if suite.environment == 'container' and container:
+        runnable = True
+    if not runnable or not cmd:
         return RunRecord(
             suite_id=suite.suite_id, command=cmd, cwd=cwd, rc=None,
             expected_rc=suite.expected_rc, status='NOT_RUN',
