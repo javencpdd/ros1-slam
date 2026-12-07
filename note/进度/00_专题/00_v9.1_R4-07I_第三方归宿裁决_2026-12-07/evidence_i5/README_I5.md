@@ -10,7 +10,7 @@
 - 干净检出（`git archive 40afbdd2`）**CLEAN_WS_SRC_ABSENT**——不依赖任何本地未跟踪件。
 - `docker/Dockerfile` 删除 `COPY ws/src`；`docker/docker-compose.yml` 删除 `../ws/src` 挂载（缺失 bind 源会被 docker 建出 root 空目录）。
   L1 复核发现首版漏删 `sim-viz`（viz profile）自写 volumes 的同一挂载，已补删该行并同步 `docker/README.md` 挂载清单；
-  复核 `grep -n "ws/src" docker/docker-compose.yml` 为 0 命中。
+  复核 `grep -n "ws/src" docker/docker-compose.yml` 仅余 4 行历史注释，活动挂载 0 命中。
 - 活跃引用同步：`tooling/build/README.md`（源码仅来自 navigation/仿真分仓）、`scripts/verify/test_launch_xml.sh`
   （扫描面 ws/src→navigation，93 份 launch、0 失败）、`note/开发避坑指南/04_算法与路径映射.md`
   （§1 入口、§2 SCAN/HDL/建图/感知、§3 驱动/第三方与数据面；安全行与 §9 命令一并订正）、
