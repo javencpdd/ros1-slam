@@ -187,10 +187,10 @@ def build(root, cfg, out, reports_path=None):
             shutil.copyfile(src, dest)
             manifest['files'].append({'path': rel, 'size': dest.stat().st_size,
                                       'sha256': sha256_file(dest)})
-        generated = tmp / 'reports' / 'index.html'
+        generated = tmp / 'web' / 'reports' / 'index.html'
         generated.parent.mkdir(parents=True, exist_ok=True)
         generated.write_text(render_reports(reports), encoding='utf-8')
-        manifest['files'].append({'path': 'reports/index.html',
+        manifest['files'].append({'path': 'web/reports/index.html',
                                   'size': generated.stat().st_size,
                                   'sha256': sha256_file(generated)})
         manifest['files'].sort(key=lambda item: item['path'])

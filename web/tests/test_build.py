@@ -98,13 +98,13 @@ class BuildTests(unittest.TestCase):
 
     def test_reports_page_generated(self):
         manifest = build.build(ROOT, self.cfg, self.out)
-        page = self.out / 'reports' / 'index.html'
+        page = self.out / 'web' / 'reports' / 'index.html'
         text = page.read_text(encoding='utf-8')
         self.assertIn('NOT_RUN', text)
         self.assertIn('LOCAL_EXIT', text)
         self.assertIn('not_run', text)
         paths = {item['path'] for item in manifest['files']}
-        self.assertIn('reports/index.html', paths)
+        self.assertIn('web/reports/index.html', paths)
 
     def test_report_forged_formal_rejected(self):
         ref = self.tmp / 'ref.md'
