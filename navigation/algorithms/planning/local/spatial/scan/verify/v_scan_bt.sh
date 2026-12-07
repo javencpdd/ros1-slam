@@ -30,9 +30,9 @@ if [ -n "${SCAN_WS_SETUP:-}" ]; then
   SETUP="$SCAN_WS_SETUP"
 else
   GEN=$(ls -dt /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/*/ 2>/dev/null | head -1)
-  SETUP="${GEN}install/setup.bash"
+  SETUP="${GEN}devel/setup.bash"
 fi
-[ -f "$SETUP" ] || { echo "FATAL: 目标代际 setup 不存在（$SETUP）"; exit 2; }
+[ -f "$SETUP" ] || { echo "FATAL: 目标代际 devel setup 不存在（$SETUP）"; exit 2; }
 source "$SETUP"
 set -u
 [ "${ROS_DISTRO:-}" = "noetic" ] || { echo "FATAL: ROS_DISTRO 非 noetic"; exit 2; }

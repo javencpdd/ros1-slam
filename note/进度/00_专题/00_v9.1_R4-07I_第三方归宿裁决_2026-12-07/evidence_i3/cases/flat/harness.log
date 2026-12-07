@@ -1,0 +1,12 @@
+[10:18:25] == [0] 环境预检 ==
+起前 11313 监听=0（须 0，否则先停旧栈）
+[10:18:25] == [1] roscore 11313 ==
+[10:18:28] == [2] scan_nav_sim（profile=flat，单入口全链）==
+[10:19:02] == [7] BT 发目标并判到达 ==
+probe = navigation/algorithms/planning/local/spatial/scan/verify/bt_scan_probe.py
+{"verdict": "FAIL", "reason": "outcome=failed", "goal": [-0.474, 3.598], "path_points": 120, "ready_s": 0.15, "reached_s": 106.94, "dist_end_m": 831.148, "arrived": false, "outcome": "failed", "outcome_seq": 1, "planner_mode": "signal", "events": [["arrival_reset", "", 0], ["queued", "", 0], ["arrival_start", "", 120], ["path_ready", "", 120], ["recovered_skip", "failed", 0]]}
+FSM 迁移行=122 ⇒ /tmp/scan_bt_run/fsm_transitions.log（诊断，不入判定）
+SCAN-BT 结论 = FAIL|BT/SCAN 集成未达成（见 probe.json）
+[10:21:31] -- teardown --
+残留进程: (空=净)
+11313 监听: 0

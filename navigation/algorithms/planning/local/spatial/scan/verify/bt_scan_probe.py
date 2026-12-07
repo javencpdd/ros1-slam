@@ -13,6 +13,7 @@ Verdict gates (A7 P3 口径, zero self-set values):
 Exit: 0 PASS, 1 FAIL, 9 INVALID (a prerequisite/topic never appeared).
 """
 import json
+import os
 import sys
 import time
 
@@ -74,6 +75,7 @@ def main():
         print(json.dumps({'verdict': 'INVALID', 'reason': 'BT status or odom never seen'}))
         return 9
 
+    time.sleep(float(os.environ.get('SCAN_GOAL_WARMUP', '0')))
     goal = PoseStamped()
     goal.header.frame_id = 'world'
     goal.pose.position.x, goal.pose.position.y, goal.pose.position.z = GOAL[0], GOAL[1], 0.0

@@ -1,0 +1,4 @@
+[INFO] [1796638418.772960, 15.434000]: [p4-bt] bt_goal_sent=-2.85,1.54
+[INFO] [1796638419.344276, 15.685000]: [p4-bt] path_status={"ok": true, "points": 120}
+[INFO] [1796638419.363596, 15.694000]: [p4-bt] injected=-1.75,1.01
+{"verdict": "INVALID", "reason": "disturbance not seen (0<20)", "detail": {"steps": ["bt_goal_sent=-2.85,1.54", "path_status={\"ok\": true, \"points\": 120}", "injected=-1.75,1.01"], "goal": [-2.849, 1.542, 3.175, 4.709], "traj_before": {"start_time": 15.506, "n_ctrl": 24, "first": [-0.065, 0.016], "last": [-2.842, 1.538]}, "inject": {"model": "obs_5", "lio_at": [-1.751, 1.008], "world_at": [-1.739, 0.888], "frac": 0.6, "occ_pts_near": 0}, "restore": {"ok": true, "delta_m": 0.0, "qdelta": 0.0, "tol_m": 0.02, "qtol": 0.001, "why": ""}}, "steps": ["bt_goal_sent=-2.85,1.54", "path_status={\"ok\": true, \"points\": 120}", "injected=-1.75,1.01"]}
