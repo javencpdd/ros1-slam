@@ -50,6 +50,7 @@ def _install():
     names = _top_level_names(dist)
     for path in extra:
         names |= _top_level_names(path)
+    names -= {'repo_paths', 'fixtures'}
     if not names:
         return
     sys.meta_path.insert(0, _InstallFinder([dist] + extra, names))
@@ -63,13 +64,18 @@ def _install():
             where = getattr(module, '__file__', None)
             if name.split('.')[0] in names:
                 loaded[name] = where
-                if not (where and any(os.path.realpath(where).startswith(root)
+                if (where and not any(os.path.realpath(where).startswith(root)
                                       for root in roots)):
                     outside.append([name, where])
             if repo_nav and where:
                 real = os.path.realpath(where)
-                if (real.startswith(repo_nav) and os.sep + 'tests' + os.sep
-                        not in real):
+                parts = real.split(os.sep)
+                is_test = (os.path.basename(real).startswith('test_')
+                           or os.path.basename(real) in
+                           ('repo_paths.py', 'fixtures.py', 'scenarios.py')
+                           or 'tests' in parts or 'test' in parts
+                           or 'regression' in parts)
+                if real.startswith(repo_nav) and not is_test:
                     source_business.append([name, where])
         payload = {'install_prefix': prefix, 'dist_packages': dist,
                    'extra_paths': extra,

@@ -157,7 +157,9 @@ class AppTests(unittest.TestCase):
                 shutil.copyfile(repo / 'data/maps/generated/nist_sensor_v2.json', map_path)
                 resolved = app_config.load_app(app_path, root=repo)
                 self.assertEqual(resolved['map_path'], map_path)
-                self.assertIn(repo, resolved['task_path'].parents)
+                install = os.environ.get('NAV_INSTALL_PREFIX')
+                self.assertTrue(install and install in str(resolved['task_path'])
+                                or repo in resolved['task_path'].parents)
 
     def test_lio_app_selects_loc_graph(self):
         app_path = FRAMEWORK / 'fixtures' / 'apps' / 'nist_sensor_3d_lio.yaml'

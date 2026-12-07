@@ -1,0 +1,54 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 1,
+    "PASS": 0,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": "/evidence",
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [
+    "map_views.views"
+  ],
+  "plan_id": "map_views",
+  "quick": false,
+  "reasons": [
+    "not run: map_views.views"
+  ],
+  "records": [
+    {
+      "duration_s": 0.0,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": null,
+      "reason": "map views suite is R3-03 scope",
+      "status": "NOT_RUN",
+      "suite_id": "map_views.views"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:map_views.views"
+    ],
+    "environment": "install",
+    "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/23f4d62ae747a6b6d3879eb7cc342fc74bcce2fa59ee9b24c57ccf1ff32acc54/install",
+    "plan_id": "map_views",
+    "scenario_id": "install_full",
+    "scenario_title": "Installed tree full (business code from install)",
+    "selection": "full",
+    "spec_id": "map_views:install_full:5467b5e13b4b",
+    "suite_ids": [
+      "map_views.views"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Map Views",
+  "verdict": "INVALID"
+}

@@ -7,6 +7,7 @@ assist 否决误切、contract 门值反算真的进 GaitDecision、模板态拒
 也不加载 grid_map_msgs（缺省走 ImportError 降级分支，接线由 on_elevation
 直接喂假消息验证）。
 """
+import os
 import sys as _sys
 from pathlib import Path as _Path
 
@@ -27,7 +28,9 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
 sys.path.insert(0, str(FRAMEWORK))
 
-NODE_PATH = FRAMEWORK / 'nodes/stair_gait_guard_node.py'
+_install = os.environ.get('NAV_INSTALL_PREFIX')
+NODE_PATH = (Path(_install) / 'share/nav_platform/framework/nodes/stair_gait_guard_node.py'
+             if _install else FRAMEWORK / 'nodes/stair_gait_guard_node.py')
 
 SUPPORT_MAP = {
     'schema_version': 1, 'kind': 'support_map', 'frame': 'map',

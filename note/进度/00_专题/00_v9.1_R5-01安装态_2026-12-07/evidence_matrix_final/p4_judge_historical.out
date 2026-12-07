@@ -1,0 +1,7 @@
+项            判定       读数                                                         备注
+1 正常导航       FAIL     gt=0.034 m est=0.039 身份:无任务受理凭据                            frames=1472 travel=1.036 bt=reached
+2 障碍安全       PASS     A2=PASS A=PASS B=PASS C=PASS D=PASS                        在线PASS(zero=14.92s,pen=0)
+3 定位失效       FAIL     delay=0.694 s coast=0.129 m after_v=0.0 恢复不动 新任务未解锁        nodes=9
+4 取消安全       INVALID  注入时已停（取消语义未被验证）                                            -
+————————————————————————————————————————————————————————————————————————————————————————————————————
+四项：1 PASS / 3 未通过

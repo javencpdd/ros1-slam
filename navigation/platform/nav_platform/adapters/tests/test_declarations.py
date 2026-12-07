@@ -72,12 +72,12 @@ class DeclarationTests(unittest.TestCase):
     def test_cli(self):
         import json
         import subprocess
-        result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/declarations.py'),
+        result = subprocess.run([sys.executable, '-B', str(decl.__file__),
                                  'matrix', str(MDIR)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
         verdict = json.loads(result.stdout)
         self.assertEqual(verdict['ok_count'], 2)
-        result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/declarations.py')],
+        result = subprocess.run([sys.executable, '-B', str(decl.__file__)],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 9)
 

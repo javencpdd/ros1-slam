@@ -1,0 +1,50 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": null,
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "integration",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 1.171,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.build_entrypoints"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:integration.build_entrypoints"
+    ],
+    "environment": "host",
+    "install_prefix": null,
+    "plan_id": "integration",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "integration:explicit:90c672723e4d",
+    "suite_ids": [
+      "integration.build_entrypoints"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Integration",
+  "verdict": "PASS"
+}

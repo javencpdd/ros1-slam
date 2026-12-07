@@ -1,0 +1,204 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 15,
+    "actual": 15,
+    "expected": 15
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": null,
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "safety",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.13,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.velocity_limit"
+    },
+    {
+      "duration_s": 0.127,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.pose_safety"
+    },
+    {
+      "duration_s": 0.702,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.framework"
+    },
+    {
+      "duration_s": 0.497,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.gates"
+    },
+    {
+      "duration_s": 0.116,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.gait_pure"
+    },
+    {
+      "duration_s": 0.116,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.ultrasonic"
+    },
+    {
+      "duration_s": 0.171,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.contracts"
+    },
+    {
+      "duration_s": 0.235,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.authorization"
+    },
+    {
+      "duration_s": 0.149,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.arbiter"
+    },
+    {
+      "duration_s": 0.149,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.limits"
+    },
+    {
+      "duration_s": 0.177,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.watchdog"
+    },
+    {
+      "duration_s": 0.152,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.stop"
+    },
+    {
+      "duration_s": 0.127,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.guards"
+    },
+    {
+      "duration_s": 0.115,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.bypass"
+    },
+    {
+      "duration_s": 0.148,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.localization_revoke"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:safety.velocity_limit",
+      "criteria:safety.pose_safety",
+      "criteria:safety.framework",
+      "criteria:safety.gates",
+      "criteria:safety.gait_pure",
+      "criteria:safety.ultrasonic",
+      "criteria:safety.contracts",
+      "criteria:safety.authorization",
+      "criteria:safety.arbiter",
+      "criteria:safety.limits",
+      "criteria:safety.watchdog",
+      "criteria:safety.stop",
+      "criteria:safety.guards",
+      "criteria:safety.bypass",
+      "criteria:safety.localization_revoke"
+    ],
+    "environment": "container",
+    "install_prefix": null,
+    "plan_id": "safety",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "safety:container_full:105461f95be1",
+    "suite_ids": [
+      "safety.velocity_limit",
+      "safety.pose_safety",
+      "safety.framework",
+      "safety.gates",
+      "safety.gait_pure",
+      "safety.ultrasonic",
+      "safety.contracts",
+      "safety.authorization",
+      "safety.arbiter",
+      "safety.limits",
+      "safety.watchdog",
+      "safety.stop",
+      "safety.guards",
+      "safety.bypass",
+      "safety.localization_revoke"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Safety",
+  "verdict": "PASS"
+}

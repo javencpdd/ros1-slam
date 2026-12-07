@@ -1,0 +1,131 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 1,
+    "PASS": 7,
+    "actual": 8,
+    "expected": 8
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": "/evidence",
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [
+    "integration.build_entrypoints"
+  ],
+  "plan_id": "integration",
+  "quick": false,
+  "reasons": [
+    "not run: integration.build_entrypoints"
+  ],
+  "records": [
+    {
+      "duration_s": 0.387,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.interfaces"
+    },
+    {
+      "duration_s": 0.2,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.capability"
+    },
+    {
+      "duration_s": 0.219,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.trajectory_validation"
+    },
+    {
+      "duration_s": 0.736,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.contracts"
+    },
+    {
+      "duration_s": 0.0,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": null,
+      "reason": "source build-entrypoint suite; not an installed-tree case",
+      "status": "NOT_RUN",
+      "suite_id": "integration.build_entrypoints"
+    },
+    {
+      "duration_s": 0.929,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.target_workspace"
+    },
+    {
+      "duration_s": 2.729,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.framework"
+    },
+    {
+      "duration_s": 28.51,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.gate_chain"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:integration.interfaces",
+      "criteria:integration.capability",
+      "criteria:integration.trajectory_validation",
+      "criteria:integration.contracts",
+      "criteria:integration.build_entrypoints",
+      "criteria:integration.target_workspace",
+      "criteria:integration.framework",
+      "criteria:integration.gate_chain"
+    ],
+    "environment": "install",
+    "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/23f4d62ae747a6b6d3879eb7cc342fc74bcce2fa59ee9b24c57ccf1ff32acc54/install",
+    "plan_id": "integration",
+    "scenario_id": "install_full",
+    "scenario_title": "Installed tree full (business code from install)",
+    "selection": "full",
+    "spec_id": "integration:install_full:e1a594f73267",
+    "suite_ids": [
+      "integration.interfaces",
+      "integration.capability",
+      "integration.trajectory_validation",
+      "integration.contracts",
+      "integration.build_entrypoints",
+      "integration.target_workspace",
+      "integration.framework",
+      "integration.gate_chain"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Integration",
+  "verdict": "INVALID"
+}

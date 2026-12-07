@@ -1,0 +1,50 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": "/evidence",
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "tracking",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.238,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "tracking.monitor"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:tracking.monitor"
+    ],
+    "environment": "install",
+    "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/23f4d62ae747a6b6d3879eb7cc342fc74bcce2fa59ee9b24c57ccf1ff32acc54/install",
+    "plan_id": "tracking",
+    "scenario_id": "install_full",
+    "scenario_title": "Installed tree full (business code from install)",
+    "selection": "full",
+    "spec_id": "tracking:install_full:f1da07eb4a7f",
+    "suite_ids": [
+      "tracking.monitor"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Tracking",
+  "verdict": "PASS"
+}

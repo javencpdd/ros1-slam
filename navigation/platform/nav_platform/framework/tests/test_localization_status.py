@@ -206,8 +206,12 @@ class SchemaCrossCheckTest(unittest.TestCase):
         except ImportError:  # 缺包就跳过，不把缺包当通过
             self.skipTest('navigation_interfaces not importable')
         resolved = os.path.dirname(os.path.abspath(nav.__file__))
-        self.assertEqual(os.path.realpath(resolved), os.path.realpath(
-            os.path.join(interfaces, 'navigation_interfaces')),
+        install = os.environ.get('NAV_INSTALL_PREFIX')
+        expected = (os.path.join(install, 'lib/python3/dist-packages',
+                                 'navigation_interfaces')
+                    if install else os.path.join(interfaces,
+                                                 'navigation_interfaces'))
+        self.assertEqual(os.path.realpath(resolved), os.path.realpath(expected),
             'navigation_interfaces 解析到了 %s（应为源码树）；devel 副本可能已过期' % resolved)
         self.nav = nav
 

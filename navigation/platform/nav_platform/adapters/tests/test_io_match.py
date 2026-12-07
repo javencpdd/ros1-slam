@@ -82,7 +82,7 @@ class IoMatchTests(unittest.TestCase):
 
     def test_cli(self):
         import subprocess
-        result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/io_match.py'),
+        result = subprocess.run([sys.executable, '-B', str(io_match.__file__),
                                  'wiring', str(MDIR), '--select=' + ','.join(EIGHT)],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
@@ -90,7 +90,7 @@ class IoMatchTests(unittest.TestCase):
         verdict = json.loads(result.stdout)
         self.assertTrue(verdict['ok'])
         self.assertGreaterEqual(len(verdict['wires']), 8)
-        result = subprocess.run([sys.executable, '-B', str(_PKG / 'src/nav_platform/adapters/io_match.py')],
+        result = subprocess.run([sys.executable, '-B', str(io_match.__file__)],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 9)
 

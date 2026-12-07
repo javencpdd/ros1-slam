@@ -24,8 +24,9 @@ INDEX = FRAMEWORK / 'fixtures' / 'package_index.json'
 
 
 def check(manifests, graph):
+    from nav_platform.assembly import cli as cli_mod
     proc = subprocess.run(
-        [sys.executable, '-B', str(FRAMEWORK.parent / 'src/nav_platform/assembly/cli.py'), 'check', str(manifests),
+        [sys.executable, '-B', str(Path(cli_mod.__file__)), 'check', str(manifests),
          str(graph), '--package-index', str(INDEX)],
         cwd=str(REPO), text=True, capture_output=True)
     try:

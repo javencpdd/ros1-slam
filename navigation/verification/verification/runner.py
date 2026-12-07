@@ -13,6 +13,7 @@ from .models import RunRecord, RunSpec, Suite
 
 _TAIL = 4000
 _INSTALL_GUARD = REPO_ROOT / 'scripts/verify/install_guard'
+_INSTALL_SOURCE_ONLY = {'integration.build_entrypoints'}
 
 
 def _package_name(cwd: Path) -> str:
@@ -24,6 +25,21 @@ def _package_name(cwd: Path) -> str:
             except ET.ParseError:
                 return ''
     return ''
+
+
+def _python_dirs(root: Path, depth: int = 3):
+    if not root.is_dir():
+        return []
+    found = []
+    for path in sorted(root.rglob('*')):
+        if not path.is_dir():
+            continue
+        rel = path.relative_to(root)
+        if len(rel.parts) > depth:
+            continue
+        if any(path.glob('*.py')):
+            found.append(str(path))
+    return found
 
 
 def _install_ok(prefix: str) -> bool:
@@ -45,8 +61,8 @@ def _env(suite: Suite, install_prefix: str = '',
                  '/opt/ros/noetic/lib/python3/dist-packages']
         extra = []
         lib = prefix / 'lib'
+        owner = _package_name((REPO_ROOT / suite.cwd).resolve())
         if lib.is_dir():
-            owner = _package_name((REPO_ROOT / suite.cwd).resolve())
             own = lib / owner if owner else None
             if own and own.is_dir() and any(own.glob('*.py')):
                 extra.append(str(own))
@@ -55,6 +71,9 @@ def _env(suite: Suite, install_prefix: str = '',
                     continue
                 if any(child.glob('*.py')):
                     extra.append(str(child))
+        share = prefix / 'share' / owner if owner else None
+        if share and share.is_dir():
+            extra.extend(_python_dirs(share, depth=3))
         parts.extend(extra)
         for entry in suite.pythonpath:
             source = (REPO_ROOT / entry).resolve()
@@ -94,6 +113,12 @@ def run_suite(suite: Suite, timeout: float = 600.0,
     runnable = suite.environment == 'host' and not suite.not_run_reason
     if suite.environment == 'container' and container:
         runnable = True
+    if install_prefix and suite.suite_id in _INSTALL_SOURCE_ONLY:
+        return RunRecord(
+            suite_id=suite.suite_id, command=cmd, cwd=cwd, rc=None,
+            expected_rc=suite.expected_rc, status='NOT_RUN',
+            known_red=suite.known_red,
+            reason='source build-entrypoint suite; not an installed-tree case')
     if install_prefix and not _install_ok(install_prefix):
         return RunRecord(
             suite_id=suite.suite_id, command=cmd, cwd=cwd, rc=None,

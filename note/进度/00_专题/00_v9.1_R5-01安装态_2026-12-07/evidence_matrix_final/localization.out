@@ -1,0 +1,116 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 7,
+    "actual": 7,
+    "expected": 7
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": "/evidence",
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "localization",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.367,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.tf_negctl"
+    },
+    {
+      "duration_s": 0.18,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.pose_contract"
+    },
+    {
+      "duration_s": 1.056,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.node_contract"
+    },
+    {
+      "duration_s": 0.319,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.extrinsics"
+    },
+    {
+      "duration_s": 0.304,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.status_contract"
+    },
+    {
+      "duration_s": 0.93,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.adapters"
+    },
+    {
+      "duration_s": 0.208,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.recovery"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:localization.tf_negctl",
+      "criteria:localization.pose_contract",
+      "criteria:localization.node_contract",
+      "criteria:localization.extrinsics",
+      "criteria:localization.status_contract",
+      "criteria:localization.adapters",
+      "criteria:localization.recovery"
+    ],
+    "environment": "install",
+    "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/23f4d62ae747a6b6d3879eb7cc342fc74bcce2fa59ee9b24c57ccf1ff32acc54/install",
+    "plan_id": "localization",
+    "scenario_id": "install_full",
+    "scenario_title": "Installed tree full (business code from install)",
+    "selection": "full",
+    "spec_id": "localization:install_full:72021454e875",
+    "suite_ids": [
+      "localization.tf_negctl",
+      "localization.pose_contract",
+      "localization.node_contract",
+      "localization.extrinsics",
+      "localization.status_contract",
+      "localization.adapters",
+      "localization.recovery"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Localization",
+  "verdict": "PASS"
+}

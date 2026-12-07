@@ -166,15 +166,15 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(reason('task', data), 'E_SCHEMA_REQUIRED')
 
     def test_cli_rc_and_reason(self):
-        ok = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/contracts/validate.py'), 'map',
+        ok = subprocess.run([sys.executable, '-B', str(Path(contract.__file__).with_name('validate.py')), 'map',
                              str(HERE / 'fixtures/map_ml_two_surfaces.json')], capture_output=True, text=True)
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
         self.assertTrue(json.loads(ok.stdout)['ok'])
-        bad = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/contracts/validate.py'), 'map',
+        bad = subprocess.run([sys.executable, '-B', str(Path(contract.__file__).with_name('validate.py')), 'map',
                               str(HERE / 'fixtures/neg_map_collapse.json')], capture_output=True, text=True)
         self.assertEqual(bad.returncode, 5)
         self.assertEqual(json.loads(bad.stdout)['reason'], 'E_MAP_ML_COLLAPSE')
-        usage = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/contracts/validate.py')], capture_output=True, text=True)
+        usage = subprocess.run([sys.executable, '-B', str(Path(contract.__file__).with_name('validate.py'))], capture_output=True, text=True)
         self.assertEqual(usage.returncode, 9)
 
 
