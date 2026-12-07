@@ -11,9 +11,10 @@
 set +u
 unset ROS_DISTRO ROS_VERSION ROS_PYTHON_VERSION
 source /opt/ros/noetic/setup.bash
-source /home/ros1-slam/ws/devel/setup.bash
+ROOT=${ROS1_SLAM_ROOT:-/home/ros1-slam}
+WS_SETUP=${SCAN_WS_SETUP:-$ROOT/ws/devel/setup.bash}
+[ -f "$WS_SETUP" ] && source "$WS_SETUP"
 set -u
-ROOT=/home/ros1-slam
 L70=$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch
 NP=0; NF=0
 mark(){ if [ "$1" = "0" ]; then NP=$((NP+1)); printf '[PASS] %s\n' "$2"; else NF=$((NF+1)); printf '[FAIL] %s\n' "$2"; fi; }
@@ -48,7 +49,7 @@ from roslaunch.substitution_args import resolve_args
 print(resolve_args('$(find lite3_scan)/launch/lio_relay_sim.launch'))
 PYEOF
 )
-[ -f "$RES" ] && case "$RES" in *navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch) mark 0 "L3 替换引擎解析目标＝$RES（在位且属壳包）";; *) mark 1 "L3 解析到意外路径：$RES";; esac \
+[ -f "$RES" ] && case "$RES" in *navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch|*/lite3_scan/launch/lio_relay_sim.launch) mark 0 "L3 替换引擎解析目标＝$RES（在位且属壳包）";; *) mark 1 "L3 解析到意外路径：$RES";; esac \
               || mark 1 "L3 解析结果不是在册文件：${RES:-空}"
 
 # L4 展开级零命中：70 的 include 目标串里不得再指 30_3rd 的旧 relay（上游引用消失，展开后再核一次）
@@ -75,10 +76,10 @@ PYEOF
                          || mark 1 "L5 odom_in 变了或缺失：$ODO"
 
 # L6 展开清单里壳包 relay 必须以**绝对路径**在位，且旧 relay 不得出现（展开级证据，比文本 grep 强一档）
-HRSIM=$(echo "$FILES" | grep -c 'navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch')
+HRSIM=$(echo "$FILES" | grep -Ec '(navigation/algorithms/planning/local/spatial/scan|/lite3_scan)/launch/lio_relay_sim.launch')
 H3RD=$(echo "$FILES" | grep -c '30_3rd.*lio_relay[.]launch')
 [ "$HRSIM" = "1" ] && [ "$H3RD" = "0" ] \
-  && mark 0 "L6 展开读到的 relay 只有壳包件（rsim=1 旧件=0）；30_3rd 侧仍被读的是 advanced_param.xml（参数件，非 relay）" \
+  && mark 0 "L6 展开读到的 relay 只有壳包件（rsim=1 旧件=0）；参数件由壳包 base 副本提供" \
   || mark 1 "L6 展开面 relay 指认异常（rsim=$HRSIM 应1，旧件=$H3RD 应0）"
 
 # L7 展开后的节点面：relay 与 SCAN 消费者都必须在拓扑里（零 roscore，只看 --nodes 的展开结果）
@@ -87,6 +88,21 @@ NNODE=$(echo "$NODES" | grep -c '^/')
 echo "$NODES" | grep -q '^/lio_odom_vehicle_relay$' && echo "$NODES" | grep -q '^/scan_planner_node$' && [ "$NNODE" -ge 5 ] \
   && mark 0 "L7 展开节点数=$NNODE，含 /lio_odom_vehicle_relay 与 /scan_planner_node（批2 接线在展开态成立）" \
   || mark 1 "L7 展开节点面缺件（节点数=$NNODE 清单=[$NODES]）"
+
+# L8 参数件随壳包：default 指壳包 base 副本且 rospack 面内文件在位（30_3rd 原件不动）
+read -r PKG REL <<EOF8
+$(python3 - "$L70" <<'PYEOF'
+import io, re, sys
+s = io.open(sys.argv[1], encoding='utf-8').read()
+m = re.search(r'name="advanced_param"\s+default="\$\(find ([^)]+)\)/([^"]+)"', s)
+print('%s %s' % (m.group(1), m.group(2)) if m else 'ABSENT ABSENT')
+PYEOF
+)
+EOF8
+BRES=$(rospack find "$PKG" 2>/dev/null)
+[ -n "$BRES" ] && [ -f "$BRES/$REL" ] \
+  && mark 0 "L8 参数件随壳包：$PKG/$REL（rospack=$BRES）" \
+  || mark 1 "L8 参数件不在壳包安装面：pkg=$PKG rel=$REL rospack=$BRES"
 
 echo "=================================================="
 echo "SLE VERDICT: PASS=$NP FAIL=$NF"
