@@ -1,0 +1,40 @@
+{
+  "nav_platform": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/ee805c1189edb19224090f6903dbff4b56559b289dbb1c85727a357b5c45a2ed/install/lib/python3/dist-packages/nav_platform/__init__.py",
+  "nav_maps": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/ee805c1189edb19224090f6903dbff4b56559b289dbb1c85727a357b5c45a2ed/install/lib/python3/dist-packages/nav_maps/__init__.py",
+  "app": "/opt/ros1-slam/navigation/platform/nav_platform/framework/fixtures/apps/m2_far_est_r401c.yaml",
+  "map_entry": {
+    "map_id": "v8_m1_hdl",
+    "version": 2,
+    "path": "data/maps/generated/v8_m1_hdl_v2.json",
+    "frame": "map",
+    "surfaces": 1,
+    "sha256": "f0cfe4a904b08820ec07242b1d40de1a4aad39d8fcc8804b3d65116eadb2d745",
+    "label": "regenerated from mapped_m1.pcd by 2f5d640e; z_align=1; cells differ from v1 (known)"
+  },
+  "map_path": "/opt/ros1-slam/data/maps/generated/v8_m1_hdl_v2.json",
+  "registry_sha256": "f0cfe4a904b08820ec07242b1d40de1a4aad39d8fcc8804b3d65116eadb2d745",
+  "actual_sha256": "f0cfe4a904b08820ec07242b1d40de1a4aad39d8fcc8804b3d65116eadb2d745",
+  "sha_match": true,
+  "task": "/opt/ros1-slam/data/maps/generated/m2_far_est_v1_task.json",
+  "task_map": {
+    "map_id": "v8_m1_hdl",
+    "map_version": 2
+  },
+  "registry": "/opt/ros1-slam/data/maps/registry.json",
+  "registry_entries": 11,
+  "registry_ok": 9,
+  "registry_failures": [
+    {
+      "map_id": "v8_m1_hdl",
+      "version": 1,
+      "path": "data/maps/generated/v8_m1_hdl_v1.json",
+      "error": "RegistryError('E_MAP_SHA: v8_m1_hdl sha256 mismatch')"
+    },
+    {
+      "map_id": "ramp_scan10",
+      "version": 2,
+      "path": "data/maps/generated/r3_01_ramp/ramp_scan10_v2_fused.json",
+      "error": "RegistryError('E_MAP_SHA: ramp_scan10 sha256 mismatch')"
+    }
+  ]
+}
