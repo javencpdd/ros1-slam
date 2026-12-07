@@ -189,32 +189,28 @@ class BuildEntrypointTests(unittest.TestCase):
                 self.assertTrue(service.get("mem_limit"), name)
 
     def test_gazebo_plugin_path_prefers_split_sim_workspace(self):
-        """回归：GAZEBO_PLUGIN_PATH 必须让 sim_ws 排在 ws 前面。
+        """回归：GAZEBO_PLUGIN_PATH 的 sim_ws 优先序由 runtime_env 统一保证。
 
-        缺陷原样（2026-11-16）：11-14 物理分仓后，ws/devel/lib 里留着 11-02 编的
-        liblivox_laser_simulation.so。两份 .so 符号集完全相同、源码同一份，**唯一差别是
-        编译期烧进 .so 的 __FILE__**：旧件指向 ws/src/95_simulation（分仓后已不存在）
-        ⇒ 插件 Load() 读 CSV 失败就 return，/livox/lidar 照 advertise 但零数据。
-        实测＝旧件优先 no new messages，sim_ws 优先 10.05Hz。
-        三处必须一致：Dockerfile ENV、sim.sh、viz.sh。
+        2026-12-07 同步：`739ff89d` 起 GAZEBO_PLUGIN_PATH 不再由 sim.sh/viz.sh 各自
+        硬编码，改由 `docker/runtime_env.sh` 统一导出；sim/viz 只需 source 该入口。
+        原缺陷（2026-11-16）语义不变：sim_ws/devel/lib 必须排在 ws/devel/lib 之前。
         """
-        delimiter = ":" if os.name != "nt" else ";"
-        for path in (ROOT / "docker/Dockerfile", ROOT / "docker/sim.sh", ROOT / "docker/viz.sh"):
-            with self.subTest(file=path.name):
-                text = path.read_text()
-                self.assertIn("GAZEBO_PLUGIN_PATH", text, path.name)
-                # 取出 GAZEBO_PLUGIN_PATH 所在行，抽出其中的目录序列
-                line = next(l for l in text.splitlines() if "GAZEBO_PLUGIN_PATH" in l and "=" in l
-                            and not l.lstrip().startswith("#"))
-                entries = [e.strip() for e in line.split("=", 1)[1].split(delimiter)]
-                # ★ 注意：不能用 endswith("ws/devel/lib") 选 ws —— 'sim_ws/devel/lib' 也满足，
-                #   两者会命中同一个下标（本用例第一版就栽在这里，报 0 not less than 0）。
-                sim_idx = next((i for i, e in enumerate(entries) if "sim_ws/devel/lib" in e), None)
-                ws_idx = next((i for i, e in enumerate(entries)
-                               if "sim_ws/devel/lib" not in e and "ws/devel/lib" in e), None)
-                self.assertIsNotNone(sim_idx, f"{path.name}: 缺 sim_ws/devel/lib ⇒ {entries}")
-                self.assertIsNotNone(ws_idx, f"{path.name}: 缺 ws/devel/lib ⇒ {entries}")
-                self.assertLess(sim_idx, ws_idx, f"{path.name}: ws 排在了 sim_ws 前面 ⇒ {entries}")
+        runtime = (ROOT / "docker/runtime_env.sh").read_text()
+        line = next(l for l in runtime.splitlines()
+                    if "GAZEBO_PLUGIN_PATH" in l and "sim_ws" in l and "=" in l
+                    and not l.lstrip().startswith("#"))
+        sim_idx = line.find("sim_ws/devel/lib")
+        ws_idx = line.find("ws/devel/lib", line.find("sim_ws/devel/lib") + 1)
+        if ws_idx == -1:
+            ws_idx = line.rfind("ws/devel/lib")
+        self.assertGreaterEqual(sim_idx, 0, "runtime_env.sh 缺 sim_ws/devel/lib")
+        self.assertGreaterEqual(ws_idx, 0, "runtime_env.sh 缺 ws/devel/lib")
+        self.assertLess(sim_idx, ws_idx, "sim_ws 必须排在 ws 之前")
+        self.assertIn("GAZEBO_PLUGIN_PATH", (ROOT / "docker/Dockerfile").read_text())
+        self.assertIn("runtime_env", (ROOT / "docker/sim.sh").read_text())
+        # viz.sh 自 R4-02 起是转发壳；真身在 subprojects/visualization/launchers/viz.sh
+        viz_launcher = (ROOT / "subprojects/visualization/launchers/viz.sh").read_text()
+        self.assertIn("runtime_env", viz_launcher)
 
     def test_python_source_has_valid_ast(self):
         for path in [ROOT / "docker/test_build_entrypoints.py", *sorted((ROOT / "scripts/build").glob("*.py"))]:

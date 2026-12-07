@@ -291,7 +291,7 @@ SUITES: Tuple[Suite, ...] = (
     Suite('integration.framework', 'integration',
           'navigation/platform/nav_platform/framework/tests',
           _PY + ('test_framework',),
-          ()),
+          (('navigation/platform/nav_platform/src', 'navigation/interfaces', 'navigation/maps/nav_maps', 'navigation/algorithms/common/trajectory_validation', 'navigation/algorithms/common/geometry', 'navigation/robots/gait'))),
     Suite('integration.gate_chain', 'integration',
           'scripts/verify',
           ('bash', 'run_gate_chain.sh'),
