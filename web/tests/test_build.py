@@ -164,9 +164,6 @@ class BuildTests(unittest.TestCase):
             httpd.server_close()
 
 
-if __name__ == '__main__':
-    unittest.main(verbosity=2)
-
 class A11yTests(unittest.TestCase):
     def test_index_and_reports_pass(self):
         import build
@@ -180,3 +177,6 @@ class A11yTests(unittest.TestCase):
         bad = '<html><body><nav><a href="x"></a></nav><img src="a.png"><h1>t</h1></body></html>'
         with self.assertRaises(SystemExit):
             build.check_accessibility(bad, 'bad')
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
