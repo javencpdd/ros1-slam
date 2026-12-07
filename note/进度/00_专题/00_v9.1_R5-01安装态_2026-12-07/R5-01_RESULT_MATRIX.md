@@ -96,7 +96,7 @@
 
 | 项 | 状态 | 阻塞 / 责任 / 退出条件 |
 | --- | --- | --- |
-| P4 HDL 组合 | NOT_RUN（链通、回归前置未对齐） | `/hdl_odom` 约 10 Hz、零加载/spawn 错误（`evidence_p4_probe`）；P4 安装态两跑 `place` 的 est_gt 偏 **11.829/31.951 m**（限 0.15），四工况未进入判定（`evidence_p4_install/P4_INSTALL_ATTEMPT.md`）；阻塞 HDL 地图/初值与 world 起点对齐 + `hdl_gate`；退出：est_gt≤0.15 且 gate 可注入后跑四工况 |
+| P4 HDL 组合 | NOT_RUN（链通、回归前置未对齐） | `/hdl_odom` 约 10 Hz、零加载/spawn 错误（`evidence_p4_probe`）；P4 安装态两跑 `place` 的 est_gt 偏 **11.829/31.951 m**；对齐探针显示 HDL 初值 t+3 接近 (3.43,2.25)、t+10/-49 m、t+20/-382 m 发散 ⇒ 阻塞为 **HDL 仿真定位发散**（同 LIO 族）+ `hdl_gate` 缺失（`evidence_p4_install/P4_INSTALL_ATTEMPT.md`）；退出：HDL 定位稳定且 gate 可注入后跑四工况 |
 | Stage A | FAIL（安装接线 PASS） | 两轮 10/11：A0–A③ 全过，A④ 飞点 2.23%/10.23%；LIO 相对位移 14.7/79.4 m。方案 3 开阔场景两跑仍 A④ 9.73%/10.09%、LIO 109/134 m ⇒ 场景几何排除；pose 相对误差 **0.15 m 首达 15.977 s（out，dz +0.161 为主）**、1 m 于 22.374 s、5 m 于 33.473 s，末端 173.925 m 且非单调；IMU/扫描均为仿真域，扫描相对 `/clock` 滞后 0.146 s（<1 s 自同步门）；raw 传感器系 B 判读已撤回（`evidence_pose/POSE_TIMESTAMP.md`，代际 `ee805c11…`）；责任算法线；退出＝A④<1% 可重复后同代际复跑 |
 | G5 | PASS（活动消费链） | 安装包 `nav_platform/nav_maps` 解析 `v8_m1_hdl@2`，注册/实物 sha `f0cfe4a9…` 一致、task map 同版；全表 9/11 OK，`v8_m1_hdl@1`、`ramp_scan10@2` 为未消费历史偏差，登记数据债不擅改（`evidence_g5/G5_MAP_CONSUMPTION.md`） |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |

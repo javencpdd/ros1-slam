@@ -34,3 +34,13 @@
 
 - `nav1/`、`nav2/`：console、setup/graph 日志、place 偏移。
 - `evidence_p4_probe/`：HDL 链可出流探针。
+## 4. 对齐探针（`align_probe/align.out`）
+
+- 同一安装链、`map_name=lite3`，teleport 到 (5.2,2.45) 后发布 `/initialpose`：
+  - t+3 s：HDL (3.429, 2.254)；GT (5.200, 2.450)；
+  - t+10 s：HDL (-49.015, 11.795)；
+  - t+20 s：HDL (-381.699, 24.458)；GT 恒定 (5.200, 2.450)。
+- 判读：HDL 初值能靠近起点，但随后**持续发散**；`place` 的 est_gt 11.8/31.9 m
+  是发散的读数，不是固定地图原点偏移。P4 四工况在此状态下不能进入判定。
+- 新阻塞：HDL 仿真定位发散（与 LIO 发散同族，需算法/建图线处置）；
+  `hdl_gate` 缺失另列。两者未解决前不跑 P4、不写 PASS。
