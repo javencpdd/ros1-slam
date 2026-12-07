@@ -6,6 +6,8 @@
 tooling/、README.md，以及 ws/src 与 subprojects/simulation/ws/src 下的 .md）。
 note/、代码、数据、任务台一律 404。
 
+拒绝 `..`/编码穿越与路径链上的任何符号链接；目录无 index.html 不列目录。
+
 任务台不在本服务：console UI 由 scripts/console/agent.py 在 :8780 独立提供。
 
 用法（仓库根目录）：
@@ -26,15 +28,41 @@ ALLOW_FILES = ('README.md',)
 DOC_ROOTS = ('subprojects/simulation/ws/src/',)
 
 
+def resolve_rel(path):
+    """把请求路径规约为仓根相对路径；拒绝 ..、绝对路径与任意符号链接分量。"""
+    rel = urllib.parse.unquote(path.split('?')[0]).lstrip('/')
+    if not rel:
+        return None
+    pure = pathlib.PurePosixPath(rel)
+    if pure.is_absolute() or any(part in ('', '.', '..') for part in pure.parts):
+        return None
+    try:
+        root = ROOT.resolve()
+        cur = root
+        for part in pure.parts:
+            cur = cur / part
+            if cur.is_symlink():
+                return None
+        target = cur.resolve()
+        target.relative_to(root)
+    except (ValueError, OSError):
+        return None
+    return rel
+
+
 def allowed(path):
     """Docs-only surface: web/, docker/, tooling/, README.md, ws/src/**/*.md,
     subprojects/simulation/ws/src/**/*.md（2026-11-14 仿真分仓后的文档面）。"""
-    rel = urllib.parse.unquote(path.split('?')[0]).lstrip('/')
+    rel = resolve_rel(path)
+    if rel is None:
+        return None
     if rel in ALLOW_FILES:
-        return True
+        return rel
     if rel.endswith('.md') and (rel.startswith('ws/src/') or rel.startswith(DOC_ROOTS)):
-        return True
-    return any(rel.startswith(prefix) for prefix in ALLOW_PREFIXES)
+        return rel
+    if any(rel.startswith(prefix) for prefix in ALLOW_PREFIXES):
+        return rel
+    return None
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -64,19 +92,33 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return True
         return False
 
+    def _gate(self):
+        rel = allowed(self.path)
+        if rel is None:
+            self.send_error(404)
+            return None
+        target = ROOT / rel
+        if target.is_dir():
+            if not (target / 'index.html').is_file():
+                self.send_error(404)
+                return None
+            return rel + '/'
+        if not target.is_file():
+            self.send_error(404)
+            return None
+        return rel
+
     def do_GET(self):
         if self._redirect_root():
             return
-        if not allowed(self.path):
-            self.send_error(404)
+        if self._gate() is None:
             return
         super().do_GET()
 
     def do_HEAD(self):
         if self._redirect_root():
             return
-        if not allowed(self.path):
-            self.send_error(404)
+        if self._gate() is None:
             return
         super().do_HEAD()
 
