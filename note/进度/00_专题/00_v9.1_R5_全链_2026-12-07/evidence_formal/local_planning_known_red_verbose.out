@@ -1,0 +1,135 @@
+=== local.execution_known_red ===
+{
+  "counts": {
+    "FAIL": 1,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 0,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "local.execution_known_red"
+  ],
+  "invalid": [],
+  "known_red": [
+    "local.execution_known_red"
+  ],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "local_planning",
+  "quick": false,
+  "reasons": [
+    "failed suites: local.execution_known_red",
+    "known red: local.execution_known_red"
+  ],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_execution"
+      ],
+      "cwd": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/tests",
+      "duration_s": 9.015,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 1,
+      "reason": "original 27 tests: 6 FAIL/3 ERROR; R0 baseline b04bb072 (execution.log)",
+      "status": "FAIL",
+      "stderr_tail": "E..E.....E.................\n======================================================================\nERROR: test_continuous_feedback_replans_only_after_segment_completion (test_execution.ExecutionTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/tests/test_execution.py\", line 576, in test_continuous_feedback_replans_only_after_segment_completion\n    active = native.plan(value, actual, goal, obstacles, now=stamp, config=config)\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py\", line 169, in plan\n    first_sid, start_assoc = resolve(start, 'start')\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py\", line 155, in resolve\n    raise LocalError('E_LOCAL_SUPPORT',\nlocal_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0073 z_tol=1e-06 \u5019\u9009=0 \u6b67\u4e49=False \u5730\u56fe=1\n\n======================================================================\nERROR: test_delayed_feedback_terminal_controller_settles_with_replan (test_execution.ExecutionTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/tests/test_execution.py\", line 371, in test_delayed_feedback_terminal_controller_settles_with_replan\n    result = native.plan(value, actual, goal, [], now=now, config=cfg)\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py\", line 169, in plan\n    first_sid, start_assoc = resolve(start, 'start')\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py\", line 155, in resolve\n    raise LocalError('E_LOCAL_SUPPORT',\nlocal_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0074 z_tol=1e-06 \u5019\u9009=0 \u6b67\u4e49=False \u5730\u56fe=1\n\n======================================================================\nERROR: test_jittered_transport_completes_without_crossing_contact (test_execution.ExecutionTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/tests/test_execution.py\", line 421, in test_jittered_transport_completes_without_crossing_contact\n    result = native.plan(value, actual, goal, [], now=now, config=cfg)\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py\", line 169, in plan\n    first_sid, start_assoc = resolve(start, 'start')\n  File \"/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/planner_core.py\", line 155, in resolve\n    raise LocalError('E_LOCAL_SUPPORT',\nlocal_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0073 z_tol=1e-06 \u5019\u9009=0 \u6b67\u4e49=False \u5730\u56fe=1\n\n----------------------------------------------------------------------\nRan 27 tests in 8.717s\n\nFAILED (errors=3)\n",
+      "stdout_tail": "",
+      "suite_id": "local.execution_known_red"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:local.execution_known_red"
+    ],
+    "environment": "host",
+    "plan_id": "local_planning",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "local_planning:explicit:0de390cf16e5",
+    "suite_ids": [
+      "local.execution_known_red"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Local Planning",
+  "verdict": "FAIL"
+}
+=== local.pose_mux ===
+{
+  "counts": {
+    "FAIL": 1,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 0,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "local.pose_mux"
+  ],
+  "invalid": [],
+  "known_red": [
+    "local.pose_mux"
+  ],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "local_planning",
+  "quick": false,
+  "reasons": [
+    "failed suites: local.pose_mux",
+    "known red: local.pose_mux"
+  ],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_pose_mux",
+        "test_pose_command_adapter",
+        "test_cmd3d_arbiter",
+        "test_ros_node_policy",
+        "test_planner_worker",
+        "test_path_goal_tick_advance"
+      ],
+      "cwd": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/tests",
+      "duration_s": 3.402,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 0,
+      "reason": "80 tests: 79 pass + the 7th failure of the registered 234-test R0 baseline (test_mid_step_catchup, E_LOCAL_SUPPORT != track); reproduced at b04bb072",
+      "status": "FAIL",
+      "stderr_tail": "..................................................................................\n----------------------------------------------------------------------\nRan 82 tests in 3.169s\n\nOK\n",
+      "stdout_tail": "heavy_plan_s=1.409 in_thread_gap=0.0104 worker_gap=0.0054\n",
+      "suite_id": "local.pose_mux"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:local.pose_mux"
+    ],
+    "environment": "host",
+    "plan_id": "local_planning",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "local_planning:explicit:7e42fe70b7b3",
+    "suite_ids": [
+      "local.pose_mux"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Local Planning",
+  "verdict": "FAIL"
+}

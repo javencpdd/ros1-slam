@@ -1,0 +1,652 @@
+{
+  "source": "builder container ros1-slam:noetic-sim-builder, V8_VERIFY_CONTAINER=1, source-tree tests",
+  "generation": "44cfd73e28b8b89722f2537055eab10d2755c812ae738ef2a3277acdade0544b",
+  "identity_sha256": "314a3fec700acfd80ca70494d0d21206cb1b12a2a5bc6fe9aa9ba83be627b4d3",
+  "plans": [
+    {
+      "plan": "mapping",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 9,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 9,
+      "scenario_id": "container_full",
+      "spec_id": "mapping:container_full:58d65eb4ab56"
+    },
+    {
+      "plan": "localization",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 7,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 7,
+      "scenario_id": "container_full",
+      "spec_id": "localization:container_full:72021454e875"
+    },
+    {
+      "plan": "global_planning",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 6,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 6,
+      "scenario_id": "container_full",
+      "spec_id": "global_planning:container_full:9cb7a5d3d460"
+    },
+    {
+      "plan": "local_planning",
+      "verdict": "FAIL",
+      "rc": 1,
+      "PASS": 4,
+      "FAIL": 2,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 6,
+      "scenario_id": "container_full",
+      "spec_id": "local_planning:container_full:5879faed6e0c"
+    },
+    {
+      "plan": "tracking",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 1,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 1,
+      "scenario_id": "container_full",
+      "spec_id": "tracking:container_full:f1da07eb4a7f"
+    },
+    {
+      "plan": "perception",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 1,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 1,
+      "scenario_id": "container_full",
+      "spec_id": "perception:container_full:f328e6094dcd"
+    },
+    {
+      "plan": "terrain",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 1,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 1,
+      "scenario_id": "container_full",
+      "spec_id": "terrain:container_full:5c29ec8aeee8"
+    },
+    {
+      "plan": "traversability",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 1,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 1,
+      "scenario_id": "container_full",
+      "spec_id": "traversability:container_full:d6ab34089f40"
+    },
+    {
+      "plan": "navigation",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 5,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 5,
+      "scenario_id": "container_full",
+      "spec_id": "navigation:container_full:83fb362af15e"
+    },
+    {
+      "plan": "safety",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 15,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 15,
+      "scenario_id": "container_full",
+      "spec_id": "safety:container_full:105461f95be1"
+    },
+    {
+      "plan": "integration",
+      "verdict": "PASS",
+      "rc": 0,
+      "PASS": 8,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 0,
+      "expected": 8,
+      "scenario_id": "container_full",
+      "spec_id": "integration:container_full:e1a594f73267"
+    },
+    {
+      "plan": "map_views",
+      "verdict": "INVALID",
+      "rc": 9,
+      "PASS": 0,
+      "FAIL": 0,
+      "INVALID": 0,
+      "NOT_RUN": 1,
+      "expected": 1,
+      "scenario_id": "container_full",
+      "spec_id": "map_views:container_full:5467b5e13b4b"
+    }
+  ],
+  "suites": [
+    {
+      "plan": "mapping",
+      "suite": "mapping.map_service",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "mapping",
+      "suite": "mapping.map_bundle",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "mapping",
+      "suite": "mapping.map_cache_delta",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "mapping",
+      "suite": "mapping.elevation_router",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "mapping",
+      "suite": "mapping.multi_map",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "mapping",
+      "suite": "mapping.semantic",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "mapping",
+      "suite": "mapping.open_data",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "mapping",
+      "suite": "mapping.occupancy",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "mapping",
+      "suite": "mapping.support_map",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "localization",
+      "suite": "localization.tf_negctl",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "localization",
+      "suite": "localization.pose_contract",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "localization",
+      "suite": "localization.node_contract",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "localization",
+      "suite": "localization.extrinsics",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "localization",
+      "suite": "localization.status_contract",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "localization",
+      "suite": "localization.adapters",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "localization",
+      "suite": "localization.recovery",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "global_planning",
+      "suite": "global.route_contract",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "global_planning",
+      "suite": "global.capability_firewall",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "global_planning",
+      "suite": "global.support_planner",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "global_planning",
+      "suite": "global.offline_capability",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "global_planning",
+      "suite": "global.far",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "global_planning",
+      "suite": "global.scene_map",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "local_planning",
+      "suite": "local.native",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "local_planning",
+      "suite": "local.contracts",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "local_planning",
+      "suite": "local.execution_known_red",
+      "status": "FAIL",
+      "rc": 1,
+      "known_red": true,
+      "reason": "original 27 tests: 6 FAIL/3 ERROR; R0 baseline b04bb072 (execution.log)"
+    },
+    {
+      "plan": "local_planning",
+      "suite": "local.dynamic",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "local_planning",
+      "suite": "local.pose_mux",
+      "status": "FAIL",
+      "rc": 0,
+      "known_red": true,
+      "reason": "80 tests: 79 pass + the 7th failure of the registered 234-test R0 baseline (test_mid_step_catchup, E_LOCAL_SUPPORT != track); reproduced at b04bb072"
+    },
+    {
+      "plan": "local_planning",
+      "suite": "local.trajectory_validation",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "tracking",
+      "suite": "tracking.monitor",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "perception",
+      "suite": "perception.object_tracker",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "terrain",
+      "suite": "terrain.observer",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "traversability",
+      "suite": "traversability.public",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "navigation",
+      "suite": "navigation.contract",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "navigation",
+      "suite": "navigation.bt_policy",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "navigation",
+      "suite": "navigation.app",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "navigation",
+      "suite": "navigation.bt_assembly",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "navigation",
+      "suite": "navigation.bt_swap",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.velocity_limit",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.pose_safety",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.framework",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.gates",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.gait_pure",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.ultrasonic",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.contracts",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.authorization",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.arbiter",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.limits",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.watchdog",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.stop",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.guards",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.bypass",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "safety",
+      "suite": "safety.localization_revoke",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "integration",
+      "suite": "integration.interfaces",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "integration",
+      "suite": "integration.capability",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "integration",
+      "suite": "integration.trajectory_validation",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "integration",
+      "suite": "integration.contracts",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "integration",
+      "suite": "integration.build_entrypoints",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "integration",
+      "suite": "integration.target_workspace",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "integration",
+      "suite": "integration.framework",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "integration",
+      "suite": "integration.gate_chain",
+      "status": "PASS",
+      "rc": 0,
+      "known_red": false,
+      "reason": ""
+    },
+    {
+      "plan": "map_views",
+      "suite": "map_views.views",
+      "status": "NOT_RUN",
+      "rc": null,
+      "known_red": false,
+      "reason": "map views suite is R3-03 scope"
+    }
+  ],
+  "totals": {
+    "PASS": 58,
+    "FAIL": 2,
+    "INVALID": 0,
+    "NOT_RUN": 1
+  },
+  "verdicts": {
+    "PASS": 10,
+    "FAIL": 1,
+    "INVALID": 1
+  }
+}
