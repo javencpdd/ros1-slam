@@ -1,8 +1,8 @@
-# R5-01B 全链 quick 预演（2026-12-07，非正式）
+# R5-01B 全链预演（2026-12-07，非正式；mapping 全量 + 其余 quick）
 
 - 任务卡 `T-20261207-42`；基线 `9a61c184`；对象为最终源码树（HEAD），**不是** 44cfd73e 安装态；使用 `--quick` 子集，非全分母。
-- 命令：`PYTHONPATH=navigation/verification python3 -B -m verification verify <plan> --quick`；原始 JSON `evidence_preview/`。
-- **本预演不构成 R5-01 通过**；仅暴露当前源码树下各计划的初步状态与失败面。
+- 命令：mapping 为**全量**（9/9，hst 宿主全分母）；其余 11 计划 `--quick`。原始 JSON `evidence_preview/`，`quick_rc.txt` 含 12 行 rc。
+- **本预演不构成 R5-01 通过**；仅暴露当前源码树下各计划的初步状态与失败面。mapping 全量 PASS 属宿主源码树，不等于安装态正式回归。
 
 ## 结果（12 计划）
 
