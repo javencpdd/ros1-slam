@@ -46,7 +46,7 @@ local_native.yaml 当前速度上限0.5 m/s、半径0.35 m、高0.436 m、台阶
 
 换步态改为「先停稳再切」：gait_guard 在期望步态变化时立即发布；之后在 5 s 窗口内、且载体位姿连续 0.5 s 稳定在 3 cm 以内时，按 2 Hz 重发（底盘桥只在 ≤0.10 m/s 时接受，且不会自己重试）；真机 graph 的 local 打开 gait_hold_enable，收到变化即输出零速，直到 `/v8/chassis/status` 的 gait 与期望一致并持续 0.5 s 才恢复跟踪。状态超过 1.5 s 不新鲜或保持超过 5 s 都继续零速并在 `/v8/local/status` 报 gait_switch_status_stale／gait_switch_timeout，不会自动放行。停车由 enter_m 1.0 m 触发，实际停点取决于检测延迟与底盘减速度，均未实测。
 
-[mode_navigation.launch](../../../../70_bringup/lite3_bringup/launch/mode_navigation.launch) 的 enable_motion 缺省false；只在显式打开时启动 ros2qnx。ros2qnx 节点自身 guard 缺省关闭，而该 launch 的 chassis_guard 缺省true并传入节点，两者不可混为“所有入口默认开/关”。现场服务和厂商链行为须以目标机原件与授权窗为准。
+[mode_navigation.launch](../../../../navigation/robots/lite3_bringup/launch/mode_navigation.launch) 的 enable_motion 缺省false；只在显式打开时启动 ros2qnx。ros2qnx 节点自身 guard 缺省关闭，而该 launch 的 chassis_guard 缺省true并传入节点，两者不可混为“所有入口默认开/关”。现场服务和厂商链行为须以目标机原件与授权窗为准。
 
 3D app 的 `/cmd_vel` 唯一写者是图内 mux，不能与 `mode_navigation.launch` 同时起（它的 M6 是第二个写者）。底盘桥 `ros2qnx` 需在同一 master 单起并显式开 `chassis_guard_enable`；当前仓内还没有把 SUP＋sensors＋hdl＋3D app＋桥合成一条的 launch，现场组装顺序与作业单仍待定。桥不在或 guard 关闭时，遇到台阶 local 会停车并保持零速（fail-closed），不会带着平地步态继续。
 

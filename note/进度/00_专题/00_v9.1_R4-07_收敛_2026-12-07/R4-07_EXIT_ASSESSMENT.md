@@ -6,7 +6,7 @@
 ## 1. 已完成
 
 - **归属迁移**：`navigation_safety`→`navigation/platform/navigation_safety`；`lite3_bringup`→`navigation/robots/lite3_bringup`；`ws/src/navigation` 与 `ws/src/70_bringup` 目录退出；safety 201 项测试 OK。
-- **路径收敛**：19 个回归/verify 脚本 local_planner 引用改新址；活动面 `ws/src/navigation/safety|ws/src/70_bringup/lite3_bringup` 引用 = 0；`ws/src/80_algorithm` 两个目录（regression/verify）引用 = 0。
+- **路径收敛**：19 个回归/verify 脚本 local_planner 引用改新址；活动面 `ws/src/navigation/safety|ws/src/70_bringup/lite3_bringup` 引用 = 0（含 ws/README、configs、root README；旧脚手架脚本退役）；`ws/src/80_algorithm` 两个目录（regression/verify）引用 = 0。
 - **最终源码干净重建**：代际 `44cfd73e…`（包源变更后新 key），`BUILD_SH_RC=0`、Built target 438；`install.ready.identity_sha256=314a3fec…`；`verify_install` rc=0。
 - **安装闭包**：install 无 `dynamics`；`share/navigation_safety`、`share/lite3_bringup` 存在。
 - **无源码加载**：遮蔽 `/opt/ros1-slam` 的容器内，`map_service/elevation/support_map/v8_grid` 4/4 从该代际 dist-packages 导入，`IMPORT_RC=0`。

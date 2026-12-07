@@ -29,7 +29,7 @@
 | 要做什么 | 入口 |
 | --- | --- |
 | 显式目标构建/只读依赖计划 | [构建说明](../tooling/build/README.md)；`lite3` 与 `x86_sim` 分开输出，`m20` 明确拒绝 |
-| 建图/定位组合与 3D 仿真入口 | [`lite3_bringup/launch/`](src/70_bringup/lite3_bringup/launch/)中的 `mode_mapping` / `mode_localize` / `mode_sim_bt`；2D 专用组合已随 R3-06F 退役 |
+| 建图/定位组合与 3D 仿真入口 | [`lite3_bringup/launch/`](navigation/robots/lite3_bringup/launch/)中的 `mode_mapping` / `mode_localize` / `mode_sim_bt`；2D 专用组合已随 R3-06F 退役 |
 | v8 app、task、地图与 graph 绑定 | [`nav_platform/framework/nodes/app_runner.py`](../navigation/platform/nav_platform/framework/nodes/app_runner.py)与[framework 说明](../navigation/platform/nav_platform/framework/README.md) |
 | v3执行域、机器人身份与运行前拒绝 | [`execution.py`](../navigation/platform/nav_platform/src/nav_platform/assembly/execution.py)和[框架说明](../navigation/platform/nav_platform/framework/README.md)；声明/静态检查不作硬件许可 |
 | Lite3 本机 graph/应用模板 | [`nav_platform/configs/lite3/`](../navigation/platform/nav_platform/configs/lite3/)；各机覆盖使用 `*.local.app.yaml` |
@@ -54,7 +54,7 @@
 | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
 | ~~`lite3_task`~~ | 2026-11-21 归档 → [archive](../archive/lite3_task/) |
 | `lite3_safety` | 已并入 [navigation/safety](src/navigation/safety/README.md)（R3-06C，不并存第二套授权） |
-| `lite3_bringup` | [README](src/70_bringup/lite3_bringup/README.md) |
+| `lite3_bringup` | [README](navigation/robots/lite3_bringup/README.md) |
 | `lite3_supervisor` | 已并入 [navigation/safety](src/navigation/safety/README_SUPERVISOR.md)（R3-06C） |
 | `lite3_gazebo_sim` | [README](../subprojects/simulation/ws/src/lite3_gazebo_sim/README.md) |
 | `v8_simulation` | [仿真薄入口与依赖](../subprojects/simulation/ws/src/v8_simulation/README.md) |
