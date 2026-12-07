@@ -1,0 +1,120 @@
+[33m[ WARN] [1796682605.844643492]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
+[0m[ INFO] [1796682606.861442331]: Finished loading Gazebo ROS API Plugin.[0m
+[0m[ INFO] [1796682606.865621112]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
+[0m[ INFO] [1796682607.560899757]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
+[0m[ INFO] [1796682607.592131270, 0.012000000]: Physics dynamic reconfigure ready.[0m
+[0m[ INFO] [1796682608.364336332, 0.169000000]: load csv file name:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/6e2319fcf370aca81cef98696e84c3859066987843aade03bee5f3beb7717163/install/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv[0m
+cannot convert str:
+data size:800000
+[0m[ INFO] [1796682609.753188555, 0.169000000]: ros topic name:/livox/lidar[0m
+[0m[ INFO] [1796682609.753266959, 0.169000000]: ros frame id: rslidar[0m
+[0m[ INFO] [1796682609.782534726, 0.169000000]: scan info size:800000[0m
+[0m[ INFO] [1796682609.783672638, 0.169000000]: sample:20000[0m
+[0m[ INFO] [1796682609.783703230, 0.169000000]: downsample:1[0m
+[0m[ INFO] [1796682609.783715734, 0.169000000]: publish_pointcloud_type: 3[0m
+[0m[ INFO] [1796682618.269031829, 0.169000000]: <initialOrientationAsReference> is unset, using default value of false to comply with REP 145 (world as orientation reference)[0m
+[0m[ INFO] [1796682618.269168799, 0.169000000]: <robotNamespace> set to: //[0m
+[0m[ INFO] [1796682618.269194315, 0.169000000]: <topicName> set to: /livox/imu[0m
+[0m[ INFO] [1796682618.269213378, 0.169000000]: <frameName> set to: rslidar[0m
+[0m[ INFO] [1796682618.269279393, 0.169000000]: <updateRateHZ> set to: 200[0m
+[0m[ INFO] [1796682618.269300780, 0.169000000]: <gaussianNoise> set to: 0.01[0m
+[0m[ INFO] [1796682618.269347413, 0.169000000]: <xyzOffset> set to: 0 0 0[0m
+[0m[ INFO] [1796682618.269420393, 0.169000000]: <rpyOffset> set to: 0 -0 0[0m
+[0m[ INFO] [1796682618.369045221, 0.169000000]: [lite3_planar_drive] loaded: mode=dynamic cmd=cmd_vel odom=/sim/odom_gt base=base_link[0m
+[0m[ INFO] [1796682620.239988288, 1.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682622.554070784, 2.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682624.804913709, 3.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682627.015231361, 4.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682629.208306492, 5.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682631.456047683, 6.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682633.657874071, 7.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682635.865306459, 8.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682638.050589747, 9.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682640.248885000, 10.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682642.458207947, 11.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682644.659013241, 12.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682646.862651194, 13.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682649.079054651, 14.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682651.300933013, 15.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682653.507582817, 16.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682655.732993565, 17.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682657.952657300, 18.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682660.184344558, 19.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682662.416202690, 20.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682664.657602044, 21.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682666.889879936, 22.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682669.092971766, 23.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682671.334002624, 24.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(0.499,-0.000,0.000) w_phy=(0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682673.563694752, 25.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.60) v_phy=(0.000,-0.000,0.000) w_phy=(-0.000,-0.000,0.581) mode=dynamic[0m
+[0m[ INFO] [1796682675.752972693, 26.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.60) v_phy=(0.000,-0.000,0.005) w_phy=(0.016,-0.017,0.567) mode=dynamic[0m
+[0m[ INFO] [1796682677.959890400, 27.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.60) v_phy=(0.000,-0.000,0.005) w_phy=(0.023,-0.006,0.562) mode=dynamic[0m
+[0m[ INFO] [1796682680.187014606, 28.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.60) v_phy=(0.000,-0.000,0.005) w_phy=(0.022,0.008,0.561) mode=dynamic[0m
+[0m[ INFO] [1796682682.380007397, 29.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.60) v_phy=(0.001,0.000,0.005) w_phy=(0.014,0.019,0.571) mode=dynamic[0m
+[0m[ INFO] [1796682684.580122911, 30.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.60) v_phy=(0.000,0.000,0.005) w_phy=(0.001,0.024,0.561) mode=dynamic[0m
+[0m[ INFO] [1796682686.764920767, 31.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(-0.499,0.014,0.000) w_phy=(-0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682688.949982720, 32.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(-0.499,0.014,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796682691.152320872, 33.003000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(-0.499,0.014,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796682693.362069220, 34.003000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(-0.499,0.014,0.000) w_phy=(-0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682695.579043823, 35.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(-0.499,0.014,0.000) w_phy=(-0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682697.805871738, 36.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(-0.499,0.014,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796682700.031884612, 37.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(-0.499,0.014,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1796682702.237419189, 38.003000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.50,0.00,0.00) v_phy=(-0.499,0.014,0.000) w_phy=(-0.000,-0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796682704.447019760, 39.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000[33m[ WARN] [1796682716.220698284, 44.348000000]: Shutdown request received.[0m
+[33m[ WARN] [1796682716.220809631, 44.348000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796682716.339424328, 44.348000000]: Shutdown request received.[0m
+[33m[ WARN] [1796682716.339509345, 44.348000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796682716.340627076, 44.348000000]: Shutdown request received.[0m
+[33m[ WARN] [1796682716.340699056, 44.348000000]: Reason given for shutdown: [user request][0m
+[INFO] [1796682606.581338, 0.000000]: [sim_adapter] up: mode=adapt input=custommsg time-unit=s rate_lidar=10 rate_imu=200 no_imu=True
+shutdown request: user request
+... logging to /opt/ros1-slam/logs/bf5d29b4-f28d-11f1-976a-6e177605df29/roslaunch-4999c7bb25e2-140689.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/6e2319fcf370aca81cef98696e84c3859066987843aade03bee5f3beb7717163/install/share/lite3_gazebo_sim/launch/m2_gazebo.launch
+[1mstarted roslaunch server http://4999c7bb25e2:37147/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /gazebo/enable_ros_network: True
+ * /robot_description: <?xml version="1....
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /use_sim_time: True
+
+NODES
+  /
+    gazebo (gazebo_ros/gzserver)
+    robot_state_publisher (robot_state_publisher/robot_state_publisher)
+    sim_adapter (lite3_drivers/sim_adapter.py)
+    spawn_lite3_planar (gazebo_ros/spawn_model)
+
+auto-starting new master
+[1mprocess[master]: started with pid [140909][0m
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/6e2319fcf370aca81cef98696e84c3859066987843aade03bee5f3beb7717163/install/share/lite3_gazebo_sim/launch/m2_gazebo.launch http://127.0.0.1:11313
+[1msetting /run_id to bf5d29b4-f28d-11f1-976a-6e177605df29[0m
+[1mprocess[rosout-1]: started with pid [140982][0m
+started core service [/rosout]
+[1mprocess[gazebo-2]: started with pid [140988][0m
+[1mprocess[robot_state_publisher-3]: started with pid [140992][0m
+[1mprocess[spawn_lite3_planar-4]: started with pid [140995][0m
+[1mprocess[sim_adapter-5]: started with pid [140996][0m
+[1m[spawn_lite3_planar-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/bf5d29b4-f28d-11f1-976a-6e177605df29/spawn_lite3_planar-4*.log[0m
+[1m[rosout-1] process has finished cleanly
+log file: /opt/ros1-slam/logs/bf5d29b4-f28d-11f1-976a-6e177605df29/rosout-1*.log[0m
+[1m[robot_state_publisher-3] process has finished cleanly
+log file: /opt/ros1-slam/logs/bf5d29b4-f28d-11f1-976a-6e177605df29/robot_state_publisher-3*.log[0m
+[rosout-1] restarting process
+[1mprocess[rosout-1]: started with pid [143480][0m
+[1m[sim_adapter-5] process has finished cleanly
+log file: /opt/ros1-slam/logs/bf5d29b4-f28d-11f1-976a-6e177605df29/sim_adapter-5*.log[0m
+[gazebo-2] killing on exit
+[rosout-1] killing on exit
+[master] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m
