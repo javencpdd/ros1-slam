@@ -1,0 +1,100 @@
+# R5-01 结果矩阵（安装态，2026-12-08）
+
+> 最新更新时间：2026-12-08
+
+- 任务：`T-20261208-02`（终版汇总）；前置 T-69/T-70/T-71/T-20261208-01。
+- **被审实现提交**：`b638d61a985a6efc3668af940f2143528cc01dac`；本文档提交时 HEAD
+  `4573151a`（仅 SCAN L1 文档）。
+- **安装代际**：`10644a56558e95810172590200be98b96b1d475de985c7f147eb6930fd812678`
+  （identity `e7662526…`；由 83f2518e/b638d61a 正式重建，symlinks=0）。
+- 早期代表/M2 证据绑定 `23f4d62a…`（identity `cb0afd77…`）；两代差异仅 SCAN
+  `scan_advanced_param_base.xml` 资源，矩阵已在 10644a56 复跑。
+- 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final2/`、
+  `evidence_runtime{2,3b,3c}/`、`evidence_scan/`。
+
+## 1. 12 计划安装态矩阵（`evidence_matrix_final2/`）
+
+| 计划 | verdict | PASS | FAIL | NOT_RUN | 套件 |
+| --- | --- | --- | --- | --- | --- |
+| mapping | PASS | 9 | 0 | 0 | 9 |
+| localization | PASS | 7 | 0 | 0 | 7 |
+| global_planning | PASS | 6 | 0 | 0 | 6 |
+| local_planning | FAIL | 4 | 2 | 0 | 6 |
+| tracking | PASS | 1 | 0 | 0 | 1 |
+| perception | PASS | 1 | 0 | 0 | 1 |
+| terrain | PASS | 1 | 0 | 0 | 1 |
+| traversability | PASS | 1 | 0 | 0 | 1 |
+| navigation | PASS | 5 | 0 | 0 | 5 |
+| safety | PASS | 15 | 0 | 0 | 15 |
+| integration | INVALID | 7 | 0 | 1 | 8 |
+| map_views | INVALID | 0 | 0 | 1 | 1 |
+| **合计** | — | **57** | **2** | **2** | **61** |
+
+- 全部 spec 为 `install_full`，prefix 指 10644a56 install；57 份套件 import 日志
+  `outside=[]`、`source_business=[]`（业务代码全落安装树）。
+- 对照源矩阵 **58/2/1**：唯一差异 `integration.build_entrypoints` 为源码 build 入口
+  套件，安装场景 NOT_RUN；`map_views.views` 两侧同为 R3-03 NOT_RUN。
+- 登记红（`evidence_matrix_final2/local_planning.out`；明细见
+  `evidence_matrix_final/red_verbose.out`）：`local.execution_known_red` 27 tests、**3 ERROR**
+  （E_LOCAL_SUPPORT；原 6 FAIL 未复现，成分漂移）；`local.pose_mux` **82 tests OK**
+  但 known_red 恒记 FAIL；`map_views` 未跑，原因 R3-03。
+
+## 2. 代表加载与无源码（`evidence_install/`）
+
+- 平台 install-only 冒烟 A–F 6/6；定位 `pose_contract`、局部规划 `local.contracts`
+  PASS；`outside/source_business` 全空。
+- 无源码探针：15 个 ROS 包落 install；CSV sha256 `aa486c66…`；`nav_platform`、
+  `map_service`、`navigation_localization`、`support_map`、`local_native` 全落 install。
+- lite3：I-5 代际 `2f3932ad…` 按 x86_64 构建目标登记；**ARM 实载 NOT_RUN**。
+
+## 3. 运行级（M2 安装产物）
+
+| 工况 | 结果 | 关键读数 | 证据 |
+| --- | --- | --- | --- |
+| normal | **PASS** | 终点 0.0061 m（tol 0.15）、停稳、cmd 0 | `evidence_runtime2/normal_r1` |
+| obstacle | **PASS** | 真实障碍 81 帧、零穿透、清障后 0 位移 | `.../obstacle_r1` |
+| cancel | **PASS** | ACK 0.061 s、200 采样 0 非零、新任务 0.4418 m | `.../cancel_r1` |
+| locloss | **PASS** | 1 s 归零、5 s 持续零、恢复 10 s 不复动 | `.../locloss_r1` |
+
+- 安装树派生复跑：normal 0.0192 m（3b）、cancel ACK 0.061 s / 202 采样 0 非零（3c），
+  `runtime_identity.txt` 显示 app_runner/launch/各节点均 install。
+- 中间轮 `evidence_runtime3b/cancel_r1` 首跑 **FAIL**（`cancel_ack=false`，残留进程干扰）；
+  清理后 3c 复跑 PASS，失败记录保留不改，最终读数以 3c 为准。
+- P4：`p4_judge` 在历史完整根实跑 **1 PASS / 3 未通过**（rc=1），仅证明判定器入口。
+  **安装态 P4 HDL 组合 NOT_RUN**；M2 四工况覆盖同类正常/障碍/定位失效/取消判据。
+
+## 4. SCAN 安装态（`evidence_scan/`，代际 10644a56）
+
+- 资源修复：`advanced_param.xml` 逐字节副本随 `lite3_scan` 安装；安装态展开
+  **8/8 PASS**。
+- 实载：三工况 Gazebo 均从 install 加载扫描 CSV；节点 7/7。
+- 工况：正常 **FAIL**（重规划段持续漂移、dist_end 3872.659）、取消 **FAIL**
+  （无 ACK、停后位移 0.4983 m）、定位失效 **PASS**（3.572 s 归零/0 m）、
+  障碍 **NOT_RUN**（未证注入进入栅格）。
+- 登记缺口：SCAN 里程计/规划发散、无取消 ACK 消费者、障碍输入未证、
+  plan_manage 无 install 规则（launch 仍未随装）、`scan_bt_bridge` 无 cancel 分支。
+
+## 5. 最终门禁
+
+- `dev.py gate`：11 件，非零 2 件 → **ISO(rc=1)** 在册已知态、**VCC(rc=6)** 在册基线；
+  其余 9 件 rc=0（`evidence_matrix_final/dev_gate.out`，2026-12-07 15:10，代际 23f4d62a，
+  早于 SCAN 资源提交 83f2518e；该提交只动 SCAN launch/资源，不入门禁面）。
+- `gate_chain`：同读数（`evidence_matrix_final/gate_chain.out`）。
+- `p4_judge`：历史根 rc=1（见 §3），安装态未跑。
+
+## 6. 出口判定与阻塞
+
+**R5-01 未达正式出口。** 已完成安装态矩阵、代表加载、M2 四工况、SCAN 安装资源与
+三工况取证；下列项仍缺证据或裁决：
+
+| 项 | 状态 | 阻塞 / 责任 / 退出条件 |
+| --- | --- | --- |
+| P4 HDL 组合 | NOT_RUN | `p4_regression.sh` 固定 `ws/devel` 与常驻 HDL/Gazebo；需运行器接 `--product install` 并起可复现 HDL 组合；责任：R5-01 运行门禁后继片 |
+| Stage A/G5 | NOT_RUN | `docker/sim.sh smoke` 走 compose `sim` 与旧 devel 面，非安装态；需安装态仿真烟测入口 |
+| 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
+| SCAN 正常/取消 | FAIL（登记缺口） | 里程计/规划发散、无取消 ACK；修复属 SCAN 行为决策 |
+| SCAN 障碍 | NOT_RUN | 未证注入进入栅格（I-3 曾 0<20 点） |
+| FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项，不阻塞其余安装态验证 |
+
+- 因此不接续 R5-02 技术债终审；后继工作包为 R5-01 运行门禁补齐（P4 HDL、Stage A/G5、
+  多层场景）与 SCAN 缺口裁决。
