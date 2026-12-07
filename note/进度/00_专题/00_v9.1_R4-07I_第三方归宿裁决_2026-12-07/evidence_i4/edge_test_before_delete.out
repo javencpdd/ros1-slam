@@ -1,0 +1,22 @@
+F......
+======================================================================
+FAIL: test_no_hardcoded_body_to_base_edge (test_extrinsics_repo.SingleSourceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/localization/tests/test_extrinsics_repo.py", line 121, in test_no_hardcoded_body_to_base_edge
+    self.assertEqual(offenders, [], '仍有写死的 body→base_link 静态边：%s' % offenders)
+AssertionError: Lists differ: ['ws/src/30_perception/deeprobotics_local_[129 chars]176'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'ws/src/30_perception/deeprobotics_local_height_map/launch/height_map_mini.launch: <node pkg="tf2_ros" type="static_transform_publisher" name="base2urdf" args="0.243 0 0.176'
+
++ []
+- ['ws/src/30_perception/deeprobotics_local_height_map/launch/height_map_mini.launch: '
+-  '<node pkg="tf2_ros" type="static_transform_publisher" name="base2urdf" '
+-  'args="0.243 0 0.176'] : 仍有写死的 body→base_link 静态边：['ws/src/30_perception/deeprobotics_local_height_map/launch/height_map_mini.launch: <node pkg="tf2_ros" type="static_transform_publisher" name="base2urdf" args="0.243 0 0.176']
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.850s
+
+FAILED (failures=1)

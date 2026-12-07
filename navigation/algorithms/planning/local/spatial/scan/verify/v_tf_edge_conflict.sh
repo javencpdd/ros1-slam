@@ -12,7 +12,6 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 cd "$ROOT" || exit 5
 NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }
-MINI=ws/src/30_perception/deeprobotics_local_height_map/launch/height_map_mini.launch
 RELAY_SIM=navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch
 RELAY_3R=navigation/vendored/30_3rd/plan_manage/launch/lio_relay.launch
 EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
@@ -20,7 +19,8 @@ EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
 python3 - > "$EDGES" <<'PYEOF'
 import os, re
 pat = re.compile(r'args\s*=\s*"([^"]*)"')
-for dp, dn, fn in os.walk("ws/src"):
+for root in ("navigation", "subprojects/simulation/ws/src"):
+  for dp, dn, fn in os.walk(root):
     if "/build/" in dp or "/devel/" in dp:
         continue
     for f in fn:
@@ -64,17 +64,10 @@ else mark 0 "C2 名册外或空集：扫得 $_cnt 条，其中名册外 $_bad �
 # ---- C3 反向对：存在 base_link→body 时，该侧必须缺省关闭且带互斥注记 ----
 REV=$(awk -F'\t' '{p=$1; c=$2; gsub(/^\//,"",p); gsub(/^\//,"",c); if (p=="base_link" && c=="body") print $3}' "$EDGES" | sort -u)
 if [ -z "$REV" ]; then
-  mark 0 "C3 未扫到任何 base_link→body 边 ⇒ 与本件立项事实（height_map_mini.launch:64）不符，扫描器口径待复核"
+  mark 1 "C3 反向边零命中：base_link→body 在扫描面为 0 条（反例 height_map_mini.launch 已按 R4-07I-4 退役，坑100；现行口径＝无任何反向边）"
 else
-  _det=1
-  for f in $REV; do
-    d=$(sed -n 's/.*<arg name="enable_urdf"[^>]*default="\([a-z]*\)".*/\1/p' "$f" 2>/dev/null | head -1)
-    n=$(grep -c '不得与 lio_relay 同窗' "$f" 2>/dev/null)
-    echo "  $f：base_link→body 在位，enable_urdf 缺省=${d:-未声明}，互斥注记行数=$n"
-    [ "$d" = "false" ] || _det=0
-    [ "$n" -ge 1 ] || _det=0
-  done
-  mark "$_det" "C3 反向对静态等价式：同仓共存 base_link→body 与 body→base_link 时，前者所在件必须缺省关闭且有互斥注记（R31 升阻断的零节点前置形态）"
+  echo "  base_link→body 仍存在：$(echo $REV | tr ' ' ' ')"
+  mark 0 "C3 反向边非零：迁移后口径要求无任何 base_link→body 边"
 fi
 
 # ---- C4 壳包自持 relay 不得引入以 base_link 为子的静态边 ----
@@ -96,12 +89,13 @@ python3 - > "$JOUT" <<'PYJ'
 import os, re
 joint = re.compile(r"<joint\b[^>]*>.*?</joint>", re.S)
 files = []
-for dp, dn, fn in os.walk("ws/src"):
-    if "/build/" in dp or "/devel/" in dp:
-        continue
-    for f in fn:
-        if f.endswith(".xacro") or f.endswith(".urdf"):
-            files.append(os.path.join(dp, f))
+for root in ("navigation", "subprojects/simulation/ws/src"):
+    for dp, dn, fn in os.walk(root):
+        if "/build/" in dp or "/devel/" in dp:
+            continue
+        for f in fn:
+            if f.endswith(".xacro") or f.endswith(".urdf"):
+                files.append(os.path.join(dp, f))
 tot = 0
 kids = []
 anchor = "-"
@@ -145,10 +139,13 @@ rm -f "$JOUT"
 
 # ---- C5 30_3rd 基线双条件未被触动（动 30_perception 侧不得波及 30_3rd）----
 _BASE="$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256"
-_ok=$(cd navigation/vendored/30_3rd && sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
-_cnt2=$(find navigation/vendored/30_3rd -type f ! -name 'scan_src_baseline_49.sha256' | wc -l)
-[ "$_ok" = "0" ] && [ "$_cnt2" = "49" ] && mark 1 "C5 30_3rd 基线双条件全过（非 OK 行数=$_ok，计数=$_cnt2）" \
-                  || mark 0 "C5 30_3rd 基线双条件不过（非 OK 行数=$_ok，计数=$_cnt2，应为 0 与 49）"
+_ok=$(cd navigation/vendored/30_3rd && LC_ALL=C sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
+set +e
+UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree navigation/vendored/30_3rd --baseline "$_BASE" --registry scripts/verify/third_party_unbaselined.tsv 2>&1)
+UNREG_RC=$?
+set -e
+[ "$_ok" = "0" ] && [ "$UNREG_RC" = "0" ] && mark 1 "C5 30_3rd 基线 49 件全等且未入基线包与登记一致（非 OK=$_ok，coverage rc=$UNREG_RC）" \
+                  || mark 0 "C5 30_3rd 基线/登记不过（非 OK=$_ok，coverage rc=$UNREG_RC）"
 
 rm -f "$EDGES"
 echo "=================================================="

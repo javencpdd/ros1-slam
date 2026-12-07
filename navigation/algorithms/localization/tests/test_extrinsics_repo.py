@@ -78,9 +78,10 @@ class SourceConsistencyTests(unittest.TestCase):
 class SingleSourceTests(unittest.TestCase):
     """仓内不得再有第二处 T2 数值来源。"""
 
+    # 反例 deeprobotics height_map_mini.launch 已于 R4-07I-4 退役删除（坑100）；
+    # 本断言口径＝无任何反向边。
     ALLOWED_EDGE_FILES = {
         'navigation/vendored/30_3rd/plan_manage/launch/lio_relay.launch',
-        'ws/src/30_perception/deeprobotics_local_height_map/launch/height_map_mini.launch',
     }
     # 节点自身保留旧参数名是为了拒绝它，不是使用它。
     ALLOWED_LEGACY_FILES = {

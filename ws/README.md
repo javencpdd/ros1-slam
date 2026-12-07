@@ -12,7 +12,7 @@
 | `src/10_slam/` | 已迁（R4-07I-2）：faster_lio → [`navigation/vendored/10_slam`](../navigation/vendored/10_slam/)；pcd2grid → [`navigation/algorithms/mapping`](../navigation/algorithms/mapping/pcd2grid/) |
 | `src/20_localization/` | 已迁（R4-07I-2）：fast_gicp/hdl 族/ndt_omp → [`navigation/vendored/20_localization`](../navigation/vendored/20_localization/) |
 | `src/30_3rd/` | 已迁（R4-07I-3）：SCAN 上游七包 → [`navigation/vendored/30_3rd`](../navigation/vendored/30_3rd/)，保持其基线 |
-| `src/30_perception/` | 自研高程/感知与厂商、kindr 依赖 |
+| `src/30_perception/` | 已处置（R4-07I-4）：kindr 族 → [`navigation/vendored/30_perception`](../navigation/vendored/30_perception/)；`deeprobotics_local_height_map` 退役删除（坑100） |
 | `src/40_navigation/` | 已退出（R3-06F/R3-06B）：2D 导航专用栈退役，SCAN 适配族迁 [`planning/local/spatial/scan`](../navigation/algorithms/planning/local/spatial/scan/) |
 | `src/50_task/` | 已退役（R3-06H）：任务工具包按正式名 [`lite3_task_tools`](../navigation/platform/lite3_task_tools/) 迁入 `navigation/platform`（位点录制与步态/UDP 指令封装，不在运行链）；2D 专用的任务加载/转移器已随 R3-06F 退役 |
 | `src/60_safety/` | 已退役（R3-06C）：`lite3_safety` 适配层并入 [`src/navigation/safety`](../navigation/platform/navigation_safety/) |

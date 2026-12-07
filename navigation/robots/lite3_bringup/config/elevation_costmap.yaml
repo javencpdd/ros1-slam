@@ -2,8 +2,8 @@
 #
 # 落点与键前缀规矩依部署架构师-小张 R278 落点裁定：新键一律挂 `elevation/` 之下，
 # **禁**裸 `resolution`／`slope`／`step`（`40_navigation/lite3_navigation/config/costmap_common.yaml`
-# 已占 `resolution: 0.1`；`30_perception/deeprobotics_local_height_map/config/param_all_camera_h.yaml`
-# 已占 `resolution: 0.03` 与 `slope_threshold: 0.839` ⇒ 裸键必撞语义）。
+# 已占 `resolution: 0.1`；原 `deeprobotics_local_height_map/config/param_all_camera_h.yaml`（已随 R4-07I-4 退役）
+# 曾占 `resolution: 0.03` 与 `slope_threshold: 0.839` ⇒ 裸键仍必撞语义）。
 # 本文件由 w3_elevation_node 以 `~elevation/...` 私有命名空间读取（S1 与 S2 同批落，缺一即"半件状态"）。
 
 elevation:

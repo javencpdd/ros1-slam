@@ -53,10 +53,9 @@ lidar↔IMU 几何，须重估外参。
    `depthPoseCallback`；本项目固定 lidar 分支 `navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch:53`
    `sensor_type="lidar"`，`:58` 明写「**depth 分支不消费（Lite3 无深度相机，A6 不适用行）**」。
    `30_3rd/plan_manage/launch/run.launch:28,35` 的 `/camera/...` 只是原件占位参数。
-3. **第三方拷贝件的悬空话题**：`30_perception/deeprobotics_local_height_map/config/input_pose_hei.yaml:2`
-   `/vins_estimator/body_pose_stamped`、`rviz/height_map_camera.rviz:639`
-   `/feature_tracker/feature_img`、`launch/log.launch:4` `multi_camera_leg_feature_tracker` —— 仓内
-   均无对应包/节点，属未清理残留。
+3. **已退役的第三方拷贝件**：`deeprobotics_local_height_map`（含其悬空话题 `/vins_estimator/body_pose_stamped` 等）
+   已按 R4-07I-4 从构建面移除并删除实体（坑100：先补坑手册、再收白名单、最后删）；kindr 族现位于
+   `navigation/vendored/30_perception/libraries/`。
 4. **仿真渲染相机**（非真机传感器）：`95_simulation/local_sensing/src/opengl_render_node.cpp`
    OpenCV 渲染输出 `sensor_msgs/Image`；`note/进度/v8/M3/26-10-27/R711.md:1`「Gazebo 深度相机
    输出恒为 3.0 m——判死」、`R725.md:9` MuJoCo 96×72 osmesa 约 2.4—3.0 Hz。

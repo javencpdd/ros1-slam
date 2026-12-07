@@ -1,0 +1,12 @@
+[PASS] C1 阳性对照：扫描面认出 30_3rd/lio_relay.launch 的 body→base_link（实测 1 条）⇒ 后续「零命中」类结论有资格成立
+-- 以 base_link 为子的静态边（本件扫得）--
+  navigation/vendored/30_3rd/plan_manage/launch/lio_relay.launch:57 body->base_link
+[PASS] C2 名册内：base_link 为子的静态边共 1 条，全属 30_3rd/lio_relay.launch（批2 用壳包 relay 绕开的那条）
+[PASS] C3 反向边零命中：base_link→body 在扫描面为 0 条（反例 height_map_mini.launch 已按 R4-07I-4 退役，坑100；现行口径＝无任何反向边）
+[PASS] C4 壳包 relay 零条 base_link 为子的静态边（该件静态边共 1 条，全为可视化用途）
+-- 关节面扫描：文件 3 个、关节块 34 个，以 base_link 为子者的命中 0 条
+[PASS] C6a 关节面阳性对照：认出 base_to_torso（subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro:47 child=TORSO parent=base_link）⇒ 扫描器对跨行 joint 块有分辨力（U1 修正在位的原件证据）
+[PASS] C6b 关节面单父不变式：全仓 34 个关节块中，以 base_link 为 child 的命中 0 条 ⇒ 双父无来源（扩面依据见小张 R42 三）
+[PASS] C5 30_3rd 基线 49 件全等且未入基线包与登记一致（非 OK=0，coverage rc=0）
+==================================================
+TF EDGE CONFLICT VERDICT: PASS=7 FAIL=0
