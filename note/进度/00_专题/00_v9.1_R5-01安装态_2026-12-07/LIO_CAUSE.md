@@ -122,5 +122,7 @@
 - 同轮 A④ 仍 0.1220 FAIL、`lio_loop=114.714 m`：因为 T-27 确认 C16Handler 仍把
   `curvature` 置 0（`pointcloud_preprocess.cc:219`），消费侧未改。
 - T-27（`26be9cfb`，只读）：VelodyneHandler 能读 time（`time_scale` 需 1000 得 ms），
-  但会失去 C16 机体盒、只留 blind 球；yaml 明写“绝不可修正为 2”。建议 A（C16 消费 time，
-  需 vendored 例外）或 B（Velodyne 仅诊断）；未执行生产改动。
+  但会失去 C16 机体盒、只留 blind 球；yaml 明写“绝不可修正为 2”。
+- T-29（`a462fa80`，诊断）：同一代际用 temp launch 切 Velodyne，time 295/295 非零，
+  但 A④ 0.1213 FAIL、`lio_loop=54.064 m`（C16 为 114.714 m），仍几十米级发散；
+  **B 证伪**，生产未改。剩 A（C16 消费 time，需 vendored 例外）待裁。
