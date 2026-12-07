@@ -1,0 +1,27 @@
+== T-68 residual readers sync · 2026-12-07T19:36:38+08:00 · HEAD=13561e5d+worktree ==
+[catalog] from /tmp:
+/home/jack/ysc-code/ros1-slam
+[catalog] from repo root:
+/home/jack/ysc-code/ros1-slam
+[tf] self-test:
+Ran 8 tests in 0.006s
+
+OK
+[tf] package roots (name keys):
+count 45 keys_ok True scan_planner= ./navigation/vendored/30_3rd/plan_manage
+[tf] nav entry resolves livox include:
+navigation/vendored/00_drivers/livox_ros_driver2/launch_ROS1/msg_MID360s.launch
+[py_compile]
+PY_COMPILE_OK
+[container localization official form]
+rc=0
+      "status": "PASS",
+      "status": "PASS",
+      "status": "PASS",
+  "verdict": "PASS"
+[ws/src literals in the three files]
+navigation/verification/verification/catalog.py:10:    R4-07I 后主仓源码根是 navigation/，旧 ws/src 仅作历史兼容标记。
+scripts/verify/v_tf_extrinsic_gate.py:37:    """包名 → 包目录（现行 navigation/ 下；旧 ws/src 仅作兼容回退）。"""
+scripts/verify/v_tf_extrinsic_gate.py:40:    legacy = os.path.join(repo, 'ws/src')
+navigation/platform/nav_platform/framework/smokes/m2_no_motion_smoke.py:68:    # /opt/ros1-slam/navigation（旧 ws/src 仅作兼容回退）。运行库仍由
+navigation/platform/nav_platform/framework/smokes/m2_no_motion_smoke.py:71:                             Path('/opt/ros1-slam/ws/src')) if p.is_dir()]

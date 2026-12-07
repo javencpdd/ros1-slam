@@ -64,13 +64,14 @@ def main():
                       ROS_IP='127.0.0.1',
                       ROS_HOME='/tmp/r201_ros', ROS_LOG_DIR='/tmp/r201_logs',
                       PYTHONDONTWRITEBYTECODE='1')
-    # devel/setup 同时登记 ws/src 与 .profiles/x86_sim/src，rosrun 会因同名
-    # 可执行文件交互失败；实载只认 ws/src 源码根，运行库仍由 PYTHONPATH/
-    # LD_LIBRARY_PATH 从 devel 提供。
-    ws_src = Path('/opt/ros1-slam/ws/src')
+    # devel/setup 会把源码根塞进 ROS_PACKAGE_PATH；R4-07I 后源码根是
+    # /opt/ros1-slam/navigation（旧 ws/src 仅作兼容回退）。运行库仍由
+    # PYTHONPATH/LD_LIBRARY_PATH 从 devel 提供。
+    src_roots = [p for p in (Path('/opt/ros1-slam/navigation'),
+                             Path('/opt/ros1-slam/ws/src')) if p.is_dir()]
     far_overlay = Path('/opt/ros1-slam/tooling/far_overlay')
-    if ws_src.is_dir():
-        paths = [str(ws_src)]
+    if src_roots:
+        paths = [str(p) for p in src_roots]
         prefixes = ['/opt/ros/noetic']
         if (far_overlay / 'devel').is_dir():
             paths.append(str(far_overlay / 'src'))

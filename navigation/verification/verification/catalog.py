@@ -5,14 +5,22 @@ from typing import Dict, Tuple
 from .models import Plan, Scenario, Suite
 
 def _find_repo_root(start=None, cwd=None):
-    """Locate the repo even when this package is installed outside ws/src."""
+    """Locate the repo even when this package is installed outside its source tree.
+
+    R4-07I 后主仓源码根是 navigation/，旧 ws/src 仅作历史兼容标记。
+    """
+    def marked(parent):
+        return ((parent / 'note').is_dir()
+                and ((parent / 'ws' / 'src').is_dir()
+                     or (parent / 'navigation').is_dir()))
+
     start = Path(start or __file__).resolve()
     for parent in (start, *start.parents):
-        if (parent / 'ws/src').is_dir() and (parent / 'note').is_dir():
+        if marked(parent):
             return parent
     here = Path(cwd or Path.cwd()).resolve()
     for parent in (here, *here.parents):
-        if (parent / 'ws/src').is_dir():
+        if marked(parent):
             return parent
     return here
 

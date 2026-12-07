@@ -86,10 +86,11 @@ find navigation -name package.xml -o -name package_ROS1.xml   # 46 份清单 / 4
   `/opt/ros1-slam/ws/src` 仅在 `is_dir()` 分支内生效；该 smoke 不在 R5 矩阵与门禁链，
   目录缺失时分支不触发。
 - `subprojects/simulation/ws/src/*`：独立仿真工作区，裁决明确保留。
-- **待收尾读者（T-68）**：`navigation/verification/verification/catalog.py` 的仓库定位首个
-  条件仍检 `ws/src`（R5 从仓根运行时走 cwd 回退，矩阵不受影响）；`scripts/verify/v_tf_extrinsic_gate.py`
-  的包根扫描仍指向 `ws/src`（手动工具，不在门禁链）。两处按“测试入口同步”小片改为优先
-  `navigation/`，不改判据语义。
+- **已收尾（T-68，2026-12-07）**：`catalog.py` 仓库定位改为
+  “note +（ws/src 或 navigation）”，从 `/tmp` 与仓根均定位到仓根；`v_tf_extrinsic_gate.py`
+  包根扫描优先 `navigation/`、按 manifest `<name>` 建键（45 包，`scan_planner` 可解析）；
+  `m2_no_motion_smoke.py` 源根优先 `/opt/ros1-slam/navigation`。容器 localization 7/7 PASS；
+  三文件仅余兼容回退字面。
 
 ## 4. 复验与真实运行证据
 

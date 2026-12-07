@@ -34,11 +34,24 @@ MATCH_EPS = 1e-6
 
 
 def package_roots(repo):
-    """包名 → 包目录（仓内 ws/src 下，按 package.xml 定位）。"""
+    """包名 → 包目录（现行 navigation/ 下；旧 ws/src 仅作兼容回退）。"""
     roots = {}
-    for dirpath, _dirs, files in os.walk(os.path.join(repo, 'ws/src')):
-        if 'package.xml' in files:
-            roots[os.path.basename(dirpath)] = dirpath
+    bases = [os.path.join(repo, 'navigation')]
+    legacy = os.path.join(repo, 'ws/src')
+    if os.path.isdir(legacy):
+        bases.append(legacy)
+    for base in bases:
+        for dirpath, _dirs, files in os.walk(base):
+            manifest = next((fn for fn in ('package.xml', 'package_ROS1.xml')
+                             if fn in files), None)
+            if manifest is None:
+                continue
+            try:
+                name = (ET.parse(os.path.join(dirpath, manifest))
+                        .getroot().findtext('name') or os.path.basename(dirpath))
+            except ET.ParseError:
+                name = os.path.basename(dirpath)
+            roots.setdefault(name, dirpath)
     return roots
 
 
