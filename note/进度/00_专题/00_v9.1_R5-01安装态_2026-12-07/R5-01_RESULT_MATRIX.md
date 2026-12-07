@@ -12,7 +12,8 @@
 - 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final/`、
   `evidence_matrix_final2/`、`evidence_gate_head/`、`evidence_runtime{2,3b,3c}/`、
   `evidence_scan/`、`evidence_stagea/`、`evidence_hdl_install/`、`evidence_hdl_probe/`、
-  `evidence_flypoint/`、`evidence_flypoint_open/`、`evidence_flypoint_raw/`。
+  `evidence_flypoint/`、`evidence_flypoint_open/`、`evidence_flypoint_raw/`、
+  `evidence_scan_obs/`。
 
 ## 1. 12 计划安装态矩阵（`evidence_matrix_final2/`）
 
@@ -100,7 +101,7 @@
 | G5 | NOT_RUN | 真实消费链未在安装态实跑 |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
 | SCAN 正常/取消 | FAIL（登记缺口） | 里程计/规划发散、无取消 ACK；修复属 SCAN 行为决策 |
-| SCAN 障碍 | NOT_RUN | 未证注入进入栅格（I-3 曾 0<20 点） |
+| SCAN 障碍 | INVALID（安装态两跑） | 注入箱未被 `/grid_map/occupancy` 看见（0.6/0.4 分数：1/0 点 <20）；首规 120 点、还原成功、世界/PCD 未变。见 `SCAN_OBSTACLE_INSTALL.md`；阻塞 SCAN 栅格可见性/刷新链；退出：同点回读 ≥20 点后再判 |
 | FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项，不阻塞其余安装态验证 |
 
 - 因此不接续 R5-02 技术债终审；后继工作包为 R5-01 运行门禁补齐（P4 HDL、Stage A/G5、

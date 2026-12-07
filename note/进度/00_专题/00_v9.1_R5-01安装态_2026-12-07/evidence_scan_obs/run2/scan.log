@@ -1,0 +1,458 @@
+[33m[ WARN] [1796672552.879921049]: [closed_loop_controller] ready.[0m
+hit: 1.7346
+miss: -0.847298
+min log: -1.99243
+max: 3.89182
+thresh log: 1.38629
+[0m[ INFO] [1796672556.771061424, 9.790000000]: [SCANReplanFSM] Set RViz goal height from initial body_pose z: 0.053[0m
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+Triggered!
+[FSM]: from INIT to WAIT_TARGET
+[FSM]: from WAIT_TARGET to GEN_NEW_TRAJ
+
+[rebo replan]: -------------------------------------0
+start: -0.0987  0.0346   0.107, 0 0 0
+goal: -2.88   1.55 0.0533, 0 0 0
+[32miter(+1)=26,time(ms)=0.000,total_t(ms)=0.000,cost=0.009
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[FSM]: from GEN_NEW_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672566.377268007, 14.026000000]: [closed_loop_controller] received bspline traj_id=1 duration=8.400[0m
+[FSM]: state: EXEC_TRAJ
+Triggered!
+[TRIG]: from EXEC_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------1
+start: -0.0941  0.0301  0.0899, -0.00261 0.000544 -2.1e-05
+goal: -2.88   1.55 0.0533, 0 0 0
+[32miter(+1)=22,time(ms)=0.000,total_t(ms)=0.000,cost=0.007
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[FSM]: from REPLAN_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672567.189730939, 14.393000000]: [closed_loop_controller] received bspline traj_id=2 duration=8.400[0m
+Triggered!
+[TRIG]: from EXEC_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------2
+start: -0.0503  -0.115  0.0861,  -0.00262  0.000549 -2.23e-05
+goal: -2.88   1.55 0.0533, 0 0 0
+[32miter(+1)=23,time(ms)=0.000,total_t(ms)=0.000,cost=0.005
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[FSM]: from REPLAN_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672568.073774001, 14.793000000]: [closed_loop_controller] received bspline traj_id=3 duration=8.800[0m
+[FSM]: state: EXEC_TRAJ
+[FSM]: state: EXEC_TRAJ
+[FSM]: state: EXEC_TRAJ
+
+[rebo replan]: -------------------------------------3
+start: -5.72  -2.2 -1.02, 0 0 0
+goal: -3.62  0.575 -0.227,  0.19 0.251 0.072
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.004
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672578.841618035, 19.590000000]: [closed_loop_controller] received bspline traj_id=4 duration=9.600[0m
+[FSM]: state: EXEC_TRAJ
+
+[rebo replan]: -------------------------------------4
+start: -9.45 -2.24 -1.75, 0.00605 0.00798 0.00232
+goal: -6.47 -0.486 -0.926,  0.267   0.12 0.0683
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.010
+[0mfirst_optimize_step_success=1
+total time:[42m0.001[0m,optimize:0.001,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672581.606028629, 20.840000000]: [closed_loop_controller] received bspline traj_id=5 duration=9.600[0m
+[FSM]: state: EXEC_TRAJ
+
+[rebo replan]: -------------------------------------5
+start:  -12.5 -0.767  -2.81, 0.0583 0.0532 0.0189
+goal:   -9.3 0.00408   -1.86,   0.27  0.016 0.0804
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.006
+[0mfirst_optimize_step_success=1
+total time:[42m0.001[0m,optimize:0,refine:0.001
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672583.718661264, 21.790000000]: [closed_loop_controller] received bspline traj_id=6 duration=9.000[0m
+[FSM]: state: EXEC_TRAJ
+
+[rebo replan]: -------------------------------------6
+start: -15.6  2.09  -4.3,  0.155    0.1 0.0575
+goal:-12.6  2.04 -3.28,   0.184 -0.0917  0.0636
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.006
+[0mfirst_optimize_step_success=1
+total time:[42m0.001[0m,optimize:0.001,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672585.734617506, 22.690000000]: [closed_loop_controller] received bspline traj_id=7 duration=8.400[0m
+
+[rebo replan]: -------------------------------------7
+start: -18.4  5.76 -5.98,  0.251  0.113 0.0951
+goal:-15.6  5.36 -4.91, 0.0402 -0.142 0.0194
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.038
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672587.449795410, 23.471000000]: [closed_loop_controller] received bspline traj_id=8 duration=8.000[0m
+
+[rebo replan]: -------------------------------------8
+start: -21.1  9.42 -7.61,   0.34 0.0998   0.13
+goal:-18.1     9 -6.52, -0.0331  -0.126  0.0106
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.084
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672589.343990527, 24.200000000]: [closed_loop_controller] received bspline traj_id=9 duration=8.800[0m
+
+[rebo replan]: -------------------------------------9
+start: -23.5    13 -9.28,  0.409 0.0787  0.133
+goal:-20.3  12.6 -8.21, 0.0464 -0.112 0.0385
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.071
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672590.922657998, 24.803000000]: [closed_loop_controller] received bspline traj_id=10 duration=9.200[0m
+[FSM]: state: EXEC_TRAJ
+
+[rebo replan]: -------------------------------------10
+start: -25.9  16.9 -10.9,  0.464 0.0587  0.149
+goal:-22.7  16.5 -9.81, 0.0745 -0.113 0.0471
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.074
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672592.280002228, 25.378000000]: [closed_loop_controller] received bspline traj_id=11 duration=9.200[0m
+
+[rebo replan]: -------------------------------------11
+start: -28.4  21.4 -12.6,  0.506 0.0395  0.174
+goal:-25.2    21 -11.5, 0.0776 -0.116 0.0461
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.084
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672593.823267776, 26.035000000]: [closed_loop_controller] received bspline traj_id=12 duration=9.200[0m
+
+[rebo replan]: -------------------------------------12
+start: -30.6  26.5 -14.3,  0.526 0.0265  0.177
+goal:-27.4    26 -13.2, 0.0551 -0.125 0.0419
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.096
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672595.218957593, 26.586000000]: [closed_loop_controller] received bspline traj_id=13 duration=9.200[0m
+
+[rebo replan]: -------------------------------------13
+start: -32.2  31.7 -15.9,  0.537 0.0159  0.186
+goal:-29.3  30.9 -14.7,  -0.053  -0.159 0.00886
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.126
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672596.559096041, 27.122000000]: [closed_loop_controller] received bspline traj_id=14 duration=8.800[0m
+
+[rebo replan]: -------------------------------------14
+start: -33.1  36.4 -17.3,   0.543 0.00738     0.2
+goal:-30.1  35.7 -15.7, 0.00623  -0.144  0.0274
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.111
+[0mfirst_optimize_step_success=1
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672597.549609386, 27.553000000]: [closed_loop_controller] received bspline traj_id=15 duration=9.200[0m
+[33m[ WARN] [1796672598.163215101, 27.824000000]: Local target in collision, adjusted to a nearby collision-free point.[0m
+
+[rebo replan]: -------------------------------------15
+start: -33.5  40.6 -18.5,   0.546 0.00187   0.232
+goal:  -31  40.3 -16.2,   0.232 -0.0895   0.314
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=0.440
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672598.164511394, 27.825000000]: [closed_loop_controller] received bspline traj_id=16 duration=15.944[0m
+
+[rebo replan]: -------------------------------------16
+start: -33.6  43.4 -19.4,    0.536 -0.00182    0.287
+goal:-31.8  43.3   -17,   0.154 -0.0556   0.365
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=1.324
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672598.662949149, 28.045000000]: [closed_loop_controller] received bspline traj_id=17 duration=19.062[0m
+
+[rebo replan]: -------------------------------------17
+start: -33.6  46.7 -20.4,    0.507 -0.00382    0.354
+goal:-32.2  46.5 -17.9,   0.114 -0.0608   0.378
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=1.699
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0.001[0m,optimize:0.001,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672599.108991348, 28.223000000]: [closed_loop_controller] received bspline traj_id=18 duration=19.799[0m
+
+[rebo replan]: -------------------------------------18
+start: -33.6  48.4 -20.9,    0.477 -0.00451    0.409
+goal:-32.4  48.2 -18.5,   0.092 -0.0487   0.386
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=1.920
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0.001[0m,optimize:0,refine:0.001
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672599.346297891, 28.329000000]: [closed_loop_controller] received bspline traj_id=19 duration=19.549[0m
+
+[rebo replan]: -------------------------------------19
+start: -33.6  50.1 -21.4,    0.444 -0.00502     0.46
+goal:-32.6    50   -19,  0.0652 -0.0531   0.391
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=2.215
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672599.597362543, 28.439000000]: [closed_loop_controller] received bspline traj_id=20 duration=20.660[0m
+
+[rebo replan]: -------------------------------------20
+start: -33.5  51.9   -22,    0.41 -0.0051   0.507
+goal:-32.7  51.8 -19.7,  0.0467 -0.0412   0.395
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=2.626
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672599.804909952, 28.527000000]: [closed_loop_controller] received bspline traj_id=21 duration=20.393[0m
+[FSM]: state: EXEC_TRAJ
+
+[rebo replan]: -------------------------------------21
+start: -33.4  53.9 -22.6,    0.366 -0.00543    0.555
+goal:-32.8  53.7 -20.2, 0.00652 -0.0568   0.396
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=3.413
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672600.143829888, 28.681000000]: [closed_loop_controller] received bspline traj_id=22 duration=22.506[0m
+
+[rebo replan]: -------------------------------------22
+start: -33.3  55.9 -23.2,    0.325 -0.00507    0.598
+goal:-32.8  55.8 -20.9, -0.0147 -0.0423   0.397
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=4.000
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0.001[0m,optimize:0,refine:0.001
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672600.416028506, 28.782000000]: [closed_loop_controller] received bspline traj_id=23 duration=22.038[0m
+[33m[ WARN] [1796672600.712294688, 28.893000000]: Local target in collision, adjusted to a nearby collision-free point.[0m
+
+[rebo replan]: -------------------------------------23
+start: -32.9    60 -24.6,    0.285 -0.00465    0.637
+goal:-32.8  59.8 -21.5, -0.0638 -0.0943    0.26
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=3.490
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672600.714060514, 28.893000000]: [closed_loop_controller] received bspline traj_id=24 duration=28.377[0m
+
+[rebo replan]: -------------------------------------24
+start: -32.4  64.7 -26.1,    0.235 -0.00454    0.662
+goal:-32.6    64 -23.1,  0.0353  -0.173 -0.0799
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=2.588
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672601.359849936, 29.095000000]: [closed_loop_controller] received bspline traj_id=25 duration=20.429[0m
+
+[rebo replan]: -------------------------------------25
+start: -31.5  71.6 -28.4,    0.191 -0.00499    0.598
+goal:  -31  69.5 -27.5,  0.204 -0.291 0.0766
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=1.524
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672601.992266266, 29.357000000]: [closed_loop_controller] received bspline traj_id=26 duration=12.329[0m
+
+[rebo replan]: -------------------------------------26
+start: -30.8  76.5 -30.1,    0.152 -0.00821    0.453
+goal:-31.2    76 -32.5, -0.0539  -0.132  -0.374
+[32miter(+1)=1,time(ms)=0.000,total_t(ms)=0.000,cost=4.507
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[SAFETY]: from EXEC_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796672602.654629537, 29.631000000]: [closed_loop_controller] received bspline traj_id=27 duration=16.237[0m
+[33m[ WARN] [1796672602.814838941, 29.700000000]: Shutdown request received.[0m
+[33m[ WARN] [1796672602.814970872, 29.701000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796672602.822812510, 29.704000000]: Shutdown request received.[0m
+[33m[ WARN] [1796672602.823004701, 29.704000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796672602.824960995, 29.704000000]: Shutdown request received.[0m
+[33m[ WARN] [1796672602.825083926, 29.704000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796672602.826601424, 29.704000000]: Shutdown request received.[0m
+[33m[ WARN] [1796672602.826878586, 29.704000000]: Reason given for shutdown: [user request][0m
+[0m[ INFO] [1796672553.158498749, 8.204000000]: advertised as /LIO/clouds_lidar
+[0m
+[0m[ INFO] [1796672553.154364202, 8.204000000]: advertised as /LIO/odom_vehicle
+[0m
+[0m[ INFO] [1796672553.156990428, 8.204000000]: advertised as /LIO/odom_imu
+[0m
+[INFO] [1796672553.651656, 8.421000]: SCAN arrival monitor up: pose=/LIO/odom_vehicle goal=/scan_planner/goal tol=0.20 settle=1.0
+[INFO] [1796672566.302791, 13.989000]: goal received at (-2.877, 1.550) -> arrived reset, tol=0.20m settle=1.0s
+[INFO] [1796672567.180580, 14.388000]: goal received at (-2.877, 1.550) -> arrived reset, tol=0.20m settle=1.0s
+[INFO] [1796672568.064625, 14.788000]: goal received at (-2.877, 1.550) -> arrived reset, tol=0.20m settle=1.0s
+shutdown request: user request
+terminate called after throwing an instance of 'boost::wrapexcept<boost::lock_error>'
+  what():  boost: mutex lock failed in pthread_mutex_lock: Invalid argument
+[33m[ WARN] [1796672603.285646154, 29.704000000]: Shutdown request received.[0m
+[33m[ WARN] [1796672603.286020336, 29.704000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796672603.401790957, 29.704000000]: Shutdown request received.[0m
+[33m[ WARN] [1796672603.401995331, 29.704000000]: Reason given for shutdown: [user request][0m
+des manager
+[31m[closed_loop_controller-6] process has died [pid 54694, exit code -6, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/ee805c1189edb19224090f6903dbff4b56559b289dbb1c85727a357b5c45a2ed/install/lib/scan_planner/closed_loop_controller cmd_vel:=/scan_planner/cmd_vel __name:=closed_loop_controller __log:=/opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/closed_loop_controller-6.log].
+log file: /opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/closed_loop_controller-6*.log[0m
+... logging to /opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/roslaunch-4999c7bb25e2-54507.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/ee805c1189edb19224090f6903dbff4b56559b289dbb1c85727a357b5c45a2ed/install/share/lite3_scan/launch/70_scan.launch
+[1mstarted roslaunch server http://4999c7bb25e2:43675/[0m
+
+SUMMARY
+========
+
+CLEAR PARAMETERS
+ * /scan_planner_node/
+
+PARAMETERS
+ * /body_pose_topic: /LIO/odom_vehicle
+ * /closed_loop_controller/finish_dist: 0.15
+ * /closed_loop_controller/heading_error_threshold: 0.8
+ * /closed_loop_controller/kp_pos: 1.2
+ * /closed_loop_controller/kp_yaw: 1.5
+ * /closed_loop_controller/max_vx: 0.3
+ * /closed_loop_controller/max_vy: 0.2
+ * /closed_loop_controller/max_vyaw: 1.0
+ * /closed_loop_controller/time_forward: 0.4
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /scan_arrival_monitor/goal_topic: /scan_planner/goal
+ * /scan_arrival_monitor/pose_topic: /LIO/odom_vehicle
+ * /scan_arrival_monitor/settle_s: 1.0
+ * /scan_arrival_monitor/tol_arrive: 0.2
+ * /scan_planner_node/fsm/emergency_time_: 1.0
+ * /scan_planner_node/fsm/fail_safe: True
+ * /scan_planner_node/fsm/is_real_world: True
+ * /scan_planner_node/fsm/max_replan_fail_count: 1000
+ * /scan_planner_node/fsm/navi_mode: 1
+ * /scan_planner_node/fsm/planning_horizon: 3.5
+ * /scan_planner_node/fsm/thresh_no_replan: 0.1
+ * /scan_planner_node/fsm/thresh_replan: 1.0
+ * /scan_planner_node/grid_map/body_height: 0.3
+ * /scan_planner_node/grid_map/cloud_is_world: False
+ * /scan_planner_node/grid_map/cx: 317.19183349609375
+ * /scan_planner_node/grid_map/cy: 256.4806823730469
+ * /scan_planner_node/grid_map/depth_filter_margin: 1
+ * /scan_planner_node/grid_map/depth_filter_maxdist: 3.0
+ * /scan_planner_node/grid_map/depth_filter_mindist: 0.3
+ * /scan_planner_node/grid_map/double_cylinder_offset: 0.12
+ * /scan_planner_node/grid_map/double_cylinder_radius: 0.18
+ * /scan_planner_node/grid_map/fx: 609.5884399414062
+ * /scan_planner_node/grid_map/fy: 609.22021484375
+ * /scan_planner_node/grid_map/k_depth_scaling_factor: 1000.0
+ * /scan_planner_node/grid_map/map_sliding_thresh: 0.2
+ * /scan_planner_node/grid_map/max_ray_length: 5.0
+ * /scan_planner_node/grid_map/need_extrinsic: False
+ * /scan_planner_node/grid_map/obstacles_inflation_z_down: 0.1
+ * /scan_planner_node/grid_map/obstacles_inflation_z_up: 0.1
+ * /scan_planner_node/grid_map/p_hit: 0.85
+ * /scan_planner_node/grid_map/p_max: 0.98
+ * /scan_planner_node/grid_map/p_min: 0.12
+ * /scan_planner_node/grid_map/p_miss: 0.3
+ * /scan_planner_node/grid_map/p_occ: 0.8
+ * /scan_planner_node/grid_map/resolution: 0.05
+ * /scan_planner_node/grid_map/sensor_type: lidar
+ * /scan_planner_node/grid_map/skip_pixel: 2
+ * /scan_planner_node/grid_map/sliding_map_size_x: 10.0
+ * /scan_planner_node/grid_map/sliding_map_size_y: 10.0
+ * /scan_planner_node/grid_map/sliding_map_size_z: 5.0
+ * /scan_planner_node/grid_map/vis_height: 0.3
+ * /scan_planner_node/manager/control_points_distance: 0.2
+ * /scan_planner_node/manager/feasibility_tolerance: 0.5
+ * /scan_planner_node/manager/max_acc: 0.5
+ * /scan_planner_node/manager/max_jerk: 4.0
+ * /scan_planner_node/manager/max_vel: 0.4
+ * /scan_planner_node/manager/planning_horizon: 3.5
+ * /scan_planner_node/optimization/acc_tolerance: 1.0
+ * /scan_planner_node/optimization/dist0: 0.2
+ * /scan_planner_node/optimization/lambda_collision: 1.0
+ * /scan_planner_node/optimization/lambda_feasibility: 0.1
+ * /scan_planner_node/optimization/lambda_fitness: 1.0
+ * /scan_planner_node/optimization/lambda_smooth: 1.0
+ * /scan_planner_node/optimization/max_acc: 0.5
+ * /scan_planner_node/optimization/max_vel: 0.4
+ * /scan_planner_node/optimization/vel_tolerance: 1.0
+
+NODES
+  /
+    closed_loop_controller (scan_planner/closed_loop_controller)
+    lio_cloud_relay (topic_tools/relay)
+    lio_odom_imu_relay (topic_tools/relay)
+    lio_odom_vehicle_relay (topic_tools/relay)
+    scan_arrival_monitor (lite3_scan/scan_arrival_monitor.py)
+    scan_planner_node (scan_planner/scan_planner_node)
+    world_to_camera_init (tf2_ros/static_transform_publisher)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/ee805c1189edb19224090f6903dbff4b56559b289dbb1c85727a357b5c45a2ed/install/share/lite3_scan/launch/70_scan.launch http://127.0.0.1:11313
+[1mprocess[lio_odom_vehicle_relay-1]: started with pid [54670][0m
+[1mprocess[lio_odom_imu_relay-2]: started with pid [54671][0m
+[1mprocess[lio_cloud_relay-3]: started with pid [54677][0m
+[1mprocess[world_to_camera_init-4]: started with pid [54682][0m
+[1mprocess[scan_planner_node-5]: started with pid [54688][0m
+[1mprocess[closed_loop_controller-6]: started with pid [54694][0m
+[1mprocess[scan_arrival_monitor-7]: started with pid [54696][0m
+[1m[lio_odom_vehicle_relay-1] process has finished cleanly
+log file: /opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/lio_odom_vehicle_relay-1*.log[0m
+[1m[lio_odom_imu_relay-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/lio_odom_imu_relay-2*.log[0m
+[1m[lio_cloud_relay-3] process has finished cleanly
+log file: /opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/lio_cloud_relay-3*.log[0m
+[1m[scan_arrival_monitor-7] process has finished cleanly
+log file: /opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/scan_arrival_monitor-7*.log[0m
+[1m[world_to_camera_init-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/world_to_camera_init-4*.log[0m
+[1m[scan_planner_node-5] process has finished cleanly
+log file: /opt/ros1-slam/logs/4293dbe2-f276-11f1-9cb1-6e177605df29/scan_planner_node-5*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

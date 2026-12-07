@@ -12,9 +12,10 @@
 set -u
 export ROS_MASTER_URI=http://127.0.0.1:11313
 export GAZEBO_MASTER_URI=http://127.0.0.1:11345
+REPO=${SCAN_REPO:-/home/ros1-slam}
 RUN=${P4_RUN:-/tmp/scan_p4_run}
 LOG=$RUN/harness.log
-WORLD=/home/ros1-slam/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
+WORLD=$REPO/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
 mkdir -p "$RUN"
 declare -a PIDS=()
 say() { echo "[$(date '+%T')] $*" | tee -a "$LOG"; }
@@ -33,10 +34,18 @@ echo $$ > "$LOCK"
 set +u
 unset ROS_DISTRO ROS_VERSION ROS_PYTHON_VERSION
 source /opt/ros/noetic/setup.bash
-[ -f /home/ros1-slam/ws/devel/setup.bash ] && source /home/ros1-slam/ws/devel/setup.bash
+INSTALL_MODE=0
+if [ -n "${SCAN_WS_SETUP:-}" ]; then
+  source "$SCAN_WS_SETUP"
+  INSTALL_MODE=1
+  PREFIX=$(cd "$(dirname "$SCAN_WS_SETUP")" && pwd)
+  export GAZEBO_PLUGIN_PATH="$PREFIX/lib:/opt/ros/noetic/lib"
+else
+  [ -f "$REPO/ws/devel/setup.bash" ] && source "$REPO/ws/devel/setup.bash"
+  export GAZEBO_PLUGIN_PATH=/opt/ros/noetic/lib:$REPO/ws/devel/lib
+fi
 set -u
 [ "${ROS_DISTRO:-}" = "noetic" ] || { echo "FATAL: ROS_DISTRO=$ROS_DISTRO 非 noetic"; rm -f "$LOCK"; exit 2; }
-export GAZEBO_PLUGIN_PATH=/opt/ros/noetic/lib:/home/ros1-slam/ws/devel/lib
 
 wait_topic() {
   local t=$1 deadline=$((SECONDS + ${2:-300}))
@@ -63,11 +72,12 @@ cleanup() {
   note "残留进程: $(pgrep -f 'roscore|rosmaster|gzserver|roslaunch|scan_planner_node|closed_loop_controller|safe_cmd_vel_mux|scan_arrival_monitor' | tr '\n' ' ')(空=净)"
   note "11313 监听: $(ss -lntp 2>/dev/null | grep -c ':11313')  11312 监听: $(ss -lntp 2>/dev/null | grep -c ':11312')"
   sha256sum "$WORLD" | tee "$RUN/world_after.sha"
-  sha256sum /home/ros1-slam/data/maps/lite3.pcd | tee "$RUN/pcd_after.sha"
+  sha256sum "$REPO/data/maps/lite3.pcd" | tee "$RUN/pcd_after.sha"
 }
 trap cleanup EXIT
 
 say "== [0] 红线预检：并发／样张／世界件本体 =="
+note "REPO=$REPO INSTALL_MODE=$INSTALL_MODE SCAN_WS_SETUP=${SCAN_WS_SETUP:-}"
 # A1（2026-10-11 已裁＝乙＋丙同落）：红线基准每批现取；旧写死名单（115711…180237）一重启即读空＝把没见证当绿
 WITNESS=""
 note "foxy 见证基准（A1 乙＝本 boot 现取）:"
@@ -82,7 +92,7 @@ note "  六 unit 见证快照起前 = ${WN} 行 ⇒ $RUN/wit_start.txt（名单�
 L13=$(ss -lntp 2>/dev/null | grep -c ':11313'); L12=$(ss -lntp 2>/dev/null | grep -c ':11312')
 note "在册端口起前监听：11313=$L13 11312=$L12（均须 0）"
 [ "$L13" = "0" ] && [ "$L12" = "0" ] || { echo "P4 重规划结论 = INVALID|并发未清（11313=$L13 11312=$L12）"; exit 2; }
-sha256sum /home/ros1-slam/data/maps/lite3.pcd | tee "$RUN/pcd_before.sha"
+sha256sum "$REPO/data/maps/lite3.pcd" | tee "$RUN/pcd_before.sha"
 sha256sum "$WORLD" | tee "$RUN/world_before.sha"
 
 say "== [1] roscore 11313 =="
@@ -121,7 +131,7 @@ say "== [6] P4 取证（投障碍→看见→重规划→仍到达）=="
 # R220（主理人 2026-10-12 裁"15 号两者都撤"）：撤销 R135 的分件形状——判据行与 JSON 同走 stdout，
 #   整份收进 p4.json ⇒ 首行是中文结论句、**整份不是合法 JSON**（这是裁定的已知代价，不是本 harness 的缺陷）。
 #   取证件内部仍保单一真值（机读字段由判据行反推），故 R124／R125 那种"字段与判据行反向"不会回来。
-SCAN_FSM_LOG="$RUN/scan.log" python3 /home/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py > "$RUN/p4.json" 2>"$RUN/p4.err"
+SCAN_FSM_LOG="$RUN/scan.log" python3 "$REPO/navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py" > "$RUN/p4.json" 2>"$RUN/p4.err"
 RC=$?
 note "p4 python rc=$RC"
 cat "$RUN/p4.json" | tee -a "$LOG"
@@ -144,7 +154,7 @@ note "扰动后模型位姿自证：$(timeout 10 rosservice call /gazebo/get_mod
 WB=$(cut -d' ' -f1 "$RUN/world_before.sha"); WA=$(sha256sum "$WORLD" | cut -d' ' -f1)
 note "世界件本体 sha 起前＝退后：$( [ "$WB" = "$WA" ] && echo 是 || echo "否!!（$WB → $WA）" )"
 PB=$(cut -d' ' -f1 "$RUN/pcd_before.sha")
-PD=$(sha256sum /home/ros1-slam/data/maps/lite3.pcd | cut -d' ' -f1)
+PD=$(sha256sum "$REPO/data/maps/lite3.pcd" | cut -d' ' -f1)
 note "样张 sha 起前＝退后：$( [ "$PB" = "$PD" ] && echo 是 || echo "否!!" )"
 # 终检放在结论行之前（R117 在 p2 上犯过：写在 trap 里会跑在结论之后，把 WITNESS 报成「未检」）
 note "foxy 见证终检（与起前现取基准整行比对）:"
