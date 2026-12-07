@@ -15,7 +15,7 @@
 
 | 项 | 状态 | 说明 |
 | --- | --- | --- |
-| 债 O 29 项逐项"已处理/不做+理由" | **NOT_RUN（0/29）** | 仅有可复算扫描基线（R4-07_CLOSURE_INVENTORY）；未逐项核消费者/替代/回退 |
+| 债 O 29 项逐项"已处理/不做+理由" | **已签认（2026-12-07）** | 主理人逐项签认（`R4-07_DEBT_O_SIGNOFF.md`）：已处理（含替代方式）/不做+理由齐备；C 类 8 项保留，变更需真人单项授权；卡形式关闭入 R5-02 |
 | 第三方消息双份（CustomMsg/CustomPoint） | 未裁 | livox 驱动 vs 仿真插件同 blob；需决定复用或登记分离理由 |
 | `ws/src` 剩余 26 包目标映射 | 未全审 | drivers/slam/localization/3rd/perception/bringup 内包仍需逐包确认"保留或迁移" |
 | `ws/src/90_platform` 空目录 | 未清 | 无文件，待最终清理片 |
