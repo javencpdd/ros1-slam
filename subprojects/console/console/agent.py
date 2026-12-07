@@ -153,8 +153,7 @@ def canonical(obj):
 
 TASKS = {}
 MISSION = {'next': 1}
-TASK_LOCK = threading.RLock()
-REGRID_LOCK = threading.Lock()  # 派生互斥：同一时刻只允许一个 regrid if False else None  # placeholder; LOCK is shared below
+TASK_LOCK = threading.RLock() if False else None  # placeholder; LOCK is shared below
 
 
 def task_id_for(key, body=None):
