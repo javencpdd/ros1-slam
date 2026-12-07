@@ -1,8 +1,8 @@
 # Lite3 3D app · 配置模板与现场边界
 
-> 最新更新时间：2026-11-30 CST。本次补「接近台阶先停车、确认步态切换后再走」的停车握手与底盘状态接线；文档与源码核对，验收状态以[项目进度](../../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-11-30 CST。本次补「接近台阶先停车、确认步态切换后再走」的停车握手与底盘状态接线；文档与源码核对，验收状态以[项目进度](../../../../../note/进度/README.md)为准。
 
-本目录保存 Lite3 现场装配模板。它说明当前仓内配置，不表示机器人此刻开/关机，也不新增真机运动许可或验收。既有静态/容器冒烟和现场记录见[进度入口](../../../../../../note/进度/v8/README.md)。
+本目录保存 Lite3 现场装配模板。它说明当前仓内配置，不表示机器人此刻开/关机，也不新增真机运动许可或验收。既有静态/容器冒烟和现场记录见[进度入口](../../../../../note/进度/v8/README.md)。
 
 ## 文件与本机资产
 > **R3-06F（2026-12-05）退役注**：`mode_navigation.launch`／`mode_nav_sim.launch`／`mode_nav_stub.launch`／`mode_sim_teb.launch`／`interactive_2d.launch` 已随 2D 导航栈退役删除；下文历史引用（如 enable_motion/mux 写者说明）仅用于理解现场边界，现行 3D 入口为 `mode_sim_bt.launch` 与 `lite3_real_3d.app.yaml`。
@@ -14,9 +14,9 @@
 | [graph_3d_lite3.yaml](graph_3d_lite3.yaml) | map、global、path_goal、local、ultrasonic_guard、mux、perception、gait_guard、carrier 共9实例 |
 | [local_native.yaml](local_native.yaml) | 局部搜索、包络/能力、心跳、话题与墙钟兜底参数 |
 
-模板要求每机使用被忽略的 `lite3_real_3d.local.app.yaml`；地图/registry/task 在 `data/maps/real_lite3_20261103/`，不入 Git，各主机可能不同。app 与 graph 显式声明 `execution_mode: real_robot`、`robot_id: lite3`；旧本机覆盖若缺这两字段，真实入口会拒绝，不会从 backend 或 --real 推断。复制 app 后按本机资产改 map_id/version/路径，不能照旧指标推断文件现状。统一 registry 模板见[registry.template.json](../../../../../../data/maps/registry.template.json)。
+模板要求每机使用被忽略的 `lite3_real_3d.local.app.yaml`；地图/registry/task 在 `data/maps/real_lite3_20261103/`，不入 Git，各主机可能不同。app 与 graph 显式声明 `execution_mode: real_robot`、`robot_id: lite3`；旧本机覆盖若缺这两字段，真实入口会拒绝，不会从 backend 或 --real 推断。复制 app 后按本机资产改 map_id/version/路径，不能照旧指标推断文件现状。统一 registry 模板见[registry.template.json](../../../../../data/maps/registry.template.json)。
 
-shell 环境由 `scripts/env.sh` 导出 ROS1_SLAM_ROOT，可读本机 local.env；Python [paths.py](../../framework/paths.py) 优先用已导出的环境变量，再从仓目录标识/git 回退推导仓根，不直接加载 shell env 文件。仓库位置不能硬编码为某台机器路径。
+shell 环境由 `scripts/env.sh` 导出 ROS1_SLAM_ROOT，可读本机 local.env；Python [paths.py](../../src/nav_platform/assembly/paths.py) 优先用已导出的环境变量，再从仓目录标识/git 回退推导仓根，不直接加载 shell env 文件。仓库位置不能硬编码为某台机器路径。
 
 ## 当前数据与命令接线
 
@@ -40,7 +40,7 @@ carrier保留TF/odom的原非零源stamp；frame/child必须匹配配置map/base
 
 local_native.yaml 当前速度上限0.5 m/s、半径0.35 m、高0.436 m、台阶0.15 m、坡度40°、clearance0.10 m、support_tol0.05 m。这些是配置采用值；手册几何/声明能力不能代替装载后实测，也不是 tested/allowed robot profile 的自动证明。
 
-[生产mux配置](../../../../navigation/safety/config/cmd_vel_mux.yaml) 当前恒20 Hz，线性上限0.5 m/s、角速度1.0 rad/s；cap required=true，cap过期退到0.1 m/s。它没有把超声缺失解释为正常全速，也不是所有失效均停车：超声缺失的现行策略是低速限制。
+[生产mux配置](../../../../platform/navigation_safety/config/cmd_vel_mux.yaml) 当前恒20 Hz，线性上限0.5 m/s、角速度1.0 rad/s；cap required=true，cap过期退到0.1 m/s。它没有把超声缺失解释为正常全速，也不是所有失效均停车：超声缺失的现行策略是低速限制。
 
 图中超声前方 index=0：≤0.3 m cap0，≤0.8 m cap0.1，≥1.2 m恢复0.5（迟滞），过期按 fail_cap 限到0.1。gait_guard 前视1.5 m、进入1.0 m/退出1.5 m，超出声明台阶上限拒绝；它产生步态请求，不证明底盘已执行。
 
@@ -79,4 +79,4 @@ python3 -B navigation/platform/nav_platform/framework/nodes/app_runner.py \
   --app navigation/platform/nav_platform/configs/lite3/lite3_real_3d.local.app.yaml
 ```
 
-第二条是 dry-run，要求本机 app/地图齐备。Lite3 模板不允许用 `--execute --no-gazebo` 当作仿真图；容器仿真须选择显式 simulation app/载体。已授权现场使用 `--execute --real` 沿用现场 master，Gazebo/GT/错误机器人与未知后端会在任何进程前拒绝。启动前必须核唯一写者、hold、位姿时效、障碍/超声心跳与运动桥边界，实际运行按[作业单](../../../../../../note/计划书v9.1/25_v9.1执行与迁移规则.md)。本次完成速度坐标与TF源时效的代码/离线守卫验证，未连接机器人；现场TF、支撑参考点、设备协议与停止时距继续待目标环境验证。
+第二条是 dry-run，要求本机 app/地图齐备。Lite3 模板不允许用 `--execute --no-gazebo` 当作仿真图；容器仿真须选择显式 simulation app/载体。已授权现场使用 `--execute --real` 沿用现场 master，Gazebo/GT/错误机器人与未知后端会在任何进程前拒绝。启动前必须核唯一写者、hold、位姿时效、障碍/超声心跳与运动桥边界，实际运行按[作业单](../../../../../note/计划书v9.1/25_v9.1执行与迁移规则.md)。本次完成速度坐标与TF源时效的代码/离线守卫验证，未连接机器人；现场TF、支撑参考点、设备协议与停止时距继续待目标环境验证。

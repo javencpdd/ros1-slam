@@ -15,10 +15,10 @@
 | `src/30_perception/` | 自研高程/感知与厂商、kindr 依赖 |
 | `src/40_navigation/` | 已退出（R3-06F/R3-06B）：2D 导航专用栈退役，SCAN 适配族迁 [`planning/local/spatial/scan`](../navigation/algorithms/planning/local/spatial/scan/) |
 | `src/50_task/` | 已退役（R3-06H）：任务工具包按正式名 [`lite3_task_tools`](../navigation/platform/lite3_task_tools/) 迁入 `navigation/platform`（位点录制与步态/UDP 指令封装，不在运行链）；2D 专用的任务加载/转移器已随 R3-06F 退役 |
-| `src/60_safety/` | 已退役（R3-06C）：`lite3_safety` 适配层并入 [`src/navigation/safety`](src/navigation/safety/) |
+| `src/60_safety/` | 已退役（R3-06C）：`lite3_safety` 适配层并入 [`src/navigation/safety`](../navigation/platform/navigation_safety/) |
 | `src/70_bringup/` | 传统 mode 顶层 launch |
 | `src/80_algorithm/` | 已退役（R3-06I）：标定判据迁 [`nav_platform/regression`](../navigation/platform/nav_platform/regression/)、地形守卫迁 [`geometry/tests`](../navigation/algorithms/common/geometry/tests/)；全局规划已于 R3-01 迁往 [`spatial/support`](../navigation/algorithms/planning/global/spatial/support/)，`support_map` 与 `v8_grid` 已于 R3-03A 迁往 [`geometry`](../navigation/algorithms/common/geometry/)，局部规划已于 R3-02 迁往 [`local_native`](../navigation/algorithms/planning/local/spatial/local_native/) |
-| `src/90_supervisor/` | 已退役（R3-06C）：`lite3_supervisor` 并入 [`src/navigation/safety`](src/navigation/safety/README_SUPERVISOR.md) |
+| `src/90_supervisor/` | 已退役（R3-06C）：`lite3_supervisor` 并入 [`src/navigation/safety`](../navigation/platform/navigation_safety/README_SUPERVISOR.md) |
 | `src/90_platform/` | 已退出（R3-06 系列）：平台包迁 [`navigation/platform/nav_platform`](../navigation/platform/nav_platform/)、`nav_bt` 归 `navigation/platform`；NDT 监测（原 `v8_ndt_odom`）已于 R3-06G 按正式名 `ndt_odom_monitor` 迁入 `navigation/algorithms/localization`；旧 `v8_msgs` 已于 R3-06E 迁入 `navigation/interfaces` 并按正式名 `nav_msgs_ext` 接入；目录现无受管源码 |
 | `src/95_simulation/` | **2026-11-14 迁入 `subprojects/simulation`**：见 [subprojects/simulation](../subprojects/simulation/README.md)（独立 `ws/` 工作区） |
 
@@ -38,7 +38,7 @@
 | 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](../navigation/platform/nav_platform/framework/tools/map_from_pcd.py) |
 | Gazebo world/launch | [`lite3_gazebo_sim/`](../subprojects/simulation/ws/src/lite3_gazebo_sim/) |
 | MuJoCo 力矩/接触与阶面障碍 | [`dynamics/README.md`](../subprojects/locomotion_lab/dynamics/README.md) |
-| 安全源表与最后速度仲裁 | [`cmd_vel_mux.yaml`](src/navigation/safety/config/cmd_vel_mux.yaml)、[`safe_cmd_vel_mux.py`](src/navigation/safety/scripts/safe_cmd_vel_mux.py)（R3-06C 并入 `navigation/safety`） |
+| 安全源表与最后速度仲裁 | [`cmd_vel_mux.yaml`](../navigation/platform/navigation_safety/config/cmd_vel_mux.yaml)、[`safe_cmd_vel_mux.py`](../navigation/platform/navigation_safety/scripts/safe_cmd_vel_mux.py)（R3-06C 并入 `navigation/platform/navigation_safety`） |
 | 组件单测、场景与仿真回归 | [`nav_platform/`](../navigation/platform/nav_platform/)各模块的 `test_*.py`、[`regression/`](../navigation/platform/nav_platform/regression/) |
 | 正式门禁 | [`scripts/verify/gate_chain.txt`](../scripts/verify/gate_chain.txt)及[复验作业单](../note/05_复验作业单.md) |
 
@@ -53,9 +53,9 @@
 | `lite3_scan` | [目标目录](../navigation/algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
 | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
 | ~~`lite3_task`~~ | 2026-11-21 归档 → [archive](../archive/lite3_task/) |
-| `lite3_safety` | 已并入 [navigation/safety](src/navigation/safety/README.md)（R3-06C，不并存第二套授权） |
+| `lite3_safety` | 已并入 [navigation/safety](../navigation/platform/navigation_safety/README.md)（R3-06C，不并存第二套授权） |
 | `lite3_bringup` | [README](../navigation/robots/lite3_bringup/README.md) |
-| `lite3_supervisor` | 已并入 [navigation/safety](src/navigation/safety/README_SUPERVISOR.md)（R3-06C） |
+| `lite3_supervisor` | 已并入 [navigation/safety](../navigation/platform/navigation_safety/README_SUPERVISOR.md)（R3-06C） |
 | `lite3_gazebo_sim` | [README](../subprojects/simulation/ws/src/lite3_gazebo_sim/README.md) |
 | `v8_simulation` | [仿真薄入口与依赖](../subprojects/simulation/ws/src/v8_simulation/README.md) |
 | `lite3_description` | [README](../subprojects/simulation/ws/src/lite3_description/README.md) |
