@@ -1,0 +1,22 @@
+test_duplicate_and_missing_detected (__main__.LabMatrixTest) ... ok
+test_matrix_shape_and_digest (__main__.LabMatrixTest) ... ok
+test_missing_assets_all_not_run (__main__.LabMatrixTest) ... ok
+test_provided_assets_mark_only_that_policy (__main__.LabMatrixTest) ... subprojects/locomotion_lab/test_lab_matrix.py:37: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/tmp3roltpab/Lite3.xml'>
+  open(xml, 'wb').write(b'<mujoco/>')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+subprojects/locomotion_lab/test_lab_matrix.py:38: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/tmp3roltpab/walk.onnx'>
+  open(policy, 'wb').write(b'onnx-fixture')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+subprojects/locomotion_lab/test_lab_matrix.py:15: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp3roltpab/Lite3.xml'>
+  return hashlib.sha256(open(path, 'rb').read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+subprojects/locomotion_lab/test_lab_matrix.py:15: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp3roltpab/walk.onnx'>
+  return hashlib.sha256(open(path, 'rb').read()).hexdigest()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK
+RC=0
