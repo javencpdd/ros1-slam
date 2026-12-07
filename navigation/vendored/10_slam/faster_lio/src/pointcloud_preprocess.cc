@@ -194,6 +194,41 @@ void PointCloudPreprocess::VelodyneHandler(const sensor_msgs::PointCloud2::Const
 void PointCloudPreprocess::C16Handler(const sensor_msgs::PointCloud2::ConstPtr &msg) {
     cloud_out_.clear();
     cloud_full_.clear();
+
+    // 2026-12-08（主理人授权 T-20261208-33，方案 A）：输入含 time 字段时按 velodyne 布局
+    // 消费逐点 time（秒→ms）；无 time 时保持 C16 旧行为（curvature=0）。真实无 time 的
+    // C16 输入仍走原 leishen 路径，C16SelfMaskHit 机体盒不丢。
+    bool has_time = false;
+    for (const auto &field : msg->fields) {
+        if (field.name == "time") { has_time = true; break; }
+    }
+
+    if (has_time) {
+        pcl::PointCloud<velodyne_ros::Point> pl_orig;
+        pcl::fromROSMsg(*msg, pl_orig);
+        int plsize = pl_orig.size();
+        cloud_out_.reserve(plsize);
+        for (int i = 0; i < pl_orig.points.size(); i++) {
+            if (i % point_filter_num_ != 0) continue;
+            double range = pl_orig.points[i].x * pl_orig.points[i].x +
+                           pl_orig.points[i].y * pl_orig.points[i].y +
+                           pl_orig.points[i].z * pl_orig.points[i].z;
+            if (C16SelfMaskHit(pl_orig.points[i].x, pl_orig.points[i].y, pl_orig.points[i].z,
+                               range, blind_)) continue;
+            PointType added_pt;
+            added_pt.x = pl_orig.points[i].x;
+            added_pt.y = pl_orig.points[i].y;
+            added_pt.z = pl_orig.points[i].z;
+            added_pt.intensity = pl_orig.points[i].intensity;
+            added_pt.normal_x = 0;
+            added_pt.normal_y = 0;
+            added_pt.normal_z = 0;
+            added_pt.curvature = pl_orig.points[i].time * 1000.0f;  // time seconds -> curvature ms
+            cloud_out_.points.push_back(added_pt);
+        }
+        return;
+    }
+
     pcl::PointCloud<leishen_ros::Point> pl_orig;
     pcl::fromROSMsg(*msg, pl_orig);
     int plsize = pl_orig.size();

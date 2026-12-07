@@ -1,5 +1,6 @@
 # 04 · 配置改动 diff（登记制：旧值/新值/理由/日期；沙箱内一切偏离"原样复制"的行为都在此）｜ **更新时间：2026-10-10 18:2x（CST，R102 v 稿＝台账引用黄红名单逐条回原文；零改动、SM/LIB 未动 ⇒ 代际仍 H14）**[5] 检查精度修订（4→2，含反向探针回归与跨行 include 已知局限）**；主理人 C6：[6] 假阳性消除 3→0（改文案+节点名，不动脚本）；主理人 C8：**[5] 真命中返工上收 TOP → 共同门禁 ISOLATION OK 转绿（7→0）**）」raytrace 已裁定-待排期指针条） ｜ 文档最新更新时间：2026-11-05 18:03:46 CST ｜ 文档最新更新时间：2026-11-05 13:25:08 CST
-- faster_lio/src/laser_mapping.cc:751 与 :862 存盘路径 /home/ysc/lite_cog/system/map/lite3.pcd → /home/ros1-slam/data/maps/lite3.pcd（V2 隔离改写，唯一许可的第三方源码改动；sed 全局替换一次覆盖两处）2026-10-04
+- faster_lio/src/laser_mapping.cc:751 与 :862 存盘路径 /home/ysc/lite_cog/system/map/lite3.pcd → /home/ros1-slam/data/maps/lite3.pcd（V2 隔离改写，两个许可的第三方源码改动之一；sed 全局替换一次覆盖两处）2026-10-04
+- 2026-12-08 第二例外（主理人授权 T-20261208-33，方案 A）：`faster_lio/src/pointcloud_preprocess.cc` 的 C16Handler 在输入 PointCloud2 含 `time` 字段时按 velodyne 布局读取逐点 time（秒→ms）写入 curvature；无 `time` 字段时保持旧 `curvature=0` 行为；C16SelfMaskHit 与其余字节不变。授权：T-20261208-33 主理人选项 A。
 - 复制范围裁决（非源码改动）：copy_pkg tar 排除清单由 .git/build/devel 增补 .VSCodeCounter/.vscode（工具产物含 /home/ysc 且扩展名在 §7.4 白名单外，不排除则复扫≠0、自检[8]必挂）2026-10-04
 - 复制范围裁决扩展：faster_lio 副本内运行产物目录（ /home/ros1-slam/ws/src/10_slam/faster_lio/log）含 /home/ysc 且不在 §7.4 白名单，移除副本内产物（对照组源未动；运行产物非源码）2026-10-04
 - 复制范围裁决扩展②：pipeline_tracking/scripts/__pycache__/ 4 个 .pyc（CPython 3.8 字节码缓存，运行产物非源码）内嵌 /home/ysc，移除副本内产物；tar 排除清单增补 __pycache__（今后重复制同样排除）2026-10-04

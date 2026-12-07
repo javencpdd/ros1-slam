@@ -126,3 +126,18 @@
 - T-29（`a462fa80`，诊断）：同一代际用 temp launch 切 Velodyne，time 295/295 非零，
   但 A④ 0.1213 FAIL、`lio_loop=54.064 m`（C16 为 114.714 m），仍几十米级发散；
   **B 证伪**，生产未改。剩 A（C16 消费 time，需 vendored 例外）待裁。
+
+## 10. T-33：A 已落地，仍不收敛
+
+- 授权：主理人选项 **A**；vendored 第二例外（note/04 登记）。C16Handler 在输入含
+  `time` 时按 velodyne 布局读点、保留 `C16SelfMaskHit`、`curvature=time*1000`；
+  无 `time` 时原路径与 `curvature=0` 不变。源码只增 35 行、0 删除。
+- 构建：最终代际 `f54652f5…`、identity `797c0b1a…`；Stage A 三跑 rc=1，A④
+  **0.1182/0.1398/0.1515 FAIL**，`lio_loop` 113.2/148.7/199.7 m，分析末端
+  （锚点 15°）383.6/411.7/663.1 m；A③、A①②A0、退净均 PASS。
+- 运行时 C16 路径实载：`lidar_type 4`、`Using C16 Lidar`、C13 盒回执（只覆盖
+  C16Handler）、`In num≈2734`；`/rslidar_points` time 290–297/290–297 帧非零。
+- 判读：逐点 time 已从输入透传到 C16 消费端，LIO 仍在 turn 后约 0.7–1.9 s 首达
+  0.15 m、末端数百米 ⇒ **A 不足以解决发散**；“time 未消费”假设关闭。
+  下一层（`offset_time` 基准与 header stamp 对齐、deskew 语义、LIO 内部重力/零偏/协方差）
+  属新授权族，按 L2 呈报，未自行开工。证据：`evidence_lio_c16/READING.md`。

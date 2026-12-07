@@ -1,0 +1,12 @@
+# 退净核验 @2026-12-07 23:11:11  stage=stageA seg=A
+-- 命中进程（ps -o pid,user,ppid,lstart,args，R21 一：属主与起时落成件字段）--
+ 120427 ros1-sl+       1 Mon Dec  7 21:23:06 2026 /opt/ros/noetic/lib/rosout/rosout __name:=rosout __log:=/opt/ros1-slam/logs/6487d308-f284-11f1-b4f5-6e177605df29/rosout-1.log
+ 123048 ros1-sl+       1 Mon Dec  7 21:23:38 2026 /opt/ros/noetic/lib/topic_tools/relay /Odometry /LIO/odom_vehicle __name:=lio_odom_vehicle_relay __log:=/opt/ros1-slam/logs/6487d308-f284-11f1-b4f5-6e177605df29/lio_odom_vehicle_relay-1.log
+ 123049 ros1-sl+       1 Mon Dec  7 21:23:38 2026 /opt/ros/noetic/lib/topic_tools/relay /Odometry /LIO/odom_imu __name:=lio_odom_imu_relay __log:=/opt/ros1-slam/logs/6487d308-f284-11f1-b4f5-6e177605df29/lio_odom_imu_relay-2.log
+ 123054 ros1-sl+       1 Mon Dec  7 21:23:38 2026 /opt/ros/noetic/lib/topic_tools/relay /cloud_registered_body /LIO/clouds_lidar __name:=lio_cloud_relay __log:=/opt/ros1-slam/logs/6487d308-f284-11f1-b4f5-6e177605df29/lio_cloud_relay-3.log
+-- 监听端口分查（计数面）--
+  port 11311 TCP=0 UDP=0
+  port 11312 TCP=0 UDP=0
+  port 11313 TCP=0 UDP=0
+  port 11345 TCP=0 UDP=0
+-- 监听端口分查（身份三元组面，R26 二）--
