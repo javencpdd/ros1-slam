@@ -1,0 +1,117 @@
+{
+  "run": "note/\u8fdb\u5ea6/00_\u4e13\u9898/00_v9.1_R5-01\u5b89\u88c5\u6001_2026-12-07/evidence_flypoint_raw/run1",
+  "samples": 294,
+  "window": [
+    14.977,
+    44.28
+  ],
+  "error_end_m": 173.925,
+  "error_max_m": 173.925,
+  "A1": {
+    "quaternion_fields": false,
+    "note": "poses.jsonl has x/y/z only; no /Odometry quaternion",
+    "kabsch_rpy_deg": [
+      -79.797,
+      2.689,
+      -15.23
+    ],
+    "kabsch_samples": 60
+  },
+  "A2": {
+    "samples": 22,
+    "stamp_start": 14.977,
+    "stamp_end": 17.077,
+    "dz_horizontal_median": 0.3467,
+    "dz_horizontal_std": 0.0682,
+    "dz_sign_changes": 1,
+    "first_exceed_015": {
+      "stamp": 15.977,
+      "err_m": 0.169,
+      "dx": -0.0408,
+      "dy": 0.0291,
+      "dz": 0.1614
+    }
+  },
+  "A3": {
+    "pitch_deg_0.0": {
+      "end_m": 173.925,
+      "max_m": 173.925,
+      "samples_under_015": 10,
+      "samples": 294,
+      "under_015_all": false
+    },
+    "pitch_deg_15.0": {
+      "end_m": 173.951,
+      "max_m": 173.951,
+      "samples_under_015": 113,
+      "samples": 294,
+      "under_015_all": false
+    },
+    "pitch_deg_-15.0": {
+      "end_m": 173.891,
+      "max_m": 173.891,
+      "samples_under_015": 6,
+      "samples": 294,
+      "under_015_all": false
+    },
+    "pitch_deg_2.69": {
+      "end_m": 173.931,
+      "max_m": 173.931,
+      "samples_under_015": 11,
+      "samples": 294,
+      "under_015_all": false
+    }
+  },
+  "A4": {
+    "raw_cloud_files": [],
+    "raw_frames_in_jsonl": 295,
+    "note": "raw full frames are not stored; only counts/flypoints"
+  },
+  "A5": {
+    "m2_mapping_launch": {
+      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch",
+      "present": true,
+      "keys": [
+        "map_spawn",
+        "sim_extrinsic_zero",
+        "use_sim_time",
+        "world"
+      ]
+    },
+    "faster_lio_yaml": {
+      "path": "navigation/algorithms/mapping/lite3_slam/config/faster_lio_outdoor.yaml",
+      "present": true,
+      "keys": [
+        "time_sync_en",
+        "use_sim_time",
+        "world"
+      ]
+    },
+    "m2_gazebo_launch": {
+      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch",
+      "present": true,
+      "keys": [
+        "use_sim_time",
+        "world"
+      ]
+    },
+    "urdf": {
+      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro",
+      "present": true,
+      "keys": []
+    },
+    "world": {
+      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world",
+      "present": true,
+      "keys": [
+        "use_sim_time",
+        "world"
+      ]
+    }
+  },
+  "missing": [
+    "A1 /Odometry \u9996\u5e27\u56db\u5143\u6570",
+    "A4 raw \u5168\u5e27\u70b9\u4e91\uff08\u73b0\u6709\u4ec5\u8ba1\u6570/\u98de\u70b9\uff09"
+  ],
+  "conclusion": "d_insufficient_evidence"
+}
