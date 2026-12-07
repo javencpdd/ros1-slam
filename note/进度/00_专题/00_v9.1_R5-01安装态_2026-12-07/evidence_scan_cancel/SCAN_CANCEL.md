@@ -27,3 +27,12 @@
 ## 3. 文件
 
 - `cancel{1,2,3}_console.out`、`raw1/2/3/`（probe.json、harness/gazebo/scan/bt 日志）。
+## 4. warmup 诊断（T-18）
+
+- 以 `SCAN_GOAL_WARMUP=3` 重跑两轮：goal 消费/运动成立，取消 ACK 均 `1:cancelled`。
+- w1：`cancel_to_zero=0.0s`、**still_disp=0.5097m** → FAIL；
+- w2：`cancel_to_zero=2.504s`、**still_disp=0.015m** → FAIL（>0.01m）。
+- 判读：ACK/悬停接线成立，但 SCAN 停止链在取消后仍有 0.51/0.015 m 位移；
+  取消行为仍 FAIL，不能以接线 PASS 代替。原件 `warmup_w1/w2.out`、`raw_w1/w2`。
+- 修正方向（下一片，不本卡）：让 cancel 直接撤 SCAN 规划/跟踪输出或经 Safety 撤权，
+  再按原 5s/0.01m 判据复跑；改判据须先裁。

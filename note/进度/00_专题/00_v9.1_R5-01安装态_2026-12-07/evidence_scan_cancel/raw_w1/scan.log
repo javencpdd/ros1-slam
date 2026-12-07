@@ -1,0 +1,941 @@
+[33m[ WARN] [1796676707.590148842]: [closed_loop_controller] ready.[0m
+hit: 1.7346
+miss: -0.847298
+min log: -1.99243
+max: 3.89182
+thresh log: 1.38629
+[0m[ INFO] [1796676710.660308116, 8.781000000]: [SCANReplanFSM] Set RViz goal height from initial body_pose z: 0.139[0m
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+Triggered!
+[FSM]: from INIT to WAIT_TARGET
+[FSM]: from WAIT_TARGET to GEN_NEW_TRAJ
+
+[rebo replan]: -------------------------------------0
+start:  -0.0955 5.03e-05    0.123, 0 0 0
+goal:-0.463    3.5  0.138, 0 0 0
+[32miter(+1)=35,time(ms)=1.000,total_t(ms)=1.000,cost=0.041
+[0mfirst_optimize_step_success=1
+total time:[42m0.001[0m,optimize:0.001,refine:0
+final_plan_success=1
+[FSM]: from GEN_NEW_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796676728.061365998, 16.622000000]: [closed_loop_controller] received bspline traj_id=1 duration=9.200[0m
+[FSM]: state: EXEC_TRAJ
+Triggered!
+[TRIG]: from EXEC_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------1
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------2
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------3
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------4
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------5
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------6
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------7
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------8
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------9
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------10
+start: -0.078 -0.278 0.0743, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------11
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------12
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------13
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------14
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------15
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------16
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------17
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------18
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------19
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------20
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------21
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------22
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------23
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------24
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------25
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------26
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------27
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------28
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------29
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------30
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------31
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------32
+start: -0.0719  -0.346  0.0659, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------33
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------34
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------35
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------36
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------37
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------38
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------39
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------40
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------41
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------42
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------43
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------44
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------45
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------46
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------47
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------48
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------49
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------50
+start: -0.0698  -0.425  0.0674, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------51
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.089150642, 17.541000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------52
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=58,time(ms)=0.000,total_t(ms)=0.000,cost=4.526
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.090565591, 17.542000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.1927, |a|=1.61887 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------53
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.108798573, 17.551000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------54
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=28,time(ms)=0.000,total_t(ms)=0.000,cost=4.595
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.109864032, 17.552000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18894, |a|=1.97094 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------55
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.129182578, 17.561000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------56
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=121,time(ms)=0.000,total_t(ms)=0.000,cost=4.883
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.130372569, 17.562000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.19534, |a|=1.99439 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------57
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.148571881, 17.571000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------58
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=81,time(ms)=0.000,total_t(ms)=0.000,cost=4.591
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.149979039, 17.572000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.15639, |a|=1.58065 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------59
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.191557530, 17.582000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------60
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=126,time(ms)=1.000,total_t(ms)=1.000,cost=4.449
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.193232906, 17.583000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18141, |a|=1.65241 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------61
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.209884360, 17.591000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------62
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=51,time(ms)=1.000,total_t(ms)=1.000,cost=4.324
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.211452304, 17.592000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18454, |a|=1.65573 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------63
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.230486114, 17.602000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------64
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=14,time(ms)=0.000,total_t(ms)=0.000,cost=4.377
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.231628532, 17.602000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18328, |a|=1.60129 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------65
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.249877013, 17.611000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------66
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=28,time(ms)=0.000,total_t(ms)=0.000,cost=5.083
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.251698516, 17.612000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.1664, |a|=1.70538 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------67
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.270395074, 17.621000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------68
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=43,time(ms)=0.000,total_t(ms)=0.000,cost=4.388
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.271856708, 17.622000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18682, |a|=1.78497 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------69
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.290268386, 17.631000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------70
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=56,time(ms)=1.000,total_t(ms)=1.000,cost=4.615
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.291667300, 17.632000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.15398, |a|=1.51295 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------71
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.310551067, 17.641000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------72
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=88,time(ms)=0.000,total_t(ms)=0.000,cost=5.135
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.313101661, 17.643000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.05595, |a|=1.57886 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------73
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=4.309
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.329248016, 17.651000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.18583, |a|=1.56146 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------74
+start: -0.0657  -0.509  0.0702, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=34,time(ms)=0.000,total_t(ms)=0.000,cost=4.920
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.329895404, 17.651000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.07899, |a|=1.57458 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------75
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=20,time(ms)=0.000,total_t(ms)=0.000,cost=4.291
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.349856471, 17.661000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06888, |a|=1.52116 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------76
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=35,time(ms)=0.000,total_t(ms)=0.000,cost=4.460
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.350518083, 17.662000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06655, |a|=1.62276 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------77
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=20,time(ms)=0.000,total_t(ms)=0.000,cost=4.291
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.369336010, 17.671000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06888, |a|=1.52116 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------78
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=17,time(ms)=0.000,total_t(ms)=0.000,cost=5.146
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.369992835, 17.671000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=0.951737, |a|=1.62145 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------79
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=20,time(ms)=0.000,total_t(ms)=0.000,cost=4.291
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.389895004, 17.681000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06888, |a|=1.52116 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------80
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=38,time(ms)=0.000,total_t(ms)=0.000,cost=4.949
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.390659633, 17.681000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=0.981001, |a|=1.50777 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------81
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=20,time(ms)=0.000,total_t(ms)=0.000,cost=4.291
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.430248495, 17.691000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06888, |a|=1.52116 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------82
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=18,time(ms)=0.000,total_t(ms)=0.000,cost=4.594
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.430888344, 17.692000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06727, |a|=1.77337 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------83
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=20,time(ms)=0.000,total_t(ms)=0.000,cost=4.291
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.449671242, 17.701000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06888, |a|=1.52116 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------84
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=31,time(ms)=0.000,total_t(ms)=0.000,cost=4.446
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.450216902, 17.701000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.07085, |a|=1.59995 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------85
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=20,time(ms)=0.000,total_t(ms)=0.000,cost=4.291
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.470191148, 17.711000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06888, |a|=1.52116 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------86
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=29,time(ms)=0.000,total_t(ms)=0.000,cost=4.318
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.470906001, 17.711000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.09316, |a|=1.66723 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------87
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=20,time(ms)=0.000,total_t(ms)=0.000,cost=4.291
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.489686340, 17.721000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06888, |a|=1.52116 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------88
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=16,time(ms)=0.000,total_t(ms)=0.000,cost=5.082
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.490381233, 17.721000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.04325, |a|=1.55865 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------89
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=20,time(ms)=0.000,total_t(ms)=0.000,cost=4.291
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.510315596, 17.731000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.06888, |a|=1.52116 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+
+[rebo replan]: -------------------------------------90
+start: -0.0615  -0.584  0.0839, -8.31e-07   7.9e-06  3.41e-08
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=18,time(ms)=0.000,total_t(ms)=0.000,cost=4.498
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+[33m[ WARN] [1796676730.511103980, 17.732000000]: Dynamic feasibility check failed: acceleration limit exceeded at t=1.04261, |a|=1.51071 > 1.5[0m
+[34mThis refined trajectory is unsafe or dynamically infeasible. Skip publishing it.
+[0mfinal_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------91
+start: -0.0533  -0.672  0.0852, -2.91e-06  9.86e-05  1.14e-07
+goal:-0.078 -0.278  0.139, 0 0 0
+[32miter(+1)=10,time(ms)=0.000,total_t(ms)=0.000,cost=0.040
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0[0m,optimize:0,refine:0
+final_plan_success=1
+[FSM]: from REPLAN_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796676730.539838288, 17.746000000]: [closed_loop_controller] received bspline traj_id=2 duration=1.776[0m
+[FSM]: state: EXEC_TRAJ
+[FSM]: state: EXEC_TRAJ
+[FSM]: from EXEC_TRAJ to WAIT_TARGET
+[FSM]: state: WAIT_TARGET
+[33m[ WARN] [1796676736.051286976, 20.240000000]: Shutdown request received.[0m
+[33m[ WARN] [1796676736.051526646, 20.241000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796676736.059705446, 20.244000000]: Shutdown request received.[0m
+[33m[ WARN] [1796676736.059903744, 20.244000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796676736.061117243, 20.244000000]: Shutdown request received.[0m
+[33m[ WARN] [1796676736.061260077, 20.244000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796676736.062975079, 20.244000000]: Shutdown request received.[0m
+[33m[ WARN] [1796676736.063151603, 20.244000000]: Reason given for shutdown: [user request][0m
+terminate called after throwing an instance of 'boost::wrapexcept<boost::lock_error>'
+  what():  boost: mutex lock failed in pthread_mutex_lock: Invalid argument
+[0m[ INFO] [1796676707.900204634, 7.613000000]: advertised as /LIO/clouds_lidar
+[0m
+[0m[ INFO] [1796676707.893996171, 7.610000000]: advertised as /LIO/odom_imu
+[0m
+[0m[ INFO] [1796676707.894827072, 7.610000000]: advertised as /LIO/odom_vehicle
+[0m
+[33m[ WARN] [1796676736.660349526, 20.244000000]: Shutdown request received.[0m
+[33m[ WARN] [1796676736.660478418, 20.244000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796676736.887860427, 20.244000000]: Shutdown request received.[0m
+[33m[ WARN] [1796676736.888000375, 20.244000000]: Reason given for shutdown: [user request][0m
+[INFO] [1796676708.377785, 7.794000]: SCAN arrival monitor up: pose=/LIO/odom_vehicle goal=/scan_planner/goal tol=0.20 settle=1.0
+[INFO] [1796676728.001548, 16.591000]: goal received at (-0.474, 3.598) -> arrived reset, tol=0.20m settle=1.0s
+[INFO] [1796676729.535235, 17.286000]: goal received at (-0.078, -0.278) -> arrived reset, tol=0.20m settle=1.0s
+shutdown request: user request
+des manager
+[31m[closed_loop_controller-6] process has died [pid 88877, exit code -6, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2d8b27008d635c2a941948f2bcb25ad4a27b3c098ca160e05526111f329ebf43/install/lib/scan_planner/closed_loop_controller cmd_vel:=/scan_planner/cmd_vel __name:=closed_loop_controller __log:=/opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/closed_loop_controller-6.log].
+log file: /opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/closed_loop_controller-6*.log[0m
+... logging to /opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/roslaunch-4999c7bb25e2-88602.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2d8b27008d635c2a941948f2bcb25ad4a27b3c098ca160e05526111f329ebf43/install/share/lite3_scan/launch/70_scan.launch
+[1mstarted roslaunch server http://127.0.0.1:34335/[0m
+
+SUMMARY
+========
+
+CLEAR PARAMETERS
+ * /scan_planner_node/
+
+PARAMETERS
+ * /body_pose_topic: /LIO/odom_vehicle
+ * /closed_loop_controller/finish_dist: 0.15
+ * /closed_loop_controller/heading_error_threshold: 0.8
+ * /closed_loop_controller/kp_pos: 1.2
+ * /closed_loop_controller/kp_yaw: 1.5
+ * /closed_loop_controller/max_vx: 0.3
+ * /closed_loop_controller/max_vy: 0.2
+ * /closed_loop_controller/max_vyaw: 1.0
+ * /closed_loop_controller/time_forward: 0.4
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /scan_arrival_monitor/goal_topic: /scan_planner/goal
+ * /scan_arrival_monitor/pose_topic: /LIO/odom_vehicle
+ * /scan_arrival_monitor/settle_s: 1.0
+ * /scan_arrival_monitor/tol_arrive: 0.2
+ * /scan_planner_node/fsm/emergency_time_: 1.0
+ * /scan_planner_node/fsm/fail_safe: True
+ * /scan_planner_node/fsm/is_real_world: True
+ * /scan_planner_node/fsm/max_replan_fail_count: 1000
+ * /scan_planner_node/fsm/navi_mode: 1
+ * /scan_planner_node/fsm/planning_horizon: 3.5
+ * /scan_planner_node/fsm/thresh_no_replan: 0.1
+ * /scan_planner_node/fsm/thresh_replan: 1.0
+ * /scan_planner_node/grid_map/body_height: 0.3
+ * /scan_planner_node/grid_map/cloud_is_world: False
+ * /scan_planner_node/grid_map/cx: 317.19183349609375
+ * /scan_planner_node/grid_map/cy: 256.4806823730469
+ * /scan_planner_node/grid_map/depth_filter_margin: 1
+ * /scan_planner_node/grid_map/depth_filter_maxdist: 3.0
+ * /scan_planner_node/grid_map/depth_filter_mindist: 0.3
+ * /scan_planner_node/grid_map/double_cylinder_offset: 0.12
+ * /scan_planner_node/grid_map/double_cylinder_radius: 0.18
+ * /scan_planner_node/grid_map/fx: 609.5884399414062
+ * /scan_planner_node/grid_map/fy: 609.22021484375
+ * /scan_planner_node/grid_map/k_depth_scaling_factor: 1000.0
+ * /scan_planner_node/grid_map/map_sliding_thresh: 0.2
+ * /scan_planner_node/grid_map/max_ray_length: 5.0
+ * /scan_planner_node/grid_map/need_extrinsic: False
+ * /scan_planner_node/grid_map/obstacles_inflation_z_down: 0.1
+ * /scan_planner_node/grid_map/obstacles_inflation_z_up: 0.1
+ * /scan_planner_node/grid_map/p_hit: 0.85
+ * /scan_planner_node/grid_map/p_max: 0.98
+ * /scan_planner_node/grid_map/p_min: 0.12
+ * /scan_planner_node/grid_map/p_miss: 0.3
+ * /scan_planner_node/grid_map/p_occ: 0.8
+ * /scan_planner_node/grid_map/resolution: 0.05
+ * /scan_planner_node/grid_map/sensor_type: lidar
+ * /scan_planner_node/grid_map/skip_pixel: 2
+ * /scan_planner_node/grid_map/sliding_map_size_x: 10.0
+ * /scan_planner_node/grid_map/sliding_map_size_y: 10.0
+ * /scan_planner_node/grid_map/sliding_map_size_z: 5.0
+ * /scan_planner_node/grid_map/vis_height: 0.3
+ * /scan_planner_node/manager/control_points_distance: 0.2
+ * /scan_planner_node/manager/feasibility_tolerance: 0.5
+ * /scan_planner_node/manager/max_acc: 0.5
+ * /scan_planner_node/manager/max_jerk: 4.0
+ * /scan_planner_node/manager/max_vel: 0.4
+ * /scan_planner_node/manager/planning_horizon: 3.5
+ * /scan_planner_node/optimization/acc_tolerance: 1.0
+ * /scan_planner_node/optimization/dist0: 0.2
+ * /scan_planner_node/optimization/lambda_collision: 1.0
+ * /scan_planner_node/optimization/lambda_feasibility: 0.1
+ * /scan_planner_node/optimization/lambda_fitness: 1.0
+ * /scan_planner_node/optimization/lambda_smooth: 1.0
+ * /scan_planner_node/optimization/max_acc: 0.5
+ * /scan_planner_node/optimization/max_vel: 0.4
+ * /scan_planner_node/optimization/vel_tolerance: 1.0
+
+NODES
+  /
+    closed_loop_controller (scan_planner/closed_loop_controller)
+    lio_cloud_relay (topic_tools/relay)
+    lio_odom_imu_relay (topic_tools/relay)
+    lio_odom_vehicle_relay (topic_tools/relay)
+    scan_arrival_monitor (lite3_scan/scan_arrival_monitor.py)
+    scan_planner_node (scan_planner/scan_planner_node)
+    world_to_camera_init (tf2_ros/static_transform_publisher)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2d8b27008d635c2a941948f2bcb25ad4a27b3c098ca160e05526111f329ebf43/install/share/lite3_scan/launch/70_scan.launch http://127.0.0.1:11313
+[1mprocess[lio_odom_vehicle_relay-1]: started with pid [88856][0m
+[1mprocess[lio_odom_imu_relay-2]: started with pid [88857][0m
+[1mprocess[lio_cloud_relay-3]: started with pid [88862][0m
+[1mprocess[world_to_camera_init-4]: started with pid [88868][0m
+[1mprocess[scan_planner_node-5]: started with pid [88874][0m
+[1mprocess[closed_loop_controller-6]: started with pid [88877][0m
+[1mprocess[scan_arrival_monitor-7]: started with pid [88882][0m
+[1m[lio_odom_imu_relay-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/lio_odom_imu_relay-2*.log[0m
+[1m[lio_cloud_relay-3] process has finished cleanly
+log file: /opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/lio_cloud_relay-3*.log[0m
+[1m[lio_odom_vehicle_relay-1] process has finished cleanly
+log file: /opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/lio_odom_vehicle_relay-1*.log[0m
+[1m[scan_arrival_monitor-7] process has finished cleanly
+log file: /opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/scan_arrival_monitor-7*.log[0m
+[1m[world_to_camera_init-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/world_to_camera_init-4*.log[0m
+[1m[scan_planner_node-5] process has finished cleanly
+log file: /opt/ros1-slam/logs/f16bcb30-f27f-11f1-ba25-6e177605df29/scan_planner_node-5*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m
