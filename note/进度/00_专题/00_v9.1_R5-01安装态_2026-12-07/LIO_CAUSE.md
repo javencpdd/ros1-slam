@@ -112,3 +112,15 @@
 - 判读：转向输入契约（逐点时间/deskew）不成立；按 §7.5，卡 B 不应先做 faster_lio 可观测输出，
   应先修仿真驱动的逐点时间/deskew 链（待另批）。
 - 本卡零生产改动；未改 faster_lio、launch、sim_adapter、验收阈值；不写 PASS/FAIL 解。
+
+
+## 9. T-26/T-27：输入侧已修，消费侧仍丢弃
+
+- T-26（`ae1950df`）：`sim_adapter` 将 fratopa `offset_time` 透传到 `/rslidar_points.time`；
+  代际 `6e2319fc…` 的 Stage A 采集 294/294 帧非零，`time_min` 最小 0.005840 s、
+  `time_max` 最大 0.094495 s；`--selfcheck` PASS。输入侧契约已落地。
+- 同轮 A④ 仍 0.1220 FAIL、`lio_loop=114.714 m`：因为 T-27 确认 C16Handler 仍把
+  `curvature` 置 0（`pointcloud_preprocess.cc:219`），消费侧未改。
+- T-27（`26be9cfb`，只读）：VelodyneHandler 能读 time（`time_scale` 需 1000 得 ms），
+  但会失去 C16 机体盒、只留 blind 球；yaml 明写“绝不可修正为 2”。建议 A（C16 消费 time，
+  需 vendored 例外）或 B（Velodyne 仅诊断）；未执行生产改动。
