@@ -1,0 +1,37 @@
+{
+ "include": [
+  "web/index.html",
+  "web/README.md",
+  "web/assets/**/*",
+  "README.md",
+  "docs/**/*.md",
+  "docker/**/*.md",
+  "tooling/**/*.md",
+  "ws/src/**/*.md",
+  "subprojects/simulation/ws/src/**/*.md"
+ ],
+ "exclude": [
+  "web/build.py",
+  "web/publish.sh",
+  "web/serve.py",
+  "web/release_whitelist.json",
+  "web/tests/**",
+  "web/dist/**",
+  "web/dist.prev/**",
+  "**/__pycache__/**",
+  "**/*.pyc"
+ ],
+ "deny": [
+  ".git/**",
+  "**/.env",
+  "**/.env.*",
+  "**/*secret*",
+  "**/*credential*",
+  "**/*.key",
+  "**/*.pem"
+ ],
+ "required": [
+  "web/index.html",
+  "README.md"
+ ]
+}

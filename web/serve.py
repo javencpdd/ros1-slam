@@ -12,6 +12,7 @@ note/、代码、数据、任务台一律 404。
 
 用法（仓库根目录）：
     python3 web/serve.py            # http://127.0.0.1:8000/web/
+    python3 web/serve.py --root web/dist   # 只服务 build.py 产物
     python3 web/serve.py --port 8080 --bind 0.0.0.0
 """
 import argparse
@@ -28,8 +29,8 @@ ALLOW_FILES = ('README.md',)
 DOC_ROOTS = ('subprojects/simulation/ws/src/',)
 
 
-def resolve_rel(path):
-    """把请求路径规约为仓根相对路径；拒绝 ..、绝对路径与任意符号链接分量。"""
+def resolve_rel(path, root=ROOT):
+    """把请求路径规约为根相对路径；拒绝 ..、绝对路径与任意符号链接分量。"""
     rel = urllib.parse.unquote(path.split('?')[0]).lstrip('/')
     if not rel:
         return None
@@ -37,7 +38,7 @@ def resolve_rel(path):
     if pure.is_absolute() or any(part in ('', '.', '..') for part in pure.parts):
         return None
     try:
-        root = ROOT.resolve()
+        root = pathlib.Path(root).resolve()
         cur = root
         for part in pure.parts:
             cur = cur / part
@@ -50,10 +51,10 @@ def resolve_rel(path):
     return rel
 
 
-def allowed(path):
+def allowed(path, root=ROOT):
     """Docs-only surface: web/, docker/, tooling/, README.md, ws/src/**/*.md,
     subprojects/simulation/ws/src/**/*.md（2026-11-14 仿真分仓后的文档面）。"""
-    rel = resolve_rel(path)
+    rel = resolve_rel(path, root)
     if rel is None:
         return None
     if rel in ALLOW_FILES:
@@ -93,11 +94,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return False
 
     def _gate(self):
-        rel = allowed(self.path)
+        root = pathlib.Path(self.directory).resolve()
+        rel = allowed(self.path, root)
         if rel is None:
             self.send_error(404)
             return None
-        target = ROOT / rel
+        target = root / rel
         if target.is_dir():
             if not (target / 'index.html').is_file():
                 self.send_error(404)
@@ -132,10 +134,13 @@ def main():
     parser = argparse.ArgumentParser(description='ros1-slam 静态站点服务器（文档面）')
     parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--bind', default='127.0.0.1')
+    parser.add_argument('--root', default=str(ROOT),
+                        help='站点根目录（默认仓库根；--root web/dist 只服务构建产物）')
     args = parser.parse_args()
-    handler = functools.partial(Handler, directory=str(ROOT))
+    root = pathlib.Path(args.root).resolve()
+    handler = functools.partial(Handler, directory=str(root))
     with Server((args.bind, args.port), handler) as httpd:
-        print('serving %s (docs-only surface)' % ROOT)
+        print('serving %s (docs-only surface)' % root)
         print('open    http://%s:%d/web/' % (args.bind, args.port))
         try:
             httpd.serve_forever()

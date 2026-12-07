@@ -1,0 +1,17 @@
+test_directory_listing_disabled (__main__.ServeTests) ... 127.0.0.1 - - [07/Dec/2026 12:32:02] code 404, message Not Found
+ok
+test_head_mirrors_get (__main__.ServeTests) ... 127.0.0.1 - - [07/Dec/2026 12:32:02] "HEAD /README.md HTTP/1.1" 200 -
+ok
+test_note_and_source_404 (__main__.ServeTests) ... 127.0.0.1 - - [07/Dec/2026 12:32:02] code 404, message Not Found
+ok
+test_positive_surface (__main__.ServeTests) ... 127.0.0.1 - - [07/Dec/2026 12:32:02] "GET / HTTP/1.1" 302 -
+ok
+test_symlink_escape_404 (__main__.ServeTests) ... 127.0.0.1 - - [07/Dec/2026 12:32:02] code 404, message Not Found
+ok
+test_traversal_404 (__main__.ServeTests) ... 127.0.0.1 - - [07/Dec/2026 12:32:02] code 404, message Not Found
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.560s
+
+OK

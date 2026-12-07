@@ -102,3 +102,17 @@ docker rm ros1-slam-web
 - `note/`、源码、`.git` 等内容保持 404。
 
 回归：`python3 web/tests/test_serve.py`（6 项：正控、note/源码 404、6 条穿越、目录/文件符号链接逃逸、目录列表关闭、HEAD 与 GET 同判）。
+
+## 离线静态构建（2026-12-07）
+
+`build.py` 只依赖 Python 标准库，按 `release_whitelist.json` 收集文档面，产出带 sha256 的 `manifest.json`，并以 `<out>.prev` 保留上一版供回滚；坏输入（越界模式、符号链接、缺必需项、hash 不符）不触碰既有产物。
+
+```bash
+python3 web/build.py                 # 构建到 web/dist（生成物，不入库）
+python3 web/build.py --verify web/dist
+python3 web/serve.py --root web/dist # 只服务构建产物，/note/ 与源码仍 404
+```
+
+- 白名单当前覆盖：站点页与 `web/assets/`、根 README、`docs/**/*.md`、`docker/`、`tooling/`、`ws/src/**/*.md`、`subprojects/simulation/ws/src/**/*.md`；`*.py`、测试、`.env`/密钥类与 `.git` 拒绝。
+- 白名单与发布环境属 OPN-08 待签事项；签发前只在本地/离线构建与浏览，不对公网发布。
+- 回归：`python3 web/tests/test_build.py`（8 项：确定性、manifest 校验、缺必需项保旧、篡改检出、符号链接拒绝、deny 跳过、配置越界拒绝、`--root dist` 离线服务）。

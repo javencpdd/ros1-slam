@@ -1,0 +1,8 @@
+root=/tmp/r405b_site port=8899
+/web/ -> 200
+/web/index.html -> 200
+/web/README.md -> 200
+/note/%E8%BF%9B%E5%BA%A6/README.md -> 404
+/manifest.json -> 404
+/scripts/ops/compile_notes.py -> 404
+traversal -> 404
