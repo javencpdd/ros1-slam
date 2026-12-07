@@ -3,7 +3,8 @@
 - 任务：`T-20261208-05`；安装代际 `ee805c11…`（identity `fb36267d…`）。
 - 目的：保持同一 LIO 二进制/配置、插件、外参、CSV 与 Stage A 驱动，只把场景从
   `m1_world` 换成 12×12 m 无箱开阔房（四墙距原点 6 m，地面/物理同 `m1_world`）。
-- 场景件：`worlds/m1_open_5m.world`（新增验证夹具；默认 `m1_world` 行为不变）。
+- 场景件：`worlds/m1_open_5m.world`（新增验证夹具；默认 `m1_world` 行为不变；
+  sha256 `e866c467…`）。夹具未随安装分发，运行以源码树绝对路径传入。
 - 透传：`m2_smoke.sh` 新增 `M2_WORLD` 可选参数，仅转给
   `m2_gazebo.launch world:=…`，默认路径不变。
 
@@ -14,8 +15,10 @@
 | open-1 | 1 | 0.453 | 10.0 Hz | 200 Hz | 0.487 | **0.0973** | 109.068 m | done |
 | open-2 | 1 | 0.456 | 9.8 Hz | 200 Hz | 0.487 | **0.1009** | 134.160 m | done |
 
-- 世界确已切换：`raw_run*/gazeboA.log` 的 gzserver 命令为
-  `…/worlds/m1_open_5m.world`。
+- 世界确已切换：`raw_run2/gazeboA.log` 的 gzserver 命令为
+  `…/worlds/m1_open_5m.world`；`raw_run1` 由 console 的
+  `[m2] stageA world=…` 行、运行时 world sha `e866c467…` 与 harness sha
+  共同指认（该跑未把 gzserver cmd 落进 gazeboA.log）。
 - 两跑均 A0–A③ PASS、A④ FAIL，与 `m1_world` 的 33.19% 相比飞点率下降，
   但**未归零**，LIO 相对位移仍 109/134 m。
 
@@ -29,7 +32,14 @@
 | post | 100.0% | 100.0% |
 
 - 与 `m1_world` 同型：out/turn 干净，back 末段起爆发，post 整云全飞；
-  飞点仍远离真值几何（open-1 后段质心约 (-95,-178,-57) m，NN 中位 196.7 m）。
+  飞点仍远离真值几何：ground 采样随 world 尺寸扩展到 12×12（38,985 点），
+  两跑飞点对真值 **>2 m 占比 1.0**，NN 中位 144.8/146.4 m
+  （back 69.0/97.3 m，post 196.6/177.6 m）。
+- 对照口径：`m1_world` 带录制单跑 A④ 33.19%，无录制基线 2.23%/10.23%；
+  两场景的 back/post 幅度不同（8.47%→29.5%/31.2%，95.47%→100%），
+  只沿用“后段爆发、out/turn 干净”的同型判断，不把绝对值互算。
+- 录制器相位分母（约 4.5 Hz、queue_size=5）与 A④ 全帧分母不同；
+  不得把 A④ 的 9.73% 与相位的 100% 当同一分母。
 - 结论：**开阔场景未消除发散**。按方案 3 判据，“仍飞点 ⇒ 变量在插件/LIO
   输入链”，不是长走廊障碍几何单独导致；场景几何从主因中排除。
 
@@ -43,7 +53,9 @@
 
 ## 4. 文件
 
-- `run1/`、`run2/`：录制帧/相位/位姿/命令与原始 mid360 数据。
+- `run1/`、`run2/`：`fly/*.npy`（飞点，map 系）、`frames.jsonl`、
+  `poses.jsonl`、`cmd.jsonl`、`tf_static.json`、`meta.json`；**未存原始全量点云**，
+  录制器约 4.5 Hz、`queue_size=5`。
 - `raw_run1/`、`raw_run2/`：Gazebo/LIO 原始日志。
 - `run1_console.out`、`run2_console.out`：完整控制台与退净记录。
 - `attribution.json`、`attribution_run2.json`：逐相位/真值 NN 读数。

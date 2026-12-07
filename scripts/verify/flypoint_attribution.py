@@ -56,9 +56,18 @@ def truth_model(world_path, step=0.1):
             points.append(box_surface(center, size, yaw, step))
             models.append({"name": model.get("name"), "center": center,
                            "size": size.tolist(), "yaw": yaw})
-    # ground plane: scene span from perimeter walls
-    xs = np.arange(-2.0, 7.0 + 1e-9, step)
-    ys = np.arange(-4.5, 4.5 + 1e-9, step)
+    # ground plane: cover the full extent of the static box models
+    if models:
+        lows = np.array([np.asarray(m["center"], dtype=float)[:2] - np.asarray(m["size"])[:2] / 2
+                         for m in models])
+        highs = np.array([np.asarray(m["center"], dtype=float)[:2] + np.asarray(m["size"])[:2] / 2
+                          for m in models])
+        x0, y0 = lows.min(axis=0) - step
+        x1, y1 = highs.max(axis=0) + step
+    else:
+        x0, y0, x1, y1 = -2.0, -4.5, 7.0, 4.5
+    xs = np.arange(x0, x1 + 1e-9, step)
+    ys = np.arange(y0, y1 + 1e-9, step)
     gx, gy = np.meshgrid(xs, ys, indexing="ij")
     ground = np.column_stack([gx.ravel(), gy.ravel(), np.zeros(gx.size)])
     points.append(ground)
