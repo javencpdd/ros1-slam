@@ -14,8 +14,8 @@
 | `message_transformer` | `ws/src/00_drivers/message_transformer` | `navigation/vendored/00_drivers/message_transformer` |
 
 - 迁前受控文件 153 件（`pre_blobs.tsv`，`git ls-tree -r HEAD`）。
-- 迁后 159 件（`post_blobs.tsv`，`git ls-files -s`）；逐件比对：
-  **missing=[]、changed=[]**；新增仅 6 份登记文档（各包 `PROVENANCE.md` + `navigation/vendored/README.md`、`00_drivers/README.md`）。
+- 迁后 160 件（`post_blobs.tsv`，`git ls-files -s`）；逐件比对：
+  **missing=[]、changed=[]**；新增仅 7 份登记文档（5 份各包 `PROVENANCE.md` + `navigation/vendored/README.md` + `00_drivers/README.md`）。
 - 上游版本/许可/补丁清单见各包 `PROVENANCE.md`；未改写任何上游源码字节。
 
 ## 2. 构建发现与干净检出解析
