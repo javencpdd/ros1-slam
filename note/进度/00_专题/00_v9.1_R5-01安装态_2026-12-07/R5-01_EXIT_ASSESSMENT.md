@@ -25,11 +25,11 @@
 
 | 项 | 当前 | 阻塞 / 责任 / 退出 |
 | --- | --- | --- |
-| LIO / Stage A | 两轮 A④ 2.23%/10.23%；T-20 补采 raw 0/1,782,894、锚点正确；B0 陀螺契约成立（差≤1.19°），但逐点 `time` 全 0、C16 `curvature=0`；B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、末端 24.5 m；结论降级为“转向触发、机制未定” | 仿真驱动逐点时间/deskew 链（待裁）；退出：输入契约修复后 A④<1% **且** LIO 轨迹与 GT 一致可重复；A④ 单独不足 |
+| LIO / Stage A | 两轮 A④ 2.23%/10.23%；T-20 补采（`2d8b2700…`）raw 0/1,782,894、锚点正确；B0 陀螺契约成立（差≤1.19°），但逐点 `time` 全 0、C16 `curvature=0`；B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、末端 24.5 m；结论降级为“转向触发、机制未定” | 仿真驱动逐点时间/deskew 链（待裁）；退出：输入契约修复后 A④<1% **且** LIO 轨迹与 GT 一致可重复；A④ 单独不足 |
 | P4 HDL 四工况 | 安装链 `/hdl_odom` 10 Hz 可起；`place` est_gt 11.8/31.9 m；对齐探针 t+3 接近、t+10/-49 m、t+20/-382 m | HDL 仿真定位发散（同 LIO 族）+ `hdl_gate` 缺失；责任算法/运行门禁；退出：HDL 稳定且 gate 可注入后跑四工况 |
 | SCAN 正常 | FAIL：重规划段漂移、dist_end 3872.659 | 与 LIO 同族；责任算法/建图线；退出：稳定到点 |
 | SCAN 取消 | FAIL：无 ACK、停后 0.4983 m | SCAN/BT 取消接线（缺 ACK 消费者/停止链）；责任 SCAN 集成；退出：ACK、Safety 撤权、停稳全证 |
-| SCAN 障碍 | INVALID（T-07 第 2 代）：run6/run7 注入点 raw=cloud=map=0；同窗 LIO 公里级发散 | 阻塞上移 LIO 转向输入契约（B0）/时戳链；退出：输入修复后同点 raw→cloud→map 三层 ≥20 再判 |
+| SCAN 障碍 | INVALID（T-07 第 2 代，`ee805c11…`）：run6 cloud=map=0；run7 raw=cloud=map=0；同窗 LIO 公里级发散 | 阻塞上移 LIO 转向输入契约（B0）/时戳链；退出：输入修复后同点 raw>0→cloud>0→occ≥20 再判 |
 | 独立多层 | NOT_RUN | 场景执行器未接 install，且需登记新窗口；责任 R5-01 运行门禁；退出：登记窗口+执行器接安装产品 |
 | FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项；不阻塞其余安装态验证 |
 
@@ -43,11 +43,12 @@
 
 ## 4. 2026-12-08 补充证据与提交
 
-- T-20 补采 `4f123140`：A1 首帧 RPY≈0、A4 raw 0/1,782,894、+15° 锚点校正后 turn 起发散。
-- B0 `0272a6b1`：B0-1 陀螺成立、B0-2 逐点时戳不成立、B0-3 慢转仍发散、B0-4 缺省重复
-  A④ PASS 但 LIO 15.8/24.5 m；`evidence_lio_turn/B0_READINGS.md`。
-- T-07 `946b7e7a`/`a53d2be9`：P4 分层诊断 + run3–run8 失败原件；run6/run7 INVALID，
-  raw/cloud/map 全 0；`SCAN_OBSTACLE_INSTALL.md` §3。
+- T-20 补采 `4f123140`（代际 `2d8b2700…`）：A1 首帧 RPY≈0、A4 raw 0/1,782,894、
+  +15° 锚点校正后 turn 起发散。
+- B0 `0272a6b1`（代际 `2d8b2700…`）：B0-1 陀螺成立、B0-2 逐点时戳不成立、B0-3 慢转仍发散、
+  B0-4 缺省重复 A④ PASS 但 LIO 15.8/24.5 m；`evidence_lio_turn/B0_READINGS.md`。
+- T-07 `946b7e7a`/`a53d2be9`（run5 `2d8b2700…`；run6/run7 `ee805c11…`）：P4 分层诊断 +
+  run3–run8 失败原件；run6 cloud=map=0、run7 raw=cloud=map=0；`SCAN_OBSTACLE_INSTALL.md` §3。
 - 这三批只改判读/阻塞/证据，不改判据、阈值、生产件；不改变本评估“未达正式出口”。
 
 ## 5. 边界
