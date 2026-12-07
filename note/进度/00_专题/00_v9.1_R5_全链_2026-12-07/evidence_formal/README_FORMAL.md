@@ -52,6 +52,8 @@
    - 登记口径：80 tests，79 pass + 第 7 个 234 基线红 `test_mid_step_catchup`，R0 `b04bb072`。
    - 本轮实跑（`local_pose_mux_full.out`）：`Ran 82 tests ... OK`，rc=0，expected=1。
    - 结论：登记红**未复现**，且用例数 80→82。判决器按 expected 不一致仍记 FAIL，属保守保留。
+- 追踪件 `local_planning_known_red_verbose.out` 为容器内未带开关的 explicit 抽取
+  （`scenario_id=explicit`）；读数主证据是上述两份 `*_full.out`（container_full）。
 
 处置：两条移交 R5-02 技术债终审逐笔裁定（重登记 expected/known_red、修复、或保留并说明）；
 本卡不自行改登记、不代签“红已修”。
