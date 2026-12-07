@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="m1_open_5m">
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>500</real_time_update_rate>
+      <max_contacts>20</max_contacts>
+      <ode>
+        <solver><type>quick</type><iters>50</iters><sor>1.3</sor></solver>
+        <constraints><cfm>0.0</cfm><erp>0.2</erp></constraints>
+      </ode>
+    </physics>
+    <plugin name="gazebo_ros_init" filename="libgazebo_ros_init.so"/>
+    <plugin name="gazebo_ros_factory" filename="libgazebo_ros_factory.so"/>
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <!-- Open-room control for flypoint attribution: same ground/physics as m1_world,
+         no obstacle boxes; four walls 6 m from the start at (0,0). -->
+    <model name="room_x_pos">
+      <static>true</static>
+      <pose>6 0 0.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.2 12 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 12 1.0</size></box></geometry></visual></link>
+    </model>
+    <model name="room_x_neg">
+      <static>true</static>
+      <pose>-6 0 0.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.2 12 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.2 12 1.0</size></box></geometry></visual></link>
+    </model>
+    <model name="room_y_pos">
+      <static>true</static>
+      <pose>0 6 0.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>12 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>12 0.2 1.0</size></box></geometry></visual></link>
+    </model>
+    <model name="room_y_neg">
+      <static>true</static>
+      <pose>0 -6 0.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>12 0.2 1.0</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>12 0.2 1.0</size></box></geometry></visual></link>
+    </model>
+  </world>
+</sdf>

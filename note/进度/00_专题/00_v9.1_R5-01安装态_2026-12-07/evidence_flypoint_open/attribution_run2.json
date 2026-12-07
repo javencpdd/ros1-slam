@@ -1,0 +1,117 @@
+{
+  "frames": 290,
+  "fly_frames": 91,
+  "total_points": 192218,
+  "fly_points": 60654,
+  "fly_ratio": 0.315548,
+  "phases": {
+    "pre": {
+      "frames": 1,
+      "total": 659,
+      "fly": 0,
+      "fly_ratio": 0.0
+    },
+    "out": {
+      "frames": 93,
+      "total": 52880,
+      "fly": 0,
+      "fly_ratio": 0.0
+    },
+    "turn": {
+      "frames": 53,
+      "total": 30686,
+      "fly": 0,
+      "fly_ratio": 0.0
+    },
+    "back": {
+      "frames": 88,
+      "total": 68798,
+      "fly": 21459,
+      "fly_ratio": 0.311913
+    },
+    "post": {
+      "frames": 55,
+      "total": 39195,
+      "fly": 39195,
+      "fly_ratio": 1.0
+    }
+  },
+  "map_transform_missing": 0,
+  "bbox": {
+    "min": [
+      10.934,
+      -121.189,
+      -31.832
+    ],
+    "max": [
+      255.0,
+      -68.185,
+      8.585
+    ],
+    "diagonal_m": 253.004
+  },
+  "centroid": [
+    116.492,
+    -100.694,
+    -2.243
+  ],
+  "dominant_cell": [
+    23,
+    -83,
+    7
+  ],
+  "dominant_cell_share": 0.0007,
+  "unique_1m_cells": 10363,
+  "dominant_phase": "post",
+  "dominant_phase_share": 0.6462,
+  "phase_ratio_span": 0.688087,
+  "truth_samples": 31641,
+  "truth_nn_median_m": 146.574,
+  "truth_nn_p90_m": 227.548,
+  "truth_near_0_3_frac": 0.0,
+  "truth_free_gt_2m_frac": 1.0,
+  "phase_positions": {
+    "back": {
+      "points": 21459,
+      "bbox_min": [
+        10.934,
+        -115.294,
+        -0.002
+      ],
+      "bbox_max": [
+        84.137,
+        -68.185,
+        8.585
+      ],
+      "centroid": [
+        47.428,
+        -93.583,
+        4.545
+      ],
+      "truth_nn_median_m": 97.394,
+      "truth_free_gt_2m_frac": 1.0
+    },
+    "post": {
+      "points": 39195,
+      "bbox_min": [
+        71.381,
+        -121.189,
+        -31.832
+      ],
+      "bbox_max": [
+        255.0,
+        -76.229,
+        8.573
+      ],
+      "centroid": [
+        154.303,
+        -104.588,
+        -5.959
+      ],
+      "truth_nn_median_m": 177.835,
+      "truth_free_gt_2m_frac": 1.0
+    }
+  },
+  "conclusion": "b_scattered",
+  "rationale": "no phase/cell concentration (phase 0.65, cell 0.00, diag 253.00)"
+}

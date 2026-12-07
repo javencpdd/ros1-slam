@@ -161,7 +161,10 @@ PY
 # ============ Stage A：闭环回归（M2-1/M2-4） ============
 stage_a() {
   SEG=A   # R26 三：本段退净按段各检一次
-  roslaunch lite3_gazebo_sim m2_gazebo.launch > "$LOGDIR/gazeboA.log" 2>&1 &
+  local world_arg=()
+  [ -n "${M2_WORLD:-}" ] && world_arg=(world:="$M2_WORLD")
+  echo "[m2] stageA world=${M2_WORLD:-m1_world(default)}"
+  roslaunch lite3_gazebo_sim m2_gazebo.launch "${world_arg[@]}" > "$LOGDIR/gazeboA.log" 2>&1 &
   # 注：m2_gazebo.launch 亦 install 至包内 launch/（$(find lite3_gazebo_sim)/launch/m2_gazebo.launch），二选一等价
   wait_topic /clock 300 || { echo "FAIL A: /clock 未出"; return 1; }
   wait_topic /rslidar_points 480 || { echo "FAIL A: /rslidar_points 未出"; return 1; }

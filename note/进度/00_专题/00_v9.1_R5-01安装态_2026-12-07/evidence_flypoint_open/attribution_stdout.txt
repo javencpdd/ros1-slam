@@ -1,0 +1,111 @@
+{
+  "frames": 296,
+  "fly_frames": 94,
+  "total_points": 196259,
+  "fly_points": 60267,
+  "fly_ratio": 0.307079,
+  "phases": {
+    "out": {
+      "frames": 98,
+      "total": 56066,
+      "fly": 0,
+      "fly_ratio": 0.0
+    },
+    "turn": {
+      "frames": 54,
+      "total": 31240,
+      "fly": 0,
+      "fly_ratio": 0.0
+    },
+    "back": {
+      "frames": 88,
+      "total": 69090,
+      "fly": 20404,
+      "fly_ratio": 0.295325
+    },
+    "post": {
+      "frames": 56,
+      "total": 39863,
+      "fly": 39863,
+      "fly_ratio": 1.0
+    }
+  },
+  "map_transform_missing": 0,
+  "bbox": {
+    "min": [
+      -199.797,
+      -257.828,
+      -123.465
+    ],
+    "max": [
+      -9.657,
+      -37.018,
+      -4.714
+    ],
+    "diagonal_m": 314.661
+  },
+  "centroid": [
+    -70.182,
+    -142.515,
+    -41.975
+  ],
+  "dominant_cell": [
+    -16,
+    -58,
+    -9
+  ],
+  "dominant_cell_share": 0.0011,
+  "unique_1m_cells": 8805,
+  "dominant_phase": "post",
+  "dominant_phase_share": 0.6614,
+  "phase_ratio_span": 0.704675,
+  "truth_samples": 31641,
+  "truth_nn_median_m": 144.909,
+  "truth_nn_p90_m": 285.395,
+  "truth_near_0_3_frac": 0.0,
+  "truth_free_gt_2m_frac": 1.0,
+  "phase_positions": {
+    "back": {
+      "points": 20404,
+      "bbox_min": [
+        -35.525,
+        -112.8,
+        -23.564
+      ],
+      "bbox_max": [
+        -9.657,
+        -37.018,
+        -4.714
+      ],
+      "centroid": [
+        -20.919,
+        -73.691,
+        -12.222
+      ],
+      "truth_nn_median_m": 69.147,
+      "truth_free_gt_2m_frac": 1.0
+    },
+    "post": {
+      "points": 39863,
+      "bbox_min": [
+        -199.797,
+        -257.828,
+        -123.465
+      ],
+      "bbox_max": [
+        -23.019,
+        -99.09,
+        -14.334
+      ],
+      "centroid": [
+        -95.397,
+        -177.743,
+        -57.205
+      ],
+      "truth_nn_median_m": 196.732,
+      "truth_free_gt_2m_frac": 1.0
+    }
+  },
+  "conclusion": "b_scattered",
+  "rationale": "no phase/cell concentration (phase 0.66, cell 0.00, diag 314.66)"
+}
