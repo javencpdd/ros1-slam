@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'ws/src/80_algorithm/v8_algorithm/local_planner').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/spatial/local_native').resolve()))
 import a5_cross_layer_runtime as staircase_runtime
 import local_native as native
 

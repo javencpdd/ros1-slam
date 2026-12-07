@@ -26,7 +26,7 @@
 
 ## 4. 待裁与后继片建议
 
-1. **S1 路径同步（功能性）**：修正 13+3 回归脚本与 5 个 verify 脚本的 `local_planner`/`representation` 引用到 `navigation/algorithms/...`；每脚本至少一次导入/空跑证据。
+1. **S1 路径同步（功能性）**：修正 13 回归 + 7 个 verify 脚本的 `local_planner`/`representation` 引用到 `navigation/algorithms/...`；每脚本至少一次导入/空跑证据。
 2. **S2 归属裁定**：`navigation_safety` 与 `lite3_bringup` 是否迁入 `navigation/platform/`（需用户/计划裁定；本片不擅动）。
 3. **S3 第三方消息双份**：决定复用或声明"分离分发、内容对齐"，登记不做理由。
 4. **S4 旧入口退出**：`docker`/`web`/`ws` 中历史说明改注释或保留；29 项债 O 清单逐项映射（本片未覆盖全部 29 项，只给可复算扫描基线）。

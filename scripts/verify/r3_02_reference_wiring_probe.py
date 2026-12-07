@@ -29,15 +29,15 @@ ROOT = HERE.parents[1]
 WIRING = (
     ('v9.route/1',
      'navigation/algorithms/planning/global/spatial/support/topic_node.py', 'route_topic',
-     'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py', 'route_topic',
+     'navigation/algorithms/planning/local/spatial/local_native/ros_node.py', 'route_topic',
      'manifest_global3d_topic.json', 'manifest_local_native.json'),
     ('v9.waypoint_stream/1',
      'navigation/algorithms/planning/global/spatial/far/far_node.py', 'waypoint_stream_topic',
-     'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py', 'waypoint_stream_topic',
+     'navigation/algorithms/planning/local/spatial/local_native/ros_node.py', 'waypoint_stream_topic',
      'manifest_global_far.json', 'manifest_local_native.json'),
     ('v9.trajectory/1',
      None, None,
-     'ws/src/80_algorithm/v8_algorithm/local_planner/ros_node.py', 'trajectory_ref_topic',
+     'navigation/algorithms/planning/local/spatial/local_native/ros_node.py', 'trajectory_ref_topic',
      None, 'manifest_local_native.json'),
 )
 

@@ -34,7 +34,7 @@ from std_msgs.msg import String
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-NODE = os.path.join(REPO, 'ws/src/80_algorithm/v8_algorithm/local_planner/path_goal_node.py')
+NODE = os.path.join(REPO, 'navigation/algorithms/planning/local/spatial/local_native/path_goal_node.py')
 
 
 def task(mission, revision, poses=((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (2.0, 0.0, 0.0))):
