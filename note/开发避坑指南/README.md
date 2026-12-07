@@ -37,7 +37,7 @@
 | 文件 | 条目 | 管什么 |
 | --- | --- | --- |
 | [01_容器与构建.md](01_容器与构建.md) | P-101 ~ P-112 | x86 容器内构建 / 测试、compose exec、dev 容器 OOM、门禁 rc、仿真插件零数据、web 重启、容器内 git 属主、非 root GUI/xhost、镜像仿真源码、source view 链接/rglob、nodelet XML 补装、builder setuptools |
-| [02_测试与验证.md](02_测试与验证.md) | P-201 ~ P-213 | discover 假绿、同名 ros_node、py_compile 假 FAIL、VCC 基线红、三态通道、rospy 回调、latched、静态判据、取数三坑、传感器系阈值、串行时戳、A④ post 计入、障碍注入可见性 |
+| [02_测试与验证.md](02_测试与验证.md) | P-201 ~ P-215 | discover 假绿、同名 ros_node、py_compile 假 FAIL、VCC 基线红、三态通道、rospy 回调、latched、静态判据、取数三坑、传感器系阈值、串行时戳、A④ post 计入、障碍注入可见性、A④≠LIO稳定、C16逐点时间 |
 | [03_文档与协作.md](03_文档与协作.md) | P-301 ~ P-311 | 巨型台账、note 不放代码、ACL、单战线、docs/lint、提交卫生、三条硬规则、第三方、P8、引用、heredoc |
 | [04_算法与路径映射.md](04_算法与路径映射.md) | 映射表 | 算法 / 组件 → 现行源码 → 执行入口 → 配置 / 图 → 验证；含组件 ID 表与旧 → 新速查 |
 | [05_仿真与真机.md](05_仿真与真机.md) | P-401 ~ P-402 | 仿真≠真机的参数 / L2 边界、Gazebo 世界 / 关节断言 |
@@ -81,6 +81,7 @@
 | 2026-12-07 | 从 `02` / `00` / `03` / `06` / `07` / `09` / `10` / `11` 与项目架构 §5 筛选补充 14 条（P-108/109、P-205~209、P-307~311、P-401~402）；新增 05 仿真与真机；修订 P-303；过期项见 §7 |
 | 2026-12-07 | 新增 Bridge 坑位预检（pitfall_preflight/v1）：claim/done 硬前置，docs-only 豁免；正式 L1 抽查 reviewed |
 | 2026-12-08 | 补 01 的 P-110~P-112（source view 链接/rglob、nodelet XML 补装、builder setuptools）与 02 的 P-210~P-213（传感器系阈值、串行时戳采样、A④ post 计入、障碍注入可见性）；02 同步坑101~107；04 实跑 §9 后订正 `navigation_safety` 现址（`navigation/platform/`），其余行不变 |
+| 2026-12-08 | 补 02 的 P-214/P-215（A④≠LIO 稳定、C16 逐点时间/deskew 失效）；02 同步坑108/109 |
 
 ## 7. 来源筛选记录（2026-12-07）
 
