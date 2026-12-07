@@ -161,8 +161,27 @@ def public_packages(config, navigation):
     return checked
 
 
-def source_fingerprint(sources):
-    """Record actual source bytes and in-package symlinks for an output key."""
+def _tree_digest(root):
+    result = hashlib.sha256()
+    for path in sorted(Path(root).rglob("*")):
+        relative = path.relative_to(root)
+        if any(part in {".git", "__pycache__"} or part.endswith(".egg-info")
+               for part in relative.parts):
+            continue
+        if path.is_file() and not path.is_symlink() and path.suffix != ".pyc":
+            result.update(relative.as_posix().encode() + b"\0"
+                          + digest(path).encode() + b"\n")
+    return result.hexdigest()
+
+
+def source_fingerprint(sources, external_roots=()):
+    """Record actual source bytes and in-package symlinks for an output key.
+
+    Links that leave the package are rejected unless they resolve inside an
+    explicit external root (the repository data plane); such links fold the
+    target content into the fingerprint.
+    """
+    external_roots = [Path(item).resolve() for item in external_roots]
     result = hashlib.sha256()
     for name, source in sorted(sources.items()):
         root = Path(source)
@@ -171,9 +190,16 @@ def source_fingerprint(sources):
             if any(part in {".git", "__pycache__"} or part.endswith(".egg-info") for part in relative.parts):
                 continue
             if path.is_symlink():
-                if not path.exists() or not within(path.resolve(), root):
+                target = path.resolve()
+                if not path.exists():
                     raise PlanError(f"build-key source link escapes its package: {path}")
-                value = "link:" + os.readlink(path)
+                if within(target, root):
+                    value = "link:" + os.readlink(path)
+                elif any(within(target, external_roots_root) for external_roots_root in external_roots):
+                    payload = _tree_digest(target) if target.is_dir() else digest(target)
+                    value = "extlink:" + os.readlink(path) + ":" + payload
+                else:
+                    raise PlanError(f"build-key source link escapes its package: {path}")
             elif path.is_file() and path.suffix != ".pyc":
                 value = "file:" + digest(path)
             else:
@@ -282,7 +308,8 @@ def plan(workspace, target, profiles_path, extra_sources=(), *, navigation_sourc
         sources.update({f"python/{name}": path for name, path in python_packages.items()})
         generation = {"system": "navigation", "target": target, "abi": abi,
                       "profiles_sha256": digest(Path(profiles_path)),
-                      "package_sources_sha256": source_fingerprint(sources),
+                      "package_sources_sha256": source_fingerprint(
+                          sources, external_roots=(navigation.parent / "data",)),
                       "builder_sha256": digest(Path(__file__)),
                       "environment_sha256": environment_sha256,
                       "python_version": sys.version.split()[0], "ros_distro": "noetic"}

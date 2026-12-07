@@ -521,5 +521,34 @@ class MaterializeSymlinkTests(unittest.TestCase):
         self.assertTrue((self.prefix / "share" / "gone").is_symlink())
 
 
+class FingerprintSymlinkTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="fingerprint-test-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.pkg = self.root / "navigation" / "pkg"
+        self.pkg.mkdir(parents=True)
+        (self.pkg / "package.xml").write_text("<package/>")
+        self.data = self.root / "data"
+        (self.data / "tables").mkdir(parents=True)
+        (self.data / "tables" / "a.csv").write_text("one")
+        (self.pkg / "scan_mode").symlink_to(self.data / "tables", target_is_directory=True)
+
+    def fingerprint(self):
+        return tw.source_fingerprint({"pkg": self.pkg}, external_roots=[self.data])
+
+    def test_data_plane_link_allowed_and_content_sensitive(self):
+        first = self.fingerprint()
+        (self.data / "tables" / "a.csv").write_text("two")
+        self.assertNotEqual(first, self.fingerprint())
+
+    def test_link_outside_allowed_roots_rejected(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        (self.pkg / "escape").symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(tw.PlanError):
+            self.fingerprint()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
