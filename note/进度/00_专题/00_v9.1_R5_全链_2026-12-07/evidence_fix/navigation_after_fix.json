@@ -1,0 +1,92 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 5,
+    "actual": 5,
+    "expected": 5
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.089,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.contract"
+    },
+    {
+      "duration_s": 0.292,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_policy"
+    },
+    {
+      "duration_s": 6.861,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.app"
+    },
+    {
+      "duration_s": 2.499,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_assembly"
+    },
+    {
+      "duration_s": 0.592,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_swap"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.contract",
+      "criteria:navigation.bt_policy",
+      "criteria:navigation.app",
+      "criteria:navigation.bt_assembly",
+      "criteria:navigation.bt_swap"
+    ],
+    "environment": "host",
+    "plan_id": "navigation",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "navigation:host_quick:83fb362af15e",
+    "suite_ids": [
+      "navigation.contract",
+      "navigation.bt_policy",
+      "navigation.app",
+      "navigation.bt_assembly",
+      "navigation.bt_swap"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "PASS"
+}
