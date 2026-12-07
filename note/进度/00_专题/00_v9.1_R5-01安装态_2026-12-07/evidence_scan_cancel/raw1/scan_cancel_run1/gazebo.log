@@ -1,0 +1,84 @@
+[33m[ WARN] [1796675695.618218806]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
+[0m[ INFO] [1796675696.679648140]: Finished loading Gazebo ROS API Plugin.[0m
+[0m[ INFO] [1796675696.681820178]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
+[0m[ INFO] [1796675697.527253595]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
+[0m[ INFO] [1796675697.572415400, 0.006000000]: Physics dynamic reconfigure ready.[0m
+[0m[ INFO] [1796675698.271279096, 0.149000000]: load csv file name:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c2e0fac6fb7afe678162853ac3404a0f323801f6829705fd25d773e92032fa65/src/livox_laser_simulation/src/../scan_mode/mid360-real-centr.csv[0m
+cannot convert str:
+data size:800000
+[0m[ INFO] [1796675699.676716612, 0.149000000]: ros topic name:/livox/lidar[0m
+[0m[ INFO] [1796675699.676815540, 0.149000000]: ros frame id: rslidar[0m
+[0m[ INFO] [1796675699.744917050, 0.149000000]: scan info size:800000[0m
+[0m[ INFO] [1796675699.746718194, 0.149000000]: sample:20000[0m
+[0m[ INFO] [1796675699.746750012, 0.149000000]: downsample:1[0m
+[0m[ INFO] [1796675699.746766788, 0.149000000]: publish_pointcloud_type: 3[0m
+[0m[ INFO] [1796675708.762748712, 0.149000000]: <initialOrientationAsReference> is unset, using default value of false to comply with REP 145 (world as orientation reference)[0m
+[0m[ INFO] [1796675708.762897070, 0.149000000]: <robotNamespace> set to: //[0m
+[0m[ INFO] [1796675708.762912860, 0.149000000]: <topicName> set to: /livox/imu[0m
+[0m[ INFO] [1796675708.762925317, 0.149000000]: <frameName> set to: rslidar[0m
+[0m[ INFO] [1796675708.762966796, 0.149000000]: <updateRateHZ> set to: 200[0m
+[0m[ INFO] [1796675708.762986232, 0.149000000]: <gaussianNoise> set to: 0.01[0m
+[0m[ INFO] [1796675708.763066575, 0.149000000]: <xyzOffset> set to: 0 0 0[0m
+[0m[ INFO] [1796675708.763124196, 0.149000000]: <rpyOffset> set to: 0 -0 0[0m
+[0m[ INFO] [1796675708.865168294, 0.149000000]: [lite3_planar_drive] loaded: mode=dynamic cmd=cmd_vel odom=/sim/odom_gt base=base_link[0m
+[0m[ INFO] [1796675710.854241996, 1.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675713.064003213, 2.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675715.267128946, 3.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675717.496484427, 4.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675719.694105167, 5.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675722.112016819, 6.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675724.360759268, 7.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675726.555817427, 8.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675728.766885892, 9.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675731.040679406, 10.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675733.292463017, 11.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675735.547200228, 12.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675737.779113436, 13.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675740.028993675, 14.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675742.260338607, 15.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1796675744.491372460, 16.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-[33m[ WARN] [1796675749.595103463, 18.293000000]: Shutdown request received.[0m
+[33m[ WARN] [1796675749.595311854, 18.293000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796675749.713418810, 18.293000000]: Shutdown request received.[0m
+[33m[ WARN] [1796675749.713530533, 18.293000000]: Reason given for shutdown: [user request][0m
+[INFO] [1796675696.275309, 0.000000]: [sim_adapter] up: mode=adapt input=custommsg time-unit=s rate_lidar=10 rate_imu=200 no_imu=True
+shutdown request: user request
+... logging to /opt/ros1-slam/logs/a7857ac2-f27d-11f1-b9e7-6e177605df29/roslaunch-4999c7bb25e2-71647.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2d8b27008d635c2a941948f2bcb25ad4a27b3c098ca160e05526111f329ebf43/install/share/lite3_gazebo_sim/launch/m2_gazebo.launch
+[1mstarted roslaunch server http://127.0.0.1:37953/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /gazebo/enable_ros_network: True
+ * /robot_description: <?xml version="1....
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /use_sim_time: True
+
+NODES
+  /
+    gazebo (gazebo_ros/gzserver)
+    robot_state_publisher (robot_state_publisher/robot_state_publisher)
+    sim_adapter (lite3_drivers/sim_adapter.py)
+    spawn_lite3_planar (gazebo_ros/spawn_model)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/2d8b27008d635c2a941948f2bcb25ad4a27b3c098ca160e05526111f329ebf43/install/share/lite3_gazebo_sim/launch/m2_gazebo.launch http://127.0.0.1:11313
+[1mprocess[gazebo-1]: started with pid [71874][0m
+[1mprocess[robot_state_publisher-2]: started with pid [71877][0m
+[1mprocess[spawn_lite3_planar-3]: started with pid [71880][0m
+[1mprocess[sim_adapter-4]: started with pid [71881][0m
+[1m[spawn_lite3_planar-3] process has finished cleanly
+log file: /opt/ros1-slam/logs/a7857ac2-f27d-11f1-b9e7-6e177605df29/spawn_lite3_planar-3*.log[0m
+[1m[robot_state_publisher-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/a7857ac2-f27d-11f1-b9e7-6e177605df29/robot_state_publisher-2*.log[0m
+[1m[sim_adapter-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/a7857ac2-f27d-11f1-b9e7-6e177605df29/sim_adapter-4*.log[0m
+[gazebo-1] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

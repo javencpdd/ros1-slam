@@ -1,0 +1,17 @@
+[20:39:07] == [0] 环境预检 ==
+起前 11313 监听=0（须 0，否则先停旧栈）
+[20:39:07] == [1] roscore 11313 ==
+[20:39:09] == [2] m2_gazebo ==
+[20:39:32] == [3] m2_mapping（faster_lio）==
+[20:39:37] == [4] 60_safety（mux）==
+[20:39:40] == [5] 70_scan ==
+[20:39:50] == [6] scan_bt_nav（BT + 契约桥）==
+节点: 7/7
+[20:39:59] == [7] BT 发目标并判到达 ==
+probe = /opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/scan_cancel_probe.py
+{"verdict": "INVALID", "reason": "SCAN never moved before cancel"}
+FSM 迁移行=60 ⇒ /tmp/scan_cancel_run3/fsm_transitions.log（诊断，不入判定）
+SCAN-BT 结论 = INVALID|前置不成立（见 probe.json）
+[20:42:00] -- teardown --
+残留进程: (空=净)
+11313 监听: 0

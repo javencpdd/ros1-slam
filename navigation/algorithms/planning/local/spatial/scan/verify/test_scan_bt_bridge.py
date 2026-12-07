@@ -46,6 +46,8 @@ def main():
     running = bridge.status_message(False).data
     failures += check('"ok": true' in ok and '"points": 12' in ok, 'ready status json')
     failures += check('E_PLAN_RUNNING' in running, 'running status json')
+    failures += check(bridge.cancel_sequence('7:current:operator') == 7, 'cancel seq parsed')
+    failures += check(bridge.cancel_sequence('bad') == 0, 'bad cancel seq defaults to 0')
 
     print('FAILED (%d)' % failures if failures else 'ALL PASS')
     return 1 if failures else 0

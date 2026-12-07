@@ -12,6 +12,7 @@
 - 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final/`、
   `evidence_matrix_final2/`、`evidence_gate_head/`、`evidence_runtime{2,3b,3c}/`、
   `evidence_scan/`、`evidence_stagea/`、`evidence_hdl_install/`、`evidence_hdl_probe/`、
+  `evidence_scan_cancel/`、
   `evidence_flypoint/`、`evidence_flypoint_open/`、`evidence_flypoint_raw/`、
   `evidence_scan_obs/`、`evidence_pose/`、`evidence_g5/`、`evidence_p4_probe/`、`evidence_p4_install/`。
 
@@ -100,7 +101,8 @@
 | Stage A | FAIL（安装接线 PASS） | 两轮 10/11：A0–A③ 全过，A④ 飞点 2.23%/10.23%；LIO 相对位移 14.7/79.4 m。方案 3 开阔场景两跑仍 A④ 9.73%/10.09%、LIO 109/134 m ⇒ 场景几何排除；pose 相对误差 **0.15 m 首达 15.977 s（out，dz +0.161 为主）**、1 m 于 22.374 s、5 m 于 33.473 s，末端 173.925 m 且非单调；IMU/扫描均为仿真域，扫描相对 `/clock` 滞后 0.146 s（<1 s 自同步门）；raw 传感器系 B 判读已撤回（`evidence_pose/POSE_TIMESTAMP.md`，代际 `ee805c11…`）；责任算法线；退出＝A④<1% 可重复后同代际复跑 |
 | G5 | PASS（活动消费链） | 安装包 `nav_platform/nav_maps` 解析 `v8_m1_hdl@2`，注册/实物 sha `f0cfe4a9…` 一致、task map 同版；全表 9/11 OK，`v8_m1_hdl@1`、`ramp_scan10@2` 为未消费历史偏差，登记数据债不擅改（`evidence_g5/G5_MAP_CONSUMPTION.md`） |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
-| SCAN 正常/取消 | FAIL（登记缺口） | 里程计/规划发散、无取消 ACK；修复属 SCAN 行为决策 |
+| SCAN 正常 | FAIL（登记缺口） | 里程计/规划发散；修复属 SCAN 行为决策 |
+| SCAN 取消 | cancel1 PASS；cancel2/3 INVALID | cancel1：ACK `1:cancelled`、归零 0.0s、停后 0.0m；cancel2/3 在取消前未运动（goal 未驱动），不并入 PASS；见 `evidence_scan_cancel/SCAN_CANCEL.md` |
 | SCAN 障碍 | INVALID（安装态两跑） | 注入箱未被 `/grid_map/occupancy` 看见（0.6/0.4 分数：1/0 点 <20）；首规 120 点、还原成功、世界/PCD 未变。见 `SCAN_OBSTACLE_INSTALL.md`；阻塞 SCAN 栅格可见性/刷新链；退出：同点回读 ≥20 点后再判 |
 | FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项，不阻塞其余安装态验证 |
 
