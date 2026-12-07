@@ -29,7 +29,7 @@
 | 离线预检旁路（不被 launch 引用） | `stairstudy/{fixtures,precheck,sweep,bandstudy}.py` ＋ `stairstudy/worlds/stair_lab_*.world`（九件 Gazebo 候选场景，含 blank 对照） |
 | 探针小件 | `scripts/m2_tf_fresh.py`、`m2_free_map.py`、`m2_cmd_relay.py`、`m2_pose_source_audit.py`、`wait_sim_clock.sh` |
 
-**载体边界**：当前 M1/M2 xacro 默认 `driveMode=dynamic`，使用 `SetLinearVel`/`SetAngularVel` 的动态平面方盒；不是四足步态。v8 `gazebo_carrier3d` 是另一种运动学载体，MuJoCo 接触执行见 [dynamics](dynamics/README.md)。三者的执行和验收证据不能互代。传感器外参/扫描覆盖应取实际装配，不沿用早期 gen0 数字代表现态。
+**载体边界**：当前 M1/M2 xacro 默认 `driveMode=dynamic`，使用 `SetLinearVel`/`SetAngularVel` 的动态平面方盒；不是四足步态。v8 `gazebo_carrier3d` 是另一种运动学载体，MuJoCo 接触执行见 [dynamics]( ../../../locomotion_lab/dynamics/README.md)。三者的执行和验收证据不能互代。传感器外参/扫描覆盖应取实际装配，不沿用早期 gen0 数字代表现态。
 
 **当前驱动口径（R1109/R1113）**：URDF 实际 `driveMode=dynamic`；插件 beat 实测
 cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态平面方盒＋Gazebo 接触**，

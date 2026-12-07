@@ -14,7 +14,7 @@ install(TARGETS lite3_planar_drive
         ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
         LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
         RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
-install(DIRECTORY launch worlds stairstudy scenarios config urdf dynamics
+install(DIRECTORY launch worlds stairstudy scenarios config urdf
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
 file(GLOB LITE3_GAZEBO_SCRIPTS scripts/*.py scripts/*.sh)
 install(PROGRAMS ${LITE3_GAZEBO_SCRIPTS} DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})

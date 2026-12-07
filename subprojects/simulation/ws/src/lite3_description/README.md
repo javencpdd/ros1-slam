@@ -12,6 +12,6 @@
 描述件本身没有步态控制器或接触状态估计。Gazebo M1/M2 的实际载体是
 `lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro`；它与本包带腿视觉模型不是同一个执行对象。
 MuJoCo 接触物理 runner 使用独立外部 MJCF/mesh 资产，见
-[`dynamics`](../lite3_gazebo_sim/dynamics/README.md)，也不能靠 URDF 关节数认定爬阶能力。
+[`dynamics`](../../../../locomotion_lab/dynamics/README.md)，也不能靠 URDF 关节数认定爬阶能力。
 
 URDF/网格按其来源规则保持原件。运行和验收结论见进度证据，不在本目录重复积累。

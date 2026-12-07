@@ -37,7 +37,7 @@
 | v8 装配/算法/协议阅读地图 | [项目架构与目录](../note/架构/项目架构与目录.md) |
 | 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/lite3_gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](../navigation/platform/nav_platform/framework/tools/map_from_pcd.py) |
 | Gazebo world/launch | [`lite3_gazebo_sim/`](../subprojects/simulation/ws/src/lite3_gazebo_sim/) |
-| MuJoCo 力矩/接触与阶面障碍 | [`dynamics/README.md`](../subprojects/simulation/ws/src/lite3_gazebo_sim/dynamics/README.md) |
+| MuJoCo 力矩/接触与阶面障碍 | [`dynamics/README.md`](../subprojects/locomotion_lab/dynamics/README.md) |
 | 安全源表与最后速度仲裁 | [`cmd_vel_mux.yaml`](src/navigation/safety/config/cmd_vel_mux.yaml)、[`safe_cmd_vel_mux.py`](src/navigation/safety/scripts/safe_cmd_vel_mux.py)（R3-06C 并入 `navigation/safety`） |
 | 组件单测、场景与仿真回归 | [`nav_platform/`](../navigation/platform/nav_platform/)各模块的 `test_*.py`、[`regression/`](../navigation/platform/nav_platform/regression/) |
 | 正式门禁 | [`scripts/verify/gate_chain.txt`](../scripts/verify/gate_chain.txt)及[复验作业单](../note/05_复验作业单.md) |
