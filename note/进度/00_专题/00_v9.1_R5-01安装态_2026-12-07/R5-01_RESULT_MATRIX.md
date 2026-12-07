@@ -102,7 +102,7 @@
 | G5 | PASS（活动消费链） | 安装包 `nav_platform/nav_maps` 解析 `v8_m1_hdl@2`，注册/实物 sha `f0cfe4a9…` 一致、task map 同版；全表 9/11 OK，`v8_m1_hdl@1`、`ramp_scan10@2` 为未消费历史偏差，登记数据债不擅改（`evidence_g5/G5_MAP_CONSUMPTION.md`） |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
 | SCAN 正常 | FAIL（登记缺口） | 里程计/规划发散；修复属 SCAN 行为决策 |
-| SCAN 取消 | cancel1 PASS；cancel2/3 INVALID | cancel1：ACK `1:cancelled`、归零 0.0s、停后 0.0m；cancel2/3 在取消前未运动（goal 未驱动），不并入 PASS；见 `evidence_scan_cancel/SCAN_CANCEL.md` |
+| SCAN 取消 | 接线 PASS；运动取消未证 | cancel1 ACK `1:cancelled`，但取消前未运动（0.0s/0.0m 为静止读数，仅证接线）；cancel2/3 INVALID（goal 未驱动）；见 `evidence_scan_cancel/SCAN_CANCEL.md` |
 | SCAN 障碍 | INVALID（安装态两跑） | 注入箱未被 `/grid_map/occupancy` 看见（0.6/0.4 分数：1/0 点 <20）；首规 120 点、还原成功、世界/PCD 未变。见 `SCAN_OBSTACLE_INSTALL.md`；阻塞 SCAN 栅格可见性/刷新链；退出：同点回读 ≥20 点后再判 |
 | FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项，不阻塞其余安装态验证 |
 
