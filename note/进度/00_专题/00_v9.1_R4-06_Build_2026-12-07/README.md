@@ -28,3 +28,9 @@
 
 - 本切片只做代际重建与安装验证；Web/Console/Lab 的宿主机独立测试另存 `evidence_host/`（宿主 Python 3.10 与 builder Python 3.8 各一轮：Console 5 套件、Lab 4/6/3、Viz 3/3）。
 - 真机/ARM 代际不在本切片；BLD-T06 另行验证。
+
+## 五、证据补记（L1 首轮观察项，2026-12-07）
+
+- Lab 4/6/3 原始输出：`evidence_host/lab_test_host.out`（宿主 3.10）与 `evidence_host/lab_test_target.out`（builder 3.8）。
+- Console 逐套件读数（10/3/4/2/17）：`evidence_host/console_test_host.out`。
+- `verify_install` 显式 RC：`evidence_a/verify_install_rc.out`（`VERIFY_RC=0`）。
