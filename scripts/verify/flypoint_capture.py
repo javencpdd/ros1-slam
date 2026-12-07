@@ -58,6 +58,7 @@ class Recorder:
         self.out = Path(out)
         self.out.mkdir(parents=True, exist_ok=True)
         (self.out / "fly").mkdir(exist_ok=True)
+        (self.out / "raw_fly").mkdir(exist_ok=True)
         self.duration = duration
         self.started = time.time()
         self.frames = (self.out / "frames.jsonl").open("w")
@@ -70,6 +71,7 @@ class Recorder:
         self.latest_gt = None
         self.latest_lio = None
         self.frame_index = 0
+        self.raw = {}
 
     def on_tf(self, msg):
         for tr in msg.transforms:
@@ -108,6 +110,32 @@ class Recorder:
         self.poses.write(json.dumps({"wall": time.time(), "stamp": msg.header.stamp.to_sec(),
                                      "topic": "lio", "x": p.x, "y": p.y, "z": p.z}) + "\n")
 
+    def on_raw(self, msg):
+        points = cloud_xyz(msg)
+        if points is None:
+            return
+        stamp = msg.header.stamp.to_sec()
+        fly = np.abs(points[:, 2]) > 10.0
+        key = round(stamp, 3)
+        self.raw[key] = {
+            "stamp": stamp,
+            "frame_id": msg.header.frame_id,
+            "total": int(len(points)),
+            "fly": int(fly.sum()),
+            "fly_points": points[fly] if fly.any() else None,
+        }
+        cutoff = stamp - 5.0
+        for old in [k for k in self.raw if k < cutoff]:
+            self.raw.pop(old, None)
+
+    def match_raw(self, stamp):
+        if not self.raw:
+            return None
+        key = min(self.raw, key=lambda k: abs(k - stamp))
+        if abs(key - stamp) > 0.2:
+            return None
+        return self.raw[key]
+
     def to_map(self, points, frame_id):
         if frame_id in ("map", "world"):
             return points, True, None
@@ -140,6 +168,20 @@ class Recorder:
             "mapped": bool(ok),
             "map_error": reason,
         }
+        raw = self.match_raw(msg.header.stamp.to_sec())
+        if raw is None:
+            record["raw_missing"] = True
+        else:
+            record.update({
+                "raw_stamp": raw["stamp"],
+                "raw_dt": round(raw["stamp"] - msg.header.stamp.to_sec(), 3),
+                "raw_frame_id": raw["frame_id"],
+                "raw_total": raw["total"],
+                "raw_fly": raw["fly"],
+            })
+            if raw["fly"] and self.frame_index < 100000:
+                np.save(self.out / "raw_fly" / ("frame_%06d.npy" % self.frame_index),
+                        raw["fly_points"])
         if fly_count and ok:
             np.save(self.out / "fly" / ("frame_%06d.npy" % self.frame_index), mapped)
             record["fly_min"] = [round(float(v), 3) for v in mapped.min(axis=0)]
@@ -175,6 +217,7 @@ def main():
     rospy.Subscriber("/cmd_vel", Twist, rec.on_cmd, queue_size=50)
     rospy.Subscriber("/sim/odom_gt", Odometry, rec.on_gt, queue_size=10)
     rospy.Subscriber("/Odometry", Odometry, rec.on_lio, queue_size=10)
+    rospy.Subscriber("/rslidar_points", PointCloud2, rec.on_raw, queue_size=5)
     rospy.Subscriber("/cloud_registered", PointCloud2, rec.on_cloud, queue_size=5)
     try:
         rospy.spin()

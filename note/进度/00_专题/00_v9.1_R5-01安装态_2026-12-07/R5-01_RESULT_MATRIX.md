@@ -12,7 +12,7 @@
 - 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final/`、
   `evidence_matrix_final2/`、`evidence_gate_head/`、`evidence_runtime{2,3b,3c}/`、
   `evidence_scan/`、`evidence_stagea/`、`evidence_hdl_install/`、`evidence_hdl_probe/`、
-  `evidence_flypoint/`、`evidence_flypoint_open/`。
+  `evidence_flypoint/`、`evidence_flypoint_open/`、`evidence_flypoint_raw/`。
 
 ## 1. 12 计划安装态矩阵（`evidence_matrix_final2/`）
 
@@ -96,7 +96,7 @@
 | 项 | 状态 | 阻塞 / 责任 / 退出条件 |
 | --- | --- | --- |
 | P4 HDL 组合 | NOT_RUN | 安装补装已修：nodelet XML 随装、pluginlib 可解析、类可加载（`HDL_INSTALL.md`）；出流未证：spawn 失败/TF 未就绪，180 s 无 `/hdl_odom`。责任：仿真启动链；退出：spawn＋IMU/TF 就绪后复跑探针并起 P4 四工况 |
-| Stage A | FAIL（安装接线 PASS） | 两轮 10/11：A0–A③ 全过，A④ 飞点 2.23%/10.23%；LIO 相对位移 14.7/79.4 m。方案 3 开阔场景两跑仍 A④ 9.73%/10.09%、LIO 109/134 m ⇒ 场景几何排除，输入链后段发散（`evidence_flypoint_open/OPEN_SCENE.md`，代际 `ee805c11…`）；责任算法/建图线；退出＝A④<1% 可重复后同代际复跑 |
+| Stage A | FAIL（安装接线 PASS） | 两轮 10/11：A0–A③ 全过，A④ 飞点 2.23%/10.23%；LIO 相对位移 14.7/79.4 m。方案 3 开阔场景两跑仍 A④ 9.73%/10.09%、LIO 109/134 m ⇒ 场景几何排除；raw/cloud 双录 raw 1.857 M 点 **0** 飞点、registered 35.6 k 飞点 ⇒ **B 配准后野值**（`evidence_flypoint_raw/README_RAW.md`，代际 `ee805c11…`）；责任算法/建图线；退出＝A④<1% 可重复后同代际复跑 |
 | G5 | NOT_RUN | 真实消费链未在安装态实跑 |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
 | SCAN 正常/取消 | FAIL（登记缺口） | 里程计/规划发散、无取消 ACK；修复属 SCAN 行为决策 |

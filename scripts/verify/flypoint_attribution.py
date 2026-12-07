@@ -102,10 +102,15 @@ def main():
     phases = {}
     for frame in frames:
         phase = frame.get("phase", "unknown")
-        entry = phases.setdefault(phase, {"frames": 0, "total": 0, "fly": 0})
+        entry = phases.setdefault(phase, {"frames": 0, "total": 0, "fly": 0,
+                                          "raw_total": 0, "raw_fly": 0, "raw_frames": 0})
         entry["frames"] += 1
         entry["total"] += int(frame["total"])
         entry["fly"] += int(frame["fly"])
+        if "raw_total" in frame:
+            entry["raw_frames"] += 1
+            entry["raw_total"] += int(frame["raw_total"])
+            entry["raw_fly"] += int(frame.get("raw_fly", 0))
     fly_frames = [frame for frame in frames if frame.get("fly", 0) > 0 and frame.get("mapped")]
     points = []
     phase_points = {}
@@ -118,14 +123,25 @@ def main():
     points = np.vstack(points) if points else np.zeros((0, 3), dtype=np.float32)
     for entry in phases.values():
         entry["fly_ratio"] = round(entry["fly"] / entry["total"], 6) if entry["total"] else 0.0
+        entry["raw_fly_ratio"] = (round(entry["raw_fly"] / entry["raw_total"], 6)
+                                  if entry["raw_total"] else None)
     total = sum(entry["total"] for entry in phases.values())
     fly_total = sum(entry["fly"] for entry in phases.values())
+    raw_total = sum(entry.get("raw_total", 0) for entry in phases.values())
+    raw_fly = sum(entry.get("raw_fly", 0) for entry in phases.values())
+    raw_missing = sum(1 for frame in frames if frame.get("raw_missing"))
     result = {
         "frames": len(frames),
         "fly_frames": len(fly_frames),
         "total_points": total,
         "fly_points": fly_total,
         "fly_ratio": round(fly_total / total, 6) if total else 0.0,
+        "raw_points": raw_total,
+        "raw_fly_points": raw_fly,
+        "raw_fly_ratio": round(raw_fly / raw_total, 6) if raw_total else None,
+        "raw_missing_frames": raw_missing,
+        "input_branch": ("invalid" if raw_missing or raw_total == 0 else
+                         "B_registration_only" if raw_fly == 0 else "A_input_already_wild"),
         "phases": phases,
         "map_transform_missing": sum(1 for frame in frames if frame.get("fly") and not frame.get("mapped")),
     }
