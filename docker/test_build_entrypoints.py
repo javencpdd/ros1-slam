@@ -199,13 +199,14 @@ class BuildEntrypointTests(unittest.TestCase):
         line = next(l for l in runtime.splitlines()
                     if "GAZEBO_PLUGIN_PATH" in l and "sim_ws" in l and "=" in l
                     and not l.lstrip().startswith("#"))
-        sim_idx = line.find("sim_ws/devel/lib")
-        ws_idx = line.find("ws/devel/lib", line.find("sim_ws/devel/lib") + 1)
-        if ws_idx == -1:
-            ws_idx = line.rfind("ws/devel/lib")
-        self.assertGreaterEqual(sim_idx, 0, "runtime_env.sh 缺 sim_ws/devel/lib")
-        self.assertGreaterEqual(ws_idx, 0, "runtime_env.sh 缺 ws/devel/lib")
-        self.assertLess(sim_idx, ws_idx, "sim_ws 必须排在 ws 之前")
+        entries = [e.strip().strip('"') for e in line.split("=", 1)[1].split(":")]
+        sim_idx = next((i for i, e in enumerate(entries)
+                        if e.endswith("/sim_ws/devel/lib")), None)
+        ws_idx = next((i for i, e in enumerate(entries)
+                       if e.endswith("/ws/devel/lib") and "sim_ws" not in e), None)
+        self.assertIsNotNone(sim_idx, "runtime_env.sh 缺 sim_ws/devel/lib 条目")
+        self.assertIsNotNone(ws_idx, "runtime_env.sh 缺 ws/devel/lib 条目")
+        self.assertLess(sim_idx, ws_idx, "sim_ws 条目必须排在 ws 之前")
         self.assertIn("GAZEBO_PLUGIN_PATH", (ROOT / "docker/Dockerfile").read_text())
         self.assertIn("runtime_env", (ROOT / "docker/sim.sh").read_text())
         # viz.sh 自 R4-02 起是转发壳；真身在 subprojects/visualization/launchers/viz.sh
