@@ -125,7 +125,7 @@
 | T-20 A1/A4 | 首帧 RPY≈0；raw map 系 `|z|>10` 0/1,782,894 点；15° 锚点正确 | 输入无位置野值；`4f123140`；`evidence_lio_capture/run1/` |
 | B0-1 陀螺 | 转向窗积分差 **1.186° / 0.645°**（缺省/慢转） | 契约成立；`0272a6b1` |
 | B0-2 逐点时戳 | turn 帧 `time` 全 0；C16Handler `curvature=0` | **契约不成立**；`pointcloud_preprocess.cc:219` |
-| B0-3 慢转 | turn 指令 0.6→0.3 后仍发散（618.1 m） | 单靠降速不收敛；`run2_slow/turn_probe.diff` |
+| B0-3 慢转 | turn 指令 0.6→0.3 后仍发散（锚点 15° 末端 618.1 m；`lio_loop` 175.557 m） | 单靠降速不收敛；`run2_slow/turn_probe.diff` |
 | B0-4 缺省重复 | A④ 0.0021 PASS，但 `lio_loop=15.8 m`、分析末端 24.5 m | A④ 不能单独充当 LIO 健康门；`evidence_lio_turn/B0_READINGS.md` |
 | T-07 P4 | run6 cloud=map=0；run7 raw=cloud=map=0；同窗 LIO 公里级发散（`ee805c11…`） | P4 行为判据未成立，blocked；`946b7e7a`、`a53d2be9` |
 
