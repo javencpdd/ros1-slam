@@ -35,3 +35,18 @@
 ## 附：rc 口径
 
 `quick_rc.txt` 记录的是 **CLI 退出码**（`verification verify` 对 FAIL 返回非零、INVALID 返回 9）；JSON 结果本身**没有** `rc` 字段。复跑 `tracking --quick` 得 `verdict=FAIL, CLI rc=1`，与本清单一致。
+
+## 修复后复跑终值（2026-12-07，R5-01C～I 后）
+
+| 计划 | 预演初值 | 修复后 | 说明 |
+| --- | --- | --- | --- |
+| tracking | FAIL | PASS | enforcement 回退深度（`cc27eaa9`） |
+| localization | FAIL 2/4 | **PASS 6/6** | catalog cwd/paths + TEB 退役（`8875d996`/`274e7b75`） |
+| global_planning | FAIL 5/1 | **PASS 6/6** | support_planner 依赖（`598e4a94`） |
+| safety | FAIL 12/3 | **PASS 15/15** | 路径/cwd（`d479ece0`） |
+| navigation | FAIL 2/3 | **PASS 5/5** | 套件路径+安全包索引（`d923f055`） |
+| integration | FAIL 5/2 | **PASS 7/7** | runtime_env/转发壳/退役计数同步（`77e625a3`） |
+| map_views | INVALID | INVALID | 全量 1 套件声明 NOT_RUN「suite is R3-03 scope」；三态不入串 |
+| 其余 5 项 | PASS | PASS | 不变 |
+
+结论：**11/12 计划 PASS，map_views 1 项声明 NOT_RUN**。仍未正式 R5：需安装态 44cfd73e 全量、R4-07 债 O 签字与 r4-07 终验。
