@@ -31,3 +31,7 @@
 
 - 正式 R5-01 仍受五项硬前置阻断（R4-07 债 O 签字、BLD 负控、44cfd73e 唯一运行身份、0.15m/SCAN/Safety、Lab NOT_RUN）。
 - 本预演运行于源码树 Python 3.10 宿主；正式须在目标容器/安装态绑定真实运行身份。
+
+## 附：rc 口径
+
+`quick_rc.txt` 记录的是 **CLI 退出码**（`verification verify` 对 FAIL 返回非零、INVALID 返回 9）；JSON 结果本身**没有** `rc` 字段。复跑 `tracking --quick` 得 `verdict=FAIL, CLI rc=1`，与本清单一致。
