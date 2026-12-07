@@ -1,0 +1,105 @@
+{
+  "samples": 294,
+  "start_stamp": 14.977,
+  "end_stamp": 44.28,
+  "first_exceed_threshold_m": 0.15,
+  "first_exceed": {
+    "stamp": 15.977,
+    "gt_x": 0.4656,
+    "gt_y": 0.0,
+    "gt_z": 0.11,
+    "lio_x": 0.3449,
+    "lio_y": 0.0118,
+    "lio_z": 0.1512,
+    "gt_rel_x": 0.4656,
+    "gt_rel_y": 0.0,
+    "lio_rel_x": 0.4248,
+    "lio_rel_y": 0.0291,
+    "err_m": 0.169,
+    "phase": "out"
+  },
+  "thresholds": {
+    "0.15": {
+      "first_stamp": 15.977,
+      "first_phase": "out",
+      "sustained_stamp": 15.977,
+      "sustained_phase": "out",
+      "direction": {
+        "dx": -0.0408,
+        "dy": 0.0291,
+        "dz": 0.1614,
+        "norm_m": 0.169,
+        "azimuth_deg": 144.49
+      }
+    },
+    "0.5": {
+      "first_stamp": 18.374,
+      "first_phase": "out",
+      "sustained_stamp": 18.374,
+      "sustained_phase": "out",
+      "direction": {
+        "dx": -0.0765,
+        "dy": 0.0072,
+        "dz": 0.5022,
+        "norm_m": 0.508,
+        "azimuth_deg": 174.65
+      }
+    },
+    "1.0": {
+      "first_stamp": 22.374,
+      "first_phase": "out",
+      "sustained_stamp": 22.374,
+      "sustained_phase": "out",
+      "direction": {
+        "dx": -0.2123,
+        "dy": 0.0023,
+        "dz": 0.9932,
+        "norm_m": 1.0157,
+        "azimuth_deg": 179.37
+      }
+    },
+    "5.0": {
+      "first_stamp": 33.473,
+      "first_phase": "back",
+      "sustained_stamp": 33.473,
+      "sustained_phase": "back",
+      "direction": {
+        "dx": 4.1431,
+        "dy": 1.1599,
+        "dz": 2.6803,
+        "norm_m": 5.069,
+        "azimuth_deg": 15.64
+      }
+    }
+  },
+  "error_end_m": 173.9253,
+  "error_max_m": 173.9253,
+  "error_min_m": 0.0,
+  "monotonic_after_first": false,
+  "increase_steps": 262,
+  "decrease_steps": 21,
+  "max_error_jump": {
+    "stamp": 44.28,
+    "phase": "post",
+    "delta_m": 3.3792,
+    "err_before": 170.5461,
+    "err_after": 173.9253
+  },
+  "timestamp": {
+    "gt_first": 14.977,
+    "gt_last": 44.477,
+    "lio_first": 14.977,
+    "lio_last": 44.28,
+    "gt_median_dt": 0.02,
+    "lio_median_dt": 0.1,
+    "raw_vs_cloud_dt_median": 0.0,
+    "raw_vs_cloud_dt_max": 0.0
+  },
+  "first_direction": {
+    "dx": -0.0408,
+    "dy": 0.0291,
+    "dz": 0.1614,
+    "norm_m": 0.169,
+    "azimuth_deg": 144.49
+  }
+}

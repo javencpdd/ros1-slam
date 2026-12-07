@@ -45,3 +45,11 @@
   `poses.jsonl`、`cmd.jsonl`、`tf_static.json`、`meta.json`。
 - `raw_run1/`：Gazebo/LIO 原始日志。
 - `run1_console.out`、`attribution.json`、`attribution_stdout.txt`。
+
+## 5. 更正（2026-12-08，T-20261208-08）
+
+- 本文 §2 的 `B_registration_only` **撤回**：raw 的 `|z|>10` 是在传感器系计数，
+  恒为 0 由坐标系姿态决定，不能证明输入无野值。
+- 输入野值问题仍未证；若续查，须先把 raw 经 TF 变换到 map 系再判。
+- pose 轨迹量化见 `evidence_pose/POSE_TIMESTAMP.md`（0.15 m 偏离始于 15.977 s、
+  以 dz 为主）。
