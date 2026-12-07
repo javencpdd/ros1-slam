@@ -44,6 +44,7 @@ STACKS_FILE = Path(__file__).resolve().parent / 'stacks.json'
 VOXEL_DIR = paths.DATA_DIR / 'voxels'
 DIR = str(paths.RUN_DIR)
 LOCK = threading.RLock()
+REGRID_LOCK = threading.Lock()  # 派生互斥：同一时刻只允许一个 regrid
 UI_DIR = Path(__file__).resolve().parent / 'ui'
 FOXGLOVE_DIR = paths.FOXGLOVE_DIR
 ALLOWED_CONTAINERS = {'ros1-slam-sim-viz', 'ros1-slam-ros1'}
@@ -152,7 +153,8 @@ def canonical(obj):
 
 TASKS = {}
 MISSION = {'next': 1}
-TASK_LOCK = threading.RLock() if False else None  # placeholder; LOCK is shared below
+TASK_LOCK = threading.RLock()
+REGRID_LOCK = threading.Lock()  # 派生互斥：同一时刻只允许一个 regrid if False else None  # placeholder; LOCK is shared below
 
 
 def task_id_for(key, body=None):
@@ -303,6 +305,14 @@ def list_runs():
         summary['mtime'] = int(path.stat().st_mtime)
         items.append(summary)
     return items
+
+
+def acquire_regrid():
+    return REGRID_LOCK.acquire(blocking=False)
+
+
+def release_regrid():
+    REGRID_LOCK.release()
 
 
 def sha256_file(path):
@@ -1030,27 +1040,38 @@ class Handler(BaseHTTPRequestHandler):
             except (TypeError, ValueError):
                 self._json(400, {'ok': False, 'error': 'bad numeric params'})
                 return
+            if not acquire_regrid():
+                audit_json(self.client_address[0], 'map_regrid', result='reject',
+                           detail='another regrid is in progress')
+                self._json(409, {'ok': False, 'error': 'another regrid is in progress'})
+                return
             try:
                 result = run_script(['python3', 'scripts/ops/regrid_map.py',
                                      '--pcd', str(source_path), '--name', name,
                                      '--resolution', str(resolution),
                                      '--min-z', str(min_z), '--max-z', str(max_z)], 180)
             except (OSError, subprocess.SubprocessError) as error:
+                release_regrid()
                 self._json(500, {'ok': False, 'error': str(error)})
-                return
-            if result.returncode != 0:
-                self._json(500, {'ok': False, 'error': (result.stdout + result.stderr)[-2000:]})
                 return
             try:
-                refresh = run_script(['python3', 'scripts/ops/build_maps_index.py'], 120)
-            except (OSError, subprocess.SubprocessError) as error:
-                self._json(500, {'ok': False, 'error': str(error)})
+                if result.returncode != 0:
+                    self._json(500, {'ok': False,
+                                     'error': (result.stdout + result.stderr)[-2000:]})
+                    return
+                try:
+                    refresh = run_script(['python3', 'scripts/ops/build_maps_index.py'], 120)
+                except (OSError, subprocess.SubprocessError) as error:
+                    self._json(500, {'ok': False, 'error': str(error)})
+                    return
+                self._json(200, {'ok': refresh.returncode == 0,
+                                 'map_id': 'console_' + name,
+                                 'source_sha256': actual_hash,
+                                 'output': (result.stdout + result.stderr)[-2000:] +
+                                           (refresh.stdout or '')[-1000:]})
                 return
-            self._json(200, {'ok': refresh.returncode == 0, 'map_id': 'console_' + name,
-                             'source_sha256': actual_hash,
-                             'output': (result.stdout + result.stderr)[-2000:] +
-                                       (refresh.stdout or '')[-1000:]})
-            return
+            finally:
+                release_regrid()
         if len(parts) != 4 or parts[:2] != ['api', 'stacks'] or parts[3] not in ('start', 'stop'):
             self._json(404, {'ok': False, 'error': 'not found'})
             return

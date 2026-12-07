@@ -1,0 +1,10 @@
+test_a_source_hash_mismatch_rejected (__main__.MapsGuardTest) ... ok
+test_b_active_task_blocks_map_write (__main__.MapsGuardTest) ... ok
+test_regrid_mutex_nonblocking (__main__.MapsGuardTest)
+R4-03H 并发派生互斥：同进程第二次 acquire 必须失败，释放后可再取。 ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.265s
+
+OK
+rc=0

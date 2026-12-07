@@ -77,6 +77,17 @@ class MapsGuardTest(unittest.TestCase):
         self.assertEqual(code, 409)
         self.assertIn('active task', payload['error'])
 
+    def test_regrid_mutex_nonblocking(self):
+        """R4-03H 并发派生互斥：同进程第二次 acquire 必须失败，释放后可再取。"""
+        import agent
+        self.assertTrue(agent.acquire_regrid())
+        try:
+            self.assertFalse(agent.acquire_regrid())
+        finally:
+            agent.release_regrid()
+        self.assertTrue(agent.acquire_regrid())
+        agent.release_regrid()
+
     def test_a_source_hash_mismatch_rejected(self):
         code, payload = post('http://127.0.0.1:%d/api/tasks/%s/cancel'
                              % (self.port, 'task-none'), {})
