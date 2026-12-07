@@ -1,0 +1,38 @@
+== C16Handler ==
+194:void PointCloudPreprocess::C16Handler(const sensor_msgs::PointCloud2::ConstPtr &msg) {
+197:    pcl::PointCloud<leishen_ros::Point> pl_orig;
+208:        if (C16SelfMaskHit(pl_orig.points[i].x, pl_orig.points[i].y, pl_orig.points[i].z, range, blind_)) continue;  // C13=乙(2026-10-11 主理人裁「原地换形状」)：本行仍是**唯一生效点**，四道显式判据(非有限/精确零/机体盒/blind 兜底球)见本文件尾定义
+219:        added_pt.curvature = 0.0f;  // C16 msg has no per-point time; curvature is the deskew time, keep zero
+307:bool C16SelfMaskHit(double x, double y, double z, double range2, double blind) {
+== VelodyneHandler ==
+10:    blind_ = bld;
+71:                         (blind_ * blind_))) {
+99:        if (range < (blind_ * blind_)) continue;
+116:void PointCloudPreprocess::VelodyneHandler(const sensor_msgs::PointCloud2::ConstPtr &msg) {
+120:    pcl::PointCloud<velodyne_ros::Point> pl_orig;
+134:        given_offset_time_ = true;
+136:        given_offset_time_ = false;
+158:        added_pt.curvature = pl_orig.points[i].time * time_scale_;  // curvature unit: ms
+160:        if (!given_offset_time_) {
+187:            if (added_pt.x * added_pt.x + added_pt.y * added_pt.y + added_pt.z * added_pt.z > (blind_ * blind_)) {
+208:        if (C16SelfMaskHit(pl_orig.points[i].x, pl_orig.points[i].y, pl_orig.points[i].z, range, blind_)) continue;  // C13=乙(2026-10-11 主理人裁「原地换形状」)：本行仍是**唯一生效点**，四道显式判据(非有限/精确零/机体盒/blind 兜底球)见本文件尾定义
+241://   ④ 兜底小球：仍吃 `blind_`。yaml 里现取 **0.2**＝仿真侧严格 no-op（14 帧非零回波最小 r=0.2125），
+== yaml ==
+32:  blind: 0.2                  # C13=乙（2026-10-11 主理人裁）：现语义＝**兜底小球**（第④道，见 pointcloud_preprocess.cc 文件尾）；1.0 口径自 X23/X24 起作废。0.2 在仿真是严格 no-op（14 帧非零回波最小 r=0.2125），真机侧只是“近原点杂波保险”——躯干/腿在 0.27–0.55m，0.2 罩不住 ⇒ **不得写成自遮挡保护到位**；本件与仿真共用（ws/README.md 6.2）
+33:  lidar_type: 4       # v4.1 注释修正（X4）：4 = C16Handler 分支（include/pointcloud_preprocess.h:87
+40:  time_scale: 0.001   # 同上，C16Handler 分支不消费，保留原值
+== adapter layout ==
+5:#    time：custommsg 由 offset_time(纳秒) 透传为秒；sensor_cloud 无逐点时间保持 0；ring=i%32；
+17:#    /livox/lidar（livox_laser_simulation/CustomMsg：offset_time/x/y/z/reflectivity/tag/line，msg 为 fratopa
+55:DTYPE_OUT = np.dtype({'names': ['x', 'y', 'z', 'w', 'intensity', 'time', 'ring', 'p2'],
+58:FIELDS_OUT = [PointField(n, o, 7, 1) for n, o in (('x', 0), ('y', 4), ('z', 8), ('intensity', 16), ('time', 20))] \
+121:    out = np.zeros(n, dtype=DTYPE_OUT)
+123:    # time: custommsg 模式由 offset_time(纳秒) 换成秒后透传；sensor_cloud 模式无逐点时间，保持 0。
+124:    out['time'] = pts['time']
+143:    pc.height, pc.width, pc.fields = 1, n, FIELDS_OUT
+187:            times[i] = float(p.offset_time) * 1e-9             # fratopa: 5000 ns/点，0..0.1 s
+190:        pts['time'] = times
+196:        self.on_cloud(pc)                               # → repack（time=offset_time/ring=i%32/frame=rslidar）
+354:    out = np.frombuffer(repack_cloud(msg, 's').data, dtype=DTYPE_OUT)
+356:                 out['ring'][33] == 1 and DTYPE_OUT.itemsize == 32)
+365:    out2 = np.frombuffer(repack_cloud(msg2, 's', zcut=(np.array([0.0, 0.0, 1.0]), 0.0, Z_MIN_WORLD)).data, dtype=DTYPE_OUT)
