@@ -49,9 +49,9 @@ D=$(grep -c "/closed_loop_controller/closed_loop_controller" "$O/dump_default.tx
 roslaunch --dump-params "$L" max_vel:=0.55 2>/dev/null | grep -qx "/closed_loop_controller/max_vx: 0.55"
 chk $? "B-5 max_vel:=0.55 联动到 max_vx（无第二源劫持）"
 [ ! -f "$PKG/config/scan_params.yaml" ]; chk $? "B-6a 死配置件 config/scan_params.yaml 已不在位"
-( cd "$ROOT/ws/src/30_3rd" && sha256sum -c "$BASE_DIR/scan_src_baseline_49.sha256" >/dev/null 2>&1 )
+( cd "$ROOT/navigation/vendored/30_3rd" && sha256sum -c "$BASE_DIR/scan_src_baseline_49.sha256" >/dev/null 2>&1 )
 chk $? "B-6b 30_3rd 基线 49 件内容全等（advanced_param.xml 等上游件未被改动）"
-CNT=$(find "$ROOT/ws/src/30_3rd" -type f | wc -l)
+CNT=$(find "$ROOT/navigation/vendored/30_3rd" -type f | wc -l)
 [ "$CNT" = "49" ]; chk $? "C-7 30_3rd 文件集合计数 = 49（sha256sum -c 只检清单内内容、对新增文件不敏感，故补此断言）"
 echo "### 二、活体判据（SCAN 计算链自启 master 于 11313，不另起 roscore）"
 roslaunch lite3_scan 70_scan.launch > "$O/launch.log" 2>&1 & RL=$!

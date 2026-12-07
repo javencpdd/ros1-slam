@@ -194,8 +194,8 @@ _BL=$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256   # �
     return 9
   fi
   _btot=$(grep -vc '^#' "$_BL")
-  _bok=$( cd "$ROOT/ws/src/30_3rd" && sha256sum -c "$_BL" > "$OUT/base.txt" 2>&1; grep -c ': OK$' "$OUT/base.txt" )
-  _bcnt=$(cd "$ROOT/ws/src/30_3rd" && find . -type f | wc -l)
+  _bok=$( cd "$ROOT/navigation/vendored/30_3rd" && sha256sum -c "$_BL" > "$OUT/base.txt" 2>&1; grep -c ': OK$' "$OUT/base.txt" )
+  _bcnt=$(cd "$ROOT/navigation/vendored/30_3rd" && find . -type f | wc -l)
   # 正向计数比对（清单条目数＝OK 数＝目录文件数），不再用「非 OK 行数」这种把「跑不动」与「跑出不符」混为一谈的口径
   if [ "$_bok" = "$_btot" ] && [ "$_bcnt" = "$_btot" ]; then
     log "  30_3rd 基线双条件 OK：清单条目=$_btot 逐条 OK=$_bok 目录文件=$_bcnt"

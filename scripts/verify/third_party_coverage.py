@@ -9,7 +9,7 @@ message_logger（0fb03fa9），树长到 139 件，该条件恒红且不构成�
 完整性（基线 49 件逐字节全等）仍由调用方用 sha256sum -c 单独判，不经本件。
 
 用法：
-  third_party_coverage.py --tree ws/src/30_3rd \\
+  third_party_coverage.py --tree navigation/vendored/30_3rd \\
       --baseline note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256 \\
       --registry scripts/verify/third_party_unbaselined.tsv
   rc=0 对表一致；rc=5 不一致；rc=9 前置缺失

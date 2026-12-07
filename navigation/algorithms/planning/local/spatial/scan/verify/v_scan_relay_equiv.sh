@@ -9,7 +9,7 @@
 # ★R606／批258 核出、批259 落裁★＝原 ROOT 写死容器面路径，宿主面恒不可达；按 L1 问三裁甲改成 git 派生＋缺根即退（与 D7 件第 45 行同形）。
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 set -u
-UP=$ROOT/ws/src/30_3rd/plan_manage/launch/lio_relay.launch
+UP=$ROOT/navigation/vendored/30_3rd/plan_manage/launch/lio_relay.launch
 SH=$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch
 FAIL=0
 chk() { if [ "$1" = "0" ]; then echo "[PASS] $2"; else echo "[FAIL] $2"; FAIL=1; fi; }
@@ -45,7 +45,7 @@ raise SystemExit(bad)
 PYEOF
 chk $? "relay 等价与单父静态断言（上列四项）"
 rm -f /tmp/relay_equiv_base.txt   # ★乙档在场断言（问一乙档欠的那半、批263 落）★＝先删陈旧证人，防止校验行没跑成时读到上一次的文件给绿
-LC_ALL=C; cd "$ROOT/ws/src/30_3rd" && LC_ALL=C sha256sum -c "$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256" > /tmp/relay_equiv_base.txt 2>&1; LC_ALL=C
+LC_ALL=C; cd "$ROOT/navigation/vendored/30_3rd" && LC_ALL=C sha256sum -c "$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256" > /tmp/relay_equiv_base.txt 2>&1; LC_ALL=C
 [ -s /tmp/relay_equiv_base.txt ]; chk $? "乙档在场断言：证人文件本轮真被生成（非陈旧）"
 N=$(grep -vc ': OK$' /tmp/relay_equiv_base.txt); [ "$N" = 0 ] && [ "$(find . -type f | wc -l)" = 49 ]
 chk $? "30_3rd 基线双条件未被触动（非 OK=$N，计数=$(find . -type f | wc -l)）"

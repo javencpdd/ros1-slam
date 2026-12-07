@@ -26,7 +26,14 @@ note() { echo "$*" | tee -a "$LOG"; }
 set +u
 unset ROS_DISTRO ROS_VERSION ROS_PYTHON_VERSION
 source /opt/ros/noetic/setup.bash
-source /opt/ros1-slam/ws/devel/setup.bash
+if [ -n "${SCAN_WS_SETUP:-}" ]; then
+  SETUP="$SCAN_WS_SETUP"
+else
+  GEN=$(ls -dt /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/*/ 2>/dev/null | head -1)
+  SETUP="${GEN}install/setup.bash"
+fi
+[ -f "$SETUP" ] || { echo "FATAL: 目标代际 setup 不存在（$SETUP）"; exit 2; }
+source "$SETUP"
 set -u
 [ "${ROS_DISTRO:-}" = "noetic" ] || { echo "FATAL: ROS_DISTRO 非 noetic"; exit 2; }
 

@@ -14,7 +14,7 @@ NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }
 MINI=ws/src/30_perception/deeprobotics_local_height_map/launch/height_map_mini.launch
 RELAY_SIM=navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch
-RELAY_3R=ws/src/30_3rd/plan_manage/launch/lio_relay.launch
+RELAY_3R=navigation/vendored/30_3rd/plan_manage/launch/lio_relay.launch
 EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
 
 python3 - > "$EDGES" <<'PYEOF'
@@ -145,8 +145,8 @@ rm -f "$JOUT"
 
 # ---- C5 30_3rd 基线双条件未被触动（动 30_perception 侧不得波及 30_3rd）----
 _BASE="$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256"
-_ok=$(cd ws/src/30_3rd && sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
-_cnt2=$(find ws/src/30_3rd -type f ! -name 'scan_src_baseline_49.sha256' | wc -l)
+_ok=$(cd navigation/vendored/30_3rd && sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
+_cnt2=$(find navigation/vendored/30_3rd -type f ! -name 'scan_src_baseline_49.sha256' | wc -l)
 [ "$_ok" = "0" ] && [ "$_cnt2" = "49" ] && mark 1 "C5 30_3rd 基线双条件全过（非 OK 行数=$_ok，计数=$_cnt2）" \
                   || mark 0 "C5 30_3rd 基线双条件不过（非 OK 行数=$_ok，计数=$_cnt2，应为 0 与 49）"
 

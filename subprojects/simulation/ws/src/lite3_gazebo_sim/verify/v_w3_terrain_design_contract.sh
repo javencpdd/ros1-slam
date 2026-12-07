@@ -127,8 +127,8 @@ fi
 echo "--- W6 隔离红线兼容（未来落位不得触 [9]；现在就核一次，别等开工才发现）---"
 HITS=$(find "$PKG_LITE40" \( -name '*.cpp' -o -name '*.cc' -o -name '*.h' \) 2>/dev/null | wc -l)
 [ "$HITS" = 0 ] && ok "W6 40_navigation 零算法源码（命中 $HITS，与 v3_isolation.sh [9] 同式）" || bad "W6 40_navigation 出现算法源码 $HITS 件 ⇒ [9] 会红，二期落位不能选这层"
-ISO3=$(cd "$ROOT/ws/src/30_3rd" && sha256sum -c "$B3" 2>/dev/null | grep -c ': OK$')
-CNT=$(find "$ROOT/ws/src/30_3rd" -type f ! -name '*.sha256' 2>/dev/null | wc -l)
+ISO3=$(cd "$ROOT/navigation/vendored/30_3rd" && sha256sum -c "$B3" 2>/dev/null | grep -c ': OK$')
+CNT=$(find "$ROOT/navigation/vendored/30_3rd" -type f ! -name '*.sha256' 2>/dev/null | wc -l)
 if [ "$ISO3" = 49 ] && [ "$CNT" = 49 ]; then ok "W6 第三方沙箱双条件全等（可验 $ISO3＝计数 $CNT＝49，D2 口径）"
 else bad "W6 第三方基线不符（可验 $ISO3／计数 $CNT，应均 49）⇒ 二期不得在扰动过第三方的前提下起跑"; fi
 

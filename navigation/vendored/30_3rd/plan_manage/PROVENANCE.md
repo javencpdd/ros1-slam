@@ -1,0 +1,6 @@
+# plan_manage（scan_planner）· 来源与补丁
+
+- 上游：SCAN/ego-planner 系 `plan_manage`，ROS 包名 `scan_planner`；package 版本 0.0.0，许可字段随原件（TODO）。
+- 本仓导入：`39ebbd85`（五包原样拷入）。
+- 本仓补丁：无上游源码改动；`launch/lio_relay.launch` 为外参单源测试的允许项（文件本体未改）。
+- 迁移：R4-07I-3 自 `ws/src/30_3rd/plan_manage` 同字节迁入；本文件为唯一新增件。

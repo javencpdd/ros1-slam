@@ -79,7 +79,7 @@ class SingleSourceTests(unittest.TestCase):
     """仓内不得再有第二处 T2 数值来源。"""
 
     ALLOWED_EDGE_FILES = {
-        'ws/src/30_3rd/plan_manage/launch/lio_relay.launch',
+        'navigation/vendored/30_3rd/plan_manage/launch/lio_relay.launch',
         'ws/src/30_perception/deeprobotics_local_height_map/launch/height_map_mini.launch',
     }
     # 节点自身保留旧参数名是为了拒绝它，不是使用它。

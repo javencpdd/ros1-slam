@@ -63,12 +63,12 @@ ABS=$(awk '/name="hdl_localization_nodelet"/{p=1} p{print} p&&/<\/node>/{exit}' 
 #     ① 完整性判据**不变**：基线 49 件逐字节全等（NB=49），基线文件一个字不改；
 #     ② 新增"未纳入基线的顶层包"与登记件对表——新包不进基线就必须登记出处，否则红。
 #   这样新第三方件仍然拦得住，只是拦在"有没有登记"而不是"文件数等不等于 49"。
-GITDIRS="navigation/vendored/20_localization/hdl_localization navigation/vendored/20_localization/hdl_global_localization navigation/vendored/20_localization/fast_gicp navigation/vendored/20_localization/ndt_omp ws/src/30_3rd navigation/vendored/10_slam/faster_lio"
+GITDIRS="navigation/vendored/20_localization/hdl_localization navigation/vendored/20_localization/hdl_global_localization navigation/vendored/20_localization/fast_gicp navigation/vendored/20_localization/ndt_omp navigation/vendored/30_3rd navigation/vendored/10_slam/faster_lio"
 CHG=$(git status --porcelain -- $GITDIRS 2>/dev/null | wc -l)
-NB=$( ( cd ws/src/30_3rd && sha256sum -c "$ROOT/$BASE" 2>/dev/null | grep -c ': OK$' ) )
+NB=$( ( cd navigation/vendored/30_3rd && sha256sum -c "$ROOT/$BASE" 2>/dev/null | grep -c ': OK$' ) )
 UNREG=scripts/verify/third_party_unbaselined.tsv
 set +e
-UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree ws/src/30_3rd \
+UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree navigation/vendored/30_3rd \
               --baseline "$BASE" --registry "$UNREG" 2>&1)
 UNREG_RC=$?
 set -e

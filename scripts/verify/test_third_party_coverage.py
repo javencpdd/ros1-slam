@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import third_party_coverage as cov  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TREE = os.path.join(REPO, 'ws/src/30_3rd')
+TREE = os.path.join(REPO, 'navigation/vendored/30_3rd')
 BASE = os.path.join(REPO, 'note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256')
 REG = os.path.join(REPO, 'scripts/verify/third_party_unbaselined.tsv')
 
