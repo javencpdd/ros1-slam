@@ -116,3 +116,10 @@ python3 web/serve.py --root web/dist # 只服务构建产物，/note/ 与源码�
 - 白名单当前覆盖：站点页与 `web/assets/`、根 README、`docs/**/*.md`、`docker/`、`tooling/`、`ws/src/**/*.md`、`subprojects/simulation/ws/src/**/*.md`；`*.py`、测试、`.env`/密钥类与 `.git` 拒绝。
 - 白名单与发布环境属 OPN-08 待签事项；签发前只在本地/离线构建与浏览，不对公网发布。
 - 回归：`python3 web/tests/test_build.py`（8 项：确定性、manifest 校验、缺必需项保旧、篡改检出、符号链接拒绝、deny 跳过、配置越界拒绝、`--root dist` 离线服务）。
+
+## 发布门禁与验收报告页（2026-12-07）
+
+- `build.py` 默认先跑 `scripts/ops/verify_design_baseline.py`，设计基线漂移即拒绝构建（`--no-design-check` 仅供离线调试）。
+- `web/reports.json` 为验收报告数据集：每条须有真实 `l1_ref` 且正文绑定 `commit`；`formal PASS` 校验 `passed==checks`；`local` 报告必须有非空 `not_run`，否则构建失败。
+- 构建生成 `reports/index.html`（确定性、无脚本），与资产同 manifest 计入 sha256；首页导航新增“验收报告”入口。
+- 回归：`python3 web/tests/test_build.py`（12 项，含伪造 formal、缺 NOT_RUN、设计门禁失败）。

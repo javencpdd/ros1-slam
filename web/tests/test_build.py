@@ -96,6 +96,48 @@ class BuildTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             build.load_config(bad)
 
+    def test_reports_page_generated(self):
+        manifest = build.build(ROOT, self.cfg, self.out)
+        page = self.out / 'reports' / 'index.html'
+        text = page.read_text(encoding='utf-8')
+        self.assertIn('NOT_RUN', text)
+        self.assertIn('LOCAL_EXIT', text)
+        self.assertIn('not_run', text)
+        paths = {item['path'] for item in manifest['files']}
+        self.assertIn('reports/index.html', paths)
+
+    def test_report_forged_formal_rejected(self):
+        ref = self.tmp / 'ref.md'
+        ref.write_text('no commit here')
+        bad = self.tmp / 'reports.json'
+        bad.write_text(json.dumps({'schema': 1, 'reports': [{
+            'id': 'X', 'title': 'x', 'scope': 'formal', 'status': 'PASS',
+            'commit': '1234567', 'l1_ref': str(ref), 'summary': 's',
+            'pass_items': [], 'not_run': [], 'denominators': {}}]}))
+        with self.assertRaises(SystemExit):
+            build.build(ROOT, self.cfg, self.out, reports_path=bad)
+        self.assertFalse(self.out.exists())
+
+    def test_report_local_missing_not_run_rejected(self):
+        ref = self.tmp / 'ref.md'
+        ref.write_text('commit 1234567')
+        bad = self.tmp / 'reports.json'
+        bad.write_text(json.dumps({'schema': 1, 'reports': [{
+            'id': 'Y', 'title': 'y', 'scope': 'local', 'status': 'LOCAL_EXIT',
+            'commit': '1234567', 'l1_ref': str(ref), 'summary': 's',
+            'pass_items': [], 'not_run': [], 'denominators': {}}]}))
+        with self.assertRaises(SystemExit):
+            build.build(ROOT, self.cfg, self.out, reports_path=bad)
+
+    def test_design_gate_failure_blocks(self):
+        fake = self.tmp / 'fakeroot'
+        script = fake / 'scripts' / 'ops' / 'verify_design_baseline.py'
+        script.parent.mkdir(parents=True)
+        script.write_text('import sys\nsys.exit(3)\n')
+        with self.assertRaises(SystemExit):
+            build.design_check(fake)
+        self.assertEqual(build.design_check(ROOT), 'ok')
+
     def test_serve_built_dist(self):
         build.build(ROOT, self.cfg, self.out)
         handler = functools.partial(serve.Handler, directory=str(self.out))

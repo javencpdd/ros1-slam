@@ -1,0 +1,112 @@
+{
+ "schema": 1,
+ "reports": [
+  {
+   "id": "R4-01C-C4",
+   "title": "M2 运动中取消（C4）正式验收补证",
+   "scope": "formal",
+   "status": "PASS",
+   "commit": "0f48166a",
+   "l1_ref": "note/进度/00_专题/00_v9.1_R4-01C_M2_FAR闭环_2026-12-06/L1_REPORT_C4_0f48166a.md",
+   "summary": "ACK≤2s、ACK 后≤1s 归零、5s 停稳、10s 零非零命令；观察窗重放旧任务与窗满后新任务重起步。",
+   "pass_items": [
+    "C4 13/13（attempt2）",
+    "L1 独立复跑绑定"
+   ],
+   "not_run": [],
+   "denominators": {
+    "checks": 13,
+    "passed": 13
+   }
+  },
+  {
+   "id": "R4-02",
+   "title": "Visualization 可视化子项目",
+   "scope": "local",
+   "status": "LOCAL_EXIT",
+   "commit": "d74ad4b3",
+   "l1_ref": "note/进度/00_专题/00_v9.1_R4-02_Visualization_2026-12-07/L1_REPORT_d74ad4b3.md",
+   "summary": "隔离回放、只读网关、RViz 实渲、断连退净；本地出口认定。",
+   "pass_items": [
+    "VIS-T01/02/04/05/06/07"
+   ],
+   "not_run": [
+    "Foxglove 实导与跨机矩阵（OPN-06 D3.2）",
+    "GPU/大屏重渲染",
+    "视频/GIF",
+    "站点发布（R4-05）"
+   ],
+   "denominators": {
+    "gateway_write_ops_tested": 6,
+    "gateway_write_ops_total": 8
+   }
+  },
+  {
+   "id": "R4-03",
+   "title": "Mission Console 任务台",
+   "scope": "local",
+   "status": "LOCAL_EXIT",
+   "commit": "fc97f5bc",
+   "l1_ref": "note/进度/00_专题/00_v9.1_R4-03_MissionConsole_2026-12-07/L1_REPORT_fc97f5bc.md",
+   "summary": "任务 API/审计/执行器/身份/CORS/审计守卫/跑次只读；A–H 本地闭环。",
+   "pass_items": [
+    "A–H 切片提交+证据+独立 L1"
+   ],
+   "not_run": [
+    "错 master/ready/预停撤销（F）",
+    "真实 runner 联调（G）",
+    "并发与完整 derive 链（H）",
+    "远程认证（D3.2）"
+   ],
+   "denominators": {
+    "tests": 20
+   }
+  },
+  {
+   "id": "R4-04",
+   "title": "MuJoCo Lab 运动能力实验",
+   "scope": "local",
+   "status": "LOCAL_EXIT",
+   "commit": "5bcd1998",
+   "l1_ref": "note/进度/00_专题/00_v9.1_R4-04_Lab_2026-12-07/R4-04_EXIT_ASSESSMENT.md",
+   "summary": "50 格预登记矩阵与 NOT_RUN 台账；dynamics 整目录迁入 locomotion_lab。",
+   "pass_items": [
+    "R4-04A 矩阵/台账 L1 PASS",
+    "R4-04B 迁移 L1 PASS"
+   ],
+   "not_run": [
+    "LAB-T01–T04、T06–T09 实跑",
+    "T05 独立 reset/重跑",
+    "T10 原始 trace/回放"
+   ],
+   "denominators": {
+    "cells": 50,
+    "runnable": 0,
+    "not_run": 50,
+    "reason": "asset_not_provided"
+   }
+  },
+  {
+   "id": "R4-05",
+   "title": "Website 静态站点",
+   "scope": "local",
+   "status": "IN_PROGRESS",
+   "commit": "aaf32bc5",
+   "l1_ref": "note/进度/00_专题/00_v9.1_R4-05_Website_2026-12-07/L1_REPORT_aaf32bc5.md",
+   "summary": "白名单构建 + sha256 manifest + 原子切换；serve --root 离线浏览。",
+   "pass_items": [
+    "WEB-T01/06/07/09 本地部分"
+   ],
+   "not_run": [
+    "WEB-T02 Notion 全量同步签名",
+    "WEB-T03/04/05 报告页",
+    "WEB-T08 浏览器/响应式实测",
+    "WEB-T10 文档治理全量"
+   ],
+   "denominators": {
+    "tests_serve": 6,
+    "tests_build": 8
+   }
+  }
+ ]
+}
