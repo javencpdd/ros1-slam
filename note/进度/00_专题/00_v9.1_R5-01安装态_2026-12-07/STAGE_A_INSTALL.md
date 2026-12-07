@@ -29,9 +29,10 @@
   与 SCAN 正常工况登记的“里程计/规划发散”同族。
 - 退净：两轮均零残留进程、11311/11312/11313/11345 零新增监听；样张
   `lite3.pcd` sha256 未变。
-- 另两次环境尝试不计入判定：
+- 另三次环境尝试不计入判定：
   - 开发容器（1 GB）首跑：安装接线已证明（rospack/CSV/插件均落安装树），
-    但 gzserver 被 cgroup OOM 杀死（exit 137，`oom_kill=1`）⇒ 环境 INVALID。
+    但 gzserver 被 cgroup OOM 杀死（exit 137，`oom_kill=1`，见 `oom_evidence.txt`）
+    ⇒ 环境 INVALID。
   - `sim` 容器内 devel 模式与旧代际 `c2e0fac6…` 均因 `/rslidar_points` 未出停止；
     devel 面在该容器不可作为有效基线，旧代际缺扫描资源，均不构成对照结论。
 
