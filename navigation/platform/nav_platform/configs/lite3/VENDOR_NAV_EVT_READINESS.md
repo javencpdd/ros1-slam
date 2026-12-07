@@ -310,7 +310,7 @@ mbf_costmap_nav + safe_cmd_vel_mux**。两者不是同一框架，**接口名可
 没有任何 VIO，也没有第二种传感器-惯性里程计。** 其余带「里程计／定位」字样的实现
 分属 NDT 定位、腿式里程转发、纯运动学积分、仿真真值直给四类，均非同类算法。
 
-- 视觉/VIO：**无源码、无驱动、无图像话题生产者**。`ws/src/00_drivers/` 5 个包全是
+- 视觉/VIO：**无源码、无驱动、无图像话题生产者**。驱动五包（R4-07I-1 已迁 `navigation/robots/drivers` 与 `navigation/vendored/00_drivers`）全是
   雷达＋IMU／本体遥测桥；`70_scan.launch:58` 明写「Lite3 无深度相机，depth 分支不消费」；
   `note/计划书v5/21_…v5.md:327` 把 `realsense2_camera` 明确排到二期。
 - 在册选型记录中**既没有「决定不引入 VIO」也没有「预留 VIO」的明文**，

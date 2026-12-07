@@ -8,7 +8,7 @@
 
 | 目录 | 作用 |
 | --- | --- |
-| `src/00_drivers/` | 驱动壳、雷达驱动和 QNX 传感/底盘桥 |
+| `src/00_drivers/` | 已迁（R4-07I-1）：`lite3_drivers` → [`navigation/robots/drivers`](../navigation/robots/drivers/lite3_drivers/README.md)；livox/lslidar/message_transformer → [`navigation/vendored/00_drivers`](../navigation/vendored/00_drivers/) |
 | `src/10_slam/` | faster_lio 建图、pcd2grid 与包装配置 |
 | `src/20_localization/` | hdl/NDT/GICP 定位后端与包装 |
 | `src/30_3rd/` | SCAN 上游规划包，保持其基线 |
@@ -46,7 +46,7 @@
 
 | 包 | 入口 |
 | --- | --- |
-| `lite3_drivers` | [README](src/00_drivers/lite3_drivers/README.md) |
+| `lite3_drivers` | [README](../navigation/robots/drivers/lite3_drivers/README.md)（R4-07I-1 迁入 `navigation/robots/drivers`） |
 | `lite3_slam` | [目标目录](../navigation/algorithms/mapping/lite3_slam/README.md) |
 | `lite3_localization` | [目标目录](../navigation/algorithms/localization/lite3_localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 留 `ws/src/20_localization`） |
 | `lite3_perception` | [目标目录](../navigation/algorithms/perception/lite3_perception/README.md)（R3-06-G6 按 v9.1 目标归位；w3 高程节点仍属搁置能力，不在构建闭包） |

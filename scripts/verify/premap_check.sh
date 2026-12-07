@@ -47,7 +47,7 @@ M=$(free -m | awk 'NR==2{print $7}')
 if [ "${M:-0}" -ge 2000 ]; then ok "可用 ${M}MB"; else warn "仅 ${M}MB——走位控制在 15 分钟内，防内存压力"; fi
 
 echo "[9] 编译产物与 launch 在位"
-if [ -f $ROOT/ws/devel/setup.bash ] && [ -f $ROOT/ws/src/00_drivers/lite3_drivers/launch/01_sensors.launch ] && [ -f $ROOT/navigation/algorithms/mapping/lite3_slam/launch/10_slam_mapping.launch ]; then ok "devel + 两 launch 在位"; else bad "devel 或 launch 缺失（先完成 P5 / 检查文件）"; fi
+if [ -f $ROOT/ws/devel/setup.bash ] && [ -f $ROOT/navigation/robots/drivers/lite3_drivers/launch/01_sensors.launch ] && [ -f $ROOT/navigation/algorithms/mapping/lite3_slam/launch/10_slam_mapping.launch ]; then ok "devel + 两 launch 在位"; else bad "devel 或 launch 缺失（先完成 P5 / 检查文件）"; fi
 
 echo "[10] 采图参数核验（faster_lio_outdoor.yaml）"
 Y=$ROOT/navigation/algorithms/mapping/lite3_slam/config/faster_lio_outdoor.yaml

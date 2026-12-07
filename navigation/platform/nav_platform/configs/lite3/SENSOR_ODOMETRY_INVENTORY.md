@@ -35,7 +35,7 @@ lidar↔IMU 几何，须重估外参。
 | 类别 | 代表 | 为何不算 |
 | --- | --- | --- |
 | **NDT 点云定位** | `20_localization/hdl_localization/apps/hdl_localization_nodelet.cpp:88-95`（NDT_OMP）、`:68` 发 `/odom`→remap `/hdl_odom`；内建 UKF `include/kkl/alg/unscented_kalman_filter.hpp:16-21`；`hdl_global_localization` 全局重定位；`navigation/algorithms/localization/ndt_odom_monitor/src/ndt_odom_node.cpp:42`「only monitor role is authorized; continuous backend is not enabled」 | 输出是 **map 系全局定位**（`README.md:48-49`「Estimated sensor pose in the map frame」），不是里程计递推；UKF 只是定位滤波 |
-| **腿式里程转发** | `00_drivers/message_transformer/src/qnx2ros.cpp:50-54,123-129` 发 `/leg_odom`、`/leg_odom2`、`/imu/data` | 从 QNX `robot_state` 直接填消息，**无滤波无估计**；hdl 只取 `twist`（`hdl_localization_nodelet.cpp:460`），`enable_robot_odometry_prediction=false` |
+| **腿式里程转发** | `navigation/vendored/00_drivers/message_transformer/src/qnx2ros.cpp:50-54,123-129` 发 `/leg_odom`、`/leg_odom2`、`/imu/data` | 从 QNX `robot_state` 直接填消息，**无滤波无估计**；hdl 只取 `twist`（`hdl_localization_nodelet.cpp:460`），`enable_robot_odometry_prediction=false` |
 | **纯运动学积分** | `navigation/algorithms/tracking/lite3_tracking/kinematic3d_node.py:15-19` `x+vx*dt`；`v8_simulation/scripts/gazebo_carrier3d_node.py:2-6` Gazebo SetModelState | 测试载体，自述「No physics/contact」「kinematic pose sink」，不消费传感器 |
 | **仿真真值直给** | `95_simulation/.../src/lite3_planar_drive.cpp:120` 取 `WorldPose()` 发 `/sim/odom_gt`；`70_bringup/.../sim_pose_tf.py:10-11` 发 `/Odometry` 真值；`gazebo_truth.py:4-6`「verification-side oracle, not part of any algorithm graph」；`mapping_recorder.py:6`「This is not LIO/SLAM」 | 评测用的 oracle / GT 建图参考，不是估计器 |
 
@@ -46,7 +46,7 @@ lidar↔IMU 几何，须重估外参。
 
 **无源码、无驱动、无图像话题生产者。** 视觉相关命中只有四类残留：
 
-1. **存活探针（非估计）**：`00_drivers/message_transformer/src/sensor_checker.cpp:118-126`
+1. **存活探针（非估计）**：`navigation/vendored/00_drivers/message_transformer/src/sensor_checker.cpp:118-126`
    `class Realsense : public Sensor` 只订 `/camera/depth/color/points` 点云、发存活 Bool；
    `nx2app.cpp:98-99,137` 用于「realsense is down → systemctl restart」。
 2. **第三方原件 depth 分支**：`30_3rd/plan_env/src/grid_map.cpp:758-766` 的
@@ -61,8 +61,8 @@ lidar↔IMU 几何，须重估外参。
    OpenCV 渲染输出 `sensor_msgs/Image`；`note/进度/v8/M3/26-10-27/R711.md:1`「Gazebo 深度相机
    输出恒为 3.0 m——判死」、`R725.md:9` MuJoCo 96×72 osmesa 约 2.4—3.0 Hz。
 
-驱动清单：`ws/src/00_drivers/` 仅 5 个包 —— `lite3_drivers`（起链壳）、
-`livox_ros_driver2`（Mid-360 雷达＋内置 IMU）、`lslidar_driver`/`lslidar_msgs`（C16，
+驱动清单（R4-07I-1 迁后）：`navigation/robots/drivers/lite3_drivers`（起链壳）与
+`navigation/vendored/00_drivers/` 四包 —— `livox_ros_driver2`（Mid-360 雷达＋内置 IMU）、`lslidar_driver`/`lslidar_msgs`（C16，
 `01_sensors.launch:11` 注明「保留不入链」）、`message_transformer`（QNX↔ROS 遥测桥）。
 **无 `usb_cam`、`realsense2_camera`、无 `/image_raw` 生产者**。
 `note/计划书v5/21_…v5.md:327` 明确「`realsense2_camera` … **二期才复制，一期清单中删除**」，

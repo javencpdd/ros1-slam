@@ -1,0 +1,7 @@
+CLEAN_CHECKOUT=/tmp/r4i1clean (git checkout-index -a, index=staged)
+LOCAL_XML_ABSENT
+TOP_CMAKE_ABSENT
+lite3 OK packages=30 livox_manifest=package_ROS1.xml
+x86_sim OK packages=43 livox_manifest=package_ROS1.xml
+--- host plan lite3 rc=0 (packages 30)
+--- host plan x86_sim rc=0 (packages 43)

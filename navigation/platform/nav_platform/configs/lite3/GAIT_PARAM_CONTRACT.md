@@ -15,7 +15,7 @@
 
 ## 2. 步态名全集与在册范围
 
-步态名与厂商指令码均为仓内现读常量，来源 `ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:40-46`、`:206-212`，**不是待填数值**。
+步态名与厂商指令码均为仓内现读常量，来源 `navigation/vendored/00_drivers/message_transformer/src/ros2qnx.cpp:40-46`、`:206-212`，**不是待填数值**。
 
 | 步态名 | 厂商指令码 | 当前 in_scope | 说明 |
 | --- | --- | --- | --- |
@@ -166,7 +166,7 @@ python3 -B navigation/platform/nav_platform/configs/lite3/check_gait_contract_te
 
 | 事实 | 位置 |
 | --- | --- |
-| 步态名与指令码全集 | `ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:40-46, 206-212` |
+| 步态名与指令码全集 | `navigation/vendored/00_drivers/message_transformer/src/ros2qnx.cpp:40-46, 206-212` |
 | 当前在用的两个步态名 | `configs/lite3/graph_3d_lite3.yaml:95-96`、`framework/nodes/stair_gait_guard_node.py:38-39` |
 | 运动学载体积分器 | `navigation/algorithms/tracking/lite3_tracking/kinematic3d_node.py:15-19, 22-35, 89-90` |
 | Gazebo 位姿注入 | `boundary/gazebo_endpoint.py:24-30, 108-115` |

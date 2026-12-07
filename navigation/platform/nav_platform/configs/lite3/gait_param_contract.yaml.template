@@ -20,7 +20,7 @@ boundary:
   dual_track: '仿真侧只报感知-规划指标，真机侧只报运控指标，两表不得互相顶替'
 
 # 步态名全集＝仓内现读常量，不是待填数值。
-# 来源：ws/src/00_drivers/message_transformer/src/ros2qnx.cpp:40-46 与 :206-212
+# 来源：navigation/vendored/00_drivers/message_transformer/src/ros2qnx.cpp:40-46 与 :206-212
 # in_scope 依据：configs/lite3/graph_3d_lite3.yaml:95-96 当前只配 flat_mid 与 high_step。
 gait_registry:
   flat_low:   {code: '0x21010300', in_scope: false}
