@@ -1,0 +1,44 @@
+# R5-01 正式出口评估（2026-12-08）
+
+- 任务：`T-20261208-13`；安装代际 `ee805c11…`（identity `fb36267d…`）。
+- 依据：`R5-01_RESULT_MATRIX.md`、各 L1 报告与 `evidence_*` 原始日志。
+- **判定：R5-01 未达正式出口。** 下列证据成立，但阻塞项未闭合；不接续 R5-02。
+
+## 1. 成功项（有证据）
+
+| 项 | 结论 | 证据 |
+| --- | --- | --- |
+| 安装态 12 计划矩阵 | 57 PASS / 2 FAIL / 2 NOT_RUN = 61；59 份 import 日志 outside/source_business 全空 | `evidence_matrix_final2/`（代际 10644a56，L1 PASS） |
+| 代表加载 | 平台 install-only 6/6、定位 pose_contract、局部 local.contracts | `evidence_install/` |
+| M2 运行四工况 | normal/obstacle/cancel/locloss 全 PASS | `evidence_runtime2/3b/3c/`（L1 PASS） |
+| G5 活动消费 | 安装包解析 `v8_m1_hdl@2`，注册=实物 `f0cfe4a9…` | `evidence_g5/`（L1 PASS） |
+| 门禁 | `dev.py gate` 11 件，ISO rc=1/VCC rc=6 在册，其余 0；gate_chain 同 | `evidence_matrix_final*/`、`evidence_gate_head/` |
+| 登记红解释 | execution_known_red 3 ERROR；pose_mux 82 tests OK 但 known_red；map_views R3-03 | 矩阵 §1 |
+| SCAN 安装资源 | advanced_param 逐字节副本随装，展开 8/8 PASS | `evidence_scan/`（L1 PASS） |
+| TF | localization.tf_negctl/extrinsics 等安装套件 PASS | 12 计划矩阵 |
+| lite3 | x86_64 构建目标登记；ARM 实载 NOT_RUN | `README.md` §3 |
+
+## 2. 未闭合项与阻塞
+
+| 项 | 当前 | 阻塞 / 责任 / 退出 |
+| --- | --- | --- |
+| LIO / Stage A | 两轮 A④ 2.23%/10.23%；pose 0.15 m 首达 **15.977 s(out,dz)**、末端 173.9 m；开阔场景仍 9.73/10.09%；raw 传感器系 B 判读撤回 | LIO/建图线；退出：A④<1%、轨迹与 GT 回环一致可重复 |
+| P4 HDL 四工况 | 安装链 `/hdl_odom` 10 Hz 可起；`place` est_gt 11.8/31.9 m；对齐探针 t+3 接近、t+10/-49 m、t+20/-382 m | HDL 仿真定位发散（同 LIO 族）+ `hdl_gate` 缺失；责任算法/运行门禁；退出：HDL 稳定且 gate 可注入后跑四工况 |
+| SCAN 正常 | FAIL：重规划段漂移、dist_end 3872.659 | 与 LIO 同族；责任算法/建图线；退出：稳定到点 |
+| SCAN 取消 | FAIL：无 ACK、停后 0.4983 m | SCAN/BT 取消接线（缺 ACK 消费者/停止链）；责任 SCAN 集成；退出：ACK、Safety 撤权、停稳全证 |
+| SCAN 障碍 | INVALID：注入 0.55 m 内 1/0 点 <20 | SCAN 栅格可见性/刷新链；退出：同点 ≥20 点再判 |
+| 独立多层 | NOT_RUN | 场景执行器未接 install，且需登记新窗口；责任 R5-01 运行门禁；退出：登记窗口+执行器接安装产品 |
+| FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项；不阻塞其余安装态验证 |
+
+## 3. 交付物与复跑
+
+- 结果矩阵：`R5-01_RESULT_MATRIX.md`（逐项绑定证据/代际）。
+- 独立 L1：`L1_REPORT_{install_first,matrix,runtime,scan,stagea,hdl_install,open_scene,pose,g5,final}.md`。
+- 关键代际：`ee805c11…`（当前安装态）、`10644a56…`（12 计划）、`23f4d62a…`（首卡/门禁）。
+- 复跑：`scripts/verify/r5_install_matrix.sh`、`r5_install_probe.sh`、`m2_loop_runner.sh --product install`、
+  SCAN `v_scan_bt.sh`/`v_scan_p4.sh`（`SCAN_WS_SETUP`）、`map_registry_probe.py`、`pose_divergence.py`。
+
+## 4. 边界
+
+- 仿真结果不构成真机许可；ARM 实载 NOT_RUN。
+- 未 push；后续只在本评估解除对应阻塞后重评正式出口。
