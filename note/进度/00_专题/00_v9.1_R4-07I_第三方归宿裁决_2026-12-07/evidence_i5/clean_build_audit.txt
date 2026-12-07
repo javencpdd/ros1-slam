@@ -1,0 +1,26 @@
+== clean build log ==
+=== BUILD x86_sim ===
+x86_sim RC=0
+=== BUILD lite3 ===
+lite3 RC=0
+HOST_RC=0
+== x86 generation ==
+/home/jack/work/i5clean/workspaces/navigation/x86_sim/x86_64/b23443317119e3553bec8a119b77b4fc010cd3a0ba3f26366cab0d456ac2605b
+  "identity_sha256": "af7c9ed241209a3a5415251373c7872e58a9aa3331768f9bf70fcb62d028858f",
+symlinks=0
+verify_install:VERIFY_RC=0
+== lite3 generation ==
+/home/jack/work/i5clean/workspaces/navigation/lite3/x86_64/2f3932ad49d0485bf065fd8271f9cf470194d7fe739fe6e5353c3d786ee2e344
+  "identity_sha256": "800a72e0a2d0da55d9c5c361a63f2422ca32646ff25ca857418aa5b193551898",
+symlinks=0
+verify_install=N/A (script x86-only, rc=2)
+== C4 ==
+ "ok": true,
+  "cancel_ack": true,
+  "ack_le_2s": true,
+  "zero_within_1s_after_ack": true,
+  "sustained_stop_5s": true,
+  "zero_cmd_10s_after_ack": true,
+  "replay_event_in_window": true,
+  "new_task_after_window": true,
+  "new_task_accepted": true,

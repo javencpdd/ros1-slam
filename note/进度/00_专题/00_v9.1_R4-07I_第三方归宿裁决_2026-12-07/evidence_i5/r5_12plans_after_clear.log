@@ -1,0 +1,1153 @@
+=== PLAN mapping ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 9,
+    "actual": 9,
+    "expected": 9
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "mapping",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.207,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_service"
+    },
+    {
+      "duration_s": 0.215,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_bundle"
+    },
+    {
+      "duration_s": 0.233,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.map_cache_delta"
+    },
+    {
+      "duration_s": 0.436,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.elevation_router"
+    },
+    {
+      "duration_s": 0.245,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.multi_map"
+    },
+    {
+      "duration_s": 0.161,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.semantic"
+    },
+    {
+      "duration_s": 0.343,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.open_data"
+    },
+    {
+      "duration_s": 0.12,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.occupancy"
+    },
+    {
+      "duration_s": 0.145,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "mapping.support_map"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:mapping.map_service",
+      "criteria:mapping.map_bundle",
+      "criteria:mapping.map_cache_delta",
+      "criteria:mapping.elevation_router",
+      "criteria:mapping.multi_map",
+      "criteria:mapping.semantic",
+      "criteria:mapping.open_data",
+      "criteria:mapping.occupancy",
+      "criteria:mapping.support_map"
+    ],
+    "environment": "container",
+    "plan_id": "mapping",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "mapping:container_full:58d65eb4ab56",
+    "suite_ids": [
+      "mapping.map_service",
+      "mapping.map_bundle",
+      "mapping.map_cache_delta",
+      "mapping.elevation_router",
+      "mapping.multi_map",
+      "mapping.semantic",
+      "mapping.open_data",
+      "mapping.occupancy",
+      "mapping.support_map"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Mapping",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=mapping
+=== PLAN localization ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 7,
+    "actual": 7,
+    "expected": 7
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "localization",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.136,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.tf_negctl"
+    },
+    {
+      "duration_s": 0.105,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.pose_contract"
+    },
+    {
+      "duration_s": 0.633,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.node_contract"
+    },
+    {
+      "duration_s": 0.126,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.extrinsics"
+    },
+    {
+      "duration_s": 0.164,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.status_contract"
+    },
+    {
+      "duration_s": 0.494,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.adapters"
+    },
+    {
+      "duration_s": 0.112,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "localization.recovery"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:localization.tf_negctl",
+      "criteria:localization.pose_contract",
+      "criteria:localization.node_contract",
+      "criteria:localization.extrinsics",
+      "criteria:localization.status_contract",
+      "criteria:localization.adapters",
+      "criteria:localization.recovery"
+    ],
+    "environment": "container",
+    "plan_id": "localization",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "localization:container_full:72021454e875",
+    "suite_ids": [
+      "localization.tf_negctl",
+      "localization.pose_contract",
+      "localization.node_contract",
+      "localization.extrinsics",
+      "localization.status_contract",
+      "localization.adapters",
+      "localization.recovery"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Localization",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=localization
+=== PLAN global_planning ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 6,
+    "actual": 6,
+    "expected": 6
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "global_planning",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.106,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "global.route_contract"
+    },
+    {
+      "duration_s": 0.108,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "global.capability_firewall"
+    },
+    {
+      "duration_s": 0.623,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "global.support_planner"
+    },
+    {
+      "duration_s": 0.666,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "global.offline_capability"
+    },
+    {
+      "duration_s": 1.152,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "global.far"
+    },
+    {
+      "duration_s": 0.115,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "global.scene_map"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:global.route_contract",
+      "criteria:global.capability_firewall",
+      "criteria:global.support_planner",
+      "criteria:global.offline_capability",
+      "criteria:global.far",
+      "criteria:global.scene_map"
+    ],
+    "environment": "container",
+    "plan_id": "global_planning",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "global_planning:container_full:9cb7a5d3d460",
+    "suite_ids": [
+      "global.route_contract",
+      "global.capability_firewall",
+      "global.support_planner",
+      "global.offline_capability",
+      "global.far",
+      "global.scene_map"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Global Planning",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=global_planning
+=== PLAN local_planning ===
+{
+  "counts": {
+    "FAIL": 2,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 4,
+    "actual": 6,
+    "expected": 6
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "local.execution_known_red",
+    "local.pose_mux"
+  ],
+  "invalid": [],
+  "known_red": [
+    "local.execution_known_red",
+    "local.pose_mux"
+  ],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "local_planning",
+  "quick": false,
+  "reasons": [
+    "failed suites: local.execution_known_red, local.pose_mux",
+    "known red: local.execution_known_red, local.pose_mux"
+  ],
+  "records": [
+    {
+      "duration_s": 3.381,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.native"
+    },
+    {
+      "duration_s": 0.339,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.contracts"
+    },
+    {
+      "duration_s": 8.649,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 1,
+      "reason": "original 27 tests: 6 FAIL/3 ERROR; R0 baseline b04bb072 (execution.log)",
+      "status": "FAIL",
+      "suite_id": "local.execution_known_red"
+    },
+    {
+      "duration_s": 0.45,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.dynamic"
+    },
+    {
+      "duration_s": 3.403,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 0,
+      "reason": "80 tests: 79 pass + the 7th failure of the registered 234-test R0 baseline (test_mid_step_catchup, E_LOCAL_SUPPORT != track); reproduced at b04bb072",
+      "status": "FAIL",
+      "suite_id": "local.pose_mux"
+    },
+    {
+      "duration_s": 0.145,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.trajectory_validation"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:local.native",
+      "criteria:local.contracts",
+      "criteria:local.execution_known_red",
+      "criteria:local.dynamic",
+      "criteria:local.pose_mux",
+      "criteria:local.trajectory_validation"
+    ],
+    "environment": "container",
+    "plan_id": "local_planning",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "local_planning:container_full:5879faed6e0c",
+    "suite_ids": [
+      "local.native",
+      "local.contracts",
+      "local.execution_known_red",
+      "local.dynamic",
+      "local.pose_mux",
+      "local.trajectory_validation"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Local Planning",
+  "verdict": "FAIL"
+}
+PLAN_RC=1 PLAN=local_planning
+=== PLAN tracking ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "tracking",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.125,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "tracking.monitor"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:tracking.monitor"
+    ],
+    "environment": "container",
+    "plan_id": "tracking",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "tracking:container_full:f1da07eb4a7f",
+    "suite_ids": [
+      "tracking.monitor"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Tracking",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=tracking
+=== PLAN perception ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "perception",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.322,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "perception.object_tracker"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:perception.object_tracker"
+    ],
+    "environment": "container",
+    "plan_id": "perception",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "perception:container_full:f328e6094dcd",
+    "suite_ids": [
+      "perception.object_tracker"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Perception",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=perception
+=== PLAN terrain ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "terrain",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.294,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "terrain.observer"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:terrain.observer"
+    ],
+    "environment": "container",
+    "plan_id": "terrain",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "terrain:container_full:5c29ec8aeee8",
+    "suite_ids": [
+      "terrain.observer"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Terrain",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=terrain
+=== PLAN traversability ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "traversability",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.114,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "traversability.public"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:traversability.public"
+    ],
+    "environment": "container",
+    "plan_id": "traversability",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "traversability:container_full:d6ab34089f40",
+    "suite_ids": [
+      "traversability.public"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Traversability",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=traversability
+=== PLAN navigation ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 5,
+    "actual": 5,
+    "expected": 5
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.101,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.contract"
+    },
+    {
+      "duration_s": 0.233,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_policy"
+    },
+    {
+      "duration_s": 5.69,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.app"
+    },
+    {
+      "duration_s": 2.597,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_assembly"
+    },
+    {
+      "duration_s": 0.638,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_swap"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.contract",
+      "criteria:navigation.bt_policy",
+      "criteria:navigation.app",
+      "criteria:navigation.bt_assembly",
+      "criteria:navigation.bt_swap"
+    ],
+    "environment": "container",
+    "plan_id": "navigation",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "navigation:container_full:83fb362af15e",
+    "suite_ids": [
+      "navigation.contract",
+      "navigation.bt_policy",
+      "navigation.app",
+      "navigation.bt_assembly",
+      "navigation.bt_swap"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=navigation
+=== PLAN safety ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 15,
+    "actual": 15,
+    "expected": 15
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "safety",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.119,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.velocity_limit"
+    },
+    {
+      "duration_s": 0.137,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.pose_safety"
+    },
+    {
+      "duration_s": 0.668,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.framework"
+    },
+    {
+      "duration_s": 0.42,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.gates"
+    },
+    {
+      "duration_s": 0.118,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.gait_pure"
+    },
+    {
+      "duration_s": 0.111,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.ultrasonic"
+    },
+    {
+      "duration_s": 0.146,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.contracts"
+    },
+    {
+      "duration_s": 0.124,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.authorization"
+    },
+    {
+      "duration_s": 0.137,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.arbiter"
+    },
+    {
+      "duration_s": 0.117,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.limits"
+    },
+    {
+      "duration_s": 0.142,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.watchdog"
+    },
+    {
+      "duration_s": 0.139,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.stop"
+    },
+    {
+      "duration_s": 0.118,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.guards"
+    },
+    {
+      "duration_s": 0.104,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.bypass"
+    },
+    {
+      "duration_s": 0.139,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "safety.localization_revoke"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:safety.velocity_limit",
+      "criteria:safety.pose_safety",
+      "criteria:safety.framework",
+      "criteria:safety.gates",
+      "criteria:safety.gait_pure",
+      "criteria:safety.ultrasonic",
+      "criteria:safety.contracts",
+      "criteria:safety.authorization",
+      "criteria:safety.arbiter",
+      "criteria:safety.limits",
+      "criteria:safety.watchdog",
+      "criteria:safety.stop",
+      "criteria:safety.guards",
+      "criteria:safety.bypass",
+      "criteria:safety.localization_revoke"
+    ],
+    "environment": "container",
+    "plan_id": "safety",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "safety:container_full:105461f95be1",
+    "suite_ids": [
+      "safety.velocity_limit",
+      "safety.pose_safety",
+      "safety.framework",
+      "safety.gates",
+      "safety.gait_pure",
+      "safety.ultrasonic",
+      "safety.contracts",
+      "safety.authorization",
+      "safety.arbiter",
+      "safety.limits",
+      "safety.watchdog",
+      "safety.stop",
+      "safety.guards",
+      "safety.bypass",
+      "safety.localization_revoke"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Safety",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=safety
+=== PLAN integration ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 8,
+    "actual": 8,
+    "expected": 8
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "integration",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.203,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.interfaces"
+    },
+    {
+      "duration_s": 0.118,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.capability"
+    },
+    {
+      "duration_s": 0.13,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.trajectory_validation"
+    },
+    {
+      "duration_s": 0.441,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.contracts"
+    },
+    {
+      "duration_s": 0.753,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.build_entrypoints"
+    },
+    {
+      "duration_s": 0.46,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.target_workspace"
+    },
+    {
+      "duration_s": 1.676,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.framework"
+    },
+    {
+      "duration_s": 15.353,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "integration.gate_chain"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:integration.interfaces",
+      "criteria:integration.capability",
+      "criteria:integration.trajectory_validation",
+      "criteria:integration.contracts",
+      "criteria:integration.build_entrypoints",
+      "criteria:integration.target_workspace",
+      "criteria:integration.framework",
+      "criteria:integration.gate_chain"
+    ],
+    "environment": "container",
+    "plan_id": "integration",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "integration:container_full:e1a594f73267",
+    "suite_ids": [
+      "integration.interfaces",
+      "integration.capability",
+      "integration.trajectory_validation",
+      "integration.contracts",
+      "integration.build_entrypoints",
+      "integration.target_workspace",
+      "integration.framework",
+      "integration.gate_chain"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Integration",
+  "verdict": "PASS"
+}
+PLAN_RC=0 PLAN=integration
+=== PLAN map_views ===
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 1,
+    "PASS": 0,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [
+    "map_views.views"
+  ],
+  "plan_id": "map_views",
+  "quick": false,
+  "reasons": [
+    "not run: map_views.views"
+  ],
+  "records": [
+    {
+      "duration_s": 0.0,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": null,
+      "reason": "map views suite is R3-03 scope",
+      "status": "NOT_RUN",
+      "suite_id": "map_views.views"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:map_views.views"
+    ],
+    "environment": "container",
+    "plan_id": "map_views",
+    "scenario_id": "container_full",
+    "scenario_title": "Target container full (Python 3.8/ROS)",
+    "selection": "full",
+    "spec_id": "map_views:container_full:5467b5e13b4b",
+    "suite_ids": [
+      "map_views.views"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Map Views",
+  "verdict": "INVALID"
+}
+PLAN_RC=9 PLAN=map_views
+R5_RC=0

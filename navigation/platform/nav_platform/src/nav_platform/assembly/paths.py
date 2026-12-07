@@ -3,8 +3,9 @@
 Precedence:
   1. ROS1_SLAM_ROOT environment variable (per-host override, also exported by
      scripts/env.sh so every child process sees the same root);
-  2. the nearest repository or source/runtime-image marker (ws/src with note,
-     or with scripts/build and tooling/build; no .git requirement);
+  2. the nearest repository or source/runtime-image marker (note plus either
+     ws/src or navigation, with scripts/build and tooling/build; no .git
+     requirement — R4-07I-5 起主仓 ws/src 已清空，navigation 为等价标记);
   3. the git top level when no repository marker is found;
   4. /home/ros1-slam as the historical default.
 """
@@ -23,9 +24,10 @@ def repo_root(start=None, allow_git=True):
     base = here if here.is_dir() else here.parent
     # App imports must not create a git subprocess before execution preflight.
     for parent in [base] + list(base.parents):
-        if ((parent / 'ws' / 'src').is_dir()
-                and ((parent / 'note').is_dir()
-                     or ((parent / 'scripts/build').is_dir() and (parent / 'tooling/build').is_dir()))):
+        if ((parent / 'note').is_dir()
+                and ((parent / 'ws' / 'src').is_dir() or (parent / 'navigation').is_dir())
+                and (parent / 'scripts/build').is_dir()
+                and (parent / 'tooling/build').is_dir()):
             return parent
     if not allow_git:
         return FALLBACK

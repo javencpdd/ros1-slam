@@ -186,7 +186,9 @@ class ExecutionTests(unittest.TestCase):
         with patch.dict(os.environ):
             os.environ.pop('ROS1_SLAM_ROOT', None)
             with no_execution_effects():
-                self.assertTrue((paths.repo_root(FRAMEWORK / 'nodes/app_runner.py') / 'ws/src').is_dir())
+                root = paths.repo_root(FRAMEWORK / 'nodes/app_runner.py')
+                self.assertTrue((root / 'note').is_dir())
+                self.assertTrue(((root / 'ws' / 'src').is_dir() or (root / 'navigation').is_dir()))
 
     def test_declared_sim_and_real_plans_are_positive_without_processes(self):
         with no_execution_effects():
