@@ -18,15 +18,18 @@
 | TF | localization.tf_negctl/extrinsics 等安装套件 PASS | 12 计划矩阵 |
 | lite3 | x86_64 构建目标登记；ARM 实载 NOT_RUN | `README.md` §3 |
 
+- 2026-12-08 补记：B0-4 缺省重复中 Stage A 单次判据 PASS（A④ 0.0021），但
+  `lio_loop=15.8 m`、分析口径末端 24.5 m；**该 PASS 不是 LIO 稳定，也不改变本评估的出口判定**。
+
 ## 2. 未闭合项与阻塞
 
 | 项 | 当前 | 阻塞 / 责任 / 退出 |
 | --- | --- | --- |
-| LIO / Stage A | 两轮 A④ 2.23%/10.23%；pose 0.15 m 首达 **15.977 s(out,dz)**、末端 173.9 m；开阔场景仍 9.73/10.09%；raw 传感器系 B 判读撤回 | LIO/建图线；退出：A④<1%、轨迹与 GT 回环一致可重复 |
+| LIO / Stage A | 两轮 A④ 2.23%/10.23%；T-20 补采 raw 0/1,782,894、锚点正确；B0 陀螺契约成立（差≤1.19°），但逐点 `time` 全 0、C16 `curvature=0`；B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、末端 24.5 m；结论降级为“转向触发、机制未定” | 仿真驱动逐点时间/deskew 链（待裁）；退出：输入契约修复后 A④<1% **且** LIO 轨迹与 GT 一致可重复；A④ 单独不足 |
 | P4 HDL 四工况 | 安装链 `/hdl_odom` 10 Hz 可起；`place` est_gt 11.8/31.9 m；对齐探针 t+3 接近、t+10/-49 m、t+20/-382 m | HDL 仿真定位发散（同 LIO 族）+ `hdl_gate` 缺失；责任算法/运行门禁；退出：HDL 稳定且 gate 可注入后跑四工况 |
 | SCAN 正常 | FAIL：重规划段漂移、dist_end 3872.659 | 与 LIO 同族；责任算法/建图线；退出：稳定到点 |
 | SCAN 取消 | FAIL：无 ACK、停后 0.4983 m | SCAN/BT 取消接线（缺 ACK 消费者/停止链）；责任 SCAN 集成；退出：ACK、Safety 撤权、停稳全证 |
-| SCAN 障碍 | INVALID：注入 0.55 m 内 1/0 点 <20 | SCAN 栅格可见性/刷新链；退出：同点 ≥20 点再判 |
+| SCAN 障碍 | INVALID（T-07 第 2 代）：run6/run7 注入点 raw=cloud=map=0；同窗 LIO 公里级发散 | 阻塞上移 LIO 转向输入契约（B0）/时戳链；退出：输入修复后同点 raw→cloud→map 三层 ≥20 再判 |
 | 独立多层 | NOT_RUN | 场景执行器未接 install，且需登记新窗口；责任 R5-01 运行门禁；退出：登记窗口+执行器接安装产品 |
 | FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项；不阻塞其余安装态验证 |
 
@@ -38,7 +41,16 @@
 - 复跑：`scripts/verify/r5_install_matrix.sh`、`r5_install_probe.sh`、`m2_loop_runner.sh --product install`、
   SCAN `v_scan_bt.sh`/`v_scan_p4.sh`（`SCAN_WS_SETUP`）、`map_registry_probe.py`、`pose_divergence.py`。
 
-## 4. 边界
+## 4. 2026-12-08 补充证据与提交
+
+- T-20 补采 `4f123140`：A1 首帧 RPY≈0、A4 raw 0/1,782,894、+15° 锚点校正后 turn 起发散。
+- B0 `0272a6b1`：B0-1 陀螺成立、B0-2 逐点时戳不成立、B0-3 慢转仍发散、B0-4 缺省重复
+  A④ PASS 但 LIO 15.8/24.5 m；`evidence_lio_turn/B0_READINGS.md`。
+- T-07 `946b7e7a`/`a53d2be9`：P4 分层诊断 + run3–run8 失败原件；run6/run7 INVALID，
+  raw/cloud/map 全 0；`SCAN_OBSTACLE_INSTALL.md` §3。
+- 这三批只改判读/阻塞/证据，不改判据、阈值、生产件；不改变本评估“未达正式出口”。
+
+## 5. 边界
 
 - 仿真结果不构成真机许可；ARM 实载 NOT_RUN。
 - 未 push；后续只在本评估解除对应阻塞后重评正式出口。
