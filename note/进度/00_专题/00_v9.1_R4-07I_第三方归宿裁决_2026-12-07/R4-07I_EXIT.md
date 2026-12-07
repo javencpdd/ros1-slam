@@ -102,7 +102,7 @@ find navigation -name package.xml -o -name package_ROS1.xml   # 46 份清单 / 4
 - 独立 L1：I-5 首轮 FAIL（sim-viz 挂载残留）→ `fe3a09b2` 修复 → 增量复审 PASS
   （`L1_REPORT_I5.md`、`L1_REPORT_I5_fix.md`）。
 - 文档门禁：`dev.py docs --check` 仅既有 `04 段数 548≠537`；`lint` 断链 **36**（均既有，
-  `note/架构/项目架构与目录.md` 的 31 处旧 `ws/src` 链接已按现行路径改写，本件与新证据 0 断链）。
+  `note/架构/项目架构与目录.md` 的 33 条旧 `ws/src` 链接已按现行路径改写，本件与新证据 0 断链）。
 
 ## 5. 未闭合与后继（不阻塞本出口）
 
