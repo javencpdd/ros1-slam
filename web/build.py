@@ -164,6 +164,7 @@ def main():
     manifest = build(args.root.resolve(), cfg, args.out.resolve())
     print(json.dumps({'mode': 'build', 'out': str(args.out), 'count': manifest['count'],
                       'source_commit': manifest['source_commit'],
+                      'source_dirty': manifest['source_dirty'],
                       'whitelist_sha256': manifest['whitelist_sha256']}, ensure_ascii=False))
     return 0
 
