@@ -41,7 +41,7 @@
 | cancel（运动中 BT 取消） | **FAIL** | `cancel_ack=null`、`bt_outcome=cancel_unacked`；归零后 5 s GT 位移 **0.5645 m**（未停稳） |
 | locloss（运动中 kill faster_lio） | **PASS** | kill→命令归零 **0.578 s**；归零后 GT 位移 **0.0 m** |
 
-- 结论：**迁移等价成立**（字节/门禁/解析/节点与规划面均一致）；**SCAN 四工况未通过**，且失败模式与迁移面无关：
+- 结论：**迁移等价成立**（字节/门禁/解析/节点与规划面均一致）；**SCAN 四工况未全过**（normal FAIL、obstacle INVALID、cancel FAIL、locloss PASS），且失败模式与迁移面无关：
   1) SCAN 执行在现 m2 仿真链上出现里程计发散（手工链与官方 flat profile 同现象）；
   2) SCAN 桥无取消消费者：BT 取消 `cancel_unacked`，随后载体仍位移 0.56 m（取消停稳不成立）；
   3) P4 注入箱未被占用图吸收（`occ_pts_near=0`）。
