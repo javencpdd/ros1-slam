@@ -1,0 +1,48 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "perception",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.384,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "perception.object_tracker"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:perception.object_tracker"
+    ],
+    "environment": "host",
+    "plan_id": "perception",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "perception:host_quick:f328e6094dcd",
+    "suite_ids": [
+      "perception.object_tracker"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Perception",
+  "verdict": "PASS"
+}

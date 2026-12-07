@@ -1,0 +1,98 @@
+{
+  "counts": {
+    "FAIL": 3,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 2,
+    "actual": 5,
+    "expected": 5
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "navigation.app",
+    "navigation.bt_assembly",
+    "navigation.bt_swap"
+  ],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": true,
+  "reasons": [
+    "failed suites: navigation.app, navigation.bt_assembly, navigation.bt_swap"
+  ],
+  "records": [
+    {
+      "duration_s": 0.089,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.contract"
+    },
+    {
+      "duration_s": 0.298,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_policy"
+    },
+    {
+      "duration_s": 0.072,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 1,
+      "reason": "rc=1 expected 0",
+      "status": "FAIL",
+      "suite_id": "navigation.app"
+    },
+    {
+      "duration_s": 0.131,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 1,
+      "reason": "rc=1 expected 0",
+      "status": "FAIL",
+      "suite_id": "navigation.bt_assembly"
+    },
+    {
+      "duration_s": 0.376,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 1,
+      "reason": "rc=1 expected 0",
+      "status": "FAIL",
+      "suite_id": "navigation.bt_swap"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.contract",
+      "criteria:navigation.bt_policy",
+      "criteria:navigation.app",
+      "criteria:navigation.bt_assembly",
+      "criteria:navigation.bt_swap"
+    ],
+    "environment": "host",
+    "plan_id": "navigation",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "navigation:host_quick:83fb362af15e",
+    "suite_ids": [
+      "navigation.contract",
+      "navigation.bt_policy",
+      "navigation.app",
+      "navigation.bt_assembly",
+      "navigation.bt_swap"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "FAIL"
+}

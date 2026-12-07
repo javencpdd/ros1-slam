@@ -1,0 +1,48 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "traversability",
+  "quick": true,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.098,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "traversability.public"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:traversability.public"
+    ],
+    "environment": "host",
+    "plan_id": "traversability",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "traversability:host_quick:d6ab34089f40",
+    "suite_ids": [
+      "traversability.public"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Traversability",
+  "verdict": "PASS"
+}

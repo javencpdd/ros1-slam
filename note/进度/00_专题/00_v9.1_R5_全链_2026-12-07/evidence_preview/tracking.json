@@ -1,0 +1,52 @@
+{
+  "counts": {
+    "FAIL": 1,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 0,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "tracking.monitor"
+  ],
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "tracking",
+  "quick": true,
+  "reasons": [
+    "failed suites: tracking.monitor"
+  ],
+  "records": [
+    {
+      "duration_s": 0.075,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 1,
+      "reason": "rc=1 expected 0",
+      "status": "FAIL",
+      "suite_id": "tracking.monitor"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:tracking.monitor"
+    ],
+    "environment": "host",
+    "plan_id": "tracking",
+    "scenario_id": "host_quick",
+    "scenario_title": "Host quick (E0, no known red)",
+    "selection": "quick",
+    "spec_id": "tracking:host_quick:f1da07eb4a7f",
+    "suite_ids": [
+      "tracking.monitor"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Tracking",
+  "verdict": "FAIL"
+}
