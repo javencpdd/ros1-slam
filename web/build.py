@@ -75,19 +75,31 @@ def collect(root, cfg):
     return dict(sorted(chosen.items()))
 
 
-def build(root, cfg, out):
-    files = collect(root, cfg)
-    config_bytes = json.dumps(cfg, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+def git_provenance(root, files):
     try:
         commit = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'],
                                          text=True, stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError):
-        commit = None
+        return None, None
+    scope = sorted(files) + ['web/build.py', 'web/release_whitelist.json']
+    try:
+        status = subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain',
+                                          '--untracked-files=all', '--'] + scope,
+                                         text=True, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return commit, None
+    return commit, bool(status.strip())
+
+
+def build(root, cfg, out):
+    files = collect(root, cfg)
+    config_bytes = json.dumps(cfg, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+    commit, dirty = git_provenance(root, files)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.parent / (out.name + '.tmp')
     if tmp.exists():
         shutil.rmtree(tmp)
-    manifest = {'format': 1, 'source_commit': commit,
+    manifest = {'format': 1, 'source_commit': commit, 'source_dirty': dirty,
                 'whitelist_sha256': hashlib.sha256(config_bytes).hexdigest(), 'files': []}
     try:
         for rel, src in files.items():
