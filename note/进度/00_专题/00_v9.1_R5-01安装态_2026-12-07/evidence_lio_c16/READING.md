@@ -1,6 +1,7 @@
 # T-20261208-33 · C16Handler 消费逐点 time（授权 A，run final1–3）
 
-- 时间：2026-12-08 06:47 开卡、23:31–23:44 CST 最终三跑；宿主 `jack`，容器 `ros1-slam-sim` / `r5-builder`。
+- 时间：2026-12-08 06:47 开卡（CST）；最终三跑 23:31–23:44 **UTC**（容器时区，= 12-08 07:31–07:44 CST）；
+  宿主 `jack`，容器 `ros1-slam-sim` / `r5-builder`。
 - 基线：HEAD `6ab26bc6`；授权：主理人选项 **A（推荐）**（C16Handler 最小 vendored 例外）。
 - 变更：`navigation/vendored/10_slam/faster_lio/src/pointcloud_preprocess.cc` 的 C16Handler；
   note/04 第二例外登记。未改 LIO 参数、launch、yaml、阈值、sim_adapter。
@@ -12,7 +13,8 @@
 
 - C16Handler 先扫 `msg->fields` 是否有 `time`：
   - 有 ⇒ 按 `velodyne_ros::Point` 布局读点，保留 `C16SelfMaskHit` 机体盒，
-    `curvature = time * 1000`（秒→ms，与 VelodyneHandler 的 `time_scale_` 同口径）；
+    `curvature = time * 1000`（秒→ms；与当前 yaml `time_scale: 0.001` 的毫秒口径一致，
+    C16 分支不读 `time_scale_`）；
   - 无 ⇒ 原 `leishen_ros::Point` 路径与 `curvature = 0` 原样保留。
 - 源码 diff 对 C16Handler **只新增 35 行、0 删除**；HEAD blob
   `32b3160a672649fbf556e508337fbdcb3cf5fd7e5ee65cff8c0975e7cb0f4507`，
@@ -47,7 +49,8 @@
 - `/rslidar_points` 三跑逐帧 `time` 均非零（见 §4）；`velodyne_ros::Point` 布局含
   `x/y/z/intensity/time/ring`，`sim_adapter` 的 repack 六字段齐全。
 - 逻辑链：C16 分支被 `time` 字段命中 → `fromROSMsg<velodyne_ros::Point>` 成功
-  （否则 `In num` 为 0）→ 每点 `curvature = time*1000` 非零。未加临时探针，未改生产日志。
+  （否则 `In num` 为 0）→ 每点 `curvature = time*1000` 非零。未加临时探针，未改生产日志；
+  **`curvature` 非零系上述代码路径的逻辑推断，不是运行时逐点直接读数。**
 
 ## 4. 最终代际 Stage A（安装态三跑）
 

@@ -138,6 +138,6 @@
 - 运行时 C16 路径实载：`lidar_type 4`、`Using C16 Lidar`、C13 盒回执（只覆盖
   C16Handler）、`In num≈2734`；`/rslidar_points` time 290–297/290–297 帧非零。
 - 判读：逐点 time 已从输入透传到 C16 消费端，LIO 仍在 turn 后约 0.7–1.9 s 首达
-  0.15 m、末端数百米 ⇒ **A 不足以解决发散**；“time 未消费”假设关闭。
+  0.15 m（按 +15° 锚点校正口径）、末端数百米 ⇒ **A 不足以解决发散**；“time 未消费”假设关闭。
   下一层（`offset_time` 基准与 header stamp 对齐、deskew 语义、LIO 内部重力/零偏/协方差）
   属新授权族，按 L2 呈报，未自行开工。证据：`evidence_lio_c16/READING.md`。
