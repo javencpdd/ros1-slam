@@ -70,5 +70,6 @@
 
 ## 5. 未完成（后继卡）
 
-- M2 / A5 / P4 / Stage A / G5 / 多层 / 停止 / TF 的运行级验收（含退净记录）；
-- SCAN 从正式 install 启动的四工况（正常/取消/障碍/定位失效）。
+- M2 四工况已在安装产物上 PASS（见 `RUNTIME_INSTALL.md`）；
+- P4 HDL 组合 / Stage A / G5 / 独立多层尚未实跑（阻塞见 `RUNTIME_INSTALL.md` §3）；
+- SCAN 从正式 install 启动的四工况转 SCAN 专卡。

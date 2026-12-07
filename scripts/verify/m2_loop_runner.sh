@@ -60,6 +60,13 @@ V="$REPO/scripts/verify"
 GRAPH="$REPO/navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_est_far_r401c.yaml"
 APP="$REPO/navigation/platform/nav_platform/framework/fixtures/apps/m2_far_est_r401c.yaml"
 TASK="$REPO/data/maps/generated/m2_far_est_v1_task.json"
+APP_RUNNER="$REPO/navigation/platform/nav_platform/framework/nodes/app_runner.py"
+MAPPING_LAUNCH="$REPO/navigation/robots/lite3_bringup/launch/m2_mapping_sim.launch"
+LIO_CONFIG="$REPO/navigation/robots/lite3_bringup/config/faster_lio_sim_c16.yaml"
+if [ -n "$PRODUCT" ] && [ -f "$PRODUCT/share/nav_platform/framework/nodes/app_runner.py" ]; then
+  APP_RUNNER="$PRODUCT/share/nav_platform/framework/nodes/app_runner.py"
+  MAPPING_LAUNCH="$PRODUCT/share/lite3_bringup/launch/m2_mapping_sim.launch"
+fi
 GOAL_X=3.9; GOAL_Y=2.45; START_X=5.2; START_Y=2.45; TOL=0.15
 
 clean_stack() {
@@ -152,7 +159,7 @@ settle_gz() { # case_dir payload
 start_runner() { # case_dir
   local case="$1" i
   cd "$REPO" || return 1
-  python3 "$REPO/navigation/platform/nav_platform/framework/nodes/app_runner.py" \
+  python3 "$APP_RUNNER" \
     --app "$APP" --no-gazebo --execute --interactive --port "$PORT" --timeout-s 600 \
     --out "$case/runner_nav.json" --trace-out "$case/runner_trace.json" \
     > "$case/runner.log" 2>&1 &
@@ -164,8 +171,8 @@ start_runner() { # case_dir
 
 start_mapping() { # case_dir
   local case="$1" i
-  roslaunch "$REPO/navigation/robots/lite3_bringup/launch/m2_mapping_sim.launch" \
-    lio_config:="$REPO/navigation/robots/lite3_bringup/config/faster_lio_sim_c16.yaml" \
+  roslaunch "$MAPPING_LAUNCH" \
+    lio_config:="$LIO_CONFIG" \
     spawn_x:=$START_X spawn_y:=$START_Y > "$case/map.log" 2>&1 &
   for i in $(seq 1 90); do
     if rostopic list 2>/dev/null | grep -qx /Odometry && timeout 5 rostopic echo -n1 /Odometry >/dev/null 2>&1; then
@@ -255,6 +262,16 @@ PYT
       ;;
     *) echo "unknown case $case" >&2; return 2;;
   esac
+
+  {
+    echo "PRODUCT=$PRODUCT"
+    echo "ROS_PACKAGE_PATH=$ROS_PACKAGE_PATH"
+    for pkg in nav_platform nav_maps lite3_local_planning nav_bt navigation_safety hdl_localization livox_laser_simulation; do
+      printf '%-24s ' "$pkg"; rospack find "$pkg" 2>&1 || true
+    done
+    echo "--- node executables ---"
+    ps -eo pid,args | grep -E '(run_local|run_topic|run_global|app_runner|sim_adapter|run_mapping|run_cmd3d|gate_relay|gazebo|roslaunch)' | grep -v grep || true
+  } > "$dir/runtime_identity.txt" 2>&1
 
   pkill -INT -f 'app_runner.py' 2>/dev/null
   sleep 3
