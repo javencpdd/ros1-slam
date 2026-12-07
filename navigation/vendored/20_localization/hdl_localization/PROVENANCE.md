@@ -1,0 +1,11 @@
+# hdl_localization · 来源与补丁
+
+- 上游：HDL Localization（koide3）ROS1 工程；package 版本 0.0.0，许可 BSD。
+- 本仓导入提交：`f09a2ccd`。
+- 本仓补丁：
+  - `b08d5995`：输入护栏与回调互斥（未完全消除崩溃，见提交说明）。
+  - `28a75e26`：空指针解引用段错误最小修复，取得定位误差。
+  - R4-07I-2：`launch/hdl_localization.launch` 增 `globalmap_pcd` 参数（默认经包内指针解析），便于显式指向数据面地图。
+- 数据：`data/map.pcd` 为相对符号链接，实物 `data/maps/hdl_localization_map.pcd`（R4-07I-2 迁出）。
+- 既有缺口（登记，不改）：本包上游无 `install()` 规则，nodelet/launch/data 不进入安装态；当前运行签名沿用源码/devel 路径。
+- 迁移：R4-07I-2 自 `ws/src/20_localization/hdl_localization` 迁入。

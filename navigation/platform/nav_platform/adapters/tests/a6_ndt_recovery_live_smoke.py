@@ -188,7 +188,7 @@ def main(argv=None):
             header = rospy.Header()
             header.frame_id, header.stamp = 'map', rospy.Time.now()
             global_cloud = pc2.create_cloud_xyz32(header, xyz)
-            config_dir = (Path('/opt/ros1-slam/ws/src/20_localization/'
+            config_dir = (Path('/opt/ros1-slam/navigation/vendored/20_localization/'
                                'hdl_global_localization/config'))
             for resolution, name in BBS_RESOLUTIONS:
                 for config_name in ('general_config.yaml', 'bbs_config.yaml'):

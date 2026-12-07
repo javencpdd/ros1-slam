@@ -1,6 +1,6 @@
 {
   "v8.odometry.faster_lio": {
-    "source": "ws/src/10_slam/faster_lio",
+    "source": "navigation/vendored/10_slam/faster_lio",
     "version": "0.0.0",
     "license": "BSD（package.xml:14；与件内 LICENSE 冲突，见 R616 G1）",
     "build_entry": "纯 CMake（非 catkin_package）＋内嵌 add_subdirectory(thirdparty/livox_ros_driver)"
@@ -12,7 +12,7 @@
     "build_entry": "catkin_package()"
   },
   "v8.global_localization.hdl": {
-    "source": "ws/src/20_localization/hdl_localization（＋hdl_global_localization/ndt_omp/fast_gicp）",
+    "source": "navigation/vendored/20_localization/hdl_localization（＋hdl_global_localization/ndt_omp/fast_gicp）",
     "version": "0.0.0",
     "license": "BSD",
     "build_entry": "catkin_package()＋nodelet add_library（CMakeLists:66,:82）"

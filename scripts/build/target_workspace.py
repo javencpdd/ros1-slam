@@ -524,6 +524,44 @@ def stage_missing_install_libs(paths, runner):
     manifest.write_text("".join(f"{digest(path)}  ./{path.relative_to(install)}\n" for path in staged))
 
 
+def materialize_external_symlinks(prefix):
+    """Replace install symlinks that point outside the prefix with real copies.
+
+    CMake preserves symlinks from the generated source view, so directory
+    installs of linked resources would otherwise leave dangling links in the
+    install tree. Internal links are kept; broken external links are fatal.
+    """
+    prefix = Path(prefix)
+    resolved_prefix = prefix.resolve()
+    external, broken = [], []
+    for dirpath, dirnames, filenames in os.walk(str(prefix), followlinks=False):
+        for name in [*dirnames, *filenames]:
+            path = Path(dirpath) / name
+            if not path.is_symlink():
+                continue
+            target = Path(os.path.realpath(path))
+            if within(target, resolved_prefix):
+                continue
+            if not target.exists():
+                broken.append(str(path.relative_to(prefix)))
+                continue
+            external.append((path, target))
+    if broken:
+        raise PlanError("install contains broken external symlinks: %s"
+                        % ", ".join(sorted(broken)))
+    for path, target in external:
+        path.unlink()
+        if target.is_dir():
+            shutil.copytree(target, path, symlinks=False)
+        else:
+            shutil.copy2(target, path)
+    manifest = prefix / "materialized.symlinks.txt"
+    manifest.write_text("".join(
+        "%s <- %s\n" % (path.relative_to(prefix), target)
+        for path, target in sorted(external)))
+    return sorted(str(path.relative_to(prefix)) for path, _ in external)
+
+
 def _require_modern_setuptools():
     """公共包用 [project] 元数据；setuptools<61 会装成空壳。构建前就把版本挡在这里。"""
     import setuptools
@@ -639,6 +677,7 @@ def _build(result, jobs, runner, clean, install):
         if result["target"] == "x86_sim":
             stage_missing_install_libs(paths, runner)
         install_public_packages(result, paths, runner)
+        materialize_external_symlinks(paths["install"])
         if "generation" in result:
             setup = paths["install"] / "setup.bash"
             if not setup.is_file():

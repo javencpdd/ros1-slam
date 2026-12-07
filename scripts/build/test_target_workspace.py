@@ -481,5 +481,45 @@ class TargetWorkspaceTests(unittest.TestCase):
             self.build(result, runner)
 
 
+class MaterializeSymlinkTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="materialize-test-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.outside = self.root / "outside"
+        self.outside.mkdir()
+        self.prefix = self.root / "install"
+        (self.prefix / "share").mkdir(parents=True)
+
+    def test_external_file_and_dir_links_become_copies(self):
+        (self.outside / "tables").mkdir()
+        (self.outside / "tables" / "a.csv").write_text("a,b\n")
+        (self.outside / "map.pcd").write_text("PCD\n")
+        (self.prefix / "share" / "tables").symlink_to(
+            self.outside / "tables", target_is_directory=True)
+        (self.prefix / "share" / "map.pcd").symlink_to(self.outside / "map.pcd")
+        moved = tw.materialize_external_symlinks(self.prefix)
+        self.assertEqual(moved, ["share/map.pcd", "share/tables"])
+        self.assertFalse((self.prefix / "share" / "tables").is_symlink())
+        self.assertEqual((self.prefix / "share" / "tables" / "a.csv").read_text(), "a,b\n")
+        self.assertFalse((self.prefix / "share" / "map.pcd").is_symlink())
+        self.assertEqual((self.prefix / "share" / "map.pcd").read_text(), "PCD\n")
+        self.assertIn("share/tables <-", (self.prefix / "materialized.symlinks.txt").read_text())
+
+    def test_internal_links_kept(self):
+        (self.prefix / "share" / "real").mkdir()
+        (self.prefix / "share" / "real" / "x").write_text("x")
+        (self.prefix / "share" / "alias").symlink_to(
+            self.prefix / "share" / "real", target_is_directory=True)
+        self.assertEqual(tw.materialize_external_symlinks(self.prefix), [])
+        self.assertTrue((self.prefix / "share" / "alias").is_symlink())
+
+    def test_broken_external_link_is_fatal(self):
+        (self.prefix / "share" / "gone").symlink_to(self.outside / "missing.csv")
+        with self.assertRaises(tw.PlanError):
+            tw.materialize_external_symlinks(self.prefix)
+        self.assertTrue((self.prefix / "share" / "gone").is_symlink())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

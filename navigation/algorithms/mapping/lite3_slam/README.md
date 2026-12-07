@@ -20,4 +20,4 @@ faster-lio 存盘落点为 `data/maps/lite3.pcd`，实验前后按现行证据�
 GT 位姿建图另走 `lite3_gazebo_sim/scripts/mapping_recorder.py` 与
 `nav_platform/framework/tools/map_from_pcd.py`；它不等于本包的 LIO/SLAM 验证。
 
-PCD转二维栅格使用[pcd2grid.launch](../../../../ws/src/10_slam/pcd2grid/launch/pcd2grid.launch)。上游README中的build_octomap.launch、map.launch与config.yaml不在当前副本中；上游原文保留，不据旧示例判断本仓入口。
+PCD转二维栅格使用[pcd2grid.launch](../../pcd2grid/launch/pcd2grid.launch)。上游README中的build_octomap.launch、map.launch与config.yaml不在当前副本中；上游原文保留，不据旧示例判断本仓入口。

@@ -16,7 +16,7 @@ NDT 点云定位、腿式里程转发、纯运动学积分、仿真真值直给�
 
 | 项 | 在册事实 |
 | --- | --- |
-| 算法 | `ws/src/10_slam/faster_lio/package.xml:7-9` 自述「Lightweight Tightly Coupled **Lidar-inertial Odometry**」，源自 FastLIO2 / Faster-LIO (RA-L 2022) |
+| 算法 | `navigation/vendored/10_slam/faster_lio/package.xml:7-9` 自述「Lightweight Tightly Coupled **Lidar-inertial Odometry**」，源自 FastLIO2 / Faster-LIO (RA-L 2022) |
 | 滤波 | `src/laser_mapping.cc:18-23` 迭代 ESEKF（`kf_.init_dyn_share`）；状态向量 `include/use-ikfom.hpp:14-15` 含 pos/rot/外参 R,T/vel/bg/ba/grav |
 | 惯性融合 | `src/laser_mapping.cc:279-280`「IMU process, kf prediction, undistortion」；`include/imu_processing.hpp:23,37-38` IMU 递推＋点云去畸变。**是 IESKF 前向传播，不是 GTSAM 式预积分因子** |
 | 输入 | `src/laser_mapping.cc:244-255` 只订两个：`common/lid_topic`（点云）与 `common/imu_topic`（IMU），**无任何图像订阅** |

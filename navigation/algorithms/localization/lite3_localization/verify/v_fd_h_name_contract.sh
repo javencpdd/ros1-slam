@@ -11,7 +11,7 @@ set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 cd "$ROOT" || exit 9
 HDL=navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
-NODE=ws/src/20_localization/hdl_localization/apps/hdl_localization_nodelet.cpp
+NODE=navigation/vendored/20_localization/hdl_localization/apps/hdl_localization_nodelet.cpp
 MH=subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_hdl.launch
 SM=subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_smoke.sh
 BASE=note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256
@@ -63,7 +63,7 @@ ABS=$(awk '/name="hdl_localization_nodelet"/{p=1} p{print} p&&/<\/node>/{exit}' 
 #     ① 完整性判据**不变**：基线 49 件逐字节全等（NB=49），基线文件一个字不改；
 #     ② 新增"未纳入基线的顶层包"与登记件对表——新包不进基线就必须登记出处，否则红。
 #   这样新第三方件仍然拦得住，只是拦在"有没有登记"而不是"文件数等不等于 49"。
-GITDIRS="ws/src/20_localization/hdl_localization ws/src/20_localization/hdl_global_localization ws/src/20_localization/fast_gicp ws/src/20_localization/ndt_omp ws/src/30_3rd ws/src/10_slam/faster_lio"
+GITDIRS="navigation/vendored/20_localization/hdl_localization navigation/vendored/20_localization/hdl_global_localization navigation/vendored/20_localization/fast_gicp navigation/vendored/20_localization/ndt_omp ws/src/30_3rd navigation/vendored/10_slam/faster_lio"
 CHG=$(git status --porcelain -- $GITDIRS 2>/dev/null | wc -l)
 NB=$( ( cd ws/src/30_3rd && sha256sum -c "$ROOT/$BASE" 2>/dev/null | grep -c ': OK$' ) )
 UNREG=scripts/verify/third_party_unbaselined.tsv
