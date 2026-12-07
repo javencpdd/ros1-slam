@@ -80,6 +80,11 @@ class St(object):
         self.occ = None
         self.occ_z = None
         self.odom_z = None
+        self.cloud_msg = None
+        self.cloud_stamp = None
+        self.raw_msg = None
+        self.raw_stamp = None
+        self.odom_pose = None
         self.cmd_n = 0
 
     def on_clock(self, m):
@@ -87,8 +92,10 @@ class St(object):
 
     def on_odom(self, m):
         p = m.pose.pose.position
+        q = m.pose.pose.orientation
         self.odom = (p.x, p.y)
         self.odom_z = p.z
+        self.odom_pose = (p.x, p.y, p.z, q.x, q.y, q.z, q.w)
 
     def on_arrived(self, m):
         self.arrived = bool(m.data)
@@ -108,6 +115,15 @@ class St(object):
         if mask.sum() > 200:
             self.occ = np.column_stack([x[mask], y[mask]])
             self.occ_z = z[mask]
+
+    def on_cloud_diag(self, m):
+        # 只留最新一帧供注入后分层诊断；不在回调里解析，避免 10 Hz 全量点云拖慢判定线程。
+        self.cloud_msg = m
+        self.cloud_stamp = m.header.stamp.to_sec()
+
+    def on_raw_diag(self, m):
+        self.raw_msg = m
+        self.raw_stamp = m.header.stamp.to_sec()
 
     def on_cmd(self, m):
         self.cmd_n += 1
@@ -265,6 +281,8 @@ def main():
     from scan_planner.msg import Bspline
     rospy.Subscriber("/planning/bspline", Bspline, st.on_bs, queue_size=5, buff_size=2 ** 24)
     rospy.Subscriber("/grid_map/occupancy", PointCloud2, st.on_occ, queue_size=2, buff_size=2 ** 26)
+    rospy.Subscriber("/cloud_registered", PointCloud2, st.on_cloud_diag, queue_size=2, buff_size=2 ** 26)
+    rospy.Subscriber("/rslidar_points", PointCloud2, st.on_raw_diag, queue_size=2, buff_size=2 ** 26)
     rospy.Subscriber("/scan_planner/cmd_vel", rospy.AnyMsg, st.on_cmd, queue_size=5, buff_size=2 ** 20)
 
     def step(k, v):
@@ -401,6 +419,17 @@ def main():
     out["inject"] = {"model": INJECT_MODEL, "at": [round(ix, 3), round(iy, 3)], "z": INJECT_Z,
                      "pts_before": n_before}
     step("injected", "%s→(%.2f,%.2f)" % (INJECT_MODEL, ix, iy))
+    # 注入回读（#55 O-9）：set_model_state 的成功返回不等于模型已落地；缺回读会把
+    # 「箱子没挪」误判成「雷达没看见」。回读失败/偏差 >0.05m 一律先记注入面。
+    try:
+        rsp_i = get_svc(INJECT_MODEL, "world")
+        pi = rsp_i.pose.position
+        out["inject"]["landed_pose"] = [round(pi.x, 3), round(pi.y, 3), round(pi.z, 3)]
+        out["inject"]["land_dev"] = round(math.hypot(pi.x - ix, pi.y - iy), 3)
+    except Exception as e:
+        out["inject"]["landed_pose"] = None
+        out["inject"]["land_dev"] = None
+        step("inject_readback_err", repr(e)[:80])
 
     # 扰动可见性阳性对照：占据图必须在 SEE_RADIUS 内多出点
     t_i = time.time()
@@ -413,10 +442,58 @@ def main():
                 break
         rospy.sleep(0.3)
     out["inject"]["occ_pts_near"] = seen
+    # 分层诊断（不改判定）：map 看不见时，区分「LIO 输出云就没有」与「云有、图没长」。
+    cloud_near = None
+    if st.cloud_msg is not None:
+        cx, cy, cz = axes(st.cloud_msg, "x"), axes(st.cloud_msg, "y"), axes(st.cloud_msg, "z")
+        if cx is not None and cy is not None and cz is not None:
+            cm = np.isfinite(cx) & np.isfinite(cy) & np.isfinite(cz)
+            if cm.any():
+                dist = np.hypot(cx[cm] - ix, cy[cm] - iy)
+                cmn = dist <= SEE_RADIUS
+                if cz is not None:
+                    cmn &= (cz[cm] >= -0.05) & (cz[cm] <= 0.95)
+                cloud_near = int(cmn.sum())
+        out["inject"]["cloud_pts_near"] = cloud_near
+        out["inject"]["cloud_frame"] = st.cloud_msg.header.frame_id
+        out["inject"]["cloud_stamp"] = round(st.cloud_stamp, 3) if st.cloud_stamp is not None else None
+    out["inject"]["map_pts_near"] = seen
+    raw_near = None
+    if st.raw_msg is not None and st.odom_pose is not None:
+        rx, ry, rz = axes(st.raw_msg, "x"), axes(st.raw_msg, "y"), axes(st.raw_msg, "z")
+        if rx is not None and ry is not None and rz is not None:
+            rm = np.isfinite(rx) & np.isfinite(ry) & np.isfinite(rz)
+            if rm.any():
+                ox, oy, oz, qx, qy, qz, qw = st.odom_pose
+                n = qx * qx + qy * qy + qz * qz + qw * qw
+                if n > 0:
+                    s2 = 2.0 / n
+                    r = np.array([
+                        [1 - s2 * (qy * qy + qz * qz), s2 * (qx * qy - qz * qw), s2 * (qx * qz + qy * qw)],
+                        [s2 * (qx * qy + qz * qw), 1 - s2 * (qx * qx + qz * qz), s2 * (qy * qz - qx * qw)],
+                        [s2 * (qx * qz - qy * qw), s2 * (qy * qz + qx * qw), 1 - s2 * (qx * qx + qy * qy)],
+                    ])
+                    pw = np.column_stack([rx[rm], ry[rm], rz[rm]]).astype(np.float64) @ r.T + np.array([ox, oy, oz])
+                    dist = np.hypot(pw[:, 0] - ix, pw[:, 1] - iy)
+                    km = (dist <= SEE_RADIUS) & (pw[:, 2] >= -0.05) & (pw[:, 2] <= 0.95)
+                    raw_near = int(km.sum())
+        out["inject"]["raw_pts_near"] = raw_near
+        out["inject"]["raw_frame"] = st.raw_msg.header.frame_id
+        out["inject"]["raw_stamp"] = round(st.raw_stamp, 3) if st.raw_stamp is not None else None
     if seen < SEE_MIN_PTS:
         restore()
-        dump(out, "P4 重规划结论 = INVALID|扰动未被占据图看见（%.2fm 内新增占据点=%d＜%d）｜%s" %
-             (SEE_RADIUS, seen, SEE_MIN_PTS, rn()))
+        layer = "cloud_unavailable"
+        if out["inject"].get("land_dev") is None or out["inject"]["land_dev"] > 0.05:
+            layer = "injection_not_landed"
+        elif raw_near is not None and raw_near < SEE_MIN_PTS:
+            layer = "sensor_or_world_missing"
+        elif raw_near is not None and cloud_near is not None and cloud_near < SEE_MIN_PTS:
+            layer = "lio_cloud_missing"
+        elif cloud_near is not None:
+            layer = "grid_map_missing"
+        out["inject"]["layer"] = layer
+        dump(out, "P4 重规划结论 = INVALID|扰动未被占据图看见（%.2fm 内新增占据点=%d＜%d；raw_near=%s，cloud_near=%s，layer=%s）｜%s" %
+             (SEE_RADIUS, seen, SEE_MIN_PTS, raw_near, cloud_near, layer, rn()))
         return 9
     step("disturbance_seen", seen)
 

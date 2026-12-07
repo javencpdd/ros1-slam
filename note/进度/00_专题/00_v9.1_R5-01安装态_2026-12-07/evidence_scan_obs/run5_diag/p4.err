@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py", line 606, in <module>
+    sys.exit(main())
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py", line 556, in main
+    rospy.sleep(0.2)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
