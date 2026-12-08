@@ -1,0 +1,168 @@
+{
+ "bag": "/tmp/lio_simreal/lite3_turn_20261208.bag",
+ "sha256": "9706535e74ef4edaa131d271c3aef86d65bd2115002f7c3d9095db65feeb1bd8",
+ "duration_s": 118.609,
+ "topics": {
+  "/Odometry": [
+   "nav_msgs/Odometry",
+   1100,
+   1,
+   9.554876187438778
+  ],
+  "/livox/imu": [
+   "sensor_msgs/Imu",
+   23707,
+   1,
+   211.70522915404806
+  ],
+  "/rslidar_points": [
+   "sensor_msgs/PointCloud2",
+   1184,
+   1,
+   10.01586566244633
+  ],
+  "/tf": [
+   "tf2_msgs/TFMessage",
+   4186,
+   2,
+   37.6201128342198
+  ],
+  "/tf_static": [
+   "tf2_msgs/TFMessage",
+   3,
+   3,
+   17.826217600945224
+  ]
+ },
+ "counts": {
+  "imu": 23707,
+  "odom": 1100,
+  "cloud": 1184
+ },
+ "imu_frames": [
+  "livox_frame"
+ ],
+ "cloud_field_signatures": [
+  [
+   [
+    "x",
+    0,
+    7,
+    1
+   ],
+   [
+    "y",
+    4,
+    7,
+    1
+   ],
+   [
+    "z",
+    8,
+    7,
+    1
+   ],
+   [
+    "intensity",
+    12,
+    7,
+    1
+   ],
+   [
+    "tag",
+    16,
+    2,
+    1
+   ],
+   [
+    "line",
+    17,
+    2,
+    1
+   ],
+   [
+    "timestamp",
+    18,
+    8,
+    1
+   ]
+  ]
+ ],
+ "odom_frames": [
+  [
+   "camera_init",
+   "body"
+  ],
+  [
+   "camera_init",
+   "body"
+  ]
+ ],
+ "turn": {
+  "threshold_rps": 0.3,
+  "peak_t": 1796706868.25,
+  "peak_rate_rps": -1.144,
+  "window_s": [
+   1796706859.149,
+   1796706878.848
+  ]
+ },
+ "imu_stats_all": {
+  "n": 23707,
+  "acc_norm_mean": 1.0279,
+  "acc_norm_std": 0.3085,
+  "acc_norm_min": 0.0533,
+  "acc_norm_max": 3.6698,
+  "gyro_norm_mean": 0.274,
+  "gyro_norm_max": 1.409,
+  "gyro_z_mean": 0.0117,
+  "acc_mean": [
+   -0.1928,
+   0.0042,
+   0.9729
+  ],
+  "gyro_mean": [
+   -0.0045,
+   0.0014,
+   0.0117
+  ]
+ },
+ "imu_stats_turn": {
+  "n": 3940,
+  "acc_norm_mean": 1.0308,
+  "acc_norm_std": 0.3308,
+  "acc_norm_min": 0.1782,
+  "acc_norm_max": 2.88,
+  "gyro_norm_mean": 0.3429,
+  "gyro_norm_max": 1.36,
+  "gyro_z_mean": -0.2064,
+  "acc_mean": [
+   -0.1835,
+   -0.004,
+   0.976
+  ],
+  "gyro_mean": [
+   0.0378,
+   0.0005,
+   -0.2064
+  ]
+ },
+ "odom_turn": {
+  "yaw_rate_peak": -1.1438,
+  "n": 196,
+  "rpy_range_deg": [
+   [
+    -3.33,
+    1.65
+   ],
+   [
+    -0.99,
+    9.14
+   ],
+   [
+    -176.49,
+    177.41
+   ]
+  ]
+ }
+}

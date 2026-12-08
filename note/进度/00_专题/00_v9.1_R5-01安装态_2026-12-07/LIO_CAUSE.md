@@ -158,3 +158,26 @@
 - 判读：转向时加速度计零偏与重力的**协方差**先爆炸；仍不能区分输入加速度在转向时不成立
   与 LIO 模型/可观测性退化。调参另裁；本卡不调参，Stage A 仍 FAIL，出口未变。
   证据：`evidence_lio_internal/READING.md`。
+
+## 12. T-47：仿真-真机输入契约差分（纯离线，只列候选）
+
+- 卡：`T-20261208-47`；数据：仿真 `evidence_lio_turn/run1_default、run2_slow`（2d8b2700，帧 `rslidar`）
+  ＋真机 bag（仓外，sha256 `9706535e…feeb1bd8`，118.6 s）。零重跑、零配置改动。
+- 脚本：`scripts/verify/lio_real_bag_extract.py`（容器内 rosbag 只读抽取）、
+  `scripts/verify/lio_simreal_diff.py`（D1–D5＋静态读数＋`--selftest`）；读数 `evidence_lio_simreal/readings.json`（R1–R20）。
+- 关键读数：
+  - D1 加速度：仿真 ≈9.83 m/s²（重构，σ 0.28）vs 真机 **1.0279 g**（σ 0.31；转向 0.33 g）⇒ 单位差 9.55×、噪声差 ~10×。
+  - D2 点云：仿真 6.3k 点/帧、`time` 字段在但**两跑 nonzero=0**；真机 20k 点/帧、**无 `time`**、
+    `timestamp` float64 绝对纳秒（跨度 100.03 ms）。deskew 排除：T-33 有 deskew 仍 0.118–0.152 FAIL，
+    T-20/B0 无 deskew 亦发散，真机无 deskew 平滑（0.036/0.068 m 逐帧）。
+  - D3 陀螺-重力一致性：**两侧均不作判据**——仿真纯 yaw/零倾角（退化），真机受平移加速度污染（odom 去平移未改善）。
+  - D4 陀螺：仿真 turn 内 z 均值 0.5633 vs GT 0.5821（**−3.2%**）、run2 0.2656 vs 0.2823（**−5.9%**）；
+    时滞因真值近恒速+噪声主导 **不可辨识（INVALID）**，不硬报 ms。
+  - D5 形态：仿真原地纯 yaw（ω 0.60/0.30、vx=0、pitch/roll≈0）；真机移动转（0.45 m/s、路径 7.9 m、
+    峰值 1.14 rad/s、pitch 9.1°/roll 3.3°）。
+  - 静态：`sim_adapter --no-imu`（`m2_gazebo.launch:46`，活动 IMU=Gazebo 插件）⇒ 交接中
+    “sim_adapter 中值+LPF 时滞”假设**不适用**；仿真外参置零且 `est_en=false`，生产为工厂外参 + `est_en=true`。
+- 候选排序（只按读数，不写因果）：①陀螺尺度偏低；②加速度单位/噪声；③转向形态（移动转带倾角 vs 原地零倾角）；
+  ④外参/估计开关（算法线，步③授权）；⑤点云密度/时间字段（deskew 已排除）。
+- 边界：真机无外部真值，不量化漂移；本卡不重跑、不改参、不判因果。
+  证据：`evidence_lio_simreal/README.md`、`readings.json`、`real_meta.json`、`bag_info.txt`。
