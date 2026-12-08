@@ -1,0 +1,119 @@
+[33m[ WARN] [1796703302.187267039, 17.517000000]: [bt] cancel requested seq=1 scope=current[0m
+[33m[ WARN] [1796703302.187446648, 17.517000000]: [bt] ack seq=1 has no matching cancel frame on the wire; recorded, not acted on[0m
+[33m[ WARN] [1796703312.182108738, 22.028000000]: Shutdown request received.[0m
+[33m[ WARN] [1796703312.182243563, 22.028000000]: Reason given for shutdown: [user request][0m
+[0m[ INFO] [1796703289.005006959]: [bt] pose-based arrival mode (no planner_result_topic)[0m
+[0m[ INFO] [1796703289.008057299]: [bt] external arrival signal mode: /v8/bt/arrived[0m
+[0m[ INFO] [1796703289.029007838]: [bt] localization gate: /v8/local/localization_ok[0m
+[0m[ INFO] [1796703289.029043140]: [bt] cancel in /v8/bt/cancel, out /v8/local/cancel, ack in /v8/local/cancel_ack, policy in /v8/bt/goal_policy, mission in /v8/bt/goal_mission[0m
+[0m[ INFO] [1796703289.037006278]: [bt] tree loaded: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/nav_bt/trees/navigate_with_planner.xml[0m
+[0m[ INFO] [1796703289.037064021]: [bt] planner input /scan_planner/goal, status /global_path/status[0m
+[0m[ INFO] [1796703289.037095435]: [bt] Groot2 ZMQ publisher ports 5555/5556[0m
+[0m[ INFO] [1796703299.587397937, 16.342000000]: [bt] goal queued (depth=1, max=16)[0m
+[0m[ INFO] [1796703299.637283123, 16.366000000]: [bt] goal 1 dequeued (0 waiting)[0m
+[0m[ INFO] [1796703299.638066584, 16.367000000]: [bt] global path requested for goal 1 (seq stamped)[0m
+[0m[ INFO] [1796703299.787324765, 16.430000000]: [bt] global path ready (120 points)[0m
+[0m[ INFO] [1796703299.787633912, 16.431000000]: [bt] follow path -> dispatch goal -0.474, 3.598, 0[0m
+[0m[ INFO] [1796703299.787692441, 16.431000000]: [bt] arrival budget 175.4 s (path 3.51 m, floor 0.020 m/s, tree 60.0 s)[0m
+shutdown request: user request
+[INFO] [1796703289.611629, 11.775000]: [goal-gate] /v8/bt/goal_request -> /v8/3d/global/goal (lease=/v8/bt/lease, timeout=1.0s, acl=True, allowed=/bt_console)
+[INFO] [1796703299.789289, 16.431000]: [goal-gate] forwarded 3D goal (-0.47, 3.60, 0.00)
+shutdown request: user request
+[INFO] [1796703289.626862, 11.783000]: scan_bt_bridge up: bspline=/planning/bspline path=/global_path status=/global_path/status arrived=/lite3/scan/arrived->/v8/bt/arrived pose=/LIO/odom_vehicle->/v8/local/pose cancel=/v8/bt/cancel->/v8/local/cancel_ack
+[INFO] [1796703289.640443, 11.789000]: SCAN arrival=False
+[INFO] [1796703299.640000, 16.367000]: SCAN goal observed: path status reset to E_PLAN_RUNNING
+[INFO] [1796703299.642077, 16.369000]: SCAN arrival=False
+[INFO] [1796703299.718973, 16.395000]: bspline -> /global_path: 120 points
+[INFO] [1796703302.175441, 17.511000]: SCAN cancel observed: seq=1, hover goal published
+[INFO] [1796703302.177259, 17.511000]: SCAN goal observed: path status reset to E_PLAN_RUNNING
+[INFO] [1796703302.177727, 17.511000]: SCAN arrival=False
+[INFO] [1796703303.294695, 18.023000]: SCAN arrival=True
+shutdown request: user request
+... logging to /opt/ros1-slam/logs/cf85af02-f2bd-11f1-81be-6e177605df29/roslaunch-4999c7bb25e2-249228.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/lite3_bringup/launch/scan_bt_nav.launch
+[1mstarted roslaunch server http://127.0.0.1:34249/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /bt_console/arrival_speed_floor_mps: 0.02
+ * /bt_console/arrival_topic: /v8/bt/arrived
+ * /bt_console/cancel_ack_timeout: 2.0
+ * /bt_console/cancel_ack_topic: /v8/local/cancel_ack
+ * /bt_console/cancel_input_topic: /v8/bt/cancel
+ * /bt_console/cancel_topic: /v8/local/cancel
+ * /bt_console/execution_request_topic: 
+ * /bt_console/execution_status_topic: 
+ * /bt_console/goal_topic: /v8/bt/goal
+ * /bt_console/lease_topic: /v8/bt/lease
+ * /bt_console/localization_topic: /v8/local/localiz...
+ * /bt_console/mission_topic: /v8/bt/goal_mission
+ * /bt_console/out_goal_topic: /v8/bt/goal_request
+ * /bt_console/path_status_topic: /global_path/status
+ * /bt_console/path_topic: /global_path
+ * /bt_console/planner_goal_topic: /scan_planner/goal
+ * /bt_console/planner_result_topic: 
+ * /bt_console/policy_topic: /v8/bt/goal_policy
+ * /bt_console/pose_topic: /v8/local/pose
+ * /bt_console/queue_max: 16
+ * /bt_console/recovery_mode: skip
+ * /bt_console/retry_delay_s: 0.0
+ * /bt_console/retry_max: 1
+ * /bt_console/stop_topic: /lite3/teleop/app...
+ * /bt_console/tree_file: /opt/ros1-slam/wo...
+ * /bt_console/zmq_pub_port: 5555
+ * /bt_console/zmq_sub_port: 5556
+ * /bt_stage_marker/height: 1.6
+ * /bt_stage_marker/marker_topic: /v8/bt/stage_markers
+ * /bt_stage_marker/pose_topic: /v8/local/pose
+ * /bt_stage_marker/status_topic: /v8/bt/status
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /scan_bt_bridge/arrived_topic: /lite3/scan/arrived
+ * /scan_bt_bridge/bspline_topic: /planning/bspline
+ * /scan_bt_bridge/bt_arrived_topic: /v8/bt/arrived
+ * /scan_bt_bridge/frame: camera_init
+ * /scan_bt_bridge/goal_topic: /scan_planner/goal
+ * /scan_bt_bridge/path_status_topic: /global_path/status
+ * /scan_bt_bridge/path_topic: /global_path
+ * /scan_bt_bridge/pose_in_topic: /LIO/odom_vehicle
+ * /scan_bt_bridge/pose_out_topic: /v8/local/pose
+ * /scan_bt_bridge/publish_reference_path: False
+ * /scan_bt_bridge/samples: 120
+ * /v8_goal_gate/allowed_callers: /bt_console
+ * /v8_goal_gate/lease_timeout: 1.0
+ * /v8_goal_gate/lease_topic: /v8/bt/lease
+ * /v8_goal_gate/output_topic: /v8/3d/global/goal
+ * /v8_goal_gate/request_topic: /v8/bt/goal_request
+ * /v8_goal_gate/require_acl: True
+ * /v8_goal_gate/require_lease: True
+
+NODES
+  /
+    bt_console (nav_bt/bt_console)
+    bt_stage_marker (nav_bt/bt_stage_marker.py)
+    scan_bt_bridge (lite3_scan/scan_bt_bridge.py)
+    v8_goal_gate (nav_bt/goal_gate.py)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/lite3_bringup/launch/scan_bt_nav.launch http://127.0.0.1:11313
+[1mprocess[scan_bt_bridge-1]: started with pid [249390][0m
+[1mprocess[bt_console-2]: started with pid [249391][0m
+[1mprocess[v8_goal_gate-3]: started with pid [249392][0m
+[1mprocess[bt_stage_marker-4]: started with pid [249394][0m
+[1m[bt_console-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/cf85af02-f2bd-11f1-81be-6e177605df29/bt_console-2*.log[0m
+[1m[bt_stage_marker-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/cf85af02-f2bd-11f1-81be-6e177605df29/bt_stage_marker-4*.log[0m
+[1m[scan_bt_bridge-1] process has finished cleanly
+log file: /opt/ros1-slam/logs/cf85af02-f2bd-11f1-81be-6e177605df29/scan_bt_bridge-1*.log[0m
+[1m[v8_goal_gate-3] process has finished cleanly
+log file: /opt/ros1-slam/logs/cf85af02-f2bd-11f1-81be-6e177605df29/v8_goal_gate-3*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

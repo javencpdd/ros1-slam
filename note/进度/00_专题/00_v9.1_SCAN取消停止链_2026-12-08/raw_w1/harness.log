@@ -1,0 +1,17 @@
+[04:14:06] == [0] 环境预检 ==
+起前 11313 监听=0（须 0，否则先停旧栈）
+[04:14:06] == [1] roscore 11313 ==
+[04:14:08] == [2] m2_gazebo ==
+[04:14:29] == [3] m2_mapping（faster_lio）==
+[04:14:35] == [4] 60_safety（mux）==
+[04:14:38] == [5] 70_scan ==
+[04:14:47] == [6] scan_bt_nav（BT + 契约桥）==
+节点: 7/7
+[04:14:55] == [7] BT 发目标并判到达 ==
+probe = /opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/scan_cancel_probe.py
+{"verdict": "FAIL", "cancel_to_zero_s": 3.607, "still_disp_m": 0.0746, "cancel_ack": "1:cancelled", "ack_note": "SCAN 链未有取消 ACK 消费者；缺失按行为缺口登记", "bt_outcome": "cancelled", "goal": [-0.474, 3.598]}
+FSM 迁移行=96 ⇒ /opt/ros1-slam/note/进度/00_专题/00_v9.1_SCAN取消停止链_2026-12-08/raw_w1/fsm_transitions.log（诊断，不入判定）
+SCAN-BT 结论 = FAIL|BT/SCAN 集成未达成（见 probe.json）
+[04:15:11] -- teardown --
+残留进程: (空=净)
+11313 监听: 0

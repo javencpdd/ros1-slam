@@ -23,6 +23,8 @@ from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
 from std_msgs.msg import String
 
+from scan_cancel_trace import attach as trace_attach, from_env as trace_from_env
+
 GOAL = (-0.474, 3.598)
 MOVE_MIN = 0.25
 STOP_DEADLINE = 5.0
@@ -33,6 +35,9 @@ V_EPS = 1e-3
 
 def main():
     rospy.init_node('scan_cancel_probe', anonymous=True)
+    trace = trace_from_env(os.environ)
+    if trace is not None:
+        trace_attach(trace)
     s = {'bt': None, 'odom': None, 'gt': None, 'v': None, 'ack': None}
 
     def bt_cb(m):
@@ -40,20 +45,33 @@ def main():
             s['bt'] = json.loads(m.data)
         except ValueError:
             pass
+        if trace is not None:
+            trace.record('/v8/bt/status', rospy.Time.now().to_sec(), data=m.data)
 
     def odom_cb(m):
         p = m.pose.pose.position
         s['odom'] = (p.x, p.y)
+        if trace is not None:
+            trace.record('/LIO/odom_vehicle', rospy.Time.now().to_sec(),
+                         stamp=m.header.stamp.to_sec(), x=p.x, y=p.y)
 
     def gt_cb(m):
         p = m.pose.pose.position
         s['gt'] = (p.x, p.y)
+        if trace is not None:
+            trace.record('/sim/odom_gt', rospy.Time.now().to_sec(),
+                         stamp=m.header.stamp.to_sec(), x=p.x, y=p.y)
 
     def cmd_cb(m):
         s['v'] = float(m.linear.x)
+        if trace is not None:
+            trace.record('/cmd_vel', rospy.Time.now().to_sec(),
+                         vx=float(m.linear.x), wz=float(m.angular.z))
 
     def ack_cb(m):
         s['ack'] = m.data
+        if trace is not None:
+            trace.record('/v8/local/cancel_ack', rospy.Time.now().to_sec(), data=m.data)
 
     rospy.Subscriber('/v8/bt/status', String, bt_cb, queue_size=5)
     rospy.Subscriber('/LIO/odom_vehicle', Odometry, odom_cb, queue_size=5)
@@ -67,6 +85,9 @@ def main():
     while time.monotonic() < deadline and s['odom'] is None:
         time.sleep(0.2)
     if s['odom'] is None:
+        if trace is not None:
+            trace.record('verdict', rospy.Time.now().to_sec(), data='INVALID:no_odom')
+            trace.close()
         print(json.dumps({'verdict': 'INVALID', 'reason': 'no odom'}))
         return 9
     origin = s['odom']
@@ -77,6 +98,8 @@ def main():
     goal.pose.position.x, goal.pose.position.y = GOAL
     goal.pose.orientation.w = 1.0
     goal_pub.publish(goal)
+    if trace is not None:
+        trace.record('/v8/bt/goal', rospy.Time.now().to_sec(), x=GOAL[0], y=GOAL[1])
 
     t_goal = time.monotonic()
     moved = False
@@ -87,11 +110,16 @@ def main():
             break
         time.sleep(0.2)
     if not moved:
+        if trace is not None:
+            trace.record('verdict', rospy.Time.now().to_sec(), data='INVALID:never_moved')
+            trace.close()
         print(json.dumps({'verdict': 'INVALID', 'reason': 'SCAN never moved before cancel'}))
         return 9
 
     t_cancel = time.monotonic()
     cancel_pub.publish(String(data='1:current:operator'))
+    if trace is not None:
+        trace.record('/v8/bt/cancel', rospy.Time.now().to_sec(), data='1:current:operator')
     stop_at = None
     while time.monotonic() - t_cancel < STOP_DEADLINE + 2.0 and not rospy.is_shutdown():
         if s['v'] is not None and abs(s['v']) <= V_EPS:
@@ -100,6 +128,9 @@ def main():
         time.sleep(0.1)
 
     if stop_at is None:
+        if trace is not None:
+            trace.record('verdict', rospy.Time.now().to_sec(), data='FAIL:cmd_never_zero')
+            trace.close()
         print(json.dumps({'verdict': 'FAIL', 'reason': 'cmd never zero after cancel',
                           'cancel_ack': s['ack']}, ensure_ascii=False))
         return 1
@@ -115,6 +146,11 @@ def main():
         time.sleep(0.1)
 
     ok = (stop_at - t_cancel <= STOP_DEADLINE) and max_disp <= STILL_TOL
+    if trace is not None:
+        trace.record('verdict', rospy.Time.now().to_sec(),
+                     data='PASS' if ok else 'FAIL',
+                     vx=round(stop_at - t_cancel, 3), x=round(max_disp, 4))
+        trace.close()
     print(json.dumps({
         'verdict': 'PASS' if ok else 'FAIL',
         'cancel_to_zero_s': round(stop_at - t_cancel, 3),

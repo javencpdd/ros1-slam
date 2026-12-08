@@ -1,0 +1,976 @@
+[33m[ WARN] [1796703358.358899626]: [closed_loop_controller] ready.[0m
+hit: 1.7346
+miss: -0.847298
+min log: -1.99243
+max: 3.89182
+thresh log: 1.38629
+[0m[ INFO] [1796703361.267317672, 9.135000000]: [SCANReplanFSM] Set RViz goal height from initial body_pose z: 0.098[0m
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+Triggered!
+[FSM]: from INIT to WAIT_TARGET
+[FSM]: from WAIT_TARGET to GEN_NEW_TRAJ
+
+[rebo replan]: -------------------------------------0
+start: -0.0311  0.0015  0.0974, 0 0 0
+goal:-0.461   3.49 0.0982, 0 0 0
+[32miter(+1)=35,time(ms)=0.000,total_t(ms)=0.000,cost=0.040
+[0mfirst_optimize_step_success=1
+total time:[42m0.001[0m,optimize:0,refine:0.001
+final_plan_success=1
+[FSM]: from GEN_NEW_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796703378.794960341, 17.096000000]: [closed_loop_controller] received bspline traj_id=1 duration=9.200[0m
+[FSM]: state: EXEC_TRAJ
+[FSM]: state: EXEC_TRAJ
+Triggered!
+[TRIG]: from EXEC_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------1
+start: 0.0281 -0.231  0.159, -9.68e-07  7.86e-06  1.79e-09
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------2
+start: 0.0281 -0.231  0.159, -9.68e-07  7.86e-06  1.79e-09
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------3
+start: 0.0443 -0.252  0.168, -9.68e-07  7.86e-06  1.79e-09
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------4
+start: 0.0443 -0.252  0.168, -9.68e-07  7.86e-06  1.79e-09
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------5
+start: 0.0443 -0.252  0.168, -2.07e-06  5.05e-05  3.79e-09
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------6
+start: 0.0443 -0.252  0.168, -2.07e-06  5.05e-05  3.79e-09
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------7
+start: 0.0443 -0.252  0.168, -8.19e-06  0.000286  1.48e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------8
+start: 0.0443 -0.252  0.168, -8.19e-06  0.000286  1.48e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------9
+start: 0.0443 -0.252  0.168, -1.24e-05   0.00045  2.25e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------10
+start: 0.0443 -0.252  0.168, -1.24e-05   0.00045  2.25e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------11
+start: 0.0443 -0.252  0.168, -2.17e-05  0.000808  3.93e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------12
+start: 0.0443 -0.252  0.168, -2.17e-05  0.000808  3.93e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------13
+start: 0.0443 -0.252  0.168, -3.37e-05   0.00127   6.1e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------14
+start: 0.0443 -0.252  0.168, -3.37e-05   0.00127   6.1e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------15
+start: 0.0443 -0.252  0.168, -4.85e-05   0.00184  8.76e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------16
+start: 0.0443 -0.252  0.168, -4.85e-05   0.00184  8.76e-08
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------17
+start: 0.0443 -0.252  0.168, -6.6e-05  0.00251 1.19e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------18
+start: 0.0443 -0.252  0.168, -6.6e-05  0.00251 1.19e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------19
+start: 0.0443 -0.252  0.168, -8.62e-05   0.00329  1.56e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------20
+start: 0.0443 -0.252  0.168, -8.62e-05   0.00329  1.56e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------21
+start: 0.0443 -0.252  0.168, -0.000109   0.00417  1.97e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------22
+start: 0.0443 -0.252  0.168, -0.000109   0.00417  1.97e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------23
+start: 0.0443 -0.252  0.168, -0.000135   0.00516  2.43e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------24
+start: 0.0443 -0.252  0.168, -0.000135   0.00516  2.43e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------25
+start: 0.0443 -0.252  0.168, -0.000163   0.00626  2.95e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------26
+start: 0.0443 -0.252  0.168, -0.000163   0.00626  2.95e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------27
+start: 0.0711 -0.266  0.171, -0.000221   0.00849     4e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------28
+start: 0.0711 -0.266  0.171, -0.000221   0.00849     4e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------29
+start: 0.0711 -0.266  0.171, -0.000228   0.00876  4.12e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------30
+start: 0.0711 -0.266  0.171, -0.000228   0.00876  4.12e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------31
+start: 0.0711 -0.266  0.171, -0.000265    0.0102  4.78e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------32
+start: 0.0711 -0.266  0.171, -0.000265    0.0102  4.78e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------33
+start: 0.0711 -0.266  0.171, -0.000304    0.0117  5.49e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------34
+start: 0.0711 -0.266  0.171, -0.000304    0.0117  5.49e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------35
+start: 0.0711 -0.266  0.171, -0.000346    0.0133  6.25e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------36
+start: 0.0711 -0.266  0.171, -0.000346    0.0133  6.25e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------37
+start: 0.0711 -0.266  0.171, -0.000391     0.015  7.06e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------38
+start: 0.0711 -0.266  0.171, -0.000391     0.015  7.06e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------39
+start: 0.0711 -0.266  0.171, -0.000438    0.0169  7.92e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------40
+start: 0.0711 -0.266  0.171, -0.000438    0.0169  7.92e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------41
+start: 0.0711 -0.266  0.171, -0.000488    0.0188  8.83e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------42
+start: 0.0711 -0.266  0.171, -0.000488    0.0188  8.83e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------43
+start: 0.0986 -0.257  0.177, -0.000541    0.0208  9.78e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------44
+start: 0.0986 -0.257  0.177, -0.000541    0.0208  9.78e-07
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------45
+start: 0.0986 -0.257  0.177, -0.000597     0.023  1.08e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------46
+start: 0.0986 -0.257  0.177, -0.000597     0.023  1.08e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------47
+start: 0.0986 -0.257  0.177, -0.000698    0.0269  1.26e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------48
+start: 0.0986 -0.257  0.177, -0.000698    0.0269  1.26e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------49
+start: 0.0986 -0.257  0.177, -0.000717    0.0276  1.29e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------50
+start: 0.0986 -0.257  0.177, -0.000717    0.0276  1.29e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------51
+start: 0.0986 -0.257  0.177, -0.000781    0.0301  1.41e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------52
+start: 0.0986 -0.257  0.177, -0.000781    0.0301  1.41e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------53
+start: 0.0986 -0.257  0.177, -0.000847    0.0326  1.53e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------54
+start: 0.0986 -0.257  0.177, -0.000847    0.0326  1.53e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------55
+start: 0.0986 -0.257  0.177, -0.000916    0.0353  1.66e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------56
+start: 0.0986 -0.257  0.177, -0.000916    0.0353  1.66e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------57
+start: 0.0986 -0.257  0.177, -0.000989    0.0381  1.79e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------58
+start: 0.0986 -0.257  0.177, -0.000989    0.0381  1.79e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------59
+start: 0.0986 -0.257  0.177, -0.00106   0.0409 1.92e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------60
+start: 0.0986 -0.257  0.177, -0.00106   0.0409 1.92e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------61
+start: 0.0986 -0.257  0.177, -0.00114   0.0439 2.06e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------62
+start: 0.0986 -0.257  0.177, -0.00114   0.0439 2.06e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------63
+start: 0.0986 -0.257  0.177, -0.00122    0.047 2.21e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------64
+start: 0.0986 -0.257  0.177, -0.00122    0.047 2.21e-06
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------65
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------66
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------67
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------68
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------69
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------70
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------71
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------72
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------73
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------74
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------75
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------76
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------77
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------78
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------79
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------80
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------81
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------82
+start:   0.12 -0.222  0.196, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------83
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------84
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------85
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------86
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------87
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------88
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------89
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------90
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------91
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------92
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------93
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------94
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------95
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------96
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------97
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------98
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------99
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------100
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------101
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------102
+start:  0.136 -0.195  0.212, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------103
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------104
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------105
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------106
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------107
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------108
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------109
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------110
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------111
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------112
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------113
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------114
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------115
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------116
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------117
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------118
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------119
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+
+[rebo replan]: -------------------------------------120
+start:  0.157 -0.171  0.213, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+Close to goal
+final_plan_success=0
+[FSM]: from REPLAN_TRAJ to REPLAN_TRAJ
+
+[rebo replan]: -------------------------------------121
+start:   0.18 -0.144  0.229, 0 0 0
+goal:0.0281 -0.231 0.0982, 0 0 0
+[32miter(+1)=21,time(ms)=0.000,total_t(ms)=0.000,cost=1.897
+[0mfirst_optimize_step_success=1
+Need to reallocate time.
+total time:[42m0.001[0m,optimize:0,refine:0.001
+final_plan_success=1
+[FSM]: from REPLAN_TRAJ to EXEC_TRAJ
+[33m[ WARN] [1796703382.608595470, 18.824000000]: [closed_loop_controller] received bspline traj_id=2 duration=1.009[0m
+[FSM]: state: EXEC_TRAJ
+[FSM]: state: EXEC_TRAJ
+[33m[ WARN] [1796703387.714195614, 21.151000000]: Shutdown request received.[0m
+[33m[ WARN] [1796703387.714342191, 21.151000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796703387.722408227, 21.155000000]: Shutdown request received.[0m
+[33m[ WARN] [1796703387.722470242, 21.155000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796703387.723543112, 21.155000000]: Shutdown request received.[0m
+[33m[ WARN] [1796703387.723726724, 21.155000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796703387.725010371, 21.155000000]: Shutdown request received.[0m
+[33m[ WARN] [1796703387.725140192, 21.155000000]: Reason given for shutdown: [user request][0m
+terminate called after throwing an instance of 'boost::wrapexcept<boost::lock_error>'
+  what():  boost: mutex lock failed in pthread_mutex_lock: Invalid argument
+[0m[ INFO] [1796703358.791494710, 8.027000000]: advertised as /LIO/odom_imu
+[0m
+[0m[ INFO] [1796703358.790656663, 8.027000000]: advertised as /LIO/odom_vehicle
+[0m
+[0m[ INFO] [1796703358.795069843, 8.029000000]: advertised as /LIO/clouds_lidar
+[0m
+[33m[ WARN] [1796703388.292535088, 21.155000000]: Shutdown request received.[0m
+[33m[ WARN] [1796703388.292656796, 21.155000000]: Reason given for shutdown: [user request][0m
+[INFO] [1796703358.933302, 8.088000]: SCAN arrival monitor up: pose=/LIO/odom_vehicle goal=/scan_planner/goal tol=0.20 settle=1.0
+[INFO] [1796703378.738705, 17.067000]: goal received at (-0.474, 3.598) -> arrived reset, tol=0.20m settle=1.0s
+[INFO] [1796703381.248698, 18.201000]: goal received at (0.028, -0.231) -> arrived reset, tol=0.20m settle=1.0s
+[INFO] [1796703382.380217, 18.718000]: arrived: dist=0.142m held <= 0.20m for 1.10s
+shutdown request: user request
+[33m[ WARN] [1796703388.512224173, 21.155000000]: Shutdown request received.[0m
+[33m[ WARN] [1796703388.512342149, 21.155000000]: Reason given for shutdown: [user request][0m
+des manager
+[31m[closed_loop_controller-6] process has died [pid 253432, exit code -6, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/lib/scan_planner/closed_loop_controller cmd_vel:=/scan_planner/cmd_vel __name:=closed_loop_controller __log:=/opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/closed_loop_controller-6.log].
+log file: /opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/closed_loop_controller-6*.log[0m
+... logging to /opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/roslaunch-4999c7bb25e2-253155.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/lite3_scan/launch/70_scan.launch
+[1mstarted roslaunch server http://127.0.0.1:34163/[0m
+
+SUMMARY
+========
+
+CLEAR PARAMETERS
+ * /scan_planner_node/
+
+PARAMETERS
+ * /body_pose_topic: /LIO/odom_vehicle
+ * /closed_loop_controller/finish_dist: 0.15
+ * /closed_loop_controller/heading_error_threshold: 0.8
+ * /closed_loop_controller/kp_pos: 1.2
+ * /closed_loop_controller/kp_yaw: 1.5
+ * /closed_loop_controller/max_vx: 0.3
+ * /closed_loop_controller/max_vy: 0.2
+ * /closed_loop_controller/max_vyaw: 1.0
+ * /closed_loop_controller/time_forward: 0.4
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /scan_arrival_monitor/goal_topic: /scan_planner/goal
+ * /scan_arrival_monitor/pose_topic: /LIO/odom_vehicle
+ * /scan_arrival_monitor/settle_s: 1.0
+ * /scan_arrival_monitor/tol_arrive: 0.2
+ * /scan_planner_node/fsm/emergency_time_: 1.0
+ * /scan_planner_node/fsm/fail_safe: True
+ * /scan_planner_node/fsm/is_real_world: True
+ * /scan_planner_node/fsm/max_replan_fail_count: 1000
+ * /scan_planner_node/fsm/navi_mode: 1
+ * /scan_planner_node/fsm/planning_horizon: 3.5
+ * /scan_planner_node/fsm/thresh_no_replan: 0.1
+ * /scan_planner_node/fsm/thresh_replan: 1.0
+ * /scan_planner_node/grid_map/body_height: 0.3
+ * /scan_planner_node/grid_map/cloud_is_world: False
+ * /scan_planner_node/grid_map/cx: 317.19183349609375
+ * /scan_planner_node/grid_map/cy: 256.4806823730469
+ * /scan_planner_node/grid_map/depth_filter_margin: 1
+ * /scan_planner_node/grid_map/depth_filter_maxdist: 3.0
+ * /scan_planner_node/grid_map/depth_filter_mindist: 0.3
+ * /scan_planner_node/grid_map/double_cylinder_offset: 0.12
+ * /scan_planner_node/grid_map/double_cylinder_radius: 0.18
+ * /scan_planner_node/grid_map/fx: 609.5884399414062
+ * /scan_planner_node/grid_map/fy: 609.22021484375
+ * /scan_planner_node/grid_map/k_depth_scaling_factor: 1000.0
+ * /scan_planner_node/grid_map/map_sliding_thresh: 0.2
+ * /scan_planner_node/grid_map/max_ray_length: 5.0
+ * /scan_planner_node/grid_map/need_extrinsic: False
+ * /scan_planner_node/grid_map/obstacles_inflation_z_down: 0.1
+ * /scan_planner_node/grid_map/obstacles_inflation_z_up: 0.1
+ * /scan_planner_node/grid_map/p_hit: 0.85
+ * /scan_planner_node/grid_map/p_max: 0.98
+ * /scan_planner_node/grid_map/p_min: 0.12
+ * /scan_planner_node/grid_map/p_miss: 0.3
+ * /scan_planner_node/grid_map/p_occ: 0.8
+ * /scan_planner_node/grid_map/resolution: 0.05
+ * /scan_planner_node/grid_map/sensor_type: lidar
+ * /scan_planner_node/grid_map/skip_pixel: 2
+ * /scan_planner_node/grid_map/sliding_map_size_x: 10.0
+ * /scan_planner_node/grid_map/sliding_map_size_y: 10.0
+ * /scan_planner_node/grid_map/sliding_map_size_z: 5.0
+ * /scan_planner_node/grid_map/vis_height: 0.3
+ * /scan_planner_node/manager/control_points_distance: 0.2
+ * /scan_planner_node/manager/feasibility_tolerance: 0.5
+ * /scan_planner_node/manager/max_acc: 0.5
+ * /scan_planner_node/manager/max_jerk: 4.0
+ * /scan_planner_node/manager/max_vel: 0.4
+ * /scan_planner_node/manager/planning_horizon: 3.5
+ * /scan_planner_node/optimization/acc_tolerance: 1.0
+ * /scan_planner_node/optimization/dist0: 0.2
+ * /scan_planner_node/optimization/lambda_collision: 1.0
+ * /scan_planner_node/optimization/lambda_feasibility: 0.1
+ * /scan_planner_node/optimization/lambda_fitness: 1.0
+ * /scan_planner_node/optimization/lambda_smooth: 1.0
+ * /scan_planner_node/optimization/max_acc: 0.5
+ * /scan_planner_node/optimization/max_vel: 0.4
+ * /scan_planner_node/optimization/vel_tolerance: 1.0
+
+NODES
+  /
+    closed_loop_controller (scan_planner/closed_loop_controller)
+    lio_cloud_relay (topic_tools/relay)
+    lio_odom_imu_relay (topic_tools/relay)
+    lio_odom_vehicle_relay (topic_tools/relay)
+    scan_arrival_monitor (lite3_scan/scan_arrival_monitor.py)
+    scan_planner_node (scan_planner/scan_planner_node)
+    world_to_camera_init (tf2_ros/static_transform_publisher)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/lite3_scan/launch/70_scan.launch http://127.0.0.1:11313
+[1mprocess[lio_odom_vehicle_relay-1]: started with pid [253409][0m
+[1mprocess[lio_odom_imu_relay-2]: started with pid [253410][0m
+[1mprocess[lio_cloud_relay-3]: started with pid [253411][0m
+[1mprocess[world_to_camera_init-4]: started with pid [253420][0m
+[1mprocess[scan_planner_node-5]: started with pid [253427][0m
+[1mprocess[closed_loop_controller-6]: started with pid [253432][0m
+[1mprocess[scan_arrival_monitor-7]: started with pid [253435][0m
+[1m[lio_odom_vehicle_relay-1] process has finished cleanly
+log file: /opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/lio_odom_vehicle_relay-1*.log[0m
+[1m[lio_odom_imu_relay-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/lio_odom_imu_relay-2*.log[0m
+[1m[lio_cloud_relay-3] process has finished cleanly
+log file: /opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/lio_cloud_relay-3*.log[0m
+[1m[scan_arrival_monitor-7] process has finished cleanly
+log file: /opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/scan_arrival_monitor-7*.log[0m
+[1m[world_to_camera_init-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/world_to_camera_init-4*.log[0m
+[1m[scan_planner_node-5] process has finished cleanly
+log file: /opt/ros1-slam/logs/fe8d5b9c-f2bd-11f1-b2f6-6e177605df29/scan_planner_node-5*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

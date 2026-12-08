@@ -1,0 +1,129 @@
+======================================================================
+[w1] cancel wall=+5.830s  verdict wall=+14.647s  verdict=FAIL cancel_to_zero=3.607s still_disp=0.0746m
+-- /cmd_vel: n=132
+   wall[  0.069,  5.565] vx=  0.00 n=51
+   wall[  5.665,  6.219] vx=  0.30 n=6
+   wall[  6.319,  6.319] vx=  0.29 n=1
+   wall[  6.438,  6.657] vx=  0.30 n=3
+   wall[  6.758,  6.978] vx=  0.29 n=3
+   wall[  7.098,  7.765] vx=  0.30 n=7
+   wall[  7.866,  7.866] vx=  0.29 n=1
+   wall[  7.987,  7.987] vx=  0.30 n=1
+   wall[  8.087,  8.424] vx=  0.29 n=4
+   wall[  8.525,  8.743] vx=  0.28 n=3
+   wall[  8.864,  8.864] vx=  0.27 n=1
+   wall[  8.964,  9.083] vx=  0.26 n=2
+   wall[  9.183,  9.303] vx=  0.24 n=2
+   wall[  9.403, 13.322] vx=  0.00 n=36
+   wall[ 13.422, 13.422] vx= -0.29 n=1
+   wall[ 13.541, 13.541] vx=  0.00 n=1
+   wall[ 13.641, 13.641] vx= -0.30 n=1
+   wall[ 13.762, 13.762] vx=  0.00 n=1
+   wall[ 13.862, 13.862] vx= -0.30 n=1
+   wall[ 13.985, 13.985] vx=  0.00 n=1
+   wall[ 14.086, 14.086] vx= -0.29 n=1
+   wall[ 14.206, 14.206] vx=  0.00 n=1
+   wall[ 14.306, 14.306] vx= -0.28 n=1
+   wall[ 14.430, 14.430] vx=  0.00 n=1
+   wall[ 14.529, 14.529] vx= -0.26 n=1
+-- /scan_planner/cmd_vel: n=662
+   wall[  0.029,  5.632] vx=  0.00 n=256
+   wall[  5.651,  6.286] vx=  0.30 n=30
+   wall[  6.305,  6.305] vx=  0.29 n=1
+   wall[  6.326,  6.525] vx=  0.30 n=10
+   wall[  6.545,  6.624] vx=  0.29 n=4
+   wall[  6.644,  6.724] vx=  0.30 n=5
+   wall[  6.744,  6.865] vx=  0.29 n=6
+   wall[  6.885,  6.945] vx=  0.30 n=4
+   wall[  6.964,  6.964] vx=  0.29 n=1
+   wall[  6.984,  7.645] vx=  0.30 n=31
+   wall[  7.665,  7.665] vx=  0.29 n=1
+   wall[  7.685,  7.832] vx=  0.30 n=7
+   wall[  7.851,  7.872] vx=  0.29 n=2
+   wall[  7.892,  8.054] vx=  0.30 n=8
+   wall[  8.074,  8.470] vx=  0.29 n=19
+   wall[  8.490,  8.749] vx=  0.28 n=13
+   wall[  8.770,  8.930] vx=  0.27 n=8
+   wall[  8.950,  9.151] vx=  0.26 n=10
+   wall[  9.170,  9.290] vx=  0.24 n=6
+   wall[  9.309, 13.389] vx=  0.00 n=184
+   wall[ 13.408, 13.408] vx= -0.29 n=1
+   wall[ 13.428, 13.608] vx=  0.00 n=9
+   wall[ 13.627, 13.627] vx= -0.30 n=1
+   wall[ 13.648, 13.808] vx=  0.00 n=8
+   wall[ 13.829, 13.848] vx= -0.30 n=2
+   wall[ 13.869, 14.051] vx=  0.00 n=9
+   wall[ 14.072, 14.092] vx= -0.29 n=2
+   wall[ 14.112, 14.272] vx=  0.00 n=8
+   wall[ 14.293, 14.354] vx= -0.28 n=4
+   wall[ 14.396, 14.495] vx=  0.00 n=6
+   wall[ 14.516, 14.636] vx= -0.26 n=6
+-- GT n=330 pos@cancel=(0.009,0.019)
+   cancel -5.0s  d_gt=0.0209
+   cancel -4.0s  d_gt=0.0209
+   cancel -3.0s  d_gt=0.0209
+   cancel -2.0s  d_gt=0.0209
+   cancel -1.0s  d_gt=0.0209
+   cancel +0.0s  d_gt=0.0000
+   cancel +0.5s  d_gt=0.0657
+   cancel +1.0s  d_gt=0.1313
+   cancel +2.0s  d_gt=0.2666
+   cancel +3.0s  d_gt=0.3873
+   cancel +4.0s  d_gt=0.4529
+   cancel +5.0s  d_gt=0.4529
+   cancel +6.0s  d_gt=0.4529
+   LIO odom 位移(cancel前3s)=0.2610 m
+-- speed_cap uniq=[0.5]
+-- rosout FSM/M6/cancel in [cancel-2s, verdict+0.3]:
+     5.837 /scan_bt_bridge:SCAN cancel observed: seq=1, hover goal published
+     5.844 /bt_console:[bt] cancel requested seq=1 scope=current
+     5.844 /bt_console:[bt] ack seq=1 has no matching cancel frame on the wire; recorded, not acted on
+======================================================================
+[w2] cancel wall=+5.835s  verdict wall=+11.046s  verdict=FAIL cancel_to_zero=0.0s still_disp=0.1656m
+-- /cmd_vel: n=99
+   wall[  0.182,  5.837] vx=  0.00 n=52
+   wall[  5.937,  6.058] vx=  0.16 n=2
+   wall[  6.158,  6.497] vx=  0.17 n=4
+   wall[  6.596,  6.715] vx=  0.18 n=2
+   wall[  6.815,  6.815] vx=  0.19 n=1
+   wall[  6.935,  7.152] vx=  0.20 n=3
+   wall[  7.253, 10.453] vx=  0.00 n=30
+   wall[ 10.554, 10.554] vx=  0.26 n=1
+   wall[ 10.673, 10.892] vx=  0.25 n=3
+   wall[ 10.992, 10.992] vx=  0.26 n=1
+-- /scan_planner/cmd_vel: n=498
+   wall[  0.026,  5.861] vx=  0.00 n=265
+   wall[  5.881,  6.122] vx=  0.16 n=12
+   wall[  6.143,  6.480] vx=  0.17 n=16
+   wall[  6.500,  6.521] vx=  0.18 n=2
+   wall[  6.540,  6.540] vx=  0.17 n=1
+   wall[  6.561,  6.719] vx=  0.18 n=8
+   wall[  6.739,  6.899] vx=  0.19 n=8
+   wall[  6.920,  6.959] vx=  0.20 n=3
+   wall[  6.979,  6.979] vx=  0.19 n=1
+   wall[  6.999,  7.137] vx=  0.20 n=7
+   wall[  7.156,  7.177] vx=  0.21 n=2
+   wall[  7.198, 10.517] vx=  0.00 n=150
+   wall[ 10.537, 10.597] vx=  0.26 n=3
+   wall[ 10.617, 10.916] vx=  0.25 n=15
+   wall[ 10.936, 11.034] vx=  0.26 n=5
+-- GT n=248 pos@cancel=(0.000,0.000)
+   cancel -5.0s  d_gt=0.0000
+   cancel -4.0s  d_gt=0.0000
+   cancel -3.0s  d_gt=0.0000
+   cancel -2.0s  d_gt=0.0000
+   cancel -1.0s  d_gt=0.0000
+   cancel +0.0s  d_gt=0.0000
+   cancel +0.5s  d_gt=0.0438
+   cancel +1.0s  d_gt=0.1018
+   cancel +2.0s  d_gt=0.1599
+   cancel +3.0s  d_gt=0.1599
+   cancel +4.0s  d_gt=0.1599
+   cancel +5.0s  d_gt=0.1674
+   cancel +6.0s  d_gt=0.1761
+   LIO odom 位移(cancel前3s)=0.2410 m
+-- speed_cap uniq=[0.5]
+-- rosout FSM/M6/cancel in [cancel-2s, verdict+0.3]:
+     5.842 /scan_bt_bridge:SCAN cancel observed: seq=1, hover goal published
+     5.876 /bt_console:[bt] cancel requested seq=1 scope=current
+     5.876 /bt_console:[bt] ack seq=1 has no matching cancel frame on the wire; recorded, not acted on
