@@ -501,7 +501,36 @@
   "first_above_015_stamp": 25.557,
   "after_turn_s": 0.061
  },
- "ordering": null,
+ "ordering": {
+  "turn_start": 25.5,
+  "turn_spike_stamp": 25.5,
+  "turn_spike_offset_ms": 0.0,
+  "first_015m_stamp": 2.989,
+  "first_015m_after_turn_s": -22.511,
+  "first_internal_anomaly": {
+   "bg2": 25.652,
+   "cov_ba1": 26.351,
+   "cov_ba0": 26.451,
+   "cov_grav0": 26.451,
+   "cov_grav1": 26.451,
+   "cov_pos1": 26.551,
+   "cov_vel0": 26.76,
+   "ba0": 26.852,
+   "cov_vel1": 26.852,
+   "cov_pos0": 26.955,
+   "grav0": 27.265,
+   "grav2": 27.265
+  },
+  "first_cov_ba_grav_sustained": 26.351,
+  "first_cov_after_turn_s": 0.851,
+  "ranking_top5": [
+   "cov_ba1",
+   "cov_ba0",
+   "cov_grav1",
+   "cov_grav0",
+   "grav1"
+  ]
+ },
  "real": {
   "phases": {
    "turn": {
