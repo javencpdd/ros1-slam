@@ -1,6 +1,6 @@
 # R5-01 结果矩阵（安装态，2026-12-08）
 
-> 最新更新时间：2026-12-08
+> 最新更新时间：2026-12-09
 
 - 任务：`T-20261208-02`（终版汇总）；前置 T-69/T-70/T-71/T-20261208-01。
 - **被审实现提交**：`b638d61a985a6efc3668af940f2143528cc01dac`；本文档提交时 HEAD
@@ -115,7 +115,7 @@
 | G5 | PASS（活动消费链） | 代际 `ee805c11…`、提交 `ac554282`、L1 PASS；安装包 `nav_platform/nav_maps` 解析 `v8_m1_hdl@2`，注册/实物 sha `f0cfe4a9…` 一致、task map 同版；全表 9/11 OK，`v8_m1_hdl@1`、`ramp_scan10@2` 为未消费历史偏差，登记数据债不擅改（`evidence_g5/G5_MAP_CONSUMPTION.md`、`L1_REPORT_g5.md`） |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
 | SCAN 正常 | FAIL（登记缺口） | 里程计/规划发散；修复属 SCAN 行为决策 |
-| SCAN 取消 | **PASS（T-45 新代际 legacy/new 双口径；旧代际 FAIL 保留）** | 旧代际 `1c678d77…`：warmup 两跑 ACK `1:cancelled`、still_disp **0.5097/0.015 m**（判据 0.01）FAIL；cancel1 静止仅证接线、cancel2/3 INVALID（`evidence_scan_cancel/SCAN_CANCEL.md`）。新代际 `05f0d710…`（identity `983aa134…`，提交 `a4b492b6`）：GT 前置 **0.2713/0.2505 m**、归零 **0.101/0.101 s**、停稳 **0.0/0.0 m**，legacy/new 双口径 PASS；阈值 5 s/0.01 m 未改（测量口径按主理人 2026-12-08 裁定双报）。见 §8；正式换代另裁 |
+| SCAN 取消 | **PASS（T-45 新代际 legacy/new 双口径；旧代际 FAIL 保留）** | 旧代际 `2d8b2700…`：warmup 两跑 ACK `1:cancelled`、still_disp **0.5097/0.015 m**（判据 0.01）FAIL；cancel1 静止仅证接线、cancel2/3 INVALID（T-18，`evidence_scan_cancel/SCAN_CANCEL.md`）；`1c678d77…` warmup 三跑 0.0746/0.1656/0.6605 m FAIL（§8 T-43）。新代际 `05f0d710…`（identity `983aa134…`，提交 `a4b492b6`）：GT 前置 **0.2713/0.2505 m**、归零 **0.101/0.101 s**、停稳 **0.0/0.0 m**，legacy/new 双口径 PASS；阈值 5 s/0.01 m 未改（测量口径按主理人 2026-12-08 裁定双报）。见 §8；正式换代另裁 |
 | SCAN 障碍 | INVALID（安装态第 2 代，blocked） | run6：cloud=map=0；run7：raw=cloud=map=0；两跑 goal/首规/还原正常；同窗 LIO 已公里级发散。见 `SCAN_OBSTACLE_INSTALL.md` §3、`evidence_scan_obs/run{6,7}_diag/`；阻塞上移 **LIO 转向输入契约（B0）/时戳链**；退出：B0/输入修复后同点 raw>0→cloud>0→occ≥20 再判行为 |
 | FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项，不阻塞其余安装态验证 |
 
