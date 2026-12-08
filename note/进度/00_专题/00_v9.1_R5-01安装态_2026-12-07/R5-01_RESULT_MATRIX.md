@@ -9,9 +9,9 @@
   （identity `e7662526…`；由 83f2518e/b638d61a 正式重建，symlinks=0）。
 - 早期代表/M2 证据绑定 `23f4d62a…`（identity `cb0afd77…`）；两代差异为 SCAN
   `70_scan.launch` 默认值与其 `scan_advanced_param_base.xml` 资源，矩阵已在 10644a56 复跑。
-- **2026-12-08 最新代际**：C16/卡 B 后 `f54652f5…`（C16）与 `1c678d77…`（卡 B）的
-  12 计划 57/2/2 与 M2 四工况 PASS 见 `MATRIX_INSTALL_f54652f5.md`；HEAD 门禁串见
-  `GATE_HEAD_C16.md`（仅 ISO/VCC 在册非零）。
+- **2026-12-08 最新代际**：C16 后 `f54652f5…` 见 `MATRIX_INSTALL_f54652f5.md`；
+  卡 B 后 `1c678d77…`（dump 默认关）见 `MATRIX_INSTALL_1c678d77.md`；两者 12 计划
+  均 57/2/2、M2 四工况全 PASS。HEAD 门禁串见 `GATE_HEAD_C16.md`（仅 ISO/VCC 在册非零）。
 - 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final/`、
   `evidence_matrix_final2/`、`evidence_gate_head/`、`evidence_runtime{2,3b,3c}/`、
   `evidence_scan/`、`evidence_stagea/`、`evidence_hdl_install/`、`evidence_hdl_probe/`、
