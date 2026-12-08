@@ -318,3 +318,16 @@
 
 - 证据：`evidence_fix_a/README.md`、`{A1,B1,A2,B2,A3,B3}/`、`ab_summary.json`、`attempt1_bool_typing/`、`evidence_fix_a/{build_t59.log,build_t59.rc,identity.json,install.ready.json,generation_identity.txt}`；工装 `scripts/verify/lio_t59_fix_{diag,run,ab}.sh`、`lio_t59_fix_summary.py`；L1 见该目录报告。
 - 边界：纯仿真；开关仅 /tmp、生产默认 false；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
+
+## 20. 2026-12-09 T-60：反向转（-0.6 rad/s）三跑诊断
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 单变量 | 同代际 `a8a8e75b…`、同场景/起点/限幅，仅 turn180 wz +0.6→**-0.6**（/tmp smoke 复制件）；GT 转向点 4.89–4.90 m、1 s Δyaw −25.65/−25.68/−25.68° | 方向翻转成立 |
+| 欠转 | `under=−sign(wz)·Σd`：左转 A **+2.02/+1.36/+2.11**；右转 R **+1.47/+1.94/+0.22**（6/6 正） | 方向对称欠转 |
+| 内侧假设 | 左转内侧 L `under_g` +4.3/+31.7/+22.7（3/3）；右转内侧 R +4.5/+5.7/**−16.2**（2/3，R3 外侧左 +13.6） | 内侧非稳定来源（5/6） |
+| 整段 | `lio_loop` 91.885/9.170/93.545 m；A③ 0.522/0.682/0.653 全 FAIL；A④ 0.1202/**0.0000**/0.1211 | 仍发散；A④ 非稳定门 |
+| 判定 | 转向偏差随方向翻转 ⇒ 支持地图/历史滞后或旋转欠补偿；固定左侧几何不成立；下一步速率标定或几何桶观测须另裁 | 生产/判据未改；S3 挂账、M2 未启动 |
+
+- 证据：`evidence_reverse_turn/README.md`、`{R1,R2,R3}/`（probe/analysis/roslogs/console）、`driver.out/rc`；工装 `scripts/verify/lio_t60_reverse_{diag,run,ab}.sh`；L1 见该目录报告。
+- 边界：纯仿真、三跑；GT 仅评估；未改 launch/world/判据/阈值/生产配置/代际；`run8_diag/scan.log` 未动。
