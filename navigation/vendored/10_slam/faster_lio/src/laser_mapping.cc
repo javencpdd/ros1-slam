@@ -3,6 +3,7 @@
 #include <execution>
 #include <fstream>
 #include <iomanip>
+#include <sstream>
 
 #include "laser_mapping.h"
 #include "utils.h"
@@ -349,6 +350,12 @@ void LaserMapping::Run() {
             if (update_probe_en_) {
                 state_pre = kf_.get_x();
             }
+            // 2026-12-09（T-58，默认关闭）：本扫描门控分解用更新前状态与空槽。
+            if (update_probe_en_) {
+                probe_pre_ = state_pre;
+                probe_pre_valid_ = true;
+                gate_probe_json_ = "{}";
+            }
             // update the observation model, will call nn and point-to-plane residual computation
             kf_.update_iterated_dyn_share_modified(options::LASER_POINT_COV, solve_H_time);
             // save the state
@@ -658,6 +665,95 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
     corr_pts_.resize(effect_feat_num_);
     corr_norm_.resize(effect_feat_num_);
 
+    // 2026-12-09（T-58，默认关闭，只读）：门控/淘汰分解与垂直偏航 GN 贡献。
+    // 分组：有效(valid_corr 通过) / 陈旧(选中但 valid_corr 拒绝，残差沿用旧值) /
+    //       平面拒绝(esti_plane 未通过，GN 为“若入选”假设值) / 无地图(近邻不足)。
+    if (update_probe_en_ && probe_pre_valid_) {
+        common::V3D v_vert(-0.25881904510252074, 0.0, 0.9659258262890683);
+        common::V3D a_body = probe_pre_.rot.conjugate() * v_vert;
+        Eigen::Matrix3d R_pre_T = probe_pre_.rot.conjugate().toRotationMatrix();
+        long n_no_map = 0, n_plane_rej = 0, n_valid = 0, n_stale = 0, n_stale_zero = 0;
+        double h_valid = 0.0, g_valid = 0.0, h_stale = 0.0, g_stale_old = 0.0, g_stale_cur = 0.0;
+        double h_prej = 0.0, g_prej = 0.0;
+        long bacc_n[4] = {0, 0, 0, 0}, bst_n[4] = {0, 0, 0, 0}, bpj_n[4] = {0, 0, 0, 0};
+        double bacc_g[4] = {0.0, 0.0, 0.0, 0.0}, bst_g[4] = {0.0, 0.0, 0.0, 0.0},
+               bpj_g[4] = {0.0, 0.0, 0.0, 0.0};
+        auto bin_of = [](const common::V3D &nb) {
+            double az = std::atan2(nb[1], nb[0]);
+            int b = static_cast<int>(std::floor((az + 0.7853981633974483) / 1.5707963267948966));
+            return ((b % 4) + 4) % 4;
+        };
+        for (int i = 0; i < cnt_pts; ++i) {
+            if (static_cast<int>(nearest_points_[i].size()) < options::MIN_NUM_MATCH_POINTS) {
+                n_no_map++;
+                continue;
+            }
+            common::V4F ph = scan_down_world_->points[i].getVector4fMap();
+            ph[3] = 1.0f;
+            float pd2 = plane_coef_[i].dot(ph);
+            common::V3F p_body = scan_down_body_->points[i].getVector3fMap();
+            common::V3D nb = R_pre_T * plane_coef_[i].head<3>().cast<double>();
+            common::V3D jv = p_body.cast<double>().cross(nb);
+            double j = jv.dot(a_body);
+            int bin = bin_of(nb);
+            if (!point_selected_surf_[i]) {
+                n_plane_rej++;
+                if (ekfom_data.converge) {
+                    double r = static_cast<double>(pd2);
+                    h_prej += j * j;
+                    g_prej += r * j;
+                    bpj_n[bin]++;
+                    bpj_g[bin] += r * j;
+                }
+                continue;
+            }
+            bool valid_corr = p_body.norm() > 81.0f * pd2 * pd2;
+            if (valid_corr) {
+                double r = static_cast<double>(pd2);
+                n_valid++;
+                h_valid += j * j;
+                g_valid += r * j;
+                bacc_n[bin]++;
+                bacc_g[bin] += r * j;
+            } else {
+                double r_old = static_cast<double>(residuals_[i]);
+                n_stale++;
+                if (r_old == 0.0) {
+                    n_stale_zero++;
+                }
+                h_stale += j * j;
+                g_stale_old += r_old * j;
+                g_stale_cur += static_cast<double>(pd2) * j;
+                bst_n[bin]++;
+                bst_g[bin] += static_cast<double>(pd2) * j;
+            }
+        }
+        std::ostringstream os;
+        os << std::setprecision(8)
+           << "{\"conv\":" << (ekfom_data.converge ? 1 : 0)
+           << ",\"cnt\":" << cnt_pts << ",\"no_map\":" << n_no_map
+           << ",\"plane_rej\":" << n_plane_rej << ",\"valid\":" << n_valid
+           << ",\"stale\":" << n_stale << ",\"stale_zero\":" << n_stale_zero
+           << ",\"h_valid\":" << h_valid << ",\"g_valid\":" << g_valid
+           << ",\"h_stale\":" << h_stale << ",\"g_stale_old\":" << g_stale_old
+           << ",\"g_stale_cur\":" << g_stale_cur
+           << ",\"h_prej\":" << h_prej << ",\"g_prej\":" << g_prej
+           << ",\"bin_acc_n\":[";
+        for (int b = 0; b < 4; ++b) os << (b ? "," : "") << bacc_n[b];
+        os << "],\"bin_acc_g\":[";
+        for (int b = 0; b < 4; ++b) os << (b ? "," : "") << bacc_g[b];
+        os << "],\"bin_stale_n\":[";
+        for (int b = 0; b < 4; ++b) os << (b ? "," : "") << bst_n[b];
+        os << "],\"bin_stale_g\":[";
+        for (int b = 0; b < 4; ++b) os << (b ? "," : "") << bst_g[b];
+        os << "],\"bin_prej_n\":[";
+        for (int b = 0; b < 4; ++b) os << (b ? "," : "") << bpj_n[b];
+        os << "],\"bin_prej_g\":[";
+        for (int b = 0; b < 4; ++b) os << (b ? "," : "") << bpj_g[b];
+        os << "]}";
+        gate_probe_json_ = os.str();
+    }
+
     if (effect_feat_num_ < 1) {
         ekfom_data.valid = false;
         LOG(WARNING) << "No Effective Points!";
@@ -795,6 +891,7 @@ void LaserMapping::DumpUpdateProbe(const state_ikfom &pre, const state_ikfom &po
                       << ",\"gn_g_yaw\":" << gn_g
                       << ",\"gn_n\":" << gn_n
                       << ",\"gn_step_deg\":" << (gn_h > 1e-12 ? -gn_g / gn_h * 57.29577951308232 : 0.0)
+                      << ",\"gp\":" << gate_probe_json_
                       << "}\n";
     update_probe_ofs_.flush();
     update_probe_count_++;

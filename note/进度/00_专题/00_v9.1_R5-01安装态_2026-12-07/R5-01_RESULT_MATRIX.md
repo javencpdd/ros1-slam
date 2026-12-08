@@ -287,3 +287,19 @@
 
 - 证据：`evidence_lio_turnwindow/t57_ab/`（`README.md`、`ab_summary.json`、A1–B3 各跑 update_probe/analysis/cloud/params/roslogs）；工装 `scripts/verify/lio_t57_plane_diag.sh`、`lio_t57_ab_summary.py`；L1 见该目录报告。
 - 边界：纯仿真、诊断；A 组自身波动较大但 B 的变差在方向与幅度上均超出；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
+
+## 18. 2026-12-09 T-58：平面筛选与 `valid_corr` 淘汰分解（第六例外，默认关闭）
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 观测扩展 | update probe 增 `gp`：cnt/no_map/plane_rej/valid/stale/stale_zero + 有效/陈旧/平面拒绝三组垂直偏航 GN（h/g、四方位桶）；`.h` +4、`.cc` +97，0 删除；默认关；note/04 第六例外 | 只读、默认行为不变 |
+| 代际/复现 | build_key `b4dec08e…`、identity `d8280a87…`、lib `a4cb2e11…`；4.85 m 跑 `lio_loop=56.370`、A③ 0.559、A④ **0.0849**（9 PASS/2 FAIL）；probe 395 条全含 gp，实载 0.10 | 异常复现 |
+| 首秒分解 | onset 25.492；Σd_yaw **−3.974°**；Σgn_all −1.866°；**有效对应 −1.705°（43%）**；**陈旧（valid_corr 拒绝仍入选、旧残差）−2.060°（52%）**；effective 3239 中 stale 18.4%、H 34%；stale_zero 0 | 两类对应均带负航向 |
+| 平面拒绝 | 首秒 plane_rej 142 点；若按"若入选"假设计入，其聚合 GN 步长 **−75.4°**（远负于实际），即平面门控在排除负贡献，非偏置源；无地图 300 点无定义法向 | 门控方向正确 |
+| 转前/其后 | 转前 3 s：d −0.208、valid −0.442、stale_old +8.502（反向）；+1..+3 s：d −2.394、valid +0.293、stale −0.522（stale 占比 43.6%） | 负修正集中于转向首秒 |
+| 一致性 | 上游 `std::vector<bool>` 在 `par_unseq` 下按位写竞争：effect−(valid+stale) 0–13 点/帧（中位 1）；gn_h 与 h_valid+h_stale 相对差中位 0.16%、p90 8.4%、首秒最大 20.3%；分组符号不受影响 | 分解精度以此为界 |
+| 判定 | 修复层级=匹配层；两条独立机制：**(A) `valid_corr` 拒绝未清选择、旧残差入选**（可单点修复，约占首秒一半）；**(B) 有效对应几何自身负偏**（需鲁棒/法向/地图侧单变量） | 第三方行为修复须裁定 |
+| 修复提案（未实施） | A：`valid_corr` 为假时清 `point_selected_surf_` 并阻止进入 corr；新诊断代际 4.85 m 三跑看 Σd/Σgn、effect、lio_loop、A④；若不足转 B。区分"修正变小"与"匹配减少" | 复验：三轮 A④<1% + LIO/GT 一致，再 M2 |
+
+- 证据：`evidence_gate_probe/README.md`、`run1/`（probe/analysis/gate/cloud/roslogs）、`evidence_gate_probe/{build_t58_full.log,build_t58.rc,identity.json,install.ready.json,generation_identity.txt}`；工装 `scripts/verify/lio_t58_gate_run.sh`、`lio_t58_gate_analysis.py`；L1 见该目录报告。
+- 边界：纯仿真、单跑；观测默认关、生产 0.10/launch/yaml 不变；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。

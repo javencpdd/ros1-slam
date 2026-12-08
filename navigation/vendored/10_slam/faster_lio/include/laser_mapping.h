@@ -184,6 +184,10 @@ class LaserMapping {
     std::ofstream update_probe_ofs_;
     long update_probe_count_ = 0;
     void DumpUpdateProbe(const state_ikfom &pre, const state_ikfom &post);
+    // 2026-12-09（T-58，默认关闭，只读观测）：ObsModel 门控/淘汰分解 + 垂直偏航 GN 贡献。
+    std::string gate_probe_json_ = "{}";
+    state_ikfom probe_pre_;
+    bool probe_pre_valid_ = false;
 
     PointCloudType::Ptr pcl_wait_save_{new PointCloudType()};  // debug save
     nav_msgs::Path path_;
