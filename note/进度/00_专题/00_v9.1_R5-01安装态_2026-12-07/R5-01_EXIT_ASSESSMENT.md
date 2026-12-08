@@ -51,6 +51,9 @@
   run3–run8 失败原件；run6 cloud=map=0、run7 raw=cloud=map=0；`SCAN_OBSTACLE_INSTALL.md` §3。
 - T-26 `ae1950df`：输入侧 `sim_adapter` 逐点 time 落地；T-27 `26be9cfb` 只读评估消费侧；
   T-29 `a462fa80` Velodyne 诊断 A④ 0.1213/`lio_loop=54.064 m` 仍发散，B 证伪，生产未改。
+- T-36 `0a088cfc`：HEAD `5b84bc33` 上 `dev.py gate` 11 件，仅 ISO(rc=1)/VCC(rc=6) 在册非零；
+  PYST 加 `PYTHONPYCACHEPREFIX` 后 rc=0（P-203）；VCC 全量 42 RED 行/30 对/22 目标，
+  新文档 0；见 `GATE_HEAD_C16.md`。
 - T-38 `a004b613`（卡 B，note/04 第三例外）：只读 dump 默认关闭；代际 `1c678d77…`、identity `edebd4c1…`；三跑 1 PASS/2 FAIL，15.977 s 无内部量异常，turn 后 0.12–0.84 s 首批持续越界且阶跃排序三跑一致为 `cov_ba1`>`cov_ba0`>`cov_grav1/0`；不调参、出口未变；`evidence_lio_internal/READING.md`。
 - T-33 `eae1b172`+`f0a8c8a6`（vendored 第二例外，note/04 登记）：C16Handler 消费逐点 time；
   代际 `f54652f5…`、identity `797c0b1a…`，Stage A 三跑 rc=1、A④ 0.1182/0.1398/0.1515 FAIL、

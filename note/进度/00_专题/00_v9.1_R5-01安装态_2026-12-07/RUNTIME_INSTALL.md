@@ -35,11 +35,11 @@
 - 中间一次 cancel 复跑（runtime3b）在上一轮进程残留后出现 ACK 缺失/0 采样，
   已按“不掩盖”记录并清理后以 runtime3c 重跑通过；不将失败次计入通过串。
 
-## 3. P4 / Stage A / G5 / TF / 多层
+## 3. P4 / Stage A / TF / 多层
 
 - `p4_judge` 已在历史完整根 `regression_20261125_175136` 实跑（1 PASS / 3 未通过，rc=1），
   证明判定器入口；**安装态 P4 未跑**。
-- 阻塞（安装态 P4/Stage A/G5）：
+- 阻塞（安装态 P4/Stage A）：
   - `p4_regression.sh` 固定 `$REPO/ws` 组装根与常驻 Gazebo/HDL 组合，未接安装代际；
   - `docker/sim.sh smoke stageA` 走 compose `sim` 服务与旧 devel 面；
   - 出口条件：运行级运行器切到 `--product install`、有可复现 Gazebo/HDL 组合，
@@ -52,5 +52,6 @@
 
 ## 4. 诚实边界
 
-- 仿真结果不构成真机许可；M2 为 LIO 估计位姿组合，P4 HDL 组合与 Stage A/G5 未在本轮实跑。
+- G5 已另卡 PASS：代际 `ee805c11…`、提交 `ac554282`、L1 PASS（`evidence_g5/`）。
+- 仿真结果不构成真机许可；M2 为 LIO 估计位姿组合，P4 HDL 组合与 Stage A 未在本轮实跑。
 - 不把 `p4_judge` 历史根结果记作安装态 P4 验收。

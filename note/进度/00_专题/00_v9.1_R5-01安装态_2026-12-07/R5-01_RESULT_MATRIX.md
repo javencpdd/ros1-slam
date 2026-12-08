@@ -9,6 +9,9 @@
   （identity `e7662526…`；由 83f2518e/b638d61a 正式重建，symlinks=0）。
 - 早期代表/M2 证据绑定 `23f4d62a…`（identity `cb0afd77…`）；两代差异为 SCAN
   `70_scan.launch` 默认值与其 `scan_advanced_param_base.xml` 资源，矩阵已在 10644a56 复跑。
+- **2026-12-08 最新代际**：C16/卡 B 后 `f54652f5…`（C16）与 `1c678d77…`（卡 B）的
+  12 计划 57/2/2 与 M2 四工况 PASS 见 `MATRIX_INSTALL_f54652f5.md`；HEAD 门禁串见
+  `GATE_HEAD_C16.md`（仅 ISO/VCC 在册非零）。
 - 证据根：`evidence_install/`、`evidence_build/`、`evidence_matrix_final/`、
   `evidence_matrix_final2/`、`evidence_gate_head/`、`evidence_runtime{2,3b,3c}/`、
   `evidence_scan/`、`evidence_stagea/`、`evidence_hdl_install/`、`evidence_hdl_probe/`、
@@ -109,15 +112,15 @@
 | --- | --- | --- |
 | P4 HDL 组合 | NOT_RUN（链通、回归前置未对齐） | `/hdl_odom` 约 10 Hz、零加载/spawn 错误（`evidence_p4_probe`）；P4 安装态两跑 `place` 的 est_gt 偏 **11.829/31.951 m**；对齐探针显示 HDL 初值 t+3 接近 (3.43,2.25)、t+10/-49 m、t+20/-382 m 发散 ⇒ 阻塞为 **HDL 仿真定位发散**（同 LIO 族）+ `hdl_gate` 缺失（`evidence_p4_install/P4_INSTALL_ATTEMPT.md`）；退出：HDL 定位稳定且 gate 可注入后跑四工况 |
 | Stage A / LIO | FAIL（安装接线 PASS；结论降级为“转向触发、机制未定”） | 两轮 10/11：A④ 2.23%/10.23%、LIO 14.7/79.4 m；开阔场景仍 9.73/10.09%。T-20/B0（`2d8b2700…`）补采：输入 raw 0/1,782,894 点、15° 锚点正确；陀螺契约成立（差 1.19°/0.65°），但逐点 `time` 全 0 且 C16 deskew 时间 `curvature` 硬置 0；锚点校正后发散从 turn 起。B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、分析末端 24.5 m ⇒ **A④ PASS 不能当 LIO 稳定**。T-26 已修输入侧：`sim_adapter` 透传逐点 `time`，代际 `6e2319fc…` 的 Stage A 采到 **294/294 帧 time 非零（0.00584–0.094495 s）**；但 T-27 确认消费侧 C16Handler 仍 `curvature=0`，同轮 A④ **0.1220 FAIL**、`lio_loop=114.714 m`。T-29 已做 Velodyne 诊断（temp 副本，生产未改）：A④ **0.1213 FAIL**、`lio_loop=54.064 m`（C16 为 114.714 m），仍几十米级发散，且失去 C16 机体盒 ⇒ **B 证伪**。T-33 已按授权 A 让 C16Handler 消费逐点 time（vendored 第二例外，note/04 登记，`eae1b172`+`f0a8c8a6`）：代际 `f54652f5…` 三跑 A④ **0.1182/0.1398/0.1515 FAIL**、`lio_loop` 113.2/148.7/199.7 m、分析末端 383.6/411.7/663.1 m；C16 路径实载（`lidar_type 4`、C13 盒回执、`In num≈2734`）且 time 逐帧非零 ⇒ **A 不足**，turn 后失一致不变。退出：LIO 内部/时序语义需主理人新授权后另卡，修后 A④<1% **且** LIO 轨迹与 GT 一致可重复 |
-| G5 | PASS（活动消费链） | 安装包 `nav_platform/nav_maps` 解析 `v8_m1_hdl@2`，注册/实物 sha `f0cfe4a9…` 一致、task map 同版；全表 9/11 OK，`v8_m1_hdl@1`、`ramp_scan10@2` 为未消费历史偏差，登记数据债不擅改（`evidence_g5/G5_MAP_CONSUMPTION.md`） |
+| G5 | PASS（活动消费链） | 代际 `ee805c11…`、提交 `ac554282`、L1 PASS；安装包 `nav_platform/nav_maps` 解析 `v8_m1_hdl@2`，注册/实物 sha `f0cfe4a9…` 一致、task map 同版；全表 9/11 OK，`v8_m1_hdl@1`、`ramp_scan10@2` 为未消费历史偏差，登记数据债不擅改（`evidence_g5/G5_MAP_CONSUMPTION.md`、`L1_REPORT_g5.md`） |
 | 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
 | SCAN 正常 | FAIL（登记缺口） | 里程计/规划发散；修复属 SCAN 行为决策 |
 | SCAN 取消 | 接线 PASS；运动取消 FAIL | warmup 两跑 ACK `1:cancelled`，still_disp **0.5097/0.015 m**（判据 0.01）；cancel1 静止仅证接线，cancel2/3 INVALID；见 `evidence_scan_cancel/SCAN_CANCEL.md` |
 | SCAN 障碍 | INVALID（安装态第 2 代，blocked） | run6：cloud=map=0；run7：raw=cloud=map=0；两跑 goal/首规/还原正常；同窗 LIO 已公里级发散。见 `SCAN_OBSTACLE_INSTALL.md` §3、`evidence_scan_obs/run{6,7}_diag/`；阻塞上移 **LIO 转向输入契约（B0）/时戳链**；退出：B0/输入修复后同点 raw>0→cloud>0→occ≥20 再判行为 |
 | FAR 跨层 / Safety 最终授权 / OPN-03 在线 CAP | 待裁/授权 | 按原登记分项，不阻塞其余安装态验证 |
 
-- 因此不接续 R5-02 技术债终审；后继工作包为 R5-01 运行门禁补齐（P4 HDL、Stage A/G5、
-  多层场景）与 SCAN 缺口裁决。
+- 因此不接续 R5-02 技术债终审；后继工作包为 R5-01 运行门禁补齐（P4 HDL、Stage A、
+  多层场景）与 SCAN 缺口裁决；G5 已 PASS（`ac554282`）。
 ## 7. 2026-12-08 LIO/SCAN 补充证据（不改判据）
 
 | 项 | 读数 | 结论/绑定 |

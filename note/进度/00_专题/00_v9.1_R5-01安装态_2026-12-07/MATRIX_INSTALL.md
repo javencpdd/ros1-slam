@@ -55,7 +55,7 @@
 
 - 对最近完整 P4 根 `note/进度/00_专题/v8_map_loc_2026-11-24/evidence/regression_20261125_175136`
   执行判定器：**1 PASS / 3 未通过**（导航无受理凭据、定位 FAIL、取消 INVALID），rc=1。
-- **该执行仅证明判定器入口可跑；不是安装代际的 P4 验收。** 安装态 P4/M2/Stage A/G5
+- **该执行仅证明判定器入口可跑；不是安装代际的 P4 验收。** 安装态 P4/M2/Stage A
   需在运行代际上重跑，转后继运行门禁卡；当前阻塞：`p4_regression.sh` 仍以
   `/opt/ros1-slam/ws` 为组装根、依赖运行中的 Gazebo/HDL 组合，需按安装代际接线后再跑。
 
@@ -72,5 +72,6 @@
 ## 5. 未完成（后继卡）
 
 - M2 四工况已在安装产物上 PASS（见 `RUNTIME_INSTALL.md`）；
-- P4 HDL 组合 / Stage A / G5 / 独立多层尚未实跑（阻塞见 `RUNTIME_INSTALL.md` §3）；
+- P4 HDL 组合 / Stage A / 独立多层尚未实跑（阻塞见 `RUNTIME_INSTALL.md` §3）；
+- G5 已另卡 PASS：代际 `ee805c11…`、提交 `ac554282`、L1 PASS（`evidence_g5/`、`L1_REPORT_g5.md`）；
 - SCAN 从正式 install 启动的四工况转 SCAN 专卡。
