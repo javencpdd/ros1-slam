@@ -245,3 +245,17 @@
 - 证据：`evidence_update_probe/README.md`、`evidence_lio_turnwindow/t54_4p85/run1/`（update_probe、analysis、cloud、roslogs）、`evidence_update_probe/{build.log,build.rc,identity.json,install.ready.json}`；工装 `scripts/verify/lio_t54_update_diag.sh`、`lio_t54_update_analysis.py`；L1 见该目录报告。
 - 边界：纯仿真；GT 仅评估；观测默认关、生产行为不变；A④ 不作稳定门；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
 - **已知缺陷（不阻断本卡）**：probe JSONL 的 `pre_yaw_deg/post_yaw_deg/d_yaw_deg` 为 `SO3ToEuler`（已含 ×57.3）再乘 180/π，实际 ×57.3 且未作 Ry(15°) 对齐；权威 `d_yaw` 取 `analysis/` 四元数复算。代码修正/重登记/重建并入下一卡。
+
+## 15. 2026-12-08 T-55：快照时间基线 A/B（time 清零 relay，诊断）
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 单变量 | relay 只把 `/rslidar_points.time` 4 字节清零（header/frame/点原样）→ `/rslidar_points_snap`；`/tmp` mapping 副本 `common/lid_topic` 消费；同代际 `59a89280`、4.85 m、限幅 1.0/1.0、update probe | 生产 launch/adapter/vendored 未改 |
+| relay 核验 | 468 帧；输入 time 非零 2,788,696 点；输出非零 **0**；relayed cloud 探针 t=0 468/468；header 间隔中位 ~0.1 s、最大 0.214 s（3 处丢帧） | 单变量成立 |
+| A/B（onset..+1） | 基线 T-54 Σ`d_yaw` **−2.92°**（effect 400、残差 0.050）→ 快照 **−2.06°**（effect 397、残差 0.044）；首异常 +0.228→+0.354 s；+1..+3 −1.81→−1.01° | 时间基线/deskew 贡献 ~29–44%，非主因 |
+| 结果 | `lio_loop=54.195 m`（基线 53.556）；A③ 0.613、A④ **0.3112**（基线 0.0881） | 清零时间不是修复（飞点更差） |
+| 判定 | 匹配内部候选 **(b) 扫描-地图对应/几何为主**，(a) 时间基线/deskew 为次；更新负修正仍在健康匹配下持续 | 下一步须对“匹配/对应”单机制 A/B |
+| 下一步（须裁定） | ① `filter_size_map`/`esti_plane_threshold` 单变量 A/B（LIO 调参）；② 默认关闭的对应统计观测（法向/权重/残差符号，vendored 扩展）——分别需核准；本卡不实施 | 复验：Σ`d_yaw(onset..+1)` |≤0.5°| + 三轮 A④<1% + LIO/GT 一致 |
+
+- 证据：`evidence_lio_turnwindow/t55_snap/README.md`、`run1/`（update_probe、cloud、relay、analysis、roslogs）；工装 `scripts/verify/cloud_time_zero_relay.py`、`lio_t55_snapshot_diag.sh`、`lio_t52_cloud_probe.py --topic`；L1 见该目录报告。
+- 边界：纯诊断；单跑 A/B；relay 增一跳、header 不变；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。

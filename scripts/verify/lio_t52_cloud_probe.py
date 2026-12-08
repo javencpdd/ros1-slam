@@ -25,6 +25,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     ap.add_argument('--duration', type=float, default=320.0)
+    ap.add_argument('--topic', default='/rslidar_points')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     rospy.init_node('lio_t52_cloud_probe', anonymous=True)
@@ -83,7 +84,7 @@ def main():
         w(fh_o, {'i': st['odom'], 'stamp': msg.header.stamp.to_sec(),
                  'now': rospy.Time.now().to_sec(), 'wall': time.time()})
 
-    rospy.Subscriber('/rslidar_points', PointCloud2, on_cloud, queue_size=20)
+    rospy.Subscriber(a.topic, PointCloud2, on_cloud, queue_size=20)
     rospy.Subscriber('/livox/imu', Imu, on_imu, queue_size=200)
     rospy.Subscriber('/Odometry', Odometry, on_odom, queue_size=50)
 
