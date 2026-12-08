@@ -1,0 +1,5 @@
+# T-56 证据引用（note 纪律：不放入代码副本）
+analyzer=scripts/verify/lio_t54_update_analysis.py commit=c6620317edf126ae3247d233c8c6179110121648 blob=c17bf7fcee40616bf8cd56346b1a3ce227aacae8
+diag=scripts/verify/lio_t54_update_diag.sh commit=f5af07c0 blob=84f4219e031b0660e6ee336c2296bc40bd5ca6ec
+vendored_h=navigation/vendored/10_slam/faster_lio/include/laser_mapping.h commit=f5af07c0 blob=e6753d40ebf5e3f79ba6a9c27eed787ca6d7c7c8
+vendored_cc=navigation/vendored/10_slam/faster_lio/src/laser_mapping.cc commit=c6620317edf126ae3247d233c8c6179110121648 blob=4d8594af49d7c6c7476c6f70756058fa17fa2c75
