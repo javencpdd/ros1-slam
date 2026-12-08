@@ -17,6 +17,7 @@
 #include <ros/ros.h>
 #include <ros/callback_queue.h>  // D-M2-P9：CallbackQueue 完整类型
 #include <boost/thread.hpp>
+#include <algorithm>
 
 namespace gazebo {
 class Lite3PlanarDrive : public ModelPlugin {
@@ -33,6 +34,10 @@ class Lite3PlanarDrive : public ModelPlugin {
     odom_rate_ = sdf->Get<double>("odometryRate", 50.0).first;
 
     rosnode_ = boost::make_shared<ros::NodeHandle>(ns_);
+    // 实验开关（默认 0＝关闭）：常规运动命令的线/角加速度限幅（m/s^2、rad/s^2）。
+    // 只在 B 组实验 launch 里设 rosparam 启用；生产/默认路径与旧行为逐字节等价。
+    rosnode_->param("lite3_planar_drive/lin_accel_limit", lin_accel_limit_, 0.0);
+    rosnode_->param("lite3_planar_drive/ang_accel_limit", ang_accel_limit_, 0.0);
     odom_pub_ = rosnode_->advertise<nav_msgs::Odometry>(odom_topic_, 10);
     ros::SubscribeOptions so =
         ros::SubscribeOptions::create<geometry_msgs::Twist>(cmd_topic_, 5,
@@ -44,8 +49,9 @@ class Lite3PlanarDrive : public ModelPlugin {
     last_odom_time_ = parent->GetWorld()->SimTime();
     update_conn_ = event::Events::ConnectWorldUpdateBegin(
         boost::bind(&Lite3PlanarDrive::OnUpdate, this, _1));
-    ROS_INFO("[lite3_planar_drive] loaded: mode=%s cmd=%s odom=%s base=%s",
-             drive_mode_.c_str(), cmd_topic_.c_str(), odom_topic_.c_str(), base_frame_.c_str());
+    ROS_INFO("[lite3_planar_drive] loaded: mode=%s cmd=%s odom=%s base=%s lin_accel_limit=%.3f ang_accel_limit=%.3f",
+             drive_mode_.c_str(), cmd_topic_.c_str(), odom_topic_.c_str(), base_frame_.c_str(),
+             lin_accel_limit_, ang_accel_limit_);
   }
 
   ~Lite3PlanarDrive() override {
@@ -75,11 +81,34 @@ class Lite3PlanarDrive : public ModelPlugin {
     if (dt <= 0.0) return;
 
     double vx, vy, wz;
+    bool stale_now = false;
     { boost::mutex::scoped_lock l(lock_);
       const bool stale = !last_cmd_time_.isZero() &&
                          (ros::Time::now() - last_cmd_time_).toSec() > cmd_timeout_;
       if (stale) { cmd_ = geometry_msgs::Twist(); last_cmd_time_ = ros::Time::now(); ++stale_resets_; }
+      stale_now = stale;
       vx = cmd_.linear.x; vy = cmd_.linear.y; wz = cmd_.angular.z; }
+
+    // 实验开关：仅在启用限幅且非超时零速时，把目标速度按 max Δv=a·dt / Δw=α·dt 斜坡逼近。
+    // 超时（stale）仍走原停止路径＝立即零速；默认参数 0 时逐字节等价旧行为。
+    if (lin_accel_limit_ > 0.0 || ang_accel_limit_ > 0.0) {
+      if (stale_now) {
+        vx_app_ = vy_app_ = wz_app_ = 0.0;
+      } else {
+        const double ml = std::max(0.0, lin_accel_limit_) * dt;
+        const double ma = std::max(0.0, ang_accel_limit_) * dt;
+        auto ramp = [](double cur, double tgt, double max_step) {
+          double d = tgt - cur;
+          if (d > max_step) d = max_step;
+          if (d < -max_step) d = -max_step;
+          return cur + d;
+        };
+        vx_app_ = ramp(vx_app_, vx, ml);
+        vy_app_ = ramp(vy_app_, vy, ml);
+        wz_app_ = ramp(wz_app_, wz, ma);
+      }
+      vx = vx_app_; vy = vy_app_; wz = wz_app_;
+    }
 
     const ignition::math::Pose3d pose = parent_->WorldPose();
     // F2（M2-R1）前置：步骤起点物理真实速度（上一步积分结果，含重力/接触法向响应）
@@ -150,6 +179,8 @@ class Lite3PlanarDrive : public ModelPlugin {
   geometry_msgs::Twist cmd_; ros::Time last_cmd_time_;
   std::string ns_, cmd_topic_, odom_topic_, odom_frame_, base_frame_, drive_mode_;
   double cmd_timeout_ = 0.5, odom_rate_ = 50.0;
+  double lin_accel_limit_ = 0.0, ang_accel_limit_ = 0.0;  // 实验开关：0＝关闭（默认）
+  double vx_app_ = 0.0, vy_app_ = 0.0, wz_app_ = 0.0;
   unsigned long long stale_resets_ = 0;  // F3：stale 清零累计（取证探针）
   common::Time last_update_, last_odom_time_;
 };

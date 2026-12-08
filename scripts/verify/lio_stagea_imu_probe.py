@@ -111,7 +111,9 @@ class Probe(object):
                 'phase_end': self.phase, 'phase_log': self.phase_log, 'counts': self.count,
                 'pub_topic': '/livox/imu'}
         for key in ('/mapping/imu_topic', '/mapping/extrinsic_T', '/mapping/extrinsic_R',
-                    '/mapping/extrinsic_est_en'):
+                    '/mapping/extrinsic_est_en',
+                    '/lite3_planar_drive/lin_accel_limit',
+                    '/lite3_planar_drive/ang_accel_limit'):
             try:
                 meta[key] = rospy.get_param(key)
             except Exception:

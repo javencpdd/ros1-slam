@@ -15,7 +15,7 @@ unset M2_SMOKE_HOOK
 ) > "$OUT/probe.log" 2>&1 &
 PROBE=$!
 echo $PROBE > "$OUT/probe.pid"
-bash "$HERE/lio_state_dump_diag.sh"
+bash "${DIAG_SCRIPT:-$HERE/lio_state_dump_diag.sh}"
 RC=$?
 wait "$PROBE" 2>/dev/null || true
 exit "$RC"

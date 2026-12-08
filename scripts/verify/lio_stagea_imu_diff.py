@@ -231,6 +231,16 @@ def main():
         per_phase[nm] = {'acc': stats(acc[m]), 'gyro': stats(gyr[m]),
                          'window': [round(float(stamp[m][0]), 3), round(float(stamp[m][-1]), 3)]}
     out['phases'] = per_phase
+    alt = np.linalg.norm(np.diff(acc, axis=0), axis=1) / 2.0
+    talt = 0.5 * (stamp[1:] + stamp[:-1])
+    per_alt = {}
+    for i, (nm, ts) in enumerate(phases):
+        lo3, hi3 = bounds[i], bounds[i + 1]
+        m3 = (talt >= lo3) & (talt < hi3)
+        if m3.any():
+            per_alt[nm] = {'alt_median': round(float(np.median(alt[m3])), 3),
+                           'alt_p90': round(float(np.percentile(alt[m3], 90)), 3)}
+    out['alternation_by_phase'] = per_alt
 
     # 5) 尖峰检测（|acc| 相对中位数 > k·MAD）
     an = np.linalg.norm(acc, axis=1)
@@ -262,7 +272,9 @@ def main():
                        'dv_gt': [round(float(x), 3) for x in dv_gt]})
     out['spikes'] = {'k_mad': SPIKE_MAD_K, 'median_absacc': round(med, 3),
                      'mad': round(mad, 4), 'threshold': round(thr, 3),
-                     'count': int(len(spikes)), 'list': spikes}
+                     'count': int(len(spikes)),
+                     'count_ge30': int(sum(1 for s in spikes if s['absacc'] >= 30.0)),
+                     'list': spikes}
 
     # 6) 比力模型残差（GT→期望 f，含重力）
     tg = gt_t
@@ -330,6 +342,78 @@ def main():
         out['turn_local_015'] = {'align_stamp': round(float(to[io_]), 3),
                                  'first_above_015_stamp': round(first, 3) if first else None,
                                  'after_turn_s': round(first - turn_ts, 3) if first else None}
+
+    # 6c) GT 几何（相位转角/直行/回程）与 LIO 回环误差
+    if len(gt) > 10 and len(odom) > 10:
+        tg = np.array([r['stamp'] for r in gt])
+        pg = np.array([r['p'] for r in gt])
+        yaw_g = np.unwrap([math.atan2(2 * (q[3] * q[2] + q[0] * q[1]),
+                                      1 - 2 * (q[1] * q[1] + q[2] * q[2]))
+                           for q in (r['q'] for r in gt)])
+        to = np.array([r['stamp'] for r in odom])
+        po = np.array([r['p'] for r in odom])
+        yo = np.unwrap([math.atan2(2 * (q[3] * q[2] + q[0] * q[1]),
+                                   1 - 2 * (q[1] * q[1] + q[2] * q[2]))
+                        for q in (r['q'] for r in odom)])
+        geo = {}
+        bounds2 = [p[1] for p in phases] + [stamp[-1] + 1e-9]
+        for i, (nm, ts) in enumerate(phases):
+            lo2, hi2 = bounds2[i], bounds2[i + 1]
+            m = (tg >= lo2) & (tg < hi2)
+            if m.sum() < 2:
+                continue
+            seg = pg[m]
+            path = float(np.linalg.norm(np.diff(seg, axis=0), axis=1).sum())
+            dyaw = float(yaw_g[m][-1] - yaw_g[m][0])
+            geo[nm] = {'yaw_change_deg': round(math.degrees(dyaw), 2),
+                       'path_len_m': round(path, 3),
+                       'start_xy': [round(float(seg[0][0]), 3), round(float(seg[0][1]), 3)],
+                       'end_xy': [round(float(seg[-1][0]), 3), round(float(seg[-1][1]), 3)]}
+        geo['start_end_dist_m'] = round(float(np.linalg.norm(pg[-1] - pg[0])), 3)
+        # LIO 回环误差：在首共同时刻对齐 odom→GT（平移+航向），比较末端与最大误差
+        t0 = max(tg[0], to[0])
+        ig = int(np.argmin(np.abs(tg - t0)))
+        io_ = int(np.argmin(np.abs(to - t0)))
+        dyaw0 = yaw_g[ig] - yo[io_]
+        Rz = np.array([[math.cos(dyaw0), -math.sin(dyaw0), 0],
+                       [math.sin(dyaw0), math.cos(dyaw0), 0], [0, 0, 1]])
+        off = pg[ig] - Rz @ po[io_]
+        pg_i = np.stack([np.interp(to, tg, pg[:, k]) for k in range(3)], axis=1)
+        err = np.linalg.norm((np.einsum('ij,nj->ni', Rz, po) + off) - pg_i, axis=1)
+        out['gt_geometry'] = geo
+        out['loop_error'] = {'align_stamp': round(float(t0), 3),
+                             'end_err_m': round(float(err[-1]), 3),
+                             'max_err_m': round(float(err.max()), 3),
+                             'gt_path_m': round(float(np.linalg.norm(np.diff(pg, axis=0), axis=1).sum()), 3),
+                             'lio_path_m': round(float(np.linalg.norm(np.diff(po, axis=0), axis=1).sum()), 3)}
+
+    # 6d) 相位切换窗的脉冲峰值/积分（B 组对照用）
+    if phases and len(imu) > 10:
+        gt_v = None
+        if len(gt) > 3:
+            gt_t = np.array([r['stamp'] for r in gt])
+            gt_p = np.array([r['p'] for r in gt])
+            gt_v = np.gradient(gt_p, gt_t, axis=0)
+        trans = []
+        for nm, b in phases:
+            w = (stamp >= b - 0.25) & (stamp <= b + 0.5)
+            if w.sum() < 5:
+                continue
+            aw = acc[w]
+            anw = np.linalg.norm(aw, axis=1)
+            dv_frames = anw * dt
+            gt_dv = None
+            if gt_v is not None:
+                i0 = int(np.searchsorted(gt_t, b - 0.25))
+                i1 = int(np.searchsorted(gt_t, b + 0.5))
+                if 0 <= i0 < len(gt_v) and 0 <= i1 < len(gt_v) and i1 > i0:
+                    gt_dv = round(float(np.linalg.norm(gt_v[min(i1, len(gt_v) - 1)] - gt_v[i0])), 3)
+            trans.append({'phase': nm, 'window': [round(float(b - 0.25), 3), round(float(b + 0.5), 3)],
+                          'peak_absacc': round(float(anw.max()), 3),
+                          'max_frame_dv': round(float(dv_frames.max()), 4),
+                          'sum_absacc_dt': round(float((anw * dt).sum()), 3),
+                          'gt_dv_abs': gt_dv})
+        out['transition_metrics'] = trans
 
     # 7) 内部量/轨迹时序（若带 state_analysis.json）
     ana = os.path.join(run, 'analysis', 'state_analysis.json')
