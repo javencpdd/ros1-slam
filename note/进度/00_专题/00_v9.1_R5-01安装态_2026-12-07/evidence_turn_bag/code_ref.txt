@@ -1,0 +1,6 @@
+# T-20261209-04 证据引用（note 纪律：不放入代码副本）
+hook=scripts/verify/lio_turn_bag_hook.sh commit=8faa5557 blob=0ebb31e3f82a145252f3c3c9311bb83bc1e99214
+run=scripts/verify/lio_turn_bag_run.sh commit=8faa5557 blob=a76bdd579fee38122d262acb7d3a7d6456a22d1b
+check=scripts/verify/lio_turn_bag_check.py commit=8faa5557 blob=9f531879f3c56b6572c7372a7a35135cb30902e6
+capture=scripts/verify/lio_turn_capture.py commit=8faa5557 blob=8add9bca418ce73dda81b8129ed9a1bd189202c3
+diag=scripts/verify/lio_t57_plane_diag.sh commit=8faa5557 blob=9585332cefb8f7464e31a0c958d7685d5979416a
