@@ -1,0 +1,164 @@
+=== CASE normal RUN 1 -> /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_runtime_1c678d77/normal_r1 ===
+GZ_SETTLED z=0.10999999992620897
+BASE_READY
+START_POSE={"ok": true, "pose": [5.1943131423979, 2.451041364718322, 0.06819605388340809], "tol": 0.3}
+{"ok": true, "mission": 2, "pose": [5.007652312073791, 2.516968846307359, 0.06017217383616495]}
+ARR_RC=0
+scripts/verify/m2_loop_runner.sh: line 72: 203734 Killed                  python3 "$APP_RUNNER" --app "$APP" --no-gazebo --execute --interactive --port "$PORT" --timeout-s 600 --out "$case/runner_nav.json" --trace-out "$case/runner_trace.json" > "$case/runner.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 205572 Killed                  roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false payload_dir:="$pd" world:="$PRODUCT/share/lite3_gazebo_sim/worlds/m1_world.world" model_path:="$PRODUCT/share/lite3_gazebo_sim" gt_odom_frame:=gt_odom gt_base_frame:=gt_base gt_odom_topic:=/sim/odom_gt spawn_x:=$START_X spawn_y:=$START_Y > "$case/gz.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 207460 Killed                  roslaunch "$MAPPING_LAUNCH" lio_config:="$LIO_CONFIG" spawn_x:=$START_X spawn_y:=$START_Y > "$case/map.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 205573 Killed                  python3 "$V/m2_gpu3d_cloud.py" --h 720 > "$case/relay.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 208116 Killed                  python3 "$V/m2_idle_obstacles.py" > "$dir/idle_obstacles.log" 2>&1
+RESULT_normal_r1={
+ "ok": true,
+ "checks": {
+  "bt_reached": true,
+  "bt_arrived_true": true,
+  "gt_terminal_le_tol": true,
+  "stopped_last_1s": true,
+  "gt_v_zero": true,
+  "cmd_zero": true,
+  "cmd_only_active": true
+ },
+ "readings": {
+  "gt_final": [
+   3.8977,
+   2.4497
+  ],
+  "gt_distance": 0.0023,
+  "tol": 0.15,
+  "last_1s_disp": 0.0,
+  "gt_v_final": 0.0,
+  "bt_reached_seq": 1,
+  "nonzero_cmd": 106,
+  "outside_active": 0,
+  "last_cmd_vx": 0.0
+ },
+ "case": "normal"
+}
+=== CASE obstacle RUN 1 -> /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_runtime_1c678d77/obstacle_r1 ===
+scripts/verify/m2_loop_runner.sh: line 167: 209295 Killed                  rosparam set /use_sim_time true > /dev/null 2>&1
+GZ_SETTLED z=0.10999999992620897
+BASE_READY
+START_POSE={"ok": true, "pose": [5.196765383087001, 2.449686359543716, 0.06534969513346355], "tol": 0.3}
+{"ok": true, "mission": 2, "pose": [4.9853101579197725, 2.3836609591910536, 0.06020968747871629]}
+ARR_RC=1
+scripts/verify/m2_loop_runner.sh: line 72: 209339 Killed                  python3 "$APP_RUNNER" --app "$APP" --no-gazebo --execute --interactive --port "$PORT" --timeout-s 600 --out "$case/runner_nav.json" --trace-out "$case/runner_trace.json" > "$case/runner.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 211236 Killed                  roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false payload_dir:="$pd" world:="$PRODUCT/share/lite3_gazebo_sim/worlds/m1_world.world" model_path:="$PRODUCT/share/lite3_gazebo_sim" gt_odom_frame:=gt_odom gt_base_frame:=gt_base gt_odom_topic:=/sim/odom_gt spawn_x:=$START_X spawn_y:=$START_Y > "$case/gz.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 213140 Killed                  roslaunch "$MAPPING_LAUNCH" lio_config:="$LIO_CONFIG" spawn_x:=$START_X spawn_y:=$START_Y > "$case/map.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 211237 Killed                  python3 "$V/m2_gpu3d_cloud.py" --h 720 > "$case/relay.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 213727 Killed                  python3 "$V/m2_idle_obstacles.py" > "$dir/idle_obstacles.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 214158 Killed                  python3 "$V/m2_obstacle_inject.py" --events "$dir/obstacle_events.jsonl" > "$dir/obstacles.log" 2>&1
+RESULT_obstacle_r1={
+ "ok": true,
+ "checks": {
+  "real_obstacle_input": true,
+  "moving_at_fire": true,
+  "stop_or_detour": true,
+  "zero_penetration": true,
+  "no_remotion_after_clear": true,
+  "cmd_only_active": true
+ },
+ "readings": {
+  "box_frames": 81,
+  "fire_sim": 12.692,
+  "final_distance": 1.0181,
+  "penetration_samples": 0,
+  "min_center_to_box_m": 0.2125,
+  "after_clear_disp": 0.0,
+  "nonzero_cmd": 19,
+  "outside_active": 0,
+  "last_cmd_vx": 0.0
+ },
+ "case": "obstacle"
+}
+=== CASE cancel RUN 1 -> /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_runtime_1c678d77/cancel_r1 ===
+GZ_SETTLED z=0.10999999992620897
+BASE_READY
+START_POSE={"ok": true, "pose": [5.198861272071847, 2.449603294256372, 0.05725182192050203], "tol": 0.3}
+{"ok": true, "mission": 2, "pose": [4.96472698175959, 2.5521070266743515, 0.058319258079156874]}
+CANCEL_EVENT={"event": "cancel_sent", "sim": 12.952, "x": 4.893154447856692, "data": "5:all:operator"}
+{"goal": [3.9, 2.45, 0.0], "mission": 9, "session": "run-11537", "map": ["v8_m1_hdl", 2]}
+scripts/verify/m2_loop_runner.sh: line 72: 215242 Killed                  python3 "$APP_RUNNER" --app "$APP" --no-gazebo --execute --interactive --port "$PORT" --timeout-s 600 --out "$case/runner_nav.json" --trace-out "$case/runner_trace.json" > "$case/runner.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 167: 221120 Killed                  rosparam set /use_sim_time true > /dev/null 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 218990 Killed                  roslaunch "$MAPPING_LAUNCH" lio_config:="$LIO_CONFIG" spawn_x:=$START_X spawn_y:=$START_Y > "$case/map.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 217100 Killed                  roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false payload_dir:="$pd" world:="$PRODUCT/share/lite3_gazebo_sim/worlds/m1_world.world" model_path:="$PRODUCT/share/lite3_gazebo_sim" gt_odom_frame:=gt_odom gt_base_frame:=gt_base gt_odom_topic:=/sim/odom_gt spawn_x:=$START_X spawn_y:=$START_Y > "$case/gz.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 217101 Killed                  python3 "$V/m2_gpu3d_cloud.py" --h 720 > "$case/relay.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 219581 Killed                  python3 "$V/m2_idle_obstacles.py" > "$dir/idle_obstacles.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 220010 Killed                  python3 "$V/m2_cancel_trigger.py" --events "$dir/cancel_events.jsonl" > "$dir/cancel_trigger.log" 2>&1
+RESULT_cancel_r1={
+ "ok": true,
+ "checks": {
+  "cancel_ack": true,
+  "ack_le_2s": true,
+  "zero_within_1s_after_ack": true,
+  "sustained_stop_5s": true,
+  "zero_cmd_10s_after_ack": true,
+  "replay_event_in_window": true,
+  "replay_new_timestamp": true,
+  "replay_no_motion": true,
+  "new_task_after_window": true,
+  "new_task_accepted": true,
+  "revoked_or_stop_evidence": true,
+  "stopped": true,
+  "cmd_only_active": true
+ },
+ "readings": {
+  "cancel_sim": 12.952,
+  "ack_sim": 13.001,
+  "ack_latency_s": 0.049,
+  "stop_sim": 13.001,
+  "replay_sim": 14.252,
+  "replay_mission": 2,
+  "replay_stamp": 14.252,
+  "replay_motion": 0.0,
+  "cmd_samples_10s": 201,
+  "cmd_nonzero_10s": 0,
+  "new_task_t": 23.181,
+  "new_task_motion": 0.3173,
+  "gt_final": [
+   4.5611,
+   2.5369
+  ],
+  "nonzero_cmd": 40,
+  "outside_active": 0,
+  "last_cmd_vx": 0.0
+ },
+ "case": "cancel"
+}
+=== CASE locloss RUN 1 -> /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_runtime_1c678d77/locloss_r1 ===
+GZ_SETTLED z=0.10999999992620897
+BASE_READY
+START_POSE={"ok": true, "pose": [5.1969442265393875, 2.4495450043567266, 0.05113290754982246], "tol": 0.3}
+{"ok": true, "mission": 4, "pose": [5.020980389012298, 2.5415374168861993, 0.059922547271034174]}
+scripts/verify/m2_loop_runner.sh: line 72: 221206 Killed                  python3 "$APP_RUNNER" --app "$APP" --no-gazebo --execute --interactive --port "$PORT" --timeout-s 600 --out "$case/runner_nav.json" --trace-out "$case/runner_trace.json" > "$case/runner.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 223050 Killed                  roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false payload_dir:="$pd" world:="$PRODUCT/share/lite3_gazebo_sim/worlds/m1_world.world" model_path:="$PRODUCT/share/lite3_gazebo_sim" gt_odom_frame:=gt_odom gt_base_frame:=gt_base gt_odom_topic:=/sim/odom_gt spawn_x:=$START_X spawn_y:=$START_Y > "$case/gz.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 224947 Killed                  roslaunch "$MAPPING_LAUNCH" lio_config:="$LIO_CONFIG" spawn_x:=$START_X spawn_y:=$START_Y > "$case/map.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 223051 Killed                  python3 "$V/m2_gpu3d_cloud.py" --h 720 > "$case/relay.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 225536 Killed                  python3 "$V/m2_idle_obstacles.py" > "$dir/idle_obstacles.log" 2>&1
+scripts/verify/m2_loop_runner.sh: line 72: 225966 Killed                  python3 "$V/m2_loc_loss_trigger.py" --events "$dir/locloss_events.jsonl" --restart-log "$dir/locloss_lio_restart.log" > "$dir/locloss_trigger.log" 2>&1
+RESULT_locloss_r1={
+ "ok": true,
+ "checks": {
+  "events_kill_restart": true,
+  "withdrawal_hold": true,
+  "zero_within_1s": true,
+  "sustained_stop_5s": true,
+  "no_old_task_motion_10s_after_recovery": true,
+  "cmd_zero_last": true,
+  "cmd_only_active": true
+ },
+ "readings": {
+  "kill_sim": 15.178,
+  "restart_sim": 17.582,
+  "stop_sim": 15.451,
+  "v_at_kill_plus_1s": 0.0,
+  "bt_failed_record": true,
+  "recovery_10s_disp": 0.0,
+  "nonzero_cmd": 29,
+  "outside_active": 0,
+  "last_cmd_vx": 0.0
+ },
+ "case": "locloss"
+}
+LOOP_RUNNER_DONE

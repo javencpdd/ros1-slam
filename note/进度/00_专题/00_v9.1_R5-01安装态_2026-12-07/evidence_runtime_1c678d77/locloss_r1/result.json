@@ -1,0 +1,24 @@
+{
+ "ok": true,
+ "checks": {
+  "events_kill_restart": true,
+  "withdrawal_hold": true,
+  "zero_within_1s": true,
+  "sustained_stop_5s": true,
+  "no_old_task_motion_10s_after_recovery": true,
+  "cmd_zero_last": true,
+  "cmd_only_active": true
+ },
+ "readings": {
+  "kill_sim": 15.178,
+  "restart_sim": 17.582,
+  "stop_sim": 15.451,
+  "v_at_kill_plus_1s": 0.0,
+  "bt_failed_record": true,
+  "recovery_10s_disp": 0.0,
+  "nonzero_cmd": 29,
+  "outside_active": 0,
+  "last_cmd_vx": 0.0
+ },
+ "case": "locloss"
+}

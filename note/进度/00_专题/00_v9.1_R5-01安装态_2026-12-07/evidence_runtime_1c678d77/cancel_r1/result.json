@@ -1,0 +1,40 @@
+{
+ "ok": true,
+ "checks": {
+  "cancel_ack": true,
+  "ack_le_2s": true,
+  "zero_within_1s_after_ack": true,
+  "sustained_stop_5s": true,
+  "zero_cmd_10s_after_ack": true,
+  "replay_event_in_window": true,
+  "replay_new_timestamp": true,
+  "replay_no_motion": true,
+  "new_task_after_window": true,
+  "new_task_accepted": true,
+  "revoked_or_stop_evidence": true,
+  "stopped": true,
+  "cmd_only_active": true
+ },
+ "readings": {
+  "cancel_sim": 12.952,
+  "ack_sim": 13.001,
+  "ack_latency_s": 0.049,
+  "stop_sim": 13.001,
+  "replay_sim": 14.252,
+  "replay_mission": 2,
+  "replay_stamp": 14.252,
+  "replay_motion": 0.0,
+  "cmd_samples_10s": 201,
+  "cmd_nonzero_10s": 0,
+  "new_task_t": 23.181,
+  "new_task_motion": 0.3173,
+  "gt_final": [
+   4.5611,
+   2.5369
+  ],
+  "nonzero_cmd": 40,
+  "outside_active": 0,
+  "last_cmd_vx": 0.0
+ },
+ "case": "cancel"
+}
