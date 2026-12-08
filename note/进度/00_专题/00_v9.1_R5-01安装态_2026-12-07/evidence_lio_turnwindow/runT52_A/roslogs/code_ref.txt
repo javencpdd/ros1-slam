@@ -2,7 +2,7 @@
 # 生成器（仓库件）
 generator_diag=scripts/verify/lio_t52_turn_diag.sh commit=57853066 blob=24020744bc650f0512a6fdbe9b1d79848fb2f055
 generator_probe=scripts/verify/lio_t52_cloud_probe.py commit=57853066 blob=1f2f2d05fb172231e333420187d0c2895cde7443
-analyzer=scripts/verify/lio_t52_turn_frames.py commit=57853066 blob=0679b12bccfe4a097e61107b2f7ca134426cc12c
+analyzer=scripts/verify/lio_t52_turn_frames.py commit=530887b6 blob=98606a0edf2052801906a82b5bfb6611a68028d7  # LF 修正版；与 57853066 版仅差 CSV 行尾
 # 实跑时由生成器按 console 参数构造的 /tmp 临时件（sha256，内容可由上列生成器+生产源件重建）
 temp_gazebo_launch_sha256=3d7e53cc2d3cec5564ed152bdc17559d8e09139b42362b5622c3b87ab3f1ed8e
 temp_mapping_launch_sha256=65d1d7bda409ec99907c6b844a8fbd65ec2474c090da45d2f3ce573e816a29ce

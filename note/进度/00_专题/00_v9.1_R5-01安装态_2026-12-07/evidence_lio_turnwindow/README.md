@@ -100,7 +100,7 @@
 # 离线逐帧审计（B 组或补录跑；--mapping-log 可选）
 python3 scripts/verify/lio_t52_turn_frames.py --run <run_dir> --out <out_dir> \
   --mapping-log <mappingA.log> --align-json <T-51 align.json>
-# B1–B3/T52 必须带 --mapping-log 才是提交版（effect 列）；B1–B3 另带 --align-json，T52/两对照不带
+# `--mapping-log` 见下行口径：B1–B3/T52 必须带 --mapping-log 才是提交版（effect 列）；B1–B3 另带 --align-json，T52/两对照不带
 # 脚本按本日 mapping 日志前缀 I1208 解析，跨日日志需改前缀
 
 # T-52 同条件补录（容器内；代际 4806aadd；点云时间契约+state dump+既有 IMU/GT/EST 探针）
@@ -119,5 +119,5 @@ bash scripts/verify/lio_stagea_imu_run.sh
 - 历史对照（2d8b2700）与本代际不同构建，是**天然对照**而非严格单变量；其价值在“deskew 关也出现首秒更新侧亏损”，不用于量值验收。两对照的 T-51 对齐 `align_n=1/2`（B/T52 为 17–19），yaw 偏移仅 1–2 帧估计（彼此差约 0.25°）；−3.04/−2.69° 的首秒亏损远大于该不确定度，方向与量级结论不变。
 - 早期 T-50 的 `turn_local_015=26.771` 由 yaw-only 对齐（无 camera_init 15° 锚点）产生，已被 T-51 口径取代（B1 为 27.769）。
 - 更新前状态、匹配 innovation/残差、逐点 XYZ 未取得；这是区分 A/B 的直接缺口。
-- `runT52_A/probe.log` 顶部有启动早于 master 的注册重试（11313），随后正常；cloud 462 帧与 meta 完整，不影响读数。
+- `runT52_A/cloud/probe.log` 顶部有启动早于 master 的注册重试（11313），随后正常；cloud 462 帧与 meta 完整，不影响读数。
 - `evidence_scan_obs/run8_diag/scan.log` 工作区改动留在本卡之外，未暂存。
