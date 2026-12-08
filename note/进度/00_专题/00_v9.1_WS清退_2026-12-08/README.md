@@ -12,7 +12,7 @@
 | ① `ws/README.md` 导航职责迁移完成且无断链 | 已完成：`ws/README.md`（83 行）删除，其「按工作查入口／自研包与接口索引／工作边界」三节整体迁入 `navigation/README.md`，其余引用改指权威入口；整仓 lint 断链数删除前后一致（36），`navigation/README.md` 仓内相对链接 23 条无断链 | `lint_before_delete.out`／`lint_after_final.out`（两件逐字节相同） |
 | ② 全部活引用改完并有正反控 | 已完成：9 个文件改毕（见 §三）；正控＝VCC／lint／docs／容器门禁四组读数删除前后一致；反控＝把 `ws/` 移走即触发 VCC `rc=9` 拒跑 | `vcc_host_before.out`／`vcc_host_after.out`／`vcc_host_negative_ws_absent.out`／`gate_container_before.out`／`gate_container_final.out` |
 | ③ R4-07I 出口证据 `ws_clear_audit` 的可复核口径有书面说明 | 已完成：见 §四 | `ws_clear_audit_after.txt` |
-| ④ 删除范围只限主仓 `ws/`，退净与独立 L1 PASS | 删除范围＝主仓 `ws/` 顶层 8 项全清（1.2G）；容器命名卷与 `subprojects/simulation/ws` 未动（见 §五）；L1 见 §九 | `ws_inventory_before.txt`／`volumes_and_simws_after.txt` |
+| ④ 删除范围只限主仓 `ws/`，退净与独立 L1 PASS | 删除范围＝主仓 `ws/` 顶层 8 项全清（1.2G）；容器命名卷与 `subprojects/simulation/ws` 未动（见 §五）；独立 L1 总评 PASS，报告＝本目录 `L1_独立复核报告.md`（附 3 处文字更正，已按报告订正本文） | `ws_inventory_before.txt`／`volumes_and_simws_after.txt` |
 
 ## 二、删除范围与实测
 
@@ -69,7 +69,7 @@ R4-07I-5 的原始口径（`note/进度/00_专题/00_v9.1_R4-07I_第三方归宿
 
 口径说明（书面）：
 
-- 干净检出对照用**本次提交的 index tree**（`git write-tree`；因本文件自身内容含该 tree 哈希，取「除本文件外的全部本次改动」的 tree `797a4b09d5f9bb37e7e8c75715e5c796e9526629`）而非工作树，证明 `ws/src` 缺席不依赖工作树残留；提交后复核式＝`git archive HEAD | tar -t | grep '^ws/'` 应只出 `ws/` 与 `ws/.gitkeep`；
+- 干净检出对照用**本次提交的 index tree**（`git write-tree`；因 `ws_clear_audit_after.txt` 自身内容含该 tree 哈希，取「除该文件自身外的全部本次改动」的 tree `797a4b09d5f9bb37e7e8c75715e5c796e9526629`）而非工作树，证明 `ws/src` 缺席不依赖工作树残留；提交后复核式＝`git archive HEAD | tar -t | grep '^ws/'` 应只出 `ws/` 与 `ws/.gitkeep`；
 - 原口径里 `ws` 下的忽略件（`.build.lock` 等）已随清退消失，故「忽略件」一行由 `!! ws/.build.lock` 变为空——这是清退的**预期结果**，不是口径失效；
 - 保留 `ws/` 根与 `.gitkeep` 的理由见 §六；因此 `ws/` 仍是仓身在位的真实目录，R4-07I 出口证据中「`repo_root()` 以 `note/` +（`ws/src` 或 `navigation`）为标记」的判据继续成立（`navigation/` 在位）。
 - 复核命令（任意时刻可重跑）：
@@ -103,7 +103,7 @@ R4-07I-5 的原始口径（`note/进度/00_专题/00_v9.1_R4-07I_第三方归宿
 | 宿主 VCC | `rc=6`；文档=68 单点引用=798 OK=524 RED=45 AMBER=69；目标=150／忽略集内=21 | 同上，逐项相同 |
 | 宿主 VCC 可见文件数 | 126571 | 125154（−1417，全部来自 `ws/` 生成物） |
 | 容器门禁（整仓可写容器，用户 `ros1-slam`） | ISO `rc=1`（`ws_src_files=0`）／DC `rc=0`／PYST `rc=0`（被检 69）／VCC `rc=6` | 同上（`gate_container_final.out`，去时间戳后与 `gate_container_before.out` 逐行相同） |
-| 整仓 lint | 断链 36／孤儿 378／戳失真 22 | 逐字节相同；清退后复跑 `rc=5`、计数不变（`lint_docs_final_with_rc.out`） |
+| 整仓 lint | 断链 36／孤儿 378／戳失真 22 | 逐字节相同；清退后复跑 `rc=5`、计数不变（`lint_docs_final_with_rc.out`）。专题 README 入库后再跑：面 529→530、孤儿 378→379（新增件自身），断链仍 36 |
 | `docs --check` | `[fail] 04 段数 548 ≠ 期望 537`（既有） | 逐字节相同；复跑 `rc=9`（`lint_docs_final_with_rc.out`） |
 
 VCC 唯一实质差异＝「面条件」里忽略件的**解析路径**：`ws/install/share/lite3_gazebo_sim/*` 9 件改解析到 `subprojects/simulation/ws/install/share/lite3_gazebo_sim/*`（同名仿真分仓安装件），另 1 件由 `workspaces/…/c0c006b9…/elevation.py` 换为 `workspaces/…/693efd63…/70_scan.launch`；目标总数 150／忽略集内 21 与全部计数、判定不变。另有一条 AMBER 的目标路径同步改为仿真分仓（同一文件同一行 55，档位仍 AMBER）。
@@ -133,12 +133,14 @@ VCC 唯一实质差异＝「面条件」里忽略件的**解析路径**：`ws/in
 
 ## 十一、附记：`ros1-slam-dev`／`ros1-slam-sim` 里 PYST `rc=123` 与本卡无关
 
-`pyst_dev_ro_mount_note.out`：这两个容器把 `navigation` 挂为 **ro**，`v_py_static.sh` 的 `python3 -m py_compile` 写 `__pycache__` 必失败（`OSError: [Errno 30] Read-only file system`），7 件全部在 `navigation/` 下 → 该姿势下 PYST 恒 `rc=123`（被检件数仍 69）。同一件在整仓可写容器内 `py_compile OK`。在册姿势（整仓可写容器 + 用户 `ros1-slam`）下删除前后四件读数完全一致（§七）。
+`pyst_dev_ro_mount_note.out`：这两个容器把 `navigation` 挂为 **ro**，`v_py_static.sh` 的 `python3 -m py_compile` 写 `__pycache__` 必失败（`OSError: [Errno 30] Read-only file system`），**26 件** `[FAIL]` 全部在 `navigation/` 下（证据原件 26 行） → 该姿势下 PYST 恒 `rc=123`（被检件数仍 69）。同一件在整仓可写容器内 `py_compile OK`。在册姿势（整仓可写容器 + 用户 `ros1-slam`）下删除前后四件读数完全一致（§七）。
 
 ## 十二、已知残余
 
 - `ros1-slam-dev`／`ros1-slam-sim` 仍带旧 bind `宿主 ws/src → /opt/ros1-slam/ws/src`（创建于 2026-12-03／04，早于 R4-07I-5 撤挂载）。宿主 `ws/src` 已不存在，容器内该路径现为空；若**重启**（非重建）这两个容器，Docker 可能按旧挂载在主仓重建 root 属主空 `ws/src`。现行 `docker/docker-compose.yml:105` 已不挂 `ws/src`，重建容器即消除。
 - `ws/` 根按 §六 保留为占位目录；若日后裁定放宽 VCC 根自检，可再删净。
+- `note/计划书v8.1/README.md:19` 仍有一枚真链接 `[ws入口](../../ws/README.md)`：v8.1 属历史计划书，按队列「历史件不回改、只在证据登记」未动；全仓断链检查（lint）不覆盖该面故不报红。L1 报告 R1 已登记为由主理人裁定的口径条件。
+- `web/index.html:518` 标签文字仍写「依据：项目架构与目录 · ws/README」（纯文本、非链接）：官网属 R4-05 范围，不在本卡作用域，未动。L1 报告 R2 已登记。
 
 ## 十三、证据清单
 
