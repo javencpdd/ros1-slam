@@ -4,11 +4,10 @@
 在装有 ROS1 的容器内运行：读取 /livox/imu（sensor_msgs/Imu）、/Odometry、
 /rslidar_points（sensor_msgs/PointCloud2）与 /tf_static，输出：
   - real_imu_turn.jsonl   转向窗 ±2 s 的逐帧 IMU（stamp/acc/gyro）
-  - real_imu_stats.json   全段与转向窗的加速度/角速度统计
   - real_cloud_frames.jsonl 每帧点数与 time/timestamp 字段统计
   - real_cloud_fields.json  PointCloud2 字段签名（逐帧一致性）
   - real_odom_turn.jsonl  转向窗 ±2 s 的在线里程计
-  - real_meta.json        bag 身份、帧数、转向窗定义与 yaw 峰值
+  - real_meta.json        bag 身份、帧数、转向窗定义与 yaw 峰值、全段/转向窗 IMU 统计（L1 O2）
 
 用法（容器内）：
   source /opt/ros/noetic/setup.bash
