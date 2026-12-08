@@ -107,6 +107,19 @@ bool LaserMapping::LoadParams(ros::NodeHandle &nh) {
         }
     }
 
+    // 2026-12-08（T-54，默认关闭，只读观测）：更新前/后位姿与残差统计。
+    nh.param<bool>("debug/update_probe_en", update_probe_en_, false);
+    nh.param<std::string>("debug/update_probe_path", update_probe_path_, update_probe_path_);
+    if (update_probe_en_) {
+        update_probe_ofs_.open(update_probe_path_, std::ios::out | std::ios::trunc);
+        if (update_probe_ofs_.is_open()) {
+            LOG(INFO) << "[update-probe] enabled -> " << update_probe_path_;
+        } else {
+            LOG(WARNING) << "[update-probe] open failed: " << update_probe_path_;
+            update_probe_en_ = false;
+        }
+    }
+
     nh.param<float>("ivox_grid_resolution", ivox_options_.resolution_, 0.2);
     nh.param<int>("ivox_nearby_type", ivox_nearby_type, 18);
 
@@ -331,10 +344,15 @@ void LaserMapping::Run() {
         [&, this]() {
             // iterated state estimation
             double solve_H_time = 0;
+            // 2026-12-08（T-54，默认关闭）：更新前状态，仅观测。
+            state_ikfom state_pre = kf_.get_x();
             // update the observation model, will call nn and point-to-plane residual computation
             kf_.update_iterated_dyn_share_modified(options::LASER_POINT_COV, solve_H_time);
             // save the state
             state_point_ = kf_.get_x();
+            if (update_probe_en_) {
+                DumpUpdateProbe(state_pre, state_point_);
+            }
             euler_cur_ = SO3ToEuler(state_point_.rot);
             pos_lidar_ = state_point_.pos + state_point_.rot * state_point_.offset_T_L_I;
         },
@@ -722,6 +740,41 @@ void LaserMapping::DumpStateDebug() {
     state_dump_ofs_ << "]}\n";
     state_dump_ofs_.flush();
     state_dump_count_++;
+}
+
+void LaserMapping::DumpUpdateProbe(const state_ikfom &pre, const state_ikfom &post) {
+    if (!update_probe_en_ || !update_probe_ofs_.is_open()) {
+        return;
+    }
+    vect3 e_pre = SO3ToEuler(pre.rot);
+    vect3 e_post = SO3ToEuler(post.rot);
+    Eigen::Quaterniond q_pre(pre.rot);
+    Eigen::Quaterniond q_post(post.rot);
+    double res_abs = 0.0, res_sum = 0.0;
+    for (float r : residuals_) {
+        res_abs += std::fabs(r);
+        res_sum += r;
+    }
+    double res_n = static_cast<double>(residuals_.size());
+    update_probe_ofs_ << std::setprecision(10)
+                      << "{\"schema\":\"faster_lio_update_probe/v1\",\"seq\":" << update_probe_count_
+                      << ",\"stamp\":" << lidar_end_time_
+                      << ",\"pre_pos\":[" << pre.pos[0] << "," << pre.pos[1] << "," << pre.pos[2] << "]"
+                      << ",\"pre_q\":[" << q_pre.x() << "," << q_pre.y() << "," << q_pre.z() << "," << q_pre.w() << "]"
+                      << ",\"pre_yaw_deg\":" << e_pre[2] * 180.0 / M_PI
+                      << ",\"post_pos\":[" << post.pos[0] << "," << post.pos[1] << "," << post.pos[2] << "]"
+                      << ",\"post_q\":[" << q_post.x() << "," << q_post.y() << "," << q_post.z() << "," << q_post.w() << "]"
+                      << ",\"post_yaw_deg\":" << e_post[2] * 180.0 / M_PI
+                      << ",\"d_yaw_deg\":" << (e_post[2] - e_pre[2]) * 180.0 / M_PI
+                      << ",\"d_pos\":[" << (post.pos[0] - pre.pos[0]) << "," << (post.pos[1] - pre.pos[1]) << ","
+                      << (post.pos[2] - pre.pos[2]) << "]"
+                      << ",\"effect\":" << effect_feat_num_
+                      << ",\"res_n\":" << res_n
+                      << ",\"res_mean\":" << (res_n > 0 ? res_sum / res_n : 0.0)
+                      << ",\"res_abs_mean\":" << (res_n > 0 ? res_abs / res_n : 0.0)
+                      << "}\n";
+    update_probe_ofs_.flush();
+    update_probe_count_++;
 }
 
 void LaserMapping::PublishOdometry(const ros::Publisher &pub_odom_aft_mapped) {

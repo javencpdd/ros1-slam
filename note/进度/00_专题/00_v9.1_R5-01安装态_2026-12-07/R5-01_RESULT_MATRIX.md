@@ -230,3 +230,17 @@
 
 - 证据：`evidence_lio_turnwindow/shift24/README.md`、`run24_{1,2,3}/`（含 cloud/audit/roslogs）、`compare.json`；工装 `scripts/verify/lio_t53_shift_diag.sh`、`lio_t53_shift_compare.py`；L1 见该目录报告。
 - 边界：纯仿真；GT 仅评估；生产/外参/判据未改；S3 0.180 m 挂账；M2 未启动；`run8_diag/scan.log` 未动。
+
+## 14. 2026-12-08 T-54：更新前/后观测（第四例外，默认关闭）与 4.85 m 复现
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 观测扩展 | `debug/update_probe_en=false`（默认关）+ path；同扫描记 pre/post 位姿、`d_yaw`、effect、残差均值/绝对均值；`.h` +7、`.cc` +53，0 删除；改前/改后 sha 已登 `note/04` 第四例外 | 只读、默认行为不变 |
+| 代际/复现 | build_key `59a89280…`、identity `d31602bc…`、`libfaster_lio.so` `00122855…`（与 4806aadd 仅差本观测）；原 4.85 m 跑 `lio_loop=53.556 m`、A③ 0.874、A④ 0.0881（9 PASS/2 FAIL） | 异常复现 |
+| 直接分解 | 零点 26.317；首个 post 异常 26.545（pre −0.359°、post −0.641°、d_yaw −0.282°、effect 406、残差绝对均值 0.049 m）；onset..+1 **Σd_yaw −2.92°**（10 帧，effect 均值 400）；26.36–26.76 五帧 −2.26° | **更新施加负航向修正并累积** |
+| 预测无责 | 从上一 post 用同一 IMU 流按滤波器积分复演到当前扫描，与 pre 差 **≤0.22°/扫描**；每扫描 14–23 IMU 样本、末端距扫描结束 2–5 ms；gyro−GT 首秒 −0.227° | pre 与 IMU 一致；非传播/输入 |
+| 修复对象 | 更新内部具体偏差仍未分离（残差旋转分量未记），但候选收敛为**扫描时间基线**：快照云被按 `header+t_max(0.071–0.100 s)` 或 time=0 回退 `header+0.1 s` 当扫掠；deskew 开/关两代际首秒亏损同现、2.4 m 放大 3.6–5.6× | 建议 `mapping/snapshot_scan`（默认关，true 时 end=header、deskew no-op）**属第三方行为变更，须先核准** |
+| 验收法 | 修后本 probe：转向首秒 `d_yaw` 回落 |≤0.2°/扫描| 且 pre/post 贴 GT；再 4.85 m 三轮 A④<1% 且 LIO 轨迹与 GT 一致；2.4 m 仅诊断 | 未核准前不改行为 |
+
+- 证据：`evidence_update_probe/README.md`、`evidence_lio_turnwindow/t54_4p85/run1/`（update_probe、analysis、cloud、roslogs）、`evidence_update_probe/{build.log,build.rc,identity.json,install.ready.json}`；工装 `scripts/verify/lio_t54_update_diag.sh`、`lio_t54_update_analysis.py`；L1 见该目录报告。
+- 边界：纯仿真；GT 仅评估；观测默认关、生产行为不变；A④ 不作稳定门；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。

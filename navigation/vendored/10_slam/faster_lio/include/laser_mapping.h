@@ -178,6 +178,13 @@ class LaserMapping {
     std::ofstream state_dump_ofs_;
     long state_dump_count_ = 0;
 
+    // 2026-12-08（T-54，默认关闭，只读观测）：同扫描更新前/后位姿与残差统计。
+    bool update_probe_en_ = false;
+    std::string update_probe_path_ = "/tmp/faster_lio_update_probe.jsonl";
+    std::ofstream update_probe_ofs_;
+    long update_probe_count_ = 0;
+    void DumpUpdateProbe(const state_ikfom &pre, const state_ikfom &post);
+
     PointCloudType::Ptr pcl_wait_save_{new PointCloudType()};  // debug save
     nav_msgs::Path path_;
     geometry_msgs::PoseStamped msg_body_pose_;
