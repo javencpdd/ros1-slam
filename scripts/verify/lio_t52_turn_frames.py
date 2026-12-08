@@ -174,6 +174,7 @@ def main():
     # mapping log (optional): wall -> sim via IMU wall/stamp, attach to nearest frame
     map_rows = []
     if a.mapping_log and os.path.isfile(a.mapping_log):
+        # 仅适用本日日志前缀 I1208/2026-12-08；跨日日志需改这两处
         pat = re.compile(r'^I1208 (\d\d:\d\d:\d\d\.\d+) .*\[ mapping \]: In num: (\d+) '
                          r'downsamp (\d+) Map grid num: (\d+) effect num : (\d+)')
         for line in open(a.mapping_log, encoding='utf-8', errors='replace'):

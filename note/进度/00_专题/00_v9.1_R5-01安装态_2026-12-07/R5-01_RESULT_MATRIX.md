@@ -205,12 +205,12 @@
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
 | 逐帧口径 | T-51 固定对齐；LIO 航向先左乘 `Ry(15°)` 再取 yaw（未修正时 120° 附近有 −4.5° 伪差）；零点=GT yaw rate>0.05 连续 2 帧；首个异常=航向误差 >0.5° 连续 2 帧 | 与 T-51 JSON 对齐逐值为 0 |
-| 最后正常/首异常帧 | 六跑（B1/B2/B3/T52/ctrl0.6/ctrl0.3）首异常均在 onset **+0.145..0.232 s**，该帧 yaw −0.54..−1.01°、位置仅 0.051–0.079 m、effect 393–416；位置 0.10/0.15 m 分别在 +0.286..0.965 s / +0.594..1.467 s | 首异常早于 0.15 m 越线 **0.5–1.3 s**，跨跑一致 |
+| 最后正常/首异常帧 | 六跑（B1/B2/B3/T52/ctrl0.6/ctrl0.3）首异常均在 onset **+0.145..0.232 s**，该帧 yaw −0.54..−1.01°、位置仅 0.051–0.094 m、effect 393–408；位置 0.10/0.15 m 分别在 +0.286..0.965 s / +0.594..1.467 s | 首异常→0.15 m 为 **0.42–1.30 s**（相对最后正常帧 0.51–1.39 s），跨跑一致 |
 | IMU vs 更新 | onset..+1 s：gyro−GT ≤0.22°；LIO−gyro **−1.69..−3.62°**；cmd→onset 窗 LIO−gyro ≤0.06° | **偏差在点云更新侧，不在 IMU 预测** |
 | deskew 天然对照 | `2d8b2700`、逐点 time 全 0（deskew 关）：0.6 rad/s 首秒 LIO−gyro **−3.04°**、0.3 rad/s **−2.69°** | 首秒亏损与 deskew 无关，且不随转速成比例（固定时间基线偏移亦不成立） |
-| T-52 补录 | 代际 `4806aadd`、限幅 1.0/1.0、state dump+点云补录；`drift=0.712 fly=0.1276`、9 PASS/2 FAIL 复现；点云 462 帧 time 462/462 非零（t 0.019–0.082 s，`end_calc−下一 hdr` 中位 −0.0185 s）；IMU 14–20 样本/扫描、内隙 ≤5 ms；effect 转前 400→转窗 361（min 228）；14 处丢帧 0.190–0.226 s，转向窗内 1 处（28.66 s，晚于首异常与 0.15 m） | 点云/IMU 输入无缺口；**配准残差/innovation 未提供、更新前状态未记录**；插件逐点 time 为序号合成 |
+| T-52 补录 | 代际 `4806aadd`、限幅 1.0/1.0、state dump+点云补录；`SMOKE_LIO lio_loop=94.851 lio_gt_delta=94.139`、9 PASS/2 FAIL 复现（smoke A③ drift=0.712 是 GT 回环）；点云 462 帧 time 462/462 非零（t_min/t_max 中位 0.019/0.082 s，`end_calc−下一 hdr` 中位 −0.0185 s）；IMU 14–20 样本/扫描、内隙 ≤5 ms；effect 转前 400→转窗 361（min 228）；14 处丢帧 0.190–0.226 s，转向窗内 1 处（28.66 s，晚于首异常与 0.15 m） | 点云/IMU 输入无缺口；**配准残差/innovation 未提供、更新前状态未记录**；插件逐点 time 为序号合成 |
 | 判定 | 最早直接证据：**扫描-地图更新在转动起始**；排除 IMU 输入、deskew、丢帧、匹配饥饿、状态量先兆（均更晚或无关） | Stage A 出口未变，不启 M2 四工况 |
 | 两解释与最小实验 | A 扫描-地图对应/几何 vs B IEKF 更新动力学；**最小实验：转向点 4.85 m→2.4 m（或反向转）单变量**；偏置随几何变⇒A，不变⇒B | 若 A：对应一致性/鲁棒加权，复验本卡 LIO−gyro 回落与 0.15 m 移出；若 B：更新参数/结构需另授权 |
 
-- 证据：`evidence_lio_turnwindow/README.md`、`B{1,2,3}/`、`runT52_A/`（含 `cloud/`、`logs/`、`audit/`）、`ctrl_deskewoff_run1_default/`、`ctrl_deskewoff_run2_slow/`、`input_vs_update_6runs.json`；L1 见该目录报告。
+- 证据：`evidence_lio_turnwindow/README.md`、`B{1,2,3}/`、`runT52_A/`（含 `cloud/`、`roslogs/`〔mapping/gazebo 数据日志+sha+code_ref，非忽略路径〕、`audit/`）、`ctrl_deskewoff_run1_default/`、`ctrl_deskewoff_run2_slow/`、`input_vs_update_6runs.json`；L1 见该目录报告。
 - 边界：纯仿真；GT 仅评估；生产参数/外参/判据未改；S3 直行 0.180 m 偏差继续挂账；`run8_diag/scan.log` 未动。

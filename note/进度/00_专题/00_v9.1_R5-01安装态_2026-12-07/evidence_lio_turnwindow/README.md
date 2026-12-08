@@ -9,10 +9,10 @@
 ## 0. 结论
 
 **最早可见的持续异常在“点云扫描更新”这一环，不在 IMU 预测。** 以 GT 实际转动起（yaw rate>0.05 rad/s 连续 2 帧）为零点：
-- 首个异常帧出现在 **onset +0.145..0.232 s**（六跑 0.145/0.149/0.163/0.175/0.225/0.232 s），该帧 LIO 航向已偏离 **−0.54..−1.01°**，而位置仍只有 0.051–0.079 m（<0.10）；
+- 首个异常帧出现在 **onset +0.145..0.232 s**（六跑 0.145/0.149/0.163/0.175/0.225/0.232 s），该帧 LIO 航向已偏离 **−0.54..−1.01°**，而位置仍只有 0.051–0.094 m（<0.10）；
 - 位置误差首次持续越 0.15 m 在 **onset +0.59..1.47 s**（B/T52：+0.85/+0.93/+1.47/+1.07；对照 +0.59/+0.72）；
 - 同窗 IMU 陀螺积分与 GT 航向差 ≤**0.22°**，LIO−陀螺积分差 −1.69..−3.62°（onset..+1 s）⇒ **偏差由更新修正引入，不是 IMU 预测输入**；
-- 有效匹配数在首个异常帧仍健康（effect **393–416**），IMU 覆盖 14–20 样本/扫描、最大内隙 5 ms；
+- 有效匹配数在首个异常帧仍健康（effect **393–408**），IMU 覆盖 14–20 样本/扫描、最大内隙 5 ms；
 - **逐点时间/deskew 不是首秒异常的判别因素**：`time` 全 0（deskew 关）的 0.6/0.3 rad/s 历史对照同样出现首秒 −3.04/−2.69° 的更新侧亏损，且亏损不随转速成比例（0.3 vs 0.6 相近），固定时间基线偏移解释也不成立。
 
 **当前仍有两种解释**：A. 扫描-地图对应关系/几何在转动起始处的偏置；B. IEKF 更新动力学本身。**最小区分实验**：同条件转向但把转向点从 4.85 m 改到 2.4 m（或反向转），其余不变——偏置随几何改变 ⇒ A；不随 ⇒ B。取更新前状态与匹配 innovation 需给 vendored faster_lio 加诊断记录（本轮未做，属授权边界）。
@@ -21,7 +21,7 @@
 
 - **零点**：GT 航向角速度 >0.05 rad/s 且连续 2 个 GT 样本（50 Hz）；另报 T-51 的 0.2 rad/s 约定。
 - **对齐**：完全复用 T-51 的固定运动前一次对齐；`turn_frames.json` 的 `align_check_vs_t51` 与 T-51 JSON 逐值一致（d_yaw=0，d_t=0）。
-- **航向口径修正**：`camera_init` 是首帧 rslidar（pitch 15°）；直接 `qyaw(R_odom)` 会把“绕机体 z 的纯偏航”当成倾斜系里的共轭旋转，在 ψ≈120° 处产生 **−4.5°** 伪差。本卡改为 `qyaw(Ry(15°)·R_odom)`，与 T-51 位置对齐同式。早期草稿的“LIO 少转 3–6°”部分来自此伪差；修正后首秒仍剩 −1.7..−3.6°（见 §2），结论方向不变、量值以本版为准。
+- **航向口径修正**：`camera_init` 是首帧 rslidar（pitch 15°）；直接 `qyaw(R_odom)` 会把“绕机体 z 的纯偏航”当成倾斜系里的共轭旋转，在 ψ≈120° 处产生 **−4.5°** 伪差。本卡改为 `qyaw(Ry(15°)·R_odom)`，与 T-51 位置对齐同式；实测在 ψ≈120° 处原始值与真值差 **−4.5°**（解析简式随姿态而异，不作通式）。早期草稿的“LIO 少转 3–6°”部分来自此伪差；修正后首秒仍剩 −1.7..−3.6°（见 §2），结论方向不变、量值以本版为准。
 - **yaw 分解**：每扫描（LIO 发布=更新后）取 `dyaw_LIO`、`dyaw_gyro`（IMU 三轴投影到机体 z：`wz·cos15° − wx·sin15°` 的区间积分）、`dyaw_GT`；`resid = LIO − gyro` 即更新修正。IMU 覆盖按扫描 `[header, end_calc]` 计数。
 - **首个异常帧**：|yaw 误差（锚定 onset−0.8..−0.3 s 中值）| > **0.5°** 且连续 2 帧；位置持续越线另按 0.10/0.15 m 连续 5 帧（T-51 口径）。
 - **状态 dump**：每扫描一条（更新后），`bg/ba/grav/cov` 与转前 3 s 基线比，6×MAD、连续 3 帧。
@@ -37,8 +37,8 @@
 | ctrl 0.6（T-21） | 2d8b2700 | **全 0＝deskew 关** | 28.229 | 28.227 | +0.121 / −0.41 / +0.02 | **+0.225 / −0.69 / −0.15** | +0.319 | +0.722 |
 | ctrl 0.3（T-21） | 2d8b2700 | **全 0＝deskew 关** | 25.014 | 25.013 | +0.088 / −0.09 / −0.20 | **+0.175 / −0.54 / −0.34** | +0.286 | +0.594 |
 
-- 六跑首异常均在 **onset+0.15..0.23 s**，位置 0.10/0.15 m 均更晚（0.15 m 晚 0.5–1.3 s）。
-- “最后正常帧”按 0.5° 阈值取；B1/B2 该帧已含 0.05–0.13 s 转动，故已见 −0.18..−0.39° 的起步抬升，属阈值口径而非真正无转动帧。
+- 六跑首异常均在 **onset+0.145..0.232 s**，位置 0.10/0.15 m 均更晚：首异常→0.15 m 为 **0.42–1.30 s**（相对最后正常帧为 0.51–1.39 s）。
+- “最后正常帧”按 0.5° 阈值取；六跑该帧均已含 0.05–0.13 s 转动（yaw −0.09..−0.41°），属阈值口径而非真正无转动帧。
 
 ### 输入 vs 更新分解（同一固定对齐；单位 °）
 
@@ -57,9 +57,9 @@
 | ctrl0.3 | onset..+1 | +16.06 | −0.16 | −2.85 | **−2.69** |
 | ctrl0.3 | +1..+3 | +32.47 | −0.08 | −2.03 | −1.94 |
 
-- **cmd→onset 窗六跑 LIO−gyro ≤0.06°**：转动指令后的角斜坡段没有异常；异常严格从实际转动开始。
+- **cmd→onset 窗 B/T52 四跑 LIO−gyro ≤0.06°**（两历史对照该窗无 IMU 样本，记 null）：转动指令后的角斜坡段没有异常；异常严格从实际转动开始。
 - **onset..+1 s**：陀螺输入 ≤0.22°；更新侧 −1.69..−3.62°。**deskew 关的两跑同样 −3.04/−2.69°**，且 0.3 rad/s 未按比例减半。
-- +1..+3 s 各跑不一致（−1.4..+2.5°），说明首秒亏损不是简单常值偏置；本卡只把“首秒更新侧抬升”作为可重复事实。
+- +1..+3 s 六跑不一致（**−1.94..+2.45°**），说明首秒亏损不是简单常值偏置；本卡只把“首秒更新侧抬升”作为可重复事实。
 
 ### 状态 dump 首持续异常（6×MAD、3 帧，dt 相对 onset）
 
@@ -75,8 +75,8 @@
 ## 3. T-52 同条件补录（`runT52_A/`）
 
 - 代际/配置：`4806aadd…`（identity `7527e1e1…`）；实验 `/tmp` launch 限幅 `lin/ang=1.0`；state dump 开；`/rslidar_points` 补录。**生产 launch/URDF/yaml/插件未改**。
-- 复现结果：`SMOKE drift=0.712 gt_drift=0.712 fly_ratio=0.1276 rtf=0.447`；`SUMMARY marks pass=9 fail=2`（A③/A④ FAIL，与原异常同族）。
-- **点云时间契约（462 帧）**：`time` 字段 462/462 非零；`t_min` 中位 **0.0189 s**（0.0002–0.0322），`t_max` 中位 **0.0818 s**（0.0701–0.0996）；`end_calc=hdr+t_max` 与 LIO 发布 stamp 中位差 **0.0000 s**（最大 5.5 ms）；`end_calc − 下一帧 hdr` 中位 **−0.0185 s**；header 间隔中位 0.101 s。
+- 复现结果：**`SMOKE_LIO lio_loop=94.851 gt_loop=0.712 lio_gt_delta=94.139 samples=248`**（真实 LIO 回环误差 94.85 m，与原异常同族）；smoke 数字行 `drift=0.712 gt_drift=0.712 fly_ratio=0.1276 rtf=0.447`、`SUMMARY pass=9 fail=2`——其中 A③ `drift` 取自 `/sim/odom_gt`（GT 回环），不是 LIO 读数。
+- **点云时间契约（462 帧）**：`time` 字段 462/462 非零；`t_min` 中位 **0.0189 s**（0.0002–0.0322），`t_max` 中位 **0.0818 s**（0.0701–0.0996）；`end_calc=hdr+t_max` 与 LIO 发布 stamp：438/462 帧有对应 `/Odometry`（前 24 帧早于 LIO 启动），匹配帧中位差 **0.0000 s**、最大 5.5 ms；`end_calc − 下一帧 hdr` 中位 **−0.0185 s**；header 间隔中位 0.101 s。
 - **来源**：`livox_points_plugin` 对单次 Gazebo 扫描按点序号合成 `offset_time = 5 µs × i`（`livox_points_plugin.cpp:615`），并非真实逐点采样时刻；adapter 原样透传为 `time`（秒）。因此“有逐点时间”不等于“有真实帧内运动”，但它也**不是首秒异常的判别因素**（§2 的 deskew 关对照）。
 - **IMU 覆盖**：9544 条；每扫描 14–20 样本（中位 17），扫描内最大 IMU 间隙 **5 ms** ⇒ 传播输入无缺口。
 - **有效匹配数**：`mappingA.log` 逐扫描 `effect num`，转前中位 **400**、转窗中位 **361**、最小 **228**；首个异常帧 effect 406。配准残差/innovation 未发布，**该量缺失**。
@@ -86,7 +86,7 @@
 ## 4. 判定与下一步
 
 1. **最后正常帧 / 首个异常帧**：见 §2 表；六跑首异常一致落在 onset+0.15..0.23 s，跨跑一致；首个异常是 **LIO 航向相对 IMU 积分的更新侧修正**，位置 0.10/0.15 m 均在后。
-2. **最早有直接证据的异常环节**：**点云扫描更新（IEKF measurement update）**。排除项：IMU 预测输入（≤0.22°）、逐点时间/deskew（deskew 关对照同现）、丢帧（首异常帧有扫描）、有效匹配饥饿（effect 393–416）、状态量先兆（均更晚）。注意“更新侧”是由“发布=更新后 + 传播只用陀螺”测得的差值，更新前状态本身未记录。
+2. **最早有直接证据的异常环节**：**点云扫描更新（IEKF measurement update）**。排除项：IMU 预测输入（≤0.22°）、逐点时间/deskew（deskew 关对照同现）、丢帧（首异常帧有扫描）、有效匹配饥饿（effect 393–408）、状态量先兆（均更晚）。注意“更新侧”是由“发布=更新后 + 传播只用陀螺”测得的差值，更新前状态本身未记录。
 3. **两种解释与最小实验**：
    - A. **扫描-地图对应/几何**：直行期建立的地图与原地转动首扫的对应关系在转动起点产生偏航偏置；
    - B. **IEKF 更新动力学**：测量有效但增益/协方差把状态拉回。
@@ -100,6 +100,8 @@
 # 离线逐帧审计（B 组或补录跑；--mapping-log 可选）
 python3 scripts/verify/lio_t52_turn_frames.py --run <run_dir> --out <out_dir> \
   --mapping-log <mappingA.log> --align-json <T-51 align.json>
+# B1–B3/T52 必须带 --mapping-log 才是提交版（effect 列）；B1–B3 另带 --align-json，T52/两对照不带
+# 脚本按本日 mapping 日志前缀 I1208 解析，跨日日志需改前缀
 
 # T-52 同条件补录（容器内；代际 4806aadd；点云时间契约+state dump+既有 IMU/GT/EST 探针）
 NAV_INSTALL_PREFIX=<gen>/install LIO_IMU_OUT=<run_dir> STATE_DUMP=<run_dir>/faster_lio_state.jsonl \
@@ -108,13 +110,14 @@ DIAG_SCRIPT=/opt/ros1-slam/scripts/verify/lio_t52_turn_diag.sh \
 bash scripts/verify/lio_stagea_imu_run.sh
 ```
 
-- 证据：`B1|B2|B3/{turn_frames.json,turn_frames.csv,mappingA.log}`、`runT52_A/{odom,gt,imu,cmd,tf_static,faster_lio_state}.jsonl`、`runT52_A/cloud/{cloud,imu_index,odom_index}.jsonl,meta.json`、`runT52_A/audit/`、`runT52_A/logs/`（mapping/gazebo/temp 件与 diff）、`ctrl_deskewoff_run{1_default,2_slow}/`、`input_vs_update_6runs.json`。
-- 补录内部时间：`runT52_A/console.out` 首部打印源件/临时件 sha；`cloud/meta.json` 计数与丢帧表；`logs/mappingA.log` 为逐扫描 `In/downsamp/effect` 原件。
+- 证据：`B1|B2|B3/{turn_frames.json,turn_frames.csv,mappingA.log}`、`runT52_A/{odom,gt,imu,cmd,tf_static,faster_lio_state}.jsonl`、`runT52_A/cloud/{cloud,imu_index,odom_index}.jsonl,meta.json`、`runT52_A/audit/`、`runT52_A/roslogs/`（mapping/gazebo 数据日志、data_sha256、code_ref；代码副本不入 note）、`ctrl_deskewoff_run{1_default,2_slow}/`、`input_vs_update_6runs.json`。
+- 补录内部时间：`runT52_A/console.out` 首部打印源件/临时件 sha；`cloud/meta.json` 计数与丢帧表；`roslogs/mappingA.log` 为逐扫描 `In/downsamp/effect` 原件。
 
 ## 6. 边界与未决
 
 - 纯仿真；GT 仅评估；生产参数/外参/判据未改；未启动 M2 四工况；未做真机。
-- 历史对照（2d8b2700）与本代际不同构建，是**天然对照**而非严格单变量；其价值在“deskew 关也出现首秒更新侧亏损”，不用于量值验收。
+- 历史对照（2d8b2700）与本代际不同构建，是**天然对照**而非严格单变量；其价值在“deskew 关也出现首秒更新侧亏损”，不用于量值验收。两对照的 T-51 对齐 `align_n=1/2`（B/T52 为 17–19），yaw 偏移仅 1–2 帧估计（彼此差约 0.25°）；−3.04/−2.69° 的首秒亏损远大于该不确定度，方向与量级结论不变。
 - 早期 T-50 的 `turn_local_015=26.771` 由 yaw-only 对齐（无 camera_init 15° 锚点）产生，已被 T-51 口径取代（B1 为 27.769）。
 - 更新前状态、匹配 innovation/残差、逐点 XYZ 未取得；这是区分 A/B 的直接缺口。
+- `runT52_A/probe.log` 顶部有启动早于 master 的注册重试（11313），随后正常；cloud 462 帧与 meta 完整，不影响读数。
 - `evidence_scan_obs/run8_diag/scan.log` 工作区改动留在本卡之外，未暂存。
