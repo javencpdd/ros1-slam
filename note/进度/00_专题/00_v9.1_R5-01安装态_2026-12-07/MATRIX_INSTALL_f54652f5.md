@@ -67,8 +67,11 @@
   `app_runner.py`、`run_gate_relay.py`、`run_localization_source.py`、`run_local_ros_node.py`、
   `run_cmd3d_mux.py`、`run_global_far.py`、`run_mapping_online`、`sim_adapter.py`、Gazebo world
   均从 install 启动；LIO 配置按允许范围读仓库夹具。
-- 退净（`teardown_check.txt`，2026-12-08T00:14:02Z）：11537/11345 无监听；无残留
-  gzserver/rosmaster/roslaunch/app_runner/run_mapping_online 进程。
+- 退净（`teardown_check.txt`，2026-12-08T00:14:02Z 起）：11537/11345 无监听；
+  无残留 gzserver/rosmaster/roslaunch/app_runner/run_mapping_online 进程。
+  L1 观察补记：四跑各留下 1 对辅助节点（robot_state_publisher / map_to_lio_world），
+  属运行器清理范围外；已按日志 ID 定位 8 个 PID 全部 kill，post-kill `auxiliary-clear`，
+  记录见同文件 `--- auxiliary cleanup` 段（不掩盖、不并入通过串）。
 
 ## 4. 未声称 / 阻塞
 
