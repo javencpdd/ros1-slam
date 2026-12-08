@@ -2,6 +2,7 @@
 #include <yaml-cpp/yaml.h>
 #include <execution>
 #include <fstream>
+#include <iomanip>
 
 #include "laser_mapping.h"
 #include "utils.h"
@@ -92,6 +93,19 @@ bool LaserMapping::LoadParams(ros::NodeHandle &nh) {
     nh.param<std::string>("pcd_save/path", pcd_save_path_, pcd_save_path_);
     nh.param<std::vector<double>>("mapping/extrinsic_T", extrinT_, std::vector<double>());
     nh.param<std::vector<double>>("mapping/extrinsic_R", extrinR_, std::vector<double>());
+
+    // 2026-12-08（主理人授权卡 B）：只读状态 dump，默认关闭；开启时逐帧写 JSONL。
+    nh.param<bool>("debug/state_dump_en", state_dump_en_, false);
+    nh.param<std::string>("debug/state_dump_path", state_dump_path_, state_dump_path_);
+    if (state_dump_en_) {
+        state_dump_ofs_.open(state_dump_path_, std::ios::out | std::ios::trunc);
+        if (state_dump_ofs_.is_open()) {
+            LOG(INFO) << "[state-dump] enabled -> " << state_dump_path_;
+        } else {
+            LOG(WARNING) << "[state-dump] open failed: " << state_dump_path_;
+            state_dump_en_ = false;
+        }
+    }
 
     nh.param<float>("ivox_grid_resolution", ivox_options_.resolution_, 0.2);
     nh.param<int>("ivox_nearby_type", ivox_nearby_type, 18);
@@ -331,6 +345,8 @@ void LaserMapping::Run() {
 
     LOG(INFO) << "[ mapping ]: In num: " << scan_undistort_->points.size() << " downsamp " << cur_pts
               << " Map grid num: " << ivox_->NumValidGrids() << " effect num : " << effect_feat_num_;
+
+    DumpStateDebug();
 
     // publish or save map pcd
     if (run_in_offline_) {
@@ -679,6 +695,33 @@ void LaserMapping::PublishPath(const ros::Publisher pub_path) {
     if (run_in_offline_ == false) {
         pub_path.publish(path_);
     }
+}
+
+void LaserMapping::DumpStateDebug() {
+    if (!state_dump_en_ || !state_dump_ofs_.is_open()) {
+        return;
+    }
+    auto P = kf_.get_P();
+    if (state_dump_count_ == 0) {
+        LOG(INFO) << "[state-dump] first frame cov=" << P.rows() << "x" << P.cols();
+    }
+    state_dump_ofs_ << std::setprecision(10);
+    state_dump_ofs_ << "{\"schema\":\"faster_lio_state_dump/v1\",\"seq\":" << state_dump_count_
+                    << ",\"stamp\":" << lidar_end_time_ << ",\"grav\":[" << state_point_.grav[0] << ","
+                    << state_point_.grav[1] << "," << state_point_.grav[2] << "],\"bg\":[" << state_point_.bg[0] << ","
+                    << state_point_.bg[1] << "," << state_point_.bg[2] << "],\"ba\":[" << state_point_.ba[0] << ","
+                    << state_point_.ba[1] << "," << state_point_.ba[2] << "],\"cov\":[";
+    for (int r = 0; r < P.rows(); ++r) {
+        for (int c = 0; c < P.cols(); ++c) {
+            if (r || c) {
+                state_dump_ofs_ << ",";
+            }
+            state_dump_ofs_ << P(r, c);
+        }
+    }
+    state_dump_ofs_ << "]}\n";
+    state_dump_ofs_.flush();
+    state_dump_count_++;
 }
 
 void LaserMapping::PublishOdometry(const ros::Publisher &pub_odom_aft_mapped) {

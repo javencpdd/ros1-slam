@@ -1,0 +1,47 @@
+{
+  "run": "note/\u8fdb\u5ea6/00_\u4e13\u9898/00_v9.1_R5-01\u5b89\u88c5\u6001_2026-12-07/evidence_lio_internal/run1",
+  "B0_1": {
+    "turn_window_wall": [
+      1796690803.573,
+      1796690815.44
+    ],
+    "turn_window_stamp": [
+      24.942,
+      30.333
+    ],
+    "imu_samples": 1078,
+    "gyro_world_z_integral_deg": 179.65,
+    "gyro_body_z_integral_deg": 173.556,
+    "gt_yaw_change_deg": 179.42,
+    "abs_diff_world_deg": 0.23,
+    "abs_diff_body_deg": 5.864,
+    "contract_lt5_world": true
+  },
+  "B0_2": {
+    "turn_frames": 54,
+    "time_min": 0.00612,
+    "time_max": 0.094355,
+    "range_min": 0.06524,
+    "range_max": 0.08732,
+    "nonzero_total": 339072,
+    "all_zero": false,
+    "nominal_scan_period_s": 0.1
+  },
+  "B0_4": {
+    "lio_samples": 294,
+    "error_end_m": 89.206,
+    "error_end_m_anchor15": 89.212,
+    "first_exceed_015": {
+      "stamp": 16.661,
+      "error_m": 0.1566,
+      "turn_start_stamp": 24.942,
+      "after_turn_start": false
+    },
+    "first_exceed_015_anchor15": {
+      "stamp": 27.166,
+      "error_m": 0.1614,
+      "turn_start_stamp": 24.942,
+      "after_turn_start": true
+    }
+  }
+}

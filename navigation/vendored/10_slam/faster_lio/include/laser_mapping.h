@@ -7,6 +7,7 @@
 #include <ros/ros.h>
 #include <sensor_msgs/PointCloud2.h>
 #include <condition_variable>
+#include <fstream>
 #include <thread>
 
 #include "imu_processing.hpp"
@@ -60,6 +61,7 @@ class LaserMapping {
     void PublishFrameBody(const ros::Publisher &pub_laser_cloud_body);
     void PublishFrameEffectWorld(const ros::Publisher &pub_laser_cloud_effect_world);
     void Savetrajectory(const std::string &traj_file);
+    void DumpStateDebug();
 
     void Finish();
 
@@ -169,6 +171,12 @@ class LaserMapping {
     int pcd_save_interval_ = -1;
     bool path_save_en_ = false;
     std::string dataset_;
+
+    // 2026-12-08（主理人授权卡 B）：只读状态 dump，默认关闭；不改算法与参数。
+    bool state_dump_en_ = false;
+    std::string state_dump_path_ = "/tmp/faster_lio_state.jsonl";
+    std::ofstream state_dump_ofs_;
+    long state_dump_count_ = 0;
 
     PointCloudType::Ptr pcl_wait_save_{new PointCloudType()};  // debug save
     nav_msgs::Path path_;

@@ -1,0 +1,42 @@
+shutdown request: user request
+{
+  "duration_s": 66.1,
+  "phase_end": "post",
+  "phase_log": [
+    {
+      "wall": 1796691129.9455714,
+      "from": "pre",
+      "to": "out",
+      "vx": 0.5,
+      "wz": 0.0
+    },
+    {
+      "wall": 1796691151.6197116,
+      "from": "out",
+      "to": "turn",
+      "vx": 0.0,
+      "wz": 0.6
+    },
+    {
+      "wall": 1796691163.2855518,
+      "from": "turn",
+      "to": "back",
+      "vx": 0.5,
+      "wz": 0.0
+    },
+    {
+      "wall": 1796691183.2982152,
+      "from": "back",
+      "to": "post",
+      "vx": 0.0,
+      "wz": 0.0
+    }
+  ],
+  "counts": {
+    "imu": 5927,
+    "cloud": 296,
+    "gt": 1481,
+    "odom": 296,
+    "cmd": 1064
+  }
+}

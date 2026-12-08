@@ -1,0 +1,41 @@
+{
+  "duration_s": 65.6,
+  "phase_end": "post",
+  "phase_log": [
+    {
+      "wall": 1796690781.799632,
+      "from": "pre",
+      "to": "out",
+      "vx": 0.5,
+      "wz": 0.0
+    },
+    {
+      "wall": 1796690803.572946,
+      "from": "out",
+      "to": "turn",
+      "vx": 0.0,
+      "wz": 0.6
+    },
+    {
+      "wall": 1796690815.4398959,
+      "from": "turn",
+      "to": "back",
+      "vx": 0.5,
+      "wz": 0.0
+    },
+    {
+      "wall": 1796690834.7587817,
+      "from": "back",
+      "to": "post",
+      "vx": 0.0,
+      "wz": 0.0
+    }
+  ],
+  "counts": {
+    "imu": 5913,
+    "cloud": 295,
+    "gt": 1478,
+    "odom": 295,
+    "cmd": 1056
+  }
+}
