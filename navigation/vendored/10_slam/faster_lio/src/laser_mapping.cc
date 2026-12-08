@@ -344,8 +344,11 @@ void LaserMapping::Run() {
         [&, this]() {
             // iterated state estimation
             double solve_H_time = 0;
-            // 2026-12-08（T-54，默认关闭）：更新前状态，仅观测。
-            state_ikfom state_pre = kf_.get_x();
+            // 2026-12-08（T-54/T-56，默认关闭）：更新前状态，仅观测。
+            state_ikfom state_pre;
+            if (update_probe_en_) {
+                state_pre = kf_.get_x();
+            }
             // update the observation model, will call nn and point-to-plane residual computation
             kf_.update_iterated_dyn_share_modified(options::LASER_POINT_COV, solve_H_time);
             // save the state
@@ -761,17 +764,37 @@ void LaserMapping::DumpUpdateProbe(const state_ikfom &pre, const state_ikfom &po
                       << ",\"stamp\":" << lidar_end_time_
                       << ",\"pre_pos\":[" << pre.pos[0] << "," << pre.pos[1] << "," << pre.pos[2] << "]"
                       << ",\"pre_q\":[" << q_pre.x() << "," << q_pre.y() << "," << q_pre.z() << "," << q_pre.w() << "]"
-                      << ",\"pre_yaw_deg\":" << e_pre[2] * 180.0 / M_PI
+                      << ",\"pre_yaw_deg\":" << e_pre[2]
                       << ",\"post_pos\":[" << post.pos[0] << "," << post.pos[1] << "," << post.pos[2] << "]"
                       << ",\"post_q\":[" << q_post.x() << "," << q_post.y() << "," << q_post.z() << "," << q_post.w() << "]"
-                      << ",\"post_yaw_deg\":" << e_post[2] * 180.0 / M_PI
-                      << ",\"d_yaw_deg\":" << (e_post[2] - e_pre[2]) * 180.0 / M_PI
+                      << ",\"post_yaw_deg\":" << e_post[2]
+                      << ",\"d_yaw_deg\":" << (e_post[2] - e_pre[2])
                       << ",\"d_pos\":[" << (post.pos[0] - pre.pos[0]) << "," << (post.pos[1] - pre.pos[1]) << ","
                       << (post.pos[2] - pre.pos[2]) << "]"
                       << ",\"effect\":" << effect_feat_num_
                       << ",\"res_n\":" << res_n
                       << ",\"res_mean\":" << (res_n > 0 ? res_sum / res_n : 0.0)
-                      << ",\"res_abs_mean\":" << (res_n > 0 ? res_abs / res_n : 0.0)
+                      << ",\"res_abs_mean\":" << (res_n > 0 ? res_abs / res_n : 0.0);
+    // T-56：对应面垂直偏航 GN 分量（body 系误差、绕世界竖直轴），仅观测。
+    common::V3D v_vert(-0.25881904510252074, 0.0, 0.9659258262890683);
+    common::V3D a_body = pre.rot.conjugate() * v_vert;
+    double gn_h = 0.0, gn_g = 0.0;
+    long gn_n = 0;
+    for (size_t k = 0; k < corr_pts_.size(); ++k) {
+        Eigen::Vector3d p = corr_pts_[k].head<3>().cast<double>();
+        Eigen::Vector3d nw = corr_norm_[k].head<3>().cast<double>();
+        double r = static_cast<double>(corr_pts_[k][3]);
+        Eigen::Vector3d nb = pre.rot.conjugate() * nw;
+        Eigen::Vector3d jv = p.cross(nb);
+        double j = jv.dot(a_body);
+        gn_h += j * j;
+        gn_g += r * j;
+        gn_n++;
+    }
+    update_probe_ofs_ << ",\"gn_h_yaw\":" << gn_h
+                      << ",\"gn_g_yaw\":" << gn_g
+                      << ",\"gn_n\":" << gn_n
+                      << ",\"gn_step_deg\":" << (gn_h > 1e-12 ? -gn_g / gn_h * 57.29577951308232 : 0.0)
                       << "}\n";
     update_probe_ofs_.flush();
     update_probe_count_++;

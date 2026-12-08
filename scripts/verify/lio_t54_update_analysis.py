@@ -77,6 +77,8 @@ def main():
             'pre_err': math.degrees(wrap_deg(pre - g)), 'post_err': math.degrees(wrap_deg(post - g)),
             'effect': r.get('effect'), 'res_n': r.get('res_n'),
             'res_abs_mean': r.get('res_abs_mean'), 'sweep_rot_deg': sweep,
+            'gn_step_deg': r.get('gn_step_deg'), 'gn_h_yaw': r.get('gn_h_yaw'),
+            'gn_g_yaw': r.get('gn_g_yaw'), 'gn_n': r.get('gn_n'),
             'd_pos': r.get('d_pos'), 'seq': r.get('seq'),
         })
         prev_stamp = r['stamp']
@@ -109,6 +111,13 @@ def main():
             'mean_effect': round(float(np.mean([r['effect'] for r in m if r['effect'] is not None])), 1) if m else None,
             'mean_res_abs': (round(float(np.mean([r['res_abs_mean'] for r in m
                                                   if r['res_abs_mean'] is not None])), 4) if m else None),
+            'sum_gn_step': (round(float(sum(r['gn_step_deg'] for r in m
+                                           if r['gn_step_deg'] is not None)), 3)
+                            if any(r['gn_step_deg'] is not None for r in m) else None),
+            'mean_gn_step': (round(float(np.mean([r['gn_step_deg'] for r in m
+                                                 if r['gn_step_deg'] is not None])), 3)
+                             if any(r['gn_step_deg'] is not None for r in m) else None),
+            'n_gn': int(sum(1 for r in m if r['gn_step_deg'] is not None)),
         }
     turn_frames = [r for r in rows if onset is not None and onset - 0.4 <= r['stamp'] <= onset + 2.0]
     result = {
@@ -128,7 +137,8 @@ def main():
     with open(os.path.join(a.out, 'update_analysis.json'), 'w', encoding='utf-8') as fh:
         json.dump(result, fh, ensure_ascii=False, indent=1)
     cols = ['stamp', 'seq', 'pre_yaw', 'post_yaw', 'd_yaw', 'gt_yaw', 'pre_err', 'post_err',
-            'effect', 'res_n', 'res_abs_mean', 'sweep_rot_deg']
+            'effect', 'res_n', 'res_abs_mean', 'sweep_rot_deg',
+            'gn_step_deg', 'gn_h_yaw', 'gn_g_yaw', 'gn_n']
     with open(os.path.join(a.out, 'update_turn.csv'), 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=cols, extrasaction='ignore', lineterminator='\n')
         w.writeheader()

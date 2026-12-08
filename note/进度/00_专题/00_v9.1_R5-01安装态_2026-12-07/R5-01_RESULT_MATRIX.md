@@ -259,3 +259,16 @@
 
 - 证据：`evidence_lio_turnwindow/t55_snap/README.md`、`run1/`（update_probe、cloud、relay、analysis、roslogs）；工装 `scripts/verify/cloud_time_zero_relay.py`、`lio_t55_snapshot_diag.sh`、`lio_t52_cloud_probe.py --topic`；L1 见该目录报告。
 - 边界：纯诊断；单跑 A/B；relay 增一跳、header 不变；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
+
+## 16. 2026-12-08 T-56：对应面垂直偏航 GN 分量（第五例外，默认关闭）
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 观测扩展 | update probe 增 `gn_h_yaw/gn_g_yaw/gn_n/gn_step_deg`（对应面点-面残差对世界竖直轴的 GN 步），并修正 T-54 JSONL yaw 双乘 180/π；`.cc` `22fb6d72…`→`81ee2566…`，`.h` 不变；默认关；note/04 第五例外 | 只读、默认行为不变 |
+| 代际/复现 | build_key `4f785aab…`、identity `19150a6f…`、lib `a69c5ea8…`；4.85 m 跑 `lio_loop=53.115 m`、A③ 0.580、A④ 0.0886（9 PASS/2 FAIL） | 异常复现 |
+| 逐扫描对照 | 转窗 24 帧：**corr 0.941、同号 23/24、Σd_yaw −4.846°、Σgn_step −2.799°（58%）**；首秒 Σd_yaw −2.325°、Σgn_step **−1.688°（73%）**；effect 394、残差 0.047 m；首异常 26.3417（+0.011 s，d −0.253/gn −0.229，eff 390） | **对应几何本身带负航向；滤波跟随有偏测量** |
+| 判定 | 匹配层已定：非 IMU/预测、非更新增益；对应几何候选：平面法向/阈值、地图分辨率/体素、`valid_corr` 门控 | 具体几何机制待一项 A/B |
+| 下一步（须裁定） | 单参数 A/B（`esti_plane_threshold` 或 `filter_size_map`，仅 /tmp 诊断配置）看 Σgn_step/Σd_yaw；属 LIO 调参，按规则先核准；若不变→对应门控/法向估计 | 复验 Σd_yaw/Σgn_step |≤0.5°| + 三轮 A④<1% + LIO/GT |
+
+- 证据：`evidence_lio_turnwindow/t56_4p85/README.md`、`run1/`（update_probe/analysis/cloud/roslogs）、`evidence_update_probe/t56_generation/`、`build_t56.*`；工装沿用 `lio_t54_update_analysis.py`（已扩 GN 字段）；L1 见该目录报告。
+- 边界：纯仿真、单跑；GN 为无鲁棒权重/先验的近似（解释 58–73% 修正量，用于机制判定）；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
