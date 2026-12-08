@@ -35,7 +35,7 @@ def one(run):
         'lio_loop': g(r'SMOKE_LIO lio_loop=([-0-9.]+)'),
         'lio_gt_delta': g(r'lio_gt_delta=([-0-9.]+)'),
         'fly_ratio': g(r'fly_ratio=([-0-9.]+)'),
-        'a4_fail': ('A④' in con and 'FAIL' in con),
+        'a4_fail': bool(re.search(r'\[FAIL\]\s*A④', con)),
         'rtf': g(r'rtf_motion=([-0-9.]+)'),
     }
 
