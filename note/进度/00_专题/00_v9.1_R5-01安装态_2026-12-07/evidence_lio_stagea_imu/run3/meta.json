@@ -1,0 +1,47 @@
+{
+ "duration_s": 118.0,
+ "reason": "shutdown",
+ "phase_end": "post",
+ "phase_log": [
+  {
+   "wall": 1796722587.3250365,
+   "from": "pre",
+   "to": "out",
+   "vx": 0.5,
+   "wz": 0.0
+  },
+  {
+   "wall": 1796722609.2561824,
+   "from": "out",
+   "to": "turn",
+   "vx": 0.0,
+   "wz": 0.6
+  },
+  {
+   "wall": 1796722621.0125523,
+   "from": "turn",
+   "to": "back",
+   "vx": 0.5,
+   "wz": 0.0
+  },
+  {
+   "wall": 1796722641.1548483,
+   "from": "back",
+   "to": "post",
+   "vx": 0.0,
+   "wz": 0.0
+  }
+ ],
+ "counts": {
+  "imu": 9070,
+  "gt": 2268,
+  "odom": 423,
+  "cmd": 1069,
+  "tf_static": 4
+ },
+ "pub_topic": "/livox/imu",
+ "/mapping/imu_topic": null,
+ "/mapping/extrinsic_T": "[0.0, 0.0, 0.0]",
+ "/mapping/extrinsic_R": "[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]",
+ "/mapping/extrinsic_est_en": false
+}

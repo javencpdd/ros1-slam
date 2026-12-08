@@ -197,3 +197,26 @@
   其余候选顺次前移（加速度单位/噪声 → 转向形态 → 外参/估计开关 → 点云契约）。
 - 证据：`evidence_lio_stagea_imu/GYRO_FRAME_ADDENDUM.md`、`gyro_frame_readings.json`；
   脚本 `scripts/verify/lio_gyro_frame_correct.py`（`--selftest` 3 项 PASS）。
+
+## 14. T-48：加速度补测与相位速度阶跃（输入侧定位）
+
+- 卡 `T-20261208-48`；三跑 Stage A（run1/2/3，代际 1c678d77 + 只读 state dump）；
+  探针 `scripts/verify/lio_stagea_imu_probe.py`（提前启动覆盖初始化）与 `lio_stagea_imu_run.sh`；
+  真机 bag 只读全量抽取对照。A④ 0.1535/0.1334/0.1377 均 FAIL（fly 13–15%）。
+- 加速度契约：活动发布端＝Gazebo IMU 插件（frame rslidar；`sim_adapter --no-imu`，无第二发布者）；
+  run2 干净段与 GT 比力模型（`R_gt@Ry(15°)`）逐相位残差均值 ≤0.09 m/s²、std ≤0.81（x）；
+  首 bundle 均值 norm 9.812/9.814、**G/|mean_acc|=0.9998/0.9996**；`MAX_INI_COUNT=20` 后经验
+  `cov_acc_` 被配置值覆盖 ⇒ **初始化 G 归一化契约成立**（首帧落地冲击只进均值末位/经验协方差）。
+- **可重复输入缺陷**：每个相位切换后 2–79 ms 出现单帧 ~100 m/s²（10g）脉冲，Δv_imu=0.501–0.502 m/s，
+  与 GT 速度阶跃（0.34–0.49 m/s）一致；run1/run2/run3 全复现（各 4 次 + 生成落地 186 m/s²）。
+  即载体以 SetLinear/SetAngularVel 瞬时改速，IMU 如实测到阶跃——**传感器数据不错，是载体运动不连续**；
+  真机无此形态（全量 23707 帧 max 36 m/s²、>6MAD 0.38%，无相位锁定）。
+- **偶发缺陷**：run1 back/post 出现 100 Hz 交替振荡 ±11.25 m/s²（gyro 无对应；q 噪声两跑相同），
+  run2/run3 未复现 ⇒ 接触极限环，监控项。
+- 时序（三跑一致）：转向脉冲 +0～8 ms → 轨迹局部 0.15 m +0.03～0.09 s → cov_ba/grav 首持续异常 +0.83～0.87 s；
+  输入脉冲最早，协方差异常不早于输入与轨迹偏差。
+- 候选排序（更新）：①相位切换速度阶跃脉冲（可重复）；②偶发 100 Hz 接触振荡（监控）；③点云密度/时间契约；
+  ④外参零+`est_en=false` vs 工厂+`est_en=true`（算法线另授权）。已排除：陀螺尺度（§13）、初始化 G 归一化、
+  sim_adapter 滤波（不适用）、deskew。
+- 决策/待裁：提交单变量对照方案——载体/cmd 入口加速度限幅斜坡（a_max≈1.0 m/s²），臂 B 三跑对照臂 A
+  （run1–3 已备）；不改 LIO 参数/外参开关/判据。证据：`evidence_lio_stagea_imu/README.md` 与 `run{1,2,3}/`。

@@ -1,0 +1,40 @@
+--- /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/launch/m2_mapping.launch	2026-12-04 19:01:44.829086607 +0000
++++ /tmp/m2_mapping_state_run2.launch	2026-12-08 09:30:57.276265689 +0000
+@@ -5,6 +5,8 @@
+        优雅停机（SIGINT）后 faster_lio 落盘 data/maps/lite3.pcd，m2_smoke 负责转存 sim_venue.pcd 并恢复样张。 -->
+   <arg name="pcd_save" default="false"/>
+   <rosparam command="load" file="$(find lite3_slam)/config/faster_lio_outdoor.yaml"/>
++  <param name="debug/state_dump_en" value="true"/>
++  <param name="debug/state_dump_path" value="/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_lio_stagea_imu/run2/state.jsonl"/>
+   <param name="use_sim_time" value="true"/>
+   <!-- ★仿真专用外参置零★（2026-11-28）：outdoor yaml 的 extrinsic_T 是**真机**
+        Mid-360 工厂外参 [-0.011,-0.02329,0.04412]（lidar 在 IMU 系中的位置）。
+--- /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/verify/m2_smoke.sh	2026-12-07 19:06:01.217493851 +0000
++++ /tmp/m2_smoke_state_run2.sh	2026-12-08 09:30:57.321265443 +0000
+@@ -16,7 +16,7 @@
+ PAYLOAD=/tmp/m2_payload
+ # 2026-11-21：仿真包物理拆仓后旧绝对路径 /home/ros1-slam/ws/src/95_simulation 悬空（跑不了而非没跑）；
+ # 改为按脚本自身位置自推导包根，布局再变不断链（容器内解析到 /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim）。
+-SIM_PKG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
++SIM_PKG=/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim
+ MAP=/home/ros1-slam/data/maps/lite3.pcd
+ VENUE=/home/ros1-slam/data/maps/sim_venue.pcd
+ STAGE=${1:-all}
+@@ -169,7 +169,7 @@
+   wait_topic /clock 300 || { echo "FAIL A: /clock 未出"; return 1; }
+   wait_topic /rslidar_points 480 || { echo "FAIL A: /rslidar_points 未出"; return 1; }
+   wait_topic /livox/imu 300 || { echo "FAIL A: /livox/imu 未出"; return 1; }
+-  roslaunch lite3_gazebo_sim m2_mapping.launch > "$LOGDIR/mappingA.log" 2>&1 &
++  roslaunch /tmp/m2_mapping_state_run2.launch > "$LOGDIR/mappingA.log" 2>&1 &
+   wait_topic /cloud_registered 360 || { echo "FAIL A: /cloud_registered 未出"; return 1; }
+   # [批1/F-D 行 C] 位姿源身份断言（小张 F-D §10.5；post_a 档：/Odometry 恰 1 且只剩 camera_init 族，
+   #   /sim/odom_gt 恰 1 且为 odom 族）。**只打印不判据**——升不升为阻断项属验收判据增删（05 A3），权在小美。
+@@ -595,7 +595,7 @@
+   prime_lidar C1
+   wait_topic /rslidar_points 480 || { echo "FAIL C: /rslidar_points 未出"; return 1; }
+   wait_topic /livox/imu 300 || { echo "FAIL C: /livox/imu 未出"; return 1; }
+-  roslaunch lite3_gazebo_sim m2_mapping.launch pcd_save:=true > "$LOGDIR/mappingC.log" 2>&1 &
++  roslaunch /tmp/m2_mapping_state_run2.launch pcd_save:=true > "$LOGDIR/mappingC.log" 2>&1 &
+   wait_topic /cloud_registered 360 || { echo "FAIL C: /cloud_registered 未出"; return 1; }
+   python3 - <<'PYEOF' >/dev/null 2>&1 &
+ import math, time, rospy

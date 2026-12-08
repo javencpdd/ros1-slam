@@ -1,0 +1,497 @@
+{
+ "run": "/home/jack/ysc-code/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_lio_stagea_imu/run1",
+ "meta_counts": {
+  "imu": 5923,
+  "gt": 1480,
+  "odom": 297,
+  "cmd": 1085,
+  "tf_static": 4
+ },
+ "phase_log": [
+  {
+   "wall": 1796722050.868301,
+   "from": "pre",
+   "to": "out",
+   "vx": 0.5,
+   "wz": 0.0
+  },
+  {
+   "wall": 1796722073.181763,
+   "from": "out",
+   "to": "turn",
+   "vx": 0.0,
+   "wz": 0.6
+  },
+  {
+   "wall": 1796722085.3293488,
+   "from": "turn",
+   "to": "back",
+   "vx": 0.5,
+   "wz": 0.0
+  },
+  {
+   "wall": 1796722105.3920696,
+   "from": "back",
+   "to": "post",
+   "vx": 0.0,
+   "wz": 0.0
+  }
+ ],
+ "tf_base_rslidar": {
+  "t": [
+   0.0,
+   0.0,
+   0.34
+  ],
+  "q": [
+   0.0,
+   0.1305261922200516,
+   0.0,
+   0.9914448613738103
+  ],
+  "angle_deg": 15.0,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ]
+ },
+ "tf_check": {
+  "urdf_pitch_deg": 15.0,
+  "runtime_pitch_deg": 15.0,
+  "axis_y": 1.0,
+  "z_matches": true
+ },
+ "phase_boundaries": [
+  [
+   "out",
+   15.737
+  ],
+  [
+   "turn",
+   25.533
+  ],
+  [
+   "back",
+   30.841
+  ],
+  [
+   "post",
+   39.718
+  ]
+ ],
+ "init_window": {
+  "pre_duration_s": 0.021,
+  "status": "missing",
+  "reason": "探针在首个相位边界前不足 0.5 s 启动，未覆盖 LIO 初始化窗",
+  "earliest_reference": {
+   "N": 20,
+   "mean_acc": [
+    2.2821,
+    -0.0015,
+    10.758
+   ],
+   "norm": 10.9974
+  }
+ },
+ "phases": {
+  "out": {
+   "acc": {
+    "n": 1959,
+    "mean": [
+     -2.4872,
+     0.0002,
+     9.4792
+    ],
+    "std": [
+     2.1777,
+     0.0103,
+     0.5835
+    ],
+    "norm_mean": 9.8462,
+    "norm_std": 2.044,
+    "norm_min": 9.7656,
+    "norm_max": 100.2889
+   },
+   "gyro": {
+    "n": 1959,
+    "mean": [
+     0.0002,
+     -0.0,
+     0.0002
+    ],
+    "std": [
+     0.0099,
+     0.0103,
+     0.0099
+    ],
+    "norm_mean": 0.016,
+    "norm_std": 0.0067,
+    "norm_min": 0.0021,
+    "norm_max": 0.0463
+   },
+   "window": [
+    15.741,
+    25.531
+   ]
+  },
+  "turn": {
+   "acc": {
+    "n": 1062,
+    "mean": [
+     -2.6109,
+     0.0019,
+     9.4467
+    ],
+    "std": [
+     2.7507,
+     0.833,
+     1.5594
+    ],
+    "norm_mean": 9.9962,
+    "norm_std": 2.6125,
+    "norm_min": 8.4779,
+    "norm_max": 83.7605
+   },
+   "gyro": {
+    "n": 1062,
+    "mean": [
+     -0.1505,
+     -0.0002,
+     0.5626
+    ],
+    "std": [
+     0.0142,
+     0.0199,
+     0.0162
+    ],
+    "norm_mean": 0.5829,
+    "norm_std": 0.0161,
+    "norm_min": 0.5348,
+    "norm_max": 0.6251
+   },
+   "window": [
+    25.536,
+    30.841
+   ]
+  },
+  "back": {
+   "acc": {
+    "n": 1775,
+    "mean": [
+     -2.4797,
+     0.0003,
+     9.4805
+    ],
+    "std": [
+     11.1069,
+     0.0215,
+     2.8526
+    ],
+    "norm_mean": 14.926,
+    "norm_std": 2.1779,
+    "norm_min": 9.7864,
+    "norm_max": 104.3122
+   },
+   "gyro": {
+    "n": 1775,
+    "mean": [
+     -0.0001,
+     0.0017,
+     -0.0003
+    ],
+    "std": [
+     0.0102,
+     0.0832,
+     0.0141
+    ],
+    "norm_mean": 0.0844,
+    "norm_std": 0.0102,
+    "norm_min": 0.0495,
+    "norm_max": 0.1202
+   },
+   "window": [
+    30.846,
+    39.716
+   ]
+  },
+  "post": {
+   "acc": {
+    "n": 1122,
+    "mean": [
+     -2.6231,
+     0.0003,
+     9.4439
+    ],
+    "std": [
+     11.0928,
+     0.0437,
+     2.9712
+    ],
+    "norm_mean": 14.8092,
+    "norm_std": 2.9386,
+    "norm_min": 9.7871,
+    "norm_max": 111.6918
+   },
+   "gyro": {
+    "n": 1122,
+    "mean": [
+     -0.0,
+     0.0,
+     0.0016
+    ],
+    "std": [
+     0.0098,
+     0.0793,
+     0.0102
+    ],
+    "norm_mean": 0.08,
+    "norm_std": 0.0099,
+    "norm_min": 0.049,
+    "norm_max": 0.1152
+   },
+   "window": [
+    39.721,
+    45.326
+   ]
+  }
+ },
+ "spikes": {
+  "k_mad": 6.0,
+  "median_absacc": 11.929,
+  "mad": 4.2115,
+  "threshold": 37.198,
+  "count": 4,
+  "list": [
+   {
+    "stamp": 15.781,
+    "phase": "out",
+    "phase_offset_s": 0.044,
+    "acc": [
+     93.87,
+     -0.0,
+     35.29
+    ],
+    "absacc": 100.289,
+    "dv_imu": [
+     0.469,
+     -0.0,
+     0.176
+    ],
+    "dv_imu_norm": 0.501,
+    "dv_gt_norm": 0.449,
+    "dv_gt": [
+     0.449,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "stamp": 25.536,
+    "phase": "turn",
+    "phase_offset_s": 0.003,
+    "acc": [
+     -82.89,
+     0.1,
+     -12.05
+    ],
+    "absacc": 83.761,
+    "dv_imu": [
+     -0.414,
+     0.001,
+     -0.06
+    ],
+    "dv_imu_norm": 0.419,
+    "dv_gt_norm": 0.474,
+    "dv_gt": [
+     -0.474,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "stamp": 30.846,
+    "phase": "back",
+    "phase_offset_s": 0.005,
+    "acc": [
+     98.67,
+     0.13,
+     33.85
+    ],
+    "absacc": 104.312,
+    "dv_imu": [
+     0.493,
+     0.001,
+     0.169
+    ],
+    "dv_imu_norm": 0.522,
+    "dv_gt_norm": 0.411,
+    "dv_gt": [
+     -0.411,
+     0.019,
+     -0.0
+    ]
+   },
+   {
+    "stamp": 39.721,
+    "phase": "post",
+    "phase_offset_s": 0.003,
+    "acc": [
+     -110.03,
+     -0.13,
+     -19.21
+    ],
+    "absacc": 111.692,
+    "dv_imu": [
+     -0.55,
+     -0.001,
+     -0.096
+    ],
+    "dv_imu_norm": 0.558,
+    "dv_gt_norm": 0.448,
+    "dv_gt": [
+     0.448,
+     -0.02,
+     0.0
+    ]
+   }
+  ]
+ },
+ "force_model": {
+  "residual_all": {
+   "n": 5923,
+   "mean": [
+    -0.0198,
+    0.0001,
+    -0.0156
+   ],
+   "std": [
+    7.9675,
+    0.3537,
+    2.1633
+   ],
+   "norm_mean": 5.8526,
+   "norm_std": 5.8339,
+   "norm_min": 0.0014,
+   "norm_max": 109.8259
+  },
+  "residual_excl_spikes": {
+   "n": 5919,
+   "mean": [
+    -0.0198,
+    0.0,
+    -0.0152
+   ],
+   "std": [
+    7.591,
+    0.3538,
+    2.0697
+   ],
+   "norm_mean": 5.7917,
+   "norm_std": 5.3375,
+   "norm_min": 0.0014,
+   "norm_max": 21.0174
+  },
+  "residual_norm_mean_excl": 5.7917,
+  "lio_scale_g_over_mean": null,
+  "normalized_residual_excl": null
+ },
+ "turn_local_015": {
+  "align_stamp": 23.544,
+  "first_above_015_stamp": 25.557,
+  "after_turn_s": 0.025
+ },
+ "ordering": {
+  "turn_start": 25.533,
+  "turn_spike_stamp": 25.536,
+  "turn_spike_offset_ms": 3.0,
+  "first_015m_stamp": 26.051,
+  "first_015m_after_turn_s": 0.518,
+  "first_internal_anomaly": {
+   "grav0": 26.143,
+   "grav2": 26.143,
+   "ba_norm": 26.243,
+   "ba0": 26.36,
+   "ba1": 26.36,
+   "bg2": 26.36,
+   "cov_ba1": 26.36,
+   "cov_ba0": 26.45,
+   "cov_grav0": 26.45,
+   "cov_grav1": 26.45,
+   "grav1": 26.557,
+   "cov_vel0": 26.652
+  },
+  "first_cov_ba_grav_sustained": 26.36,
+  "first_cov_after_turn_s": 0.827,
+  "ranking_top5": [
+   "cov_ba1",
+   "cov_ba0",
+   "cov_grav1",
+   "cov_grav0",
+   "grav1"
+  ]
+ },
+ "real": {
+  "phases": {
+   "turn": {
+    "n": 3943,
+    "mean": [
+     -2.0112,
+     0.1479,
+     9.5506
+    ],
+    "std": [
+     2.1658,
+     1.903,
+     3.5037
+    ],
+    "norm_mean": 10.2058,
+    "norm_std": 3.422,
+    "norm_min": 1.1795,
+    "norm_max": 30.2212
+   },
+   "straight": {
+    "n": 15708,
+    "mean": [
+     -1.7301,
+     0.0338,
+     9.5782
+    ],
+    "std": [
+     2.0093,
+     1.6704,
+     3.0954
+    ],
+    "norm_mean": 10.0851,
+    "norm_std": 3.0719,
+    "norm_min": 0.5228,
+    "norm_max": 31.7477
+   },
+   "static": {
+    "n": 2242,
+    "mean": [
+     -2.5538,
+     -0.0226,
+     9.4067
+    ],
+    "std": [
+     0.7198,
+     0.6027,
+     1.1531
+    ],
+    "norm_mean": 9.7965,
+    "norm_std": 1.1174,
+    "norm_min": 2.2112,
+    "norm_max": 21.156
+   }
+  },
+  "spike_scan": {
+   "k_mad": 6.0,
+   "threshold": 22.345,
+   "count": 91,
+   "max_absacc": 36.0
+  },
+  "n": 23707,
+  "duration_s": 118.5
+ }
+}

@@ -72,6 +72,8 @@ def main():
     ap.add_argument('--bag', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--turn-threshold', type=float, default=0.3, help='rad/s')
+    ap.add_argument('--full', action='store_true',
+                    help='另写 real_imu_all.jsonl / real_odom_all.jsonl（全段，供分相位对照）')
     a = ap.parse_args()
 
     import rosbag
@@ -173,6 +175,13 @@ def main():
             for r in rows:
                 fh.write(json.dumps(r, ensure_ascii=True) + '\n')
 
+    if a.full:
+        dump_jsonl('real_imu_all.jsonl', [
+            {'stamp': round(r[0], 6), 'acc': [round(v, 6) for v in r[1:4]],
+             'gyro': [round(v, 6) for v in r[4:7]]} for r in imu])
+        dump_jsonl('real_odom_all.jsonl', [
+            {'stamp': round(r[0], 6), 'p': [round(v, 6) for v in r[1:4]],
+             'q': [round(v, 8) for v in r[4:8]]} for r in odom])
     dump_jsonl('real_imu_turn.jsonl', [
         {'stamp': round(r[0], 6), 'acc': [round(v, 6) for v in r[1:4]],
          'gyro': [round(v, 6) for v in r[4:7]]}

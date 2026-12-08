@@ -1,0 +1,69 @@
+857075f8ffe1d229be6765d120622faacf9b93b8e43a8bce04bb444c1ed72d81  /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/launch/m2_mapping.launch
+c7de9fa887dbf04e7adb233b69dcebe5a42e5dc2482aee85b3df2443c93ea103  /tmp/m2_mapping_state_run3.launch
+590427f5ddf1ed70e77784b77ba0325e0323c018efa42e84c0e763d9673fe0fc  /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/verify/m2_smoke.sh
+a54359c530875ed1534304ea8fcd6c98b177e2affe779931023b35c9a60c70e9  /tmp/m2_smoke_state_run3.sh
+aa91b9f2ab626fff2755c960e503082f4eb899bd3f20758d560fdcadf1c196c9  /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_lio_stagea_imu/run3/temp_diff.txt
+[m2] 日志目录: /tmp/m2_payload/logs-20261208_093529
+[m2] HARNESS sha256=a54359c530875ed1534304ea8fcd6c98b177e2affe779931023b35c9a60c70e9 path=/tmp/m2_smoke_state_run3.sh
+[m2] MODE=install prefix=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install
+[m2] rospack lite3_gazebo_sim = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/lite3_gazebo_sim
+[m2] rospack lite3_bringup = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/lite3_bringup
+[m2] rospack lite3_slam = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/lite3_slam
+[m2] rospack livox_laser_simulation = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install/share/livox_laser_simulation
+[m2] FP m2_exitclean_lib.sh sha256=b17022766fa415314aa6967c41370e990d74b80b38b75cec520e8bc388dd5353
+[m2] FP lite3_planar.urdf.xacro sha256=a583493712b7e05d25c58ca242b2b0e231c038c26d0b40eb1e24fe544b340a2e
+[m2] FP lite3_planar_drive.cpp sha256=5d310f4725b13b2bcf582b4aaac05e2e1d5cc709177bbd0e9bbb851bf0961bb7
+[m2] FP liblite3_planar_drive.so sha256=ead1ba787f920369109d3a56cb6d320510b1433a05439c148e91db5c0bd74402
+[PASS] 探针敏感度自检：临时口 46029 读出 TCP=1 UDP=0 身份=TCP/p46029/9392/ros1-slam（R27 三 阳性对照命中，探针对非零态有分辨力）
+[exitbase] # exitbase @2026-12-08 09:35:30 stage=stageA seg=pre
+[exitbase] PIDS 
+[exitbase] PORT 11311 TCP=0 UDP=0
+[exitbase] PORT 11312 TCP=0 UDP=0
+[exitbase] PORT 11313 TCP=0 UDP=0
+[exitbase] PORT 11345 TCP=0 UDP=0
+[m2] 样张 pcd 已备份（O2 勘误：比对前移至此）
+[m2] stageA world=m1_world(default)
+[posesrc]   /Odometry：Publishers=1 [/faster_lio_online]  帧对集合={  frame_id: "camera_init" child_frame_id: "body" }
+[posesrc]   [PASS] post_a：/Odometry 发布者恰 1 且不再含 odom 族（真值已让位）
+[posesrc]   /sim/odom_gt：Publishers=1 [/gazebo]  帧对集合={  frame_id: "odom" child_frame_id: "base_link" }
+[posesrc]   [PASS] post_a：/sim/odom_gt 恰 1 发布者且为 odom 族（真值另名可读）
+[posesrc] POSE SOURCE VERDICT: PASS (post_a)
+SMOKE start=(0.000,0.000) imu_yaw0=-0.025
+SMOKE phase_fwd_out_done
+SMOKE phase_turn180_done
+SMOKE phase_fwd_back_done
+SMOKE_LIO lio_loop=73.016 gt_loop=0.485 lio_gt_delta=72.532 samples=239 yaw_check=NA
+SMOKE drift=0.485 gt_drift=0.485 rate_pts=10.0 rate_imu=200.0 fly_ratio=0.1377 rtf_motion=0.446 mw_sim=24.0 mw_wall=53.8 phases out=True turn=True back=True
+[PASS] A: 闭环走完（out/turn/back 全 done）
+[PASS] A③(M2-4): 漂移 0.485 ≤0.5
+[PASS] A①: 点云 10.0 ≥5Hz
+[PASS] A②: IMU 200.0 ≥100Hz
+[FAIL] A④: 飞点 0.1377 ≥1%
+[PASS] A0(前置): 运动窗 RTF 0.446 ≥0.25
+[PASS] 样张 lite3.pcd sha256 未变
+killing:
+ * /faster_lio_online
+ * /gazebo
+ * /lio_stagea_imu_probe_9250_1796722535419
+ * /map_to_lio_world
+ * /map_to_odom_compat
+ * /robot_state_publisher
+ * /rosout
+ * /sim_adapter
+killed
+[exitclean] # 退净核验 @2026-12-08 09:37:41  stage=stageA seg=A
+[exitclean] -- 命中进程（ps -o pid,user,ppid,lstart,args，R21 一：属主与起时落成件字段）--
+[exitclean]   （零命中）
+[exitclean] -- 监听端口分查（计数面）--
+[exitclean]   port 11311 TCP=0 UDP=0
+[exitclean]   port 11312 TCP=0 UDP=0
+[exitclean]   port 11313 TCP=0 UDP=0
+[exitclean]   port 11345 TCP=0 UDP=0
+[exitclean] -- 监听端口分查（身份三元组面，R26 二）--
+[PASS] 退净/端口面：四口相对基线零新增（R22 一）
+[PASS] 退净/端口身份面：相对基线零新增监听身份（R26 二）
+[PASS] 退净/进程面：本跑派生零残留（差集为空；既存命中不入判据，R26 一）
+SUMMARY marks pass=10 fail=1
+==================================================
+M2 SMOKE: FAIL
+==================================================
