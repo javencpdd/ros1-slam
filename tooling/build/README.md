@@ -2,7 +2,7 @@
 
 > 最新更新时间：2026-12-03 CST。[工程标准](../../note/架构/工程标准.md) · [构建部署设计](../../note/计划书v9.1/12_构建部署与依赖管理架构.md)。
 
-Target Builder 从根 `navigation/` 解析全部源码（R4-07I-5 起主仓 `ws/src` 已物理清空；仿真分仓经 `subprojects/simulation/ws/src` 并入 x86_sim）。同名 Catkin 包重复出现会终止计划。公共 Python 包从 `profiles.json` 登记的目标源码构建，安装至目标的 devel 和 install 空间。
+Target Builder 从根 `navigation/` 解析全部源码（R4-07I-5 起主仓 `ws/src` 已物理清空，2026-12-08 起主仓 `ws/` 过渡工作区整体清退；仿真分仓经 `subprojects/simulation/ws/src` 并入 x86_sim）。同名 Catkin 包重复出现会终止计划。公共 Python 包从 `profiles.json` 登记的目标源码构建，安装至目标的 devel 和 install 空间。
 
 从仓库根执行：
 
@@ -35,7 +35,7 @@ python3 -B scripts/build/target_workspace.py build --target x86_sim --install \
 | `m20` | 未实现硬件协议及 ROS 适配，计划和构建均拒绝；修改 profile 的 supported 字段也不能启用 | 不生成 | 不生成 |
 | `x86_sim` | 公共算法 + 同级 P2 仿真仓（默认 `subprojects/simulation/ws/src`，`--extra-source` 可覆盖） | `WS/.profiles/x86_sim/src` | 保留 `WS/build`、`WS/devel`、`WS/install`，兼容现有仿真运行路径 |
 
-`WS` 默认是本仓 `ws/`，可用 `--workspace` 指定过渡工作区。旧包迁完后可以省去其 `src/`。上表使用未指定生成根时的过渡路径。`--profiles` 默认使用 [profiles.json](profiles.json)。新增本地包或更换根包时同步维护配置名册，根包取包内 `<name>`。旧 launch 的未声明运行依赖仍按包逐项审查。
+`WS` 默认是本仓 `ws/`（2026-12-08 起已清退为不含源码的空目录，`plan` 在 `WS/src` 缺失时按「无过渡源码」继续），可用 `--workspace` 指定过渡工作区。上表使用未指定生成根时的过渡路径；正式构建须带 `--workspaces-root`，产物落在 `workspaces/navigation/<target>/<abi>/<build-key>/`。`--profiles` 默认使用 [profiles.json](profiles.json)。新增本地包或更换根包时同步维护配置名册，根包取包内 `<name>`。旧 launch 的未声明运行依赖仍按包逐项审查。
 
 解析遵循 catkin 包边界：遇 `CATKIN_IGNORE` 排除整棵子树，发现包后停止向包内第三方目录递归；重复包名、所需本地包缺失或被忽略都会拒绝。闭包包含 build/build_export/buildtool/buildtool_export/exec/run/depend；test/doc 不参与，构建固定 `CATKIN_ENABLE_TESTING=OFF`。format 3 仅求值明确的 `$ROS_VERSION == 1/2`、`!=` 条件，固定 ROS1；其他条件和 group 依赖保守拒绝。不会用任意 `eval` 或宿主变量猜测。
 

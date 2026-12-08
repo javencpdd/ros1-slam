@@ -1,0 +1,50 @@
+# 附记：ros1-slam-dev 容器内 PYST rc=123 的归因（与 T-19 无关）
+生成时间：2026-12-08 09:55:28 CST
+
+== ros1-slam-dev 挂载读写位 ==
+/opt/ros1-slam/navigation=ro
+/opt/ros1-slam/note=rw
+/opt/ros1-slam/scripts=rw
+/opt/ros1-slam/scripts/console=ro
+/opt/ros1-slam/ws/src=rw
+
+== 单件直跑（dev，navigation=ro）==
+[FAIL] 语法编译 navigation/robots/drivers/lite3_drivers/scripts/sim_adapter.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/scripts/scan_arrival_monitor.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/o1_arrival_probe.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p1_occ_sample.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p2_goal_plan.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p3_track.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_body_frame_probe.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_boxface_probe.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_cloud_map_probe.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_geom_probe.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_inject_probe.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_layer_probe.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_prepost_probe.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py
+[FAIL] 语法编译 navigation/algorithms/planning/local/spatial/scan/verify/p4_selfmask_probe.py
+[FAIL] 语法编译 navigation/platform/navigation_safety/scripts/safe_cmd_vel_mux.py
+[FAIL] 语法编译 navigation/robots/lite3_bringup/scripts/map_snapshot_pub.py
+[FAIL] 语法编译 navigation/robots/lite3_bringup/scripts/sim_pose_tf.py
+[FAIL] 语法编译 navigation/platform/navigation_safety/scripts/health_monitor.py
+[FAIL] 语法编译 navigation/algorithms/planning/global/spatial/far/far_node.py
+[FAIL] 语法编译 navigation/algorithms/planning/global/spatial/far/scripts/run_global_far.py
+[FAIL] 语法编译 navigation/algorithms/common/local_motion/scripts/cmd3d_mux_node.py
+[FAIL] 语法编译 navigation/algorithms/common/local_motion/scripts/run_cmd3d_mux.py
+[FAIL] 语法编译 navigation/algorithms/common/local_motion/tests/test_cmd3d_arbiter.py
+[FAIL] 语法编译 navigation/algorithms/tracking/lite3_tracking/kinematic3d_node.py
+[FAIL] 语法编译 navigation/algorithms/tracking/lite3_tracking/tests/test_kinematic3d.py
+PY STATIC FAIL（被检件数=69）
+
+== 失败根因（dev 内单件 py_compile 原始报错）==
+    importlib._bootstrap_external._write_atomic(cfile, bytecode, mode)
+  File "<frozen importlib._bootstrap_external>", line 186, in _write_atomic
+OSError: [Errno 30] Read-only file system: '/opt/ros1-slam/navigation/algorithms/planning/global/spatial/far/__pycache__/far_node.cpython-38.pyc.127754755115248'
+
+== 同一件在整仓可写容器（r5-builder，-u ros1-slam）==
+py_compile OK
+
+结论：dev/sim 容器把 navigation 挂为 ro，py_compile 写 __pycache__ 必失败（OSError errno 30）；
+      该 7 件全部在 navigation/ 下，且删除前后同一容器同一姿势读数相同（rc=123），与本卡清退无关；
+      在册姿势（整仓可写容器 + 用户 ros1-slam）下删除前后四件读数完全一致，见 gate_container_final.out。

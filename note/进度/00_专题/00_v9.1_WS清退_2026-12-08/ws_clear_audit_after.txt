@@ -1,0 +1,25 @@
+# T-20261208-19 清退后 ws_clear_audit 复核读数（R4-07I 口径）
+生成时间：2026-12-08 09:57:35 CST
+工作树：/home/jack/ysc-code/ros1-slam
+干净检出对照用 index tree（= 本次提交的全部改动，仅不含本文件自身）：797a4b09d5f9bb37e7e8c75715e5c796e9526629
+
+== ws physical（ls -A ws）==
+.gitkeep
+
+== ws/src 实物 ==
+WS_SRC_ABSENT
+
+== find ws -name package.xml | wc -l ==
+0
+
+== ws 下忽略件（git ls-files -o -i --exclude-standard ws）==
+(以上为空即 ws 下无忽略件)
+
+== 干净检出 ws/ 条目（git archive $TREE | tar -t | grep '^ws/'）==
+ws/
+ws/.gitkeep
+
+== 干净检出下 ws/src 与 package.xml ==
+CLEAN_WS_SRC_ABSENT
+
+# 提交后复核式：git archive HEAD | tar -t | grep '^ws/'  应只出 ws/ 与 ws/.gitkeep

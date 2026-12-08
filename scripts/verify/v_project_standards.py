@@ -34,7 +34,7 @@ SKILLS = {
     '主理人-佳文', '计划与风险管家-小王', '部署架构师-小张', '施工工程师-小明', '验收工程师-小美')}
 ENTRIES = {p: ('skill', 'full') for p in SKILLS}
 ENTRIES.update({p: ('entry', 'full') for p in (
-    'README.md', 'ws/README.md', 'docker/README.md', 'tooling/README.md',
+    'README.md', 'docker/README.md', 'tooling/README.md',
     'note/架构/项目架构与目录.md', 'note/计划书v9.1/README.md')})
 ENTRIES.update({p: ('reference', 'full') for p in (
     'note/09_跨工具协作契约.md', 'note/计划书v9.1/21_ros1-slam中心计划书-v9.1.md')})

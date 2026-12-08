@@ -26,7 +26,7 @@
 | 主机 IP / ROS master | `192.168.1.103:11312` | `scripts/env.sh` |
 | 雷达 | Livox Mid-360，`192.168.1.201`，UDP `56301/56401` | `01_sensors.launch` 头注、`docker/README.md` |
 | IMU 桥 | `qnx2ros` 监听 QNX 遥测 UDP **43897** | `01_sensors.launch` |
-| 仿真端口（真机必须空） | `11311/11313/11345` | `ws/README.md` §三 |
+| 仿真端口（真机必须空） | `11311/11313/11345` | [navigation/README.md](../navigation/README.md) 工作边界 |
 
 端口冲突排查：
 

@@ -20,7 +20,7 @@
 | 目录 | 目前的用途 |
 | --- | --- |
 | [`navigation/`](navigation/README.md) | Navigation 的目标源码根。公共契约、共享格集几何、机器人能力和轨迹校验已提供独立安装入口。 |
-| [`ws/src/`](ws/README.md) | 过渡业务源码。现有 Catkin 包和常驻容器仍从这里装配，按责任包逐组件迁出。 |
+| `ws/`（已清退） | 主仓过渡工作区已于 2026-12-08 清退（T-20261208-19）：源码全部在 `navigation/` 与仿真分仓，正式生成空间在 `workspaces/`。 |
 | [`subprojects/simulation/`](subprojects/simulation/README.md) · [`subprojects/console/`](subprojects/console/README.md) | 仿真使用自己的 `ws/src/` 和构建入口，控制台单独维护。 |
 | [`docs/`](docs/README.md) · [`note/计划书v9.1/`](note/计划书v9.1/README.md) | 接口规格与技术入口在 `docs/`，签发设计、施工计划和实施进度集中在计划书目录。 |
 

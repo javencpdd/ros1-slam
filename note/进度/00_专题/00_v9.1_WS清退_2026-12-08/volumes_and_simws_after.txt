@@ -1,0 +1,102 @@
+# 容器命名卷与仿真分仓 ws 未动（2026-12-08 09:52:35 CST）
+
+== docker volume ls ==
+docker_ros1_logs
+docker_ros1_ros_home
+docker_ros1_x86_sim_build
+docker_ros1_x86_sim_devel
+docker_ros1_x86_sim_install
+docker_ros1_x86_sim_profiles
+
+== 挂载命名卷的容器 ==
+goofy_poitras	Up 10 hours
+r4c-run	Up 32 hours
+r4m2-lab	Exited (137) 35 hours ago
+r4m2-lab-pre-bt15	Exited (137) 37 hours ago
+r4m2-lab-pre-btruntime	Exited (137) 36 hours ago
+r4m2-lab-pre-lio	Exited (137) 38 hours ago
+r4m2-lab-pre-pgfix	Exited (137) 36 hours ago
+r5-builder	Up 8 hours
+ros1-slam-dev	Up 35 hours
+ros1-slam-roscore	Up 35 hours (healthy)
+ros1-slam-sim	Up 35 hours
+ros1-v91-build-3a859b9f	Exited (0) 3 days ago
+ros1-v91-build-49999a74	Exited (143) 3 days ago
+ros1-v91-build-625fb51f	Exited (0) 3 days ago
+ros1-v91-build-mapping	Exited (143) 3 days ago
+ros1-v91-build-mapping-final	Exited (0) 3 days ago
+ros1-v91-build-maps	Exited (0) 3 days ago
+ros1-v91-build-maps-reviewed	Exited (0) 3 days ago
+ros1-v91-layer1-install-only	Exited (0) 3 days ago
+ros1-v91-m2-baseline	Created
+ros1-v91-m2-sensors	Exited (1) 3 days ago
+ros1-v91-maps-install-only	Exited (0) 3 days ago
+ros1-v91-maps-reviewed	Exited (0) 3 days ago
+vibrant_williams	Up 10 hours
+
+== 命名卷挂载点（ros1-slam-dev / ros1-slam-sim）==
+-- ros1-slam-dev --
+bind  -> /tmp/.X11-unix
+bind  -> /home/ros1-slam/tooling
+bind  -> /opt/ros1-slam/.git
+volume docker_ros1_ros_home -> /opt/ros1-slam/.ros
+bind  -> /opt/ros1-slam/archive
+bind  -> /opt/ros1-slam/data
+bind  -> /opt/ros1-slam/docker
+bind  -> /opt/ros1-slam/far_overlay
+volume docker_ros1_logs -> /opt/ros1-slam/logs
+bind  -> /opt/ros1-slam/navigation
+bind  -> /opt/ros1-slam/note
+bind  -> /opt/ros1-slam/opt
+bind  -> /opt/ros1-slam/scripts
+bind  -> /opt/ros1-slam/sim_repo
+bind  -> /opt/ros1-slam/sim_ws
+bind  -> /opt/ros1-slam/subprojects
+bind  -> /opt/ros1-slam/tooling
+bind  -> /opt/ros1-slam/workspaces
+bind  -> /opt/ros1-slam/scripts/console
+volume docker_ros1_x86_sim_build -> /opt/ros1-slam/ws/build
+volume docker_ros1_x86_sim_devel -> /opt/ros1-slam/ws/devel
+volume docker_ros1_x86_sim_install -> /opt/ros1-slam/ws/install
+bind  -> /opt/ros1-slam/ws/src
+volume docker_ros1_x86_sim_profiles -> /opt/ros1-slam/ws/.profiles/x86_sim
+
+-- ros1-slam-sim --
+bind  -> /tmp/.X11-unix
+bind  -> /home/ros1-slam/tooling
+bind  -> /opt/ros1-slam/.git
+volume docker_ros1_ros_home -> /opt/ros1-slam/.ros
+bind  -> /opt/ros1-slam/archive
+bind  -> /opt/ros1-slam/data
+bind  -> /opt/ros1-slam/docker
+bind  -> /opt/ros1-slam/far_overlay
+volume docker_ros1_logs -> /opt/ros1-slam/logs
+bind  -> /opt/ros1-slam/navigation
+bind  -> /opt/ros1-slam/note
+bind  -> /opt/ros1-slam/opt
+bind  -> /opt/ros1-slam/scripts
+bind  -> /opt/ros1-slam/sim_repo
+bind  -> /opt/ros1-slam/sim_ws
+bind  -> /opt/ros1-slam/subprojects
+bind  -> /opt/ros1-slam/tooling
+bind  -> /opt/ros1-slam/workspaces
+bind  -> /opt/ros1-slam/scripts/console
+volume docker_ros1_x86_sim_build -> /opt/ros1-slam/ws/build
+volume docker_ros1_x86_sim_devel -> /opt/ros1-slam/ws/devel
+volume docker_ros1_x86_sim_install -> /opt/ros1-slam/ws/install
+bind  -> /opt/ros1-slam/ws/src
+volume docker_ros1_x86_sim_profiles -> /opt/ros1-slam/ws/.profiles/x86_sim
+
+
+== subprojects/simulation/ws 顶层 ==
+build
+.catkin_workspace
+devel
+install
+src
+
+== subprojects/simulation/ws 文件计数 ==
+1640
+
+== 主仓 ws 顶层 ==
+.gitkeep
