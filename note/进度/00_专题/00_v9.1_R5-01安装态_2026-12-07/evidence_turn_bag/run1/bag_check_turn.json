@@ -1,0 +1,83 @@
+{
+ "path": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_turn_bag/run1/turn_raw.bag",
+ "duration_s": 30.744,
+ "window": [
+  25.0,
+  40.0
+ ],
+ "topics": {
+  "/clock": {
+   "total": 30748,
+   "in_window": 15001,
+   "max_gap_s": 0.001,
+   "first": 15.766,
+   "last": 46.513,
+   "ok": true
+  },
+  "/rslidar_points": {
+   "total": 303,
+   "in_window": 147,
+   "max_gap_s": 0.203,
+   "first": 15.692,
+   "last": 46.289,
+   "ok": true
+  },
+  "/livox/imu": {
+   "total": 6149,
+   "in_window": 3001,
+   "max_gap_s": 0.005,
+   "first": 15.77,
+   "last": 46.51,
+   "ok": true
+  },
+  "/sim/odom_gt": {
+   "total": 1537,
+   "in_window": 751,
+   "max_gap_s": 0.02,
+   "first": 15.78,
+   "last": 46.5,
+   "ok": true
+  },
+  "/Odometry": {
+   "total": 302,
+   "in_window": 147,
+   "max_gap_s": 0.2058,
+   "first": 15.772,
+   "last": 46.252,
+   "ok": true
+  },
+  "/tf": {
+   "total": 1839,
+   "in_window": 898,
+   "max_gap_s": 0.02,
+   "first": 15.772,
+   "last": 46.5,
+   "ok": true
+  },
+  "/tf_static": {
+   "total": 3,
+   "in_window": 0,
+   "max_gap_s": null,
+   "first": 0.0,
+   "last": 0.062,
+   "ok": true
+  },
+  "/cloud_registered": {
+   "total": 302,
+   "in_window": 147,
+   "max_gap_s": 0.2058,
+   "first": 15.772,
+   "last": 46.252,
+   "ok": true
+  },
+  "/cmd_vel": {
+   "total": 1142,
+   "in_window": 0,
+   "max_gap_s": null,
+   "first": null,
+   "last": null,
+   "ok": true
+  }
+ },
+ "pass": true
+}

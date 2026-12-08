@@ -1,0 +1,23 @@
+path:        /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_turn_bag/run1/turn_raw.bag
+version:     2.0
+duration:    30.7s
+start:       Jan 01 1970 00:00:15.77 (15.77)
+end:         Jan 01 1970 00:00:46.51 (46.51)
+size:        71.2 MB
+messages:    42325
+compression: none [83/83 chunks]
+types:       geometry_msgs/Twist     [9f195f881246fdfa2798d1d3eebca84a]
+             nav_msgs/Odometry       [cd5e73d190d741a2f92e81eda573aca7]
+             rosgraph_msgs/Clock     [a9c97c1d230cfc112e270351a944ee47]
+             sensor_msgs/Imu         [6a62c6daae103f4ff57a132d6f95cec2]
+             sensor_msgs/PointCloud2 [1158d486dd51d683ce2f1be655c3c181]
+             tf2_msgs/TFMessage      [94810edda583a504dfda3829e70d7eec]
+topics:      /Odometry             302 msgs    : nav_msgs/Odometry      
+             /clock              30748 msgs    : rosgraph_msgs/Clock    
+             /cloud_registered     302 msgs    : sensor_msgs/PointCloud2
+             /cmd_vel             1142 msgs    : geometry_msgs/Twist    
+             /livox/imu           6149 msgs    : sensor_msgs/Imu        
+             /rslidar_points       303 msgs    : sensor_msgs/PointCloud2
+             /sim/odom_gt         1537 msgs    : nav_msgs/Odometry      
+             /tf                  1839 msgs    : tf2_msgs/TFMessage      (2 connections)
+             /tf_static              3 msgs    : tf2_msgs/TFMessage      (3 connections)

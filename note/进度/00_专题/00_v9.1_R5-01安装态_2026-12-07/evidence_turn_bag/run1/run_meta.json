@@ -1,0 +1,71 @@
+{
+ "run_id": "run1",
+ "generation": "b4dec08eb242294adb628bdf39bbedb88a5acc60d7cc1e664af3a7d9fabc3373",
+ "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/b4dec08eb242294adb628bdf39bbedb88a5acc60d7cc1e664af3a7d9fabc3373/install",
+ "started_utc": "2026-12-08T18:26:15Z",
+ "ended_utc": "2026-12-08T18:28:37Z",
+ "stage_a": {
+  "lio_loop": 112.216,
+  "gt_loop": 0.73,
+  "lio_gt_delta": 111.486,
+  "a3_drift": 0.73,
+  "a4_fly": 0.1463,
+  "a4_fail": true,
+  "a3_fail": true
+ },
+ "bag": {
+  "file": "turn_raw.bag",
+  "sha256": "ac5d3403fe01dace1097b00863a3330f5c57fbb7c8eb1c34fea09d344d4d8fec",
+  "size_bytes": 74666536,
+  "rosbag_duration_s": 30.744,
+  "window": [
+   20.0,
+   45.0
+  ],
+  "pass": true
+ },
+ "jsonl": {
+  "dir": "capture/",
+  "duration_s": 71.1,
+  "phase_end": "post",
+  "phase_log": [
+   {
+    "wall": 1796754430.836095,
+    "from": "pre",
+    "to": "out",
+    "vx": 0.5,
+    "wz": 0.0
+   },
+   {
+    "wall": 1796754453.7747924,
+    "from": "out",
+    "to": "turn",
+    "vx": 0.0,
+    "wz": 0.6
+   },
+   {
+    "wall": 1796754466.8544424,
+    "from": "turn",
+    "to": "back",
+    "vx": 0.5,
+    "wz": 0.0
+   },
+   {
+    "wall": 1796754488.9356813,
+    "from": "back",
+    "to": "post",
+    "vx": 0.0,
+    "wz": 0.0
+   }
+  ],
+  "counts": {
+   "imu": 6187,
+   "cloud": 305,
+   "gt": 1546,
+   "odom": 304,
+   "cmd": 1151
+  }
+ },
+ "time_base": "sim",
+ "replay_note": "use --clock / use_sim_time true"
+}
