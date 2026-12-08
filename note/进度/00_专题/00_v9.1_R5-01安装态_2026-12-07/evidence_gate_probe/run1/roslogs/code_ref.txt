@@ -1,0 +1,7 @@
+# T-58 证据引用（note 纪律：不放入代码副本）
+run=scripts/verify/lio_t58_gate_run.sh commit=d62fc541 blob=479071ec0fcca118c6b3a1dcaf5c2513bf325f90
+gate_analyzer=scripts/verify/lio_t58_gate_analysis.py commit=d62fc541 blob=16ba6f6725eb472d16436dfb007b095622e69418
+analyzer=scripts/verify/lio_t54_update_analysis.py commit=d62fc541 blob=c17bf7fcee40616bf8cd56346b1a3ce227aacae8
+diag=scripts/verify/lio_t57_plane_diag.sh commit=d62fc541 blob=9585332cefb8f7464e31a0c958d7685d5979416a
+vendored_h=navigation/vendored/10_slam/faster_lio/include/laser_mapping.h commit=d62fc541 blob=7c2bfc719d138efc3a308a604f21c5b6cd1384c8
+vendored_cc=navigation/vendored/10_slam/faster_lio/src/laser_mapping.cc commit=d62fc541 blob=c347cceff6a3bd46c8870b32b3d04b9ec2af1ede
