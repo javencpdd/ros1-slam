@@ -291,7 +291,7 @@ def main():
             'resid_lio_gyro_deg', 'yaw_err_deg', 'ex_m', 'ey_m', 'ez_m', 'norm_m', 'lon_m', 'lat_m',
             'effect', 'downsamp', 'in_num', 'bg', 'ba', 'grav', 'cov_rot2', 'cov_ba2', 'cov_grav2']
     with open(os.path.join(a.out, 'turn_frames.csv'), 'w', newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=cols, extrasaction='ignore')
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction='ignore', lineterminator='\n')
         w.writeheader()
         for r in turn_frames:
             w.writerow(r)
