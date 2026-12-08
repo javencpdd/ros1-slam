@@ -1,0 +1,122 @@
+{
+ "run": "/home/jack/ysc-code/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_lio_armB/runB2",
+ "extrinsics": {
+  "t_base_rslidar": [
+   0.0,
+   0.0,
+   0.34
+  ],
+  "pitch_deg": 15.0,
+  "source": "lite3_planar.urdf.xacro base_to_rslidar"
+ },
+ "align_window": [
+  14.877,
+  16.777
+ ],
+ "align_n": 19,
+ "yaw_offset_deg": -0.007,
+ "t_offset": [
+  0.0132,
+  -0.0384,
+  0.9045
+ ],
+ "baseline_mad_m": 0.00477,
+ "dev_thresholds_m": [
+  0.1,
+  0.15
+ ],
+ "dev_sustain_frames": 2,
+ "first_above_0p10_after_motion": 23.256,
+ "first_above_0p15_after_motion": 27.853,
+ "first_above_0p10_5frames": 23.256,
+ "first_above_0p15_5frames": 27.853,
+ "straight_phase_max_norm_m": 0.1128,
+ "rel_disp_at_turn_cmd": {
+  "lon_m": -0.0552,
+  "lat_m": -0.0344,
+  "vert_m": 0.0312
+ },
+ "turn_cmd_stamp": 26.935,
+ "gt_turn_start_stamp": 27.164,
+ "sampling": {
+  "odom_dt_median_s": 0.1007,
+  "gt_dt_median_s": 0.02,
+  "imu_dt_median_s": 0.005
+ },
+ "phase_boundaries": [
+  [
+   "out",
+   16.877
+  ],
+  [
+   "turn",
+   26.935
+  ],
+  [
+   "back",
+   32.563
+  ],
+  [
+   "post",
+   42.197
+  ]
+ ],
+ "samples": {
+  "motion_start": {
+   "stamp": 16.849,
+   "lon_m": 0.0009,
+   "lat_m": 0.0072,
+   "vert_m": -0.0029,
+   "yaw_deg": -0.206,
+   "norm_m": 0.0078
+  },
+  "steady_straight": {
+   "stamp": 21.854,
+   "lon_m": -0.0447,
+   "lat_m": 0.0046,
+   "vert_m": 0.0207,
+   "yaw_deg": -0.169,
+   "norm_m": 0.0494
+  },
+  "deceleration": {
+   "stamp": 27.255,
+   "lon_m": -0.0341,
+   "lat_m": -0.0365,
+   "vert_m": 0.0279,
+   "yaw_deg": -0.915,
+   "norm_m": 0.0572
+  },
+  "straight_plus1s": {
+   "stamp": 17.862,
+   "lon_m": -0.0439,
+   "lat_m": -0.0037,
+   "vert_m": 0.0377,
+   "yaw_deg": -0.042,
+   "norm_m": 0.058
+  },
+  "straight_plus2s": {
+   "stamp": 18.853,
+   "lon_m": -0.0227,
+   "lat_m": 0.0232,
+   "vert_m": 0.0316,
+   "yaw_deg": -0.544,
+   "norm_m": 0.0453
+  },
+  "pre_turn": {
+   "stamp": 26.459,
+   "lon_m": -0.0706,
+   "lat_m": -0.0407,
+   "vert_m": 0.0498,
+   "yaw_deg": 0.309,
+   "norm_m": 0.0955
+  },
+  "actual_turn_start": {
+   "stamp": 27.149,
+   "lon_m": -0.043,
+   "lat_m": -0.0324,
+   "vert_m": 0.0293,
+   "yaw_deg": -0.279,
+   "norm_m": 0.0613
+  }
+ }
+}

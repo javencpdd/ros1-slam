@@ -1,0 +1,133 @@
+{
+ "run": "/home/jack/ysc-code/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_lio_straight/runS2",
+ "extrinsics": {
+  "t_base_rslidar": [
+   0.0,
+   0.0,
+   0.34
+  ],
+  "pitch_deg": 15.0,
+  "source": "lite3_planar.urdf.xacro base_to_rslidar"
+ },
+ "align_window": [
+  2.91,
+  4.81
+ ],
+ "align_n": 17,
+ "yaw_offset_deg": 0.3818,
+ "t_offset": [
+  0.0216,
+  -0.0118,
+  0.3449
+ ],
+ "baseline_mad_m": 0.01553,
+ "dev_thresholds_m": [
+  0.1,
+  0.15
+ ],
+ "dev_sustain_frames": 2,
+ "first_above_0p10_after_motion": 5.003,
+ "first_above_0p15_after_motion": null,
+ "first_above_0p10_5frames": null,
+ "first_above_0p15_5frames": null,
+ "straight_phase_max_norm_m": 0.1306,
+ "rel_disp_at_turn_cmd": null,
+ "turn_cmd_stamp": null,
+ "gt_turn_start_stamp": null,
+ "sampling": {
+  "odom_dt_median_s": 0.1007,
+  "gt_dt_median_s": 0.02,
+  "imu_dt_median_s": 0.005
+ },
+ "phase_boundaries": [
+  [
+   "pre",
+   4.725
+  ],
+  [
+   "out",
+   4.91
+  ]
+ ],
+ "samples": {
+  "motion_start": {
+   "stamp": 5.003,
+   "lon_m": -0.0139,
+   "lat_m": -0.0096,
+   "vert_m": -0.1139,
+   "yaw_deg": 0.203,
+   "norm_m": 0.1152
+  },
+  "straight_plus1s": {
+   "stamp": 5.863,
+   "lon_m": -0.032,
+   "lat_m": -0.0098,
+   "vert_m": -0.0002,
+   "yaw_deg": 0.209,
+   "norm_m": 0.0335
+  },
+  "straight_plus2s": {
+   "stamp": 6.872,
+   "lon_m": -0.0179,
+   "lat_m": -0.0145,
+   "vert_m": 0.0051,
+   "yaw_deg": 0.314,
+   "norm_m": 0.0236
+  },
+  "actual_turn_start": null,
+  "approach_stop": {
+   "stamp": 14.579,
+   "lon_m": -0.0496,
+   "lat_m": 0.0083,
+   "vert_m": -0.0086,
+   "yaw_deg": 0.274,
+   "norm_m": 0.051
+  },
+  "post_stop_0p5": {
+   "stamp": 15.414,
+   "lon_m": -0.0054,
+   "lat_m": -0.0052,
+   "vert_m": 0.1063,
+   "norm_m": 0.1066
+  },
+  "post_stop_5": {
+   "stamp": 19.922,
+   "lon_m": 0.0117,
+   "lat_m": -0.0012,
+   "vert_m": 0.1098,
+   "norm_m": 0.1104
+  },
+  "post_stop_12": {
+   "stamp": 24.783,
+   "lon_m": 0.0162,
+   "lat_m": 0.0111,
+   "vert_m": 0.122,
+   "norm_m": 0.1236
+  }
+ },
+ "straight": {
+  "stop_cmd_stamp": 14.901,
+  "stop_cmd_to_gt_stop_s": 0.376,
+  "gt_travel_m": 4.858,
+  "gt_yaw_change_deg": 0.0,
+  "gt_stop_stamp": 15.277,
+  "hold_gt_max_disp_m": 0.0,
+  "cmd_wz_max_after_out": 0.0,
+  "rel_at_stop": {
+   "stamp": 15.414,
+   "lon_m": -0.0054,
+   "lat_m": -0.0052,
+   "vert_m": 0.1063,
+   "norm_m": 0.1066
+  },
+  "rel_end": {
+   "stamp": 24.783,
+   "lon_m": 0.0162,
+   "lat_m": 0.0111,
+   "vert_m": 0.122,
+   "norm_m": 0.1236
+  },
+  "rel_max_m": 0.1457,
+  "est_gt_max_norm_m": 0.1306
+ }
+}

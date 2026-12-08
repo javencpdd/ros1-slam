@@ -1,0 +1,28 @@
+{
+ "duration_s": 77.0,
+ "reason": "shutdown",
+ "phase_end": "out",
+ "phase_log": [
+  {
+   "wall": 1796728390.9744918,
+   "from": "pre",
+   "to": "out",
+   "vx": 0.5,
+   "wz": 0.0
+  }
+ ],
+ "counts": {
+  "imu": 4992,
+  "gt": 1247,
+  "odom": 192,
+  "cmd": 1000,
+  "tf_static": 4
+ },
+ "pub_topic": "/livox/imu",
+ "/mapping/imu_topic": null,
+ "/mapping/extrinsic_T": "[0.0, 0.0, 0.0]",
+ "/mapping/extrinsic_R": "[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]",
+ "/mapping/extrinsic_est_en": false,
+ "/lite3_planar_drive/lin_accel_limit": 1.0,
+ "/lite3_planar_drive/ang_accel_limit": 1.0
+}

@@ -1,0 +1,67 @@
+<launch>
+  <!-- m2_mapping.launch —— faster_lio sim 变体（小张 payload，2026-10-06）：m1_mapping.launch 同构 + pcd_save 开关。
+       契约零改动：C16 yaml 原值装载（lid_topic/imu_topic/lidar_type 不触碰）；运行期覆盖 use_sim_time=true。
+       pcd_save:=true 仅 M2-3 建图阶段使用（D-04 红线：跑判据一律 false；起前备份/退后核 sha256 由 m2_smoke 兜底）。
+       优雅停机（SIGINT）后 faster_lio 落盘 data/maps/lite3.pcd，m2_smoke 负责转存 sim_venue.pcd 并恢复样张。 -->
+  <arg name="pcd_save" default="false"/>
+  <rosparam command="load" file="$(find lite3_slam)/config/faster_lio_outdoor.yaml"/>
+  <param name="debug/state_dump_en" value="true"/>
+  <param name="debug/state_dump_path" value="/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_lio_straight/runS3/faster_lio_state.jsonl"/>
+  <param name="use_sim_time" value="true"/>
+  <!-- ★仿真专用外参置零★（2026-11-28）：outdoor yaml 的 extrinsic_T 是**真机**
+       Mid-360 工厂外参 [-0.011,-0.02329,0.04412]（lidar 在 IMU 系中的位置）。
+       sim_adapter 合成的 IMU 与 rslidar 同点，若沿用该值，Faster-LIO 的 body
+       会比雷达低 4.41 cm，而 map 锚点 z=0.45 是按雷达高度给的，于是
+       /Odometry.z 从第一帧起就有 -0.044 的固定偏置（实测 -0.047..-0.054），
+       经 T1/T2 后 base_z 从 0.11 掉到约 0.06。
+       这里只改仿真 launch，不动生产 yaml；sim_extrinsic_zero:=false 可复现旧行为。 -->
+  <!-- ★默认改为 true（2026-12-04，R3-03 安装态核查）★：URDF lite3_planar.urdf.xacro:123-137
+       的 IMU 传感器挂在 rslidar link 上，xyzOffset/rpyOffset 全零 ⇒ 仿真真值外参是
+       单位/零平移，不是 2026-11-28 注释里说的"sim_adapter 合成 IMU"（那之后已改成
+       Gazebo IMU 插件直发，但同点同向的结论不变）。沿用生产 Mid-360 工厂外参会让
+       /Odometry.z 从第一帧带 -4.4 cm 固定偏置。sim_extrinsic_zero:=false 可复现旧读数。 -->
+  <arg name="sim_extrinsic_zero" default="true"/>
+  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_R"
+         value="[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]"/>
+  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_T" value="[0.0, 0.0, 0.0]"/>
+  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_est_en" value="false"/>
+  <param name="pcd_save/pcd_save_en" value="$(arg pcd_save)"/>
+  <!-- Raw LIO TF is not a production edge. The graph-owned lio_gate republishes
+       camera_init->body from /Odometry_gated, so disabling the gate also freezes
+       production TF instead of letting raw LIO bypass it. -->
+  <param name="/publish/tf_imu_frame" value="lio_body_raw"/>
+
+  <!-- ★map←camera_init 静态锚点★（2026-11-27 补）：faster_lio 的世界系是 camera_init（取首帧位姿为原点），
+       而 v8 的 loc 节点按 `frame: map` 工作、每条 /Odometry 都要查 map←camera_init；
+       不给这条 TF 时回调每帧抛异常（localization_node.py:94/102），/v8/local/pose 无输出、编排只起 6/10。
+       语义＝"LIO 的世界原点就是机器人在 map 里的出生位姿"，所以平移取 spawn、yaw 取 spawn_yaw，
+       **由调用方按实际放置点传参**，不在代码里写死。 -->
+  <arg name="map_spawn_x" default="0"/>
+  <arg name="map_spawn_y" default="0"/>
+  <arg name="map_spawn_z" default="0.45"/>
+  <arg name="map_spawn_roll" default="0"/>
+  <arg name="map_spawn_pitch" default="0.2617993877991494"/>
+  <arg name="map_spawn_yaw" default="0"/>
+  <!-- T1: camera_init is the first Faster-LIO body frame, not a gravity-levelled
+       frame. In this URDF body is the rslidar frame pitched +15 deg, so the map
+       anchor must carry that attitude as well as z=0.45 (lidar height). -->
+  <node pkg="tf2_ros" type="static_transform_publisher" name="map_to_lio_world"
+        args="$(arg map_spawn_x) $(arg map_spawn_y) $(arg map_spawn_z) $(arg map_spawn_yaw) $(arg map_spawn_pitch) $(arg map_spawn_roll) map camera_init"/>
+  <!-- GT isolation is explicit. Historical callers keep GT on odom/base_link;
+       isolated acceptance runs pass isolate_gt:=true plus gt_* frames in m2_gazebo. -->
+  <arg name="isolate_gt" default="false"/>
+  <!-- ★body→base_link 不再由本文件发布（v9.1 R2-03，2026-12-01）★
+       原来这里写死 args="0.08799 0 -0.328415 0 -0.261799 0"（雷达口径），
+       而定位适配器用 IMU 口径算 T2，两者实读差 5.1 cm（R0-03 D1）。
+       现在这条边由 v8.fw.localization_source 用 schema v2 单源外参
+       navigation/robots/lite3_calibration/calibration/robot_extrinsics.json
+       中选中 Profile 的派生值发出（publish_tf: true），
+       本文件不再持有任何 T2 数值——否则就是第二个外参来源。 -->
+  <node unless="$(arg isolate_gt)" pkg="tf2_ros" type="static_transform_publisher" name="map_to_odom_compat"
+        args="0 0 0 0 0 0 map odom"/>
+  <!-- In non-isolated mode the legacy map->odom identity keeps the GT chain
+       connected for historical callers. In isolated mode the estimated chain is
+       map->camera_init->body->base_link (body->base_link owned by the
+       localization adapter), and GT lives under gt_odom->gt_base. -->
+  <node pkg="faster_lio" type="run_mapping_online" name="faster_lio_online" output="screen"/>
+</launch>
