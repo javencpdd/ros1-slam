@@ -345,3 +345,17 @@
 
 - 证据：`evidence_rate/README.md`、`{S1,S2,S3}/`（probe/analysis/audit/roslogs/console）、`driver.out/rc`；工装 `scripts/verify/lio_t61_rate_{run,ab}.sh`；L1 见该目录报告。
 - 边界：纯仿真、三跑；GT 仅评估；未改 launch/world/判据/阈值/生产配置/代际；`run8_diag/scan.log` 未动。
+
+## 22. 2026-12-09 T-62：帧内去畸变开关单变量 A/B（中继 time 变换）
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 单变量 | 中继 `t'=tmax−K(tmax−t)`：K=1 原消息透传、K=0 全置帧尾；`/tmp` mapping remap `/rslidar_points→/rslidar_points_dsk`；K=0 每帧 `out_tmin=out_tmax=tmax`、mapping `max_subs=1`；源 launch/world/vendored/代际未改 | 单变量成立 |
+| 首秒 under | K=1 **1.427/3.090/2.598**（均值 2.372，1.43–3.09）→ K=0 **2.503/1.399/2.244**（均值 2.049，1.40–2.50）；0.864×，配对 2/3 略低，B1>A1 | 未达 ≥50%/0 |
+| 其他 | Σgn K1 −0.989/−1.111/−1.247 → K0 −1.303/−0.514/−1.300；effect/残差无方向性改善；`lio_loop` 83.9/46.8/148.6→34.5/160.1/77.0 m；飞点 13.8/27.1/14.3%→6.3/12.9/7.9%；A③/A④ 全 FAIL | 仍发散、A④ 非稳定门 |
+| 首异常/0.15 m | K1 +0.240/+0.098/+0.181 s、+0.936/+1.082/+0.573 s；K0 +0.065/+0.246/+0.070 s、+0.764/+0.649/+0.476 s | 同量级 |
+| 判定 | **deskew 排除**：关闭帧内去畸变未消除固定欠转（仅 −13.6%，配对不一致）；下一步转查 Ry15 投影/法向扇区/地图几何；L2 修法本卡不做 | 生产/判据未改；S3 挂账、M2 未启动 |
+
+- 控制口径：K=1 中继臂 under 均值 2.37 高于 T-61 直连 1.83（中继/时序或跑间波动）；有效对照为同一中继下 K1 vs K0。
+- 证据：`evidence_deskew/README.md`、`{A1,B1,A2,B2,A3,B3}/`（probe/analysis/audit/relay/roslogs/console）、`pilot_K1/`、`driver.out/rc`；工装 `scripts/verify/lio_deskew_relay.py`、`lio_t62_deskew_{diag,run,ab}.sh`；L1 见该目录报告。
+- 边界：纯仿真、每臂三跑；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。
