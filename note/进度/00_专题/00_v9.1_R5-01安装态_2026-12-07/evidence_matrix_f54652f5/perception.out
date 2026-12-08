@@ -1,0 +1,50 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": "/evidence",
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "perception",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.445,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "perception.object_tracker"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:perception.object_tracker"
+    ],
+    "environment": "install",
+    "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/f54652f571dd004da4b9bdbcee1d775102594e4f71fb9a8283c5a03aa0ce1717/install",
+    "plan_id": "perception",
+    "scenario_id": "install_full",
+    "scenario_title": "Installed tree full (business code from install)",
+    "selection": "full",
+    "spec_id": "perception:install_full:f328e6094dcd",
+    "suite_ids": [
+      "perception.object_tracker"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Perception",
+  "verdict": "PASS"
+}

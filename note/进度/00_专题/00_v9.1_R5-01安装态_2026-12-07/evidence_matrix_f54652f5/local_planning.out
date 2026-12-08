@@ -1,0 +1,114 @@
+{
+  "counts": {
+    "FAIL": 2,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 4,
+    "actual": 6,
+    "expected": 6
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "local.execution_known_red",
+    "local.pose_mux"
+  ],
+  "install_evidence": "/evidence",
+  "invalid": [],
+  "known_red": [
+    "local.execution_known_red",
+    "local.pose_mux"
+  ],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "local_planning",
+  "quick": false,
+  "reasons": [
+    "failed suites: local.execution_known_red, local.pose_mux",
+    "known red: local.execution_known_red, local.pose_mux"
+  ],
+  "records": [
+    {
+      "duration_s": 3.599,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.native"
+    },
+    {
+      "duration_s": 0.338,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.contracts"
+    },
+    {
+      "duration_s": 8.717,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 1,
+      "reason": "original 27 tests: 6 FAIL/3 ERROR; R0 baseline b04bb072 (execution.log)",
+      "status": "FAIL",
+      "suite_id": "local.execution_known_red"
+    },
+    {
+      "duration_s": 0.453,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.dynamic"
+    },
+    {
+      "duration_s": 3.509,
+      "expected_rc": 1,
+      "known_red": true,
+      "rc": 0,
+      "reason": "82 tests OK (rc=0); known_red retained from the registered 234-test R0 baseline 7th failure (test_mid_step_catchup, E_LOCAL_SUPPORT != track); failure not reproduced in this suite run at b04bb072",
+      "status": "FAIL",
+      "suite_id": "local.pose_mux"
+    },
+    {
+      "duration_s": 0.169,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "local.trajectory_validation"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:local.native",
+      "criteria:local.contracts",
+      "criteria:local.execution_known_red",
+      "criteria:local.dynamic",
+      "criteria:local.pose_mux",
+      "criteria:local.trajectory_validation"
+    ],
+    "environment": "install",
+    "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/f54652f571dd004da4b9bdbcee1d775102594e4f71fb9a8283c5a03aa0ce1717/install",
+    "plan_id": "local_planning",
+    "scenario_id": "install_full",
+    "scenario_title": "Installed tree full (business code from install)",
+    "selection": "full",
+    "spec_id": "local_planning:install_full:5879faed6e0c",
+    "suite_ids": [
+      "local.native",
+      "local.contracts",
+      "local.execution_known_red",
+      "local.dynamic",
+      "local.pose_mux",
+      "local.trajectory_validation"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Local Planning",
+  "verdict": "FAIL"
+}

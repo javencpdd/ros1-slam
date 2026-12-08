@@ -1,0 +1,94 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 5,
+    "actual": 5,
+    "expected": 5
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": "/evidence",
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "duration_s": 0.176,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.contract"
+    },
+    {
+      "duration_s": 0.337,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_policy"
+    },
+    {
+      "duration_s": 6.125,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.app"
+    },
+    {
+      "duration_s": 3.267,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_assembly"
+    },
+    {
+      "duration_s": 0.911,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "suite_id": "navigation.bt_swap"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.contract",
+      "criteria:navigation.bt_policy",
+      "criteria:navigation.app",
+      "criteria:navigation.bt_assembly",
+      "criteria:navigation.bt_swap"
+    ],
+    "environment": "install",
+    "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/f54652f571dd004da4b9bdbcee1d775102594e4f71fb9a8283c5a03aa0ce1717/install",
+    "plan_id": "navigation",
+    "scenario_id": "install_full",
+    "scenario_title": "Installed tree full (business code from install)",
+    "selection": "full",
+    "spec_id": "navigation:install_full:83fb362af15e",
+    "suite_ids": [
+      "navigation.contract",
+      "navigation.bt_policy",
+      "navigation.app",
+      "navigation.bt_assembly",
+      "navigation.bt_swap"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "PASS"
+}

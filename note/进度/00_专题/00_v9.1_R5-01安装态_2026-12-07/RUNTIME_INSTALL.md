@@ -1,6 +1,8 @@
 # R5-01 安装态运行级证据（2026-12-07）
 
-> 最新更新时间：2026-12-07
+> 最新更新时间：2026-12-08。**新代际增量**：`f54652f5…` 的 M2 四工况复跑见
+> `MATRIX_INSTALL_f54652f5.md` §3（normal 0.0037 m、obstacle 0 穿透、cancel ACK 0.043 s、
+> locloss 恢复 0；退净无残留）。
 
 - 任务：`T-20261207-71`；安装代际 `23f4d62a…`（identity `cb0afd77…`）。
 - 运行器：`scripts/verify/m2_loop_runner.sh`，`--product <install>`；本轮补 `runtime_identity.txt`

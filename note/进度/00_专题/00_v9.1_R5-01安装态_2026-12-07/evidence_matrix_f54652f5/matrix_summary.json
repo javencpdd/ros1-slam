@@ -1,0 +1,155 @@
+{
+  "generation": "f54652f571dd004da4b9bdbcee1d775102594e4f71fb9a8283c5a03aa0ce1717",
+  "totals": {
+    "PASS": 57,
+    "FAIL": 2,
+    "NOT_RUN": 2,
+    "INVALID": 0
+  },
+  "plans": [
+    {
+      "plan": "mapping",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 9,
+        "actual": 9,
+        "expected": 9
+      }
+    },
+    {
+      "plan": "localization",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 7,
+        "actual": 7,
+        "expected": 7
+      }
+    },
+    {
+      "plan": "global_planning",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 6,
+        "actual": 6,
+        "expected": 6
+      }
+    },
+    {
+      "plan": "local_planning",
+      "verdict": "FAIL",
+      "counts": {
+        "FAIL": 2,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 4,
+        "actual": 6,
+        "expected": 6
+      }
+    },
+    {
+      "plan": "tracking",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 1,
+        "actual": 1,
+        "expected": 1
+      }
+    },
+    {
+      "plan": "perception",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 1,
+        "actual": 1,
+        "expected": 1
+      }
+    },
+    {
+      "plan": "terrain",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 1,
+        "actual": 1,
+        "expected": 1
+      }
+    },
+    {
+      "plan": "traversability",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 1,
+        "actual": 1,
+        "expected": 1
+      }
+    },
+    {
+      "plan": "navigation",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 5,
+        "actual": 5,
+        "expected": 5
+      }
+    },
+    {
+      "plan": "safety",
+      "verdict": "PASS",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 0,
+        "PASS": 15,
+        "actual": 15,
+        "expected": 15
+      }
+    },
+    {
+      "plan": "integration",
+      "verdict": "INVALID",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 1,
+        "PASS": 7,
+        "actual": 8,
+        "expected": 8
+      }
+    },
+    {
+      "plan": "map_views",
+      "verdict": "INVALID",
+      "counts": {
+        "FAIL": 0,
+        "INVALID": 0,
+        "NOT_RUN": 1,
+        "PASS": 0,
+        "actual": 1,
+        "expected": 1
+      }
+    }
+  ]
+}
