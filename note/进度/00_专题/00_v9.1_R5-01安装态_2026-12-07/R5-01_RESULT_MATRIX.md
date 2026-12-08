@@ -131,9 +131,12 @@
 | T-27 消费侧 | C16 仍 `curvature=0`；同轮 A④ 0.1220、`lio_loop=114.714 m` | Velodyne 布局同形但失 C16 盒；A/B 待裁；`26be9cfb` |
 | T-29 Velodyne 诊断 | A④ **0.1213 FAIL**、`lio_loop=54.064 m`；time 295/295 非零 | B 证伪；生产未改；`a462fa80`；`evidence_lio_velodyne/READING.md` |
 | T-33 C16 消费 time（A） | 代际 `f54652f5…`、identity `797c0b1a…`；三跑 A④ **0.1182/0.1398/0.1515 FAIL**、`lio_loop` 113.2/148.7/199.7 m、分析末端 383.6/411.7/663.1 m；time 290–297/290–297 非零；A③ 与退净全 PASS | 例外已装载实跑但 **A 不足**，turn 后发散模式不变；`eae1b172`+`f0a8c8a6`；`evidence_lio_c16/READING.md` |
+| T-38 卡 B 状态 dump | 代际 `1c678d77…`、identity `edebd4c1…`；三跑 1 PASS/2 FAIL（A④ 0/0.0882/0.3656，末端 89/128/313 m）；15.977 s 处无内部量异常（最大 \|z\| 1.8–3.0）；turn 后 0.12–0.84 s 首批持续越界，阶跃排序三跑一致 `cov_ba1`>`cov_ba0`>`cov_grav1/0` | 只读 dump、默认关闭、不调参；零偏/重力协方差先异常，机制仍未定；`a004b613`；`evidence_lio_internal/READING.md` |
 | T-07 P4 | run6 cloud=map=0；run7 raw=cloud=map=0；同窗 LIO 公里级发散（`ee805c11…`） | P4 行为判据未成立，blocked；`946b7e7a`、`a53d2be9` |
 
 - 卡 B 方向：B0-2 失败后，输入侧（T-26）与消费侧（T-33）逐点 time 链均已落地；
-  C16 消费后 A④ 三跑仍 FAIL ⇒ 发散主因不在“逐点 time 未消费”，转 LIO 内部/时序语义
-  需主理人另裁新授权；不再续开无授权的 LIO 参数或 vendor 改动。
+  C16 消费后 A④ 三跑仍 FAIL ⇒ 发散主因不在“逐点 time 未消费”。T-38 已按授权输出内部量：
+  15.977 s 无内部异常，turn 后 `cov_ba`/`cov_grav` 先越界（三跑一致），位置误差随后。
+  仍不能区分“输入加速度在转向时不成立”与“LIO 模型/可观测性退化”；调参或进一步输入
+  对照需主理人另裁，本线不自行开工。
 - 本表不改变 §1 的 57/2/2=61；Stage A/SCAN 障碍仍不计入 PASS。
