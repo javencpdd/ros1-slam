@@ -1,0 +1,10 @@
+[PASS] M1 阳性对照：源表解析出 N=8 个源 ⇒ 后续「零命中/唯一」类断言有资格成立
+[FAIL] M2 表结构不符：N=8 PRI=1,2,3,4,5,6,7,8 UNIQ=1
+[FAIL] M3 J3 行不符：1|/scan_planner/cmd_vel|8
+[PASS] M4 红线守恒：output_topic=/cmd_vel、output_rate_hz=20.0（Lite3 250ms 超时不能断）、hold 源=SUP
+[PASS] M5 唯一写者由构造：mux 脚本内 rospy.Publisher 计数=1（J3 加的是订阅面，发布出口未增）
+[PASS] M6 SUP 侧零 cmd_vel 类发布者（Publisher 话题名共 1 个，全部非速度话题；红线：SUP 绝不写 /cmd_vel）
+[FAIL] M7 话题名不对账：源表=1|/scan_planner/cmd_vel|8 而 70_scan 侧=1 处命中
+[PASS] M8 文案一致：mux 脚本内「六源」字样已清零（源数在代码里本就动态读取，无硬编码）
+==================================================
+MUX SOURCES VERDICT: PASS=5 FAIL=3

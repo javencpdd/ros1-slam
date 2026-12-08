@@ -1,0 +1,21 @@
+[05:11:26] == [0] 环境预检 ==
+起前 11313 监听=0（须 0，否则先停旧栈）
+[05:11:26] == [1] roscore 11313 ==
+[05:11:29] == [2] m2_gazebo ==
+[05:11:50] == [3] m2_mapping（faster_lio）==
+[05:11:55] == [4] 60_safety（mux）==
+[05:11:58] == [5] 70_scan ==
+[05:12:08] == [6] scan_bt_nav（BT + 契约桥）==
+节点: 7/7
+[05:12:16] == [7] BT 发目标并判到达 ==
+probe = /opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/scan_cancel_probe.py
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/scan_cancel_probe.py", line 219, in <module>
+    sys.exit(main())
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/scan_cancel_probe.py", line 201, in main
+    res.update(legacy, {'verdict_legacy': legacy.get('verdict'),
+TypeError: update expected at most 1 argument, got 2
+FSM 迁移行=24 ⇒ /opt/ros1-slam/note/进度/00_专题/00_v9.1_SCAN取消修正_2026-12-08/raw_w1/fsm_transitions.log（诊断，不入判定）
+SCAN-BT 结论 = FAIL|BT/SCAN 集成未达成（见 probe.json）
+[05:12:35] -- teardown --
+残留进程: (空=净)
+11313 监听: 0

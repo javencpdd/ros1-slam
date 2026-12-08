@@ -47,6 +47,11 @@ def main():
     failures += check('"ok": true' in ok and '"points": 12' in ok, 'ready status json')
     failures += check('E_PLAN_RUNNING' in running, 'running status json')
     failures += check(bridge.cancel_sequence('7:current:operator') == 7, 'cancel seq parsed')
+    failures += check(bridge.is_hover_goal((1.0, 2.0), (1.0, 2.0)), 'hover goal matches itself')
+    failures += check(bridge.is_hover_goal((1.0, 2.0), (1.001, 2.0009)), 'hover goal within tol')
+    failures += check(not bridge.is_hover_goal((1.0, 2.0), (1.01, 2.0)), 'different goal not hover')
+    failures += check(not bridge.is_hover_goal((1.0, 2.0), None), 'missing hover recorded = new goal')
+    failures += check(not bridge.is_hover_goal(None, (1.0, 2.0)), 'missing goal = new goal')
     failures += check(bridge.cancel_sequence('bad') == 0, 'bad cancel seq defaults to 0')
 
     print('FAILED (%d)' % failures if failures else 'ALL PASS')

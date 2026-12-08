@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/scan_cancel_probe.py", line 219, in <module>
+    sys.exit(main())
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/scan_cancel_probe.py", line 201, in main
+    res.update(legacy, {'verdict_legacy': legacy.get('verdict'),
+TypeError: update expected at most 1 argument, got 2

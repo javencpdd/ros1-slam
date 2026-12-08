@@ -20,7 +20,7 @@ requested goal, so the trajectory end cannot prove arrival.
 import json
 
 import rospy
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, Twist
 from nav_msgs.msg import Odometry, Path
 from std_msgs.msg import Bool, String
 
@@ -93,6 +93,13 @@ def path_message(points, frame, stamp):
     return message
 
 
+def is_hover_goal(goal_xy, hover_xy, tol=1e-3):
+    """桥自发的悬停目标（取消时当前位姿）与真正的新任务区分。"""
+    if not goal_xy or not hover_xy:
+        return False
+    return abs(goal_xy[0] - hover_xy[0]) <= tol and abs(goal_xy[1] - hover_xy[1]) <= tol
+
+
 def cancel_sequence(text):
     try:
         return int((text or '').split(':', 1)[0])
@@ -124,6 +131,8 @@ def main():
     pose_out_topic = rospy.get_param('~pose_out_topic', '/v8/local/pose')
     cancel_topic = rospy.get_param('~cancel_topic', '/v8/bt/cancel')
     cancel_ack_topic = rospy.get_param('~cancel_ack_topic', '/v8/local/cancel_ack')
+    cancel_cmd_topic = rospy.get_param('~cancel_cmd_topic', '/lite3/safety/cancel_cmd_vel')
+    cancel_cmd_rate = float(rospy.get_param('~cancel_cmd_rate', 20.0))
     frame = rospy.get_param('~frame', 'camera_init')
     samples = int(rospy.get_param('~samples', 120))
 
@@ -132,6 +141,7 @@ def main():
     status_pub = rospy.Publisher(status_topic, String, queue_size=1, latch=True)
     arrived_pub = rospy.Publisher(bt_arrived_topic, Bool, queue_size=1, latch=True)
     cancel_ack_pub = rospy.Publisher(cancel_ack_topic, String, queue_size=1)
+    cancel_cmd_pub = rospy.Publisher(cancel_cmd_topic, Twist, queue_size=10)
 
     def publish_reference(message):
         if ref_pub is None or state.get('odom') is None:
@@ -156,8 +166,13 @@ def main():
         rospy.loginfo('reference path -> %s: %d pts, %.2fm', reference_path_topic, count, dist)
 
     def on_goal(message):
+        gx, gy = message.pose.position.x, message.pose.position.y
+        if state.get('cancelled') and is_hover_goal((gx, gy), state.get('hover_goal')):
+            rospy.loginfo('hover goal observed at (%.3f, %.3f): cancel latch kept', gx, gy)
+            return
         # A new request resets plan readiness and the previous arrival latch.
         state['cancelled'] = False
+        state['hover_goal'] = None
         status_pub.publish(status_message(False))
         arrived_pub.publish(Bool(data=False))
         rospy.loginfo('SCAN goal observed: path status reset to E_PLAN_RUNNING')
@@ -181,12 +196,17 @@ def main():
         arrived_pub.publish(Bool(data=message.data))
         rospy.loginfo('SCAN arrival=%s', message.data)
 
+    def publish_cancel_zero(_event):
+        if state.get('cancelled'):
+            cancel_cmd_pub.publish(Twist())
+
     def on_cancel(message):
         seq = cancel_sequence(message.data)
         state['cancelled'] = True
         arrived_pub.publish(Bool(data=False))
         status_pub.publish(status_message(False))
         if state.get('odom') is not None:
+            state['hover_goal'] = (state['odom'][0], state['odom'][1])
             goal = PoseStamped()
             goal.header.frame_id = frame
             goal.header.stamp = rospy.Time.now()
@@ -194,8 +214,10 @@ def main():
             goal.pose.position.y = state['odom'][1]
             goal.pose.orientation.w = 1.0
             goal_pub.publish(goal)
+        cancel_cmd_pub.publish(Twist())
         cancel_ack_pub.publish(String(data='%d:cancelled' % seq))
-        rospy.loginfo('SCAN cancel observed: seq=%d, hover goal published', seq)
+        rospy.loginfo('SCAN cancel observed: seq=%d, hover goal published, cancel zero on %s',
+                      seq, cancel_cmd_topic)
 
     def on_pose(message):
         p = message.pose.pose.position
@@ -216,11 +238,14 @@ def main():
     if pose_pub is not None:
         rospy.Subscriber(pose_in_topic, Odometry, on_pose, queue_size=5)
 
-    state = {'odom': None, 'cancelled': False}
+    state = {'odom': None, 'cancelled': False, 'hover_goal': None}
+    cancel_timer = rospy.Timer(rospy.Duration(1.0 / max(1.0, cancel_cmd_rate)),
+                               publish_cancel_zero)
     status_pub.publish(status_message(False))
-    rospy.loginfo('scan_bt_bridge up: bspline=%s path=%s status=%s arrived=%s->%s pose=%s->%s cancel=%s->%s',
+    rospy.loginfo('scan_bt_bridge up: bspline=%s path=%s status=%s arrived=%s->%s pose=%s->%s cancel=%s->%s cancel_cmd=%s@%.0fHz',
                   bspline_topic, path_topic, status_topic, arrived_topic,
-                  bt_arrived_topic, pose_in_topic, pose_out_topic, cancel_topic, cancel_ack_topic)
+                  bt_arrived_topic, pose_in_topic, pose_out_topic, cancel_topic, cancel_ack_topic,
+                  cancel_cmd_topic, cancel_cmd_rate)
     rospy.spin()
 
 

@@ -26,6 +26,8 @@ print("PRI=%s" % ",".join(str(p) for p in ps))
 print("UNIQ=%d" % (1 if len(set(ps)) == len(ps) else 0))
 sc = [x for x in ss if x.get("name") == "scan_planner"]
 print("SCAN=%s|%s|%s" % (len(sc), sc[0]["topic"] if sc else "-", sc[0]["priority"] if sc else "-"))
+cx = [x for x in ss if x.get("name") == "cancel"]
+print("CANCEL=%s|%s|%s" % (len(cx), cx[0]["topic"] if cx else "-", cx[0]["priority"] if cx else "-"))
 print("OUT=%s" % c.get("output_topic"))
 print("RATE=%s" % c.get("output_rate_hz"))
 print("HOLD=%s" % c.get("hold_topic"))
@@ -34,14 +36,18 @@ PYEOF
 g() { grep -m1 "^$1=" /tmp/mux_read.txt | cut -d= -f2-; }
 [ "$(g N)" -ge 1 ] && mark 1 "M1 阳性对照：源表解析出 N=$(g N) 个源 ⇒ 后续「零命中/唯一」类断言有资格成立" \
                    || mark 0 "M1 阳性对照不过：源表解析为空 ⇒ 本件所有结论作废（扫描器无分辨力，坑29 同型）"
-if [ "$(g N)" = "7" ] && [ "$(g PRI)" = "1,2,3,4,5,6,7" ] && [ "$(g UNIQ)" = "1" ]; then
-  mark 1 "M2 表结构：七源、优先级恰为 1..7 且互不重复（并列 5 会把 teb 与 SCAN 同时活跃变成时序竞态，小张 §4.2 β 已排除）"
+if [ "$(g N)" = "8" ] && [ "$(g PRI)" = "1,2,3,4,5,6,7,8" ] && [ "$(g UNIQ)" = "1" ]; then
+  mark 1 "M2 表结构：八源、优先级恰为 1..8 且互不重复（T-20261208-45 加 cancel；并列会让源同时活跃变成时序竞态，小张 §4.2 β 已排除）"
 else mark 0 "M2 表结构不符：N=$(g N) PRI=$(g PRI) UNIQ=$(g UNIQ)"; fi
-if [ "$(g SCAN)" = "1|/scan_planner/cmd_vel|7" ]; then mark 1 "M3 J3 行在位：scan_planner → /scan_planner/cmd_vel，priority=7（最低，只在无其他导航源时被选中）"
+if [ "$(g SCAN)" = "1|/scan_planner/cmd_vel|8" ]; then mark 1 "M3 J3 行在位：scan_planner → /scan_planner/cmd_vel，priority=8（最低，只在无其他导航源时被选中）"
 else mark 0 "M3 J3 行不符：$(g SCAN)"; fi
 if [ "$(g OUT)" = "/cmd_vel" ] && [ "$(g RATE)" = "20.0" ] && [ "$(g HOLD)" = "/lite3/supervisor/hold" ]; then
   mark 1 "M4 红线守恒：output_topic=/cmd_vel、output_rate_hz=20.0（Lite3 250ms 超时不能断）、hold 源=SUP"
 else mark 0 "M4 红线被改：$(g OUT) | $(g RATE) | $(g HOLD)"; fi
+
+# ---- M3b cancel 行（T-20261208-45）：专用取消源，priority 2（estop 之后、其余之前）----
+if [ "$(g CANCEL)" = "1|/lite3/safety/cancel_cmd_vel|2" ]; then mark 1 "M3b cancel 行在位：cancel → /lite3/safety/cancel_cmd_vel，priority=2（任务取消≠急停，T-20261208-45 裁定）"
+else mark 0 "M3b cancel 行不符：$(g CANCEL)"; fi
 
 # ---- M5 唯一出口由构造：mux 脚本内 Publisher 只有一处 ----
 _p=$(grep -c 'rospy.Publisher' "$M")
@@ -57,7 +63,7 @@ _s=$(grep -rhoE "rospy\.Publisher\(\s*['\"][^'\"]+" "$S" 2>/dev/null | sed "s/.*
                 || mark 0 "M6 SUP 侧出现 $_s 个 cmd_vel 类话题发布者 ⇒ 违 §2.6-a 与 N5"
 
 # ---- M7 话题名对账：源表 scan_planner 的 topic 必须与 70_scan 的 remap 目标逐字一致（R15 教训）----
-if [ "$(g SCAN)" = "1|/scan_planner/cmd_vel|7" ] && grep -q 'to="/scan_planner/cmd_vel"' "$L7"; then
+if [ "$(g SCAN)" = "1|/scan_planner/cmd_vel|8" ] && grep -q 'to="/scan_planner/cmd_vel"' "$L7"; then
   mark 1 "M7 话题名逐字对账：源表 topic 与 70_scan.launch 的 remap 目标同为 /scan_planner/cmd_vel（改任一侧不同步即红）"
 else mark 0 "M7 话题名不对账：源表=$(g SCAN) 而 70_scan 侧=$(grep -c 'to="/scan_planner/cmd_vel"' "$L7") 处命中"; fi
 
