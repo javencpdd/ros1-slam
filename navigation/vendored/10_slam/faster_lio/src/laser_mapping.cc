@@ -110,6 +110,7 @@ bool LaserMapping::LoadParams(ros::NodeHandle &nh) {
 
     // 2026-12-08（T-54，默认关闭，只读观测）：更新前/后位姿与残差统计。
     nh.param<bool>("debug/update_probe_en", update_probe_en_, false);
+    nh.param<bool>("debug/valid_corr_clear_en", valid_corr_clear_en_, false);
     nh.param<std::string>("debug/update_probe_path", update_probe_path_, update_probe_path_);
     if (update_probe_en_) {
         update_probe_ofs_.open(update_probe_path_, std::ios::out | std::ios::trunc);
@@ -337,6 +338,9 @@ void LaserMapping::Run() {
     scan_down_world_->resize(cur_pts);
     nearest_points_.resize(cur_pts);
     residuals_.resize(cur_pts, 0);
+    if (valid_corr_clear_en_) {
+        cleared_flag_.assign(cur_pts, 0);
+    }
     point_selected_surf_.resize(cur_pts, true);
     plane_coef_.resize(cur_pts, common::V4F::Zero());
 
@@ -643,6 +647,9 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
                     if (valid_corr) {
                         point_selected_surf_[i] = true;
                         residuals_[i] = pd2;
+                    } else if (valid_corr_clear_en_) {
+                        point_selected_surf_[i] = false;
+                        cleared_flag_[i] = 1;
                     }
                 }
             });
@@ -672,7 +679,7 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
         common::V3D v_vert(-0.25881904510252074, 0.0, 0.9659258262890683);
         common::V3D a_body = probe_pre_.rot.conjugate() * v_vert;
         Eigen::Matrix3d R_pre_T = probe_pre_.rot.conjugate().toRotationMatrix();
-        long n_no_map = 0, n_plane_rej = 0, n_valid = 0, n_stale = 0, n_stale_zero = 0;
+        long n_no_map = 0, n_plane_rej = 0, n_valid = 0, n_stale = 0, n_stale_zero = 0, n_cleared = 0;
         double h_valid = 0.0, g_valid = 0.0, h_stale = 0.0, g_stale_old = 0.0, g_stale_cur = 0.0;
         double h_prej = 0.0, g_prej = 0.0;
         long bacc_n[4] = {0, 0, 0, 0}, bst_n[4] = {0, 0, 0, 0}, bpj_n[4] = {0, 0, 0, 0};
@@ -697,6 +704,10 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
             double j = jv.dot(a_body);
             int bin = bin_of(nb);
             if (!point_selected_surf_[i]) {
+                if (valid_corr_clear_en_ && cleared_flag_[i]) {
+                    n_cleared++;
+                    continue;
+                }
                 n_plane_rej++;
                 if (ekfom_data.converge) {
                     double r = static_cast<double>(pd2);
@@ -732,6 +743,8 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
         os << std::setprecision(8)
            << "{\"conv\":" << (ekfom_data.converge ? 1 : 0)
            << ",\"cnt\":" << cnt_pts << ",\"no_map\":" << n_no_map
+           << ",\"fix_a\":" << (valid_corr_clear_en_ ? 1 : 0)
+           << ",\"cleared\":" << n_cleared
            << ",\"plane_rej\":" << n_plane_rej << ",\"valid\":" << n_valid
            << ",\"stale\":" << n_stale << ",\"stale_zero\":" << n_stale_zero
            << ",\"h_valid\":" << h_valid << ",\"g_valid\":" << g_valid

@@ -303,3 +303,18 @@
 
 - 证据：`evidence_gate_probe/README.md`、`run1/`（probe/analysis/gate/cloud/roslogs）、`evidence_gate_probe/{build_t58_full.log,build_t58.rc,identity.json,install.ready.json,generation_identity.txt}`；工装 `scripts/verify/lio_t58_gate_run.sh`、`lio_t58_gate_analysis.py`；L1 见该目录报告。
 - 边界：纯仿真、单跑；观测默认关、生产 0.10/launch/yaml 不变；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
+
+## 19. 2026-12-09 T-59：修复 A（valid_corr 拒绝清选择位）默认关闭 A/B
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 开关 | `debug/valid_corr_clear_en=false`（默认关）；true 时 valid_corr 失败清选择位；`gp` 增 fix_a/cleared；`.h` +3、`.cc` +14/−1；note/04 第七例外 | 默认行为不变 |
+| 代际 | build_key `a8a8e75b…`、identity `ac5f6cf0…`、lib `fc5b5112…`；构建 rc=0 | 单机制 |
+| 首轮（无效） | 注入 `value="1"` 被定型 int，节点 param<bool> 回退 false（`fix_global=1` 但 `gp.fix_a=0`）；原件压缩保留 | 布尔注入坑；不作证据 |
+| A/B（有效） | A/B 交替各三跑，实载 fix_global 与 `gp.fix_a` 一致（A=0/B=1）；A stale 600/669/629，B stale 131/104/57（vector<bool> 竞争残留）、cleared 515–569 | 机制生效但未清尽 |
+| 首秒 | Σd_yaw A **−1.827**（−2.105…−1.357）→ B **−2.597**（−3.435…−2.015，三跑全更负）；Σgn A −1.014 → B −0.977（几乎不变） | 负航向未减 |
+| 匹配/整段 | effect 397.7→331.2（−66.6，−17%）；残差 0.0519→**0.0715（+38%）**；`lio_loop` 45.0→**60.6 m**；飞点 6.9%→**11.4%**，三对逐跑均更差 | 只见匹配减少且更差 |
+| 判定 | 修复 A 不足以修复转向负航向；默认关保留；不启动 fix-on Stage A 三轮；下一步转有效对应几何（B），须另裁 | Stage A 出口未变，M2 未启动 |
+
+- 证据：`evidence_fix_a/README.md`、`{A1,B1,A2,B2,A3,B3}/`、`ab_summary.json`、`attempt1_bool_typing/`、`evidence_fix_a/{build_t59.log,build_t59.rc,identity.json,install.ready.json,generation_identity.txt}`；工装 `scripts/verify/lio_t59_fix_{diag,run,ab}.sh`、`lio_t59_fix_summary.py`；L1 见该目录报告。
+- 边界：纯仿真；开关仅 /tmp、生产默认 false；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。

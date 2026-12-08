@@ -188,6 +188,9 @@ class LaserMapping {
     std::string gate_probe_json_ = "{}";
     state_ikfom probe_pre_;
     bool probe_pre_valid_ = false;
+    // 2026-12-09（T-59，经主理人批准，默认关闭）：valid_corr 失败时清选择位（修复 A）。
+    bool valid_corr_clear_en_ = false;
+    std::vector<uint8_t> cleared_flag_;
 
     PointCloudType::Ptr pcl_wait_save_{new PointCloudType()};  // debug save
     nav_msgs::Path path_;

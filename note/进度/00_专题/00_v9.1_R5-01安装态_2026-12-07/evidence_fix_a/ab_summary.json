@@ -1,0 +1,256 @@
+{
+ "rows": [
+  {
+   "run": "A1",
+   "fix_a": 0.0,
+   "plane_thr": 0.1,
+   "sum_d_yaw": -2.019,
+   "sum_gn_step": -1.269,
+   "mean_effect": 394.1,
+   "mean_res_abs": 0.0634,
+   "sum_stale": 600,
+   "sum_cleared": 0,
+   "lio_loop": 20.083,
+   "lio_gt_delta": 19.51,
+   "fly_ratio": 0.0036,
+   "a4_fail": false,
+   "a3_fail": true,
+   "rtf": 0.441
+  },
+  {
+   "run": "B1",
+   "fix_a": 1.0,
+   "plane_thr": 0.1,
+   "sum_d_yaw": -2.34,
+   "sum_gn_step": -1.008,
+   "mean_effect": 327.5,
+   "mean_res_abs": 0.0735,
+   "sum_stale": 131,
+   "sum_cleared": 546,
+   "lio_loop": 31.938,
+   "lio_gt_delta": 31.236,
+   "fly_ratio": 0.0852,
+   "a4_fail": true,
+   "a3_fail": true,
+   "rtf": 0.45
+  },
+  {
+   "run": "A2",
+   "fix_a": 0.0,
+   "plane_thr": 0.1,
+   "sum_d_yaw": -1.357,
+   "sum_gn_step": -0.466,
+   "mean_effect": 399.1,
+   "mean_res_abs": 0.0507,
+   "sum_stale": 669,
+   "sum_cleared": 0,
+   "lio_loop": 78.583,
+   "lio_gt_delta": 77.924,
+   "fly_ratio": 0.1143,
+   "a4_fail": true,
+   "a3_fail": true,
+   "rtf": 0.448
+  },
+  {
+   "run": "B2",
+   "fix_a": 1.0,
+   "plane_thr": 0.1,
+   "sum_d_yaw": -2.015,
+   "sum_gn_step": -0.738,
+   "mean_effect": 340.8,
+   "mean_res_abs": 0.0607,
+   "sum_stale": 104,
+   "sum_cleared": 515,
+   "lio_loop": 88.088,
+   "lio_gt_delta": 87.566,
+   "fly_ratio": 0.1343,
+   "a4_fail": true,
+   "a3_fail": true,
+   "rtf": 0.447
+  },
+  {
+   "run": "A3",
+   "fix_a": 0.0,
+   "plane_thr": 0.1,
+   "sum_d_yaw": -2.105,
+   "sum_gn_step": -1.308,
+   "mean_effect": 400.0,
+   "mean_res_abs": 0.0416,
+   "sum_stale": 629,
+   "sum_cleared": 0,
+   "lio_loop": 36.301,
+   "lio_gt_delta": 35.488,
+   "fly_ratio": 0.0881,
+   "a4_fail": true,
+   "a3_fail": true,
+   "rtf": 0.449
+  },
+  {
+   "run": "B3",
+   "fix_a": 1.0,
+   "plane_thr": 0.1,
+   "sum_d_yaw": -3.435,
+   "sum_gn_step": -1.185,
+   "mean_effect": 325.2,
+   "mean_res_abs": 0.0803,
+   "sum_stale": 57,
+   "sum_cleared": 569,
+   "lio_loop": 61.785,
+   "lio_gt_delta": 61.254,
+   "fly_ratio": 0.1219,
+   "a4_fail": true,
+   "a3_fail": true,
+   "rtf": 0.45
+  }
+ ],
+ "stats": {
+  "sum_d_yaw": {
+   "A": {
+    "n": 3,
+    "mean": -1.827,
+    "min": -2.105,
+    "max": -1.357
+   },
+   "B": {
+    "n": 3,
+    "mean": -2.5967,
+    "min": -3.435,
+    "max": -2.015
+   }
+  },
+  "sum_gn_step": {
+   "A": {
+    "n": 3,
+    "mean": -1.0143,
+    "min": -1.308,
+    "max": -0.466
+   },
+   "B": {
+    "n": 3,
+    "mean": -0.977,
+    "min": -1.185,
+    "max": -0.738
+   }
+  },
+  "mean_effect": {
+   "A": {
+    "n": 3,
+    "mean": 397.7333,
+    "min": 394.1,
+    "max": 400.0
+   },
+   "B": {
+    "n": 3,
+    "mean": 331.1667,
+    "min": 325.2,
+    "max": 340.8
+   }
+  },
+  "mean_res_abs": {
+   "A": {
+    "n": 3,
+    "mean": 0.0519,
+    "min": 0.0416,
+    "max": 0.0634
+   },
+   "B": {
+    "n": 3,
+    "mean": 0.0715,
+    "min": 0.0607,
+    "max": 0.0803
+   }
+  },
+  "sum_stale": {
+   "A": {
+    "n": 3,
+    "mean": 632.6667,
+    "min": 600.0,
+    "max": 669.0
+   },
+   "B": {
+    "n": 3,
+    "mean": 97.3333,
+    "min": 57.0,
+    "max": 131.0
+   }
+  },
+  "sum_cleared": {
+   "A": {
+    "n": 3,
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "B": {
+    "n": 3,
+    "mean": 543.3333,
+    "min": 515.0,
+    "max": 569.0
+   }
+  },
+  "lio_loop": {
+   "A": {
+    "n": 3,
+    "mean": 44.989,
+    "min": 20.083,
+    "max": 78.583
+   },
+   "B": {
+    "n": 3,
+    "mean": 60.6037,
+    "min": 31.938,
+    "max": 88.088
+   }
+  },
+  "lio_gt_delta": {
+   "A": {
+    "n": 3,
+    "mean": 44.3073,
+    "min": 19.51,
+    "max": 77.924
+   },
+   "B": {
+    "n": 3,
+    "mean": 60.0187,
+    "min": 31.236,
+    "max": 87.566
+   }
+  },
+  "fly_ratio": {
+   "A": {
+    "n": 3,
+    "mean": 0.0687,
+    "min": 0.0036,
+    "max": 0.1143
+   },
+   "B": {
+    "n": 3,
+    "mean": 0.1138,
+    "min": 0.0852,
+    "max": 0.1343
+   }
+  },
+  "rtf": {
+   "A": {
+    "n": 3,
+    "mean": 0.446,
+    "min": 0.441,
+    "max": 0.449
+   },
+   "B": {
+    "n": 3,
+    "mean": 0.449,
+    "min": 0.447,
+    "max": 0.45
+   }
+  }
+ },
+ "decision": {
+  "sum_d_yaw_b_better_than_a": false,
+  "b_outside_a_range": false,
+  "effect_drop_b_vs_a": -66.6,
+  "stale_a": 1898,
+  "stale_b": 292,
+  "cleared_b": 1630
+ }
+}
