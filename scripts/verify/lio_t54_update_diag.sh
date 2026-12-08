@@ -4,7 +4,7 @@
 # /rslidar_points 时间契约探针（header/到达时/逐点 time 范围），并保留 mapping 日志。
 # 生产 launch/URDF/yaml 不改；只经 /tmp 副本设限幅与 dump。
 # 用法（容器内）：NAV_INSTALL_PREFIX=<gen>/install LIO_IMU_OUT=<dir> STATE_DUMP=<file> \
-#   CLOUD_OUT=<dir> DIAG_SCRIPT=/opt/ros1-slam/scripts/verify/lio_t52_turn_diag.sh \
+#   CLOUD_OUT=<dir> DIAG_SCRIPT=/opt/ros1-slam/scripts/verify/lio_t54_update_diag.sh \
 #   bash scripts/verify/lio_stagea_imu_run.sh
 set -eu
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
