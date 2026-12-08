@@ -1,0 +1,7 @@
+# T-55 证据引用（note 纪律：不放入代码副本）
+generator_diag=scripts/verify/lio_t55_snapshot_diag.sh commit=b06b440e3ac5aeec9515ac8e1d9ddd078f16d223 blob=3c0999abb185947e03057b9e5a6b2c183a9bd137
+relay=scripts/verify/cloud_time_zero_relay.py commit=b06b440e3ac5aeec9515ac8e1d9ddd078f16d223 blob=645dc3396f42c5f8f6a430f85b35cac211446209
+probe=scripts/verify/lio_t52_cloud_probe.py commit=b06b440e3ac5aeec9515ac8e1d9ddd078f16d223 blob=a8b7e111a71de83724341a6d20492d1d2950fe00
+analyzer=scripts/verify/lio_t54_update_analysis.py commit=f5af07c0 blob=57a1ff873b4477a49ffce57b598a4345ba504390
+vendored_h=navigation/vendored/10_slam/faster_lio/include/laser_mapping.h commit=f5af07c0 blob=e6753d40ebf5e3f79ba6a9c27eed787ca6d7c7c8
+vendored_cc=navigation/vendored/10_slam/faster_lio/src/laser_mapping.cc commit=f5af07c0 blob=3c14e1eb2fc8a7c73f180e409277b45712e3340d
