@@ -294,7 +294,7 @@
 | --- | --- | --- |
 | 观测扩展 | update probe 增 `gp`：cnt/no_map/plane_rej/valid/stale/stale_zero + 有效/陈旧/平面拒绝三组垂直偏航 GN（h/g、四方位桶）；`.h` +4、`.cc` +97，0 删除；默认关；note/04 第六例外 | 只读、默认行为不变 |
 | 代际/复现 | build_key `b4dec08e…`、identity `d8280a87…`、lib `a4cb2e11…`；4.85 m 跑 `lio_loop=56.370`、A③ 0.559、A④ **0.0849**（9 PASS/2 FAIL）；probe 395 条全含 gp，实载 0.10 | 异常复现 |
-| 首秒分解 | onset 25.492；Σd_yaw **−3.974°**；Σgn_all −1.866°；**有效对应 −1.705°（43%）**；**陈旧（valid_corr 拒绝仍入选、旧残差）−2.060°（52%）**；effective 3239 中 stale 18.4%、H 34%；stale_zero 0 | 两类对应均带负航向 |
+| 首秒分解 | onset 25.492；Σd_yaw **−3.974°**；Σgn_all −1.866°；**有效对应 −1.705°（43%）**；**陈旧（valid_corr 拒绝仍入选、旧残差）−2.060°（52%）**；effect 3239 中 stale 18.3%（占 valid+stale 18.4%）、H 34%；stale_zero 0 | 两类对应均带负航向 |
 | 平面拒绝 | 首秒 plane_rej 142 点；若按"若入选"假设计入，其聚合 GN 步长 **−75.4°**（远负于实际），即平面门控在排除负贡献，非偏置源；无地图 300 点无定义法向 | 门控方向正确 |
 | 转前/其后 | 转前 3 s：d −0.208、valid −0.442、stale_old +8.502（反向）；+1..+3 s：d −2.394、valid +0.293、stale −0.522（stale 占比 43.6%） | 负修正集中于转向首秒 |
 | 一致性 | 上游 `std::vector<bool>` 在 `par_unseq` 下按位写竞争：effect−(valid+stale) 0–13 点/帧（中位 1）；gn_h 与 h_valid+h_stale 相对差中位 0.16%、p90 8.4%、首秒最大 20.3%；分组符号不受影响 | 分解精度以此为界 |
