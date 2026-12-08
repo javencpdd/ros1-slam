@@ -33,11 +33,14 @@
 | map_views | INVALID | 0 | 0 | 1 | 9 |
 | **合计** | — | **57** | **2** | **2** | — |
 
-- 与 `23f4d62a…` 基线**逐计划一致**（57/2/2，60 套件）；`integration.build_entrypoints`
+- 与 `23f4d62a…` 基线**逐计划一致**（57/2/2，61 套件）；`integration.build_entrypoints`
   为 source build-entrypoint 用例，安装场景 NOT_RUN；`map_views.views` 仍为 R3-03 scope NOT_RUN。
 - 59 份 `*.imports.json`（57 PASS + 2 known-red）全部 `outside=[]`、`source_business=[]`；
   例如 `mapping.map_service` 的 `map_service` 解析到
   `<install>/lib/python3/dist-packages/map_service.py`。
+- 口径：测试用例文件本身按允许范围从仓库 `/opt/harness` 读取（夹具），
+  **被测业务模块、节点与运行资源只从安装树解析**；import 守卫以
+  `outside=[]/source_business=[]` 区分二者。
 - 每计划原始文件：`<plan>.out`、`<plan>.rc`；汇总 `matrix_summary.json`。
 
 ## 2. 三项登记红复核（`red_local_execution_known_red.out`、`red_local_pose_mux.out`）
