@@ -272,3 +272,18 @@
 
 - 证据：`evidence_lio_turnwindow/t56_4p85/README.md`、`run1/`（update_probe/analysis/cloud/roslogs）、`evidence_update_probe/t56_generation/`、`build_t56.*`；工装沿用 `lio_t54_update_analysis.py`（已扩 GN 字段）；L1 见该目录报告。
 - 边界：纯仿真、单跑；GN 为无鲁棒权重/先验的近似（解释 58–73% 修正量，用于机制判定）；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
+
+## 17. 2026-12-09 T-57：`esti_plane_threshold` 0.10 vs 0.05 单参数 A/B（诊断）
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 单变量 | 沿用代际 `4f785aab`、原 4.85 m 轨迹、限幅 1.0/1.0、update probe；A `esti_plane_threshold=0.10`（生产默认），B 仅 `/tmp` mapping 副本根级覆盖 0.05；六跑交替 A/B/A/B/A/B，实载值每次由 `params.txt` 启动日志核验（`global=0.1/0.05`、private 未设） | 生产 launch/yaml/vendored 未改 |
+| 首秒 Σd_yaw | A **−1.42/−2.77/−2.51°**（均值 −2.23，极差 1.35）→ B **−3.21/−3.80/−3.07°**（均值 −3.36）；**B 三跑全部越出 A 区间**（比 A 最负者仍更负） | 变差可重复 |
+| 首秒 Σgn_step | A −0.81/−1.45/−0.85（均值 −1.04）→ B −1.59/−1.49/−2.38（均值 −1.82） | 同向恶化 |
+| 匹配/残差 | effect A 395.7（384.9–414.5）→ B 335.9（323.2–360.9），**−59.8**；残差绝对均值 0.049→0.0496 | 匹配减少但残差不降 |
+| 整段 | `lio_loop` A 13.8/29.8/13.8 m（均值 20.4）→ B 150.8/67.2/23.3 m（均值 80.5）；飞点率 A 0–4.6% → B 12.9–39.1%；两组 A④ 均 FAIL（不作稳定门） | B 明显更差 |
+| 判定 | 收紧平面阈值不是修复：匹配减少且负航向更大 ⇒ 偏置非“噪声点混平面”型，更像对应选择/门控或地图分布型；0.10 维持生产默认 | 按批准规则转选项 2 |
+| 下一步 | 选项 2：默认关闭观测平面拟合通过与 `valid_corr` 拒绝的对应点，分别统计“若入选”的垂直偏航 GN 贡献（j、r·j）及按法向方位分桶的 H/g，定位负偏置来源（第六例外，须先核准） | 复验 Σd/Σgn |≤0.5°| + 三轮 A④<1% + LIO/GT 一致 |
+
+- 证据：`evidence_lio_turnwindow/t57_ab/`（`README.md`、`ab_summary.json`、A1–B3 各跑 update_probe/analysis/cloud/params/roslogs）；工装 `scripts/verify/lio_t57_plane_diag.sh`、`lio_t57_ab_summary.py`；L1 见该目录报告。
+- 边界：纯仿真、诊断；A 组自身波动较大但 B 的变差在方向与幅度上均超出；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
