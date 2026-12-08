@@ -1,0 +1,60 @@
+{
+  "ros_master": "http://127.0.0.1:11399",
+  "generated_at": "2026-12-08 04:43:43 UTC",
+  "prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install",
+  "identity": {
+    "install.ready.json": {
+      "path": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/install.ready.json",
+      "sha256": "fc6ab30bee7f7e9e4728b66f6e283f5c54fcc19e7bbce7e2f81479ac6e299811"
+    },
+    "identity.json": {
+      "path": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a/identity.json",
+      "sha256": "edebd4c12e9561cb9e033d94fd29c2c5c66fe06cf16439fa70bdfaf01cc2d1af"
+    },
+    "build_key": "1c678d772ab7a6472a602e087012fbb2af22d041d66b1b61cd5c14792fe79b7a"
+  },
+  "plumbing": {
+    "start": {
+      "recv": {
+        "count": 30,
+        "hz": 10.0,
+        "span_s": 2.899
+      },
+      "values": [
+        0.1061,
+        0.1062,
+        0.1063,
+        0.1064,
+        0.1065
+      ],
+      "ramp_ok": true,
+      "src_total": 90
+    },
+    "cut": {
+      "recv": {
+        "count": 0
+      },
+      "src_advance": 50,
+      "gate_listed": false
+    },
+    "recover": {
+      "recv": {
+        "count": 30,
+        "hz": 10.0,
+        "span_s": 2.9
+      },
+      "values": [
+        0.1183,
+        0.1184,
+        0.1185,
+        0.1186,
+        0.1187
+      ],
+      "ramp_ok": true
+    }
+  },
+  "verdict": "PASS",
+  "teardown": {
+    "port_free": true
+  }
+}

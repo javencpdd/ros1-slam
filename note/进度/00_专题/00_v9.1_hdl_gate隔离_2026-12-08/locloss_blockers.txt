@@ -1,0 +1,16 @@
+# locloss 判据可达性检查（2026-12-08 12:46:18 CST）
+
+== /cmd_vel（运动前置）==
+no new messages
+no new messages
+
+== /sim/odom_gt（GT 位移读数源）==
+average rate: 50.000
+	min: 0.019s max: 0.021s std dev: 0.00049s window: 165
+
+== /v8/local/localization_ok（Safety 撤权输入）==
+WARNING: topic [/v8/local/localization_ok] does not appear to be published yet
+
+== 结论 ==
+mode_sim_hdl.launch 只含 Gazebo+HDL 定位，不含 BT/安全 mux/速度源：/cmd_vel 无消息、无 localization_ok 发布者（/sim/odom_gt 在，50 Hz）
+⇒ 运动前置不成立，safety_probe --mode stop（locloss 判据）无法在本链取读数 → 记 INVALID（阻断项见上），不代表 HDL 四工况。
