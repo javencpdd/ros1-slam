@@ -1,0 +1,118 @@
+{
+ "urdf": {
+  "source": "subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro",
+  "lidar_pitch_deg": 15.0,
+  "joint_origin_xyz": [
+   "0",
+   "0",
+   "${lidar_z}"
+  ],
+  "joint_origin_rpy_expr": "0 ${radians(lidar_pitch_deg)} 0"
+ },
+ "runs": {
+  "run1_default": {
+   "mount_from_data": {
+    "q": [
+     -0.0002,
+     0.130525,
+     5.5e-05,
+     0.991445
+    ],
+    "angle_deg": 15.0,
+    "axis": [
+     -0.0015,
+     1.0,
+     0.0004
+    ],
+    "n": 5918
+   },
+   "compare": {
+    "window": [
+     28.229,
+     33.545
+    ],
+    "n": 1063,
+    "gt_dyaw_deg": 177.2977,
+    "old_rslidar_z": {
+     "mean_rps": 0.5636,
+     "int_deg": 171.4826,
+     "residual_pct": -3.28
+    },
+    "new_base": {
+     "mean_rps": 0.5834,
+     "int_deg": 177.4994,
+     "residual_pct": 0.114,
+     "mean_x_rps": 0.00039,
+     "mean_y_rps": -0.00022
+    },
+    "interior": {
+     "window": [
+      28.734,
+      33.044
+     ],
+     "gt_dyaw_deg": 143.9439,
+     "old_residual_pct": -3.25,
+     "new_residual_pct": 0.152
+    },
+    "published_rslidar_mean": [
+     -0.1506,
+     -0.0002,
+     0.5636
+    ]
+   },
+   "mount_vs_urdf_deg": 0.0
+  },
+  "run2_slow": {
+   "mount_from_data": {
+    "q": [
+     2.2e-05,
+     0.130351,
+     0.000199,
+     0.991468
+    ],
+    "angle_deg": 14.98,
+    "axis": [
+     0.0002,
+     1.0,
+     0.0015
+    ],
+    "n": 7042
+   },
+   "compare": {
+    "window": [
+     25.014,
+     36.048
+    ],
+    "n": 2206,
+    "gt_dyaw_deg": 178.4421,
+    "old_rslidar_z": {
+     "mean_rps": 0.2733,
+     "int_deg": 172.6177,
+     "residual_pct": -3.264
+    },
+    "new_base": {
+     "mean_rps": 0.2829,
+     "int_deg": 178.6984,
+     "residual_pct": 0.144,
+     "mean_x_rps": 5e-05,
+     "mean_y_rps": 0.00017
+    },
+    "interior": {
+     "window": [
+      25.519,
+      35.544
+     ],
+     "gt_dyaw_deg": 162.2961,
+     "old_residual_pct": -3.207,
+     "new_residual_pct": 0.201
+    },
+    "published_rslidar_mean": [
+     -0.0732,
+     0.0002,
+     0.2733
+    ]
+   },
+   "mount_vs_urdf_deg": -0.02
+  }
+ }
+}

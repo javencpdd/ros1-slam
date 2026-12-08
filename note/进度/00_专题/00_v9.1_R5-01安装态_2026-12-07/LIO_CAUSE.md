@@ -177,7 +177,23 @@
     峰值 1.14 rad/s、pitch 9.1°/roll 3.3°）。
   - 静态：`sim_adapter --no-imu`（`m2_gazebo.launch:46`，活动 IMU=Gazebo 插件）⇒ 交接中
     “sim_adapter 中值+LPF 时滞”假设**不适用**；仿真外参置零且 `est_en=false`，生产为工厂外参 + `est_en=true`。
-- 候选排序（只按读数，不写因果）：①陀螺尺度偏低；②加速度单位/噪声；③转向形态（移动转带倾角 vs 原地零倾角）；
-  ④外参/估计开关（算法线，步③授权）；⑤点云密度/时间字段（deskew 已排除）。
+- 候选排序（只按读数，不写因果）：①陀螺尺度偏低（**经 T-48 订正为坐标投影伪差，见 §13；原读数保留**）；
+  ②加速度单位/噪声；③转向形态（移动转带倾角 vs 原地零倾角）；④外参/估计开关（算法线，步③授权）；
+  ⑤点云密度/时间字段（deskew 已排除）。
 - 边界：真机无外部真值，不量化漂移；本卡不重跑、不改参、不判因果。
   证据：`evidence_lio_simreal/README.md`、`readings.json`、`real_meta.json`、`bag_info.txt`。
+
+## 13. T-48：T-47 陀螺口径订正（rslidar→base_link）
+
+- 卡 `T-20261208-48`；纯离线复用 `evidence_lio_turn/run1_default、run2_slow`；T-47 报告原样保留。
+- 变换方向（双证）：URDF `base_to_rslidar` = rpy(0, +15°, 0)（`lite3_planar.urdf.xacro:21,59-62`）；
+  数据 `conj(q_gt)⊗q_imu` 均值 **15.00°/14.98°（轴 Y）**；转向窗发布陀螺 x/z=−0.2672≈−tan15°。
+  selftest 已知旋转：正确方向恢复 [0,0,0.6]，反方向误差 30.000°。
+- 新旧口径并列（原生时间戳积分；GT yaw 边界插值）：
+  run1 旧 **−3.280%** → 新 **+0.114%**（内部窗 +0.152%）；
+  run2 旧 **−3.264%** → 新 **+0.144%**（内部窗 +0.201%）。
+- 判读：T-47「陀螺尺度偏低 −3.2%」=**rslidar 帧投影伪差**（z 分量少乘 cos15°），订正后残差
+  ≈ **+0.1%~+0.2%**，属边界插值/噪声，不构成可重复输入错误。候选①撤销并下调；
+  其余候选顺次前移（加速度单位/噪声 → 转向形态 → 外参/估计开关 → 点云契约）。
+- 证据：`evidence_lio_stagea_imu/GYRO_FRAME_ADDENDUM.md`、`gyro_frame_readings.json`；
+  脚本 `scripts/verify/lio_gyro_frame_correct.py`（`--selftest` 3 项 PASS）。
