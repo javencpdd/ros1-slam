@@ -9,7 +9,7 @@
 ## 0. 结果
 
 - **bag 有效**：`turn_raw.bag` 71.2 MB、42,325 条、仿真时长 **30.744 s**（15.77–46.51），九话题齐全；sha256 `ac5d3403…`。
-- **本轮复现发散**：`SMOKE_LIO lio_loop=112.216 m`、A③ 漂移 **0.730 FAIL**、A④ 飞点 **0.1463 FAIL**、`SUMMARY pass=9 fail=2`。与 T-52～T-58 同族 FAIL（量级 17–225 m 波动内），证明 bag 录到的是发散轮。
+- **本轮复现发散**：`SMOKE_LIO lio_loop=112.216 m`、A③ 漂移 **0.730 FAIL**、A④ 飞点 **0.1463 FAIL**、`SUMMARY pass=9 fail=2`。与 T-52～T-58 同族 FAIL（其 lio_loop 约 13.8–225 m；本跑 112.2 m 在量级内），证明 bag 录到的是发散轮。
 - **转向窗覆盖完整**：25–40 s 内 `/rslidar_points` 147 帧（max gap 0.203 s）、`/livox/imu` 3,001 条（0.005 s）、GT 751 条（0.02 s）、`/Odometry` 与 `/cloud_registered` 各 147 帧（0.2058 s）、`/tf` 898 条（0.02 s）；`/tf_static` 3 条（latched，仅验存在），`/cmd_vel` 1,142 条（Twist 无头，仅验存在）。
 - **同轮 jsonl**：`capture/` 保留 `imu/cloud_time/gt/odom/cmd.jsonl` + `meta.json`（71.1 s 墙钟，phase 走完 out→turn→back→post）；`run_meta.json` 绑定同一 run_id/代际/起止时间与 bag sha。
 
@@ -39,7 +39,7 @@
 
 ## 3. 同轮 jsonl 与结果
 
-- `capture/meta.json`：duration 71.1 s、phase_end=post；phase_log：out→turn→back→post；计数 imu 6,187、cloud 305、gt 1,546、odom 304、cmd 1,151（与 bag 同源；起停时刻略有先后，故与 bag 计数差 2–11 条）。
+- `capture/meta.json`：duration 71.1 s、phase_end=post；phase_log：out→turn→back→post；计数 imu 6,187、cloud 305、gt 1,546、odom 304、cmd 1,151（与 bag 同源；起停时刻略有先后，故与 bag 计数差 2–38 条：cloud/odom 2、gt/cmd 9、imu 38）。
 - `run_meta.json`：run_id=run1、generation=b4dec08e…、started/ended UTC、Stage A 读数、bag sha/size/duration、jsonl 摘要。
 - Stage A：`lio_loop=112.216`、`gt_loop=0.730`、`lio_gt_delta=111.486`、samples=250；A③ 0.730 FAIL、A④ 0.1463 FAIL；A① 9.9 Hz、A② 200 Hz、A0 RTF 0.437 PASS；样张 sha 未变。
 - update probe/state dump/cloud probe 同轮留存（`update_probe.jsonl`、`faster_lio_state.jsonl`、`cloud/`），可作 bag 与既有诊断链的交叉核对。
