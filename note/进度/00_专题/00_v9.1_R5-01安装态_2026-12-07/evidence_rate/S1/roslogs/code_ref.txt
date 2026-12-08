@@ -1,0 +1,6 @@
+# T-20261209-07 证据引用（note 纪律：不放入代码副本）
+run=scripts/verify/lio_t61_rate_run.sh commit=29a60847 blob=6e348f54263955763df5439bb09fd8a258eac6f5
+ab=scripts/verify/lio_t61_rate_ab.sh commit=29a60847 blob=1ca2d33224ced0f0cfa120c53fb0c0805a13027d
+diag=scripts/verify/lio_t60_reverse_diag.sh commit=29a60847 blob=0a0f6448018e85138bee21531f40326261c06797
+analyzer=scripts/verify/lio_t54_update_analysis.py commit=29a60847 blob=c17bf7fcee40616bf8cd56346b1a3ce227aacae8
+frames=scripts/verify/lio_t52_turn_frames.py commit=29a60847 blob=ce9492cec26167f78d85d83db40ab69b9f18786b
