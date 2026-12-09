@@ -1,0 +1,131 @@
+{
+ "card": "T-20261210-03",
+ "generation": "8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b",
+ "identity_sha256": "39cb9f2149badacf815586a37bfc0c589e858fd91d3579e124a58bc02413a64b",
+ "libfaster_lio_sha256": "b52e70308581f044b4c9c8bee0bbc7f1b72989d5d9e6f3a0b87c998b7061c499",
+ "node_sha256": "1e4b0001e2a66a8c8e1d7875354c21e9634676c4b31d9209673758482d109ef4",
+ "install_launch_sha256": "d0566569768b5f7daf02a8fd26c80c4b7cd2606bae19d42d4af4b05038a9741b",
+ "repo_launch_sha256": "d0566569768b5f7daf02a8fd26c80c4b7cd2606bae19d42d4af4b05038a9741b",
+ "per_run": {
+  "fb1": {
+   "onset": 25.503,
+   "under_legacy": 0.642,
+   "under_locked": 0.84232,
+   "sum_gn": -0.141,
+   "effect": 415.2,
+   "res": 0.0185,
+   "lio_loop": 0.656,
+   "gt_loop": 0.54,
+   "lio_gt_delta": 0.116,
+   "fly": 0.0001,
+   "rate_pts": 10.0,
+   "rate_imu": 200.0,
+   "rtf": 0.449,
+   "lines": 433,
+   "too_few": 0,
+   "no_eff": 0
+  },
+  "fb2": {
+   "onset": 25.482,
+   "under_legacy": 0.555,
+   "under_locked": 0.740296,
+   "sum_gn": 0.079,
+   "effect": 413.3,
+   "res": 0.0198,
+   "lio_loop": 0.794,
+   "gt_loop": 0.75,
+   "lio_gt_delta": 0.045,
+   "fly": 0.0001,
+   "rate_pts": 9.6,
+   "rate_imu": 200.0,
+   "rtf": 0.433,
+   "lines": 412,
+   "too_few": 0,
+   "no_eff": 0
+  },
+  "fb3": {
+   "onset": 26.836,
+   "under_legacy": 0.939,
+   "under_locked": 1.129585,
+   "sum_gn": -0.262,
+   "effect": 425.0,
+   "res": 0.0209,
+   "lio_loop": 0.685,
+   "gt_loop": 0.588,
+   "lio_gt_delta": 0.097,
+   "fly": 0.0001,
+   "rate_pts": 10.0,
+   "rate_imu": 200.0,
+   "rtf": 0.443,
+   "lines": 436,
+   "too_few": 0,
+   "no_eff": 0
+  }
+ },
+ "fleet": {
+  "lio_gt_delta": {
+   "min": 0.045,
+   "max": 0.116
+  },
+  "effect_mean": 417.8333,
+  "res_mean": 0.019733,
+  "fly": "0.0001 x3",
+  "rtf": {
+   "min": 0.433,
+   "max": 0.449
+  },
+  "phases_all_done": true,
+  "extrinsic_line": "[extrinsic] T(3)=[0, 0, 0] R(9)=[1, 0, 0, 0, 1, 0, 0, 0, 1] x3",
+  "fallback_warning": 0,
+  "pcd_sha_same": true,
+  "exitclean_four_ports_zero_new": true
+ },
+ "structural_gates": {
+  "phases_all_done": true,
+  "fly_lt_1pct": true,
+  "lio_gt_delta_le_1p0": true,
+  "rtf_ge_0p25": true,
+  "no_too_few": true,
+  "no_no_effective": true,
+  "pcd_sha_same": true,
+  "exitclean_four_ports_zero_new": true,
+  "all_pass": true
+ },
+ "baseline_compare": {
+  "baseline_lio_gt_delta_range": [
+   0.049,
+   0.12
+  ],
+  "fb_lio_gt_delta_range": [
+   0.045,
+   0.116
+  ],
+  "baseline_fly": 0.0001,
+  "fb_fly": 0.0001,
+  "baseline_effect_mean": 420.1333,
+  "fb_effect_mean": 417.8333,
+  "baseline_res_mean": 0.0178,
+  "fb_res_mean": 0.019733,
+  "prelocked_regression": {
+   "lio_gt_delta_le_0p30": true,
+   "effect_ge_0p9x": true,
+   "res_le_1p5x": true,
+   "no_divergence_collapse": true
+  },
+  "regression": false
+ },
+ "under_diag": {
+  "legacy": [
+   0.642,
+   0.555,
+   0.939
+  ],
+  "locked": [
+   0.84232,
+   0.740296,
+   1.129585
+  ],
+  "note": "仅诊断列，按矩阵 §26 不作任何 PASS/FAIL 门"
+ },
+ "verdict": "PASS（结构门 3/3；无显著退化；SCAN P4 的 LIO 发散前置阻塞解除）"
+}

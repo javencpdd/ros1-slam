@@ -1,0 +1,52 @@
+{
+ "run": "fb2",
+ "t0_sim": 25.4119,
+ "t0_cmd_wall": 1796837263.093294,
+ "wz_cmd": 0.6,
+ "sign": 1.0,
+ "wall_to_sim": {
+  "source": "imu.jsonl (wall,stamp) 单调对线性插值；capture/meta.json 缺失",
+  "imu_pairs": 6194,
+  "wall_first": 1796837239.174308,
+  "stamp_first": 15.284,
+  "wall_last": 1796837310.597272,
+  "stamp_last": 46.249
+ },
+ "locked_main": {
+  "window_s": 1.0,
+  "t_end": 26.4119,
+  "yaw_lio_start_deg": -0.050181,
+  "yaw_lio_end_deg": 22.449836,
+  "yaw_gt_start_deg": 5e-06,
+  "yaw_gt_end_deg": 23.240317,
+  "delta_lio_deg": 22.500017,
+  "delta_gt_deg": 23.240312,
+  "under_locked_deg": 0.740296
+ },
+ "locked_aux_0p5": {
+  "window_s": 0.5,
+  "t_end": 25.9119,
+  "yaw_lio_start_deg": -0.050181,
+  "yaw_lio_end_deg": 6.675149,
+  "yaw_gt_start_deg": 5e-06,
+  "yaw_gt_end_deg": 6.861604,
+  "delta_lio_deg": 6.72533,
+  "delta_gt_deg": 6.861599,
+  "under_locked_deg": 0.13627
+ },
+ "locked_aux_2p0": {
+  "window_s": 2.0,
+  "t_end": 27.4119,
+  "yaw_lio_start_deg": -0.050181,
+  "yaw_lio_end_deg": 54.734303,
+  "yaw_gt_start_deg": 5e-06,
+  "yaw_gt_end_deg": 56.70285,
+  "delta_lio_deg": 54.784484,
+  "delta_gt_deg": 56.702845,
+  "under_locked_deg": 1.918361
+ },
+ "under_locked_rawlio_sensitivity_deg": 1.504974,
+ "legacy": null,
+ "n_odom": 297,
+ "n_gt": 1548
+}

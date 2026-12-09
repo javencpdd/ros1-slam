@@ -1,0 +1,66 @@
+== run=fb2 node_pid=350743 Wed Dec  9 17:26:49 UTC 2026 ==
+-- exe --
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/faster_lio/run_mapping_online
+-- lib --
+71c192b51000-71c192b7e000 r--p 00000000 103:04 6471809                   /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/libfaster_lio.so
+-- identity --
+39cb9f2149badacf815586a37bfc0c589e858fd91d3579e124a58bc02413a64b  /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/../identity.json
+-- install ready --
+{
+  "identity_sha256": "39cb9f2149badacf815586a37bfc0c589e858fd91d3579e124a58bc02413a64b",
+  "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install",
+  "setup_sha256": "42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9",
+  "python_inventory_sha256": "f222650e93c80e46bcde26cb7cf462ba49dca62e90750539660b77048a3d4337"
+-- lib sha --
+b52e70308581f044b4c9c8bee0bbc7f1b72989d5d9e6f3a0b87c998b7061c499  /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/libfaster_lio.so
+-- install launch sha --
+d0566569768b5f7daf02a8fd26c80c4b7cd2606bae19d42d4af4b05038a9741b  /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/lite3_gazebo_sim/launch/m2_mapping.launch
+-- repo launch sha --
+d0566569768b5f7daf02a8fd26c80c4b7cd2606bae19d42d4af4b05038a9741b  /opt/ros1-slam/subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch
+-- run t57 launch diff vs install --
+--- /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/lite3_gazebo_sim/launch/m2_mapping.launch	2026-12-09 12:11:52.000000000 +0000
++++ /tmp/extrinsic_fix/m2_mapping_fix.launch	2026-12-09 17:26:25.193546480 +0000
+@@ -5,6 +5,11 @@
+        优雅停机（SIGINT）后 faster_lio 落盘 data/maps/lite3.pcd，m2_smoke 负责转存 sim_venue.pcd 并恢复样张。 -->
+   <arg name="pcd_save" default="false"/>
+   <rosparam command="load" file="$(find lite3_slam)/config/faster_lio_outdoor.yaml"/>
++  <param name="debug/state_dump_en" value="true"/>
++  <param name="debug/state_dump_path" value="/tmp/extroot/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_turn_bag/fb2/faster_lio_state.jsonl"/>
++  <param name="debug/update_probe_en" value="true"/>
++  <param name="debug/update_probe_path" value="/tmp/extroot/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_turn_bag/fb2/update_probe.jsonl"/>
++  <param name="esti_plane_threshold" value="0.10"/>
+   <param name="use_sim_time" value="true"/>
+-- dump-params extrinsics --
+/mapping/extrinsic_R:
+- 1.0
+- 0.0
+- 0.0
+- 0.0
+- 1.0
+- 0.0
+- 0.0
+- 0.0
+- 1.0
+/mapping/extrinsic_T:
+/mapping/extrinsic_T:
+- 0.0
+- 0.0
+- 0.0
+/mapping/extrinsic_est_en: false
+/mapping/gyr_cov: 0.1
+/max_iteration: 3
+-- rosparam readback --
+- 1.0
+- 0.0
+- 0.0
+- 0.0
+- 1.0
+- 0.0
+- 0.0
+- 0.0
+- 1.0
+
+- 0.0
+- 0.0
+- 0.0
+
