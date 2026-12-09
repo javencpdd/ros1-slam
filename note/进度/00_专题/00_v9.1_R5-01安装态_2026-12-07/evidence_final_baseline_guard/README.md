@@ -74,6 +74,15 @@
 export ROS_MASTER_URI=http://127.0.0.1:11313
 T58_ROOT=/tmp/extroot GEN=8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b \
   RUN_NAME=fbN bash scripts/verify/lio_turn_bag_run.sh
-python3 scripts/verify/lio_t54_update_analysis.py --run <run_dir> --out <run_dir>/analysis
+# T-54 口径脚本要求 run 目录内平铺 odom/gt/imu/cmd/update_probe.jsonl；交付件在 fbN/capture/，
+# 需先建暂存目录软链（L1 N1）：
+#   mkdir -p /tmp/fbN_run
+#   ln -s <证据>/fbN/update_probe.jsonl /tmp/fbN_run/
+#   for f in odom gt imu cmd; do ln -s <证据>/fbN/capture/$f.jsonl /tmp/fbN_run/; done
+python3 scripts/verify/lio_t54_update_analysis.py --run /tmp/fbN_run --out /tmp/fbN_run/analysis
 python3 scripts/verify/lio_under_locked_recompute.py --root <turn_dir> --runs fb1,fb2,fb3 --out <diag_dir>
 ```
+
+L1 附注：N3 `under_locked_diag/` 的 `legacy` 列为空属脚本设计（只读 run 目录内 `analysis/`），
+本卡 legacy 值取 T-54 段；N4 `fingerprints.txt` 的 dump-params 段 `mapping/extrinsic_T:` 标题
+重复一次为采集排版瑕疵，R 9 值/T 3 值无歧义；N5 日志错配反证不成立（pid/时间窗/sha 全对齐）。
