@@ -1,0 +1,8 @@
+# T-20261209-11 证据引用（note 纪律：不放入代码副本）
+vendored_h=navigation/vendored/10_slam/faster_lio/include/laser_mapping.h commit=ec665780 blob=955ee2224b8ae13a118a124e0e2dbc10bdab8f84
+vendored_cc=navigation/vendored/10_slam/faster_lio/src/laser_mapping.cc commit=ec665780 blob=e9ca0d68bd2688c1831328a59fedfc8219306edb
+run=scripts/verify/lio_t65_robust_run.sh commit=ec665780 blob=100235c58f01cccd3a7703680d57c299db8097ad
+diag=scripts/verify/lio_t65_robust_diag.sh commit=ec665780 blob=9abb25b64a6c6417e046c1d195b41eee4ef82b52
+ab=scripts/verify/lio_t65_robust_ab.sh commit=ec665780 blob=56371ad4ddb8db1d26a9e59c24d5f228d3380265
+summary=scripts/verify/lio_t65_robust_summary.py commit=ec665780 blob=926b436f929df79a9d5edc20aaf6bce45eb4aac0
+analyzer=scripts/verify/lio_t54_update_analysis.py commit=ec665780 blob=c17bf7fcee40616bf8cd56346b1a3ce227aacae8
