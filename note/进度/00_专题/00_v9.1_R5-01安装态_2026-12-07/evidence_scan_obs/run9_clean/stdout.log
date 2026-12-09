@@ -1,0 +1,37 @@
+[18:18:23] == [0] 红线预检：并发／样张／世界件本体 ==
+REPO=/opt/ros1-slam INSTALL_MODE=1 SCAN_WS_SETUP=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/setup.bash
+foxy 见证基准（A1 乙＝本 boot 现取）:
+  现取命中 0 行 ⇒ /tmp/p4_clean/run9/foxy_start.txt
+  六 unit 见证快照起前 = 12 行 ⇒ /tmp/p4_clean/run9/wit_start.txt（名单数应为 6；名单＝§0.12.3 在册六件）
+  [INVALID] 覆盖面快照行数≠6 ⇒ 本窗不得写零触碰、不得引用为红线达成
+在册端口起前监听：11313=0 11312=0（均须 0）
+047c7257073fb514d8ecc34bbad2f92168c90b9339dcf5dc3c70fc5803916365  /opt/ros1-slam/data/maps/lite3.pcd
+6da40073a7ff83636a869770e48a070818668269b5153445a06573be94b61a65  /opt/ros1-slam/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
+[18:18:23] == [1] roscore 11313 ==
+[18:18:25] == [2] m2_gazebo ==
+[18:18:46] == [3] m2_mapping（faster_lio 位姿源）==
+[18:18:51] == [4] 60_safety（mux 上链）==
+C-1 面：/cmd_vel Publishers＝ * /safe_cmd_vel_mux 
+[18:18:55] == [5] 70_scan.launch（含 J1 到达观测件）==
+F9 互斥: move_base/teb 节点数=0 须=0；链上四件=4/4
+扰动前模型位姿自证：
+[18:19:06] == [6] P4 取证（投障碍→看见→重规划→仍到达）==
+p4 python rc=0
+P4 重规划结论 = PASS|障碍被看见(134 点)⇒扰动后轨迹离箱心最近 0.76m≥0.40m（避让在位）⇒未撞（物理最近 0.75m）⇒到达偏差 0.129m≤0.35m｜两列并报 avoid@0.40=0.76／breach@0.10=0.00｜还原=restored(True)｜delta_m=0.0／tol_m=0.02／qdelta=0.0／why=无
+{"steps": ["pose_before=[5.8, -1.0, 0.4, 0.0, 0.0, -0.2955, 0.9553]", "goal_delivered=True", "traj_pts=120", "injected=obs_5→(-1.74,1.01)", "disturbance_seen=134", "replanned=True", "restore_delta_m=0.0"], "fail": false, "invalid": false, "goal": [-2.785, 1.525], "goal_r": 3.175, "goal_clear": 2.95, "pose_before": [5.8, -1.0, 0.4, 0.0, 0.0, -0.2955, 0.9553], "traj_before": {"start_time": 14.624, "n_ctrl": 24, "first": [0.003, 0.005], "last": [-2.778, 1.521]}, "inject": {"model": "obs_5", "at": [-1.745, 1.006], "z": 0.4, "pts_before": 4970, "landed_pose": [-1.745, 1.006, 0.4], "land_dev": 0.0, "occ_pts_near": 134, "cloud_pts_near": 0, "cloud_frame": "camera_init", "cloud_stamp": 15.459, "map_pts_near": 134, "raw_pts_near": 50, "raw_frame": "rslidar", "raw_stamp": 15.476}, "traj_after": {"start_time": 15.612, "n_ctrl": 24, "first": [-0.014, 0.014], "last": [-2.78, 1.522]}, "traj_after_degenerate": false, "traj_before_control_min_dist": 0.012, "new_traj": {"n_pts": 120, "min_dist_to_any_occ_2d": 0.002, "min_dist_to_any_occ_3d": 0.176, "min_dist_to_injected": 0.413, "nearest_traj_pt": [-1.326, 0.223], "nearest_occ_pt": [-1.325, 0.225], "nearest_occ_from_start_m": 1.33, "min_dist_excl_start_0p5m": 0.002, "nearest_occ_z": -0.825, "odom_z": 0.011}, "clearance": {"min_dist_to_any_occ": 0.002, "min_dist_to_injected": 0.413, "gate_occ": 0.1}, "physical": {"robot_min_to_injected": 0.749, "box_half_width": 0.4, "traj_min_to_injected_final": 0.759}, "arrive": {"arrived": true, "dist_end": 0.133, "dt_sim_since_replan": 40.65, "cmd_count": 4498, "displacement": 0.133}, "pose_after": [5.8, -1.0, 0.4, 0.0, 0.0, -0.2955, 0.9553], "restored": true, "restore": {"ok": true, "delta_m": 0.0, "qdelta": 0.0, "tol_m": 0.02, "qtol": 0.001, "why": ""}, "a23": {"min_dist_to_any_occ_2d": 0.002, "min_dist_to_any_occ_3d": 0.176, "breach_gate": 0.1, "breach": false, "avoid_gate": 0.4, "avoid": true}, "verdict": "P4 重规划结论 = PASS|障碍被看见(134 点)⇒扰动后轨迹离箱心最近 0.76m≥0.40m（避让在位）⇒未撞（物理最近 0.75m）⇒到达偏差 0.129m≤0.35m｜两列并报 avoid@0.40=0.76／breach@0.10=0.00｜还原=restored(True)｜delta_m=0.0／tol_m=0.02／qdelta=0.0／why=无", "grade": "PASS", "pass": true, "fsm": {"transitions": 290, "replan_by_source": {"SAFETY": 2, "FSM": 245, "TRIG": 2}, "emergency_stops": 2, "emergency_by_source": {"SAFETY": 2, "FSM": 0, "TRIG": 0}}}
+FSM 迁移行=324 ⇒ /tmp/p4_clean/run9/fsm_transitions.log（诊断，不入判定）
+结论行：P4 重规划结论 = PASS|障碍被看见(134 点)⇒扰动后轨迹离箱心最近 0.76m≥0.40m（避让在位）⇒未撞（物理最近 0.75m）⇒到达偏差 0.129m≤0.35m｜两列并报 avoid@0.40=0.76／breach@0.10=0.00｜还原=restored(True)｜delta_m=0.0／tol_m=0.02／qdelta=0.0／why=无", "grade": "PASS", "pass": true, "fsm": {"transitions": 290, "replan_by_source": {"SAFETY": 2, "FSM": 245, "TRIG": 2}, "emergency_stops": 2, "emergency_by_source": {"SAFETY": 2, "FSM": 0, "TRIG": 0}}}
+[18:20:47] == [7] 还原与红线 ==
+扰动后模型位姿自证：
+世界件本体 sha 起前＝退后：是
+样张 sha 起前＝退后：是
+foxy 见证终检（与起前现取基准整行比对）:
+  红线见证（六 unit 态，§0.12.3 乙′）= INVALID-覆盖面快照不符(12 行)（foxy 残留为辅助项：foxy 残留进程（辅助，非判据）=1）
+  ⇒ 本窗不作零触碰声称、不作达成声称
+分档自证：VS 首段=PASS ⇒ RC4=0（判据行与末判必须同向）
+P4 结论 = PASS｜WITNESS=INVALID-覆盖面快照不符(12 行)｜判据行=P4 重规划结论 = PASS|障碍被看见(134 点)⇒扰动后轨迹离箱心最近 0.76m≥0.40m（避让在位）⇒未撞（物理最近 0.75m）⇒到达偏差 0.129m≤0.35m｜两列并报 avoid@0.40=0.76／breach@0.10=0.00｜还原=restored(True)｜delta_m=0.0／tol_m=0.02／qdelta=0.0／why=无", "grade": "PASS", "pass": true, "fsm": {"transitions": 290, "replan_by_source": {"SAFETY": 2, "FSM": 245, "TRIG": 2}, "emergency_stops": 2, "emergency_by_source": {"SAFETY": 2, "FSM": 0, "TRIG": 0}}}｜世界件未变=是
+[18:20:47] -- teardown --
+残留进程: (空=净)
+11313 监听: 0  11312 监听: 0
+6da40073a7ff83636a869770e48a070818668269b5153445a06573be94b61a65  /opt/ros1-slam/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
+047c7257073fb514d8ecc34bbad2f92168c90b9339dcf5dc3c70fc5803916365  /opt/ros1-slam/data/maps/lite3.pcd
