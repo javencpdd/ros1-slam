@@ -1,0 +1,3 @@
+368366 /usr/bin/python3 /opt/ros/noetic/bin/roslaunch lite3_bringup mode_sim_hdl.launch map_name:=lite3
+378624 sh -c roslaunch --screen "$1" > "$2" 2>&1; echo $? > "$3" _ /tmp/hdl_p4/ev/obstacle_graph/graph.launch /tmp/hdl_p4/ev/obstacle_graph/graph.log /tmp/hdl_p4/ev/obstacle_graph/roslaunch.rc
+378626 /usr/bin/python3 /opt/ros/noetic/bin/roslaunch --screen /tmp/hdl_p4/ev/obstacle_graph/graph.launch

@@ -98,8 +98,11 @@ say "graph=$GRAPH"
 
 # ---------- 1. 重新渲染 launch ----------
 say "--- [1] 渲染 launch（每次重渲，避免跑到旧组件）---"
-( cd "$FW" && python3 cli.py plan fixtures/manifests "$GRAPH" \
-    --out-plan "$EV/plan.json" --out-launch "$LAUNCH" ) > "$EV/render.json" 2>&1
+# 2026-12-10（T-20261208-12）：R4-07I 迁移后渲染器在 src/nav_platform/assembly/cli.py，
+# 旧 $FW/cli.py 已不存在；改为绝对路径新入口（参数同形），默认 devel 行为不变。
+python3 "$REPO/navigation/platform/nav_platform/src/nav_platform/assembly/cli.py" plan \
+    "$FW/fixtures/manifests" "$GRAPH" \
+    --out-plan "$EV/plan.json" --out-launch "$LAUNCH" > "$EV/render.json" 2>&1
 grep -q '"ok": true' "$EV/render.json" || { cat "$EV/render.json"; gate_fail "渲染失败"; }
 grep -q 'v8.fw.gazebo_carrier3d\|carrier3d' "$LAUNCH" && say "carrier_component_in_launch=$(grep -c 'carrier3d' "$LAUNCH")"
 say "launch_lines=$(wc -l < "$LAUNCH")"

@@ -1,0 +1,30 @@
+UID          PID    PPID  C STIME TTY          TIME CMD
+ros1-sl+  368285       0  0 18:30 ?        00:00:00 bash /tmp/extguard/run_hdl_p4.sh
+ros1-sl+  368366  368285  2 18:30 ?        00:00:09  \_ /usr/bin/python3 /opt/ros/noetic/bin/roslaunch lite3_bringup mode_sim_hdl.launch map_name:=lite3
+ros1-sl+  368587  368366  4 18:30 ?        00:00:21  |   \_ /usr/bin/python3 /opt/ros/noetic/bin/rosmaster --core -p 11313 -w 3 __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/master.log
+ros1-sl+  368665  368366  5 18:30 ?        00:00:25  |   \_ /opt/ros/noetic/lib/rosout/rosout __name:=rosout __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/rosout-1.log
+ros1-sl+  368673  368366  0 18:30 ?        00:00:00  |   \_ /bin/sh /opt/ros/noetic/lib/gazebo_ros/gzserver -e ode /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/lite3_gazebo_sim/worlds/m1_world.world __name:=gazebo __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/gazebo-2.log
+ros1-sl+  369116  368673 63 18:30 ?        00:04:42  |   |   \_ gzserver -e ode /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/lite3_gazebo_sim/worlds/m1_world.world -s /opt/ros/noetic/lib/libgazebo_ros_paths_plugin.so -s /opt/ros/noetic/lib/libgazebo_ros_api_plugin.so __name:=gazebo __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/gazebo-2.log
+ros1-sl+  368677  368366  7 18:30 ?        00:00:31  |   \_ /opt/ros/noetic/lib/robot_state_publisher/robot_state_publisher __name:=robot_state_publisher __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/robot_state_publisher-3.log
+ros1-sl+  368680  368366 49 18:30 ?        00:03:37  |   \_ python3 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/lite3_drivers/sim_adapter.py --input custommsg --no-imu --rate-lidar 10 __name:=sim_adapter __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/sim_adapter-5.log
+ros1-sl+  368685  368366 13 18:30 ?        00:01:00  |   \_ python3 /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/lite3_gazebo_sim/m2_cmd_relay.py /livox/imu /imu/data Imu tf __name:=imu_relay __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/imu_relay-6.log
+ros1-sl+  368687  368366 12 18:30 ?        00:00:53  |   \_ /opt/ros/noetic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/velodyne_nodelet_manager-7.log
+ros1-sl+  368761  368366  1 18:30 ?        00:00:04  |   \_ python3 /opt/ros/noetic/lib/rostopic/rostopic pub -r 1 /lite3/liveness/m2_localization std_msgs/Empty __name:=liveness_m2 __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/liveness_m2-11.log
+ros1-sl+  384570  368285  0 18:35 ?        00:00:00  \_ bash /opt/ros1-slam/scripts/verify/p4_regression.sh cancel
+ros1-sl+  384577  384570  0 18:35 ?        00:00:00      \_ bash /opt/ros1-slam/scripts/verify/p4_regression.sh cancel
+ros1-sl+  384578  384577  0 18:35 ?        00:00:00      |   \_ tee /tmp/hdl_p4/ev/run.log
+ros1-sl+  385310  384570  0 18:35 ?        00:00:00      \_ bash /opt/ros1-slam/scripts/verify/p4_nav_hdl.sh
+ros1-sl+  385312  385310  0 18:35 ?        00:00:00          \_ bash /opt/ros1-slam/scripts/verify/p4_nav_hdl.sh
+ros1-sl+  385314  385312  0 18:35 ?        00:00:00          |   \_ tee /tmp/hdl_p4/ev/cancel_graph/run.log
+ros1-sl+  385752  385310  0 18:36 ?        00:00:00          \_ sh -c roslaunch --screen "$1" > "$2" 2>&1; echo $? > "$3" _ /tmp/hdl_p4/ev/cancel_graph/graph.launch /tmp/hdl_p4/ev/cancel_graph/graph.log /tmp/hdl_p4/ev/cancel_graph/roslaunch.rc
+ros1-sl+  385754  385752  8 18:36 ?        00:00:08          |   \_ /usr/bin/python3 /opt/ros/noetic/bin/roslaunch --screen /tmp/hdl_p4/ev/cancel_graph/graph.launch
+ros1-sl+  385832  385754 10 18:36 ?        00:00:09          |       \_ python3 /opt/ros1-slam/ws/.profiles/x86_sim/src/nav_platform/scripts/run_localization_source.py __name:=loc __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/v8-3d-loc-loc-1.log
+ros1-sl+  385833  385754 15 18:36 ?        00:00:14          |       \_ /usr/bin/python3 /opt/ros1-slam/ws/devel/lib/nav_maps/run_map_file.py __name:=map __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/v8-3d-map-map-2.log
+ros1-sl+  385834  385754 12 18:36 ?        00:00:11          |       \_ python3 /opt/ros1-slam/ws/.profiles/x86_sim/src/nav_platform/scripts/run_dynamic_obstacles.py /v8/local/pose:=/v8/local/pose __name:=perception __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/v8-3d-perception-perception-3.log
+ros1-sl+  385835  385754  6 18:36 ?        00:00:05          |       \_ /opt/ros1-slam/ws/devel/lib/nav_bt/bt_console /v8/3d/global/path:=/v8/3d/global/path /v8/3d/global/status:=/v8/3d/global/status /v8/local/cancel_ack:=/v8/local/cancel_ack /v8/local/localization_ok:=/v8/local/localization_ok /v8/local/pose:=/v8/local/pose __name:=bt __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/v8-bt-bt-5.log
+ros1-sl+  385836  385754 19 18:36 ?        00:00:18          |       \_ /usr/bin/python3 /opt/ros1-slam/ws/devel/lib/v8_simulation/gazebo_carrier3d_node.py /cmd_vel:=/cmd_vel /v8_support_map:=/v8_support_map __name:=carrier __log:=/opt/ros1-slam/logs/92aea858-f3fe-11f1-a7db-e27f7e63cba6/v8-3d-carrier-carrier-9.log
+ros1-sl+  391960  385310  0 18:37 ?        00:00:00          \_ ps -ef --forest
+ros1-sl+       1       0  0 Dec08 pts/0    00:00:05 /sbin/docker-init -- /opt/ros1-slam/docker/entrypoint.sh bash -lc sleep infinity
+ros1-sl+       7       1  0 Dec08 pts/0    00:00:00 sleep infinity
+ros1-sl+      47       7  0 Dec08 pts/0    00:00:03  \_ Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp
+ros1-sl+  107024       1  0 Dec08 ?        00:02:06 /opt/ros/noetic/lib/rosout/rosout __name:=rosout __log:=/opt/ros1-slam/logs/5374eb14-f338-11f1-a308-e27f7e63cba6/rosout-1.log
