@@ -2,7 +2,7 @@
 
 - 任务：`T-20261208-13`；安装代际 `ee805c11…`（identity `fb36267d…`）。
 - 依据：`R5-01_RESULT_MATRIX.md`、各 L1 报告与 `evidence_*` 原始日志。
-- **2026-12-10 同步**：并入外参修复链与 under 口径裁定，见 §2b/§4b；§1/§2/§4 原文不回改，以 §2b 为准读；**出口判定仍为「未达」**。
+- **2026-12-10 同步**：并入外参修复链与 under 口径裁定，见 §2b；§1/§2/§4 原文不回改，以 §2b 为准读；**出口判定仍为「未达」**。
 - **判定：R5-01 未达正式出口。** 下列证据成立，但阻塞项未闭合；不接续 R5-02。
 
 ## 1. 成功项（有证据）
@@ -123,7 +123,7 @@
 
 - 渲染入口修复生效（`p4_nav_hdl.sh` 改 `src/nav_platform/assembly/cli.py`，render ok:true×3）。
 - 三工况仍 **INVALID**：place `est_gt_offset` 32.404/9.999/9.999 m（限 0.15）⇒ 定位未收敛拒绝；
-  装配就绪 FAIL（`tooling/far_overlay/env.sh` 混入 `ws/.profiles` 旧视图，4 节点 cannot launch）。
+  装配就绪 FAIL（`tooling/far_overlay/env.sh` 同时 source `ws/devel` 与 `ws/.profiles/x86_sim/src` 并前置，旧视图混入；4 节点 cannot launch）。
 - **§2「P4 HDL 四工况」阻塞未变**：退出条件仍为「HDL 稳定且 gate 可注入后跑四工况」；locloss 缺
   `hdl_gate` 单独登记、不混算（证据 `evidence_p4_install/rerun2_2026-12-10/`，L1 两轮 round2 PASS）。
 
@@ -142,3 +142,36 @@
 - 出口判定仍「未达正式出口」；本节不将任何阻塞项写成「已解决」。
 - 仿真结果不构成真机许可；ARM 实载 NOT_RUN。
 - 历史失败记录（run1–run8、nav1/nav2、align_probe、旧代际读数）全部保留、不回改。
+
+## 附：独立 L1 复核记录（qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-06` / `0e041142043fec9a6fd5386d9b5602c5cfd077bb`（12 位 `0e041142043f`）。
+- 复核日期：2026-12-10；方式：只读 + 抽核源值；未跑仿真；未 push。
+
+| 项 | 结果 | 依据/读数 |
+| --- | --- | --- |
+| 1 改动面 | PASS | `git show --stat 0e041142`：1 file changed，+69/−1；`git diff 0e041142^ 0e041142` 仅 2 个 hunk：头部新增 1 行指针（L5）与文末追加 §2b；§1/§2/§4 逐字未动；唯一 −1 为 §5 末行（原文件无行尾换行，重加同文并补换行）。 |
+| 2 数字可追溯 | PASS | 抽核 10 处，见下，全部与源值一致。 |
+| 3 提交与代际 | PASS | 10 个 SHA 均 `git log --oneline -1` 命中（25ea2fdb、8092ad4e、9d592c57、41605602、47c9bb31、00052334、e3fbe2a6、55cffc40、0da0bacb、89ae2637）；identity 实读一致：`workspaces/navigation/x86_sim/x86_64/05314210…/identity.json` sha256=`f6c4941c…`、`…/8139fc47…/identity.json` sha256=`39cb9f21…`；`.ai/state.json`：T-20261210-06 status=in_progress、owner=qoder、session=qoder@t5801-20261210-exitsync、generation=1。 |
+| 4 判定口径 | PASS | 全文「已解决/已达标」仅 §2b.8 否定句一处；头部 L5、§2b 抬头与 §2b.8 明写「未达」；SCAN 障碍 cloud=0 待裁表述与 `run9_clean/READING.md` §2（cloud 逐字要求未过、计入与否主理人裁定）一致；HDL「阻塞未变」与 `rerun2_2026-12-10/READING.md` L39 一致；LIO 行按卡面「退出条件如实更新」判定为成立，经核 A④（飞点）0.01%×3<1% 且 `lio_gt_delta`≤0.116 m 可重复（`summary.json` structural_gates.all_pass=true），有据。 |
+| 5 卫生 | PASS | `git status` 仅既有未跟踪项 `evidence_p4_install/rerun_2026-12-10/L1_独立复核报告.md`（会话开始即存在）；`git rev-list --count origin/main..main`=88（未 push）；`python3 scripts/dev/dev.py docs --check` 仅既有「04 段数 548≠537」；`lint` rc=5 为既有面（断链 40/孤儿 468/戳失真 24/同名 10 组），本文件不在其列。 |
+
+- 抽核源值（10 处，均与原文一致）：
+  1. `evidence_offline_bag/README.md` L45/L129：外参敏感度零外参 1.265° vs 工厂 2.451°（原文 1.26/2.45）。
+  2. `evidence_baseline_clean/summary.json`：6 跑 under 1.493–2.424°、极差 0.931°；`lio_gt_delta` 0.049–0.120 m；fly 0.0001×6、too_few/no_eff 全 0。
+  3. `evidence_under_locked/summary.json`：under_locked 1.610749–2.434317°、range 0.823568°；复算 Δlio 极差 0.740°、Δgt 极差 0.128°（与矩阵 §26 同值）。
+  4. `evidence_final_baseline_guard/summary.json`：`lio_gt_delta` 0.116/0.045/0.097 m、effect_mean 417.8333、res_mean 0.019733、RTF 0.433–0.449、structural_gates 全 true。
+  5. `evidence_scan_obs/run9_clean/p4.json`：`occ_pts_near=134`、`raw_pts_near=50`、`cloud_pts_near=0`；READING 判据行 avoid@0.40=0.76、breach@0.10=0.00、到达 0.129≤0.35、restored=True；`pcd_before/after.sha` 同 `047c7257…`。
+  6. `evidence_p4_install/rerun2_2026-12-10/{nav,cancel,obstacle}.stdout`：est_gt_offset 32.404/9.999/9.999 m（限 0.15）；render ok:true×3。
+  7. `R5-01_RESULT_MATRIX.md` §26/§27 与 §2b.2/§2b.4 逐项一致（含预锁定门 FAIL、对照 420.1/0.0178 无显著退化）。
+  8. `note/04` 第十例外登记与 §2b.3 的 T=3/R=9/有限值/`allow_fallback_extrinsic` 默认 false/YAML 同校验一致。
+  9. `evidence_extrinsic_guard/README.md`：正反控 pos/neg_string/neg_len/neg_nan/fallback 5/5 PASS。
+  10. `evidence_extrinsic_fix/L1_独立复核报告.md`：L1 PASS（无 blocking）。
+
+- 发现 N：
+  - N1（成立，非阻断·笔误）：头部 L5 指针写「见 §2b/§4b」，全文无 §4b（本提交只新增 §2b 及 2b.1–2b.8；全目录该串仅此一处）。建议后续批量修正，不回改历史。
+  - N2（部分成立，非阻断·跨件口径）：§2b.6「退出条件仍为…跑四工况」忠实于本文 §2 原文，但 `rerun2_2026-12-10/READING.md` L39–40 与首跑 READING 均写「退出条件不变：HDL 稳定且 gate 可注入后跑三工况」；四/三字面差异在 rerun2 自述侧，不影响「阻塞未变」结论，建议后续另卡统一。
+  - N3（观察，非阻断）：§2b.6「混入 `ws/.profiles` 旧视图」省略 rerun2 READING 同句的 `ws/devel`，不改变归因结论。
+
+- 结论：`L1 PASS`（无 blocking；N1–N3 非阻断，N1 建议下一批顺手修）。
+- 边界：除本节外未改任何文件；本节落盘后按坑17补本文件 ACL（`u:ros1-slam:rwx`）。
