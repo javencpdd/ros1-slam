@@ -211,3 +211,34 @@ Super-LIO 295 帧、回环 **0.753 m** ≈ GT **0.727 m**；FAST-LIO 302 帧、�
 ### 边界
 
 除本节外未改任何文件；不改历史证据与既有判定；未 push。
+
+## 附：独立 L1 复核记录（round 2，qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-04` / `a85d3558110301a473804e6d52bdeb1b1f413863`（12 位 `a85d35581103`）；父提交 `f5009891`（round1 被审版本）。
+- 复核日期：2026-12-10；方式：只读核对＋独立抽核源值（不采信施工者总结）；未跑仿真；未 push。
+- 环境读数：`git rev-list --count origin/main..main`=79（round1 记录 78＋本轮订正 1）；`git status --porcelain` 仅既有 `M …/evidence_scan_obs/run8_diag/scan.log`、`D ws/.gitkeep`（均未入本轮提交）。
+
+### 逐项结果
+
+| # | 项 | 结果 | 证据命令/读数 |
+| --- | --- | --- | --- |
+| 1 | N1 已修 | PASS | `grep -n "299 帧"` 仅命中 `:89`（§4 offline_bag 回放，正确；README 行 76–78 R4 行=299 odom 帧/0 Too few/under 1.261/loop 0.715）与 round1 附录 `:180/:191/:201/:209`（历史记录）；§5（`:97`）与 §6（`:111`）均为「430 mapping 行（samples=253、odom 309 行）」，独立核源：`evidence_extrinsic_fix/run_summary.json:61-62` `mapping_lines=430`/`too_few_points=0`、`roslogs/stageA.txt:5` `samples=253`、`capture/odom.jsonl`=309 行。`git show a85d3558` 各 hunk 与 N1–N5 一一对应（N1×2；N2 15.977/16.671 分写；N3 实跑首帧 15.569/bag 首云 15.692；N4「外参未定义（输入数据未被污染）」；N5 补 `evidence_flypoint_open/OPEN_SCENE.md` 引用） |
+| 2 | 订正未引入新错 | PASS | `git diff f5009891..a85d3558` 共 5 hunk：4 个内容 hunk 恰含上述 6 处订正、第 5 hunk 仅新增 round1 附录＋文件末尾换行，无其它改动；新写数值独立回源一致（`LIO_CAUSE.md:53` 15.977 s/0.169 m/dz 95%、`:33` 16.671 s/dz 99.4%、`:35-37` 25.863 s/turn 25.068 s；`evidence_offline_bag/README.md:112`；`OPEN_SCENE.md:15-16` 109.068/134.160） |
+| 3 | 抽核 3 处源值 | PASS | ① `evidence_turn_bag/run1/roslogs/stageA.txt:5` `lio_loop=112.216`、`:6` `fly_ratio=0.1463`；② `evidence_final_baseline_guard/summary.json` per_run effect 415.2/413.3/425.0，`fleet.effect_mean=417.8333`，复算 (415.2+413.3+425.0)/3=1253.5/3=417.8333；③ `evidence_under_locked/summary.json` min 1.610749/max 2.434317/`range=0.823568`，复算 2.434317−1.610749=0.823568 精确一致 |
+| 4 | 边界未变 | PASS | §1 边界四条齐全（`:21-29`）；外参归因仍为「主因之一、单跑比较未做严格单变量隔离」（§1 边界 1、§6 末段 `:117-120`，diff 未触及）；无越界表述 |
+| 5 | 卫生 | PASS | `git status --porcelain` 仅既有两项（scan.log / ws/.gitkeep）；`git rev-list --count origin/main..main`=79；`git show --name-only a85d3558` 仅笔记 1 个 .md（无代码/launch/yaml） |
+| 6 | 反证 | PASS | f5009891 版本确有缺陷（`:96` §5/`:110` §6「299 帧」），与 round1 附录 N1 记录一致；a85d3558 版 §5/§6 已无该缺陷 ⇒ 历史记录与现状不矛盾（附录「修 N1 后可复审」已兑现） |
+
+### 发现
+
+- **N1（成立，已修）**：两处「299 帧」均改为「430 mapping 行（samples=253、odom 309 行）」，已按上表独立回源验证。
+- **N2–N5（部分成立，订正成立）**：均已按 round1 建议改写/补引，新措辞经源值抽核无新错。
+- **本轮新发现**：无阻断项。观察一条（非阻断）：round1 附录未存在于 f5009891（其文件止于附时间线），系随本轮订正提交一并入仓，故「原样保留」无独立已提交快照可逐字节比对；附录内容与任务背景所述 round1 报告（FAIL/N1 blocking/78 次未推送/被审 `f50098914653`）一致，无矛盾。
+
+### 结论
+
+**`L1 PASS`**。N1 已修并回源；订正范围与 N1–N5 一一对应、未引入新错；三处独立抽核源值一致；边界与卫生维持；无 blocking。
+
+### 边界
+
+除本节（追加于文件末尾）外未改任何文件；未跑仿真；未改历史证据与既有判定；未 commit、未 push。
