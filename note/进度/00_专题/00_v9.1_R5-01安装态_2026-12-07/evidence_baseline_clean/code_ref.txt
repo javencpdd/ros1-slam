@@ -1,0 +1,10 @@
+# T-20261209-14 证据引用（note 纪律：不放入代码副本，只记 commit+路径+blob/指纹）
+commit=41605602
+run=scripts/verify/lio_turn_bag_run.sh blob=a76bdd579fee38122d262acb7d3a7d6456a22d1b
+diag=scripts/verify/lio_t57_plane_diag.sh blob=9585332cefb8f7464e31a0c958d7685d5979416a
+t54=scripts/verify/lio_t54_update_analysis.py blob=c17bf7fcee40616bf8cd56346b1a3ce227aacae8
+# 代际（仓外 workspaces，不入仓）
+generation=05314210a484ff6f3117aa43fa6bd8b4e882f241b855afc0b87bbe9578d0c0f6
+identity_sha256=f6c4941c4ad81cf586cf5b9b86058f8e3e962797fe4eedda82759699b1217edd
+libfaster_lio.so sha256=ecbc77c05b784ef3b56fa6f96b7a70eff298e50f4ec7251078f088306ff7382b
+# 每跑外参实读：6/6 list 9/3、R=I、T=0（见各跑 extrinsic_readback.txt）
