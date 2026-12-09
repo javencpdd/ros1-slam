@@ -1,0 +1,87 @@
+{
+ "run": "run2",
+ "window_utc": "2026-12-09T12:23:20Z..12:25:33Z",
+ "generation": "05314210a484ff6f3117aa43fa6bd8b4e882f241b855afc0b87bbe9578d0c0f6",
+ "mode": "install（NAV_INSTALL_PREFIX=新代际 install）",
+ "extrinsic_readback": {
+  "R_type": "list",
+  "R_size": 9,
+  "T_type": "list",
+  "T_size": 3,
+  "R": [
+   1.0,
+   0,
+   0,
+   0,
+   1.0,
+   0,
+   0,
+   0,
+   1.0
+  ],
+  "T": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "smoke": {
+  "verdict": "FAIL",
+  "marks_pass": 10,
+  "marks_fail": 1,
+  "drift_m": 0.672,
+  "gt_drift_m": 0.672,
+  "lio_loop_m": 0.736,
+  "gt_loop_m": 0.672,
+  "lio_gt_delta_m": 0.065,
+  "rate_pts_hz": 10.0,
+  "rate_imu_hz": 200.0,
+  "fly_ratio": 0.0001,
+  "rtf_motion": 0.453,
+  "phases": {
+   "out": true,
+   "turn": true,
+   "back": true
+  }
+ },
+ "t54": {
+  "turn_cmd": 25.128,
+  "gt_onset_005": 25.208,
+  "onset_plus1": {
+   "n": 10,
+   "sum_d_yaw_deg": -0.893,
+   "under_deg": 0.893,
+   "sum_gn_step_deg": -0.368,
+   "mean_effect": 420.4,
+   "mean_res_abs": 0.0167
+  },
+  "first_post_abnormal_stamp": 25.44768
+ },
+ "console": {
+  "mapping_lines": 430,
+  "too_few_points": 0,
+  "no_point_skip": 2,
+  "no_effective": 0
+ },
+ "ref_run1": {
+  "generation": "b4dec08e…（外参未定义）",
+  "under_deg": 1.491,
+  "sum_gn_step_deg": -0.763,
+  "mean_effect": 404.2,
+  "mean_res_abs": 0.0467,
+  "lio_loop_m": 112.216,
+  "gt_loop_m": 0.73,
+  "lio_gt_delta_m": 111.486,
+  "fly_ratio": 0.1463,
+  "drift_m": 0.73,
+  "gt_drift_m": 0.73
+ },
+ "delta": {
+  "under_deg": -0.598,
+  "under_pct": -40.1,
+  "res_abs": -0.03,
+  "res_pct": -64.2,
+  "fly_ratio": "0.1463→0.0001（约 1/1460）",
+  "lio_gt_delta_m": "111.486→0.065"
+ }
+}

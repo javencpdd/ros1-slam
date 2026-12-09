@@ -17,9 +17,13 @@
        会让 /Odometry.z 带 -4.4 cm 固定偏置。与 m2_mapping.launch 同口径，默认置零；
        sim_extrinsic_zero:=false 可复现旧行为。 -->
   <arg name="sim_extrinsic_zero" default="true"/>
-  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_R"
-         value="[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]"/>
-  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_T" value="[0.0, 0.0, 0.0]"/>
+  <!-- 2026-12-09（T-20261209-13）：原用 <param value="[…]">，被 roslaunch auto 类型存成**字符串**，
+       节点 nh.param<std::vector<double>> 读不到而回退空 vector，MatFromArray 越界读 ⇒ 外参未定义。
+       改用 <rosparam> YAML 块，参数以列表实载；语义不变（R=I、T=0）。 -->
+  <rosparam if="$(arg sim_extrinsic_zero)">
+    mapping/extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    mapping/extrinsic_T: [0.0, 0.0, 0.0]
+  </rosparam>
   <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_est_en" value="false"/>
 
   <node pkg="faster_lio" type="run_mapping_online" name="faster_lio_online" output="screen"/>

@@ -19,9 +19,14 @@
        Gazebo IMU 插件直发，但同点同向的结论不变）。沿用生产 Mid-360 工厂外参会让
        /Odometry.z 从第一帧带 -4.4 cm 固定偏置。sim_extrinsic_zero:=false 可复现旧读数。 -->
   <arg name="sim_extrinsic_zero" default="true"/>
-  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_R"
-         value="[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]"/>
-  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_T" value="[0.0, 0.0, 0.0]"/>
+  <!-- 2026-12-09（T-20261209-13）：原用 <param value="[…]">，被 roslaunch auto 类型存成**字符串**，
+       节点 nh.param<std::vector<double>> 读不到而回退空 vector，MatFromArray 越界读 ⇒ 外参未定义
+       （T-20261209-12 回放诊断实证：整包点云塌成 1 点）。改用 <rosparam> YAML 块，参数以列表实载；
+       语义不变（R=I、T=0）。 -->
+  <rosparam if="$(arg sim_extrinsic_zero)">
+    mapping/extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    mapping/extrinsic_T: [0.0, 0.0, 0.0]
+  </rosparam>
   <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_est_en" value="false"/>
   <param name="pcd_save/pcd_save_en" value="$(arg pcd_save)"/>
   <!-- Raw LIO TF is not a production edge. The graph-owned lio_gate republishes

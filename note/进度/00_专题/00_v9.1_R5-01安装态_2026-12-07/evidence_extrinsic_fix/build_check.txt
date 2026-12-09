@@ -1,0 +1,16 @@
+# 新代际（2026-12-09，T-20261209-13）
+build_key=05314210a484ff6f3117aa43fa6bd8b4e882f241b855afc0b87bbe9578d0c0f6
+generation.package_sources_sha256=7aeddcb5e91d6a08656f2fb8a43a90e7e951ffb0702f7f69f1a5b1407ef1ab88
+generation.environment_sha256=3ea6015f45e4d526053bc7e83f118e12f33eddd3e42edba1a5f476a080393a86
+generation.builder_sha256=9bf36c3d4da6b44fabd3970afb2bbe2a431acc45bafa4664268881030a258c5c
+generation.python_version=3.8.10
+identity.json sha256=f6c4941c4ad81cf586cf5b9b86058f8e3e962797fe4eedda82759699b1217edd (= install.ready.identity_sha256)
+builder_image=ros1-slam:noetic-sim-builder (root, noetic, python 3.8.10)
+build_cmd=docker/build.sh --workspaces-root /opt/ros1-slam/workspaces --abi x86_64 --environment-sha256 3ea6015f…
+install/share/lite3_gazebo_sim/launch/m1_mapping.launch sha256=9950ebc328c53363f6ce80eaddb37d63b30c289cf1ad88d574e4d47a565be152
+install/share/lite3_gazebo_sim/launch/m2_mapping.launch sha256=d0566569768b5f7daf02a8fd26c80c4b7cd2606bae19d42d4af4b05038a9741b (= 仓库源)
+install/lib/libfaster_lio.so sha256=ecbc77c05b784ef3b56fa6f96b7a70eff298e50f4ec7251078f088306ff7382b
+install/lib/faster_lio/run_mapping_online sha256=7beb9f6fe6f489a6060caf019e9a241ac10b2041c654640aa8ab6f6bcb84828f
+# 上一代（修复前）
+old_build_key=b4dec08eb242294adb628bdf39bbedb88a5acc60d7cc1e664af3a7d9fabc3373
+old_m2_mapping.launch sha256=857075f8ffe1d229be6765d120622faacf9b93b8e43a8bce04bb444c1ed72d81
