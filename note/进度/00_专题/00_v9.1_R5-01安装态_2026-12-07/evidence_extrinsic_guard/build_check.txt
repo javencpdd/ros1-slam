@@ -1,0 +1,9 @@
+# 诊断代际（2026-12-10，T-20261210-02）
+build_key=8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b
+generation.package_sources_sha256=f71e9228f0d071fb26e8458ac6b6f1faf87f38fb518ecc4cdc64cd35d6f4b36d
+generation.environment_sha256=3ea6015f45e4d526053bc7e83f118e12f33eddd3e42edba1a5f476a080393a86
+identity.json sha256=39cb9f2149badacf815586a37bfc0c589e858fd91d3579e124a58bc02413a64b (= install.ready.identity_sha256)
+install/lib/libfaster_lio.so sha256=b52e70308581f044b4c9c8bee0bbc7f1b72989d5d9e6f3a0b87c998b7061c499
+install/lib/faster_lio/run_mapping_online sha256=1e4b0001e2a66a8c8e1d7875354c21e9634676c4b31d9209673758482d109ef4
+builder_image=ros1-slam:noetic-sim-builder (root, noetic, python 3.8.10)
+build_cmd=docker run --rm -v $PWD:/opt/ros1-slam -w /opt/ros1-slam ros1-slam:noetic-sim-builder bash -lc 'bash docker/build.sh --workspaces-root /opt/ros1-slam/workspaces --abi x86_64 --environment-sha256 3ea6015f45e4d526053bc7e83f118e12f33eddd3e42edba1a5f476a080393a86'

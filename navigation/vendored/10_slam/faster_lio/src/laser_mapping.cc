@@ -1,5 +1,6 @@
 #include <tf/transform_broadcaster.h>
 #include <yaml-cpp/yaml.h>
+#include <cmath>
 #include <execution>
 #include <fstream>
 #include <iomanip>
@@ -10,8 +11,36 @@
 
 namespace faster_lio {
 
+namespace {
+// 2026-12-10（T-20261210-02，第三方例外第十）：外参显式校验。
+// nh.param<std::vector<double>> 对字符串/缺项会回退空 vector，旧码随后 MatFromArray 越界读。
+bool ExtrinsicValid(const std::vector<double> &v, size_t expect_n) {
+    if (v.size() != expect_n) {
+        return false;
+    }
+    for (double x : v) {
+        if (!std::isfinite(x)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+std::string ExtrinsicToString(const std::vector<double> &v) {
+    std::ostringstream os;
+    os << "[";
+    for (size_t i = 0; i < v.size(); ++i) {
+        os << (i ? ", " : "") << v[i];
+    }
+    os << "]";
+    return os.str();
+}
+}  // namespace
+
 bool LaserMapping::InitROS(ros::NodeHandle &nh) {
-    LoadParams(nh);
+    if (!LoadParams(nh)) {
+        return false;
+    }
     SubAndPubToROS(nh);
 
     // localmap init (after LoadParams)
@@ -92,8 +121,26 @@ bool LaserMapping::LoadParams(ros::NodeHandle &nh) {
     nh.param<bool>("pcd_save/pcd_save_en", pcd_save_en_, false);
     nh.param<int>("pcd_save/interval", pcd_save_interval_, -1);
     nh.param<std::string>("pcd_save/path", pcd_save_path_, pcd_save_path_);
-    nh.param<std::vector<double>>("mapping/extrinsic_T", extrinT_, std::vector<double>());
-    nh.param<std::vector<double>>("mapping/extrinsic_R", extrinR_, std::vector<double>());
+    // 2026-12-10（T-20261210-02，第十例外）：外参必须显式 valid；默认拒绝启动，回退需显式开关。
+    const bool extrin_t_read = nh.param<std::vector<double>>("mapping/extrinsic_T", extrinT_, std::vector<double>());
+    const bool extrin_r_read = nh.param<std::vector<double>>("mapping/extrinsic_R", extrinR_, std::vector<double>());
+    bool allow_fallback_extrinsic = false;
+    nh.param<bool>("mapping/allow_fallback_extrinsic", allow_fallback_extrinsic, false);
+    if (!extrin_t_read || !extrin_r_read || !ExtrinsicValid(extrinT_, 3) || !ExtrinsicValid(extrinR_, 9)) {
+        LOG(ERROR) << "[extrinsic] invalid mapping/extrinsic_T/R: get_T=" << extrin_t_read
+                   << " get_R=" << extrin_r_read << " T_size=" << extrinT_.size() << " R_size=" << extrinR_.size()
+                   << "（要求 T=3、R=9 且全为有限值；字符串/缺项/长度不符/非有限值一律拒绝）";
+        if (allow_fallback_extrinsic) {
+            LOG(WARNING) << "[extrinsic] mapping/allow_fallback_extrinsic=true ⇒ 回退 R=I、T=0";
+            extrinT_ = std::vector<double>{0.0, 0.0, 0.0};
+            extrinR_ = std::vector<double>{1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0};
+        } else {
+            LOG(ERROR) << "[extrinsic] 拒绝启动：未显式允许回退（mapping/allow_fallback_extrinsic 默认 false）";
+            return false;
+        }
+    }
+    LOG(INFO) << "[extrinsic] T(" << extrinT_.size() << ")=" << ExtrinsicToString(extrinT_) << " R("
+              << extrinR_.size() << ")=" << ExtrinsicToString(extrinR_);
 
     // 2026-12-08（主理人授权卡 B）：只读状态 dump，默认关闭；开启时逐帧写 JSONL。
     nh.param<bool>("debug/state_dump_en", state_dump_en_, false);
@@ -223,6 +270,15 @@ bool LaserMapping::LoadParamsFromYAML(const std::string &yaml_file) {
         LOG(ERROR) << "bad conversion";
         return false;
     }
+
+    // 2026-12-10（T-20261210-02，第十例外）：yaml 路径同校验（无回退；yaml 由作者持有，非法即拒）。
+    if (!ExtrinsicValid(extrinT_, 3) || !ExtrinsicValid(extrinR_, 9)) {
+        LOG(ERROR) << "[extrinsic] invalid yaml extrinsic_T/R: T_size=" << extrinT_.size()
+                   << " R_size=" << extrinR_.size() << "（要求 T=3、R=9 且全为有限值）";
+        return false;
+    }
+    LOG(INFO) << "[extrinsic] T(" << extrinT_.size() << ")=" << ExtrinsicToString(extrinT_) << " R("
+              << extrinR_.size() << ")=" << ExtrinsicToString(extrinR_) << "（yaml）";
 
     LOG(INFO) << "lidar_type " << lidar_type;
     if (lidar_type == 1) {

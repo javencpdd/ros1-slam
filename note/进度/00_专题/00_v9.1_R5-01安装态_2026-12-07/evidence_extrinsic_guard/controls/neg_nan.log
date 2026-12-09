@@ -1,0 +1,76 @@
+[0;31mE1209 16:56:40.705667 343898 laser_mapping.cc:130] [extrinsic] invalid mapping/extrinsic_T/R: get_T=1 get_R=1 T_size=3 R_size=9（要求 T=3、R=9 且全为有限值；字符串/缺项/长度不符/非有限值一律拒绝）
+[m[0;31mE1209 16:56:40.707346 343898 laser_mapping.cc:138] [extrinsic] 拒绝启动：未显式允许回退（mapping/allow_fallback_extrinsic 默认 false）
+[m[31m[ERROR] [1796835400.707534623]: faster_lio init failed (invalid parameters, see log); exit without mapping[0m
+I1209 16:56:40.708539 343898 laser_mapping.h:35] laser mapping deconstruct
+[31m[faster_lio_online-3] process has died [pid 343898, exit code 1, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/faster_lio/run_mapping_online __name:=faster_lio_online __log:=/tmp/extguard_out/roslogs/7fc6c188-f3f1-11f1-ba3a-e27f7e63cba6/faster_lio_online-3.log].
+log file: /tmp/extguard_out/roslogs/7fc6c188-f3f1-11f1-ba3a-e27f7e63cba6/faster_lio_online-3*.log[0m
+... logging to /tmp/extguard_out/roslogs/7fc6c188-f3f1-11f1-ba3a-e27f7e63cba6/roslaunch-4999c7bb25e2-343814.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/tmp/extguard/neg_nan.launch
+[1mstarted roslaunch server http://4999c7bb25e2:39759/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /common/imu_topic: /livox/imu
+ * /common/lid_topic: /rslidar_points
+ * /common/time_sync_en: True
+ * /cube_side_length: 1000.0
+ * /esti_plane_threshold: 0.1
+ * /feature_extract_enable: False
+ * /filter_size_map: 0.3
+ * /filter_size_surf: 0.3
+ * /ivox_grid_resolution: 0.3
+ * /ivox_nearby_type: 18
+ * /map_file_path: 
+ * /mapping/acc_cov: 0.1
+ * /mapping/b_acc_cov: 0.0001
+ * /mapping/b_gyr_cov: 0.0001
+ * /mapping/det_range: 150.0
+ * /mapping/extrinsic_R: [1.0, 0.0, 0.0, 0...
+ * /mapping/extrinsic_T: [nan, 0.0, 0.0]
+ * /mapping/extrinsic_est_en: False
+ * /mapping/gyr_cov: 0.1
+ * /max_iteration: 3
+ * /path_save_en: True
+ * /pcd_save/interval: -1
+ * /pcd_save/pcd_save_en: False
+ * /preprocess/blind: 0.2
+ * /preprocess/lidar_type: 4
+ * /preprocess/scan_line: 16
+ * /preprocess/time_scale: 0.001
+ * /publish/dense_publish_en: False
+ * /publish/path_publish_en: False
+ * /publish/scan_bodyframe_pub_en: True
+ * /publish/scan_effect_pub_en: True
+ * /publish/scan_publish_en: True
+ * /publish/tf_imu_frame: lio_body_raw
+ * /publish/tf_world_frame: camera_init
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /runtime_pos_log_enable: False
+ * /self_mask_box: [0.0, 0.0, -0.38,...
+ * /self_mask_box_on: 1
+ * /self_mask_drop_invalid: True
+ * /self_mask_margin: 0.05
+ * /use_sim_time: True
+
+NODES
+  /
+    faster_lio_online (faster_lio/run_mapping_online)
+    map_to_lio_world (tf2_ros/static_transform_publisher)
+    map_to_odom_compat (tf2_ros/static_transform_publisher)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11331[0m
+]2;/tmp/extguard/neg_nan.launch http://127.0.0.1:11331
+[1mprocess[map_to_lio_world-1]: started with pid [343892][0m
+[1mprocess[map_to_odom_compat-2]: started with pid [343893][0m
+[1mprocess[faster_lio_online-3]: started with pid [343898][0m
+[map_to_odom_compat-2] killing on exit
+[map_to_lio_world-1] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

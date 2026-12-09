@@ -1,0 +1,14 @@
+== ctl=neg_nan  Wed Dec  9 16:56:49 UTC 2026 ==
+-- [extrinsic] lines --
+[0;31mE1209 16:56:40.705667 343898 laser_mapping.cc:130] [extrinsic] invalid mapping/extrinsic_T/R: get_T=1 get_R=1 T_size=3 R_size=9（要求 T=3、R=9 且全为有限值；字符串/缺项/长度不符/非有限值一律拒绝）
+[m[0;31mE1209 16:56:40.707346 343898 laser_mapping.cc:138] [extrinsic] 拒绝启动：未显式允许回退（mapping/allow_fallback_extrinsic 默认 false）
+-- node procs --
+(none)
+-- rosnode list --
+/map_to_lio_world
+/map_to_odom_compat
+/rosout
+-- died/exit lines --
+(none)
+-- mapping lines --
+0
