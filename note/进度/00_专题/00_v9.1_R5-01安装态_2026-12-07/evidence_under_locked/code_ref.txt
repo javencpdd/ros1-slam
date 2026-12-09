@@ -1,0 +1,12 @@
+# T-20261210-01 证据引用（note 纪律：不放入代码副本，只记 commit+路径+blob/指纹）
+commit=47c9bb31
+# 复算脚本（scripts/verify，按 P-302 不入 note）
+script=scripts/verify/lio_under_locked_recompute.py blob=fc386ce1ff098abc8cd27e43e0ff23241c8b1cc8
+# 输入证据（前卡 T-20261209-14，干净基线 6 跑）
+input_evidence_commit=41605602
+input_root=note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_baseline_clean
+# 代际（仓外 workspaces，不入仓）
+generation=05314210a484ff6f3117aa43fa6bd8b4e882f241b855afc0b87bbe9578d0c0f6
+identity_sha256=f6c4941c4ad81cf586cf5b9b86058f8e3e962797fe4eedda82759699b1217edd
+# yaw 口径复用（T-54，未改）
+t54=scripts/verify/lio_t54_update_analysis.py blob=c17bf7fcee40616bf8cd56346b1a3ce227aacae8
