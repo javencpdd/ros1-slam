@@ -2,6 +2,7 @@
 
 - 任务：`T-20261208-13`；安装代际 `ee805c11…`（identity `fb36267d…`）。
 - 依据：`R5-01_RESULT_MATRIX.md`、各 L1 报告与 `evidence_*` 原始日志。
+- **2026-12-10 同步**：并入外参修复链与 under 口径裁定，见 §2b/§4b；§1/§2/§4 原文不回改，以 §2b 为准读；**出口判定仍为「未达」**。
 - **判定：R5-01 未达正式出口。** 下列证据成立，但阻塞项未闭合；不接续 R5-02。
 
 ## 1. 成功项（有证据）
@@ -74,3 +75,70 @@
 
 - 仿真结果不构成真机许可；ARM 实载 NOT_RUN。
 - 未 push；后续只在本评估解除对应阻塞后重评正式出口。
+
+## 2b. 2026-12-10 状态刷新（§1/§2/§4 原文不回改，以本节为准读）
+
+**出口判定不变：R5-01 未达正式出口。** 本节只把 2026-12-08 之后的外参修复链、口径裁定与复跑读数并入评估。
+
+### 2b.1 外参根因与修复（T-20261209-12/13/14）
+
+- 根因：仿真 mapping launch 的 `<param value="[…]">` 被 roslaunch 存成字符串；节点
+  `nh.param<std::vector<double>>` 回退空 vector，`MatFromArray` 越界读 ⇒ 外参为堆残留未定义值
+  （回放诊断：整包点云塌成 1 点；敏感度：零外参 under 1.26° vs 工厂外参 2.45°；提交 25ea2fdb/8092ad4e，
+  证据 `evidence_offline_bag/`）。
+- 修复：`m1/m2_mapping.launch` 改 `<rosparam>` YAML 列表（提交 9d592c57；代际
+  `05314210…`，identity `f6c4941c…`；证据 `evidence_extrinsic_fix/`，L1 PASS）。
+- 干净代际 3+3（提交 41605602，`evidence_baseline_clean/`）：结构 6/6 稳（0 Too few/No Effective、
+  fly 0.0001、`lio_gt_delta` 0.049–0.120 m）；under 1.493–2.424°（极差 0.931°）。
+
+### 2b.2 航向欠转口径裁定（T-20261210-01，矩阵 §26）
+
+- 相位锁定版 `under_locked` 6 跑 1.611–2.434°、极差 **0.824°**（预锁定门 FAIL）；波动在 LIO 首秒转向响应
+  （Δlio 极差 0.740° vs Δgt 0.128°）。
+- 裁定：**under（legacy/locked）不得作机制判据**；§10–§25 的 under 判定降为历史读数（提交 47c9bb31；
+  证据 `evidence_under_locked/`）。
+
+### 2b.3 节点侧外参校验（T-20261210-02，note/04 第十例外）
+
+- 外参类型/长度(T=3、R=9)/有限值任一不符 ⇒ `LOG(ERROR)`+rc=1 退出；`mapping/allow_fallback_extrinsic`
+  默认 false，仅显式 true 回退 R=I、T=0（WARNING）；启动打印实值；YAML 路径同校验（提交 00052334；
+  诊断代际 `8139fc47…`、identity `39cb9f21…`；正反控 5/5，证据 `evidence_extrinsic_guard/`）。
+
+### 2b.4 最终代际 Stage A 回归（T-20261210-03，矩阵 §27）
+
+- 代际 `8139fc47…` 上 3 次独立启动：结构门 3/3 全过（fly 0.0001×3、`lio_gt_delta` 0.045/0.097/0.116 m、
+  RTF 0.433–0.449、0 Too few/0 No Effective、pcd sha 起停一致、退净零新增）；对照 3+3 无显著退化
+  （effect 均值 417.8、res 0.0197）⇒ **LIO 转向发散前置解除**（提交 e3fbe2a6；证据 `evidence_final_baseline_guard/`）。
+
+### 2b.5 SCAN 障碍（T-20261208-07 解阻复跑，提交 55cffc40）
+
+- 最终代际安装态 P4 障碍重规划：判定行 **PASS**（原判据：occ 134≥20、避让 0.76≥0.40、breach 0.00、
+  到达 0.129≤0.35、restored=True；世界件/样张 sha 起停一致；退净零残留）。
+- 三层读数：raw=50>0、occ=134≥20、cloud=0（诊断层：`/cloud_registered` 为降采样云、`camera_init` 系、
+  `SEE_RADIUS=0.55`；源码注「分层诊断（不改判定）」）。按 QUEUE「逐字 raw>0→cloud>0→occ≥20」口径
+  cloud 层未过，计入与否由主理人裁定（证据 `evidence_scan_obs/run9_clean/`，L1 PASS）。
+- 旧失败轮 run3–run8 原件保留。
+
+### 2b.6 P4 HDL 三工况（T-20261208-12 复跑，提交 0da0bacb/89ae2637）
+
+- 渲染入口修复生效（`p4_nav_hdl.sh` 改 `src/nav_platform/assembly/cli.py`，render ok:true×3）。
+- 三工况仍 **INVALID**：place `est_gt_offset` 32.404/9.999/9.999 m（限 0.15）⇒ 定位未收敛拒绝；
+  装配就绪 FAIL（`tooling/far_overlay/env.sh` 混入 `ws/.profiles` 旧视图，4 节点 cannot launch）。
+- **§2「P4 HDL 四工况」阻塞未变**：退出条件仍为「HDL 稳定且 gate 可注入后跑四工况」；locloss 缺
+  `hdl_gate` 单独登记、不混算（证据 `evidence_p4_install/rerun2_2026-12-10/`，L1 两轮 round2 PASS）。
+
+### 2b.7 §2 阻塞行读法更新
+
+| §2 行 | 2026-12-10 读法 |
+| --- | --- |
+| LIO / Stage A | 外参根因已修复；干净代际 3+3 与最终代际 3/3 结构稳定；under 不再作机制判据（§26）。该阻塞项的退出条件（A④<1% 且轨迹与 GT 一致可重复）在外参修复后的跑次上成立；**整体出口仍「未达」**（其余项与出口口径另计） |
+| SCAN 正常 | 未在本批复跑；旧 FAIL 读数按矩阵 §0（外参未定义）限定使用 |
+| P4 HDL 四工况 | 阻塞未变（HDL 估计器发散 + `hdl_gate` 缺失）；渲染入口与安装态装配缺陷已定位（后者 out of scope） |
+| SCAN 障碍 | 判定行 PASS（原判据）；cloud 诊断层 0 的退出条件口径待主理人裁定 |
+| 其余行（SCAN 取消/独立多层/FAR/Safety/OPN-03） | 未变 |
+
+### 2b.8 边界
+
+- 出口判定仍「未达正式出口」；本节不将任何阻塞项写成「已解决」。
+- 仿真结果不构成真机许可；ARM 实载 NOT_RUN。
+- 历史失败记录（run1–run8、nav1/nav2、align_probe、旧代际读数）全部保留、不回改。
