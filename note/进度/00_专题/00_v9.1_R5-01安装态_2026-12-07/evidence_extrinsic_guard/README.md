@@ -50,6 +50,11 @@
   neg_string＝把 `<rosparam>` 块换回旧 `<param value="[…]">`；neg_len＝`mapping/extrinsic_T: [0.0, 0.0]`；
   neg_nan＝`mapping/extrinsic_T: [.nan, 0.0, 0.0]`；fallback＝neg_string 加
   `<param name="mapping/allow_fallback_extrinsic" value="true"/>`。
+- L1 附注（N1/N2/N3）：N1 负控 `<ctl>.summary.txt` 的「died」栏在原生成时空（采数竞态），
+  已按原始 `.log` 补扫追加「died/exit」行；N2 pos/fallback 的原始 `.log` 无代际路径行，
+  代际归属由 `*.summary.txt` 的进程路径（含 `8139fc47…`）与 `controls/*.log` 的 neg 死亡行承担；
+  N3 旁带行为：`InitROS` 改为检查 `LoadParams` 返回值后，**未知 lidar_type 也从「继续跑」变为「拒启」**
+  （`LoadParams` 本就返回 false，此前被忽略；属 fail-closed，未改任何合法路径）。
 
 ## 4. 边界
 
