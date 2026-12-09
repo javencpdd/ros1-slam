@@ -38,6 +38,8 @@
 > 工厂外参（T=[-0.011,-0.02329,0.04412]，差 4.4 cm）2.45°（`evidence_offline_bag/`）。
 > 修复：2026-12-09 `m1/m2_mapping.launch` 改用 `<rosparam>` YAML 列表（语义不变 R=I、T=0），
 > 新代际 `05314210…`；安装态基线重跑与读见 `evidence_extrinsic_fix/`。
+> 另：§10–§25 里以 under 作主判据的条目，其口径于 2026-12-10 由 T-20261210-01 改造并裁定——
+> **under（legacy/locked）不得作机制判据**（见 §26），相关判定降为历史读数。
 > 本节只加限定，不改历史读数与判定。
 
 ## 1. 12 计划安装态矩阵（`evidence_matrix_final2/`）
@@ -185,7 +187,7 @@
 - 本表不改变 §1 的 57/2/2=61；Stage A 正式关闭条件不变：**A④<1% + LIO/GT 回环一致且连续三轮可重复 + M2 四工况复验通过**。
 - **R5-01 仍未达正式出口**；Stage A 下一项＝臂 B（待批），DUT 外参/估计开关属步③另授权。
 
-## 10. 2026-12-08 T-50：仿真 B 组（载体加减速限幅 1.0/1.0）三跑对照　【外参未定义：见 §0】
+## 10. 2026-12-08 T-50：仿真 B 组（载体加减速限幅 1.0/1.0）三跑对照　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -200,7 +202,7 @@
 - 下一观测（另授权）：纯直线段漂移判定；B+逐点 time 消费（deskew 开）；外参/估计开关（算法线）。
 - 证据：`evidence_lio_armB/README.md`、`runB{1,2,3}/`、`ab_compare.json`、`generation_identity.txt`；L1 见该目录报告。
 
-## 11. 2026-12-08 T-51：固定对齐复算与纯直行三跑（不改判据）　【外参未定义：见 §0】
+## 11. 2026-12-08 T-51：固定对齐复算与纯直行三跑（不改判据）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -216,7 +218,7 @@
 - 边界：纯仿真；GT 仅评估；未改生产参数/外参/判据；点云原始帧未入探针；`run8_diag/scan.log` 未动。
 - 证据：`evidence_lio_straight/README.md`、`runS{1,2,3}/`、`*_est_gt_align.json`、`generation_identity.txt`、`temp/`；L1 见该目录报告。
 
-## 12. 2026-12-08 T-52：转动后最早持续漂移环节与点云补录（不改判据）　【外参未定义：见 §0】
+## 12. 2026-12-08 T-52：转动后最早持续漂移环节与点云补录（不改判据）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -231,7 +233,7 @@
 - 证据：`evidence_lio_turnwindow/README.md`、`B{1,2,3}/`、`runT52_A/`（含 `cloud/`、`roslogs/`〔mapping/gazebo 数据日志+sha+code_ref，非忽略路径〕、`audit/`）、`ctrl_deskewoff_run1_default/`、`ctrl_deskewoff_run2_slow/`、`input_vs_update_6runs.json`；L1 见该目录报告。
 - 边界：纯仿真；GT 仅评估；生产参数/外参/判据未改；S3 直行 0.180 m 偏差继续挂账；`run8_diag/scan.log` 未动。
 
-## 13. 2026-12-08 T-53：2.4 m 转向位置对照三跑（诊断，不改判据）　【外参未定义：见 §0】
+## 13. 2026-12-08 T-53：2.4 m 转向位置对照三跑（诊断，不改判据）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -247,7 +249,7 @@
 - 证据：`evidence_lio_turnwindow/shift24/README.md`、`run24_{1,2,3}/`（含 cloud/audit/roslogs）、`compare.json`；工装 `scripts/verify/lio_t53_shift_diag.sh`、`lio_t53_shift_compare.py`；L1 见该目录报告。
 - 边界：纯仿真；GT 仅评估；生产/外参/判据未改；S3 0.180 m 挂账；M2 未启动；`run8_diag/scan.log` 未动。
 
-## 14. 2026-12-08 T-54：更新前/后观测（第四例外，默认关闭）与 4.85 m 复现　【外参未定义：见 §0】
+## 14. 2026-12-08 T-54：更新前/后观测（第四例外，默认关闭）与 4.85 m 复现　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -262,7 +264,7 @@
 - 边界：纯仿真；GT 仅评估；观测默认关、生产行为不变；A④ 不作稳定门；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
 - **已知缺陷（不阻断本卡）**：probe JSONL 的 `pre_yaw_deg/post_yaw_deg/d_yaw_deg` 为 `SO3ToEuler`（已含 ×57.3）再乘 180/π，实际 ×57.3 且未作 Ry(15°) 对齐；权威 `d_yaw` 取 `analysis/` 四元数复算。代码修正/重登记/重建并入下一卡。
 
-## 15. 2026-12-08 T-55：快照时间基线 A/B（time 清零 relay，诊断）　【外参未定义：见 §0】
+## 15. 2026-12-08 T-55：快照时间基线 A/B（time 清零 relay，诊断）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -276,7 +278,7 @@
 - 证据：`evidence_lio_turnwindow/t55_snap/README.md`、`run1/`（update_probe、cloud、relay、analysis、roslogs）；工装 `scripts/verify/cloud_time_zero_relay.py`、`lio_t55_snapshot_diag.sh`、`lio_t52_cloud_probe.py --topic`；L1 见该目录报告。
 - 边界：纯诊断；单跑 A/B；relay 增一跳、header 不变；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
 
-## 16. 2026-12-08 T-56：对应面垂直偏航 GN 分量（第五例外，默认关闭）　【外参未定义：见 §0】
+## 16. 2026-12-08 T-56：对应面垂直偏航 GN 分量（第五例外，默认关闭）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -289,7 +291,7 @@
 - 证据：`evidence_lio_turnwindow/t56_4p85/README.md`、`run1/`（update_probe/analysis/cloud/roslogs）、`evidence_update_probe/t56_generation/`、`build_t56.*`；工装沿用 `lio_t54_update_analysis.py`（已扩 GN 字段）；L1 见该目录报告。
 - 边界：纯仿真、单跑；GN 为无鲁棒权重/先验的近似（解释 58–73% 修正量，用于机制判定）；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
 
-## 17. 2026-12-09 T-57：`esti_plane_threshold` 0.10 vs 0.05 单参数 A/B（诊断）　【外参未定义：见 §0】
+## 17. 2026-12-09 T-57：`esti_plane_threshold` 0.10 vs 0.05 单参数 A/B（诊断）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -304,7 +306,7 @@
 - 证据：`evidence_lio_turnwindow/t57_ab/`（`README.md`、`ab_summary.json`、A1–B3 各跑 update_probe/analysis/cloud/params/roslogs）；工装 `scripts/verify/lio_t57_plane_diag.sh`、`lio_t57_ab_summary.py`；L1 见该目录报告。
 - 边界：纯仿真、诊断；A 组自身波动较大但 B 的变差在方向与幅度上均超出；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
 
-## 18. 2026-12-09 T-58：平面筛选与 `valid_corr` 淘汰分解（第六例外，默认关闭）　【外参未定义：见 §0】
+## 18. 2026-12-09 T-58：平面筛选与 `valid_corr` 淘汰分解（第六例外，默认关闭）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -320,7 +322,7 @@
 - 证据：`evidence_gate_probe/README.md`、`run1/`（probe/analysis/gate/cloud/roslogs）、`evidence_gate_probe/{build_t58_full.log,build_t58.rc,identity.json,install.ready.json,generation_identity.txt}`；工装 `scripts/verify/lio_t58_gate_run.sh`、`lio_t58_gate_analysis.py`；L1 见该目录报告。
 - 边界：纯仿真、单跑；观测默认关、生产 0.10/launch/yaml 不变；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
 
-## 19. 2026-12-09 T-59：修复 A（valid_corr 拒绝清选择位）默认关闭 A/B　【外参未定义：见 §0】
+## 19. 2026-12-09 T-59：修复 A（valid_corr 拒绝清选择位）默认关闭 A/B　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -335,7 +337,7 @@
 - 证据：`evidence_fix_a/README.md`、`{A1,B1,A2,B2,A3,B3}/`、`ab_summary.json`、`attempt1_bool_typing/`、`evidence_fix_a/{build_t59.log,build_t59.rc,identity.json,install.ready.json,generation_identity.txt}`；工装 `scripts/verify/lio_t59_fix_{diag,run,ab}.sh`、`lio_t59_fix_summary.py`；L1 见该目录报告。
 - 边界：纯仿真；开关仅 /tmp、生产默认 false；S3 挂账；M2 未启动；`run8_diag/scan.log` 未动。
 
-## 20. 2026-12-09 T-60：反向转（-0.6 rad/s）三跑诊断　【外参未定义：见 §0】
+## 20. 2026-12-09 T-60：反向转（-0.6 rad/s）三跑诊断　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -349,7 +351,7 @@
 - 证据：`evidence_reverse_turn/README.md`、`{R1,R2,R3}/`（probe/analysis/roslogs/console）、`driver.out/rc`；工装 `scripts/verify/lio_t60_reverse_{diag,run,ab}.sh`；L1 见该目录报告。
 - 边界：纯仿真、三跑；GT 仅评估；未改 launch/world/判据/阈值/生产配置/代际；`run8_diag/scan.log` 未动。
 
-## 21. 2026-12-09 T-61：转向速率标定 0.6 vs 0.3 rad/s（左转三跑）　【外参未定义：见 §0】
+## 21. 2026-12-09 T-61：转向速率标定 0.6 vs 0.3 rad/s（左转三跑）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -362,7 +364,7 @@
 - 证据：`evidence_rate/README.md`、`{S1,S2,S3}/`（probe/analysis/audit/roslogs/console）、`driver.out/rc`；工装 `scripts/verify/lio_t61_rate_{run,ab}.sh`；L1 见该目录报告。
 - 边界：纯仿真、三跑；GT 仅评估；未改 launch/world/判据/阈值/生产配置/代际；`run8_diag/scan.log` 未动。
 
-## 22. 2026-12-09 T-62：帧内去畸变开关单变量 A/B（中继 time 变换）　【外参未定义：见 §0】
+## 22. 2026-12-09 T-62：帧内去畸变开关单变量 A/B（中继 time 变换）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -376,7 +378,7 @@
 - 证据：`evidence_deskew/README.md`、`{A1,B1,A2,B2,A3,B3}/`（probe/analysis/audit/relay/roslogs/console）、`pilot_K1/`、`driver.out/rc`；工装 `scripts/verify/lio_deskew_relay.py`、`lio_t62_deskew_{diag,run,ab}.sh`；L1 见该目录报告。
 - 边界：纯仿真、每臂三跑；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。
 
-## 23. 2026-12-09 T-63：在线外参估计开关 A/B（extrinsic_est_en）　【外参未定义：见 §0】
+## 23. 2026-12-09 T-63：在线外参估计开关 A/B（extrinsic_est_en）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -391,7 +393,7 @@
 - 证据：`evidence_extrinsic/README.md`、`{A1,B1,A2,B2,A3,B3}/`、`pilot_A1/`、`attempt1_both_false/`、`driver.out/rc`；工装 `scripts/verify/lio_t63_ext_{diag,run,ab}.sh`；L1 见该目录报告。
 - 边界：纯仿真、3+3；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。
 
-## 24. 2026-12-09 T-64：有效对应几何桶（第八例外，默认关闭）　【外参未定义：见 §0】
+## 24. 2026-12-09 T-64：有效对应几何桶（第八例外，默认关闭）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -407,7 +409,7 @@
 - 证据：`evidence_geom/README.md`、`run{1,2,3}/`（probe/analysis/geom/console）、`build_t64.*`、`generation_identity.txt`；工装 `scripts/verify/lio_t64_geom_analysis.py`、`lio_t64_geom_{run,ab}.sh`；L1 见该目录报告。
 - 边界：纯仿真、三轮低偏置；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。
 
-## 25. 2026-12-09 T-65：高残差 Huber 加权（第九例外，默认关闭）　【外参未定义：见 §0】
+## 25. 2026-12-09 T-65：高残差 Huber 加权（第九例外，默认关闭）　【外参未定义：见 §0；under 见 §26】
 
 | 项 | 读数 | 结论/绑定 |
 | --- | --- | --- |
@@ -422,3 +424,15 @@
 - 过程：首轮 SIM_PKG 旧路径失败、次轮 TaskStop 残留 wrapper 双实例互踩，均无有效数据；修正路径/env 后单实例重跑，处置见 `T-20261209-11.md` 笔记。
 - 证据：`evidence_robust/README.md`、`{A1,B1,A2,B2,A3,B3}/`（probe/analysis/cloud/roslogs/robust_param）、`summary.json`、`build_t65.*`、`generation_identity.txt`；工装 `scripts/verify/lio_t65_robust_{diag,run,ab}.sh`、`lio_t65_robust_summary.py`；L1 见该目录报告。
 - 边界：纯仿真、3+3；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。
+
+## 26. 2026-12-10 T-20261210-01：航向欠转口径 under_locked（判据载体）
+
+| 项 | 内容 |
+| --- | --- |
+| 定义 | `t0`＝cmd 首条 `wz≠0`（墙钟按 imu `(wall,stamp)` 插值到仿真时）；固定窗 `[t0,t0+1.0] s`；端点插值；`under_locked=−sign(wz_cmd)·[(Δyaw_lio)−(Δyaw_gt)]`；yaw 约定同 T-54（LIO=Ry15° 对齐、GT=原始 qyaw）；aux 0.5/2.0 s 仅报告 |
+| 复算 | 干净代际 `05314210…` 6 跑原始 capture **离线**复算（`evidence_under_locked/`；脚本 `scripts/verify/lio_under_locked_recompute.py`，commit/blob 见其 `code_ref.txt`；`capture/meta.json` 缺失，墙钟→仿真时改用 imu 对，规则留档） |
+| 读数 | under_locked **1.611–2.434°、极差 0.824°**（均值 1.974）；legacy 1.493–2.424°（极差 0.931°）；同窗 GT 转角 23.068–23.196°（极差 0.128°）、LIO 转角 20.761–21.501°（极差 0.740°）；aux 0.5 s 极差 1.120°、aux 2.0 s 极差 1.104° |
+| 预锁定门 | 6 跑极差≤0.6° 且 ∈[0.4,2.0]°（复算前写入卡面）⇒ **FAIL**（极差 0.824°；r2_1 2.137°、r2_3 2.434° 超上限） |
+| 判读 | 相位锁定只把极差从 0.931° 降到 0.824°（−11%）；波动在 LIO 自身首秒转向响应（0.740°），窗口采样（9/10 帧）不是主因；历史机制效应约 0.4–0.5°，小于指标自身噪声 |
+| 裁定 | **under（legacy/locked）不得作机制判据**（卡面预授权，未放宽门槛）；机制卡 T-64/T-62/T-65 复评须另立指标/设计，由主理人另裁。§10–§25 的 under 判定降为历史读数，数值不回改 |
+| 回写 | `note/05_复验作业单.md` F 段 2026-12-10 条目（P8，不改门值/正式分母/既有失败记录）；本节与 §0 补句 |
