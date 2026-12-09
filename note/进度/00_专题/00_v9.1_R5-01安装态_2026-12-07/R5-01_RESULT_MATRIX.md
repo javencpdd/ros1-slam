@@ -26,7 +26,8 @@
 
 ## 0. 证据限定：仿真外参实载未定义（2026-12-09 追加，T-20261209-13）
 
-> **对 §6、§7、§9–§25 的全部 sim LIO 读数生效（对应节标题已标【外参未定义】）。**
+> **对 §3、§4 中涉 /Odometry/里程计发散的条目，以及 §6、§7、§9–§25 的全部 sim LIO 读数生效
+> （对应节标题已标【外参未定义】；§3/§4 的 SCAN 本体结论不在此列）。**
 > 修复前的 `m1/m2_mapping.launch` 用 `<param value="[…]">` 设零外参；roslaunch `auto` 类型
 > 把该值存成**字符串**，faster_lio `nh.param<std::vector<double>>` 读不到而回退空 vector，
 > `MatFromArray` 越界读 ⇒ 每次运行的 `offset_R_L_I/offset_T_L_I` 是进程堆残留的**未定义值**
@@ -75,7 +76,7 @@
   `map_service`、`navigation_localization`、`support_map`、`local_native` 全落 install。
 - lite3：I-5 代际 `2f3932ad…` 按 x86_64 构建目标登记；**ARM 实载 NOT_RUN**。
 
-## 3. 运行级（M2 安装产物）
+## 3. 运行级（M2 安装产物）　【外参未定义适用项：见 §0】
 
 | 工况 | 结果 | 关键读数 | 证据 |
 | --- | --- | --- | --- |
@@ -96,7 +97,7 @@
   同窗 `/Odometry` 已漂到 `-784/-1039/-1685 m`（run5 在 `2d8b2700…` 更早到 `-19956/-2812 m`）。
   **P4 输入不可证，阻塞上移到 LIO 转向输入契约（B0）**；未写 PASS/FAIL，证据 `evidence_scan_obs/run{3..8}_diag/`。
 
-## 4. SCAN 安装态（`evidence_scan/`，代际 10644a56）
+## 4. SCAN 安装态（`evidence_scan/`，代际 10644a56）　【外参未定义适用项：见 §0】
 
 - 资源修复：`advanced_param.xml` 逐字节副本随 `lite3_scan` 安装；安装态展开
   **8/8 PASS**。

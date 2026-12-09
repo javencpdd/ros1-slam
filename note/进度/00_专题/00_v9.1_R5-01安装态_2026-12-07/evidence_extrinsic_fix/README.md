@@ -7,8 +7,9 @@
 
 零外参改为 `<rosparam>` 列表后，同一转向工装、同一判据读数：**LIO 后段发散消失**
 （回环误差 111.486 m → 0.065 m）、**飞点率 14.63% → 0.01%**、**首秒欠转 1.491° → 0.893°（−40%）**、
-残差 0.0467 → 0.0167（−64%）。历史 sim LIO 的"发散/高飞点/大欠转"**主要由未定义外参造成**，
-不是算法本身。
+残差 0.0467 → 0.0167（−64%）。本跑证据支持**未定义外参是历史"发散/高飞点/大欠转"的主因之一**；
+但这是**单跑**，且新旧代际的 faster_lio 源码版本不同（§2 第二变量），未做 2×2 隔离（L1 N1/N2）。
+独立 L1 已 PASS，见 `L1_独立复核报告.md`。
 
 ## 1. 修复内容（语义不变，只改参数编码）
 
@@ -40,7 +41,11 @@ faster_lio `nh.param<std::vector<double>>` 读不到 → 回退空 vector → `M
 ## 2. 代际重建
 
 - 构建键 `05314210a484ff6f3117aa43fa6bd8b4e882f241b855afc0b87bbe9578d0c0f6`
-  （源码指纹 `7aeddcb5…`；上一代 `b4dec08e…` 的为 `e04775e2…`，差异＝两份 mapping launch）。
+  （源码指纹 `7aeddcb5…`；上一代 `b4dec08e…` 的为 `e04775e2…`）。**指纹差异不止两份 launch**：
+  还含 faster_lio 源码——run1 代际对应 `d62fc541` 树（日志行号 311/374），新代际含
+  `fac42b23`/`ff662d11`/`ec665780`（行号 314/380）。三者默认关/观测增量，静态核对行为路径应为中性
+  （T-05 开关默认 false；T-10 只在 probe 区块计数；T-65 默认 `sw=1.0` 为 IEEE 精确恒等），
+  但"源码/二进制不同"是客观第二变量（L1 N1/N2）。
 - 构建环境：`ros1-slam:noetic-sim-builder`（root、Noetic、Python 3.8.10），
   `docker/build.sh --workspaces-root … --abi x86_64 --environment-sha256 3ea6015f…`（含 `--install`）。
 - 指纹与安装物：见 `build_check.txt`（identity `f6c4941c…` 与 `install.ready.identity_sha256` 相等；
@@ -52,8 +57,12 @@ faster_lio `nh.param<std::vector<double>>` 读不到 → 回退空 vector → `M
   `m2_smoke.sh stageA`），`GEN=05314210…`、`NAV_INSTALL_PREFIX=<新代际>/install`；仓外工作根
   `/tmp/extroot`（本目录归档读数与原始 bag）。
 - 外参实读回执（跑内，`extrinsic_readback.txt`）：`R_type=list, R_size=9, T_type=list, T_size=3`，
-  R=I、T=0。
-- 跑次：2026-12-09 12:23:20–12:25:33 UTC，rc=1（仅 A③ FAIL，见下）；`roslogs/` 为冒烟原始日志。
+  R=I、T=0（文件为手工 `rosparam get` 采样、无参数名/时刻头；mtime 12:23:42Z、与暂存件逐字节一致，
+  归属见 L1 N5）。
+- 跑次：2026-12-09 12:23:20–12:25:33 UTC，rc=1（仅 A③ FAIL，见下）；`roslogs/` 为冒烟原始日志，
+  `roslogs/smoke_marks.txt` 为 stdout 判定行摘录（pass=10/fail=1，L1 N4 已补档）。
+- **第二变量（L1 N2）**：run1/run2 除零外参外，faster_lio 源码版本亦不同（§2）；本轮为单跑，
+  "唯一变量＝外参"仅指数值配置，源版本增量未隔离。
 
 | 读数 | run1（`b4dec08e…`，外参未定义） | run2（`05314210…`，外参钉死） | 变化 |
 | --- | --- | --- | --- |
@@ -71,13 +80,25 @@ faster_lio `nh.param<std::vector<double>>` 读不到 → 回退空 vector → `M
 | mapping 行 / Too few / No Effective | 431 / 0 / 0 | 430 / 0 / 0 | — |
 
 判读：
-1. **A③ 在两个跑次都等于 `gt_drift`**（0.672/0.730）——该口径量的是回程未精确归零的场景属性，
-   不是 LIO 误差；LIO 真实回环误差看 `SMOKE_LIO lio_gt_delta`（run2 0.065 m）。是否调整 A③ 口径属
-   判据改动，本卡不做。
+1. **A③ 在两个跑次都等于 `gt_drift`**（0.672/0.730）——`drift`/`gt_drift` 同取真值源
+   `/sim/odom_gt` 与 `/gazebo/model_states`（`m2_smoke.sh:211,280-281`），两值相等是口径使然、非巧合；
+   该口径量的是回程未精确归零的场景属性，不是 LIO 误差；LIO 真实回环误差看
+   `SMOKE_LIO lio_gt_delta`（run2 0.065 m）。是否调整 A③ 口径属判据改动，本卡不做（L1 N3）。
 2. 残余欠转（0.893°，约为转向指令的 3.6%）在干净外参下仍然存在，但比历史读数小一个档；
    T-62 的"deskew 仅 −13.6%"等结论需在新基线上复评（本卡不做）。
-3. 结论级影响：**历史 sim LIO 卡（T-50～T-65）的"发散、高飞点、大欠转"主要是外参未定义造成的伪象**，
-   其相对比较可能仍有效（同一 launch 配置内堆布局相同），但绝对量与跨卡比较不可用（见矩阵 §0）。
+3. 结论方向：修复后此跑无发散/低飞点，配合 T-20261209-12 的同二进制敏感度（零外参 1.26° vs
+   工厂外参 2.45°），支持外参为主因之一；**不能**单独归因（单跑＋源版本增量，L1 N2）。
+   T-50～T-65 的历史绝对读数仍按矩阵 §0 限定使用。
+
+## 3.1 L1 复核与附注
+
+- 独立 L1 报告：`L1_独立复核报告.md`（qoder-L1 独立子会话，只读、从原始件复算；**PASS**，无 blocking）。
+- L1 N8（无法从归档件独立复算的读数）：`fly_ratio`（需点云载荷）、`gt_drift` 的 model_states 侧、
+  `marks pass/fail`（已补 `roslogs/smoke_marks.txt`）、`lio_loop` 精确值（smoke 的 lio_hist 起止点在 cmd
+  边界之外，只复算到 0.720）、`package_sources_sha256`（未重放 build plan）。上述均以 run 内落盘原件
+  与暂存件逐字节一致为佐证。
+- L1 N9：`analysis/update_analysis.json` 的 `run` 字段写 `/tmp/extrinsic_fix/run2_analysis`（指向 run2
+  capture/probe 的软链目录），与 `meta.json` 的 `/tmp/extroot/...` 属暂存路径命名差异，不影响读数。
 
 ## 4. 对历史结论的影响
 
