@@ -1,0 +1,1401 @@
+I1209 05:22:23.994896 278175 laser_mapping.cc:104] [state-dump] enabled -> /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_geom/run3/faster_lio_state.jsonl
+I1209 05:22:23.997803 278175 laser_mapping.cc:118] [update-probe] enabled -> /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_geom/run3/update_probe.jsonl
+I1209 05:22:23.999303 278175 laser_mapping.cc:128] lidar_type 4
+I1209 05:22:23.999328 278175 laser_mapping.cc:140] Using C16 Lidar
+I1209 05:22:24.391971 278175 pointcloud_preprocess.cc:330] [C13-乙] 盒生效回执：box_on=1 心=(0,0,-0.38) 半宽(含外扩)=(0.26,0.205,0.16) 剔无效=1 兜底球 blind 由调用方传入 ⇒ **只覆盖 C16Handler**（H2）
+[0;33mW1209 05:22:24.392897 278175 laser_mapping.cc:312] No point, skip this scan!
+[mI1209 05:22:24.588798 278175 imu_processing.hpp:313] IMU Initial Done
+[0;33mW1209 05:22:24.589035 278175 laser_mapping.cc:312] No point, skip this scan!
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+v_imu.size(): 15
+IMUpose_.size(): 15
+I1209 05:22:25.044530 278175 laser_mapping.cc:378] [ mapping ]: In num: 2734 downsamp 401 Map grid num: 692 effect num : 75
+I1209 05:22:25.044598 278175 laser_mapping.cc:873] [state-dump] first frame cov=23x23
+v_imu.size(): 27
+IMUpose_.size(): 27
+I1209 05:22:25.373203 278175 laser_mapping.cc:378] [ mapping ]: In num: 2747 downsamp 373 Map grid num: 764 effect num : 321
+v_imu.size(): 16
+IMUpose_.size(): 16
+I1209 05:22:25.590957 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 402 Map grid num: 820 effect num : 362
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:25.723719 278175 laser_mapping.cc:378] [ mapping ]: In num: 2726 downsamp 403 Map grid num: 908 effect num : 354
+v_imu.size(): 25
+IMUpose_.size(): 25
+I1209 05:22:26.038235 278175 laser_mapping.cc:378] [ mapping ]: In num: 2736 downsamp 403 Map grid num: 950 effect num : 353
+v_imu.size(): 15
+IMUpose_.size(): 15
+I1209 05:22:26.232185 278175 laser_mapping.cc:378] [ mapping ]: In num: 2750 downsamp 375 Map grid num: 973 effect num : 347
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:26.503039 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 402 Map grid num: 1004 effect num : 368
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:26.671765 278175 laser_mapping.cc:378] [ mapping ]: In num: 2720 downsamp 383 Map grid num: 1038 effect num : 351
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:26.873423 278175 laser_mapping.cc:378] [ mapping ]: In num: 2732 downsamp 402 Map grid num: 1072 effect num : 359
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:27.110620 278175 laser_mapping.cc:378] [ mapping ]: In num: 2750 downsamp 371 Map grid num: 1085 effect num : 355
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:27.299211 278175 laser_mapping.cc:378] [ mapping ]: In num: 2742 downsamp 386 Map grid num: 1095 effect num : 364
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:27.525233 278175 laser_mapping.cc:378] [ mapping ]: In num: 2728 downsamp 383 Map grid num: 1119 effect num : 353
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:27.736513 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 396 Map grid num: 1135 effect num : 368
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:27.970069 278175 laser_mapping.cc:378] [ mapping ]: In num: 2749 downsamp 378 Map grid num: 1148 effect num : 365
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:28.183475 278175 laser_mapping.cc:378] [ mapping ]: In num: 2744 downsamp 393 Map grid num: 1166 effect num : 369
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:28.424032 278175 laser_mapping.cc:378] [ mapping ]: In num: 2730 downsamp 393 Map grid num: 1193 effect num : 361
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:28.621181 278175 laser_mapping.cc:378] [ mapping ]: In num: 2749 downsamp 376 Map grid num: 1203 effect num : 365
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:28.835583 278175 laser_mapping.cc:378] [ mapping ]: In num: 2741 downsamp 398 Map grid num: 1218 effect num : 375
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:29.107015 278175 laser_mapping.cc:378] [ mapping ]: In num: 2722 downsamp 398 Map grid num: 1238 effect num : 371
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:29.286099 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 402 Map grid num: 1263 effect num : 378
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:29.503813 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 396 Map grid num: 1268 effect num : 383
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:29.760082 278175 laser_mapping.cc:378] [ mapping ]: In num: 2744 downsamp 402 Map grid num: 1281 effect num : 388
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:29.948505 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 401 Map grid num: 1316 effect num : 378
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:30.157573 278175 laser_mapping.cc:378] [ mapping ]: In num: 2721 downsamp 392 Map grid num: 1335 effect num : 368
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:30.355713 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 386 Map grid num: 1339 effect num : 369
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:30.614540 278175 laser_mapping.cc:378] [ mapping ]: In num: 2747 downsamp 382 Map grid num: 1348 effect num : 378
+v_imu.size(): 24
+IMUpose_.size(): 24
+I1209 05:22:30.809402 278175 laser_mapping.cc:378] [ mapping ]: In num: 2734 downsamp 407 Map grid num: 1372 effect num : 391
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:22:31.002969 278175 laser_mapping.cc:378] [ mapping ]: In num: 2723 downsamp 392 Map grid num: 1387 effect num : 371
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:22:31.234279 278175 laser_mapping.cc:378] [ mapping ]: In num: 2743 downsamp 385 Map grid num: 1396 effect num : 379
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:31.454348 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 379 Map grid num: 1402 effect num : 370
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:31.659233 278175 laser_mapping.cc:378] [ mapping ]: In num: 2735 downsamp 396 Map grid num: 1421 effect num : 379
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:31.891112 278175 laser_mapping.cc:378] [ mapping ]: In num: 2722 downsamp 402 Map grid num: 1444 effect num : 372
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:32.133131 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 367 Map grid num: 1449 effect num : 360
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:22:32.346289 278175 laser_mapping.cc:378] [ mapping ]: In num: 2743 downsamp 384 Map grid num: 1453 effect num : 376
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:32.556270 278175 laser_mapping.cc:378] [ mapping ]: In num: 2732 downsamp 387 Map grid num: 1468 effect num : 375
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:32.774675 278175 laser_mapping.cc:378] [ mapping ]: In num: 2728 downsamp 399 Map grid num: 1485 effect num : 379
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:32.999473 278175 laser_mapping.cc:378] [ mapping ]: In num: 2738 downsamp 382 Map grid num: 1496 effect num : 372
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:33.270393 278175 laser_mapping.cc:378] [ mapping ]: In num: 2745 downsamp 371 Map grid num: 1498 effect num : 368
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:22:33.434137 278175 laser_mapping.cc:378] [ mapping ]: In num: 2739 downsamp 391 Map grid num: 1506 effect num : 383
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:33.643839 278175 laser_mapping.cc:378] [ mapping ]: In num: 2723 downsamp 390 Map grid num: 1528 effect num : 366
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:22:33.874548 278175 laser_mapping.cc:378] [ mapping ]: In num: 2734 downsamp 397 Map grid num: 1534 effect num : 379
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:22:34.081024 278175 laser_mapping.cc:378] [ mapping ]: In num: 2747 downsamp 377 Map grid num: 1538 effect num : 371
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:34.331385 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 405 Map grid num: 1549 effect num : 394
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:34.529176 278175 laser_mapping.cc:378] [ mapping ]: In num: 2726 downsamp 414 Map grid num: 1552 effect num : 398
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:34.766875 278175 laser_mapping.cc:378] [ mapping ]: In num: 2736 downsamp 395 Map grid num: 1556 effect num : 383
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:34.984025 278175 laser_mapping.cc:378] [ mapping ]: In num: 2750 downsamp 382 Map grid num: 1556 effect num : 376
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:35.209010 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 399 Map grid num: 1561 effect num : 385
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:35.439275 278175 laser_mapping.cc:378] [ mapping ]: In num: 2720 downsamp 382 Map grid num: 1567 effect num : 370
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:35.636611 278175 laser_mapping.cc:378] [ mapping ]: In num: 2732 downsamp 402 Map grid num: 1571 effect num : 387
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:35.862147 278175 laser_mapping.cc:378] [ mapping ]: In num: 2750 downsamp 379 Map grid num: 1572 effect num : 374
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:36.081908 278175 laser_mapping.cc:378] [ mapping ]: In num: 2742 downsamp 386 Map grid num: 1576 effect num : 379
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:36.291961 278175 laser_mapping.cc:378] [ mapping ]: In num: 2728 downsamp 382 Map grid num: 1582 effect num : 367
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:36.536475 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 396 Map grid num: 1586 effect num : 389
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:36.738488 278175 laser_mapping.cc:378] [ mapping ]: In num: 2749 downsamp 374 Map grid num: 1587 effect num : 367
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:36.948167 278175 laser_mapping.cc:378] [ mapping ]: In num: 2744 downsamp 390 Map grid num: 1591 effect num : 378
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:37.164189 278175 laser_mapping.cc:378] [ mapping ]: In num: 2730 downsamp 391 Map grid num: 1593 effect num : 371
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:37.393489 278175 laser_mapping.cc:378] [ mapping ]: In num: 2749 downsamp 375 Map grid num: 1596 effect num : 366
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:37.596046 278175 laser_mapping.cc:378] [ mapping ]: In num: 2741 downsamp 397 Map grid num: 1601 effect num : 392
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:37.802919 278175 laser_mapping.cc:378] [ mapping ]: In num: 2722 downsamp 398 Map grid num: 1607 effect num : 392
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:38.028036 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 405 Map grid num: 1614 effect num : 389
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:38.240238 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 396 Map grid num: 1615 effect num : 392
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:38.471077 278175 laser_mapping.cc:378] [ mapping ]: In num: 2744 downsamp 399 Map grid num: 1617 effect num : 391
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:38.677966 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 401 Map grid num: 1617 effect num : 387
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:38.893548 278175 laser_mapping.cc:378] [ mapping ]: In num: 2721 downsamp 393 Map grid num: 1621 effect num : 383
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:39.117337 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 388 Map grid num: 1622 effect num : 385
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:39.357400 278175 laser_mapping.cc:378] [ mapping ]: In num: 2747 downsamp 381 Map grid num: 1628 effect num : 376
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:39.595386 278175 laser_mapping.cc:378] [ mapping ]: In num: 2734 downsamp 405 Map grid num: 1642 effect num : 391
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:39.791873 278175 laser_mapping.cc:378] [ mapping ]: In num: 2723 downsamp 393 Map grid num: 1661 effect num : 377
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:40.010381 278175 laser_mapping.cc:378] [ mapping ]: In num: 2743 downsamp 385 Map grid num: 1670 effect num : 380
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:40.245589 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 372 Map grid num: 1679 effect num : 368
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:40.455849 278175 laser_mapping.cc:378] [ mapping ]: In num: 2735 downsamp 397 Map grid num: 1686 effect num : 388
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:40.696023 278175 laser_mapping.cc:378] [ mapping ]: In num: 2722 downsamp 405 Map grid num: 1698 effect num : 386
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:40.893026 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 368 Map grid num: 1701 effect num : 363
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:41.121464 278175 laser_mapping.cc:378] [ mapping ]: In num: 2743 downsamp 386 Map grid num: 1705 effect num : 382
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:41.336374 278175 laser_mapping.cc:378] [ mapping ]: In num: 2732 downsamp 384 Map grid num: 1720 effect num : 371
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:41.558617 278175 laser_mapping.cc:378] [ mapping ]: In num: 2728 downsamp 398 Map grid num: 1729 effect num : 384
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:41.800007 278175 laser_mapping.cc:378] [ mapping ]: In num: 2738 downsamp 382 Map grid num: 1732 effect num : 377
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:22:42.003389 278175 laser_mapping.cc:378] [ mapping ]: In num: 2745 downsamp 369 Map grid num: 1732 effect num : 363
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:42.235155 278175 laser_mapping.cc:378] [ mapping ]: In num: 2739 downsamp 388 Map grid num: 1732 effect num : 386
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:42.448154 278175 laser_mapping.cc:378] [ mapping ]: In num: 2723 downsamp 393 Map grid num: 1747 effect num : 378
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:42.692018 278175 laser_mapping.cc:378] [ mapping ]: In num: 2734 downsamp 395 Map grid num: 1749 effect num : 385
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:42.887141 278175 laser_mapping.cc:378] [ mapping ]: In num: 2747 downsamp 374 Map grid num: 1750 effect num : 371
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:43.120862 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 402 Map grid num: 1752 effect num : 392
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:43.340612 278175 laser_mapping.cc:378] [ mapping ]: In num: 2726 downsamp 406 Map grid num: 1761 effect num : 395
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:43.547313 278175 laser_mapping.cc:378] [ mapping ]: In num: 2736 downsamp 396 Map grid num: 1770 effect num : 389
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:43.784191 278175 laser_mapping.cc:378] [ mapping ]: In num: 2750 downsamp 381 Map grid num: 1775 effect num : 380
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:43.983378 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 399 Map grid num: 1780 effect num : 389
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:44.258262 278175 laser_mapping.cc:378] [ mapping ]: In num: 2720 downsamp 383 Map grid num: 1781 effect num : 375
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:22:44.435480 278175 laser_mapping.cc:378] [ mapping ]: In num: 2732 downsamp 407 Map grid num: 1793 effect num : 396
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:22:44.664096 278175 laser_mapping.cc:378] [ mapping ]: In num: 2750 downsamp 374 Map grid num: 1797 effect num : 372
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:44.909286 278175 laser_mapping.cc:378] [ mapping ]: In num: 2742 downsamp 384 Map grid num: 1802 effect num : 379
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:45.099566 278175 laser_mapping.cc:378] [ mapping ]: In num: 2728 downsamp 385 Map grid num: 1806 effect num : 378
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:45.311940 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 397 Map grid num: 1814 effect num : 392
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:45.539636 278175 laser_mapping.cc:378] [ mapping ]: In num: 2749 downsamp 378 Map grid num: 1816 effect num : 376
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:45.793238 278175 laser_mapping.cc:378] [ mapping ]: In num: 2744 downsamp 390 Map grid num: 1824 effect num : 383
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:45.970548 278175 laser_mapping.cc:378] [ mapping ]: In num: 2730 downsamp 391 Map grid num: 1831 effect num : 376
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:46.178823 278175 laser_mapping.cc:378] [ mapping ]: In num: 2749 downsamp 375 Map grid num: 1834 effect num : 371
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:46.437227 278175 laser_mapping.cc:378] [ mapping ]: In num: 2741 downsamp 397 Map grid num: 1835 effect num : 388
+v_imu.size(): 24
+IMUpose_.size(): 24
+I1209 05:22:46.610414 278175 laser_mapping.cc:378] [ mapping ]: In num: 2722 downsamp 397 Map grid num: 1842 effect num : 385
+v_imu.size(): 17
+IMUpose_.size(): 17
+I1209 05:22:46.878082 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 403 Map grid num: 1853 effect num : 390
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:47.091645 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 396 Map grid num: 1855 effect num : 387
+v_imu.size(): 24
+IMUpose_.size(): 24
+I1209 05:22:47.294284 278175 laser_mapping.cc:378] [ mapping ]: In num: 2744 downsamp 401 Map grid num: 1857 effect num : 395
+v_imu.size(): 18
+IMUpose_.size(): 18
+I1209 05:22:47.521250 278175 laser_mapping.cc:378] [ mapping ]: In num: 2727 downsamp 402 Map grid num: 1860 effect num : 397
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:47.709971 278175 laser_mapping.cc:378] [ mapping ]: In num: 2721 downsamp 392 Map grid num: 1862 effect num : 385
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:47.933595 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 386 Map grid num: 1862 effect num : 384
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:48.135573 278175 laser_mapping.cc:378] [ mapping ]: In num: 2747 downsamp 381 Map grid num: 1864 effect num : 377
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:48.354524 278175 laser_mapping.cc:378] [ mapping ]: In num: 2734 downsamp 407 Map grid num: 1864 effect num : 400
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:48.567584 278175 laser_mapping.cc:378] [ mapping ]: In num: 2723 downsamp 389 Map grid num: 1872 effect num : 378
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:48.790787 278175 laser_mapping.cc:378] [ mapping ]: In num: 2743 downsamp 383 Map grid num: 1873 effect num : 377
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:49.024245 278175 laser_mapping.cc:378] [ mapping ]: In num: 2748 downsamp 376 Map grid num: 1873 effect num : 372
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:49.223369 278175 laser_mapping.cc:378] [ mapping ]: In num: 2735 downsamp 398 Map grid num: 1877 effect num : 393
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:49.454052 278175 laser_mapping.cc:378] [ mapping ]: In num: 2722 downsamp 403 Map grid num: 1889 effect num : 386
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:49.660919 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 365 Map grid num: 1890 effect num : 362
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:49.885095 278175 laser_mapping.cc:378] [ mapping ]: In num: 2743 downsamp 385 Map grid num: 1891 effect num : 384
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:50.088917 278175 laser_mapping.cc:378] [ mapping ]: In num: 2732 downsamp 388 Map grid num: 1892 effect num : 384
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:50.322599 278175 laser_mapping.cc:378] [ mapping ]: In num: 2728 downsamp 398 Map grid num: 1892 effect num : 388
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:50.527977 278175 laser_mapping.cc:378] [ mapping ]: In num: 2738 downsamp 380 Map grid num: 1892 effect num : 378
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:50.742161 278175 laser_mapping.cc:378] [ mapping ]: In num: 2745 downsamp 371 Map grid num: 1892 effect num : 364
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:51.048378 278175 laser_mapping.cc:378] [ mapping ]: In num: 2739 downsamp 386 Map grid num: 1892 effect num : 382
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:51.199519 278175 laser_mapping.cc:378] [ mapping ]: In num: 2723 downsamp 391 Map grid num: 1900 effect num : 378
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:51.431727 278175 laser_mapping.cc:378] [ mapping ]: In num: 2734 downsamp 399 Map grid num: 1900 effect num : 396
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:51.656247 278175 laser_mapping.cc:378] [ mapping ]: In num: 2747 downsamp 377 Map grid num: 1901 effect num : 377
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:51.860062 278175 laser_mapping.cc:378] [ mapping ]: In num: 2740 downsamp 402 Map grid num: 1903 effect num : 398
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:52.089805 278175 laser_mapping.cc:378] [ mapping ]: In num: 2726 downsamp 411 Map grid num: 1905 effect num : 404
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:52.300064 278175 laser_mapping.cc:378] [ mapping ]: In num: 2737 downsamp 402 Map grid num: 1915 effect num : 396
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:52.505044 278175 laser_mapping.cc:378] [ mapping ]: In num: 2755 downsamp 374 Map grid num: 1920 effect num : 370
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:52.738991 278175 laser_mapping.cc:378] [ mapping ]: In num: 2761 downsamp 383 Map grid num: 1924 effect num : 378
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:52.934751 278175 laser_mapping.cc:378] [ mapping ]: In num: 2756 downsamp 399 Map grid num: 1929 effect num : 386
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:53.165282 278175 laser_mapping.cc:378] [ mapping ]: In num: 2788 downsamp 386 Map grid num: 1937 effect num : 382
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:53.371062 278175 laser_mapping.cc:378] [ mapping ]: In num: 2813 downsamp 371 Map grid num: 1940 effect num : 370
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:53.604238 278175 laser_mapping.cc:378] [ mapping ]: In num: 2821 downsamp 369 Map grid num: 1949 effect num : 365
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:53.821141 278175 laser_mapping.cc:378] [ mapping ]: In num: 2842 downsamp 393 Map grid num: 1966 effect num : 378
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:54.051391 278175 laser_mapping.cc:378] [ mapping ]: In num: 2865 downsamp 356 Map grid num: 1979 effect num : 349
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:54.263765 278175 laser_mapping.cc:378] [ mapping ]: In num: 2885 downsamp 353 Map grid num: 1988 effect num : 351
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:54.474004 278175 laser_mapping.cc:378] [ mapping ]: In num: 2898 downsamp 362 Map grid num: 1998 effect num : 359
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:54.702184 278175 laser_mapping.cc:378] [ mapping ]: In num: 2923 downsamp 376 Map grid num: 2023 effect num : 356
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:54.908951 278175 laser_mapping.cc:378] [ mapping ]: In num: 2937 downsamp 342 Map grid num: 2036 effect num : 339
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:55.134569 278175 laser_mapping.cc:378] [ mapping ]: In num: 2953 downsamp 343 Map grid num: 2049 effect num : 333
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:55.362002 278175 laser_mapping.cc:378] [ mapping ]: In num: 2991 downsamp 347 Map grid num: 2077 effect num : 327
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:55.580811 278175 laser_mapping.cc:378] [ mapping ]: In num: 3021 downsamp 331 Map grid num: 2089 effect num : 323
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:55.820307 278175 laser_mapping.cc:378] [ mapping ]: In num: 3025 downsamp 333 Map grid num: 2100 effect num : 326
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:56.017824 278175 laser_mapping.cc:378] [ mapping ]: In num: 3035 downsamp 323 Map grid num: 2112 effect num : 314
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:56.238485 278175 laser_mapping.cc:378] [ mapping ]: In num: 3086 downsamp 350 Map grid num: 2144 effect num : 330
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:56.476104 278175 laser_mapping.cc:378] [ mapping ]: In num: 3122 downsamp 325 Map grid num: 2159 effect num : 313
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:56.678232 278175 laser_mapping.cc:378] [ mapping ]: In num: 3120 downsamp 318 Map grid num: 2174 effect num : 299
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:56.914271 278175 laser_mapping.cc:378] [ mapping ]: In num: 3123 downsamp 318 Map grid num: 2197 effect num : 308
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:57.120962 278175 laser_mapping.cc:378] [ mapping ]: In num: 3185 downsamp 342 Map grid num: 2231 effect num : 311
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:57.373179 278175 laser_mapping.cc:378] [ mapping ]: In num: 3231 downsamp 334 Map grid num: 2270 effect num : 307
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:57.576205 278175 laser_mapping.cc:378] [ mapping ]: In num: 3217 downsamp 337 Map grid num: 2297 effect num : 312
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:57.807582 278175 laser_mapping.cc:378] [ mapping ]: In num: 3226 downsamp 316 Map grid num: 2317 effect num : 304
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:58.017853 278175 laser_mapping.cc:378] [ mapping ]: In num: 3286 downsamp 335 Map grid num: 2349 effect num : 312
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:22:58.249980 278175 laser_mapping.cc:378] [ mapping ]: In num: 3311 downsamp 343 Map grid num: 2392 effect num : 311
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:58.470501 278175 laser_mapping.cc:378] [ mapping ]: In num: 3302 downsamp 329 Map grid num: 2421 effect num : 308
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:58.678297 278175 laser_mapping.cc:378] [ mapping ]: In num: 3311 downsamp 310 Map grid num: 2446 effect num : 292
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:58.904395 278175 laser_mapping.cc:378] [ mapping ]: In num: 3352 downsamp 337 Map grid num: 2480 effect num : 315
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:59.122051 278175 laser_mapping.cc:378] [ mapping ]: In num: 3391 downsamp 335 Map grid num: 2508 effect num : 313
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:22:59.381242 278175 laser_mapping.cc:378] [ mapping ]: In num: 3405 downsamp 317 Map grid num: 2538 effect num : 296
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:22:59.563740 278175 laser_mapping.cc:378] [ mapping ]: In num: 3393 downsamp 291 Map grid num: 2564 effect num : 278
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:22:59.779052 278175 laser_mapping.cc:378] [ mapping ]: In num: 3426 downsamp 334 Map grid num: 2610 effect num : 309
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:00.004827 278175 laser_mapping.cc:378] [ mapping ]: In num: 3457 downsamp 314 Map grid num: 2641 effect num : 289
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:00.233784 278175 laser_mapping.cc:378] [ mapping ]: In num: 3451 downsamp 325 Map grid num: 2668 effect num : 301
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:00.463042 278175 laser_mapping.cc:378] [ mapping ]: In num: 3429 downsamp 334 Map grid num: 2703 effect num : 311
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:00.671303 278175 laser_mapping.cc:378] [ mapping ]: In num: 3460 downsamp 345 Map grid num: 2746 effect num : 318
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:00.885860 278175 laser_mapping.cc:378] [ mapping ]: In num: 3495 downsamp 356 Map grid num: 2786 effect num : 333
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:01.101836 278175 laser_mapping.cc:378] [ mapping ]: In num: 3483 downsamp 358 Map grid num: 2835 effect num : 330
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:01.329874 278175 laser_mapping.cc:378] [ mapping ]: In num: 3448 downsamp 357 Map grid num: 2865 effect num : 330
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:01.562311 278175 laser_mapping.cc:378] [ mapping ]: In num: 3465 downsamp 359 Map grid num: 2909 effect num : 328
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:01.785320 278175 laser_mapping.cc:378] [ mapping ]: In num: 3495 downsamp 379 Map grid num: 2951 effect num : 347
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:01.991385 278175 laser_mapping.cc:378] [ mapping ]: In num: 3500 downsamp 393 Map grid num: 3003 effect num : 349
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:02.206039 278175 laser_mapping.cc:378] [ mapping ]: In num: 3460 downsamp 383 Map grid num: 3042 effect num : 348
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:02.447160 278175 laser_mapping.cc:378] [ mapping ]: In num: 3459 downsamp 382 Map grid num: 3088 effect num : 353
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:02.647936 278175 laser_mapping.cc:378] [ mapping ]: In num: 3492 downsamp 384 Map grid num: 3120 effect num : 356
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:02.868058 278175 laser_mapping.cc:378] [ mapping ]: In num: 3491 downsamp 394 Map grid num: 3161 effect num : 355
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:03.091859 278175 laser_mapping.cc:378] [ mapping ]: In num: 3449 downsamp 398 Map grid num: 3200 effect num : 349
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:03.319180 278175 laser_mapping.cc:378] [ mapping ]: In num: 3437 downsamp 392 Map grid num: 3248 effect num : 355
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:03.547089 278175 laser_mapping.cc:378] [ mapping ]: In num: 3458 downsamp 415 Map grid num: 3300 effect num : 365
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:03.749311 278175 laser_mapping.cc:378] [ mapping ]: In num: 3435 downsamp 380 Map grid num: 3344 effect num : 346
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:03.972610 278175 laser_mapping.cc:378] [ mapping ]: In num: 3442 downsamp 394 Map grid num: 3386 effect num : 364
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:04.233307 278175 laser_mapping.cc:378] [ mapping ]: In num: 3457 downsamp 404 Map grid num: 3435 effect num : 361
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:23:04.449050 278175 laser_mapping.cc:378] [ mapping ]: In num: 3462 downsamp 421 Map grid num: 3487 effect num : 378
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:04.652333 278175 laser_mapping.cc:378] [ mapping ]: In num: 3462 downsamp 418 Map grid num: 3532 effect num : 377
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:23:04.856864 278175 laser_mapping.cc:378] [ mapping ]: In num: 3437 downsamp 410 Map grid num: 3584 effect num : 377
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:05.094161 278175 laser_mapping.cc:378] [ mapping ]: In num: 3468 downsamp 423 Map grid num: 3625 effect num : 383
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:05.319416 278175 laser_mapping.cc:378] [ mapping ]: In num: 3476 downsamp 445 Map grid num: 3679 effect num : 403
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:05.533396 278175 laser_mapping.cc:378] [ mapping ]: In num: 3462 downsamp 436 Map grid num: 3724 effect num : 397
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:05.765308 278175 laser_mapping.cc:378] [ mapping ]: In num: 3475 downsamp 412 Map grid num: 3775 effect num : 378
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:05.974617 278175 laser_mapping.cc:378] [ mapping ]: In num: 3468 downsamp 446 Map grid num: 3829 effect num : 399
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:06.215875 278175 laser_mapping.cc:378] [ mapping ]: In num: 3455 downsamp 470 Map grid num: 3883 effect num : 423
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:06.405285 278175 laser_mapping.cc:378] [ mapping ]: In num: 3441 downsamp 427 Map grid num: 3922 effect num : 390
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:06.641551 278175 laser_mapping.cc:378] [ mapping ]: In num: 3451 downsamp 425 Map grid num: 3966 effect num : 395
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:06.841288 278175 laser_mapping.cc:378] [ mapping ]: In num: 3416 downsamp 458 Map grid num: 4017 effect num : 416
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:07.068190 278175 laser_mapping.cc:378] [ mapping ]: In num: 3408 downsamp 455 Map grid num: 4072 effect num : 408
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:07.284642 278175 laser_mapping.cc:378] [ mapping ]: In num: 3376 downsamp 429 Map grid num: 4105 effect num : 403
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:07.513221 278175 laser_mapping.cc:378] [ mapping ]: In num: 3365 downsamp 438 Map grid num: 4139 effect num : 410
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:07.769068 278175 laser_mapping.cc:378] [ mapping ]: In num: 3348 downsamp 457 Map grid num: 4186 effect num : 422
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:07.962759 278175 laser_mapping.cc:378] [ mapping ]: In num: 3341 downsamp 473 Map grid num: 4228 effect num : 435
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:08.171025 278175 laser_mapping.cc:378] [ mapping ]: In num: 3288 downsamp 429 Map grid num: 4260 effect num : 397
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:08.395349 278175 laser_mapping.cc:378] [ mapping ]: In num: 3289 downsamp 410 Map grid num: 4289 effect num : 380
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:08.617852 278175 laser_mapping.cc:378] [ mapping ]: In num: 3283 downsamp 417 Map grid num: 4337 effect num : 382
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:08.862558 278175 laser_mapping.cc:378] [ mapping ]: In num: 3276 downsamp 449 Map grid num: 4391 effect num : 398
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:09.050477 278175 laser_mapping.cc:378] [ mapping ]: In num: 3238 downsamp 421 Map grid num: 4427 effect num : 387
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:09.285035 278175 laser_mapping.cc:378] [ mapping ]: In num: 3220 downsamp 388 Map grid num: 4456 effect num : 370
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:09.489823 278175 laser_mapping.cc:378] [ mapping ]: In num: 3228 downsamp 408 Map grid num: 4503 effect num : 372
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:09.722046 278175 laser_mapping.cc:378] [ mapping ]: In num: 3263 downsamp 448 Map grid num: 4579 effect num : 377
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:09.937306 278175 laser_mapping.cc:378] [ mapping ]: In num: 3249 downsamp 420 Map grid num: 4639 effect num : 384
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:10.137966 278175 laser_mapping.cc:378] [ mapping ]: In num: 3222 downsamp 375 Map grid num: 4655 effect num : 362
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:10.371023 278175 laser_mapping.cc:378] [ mapping ]: In num: 3228 downsamp 402 Map grid num: 4694 effect num : 367
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:10.583544 278175 laser_mapping.cc:378] [ mapping ]: In num: 3258 downsamp 447 Map grid num: 4768 effect num : 380
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:10.828679 278175 laser_mapping.cc:378] [ mapping ]: In num: 3275 downsamp 428 Map grid num: 4840 effect num : 376
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:11.031975 278175 laser_mapping.cc:378] [ mapping ]: In num: 3255 downsamp 380 Map grid num: 4880 effect num : 349
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:11.266386 278175 laser_mapping.cc:378] [ mapping ]: In num: 3231 downsamp 393 Map grid num: 4920 effect num : 355
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:11.475759 278175 laser_mapping.cc:378] [ mapping ]: In num: 3259 downsamp 441 Map grid num: 4996 effect num : 378
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:11.691246 278175 laser_mapping.cc:378] [ mapping ]: In num: 3237 downsamp 452 Map grid num: 5068 effect num : 391
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:11.927439 278175 laser_mapping.cc:378] [ mapping ]: In num: 3230 downsamp 431 Map grid num: 5108 effect num : 387
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:12.136085 278175 laser_mapping.cc:378] [ mapping ]: In num: 3236 downsamp 432 Map grid num: 5149 effect num : 384
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:12.355686 278175 laser_mapping.cc:378] [ mapping ]: In num: 3267 downsamp 482 Map grid num: 5234 effect num : 404
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:12.586436 278175 laser_mapping.cc:378] [ mapping ]: In num: 3224 downsamp 417 Map grid num: 5282 effect num : 385
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:12.801419 278175 laser_mapping.cc:378] [ mapping ]: In num: 3249 downsamp 441 Map grid num: 5339 effect num : 383
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:13.036761 278175 laser_mapping.cc:378] [ mapping ]: In num: 3274 downsamp 457 Map grid num: 5411 effect num : 383
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:13.237401 278175 laser_mapping.cc:378] [ mapping ]: In num: 3236 downsamp 461 Map grid num: 5488 effect num : 384
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:13.457037 278175 laser_mapping.cc:378] [ mapping ]: In num: 3213 downsamp 421 Map grid num: 5535 effect num : 378
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:13.672767 278175 laser_mapping.cc:378] [ mapping ]: In num: 3209 downsamp 436 Map grid num: 5584 effect num : 388
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:13.894562 278175 laser_mapping.cc:378] [ mapping ]: In num: 3207 downsamp 469 Map grid num: 5658 effect num : 383
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:14.134745 278175 laser_mapping.cc:378] [ mapping ]: In num: 3192 downsamp 456 Map grid num: 5743 effect num : 378
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:14.331771 278175 laser_mapping.cc:378] [ mapping ]: In num: 3147 downsamp 451 Map grid num: 5806 effect num : 400
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:14.558101 278175 laser_mapping.cc:378] [ mapping ]: In num: 3107 downsamp 455 Map grid num: 5884 effect num : 395
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:14.768278 278175 laser_mapping.cc:378] [ mapping ]: In num: 3126 downsamp 480 Map grid num: 6021 effect num : 403
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:15.021504 278175 laser_mapping.cc:378] [ mapping ]: In num: 3151 downsamp 483 Map grid num: 6125 effect num : 396
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:15.206596 278175 laser_mapping.cc:378] [ mapping ]: In num: 3117 downsamp 463 Map grid num: 6251 effect num : 403
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:15.447882 278175 laser_mapping.cc:378] [ mapping ]: In num: 3091 downsamp 445 Map grid num: 6327 effect num : 380
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:15.653584 278175 laser_mapping.cc:378] [ mapping ]: In num: 3133 downsamp 469 Map grid num: 6453 effect num : 391
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:15.898721 278175 laser_mapping.cc:378] [ mapping ]: In num: 3123 downsamp 492 Map grid num: 6583 effect num : 399
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:16.125362 278175 laser_mapping.cc:378] [ mapping ]: In num: 3093 downsamp 467 Map grid num: 6699 effect num : 390
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:16.343885 278175 laser_mapping.cc:378] [ mapping ]: In num: 3092 downsamp 446 Map grid num: 6784 effect num : 365
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:16.554271 278175 laser_mapping.cc:378] [ mapping ]: In num: 3073 downsamp 455 Map grid num: 6873 effect num : 358
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:16.775820 278175 laser_mapping.cc:378] [ mapping ]: In num: 3113 downsamp 492 Map grid num: 6989 effect num : 355
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:16.994499 278175 laser_mapping.cc:378] [ mapping ]: In num: 3085 downsamp 477 Map grid num: 7101 effect num : 346
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:17.272903 278175 laser_mapping.cc:378] [ mapping ]: In num: 3068 downsamp 433 Map grid num: 7193 effect num : 332
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:17.443173 278175 laser_mapping.cc:378] [ mapping ]: In num: 3090 downsamp 488 Map grid num: 7299 effect num : 316
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:17.655102 278175 laser_mapping.cc:378] [ mapping ]: In num: 3118 downsamp 498 Map grid num: 7411 effect num : 308
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:17.882925 278175 laser_mapping.cc:378] [ mapping ]: In num: 3074 downsamp 461 Map grid num: 7495 effect num : 289
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:18.091920 278175 laser_mapping.cc:378] [ mapping ]: In num: 3034 downsamp 428 Map grid num: 7573 effect num : 281
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:18.346359 278175 laser_mapping.cc:378] [ mapping ]: In num: 3041 downsamp 481 Map grid num: 7669 effect num : 273
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:18.532088 278175 laser_mapping.cc:378] [ mapping ]: In num: 3061 downsamp 482 Map grid num: 7789 effect num : 280
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:18.763257 278175 laser_mapping.cc:378] [ mapping ]: In num: 3050 downsamp 508 Map grid num: 7897 effect num : 285
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:18.983054 278175 laser_mapping.cc:378] [ mapping ]: In num: 3033 downsamp 495 Map grid num: 7978 effect num : 271
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:19.216444 278175 laser_mapping.cc:378] [ mapping ]: In num: 3037 downsamp 469 Map grid num: 8053 effect num : 275
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:19.433796 278175 laser_mapping.cc:378] [ mapping ]: In num: 3030 downsamp 502 Map grid num: 8160 effect num : 266
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:19.649718 278175 laser_mapping.cc:378] [ mapping ]: In num: 3015 downsamp 502 Map grid num: 8289 effect num : 249
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:19.875855 278175 laser_mapping.cc:378] [ mapping ]: In num: 3004 downsamp 525 Map grid num: 8426 effect num : 229
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:20.086702 278175 laser_mapping.cc:378] [ mapping ]: In num: 2994 downsamp 526 Map grid num: 8548 effect num : 227
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:20.358860 278175 laser_mapping.cc:378] [ mapping ]: In num: 2996 downsamp 537 Map grid num: 8703 effect num : 218
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:20.544751 278175 laser_mapping.cc:378] [ mapping ]: In num: 2999 downsamp 494 Map grid num: 8821 effect num : 209
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:20.760141 278175 laser_mapping.cc:378] [ mapping ]: In num: 2992 downsamp 542 Map grid num: 8960 effect num : 228
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:20.975411 278175 laser_mapping.cc:378] [ mapping ]: In num: 3004 downsamp 533 Map grid num: 9086 effect num : 240
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:21.218326 278175 laser_mapping.cc:378] [ mapping ]: In num: 3000 downsamp 539 Map grid num: 9237 effect num : 240
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:21.434773 278175 laser_mapping.cc:378] [ mapping ]: In num: 3003 downsamp 538 Map grid num: 9371 effect num : 255
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:21.648484 278175 laser_mapping.cc:378] [ mapping ]: In num: 3000 downsamp 506 Map grid num: 9485 effect num : 239
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:21.861361 278175 laser_mapping.cc:378] [ mapping ]: In num: 2990 downsamp 533 Map grid num: 9600 effect num : 236
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:22.092327 278175 laser_mapping.cc:378] [ mapping ]: In num: 3013 downsamp 527 Map grid num: 9727 effect num : 232
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:22.326262 278175 laser_mapping.cc:378] [ mapping ]: In num: 3044 downsamp 517 Map grid num: 9846 effect num : 242
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:22.553107 278175 laser_mapping.cc:378] [ mapping ]: In num: 3059 downsamp 509 Map grid num: 9983 effect num : 236
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:22.770167 278175 laser_mapping.cc:378] [ mapping ]: In num: 3060 downsamp 523 Map grid num: 10086 effect num : 234
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:22.972551 278175 laser_mapping.cc:378] [ mapping ]: In num: 3055 downsamp 524 Map grid num: 10241 effect num : 226
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:23.200513 278175 laser_mapping.cc:378] [ mapping ]: In num: 3072 downsamp 486 Map grid num: 10377 effect num : 232
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:23.439237 278175 laser_mapping.cc:378] [ mapping ]: In num: 3093 downsamp 486 Map grid num: 10518 effect num : 225
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:23.647948 278175 laser_mapping.cc:378] [ mapping ]: In num: 3116 downsamp 482 Map grid num: 10661 effect num : 206
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:23.862700 278175 laser_mapping.cc:378] [ mapping ]: In num: 3130 downsamp 476 Map grid num: 10802 effect num : 202
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:24.085007 278175 laser_mapping.cc:378] [ mapping ]: In num: 3138 downsamp 449 Map grid num: 10929 effect num : 213
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:24.316635 278175 laser_mapping.cc:378] [ mapping ]: In num: 3173 downsamp 476 Map grid num: 11067 effect num : 217
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:24.541821 278175 laser_mapping.cc:378] [ mapping ]: In num: 3187 downsamp 459 Map grid num: 11192 effect num : 223
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:24.752954 278175 laser_mapping.cc:378] [ mapping ]: In num: 3192 downsamp 443 Map grid num: 11332 effect num : 222
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:24.974052 278175 laser_mapping.cc:378] [ mapping ]: In num: 3198 downsamp 409 Map grid num: 11439 effect num : 235
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:25.197664 278175 laser_mapping.cc:378] [ mapping ]: In num: 3246 downsamp 424 Map grid num: 11574 effect num : 226
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:25.426826 278175 laser_mapping.cc:378] [ mapping ]: In num: 3237 downsamp 442 Map grid num: 11726 effect num : 233
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:25.664491 278175 laser_mapping.cc:378] [ mapping ]: In num: 3239 downsamp 411 Map grid num: 11890 effect num : 233
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:25.861208 278175 laser_mapping.cc:378] [ mapping ]: In num: 3281 downsamp 399 Map grid num: 12014 effect num : 232
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:26.084124 278175 laser_mapping.cc:378] [ mapping ]: In num: 3265 downsamp 371 Map grid num: 12097 effect num : 210
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:26.306998 278175 laser_mapping.cc:378] [ mapping ]: In num: 3291 downsamp 409 Map grid num: 12212 effect num : 209
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:26.524986 278175 laser_mapping.cc:378] [ mapping ]: In num: 3353 downsamp 395 Map grid num: 12323 effect num : 214
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:26.753902 278175 laser_mapping.cc:378] [ mapping ]: In num: 3318 downsamp 385 Map grid num: 12414 effect num : 219
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:26.963459 278175 laser_mapping.cc:378] [ mapping ]: In num: 3289 downsamp 355 Map grid num: 12472 effect num : 197
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:27.194499 278175 laser_mapping.cc:378] [ mapping ]: In num: 3313 downsamp 374 Map grid num: 12550 effect num : 190
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:23:27.410905 278175 laser_mapping.cc:378] [ mapping ]: In num: 3392 downsamp 413 Map grid num: 12623 effect num : 198
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:27.650900 278175 laser_mapping.cc:378] [ mapping ]: In num: 3377 downsamp 394 Map grid num: 12667 effect num : 197
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:27.859870 278175 laser_mapping.cc:378] [ mapping ]: In num: 3364 downsamp 370 Map grid num: 12704 effect num : 187
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:28.070417 278175 laser_mapping.cc:378] [ mapping ]: In num: 3352 downsamp 371 Map grid num: 12737 effect num : 188
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:28.313720 278175 laser_mapping.cc:378] [ mapping ]: In num: 3392 downsamp 402 Map grid num: 12804 effect num : 187
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:28.504851 278175 laser_mapping.cc:378] [ mapping ]: In num: 3388 downsamp 402 Map grid num: 12867 effect num : 192
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:28.744058 278175 laser_mapping.cc:378] [ mapping ]: In num: 3357 downsamp 374 Map grid num: 12896 effect num : 185
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:28.950289 278175 laser_mapping.cc:378] [ mapping ]: In num: 3336 downsamp 364 Map grid num: 12913 effect num : 190
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:29.170126 278175 laser_mapping.cc:378] [ mapping ]: In num: 3337 downsamp 403 Map grid num: 12976 effect num : 196
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:29.392439 278175 laser_mapping.cc:378] [ mapping ]: In num: 3340 downsamp 425 Map grid num: 13025 effect num : 198
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:29.612375 278175 laser_mapping.cc:378] [ mapping ]: In num: 3295 downsamp 393 Map grid num: 13053 effect num : 197
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:29.858816 278175 laser_mapping.cc:378] [ mapping ]: In num: 3288 downsamp 379 Map grid num: 13073 effect num : 197
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:30.072327 278175 laser_mapping.cc:378] [ mapping ]: In num: 3277 downsamp 420 Map grid num: 13136 effect num : 206
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:30.287081 278175 laser_mapping.cc:378] [ mapping ]: In num: 3240 downsamp 392 Map grid num: 13181 effect num : 211
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:30.512269 278175 laser_mapping.cc:378] [ mapping ]: In num: 3232 downsamp 381 Map grid num: 13210 effect num : 207
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:30.736840 278175 laser_mapping.cc:378] [ mapping ]: In num: 3292 downsamp 426 Map grid num: 13256 effect num : 220
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:30.963470 278175 laser_mapping.cc:378] [ mapping ]: In num: 3269 downsamp 444 Map grid num: 13318 effect num : 212
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:31.161059 278175 laser_mapping.cc:378] [ mapping ]: In num: 3211 downsamp 395 Map grid num: 13342 effect num : 222
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:31.391288 278175 laser_mapping.cc:378] [ mapping ]: In num: 3215 downsamp 397 Map grid num: 13370 effect num : 219
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:31.605455 278175 laser_mapping.cc:378] [ mapping ]: In num: 3269 downsamp 414 Map grid num: 13420 effect num : 214
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:31.843221 278175 laser_mapping.cc:378] [ mapping ]: In num: 3290 downsamp 445 Map grid num: 13482 effect num : 227
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:32.046883 278175 laser_mapping.cc:378] [ mapping ]: In num: 3256 downsamp 386 Map grid num: 13509 effect num : 223
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:32.279362 278175 laser_mapping.cc:378] [ mapping ]: In num: 3236 downsamp 392 Map grid num: 13526 effect num : 222
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:32.492654 278175 laser_mapping.cc:378] [ mapping ]: In num: 3266 downsamp 403 Map grid num: 13569 effect num : 215
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:32.711640 278175 laser_mapping.cc:378] [ mapping ]: In num: 3311 downsamp 428 Map grid num: 13660 effect num : 201
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:32.945330 278175 laser_mapping.cc:378] [ mapping ]: In num: 3330 downsamp 397 Map grid num: 13697 effect num : 205
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:33.157883 278175 laser_mapping.cc:378] [ mapping ]: In num: 3344 downsamp 362 Map grid num: 13726 effect num : 189
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:33.379052 278175 laser_mapping.cc:378] [ mapping ]: In num: 3403 downsamp 385 Map grid num: 13760 effect num : 183
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:33.605131 278175 laser_mapping.cc:378] [ mapping ]: In num: 3454 downsamp 433 Map grid num: 13859 effect num : 189
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:33.820933 278175 laser_mapping.cc:378] [ mapping ]: In num: 3464 downsamp 382 Map grid num: 13902 effect num : 195
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:34.058153 278175 laser_mapping.cc:378] [ mapping ]: In num: 3469 downsamp 346 Map grid num: 13930 effect num : 189
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:34.264088 278175 laser_mapping.cc:378] [ mapping ]: In num: 3569 downsamp 382 Map grid num: 13987 effect num : 197
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:34.484793 278175 laser_mapping.cc:378] [ mapping ]: In num: 3635 downsamp 416 Map grid num: 14101 effect num : 192
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:34.724036 278175 laser_mapping.cc:378] [ mapping ]: In num: 3651 downsamp 389 Map grid num: 14162 effect num : 185
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:23:34.944634 278175 laser_mapping.cc:378] [ mapping ]: In num: 3691 downsamp 369 Map grid num: 14204 effect num : 199
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:23:35.190395 278175 laser_mapping.cc:378] [ mapping ]: In num: 3735 downsamp 399 Map grid num: 14274 effect num : 190
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:35.376744 278175 laser_mapping.cc:378] [ mapping ]: In num: 3789 downsamp 410 Map grid num: 14362 effect num : 182
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:35.608124 278175 laser_mapping.cc:378] [ mapping ]: In num: 3809 downsamp 402 Map grid num: 14426 effect num : 172
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:35.832914 278175 laser_mapping.cc:378] [ mapping ]: In num: 3835 downsamp 375 Map grid num: 14481 effect num : 165
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:36.069905 278175 laser_mapping.cc:378] [ mapping ]: In num: 3843 downsamp 402 Map grid num: 14548 effect num : 175
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:36.270171 278175 laser_mapping.cc:378] [ mapping ]: In num: 3878 downsamp 419 Map grid num: 14639 effect num : 172
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:36.485330 278175 laser_mapping.cc:378] [ mapping ]: In num: 3887 downsamp 412 Map grid num: 14706 effect num : 184
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:36.715822 278175 laser_mapping.cc:378] [ mapping ]: In num: 3875 downsamp 383 Map grid num: 14770 effect num : 172
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:36.934254 278175 laser_mapping.cc:378] [ mapping ]: In num: 3858 downsamp 384 Map grid num: 14822 effect num : 184
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:37.192724 278175 laser_mapping.cc:378] [ mapping ]: In num: 3881 downsamp 411 Map grid num: 14912 effect num : 171
+v_imu.size(): 24
+IMUpose_.size(): 24
+I1209 05:23:37.371328 278175 laser_mapping.cc:378] [ mapping ]: In num: 3885 downsamp 422 Map grid num: 15007 effect num : 171
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:23:37.594024 278175 laser_mapping.cc:378] [ mapping ]: In num: 3837 downsamp 377 Map grid num: 15062 effect num : 165
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:37.821861 278175 laser_mapping.cc:378] [ mapping ]: In num: 3839 downsamp 384 Map grid num: 15142 effect num : 162
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:38.031834 278175 laser_mapping.cc:378] [ mapping ]: In num: 3838 downsamp 430 Map grid num: 15253 effect num : 168
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:38.276157 278175 laser_mapping.cc:378] [ mapping ]: In num: 3807 downsamp 423 Map grid num: 15352 effect num : 172
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:38.501437 278175 laser_mapping.cc:378] [ mapping ]: In num: 3761 downsamp 406 Map grid num: 15417 effect num : 164
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:38.722249 278175 laser_mapping.cc:378] [ mapping ]: In num: 3744 downsamp 438 Map grid num: 15504 effect num : 161
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:38.948298 278175 laser_mapping.cc:378] [ mapping ]: In num: 3741 downsamp 471 Map grid num: 15610 effect num : 160
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:39.169749 278175 laser_mapping.cc:378] [ mapping ]: In num: 3688 downsamp 423 Map grid num: 15671 effect num : 163
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:39.402287 278175 laser_mapping.cc:378] [ mapping ]: In num: 3655 downsamp 451 Map grid num: 15770 effect num : 162
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:23:39.587141 278175 laser_mapping.cc:378] [ mapping ]: In num: 3663 downsamp 463 Map grid num: 15904 effect num : 157
+v_imu.size(): 18
+IMUpose_.size(): 18
+I1209 05:23:39.805601 278175 laser_mapping.cc:378] [ mapping ]: In num: 3638 downsamp 477 Map grid num: 16034 effect num : 157
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:40.030829 278175 laser_mapping.cc:378] [ mapping ]: In num: 3579 downsamp 451 Map grid num: 16112 effect num : 162
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:40.255963 278175 laser_mapping.cc:378] [ mapping ]: In num: 3559 downsamp 463 Map grid num: 16187 effect num : 156
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:40.480360 278175 laser_mapping.cc:378] [ mapping ]: In num: 3547 downsamp 502 Map grid num: 16306 effect num : 161
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:40.695643 278175 laser_mapping.cc:378] [ mapping ]: In num: 3521 downsamp 507 Map grid num: 16419 effect num : 167
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:40.908524 278175 laser_mapping.cc:378] [ mapping ]: In num: 3475 downsamp 472 Map grid num: 16490 effect num : 165
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:41.117777 278175 laser_mapping.cc:378] [ mapping ]: In num: 3445 downsamp 503 Map grid num: 16605 effect num : 178
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:41.364467 278175 laser_mapping.cc:378] [ mapping ]: In num: 3420 downsamp 515 Map grid num: 16752 effect num : 148
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:41.565245 278175 laser_mapping.cc:378] [ mapping ]: In num: 3395 downsamp 540 Map grid num: 16941 effect num : 164
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:41.772908 278175 laser_mapping.cc:378] [ mapping ]: In num: 3349 downsamp 507 Map grid num: 17088 effect num : 149
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:42.012910 278175 laser_mapping.cc:378] [ mapping ]: In num: 3301 downsamp 482 Map grid num: 17191 effect num : 141
+v_imu.size(): 23
+IMUpose_.size(): 23
+I1209 05:23:42.224678 278175 laser_mapping.cc:378] [ mapping ]: In num: 3270 downsamp 542 Map grid num: 17359 effect num : 150
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:42.472534 278175 laser_mapping.cc:378] [ mapping ]: In num: 3240 downsamp 538 Map grid num: 17523 effect num : 143
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:42.670212 278175 laser_mapping.cc:378] [ mapping ]: In num: 3180 downsamp 521 Map grid num: 17631 effect num : 149
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:42.892634 278175 laser_mapping.cc:378] [ mapping ]: In num: 3150 downsamp 503 Map grid num: 17708 effect num : 157
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:43.116889 278175 laser_mapping.cc:378] [ mapping ]: In num: 3143 downsamp 542 Map grid num: 17822 effect num : 149
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:43.341666 278175 laser_mapping.cc:378] [ mapping ]: In num: 3127 downsamp 565 Map grid num: 17942 effect num : 156
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:43.561100 278175 laser_mapping.cc:378] [ mapping ]: In num: 3071 downsamp 571 Map grid num: 18056 effect num : 157
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:23:43.776862 278175 laser_mapping.cc:378] [ mapping ]: In num: 3030 downsamp 553 Map grid num: 18152 effect num : 143
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:43.996891 278175 laser_mapping.cc:378] [ mapping ]: In num: 3009 downsamp 577 Map grid num: 18266 effect num : 153
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:44.219372 278175 laser_mapping.cc:378] [ mapping ]: In num: 2984 downsamp 574 Map grid num: 18401 effect num : 170
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:44.471335 278175 laser_mapping.cc:378] [ mapping ]: In num: 2955 downsamp 554 Map grid num: 18503 effect num : 156
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:44.668871 278175 laser_mapping.cc:378] [ mapping ]: In num: 2921 downsamp 565 Map grid num: 18603 effect num : 148
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:44.892254 278175 laser_mapping.cc:378] [ mapping ]: In num: 2887 downsamp 588 Map grid num: 18724 effect num : 157
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:45.105959 278175 laser_mapping.cc:378] [ mapping ]: In num: 2879 downsamp 612 Map grid num: 18890 effect num : 155
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:45.323025 278175 laser_mapping.cc:378] [ mapping ]: In num: 2856 downsamp 622 Map grid num: 19074 effect num : 162
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:45.546900 278175 laser_mapping.cc:378] [ mapping ]: In num: 2797 downsamp 566 Map grid num: 19235 effect num : 159
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:45.759672 278175 laser_mapping.cc:378] [ mapping ]: In num: 2769 downsamp 574 Map grid num: 19383 effect num : 163
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:45.973147 278175 laser_mapping.cc:378] [ mapping ]: In num: 2781 downsamp 619 Map grid num: 19541 effect num : 169
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:46.200793 278175 laser_mapping.cc:378] [ mapping ]: In num: 2759 downsamp 618 Map grid num: 19728 effect num : 150
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:46.417981 278175 laser_mapping.cc:378] [ mapping ]: In num: 2696 downsamp 582 Map grid num: 19844 effect num : 165
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:46.643002 278175 laser_mapping.cc:378] [ mapping ]: In num: 2669 downsamp 600 Map grid num: 19953 effect num : 152
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:46.851706 278175 laser_mapping.cc:378] [ mapping ]: In num: 2669 downsamp 628 Map grid num: 20136 effect num : 147
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:47.088434 278175 laser_mapping.cc:378] [ mapping ]: In num: 2644 downsamp 615 Map grid num: 20315 effect num : 137
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:47.316732 278175 laser_mapping.cc:378] [ mapping ]: In num: 2618 downsamp 613 Map grid num: 20480 effect num : 154
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:47.515784 278175 laser_mapping.cc:378] [ mapping ]: In num: 2600 downsamp 596 Map grid num: 20626 effect num : 154
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:47.751767 278175 laser_mapping.cc:378] [ mapping ]: In num: 2585 downsamp 648 Map grid num: 20821 effect num : 150
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:47.972425 278175 laser_mapping.cc:378] [ mapping ]: In num: 2538 downsamp 611 Map grid num: 20976 effect num : 156
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:48.192482 278175 laser_mapping.cc:378] [ mapping ]: In num: 2520 downsamp 592 Map grid num: 21156 effect num : 147
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:48.403695 278175 laser_mapping.cc:378] [ mapping ]: In num: 2540 downsamp 635 Map grid num: 21353 effect num : 155
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:48.645390 278175 laser_mapping.cc:378] [ mapping ]: In num: 2527 downsamp 646 Map grid num: 21548 effect num : 163
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:48.852994 278175 laser_mapping.cc:378] [ mapping ]: In num: 2494 downsamp 611 Map grid num: 21708 effect num : 149
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:49.072968 278175 laser_mapping.cc:378] [ mapping ]: In num: 2480 downsamp 624 Map grid num: 21857 effect num : 147
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:49.300817 278175 laser_mapping.cc:378] [ mapping ]: In num: 2523 downsamp 636 Map grid num: 22061 effect num : 165
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:49.514416 278175 laser_mapping.cc:378] [ mapping ]: In num: 2527 downsamp 663 Map grid num: 22303 effect num : 152
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:49.771716 278175 laser_mapping.cc:378] [ mapping ]: In num: 2499 downsamp 628 Map grid num: 22483 effect num : 149
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:49.966427 278175 laser_mapping.cc:378] [ mapping ]: In num: 2478 downsamp 604 Map grid num: 22673 effect num : 153
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:50.194957 278175 laser_mapping.cc:378] [ mapping ]: In num: 2516 downsamp 633 Map grid num: 22826 effect num : 167
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:50.400985 278175 laser_mapping.cc:378] [ mapping ]: In num: 2531 downsamp 669 Map grid num: 23051 effect num : 174
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:50.610577 278175 laser_mapping.cc:378] [ mapping ]: In num: 2506 downsamp 624 Map grid num: 23292 effect num : 173
+v_imu.size(): 19
+IMUpose_.size(): 19
+I1209 05:23:50.838529 278175 laser_mapping.cc:378] [ mapping ]: In num: 2479 downsamp 612 Map grid num: 23471 effect num : 153
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:51.046595 278175 laser_mapping.cc:378] [ mapping ]: In num: 2507 downsamp 626 Map grid num: 23657 effect num : 155
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:51.261745 278175 laser_mapping.cc:378] [ mapping ]: In num: 2532 downsamp 653 Map grid num: 23863 effect num : 170
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:51.477909 278175 laser_mapping.cc:378] [ mapping ]: In num: 2513 downsamp 622 Map grid num: 24052 effect num : 168
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:51.702014 278175 laser_mapping.cc:378] [ mapping ]: In num: 2474 downsamp 596 Map grid num: 24239 effect num : 170
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:51.935285 278175 laser_mapping.cc:378] [ mapping ]: In num: 2505 downsamp 625 Map grid num: 24410 effect num : 177
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:52.151948 278175 laser_mapping.cc:378] [ mapping ]: In num: 2537 downsamp 642 Map grid num: 24600 effect num : 168
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:52.375007 278175 laser_mapping.cc:378] [ mapping ]: In num: 2516 downsamp 621 Map grid num: 24773 effect num : 152
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:52.594918 278175 laser_mapping.cc:378] [ mapping ]: In num: 2482 downsamp 599 Map grid num: 24938 effect num : 147
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:52.815619 278175 laser_mapping.cc:378] [ mapping ]: In num: 2495 downsamp 618 Map grid num: 25104 effect num : 151
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:53.030086 278175 laser_mapping.cc:378] [ mapping ]: In num: 2535 downsamp 655 Map grid num: 25315 effect num : 137
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:53.251273 278175 laser_mapping.cc:378] [ mapping ]: In num: 2514 downsamp 622 Map grid num: 25477 effect num : 139
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:53.494062 278175 laser_mapping.cc:378] [ mapping ]: In num: 2483 downsamp 607 Map grid num: 25621 effect num : 135
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:53.702543 278175 laser_mapping.cc:378] [ mapping ]: In num: 2489 downsamp 634 Map grid num: 25778 effect num : 132
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:53.939056 278175 laser_mapping.cc:378] [ mapping ]: In num: 2530 downsamp 656 Map grid num: 25969 effect num : 125
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:54.148243 278175 laser_mapping.cc:378] [ mapping ]: In num: 2517 downsamp 670 Map grid num: 26143 effect num : 137
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:54.371337 278175 laser_mapping.cc:378] [ mapping ]: In num: 2493 downsamp 624 Map grid num: 26307 effect num : 132
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:54.602250 278175 laser_mapping.cc:378] [ mapping ]: In num: 2482 downsamp 625 Map grid num: 26451 effect num : 145
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:54.811286 278175 laser_mapping.cc:378] [ mapping ]: In num: 2524 downsamp 656 Map grid num: 26630 effect num : 137
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:55.045892 278175 laser_mapping.cc:378] [ mapping ]: In num: 2523 downsamp 640 Map grid num: 26821 effect num : 144
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:55.262173 278175 laser_mapping.cc:378] [ mapping ]: In num: 2491 downsamp 617 Map grid num: 26982 effect num : 150
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:55.494612 278175 laser_mapping.cc:378] [ mapping ]: In num: 2478 downsamp 592 Map grid num: 27153 effect num : 137
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:55.686571 278175 laser_mapping.cc:378] [ mapping ]: In num: 2525 downsamp 656 Map grid num: 27347 effect num : 132
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:55.911514 278175 laser_mapping.cc:378] [ mapping ]: In num: 2527 downsamp 651 Map grid num: 27555 effect num : 134
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:56.142313 278175 laser_mapping.cc:378] [ mapping ]: In num: 2497 downsamp 625 Map grid num: 27742 effect num : 135
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:56.351676 278175 laser_mapping.cc:378] [ mapping ]: In num: 2477 downsamp 642 Map grid num: 27904 effect num : 132
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:56.578330 278175 laser_mapping.cc:378] [ mapping ]: In num: 2515 downsamp 628 Map grid num: 28111 effect num : 139
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:56.791775 278175 laser_mapping.cc:378] [ mapping ]: In num: 2492 downsamp 634 Map grid num: 28315 effect num : 120
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:57.032938 278175 laser_mapping.cc:378] [ mapping ]: In num: 2482 downsamp 616 Map grid num: 28567 effect num : 131
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:57.228103 278175 laser_mapping.cc:378] [ mapping ]: In num: 2522 downsamp 653 Map grid num: 28863 effect num : 158
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:57.451817 278175 laser_mapping.cc:378] [ mapping ]: In num: 2523 downsamp 619 Map grid num: 29125 effect num : 140
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:57.667169 278175 laser_mapping.cc:378] [ mapping ]: In num: 2493 downsamp 617 Map grid num: 29372 effect num : 135
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:57.891783 278175 laser_mapping.cc:378] [ mapping ]: In num: 2480 downsamp 616 Map grid num: 29592 effect num : 134
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:58.109812 278175 laser_mapping.cc:378] [ mapping ]: In num: 2523 downsamp 647 Map grid num: 29847 effect num : 125
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:58.317651 278175 laser_mapping.cc:378] [ mapping ]: In num: 2527 downsamp 685 Map grid num: 30152 effect num : 136
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:58.526003 278175 laser_mapping.cc:378] [ mapping ]: In num: 2499 downsamp 651 Map grid num: 30393 effect num : 121
+v_imu.size(): 20
+IMUpose_.size(): 20
+I1209 05:23:58.749111 278175 laser_mapping.cc:378] [ mapping ]: In num: 2478 downsamp 606 Map grid num: 30671 effect num : 107
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:58.977840 278175 laser_mapping.cc:378] [ mapping ]: In num: 2516 downsamp 658 Map grid num: 30984 effect num : 111
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:59.221685 278175 laser_mapping.cc:378] [ mapping ]: In num: 2531 downsamp 696 Map grid num: 31340 effect num : 117
+v_imu.size(): 22
+IMUpose_.size(): 22
+I1209 05:23:59.434182 278175 laser_mapping.cc:378] [ mapping ]: In num: 2506 downsamp 640 Map grid num: 31655 effect num : 106
+v_imu.size(): 21
+IMUpose_.size(): 21
+I1209 05:23:59.682202 278175 laser_mapping.cc:378] [ mapping ]: In num: 2479 downsamp 602 Map grid num: 31940 effect num : 94
+[33m[ WARN] [1796793839.704321225, 45.654000000]: Shutdown request received.[0m
+[33m[ WARN] [1796793839.706263135, 45.655000000]: Reason given for shutdown: [user request][0m
+I1209 05:23:59.919529 278175 run_mapping_online.cc:43] finishing mapping
+I1209 05:23:59.919566 278175 laser_mapping.cc:1139] finish done
+I1209 05:23:59.919576 278175 utils.h:52] >>> ===== Printing run time =====
+I1209 05:23:59.919584 278175 utils.h:54] > [     IVox Add Points ] average time usage: 0.201636 ms , called times: 430
+I1209 05:23:59.919613 278175 utils.h:54] > [     Incremental Mapping ] average time usage: 0.55216 ms , called times: 430
+I1209 05:23:59.919624 278175 utils.h:54] > [     ObsModel (IEKF Build Jacobian) ] average time usage: 0.163831 ms , called times: 1720
+I1209 05:23:59.919637 278175 utils.h:54] > [     ObsModel (Lidar Match) ] average time usage: 0.422255 ms , called times: 1720
+I1209 05:23:59.919651 278175 utils.h:54] > [ Downsample PointCloud ] average time usage: 0.231448 ms , called times: 430
+I1209 05:23:59.919660 278175 utils.h:54] > [ IEKF Solve and Update ] average time usage: 4.32455 ms , called times: 430
+I1209 05:23:59.919848 278175 utils.h:54] > [ Preprocess (Standard) ] average time usage: 0.648533 ms , called times: 433
+I1209 05:23:59.919862 278175 utils.h:54] > [ Undistort Pcl ] average time usage: 4.74575 ms , called times: 431
+I1209 05:23:59.919871 278175 utils.h:59] >>> ===== Printing run time end =====
+I1209 05:23:59.919888 278175 run_mapping_online.cc:47] save trajectory to: ./Log/traj.txt
+[0;31mE1209 05:23:59.919910 278175 laser_mapping.cc:1065] Failed to open traj_file: ./Log/traj.txt
+[mI1209 05:23:59.920408 278175 laser_mapping.h:35] laser mapping deconstruct
+[33m[ WARN] [1796793839.932038893, 45.657000000]: Shutdown request received.[0m
+[33m[ WARN] [1796793839.932195959, 45.657000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1796793839.933531816, 45.657000000]: Shutdown request received.[0m
+[33m[ WARN] [1796793839.933613580, 45.657000000]: Reason given for shutdown: [user request][0m
+... logging to /opt/ros1-slam/logs/7915cc00-f390-11f1-9370-e27f7e63cba6/roslaunch-4999c7bb25e2-278005.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/tmp/m2_mapping_t57.launch
+[1mstarted roslaunch server http://4999c7bb25e2:44105/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /common/imu_topic: /livox/imu
+ * /common/lid_topic: /rslidar_points
+ * /common/time_sync_en: True
+ * /cube_side_length: 1000.0
+ * /debug/state_dump_en: True
+ * /debug/state_dump_path: /opt/ros1-slam/no...
+ * /debug/update_probe_en: True
+ * /debug/update_probe_path: /opt/ros1-slam/no...
+ * /esti_plane_threshold: 0.1
+ * /feature_extract_enable: False
+ * /filter_size_map: 0.3
+ * /filter_size_surf: 0.3
+ * /ivox_grid_resolution: 0.3
+ * /ivox_nearby_type: 18
+ * /map_file_path: 
+ * /mapping/acc_cov: 0.1
+ * /mapping/b_acc_cov: 0.0001
+ * /mapping/b_gyr_cov: 0.0001
+ * /mapping/det_range: 150.0
+ * /mapping/extrinsic_R: [1.0, 0.0, 0.0, 0...
+ * /mapping/extrinsic_T: [0.0, 0.0, 0.0]
+ * /mapping/extrinsic_est_en: False
+ * /mapping/gyr_cov: 0.1
+ * /max_iteration: 3
+ * /path_save_en: True
+ * /pcd_save/interval: -1
+ * /pcd_save/pcd_save_en: False
+ * /preprocess/blind: 0.2
+ * /preprocess/lidar_type: 4
+ * /preprocess/scan_line: 16
+ * /preprocess/time_scale: 0.001
+ * /publish/dense_publish_en: False
+ * /publish/path_publish_en: False
+ * /publish/scan_bodyframe_pub_en: True
+ * /publish/scan_effect_pub_en: True
+ * /publish/scan_publish_en: True
+ * /publish/tf_imu_frame: lio_body_raw
+ * /publish/tf_world_frame: camera_init
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /runtime_pos_log_enable: False
+ * /self_mask_box: [0.0, 0.0, -0.38,...
+ * /self_mask_box_on: 1
+ * /self_mask_drop_invalid: True
+ * /self_mask_margin: 0.05
+ * /use_sim_time: True
+
+NODES
+  /
+    faster_lio_online (faster_lio/run_mapping_online)
+    map_to_lio_world (tf2_ros/static_transform_publisher)
+    map_to_odom_compat (tf2_ros/static_transform_publisher)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/tmp/m2_mapping_t57.launch http://127.0.0.1:11313
+[1mprocess[map_to_lio_world-1]: started with pid [278173][0m
+[1mprocess[map_to_odom_compat-2]: started with pid [278174][0m
+[1mprocess[faster_lio_online-3]: started with pid [278175][0m
+[1m[faster_lio_online-3] process has finished cleanly
+log file: /opt/ros1-slam/logs/7915cc00-f390-11f1-9370-e27f7e63cba6/faster_lio_online-3*.log[0m
+[1m[map_to_lio_world-1] process has finished cleanly
+log file: /opt/ros1-slam/logs/7915cc00-f390-11f1-9370-e27f7e63cba6/map_to_lio_world-1*.log[0m
+[1m[map_to_odom_compat-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/7915cc00-f390-11f1-9370-e27f7e63cba6/map_to_odom_compat-2*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m
