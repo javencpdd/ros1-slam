@@ -1,0 +1,264 @@
+{
+ "card": "T-20261209-14",
+ "date_utc": "2026-12-09",
+ "generation": "05314210a484ff6f3117aa43fa6bd8b4e882f241b855afc0b87bbe9578d0c0f6",
+ "design": "2 轮 × 3 次独立启动（同一配置、同一工装）；外参跑内实读全部 list 9/3（R=I、T=0）",
+ "prelocked_gates": {
+  "per_run": "闭环 out/turn/back 全 done；0 Too few；0 No Effective；fly<1%；lio_gt_delta≤1.0 m；RTF≥0.25",
+  "under": "6 跑极差≤0.6° 且全部∈[0.4,2.0]°"
+ },
+ "runs": [
+  {
+   "run": "r1_1",
+   "onset": 25.895,
+   "turn_cmd": 25.828,
+   "n": 10,
+   "under": 1.68,
+   "sum_gn": -0.513,
+   "effect": 424.7,
+   "res": 0.0162,
+   "lio_loop": 0.713,
+   "gt_loop": 0.643,
+   "lio_gt_delta": 0.069,
+   "samples": 250,
+   "drift": 0.643,
+   "gt_drift": 0.643,
+   "rate_pts": 9.9,
+   "rate_imu": 200.0,
+   "fly": 0.0001,
+   "rtf": 0.44,
+   "lines": 430,
+   "too_few": 0,
+   "no_eff": 0
+  },
+  {
+   "run": "r1_2",
+   "onset": 26.45,
+   "turn_cmd": 26.382,
+   "n": 10,
+   "under": 1.77,
+   "sum_gn": -0.685,
+   "effect": 418.1,
+   "res": 0.0165,
+   "lio_loop": 0.815,
+   "gt_loop": 0.751,
+   "lio_gt_delta": 0.064,
+   "samples": 254,
+   "drift": 0.751,
+   "gt_drift": 0.751,
+   "rate_pts": 10.0,
+   "rate_imu": 200.0,
+   "fly": 0.0001,
+   "rtf": 0.445,
+   "lines": 443,
+   "too_few": 0,
+   "no_eff": 0
+  },
+  {
+   "run": "r1_3",
+   "onset": 25.711,
+   "turn_cmd": 25.631,
+   "n": 10,
+   "under": 1.493,
+   "sum_gn": -0.403,
+   "effect": 419.6,
+   "res": 0.0197,
+   "lio_loop": 0.763,
+   "gt_loop": 0.714,
+   "lio_gt_delta": 0.049,
+   "samples": 254,
+   "drift": 0.714,
+   "gt_drift": 0.714,
+   "rate_pts": 10.0,
+   "rate_imu": 200.0,
+   "fly": 0.0001,
+   "rtf": 0.444,
+   "lines": 433,
+   "too_few": 0,
+   "no_eff": 0
+  },
+  {
+   "run": "r2_1",
+   "onset": 26.06,
+   "turn_cmd": 25.981,
+   "n": 10,
+   "under": 2.27,
+   "sum_gn": -0.602,
+   "effect": 418.3,
+   "res": 0.0205,
+   "lio_loop": 0.701,
+   "gt_loop": 0.613,
+   "lio_gt_delta": 0.088,
+   "samples": 252,
+   "drift": 0.613,
+   "gt_drift": 0.613,
+   "rate_pts": 10.0,
+   "rate_imu": 200.0,
+   "fly": 0.0001,
+   "rtf": 0.449,
+   "lines": 438,
+   "too_few": 0,
+   "no_eff": 0
+  },
+  {
+   "run": "r2_2",
+   "onset": 26.26,
+   "turn_cmd": 26.185,
+   "n": 10,
+   "under": 1.643,
+   "sum_gn": -0.381,
+   "effect": 422.9,
+   "res": 0.0168,
+   "lio_loop": 0.733,
+   "gt_loop": 0.65,
+   "lio_gt_delta": 0.083,
+   "samples": 232,
+   "drift": 0.65,
+   "gt_drift": 0.65,
+   "rate_pts": 9.2,
+   "rate_imu": 200.0,
+   "fly": 0.0001,
+   "rtf": 0.416,
+   "lines": 416,
+   "too_few": 0,
+   "no_eff": 0
+  },
+  {
+   "run": "r2_3",
+   "onset": 25.639,
+   "turn_cmd": 25.568,
+   "n": 9,
+   "under": 2.424,
+   "sum_gn": -0.512,
+   "effect": 417.2,
+   "res": 0.0172,
+   "lio_loop": 0.571,
+   "gt_loop": 0.451,
+   "lio_gt_delta": 0.12,
+   "samples": 249,
+   "drift": 0.451,
+   "gt_drift": 0.451,
+   "rate_pts": 10.0,
+   "rate_imu": 200.0,
+   "fly": 0.0001,
+   "rtf": 0.446,
+   "lines": 431,
+   "too_few": 0,
+   "no_eff": 0
+  }
+ ],
+ "stats": {
+  "under": {
+   "min": 1.493,
+   "max": 2.424,
+   "range": 0.931,
+   "mean": 1.88,
+   "values": [
+    1.68,
+    1.77,
+    1.493,
+    2.27,
+    1.643,
+    2.424
+   ]
+  },
+  "sum_gn": {
+   "min": -0.685,
+   "max": -0.381,
+   "range": 0.304,
+   "mean": -0.516,
+   "values": [
+    -0.513,
+    -0.685,
+    -0.403,
+    -0.602,
+    -0.381,
+    -0.512
+   ]
+  },
+  "effect": {
+   "min": 417.2,
+   "max": 424.7,
+   "range": 7.5,
+   "mean": 420.1333,
+   "values": [
+    424.7,
+    418.1,
+    419.6,
+    418.3,
+    422.9,
+    417.2
+   ]
+  },
+  "res": {
+   "min": 0.0162,
+   "max": 0.0205,
+   "range": 0.0043,
+   "mean": 0.0178,
+   "values": [
+    0.0162,
+    0.0165,
+    0.0197,
+    0.0205,
+    0.0168,
+    0.0172
+   ]
+  },
+  "fly": {
+   "min": 0.0001,
+   "max": 0.0001,
+   "range": 0.0,
+   "mean": 0.0001,
+   "values": [
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001
+   ]
+  },
+  "lio_gt_delta": {
+   "min": 0.049,
+   "max": 0.12,
+   "range": 0.071,
+   "mean": 0.0788,
+   "values": [
+    0.069,
+    0.064,
+    0.049,
+    0.088,
+    0.083,
+    0.12
+   ]
+  },
+  "rtf": {
+   "min": 0.416,
+   "max": 0.449,
+   "range": 0.033,
+   "mean": 0.44,
+   "values": [
+    0.44,
+    0.445,
+    0.444,
+    0.449,
+    0.416,
+    0.446
+   ]
+  }
+ },
+ "gate_result": {
+  "per_run_all_pass": true,
+  "under_all_in_0p4_2p0": false,
+  "under_range_le_0p6": false,
+  "round1_range": 0.277,
+  "round2_range": 0.781,
+  "verdict": "结构门 6/6 PASS；under 稳定性 FAIL（极差 0.931°>0.6°，r2_1/r2_3 超 2.0°）"
+ },
+ "notes": [
+  "r2_3 窗口内仅 9 帧（其余 10 帧），窗口采样本身贡献部分方差",
+  "effect 极差 7.5（1.8%）、res 极差 0.0043（26%）、Σgn 极差 0.304°——均远小于 under 的 0.931°",
+  "6 跑全程无发散：lio_gt_delta 0.049–0.120 m，fly 0.0001，0 Too few/No Effective",
+  "A③ 每跑仍 FAIL 且 drift=gt_drift（场景回程非归零，见 evidence_extrinsic_fix）"
+ ]
+}

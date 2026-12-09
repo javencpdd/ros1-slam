@@ -1,0 +1,6 @@
+SMOKE start=(0.000,0.000) imu_yaw0=0.000
+SMOKE phase_fwd_out_done
+SMOKE phase_turn180_done
+SMOKE phase_fwd_back_done
+SMOKE_LIO lio_loop=0.815 gt_loop=0.751 lio_gt_delta=0.064 samples=254 yaw_check=NA
+SMOKE drift=0.751 gt_drift=0.751 rate_pts=10.0 rate_imu=200.0 fly_ratio=0.0001 rtf_motion=0.445 mw_sim=25.5 mw_wall=57.3 phases out=True turn=True back=True
