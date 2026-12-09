@@ -374,3 +374,19 @@
 - 无效轮：attempt1 注入点被 `sim_extrinsic_zero` 条件 param 覆盖（两臂均 false），原件压缩保留；attempt2 注入移至 launch 末尾。
 - 证据：`evidence_extrinsic/README.md`、`{A1,B1,A2,B2,A3,B3}/`、`pilot_A1/`、`attempt1_both_false/`、`driver.out/rc`；工装 `scripts/verify/lio_t63_ext_{diag,run,ab}.sh`；L1 见该目录报告。
 - 边界：纯仿真、3+3；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。
+
+## 24. 2026-12-09 T-64：有效对应几何桶（第八例外，默认关闭）
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 观测扩展 | gp 增有效对应 range/inc/res 三组 4 桶（n/h/g）；`.cc` +37、0 删除；`.h` 不变；默认关；note/04 第八例外 | 只读、默认不变 |
+| 代际/运行 | build_key `d832f00b…`、identity `95b77031…`、lib `97055b99…`；rc=0；三跑 `lio_loop` 29.525/93.053/1.697；A③ 全 FAIL、A④ 1P/1F/1P；首秒 under 1.295/1.064/1.700 | 低偏置三轮 |
+| 几何桶（首秒 step°） | **res>0.1：−0.198/−0.165/−0.172**（n≈340）；res 0.05–0.1：−0.112/−0.081/−0.073；res<0.02≈0 | 高残差主负 |
+|  | **inc>0.8：−0.485/−0.822/−0.398**（n≈700）；inc<0.2：−0.141/−0.108/−0.009；0.2–0.5 多为正 | 高入射角最强 |
+|  | **range<2：−0.438/−0.539/−0.374**；**4–8：−0.408/−0.350/−0.402**；>8 正（抵消） | 近/中距负 |
+| 完整性 | 三跑 `bucket_sum_mismatch_frames=0`；四桶 n 和=valid | 分桶可信 |
+| 判定 | 负航向结构上集中“高残差+高入射角+近距”对应；run3 loop 仅 1.7 m 时模式仍在 ⇒ 非发散次生。下一步候选：按 |r| Huber（δ≈0.05–0.1）或入射角/法向门控，默认关单变量 A/B；修法属 L2 | 生产/判据未改；S3 挂账、M2 未启动 |
+
+- 过程：run1 误写 T-58 gate 目录后已移回并从提交恢复；run2/3 首版 runner `set -e` 提前退出已修，rc 按 smoke 结果补 1。
+- 证据：`evidence_geom/README.md`、`run{1,2,3}/`（probe/analysis/geom/console）、`build_t64.*`、`generation_identity.txt`；工装 `scripts/verify/lio_t64_geom_analysis.py`、`lio_t64_geom_{run,ab}.sh`；L1 见该目录报告。
+- 边界：纯仿真、三轮低偏置；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。

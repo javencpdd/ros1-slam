@@ -685,6 +685,10 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
         long bacc_n[4] = {0, 0, 0, 0}, bst_n[4] = {0, 0, 0, 0}, bpj_n[4] = {0, 0, 0, 0};
         double bacc_g[4] = {0.0, 0.0, 0.0, 0.0}, bst_g[4] = {0.0, 0.0, 0.0, 0.0},
                bpj_g[4] = {0.0, 0.0, 0.0, 0.0};
+        // T-64：有效对应的距离/入射角/残差桶（仅观测）。
+        long rng_n[4] = {0, 0, 0, 0}, inc_n[4] = {0, 0, 0, 0}, res_n[4] = {0, 0, 0, 0};
+        double rng_h[4] = {0.0, 0.0, 0.0, 0.0}, inc_h[4] = {0.0, 0.0, 0.0, 0.0}, res_h[4] = {0.0, 0.0, 0.0, 0.0};
+        double rng_g[4] = {0.0, 0.0, 0.0, 0.0}, inc_g[4] = {0.0, 0.0, 0.0, 0.0}, res_g[4] = {0.0, 0.0, 0.0, 0.0};
         auto bin_of = [](const common::V3D &nb) {
             double az = std::atan2(nb[1], nb[0]);
             int b = static_cast<int>(std::floor((az + 0.7853981633974483) / 1.5707963267948966));
@@ -726,6 +730,22 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
                 g_valid += r * j;
                 bacc_n[bin]++;
                 bacc_g[bin] += r * j;
+                // 距离/入射角/|残差|桶（有效对应，仅观测）。
+                double pn = p_body.cast<double>().norm();
+                double incv = pn > 1e-9 ? std::fabs(nb.dot(p_body.cast<double>() / pn)) : 0.0;
+                double ar = std::fabs(r);
+                int rb = pn < 2.0 ? 0 : (pn < 4.0 ? 1 : (pn < 8.0 ? 2 : 3));
+                int ib = incv < 0.2 ? 0 : (incv < 0.5 ? 1 : (incv < 0.8 ? 2 : 3));
+                int sb = ar < 0.02 ? 0 : (ar < 0.05 ? 1 : (ar < 0.1 ? 2 : 3));
+                rng_n[rb]++;
+                rng_h[rb] += j * j;
+                rng_g[rb] += r * j;
+                inc_n[ib]++;
+                inc_h[ib] += j * j;
+                inc_g[ib] += r * j;
+                res_n[sb]++;
+                res_h[sb] += j * j;
+                res_g[sb] += r * j;
             } else {
                 double r_old = static_cast<double>(residuals_[i]);
                 n_stale++;
@@ -763,6 +783,23 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
         for (int b = 0; b < 4; ++b) os << (b ? "," : "") << bpj_n[b];
         os << "],\"bin_prej_g\":[";
         for (int b = 0; b < 4; ++b) os << (b ? "," : "") << bpj_g[b];
+        auto arr_l = [&os](const char *name, const long *v) {
+            os << "],\"" << name << "\":[";
+            for (int b = 0; b < 4; ++b) os << (b ? "," : "") << v[b];
+        };
+        auto arr_d = [&os](const char *name, const double *v) {
+            os << "],\"" << name << "\":[";
+            for (int b = 0; b < 4; ++b) os << (b ? "," : "") << v[b];
+        };
+        arr_l("range_n", rng_n);
+        arr_d("range_h", rng_h);
+        arr_d("range_g", rng_g);
+        arr_l("inc_n", inc_n);
+        arr_d("inc_h", inc_h);
+        arr_d("inc_g", inc_g);
+        arr_l("res_n", res_n);
+        arr_d("res_h", res_h);
+        arr_d("res_g", res_g);
         os << "]}";
         gate_probe_json_ = os.str();
     }
