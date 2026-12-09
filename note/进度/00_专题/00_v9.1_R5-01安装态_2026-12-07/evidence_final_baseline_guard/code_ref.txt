@@ -1,0 +1,14 @@
+# T-20261210-03 证据引用（note 纪律：不放入代码副本，只记 commit+路径+blob/指纹）
+commit=e3fbe2a6b4d6a40fde24b1bda565f42644f61cf9
+# 复用工装（本卡未改，取同一 commit blob）
+run=scripts/verify/lio_turn_bag_run.sh blob=a76bdd579fee38122d262acb7d3a7d6456a22d1b
+diag=scripts/verify/lio_t57_plane_diag.sh blob=9585332cefb8f7464e31a0c958d7685d5979416a
+t54=scripts/verify/lio_t54_update_analysis.py blob=c17bf7fcee40616bf8cd56346b1a3ce227aacae8
+under_locked=scripts/verify/lio_under_locked_recompute.py blob=fc386ce1ff098abc8cd27e43e0ff23241c8b1cc8
+# 代际（仓外 workspaces，不入仓）
+generation=8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b
+identity_sha256=39cb9f2149badacf815586a37bfc0c589e858fd91d3579e124a58bc02413a64b
+libfaster_lio.so sha256=b52e70308581f044b4c9c8bee0bbc7f1b72989d5d9e6f3a0b87c998b7061c499
+run_mapping_online sha256=1e4b0001e2a66a8c8e1d7875354c21e9634676c4b31d9209673758482d109ef4
+# 对照基线（前卡 T-20261209-14）
+baseline_evidence_commit=41605602
