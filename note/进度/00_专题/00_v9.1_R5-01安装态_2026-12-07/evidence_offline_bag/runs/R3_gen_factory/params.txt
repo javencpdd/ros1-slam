@@ -1,0 +1,40 @@
+/use_sim_time=true
+/esti_plane_threshold=0.1
+/faster_lio_online/esti_plane_threshold=<unset>
+/debug/update_probe_en=true
+/debug/update_probe_path=/tmp/offline_bag_deskew/diag_out/D4/update_probe.jsonl
+/debug/robust_residual_en=<unset>
+/debug/state_dump_en=<unset>
+/common/lid_topic=/rslidar_points
+/common/imu_topic=/livox/imu
+/common/time_sync_en=true
+/preprocess/lidar_type=4
+/preprocess/scan_line=16
+/preprocess/time_scale=0.001
+/preprocess/blind=0.2
+/filter_size_surf=0.3
+/max_iteration=3
+/mapping/extrinsic_est_en=true
+/mapping/extrinsic_R=- 1.0
+- 0.0
+- 0.0
+- 0.0
+- 1.0
+- 0.0
+- 0.0
+- 0.0
+- 1.0
+/mapping/extrinsic_T=- -0.011
+- -0.02329
+- 0.04412
+/pcd_save/pcd_save_en=false
+/publish/tf_imu_frame=lio_body_raw
+type/mapping/extrinsic_R=list size=9
+type/mapping/extrinsic_T=list size=3
+BACKEND=gen
+LAUNCH_ARGS=sim_extrinsic_zero:=false
+DESKEW_EN_env=1
+node_pid=298919
+node_cwd=/tmp/offline_bag_deskew/D4/ros_home
+libfaster_lio_map=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/b4dec08eb242294adb628bdf39bbedb88a5acc60d7cc1e664af3a7d9fabc3373/install/lib/libfaster_lio.so
+a4cb2e112cd04d42950ad070cd5d4e0a8a0bc112e98eb51668acadd87577f44b  /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/b4dec08eb242294adb628bdf39bbedb88a5acc60d7cc1e664af3a7d9fabc3373/install/lib/libfaster_lio.so

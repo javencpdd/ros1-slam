@@ -1,0 +1,25 @@
+{
+ "run_id": "D3",
+ "backend": "gen",
+ "deskew_en": 1,
+ "generation": "b4dec08eb242294adb628bdf39bbedb88a5acc60d7cc1e664af3a7d9fabc3373",
+ "master_port": 11321,
+ "play_rate": 0.5,
+ "clock_hz": 1000.0,
+ "play_topics": [
+  "/rslidar_points",
+  "/livox/imu",
+  "/sim/odom_gt"
+ ],
+ "record_topics": [
+  "/Odometry",
+  "/cloud_registered",
+  "/sim/odom_gt"
+ ],
+ "bag": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_turn_bag/run1/turn_raw.bag",
+ "work_dir": "/tmp/offline_bag_deskew/D3",
+ "started_utc": "2026-12-09T11:39:00Z",
+ "ended_utc": "2026-12-09T11:40:45Z",
+ "rc": 0,
+ "note": "离线回放；唯一变量 DESKEW_EN；launch 仅注入 update probe"
+}

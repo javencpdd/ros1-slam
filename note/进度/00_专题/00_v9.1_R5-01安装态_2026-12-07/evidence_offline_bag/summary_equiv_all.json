@@ -1,0 +1,563 @@
+{
+ "ref": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_turn_bag/run1",
+ "runs": {
+  "R0_outrepo_nopin": {
+   "run": "R0_outrepo_nopin",
+   "dir": "/tmp/offline_bag_deskew/diag_out/D1",
+   "backend": null,
+   "deskew_en": 1,
+   "counts": {
+    "probe": 0,
+    "odom": 0,
+    "gt": 0,
+    "src_odom": 0,
+    "cloud": 0
+   },
+   "continuity": {
+    "odom_gap_max_s": null,
+    "odom_gap_med_s": null,
+    "probe_seq_missing": 0,
+    "probe_stamp_gap_max_s": null
+   },
+   "loop": {
+    "lio_loop_m": null,
+    "gt_loop_m": null,
+    "lio_gt_delta_m": null,
+    "lio_loop_close_to_gt": false,
+    "src_lio_loop_m": null
+   },
+   "cloud": {
+    "n_points_min": null,
+    "n_points_med": null,
+    "n_points_max": null
+   },
+   "update": {
+    "onset": null,
+    "turn_cmd": null,
+    "under_deg": null,
+    "sum_d_yaw_deg": null,
+    "sum_gn_step_deg": null,
+    "mean_effect": null,
+    "mean_res_abs": null,
+    "n_frames": null,
+    "first_post_abnormal": null,
+    "phase_boundaries": null
+   },
+   "console": {
+    "exists": true,
+    "too_few_points": 300,
+    "no_point_skip": 2,
+    "deskew_enabled_receipts": 301,
+    "deskew_disabled_receipts": 0,
+    "imu_initial_done": true,
+    "mapping_lines": 0,
+    "in_num_min": null,
+    "in_num_med": null,
+    "downsamp_min": null,
+    "downsamp_med": null,
+    "downsamp_max": null,
+    "effect_num_med": null
+   },
+   "gate": {
+    "E1_odom_frames_290_310": false,
+    "E2_no_too_few_points": false,
+    "E3_downsamp_ge_50": false,
+    "E4_lio_loop_10_1000m": false,
+    "E5_under_1_3deg": false,
+    "E6_deskew_receipt": true,
+    "E8_continuity": false
+   },
+   "gate_all_pass": false,
+   "equivalence_vs_ref": {
+    "probe": {
+     "n_matched": 0
+    },
+    "traj_vs_src_odom": {
+     "n_matched": 0
+    }
+   },
+   "E7_diag_close": false
+  },
+  "R1_gen_nopin": {
+   "run": "R1_gen_nopin",
+   "dir": "/tmp/offline_bag_deskew/diag_out/D2",
+   "backend": "gen",
+   "deskew_en": 1,
+   "counts": {
+    "probe": 0,
+    "odom": 0,
+    "gt": 0,
+    "src_odom": 0,
+    "cloud": 0
+   },
+   "continuity": {
+    "odom_gap_max_s": null,
+    "odom_gap_med_s": null,
+    "probe_seq_missing": 0,
+    "probe_stamp_gap_max_s": null
+   },
+   "loop": {
+    "lio_loop_m": null,
+    "gt_loop_m": null,
+    "lio_gt_delta_m": null,
+    "lio_loop_close_to_gt": false,
+    "src_lio_loop_m": null
+   },
+   "cloud": {
+    "n_points_min": null,
+    "n_points_med": null,
+    "n_points_max": null
+   },
+   "update": {
+    "onset": null,
+    "turn_cmd": null,
+    "under_deg": null,
+    "sum_d_yaw_deg": null,
+    "sum_gn_step_deg": null,
+    "mean_effect": null,
+    "mean_res_abs": null,
+    "n_frames": null,
+    "first_post_abnormal": null,
+    "phase_boundaries": null
+   },
+   "console": {
+    "exists": true,
+    "too_few_points": 300,
+    "no_point_skip": 2,
+    "deskew_enabled_receipts": 0,
+    "deskew_disabled_receipts": 0,
+    "imu_initial_done": true,
+    "mapping_lines": 0,
+    "in_num_min": null,
+    "in_num_med": null,
+    "downsamp_min": null,
+    "downsamp_med": null,
+    "downsamp_max": null,
+    "effect_num_med": null
+   },
+   "gate": {
+    "E1_odom_frames_290_310": false,
+    "E2_no_too_few_points": false,
+    "E3_downsamp_ge_50": false,
+    "E4_lio_loop_10_1000m": false,
+    "E5_under_1_3deg": false,
+    "E6_deskew_receipt": null,
+    "E8_continuity": false
+   },
+   "gate_all_pass": false,
+   "equivalence_vs_ref": {
+    "probe": {
+     "n_matched": 0
+    },
+    "traj_vs_src_odom": {
+     "n_matched": 0
+    }
+   },
+   "E7_diag_close": false
+  },
+  "R2_gen_zero": {
+   "run": "R2_gen_zero",
+   "dir": "/tmp/offline_bag_deskew/diag_out/D3",
+   "backend": "gen",
+   "deskew_en": 1,
+   "counts": {
+    "probe": 299,
+    "odom": 299,
+    "gt": 1537,
+    "src_odom": 302,
+    "cloud": 299
+   },
+   "continuity": {
+    "odom_gap_max_s": 0.20578,
+    "odom_gap_med_s": 0.1006,
+    "probe_seq_missing": 0,
+    "probe_stamp_gap_max_s": 0.20578
+   },
+   "loop": {
+    "lio_loop_m": 0.716,
+    "gt_loop_m": 0.7269,
+    "lio_gt_delta_m": -0.0109,
+    "lio_loop_close_to_gt": true,
+    "src_lio_loop_m": 484.1996
+   },
+   "cloud": {
+    "n_points_min": 307,
+    "n_points_med": 446.0,
+    "n_points_max": 678
+   },
+   "update": {
+    "onset": 25.7,
+    "turn_cmd": 25.624,
+    "under_deg": 1.265,
+    "sum_d_yaw_deg": -1.265,
+    "sum_gn_step_deg": -0.634,
+    "mean_effect": 420.8,
+    "mean_res_abs": 0.0202,
+    "n_frames": 10,
+    "first_post_abnormal": 25.86986,
+    "phase_boundaries": [
+     [
+      "out",
+      15.789
+     ],
+     [
+      "post",
+      25.624
+     ],
+     [
+      "turn",
+      25.624
+     ],
+     [
+      "post",
+      31.275
+     ],
+     [
+      "back",
+      31.276
+     ],
+     [
+      "post",
+      40.964
+     ]
+    ]
+   },
+   "console": {
+    "exists": true,
+    "too_few_points": 0,
+    "no_point_skip": 2,
+    "deskew_enabled_receipts": 0,
+    "deskew_disabled_receipts": 0,
+    "imu_initial_done": true,
+    "mapping_lines": 299,
+    "in_num_min": 2473,
+    "in_num_med": 3212.0,
+    "downsamp_min": 307,
+    "downsamp_med": 446.0,
+    "downsamp_max": 678,
+    "effect_num_med": 411.0
+   },
+   "gate": {
+    "E1_odom_frames_290_310": true,
+    "E2_no_too_few_points": true,
+    "E3_downsamp_ge_50": true,
+    "E4_lio_loop_10_1000m": false,
+    "E5_under_1_3deg": true,
+    "E6_deskew_receipt": null,
+    "E8_continuity": true
+   },
+   "gate_all_pass": false,
+   "equivalence_vs_ref": {
+    "probe": {
+     "n_matched": 299,
+     "n_run": 299,
+     "n_ref": 431,
+     "d_yaw_abs_mean_deg": 0.68513,
+     "d_yaw_abs_max_deg": 5.54514,
+     "effect_rel_mean": 1.47569,
+     "res_abs_mean_delta": 0.035454
+    },
+    "traj_vs_src_odom": {
+     "n_matched": 299,
+     "pos_delta_mean_m": 61.17665,
+     "pos_delta_max_m": 484.28476
+    }
+   },
+   "E7_diag_close": false
+  },
+  "R3_gen_factory": {
+   "run": "R3_gen_factory",
+   "dir": "/tmp/offline_bag_deskew/diag_out/D4",
+   "backend": "gen",
+   "deskew_en": 1,
+   "counts": {
+    "probe": 300,
+    "odom": 300,
+    "gt": 1537,
+    "src_odom": 302,
+    "cloud": 300
+   },
+   "continuity": {
+    "odom_gap_max_s": 0.20578,
+    "odom_gap_med_s": 0.1006,
+    "probe_seq_missing": 0,
+    "probe_stamp_gap_max_s": 0.20578
+   },
+   "loop": {
+    "lio_loop_m": 0.7587,
+    "gt_loop_m": 0.7269,
+    "lio_gt_delta_m": 0.0318,
+    "lio_loop_close_to_gt": true,
+    "src_lio_loop_m": 484.1996
+   },
+   "cloud": {
+    "n_points_min": 308,
+    "n_points_med": 448.0,
+    "n_points_max": 678
+   },
+   "update": {
+    "onset": 25.7,
+    "turn_cmd": 25.624,
+    "under_deg": 2.451,
+    "sum_d_yaw_deg": -2.451,
+    "sum_gn_step_deg": -0.744,
+    "mean_effect": 416.8,
+    "mean_res_abs": 0.0169,
+    "n_frames": 10,
+    "first_post_abnormal": 26.07652,
+    "phase_boundaries": [
+     [
+      "out",
+      15.789
+     ],
+     [
+      "post",
+      25.624
+     ],
+     [
+      "turn",
+      25.624
+     ],
+     [
+      "post",
+      31.275
+     ],
+     [
+      "back",
+      31.276
+     ],
+     [
+      "post",
+      40.964
+     ]
+    ]
+   },
+   "console": {
+    "exists": true,
+    "too_few_points": 0,
+    "no_point_skip": 2,
+    "deskew_enabled_receipts": 0,
+    "deskew_disabled_receipts": 0,
+    "imu_initial_done": true,
+    "mapping_lines": 300,
+    "in_num_min": 2473,
+    "in_num_med": 3211.5,
+    "downsamp_min": 308,
+    "downsamp_med": 448.0,
+    "downsamp_max": 678,
+    "effect_num_med": 412.0
+   },
+   "gate": {
+    "E1_odom_frames_290_310": true,
+    "E2_no_too_few_points": true,
+    "E3_downsamp_ge_50": true,
+    "E4_lio_loop_10_1000m": false,
+    "E5_under_1_3deg": true,
+    "E6_deskew_receipt": null,
+    "E8_continuity": true
+   },
+   "gate_all_pass": false,
+   "equivalence_vs_ref": {
+    "probe": {
+     "n_matched": 299,
+     "n_run": 300,
+     "n_ref": 431,
+     "d_yaw_abs_mean_deg": 0.70781,
+     "d_yaw_abs_max_deg": 6.22982,
+     "effect_rel_mean": 1.47018,
+     "res_abs_mean_delta": 0.034552
+    },
+    "traj_vs_src_odom": {
+     "n_matched": 299,
+     "pos_delta_mean_m": 61.18866,
+     "pos_delta_max_m": 484.27147
+    }
+   },
+   "E7_diag_close": false
+  },
+  "R4_outrepo_deskew1": {
+   "run": "R4_outrepo_deskew1",
+   "dir": "/tmp/offline_bag_deskew/diag_out/D5",
+   "backend": "outrepo",
+   "deskew_en": 1,
+   "counts": {
+    "probe": 299,
+    "odom": 299,
+    "gt": 1537,
+    "src_odom": 302,
+    "cloud": 299
+   },
+   "continuity": {
+    "odom_gap_max_s": 0.20578,
+    "odom_gap_med_s": 0.1006,
+    "probe_seq_missing": 0,
+    "probe_stamp_gap_max_s": 0.20578
+   },
+   "loop": {
+    "lio_loop_m": 0.7152,
+    "gt_loop_m": 0.7269,
+    "lio_gt_delta_m": -0.0117,
+    "lio_loop_close_to_gt": true,
+    "src_lio_loop_m": 484.1996
+   },
+   "cloud": {
+    "n_points_min": 307,
+    "n_points_med": 447.0,
+    "n_points_max": 678
+   },
+   "update": {
+    "onset": 25.7,
+    "turn_cmd": 25.624,
+    "under_deg": 1.261,
+    "sum_d_yaw_deg": -1.261,
+    "sum_gn_step_deg": -0.555,
+    "mean_effect": 415.8,
+    "mean_res_abs": 0.0195,
+    "n_frames": 10,
+    "first_post_abnormal": 25.86986,
+    "phase_boundaries": [
+     [
+      "out",
+      15.789
+     ],
+     [
+      "post",
+      25.624
+     ],
+     [
+      "turn",
+      25.624
+     ],
+     [
+      "post",
+      31.275
+     ],
+     [
+      "back",
+      31.276
+     ],
+     [
+      "post",
+      40.964
+     ]
+    ]
+   },
+   "console": {
+    "exists": true,
+    "too_few_points": 0,
+    "no_point_skip": 2,
+    "deskew_enabled_receipts": 300,
+    "deskew_disabled_receipts": 0,
+    "imu_initial_done": true,
+    "mapping_lines": 299,
+    "in_num_min": 2473,
+    "in_num_med": 3212.0,
+    "downsamp_min": 307,
+    "downsamp_med": 447.0,
+    "downsamp_max": 678,
+    "effect_num_med": 409.0
+   },
+   "gate": {
+    "E1_odom_frames_290_310": true,
+    "E2_no_too_few_points": true,
+    "E3_downsamp_ge_50": true,
+    "E4_lio_loop_10_1000m": false,
+    "E5_under_1_3deg": true,
+    "E6_deskew_receipt": true,
+    "E8_continuity": true
+   },
+   "gate_all_pass": false,
+   "equivalence_vs_ref": {
+    "probe": {
+     "n_matched": 299,
+     "n_run": 299,
+     "n_ref": 431,
+     "d_yaw_abs_mean_deg": 0.69412,
+     "d_yaw_abs_max_deg": 5.8114,
+     "effect_rel_mean": 1.46509,
+     "res_abs_mean_delta": 0.034474
+    },
+    "traj_vs_src_odom": {
+     "n_matched": 299,
+     "pos_delta_mean_m": 61.17604,
+     "pos_delta_max_m": 484.28962
+    }
+   },
+   "E7_diag_close": false
+  }
+ },
+ "arms": {
+  "A": {
+   "n": 0,
+   "runs": [],
+   "under_deg": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   },
+   "sum_gn_step_deg": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   },
+   "mean_effect": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   },
+   "mean_res_abs": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   },
+   "lio_loop_m": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   }
+  },
+  "B": {
+   "n": 0,
+   "runs": [],
+   "under_deg": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   },
+   "sum_gn_step_deg": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   },
+   "mean_effect": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   },
+   "mean_res_abs": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   },
+   "lio_loop_m": {
+    "mean": null,
+    "min": null,
+    "max": null,
+    "values": []
+   }
+  }
+ },
+ "verdict_inputs": {
+  "baseline_runs": [],
+  "baseline_gate_all_pass": false
+ }
+}

@@ -1,0 +1,42 @@
+== rostopic list -v ==
+
+Published topics:
+ * /rosout_agg [rosgraph_msgs/Log] 1 publisher
+ * /rosout [rosgraph_msgs/Log] 3 publishers
+ * /tf_static [tf2_msgs/TFMessage] 2 publishers
+ * /cloud_registered [sensor_msgs/PointCloud2] 1 publisher
+ * /cloud_registered_body [sensor_msgs/PointCloud2] 1 publisher
+ * /cloud_registered_effect_world [sensor_msgs/PointCloud2] 1 publisher
+ * /Odometry [nav_msgs/Odometry] 1 publisher
+ * /path [nav_msgs/Path] 1 publisher
+
+Subscribed topics:
+ * /rosout [rosgraph_msgs/Log] 1 subscriber
+ * /clock [rosgraph_msgs/Clock] 3 subscribers
+ * /rslidar_points [sensor_msgs/PointCloud2] 1 subscriber
+ * /livox/imu [sensor_msgs/Imu] 1 subscriber
+
+== rostopic info /rslidar_points ==
+Type: sensor_msgs/PointCloud2
+
+Publishers: None
+
+Subscribers: 
+ * /faster_lio_online (http://4999c7bb25e2:45075/)
+
+
+== rostopic info /livox/imu ==
+Type: sensor_msgs/Imu
+
+Publishers: None
+
+Subscribers: 
+ * /faster_lio_online (http://4999c7bb25e2:45075/)
+
+
+== rosnode list ==
+/faster_lio_online
+/map_to_lio_world
+/map_to_odom_compat
+/rosout
+sub_gate_ok=1

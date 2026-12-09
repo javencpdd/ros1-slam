@@ -1,0 +1,25 @@
+--- /opt/ros1-slam/subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch	2026-12-04 19:01:44.829086607 +0000
++++ /tmp/offline_bag_deskew/D4/m2_mapping_replay.launch	2026-12-09 11:42:50.882896138 +0000
+@@ -5,6 +5,8 @@
+        优雅停机（SIGINT）后 faster_lio 落盘 data/maps/lite3.pcd，m2_smoke 负责转存 sim_venue.pcd 并恢复样张。 -->
+   <arg name="pcd_save" default="false"/>
+   <rosparam command="load" file="$(find lite3_slam)/config/faster_lio_outdoor.yaml"/>
++  <param name="debug/update_probe_en" value="true"/>
++  <param name="debug/update_probe_path" value="/tmp/offline_bag_deskew/diag_out/D4/update_probe.jsonl"/>
+   <param name="use_sim_time" value="true"/>
+   <!-- ★仿真专用外参置零★（2026-11-28）：outdoor yaml 的 extrinsic_T 是**真机**
+        Mid-360 工厂外参 [-0.011,-0.02329,0.04412]（lidar 在 IMU 系中的位置）。
+@@ -19,9 +21,10 @@
+        Gazebo IMU 插件直发，但同点同向的结论不变）。沿用生产 Mid-360 工厂外参会让
+        /Odometry.z 从第一帧带 -4.4 cm 固定偏置。sim_extrinsic_zero:=false 可复现旧读数。 -->
+   <arg name="sim_extrinsic_zero" default="true"/>
+-  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_R"
+-         value="[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]"/>
+-  <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_T" value="[0.0, 0.0, 0.0]"/>
++  <rosparam if="$(arg sim_extrinsic_zero)">
++mapping/extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
++mapping/extrinsic_T: [0.0, 0.0, 0.0]
++  </rosparam>
+   <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_est_en" value="false"/>
+   <param name="pcd_save/pcd_save_en" value="$(arg pcd_save)"/>
+   <!-- Raw LIO TF is not a production edge. The graph-owned lio_gate republishes

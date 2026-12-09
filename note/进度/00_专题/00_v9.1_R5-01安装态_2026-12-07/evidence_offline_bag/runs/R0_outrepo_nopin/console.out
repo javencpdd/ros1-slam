@@ -1,0 +1,1302 @@
+I1209 11:20:34.751302 291861 laser_mapping.cc:146] [update-probe] enabled -> /tmp/offline_bag_deskew/diag_out/D1/update_probe.jsonl
+I1209 11:20:34.753060 291861 laser_mapping.cc:156] lidar_type 4
+I1209 11:20:34.753082 291861 laser_mapping.cc:168] Using C16 Lidar
+[diag] extrinsic extrinT_size=0 extrinR_size=0 T=(3.000000,0.000000,0.000000) R=(9.0000,0.0000,0.0000,0.0000,512342494749465783789797483620487471564763555277727396534554303887238861302646086611052265472.0000,1141773288620432798753206842970290138223307703078763621676420736625687384924562722887509775082527010335067824660516588280697339878834715858164066828152258374812460554452234160927815614400519904291155889350534455791826441069446461745254071533568.0000,0.0000,0.0000,60218302307511511537386301794430792741274805355628713988663055239668969261695095638901674801146626518037681302797461087090414835129651090104755951763456.0000)
+I1209 11:20:48.053550 291861 pointcloud_preprocess.cc:330] [C13-乙] 盒生效回执：box_on=1 心=(0,0,-0.38) 半宽(含外扩)=(0.26,0.205,0.16) 剔无效=1 兜底球 blind 由调用方传入 ⇒ **只覆盖 C16Handler**（H2）
+[diag] ==== frame=1 bag_time=15.692000 end_time=15.772235 undistort=0 flg_first=1 grids=0
+[0;33mW1209 11:20:48.053870 291861 laser_mapping.cc:355] No point, skip this scan!
+[mI1209 11:20:48.277381 291861 imu_processing.hpp:323] IMU Initial Done
+[diag] ==== frame=2 bag_time=15.789000 end_time=15.869100 undistort=0 flg_first=1 grids=0
+[0;33mW1209 11:20:48.277475 291861 laser_mapping.cc:355] No point, skip this scan!
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:48.461444 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[diag] ==== frame=3 bag_time=15.893000 end_time=15.971840 undistort=2761 flg_first=1 grids=0
+[diag] undistort n=2761 nonfinite=2761 min=(1000000015047466219876688855040.000,1000000015047466219876688855040.000,1000000015047466219876688855040.000) max=(-1000000015047466219876688855040.000,-1000000015047466219876688855040.000,-1000000015047466219876688855040.000)
+[diag] SEED before grids=0
+[diag] seed_points n=2761 nonfinite=2761 min=(1000000015047466219876688855040.000,1000000015047466219876688855040.000,1000000015047466219876688855040.000) max=(-1000000015047466219876688855040.000,-1000000015047466219876688855040.000,-1000000015047466219876688855040.000)
+[diag] SEED after grids=1
+v_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:48.629707 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[diag] ==== frame=4 bag_time=15.994000 end_time=16.075710 undistort=2769 flg_first=0 grids=1
+[diag] undistort n=2769 nonfinite=2769 min=(1000000015047466219876688855040.000,1000000015047466219876688855040.000,1000000015047466219876688855040.000) max=(-1000000015047466219876688855040.000,-1000000015047466219876688855040.000,-1000000015047466219876688855040.000)
+[diag] down_body n=1 nonfinite=1 min=(1000000015047466219876688855040.000,1000000015047466219876688855040.000,1000000015047466219876688855040.000) max=(-1000000015047466219876688855040.000,-1000000015047466219876688855040.000,-1000000015047466219876688855040.000)
+[0;33mW1209 11:20:48.630936 291861 laser_mapping.cc:391] Too few points, skip this scan!2769, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:20:48.857008 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[diag] ==== frame=5 bag_time=16.087000 end_time=16.167415 undistort=2767 flg_first=0 grids=1
+[diag] undistort n=2767 nonfinite=2767 min=(1000000015047466219876688855040.000,1000000015047466219876688855040.000,1000000015047466219876688855040.000) max=(-1000000015047466219876688855040.000,-1000000015047466219876688855040.000,-1000000015047466219876688855040.000)
+[diag] down_body n=1 nonfinite=1 min=(1000000015047466219876688855040.000,1000000015047466219876688855040.000,1000000015047466219876688855040.000) max=(-1000000015047466219876688855040.000,-1000000015047466219876688855040.000,-1000000015047466219876688855040.000)
+[0;33mW1209 11:20:48.858094 291861 laser_mapping.cc:391] Too few points, skip this scan!2767, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:49.064503 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[diag] ==== frame=6 bag_time=16.184000 end_time=16.266655 undistort=2797 flg_first=0 grids=1
+[diag] undistort n=2797 nonfinite=2797 min=(1000000015047466219876688855040.000,1000000015047466219876688855040.000,1000000015047466219876688855040.000) max=(-1000000015047466219876688855040.000,-1000000015047466219876688855040.000,-1000000015047466219876688855040.000)
+[diag] down_body n=1 nonfinite=1 min=(1000000015047466219876688855040.000,1000000015047466219876688855040.000,1000000015047466219876688855040.000) max=(-1000000015047466219876688855040.000,-1000000015047466219876688855040.000,-1000000015047466219876688855040.000)
+[0;33mW1209 11:20:49.065617 291861 laser_mapping.cc:391] Too few points, skip this scan!2797, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:49.265861 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:49.266911 291861 laser_mapping.cc:391] Too few points, skip this scan!2815, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:49.479640 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:49.480688 291861 laser_mapping.cc:391] Too few points, skip this scan!2825, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:49.657038 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:49.658084 291861 laser_mapping.cc:391] Too few points, skip this scan!2860, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:49.843427 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:49.844564 291861 laser_mapping.cc:391] Too few points, skip this scan!2877, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:20:50.052691 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:50.053763 291861 laser_mapping.cc:391] Too few points, skip this scan!2884, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:50.247885 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:50.248943 291861 laser_mapping.cc:391] Too few points, skip this scan!2910, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:50.460596 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:50.461714 291861 laser_mapping.cc:391] Too few points, skip this scan!2940, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:20:50.655339 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:50.656599 291861 laser_mapping.cc:391] Too few points, skip this scan!2955, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:50.832158 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:50.833169 291861 laser_mapping.cc:391] Too few points, skip this scan!2961, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:20:51.047101 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:51.048223 291861 laser_mapping.cc:391] Too few points, skip this scan!2993, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:51.300305 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:51.301445 291861 laser_mapping.cc:391] Too few points, skip this scan!3034, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:20:51.455731 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:51.456748 291861 laser_mapping.cc:391] Too few points, skip this scan!3039, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:51.631466 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:51.632645 291861 laser_mapping.cc:391] Too few points, skip this scan!3047, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:51.847687 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:51.849146 291861 laser_mapping.cc:391] Too few points, skip this scan!3088, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:52.096146 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:52.097422 291861 laser_mapping.cc:391] Too few points, skip this scan!3138, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:52.268941 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:52.270088 291861 laser_mapping.cc:391] Too few points, skip this scan!3142, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:52.365700 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:52.366726 291861 laser_mapping.cc:391] Too few points, skip this scan!3138, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:20:52.662587 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:52.663832 291861 laser_mapping.cc:391] Too few points, skip this scan!3191, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:52.830608 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:52.831506 291861 laser_mapping.cc:391] Too few points, skip this scan!3236, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:20:53.060132 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:53.061324 291861 laser_mapping.cc:391] Too few points, skip this scan!3231, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:53.169165 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:53.170235 291861 laser_mapping.cc:391] Too few points, skip this scan!3229, 1
+[mv_imu.size(): 25
+IMUpose_.size(): 25
+[0;33mW1209 11:20:53.443143 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:53.444051 291861 laser_mapping.cc:391] Too few points, skip this scan!3295, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:20:53.654114 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:53.655321 291861 laser_mapping.cc:391] Too few points, skip this scan!3311, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:53.850237 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:53.851089 291861 laser_mapping.cc:391] Too few points, skip this scan!3317, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:54.064224 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:54.065428 291861 laser_mapping.cc:391] Too few points, skip this scan!3327, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:20:54.163504 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:54.164824 291861 laser_mapping.cc:391] Too few points, skip this scan!3353, 1
+[mv_imu.size(): 25
+IMUpose_.size(): 25
+[0;33mW1209 11:20:54.468927 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:54.470019 291861 laser_mapping.cc:391] Too few points, skip this scan!3395, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:54.655777 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:54.657116 291861 laser_mapping.cc:391] Too few points, skip this scan!3408, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:54.885936 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:54.886981 291861 laser_mapping.cc:391] Too few points, skip this scan!3403, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:55.123728 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:55.124954 291861 laser_mapping.cc:391] Too few points, skip this scan!3419, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:55.286300 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:55.287596 291861 laser_mapping.cc:391] Too few points, skip this scan!3454, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:55.449195 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:55.450435 291861 laser_mapping.cc:391] Too few points, skip this scan!3470, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:20:55.565907 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:55.567144 291861 laser_mapping.cc:391] Too few points, skip this scan!3433, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:55.932855 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:55.933967 291861 laser_mapping.cc:391] Too few points, skip this scan!3441, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:20:56.041710 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:56.042979 291861 laser_mapping.cc:391] Too few points, skip this scan!3483, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:56.285887 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:56.287601 291861 laser_mapping.cc:391] Too few points, skip this scan!3503, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:56.488634 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:56.489912 291861 laser_mapping.cc:391] Too few points, skip this scan!3458, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:56.693192 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:56.694506 291861 laser_mapping.cc:391] Too few points, skip this scan!3455, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:56.936053 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:56.937330 291861 laser_mapping.cc:391] Too few points, skip this scan!3490, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:57.095094 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:57.096344 291861 laser_mapping.cc:391] Too few points, skip this scan!3455, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:57.295037 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:57.296101 291861 laser_mapping.cc:391] Too few points, skip this scan!3465, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:20:57.499627 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:57.500787 291861 laser_mapping.cc:391] Too few points, skip this scan!3497, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:57.711385 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:57.712606 291861 laser_mapping.cc:391] Too few points, skip this scan!3488, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:57.927857 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:57.929055 291861 laser_mapping.cc:391] Too few points, skip this scan!3449, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:20:58.057922 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:58.059063 291861 laser_mapping.cc:391] Too few points, skip this scan!3440, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:58.266593 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:58.267527 291861 laser_mapping.cc:391] Too few points, skip this scan!3465, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:58.481349 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:58.482707 291861 laser_mapping.cc:391] Too few points, skip this scan!3466, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:58.563673 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:58.565140 291861 laser_mapping.cc:391] Too few points, skip this scan!3453, 1
+[mv_imu.size(): 24
+IMUpose_.size(): 24
+[0;33mW1209 11:20:58.903911 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:58.904870 291861 laser_mapping.cc:391] Too few points, skip this scan!3434, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:20:59.069658 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:59.070899 291861 laser_mapping.cc:391] Too few points, skip this scan!3458, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:59.170401 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:59.172190 291861 laser_mapping.cc:391] Too few points, skip this scan!3465, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:20:59.457715 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:59.458876 291861 laser_mapping.cc:391] Too few points, skip this scan!3468, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:59.755057 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:59.755852 291861 laser_mapping.cc:391] Too few points, skip this scan!3447, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:20:59.767261 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:20:59.768617 291861 laser_mapping.cc:391] Too few points, skip this scan!3464, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:00.082911 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:00.084039 291861 laser_mapping.cc:391] Too few points, skip this scan!3477, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:00.289590 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:00.290922 291861 laser_mapping.cc:391] Too few points, skip this scan!3470, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:00.486742 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:00.487938 291861 laser_mapping.cc:391] Too few points, skip this scan!3461, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:00.731371 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:00.732648 291861 laser_mapping.cc:391] Too few points, skip this scan!3467, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:00.883126 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:00.884402 291861 laser_mapping.cc:391] Too few points, skip this scan!3462, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:01.070194 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:01.071228 291861 laser_mapping.cc:391] Too few points, skip this scan!3441, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:01.280292 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:01.281322 291861 laser_mapping.cc:391] Too few points, skip this scan!3435, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:01.467331 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:01.468592 291861 laser_mapping.cc:391] Too few points, skip this scan!3422, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:01.751226 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:01.752231 291861 laser_mapping.cc:391] Too few points, skip this scan!3404, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:01.859236 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:01.860168 291861 laser_mapping.cc:391] Too few points, skip this scan!3362, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:02.055124 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:02.056354 291861 laser_mapping.cc:391] Too few points, skip this scan!3361, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:02.247252 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:02.248438 291861 laser_mapping.cc:391] Too few points, skip this scan!3341, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:02.516772 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:02.517907 291861 laser_mapping.cc:391] Too few points, skip this scan!3334, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:02.729401 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:02.730623 291861 laser_mapping.cc:391] Too few points, skip this scan!3282, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:02.848778 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:02.850062 291861 laser_mapping.cc:391] Too few points, skip this scan!3278, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:03.031303 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:03.032403 291861 laser_mapping.cc:391] Too few points, skip this scan!3272, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:03.214622 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:03.215549 291861 laser_mapping.cc:391] Too few points, skip this scan!3269, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:03.433463 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:03.434634 291861 laser_mapping.cc:391] Too few points, skip this scan!3244, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:03.621709 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:03.622931 291861 laser_mapping.cc:391] Too few points, skip this scan!3215, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:03.833614 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:03.834884 291861 laser_mapping.cc:391] Too few points, skip this scan!3226, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:04.023739 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:04.025003 291861 laser_mapping.cc:391] Too few points, skip this scan!3257, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:04.211248 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:04.212229 291861 laser_mapping.cc:391] Too few points, skip this scan!3251, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:04.424254 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:04.425563 291861 laser_mapping.cc:391] Too few points, skip this scan!3237, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:04.607683 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:04.608975 291861 laser_mapping.cc:391] Too few points, skip this scan!3230, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:04.814041 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:04.815104 291861 laser_mapping.cc:391] Too few points, skip this scan!3239, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:05.018463 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:05.019747 291861 laser_mapping.cc:391] Too few points, skip this scan!3245, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:05.222905 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:05.223857 291861 laser_mapping.cc:391] Too few points, skip this scan!3229, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:05.429538 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:05.430734 291861 laser_mapping.cc:391] Too few points, skip this scan!3260, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:05.618119 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:05.619165 291861 laser_mapping.cc:391] Too few points, skip this scan!3252, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:05.804374 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:05.805413 291861 laser_mapping.cc:391] Too few points, skip this scan!3229, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:06.005893 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:06.007066 291861 laser_mapping.cc:391] Too few points, skip this scan!3231, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:06.197161 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:06.198091 291861 laser_mapping.cc:391] Too few points, skip this scan!3262, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:06.445269 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:06.446307 291861 laser_mapping.cc:391] Too few points, skip this scan!3268, 1
+[mv_imu.size(): 24
+IMUpose_.size(): 24
+[0;33mW1209 11:21:06.634935 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:06.636124 291861 laser_mapping.cc:391] Too few points, skip this scan!3214, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:06.842564 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:06.843402 291861 laser_mapping.cc:391] Too few points, skip this scan!3240, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:07.034428 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:07.035595 291861 laser_mapping.cc:391] Too few points, skip this scan!3270, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:07.286824 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:07.287977 291861 laser_mapping.cc:391] Too few points, skip this scan!3254, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:07.460170 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:07.461120 291861 laser_mapping.cc:391] Too few points, skip this scan!3215, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:07.621294 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:07.622493 291861 laser_mapping.cc:391] Too few points, skip this scan!3192, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:07.843632 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:07.844799 291861 laser_mapping.cc:391] Too few points, skip this scan!3195, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:08.033684 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:08.034847 291861 laser_mapping.cc:391] Too few points, skip this scan!3189, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:08.270431 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:08.271620 291861 laser_mapping.cc:391] Too few points, skip this scan!3158, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:08.470116 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:08.471046 291861 laser_mapping.cc:391] Too few points, skip this scan!3103, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:08.562655 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:08.563684 291861 laser_mapping.cc:391] Too few points, skip this scan!3101, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:08.897027 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:08.898154 291861 laser_mapping.cc:391] Too few points, skip this scan!3142, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:09.102609 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:09.103761 291861 laser_mapping.cc:391] Too few points, skip this scan!3116, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:09.346570 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:09.347759 291861 laser_mapping.cc:391] Too few points, skip this scan!3090, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:09.510490 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:09.511569 291861 laser_mapping.cc:391] Too few points, skip this scan!3131, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:09.701061 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:09.702185 291861 laser_mapping.cc:391] Too few points, skip this scan!3120, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:09.888688 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:09.889804 291861 laser_mapping.cc:391] Too few points, skip this scan!3092, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:10.074425 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:10.075636 291861 laser_mapping.cc:391] Too few points, skip this scan!3087, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:10.300977 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:10.302013 291861 laser_mapping.cc:391] Too few points, skip this scan!3078, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:10.489017 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:10.490141 291861 laser_mapping.cc:391] Too few points, skip this scan!3097, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:10.691346 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:10.692443 291861 laser_mapping.cc:391] Too few points, skip this scan!3094, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:10.867241 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:10.868244 291861 laser_mapping.cc:391] Too few points, skip this scan!3059, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:11.121224 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:11.122429 291861 laser_mapping.cc:391] Too few points, skip this scan!3074, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:11.256422 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:11.257570 291861 laser_mapping.cc:391] Too few points, skip this scan!3101, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:11.452574 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:11.453701 291861 laser_mapping.cc:391] Too few points, skip this scan!3092, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:11.662717 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:11.663815 291861 laser_mapping.cc:391] Too few points, skip this scan!3037, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:11.856655 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:11.857751 291861 laser_mapping.cc:391] Too few points, skip this scan!3025, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:12.046343 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:12.047443 291861 laser_mapping.cc:391] Too few points, skip this scan!3045, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:12.210263 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:12.211213 291861 laser_mapping.cc:391] Too few points, skip this scan!3042, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:12.457167 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:12.458281 291861 laser_mapping.cc:391] Too few points, skip this scan!3030, 1
+[mv_imu.size(): 25
+IMUpose_.size(): 25
+[0;33mW1209 11:21:12.620911 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:12.622035 291861 laser_mapping.cc:391] Too few points, skip this scan!3031, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:12.856011 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:12.856995 291861 laser_mapping.cc:391] Too few points, skip this scan!3030, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:13.058967 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:13.060093 291861 laser_mapping.cc:391] Too few points, skip this scan!3002, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:13.243193 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:13.244272 291861 laser_mapping.cc:391] Too few points, skip this scan!3004, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:13.475051 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:13.476190 291861 laser_mapping.cc:391] Too few points, skip this scan!3006, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:13.656798 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:13.657909 291861 laser_mapping.cc:391] Too few points, skip this scan!3006, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:13.837011 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:13.838019 291861 laser_mapping.cc:391] Too few points, skip this scan!3000, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:14.064175 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:14.065234 291861 laser_mapping.cc:391] Too few points, skip this scan!2997, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:14.252144 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:14.253224 291861 laser_mapping.cc:391] Too few points, skip this scan!2996, 1
+[mv_imu.size(): 24
+IMUpose_.size(): 24
+[0;33mW1209 11:21:14.462924 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:14.464049 291861 laser_mapping.cc:391] Too few points, skip this scan!3002, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:14.694077 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:14.695217 291861 laser_mapping.cc:391] Too few points, skip this scan!3005, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:14.912480 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:14.913581 291861 laser_mapping.cc:391] Too few points, skip this scan!3005, 1
+[mv_imu.size(): 24
+IMUpose_.size(): 24
+[0;33mW1209 11:21:15.042829 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:15.043916 291861 laser_mapping.cc:391] Too few points, skip this scan!2992, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:15.242424 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:15.243551 291861 laser_mapping.cc:391] Too few points, skip this scan!3001, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:15.422518 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:15.423532 291861 laser_mapping.cc:391] Too few points, skip this scan!3043, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:15.666198 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:15.667296 291861 laser_mapping.cc:391] Too few points, skip this scan!3067, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:15.905260 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:15.906116 291861 laser_mapping.cc:391] Too few points, skip this scan!3068, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:16.072265 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:16.073199 291861 laser_mapping.cc:391] Too few points, skip this scan!3058, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:16.232533 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:16.233273 291861 laser_mapping.cc:391] Too few points, skip this scan!3073, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:16.460904 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:16.461933 291861 laser_mapping.cc:391] Too few points, skip this scan!3095, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:16.666849 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:16.668057 291861 laser_mapping.cc:391] Too few points, skip this scan!3112, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:16.950754 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:16.951769 291861 laser_mapping.cc:391] Too few points, skip this scan!3131, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:17.097993 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:17.099365 291861 laser_mapping.cc:391] Too few points, skip this scan!3139, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:17.309547 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:17.310663 291861 laser_mapping.cc:391] Too few points, skip this scan!3176, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:17.501540 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:17.502737 291861 laser_mapping.cc:391] Too few points, skip this scan!3193, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:17.692610 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:17.693779 291861 laser_mapping.cc:391] Too few points, skip this scan!3195, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:17.933369 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:17.934425 291861 laser_mapping.cc:391] Too few points, skip this scan!3198, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:18.109370 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:18.110553 291861 laser_mapping.cc:391] Too few points, skip this scan!3246, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:18.312856 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:18.314024 291861 laser_mapping.cc:391] Too few points, skip this scan!3249, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:18.436358 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:18.437547 291861 laser_mapping.cc:391] Too few points, skip this scan!3244, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:18.839588 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:18.840744 291861 laser_mapping.cc:391] Too few points, skip this scan!3287, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:19.067359 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:19.068441 291861 laser_mapping.cc:391] Too few points, skip this scan!3266, 1
+[mv_imu.size(): 42
+IMUpose_.size(): 42
+[0;33mW1209 11:21:19.277546 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:19.278601 291861 laser_mapping.cc:391] Too few points, skip this scan!3346, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:19.444764 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:19.445963 291861 laser_mapping.cc:391] Too few points, skip this scan!3336, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:19.740852 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:19.742116 291861 laser_mapping.cc:391] Too few points, skip this scan!3294, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:19.909024 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:19.910207 291861 laser_mapping.cc:391] Too few points, skip this scan!3307, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:20.087894 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:20.089138 291861 laser_mapping.cc:391] Too few points, skip this scan!3374, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:20.221563 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:20.222782 291861 laser_mapping.cc:391] Too few points, skip this scan!3389, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:20.496665 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:20.497922 291861 laser_mapping.cc:391] Too few points, skip this scan!3369, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:20.738634 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:20.739873 291861 laser_mapping.cc:391] Too few points, skip this scan!3354, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:20.884378 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:20.885538 291861 laser_mapping.cc:391] Too few points, skip this scan!3372, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:20.964527 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:20.965632 291861 laser_mapping.cc:391] Too few points, skip this scan!3367, 1
+[mv_imu.size(): 25
+IMUpose_.size(): 25
+[0;33mW1209 11:21:21.285669 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:21.286976 291861 laser_mapping.cc:391] Too few points, skip this scan!3340, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:21.492733 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:21.493968 291861 laser_mapping.cc:391] Too few points, skip this scan!3354, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:21.735044 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:21.736253 291861 laser_mapping.cc:391] Too few points, skip this scan!3345, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:21.869696 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:21.870898 291861 laser_mapping.cc:391] Too few points, skip this scan!3297, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:22.062794 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:22.063988 291861 laser_mapping.cc:391] Too few points, skip this scan!3283, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:22.265064 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:22.266247 291861 laser_mapping.cc:391] Too few points, skip this scan!3296, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:22.469427 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:22.470603 291861 laser_mapping.cc:391] Too few points, skip this scan!3283, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:22.659173 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:22.660207 291861 laser_mapping.cc:391] Too few points, skip this scan!3236, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:22.845534 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:22.846722 291861 laser_mapping.cc:391] Too few points, skip this scan!3215, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:23.060796 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:23.061976 291861 laser_mapping.cc:391] Too few points, skip this scan!3275, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:23.257177 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:23.258216 291861 laser_mapping.cc:391] Too few points, skip this scan!3279, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:23.478890 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:23.479766 291861 laser_mapping.cc:391] Too few points, skip this scan!3231, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:23.565346 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:23.566437 291861 laser_mapping.cc:391] Too few points, skip this scan!3211, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:23.886852 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:23.887895 291861 laser_mapping.cc:391] Too few points, skip this scan!3245, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:23.959560 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:23.960783 291861 laser_mapping.cc:391] Too few points, skip this scan!3291, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:24.288992 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:24.290181 291861 laser_mapping.cc:391] Too few points, skip this scan!3272, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:24.540170 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:24.541266 291861 laser_mapping.cc:391] Too few points, skip this scan!3257, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:24.739898 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:24.741091 291861 laser_mapping.cc:391] Too few points, skip this scan!3266, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:24.895593 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:24.896790 291861 laser_mapping.cc:391] Too few points, skip this scan!3310, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:25.084950 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:25.085840 291861 laser_mapping.cc:391] Too few points, skip this scan!3337, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:25.294831 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:25.296473 291861 laser_mapping.cc:391] Too few points, skip this scan!3355, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:25.538792 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:25.540062 291861 laser_mapping.cc:391] Too few points, skip this scan!3411, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:25.676601 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:25.677862 291861 laser_mapping.cc:391] Too few points, skip this scan!3485, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:25.854080 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:25.855715 291861 laser_mapping.cc:391] Too few points, skip this scan!3501, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:26.087045 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:26.088214 291861 laser_mapping.cc:391] Too few points, skip this scan!3520, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:26.401901 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:26.403241 291861 laser_mapping.cc:391] Too few points, skip this scan!3596, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:26.659231 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:26.660593 291861 laser_mapping.cc:391] Too few points, skip this scan!3683, 1
+[mv_imu.size(): 41
+IMUpose_.size(): 41
+[0;33mW1209 11:21:26.884389 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:26.885648 291861 laser_mapping.cc:391] Too few points, skip this scan!3768, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:27.097078 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:27.098425 291861 laser_mapping.cc:391] Too few points, skip this scan!3781, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:27.349035 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:27.350253 291861 laser_mapping.cc:391] Too few points, skip this scan!3849, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:27.520330 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:27.521713 291861 laser_mapping.cc:391] Too few points, skip this scan!3869, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:27.701925 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:27.703338 291861 laser_mapping.cc:391] Too few points, skip this scan!3936, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:27.851771 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:27.853168 291861 laser_mapping.cc:391] Too few points, skip this scan!3891, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:28.075853 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:28.077124 291861 laser_mapping.cc:391] Too few points, skip this scan!3941, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:28.325564 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:28.326862 291861 laser_mapping.cc:391] Too few points, skip this scan!3944, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:28.495323 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:28.496575 291861 laser_mapping.cc:391] Too few points, skip this scan!3975, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:28.662629 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:28.663879 291861 laser_mapping.cc:391] Too few points, skip this scan!3914, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:28.761435 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:28.762868 291861 laser_mapping.cc:391] Too few points, skip this scan!3956, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:29.097898 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:29.099046 291861 laser_mapping.cc:391] Too few points, skip this scan!3916, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:29.335238 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:29.336477 291861 laser_mapping.cc:391] Too few points, skip this scan!3930, 1
+[mv_imu.size(): 42
+IMUpose_.size(): 42
+[0;33mW1209 11:21:29.611642 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:29.612684 291861 laser_mapping.cc:391] Too few points, skip this scan!3916, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:29.879424 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:29.880854 291861 laser_mapping.cc:391] Too few points, skip this scan!3858, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:29.962560 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:29.963768 291861 laser_mapping.cc:391] Too few points, skip this scan!3838, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:30.276115 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:30.276904 291861 laser_mapping.cc:391] Too few points, skip this scan!3839, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:30.362862 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:30.364219 291861 laser_mapping.cc:391] Too few points, skip this scan!3795, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:30.668440 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:30.669677 291861 laser_mapping.cc:391] Too few points, skip this scan!3746, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:30.762441 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:30.763623 291861 laser_mapping.cc:391] Too few points, skip this scan!3713, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:31.134505 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:31.135820 291861 laser_mapping.cc:391] Too few points, skip this scan!3715, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:31.276564 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:31.277901 291861 laser_mapping.cc:391] Too few points, skip this scan!3688, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:31.438396 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:31.439822 291861 laser_mapping.cc:391] Too few points, skip this scan!3645, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:31.670866 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:31.671717 291861 laser_mapping.cc:391] Too few points, skip this scan!3604, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:31.851008 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:31.852285 291861 laser_mapping.cc:391] Too few points, skip this scan!3590, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:32.064612 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:32.065790 291861 laser_mapping.cc:391] Too few points, skip this scan!3582, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:32.256870 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:32.258155 291861 laser_mapping.cc:391] Too few points, skip this scan!3533, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:32.456164 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:32.457417 291861 laser_mapping.cc:391] Too few points, skip this scan!3492, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:32.667433 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:32.668246 291861 laser_mapping.cc:391] Too few points, skip this scan!3465, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:32.860342 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:32.861568 291861 laser_mapping.cc:391] Too few points, skip this scan!3443, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:33.058133 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:33.059474 291861 laser_mapping.cc:391] Too few points, skip this scan!3392, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:33.243090 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:33.244105 291861 laser_mapping.cc:391] Too few points, skip this scan!3341, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:33.448478 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:33.449652 291861 laser_mapping.cc:391] Too few points, skip this scan!3302, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:33.636888 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:33.637996 291861 laser_mapping.cc:391] Too few points, skip this scan!3276, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:33.852375 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:33.853633 291861 laser_mapping.cc:391] Too few points, skip this scan!3212, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:34.030861 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:34.032030 291861 laser_mapping.cc:391] Too few points, skip this scan!3175, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:34.232300 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:34.233474 291861 laser_mapping.cc:391] Too few points, skip this scan!3160, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:34.442787 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:34.443933 291861 laser_mapping.cc:391] Too few points, skip this scan!3154, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:34.652000 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:34.653123 291861 laser_mapping.cc:391] Too few points, skip this scan!3098, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:34.882544 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:34.883669 291861 laser_mapping.cc:391] Too few points, skip this scan!3051, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:35.058511 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:35.059474 291861 laser_mapping.cc:391] Too few points, skip this scan!3022, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:35.248932 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:35.250027 291861 laser_mapping.cc:391] Too few points, skip this scan!2993, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:35.421069 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:35.422142 291861 laser_mapping.cc:391] Too few points, skip this scan!2971, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:35.654145 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:35.655144 291861 laser_mapping.cc:391] Too few points, skip this scan!2942, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:35.891042 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:35.892184 291861 laser_mapping.cc:391] Too few points, skip this scan!2895, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:35.962846 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:35.963919 291861 laser_mapping.cc:391] Too few points, skip this scan!2882, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:36.236344 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:36.237160 291861 laser_mapping.cc:391] Too few points, skip this scan!2864, 1
+[mv_imu.size(): 17
+IMUpose_.size(): 17
+[0;33mW1209 11:21:36.425328 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:36.426380 291861 laser_mapping.cc:391] Too few points, skip this scan!2810, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:36.623064 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:36.624068 291861 laser_mapping.cc:391] Too few points, skip this scan!2767, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:36.862854 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:36.864249 291861 laser_mapping.cc:391] Too few points, skip this scan!2781, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:37.044306 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:37.045269 291861 laser_mapping.cc:391] Too few points, skip this scan!2722, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:37.250649 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:37.251619 291861 laser_mapping.cc:391] Too few points, skip this scan!2695, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:37.436357 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:37.437345 291861 laser_mapping.cc:391] Too few points, skip this scan!2709, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:37.674150 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:37.675138 291861 laser_mapping.cc:391] Too few points, skip this scan!2677, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:37.852170 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:37.853153 291861 laser_mapping.cc:391] Too few points, skip this scan!2640, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:37.962157 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:37.963099 291861 laser_mapping.cc:391] Too few points, skip this scan!2622, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:38.290706 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:38.291667 291861 laser_mapping.cc:391] Too few points, skip this scan!2604, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:38.414515 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:38.415498 291861 laser_mapping.cc:391] Too few points, skip this scan!2585, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:38.684602 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:38.685551 291861 laser_mapping.cc:391] Too few points, skip this scan!2544, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:38.850759 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:38.851596 291861 laser_mapping.cc:391] Too few points, skip this scan!2513, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:39.040776 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:39.041676 291861 laser_mapping.cc:391] Too few points, skip this scan!2533, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:39.238497 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:39.239398 291861 laser_mapping.cc:391] Too few points, skip this scan!2536, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:39.450060 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:39.450974 291861 laser_mapping.cc:391] Too few points, skip this scan!2502, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:39.665050 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:39.665964 291861 laser_mapping.cc:391] Too few points, skip this scan!2480, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:39.862685 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:39.863596 291861 laser_mapping.cc:391] Too few points, skip this scan!2503, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:40.036571 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:40.037549 291861 laser_mapping.cc:391] Too few points, skip this scan!2534, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:40.257258 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:40.258239 291861 laser_mapping.cc:391] Too few points, skip this scan!2503, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:40.454252 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:40.455152 291861 laser_mapping.cc:391] Too few points, skip this scan!2473, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:40.673722 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:40.674569 291861 laser_mapping.cc:391] Too few points, skip this scan!2500, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:40.828508 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:40.829396 291861 laser_mapping.cc:391] Too few points, skip this scan!2530, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:41.091010 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:41.091945 291861 laser_mapping.cc:391] Too few points, skip this scan!2509, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:41.162395 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:41.163306 291861 laser_mapping.cc:391] Too few points, skip this scan!2479, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:41.480203 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:41.481143 291861 laser_mapping.cc:391] Too few points, skip this scan!2491, 1
+[mv_imu.size(): 18
+IMUpose_.size(): 18
+[0;33mW1209 11:21:41.652904 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:41.653864 291861 laser_mapping.cc:391] Too few points, skip this scan!2534, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:41.850847 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:41.851823 291861 laser_mapping.cc:391] Too few points, skip this scan!2517, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:42.052711 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:42.053623 291861 laser_mapping.cc:391] Too few points, skip this scan!2478, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:42.250790 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:42.251719 291861 laser_mapping.cc:391] Too few points, skip this scan!2486, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:42.490293 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:42.491287 291861 laser_mapping.cc:391] Too few points, skip this scan!2526, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:42.719972 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:42.720897 291861 laser_mapping.cc:391] Too few points, skip this scan!2521, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:42.762943 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:42.763864 291861 laser_mapping.cc:391] Too few points, skip this scan!2481, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:43.092602 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:43.093469 291861 laser_mapping.cc:391] Too few points, skip this scan!2484, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:43.274142 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:43.275049 291861 laser_mapping.cc:391] Too few points, skip this scan!2520, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:43.522856 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:43.523792 291861 laser_mapping.cc:391] Too few points, skip this scan!2525, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:43.656662 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:43.657388 291861 laser_mapping.cc:391] Too few points, skip this scan!2486, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:43.843895 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:43.844756 291861 laser_mapping.cc:391] Too few points, skip this scan!2482, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:44.074810 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:44.075739 291861 laser_mapping.cc:391] Too few points, skip this scan!2516, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:44.162887 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:44.163805 291861 laser_mapping.cc:391] Too few points, skip this scan!2525, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:44.498102 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:44.499043 291861 laser_mapping.cc:391] Too few points, skip this scan!2489, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:44.562094 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:44.562996 291861 laser_mapping.cc:391] Too few points, skip this scan!2477, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:44.853888 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:44.854671 291861 laser_mapping.cc:391] Too few points, skip this scan!2515, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:45.068514 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:45.069346 291861 laser_mapping.cc:391] Too few points, skip this scan!2488, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:45.280841 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:45.281747 291861 laser_mapping.cc:391] Too few points, skip this scan!2478, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:45.471071 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:45.471940 291861 laser_mapping.cc:391] Too few points, skip this scan!2521, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:45.649027 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:45.649968 291861 laser_mapping.cc:391] Too few points, skip this scan!2524, 1
+[mv_imu.size(): 20
+IMUpose_.size(): 20
+[0;33mW1209 11:21:45.861850 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:45.862788 291861 laser_mapping.cc:391] Too few points, skip this scan!2489, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:46.053007 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:46.053889 291861 laser_mapping.cc:391] Too few points, skip this scan!2474, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:46.292351 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:46.293360 291861 laser_mapping.cc:391] Too few points, skip this scan!2516, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:46.444142 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:46.445068 291861 laser_mapping.cc:391] Too few points, skip this scan!2527, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:46.656522 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:46.657414 291861 laser_mapping.cc:391] Too few points, skip this scan!2493, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:46.854529 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:46.855067 291861 laser_mapping.cc:391] Too few points, skip this scan!2476, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:47.056401 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:47.057317 291861 laser_mapping.cc:391] Too few points, skip this scan!2510, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:47.258980 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:47.259832 291861 laser_mapping.cc:391] Too few points, skip this scan!2529, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:47.442739 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:47.443737 291861 laser_mapping.cc:391] Too few points, skip this scan!2500, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:47.662077 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:47.662923 291861 laser_mapping.cc:391] Too few points, skip this scan!2480, 1
+[mv_imu.size(): 22
+IMUpose_.size(): 22
+[0;33mW1209 11:21:47.834365 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:47.835307 291861 laser_mapping.cc:391] Too few points, skip this scan!2503, 1
+[mv_imu.size(): 19
+IMUpose_.size(): 19
+[0;33mW1209 11:21:48.084378 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:48.085727 291861 laser_mapping.cc:391] Too few points, skip this scan!2534, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:48.164093 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:48.164986 291861 laser_mapping.cc:391] Too few points, skip this scan!2503, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:48.366416 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:48.367277 291861 laser_mapping.cc:391] Too few points, skip this scan!2473, 1
+[mv_imu.size(): 21
+IMUpose_.size(): 21
+[0;33mW1209 11:21:48.566107 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:48.567046 291861 laser_mapping.cc:391] Too few points, skip this scan!2500, 1
+[mv_imu.size(): 37
+IMUpose_.size(): 37
+[0;33mW1209 11:21:49.178673 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:49.179417 291861 laser_mapping.cc:391] Too few points, skip this scan!2509, 1
+[mv_imu.size(): 23
+IMUpose_.size(): 23
+[0;33mW1209 11:21:49.384081 291861 imu_processing.hpp:260] [offline-bag] per-point deskew ENABLED (DESKEW_EN != 0)
+[m[0;33mW1209 11:21:49.384927 291861 laser_mapping.cc:391] Too few points, skip this scan!2479, 1
+[m[33m[ WARN] [1796815313.238527228, 46.512976349]: catch sig 2[0m
+[31m[faster_lio_online-3] escalating to SIGTERM[0m
+... logging to /tmp/offline_bag_deskew/D1/roslogs/8b32d27a-f3c2-11f1-82c1-e27f7e63cba6/roslaunch-4999c7bb25e2-291777.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/tmp/offline_bag_deskew/D1/m2_mapping_replay.launch
+[1mstarted roslaunch server http://4999c7bb25e2:40965/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /common/imu_topic: /livox/imu
+ * /common/lid_topic: /rslidar_points
+ * /common/time_sync_en: True
+ * /cube_side_length: 1000.0
+ * /debug/update_probe_en: True
+ * /debug/update_probe_path: /tmp/offline_bag_...
+ * /esti_plane_threshold: 0.1
+ * /feature_extract_enable: False
+ * /filter_size_map: 0.3
+ * /filter_size_surf: 0.3
+ * /ivox_grid_resolution: 0.3
+ * /ivox_nearby_type: 18
+ * /map_file_path: 
+ * /mapping/acc_cov: 0.1
+ * /mapping/b_acc_cov: 0.0001
+ * /mapping/b_gyr_cov: 0.0001
+ * /mapping/det_range: 150.0
+ * /mapping/extrinsic_R: [1.0, 0.0, 0.0, 0...
+ * /mapping/extrinsic_T: [0.0, 0.0, 0.0]
+ * /mapping/extrinsic_est_en: False
+ * /mapping/gyr_cov: 0.1
+ * /max_iteration: 3
+ * /path_save_en: True
+ * /pcd_save/interval: -1
+ * /pcd_save/pcd_save_en: False
+ * /preprocess/blind: 0.2
+ * /preprocess/lidar_type: 4
+ * /preprocess/scan_line: 16
+ * /preprocess/time_scale: 0.001
+ * /publish/dense_publish_en: False
+ * /publish/path_publish_en: False
+ * /publish/scan_bodyframe_pub_en: True
+ * /publish/scan_effect_pub_en: True
+ * /publish/scan_publish_en: True
+ * /publish/tf_imu_frame: lio_body_raw
+ * /publish/tf_world_frame: camera_init
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /runtime_pos_log_enable: False
+ * /self_mask_box: [0.0, 0.0, -0.38,...
+ * /self_mask_box_on: 1
+ * /self_mask_drop_invalid: True
+ * /self_mask_margin: 0.05
+ * /use_sim_time: True
+
+NODES
+  /
+    faster_lio_online (faster_lio/run_mapping_online)
+    map_to_lio_world (tf2_ros/static_transform_publisher)
+    map_to_odom_compat (tf2_ros/static_transform_publisher)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11321[0m
+]2;/tmp/offline_bag_deskew/D1/m2_mapping_replay.launch http://127.0.0.1:11321
+[1mprocess[map_to_lio_world-1]: started with pid [291855][0m
+[1mprocess[map_to_odom_compat-2]: started with pid [291856][0m
+[1mprocess[faster_lio_online-3]: started with pid [291861][0m
+[faster_lio_online-3] killing on exit
+[map_to_odom_compat-2] killing on exit
+[map_to_lio_world-1] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

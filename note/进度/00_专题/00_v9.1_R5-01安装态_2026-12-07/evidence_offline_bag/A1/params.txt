@@ -1,0 +1,25 @@
+/use_sim_time=true
+/esti_plane_threshold=0.1
+/faster_lio_online/esti_plane_threshold=<unset>
+/debug/update_probe_en=true
+/debug/update_probe_path="/opt/ros1-slam/note/\u8FDB\u5EA6/00_\u4E13\u9898/00_v9.1_R5-01\u5B89\u88C5\u6001\
+  _2026-12-07/evidence_offline_bag/A1/update_probe.jsonl"
+/debug/robust_residual_en=<unset>
+/debug/state_dump_en=<unset>
+/common/lid_topic=/rslidar_points
+/common/imu_topic=/livox/imu
+/common/time_sync_en=true
+/preprocess/lidar_type=4
+/preprocess/scan_line=16
+/preprocess/time_scale=0.001
+/preprocess/blind=0.2
+/filter_size_surf=0.3
+/max_iteration=3
+/mapping/extrinsic_est_en=false
+/pcd_save/pcd_save_en=false
+/publish/tf_imu_frame=lio_body_raw
+DESKEW_EN_env=1
+node_pid=286638
+node_cwd=/tmp/offline_bag_deskew/A1/ros_home
+libfaster_lio_map=/tmp/outrepo_ws/devel/lib/libfaster_lio.so
+6aa5b38f697ea401704e4cd134b3d12b84bdec673af2d07942cafa16beb2dd12  /tmp/outrepo_ws/devel/lib/libfaster_lio.so
