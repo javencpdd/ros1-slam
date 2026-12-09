@@ -39,6 +39,10 @@
 还原 `restored=True`（`delta_m=0.0`、`tol_m=0.02`、`qdelta=0.0`）。
 FSM：transitions=290，replan_by_source={FSM 245, SAFETY 2, TRIG 2}，emergency_stops=2（SAFETY）。
 
+> 口径注记（L1 N2）：判据行「breach@0.10=0.00」打印的是 **2D** 最近距（`min_dist_to_any_occ_2d=0.002`），
+> 而 breach 门判用 **3D** 距（`min_dist_to_any_occ_3d=0.176≥0.10`）；2D/3D 差异为既有设计（`e60f9121`，2026-11-12），
+> 本窗未改阈值。另 L1 N1：到达偏差 `dist_end=0.133`（p4.json）与判据行 0.129 为同一循环两次现取，均 ≤0.35。
+
 - 世界件 `m1_world.world` sha 起前＝退后：**是**；样张 `lite3.pcd` sha 起前＝退后：**是**。
 - 红线见证（六 unit 快照）：`INVALID-覆盖面快照不符(12 行)`——容器内 systemd 六 unit 面不成立，
   按 harness 规则「本窗不作零触碰声称、不作达成声称」；与 run8 同型，属环境面限制，不影响 P4 判据行。
