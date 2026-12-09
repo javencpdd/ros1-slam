@@ -390,3 +390,19 @@
 - 过程：run1 误写 T-58 gate 目录后已移回并从提交恢复；run2/3 首版 runner `set -e` 提前退出已修，rc 按 smoke 结果补 1。
 - 证据：`evidence_geom/README.md`、`run{1,2,3}/`（probe/analysis/geom/console）、`build_t64.*`、`generation_identity.txt`；工装 `scripts/verify/lio_t64_geom_analysis.py`、`lio_t64_geom_{run,ab}.sh`；L1 见该目录报告。
 - 边界：纯仿真、三轮低偏置；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。
+
+## 25. 2026-12-09 T-65：高残差 Huber 加权（第九例外，默认关闭）
+
+| 项 | 读数 | 结论/绑定 |
+| --- | --- | --- |
+| 单变量 | 同代际/场景/起点/限幅；A/B 唯一变量根级 `debug/robust_residual_en`；实载 A=false/B=true、δ=0.05；探针 `gp.robust` A=0（rw_n 0）/B=1（B1 全程 rw_n=17159，首秒 670–743） | 单变量成立、加权生效 |
+| 代际/运行 | build_key `190597a5…`、identity `1d8c3e3a…`、lib `0871af3d…`；rc=0；六跑 A1,B1,A2,B2,A3,B3 交替；smoke rc=1 为 A③/A④ 基线 FAIL | 诊断代际 |
+| 首秒 under | A **2.866/2.719/2.379**（均值 2.655）→ B **2.113/2.376/1.900**（均值 2.130，−19.8%）；**B max 2.376 < A min 2.379** | 可重复降低、超出 A 跑间波动 |
+| 残差/修正 | 残差均值 0.0497→0.0371（−25.3%）；effect 397.2→414.9；Σgn −1.509→−1.630 | 加权链路与残差同向 |
+| 整段 | lio_loop 均值 143.24→24.99 m；fly 13.45%→4.37%；**A③ 漂移 0.580/0.687/0.600→0.758/0.657/0.803（三对全变差）**；A④ A 3/3 FAIL、B 1/3 PASS（B3 0.0%） | 整段未达“不恶化” |
+| 首异常 | A +0.098/+0.161/+0.327 s（post_err −0.61/−0.76/−1.35°）vs B +0.191/+0.146/+0.204 s（−0.83/−0.62/−0.84°） | 无系统性推迟 |
+| 判定 | 高残差对应贡献约 20% 负航向，可重复但非主导；A③ 恶化、A④ 2/3 FAIL、under 仍约 2.1° ⇒ **不晋级，保持默认关**；主项仍指高入射角/近距与地图几何（T-64 inc>0.8、range<2 桶），下一步候选入射角/法向门控或几何源修正（修法属 L2） | 生产/判据未改；S3 挂账、M2 未启动 |
+
+- 过程：首轮 SIM_PKG 旧路径失败、次轮 TaskStop 残留 wrapper 双实例互踩，均无有效数据；修正路径/env 后单实例重跑，处置见 `T-20261209-11.md` 笔记。
+- 证据：`evidence_robust/README.md`、`{A1,B1,A2,B2,A3,B3}/`（probe/analysis/cloud/roslogs/robust_param）、`summary.json`、`build_t65.*`、`generation_identity.txt`；工装 `scripts/verify/lio_t65_robust_{diag,run,ab}.sh`、`lio_t65_robust_summary.py`；L1 见该目录报告。
+- 边界：纯仿真、3+3；GT 仅评估；未改 launch/world/判据/阈值/生产/代际；`run8_diag/scan.log` 未动。

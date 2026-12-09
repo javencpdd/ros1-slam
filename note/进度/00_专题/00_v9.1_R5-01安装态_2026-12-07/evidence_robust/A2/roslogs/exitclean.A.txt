@@ -1,0 +1,13 @@
+# 退净核验 @2026-12-09 07:08:07  stage=stageA seg=A
+-- 命中进程（ps -o pid,user,ppid,lstart,args，R21 一：属主与起时落成件字段）--
+ 160704 root           1 Wed Dec  9 06:39:15 2026 [gzserver] <defunct>
+ 264123 root           1 Wed Dec  9 06:49:22 2026 [gzserver] <defunct>
+ 328195 root           1 Wed Dec  9 07:01:37 2026 [gzserver] <defunct>
+ 332036 root           1 Wed Dec  9 07:03:51 2026 [gzserver] <defunct>
+ 335838 root           1 Wed Dec  9 07:06:05 2026 [gzserver] <defunct>
+-- 监听端口分查（计数面）--
+  port 11311 TCP=0 UDP=0
+  port 11312 TCP=0 UDP=0
+  port 11313 TCP=0 UDP=0
+  port 11345 TCP=0 UDP=0
+-- 监听端口分查（身份三元组面，R26 二）--

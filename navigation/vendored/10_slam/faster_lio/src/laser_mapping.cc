@@ -111,6 +111,8 @@ bool LaserMapping::LoadParams(ros::NodeHandle &nh) {
     // 2026-12-08（T-54，默认关闭，只读观测）：更新前/后位姿与残差统计。
     nh.param<bool>("debug/update_probe_en", update_probe_en_, false);
     nh.param<bool>("debug/valid_corr_clear_en", valid_corr_clear_en_, false);
+    nh.param<bool>("debug/robust_residual_en", robust_residual_en_, false);
+    nh.param<double>("debug/robust_residual_delta", robust_residual_delta_, 0.05);
     nh.param<std::string>("debug/update_probe_path", update_probe_path_, update_probe_path_);
     if (update_probe_en_) {
         update_probe_ofs_.open(update_probe_path_, std::ios::out | std::ios::trunc);
@@ -679,7 +681,7 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
         common::V3D v_vert(-0.25881904510252074, 0.0, 0.9659258262890683);
         common::V3D a_body = probe_pre_.rot.conjugate() * v_vert;
         Eigen::Matrix3d R_pre_T = probe_pre_.rot.conjugate().toRotationMatrix();
-        long n_no_map = 0, n_plane_rej = 0, n_valid = 0, n_stale = 0, n_stale_zero = 0, n_cleared = 0;
+        long n_no_map = 0, n_plane_rej = 0, n_valid = 0, n_stale = 0, n_stale_zero = 0, n_cleared = 0, n_rw = 0;
         double h_valid = 0.0, g_valid = 0.0, h_stale = 0.0, g_stale_old = 0.0, g_stale_cur = 0.0;
         double h_prej = 0.0, g_prej = 0.0;
         long bacc_n[4] = {0, 0, 0, 0}, bst_n[4] = {0, 0, 0, 0}, bpj_n[4] = {0, 0, 0, 0};
@@ -736,6 +738,7 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
                 double ar = std::fabs(r);
                 int rb = pn < 2.0 ? 0 : (pn < 4.0 ? 1 : (pn < 8.0 ? 2 : 3));
                 int ib = incv < 0.2 ? 0 : (incv < 0.5 ? 1 : (incv < 0.8 ? 2 : 3));
+                if (robust_residual_en_ && ar > robust_residual_delta_) n_rw++;
                 int sb = ar < 0.02 ? 0 : (ar < 0.05 ? 1 : (ar < 0.1 ? 2 : 3));
                 rng_n[rb]++;
                 rng_h[rb] += j * j;
@@ -764,6 +767,9 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
            << "{\"conv\":" << (ekfom_data.converge ? 1 : 0)
            << ",\"cnt\":" << cnt_pts << ",\"no_map\":" << n_no_map
            << ",\"fix_a\":" << (valid_corr_clear_en_ ? 1 : 0)
+           << ",\"robust\":" << (robust_residual_en_ ? 1 : 0)
+           << ",\"robust_delta\":" << robust_residual_delta_
+           << ",\"rw_n\":" << n_rw
            << ",\"cleared\":" << n_cleared
            << ",\"plane_rej\":" << n_plane_rej << ",\"valid\":" << n_valid
            << ",\"stale\":" << n_stale << ",\"stale_zero\":" << n_stale_zero
@@ -844,7 +850,15 @@ void LaserMapping::ObsModel(state_ikfom &s, esekfom::dyn_share_datastruct<double
                 }
 
                 /*** Measurement: distance to the closest surface/corner ***/
-                ekfom_data.h(i) = -corr_pts_[i][3];
+                double sw = 1.0;
+                if (robust_residual_en_ && robust_residual_delta_ > 0.0) {
+                    double ar = std::fabs(static_cast<double>(corr_pts_[i][3]));
+                    if (ar > robust_residual_delta_) {
+                        sw = std::sqrt(robust_residual_delta_ / ar);
+                    }
+                }
+                ekfom_data.h_x.block<1, 12>(i, 0) *= sw;
+                ekfom_data.h(i) = -corr_pts_[i][3] * sw;
             });
         },
         "    ObsModel (IEKF Build Jacobian)");
