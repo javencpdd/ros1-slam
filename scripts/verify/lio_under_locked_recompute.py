@@ -185,7 +185,7 @@ def main():
         rows.append(rec)
 
     with open(os.path.join(a.out, 'per_run.csv'), 'w', newline='', encoding='utf-8') as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator='\n')
         w.writerow(['run', 't0_sim', 't0_cmd_wall', 'wz_cmd', 'under_locked_deg',
                     'delta_lio_deg', 'delta_gt_deg', 'under_locked_rawlio_deg',
                     'aux_0p5_deg', 'aux_2p0_deg', 'under_legacy_deg', 'legacy_onset', 'legacy_n'])
