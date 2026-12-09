@@ -1,0 +1,13 @@
+# T-20261209-13 证据引用（note 纪律：不放入代码副本，只记 commit+路径+blob/文件 sha256）
+commit=9d592c57
+launch_m1=subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m1_mapping.launch blob=50cc41e1be8d6ce07696778f1f745e09c764de21
+launch_m2=subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch blob=0086cb365cc21037023d6f5ea45139f731cad5c2
+matrix=note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_RESULT_MATRIX.md blob=e4db35b6da277dfc401d077c090279677538299d
+# 复用工装（本卡未改，取同一 commit 的 blob）
+run=scripts/verify/lio_turn_bag_run.sh blob=a76bdd579fee38122d262acb7d3a7d6456a22d1b
+diag=scripts/verify/lio_t57_plane_diag.sh blob=9585332cefb8f7464e31a0c958d7685d5979416a
+t54=scripts/verify/lio_t54_update_analysis.py blob=c17bf7fcee40616bf8cd56346b1a3ce227aacae8
+# 新代际（仓外 workspaces，不入仓；指纹见 build_check.txt）
+build_key=05314210a484ff6f3117aa43fa6bd8b4e882f241b855afc0b87bbe9578d0c0f6
+identity_sha256=f6c4941c4ad81cf586cf5b9b86058f8e3e962797fe4eedda82759699b1217edd
+libfaster_lio.so sha256=ecbc77c05b784ef3b56fa6f96b7a70eff298e50f4ec7251078f088306ff7382b
