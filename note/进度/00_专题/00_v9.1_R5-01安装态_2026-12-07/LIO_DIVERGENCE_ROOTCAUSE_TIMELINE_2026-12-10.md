@@ -31,11 +31,12 @@ launch 编码修复（`<rosparam>` YAML 列表）＋节点侧显式校验（类�
 ## 2. 发现阶段（2026-12-08）
 
 - 安装态 Stage A 在 `m1_world` 出现 **A④ 33.19%** 飞点（`evidence_flypoint_open/OPEN_SCENE.md`）；
-  开阔场景两跑 A④ 仍 9.73%/10.09%、LIO 末端 109/134 m（矩阵 §6）。
+  开阔场景两跑 A④ 仍 9.73%/10.09%（矩阵 §6）、LIO 末端 109/134 m（`evidence_flypoint_open/OPEN_SCENE.md`）。
 - 带录制单跑出现 **`lio_loop≈112 m` vs `gt_loop≈0.73 m`**、`A④=14.63%`、转向后公里级漂移
   （`evidence_turn_bag/run1/roslogs/stageA.txt`）。
-- 早期判读：`/Odometry` 首达 0.15 m 在 15.977 s，但 dz 占 95–99%，是 `camera_init` 与 map 的
-  15° 帧差投影；按实际锚点 +15° 重配准后首达推迟到 **25.863 s**（turn 25.068 s 起，转向后约 0.8 s），
+- 早期判读：T-17 初版 `/Odometry` 首达 0.15 m 在 15.977 s（误差 0.169 m，dz 占 95%）；
+  §0 补采复核为 16.671 s、dz 占 99.4%——两者都是 `camera_init` 与 map 的 15° 帧差投影；
+  按实际锚点 +15° 重配准后首达推迟到 **25.863 s**（turn 25.068 s 起，转向后约 0.8 s），
   四种锚点（0/±15/2.689°）末端均 ~218.5 m（`LIO_CAUSE.md` §0/A3）。
 - 输入侧复核：raw `/rslidar_points` 经真值配准后 `|z|>10 m` = **0 / 1,782,894 点**、首帧 RPY≈0、
   锚点方向正确（`LIO_CAUSE.md` §0 A1/A4；T-20，`4f123140`）。
@@ -93,7 +94,7 @@ Super-LIO 295 帧、回环 **0.753 m** ≈ GT **0.727 m**；FAST-LIO 302 帧、�
 
 1. **launch 编码修复**（T-20261209-13）：`m1/m2_mapping.launch` 的零外参由
    `<param value="[…]">` 改为 `<rosparam>` YAML 列表（R=I、T=0 语义不变，`sim_extrinsic_zero:=false` 不变）；
-   `--dump-params` 实证为列表。新代际 `05314210…`；单跑基线 299 帧、0 Too few、飞点 0.01%、
+   `--dump-params` 实证为列表。新代际 `05314210…`；单跑基线 430 mapping 行（samples=253、odom 309 行）、0 Too few、飞点 0.01%、
    `lio_gt_delta` 0.065 m、under 0.893°（`evidence_extrinsic_fix/`）。
    该修复经独立 L1 PASS（含"新代际 faster_lio 源版本也不同"的第二变量披露，N1/N2）。
 2. **节点侧显式校验**（T-20261210-02，第三方例外**第十例外**）：`mapping/extrinsic_T/R` 载入后校验
@@ -107,7 +108,7 @@ Super-LIO 295 帧、回环 **0.753 m** ≈ GT **0.727 m**；FAST-LIO 302 帧、�
 
 | 环节 | 证据 | 关键读数 |
 | --- | --- | --- |
-| 单跑基线 | `evidence_extrinsic_fix/`（T-20261209-13，提交 9d592c57 起） | 299 帧、0 Too few、fly 0.0001、`lio_gt_delta` 0.065 m、under 0.893°；L1 PASS（N1/N2 第二变量） |
+| 单跑基线 | `evidence_extrinsic_fix/`（T-20261209-13，提交 9d592c57 起） | 430 mapping 行（samples=253、odom 309 行）、0 Too few、fly 0.0001、`lio_gt_delta` 0.065 m、under 0.893°；L1 PASS（N1/N2 第二变量） |
 | 干净代际 3+3 | `evidence_baseline_clean/`（T-20261209-14，41605602） | 结构 6/6 稳（0 Too few/No Effective、fly 0.0001、`lio_gt_delta` 0.049–0.120 m）；under 1.493–2.424°（极差 0.931°，预锁定门 FAIL） |
 | 指标裁定 | `evidence_under_locked/`（T-20261210-01，47c9bb31） | `under_locked` 1.611–2.434°、极差 0.824°；Δgt 极差 0.128° vs Δlio 极差 0.740° ⇒ **under 不得作机制判据**（矩阵 §26） |
 | 节点侧正反控 | `evidence_extrinsic_guard/`（T-20261210-02，00052334） | 5/5 PASS（见 §5） |
@@ -122,13 +123,13 @@ Super-LIO 295 帧、回环 **0.753 m** ≈ GT **0.727 m**；FAST-LIO 302 帧、�
 
 | 曾判断 | 实际 |
 | --- | --- |
-| "faster_lio 算法本身在转向时坏" | 输入/外参被污染；外参修复后同一算法 3/3 稳定；跨算法对照也表明输入契约本身可用 |
+| "faster_lio 算法本身在转向时坏" | 外参未定义（输入数据未被污染）；外参修复后同一算法 3/3 稳定；跨算法对照也表明输入契约本身可用 |
 | "deskew 是欠转/发散主因" | T-62 关 deskew 仅 −13.6%、配对不一致 ⇒ 排除（且当时数据带外参污染） |
 | "在线外参估计能救" | T-63 只是可动杠杆，未达约 0 或 ≥50% 可重复 ⇒ 非根因 |
 | "Huber 加权可晋级" | T-65 只贡献约 20% 负航向、A③ 恶化、A④ 2/3 FAIL ⇒ 默认关不晋级 |
 | "under 可作机制判据" | 干净基线噪声（极差 0.824°）≥ 历史机制效应（0.4–0.5°）⇒ §26 裁定不得作判据 |
 | "A③ 漂移是 LIO 误差" | `drift`/`gt_drift` 同取真值侧 ⇒ 场景回程非归零（0.67–0.73 m），非 LIO 误差 |
-| "turn bag 可逐位复现实跑" | bag 缺实跑开头（首云 15.569 不在包内）⇒ 只能做跨算法初筛（T-20261209-12 判定第三支） |
+| "turn bag 可逐位复现实跑" | bag 缺实跑开头（实跑首帧 15.569、bag 首云 15.692，见 `evidence_offline_bag/README.md`）⇒ 只能做跨算法初筛（T-20261209-12 判定第三支） |
 | "去畸变关掉能证明 deskew 无贡献" | 离线回放塌成 1 点实为外参越界读，与 deskew 无关（§4） |
 
 ## 8. 仍开放项
@@ -164,3 +165,49 @@ Super-LIO 295 帧、回环 **0.753 m** ≈ GT **0.727 m**；FAST-LIO 302 帧、�
 - 2026-12-09：launch 改 `<rosparam>`；代际 05314210…；单跑基线 + L1。
 - 2026-12-09～10：干净代际 3+3；under 口径改造与裁定（§26）。
 - 2026-12-10：节点侧外参校验（第十例外，代际 8139fc47…）；最终代际 Stage A 3/3 回归（§27）。
+
+## 附：独立 L1 复核记录（qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-04` / `f5009891465341988cdc1ed80f6d5b6fc9a550bc`（12 位 `f50098914653`）。
+- 复核日期：2026-12-10。方式：从仓库原始件只读核对＋独立复算；未起仿真/Gazebo、未改代码、未 push。
+- 环境读数：`git rev-list --count origin/main..main`=78；`git status --porcelain` 仅 `M …/evidence_scan_obs/run8_diag/scan.log`、`D ws/.gitkeep`（均未入被审提交，属既有）。
+
+### 逐项结果
+
+| # | 项 | 结果 | 证据命令/读数 |
+| --- | --- | --- | --- |
+| 1 | 结构（规划件 §3 九节） | PASS | §1 摘要、§2 发现、§3 假设与排除、§4 关键转折、§5 根因与修复、§6 验证链、§7 被否定结论、§8 仍开放项、§9 证据索引，九节齐全（另有附时间线） |
+| 2 | 数字可追溯 | **FAIL** | 见下「源值抽核」：除「单跑基线 299 帧」外全部逐字节一致 |
+| 3 | 结论边界 | PASS | 四条边界均在（§1 边界 1–4）；外参按 N2 写「主因之一、单跑比较未做严格单变量隔离」（§1 边界 1、§6 末段）；全文无「所有历史发散都由外参造成」 |
+| 4 | 入口指针 | PASS | `git show f5009891 -- note/开发维护入口.md` 仅 +1 行（+167 中的 1 行）；链接 `进度/00_专题/…/LIO_DIVERGENCE_ROOTCAUSE_TIMELINE_2026-12-10.md` 相对 `note/` 可解析且目标存在；其它内容未动 |
+| 5 | 提交卫生 | PASS | `git show --stat f5009891`=2 files/+167；`--name-only` 无 .py/.sh/.launch/.yaml/.xml；未改代码/代际；`note/` 未新增可执行文件；未提交 2（scan.log / ws/.gitkeep）、未推送 78 |
+| 6 | 反证 | PASS | 三个反证独立复算一致；笔记未把修复前后写成严格单变量对照 |
+
+### 源值抽核（我读到的源值）
+
+| 抽核项 | 源文件→源值 | 判定 |
+| --- | --- | --- |
+| run1 发散轮 | `evidence_turn_bag/run1/roslogs/stageA.txt:5` `SMOKE_LIO lio_loop=112.216 gt_loop=0.730 lio_gt_delta=111.486 samples=250`；`:6` `fly_ratio=0.1463` | 一致 |
+| 单跑基线 | `evidence_extrinsic_fix/roslogs/stageA.txt:4` `SMOKE_LIO lio_loop=0.736 gt_loop=0.672 lio_gt_delta=0.065 samples=253`、`fly_ratio=0.0001`；README 表 `mapping 行/Too few/No Effective=430/0/0`、`A④ 0.01%`、`under 0.893`；README 全文无「299 帧」（唯一帧数 `update_probe.jsonl 430 帧`）；`run_summary.json` `mapping_lines=430`，`capture/odom.jsonl` 309 行 | 0 Too few/fly/0.065/0.893 一致；**「299 帧」不一致** |
+| 干净基线 6 跑 | `evidence_baseline_clean/summary.json` `lio_gt_delta.values=[0.069,0.064,0.049,0.088,0.083,0.12]`（min/max 0.049/0.12）；`under` 1.493/2.424、`range=0.931` | 一致 |
+| under_locked | `evidence_under_locked/summary.json` min 1.610749 / max 2.434317 / range 0.823568；README 表 Δlio 20.761–21.501（极差 0.740）、Δgt 23.068–23.196（极差 0.128） | 一致 |
+| 最终代际 | `evidence_final_baseline_guard/summary.json` `lio_gt_delta` 0.116/0.045/0.097、`effect_mean` 417.8333、`res_mean` 0.019733、基线 420.1333/0.0178 | 一致 |
+| 跨算法 | `/home/jack/ros1-slam-archive/super_lio_minimal_2026-12-09/evidence/CROSS_LIO_COMPARE.md`：Super-LIO 0.753 / GT 0.727 / FAST-LIO 484.200 | 一致 |
+| LIO_CAUSE | `LIO_CAUSE.md` §0/A3：`0 / 1,782,894`、四锚点末端 218.5 m、25.863 s（turn 25.068 s） | 一致 |
+| 矩阵 §7/§10–§25 | 1.186/0.645；0.1182/0.1398/0.1515；113.2/148.7/199.7；0.1213；0.0021/15.8/24.5；−13.6%；−11%；约 20%；T-64 run3 1.697 m | 一致 |
+
+### 发现
+
+- **N1（成立，blocking）**：§5 第 1 条与 §6 表把「299 帧」挂在 `evidence_extrinsic_fix/` 单跑基线上，证据不支持——该跑 `run_summary.json` 为 `mapping_lines=430`、`too_few_points=0`，stageA `samples=253`，`capture/odom.jsonl` 309 行；「299 帧」实为 `evidence_offline_bag` 回放 R2/R4 的 odom 帧数（其 README 表 `odom 299`）。建议改为「430 mapping 行（samples=253）、0 Too few」。
+- **N2（部分成立，非阻断）**：§2「早期判读…15.977 s…dz 95–99%」把 T-17 初版（15.977 s、dz 95%）与 §0 补采（16.671 s、dz 99.4%）压成一句；两读数均在 `LIO_CAUSE.md`，但 99.4% 对应 16.671 s，不是 15.977 s。
+- **N3（部分成立，非阻断）**：§7「bag 缺实跑开头（首云 15.569 不在包内）」——15.569 是实跑首帧（odom），bag 首云为 15.692（`evidence_offline_bag/README.md`）；「缺实跑开头」结论正确，措辞宜改「实跑首帧」。
+- **N4（部分成立，非阻断）**：§7「输入/外参被污染」易读作输入数据被污染，与 §2/§3（raw `0/1,782,894`、输入契约可用）冲突；实际只有外参未定义，建议改「外参未定义」。
+- **N5（部分成立，非阻断）**：§2「LIO 末端 109/134 m（矩阵 §6）」——矩阵 §6 只写「开阔场景仍 9.73/10.09%」，109.068/134.160 出自 `evidence_flypoint_open/OPEN_SCENE.md`；数值可溯，引用节号不全。
+
+### 结论
+
+**`L1 FAIL`**。Blocking：**N1**（§5/§6「299 帧」与 `evidence_extrinsic_fix/` 证据不符）。其余第 1/3/4/5/6 项 PASS；N2–N5 为非阻断措辞/引用问题。修 N1（改写两处帧数）后可复审。
+
+### 边界
+
+除本节外未改任何文件；不改历史证据与既有判定；未 push。
