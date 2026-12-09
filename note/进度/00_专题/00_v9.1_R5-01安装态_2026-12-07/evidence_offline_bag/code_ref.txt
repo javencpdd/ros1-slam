@@ -1,0 +1,13 @@
+# T-20261209-12 证据引用（note 纪律：不放入代码副本，只记 commit+路径+blob sha256）
+commit=25ea2fdb
+replay=scripts/verify/lio_offline_bag_deskew_replay.sh blob=9ec18c55e3fd62b086ecdbf02b7dd94bc1b39521
+extract=scripts/verify/lio_offline_bag_deskew_extract.py blob=d3aea78bd44d9358ce5d7cf7b7bbd8dc70318301
+summary=scripts/verify/lio_offline_bag_deskew_summary.py blob=a29b0c43a908df8461adaf61648e50906e40a5c3
+# 分析口径复用（T-54，不在本卡改动）
+t54=scripts/verify/lio_t54_update_analysis.py
+# 仓外诊断二进制（/tmp/outrepo_ws，不入仓）：仓库源码 + imu_processing.hpp 的 DESKEW_EN 开关
+outrepo_src_imu_processing.hpp sha256=4b96e31e35072eaf1a2d22032759a8f70e808042e7d314a5fe928b3451fc4d34
+repo_imu_processing.hpp     sha256=37a95efc279919a8d6c60843aba52fb7eac31a417a7988e9a6d176ffe63e350d
+outrepo_libfaster_lio.so   sha256=6aa5b38f697ea401704e4cd134b3d12b84bdec673af2d07942cafa16beb2dd12
+# 安装代际原装二进制（实跑同一枚，generation=b4dec08e…）
+gen_libfaster_lio.so       sha256=a4cb2e112cd04d42950ad070cd5d4e0a8a0bc112e98eb51668acadd87577f44b
