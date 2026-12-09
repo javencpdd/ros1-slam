@@ -1,0 +1,38 @@
+=== 1 正常导航 ===
+[place] target=(5.2,2.45) err=0.000 m ok=1
+[place] est_gt_offset=32.404 m (限 0.15 m)
+[place] 定位未收敛：拒绝在该状态下跑验收
+[nav] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[nav] ABORT：p4_nav_hdl rc=9（见 /tmp/hdl_p4b/ev/nav_setup.log / nav_graph/graph.log）
+    v8_nodes=5 (expect>=9)
+    /v8/3d/carrier/carrier /v8/3d/loc/loc /v8/3d/map/map /v8/3d/perception/perception /v8/bt/bt 
+    NODE loc        ok=True  ok
+    NODE map        ok=True  ok
+    NODE perception ok=True  ok
+    NODE global     ok=False 节点不在册
+    NODE bt         ok=True  ok
+    NODE path_goal  ok=False 节点不在册
+    NODE local      ok=False 节点不在册
+    NODE mux3d      ok=False 节点不在册
+    NODE carrier    ok=True  ok
+    TOPIC loc        /v8/local/pose                 stream    ok=False pubs=['/v8/3d/loc/loc'] window=0（需≥5）
+    TOPIC loc        /v8/local/localization_ok      heartbeat ok=True  pubs=['/v8/3d/loc/loc'] window=102
+    TOPIC local      /v8/local/status               heartbeat ok=False pubs=[] 无发布者
+    TOPIC bt         /v8/bt/status                  heartbeat ok=True  pubs=['/v8/bt/bt'] window=10
+    TOPIC map        /v8_support_map                latched   ok=True  pubs=['/v8/3d/map/map'] ok
+    VERDICT FAIL nodes=9 topics=5
+    GATE_FAIL: 编排未就绪（身份/存活/活数据，详见 readiness.json）
+    [scene] 已落盘到 /tmp/hdl_p4b/ev/nav_graph/scene（died.txt / graph_tail.txt / procs.txt / xmlrpc）
+    [scene] died.txt: 
+=== 1 正常导航：前置未就绪，用例阻断 ===
+=== 收尾：拆掉本轮编排 ===
+=== 汇总（机器判定）===
+项            判定       读数                                                         备注
+1 正常导航       INVALID  缺 nav_arrival.json                                         -
+2 障碍安全       INVALID  缺 obstacle.json                                            -
+3 定位失效       INVALID  缺 loc_stop.json                                            -
+4 取消安全       INVALID  缺 cancel.json                                              -
+————————————————————————————————————————————————————————————————————————————————————————————————————
+四项：0 PASS / 4 未通过
+EV_ROOT=/tmp/hdl_p4b/ev
+judge_rc=1（0=四项全 PASS，非零=有项未通过）

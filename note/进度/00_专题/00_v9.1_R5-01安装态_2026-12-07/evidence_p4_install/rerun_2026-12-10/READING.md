@@ -2,6 +2,12 @@
 
 > 最新更新时间：2026-12-10。任务 `T-20261208-12`（P4 HDL 安装态三工况）。只跑证据、保原判据；
 > locloss 按缺 gate 单独登记，不混算。**三工况均未进入判据（INVALID）**，不写 PASS。
+>
+> **⚠ 作废声明（L1 round1 B1/B2，2026-12-10）**：本跑虽 export 了 GAZEBO_PLUGIN_PATH，但
+> `m2_gazebo.launch` 用 `$(optenv NAV_INSTALL_PREFIX)/lib` **覆写**该变量，而容器基础环境把
+> `NAV_INSTALL_PREFIX` 指到旧代际 `c2e0fac6` ⇒ gazebo/livox 插件仍来自旧代际；驱动日志与退净断言
+> 也未归档。**本目录证据仅作过程留痕，不作代际身份绑定**；合格证据见 `../rerun2_2026-12-10/`
+> （已 `export NAV_INSTALL_PREFIX=8139fc47…`、驱动日志与 teardown 已归档）。
 
 ## 0. 代际与链路
 
