@@ -1,0 +1,9 @@
+# T-20261210-02 证据引用（note 纪律：不放入代码副本，只记 commit+路径+blob/指纹）
+commit=00052334
+laser_mapping.cc= navigation/vendored/10_slam/faster_lio/src/laser_mapping.cc blob=95ba693cb4083fb43cff74722a840fea8c007acd
+run_mapping_online.cc= navigation/vendored/10_slam/faster_lio/app/run_mapping_online.cc blob=c55848e1cd0d70d6e2e5806cf462631ca3b25096
+note04= note/04_配置改动diff.md blob=804e65aa8e95371fb54048028552fa8032584402
+# 诊断代际（仓外 workspaces，不入仓；指纹见 build_check.txt）
+build_key=8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b
+identity_sha256=39cb9f2149badacf815586a37bfc0c589e858fd91d3579e124a58bc02413a64b
+libfaster_lio.so sha256=b52e70308581f044b4c9c8bee0bbc7f1b72989d5d9e6f3a0b87c998b7061c499
