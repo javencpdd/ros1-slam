@@ -1,0 +1,16 @@
+T-20261210-12 代码绑定（2026-12-10）
+
+绑定提交：06bda6a5377b2c0db44833cc0108770e8f44e15b
+
+scripts/sim/two_floor_nav.py
+  pre : blob dd774fc8f3e8cabc8ff631e18a0de4c628013b03（at fbb8839a）
+  post: blob 9f64cac28d6c8b24bdc09e355ae1580d7b8c4c46（at 06bda6a5）
+subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py
+  pre : blob ec8d14f82c7a26b6cab378365404a06d15467bb9（at fbb8839a）
+  post: blob 999485dcde902de7016dfc25c6627bcc9c0b404f（at 06bda6a5）
+subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml
+  pre : blob 216f6beea53d6896fab05deae191c5636dabb30b（at fbb8839a）
+  post: blob 5572497a449f4ebb6d96868c4fbceaeb79a3f86f（at 06bda6a5）
+
+工件由 scene.py --write 生成（regen.log changed_or_missing=[]）；manifest sha 见 scene_manifest.json。
+证据目录：note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_two_floor_offline/closure_2026-12-10/
