@@ -1,0 +1,302 @@
+diff --git a/scripts/sim/two_floor_nav.py b/scripts/sim/two_floor_nav.py
+index dd774fc8..9f64cac2 100644
+--- a/scripts/sim/two_floor_nav.py
++++ b/scripts/sim/two_floor_nav.py
+@@ -14,6 +14,7 @@ import sys
+ 
+ sys.dont_write_bytecode = True
+ ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / 'navigation' / 'maps' / 'nav_maps'))
+ if os.environ.get('V8_SIM_ROOT'):
+     SIM_ROOT = Path(os.environ['V8_SIM_ROOT'])
+     SCENE = SIM_ROOT / 'ws/src/lite3_gazebo_sim/scenarios/two_floor_nav'
+@@ -79,6 +80,7 @@ def plan_case(case, orchestrator='direct'):
+     if different:
+         raise ValueError('scene artifacts differ from source: ' + ', '.join(different))
+     sys.path.insert(0, str(scene.PLATFORM / 'framework'))
++    sys.path.insert(0, str(scene.PLATFORM / 'framework' / 'nodes'))
+     from nodes import app_runner
+     import support_planner
+     app_path = app_path_for(case, orchestrator)
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/blocked.yaml b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/blocked.yaml
+index fd18cd11..b240344d 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/blocked.yaml
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/blocked.yaml
+@@ -3,19 +3,19 @@
+     "backend": "gazebo",
+     "center_z": 0.3,
+     "model_name": "app_carrier",
+-    "model_path": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav",
+-    "simulation_declaration": "sim_ws/src/v8_simulation/config/sim_backends.yaml",
++    "model_path": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav",
++    "simulation_declaration": "subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml",
+     "snap_m": 0.03,
+     "spawn": true,
+-    "world": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/blocked.world",
+-    "world_launch": "sim_ws/src/lite3_gazebo_sim/launch/app_world.launch"
++    "world": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/blocked.world",
++    "world_launch": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch"
+   },
+   "execution_mode": "simulation",
+   "global": {
+     "budget": 50000,
+     "min_clearance_m": 0.55
+   },
+-  "graph": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
++  "graph": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
+   "localization": {
+     "source": "carrier"
+   },
+@@ -23,11 +23,11 @@
+     "id": "two_floor_blocked",
+     "version": 1
+   },
+-  "map_registry": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json",
++  "map_registry": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json",
+   "name": "two_floor_blocked",
+   "robot_id": "generic_sim",
+   "schema": "navigation_app/v1",
+-  "task": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/blocked.json",
++  "task": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/blocked.json",
+   "visualization": {
+     "markers": true,
+     "rviz": false
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml
+index d1ea7912..4e9d2e8d 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml
+@@ -3,19 +3,19 @@
+     "backend": "gazebo",
+     "center_z": 0.3,
+     "model_name": "app_carrier",
+-    "model_path": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav",
+-    "simulation_declaration": "sim_ws/src/v8_simulation/config/sim_backends.yaml",
++    "model_path": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav",
++    "simulation_declaration": "subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml",
+     "snap_m": 0.03,
+     "spawn": true,
+-    "world": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
+-    "world_launch": "sim_ws/src/lite3_gazebo_sim/launch/app_world.launch"
++    "world": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
++    "world_launch": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch"
+   },
+   "execution_mode": "simulation",
+   "global": {
+     "budget": 50000,
+     "min_clearance_m": 0.55
+   },
+-  "graph": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
++  "graph": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
+   "localization": {
+     "source": "carrier"
+   },
+@@ -23,11 +23,11 @@
+     "id": "two_floor_nav",
+     "version": 1
+   },
+-  "map_registry": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json",
++  "map_registry": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json",
+   "name": "two_floor_downstairs",
+   "robot_id": "generic_sim",
+   "schema": "navigation_app/v1",
+-  "task": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/downstairs.json",
++  "task": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/downstairs.json",
+   "visualization": {
+     "markers": true,
+     "rviz": false
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upper_detour.yaml b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upper_detour.yaml
+index a235fca1..a1a32d1d 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upper_detour.yaml
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upper_detour.yaml
+@@ -3,19 +3,19 @@
+     "backend": "gazebo",
+     "center_z": 0.3,
+     "model_name": "app_carrier",
+-    "model_path": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav",
+-    "simulation_declaration": "sim_ws/src/v8_simulation/config/sim_backends.yaml",
++    "model_path": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav",
++    "simulation_declaration": "subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml",
+     "snap_m": 0.03,
+     "spawn": true,
+-    "world": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
+-    "world_launch": "sim_ws/src/lite3_gazebo_sim/launch/app_world.launch"
++    "world": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
++    "world_launch": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch"
+   },
+   "execution_mode": "simulation",
+   "global": {
+     "budget": 50000,
+     "min_clearance_m": 0.55
+   },
+-  "graph": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
++  "graph": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
+   "localization": {
+     "source": "carrier"
+   },
+@@ -23,11 +23,11 @@
+     "id": "two_floor_nav",
+     "version": 1
+   },
+-  "map_registry": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json",
++  "map_registry": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json",
+   "name": "two_floor_upper_detour",
+   "robot_id": "generic_sim",
+   "schema": "navigation_app/v1",
+-  "task": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/upper_detour.json",
++  "task": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/upper_detour.json",
+   "visualization": {
+     "markers": true,
+     "rviz": false
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upstairs.yaml b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upstairs.yaml
+index e8b907b6..ac75a469 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upstairs.yaml
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/apps/upstairs.yaml
+@@ -3,19 +3,19 @@
+     "backend": "gazebo",
+     "center_z": 0.3,
+     "model_name": "app_carrier",
+-    "model_path": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav",
+-    "simulation_declaration": "sim_ws/src/v8_simulation/config/sim_backends.yaml",
++    "model_path": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav",
++    "simulation_declaration": "subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml",
+     "snap_m": 0.03,
+     "spawn": true,
+-    "world": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
+-    "world_launch": "sim_ws/src/lite3_gazebo_sim/launch/app_world.launch"
++    "world": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
++    "world_launch": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch"
+   },
+   "execution_mode": "simulation",
+   "global": {
+     "budget": 50000,
+     "min_clearance_m": 0.55
+   },
+-  "graph": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
++  "graph": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
+   "localization": {
+     "source": "carrier"
+   },
+@@ -23,11 +23,11 @@
+     "id": "two_floor_nav",
+     "version": 1
+   },
+-  "map_registry": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json",
++  "map_registry": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json",
+   "name": "two_floor_upstairs",
+   "robot_id": "generic_sim",
+   "schema": "navigation_app/v1",
+-  "task": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/upstairs.json",
++  "task": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/tasks/upstairs.json",
+   "visualization": {
+     "markers": true,
+     "rviz": false
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml
+index a3e32b3f..9910da5f 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml
+@@ -76,7 +76,7 @@
+       "id": "map",
+       "namespace": "/v8/3d/map",
+       "params": {
+-        "map_json": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json",
++        "map_json": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json",
+         "map_topic": "/v8_support_map",
+         "status_topic": "/v8_map_status"
+       }
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json
+index 43164732..1dfb9195 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/registry.json
+@@ -4,7 +4,7 @@
+       "frame": "map",
+       "label": "declared exact scene geometry",
+       "map_id": "two_floor_nav",
+-      "path": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json",
++      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json",
+       "sha256": "d55bb73ca6611a72173a10d47929b6550de9361ead15a7f6fdbea7fbfd4a8717",
+       "surfaces": 12,
+       "version": 1
+@@ -13,7 +13,7 @@
+       "frame": "map",
+       "label": "declared exact scene geometry",
+       "map_id": "two_floor_blocked",
+-      "path": "sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/blocked.json",
++      "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/blocked.json",
+       "sha256": "794c3053cf4e784d9a41209bf6c83d8eedbc60683132e78247229b62a5a6e721",
+       "surfaces": 12,
+       "version": 1
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py
+index ec8d14f8..999485dc 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py
+@@ -27,7 +27,16 @@ for folder in ('contracts', 'framework'):
+     sys.path.insert(0, str(PLATFORM / folder))
+ import support_map
+ 
+-RELATIVE = os.environ.get('V8_SIM_RELATIVE', 'sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav')
++_LOGICAL_WS = ROOT / 'subprojects' / 'simulation' / 'ws'
++_SIM_ROOT = _LOGICAL_WS if _LOGICAL_WS.is_dir() else HERE.parents[3]
++try:
++    _REL = str((_SIM_ROOT / 'src' / 'lite3_gazebo_sim' / 'scenarios' / 'two_floor_nav').relative_to(ROOT))
++    _SIM_REL = str(_SIM_ROOT.relative_to(ROOT))
++except ValueError:
++    _REL = 'sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav'
++    _SIM_REL = 'sim_ws'
++RELATIVE = os.environ.get('V8_SIM_RELATIVE', _REL)
++SIM_REL = os.environ.get('V8_SIM_RELATIVE_ROOT', _SIM_REL)
+ RESOLUTION = .2
+ RADIUS = .30
+ HEIGHT = .50
+@@ -204,10 +213,10 @@ def artifact_bytes():
+            'task': RELATIVE + '/tasks/' + case + '.json', 'localization': {'source': 'carrier'},
+            'carrier': {'backend': 'gazebo', 'model_name': 'app_carrier', 'center_z': .30,
+               'snap_m': .03, 'spawn': True,
+-              'world_launch': 'sim_ws/src/lite3_gazebo_sim/launch/app_world.launch',
++              'world_launch': SIM_REL + '/src/lite3_gazebo_sim/launch/app_world.launch',
+               'world': RELATIVE + '/worlds/' + ('blocked' if case == 'blocked' else 'open') + '.world',
+               'model_path': RELATIVE,
+-              'simulation_declaration': 'sim_ws/src/v8_simulation/config/sim_backends.yaml'},
++              'simulation_declaration': SIM_REL + '/src/v8_simulation/config/sim_backends.yaml'},
+            'visualization': {'markers': True, 'rviz': False},
+            'global': {'budget': 50000, 'min_clearance_m': HEIGHT + CLEARANCE}}
+         artifacts['apps/' + case + '.yaml'] = json_bytes(app)
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene_manifest.json b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
+index 12b89568..5a6ad309 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
+@@ -2,17 +2,17 @@
+   "schema": "two_floor_artifacts/v1",
+   "scope": "declared known-map Gazebo kinematic planning; no physical gait or live mapping",
+   "sha256": {
+-    "apps/blocked.yaml": "76a662b40fd774686f0b21c242b95c67525618eb1ee3990ff641a896310c48ad",
+-    "apps/downstairs.yaml": "a5e130a40dc7ee5beeceea0fcb4fee62cb30935875c9f74222344134e419eabe",
+-    "apps/upper_detour.yaml": "59b95a72a7486e9b3bb44d7ae9fa95e14597d96420c7e3e450a5904751bb42d0",
+-    "apps/upstairs.yaml": "e757bcdeadb6ff3d091a047bb2b53aaf9b1d15a533081e506bb938c9969475f2",
++    "apps/blocked.yaml": "87367ccc31d198017b6a570831ea226381a26483be1cdc4a973345e442c640e1",
++    "apps/downstairs.yaml": "8184f905c99ef48422faf961dc4b621b6aceee115af0e445e02828e2a57ae365",
++    "apps/upper_detour.yaml": "bd05932cf5c91e3c097bfa4cb1bf084d8f8d7fa05d261b84832af9526153ea06",
++    "apps/upstairs.yaml": "e32d259b49359c03e50fb38a8df4dec5d3f437ab65ea1cb446fd3f7dc660b273",
+     "configs/local.yaml": "8ffae2f3c88eec906e2a516b76c57794f20abed5303540aed199bdd188b8e5ac",
+     "geometry/blocked.json": "5214758399b3936b98abddbadbda7e278e62e9efb8e2439b3a2b8511d196e715",
+     "geometry/open.json": "3ff7179d7d2acfbcb6419d2b316d7930c708e31a16fa7085cace4387caa14062",
+-    "graphs/navigation.yaml": "223ad215b34914f36ee47a8df3727997f8a15955bd3d19b7dfbc5671dce47005",
++    "graphs/navigation.yaml": "26d9b791448a0667cdc9a701eae3c823900ca9e1c815519ef74e3ae70f6a7439",
+     "maps/blocked.json": "794c3053cf4e784d9a41209bf6c83d8eedbc60683132e78247229b62a5a6e721",
+     "maps/open.json": "d55bb73ca6611a72173a10d47929b6550de9361ead15a7f6fdbea7fbfd4a8717",
+-    "registry.json": "bf200000bc5d917010e8ea8d3130e6b896d3076404458b154ceaff50d54974de",
++    "registry.json": "abd279c37e88bb469c6328ea90a8e5ab112dba253ed0026b6ab7e5d76e2d2353",
+     "tasks/blocked.json": "e5ee5672490de61ae557c98d20c1b9b8021cce7951f3d6b1f7de5309ede8f693",
+     "tasks/downstairs.json": "d3c43fdecffb0107ec6a4c1552d014bc1ff1b252fa954e9929b79dfd0d46cd17",
+     "tasks/upper_detour.json": "0979916215bd6e6acb80ce716c4fc0e1283599056402a6ccdd46a539edefe71e",
+diff --git a/subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml b/subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml
+index 216f6bee..5572497a 100644
+--- a/subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml
++++ b/subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml
+@@ -6,6 +6,7 @@ backends:
+   gazebo:
+     world_launch_allowlist:
+       - sim_ws/src/lite3_gazebo_sim/launch/app_world.launch
++      - subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch
+     legacy_default:
+       package: lite3_gazebo_sim
+       launch: nist_stairs_120_s020x170.launch

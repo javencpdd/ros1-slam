@@ -6,6 +6,7 @@ backends:
   gazebo:
     world_launch_allowlist:
       - sim_ws/src/lite3_gazebo_sim/launch/app_world.launch
+      - subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch
     legacy_default:
       package: lite3_gazebo_sim
       launch: nist_stairs_120_s020x170.launch

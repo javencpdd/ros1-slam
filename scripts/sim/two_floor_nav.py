@@ -14,6 +14,7 @@ import sys
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'navigation' / 'maps' / 'nav_maps'))
 if os.environ.get('V8_SIM_ROOT'):
     SIM_ROOT = Path(os.environ['V8_SIM_ROOT'])
     SCENE = SIM_ROOT / 'ws/src/lite3_gazebo_sim/scenarios/two_floor_nav'
@@ -79,6 +80,7 @@ def plan_case(case, orchestrator='direct'):
     if different:
         raise ValueError('scene artifacts differ from source: ' + ', '.join(different))
     sys.path.insert(0, str(scene.PLATFORM / 'framework'))
+    sys.path.insert(0, str(scene.PLATFORM / 'framework' / 'nodes'))
     from nodes import app_runner
     import support_planner
     app_path = app_path_for(case, orchestrator)

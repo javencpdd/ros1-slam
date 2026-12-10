@@ -1,0 +1,11 @@
+ scripts/sim/two_floor_nav.py                              |  2 ++
+ .../scenarios/two_floor_nav/apps/blocked.yaml             | 14 +++++++-------
+ .../scenarios/two_floor_nav/apps/downstairs.yaml          | 14 +++++++-------
+ .../scenarios/two_floor_nav/apps/upper_detour.yaml        | 14 +++++++-------
+ .../scenarios/two_floor_nav/apps/upstairs.yaml            | 14 +++++++-------
+ .../scenarios/two_floor_nav/graphs/navigation.yaml        |  2 +-
+ .../scenarios/two_floor_nav/registry.json                 |  4 ++--
+ .../src/lite3_gazebo_sim/scenarios/two_floor_nav/scene.py | 15 ++++++++++++---
+ .../scenarios/two_floor_nav/scene_manifest.json           | 12 ++++++------
+ .../ws/src/v8_simulation/config/sim_backends.yaml         |  1 +
+ 10 files changed, 52 insertions(+), 40 deletions(-)

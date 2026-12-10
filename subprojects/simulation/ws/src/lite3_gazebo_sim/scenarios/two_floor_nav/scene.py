@@ -27,7 +27,16 @@ for folder in ('contracts', 'framework'):
     sys.path.insert(0, str(PLATFORM / folder))
 import support_map
 
-RELATIVE = os.environ.get('V8_SIM_RELATIVE', 'sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav')
+_LOGICAL_WS = ROOT / 'subprojects' / 'simulation' / 'ws'
+_SIM_ROOT = _LOGICAL_WS if _LOGICAL_WS.is_dir() else HERE.parents[3]
+try:
+    _REL = str((_SIM_ROOT / 'src' / 'lite3_gazebo_sim' / 'scenarios' / 'two_floor_nav').relative_to(ROOT))
+    _SIM_REL = str(_SIM_ROOT.relative_to(ROOT))
+except ValueError:
+    _REL = 'sim_ws/src/lite3_gazebo_sim/scenarios/two_floor_nav'
+    _SIM_REL = 'sim_ws'
+RELATIVE = os.environ.get('V8_SIM_RELATIVE', _REL)
+SIM_REL = os.environ.get('V8_SIM_RELATIVE_ROOT', _SIM_REL)
 RESOLUTION = .2
 RADIUS = .30
 HEIGHT = .50
@@ -204,10 +213,10 @@ def artifact_bytes():
            'task': RELATIVE + '/tasks/' + case + '.json', 'localization': {'source': 'carrier'},
            'carrier': {'backend': 'gazebo', 'model_name': 'app_carrier', 'center_z': .30,
               'snap_m': .03, 'spawn': True,
-              'world_launch': 'sim_ws/src/lite3_gazebo_sim/launch/app_world.launch',
+              'world_launch': SIM_REL + '/src/lite3_gazebo_sim/launch/app_world.launch',
               'world': RELATIVE + '/worlds/' + ('blocked' if case == 'blocked' else 'open') + '.world',
               'model_path': RELATIVE,
-              'simulation_declaration': 'sim_ws/src/v8_simulation/config/sim_backends.yaml'},
+              'simulation_declaration': SIM_REL + '/src/v8_simulation/config/sim_backends.yaml'},
            'visualization': {'markers': True, 'rviz': False},
            'global': {'budget': 50000, 'min_clearance_m': HEIGHT + CLEARANCE}}
         artifacts['apps/' + case + '.yaml'] = json_bytes(app)
