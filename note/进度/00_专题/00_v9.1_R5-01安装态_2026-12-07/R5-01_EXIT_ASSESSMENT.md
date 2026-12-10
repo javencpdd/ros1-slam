@@ -178,3 +178,35 @@
 
 > 2026-12-10 补注（T-20261210-07）：本附录第 4 项「SCAN 障碍 cloud=0 待裁表述」是当日复核时的状态记录；
 > 其裁定已由 §2b.5 与矩阵 §28 落地（按原判据 PASS、cloud=0 作诊断限定）。历史复核记录原文不改。
+
+## 附：独立 L1 复核记录（T-20261210-07，qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-07` / `9de2ddbb2a3c84bad4d67eea56ae5eb172c6ad6f`（12 位 `9de2ddbb2a3c`）
+- 复核日期：2026-12-10；方式：只读 + 抽核源值；未跑仿真；未 push。
+- 身份抽核：`.ai/state.json` 该卡 `status=in_progress`、`owner=qoder`、`session=qoder@t5801-20261210-cloudruling`、`generation=1`、`needs_l1=true`，`scope` 仅矩阵与本文件两件，与实际改动面一致。
+
+| 项 | 结果 | 依据/读数 |
+| --- | --- | --- |
+| 1 裁定文本与证据一致 | PASS | `evidence_scan_obs/run9_clean/p4.json`（sha256 `67885376…`）机读 `inject.raw_pts_near=50`、`inject.occ_pts_near=134`、`inject.cloud_pts_near=0`（`cloud_frame=camera_init`、`cloud_stamp=15.459`）；判据行 `avoid@0.40=0.76／breach@0.10=0.00／到达偏差 0.129m≤0.35m／还原=restored(True)`，`grade=PASS`、`pass=true`、`fail=false`、`invalid=false`。矩阵 §28 L459–460 与本文件 §2b.5 L115–116 逐项同值；§2b.7 L137 写 `raw=50、occ=134、避让/breach/到达/还原均满足`，与上两处无冲突。`world_before/after.sha` 同 `6da40073…`、`pcd_before/after.sha` 同 `047c7257…`（起停一致）。 |
+| 2 cloud 限定口径成立 | PASS | `navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py`：L48 `SEE_RADIUS = 0.55`、L445 `# 分层诊断（不改判定）：map 看不见时…`、L452–457 cloud 层 `dist <= SEE_RADIUS` 且 `z∈[-0.05,0.95]`、L458 `cloud_frame` 取消息 `header.frame_id`、L284 订阅 `/cloud_registered`。「降采样云」不只 READING §2 有据：`vendored/10_slam/faster_lio/src/laser_mapping.cc` L1050–1072 `PublishFrameWorld()` 在 `dense_pub_en_` 为假时发 `scan_down_world_`、`header.frame_id="camera_init"`；本跑 `mapping.log` L1702 `/publish/dense_publish_en: False`、L1706 `/publish/scan_publish_en: True`（`filter_size_surf=0.3`）。两份文档均明写「不得把 cloud=0 洗成 >0」。 |
+| 3 待裁字样清除 | PASS | `grep -c "待主理人裁定"`：本文件父提交 `9de2ddbb^`=1 → 现 0；矩阵父/现均 0。结果面三处均已写裁定：矩阵 §28 L462 整句、§2b.5 L119 整句、§2b.7 L137 简写。残留「待裁」只在本项之外（本文件 L36／矩阵 L138 的 FAR/Safety/OPN-03、矩阵 L152 的 T-27 A/B）；本文件 L156「附录第 4 项」为裁定前的复核记录，L179–180 补注在位并指回 §2b.5 与矩阵 §28。 |
+| 4 历史未改 | PASS | `git diff -U0 9de2ddbb^ 9de2ddbb`：矩阵仅 `@@ -451,0 +452,14 @@`（纯增 §28）；本文件 4 个 hunk＝`@@ -113 +113 @@`（§2b.5 标题）、`@@ -115,6 +115,6 @@`（§2b.5 正文）、`@@ -137 +137 @@`（§2b.7 SCAN 障碍行）、`@@ -177,0 +178,3 @@`（附录补注）。前缀哈希：矩阵 L1–449 父/现同为 `3418833d…`；本文件 L1–109 父/现同为 `e9d1d86d…` ⇒ §1/§2（含 L34 SCAN 障碍原行）/§4/§5 与矩阵 §4（L102–111）、§7（L156「T-07 P4」）逐字未动。`git diff --stat … -- evidence_scan_obs/` 为空 ⇒ run3–run8 原件未触碰。 |
+| 5 边界 | PASS | `git show --stat` 仅 2 个 md（+25/−8），无新证据/日志提交；`p4_replan.py` 末次改动 `946b7e7a`（2026-12-08 05:26，早于 run9 的 12-10 02:21）、`v_scan_p4.sh` 末次 `5c4261f4`（12-08 03:45），两者工作树干净（blob `11fe35f4…`/`b503072e…`）⇒ 未改判据/阈值；证据绑定 `evidence_scan_obs/run9_clean/`，§28 引的 `32c3b764` 实为只补 READING +4 行的口径注记；`git status --porcelain` 空；`git rev-list --count origin/main..main`=1（仅被审提交未 push）。 |
+| 6 反证 | PASS | 全文 cloud 句（矩阵 L461–462、§2b.5 L117–119、§2b.7 L137）一律写「分层诊断读数／不是第三层硬门／不得洗成 >0」，无一处写 cloud「满足」或 `>0`；PASS 只落在 SCAN 障碍行，§2b.6 HDL 三工况仍 INVALID（L125–128）、locloss 未混算（L127–128）、出口判定仍「未达」（L5/L6/L81/L142）；§28 边界行如实保留红线见证 INVALID（12≠6），未被洗成 PASS。准读关系见 N1/N2。 |
+
+- 抽核命令（可复算）：
+  `git show --stat 9de2ddbb`；`git diff -U0 9de2ddbb^ 9de2ddbb -- <两文件>`；
+  `git show 9de2ddbb^:<md> | head -N | sha256sum` 对照现件同段；
+  `python3 -c` 读 `p4.json` 的 `inject.*`/`verdict`/`grade`；`grep -n 'SEE_RADIUS\|分层诊断\|cloud_registered' …/p4_replan.py`；
+  `grep -a -n 'dense_publish_en\|scan_publish_en' …/run9_clean/mapping.log`；`grep -c '待主理人裁定' <两文件>`；
+  `git status --porcelain`；`git rev-list --count origin/main..main`。
+
+- 发现 N：
+  - N1（成立，非阻断·指针错位）：矩阵 §28 L455 写「§4「SCAN 障碍」行…原文不改，以本节为准读」，但实查标名「SCAN 障碍」的历史行在 **§6 出口判定与阻塞**（L137），§4（L102–111）只有「障碍 **NOT_RUN**（未证注入进入栅格）」工况句；§7「T-07 P4」行（L156）指对。同文件 §27 L450 已写「§6 出口表中…；§6 原文不改」，可见 §28 的「§4」是笔误而非另有所指。
+  - N2（成立，非阻断·准读覆盖缺口）：带「退出：B0/输入修复后同点 raw>0→cloud>0→occ≥20 再判行为」的正是 §6 L137 行，而 §28 的准读指针只点名 §4/§7、未点名 §6；裁定实质上把该退出条件里的 cloud 段降为诊断层，建议下一批把指针订正为 §6（或 §4/§6/§7）并明示该段按裁定读作诊断层。本文件侧 §2b.7 已正确映射 §2 行（L34→L137），故结论不受影响。
+  - N3（部分成立，非阻断·措辞简写）：§2b.7 L137 写「**口径已裁定**（2026-12-10）」而非整句；整句「口径已裁定：按原判据 PASS，cloud=0 作诊断限定」在 §2b.5 L119 与矩阵 §28 L462。三分量（原判据 PASS／cloud=0 作诊断限定／已裁定）齐全，无实质缺口。
+  - N4（成立·既有，非阻断）：判据行到达偏差 0.129 与机读 `arrive.dist_end=0.133` 为同一循环两次现取，已由 READING 口径注记（`32c3b764`，L1 N1）记录，两值均 ≤0.35；本次未改、非本提交引入。
+  - N5（观察，非阻断）：裁定的可溯源载体目前只有任务卡目标段（`.ai/tasks/T-20261210-07.md`／`state.json.goal`）与提交说明，`note/` 未另立裁定记录；本次按卡面执行，结果面即落点。
+
+- 结论：`L1 PASS`（无 blocking；N1/N2 建议下一批顺手订正 §28 准读指针，N3–N5 非阻断）。
+- 边界：除本节外未改任何文件；本节落盘后按坑17补本文件 ACL（`u:ros1-slam:rwx`）。
