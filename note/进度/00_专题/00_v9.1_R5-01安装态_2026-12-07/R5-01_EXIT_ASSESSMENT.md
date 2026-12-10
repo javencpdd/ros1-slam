@@ -1,5 +1,7 @@
 # R5-01 正式出口评估（2026-12-08）
 
+> 最新更新时间：2026-12-10
+
 - 任务：`T-20261208-13`；安装代际 `ee805c11…`（identity `fb36267d…`）。
 - 依据：`R5-01_RESULT_MATRIX.md`、各 L1 报告与 `evidence_*` 原始日志。
 - **2026-12-10 同步**：并入外参修复链与 under 口径裁定，见 §2b；§1/§2/§4 原文不回改，以 §2b 为准读；**出口判定仍为「未达」**。
@@ -210,3 +212,69 @@
 
 - 结论：`L1 PASS`（无 blocking；N1/N2 建议下一批顺手订正 §28 准读指针，N3–N5 非阻断）。
 - 边界：除本节外未改任何文件；本节落盘后按坑17补本文件 ACL（`u:ros1-slam:rwx`）。
+
+## 附：独立 L1 复核记录（T-20261210-09，qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-09` / `27ac4275f60f6a9bf86c3d06d28c69add3effda1`（12 位 `27ac4275f60f`）
+- 复核日期：2026-12-10；方式：只读 + 抽核源值；未跑仿真；未 push。
+- 身份抽核：`.ai/state.json` 该卡 `status=in_progress`、`owner=qoder`、`session=qoder@t5801-20261210-scansync`、
+  `generation=1`、`needs_l1=true`、`baseline=c8ae7a62`；`scope` 恰为被改三份 md，与实际改动面一致。
+
+| 项 | 结果 | 依据 / 命令 / 读数 |
+| --- | --- | --- |
+| 1 四条验收逐条 | PASS | 验收1：矩阵 §29（L471–484）照 §28 写法新增，绑定代际 `8139fc47…`／identity `39cb9f21…`／提交 `c52b5ca0`，记 `verdict=PASS`、`outcome=reached`、`path_points=120`、`ready_s=0.16`、`reached_s=31.29`、`dist_end_m=0.072`、`arrived=true`（七项齐）。验收2：矩阵 §4 L112–115 与 SCAN_INSTALL §2 L35–37 各加「以 §29／§5 为准读」指针；旧 FAIL 四读数（`10644a56…`／`3872.659`／`arrived=false`／`reached_s=176.4`）在 §29「与旧 FAIL 差别」行与 SCAN_INSTALL §5 逐项在册，且均写「差别来自外参修复后的最终代际」。验收3：本文件 §2b.7 L135 同步为最终代际 PASS＋旧 FAIL 历史限定，并明写「单项 PASS 不构成整体出口」。验收4：见第 5 项（**lint 面有新增红 1 条**，见 N1）。 |
+| 2 读数与证据一致 | PASS | 抽核源值 9 处全部一致：①`normal_clean_2026-12-10/probe.json`＝`verdict=PASS`/`reason=outcome=reached`/`goal=[-0.474,3.598]`/`path_points=120`/`ready_s=0.16`/`reached_s=31.29`/`dist_end_m=0.072`/`arrived=true`/`outcome=reached`/`outcome_seq=1`/`planner_mode=signal`/events 末项 `["dwell","reached",120]`；②`harness.log`/`stdout.log` 内嵌同一 JSON 逐字一致，尾行 `节点: 7/7`、`SCAN-BT 结论 = PASS`、`残留进程: (空=净)`、`11313 监听: 0`、`harness_rc=0`；③`scan.log:115` `arrived: dist=0.089m held <= 0.20m for 1.12sec`（§29/§5 写 `dist=0.089 m held ≤0.20 m/1.12 s`）；④`scan.log` replan 规划块 5 段（index 0–4），`final_plan_success=1` 5/5，起点 `-0.00108,0.000371,-0.00208` → `-0.0864,0.683,-0.00347` → `-0.277,1.37,-0.0711` → `-0.465,2.01,-0.117` → `-0.505,2.66,-0.129`（§29 写 z 下行至 -0.129 m）；⑤`fsm_transitions.log` 32 行、`to REPLAN_TRAJ` 4 次（§29「5 段／FSM 实际重规划 4 次」成立）；⑥`gazebo.log:6` livox csv 来自 `…/8139fc4786570d10…/install/share/…`，`grep -c c2e0fac6` 四日志均 0；⑦`mapping.log:1` `[extrinsic] T(3)=[0, 0, 0] R(9)=[1, 0, 0, 0, 1, 0, 0, 0, 1]`；⑧`git log --oneline -1 c52b5ca0`＝`c52b5ca0cb6d…`（`Thu Dec 10 15:14:46 2026`）、`c8ae7a62`＝`c8ae7a62767a…` 均命中；⑨identity 实读：容器 `sha256sum …/8139fc47…/identity.json`＝`39cb9f2149badacf815586a37bfc0c589e858fd91d3579e124a58bc02413a64b`，与归档 `identity.sha256` 逐字一致（`ros1-slam-sim`／`ros1-slam-dev` 两容器同值；宿主 `/opt/ros1-slam` 不存在，该路径仅容器内可达）。 |
+| 3 历史保留 | PASS | `git show 27ac4275` 逐 hunk：矩阵 0 删除行（纯增 19 行＝§4 指针 4＋§29 15）；SCAN_INSTALL 仅 1 删除行且为末行重加（原文 `- 仿真结果不构成真机许可。` 无行尾换行，本次同文补换行，`git show 27ac4275^:…｜tail -1` 与现 L54 逐字相同）；本文件仅 1 行替换（§2b.7 SCAN 正常行）。前缀/后缀哈希：矩阵父 L1–111＝现 L1–111（`ead8a867…`）、父 L112–465＝现 L116–469（`253f43f0…`）；SCAN_INSTALL 父 L1–34＝现 L1–34（`159802ed…`）、父 L35–50＝现 L38–53（`86669386…`）⇒ §4「工况：正常 **FAIL**（重规划段持续漂移、dist_end 3872.659）」L107 与 §2「`probe.json` **FAIL**…`dist_end_m=3872.659`」L28–31 逐字未动。`git show --stat 27ac4275` 不含 `evidence_scan/`；`git log -1 -- …/evidence_scan/normal/` 仍为 `b638d61a`（2026-12-08 00:47），旧 FAIL 原件 12 件未触碰。 |
+| 4 口径 | PASS | 三处准读齐：矩阵 §4 L112「**2026-12-10 复跑以 §29 为准读**…原文保留不改」、SCAN_INSTALL §2 L35「**2026-12-10 复跑以 §5 为准读**…原文保留不改」、§29 引言与 §5 标题「以本节为准读」；§2b.7 L135 写「旧 FAIL…作历史限定保留，原件不改；**单项 PASS 不构成整体出口**」。出口口径：抬头 L5「出口判定仍为「未达」」、L6「判定：R5-01 未达正式出口」、§2b.8 L142「出口判定仍「未达正式出口」；本节不将任何阻塞项写成「已解决」」均在。`grep -n "已解决\|已达标\|已闭合\|整体通过"` 三份文档仅命中 §2b.8 否定句与前次 L1 记录引文，无越界表述。 |
+| 5 边界与卫生 | **FAIL** | 改动面：`git show --stat 27ac4275` 仅 3 份 md（+41/−2），无代码/判据/阈值/生产/世界件 diff；`v_scan_bt.sh` 与 `bt_scan_probe.py` 末次提交均为 `8e9d92e0`（2026-12-07 18:22，早于 12-10 07:12 跑次）。卫生：复核开始时 `git status --porcelain` 空；`git rev-list --count origin/main..main`＝**5**（未 push）。`dev.py docs --check` 仅既有「04 段数 548 ≠ 期望 537」（rc=9，本提交未触 note/04）。`dev.py lint` rc=5：断链 40（父/现同）、孤儿 471（父/现同）、空件 0、同名 10 组——按 `scripts/ops/lint_notes.py` 同逻辑对父提交与 HEAD 逐件复算，两项均无新增；**戳失真 24（父）→25（现），新增唯一一条＝`SCAN_INSTALL.md 文内 2026-12-08 < 提交 2026-12-10`**，即本提交引入的新增红（详见 N1）。三份文档另按同逻辑复算：本提交新增行中 markdown 链接语法命中 0（无新链接），三件孤儿状态与父提交一致（未被引用，属既有）。 |
+
+- 抽核命令（可复算）：
+  `git show --stat 27ac4275`；`git show 27ac4275 | grep "^-[^-]"`（逐文件删除行）；
+  `git show 27ac4275^:<md> | sed -n 'a,bp' | sha256sum` 对照现件同段；
+  `cat …/normal_clean_2026-12-10/{probe.json,identity.sha256,harness.log,stdout.log,fsm_transitions.log}`；
+  `grep -n "^start:\|final_plan_success\|arrived" …/scan.log`；`grep -c "to REPLAN_TRAJ" …/fsm_transitions.log`；
+  `grep -n "8139fc47\|c2e0fac6" …/gazebo.log`；`grep -n "extrinsic" …/mapping.log`；
+  `docker exec ros1-slam-sim sha256sum …/8139fc47…/identity.json`；
+  `git log --oneline -1 c52b5ca0`／`c8ae7a62`；`git log -1 --format=%ad --date=short -- <md>`；
+  `python3 scripts/dev/dev.py lint`；`python3 scripts/dev/dev.py docs --check`；
+  `git status --porcelain`；`git rev-list --count origin/main..main`。
+
+- 发现 N：
+  - **N1（成立，blocking）**：`SCAN_INSTALL.md` 抬头时间戳字段（原文值 `2026-12-08`）未随本次提交同步，而该件末次提交已变为 2026-12-10 ⇒ `dev.py lint` 戳失真由父提交 24 条增至 25 条，新增唯一一条即本件（`scripts/ops/lint_notes.py` L109–118：文内 `最新更新时间` 早于该件最后一次提交即判失真）。卡面验收 4 明写「docs/lint 无新增红」，故判 blocking。修复面＝该文件抬头一行改 `2026-12-10`，不触及任何读数、判定、历史与证据；矩阵抬头「2026-12-09」的戳失真自父提交 `470943f6` 起已存在，不计入本次。
+  - N2（成立，非阻断·准读覆盖缺口）：矩阵 §6「出口判定与阻塞」L139 仍有「| SCAN 正常 | FAIL（登记缺口） | 里程计/规划发散；修复属 SCAN 行为决策 |」，本次只给 §4 加了准读指针、未点名 §6；卡面验收 2 只点名 §4，故非阻断。建议下一批照 §27「§6 原文不改，以本节为准读」补指针。
+  - N3（成立，非阻断·准读覆盖缺口）：`SCAN_INSTALL.md` §4「诚实边界」L53 仍写「SCAN 正常未达成，不把“链路起来/资源可解析”当工况 PASS。」，与 §5 PASS 并存且无准读指针；该句为旧文不改，但缺指针易被单读。
+  - N4（成立，非阻断·日期标签不一致）：同一旧轮在矩阵 §4 指针写「2026-12-08 历史读数」、在 SCAN_INSTALL §2 指针写「2026-12-07 历史读数」；旧证据提交 `b638d61a` 为 2026-12-08 00:47、文件 mtime 12-08 00:35，而 SCAN_INSTALL 抬头与 READING §3 写 12-07。两处指向同一跑次，标签差 1 天。
+  - N5（部分成立，非阻断·读数舍入）：§29/§5 的 replan 首段起点写 `(0,0)`，源值 `scan.log:25` 为 `start: -0.00108 0.000371 -0.00208`（READING 写 `(-0.001,0.000)`）；后 4 段与源值逐位一致。1 mm 级舍入，不影响「无旧轮式漂移」结论。
+  - N6（观察，非阻断）：identity.json 位于容器内 `/opt/ros1-slam/...`，宿主不可达；本次已在两容器内实读并与归档 `identity.sha256` 逐字一致，未采信前次 L1 转述。
+
+- 结论：`L1 FAIL`（blocking 1 条＝N1；第 1–4 项与验收 1–3 全部 PASS，第 5 项因 lint 戳失真 24→25 判 FAIL）。
+  N1 修复面仅 `SCAN_INSTALL.md` 抬头一行，修毕重跑 `python3 scripts/dev/dev.py lint` 确认戳失真回到 24 即可转 PASS。
+  若主理人裁定「戳失真」不计入卡面「红」口径（`lint` 退出码 5 仅由断链/空件触发），则 N1 降为非阻断、本件可改判 PASS——该口径属裁定面，本复核不代裁。
+- 边界：除本节外未改任何文件；未跑仿真、未 push、未 commit；本节落盘后按坑17补本文件 ACL（`u:ros1-slam:rwx`）。
+
+## 附：独立 L1 复核记录（T-20261210-09，qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-09` / `27ac4275f60f6a9bf86c3d06d28c69add3effda1`（12 位 `27ac4275f60f`）
+- 复核日期：2026-12-10；方式：只读 + 抽核源值；未跑仿真；未 push。
+- 题注：本文件其上已存在一份未提交的同卡复核草稿（先于本会话存在，非本会话产出）；本记录为本次独立复核落盘，读数以本记录为准，并订正草稿三处小误：①旧 `evidence_scan/normal/` 原件 **11 件**（非 12 件）；②宿主 `/opt/ros1-slam` 目录实际存在（仅空 `workspaces/`），不可达的是容器内 identity 本体；③矩阵抬头 2026-12-09 的戳失真早于 `470943f6`、自 `9de2ddbb`（2026-12-10 首个触矩阵提交）起已存在（均为父提交前既有，不计本次）。
+
+| 项 | 结果 | 依据 / 命令 / 读数 |
+| --- | --- | --- |
+| 1 四条验收逐条 | **FAIL**（1–3 过；4 未过） | 验收1 PASS：矩阵 §29（L471–484）绑定代际 `8139fc47…`/identity `39cb9f21…`/提交 `c52b5ca0`，六项读数齐（`verdict=PASS`、`outcome=reached`、`path_points=120`、`reached_s=31.29`、`dist_end_m=0.072`、`arrived=true`，另 `ready_s=0.16`、`planner_mode=signal`）。验收2 PASS：矩阵 §4 L112–115 与 SCAN_INSTALL §2 L35–37 均加「以 §29/§5 为准读」，旧 FAIL 四读数（`10644a56…`/`3872.659`/`arrived=false`/`reached_s=176.4`）在 §29/§5 在册并写明「差别来自外参修复后的最终代际」，旧证据未动。验收3 PASS：本文件 §2b.7 L135 已同步并明写「单项 PASS 不构成整体出口」；L5/L6 与 §2b.8 仍「未达」。验收4 **未过**：改动面/证据保留/未 push 合规，但 lint 戳失真 24→25，唯一新增项即 `SCAN_INSTALL.md`（见 N1）。 |
+| 2 读数与证据一致 | **PASS**（9 处抽核） | ①`evidence_scan/normal_clean_2026-12-10/probe.json`：`verdict=PASS`、`outcome=reached`、`path_points=120`、`ready_s=0.16`、`reached_s=31.29`、`dist_end_m=0.072`、`arrived=true`、`planner_mode=signal`、events 末项 `["dwell","reached",120]`；`harness.log`/`stdout.log` 内嵌 JSON 与 probe.json 解析后全等。②`scan.log:115` `arrived: dist=0.089m held <= 0.20m for 1.12s`（三处文档写 `dist=0.089 m held ≤0.20 m/1.12 s`）。③`scan.log` L25/40/53/67/80 五个 `start:`，`final_plan_success=1` 5/5；起点 `-0.00108/0.000371/-0.00208` → `-0.0864/0.683/-0.00347` → `-0.277/1.37/-0.0711` → `-0.465/2.01/-0.117` → `-0.505/2.66/-0.129`（z 至 −0.129 ✓；首段文档简写 `(0,0)`，见 N5）。④`fsm_transitions.log` 32 行、`to REPLAN_TRAJ` 4 次。⑤`gazebo.log:6` livox csv 来自 `…/8139fc47…/install/share/…`；运行日志 `grep -c c2e0fac6` 全 0。⑥`mapping.log:1` `[extrinsic] T(3)=[0, 0, 0] R(9)=[1, 0, 0, 0, 1, 0, 0, 0, 1]`。⑦`harness.log:9`/`stdout.log:10` 节点 7/7，尾行 `残留进程: (空=净)`、`11313 监听: 0`。⑧`git log --oneline -1 c52b5ca0`＝`c52b5ca0cb6d…`（2026-12-10 15:14:46）、`c8ae7a62`＝`c8ae7a62767a…` 均命中。⑨identity 实读：`ros1-slam-sim`、`ros1-slam-dev` 两容器内 `sha256sum …/8139fc47…/identity.json` 均为 `39cb9f2149badacf815586a37bfc0c589e858fd91d3579e124a58bc02413a64b`，与归档 `identity.sha256` 逐字一致。 |
+| 3 历史保留 | **PASS** | `git show --stat 27ac4275` 仅 3 份 md（+41/−2），无 `evidence_scan/` 路径。逐 hunk：矩阵 0 删除行（纯增 19＝§4 指针 4＋§29 15）；SCAN_INSTALL 唯一删除行为末行同文重加（父件该行无行尾换行，本次仅补换行，文本逐字不变）；本文件仅 §2b.7 一行替换。段哈希：矩阵父/现 L107–109 同 `bb2d0ded…`、SCAN_INSTALL 父/现 L28–31 同 `529decfc…` ⇒「正常 **FAIL**…dist_end 3872.659」与 §2 FAIL 四读数逐字未改。旧 `evidence_scan/normal/`（11 件）自 `b638d61a`（2026-12-08 00:47）后无提交触碰，mtime 2026-12-08 00:31–00:35。 |
+| 4 口径 | **PASS** | 三处准读齐：矩阵 §4 L112「**2026-12-10 复跑以 §29 为准读**…原文保留不改」、SCAN_INSTALL §2 L35「**2026-12-10 复跑以 §5 为准读**…原文保留不改」、§29 引言/§5 标题「以本节为准读」；§2b.7 L135 写「旧 FAIL…作历史限定保留，原件不改；**单项 PASS 不构成整体出口**」。出口口径：L5「出口判定仍为「未达」」、L6「R5-01 未达正式出口」、§2b.8 L142 未达句均在。`grep 已解决/已达标/已闭合/整体通过` 仅命中 §2b.8 否定句与既往 L1 记录引文，无越界表述。 |
+| 5 边界与卫生 | **FAIL**（N1 所致；其余干净） | 边界：`git show --stat 27ac4275` 仅三份 md，无代码/判据/阈值/生产/世界件；`v_scan_bt.sh` 与 `bt_scan_probe.py` 末次提交均 `8e9d92e0`（2026-12-07 18:22，早于跑次）。卫生：`docs --check` 仅既有「04 段数 548≠537」（rc=9）；`lint` rc=5：断链 40（父/现同，0 新增）、孤儿 471（同）、空件 0、同名 10 组（同）、**戳失真 24→25，唯一新增＝`SCAN_INSTALL.md` 文内 2026-12-08 < 提交 2026-12-10**（按 `scripts/ops/lint_notes.py` 同逻辑对父/现全量复算；打印面 8 条抽样未列本件，全量集在册）；三份文档断链 0、新增行 0 条链接语法、孤儿态父/现一致。`git rev-list --count origin/main..main`＝5（未 push）。`git status`：仅本文件（本复核记录自身），无其它脏件/未跟踪件。 |
+
+- 发现 N：
+  - **N1（成立，blocking）**：`SCAN_INSTALL.md` 抬头 `最新更新时间：2026-12-08` 未随本次提交更新（该件末次提交已变为 2026-12-10）⇒ lint 戳失真 24→25，唯一新增项即本件；卡面验收 4 明写「docs/lint 无新增红」，判 blocking。修复面＝该抬头一行改 `2026-12-10`，不触任何读数/判定/历史/证据。
+  - N2（成立，非阻断）：矩阵 §6 L139「SCAN 正常 | FAIL（登记缺口）」仍在、无准读指针；卡面验收 2 只点名 §4，故非阻断；建议下批照 §27 补指针。
+  - N3（成立，非阻断）：SCAN_INSTALL §4 L53「SCAN 正常未达成…」与 §5 PASS 并存且无指针；建议下批在同句补「以 §5 为准读」。
+  - N4（成立，非阻断）：同一旧轮日期标签不一致——矩阵 §4 指针写「2026-12-08 历史读数」、SCAN_INSTALL §2 指针写「2026-12-07 历史读数」；旧证据归档于 2026-12-08 00:35–00:47（跑次为 12-07 晚），两标签指同一跑次，差 1 天。
+  - N5（部分成立，非阻断）：§29/§5 首段 replan 起点写 `(0,0)`，源值 `scan.log:25` 为 `-0.00108 0.000371 -0.00208`（READING 写 `(-0.001,0.000)`）；毫米级舍入，后 4 段与 z 值逐位一致，不影响「无旧轮式漂移」。
+  - N6（观察，非阻断）：身份以容器实读为准（两容器同值）；宿主 `/opt/ros1-slam` 目录存在但仅空 `workspaces/`，identity 本体仅容器内可达——复算时勿以宿主路径作缺失证据。
+  - N7（观察，非阻断·措辞风险）：矩阵 §4 新句「取消/定位失效/障碍各行读数未变」中「障碍」已由 §28（原判据 PASS）覆盖 §6/§7，但 §28 指针未点名 §4；建议下批在句末补「障碍以 §28 为准读」，以免单读成 NOT_RUN 仍现行。
+
+- 结论：`L1 FAIL`（blocking＝N1；第 1–4 项与验收 1–3 全 PASS；第 5 项与验收 4 因 lint 戳失真新增 24→25 判 FAIL）。
+  N1 修复仅一行抬头，修毕重跑 `python3 scripts/dev/dev.py lint` 确认戳失真回 24 即可转 PASS。若主理人裁定「戳失真」不计入卡面「红」口径（lint rc=5 仅由断链/空件驱动，本提交 rc 前后同为 5），则 N1 降为非阻断、可改判 PASS——该口径属裁定面，本复核不代裁。
+- 边界：除本节外未改任何文件；未跑仿真、未 push、未 commit；本节落盘后按坑17补本文件 ACL（`u:ros1-slam:rwx`）。
