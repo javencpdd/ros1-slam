@@ -1,0 +1,12 @@
+== dev-mode (pre-fix env.sh, 无 install 标记) ==
+[far-env] ok: nav_platform / far_planner / livox_laser_simulation / HDL nodelet 库均可解析
+env_rc=0
+[far-env] WARN: libhdl_localization_nodelet.so dlopen 失败（HDL 会起不来，见 04 记录）
+ROS_PACKAGE_PATH=/opt/ros1-slam/ws/.profiles/x86_sim/src:/opt/ros1-slam/tooling/far_overlay/src:/opt/ros/noetic/share
+GAZEBO_PLUGIN_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c2e0fac6fb7afe678162853ac3404a0f323801f6829705fd25d773e92032fa65/install/lib:/opt/ros/noetic/lib
+LD_LIBRARY_PATH=/opt/ros1-slam/ws/devel/lib:/opt/ros1-slam/tooling/far_overlay/devel/lib:/opt/ros/noetic/lib
+PYTHONPATH=/opt/ros1-slam/ws/devel/lib/python3/dist-packages:/opt/ros1-slam/tooling/far_overlay/devel/lib/python3/dist-packages:/opt/ros/noetic/lib/python3/dist-packages
+CMAKE_PREFIX_PATH=/opt/ros1-slam/ws/devel:/opt/ros1-slam/tooling/far_overlay/devel:/opt/ros/noetic
+rospack nav_platform=/opt/ros1-slam/ws/.profiles/x86_sim/src/nav_platform
+rospack far_planner=/opt/ros1-slam/tooling/far_overlay/src/far_planner
+rospack lite3_global_planning=

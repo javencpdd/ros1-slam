@@ -1,0 +1,23 @@
+== HDL /hdl_odom 存活性复验 Thu Dec 10 09:05:47 UTC 2026 ==
+roslaunch pid=29279
+topic_listed=1 waited=6s
+-- 旧检查法（timeout SIGTERM 截断，管道缓冲丢失）：
+0
+-- 修正检查法A（echo -n1，正常退出即 flush）：
+header: 
+  seq: 0
+  stamp: 
+    secs: 0
+    nsecs: 207000000
+  frame_id: "map"
+child_frame_id: "base_link"
+pose: 
+  pose: 
+    position: 
+      x: 0.0786346048116684
+      y: -0.028653694316744804
+echo_n1_rc=0
+-- 修正检查法B（stdbuf 行缓冲）：
+average rate: 9.852
+average rate: 9.867
+-- 收尾

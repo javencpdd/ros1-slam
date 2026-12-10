@@ -1,0 +1,16 @@
+[driver] start Thu Dec 10 08:51:45 UTC 2026
+[driver] cmd: roslaunch lite3_bringup mode_sim_hdl.launch map_name:=lite3
+[driver] hdl_pid=6740
+[driver] hdl_odom ready=0 waited=120s
+[driver] ABORT: /hdl_odom 未就绪，三工况仍按序跑（结果将 INVALID）
+[driver] ==== case nav Thu Dec 10 08:59:28 UTC 2026 ====
+[driver] cmd: P4_WS_SETUP=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/setup.bash HDL_INSTALL=1 EV_ROOT=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_p4_install/assembly_fix_2026-12-10/rerun3/ev bash scripts/verify/p4_regression.sh nav
+[driver] case nav rc=1 Thu Dec 10 09:01:03 UTC 2026
+[driver] ==== case obstacle Thu Dec 10 09:01:03 UTC 2026 ====
+[driver] cmd: P4_WS_SETUP=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/setup.bash HDL_INSTALL=1 EV_ROOT=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_p4_install/assembly_fix_2026-12-10/rerun3/ev bash scripts/verify/p4_regression.sh obstacle
+[driver] case obstacle rc=1 Thu Dec 10 09:02:37 UTC 2026
+[driver] ==== case cancel Thu Dec 10 09:02:37 UTC 2026 ====
+[driver] cmd: P4_WS_SETUP=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/setup.bash HDL_INSTALL=1 EV_ROOT=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_p4_install/assembly_fix_2026-12-10/rerun3/ev bash scripts/verify/p4_regression.sh cancel
+[driver] case cancel rc=1 Thu Dec 10 09:04:10 UTC 2026
+[driver] teardown Thu Dec 10 09:04:10 UTC 2026
+[driver] all cases done / teardown done Thu Dec 10 09:04:15 UTC 2026

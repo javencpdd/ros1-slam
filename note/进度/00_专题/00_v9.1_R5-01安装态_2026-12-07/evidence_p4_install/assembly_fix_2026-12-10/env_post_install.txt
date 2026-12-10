@@ -1,0 +1,18 @@
+== install-mode (post-fix env.sh) ==
+[far-env] ok: nav_platform / far_planner / livox_laser_simulation / HDL nodelet 库均可解析
+env_rc=0
+[far-env] WARN: libhdl_localization_nodelet.so dlopen 失败（HDL 会起不来，见 04 记录）
+ROS_PACKAGE_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share:/opt/ros1-slam/tooling/far_overlay/src:/opt/ros/noetic/share
+GAZEBO_PLUGIN_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib:/opt/ros/noetic/lib
+LD_LIBRARY_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib:/opt/ros1-slam/tooling/far_overlay/devel/lib:/opt/ros/noetic/lib
+PYTHONPATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/python3/dist-packages:/opt/ros1-slam/tooling/far_overlay/devel/lib/python3/dist-packages:/opt/ros/noetic/lib/python3/dist-packages
+CMAKE_PREFIX_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install:/opt/ros1-slam/tooling/far_overlay/devel:/opt/ros/noetic
+rospack nav_platform=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/nav_platform
+rospack lite3_global_planning=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/lite3_global_planning
+rospack lite3_local_planning=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/lite3_local_planning
+rospack local_motion=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/local_motion
+rospack far_planner=/opt/ros1-slam/tooling/far_overlay/src/far_planner
+find_node lite3_global_planning run_topic_node.py = ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/lite3_global_planning/run_topic_node.py']
+find_node lite3_local_planning v8_path_goal.py = ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/lite3_local_planning/v8_path_goal.py']
+find_node lite3_local_planning run_local_ros_node.py = ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/lite3_local_planning/run_local_ros_node.py']
+find_node local_motion run_cmd3d_mux.py = ['/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/lib/local_motion/run_cmd3d_mux.py']

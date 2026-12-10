@@ -65,7 +65,12 @@ if [ -n "${P4_WS_SETUP:-}" ]; then
   source "$P4_WS_SETUP"
   PREFIX=$(cd "$(dirname "$P4_WS_SETUP")" && pwd)
   export GAZEBO_PLUGIN_PATH="$PREFIX/lib:/opt/ros/noetic/lib"
+  # 2026-12-10（T-20261210-10）：install-only 标记交给 env.sh——它据此拒绝 ws 旧视图
+  # （devel/profiles）并补回 install 前缀；否则 overlay setup 覆盖后 install share 丢失，
+  # 安装树里只在 lib/ 的 py 节点 roslaunch 报 cannot launch。
+  export FAR_INSTALL_PREFIX="$PREFIX"
 else
+  unset FAR_INSTALL_PREFIX  # 开发态默认行为不变：env.sh 走 ws/devel 旧分支
   source $WS/devel/setup.bash
 fi
 # ★FAR 后端需要 overlay，且必须在这里补★：`$WS/devel/setup.bash` 会把 ROS_PACKAGE_PATH

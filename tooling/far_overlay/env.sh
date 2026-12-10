@@ -16,14 +16,29 @@
 #
 # 用法：source tooling/far_overlay/env.sh
 # 可选：FAR_WS_DEVEL 覆盖主 ws 的 devel 路径。
+# 可选：FAR_INSTALL_PREFIX=<install 前缀> 进入 install-only 模式（安装态装配用；设了它
+#       就**不 source 也不前置任何 ws 旧视图**，见下方 install-only 分句）。
+#
+# 2026-12-10（T-20261210-10）：R4-07I/T-19 后 ws 已退役，但容器命名卷仍带旧
+# ws/{devel,.profiles/x86_sim/src}。安装态若照旧 source ws/devel + 前置 profiles src，
+# overlayer setup 覆盖后 install share 再也回不到 ROS_PACKAGE_PATH ⇒ 安装树里只在
+# lib/ 的 py 节点 roslaunch 报 cannot launch。install-only 模式必须只信 install 前缀。
 
 FAR_WS_DEVEL="${FAR_WS_DEVEL:-/opt/ros1-slam/ws/devel}"
 FAR_WS_SRC="${FAR_WS_SRC:-/opt/ros1-slam/ws/.profiles/x86_sim/src}"
 FAR_OVERLAY_DIR="${FAR_OVERLAY_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+FAR_INSTALL_PREFIX="${FAR_INSTALL_PREFIX:-}"
+FAR_INSTALL_ONLY=0
+[ -n "$FAR_INSTALL_PREFIX" ] && FAR_INSTALL_ONLY=1
 
 source /opt/ros/noetic/setup.bash
-[ -f "$FAR_WS_DEVEL/setup.bash" ] && source "$FAR_WS_DEVEL/setup.bash"
-[ -f "$FAR_OVERLAY_DIR/devel/setup.bash" ] && source "$FAR_OVERLAY_DIR/devel/setup.bash"
+if [ "$FAR_INSTALL_ONLY" = "1" ]; then
+  # install-only：ws/devel 是旧视图，不 source；overlay 自身仍要 source。
+  [ -f "$FAR_OVERLAY_DIR/devel/setup.bash" ] && source "$FAR_OVERLAY_DIR/devel/setup.bash"
+else
+  [ -f "$FAR_WS_DEVEL/setup.bash" ] && source "$FAR_WS_DEVEL/setup.bash"
+  [ -f "$FAR_OVERLAY_DIR/devel/setup.bash" ] && source "$FAR_OVERLAY_DIR/devel/setup.bash"
+fi
 
 # 前置去重：把某条路径加到冒号分隔变量的最前面，已存在则跳过
 _far_prepend() {  # 变量名 路径
@@ -50,15 +65,46 @@ _far_strip() {  # 变量名 要剔除的路径
 _far_strip ROS_PACKAGE_PATH "$(dirname "$(dirname "$FAR_WS_SRC")")/../src"
 _far_strip ROS_PACKAGE_PATH "/opt/ros1-slam/ws/src"
 
-_far_prepend ROS_PACKAGE_PATH "$FAR_WS_SRC"
-_far_prepend ROS_PACKAGE_PATH "$FAR_OVERLAY_DIR/src"
-_far_prepend CMAKE_PREFIX_PATH "$FAR_WS_DEVEL"
-_far_prepend CMAKE_PREFIX_PATH "$FAR_OVERLAY_DIR/devel"
+# install-only 的彻底清理：ws 旧视图可能以任何子路径形态混入（src/devel/lib/.profiles），
+# 按前缀整族剔除，避免逐个枚举漏项。
+_far_strip_under() {  # 变量名 路径前缀
+  local var="$1" pref="$2" out="" p IFS=:
+  for p in ${!var}; do
+    case "$p" in
+      "$pref"*) continue ;;
+    esac
+    out="${out:+$out:}$p"
+  done
+  printf -v "$var" '%s' "$out"
+  export "$var"
+}
+
 # ★第四个被覆盖的变量★：LD_LIBRARY_PATH。overlay 的 setup 会把 ws/devel/lib 挤掉，
 # 于是 nodelet 无法 dlopen `libhdl_localization_nodelet.so` ⇒ HDL 两个 nodelet 全部
 # `Failed to load nodelet` ⇒ 不出 /hdl_odom ⇒ loc 无输入 ⇒ 全链零速。
-_far_prepend LD_LIBRARY_PATH "$FAR_WS_DEVEL/lib"
-_far_prepend LD_LIBRARY_PATH "$FAR_OVERLAY_DIR/devel/lib"
+if [ "$FAR_INSTALL_ONLY" = "1" ]; then
+  _far_strip_under ROS_PACKAGE_PATH "/opt/ros1-slam/ws/"
+  _far_strip_under LD_LIBRARY_PATH "/opt/ros1-slam/ws/"
+  _far_strip_under PYTHONPATH "/opt/ros1-slam/ws/"
+  _far_strip_under CMAKE_PREFIX_PATH "/opt/ros1-slam/ws/"
+  _far_strip_under GAZEBO_PLUGIN_PATH "/opt/ros1-slam/ws/"
+  # 逐次前插：最后插的 install 前缀排最前；overlay 自身仍保留（far_planner 在它里面）。
+  _far_prepend ROS_PACKAGE_PATH "$FAR_OVERLAY_DIR/src"
+  _far_prepend ROS_PACKAGE_PATH "$FAR_INSTALL_PREFIX/share"
+  _far_prepend CMAKE_PREFIX_PATH "$FAR_OVERLAY_DIR/devel"
+  _far_prepend CMAKE_PREFIX_PATH "$FAR_INSTALL_PREFIX"
+  _far_prepend LD_LIBRARY_PATH "$FAR_OVERLAY_DIR/devel/lib"
+  _far_prepend LD_LIBRARY_PATH "$FAR_INSTALL_PREFIX/lib"
+  _far_strip GAZEBO_PLUGIN_PATH "$FAR_INSTALL_PREFIX/lib"
+  _far_prepend GAZEBO_PLUGIN_PATH "$FAR_INSTALL_PREFIX/lib"
+else
+  _far_prepend ROS_PACKAGE_PATH "$FAR_WS_SRC"
+  _far_prepend ROS_PACKAGE_PATH "$FAR_OVERLAY_DIR/src"
+  _far_prepend CMAKE_PREFIX_PATH "$FAR_WS_DEVEL"
+  _far_prepend CMAKE_PREFIX_PATH "$FAR_OVERLAY_DIR/devel"
+  _far_prepend LD_LIBRARY_PATH "$FAR_WS_DEVEL/lib"
+  _far_prepend LD_LIBRARY_PATH "$FAR_OVERLAY_DIR/devel/lib"
+fi
 
 # CUDA 运行库（A 方案）：hdl_localization 的 nodelet 链依赖 fast_gicp 的 CUDA 后端，
 # 缺这条路径会在 dlopen 阶段报找不到 libcudart/libcublas。
@@ -66,8 +112,13 @@ for _cuda in /usr/local/cuda-11.8/lib64 /usr/local/cuda/lib64; do
   [ -d "$_cuda" ] && _far_prepend LD_LIBRARY_PATH "$_cuda"
 done
 
-_far_prepend PYTHONPATH "$FAR_WS_DEVEL/lib/python3/dist-packages"
-_far_prepend PYTHONPATH "$FAR_OVERLAY_DIR/devel/lib/python3/dist-packages"
+if [ "$FAR_INSTALL_ONLY" = "1" ]; then
+  _far_prepend PYTHONPATH "$FAR_OVERLAY_DIR/devel/lib/python3/dist-packages"
+  _far_prepend PYTHONPATH "$FAR_INSTALL_PREFIX/lib/python3/dist-packages"
+else
+  _far_prepend PYTHONPATH "$FAR_WS_DEVEL/lib/python3/dist-packages"
+  _far_prepend PYTHONPATH "$FAR_OVERLAY_DIR/devel/lib/python3/dist-packages"
+fi
 
 unset -f _far_prepend
 
