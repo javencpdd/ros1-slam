@@ -1,0 +1,11 @@
+T-20261211-01 代码/配置绑定（2026-12-11）
+
+绑定提交：99dff03cb966b67bb9428f18ace21ac625ff113b
+
+navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch
+  pre : blob f494f72ce15dc0231dec97a73bce33786788662f（at ed603910）
+  post: blob 909bd95263c88b96d435f936f2b15241b8ee5c0f（at 99dff03c）
+  sha256: 02b626b9c4125f44ece1efec4e94b2dc6cd97bbab0ee30dbab4e1af6e3bcf01b（与安装件逐字节一致）
+
+诊断代际：01c4bf83…/identity dd1b3317…；实载 /hdl_localization_nodelet/use_imu=false；
+三跑 run1/run2/run3（20 s 发散探针 2.70/2.70/3.58 m；readiness PASS ×3）；place 7.36–19.23 m 超限属地图/口径另案。
