@@ -1,0 +1,16 @@
+T-20261210-15 代码绑定（2026-12-10）
+
+绑定提交：36474a61c9927015ae4a8073e4c0035584fabd9e
+
+scripts/verify/est_gt_ab_probe.py
+  pre : blob 5a293e06742bc7deb2ae3f339594f918e3a35d97（at a4479c31）
+  post: blob decd2d8607997154824ab005a826c07938be8540（at 36474a61）
+scripts/verify/p4_regression.sh
+  pre : blob 61958de219437d07be34377b62d427dd68e0d9a1（at a4479c31）
+  post: blob cdbf2f878c8589c4cd7c28dfb90e5104cb3b8a54（at 36474a61）
+scripts/verify/p4_nav_hdl.sh
+  pre : blob a72072f9f7aba49b6ef0ee2b795771d135636c3f（at a4479c31）
+  post: blob a11f0427b4c18f38e2f5110e3e28fa060045cccf（at 36474a61）
+
+预锁定门：place ≤0.15 m ×3 未过（7.367/7.370/7.367 全链 + 2.69 6s 复现 + 0.22 20s）⇒ 不宣称修复。
+驱动：容器 /tmp/hdlfix_{baseline,exp,gate}.sh（命令见各 *_driver.log 首行）；本目录只存日志/读数。
