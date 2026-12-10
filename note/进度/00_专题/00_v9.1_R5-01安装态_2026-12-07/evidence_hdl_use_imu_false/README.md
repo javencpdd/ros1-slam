@@ -32,9 +32,10 @@
 | place est_gt_offset（nav/obstacle/cancel） | 7.368 / 7.362 / 7.359 | 7.367 / 7.366 / 7.369 | nav `/initialpose` 发布失败*；obstacle **19.232**；cancel 7.369 |
 | 三工况判定（行为面） | nav FAIL；obstacle FAIL（离线 5/5 PASS、在线 FAIL）；cancel **PASS** | nav FAIL；obstacle **PASS**（离线 5/5 + 在线 PASS）；cancel INVALID（注入前未取得非零运动） | nav FAIL；obstacle FAIL（离线 5/5 PASS、在线 FAIL）；cancel **PASS** |
 | 定位前置 ABORT/INVALID | 无 | 无 | 无 |
+| 定位失效（locloss） | INVALID（缺 loc_stop.json） | 同 | 同 |
 | 退净 | four ports none / no procs | 同 | 同 |
 
-\* run3 nav 的 `/initialpose` `rostopic pub -1` 超时（无订阅者），place 未重置即继续——属行为/harness 偶发，
+\* run3 nav 的 `/initialpose` `rostopic pub -1` 超时（原始仅记「发布失败」，具体原因未落盘），place 未重置即继续——属行为/harness 偶发，
 如实记录；该例 est 走旧初值（18.5），判定为行为 FAIL，不是定位前置 INVALID。
 
 - 预备跑（`run1_v2_noprobe`，无 20 s 探针的早期驱动）曾出现 readiness FAIL：loc 以「位置跳变 >0.5 m」
@@ -67,5 +68,6 @@ run1_v2_noprobe/            早期无探针驱动的一次预跑（readiness 因
 - 不修 IMU 语义根因（另一张算法适配卡）；不改仿真地图/lite3.pcd/world；不改 place 判据/阈值/gate/locloss；
   不做 hdl_gate/locloss 施工（B 卡 T-20261210-16 保持 todo）；不动 two_floor/FAR/Safety/OPN-03；
   不迁移 faster_lio；不切 Super-LIO。
+- 驱动脚本为容器内 /tmp 文件（`hdlfix_gate3.sh` 等），未入仓；复现命令与读数字段见各 `driver.log` 首行与证据目录。
 - 本卡结论仅限：**use_imu=false 已固化、指数发散消除、三跑存活/readiness/定位前置面成立**；
   地图/评测口径与 gate/locloss 缺口仍在，R5-01 出口仍未达。
