@@ -135,7 +135,7 @@
 | P4 HDL 组合 | NOT_RUN（链通、回归前置未对齐） | `/hdl_odom` 约 10 Hz、零加载/spawn 错误（`evidence_p4_probe`）；P4 安装态两跑 `place` 的 est_gt 偏 **11.829/31.951 m**；对齐探针显示 HDL 初值 t+3 接近 (3.43,2.25)、t+10/-49 m、t+20/-382 m 发散 ⇒ 阻塞为 **HDL 仿真定位发散**（同 LIO 族）+ `hdl_gate` 缺失（`evidence_p4_install/P4_INSTALL_ATTEMPT.md`）；退出：HDL 定位稳定后跑四工况（`hdl_gate` 已由 T-44 验证可起/切/恢复，gate 缺失项关闭：`../00_v9.1_hdl_gate隔离_2026-12-08/README.md`，locloss 读数仍 INVALID 见 §8）；2026-12-10 装配旧视图修复结果见 §30；HDL 发散阻塞未解除。 |
 | Stage A / LIO | FAIL（安装接线 PASS；结论降级为“转向触发、机制未定”） | 两轮 10/11：A④ 2.23%/10.23%、LIO 14.7/79.4 m；开阔场景仍 9.73/10.09%。T-20/B0（`2d8b2700…`）补采：输入 raw 0/1,782,894 点、15° 锚点正确；陀螺契约成立（差 1.19°/0.65°），但逐点 `time` 全 0 且 C16 deskew 时间 `curvature` 硬置 0；锚点校正后发散从 turn 起。B0-4 缺省重复 A④ 0.0021 PASS 但 `lio_loop=15.8 m`、分析末端 24.5 m ⇒ **A④ PASS 不能当 LIO 稳定**。T-26 已修输入侧：`sim_adapter` 透传逐点 `time`，代际 `6e2319fc…` 的 Stage A 采到 **294/294 帧 time 非零（0.00584–0.094495 s）**；但 T-27 确认消费侧 C16Handler 仍 `curvature=0`，同轮 A④ **0.1220 FAIL**、`lio_loop=114.714 m`。T-29 已做 Velodyne 诊断（temp 副本，生产未改）：A④ **0.1213 FAIL**、`lio_loop=54.064 m`（C16 为 114.714 m），仍几十米级发散，且失去 C16 机体盒 ⇒ **B 证伪**。T-33 已按授权 A 让 C16Handler 消费逐点 time（vendored 第二例外，note/04 登记，`eae1b172`+`f0a8c8a6`）：代际 `f54652f5…` 三跑 A④ **0.1182/0.1398/0.1515 FAIL**、`lio_loop` 113.2/148.7/199.7 m、分析末端 383.6/411.7/663.1 m；C16 路径实载（`lidar_type 4`、C13 盒回执、`In num≈2734`）且 time 逐帧非零 ⇒ **A 不足**，turn 后失一致不变。T-52：首持续异常均在 GT 转起后 **0.145–0.232 s**（yaw −0.54..−1.01°、位置 0.051–0.094 m），最早直接证据在扫描-地图更新侧（IMU/deskew/丢帧/饥饿/先兆排除）；T-53 2.4 m：首秒亏损放大 3.6–5.6×、首异常 +0.085..+0.179 s，地图/历史混杂仅证敏感；T-54：pre 随 IMU（复演 ≤0.22°/扫描）、首秒 Σd_yaw **−2.92°**；T-55 time 清零：Σd −2.06°（仅减约 **29%**）且整段更差（54.2 m/A④ 31%）；T-56：GN corr **0.941**、同号 23/24、Σgn 占 **58%**（首秒 73%）；T-57 阈值 0.05：Σd −3.36 vs −2.23、effect −59.8、loop 20.4→80.5，更差、转选项 2；T-58：首秒 Σd −3.974°、valid −1.705°、stale（valid_corr 拒绝仍入选）−2.060°、平面拒绝若入选 −75.4°（§18）。退出：LIO 内部/时序语义需主理人新授权后另卡，修后 A④<1% **且** LIO 轨迹与 GT 一致可重复；T-48 三跑补测（A④ 0.1535/0.1334/0.1377）定位相位速度阶跃脉冲与 G 契约成立，单变量臂 B（速度加速度限幅）待批——见 §9 |
 | G5 | PASS（活动消费链） | 代际 `ee805c11…`、提交 `ac554282`、L1 PASS；安装包 `nav_platform/nav_maps` 解析 `v8_m1_hdl@2`，注册/实物 sha `f0cfe4a9…` 一致、task map 同版；全表 9/11 OK，`v8_m1_hdl@1`、`ramp_scan10@2` 为未消费历史偏差，登记数据债不擅改（`evidence_g5/G5_MAP_CONSUMPTION.md`、`L1_REPORT_g5.md`） |
-| 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品 |
+| 独立多层（two_floor） | NOT_RUN | 场景执行器未接 install 产品；离线面已收口，见 §31；运行级仍 NOT_RUN，规划待裁 |
 | SCAN 正常 | FAIL（登记缺口） | 里程计/规划发散；修复属 SCAN 行为决策 |
 | SCAN 取消 | **PASS（T-45 新代际 legacy/new 双口径；旧代际 FAIL 保留）** | 旧代际 `2d8b2700…`：warmup 两跑 ACK `1:cancelled`、still_disp **0.5097/0.015 m**（判据 0.01）FAIL；cancel1 静止仅证接线、cancel2/3 INVALID（T-18，`evidence_scan_cancel/SCAN_CANCEL.md`）；`1c678d77…` warmup 三跑 0.0746/0.1656/0.6605 m FAIL（§8 T-43）。新代际 `05f0d710…`（identity `983aa134…`，提交 `a4b492b6`）：GT 前置 **0.2713/0.2505 m**、归零 **0.101/0.101 s**、停稳 **0.0/0.0 m**，legacy/new 双口径 PASS；阈值 5 s/0.01 m 未改（测量口径按主理人 2026-12-08 裁定双报）。见 §8；正式换代另裁 |
 | SCAN 障碍 | INVALID（安装态第 2 代，blocked） | run6：cloud=map=0；run7：raw=cloud=map=0；两跑 goal/首规/还原正常；同窗 LIO 已公里级发散。见 `SCAN_OBSTACLE_INSTALL.md` §3、`evidence_scan_obs/run{6,7}_diag/`；阻塞上移 **LIO 转向输入契约（B0）/时戳链**；退出：B0/输入修复后同点 raw>0→cloud>0→occ≥20 再判行为 |
@@ -498,3 +498,18 @@
 | 过程备注 | ① `timeout 5 rostopic hz /hdl_odom \| grep` 可能因 SIGTERM 丢弃管道块缓冲造成**假阴性**（本次旧法 0 命中）；改用 `rostopic echo -n1`（正常退出即 flush，得 map→base_link 真位姿）与 `stdbuf -oL … hz`（实测约 **9.85 Hz**）确认链在跑。② 交互 shell 内联 `pkill -f "mode_sim_hdl.launch"` 会**自匹配**（cmdline 含同一字符串，实测 143 自杀）；改用文件脚本（cmdline 不含匹配串）规避 |
 | 证据 | `evidence_p4_install/assembly_fix_2026-12-10/`（READING.md、env_pre/post_{install,dev}.txt、rerun3/、hdl_odom_liveness.txt、code_ref.txt、L1_独立复核报告.md）；历史 rerun2 INVALID 与失败读数保留 |
 | 边界 | 不重跑 HDL 三工况以外的仿真；不改 `env.sh`/`p4_nav_hdl.sh`/判据/阈值/gate/原始证据；本节不构成正式出口（出口仍「未达」） |
+
+## 31. 2026-12-10 T-20261210-12：two_floor 离线路径收口（运行级另案）
+
+> 只回答离线面：五例离线检查与工件自洽；运行级 two_floor 仍 NOT_RUN。施工 `06bda6a5`（code_ref
+> `a5dc60e9`、L1 `2b65f501`，L1 PASS）；证据 `evidence_two_floor_offline/closure_2026-12-10/`；
+> 运行级规划 `TWO_FLOOR_RUNTIME_PLAN_2026-12-10.md`（待裁定）。原卡 `T-20261208-25` 保持 human/blocked。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 五例 | 默认/upstairs/downstairs/upper_detour/blocked 在宿主无 `PYTHONPATH`/`V8_*` 覆盖下均 **rc0、`ok:true`**（blocked `expected_refusal=E_PLAN_NO_ROUTE`） |
+| 测试 | `test_scene.py` **Ran 15 tests / OK** |
+| 工件 | `scene.py --write` 幂等（`changed_or_missing=[]`）；仅 apps×4/graphs/registry 路径前缀与 manifest sha 变；worlds/maps/geometry/tasks/configs 等 **15 件内容逐字节不变**；`sim_ws` → `subprojects/simulation/ws` 前缀替换 **31/31 配对、0 例外** |
+| 边界 | 未改平台路径解析（`navigation/` 零改动）、未新增 alias、未改运行级入口（`--execute`）；`sim_backends.yaml` 仅 allowlist 增补一行 |
+| 运行级 | 仍 **NOT_RUN**；容器 E_EXEC_BACKEND 未解（traceback 未归档）；规划件列候选方向 A–D 待裁 |
+| 口径 | 离线收口不构成运行级通过，也不改变 R5-01 出口判定（仍「未达」） |

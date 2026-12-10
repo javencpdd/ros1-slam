@@ -137,7 +137,8 @@
 | SCAN 正常 | **最终干净代际 PASS**（`8139fc47…`/identity `39cb9f21…`、提交 `c52b5ca0`：`verdict=PASS`、`dist_end_m=0.072`、`arrived=true`、`reached_s=31.29`，矩阵 §29、`evidence_scan/normal_clean_2026-12-10/`）；旧 FAIL（`10644a56…`、`dist_end_m=3872.659`）作历史限定保留，原件不改；**单项 PASS 不构成整体出口** |
 | P4 HDL 四工况 | 渲染入口与装配旧视图混源均已修复并复验；HDL 估计器发散与 `hdl_gate` 缺失仍阻塞，出口未达，见 §2b.9。 |
 | SCAN 障碍 | **原判据 PASS**（raw=50、occ=134、避让/breach/到达/还原均满足）；`cloud_pts_near=0` 为分层诊断限定（camera_init 系降采样云 + SEE_RADIUS=0.55，非第三层硬门，不得洗成 >0）；**口径已裁定**（2026-12-10） |
-| 其余行（SCAN 取消/独立多层/FAR/Safety/OPN-03） | 未变 |
+| 独立多层（two_floor） | 离线面已收口（五例 rc0、test_scene 15/15，矩阵 §31）；运行级仍 NOT_RUN，规划待裁；出口判定不变 |
+| 其余行（SCAN 取消/FAR/Safety/OPN-03） | 未变 |
 
 ### 2b.8 边界
 
@@ -160,6 +161,17 @@
 - 口径：**装配旧视图问题已修，HDL 发散仍阻塞，R5-01 出口仍未达。** 单项修复不构成整体出口。
 - 历史：§2b.6 原文不改（rerun2 三例 INVALID 与失败读数全部保留），本节为更新读法；
   本节只回答「装配旧视图是否修好」，不回答「HDL 发散是否解决」。
+
+### 2b.10 two_floor 离线路径收口同步（T-20261210-12）
+
+- 提交：施工 `06bda6a5`、code_ref `a5dc60e9`、L1 `2b65f501`（L1 PASS）；证据
+  `evidence_two_floor_offline/closure_2026-12-10/`；运行级规划 `TWO_FLOOR_RUNTIME_PLAN_2026-12-10.md`（待裁定）。
+- 离线面：五例（默认/upstairs/downstairs/upper_detour/blocked）在宿主无 `PYTHONPATH`/`V8_*` 覆盖下
+  rc0、`ok:true`（blocked `expected_refusal=E_PLAN_NO_ROUTE`）；`test_scene.py` 15/15；
+  工件重生成仅路径元数据/manifest 变（15 件内容逐字节不变，31/31 前缀替换零例外）。
+- 运行级：仍 **NOT_RUN**（容器 E_EXEC_BACKEND 未解）；规划件列候选方向待裁定；
+  原卡 `T-20261208-25` 保持 human/blocked。
+- 口径：离线收口不构成运行级通过；出口判定不变（仍「未达」）。
 
 ## 附：独立 L1 复核记录（qoder-L1 独立子会话）
 
