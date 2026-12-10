@@ -1,0 +1,659 @@
+{
+ "schema": "assembly_plan/v2",
+ "execution_origin": "declared",
+ "name": "nav3d_m1_hdl_bt",
+ "digest": "243c640ac1e8f141875e263ea2e6de3ab92b1bb407fcd34e5fc154a40898e148",
+ "catalog": {
+  "path": "/opt/ros1-slam/navigation/platform/nav_platform/framework/fixtures/manifests",
+  "sha256": "2e5b05175072aa4cba7360257dc113cc24999794c48978ef52bf07a77d2ff8f4"
+ },
+ "instances": [
+  {
+   "id": "loc",
+   "component": "v8.fw.localization_source",
+   "launch": {
+    "kind": "node",
+    "package": "nav_platform",
+    "test_double": false,
+    "ready_marker": "READY",
+    "type": "run_localization_source.py",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "f84310dc5c99f096ca2b3e493dcd4c0d57b87009b4ad00e315831b2c4eff2aa5",
+   "namespace": "/v8/3d/loc",
+   "params": {
+    "source": "faster_lio",
+    "lio_topic": "/hdl_odom",
+    "t2_source": "identity_base",
+    "quality": "converged",
+    "source_id": "hdl",
+    "frame": "map",
+    "max_age_s": 1.0,
+    "pose_topic": "/v8/local/pose",
+    "localization_topic": "/v8/local/localization_ok",
+    "status_topic": "/v8/local/localization_status",
+    "error_topic": "/v8/local/localization_error"
+   },
+   "config": null,
+   "config_sha256": null,
+   "inputs": {}
+  },
+  {
+   "id": "map",
+   "component": "v8.fw.map_file",
+   "launch": {
+    "kind": "node",
+    "package": "nav_maps",
+    "test_double": false,
+    "ready_marker": "READY",
+    "type": "run_map_file.py",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "e3253789b870f84f08b069fb4d4b42236287e3ebc5f7c2f4f418ac5fcfa0e53d",
+   "namespace": "/v8/3d/map",
+   "params": {
+    "map_json": "data/maps/generated/v8_m1_hdl_v2.json",
+    "map_topic": "/v8_support_map",
+    "status_topic": "/v8_map_status"
+   },
+   "config": null,
+   "config_sha256": null,
+   "inputs": {}
+  },
+  {
+   "id": "perception",
+   "component": "v8.fw.dynamic_obstacles",
+   "launch": {
+    "kind": "node",
+    "package": "nav_platform",
+    "test_double": false,
+    "type": "run_dynamic_obstacles.py",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "439242da3c164ea92b22141d39e8d8f798538b707ec3c9de802b216a6a3495b8",
+   "namespace": "/v8/3d/perception",
+   "params": {
+    "enable": true,
+    "cloud_topic": "/rslidar_points",
+    "map_frame": "map",
+    "rate_hz": 10.0,
+    "blind_timeout_s": 1.0,
+    "roi_forward_m": 6.0,
+    "roi_lateral_m": 3.0,
+    "min_height_m": 0.15,
+    "max_height_m": 1.6,
+    "voxel_m": 0.1,
+    "min_points": 16,
+    "max_objects": 32,
+    "min_fill": 0.45,
+    "min_extent_m": 0.45,
+    "max_depth": 2,
+    "self_radius_m": 0.45,
+    "max_speed_mps": 1.5,
+    "gate_m": 0.8
+   },
+   "config": null,
+   "config_sha256": null,
+   "inputs": {
+    "pose": {
+     "source": "edge",
+     "from": "loc.pose",
+     "type": "geometry_msgs/PoseStamped",
+     "schema": null
+    },
+    "cloud": {
+     "source": "external:lidar",
+     "type": "sensor_msgs/PointCloud2",
+     "schema": null
+    }
+   }
+  },
+  {
+   "id": "global",
+   "component": "v8.fw.global3d_topic",
+   "launch": {
+    "kind": "node",
+    "package": "lite3_global_planning",
+    "test_double": false,
+    "type": "run_topic_node.py",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "69b519a562d2e98b83a0494ff19cfb7d94b4fdf10c7d5efc9facdc63006ab8fc",
+   "namespace": "/v8/3d/global",
+   "params": {
+    "map_topic": "/v8_support_map",
+    "start_topic": "/v8/3d/global/start",
+    "goal_topic": "/v8/3d/global/goal",
+    "path_topic": "/v8/3d/global/path",
+    "status_topic": "/v8/3d/global/status"
+   },
+   "config": null,
+   "config_sha256": null,
+   "inputs": {
+    "map": {
+     "source": "edge",
+     "from": "map.map",
+     "type": "std_msgs/String",
+     "schema": "support_map/v1"
+    },
+    "goal": {
+     "source": "edge",
+     "from": "bt.planner_goal",
+     "type": "geometry_msgs/PoseStamped",
+     "schema": null
+    },
+    "start": {
+     "source": "external:operator",
+     "type": "geometry_msgs/PoseStamped",
+     "schema": null
+    }
+   }
+  },
+  {
+   "id": "bt",
+   "component": "v8.fw.bt_console",
+   "launch": {
+    "kind": "node",
+    "package": "nav_bt",
+    "test_double": false,
+    "type": "bt_console",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "783aaab9ed64ae3d75d734f7c0e8452a48ef3292ff5dc7b78a665b15f2b5b1df",
+   "namespace": "/v8/bt",
+   "params": {
+    "tree_file": "navigation/platform/nav_bt/trees/navigate_with_planner.xml",
+    "goal_topic": "/v8/bt/goal",
+    "pose_topic": "/v8/local/pose",
+    "planner_goal_topic": "/v8/3d/global/goal",
+    "path_topic": "/v8/3d/global/path",
+    "path_status_topic": "/v8/3d/global/status",
+    "out_goal_topic": "/v8/bt/out_goal",
+    "stop_request_topic": "/v8/safety/stop",
+    "cancel_input_topic": "/v8/bt/cancel",
+    "cancel_topic": "/v8/local/cancel",
+    "cancel_ack_topic": "/v8/local/cancel_ack",
+    "policy_topic": "/v8/bt/goal_policy",
+    "mission_topic": "/v8/bt/goal_mission",
+    "localization_topic": "/v8/local/localization_ok",
+    "cancel_ack_timeout": 2.0,
+    "recovery_mode": "skip",
+    "retry_max": 1,
+    "retry_delay_s": 0.0
+   },
+   "config": null,
+   "config_sha256": null,
+   "inputs": {
+    "path": {
+     "source": "edge",
+     "from": "global.path",
+     "type": "nav_msgs/Path",
+     "schema": null
+    },
+    "path_status": {
+     "source": "edge",
+     "from": "global.status",
+     "type": "std_msgs/String",
+     "schema": null
+    },
+    "pose": {
+     "source": "edge",
+     "from": "loc.pose",
+     "type": "geometry_msgs/PoseStamped",
+     "schema": null
+    },
+    "cancel_ack": {
+     "source": "edge",
+     "from": "local.cancel_ack",
+     "type": "std_msgs/String",
+     "schema": null
+    },
+    "localization_ok": {
+     "source": "edge",
+     "from": "loc.localization",
+     "type": "std_msgs/Bool",
+     "schema": null
+    },
+    "goal": {
+     "source": "external:operator",
+     "type": "geometry_msgs/PoseStamped",
+     "schema": null
+    },
+    "cancel": {
+     "source": "external:operator",
+     "type": "std_msgs/String",
+     "schema": null
+    },
+    "goal_policy": {
+     "source": "external:operator",
+     "type": "std_msgs/String",
+     "schema": null
+    },
+    "mission_goal": {
+     "source": "external:operator",
+     "type": "std_msgs/String",
+     "schema": null
+    }
+   }
+  },
+  {
+   "id": "path_goal",
+   "component": "v8.fw.path_goal3d",
+   "launch": {
+    "kind": "node",
+    "package": "lite3_local_planning",
+    "test_double": false,
+    "type": "v8_path_goal.py",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "44a42127786dbd0e3e720f97a7146039b881f1b10c6551e55ebe242e101c7624",
+   "namespace": "/v8/3d/path_goal",
+   "params": {
+    "path_topic": "/v8/3d/global/path",
+    "goal_topic": "/v8/local/goal",
+    "status_topic": "/v8/3d/path_goal/status"
+   },
+   "config": null,
+   "config_sha256": null,
+   "inputs": {
+    "path": {
+     "source": "edge",
+     "from": "global.path",
+     "type": "nav_msgs/Path",
+     "schema": null
+    }
+   }
+  },
+  {
+   "id": "local",
+   "component": "v8.fw.local_native",
+   "launch": {
+    "kind": "node",
+    "package": "lite3_local_planning",
+    "test_double": false,
+    "type": "run_local_ros_node.py",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "ff9f69eb4a01c82d1698b0e1fefff104cb73f3c937059311b7d1f3a0ff7abf6b",
+   "namespace": "/v8/3d/local",
+   "params": {
+    "cancel_topic": "/v8/local/cancel",
+    "cancel_ack_topic": "/v8/local/cancel_ack",
+    "require_goal_seq": true
+   },
+   "config": "/opt/ros1-slam/navigation/platform/nav_platform/framework/fixtures/configs/local_native_app_mapped.yaml",
+   "config_sha256": "e8e4ba42ced3b1e4bfed70e3ca37b362ffc0629fbf2eca8fafdaf3294a5b5850",
+   "inputs": {
+    "map": {
+     "source": "edge",
+     "from": "map.map",
+     "type": "std_msgs/String",
+     "schema": "support_map/v1"
+    },
+    "goal": {
+     "source": "edge",
+     "from": "path_goal.goal",
+     "type": "geometry_msgs/PoseStamped",
+     "schema": null
+    },
+    "obstacles": {
+     "source": "edge",
+     "from": "perception.obstacles",
+     "type": "std_msgs/String",
+     "schema": null
+    },
+    "pose": {
+     "source": "edge",
+     "from": "loc.pose",
+     "type": "geometry_msgs/PoseStamped",
+     "schema": null
+    },
+    "localization": {
+     "source": "edge",
+     "from": "loc.localization",
+     "type": "std_msgs/Bool",
+     "schema": null
+    },
+    "cancel": {
+     "source": "edge",
+     "from": "bt.cancel_cmd",
+     "type": "std_msgs/String",
+     "schema": null
+    }
+   }
+  },
+  {
+   "id": "mux3d",
+   "component": "v8.fw.cmd3d_mux",
+   "launch": {
+    "kind": "node",
+    "package": "local_motion",
+    "test_double": false,
+    "type": "run_cmd3d_mux.py",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "82cd005b989160edf7ac4050430795267b7d5411c66727789068e6368f898d78",
+   "namespace": "/v8/3d/mux",
+   "params": {
+    "cmd_topic": "/v8/local/cmd_vel_3d",
+    "hold_topic": "/lite3/supervisor/hold",
+    "output_topic": "/cmd_vel",
+    "status_topic": "/v8/3d/mux/status",
+    "timeout_s": 0.25
+   },
+   "config": null,
+   "config_sha256": null,
+   "inputs": {
+    "cmd": {
+     "source": "edge",
+     "from": "local.cmd",
+     "type": "geometry_msgs/TwistStamped",
+     "schema": null
+    },
+    "hold": {
+     "source": "external:supervisor",
+     "type": "std_msgs/Bool",
+     "schema": null
+    }
+   }
+  },
+  {
+   "id": "carrier",
+   "component": "v8.fw.gazebo_carrier3d",
+   "launch": {
+    "kind": "node",
+    "package": "v8_simulation",
+    "test_double": false,
+    "ready_marker": "READY",
+    "type": "gazebo_carrier3d_node.py",
+    "param_files": [],
+    "remap": []
+   },
+   "component_sha256": "19f263cc3483ef76e68305e48641a003cfbdfeeba79d4901015b031672c7cda9",
+   "namespace": "/v8/3d/carrier",
+   "params": {
+    "model_name": "app_carrier",
+    "spawn": false,
+    "start_x": 0.0,
+    "start_y": 0.0,
+    "start_z": 0.0,
+    "center_z": 0.1,
+    "snap_m": 0.03,
+    "rate_hz": 50.0,
+    "cmd_topic": "/cmd_vel",
+    "map_topic": "/v8_support_map",
+    "pose_topic": "/v8/3d/carrier/pose_raw",
+    "localization_topic": "/v8/3d/carrier/loc_raw",
+    "status_topic": "/v8/3d/carrier/status"
+   },
+   "config": null,
+   "config_sha256": null,
+   "inputs": {
+    "map": {
+     "source": "edge",
+     "from": "map.map",
+     "type": "std_msgs/String",
+     "schema": "support_map/v1"
+    },
+    "cmd": {
+     "source": "edge",
+     "from": "mux3d.cmd",
+     "type": "geometry_msgs/Twist",
+     "schema": null
+    }
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "map.map",
+   "to": "global.map",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "map.map",
+   "to": "local.map",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "map.map",
+   "to": "carrier.map",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "global.path",
+   "to": "bt.path",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "global.status",
+   "to": "bt.path_status",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "loc.pose",
+   "to": "bt.pose",
+   "feedback": true,
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "bt.planner_goal",
+   "to": "global.goal",
+   "feedback": true,
+   "policy": {
+    "period_s": 0.1,
+    "max_age_s": 2.0
+   }
+  },
+  {
+   "from": "global.path",
+   "to": "path_goal.path",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "path_goal.goal",
+   "to": "local.goal",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "loc.pose",
+   "to": "perception.pose",
+   "feedback": true,
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "perception.obstacles",
+   "to": "local.obstacles",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "loc.pose",
+   "to": "local.pose",
+   "feedback": true,
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "loc.localization",
+   "to": "local.localization",
+   "feedback": true,
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "local.cmd",
+   "to": "mux3d.cmd",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "mux3d.cmd",
+   "to": "carrier.cmd",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "bt.cancel_cmd",
+   "to": "local.cancel",
+   "feedback": false,
+   "policy": {}
+  },
+  {
+   "from": "local.cancel_ack",
+   "to": "bt.cancel_ack",
+   "feedback": true,
+   "policy": {
+    "period_s": 0.0,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "loc.localization",
+   "to": "bt.localization_ok",
+   "feedback": true,
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  }
+ ],
+ "external": [
+  {
+   "to": "global.start",
+   "type": "geometry_msgs/PoseStamped",
+   "source": "operator"
+  },
+  {
+   "to": "perception.cloud",
+   "type": "sensor_msgs/PointCloud2",
+   "source": "lidar"
+  },
+  {
+   "to": "bt.goal",
+   "type": "geometry_msgs/PoseStamped",
+   "source": "operator"
+  },
+  {
+   "to": "mux3d.hold",
+   "type": "std_msgs/Bool",
+   "source": "supervisor"
+  },
+  {
+   "to": "bt.cancel",
+   "type": "std_msgs/String",
+   "source": "operator"
+  },
+  {
+   "to": "bt.goal_policy",
+   "type": "std_msgs/String",
+   "source": "operator"
+  },
+  {
+   "to": "bt.mission_goal",
+   "type": "std_msgs/String",
+   "source": "operator"
+  }
+ ],
+ "startup_order": [
+  "loc",
+  "map",
+  "perception",
+  "global",
+  "bt",
+  "path_goal",
+  "local",
+  "mux3d",
+  "carrier"
+ ],
+ "feedback": [
+  {
+   "from": "loc.pose",
+   "to": "bt.pose",
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "bt.planner_goal",
+   "to": "global.goal",
+   "policy": {
+    "period_s": 0.1,
+    "max_age_s": 2.0
+   }
+  },
+  {
+   "from": "loc.pose",
+   "to": "perception.pose",
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "loc.pose",
+   "to": "local.pose",
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "loc.localization",
+   "to": "local.localization",
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "local.cancel_ack",
+   "to": "bt.cancel_ack",
+   "policy": {
+    "period_s": 0.0,
+    "max_age_s": 1.0
+   }
+  },
+  {
+   "from": "loc.localization",
+   "to": "bt.localization_ok",
+   "policy": {
+    "period_s": 0.05,
+    "max_age_s": 1.0
+   }
+  }
+ ],
+ "command_writers": {
+  "/cmd_vel": "mux3d",
+  "/v8/local/cmd_vel_3d": "local"
+ },
+ "execution_mode": "simulation",
+ "robot_id": "generic_sim",
+ "execution_sha256": "ff14033d08c35160e0eb631cc9bf3f80608e43b78e6000b2e0966b98153fa8cc"
+}

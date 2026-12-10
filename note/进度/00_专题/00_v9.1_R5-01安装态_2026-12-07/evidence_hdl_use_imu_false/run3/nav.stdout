@@ -1,0 +1,16 @@
+=== 1 正常导航 ===
+[place] target=(5.2,2.45) err=0.000 m ok=1
+[place] /initialpose 发布失败：定位未被重置，拒绝继续
+[nav] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[nav] v8_nodes=9
+=== 收尾：拆掉本轮编排 ===
+=== 汇总（机器判定）===
+项            判定       读数                                                         备注
+1 正常导航       FAIL     gt=1.300 m est=18.521 无非零运动 BT未报reached                    frames=0 travel=3.456 seq=1
+2 障碍安全       INVALID  缺 obstacle.json                                            -
+3 定位失效       INVALID  缺 loc_stop.json                                            -
+4 取消安全       INVALID  缺 cancel.json                                              -
+————————————————————————————————————————————————————————————————————————————————————————————————————
+四项：0 PASS / 4 未通过
+EV_ROOT=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_hdl_use_imu_false/run3/ev
+judge_rc=1（0=四项全 PASS，非零=有项未通过）

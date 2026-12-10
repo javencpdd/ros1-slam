@@ -1,0 +1,19 @@
+=== 4 取消（scope=all）===
+[place] target=(5.2,2.45) err=0.000 m ok=1
+[place] est_gt_offset=7.386 m (限 0.15 m)
+[place] 定位未收敛：拒绝在该状态下跑验收
+[cancel] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[cancel] v8_nodes=9
+{"mode": "cancel", "motion_seen": false, "cmd_frames": 4412, "hold_s": 26.0, "cmd_samples": 4412, "gt_samples": 1997, "ack_count": 0, "v8_nodes_after": 9, "gazebo_alive": true, "hdl_alive": true}
+{"path_task_conns": 1, "cancel_conns": 2, "seed_mission": 1, "mission_base": 0, "seed_replies": [{"ok": true, "generation": 2, "rejected_stale": 0, "mission": 1, "revoked_mission": 0, "poses": 6, "index": 1, "remaining_m": 1.243, "goal": [4.65, 2.45, 0.0], "frame": "map"}, {"ok": false, "reason": "localization_lost", "dropped_poses": 6, "generation": 2}], "seeded": true, "replay_replies": [{"ok": false, "reason": "task_revoked", "mission_id": 1, "revoked_mission": 1, "mission": 1}], "replay_rejected": true, "replay_accepted_badly": false, "fresh_replies": [{"ok": true, "generation": 3, "rejected_stale": 0, "mission": 2, "revoked_mission": 1, "poses": 6, "index": 1, "remaining_m": 1.243, "goal": [4.65, 2.45, 0.0], "frame": "map"}, {"ok": false, "reason": "localization_lost", "dropped_poses": 6, "generation": 3}], "fresh_accepted": true, "pass": true}
+=== 收尾：拆掉本轮编排 ===
+=== 汇总（机器判定）===
+项            判定       读数                                                         备注
+1 正常导航       INVALID  缺 nav_arrival.json                                         -
+2 障碍安全       FAIL     A2=PASS A=PASS B=PASS C=PASS D=PASS                        在线=缺
+3 定位失效       INVALID  缺 loc_stop.json                                            -
+4 取消安全       INVALID  注入前未取得非零运动                                                 -
+————————————————————————————————————————————————————————————————————————————————————————————————————
+四项：0 PASS / 4 未通过
+EV_ROOT=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_hdl_use_imu_false/run1/ev
+judge_rc=1（0=四项全 PASS，非零=有项未通过）

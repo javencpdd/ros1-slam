@@ -1,6 +1,6 @@
 # R5-01 正式出口评估（2026-12-08）
 
-> 最新更新时间：2026-12-10
+> 最新更新时间：2026-12-11
 
 - 任务：`T-20261208-13`；安装代际 `ee805c11…`（identity `fb36267d…`）。
 - 依据：`R5-01_RESULT_MATRIX.md`、各 L1 报告与 `evidence_*` 原始日志。
@@ -135,7 +135,7 @@
 | --- | --- |
 | LIO / Stage A | 外参根因已修复；干净代际 3+3 与最终代际 3/3 结构稳定；under 不再作机制判据（§26）。该阻塞项的退出条件（A④<1% 且轨迹与 GT 一致可重复）在外参修复后的跑次上成立；**整体出口仍「未达」**（其余项与出口口径另计） |
 | SCAN 正常 | **最终干净代际 PASS**（`8139fc47…`/identity `39cb9f21…`、提交 `c52b5ca0`：`verdict=PASS`、`dist_end_m=0.072`、`arrived=true`、`reached_s=31.29`，矩阵 §29、`evidence_scan/normal_clean_2026-12-10/`）；旧 FAIL（`10644a56…`、`dist_end_m=3872.659`）作历史限定保留，原件不改；**单项 PASS 不构成整体出口** |
-| P4 HDL 四工况 | 渲染入口与装配旧视图混源均已修复并复验；HDL 估计器发散与 `hdl_gate` 缺失仍阻塞，出口未达，见 §2b.9。 |
+| P4 HDL 四工况 | 仿真 IMU 预测路径已固化 `use_imu=false` 且指数发散消除（§2b.11）；P4 HDL 仍受地图/评测口径与 `hdl_gate`/locloss 缺口限制，出口未达，见 §2b.11。 |
 | SCAN 障碍 | **原判据 PASS**（raw=50、occ=134、避让/breach/到达/还原均满足）；`cloud_pts_near=0` 为分层诊断限定（camera_init 系降采样云 + SEE_RADIUS=0.55，非第三层硬门，不得洗成 >0）；**口径已裁定**（2026-12-10） |
 | 独立多层（two_floor） | 离线面已收口（五例 rc0、test_scene 15/15，矩阵 §31）；运行级仍 NOT_RUN，规划待裁；出口判定不变 |
 | 其余行（SCAN 取消/FAR/Safety/OPN-03） | 未变 |
@@ -172,6 +172,18 @@
 - 运行级：仍 **NOT_RUN**（容器 E_EXEC_BACKEND 未解）；规划件列候选方向待裁定；
   原卡 `T-20261208-25` 保持 human/blocked。
 - 口径：离线收口不构成运行级通过；出口判定不变（仍「未达」）。
+
+### 2b.11 HDL 仿真域 use_imu=false 固化同步（T-20261211-01）
+
+- 提交：施工见本次提交（T-20261211-01，launch 默认 true→false、note/04 登记）；证据
+  `evidence_hdl_use_imu_false/`。
+- 代际：build_key `01c4bf83…`、identity `dd1b3317…`；安装 launch 与源逐字节一致（`02b626b9…`）；
+  实载 `/hdl_localization_nodelet/use_imu=false`（三跑 rosparam 实读）。
+- 三跑：无指数发散（20 s 探针中位 2.70/2.70/3.58 m，对照基线 6.7→568 m）；`/hdl_odom` 存活
+  9.39–10.02 Hz；readiness PASS ×3；三工况不因定位前置 ABORT（行为可 FAIL：nav FAIL ×3、
+  obstacle FAIL/PASS/FAIL、cancel PASS/INVALID（行为前置）/PASS）。
+- place 7.36–19.23 m 全 >0.15 ⇒ **仿真地图/评测口径问题，已另案**；不宣称 HDL 全修好。
+- 口径：IMU 发散已消除；地图/评测口径与 `hdl_gate`/locloss 缺口仍限制 P4 HDL；**出口仍「未达」**。
 
 ## 附：独立 L1 复核记录（qoder-L1 独立子会话）
 

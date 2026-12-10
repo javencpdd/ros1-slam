@@ -1,6 +1,6 @@
 # R5-01 结果矩阵（安装态，2026-12-08）
 
-> 最新更新时间：2026-12-10
+> 最新更新时间：2026-12-11
 
 - 任务：`T-20261208-02`（终版汇总）；前置 T-69/T-70/T-71/T-20261208-01。
 - **被审实现提交**：`b638d61a985a6efc3668af940f2143528cc01dac`；本文档提交时 HEAD
@@ -513,3 +513,18 @@
 | 边界 | 未改平台路径解析（`navigation/` 零改动）、未新增 alias、未改运行级入口（`--execute`）；`sim_backends.yaml` 仅 allowlist 增补一行 |
 | 运行级 | 仍 **NOT_RUN**；容器 E_EXEC_BACKEND 未解（traceback 未归档）；规划件列候选方向 A–D 待裁 |
 | 口径 | 离线收口不构成运行级通过，也不改变 R5-01 出口判定（仍「未达」） |
+
+## 32. 2026-12-11 T-20261211-01：仿真域 HDL use_imu=false 固化（指数发散消除；地图/口径另案）
+
+> 主理人裁定（T-20261210-14 路线 C 的 A1 短期修法）：只做算法侧 `use_imu=false`，不改地图/world/PCD/
+> 判据/阈值/gate/locloss。施工见本次提交（T-20261211-01）；证据 `evidence_hdl_use_imu_false/`；note/04 登记。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 改动 | `navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch` 的 `use_imu` 默认 `true`→`false`（唯一实质改动；注释同步）；安装件与源逐字节一致（sha256 `02b626b9…`） |
+| 代际 | build_key `01c4bf83…`、identity `dd1b3317…`、`libhdl_localization_nodelet.so` `2d517475…`；构建首跑 32 并发 OOM、8 并发重建成功（过程事实） |
+| 实载 | `/hdl_localization_nodelet/use_imu=false`（三跑 rosparam 实读） |
+| 三跑 | `/hdl_odom` 存活 9.39/9.95/10.02 Hz（echo -n1 + stdbuf hz）；20 s 发散探针中位 **2.70/2.70/3.58 m**（对照 T-15 基线 6.7→568 m 指数发散**已消除**）；readiness **PASS ×3**（`/v8/local/pose` window ≥5、nodes=9 topics=5）；三工况不因定位前置 ABORT |
+| place | 实读 7.36–7.37 m（run1/run2 各 3 例）、run3 obstacle 19.232 m；全 >0.15 ⇒ **仿真地图/评测口径问题，已另案**，不宣称 HDL 全修好 |
+| 行为面 | nav FAIL ×3；obstacle FAIL/PASS/FAIL（离线 A/A2/B/C/D 5/5 PASS 恒成立，在线随运动可用性变）；cancel PASS/INVALID（行为前置）/PASS |
+| 口径 | 指数发散消除与定位前置解锁成立；地图/评测口径与 `hdl_gate`/locloss 缺口仍在 ⇒ **R5-01 出口仍未达**（§2b.11） |
