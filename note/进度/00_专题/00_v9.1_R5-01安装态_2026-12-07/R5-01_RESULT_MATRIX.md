@@ -449,3 +449,17 @@
 | under 诊断列 | legacy 0.642/0.555/0.939；under_locked 0.842/0.740/1.130——**仅诊断列，按 §26 不作任何判据** |
 | 结论 | **外参缺陷已修**（launch 编码＋节点装载双侧可证）；**最终代际 Stage A 稳定**（3/3）；**SCAN P4 的 LIO 发散前置阻塞解除**（§6 出口表中以 LIO 发散为前提的阻塞项可据此推进；§6 原文不改） |
 | 证据 | `evidence_final_baseline_guard/`（README/summary.json/三跑目录/under_locked_diag/code_ref/L1）；原始 bag 未入仓 |
+
+## 28. 2026-12-10 T-20261208-07 解阻复跑：SCAN 障碍按原判据 PASS ＋ cloud 诊断口径裁定
+
+> §4「SCAN 障碍」行与 §7「T-07 P4」行为 2026-12-08 历史状态，原文不改，以本节为准读。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 判定 | **原判据 PASS**（最终代际 `8139fc47…` 安装态，`SCAN_WS_SETUP`；提交 `55cffc40`） |
+| 原判据读数 | `raw_pts_near=50`、`occ_pts_near=134`（≥20）、避让 0.76≥0.40、breach 0.00、到达偏差 0.129≤0.35、还原 `restored=True`；世界件/样张 sha 起停一致；退净零残留 |
+| cloud 诊断限定 | **`cloud_pts_near=0` 是分层诊断读数，不是原判据的第三层硬门**：`/cloud_registered` 为 `camera_init` 系降采样云、诊断半径 `SEE_RADIUS=0.55`，源码注「分层诊断（不改判定）」；**不得把 cloud=0 洗成 >0** |
+| 口径裁定 | **口径已裁定：按原判据 PASS，cloud=0 作诊断限定**（主理人 2026-12-10） |
+| 证据 | `evidence_scan_obs/run9_clean/`（READING.md、p4.json、L1_独立复核报告.md；`32c3b764` 口径注记） |
+| 历史 | run3–run8 失败原件保留（`evidence_scan_obs/run{3..8}_diag/`），历史读数不改 |
+| 边界 | 不重跑、不改判据、不改阈值；红线见证 INVALID（容器六 unit 面 12≠6，同 run8）为环境面限制，不影响判据行 |

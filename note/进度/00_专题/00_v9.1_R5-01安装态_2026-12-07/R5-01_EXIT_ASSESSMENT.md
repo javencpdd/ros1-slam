@@ -110,14 +110,14 @@
   RTF 0.433–0.449、0 Too few/0 No Effective、pcd sha 起停一致、退净零新增）；对照 3+3 无显著退化
   （effect 均值 417.8、res 0.0197）⇒ **LIO 转向发散前置解除**（提交 e3fbe2a6；证据 `evidence_final_baseline_guard/`）。
 
-### 2b.5 SCAN 障碍（T-20261208-07 解阻复跑，提交 55cffc40）
+### 2b.5 SCAN 障碍（T-20261208-07 解阻复跑，提交 55cffc40）——口径已裁定
 
-- 最终代际安装态 P4 障碍重规划：判定行 **PASS**（原判据：occ 134≥20、避让 0.76≥0.40、breach 0.00、
-  到达 0.129≤0.35、restored=True；世界件/样张 sha 起停一致；退净零残留）。
-- 三层读数：raw=50>0、occ=134≥20、cloud=0（诊断层：`/cloud_registered` 为降采样云、`camera_init` 系、
-  `SEE_RADIUS=0.55`；源码注「分层诊断（不改判定）」）。按 QUEUE「逐字 raw>0→cloud>0→occ≥20」口径
-  cloud 层未过，计入与否由主理人裁定（证据 `evidence_scan_obs/run9_clean/`，L1 PASS）。
-- 旧失败轮 run3–run8 原件保留。
+- **原判据 PASS**：`raw_pts_near=50`、`occ_pts_near=134`（≥20）、避让 0.76≥0.40、breach 0.00、
+  到达 0.129≤0.35、还原 `restored=True`；世界件/样张 sha 起停一致；退净零残留。
+- **`cloud_pts_near=0` 是分层诊断读数，不是原判据的第三层硬门**：`/cloud_registered` 为 `camera_init`
+  系降采样云，诊断半径 `SEE_RADIUS=0.55`，源码注「分层诊断（不改判定）」；**不得把 cloud=0 洗成 >0**。
+- **口径已裁定：按原判据 PASS，cloud=0 作诊断限定**（主理人 2026-12-10）。
+- 证据 `evidence_scan_obs/run9_clean/`（READING/p4.json/L1 报告）；旧失败轮 run3–run8 原件保留，历史读数不改。
 
 ### 2b.6 P4 HDL 三工况（T-20261208-12 复跑，提交 0da0bacb/89ae2637）
 
@@ -134,7 +134,7 @@
 | LIO / Stage A | 外参根因已修复；干净代际 3+3 与最终代际 3/3 结构稳定；under 不再作机制判据（§26）。该阻塞项的退出条件（A④<1% 且轨迹与 GT 一致可重复）在外参修复后的跑次上成立；**整体出口仍「未达」**（其余项与出口口径另计） |
 | SCAN 正常 | 未在本批复跑；旧 FAIL 读数按矩阵 §0（外参未定义）限定使用 |
 | P4 HDL 四工况 | 阻塞未变（HDL 估计器发散 + `hdl_gate` 缺失）；渲染入口与安装态装配缺陷已定位（后者 out of scope） |
-| SCAN 障碍 | 判定行 PASS（原判据）；cloud 诊断层 0 的退出条件口径待主理人裁定 |
+| SCAN 障碍 | **原判据 PASS**（raw=50、occ=134、避让/breach/到达/还原均满足）；`cloud_pts_near=0` 为分层诊断限定（camera_init 系降采样云 + SEE_RADIUS=0.55，非第三层硬门，不得洗成 >0）；**口径已裁定**（2026-12-10） |
 | 其余行（SCAN 取消/独立多层/FAR/Safety/OPN-03） | 未变 |
 
 ### 2b.8 边界
@@ -175,3 +175,6 @@
 
 - 结论：`L1 PASS`（无 blocking；N1–N3 非阻断，N1 建议下一批顺手修）。
 - 边界：除本节外未改任何文件；本节落盘后按坑17补本文件 ACL（`u:ros1-slam:rwx`）。
+
+> 2026-12-10 补注（T-20261210-07）：本附录第 4 项「SCAN 障碍 cloud=0 待裁表述」是当日复核时的状态记录；
+> 其裁定已由 §2b.5 与矩阵 §28 落地（按原判据 PASS、cloud=0 作诊断限定）。历史复核记录原文不改。
