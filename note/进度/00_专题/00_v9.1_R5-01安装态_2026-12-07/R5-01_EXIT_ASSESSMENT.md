@@ -132,7 +132,7 @@
 | §2 行 | 2026-12-10 读法 |
 | --- | --- |
 | LIO / Stage A | 外参根因已修复；干净代际 3+3 与最终代际 3/3 结构稳定；under 不再作机制判据（§26）。该阻塞项的退出条件（A④<1% 且轨迹与 GT 一致可重复）在外参修复后的跑次上成立；**整体出口仍「未达」**（其余项与出口口径另计） |
-| SCAN 正常 | 未在本批复跑；旧 FAIL 读数按矩阵 §0（外参未定义）限定使用 |
+| SCAN 正常 | **最终干净代际 PASS**（`8139fc47…`/identity `39cb9f21…`、提交 `c52b5ca0`：`verdict=PASS`、`dist_end_m=0.072`、`arrived=true`、`reached_s=31.29`，矩阵 §29、`evidence_scan/normal_clean_2026-12-10/`）；旧 FAIL（`10644a56…`、`dist_end_m=3872.659`）作历史限定保留，原件不改；**单项 PASS 不构成整体出口** |
 | P4 HDL 四工况 | 阻塞未变（HDL 估计器发散 + `hdl_gate` 缺失）；渲染入口与安装态装配缺陷已定位（后者 out of scope） |
 | SCAN 障碍 | **原判据 PASS**（raw=50、occ=134、避让/breach/到达/还原均满足）；`cloud_pts_near=0` 为分层诊断限定（camera_init 系降采样云 + SEE_RADIUS=0.55，非第三层硬门，不得洗成 >0）；**口径已裁定**（2026-12-10） |
 | 其余行（SCAN 取消/独立多层/FAR/Safety/OPN-03） | 未变 |

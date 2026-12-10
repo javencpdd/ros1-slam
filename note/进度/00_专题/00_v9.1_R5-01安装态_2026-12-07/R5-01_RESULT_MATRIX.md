@@ -109,6 +109,10 @@
   障碍 **NOT_RUN**（未证注入进入栅格）。
 - 登记缺口：SCAN 里程计/规划发散、无取消 ACK 消费者、障碍输入未证、
   plan_manage 无 install 规则（launch 仍未随装）、`scan_bt_bridge` 无 cancel 分支。
+- **2026-12-10 复跑以 §29 为准读**：正常工况已在最终干净代际 `8139fc47…`（identity `39cb9f21…`、
+  提交 `c52b5ca0`）按原判据 **PASS**（`dist_end_m=0.072`、`arrived=true`、`reached_s=31.29`）；
+  本节「正常 FAIL / dist_end 3872.659」为 2026-12-08 历史读数（代际 10644a56），原文保留不改。
+  取消/定位失效/障碍各行读数未变。
 
 ## 5. 最终门禁
 
@@ -463,3 +467,18 @@
 | 证据 | `evidence_scan_obs/run9_clean/`（READING.md、p4.json、L1_独立复核报告.md；`32c3b764` 口径注记） |
 | 历史 | run3–run8 失败原件保留（`evidence_scan_obs/run{3..8}_diag/`），历史读数不改 |
 | 边界 | 不重跑、不改判据、不改阈值；红线见证 INVALID（容器六 unit 面 12≠6，同 run8）为环境面限制，不影响判据行 |
+
+## 29. 2026-12-10 T-20261210-08 复跑：SCAN 正常工况按原判据 PASS（旧 FAIL 历史限定）
+
+> §4「SCAN 安装态」节的正常工况读数（代际 `10644a56…`，FAIL）为 2026-12-08 历史状态，原文不改，以本节为准读。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 判定 | **原判据 PASS**（最终代际 `8139fc47…`、identity `39cb9f21…` 安装态；入口 `v_scan_bt.sh` + `SCAN_WS_SETUP`；提交 `c52b5ca0`） |
+| 原判据读数 | `verdict=PASS`、`outcome=reached`、`path_points=120`、`ready_s=0.16`、`reached_s=31.29`、`dist_end_m=0.072`、`arrived=true`、`planner_mode=signal`、events 末项 `dwell/reached` |
+| 规划/漂移 | replan 规划块 5 段（FSM 实际重规划 4 次）、`final_plan_success=1` 5/5；起点沿走廊单调推进 `(0,0)→(-0.086,0.683)→(-0.277,1.37)→(-0.465,2.01)→(-0.505,2.66)`（z 下行至 -0.129 m）；SCAN 到达监视器 `dist=0.089 m held ≤0.20 m/1.12 s`——无旧轮式重规划段漂移 |
+| 身份物证 | `gazebo.log` livox csv 来自 `…/8139fc47…/install/share/…`、`c2e0fac6` 命中 0；`mapping.log` `[extrinsic] T(3)/R(9)` 回执；节点 7/7；退净零残留、11313 监听 0 |
+| 与旧 FAIL 差别 | 旧（代际 `10644a56…`）：FAIL/`failed`、`dist_end_m=3872.659`、`arrived=false`、`reached_s=176.4`、replan 起点漂到 `(1.43,-2.64,-0.531)`；差别来自**外参修复后的最终代际**（只陈述读数变化，不作因果外推） |
+| 证据 | `evidence_scan/normal_clean_2026-12-10/`（READING.md、probe.json、L1_独立复核报告.md；`c52b5ca0`+`c8ae7a62`） |
+| 历史 | 旧 FAIL 原件 `evidence_scan/normal/` 保留，历史读数不回改、不删除 |
+| 边界 | 不改判据/阈值/场景/world/生产件；诊断日志不入判定；本节不构成正式出口（出口仍「未达」） |

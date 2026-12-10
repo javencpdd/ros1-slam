@@ -32,6 +32,9 @@
   正常工况 odom 发散同类；非本次安装资源缺陷。安装接线本身成立（资源在 install、
   节点 7/7、插件从 install 加载、规划器有 120 点输出）。
 - 处置：分项登记为 SCAN 局部执行缺口，修复涉及里程计/规划链（另裁）。
+- **2026-12-10 复跑以 §5 为准读**：正常工况在最终干净代际 `8139fc47…`（identity `39cb9f21…`、
+  提交 `c52b5ca0`）按原判据 **PASS**（`dist_end_m=0.072`、`arrived=true`、`reached_s=31.29`）；
+  本节 `probe.json` **FAIL**/`dist_end_m=3872.659` 为 2026-12-07 历史读数（代际 `10644a56…`），原文保留不改。
 
 ## 3. 取消 / 定位失效 / 障碍
 
@@ -49,3 +52,20 @@
 
 - SCAN 正常未达成，不把“链路起来/资源可解析”当工况 PASS。
 - 仿真结果不构成真机许可。
+
+## 5. 2026-12-10 复跑：最终干净代际 SCAN 正常 PASS（以本节为准读）
+
+- 任务 `T-20261210-08`；代际 `8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b`
+  （identity `39cb9f21…`）；提交 `c52b5ca0`（证据）＋`c8ae7a62`（L1 归档与订正）。
+- 入口同 §2：现行 `v_scan_bt.sh` 安装态路径 `SCAN_WS_SETUP=<gen>/install/setup.bash`，默认 spawn/world；
+  本轮显式 `NAV_INSTALL_PREFIX=<gen>/install`（`m2_gazebo.launch` 用 `$(optenv NAV_INSTALL_PREFIX)/lib`
+  覆写插件路径，容器基础值指旧代际）——实测 csv 来自新代际、`c2e0fac6` 零命中、`[extrinsic] T(3)/R(9)` 回执在。
+- 读数：`probe.json` `verdict=PASS`、`outcome=reached`、`path_points=120`、`ready_s=0.16`、
+  `reached_s=31.29`、`dist_end_m=0.072`、`arrived=true`、`planner_mode=signal`；
+  replan 起点 5 段沿走廊推进（`(0,0)→(-0.086,0.683)→(-0.277,1.37)→(-0.465,2.01)→(-0.505,2.66)`），
+  无 §2 记录的 `(1.43,-2.64)` 式漂移；SCAN 到达监视器 `dist=0.089 m held ≤0.20 m/1.12 s`；
+  节点 7/7；退净零残留、11313 监听 0。
+- 与 §2 旧 FAIL 的差别：旧（`10644a56…`）`dist_end_m=3872.659`/`arrived=false`/`reached_s=176.4`；
+  差别来自外参修复后的最终代际（只陈述读数变化，不作因果外推）。
+- 证据：`evidence_scan/normal_clean_2026-12-10/`；旧 `evidence_scan/normal/` 原件保留。
+- 边界：不改判据/阈值/场景/world/生产件；本节不构成正式出口（出口仍「未达」）。
