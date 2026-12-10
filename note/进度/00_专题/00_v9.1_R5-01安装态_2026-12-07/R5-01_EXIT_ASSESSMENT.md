@@ -351,3 +351,31 @@
 
 - 结论：`L1 PASS`（blocking＝0；验收 1–5 全 PASS；N1–N3 均非阻断）。
 - 边界：除本节外未改任何文件；未跑仿真；未 commit、未 push；本节落盘后按坑17执行 `setfacl -m u:ros1-slam:rwx` 于本文件。
+
+## 附：独立 L1 复核记录（T-20261210-13，qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-13` / `54b71eed11229ddc56da6afdb134fee44af59fe1`（12 位 `54b71eed1122`；父提交 `2b65f501`＝卡面基线）
+- 复核日期：2026-12-10；方式：只读 + 抽核源值 + 门禁全量复跑；未跑仿真；未 commit、未 push。
+- 被审两份：`R5-01_RESULT_MATRIX.md`（§31 新增、§6「独立多层」行短指针）；`R5-01_EXIT_ASSESSMENT.md`（§2b.10 新增、§2b.7 拆出「独立多层（two_floor）」行）。
+- 上游证据抽核面：`evidence_two_floor_offline/closure_2026-12-10/`（READING.md、rc.txt、五例 .out、test_scene.out、content_unchanged.txt、artifact_prefix_only.txt、code_ref.txt、L1_独立复核报告.md）、`TWO_FLOOR_RUNTIME_PLAN_2026-12-10.md`。
+
+| 项 | 结果 | 依据 / 命令 / 读数 |
+| --- | --- | --- |
+| 1 验收 1（矩阵 §31） | PASS | 标题逐字：`grep -F '## 31. 2026-12-10 T-20261210-12：two_floor 离线路径收口（运行级另案）'` 命中 1 处（L502），`od -c` 核全角「：」「（）」字节无差。五要件齐：①`rc.txt` 五例（default/upstairs/downstairs/upper_detour/blocked）全 `rc=0`，五份 .out 均 `ok:true`，blocked 含 `"expected_refusal":"E_PLAN_NO_ROUTE"`；②`test_scene.out` 尾 `Ran 15 tests in 27.819s`＋`OK`；③④工件行「仅 apps×4/graphs/registry 路径前缀与 manifest sha 变」「15 件内容逐字节不变」——`content_unchanged.txt` 15 行全 `SAME`（`wc -l`=15、` SAME$`=15，含 worlds/maps/geometry/tasks/configs 与 README/test_scene/validation）；⑤`artifact_prefix_only.txt`＝`minus=31 plus=31 bad=0`。绑定：`grep -c` 06bda6a5／a5dc60e9／2b65f501 各 1 处；证据目录实存且与 READING §6 清单吻合；`TWO_FLOOR_RUNTIME_PLAN_2026-12-10.md` 实存。三 SHA `git log --oneline -1` 均命中（a5dc60e9 仅 code_ref.txt +16、2b65f501 仅 L1 报告 +62）。 |
+| 2 验收 2（§6 指针） | PASS | `git show 54b71eed -- …R5-01_RESULT_MATRIX.md` 逐 hunk：hunk1（L138）仅行尾追加，旧行全文＝新行前缀（逐字），状态列 `NOT_RUN` 与旧描述「场景执行器未接 install 产品」逐字保留，插入串恰为「；离线面已收口，见 §31；运行级仍 NOT_RUN，规划待裁」；hunk2 为文末纯增 §31（+16 行），无其它删改。 |
+| 3 验收 3（§2b.10/§2b.7） | PASS | §2b.10 标题逐字命中 1 处（L165）；正文绑定三提交/证据/规划件，与矩阵 §31 同口径。§2b.7 独立行逐字在册（L140）：「独立多层（two_floor）｜离线面已收口（五例 rc0、test_scene 15/15，矩阵 §31）；运行级仍 NOT_RUN，规划待裁；出口判定不变」；「其余行」同步剔除「独立多层」＝本件唯一删除行。§2b.6 整节父/现行 sha256 相同（`3505100…`，8 行）、§2b.9 同（`5997988…`，16 行），§2b.8 亦同（`40f5478…`）。出口抬头 L7「出口判定仍为「未达」」、L8「R5-01 未达正式出口」与 §2b.8 未达句均在；本提交新增行无「已解决/已达标/已闭合/整体通过」字面（grep 仅命中既有否定句与既往 L1 引文）。 |
+| 4 验收 4（状态/范围/卫生） | PASS | `.ai/state.json`：T-20261208-25 `status=blocked`／`owner=human`／updated_at 2026-12-08 05:53:11 未动；T-20261210-13 `in_progress`／`qoder`／generation 1／baseline 2b65f501。`git show --name-status 54b71eed` 仅 2 个 M md（+29/−2），无代码/launch/判据/阈值/运行级入口。上游读数抽核与证据一致（rc.txt、test_scene.out、content_unchanged.txt、artifact_prefix_only.txt，读数见第 1 项）。复核开始 `git status --porcelain` 空；`git rev-list --count origin/main..main`＝16（只 commit 不 push）。`dev.py docs --check` rc=9 仅既有「04 段数 548 ≠ 期望 537」。`dev.py lint` rc=5：断链 40／孤儿 476／戳失真 23／空件 0／同名 10 组；与父一致——提交零文件增删、新增/删除行零 markdown 链接（`LINK_RE`）、两件抬头戳 2026-12-10＝末次提交日（`STAMP_RE` 不判失真）、其余 626 件未动 ⇒ 四项读数与父提交相同，无新增红。 |
+
+- 抽核命令（可复算）：`git show 54b71eed`（逐 hunk）；`grep -c '06bda6a5\|a5dc60e9\|2b65f501' R5-01_RESULT_MATRIX.md`；
+  `awk '/^### 2b\.6 /{s=1} /^### 2b\.7 /{s=0} s' <md>`／`/^### 2b\.9 /…/^### 2b\.10 /…|/^## 附/…` 抽段 `sha256sum` 对 `git show 54b71eed^:<md>` 同段；
+  `cat …/closure_2026-12-10/{rc.txt,content_unchanged.txt,artifact_prefix_only.txt,test_scene.out}`；
+  `python3 -c` 读 `.ai/state.json`；`git status --porcelain`；`git rev-list --count origin/main..main`；
+  `python3 scripts/dev/dev.py docs --check`；`python3 scripts/dev/dev.py lint`。
+
+- 发现 N：
+  - N1（观察，非阻断）：`default.out` 与 `upstairs.out` sha256 相同（`ddfd9d52…`）、内嵌 `"case":"upstairs"`——缺省即 upstairs，READING §3.1 与上游 L1 报告均已注明；「五例」按跑次计，语义无扩展，后续引用勿把缺省跑次当第六条独立数据。
+  - N2（观察，非阻断·口径）：矩阵 §31「工件」行只述生成器产物（apps×4/graphs/registry＋manifest）；施工提交另含 `two_floor_nav.py` +2、`scene.py` +15/−3、`sim_backends.yaml` +1 三处代码面改动，由同节「边界」行与上游证据/报告覆盖，不构成漏记。
+  - N3（观察，非阻断·追溯链）：上游 L1（T-12）报告落盘时点 `rev-list`=14、孤儿 475；经 `a5dc60e9`（仅 code_ref）与 `2b65f501`（+L1 报告一件）后为 16/476；本卡「孤儿 476 与父一致」与该链自洽。
+
+- 结论：`L1 PASS`（blocking＝0；验收 1–4 全 PASS；N1–N3 均非阻断）。
+- 边界：除本节外未改任何文件；未跑仿真；未 commit、未 push；本节落盘后按坑17执行 `setfacl -m u:ros1-slam:rwx` 于本文件。
