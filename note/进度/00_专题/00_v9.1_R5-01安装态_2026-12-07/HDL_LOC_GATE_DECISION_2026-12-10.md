@@ -75,3 +75,41 @@
 - 本件不实施：不改 HDL 估计器/地图初值/gate/阈值/判据/生产件，不跑 Gazebo/四工况。
 - 矩阵/出口评估中 HDL 行现状（§6/§30/§2b.6/§2b.9）不因本件变化；出口仍「未达」。
 - 本件不复活 T-20261208-25（two_floor，human/blocked），与 two_floor 运行级规划件无关。
+
+## 附：独立 L1 复核记录（T-20261210-14，qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-14` / `7d9d178e1a1a60a5805002f03d5ce401d4e71c86`（12 位 `7d9d178e1a1a`）
+- 复核日期：2026-12-10；方式：只读 + 抽核源值；未跑仿真；未 commit、未 push。
+
+### 逐项结果表
+
+| 验收项 | 结果 | 关键读数（命令/原件） |
+| --- | --- | --- |
+| 1. 四项事实（装配旧视图已修 / HDL 发散仍在 / `/hdl_odom` 非死链 / T-44 三态 PASS ≠ 安装态 locloss 链完整接入） | **PASS** | 逐条抽核见下「四项事实抽核」 |
+| 2. 选项 A/B 与推荐 C（拆两张卡、A 先行 B 后行，≥1 处理由；A/B 各有出口建议与风险；无实施动作/参数改动） | **PASS** | §3 表格三列齐（内容 / 风险·代价 / 出口条件建议）；§4 四条理由；全文为方案语言，未落任何参数、判据、代码动作 |
+| 3. 范围/卫生（仅新建 1 件、不跑仿真、无判据·阈值·gate·生产件改动、docs/lint 无新增红、只 commit 不 push） | **PASS** | `git show --name-status 7d9d178e` 仅 1 个 `A`（+77 行）；`git status --porcelain` 复核开始时为空；`git rev-list --count origin/main..main` = 18 |
+
+### 四项事实抽核
+
+1. **装配旧视图已修：成立。** `rerun3/{nav,obstacle,cancel}.stdout` 三例均含 `v8_nodes=9 (expect>=9)`（`driver.log` 载三例编排与 rc，节点读数在 stdout）；`grep -c "cannot launch" rerun3/ev/*_graph/graph.log` = **0/0/0**；三例 NODE 检查各 **9× `ok=True  ok`**（此前缺失的 global/path_goal/local/mux3d 均在册）；三例 `render.json` 均 `ok:true`；提交 `238afe59`（施工）、`93a9f30a`（L1 PASS）均在。
+2. **HDL 发散仍在：成立。** place `est_gt_offset` = **31.544 / 9.999 / 9.999 m**（限 0.15）；readiness 唯一红 `TOPIC loc /v8/local/pose stream ok=False window=0`；机器判定 nav **INVALID**（缺 nav_arrival.json）、obstacle **FAIL**（离线 A/A2/B/C/D 5/5 PASS、在线=缺）、cancel **INVALID**（缺 cancel.json）；locloss 缺 `hdl_gate` 单独登记、不混算（`loc_stop.json` 缺）；rerun2 `32.404/9.999/9.999` 在册；对齐探针 t+3 (3.429, 2.254)、t+10 −49.015、t+20 −381.699 在矩阵 §6/§30 与 `evidence_p4_install/align_probe/align.out` 在册。
+3. **`/hdl_odom` 链不是死的：成立。** `rerun3/hdl_odom_liveness.txt`：旧法 `timeout 5 rostopic hz | grep` = **0 命中**；`echo -n1` 得真位姿（`frame_id: map` / `child_frame_id: base_link`，rc=0）；`stdbuf -oL` 实测 **9.852 / 9.867 Hz**（约 9.85 Hz），旧法假阴性结论成立。
+4. **T-44 gate 合成源三态 PASS ≠ 安装态 locloss 链完整接入：成立（口径注记见 N1）。** `../00_v9.1_hdl_gate隔离_2026-12-08/README.md`：管件三态（合成注册 10 Hz）PASS、真实链 attach 三态 PASS（9.97 Hz）、locloss **INVALID**（`mode_sim_hdl.launch` 无 BT/安全 mux/速度源、`/cmd_vel` 无消息、无 `localization_ok`、`/sim/odom_gt` 50 Hz 在）；矩阵 §8 同源同口径，出口评估 §2b.6 与之一致。
+
+### 卫生与门禁读数
+
+- `python3 scripts/dev/dev.py docs --check` → **rc=9**，唯一输出为既有「[fail] 04 段数 548 ≠ 期望 537」，与本件无关。
+- `python3 scripts/dev/dev.py lint` → **rc=5**：范围 629 份（现行面）、断链 **40**、戳失真 **23**、空件 **0**（与父一致）；孤儿 **477**。本件文内无 markdown 链接（`](` 计数 0）、文内戳 2026-12-10 不旧于提交、且提交仅新增此 1 件 ⇒ 孤儿增量恰为自身 +1（476→477），证据/文档新增固有成本，**判非阻断**。
+- 相对路径抽核（≥3 处，全部存在）：`../00_v9.1_hdl_gate隔离_2026-12-08/README.md`；`evidence_p4_install/assembly_fix_2026-12-10/`（含 `rerun3/hdl_odom_liveness.txt`、三例 stdout、READING、L1 报告）；`evidence_p4_install/rerun2_2026-12-10/`；矩阵 §6/§8/§30 与出口评估 §2b.6/§2b.9 在位，出口仍「未达」。
+- 边界自查：文档头部与 §6 均明写「不实施、不跑仿真、矩阵/出口现状不变」；未复活 T-20261208-25（`.ai/TASKS.md` 记 ⛔ blocked / human，相符）。
+
+### 发现
+
+- **N1（部分成立，非阻断）**：事实 ④「T-44 在**三个代际绑定**下验证」措辞与证据不符——T-44 为单一安装代际 `1c678d77…` 下的**三重身份绑定**（build_key + `install.ready.json` sha256 `fc6ab30b…` + `identity.json` sha256 `edebd4c1…`）；README 与矩阵 §8 均无「三个代际」记载。主体结论（三态 PASS、locloss INVALID、不代表四工况）不受影响，后续行文建议改为「三重身份绑定」。
+- **N2（部分成立，非阻断）**：事实 ② 对齐探针读数的括注为「矩阵 §6/§30、`evidence_p4_install/rerun2_2026-12-10/`」，原件 `evidence_p4_install/align_probe/align.out`（2026-12-08）未直接点出；矩阵 §6 已载同值、rerun2 READING 亦指向该件，可追溯性成立，属引注精度问题。
+
+### 结论
+
+- **`L1 PASS`**：验收 1–3 全过；blocking 0 件；N1–N2 非阻断（不改变事实基线与推荐）。
+
+- 边界：除本节外未改任何文件；本节落盘后按坑17执行 `setfacl -m u:ros1-slam:rwx <本文件>`。
