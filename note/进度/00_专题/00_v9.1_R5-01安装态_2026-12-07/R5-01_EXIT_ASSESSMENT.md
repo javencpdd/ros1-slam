@@ -316,3 +316,26 @@
 
 - 结论：`L1 PASS`（无 blocking；六项全 PASS，N1/N2 均非阻断）。
 - 边界：除本节外未改任何文件；未跑仿真、未 commit、未 push；本节落盘后按坑17执行 `setfacl -m u:ros1-slam:rwx` 于本文件。
+
+## 附：独立 L1 复核记录（T-20261210-11，qoder-L1 独立子会话）
+
+- 被审卡/提交：`T-20261210-11` / `c261a40c1f7333c8831ead44922866dca2c9db8b`（12 位 `c261a40c1f73`）
+- 复核日期：2026-12-10；方式：只读 + 抽核源值 + 门禁全量复跑；未跑仿真；未 commit、未 push。
+- 被审两份：`R5-01_RESULT_MATRIX.md`（§30 新增、§6 P4 HDL 行短指针、抬头戳 2026-12-09→2026-12-10）；`R5-01_EXIT_ASSESSMENT.md`（§2b.9 新增、§2b.7 P4 HDL 行更新）。
+- 上游证据抽核面：`evidence_p4_install/assembly_fix_2026-12-10/`（READING.md、env_pre/post_{install,dev}.txt、rerun3/driver.log、rerun3/{nav,obstacle,cancel}.stdout、rerun3/ev/*_graph/{graph.log,readiness.json,render.json}、rerun3/hdl_odom_liveness.txt、code_ref.txt）。
+
+| 项 | 结果 | 依据 / 命令 / 读数 |
+| --- | --- | --- |
+| 1 验收 1（矩阵 §30） | PASS | 标题 `grep -F` 逐字命中 1 处「## 30. 2026-12-10 T-20261210-10：P4 HDL 安装态装配旧视图修复结果同步」；六点齐：install-only 不再 source `ws/devel`/不前置 profiles（修复行）、五变量按前缀剔除 `/opt/ros1-slam/ws/` 并补回 install 前缀（修复行）、四 py find_node 全解析（包解析行，节点名与 `env_post_install.txt` L15–18 一致）、三工况 `v8_nodes=9/9`+`cannot launch=0`+`NODE 检查 9× ok`（装配复跑行）、开发态 diff 空（修复行）、HDL 阻塞六项（readiness 唯一红 `/v8/local/pose window=0`、place `31.544/9.999/9.999`、nav INVALID、obstacle FAIL（offline A/A2/B/C/D 5/5 PASS、online 缺）、cancel INVALID、locloss 缺 `hdl_gate` 单列）。判定句「装配旧视图问题已修，HDL 发散仍阻塞，R5-01 出口仍未达。」逐字命中 1 处。 |
+| 2 验收 2（§6 指针） | PASS | `git show c261a40c -- …RESULT_MATRIX.md` 逐 hunk：仅抬头戳 1 行替换、§6 P4 HDL 行尾追加、§30 纯增。程序化比对：父行全文（去末分隔符）为现行行前缀（`prefix_eq True`），插入恰为「；2026-12-10 装配旧视图修复结果见 §30；HDL 发散阻塞未解除。」；历史数字串 `NOT_RUN（链通、回归前置未对齐）`、`11.829/31.951`、`t+10/-49`、`t+20/-382` 均在现行行内逐字复现。 |
+| 3 验收 3（§2b.9/§2b.7/§2b.6） | PASS | §2b.9 标题 `grep -F` 逐字 1 处；正文绑定 `238afe59`/`6678ecff`/`93a9f30a` 与 `evidence_p4_install/assembly_fix_2026-12-10/`，含同口径判定句。§2b.7 P4 HDL 行新文与卡面一致（两反引号标记差异见 N3）。§2b.6 整节父/现行 sha256 相同（`35051007…3366e`，awk 抽取比对）；rerun2 历史 `est_gt_offset 32.404/9.999/9.999`、「4 节点 cannot launch」仍在册（L127–128）。 |
+| 4 验收 4（过程备注/避坑指南） | PASS | §30 过程备注两条与卡面一致：timeout+hz SIGTERM 管道块缓冲假阴性→`rostopic echo -n1`/`stdbuf -oL … hz` 实测约 9.85 Hz（源 `hdl_odom_liveness.txt` L21–22 `average rate: 9.852/9.867`）；交互内联 `pkill -f` 自匹配（实测 143 自杀）→文件脚本规避。`git show --stat c261a40c` 仅两份 md，`note/开发避坑指南/` 零改动。 |
+| 5 验收 5（范围/卫生/绑定） | PASS | `git show --numstat c261a40c`：仅 `R5-01_EXIT_ASSESSMENT.md` +17/−1、`R5-01_RESULT_MATRIX.md` +18/−2（合计 +35/−3），无 evidence/工装/判据/阈值/gate。读数字段抽核：`rerun3/{nav,obstacle,cancel}.stdout` place `31.544/9.999/9.999`、`v8_nodes=9`、NODE 9× `ok=True`×3、judge 行 nav INVALID（缺 nav_arrival.json）/obstacle FAIL（A2=PASS A=PASS B=PASS C=PASS D=PASS、在线=缺）/cancel INVALID（缺 cancel.json）；三例 `graph.log` `cannot launch` 计数 0；`readiness.json` `/v8/local/pose` `window=0（需≥5）`；`render.json` 3× `ok:true`（digest `243c640a`）；`env_post_install.txt` 五变量 `/opt/ros1-slam/ws/` 残留 0（pre=6）、四 py find_node→`<gen>/install/lib`、`rospack` 三包→`<gen>/install/share`；`code_ref.txt` 绑定 `238afe59b6fc` 且 `git ls-tree 238afe59` blob `f4e55200…`/`a72072f9…` 与父 `3d708ba2` blob `529ab41a…`/`bc7ae5f2…` 逐字命中；`git log --oneline -1` 238afe59/6678ecff/93a9f30a 三 SHA 命中。复核开始 `git status --porcelain` 空；`git rev-list --count origin/main..main`＝11（只 commit 不 push）；`dev.py docs --check` rc=9 仅既有「04 段数 548 ≠ 期望 537」；`dev.py lint` rc=5：断链 40／孤儿 473／戳失真 23／空件 0，无新增红（戳失真 24→23 由矩阵抬头修正所致，其余与预期基线一致）。 |
+
+- 发现 N：
+  - N1（部分成立，非阻断·措辞外推）：矩阵 §30「修复」行与出口 §2b.9 写「开发态新旧脚本对照 diff 为空（逐字节等价）」；上游 READING §3 实证据口径为「变量行 diff 为空（DEV_EQUIV_IDENTICAL）」——`env_pre_dev.txt`/`env_post_dev.txt` 仅标签行与 `env_rc` 行序不同，变量行与 rospack 行逐字节相同；脚本文件本体 diff 快照未随证据落盘。语义与 READING §2「默认开发态行为逐字节不变」一致，措辞属小幅外推，不影响结论。
+  - N2（部分成立，非阻断·路径精度）：矩阵 §30 证据行将 `hdl_odom_liveness.txt` 与 `rerun3/` 并列为同级清单项，实际文件在 `rerun3/hdl_odom_liveness.txt`（READING §7 同标注）；经 `rerun3/` 列入仍可定位。
+  - N3（成立，非阻断·排版标记）：出口 §2b.7 P4 HDL 行按卡面新文更新时 `hdl_gate` 带行内代码标记，与卡面字面相差两个反引号；正文逐字语义一致，属文档既有标记惯例。
+
+- 结论：`L1 PASS`（blocking＝0；验收 1–5 全 PASS；N1–N3 均非阻断）。
+- 边界：除本节外未改任何文件；未跑仿真；未 commit、未 push；本节落盘后按坑17执行 `setfacl -m u:ros1-slam:rwx` 于本文件。
