@@ -7,7 +7,7 @@
 ## 0. 结论
 
 1. **发散根因＝IMU 预测路径**：`use_imu:=true`（生产默认）place 后指数发散（基线探针 20 s 内
-   6.7 m → 568 m）；`invert_imu_acc/gyro` 两个符号变体同样发散（1357/1337 m）；`use_imu:=false`
+   6.7 m → 568 m）；`invert_imu_acc/gyro` 两个符号变体经 **/tmp 显式透传**（param dump 实载 `invert_acc/gyro: True`）后仍发散（597.8/26.6 m，E2b/E3b；首跑 E2/E3 因 mode_sim_hdl 不透传该参数而实为 `use_imu=true` 重复，已按 L1 N1 作废并重跑）；`use_imu:=false`
    可消除指数发散（稳定跟踪）。中继 m2_cmd_relay 只旋转 acc/gyro 向量、不旋转姿态四元数，
    且其 2026-11-27 注释已记录同型单变量（`use_imu=false` PASS / `true` 30 s 337 m）——本轮复现
    **说明该适配不足以修复仿真域 IMU 路径**。
@@ -45,15 +45,25 @@
 | --- | --- | --- | --- |
 | E0 | 生产默认（use_imu=true） | 指数发散至 568 m（20 s 窗） | 发散 |
 | E1 | use_imu=false（20 s 窗） | 稳定，est≈(4.98,2.49)、残差 **0.22 m**（首见值） | 稳定但残差>0.15 |
-| E2 | invert_imu_acc=true | 发散至 1357 m | 无效 |
-| E3 | invert_imu_gyro=true | 发散至 1337 m | 无效 |
-| E4 | NDT 1.0 + noimu（init=5.2/2.45） | 恒 0.0（est 冻结在初值） | 配准退化 |
-| E5 | NDT 1.0 偏置正控（init=4.7/2.0） | 恒 0.6727（原地不动，不回真值） | **冻结实锤** |
-| E6 | 生产 NDT2 偏置正控（init=4.7/2.0） | 滑到 (6.02,−0.01)，误差 2.59 | 初值敏感/多盆地 |
-| E7 | NDT 1.5 + noimu | 收敛 (3.96,4.24)，误差 2.36 | 劣化 |
+| E2（首跑，**作废**） | invert_imu_acc=true 经 mode_sim_hdl 命令行 | 参数未透传（实为 use_imu=true 重复） | L1 N1：无效实验 |
+| E2b | invert_imu_acc=true（/tmp 副本显式透传，实载 True） | init 8.6 → 598 m 发散 | 无效 |
+| E3（首跑，**作废**） | invert_imu_gyro=true 经 mode_sim_hdl 命令行 | 参数未透传（实为重复） | L1 N1：无效实验 |
+| E3b | invert_imu_gyro=true（/tmp 副本显式透传，实载 True） | 短暂回落 1.7 m 后发散至 26.6 m 平台 | 无效 |
+| E4 | NDT 1.0 **+ noimu**（init=5.2/2.45；双变量：NDT 与 IMU 相对生产基线，结论限定在 noimu 背景） | 恒 0.0（est 冻结在初值） | 配准退化 |
+| E5 | NDT 1.0 **+ noimu** 偏置正控（init=4.7/2.0） | 恒 0.6727（原地不动，不回真值） | **冻结实锤** |
+| E6 | 生产 NDT2 **+ noimu** 偏置正控（init=4.7/2.0） | 滑到 (6.02,−0.01)，误差 2.59 | 初值敏感/多盆地 |
+| E7 | NDT 1.5 **+ noimu** | 收敛 (3.96,4.24)，误差 2.36 | 劣化 |
 | E8 | noimu + **6 s 窗复现**（同 place 窗） | est 滑到 (7.06,0.51)，中位 **2.69 m** | 不可重复达标 |
 
 文件：`exp_*_driver.log / *_ab.json / *_hdlchain.log`（各跑链日志同目录）。
+
+## 2a. L1 首轮订正（2026-12-10）
+
+- **N1（blocking，已闭合）**：E2/E3 首跑把 `invert_imu_acc/gyro` 传给 `mode_sim_hdl.launch`，而该 launch
+  **不透传**这两个 arg（只透传 use_imu），两跑实为 `use_imu=true` 重复。改用 /tmp 副本在 include 块显式
+  传参并 param dump 实载 True 后重跑（E2b/E3b，仍发散）；首跑读数保留但标作废。
+- **N2（非阻断，已标注）**：E4/E5/E6/E7 是在 `use_imu=false` 背景上改 NDT（相对生产基线为双变量），
+  结论已限定为「noimu 背景下 NDT 改细劣化/冻结」，不外推为 NDT 单变量结论。
 
 ## 3. 全链表征（P4 三工况）
 
@@ -99,11 +109,13 @@
 ```
 baseline_*                    基线（链/探针/nav 用例/退净）
 exp_useimu_false_*            单变量 E1
-exp_inv_acc_* / exp_inv_gyro_*   E2/E3
+exp_inv_acc_* / exp_inv_gyro_*   E2/E3 首跑（作废：参数未透传）
+exp2_inv_acc_* / exp2_inv_gyro_*  E2b/E3b（/tmp 显式透传，实载确认）
 exp_ndt1_* / exp_ndt1_off_*    E4/E5（NDT1.0 冻结与偏置正控）
 exp_prod_off_*                 E6（NDT2 偏置正控）
 exp_ndt15_*                    E7
 exp_place6_*                   E8（6 s 窗复现）
 probe_cases/                   修复前三工况（暴露外部链被清缺陷）
 probe_cases2/                  修复后三工况（readiness PASS ×3；nav FAIL/obstacle FAIL/cancel PASS）
+L1_独立复核报告_round1_FAIL.md  首轮 L1（N1 blocking；本文件已按 N1 订正）
 ```
