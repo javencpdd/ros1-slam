@@ -1,0 +1,36 @@
+[WARN] [1796886751.803338, 6.514000]: [M6] 活跃源切换: INIT -> NONE
+[WARN] [1796886754.123487, 7.564000]: [M6] 活跃源切换: NONE -> scan_planner
+[INFO] [1796886751.687596, 6.464000]: [M6] safe_cmd_vel_mux up: 8 sources, out=/cmd_vel @20 Hz, hold_in=/lite3/supervisor/hold
+shutdown request: user request
+... logging to /opt/ros1-slam/logs/ff602f16-f468-11f1-a6c2-76481d69ce71/roslaunch-85540654054e-2517.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/navigation_safety/launch/60_safety.launch
+[1mstarted roslaunch server http://127.0.0.1:35245/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /safe_cmd_vel_mux/mux_config: /opt/ros1-slam/wo...
+
+NODES
+  /
+    liveness_m6 (rostopic/rostopic)
+    safe_cmd_vel_mux (navigation_safety/safe_cmd_vel_mux.py)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/8139fc4786570d10d4efddb5f9503113b844ad903e1ef8b68efd0cc72e52eb3b/install/share/navigation_safety/launch/60_safety.launch http://127.0.0.1:11313
+[1mprocess[safe_cmd_vel_mux-1]: started with pid [2749][0m
+[1mprocess[liveness_m6-2]: started with pid [2752][0m
+[1m[safe_cmd_vel_mux-1] process has finished cleanly
+log file: /opt/ros1-slam/logs/ff602f16-f468-11f1-a6c2-76481d69ce71/safe_cmd_vel_mux-1*.log[0m
+[1m[liveness_m6-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/ff602f16-f468-11f1-a6c2-76481d69ce71/liveness_m6-2*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m
