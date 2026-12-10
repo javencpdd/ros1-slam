@@ -135,7 +135,7 @@
 | --- | --- |
 | LIO / Stage A | 外参根因已修复；干净代际 3+3 与最终代际 3/3 结构稳定；under 不再作机制判据（§26）。该阻塞项的退出条件（A④<1% 且轨迹与 GT 一致可重复）在外参修复后的跑次上成立；**整体出口仍「未达」**（其余项与出口口径另计） |
 | SCAN 正常 | **最终干净代际 PASS**（`8139fc47…`/identity `39cb9f21…`、提交 `c52b5ca0`：`verdict=PASS`、`dist_end_m=0.072`、`arrived=true`、`reached_s=31.29`，矩阵 §29、`evidence_scan/normal_clean_2026-12-10/`）；旧 FAIL（`10644a56…`、`dist_end_m=3872.659`）作历史限定保留，原件不改；**单项 PASS 不构成整体出口** |
-| P4 HDL 四工况 | 阻塞未变（HDL 估计器发散 + `hdl_gate` 缺失）；渲染入口与安装态装配缺陷已定位（后者 out of scope） |
+| P4 HDL 四工况 | 渲染入口与装配旧视图混源均已修复并复验；HDL 估计器发散与 `hdl_gate` 缺失仍阻塞，出口未达，见 §2b.9。 |
 | SCAN 障碍 | **原判据 PASS**（raw=50、occ=134、避让/breach/到达/还原均满足）；`cloud_pts_near=0` 为分层诊断限定（camera_init 系降采样云 + SEE_RADIUS=0.55，非第三层硬门，不得洗成 >0）；**口径已裁定**（2026-12-10） |
 | 其余行（SCAN 取消/独立多层/FAR/Safety/OPN-03） | 未变 |
 
@@ -144,6 +144,22 @@
 - 出口判定仍「未达正式出口」；本节不将任何阻塞项写成「已解决」。
 - 仿真结果不构成真机许可；ARM 实载 NOT_RUN。
 - 历史失败记录（run1–run8、nav1/nav2、align_probe、旧代际读数）全部保留、不回改。
+
+### 2b.9 P4 HDL 装配旧视图修复同步（T-20261210-10）
+
+- 提交：施工 `238afe59`、code_ref `6678ecff`、L1 `93a9f30a`（L1 PASS）；证据
+  `evidence_p4_install/assembly_fix_2026-12-10/`。
+- 修复：install-only 下 `far_overlay/env.sh` 不再 source `ws/devel`、不再前置
+  `ws/.profiles/x86_sim/src`；按前缀剔除五变量中 `/opt/ros1-slam/ws/` 旧视图条目，
+  并补回 install 前缀；开发态新旧脚本对照 diff 为空（逐字节等价）。
+- 复验：容器实测四个 Python 节点 `find_node` 全部解析到 `<gen>/install/lib`；
+  三工况 `v8_nodes=9/9`、`cannot launch=0`、NODE 检查 9× ok；`render.json` 三例 `ok:true`。
+- 仍阻塞：HDL 发散未解——readiness 唯一红 `/v8/local/pose window=0`；place
+  `31.544/9.999/9.999 m`（限 0.15）；nav INVALID、obstacle FAIL（offline
+  A/A2/B/C/D 5/5 PASS、online 缺）、cancel INVALID；locloss 缺 `hdl_gate` 单独登记。
+- 口径：**装配旧视图问题已修，HDL 发散仍阻塞，R5-01 出口仍未达。** 单项修复不构成整体出口。
+- 历史：§2b.6 原文不改（rerun2 三例 INVALID 与失败读数全部保留），本节为更新读法；
+  本节只回答「装配旧视图是否修好」，不回答「HDL 发散是否解决」。
 
 ## 附：独立 L1 复核记录（qoder-L1 独立子会话）
 
