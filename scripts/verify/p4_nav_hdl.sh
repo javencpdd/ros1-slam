@@ -131,9 +131,13 @@ pkill -x bt_console 2>/dev/null || true
 # 表面上像"map 节点自己崩了"。这里按前缀把本轮要起的实例全清一遍。
 # ★HDL 栈残留也要清★（2026-11-29 实测）：/mgr（HDL 定位管理）会继续发 map→odom 与 /hdl_odom_raw，
 # 与 map_to_odom_compat 构成同一条边的双写，tf_chain_audit 直接判 duplicate_publisher。
-for _n in $(rosnode list 2>/dev/null | grep -E '^/mgr$|^/hdl_|^/globalmap' || true); do
-  rosnode kill "$_n" >/dev/null 2>&1 || true
-done
+# 2026-12-10（T-20261210-15）：HDL_INSTALL=1 时 HDL 链由**外部持有**（driver 起的安装态
+# mode_sim_hdl），不是残留——清掉它会让 place 之后整链无 /hdl_odom、readiness 必红。
+if [ "${HDL_INSTALL:-0}" != "1" ]; then
+  for _n in $(rosnode list 2>/dev/null | grep -E '^/mgr$|^/hdl_|^/globalmap' || true); do
+    rosnode kill "$_n" >/dev/null 2>&1 || true
+  done
+fi
 for _n in $(rosnode list 2>/dev/null | grep -E '^/v8/3d|^/v8/bt|^/v8_global_|^/far_planner' || true); do
   rosnode kill "$_n" >/dev/null 2>&1 || true
 done

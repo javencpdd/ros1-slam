@@ -55,6 +55,11 @@ def main():
     ap.add_argument('--pair-tol', type=float, default=0.02)
     ap.add_argument('--est-topic', default='/hdl_odom')
     ap.add_argument('--gt-topic', default='/sim/odom_gt')
+    # 2026-12-10（T-20261210-15）：世界→map 既定映射平移（仅评估用；默认 0=旧行为不变）。
+    # M2 仿真域标准值为 5.2/2.45（出生位姿，见 graph_3d_m2_lio_bt.yaml 注释与 docker/sim.sh）；
+    # HDL 的 /hdl_odom 在 lite3.pcd map 系、/sim/odom_gt 在世界系，比较前须把 GT 平移进 map 系。
+    ap.add_argument('--gt-shift-x', type=float, default=0.0)
+    ap.add_argument('--gt-shift-y', type=float, default=0.0)
     ap.add_argument('--bt-status-topic', default='/v8/bt/status')
     ap.add_argument('--out', default='')
     args = ap.parse_args()
@@ -66,7 +71,8 @@ def main():
         st['est'][round(msg.header.stamp.to_sec(), 3)] = _pos(msg)
 
     def on_gt(msg):
-        st['gt'][round(msg.header.stamp.to_sec(), 3)] = _pos(msg)
+        x, y, z = _pos(msg)
+        st['gt'][round(msg.header.stamp.to_sec(), 3)] = (x + args.gt_shift_x, y + args.gt_shift_y, z)
 
     def on_bt(msg):
         try:
@@ -128,6 +134,7 @@ def main():
 
     result = {
         'window_s': round(wall, 2),
+        'gt_shift': {'x': args.gt_shift_x, 'y': args.gt_shift_y},
         'est_frames': len(est_keys), 'gt_frames': len(gt_keys), 'pairs': len(pairs),
         # ★频率必须用**消息戳**算，不能用墙钟★：仿真时钟远快于墙钟，
         # 拿 len/墙钟 会得出 4.4 Hz 这种假读数（实测踩到）。

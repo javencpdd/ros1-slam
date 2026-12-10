@@ -120,7 +120,8 @@ reinit_and_check_localization() {
   # ★复用共享探针★（2026-11-27 裁决）：`est_gt_ab_probe.py` 按**消息戳**配对并给中位数，
   # 原来的内联实现按数组下标对齐，两侧帧率不同就会把不同时刻的位姿相减。
   off=$(python3 "$(dirname "${BASH_SOURCE[0]}")/est_gt_ab_probe.py" \
-        --seconds 6 --out "${EV:-/tmp}/loc_offset.json" 2>/dev/null \
+        --seconds 6 --out "${EV:-/tmp}/loc_offset.json" \
+        --gt-shift-x "${PLACE_GT_SHIFT_X:-0}" --gt-shift-y "${PLACE_GT_SHIFT_Y:-0}" 2>/dev/null \
         | python3 -c 'import json,sys
 raw=sys.stdin.read().strip().split("\n")[-1]
 d=json.loads(raw)
