@@ -1,0 +1,18 @@
+diff --git a/scripts/verify/est_gt_ab_probe.py b/scripts/verify/est_gt_ab_probe.py
+index decd2d86..67ef53d7 100644
+--- a/scripts/verify/est_gt_ab_probe.py
++++ b/scripts/verify/est_gt_ab_probe.py
+@@ -56,8 +56,11 @@ def main():
+     ap.add_argument('--est-topic', default='/hdl_odom')
+     ap.add_argument('--gt-topic', default='/sim/odom_gt')
+     # 2026-12-10（T-20261210-15）：世界→map 既定映射平移（仅评估用；默认 0=旧行为不变）。
+-    # M2 仿真域标准值为 5.2/2.45（出生位姿，见 graph_3d_m2_lio_bt.yaml 注释与 docker/sim.sh）；
+-    # HDL 的 /hdl_odom 在 lite3.pcd map 系、/sim/odom_gt 在世界系，比较前须把 GT 平移进 map 系。
++    # M2 仿真域标准值为 5.2/2.45（出生位姿，见 graph_3d_m2_lio_bt.yaml 注释与 docker/sim.sh）。
++    # 2026-12-11（T-20261211-02）订正：/hdl_odom 在**当前 map_name 对应地图的 map 系**，并非固定
++    # lite3.pcd map 系；仿真 HDL 链 mode_sim_hdl.launch / m2_hdl.launch 的 map_name 默认 sim_venue，
++    # 通用 lite3_localization/hdl_localization.launch 仍默认 lite3。比较前必须确认当前链实载
++    # map_name 与 gt-shift 口径；/sim/odom_gt 在世界系。
+     ap.add_argument('--gt-shift-x', type=float, default=0.0)
+     ap.add_argument('--gt-shift-y', type=float, default=0.0)
+     ap.add_argument('--bt-status-topic', default='/v8/bt/status')

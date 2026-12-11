@@ -543,3 +543,15 @@
 | locloss（原判据） | 服务注入：`stop_delay 0.710 s`（≤1.55）、`coast 0.109 m`（≤0.93）、`after_v 0.0`；恢复 `enabled=True` 后 pose 复流（36 帧/10 s）、复动 **0.0 m**；**新任务未解锁**（BT rejected；local `E_LOCAL_POSE_STALE`）⇒ 机器判定 **FAIL**（**不再是缺 gate 的 INVALID**） |
 | 链路 | `localization_ok` 心跳在册；BT `localization gate: /v8/local/localization_ok` 与 `localization lost: mission aborted`；local `localization lost > 0.80 s: task dropped (goal cleared, stop latched)`；`/cmd_vel` 失锁窗零速（`loc_series.tsv`） |
 | 边界 | 判据/阈值/HDL 估计器未改；place 7.36–7.39 m 属地图/评测口径另案不动；rearm 未解锁（恢复后 staleness/ok 传播）另记；**R5-01 出口仍未达**（§2b.12） |
+
+## 34. 2026-12-11 T-20261211-02：全仓 PCD 资产底账与 est_gt_ab_probe 注释订正
+
+> 只读登记 **26 张 PCD**（data/maps 20、data/imports 2、navigation/vendored 3（含
+> `hdl_localization/data/map.pcd` 符号链接）、note R3-01 ramp_band 1；另注记 gitignore 生成物
+> `faster_lio/PCD/scans.pcd` 不计入），逐张 sha256/POINTS/字节/mtime/来源依据/置信度见
+> `evidence_map_inventory/01_PCD_INVENTORY.md`；**`lite3.pcd` 现值 sha `047c7257…`，来路待查
+> （不编造），与 `sim_venue.pcd`/`lite3_1007*.pcd`/`real_lite3_20261103/lite3.pcd` 的关系均未证**。
+> `est_gt_ab_probe` 注释订正为「`/hdl_odom` 在当前 `map_name` 对应地图的 map 系；`mode_sim_hdl`/
+> `m2_hdl` 默认 `sim_venue`、通用 `hdl_localization.launch` 默认 `lite3`；比较前先确认实载 map_name
+> 与 gt-shift 口径」；`--gt-shift` 默认值与探针行为未改。PCD/launch/world/map/判据/阈值零改动
+> （26/26 sha 复算同值）。**R5-01 出口仍未达。**
