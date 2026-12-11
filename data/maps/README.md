@@ -25,6 +25,7 @@
 | `registry.json` | 活 | 地图注册表，5 条目（§7）；`nav_maps.load_registry`、`fixtures/apps/*.yaml` 的 `map_registry` 指向它 |
 | `registry.template.json` | 活 | 注册表模板（同 5 条目占位），新图登记起点 |
 | `generated/` | 活描述符目录 | 见 §2 |
+| `collections/` | 采集证据区 | 一世界一目录（`<world>_<采集时相>/`：`scan.pcd`＋`manifest.json`＋`bag.pointer`＋`readings/`）；**不进 registry**，bag 外置不入 Git；见 §8 |
 | `legacy/` | 死件归档 | 见 §4 |
 | `real_lite3_20261103/` | 平台引用·原位 | 真机包，见 §5 |
 | `worlds/` | 活（Gazebo 模型） | 见 §6 |
@@ -105,3 +106,7 @@
   `data/imports/`，不复制进本目录。
 - **重新登记标准**：新图到位后须被 registry／launch／测试／工具实际消费，并在底账登记
   sha256／POINTS／字节／来源；禁止把一次性采集/运行产物直接放回本目录。
+- **采集证据区 `collections/`**（2026-12-11 起，MAP-REC-01）：按世界重采的 PCD＋manifest＋
+  bag 指针三件绑定；`manifest.json` 记世界路径/sha、采集时相、PCD sha/POINTS/字节、
+  bag 归档绝对路径/sha/字节与代际指纹；bag 放外部归档（`/home/jack/ros1-slam-archive/maps/`）
+  不入 Git；先作为证据，经主理人裁定后才登记为正式 `map_id`。

@@ -1,0 +1,25 @@
+path:        /tmp/maprec_20261211_165645/replay.bag
+version:     2.0
+duration:    46.3s
+start:       Jan 01 1970 00:00:03.14 (3.14)
+end:         Jan 01 1970 00:00:49.48 (49.48)
+size:        292.8 MB
+messages:    62854
+compression: none [308/308 chunks]
+types:       geometry_msgs/Twist              [9f195f881246fdfa2798d1d3eebca84a]
+             livox_laser_simulation/CustomMsg [e4d6829bdfe657cb6c21a746c86b21a6]
+             nav_msgs/Odometry                [cd5e73d190d741a2f92e81eda573aca7]
+             rosgraph_msgs/Clock              [a9c97c1d230cfc112e270351a944ee47]
+             sensor_msgs/Imu                  [6a62c6daae103f4ff57a132d6f95cec2]
+             sensor_msgs/PointCloud2          [1158d486dd51d683ce2f1be655c3c181]
+             tf2_msgs/TFMessage               [94810edda583a504dfda3829e70d7eec]
+topics:      /Odometry             459 msgs    : nav_msgs/Odometry               
+             /clock              46339 msgs    : rosgraph_msgs/Clock             
+             /cloud_registered     459 msgs    : sensor_msgs/PointCloud2         
+             /cmd_vel              312 msgs    : geometry_msgs/Twist             
+             /livox/imu           9267 msgs    : sensor_msgs/Imu                 
+             /livox/lidar          464 msgs    : livox_laser_simulation/CustomMsg
+             /rslidar_points       458 msgs    : sensor_msgs/PointCloud2         
+             /sim/odom_gt         2317 msgs    : nav_msgs/Odometry               
+             /tf                  2776 msgs    : tf2_msgs/TFMessage               (2 connections)
+             /tf_static              3 msgs    : tf2_msgs/TFMessage               (3 connections)
