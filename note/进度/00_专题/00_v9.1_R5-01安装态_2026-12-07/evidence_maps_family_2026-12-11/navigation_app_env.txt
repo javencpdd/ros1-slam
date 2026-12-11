@@ -5,3 +5,9 @@ $ python3 -m unittest test_navigation_app（无 ROS1_SLAM_ROOT）
   该测试在 import 阶段失败，未触及本轮变更文件。
 
 ## 带 ROS1_SLAM_ROOT 复跑
+
+## 带 ROS1_SLAM_ROOT 复跑读数（2026-12-11 补记 N4）
+$ ROS1_SLAM_ROOT=/home/jack/ysc-code/ros1-slam python3 -m verification run navigation --only navigation.app
+  => verdict PASS（suite_navigation_app_with_env.json）
+$ ROS1_SLAM_ROOT=<repo> PYTHONPATH=<suite 六路径> python3 -m unittest test_navigation_app
+  => Ran 20 tests, OK

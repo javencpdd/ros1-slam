@@ -24,7 +24,8 @@
 | `subprojects/console/console/ui/assets/data/maps.json` | 383 | 静态清单 |
 | `data/maps/README.md` | §1/§2/§7 | 根级行移入 §2、registry 对照路径 |
 
-- 迁移后引用扫描：`refs_after.txt`（新路径 9 处；旧路径仅剩作用域外 2 处，见 §5）。
+- 迁移后引用扫描：`refs_after.txt`（新路径 9 处；旧路径仅剩作用域外 tracked 3 处
+  （archive 1＋web 2）＋ignored 1 处（.ai 指引），见 §5）。
 - registry 解析校验：`registry_resolution.txt`——`registry.json` 5/5、模板 5/5
   路径在盘且 sha 与条目一致。
 
@@ -43,10 +44,14 @@
 
 - `dev.py docs --check`：rc=9，`04 段数 548 ≠ 期望 537`——**既有基线**（既往卡同读数）。
 - `dev.py lint`：rc=5，断链 40／孤儿 495／戳失真等为提示项，与上轮同量级（`lint.txt`）。
+  L1 复跑为 648 份 md／孤儿 496（+1 md/+1 孤儿＝本文件自身），属提交时点口径差。
 
 ## 5. 旧路径残余（作用域外，已知）
 
 - `archive/architecture/evidence.md:23`：历史快照（2026-11-13 期），不改。
+- `web/index.html:1165,1322`：tracked 静态演示页旧路径（inflate 命令与 a5 运行 `--map`）；
+  非运行时/测试消费者，且该页自 2026-12-07 起整体陈旧（含 12 处 `ws/src/90_platform` 退役路径），
+  `web/` 不在本卡作用域，登记为已知残余，留待 Web/文档卡统一刷新（L1 N1）。
 - `.ai/REAL_BAG_RECORD_GUIDE_2026-12-08.md:36`：ignored 操作指引（真机 bag 基线 sha 命令），
   不在本卡作用域，登记为已知残余；再跑真机基线时按新路径用。
 - `data/maps/real_lite3_20261103/nist_stairs_120_s020x170_support.json`：real 包内同名副本，
@@ -71,4 +76,5 @@ suite_navigation_app.json     默认环境 FAIL（既有环境要求）
 suite_navigation_app_with_env.json  带 ROS1_SLAM_ROOT PASS
 suite_global_far.json / suite_local_native.json  PASS
 docs_check.txt / lint.txt     文档门读数
+L1_独立复核报告.md             独立 L1 PASS（23252770；N1–N4 已勘误）
 ```

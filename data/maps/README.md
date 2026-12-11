@@ -62,7 +62,7 @@
 | `mapped_m1.json` | 旧 M1 地图残留，零引用 |
 | `legacy_deleted_manifest.csv` | 台账：2026-12-11 首轮删 5 张旧仿真运行图 |
 | `legacy_deleted_manifest2.csv` | 台账：第二轮 PCD 面清空 21 项 |
-| `nist_stairs_120_support.json`、`nist_stairs_120_s020_support.json`、`nist_stairs_120_s020x165_support.json` | 旧 NIST 支撑变体；现役为根级 `…_s020x170_support.json` |
+| `nist_stairs_120_support.json`、`nist_stairs_120_s020_support.json`、`nist_stairs_120_s020x165_support.json` | 旧 NIST 支撑变体；现役为 `generated/…_s020x170_support.json` |
 
 ## 5. `real_lite3_20261103/`（平台引用真机包，原位零改动）
 

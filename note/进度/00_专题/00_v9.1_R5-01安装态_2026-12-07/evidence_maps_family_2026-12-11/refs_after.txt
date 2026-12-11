@@ -15,3 +15,10 @@
 ./navigation/platform/nav_platform/regression/gazebo3d_mapping.py:693:    parser.add_argument('--truth', default='data/maps/generated/nist_stairs_120_s020x170_support.json')
 ./subprojects/console/console/ops/build_maps_index.py:328:        (REPO / 'data/maps/generated/nist_stairs_120_s020x170_support.json',
 ./subprojects/console/console/ui/assets/data/maps.json:383:    "data/maps/generated/nist_stairs_120_s020x170_support.json"
+
+## 补充扫描（含 .html，2026-12-11 勘误 N1）
+1165:  --map data/maps/nist_stairs_120_s020x170_support.json \
+1322:    --map   /opt/ros1-slam/data/maps/nist_stairs_120_s020x170_support.json \
+  - web/index.html 为 tracked 静态演示页：1165 行为 inflate 命令 --map、1322 行为 a5 运行 --map；
+    非运行时/测试消费者，且该页自 2026-12-07 起整体陈旧（含 12 处 ws/src/90_platform 退役路径），
+    web/ 不在本卡作用域 → 登记为已知残余，留待 Web/文档卡统一刷新。
