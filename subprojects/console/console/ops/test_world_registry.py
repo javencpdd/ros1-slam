@@ -61,10 +61,13 @@ class WorldRegistryTest(unittest.TestCase):
             self.assertIn(map_id, self.maps)
             self.assertEqual(self.maps[map_id]['world_id'], binding['world_id'])
         self.assertEqual(self.maps['two_floor_nav']['world_id'], 'open')
-        self.assertEqual(self.maps['mapped_m1']['world_id'], 'm1_world')
-        self.assertEqual(self.maps['mapped_nist']['world_id'], 'nist_stairs_120')
         self.assertEqual(self.maps['nist_stairs']['world_id'], 'nist_stairs_120_s020x170')
         self.assertNotEqual(self.maps['two_floor_nav']['world_id'], 'demo_two_floor')
+        # 2026-12-11（T-20261211-15）：PCD 面已清空（T-20261211-05），PCD 派生绑定随之下线；
+        # 注册表与派生 maps.json 均不得再出现这些死 id。
+        for dead in ('mapped_m1', 'm1_world_synth_v1', 'mapped_nist'):
+            self.assertNotIn(dead, bindings)
+            self.assertNotIn(dead, self.maps)
 
     def test_stack_world_bindings(self):
         bindings = REG.stack_bindings(self.registry)

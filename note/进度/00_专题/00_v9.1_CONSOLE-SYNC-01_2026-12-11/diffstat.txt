@@ -1,0 +1,27 @@
+ ...给qoder_世界注册表sha纠偏_2026-12-11.md |   5 +-
+ .../console/console/ops/test_world_registry.py     |   7 +-
+ .../console/console/ui/assets/data/maps.json       | 142 +--------------------
+ .../console/ui/assets/data/worlds/blocked.json     |   2 +-
+ .../ui/assets/data/worlds/demo_two_floor.json      |   2 +-
+ .../console/ui/assets/data/worlds/m1_world.json    |   2 +-
+ .../console/ui/assets/data/worlds/m1_world_v2.json |   2 +-
+ .../ui/assets/data/worlds/nist_stairs_120.json     |   2 +-
+ .../data/worlds/nist_stairs_120_s020x170.json      |   2 +-
+ .../console/ui/assets/data/worlds/open.json        |   2 +-
+ .../console/ui/assets/data/worlds/ramp_scan10.json |   2 +-
+ .../ui/assets/data/worlds/stair_lab_blank.json     |   2 +-
+ .../data/worlds/stair_lab_ramp_envelope.json       |   2 +-
+ .../data/worlds/stair_lab_sidewall_envelope.json   |   2 +-
+ .../data/worlds/stair_lab_stairs_blocked_mid.json  |   2 +-
+ .../assets/data/worlds/stair_lab_stairs_easy.json  |   2 +-
+ .../assets/data/worlds/stair_lab_stairs_mid.json   |   2 +-
+ .../assets/data/worlds/stair_lab_stairs_steep.json |   2 +-
+ .../ui/assets/data/worlds/stair_lab_wall_h045.json |   2 +-
+ .../ui/assets/data/worlds/stair_lab_wall_h080.json |   2 +-
+ .../console/ui/assets/data/worlds/worlds.json      |   2 +-
+ subprojects/console/console/world_registry.json    |  22 +---
+ 22 files changed, 34 insertions(+), 178 deletions(-)
+9f41b9c9 docs(handoff): 世界注册表 m1_world sha 纠偏指令
+31305a83 docs(T-20261211-13): 归档 L1 二轮 PASS（审 4a9c789b/0548ed45/baeb0110）
+baeb0110 fix(T-20261211-13): manifest 对齐基准 schema＋wall_time 校正＋首轮 L1 FAIL 归档
+9f41b9c9
