@@ -1,0 +1,14 @@
+T-20261210-16 代码/配置绑定（2026-12-11）
+
+绑定提交：be743652cfcb3018b3d4f48179303c634faa2c84
+
+navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch
+  pre : blob 909bd95263c88b96d435f936f2b15241b8ee5c0f（at 669f238b）
+  post: blob 975ff9eb4e5ce18d818a1bec71626e0bfa49b564（at be743652）
+scripts/verify/p4_regression.sh
+  pre : blob cdbf2f878c8589c4cd7c28dfb90e5104cb3b8a54（at 669f238b）
+  post: blob c9e4e00d9ecc631e79cea9fa175a2a10da7edb10（at be743652）
+scripts/verify/hdl_gate_set.sh（新增）：blob 9b1cd270c3d7925420121d2ad8a2b9e2e304dde9
+
+代际：build_key 00c10355…、identity cd09eabb…、launch 源/安装一致 d2abfd50…、libhdl ce5aabf9…
+locloss（服务路径）：stop 0.710 s/coast 0.109 m/after 0；恢复复流 36 帧、零复动；新任务未解锁 ⇒ FAIL（可判定）。
