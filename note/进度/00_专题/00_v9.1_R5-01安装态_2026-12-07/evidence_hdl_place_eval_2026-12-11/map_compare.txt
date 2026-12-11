@@ -1,0 +1,6 @@
+== map asset comparison (lite3.pcd vs sim_venue.pcd) ==
+
+lite3: n=5543 bbox=[-40.53 -20.57 -11.23]..[33.36 38.26  8.4 ] centroid=[-3.91  2.11 -1.37] median=[-2.9   1.09 -1.23]
+sim_venue: n=126752 bbox=[-37.98 -35.73 -10.66]..[43.2  34.57 11.11] centroid=[2.07 0.36 0.29] median=[1.94 0.44 0.44]
+xy span lite3 [73.89 58.83] simvenue [81.18 70.3 ]
+occupancy 0.5m corr: zero-shift 1089, best-free 1135 @(-2.0,-3.5), best-with-15deg-rot 1223 @(1.0,-2.5) -> weak rigid alignment (not decisive)
