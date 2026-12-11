@@ -6,6 +6,11 @@
 > navigation/vendored 3（含 1 符号链接）+ note/R3-01 ramp_band 1**，逐张登记如下。
 > 分类不以文件名猜：依据列给出 note/、registry、README、提交或同字节交叉证据；追不到的写「来源待查」。
 
+> **2026-12-11 清理（T-20261211-04）注记**：本表为**删除前快照**；其中 5 张仿真运行图已按
+> `evidence_map_cleanup_2026-12-11/legacy_deleted_manifest.csv` 删除（`mapped_nist_gt1`、
+> `ramp_multi_x10/x40/x50`、`sim_accumulated`）；其余 21 张删除前后 sha 全同（`kept_sha_check.log`）。
+> 底账数据不回改。
+
 ## 1. 26 行清单
 
 | 绝对路径 | 分类 | sha256 | POINTS | 字节 | mtime (UTC) | 来源日期/证据出处 | 依据/置信度 |

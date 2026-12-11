@@ -1,0 +1,20 @@
+# 删除候选消费引用扫描（2026-12-11，T-20261211-04）
+# 规则：命中 registry/launch/combos/工具/生成 json 的 pcd:// 视为消费者→保留；仅被 note 证据/记忆引用或零命中→可清理
+
+===== mapped_nist_gt1
+./docker/README.md:297:采集同§4.7；输出名要贯穿采集/转换，不能直接引用未生成的 `mapped_nist_gt1.pcd`。
+./note/进度/00_专题/00_v9.1_R0-02_证据_2026-11-30/data_maps.sha256:36:8537cd2f6a03e0a0f6096239b8db9f9d7a04d61b5e70a26c30cfb4017aaef82f  data/maps/mapped_nist_gt1.pcd
+
+===== ramp_multi_x10
+./note/进度/00_专题/00_v9.1_R3-01_证据_2026-12-02/NOTES.md:47:| (-1.0,0,1.0) | t=(-1.102,0,1.093), rpy=(0,5.01,0) | `ramp_multi_x10.pcd` |
+
+===== ramp_multi_x40
+./note/进度/00_专题/00_v9.1_R3-01_证据_2026-12-02/NOTES.md:45:| (-4.0,0,0.7) | t=(-4.099,0,0.564), rpy=(0,4.99,0) | `ramp_multi_x40.pcd` |
+
+===== ramp_multi_x50
+./note/进度/00_专题/00_v9.1_R3-01_证据_2026-12-02/NOTES.md:44:| (-5.0,0,0.6) | t=(-5.000,0,0.450), rpy=(0,15.00,0) | `ramp_multi_x50.pcd` |
+
+===== sim_accumulated
+./scripts/sim/cloud_accumulator.py:17:OUT = os.environ.get('ACC_OUT', '/opt/ros1-slam/data/maps/sim_accumulated.pcd')
+./.workbuddy/memory/2026-11-20.md:174:对比：`data/maps/sim_accumulated.pcd`（我建的）确实是产物，随便改 ✓
+./note/进度/00_专题/00_v9.1_R0-02_证据_2026-11-30/data_maps.sha256:60:50fbb0b68022ecad241f659ceca11e73b229320b6bd303b40f1cde5b0c613b78  data/maps/sim_accumulated.pcd
