@@ -75,44 +75,51 @@
     "duration": "46.3s",
     "messages": "62854",
     "topics": {
+      "/Odometry": {
+        "messages": 459,
+        "type": "nav_msgs/Odometry"
+      },
       "/clock": {
         "messages": 46339,
-        "type": ":"
+        "type": "rosgraph_msgs/Clock"
       },
       "/cloud_registered": {
         "messages": 459,
-        "type": ":"
+        "type": "sensor_msgs/PointCloud2"
       },
       "/cmd_vel": {
         "messages": 312,
-        "type": ":"
+        "type": "geometry_msgs/Twist"
       },
       "/livox/imu": {
         "messages": 9267,
-        "type": ":"
+        "type": "sensor_msgs/Imu"
       },
       "/livox/lidar": {
         "messages": 464,
-        "type": ":"
+        "type": "livox_laser_simulation/CustomMsg"
       },
       "/rslidar_points": {
         "messages": 458,
-        "type": ":"
+        "type": "sensor_msgs/PointCloud2"
       },
       "/sim/odom_gt": {
         "messages": 2317,
-        "type": ":"
+        "type": "nav_msgs/Odometry"
       },
       "/tf": {
         "messages": 2776,
-        "type": ":"
+        "type": "tf2_msgs/TFMessage"
       },
       "/tf_static": {
         "messages": 3,
-        "type": ":"
+        "type": "tf2_msgs/TFMessage"
       }
     },
-    "in_git": false
+    "in_git": false,
+    "topics_count": 10,
+    "messages_sum": 62854,
+    "messages_match": true
   },
   "generation": {
     "build_key": "00c103552cb8e10efe65a155482a4fff926892ef26ab92488167c34870e613e6",
