@@ -106,7 +106,10 @@
   `data/imports/`，不复制进本目录。
 - **重新登记标准**：新图到位后须被 registry／launch／测试／工具实际消费，并在底账登记
   sha256／POINTS／字节／来源；禁止把一次性采集/运行产物直接放回本目录。
-- **采集证据区 `collections/`**（2026-12-11 起，MAP-REC-01）：按世界重采的 PCD＋manifest＋
+- **采集证据区 `collections/`**（2026-12-11 起，MAP-REC-01/02）：按世界重采的 PCD＋manifest＋
   bag 指针三件绑定；`manifest.json` 记世界路径/sha、采集时相、PCD sha/POINTS/字节、
   bag 归档绝对路径/sha/字节与代际指纹；bag 放外部归档（`/home/jack/ros1-slam-archive/maps/`）
   不入 Git；先作为证据，经主理人裁定后才登记为正式 `map_id`。
+  现有：`m1_world_v2_20261211_165645`、`m1_world_20261211_175756`、
+  `nist_stairs_120_20261211_180200`、`nist_stairs_120_s020x170_20261211_180449`；
+  失败轮 `m1_world_v2_20261211_165207_failed_motion`（原件保留）。
