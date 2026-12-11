@@ -1,0 +1,9 @@
+[far-env] WARN: libhdl_localization_nodelet.so dlopen 失败（HDL 会起不来，见 04 记录）
+[far-env] ok: nav_platform / far_planner / livox_laser_simulation / HDL nodelet 库均可解析
+[env] far_planner pkg=/opt/ros1-slam/tooling/far_overlay/src/far_planner
+[env] far_planner bin=/opt/ros1-slam/tooling/far_overlay/devel/lib/far_planner/far_planner sha256=ef7b947fb51b9229
+===== P4 EV=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_hdl_gate_locloss/run1/ev/loc_graph =====
+graph=/tmp/graph_3d_m1_hdl_bt_gated.yaml
+--- [1] 渲染 launch（每次重渲，避免跑到旧组件）---
+{"ok": false, "reason": "E_CFG_MISSING", "detail": "/tmp/../configs/local_native_app_mapped.yaml"}
+GATE_FAIL: 渲染失败

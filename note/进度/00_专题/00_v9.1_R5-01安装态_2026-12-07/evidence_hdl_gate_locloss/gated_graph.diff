@@ -1,0 +1,11 @@
+--- /tmp/p4graph/graphs/graph_3d_m1_hdl_bt.yaml	2026-12-11 04:42:46.203259551 +0000
++++ /tmp/p4graph/graphs/graph_3d_m1_hdl_bt_gated.yaml	2026-12-11 04:42:46.212259530 +0000
+@@ -135,7 +135,7 @@
+     namespace: /v8/3d/loc
+     params:
+       source: faster_lio
+-      lio_topic: /hdl_odom
++      lio_topic: /hdl_odom_gated
+       # HDL 的 odom_child_frame_id=base_link ⇒ /hdl_odom 已是 base 位姿，
+       # 原生坐标系差异在这里显式声明，不再默认套 T2（R2-03 第 3 条）。
+       t2_source: identity_base

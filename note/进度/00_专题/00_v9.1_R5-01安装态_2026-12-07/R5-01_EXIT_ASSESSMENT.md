@@ -135,7 +135,7 @@
 | --- | --- |
 | LIO / Stage A | 外参根因已修复；干净代际 3+3 与最终代际 3/3 结构稳定；under 不再作机制判据（§26）。该阻塞项的退出条件（A④<1% 且轨迹与 GT 一致可重复）在外参修复后的跑次上成立；**整体出口仍「未达」**（其余项与出口口径另计） |
 | SCAN 正常 | **最终干净代际 PASS**（`8139fc47…`/identity `39cb9f21…`、提交 `c52b5ca0`：`verdict=PASS`、`dist_end_m=0.072`、`arrived=true`、`reached_s=31.29`，矩阵 §29、`evidence_scan/normal_clean_2026-12-10/`）；旧 FAIL（`10644a56…`、`dist_end_m=3872.659`）作历史限定保留，原件不改；**单项 PASS 不构成整体出口** |
-| P4 HDL 四工况 | 仿真 IMU 预测路径已固化 `use_imu=false` 且指数发散消除（§2b.11）；P4 HDL 仍受地图/评测口径与 `hdl_gate`/locloss 缺口限制，出口未达，见 §2b.11。 |
+| P4 HDL 四工况 | 仿真 IMU 预测路径已固化 `use_imu=false` 且指数发散消除（§2b.11）；安装态 `hdl_gate`/locloss 链已补齐、locloss 可判定=FAIL（rearm 未解锁，§2b.12）；P4 HDL 仍受地图/评测口径限制，出口未达。 |
 | SCAN 障碍 | **原判据 PASS**（raw=50、occ=134、避让/breach/到达/还原均满足）；`cloud_pts_near=0` 为分层诊断限定（camera_init 系降采样云 + SEE_RADIUS=0.55，非第三层硬门，不得洗成 >0）；**口径已裁定**（2026-12-10） |
 | 独立多层（two_floor） | 离线面已收口（五例 rc0、test_scene 15/15，矩阵 §31）；运行级仍 NOT_RUN，规划待裁；出口判定不变 |
 | 其余行（SCAN 取消/FAR/Safety/OPN-03） | 未变 |
@@ -184,6 +184,17 @@
   obstacle FAIL/PASS/FAIL、cancel PASS/INVALID（行为前置）/PASS）。
 - place 7.36–19.23 m 全 >0.15 ⇒ **仿真地图/评测口径问题，已另案**；不宣称 HDL 全修好。
 - 口径：IMU 发散已消除；地图/评测口径与 `hdl_gate`/locloss 缺口仍限制 P4 HDL；**出口仍「未达」**。
+
+### 2b.12 安装态 hdl_gate 与 locloss 链补齐同步（T-20261210-16）
+
+- 提交：施工见本次提交（T-20261210-16）；证据 `evidence_hdl_gate_locloss/`。
+- 接线：attach 口径 `/hdl_odom → /hdl_odom_gated`（节点 `hdl_gate`，nav_platform 组件）；正式注入面 =
+  服务 `/hdl_gate/set_enabled`；`rosnode kill /hdl_gate` 仅旧记录/反控（反控实测 9.993 Hz → 0 帧 →
+  10.000 Hz 恢复）。
+- locloss（原判据）：服务注入 `stop_delay 0.710 s`、`coast 0.109 m`、`after_v 0`；恢复后 pose 复流且
+  零复动；**新任务未解锁**（BT rejected；local `E_LOCAL_POSE_STALE`）⇒ 机器判定 **FAIL**——
+  **不再是「缺 gate 的 INVALID」**。
+- 口径：判据/阈值/HDL 估计器未改；地图/评测口径另案不动；**R5-01 出口仍未达**。
 
 ## 附：独立 L1 复核记录（qoder-L1 独立子会话）
 

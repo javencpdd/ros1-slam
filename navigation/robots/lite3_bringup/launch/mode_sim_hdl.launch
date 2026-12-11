@@ -43,4 +43,16 @@
     <arg name="manager_required" value="true"/>
     <arg name="clock_gate_cmd" value="$(find lite3_gazebo_sim)/scripts/wait_sim_clock.sh"/>
   </include>
+
+  <!-- hdl_gate（T-20261210-16，T-44 已验证的 attach 口径）：本 launch 的 HDL 输出直接是
+       /hdl_odom（无 /hdl_odom_raw），故闸门附着为 /hdl_odom → /hdl_odom_gated，节点名 hdl_gate；
+       正式注入面 = 服务 /hdl_gate/set_enabled (std_srvs/SetBool)，rosnode kill 仅作旧记录/反控。
+       默认 enabled=true（纯转发），不改变现行 /hdl_odom 消费者。locloss 用例用 /tmp 图副本
+       把 loc 的 lio_topic 指向 /hdl_odom_gated（见 evidence_hdl_gate_locloss/）。 -->
+  <node pkg="nav_platform" type="run_gate_relay.py" name="hdl_gate" output="screen">
+    <param name="in_topic" value="/hdl_odom"/>
+    <param name="out_topic" value="/hdl_odom_gated"/>
+    <param name="enabled" value="true"/>
+  </node>
+
 </launch>

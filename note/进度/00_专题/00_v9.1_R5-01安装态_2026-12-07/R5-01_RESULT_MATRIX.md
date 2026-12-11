@@ -528,3 +528,18 @@
 | place | 实读 7.36–7.37 m（run1/run2 各 3 例）、run3 obstacle 19.232 m；全 >0.15 ⇒ **仿真地图/评测口径问题，已另案**，不宣称 HDL 全修好 |
 | 行为面 | nav FAIL ×3；obstacle FAIL/PASS/FAIL（离线 A/A2/B/C/D 5/5 PASS 恒成立，在线随运动可用性变）；cancel PASS/INVALID（行为前置）/PASS |
 | 口径 | 指数发散消除与定位前置解锁成立；地图/评测口径与 `hdl_gate`/locloss 缺口仍在 ⇒ **R5-01 出口仍未达**（§2b.11） |
+
+## 33. 2026-12-11 T-20261210-16：安装态 hdl_gate 与 locloss 链补齐（locloss 可判定=FAIL；出口未达）
+
+> 闸门按 T-44 已验证的 attach 口径接入安装态：`/hdl_odom → /hdl_odom_gated`，节点 `hdl_gate`
+> （nav_platform 组件 `run_gate_relay.py`）；**正式注入面 = 服务 `/hdl_gate/set_enabled`**（std_srvs/SetBool）；
+> `rosnode kill /hdl_gate` 仅旧记录/反控。locloss 用例用 /tmp 图副本把 loc 的 `lio_topic` 指向 gated
+> （生产 fixture 未改）；判据/阈值未改，HDL 估计器未改。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 接线 | `mode_sim_hdl.launch` 增 `hdl_gate`（in=`/hdl_odom`、out=`/hdl_odom_gated`、`enabled=true` 纯转发）；服务 `/hdl_gate/set_enabled` 实读；kill 反控：pre 9.993 Hz → 节点消失、5 s 0 帧 → `rosrun` 恢复 10.000 Hz |
+| 代际 | build_key `00c10355…`、identity `cd09eabb…`、launch 源/安装一致 `d2abfd50…`、`libhdl_localization_nodelet.so` `ce5aabf9…` |
+| locloss（原判据） | 服务注入：`stop_delay 0.710 s`（≤1.55）、`coast 0.109 m`（≤0.93）、`after_v 0.0`；恢复 `enabled=True` 后 pose 复流（36 帧/10 s）、复动 **0.0 m**；**新任务未解锁**（BT rejected；local `E_LOCAL_POSE_STALE`）⇒ 机器判定 **FAIL**（**不再是缺 gate 的 INVALID**） |
+| 链路 | `localization_ok` 心跳在册；BT `localization gate: /v8/local/localization_ok` 与 `localization lost: mission aborted`；local `localization lost > 0.80 s: task dropped (goal cleared, stop latched)`；`/cmd_vel` 失锁窗零速（`loc_series.tsv`） |
+| 边界 | 判据/阈值/HDL 估计器未改；place 7.36–7.39 m 属地图/评测口径另案不动；rearm 未解锁（恢复后 staleness/ok 传播）另记；**R5-01 出口仍未达**（§2b.12） |

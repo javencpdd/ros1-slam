@@ -47,8 +47,13 @@ export POSE_TOPIC
 ANCHOR_TOPIC=${ANCHOR_TOPIC:-$([ "$M2" = "1" ] && echo "$GATE_OUT" || echo /hdl_odom)}
 export ANCHOR_TOPIC
 # 断流注入：HDL 组合杀 asan 的 relay；M2 组合调图内闸门服务（两种机制不混用）
+# 2026-12-11（T-20261210-16）：HDL 安装态闸门走组件服务（正式注入面）；旧 rosnode kill 仅作
+# 旧记录/反控（未设 HDL_GATE_SERVICE 时保留原行为）。
+HLD_GATE_SERVICE=${HDL_GATE_SERVICE:-}
 if [ "$M2" = "1" ]; then
   INJECT_ACTION="rosservice call /v8/3d/lio_gate/lio_gate/set_enabled '{data: false}'"
+elif [ -n "$HLD_GATE_SERVICE" ]; then
+  INJECT_ACTION="bash $REPO/scripts/verify/hdl_gate_set.sh $HLD_GATE_SERVICE false"
 else
   INJECT_ACTION="rosnode kill /hdl_gate"
 fi
@@ -325,6 +330,9 @@ case_loc() {
   # 无条件调 M2 的服务在 Support 下必然失败）
   if [ "$M2" = "1" ]; then
     rosservice call /v8/3d/lio_gate/lio_gate/set_enabled '{data: true}' \
+      > "$EV_ROOT/loc_recovery_gate.log" 2>&1
+  elif [ -n "$HLD_GATE_SERVICE" ]; then
+    bash "$REPO/scripts/verify/hdl_gate_set.sh" "$HLD_GATE_SERVICE" true \
       > "$EV_ROOT/loc_recovery_gate.log" 2>&1
   else
     rosrun topic_tools relay /hdl_odom_raw /hdl_odom __name:=hdl_gate \
