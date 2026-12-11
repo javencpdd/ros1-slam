@@ -6,6 +6,10 @@
 
 ## 1. 最终布局（摘要，全文见 `final_tree.txt`）
 
+> README 补记：用户 2026-12-11 指出「README 未承担目录文件索引」；`data/maps/README.md` 已由
+> 轮次日志式改写为索引式（§0 现状与铁律、§1–§6 逐目录逐文件状态/消费者、§7 registry 对照、
+> §8 登记与证据指针），历史读数只留指针。本卡工作件 `b324b5a6` 后的索引改写见随附提交。
+
 ```
 data/maps/
 ├── README.md  .gitkeep  registry.json  registry.template.json
