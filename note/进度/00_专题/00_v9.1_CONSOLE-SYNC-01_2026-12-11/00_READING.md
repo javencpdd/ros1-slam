@@ -50,3 +50,13 @@ diffstat.txt          改动面与 HEAD
 ```
 
 独立 L1：`note/进度/00_专题/00_v9.1_CONSOLE-SYNC-01_2026-12-11/L1_独立复核报告.md`。
+## 6. 复核记录与口径注记（2026-12-11）
+
+- 独立 L1：**PASS**（审 70455340；N 项非阻断：diffstat 记的是改动前 HEAD 9f41b9c9、
+  `build_maps_index.py` 仍残留 3 条死 PCD 规则、服务级 console 展示未跑、lint 旧「36」口径）。
+- 观察：复核期间 workbuddy 在旧交接件《世界注册表sha纠偏》上留下**未提交**作废批注，指向
+  《世界注册表全量纠偏》（截至收口该文件尚未落盘），称注册表 17 条 path 前缀
+  `ws/src/` 需改 `subprojects/simulation/ws/src/`、且磁盘部分世界未登记。本卡按用户
+  「同步现状」选择执行（sha/死绑定/派生资产），不处理 path 口径与未登记世界——
+  该两项留给后续全量纠偏卡；workbuddy 未提交批注未纳入本卡提交。
+- diffstat.txt 中 HEAD 行记录的是生成时的父提交（9f41b9c9）；本卡提交为 70455340。
