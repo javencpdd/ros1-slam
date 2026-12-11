@@ -27,7 +27,7 @@
       "end": 65.61,
       "source": "bag_info"
     },
-    "wall_time": "2026-12-11 18:06:28–2026-12-11 18:08:17 CST（容器 UTC 见 readings 文件 mtime）",
+    "wall_time": "2026-12-11 18:04:49–18:06:28 CST（容器 UTC 见 readings 文件 mtime；采集窗=TS→capture.log 落盘）",
     "pipeline": "m2_gazebo(world:=nist_stairs_120_s020x170) + m2_mapping(pcd_save:=true, /pcd_save/path=scan_fasterlio.pcd) + rosbag record + motion(profile=back1)",
     "rosbag": "Noetic rosbag record（bag v2.0）"
   },
@@ -65,24 +65,7 @@
     "source": "cloud_accumulator（/cloud_registered, voxel 0.05 m）",
     "sha256": "0ada7cbf1f7d3030bbce8f9c921ba8ee80d892169fb822fd014c3db7cdcb2dae",
     "points": 173912,
-    "bytes": 2087118,
-    "fields": [
-      "x",
-      "y",
-      "z"
-    ],
-    "bbox_from_points": {
-      "min": [
-        -37.68,
-        -40.42,
-        -11.27
-      ],
-      "max": [
-        40.63,
-        40.71,
-        10.43
-      ]
-    }
+    "bytes": 2087118
   },
   "bag": {
     "pointer": "bag.pointer",
