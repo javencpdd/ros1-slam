@@ -325,7 +325,7 @@ def maps():
         (SIM / 'ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json',
          'two_floor_nav', 'two_floor_nav 支撑图（3D）',
          '声明几何支撑图（open.world；不是 demo_two_floor）；3D 全链目标/起点可选用'),
-        (REPO / 'data/maps/nist_stairs_120_s020x170_support.json',
+        (REPO / 'data/maps/generated/nist_stairs_120_s020x170_support.json',
          'nist_stairs', 'NIST 楼梯支撑图（3D）',
          'NIST 楼梯支撑图；只读预览'),
     ]

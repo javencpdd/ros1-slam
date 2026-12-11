@@ -1,0 +1,22 @@
+## 迁移前引用面（阳性对照，2026-12-11）
+./.ai/REAL_BAG_PRECHECK_2026-12-08.md:27:| 5 | `data/maps/` 三件套 `lite3.{pcd,pgm,yaml}` | **不存在**（`SOME_MISSING`）；现存的是 `registry.json`(map_registry/v1，6 条 JSON 支撑图) + `generated/` + `nist_stairs_120_s020x170_support.json` + `DELETED_20261104_manifest.txt` + `README.local.md` | ⚠️ 第 6 项口径已变：备份基线**不是**旧三件套，是 registry + 支撑图 JSON |
+./.ai/REAL_BAG_RECORD_GUIDE_2026-12-08.md:36:cd /home/ros1-slam && sha256sum data/maps/registry.json data/maps/generated/*.json data/maps/nist_stairs_120_s020x170_support.json > /home/ysc/bag_baseline_20261208.sha256
+./.ai/state.json:16886:        "活件保留原位且零改动：nist_sensor_v1/v2、nist_stairs_120_nav_v1(+app/task)、nist_stairs_120_s020x170_support.json（registry/回归脚本引用）、registry*.json、worlds/、.gitkeep；real_lite3_20261103/ 原位不动（平台 configs/lite3/*.app.yaml 引用其 registry/task）",
+./.ai/state.json:16902:        "活件保留原位且零改动：nist_sensor_v1/v2、nist_stairs_120_nav_v1(+app/task)、nist_stairs_120_s020x170_support.json（registry/回归脚本引用）、registry*.json、worlds/、.gitkeep；real_lite3_20261103/ 原位不动（平台 configs/lite3/*.app.yaml 引用其 registry/task）",
+./.ai/state.json:16949:      "goal": "把 data/maps/nist_stairs_120_s020x170_support.json 移入 data/maps/generated/，同步 registry×2、4 个回归脚本默认、console 2 处与 README 索引；零行为/判据改动",
+./.ai/tasks/T-20261211-06.md:41:- [ ] 活件保留原位且零改动：nist_sensor_v1/v2、nist_stairs_120_nav_v1(+app/task)、nist_stairs_120_s020x170_support.json（registry/回归脚本引用）、registry*.json、worlds/、.gitkeep；real_lite3_20261103/ 原位不动（平台 configs/lite3/*.app.yaml 引用其 registry/task）
+./.ai/tasks/T-20261211-07.md:26:把 data/maps/nist_stairs_120_s020x170_support.json 移入 data/maps/generated/，同步 registry×2、4 个回归脚本默认、console 2 处与 README 索引；零行为/判据改动
+./archive/architecture/evidence.md:23:| supmap | 支撑图 JSON（离线） | current/data | high | `data/maps/nist_stairs_120_s020x170_support.json`；`R944` |
+./data/maps/README.md:27:| `nist_stairs_120_s020x170_support.json` | 活 | NIST 楼梯 3D 支撑图（现役）；registry `nist_stairs_120`；`regression/gazebo3d_mapping.py:693` 默认 truth；console 索引 `maps.json:383` |
+./data/maps/README.md:71:  `nist_stairs_120_s020x170_support.json`（支撑图副本）。
+./data/maps/README.md:91:| `nist_stairs_120` | 1 | `data/maps/nist_stairs_120_s020x170_support.json` |
+./data/maps/registry.json:25:      "path": "data/maps/nist_stairs_120_s020x170_support.json",
+./data/maps/registry.json:47:      "label": "inflated 0.20 m from nist_stairs_120_s020x170_support.json"
+./data/maps/registry.template.json:25:      "path": "data/maps/nist_stairs_120_s020x170_support.json",
+./data/maps/registry.template.json:47:      "label": "inflated 0.20 m from nist_stairs_120_s020x170_support.json"
+./navigation/platform/nav_platform/regression/a1_3d_combo_matrix.py:20:NIST = '/opt/ros1-slam/data/maps/nist_stairs_120_s020x170_support.json'
+./navigation/platform/nav_platform/regression/a3d_algorithm_matrix.py:34:NIST = '/opt/ros1-slam/data/maps/nist_stairs_120_s020x170_support.json'
+./navigation/platform/nav_platform/regression/a5_v8x1_replay.py:109:    parser.add_argument('--map', default='/repo/data/maps/nist_stairs_120_s020x170_support.json')
+./navigation/platform/nav_platform/regression/gazebo3d_mapping.py:693:    parser.add_argument('--truth', default='data/maps/nist_stairs_120_s020x170_support.json')
+./subprojects/console/console/ops/build_maps_index.py:328:        (REPO / 'data/maps/nist_stairs_120_s020x170_support.json',
+./subprojects/console/console/ui/assets/data/maps.json:383:    "data/maps/nist_stairs_120_s020x170_support.json"

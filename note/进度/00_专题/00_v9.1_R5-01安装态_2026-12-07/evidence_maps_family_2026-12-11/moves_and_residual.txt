@@ -1,0 +1,14 @@
+## 迁移日志
+sha 前: bd0cc6c4177aa7dc3b9cc12aee5f19fa4f40ed944e9979c6021ba6b194e1e366  data/maps/nist_stairs_120_s020x170_support.json
+sha 后: bd0cc6c4177aa7dc3b9cc12aee5f19fa4f40ed944e9979c6021ba6b194e1e366  data/maps/generated/nist_stairs_120_s020x170_support.json
+git mv data/maps/nist_stairs_120_s020x170_support.json data/maps/generated/nist_stairs_120_s020x170_support.json
+
+## 旧路径残余（作用域外，历史/操作面）
+archive/architecture/evidence.md:23:| supmap | 支撑图 JSON（离线） | current/data | high | `data/maps/nist_stairs_120_s020x170_support.json`；`R944` |
+.ai/REAL_BAG_RECORD_GUIDE_2026-12-08.md:36:cd /home/ros1-slam && sha256sum data/maps/registry.json data/maps/generated/*.json data/maps/nist_stairs_120_s020x170_support.json > /home/ysc/bag_baseline_20261208.sha256
+  - archive/architecture/evidence.md：历史快照（2026-11-13 期），不改；
+  - .ai/REAL_BAG_RECORD_GUIDE_2026-12-08.md：ignored 操作指引（真机 bag 基线 sha 命令），不在本卡作用域，登记为已知残余。
+
+## real 包内同名副本未动（不同文件）
+bd0cc6c4177aa7dc3b9cc12aee5f19fa4f40ed944e9979c6021ba6b194e1e366  data/maps/real_lite3_20261103/nist_stairs_120_s020x170_support.json
+real 包窗口后 mtime 命中: 0

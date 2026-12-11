@@ -1,0 +1,17 @@
+## 迁移后引用面（旧路径，排除 note 历史与 real 包内同名副本）
+./archive/architecture/evidence.md:23:| supmap | 支撑图 JSON（离线） | current/data | high | `data/maps/nist_stairs_120_s020x170_support.json`；`R944` |
+./.ai/tasks/T-20261211-07.md:26:把 data/maps/nist_stairs_120_s020x170_support.json 移入 data/maps/generated/，同步 registry×2、4 个回归脚本默认、console 2 处与 README 索引；零行为/判据改动
+./.ai/REAL_BAG_RECORD_GUIDE_2026-12-08.md:36:cd /home/ros1-slam && sha256sum data/maps/registry.json data/maps/generated/*.json data/maps/nist_stairs_120_s020x170_support.json > /home/ysc/bag_baseline_20261208.sha256
+./.ai/state.json:16949:      "goal": "把 data/maps/nist_stairs_120_s020x170_support.json 移入 data/maps/generated/，同步 registry×2、4 个回归脚本默认、console 2 处与 README 索引；零行为/判据改动",
+（以上应为空）
+
+## 新路径引用面
+./data/maps/README.md:91:| `nist_stairs_120` | 1 | `data/maps/generated/nist_stairs_120_s020x170_support.json` |
+./data/maps/registry.json:25:      "path": "data/maps/generated/nist_stairs_120_s020x170_support.json",
+./data/maps/registry.template.json:25:      "path": "data/maps/generated/nist_stairs_120_s020x170_support.json",
+./navigation/platform/nav_platform/regression/a1_3d_combo_matrix.py:20:NIST = '/opt/ros1-slam/data/maps/generated/nist_stairs_120_s020x170_support.json'
+./navigation/platform/nav_platform/regression/a3d_algorithm_matrix.py:34:NIST = '/opt/ros1-slam/data/maps/generated/nist_stairs_120_s020x170_support.json'
+./navigation/platform/nav_platform/regression/a5_v8x1_replay.py:109:    parser.add_argument('--map', default='/repo/data/maps/generated/nist_stairs_120_s020x170_support.json')
+./navigation/platform/nav_platform/regression/gazebo3d_mapping.py:693:    parser.add_argument('--truth', default='data/maps/generated/nist_stairs_120_s020x170_support.json')
+./subprojects/console/console/ops/build_maps_index.py:328:        (REPO / 'data/maps/generated/nist_stairs_120_s020x170_support.json',
+./subprojects/console/console/ui/assets/data/maps.json:383:    "data/maps/generated/nist_stairs_120_s020x170_support.json"

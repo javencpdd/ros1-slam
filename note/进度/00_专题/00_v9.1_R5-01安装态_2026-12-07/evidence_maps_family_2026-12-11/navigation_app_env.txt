@@ -1,0 +1,7 @@
+## 默认环境失败归因（既有，非本轮）
+$ python3 -m unittest test_navigation_app（无 ROS1_SLAM_ROOT）
+  TypeError: ... resources.repo_root() -> None: unsupported operand type(s) for /
+  原因：resources.repo_root 需 ROS1_SLAM_ROOT 或同时存在 navigation/ 与 ws/；ws/ 已于 R4-07I 退役。
+  该测试在 import 阶段失败，未触及本轮变更文件。
+
+## 带 ROS1_SLAM_ROOT 复跑

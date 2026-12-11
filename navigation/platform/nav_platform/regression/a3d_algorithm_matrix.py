@@ -31,7 +31,7 @@ import a4_runtime  # noqa: E402
 
 FLAT = str(ROOT / 'contracts' / 'fixtures' / 'map_single_floor.json')
 TWO = str(ROOT / 'contracts' / 'fixtures' / 'map_ml_two_surfaces.json')
-NIST = '/opt/ros1-slam/data/maps/nist_stairs_120_s020x170_support.json'
+NIST = '/opt/ros1-slam/data/maps/generated/nist_stairs_120_s020x170_support.json'
 BUDGET = 20000
 LOCAL_STAIRS = native.Config(resolution=.15, tick_s=1.2, horizon_s=8.0,
                              validity_s=8.0, max_speed_mps=.6, radius_m=.15,

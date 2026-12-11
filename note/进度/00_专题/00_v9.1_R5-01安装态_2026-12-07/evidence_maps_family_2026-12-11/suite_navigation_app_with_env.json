@@ -1,0 +1,59 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": null,
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_navigation_app"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests",
+      "duration_s": 6.577,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": "....................\n----------------------------------------------------------------------\nRan 20 tests in 6.299s\n\nOK\n",
+      "stdout_tail": "",
+      "suite_id": "navigation.app"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.app"
+    ],
+    "environment": "host",
+    "install_prefix": null,
+    "plan_id": "navigation",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "navigation:explicit:788ca0f90537",
+    "suite_ids": [
+      "navigation.app"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "PASS"
+}

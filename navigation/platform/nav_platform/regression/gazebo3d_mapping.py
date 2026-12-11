@@ -690,7 +690,7 @@ def main():
     parser.add_argument('--map-id', default='nist_sensor')
     parser.add_argument('--obstacle-json', default='',
                         help='JSON list of map/v2 obstacles injected from a simulated dynamic box')
-    parser.add_argument('--truth', default='data/maps/nist_stairs_120_s020x170_support.json')
+    parser.add_argument('--truth', default='data/maps/generated/nist_stairs_120_s020x170_support.json')
     parser.add_argument('--points-npz', default='')
     parser.add_argument('--survey-poses', type=int, default=0)
     parser.add_argument('--out-points', default='')

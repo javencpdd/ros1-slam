@@ -1,0 +1,63 @@
+{
+  "counts": {
+    "FAIL": 1,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 0,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "navigation.app"
+  ],
+  "install_evidence": null,
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "navigation",
+  "quick": false,
+  "reasons": [
+    "failed suites: navigation.app"
+  ],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_navigation_app"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests",
+      "duration_s": 0.21,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 1,
+      "reason": "rc=1 expected 0",
+      "status": "FAIL",
+      "stderr_tail": "Traceback (most recent call last):\n  File \"/usr/lib/python3.10/runpy.py\", line 196, in _run_module_as_main\n    return _run_code(code, main_globals, None,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/usr/lib/python3.10/unittest/__main__.py\", line 18, in <module>\n    main(module=None)\n  File \"/usr/lib/python3.10/unittest/main.py\", line 100, in __init__\n    self.parseArgs(argv)\n  File \"/usr/lib/python3.10/unittest/main.py\", line 147, in parseArgs\n    self.createTests()\n  File \"/usr/lib/python3.10/unittest/main.py\", line 158, in createTests\n    self.test = self.testLoader.loadTestsFromNames(self.testNames,\n  File \"/usr/lib/python3.10/unittest/loader.py\", line 220, in loadTestsFromNames\n    suites = [self.loadTestsFromName(name, module) for name in names]\n  File \"/usr/lib/python3.10/unittest/loader.py\", line 220, in <listcomp>\n    suites = [self.loadTestsFromName(name, module) for name in names]\n  File \"/usr/lib/python3.10/unittest/loader.py\", line 154, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_navigation_app.py\", line 22, in <module>\n    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/planning/global/spatial/support').resolve()))\nTypeError: unsupported operand type(s) for /: 'NoneType' and 'str'\n",
+      "stdout_tail": "",
+      "suite_id": "navigation.app"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:navigation.app"
+    ],
+    "environment": "host",
+    "install_prefix": null,
+    "plan_id": "navigation",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "navigation:explicit:788ca0f90537",
+    "suite_ids": [
+      "navigation.app"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Navigation",
+  "verdict": "FAIL"
+}

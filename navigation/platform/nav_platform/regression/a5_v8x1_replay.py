@@ -106,7 +106,7 @@ def run_bridge(bridge, args, prefix, trace_out, replay_trace, port):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--bridge', default='/repo/subprojects/locomotion_lab/dynamics/a5_v8x1_bridge.py')
-    parser.add_argument('--map', default='/repo/data/maps/nist_stairs_120_s020x170_support.json')
+    parser.add_argument('--map', default='/repo/data/maps/generated/nist_stairs_120_s020x170_support.json')
     parser.add_argument('--xml', default='/tmp/mjcf/Lite3.xml')
     parser.add_argument('--policy', default='/tmp/new_policy.onnx')
     parser.add_argument('--source-trace', required=True)
