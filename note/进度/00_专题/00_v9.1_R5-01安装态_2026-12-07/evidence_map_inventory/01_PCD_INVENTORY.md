@@ -11,6 +11,11 @@
 > `ramp_multi_x10/x40/x50`、`sim_accumulated`）；其余 21 张删除前后 sha 全同（`kept_sha_check.log`）。
 > 底账数据不回改。
 
+> **2026-12-11 第二轮清空（T-20261211-05）**：本表其余 21 张（真机 4、受管仿真 9、第三方 6、
+> 符号链接 1、生成物 scans.pcd 1）已按主理人裁定清除，全仓仅留 `note/…/ramp_band/ramp_scan10_multi.pcd`
+> 证据副本；删除台账 `evidence_map_cleanup2_2026-12-11/legacy_deleted_manifest2.csv`。本表仍为
+> 删除前快照，数据不回改。
+
 ## 1. 26 行清单
 
 | 绝对路径 | 分类 | sha256 | POINTS | 字节 | mtime (UTC) | 来源日期/证据出处 | 依据/置信度 |

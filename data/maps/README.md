@@ -30,3 +30,22 @@
 - **删除台账**：`legacy_deleted_manifest.csv`（本目录，ignored 面；入仓副本见
   `evidence_map_cleanup_2026-12-11/legacy_deleted_manifest.csv`）。2026-12-11 首轮清理删除 5 张旧仿真
   运行图（`mapped_nist_gt1`、`ramp_multi_x10/x40/x50`、`sim_accumulated`）；真机/第三方/证据副本零改动。
+
+
+## 2026-12-11 第二轮：maps 面清空（T-20261211-05，主理人裁定）
+
+- **现状：`data/maps` 与 `data/imports` 已无 PCD**；全仓仅保留 `note/…/R3-01/ramp_band/ramp_scan10_multi.pcd`
+  这一份**证据副本**（sha `f1529958…` 不变）。真机图（主理人：可再采集）与受管/第三方仿真图均已清除。
+- **消费者退役**：`mode_sim_hdl.launch` / `m2_hdl.launch` / `lite3_localization/hdl_localization.launch`
+  的 `map_name` **已删默认、改为必传**；`registry.json` 移除 PCD 派生条目（余 nist_sensor×2、
+  nist_stairs_120、two_level_boxes、nist_stairs_120_nav）；PCD 组合 `combos/m1_*.json` 已删除。
+- **悬空引用（保留文件、fail-closed，待新图重生成或另裁）**：`generated/*.json` 中 `pcd://…` 源
+  （mapped_m1_v1/v8_m1_hdl v1,v2/nist_mapped/r3_01_ramp/r3_03_ramp/r3_03_repro/r3_03_v2/ramp_scan10_v1/
+  evt_preview_stairs_v1 等）、平台 adapters 测试引用的 `m1_world_synth_v1.pcd`、nav_platform
+  `fixtures/map_combos` 安装面副本、`m2_smoke.sh` Stage C 地图交换工作流；清单见
+  `evidence_map_cleanup2_2026-12-11/consumers_retired.txt`。
+- **删除台账**：`legacy_deleted_manifest2.csv`（21 项：PCD 15＋imports 2＋vendored 2＋符号链接 1＋
+  scans.pcd 生成物 1；本目录 ignored 面，入仓副本见
+  `evidence_map_cleanup2_2026-12-11/legacy_deleted_manifest2.csv`）。
+- **重新登记标准**：新图到位后按上节「目录标准与分类规则」登记（须被 registry/launch/combos/工具消费
+  并登记 sha）；禁止把一次性采集/运行产物直接放回本目录。

@@ -1,0 +1,57 @@
+== 消费者退役（2026-12-11，T-20261211-05）==
+
+--- launch map_name 默认删除（必传）---
+diff --git a/navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch b/navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
+index 8bc5afd2..4a163df7 100644
+--- a/navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
++++ b/navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch
+@@ -27,7 +27,7 @@
+   <!-- arguments -->
+   <arg name="nodelet_manager" default="velodyne_nodelet_manager" />
+   <arg name="points_topic" default="/rslidar_points" />
+-  <arg name="map_name" default="lite3" />
++  <arg name="map_name" />  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->
+   <!-- base_link→rslidar 外参（小张 G8 备战包 B 单 2026-10-05；【现场量：G8 演练命令行试值后固化】）。
+        ★2026-11-24 起改为**必填**，不再有 0.0 缺省★：原来的 0.0 缺省会静默发布
+        「雷达与 base_link 重合」的恒等 TF——一切看着正常，实际定位与感知整体偏
+diff --git a/navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch b/navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch
+index 975ff9eb..663ffc66 100644
+--- a/navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch
++++ b/navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch
+@@ -7,7 +7,7 @@
+                  节点启动次序不变（gazebo→imu_relay→hdl）；use_sim_time 仍解析为 /use_sim_time。
+        风险注记：hdl 的**仿真验证**已被 M2-R2C 裁决终止（manager SIGSEGV，转真机 G8 顺带验证），
+                  本文件属「低风险纯搬运」——不改变 hdl 在仿真域不可用的既有结论，也不重启该实验。 -->
+-  <arg name="map_name" default="sim_venue"/>
++  <arg name="map_name"/>  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->
+   <!-- 诊断口（2026-11-27）：把 use_imu 透传出去，供"开/关 IMU"单变量对照。
+        2026-12-10（主理人裁定，T-20261211-01）：仿真域 IMU 预测路径指数发散已定因，
+        短期修法＝固化 use_imu=false；缺省 false 为本卡唯一实质改动（note/04 登记）。 -->
+diff --git a/subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_hdl.launch b/subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_hdl.launch
+index abeac040..3617ce5c 100644
+--- a/subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_hdl.launch
++++ b/subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_hdl.launch
+@@ -8,7 +8,7 @@
+          系由 lite3_localization/launch/hdl_localization.launch 的 remap 得来 ⇒ 看此注释别再判"名字对不上"。
+        判据（m2_smoke Stage C）：/initialpose 注入后 ≤10s 收敛（vs gt 偏差 ≤0.3m / 10°），
+        30s 观察窗内无 >0.5m 单步跳变。 -->
+-  <arg name="map_name" default="sim_venue"/>
++  <arg name="map_name"/>  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->
+   <param name="use_sim_time" value="true"/>
+ 
+   <include file="$(find lite3_gazebo_sim)/launch/m2_gazebo.launch"/>
+
+--- registry 条目移除（PCD 派生）---
+registry.json 11 -> 5（移除 mapped_m1、v8_m1_hdl v1/v2、nist_mapped、ramp_scan10 v1/v2）；registry.template.json 6 -> 5（移除 mapped_m1）
+剩余：nist_sensor v2/v1、nist_stairs_120、two_level_boxes、nist_stairs_120_nav（非 PCD 派生）
+
+--- combos（PCD 组合）删除 ---
+已删除 'data/maps/combos/m1_synth.json'
+已删除 'data/maps/combos/m1_slam.json'
+
+--- 悬空消费者（保留文件，fail-closed；待新图重生成/另裁）---
+generated/*.json source.uri：mapped_m1_v1、v8_m1_hdl v1/v2、nist_mapped（含 r3_03_nist）、r3_01_ramp/*、r3_03_ramp/*、r3_03_repro/*、r3_03_v2/*、ramp_scan10_v1、evt_preview_stairs_v1
+apps/task：v8_m1_hdl_v1_app、mapped_m1_v1_app、evt_preview_stairs_v1_app、nist_stairs_120_nav_v1_app（其描述符若保留则仅悬空 source）
+tests：navigation/platform/nav_platform/adapters/tests/a6_*（引用 m1_world_synth_v1.pcd）
+fixtures：nav_platform/framework/fixtures/map_combos/m1_*.json（安装面副本）
+scripts：m2_smoke.sh Stage C（sim_venue 生产/交换工作流，缺图将 FAIL 退出）；faster_lio_sim.yaml 注释（存盘/交换说明）

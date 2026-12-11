@@ -8,7 +8,7 @@
          系由 lite3_localization/launch/hdl_localization.launch 的 remap 得来 ⇒ 看此注释别再判"名字对不上"。
        判据（m2_smoke Stage C）：/initialpose 注入后 ≤10s 收敛（vs gt 偏差 ≤0.3m / 10°），
        30s 观察窗内无 >0.5m 单步跳变。 -->
-  <arg name="map_name" default="sim_venue"/>
+  <arg name="map_name"/>  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->
   <param name="use_sim_time" value="true"/>
 
   <include file="$(find lite3_gazebo_sim)/launch/m2_gazebo.launch"/>

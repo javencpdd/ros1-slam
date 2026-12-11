@@ -7,7 +7,7 @@
                  节点启动次序不变（gazebo→imu_relay→hdl）；use_sim_time 仍解析为 /use_sim_time。
        风险注记：hdl 的**仿真验证**已被 M2-R2C 裁决终止（manager SIGSEGV，转真机 G8 顺带验证），
                  本文件属「低风险纯搬运」——不改变 hdl 在仿真域不可用的既有结论，也不重启该实验。 -->
-  <arg name="map_name" default="sim_venue"/>
+  <arg name="map_name"/>  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->
   <!-- 诊断口（2026-11-27）：把 use_imu 透传出去，供"开/关 IMU"单变量对照。
        2026-12-10（主理人裁定，T-20261211-01）：仿真域 IMU 预测路径指数发散已定因，
        短期修法＝固化 use_imu=false；缺省 false 为本卡唯一实质改动（note/04 登记）。 -->

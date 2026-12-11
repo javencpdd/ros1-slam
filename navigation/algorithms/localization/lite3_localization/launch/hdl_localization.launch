@@ -27,7 +27,7 @@
   <!-- arguments -->
   <arg name="nodelet_manager" default="velodyne_nodelet_manager" />
   <arg name="points_topic" default="/rslidar_points" />
-  <arg name="map_name" default="lite3" />
+  <arg name="map_name" />  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->
   <!-- base_link→rslidar 外参（小张 G8 备战包 B 单 2026-10-05；【现场量：G8 演练命令行试值后固化】）。
        ★2026-11-24 起改为**必填**，不再有 0.0 缺省★：原来的 0.0 缺省会静默发布
        「雷达与 base_link 重合」的恒等 TF——一切看着正常，实际定位与感知整体偏
