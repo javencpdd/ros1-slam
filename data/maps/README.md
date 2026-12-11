@@ -37,7 +37,8 @@
 | `nist_sensor_v1.json` | 活 | registry `nist_sensor` v1；`nav_maps.load_map` 校验 |
 | `nist_sensor_v2.json` | 活 | registry v2；`framework/tests/test_navigation_app.py:154,157`、`test_asset_paths.py:83,88`；`fixtures/graphs/graph_3d_gazebo_{far,bt,app,app_safety,app_mapped,loc}.yaml` 的 `map_json` |
 | `nist_stairs_120_nav_v1.json`（+`_app.yaml`/`_task.json`） | 活 | registry `nist_stairs_120_nav` v1；app/task 为配套导航入口 |
-| `v8_m1_hdl_v1.json`（+`_app.yaml`/`_task.json`） | 活（夹具） | `local_native/tests/test_support_assoc.py:112`、`test_support_assoc_outlet.py:21`（缺则 SkipTest 8 例）；`fixtures/map_combos/m1_{synth,slam}.json:6-7`；`scripts/verify/p4_nav_hdl.sh:22` 默认 APP |
+| `nist_mapped_v1.json` | 活 | `far/tests/test_native_references.py:29` **硬加载**（缺件即红，无 skip）；`scripts/verify/r3_support_routes.py:51` 加载（其 PCD 已清，脚本面 fail-closed） |
+| `v8_m1_hdl_v1.json`（+`_app.yaml`/`_task.json`） | 活（夹具，三件均未追踪 ignored 面） | `local_native/tests/test_support_assoc.py:112`、`test_support_assoc_outlet.py:21`（缺则 SkipTest 8 例）；`fixtures/map_combos/m1_{synth,slam}.json:6-7`；`scripts/verify/p4_nav_hdl.sh:22` 默认 APP |
 | `v8_m1_hdl_v2.json` | 活（图谱默认/夹具） | `fixtures/graphs/graph_3d_m2_lio_*.yaml`、`graph_3d_m1_hdl_*.yaml` 的 `map_json` 默认；`fixtures/apps/m2_far_est_r401c.yaml` 声明 `map:{id:v8_m1_hdl,version:2}`（该 registry 条目已随 T-20261211-05 裁剪，app 解析 fail-closed，文件保留供图谱默认与后续重登记） |
 | `m2_far_est_v1_task.json` | 活（夹具 task） | `fixtures/apps/m2_far_est_r401c.yaml:8`；`scripts/verify/m2_loop_runner.sh:61-62` |
 | `legacy/` | 死件归档 | 见 §3 |
@@ -47,7 +48,7 @@
 | 文件 | 死因 |
 | --- | --- |
 | `mapped_m1_v1.json`／`_app.yaml`／`_task.json` | 旧 M1 描述符，零加载者；`fixtures/map_combos/m1_slam.json:3` 仅注文提及历史名 |
-| `ramp_scan10_v1.json` | ramp 扫描描述符；`scripts/verify/r3_support_routes.py:51,86` 点名，但其 PCD 已清（T-05），既 fail-closed |
+| `ramp_scan10_v1.json` | ramp 扫描描述符；`scripts/verify/r3_support_routes.py:86` 点名，但其 PCD 已清（T-05），既 fail-closed |
 | `evt_preview_stairs_v1{,_app,_task}` | EVT 预览图，零引用 |
 | `m2_far_est_v1_app.yaml` | 旧 app 副本（现役 app 在 `fixtures/apps/`） |
 | `v8_flat_full_v1{,_app,_task}`、`v8_flat_r3_v1{,_app,_task}`、`v8_flat_r4_v1{,_app,_task}` | v8 平台早期 flat 图，零引用 |
@@ -76,17 +77,19 @@
 
 | 目录 | 文件 | 消费者 |
 | --- | --- | --- |
-| `nist_stairs_120/` | `model.config`、`model.sdf`、`meshes/nist_stairs_120.dae` | `lite3_gazebo_sim/launch/nist_stairs_120.launch` 等 |
+| `nist_stairs_120/` | `model.config`、`model.sdf`、`meshes/nist_stairs_120.dae`、`materials/textures/plywood256x256.png` | `lite3_gazebo_sim/launch/nist_stairs_120.launch` 等 |
 | `nist_stairs_120_s020x170/` | `model.config`、`model.sdf` | `nist_stairs_120_s020x170.launch`、`m2_gazebo.launch`、`app_world.launch`（`model_path`）；`fixtures/apps/m2_far_est_r401c.yaml:18`；`framework/tools/map_from_pcd.py:454` 默认 |
+| `nist_stairs_120_test.world`（根级） | 零引用历史测试 world 残留；未纳入本轮死件归档（worlds/ 保持零改动），候选下轮清理 | — |
 
-## 7. registry 条目对照（`registry.json` 与模板一致）
+## 7. registry 条目对照（`registry.json`；模板 `registry.template.json` 除 `two_level_boxes`
+为 v1 外其余一致，label 亦略异）
 
 | map_id | version | path |
 | --- | --- | --- |
 | `nist_sensor` | 2 | `data/maps/generated/nist_sensor_v2.json` |
 | `nist_sensor` | 1 | `data/maps/generated/nist_sensor_v1.json` |
 | `nist_stairs_120` | 1 | `data/maps/nist_stairs_120_s020x170_support.json` |
-| `two_level_boxes` | 1 | `navigation/platform/nav_platform/contracts/fixtures/map_ml_two_surfaces.json` |
+| `two_level_boxes` | 2 | `navigation/platform/nav_platform/contracts/fixtures/map_ml_two_surfaces.json` |
 | `nist_stairs_120_nav` | 1 | `data/maps/generated/nist_stairs_120_nav_v1.json` |
 
 ## 8. 登记、底账与历史指针
@@ -95,7 +98,8 @@
   `note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_map_inventory/01_PCD_INVENTORY.md`。
 - **清理与收敛证据**：`evidence_map_cleanup_2026-12-11/`（首轮 5 图）、
   `evidence_map_cleanup2_2026-12-11/`（第二轮 PCD 面清空 21 项）、
-  `evidence_maps_tidy_2026-12-11/`（第三轮目录收敛：移动日志／引用面扫描／套件读数）。
+  `evidence_maps_tidy_2026-12-11/`（第三轮目录收敛：移动日志／引用面扫描／套件读数；
+  含 `L1_独立复核报告.md`：L1 PASS，审 `b324b5a6`＋`42211cf4`）。
 - **分类规则**：真机／仿真／第三方样例／来源待查；须有 note／registry／commit 等实物依据，
   不得只按文件名。真机件按来源日期建子目录（如 `real_lite3_20261103/`）；引入件放
   `data/imports/`，不复制进本目录。

@@ -19,6 +19,7 @@
 - generated/nist_mapped_v1.json
   - far/tests/test_native_references.py:29 硬加载（无 skip 保护）；移走实测 global.far FAIL，
     回迁后 PASS（suite_global_far_without_nist_mapped.json vs suite_global_far.json）。
+  - scripts/verify/r3_support_routes.py:51 加载（该脚本 ramp 分支依赖已删 PCD，脚本面 fail-closed）。
 - generated/v8_m1_hdl_v1.json / _task.json / _app.yaml
   - local_native/tests/test_support_assoc.py:112、test_support_assoc_outlet.py:21（缺失则 SkipTest，
     回迁前实测 8 例 skip、回迁后 18 例通过）；
@@ -47,7 +48,7 @@
 - mapped_m1_v1.json / mapped_m1_v1_app.yaml / mapped_m1_v1_task.json
   - 无加载者；仅 fixtures/map_combos/m1_slam.json:3 注文提及历史名（“已按实载修正”）、docker/README.md 文档提及。
 - ramp_scan10_v1.json
-  - scripts/verify/r3_support_routes.py:51,86 点名（该脚本依赖已删 ramp PCD，T-20261105 起 fail-closed）。
+  - scripts/verify/r3_support_routes.py:86 点名（:51 为 nist_mapped_v1.json 加载，属活件；该脚本依赖已删 ramp PCD，T-20261105 起 fail-closed）。
 - evt_preview_stairs_v1{,_app,_task}、m2_far_est_v1_app.yaml、v8_flat_full_v1{,_app,_task}、
   v8_flat_r3_v1{,_app,_task}、v8_flat_r4_v1{,_app,_task}、r3_01_ramp/、r3_03_nist/、r3_03_ramp/、
   r3_03_repro/、r3_03_v2/

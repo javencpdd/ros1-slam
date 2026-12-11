@@ -33,8 +33,8 @@ verification catalog 套件转红，故回迁原位：
 | --- | --- |
 | `nist_mapped_v1.json` | `far/tests/test_native_references.py:29`（硬加载，无 skip） |
 | `v8_m1_hdl_v1{,_app,_task}` | `local_native/tests/test_support_assoc*.py`、`fixtures/map_combos/m1_{synth,slam}.json`、`scripts/verify/p4_nav_hdl.sh:22` |
-| `v8_m1_hdl_v2.json` | `fixtures/graphs/graph_3d_m*.yaml` map_json 默认；`fixtures/apps/m2_far_est_r401c.yaml` `map:{id:v8_m1_hdl,version:2}` 经 registry 解析到该件 |
-| `m2_far_est_v1_task.json` | `fixtures/apps/m2_far_est_r401c.yaml:8` task |
+| `v8_m1_hdl_v2.json` | `fixtures/graphs/graph_3d_m*.yaml` map_json 默认（9 处）；`fixtures/apps/m2_far_est_r401c.yaml` 声明 `map:{id:v8_m1_hdl,version:2}`——registry 条目已随 T-05 裁剪，app 解析 fail-closed，文件保留供图谱默认与后续重登记 |
+| `m2_far_est_v1_task.json` | `fixtures/apps/m2_far_est_r401c.yaml:8` task 声明（app 先 get_map 后读 task，现 registry 下 app 整体 fail-closed）；脚本 `scripts/verify/m2_loop_runner.sh:62` 实消费 |
 
 证据：缺 `nist_mapped_v1.json` 时 `global.far` FAIL（`suite_global_far_without_nist_mapped.json`，
 reason `rc=1 expected 0`）；回迁后 `global.far` PASS、`local.native` PASS（`suite_*.json`）。
@@ -63,6 +63,10 @@ reason `rc=1 expected 0`）；回迁后 `global.far` PASS、`local.native` PASS�
 - `pcd_scan.txt`：全仓 PCD 仍仅 `note/…/R3-01/ramp_band/ramp_scan10_multi.pcd` 一份证据副本。
 - 套件：`suite_global_far.json`（PASS）、`suite_local_native.json`（PASS）、
   `suite_global_far_without_nist_mapped.json`（FAIL 对照，仅用于偏差举证）。
+- **L1 独立复核**：PASS（审 `b324b5a6`＋`42211cf4`；报告 `L1_独立复核报告.md`）。N1–N5 已随
+  归档提交勘误（README 补 `nist_mapped_v1` 行、§7 模板差异与 `two_level_boxes=2`、
+  `r3_support_routes.py:51/86` 归属、本文件 v8_m1_hdl_v2 表述、未追踪标注与 `test.world` 索引）；
+  N6 为证据计数口径说明（施工提交 12 件＋L1 报告＝13 件）。
 
 ## 6. 边界
 
@@ -86,4 +90,5 @@ kept_sha_vs_head.txt       活件 vs HEAD、改名校验、未触碰窗口
 suite_global_far.json      global.far PASS
 suite_local_native.json    local.native PASS
 suite_global_far_without_nist_mapped.json  FAIL 对照
+L1_独立复核报告.md         独立 L1 PASS（b324b5a6＋42211cf4；N1–N6）
 ```
