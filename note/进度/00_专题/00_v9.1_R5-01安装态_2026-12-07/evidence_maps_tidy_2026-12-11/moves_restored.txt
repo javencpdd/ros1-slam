@@ -1,0 +1,6 @@
+## 回迁（发现活消费者后，2026-12-11；真实执行见 git status/当前磁盘）
+### git mv generated/legacy/ -> generated/（3 件，已在更早一步执行成功）
+nist_mapped_v1.json v8_m1_hdl_v2.json m2_far_est_v1_task.json
+### mv generated/legacy/ -> generated/（3 件未追踪，已在更早一步执行成功）
+v8_m1_hdl_v1.json v8_m1_hdl_v1_task.json v8_m1_hdl_v1_app.yaml
+### 本文件重写说明：初次落盘时重复执行了回迁命令而失败，输出为“坏的源/stat 失败”，非回迁失败。

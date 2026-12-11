@@ -1,0 +1,60 @@
+# 活/死判据扫描（引用面，2026-12-11，T-20261211-06）
+
+方法：全仓点名扫描（ripgrep）；活 = 运行时/测试/夹具实际加载文件；死 = 无加载者（仅 note/证据
+历史文档提及，或消费者已在 T-20261211-05 因 PCD 清除而 fail-closed）。行号为 2026-12-11 现值。
+
+## 一、活件（保留原位，零改动）
+
+- 根级 live：registry.json / registry.template.json / nist_stairs_120_s020x170_support.json / worlds/ / .gitkeep
+  - registry 条目：nist_sensor v2+v1、nist_stairs_120（→ nist_stairs_120_s020x170_support.json）、
+    two_level_boxes（contracts 夹具）、nist_stairs_120_nav v1。
+  - nist_stairs_120_s020x170_support.json 消费者：nav_platform regression a3d/a1/a5/gazebo3d_mapping、
+    console maps.json 等（T-20261211-04/05 已核）。
+- generated/ live：nist_sensor_v1/v2、nist_stairs_120_nav_v1(+_app/_task)（上表 registry 条目）。
+- real_lite3_20261103/（未追踪 ignored 面）：nav_platform configs/lite3/lite3_real_3d*.app.yaml 引用其
+  registry.json/task；本卡零操作（mtime 窗口命中 0，见 kept_sha_vs_head.txt）。
+
+### 修正为活（初版清单误列死件，已回迁；回迁依据）
+
+- generated/nist_mapped_v1.json
+  - far/tests/test_native_references.py:29 硬加载（无 skip 保护）；移走实测 global.far FAIL，
+    回迁后 PASS（suite_global_far_without_nist_mapped.json vs suite_global_far.json）。
+- generated/v8_m1_hdl_v1.json / _task.json / _app.yaml
+  - local_native/tests/test_support_assoc.py:112、test_support_assoc_outlet.py:21（缺失则 SkipTest，
+    回迁前实测 8 例 skip、回迁后 18 例通过）；
+  - fixtures/map_combos/m1_synth.json:6-7、m1_slam.json:6-7；
+  - scripts/verify/p4_nav_hdl.sh:22 默认 APP。
+- generated/v8_m1_hdl_v2.json
+  - fixtures/graphs/graph_3d_m2_lio_*/graph_3d_m1_hdl_*.yaml 的 map_json 默认；
+  - fixtures/apps/m2_far_est_r401c.yaml:6 `map: {id: v8_m1_hdl, version: 2}` 经 registry 解析到该件
+    （scripts/verify/map_registry_probe.py:16 使用该 app）。
+- generated/m2_far_est_v1_task.json
+  - fixtures/apps/m2_far_est_r401c.yaml:8 task；scripts/verify/m2_loop_runner.sh:61-62。
+
+## 二、死件（已移 legacy/ 或 generated/legacy/）
+
+### 根级 → data/maps/legacy/
+- lite3.pgm、lite3.yaml、mapped_m1.json、legacy_deleted_manifest.csv、legacy_deleted_manifest2.csv、
+  nist_stairs_120_support.json、nist_stairs_120_s020_support.json、nist_stairs_120_s020x165_support.json
+- 残余引用（非 note；均为 fail-closed 或自动跳过）：
+  - subprojects/simulation/tools/passability/passability.py:40 默认底图、config/passability/passability.yaml:20-21
+    map_ref（2D 栈已退役 R3-06F；工具面 fail-closed）。
+  - subprojects/console/console/ops/build_maps_index.py:303-304 存在性判空（缺件自动跳过，不报错）；
+    console/ui/assets/data/maps.json:23-24 为生成静态清单（console 检查仅校验 schema）。
+  - lite3.pgm/yaml 无其它加载者。
+
+### generated/ → generated/legacy/
+- mapped_m1_v1.json / mapped_m1_v1_app.yaml / mapped_m1_v1_task.json
+  - 无加载者；仅 fixtures/map_combos/m1_slam.json:3 注文提及历史名（“已按实载修正”）、docker/README.md 文档提及。
+- ramp_scan10_v1.json
+  - scripts/verify/r3_support_routes.py:51,86 点名（该脚本依赖已删 ramp PCD，T-20261105 起 fail-closed）。
+- evt_preview_stairs_v1{,_app,_task}、m2_far_est_v1_app.yaml、v8_flat_full_v1{,_app,_task}、
+  v8_flat_r3_v1{,_app,_task}、v8_flat_r4_v1{,_app,_task}、r3_01_ramp/、r3_03_nist/、r3_03_ramp/、
+  r3_03_repro/、r3_03_v2/
+  - 代码面零引用（仅 note 历史证据提及）。
+
+## 三、套件复跑（host）
+
+- global.far：PASS（suite_global_far.json）；缺 nist_mapped 对照 FAIL（suite_global_far_without_nist_mapped.json）。
+- local.native：PASS（suite_local_native.json）。
+- 全仓 PCD：仍仅 note R3-01 证据副本 ramp_scan10_multi.pcd（sha f1529958…，见 pcd_scan.txt）。

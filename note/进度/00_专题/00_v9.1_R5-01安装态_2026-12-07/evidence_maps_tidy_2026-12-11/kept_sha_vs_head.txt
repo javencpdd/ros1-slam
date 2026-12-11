@@ -1,0 +1,23 @@
+# tracked 活件：当前 sha vs git HEAD（SAME=逐字节未动）
+SAME  data/maps/registry.json  HEAD=b024819f3beed2a1473b331f9a73f3227906d090e70eac07f165ede857988ac8
+SAME  data/maps/registry.template.json  HEAD=df9fc1fc2b5de1d0240dd718223abf36e9ade54338f6d0dfc566ee33a0b51014
+SAME  data/maps/nist_stairs_120_s020x170_support.json  HEAD=bd0cc6c4177aa7dc3b9cc12aee5f19fa4f40ed944e9979c6021ba6b194e1e366
+SAME  data/maps/generated/nist_sensor_v1.json  HEAD=52917dd0431073b4193fdb4640eb0fb77b3d63b5b5ff70f5ba88899f201d668e
+SAME  data/maps/generated/nist_sensor_v2.json  HEAD=99ca6ad0f4d0b75ba36b4d50d18835079cb61b84859ad2cbcc871200bb61e228
+SAME  data/maps/generated/nist_stairs_120_nav_v1.json  HEAD=192d69fdcbcbea7903bb2b9d0629e8d76ef48a21a488e48e9017c3d0336bfbf0
+SAME  data/maps/generated/nist_stairs_120_nav_v1_app.yaml  HEAD=0912a4d22fc2c5125973be0a593f31cedd1dd21ac6a3634104b4831e48707acc
+SAME  data/maps/generated/nist_stairs_120_nav_v1_task.json  HEAD=e25d609b72a63a59b20cc651fe2d10596344f4d3a276d3a2bc9bdd6cff783874
+SAME  data/maps/generated/nist_mapped_v1.json  HEAD=6fbaf6b3878d3b88b8af519cf316e80e4fd2b8a8c8090d64c949437467aa5bc5
+SAME  data/maps/generated/v8_m1_hdl_v2.json  HEAD=f0cfe4a904b08820ec07242b1d40de1a4aad39d8fcc8804b3d65116eadb2d745
+SAME  data/maps/generated/m2_far_est_v1_task.json  HEAD=4feb5a2e31f652b4de781ff4b33990b6dacb60910eb589fe26226d97d1a96ebd
+
+# tracked 死件：HEAD 旧路径 blob vs 现 legacy 路径（RENAME-SAME=改名不改字节）
+RENAME-SAME  data/maps/generated/mapped_m1_v1.json -> data/maps/generated/legacy/mapped_m1_v1.json  blob=23cdc070a7beb2960e7cfab27940c534bfd712dc8202ab223cacba703fb2110c
+RENAME-SAME  data/maps/generated/mapped_m1_v1_app.yaml -> data/maps/generated/legacy/mapped_m1_v1_app.yaml  blob=0c6c71a00dc0e18412ee4c53e9ef5a30490e8b0e12d0a787592c6ae1007618e1
+RENAME-SAME  data/maps/generated/mapped_m1_v1_task.json -> data/maps/generated/legacy/mapped_m1_v1_task.json  blob=de5f0f9170fd10e5dae393fd008f5a09644a810c5f09e1fbf300c7c640f9b537
+RENAME-SAME  data/maps/generated/ramp_scan10_v1.json -> data/maps/generated/legacy/ramp_scan10_v1.json  blob=aae260e1a776d239720e1481667764a5e2958ce4ba38ebe2edcf340891f9edee
+
+# 未触碰窗口证据（2026-12-11 15:40 后 mtime 命中=0）
+real_lite3_20261103 hits: 0
+generated live (maxdepth1) hits: 0
+root live (maxdepth1) hits: 0

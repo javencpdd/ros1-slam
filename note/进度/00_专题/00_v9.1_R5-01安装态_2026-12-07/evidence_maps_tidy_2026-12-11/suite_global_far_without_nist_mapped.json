@@ -1,0 +1,65 @@
+{
+  "counts": {
+    "FAIL": 1,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 0,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [
+    "global.far"
+  ],
+  "install_evidence": null,
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "global_planning",
+  "quick": false,
+  "reasons": [
+    "failed suites: global.far"
+  ],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_far_node",
+        "test_far_task_identity",
+        "test_native_references"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/far/tests",
+      "duration_s": 0.216,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 1,
+      "reason": "rc=1 expected 0",
+      "status": "FAIL",
+      "stderr_tail": "ed/nist_mapped_v1.json').read_bytes())\n  File \"/usr/lib/python3.10/pathlib.py\", line 1126, in read_bytes\n    with self.open(mode='rb') as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/home/jack/ysc-code/ros1-slam/data/maps/generated/nist_mapped_v1.json'\n\n======================================================================\nERROR: test_refuses_conflicting_transition_kinds (test_native_references.SupportReferenceTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/far/tests/test_native_references.py\", line 29, in setUp\n    mapping = json.loads((root / 'data/maps/generated/nist_mapped_v1.json').read_bytes())\n  File \"/usr/lib/python3.10/pathlib.py\", line 1126, in read_bytes\n    with self.open(mode='rb') as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/home/jack/ysc-code/ros1-slam/data/maps/generated/nist_mapped_v1.json'\n\n======================================================================\nERROR: test_rejects_expiry_before_and_during_search (test_native_references.SupportReferenceTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/far/tests/test_native_references.py\", line 29, in setUp\n    mapping = json.loads((root / 'data/maps/generated/nist_mapped_v1.json').read_bytes())\n  File \"/usr/lib/python3.10/pathlib.py\", line 1126, in read_bytes\n    with self.open(mode='rb') as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/home/jack/ysc-code/ros1-slam/data/maps/generated/nist_mapped_v1.json'\n\n======================================================================\nERROR: test_same_xy_finite_route_preserves_transitions (test_native_references.SupportReferenceTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/far/tests/test_native_references.py\", line 29, in setUp\n    mapping = json.loads((root / 'data/maps/generated/nist_mapped_v1.json').read_bytes())\n  File \"/usr/lib/python3.10/pathlib.py\", line 1126, in read_bytes\n    with self.open(mode='rb') as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/home/jack/ysc-code/ros1-slam/data/maps/generated/nist_mapped_v1.json'\n\n======================================================================\nERROR: test_unbound_map_and_cancellation_are_rejected (test_native_references.SupportReferenceTest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/far/tests/test_native_references.py\", line 29, in setUp\n    mapping = json.loads((root / 'data/maps/generated/nist_mapped_v1.json').read_bytes())\n  File \"/usr/lib/python3.10/pathlib.py\", line 1126, in read_bytes\n    with self.open(mode='rb') as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/home/jack/ysc-code/ros1-slam/data/maps/generated/nist_mapped_v1.json'\n\n----------------------------------------------------------------------\nRan 73 tests in 0.013s\n\nFAILED (errors=6, skipped=1)\n",
+      "stdout_tail": "",
+      "suite_id": "global.far"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:global.far"
+    ],
+    "environment": "host",
+    "install_prefix": null,
+    "plan_id": "global_planning",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "global_planning:explicit:5d4fb78c0e46",
+    "suite_ids": [
+      "global.far"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Global Planning",
+  "verdict": "FAIL"
+}

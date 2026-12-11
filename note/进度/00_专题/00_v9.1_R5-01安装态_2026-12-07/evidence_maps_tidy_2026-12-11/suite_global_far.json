@@ -1,0 +1,61 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "PASS": 1,
+    "actual": 1,
+    "expected": 1
+  },
+  "duplicates": [],
+  "extra": [],
+  "failures": [],
+  "install_evidence": null,
+  "invalid": [],
+  "known_red": [],
+  "missing": [],
+  "not_run": [],
+  "plan_id": "global_planning",
+  "quick": false,
+  "reasons": [],
+  "records": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "test_far_node",
+        "test_far_task_identity",
+        "test_native_references"
+      ],
+      "cwd": "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/global/spatial/far/tests",
+      "duration_s": 1.135,
+      "expected_rc": 0,
+      "known_red": false,
+      "rc": 0,
+      "reason": "",
+      "status": "PASS",
+      "stderr_tail": ".....s...................................................................\n----------------------------------------------------------------------\nRan 73 tests in 0.912s\n\nOK (skipped=1)\n",
+      "stdout_tail": "",
+      "suite_id": "global.far"
+    }
+  ],
+  "run_spec": {
+    "criteria_ids": [
+      "criteria:global.far"
+    ],
+    "environment": "host",
+    "install_prefix": null,
+    "plan_id": "global_planning",
+    "scenario_id": "explicit",
+    "scenario_title": "Explicit suite selection",
+    "selection": "explicit",
+    "spec_id": "global_planning:explicit:5d4fb78c0e46",
+    "suite_ids": [
+      "global.far"
+    ],
+    "timeout_s": 600.0
+  },
+  "title": "Global Planning",
+  "verdict": "PASS"
+}

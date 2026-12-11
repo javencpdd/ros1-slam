@@ -1,0 +1,12 @@
+## generated 死件移动（2026-12-11）
+### git mv（7 追踪件，其中 3 件随后回迁，见 moves_restored.txt）
+m2_far_est_v1_task.json mapped_m1_v1.json mapped_m1_v1_app.yaml mapped_m1_v1_task.json nist_mapped_v1.json ramp_scan10_v1.json v8_m1_hdl_v2.json -> generated/legacy/ (git mv rc=0)
+### mv（未追踪死件，全部 rc=0）
+evt_preview_stairs_v1{,_app,_task}.json/yaml -> legacy/
+m2_far_est_v1_app.yaml -> legacy/
+v8_m1_hdl_v1{,_app,_task} -> legacy/（随后回迁）
+v8_flat_full_v1{,_app,_task} -> legacy/
+v8_flat_r3_v1{,_app,_task} -> legacy/
+v8_flat_r4_v1{,_app,_task} -> legacy/
+r3_01_ramp/ r3_03_nist/ r3_03_ramp/ r3_03_repro/ r3_03_v2/ -> legacy/
+# 注：v8_m1_hdl_v1* 三件与 nist_mapped/v8_m1_hdl_v2/m2_far_est_v1_task 六件因活测试/夹具消费回迁 generated/
