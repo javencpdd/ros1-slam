@@ -34,8 +34,10 @@
 - HDL 参数与 MAP-REC 一致（`use_imu=false`、`publish_extrinsic=false`、`tf_z=0.34`、
   `tf_pitch=0.2617993877991494`）——这三项是 **launch 命令行实参**（见 `stair_slide_live.sh`），
   不在 rosparam dump 中（L1 N8）；`use_imu=False` 可见于 `hdl.log`。
-- est 源为 `/hdl_odom`（记录 frame_id=`map`、child=`base_link`）；`hdl.log` 中的
-  `robot_odom_frame_id=odom` 属被禁用的预测项参数（L1 N9）。
+- est 源为 `/hdl_odom`（记录 frame_id=`map`、child=`base_link`）。`hdl.log` 中的
+  `robot_odom_frame_id=odom` 既属被禁用的预测块参数（`enable_robot_odometry_prediction=False`），
+  也决定发布 TF 的父/子帧分支：本次 `canTransform(odom, base_link)` 不成立，走 else 分支发 `map→base_link`
+  （与记录的 child=`base_link` 一致）。
 - 卡 baseline 字段按交接件写 `4b65e9a9`，建卡时 HEAD 为 `f9223d7d`（L1 N7，仅元数据）。
 
 ## 2. 基线复现与反控（实测，`analysis.json`）
@@ -70,7 +72,8 @@
 | nist_stairs_120 | x[1.41,2.59] y[−0.59,0.59] z[0.20,1.03] | 0.20/0.23/0.40/0.43/0.60/0.63/0.80/0.83/1.00/1.03 |
 | nist_stairs_120_s020x170 | x,y[−1.003,1.003] z[0.102,0.525] | 0.102/0.117/0.204/0.219/0.306/0.321/0.408/0.423/0.510/0.525 |
 
-（先前引用的 console 场景 bounds 漏了 DAE 节点 scale，已作废。）
+（先前引用的 console 场景 bounds 漏了 DAE 节点 scale，已作废；`nist_stairs_120_s020x170.world:7`
+  的注释层高同样是未乘 0.59 的旧口径（0/0.1988/…/0.8904），以 `surface_comparison.json` 为准；本卡不改 `.world`。）
 
 ### 4b. 逐面对照（登记支撑面图 vs 世界占位）
 
@@ -146,4 +149,5 @@ ground_plane_fit.json               全点 + 子集地面拟合（可再生）
 feature_clusters.json               去地面后 0.5 m 栅格聚类
 surface_comparison.json             世界占位（DAE scale 0.59）+ 逐面对照 + 占位外比例
 L1_独立复核报告.md                  首轮 FAIL（B1–B4/N1–N10）原件
+L1_独立复核报告_round2.md           二轮 PASS（798ac26f＋2d8bd1fb；N11–N14 非阻断）
 ```

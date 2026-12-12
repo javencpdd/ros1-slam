@@ -13,3 +13,6 @@ bash scripts/verify/stair_slide_replay.sh <tag> <bag_dir_name> <map_name_arg> <o
 # 宿主（只读离线）
 python3 scripts/verify/stair_slide_analyze.py <est_gt_log.json> <out.json>
 python3 scripts/verify/stair_slide_geometry.py <repo_root> <evidence_dir>
+# 说明（L1 二轮 N11）：实跑时驱动脚本内的 logger 路径为容器 /tmp/stair_logger.py，
+# 与归档件 scripts/verify/stair_slide_logger.py 逐字节相同（sha 见上表首行）；
+# 在全新容器按字面重跑前需先把归档 logger 拷到 /tmp 或把驱动内路径改为归档路径。
