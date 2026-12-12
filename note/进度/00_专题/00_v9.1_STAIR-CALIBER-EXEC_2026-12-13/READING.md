@@ -122,3 +122,16 @@ Q5_layer_shift.json             逐层重影位移（3.43/3.60/3.00/3.14/2.68 m�
 （B 组图）data/maps/collections/nist_stairs_120_20261211_180200/readings/B_mapframe/scan_mapframe.pcd
 （B 组图 sha：18cae3be9c10d2a8963b67e2d0110a9fda87269267b94192c226d11cfa7b230d）
 ```
+
+## 8. L1 二轮注记与订正（2026-12-13）
+
+- 独立 L1：**PASS**（审 0ee406f1；N1–N13 非阻断）。核心读数独立复现：B 图与 `Ry(15°)·scan.pcd+(0,0,0.45)` **逐点 bit-exact**；A/B/Q4 三份 analysis 用仓内脚本重生成逐键一致；Q5 位移与漂移峰值 3.706 m @ t=30.22 s 精确复现；bag 本体解出 556/2964 条与 `bag_odom_gt.json` 逐值相同。
+- 订正/注记（不影响结论）：
+  - **N1**：`Q1_source_and_params.txt` 中「`:42 读 globalmap_pcd`」应为源码 **`:45`**（其余 :47/:48/:50-61/:63-72 准确）。
+  - **N2**：A/B 两份 `est_gt_log.json` 与 T-07 `baseline_stairs120`/`stairs120_mapframe` **逐字节相同**（sha `1e6df37d…`/`94e9db20…`）；本轮为新壁钟重跑（确定性回放复现），非拷贝，特此披露。
+  - **N3**：Q4「45 s」为**壁钟**；sim 实际 ≈19.3 s（est 窗口 17.073 s），与 T-07 反控 20.27 s 同量级。
+  - **N4**：Q5「终值 3.3 m」是采样线末点（t=55.02 s，3.317 m）；完整时间线末点 t=59.02 s 为 **3.431 m**。
+  - **N5**：A 回放 median **5.6258 未复现登记值 8.3255**——回放管线自身不稳（T-07 `control_m1world` 回放 5.5904/39.08 佐证）；A/B 仅作相对对照，结论依赖 Q4 实时反控与 Q5 漂移读数，不依赖 A 的绝对值。
+  - **N9**：Q5 所述「map 系」＝按锚点 `Ry(15°)+t` 换算后的世界系（即 B 图内容系）；与 A 组 HDL 所称 map（camera_init 系）名同实异，后续引用请带锚点口径。
+  - **N11**：B 图仅 x/y/z（无 intensity），HDL 启动打印 `Failed to find match for field 'intensity'`（PCL 以 0 填充），不影响几何/NDT 读数。
+  - **N12**：lint rc=5／docs `548≠537` 均为既有基线；本提交新增未索引 md 使孤儿 +1（既有规律）。
