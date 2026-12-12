@@ -1,0 +1,20 @@
+# 复现（容器内，attempt1；--execute，失败在 plan 阶段）
+cd /opt/ros1-slam
+python3 scripts/sim/two_floor_nav.py --case upstairs --execute \
+  --out /opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_two_floor_runtime_2026-12-12/attempt1_upstairs.json \
+  --port 11657 --timeout-s 60 --window-id R1127-upstairs \
+  > <evidence>/attempt1_upstairs.stdout.txt 2> <evidence>/attempt1_upstairs.stderr.txt
+echo rc=$? > <evidence>/attempt1_upstairs.rc
+
+# 单变量对照（容器内，离线 plan；均无 --execute）
+cd /opt/ros1-slam
+env -u NAV_INSTALL_PREFIX python3 scripts/sim/two_floor_nav.py --case upstairs --out /tmp/tf_unset_prefix.json
+NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/00c103552cb8e10efe65a155482a4fff926892ef26ab92488167c34870e613e6/install \
+  python3 scripts/sim/two_floor_nav.py --case upstairs --out /tmp/tf_newgen.json
+V8_SIM_ROOT=/opt/ros1-slam/subprojects/simulation python3 scripts/sim/two_floor_nav.py --case upstairs --out /tmp/tf_simroot.json
+
+# 宿主离线基线（无 NAV_INSTALL_PREFIX）
+python3 scripts/sim/two_floor_nav.py --case upstairs --out /tmp/tf_host_offline_<pid>.json
+
+# 解析读数（真实导入顺序；只读）
+docker exec ros1-slam-sim bash -lc 'cd /opt/ros1-slam && python3 /tmp/twofloor_exact_probe.py'

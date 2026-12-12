@@ -87,11 +87,11 @@ RAISE      FrameworkError('E_EXEC_BACKEND: unknown simulation world launch')
 | 安装 c2e0fac6（容器默认前缀） | `65e2b6b0…` | 仅 `sim_ws/…`（**旧**，2026-11-14） |
 | 安装 00c10355（最新代际） | `6db16349…` | 两条（与仓内同 sha） |
 
-## 3. 单变量对照（同一 upstairs 用例，离线 plan 口径）
+## 3. 单变量对照（同一 upstairs 用例；#1 为 --execute 的 plan 阶段，其余为离线 plan）
 
 | # | 环境 | 结果 | 原件 |
 | --- | --- | --- | --- |
-| 1 | 容器默认（`NAV_INSTALL_PREFIX=c2e0fac6…`，`V8_SIM_ROOT` 未设） | **FAIL** `E_EXEC_BACKEND`（rc=1） | `attempt1_upstairs.stderr.txt` / `attempt1_upstairs.rc` |
+| 1 | 容器默认（`NAV_INSTALL_PREFIX=c2e0fac6…`，`V8_SIM_ROOT` 未设）；`--execute` 在 plan 阶段失败 | **FAIL** `E_EXEC_BACKEND`（rc=1） | `attempt1_upstairs.stderr.txt` / `attempt1_upstairs.rc` |
 | 2 | 容器，`env -u NAV_INSTALL_PREFIX` | **rc=0**，offline plan ok | `flip_unset_prefix.txt` |
 | 3 | 容器，`NAV_INSTALL_PREFIX=00c10355…/install` | **rc=0** | `flip_newgen_prefix.txt` |
 | 4 | 容器，`V8_SIM_ROOT=/opt/ros1-slam/subprojects/simulation`（前缀仍 c2e0） | **rc=0** | `flip_simroot.txt` |
@@ -141,6 +141,15 @@ RAISE      FrameworkError('E_EXEC_BACKEND: unknown simulation world launch')
 - **D（验收面分工）**：离线验收在宿主跑（已 rc0），容器内运行级验收需配显式 env 合同
   （如代际前缀或 `V8_SIM_ROOT`），并把该合同写入运行级入口文档/探针。证据：§3 五行对照。
 
+## 7a. 复核记录与勘误（2026-12-12）
+
+- 独立 L1：**PASS**（审 597de421；N1–N4 非阻断）。本轮订正：
+  N1 补 `volume_usage.txt`（docker system df -v 对卷大小的可见性如实记录）；
+  N2 补 `commands.txt`（复现/对照/探针的精确命令）；
+  N3 §3 标题与 #1 行标注收紧（#1 是 --execute 的 plan 阶段，非离线 plan）；
+  N4 卡面工作笔记的时间为约值，实际取证窗口约 2026-12-12 17:55–18:04 CST（见各文件 mtime）。
+- 证据清单追加：`volume_usage.txt`、`commands.txt`。
+
 ## 8. 边界与 NOT_RUN
 
 - 未改任何生产代码/判据/阈值/compose/世界文件；未删卷；未 push；`T-20261208-25` 未复活。
@@ -162,4 +171,7 @@ fingerprints.txt                                      镜像/六卷/挂载
 module_resolution.txt                                 python 与模块解析
 mount_facts.txt                                       双视图/launch 同 sha
 file_shas.txt                                         关键文件 sha 与三份声明
+volume_usage.txt                                      卷使用情况（L1 N1 补）
+commands.txt                                          精确命令原件（L1 N2 补）
+L1_独立复核报告.md                                     独立 L1 PASS（597de421；N1–N4）
 ```
