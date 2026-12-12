@@ -1,0 +1,9 @@
+nav_platform /opt/ros1-slam/navigation/platform/nav_platform/src/nav_platform/__init__.py
+app_config /opt/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/app_config.py
+config /opt/ros1-slam/navigation/platform/nav_platform/src/nav_platform/assembly/config.py
+app_config.ROOT /opt/ros1-slam
+decl_path /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c2e0fac6fb7afe678162853ac3404a0f323801f6829705fd25d773e92032fa65/install/share/v8_simulation/config/sim_backends.yaml exists True
+allowlist ['sim_ws/src/lite3_gazebo_sim/launch/app_world.launch']
+candidate /opt/ros1-slam/subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch True
+allowed sim_ws/src/lite3_gazebo_sim/launch/app_world.launch -> /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/launch/app_world.launch equal False
+RAISE FrameworkError FrameworkError('E_EXEC_BACKEND: unknown simulation world launch')

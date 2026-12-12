@@ -1,0 +1,45 @@
+## image
+container=85540654054eabf1c6e7297618e05386c5e5746509ff950da8c9432af89688ec image=sha256:1337dfc0fc61dc5dde8ac65de63deda4be24842bd296bc149b452718908f9f58 started=2026-12-11T06:53:10.858816111Z
+image_id=sha256:1337dfc0fc61dc5dde8ac65de63deda4be24842bd296bc149b452718908f9f58 created=2026-12-04T03:12:09.790364354+08:00
+
+## named volumes (ros1)
+docker_ros1_logs
+docker_ros1_ros_home
+docker_ros1_x86_sim_build
+docker_ros1_x86_sim_devel
+docker_ros1_x86_sim_install
+docker_ros1_x86_sim_profiles
+
+## volume details
+docker_ros1_logs 2026-12-04T03:08:19+08:00 /var/lib/docker/volumes/docker_ros1_logs/_data
+docker_ros1_ros_home 2026-12-04T03:08:19+08:00 /var/lib/docker/volumes/docker_ros1_ros_home/_data
+docker_ros1_x86_sim_build 2026-12-04T03:08:19+08:00 /var/lib/docker/volumes/docker_ros1_x86_sim_build/_data
+docker_ros1_x86_sim_devel 2026-12-04T03:08:19+08:00 /var/lib/docker/volumes/docker_ros1_x86_sim_devel/_data
+docker_ros1_x86_sim_install 2026-12-04T03:08:19+08:00 /var/lib/docker/volumes/docker_ros1_x86_sim_install/_data
+docker_ros1_x86_sim_profiles 2026-12-04T03:08:19+08:00 /var/lib/docker/volumes/docker_ros1_x86_sim_profiles/_data
+
+## mounts of sim container
+/tmp/.X11-unix -> /tmp/.X11-unix (rw)
+/home/jack/ysc-code/ros1-slam/tooling -> /home/ros1-slam/tooling (rw)
+/home/jack/ysc-code/ros1-slam/.git -> /opt/ros1-slam/.git (ro)
+/var/lib/docker/volumes/docker_ros1_ros_home/_data -> /opt/ros1-slam/.ros (rw)
+/home/jack/ysc-code/ros1-slam/archive -> /opt/ros1-slam/archive (ro)
+/home/jack/ysc-code/ros1-slam/data -> /opt/ros1-slam/data (rw)
+/home/jack/ysc-code/ros1-slam/docker -> /opt/ros1-slam/docker (rw)
+/home/jack/far_overlay -> /opt/ros1-slam/far_overlay (rw)
+/var/lib/docker/volumes/docker_ros1_logs/_data -> /opt/ros1-slam/logs (rw)
+/home/jack/ysc-code/ros1-slam/navigation -> /opt/ros1-slam/navigation (ro)
+/home/jack/ysc-code/ros1-slam/note -> /opt/ros1-slam/note (rw)
+/home/jack/ysc-code/ros1-slam/opt -> /opt/ros1-slam/opt (rw)
+/home/jack/ysc-code/ros1-slam/scripts -> /opt/ros1-slam/scripts (rw)
+/home/jack/ysc-code/ros1-slam/subprojects/simulation -> /opt/ros1-slam/sim_repo (ro)
+/home/jack/ysc-code/ros1-slam/subprojects/simulation/ws -> /opt/ros1-slam/sim_ws (rw)
+/home/jack/ysc-code/ros1-slam/subprojects -> /opt/ros1-slam/subprojects (rw)
+/home/jack/ysc-code/ros1-slam/tooling -> /opt/ros1-slam/tooling (rw)
+/home/jack/ysc-code/ros1-slam/workspaces -> /opt/ros1-slam/workspaces (ro)
+/home/jack/ysc-code/ros1-slam/subprojects/console/console -> /opt/ros1-slam/scripts/console (ro)
+/var/lib/docker/volumes/docker_ros1_x86_sim_build/_data -> /opt/ros1-slam/ws/build (rw)
+/var/lib/docker/volumes/docker_ros1_x86_sim_devel/_data -> /opt/ros1-slam/ws/devel (rw)
+/var/lib/docker/volumes/docker_ros1_x86_sim_install/_data -> /opt/ros1-slam/ws/install (rw)
+/var/lib/docker/volumes/docker_ros1_x86_sim_profiles/_data -> /opt/ros1-slam/ws/.profiles/x86_sim (rw)
+

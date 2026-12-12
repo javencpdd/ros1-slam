@@ -1,0 +1,17 @@
+cwd /opt/ros1-slam
+python 3.8.10
+nav_platform /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c2e0fac6fb7afe678162853ac3404a0f323801f6829705fd25d773e92032fa65/install/lib/python3/dist-packages/nav_platform/__init__.py
+app_runner_prepare /opt/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py
+app_config.ROOT /opt/ros1-slam
+V8_SIM_ROOT None
+V8_REPO_ROOT None
+V8_FORMAL_ALIAS_ROOT None
+carrier.backend gazebo
+localization.source carrier
+carrier.external None
+world_launch subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch
+simulation_declaration subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml
+decl resolved /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c2e0fac6fb7afe678162853ac3404a0f323801f6829705fd25d773e92032fa65/install/share/v8_simulation/config/sim_backends.yaml is_file True
+candidate /opt/ros1-slam/subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch exists True
+allowlist sim_ws/src/lite3_gazebo_sim/launch/app_world.launch -> /opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/launch/app_world.launch exists True equal False
+RAISE FrameworkError FrameworkError('E_EXEC_BACKEND: unknown simulation world launch')

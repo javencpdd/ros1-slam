@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "scripts/sim/two_floor_nav.py", line 221, in <module>
+    raise SystemExit(main())
+  File "scripts/sim/two_floor_nav.py", line 201, in main
+    result = execute_case(args.case, args.out, args.port, args.timeout_s, args.gui,
+  File "scripts/sim/two_floor_nav.py", line 127, in execute_case
+    plan = plan_case(case, orchestrator)
+  File "scripts/sim/two_floor_nav.py", line 87, in plan_case
+    prepared = app_runner.prepare_execution(app_path, with_gazebo=True)
+  File "/opt/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py", line 208, in prepare_execution
+    return _prepare_app(app_path, real, with_gazebo, root, executable=True)
+  File "/opt/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py", line 154, in _prepare_app
+    sim_launch = (resolve_sim_launch(raw, root)
+  File "/opt/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_prepare.py", line 60, in resolve_sim_launch
+    raise config.FrameworkError('E_EXEC_BACKEND', 'unknown simulation world launch')
+nav_platform.assembly.config.FrameworkError: E_EXEC_BACKEND: unknown simulation world launch
