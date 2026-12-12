@@ -44,8 +44,8 @@
 | `m2_far_est_v1_task.json` | 活（夹具 task） | `fixtures/apps/m2_far_est_r401c.yaml:8`；`scripts/verify/m2_loop_runner.sh:61-62` |
 | `m1_world_v2_v1.json`（+`_task.json`/`_app.yaml`） | 活（2026-12-12 重采转换） | registry `m1_world_v2` v1；源 `collections/m1_world_v2_20261211_165645/scan.pcd`，`map_anchor T=0,0,0.45,0,15°`（pitch 入 `source.uri`）；1 面 + 106 障碍 |
 | `m1_world_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `m1_world` v1；源 `collections/m1_world_20261211_175756/scan.pcd`；1 面 + 415 障碍 |
-| `nist_stairs_120_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_recol` v1；源 `collections/nist_stairs_120_20261211_180200/scan.pcd`；10 面（地面＋5 级踏面双分块） |
-| `nist_stairs_120_s020x170_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_s020x170_recol` v1；源 `collections/nist_stairs_120_s020x170_20261211_180449/scan.pcd`；10 面（地面＋5 级踏面；多数级分两块、最高一级单块） |
+| `nist_stairs_120_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_recol` v1；源 `collections/nist_stairs_120_20261211_180200/scan.pcd`；10 面（地面＋5 级踏面；多数级分两块、最高一级单块） |
+| `nist_stairs_120_s020x170_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_s020x170_recol` v1；源 `collections/nist_stairs_120_s020x170_20261211_180449/scan.pcd`；6 面（地面＋5 级踏面） |
 | `legacy/` | 死件归档 | 见 §3 |
 
 ## 3. `generated/legacy/`（死件归档，只进不出）
