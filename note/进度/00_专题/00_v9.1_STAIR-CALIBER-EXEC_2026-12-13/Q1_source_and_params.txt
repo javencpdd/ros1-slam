@@ -1,0 +1,49 @@
+## Q1 GlobalmapServerNodelet 载入逻辑（字读）
+  }
+
+private:
+  void initialize_params() {
+    // read globalmap from a pcd file
+    std::string globalmap_pcd = private_nh.param<std::string>("globalmap_pcd", "");
+    globalmap.reset(new pcl::PointCloud<PointT>());
+    pcl::io::loadPCDFile(globalmap_pcd, *globalmap);
+    globalmap->header.frame_id = "map";
+
+    std::ifstream utm_file(globalmap_pcd + ".utm");
+    if (utm_file.is_open() && private_nh.param<bool>("convert_utm_to_local", true)) {
+      double utm_easting;
+      double utm_northing;
+      double altitude;
+      utm_file >> utm_easting >> utm_northing >> altitude;
+      for(auto& pt : globalmap->points) {
+        pt.getVector3fMap() -= Eigen::Vector3f(utm_easting, utm_northing, altitude);
+      }
+      ROS_INFO_STREAM("Global map offset by UTM reference coordinates (x = "
+                      << utm_easting << ", y = " << utm_northing << ") and altitude (z = " << altitude << ")");
+    }
+
+    // downsample globalmap
+    double downsample_resolution = private_nh.param<double>("downsample_resolution", 0.1);
+    boost::shared_ptr<pcl::VoxelGrid<PointT>> voxelgrid(new pcl::VoxelGrid<PointT>());
+    voxelgrid->setLeafSize(downsample_resolution, downsample_resolution, downsample_resolution);
+    voxelgrid->setInputCloud(globalmap);
+
+    pcl::PointCloud<PointT>::Ptr filtered(new pcl::PointCloud<PointT>());
+    voxelgrid->filter(*filtered);
+
+    globalmap = filtered;
+  }
+
+
+## Q1 launch 参数
+        required="$(arg manager_required)" launch-prefix="$(arg clock_gate_cmd)" output="screen"/>
+
+    <!-- globalmap_server_nodelet（M2-R2C：两处 load args 尾加 no_bond 开关即 no-bond 旗标，消除跨进程 bond 墙钟心跳失联形态；注释禁双连字符=D-仿真可用化-2 同款） -->
+    <node pkg="nodelet" type="nodelet" name="globalmap_server_nodelet" args="load hdl_localization/GlobalmapServerNodelet $(arg nodelet_manager) --no-bond">
+      <param name="globalmap_pcd" value="/home/ros1-slam/data/maps/$(arg map_name).pcd" />
+      <param name="convert_utm_to_local" value="true" />
+      <param name="downsample_resolution" value="0.1" />
+    </node>
+
+## Q1 .utm 是否存在
+ls: 无法访问 'data/maps/collections/nist_stairs_120_20261211_180200/scan.pcd.utm': 没有那个文件或目录

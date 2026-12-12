@@ -1,0 +1,65 @@
+## Q2 发布代码：z 硬编码 0
+  void publish_odometry(const ros::Time& stamp, const Eigen::Matrix4f& pose) {
+    // broadcast the transform over tf
+    if(tf_buffer.canTransform(robot_odom_frame_id, odom_child_frame_id, ros::Time(0))) {
+      geometry_msgs::TransformStamped map_wrt_frame = tf2::eigenToTransform(Eigen::Isometry3d(pose.inverse().cast<double>()));
+      map_wrt_frame.header.stamp = stamp;
+      map_wrt_frame.header.frame_id = odom_child_frame_id;
+      map_wrt_frame.child_frame_id = "map";
+
+      geometry_msgs::TransformStamped frame_wrt_odom = tf_buffer.lookupTransform(robot_odom_frame_id, odom_child_frame_id, ros::Time(0), ros::Duration(0.1));
+      Eigen::Matrix4f frame2odom = tf2::transformToEigen(frame_wrt_odom).cast<float>().matrix();
+
+      geometry_msgs::TransformStamped map_wrt_odom;
+      tf2::doTransform(map_wrt_frame, map_wrt_odom, frame_wrt_odom);
+
+      tf2::Transform odom_wrt_map;
+      tf2::fromMsg(map_wrt_odom.transform, odom_wrt_map);
+      odom_wrt_map = odom_wrt_map.inverse();
+
+      geometry_msgs::TransformStamped odom_trans;
+      odom_trans.transform = tf2::toMsg(odom_wrt_map);
+      odom_trans.header.stamp = stamp;
+      odom_trans.header.frame_id = "map";
+      odom_trans.child_frame_id = robot_odom_frame_id;
+      odom_trans.transform.translation.z = 0.0;
+      tf_broadcaster.sendTransform(odom_trans);
+    } else {
+      geometry_msgs::TransformStamped odom_trans = tf2::eigenToTransform(Eigen::Isometry3d(pose.cast<double>()));
+      odom_trans.header.stamp = stamp;
+      odom_trans.header.frame_id = "map";
+      odom_trans.child_frame_id = odom_child_frame_id;
+      odom_trans.transform.translation.z = 0.0;
+      tf_broadcaster.sendTransform(odom_trans);
+    }
+
+    // publish the transform
+    nav_msgs::Odometry odom;
+    odom.header.stamp = stamp;
+    odom.header.frame_id = "map";
+
+    tf::poseEigenToMsg(Eigen::Isometry3d(pose.cast<double>()), odom.pose.pose);
+    odom.pose.pose.position.z = 0.0;
+    odom.child_frame_id = odom_child_frame_id;
+    // 2026-11-24 最小修复：leg_odom2_msg 是空 shared_ptr 时不能解引用。
+    // 它只在 /leg_odom2 回调里被赋值，而仿真/无腿部里程计的平台上该话题没有 publisher，
+    // 于是它永远为空。原代码直接 odom.twist = leg_odom2_msg->twist 解引用空指针：
+    // 正式库带 -DNDEBUG，boost 的 BOOST_ASSERT(px != 0) 被编译掉 ⇒ 裸解引用 NULL ⇒ SIGSEGV；
+
+## Q2 GT 话题/帧
+subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch:15:       Isolated acceptance runs pass gt_odom_frame:=gt_odom gt_base_frame:=gt_base. -->
+subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch:16:  <arg name="gt_odom_frame" default="odom"/>
+subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch:17:  <arg name="gt_base_frame" default="base_link"/>
+subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch:18:  <arg name="gt_odom_topic" default="/sim/odom_gt"/>
+subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch:41:  <param name="robot_description" command="$(find xacro)/xacro $(arg payload_dir)/urdf/lite3_planar.urdf.xacro gt_odom_frame:=$(arg gt_odom_frame) gt_base_frame:=$(arg gt_base_frame) gt_odom_topic:=$(arg gt_odom_topic)"/>
+subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro:17:  <xacro:arg name="gt_odom_frame" default="odom"/>
+subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro:18:  <xacro:arg name="gt_base_frame" default="base_link"/>
+subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro:19:  <xacro:arg name="gt_odom_topic" default="/sim/odom_gt"/>
+subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro:156:      <odometryTopic>$(arg gt_odom_topic)</odometryTopic>
+subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro:163:      <odometryFrame>$(arg gt_odom_frame)</odometryFrame>
+subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro:164:      <robotBaseFrame>$(arg gt_base_frame)</robotBaseFrame>
+
+## Q2 实测帧与 z
+est frame/child map base_link
+gt frame/child odom base_link
+est z 0.0 0.0 gt z 0.10999999992620897

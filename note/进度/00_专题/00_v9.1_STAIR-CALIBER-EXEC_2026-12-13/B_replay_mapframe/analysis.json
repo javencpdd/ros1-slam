@@ -1,0 +1,294 @@
+{
+ "source": "note/进度/00_专题/00_v9.1_STAIR-CALIBER-EXEC_2026-12-13/B_replay_mapframe/est_gt_log.json",
+ "est_frames": 556,
+ "gt_frames": 2964,
+ "est_frame_id": "map",
+ "est_child_frame_id": "base_link",
+ "gt_frame_id": "odom",
+ "window_sim_s": 59.422,
+ "baseline_pair_tol_0.02": {
+  "pairs": 552,
+  "pair_quality": 0.993,
+  "init_err_dxy": 0.0371,
+  "median_dxy": 0.7473,
+  "p95_dxy": 13.3345,
+  "p95_dxy_linear": 13.3368,
+  "max_dxy": 14.3648,
+  "signed_dx": {
+   "mean": 1.1432,
+   "std": 2.0603
+  },
+  "signed_dy": {
+   "mean": 3.9317,
+   "std": 5.3025
+  },
+  "signed_dz": {
+   "mean": -0.11,
+   "std": 0.0
+  },
+  "final_est": [
+   6.6054,
+   7.5093,
+   0.0
+  ],
+  "final_gt": [
+   -0.041,
+   -0.0073,
+   0.11
+  ]
+ },
+ "segments_10s": [
+  {
+   "segment": "0-10s",
+   "n": 88,
+   "median_dxy": 0.069,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    -0.002,
+    0.037
+   ],
+   "est_xy_last": [
+    -0.045,
+    0.083
+   ],
+   "gt_xy_first": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "segment": "10-20s",
+   "n": 93,
+   "median_dxy": 0.0838,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    -0.058,
+    0.045
+   ],
+   "est_xy_last": [
+    0.006,
+    0.049
+   ],
+   "gt_xy_first": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "segment": "20-30s",
+   "n": 83,
+   "median_dxy": 0.857,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    -0.017,
+    0.019
+   ],
+   "est_xy_last": [
+    -0.013,
+    0.045
+   ],
+   "gt_xy_first": [
+    -0.501,
+    0.049
+   ]
+  },
+  {
+   "segment": "30-40s",
+   "n": 98,
+   "median_dxy": 0.1947,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    0.125,
+    0.052
+   ],
+   "est_xy_last": [
+    0.446,
+    4.309
+   ],
+   "gt_xy_first": [
+    -0.163,
+    -0.023
+   ]
+  },
+  {
+   "segment": "40-50s",
+   "n": 99,
+   "median_dxy": 12.9817,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    0.51,
+    4.447
+   ],
+   "est_xy_last": [
+    0.992,
+    12.96
+   ],
+   "gt_xy_first": [
+    -0.041,
+    -0.007
+   ]
+  },
+  {
+   "segment": "50-60s",
+   "n": 91,
+   "median_dxy": 12.0115,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    1.069,
+    12.985
+   ],
+   "est_xy_last": [
+    6.605,
+    7.509
+   ],
+   "gt_xy_first": [
+    -0.041,
+    -0.007
+   ]
+  }
+ ],
+ "pair_tol_sweep": {
+  "0.005": {
+   "pairs": 167,
+   "pair_quality": 0.3,
+   "init_err_dxy": 0.0362,
+   "median_dxy": 0.19,
+   "p95_dxy": 13.0278,
+   "p95_dxy_linear": 13.0385,
+   "max_dxy": 14.3648,
+   "signed_dx": {
+    "mean": 0.8241,
+    "std": 1.7798
+   },
+   "signed_dy": {
+    "mean": 2.6727,
+    "std": 4.7446
+   },
+   "signed_dz": {
+    "mean": -0.11,
+    "std": 0.0
+   },
+   "final_est": [
+    6.6054,
+    7.5093,
+    0.0
+   ],
+   "final_gt": [
+    -0.041,
+    -0.0073,
+    0.11
+   ]
+  },
+  "0.02": {
+   "pairs": 552,
+   "pair_quality": 0.993,
+   "init_err_dxy": 0.0371,
+   "median_dxy": 0.7473,
+   "p95_dxy": 13.3345,
+   "p95_dxy_linear": 13.3368,
+   "max_dxy": 14.3648,
+   "signed_dx": {
+    "mean": 1.1432,
+    "std": 2.0603
+   },
+   "signed_dy": {
+    "mean": 3.9317,
+    "std": 5.3025
+   },
+   "signed_dz": {
+    "mean": -0.11,
+    "std": 0.0
+   },
+   "final_est": [
+    6.6054,
+    7.5093,
+    0.0
+   ],
+   "final_gt": [
+    -0.041,
+    -0.0073,
+    0.11
+   ]
+  },
+  "0.05": {
+   "pairs": 552,
+   "pair_quality": 0.993,
+   "init_err_dxy": 0.0371,
+   "median_dxy": 0.7473,
+   "p95_dxy": 13.3345,
+   "p95_dxy_linear": 13.3368,
+   "max_dxy": 14.3648,
+   "signed_dx": {
+    "mean": 1.1432,
+    "std": 2.0603
+   },
+   "signed_dy": {
+    "mean": 3.9317,
+    "std": 5.3025
+   },
+   "signed_dz": {
+    "mean": -0.11,
+    "std": 0.0
+   },
+   "final_est": [
+    6.6054,
+    7.5093,
+    0.0
+   ],
+   "final_gt": [
+    -0.041,
+    -0.0073,
+    0.11
+   ]
+  }
+ },
+ "anchor_corrected_world_frame": {
+  "init_err_dxy": 0.0371,
+  "median_dxy": 0.7489,
+  "p95_dxy": 13.3305,
+  "p95_dxy_linear": 13.3313,
+  "max_dxy": 14.3621
+ }
+}
