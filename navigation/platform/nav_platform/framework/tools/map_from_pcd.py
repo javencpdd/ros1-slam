@@ -39,31 +39,51 @@ import support_map as rep  # noqa: E402
 
 
 def parse_frame_transform(text):
-    """`identity` / 空串 ⇒ (0,0,0,0)；`x,y,z,yaw_deg` ⇒ (x,y,z,yaw_rad)。"""
+    """`identity` / 空串 ⇒ (0,0,0,0,0)；`x,y,z,yaw_deg[,pitch_deg]` ⇒ (x,y,z,yaw_rad,pitch_rad)。
+
+    4 段旧形态补 pitch=0（向后兼容）；5 段第 5 项为绕 y 轴的 pitch（度，右手系，抬头为正）。
+    """
     value = (text or '').strip()
     if not value or value.lower() == 'identity':
-        return (0.0, 0.0, 0.0, 0.0)
+        return (0.0, 0.0, 0.0, 0.0, 0.0)
     parts = [part.strip() for part in value.split(',')]
-    if len(parts) != 4:
-        raise SystemExit('E_MAP_FRAME_TRANSFORM: 需要 "x,y,z,yaw_deg"，收到 %r' % text)
+    if len(parts) not in (4, 5):
+        raise SystemExit('E_MAP_FRAME_TRANSFORM: 需要 "x,y,z,yaw_deg[,pitch_deg]"，收到 %r' % text)
     try:
-        x, y, z, yaw_deg = [float(part) for part in parts]
+        values = [float(part) for part in parts]
     except ValueError:
         raise SystemExit('E_MAP_FRAME_TRANSFORM: 非数值 %r' % text)
-    return (x, y, z, math.radians(yaw_deg))
+    x, y, z, yaw_deg = values[:4]
+    pitch_deg = values[4] if len(values) == 5 else 0.0
+    return (x, y, z, math.radians(yaw_deg), math.radians(pitch_deg))
 
 
 def apply_frame_transform(points, transform):
-    """p_map = Rz(yaw) · p_camera_init + t；identity 原样返回副本。"""
+    """p_map = Rz(yaw) · Ry(pitch) · p_camera_init + t；identity 原样返回副本。
+
+    旋转顺序：先绕 y 轴 pitch（Ry），再绕 z 轴 yaw（Rz）。pitch=0 时走与旧实现
+    完全相同的公式路径（逐位不变，历史 4 段调用零回归）。
+    """
     points = np.asarray(points, dtype=float).reshape(-1, 3)
-    x, y, z, yaw = transform
-    if max(abs(x), abs(y), abs(z), abs(yaw)) < 1e-12:
+    x, y, z, yaw, pitch = transform
+    if max(abs(x), abs(y), abs(z), abs(yaw), abs(pitch)) < 1e-12:
         return points.copy()
     cos_v, sin_v = math.cos(yaw), math.sin(yaw)
     out = points.copy()
-    out[:, 0] = cos_v * points[:, 0] - sin_v * points[:, 1] + x
-    out[:, 1] = sin_v * points[:, 0] + cos_v * points[:, 1] + y
-    out[:, 2] = points[:, 2] + z
+    if abs(pitch) < 1e-12:
+        out[:, 0] = cos_v * points[:, 0] - sin_v * points[:, 1] + x
+        out[:, 1] = sin_v * points[:, 0] + cos_v * points[:, 1] + y
+        out[:, 2] = points[:, 2] + z
+        return out
+    cos_p, sin_p = math.cos(pitch), math.sin(pitch)
+    # Ry(pitch) 先生效
+    ax = cos_p * points[:, 0] + sin_p * points[:, 2]
+    ay = points[:, 1]
+    az = -sin_p * points[:, 0] + cos_p * points[:, 2]
+    # 再作用 Rz(yaw)
+    out[:, 0] = cos_v * ax - sin_v * ay + x
+    out[:, 1] = sin_v * ax + cos_v * ay + y
+    out[:, 2] = az + z
     return out
 
 
@@ -76,17 +96,17 @@ def resolve_pcd_frame(points, pcd_frame, transform_text, allow_identity,
     `--pcd-frame map`，缺声明时拒绝生成/登记资产。
     """
     if pcd_frame == 'map':
-        if parse_frame_transform(transform_text) != (0.0, 0.0, 0.0, 0.0):
+        if parse_frame_transform(transform_text) != (0.0, 0.0, 0.0, 0.0, 0.0):
             raise SystemExit('E_MAP_FRAME_CONFLICT: --pcd-frame map 时不允许再给变换')
         return points.copy(), {'source_frame': 'map', 'target_frame': 'map',
-                               'transform': [0.0, 0.0, 0.0, 0.0],
+                               'transform': [0.0, 0.0, 0.0, 0.0, 0.0],
                                'transform_source': 'none'}
     transform = parse_frame_transform(transform_text)
     identity = max(abs(v) for v in transform) < 1e-12
     if identity and registering and not allow_identity:
         raise SystemExit(
             'E_MAP_FRAME_UNDECLARED: 拒绝把 camera_init 静默当作 map —— '
-            '请给 --frame-transform x,y,z,yaw_deg，或 --pcd-frame map；'
+            '请给 --frame-transform x,y,z,yaw_deg[,pitch_deg]，或 --pcd-frame map；'
             '只有操作者确认仿真原点等价时才加 --allow-identity-frame')
     if identity:
         source = 'explicit_identity' if allow_identity else 'default_identity'
@@ -100,7 +120,7 @@ def resolve_pcd_frame(points, pcd_frame, transform_text, allow_identity,
 
 def frame_uri_text(meta):
     """把坐标声明编码进 source.uri：map.v1 的 source 是 additionalProperties=false，
-    不新增字段、不静默改公共契约。"""
+    不新增字段、不静默改公共契约。T= 依次编码 x,y,z,yaw_rad,pitch_rad（5 个量）。"""
     parts = ['frame=%s>%s' % (meta['source_frame'], meta['target_frame']),
              'T=%s' % ','.join('%.6g' % v for v in meta['transform']),
              'src=%s' % meta['transform_source']]
@@ -386,7 +406,7 @@ def main():
                         default='camera_init',
                         help='PCD 所在坐标系；camera_init 需配 --frame-transform 或 --allow-identity-frame')
     parser.add_argument('--frame-transform', default='',
-                        help='camera_init→map 变换 "x,y,z,yaw_deg"；identity 需 --allow-identity-frame')
+                        help='camera_init→map 变换 "x,y,z,yaw_deg[,pitch_deg]"（pitch 默认 0）；identity 需 --allow-identity-frame')
     parser.add_argument('--allow-identity-frame', action='store_true',
                         help='显式接受 camera_init 与 map 等价（仅限操作者确认原点一致）')
     parser.add_argument('--frame-declaration', default='',

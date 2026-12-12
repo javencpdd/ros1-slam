@@ -42,6 +42,10 @@
 | `v8_m1_hdl_v1.json`（+`_app.yaml`/`_task.json`） | 活（夹具，三件均未追踪 ignored 面） | `local_native/tests/test_support_assoc.py:112`、`test_support_assoc_outlet.py:21`（缺则 SkipTest 8 例）；`fixtures/map_combos/m1_{synth,slam}.json:6-7`；`scripts/verify/p4_nav_hdl.sh:22` 默认 APP |
 | `v8_m1_hdl_v2.json` | 活（图谱默认/夹具） | `fixtures/graphs/graph_3d_m2_lio_*.yaml`、`graph_3d_m1_hdl_*.yaml` 的 `map_json` 默认；`fixtures/apps/m2_far_est_r401c.yaml` 声明 `map:{id:v8_m1_hdl,version:2}`（该 registry 条目已随 T-20261211-05 裁剪，app 解析 fail-closed，文件保留供图谱默认与后续重登记） |
 | `m2_far_est_v1_task.json` | 活（夹具 task） | `fixtures/apps/m2_far_est_r401c.yaml:8`；`scripts/verify/m2_loop_runner.sh:61-62` |
+| `m1_world_v2_v1.json`（+`_task.json`/`_app.yaml`） | 活（2026-12-12 重采转换） | registry `m1_world_v2` v1；源 `collections/m1_world_v2_20261211_165645/scan.pcd`，`map_anchor T=0,0,0.45,0,15°`（pitch 入 `source.uri`）；1 面 + 106 障碍 |
+| `m1_world_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `m1_world` v1；源 `collections/m1_world_20261211_175756/scan.pcd`；1 面 + 415 障碍 |
+| `nist_stairs_120_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_recol` v1；源 `collections/nist_stairs_120_20261211_180200/scan.pcd`；10 面（地面＋5 级踏面双分块） |
+| `nist_stairs_120_s020x170_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_s020x170_recol` v1；源 `collections/nist_stairs_120_s020x170_20261211_180449/scan.pcd`；6 面（地面＋5 级踏面） |
 | `legacy/` | 死件归档 | 见 §3 |
 
 ## 3. `generated/legacy/`（死件归档，只进不出）
@@ -92,6 +96,10 @@
 | `nist_stairs_120` | 1 | `data/maps/generated/nist_stairs_120_s020x170_support.json` |
 | `two_level_boxes` | 2 | `navigation/platform/nav_platform/contracts/fixtures/map_ml_two_surfaces.json` |
 | `nist_stairs_120_nav` | 1 | `data/maps/generated/nist_stairs_120_nav_v1.json` |
+| `m1_world_v2` | 1 | `data/maps/generated/m1_world_v2_v1.json` |
+| `m1_world` | 1 | `data/maps/generated/m1_world_v1.json` |
+| `nist_stairs_120_recol` | 1 | `data/maps/generated/nist_stairs_120_recol_v1.json` |
+| `nist_stairs_120_s020x170_recol` | 1 | `data/maps/generated/nist_stairs_120_s020x170_recol_v1.json` |
 
 ## 8. 登记、底账与历史指针
 
@@ -106,6 +114,10 @@
   `data/imports/`，不复制进本目录。
 - **重新登记标准**：新图到位后须被 registry／launch／测试／工具实际消费，并在底账登记
   sha256／POINTS／字节／来源；禁止把一次性采集/运行产物直接放回本目录。
+- **重采→支撑面图**（2026-12-12，T-20261212-05）：四份 collection 由
+  `framework/tools/map_from_pcd.py` 按 manifest 的 `map_anchor`（`T=0,0,0.45,0,15°`，
+  Rz·Ry 顺序，pitch 进入 `source.uri`）转成 map 系支撑面图并登记为正式 `map_id`；
+  `HDL` 的 `map_name` 默认仍未设置。
 - **采集证据区 `collections/`**（2026-12-11 起，MAP-REC-01/02）：按世界重采的 PCD＋manifest＋
   bag 指针三件绑定；`manifest.json` 记世界路径/sha、采集时相、PCD sha/POINTS/字节、
   bag 归档绝对路径/sha/字节与代际指纹；bag 放外部归档（`/home/jack/ros1-slam-archive/maps/`）

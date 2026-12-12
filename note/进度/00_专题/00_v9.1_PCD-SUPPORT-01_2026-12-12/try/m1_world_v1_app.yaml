@@ -1,0 +1,32 @@
+{
+ "schema": "navigation_app/v1",
+ "execution_mode": "simulation",
+ "robot_id": "generic_sim",
+ "name": "m1_world_3d",
+ "graph": "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_gazebo_app_mapped.yaml",
+ "map": {
+  "id": "m1_world",
+  "version": 1
+ },
+ "task": "note/进度/00_专题/00_v9.1_PCD-SUPPORT-01_2026-12-12/try/m1_world_v1_task.json",
+ "localization": {
+  "source": "carrier"
+ },
+ "carrier": {
+  "backend": "gazebo",
+  "model_name": "app_carrier",
+  "center_z": 0.1,
+  "snap_m": 0.03,
+  "spawn": true,
+  "world": "",
+  "model_path": "data/maps/worlds"
+ },
+ "visualization": {
+  "markers": true,
+  "rviz": false
+ },
+ "global": {
+  "budget": 20000,
+  "min_clearance_m": 0.4
+ }
+}

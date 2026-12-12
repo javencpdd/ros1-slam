@@ -1,0 +1,6 @@
+## HDL default grep
+navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch:10:  <arg name="map_name"/>  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->
+navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch:17:    <arg name="map_name" value="$(arg map_name)"/>
+navigation/robots/lite3_bringup/launch/mode_sim_hdl.launch:22:    <arg name="map_name" value="$(arg map_name)"/>
+subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_hdl.launch:11:  <arg name="map_name"/>  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->
+navigation/algorithms/localization/lite3_localization/launch/hdl_localization.launch:30:  <arg name="map_name" />  <!-- T-20261211-05：地图 PCD 面已清空；必须显式传 map_name（无默认） -->

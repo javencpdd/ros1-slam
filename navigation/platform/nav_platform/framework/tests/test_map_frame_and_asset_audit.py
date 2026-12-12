@@ -1,5 +1,6 @@
 """R3-03：坐标系显式声明、registry frame 校验、地图资产审计（纯层）。"""
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -48,6 +49,71 @@ class FrameDeclarationTests(unittest.TestCase):
             map_from_pcd.resolve_pcd_frame(points, 'map', '1,0,0,0', True,
                                            registering=True)
         self.assertIn('E_MAP_FRAME_CONFLICT', str(caught.exception))
+
+
+class PitchFrameTransformTests(unittest.TestCase):
+    """2026-12-12（T-20261212-05）：frame-transform 支持 5 段 pitch，4 段零回归。"""
+
+    def test_four_segment_parse_has_zero_pitch(self):
+        self.assertEqual(map_from_pcd.parse_frame_transform('2,3,0,90'),
+                         (2.0, 3.0, 0.0, math.pi / 2, 0.0))
+
+    def test_four_segment_apply_matches_legacy_formula_bitwise(self):
+        points = np.array([[1.0, 2.0, 3.0], [-0.5, 0.25, -0.1], [4.2, -1.3, 0.7]])
+        out = map_from_pcd.apply_frame_transform(
+            points, map_from_pcd.parse_frame_transform('2,3,0.45,90'))
+        cos_v, sin_v = math.cos(math.pi / 2), math.sin(math.pi / 2)
+        expected = points.copy()
+        expected[:, 0] = cos_v * points[:, 0] - sin_v * points[:, 1] + 2.0
+        expected[:, 1] = sin_v * points[:, 0] + cos_v * points[:, 1] + 3.0
+        expected[:, 2] = points[:, 2] + 0.45
+        np.testing.assert_array_equal(out, expected)
+
+    def test_pitch_fifteen_analytic_expectation(self):
+        points = np.array([[1.0, 0.0, 0.0]])
+        out, meta = map_from_pcd.resolve_pcd_frame(
+            points, 'camera_init', '0,0,0.45,0,15.0', False, registering=True)
+        cos_p, sin_p = math.cos(math.radians(15.0)), math.sin(math.radians(15.0))
+        np.testing.assert_allclose(out[0], [cos_p, 0.0, 0.45 - sin_p], atol=1e-12)
+        self.assertEqual(len(meta['transform']), 5)
+        self.assertEqual(meta['transform'][4], 0.261799)
+        self.assertEqual(meta['transform_source'], 'declared')
+
+    def test_yaw_applies_after_pitch(self):
+        points = np.array([[1.0, 0.0, 0.0]])
+        out, _ = map_from_pcd.resolve_pcd_frame(
+            points, 'camera_init', '0,0,0,90,15.0', False, registering=True)
+        cos_p, sin_p = math.cos(math.radians(15.0)), math.sin(math.radians(15.0))
+        np.testing.assert_allclose(out[0], [0.0, cos_p, -sin_p], atol=1e-12)
+
+    def test_five_segment_zero_pitch_equals_four_segment(self):
+        points = np.array([[1.0, 2.0, 3.0], [-0.5, 0.25, -0.1]])
+        out4 = map_from_pcd.apply_frame_transform(
+            points, map_from_pcd.parse_frame_transform('2,3,0.45,90'))
+        out5 = map_from_pcd.apply_frame_transform(
+            points, map_from_pcd.parse_frame_transform('2,3,0.45,90,0'))
+        np.testing.assert_array_equal(out4, out5)
+
+    def test_frame_uri_encodes_pitch(self):
+        meta = {'source_frame': 'camera_init', 'target_frame': 'map',
+                'transform': [0.0, 0.0, 0.45, 0.0, 0.261799],
+                'transform_source': 'declared'}
+        self.assertIn('T=0,0,0.45,0,0.261799', map_from_pcd.frame_uri_text(meta))
+
+    def test_empty_and_identity_still_zero_five(self):
+        self.assertEqual(map_from_pcd.parse_frame_transform(''), (0.0,) * 5)
+        self.assertEqual(map_from_pcd.parse_frame_transform('identity'), (0.0,) * 5)
+
+    def test_six_segments_rejected(self):
+        with self.assertRaises(SystemExit) as caught:
+            map_from_pcd.parse_frame_transform('1,2,3,4,5,6')
+        self.assertIn('E_MAP_FRAME_TRANSFORM', str(caught.exception))
+
+    def test_map_frame_accepts_five_zero_tuple(self):
+        points = np.array([[0.0, 0.0, 0.0]])
+        out, meta = map_from_pcd.resolve_pcd_frame(
+            points, 'map', '0,0,0,0,0', True, registering=True)
+        self.assertEqual(meta['transform'], [0.0, 0.0, 0.0, 0.0, 0.0])
 
 
 class RegistryFrameTests(unittest.TestCase):

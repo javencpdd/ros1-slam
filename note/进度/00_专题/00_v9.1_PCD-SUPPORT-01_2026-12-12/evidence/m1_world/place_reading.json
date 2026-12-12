@@ -1,0 +1,28 @@
+{
+ "collection": "data/maps/collections/m1_world_20261211_175756",
+ "place_from_collection_manifest": {
+  "hdl_hz": 9.97,
+  "pairs": 298,
+  "pair_quality": 0.997,
+  "err_median_dxy": 0.0521,
+  "err_p95_dxy": 0.1268,
+  "err_max_dxy": 0.1743,
+  "signed_dx": {
+   "mean": 0.0516,
+   "std": 0.0458
+  },
+  "signed_dy": {
+   "mean": 0.0053,
+   "std": 0.0074
+  },
+  "signed_dz": {
+   "mean": -0.11,
+   "std": 0.0
+  },
+  "gt_shift": {
+   "x": 0.0,
+   "y": 0.0
+  }
+ },
+ "note": "place 读数为该采集 manifest 原值（支撑面图不用于 HDL 全局定位，未重跑）；不宣称 PASS"
+}

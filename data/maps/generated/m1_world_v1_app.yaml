@@ -1,0 +1,34 @@
+{
+ "schema": "navigation_app/v1",
+ "execution_mode": "simulation",
+ "robot_id": "generic_sim",
+ "name": "m1_world_3d",
+ "graph": "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_gazebo_app_mapped.yaml",
+ "map": {
+  "id": "m1_world",
+  "version": 1
+ },
+ "task": "data/maps/generated/m1_world_v1_task.json",
+ "localization": {
+  "source": "carrier"
+ },
+ "carrier": {
+  "backend": "gazebo",
+  "model_name": "app_carrier",
+  "center_z": 0.1,
+  "snap_m": 0.03,
+  "spawn": true,
+  "world": "subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world",
+  "model_path": "data/maps/worlds",
+  "world_launch": "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/app_world.launch",
+  "simulation_declaration": "subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml"
+ },
+ "visualization": {
+  "markers": true,
+  "rviz": false
+ },
+ "global": {
+  "budget": 20000,
+  "min_clearance_m": 0.4
+ }
+}
