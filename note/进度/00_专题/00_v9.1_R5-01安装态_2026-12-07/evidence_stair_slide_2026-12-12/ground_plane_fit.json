@@ -1,11 +1,25 @@
 {
  "m1_world_v2": {
-  "raw_camera_init_plane": {
+  "raw_camera_init_full_points": {
+   "dz_dx": 0.2961,
+   "dz_dy": 0.00036,
+   "tilt_deg": 16.494,
+   "residual_rms_m": 0.4401
+  },
+  "raw_camera_init_subset_abs_z_lt_0p6_from_median": {
+   "n": 75903,
    "dz_dx": 0.21949,
    "dz_dy": -0.0013,
    "tilt_deg": 12.38
   },
-  "world_frame_plane_after_anchor": {
+  "world_frame_full_points": {
+   "dz_dx": 0.02713,
+   "dz_dy": 0.00031,
+   "tilt_deg": 1.554,
+   "residual_rms_m": 0.4221
+  },
+  "world_frame_subset_abs_z_lt_0p3": {
+   "n": 178875,
    "dz_dx": 0.00423,
    "dz_dy": 0.00349,
    "tilt_deg": 0.314,
@@ -13,12 +27,26 @@
   }
  },
  "m1_world": {
-  "raw_camera_init_plane": {
+  "raw_camera_init_full_points": {
+   "dz_dx": 0.27802,
+   "dz_dy": -0.00331,
+   "tilt_deg": 15.538,
+   "residual_rms_m": 0.314
+  },
+  "raw_camera_init_subset_abs_z_lt_0p6_from_median": {
+   "n": 86516,
    "dz_dx": 0.24456,
    "dz_dy": -0.00129,
    "tilt_deg": 13.742
   },
-  "world_frame_plane_after_anchor": {
+  "world_frame_full_points": {
+   "dz_dx": 0.00985,
+   "dz_dy": -0.00321,
+   "tilt_deg": 0.593,
+   "residual_rms_m": 0.3025
+  },
+  "world_frame_subset_abs_z_lt_0p3": {
+   "n": 207733,
    "dz_dx": -0.00094,
    "dz_dy": -0.002,
    "tilt_deg": 0.127,
@@ -26,12 +54,26 @@
   }
  },
  "nist_stairs_120": {
-  "raw_camera_init_plane": {
+  "raw_camera_init_full_points": {
+   "dz_dx": 0.26841,
+   "dz_dy": 6e-05,
+   "tilt_deg": 15.024,
+   "residual_rms_m": 0.1221
+  },
+  "raw_camera_init_subset_abs_z_lt_0p6_from_median": {
+   "n": 145146,
    "dz_dx": 0.26135,
    "dz_dy": -0.00039,
    "tilt_deg": 14.647
   },
-  "world_frame_plane_after_anchor": {
+  "world_frame_full_points": {
+   "dz_dx": 0.00048,
+   "dz_dy": 7e-05,
+   "tilt_deg": 0.028,
+   "residual_rms_m": 0.118
+  },
+  "world_frame_subset_abs_z_lt_0p3": {
+   "n": 453804,
    "dz_dx": 0.00056,
    "dz_dy": 0.00031,
    "tilt_deg": 0.037,
@@ -39,12 +81,26 @@
   }
  },
  "nist_stairs_120_s020x170": {
-  "raw_camera_init_plane": {
+  "raw_camera_init_full_points": {
+   "dz_dx": 0.26838,
+   "dz_dy": -0.00025,
+   "tilt_deg": 15.023,
+   "residual_rms_m": 0.1106
+  },
+  "raw_camera_init_subset_abs_z_lt_0p6_from_median": {
+   "n": 137193,
    "dz_dx": 0.22801,
    "dz_dy": 0.00397,
    "tilt_deg": 12.847
   },
-  "world_frame_plane_after_anchor": {
+  "world_frame_full_points": {
+   "dz_dx": 0.00045,
+   "dz_dy": -0.00025,
+   "tilt_deg": 0.029,
+   "residual_rms_m": 0.1069
+  },
+  "world_frame_subset_abs_z_lt_0p3": {
+   "n": 334244,
    "dz_dx": 0.00122,
    "dz_dy": -0.00123,
    "tilt_deg": 0.099,
