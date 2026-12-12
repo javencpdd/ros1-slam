@@ -1,0 +1,264 @@
+{
+ "source": "note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_stair_slide_2026-12-12/control_m1world/est_gt_log.json",
+ "est_frames": 486,
+ "gt_frames": 2432,
+ "est_frame_id": "map",
+ "est_child_frame_id": "base_link",
+ "gt_frame_id": "odom",
+ "window_sim_s": 48.501,
+ "baseline_pair_tol_0.02": {
+  "pairs": 485,
+  "pair_quality": 0.998,
+  "init_err_dxy": 0.095,
+  "median_dxy": 5.5904,
+  "p95_dxy": 38.5104,
+  "max_dxy": 39.0848,
+  "signed_dx": {
+   "mean": -6.9856,
+   "std": 10.2941
+  },
+  "signed_dy": {
+   "mean": -7.5743,
+   "std": 7.8799
+  },
+  "signed_dz": {
+   "mean": -0.11,
+   "std": 0.0
+  },
+  "final_est": [
+   -26.3437,
+   -19.8764,
+   0.0
+  ],
+  "final_gt": [
+   0.042,
+   -0.002,
+   0.11
+  ]
+ },
+ "segments_10s": [
+  {
+   "segment": "0-10s",
+   "n": 100,
+   "median_dxy": 0.1515,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    0.095,
+    -0.002
+   ],
+   "est_xy_last": [
+    0.653,
+    -8.124
+   ],
+   "gt_xy_first": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "segment": "10-20s",
+   "n": 100,
+   "median_dxy": 1.6796,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    0.738,
+    -7.94
+   ],
+   "est_xy_last": [
+    1.02,
+    -3.065
+   ],
+   "gt_xy_first": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "segment": "20-30s",
+   "n": 101,
+   "median_dxy": 5.4701,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    1.035,
+    -3.05
+   ],
+   "est_xy_last": [
+    -0.604,
+    -5.246
+   ],
+   "gt_xy_first": [
+    2.872,
+    0.004
+   ]
+  },
+  {
+   "segment": "30-40s",
+   "n": 99,
+   "median_dxy": 10.1505,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    -0.467,
+    -5.272
+   ],
+   "est_xy_last": [
+    -18.857,
+    -17.487
+   ],
+   "gt_xy_first": [
+    0.837,
+    -0.006
+   ]
+  },
+  {
+   "segment": "40-50s",
+   "n": 85,
+   "median_dxy": 37.0493,
+   "est_z": {
+    "min": 0.0,
+    "max": 0.0
+   },
+   "gt_z": {
+    "min": 0.11,
+    "max": 0.11
+   },
+   "est_xy_first": [
+    -19.103,
+    -17.595
+   ],
+   "est_xy_last": [
+    -26.344,
+    -19.876
+   ],
+   "gt_xy_first": [
+    0.042,
+    -0.002
+   ]
+  }
+ ],
+ "pair_tol_sweep": {
+  "0.005": {
+   "pairs": 344,
+   "pair_quality": 0.708,
+   "init_err_dxy": 0.095,
+   "median_dxy": 5.508,
+   "p95_dxy": 38.1834,
+   "max_dxy": 39.0134,
+   "signed_dx": {
+    "mean": -4.99,
+    "std": 8.5204
+   },
+   "signed_dy": {
+    "mean": -6.1456,
+    "std": 6.7306
+   },
+   "signed_dz": {
+    "mean": -0.11,
+    "std": 0.0
+   },
+   "final_est": [
+    -26.3437,
+    -19.8764,
+    0.0
+   ],
+   "final_gt": [
+    0.042,
+    -0.002,
+    0.11
+   ]
+  },
+  "0.02": {
+   "pairs": 485,
+   "pair_quality": 0.998,
+   "init_err_dxy": 0.095,
+   "median_dxy": 5.5904,
+   "p95_dxy": 38.5104,
+   "max_dxy": 39.0848,
+   "signed_dx": {
+    "mean": -6.9856,
+    "std": 10.2941
+   },
+   "signed_dy": {
+    "mean": -7.5743,
+    "std": 7.8799
+   },
+   "signed_dz": {
+    "mean": -0.11,
+    "std": 0.0
+   },
+   "final_est": [
+    -26.3437,
+    -19.8764,
+    0.0
+   ],
+   "final_gt": [
+    0.042,
+    -0.002,
+    0.11
+   ]
+  },
+  "0.05": {
+   "pairs": 485,
+   "pair_quality": 0.998,
+   "init_err_dxy": 0.095,
+   "median_dxy": 5.5904,
+   "p95_dxy": 38.5104,
+   "max_dxy": 39.0848,
+   "signed_dx": {
+    "mean": -6.9856,
+    "std": 10.2941
+   },
+   "signed_dy": {
+    "mean": -7.5743,
+    "std": 7.8799
+   },
+   "signed_dz": {
+    "mean": -0.11,
+    "std": 0.0
+   },
+   "final_est": [
+    -26.3437,
+    -19.8764,
+    0.0
+   ],
+   "final_gt": [
+    0.042,
+    -0.002,
+    0.11
+   ]
+  }
+ },
+ "anchor_corrected_world_frame": {
+  "init_err_dxy": 0.0918,
+  "median_dxy": 5.5599,
+  "p95_dxy": 37.6968,
+  "max_dxy": 38.2672
+ }
+}

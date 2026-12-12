@@ -1,0 +1,733 @@
+[31m[ERROR] [1797086993.993203618, 1.220000000]: globalmap has not been received!![0m
+[31m[ERROR] [1797086994.154917952, 1.301000000]: globalmap has not been received!![0m
+[31m[ERROR] [1797086994.413766083, 1.402000000]: globalmap has not been received!![0m
+[31m[ERROR] [1797086994.614345207, 1.502000000]: globalmap has not been received!![0m
+[0m[ INFO] [1797086993.374673925]: Initializing nodelet with 72 worker threads.[0m
+[0m[ INFO] [1797086993.554682448]: create registration method for localization[0m
+[0m[ INFO] [1797086993.557772750]: NDT_OMP is selected[0m
+[0m[ INFO] [1797086993.557897411]: search_method DIRECT1 is selected[0m
+[0m[ INFO] [1797086993.557914485]: create registration method for fallback during relocalization[0m
+[0m[ INFO] [1797086993.561417076]: NDT_OMP is selected[0m
+[0m[ INFO] [1797086993.561448119]: search_method DIRECT1 is selected[0m
+[0m[ INFO] [1797086993.562258372]: initialize pose estimator with specified parameters!![0m
+[0m[ INFO] [1797086994.730160626, 1.525000000]: globalmap received![0m
+[0m[ INFO] [1797086994.734246568, 1.527000000]: globalmap received: 49171 points -> NDT target[0m
+[0m[ INFO] [1797086994.738028559, 1.529000000]: use global map: 0[0m
+[0m[ INFO] [1797086994.980228585, 1.638000000]: scan: raw=5496 filtered=82[0m
+[0m[ INFO] [1797086994.983174067, 1.639000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797086995.061709750, 1.671000000]: align done: 82 points[0m
+[0m[ INFO] [1797086995.125234188, 1.702000000]: scan: raw=5470 filtered=94[0m
+[0m[ INFO] [1797086995.127114795, 1.702000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797086995.150175540, 1.703000000]: align done: 94 points[0m
+[0m[ INFO] [1797086995.355830721, 1.802000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797086995.359653939, 1.804000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797086995.385286929, 1.804000000]: align done: 104 points[0m
+[0m[ INFO] [1797086995.591329168, 1.905000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797086995.593786713, 1.906000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797086995.629201695, 1.908000000]: align done: 90 points[0m
+[0m[ INFO] [1797086995.820531846, 2.000000000]: scan: raw=5485 filtered=73[0m
+[0m[ INFO] [1797086995.822768541, 2.000000000]: align begin: target=49171 source=73[0m
+[0m[ INFO] [1797086995.902365539, 2.016000000]: align done: 73 points[0m
+[0m[ INFO] [1797086996.077256093, 2.103000000]: scan: raw=5463 filtered=90[0m
+[0m[ INFO] [1797086996.080773128, 2.103000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797086996.149515711, 2.125000000]: align done: 90 points[0m
+[0m[ INFO] [1797086996.305541818, 2.203000000]: scan: raw=5455 filtered=111[0m
+[0m[ INFO] [1797086996.308963453, 2.205000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797086996.343412456, 2.209000000]: align done: 111 points[0m
+[0m[ INFO] [1797086996.540360043, 2.302000000]: scan: raw=5475 filtered=86[0m
+[0m[ INFO] [1797086996.543138521, 2.302000000]: align begin: target=49171 source=86[0m
+[0m[ INFO] [1797086996.568380967, 2.302000000]: align done: 86 points[0m
+[0m[ INFO] [1797086996.775498280, 2.401000000]: scan: raw=5490 filtered=74[0m
+[0m[ INFO] [1797086996.778359715, 2.401000000]: align begin: target=49171 source=74[0m
+[0m[ INFO] [1797086996.821169964, 2.408000000]: align done: 74 points[0m
+[0m[ INFO] [1797086997.130823538, 2.549000000]: scan: raw=5477 filtered=94[0m
+[0m[ INFO] [1797086997.132936999, 2.550000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797086997.214454529, 2.589000000]: align done: 94 points[0m
+[0m[ INFO] [1797086997.239669438, 2.602000000]: scan: raw=5445 filtered=111[0m
+[0m[ INFO] [1797086997.243026038, 2.602000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797086997.306236142, 2.616000000]: align done: 111 points[0m
+[0m[ INFO] [1797086997.478087903, 2.704000000]: scan: raw=5468 filtered=84[0m
+[0m[ INFO] [1797086997.482343365, 2.706000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797086997.552036217, 2.722000000]: align done: 84 points[0m
+[0m[ INFO] [1797086997.713494385, 2.804000000]: scan: raw=5494 filtered=76[0m
+[0m[ INFO] [1797086997.716689271, 2.806000000]: align begin: target=49171 source=76[0m
+[0m[ INFO] [1797086997.803230783, 2.827000000]: align done: 76 points[0m
+[0m[ INFO] [1797086997.952615129, 2.903000000]: scan: raw=5479 filtered=93[0m
+[0m[ INFO] [1797086997.956102133, 2.903000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797086997.983156789, 2.903000000]: align done: 93 points[0m
+[0m[ INFO] [1797086998.272059737, 3.034000000]: scan: raw=5451 filtered=108[0m
+[0m[ INFO] [1797086998.273890075, 3.035000000]: align begin: target=49171 source=108[0m
+[0m[ INFO] [1797086998.292411541, 3.044000000]: align done: 108 points[0m
+[0m[ INFO] [1797086998.457412021, 3.104000000]: scan: raw=5471 filtered=98[0m
+[0m[ INFO] [1797086998.459030502, 3.105000000]: align begin: target=49171 source=98[0m
+[0m[ INFO] [1797086998.538632764, 3.143000000]: align done: 98 points[0m
+[0m[ INFO] [1797086998.657817184, 3.203000000]: scan: raw=5500 filtered=81[0m
+[0m[ INFO] [1797086998.661526926, 3.205000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797086998.726208528, 3.222000000]: align done: 81 points[0m
+[0m[ INFO] [1797086998.888737742, 3.303000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797086998.892258772, 3.304000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797086998.906241099, 3.304000000]: align done: 90 points[0m
+[0m[ INFO] [1797086999.139036142, 3.402000000]: scan: raw=5439 filtered=105[0m
+[0m[ INFO] [1797086999.141795484, 3.404000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797086999.204590109, 3.434000000]: align done: 105 points[0m
+[0m[ INFO] [1797086999.439106477, 3.541000000]: scan: raw=5464 filtered=91[0m
+[0m[ INFO] [1797086999.440735648, 3.542000000]: align begin: target=49171 source=91[0m
+[0m[ INFO] [1797086999.511778599, 3.575000000]: align done: 91 points[0m
+[0m[ INFO] [1797086999.685216333, 3.653000000]: scan: raw=5499 filtered=82[0m
+[0m[ INFO] [1797086999.686414668, 3.653000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797086999.755472498, 3.684000000]: align done: 82 points[0m
+[0m[ INFO] [1797086999.791353226, 3.703000000]: scan: raw=5484 filtered=82[0m
+[0m[ INFO] [1797086999.792981052, 3.704000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797086999.807248072, 3.705000000]: align done: 82 points[0m
+[0m[ INFO] [1797087000.020081616, 3.800000000]: scan: raw=5456 filtered=96[0m
+[0m[ INFO] [1797087000.022021529, 3.800000000]: align begin: target=49171 source=96[0m
+[0m[ INFO] [1797087000.098817768, 3.826000000]: align done: 96 points[0m
+[0m[ INFO] [1797087000.245795026, 3.902000000]: scan: raw=5453 filtered=93[0m
+[0m[ INFO] [1797087000.247781350, 3.903000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087000.277170493, 3.904000000]: align done: 93 points[0m
+[0m[ INFO] [1797087000.490983228, 4.002000000]: scan: raw=5498 filtered=82[0m
+[0m[ INFO] [1797087000.492797108, 4.003000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087000.567603777, 4.037000000]: align done: 82 points[0m
+[0m[ INFO] [1797087000.802354701, 4.148000000]: scan: raw=5487 filtered=84[0m
+[0m[ INFO] [1797087000.804883401, 4.150000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087000.927847730, 4.192000000]: align done: 84 points[0m
+[0m[ INFO] [1797087000.998606685, 4.229000000]: scan: raw=5460 filtered=105[0m
+[0m[ INFO] [1797087001.000575148, 4.230000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087001.067118188, 4.263000000]: align done: 105 points[0m
+[0m[ INFO] [1797087001.196358888, 4.321000000]: scan: raw=5497 filtered=82[0m
+[0m[ INFO] [1797087001.198647808, 4.323000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087001.212918236, 4.328000000]: align done: 82 points[0m
+[0m[ INFO] [1797087001.403121267, 4.417000000]: scan: raw=5482 filtered=87[0m
+[0m[ INFO] [1797087001.405679359, 4.419000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087001.491361138, 4.455000000]: align done: 87 points[0m
+[0m[ INFO] [1797087001.671104129, 4.540000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087001.672996067, 4.541000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087001.744486477, 4.573000000]: align done: 104 points[0m
+[0m[ INFO] [1797087001.838595794, 4.615000000]: scan: raw=5453 filtered=89[0m
+[0m[ INFO] [1797087001.840722540, 4.616000000]: align begin: target=49171 source=89[0m
+[0m[ INFO] [1797087001.866277227, 4.627000000]: align done: 89 points[0m
+[0m[ INFO] [1797087002.048405185, 4.712000000]: scan: raw=5496 filtered=81[0m
+[0m[ INFO] [1797087002.050157405, 4.713000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087002.070102148, 4.722000000]: align done: 81 points[0m
+[0m[ INFO] [1797087002.263802860, 4.812000000]: scan: raw=5487 filtered=85[0m
+[0m[ INFO] [1797087002.265316561, 4.813000000]: align begin: target=49171 source=85[0m
+[0m[ INFO] [1797087002.285040050, 4.823000000]: align done: 85 points[0m
+[0m[ INFO] [1797087002.476045337, 4.910000000]: scan: raw=5454 filtered=99[0m
+[0m[ INFO] [1797087002.477738901, 4.911000000]: align begin: target=49171 source=99[0m
+[0m[ INFO] [1797087002.499201955, 4.921000000]: align done: 99 points[0m
+[0m[ INFO] [1797087002.711960927, 5.019000000]: scan: raw=5442 filtered=94[0m
+[0m[ INFO] [1797087002.713524282, 5.020000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087002.717014664, 5.021000000]: align done: 94 points[0m
+[0m[ INFO] [1797087002.921343114, 5.113000000]: scan: raw=5495 filtered=81[0m
+[0m[ INFO] [1797087002.922966320, 5.114000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087002.944043876, 5.124000000]: align done: 81 points[0m
+[0m[ INFO] [1797087003.164111354, 5.224000000]: scan: raw=5493 filtered=82[0m
+[0m[ INFO] [1797087003.165800408, 5.225000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087003.189112770, 5.236000000]: align done: 82 points[0m
+[0m[ INFO] [1797087003.372752809, 5.319000000]: scan: raw=5467 filtered=102[0m
+[0m[ INFO] [1797087003.375015753, 5.320000000]: align begin: target=49171 source=102[0m
+[0m[ INFO] [1797087003.397056458, 5.331000000]: align done: 102 points[0m
+[0m[ INFO] [1797087003.584611822, 5.417000000]: scan: raw=5445 filtered=97[0m
+[0m[ INFO] [1797087003.586535041, 5.418000000]: align begin: target=49171 source=97[0m
+[0m[ INFO] [1797087003.657635927, 5.452000000]: align done: 97 points[0m
+[0m[ INFO] [1797087003.810448428, 5.521000000]: scan: raw=5486 filtered=87[0m
+[0m[ INFO] [1797087003.812142183, 5.522000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087003.884849790, 5.555000000]: align done: 87 points[0m
+[0m[ INFO] [1797087004.015833641, 5.613000000]: scan: raw=5496 filtered=82[0m
+[0m[ INFO] [1797087004.017422808, 5.614000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087004.088340447, 5.650000000]: align done: 82 points[0m
+[0m[ INFO] [1797087004.247740368, 5.719000000]: scan: raw=5470 filtered=94[0m
+[0m[ INFO] [1797087004.250514183, 5.720000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087004.271331110, 5.728000000]: align done: 94 points[0m
+[0m[ INFO] [1797087004.463543624, 5.818000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087004.465116551, 5.819000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087004.533204369, 5.851000000]: align done: 104 points[0m
+[0m[ INFO] [1797087004.699226113, 5.926000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087004.700817513, 5.927000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087004.725125350, 5.940000000]: align done: 90 points[0m
+[0m[ INFO] [1797087004.912716781, 6.026000000]: scan: raw=5485 filtered=73[0m
+[0m[ INFO] [1797087004.914330327, 6.027000000]: align begin: target=49171 source=73[0m
+[0m[ INFO] [1797087004.933140715, 6.035000000]: align done: 73 points[0m
+[0m[ INFO] [1797087005.119668110, 6.121000000]: scan: raw=5463 filtered=90[0m
+[0m[ INFO] [1797087005.120960873, 6.121000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087005.127428029, 6.121000000]: align done: 90 points[0m
+[0m[ INFO] [1797087005.330566005, 6.217000000]: scan: raw=5455 filtered=111[0m
+[0m[ INFO] [1797087005.332122111, 6.218000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087005.340940815, 6.222000000]: align done: 111 points[0m
+[0m[ INFO] [1797087005.546850323, 6.316000000]: scan: raw=5475 filtered=86[0m
+[0m[ INFO] [1797087005.548479130, 6.317000000]: align begin: target=49171 source=86[0m
+[0m[ INFO] [1797087005.559478680, 6.321000000]: align done: 86 points[0m
+[0m[ INFO] [1797087005.772123120, 6.420000000]: scan: raw=5490 filtered=74[0m
+[0m[ INFO] [1797087005.773674920, 6.421000000]: align begin: target=49171 source=74[0m
+[0m[ INFO] [1797087005.846927340, 6.457000000]: align done: 74 points[0m
+[0m[ INFO] [1797087005.990270031, 6.519000000]: scan: raw=5477 filtered=94[0m
+[0m[ INFO] [1797087005.991913643, 6.520000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087005.995404023, 6.520000000]: align done: 94 points[0m
+[0m[ INFO] [1797087006.208073090, 6.618000000]: scan: raw=5445 filtered=111[0m
+[0m[ INFO] [1797087006.209724280, 6.618000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087006.234284928, 6.629000000]: align done: 111 points[0m
+[0m[ INFO] [1797087006.436365745, 6.722000000]: scan: raw=5468 filtered=84[0m
+[0m[ INFO] [1797087006.438002742, 6.723000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087006.508189982, 6.756000000]: align done: 84 points[0m
+[0m[ INFO] [1797087006.656836801, 6.822000000]: scan: raw=5494 filtered=76[0m
+[0m[ INFO] [1797087006.658544528, 6.823000000]: align begin: target=49171 source=76[0m
+[0m[ INFO] [1797087006.685941655, 6.836000000]: align done: 76 points[0m
+[0m[ INFO] [1797087006.867172290, 6.920000000]: scan: raw=5479 filtered=93[0m
+[0m[ INFO] [1797087006.868274890, 6.920000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087006.884338117, 6.928000000]: align done: 93 points[0m
+[0m[ INFO] [1797087007.069771936, 7.013000000]: scan: raw=5451 filtered=108[0m
+[0m[ INFO] [1797087007.071407513, 7.014000000]: align begin: target=49171 source=108[0m
+[0m[ INFO] [1797087007.094209821, 7.024000000]: align done: 108 points[0m
+[0m[ INFO] [1797087007.296433589, 7.118000000]: scan: raw=5471 filtered=98[0m
+[0m[ INFO] [1797087007.298018911, 7.119000000]: align begin: target=49171 source=98[0m
+[0m[ INFO] [1797087007.369793893, 7.151000000]: align done: 98 points[0m
+[0m[ INFO] [1797087007.524077380, 7.220000000]: scan: raw=5500 filtered=81[0m
+[0m[ INFO] [1797087007.525974300, 7.221000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087007.556800446, 7.235000000]: align done: 81 points[0m
+[0m[ INFO] [1797087007.742548455, 7.320000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087007.744546946, 7.321000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087007.769180126, 7.333000000]: align done: 90 points[0m
+[0m[ INFO] [1797087007.978072495, 7.430000000]: scan: raw=5439 filtered=105[0m
+[0m[ INFO] [1797087007.979909326, 7.431000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087008.044162053, 7.460000000]: align done: 105 points[0m
+[0m[ INFO] [1797087008.163309591, 7.514000000]: scan: raw=5464 filtered=91[0m
+[0m[ INFO] [1797087008.165077149, 7.514000000]: align begin: target=49171 source=91[0m
+[0m[ INFO] [1797087008.171431835, 7.515000000]: align done: 91 points[0m
+[0m[ INFO] [1797087008.384905684, 7.617000000]: scan: raw=5499 filtered=82[0m
+[0m[ INFO] [1797087008.386534950, 7.618000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087008.390470727, 7.619000000]: align done: 82 points[0m
+[0m[ INFO] [1797087008.606625902, 7.720000000]: scan: raw=5484 filtered=82[0m
+[0m[ INFO] [1797087008.608338499, 7.721000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087008.627587745, 7.730000000]: align done: 82 points[0m
+[0m[ INFO] [1797087008.816219571, 7.817000000]: scan: raw=5456 filtered=96[0m
+[0m[ INFO] [1797087008.817943587, 7.818000000]: align begin: target=49171 source=96[0m
+[0m[ INFO] [1797087008.893144105, 7.855000000]: align done: 96 points[0m
+[0m[ INFO] [1797087009.043020880, 7.922000000]: scan: raw=5453 filtered=93[0m
+[0m[ INFO] [1797087009.044593354, 7.923000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087009.072371318, 7.937000000]: align done: 93 points[0m
+[0m[ INFO] [1797087009.248113976, 8.017000000]: scan: raw=5498 filtered=82[0m
+[0m[ INFO] [1797087009.250356980, 8.018000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087009.306192668, 8.045000000]: align done: 82 points[0m
+[0m[ INFO] [1797087009.456949696, 8.113000000]: scan: raw=5487 filtered=84[0m
+[0m[ INFO] [1797087009.458459797, 8.113000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087009.484561498, 8.125000000]: align done: 84 points[0m
+[0m[ INFO] [1797087009.686327293, 8.221000000]: scan: raw=5460 filtered=105[0m
+[0m[ INFO] [1797087009.687664128, 8.221000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087009.710768999, 8.230000000]: align done: 105 points[0m
+[0m[ INFO] [1797087009.919712498, 8.328000000]: scan: raw=5497 filtered=82[0m
+[0m[ INFO] [1797087009.921376213, 8.329000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087009.990224595, 8.361000000]: align done: 82 points[0m
+[0m[ INFO] [1797087010.132582164, 8.426000000]: scan: raw=5482 filtered=87[0m
+[0m[ INFO] [1797087010.134851666, 8.427000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087010.221490274, 8.465000000]: align done: 87 points[0m
+[0m[ INFO] [1797087010.343574345, 8.521000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087010.345375469, 8.522000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087010.416646042, 8.557000000]: align done: 104 points[0m
+[0m[ INFO] [1797087010.543089681, 8.614000000]: scan: raw=5453 filtered=89[0m
+[0m[ INFO] [1797087010.544511997, 8.615000000]: align begin: target=49171 source=89[0m
+[0m[ INFO] [1797087010.615037501, 8.650000000]: align done: 89 points[0m
+[0m[ INFO] [1797087010.764616939, 8.718000000]: scan: raw=5496 filtered=81[0m
+[0m[ INFO] [1797087010.766447522, 8.719000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087010.830900290, 8.750000000]: align done: 81 points[0m
+[0m[ INFO] [1797087011.012926302, 8.831000000]: scan: raw=5487 filtered=85[0m
+[0m[ INFO] [1797087011.014554600, 8.832000000]: align begin: target=49171 source=85[0m
+[0m[ INFO] [1797087011.082305023, 8.865000000]: align done: 85 points[0m
+[0m[ INFO] [1797087011.197239287, 8.914000000]: scan: raw=5454 filtered=99[0m
+[0m[ INFO] [1797087011.198821619, 8.915000000]: align begin: target=49171 source=99[0m
+[0m[ INFO] [1797087011.275270623, 8.950000000]: align done: 99 points[0m
+[0m[ INFO] [1797087011.417322618, 9.015000000]: scan: raw=5442 filtered=94[0m
+[0m[ INFO] [1797087011.419012158, 9.016000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087011.484500482, 9.047000000]: align done: 94 points[0m
+[0m[ INFO] [1797087011.629579583, 9.113000000]: scan: raw=5495 filtered=81[0m
+[0m[ INFO] [1797087011.631348656, 9.114000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087011.699527856, 9.146000000]: align done: 81 points[0m
+[0m[ INFO] [1797087011.917490549, 9.237000000]: scan: raw=5493 filtered=82[0m
+[0m[ INFO] [1797087011.919613036, 9.238000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087011.939506531, 9.247000000]: align done: 82 points[0m
+[0m[ INFO] [1797087012.105034319, 9.323000000]: scan: raw=5467 filtered=102[0m
+[0m[ INFO] [1797087012.106587586, 9.324000000]: align begin: target=49171 source=102[0m
+[0m[ INFO] [1797087012.127048263, 9.334000000]: align done: 102 points[0m
+[0m[ INFO] [1797087012.295338021, 9.411000000]: scan: raw=5445 filtered=97[0m
+[0m[ INFO] [1797087012.297005960, 9.412000000]: align begin: target=49171 source=97[0m
+[0m[ INFO] [1797087012.345427017, 9.436000000]: align done: 97 points[0m
+[0m[ INFO] [1797087012.518134637, 9.513000000]: scan: raw=5486 filtered=87[0m
+[0m[ INFO] [1797087012.519700414, 9.514000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087012.541250885, 9.524000000]: align done: 87 points[0m
+[0m[ INFO] [1797087012.733369269, 9.612000000]: scan: raw=5496 filtered=82[0m
+[0m[ INFO] [1797087012.735728430, 9.613000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087012.806451041, 9.645000000]: align done: 82 points[0m
+[0m[ INFO] [1797087012.965080621, 9.717000000]: scan: raw=5470 filtered=94[0m
+[0m[ INFO] [1797087012.967358749, 9.718000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087013.028565460, 9.748000000]: align done: 94 points[0m
+[0m[ INFO] [1797087013.192660028, 9.824000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087013.194404963, 9.825000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087013.256116490, 9.852000000]: align done: 104 points[0m
+[0m[ INFO] [1797087013.400153838, 9.918000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087013.403035248, 9.920000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087013.433962262, 9.934000000]: align done: 90 points[0m
+[0m[ INFO] [1797087013.604537021, 10.014000000]: scan: raw=5485 filtered=73[0m
+[0m[ INFO] [1797087013.606665170, 10.015000000]: align begin: target=49171 source=73[0m
+[0m[ INFO] [1797087013.609587628, 10.015000000]: align done: 73 points[0m
+[0m[ INFO] [1797087013.822639523, 10.115000000]: scan: raw=5463 filtered=90[0m
+[0m[ INFO] [1797087013.824446705, 10.116000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087013.857270760, 10.131000000]: align done: 90 points[0m
+[0m[ INFO] [1797087014.058803413, 10.225000000]: scan: raw=5455 filtered=111[0m
+[0m[ INFO] [1797087014.060503638, 10.226000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087014.135309705, 10.262000000]: align done: 111 points[0m
+[0m[ INFO] [1797087014.272507056, 10.322000000]: scan: raw=5475 filtered=86[0m
+[0m[ INFO] [1797087014.273628193, 10.322000000]: align begin: target=49171 source=86[0m
+[0m[ INFO] [1797087014.293257085, 10.332000000]: align done: 86 points[0m
+[0m[ INFO] [1797087014.480948901, 10.418000000]: scan: raw=5490 filtered=74[0m
+[0m[ INFO] [1797087014.482838315, 10.419000000]: align begin: target=49171 source=74[0m
+[0m[ INFO] [1797087014.552624667, 10.452000000]: align done: 74 points[0m
+[0m[ INFO] [1797087014.706570101, 10.521000000]: scan: raw=5477 filtered=94[0m
+[0m[ INFO] [1797087014.708313088, 10.522000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087014.779026884, 10.557000000]: align done: 94 points[0m
+[0m[ INFO] [1797087014.907667215, 10.614000000]: scan: raw=5445 filtered=111[0m
+[0m[ INFO] [1797087014.909503583, 10.615000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087014.923567565, 10.621000000]: align done: 111 points[0m
+[0m[ INFO] [1797087015.135578768, 10.718000000]: scan: raw=5468 filtered=84[0m
+[0m[ INFO] [1797087015.136794224, 10.719000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087015.144155896, 10.722000000]: align done: 84 points[0m
+[0m[ INFO] [1797087015.349678457, 10.816000000]: scan: raw=5494 filtered=76[0m
+[0m[ INFO] [1797087015.350808859, 10.817000000]: align begin: target=49171 source=76[0m
+[0m[ INFO] [1797087015.419477937, 10.851000000]: align done: 76 points[0m
+[0m[ INFO] [1797087015.571309751, 10.920000000]: scan: raw=5479 filtered=93[0m
+[0m[ INFO] [1797087015.572665320, 10.920000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087015.592225681, 10.930000000]: align done: 93 points[0m
+[0m[ INFO] [1797087015.786714096, 11.019000000]: scan: raw=5451 filtered=108[0m
+[0m[ INFO] [1797087015.788377156, 11.020000000]: align begin: target=49171 source=108[0m
+[0m[ INFO] [1797087015.849433694, 11.048000000]: align done: 108 points[0m
+[0m[ INFO] [1797087016.009906170, 11.121000000]: scan: raw=5471 filtered=98[0m
+[0m[ INFO] [1797087016.011591411, 11.122000000]: align begin: target=49171 source=98[0m
+[0m[ INFO] [1797087016.091725712, 11.156000000]: align done: 98 points[0m
+[0m[ INFO] [1797087016.237889404, 11.224000000]: scan: raw=5500 filtered=81[0m
+[0m[ INFO] [1797087016.240165362, 11.225000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087016.271993190, 11.240000000]: align done: 81 points[0m
+[0m[ INFO] [1797087016.451161955, 11.323000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087016.453072879, 11.324000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087016.469078459, 11.332000000]: align done: 90 points[0m
+[0m[ INFO] [1797087016.647097681, 11.414000000]: scan: raw=5439 filtered=105[0m
+[0m[ INFO] [1797087016.649832096, 11.416000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087016.686018046, 11.433000000]: align done: 105 points[0m
+[0m[ INFO] [1797087016.867931133, 11.518000000]: scan: raw=5464 filtered=91[0m
+[0m[ INFO] [1797087016.869638341, 11.519000000]: align begin: target=49171 source=91[0m
+[0m[ INFO] [1797087016.937738907, 11.553000000]: align done: 91 points[0m
+[0m[ INFO] [1797087017.083186921, 11.618000000]: scan: raw=5499 filtered=82[0m
+[0m[ INFO] [1797087017.084772294, 11.619000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087017.094127495, 11.623000000]: align done: 82 points[0m
+[0m[ INFO] [1797087017.308352581, 11.722000000]: scan: raw=5484 filtered=82[0m
+[0m[ INFO] [1797087017.310002420, 11.723000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087017.378226896, 11.755000000]: align done: 82 points[0m
+[0m[ INFO] [1797087017.516513197, 11.816000000]: scan: raw=5456 filtered=96[0m
+[0m[ INFO] [1797087017.518441398, 11.817000000]: align begin: target=49171 source=96[0m
+[0m[ INFO] [1797087017.548028100, 11.830000000]: align done: 96 points[0m
+[0m[ INFO] [1797087017.724797364, 11.912000000]: scan: raw=5453 filtered=93[0m
+[0m[ INFO] [1797087017.726086184, 11.913000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087017.731963250, 11.913000000]: align done: 93 points[0m
+[0m[ INFO] [1797087017.950841400, 12.018000000]: scan: raw=5498 filtered=82[0m
+[0m[ INFO] [1797087017.952490593, 12.019000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087018.018430286, 12.051000000]: align done: 82 points[0m
+[0m[ INFO] [1797087018.181421811, 12.126000000]: scan: raw=5487 filtered=84[0m
+[0m[ INFO] [1797087018.182738456, 12.126000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087018.223073277, 12.145000000]: align done: 84 points[0m
+[0m[ INFO] [1797087018.382442758, 12.217000000]: scan: raw=5460 filtered=105[0m
+[0m[ INFO] [1797087018.384047607, 12.218000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087018.388691911, 12.218000000]: align done: 105 points[0m
+[0m[ INFO] [1797087018.600186495, 12.318000000]: scan: raw=5497 filtered=82[0m
+[0m[ INFO] [1797087018.601750600, 12.319000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087018.691650932, 12.360000000]: align done: 82 points[0m
+[0m[ INFO] [1797087018.829757938, 12.423000000]: scan: raw=5482 filtered=87[0m
+[0m[ INFO] [1797087018.831333625, 12.423000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087018.904338092, 12.457000000]: align done: 87 points[0m
+[0m[ INFO] [1797087019.046319026, 12.523000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087019.048254977, 12.524000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087019.106212789, 12.551000000]: align done: 104 points[0m
+[0m[ INFO] [1797087019.263170649, 12.623000000]: scan: raw=5453 filtered=89[0m
+[0m[ INFO] [1797087019.264700310, 12.624000000]: align begin: target=49171 source=89[0m
+[0m[ INFO] [1797087019.300011526, 12.641000000]: align done: 89 points[0m
+[0m[ INFO] [1797087019.468576121, 12.719000000]: scan: raw=5496 filtered=81[0m
+[0m[ INFO] [1797087019.470130300, 12.719000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087019.538673486, 12.753000000]: align done: 81 points[0m
+[0m[ INFO] [1797087019.685538128, 12.819000000]: scan: raw=5487 filtered=85[0m
+[0m[ INFO] [1797087019.687234363, 12.819000000]: align begin: target=49171 source=85[0m
+[0m[ INFO] [1797087019.708095163, 12.829000000]: align done: 85 points[0m
+[0m[ INFO] [1797087019.899905182, 12.917000000]: scan: raw=5454 filtered=99[0m
+[0m[ INFO] [1797087019.901521491, 12.918000000]: align begin: target=49171 source=99[0m
+[0m[ INFO] [1797087019.926702036, 12.929000000]: align done: 99 points[0m
+[0m[ INFO] [1797087020.122997807, 13.020000000]: scan: raw=5442 filtered=94[0m
+[0m[ INFO] [1797087020.124537374, 13.021000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087020.161608704, 13.039000000]: align done: 94 points[0m
+[0m[ INFO] [1797087020.360839446, 13.129000000]: scan: raw=5495 filtered=81[0m
+[0m[ INFO] [1797087020.362312455, 13.130000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087020.386088921, 13.137000000]: align done: 81 points[0m
+[0m[ INFO] [1797087020.564611818, 13.221000000]: scan: raw=5493 filtered=82[0m
+[0m[ INFO] [1797087020.566066634, 13.221000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087020.573244342, 13.225000000]: align done: 82 points[0m
+[0m[ INFO] [1797087020.776940295, 13.319000000]: scan: raw=5467 filtered=102[0m
+[0m[ INFO] [1797087020.778261428, 13.320000000]: align begin: target=49171 source=102[0m
+[0m[ INFO] [1797087020.796514298, 13.328000000]: align done: 102 points[0m
+[0m[ INFO] [1797087020.998729277, 13.421000000]: scan: raw=5445 filtered=97[0m
+[0m[ INFO] [1797087021.000294536, 13.422000000]: align begin: target=49171 source=97[0m
+[0m[ INFO] [1797087021.087261740, 13.463000000]: align done: 97 points[0m
+[0m[ INFO] [1797087021.206344757, 13.515000000]: scan: raw=5486 filtered=87[0m
+[0m[ INFO] [1797087021.207939607, 13.516000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087021.232207655, 13.529000000]: align done: 87 points[0m
+[0m[ INFO] [1797087021.450017817, 13.628000000]: scan: raw=5496 filtered=82[0m
+[0m[ INFO] [1797087021.452108257, 13.629000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087021.537681604, 13.665000000]: align done: 82 points[0m
+[0m[ INFO] [1797087021.694572365, 13.734000000]: scan: raw=5470 filtered=94[0m
+[0m[ INFO] [1797087021.696172088, 13.735000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087021.769195054, 13.768000000]: align done: 94 points[0m
+[0m[ INFO] [1797087021.888656125, 13.822000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087021.890407015, 13.823000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087021.956824845, 13.857000000]: align done: 104 points[0m
+[0m[ INFO] [1797087022.097978747, 13.920000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087022.099581833, 13.921000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087022.134237910, 13.937000000]: align done: 90 points[0m
+[0m[ INFO] [1797087022.323201872, 14.025000000]: scan: raw=5485 filtered=73[0m
+[0m[ INFO] [1797087022.324882342, 14.025000000]: align begin: target=49171 source=73[0m
+[0m[ INFO] [1797087022.356885419, 14.039000000]: align done: 73 points[0m
+[0m[ INFO] [1797087022.554463068, 14.131000000]: scan: raw=5463 filtered=90[0m
+[0m[ INFO] [1797087022.556121998, 14.132000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087022.595779595, 14.146000000]: align done: 90 points[0m
+[0m[ INFO] [1797087022.760162324, 14.222000000]: scan: raw=5455 filtered=111[0m
+[0m[ INFO] [1797087022.761675359, 14.223000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087022.954482571, 14.294000000]: align done: 111 points[0m
+[0m[ INFO] [1797087023.023280341, 14.334000000]: scan: raw=5475 filtered=86[0m
+[0m[ INFO] [1797087023.024607231, 14.334000000]: align begin: target=49171 source=86[0m
+[0m[ INFO] [1797087023.110822215, 14.377000000]: align done: 86 points[0m
+[0m[ INFO] [1797087023.226077282, 14.431000000]: scan: raw=5490 filtered=74[0m
+[0m[ INFO] [1797087023.227728028, 14.432000000]: align begin: target=49171 source=74[0m
+[0m[ INFO] [1797087023.276938844, 14.456000000]: align done: 74 points[0m
+[0m[ INFO] [1797087023.435230707, 14.531000000]: scan: raw=5477 filtered=94[0m
+[0m[ INFO] [1797087023.436722250, 14.531000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087023.471699091, 14.545000000]: align done: 94 points[0m
+[0m[ INFO] [1797087023.630061226, 14.620000000]: scan: raw=5445 filtered=111[0m
+[0m[ INFO] [1797087023.631128923, 14.621000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087023.654188237, 14.631000000]: align done: 111 points[0m
+[0m[ INFO] [1797087023.841765411, 14.720000000]: scan: raw=5468 filtered=84[0m
+[0m[ INFO] [1797087023.843586032, 14.721000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087023.929358284, 14.762000000]: align done: 84 points[0m
+[0m[ INFO] [1797087024.068526505, 14.825000000]: scan: raw=5494 filtered=76[0m
+[0m[ INFO] [1797087024.070742702, 14.826000000]: align begin: target=49171 source=76[0m
+[0m[ INFO] [1797087024.155179409, 14.869000000]: align done: 76 points[0m
+[0m[ INFO] [1797087024.281684343, 14.925000000]: scan: raw=5479 filtered=93[0m
+[0m[ INFO] [1797087024.283325886, 14.925000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087024.306525146, 14.937000000]: align done: 93 points[0m
+[0m[ INFO] [1797087024.512550448, 15.032000000]: scan: raw=5451 filtered=108[0m
+[0m[ INFO] [1797087024.514188033, 15.033000000]: align begin: target=49171 source=108[0m
+[0m[ INFO] [1797087024.609887665, 15.081000000]: align done: 108 points[0m
+[0m[ INFO] [1797087024.656186329, 15.104000000]: scan: raw=5471 filtered=98[0m
+[0m[ INFO] [1797087024.657796528, 15.105000000]: align begin: target=49171 source=98[0m
+[0m[ INFO] [1797087024.746257209, 15.126000000]: align done: 98 points[0m
+[0m[ INFO] [1797087024.902810250, 15.204000000]: scan: raw=5500 filtered=81[0m
+[0m[ INFO] [1797087024.905563061, 15.205000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087024.942207887, 15.207000000]: align done: 81 points[0m
+[0m[ INFO] [1797087025.216313379, 15.325000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087025.217838316, 15.326000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087025.288338507, 15.357000000]: align done: 90 points[0m
+[0m[ INFO] [1797087025.467093895, 15.440000000]: scan: raw=5439 filtered=105[0m
+[0m[ INFO] [1797087025.468979650, 15.441000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087025.534661532, 15.473000000]: align done: 105 points[0m
+[0m[ INFO] [1797087025.664214534, 15.532000000]: scan: raw=5464 filtered=91[0m
+[0m[ INFO] [1797087025.666011935, 15.532000000]: align begin: target=49171 source=91[0m
+[0m[ INFO] [1797087025.696715066, 15.548000000]: align done: 91 points[0m
+[0m[ INFO] [1797087025.877205561, 15.628000000]: scan: raw=5499 filtered=82[0m
+[0m[ INFO] [1797087025.879214611, 15.629000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087025.903540400, 15.641000000]: align done: 82 points[0m
+[0m[ INFO] [1797087026.071988346, 15.716000000]: scan: raw=5484 filtered=82[0m
+[0m[ INFO] [1797087026.073533975, 15.716000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087026.147829068, 15.754000000]: align done: 82 points[0m
+[0m[ INFO] [1797087026.302905217, 15.823000000]: scan: raw=5456 filtered=96[0m
+[0m[ INFO] [1797087026.304574900, 15.824000000]: align begin: target=49171 source=96[0m
+[0m[ INFO] [1797087026.340232357, 15.842000000]: align done: 96 points[0m
+[0m[ INFO] [1797087026.541516972, 15.932000000]: scan: raw=5453 filtered=93[0m
+[0m[ INFO] [1797087026.543044988, 15.933000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087026.619315189, 15.967000000]: align done: 93 points[0m
+[0m[ INFO] [1797087026.743705689, 16.023000000]: scan: raw=5498 filtered=82[0m
+[0m[ INFO] [1797087026.745411285, 16.024000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087026.826201878, 16.059000000]: align done: 82 points[0m
+[0m[ INFO] [1797087026.956360443, 16.118000000]: scan: raw=5487 filtered=84[0m
+[0m[ INFO] [1797087026.958031419, 16.118000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087027.026172818, 16.148000000]: align done: 84 points[0m
+[0m[ INFO] [1797087027.182853354, 16.222000000]: scan: raw=5460 filtered=105[0m
+[0m[ INFO] [1797087027.184504153, 16.223000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087027.248465570, 16.253000000]: align done: 105 points[0m
+[0m[ INFO] [1797087027.413686232, 16.329000000]: scan: raw=5497 filtered=82[0m
+[0m[ INFO] [1797087027.415248427, 16.330000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087027.491898393, 16.366000000]: align done: 82 points[0m
+[0m[ INFO] [1797087027.638890007, 16.434000000]: scan: raw=5482 filtered=87[0m
+[0m[ INFO] [1797087027.640406699, 16.435000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087027.716357438, 16.471000000]: align done: 87 points[0m
+[0m[ INFO] [1797087027.833335525, 16.523000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087027.835005402, 16.524000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087027.915284756, 16.564000000]: align done: 104 points[0m
+[0m[ INFO] [1797087028.037031738, 16.618000000]: scan: raw=5453 filtered=89[0m
+[0m[ INFO] [1797087028.038838108, 16.619000000]: align begin: target=49171 source=89[0m
+[0m[ INFO] [1797087028.068156229, 16.634000000]: align done: 89 points[0m
+[0m[ INFO] [1797087028.250453972, 16.718000000]: scan: raw=5496 filtered=81[0m
+[0m[ INFO] [1797087028.252139481, 16.719000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087028.275171831, 16.728000000]: align done: 81 points[0m
+[0m[ INFO] [1797087028.463994076, 16.815000000]: scan: raw=5487 filtered=85[0m
+[0m[ INFO] [1797087028.465443352, 16.816000000]: align begin: target=49171 source=85[0m
+[0m[ INFO] [1797087028.480435338, 16.822000000]: align done: 85 points[0m
+[0m[ INFO] [1797087028.690627830, 16.921000000]: scan: raw=5454 filtered=99[0m
+[0m[ INFO] [1797087028.692290116, 16.922000000]: align begin: target=49171 source=99[0m
+[0m[ INFO] [1797087028.762284856, 16.954000000]: align done: 99 points[0m
+[0m[ INFO] [1797087028.900716923, 17.017000000]: scan: raw=5442 filtered=94[0m
+[0m[ INFO] [1797087028.902574196, 17.018000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087028.985564041, 17.057000000]: align done: 94 points[0m
+[0m[ INFO] [1797087029.129002618, 17.123000000]: scan: raw=5495 filtered=81[0m
+[0m[ INFO] [1797087029.130652959, 17.124000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087029.160130969, 17.139000000]: align done: 81 points[0m
+[0m[ INFO] [1797087029.345792246, 17.223000000]: scan: raw=5493 filtered=82[0m
+[0m[ INFO] [1797087029.347592947, 17.224000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087029.374335329, 17.238000000]: align done: 82 points[0m
+[0m[ INFO] [1797087029.548010164, 17.316000000]: scan: raw=5467 filtered=102[0m
+[0m[ INFO] [1797087029.550027298, 17.317000000]: align begin: target=49171 source=102[0m
+[0m[ INFO] [1797087029.577274895, 17.330000000]: align done: 102 points[0m
+[0m[ INFO] [1797087029.772522282, 17.421000000]: scan: raw=5445 filtered=97[0m
+[0m[ INFO] [1797087029.774100500, 17.421000000]: align begin: target=49171 source=97[0m
+[0m[ INFO] [1797087029.799133313, 17.433000000]: align done: 97 points[0m
+[0m[ INFO] [1797087029.989970632, 17.520000000]: scan: raw=5486 filtered=87[0m
+[0m[ INFO] [1797087029.991464443, 17.521000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087030.076705088, 17.559000000]: align done: 87 points[0m
+[0m[ INFO] [1797087030.213369006, 17.622000000]: scan: raw=5496 filtered=82[0m
+[0m[ INFO] [1797087030.214924232, 17.623000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087030.299130865, 17.658000000]: align done: 82 points[0m
+[0m[ INFO] [1797087030.440594462, 17.726000000]: scan: raw=5470 filtered=94[0m
+[0m[ INFO] [1797087030.442409638, 17.727000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087030.520498553, 17.764000000]: align done: 94 points[0m
+[0m[ INFO] [1797087030.664971428, 17.830000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087030.667253894, 17.831000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087030.746924933, 17.867000000]: align done: 104 points[0m
+[0m[ INFO] [1797087030.873117614, 17.924000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087030.874343936, 17.925000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087030.910788624, 17.941000000]: align done: 90 points[0m
+[0m[ INFO] [1797087031.075555228, 18.017000000]: scan: raw=5485 filtered=73[0m
+[0m[ INFO] [1797087031.076854374, 18.018000000]: align begin: target=49171 source=73[0m
+[0m[ INFO] [1797087031.102815415, 18.028000000]: align done: 73 points[0m
+[0m[ INFO] [1797087031.300074732, 18.121000000]: scan: raw=5463 filtered=90[0m
+[0m[ INFO] [1797087031.301684933, 18.122000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087031.391142272, 18.164000000]: align done: 90 points[0m
+[0m[ INFO] [1797087031.516719328, 18.220000000]: scan: raw=5455 filtered=111[0m
+[0m[ INFO] [1797087031.517934069, 18.221000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087031.564367413, 18.241000000]: align done: 111 points[0m
+[0m[ INFO] [1797087031.742355584, 18.325000000]: scan: raw=5475 filtered=86[0m
+[0m[ INFO] [1797087031.743767040, 18.325000000]: align begin: target=49171 source=86[0m
+[0m[ INFO] [1797087031.781895951, 18.343000000]: align done: 86 points[0m
+[0m[ INFO] [1797087031.952107706, 18.420000000]: scan: raw=5490 filtered=74[0m
+[0m[ INFO] [1797087031.953302888, 18.421000000]: align begin: target=49171 source=74[0m
+[0m[ INFO] [1797087031.958906567, 18.423000000]: align done: 74 points[0m
+[0m[ INFO] [1797087032.160383904, 18.517000000]: scan: raw=5477 filtered=94[0m
+[0m[ INFO] [1797087032.161906996, 18.517000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087032.193010344, 18.532000000]: align done: 94 points[0m
+[0m[ INFO] [1797087032.336121044, 18.603000000]: scan: raw=5445 filtered=111[0m
+[0m[ INFO] [1797087032.338523392, 18.605000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087032.369183562, 18.606000000]: align done: 111 points[0m
+[0m[ INFO] [1797087032.575255124, 18.703000000]: scan: raw=5468 filtered=84[0m
+[0m[ INFO] [1797087032.577156799, 18.704000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087032.675342184, 18.738000000]: align done: 84 points[0m
+[0m[ INFO] [1797087032.907630675, 18.845000000]: scan: raw=5494 filtered=76[0m
+[0m[ INFO] [1797087032.909352941, 18.846000000]: align begin: target=49171 source=76[0m
+[0m[ INFO] [1797087032.986210691, 18.883000000]: align done: 76 points[0m
+[0m[ INFO] [1797087033.026418217, 18.903000000]: scan: raw=5479 filtered=93[0m
+[0m[ INFO] [1797087033.027957870, 18.904000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087033.111149813, 18.924000000]: align done: 93 points[0m
+[0m[ INFO] [1797087033.268953127, 19.003000000]: scan: raw=5451 filtered=108[0m
+[0m[ INFO] [1797087033.271157623, 19.003000000]: align begin: target=49171 source=108[0m
+[0m[ INFO] [1797087033.308285989, 19.007000000]: align done: 108 points[0m
+[0m[ INFO] [1797087033.501745118, 19.103000000]: scan: raw=5471 filtered=98[0m
+[0m[ INFO] [1797087033.503408567, 19.104000000]: align begin: target=49171 source=98[0m
+[0m[ INFO] [1797087033.587961702, 19.132000000]: align done: 98 points[0m
+[0m[ INFO] [1797087033.732385756, 19.203000000]: scan: raw=5500 filtered=81[0m
+[0m[ INFO] [1797087033.734431770, 19.203000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087033.845445731, 19.239000000]: align done: 81 points[0m
+[0m[ INFO] [1797087034.297660126, 19.442000000]: scan: raw=5439 filtered=105[0m
+[0m[ INFO] [1797087034.299464087, 19.443000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087034.383227005, 19.476000000]: align done: 105 points[0m
+[0m[ INFO] [1797087034.491270741, 19.529000000]: scan: raw=5464 filtered=91[0m
+[0m[ INFO] [1797087034.492895719, 19.530000000]: align begin: target=49171 source=91[0m
+[0m[ INFO] [1797087034.536117578, 19.552000000]: align done: 91 points[0m
+[0m[ INFO] [1797087034.695238541, 19.624000000]: scan: raw=5499 filtered=82[0m
+[0m[ INFO] [1797087034.697252989, 19.625000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087034.772391300, 19.661000000]: align done: 82 points[0m
+[0m[ INFO] [1797087034.936660254, 19.736000000]: scan: raw=5484 filtered=82[0m
+[0m[ INFO] [1797087034.938358943, 19.736000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087035.017874685, 19.777000000]: align done: 82 points[0m
+[0m[ INFO] [1797087035.136415911, 19.827000000]: scan: raw=5456 filtered=96[0m
+[0m[ INFO] [1797087035.138200530, 19.828000000]: align begin: target=49171 source=96[0m
+[0m[ INFO] [1797087035.206215496, 19.862000000]: align done: 96 points[0m
+[0m[ INFO] [1797087035.351155455, 19.926000000]: scan: raw=5453 filtered=93[0m
+[0m[ INFO] [1797087035.352611294, 19.927000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087035.378200385, 19.940000000]: align done: 93 points[0m
+[0m[ INFO] [1797087035.564162461, 20.023000000]: scan: raw=5498 filtered=82[0m
+[0m[ INFO] [1797087035.565961910, 20.024000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087035.650578828, 20.064000000]: align done: 82 points[0m
+[0m[ INFO] [1797087035.776488850, 20.121000000]: scan: raw=5487 filtered=84[0m
+[0m[ INFO] [1797087035.778143371, 20.121000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087035.846817084, 20.152000000]: align done: 84 points[0m
+[0m[ INFO] [1797087036.001243038, 20.222000000]: scan: raw=5460 filtered=105[0m
+[0m[ INFO] [1797087036.003013047, 20.223000000]: align begin: target=49171 source=105[0m
+[0m[ INFO] [1797087036.027053665, 20.233000000]: align done: 105 points[0m
+[0m[ INFO] [1797087036.206785548, 20.318000000]: scan: raw=5497 filtered=82[0m
+[0m[ INFO] [1797087036.208589385, 20.319000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087036.230384301, 20.329000000]: align done: 82 points[0m
+[0m[ INFO] [1797087036.421601415, 20.418000000]: scan: raw=5482 filtered=87[0m
+[0m[ INFO] [1797087036.423186271, 20.419000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087036.493226727, 20.449000000]: align done: 87 points[0m
+[0m[ INFO] [1797087036.639946178, 20.518000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087036.641544123, 20.519000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087036.663544335, 20.529000000]: align done: 104 points[0m
+[0m[ INFO] [1797087036.852474023, 20.617000000]: scan: raw=5453 filtered=89[0m
+[0m[ INFO] [1797087036.854041543, 20.618000000]: align begin: target=49171 source=89[0m
+[0m[ INFO] [1797087036.921232651, 20.648000000]: align done: 89 points[0m
+[0m[ INFO] [1797087037.082316500, 20.723000000]: scan: raw=5496 filtered=81[0m
+[0m[ INFO] [1797087037.083976777, 20.724000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087037.149157677, 20.756000000]: align done: 81 points[0m
+[0m[ INFO] [1797087037.281382024, 20.816000000]: scan: raw=5487 filtered=85[0m
+[0m[ INFO] [1797087037.283077539, 20.817000000]: align begin: target=49171 source=85[0m
+[0m[ INFO] [1797087037.347502790, 20.847000000]: align done: 85 points[0m
+[0m[ INFO] [1797087037.500305367, 20.917000000]: scan: raw=5454 filtered=99[0m
+[0m[ INFO] [1797087037.501632968, 20.918000000]: align begin: target=49171 source=99[0m
+[0m[ INFO] [1797087037.528474930, 20.929000000]: align done: 99 points[0m
+[0m[ INFO] [1797087037.721442556, 21.020000000]: scan: raw=5442 filtered=94[0m
+[0m[ INFO] [1797087037.723083536, 21.021000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087037.798125786, 21.053000000]: align done: 94 points[0m
+[0m[ INFO] [1797087037.938268866, 21.119000000]: scan: raw=5495 filtered=81[0m
+[0m[ INFO] [1797087037.939951004, 21.120000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087037.960196078, 21.129000000]: align done: 81 points[0m
+[0m[ INFO] [1797087038.161518419, 21.223000000]: scan: raw=5493 filtered=82[0m
+[0m[ INFO] [1797087038.163221320, 21.224000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087038.186772290, 21.234000000]: align done: 82 points[0m
+[0m[ INFO] [1797087038.372591071, 21.321000000]: scan: raw=5467 filtered=102[0m
+[0m[ INFO] [1797087038.374106111, 21.322000000]: align begin: target=49171 source=102[0m
+[0m[ INFO] [1797087038.398661009, 21.332000000]: align done: 102 points[0m
+[0m[ INFO] [1797087038.592548370, 21.422000000]: scan: raw=5445 filtered=97[0m
+[0m[ INFO] [1797087038.594792872, 21.423000000]: align begin: target=49171 source=97[0m
+[0m[ INFO] [1797087038.709959718, 21.472000000]: align done: 97 points[0m
+[0m[ INFO] [1797087038.820556040, 21.523000000]: scan: raw=5486 filtered=87[0m
+[0m[ INFO] [1797087038.822079483, 21.523000000]: align begin: target=49171 source=87[0m
+[0m[ INFO] [1797087038.854020034, 21.538000000]: align done: 87 points[0m
+[0m[ INFO] [1797087039.040322466, 21.629000000]: scan: raw=5496 filtered=82[0m
+[0m[ INFO] [1797087039.042045349, 21.629000000]: align begin: target=49171 source=82[0m
+[0m[ INFO] [1797087039.129597346, 21.666000000]: align done: 82 points[0m
+[0m[ INFO] [1797087039.256312808, 21.726000000]: scan: raw=5470 filtered=94[0m
+[0m[ INFO] [1797087039.257784070, 21.727000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087039.281413317, 21.737000000]: align done: 94 points[0m
+[0m[ INFO] [1797087039.456210875, 21.820000000]: scan: raw=5444 filtered=104[0m
+[0m[ INFO] [1797087039.457622426, 21.821000000]: align begin: target=49171 source=104[0m
+[0m[ INFO] [1797087039.535397074, 21.854000000]: align done: 104 points[0m
+[0m[ INFO] [1797087039.676531137, 21.920000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087039.678299109, 21.921000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087039.714126013, 21.937000000]: align done: 90 points[0m
+[0m[ INFO] [1797087039.892085885, 22.022000000]: scan: raw=5485 filtered=73[0m
+[0m[ INFO] [1797087039.893682211, 22.023000000]: align begin: target=49171 source=73[0m
+[0m[ INFO] [1797087039.920609445, 22.033000000]: align done: 73 points[0m
+[0m[ INFO] [1797087040.145842756, 22.137000000]: scan: raw=5463 filtered=90[0m
+[0m[ INFO] [1797087040.147366766, 22.138000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087040.176036381, 22.150000000]: align done: 90 points[0m
+[0m[ INFO] [1797087040.379426975, 22.246000000]: scan: raw=5455 filtered=111[0m
+[0m[ INFO] [1797087040.381321209, 22.247000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087040.469172294, 22.280000000]: align done: 111 points[0m
+[0m[ INFO] [1797087040.554544928, 22.322000000]: scan: raw=5475 filtered=86[0m
+[0m[ INFO] [1797087040.556088412, 22.322000000]: align begin: target=49171 source=86[0m
+[0m[ INFO] [1797087040.582727432, 22.333000000]: align done: 86 points[0m
+[0m[ INFO] [1797087040.759189231, 22.418000000]: scan: raw=5490 filtered=74[0m
+[0m[ INFO] [1797087040.760757835, 22.419000000]: align begin: target=49171 source=74[0m
+[0m[ INFO] [1797087040.843055903, 22.458000000]: align done: 74 points[0m
+[0m[ INFO] [1797087041.000974767, 22.530000000]: scan: raw=5477 filtered=94[0m
+[0m[ INFO] [1797087041.002675060, 22.531000000]: align begin: target=49171 source=94[0m
+[0m[ INFO] [1797087041.030507488, 22.542000000]: align done: 94 points[0m
+[0m[ INFO] [1797087041.215607481, 22.629000000]: scan: raw=5445 filtered=111[0m
+[0m[ INFO] [1797087041.217287003, 22.630000000]: align begin: target=49171 source=111[0m
+[0m[ INFO] [1797087041.225780569, 22.634000000]: align done: 111 points[0m
+[0m[ INFO] [1797087041.414093253, 22.722000000]: scan: raw=5468 filtered=84[0m
+[0m[ INFO] [1797087041.415668419, 22.722000000]: align begin: target=49171 source=84[0m
+[0m[ INFO] [1797087041.503185798, 22.760000000]: align done: 84 points[0m
+[0m[ INFO] [1797087041.632551851, 22.819000000]: scan: raw=5494 filtered=76[0m
+[0m[ INFO] [1797087041.634011045, 22.820000000]: align begin: target=49171 source=76[0m
+[0m[ INFO] [1797087041.666468112, 22.832000000]: align done: 76 points[0m
+[0m[ INFO] [1797087041.842266621, 22.918000000]: scan: raw=5479 filtered=93[0m
+[0m[ INFO] [1797087041.843836665, 22.918000000]: align begin: target=49171 source=93[0m
+[0m[ INFO] [1797087041.867122312, 22.930000000]: align done: 93 points[0m
+[0m[ INFO] [1797087042.057711707, 23.018000000]: scan: raw=5451 filtered=108[0m
+[0m[ INFO] [1797087042.059148215, 23.019000000]: align begin: target=49171 source=108[0m
+[0m[ INFO] [1797087042.083672740, 23.029000000]: align done: 108 points[0m
+[0m[ INFO] [1797087042.289176432, 23.126000000]: scan: raw=5471 filtered=98[0m
+[0m[ INFO] [1797087042.290686576, 23.127000000]: align begin: target=49171 source=98[0m
+[0m[ INFO] [1797087042.379624730, 23.165000000]: align done: 98 points[0m
+[0m[ INFO] [1797087042.500169278, 23.221000000]: scan: raw=5500 filtered=81[0m
+[0m[ INFO] [1797087042.501971331, 23.222000000]: align begin: target=49171 source=81[0m
+[0m[ INFO] [1797087042.532275011, 23.237000000]: align done: 81 points[0m
+[0m[ INFO] [1797087042.707104994, 23.318000000]: scan: raw=5479 filtered=90[0m
+[0m[ INFO] [1797087042.708794766, 23.319000000]: align begin: target=49171 source=90[0m
+[0m[ INFO] [1797087042.731910899, 23.329000000]: align done: 90 points[0m
+[INFO] [1797086993.931470, 1.189000]: [loc_status] /hdl_localization/status → (/v8/local/loc_converged, /v8/local/loc_quality)
+... logging to /opt/ros1-slam/logs/3fd13d3c-f63b-11f1-8b21-5a5c478bb905/roslaunch-85540654054e-38615.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/00c103552cb8e10efe65a155482a4fff926892ef26ab92488167c34870e613e6/install/share/lite3_localization/launch/hdl_localization.launch
+[1mstarted roslaunch server http://85540654054e:35039/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /globalmap_server_nodelet/convert_utm_to_local: True
+ * /globalmap_server_nodelet/downsample_resolution: 0.1
+ * /globalmap_server_nodelet/globalmap_pcd: /home/ros1-slam/d...
+ * /hdl_localization_nodelet/cool_time_duration: 2.0
+ * /hdl_localization_nodelet/downsample_resolution: 1.0
+ * /hdl_localization_nodelet/enable_robot_odometry_prediction: False
+ * /hdl_localization_nodelet/imu_timeout_ms: 9999
+ * /hdl_localization_nodelet/init_ori_w: 1.0
+ * /hdl_localization_nodelet/init_ori_x: 0.0
+ * /hdl_localization_nodelet/init_ori_y: 0.0
+ * /hdl_localization_nodelet/init_ori_z: 0.0
+ * /hdl_localization_nodelet/init_pos_x: 0.0
+ * /hdl_localization_nodelet/init_pos_y: 0.0
+ * /hdl_localization_nodelet/init_pos_z: 0.0
+ * /hdl_localization_nodelet/invert_acc: False
+ * /hdl_localization_nodelet/invert_gyro: False
+ * /hdl_localization_nodelet/lidar_timeout_ms: 9999
+ * /hdl_localization_nodelet/ndt_neighbor_search_method: DIRECT1
+ * /hdl_localization_nodelet/ndt_neighbor_search_radius: 3.0
+ * /hdl_localization_nodelet/ndt_resolution: 2.0
+ * /hdl_localization_nodelet/odom_child_frame_id: base_link
+ * /hdl_localization_nodelet/reg_method: NDT_OMP
+ * /hdl_localization_nodelet/robot_odom_frame_id: odom
+ * /hdl_localization_nodelet/specify_init_pose: True
+ * /hdl_localization_nodelet/use_global_localization: False
+ * /hdl_localization_nodelet/use_imu: False
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /v8_hdl_status_adapter/converged_topic: /v8/local/loc_con...
+ * /v8_hdl_status_adapter/quality_topic: /v8/local/loc_qua...
+ * /v8_hdl_status_adapter/status_topic: /hdl_localization...
+
+NODES
+  /
+    globalmap_server_nodelet (nodelet/nodelet)
+    hdl_localization_nodelet (nodelet/nodelet)
+    liveness_m2 (rostopic/rostopic)
+    v8_hdl_status_adapter (lite3_localization/hdl_status_adapter.py)
+    velodyne_nodelet_manager (nodelet/nodelet)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/00c103552cb8e10efe65a155482a4fff926892ef26ab92488167c34870e613e6/install/share/lite3_localization/launch/hdl_localization.launch http://127.0.0.1:11313
+[1mprocess[velodyne_nodelet_manager-1]: started with pid [38851][0m
+[1mprocess[globalmap_server_nodelet-2]: started with pid [38852][0m
+[1mprocess[hdl_localization_nodelet-3]: started with pid [38853][0m
+[1mprocess[v8_hdl_status_adapter-4]: started with pid [38854][0m
+[1mprocess[liveness_m2-5]: started with pid [38861][0m
+[liveness_m2-5] killing on exit
+[v8_hdl_status_adapter-4] killing on exit
+[hdl_localization_nodelet-3] killing on exit
+[globalmap_server_nodelet-2] killing on exit
+[velodyne_nodelet_manager-1] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

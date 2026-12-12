@@ -1,0 +1,28 @@
+## bag topics（以 bag_info 原件为准）
+
+== nist_stairs_120_20261211_180200
+topics:      /Odometry             556 msgs    : nav_msgs/Odometry               
+             /clock              59279 msgs    : rosgraph_msgs/Clock             
+             /cloud_registered     556 msgs    : sensor_msgs/PointCloud2         
+             /cmd_vel              263 msgs    : geometry_msgs/Twist             
+             /livox/imu          11856 msgs    : sensor_msgs/Imu                 
+             /livox/lidar          589 msgs    : livox_laser_simulation/CustomMsg
+             /rslidar_points       556 msgs    : sensor_msgs/PointCloud2         
+             /sim/odom_gt         2964 msgs    : nav_msgs/Odometry               
+             /tf                  3520 msgs    : tf2_msgs/TFMessage               (2 connections)
+             /tf_static              3 msgs    : tf2_msgs/TFMessage               (3 connections)
+== m1_world_20261211_175756
+topics:      /Odometry             486 msgs    : nav_msgs/Odometry               
+             /clock              48636 msgs    : rosgraph_msgs/Clock             
+             /cloud_registered     486 msgs    : sensor_msgs/PointCloud2         
+             /cmd_vel              312 msgs    : geometry_msgs/Twist             
+             /livox/imu           9727 msgs    : sensor_msgs/Imu                 
+             /livox/lidar          486 msgs    : livox_laser_simulation/CustomMsg
+             /rslidar_points       486 msgs    : sensor_msgs/PointCloud2         
+             /sim/odom_gt         2432 msgs    : nav_msgs/Odometry               
+             /tf                  2918 msgs    : tf2_msgs/TFMessage               (2 connections)
+             /tf_static              3 msgs    : tf2_msgs/TFMessage               (3 connections)
+
+## /hdl_odom 是否在 bag 内
+data/maps/collections/nist_stairs_120_20261211_180200/readings/bag_info.txt:0
+data/maps/collections/m1_world_20261211_175756/readings/bag_info.txt:0
