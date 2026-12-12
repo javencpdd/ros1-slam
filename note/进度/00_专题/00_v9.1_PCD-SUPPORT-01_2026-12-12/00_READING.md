@@ -68,7 +68,7 @@
 - 未用 `--allow-identity-frame`；未改公共 schema/configs/`m2_mapping.launch`/世界文件/构建 profile；
   未动真机地图；bag 仍外置；未设 HDL 默认；未宣称达标/出口达成；只 commit 不 push。
 - 首轮正式生成曾因本卡驱动脚本 `shift` 位错报 rc=2（工具未执行、registry 未写），修正后重跑四份 rc=0；
-  这是驱动封装笔误，非工具缺陷（`evidence/generation_rc.txt` 为修正后读数）。
+  这是驱动封装笔误，非工具缺陷（`evidence/generation_rc.txt` 为修正后读数；该次失败输出已被重跑覆盖，未留独立原件——L1 N3 记录）。
 
 ## 6. 目录
 
@@ -76,7 +76,7 @@
 tool_and_test.diff.txt              工具+测试改动面
 legacy_transform_baseline.json      改动前 4 段输出基线
 legacy_transform_after.json         改动后对照（all_bitwise_equal=true）
-try/                                正式落盘前的参数试转（校验面数/障碍/起终点）
+try/                                正式落盘前的参数试转（map JSON 与正式件逐字节相同；try 的 app 未传 world 注入，world 为空）
 evidence/<map_id>/                  command.txt / stdout.txt / stderr.txt / map_meta.json / place_reading.json
 evidence/tests.log                  16 tests OK
 evidence/hdl_default_grep.txt       map_name 无默认的证据
