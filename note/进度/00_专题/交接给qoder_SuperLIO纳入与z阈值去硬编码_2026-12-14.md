@@ -56,7 +56,11 @@
 
 - 纪律（要求不变，可复核面换了）：
   1. 上游源码**同字节**导入（排除 `.git`；`src/super_lio/logs/`、`src/super_lio/map/` 是空目录，随原件保留即可）。注意：`navigation/vendored/README.md` 的「第三方原件只做同字节 git mv」**在本落位不再字面适用**（本包不在 vendored），所以可复核性必须由 `PROVENANCE.md` 独自承担：逐件 sha 表 + 上游 URL/分支/commit + 补丁清单，三者缺一不可。
-  2. 仿真/构建适配（lidar_type 1→3、blind 2→0.5、gravity_norm 9.81、save_map false）仍为**显式补丁**，登记进 PROVENANCE。`/rslidar_points`→velodyne 点布局的 `relay_*.py` 属**接缝**，放 `navigation/algorithms/mapping/lite3_slam/`，不要塞进上游树。
+  2. 适配按「上游有没有给参数口」分流（2026-12-14 现读订正；本文件首版写"全部走补丁"不准）：
+     - **有参数口 ⇒ 写壳包 yaml，不改上游**：`src/super_lio/src/ros/ROSWrapper.cpp:13-37` 用 `nh.getParam` 读 `/lio/map/save_map`、`/lio/map/save_map_dir`、`/lio/map/save_interval`、`/lio/ros/lidar_topic`、`/lio/sensor/lidar_type`、`/lio/sensor/blind`、`/lio/sensor/maxrange` 等 ⇒ `lidar_type 1→3`、`blind 2→0.5`、`save_map false` 全是**配置**，在壳包新增一份 yaml 就够。
+     - **没有参数口 ⇒ 才打补丁并登记**：`g_gravity_norm = 9.7946` 是 `src/super_lio/src/lio/params.cpp:35` 的**源码常量**（`ESKF.h:106`、`super_lio.cpp:131` 直接用），要 9.81 只能改源码或先把它参数化，二者都算补丁，登记进 PROVENANCE。
+     - `/rslidar_points`→velodyne 点布局的 `relay_*.py` 属**接缝**，放壳包不放上游树。
+     - 判据一句话：**能写成 yaml 的绝不写成补丁**。补丁清单越短，"原件 vs 我们改的"越看得清。
   3. 上游 `super_lio/launch/`、`super_lio/config/`（8 套数据集：hesai_XT16 / M2DGR / NCLT / r3live / livox_360 / MCD_ATH / NTU / relocation）随原件保留，**不得**被当作本仓仿真入口；本仓入口走 `lite3_slam` 的 launch/config。
 - 必做：
   1. 同字节复制两个包，逐件 sha 对齐，列证据表（落 `note/进度/00_专题/00_<本卡专题>/`）。
