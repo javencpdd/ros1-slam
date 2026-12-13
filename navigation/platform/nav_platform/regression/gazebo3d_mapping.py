@@ -28,21 +28,24 @@ sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resol
 import elevation  # noqa: E402
 import support_map as rep  # noqa: E402
 
-LEVELS = [0.0, 0.198798, 0.371688, 0.544578, 0.717468, 0.890358]
+LEVELS = [0.0, 0.23, 0.43, 0.63, 0.83, 1.03]  # 2026-12-14（T-20261214-02）：世界系（DAE 顶面 x 节点 0.59 x sdf z=1.0）
 LIDAR_Z = 0.34
 LIDAR_PITCH_DEG = 15.0
 BASE_CENTER_Z = 0.11
+# 2026-12-14（T-20261214-02）：z 上限覆盖恢复后的楼梯——DAE 文件顶点顶 1.746（节点
+# scale 0.59 之前）与世界 z 1.030（raw x 0.59 x sdf 1.0）；1.80 同时覆盖两口径并留余量。
 CROP = {'min_x': -1.1, 'max_x': 1.1, 'min_y': -3.2, 'max_y': 1.7,
-        'min_z': -0.15, 'max_z': 1.05}
+        'min_z': -0.15, 'max_z': 1.80}
 STAIR_X = 1.1
 GROUND_FRONT = -1.0
 
 # Survey poses: (x, y, base_z). The robot faces +y so the forward-biased
 # Mid360 pattern looks up the stairs; x offsets widen tread coverage.
-# The Gazebo ray collision of the NIST mesh resolves to observed tread heights
-# 0.117/0.219/0.321/0.423/0.508 m with 0.42 m treads (the visual SDF scale is
-# 0.51/1.70; see evidence for the collision-vs-visual scaling note).
-STEP_LEVELS = [0.117, 0.219, 0.321, 0.423, 0.508]
+# 2026-12-14（T-20261214-02）几何同步：s020x170 的 sdf z-scale 由 0.51 恢复为 1.0，
+# Gazebo ray collision 的踏面世界高＝DAE 顶面 z × 节点 scale 0.59 × sdf z 1.0
+# ⇒ 0.23/0.43/0.63/0.83/1.03 m（v2 采集实测 0.228/0.427/0.600/0.802/1.002 为交叉佐证，
+# 差 ≤0.028 m 属提取口径）。旧值 0.117…0.508 对应压平几何（z-scale 0.51），已作废。
+STEP_LEVELS = [0.23, 0.43, 0.63, 0.83, 1.03]
 SURVEY_FULL = (
     [(0.0, y, 0.0) for y in (-3.0, -2.6, -2.2, -1.8, -1.4)]
     + [(-0.7, y, 0.0) for y in (-2.7, -2.0, -1.5)]

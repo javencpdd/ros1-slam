@@ -58,7 +58,7 @@ def main():
     parser.add_argument('--steps', type=int, default=5)
     parser.add_argument('--step-depth', type=float, default=.72)
     parser.add_argument('--landing-depth', type=float, default=2.0)
-    parser.add_argument('--goal-map', default='0,1.34,0.890358')
+    parser.add_argument('--goal-map', default='0,1.34,1.03')
     parser.add_argument('--global-route', action='store_true',
                         help='prepend the real 3D support planner; use its endpoint as local goal')
     parser.add_argument('--global-start', default='0,-2.175,0')

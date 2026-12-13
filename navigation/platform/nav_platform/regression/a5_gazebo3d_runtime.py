@@ -41,7 +41,7 @@ def main():
     parser.add_argument('--terrain', default='nist_stairs_120_s020x170')
     parser.add_argument('--out', required=True)
     parser.add_argument('--wall-deadline-s', type=float, default=120.)
-    parser.add_argument('--goal-map', default='0,1.34,0.890358')
+    parser.add_argument('--goal-map', default='0,1.34,1.03')
     parser.add_argument('--start-map', default='0,-1.8,0')
     parser.add_argument('--global-plan', action='store_true',
                         help='run the real global planner node and use its last point as local goal')

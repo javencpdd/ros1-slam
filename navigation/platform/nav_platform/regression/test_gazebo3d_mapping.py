@@ -1,6 +1,7 @@
 """Sensor-map transform and support-map pipeline checks (no ROS)."""
 import json
 import math
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -72,6 +73,40 @@ class MappingTests(unittest.TestCase):
         self.assertEqual(score['matched_truth'], 2)
         self.assertEqual(score['missing_truth'], [])
         self.assertLess(score['level_max_error_m'], 1e-6)
+
+    def test_truth_file_matches_dae_geometry(self):
+        """真值面高＝DAE 顶面 z × DAE 节点 scale 0.59 × model.sdf z-scale；防再脱钩。"""
+        root = HERE.parents[3]
+        truth = json.loads((root / 'data/maps/generated/nist_stairs_120_s020x170_support.json').read_text())
+        dae_text = (root / 'data/maps/worlds/nist_stairs_120/meshes/nist_stairs_120.dae').read_text()
+        positions = np.array([
+            float(v) for v in
+            re.search(r'<float_array id="[^"]*positions[^"]*"[^>]*>(.*?)</float_array>',
+                                    dae_text, re.S).group(1).split()])
+        raw_levels = []
+        for z in sorted(set(np.round(positions[2::3], 6))):
+            if not raw_levels or abs(z - raw_levels[-1]) > 1e-4:   # 顶点有 1e-6 级噪声
+                raw_levels.append(z)
+        tread_tops = raw_levels[1::2]              # 踏面顶＝每一级踢面后的那个 z
+        node_scale = float(re.search(r'<scale[^>]*>([^<]+)</scale>', dae_text)
+                           .group(1).split()[2])
+        sdf_text = (root / 'data/maps/worlds/nist_stairs_120_s020x170/model.sdf').read_text()
+        sdf_z = float(re.findall(r'<scale>([^<]+)</scale>', sdf_text)[0].split()[2])
+        self.assertEqual(len(tread_tops), 5)
+        expected = [round(z * node_scale * sdf_z, 6) for z in tread_tops]
+        truth_steps = [s['z_reference'] for s in truth['surfaces'] if s['z_reference'] > 1e-6]
+        np.testing.assert_allclose(truth_steps, expected, atol=1e-6)
+        self.assertIn('z_scale=1.0', truth['source']['uri'])
+
+    def test_truth_accepts_v2_recol_surfaces(self):
+        """新几何真值必须接纳 v2 重采支撑图（容差 0.04 m），作为标定链护栏。"""
+        root = HERE.parents[3]
+        truth = json.loads((root / 'data/maps/generated/nist_stairs_120_s020x170_support.json').read_text())
+        recol = json.loads((root / 'data/maps/generated/nist_stairs_120_s020x170_recol_v2.json').read_text())
+        score = mapping.score_against_truth(recol, truth)
+        self.assertEqual(score['matched_truth'], 6)
+        self.assertEqual(score['missing_truth'], [])
+        self.assertLessEqual(score['level_max_error_m'], 0.04)
 
     def test_z_align_absorb_cells_and_full_cloud_obstacles(self):
         """a+d+D：地面对齐、近地碎片并入、格集、全点云墙盒与稀疏列剔除。"""

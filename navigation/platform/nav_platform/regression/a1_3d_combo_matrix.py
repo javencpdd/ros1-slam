@@ -25,9 +25,9 @@ SCENARIOS = {
     'flat_alt': {'graph': 'graph_3d_real.yaml', 'map': FLAT,
                  'start': '3.0,2.0,0.6', 'goal': '2.2,2.0,0.6'},
     'stairs_top': {'graph': 'graph_3d_real_stairs.yaml', 'map': NIST,
-                   'start': '0,-2.175,0', 'goal': '0,1.34,0.890358'},
+                   'start': '0,-2.175,0', 'goal': '0,1.34,1.03'},
     'stairs_mid': {'graph': 'graph_3d_real_stairs.yaml', 'map': NIST,
-                   'start': '0,-2.175,0', 'goal': '0,-0.1,0.544578'},
+                   'start': '0,-2.175,0', 'goal': '0,-0.1,0.63'},
 }
 
 

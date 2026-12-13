@@ -119,6 +119,11 @@
 - **踢面恢复**（2026-12-13，T-20261213-04）：`worlds/nist_stairs_120_s020x170/model.sdf`
   的 mesh scale 由 `1.70 1.70 0.51` 改为 `1.70 1.70 1.0`（.world 文件未改，world sha 不变）；
   新 collection `…_20261213_222215` 重采并重建支撑面图 v2；旧 v1 与旧 place 读数作废、保留追溯。
+- **评测链同步**（2026-12-14，T-20261214-02）：`generated/nist_stairs_120_s020x170_support.json`
+  面高按 dae 几何重算为 0／0.23／0.43／0.63／0.83／1.03 m（raw z × DAE 节点 scale 0.59 ×
+  sdf z-scale 1.0），`source.uri` 改 `z_scale=1.0`，registry 该条 sha 同步；
+  `regression/gazebo3d_mapping.py` 的 STEP_LEVELS／CROP.max_z 及 a1／a3d／a5 goal z 一并同步；
+  旧真值副本存 `note/进度/00_专题/00_v9.1_NIST-EVAL-CHAIN-EXEC_2026-12-14/`（反控留档）。
 - **重采→支撑面图**（2026-12-12，T-20261212-05）：四份 collection 由
   `framework/tools/map_from_pcd.py` 按 manifest 的 `map_anchor`（`T=0,0,0.45,0,15°`，
   Rz·Ry 顺序，pitch 进入 `source.uri`）转成 map 系支撑面图并登记为正式 `map_id`；

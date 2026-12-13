@@ -22,7 +22,7 @@
  "unknown_policy": "unknown_not_traversable",
  "multiple_surfaces_per_xy": true,
  "source": {
-  "uri": "fuel://OpenRobotics/NIST stairs 120/nist_stairs_120.dae#z_scale=0.51&xy_scale=1.7",
+  "uri": "fuel://OpenRobotics/NIST stairs 120/nist_stairs_120.dae#z_scale=1.0&xy_scale=1.7",
   "sha256": "46825b441947634f5a7c568aa22186bd27480918a3fa9d638ea3b5d73799be2f"
  },
  "surfaces": [
@@ -44,14 +44,14 @@
     {
      "to": "step1",
      "kind": "step",
-     "max_step_height_m": 0.198798001,
+     "max_step_height_m": 0.23,
      "bidirectional": true
     }
    ]
   },
   {
    "surface_id": "step1",
-   "z_reference": 0.198798,
+   "z_reference": 0.23,
    "thickness_m": 0.05,
    "representation": "elevation_grid",
    "data_uri": "mesh://step1",
@@ -67,20 +67,20 @@
     {
      "to": "ground",
      "kind": "step",
-     "max_step_height_m": 0.198798001,
+     "max_step_height_m": 0.23,
      "bidirectional": true
     },
     {
      "to": "step2",
      "kind": "step",
-     "max_step_height_m": 0.17289000100000002,
+     "max_step_height_m": 0.2,
      "bidirectional": true
     }
    ]
   },
   {
    "surface_id": "step2",
-   "z_reference": 0.371688,
+   "z_reference": 0.43,
    "thickness_m": 0.05,
    "representation": "elevation_grid",
    "data_uri": "mesh://step2",
@@ -96,20 +96,20 @@
     {
      "to": "step1",
      "kind": "step",
-     "max_step_height_m": 0.17289000100000002,
+     "max_step_height_m": 0.2,
      "bidirectional": true
     },
     {
      "to": "step3",
      "kind": "step",
-     "max_step_height_m": 0.172890001,
+     "max_step_height_m": 0.2,
      "bidirectional": true
     }
    ]
   },
   {
    "surface_id": "step3",
-   "z_reference": 0.544578,
+   "z_reference": 0.63,
    "thickness_m": 0.05,
    "representation": "elevation_grid",
    "data_uri": "mesh://step3",
@@ -125,20 +125,20 @@
     {
      "to": "step2",
      "kind": "step",
-     "max_step_height_m": 0.172890001,
+     "max_step_height_m": 0.2,
      "bidirectional": true
     },
     {
      "to": "step4",
      "kind": "step",
-     "max_step_height_m": 0.172890001,
+     "max_step_height_m": 0.2,
      "bidirectional": true
     }
    ]
   },
   {
    "surface_id": "step4",
-   "z_reference": 0.717468,
+   "z_reference": 0.83,
    "thickness_m": 0.05,
    "representation": "elevation_grid",
    "data_uri": "mesh://step4",
@@ -154,20 +154,20 @@
     {
      "to": "step3",
      "kind": "step",
-     "max_step_height_m": 0.172890001,
+     "max_step_height_m": 0.2,
      "bidirectional": true
     },
     {
      "to": "step5",
      "kind": "step",
-     "max_step_height_m": 0.172890001,
+     "max_step_height_m": 0.2,
      "bidirectional": true
     }
    ]
   },
   {
    "surface_id": "step5",
-   "z_reference": 0.890358,
+   "z_reference": 1.03,
    "thickness_m": 0.05,
    "representation": "elevation_grid",
    "data_uri": "mesh://step5",
@@ -183,7 +183,7 @@
     {
      "to": "step4",
      "kind": "step",
-     "max_step_height_m": 0.172890001,
+     "max_step_height_m": 0.2,
      "bidirectional": true
     }
    ]
