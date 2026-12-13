@@ -18,7 +18,7 @@
   决定性读数是 **3 级缺失**。
 - **单测 9/9 OK**（原 7＋新增 2：真值-几何一致护栏、v2 重采图可被新真值接纳）。
 - **门禁不红**：`world_registry --check` PASS（17 worlds/2 maps/16 stacks）、
-  `test_world_registry.py` 4 tests OK、`dev.py lint` rc=5（断链 40 为既有基线、本提交零新增；`lint --all` rc=0）。
+  `test_world_registry.py` 4 tests OK、`dev.py lint` rc=5（断链 40 为既有基线、本提交零新增；`lint --all` 亦 rc=5）。
 - **未同步层（scope 外，见 §6）**：`nist_stairs_120_nav_v1.json` 仍是旧几何派生图
   （z 0.1988–0.8904、`z_scale=0.51`），需另卡重新 inflate。
 
@@ -116,7 +116,7 @@
 - `python3 subprojects/console/console/ops/world_registry.py --check`
   → `PASS world registry: 17 worlds, 2 maps, 16 stack bindings`。
 - `python3 subprojects/console/console/ops/test_world_registry.py` → **Ran 4 tests OK**。
-- `python3 scripts/dev/dev.py lint` → exit 0（断链 40，为既有基线，非本卡引入）。
+- `python3 scripts/dev/dev.py lint` → rc=5（断链 40，为既有基线，非本卡引入；`lint --all` 亦 rc=5）。
 - `data/maps/registry.json` 解析：`nist_stairs_120` 条目 sha 已与新真值文件一致。
 
 ## 6. 未同步层与披露（如实呈报）
@@ -162,4 +162,5 @@ e2e_newgeom/mapping.log / gazebo.log / roscore.log   运行原件
   registry sha 一致、门禁 PASS；DAE/sdf/world/score 本体零 diff。
 - 审后订正（本文件与 `gazebo3d_mapping.py` 注释，另提交）：§4 survey 26 poses（原写 21）、
   lint rc=5（原写 exit 0）、注释 ≤0.031（原 ≤0.028）；其余 N 已按原文记录（见 L1 报告 §3）。
-- 报告：`L1_独立复核报告.md`。
+- 二轮（订正复核）：PASS，审 `e70f54a8`；N7（§5 lint 表述）已随归档订正。
+- 报告：`L1_独立复核报告.md`（含 §6 二轮小节）。
