@@ -1,0 +1,233 @@
+{
+  "schema": "maprec/collection/v1",
+  "world": {
+    "name": "nist_stairs_120_s020x170",
+    "path": "subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/nist_stairs_120_s020x170.world",
+    "sha256": "80ed81fb2d18a21b2ed5d0779f822dbc128785eecbbc2c08a292dfda4094054a",
+    "model_path": "data/maps/worlds/nist_stairs_120_s020x170/model.sdf",
+    "model_sha256": "fd59224fc4f0d751b75baf22218a8cc2e788633d01f954f2feba561166fc3bc2",
+    "model_change": "2026-12-13 z-scale 0.51→1.0（T-20261213-04，踢面恢复）",
+    "spawn_xyz": [
+      0,
+      0,
+      0.15
+    ],
+    "map_anchor": {
+      "map_spawn_xyz": [
+        0,
+        0,
+        0.45
+      ],
+      "map_spawn_yaw": 0,
+      "map_spawn_pitch": 0.2617993877991494,
+      "source": "m2_mapping.launch map_to_lio_world（调用方按放置点传参，本采集用默认值）"
+    }
+  },
+  "collection": {
+    "dir": "data/maps/collections/nist_stairs_120_s020x170_20261213_222215",
+    "sim_time_window": {
+      "start": 5.62,
+      "end": 61.14,
+      "source": "bag_info"
+    },
+    "wall_time": "2026-12-13 22:22–22:27 CST（采集约 22:22:15 起；容器 UTC 见 readings mtime）",
+    "pipeline": "m2_gazebo(world:=nist_stairs_120_s020x170, model_path=data/maps/worlds) + m2_mapping(pcd_save:=true, /pcd_save/path=scan_fasterlio.pcd) + rosbag record + motion(profile=back1)",
+    "rosbag": "Noetic rosbag record（bag v2.0）"
+  },
+  "pcd": {
+    "path": "scan.pcd",
+    "source": "scan_fasterlio.pcd（faster_lio Finish 全量落盘，未裁剪）",
+    "sha256": "72498b1350f1c5e4f337469505cf1e86f6fe25358358312457112860b3e38938",
+    "points": 345129,
+    "bytes": 11044379,
+    "fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "normal_x",
+      "normal_y",
+      "normal_z",
+      "curvature"
+    ],
+    "bbox_from_points": {
+      "min": [
+        -34.55,
+        -39.71,
+        -9.69
+      ],
+      "max": [
+        51.12,
+        42.29,
+        13.18
+      ]
+    }
+  },
+  "pcd_secondary": {
+    "path": "scan_accum.pcd",
+    "source": "cloud_accumulator（/cloud_registered, voxel 0.05 m）",
+    "sha256": "a13479ad39005a6fe5d9a2980c639b2e9f47dde0485906fc6674cff9644f0e6b",
+    "points": 149005,
+    "bytes": 1788234,
+    "fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "bbox_from_points": {
+      "min": [
+        -34.55,
+        -39.36,
+        -9.69
+      ],
+      "max": [
+        51.12,
+        42.28,
+        13.18
+      ]
+    }
+  },
+  "bag": {
+    "pointer": "bag.pointer",
+    "archive_path": "/home/jack/ros1-slam-archive/maps/nist_stairs_120_s020x170_20261213_222215/replay.bag",
+    "sha256": "7e9787393310f4b2fb7640bbca35c098b143fa5f2b0667f26e7c3e1f98b5e805",
+    "bytes": 449925068,
+    "duration": "55.5s",
+    "messages": "75216",
+    "topics": {
+      "/Odometry": {
+        "messages": 553,
+        "type": "nav_msgs/Odometry"
+      },
+      "/clock": {
+        "messages": 55525,
+        "type": "rosgraph_msgs/Clock"
+      },
+      "/cloud_registered": {
+        "messages": 553,
+        "type": "sensor_msgs/PointCloud2"
+      },
+      "/cmd_vel": {
+        "messages": 263,
+        "type": "geometry_msgs/Twist"
+      },
+      "/livox/imu": {
+        "messages": 11105,
+        "type": "sensor_msgs/Imu"
+      },
+      "/livox/lidar": {
+        "messages": 555,
+        "type": "livox_laser_simulation/CustomMsg"
+      },
+      "/rslidar_points": {
+        "messages": 553,
+        "type": "sensor_msgs/PointCloud2"
+      },
+      "/sim/odom_gt": {
+        "messages": 2776,
+        "type": "nav_msgs/Odometry"
+      },
+      "/tf": {
+        "messages": 3330,
+        "type": "tf2_msgs/TFMessage"
+      },
+      "/tf_static": {
+        "messages": 3,
+        "type": "tf2_msgs/TFMessage"
+      }
+    },
+    "in_git": false,
+    "topics_count": 10,
+    "messages_sum": 75216,
+    "messages_match": true
+  },
+  "generation": {
+    "build_key": "00c103552cb8e10efe65a155482a4fff926892ef26ab92488167c34870e613e6",
+    "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/00c103552cb8e10efe65a155482a4fff926892ef26ab92488167c34870e613e6/install",
+    "libfaster_lio_sha256": "e9d11546121850232917f7750a33e4ba46256e07b2814176d9badb0bff9cf40d",
+    "liblite3_planar_drive_sha256": "e97a1c3b0ba570e8507b5503ad1c9427c9ab7bbc0e274562d83755eb6aa62727"
+  },
+  "tool_sha256": {
+    "m2_gazebo.launch": "7c1e4211bcb595f301eb4a3215bf49d800340359ae71a52440fb340d671da158",
+    "m2_mapping.launch": "d0566569768b5f7daf02a8fd26c80c4b7cd2606bae19d42d4af4b05038a9741b",
+    "cloud_accumulator.py": "a2028c8946feef675b8421af4c670bd668046d7d7e778889081ec9fb420633ca",
+    "est_gt_ab_probe.py": "d32fdb62f2e89b57daa77b5470b3bcb78e7037fe3bcb57a528291dfef4b7b58d",
+    "driver_scripts": "readings/driver_scripts_sha.txt"
+  },
+  "consumers": {
+    "hdl_place": {
+      "launch": "lite3_localization/hdl_localization.launch",
+      "map_name_arg": "collections/nist_stairs_120_s020x170_20261213_222215/scan",
+      "use_imu": false,
+      "publish_extrinsic": false,
+      "runs": [
+        {
+          "tag": "newgeom_s020x170",
+          "hdl_hz": null,
+          "pairs": 316,
+          "pair_quality": 1.0,
+          "init_err_dxy": 0.1319,
+          "err_median_dxy": 11.4619,
+          "err_p95_dxy": 14.9754,
+          "err_max_dxy": 15.245,
+          "signed_dx": {
+            "mean": 8.383,
+            "std": 5.3832
+          },
+          "signed_dy": {
+            "mean": -0.568,
+            "std": 4.335
+          },
+          "signed_dz": {
+            "mean": -0.11,
+            "std": 0.0
+          },
+          "final_est": [
+            14.803,
+            0.8703,
+            0.0
+          ]
+        },
+        {
+          "tag": "newgeom_s020x170_run2",
+          "hdl_hz": null,
+          "pairs": 344,
+          "pair_quality": 1.0,
+          "init_err_dxy": 0.0509,
+          "err_median_dxy": 12.3915,
+          "err_p95_dxy": 13.5709,
+          "err_max_dxy": 14.0232,
+          "signed_dx": {
+            "mean": 9.4814,
+            "std": 4.6803
+          },
+          "signed_dy": {
+            "mean": -0.0436,
+            "std": 2.892
+          },
+          "signed_dz": {
+            "mean": -0.11,
+            "std": 0.0
+          },
+          "final_est": [
+            10.6861,
+            2.6811,
+            0.0
+          ]
+        }
+      ],
+      "gt_shift": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "verdict": "如实记录：两次独立启动 median 11.46/12.39 m，未见相对旧几何（4.37 m）下降；双稳态限制下单次不可归因，不宣称成功"
+    }
+  },
+  "boundaries": {
+    "registry_touched": false,
+    "real_maps_touched": false,
+    "world_file_modified": false,
+    "bag_in_git": false,
+    "model_sdf_modified": true
+  }
+}

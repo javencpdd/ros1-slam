@@ -1,0 +1,38 @@
+## model.sdf diff
+diff --git a/data/maps/worlds/nist_stairs_120_s020x170/model.sdf b/data/maps/worlds/nist_stairs_120_s020x170/model.sdf
+index 32a12aea..1491e6e8 100644
+--- a/data/maps/worlds/nist_stairs_120_s020x170/model.sdf
++++ b/data/maps/worlds/nist_stairs_120_s020x170/model.sdf
+@@ -8,7 +8,7 @@
+         <geometry>
+           <mesh>
+             <uri>model://nist_stairs_120/meshes/nist_stairs_120.dae</uri>
+-            <scale>1.70 1.70 0.51</scale>
++            <scale>1.70 1.70 1.0</scale>
+           </mesh>
+         </geometry>
+       </collision>
+@@ -16,7 +16,7 @@
+         <geometry>
+           <mesh>
+             <uri>model://nist_stairs_120/meshes/nist_stairs_120.dae</uri>
+-            <scale>1.70 1.70 0.51</scale>
++            <scale>1.70 1.70 1.0</scale>
+           </mesh>
+         </geometry>
+       </visual>
+
+## shas pre/post
+856e6ee99830a0590f06b001ea1e2cbfa2b36b10b1618f167ea8136e06837681  data/maps/worlds/nist_stairs_120_s020x170/model.sdf
+80ed81fb2d18a21b2ed5d0779f822dbc128785eecbbc2c08a292dfda4094054a  subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/nist_stairs_120_s020x170.world
+fd59224fc4f0d751b75baf22218a8cc2e788633d01f954f2feba561166fc3bc2  data/maps/worlds/nist_stairs_120_s020x170/model.sdf
+
+## world file sha (unchanged)
+80ed81fb2d18a21b2ed5d0779f822dbc128785eecbbc2c08a292dfda4094054a  subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/nist_stairs_120_s020x170.world
+
+## install 中是否存在 model.sdf 副本（无 → 无需重建 install）
+(空即为无副本)
+
+## 容器内实载 model 的 scale
+11:            <scale>1.70 1.70 1.0</scale>
+19:            <scale>1.70 1.70 1.0</scale>
