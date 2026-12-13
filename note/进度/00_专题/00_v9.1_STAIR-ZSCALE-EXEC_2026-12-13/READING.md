@@ -126,3 +126,14 @@ place_newgeom/ place_newgeom_run2/   新几何两次实时 place（run/hdl/gazeb
 place_old_new.txt              新旧 place 并列读数
 （旧 collection 原件与 PCD：/home/jack/ros1-slam-archive/maps/nist_stairs_120_s020x170_20261211_180449/）
 ```
+
+## 10. L1 注记（2026-12-13）
+
+- 独立 L1：**PASS**（审 65aafc38；N 项非阻断）。核心复算：model diff/两处 scale、v2 支撑图宿主重生成逐字节同 sha、
+  未裁剪 1 面且楼梯 disconnected、m2 低 0.17 mm、place 全表自算一致、旧归档 sha/bytes 实测一致。
+- 订正/披露：
+  - `data/maps/README.md` 的更新超出卡面白名单（卡 scope 未列 README），但它是 data/maps 目录索引，若不改会留下
+    旧 collection/v1 现役的错误索引；保留并在此披露（L1 记为 N）。
+  - 新 collection `readings/hdl_verify.rc`/`probe.rc` 由 pending 改为 0（两次实时 place 正常结束、analysis 已生成）。
+  - `scan_fasterlio.pcd` 未入 Git（仅 `scan.pcd` 规范副本与 `scan_accum.pcd` 备份入库），与既有 collection 口径一致。
+  - `run2` logger 计数与 JSON 差 1 帧（与 T-07 N5 同型），不影响读数。
