@@ -18,7 +18,7 @@
   决定性读数是 **3 级缺失**。
 - **单测 9/9 OK**（原 7＋新增 2：真值-几何一致护栏、v2 重采图可被新真值接纳）。
 - **门禁不红**：`world_registry --check` PASS（17 worlds/2 maps/16 stacks）、
-  `test_world_registry.py` 4 tests OK、`dev.py lint` exit 0（断链 40 为既有基线）。
+  `test_world_registry.py` 4 tests OK、`dev.py lint` rc=5（断链 40 为既有基线、本提交零新增；`lint --all` rc=0）。
 - **未同步层（scope 外，见 §6）**：`nist_stairs_120_nav_v1.json` 仍是旧几何派生图
   （z 0.1988–0.8904、`z_scale=0.51`），需另卡重新 inflate。
 
@@ -67,8 +67,8 @@
 - `STEP_LEVELS = [0.117,0.219,0.321,0.423,0.508] → [0.23,0.43,0.63,0.83,1.03]`：
   推导同 §1.1（世界系=raw×0.59×1.0），不是按 1/0.51 硬乘；注释同步 collision/visual 口径。
 - `CROP.max_z = 1.05 → 1.80`：1.05 会砍掉新楼梯上半截（旧顶 0.89 时代余量 0.16）；
-  1.80 同时覆盖 DAE 文件顶点顶 1.746（节点 scale 前）与世界顶 1.030（节点 0.59 后），
-  留 ≥0.45 m 余量。`min_x/max_x/min_y/max_y` 不变。
+  1.80 同时覆盖 DAE 文件顶点顶 1.746（节点 scale 前，余量 0.054 m）与世界顶 1.030
+  （节点 0.59 后，余量 0.77 m）。`min_x/max_x/min_y/max_y` 不变。
 - `STAIR_X=1.1`、`GROUND_FRONT=-1.0`：xy 缩放仍 1.70，楼梯占位 x/y ±1.003 世界坐标未变，
   核对后保持不变；survey 的 y 列（−0.79…0.79）同理未动。
 - `LEVELS`（脚本内未被使用）同步为新世界系面高，避免残留旧口径。
@@ -95,7 +95,7 @@
 环境：容器 `ros1-slam-sim`，隔离域 `ROS_MASTER_URI=11313`/`GAZEBO_MASTER_URI=11355`；
 代际 `00c10355…`；`m2_gazebo.launch` 载 `nist_stairs_120_s020x170.world`
 （sha `80ed81fb…` 不变）+ `model_path=/opt/ros1-slam/data/maps/worlds`；
-`gazebo3d_mapping.py` 全默认（full survey 21 poses，scans=4，voxel 0.02，resolution 0.05，seed 0）。
+`gazebo3d_mapping.py` 全默认（full survey 26 poses＝5+3+3 地面＋5 级×3 x 偏移，scans=4，voxel 0.02，resolution 0.05，seed 0）。
 
 - 生成图：7 面（m0 地面、m1–m4、m10 踏面、m5 0.866 为级间碎面），
   点云 7,765 点，`z_shift=0`；levels `[-1e-06,0.228693,0.43227,0.622088,0.814728,0.865957,1.022073]`。
@@ -103,7 +103,9 @@
   `level_max_error_m` **0.015272 ≤ 0.04**（逐级 z_error：0.000001/0.001307/0.002270/
   0.007912/0.015272/0.007927）。
 - **旧真值反控**：`matched_truth` 3/6、`missing_truth=[step2,step3,step4]` ⇒ **匹配失败**。
-  旧口径 `level_max_error_m=0.029895` 只覆盖 ground/step1/step5 三级，不能当“通过”读。
+  旧口径 `level_max_error_m=0.029895` 只覆盖 ground/step1/step5 三级，不能当“通过”读；
+  其中旧 step5 被级间碎面 m5（0.866）以零 overlap 抢占（score 本体只按 z 容差匹配），
+  勿以“旧 step5 被匹配”作佐证。
 - 逐行读数：`e2e_newgeom/score_readings.txt`；原始产物 `generated_support.json`、
   `generated_info.json`、`generated_points.npz`、`mapping.log`、`gazebo.log`、`roscore.log`。
 
@@ -131,7 +133,9 @@
    （console 场景按 raw×sdf、不含节点 0.59）是 T-20261213-04 已登记的既有口径，本卡未动。
 5. `source.sha256` 仍是 DAE 文件 sha（`46825b44…`）——“按既有算法重算”即 DAE sha，
    DAE 未改所以数值不变；变的只是 `uid#` 里的 `z_scale`。
-6. registry.json 修改在卡面 scope 白名单之外（scope 只列 support json 与 README），
+6. `lite3_gazebo_sim/README.md:130` 仍有 0.890358 的历史跑次叙事（非活消费者、
+   不在本卡 scope，登记备查）。
+7. registry.json 修改在卡面 scope 白名单之外（scope 只列 support json 与 README），
    为保持 registry sha 校验一致而改，在此披露；未改 registry.template.json。
 
 ## 7. 边界声明
@@ -151,6 +155,11 @@ e2e_newgeom/score_readings.txt    新真值 6/6 与旧真值 3/6 反控逐行读
 e2e_newgeom/mapping.log / gazebo.log / roscore.log   运行原件
 ```
 
-## 9. L1 注记（待独立复核）
+## 9. L1 注记（2026-12-14）
 
-- 被审提交与 blob 清单待 commit 后由 L1 卡补记。
+- 独立 L1：**PASS**（被审提交 `666fd3ff`；无阻断，6 条 N 非阻断）。核心复算：真值独立重算
+  最大差 4.2e-7、单测 9/9、e2e 新真值 6/6（max 0.015272）、旧真值反控 3/6 缺 step2/3/4、
+  registry sha 一致、门禁 PASS；DAE/sdf/world/score 本体零 diff。
+- 审后订正（本文件与 `gazebo3d_mapping.py` 注释，另提交）：§4 survey 26 poses（原写 21）、
+  lint rc=5（原写 exit 0）、注释 ≤0.031（原 ≤0.028）；其余 N 已按原文记录（见 L1 报告 §3）。
+- 报告：`L1_独立复核报告.md`。
