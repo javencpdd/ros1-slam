@@ -58,7 +58,14 @@
   1. 上游源码**同字节**导入（排除 `.git`；`src/super_lio/logs/`、`src/super_lio/map/` 是空目录，随原件保留即可）。注意：`navigation/vendored/README.md` 的「第三方原件只做同字节 git mv」**在本落位不再字面适用**（本包不在 vendored），所以可复核性必须由 `PROVENANCE.md` 独自承担：逐件 sha 表 + 上游 URL/分支/commit + 补丁清单，三者缺一不可。
   2. 适配按「上游有没有给参数口」分流（2026-12-14 现读订正；本文件首版写"全部走补丁"不准）：
      - **有参数口 ⇒ 写壳包 yaml，不改上游**：`src/super_lio/src/ros/ROSWrapper.cpp:13-37` 用 `nh.getParam` 读 `/lio/map/save_map`、`/lio/map/save_map_dir`、`/lio/map/save_interval`、`/lio/ros/lidar_topic`、`/lio/sensor/lidar_type`、`/lio/sensor/blind`、`/lio/sensor/maxrange` 等 ⇒ `lidar_type 1→3`、`blind 2→0.5`、`save_map false` 全是**配置**，在壳包新增一份 yaml 就够。
-     - **没有参数口 ⇒ 才打补丁并登记**：`g_gravity_norm = 9.7946` 是 `src/super_lio/src/lio/params.cpp:35` 的**源码常量**（`ESKF.h:106`、`super_lio.cpp:131` 直接用），要 9.81 只能改源码或先把它参数化，二者都算补丁，登记进 PROVENANCE。
+     - **没有参数口 ⇒ 才打补丁并登记**：★2026-12-14 19:30 复读订正★ `g_gravity_norm` **有参数口** ——
+       `src/super_lio/src/ros/ROSWrapper.cpp:39` 的 `nh.getParam("/lio/sensor/gravity_norm", g_gravity_norm)`
+       会覆盖 `src/super_lio/src/lio/params.cpp:35` 的默认值 9.7946；`config/livox_360.yaml` 里的
+       `lio.sensor.gravity_norm` 就是这个口。原文「是源码常量、要 9.81 只能改源码或先参数化」**作废**。
+       ⇒ 本包现读**零必需补丁**：`lidar_type`(`ROSWrapper.cpp:29`)、`blind`/`maxrange`/`extrinsic`/`save_map`
+       全是 yaml 口，适配面整体落在壳包。
+       另：2026-12-14 起第三方已允许改（`note/09` 红线 4 现文），日后真遇到无口处可直接改并登记，
+       不必再申请"唯一许可例外"。
      - `/rslidar_points`→velodyne 点布局的 `relay_*.py` 属**接缝**，放壳包不放上游树。
      - 判据一句话：**能写成 yaml 的绝不写成补丁**。补丁清单越短，"原件 vs 我们改的"越看得清。
   3. 上游 `super_lio/launch/`、`super_lio/config/`（8 套数据集：hesai_XT16 / M2DGR / NCLT / r3live / livox_360 / MCD_ATH / NTU / relocation）随原件保留，**不得**被当作本仓仿真入口；本仓入口走 `lite3_slam` 的 launch/config。
