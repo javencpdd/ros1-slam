@@ -1,0 +1,13 @@
+# base 镜像拉取方法（宿主侧，2026-12-15）
+# 说明：拉取日志由脚本输出，未把代理 URL 打进日志正文（N1）；此处登记实际命令口径。
+# 1) 代理：宿主机 127.0.0.1:7897（Clash 类 HTTP 代理）。curl -x 可用；
+#    docker daemon 的 docker info 虽显示 HTTP(S)_PROXY，但 docker pull 仍在 auth.docker.io 返回 EOF；
+#    containerd socket 无权限 ⇒ 走客户端拉取。
+# 2) 目标：library/ros:noetic-ros-base-focal，linux/amd64 manifest digest
+#    sha256:4f01fa743be43da0e14ddf2ac29b5118d9c0eb4057c9761c13303b8a52fa9c4f
+#    config digest sha256:607ca0f0…；10 层、压缩合计 439 MiB。
+# 3) 客户端下载：curl -x http://127.0.0.1:7897（token 每层刷新；-C - 断点续传；
+#    小层/超尺寸层全新下载；层目录按数值排序）→ 组装 docker-archive → docker load。
+# 4) 结果：Loaded image: ros:noetic-ros-base-focal（本地 ID b0cc97538850；层字节来自 registry）。
+# 5) 最终镜像未用该官方 base：按 docker/.env 改用本地 fishros2/ros:noetic-desktop-full
+#    （官方 base 缺 tf_conversions）；该 base 拉取仅用于验证 named-context 与直连失败路径。

@@ -49,6 +49,12 @@ docker buildx build -f docker/Dockerfile -t ros1-slam:noetic-sim \
 
 （不加 `# syntax=` 行；未使用 rsync 把仓外树拷进上下文。）
 
+- base 拉取口径（N1）：宿主 `127.0.0.1:7897` 客户端 curl→docker-archive→`docker load`；
+  日志未在正文打印代理 URL，方法与 digest 见 `pull_method.txt`。最终构建实际使用
+  `fishros2/ros:noetic-desktop-full`（见上表 #2）。
+- rosdep 网络 ERROR（N2）：`image_build*.log` 的 `rosdep update` 段有 raw.githubusercontent 不可达 ERROR，
+  该步为 `rosdep init || true && rosdep update || true`，不参与 catkin 构建；构建成功读数不受影响。
+
 ## 3. 验收表（§5 八行）
 
 | # | 判据 | 读数 |
