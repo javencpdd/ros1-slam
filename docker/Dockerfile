@@ -357,6 +357,10 @@ ENV WS_ROOT=/opt/ros1-slam \
 # 只拷源码空间：build/ devel/ 由本阶段生成
 # R4-07I-5：主仓 ws/src 已物理清空，源码只来自 navigation 与仿真分仓。
 COPY navigation ${WS_ROOT}/navigation
+# ★2026-12-15（T-20261214-07）★ 当前仓布局：livox_laser_simulation/scan_mode 是相对软链
+#   → data/third_party_profiles；镜像不拷 data 时 install 后处理报 broken external symlinks。
+#   只拷该数据子目录（PCD/地图等运行数据仍不入镜像）。
+COPY data/third_party_profiles ${WS_ROOT}/data/third_party_profiles
 
 # ★2026-12-14（T-20261214-06）：第三方树已迁出构建上下文，经 named context `thirdparty`
 #   带入同构根 /opt/ros1-slam/thirdparty/navigation。构建必须传
@@ -415,6 +419,7 @@ ENV WS_ROOT=/opt/ros1-slam \
 # ---- 4.1 接住编译产物（Livox SDK 已在 /usr/local，随 livox-sdk 层继承）----
 COPY --from=builder ${WS_DIR} ${WS_DIR}
 COPY --from=builder ${WS_ROOT}/navigation ${WS_ROOT}/navigation
+COPY --from=builder ${WS_ROOT}/data ${WS_ROOT}/data
 COPY --from=thirdparty navigation ${WS_ROOT}/thirdparty/navigation
 # Preserve the same helper/configuration in a pure image, without Compose bind mounts.
 COPY scripts/build ${WS_ROOT}/scripts/build
