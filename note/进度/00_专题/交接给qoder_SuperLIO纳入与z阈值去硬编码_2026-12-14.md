@@ -119,3 +119,76 @@
 ## 5. 回报格式
 
 新卡 ID 与代次；A/B 两块方案摘要；同字节导入的证据计划（含 `basic`＋`super_lio` 两包 sha 数）；PROVENANCE 草案要点；构建闭包（两包都登记了吗）与 GPLv3 结论；B 的派生公式与验证法；提交 SHA、未提交/未推送数；一句明确结论——哪些可立即执行、哪些必须另卡裁定。
+
+---
+
+# 追加授权（2026-12-14 16:58 主理人裁决）：B、C、D、E 四件事合在 `T-20261214-04` 一张卡
+
+> 原卡只含 A（Super-LIO 纳入）＋ B（z 阈值方案）。主理人随后把 scope 扩到工作区全树，并决定把下面 C/D/E 一并塞进本卡，**不另开三张**。上面 §0–§5 对 A/B 的约束继续有效；本节只加不覆盖。
+> 施工顺序仍是 **A → B → C → D → E**（先收主线，再取证，再呈报，最后顺手订正）。
+
+## 6. 事项 C · vendored 取证（只取证，不迁移、不删除）
+
+主理人的问题是「vendored 里还有哪些在用、要不要把用到的迁去对应目录」。**workbuddy 的工程判断是先取证不迁移**：迁移不省编译、不快运行，只会砸掉 R4-07I 建立的同字节＋PROVENANCE 审计链。取证产物要能支撑后面的裁决，不能只是 grep 汇总。
+
+### 6.1 证据面（落盘 `note/进度/00_专题/00_v9.1_SUPERLIO_MAPPING_2026-12-14/vendored_evidence/`）
+
+做一张**逐包四列表**（TSV 或 markdown 表都行），每个 vendored 包一行，四列各带可复跑命令与读数：
+
+| 列 | 要回答什么 | 现读命令起点（自行复核，别照抄结论） |
+|---|---|---|
+| 构建闭包 | 进不进 `lite3` / `x86_sim` 的 roots 与传递依赖 | `python3 -B scripts/build/target_workspace.py plan --target lite3`，再看包内 `package.xml` / `CMakeLists.txt` 的 `find_package(catkin COMPONENTS ...)` 互依 |
+| 外部引用 | 谁在包外真的用它（`package.xml` 依赖、`$(find pkg)`、`pkg="pkg"`、python import） | 排除 `navigation/vendored/**` 自身 launch 的自命中；区分"包名"与"话题名" |
+| 证据文档 | 被哪些 note / registry / provenance 登记 | `grep -rn '<pkg>' note/ navigation/platform/nav_platform/registry/ scripts/verify/third_party_coverage.py` |
+| 判定 | 在用／依赖带入／仅登记／待裁 | 必须写明判据，不许只凭一面向 |
+
+workbuddy 上一轮现读（**仅作起点，你须复跑并在表里给出自己的读数**）：顶层 14 个包目录，`30_perception/libraries/kindr/` 下另有 kindr 系列；`lite3`/`x86_sim` roots 命中的是 `faster_lio`、`livox_ros_driver2`、`message_transformer`、`hdl_localization`、`hdl_global_localization`，`x86_sim` 另加 `elevation_mapping`；`fast_gicp`、`ndt_omp`、`scan_planner`（目录 `plan_manage`，**包名不等于目录名**）、`bspline_opt`→`path_searching`→`plan_env`、`traj_utils`、`message_logger`、`kindr*` 是传递依赖；`lslidar_driver` / `lslidar_msgs` 只见文档登记与 `premap_check.sh:21` 的"禁止运行的进程名"匹配。
+
+### 6.2 三个反控（取证的核心，不能省）
+
+对 `lslidar_driver`+`lslidar_msgs`、`elevation_mapping`、`kindr_rviz_plugins` 三组各做一次：
+
+1. **只在临时副本**里把该包从 `tooling/build/profiles.json` 的 `local_packages` / 对应 target roots 移出；
+2. 跑 `plan --target lite3|x86_sim`，记录闭包差异；再跑一条仿真 smoke（`m2_smoke.sh` 或框架 smoke）；
+3. 恢复原文件，**给出恢复后 `git diff` 零漂移的证据**。
+
+判据：① 移出后闭包/Smoke 断了 ⇒ 实证在用，**不得退役**；② 没断 ⇒ 只能说"在本取证面内未见影响"，仍不能直接删。
+
+### 6.3 三个易误判（写进报告，防止后来人重蹈）
+
+- `framework/terrain_observer.py:5`、`stair_gait_guard_node.py:125` 的 `elevation_mapping` 是**话题名** `/elevation_mapping/elevation_map`，生产者是自研 `elevation_gridmap_publisher.py`，不等于 vendored 包在跑。
+- `premap_check.sh:21` 提 `lslidar_driver` 是查"不许有雷达驱动占 UDP 端口"，是**冲突检测对象**，不是消费者。
+- `flat2d_stack_*`（台账 0 引用却互引 186）、`deeprobotics_local_height_map`（零源码却被引 19 处）、`stair_gait_guard_node.py`（launch 0 命中但作 graph 实例）是仓内**零引用误判前科**。
+
+## 7. 事项 D · 取证后呈报（L2，本卡不自决）
+
+取证完成后写一节「vendored 处置待裁」，把三选项带证据呈报主理人：
+
+| 选项 | 内容 | 我的推荐 |
+|---|---|---|
+| A 维持现状 | 包留 vendored，只在 README 标清"在用但原件" | **推荐**：零收益零风险，保住 R4-07I 审计链 |
+| B 只退役反控无影响的包 | 须逐包给反控读数，且真机雷达驱动先问现场 | 可讨论，但不先斩后奏 |
+| C 把所有在用算法迁出 vendored | 等于推翻 R4-07I 裁决，改 PROVENANCE/04 台账/构建闭包/全部引用 | 不推荐；若主理人要，另开卡 |
+
+**本卡不得**：改 R4-07I 裁决、删任何 vendored 包、迁任何包、动 `note/04` 的历史段（新段可追加）。呈报完就停，等主理人裁。
+
+## 8. 事项 E · N3 活文档订正（顺手，以前 scope 外干不了）
+
+`T-20261214-05` 的 L1 留了 N3：`note/开发避坑指南/04_算法与路径映射.md`（约第 34/52/67/120/158 行）仍把 `lite3_slam`、`10_slam_mapping(_sim).launch`、`faster_lio_outdoor.yaml` 当现行；而 `navigation/README.md:3,32,90` 又把这份活文档引为"现行寻址为准"——自相矛盾。
+
+按 05 的实际结果改成现行名（大致：`faster_lio_adapter`、`lio_mapping.launch`、`lio_sim.launch`、`navigation/robots/lite3_bringup/config/mapping/faster_lio.yaml`），**行号以现读为准**，改完核对新名在文档内自洽。只动这一份活文档，**不回改历史证据**。
+
+## 9. 合并后的验收（ replaces §3；A/B 原四条继续有效）
+
+1. A/B 分列不混谈；Super-LIO 两包同层原名、同字节、PROVENANCE、构建闭包与 GPLv3 核对齐。
+2. A 如实引用 0.753/0.727/484 与四项证据边界，不作"全面优于/已修复"宣称。
+3. B 给出几何派生方案、与 `z_align` 配合、判据不变下的验证法，**只出方案不改判据/不动 `classify_surfaces`**。
+4. C 逐包四列取证表落盘，每列有命令与读数；包数与目录实读自洽。
+5. C 三组反控全做，恢复后 `git diff` 零漂移；断则明确写"实证在用，不得退役"。
+6. D 待裁三选项带证据落盘，且本卡未删/未迁 vendored 包、未改 R4-07I。
+7. E 活文档旧名在现行段清零、与 `navigation/README.md` 指向一致；历史证据零回改。
+8. 红线（非目标六条）全程未破；只 commit 不 push，报未提交/未推送数。
+
+## 10. 合并后的回报格式
+
+卡 ID 与代次；A/B/C/D/E 五块各一段（每块给"结论＋证据路径＋读数"）；vendored 取证表路径与三组反控结果；待裁三选项与你的推荐；N3 改了哪几行；额外自主处理项及理由；提交 SHA、未提交/未推送数；一句结论——哪些已完成、哪些等主理人裁。
