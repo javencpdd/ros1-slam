@@ -64,6 +64,12 @@ file(GLOB_RECURSE LIO_LIB_HEADERS "include/lio/*.hpp" "include/lio/*.h")
 # library build
 add_library(lio ${LIO_LIB_SRC} ${LIO_LIB_HEADERS})
 
+# ★项目补丁（2026-12-14）★ 让 lio 等到消息生成与 basic 就绪后再编译。
+# 上游为「单包手工 catkin_make」而写，未声明包级拓扑；进本项目多包并行工作区（-j4）
+# 时，lio 会早于 super_lio_generate_messages_cpp ⇒ src/ros/ROSWrapper.cpp 找不到
+# 生成的 super_lio/CloudPose.h（实测 fatal error）。单包 -j2 串行构建掩盖此问题。
+add_dependencies(lio ${PROJECT_NAME}_generate_messages_cpp ${catkin_EXPORTED_TARGETS})
+
 # Target specific includes
 target_include_directories(lio PUBLIC
   include
