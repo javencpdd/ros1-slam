@@ -10,6 +10,9 @@
 set -u
 # ★R606／批258 核出、批259 落裁★＝原 ROOT 写死容器面路径，宿主面恒不可达；按 L1 问三裁甲改成 git 派生＋缺根即退（与 D7 件第 45 行同形）。
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
+TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored"
+[ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
+
 PKG=$(rospack find lite3_scan)
 BASE_DIR=$ROOT/note/进度/v7/S1/SCAN集成/证据
 O=${O1_OUT:-/tmp/o1_out}
@@ -40,19 +43,27 @@ roslaunch --dump-params "$L" > "$O/dump_default.txt" 2>"$O/dump_err.txt"; ER=$?
 chk $ER "B-0 dump-params 可解析（stderr 首行: $(head -1 "$O/dump_err.txt" | cut -c1-60)）"
 N=$(grep -c "^/closed_loop_controller/" "$O/dump_default.txt")
 [ "$N" = "8" ]; chk $? "B-1 closed_loop_controller 全名键恰 8 条（实测 $N）"
-for kv in "finish_dist: 0.15" "max_vy: 0.05" "max_vyaw: 1.0" "kp_pos: 0.8" "kp_yaw: 1.5" "time_forward: 0.8" "heading_error_threshold: 0.8"; do
+# 2026-12-14（T-20261214-06）：期望值对齐现任 70_scan.launch 壳侧 P4 覆盖档
+# （2026-11-12：time_forward 0.4 / kp_pos 1.2 / max_vx=$(arg ctrl_max_vx) 缺省 0.3 / max_vy 0.2；
+#  见 70_scan.launch "P4 绕障跟踪" 块）。旧期望 0.8/0.8/0.05/0.4 已被该覆盖淘汰，基线 HEAD 同样红。
+for kv in "finish_dist: 0.15" "max_vy: 0.2" "max_vyaw: 1.0" "kp_pos: 1.2" "kp_yaw: 1.5" "time_forward: 0.4" "heading_error_threshold: 0.8"; do
   grep -qx "/closed_loop_controller/$kv" "$O/dump_default.txt"; chk $? "B-1 值对账 $kv"
 done
-grep -qx "/closed_loop_controller/max_vx: 0.4" "$O/dump_default.txt"; chk $? "B-1 max_vx == arg max_vel 缺省值"
+grep -qx "/closed_loop_controller/max_vx: 0.3" "$O/dump_default.txt"; chk $? "B-1 max_vx == arg ctrl_max_vx 缺省值"
 D=$(grep -c "/closed_loop_controller/closed_loop_controller" "$O/dump_default.txt")
 [ "$D" = "0" ]; chk $? "B-4 无双嵌套全名（命中 $D）"
-roslaunch --dump-params "$L" max_vel:=0.55 2>/dev/null | grep -qx "/closed_loop_controller/max_vx: 0.55"
-chk $? "B-5 max_vel:=0.55 联动到 max_vx（无第二源劫持）"
+roslaunch --dump-params "$L" ctrl_max_vx:=0.55 2>/dev/null | grep -qx "/closed_loop_controller/max_vx: 0.55"
+chk $? "B-5 ctrl_max_vx:=0.55 联动到 max_vx（无第二源劫持）"
 [ ! -f "$PKG/config/scan_params.yaml" ]; chk $? "B-6a 死配置件 config/scan_params.yaml 已不在位"
-( cd "$ROOT/navigation/vendored/30_3rd" && sha256sum -c "$BASE_DIR/scan_src_baseline_49.sha256" >/dev/null 2>&1 )
+( cd "$TP_ROOT/30_3rd" && sha256sum -c "$BASE_DIR/scan_src_baseline_49.sha256" >/dev/null 2>&1 )
 chk $? "B-6b 30_3rd 基线 49 件内容全等（advanced_param.xml 等上游件未被改动）"
-CNT=$(find "$ROOT/navigation/vendored/30_3rd" -type f | wc -l)
-[ "$CNT" = "49" ]; chk $? "C-7 30_3rd 文件集合计数 = 49（sha256sum -c 只检清单内内容、对新增文件不敏感，故补此断言）"
+# 2026-12-14：原「文件数=49」拿树大小冒充基线覆盖面（树早已 146 件，恒红）。
+# 改为与 v_fd_h N6 同口径：未入基线包必须与登记表一致（多登记也红）。
+UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" \
+  --baseline "$BASE_DIR/scan_src_baseline_49.sha256" \
+  --registry scripts/verify/third_party_unbaselined.tsv 2>&1); URC=$?
+echo "$UNREG_RES" | grep -q "多登记=无"; UOK=$?
+[ "$URC" = "0" ] && [ "$UOK" = "0" ]; chk $? "C-7 未入基线包与登记件一致（$(echo "$UNREG_RES" | head -1)）"
 echo "### 二、活体判据（SCAN 计算链自启 master 于 11313，不另起 roscore）"
 roslaunch lite3_scan 70_scan.launch > "$O/launch.log" 2>&1 & RL=$!
 sleep 24

@@ -239,12 +239,30 @@ def plan(workspace, target, profiles_path, extra_sources=(), *, navigation_sourc
                             if key.startswith("navigation/")}
     packages, ignored = (discover(source, legacy_overrides)
                          if source.is_dir() else ({}, set()))
+    configured_external = config.get("external_roots", [])
+    if not isinstance(configured_external, list) or not all(
+            isinstance(item, str) and item for item in configured_external):
+        raise PlanError("external_roots must be a list of nonempty absolute paths")
+    env_external = os.environ.get("ROS1_SLAM_EXTERNAL_ROOTS", "")
+    external_roots = [item for item in env_external.split(":") if item] \
+        if env_external else list(configured_external)
+    if not all(os.path.isabs(item) for item in external_roots):
+        raise PlanError("external_roots entries must be absolute paths")
     extra_sources = [Path(os.path.abspath(path)) for path in extra_sources]
+    external_paths = []
+    for item in external_roots:
+        path = Path(os.path.abspath(item))
+        if path not in external_paths:
+            external_paths.append(path)
+        if path not in extra_sources:
+            extra_sources.append(path)
+    isomorphic_overrides = {navigation, *external_paths}
     roots_to_merge = ([navigation] if navigation.is_dir() else []) + extra_sources
     for extra in roots_to_merge:
         if not extra.is_dir():
             raise PlanError(f"extra source is not a directory: {extra}")
-        extra_packages, extra_ignored = discover(extra, navigation_overrides if extra == navigation else {})
+        extra_packages, extra_ignored = discover(
+            extra, navigation_overrides if extra in isomorphic_overrides else {})
         for name, package in extra_packages.items():
             if name in packages:
                 raise PlanError(f"duplicate package {name}: {packages[name]['path']}, {package['path']}")

@@ -91,7 +91,8 @@ class SingleSourceTests(unittest.TestCase):
                 if not path.is_file() or path.suffix not in self.PRODUCTION_SUFFIXES:
                     continue
                 rel = str(path.relative_to(REPO))
-                if 'vendored' in path.parts or '/tests/' in rel:
+                # T-20261214-06 起 vendored 在仓外（扫描根只在仓内），不再需要按 vendored 豁免。
+                if '/tests/' in rel:
                     continue
                 samples.append((rel, path.read_text(encoding='utf-8', errors='replace')))
         if synthetic is not None:
@@ -121,9 +122,9 @@ class SingleSourceTests(unittest.TestCase):
 
     # 反例 deeprobotics height_map_mini.launch 已于 R4-07I-4 退役删除（坑100）；
     # 本断言口径＝无任何反向边。
-    ALLOWED_EDGE_FILES = {
-        'navigation/vendored/30_3rd/plan_manage/launch/lio_relay.launch',
-    }
+    # vendored 已迁仓外（T-20261214-06）：扫描根只在仓内，上游已知边不再在扫描面；
+    # 白名单留空，阳性对照改用合成件（见 test_scan_catches_the_known_exception）。
+    ALLOWED_EDGE_FILES = set()
     # 节点自身保留旧参数名是为了拒绝它，不是使用它。
     ALLOWED_LEGACY_FILES = {
         'navigation/platform/nav_platform/framework/nodes/localization_node.py',
@@ -164,13 +165,20 @@ class SingleSourceTests(unittest.TestCase):
         self.assertEqual(offenders, [], '仍有写死的 body→base_link 静态边：%s' % offenders)
 
     def test_scan_catches_the_known_exception(self):
-        """阳性对照：摘掉白名单后扫描器必须报出 lio_relay.launch 的已知边。"""
-        offenders = self.scan_edges(set())
-        self.assertTrue(any('lio_relay.launch' in item for item in offenders),
-                        '扫描器漏掉了已知的 identity body→base_link：%s' % offenders)
+        """阳性对照（T-20261214-06 起用合成件）：扫描器必须报出 body→base_link 静态边。"""
+        synthetic = ('<launch><node pkg="tf2_ros" type="static_transform_publisher" '
+                     'args="0 0 0 0 0 0 body base_link"/></launch>')
+        offenders = self.scan_edges(set(), synthetic=synthetic)
+        self.assertTrue(any('synthetic' in item for item in offenders),
+                        '扫描器漏掉了合成的 identity body→base_link：%s' % offenders)
 
-    def scan_edges(self, allowed):
+    def scan_edges(self, allowed, synthetic=None):
         offenders = []
+        if synthetic is not None:
+            for tag in self.XML_NODE.findall(synthetic):
+                if ('static_transform_publisher' in tag
+                        and self.BODY_EDGE_ANY.search(tag)):
+                    offenders.append('synthetic.launch: %s' % ' '.join(tag.split())[:90])
         for path in self._iter_sources():
             rel = str(path.relative_to(REPO))
             if rel in allowed or '/tests/' in rel:

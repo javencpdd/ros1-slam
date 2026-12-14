@@ -6,20 +6,26 @@
 # C1 是**阳性对照**（05 B2／C4b）：扫描面必须先认出在册已知的 body→base_link 那条边，才有资格说「名册外零命中」。
 #   首版没有这条，实测在 sed 括号写错致边表为空的情况下 C1 直接绿——空集真命题，正是成员对账被否证过的那一型。
 # 边界：本件不进门禁 v3_isolation.sh（把新判据塞进共同门禁属判据面变更，依 05 A3／A3b 需验收先落笔）。
-# 性质：零 ROS 节点、零 roslaunch、零活体、零 ws 写、无 sudo。二态 rc（0 全过／5 有 FAIL），件内无有效性门可折。
+# 性质：零 ROS 节点、零 roslaunch、零活体、零 ws 写、无 sudo。三态 rc（0 全过／5 有 FAIL／9 仓外根缺失前置）。
 set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 cd "$ROOT" || exit 5
+TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored"
+[ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
+
 NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }
 RELAY_SIM=navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch
-RELAY_3R=navigation/vendored/30_3rd/plan_manage/launch/lio_relay.launch
+RELAY_3R="$TP_ROOT/30_3rd/plan_manage/launch/lio_relay.launch"
 EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
 
 python3 - > "$EDGES" <<'PYEOF'
 import os, re
 pat = re.compile(r'args\s*=\s*"([^"]*)"')
-for root in ("navigation", "subprojects/simulation/ws/src"):
+tp = os.environ.get("ROS1_SLAM_THIRD_PARTY_ROOT",
+                    "/home/jack/ros1-slam-archive/third_party/navigation")
+roots = ("navigation", "subprojects/simulation/ws/src", os.path.join(tp, "vendored"))
+for root in roots:
   for dp, dn, fn in os.walk(root):
     if "/build/" in dp or "/devel/" in dp:
         continue
@@ -139,9 +145,9 @@ rm -f "$JOUT"
 
 # ---- C5 30_3rd 基线双条件未被触动（动 30_perception 侧不得波及 30_3rd）----
 _BASE="$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256"
-_ok=$(cd navigation/vendored/30_3rd && LC_ALL=C sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
+_ok=$(cd "$TP_ROOT/30_3rd" && LC_ALL=C sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
 set +e
-UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree navigation/vendored/30_3rd --baseline "$_BASE" --registry scripts/verify/third_party_unbaselined.tsv 2>&1)
+UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" --baseline "$_BASE" --registry scripts/verify/third_party_unbaselined.tsv 2>&1)
 UNREG_RC=$?
 set -e
 [ "$_ok" = "0" ] && [ "$UNREG_RC" = "0" ] && mark 1 "C5 30_3rd 基线 49 件全等且未入基线包与登记一致（非 OK=$_ok，coverage rc=$UNREG_RC）" \

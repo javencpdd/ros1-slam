@@ -9521,3 +9521,34 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   均登记 `basic` 与 `super_lio`（两包同层按包名解析）；`plan --target lite3` 32 包、
   `--target x86_sim` 45 包，均含两包。
 - **许可**：GPLv3（两 `package.xml` 与 `LICENSE` 一致）；分发时许可文本随包（照 lslidar_msgs/30_3rd 先例）。
+
+## 2026-12-14 / T-20261214-06 第三方算法迁出仓外（vendored → third_party）
+
+- **落点**：`navigation/vendored` 整棵（3662 跟踪件 / 67 MiB）迁至仓外同构根
+  `ros1-slam-archive/third_party/navigation/vendored`；主仓 `git ls-files navigation/vendored`＝0，无空壳/软链。
+  仓外根建独立 git（首提交 `e041afa`，含 `.gitattributes * -text` 字节保真；`carry_in/` 保存原未跟踪件
+  `livox_ros_driver2/package.xml`，树内物理保留但不再入库，使 pin 仍为 3662 件/`052e9ca0`）。
+- **pin**：`scripts/verify/pin_third_party_tree.py --tree <外部>/vendored --verify baseline_sha256.tsv`
+  → rc=0、`tree_hash=052e9ca04e6b3c3e`（3662/3662）。
+- **构建闭包**：`profiles.json` 增 `external_roots=["/home/jack/ros1-slam-archive/third_party/navigation"]`；
+  `target_workspace.py` 读该字段（环境变量 `ROS1_SLAM_EXTERNAL_ROOTS` 冒号分隔优先），并把仓外同构根
+  纳入 `manifest_overrides` 命中面（livox 的 `package_ROS1.xml` 选择不丢）；`extra_sources`/identity 记录生效值。
+  读数：`lite3` 32 包（vendored 12）、`x86_sim` 45 包（vendored 16）。
+- **镜像**：Dockerfile builder/runtime 两段加 `COPY --from=thirdparty navigation ${WS_ROOT}/thirdparty/navigation`
+  与 `ENV ROS1_SLAM_EXTERNAL_ROOTS=/opt/ros1-slam/thirdparty/navigation`；构建须
+  `docker buildx build --build-context thirdparty=/home/jack/ros1-slam-archive/third_party`（缺参 exit 2）。
+- **校验脚本**：六件（v_fd_h/v_tf_edge/v_scan_o1/v_scan_relay_equiv/retake_driver/v_w3）引入
+  `TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-…/third_party/navigation}/vendored"`＋存在性 rc=9；
+  `v_tf_edge` 扫描根增加仓外 vendored；`test_third_party_coverage.py` 树路径同源；两类 pin 文档示例同步。
+- **外参单源**：`test_extrinsics_repo.py` 的 `'vendored' in path.parts` 豁免删除（扫描根只在仓内），
+  阳性对照改为合成 body→base_link 边；测试仍 9 OK。
+- **登记/文档**：registry `provenance_core` 与三份 manifest 的 `source` 改为
+  `external://third_party/navigation/vendored/…（根/pin/闭包=…）`；SENSOR/GAIT/scan/perception 等活文档同步；
+  `.gitignore` 移除已迁出件规则并加 `/thirdparty/`（镜像内挂载点）；a6 smoke 容器路径改镜像新落点。
+- **未改**：组件 id、算法参数/launch 语义、m2 端口表、`super_lio_adapter`。
+- **v_scan_o1 期望对齐（随迁出批一并登记）**：该件 B-1/B-5 的期望值仍是 2026-11-12 之前的上游默认档，
+  而 `70_scan.launch` 自 P4（2026-11-12）起用壳侧覆盖 `time_forward=0.4 / kp_pos=1.2 /
+  max_vx=$(arg ctrl_max_vx)=0.3 / max_vy=0.2`（基线 HEAD dump 同值，非本批引入）。本批将其期望对齐现任
+  70_scan.launch（B-5 改验 `ctrl_max_vx` 联动），并把 `C-7 文件数=49` 改为与 v_fd_h N6 同口径的
+  「未入基线包与登记表一致」；判据仍逐值断言，强度不降。
+

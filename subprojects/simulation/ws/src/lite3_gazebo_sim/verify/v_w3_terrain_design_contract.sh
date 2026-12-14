@@ -20,6 +20,9 @@
 # 退出码（本件自有层，不与 G35／FDH／ISOLATION 各层互认）：0=对账全过；1=有 FAIL；9=前置不成立（设计稿/基线缺件）；
 #   5=阴性对照未真红（即本件无分辨力）
 set -u
+TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored"
+[ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
+
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 SELF=$(readlink -f "$0")
 DOC=$ROOT/note/进度/v7/S3/仿真测试台/证据/log/matrix_w3/spike3d_elevation_costmap_design.md
@@ -127,8 +130,8 @@ fi
 echo "--- W6 隔离红线兼容（未来落位不得触 [9]；现在就核一次，别等开工才发现）---"
 HITS=$(find "$PKG_LITE40" \( -name '*.cpp' -o -name '*.cc' -o -name '*.h' \) 2>/dev/null | wc -l)
 [ "$HITS" = 0 ] && ok "W6 40_navigation 零算法源码（命中 $HITS，与 v3_isolation.sh [9] 同式）" || bad "W6 40_navigation 出现算法源码 $HITS 件 ⇒ [9] 会红，二期落位不能选这层"
-ISO3=$(cd "$ROOT/navigation/vendored/30_3rd" && sha256sum -c "$B3" 2>/dev/null | grep -c ': OK$')
-CNT=$(find "$ROOT/navigation/vendored/30_3rd" -type f ! -name '*.sha256' 2>/dev/null | wc -l)
+ISO3=$(cd "$TP_ROOT/30_3rd" && sha256sum -c "$B3" 2>/dev/null | grep -c ': OK$')
+CNT=$(find "$TP_ROOT/30_3rd" -type f ! -name '*.sha256' 2>/dev/null | wc -l)
 if [ "$ISO3" = 49 ] && [ "$CNT" = 49 ]; then ok "W6 第三方沙箱双条件全等（可验 $ISO3＝计数 $CNT＝49，D2 口径）"
 else bad "W6 第三方基线不符（可验 $ISO3／计数 $CNT，应均 49）⇒ 二期不得在扰动过第三方的前提下起跑"; fi
 

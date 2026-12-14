@@ -46,6 +46,34 @@ class TargetWorkspaceTests(unittest.TestCase):
             tw.build(result, 2, runner=runner)
         return runner
 
+    def _external_isomorphic_package(self, root, name="fake_pkg"):
+        directory = root / "navigation" / "vendored" / name
+        directory.mkdir(parents=True)
+        body = ('<package format="3"><name>%s</name><version>0.1.0</version></package>' % name)
+        (directory / "package.xml").write_text(body)
+        (directory / "package_ROS1.xml").write_text(body)
+        return root / "navigation"
+
+    def test_isomorphic_external_root_uses_navigation_overrides_and_env(self):
+        external = self.root / "thirdparty"
+        navigation = self._external_isomorphic_package(external)
+        self.config["manifest_overrides"] = {
+            "navigation/vendored/fake_pkg": "package_ROS1.xml"}
+        self.config["external_roots"] = [str(navigation)]
+        self.config["targets"]["lite3"]["roots"] = ["fake_pkg"]
+        result = self.plan(navigation_source=self.root / "navigation")
+        entry = next(item for item in result["packages"] if item["name"] == "fake_pkg")
+        self.assertTrue(entry["manifest"].endswith("package_ROS1.xml"), entry)
+        self.assertIn(str(navigation.resolve()), result["extra_sources"])
+        # Env override wins over profiles (image path differs from host path).
+        alt = self.root / "image-root"
+        alt_navigation = self._external_isomorphic_package(alt, name="fake_pkg")
+        self.config["external_roots"] = ["/nonexistent/profile/root"]
+        with mock.patch.dict(os.environ, {"ROS1_SLAM_EXTERNAL_ROOTS": str(alt_navigation)}):
+            result = self.plan(navigation_source=self.root / "navigation")
+        self.assertIn(str(alt_navigation.resolve()), result["extra_sources"])
+        self.assertNotIn("/nonexistent/profile/root", result["extra_sources"])
+
     def test_plan_exact_transitive_closure_is_read_only_and_external_unchecked(self):
         self.pkg("unused")
         result = self.plan()

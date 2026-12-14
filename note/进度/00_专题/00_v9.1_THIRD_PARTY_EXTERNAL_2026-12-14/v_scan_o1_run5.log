@@ -1,0 +1,21 @@
+### 一、静态判据（不起节点）
+[PASS] B-0 dump-params 可解析（stderr 首行: ）
+[PASS] B-1 closed_loop_controller 全名键恰 8 条（实测 8）
+[PASS] B-1 值对账 finish_dist: 0.15
+[PASS] B-1 值对账 max_vy: 0.2
+[PASS] B-1 值对账 max_vyaw: 1.0
+[PASS] B-1 值对账 kp_pos: 1.2
+[PASS] B-1 值对账 kp_yaw: 1.5
+[PASS] B-1 值对账 time_forward: 0.4
+[PASS] B-1 值对账 heading_error_threshold: 0.8
+[PASS] B-1 max_vx == arg ctrl_max_vx 缺省值
+[PASS] B-4 无双嵌套全名（命中 0）
+[PASS] B-5 ctrl_max_vx:=0.55 联动到 max_vx（无第二源劫持）
+[PASS] B-6a 死配置件 config/scan_params.yaml 已不在位
+[PASS] B-6b 30_3rd 基线 49 件内容全等（advanced_param.xml 等上游件未被改动）
+[FAIL] C-7 未入基线包与登记件一致（未纳入=2[elevation_mapping,message_logger] 登记=2[elevation_mapping,message_logger] 多登记=无）
+### 二、活体判据（SCAN 计算链自启 master 于 11313，不另起 roscore）
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_o1.sh: line 70: syntax error near unexpected token `)'
+navigation/algorithms/planning/local/spatial/scan/verify/v_scan_o1.sh: line 70: `nt 2>/dev/null | grep -c ':11313')" -ge 1 ]; chk $? "I-0 master 自启并绑在 11313（隔离域仲裁位）"'
+退净 残留:[]
+退净 端口 11311=0 11312=0 11313=0

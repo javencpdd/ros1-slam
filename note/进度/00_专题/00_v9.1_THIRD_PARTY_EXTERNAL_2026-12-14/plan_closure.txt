@@ -1,0 +1,7 @@
+## plan lite3/x86_sim
+lite3_rc=0
+x86_rc=0
+lite3 packages=32 vendored=12 extra_sources=['/home/jack/ros1-slam-archive/third_party/navigation']
+x86_sim packages=45 vendored=16 extra_sources=['/home/jack/ysc-code/ros1-slam/subprojects/simulation/ws/src', '/home/jack/ros1-slam-archive/third_party/navigation']
+## env override (ROS1_SLAM_EXTERNAL_ROOTS 优先)
+extra_sources= ['/home/jack/ros1-slam-archive/third_party/navigation']
