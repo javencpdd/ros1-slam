@@ -27,5 +27,8 @@
 外参唯一真源：`navigation/robots/lite3_calibration/calibration/robot_extrinsics.json`；
 机器 yaml 的 `extrinsic_T` 是消费值，仿真侧置零覆盖留在仿真 launch。
 
+算法本体另有 `super_lio` 可选（[PROVENANCE](../super_lio/PROVENANCE.md)，GPLv3 原件同字节），
+**默认仍为 faster_lio**；切换 estimator 属另一次裁定，不在本适配包内。
+
 上游 `faster_lio` 的 CMakeLists 没有 `install()`，参数若放回上游目录，装到机器上就不存在——
 这是「参数必须进有 install 规则的机器包」的硬理由。

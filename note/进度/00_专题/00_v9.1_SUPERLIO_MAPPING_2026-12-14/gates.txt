@@ -1,0 +1,17 @@
+## profiles sha: 041ecff731a71748e31d78c79581001bd84ba13be637bc9e1722bd1e3076047f (backup 041ecff731a71748e31d78c79581001bd84ba13be637bc9e1722bd1e3076047f)
+lite3_plan_rc=0
+x86_plan_rc=0
+lite3 packages=32 basic=True super_lio=True kindr_rviz_plugins=False elevation_mapping=False
+x86_sim packages=45 basic=True super_lio=True kindr_rviz_plugins=False elevation_mapping=True
+planner_tests_rc=0
+
+OK
+lint_rc=5
+  断链: 40
+  空件: 0
+docs_rc=9
+[fail] 04 段数 550 ≠ 期望 537
+## 04 现行段旧名残留（应仅历史列）：
+34:| 建图（Faster-LIO 装配） | `navigation/algorithms/mapping/faster_lio_adapter/`（启动）；`navigation/algor
+120:| `ws/src/10_slam/lite3_slam/` | `navigation/algorithms/mapping/lite3_slam/`（2026-12-14 删除）→ `faster_lio_a
+## super_lio tree: files=68 (67 upstream + PROVENANCE), pycache=0

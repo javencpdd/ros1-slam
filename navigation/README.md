@@ -57,6 +57,7 @@ python3 -m pip install ./navigation/interfaces \
 | --- | --- |
 | `lite3_drivers` | [README](robots/drivers/lite3_drivers/README.md)（R4-07I-1 迁入 `robots/drivers`） |
 | `faster_lio_adapter` | [目标目录](algorithms/mapping/faster_lio_adapter/README.md) |
+| `super_lio`（含 `basic`） | [PROVENANCE](algorithms/mapping/super_lio/PROVENANCE.md)（上游 GPLv3 原件同字节；在用算法，按 2026-12-14 主理人裁定落位 algorithms、不作存档） |
 | `lite3_localization` | [目标目录](algorithms/localization/lite3_localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 已随 R4-07I-2 迁 `vendored/20_localization`） |
 | `lite3_perception` | [目标目录](algorithms/perception/lite3_perception/README.md)（R3-06-G6 按 v9.1 目标归位；w3 高程节点仍属搁置能力，不在构建闭包） |
 | `lite3_scan` | [目标目录](algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
@@ -80,6 +81,8 @@ python3 -m pip install ./navigation/interfaces \
 ## 工作边界
 
 - 第三方副本保持原件；配置与接缝优先改自研包装。历史许可例外和隔离规则见 [硬规则](../note/00_README.md)。
+  **例外（2026-12-14 主理人裁定）**：`algorithms/mapping/super_lio/` 是在用算法、不作第三方存档，
+  其原件同字节与补丁清单由该目录 [PROVENANCE.md](algorithms/mapping/super_lio/PROVENANCE.md) 单独承担。
 - 真机运动桥 `ros2qnx` 仅属于获授权的真机模式。文档导航不构成现场运行授权。
 - 传统/真机 M6 mux 与 v8 仿真 `cmd3d_mux_node.py` 是不同适配器，同一运行图不得争写 `/cmd_vel`。SUP 只给 hold。
 - 控制台已迁至 [subprojects/console](../subprojects/console/README.md)（页面在 `console/ui`）；`data/console` 是 host-only 测试面，不进入 `lite3`/M20 target 或机器人镜像；`web/` 官网只提供文档面。源码/生成物边界见[项目架构 §7](../note/架构/项目架构与目录.md)。

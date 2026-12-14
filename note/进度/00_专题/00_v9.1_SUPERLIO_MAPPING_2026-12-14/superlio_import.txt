@@ -1,0 +1,28 @@
+## upstream: https://github.com/Liansheng-Wang/Super-LIO.git branch=ros1 commit=60b57aaac8dc397f80c56364e7ccb008c300cc29
+## import: rsync -a --exclude='.git' (src/ fold retained); diff -r --exclude=.git below
+只在 navigation/algorithms/mapping/super_lio 中存在：PROVENANCE.md
+## identical file count (excluding PROVENANCE.md):
+0
+## sha256 of all 67 imported files vs source (0 diff expected):
+sha_diff_lines=0
+## package names:
+  <name>basic</name>
+  <name>super_lio</name>
+## licenses:
+  <license>GPLv3</license>
+  <license>GPLv3</license>
+3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  navigation/algorithms/mapping/super_lio/LICENSE
+## compile (container /tmp/superlio_t05_ws, catkin_make -j4):
+####
+####
+#### Running command: "make -j4" in "/tmp/superlio_t05_ws/build"
+####
+total 124
+-rwxr-xr-x 1 ros1-slam ros1-slam 64816 Dec 14 09:07 relocation_node
+-rwxr-xr-x 1 ros1-slam ros1-slam 59792 Dec 14 09:07 super_lio_node
+/tmp/superlio_t05_ws/devel/lib/libbasic.so
+## compile completion:
+super_lio_node / relocation_node / libbasic.so all produced; grep built targets:
+[ 60%] Built target basic
+[100%] Built target super_lio_node
+[100%] Built target relocation_node

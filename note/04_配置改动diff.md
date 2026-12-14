@@ -9507,3 +9507,16 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   L4 判据改为「旧件目标=0＋新 relay≥1＋合成反控=1」（旧判据在包删除后会零命中假过），scan `package.xml`
   的 exec_depend 改 `faster_lio_adapter`。
 - **未改**：组件 id、`faster_lio` 上游源码、外参数值、`super_lio`（T-20261214-04）。
+
+## 2026-12-14 / T-20261214-04 Super-LIO 同字节纳入（algorithms/mapping）
+
+- **落位**：`navigation/algorithms/mapping/super_lio/`（非 vendored；主理人 2026-12-14 裁定：在用算法不作存档）。
+  导入上游 `Liansheng-Wang/Super-LIO` `ros1@60b57aa` 整树（排除 `.git`，67 文件），保留 `src/` 折叠层与
+  `LICENSE`（GPLv3）/`README.md`/`docs`；`diff -r --exclude=.git` 0 差异。
+- **可复核性**：`navigation/algorithms/mapping/super_lio/PROVENANCE.md` 承载上游 URL/分支/commit、
+  逐件 sha256 表（67 行）、补丁清单（**0 补丁**）与不进 vendored 的理由；已知适配点
+  （`g_gravity_norm` 源码常量、relay 接缝）登记为后续执行，不改原件。
+- **构建闭包**：`tooling/build/profiles.json` 的 `local_packages` 与 `lite3`/`x86_sim` 两个 target roots
+  均登记 `basic` 与 `super_lio`（两包同层按包名解析）；`plan --target lite3` 32 包、
+  `--target x86_sim` 45 包，均含两包。
+- **许可**：GPLv3（两 `package.xml` 与 `LICENSE` 一致）；分发时许可文本随包（照 lslidar_msgs/30_3rd 先例）。
