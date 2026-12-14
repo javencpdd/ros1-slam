@@ -1,7 +1,8 @@
 # PROVENANCE · super_lio（同字节第三方原件，落位 algorithms/mapping）
 
 > 最新更新时间：2026-12-14 CST。本件是本目录唯一的可复核性载体：上游元数据、逐件 sha256 表、
-> 补丁清单三者缺一不可。目录内其余文件均与上游同字节（`diff -r` 零差异）。
+> 补丁清单三者缺一不可。**除 §2 标注「已改」的两件外**，其余文件均与上游同字节
+> （`diff -r` 仅这两件有差异）。
 
 ## 0. 为什么在 algorithms/mapping 而不在 vendored
 
@@ -30,7 +31,16 @@ COMPONENTS … basic …)` 按包名解析 ⇒ `basic` 与 `super_lio` 必须同
 
 ## 2. 补丁清单
 
-**空（0 补丁）**：本目录所有上游文件与 commit `60b57aa` 同字节。
+**2 条（T-20261214-07）**：上游 commit `60b57aa` 之外的项目补丁如下；除这两件外其余文件同字节。
+
+- `1ba452dd`（T-20261214-07）：`src/super_lio/package.xml` —— 增
+  `<build_depend>basic</build_depend>` / `<run_depend>basic</run_depend>`。原因：
+  `CMakeLists.txt` 的 `find_package(catkin COMPONENTS … basic …)` 按包名解析，未声明包级依赖时
+  catkin 不保证 basic 先就绪（多包并行 -j4 下暴露）。
+- `1ba452dd`（T-20261214-07）：`src/super_lio/CMakeLists.txt` —— 在 `add_library(lio …)` 后增
+  `add_dependencies(lio ${PROJECT_NAME}_generate_messages_cpp ${catkin_EXPORTED_TARGETS})`。
+  原因：上游按单包串行编写，`lio` 会早于 `super_lio_generate_messages_cpp` 编译，
+  `src/ros/ROSWrapper.cpp:3` 找不到生成的 `super_lio/CloudPose.h`（lite3 全量 -j4 实测 fatal）。
 
 非上游新增件（登记）：
 - `PROVENANCE.md`（本件）；
@@ -69,7 +79,7 @@ b9fa5706b673fa55bd24fe0d124724a62ea63607f801ba69b16e6985499b1ffe  ./src/basic/pa
 b411e2ffaf37cdd7d475fb72c0d9349b6616bf19ca5452fee4f7edf8e2d04deb  ./src/basic/src/Manifold.cpp
 47ae77c64f4d05f7f471d0c2032f52f985926b2eb1c8c2a71f8e78b08c33157d  ./src/super_lio/3rdparty/livox_ros_driver/CustomMsg.h
 36b6f7f0a2545dd425779124429a17703b7f73a237f3f59777fcda68175aae78  ./src/super_lio/3rdparty/livox_ros_driver/CustomPoint.h
-a52b1eae051a2abff3d1436c061293405af056eb647ae752ef1ab1ea44af3b70  ./src/super_lio/CMakeLists.txt
+ec8051f9630096331350ab8685f809a70e68e59f8725997759fd3695bed83c36  ./src/super_lio/CMakeLists.txt
 6f1b49bd94be73d81b02853ee19c41e12ba47384730633c278e555ac927f53c0  ./src/super_lio/config/hesai_XT16.yaml
 a6d3f7e0b42c39025835762e2d85397d210b35d034d787d755b4d88f2387e07a  ./src/super_lio/config/livox_360.yaml
 797c2b783715b63645429530e175160264b1451537fb862ed10385c8e0e69d7e  ./src/super_lio/config/M2DGR.yaml
@@ -106,7 +116,7 @@ b28213a5903745aea92e86b6f42a3dfc6a4e34e9c6bb1a4670658e978ffe2056  ./src/super_li
 0750030cefb7ddaf2d812edd741eb1f34490594b13390f4258a4b40988739f69  ./src/super_lio/map/.gitignore
 832c006fb96af0e1aee159be995452c85bb18b12958cdaaac5e7dbea8f6b3216  ./src/super_lio/msg/CloudPose2.msg
 9ce98afb8b7549817512011000e28eb5fc77133c721266ed69070a9efa57564d  ./src/super_lio/msg/CloudPose.msg
-aafeb9f2eb292ce2044de1902383ac668dd36aa75bc8d25172c586b2413b83c8  ./src/super_lio/package.xml
+8e00845223be6f2ecefdee0c80516e91f6673ac5ec5c69e5f581bc516841346b  ./src/super_lio/package.xml
 416404129fede3b054b388241cd44cddf8c2857ee2d330470b95960919504746  ./src/super_lio/rviz/lio.rviz
 3c7fdfd1985fc317c70373eb0c6b737c8ea24a13eb3978690ead230d4df39611  ./src/super_lio/rviz/relocation.rviz
 0075ff2003c81b56baf9029beb5de9c0cc33624d075a3fcd54d8eb5a66a80cd5  ./src/super_lio/src/apps/relocation_node.cpp
@@ -117,6 +127,10 @@ afad0bb2126e7cc081cafec645d7f475281cef7ec9e2d97c5c420b248117b56f  ./src/super_li
 ef1cea375df3749011717820af2164101c8f2bef1e0272f6262f8ba05f69c5ed  ./src/super_lio/src/lio/super_lio_reloc.cpp
 c538a916c35431f2a49ee123e136ee627fe256e3d56db50432dd6216a23e3948  ./src/super_lio/src/ros/ROSWrapper.cpp
 ```
+
+**「已改」标注**（T-20261214-07，见 §2）：本表两行为改后 sha —
+`src/super_lio/CMakeLists.txt`（新 `ec8051f9…`，旧 `a52b1eae…`）、
+`src/super_lio/package.xml`（新 `8e008452…`，旧 `aafeb9f2…`）；其余 65 件仍与上游同字节。
 
 ## 4. 重新核验命令
 
