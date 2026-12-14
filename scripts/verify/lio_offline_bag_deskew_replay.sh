@@ -83,8 +83,8 @@ mkdir -p "$ROS_HOME/Log" "$ROS_LOG_DIR"
 
 {
   echo "rospack_faster_lio=$(rospack find faster_lio 2>&1)"
-  echo "rospack_faster_lio_adapter=$(rospack find faster_lio_adapter 2>&1)
-  echo "rospack_lite3_bringup=$(rospack find lite3_bringup 2>&1)""
+  echo "rospack_faster_lio_adapter=$(rospack find faster_lio_adapter 2>&1)"
+  echo "rospack_lite3_bringup=$(rospack find lite3_bringup 2>&1)"
   python3 -c 'import roslib.packages as p; print("find_node=" + str(p.find_node("faster_lio", "run_mapping_online")))'
 } > "$BASE/resolve.txt" 2>&1
 if [ "$BACKEND" = "outrepo" ]; then

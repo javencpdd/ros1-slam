@@ -188,4 +188,18 @@ sim_smoke.txt / m2_stageA.log   仿真 stageA 全 PASS 摘要与原件
 v_scan_install.txt       新代际 v_scan 8/0（L3/L4）
 ```
 
-## 9. L1 注记（待独立复核）
+## 9. L1 注记（2026-12-14）
+
+- 独立 L1：**PASS**（被审 `73cead4b`；无 FAIL，N1–N6 非阻断）。10 项复跑：改动面/整包删除/上游零 diff、
+  验收 grep 0、yaml 结构等值、四套单测 31/12/4/9、静态展开 2/2/1/7、安装态 find、运行证据与 READING
+  一致、profiles+plan 闭包、披露完整性。
+- 审后订正（本文件与代码注释/脚本，另提交）：N1 本机空目录已清、N2 `lio_offline` resolve.txt 引号瑕疵
+  已修（`bash -n`＋SYN 复过）、N4 adapter 措辞改为「除约定心跳外不含机器话题名」。
+- 其余 N 登记备查：
+  - **N3** `note/开发避坑指南/04_算法与路径映射.md` 仍以旧名作现行（scope 外活文档，按该件自定
+    "迁移/改名后立即核对"规则**另卡**同步）。
+  - **N5** gitignored `subprojects/simulation/ws/install/...` 旧 launch 与 `web/index.html` 历史运行行
+    保留旧名（生成物/发布快照，源码构建不受影响）。
+  - **N6** `manifest_odometry_v11.json.param_schema` 指向的 `adapters/faster_lio.params.json` 仓内不存在
+    （旧值同样不存在，assembly 仅透传；非本提交回归）。
+- 报告：`L1_独立复核报告.md`。
