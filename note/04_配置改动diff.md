@@ -9511,8 +9511,9 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 ## 2026-12-14 / T-20261214-04 Super-LIO 同字节纳入（algorithms/mapping）
 
 - **落位**：`navigation/algorithms/mapping/super_lio/`（非 vendored；主理人 2026-12-14 裁定：在用算法不作存档）。
-  导入上游 `Liansheng-Wang/Super-LIO` `ros1@60b57aa` 整树（排除 `.git`，67 文件），保留 `src/` 折叠层与
-  `LICENSE`（GPLv3）/`README.md`/`docs`；`diff -r --exclude=.git` 0 差异。
+  导入上游 `Liansheng-Wang/Super-LIO` `ros1@60b57aa` 整树（排除 `.git`，67 个上游文件），保留 `src/` 折叠层与
+  `LICENSE`（GPLv3）/`README.md`/`docs`；`diff -r --exclude=.git` 仅多两个登记件
+  （`PROVENANCE.md`、`.gitattributes`），上游件逐字节 0 差异。
 - **可复核性**：`navigation/algorithms/mapping/super_lio/PROVENANCE.md` 承载上游 URL/分支/commit、
   逐件 sha256 表（67 行）、补丁清单（**0 补丁**）与不进 vendored 的理由；已知适配点
   （`g_gravity_norm` 源码常量、relay 接缝）登记为后续执行，不改原件。

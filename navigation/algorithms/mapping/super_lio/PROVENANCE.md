@@ -21,7 +21,7 @@
 | 许可 | **GPLv3**（`LICENSE` 原文随包；`src/basic/package.xml:9`、`src/super_lio/package.xml:7` 均 `<license>GPLv3</license>`） |
 | 导入日期 | 2026-12-14 |
 | 导入方式 | `rsync -a --exclude='.git'`；保留上游 `src/` 折叠层；导入后 `diff -r --exclude=.git` **0 差异** |
-| 文件数 | 67（不含 `.git`；含 docs 三图、`.gitignore` 三处与空目录占位） |
+| 文件数 | 67 个上游文件（不含 `.git`；含 docs 三图、`.gitignore` 三处与空目录占位）＋本件＋`.gitattributes`＝69 |
 | 包 | `src/basic`（`project(basic)`，只出库）、`src/super_lio`（`project(super_lio)`，出 `super_lio_node`/`relocation_node` 与消息） |
 
 **同层硬约束**：`src/super_lio/CMakeLists.txt:17-28` 以 `find_package(catkin REQUIRED

@@ -7,8 +7,9 @@
 - **落位**：`navigation/algorithms/mapping/super_lio/`（非 vendored；2026-12-14 主理人裁定「在用算法不作存档」）。
   导入上游 `Liansheng-Wang/Super-LIO` `ros1@60b57aaac8dc397f80c56364e7ccb008c300cc29`
   （2026-06-12），`rsync -a --exclude='.git'`，保留 `src/` 折叠层与 `LICENSE`/`README.md`/`docs`。
-- **同字节**：导入 67 文件，逐件 sha256 与上游 **0 差异**；目录内唯一新增 `PROVENANCE.md`
-  （上游 URL/分支/commit、逐件 sha 表、**补丁清单为空**）。证据：`superlio_import.txt`。
+- **同字节**：导入 67 个上游文件，逐件 sha256 与上游 **0 差异**（含 `logs/.gitignore`，已 `git add -f` 绕开根
+  `.gitignore` 的 `logs/`）；目录内仅两个登记件：`PROVENANCE.md`（URL/分支/commit、逐件 sha 表、
+  **补丁清单为空**）与 `.gitattributes`（`alias.h -text` 换行保真）。证据：`superlio_import.txt`。
 - **构建**：`basic` 与 `super_lio` 两包同层原名；`profiles.json` 的 `local_packages` 与
   `lite3`/`x86_sim` 两 target roots 均登记（只登一个会因 `find_package(catkin COMPONENTS … basic …)`
   按包名解析而在配置期失败）。plan 读数：`lite3` 32 包、`x86_sim` 45 包，均含两包。
