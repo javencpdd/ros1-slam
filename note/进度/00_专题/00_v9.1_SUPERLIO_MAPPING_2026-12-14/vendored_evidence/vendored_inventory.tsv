@@ -1,22 +1,22 @@
 package	path	lite3	x86_sim	role	ext_refs	evidence_files	evidence_lines	verdict
-livox_ros_driver2	navigation/vendored/00_drivers/livox_ros_driver2	True	True	root	2	113	637	在用（闭包 root：root 显式选择）
-lslidar_driver	navigation/vendored/00_drivers/lslidar_driver	False	False		0	37	121	仅登记（不在闭包，仅文档/底账）
-lslidar_msgs	navigation/vendored/00_drivers/lslidar_msgs	False	False		0	37	86	仅登记（不在闭包，仅文档/底账）
-message_transformer	navigation/vendored/00_drivers/message_transformer	True	True	root	1	113	490	在用（闭包 root：root 显式选择）
-faster_lio	navigation/vendored/10_slam/faster_lio	True	True	root	4	769	1773	在用（闭包 root：root 显式选择）
-fast_gicp	navigation/vendored/20_localization/fast_gicp	True	True	dep	0	110	6425	依赖带入（闭包 dep，包外无直接引用）
-hdl_global_localization	navigation/vendored/20_localization/hdl_global_localization	True	True	root	9	99	451	在用（闭包 root：root 显式选择）
-hdl_localization	navigation/vendored/20_localization/hdl_localization	True	True	root	5	228	842	在用（闭包 root：root 显式选择）
-ndt_omp	navigation/vendored/20_localization/ndt_omp	True	True	dep	2	111	370	在用（闭包 dep＋包外直接引用 2 处）
-bspline_opt	navigation/vendored/30_3rd/bspline_opt	True	True	dep	0	86	262	依赖带入（闭包 dep，包外无直接引用）
-elevation_mapping	navigation/vendored/30_3rd/elevation_mapping	False	True	x86:root	0	87	445	在用（闭包 root：x86:root 显式选择）
-message_logger	navigation/vendored/30_3rd/message_logger	False	True	x86:dep	0	67	262	依赖带入（闭包 dep，包外无直接引用）
-path_searching	navigation/vendored/30_3rd/path_searching	True	True	dep	0	88	248	依赖带入（闭包 dep，包外无直接引用）
-plan_env	navigation/vendored/30_3rd/plan_env	True	True	dep	0	89	259	依赖带入（闭包 dep，包外无直接引用）
-scan_planner	navigation/vendored/30_3rd/plan_manage	True	True	dep	11	139	373	在用（闭包 dep＋包外直接引用 11 处）
-traj_utils	navigation/vendored/30_3rd/traj_utils	True	True	dep	0	85	251	依赖带入（闭包 dep，包外无直接引用）
-kindr	navigation/vendored/30_perception/libraries/kindr	False	True	x86:dep	0	76	594	依赖带入（闭包 dep，包外无直接引用）
-kindr_msgs	navigation/vendored/30_perception/libraries/kindr_ros/kindr_msgs	False	False		0	14	28	仅登记（不在闭包，仅文档/底账）
-kindr_ros	navigation/vendored/30_perception/libraries/kindr_ros/kindr_ros	False	True	x86:dep	0	67	390	依赖带入（闭包 dep，包外无直接引用）
-kindr_rviz_plugins	navigation/vendored/30_perception/libraries/kindr_ros/kindr_rviz_plugins	False	False		0	19	52	仅登记（不在闭包，仅文档/底账）
-multi_dof_joint_trajectory_rviz_plugins	navigation/vendored/30_perception/libraries/kindr_ros/multi_dof_joint_trajectory_rviz_plugins	False	False		0	12	48	仅登记（不在闭包，仅文档/底账）
+livox_ros_driver2	navigation/vendored/00_drivers/livox_ros_driver2	True	True	root	2	214	7823	在用（闭包 root：root 显式选择）
+lslidar_driver	navigation/vendored/00_drivers/lslidar_driver	False	False		0	33	103	仅登记（不在闭包，仅文档/底账）
+lslidar_msgs	navigation/vendored/00_drivers/lslidar_msgs	False	False		0	34	66	仅登记（不在闭包，仅文档/底账）
+message_transformer	navigation/vendored/00_drivers/message_transformer	True	True	root	1	208	7562	在用（闭包 root：root 显式选择）
+faster_lio	navigation/vendored/10_slam/faster_lio	True	True	root	4	2361	82100	在用（闭包 root：root 显式选择）
+fast_gicp	navigation/vendored/20_localization/fast_gicp	True	True	dep	0	200	9431	依赖带入（闭包 dep，包外无直接引用）
+hdl_global_localization	navigation/vendored/20_localization/hdl_global_localization	True	True	root	9	385	9091	在用（闭包 root：root 显式选择）
+hdl_localization	navigation/vendored/20_localization/hdl_localization	True	True	root	5	554	7934	在用（闭包 root：root 显式选择）
+ndt_omp	navigation/vendored/20_localization/ndt_omp	True	True	dep	2	201	1853	在用（闭包 dep＋包外直接引用 2 处）
+bspline_opt	navigation/vendored/30_3rd/bspline_opt	True	True	dep	0	175	1457	依赖带入（闭包 dep，包外无直接引用）
+elevation_mapping	navigation/vendored/30_3rd/elevation_mapping	False	True	x86:root	0	211	4632	在用（闭包 root：x86:root 显式选择）
+message_logger	navigation/vendored/30_3rd/message_logger	False	True	x86:dep	0	136	3106	依赖带入（闭包 dep，包外无直接引用）
+path_searching	navigation/vendored/30_3rd/path_searching	True	True	dep	0	176	1329	依赖带入（闭包 dep，包外无直接引用）
+plan_env	navigation/vendored/30_3rd/plan_env	True	True	dep	0	178	1401	依赖带入（闭包 dep，包外无直接引用）
+scan_planner	navigation/vendored/30_3rd/plan_manage	True	True	dep	11	373	13448	在用（闭包 dep＋包外直接引用 11 处）
+traj_utils	navigation/vendored/30_3rd/traj_utils	True	True	dep	0	174	1390	依赖带入（闭包 dep，包外无直接引用）
+kindr	navigation/vendored/30_perception/libraries/kindr	False	True	x86:dep	0	157	4864	依赖带入（闭包 dep，包外无直接引用）
+kindr_msgs	navigation/vendored/30_perception/libraries/kindr_ros/kindr_msgs	False	False		0	13	17	仅登记（不在闭包，仅文档/底账）
+kindr_ros	navigation/vendored/30_perception/libraries/kindr_ros/kindr_ros	False	True	x86:dep	0	141	1312	依赖带入（闭包 dep，包外无直接引用）
+kindr_rviz_plugins	navigation/vendored/30_perception/libraries/kindr_ros/kindr_rviz_plugins	False	False		0	13	29	仅登记（不在闭包，仅文档/底账）
+multi_dof_joint_trajectory_rviz_plugins	navigation/vendored/30_perception/libraries/kindr_ros/multi_dof_joint_trajectory_rviz_plugins	False	False		0	12	32	仅登记（不在闭包，仅文档/底账）

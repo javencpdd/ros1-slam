@@ -16,8 +16,8 @@
    "note/04_配置改动diff.md",
    "note/05_复验作业单.md"
   ],
-  "evidence_files": 113,
-  "evidence_lines": 637,
+  "evidence_files": 214,
+  "evidence_lines": 7823,
   "verdict": "在用（闭包 root：root 显式选择）",
   "role": "root"
  },
@@ -34,8 +34,8 @@
    "note/计划书v3/21_ros1-slam隔离部署计划书-v3.md",
    "note/计划书v4/21_ros1-slam隔离部署计划书-v4.1-雷达翻案补丁.md"
   ],
-  "evidence_files": 37,
-  "evidence_lines": 121,
+  "evidence_files": 33,
+  "evidence_lines": 103,
   "verdict": "仅登记（不在闭包，仅文档/底账）",
   "role": ""
  },
@@ -52,8 +52,8 @@
    "note/03_外部文件来源清单.md",
    "note/04_配置改动diff.md"
   ],
-  "evidence_files": 37,
-  "evidence_lines": 86,
+  "evidence_files": 34,
+  "evidence_lines": 66,
   "verdict": "仅登记（不在闭包，仅文档/底账）",
   "role": ""
  },
@@ -72,8 +72,8 @@
    "note/02_问题与坑.md",
    "note/03_外部文件来源清单.md"
   ],
-  "evidence_files": 113,
-  "evidence_lines": 490,
+  "evidence_files": 208,
+  "evidence_lines": 7562,
   "verdict": "在用（闭包 root：root 显式选择）",
   "role": "root"
  },
@@ -92,12 +92,12 @@
    "pyimport": []
   },
   "evidence_sample": [
-   "navigation/platform/nav_platform/registry/data/manifests/manifest_odometry_faster_lio.json",
-   "navigation/platform/nav_platform/registry/data/provenance_core.json",
-   "navigation/platform/nav_platform/registry/test_manifest_versions.py"
+   "navigation/platform/nav_platform/registry/__pycache__/test_manifest_versions.cpython-310.pyc",
+   "navigation/platform/nav_platform/registry/__pycache__/test_manifest_versions.cpython-38.pyc",
+   "navigation/platform/nav_platform/registry/data/manifests/manifest_odometry_faster_lio.json"
   ],
-  "evidence_files": 769,
-  "evidence_lines": 1773,
+  "evidence_files": 2361,
+  "evidence_lines": 82100,
   "verdict": "在用（闭包 root：root 显式选择）",
   "role": "root"
  },
@@ -114,8 +114,8 @@
    "navigation/platform/nav_platform/registry/data/provenance_core.json",
    "note/02_问题与坑.md"
   ],
-  "evidence_files": 110,
-  "evidence_lines": 6425,
+  "evidence_files": 200,
+  "evidence_lines": 9431,
   "verdict": "依赖带入（闭包 dep，包外无直接引用）",
   "role": "dep"
  },
@@ -144,8 +144,8 @@
    "navigation/platform/nav_platform/registry/data/provenance_core.json",
    "note/03_外部文件来源清单.md"
   ],
-  "evidence_files": 99,
-  "evidence_lines": 451,
+  "evidence_files": 385,
+  "evidence_lines": 9091,
   "verdict": "在用（闭包 root：root 显式选择）",
   "role": "root"
  },
@@ -170,8 +170,8 @@
    "navigation/platform/nav_platform/registry/data/manifests/manifest_global_localization_lite3.json",
    "navigation/platform/nav_platform/registry/data/provenance_core.json"
   ],
-  "evidence_files": 228,
-  "evidence_lines": 842,
+  "evidence_files": 554,
+  "evidence_lines": 7934,
   "verdict": "在用（闭包 root：root 显式选择）",
   "role": "root"
  },
@@ -192,8 +192,8 @@
    "navigation/platform/nav_platform/registry/data/provenance_core.json",
    "note/02_问题与坑.md"
   ],
-  "evidence_files": 111,
-  "evidence_lines": 370,
+  "evidence_files": 201,
+  "evidence_lines": 1853,
   "verdict": "在用（闭包 dep＋包外直接引用 2 处）",
   "role": "dep"
  },
@@ -210,8 +210,8 @@
    "navigation/platform/nav_platform/registry/data/provenance_core.json",
    "note/03_外部文件来源清单.md"
   ],
-  "evidence_files": 86,
-  "evidence_lines": 262,
+  "evidence_files": 175,
+  "evidence_lines": 1457,
   "verdict": "依赖带入（闭包 dep，包外无直接引用）",
   "role": "dep"
  },
@@ -228,8 +228,8 @@
    "note/05_复验作业单.md",
    "note/11_仿真到实机参数迁移表.md"
   ],
-  "evidence_files": 87,
-  "evidence_lines": 445,
+  "evidence_files": 211,
+  "evidence_lines": 4632,
   "verdict": "在用（闭包 root：x86:root 显式选择）",
   "role": "x86:root"
  },
@@ -243,11 +243,11 @@
   },
   "evidence_sample": [
    "note/04_配置改动diff.md",
-   "note/进度/00_专题/00_v9.1_R3-01_全局规划迁移_2026-12-05/generation_identity.json",
-   "note/进度/00_专题/00_v9.1_R3-02_迁移实施_2026-12-05/build-c0c006b9/private.plan.json"
+   "note/进度/00_专题/00_v9.1_R0-02_证据_2026-11-30/devel_artifacts.sha256",
+   "note/进度/00_专题/00_v9.1_R1-04_证据_2026-11-30/build_install_final.log"
   ],
-  "evidence_files": 67,
-  "evidence_lines": 262,
+  "evidence_files": 136,
+  "evidence_lines": 3106,
   "verdict": "依赖带入（闭包 dep，包外无直接引用）",
   "role": "x86:dep"
  },
@@ -264,8 +264,8 @@
    "navigation/platform/nav_platform/registry/data/provenance_core.json",
    "note/03_外部文件来源清单.md"
   ],
-  "evidence_files": 88,
-  "evidence_lines": 248,
+  "evidence_files": 176,
+  "evidence_lines": 1329,
   "verdict": "依赖带入（闭包 dep，包外无直接引用）",
   "role": "dep"
  },
@@ -282,8 +282,8 @@
    "navigation/platform/nav_platform/registry/data/provenance_core.json",
    "note/02_问题与坑.md"
   ],
-  "evidence_files": 89,
-  "evidence_lines": 259,
+  "evidence_files": 178,
+  "evidence_lines": 1401,
   "verdict": "依赖带入（闭包 dep，包外无直接引用）",
   "role": "dep"
  },
@@ -311,12 +311,12 @@
    ]
   },
   "evidence_sample": [
-   "navigation/platform/nav_platform/registry/data/manifests/manifest_local_planner_lite3_scan.json",
-   "navigation/platform/nav_platform/registry/data/manifests/manifest_local_planner_scan_planner.json",
-   "navigation/platform/nav_platform/registry/data/provenance_core.json"
+   "navigation/platform/nav_platform/registry/__pycache__/test_registry.cpython-310-pytest-6.2.5.pyc",
+   "navigation/platform/nav_platform/registry/__pycache__/test_registry.cpython-310.pyc",
+   "navigation/platform/nav_platform/registry/__pycache__/test_registry.cpython-38.pyc"
   ],
-  "evidence_files": 139,
-  "evidence_lines": 373,
+  "evidence_files": 373,
+  "evidence_lines": 13448,
   "verdict": "在用（闭包 dep＋包外直接引用 11 处）",
   "role": "dep"
  },
@@ -333,8 +333,8 @@
    "navigation/platform/nav_platform/registry/data/provenance_core.json",
    "note/03_外部文件来源清单.md"
   ],
-  "evidence_files": 85,
-  "evidence_lines": 251,
+  "evidence_files": 174,
+  "evidence_lines": 1390,
   "verdict": "依赖带入（闭包 dep，包外无直接引用）",
   "role": "dep"
  },
@@ -351,8 +351,8 @@
    "note/04_配置改动diff.md",
    "note/05_复验作业单.md"
   ],
-  "evidence_files": 76,
-  "evidence_lines": 594,
+  "evidence_files": 157,
+  "evidence_lines": 4864,
   "verdict": "依赖带入（闭包 dep，包外无直接引用）",
   "role": "x86:dep"
  },
@@ -369,8 +369,8 @@
    "note/进度/00_专题/00_v9.1_R3-06_归属盘点_2026-12-05/r306a_catkin_packages.txt",
    "note/进度/00_专题/00_v9.1_R3-06_归属盘点_2026-12-05/r306a_profiles_dump.txt"
   ],
-  "evidence_files": 14,
-  "evidence_lines": 28,
+  "evidence_files": 13,
+  "evidence_lines": 17,
   "verdict": "仅登记（不在闭包，仅文档/底账）",
   "role": ""
  },
@@ -385,10 +385,10 @@
   "evidence_sample": [
    "note/03_外部文件来源清单.md",
    "note/04_配置改动diff.md",
-   "note/进度/00_专题/00_v9.1_R3-01_全局规划迁移_2026-12-05/generation_identity.json"
+   "note/进度/00_专题/00_v9.1_R1-04_证据_2026-11-30/build_install_final.log"
   ],
-  "evidence_files": 67,
-  "evidence_lines": 390,
+  "evidence_files": 141,
+  "evidence_lines": 1312,
   "verdict": "依赖带入（闭包 dep，包外无直接引用）",
   "role": "x86:dep"
  },
@@ -405,8 +405,8 @@
    "note/进度/00_专题/00_v9.1_R3-06_归属盘点_2026-12-05/r306a_profiles_dump.txt",
    "note/进度/00_专题/00_v9.1_R4-07I_第三方归宿裁决_2026-12-07/R4-07I_EXIT.md"
   ],
-  "evidence_files": 19,
-  "evidence_lines": 52,
+  "evidence_files": 13,
+  "evidence_lines": 29,
   "verdict": "仅登记（不在闭包，仅文档/底账）",
   "role": ""
  },
@@ -424,7 +424,7 @@
    "note/进度/00_专题/00_v9.1_R4-07I_第三方归宿裁决_2026-12-07/R4-07I_EXIT.md"
   ],
   "evidence_files": 12,
-  "evidence_lines": 48,
+  "evidence_lines": 32,
   "verdict": "仅登记（不在闭包，仅文档/底账）",
   "role": ""
  }
