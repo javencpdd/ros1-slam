@@ -420,6 +420,7 @@ ENV WS_ROOT=/opt/ros1-slam \
 COPY --from=builder ${WS_DIR} ${WS_DIR}
 COPY --from=builder ${WS_ROOT}/navigation ${WS_ROOT}/navigation
 COPY --from=builder ${WS_ROOT}/data ${WS_ROOT}/data
+COPY --from=builder ${WS_ROOT}/subprojects ${WS_ROOT}/subprojects
 COPY --from=thirdparty navigation ${WS_ROOT}/thirdparty/navigation
 # Preserve the same helper/configuration in a pure image, without Compose bind mounts.
 COPY scripts/build ${WS_ROOT}/scripts/build
