@@ -76,6 +76,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
 #              而 mbf_costmap_nav 是 Stage B 导航的必需件 —— 不修源就装不上，Stage B 直接跑不了。
 # 官方 ros: 基础镜像自带 packages.ros.org/ros/ubuntu（本机可达、key 正常），此步自动跳过。
 RUN set -eux; \
+    # ★2026-12-15（T-20261214-07）★ 官方 ros: base 的 Ubuntu archive/security 源在本机直连慢、
+    # 经代理下载 28 分钟后偶发 502（实测）。国内 USTC 源直连 HTTP 200。仅替换主机名，发行版与路径不变。
+    if [ -f /etc/apt/sources.list ]; then \
+        sed -i -e 's|http://archive.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g' \
+               -e 's|http://security.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g' \
+               /etc/apt/sources.list; \
+        echo "[fix] Ubuntu archive 源已切到 USTC（官方 base 直连慢/代理 502）"; \
+    fi; \
     if [ -f /etc/apt/sources.list.d/ros-fish.list ]; then \
         printf '%s\n' "deb [arch=$(dpkg --print-architecture)] https://mirrors.ustc.edu.cn/ros/ubuntu/ focal main" \
             > /etc/apt/sources.list.d/ros-fish.list; \
