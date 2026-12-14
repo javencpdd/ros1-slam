@@ -57,7 +57,7 @@
 | 2 | pin `--verify` | **rc=0**，3662/3662，`052e9ca04e6b3c3e` |
 | 3 | plan lite3 | **rc=0**，packages=32，vendored=12，extra_sources 含仓外根 |
 | 4 | plan x86_sim | **rc=0**，packages=45，vendored=16 |
-| 5 | 六件脚本 | bash -n 全过；实跑 rc：v_fd_h 0(PASS8/FAIL0)、v_tf_edge 0(PASS7/0)、v_scan_relay_equiv 0(基线即 FAIL)、v_w3 0(基线即 FAIL 3)、v_scan_o1 0(PASS37/0，§4.1)、v_scan_launch_expand 0(PASS8/0) |
+| 5 | 六件脚本 | bash -n 全过；实跑 rc：v_fd_h 0(PASS8/FAIL0)、v_tf_edge 0(PASS7/0)、v_scan_relay_equiv 1(基线即 FAIL)、v_w3 1(基线即 FAIL 3)、v_scan_o1 0(PASS37/0，§4.1)、v_scan_launch_expand 0(PASS8/0) |
 | 6 | test_target_workspace | **44 tests OK**（含同构根 override/env 用例） |
 | 7 | test_third_party_coverage | **5 tests OK / rc=0** |
 | 8 | test_extrinsics_repo | **9 tests OK**（阳性对照改合成边，未削弱） |

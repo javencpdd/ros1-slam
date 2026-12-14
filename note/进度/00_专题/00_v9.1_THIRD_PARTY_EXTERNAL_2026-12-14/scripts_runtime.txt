@@ -1,8 +1,8 @@
 ## 六件脚本（实跑；容器 --network none + ROS_HOSTNAME=localhost + 挂载探针包；LC_ALL=C）
 v_fd_h_name_contract.sh      rc=0  PASS=8 FAIL=0 ABSENT=1（与基线同绿；迁移后 scans 仓外树）
 v_tf_edge_conflict.sh        rc=0  PASS=7 FAIL=0（扫描根扩至仓外 vendored 后 C1 阳性对照恢复识别）
-v_scan_relay_equiv.sh        rc=0  VERDICT=FAIL（基线 53b32688 同 FAIL：30_3rd 计数 146≠49 旧口径，非迁移引入）
-v_w3_terrain_design_contract.sh rc=0  PASS=22 FAIL=3（基线同 3 FAIL：W5 rospack 环境/W6 计数旧口径/W7 ws/src 锚点已清）
+v_scan_relay_equiv.sh        rc=1  VERDICT=FAIL（基线 53b32688 同 FAIL 同 rc：30_3rd 计数 146≠49 旧口径，非迁移引入；L1 N1 订正）
+v_w3_terrain_design_contract.sh rc=1  PASS=22 FAIL=3（基线同 3 FAIL 同 rc：W5 rospack 环境/W6 计数旧口径/W7 ws/src 锚点已清；L1 N2 订正）
 v_scan_launch_expand.sh      rc=0  PASS=8 FAIL=0（ROS1_SLAM_ROOT=/opt/ros1-slam）
 v_scan_o1.sh                 rc=0  PASS=37 FAIL=0（隔离网络+ROS_HOSTNAME=localhost+挂载探针包；B-1/B-5/C-7 期望对齐现任 70_scan P4 覆盖档，见 04 登记与 o1_baseline_dump.txt）
 
