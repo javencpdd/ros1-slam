@@ -1,0 +1,57 @@
+## 补丁 diff（1ba452dd）
+1ba452dd fix(T-20261214-07): super_lio 补 basic 包依赖与消息生成拓扑
+ .../algorithms/mapping/super_lio/src/super_lio/CMakeLists.txt       | 6 ++++++
+ navigation/algorithms/mapping/super_lio/src/super_lio/package.xml   | 2 ++
+ 2 files changed, 8 insertions(+)
+commit 1ba452dd657302325a6a2db702ea5f2900d44e79
+Author: jack <1904650862@qq.com>
+Date:   Mon Dec 14 23:11:14 2026 +0800
+
+    fix(T-20261214-07): super_lio 补 basic 包依赖与消息生成拓扑
+    
+    package.xml 增 build_depend/run_depend basic（多包并行下排在 basic 之后）；
+    CMakeLists 给 lio 加 add_dependencies(generate_messages_cpp catkin_EXPORTED_TARGETS)，
+    修复 lite3 全量 -j4 下 ROSWrapper.cpp 早于 CloudPose.h 生成的 fatal error。
+    上游单包 -j2 串行构建掩盖该时序问题。
+
+diff --git a/navigation/algorithms/mapping/super_lio/src/super_lio/CMakeLists.txt b/navigation/algorithms/mapping/super_lio/src/super_lio/CMakeLists.txt
+index a3e685e9..b1c50614 100755
+--- a/navigation/algorithms/mapping/super_lio/src/super_lio/CMakeLists.txt
++++ b/navigation/algorithms/mapping/super_lio/src/super_lio/CMakeLists.txt
+@@ -64,6 +64,12 @@ file(GLOB_RECURSE LIO_LIB_HEADERS "include/lio/*.hpp" "include/lio/*.h")
+ # library build
+ add_library(lio ${LIO_LIB_SRC} ${LIO_LIB_HEADERS})
+ 
++# ★项目补丁（2026-12-14）★ 让 lio 等到消息生成与 basic 就绪后再编译。
++# 上游为「单包手工 catkin_make」而写，未声明包级拓扑；进本项目多包并行工作区（-j4）
++# 时，lio 会早于 super_lio_generate_messages_cpp ⇒ src/ros/ROSWrapper.cpp 找不到
++# 生成的 super_lio/CloudPose.h（实测 fatal error）。单包 -j2 串行构建掩盖此问题。
++add_dependencies(lio ${PROJECT_NAME}_generate_messages_cpp ${catkin_EXPORTED_TARGETS})
++
+ # Target specific includes
+ target_include_directories(lio PUBLIC
+   include
+diff --git a/navigation/algorithms/mapping/super_lio/src/super_lio/package.xml b/navigation/algorithms/mapping/super_lio/src/super_lio/package.xml
+index ff95fd27..6a2f040f 100755
+--- a/navigation/algorithms/mapping/super_lio/src/super_lio/package.xml
++++ b/navigation/algorithms/mapping/super_lio/src/super_lio/package.xml
+@@ -7,6 +7,8 @@
+   <license>GPLv3</license>
+ 
+   <buildtool_depend>catkin</buildtool_depend>
++  <build_depend>basic</build_depend>
++  <run_depend>basic</run_depend>
+ 
+   <build_depend>roscpp</build_depend>
+## lite3 全量 -j4（run2，持久工作区 /tmp/sl07_ws）
+BUILD_RC=0
+-rwxr-xr-x 1 root root 59792 Dec 14 15:24 /outws/.profiles/lite3/devel/lib/super_lio/super_lio_node
+-rwxr-xr-x 1 root root 64816 Dec 14 15:23 /outws/.profiles/lite3/devel/lib/super_lio/relocation_node
+built_targets=214 errors=0
+[  6%] Built target basic
+[ 96%] Built target lio
+[100%] Built target relocation_node
+[100%] Built target super_lio_node
+## 首轮（临时工作区）对照
+BUILD_RC=0
+built_targets=214

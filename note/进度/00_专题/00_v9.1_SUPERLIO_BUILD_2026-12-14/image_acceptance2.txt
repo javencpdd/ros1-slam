@@ -1,0 +1,14 @@
+ROS1_SLAM_EXTERNAL_ROOTS=/opt/ros1-slam/thirdparty/navigation
+00_drivers
+10_slam
+20_localization
+30_3rd
+30_perception
+README.md
+lite3_plan_rc=0
+x86_sim_plan_rc=0
+lite3 packages=32 vendored=12 extra_sources=['/opt/ros1-slam/thirdparty/navigation']
+x86_sim packages=45 vendored=16 extra_sources=['/opt/ros1-slam/subprojects/simulation/ws/src', '/opt/ros1-slam/thirdparty/navigation']
+total 124
+-rwxr-xr-x 1 ros1-slam ros1-slam 64816 Dec 14 18:28 relocation_node
+-rwxr-xr-x 1 ros1-slam ros1-slam 59792 Dec 14 18:29 super_lio_node

@@ -1,0 +1,636 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 28.22kB done
+#1 DONE 0.0s
+
+#2 [context thirdparty] load .dockerignore
+#2 transferring thirdparty: 2B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/ros:noetic-ros-base-focal
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 1.91kB done
+#4 DONE 0.0s
+
+#5 [context thirdparty] load from client
+#5 DONE 0.0s
+
+#6 [deps  1/11] FROM docker.io/library/ros:noetic-ros-base-focal@sha256:b0cc975388507e1bc9c0da4edeaeeb3afc5defede9a44f03ee6c769357fd68ef
+#6 resolve docker.io/library/ros:noetic-ros-base-focal@sha256:b0cc975388507e1bc9c0da4edeaeeb3afc5defede9a44f03ee6c769357fd68ef 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 279.48kB 0.3s done
+#7 DONE 0.3s
+
+#8 [deps  6/11] RUN apt-get update && apt-get install -y --no-install-recommends         ros-noetic-catkin         ros-noetic-roscpp ros-noetic-rospy ros-noetic-rostest         ros-noetic-std-msgs ros-noetic-sensor-msgs         ros-noetic-geometry-msgs ros-noetic-nav-msgs         ros-noetic-visualization-msgs ros-noetic-std-srvs         ros-noetic-tf ros-noetic-tf2 ros-noetic-tf2-ros         ros-noetic-eigen-conversions         ros-noetic-pcl-ros ros-noetic-pcl-conversions         ros-noetic-rosbag ros-noetic-roslaunch         ros-noetic-robot-state-publisher ros-noetic-joint-state-publisher         ros-noetic-xacro         ros-noetic-teleop-twist-keyboard         ros-noetic-costmap-2d ros-noetic-nav-core         ros-noetic-global-planner ros-noetic-base-local-planner         ros-noetic-move-base ros-noetic-move-base-flex         ros-noetic-teb-local-planner         ros-noetic-dwa-local-planner         ros-noetic-mpc-local-planner         ros-noetic-spatio-temporal-voxel-layer         ros-noetic-sob-layer         ros-noetic-smach ros-noetic-smach-ros         ros-noetic-map-server         ros-noetic-grid-map     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [deps 11/11] RUN pip3 install --no-cache-dir --retries 3 --timeout 60 -i "https://mirrors.aliyun.com/pypi/simple"         "setuptools==69.5.1"     && python3 -c "import setuptools,sys; v=tuple(int(x) for x in setuptools.__version__.split('.')[:2]); sys.exit(0 if v>=(61,0) else 1)"
+#9 CACHED
+
+#10 [livox-sdk 1/3] COPY opt/3rdparty/Livox_SDK2 /opt/src/Livox_SDK2
+#10 CACHED
+
+#11 [deps  5/11] RUN apt-get update && apt-get install -y --no-install-recommends         build-essential cmake pkg-config ninja-build         git ca-certificates wget curl         libpcl-dev libeigen3-dev libgoogle-glog-dev libyaml-cpp-dev         libtbb-dev libapr1-dev libpcap-dev libboost-all-dev         libnlopt-dev libnlopt-cxx-dev libomp-dev         libgtest-dev         python3-pip python3-dev python3-setuptools python3-wheel         python3-numpy python3-yaml python3-scipy python3-opencv         tmux screen nano vim-tiny less procps psmisc         net-tools iputils-ping iproute2 dnsutils lsof         acl     && rm -rf /var/lib/apt/lists/*
+#11 CACHED
+
+#12 [deps  2/11] RUN set -eu;     case "sim" in         sim|dev) ;;         core) echo "[build] PROFILE=core is retired; Lite3 uses the native target helper, not this x86_sim image" >&2; exit 2 ;;         *) echo "[build] unknown PROFILE: sim; use sim (dev is an alias)" >&2; exit 2 ;;     esac;     if [ "0" != "0" ]; then         echo "[build] SLIM is retired; only SLIM=0 is accepted; package selection comes from profiles.json" >&2; exit 2;     fi
+#12 CACHED
+
+#13 [livox-sdk 2/3] RUN mkdir -p /opt/src/Livox_SDK2/build     && cd /opt/src/Livox_SDK2/build     && cmake .. -DCMAKE_BUILD_TYPE=Release     && make -j"4"     && make install     && ldconfig     && rm -rf /opt/src/Livox_SDK2/build
+#13 CACHED
+
+#14 [deps  8/11] RUN if [ "1" = "1" ]; then         apt-get update && apt-get install -y --no-install-recommends             ros-noetic-rviz ros-noetic-rqt ros-noetic-rqt-graph             ros-noetic-rqt-tf-tree ros-noetic-rqt-plot         && rm -rf /var/lib/apt/lists/* ;     fi
+#14 CACHED
+
+#15 [livox-sdk 3/3] RUN test -f /usr/local/lib/liblivox_lidar_sdk_static.a     && echo "[OK] liblivox_lidar_sdk_static.a installed"     || { echo "[FAIL] Livox-SDK2 静态库缺失，检查 opt/3rdparty/Livox_SDK2 是否完整"; exit 1; }
+#15 CACHED
+
+#16 [deps  7/11] RUN set -e;         apt-get update && apt-get install -y --no-install-recommends             gazebo11 libgazebo11-dev gazebo11-common             ros-noetic-gazebo-ros-pkgs ros-noetic-gazebo-ros-control             ros-noetic-gazebo-plugins ros-noetic-gazebo-msgs             ros-noetic-gazebo-ros             libgl1-mesa-glx libgl1-mesa-dri libglu1-mesa libosmesa6 mesa-utils             xvfb xauth x11vnc             ros-noetic-rosbridge-suite         && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [deps  9/11] RUN rosdep init || true && rosdep update || true
+#17 CACHED
+
+#18 [deps  3/11] RUN set -eux;     if [ -f /etc/apt/sources.list ]; then         sed -i -e 's|http://archive.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g'                -e 's|http://security.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g'                /etc/apt/sources.list;         echo "[fix] Ubuntu archive 源已切到 USTC（官方 base 直连慢/代理 502）";     fi;     if [ -f /etc/apt/sources.list.d/ros-fish.list ]; then         printf '%s\n' "deb [arch=$(dpkg --print-architecture)] https://mirrors.ustc.edu.cn/ros/ubuntu/ focal main"             > /etc/apt/sources.list.d/ros-fish.list;         echo "[fix] ROS apt 源已切到 USTC（原 tuna 403 / packages.ros.org key 过期）";     fi;     apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys F42ED6FBAB17C654         || echo "[warn] OSRF key 刷新失败；若 apt 报 EXPKEYSIG，见 docker/README.md 6.2"
+#18 CACHED
+
+#19 [deps 10/11] RUN apt-get update     && apt-get install -y --only-upgrade base-files     && rm -rf /var/lib/apt/lists/*     && pip3 install --no-cache-dir -i "https://mirrors.aliyun.com/pypi/simple" "numpy==1.19.4" "scipy==1.5.3"     && python3 -c 'import numpy, scipy; print("[T1] numpy", numpy.__version__, numpy.__file__); print("[T1] scipy", scipy.__version__, scipy.__file__)'     && grep PRETTY_NAME /etc/os-release
+#19 CACHED
+
+#20 [deps  4/11] RUN set -eu;     for v in HTTP_PROXY HTTPS_PROXY http_proxy https_proxy; do         val="${!v:-}";         case "$val" in             127.0.0.1:*|localhost:*)                 echo "[proxy][FATAL] ${v}=${val} 指向本机回环——构建容器内该端口不存在。";                 echo "[proxy][FATAL] apt 会全部 Connection refused。请置空（国内源直连），";                 echo "[proxy][FATAL] 或改用宿主机局域网 IP，或 build 加 --network=host。";                 exit 1;;             "") ;;             *) echo "[proxy] ${v}=${val}";;         esac;     done;     echo "[proxy] 未配置构建期代理 —— 国内源直连"
+#20 CACHED
+
+#21 [btcpp 1/1] RUN set -eux;     cd /tmp;     curl -L --fail --retry 3 -o btcpp.tar.gz       "https://gh-proxy.com/https://github.com/BehaviorTree/BehaviorTree.CPP/archive/refs/tags/3.8.8.tar.gz";     echo "7b87e4819f0c482639c30fa6a6f06ab4c83c10e3362032cfc3beff4d827205af  btcpp.tar.gz" | sha256sum -c -;     tar xzf btcpp.tar.gz;     cd "BehaviorTree.CPP-3.8.8";     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release       -DCMAKE_INSTALL_PREFIX=/opt/btcpp_v3       -DBUILD_EXAMPLES=OFF -DBUILD_UNIT_TESTS=OFF -DBUILD_TOOLS=OFF       -DBUILD_MANUAL_SELECTOR=OFF;     cmake --build build -j"4";     cmake --install build;     rm -rf /tmp/btcpp.tar.gz "/tmp/BehaviorTree.CPP-3.8.8"
+#21 CACHED
+
+#5 [context thirdparty] load from client
+#5 transferring thirdparty: 760.93kB 0.3s done
+#5 DONE 0.3s
+
+#22 [builder 1/9] COPY navigation /opt/ros1-slam/navigation
+#22 CACHED
+
+#23 [builder 2/9] COPY --from=thirdparty navigation /opt/ros1-slam/thirdparty/navigation
+#23 CACHED
+
+#24 [builder 4/9] COPY scripts/build /opt/ros1-slam/scripts/build
+#24 CACHED
+
+#25 [builder 3/9] COPY subprojects/simulation/ws/src /opt/ros1-slam/subprojects/simulation/ws/src
+#25 CACHED
+
+#26 [builder 5/9] COPY tooling/build /opt/ros1-slam/tooling/build
+#26 CACHED
+
+#27 [builder 6/9] COPY docker/build.sh docker/catkin_build.sh /opt/ros1-slam/docker/
+#27 DONE 0.0s
+
+#28 [builder 7/9] COPY docker/catkin_build.sh /usr/local/bin/catkin_build.sh
+#28 DONE 0.0s
+
+#29 [builder 8/9] RUN chmod 0755 /usr/local/bin/catkin_build.sh     && /usr/local/bin/catkin_build.sh
+#29 0.745 Creating symlink "/opt/ros1-slam/ws/.profiles/x86_sim/src/CMakeLists.txt" pointing to "/opt/ros/noetic/share/catkin/cmake/toplevel.cmake"
+#29 0.899 -- The C compiler identification is GNU 9.4.0
+#29 1.020 -- The CXX compiler identification is GNU 9.4.0
+#29 1.031 -- Check for working C compiler: /usr/bin/cc
+#29 1.179 -- Check for working C compiler: /usr/bin/cc -- works
+#29 1.181 -- Detecting C compiler ABI info
+#29 1.337 -- Detecting C compiler ABI info - done
+#29 1.360 -- Detecting C compile features
+#29 1.361 -- Detecting C compile features - done
+#29 1.367 -- Check for working CXX compiler: /usr/bin/c++
+#29 1.542 -- Check for working CXX compiler: /usr/bin/c++ -- works
+#29 1.544 -- Detecting CXX compiler ABI info
+#29 1.722 -- Detecting CXX compiler ABI info - done
+#29 1.746 -- Detecting CXX compile features
+#29 1.747 -- Detecting CXX compile features - done
+#29 1.931 -- Using CATKIN_DEVEL_PREFIX: /opt/ros1-slam/ws/devel
+#29 1.931 -- Using CMAKE_PREFIX_PATH: /opt/ros/noetic
+#29 1.931 -- This workspace overlays: /opt/ros/noetic
+#29 1.978 -- Found PythonInterp: /usr/bin/python3 (found suitable version "3.8.10", minimum required is "3") 
+#29 1.978 -- Using PYTHON_EXECUTABLE: /usr/bin/python3
+#29 1.979 -- Using Debian Python package layout
+#29 2.046 -- Found PY_em: /usr/lib/python3/dist-packages/em.py  
+#29 2.047 -- Using empy: /usr/lib/python3/dist-packages/em.py
+#29 2.303 -- Using CATKIN_ENABLE_TESTING: OFF
+#29 2.408 -- catkin 0.8.12
+#29 2.408 -- BUILD_SHARED_LIBS is on
+#29 2.847 -- BUILD_SHARED_LIBS is on
+#29 2.847 -- Using CATKIN_WHITELIST_PACKAGES: basic;bspline_opt;elevation_mapping;fast_gicp;faster_lio;faster_lio_adapter;hdl_global_localization;hdl_localization;kindr;kindr_ros;lite3_bringup;lite3_calibration;lite3_description;lite3_drivers;lite3_gazebo_sim;lite3_global_far;lite3_global_planning;lite3_local_planning;lite3_localization;lite3_scan;lite3_task_tools;lite3_tracking;livox_laser_simulation;livox_ros_driver2;local_motion;local_sensing_node;map_generator;message_logger;message_transformer;mockamap;nav_bt;nav_maps;nav_msgs_ext;nav_platform;navigation_maps_service;navigation_safety;navigation_semantic;ndt_odom_monitor;ndt_omp;path_searching;plan_env;scan_planner;super_lio;traj_utils;v8_simulation
+#29 3.729 -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#29 3.729 -- ~~  traversing 45 packages in topological order:
+#29 3.729 -- ~~  - fast_gicp
+#29 3.729 -- ~~  - faster_lio_adapter
+#29 3.729 -- ~~  - kindr
+#29 3.730 -- ~~  - lite3_bringup
+#29 3.730 -- ~~  - lite3_calibration
+#29 3.730 -- ~~  - lite3_drivers
+#29 3.730 -- ~~  - lite3_global_far
+#29 3.730 -- ~~  - lite3_global_planning
+#29 3.730 -- ~~  - lite3_local_planning
+#29 3.731 -- ~~  - lite3_localization
+#29 3.731 -- ~~  - lite3_tracking
+#29 3.731 -- ~~  - local_motion
+#29 3.731 -- ~~  - nav_maps
+#29 3.731 -- ~~  - navigation_maps_service
+#29 3.732 -- ~~  - navigation_semantic
+#29 3.732 -- ~~  - nav_msgs_ext
+#29 3.732 -- ~~  - v8_simulation
+#29 3.732 -- ~~  - basic
+#29 3.732 -- ~~  - message_logger
+#29 3.732 -- ~~  - nav_bt
+#29 3.733 -- ~~  - navigation_safety
+#29 3.733 -- ~~  - lite3_task_tools
+#29 3.733 -- ~~  - map_generator
+#29 3.733 -- ~~  - kindr_ros
+#29 3.733 -- ~~  - lite3_gazebo_sim
+#29 3.733 -- ~~  - message_transformer
+#29 3.734 -- ~~  - elevation_mapping
+#29 3.734 -- ~~  - faster_lio
+#29 3.734 -- ~~  - hdl_global_localization
+#29 3.734 -- ~~  - livox_ros_driver2
+#29 3.734 -- ~~  - livox_laser_simulation
+#29 3.734 -- ~~  - local_sensing_node
+#29 3.734 -- ~~  - mockamap
+#29 3.735 -- ~~  - ndt_omp
+#29 3.735 -- ~~  - ndt_odom_monitor
+#29 3.735 -- ~~  - plan_env
+#29 3.735 -- ~~  - path_searching
+#29 3.735 -- ~~  - bspline_opt
+#29 3.735 -- ~~  - super_lio
+#29 3.736 -- ~~  - hdl_localization
+#29 3.736 -- ~~  - traj_utils
+#29 3.736 -- ~~  - scan_planner
+#29 3.736 -- ~~  - lite3_description
+#29 3.736 -- ~~  - lite3_scan
+#29 3.736 -- ~~  - nav_platform
+#29 3.736 -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#29 3.736 -- +++ processing catkin package: 'fast_gicp'
+#29 3.736 -- ==> add_subdirectory(fast_gicp)
+#29 3.770 -- Checking for module 'eigen3'
+#29 3.830 --   Found eigen3, version 3.3.7
+#29 3.959 -- Found Eigen: /usr/include/eigen3 (Required is at least version "3.1") 
+#29 3.959 -- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+#29 4.023 -- Found Boost: /usr/include (found suitable version "1.71.0", minimum required is "1.55.0") found components: system filesystem date_time iostreams regex 
+#29 4.055 -- Checking for module 'flann'
+#29 4.093 --   Found flann, version 1.9.1
+#29 4.223 -- Found FLANN: /usr/lib/x86_64-linux-gnu/libflann_cpp.so  
+#29 4.322 -- The imported target "vtkParseOGLExt" references the file
+#29 4.322    "/usr/bin/vtkParseOGLExt-7.1"
+#29 4.322 but this file does not exist.  Possible reasons include:
+#29 4.322 * The file was deleted, renamed, or moved to another location.
+#29 4.322 * An install or uninstall procedure did not complete successfully.
+#29 4.322 * The installation package was faulty and contained
+#29 4.322    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 4.322 but not all the files it references.
+#29 4.322 
+#29 4.324 -- The imported target "vtkRenderingPythonTkWidgets" references the file
+#29 4.324    "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+#29 4.324 but this file does not exist.  Possible reasons include:
+#29 4.324 * The file was deleted, renamed, or moved to another location.
+#29 4.324 * An install or uninstall procedure did not complete successfully.
+#29 4.324 * The installation package was faulty and contained
+#29 4.324    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 4.324 but not all the files it references.
+#29 4.324 
+#29 4.326 -- The imported target "vtk" references the file
+#29 4.326    "/usr/bin/vtk"
+#29 4.326 but this file does not exist.  Possible reasons include:
+#29 4.326 * The file was deleted, renamed, or moved to another location.
+#29 4.326 * An install or uninstall procedure did not complete successfully.
+#29 4.326 * The installation package was faulty and contained
+#29 4.326    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 4.326 but not all the files it references.
+#29 4.326 
+#29 4.326 -- The imported target "pvtk" references the file
+#29 4.326    "/usr/bin/pvtk"
+#29 4.326 but this file does not exist.  Possible reasons include:
+#29 4.326 * The file was deleted, renamed, or moved to another location.
+#29 4.326 * An install or uninstall procedure did not complete successfully.
+#29 4.326 * The installation package was faulty and contained
+#29 4.326    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 4.326 but not all the files it references.
+#29 4.326 
+#29 4.362 -- Checking for module 'libusb-1.0'
+#29 4.404 --   Found libusb-1.0, version 1.0.23
+#29 4.522 -- Found USB_10: /usr/lib/x86_64-linux-gnu/libusb-1.0.so  
+#29 4.702 -- Found OpenNI: /usr/lib/libOpenNI.so  
+#29 4.702 -- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+#29 4.896 -- Found OpenNI2: /usr/lib/libOpenNI2.so  
+#29 4.896 -- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+#29 4.897 ** WARNING ** io features related to pcap will be disabled
+#29 4.897 ** WARNING ** io features related to png will be disabled
+#29 4.919 -- Found libusb-1.0: /usr/include  
+#29 4.919 ** WARNING ** io features related to libusb-1.0 will be disabled
+#29 4.932 -- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+#29 4.950 -- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+#29 5.000 -- Found Qhull: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so  
+#29 5.000 -- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+#29 5.017 -- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+#29 5.037 -- looking for PCL_COMMON
+#29 5.039 -- Found PCL_COMMON: /usr/lib/x86_64-linux-gnu/libpcl_common.so  
+#29 5.039 -- looking for PCL_KDTREE
+#29 5.041 -- Found PCL_KDTREE: /usr/lib/x86_64-linux-gnu/libpcl_kdtree.so  
+#29 5.041 -- looking for PCL_OCTREE
+#29 5.043 -- Found PCL_OCTREE: /usr/lib/x86_64-linux-gnu/libpcl_octree.so  
+#29 5.043 -- looking for PCL_SEARCH
+#29 5.045 -- Found PCL_SEARCH: /usr/lib/x86_64-linux-gnu/libpcl_search.so  
+#29 5.045 -- looking for PCL_SAMPLE_CONSENSUS
+#29 5.047 -- Found PCL_SAMPLE_CONSENSUS: /usr/lib/x86_64-linux-gnu/libpcl_sample_consensus.so  
+#29 5.047 -- looking for PCL_FILTERS
+#29 5.049 -- Found PCL_FILTERS: /usr/lib/x86_64-linux-gnu/libpcl_filters.so  
+#29 5.049 -- looking for PCL_2D
+#29 5.050 -- Found PCL_2D: /usr/include/pcl-1.10  
+#29 5.050 -- looking for PCL_GEOMETRY
+#29 5.051 -- Found PCL_GEOMETRY: /usr/include/pcl-1.10  
+#29 5.051 -- looking for PCL_IO
+#29 5.053 -- Found PCL_IO: /usr/lib/x86_64-linux-gnu/libpcl_io.so  
+#29 5.053 -- looking for PCL_FEATURES
+#29 5.055 -- Found PCL_FEATURES: /usr/lib/x86_64-linux-gnu/libpcl_features.so  
+#29 5.055 -- looking for PCL_ML
+#29 5.057 -- Found PCL_ML: /usr/lib/x86_64-linux-gnu/libpcl_ml.so  
+#29 5.057 -- looking for PCL_SEGMENTATION
+#29 5.059 -- Found PCL_SEGMENTATION: /usr/lib/x86_64-linux-gnu/libpcl_segmentation.so  
+#29 5.060 -- looking for PCL_VISUALIZATION
+#29 5.061 -- Found PCL_VISUALIZATION: /usr/lib/x86_64-linux-gnu/libpcl_visualization.so  
+#29 5.062 -- looking for PCL_SURFACE
+#29 5.063 -- Found PCL_SURFACE: /usr/lib/x86_64-linux-gnu/libpcl_surface.so  
+#29 5.064 -- looking for PCL_REGISTRATION
+#29 5.066 -- Found PCL_REGISTRATION: /usr/lib/x86_64-linux-gnu/libpcl_registration.so  
+#29 5.066 -- looking for PCL_KEYPOINTS
+#29 5.068 -- Found PCL_KEYPOINTS: /usr/lib/x86_64-linux-gnu/libpcl_keypoints.so  
+#29 5.068 -- looking for PCL_TRACKING
+#29 5.070 -- Found PCL_TRACKING: /usr/lib/x86_64-linux-gnu/libpcl_tracking.so  
+#29 5.071 -- looking for PCL_RECOGNITION
+#29 5.072 -- Found PCL_RECOGNITION: /usr/lib/x86_64-linux-gnu/libpcl_recognition.so  
+#29 5.073 -- looking for PCL_STEREO
+#29 5.075 -- Found PCL_STEREO: /usr/lib/x86_64-linux-gnu/libpcl_stereo.so  
+#29 5.075 -- looking for PCL_APPS
+#29 5.077 -- Found PCL_APPS: /usr/lib/x86_64-linux-gnu/libpcl_apps.so  
+#29 5.078 -- looking for PCL_IN_HAND_SCANNER
+#29 5.079 -- Found PCL_IN_HAND_SCANNER: /usr/include/pcl-1.10  
+#29 5.080 -- looking for PCL_POINT_CLOUD_EDITOR
+#29 5.081 -- Found PCL_POINT_CLOUD_EDITOR: /usr/include/pcl-1.10  
+#29 5.081 -- looking for PCL_OUTOFCORE
+#29 5.083 -- Found PCL_OUTOFCORE: /usr/lib/x86_64-linux-gnu/libpcl_outofcore.so  
+#29 5.083 -- looking for PCL_PEOPLE
+#29 5.085 -- Found PCL_PEOPLE: /usr/lib/x86_64-linux-gnu/libpcl_people.so  
+#29 5.086 -- Found PCL: pcl_common;pcl_kdtree;pcl_octree;pcl_search;pcl_sample_consensus;pcl_filters;pcl_io;pcl_features;pcl_ml;pcl_segmentation;pcl_visualization;pcl_surface;pcl_registration;pcl_keypoints;pcl_tracking;pcl_recognition;pcl_stereo;pcl_apps;pcl_outofcore;pcl_people;/usr/lib/x86_64-linux-gnu/libboost_system.so;/usr/lib/x86_64-linux-gnu/libboost_filesystem.so;/usr/lib/x86_64-linux-gnu/libboost_date_time.so;/usr/lib/x86_64-linux-gnu/libboost_iostreams.so;/usr/lib/x86_64-linux-gnu/libboost_regex.so;optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so;/usr/lib/libOpenNI.so;/usr/lib/libOpenNI2.so;vtkChartsCore;vtkCommonColor;vtkCommonCore;vtksys;vtkCommonDataModel;vtkCommonMath;vtkCommonMisc;vtkCommonSystem;vtkCommonTransforms;vtkCommonExecutionModel;vtkFiltersGeneral;vtkCommonComputationalGeometry;vtkFiltersCore;vtkInfovisCore;vtkFiltersExtraction;vtkFiltersStatistics;vtkImagingFourier;vtkImagingCore;vtkalglib;vtkRenderingContext2D;vtkRenderingCore;vtkFiltersGeometry;vtkFiltersSources;vtkRenderingFreeType;/usr/lib/x86_64-linux-gnu/libfreetype.so;/usr/lib/x86_64-linux-gnu/libz.so;vtkFiltersModeling;vtkImagingSources;vtkInteractionStyle;vtkInteractionWidgets;vtkFiltersHybrid;vtkImagingColor;vtkImagingGeneral;vtkImagingHybrid;vtkIOImage;vtkDICOMParser;vtkmetaio;/usr/lib/x86_64-linux-gnu/libjpeg.so;/usr/lib/x86_64-linux-gnu/libpng.so;/usr/lib/x86_64-linux-gnu/libtiff.so;vtkRenderingAnnotation;vtkRenderingVolume;vtkIOXML;vtkIOCore;vtkIOXMLParser;/usr/lib/x86_64-linux-gnu/libexpat.so;vtkIOGeometry;vtkIOLegacy;vtkIOPLY;vtkRenderingLOD;vtkViewsContext2D;vtkViewsCore;vtkRenderingContextOpenGL2;vtkRenderingOpenGL2;FLANN::FLANN  
+#29 5.087 -- pcl version: 1.10.0
+#29 5.087 -- pcl lib: /usr/lib/x86_64-linux-gnu
+#29 5.087 -- pcl include: /usr/include/pcl-1.10;/usr/include/eigen3;/usr/include;/usr/include/vtk-7.1;/usr/include/freetype2;/usr/include/x86_64-linux-gnu;/usr/include/ni;/usr/include/openni2
+#29 5.590 -- Found OpenMP_C: -fopenmp (found version "4.5") 
+#29 5.761 -- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+#29 5.762 -- Found OpenMP: TRUE (found version "4.5")  
+#29 6.050 -- +++ processing catkin package: 'faster_lio_adapter'
+#29 6.050 -- ==> add_subdirectory(faster_lio_adapter)
+#29 6.331 -- +++ processing catkin package: 'kindr'
+#29 6.331 -- ==> add_subdirectory(kindr)
+#29 6.334 -- Setting pure CMake build to false as not specified.
+#29 6.334 -- Building kindr as a catkin package.
+#29 6.610 -- Setting build-tests to false as not specified.
+#29 6.619 -- Could NOT find Doxygen (missing: DOXYGEN_EXECUTABLE) 
+#29 6.619 -- Doxygen not found
+#29 6.622 -- +++ processing catkin package: 'lite3_bringup'
+#29 6.622 -- ==> add_subdirectory(lite3_bringup)
+#29 6.911 -- +++ processing catkin package: 'lite3_calibration'
+#29 6.911 -- ==> add_subdirectory(lite3_calibration)
+#29 7.208 -- +++ processing catkin package: 'lite3_drivers'
+#29 7.208 -- ==> add_subdirectory(lite3_drivers)
+#29 7.495 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_drivers/scripts/sim_adapter.py to /opt/ros1-slam/ws/devel/lib/lite3_drivers
+#29 7.497 -- +++ processing catkin package: 'lite3_global_far'
+#29 7.497 -- ==> add_subdirectory(lite3_global_far)
+#29 7.806 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_global_far/scripts/run_global_far.py to /opt/ros1-slam/ws/devel/lib/lite3_global_far
+#29 7.810 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_global_far/far_node.py to /opt/ros1-slam/ws/devel/lib/lite3_global_far
+#29 7.811 -- +++ processing catkin package: 'lite3_global_planning'
+#29 7.811 -- ==> add_subdirectory(lite3_global_planning)
+#29 8.122 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_global_planning/scripts/run_topic_node.py to /opt/ros1-slam/ws/devel/lib/lite3_global_planning
+#29 8.124 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_global_planning/topic_node.py to /opt/ros1-slam/ws/devel/lib/lite3_global_planning
+#29 8.127 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_global_planning/ros_node.py to /opt/ros1-slam/ws/devel/lib/lite3_global_planning
+#29 8.128 -- +++ processing catkin package: 'lite3_local_planning'
+#29 8.128 -- ==> add_subdirectory(lite3_local_planning)
+#29 8.425 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_local_planning/path_goal_node.py to /opt/ros1-slam/ws/devel/lib/lite3_local_planning
+#29 8.428 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_local_planning/ros_node.py to /opt/ros1-slam/ws/devel/lib/lite3_local_planning
+#29 8.430 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_local_planning/scripts/run_local_ros_node.py to /opt/ros1-slam/ws/devel/lib/lite3_local_planning
+#29 8.431 -- +++ processing catkin package: 'lite3_localization'
+#29 8.431 -- ==> add_subdirectory(lite3_localization)
+#29 8.724 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_localization/scripts/hdl_status_adapter.py to /opt/ros1-slam/ws/devel/lib/lite3_localization
+#29 8.727 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_localization/scripts/loc_status_codec.py to /opt/ros1-slam/ws/devel/lib/lite3_localization
+#29 8.728 -- +++ processing catkin package: 'lite3_tracking'
+#29 8.728 -- ==> add_subdirectory(lite3_tracking)
+#29 8.994 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_tracking/pose_mux_node.py to /opt/ros1-slam/ws/devel/lib/lite3_tracking
+#29 8.997 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_tracking/kinematic3d_node.py to /opt/ros1-slam/ws/devel/lib/lite3_tracking
+#29 8.998 -- +++ processing catkin package: 'local_motion'
+#29 8.998 -- ==> add_subdirectory(local_motion)
+#29 9.292 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/local_motion/scripts/run_cmd3d_mux.py to /opt/ros1-slam/ws/devel/lib/local_motion
+#29 9.294 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/local_motion/scripts/cmd3d_mux_node.py to /opt/ros1-slam/ws/devel/lib/local_motion
+#29 9.295 -- +++ processing catkin package: 'nav_maps'
+#29 9.295 -- ==> add_subdirectory(nav_maps)
+#29 9.591 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/nav_maps/scripts/run_map_file.py to /opt/ros1-slam/ws/devel/lib/nav_maps
+#29 9.593 -- +++ processing catkin package: 'navigation_maps_service'
+#29 9.593 -- ==> add_subdirectory(navigation_maps_service)
+#29 9.870 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_maps_service/delta_map_node.py to /opt/ros1-slam/ws/devel/lib/navigation_maps_service
+#29 9.873 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_maps_service/map_cache_node.py to /opt/ros1-slam/ws/devel/lib/navigation_maps_service
+#29 9.875 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_maps_service/map_delta_relay.py to /opt/ros1-slam/ws/devel/lib/navigation_maps_service
+#29 9.878 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_maps_service/map_merge_node.py to /opt/ros1-slam/ws/devel/lib/navigation_maps_service
+#29 9.880 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_maps_service/map_node.py to /opt/ros1-slam/ws/devel/lib/navigation_maps_service
+#29 9.882 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_maps_service/multi_map_node.py to /opt/ros1-slam/ws/devel/lib/navigation_maps_service
+#29 9.884 -- +++ processing catkin package: 'navigation_semantic'
+#29 9.884 -- ==> add_subdirectory(navigation_semantic)
+#29 10.18 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_semantic/semantic_map_node.py to /opt/ros1-slam/ws/devel/lib/navigation_semantic
+#29 10.19 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_semantic/semantic_obstacle_bridge_node.py to /opt/ros1-slam/ws/devel/lib/navigation_semantic
+#29 10.19 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_semantic/semantic_support_bridge_node.py to /opt/ros1-slam/ws/devel/lib/navigation_semantic
+#29 10.19 -- +++ processing catkin package: 'nav_msgs_ext'
+#29 10.19 -- ==> add_subdirectory(nav_msgs_ext)
+#29 10.22 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+#29 10.61 -- nav_msgs_ext: 5 messages, 0 services
+#29 10.91 -- +++ processing catkin package: 'v8_simulation'
+#29 10.91 -- ==> add_subdirectory(v8_simulation)
+#29 11.18 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_simulation/scripts/gazebo_carrier3d_node.py to /opt/ros1-slam/ws/devel/lib/v8_simulation
+#29 11.18 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_simulation/scripts/gazebo_truth.py to /opt/ros1-slam/ws/devel/lib/v8_simulation
+#29 11.19 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/v8_simulation/scripts/mujoco_truth.py to /opt/ros1-slam/ws/devel/lib/v8_simulation
+#29 11.19 -- +++ processing catkin package: 'basic'
+#29 11.19 -- ==> add_subdirectory(basic)
+#29 11.40 -- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+#29 11.44 -- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+#29 11.45 -- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+#29 11.45 ** WARNING ** io features related to pcap will be disabled
+#29 11.45 ** WARNING ** io features related to png will be disabled
+#29 11.55 -- The imported target "vtkParseOGLExt" references the file
+#29 11.55    "/usr/bin/vtkParseOGLExt-7.1"
+#29 11.55 but this file does not exist.  Possible reasons include:
+#29 11.55 * The file was deleted, renamed, or moved to another location.
+#29 11.55 * An install or uninstall procedure did not complete successfully.
+#29 11.55 * The installation package was faulty and contained
+#29 11.55    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 11.55 but not all the files it references.
+#29 11.55 
+#29 11.55 -- The imported target "vtkRenderingPythonTkWidgets" references the file
+#29 11.55    "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+#29 11.55 but this file does not exist.  Possible reasons include:
+#29 11.55 * The file was deleted, renamed, or moved to another location.
+#29 11.55 * An install or uninstall procedure did not complete successfully.
+#29 11.55 * The installation package was faulty and contained
+#29 11.55    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 11.55 but not all the files it references.
+#29 11.55 
+#29 11.55 -- The imported target "vtk" references the file
+#29 11.55    "/usr/bin/vtk"
+#29 11.55 but this file does not exist.  Possible reasons include:
+#29 11.55 * The file was deleted, renamed, or moved to another location.
+#29 11.55 * An install or uninstall procedure did not complete successfully.
+#29 11.55 * The installation package was faulty and contained
+#29 11.55    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 11.55 but not all the files it references.
+#29 11.55 
+#29 11.55 -- The imported target "pvtk" references the file
+#29 11.55    "/usr/bin/pvtk"
+#29 11.55 but this file does not exist.  Possible reasons include:
+#29 11.55 * The file was deleted, renamed, or moved to another location.
+#29 11.55 * An install or uninstall procedure did not complete successfully.
+#29 11.55 * The installation package was faulty and contained
+#29 11.55    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 11.55 but not all the files it references.
+#29 11.55 
+#29 11.58 ** WARNING ** io features related to libusb-1.0 will be disabled
+#29 11.58 -- looking for PCL_COMMON
+#29 11.58 -- looking for PCL_OCTREE
+#29 11.58 -- looking for PCL_IO
+#29 11.58 -- Found PCL: pcl_common;pcl_octree;pcl_io;/usr/lib/x86_64-linux-gnu/libboost_system.so;/usr/lib/x86_64-linux-gnu/libboost_filesystem.so;/usr/lib/x86_64-linux-gnu/libboost_date_time.so;/usr/lib/x86_64-linux-gnu/libboost_iostreams.so;/usr/lib/x86_64-linux-gnu/libboost_regex.so;/usr/lib/libOpenNI.so;/usr/lib/libOpenNI2.so;vtkChartsCore;vtkCommonColor;vtkCommonCore;vtksys;vtkCommonDataModel;vtkCommonMath;vtkCommonMisc;vtkCommonSystem;vtkCommonTransforms;vtkCommonExecutionModel;vtkFiltersGeneral;vtkCommonComputationalGeometry;vtkFiltersCore;vtkInfovisCore;vtkFiltersExtraction;vtkFiltersStatistics;vtkImagingFourier;vtkImagingCore;vtkalglib;vtkRenderingContext2D;vtkRenderingCore;vtkFiltersGeometry;vtkFiltersSources;vtkRenderingFreeType;/usr/lib/x86_64-linux-gnu/libfreetype.so;/usr/lib/x86_64-linux-gnu/libz.so;vtkFiltersModeling;vtkImagingSources;vtkInteractionStyle;vtkInteractionWidgets;vtkFiltersHybrid;vtkImagingColor;vtkImagingGeneral;vtkImagingHybrid;vtkIOImage;vtkDICOMParser;vtkmetaio;/usr/lib/x86_64-linux-gnu/libjpeg.so;/usr/lib/x86_64-linux-gnu/libpng.so;/usr/lib/x86_64-linux-gnu/libtiff.so;vtkRenderingAnnotation;vtkRenderingVolume;vtkIOXML;vtkIOCore;vtkIOXMLParser;/usr/lib/x86_64-linux-gnu/libexpat.so;vtkIOGeometry;vtkIOLegacy;vtkIOPLY;vtkRenderingLOD;vtkViewsContext2D;vtkViewsCore;vtkRenderingContextOpenGL2;vtkRenderingOpenGL2  
+#29 11.92 -- +++ processing catkin package: 'message_logger'
+#29 11.92 -- ==> add_subdirectory(message_logger)
+#29 11.92 -- Building message_logger using ros.
+#29 11.97 -- Building message_logger without Sentry.
+#29 12.42 -- +++ processing catkin package: 'nav_bt'
+#29 12.42 -- ==> add_subdirectory(nav_bt)
+#29 12.52 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+#29 12.68 -- Looking for pthread.h
+#29 12.86 -- Looking for pthread.h - found
+#29 12.86 -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+#29 13.01 -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+#29 13.01 -- Looking for pthread_create in pthreads
+#29 13.14 -- Looking for pthread_create in pthreads - not found
+#29 13.14 -- Looking for pthread_create in pthread
+#29 13.29 -- Looking for pthread_create in pthread - found
+#29 13.29 -- Found Threads: TRUE  
+#29 13.62 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/nav_bt/scripts/goal_gate.py to /opt/ros1-slam/ws/devel/lib/nav_bt
+#29 13.63 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/nav_bt/scripts/bt_stage_marker.py to /opt/ros1-slam/ws/devel/lib/nav_bt
+#29 13.63 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/nav_bt/scripts/navigation_executor.py to /opt/ros1-slam/ws/devel/lib/nav_bt
+#29 13.63 -- +++ processing catkin package: 'navigation_safety'
+#29 13.63 -- ==> add_subdirectory(navigation_safety)
+#29 13.69 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+#29 14.17 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_safety/scripts/safety_core_node.py to /opt/ros1-slam/ws/devel/lib/navigation_safety
+#29 14.17 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_safety/scripts/safe_cmd_vel_mux.py to /opt/ros1-slam/ws/devel/lib/navigation_safety
+#29 14.17 -- Installing devel-space wrapper /opt/ros1-slam/ws/.profiles/x86_sim/src/navigation_safety/scripts/health_monitor.py to /opt/ros1-slam/ws/devel/lib/navigation_safety
+#29 14.18 -- +++ processing catkin package: 'lite3_task_tools'
+#29 14.18 -- ==> add_subdirectory(lite3_task_tools)
+#29 14.22 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+#29 14.39 -- Generating .msg files for action lite3_task_tools/MoveBase /opt/ros1-slam/ws/.profiles/x86_sim/src/lite3_task_tools/action/MoveBase.action
+#29 14.44 Generating for action MoveBase
+#29 14.67 -- lite3_task_tools: 7 messages, 0 services
+#29 15.00 -- +++ processing catkin package: 'map_generator'
+#29 15.00 -- ==> add_subdirectory(map_generator)
+#29 15.29 -- Eigen found (include: /usr/include/eigen3, version: 3.3.7)
+#29 15.41 -- The imported target "vtkParseOGLExt" references the file
+#29 15.41    "/usr/bin/vtkParseOGLExt-7.1"
+#29 15.41 but this file does not exist.  Possible reasons include:
+#29 15.41 * The file was deleted, renamed, or moved to another location.
+#29 15.41 * An install or uninstall procedure did not complete successfully.
+#29 15.41 * The installation package was faulty and contained
+#29 15.41    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 15.41 but not all the files it references.
+#29 15.41 
+#29 15.41 -- The imported target "vtkRenderingPythonTkWidgets" references the file
+#29 15.41    "/usr/lib/x86_64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+#29 15.41 but this file does not exist.  Possible reasons include:
+#29 15.41 * The file was deleted, renamed, or moved to another location.
+#29 15.41 * An install or uninstall procedure did not complete successfully.
+#29 15.41 * The installation package was faulty and contained
+#29 15.41    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 15.41 but not all the files it references.
+#29 15.41 
+#29 15.41 -- The imported target "vtk" references the file
+#29 15.41    "/usr/bin/vtk"
+#29 15.41 but this file does not exist.  Possible reasons include:
+#29 15.41 * The file was deleted, renamed, or moved to another location.
+#29 15.41 * An install or uninstall procedure did not complete successfully.
+#29 15.41 * The installation package was faulty and contained
+#29 15.41    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 15.41 but not all the files it references.
+#29 15.41 
+#29 15.41 -- The imported target "pvtk" references the file
+#29 15.41    "/usr/bin/pvtk"
+#29 15.41 but this file does not exist.  Possible reasons include:
+#29 15.41 * The file was deleted, renamed, or moved to another location.
+#29 15.41 * An install or uninstall procedure did not complete successfully.
+#29 15.41 * The installation package was faulty and contained
+#29 15.41    "/usr/lib/cmake/vtk-7.1/VTKTargets.cmake"
+#29 15.41 but not all the files it references.
+#29 15.41 
+#29 15.44 -- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+#29 15.46 -- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+#29 15.46 ** WARNING ** io features related to pcap will be disabled
+#29 15.46 ** WARNING ** io features related to png will be disabled
+#29 15.47 ** WARNING ** io features related to libusb-1.0 will be disabled
+#29 15.49 -- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+#29 15.50 -- OpenNI2 found (include: /usr/include/openni2, lib: /usr/lib/libOpenNI2.so)
+#29 15.52 -- QHULL found (include: /usr/include, lib: optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so)
+#29 15.53 -- OpenNI found (include: /usr/include/ni, lib: /usr/lib/libOpenNI.so)
+#29 15.55 -- looking for PCL_COMMON
+#29 15.55 -- looking for PCL_KDTREE
+#29 15.55 -- looking for PCL_OCTREE
+#29 15.55 -- looking for PCL_SEARCH
+#29 15.55 -- looking for PCL_SAMPLE_CONSENSUS
+#29 15.55 -- looking for PCL_FILTERS
+#29 15.55 -- looking for PCL_2D
+#29 15.55 -- looking for PCL_GEOMETRY
+#29 15.55 -- looking for PCL_IO
+#29 15.55 -- looking for PCL_FEATURES
+#29 15.55 -- looking for PCL_ML
+#29 15.55 -- looking for PCL_SEGMENTATION
+#29 15.56 -- looking for PCL_VISUALIZATION
+#29 15.56 -- looking for PCL_SURFACE
+#29 15.56 -- looking for PCL_REGISTRATION
+#29 15.56 -- looking for PCL_KEYPOINTS
+#29 15.56 -- looking for PCL_TRACKING
+#29 15.56 -- looking for PCL_RECOGNITION
+#29 15.56 -- looking for PCL_STEREO
+#29 15.56 -- looking for PCL_APPS
+#29 15.56 -- looking for PCL_IN_HAND_SCANNER
+#29 15.56 -- looking for PCL_POINT_CLOUD_EDITOR
+#29 15.56 -- looking for PCL_OUTOFCORE
+#29 15.57 -- looking for PCL_PEOPLE
+#29 15.57 -- Found PCL: pcl_common;pcl_kdtree;pcl_octree;pcl_search;pcl_sample_consensus;pcl_filters;pcl_io;pcl_features;pcl_ml;pcl_segmentation;pcl_visualization;pcl_surface;pcl_registration;pcl_keypoints;pcl_tracking;pcl_recognition;pcl_stereo;pcl_apps;pcl_outofcore;pcl_people;/usr/lib/x86_64-linux-gnu/libboost_system.so;/usr/lib/x86_64-linux-gnu/libboost_filesystem.so;/usr/lib/x86_64-linux-gnu/libboost_date_time.so;/usr/lib/x86_64-linux-gnu/libboost_iostreams.so;/usr/lib/x86_64-linux-gnu/libboost_regex.so;optimized;/usr/lib/x86_64-linux-gnu/libqhull.so;debug;/usr/lib/x86_64-linux-gnu/libqhull.so;/usr/lib/libOpenNI.so;/usr/lib/libOpenNI2.so;vtkChartsCore;vtkCommonColor;vtkCommonCore;vtksys;vtkCommonDataModel;vtkCommonMath;vtkCommonMisc;vtkCommonSystem;vtkCommonTransforms;vtkCommonExecutionModel;vtkFiltersGeneral;vtkCommonComputationalGeometry;vtkFiltersCore;vtkInfovisCore;vtkFiltersExtraction;vtkFiltersStatistics;vtkImagingFourier;vtkImagingCore;vtkalglib;vtkRenderingContext2D;vtkRenderingCore;vtkFiltersGeometry;vtkFiltersSources;vtkRenderingFreeType;/usr/lib/x86_64-linux-gnu/libfreetype.so;/usr/lib/x86_64-linux-gnu/libz.so;vtkFiltersModeling;vtkImagingSources;vtkInteractionStyle;vtkInteractionWidgets;vtkFiltersHybrid;vtkImagingColor;vtkImagingGeneral;vtkImagingHybrid;vtkIOImage;vtkDICOMParser;vtkmetaio;/usr/lib/x86_64-linux-gnu/libjpeg.so;/usr/lib/x86_64-linux-gnu/libpng.so;/usr/lib/x86_64-linux-gnu/libtiff.so;vtkRenderingAnnotation;vtkRenderingVolume;vtkIOXML;vtkIOCore;vtkIOXMLParser;/usr/lib/x86_64-linux-gnu/libexpat.so;vtkIOGeometry;vtkIOLegacy;vtkIOPLY;vtkRenderingLOD;vtkViewsContext2D;vtkViewsCore;vtkRenderingContextOpenGL2;vtkRenderingOpenGL2;FLANN::FLANN  
+#29 15.87 -- +++ processing catkin package: 'kindr_ros'
+#29 15.87 -- ==> add_subdirectory(kindr_ros)
+#29 15.92 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+#29 16.40 -- +++ processing catkin package: 'lite3_gazebo_sim'
+#29 16.40 -- ==> add_subdirectory(lite3_gazebo_sim)
+#29 16.49 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+#29 17.02 -- Found PkgConfig: /usr/bin/pkg-config (found version "0.29.1") 
+#29 17.03 -- Checking for module 'bullet>=2.82'
+#29 17.09 --   Found bullet, version 2.88
+#29 17.49 -- Found ccd: /usr/include (found suitable version "2.0", minimum required is "2.0") 
+#29 17.70 -- Found fcl: /usr/include (found suitable version "0.5.0", minimum required is "0.3.2") 
+#29 17.92 -- Found assimp: /usr/include (found version "5.0.0") 
+#29 17.97 -- Found DART: /usr/include (Required is at least version "6.6") found components: dart 
+#29 18.03 -- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.71.0/BoostConfig.cmake (found suitable version "1.71.0", minimum required is "1.40.0") found components: thread system filesystem program_options regex iostreams date_time 
+#29 18.07 -- Found Protobuf: /usr/lib/x86_64-linux-gnu/libprotobuf.so;-lpthread (found version "3.6.1") 
+#29 18.08 -- Looking for ignition-math6 -- found version 6.15.1
+#29 18.10 -- Searching for dependencies of ignition-math6
+#29 18.10 -- Looking for OGRE...
+#29 18.10 -- OGRE_PREFIX_WATCH changed.
+#29 18.11 -- Checking for module 'OGRE'
+#29 18.17 --   Found OGRE, version 1.9.0
+#29 18.32 -- Found Ogre Ghadamon (1.9.0)
+#29 18.34 -- Found OGRE: optimized;/usr/lib/x86_64-linux-gnu/libOgreMain.so;debug;/usr/lib/x86_64-linux-gnu/libOgreMain.so
+#29 18.36 -- Looking for OGRE_Paging...
+#29 18.37 -- Found OGRE_Paging: optimized;/usr/lib/x86_64-linux-gnu/libOgrePaging.so;debug;/usr/lib/x86_64-linux-gnu/libOgrePaging.so
+#29 18.37 -- Looking for OGRE_Terrain...
+#29 18.38 -- Found OGRE_Terrain: optimized;/usr/lib/x86_64-linux-gnu/libOgreTerrain.so;debug;/usr/lib/x86_64-linux-gnu/libOgreTerrain.so
+#29 18.38 -- Looking for OGRE_Property...
+#29 18.39 -- Found OGRE_Property: optimized;/usr/lib/x86_64-linux-gnu/libOgreProperty.so;debug;/usr/lib/x86_64-linux-gnu/libOgreProperty.so
+#29 18.39 -- Looking for OGRE_RTShaderSystem...
+#29 18.39 -- Found OGRE_RTShaderSystem: optimized;/usr/lib/x86_64-linux-gnu/libOgreRTShaderSystem.so;debug;/usr/lib/x86_64-linux-gnu/libOgreRTShaderSystem.so
+#29 18.39 -- Looking for OGRE_Volume...
+#29 18.40 -- Found OGRE_Volume: optimized;/usr/lib/x86_64-linux-gnu/libOgreVolume.so;debug;/usr/lib/x86_64-linux-gnu/libOgreVolume.so
+#29 18.40 -- Looking for OGRE_Overlay...
+#29 18.41 -- Found OGRE_Overlay: optimized;/usr/lib/x86_64-linux-gnu/libOgreOverlay.so;debug;/usr/lib/x86_64-linux-gnu/libOgreOverlay.so
+#29 18.58 -- Looking for ignition-math6 -- found version 6.15.1
+#29 18.59 -- Looking for ignition-transport8 -- found version 8.5.0
+#29 18.59 -- Searching for dependencies of ignition-transport8
+#29 18.66 -- Config-file not installed for ZeroMQ -- checking for pkg-config
+#29 18.67 -- Checking for module 'libzmq >= 4'
+#29 18.72 --   Found libzmq , version 4.3.2
+#29 18.87 -- Found ZeroMQ: TRUE (Required is at least version "4") 
+#29 18.88 -- Checking for module 'uuid'
+#29 18.94 --   Found uuid, version 2.34.0
+#29 19.10 -- Found UUID: TRUE  
+#29 19.10 -- Looking for ignition-msgs5 -- found version 5.11.0
+#29 19.11 -- Searching for dependencies of ignition-msgs5
+#29 19.15 -- Found Protobuf: /usr/lib/x86_64-linux-gnu/libprotobuf.so;-lpthread (found suitable version "3.6.1", minimum required is "3") 
+#29 19.15 -- Looking for ignition-math6 -- found version 6.15.1
+#29 19.17 -- Checking for module 'tinyxml2'
+#29 19.22 --   Found tinyxml2, version 6.2.0
+#29 19.37 -- Looking for ignition-msgs5 -- found version 5.11.0
+#29 19.37 -- Looking for ignition-common3 -- found version 3.17.0
+#29 19.37 -- Searching for dependencies of ignition-common3
+#29 19.37 -- Looking for dlfcn.h - found
+#29 19.37 -- Looking for libdl - found
+#29 19.38 -- Found DL: TRUE  
+#29 19.40 -- Searching for <ignition-common3> component [graphics]
+#29 19.40 -- Looking for ignition-common3-graphics -- found version 3.17.0
+#29 19.40 -- Searching for dependencies of ignition-common3-graphics
+#29 19.40 -- Looking for ignition-math6 -- found version 6.15.1
+#29 19.41 -- Looking for ignition-fuel_tools4 -- found version 4.9.1
+#29 19.41 -- Searching for dependencies of ignition-fuel_tools4
+#29 19.66 -- Found CURL: /usr/lib/x86_64-linux-gnu/libcurl.so (found version "7.68.0")  
+#29 19.68 -- Checking for module 'jsoncpp'
+#29 19.74 --   Found jsoncpp, version 1.7.4
+#29 19.89 -- Found JSONCPP: TRUE  
+#29 19.93 -- Checking for module 'yaml-0.1'
+#29 19.99 --   Found yaml-0.1, version 0.2.2
+#29 20.13 -- Found YAML: TRUE  
+#29 20.14 -- Checking for module 'libzip'
+#29 20.21 --   Found libzip, version 1.5.1
+#29 20.35 -- Found ZIP: TRUE  
+#29 20.35 -- Looking for ignition-common3 -- found version 3.17.0
+#29 20.36 -- Looking for ignition-math6 -- found version 6.15.1
+#29 20.36 -- Looking for ignition-msgs5 -- found version 5.11.0
+#29 20.36 -- +++ processing catkin package: 'message_transformer'
+#29 20.36 -- ==> add_subdirectory(message_transformer)
+#29 20.46 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+#29 20.91 -- message_transformer: 2 messages, 0 services
+#29 21.20 -- +++ processing catkin package: 'elevation_mapping'
+#29 21.20 -- ==> add_subdirectory(elevation_mapping)
+#29 21.32 -- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+#29 21.51 -- Building message_logger using ros.
+#29 21.56 -- Building message_logger without Sentry.
+#29 21.86 -- Could NOT find tf_conversions (missing: tf_conversions_DIR)
+#29 21.86 -- Could not find the required component 'tf_conversions'. The following CMake error indicates that you either need to install the package with the same name or change your environment so that it can be found.
+#29 21.86 CMake Error at /opt/ros/noetic/share/catkin/cmake/catkinConfig.cmake:83 (find_package):
+#29 21.86   Could not find a package configuration file provided by "tf_conversions"
+#29 21.86   with any of the following names:
+#29 21.86 
+#29 21.86     tf_conversionsConfig.cmake
+#29 21.86     tf_conversions-config.cmake
+#29 21.86 
+#29 21.86   Add the installation prefix of "tf_conversions" to CMAKE_PREFIX_PATH or set
+#29 21.86   "tf_conversions_DIR" to a directory containing one of the above files.  If
+#29 21.86   "tf_conversions" provides a separate development package or SDK, be sure it
+#29 21.86   has been installed.
+#29 21.86 Call Stack (most recent call first):
+#29 21.86   elevation_mapping/CMakeLists.txt:27 (find_package)
+#29 21.86 
+#29 21.86 
+#29 21.88 -- Configuring incomplete, errors occurred!
+#29 21.88 See also "/opt/ros1-slam/ws/build/CMakeFiles/CMakeOutput.log".
+#29 21.88 See also "/opt/ros1-slam/ws/build/CMakeFiles/CMakeError.log".
+#29 21.93 [target-build] Command '['cmake', '/opt/ros1-slam/ws/.profiles/x86_sim/src', '-DCMAKE_BUILD_TYPE=Release', '-DROS_EDITION=ROS1', '-DPYTHON_EXECUTABLE=/usr/bin/python3', '-DCATKIN_ENABLE_TESTING=OFF', '-DCATKIN_WHITELIST_PACKAGES=basic;bspline_opt;elevation_mapping;fast_gicp;faster_lio;faster_lio_adapter;hdl_global_localization;hdl_localization;kindr;kindr_ros;lite3_bringup;lite3_calibration;lite3_description;lite3_drivers;lite3_gazebo_sim;lite3_global_far;lite3_global_planning;lite3_local_planning;lite3_localization;lite3_scan;lite3_task_tools;lite3_tracking;livox_laser_simulation;livox_ros_driver2;local_motion;local_sensing_node;map_generator;message_logger;message_transformer;mockamap;nav_bt;nav_maps;nav_msgs_ext;nav_platform;navigation_maps_service;navigation_safety;navigation_semantic;ndt_odom_monitor;ndt_omp;path_searching;plan_env;scan_planner;super_lio;traj_utils;v8_simulation', '-DCATKIN_DEVEL_PREFIX=/opt/ros1-slam/ws/devel', '-DCMAKE_INSTALL_PREFIX=/opt/ros1-slam/ws/install', '-G', 'Unix Makefiles']' returned non-zero exit status 1.
+#29 ERROR: process "/bin/bash -o pipefail -c chmod 0755 /usr/local/bin/catkin_build.sh     && /usr/local/bin/catkin_build.sh" did not complete successfully: exit code: 2
+------
+ > [builder 8/9] RUN chmod 0755 /usr/local/bin/catkin_build.sh     && /usr/local/bin/catkin_build.sh:
+21.86   "tf_conversions" provides a separate development package or SDK, be sure it
+21.86   has been installed.
+21.86 Call Stack (most recent call first):
+21.86   elevation_mapping/CMakeLists.txt:27 (find_package)
+21.86 
+21.86 
+21.88 -- Configuring incomplete, errors occurred!
+21.88 See also "/opt/ros1-slam/ws/build/CMakeFiles/CMakeOutput.log".
+21.88 See also "/opt/ros1-slam/ws/build/CMakeFiles/CMakeError.log".
+21.93 [target-build] Command '['cmake', '/opt/ros1-slam/ws/.profiles/x86_sim/src', '-DCMAKE_BUILD_TYPE=Release', '-DROS_EDITION=ROS1', '-DPYTHON_EXECUTABLE=/usr/bin/python3', '-DCATKIN_ENABLE_TESTING=OFF', '-DCATKIN_WHITELIST_PACKAGES=basic;bspline_opt;elevation_mapping;fast_gicp;faster_lio;faster_lio_adapter;hdl_global_localization;hdl_localization;kindr;kindr_ros;lite3_bringup;lite3_calibration;lite3_description;lite3_drivers;lite3_gazebo_sim;lite3_global_far;lite3_global_planning;lite3_local_planning;lite3_localization;lite3_scan;lite3_task_tools;lite3_tracking;livox_laser_simulation;livox_ros_driver2;local_motion;local_sensing_node;map_generator;message_logger;message_transformer;mockamap;nav_bt;nav_maps;nav_msgs_ext;nav_platform;navigation_maps_service;navigation_safety;navigation_semantic;ndt_odom_monitor;ndt_omp;path_searching;plan_env;scan_planner;super_lio;traj_utils;v8_simulation', '-DCATKIN_DEVEL_PREFIX=/opt/ros1-slam/ws/devel', '-DCMAKE_INSTALL_PREFIX=/opt/ros1-slam/ws/install', '-G', 'Unix Makefiles']' returned non-zero exit status 1.
+------
+Dockerfile:380
+--------------------
+ 379 |     COPY docker/catkin_build.sh /usr/local/bin/catkin_build.sh
+ 380 | >>> RUN chmod 0755 /usr/local/bin/catkin_build.sh \
+ 381 | >>>     && /usr/local/bin/catkin_build.sh
+ 382 |     
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/bash -o pipefail -c chmod 0755 /usr/local/bin/catkin_build.sh     && /usr/local/bin/catkin_build.sh" did not complete successfully: exit code: 2
