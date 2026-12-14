@@ -1,4 +1,7 @@
-# faster_lio_outdoor.yaml —— ROS1 版（v3 C1 转换自 faster_lio_online.yaml（ROS2 原稿留档 opt/ref/faster_lio_ros2_orig.yaml）；v4.1 X7 注释修订，参数值与 v3 转换稿一致，勿再"修正"）
+# faster_lio.yaml —— 机器参数（T-20261214-05 自旧壳包 config/faster_lio_outdoor.yaml 逐键迁移，
+# 参数值一字未动；启动由 navigation/algorithms/mapping/faster_lio_adapter 负责）。
+# ROS1 版（v3 C1 转换自 faster_lio_online.yaml；ROS2 原稿留档 opt/ref/faster_lio_ros2_orig.yaml）；
+# v4.1 X7 注释修订，参数值与 v3 转换稿一致，勿再"修正"）
 common:
   imu_topic: /livox/imu   # Q12 分支(2026-10-04)：43897 被 jetson2motion 占用，qnx2ros 不可用；改 Mid-360 内置 IMU(实测 199.9Hz)
                                   # 由 qnx2ros 发布（UDP 43897 → 200 Hz，qnx2ros.cpp:53/261）。

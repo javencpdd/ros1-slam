@@ -1,11 +1,16 @@
 <launch>
   <!-- m2_mapping.launch —— faster_lio sim 变体（小张 payload，2026-10-06）：m1_mapping.launch 同构 + pcd_save 开关。
-       契约零改动：C16 yaml 原值装载（lid_topic/imu_topic/lidar_type 不触碰）；运行期覆盖 use_sim_time=true。
+       T-20261214-05：启动 = faster_lio_adapter，参数 = 真机机器 yaml（lite3_bringup/config/mapping/
+       faster_lio.yaml）；C16 契约零改动（lid_topic/imu_topic/lidar_type 不触碰）。
        pcd_save:=true 仅 M2-3 建图阶段使用（D-04 红线：跑判据一律 false；起前备份/退后核 sha256 由 m2_smoke 兜底）。
        优雅停机（SIGINT）后 faster_lio 落盘 data/maps/lite3.pcd，m2_smoke 负责转存 sim_venue.pcd 并恢复样张。 -->
   <arg name="pcd_save" default="false"/>
-  <rosparam command="load" file="$(find lite3_slam)/config/faster_lio_outdoor.yaml"/>
-  <param name="use_sim_time" value="true"/>
+  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+    <arg name="config" value="$(find lite3_bringup)/config/mapping/faster_lio.yaml"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="liveness" value="false"/>
+    <arg name="pcd_save" value="$(arg pcd_save)"/>
+  </include>
   <!-- ★仿真专用外参置零★（2026-11-28）：outdoor yaml 的 extrinsic_T 是**真机**
        Mid-360 工厂外参 [-0.011,-0.02329,0.04412]（lidar 在 IMU 系中的位置）。
        sim_adapter 合成的 IMU 与 rslidar 同点，若沿用该值，Faster-LIO 的 body
@@ -28,7 +33,6 @@
     mapping/extrinsic_T: [0.0, 0.0, 0.0]
   </rosparam>
   <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_est_en" value="false"/>
-  <param name="pcd_save/pcd_save_en" value="$(arg pcd_save)"/>
   <!-- Raw LIO TF is not a production edge. The graph-owned lio_gate republishes
        camera_init->body from /Odometry_gated, so disabling the gate also freezes
        production TF instead of letting raw LIO bypass it. -->
@@ -66,5 +70,4 @@
        connected for historical callers. In isolated mode the estimated chain is
        map->camera_init->body->base_link (body->base_link owned by the
        localization adapter), and GT lives under gt_odom->gt_base. -->
-  <node pkg="faster_lio" type="run_mapping_online" name="faster_lio_online" output="screen"/>
 </launch>

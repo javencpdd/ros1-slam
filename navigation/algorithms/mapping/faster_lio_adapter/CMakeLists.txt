@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.0.2)
-project(lite3_slam)
+project(faster_lio_adapter)
 
 find_package(catkin REQUIRED)
 catkin_package()
 
-install(DIRECTORY config launch
+install(DIRECTORY launch
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

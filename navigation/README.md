@@ -12,7 +12,7 @@
 | Platform · adapters（28 模块） | 通用执行协议、设备/仿真边界（boundary）、follower/consensus/recovery 适配 |
 | Platform · contracts（2 模块） | 契约校验转发，只消费已安装的 navigation_interfaces |
 | [Platform · 任务工具](platform/lite3_task_tools/README.md) | Lite3 位点录制与步态/UDP 指令封装（vendor 工具，不在导航运行链） |
-| [3D 建图装配](algorithms/mapping/lite3_slam/README.md) | Faster-LIO 启动、参数与 ROS 装配 |
+| [3D 建图装配](algorithms/mapping/faster_lio_adapter/README.md) | Faster-LIO 算法启动适配（机器参数在 `robots/lite3_bringup/config/mapping/`） |
 | [Maps](maps/nav_maps/README.md) | 地图登记、版本和摘要验证、SupportMap 发布 |
 | [Global Planning · Support](algorithms/planning/global/spatial/support/README.md) | 支撑图全局规划与 Route 输出（R3-SPATIAL 拆分自 `lite3_global_planning`，兼容包名保留） |
 | [Global Planning · FAR](algorithms/planning/global/spatial/far/README.md) | FAR 项目侧适配、launch 与 WaypointStream 输出（包名 `lite3_global_far`） |
@@ -56,7 +56,7 @@ python3 -m pip install ./navigation/interfaces \
 | 包 | 入口 |
 | --- | --- |
 | `lite3_drivers` | [README](robots/drivers/lite3_drivers/README.md)（R4-07I-1 迁入 `robots/drivers`） |
-| `lite3_slam` | [目标目录](algorithms/mapping/lite3_slam/README.md) |
+| `faster_lio_adapter` | [目标目录](algorithms/mapping/faster_lio_adapter/README.md) |
 | `lite3_localization` | [目标目录](algorithms/localization/lite3_localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 已随 R4-07I-2 迁 `vendored/20_localization`） |
 | `lite3_perception` | [目标目录](algorithms/perception/lite3_perception/README.md)（R3-06-G6 按 v9.1 目标归位；w3 高程节点仍属搁置能力，不在构建闭包） |
 | `lite3_scan` | [目标目录](algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |

@@ -13,7 +13,7 @@ python3 - "$OUT_L" <<'PY'
 import sys
 from pathlib import Path
 p=Path(sys.argv[1]); s=p.read_text()
-needle='  <rosparam command="load" file="$(find lite3_slam)/config/faster_lio_outdoor.yaml"/>'
+needle='  <param name="/publish/tf_imu_frame" value="lio_body_raw"/>'
 if needle not in s: raise SystemExit('rosparam line not found')
 s=s.replace(needle, needle+'\n  <param name="preprocess/lidar_type" value="2"/>\n  <param name="preprocess/time_scale" value="1000.0"/>')
 p.write_text(s)

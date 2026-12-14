@@ -229,7 +229,7 @@ def main():
     root = Path(__file__).resolve().parents[2]
     configs = {
         "m2_mapping_launch": root / "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch",
-        "faster_lio_yaml": root / "navigation/algorithms/mapping/lite3_slam/config/faster_lio_outdoor.yaml",
+        "faster_lio_yaml": root / "navigation/robots/lite3_bringup/config/mapping/faster_lio.yaml",
         "m2_gazebo_launch": root / "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch",
         "urdf": root / "subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro",
         "world": root / "subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world",

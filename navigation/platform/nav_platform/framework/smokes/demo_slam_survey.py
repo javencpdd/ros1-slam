@@ -2,7 +2,7 @@
 """Demo-line sensor survey: move a Gazebo model along a GT path and compare LIO.
 
 This is intentionally SLAM-only: it uses /gazebo/set_model_state (no /cmd_vel,
-no carrier gait/navigation) and starts 10_slam_mapping_sim.launch for faster-lio.
+no carrier gait/navigation) and starts the faster_lio_adapter sim entry for faster-lio.
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -98,7 +98,7 @@ def main():
         math.sin(start.get('yaw', 0.) / 2.), math.cos(start.get('yaw', 0.) / 2.))
     set_state(state)
     time.sleep(args.settle_s)
-    lio = (subprocess.Popen(['roslaunch', 'lite3_slam', '10_slam_mapping_sim.launch'],
+    lio = (subprocess.Popen(localization_compare.sim_lio_command(),
                             start_new_session=True, stdout=open('/tmp/demo_slam_lio.log', 'ab'),
                             stderr=subprocess.STDOUT, env=dict(os.environ))
            if args.launch else None)

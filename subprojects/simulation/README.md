@@ -21,7 +21,7 @@ config/ tools/          # 原 95_simulation/config、tools
 2. **P1 安装空间**（只为 `livox_ros_driver2` 等驱动/消息的编译期发现）：先构建 P1，或把 `P1_DEVEL` 指向其 `ws/devel/setup.bash`。
 3. 本仓 `ws` 独立 `catkin_make`，产物留在本仓 `ws/install`。
 
-`lite3_gazebo_sim` 对 `lite3_drivers`/`faster_lio`/`lite3_slam` 只有 `exec_depend`：**构建不需要 P1 源码**，运行期由 P1 安装空间提供。
+`lite3_gazebo_sim` 对 `lite3_drivers`/`faster_lio`/`faster_lio_adapter` 只有 `exec_depend`：**构建不需要 P1 源码**，运行期由 P1 安装空间提供。
 
 ## 构建 / 测试 / 发布
 

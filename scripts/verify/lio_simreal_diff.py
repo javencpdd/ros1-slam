@@ -448,7 +448,7 @@ def static_readings(sims, real):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     launch = os.path.join(root, 'subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch')
     mapping = os.path.join(root, 'subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch')
-    yaml_p = os.path.join(root, 'navigation/algorithms/mapping/lite3_slam/config/faster_lio_outdoor.yaml')
+    yaml_p = os.path.join(root, 'navigation/robots/lite3_bringup/config/mapping/faster_lio.yaml')
     out = {}
     def read(p):
         try:
@@ -471,7 +471,7 @@ def static_readings(sims, real):
         'prod_extrinsic_T': re.search(r'extrinsic_T:\s*\[([^\]]+)\]', yaml_txt).group(1).strip() if re.search(r'extrinsic_T:', yaml_txt) else None,
         'prod_extrinsic_R_identity': bool(re.search(r'extrinsic_R:\s*\[1\.0, 0\.0, 0\.0, 0\.0, 1\.0, 0\.0, 0\.0, 0\.0, 1\.0\]', yaml_txt)),
         'prod_est_en': 'extrinsic_est_en: true' in yaml_txt,
-        'source': 'm2_mapping.launch:21-25 / faster_lio_outdoor.yaml:22-24',
+        'source': 'm2_mapping.launch / lite3_bringup config/mapping/faster_lio.yaml',
     }
     sim0 = sims[0] if sims else None
     if sim0:

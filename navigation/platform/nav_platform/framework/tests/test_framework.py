@@ -266,8 +266,8 @@ class FrameworkTests(unittest.TestCase):
     def test_launch_specs_and_index_counts(self):
         catalog, _ = load_pair(G3D)
         lio = catalog['components']['v8.fw.faster_lio']['launch']
-        self.assertEqual((lio['kind'], lio['launch_file']),
-                         ('include', 'launch/10_slam_mapping.launch'))
+        self.assertEqual((lio['kind'], lio['package'], lio['launch_file']),
+                         ('include', 'lite3_bringup', 'launch/lio_mapping.launch'))
         mux = catalog['components']['v8.fw.mux']['launch']
         self.assertEqual(mux['param_files'], ['config/cmd_vel_mux.yaml'])
         summary = launch_mod.check_components(
@@ -278,18 +278,28 @@ class FrameworkTests(unittest.TestCase):
                          (53, 44, 9))
 
     def test_faster_lio_sim_and_real_configs_do_not_cross_load(self):
+        """T-20261214-05：算法 launch 不含机器路径；真机/仿真各自由自己的机器入口带 config。"""
         catalog = config.load_components(MANIFESTS)
-        self.assertEqual(catalog['components']['v8.fw.faster_lio']['launch']['launch_file'],
-                         'launch/10_slam_mapping.launch')
-        self.assertEqual(catalog['components']['v8.fw.faster_lio_sim']['launch']['launch_file'],
-                         'launch/10_slam_mapping_sim.launch')
-        launch_dir = FRAMEWORK.parents[3] / 'navigation/algorithms/mapping/lite3_slam/launch'
-        real = (launch_dir / '10_slam_mapping.launch').read_text()
-        sim = (launch_dir / '10_slam_mapping_sim.launch').read_text()
-        self.assertIn('faster_lio_outdoor.yaml', real)
+        real_spec = catalog['components']['v8.fw.faster_lio']['launch']
+        sim_spec = catalog['components']['v8.fw.faster_lio_sim']['launch']
+        self.assertEqual((real_spec['package'], real_spec['launch_file']),
+                         ('lite3_bringup', 'launch/lio_mapping.launch'))
+        self.assertEqual((sim_spec['package'], sim_spec['launch_file']),
+                         ('lite3_gazebo_sim', 'launch/lio_sim.launch'))
+        repo = FRAMEWORK.parents[3]
+        adapter = (repo / 'navigation/algorithms/mapping/faster_lio_adapter/launch/'
+                   'mapping.launch').read_text()
+        real = (repo / 'navigation/robots/lite3_bringup/launch/lio_mapping.launch').read_text()
+        sim_root = Path(os.environ.get('V8_SIM_ROOT') or (FRAMEWORK.parents[3] / 'subprojects' / 'simulation'))
+        sim = (sim_root / 'ws/src/lite3_gazebo_sim/launch/lio_sim.launch').read_text()
+        for text in (adapter, real, sim):
+            self.assertIn('faster_lio_adapter', text)
+        self.assertIn('config/mapping/faster_lio.yaml', real)
         self.assertNotIn('faster_lio_sim.yaml', real)
         self.assertIn('faster_lio_sim.yaml', sim)
-        self.assertNotIn('faster_lio_outdoor.yaml', sim)
+        self.assertNotIn('config/mapping/faster_lio.yaml', sim)
+        self.assertNotIn('faster_lio.yaml', adapter)
+        self.assertNotIn('faster_lio_sim.yaml', adapter)
         self.assertNotIn('/home/ros1-slam', sim)
         sim_root = Path(os.environ.get('V8_SIM_ROOT') or (FRAMEWORK.parents[3] / 'subprojects' / 'simulation'))
         self.assertTrue((sim_root / 'ws/src/lite3_gazebo_sim/config/faster_lio_sim.yaml').is_file())
@@ -440,7 +450,7 @@ class FrameworkTests(unittest.TestCase):
             launch_mod.check_components(catalog, broken)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_PACKAGE')
         broken = copy.deepcopy(index)
-        broken['lite3_slam']['launches'] = []
+        broken['lite3_gazebo_sim']['launches'] = []
         with self.assertRaises(config.FrameworkError) as caught:
             launch_mod.check_components(catalog, broken)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_FILE')
@@ -460,7 +470,7 @@ class FrameworkTests(unittest.TestCase):
         report = graph_mod.check(value, catalog)
         root = ET.fromstring(render.render_launch(value, catalog, report))
         includes = [item.get('file') for item in root.findall('include')]
-        self.assertIn('$(find lite3_slam)/launch/10_slam_mapping_sim.launch', includes)
+        self.assertIn('$(find lite3_gazebo_sim)/launch/lio_sim.launch', includes)
         mux = next(node for node in root.findall('node') if node.get('name') == 'mux')
         loads = [item.get('file') for item in mux.findall('rosparam')]
         self.assertIn('$(find navigation_safety)/config/cmd_vel_mux.yaml', loads)

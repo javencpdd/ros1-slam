@@ -9481,3 +9481,29 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - 冒烟：安装态 `m2_gazebo` 起台后点云 8.661 Hz / 5445 点、IMU 200.0 Hz、frame `rslidar`，
   插件路径改动不影响启动。**注意**：本次冒烟是把手改的 launch 拷进代际 `f3e96574` 的
   `install/share/lite3_gazebo_sim/launch/` 跑的，正式生效要重建代际。
+
+## 2026-12-14 / T-20261214-05 建图算法去壳（参数归机器、启动归算法）
+
+- **包边界**：删除 `navigation/algorithms/mapping/lite3_slam`（launch/config 壳，无空壳/软链）；
+  新增 `navigation/algorithms/mapping/faster_lio_adapter`（`launch/mapping.launch`：`config` 必填、
+  `use_sim_time`/`liveness`/`pcd_save`/`name`）。算法 launch 不含任何机器话题名/雷达类型/外参/存盘路径。
+- **参数归机器**：`lite3_slam/config/faster_lio_outdoor.yaml` → `navigation/robots/lite3_bringup/config/mapping/faster_lio.yaml`，
+  参数值逐键 0 差异（仅头注释改写）；`lite3_bringup/CMakeLists.txt` 增加 `install(DIRECTORY config)`。
+- **机器入口**：真机新增 `lite3_bringup/launch/lio_mapping.launch`（adapter＋机器 yaml＋liveness），
+  `mode_mapping.launch` 改 include 它；bringup `m2_mapping_sim.launch` 改 include adapter，仿真锚点 TF 原位保留。
+- **仿真入口**：`lite3_gazebo_sim/launch/m1_mapping.launch`、`m2_mapping.launch` 改 include adapter
+  （机器 yaml 原值＋`use_sim_time=true`/`liveness=false`/`pcd_save=false` 覆盖；外参置零仍留在仿真 launch，
+  写在 include 之后）；新增 `launch/lio_sim.launch` 接替旧 `10_slam_mapping_sim.launch`（sim yaml、VELO32 口径）。
+- **平台/构建面**：framework 真机/仿真清单改指 `lite3_bringup/lio_mapping.launch` 与
+  `lite3_gazebo_sim/lio_sim.launch`；registry manifests 与 contracts fixture 的 `uri`/`adapter_entry` 改新路径；
+  `provenance_core` source 改新路径；`package_index.json` 增 `faster_lio_adapter`/`lite3_bringup`/`lite3_gazebo_sim`；
+  `tooling/build/profiles.json` 3 处 `lite3_slam`→`faster_lio_adapter`；`docker/Dockerfile` 自检名单同步。
+  **组件 id `v8.odometry.lite3_slam` 未动**（v8 契约面另卡）。
+- **外参单源**：`test_extrinsics_repo.py` 生产路径改 bringup yaml；新增「`robots/*/config/mapping/*.yaml`
+  之外不得出现非零生产 `extrinsic_T`」扫描＋合成阳性对照；外参数值与唯一真源 `robot_extrinsics.json` 未动。
+- **诊断/运行脚本**：15 件 `scripts/verify/lio_*diag*.sh` 的 needle 由旧 rosparam 行改指 m2_mapping 的
+  `/publish/tf_imu_frame` 锚点（后插语义不变）；`premap_check.sh`、`m_run_slam.sh`、`lio_cause_analysis.py`、
+  `lio_simreal_diff.py`、`lio_offline_bag_deskew_replay.sh` 路径/标签同步；scan `v_scan_launch_expand.sh`
+  L4 判据改为「旧件目标=0＋新 relay≥1＋合成反控=1」（旧判据在包删除后会零命中假过），scan `package.xml`
+  的 exec_depend 改 `faster_lio_adapter`。
+- **未改**：组件 id、`faster_lio` 上游源码、外参数值、`super_lio`（T-20261214-04）。

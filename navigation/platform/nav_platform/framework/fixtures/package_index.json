@@ -10,18 +10,6 @@
     "sim_adapter.py"
    ]
   },
-  "lite3_slam": {
-   "launches": [
-    "launch/10_slam_mapping.launch",
-    "launch/10_slam_mapping_sim.launch"
-   ],
-   "files": [
-    "config/faster_lio_outdoor.yaml"
-   ],
-   "executables": [
-    "run_mapping_online"
-   ]
-  },
   "nav_maps": {
    "launches": [],
    "files": [],
@@ -222,6 +210,36 @@
     "map_delta_relay.py",
     "map_merge_node.py"
    ]
+  },
+  "faster_lio_adapter": {
+   "launches": [
+    "launch/mapping.launch"
+   ],
+   "files": [],
+   "executables": [
+    "run_mapping_online"
+   ]
+  },
+  "lite3_bringup": {
+   "launches": [
+    "launch/lio_mapping.launch",
+    "launch/mode_mapping.launch"
+   ],
+   "files": [
+    "config/mapping/faster_lio.yaml"
+   ],
+   "executables": []
+  },
+  "lite3_gazebo_sim": {
+   "launches": [
+    "launch/lio_sim.launch",
+    "launch/m1_mapping.launch",
+    "launch/m2_mapping.launch"
+   ],
+   "files": [
+    "config/faster_lio_sim.yaml"
+   ],
+   "executables": []
   }
  }
 }

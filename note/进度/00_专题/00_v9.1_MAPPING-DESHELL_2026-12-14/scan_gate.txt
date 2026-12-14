@@ -1,0 +1,6 @@
+## v_scan_launch_expand.sh (install 00c10355 env; L4 new judge)
+[PASS] L4 include 目标零命中旧件且正向在位（目标数=2，旧件=0，新 relay=1，反控命中=1）
+SLE VERDICT: PASS=8 FAIL=0
+
+## L4 negative control: inject a stale include target into a temp copy
+mutated targets=3 stale=1 -> L4 would mark FAIL

@@ -19,6 +19,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
+def sim_lio_command():
+    """roslaunch 适算法 adapter；config 指向仿真机器参数（不写死机器路径）。"""
+    try:
+        import roslib.packages
+        config = os.path.join(roslib.packages.get_pkg_dir('lite3_gazebo_sim'),
+                              'config', 'faster_lio_sim.yaml')
+    except Exception:
+        config = str(HERE.parents[3] / 'subprojects/simulation/ws/src/'
+                     'lite3_gazebo_sim/config/faster_lio_sim.yaml')
+    return ['roslaunch', 'faster_lio_adapter', 'mapping.launch',
+            'config:=' + config, 'use_sim_time:=true', 'liveness:=false']
+
+
 def yaw_of(q):
     return math.atan2(2.0 * (q[3] * q[2] + q[0] * q[1]),
                       1.0 - 2.0 * (q[1] * q[1] + q[2] * q[2]))
@@ -191,7 +204,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', default='/tmp/localization_compare.json')
     parser.add_argument('--duration-s', type=float, default=20.)
-    parser.add_argument('--launch', action='store_true', help='start 10_slam_mapping_sim.launch')
+    parser.add_argument('--launch', action='store_true', help='start lio_sim (faster_lio_adapter)')
     parser.add_argument('--no-move', action='store_true')
     parser.add_argument('--speed', type=float, default=.25)
     parser.add_argument('--drive-mode', choices=['cmd_vel', 'set_state'], default='cmd_vel')
@@ -218,7 +231,7 @@ def main():
         rospy.wait_for_service('/gazebo/set_model_state', timeout=20.)
         rospy.ServiceProxy('/gazebo/set_model_state', SetModelState)(state)
         time.sleep(args.place_settle_s)
-    lio = subprocess.Popen(['roslaunch', 'lite3_slam', '10_slam_mapping_sim.launch'],
+    lio = subprocess.Popen(sim_lio_command(),
                            start_new_session=True, stdout=open('/tmp/r1103_lio.log', 'ab'),
                            stderr=subprocess.STDOUT, env=dict(os.environ)) if args.launch else None
     gt_buffer, est_buffer = deque(maxlen=60), deque(maxlen=60)

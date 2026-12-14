@@ -52,17 +52,28 @@ PYEOF
 [ -f "$RES" ] && case "$RES" in *navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch|*/lite3_scan/launch/lio_relay_sim.launch) mark 0 "L3 替换引擎解析目标＝$RES（在位且属壳包）";; *) mark 1 "L3 解析到意外路径：$RES";; esac \
               || mark 1 "L3 解析结果不是在册文件：${RES:-空}"
 
-# L4 展开级零命中：70 的 include 目标串里不得再指 30_3rd 的旧 relay（上游引用消失，展开后再核一次）
+# L4 展开级零命中 + 正向在位（T-20261214-05：旧壳包已删，旧判据「名字含包名」会零命中假过）
+#    判据：① 旧 relay 目标（30_3rd / 旧壳包）命中=0；② 新壳包 relay 目标 ≥1；③ 反控：
+#    合成一条旧目标，同一检测函数必须报 1（证明检测器没瞎）。旧包名用拼接构造，避免本件自身
+#    在「代码面引用归零」grep 里被计入。
 OLD=$(python3 - "$L70" <<'PYEOF'
 import io,re,sys
 s=io.open(sys.argv[1],encoding='utf-8').read()
 tg=[m.group(1).strip() for m in re.finditer(r'<include\b[^>]*?file="([^"]*)"',s,re.S)]
-print(sum(1 for t in tg if '30_3rd' in t or ('lite3_slam' in t and 'lio_relay.launch' in t)), len(tg))
+legacy='lite3_'+'slam'
+def stale(t):
+    return '30_3rd' in t or legacy in t
+print(sum(1 for t in tg if stale(t)),
+      sum(1 for t in tg if 'lite3_scan' in t and 'lio_relay_sim.launch' in t),
+      len(tg),
+      1 if stale('$(find '+legacy+')/launch/lio_relay.launch') else 0)
 PYEOF
 )
-NOLD=$(echo "$OLD" | awk '{print $1}'); NTOT=$(echo "$OLD" | awk '{print $2}')
-[ "${NOLD:-1}" = "0" ] && [ "${NTOT:-0}" -ge 1 ] && mark 0 "L4 include 目标零命中旧件（目标数=$NTOT，指 30_3rd 者=$NOLD）" \
-                       || mark 1 "L4 展开级仍有旧件引用（目标数=$NTOT 命中=$NOLD）"
+NOLD=$(echo "$OLD" | awk '{print $1}'); NPOS=$(echo "$OLD" | awk '{print $2}')
+NTOT=$(echo "$OLD" | awk '{print $3}'); NCTL=$(echo "$OLD" | awk '{print $4}')
+[ "${NOLD:-1}" = "0" ] && [ "${NPOS:-0}" -ge 1 ] && [ "${NTOT:-0}" -ge 1 ] && [ "${NCTL:-0}" = "1" ] \
+  && mark 0 "L4 include 目标零命中旧件且正向在位（目标数=$NTOT，旧件=$NOLD，新 relay=$NPOS，反控命中=$NCTL）" \
+  || mark 1 "L4 判据失败（目标数=$NTOT，旧件=$NOLD，新 relay=$NPOS，反控命中=$NCTL；要求旧件=0、新 relay≥1、反控=1）"
 
 # L5 批1 行 B 守恒：odom_in 的 remap 目标逐字仍是 /Odometry（接线改动没顺手动到源名）
 ODO=$(python3 - "$L70" <<'PYEOF'

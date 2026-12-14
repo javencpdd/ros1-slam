@@ -7,11 +7,14 @@
   <arg name="lio_config" default="$(find lite3_bringup)/config/faster_lio_sim_c16.yaml"/>
   <arg name="spawn_y" default="2.45"/>
   <arg name="spawn_z" default="0.45"/>
-  <rosparam command="load" file="$(arg lio_config)"/>
-  <param name="use_sim_time" value="true"/>
-  <param name="pcd_save/pcd_save_en" value="false"/>
   <param name="/publish/tf_imu_frame" value="lio_body_raw"/>
   <node pkg="tf2_ros" type="static_transform_publisher" name="map_to_lio_world"
         args="$(arg spawn_x) $(arg spawn_y) $(arg spawn_z) 0 0.2617993877991494 0 map camera_init"/>
-  <node pkg="faster_lio" type="run_mapping_online" name="faster_lio_online" output="screen"/>
+  <!-- T-20261214-05：LIO 启动改由算法 adapter 提供；本文件只保留仿真形态参数与锚点 TF。 -->
+  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+    <arg name="config" value="$(arg lio_config)"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="liveness" value="false"/>
+    <arg name="pcd_save" value="false"/>
+  </include>
 </launch>

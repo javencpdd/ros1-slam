@@ -1,4 +1,4 @@
-# faster_lio_sim.yaml —— G8-sim 仿真专用（Q14；底稿=10_slam/lite3_slam/config/faster_lio_outdoor.yaml C1 交付 yaml，参数仅四处差异，C1 三实测值不动）
+# faster_lio_sim.yaml —— G8-sim 仿真专用（Q14；底稿=现 navigation/robots/lite3_bringup/config/mapping/faster_lio.yaml（原壳包 config/faster_lio_outdoor.yaml）C1 交付 yaml，参数仅四处差异，C1 三实测值不动）
 # 差异① lidar_type: 4→2（VELO32 分支——sim_adapter 按 velodyne_ros::Point 布局发布 time/ring，
 #        pointcloud_preprocess.h enum {AVIA=1,VELO32,OUST64,C16}；lidar_type=4 C16Handler 只读 xyz/intensity，会丢弃 time）
 # 差异② time_scale: 0.001→1e3（VELO32 分支消费：curvature=time*time_scale_ 单位 ms；adapter time 填秒 → ×1e3）

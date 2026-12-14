@@ -368,7 +368,7 @@ RUN chmod 0755 /usr/local/bin/catkin_build.sh \
 # 编译产物自检：仿真关键件必须齐
 RUN bash -lc 'source /opt/ros/${ROS_DISTRO}/setup.bash \
     && source ${WS_DIR}/devel/setup.bash \
-    && for p in livox_ros_driver2 livox_laser_simulation lite3_gazebo_sim faster_lio lite3_slam lite3_drivers lite3_bringup; do \
+    && for p in livox_ros_driver2 livox_laser_simulation lite3_gazebo_sim faster_lio faster_lio_adapter lite3_drivers lite3_bringup; do \
          rospack find "$p" >/dev/null 2>&1 && echo "[OK]   $p" || { echo "[MISS] $p（仿真关键件，必须修）" >&2; exit 1; }; \
        done \
     && ls -1 ${WS_DIR}/devel/lib/liblite3_planar_drive.so \

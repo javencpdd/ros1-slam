@@ -1,0 +1,36 @@
+<launch>
+  <!-- faster_lio_adapter/mapping.launch —— 算法的通用启动面（T-20261214-05）。
+       边界：本文件只描述「怎么起 faster_lio」，不持有任何机器话题名/雷达类型/外参/
+       存盘策略。机器参数由调用方用 config:=<yaml 全路径> 传入；外参唯一真源仍是
+       navigation/robots/lite3_calibration/calibration/robot_extrinsics.json，
+       机器 yaml 里的 extrinsic_T 是消费值。
+
+       参数：
+         config        必填，机器参数 yaml 的全路径（本包不猜机器路径）。
+         use_sim_time  默认 false；仿真调用方传 true。
+         liveness      默认 true，发 /lite3/liveness/m1_slam 心跳（仿真台传 false）。
+         pcd_save      默认 yaml（不覆盖）；传 true/false 才显式覆盖 pcd_save/pcd_save_en，
+                       不传时尊重机器 yaml 的存盘策略。
+         name          节点名，默认 faster_lio_online（平台按名寻址）。 -->
+  <arg name="config"/>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="liveness" default="true"/>
+  <arg name="pcd_save" default="yaml"/>
+  <arg name="name" default="faster_lio_online"/>
+
+  <!-- ★rosparam 在 node 之外：全局 NodeHandle 读全局命名空间（/common/imu_topic 等）。
+       副作用：参数占据全局命名空间，同一 roscore 只能跑一套 faster-lio（沙箱单实例，可接受）。
+       迁移时保持该语义，勿改私有命名空间——/Odometry、/cloud_registered 的消费者会全线断。 -->
+  <rosparam command="load" file="$(arg config)"/>
+  <param name="use_sim_time" value="$(arg use_sim_time)"/>
+  <param if="$(eval str(arg('pcd_save')) != 'yaml')"
+         name="pcd_save/pcd_save_en" value="$(arg pcd_save)"/>
+
+  <!-- ★可执行名 = run_mapping_online（app/CMakeLists.txt add_executable(run_mapping_online …)）；
+       历史上写成 mapping_online 会让 roslaunch 直接失败。 -->
+  <node pkg="faster_lio" type="run_mapping_online" name="$(arg name)" output="screen"/>
+
+  <!-- C13-② 模块心跳（P7 A2 / GAP-1）：话题逐字 = /lite3/liveness/m1_slam；仿真台不发。 -->
+  <node if="$(arg liveness)" pkg="rostopic" type="rostopic" name="liveness_m1"
+        args="pub -r 1 /lite3/liveness/m1_slam std_msgs/Empty"/>
+</launch>

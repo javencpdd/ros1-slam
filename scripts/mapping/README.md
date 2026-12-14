@@ -29,7 +29,7 @@ bash m_pose.sh
 | --- | --- |
 | `core` | `m_run_core.sh` 启动 `roscore -p 11312` |
 | `drv` | `m_run_drv.sh` 启动 `lite3_drivers/01_sensors.launch` |
-| `slam` | `m_run_slam.sh` 启动 `lite3_slam/10_slam_mapping.launch` |
+| `slam` | `m_run_slam.sh` 启动 `lite3_bringup/lio_mapping.launch`（内含 faster_lio_adapter） |
 | `viz` | `m_viz.sh` 启动 `mapping_viz.launch`：累积快照和 Lite3 显示模型 |
 
 `m_verify.sh` 输出点云/IMU 频率，`ODOM=1` 时再读里程计频率。它只是采样展示，**没有实现阈值联锁或自动阻止走位**；是否有效按现行作业单和现场读数判断。

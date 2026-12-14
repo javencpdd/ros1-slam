@@ -1,0 +1,26 @@
+## rospack faster_lio_adapter=/opt/ros1-slam/navigation/algorithms/mapping/faster_lio_adapter
+## roslaunch faster_lio_adapter mapping.launch config:=… --nodes
+/faster_lio_online
+/liveness_m1
+rc=0
+## roslaunch lite3_bringup lio_mapping.launch --nodes
+/faster_lio_online
+/liveness_m1
+rc=0
+## roslaunch lite3_gazebo_sim lio_sim.launch --nodes
+/faster_lio_online
+rc=0
+## roslaunch lite3_gazebo_sim m2_mapping.launch --nodes
+/faster_lio_online
+/map_to_lio_world
+/map_to_odom_compat
+rc=0
+## roslaunch lite3_bringup/launch/mode_mapping.launch --nodes（源码面，旧代际依赖）
+/lite3_supervisor
+/base2livox
+/livox_lidar_publisher2
+/qnx2ros
+/liveness_m0
+/faster_lio_online
+/liveness_m1
+rc=0

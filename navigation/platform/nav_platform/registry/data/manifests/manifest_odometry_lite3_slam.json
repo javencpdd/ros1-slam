@@ -25,11 +25,11 @@
   "reports": []
  },
  "source": {
-  "uri": "navigation/algorithms/mapping/lite3_slam",
+  "uri": "navigation/algorithms/mapping/faster_lio_adapter",
   "license": "Proprietary",
   "commit": "0.1.0"
  },
- "adapter_entry": "自研包装（faster_lio 在线建图入口＋liveness /lite3/liveness/m1_slam）",
+ "adapter_entry": "faster_lio_adapter 包装（算法启动；liveness /lite3/liveness/m1_slam）",
  "schema_version": 3,
  "dimensions": 3,
  "ports": {

@@ -18,7 +18,7 @@
 | 要做 | 位置 |
 |---|---|
 | 起世界 | `launch/m1_gazebo.launch`、`m2_gazebo.launch`（世界件本体 `worlds/m1_world.world`＝**红线件**，各跑取 `world_before.sha`／`world_after.sha`） |
-| 仿真传感/建图/规划 | `launch/m1_mapping.launch`、`m2_mapping.launch`（两者加载**真机 outdoor** `faster_lio_outdoor.yaml`，仿真请改用 `lite3_slam/launch/10_slam_mapping_sim.launch` 的 `faster_lio_sim.yaml`）、`m2_hdl.launch`、`m2_teb.launch` |
+| 仿真传感/建图/规划 | `launch/m1_mapping.launch`、`m2_mapping.launch`（两者 include `faster_lio_adapter`，加载**真机机器参数** `lite3_bringup/config/mapping/faster_lio.yaml`；需要 `faster_lio_sim.yaml` 的 VELO32 口径时改用 `launch/lio_sim.launch`）、`m2_hdl.launch`、`m2_teb.launch` |
 | 交互式 2D 导航 | `lite3_bringup/launch/interactive_2d.launch`（MBF + `mbf_goal_bridge.py`；RViz 2D Nav Goal 直接驱动 MBF） |
 | 交互式 3D / 自建图导航 | `framework/nodes/app_runner.py --execute --interactive --rviz` + `framework/fixtures/rviz/nav3d.rviz`；自建图入口见 `map_from_pcd.py` 生成物 |
 | 键盘建图（仿真 GT 位姿） | `scripts/mapping_recorder.py` + `scripts/keyboard_teleop.py`；RViz 用 `docker/rviz_mapping3d.rviz` |

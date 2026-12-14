@@ -28,7 +28,11 @@
   </include>
   <!-- M0：Livox Mid-360 驱动 + qnx2ros（liveness_m0 心跳在其内，A1） -->
   <include file="$(find lite3_drivers)/launch/01_sensors.launch"/>
-  <!-- M1：faster-lio 建图（rosparam 全局命名空间加载在其内——同一 roscore 单实例；
-       liveness_m1 心跳在其内，A2；GAP-5 红线见头注） -->
-  <include file="$(find lite3_slam)/launch/10_slam_mapping.launch"/>
+  <!-- M1：faster-lio 建图（T-20261214-05 起：启动在 faster_lio_adapter，参数在
+       config/mapping/faster_lio.yaml；rosparam 全局命名空间加载与 liveness_m1 心跳在其内；
+       GAP-5 红线见头注） -->
+  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+    <arg name="config" value="$(find lite3_bringup)/config/mapping/faster_lio.yaml"/>
+    <arg name="liveness" value="true"/>
+  </include>
 </launch>

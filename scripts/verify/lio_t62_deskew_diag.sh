@@ -38,7 +38,7 @@ python3 - "$OUT_M" "$DUMP" "$UPDATE_OUT" "$PLANE_THR" <<'PY'
 import sys
 p=sys.argv[1]; dump=sys.argv[2]; up=sys.argv[3]; thr=sys.argv[4]
 s=open(p).read()
-needle='  <rosparam command="load" file="$(find lite3_slam)/config/faster_lio_outdoor.yaml"/>'
+needle='  <param name="/publish/tf_imu_frame" value="lio_body_raw"/>'
 if needle not in s: raise SystemExit('rosparam line not found')
 s=s.replace(needle, needle + '\n  <param name="debug/state_dump_en" value="true"/>' +
             '\n  <param name="debug/state_dump_path" value="' + dump + '"/>' +

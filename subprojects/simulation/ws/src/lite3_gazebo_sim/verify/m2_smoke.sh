@@ -43,7 +43,7 @@ else
 fi
 if [ "$INSTALL_MODE" = "1" ]; then
   echo "[m2] MODE=install prefix=$NAV_INSTALL_PREFIX"
-  for _p in lite3_gazebo_sim lite3_bringup lite3_slam livox_laser_simulation; do
+  for _p in lite3_gazebo_sim lite3_bringup faster_lio_adapter livox_laser_simulation; do
     echo "[m2] rospack $_p = $(rospack find "$_p" 2>/dev/null || echo ABSENT)"
   done
 else
