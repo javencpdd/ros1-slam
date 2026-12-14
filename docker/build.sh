@@ -68,6 +68,7 @@ fi
 exec /usr/bin/env -i HOME="${HOME}" \
     PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     LANG=C.UTF-8 LC_ALL=C.UTF-8 CPATH=/opt/ros/noetic/include \
+    ROS1_SLAM_EXTERNAL_ROOTS="${ROS1_SLAM_EXTERNAL_ROOTS:-}" \
     /bin/bash --noprofile --norc -c '
         set -eo pipefail
         source /opt/ros/noetic/setup.bash
