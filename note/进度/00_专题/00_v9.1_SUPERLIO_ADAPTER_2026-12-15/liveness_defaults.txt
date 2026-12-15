@@ -17,3 +17,7 @@ after_stop:
 /map_to_lio_world
 /map_to_odom_compat
 /faster_lio_online
+
+注（L1 N）：本文件为一次 exec 内多段输出；第一段 liveness 起停（11318），
+其后三段为同一安装树下的 --nodes 静态表（m2 默认 faster、m2 estimator:=super、
+lio_sim 默认 faster），段间无同名节点交叉。

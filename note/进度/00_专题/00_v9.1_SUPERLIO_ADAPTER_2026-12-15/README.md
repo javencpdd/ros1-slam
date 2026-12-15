@@ -10,8 +10,8 @@
   （config/use_sim_time/liveness/pcd_save/name，另 input_cloud/relay_cloud）。
 - 机器/仿真 yaml 落位；`lidar_type=4`、`gravity_norm=9.81`、`save_map=false`；
   机器 `lidar_imu` 与 `robot_extrinsics.json` 生产 Profile 对齐（仿真全零），JSON 仍唯一真源。
-- 仿真实跑（`m2_mapping estimator:=super_lio`）：**/Odometry 6.579 Hz**、
-  **/cloud_registered 518 点 frame=camera_init**、**TF camera_init→body 在**、
+- 仿真实跑（`m2_mapping estimator:=super_lio`，round4＝重基版）：**/Odometry 8.403 Hz**、
+  **/cloud_registered 507 点 frame=camera_init**、**TF camera_init→body 起点近单位位姿**、
   参数 `/lio/ros/lidar_topic=/rslidar_points_velo`、`lidar_type=4`、`gravity_norm=9.81`、
   `save_map=false`；节点含 super_lio_online/super_lio_output/velodyne_relay。
 - liveness 独立跑：`/lite3/liveness/m1_slam` **1.001 Hz**（旧名，T-04 统一改），停后仅 /rosout。
@@ -40,6 +40,15 @@
 - 未切默认 estimator、未真机/ARM 实载、未做性能判据；仿真通过不等于真机许可。
 - registry 新增 `manifest_odometry_super_lio.json`（id `v8.odometry.super_lio`，T-04 再改名）；
   registry 套件 3F+1E→**2F+1E**（新增 manifest 修复计数项，无新增红）。
+
+## 2.0 L1 F1 订正（审 db3dd8b4 后）
+
+- F1：super_lio 的 world 是重力对齐水平系，原适配只换帧名，与 faster_lio 首帧 body 系
+  （camera_init raw）不等价；m2 锚点会双重倾斜。
+- 订正：`output_adapter.py` 在首条 /lio/odom 锁定 T0，输出 T0^-1·T 与同变换后的点云
+  （`rebase_first_frame` 默认 true）；yaml 保持上游默认 `kf_align_gravity=true`。
+- 复核：round4 实跑 /Odometry **8.403 Hz**、TF 起点近单位（quat [-0.004,-0.006,-0.001,1.000]）、
+  cloud 507 点 camera_init；README 语义改写。另修安装脚本可执行位与 `python3-numpy` 依赖声明。
 
 ## 2.1 披露
 

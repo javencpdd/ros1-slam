@@ -1,0 +1,19 @@
+== super_lio sim smoke round4 (rebase first frame) ==
+nodes:
+/gazebo
+/map_to_lio_world
+/map_to_odom_compat
+/robot_state_publisher
+/rosout
+/sim_adapter
+/spawn_lite3_planar
+/super_lio_online
+/super_lio_output
+/velodyne_relay
+odom hz:
+average rate: 8.403
+first TF:
+- Translation: [0.015, -0.000, -0.072]
+- Rotation: in Quaternion [-0.004, -0.006, -0.001, 1.000]
+cloud:
+cloud_points=507 frame=camera_init

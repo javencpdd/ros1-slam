@@ -25,7 +25,7 @@ ring=i%32），relay 检测到后**原样透传**；真机 Mid-360 云缺 time/r
 
 - `time`：输入有 float 秒 time 则透传；有 `offset_time`（纳秒）则 ×1e-9；都没有则 0
   （该帧不去畸变，行为如实记录）。
-- `ring`：`ring` 或 `line` 字段；缺省 0。
+- `ring`：输入有 `ring` 用 `ring`，否则有 `line` 用 `line`，都没有则 0；uint16 截断。
 - 帧名与时间戳原样保留。
 
 机器/仿真 yaml 的 `lio.sensor.gravity_norm` 均设 9.81（上游默认 9.7946，经参数口覆盖，
@@ -39,12 +39,12 @@ super_lio 原生：`/lio/odom`（`frame_id=world`，IMU 系位姿，lidar 频率
 
 | 输出 | 语义 |
 | --- | --- |
-| `/Odometry` | `header.frame_id=camera_init`、`child_frame_id=body`；位姿＝super_lio 的 IMU(body) 在 world 的位姿，**与 faster_lio 的 camera_init→body 同源，仅换帧名，无额外外参变换** |
-| `/cloud_registered` | `/lio/cloud_world` 原样转发，仅把 `frame_id` 改成 `camera_init`（点已在该帧） |
-| TF `camera_init→body` | 随每条 `/Odometry` 广播，位姿同上 |
+| `/Odometry` | `header.frame_id=camera_init`、`child_frame_id=body`；**在首条 /lio/odom 锁定 T0=(R0,p0)，输出 T0^-1·T(t)**，使 camera_init＝首帧 body 系（raw），与 faster_lio 同义（super_lio 的 world 是重力对齐水平系，不能只换帧名） |
+| `/cloud_registered` | `/lio/cloud_world` 按同一 T0^-1 变换到 camera_init（首条 odom 前的点云丢弃） |
+| TF `camera_init→body` | 随每条 `/Odometry` 广播，位姿同上（首帧为单位位姿） |
 
 与 faster_lio 的已知语义差：
-- super_lio 的 odom 是 IMU 系（body），faster_lio 的 `tf_imu_frame=body` 亦是 IMU 系；
+- super_lio 的 odom 是 IMU 系（body），经 T0^-1 重基后与 faster_lio camera_init 同义；
   两者都不做 lidar 系再变换。若下游要 lidar 系点云，需按 `lio.extrinsic.lidar_imu` 另变换，
   本包不隐式做。
 - super_lio 的 `save_map` 路径由编译期 `ROOT`（源码视图）拼接，机器上不可控；本包默认

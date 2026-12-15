@@ -9588,3 +9588,5 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   provenance_core 条目；registry 套件 3F+1E→2F+1E（新增 manifest 修复计数项，无新增红）。
 - **实跑**：x86_sim 全量构建 + `m2_mapping estimator:=super_lio` 的 /Odometry 条数、
   /cloud_registered 点数、TF、心跳读数见专题 `00_v9.1_SUPERLIO_ADAPTER_2026-12-15/`。
+- **L1 F1 订正**：输出适配不是改名而是重基——首条 /lio/odom 锁定 T0，输出 T0^-1·T 与同变换点云，
+  使 camera_init＝首帧 body 系（super_lio world 是重力水平系）；yaml 保持 kf_align_gravity=true。

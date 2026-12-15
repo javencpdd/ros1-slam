@@ -1,0 +1,16 @@
+== super_lio sim smoke round3 (rebase first frame) ==
+params:
+  /lio/kf/kf_align_gravity=true
+  /lio/ros/lidar_topic=/rslidar_points_velo
+  /lio/sensor/gravity_norm=9.81
+odom hz:
+first TF:
+cloud:
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/client.py", line 420, in wait_for_message
+    raise rospy.exceptions.ROSException("timeout exceeded while waiting for message on topic %s"%resolve_name)
+rospy.exceptions.ROSException: timeout exceeded while waiting for message on topic /cloud_registered
+relay/lio tails:
+I1215 05:18:54.808521  1053 super_lio.cpp:94] [32m ---> [SuperLIO]: KF init done[0m
+I1215 05:18:55.774092  1053 super_lio.cpp:103] [32m ---> [SuperLIO]: Map init done[0m

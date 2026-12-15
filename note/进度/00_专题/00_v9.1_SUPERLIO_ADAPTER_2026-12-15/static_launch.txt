@@ -23,3 +23,7 @@ ROS path [0]=/opt/ros/noetic/share/ros
 ROS path [1]=/opt/ros1-slam/navigation
 ROS path [2]=/opt/ros/noetic/share[0m
 [31mThe traceback for the exception was written to the log file[0m
+
+注（L1 N）：本文件末尾 m2_mapping estimator 段因该 exec 未把 sim_ws/src 加入 ROS_PACKAGE_PATH
+而报 Resource not found，非 launch 缺陷；m2/lio_sim 的默认/显式 estimator 节点表以
+liveness_defaults.txt 为准。
