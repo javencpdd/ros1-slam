@@ -9826,3 +9826,16 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   600s 被截断（89% 处），构建容器继续完成且 `docker wait` rc=0、`install.ready.json` 与安装树完整（证据
   `build_generation.txt` 注明）；不新增含 `v8` 新命名（修改路径/新增行 v8 均 0）。证据落
   `note/进度/00_专题/00_v9.1_SUPERLIO_DEFAULT_2026-12-15/`。
+
+## 2026-12-15 / T-20261215-10 R5-01 结果面同步 T-07/T-08/T-09
+
+- **结果矩阵新增节**：`R5-01_RESULT_MATRIX.md` 尾部新增 §37（T-20261215-07 统一测试场/NIST 收敛：
+  `1d5bb031`/`28d6e1e6`/`023611d6`，无新安装代际、source-view smoke，world 8/716 links/sha 385b57…，
+  17→16 栈，registry 8/9/4/11 bindings，L1 r1 FAIL→r2 PASS）、§38（T-20261215-08 单一路径 C 与运行级尝试：
+  `1b7eaf52`/`f727adab`/`fbb024d8`，代际 `fc001114…`，旧路径清零白名单 363，two_floor 五例 execute 预检拒窗
+  ⇒ 运行级 NOT_RUN）、§39（T-20261215-09 super_lio 全默认与适配层存图：`2471d945`/`a98064dd`/`7064c0c5`，
+  当前代际 `c5587021…`，7 默认入口、13 栈、mapping_save 61,488 点 PCD、stageA 10/0、stageB 8/0、真机/ARM NOT_RUN）。
+- **出口评估同步节**：`R5-01_EXIT_ASSESSMENT.md` 尾部新增 §2b.15，说明单一路径 C 完成但 two_floor 运行级仍阻塞，
+  super_lio 默认 stageA/B PASS 与真机 NOT_RUN 边界，整体出口仍「未达」待 T-11–T-15 重评；旧 §1–§36 / §2b.1–§2b.14 不回改。
+- **证据与边界**：docs-only，无源码/判据/容差/安全授权/真机变更；证据落 `note/进度/00_专题/00_v9.1_R5-01_RESULT_SYNC_T10_2026-12-15/README.md`；
+  L1 独立复核另存本目录；只 commit 不 push。

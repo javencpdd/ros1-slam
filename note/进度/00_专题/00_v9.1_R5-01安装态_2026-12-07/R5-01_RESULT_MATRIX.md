@@ -582,3 +582,48 @@
 | 运行级 | 五例离线 plan（新安装前缀）rc0，blocked `expected_refusal=E_PLAN_NO_ROUTE`；五例 `--execute` 均 rc=2、preflight rc=5（既有 `nav_isolation.py` 期望冻结 ISO 哈希 e1c9984d… 与实际 56276460… 失配；冻结件不改，改判据载体需授权）⇒ **运行级仍 NOT_RUN，无到达/拒绝判据，不宣称 PASS** |
 | 回归 | 容器平台路径套件 5/13/20/16 OK；`test_sim_scene` 6 OK + 9 场景；Console 43+7+JS ALL PASS、registry PASS、Docker 11 OK；`check_console` 仅既有 BT 基线红；nav_isolation/decoupling 既有基线失败未改判据 |
 | 边界 | 未改判据/容差/安全授权/真机；镜像未重建（源 Dockerfile 已改，exec 登录环境由 runtime_env 覆盖）；旧安装代际保留；R5-01 出口判定仍为「未达」 |
+
+## 37. 2026-12-15 T-20261215-07：Gazebo 统一测试场与 NIST 收敛结果同步（T-20261215-10）
+
+> 本节由 T-20261215-10 新增同步，绑定 T-20261215-07 的提交、代际、关键读数与 L1；
+> 旧 §1–§36 原文不回改。T-07 无编译源码改动、未重建 x86 安装代际，其运行 smoke 为 `ros1-slam-sim-viz`
+> 源视图，不得当作最终安装态或当前代际读数。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 提交 | `1d5bb031`（feat 统一测试场）、`28d6e1e6`（L1 r1 订正）、`023611d6`（归档 L1 r2 PASS 报告）；只本地 commit 不 push |
+| 代际 | 未重建 x86_sim（本卡无编译源码改动）；Console smoke 用 `ros1-slam-sim-viz` 源视图（`/outws` + 临时 roscore 11312，结束清理）；不冒充最终安装态 |
+| 统一测试场 | `test_yard.world` 8 件非空单资产 2×4 无重叠、716 links、213,782 B、sha256 `385b57…`；`stairstudy`/`stairstudy_visual` 默认切统一场；9 个 `stair_lab_*` 留离线夹具（`blank` 不入场原样保留） |
+| NIST/registry | Console 只留缩放件 `nist_stairs_120_s020x170`，删 `sim_nist` 栈（17→16），原 `nist_stairs_120.world` 降 legacy 保留；`world_registry.json` 三分类 worlds 8 / fixture_worlds 9 / legacy_worlds 4（21 个 `.world` 全分类）；`world_registry.py --check` PASS（8 worlds, 2 maps, 11 stack bindings, +9 fixtures, 4 legacy） |
+| 生成物/测试 | worlds 8、maps 8（2 support + 6 ref）、scene 8、preview 6、ui/assets/maps 19→10；删 10 旧 scene JSON + 10 旧 preview PNG；ops 7、Console 43、JS ALL PASS、`test_sim_scene` 6 OK + 9 场景；`check_console.sh` 仅既有 BT 基线红；`write` 未改 `data/maps/registry.json` |
+| 运行取证 | agent 重启后 health 16 栈、无 `sim_nist`、`stairstudy` 仅 `test_yard.world`；经 agent 真启停 `stairstudy`，`world_load_assert` PASS（8 模型 + ground_plane）、`/tf_frame_assert/ok=true`；20 旧资源 404、新资源 200；停栈清场（源视图环境，非安装态最终代际） |
+| L1 | `note/进度/00_专题/00_v9.1_TEST_YARD_2026-12-15/L1_独立复核报告_T07_r2.md`（r1 对 `1d5bb031` FAIL：路径/证据引用/lint 快照；订正 `28d6e1e6` 后 r2 PASS）；报告另存本目录 |
+| 边界/披露 | `web/index.html` 未同步（不在 scope）；旧证据目录 `00_v9.1_CONSOLE_USABLE_2026-12-15` 内 16 栈读数属 T-07 当时口径，后由 T-09 13 栈同步覆盖但不回改；不构成 R5-01 出口 PASS |
+
+## 38. 2026-12-15 T-20261215-08：仿真单一路径收敛（C）与 two_floor 运行级尝试结果同步（T-20261215-10）
+
+> 本节由 T-20261215-10 新增同步，与旧 §36 并存（旧节不回改）；绑定 T-08 提交、代际、读数与 L1 边界。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 提交 | `1b7eaf52`（feat 单一路径 C 与运行级尝试）、`f727adab`（L1 r1 订正：白名单 363/证据引用/读数落盘）、`fbb024d8`（归档 L1 r2 PASS 报告）；只本地 commit 不 push |
+| 代际 | x86_sim build_key `fc001114…`（`BUILD_RC=0`，identity/ready `95b0cd92…`）；`install/share/simulation/config/sim_backends.yaml` 与源同 sha `642375cf…`；`docker/.env` 从 c2e0 指向本代际、`ros1-slam-sim` 重建无 `sim_ws` 挂载、容器 `verify_install` rc0；旧 c2e0 代际保留 |
+| 单一路径/工件 | 唯一权威路径 `subprojects/simulation/ws`（容器 `/opt/ros1-slam/subprojects/simulation/ws`）；7 活根 `sim_ws` 108→0、`sim_repo` 7→0、`V8_SIM_ROOT` 20→0、`V8_SIM_RELATIVE*` 3→0；历史 note 白名单 363；two_floor `scene.py` `changed_or_missing=[]`、`worlds/maps/geometry/tasks/configs` 12/12 逐字节同、manifest 17 条 sha 齐；`test_scene` 15/15、`test_inspection_task` 2/2 |
+| 运行级 | 新安装前缀五例离线 plan rc0（blocked `E_PLAN_NO_ROUTE`）；五例 `--execute` 均在窗口预检拒窗（attempt rc=2、preflight rc=5；`nav_isolation.py` 期望 `LEGACY_SHA=e1c9984d…` 与实际冻结 `v3_isolation.sh` sha `56276460…` 失配，旧 ISO 仍含旧布局/包名），未派生 Gazebo/ROS 节点，五窗口仅回执/预检日志 ⇒ **运行级 NOT_RUN/阻塞，无到达/拒绝判据，不宣称 PASS**；改判据载体另授权（后续 T-11 承接） |
+| 回归/门禁 | 容器平台套件 `test_sim_backends` 5、`test_asset_paths` 13、`test_navigation_app` 20、`test_app_carrier_mode` 16 OK；`test_sim_scene` 6 OK + 9 场景；Console 43 + ops 7 + JS ALL PASS、`world_registry --check` PASS、Docker 11 OK；`check_console` 仅既有 BT 基线红；`test_nav_isolation` 2F/12E、`test_decoupling` 1F、`test_paths` 2F 为既有基线；`docs --check` 04 559≠537；lint 725/41/569/24/0（快照） |
+| L1 | `note/进度/00_专题/00_v9.1_SIM_PATH_CANONICAL_2026-12-15/L1_独立复核报告_T08_r2.md`（r1 对 `1b7eaf52` FAIL：历史白名单 356≠363 与证据引用；订正 `f727adab` 后 r2 PASS）；报告另存本目录 |
+| 边界/披露 | 镜像未重建（源 Dockerfile 已 canonical，登录环境由 runtime_env 覆盖，静态 env 残留旧路径）；真机/ARM 未做；R5-01 出口仍「未达」；本节不覆盖/洗白旧 §36 |
+
+## 39. 2026-12-15 T-20261215-09：默认 estimator 全量切 super_lio 与适配层存图结果同步（T-20261215-10）
+
+> 本节由 T-20261215-10 新增同步，绑定 T-09 提交、当前安装代际、读数与 L1 边界；不把源视图 Console 读数写成最终安装态全矩阵。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 提交 | `2471d945`（feat 默认 super_lio 与适配层存图）、`a98064dd`（L1 r1 订正：对照频率读数/节引用/残余默认路径披露）、`7064c0c5`（归档 L1 r2 PASS 报告）；只本地 commit 不 push |
+| 代际 | x86_sim build_key `c5587021…`（构建容器 exit 0；identity/setup/python inventory sha `3c5c6b29…`/`42e35f97…`/`e4be182d…`）；13 对源/安装关键文件 sha 相同（super_lio_adapter launch/output_adapter、`super_lio_sim.yaml`、7 默认 launch、a6/ localization_compare）；`docker/.env` 指向本代际，`ros1-slam-sim` 重建，登录环境 RPP/plugin/model 新前缀、无 `/opt/ros1-slam/sim_ws`、`verify_install` rc0；构建后台包装在 600s 截断但容器继续完成并 exit 0（证据注明） |
+| 默认入口 | 7 处 launch `estimator` 默认 `super_lio`（`gazebo_sim/{m1_mapping,m2_mapping,lio_sim}`；`bringup/{lio_mapping,mode_mapping,m2_mapping_sim,scan_nav_sim}`）；活面 `default="faster_lio"` 0 命中；显式 `estimator:=faster_lio` 对照可运行；语义标识（a6 backend-name / m2_extrinsic_ab estimator-mode / 标定 profile estimator.mode / 定位源枚举）已披露未改 |
+| Console/存图 | 13 栈（删 `mapping_m1_super`/`scan_flat_super`/`scan_ramp_super`）；`mapping_m1`/`scan_flat`/`scan_ramp`/`mapping_save` 默认 super_lio；`world_registry --check` PASS（8 worlds, 2 maps, 9 stack bindings）；适配层项目侧 PCD 导出 + `mapping_save` 归档 `data/console/saved_maps/archive/map_20261215_224219.pcd`（61,488 点 / 983,996 B，finite true）；`data/maps` 根 PCD 0、registry 未改；上游 `super_lio` 未改 |
+| 安装态/运行读数 | `m2_smoke.sh stageA` PASS 10/0（posesrc `/super_lio_output`、drift 0.487≤0.5、点云 10.0Hz、IMU 200Hz、飞点 0.0014、RTF 0.445）；`stageB` PASS 8/0（到达 13.88s、偏差 0.063m、pose 错误 0）；Console 源视图 `mapping_m1`/`mapping_save`/`scan_flat`/`scan_ramp` 默认 super_lio、无 `/faster_lio_online`（`/Odometry` 8.4–10.1Hz、`/nav/local/pose` 9.31/9.12Hz、bag 4.0s/1660 条）；`loc_sim_hdl` 仅启停/话题观测（8.355/8.687Hz），**R5-01 HDL 阻塞在册，不宣称定位 PASS**；显式 faster_lio 对照 `/faster_lio_online`、`/Odometry` `average rate: 10.026` |
+| L1 | `note/进度/00_专题/00_v9.1_SUPERLIO_DEFAULT_2026-12-15/L1_独立复核报告_T09_r2.md`（r1 对 `2471d945` FAIL：对照 9.997Hz 读数无证据；订正 `a98064dd` 后 r2 PASS）；报告另存本目录 |
+| 边界/披露 | 真机/ARM 实载 **NOT_RUN**，不宣称已验证；镜像未重建（静态 env 残留旧 `GAZEBO_*` 路径已披露）；`loc_sim_hdl` 不构成定位 PASS；R5-01 出口仍「未达」，待 T-11–T-15 重评；旧节不回改 |

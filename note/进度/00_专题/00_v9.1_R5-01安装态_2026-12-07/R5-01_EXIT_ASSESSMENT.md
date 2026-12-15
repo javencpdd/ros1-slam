@@ -417,3 +417,10 @@
 - 安装代际：x86_sim build_key `fc001114…`（BUILD_RC=0）；`NAV_INSTALL_PREFIX/share/simulation/config/sim_backends.yaml` 与源同 sha `642375cf…`；容器 `verify_install` rc0 与 `/opt/ros1-slam/sim_ws` 不存在；`docker/.env` 已由旧 c2e0 指向新代际。
 - two_floor：离线五例 plan 在新安装前缀下 rc0（blocked `E_PLAN_NO_ROUTE`）；`--execute` 五例均在预检拒窗（rc=2/preflight rc=5：既有冻结 ISO 哈希失配 e1c9984d≠56276460，且旧 ISO 仍用旧布局/包名），未启动 Gazebo/ROS，无到达/拒绝判据 ⇒ 运行级仍 **NOT_RUN**；改预检/判据载体需另行授权，本卡未改。
 - 结论：**R5-01 出口判定仍为「未达」**；上述为路径/构建同步与运行级阻塞证据，不构成运行级或出口 PASS。
+
+### 2b.15 T-20261215-10：T-07/T-08/T-09 结果面同步
+
+- **T-20261215-07**：Gazebo 单资产统一为 `test_yard.world`（8 件 2×4 无重叠、716 links、sha `385b57…`），NIST Console 面只留缩放件并删 `sim_nist` 栈（17→16，当时口径）；`world_registry` 8/9/4 全 21 `.world` 分类；L1 r1 FAIL→订正 `28d6e1e6`→r2 PASS，报告 `L1_独立复核报告_T07_r2.md`。该卡无编译源码改动、未重建 x86 安装代际，运行 smoke 为源视图环境，不当作最终安装态（矩阵 §37）。
+- **T-20261215-08**：单一路径方案 C 完成（唯一权威路径 `subprojects/simulation/ws`，7 活根旧路径引用清零，历史 note 白名单 363），two_floor 工件 canonical 重生成（内容目录 12/12 字节同）；新代际 `fc001114…`、`verify_install` rc0。但 two_floor 五例 `--execute` 仍被冻结隔离载体预检拒绝（`LEGACY_SHA` 失配 + 旧布局/包名），**运行级仍 NOT_RUN/阻塞**，无到达/拒绝判据，不宣称 PASS（矩阵 §38）。
+- **T-20261215-09**：7 个默认 estimator 入口与 Console 主栈（13 栈，删 `*_super`）统一 `super_lio`，`default="faster_lio"` 活面 0 命中；适配层项目侧 PCD 导出接入 `mapping_save` 归档（不依赖上游 `save_map`，不写 `data/maps`，上游未改）；新代际 `c5587021…`，安装态 `m2_smoke` stageA PASS 10/0、stageB PASS 8/0（阶段读数属该代际），Console 运行读数为源视图；显式 `faster_lio` 对照可运行。真机/ARM 实载仍 **NOT_RUN**，不宣称真机已验证（矩阵 §39）。
+- **整体出口**：本节仅为结果面同步，未改源码/判据/容差；two_floor 运行阻塞与后续 P4 HDL、SCAN、FAR/Safety/OPN-03、最终全矩阵门禁尚待 T-11–T-15；**R5-01 出口判定仍为「未达」**，按后续卡重评；旧节原文不回改。
