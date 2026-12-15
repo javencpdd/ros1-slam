@@ -62,5 +62,5 @@
 ## 3. 证据
 
 `static_launch.txt`（adapter 节点/参数/覆盖）、`sim_smoke.txt`（首轮，含 6.579Hz 读数）、
-`sim_smoke2/3`（F1 订正过程中的对照跑，非最终读数）、`sim_smoke4.txt`（重基后最终）、
+`sim_smoke2/3`（F1 订正过程中的对照跑，非最终读数）、`sim_smoke4/5.txt`（重基后最终，round5 为定稿）、
 `liveness_defaults.txt`（liveness 与默认 estimator）、`x86_build.log`/`x86_build.rc`。
