@@ -9853,7 +9853,7 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   判据映射/正负对照/回退 `c94de44f`）；正负对照 `v3 --selftest 10/10`、`v_window_preflight --selftest 5/5`、
   `x86_variant --selftest-hg 2/2`、`test_nav_isolation 39/39 OK`；容器 `nav_window_preflight rc=0`（`ISO_RC=0`）。
 - **安装代际/容器**：x86_sim 重建 `build_key=a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63`
-  （`BUILD_RC=0`，ready identity `e73e7cc6…`/setup `42e35f97…`/python inventory `e4be182d…`）；源/安装 carrier/
+  （`BUILD_RC=0`，ready identity `1acebef1…`/setup `42e35f97…`/python inventory `e4be182d…`）；源/安装 carrier/
   carrier3d_node/scene_manifest sha 同；`docker/.env`（ignored）指向本代际；`sim` 重建后登录环境 canonical、
   `sim_ws_exists=no`、`verify_install.py rc=0`。
 - **two_floor 运行级（诚实阻塞）**：五例窗口回执与实跑证据落

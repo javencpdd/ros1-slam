@@ -636,7 +636,7 @@
   v_window_preflight `556604af…→17bebec6…`）；正负对照 `v3 selftest 10/10`、`v_window_preflight 5/5`、
   `x86_variant 2/2`、`test_nav_isolation 39/39`、容器 `nav_window_preflight rc=0`（`ISO_RC=0`）。
 - **代际/容器**：x86_sim `build_key=a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63`
-  （`BUILD_RC=0`，ready identity `e73e7cc6…`）；容器 `verify_install.py rc=0`、登录环境 canonical、`sim_ws_exists=no`；
+  （`BUILD_RC=0`，ready identity `1acebef1…`）；容器 `verify_install.py rc=0`、登录环境 canonical、`sim_ws_exists=no`；
   证据 `00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/`。
 - **two_floor 五例（最终代际）**：`upper_detour` PASS（validation ok，517 poses/8 local plans/level[10]）、`blocked` PASS
   （validation `ok=true`/`E_PLAN_NO_ROUTE`、无 path、1071 poses）；`default`/`upstairs` FAIL（rc6，`local_arrived=false`，

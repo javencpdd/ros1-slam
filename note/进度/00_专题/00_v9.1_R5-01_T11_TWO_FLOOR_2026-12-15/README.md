@@ -15,7 +15,7 @@
   `v_window_preflight_x86_variant.sh --selftest-hg` 2/2；`test_nav_isolation.py` 39/39 OK（含旧布局/旧插件/缺 planning 根/
   退市包/插件四态等负控）；容器 `nav_window_preflight.sh` rc=0（`ISO_RC=0`、numpy `/usr/local`、load1 10.77≤36）。
 - **安装代际**：x86_sim 重建 `build_key=a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63`
-  （`BUILD_RC=0`；`install.ready.json` identity `e73e7cc6…`、setup `42e35f97…`、python inventory `e4be182d…`）；
+  （`BUILD_RC=0`；`install.ready.json` identity `1acebef1…`、setup `42e35f97…`、python inventory `e4be182d…`）；
   源/安装的 `carrier_kinematics.py`、`gazebo_carrier3d_node.py`、`scene_manifest.json` sha256 全同；`docker/.env`
   （ignored）`NAV_INSTALL_PREFIX` 指向本代际，`sim` 按 compose 重建，容器登录环境 canonical、无 `/opt/ros1-slam/sim_ws`，
   `docker/verify_install.py` rc=0。
@@ -38,7 +38,7 @@
   下行边界过渡驱动），再复跑本五例。R5-01 出口判定仍为**未达**，不因本卡改动改判。
 - **门禁/文档**：容器/宿主测试读数见 `iso_controls.txt`（`test_gazebo_carrier3d` 17 + `test_scene` 16 = 33 passed；
   `scene.py` `{"ok": true, "changed_or_missing": []}`；语法 OK）；`docs --check` 既有 `04 段数 562≠537`（本卡追加后）；
-  `lint`/坑位 validate 见 `docs_lint.txt`/`pitfall_validate.txt`（既有基线失败未改判据）。
+  `lint`/坑位 validate 见 `docs_lint.txt`/`pitfall_validate.txt`（既有基线失败未改判据）；`docs_lint.txt` 为提交前快照（732 md/孤儿 576），此后归档的 L1 报告 md 每件使 md/孤儿各 +1。
 
 ## 1. 验收表
 
@@ -46,7 +46,7 @@
 | --- | --- |
 | 核期望 hash 与冻结脚本实物 hash、旧布局/包名检查；不得只改期望值，载体内容/hash/canonical 布局一致并有正负对照 | `iso_controls.txt`：旧→新 sha 列表（v3 `56276460…→4d944694…`、nav_isolation `457ea112…→3c94fcd3…`、test `0767f0cf…→254569c3…`、_iso_alt_wrapper `88768ee3…→7ca82e21…`、v_window_preflight `556604af…→17bebec6…`；x86_variant/nav_window_preflight/nav_isolation 未改）；`v3 --selftest PASS=10/10`、`v_window_preflight --selftest PASS=5/5`、`x86_variant --selftest-hg PASS=2/2`、`test_nav_isolation Ran 39 tests OK`；容器 direct `nav_isolation.py rc=0`、`nav_window_preflight.sh rc=0`（`ISO_RC=0`），**无门值/阈值/白名单放宽** |
 | 按 P8 回写 `note/05_复验作业单.md` 与 `note/07_判据载体代际对照表.md`；旧 hash/新 hash、旧载体/新载体、回退路径、正负对照齐；L1 验证判据未放宽 | `note/05` 第 106 行 T-11 段（旧/新 hash、变更、回退旧对 `c94de44f`、正负控、P8 声明）；`note/07` 新增「七、冻结隔离载体（ISO / preflight）重基登记」表 8 件 old/new/回退与判据映射/正负对照/配套运行级修复；`code_checks.txt` 列出当前脚本实测 sha256 与 note/07 表逐项相同；L1 独立只读复核见本目录 `L1_独立复核报告_T11_r1.md` |
-| 重建受影响安装代际；容器 verify_install rc0；登录环境指向 canonical 路径与新前缀 | `build_generation.txt`：`build_key=a1916d7a…`、`BUILD_RC=0`、`install.ready.json` identity `e73e7cc6…`；源/安装 carrier/node/scene_manifest sha256 全同；`docker/.env` 指向新代际；容器 mounts 无 sim_ws/sim_repo 别名、登录 env `NAV/RPP/GAZEBO_MODEL_PATH/GAZEBO_PLUGIN_PATH` 均为新前缀、`sim_ws_exists=no`；`verify_rc=0` |
+| 重建受影响安装代际；容器 verify_install rc0；登录环境指向 canonical 路径与新前缀 | `build_generation.txt`：`build_key=a1916d7a…`、`BUILD_RC=0`、`install.ready.json` identity `1acebef1…`；源/安装 carrier/node/scene_manifest sha256 全同；`docker/.env` 指向新代际；容器 mounts 无 sim_ws/sim_repo 别名、登录 env `NAV_INSTALL_PREFIX/ROS_PACKAGE_PATH/GAZEBO_MODEL_PATH/GAZEBO_PLUGIN_PATH` 均为新前缀、`sim_ws_exists=no`；`verify_rc=0` |
 | two_floor 五例 default/upstairs/downstairs/upper_detour/blocked `--execute` 有真实窗口回执、Gazebo/节点/到达或拒绝判据；blocked 有规划器明确拒绝；跑不通如实写阻塞 | `runtime_windows.txt` + `windows/{default,upstairs,downstairs,upper_detour,blocked}/{attempt.rc,attempt.stdout,attempt.stderr,result.json,result.app.json,result.preflight.log,result.trace.json}`：五例 preflight_rc=0、窗口回执 `T11-TWO-FLOOR-*` 各 1 条（`scripts/verify/_window_receipt.tsv`）；`upper_detour` PASS（validation ok，517 poses/8 plans/level[10]）；`blocked` PASS（validation `reason=E_PLAN_NO_ROUTE`、无 path、1071 poses、carrier_final=[5,1,0]）；`default`/`upstairs` FAIL（app_rc6，local_arrived=false，trace 末 `E_LOCAL_SUPPORT`）；`downstairs` FAIL（app_rc0 到达但 validation Z 积分失败 `linear command integral does not explain observed Z motion`）；**不宣称 5/5 PASS，阻塞如实登记** |
 | 更新 R5-01 结果面新增节；note/04 追加；证据落盘；L1；只 commit 不 push | `R5-01_RESULT_MATRIX.md` 新增 §40、`R5-01_EXIT_ASSESSMENT.md` 新增 §2b.16（旧节不回改）；`note/04_配置改动diff.md` 尾部 T-11 段；本目录证据；L1 报告独立；只本地 commit 不 push（残留见提交回执） |
 
