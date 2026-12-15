@@ -12,7 +12,7 @@ import nav_isolation as iso
 
 class IsolationTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='v8_iso_test_')
+        self.temp = tempfile.TemporaryDirectory(prefix='nav_iso_test_')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.nav = self.root / 'ws/src/40_navigation'

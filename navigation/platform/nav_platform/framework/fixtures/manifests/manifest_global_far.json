@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.global_far",
+  "id": "nav.fw.global_far",
   "version": "0.1.0",
   "roles": [
     "global_planner"
@@ -41,12 +41,12 @@
         "name": "start",
         "type": "geometry_msgs/PoseStamped",
         "required": false,
-        "topic": "/v8/local/pose"
+        "topic": "/nav/local/pose"
       },
       {
         "name": "goal",
         "type": "geometry_msgs/PoseStamped",
-        "topic": "/v8/global/goal"
+        "topic": "/nav/global/goal"
       }
     ],
     "outputs": [
@@ -59,7 +59,7 @@
         "name": "waypoint_stream",
         "type": "std_msgs/String",
         "schema": "v9.waypoint_stream/1",
-        "topic": "/v8/local/waypoint_stream"
+        "topic": "/nav/local/waypoint_stream"
       },
       {
         "name": "status",

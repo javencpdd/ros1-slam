@@ -1,7 +1,7 @@
 """定位公共契约的纯策略部分（v9.1 R2-03）：状态分类、状态面与健康面的构造。
 
 为什么要单独一层：位姿本身是一条 `PoseStamped`，它携带不了"能不能用"。R2-03 之前
-"能不能用"散在 `/v8/local/localization_ok`（Bool）、`localization_status`（自由 JSON）
+"能不能用"散在 `/nav/local/localization_ok`（Bool）、`localization_status`（自由 JSON）
 与 BT 的取消链路里，语义无法核对，也没法让 Safety 公共核心消费。这里把语义定死：
 
 | 事实 | state | reasons |

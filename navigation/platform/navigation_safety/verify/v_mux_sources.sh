@@ -41,12 +41,12 @@ if [ "$(g N)" = "8" ] && [ "$(g PRI)" = "1,2,3,4,5,6,7,8" ] && [ "$(g UNIQ)" = "
 else mark 0 "M2 表结构不符：N=$(g N) PRI=$(g PRI) UNIQ=$(g UNIQ)"; fi
 if [ "$(g SCAN)" = "1|/scan_planner/cmd_vel|8" ]; then mark 1 "M3 J3 行在位：scan_planner → /scan_planner/cmd_vel，priority=8（最低，只在无其他导航源时被选中）"
 else mark 0 "M3 J3 行不符：$(g SCAN)"; fi
-if [ "$(g OUT)" = "/cmd_vel" ] && [ "$(g RATE)" = "20.0" ] && [ "$(g HOLD)" = "/lite3/supervisor/hold" ]; then
+if [ "$(g OUT)" = "/cmd_vel" ] && [ "$(g RATE)" = "20.0" ] && [ "$(g HOLD)" = "/robot/supervisor/hold" ]; then
   mark 1 "M4 红线守恒：output_topic=/cmd_vel、output_rate_hz=20.0（Lite3 250ms 超时不能断）、hold 源=SUP"
 else mark 0 "M4 红线被改：$(g OUT) | $(g RATE) | $(g HOLD)"; fi
 
 # ---- M3b cancel 行（T-20261208-45）：专用取消源，priority 2（estop 之后、其余之前）----
-if [ "$(g CANCEL)" = "1|/lite3/safety/cancel_cmd_vel|2" ]; then mark 1 "M3b cancel 行在位：cancel → /lite3/safety/cancel_cmd_vel，priority=2（任务取消≠急停，T-20261208-45 裁定）"
+if [ "$(g CANCEL)" = "1|/robot/safety/cancel_cmd_vel|2" ]; then mark 1 "M3b cancel 行在位：cancel → /robot/safety/cancel_cmd_vel，priority=2（任务取消≠急停，T-20261208-45 裁定）"
 else mark 0 "M3b cancel 行不符：$(g CANCEL)"; fi
 
 # ---- M5 唯一出口由构造：mux 脚本内 Publisher 只有一处 ----

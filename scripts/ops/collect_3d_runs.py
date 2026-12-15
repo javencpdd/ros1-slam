@@ -25,7 +25,7 @@ import re
 import subprocess
 
 REPO = Path(__file__).resolve().parents[2]
-NOTE = REPO / 'note/进度/v8/M5'
+NOTE = REPO / 'note/进度/nav/M5'
 CURRENT_3D = {
     'R1127-upstairs-r17',
     'R1127-downstairs-r14',
@@ -445,7 +445,7 @@ def main():
     for batch in sorted({r['batch'] for r in runs}):
         by_batch[batch] = aggregate([r for r in runs if r['batch'] == batch])
     payload = {
-        'schema': 'v8_3d_runs/v1',
+        'schema': 'nav_3d_runs/v1',
         'generated_at': dt.datetime.now().astimezone().isoformat(timespec='seconds'),
         'git_head': git_head(),
         'current_3d': {

@@ -3,9 +3,9 @@ execution_mode: simulation
 robot_id: generic_sim
 name: boundary_mux_chain
 instances:
-  - {id: mux, component: v8.nav2d.mux}
+  - {id: mux, component: nav.nav2d.mux}
   - id: boundary
-    component: v8.boundary.adapter
+    component: nav.boundary.adapter
     params:
       target: 127.0.0.1:5026
       bind: 127.0.0.1:5025

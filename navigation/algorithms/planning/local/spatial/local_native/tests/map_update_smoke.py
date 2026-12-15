@@ -49,7 +49,7 @@ def wait_status(rospy, String, version, timeout=15):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
-            status = json.loads(rospy.wait_for_message('/v8/local/status', String,
+            status = json.loads(rospy.wait_for_message('/nav/local/status', String,
                                                        timeout=2).data)
             if status.get('map_version') == version:
                 return status
@@ -66,7 +66,7 @@ def wait_trajectory(rospy, String, latest, version, z, timeout=25):
         if status is not None and (not seen or seen[-1].get('status') != status):
             seen.append({'status': status})
         try:
-            payload = json.loads(rospy.wait_for_message('/v8/local/trajectory', String,
+            payload = json.loads(rospy.wait_for_message('/nav/local/trajectory', String,
                                                         timeout=1).data)
         except Exception:
             continue
@@ -98,24 +98,24 @@ def main():
                             '_map_json:=' + str(CONTRACTS / 'map_ml_two_surfaces.json'),
                             '_state_path:=' + str(STATE),
                             '_delta_topic:=/map_delta',
-                            '_map_topic:=/v8_support_map',
-                            '_status_topic:=/v8_map_status'],
+                            '_map_topic:=/nav_support_map',
+                            '_status_topic:=/nav_map_status'],
                            '/tmp/r1024_delta.log')
         planner = start([sys.executable, '-B', str(ROOT / 'ros_node.py'),
-                         '_map_topic:=/v8_support_map',
-                         '_pose_topic:=/v8/local/pose',
-                         '_goal_topic:=/v8/local/goal',
-                         '_obstacles_topic:=/v8/local/obstacles',
-                         '_localization_topic:=/v8/local/localization_ok',
-                         '_command_topic:=/v8/local/cmd_vel_3d',
-                         '_trajectory_topic:=/v8/local/trajectory',
-                         '_status_topic:=/v8/local/status'],
+                         '_map_topic:=/nav_support_map',
+                         '_pose_topic:=/nav/local/pose',
+                         '_goal_topic:=/nav/local/goal',
+                         '_obstacles_topic:=/nav/local/obstacles',
+                         '_localization_topic:=/nav/local/localization_ok',
+                         '_command_topic:=/nav/local/cmd_vel_3d',
+                         '_trajectory_topic:=/nav/local/trajectory',
+                         '_status_topic:=/nav/local/status'],
                         '/tmp/r1024_planner.log')
         nodes = [delta_node, planner]
-        pose_pub = rospy.Publisher('/v8/local/pose', PoseStamped, queue_size=2)
-        goal_pub = rospy.Publisher('/v8/local/goal', PoseStamped, queue_size=2, latch=True)
-        obstacles_pub = rospy.Publisher('/v8/local/obstacles', String, queue_size=2)
-        localization_pub = rospy.Publisher('/v8/local/localization_ok', Bool, queue_size=2)
+        pose_pub = rospy.Publisher('/nav/local/pose', PoseStamped, queue_size=2)
+        goal_pub = rospy.Publisher('/nav/local/goal', PoseStamped, queue_size=2, latch=True)
+        obstacles_pub = rospy.Publisher('/nav/local/obstacles', String, queue_size=2)
+        localization_pub = rospy.Publisher('/nav/local/localization_ok', Bool, queue_size=2)
         feed = {'pose': (3.0, 2.0, 0.6), 'goal': (3.5, 2.0, 0.6)}
         feed_lock = threading.Lock()
         running = threading.Event()
@@ -124,7 +124,7 @@ def main():
 
         def on_status(message):
             latest['status'] = json.loads(message.data)
-        rospy.Subscriber('/v8/local/status', String, on_status, queue_size=1)
+        rospy.Subscriber('/nav/local/status', String, on_status, queue_size=1)
 
         def signed(x, y, z):
             message = PoseStamped()

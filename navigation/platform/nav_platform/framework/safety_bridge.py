@@ -27,16 +27,16 @@ class RosSafetyGate(object):
     """把 Safety 的公共话题/契约包成 `swapsequence.SwapGate`。
 
     参数（都可从 launch 覆盖）：
-      stop_topic    `/v8/safety/stop`         —— v9.stop_request/1，scope=all
-      status_topic  `/v8/safety/status`       —— "STATE|gen=N|detail"
-      permit_topic  `/v8/safety/permit_request` —— v9.permit_request/1
+      stop_topic    `/nav/safety/stop`         —— v9.stop_request/1，scope=all
+      status_topic  `/nav/safety/status`       —— "STATE|gen=N|detail"
+      permit_topic  `/nav/safety/permit_request` —— v9.permit_request/1
     """
 
-    def __init__(self, stop_topic='/v8/safety/stop', status_topic='/v8/safety/status',
-                 permit_topic='/v8/safety/permit_request', sources=('navigation',),
+    def __init__(self, stop_topic='/nav/safety/stop', status_topic='/nav/safety/status',
+                 permit_topic='/nav/safety/permit_request', sources=('navigation',),
                  capabilities=('planar_twist',), stop_seq_start=900000, permit_seq_start=1,
                  timeout_s=5.0, enable_service='/safety_core/enable',
-                 stop_status_topic='/v8/safety/stop_status'):
+                 stop_status_topic='/nav/safety/stop_status'):
         import rospy
         from std_msgs.msg import String
 

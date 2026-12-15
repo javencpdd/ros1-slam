@@ -81,7 +81,7 @@ python3 "$VIZ/connections/readonly_gateway.py" --port "$GW_PORT" > "$OUT/gateway
 GW=$!
 sleep 2
 timeout 45 python3 "$VIZ/connections/foxglove_ws_check.py" "ws://127.0.0.1:$GW_PORT" \
-    --need-topics /v8/local/pose,/v8/bt/status,/v8/local/status,/v8/3d/global/path \
+    --need-topics /nav/local/pose,/nav/bt/status,/nav/local/status,/nav/3d/global/path \
     --tf-chain map:base_link --timeout 35 > "$OUT/probe_prod.out" 2>&1
 echo PROBE_RC=$? >> "$OUT/probe_prod.out"
 rostopic list | sort > "$OUT/topics_attached.txt" 2>&1
@@ -100,7 +100,7 @@ fi
 if [ "$MEASURE" = "1" ]; then
     # 第二个客户端：运动中再挂一个只读观察者
     timeout 8 python3 "$VIZ/connections/foxglove_ws_check.py" "ws://127.0.0.1:$GW_PORT" \
-        --need-topics /v8/local/pose,/v8/bt/status --tf-chain map:base_link \
+        --need-topics /nav/local/pose,/nav/bt/status --tf-chain map:base_link \
         --timeout 6 > "$OUT/probe_second_client.out" 2>&1 || true
     python3 "$VIZ/tests/phase_sampler.py" --seconds 4 --label attached \
         --out "$OUT/phase_attached.json" > "$OUT/phase_attached.stdout" 2>&1 || true

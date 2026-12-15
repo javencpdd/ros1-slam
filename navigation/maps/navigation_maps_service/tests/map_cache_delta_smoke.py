@@ -58,41 +58,41 @@ def main():
                                                 / 'map_ml_two_surfaces.json'),
                             '_state_path:=' + str(STATE),
                             '_delta_topic:=/map_delta',
-                            '_map_topic:=/v8_support_map',
-                            '_status_topic:=/v8_map_status'],
+                            '_map_topic:=/nav_support_map',
+                            '_status_topic:=/nav_map_status'],
                            '/tmp/r1022_delta.log')
         relay = start([sys.executable, '-B', str(HERE / 'map_delta_relay.py'),
-                       '_delta_topic:=/v8/cache/delta',
+                       '_delta_topic:=/nav/cache/delta',
                        '_json_topic:=/map_delta'], '/tmp/r1022_relay.log')
         cache = start([sys.executable, '-B', str(HERE / 'map_cache_node.py'),
                        '_map_id:=two_level_boxes', '_base_version:=2',
-                       '_ops_topic:=/v8/cache/ops',
-                       '_delta_topic:=/v8/cache/delta',
-                       '_ack_topic:=/v8/cache/ack',
-                       '_status_topic:=/v8/cache/status'],
+                       '_ops_topic:=/nav/cache/ops',
+                       '_delta_topic:=/nav/cache/delta',
+                       '_ack_topic:=/nav/cache/ack',
+                       '_status_topic:=/nav/cache/status'],
                       '/tmp/r1022_cache.log')
         nodes = [delta_node, relay, cache]
         time.sleep(2.5)
-        initial = json.loads(rospy.wait_for_message('/v8_map_status', String,
+        initial = json.loads(rospy.wait_for_message('/nav_map_status', String,
                                                     timeout=10).data)
         result['initial_version'] = initial['map_version']
-        publisher = rospy.Publisher('/v8/cache/ops', String, queue_size=10)
+        publisher = rospy.Publisher('/nav/cache/ops', String, queue_size=10)
         time.sleep(.5)
         publisher.publish(String(data=json.dumps({'op': 'upsert', 'surface': mezz})))
         time.sleep(.3)
-        rospy.wait_for_service('/v8_map_cache/flush', timeout=10)
-        response = rospy.ServiceProxy('/v8_map_cache/flush', Trigger)()
+        rospy.wait_for_service('/nav_map_cache/flush', timeout=10)
+        response = rospy.ServiceProxy('/nav_map_cache/flush', Trigger)()
         result['flush_ok'] = response.success
         deadline = time.monotonic() + 15
         status = None
         while time.monotonic() < deadline:
-            status = json.loads(rospy.wait_for_message('/v8_map_status', String,
+            status = json.loads(rospy.wait_for_message('/nav_map_status', String,
                                                        timeout=2).data)
             if status.get('map_version') == 3:
                 break
             time.sleep(.1)
         result['final_version'] = None if status is None else status.get('map_version')
-        query = rospy.ServiceProxy('/v8_delta_map/query', Trigger)
+        query = rospy.ServiceProxy('/nav_delta_map/query', Trigger)
         snapshot = json.loads(query().message)
         result['query_version'] = snapshot.get('map_version')
         surfaces = {item['surface_id']: item for item in snapshot['map']['surfaces']}

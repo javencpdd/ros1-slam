@@ -1,0 +1,76 @@
+......F..F.............................................................. [ 98%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__ ObstacleTests.test_derived_scenarios_and_unaware_output_negative_controls ___
+
+self = <tests.test_obstacles.ObstacleTests testMethod=test_derived_scenarios_and_unaware_output_negative_controls>
+
+    def test_derived_scenarios_and_unaware_output_negative_controls(self):
+>       result = run()
+
+navigation/algorithms/planning/global/spatial/support/tests/test_obstacles.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+navigation/platform/nav_platform/regression/global_obstacles.py:126: in run
+    mapping, start, goal = derived_case(sid, variant)
+navigation/platform/nav_platform/regression/global_obstacles.py:93: in derived_case
+    import scenarios
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """V8-11 场景机读定义框架＋独立评价器（R656 首版；R661 全 14 场景构造器＋kind 分派）。
+    
+    场景＝机读定义：地图（V8-08 管线产 support_map）＋任务（map.v1 配对）＋真值预期。
+    **场景定义独立于被测链**；评价器只消费「场景真值 × 被测输出」（A7：不回流、不修复）。
+    kind 分派（R661）：planning（规划全链）/ tracking（跟踪撤销）/ orchestration（多任务
+    隔离）/ versioning（版本漂移）/ matrix（组合子矩阵汇总）——由 V8-13 矩阵按类执行。
+    """
+    import sys
+    from pathlib import Path
+    
+    HERE = Path(__file__).resolve().parent
+    _PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 源码树直跑定位正式包
+    if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+        sys.path.insert(0, str(_PKG_SRC))
+    from nav_platform import resources  # noqa: E402
+    sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
+>   sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+navigation/platform/nav_platform/scenarios/scenarios.py:17: TypeError
+_ ObstacleTests.test_independent_checker_rejects_forged_same_height_surface_id _
+
+self = <tests.test_obstacles.ObstacleTests testMethod=test_independent_checker_rejects_forged_same_height_surface_id>
+
+    def test_independent_checker_rejects_forged_same_height_surface_id(self):
+>       value, start, goal = derived_case('SC05', 'clear')
+
+navigation/algorithms/planning/global/spatial/support/tests/test_obstacles.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+navigation/platform/nav_platform/regression/global_obstacles.py:93: in derived_case
+    import scenarios
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """V8-11 场景机读定义框架＋独立评价器（R656 首版；R661 全 14 场景构造器＋kind 分派）。
+    
+    场景＝机读定义：地图（V8-08 管线产 support_map）＋任务（map.v1 配对）＋真值预期。
+    **场景定义独立于被测链**；评价器只消费「场景真值 × 被测输出」（A7：不回流、不修复）。
+    kind 分派（R661）：planning（规划全链）/ tracking（跟踪撤销）/ orchestration（多任务
+    隔离）/ versioning（版本漂移）/ matrix（组合子矩阵汇总）——由 V8-13 矩阵按类执行。
+    """
+    import sys
+    from pathlib import Path
+    
+    HERE = Path(__file__).resolve().parent
+    _PKG_SRC = Path(__file__).resolve().parents[1] / 'src'  # 源码树直跑定位正式包
+    if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
+        sys.path.insert(0, str(_PKG_SRC))
+    from nav_platform import resources  # noqa: E402
+    sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
+>   sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+navigation/platform/nav_platform/scenarios/scenarios.py:17: TypeError
+=========================== short test summary info ============================
+FAILED navigation/algorithms/planning/global/spatial/support/tests/test_obstacles.py::ObstacleTests::test_derived_scenarios_and_unaware_output_negative_controls
+FAILED navigation/algorithms/planning/global/spatial/support/tests/test_obstacles.py::ObstacleTests::test_independent_checker_rejects_forged_same_height_surface_id
+2 failed, 71 passed in 4.29s
+rc=1

@@ -28,11 +28,11 @@ experimental_config:
 # 原先的 1.0 s 会让定位中断后多放行约 0.3 s 的运动。
 input_max_age_s: 0.7
 wall_watchdog_s: 90.0
-map_topic: /v8_support_map
-pose_topic: /v8/local/pose
-goal_topic: /v8/local/goal
-obstacles_topic: /v8/local/obstacles
-localization_topic: /v8/local/localization_ok
-command_topic: /v8/local/cmd_vel_3d
-trajectory_topic: /v8/local/trajectory
-status_topic: /v8/local/status
+map_topic: /nav_support_map
+pose_topic: /nav/local/pose
+goal_topic: /nav/local/goal
+obstacles_topic: /nav/local/obstacles
+localization_topic: /nav/local/localization_ok
+command_topic: /nav/local/cmd_vel_3d
+trajectory_topic: /nav/local/trajectory
+status_topic: /nav/local/status

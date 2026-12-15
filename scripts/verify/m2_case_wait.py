@@ -32,7 +32,7 @@ def wait_loc(args):
     deadline = time.monotonic() + args.timeout
     last = {}
     while time.monotonic() < deadline and not rospy.is_shutdown():
-        msg = rospy.wait_for_message('/v8/local/localization_status', String, timeout=5)
+        msg = rospy.wait_for_message('/nav/local/localization_status', String, timeout=5)
         last = jload(msg.data)
         if last.get('navigation_allowed') and last.get('fresh'):
             print(json.dumps({'ok': True, 'state': last.get('state'),
@@ -67,7 +67,7 @@ def arrival(args):
         state.update(gt=(p.x, p.y, p.z), gt_time=t, samples=state['samples'] + 1)
         gt_hist.append((t, p.x, p.y, speed))
 
-    rospy.Subscriber('/v8/bt/status', String, on_bt, queue_size=20)
+    rospy.Subscriber('/nav/bt/status', String, on_bt, queue_size=20)
     rospy.Subscriber(GT, Odometry, on_gt, queue_size=50)
     deadline = time.monotonic() + args.timeout
     result = {'ok': False, 'mode': 'arrival'}

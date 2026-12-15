@@ -59,23 +59,23 @@ def replay_layouts(out_dir):
     """
     nav = {}
     nav.update(panel_3d("3D!replay", "3D · R4-01C 回放（EST/规划/目标）",
-                        {"/v8/local/pose": {"visible": True},
-                         "/v8/3d/global/path": {"visible": True},
+                        {"/nav/local/pose": {"visible": True},
+                         "/nav/3d/global/path": {"visible": True},
                          "/visualization/replay/goal": {"visible": True},
                          "/visualization/replay/local_goal": {"visible": False},
                          "/sim/odom_gt": {"visible": False}}, pcd=False))
-    nav.update(panel_raw("RawMessages!safety", "Safety status（REPLAY）", "/v8/safety/status"))
+    nav.update(panel_raw("RawMessages!safety", "Safety status（REPLAY）", "/nav/safety/status"))
     nav_tree = {"direction": "row", "first": "3D!replay",
                 "second": "RawMessages!safety", "splitPercentage": 70}
 
     task = {}
-    task.update(panel_raw("RawMessages!goal_task", "任务身份（mission/goal_task）", "/v8/bt/goal_task"))
-    task.update(panel_raw("RawMessages!bt", "BT status", "/v8/bt/status"))
+    task.update(panel_raw("RawMessages!goal_task", "任务身份（mission/goal_task）", "/nav/bt/goal_task"))
+    task.update(panel_raw("RawMessages!bt", "BT status", "/nav/bt/status"))
     task_tree = {"direction": "row", "first": "RawMessages!goal_task",
                  "second": "RawMessages!bt", "splitPercentage": 50}
 
     stop = {}
-    stop.update(panel_raw("RawMessages!stop", "Safety stop_status", "/v8/safety/stop_status"))
+    stop.update(panel_raw("RawMessages!stop", "Safety stop_status", "/nav/safety/stop_status"))
     stop.update(panel_raw("RawMessages!cmd", "命令镜像（display-only）",
                           "/visualization/replay/cmd_vel"))
     stop_tree = {"direction": "row", "first": "RawMessages!stop",
@@ -106,28 +106,28 @@ def main():
 
     loc = {}
     loc.update(panel_3d("3D!loc", "3D · 定位（pose/TF/点云）",
-                        {"/v8/local/pose": {"visible": True},
+                        {"/nav/local/pose": {"visible": True},
                          "/sim/odom_gt": {"visible": True},
                          "/rslidar_points": {"visible": False}}))
     loc.update(panel_raw("RawMessages!loc_status", "local status（reason/detail/age）",
-                         "/v8/local/status"))
+                         "/nav/local/status"))
     loc_tree = {"direction": "row", "first": "3D!loc",
                 "second": "RawMessages!loc_status", "splitPercentage": 65}
 
     nav = {}
     nav.update(panel_3d("3D!nav", "3D · 导航（路径/障碍/地形）",
-                        {"/v8/3d/global/path": {"visible": True},
-                         "/v8/gait_guard/path": {"visible": True},
-                         "/v8/local/trajectory": {"visible": True},
-                         "/v8/local/obstacles": {"visible": True},
+                        {"/nav/3d/global/path": {"visible": True},
+                         "/nav/gait_guard/path": {"visible": True},
+                         "/nav/local/trajectory": {"visible": True},
+                         "/nav/local/obstacles": {"visible": True},
                          "/terrain_cloud": {"visible": False, "colorBy": "z"}}))
-    nav.update(panel_raw("RawMessages!nav_status", "local status", "/v8/local/status"))
+    nav.update(panel_raw("RawMessages!nav_status", "local status", "/nav/local/status"))
     nav_tree = {"direction": "row", "first": "3D!nav",
                 "second": "RawMessages!nav_status", "splitPercentage": 70}
 
     task = {}
-    task.update(panel_raw("RawMessages!bt", "BT status（event/seq/outcome）", "/v8/bt/status"))
-    task.update(panel_raw("RawMessages!cancel", "local cancel_ack", "/v8/local/cancel_ack"))
+    task.update(panel_raw("RawMessages!bt", "BT status（event/seq/outcome）", "/nav/bt/status"))
+    task.update(panel_raw("RawMessages!cancel", "local cancel_ack", "/nav/local/cancel_ack"))
     task_tree = {"direction": "row", "first": "RawMessages!bt",
                  "second": "RawMessages!cancel", "splitPercentage": 60}
 

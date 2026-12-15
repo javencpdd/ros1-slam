@@ -36,8 +36,8 @@ def plan_for(path=G2D):
     graph = config.load_graph(path)
     if 'robot' in graph['instances']:
         # Two explicitly simulated adapters for the same test robot family.
-        adapter = copy.deepcopy(catalog['components']['v8.fw.robot_test_b'])
-        adapter['id'] = 'v8.test.robot_a'
+        adapter = copy.deepcopy(catalog['components']['nav.fw.robot_test_b'])
+        adapter['id'] = 'nav.test.robot_a'
         adapter['launch']['type'] = 'robot_test_a'
         catalog['components'][adapter['id']] = adapter
         graph['instances']['robot']['component'] = adapter['id']
@@ -52,36 +52,36 @@ def fake(_instance, _component):
 class HotSwapTests(unittest.TestCase):
     def test_prepare_compatible_robot_swap(self):
         plan, catalog = plan_for()
-        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'v8.fw.robot_test_b',
+        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'nav.fw.robot_test_b',
                                            {'task': 'nav', 'progress': 3}, epoch=2)
-        self.assertEqual(record['old_component'], 'v8.test.robot_a')
-        self.assertEqual(record['new_component'], 'v8.fw.robot_test_b')
+        self.assertEqual(record['old_component'], 'nav.test.robot_a')
+        self.assertEqual(record['new_component'], 'nav.fw.robot_test_b')
         self.assertEqual(record['state'], {'task': 'nav', 'progress': 3})
         self.assertTrue(record['preconditions']['no_command_overlap'])
         self.assertNotEqual(new_plan['digest'], plan['digest'])
         robot = next(item for item in new_plan['instances'] if item['id'] == 'robot')
-        self.assertEqual(robot['component'], 'v8.fw.robot_test_b')
+        self.assertEqual(robot['component'], 'nav.fw.robot_test_b')
         self.assertEqual(robot['launch']['type'], 'robot_test_b')
 
     def test_incompatible_ports_are_rejected(self):
         plan, catalog = plan_for()
         with self.assertRaises(config.FrameworkError) as caught:
-            hotswap.prepare(plan, catalog, 'local', 'v8.fw.local3d')
+            hotswap.prepare(plan, catalog, 'local', 'nav.fw.local3d')
         self.assertEqual(caught.exception.code, 'E_SWAP_PORTS')
 
     def test_unknown_instance_and_component(self):
         plan, catalog = plan_for()
         with self.assertRaises(config.FrameworkError) as caught:
-            hotswap.prepare(plan, catalog, 'missing', 'v8.fw.robot_test_b')
+            hotswap.prepare(plan, catalog, 'missing', 'nav.fw.robot_test_b')
         self.assertEqual(caught.exception.code, 'E_SWAP_INSTANCE')
         with self.assertRaises(config.FrameworkError) as caught:
-            hotswap.prepare(plan, catalog, 'robot', 'v8.fw.missing')
+            hotswap.prepare(plan, catalog, 'robot', 'nav.fw.missing')
         self.assertEqual(caught.exception.code, 'E_SWAP_COMPONENT')
 
     def test_instance_swap_callbacks_wrap_handoff(self):
         plan, catalog = plan_for()
         record, new_plan = hotswap.prepare(plan, catalog, 'robot',
-                                           'v8.fw.robot_test_b',
+                                           'nav.fw.robot_test_b',
                                            {'task': 'nav'})
         events = []
         assembly = runtime.Assembly(plan, catalog, command_factory=fake,
@@ -99,7 +99,7 @@ class HotSwapTests(unittest.TestCase):
     def test_prepare_params_override_is_applied(self):
         plan, catalog = plan_for(GSEMANTIC)
         _record, new_plan = hotswap.prepare(
-            plan, catalog, 'sem', 'v8.fw.semantic_provider',
+            plan, catalog, 'sem', 'nav.fw.semantic_provider',
             params={'semantic_files': '/tmp/sem_b.json', 'keep_alive_s': 9})
         sem = new_plan['instances'][0]
         self.assertEqual(sem['params']['semantic_files'], '/tmp/sem_b.json')
@@ -108,7 +108,7 @@ class HotSwapTests(unittest.TestCase):
     def test_overlap_starts_replacement_before_stopping_old(self):
         plan, catalog = plan_for(GSEMANTIC)
         record, new_plan = hotswap.prepare(
-            plan, catalog, 'sem', 'v8.fw.semantic_provider',
+            plan, catalog, 'sem', 'nav.fw.semantic_provider',
             params={'semantic_files': '/tmp/sem_b.json', 'keep_alive_s': 30})
         assembly = runtime.Assembly(plan, catalog, command_factory=fake,
                                     ready_timeout=10)
@@ -130,7 +130,7 @@ class HotSwapTests(unittest.TestCase):
 
     def test_overlap_rejects_command_owner_and_keeps_old_on_ready_failure(self):
         plan, catalog = plan_for()
-        record, _new_plan = hotswap.prepare(plan, catalog, 'mux', 'v8.fw.mux')
+        record, _new_plan = hotswap.prepare(plan, catalog, 'mux', 'nav.fw.mux')
         assembly = runtime.Assembly(plan, catalog, command_factory=fake,
                                     ready_timeout=10)
         assembly.start()
@@ -141,7 +141,7 @@ class HotSwapTests(unittest.TestCase):
 
         sem_plan, sem_catalog = plan_for(GSEMANTIC)
         record, new_plan = hotswap.prepare(
-            sem_plan, sem_catalog, 'sem', 'v8.fw.semantic_provider',
+            sem_plan, sem_catalog, 'sem', 'nav.fw.semantic_provider',
             params={'semantic_files': '/tmp/sem_b.json', 'keep_alive_s': 30})
         calls = {'count': 0}
 
@@ -165,7 +165,7 @@ class HotSwapTests(unittest.TestCase):
 
     def test_record_validation(self):
         plan, catalog = plan_for()
-        record, _ = hotswap.prepare(plan, catalog, 'robot', 'v8.fw.robot_test_b')
+        record, _ = hotswap.prepare(plan, catalog, 'robot', 'nav.fw.robot_test_b')
         broken = dict(record)
         broken['epoch'] = -1
         with self.assertRaises(config.FrameworkError):
@@ -177,7 +177,7 @@ class HotSwapTests(unittest.TestCase):
 
     def test_instance_swap_keeps_other_instances_alive(self):
         plan, catalog = plan_for()
-        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'v8.fw.robot_test_b',
+        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'nav.fw.robot_test_b',
                                            {'task': 'nav'})
         assembly = runtime.Assembly(plan, catalog, command_factory=fake, ready_timeout=10)
         assembly.start()
@@ -201,7 +201,7 @@ class HotSwapTests(unittest.TestCase):
     def test_instance_swap_hands_state_file_to_new_component(self):
         plan, catalog = plan_for()
         state = {'task': 'nav', 'progress': 7}
-        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'v8.fw.robot_test_b',
+        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'nav.fw.robot_test_b',
                                            state)
         assembly = runtime.Assembly(plan, catalog, command_factory=fake, ready_timeout=10)
         assembly.start()
@@ -210,7 +210,7 @@ class HotSwapTests(unittest.TestCase):
             target = Path(directory) / 'state.json'
 
             def handoff(instance, component):
-                if component['id'] == 'v8.fw.robot_test_b':
+                if component['id'] == 'nav.fw.robot_test_b':
                     code = ("import os,time;open(%r,'w').write("
                             "os.environ.get('V8_HOT_SWAP_STATE',''));"
                             "print('READY',flush=True);time.sleep(3600)" % str(target))
@@ -227,14 +227,14 @@ class HotSwapTests(unittest.TestCase):
 
     def test_instance_swap_rolls_back_on_start_failure(self):
         plan, catalog = plan_for()
-        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'v8.fw.robot_test_b')
+        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'nav.fw.robot_test_b')
         assembly = runtime.Assembly(plan, catalog, command_factory=fake, ready_timeout=10)
         assembly.start()
         self.addCleanup(assembly.stop)
         old_pid = assembly.runners['robot'].proc.pid
 
         def bad_new(instance, component):
-            if component['id'] == 'v8.fw.robot_test_b':
+            if component['id'] == 'nav.fw.robot_test_b':
                 return ['/nonexistent/v8-hotswap-new'], 'READY'
             return [PY, '-c', SLEEPER], 'READY'
 
@@ -249,7 +249,7 @@ class HotSwapTests(unittest.TestCase):
 
     def test_apply_stops_old_before_new_starts(self):
         plan, catalog = plan_for()
-        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'v8.fw.robot_test_b',
+        record, new_plan = hotswap.prepare(plan, catalog, 'robot', 'nav.fw.robot_test_b',
                                            {'task': 'nav'})
         old = runtime.Assembly(plan, catalog, command_factory=fake, ready_timeout=10)
         old.start()

@@ -61,8 +61,8 @@ def pose_cb(msg):
         rospy.loginfo('arrived: dist=%.3fm held <= %.2fm for %.2fs', d, TOL, now - state['win_t0'])
 
 
-arrived_pub = rospy.Publisher('/lite3/scan/arrived', Bool, queue_size=1, latch=True)
-dist_pub = rospy.Publisher('/lite3/scan/arrival_dist', Float32, queue_size=10)
+arrived_pub = rospy.Publisher('/robot/scan/arrived', Bool, queue_size=1, latch=True)
+dist_pub = rospy.Publisher('/robot/scan/arrival_dist', Float32, queue_size=10)
 rospy.Subscriber(GOAL_TOPIC, PoseStamped, goal_cb, queue_size=5)
 rospy.Subscriber(POSE_TOPIC, Odometry, pose_cb, queue_size=5)
 

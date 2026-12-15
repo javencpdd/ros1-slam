@@ -68,7 +68,7 @@ def client_main(url, seconds):
 
     class Client(WebSocketClientProtocol):
         def onOpen(self):
-            for topic in ('/v8/local/pose', '/v8/3d/global/path', '/v8/safety/status'):
+            for topic in ('/nav/local/pose', '/nav/3d/global/path', '/nav/safety/status'):
                 self.sendMessage(json.dumps({'op': 'subscribe', 'id': topic,
                                              'topic': topic}).encode())
             reactor.callLater(seconds, self.finish)

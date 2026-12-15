@@ -38,7 +38,7 @@ from nav_platform.runtime import runtime  # noqa: E402
 from nav_platform.assembly import safety  # noqa: E402
 from nav_platform.runtime.process_runner import ProcessRunner  # noqa: E402
 
-MOTION_TOPICS = ('/cmd_vel', '/v8/local/cmd_vel_3d')
+MOTION_TOPICS = ('/cmd_vel', '/nav/local/cmd_vel_3d')
 DEVEL_LIB = Path('/opt/ros1-slam/ws/devel/lib')
 
 
@@ -183,8 +183,8 @@ def main():
 
         rospy.Subscriber('/cmd_vel', Twist, observe('/cmd_vel', 1e-9),
                          queue_size=10)
-        rospy.Subscriber('/v8/local/cmd_vel_3d', TwistStamped,
-                         observe('/v8/local/cmd_vel_3d', 1e-9), queue_size=10)
+        rospy.Subscriber('/nav/local/cmd_vel_3d', TwistStamped,
+                         observe('/nav/local/cmd_vel_3d', 1e-9), queue_size=10)
         time.sleep(args.quiet_s)
         result['motion_commands'] = motion['nonzero']
         result['zero_hold_frames'] = sum(

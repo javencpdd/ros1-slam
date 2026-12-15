@@ -16,7 +16,7 @@ import support_map
 import local_native as native
 import evaluate
 import importlib.util
-_ros_spec = importlib.util.spec_from_file_location('v8_native_local_ros', HERE / 'ros_node.py')
+_ros_spec = importlib.util.spec_from_file_location('nav_native_local_ros', HERE / 'ros_node.py')
 ros_node = importlib.util.module_from_spec(_ros_spec)
 _ros_spec.loader.exec_module(ros_node)
 
@@ -288,14 +288,14 @@ class NativeTests(unittest.TestCase):
         self.assertIn(out['reason'], ('hold', 'E_LOCAL_SUPPORT'))
 
     def test_prohibited_robot_profile_is_not_promoted(self):
-        profile = json.loads((find('navigation/platform/nav_platform') / 'contracts/fixtures/robot_lite3_design.json').read_text())
+        profile = json.loads((find('navigation/platform/nav_platform') / 'contracts/fixtures/robot_design.json').read_text())
         with self.assertRaises(native.LocalError) as caught:
             native.plan(flat(), (0., 0., 0.), (1., 0., 0.), robot_profile=profile)
         self.assertEqual(caught.exception.code, 'E_TRAJ_CAPABILITY_UNVERIFIED')
 
     def test_v2_profiles_keep_the_same_local_consumer_contract(self):
         base = find('navigation/platform/nav_platform') / 'contracts/fixtures'
-        declared = json.loads((base / 'robot_lite3_v2_declared.json').read_text())
+        declared = json.loads((base / 'robot_v2_declared.json').read_text())
         with self.assertRaises(native.LocalError) as caught:
             native.plan(flat(), (0., 0., 0.), (1., 0., 0.), robot_profile=declared)
         self.assertEqual(caught.exception.code, 'E_TRAJ_CAPABILITY_UNVERIFIED')

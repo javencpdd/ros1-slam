@@ -66,9 +66,9 @@ def resolve_sim_launch(app, root=None):
 
 
 
-CARRIER_COMPONENTS = {'gazebo': 'v8.fw.gazebo_carrier3d',
-                      'kinematic': 'v8.fw.carrier3d',
-                      'robot': 'v8.fw.carrier_lite3'}
+CARRIER_COMPONENTS = {'gazebo': 'nav.fw.gazebo_carrier3d',
+                      'kinematic': 'nav.fw.carrier3d',
+                      'robot': 'nav.fw.carrier'}
 
 
 def resolve_carrier_mode(app, graph):
@@ -160,7 +160,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
     for instance in graph['instances'].values():
         instance['params'] = copy.deepcopy(instance['params'])
         if instance['id'] == 'map':
-            instance['params'].update(map_json=str(resolved['map_path']), map_topic='/v8_support_map')
+            instance['params'].update(map_json=str(resolved['map_path']), map_topic='/nav_support_map')
         if instance['id'] == 'carrier' and not external:
             instance['params'].update(start_x=start[0], start_y=start[1], start_z=start[2])
             if raw['carrier']['backend'] == 'gazebo':
@@ -181,7 +181,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
                     instance['params'][key] = raw['carrier'].get(key, default)
         if instance['id'] == 'loc':
             instance['params']['source'] = raw['localization']['source']
-        if instance['component'] == 'v8.fw.bt_console' and instance['params'].get('tree_file'):
+        if instance['component'] == 'nav.fw.bt_console' and instance['params'].get('tree_file'):
             instance['params']['tree_file'] = str(app_config._path(instance['params']['tree_file'], root))
     report = graph_mod.check(graph, catalog)
     plan = render.render_plan(graph, catalog, report)
@@ -196,7 +196,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         safety_fixture = (raw.get('safety_fixture_inputs') is True
                           and safety_report['command_owner'] == 'safety'
                           and graph['instances'].get('safety', {}).get('component')
-                          == 'v8.fw.safety_core')
+                          == 'nav.fw.safety_core')
         if not safety_fixture:
             raise config.FrameworkError('E_EXEC_FIXTURE_INPUTS',
                                         'fixture control topics must terminate at its own mux')

@@ -75,12 +75,12 @@ def _pkg_rel(value):
 
 
 # 端口名 ≠ ROS 参数名的已知例外（端口, 方向）→ 参数键。渲染 remap 必须用**同一侧**的真实参数，
-# 否则会像 2026-11-23 那样把 mux 的**输出**当成它的输入：v8.fw.cmd3d_mux 的端口 `cmd` 在输入侧
-# 读 `cmd_topic`、在输出侧读 `output_topic`，混用会给载体生成 /cmd_vel→/v8/local/cmd_vel_3d 的错误 remap。
+# 否则会像 2026-11-23 那样把 mux 的**输出**当成它的输入：nav.fw.cmd3d_mux 的端口 `cmd` 在输入侧
+# 读 `cmd_topic`、在输出侧读 `output_topic`，混用会给载体生成 /cmd_vel→/nav/local/cmd_vel_3d 的错误 remap。
 PORT_PARAM_OVERRIDES = {
-    ('v8.fw.cmd3d_mux', 'cmd', 'outputs'): 'output_topic',
-    ('v8.fw.local_native_raw', 'cmd', 'outputs'): 'command_topic',
-    ('v8.fw.local_native_raw', 'cmd_twist', 'outputs'): 'twist_topic',
+    ('nav.fw.cmd3d_mux', 'cmd', 'outputs'): 'output_topic',
+    ('nav.fw.local_native_raw', 'cmd', 'outputs'): 'command_topic',
+    ('nav.fw.local_native_raw', 'cmd_twist', 'outputs'): 'twist_topic',
 }
 
 
@@ -222,8 +222,8 @@ def render_launch(graph, catalog, report):
             lines.extend(nodelet_group_lines(iid, spec, rec['namespace'], rec['params']))
             continue
         # 端口→ROS 参数名：本渲染器只认 `<port>_topic`。已核的例外（2026-11-23）：
-        #   v8.fw.local_native_raw：端口 cmd      → 参数 command_topic
-        #   v8.fw.local_native_raw：端口 cmd_twist → 参数 twist_topic
+        #   nav.fw.local_native_raw：端口 cmd      → 参数 command_topic
+        #   nav.fw.local_native_raw：端口 cmd_twist → 参数 twist_topic
         # 这两处若在 graph 里被改成与 manifest 默认不同的值，remap 会按默认名生成而空转；
         # 由 tests/test_graph_wiring.py::test_known_param_name_exceptions_do_not_drift 守。
         remaps = [(item['from'], item['to']) for item in spec.get('remap', [])]
@@ -232,8 +232,8 @@ def render_launch(graph, catalog, report):
                 continue
             # ★用**有效话题**而不是 manifest 默认值★：graph 会用 `<port>_topic` 覆盖参数，
             # 若 remap 仍按 manifest 默认名生成，就会把消费者重定向到一个没人发的话题
-            # （2026-11-23 实测：bt.out_goal 参数为 /v8/local/goal，而 local 被 remap 到
-            #  manifest 默认的 /v8/bt/goal_request ⇒ 执行目标永远收不到）。
+            # （2026-11-23 实测：bt.out_goal 参数为 /nav/local/goal，而 local 被 remap 到
+            #  manifest 默认的 /nav/bt/goal_request ⇒ 执行目标永远收不到）。
             # ★必须按最后一个点号切★：INSTANCE_ID 允许点号（config.py:21），
             # graph._endpoint 也用 rsplit('.', 1)；用 split 会把 bt.a.out_goal 切成 a.out_goal。
             to_port = edge['to'].rsplit('.', 1)[-1]

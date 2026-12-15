@@ -1,0 +1,30 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting navigation/algorithms/planning/local/spatial/scan/verify/test_p4_traj_ident.py _
+ImportError while importing test module '/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/test_p4_traj_ident.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+navigation/algorithms/planning/local/spatial/scan/verify/test_p4_traj_ident.py:17: in <module>
+    import p4_replan as p4  # noqa: E402  (模块级 import rospy，须容器内)
+navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py:28: in <module>
+    import rospy
+E   ModuleNotFoundError: No module named 'rospy'
+_ ERROR collecting navigation/algorithms/planning/local/spatial/scan/verify/test_scan_bt_bridge.py _
+ImportError while importing test module '/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/test_scan_bt_bridge.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+navigation/algorithms/planning/local/spatial/scan/verify/test_scan_bt_bridge.py:8: in <module>
+    import scan_bt_bridge as bridge  # noqa: E402
+navigation/algorithms/planning/local/spatial/scan/scripts/scan_bt_bridge.py:22: in <module>
+    import rospy
+E   ModuleNotFoundError: No module named 'rospy'
+=========================== short test summary info ============================
+ERROR navigation/algorithms/planning/local/spatial/scan/verify/test_p4_traj_ident.py
+ERROR navigation/algorithms/planning/local/spatial/scan/verify/test_scan_bt_bridge.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 0.52s
+rc=2

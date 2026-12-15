@@ -171,7 +171,7 @@ def judge_loc(root):
         '%.3f' % coast if coast is not None else 'NA', after)
     if not d.get('moving_at_inject'):
         detail += ' 注入时已停'
-    return ('PASS' if ok else 'FAIL'), detail + ' ' + detail_rec + ' ' + detail_re, 'nodes=%s' % d.get('v8_nodes_after', 'NA')
+    return ('PASS' if ok else 'FAIL'), detail + ' ' + detail_rec + ' ' + detail_re, 'nodes=%s' % d.get('nav_nodes_after', 'NA')
 
 
 def judge_cancel(root):

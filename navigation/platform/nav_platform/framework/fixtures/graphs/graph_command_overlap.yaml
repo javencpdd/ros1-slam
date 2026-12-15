@@ -4,7 +4,7 @@ robot_id: generic_sim
 name: command_overlap
 instances:
   - id: mux
-    component: v8.fw.mux_dual
+    component: nav.fw.mux_dual
     params:
       mux_config: framework/fixtures/mux/dual_cmd_mux.yaml
 external:

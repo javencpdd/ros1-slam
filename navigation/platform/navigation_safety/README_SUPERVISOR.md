@@ -1,4 +1,4 @@
-# navigation_safety · 心跳监管与 hold（R3-06C 并入，节点名保留 lite3_supervisor）
+# navigation_safety · 心跳监管与 hold（R3-06C 并入，节点名保留 supervisor）
 
 > 最新更新时间：2026-11-30 CST。现行规划见仓库[计划书 v9.1](../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../note/进度/README.md)。
 
@@ -6,7 +6,7 @@
 `config/health_watch.yaml` 的 mode/watch 表订阅模块 `std_msgs/Empty` 心跳。
 
 监管器对启动宽限和稳态失联使用不同截止时间，失联时发布 latched
-`/lite3/supervisor/hold`（`std_msgs/Bool`）让 M6 输出零速，自身不发布 `/cmd_vel`。
+`/robot/supervisor/hold`（`std_msgs/Bool`）让 M6 输出零速，自身不发布 `/cmd_vel`。
 当前默认允许连续稳定观察后自动恢复；`auto_recover` 和 `recover_beats` 可按 mode 配置。
 这里的 recover beats 是看门狗观察拍数，不是对定位精度的复核。
 

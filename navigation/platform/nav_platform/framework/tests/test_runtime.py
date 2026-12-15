@@ -168,7 +168,7 @@ class RuntimeTests(unittest.TestCase):
             plus, catalog['components'][plus['component']])
         self.assertEqual(command, ['rosrun', 'nodelet', 'nodelet', 'standalone',
                                    'nodelet_tutorial_math/Plus', '__name:=plus',
-                                   '__ns:=/v8_plugin_smoke', '_value:=2.5'])
+                                   '__ns:=/nav_plugin_smoke', '_value:=2.5'])
         self.assertIsNone(marker)
         assembly = runtime.Assembly(plan, catalog, command_factory=fake,
                                     ready_timeout=5)
@@ -218,8 +218,8 @@ class RuntimeTests(unittest.TestCase):
             group, catalog['components'][group['component']])
         self.assertEqual(command[0], 'roslaunch')
         text = Path(command[1]).read_text()
-        self.assertIn('name="v8_group_mgr" args="manager"', text)
-        self.assertIn('load nodelet_tutorial_math/Plus v8_group_mgr --no-bond', text)
+        self.assertIn('name="nav_group_mgr" args="manager"', text)
+        self.assertIn('load nodelet_tutorial_math/Plus nav_group_mgr --no-bond', text)
         self.assertIn('<param name="value" value="2.5"/>', text)
         self.assertIsNone(marker)
         Path(command[1]).unlink()
@@ -231,9 +231,9 @@ class RuntimeTests(unittest.TestCase):
             cache, catalog['components'][cache['component']])
         self.assertEqual(command[:3], ['rosrun', 'navigation_maps_service',
                                        'map_cache_node.py'])
-        self.assertIn('__ns:=/v8/cache_a', command)
-        self.assertIn('_base_map_topic:=/v8/cache_a/base_map', command)
-        self.assertIn('_delta_topic:=/v8/cache_a/delta', command)
+        self.assertIn('__ns:=/nav/cache_a', command)
+        self.assertIn('_base_map_topic:=/nav/cache_a/base_map', command)
+        self.assertIn('_delta_topic:=/nav/cache_a/delta', command)
 
     def test_include_namespace_is_rejected(self):
         plan, catalog = plan_for(G2D)

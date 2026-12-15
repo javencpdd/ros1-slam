@@ -190,7 +190,7 @@ def apply_overlap(assembly, catalog, record, new_plan, ready_timeout=10.0,
     state_file = None
     env = None
     if record['state']:
-        handle = tempfile.NamedTemporaryFile('w', prefix='v8_swap_', suffix='.json',
+        handle = tempfile.NamedTemporaryFile('w', prefix='nav_swap_', suffix='.json',
                                              delete=False, encoding='utf-8')
         json.dump(record['state'], handle, ensure_ascii=False, sort_keys=True)
         handle.close()
@@ -296,7 +296,7 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
     state_file = None
     env = None
     if record['state']:
-        handle = tempfile.NamedTemporaryFile('w', prefix='v8_swap_', suffix='.json',
+        handle = tempfile.NamedTemporaryFile('w', prefix='nav_swap_', suffix='.json',
                                              delete=False, encoding='utf-8')
         json.dump(record['state'], handle, ensure_ascii=False, sort_keys=True)
         handle.close()

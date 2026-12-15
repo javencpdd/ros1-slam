@@ -4,7 +4,7 @@
 为什么把它做成**图里的组件**而不是验收脚本里的 `rosrun relay`：
 真实导航需要一条稳定的定位输入链；只有"故障注入验收"才需要能把这根线掐断/接回。
 把这根线交给验收脚本临时 `rosrun`，等于**在装配之外维护导航输入**——那个临时进程一死，
-导航就静默失去定位（实测 `/Odometry_gated` 0 帧 ⇒ `/v8/local/pose` 0 帧 ⇒ 整轮 INVALID）。
+导航就静默失去定位（实测 `/Odometry_gated` 0 帧 ⇒ `/nav/local/pose` 0 帧 ⇒ 整轮 INVALID）。
 做成图内组件后：装配负责启动、退出由 roslaunch 回收，验收只调 `set_enabled` 注入/恢复。
 
 契约：

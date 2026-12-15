@@ -11,9 +11,9 @@ now() { date +%s.%N; }
 
 {
   echo "== phase=normal t=$(now)"
-  timeout 6 rostopic hz /v8/local/obstacles 2>&1 | tail -2
+  timeout 6 rostopic hz /nav/local/obstacles 2>&1 | tail -2
   echo "== status_normal"
-  timeout 4 rostopic echo -n1 /v8/3d/perception/status 2>&1 | head -3
+  timeout 4 rostopic echo -n1 /nav/3d/perception/status 2>&1 | head -3
 } >> "$OUT"
 
 pkill -x gzserver
@@ -23,8 +23,8 @@ sleep 3
   echo "== cloud_after"
   timeout 6 rostopic hz /rslidar_points 2>&1 | tail -2
   echo "== obstacles_after"
-  timeout 8 rostopic hz /v8/local/obstacles 2>&1 | tail -2
+  timeout 8 rostopic hz /nav/local/obstacles 2>&1 | tail -2
   echo "== status_after_3s"
-  timeout 5 rostopic echo -n1 /v8/3d/perception/status 2>&1 | head -5
+  timeout 5 rostopic echo -n1 /nav/3d/perception/status 2>&1 | head -5
 } >> "$OUT"
 echo "stream_break_probe done -> $OUT"

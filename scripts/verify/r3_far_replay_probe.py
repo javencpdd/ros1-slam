@@ -61,13 +61,13 @@ def main():
 
     subscribers = [
         rospy.Subscriber('/far/waypoint_tagged', String, add_json('tagged'), queue_size=20),
-        rospy.Subscriber('/v8/3d/global/path_task', String, add_json('atomic'), queue_size=20),
+        rospy.Subscriber('/nav/3d/global/path_task', String, add_json('atomic'), queue_size=20),
         rospy.Subscriber('/r3_far/path', RosPath, add_path, queue_size=20),
         rospy.Subscriber('/r3_far/status', String, add_json('status'), queue_size=20),
     ]
     cloud_pub = rospy.Publisher('/rslidar_points', PointCloud2, queue_size=1)
     pose_pub = rospy.Publisher('/r3_far/pose', PoseStamped, queue_size=1)
-    task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=1, latch=True)
+    task_pub = rospy.Publisher('/nav/bt/goal_task', String, queue_size=1, latch=True)
     pose = PoseStamped()
     pose.header.frame_id = 'map'
     pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = args.start

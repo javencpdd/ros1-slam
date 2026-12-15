@@ -7,9 +7,9 @@
 
 当前七个源按数字从小到大选优：`estop`、`teleop_joy`、`teleop_app`、`task`、
 `navigation`（`/cmd_vel_raw`）、`demo`、`scan_planner`（`/scan_planner/cmd_vel`）。
-源超时淘汰；无可用源或 `/lite3/supervisor/hold=true` 时输出零速，默认输出频率 20 Hz。
+源超时淘汰；无可用源或 `/robot/supervisor/hold=true` 时输出零速，默认输出频率 20 Hz。
 
-当前配置还包含静态线性/角速度上限，以及 `/v8/safety/speed_cap` 动态限速。
+当前配置还包含静态线性/角速度上限，以及 `/nav/safety/speed_cap` 动态限速。
 `speed_cap_required=true` 时，cap 缺失/过期退到 `blind_cap_mps`，当前值 0.1 m/s；
 它是限速降级，不是“感知失效一定立即停车”的证明。具体参数以 YAML 为准。
 

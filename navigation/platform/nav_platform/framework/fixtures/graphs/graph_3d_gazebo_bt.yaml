@@ -3,52 +3,52 @@ execution_mode: simulation
 robot_id: generic_sim
 name: nav3d_gazebo_bt
 # BT owns WHEN (goal -> path -> follow -> arrival -> dwell -> stop).
-# Global path computation stays in v8.fw.global3d_topic; the local planner and
+# Global path computation stays in nav.fw.global3d_topic; the local planner and
 # velocity stay downstream.  path_goal is intentionally absent: FollowPath
-# publishes the goal to /v8/local/goal itself.
+# publishes the goal to /nav/local/goal itself.
 instances:
   - id: map
-    component: v8.fw.map_file
-    namespace: /v8/3d/map
+    component: nav.fw.map_file
+    namespace: /nav/3d/map
     params:
       map_json: data/maps/generated/nist_sensor_v2.json
-      map_topic: /v8_support_map
-      status_topic: /v8_map_status
+      map_topic: /nav_support_map
+      status_topic: /nav_map_status
   - id: global
-    component: v8.fw.global3d_topic
-    namespace: /v8/3d/global
+    component: nav.fw.global3d_topic
+    namespace: /nav/3d/global
     params:
-      map_topic: /v8_support_map
-      start_topic: /v8/3d/global/start
-      goal_topic: /v8/3d/global/goal
-      path_topic: /v8/3d/global/path
-      status_topic: /v8/3d/global/status
+      map_topic: /nav_support_map
+      start_topic: /nav/3d/global/start
+      goal_topic: /nav/3d/global/goal
+      path_topic: /nav/3d/global/path
+      status_topic: /nav/3d/global/status
   - id: bt
-    component: v8.fw.bt_console
-    namespace: /v8/bt
+    component: nav.fw.bt_console
+    namespace: /nav/bt
     params:
       # tree_file is resolved to an absolute path by app_runner before check.
       tree_file: navigation/platform/nav_bt/trees/navigate_with_planner.xml
-      goal_topic: /v8/bt/goal
-      pose_topic: /v8/local/pose
-      planner_goal_topic: /v8/3d/global/goal
-      path_topic: /v8/3d/global/path
-      path_status_topic: /v8/3d/global/status
-      out_goal_topic: /v8/local/goal
-      stop_request_topic: /v8/safety/stop
-      cancel_input_topic: /v8/bt/cancel
-      cancel_topic: /v8/local/cancel
-      cancel_ack_topic: /v8/local/cancel_ack
-      policy_topic: /v8/bt/goal_policy
-      mission_topic: /v8/bt/goal_mission
-      localization_topic: /v8/local/localization_ok
+      goal_topic: /nav/bt/goal
+      pose_topic: /nav/local/pose
+      planner_goal_topic: /nav/3d/global/goal
+      path_topic: /nav/3d/global/path
+      path_status_topic: /nav/3d/global/status
+      out_goal_topic: /nav/local/goal
+      stop_request_topic: /nav/safety/stop
+      cancel_input_topic: /nav/bt/cancel
+      cancel_topic: /nav/local/cancel
+      cancel_ack_topic: /nav/local/cancel_ack
+      policy_topic: /nav/bt/goal_policy
+      mission_topic: /nav/bt/goal_mission
+      localization_topic: /nav/local/localization_ok
       cancel_ack_timeout: 2.0
       recovery_mode: skip
       retry_max: 1
       retry_delay_s: 0.0
   - id: perception
-    component: v8.fw.dynamic_obstacles
-    namespace: /v8/3d/perception
+    component: nav.fw.dynamic_obstacles
+    namespace: /nav/3d/perception
     params:
       enable: true
       cloud_topic: /cloud_registered
@@ -66,24 +66,24 @@ instances:
       max_speed_mps: 1.5
       gate_m: 0.8
   - id: local
-    component: v8.fw.local_native
-    namespace: /v8/3d/local
+    component: nav.fw.local_native
+    namespace: /nav/3d/local
     config: ../configs/local_native_app_mapped.yaml
     params:
-      cancel_topic: /v8/local/cancel
-      cancel_ack_topic: /v8/local/cancel_ack
+      cancel_topic: /nav/local/cancel
+      cancel_ack_topic: /nav/local/cancel_ack
   - id: mux3d
-    component: v8.fw.cmd3d_mux
-    namespace: /v8/3d/mux
+    component: nav.fw.cmd3d_mux
+    namespace: /nav/3d/mux
     params:
-      cmd_topic: /v8/local/cmd_vel_3d
-      hold_topic: /lite3/supervisor/hold
+      cmd_topic: /nav/local/cmd_vel_3d
+      hold_topic: /robot/supervisor/hold
       output_topic: /cmd_vel
-      status_topic: /v8/3d/mux/status
+      status_topic: /nav/3d/mux/status
       timeout_s: 0.4
   - id: carrier
-    component: v8.fw.gazebo_carrier3d
-    namespace: /v8/3d/carrier
+    component: nav.fw.gazebo_carrier3d
+    namespace: /nav/3d/carrier
     params:
       model_name: app_carrier
       start_x: 0.0
@@ -93,10 +93,10 @@ instances:
       snap_m: 0.03
       rate_hz: 50.0
       cmd_topic: /cmd_vel
-      map_topic: /v8_support_map
-      pose_topic: /v8/local/pose
-      localization_topic: /v8/local/localization_ok
-      status_topic: /v8/3d/carrier/status
+      map_topic: /nav_support_map
+      pose_topic: /nav/local/pose
+      localization_topic: /nav/local/localization_ok
+      status_topic: /nav/3d/carrier/status
       spawn: true
 edges:
   - {from: map.map, to: global.map}

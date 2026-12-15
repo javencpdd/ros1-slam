@@ -23,7 +23,7 @@ def _real_map():
             with open(p, encoding='utf-8') as fh:
                 return json.load(fh)
         d = os.path.dirname(d)
-    raise unittest.SkipTest('缺少 data/maps/generated/v8_m1_hdl_v1.json')
+    raise unittest.SkipTest('缺少 data/maps/generated/nav_m1_hdl_v1.json')
 
 
 def _two_floor(m):

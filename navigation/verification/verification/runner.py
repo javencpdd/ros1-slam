@@ -132,7 +132,7 @@ def run_suite(suite: Suite, timeout: float = 600.0,
             known_red=suite.known_red,
             reason=suite.not_run_reason or 'environment=%s' % suite.environment)
     if install_prefix:
-        import_dir = import_dir or tempfile.mkdtemp(prefix='v8_install_')
+        import_dir = import_dir or tempfile.mkdtemp(prefix='nav_install_')
     start = time.monotonic()
     try:
         proc = subprocess.run(

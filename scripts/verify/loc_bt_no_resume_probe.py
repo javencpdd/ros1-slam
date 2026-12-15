@@ -7,7 +7,7 @@
   1. 前置：M2 装配（含 BT）已在跑，本探针自己拉起 `loc_motion_gate_node`
      （与生产同一份源码；装配内尚未挂该实例，接线归 R2-06）
   2. 发一条目标，等 `/cmd_vel` 出现非零（任务真的在跑）
-  3. 调 `/v8/3d/lio_gate/lio_gate/set_enabled false` 断掉定位输入
+  3. 调 `/nav/3d/lio_gate/lio_gate/set_enabled false` 断掉定位输入
      ⇒ 定位过期 ⇒ `localization_ok=False` ⇒ 门控发取消 ⇒ BT 中止、零速
   4. 恢复闸门 ⇒ 定位回到 healthy ⇒ 断言：**不出现新目标、不出现新路径请求、
      `/cmd_vel` 保持零、BT 的 goal 序号不变**（旧任务不自动重启）
@@ -33,13 +33,13 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 GATE_SCRIPT = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework',
                            'nodes', 'loc_motion_gate_node.py')
 CMD = '/cmd_vel'
-OK = '/v8/local/localization_ok'
-BT_STATUS = '/v8/bt/status'
-CANCEL = '/v8/bt/cancel'
-GOAL = '/v8/bt/goal'
-LOCAL_GOAL = '/v8/local/goal'
-START = '/v8/3d/global/start'
-GATE_SRV = '/v8/3d/lio_gate/lio_gate/set_enabled'
+OK = '/nav/local/localization_ok'
+BT_STATUS = '/nav/bt/status'
+CANCEL = '/nav/bt/cancel'
+GOAL = '/nav/bt/goal'
+LOCAL_GOAL = '/nav/local/goal'
+START = '/nav/3d/global/start'
+GATE_SRV = '/nav/3d/lio_gate/lio_gate/set_enabled'
 
 
 class Recorder:
@@ -144,7 +144,7 @@ def main():
 
         gate = spawn([sys.executable, GATE_SCRIPT,
                       '_localization_topic:=' + OK, '_cancel_topic:=' + CANCEL,
-                      '_carrier_status_topic:=/v8/3d/carrier/status', '_republish_s:=2.0'])
+                      '_carrier_status_topic:=/nav/3d/carrier/status', '_republish_s:=2.0'])
         if not wait_for(lambda: rec.status and rec.ok, 20):
             result.update({'verdict': 'INVALID', 'reason': 'BT/loc disabled or no samples'})
             return report(result, args.out, 9)
@@ -196,7 +196,7 @@ def main():
         aborted = wait_for(lambda: not rec.last_status().get('leg_active'), 15)
         result['cancel_seen'] = cancelled
         # ★BT 是否真的解析了这条取消★：看它自己记下的 cancel_reason / cancel_scope。
-        # `/v8/bt/cancel` 走 cancelCallback（operator 口），不会写 external_cancel_seq；
+        # `/nav/bt/cancel` 走 cancelCallback（operator 口），不会写 external_cancel_seq；
         # 三轮 L1 抓到过"话题有消息、BT 判 malformed 丢弃"的假象，所以这里只认字段。
         status_now = rec.last_status()
         # 判 BT 是否真受理：看它自己打印的 "cancel requested seq=.. scope=.."，
@@ -224,7 +224,7 @@ def main():
         nonzero_after = [item for item in rec.window('cmd', recover_at + 1.0)
                          if abs(item[1]) > 1e-6]
         seq_after = rec.last_status().get('current_seq')
-        # "有没有新目标"用 BT 自己的序号增量判，不订阅 /v8/bt/goal（该话题实际类型随构建而异，
+        # "有没有新目标"用 BT 自己的序号增量判，不订阅 /nav/bt/goal（该话题实际类型随构建而异，
         # 订阅错类型只会在日志里刷警告，反而干扰取证）。
         goals_after = list(range(max(0, int(seq_after or 0) - int(seq_before or 0))))
         result.update({

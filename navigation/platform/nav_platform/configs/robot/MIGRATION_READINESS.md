@@ -10,11 +10,11 @@
 ## 1. 已就绪（可离线验证）
 
 - `graph_3d_robot_bt.yaml`：lite3 真机 BT 编排图，`execution_mode=real_robot, robot_id=lite3`，
-  9 实例；`path_goal` 已移除，`FollowPath` 直写 `/v8/local/goal`。
+  9 实例；`path_goal` 已移除，`FollowPath` 直写 `/nav/local/goal`。
   离线校验：`cd framework && python3 cli.py check fixtures/manifests ../configs/robot/graph_3d_robot_bt.yaml`
   → `ok: true`（digest `c3ad3d01…`），启动序 `… global → bt → local …`。
-- `v8.fw.bt_console`：`modes=[simulation, real_robot]`，仿真与真机复用同一棵 `navigate_with_planner.xml`。
-- 仿真全链已跑通（`note/进度/v8/M5/26-11-12/evidence/BT-ORCH/upstairs-bt`）：
+- `nav.fw.bt_console`：`modes=[simulation, real_robot]`，仿真与真机复用同一棵 `navigate_with_planner.xml`。
+- 仿真全链已跑通（`note/进度/nav/M5/26-11-12/evidence/BT-ORCH/upstairs-bt`）：
   BT 事件 `goal → request → path ready(57) → follow → dispatch`，载体距目标 `0.19 m`。
 - 端口真源 `verify/port_truth.json`（活栈 33 主题）+ `verify/port_conformance.py`：声明与实测对表。
 
@@ -40,11 +40,11 @@ M20 当前仓内无代码。要复用本平台，按角色补组件并注册 man
 
 | 角色 | 必须满足的最小接口 |
 | --- | --- |
-| carrier / middleware | 发 `/v8/local/pose` (PoseStamped)、`/v8/local/localization_ok` (Bool)、`/v8/3d/carrier/status` (String)；收 `/cmd_vel` (Twist) |
+| carrier / middleware | 发 `/nav/local/pose` (PoseStamped)、`/nav/local/localization_ok` (Bool)、`/nav/3d/carrier/status` (String)；收 `/cmd_vel` (Twist) |
 | global_localization | 提供定位位姿与 `localization_ok`；TF `map→base_link` 单一所有者 |
-| safety_arbiter | 单写者 `/cmd_vel`；超时/夹停；hold 输入（如 `/lite3/supervisor/hold`） |
+| safety_arbiter | 单写者 `/cmd_vel`；超时/夹停；hold 输入（如 `/robot/supervisor/hold`） |
 | odometry / mapping | 保留源 stamp 与真实变换；地图 `support_map/v1` 或 `occupancy_grid/v1` 与维度一致 |
-| 步态（若有） | `/v8/chassis/gait` (String) 与 `/v8/chassis/status`；无步态可从图里去掉 `gait_guard` |
+| 步态（若有） | `/nav/chassis/gait` (String) 与 `/nav/chassis/status`；无步态可从图里去掉 `gait_guard` |
 
 - 图模板：复制 `graph_3d_robot_bt.yaml`，换 `carrier`、`robot_id`。
 - **唯一明确的代码门**：`framework/execution.py` 的 `context()` 目前对 `real_robot` 只放行 `robot_id=='robot'`
@@ -68,21 +68,21 @@ cd ../verify && python3 -m unittest test_port_conformance
 
 1. `nav_bt` 的 `FollowPath` 是 **`BT::SyncActionNode`**（`bt_console.cpp:472`），`tick` 里
    `goal_pub.publish(goal)` **只发一次**（`:522`），随后返回 SUCCESS，序列进入 `wait_arrival`。
-2. 真机局部执行 `v8.fw.local_native_raw` 的输入口只有 `goal`，**没有 `path`**
+2. 真机局部执行 `nav.fw.local_native_raw` 的输入口只有 `goal`，**没有 `path`**
    （`framework/fixtures/manifests/manifest_local_native_raw.json`），与仿真同源，
    是**步进式**的：一个 goal 走满 `max_step_m` 就 segment_complete。
 3. 真机配置 `local_native.yaml` 的 `max_step_m: 0.15`、`tick_s: 0.5`。
 4. 于是按同一组件的实测行为推断：**真机每段只走 0.15 m 就停**，BT 还要等 `advance_timeout`
    或 `retry_max` 才重试，表现为"走走停停、几乎不前进"。
 
-仿真侧已经踩过并修掉了同一个坑：`graph_3d_m1_hdl_bt.yaml` 里加了 `v8.fw.path_goal3d`
+仿真侧已经踩过并修掉了同一个坑：`graph_3d_m1_hdl_bt.yaml` 里加了 `nav.fw.path_goal3d`
 沿全局路径逐点重发，并在该图的 `bt` 段注释里写明原因（"FollowPath 只发一次 ⇒ 车只走 0.30 m"）。
 该修法**可直接搬到真机图**：`manifest_path_goal3d.json` 的 `execution.modes` 含 `real_robot`。
 
 已改（2026-11-24，真人当轮授权"两个都做了"，仍属**离线改动**、未上机）：
 
-- `graph_3d_robot_bt.yaml` 增 `path_goal` 实例（`v8.fw.path_goal3d`，端口全用 manifest 默认）；
-- `bt.out_goal_topic` 由 `/v8/local/goal` 改为哑话题 `/v8/bt/goal_request`；
+- `graph_3d_robot_bt.yaml` 增 `path_goal` 实例（`nav.fw.path_goal3d`，端口全用 manifest 默认）；
+- `bt.out_goal_topic` 由 `/nav/local/goal` 改为哑话题 `/nav/bt/goal_request`；
 - 边改为 `global.path → path_goal.path`、`path_goal.goal → local.goal`（原 `bt.out_goal → local.goal` 已摘）；
 - 文件头原「path_goal is absent」的说明一并更正，写清 SyncActionNode ＋ 步进式的因果。
 

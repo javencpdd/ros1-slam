@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.gait_guard",
+  "id": "nav.fw.gait_guard",
   "version": "0.1.0",
   "roles": [
     "middleware"
@@ -27,30 +27,30 @@
       {
         "name": "map",
         "type": "std_msgs/String",
-        "topic": "/v8_support_map",
+        "topic": "/nav_support_map",
         "schema": "support_map/v1"
       },
       {
         "name": "path",
         "type": "nav_msgs/Path",
-        "topic": "/v8/3d/global/path"
+        "topic": "/nav/3d/global/path"
       },
       {
         "name": "pose",
         "type": "geometry_msgs/PoseStamped",
-        "topic": "/v8/local/pose"
+        "topic": "/nav/local/pose"
       }
     ],
     "outputs": [
       {
         "name": "gait",
         "type": "std_msgs/String",
-        "topic": "/v8/chassis/gait"
+        "topic": "/nav/chassis/gait"
       },
       {
         "name": "status",
         "type": "std_msgs/String",
-        "topic": "/v8/gait_guard/status"
+        "topic": "/nav/gait_guard/status"
       }
     ]
   },

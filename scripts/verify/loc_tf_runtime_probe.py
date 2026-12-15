@@ -39,10 +39,10 @@ def main():
 
     rospy.init_node('loc_tf_runtime_probe', anonymous=True, disable_signals=True)
     state = {'pose': [], 'plan': [], 'gt': [], 'ok': []}
-    rospy.Subscriber('/v8/local/pose', PoseStamped, lambda m: state['pose'].append(pose_of(m)), queue_size=20)
-    rospy.Subscriber('/v8/local/pose_plan', PoseStamped, lambda m: state['plan'].append(pose_of(m)), queue_size=20)
+    rospy.Subscriber('/nav/local/pose', PoseStamped, lambda m: state['pose'].append(pose_of(m)), queue_size=20)
+    rospy.Subscriber('/nav/local/pose_plan', PoseStamped, lambda m: state['plan'].append(pose_of(m)), queue_size=20)
     rospy.Subscriber('/sim/odom_gt', Odometry, lambda m: state['gt'].append(pose_of(m)), queue_size=20)
-    rospy.Subscriber('/v8/local/localization_ok', Bool, lambda m: state['ok'].append(bool(m.data)), queue_size=5)
+    rospy.Subscriber('/nav/local/localization_ok', Bool, lambda m: state['ok'].append(bool(m.data)), queue_size=5)
 
     buffer = tf2_ros.Buffer()
     tf2_ros.TransformListener(buffer)

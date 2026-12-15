@@ -63,8 +63,8 @@ def main():
 
     status = []
     rospy.init_node('replay_control_check', anonymous=True)
-    rospy.Subscriber('/v8/local/pose', __import__('geometry_msgs.msg', fromlist=['PoseStamped']).PoseStamped, on_pose)
-    rospy.Subscriber('/v8/3d/global/path', Path, on_path)
+    rospy.Subscriber('/nav/local/pose', __import__('geometry_msgs.msg', fromlist=['PoseStamped']).PoseStamped, on_pose)
+    rospy.Subscriber('/nav/3d/global/path', Path, on_path)
     rospy.Subscriber('/visualization/replay/control_status', String,
                      lambda m: status.append((time.monotonic(), m.data)))
     cmd_pub = rospy.Publisher('/visualization/replay/command', String, queue_size=10)

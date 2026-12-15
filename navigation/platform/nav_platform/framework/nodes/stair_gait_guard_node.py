@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gait decision node: stair look-ahead -> /v8/chassis/gait.
+"""Gait decision node: stair look-ahead -> /nav/chassis/gait.
 
 Pure decision logic lives in GaitDecision (unit-tested); this wrapper only moves
 ROS messages. It never publishes a velocity: the chassis bridge is the only
@@ -50,11 +50,11 @@ class GaitGuardNode(object):
             raise ValueError('stationary_s must be a non-negative finite number')
         if not math.isfinite(self.stationary_eps_m) or self.stationary_eps_m <= 0.:
             raise ValueError('stationary_eps_m must be a positive finite number')
-        self.map_topic = rospy.get_param('~map_topic', '/v8_support_map')
-        self.path_topic = rospy.get_param('~path_topic', '/v8/3d/global/path')
-        self.pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
-        self.gait_topic = rospy.get_param('~gait_topic', '/v8/chassis/gait')
-        self.status_topic = rospy.get_param('~status_topic', '/v8/gait_guard/status')
+        self.map_topic = rospy.get_param('~map_topic', '/nav_support_map')
+        self.path_topic = rospy.get_param('~path_topic', '/nav/3d/global/path')
+        self.pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
+        self.gait_topic = rospy.get_param('~gait_topic', '/nav/chassis/gait')
+        self.status_topic = rospy.get_param('~status_topic', '/nav/gait_guard/status')
 
         self.decision = GaitDecision(self.enter_m, self.exit_m, self.min_step_m,
                                      self.max_step_m,
@@ -79,7 +79,7 @@ class GaitGuardNode(object):
         # 在册多处引用本件 :38-39「只发 flat_mid / high_step 两个步态名」，
         # 故上面 1—39 行不得改动；新逻辑一律追加在此之后。
         # 默认 gate_source=declared、perception_mode=shadow 时，
-        # /v8/chassis/gait 的输出与改造前逐字一致（可用双版本对表证明）。
+        # /nav/chassis/gait 的输出与改造前逐字一致（可用双版本对表证明）。
         from robots_gait import gait_gates
         import terrain_observer
         self._gait_gates = gait_gates
@@ -124,7 +124,7 @@ class GaitGuardNode(object):
         self.elevation_topic = rospy.get_param(
             '~elevation_topic', '/elevation_mapping/elevation_map')
         self.terrain_topic = rospy.get_param('~terrain_topic',
-                                             '/v8/gait_guard/terrain')
+                                             '/nav/gait_guard/terrain')
         self.terrain_resolution = float(rospy.get_param('~terrain_resolution', 0.05))
         self.terrain_lookahead_m = float(
             rospy.get_param('~terrain_lookahead_m', self.lookahead_m))
@@ -161,7 +161,7 @@ class GaitGuardNode(object):
         self.pose = (msg.pose.position.x, msg.pose.position.y, msg.pose.position.z)
 
     def on_elevation(self, msg):
-        """GridMap -> 地形特征。只发影子诊断话题，不写 /v8/chassis/gait。"""
+        """GridMap -> 地形特征。只发影子诊断话题，不写 /nav/chassis/gait。"""
         try:
             layer = msg.data[0]
             n_rows = int(layer.layout.dim[1].size)
@@ -259,5 +259,5 @@ class GaitGuardNode(object):
 
 
 if __name__ == '__main__':
-    rospy.init_node('v8_gait_guard')
+    rospy.init_node('nav_gait_guard')
     GaitGuardNode().spin()

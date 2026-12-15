@@ -2,8 +2,8 @@
 """R2-06 EST 生产控制链同步采样探针。
 
 用途：在**同一次真实 ROS 运行**里对齐采样四跳
-  local(/v8/local/cmd_vel_3d) -> mux(/v8/mux/cmd_vel_arb)
-  -> candidate(/v8/safety/candidate) -> safety(/cmd_vel)
+  local(/nav/local/cmd_vel_3d) -> mux(/nav/mux/cmd_vel_arb)
+  -> candidate(/nav/safety/candidate) -> safety(/cmd_vel)
 并同时记录 BT/Safety/Local 状态与接触位姿，用来判「哪一跳断」而不是靠状态自报。
 
 判据边界（不得由本探针放宽）：
@@ -143,9 +143,9 @@ def main():
     parser.add_argument('--goal-seq', type=int, default=1,
                         help='直发局部目标时的身份序号（local require_goal_seq）')
     parser.add_argument('--local-goal', action='store_true',
-                        help='把 goal 直接发到 /v8/local/goal（旧通道，require_task_meta 下会被忽略）')
+                        help='把 goal 直接发到 /nav/local/goal（旧通道，require_task_meta 下会被忽略）')
     parser.add_argument('--local-task', action='store_true',
-                        help='把 goal 作为原子任务发到 /v8/local/goal_task（局部任务公共入口）')
+                        help='把 goal 作为原子任务发到 /nav/local/goal_task（局部任务公共入口）')
     parser.add_argument('--path', default='',
                         help='x,y,z;x,y,z;... 直接发 nav_msgs/Path 给 path_goal（不经全局规划）')
     parser.add_argument('--cancel-at', type=float, default=0.0)
@@ -166,12 +166,12 @@ def main():
     probe = ChainProbe(args.seconds, args.sample_hz)
     started = probe.started
 
-    goal_pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1)
-    local_goal_pub = rospy.Publisher('/v8/local/goal', PoseStamped, queue_size=1)
-    local_task_pub = rospy.Publisher('/v8/local/goal_task', String, queue_size=1)
-    path_pub = rospy.Publisher('/v8/3d/global/path', Path, queue_size=1)
-    cancel_pub = rospy.Publisher('/v8/bt/cancel', String, queue_size=1)
-    stop_pub = rospy.Publisher('/v8/safety/stop', String, queue_size=1)
+    goal_pub = rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=1)
+    local_goal_pub = rospy.Publisher('/nav/local/goal', PoseStamped, queue_size=1)
+    local_task_pub = rospy.Publisher('/nav/local/goal_task', String, queue_size=1)
+    path_pub = rospy.Publisher('/nav/3d/global/path', Path, queue_size=1)
+    cancel_pub = rospy.Publisher('/nav/bt/cancel', String, queue_size=1)
+    stop_pub = rospy.Publisher('/nav/safety/stop', String, queue_size=1)
 
     def bind(name, topic, cls, transform=None):
         def handler(msg):
@@ -184,9 +184,9 @@ def main():
         rospy.Subscriber(topic, cls, handler, queue_size=100)
 
     # ★局部规划器输出是 TwistStamped；用裸 Twist 订阅会静默收不到（首轮探针踩过）★
-    bind('local', '/v8/local/cmd_vel_3d', TwistStamped,
+    bind('local', '/nav/local/cmd_vel_3d', TwistStamped,
          lambda m: twist_row(m.twist, time.monotonic() - started))
-    bind('mux', '/v8/mux/cmd_vel_arb', Twist,
+    bind('mux', '/nav/mux/cmd_vel_arb', Twist,
          lambda m: twist_row(m, time.monotonic() - started))
     bind('cmd', '/cmd_vel', Twist,
          lambda m: twist_row(m, time.monotonic() - started))
@@ -207,12 +207,12 @@ def main():
             'request_id': (payload.get('identity') or {}).get('request_id'),
         }
 
-    bind('candidate', '/v8/safety/candidate', String, candidate_row)
+    bind('candidate', '/nav/safety/candidate', String, candidate_row)
 
     def text_row(msg):
         return {'text': msg.data, 't': round(time.monotonic() - started, 3)}
-    bind('safety', '/v8/safety/status', String, text_row)
-    bind('safety_stop', '/v8/safety/stop_status', String, text_row)
+    bind('safety', '/nav/safety/status', String, text_row)
+    bind('safety_stop', '/nav/safety/stop_status', String, text_row)
 
     def status_row(msg):
         payload = json_or_none(msg.data) or {}
@@ -224,7 +224,7 @@ def main():
             'cancel_requested': payload.get('cancel_requested'),
             'localization_ok': payload.get('localization_ok'),
         }
-    bind('bt', '/v8/bt/status', String, status_row)
+    bind('bt', '/nav/bt/status', String, status_row)
 
     def local_status_row(msg):
         payload = json_or_none(msg.data) or {}
@@ -241,7 +241,7 @@ def main():
             # 任务受理/执行身份的证据面：mission/goal/result 来自 local 的 contract 快照。
             'contract': payload.get('contract'),
         }
-    bind('local_status', '/v8/local/status', String, local_status_row)
+    bind('local_status', '/nav/local/status', String, local_status_row)
 
     def pose_row(msg):
         p = msg.pose.position
@@ -250,8 +250,8 @@ def main():
                 't': round(time.monotonic() - started, 3)}
     # ★位移读数必须用生产输入通道★：局部规划器消费 loc.pose_plan（规划接触参考），
     # 探针改看 pose_plan 才与运行期接线一致；连续 pose 单独留作对照观测。
-    bind('pose', '/v8/local/pose_plan', PoseStamped, pose_row)
-    bind('pose_raw', '/v8/local/pose', PoseStamped, pose_row)
+    bind('pose', '/nav/local/pose_plan', PoseStamped, pose_row)
+    bind('pose_raw', '/nav/local/pose', PoseStamped, pose_row)
 
     goal = None
     if args.goal:
@@ -267,7 +267,7 @@ def main():
         deadline = wait_t0 + float(args.ready_timeout)
         while time.monotonic() < deadline and not rospy.is_shutdown():
             try:
-                state = json.loads(rospy.wait_for_message('/v8/local/status', String, timeout=2).data)
+                state = json.loads(rospy.wait_for_message('/nav/local/status', String, timeout=2).data)
             except rospy.ROSException:
                 ready['checks'] += 1
                 continue
@@ -367,7 +367,7 @@ def main():
                                      'points': len(path.poses)})
             elif args.local_task:
                 # ★局部任务公共入口★：身份与位姿同一条消息，mission_id 为任务身份。
-                # legacy /v8/local/goal 在 require_task_meta 下会被静默忽略（实测 E_LOCAL_NOT_READY）。
+                # legacy /nav/local/goal 在 require_task_meta 下会被静默忽略（实测 E_LOCAL_NOT_READY）。
                 generation = None
                 if gate is not None:
                     generation = gate.state()[1]

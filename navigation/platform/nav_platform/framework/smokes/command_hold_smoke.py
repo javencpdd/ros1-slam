@@ -82,7 +82,7 @@ def main():
     try:
         time.sleep(3)
         rospy.init_node('r1020_smoke', anonymous=True, disable_signals=True)
-        hold_pub = rospy.Publisher('/lite3/supervisor/hold', Bool,
+        hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool,
                                    queue_size=1, latch=True)
         mux = start(['roslaunch', LAUNCH], '/tmp/r1020_mux.log')
         time.sleep(4)

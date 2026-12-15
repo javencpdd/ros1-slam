@@ -2,7 +2,7 @@
 """HDL 断流逐级定位（2026-11-26 裁决①）：按链路顺序找**第一个没有数据的环节**。
 
 链路：`/rslidar_points` → `/velodyne_points` → `/hdl_odom_raw` → `/hdl_odom`
-      → `/v8/local/pose` → `/odom_world`
+      → `/nav/local/pose` → `/odom_world`
 
 每一级只回答三个问题（不做任何"重启"动作）：
   · 有没有 publisher / subscriber（`rosnode info` 那层的连接面）
@@ -22,7 +22,7 @@ import sys
 import rospy
 
 CHAIN = ['/rslidar_points', '/velodyne_points', '/hdl_odom_raw', '/hdl_odom',
-         '/v8/local/pose', '/odom_world']
+         '/nav/local/pose', '/odom_world']
 
 
 def topic_type(topic):

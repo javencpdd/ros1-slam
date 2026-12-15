@@ -2,7 +2,7 @@
 """导航到达核对：按 POSE_TOPIC 的**实际类型**取算法位姿，与真值一起判到达。
 
 为什么要独立成文件：原来这段是 `p4_regression.sh` 里的内联 heredoc，既硬编码 `Odometry`
-（M2 的 `/v8/local/pose` 是 PoseStamped，必然超时），又读不到未导出的环境变量。
+（M2 的 `/nav/local/pose` 是 PoseStamped，必然超时），又读不到未导出的环境变量。
 """
 import json
 import math
@@ -30,7 +30,7 @@ def main():
     g = rospy.wait_for_message('/sim/odom_gt', Odometry, timeout=10).pose.pose.position
     bt = {}
     try:
-        bt = json.loads(rospy.wait_for_message('/v8/bt/status', String, timeout=3).data)
+        bt = json.loads(rospy.wait_for_message('/nav/bt/status', String, timeout=3).data)
     except Exception:
         pass
     res = {'pose_topic': topic, 'pose_type': mtype, 'goal': [gx, gy],

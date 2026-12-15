@@ -1,5 +1,5 @@
 {
- "id": "v8.odometry.lite3_slam",
+ "id": "nav.odometry.slam",
  "version": "0.1.0",
  "roles": [
   "odometry",
@@ -29,7 +29,7 @@
   "license": "Proprietary",
   "commit": "0.1.0"
  },
- "adapter_entry": "faster_lio_adapter 包装（算法启动；liveness /lite3/liveness/m1_slam）",
+ "adapter_entry": "faster_lio_adapter 包装（算法启动；liveness /robot/liveness/m1_slam）",
  "schema_version": 3,
  "dimensions": 3,
  "ports": {

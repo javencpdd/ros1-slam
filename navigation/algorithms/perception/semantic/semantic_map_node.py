@@ -25,12 +25,12 @@ def main():
     from std_msgs.msg import String
     from std_srvs.srv import Trigger, TriggerResponse
 
-    rospy.init_node('v8_semantic_map')
+    rospy.init_node('nav_semantic_map')
     paths = _paths(rospy.get_param('~semantic_files', []))
     if not paths:
         raise ValueError('semantic_files must contain at least one map')
     catalog = semantic_map.SemanticCatalog().load_files(paths)
-    prefix = rospy.get_param('~topic_prefix', '/v8/semantics')
+    prefix = rospy.get_param('~topic_prefix', '/nav/semantics')
     status_topic = rospy.get_param('~status_topic', prefix + '/status')
     publishers = {map_id: rospy.Publisher('%s/%s' % (prefix, map_id), String,
                                           queue_size=1, latch=True)

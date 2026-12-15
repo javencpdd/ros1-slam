@@ -40,8 +40,8 @@ class ProbeContractTest(unittest.TestCase):
     def test_probe_publishes_start_on_the_declared_topic(self):
         text = PROBE.read_text()
         self.assertIn("'--start-topic'", text, '探针没有起点话题参数')
-        self.assertIn("default='/v8/3d/global/start'", text,
-                      '探针默认起点话题与图契约不一致（应为 /v8/3d/global/start）')
+        self.assertIn("default='/nav/3d/global/start'", text,
+                      '探针默认起点话题与图契约不一致（应为 /nav/3d/global/start）')
         self.assertIn('start_pub.publish', text, '探针没有实际发布起点')
 
     def test_planner_requires_start_before_planning(self):

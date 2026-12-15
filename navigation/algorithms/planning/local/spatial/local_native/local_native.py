@@ -1,7 +1,7 @@
 """Compatibility façade for the split local planning/tracking engine (R3-02).
 
 Implementations live in ``local_motion.base`` (shared geometry), ``planner_core``
-(search) and ``lite3_track`` (tracking). External callers and tests keep using
+(search) and ``track`` (tracking). External callers and tests keep using
 ``import local_native``; ``track_segment``/``command`` stay patchable module
 attributes because the ROS controller calls them through this module.
 """
@@ -32,8 +32,8 @@ asdict = _base.asdict
 
 def _tracking_module():
     try:
-        import lite3_track
-        return lite3_track
+        import track
+        return track
     except ModuleNotFoundError:
         pass
     candidates = []
@@ -50,9 +50,9 @@ def _tracking_module():
     for candidate in candidates:
         if candidate.is_dir():
             sys.path.insert(0, str(candidate))
-            import lite3_track
-            return lite3_track
-    raise ModuleNotFoundError('lite3_track (tracking package)')
+            import track
+            return track
+    raise ModuleNotFoundError('track (tracking package)')
 
 
 def track_segment(map_value, result, pose, now, obstacles, config=None, control_period_s=.05,

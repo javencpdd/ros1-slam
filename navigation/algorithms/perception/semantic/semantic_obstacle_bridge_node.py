@@ -14,11 +14,11 @@ def main():
     import rospy
     from std_msgs.msg import String
 
-    rospy.init_node('v8_semantic_obstacles')
+    rospy.init_node('nav_semantic_obstacles')
     semantic_topic = rospy.get_param('~semantic_topic', '')
     if not semantic_topic:
         raise ValueError('semantic_topic is required')
-    obstacles_topic = rospy.get_param('~obstacles_topic', '/v8/local/obstacles')
+    obstacles_topic = rospy.get_param('~obstacles_topic', '/nav/local/obstacles')
     status_topic = rospy.get_param('~status_topic', obstacles_topic + '/status')
     publisher = rospy.Publisher(obstacles_topic, String, queue_size=1, latch=True)
     status_pub = rospy.Publisher(status_topic, String, queue_size=10, latch=True)

@@ -25,7 +25,7 @@ def main():
     rospy.Subscriber('/cmd_vel', Twist,
                      lambda m: cmd.update(t=time.time(), v=(m.linear.x, m.linear.y, m.angular.z)))
     pub_src = rospy.Publisher('/follow/cmd_vel', Twist, queue_size=5)
-    pub_hold = rospy.Publisher('/lite3/supervisor/hold', Bool, queue_size=1)
+    pub_hold = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=1)
 
     def wait_for(pred, timeout, label):
         deadline = time.time() + timeout

@@ -25,7 +25,7 @@ def main():
     parser.add_argument('--target', default='127.0.0.1:5015')
     parser.add_argument('--out')
     args = parser.parse_args()
-    rospy.init_node('v8_boundary_s2_check')
+    rospy.init_node('nav_boundary_s2_check')
     bind_host, bind_port = args.bind.rsplit(':', 1)
     target_host, target_port = args.target.rsplit(':', 1)
     receiver = CommandReceiver((bind_host, int(bind_port)))

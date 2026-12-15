@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.safety_mux_lite3",
+ "id": "nav.fw.safety_mux",
  "version": "0.1.0",
  "roles": [
   "safety_arbiter"
@@ -34,13 +34,13 @@
    {
     "name": "hold",
     "type": "std_msgs/Bool",
-    "topic": "/lite3/supervisor/hold",
+    "topic": "/robot/supervisor/hold",
     "required": false
    },
    {
     "name": "cap",
     "type": "std_msgs/Float32",
-    "topic": "/v8/safety/speed_cap",
+    "topic": "/nav/safety/speed_cap",
     "required": false
    }
   ],

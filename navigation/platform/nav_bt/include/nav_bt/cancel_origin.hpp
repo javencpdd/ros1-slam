@@ -8,19 +8,19 @@ namespace nav_bt
 {
 // 取消信号的来路判定（2026-11-22 T-20261122-04 第二施工段）。
 //
-// 背景：`/v8/local/cancel` 不止一个写者。本节点（CancelStop／StopExecutor）会写，
+// 背景：`/nav/local/cancel` 不止一个写者。本节点（CancelStop／StopExecutor）会写，
 // 全局适配器自诊断会写，操作员也可能直接写。执行层收到谁写的都照办，回一条
-// `seq:outcome` 到 `/v8/local/cancel_ack`——回执里**没有来源字段**。
+// `seq:outcome` 到 `/nav/local/cancel_ack`——回执里**没有来源字段**。
 //
 // 第一施工段的判据只看回执本身（已确认、号非自持、没记过账、手里有活腿），活体实测
 // 暴露两个洞：腿在 mission 成功收尾时不清零，于是空闲期也「有活腿」；孤零零一条回执
 // 与「真有人取消」在回执面上不可分，于是无关回执会误停。
 //
 // 这一段改成**同号三通道互证**，三条通道都是同一件事的独立投影：
-//   甲 线上帧：`/v8/local/cancel` 上出现一条号不是本节点发的帧（帧本身就是那件事）；
+//   甲 线上帧：`/nav/local/cancel` 上出现一条号不是本节点发的帧（帧本身就是那件事）；
 //   乙 后端回显：`/global_path/status` 的 `E_FAR_CANCEL_RECEIVED` 带着它收到的 seq
 //      （适配器只会在这个理由下把号带出来，见 far_node.on_cancel）；
-//   丙 执行层回执：`/v8/local/cancel_ack` 的 `seq:cancelled`。
+//   丙 执行层回执：`/nav/local/cancel_ack` 的 `seq:cancelled`。
 //
 // 判定只用三件事，一件都不靠猜：
 //   1. 这条 seq 是不是**本节点自己发的**——精确集合成员，不按号段猜来源；

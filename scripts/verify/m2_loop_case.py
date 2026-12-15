@@ -85,7 +85,7 @@ def cmd_outside_active(rows):
     for r in rows:
         t = r.get('topic')
         d = r.get('data') or {}
-        if t == '/v8/safety/status':
+        if t == '/nav/safety/status':
             s = d.get('data') or ''
             cur = s.split('|')[0]
         elif t == '/cmd_vel':
@@ -129,7 +129,7 @@ def case_normal(a, rows, gt):
     for r in rows:
         t = r.get('topic')
         dta = r.get('data') or {}
-        if t == '/v8/bt/status' and dta.get('data'):
+        if t == '/nav/bt/status' and dta.get('data'):
             try:
                 j = json.loads(dta['data'])
             except Exception:  # noqa: BLE001
@@ -137,7 +137,7 @@ def case_normal(a, rows, gt):
             if j.get('outcome') == 'reached':
                 bt_reached = True
                 bt_seq = j.get('outcome_seq')
-        elif t == '/v8/bt/arrived' and isinstance(dta.get('data'), bool) and dta['data']:
+        elif t == '/nav/bt/arrived' and isinstance(dta.get('data'), bool) and dta['data']:
             arrived_true = True
     cmd = cmd_outside_active(rows)
     checks = {
@@ -165,7 +165,7 @@ def case_normal(a, rows, gt):
 def case_obstacle(a, rows, gt):
     boxes = []
     for r in rows:
-        if r.get('topic') != '/v8/local/obstacles':
+        if r.get('topic') != '/nav/local/obstacles':
             continue
         d = (r.get('data') or {}).get('data')
         if not d:
@@ -258,11 +258,11 @@ def case_cancel(a, rows, gt, events):
         d = (r.get('data') or {}).get('data')
         if not d:
             continue
-        if t == '/v8/bt/status' and '"cancel_ack":"cancelled"' in d.replace(' ', ''):
+        if t == '/nav/bt/status' and '"cancel_ack":"cancelled"' in d.replace(' ', ''):
             ack_bt = True
             if ack_bt_sim is None:
                 ack_bt_sim = sim_of(gt, r['t_mono'])
-        if t == '/v8/local/status':
+        if t == '/nav/local/status':
             try:
                 j = json.loads(d)
             except Exception:  # noqa: BLE001
@@ -276,7 +276,7 @@ def case_cancel(a, rows, gt, events):
                     revoked = True
             except Exception:  # noqa: BLE001
                 pass
-        if t == '/v8/safety/stop_status' and 'stopped' in d:
+        if t == '/nav/safety/stop_status' and 'stopped' in d:
             stop_evidence = True
     cancel_sim = None
     replay_sim = None
@@ -325,7 +325,7 @@ def case_cancel(a, rows, gt, events):
     new_motion = None
     t_new = None
     for r in rows:
-        if r.get('topic') != '/v8/bt/goal_task':
+        if r.get('topic') != '/nav/bt/goal_task':
             continue
         d = (r.get('data') or {}).get('data') or ''
         m9 = re.search(r'"mission_id":\s*(\d+)', d)
@@ -409,7 +409,7 @@ def case_locloss(a, rows, gt, events):
         if e.get('event') == 'lio_killed':
             kill_mono = e.get('mono')
     for r in rows:
-        if r.get('topic') != '/v8/safety/status':
+        if r.get('topic') != '/nav/safety/status':
             continue
         d = (r.get('data') or {}).get('data') or ''
         if d.startswith('HOLD') and kill is not None:
@@ -440,7 +440,7 @@ def case_locloss(a, rows, gt, events):
         recovery10 = gmoved(gt, restart, restart + 10.0)
     bt_failed = False
     for r in rows:
-        if r.get('topic') == '/v8/bt/status' and r.get('data', {}).get('data'):
+        if r.get('topic') == '/nav/bt/status' and r.get('data', {}).get('data'):
             try:
                 j = json.loads(r['data']['data'])
                 if j.get('outcome') == 'failed':

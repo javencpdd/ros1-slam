@@ -276,8 +276,8 @@ def main():
     from rosgraph_msgs.msg import Clock
     rospy.Subscriber("/clock", Clock, st.on_clock, queue_size=5, buff_size=2 ** 22)
     rospy.Subscriber("/LIO/odom_vehicle", Odometry, st.on_odom, queue_size=5, buff_size=2 ** 22)
-    rospy.Subscriber("/lite3/scan/arrived", Bool, st.on_arrived, queue_size=5)
-    rospy.Subscriber("/lite3/scan/arrival_dist", Float32, st.on_dist, queue_size=5)
+    rospy.Subscriber("/robot/scan/arrived", Bool, st.on_arrived, queue_size=5)
+    rospy.Subscriber("/robot/scan/arrival_dist", Float32, st.on_dist, queue_size=5)
     from scan_planner.msg import Bspline
     rospy.Subscriber("/planning/bspline", Bspline, st.on_bs, queue_size=5, buff_size=2 ** 24)
     rospy.Subscriber("/grid_map/occupancy", PointCloud2, st.on_occ, queue_size=2, buff_size=2 ** 26)

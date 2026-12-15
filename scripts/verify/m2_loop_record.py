@@ -20,29 +20,29 @@ from nav_msgs.msg import Odometry, Path
 from std_msgs.msg import Bool, String
 
 DEFAULT_TOPICS = {
-    '/v8/bt/goal': PoseStamped,
-    '/v8/bt/goal_task': String,
-    '/v8/bt/goal_mission': String,
-    '/v8/bt/status': String,
-    '/v8/bt/arrived': Bool,
-    '/v8/3d/global/path': Path,
-    '/v8/3d/global/status': String,
-    '/v8/local/waypoint_stream': String,
-    '/v8/local/goal': PoseStamped,
-    '/v8/local/status': String,
-    '/v8/local/obstacles': String,
-    '/v8/local/localization_status': String,
-    '/v8/local/localization_ok': Bool,
-    '/v8/local/cancel': String,
-    '/v8/local/cancel_ack': String,
-    '/v8/3d/path_goal/status': String,
-    '/v8/3d/mux/status': String,
-    '/v8/mux/cmd_vel_arb': Twist,
-    '/v8/safety/status': String,
-    '/v8/safety/stop_status': String,
-    '/v8/safety/health': String,
+    '/nav/bt/goal': PoseStamped,
+    '/nav/bt/goal_task': String,
+    '/nav/bt/goal_mission': String,
+    '/nav/bt/status': String,
+    '/nav/bt/arrived': Bool,
+    '/nav/3d/global/path': Path,
+    '/nav/3d/global/status': String,
+    '/nav/local/waypoint_stream': String,
+    '/nav/local/goal': PoseStamped,
+    '/nav/local/status': String,
+    '/nav/local/obstacles': String,
+    '/nav/local/localization_status': String,
+    '/nav/local/localization_ok': Bool,
+    '/nav/local/cancel': String,
+    '/nav/local/cancel_ack': String,
+    '/nav/3d/path_goal/status': String,
+    '/nav/3d/mux/status': String,
+    '/nav/mux/cmd_vel_arb': Twist,
+    '/nav/safety/status': String,
+    '/nav/safety/stop_status': String,
+    '/nav/safety/health': String,
     '/cmd_vel': Twist,
-    '/v8/local/pose': PoseStamped,
+    '/nav/local/pose': PoseStamped,
     '/sim/odom_gt': Odometry,
     '/Odometry': Odometry,
 }
@@ -162,7 +162,7 @@ def main():
             summary['goal_xy'] = [args.goal_x, args.goal_y]
             summary['gt_final_distance_m'] = round(ds[-1], 4)
             summary['gt_min_distance_m'] = round(min(ds), 4)
-    est = [v for v in values('/v8/local/pose') if 'xyz' in v]
+    est = [v for v in values('/nav/local/pose') if 'xyz' in v]
     if est:
         summary['pose_est'] = {'n': len(est), 'first': est[0]['xyz'], 'last': est[-1]['xyz']}
     cmd = [v for v in values('/cmd_vel') if 'v' in v]
@@ -172,16 +172,16 @@ def main():
                               'max_v': round(max(v['v'] for v in cmd), 4),
                               'max_wz': round(max(abs(v.get('wz', 0.0)) for v in cmd), 4),
                               'last': cmd[-1]}
-    arb = [v for v in values('/v8/mux/cmd_vel_arb') if 'v' in v]
+    arb = [v for v in values('/nav/mux/cmd_vel_arb') if 'v' in v]
     if arb:
         summary['cmd_vel_arb'] = {'n': len(arb),
                                   'nonzero_n': sum(1 for v in arb
                                                    if v['v'] > 1e-3 or abs(v.get('wz', 0.0)) > 1e-3)}
-    paths = [v for v in values('/v8/3d/global/path') if 'n' in v]
+    paths = [v for v in values('/nav/3d/global/path') if 'n' in v]
     if paths:
         summary['global_path'] = {'n': len(paths), 'last_n': paths[-1]['n'],
                                   'last': paths[-1]['poses'][-1] if paths[-1]['poses'] else None}
-    tasks = values('/v8/bt/goal_task')
+    tasks = values('/nav/bt/goal_task')
     if tasks:
         parsed = []
         for item in tasks:
@@ -191,16 +191,16 @@ def main():
                 parsed.append({'raw': item['data'][:200]})
         summary['goal_task'] = parsed[-1]
         summary['goal_task_n'] = len(tasks)
-    goals = values('/v8/bt/goal')
+    goals = values('/nav/bt/goal')
     if goals:
         summary['goal_first'] = goals[0]
         summary['goal_last'] = goals[-1]
-    local_goals = [v for v in values('/v8/local/goal') if 'xyz' in v]
+    local_goals = [v for v in values('/nav/local/goal') if 'xyz' in v]
     if local_goals:
         summary['local_goal'] = {'n': len(local_goals),
                                  'first': local_goals[0]['xyz'],
                                  'last': local_goals[-1]['xyz']}
-    streams = values('/v8/local/waypoint_stream')
+    streams = values('/nav/local/waypoint_stream')
     if streams:
         seqs = []
         for item in streams:
@@ -212,21 +212,21 @@ def main():
                 pass
         summary['waypoint_stream_n'] = len(streams)
         summary['waypoint_stream_seqs'] = [s for s in seqs if s is not None]
-    bt = values('/v8/bt/status')
+    bt = values('/nav/bt/status')
     if bt:
         summary['bt_status_n'] = len(bt)
         try:
             summary['bt_status_last'] = json.loads(bt[-1]['data'])
         except Exception:  # noqa: BLE001
             summary['bt_status_last'] = {'raw': bt[-1]['data'][:500]}
-    safety = values('/v8/safety/status')
+    safety = values('/nav/safety/status')
     if safety:
         summary['safety_status_n'] = len(safety)
         summary['safety_status_last'] = safety[-1]['data'][:800]
-    ack = values('/v8/local/cancel_ack')
+    ack = values('/nav/local/cancel_ack')
     if ack:
         summary['cancel_ack'] = ack[-1]['data'][:800]
-    local_status = values('/v8/local/status')
+    local_status = values('/nav/local/status')
     if local_status:
         summary['local_status_n'] = len(local_status)
         summary['local_status_last'] = local_status[-1]['data'][:2000]

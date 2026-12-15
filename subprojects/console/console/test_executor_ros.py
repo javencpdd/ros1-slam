@@ -66,9 +66,9 @@ class ExecutorRosTest(unittest.TestCase):
         os.environ['ROS_MASTER_URI'] = free_master()
         rospy.init_node('test_executor_ros', anonymous=True, disable_signals=True)
         got = {'goal': None, 'task': None}
-        rospy.Subscriber('/v8/bt/goal', PoseStamped,
+        rospy.Subscriber('/nav/bt/goal', PoseStamped,
                          lambda m: got.__setitem__('goal', m), queue_size=5)
-        rospy.Subscriber('/v8/bt/goal_task', String,
+        rospy.Subscriber('/nav/bt/goal_task', String,
                          lambda m: got.__setitem__('task', json.loads(m.data)), queue_size=5)
         deadline = time.time() + 12
         while time.time() < deadline and (got['goal'] is None or got['task'] is None):
@@ -84,7 +84,7 @@ class ExecutorRosTest(unittest.TestCase):
 
         queue = Path(self.tmp.name) / 'tasks.dir'
         (queue / 'task-testc.cancel').write_text('{}')
-        ack = rospy.Publisher('/v8/local/cancel_ack', String, queue_size=5)
+        ack = rospy.Publisher('/nav/local/cancel_ack', String, queue_size=5)
         cmd = rospy.Publisher('/cmd_vel', Twist, queue_size=10)
         time.sleep(1.0)
         ack.publish(String(data=json.dumps({'reason': 'E_LOCAL_CANCELLED'})))

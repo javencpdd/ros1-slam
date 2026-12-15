@@ -7,14 +7,14 @@ name: nav3d_gazebo_far
 # 一条：gazebo fixture 里没有 gait_guard 实例，三点路径无人订阅，故不设 gait_path_topic）。
 instances:
   - id: map
-    component: v8.fw.map_file
-    namespace: /v8/3d/map
+    component: nav.fw.map_file
+    namespace: /nav/3d/map
     params:
       map_json: data/maps/generated/nist_sensor_v2.json
-      map_topic: /v8_support_map
-      status_topic: /v8_map_status
+      map_topic: /nav_support_map
+      status_topic: /nav_map_status
   - id: global
-    component: v8.fw.global_far
+    component: nav.fw.global_far
     # include 不吃 namespace（ROS include 无 ns 参数）；端口话题均为绝对名。
     # params 不受 param_schema 校验：键名必须是 far_stack.launch 的 arg 名，写错了 check 照样绿
     params:
@@ -25,12 +25,12 @@ instances:
       terrain_free_Z: 0.2
       lookahead_m: 1.5
       cloud_topic: /rslidar_points
-      start_topic: /v8/local/pose
-      goal_topic: /v8/3d/global/goal   # ★必须与 bt.planner_goal_topic 同名★：include 型实例不生成 remap（render.py 跳过），话题不同即断线
+      start_topic: /nav/local/pose
+      goal_topic: /nav/3d/global/goal   # ★必须与 bt.planner_goal_topic 同名★：include 型实例不生成 remap（render.py 跳过），话题不同即断线
       path_topic: /global_path
-      gait_path_topic: /v8/gait_guard/path
+      gait_path_topic: /nav/gait_guard/path
       status_topic: /global_path/status
-      arrival_topic: /v8/bt/arrived
+      arrival_topic: /nav/bt/arrived
       # 到达判据 |pose−goal|_3d ≤ hypot(arrival_r_xy, arrival_z_tol)，与 lite3 far 图同值
       arrival_r_xy: 0.25
       arrival_z_tol: 0.30
@@ -40,53 +40,53 @@ instances:
       terrain_flatten: true
       debug_output: false
   - id: path_goal
-    component: v8.fw.path_goal3d
-    namespace: /v8/3d/path_goal
+    component: nav.fw.path_goal3d
+    namespace: /nav/3d/path_goal
   - id: bt
-    component: v8.fw.bt_console
-    namespace: /v8/bt
+    component: nav.fw.bt_console
+    namespace: /nav/bt
     params:
       # tree_file is resolved to an absolute path by app_runner before check.
       tree_file: navigation/platform/nav_bt/trees/navigate_with_planner.xml
-      goal_topic: /v8/bt/goal
-      pose_topic: /v8/local/pose
-      planner_goal_topic: /v8/3d/global/goal
+      goal_topic: /nav/bt/goal
+      pose_topic: /nav/local/pose
+      planner_goal_topic: /nav/3d/global/goal
       path_topic: /global_path          # ★必须等于 FAR 实际输出（include 不吃 remap）
       path_status_topic: /global_path/status
       # 哑话题：本图没有 bt.out_goal 边，必须退回 bt_console 缺省值，否则 BT 仍直写
-      # /v8/local/goal，与 path_goal 成双写者
-      out_goal_topic: /v8/bt/goal_request
-      stop_request_topic: /v8/safety/stop
-      cancel_input_topic: /v8/bt/cancel
-      cancel_topic: /v8/local/cancel
-      cancel_ack_topic: /v8/local/cancel_ack
-      policy_topic: /v8/bt/goal_policy
-      mission_topic: /v8/bt/goal_mission
-      localization_topic: /v8/local/localization_ok
-      arrival_topic: /v8/bt/arrived
+      # /nav/local/goal，与 path_goal 成双写者
+      out_goal_topic: /nav/bt/goal_request
+      stop_request_topic: /nav/safety/stop
+      cancel_input_topic: /nav/bt/cancel
+      cancel_topic: /nav/local/cancel
+      cancel_ack_topic: /nav/local/cancel_ack
+      policy_topic: /nav/bt/goal_policy
+      mission_topic: /nav/bt/goal_mission
+      localization_topic: /nav/local/localization_ok
+      arrival_topic: /nav/bt/arrived
       cancel_ack_timeout: 2.0
       recovery_mode: skip
       retry_max: 1
       retry_delay_s: 0.0
   - id: local
-    component: v8.fw.local_native
-    namespace: /v8/3d/local
+    component: nav.fw.local_native
+    namespace: /nav/3d/local
     config: ../configs/local_native_app_mapped.yaml
     params:
-      cancel_topic: /v8/local/cancel
-      cancel_ack_topic: /v8/local/cancel_ack
+      cancel_topic: /nav/local/cancel
+      cancel_ack_topic: /nav/local/cancel_ack
   - id: mux3d
-    component: v8.fw.cmd3d_mux
-    namespace: /v8/3d/mux
+    component: nav.fw.cmd3d_mux
+    namespace: /nav/3d/mux
     params:
-      cmd_topic: /v8/local/cmd_vel_3d
-      hold_topic: /lite3/supervisor/hold
+      cmd_topic: /nav/local/cmd_vel_3d
+      hold_topic: /robot/supervisor/hold
       output_topic: /cmd_vel
-      status_topic: /v8/3d/mux/status
+      status_topic: /nav/3d/mux/status
       timeout_s: 0.4
   - id: carrier
-    component: v8.fw.gazebo_carrier3d
-    namespace: /v8/3d/carrier
+    component: nav.fw.gazebo_carrier3d
+    namespace: /nav/3d/carrier
     params:
       model_name: app_carrier
       start_x: 0.0
@@ -96,10 +96,10 @@ instances:
       snap_m: 0.03
       rate_hz: 50.0
       cmd_topic: /cmd_vel
-      map_topic: /v8_support_map
-      pose_topic: /v8/local/pose
-      localization_topic: /v8/local/localization_ok
-      status_topic: /v8/3d/carrier/status
+      map_topic: /nav_support_map
+      pose_topic: /nav/local/pose
+      localization_topic: /nav/local/localization_ok
+      status_topic: /nav/3d/carrier/status
       spawn: true
 edges:
   - {from: map.map, to: local.map}

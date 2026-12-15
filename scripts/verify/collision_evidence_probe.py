@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """碰撞现场取证探针（2026-11-26，FAR 复核用）：只记录，不改任何阈值或算法。
 
-为什么要它：FAR 下机器人不动，`/v8/local/status` 只给一句 `E_LOCAL_COLLISION`。
+为什么要它：FAR 下机器人不动，`/nav/local/status` 只给一句 `E_LOCAL_COLLISION`。
 在没拿到"当时位姿 / 目标 / 支撑格 / 障碍包围盒 / 归一化轨迹"之前，任何对地形算法或
 碰撞阈值的修改都是无据的（真人裁决⑤明确禁止先改后证）。
 
 采集内容（一次碰撞只取第一帧，避免刷屏）：
   · 状态：reason / detail / stop / velocity / plan_ms
   · 位姿：`--pose-topic` 的最新一帧（默认 /hdl_odom）
-  · 目标：`/v8/local/goal_task`（原子）或 `/v8/local/goal`（legacy）最近一次
-  · 支撑格：`/v8_support_map`（JSON）在**当前格**与 3x3 邻域的取值（cell id / 高度 / 类型）
-  · 障碍：`/v8/local/obstacles` 里距位姿 --radius 内的框（原样保留，另附距离）
+  · 目标：`/nav/local/goal_task`（原子）或 `/nav/local/goal`（legacy）最近一次
+  · 支撑格：`/nav_support_map`（JSON）在**当前格**与 3x3 邻域的取值（cell id / 高度 / 类型）
+  · 障碍：`/nav/local/obstacles` 里距位姿 --radius 内的框（原样保留，另附距离）
   · 轨迹：最近 --history 条位姿 + cmd（用于离线复放定位差异）
 
 用法：
@@ -38,9 +38,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seconds', type=float, default=60.0)
     ap.add_argument('--pose-topic', default='/hdl_odom')
-    ap.add_argument('--obstacles-topic', default='/v8/local/obstacles')
-    ap.add_argument('--support-topic', default='/v8_support_map')
-    ap.add_argument('--status-topic', default='/v8/local/status')
+    ap.add_argument('--obstacles-topic', default='/nav/local/obstacles')
+    ap.add_argument('--support-topic', default='/nav_support_map')
+    ap.add_argument('--status-topic', default='/nav/local/status')
     ap.add_argument('--radius', type=float, default=2.0)
     ap.add_argument('--history', type=int, default=60)
     ap.add_argument('--out', default='')
@@ -87,7 +87,7 @@ def main():
 
     rospy.Subscriber(args.pose_topic, Odometry, on_pose, queue_size=20)
     try:
-        rospy.Subscriber('/v8/local/goal_task', String, on_goal, queue_size=20)
+        rospy.Subscriber('/nav/local/goal_task', String, on_goal, queue_size=20)
     except Exception:
         pass
     rospy.Subscriber(args.obstacles_topic, String, on_obstacles, queue_size=2)

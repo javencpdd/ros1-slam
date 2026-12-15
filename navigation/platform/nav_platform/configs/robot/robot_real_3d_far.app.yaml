@@ -1,5 +1,5 @@
 # FAR 全局后端的真机 app。与 robot_real_3d.app.yaml 的唯一差别是 graph：
-# 全局后端从自研 global3d_topic 换成 v8.fw.global_far（上游 far_planner ＋ 适配器）。
+# 全局后端从自研 global3d_topic 换成 nav.fw.global_far（上游 far_planner ＋ 适配器）。
 # 地图/任务/定位/载体四项完全沿用 support 版——FAR 不读支撑图，但它旁边的 local、
 # gait_guard、carrier 都还要它，所以这些块一个都不能删。
 # 真机请用本机覆盖：robot_real_3d_far.local.app.yaml（*.local.app.yaml 已忽略）

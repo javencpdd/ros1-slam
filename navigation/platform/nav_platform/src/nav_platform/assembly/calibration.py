@@ -139,7 +139,7 @@ def apply(component, params, execution_context):
     graph.check 注入一遍后，render 的 check_plan / 执行前复核会对同一实例再调
     一次；第二条路径必须幂等——带齐注入键时按文件重算并逐项比对，不一致即拒。
     """
-    if component.get('id') != 'v8.fw.localization_source':
+    if component.get('id') != 'nav.fw.localization_source':
         return params
     if params.get('t2_source', 'extrinsics') != 'extrinsics':
         return params

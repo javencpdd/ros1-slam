@@ -50,7 +50,7 @@ run_case() {  # $1=hdl|no-hdl
   roslaunch --screen "$d/graph.launch" > "$d/graph.log" 2>&1 &
   sleep 28
 
-  timeout 3 rostopic pub -r 3 /v8/3d/global/start geometry_msgs/PoseStamped \
+  timeout 3 rostopic pub -r 3 /nav/3d/global/start geometry_msgs/PoseStamped \
     "{header: {frame_id: map}, pose: {position: {x: $START_X, y: $START_Y}, orientation: {w: 1.0}}}" >/dev/null 2>&1
   sleep 1
   # ★单发★：重复发会把同一个目标拆成多个 mission（BT 是 FIFO 多任务队列）
@@ -61,10 +61,10 @@ run_case() {  # $1=hdl|no-hdl
   {
     echo "hdl_odom_pubs=$(rostopic info /hdl_odom 2>/dev/null | sed -n '/^Publishers:/,/^Subscribers:/p' | grep -c '^ \*')"
     echo "hdl_odom_hz=$(timeout 6 rostopic hz /hdl_odom 2>/dev/null | tail -1)"
-    echo "path_hz=$(timeout 6 rostopic hz /v8/3d/global/path 2>/dev/null | tail -1)"
-    echo "localgoal_hz=$(timeout 6 rostopic hz /v8/local/goal 2>/dev/null | tail -1)"
+    echo "path_hz=$(timeout 6 rostopic hz /nav/3d/global/path 2>/dev/null | tail -1)"
+    echo "localgoal_hz=$(timeout 6 rostopic hz /nav/local/goal 2>/dev/null | tail -1)"
     echo "cmd_sample=$(timeout 5 rostopic echo -n3 /cmd_vel/linear/x 2>/dev/null | tr -d '\n')"
-    echo "local_status=$(timeout 5 rostopic echo -n1 /v8/local/status 2>/dev/null | head -2 | tr -d '\n')"
+    echo "local_status=$(timeout 5 rostopic echo -n1 /nav/local/status 2>/dev/null | head -2 | tr -d '\n')"
     echo "path_ready=$(grep -c 'global path ready' "$d/graph.log" 2>/dev/null)"
   } > "$d/readings.txt" 2>&1
   wait $gap_pid 2>/dev/null

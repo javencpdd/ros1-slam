@@ -67,7 +67,7 @@ def default_command(instance, component, execution_context=None):
             instance['id'], spec, namespace, instance.get('params', {})))
         lines.extend(['</launch>', ''])
         handle = tempfile.NamedTemporaryFile(
-            'w', prefix='v8_nodelet_group_', suffix='.launch', delete=False,
+            'w', prefix='nav_nodelet_group_', suffix='.launch', delete=False,
             encoding='utf-8')
         handle.write('\n'.join(lines))
         handle.close()
@@ -103,7 +103,7 @@ def default_command(instance, component, execution_context=None):
         executable = _resolve_node(spec['package'], spec['type'])
         command = [executable] if executable else ['rosrun', spec['package'], spec['type']]
         # ★节点名必须与图/roslaunch 一致★：直接跑脚本会落到可执行文件名
-        #（例如 v8_localization_source），私有参数与 /node 名全对不上。
+        #（例如 nav_localization_source），私有参数与 /node 名全对不上。
         if executable and not any(item.startswith('__name:=') for item in command):
             command.append('__name:=' + re.sub(
                 r'[^A-Za-z0-9_]', '_', instance.get('runtime_name') or instance['id']))
@@ -137,7 +137,7 @@ def default_command(instance, component, execution_context=None):
                    'params': instance.get('params', {}),
                    'argv': command}
         handle = tempfile.NamedTemporaryFile(
-            'w', prefix='v8_param_exec_', suffix='.json', delete=False,
+            'w', prefix='nav_param_exec_', suffix='.json', delete=False,
             encoding='utf-8')
         json.dump(payload, handle, ensure_ascii=False)
         handle.close()
@@ -275,7 +275,7 @@ class Assembly:
         # `safety_candidate_adapter` 名字也带 safety，按角色/子串都会误伤 body。
         embedded = [item.get('id') for item in self.plan.get('instances', [])
                     if item.get('id') == 'safety'
-                    or item.get('component') == 'v8.fw.safety_core']
+                    or item.get('component') == 'nav.fw.safety_core']
         if embedded:
             raise FrameworkError('E_SWAP_SAFETY_IN_ASSEMBLY',
                                  'safety must be external to the swapped assembly: %s'

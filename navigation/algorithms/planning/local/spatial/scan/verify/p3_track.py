@@ -5,8 +5,8 @@
   ③ 到达判据 FSM reached，终点 odom 偏差 ≤0.35m（对齐 teb 基线门）
   ④ 全程 dt≤120s
   ⑤ 3 连全过（沿用「三连任一未过即停」红线）
-本件把「FSM reached」钉在小张为 O-1 补的到达实体上（scripts/scan_arrival_monitor.py，/lite3/scan/arrived
-latch + /lite3/scan/arrival_dist），因为盘上 SCAN 对外无到达信号（FSM 只看轨迹时间耗尽、controller 的
+本件把「FSM reached」钉在小张为 O-1 补的到达实体上（scripts/scan_arrival_monitor.py，/robot/scan/arrived
+latch + /robot/scan/arrival_dist），因为盘上 SCAN 对外无到达信号（FSM 只看轨迹时间耗尽、controller 的
 finish_dist 只把 cmd 置零）——拿 bspline 末点当到达必假绿，那是设计件事实 A 明令禁止的。
 
 口径选择（都在读数里打出来，供验收改判，不藏）：
@@ -231,8 +231,8 @@ def main():
     from rosgraph_msgs.msg import Clock
     rospy.Subscriber("/clock", Clock, sim.on_clock, queue_size=5, buff_size=2 ** 22)
     rospy.Subscriber("/LIO/odom_vehicle", Odometry, sim.on_odom, queue_size=5, buff_size=2 ** 22)
-    rospy.Subscriber("/lite3/scan/arrived", Bool, sim.on_arrived, queue_size=5)
-    rospy.Subscriber("/lite3/scan/arrival_dist", Float32, sim.on_dist, queue_size=5)
+    rospy.Subscriber("/robot/scan/arrived", Bool, sim.on_arrived, queue_size=5)
+    rospy.Subscriber("/robot/scan/arrival_dist", Float32, sim.on_dist, queue_size=5)
     rospy.Subscriber("/scan_planner/cmd_vel", rospy.AnyMsg, sim.on_cmd, queue_size=5, buff_size=2 ** 20)
 
     occ = {}

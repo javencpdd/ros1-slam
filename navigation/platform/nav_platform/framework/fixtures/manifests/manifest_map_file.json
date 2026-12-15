@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.map_file",
+ "id": "nav.fw.map_file",
  "version": "0.1.0",
  "roles": [
   "map_server",
@@ -31,12 +31,12 @@
     "name": "map",
     "type": "std_msgs/String",
     "schema": "support_map/v1",
-    "topic": "/v8_support_map"
+    "topic": "/nav_support_map"
    },
    {
     "name": "status",
     "type": "std_msgs/String",
-    "topic": "/v8_map_status"
+    "topic": "/nav_map_status"
    }
   ]
  },

@@ -63,8 +63,8 @@ def main():
         runner.start()
         result['command'] = command[:2]
         os.environ['ROSCONSOLE_FORMAT'] = '${message}'
-        pub_a = rospy.Publisher('/v8/handover/cmd_a', Twist, queue_size=1)
-        pub_b = rospy.Publisher('/v8/handover/cmd_b', Twist, queue_size=1)
+        pub_a = rospy.Publisher('/nav/handover/cmd_a', Twist, queue_size=1)
+        pub_b = rospy.Publisher('/nav/handover/cmd_b', Twist, queue_size=1)
         outputs = []
         rospy.Subscriber('/cmd_vel', Twist,
                          lambda message: outputs.append((time.monotonic(),

@@ -4,20 +4,20 @@ robot_id: generic_sim
 name: map_cache_delta
 instances:
   - id: cache
-    component: v8.fw.map_cache_ros
-    namespace: /v8/cache
+    component: nav.fw.map_cache_ros
+    namespace: /nav/cache
     params:
       map_id: two_level_boxes
       base_version: 2
-      base_map_topic: /v8/cache/base_map
-      ops_topic: /v8/cache/ops
-      delta_topic: /v8/cache/delta
-      status_topic: /v8/cache/status
+      base_map_topic: /nav/cache/base_map
+      ops_topic: /nav/cache/ops
+      delta_topic: /nav/cache/delta
+      status_topic: /nav/cache/status
   - id: relay
-    component: v8.fw.map_delta_relay
-    namespace: /v8/relay
+    component: nav.fw.map_delta_relay
+    namespace: /nav/relay
     params:
-      delta_topic: /v8/cache/delta
+      delta_topic: /nav/cache/delta
       json_topic: /map_delta
 external:
   - {to: cache.base_map, type: nav_msgs_ext/SupportMap, source: operator}

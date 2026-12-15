@@ -68,7 +68,7 @@ def main():
     result = {'startup_order': plan['instances'][0]['id'],
               'command': runtime.default_command(
                   plan['instances'][0],
-                  catalog['components']['v8.fw.nodelet_group_plus'])[0]}
+                  catalog['components']['nav.fw.nodelet_group_plus'])[0]}
     master = start(['roscore', '-p', str(PORT)], '/tmp/r1011_master.log')
     assembly = None
     try:
@@ -82,19 +82,19 @@ def main():
         deadline = time.monotonic() + 15
         value_param = None
         while time.monotonic() < deadline:
-            value_param = rospy.get_param('/v8_group/plus/value', None)
+            value_param = rospy.get_param('/nav_group/plus/value', None)
             if value_param == 2.5:
                 break
             time.sleep(.2)
         result['value_param'] = value_param
-        publisher = rospy.Publisher('/v8_group/plus/in', Float64,
+        publisher = rospy.Publisher('/nav_group/plus/in', Float64,
                                     queue_size=1, latch=True)
         deadline = time.monotonic() + 30
         output = None
         while time.monotonic() < deadline:
             publisher.publish(Float64(data=3.0))
             try:
-                output = rospy.wait_for_message('/v8_group/plus/out', Float64,
+                output = rospy.wait_for_message('/nav_group/plus/out', Float64,
                                                 timeout=2).data
                 break
             except rospy.ROSException:
@@ -110,14 +110,14 @@ def main():
         rows = [line.split(None, 2) for line in ps.splitlines()[1:]]
         matched = [row for row in rows
                    if ('/opt/ros/noetic/lib/nodelet/nodelet' in row[2]
-                       or 'v8_nodelet_group_' in row[2])
-                   and 'v8_group_mgr' in row[2]]
+                       or 'nav_nodelet_group_' in row[2])
+                   and 'nav_group_mgr' in row[2]]
         leftover = [row[2] for row in matched if not row[1].startswith('Z')]
         result['processes_after_stop'] = leftover
         result['ok'] = (result['started'] and result['value_param'] == 2.5
                         and output is not None and abs(output - 5.5) < 1e-9
-                        and '/v8_group/v8_group_mgr' in result['nodes']
-                        and '/v8_group/plus' in result['nodes']
+                        and '/nav_group/nav_group_mgr' in result['nodes']
+                        and '/nav_group/plus' in result['nodes']
                         and result['stopped'] and not leftover)
     finally:
         if assembly is not None and assembly.started:

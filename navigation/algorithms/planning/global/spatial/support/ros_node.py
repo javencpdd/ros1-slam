@@ -142,7 +142,7 @@ def main(argv=None):
     from nav_msgs.msg import Path
     import sys
 
-    rospy.init_node('v8_support_planner')
+    rospy.init_node('nav_support_planner')
     map_path = rospy.get_param('~map_json')
     start = rospy.get_param('~start')
     goal = rospy.get_param('~goal')

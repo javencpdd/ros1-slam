@@ -69,12 +69,12 @@ def main():
     graph = config.load_graph(FRAMEWORK / 'fixtures' / 'graphs' / 'graph_hdl_group.yaml')
     pcd = os.environ.get('V8_HDL_PCD')
     if pcd:
-        catalog['components']['v8.fw.hdl_nodelet_group']['launch']['plugins'][0][
+        catalog['components']['nav.fw.hdl_nodelet_group']['launch']['plugins'][0][
             'params']['globalmap_pcd'] = pcd
     if os.environ.get('V8_HDL_USE_IMU') == '0':
-        catalog['components']['v8.fw.hdl_nodelet_group']['launch']['plugins'][1][
+        catalog['components']['nav.fw.hdl_nodelet_group']['launch']['plugins'][1][
             'params']['use_imu'] = False
-    hdl_params = catalog['components']['v8.fw.hdl_nodelet_group']['launch']['plugins'][1][
+    hdl_params = catalog['components']['nav.fw.hdl_nodelet_group']['launch']['plugins'][1][
         'params']
     for env_name, key, cast in (('V8_HDL_REG_METHOD', 'reg_method', str),
                                 ('V8_HDL_SEARCH', 'ndt_neighbor_search_method', str),
@@ -140,9 +140,9 @@ def main():
         assembly = runtime.Assembly(plan, catalog, ready_timeout=30)
         assembly.start()
         result['started'] = assembly.started
-        rospy.wait_for_service('/v8/hdl/hdl_manager/list', timeout=45)
+        rospy.wait_for_service('/nav/hdl/hdl_manager/list', timeout=45)
         result['nodelets'] = sorted(
-            rospy.ServiceProxy('/v8/hdl/hdl_manager/list', NodeletList)().nodelets)
+            rospy.ServiceProxy('/nav/hdl/hdl_manager/list', NodeletList)().nodelets)
         odom_messages = []
         rospy.Subscriber('/odom', Odometry,
                          lambda message: odom_messages.append(message), queue_size=20)

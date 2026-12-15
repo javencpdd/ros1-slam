@@ -8,8 +8,8 @@ contract can be an external Bool.  This node maps SCAN onto those:
   /planning/bspline (scan_planner/Bspline) → /global_path (nav_msgs/Path)
                                            → /global_path/status (JSON ok/points)
   /scan_planner/goal (PoseStamped)         → status E_PLAN_RUNNING + arrival False
-  /lite3/scan/arrived (Bool)               → /v8/bt/arrived (Bool)
-  /LIO/odom_vehicle (Odometry)             → /v8/local/pose (PoseStamped, optional)
+  /robot/scan/arrived (Bool)               → /nav/bt/arrived (Bool)
+  /LIO/odom_vehicle (Odometry)             → /nav/local/pose (PoseStamped, optional)
 
 The B-spline is sampled with the same de Boor rule as
 `verify/p2_goal_plan.py` (degree inferred from the knot vector, never trusted
@@ -117,8 +117,8 @@ def main():
     rospy.init_node('scan_bt_bridge')
     bspline_topic = rospy.get_param('~bspline_topic', '/planning/bspline')
     goal_topic = rospy.get_param('~goal_topic', '/scan_planner/goal')
-    arrived_topic = rospy.get_param('~arrived_topic', '/lite3/scan/arrived')
-    bt_arrived_topic = rospy.get_param('~bt_arrived_topic', '/v8/bt/arrived')
+    arrived_topic = rospy.get_param('~arrived_topic', '/robot/scan/arrived')
+    bt_arrived_topic = rospy.get_param('~bt_arrived_topic', '/nav/bt/arrived')
     path_topic = rospy.get_param('~path_topic', '/global_path')
     # REFERENCE_PATH 模式（navi_mode=3）：FSM 订阅 /initial_path、不走 A*。
     # 斜坡上 A* 的起点格不可用（2026-11-12 实测），参考路径模式仍走 SCAN 的
@@ -128,10 +128,10 @@ def main():
     reference_step = float(rospy.get_param('~reference_step', 0.25))
     status_topic = rospy.get_param('~path_status_topic', '/global_path/status')
     pose_in_topic = rospy.get_param('~pose_in_topic', '/LIO/odom_vehicle')
-    pose_out_topic = rospy.get_param('~pose_out_topic', '/v8/local/pose')
-    cancel_topic = rospy.get_param('~cancel_topic', '/v8/bt/cancel')
-    cancel_ack_topic = rospy.get_param('~cancel_ack_topic', '/v8/local/cancel_ack')
-    cancel_cmd_topic = rospy.get_param('~cancel_cmd_topic', '/lite3/safety/cancel_cmd_vel')
+    pose_out_topic = rospy.get_param('~pose_out_topic', '/nav/local/pose')
+    cancel_topic = rospy.get_param('~cancel_topic', '/nav/bt/cancel')
+    cancel_ack_topic = rospy.get_param('~cancel_ack_topic', '/nav/local/cancel_ack')
+    cancel_cmd_topic = rospy.get_param('~cancel_cmd_topic', '/robot/safety/cancel_cmd_vel')
     cancel_cmd_rate = float(rospy.get_param('~cancel_cmd_rate', 20.0))
     frame = rospy.get_param('~frame', 'camera_init')
     samples = int(rospy.get_param('~samples', 120))

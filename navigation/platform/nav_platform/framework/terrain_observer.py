@@ -18,7 +18,7 @@
   - clearance_m 是「沿路径前方窗口内、横向连续有效格数 × resolution」的
     保守估计，不是真实侧向净宽或可通过性证明；侧壁薄板、悬空、负障碍
     在 2.5D 高程里不可见。
-  - 本模块只产出特征，不写 /v8/chassis/gait，不证明底盘已执行。
+  - 本模块只产出特征，不写 /nav/chassis/gait，不证明底盘已执行。
 """
 import math
 import sys
@@ -216,7 +216,7 @@ def shadow_compare(declared_result, terrain_result):
         'disagreements': disagreements,
         'declared_ahead': bool(declared_result.get('ahead')),
         'terrain_type': terrain_result.get('discontinuity_type'),
-        'note': 'shadow only; never writes /v8/chassis/gait',
+        'note': 'shadow only; never writes /nav/chassis/gait',
     }
 
 

@@ -153,7 +153,7 @@ roslaunch bringup mode_mapping.launch
 ### 5.1 `mode_mapping`（建图，不动机器人）
 
 - 组合：SUP + M0（驱动 + `qnx2ros`）+ M1（FAST-LIO）。
-- 预期：`/rslidar_points` ≈10 Hz、`/livox/imu` ≈200 Hz、`/Odometry` ≈10 Hz；`/lite3/supervisor/hold` 静默；`ros2qnx` 零。
+- 预期：`/rslidar_points` ≈10 Hz、`/livox/imu` ≈200 Hz、`/Odometry` ≈10 Hz；`/robot/supervisor/hold` 静默；`ros2qnx` 零。
 - **GAP-5 红线**：`faster_lio pcd_save_en=true`，退出时可能覆盖 `data/maps/lite3.pcd`。
   起栈前备份三件套并记 sha256；退净后复核，漂移即恢复并登记。
 - 参考：v7 P7 演练 8 节点（**历史读数，不作本次判据**）。
@@ -220,22 +220,22 @@ ps -ef | grep -E 'roscore|roslaunch' | grep -v grep   # 无输出
 - 栈起不来：先查 §4 第 1—4 项（foxy、43897、端口、残留），不要靠反复重启掩盖。
 - 恢复 foxy 生产栈：按 P7 的 A11/A12 口径恢复并核对 enabled 状态（现场作业单为准）。
 
-### 7.3 取消目标：唯一入口是 `/v8/bt/cancel`
+### 7.3 取消目标：唯一入口是 `/nav/bt/cancel`
 
 **规则（2026-11-22 真人裁，甲案）**：BT 是任务编排者与目标所有者，因此**操作员取消一律走
-`/v8/bt/cancel`**；`/v8/local/cancel` 是 BT 的**输出**话题，操作员**不得**直发。
+`/nav/bt/cancel`**；`/nav/local/cancel` 是 BT 的**输出**话题，操作员**不得**直发。
 
 ```bash
 # 取消当前目标（帧形 seq:scope:reason，scope 取 current 或 all）
 # seq 只要求不重复：BT 收帧时取 max(自身计数+1, 帧里的 seq)，所以写 1 也安全；
 # 别去用 900000000 那一段——那是适配器自诊断取消的号段，撞上会分不清谁停的
-rostopic pub -1 /v8/bt/cancel std_msgs/String "data: '1:current:operator'"
+rostopic pub -1 /nav/bt/cancel std_msgs/String "data: '1:current:operator'"
 # 复核：BT 把取消转发给执行层，并拿到同 seq 的回执
-rostopic echo -n1 /v8/local/cancel
-rostopic echo -n1 /v8/local/cancel_ack
+rostopic echo -n1 /nav/local/cancel
+rostopic echo -n1 /nav/local/cancel_ack
 ```
 
-**为什么不能直发 `/v8/local/cancel`**（机理见 `note/架构/双后端可替换_验证记录_2026-11-22.md`
+**为什么不能直发 `/nav/local/cancel`**（机理见 `note/架构/双后端可替换_验证记录_2026-11-22.md`
 第十一节，27 枚行号锚点可跑复核）：
 
 1. 那条话题是 BT 写出去的（`bt_console.cpp` advertise 处），操作员直发只到执行层；
@@ -246,8 +246,8 @@ rostopic echo -n1 /v8/local/cancel_ack
    （日志 `goal queue full`，`goal refused, none dropped`）。
 
 **已知限制（本规则堵不住的那条路）**：适配器自己判故障时（航点超时 `far_waypoint_stale`、
-自身故障 `far_fault`）走的是 `/v8/local/cancel`，按设计不回声，BT 不知情。此时**不要干等**，
-补发一条 `/v8/bt/cancel` 让树当场脱困（BT 置位后 WaitArrival 下一拍即返回，mission 失败 →
+自身故障 `far_fault`）走的是 `/nav/local/cancel`，按设计不回声，BT 不知情。此时**不要干等**，
+补发一条 `/nav/bt/cancel` 让树当场脱困（BT 置位后 WaitArrival 下一拍即返回，mission 失败 →
 取消支 → Recovery），再决定是否重发目标。该缺口尚未从代码上闭合，不要用「调短到达预算」去盖。
 
 ---
@@ -264,7 +264,7 @@ rostopic echo -n1 /v8/local/cancel_ack
 | 原生安装脚本 | 仅有 `docker/Dockerfile` 依赖清单，无 Jetson 一键安装 | §3 的手工安装尚未实机验证 |
 | 回滚脚本 | 无；按 §7 手工执行 | 依赖现场作业单 |
 
-**禁止事项**：改第三方原件；直发 `/cmd_vel` 绕过 mux；在非真机导航 mode 启 `ros2qnx`；现场改外参／TF／速度上限；把仿真 PASS 当实机验收；**拿 `/v8/local/cancel` 当取消手段**（那是 BT 的输出，直发等于绕过编排者，见 §7.3）；**靠调短 `arrival_speed_floor_mps` 掩盖取消时延**（2026-11-22 明令排除：它只把等待压到 60 s 的地板，代价是长坡误判超时）；**把 V8-X1 仿真步态的 PASS 当真机可用性证据**（只可引用相位结构与判据阈值，见 R826 §6）。
+**禁止事项**：改第三方原件；直发 `/cmd_vel` 绕过 mux；在非真机导航 mode 启 `ros2qnx`；现场改外参／TF／速度上限；把仿真 PASS 当实机验收；**拿 `/nav/local/cancel` 当取消手段**（那是 BT 的输出，直发等于绕过编排者，见 §7.3）；**靠调短 `arrival_speed_floor_mps` 掩盖取消时延**（2026-11-22 明令排除：它只把等待压到 60 s 的地板，代价是长坡误判超时）；**把 V8-X1 仿真步态的 PASS 当真机可用性证据**（只可引用相位结构与判据阈值，见 R826 §6）。
 
 ---
 
@@ -299,6 +299,6 @@ rostopic echo -n1 /v8/local/cancel_ack
 - v0.2（2026-10-28）：按真人指示补「仿真步态」交接口径——§8 新增缺口行「仿真步态（V8-X1）」、
   禁止事项补一句；口径来源 `R826` §6／`R828` §6（另起句，不改旧读数）。
 - v0.3（2026-11-22）：按真人 21:58 裁决补取消口径——新增 §7.3「取消目标：唯一入口是
-  `/v8/bt/cancel`」，§8 禁止事项补两条（拿 `/v8/local/cancel` 当取消手段、靠调短到达预算掩盖
+  `/nav/bt/cancel`」，§8 禁止事项补两条（拿 `/nav/local/cancel` 当取消手段、靠调短到达预算掩盖
   取消时延）。机理与读数见 `note/架构/双后端可替换_验证记录_2026-11-22.md` 第十一节。
   **本节仍未在真机验证**，属口径先行。

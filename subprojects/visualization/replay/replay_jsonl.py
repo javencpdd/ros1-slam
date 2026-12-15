@@ -26,42 +26,42 @@ from tf2_ros import TransformBroadcaster, TransformStamped
 import rospy
 
 TYPES = {
-    '/v8/bt/goal': PoseStamped,
-    '/v8/bt/goal_task': String,
-    '/v8/bt/goal_mission': String,
-    '/v8/bt/status': String,
-    '/v8/bt/arrived': Bool,
-    '/v8/3d/global/path': Path,
-    '/v8/3d/global/status': String,
-    '/v8/local/waypoint_stream': String,
-    '/v8/local/goal': PoseStamped,
-    '/v8/local/status': String,
-    '/v8/local/obstacles': String,
-    '/v8/local/localization_status': String,
-    '/v8/local/localization_ok': Bool,
-    '/v8/local/cancel': String,
-    '/v8/local/cancel_ack': String,
-    '/v8/3d/path_goal/status': String,
-    '/v8/3d/mux/status': String,
-    '/v8/mux/cmd_vel_arb': Twist,
-    '/v8/safety/status': String,
-    '/v8/safety/stop_status': String,
-    '/v8/safety/health': String,
+    '/nav/bt/goal': PoseStamped,
+    '/nav/bt/goal_task': String,
+    '/nav/bt/goal_mission': String,
+    '/nav/bt/status': String,
+    '/nav/bt/arrived': Bool,
+    '/nav/3d/global/path': Path,
+    '/nav/3d/global/status': String,
+    '/nav/local/waypoint_stream': String,
+    '/nav/local/goal': PoseStamped,
+    '/nav/local/status': String,
+    '/nav/local/obstacles': String,
+    '/nav/local/localization_status': String,
+    '/nav/local/localization_ok': Bool,
+    '/nav/local/cancel': String,
+    '/nav/local/cancel_ack': String,
+    '/nav/3d/path_goal/status': String,
+    '/nav/3d/mux/status': String,
+    '/nav/mux/cmd_vel_arb': Twist,
+    '/nav/safety/status': String,
+    '/nav/safety/stop_status': String,
+    '/nav/safety/health': String,
     '/cmd_vel': Twist,
-    '/v8/local/pose': PoseStamped,
+    '/nav/local/pose': PoseStamped,
     '/sim/odom_gt': Odometry,
     '/Odometry': Odometry,
 }
 # Inputs/commands are mirrored to a display namespace; they never appear under
 # their production names in the replay graph.
 MIRROR = {
-    '/v8/bt/goal': '/visualization/replay/goal',
-    '/v8/local/goal': '/visualization/replay/local_goal',
-    '/v8/local/obstacles': '/visualization/replay/obstacles',
-    '/v8/local/cancel': '/visualization/replay/cancel',
-    '/v8/local/cancel_ack': '/visualization/replay/cancel_ack',
+    '/nav/bt/goal': '/visualization/replay/goal',
+    '/nav/local/goal': '/visualization/replay/local_goal',
+    '/nav/local/obstacles': '/visualization/replay/obstacles',
+    '/nav/local/cancel': '/visualization/replay/cancel',
+    '/nav/local/cancel_ack': '/visualization/replay/cancel_ack',
     '/cmd_vel': '/visualization/replay/cmd_vel',
-    '/v8/mux/cmd_vel_arb': '/visualization/replay/cmd_vel_arb',
+    '/nav/mux/cmd_vel_arb': '/visualization/replay/cmd_vel_arb',
 }
 FORBIDDEN_PORTS = {11311, 11312, 11313, 11345, 11537}
 
@@ -285,7 +285,7 @@ def main():
                 clear = Path()
                 clear.header.frame_id = 'map'
                 clear.header.stamp = rospy.Time.now()
-                publishers['/v8/3d/global/path'].publish(clear)
+                publishers['/nav/3d/global/path'].publish(clear)
                 control_pub.publish(String(data=json.dumps(
                     {'op': 'seek_done', 'source_t': vpos, 'index': idx},
                     ensure_ascii=False)))
@@ -308,18 +308,18 @@ def main():
             msg = build_message(topic, data)
             publishers[topic].publish(msg)
             counts[topic] = counts.get(topic, 0) + 1
-            if topic == '/v8/local/cancel_ack':
+            if topic == '/nav/local/cancel_ack':
                 clear = Path()
                 clear.header.frame_id = 'map'
                 clear.header.stamp = rospy.Time.now()
-                publishers['/v8/3d/global/path'].publish(clear)
+                publishers['/nav/3d/global/path'].publish(clear)
                 with lock:
                     state['clears'].append({'reason': 'cancel_ack',
                                             't_wall': time.time()})
                 control_pub.publish(String(data=json.dumps(
                     {'op': 'identity_clear', 'reason': 'cancel_ack'},
                     ensure_ascii=False)))
-            if topic == '/v8/local/pose' and data.get('xyz'):
+            if topic == '/nav/local/pose' and data.get('xyz'):
                 last_pose = msg
                 tf = TransformStamped()
                 tf.header.stamp = msg.header.stamp if data.get('stamp') is not None else rospy.Time.now()

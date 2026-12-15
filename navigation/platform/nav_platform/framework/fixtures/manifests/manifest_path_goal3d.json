@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.path_goal3d",
+  "id": "nav.fw.path_goal3d",
   "version": "0.1.0",
   "roles": [
     "middleware"
@@ -20,26 +20,26 @@
   "launch": {
     "kind": "node",
     "package": "local_planning",
-    "type": "v8_path_goal.py"
+    "type": "path_goal.py"
   },
   "ports": {
     "inputs": [
       {
         "name": "path",
         "type": "nav_msgs/Path",
-        "topic": "/v8/3d/global/path"
+        "topic": "/nav/3d/global/path"
       }
     ],
     "outputs": [
       {
         "name": "goal",
         "type": "geometry_msgs/PoseStamped",
-        "topic": "/v8/local/goal"
+        "topic": "/nav/local/goal"
       },
       {
         "name": "status",
         "type": "std_msgs/String",
-        "topic": "/v8/3d/path_goal/status"
+        "topic": "/nav/3d/path_goal/status"
       }
     ]
   },

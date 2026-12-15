@@ -2,7 +2,7 @@
 
 > 最新更新时间：2026-11-30 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
-本包保存 v8 平台自研代码：组件契约、注册与组合、进程编排、地图表征、全局/局部规划、ROS 适配和回归工具。计划与设计文档在[计划书 v9.1](../../../../note/计划书v9.1/README.md)，历史运行证据在[进度入口](../../../../note/进度/v8/README.md)。
+本包保存 v8 平台自研代码：组件契约、注册与组合、进程编排、地图表征、全局/局部规划、ROS 适配和回归工具。计划与设计文档在[计划书 v9.1](../../../../note/计划书v9.1/README.md)，历史运行证据在[进度入口](../../../../note/进度/nav/README.md)。
 
 普通运行依赖不含 Gazebo；活动 carrier/独立评价仿真入口由 [simulation](../../../../subprojects/simulation/ws/src/simulation/README.md) 声明并提供。原源码/launch 继续作为仿真测试兼容路径，仅支持 source/devel，尚未完成 install-only 拆包；[目标构建](../../../../tooling/build/README.md) 分离 Lite3 与 x86 清单闭包，目标环境编译仍未验证。
 
@@ -56,6 +56,6 @@ python3 -B navigation/platform/nav_platform/framework/tests/test_preflight.py
 
 命名端口 graph/Assembly 已有真实 2D 导航栈、三维全局/局部规划、地图增量和仿真载体入口。Gazebo 运动学 carrier、Gazebo 动态方盒和 MuJoCo 四足接触实验各有独立范围，见[架构说明](../../../../note/架构/项目架构与目录.md)。
 
-旧注册表 `registry/data/manifests/` 中的 apt 与 SCAN 条目主要用于声明、组合与接线检查：这些 v1 条目**未接入** v2 命名端口图的实际启动，不能凭登记即计为运行支持。framework 中另有已接入的 `v8.nav2d.mux` 安全仲裁组件；2D DWA/TEB 导航栈已随 R3-06F 移出 v9.1。
+旧注册表 `registry/data/manifests/` 中的 apt 与 SCAN 条目主要用于声明、组合与接线检查：这些 v1 条目**未接入** v2 命名端口图的实际启动，不能凭登记即计为运行支持。framework 中另有已接入的 `nav.nav2d.mux` 安全仲裁组件；2D DWA/TEB 导航栈已随 R3-06F 移出 v9.1。
 
 NDT 包 [ndt_odom_monitor](../../algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 自 `v8_ndt_odom` 更名迁入定位域）仍仅为 monitor，不承担连续导航定位。formal、真机与各 A 项状态统一查[进度](../../../../note/进度/README.md)，本文件不签署验收。

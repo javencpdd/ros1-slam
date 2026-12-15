@@ -2,7 +2,7 @@
 """Operator goal injection for the 3D loop: BT goal + atomic task identity.
 
 Install-only.  Mirrors the production operator channel used by the main runner:
-PoseStamped on /v8/bt/goal and the same target on /v8/bt/goal_task, latched so a
+PoseStamped on /nav/bt/goal and the same target on /nav/bt/goal_task, latched so a
 restarted BT still sees the goal.  Prints one JSON line with the exact identity.
 """
 import argparse
@@ -29,8 +29,8 @@ def main():
     args = ap.parse_args()
 
     rospy.init_node('m2_operator_goal', anonymous=True)
-    goal_pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1, latch=True)
-    task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5, latch=True)
+    goal_pub = rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=1, latch=True)
+    task_pub = rospy.Publisher('/nav/bt/goal_task', String, queue_size=5, latch=True)
     time.sleep(1.0)
     goal = PoseStamped()
     goal.header.frame_id = 'map'

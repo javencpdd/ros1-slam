@@ -33,7 +33,7 @@ def main():
     rospy.Subscriber('/grid_map/occupancy', PointCloud2, on_occ, queue_size=2)
     from scan_planner.msg import Bspline
     rospy.Subscriber('/planning/bspline', Bspline, on_bs, queue_size=5)
-    pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1)
+    pub = rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=1)
 
     print(json.dumps({'warmup_s': 40, 'goal_info_before': run('rostopic info /scan_planner/goal')},
                      ensure_ascii=False))
@@ -50,7 +50,7 @@ def main():
         'goal_info_after': run('rostopic info /scan_planner/goal'),
         'occ_width': seen['occ'],
         'bspline_msgs': seen['bspline'],
-        'bt_status_once': run('timeout 5 rostopic echo -n1 /v8/bt/status'),
+        'bt_status_once': run('timeout 5 rostopic echo -n1 /nav/bt/status'),
         'scan_fsm_param': run('rosparam get /scan_planner_node/manager 2>&1'),
         'planner_pub_bspline': run('rostopic info /planning/bspline'),
         'elapsed_s': round(time.monotonic() - t0, 1),

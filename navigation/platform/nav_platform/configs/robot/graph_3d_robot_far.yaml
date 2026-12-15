@@ -6,27 +6,27 @@ name: nav3d_robot_real_far
 # 节点、同一套 BT 参数**，只有连线不同——「同一棵 BT」的准确含义在这里，不要读成同一套行为契约。
 #
 # 与 support 版的七处差异（逐条都能在下面找到）：
-#   1. global.component 换成 v8.fw.global_far（kind: include，起 far_planner ＋ 适配器两进程）
+#   1. global.component 换成 nav.fw.global_far（kind: include，起 far_planner ＋ 适配器两进程）
 #   2. 删掉 map.map 到 global.map 的边：FAR 不吃 support_map JSON，改吃带 intensity 的语义地形云；
 #      map 实例保留，local 与 gait_guard 还要它
 #   3. global.params 整块换成 FAR 的参数，旧自研规划器的体素预算与离障下限两个键一个不留
 #   4. 加回 path_goal 实例：FAR 的航点必须经 Path 才能进运动回路
 #   5. 摘掉 bt.out_goal 到 local.goal 的边（局部目标单写者改为 path_goal），
-#      并把 bt.out_goal_topic 退回默认哑话题，否则 BT 仍在直写 /v8/local/goal
+#      并把 bt.out_goal_topic 退回默认哑话题，否则 BT 仍在直写 /nav/local/goal
 #   6. bt.params 补 arrival_topic，BT 才认适配器转发的到达信号
-#   7. gait_guard.params.path_topic 改指 /v8/gait_guard/path（三点路径，含前视延长点）
+#   7. gait_guard.params.path_topic 改指 /nav/gait_guard/path（三点路径，含前视延长点）
 #
 # Offline-checkable only.  A physical run still needs note/10 sign-off, the
 # original preflight rc0 and a human present (L2).
 instances:
   - id: map
-    component: v8.fw.map_file
-    namespace: /v8/3d/map
+    component: nav.fw.map_file
+    namespace: /nav/3d/map
     params:
-      map_topic: /v8_support_map
-      status_topic: /v8_map_status
+      map_topic: /nav_support_map
+      status_topic: /nav_map_status
   - id: global
-    component: v8.fw.global_far
+    component: nav.fw.global_far
     # include 不吃 namespace（ROS include 无 ns 参数）；端口话题均为绝对名。
     # ★ params 不受 param_schema 校验 ★（schema 只在 config.py 装载，graph.py/execution.py
     # 没有使用点）⇒ 这些键写错了 check 照样 rc=0，只能靠人工对表：
@@ -44,12 +44,12 @@ instances:
       # 另一个决定向前看多远才判台阶，两者不一致时步态判据会踩空
       lookahead_m: 1.5
       cloud_topic: /rslidar_points
-      start_topic: /v8/local/pose
-      goal_topic: /v8/3d/global/goal   # ★必须与 bt.planner_goal_topic 同名★：include 型实例不生成 remap（render.py 跳过），话题不同即断线
+      start_topic: /nav/local/pose
+      goal_topic: /nav/3d/global/goal   # ★必须与 bt.planner_goal_topic 同名★：include 型实例不生成 remap（render.py 跳过），话题不同即断线
       path_topic: /global_path
-      gait_path_topic: /v8/gait_guard/path
+      gait_path_topic: /nav/gait_guard/path
       status_topic: /global_path/status
-      arrival_topic: /v8/bt/arrived
+      arrival_topic: /nav/bt/arrived
       # 到达判据：|pose−goal|_3d ≤ hypot(r_xy, z_tol)。r_xy 对齐 BT 树 WaitArrival 的 0.25，
       # z_tol 是竖向容差（验收 3 的偏置标定写回这里）。两个参数分开配是因为「竖着差多少
       # 还算到」才是跟楼层语义挂钩的那个；合成一个半径的等价性见 far_node.is_arrived 的注释。
@@ -61,62 +61,62 @@ instances:
       terrain_flatten: true
       debug_output: false
   - id: path_goal
-    component: v8.fw.path_goal3d
-    namespace: /v8/3d/path_goal
-    # support 版原先没有这个实例（BT 的 FollowPath 自己发 /v8/local/goal），
+    component: nav.fw.path_goal3d
+    namespace: /nav/3d/path_goal
+    # support 版原先没有这个实例（BT 的 FollowPath 自己发 /nav/local/goal），
     # 但 FollowPath 是 SyncActionNode 只发一次、local_native_raw 又按 max_step_m
     # 步进 ⇒ 车只走一步。2026-11-24 起 support 版也补了 path_goal，两版同形。
     # FAR 版把局部目标的所有权交给它——每条 /global_path 取 poses[-1] 发一次 PoseStamped，
     # 这正是 /global_path 只能放两点、不许带前视延长点的原因。
   - id: bt
-    component: v8.fw.bt_console
-    namespace: /v8/bt
+    component: nav.fw.bt_console
+    namespace: /nav/bt
     params:
       tree_file: navigation/platform/nav_bt/trees/navigate_with_planner.xml
-      goal_topic: /v8/bt/goal
-      pose_topic: /v8/local/pose
-      planner_goal_topic: /v8/3d/global/goal
+      goal_topic: /nav/bt/goal
+      pose_topic: /nav/local/pose
+      planner_goal_topic: /nav/3d/global/goal
       path_topic: /global_path          # ★必须等于 FAR 实际输出（include 不吃 remap）
       path_status_topic: /global_path/status
       # 哑话题：本图没有 bt.out_goal 边，必须退回 bt_console 自己的缺省值，
-      # 否则 BT 仍然每拍直写 /v8/local/goal，与 path_goal 抢同一个话题（双写者）
-      out_goal_topic: /v8/bt/goal_request
-      stop_request_topic: /v8/safety/stop
-      cancel_input_topic: /v8/bt/cancel
-      cancel_topic: /v8/local/cancel
-      cancel_ack_topic: /v8/local/cancel_ack
-      policy_topic: /v8/bt/goal_policy
-      mission_topic: /v8/bt/goal_mission
-      localization_topic: /v8/local/localization_ok
+      # 否则 BT 仍然每拍直写 /nav/local/goal，与 path_goal 抢同一个话题（双写者）
+      out_goal_topic: /nav/bt/goal_request
+      stop_request_topic: /nav/safety/stop
+      cancel_input_topic: /nav/bt/cancel
+      cancel_topic: /nav/local/cancel
+      cancel_ack_topic: /nav/local/cancel_ack
+      policy_topic: /nav/bt/goal_policy
+      mission_topic: /nav/bt/goal_mission
+      localization_topic: /nav/local/localization_ok
       # 到达信号改由适配器转发（FAR 自报 /far_reach_goal_status）。manifest 的 inputs 没有
       # arrived 位，所以走实例 params；没有任何门禁能证明它生效，验收只看 bt_console 启动日志的
       # external arrival signal mode 一行
-      arrival_topic: /v8/bt/arrived
+      arrival_topic: /nav/bt/arrived
       cancel_ack_timeout: 2.0
       recovery_mode: skip
       retry_max: 1
       retry_delay_s: 0.0
   - id: local
-    component: v8.fw.local_native_raw
-    namespace: /v8/3d/local
+    component: nav.fw.local_native_raw
+    namespace: /nav/3d/local
     config: local_native.yaml
     params:
-      map_topic: /v8_support_map
-      command_topic: /v8/local/cmd_vel_3d
+      map_topic: /nav_support_map
+      command_topic: /nav/local/cmd_vel_3d
       twist_topic: /cmd_vel_raw
-      cancel_topic: /v8/local/cancel
-      cancel_ack_topic: /v8/local/cancel_ack
+      cancel_topic: /nav/local/cancel
+      cancel_ack_topic: /nav/local/cancel_ack
       # Stop-before-switch: hold zero from the desired gait change until the
       # chassis bridge reports the new gait active.
       gait_hold_enable: true
-      gait_desired_topic: /v8/chassis/gait
-      chassis_status_topic: /v8/chassis/status
+      gait_desired_topic: /nav/chassis/gait
+      chassis_status_topic: /nav/chassis/status
       gait_hold_settle_s: 0.5
       gait_hold_timeout_s: 5.0
       chassis_status_stale_s: 1.5
   - id: ultrasonic_guard
-    component: v8.fw.ultrasonic_guard
-    namespace: /v8/3d/ultrasonic
+    component: nav.fw.ultrasonic_guard
+    namespace: /nav/3d/ultrasonic
     params:
       enable: true
       us_topic: /us_publisher/ultrasound
@@ -130,15 +130,15 @@ instances:
       cap_speed_mps: 0.1
       clear_speed_mps: 0.5
       fail_cap: true
-      cap_topic: /v8/safety/speed_cap
+      cap_topic: /nav/safety/speed_cap
   - id: mux
-    component: v8.fw.safety_mux_lite3
-    namespace: /lite3/safety
+    component: nav.fw.safety_mux
+    namespace: /robot/safety
     params:
       mux_config: config/cmd_vel_mux.yaml
   - id: perception
-    component: v8.fw.dynamic_obstacles
-    namespace: /v8/3d/perception
+    component: nav.fw.dynamic_obstacles
+    namespace: /nav/3d/perception
     params:
       enable: true
       cloud_topic: /rslidar_points
@@ -156,10 +156,10 @@ instances:
       gate_m: 0.8
       ttl_s: 1.0
       blind_timeout_s: 2.0
-      obstacle_topic: /v8/local/obstacles
+      obstacle_topic: /nav/local/obstacles
   - id: gait_guard
-    component: v8.fw.gait_guard
-    namespace: /v8/3d/gait_guard
+    component: nav.fw.gait_guard
+    namespace: /nav/3d/gait_guard
     params:
       enable: true
       lookahead_m: 1.5
@@ -173,22 +173,22 @@ instances:
       republish_window_s: 5.0
       stationary_s: 0.5
       stationary_eps_m: 0.03
-      map_topic: /v8_support_map
+      map_topic: /nav_support_map
       # 三点路径：含适配器补的前视延长点。改这条必须与 far_stack.launch 的
       # gait_path_topic 同改，否则 gait_guard 订阅的是一条没人发的空话题（静默失效，check 不管）
-      path_topic: /v8/gait_guard/path
-      pose_topic: /v8/local/pose
-      gait_topic: /v8/chassis/gait
+      path_topic: /nav/gait_guard/path
+      pose_topic: /nav/local/pose
+      gait_topic: /nav/chassis/gait
   - id: carrier
-    component: v8.fw.carrier_lite3
-    namespace: /v8/3d/carrier
+    component: nav.fw.carrier
+    namespace: /nav/3d/carrier
     params:
       pose_source: tf
       map_frame: map
       base_frame: base_link
-      pose_topic: /v8/local/pose
-      localization_topic: /v8/local/localization_ok
-      status_topic: /v8/3d/carrier/status
+      pose_topic: /nav/local/pose
+      localization_topic: /nav/local/localization_ok
+      status_topic: /nav/3d/carrier/status
       rate_hz: 20.0
       stale_s: 0.5
 edges:
@@ -204,7 +204,7 @@ edges:
      policy: {period_s: 0.10, max_age_s: 2.0}}
   # 位姿进 FAR。★ 标 feedback ★ 位姿是周期流（与本图其余 carrier.pose 边同一口径），
   # 也避免与 command 链闭成启动环。include 型实例不生成 remap，这条边只把
-  #「carrier.pose 与 global.start 的端口话题都是 /v8/local/pose」记进图里。
+  #「carrier.pose 与 global.start 的端口话题都是 /nav/local/pose」记进图里。
   - {from: carrier.pose, to: global.start, feedback: true,
      policy: {period_s: 0.05, max_age_s: 1.0}}
   - {from: carrier.pose, to: local.pose, feedback: true,

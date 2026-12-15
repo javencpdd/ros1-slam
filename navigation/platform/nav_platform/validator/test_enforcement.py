@@ -25,9 +25,9 @@ import support_map as rep  # noqa: E402
 import support_planner as pln  # noqa: E402
 from nav_platform.runtime.validation import trajectory_checker as chk  # noqa: E402
 
-ROBOT = json.loads((HERE.parent / 'contracts' / 'fixtures' / 'robot_lite3_design.json').read_text())
+ROBOT = json.loads((HERE.parent / 'contracts' / 'fixtures' / 'robot_design.json').read_text())
 ROBOT_V2_TESTED = json.loads((HERE.parent / 'contracts' / 'fixtures' / 'robot_v2_tested_fixture.json').read_text())
-ROBOT_V2_DECLARED = json.loads((HERE.parent / 'contracts' / 'fixtures' / 'robot_lite3_v2_declared.json').read_text())
+ROBOT_V2_DECLARED = json.loads((HERE.parent / 'contracts' / 'fixtures' / 'robot_v2_declared.json').read_text())
 SRC = {'uri': 'design://x', 'sha256': 'a' * 64}
 
 

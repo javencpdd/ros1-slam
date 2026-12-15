@@ -256,7 +256,7 @@ def main():
     parser.add_argument('--source', action='store_true')
     parser.add_argument('--source-topic', default='/follow/cmd_vel')
     parser.add_argument('--command-topic', default='/cmd_vel')
-    parser.add_argument('--hold-topic', default='/lite3/supervisor/hold')
+    parser.add_argument('--hold-topic', default='/robot/supervisor/hold')
     parser.add_argument('--mux-node', default='/mux')
     parser.add_argument('--model', default='lite3_planar')
     parser.add_argument('--speed', type=float, default=0.2)

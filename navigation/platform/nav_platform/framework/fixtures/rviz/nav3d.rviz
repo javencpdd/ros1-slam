@@ -18,7 +18,7 @@ Visualization Manager:
       Show Names: false
     - Class: rviz/MarkerArray
       Enabled: true
-      Marker Topic: /v8/3d/viz/markers
+      Marker Topic: /nav/3d/viz/markers
       Name: SupportMapAndPlans
       Namespaces: {}
       Queue Size: 5
@@ -32,12 +32,12 @@ Visualization Manager:
     - Class: rviz/Path
       Enabled: true
       Name: GlobalPath
-      Topic: /v8/3d/global/path
+      Topic: /nav/3d/global/path
       Color: 25; 204; 242
     - Class: rviz/Path
       Enabled: true
       Name: LocalPath
-      Topic: /v8/3d/viz/local_path
+      Topic: /nav/3d/viz/local_path
       Color: 242; 140; 25
   Enabled: true
   Global Options:

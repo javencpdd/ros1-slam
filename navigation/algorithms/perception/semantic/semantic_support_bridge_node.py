@@ -14,11 +14,11 @@ def main():
     import rospy
     from std_msgs.msg import String
 
-    rospy.init_node('v8_semantic_bridge')
+    rospy.init_node('nav_semantic_bridge')
     semantic_topic = rospy.get_param('~semantic_topic', '')
     if not semantic_topic:
         raise ValueError('semantic_topic is required')
-    support_topic = rospy.get_param('~support_map_topic', '/v8/support_map_sem')
+    support_topic = rospy.get_param('~support_map_topic', '/nav/support_map_sem')
     status_topic = rospy.get_param('~status_topic', support_topic + '/status')
     resolution = float(rospy.get_param('~resolution', 0.1))
     map_pub = rospy.Publisher(support_topic, String, queue_size=1, latch=True)

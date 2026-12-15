@@ -98,28 +98,28 @@ def main():
                       '_state_dir:=' + str(STATE),
                       '_map_files:=%s,%s,%s' % (MAP_A, MAP_B, MAP_C),
                       '_keep_alive_s:=40'], '/tmp/r998_node1.log')
-        initial_a = wait_version(rospy, String, '/v8/maps/map_a', 2)
-        initial_b = wait_version(rospy, String, '/v8/maps/map_b', 2)
-        initial_c = wait_version(rospy, String, '/v8/maps/map_c', 1)
+        initial_a = wait_version(rospy, String, '/nav/maps/map_a', 2)
+        initial_b = wait_version(rospy, String, '/nav/maps/map_b', 2)
+        initial_c = wait_version(rospy, String, '/nav/maps/map_c', 1)
         from nav_msgs.msg import OccupancyGrid
-        grid = rospy.wait_for_message('/v8/maps/map_c/grid', OccupancyGrid, timeout=10)
+        grid = rospy.wait_for_message('/nav/maps/map_c/grid', OccupancyGrid, timeout=10)
         result['initial_versions'] = [initial_a['map_version'], initial_b['map_version'],
                                       initial_c['map_version']]
         result['grid'] = {'width': grid.info.width, 'height': grid.info.height,
                           'resolution': grid.info.resolution, 'data': len(grid.data),
                           'occupied': sum(1 for value in grid.data if value == 100)}
-        status0 = json.loads(rospy.wait_for_message('/v8/maps/status', String, timeout=5).data)
+        status0 = json.loads(rospy.wait_for_message('/nav/maps/status', String, timeout=5).data)
         result['grid_status'] = status0.get('grids', {}).get('map_c')
         publisher = rospy.Publisher('/map_delta', String, queue_size=1)
         time.sleep(0.5)
         publisher.publish(String(data=delta('map_a', 2, .8)))
-        after_a = wait_version(rospy, String, '/v8/maps/map_a', 3)
-        after_b = wait_version(rospy, String, '/v8/maps/map_b', 2)
+        after_a = wait_version(rospy, String, '/nav/maps/map_a', 3)
+        after_b = wait_version(rospy, String, '/nav/maps/map_b', 2)
         result['after_delta_versions'] = [after_a['map_version'], after_b['map_version'],
                                           initial_c['map_version']]
-        query = rospy.ServiceProxy('/v8/maps/map_a/query', Trigger)
+        query = rospy.ServiceProxy('/nav/maps/map_a/query', Trigger)
         result['query_version'] = json.loads(query().message)['map_version']
-        status = json.loads(rospy.wait_for_message('/v8/maps/status', String, timeout=5).data)
+        status = json.loads(rospy.wait_for_message('/nav/maps/status', String, timeout=5).data)
         result['status_applied'] = {key: value['applied_deltas']
                                     for key, value in status['maps'].items()}
         stop(node)
@@ -127,14 +127,14 @@ def main():
                       '_state_dir:=' + str(STATE),
                       '_map_files:=%s,%s,%s' % (MAP_A, MAP_B, MAP_C),
                       '_keep_alive_s:=40'], '/tmp/r998_node2.log')
-        restored_a = wait_version(rospy, String, '/v8/maps/map_a', 3)
-        restored_b = wait_version(rospy, String, '/v8/maps/map_b', 2)
-        restored_c = wait_version(rospy, String, '/v8/maps/map_c', 1)
+        restored_a = wait_version(rospy, String, '/nav/maps/map_a', 3)
+        restored_b = wait_version(rospy, String, '/nav/maps/map_b', 2)
+        restored_c = wait_version(rospy, String, '/nav/maps/map_c', 1)
         result['restored_versions'] = [restored_a['map_version'], restored_b['map_version'],
                                        restored_c['map_version']]
         publisher.publish(String(data=delta('map_a', 3, .8)))
         time.sleep(1.0)
-        replay = json.loads(rospy.wait_for_message('/v8/maps/map_a', String, timeout=5).data)
+        replay = json.loads(rospy.wait_for_message('/nav/maps/map_a', String, timeout=5).data)
         result['replay_version'] = replay['map_version']
         result['ok'] = (result['initial_versions'] == [2, 2, 1]
                         and result['after_delta_versions'] == [3, 2, 1]

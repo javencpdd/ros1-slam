@@ -29,9 +29,9 @@ DEFAULT_TOPICS = {
     "cloud": "/rslidar_points",
     "imu": "/livox/imu",
     "odom": "/Odometry",
-    "est": "/v8/local/pose",
+    "est": "/nav/local/pose",
     "gt": "/sim/odom_gt",
-    "status": "/v8/local/localization_status",
+    "status": "/nav/local/localization_status",
 }
 
 

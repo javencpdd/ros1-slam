@@ -1,9 +1,9 @@
 <launch>
   <arg name="rviz" default="true"/>
-  <arg name="map_topic" default="/v8_support_map"/>
-  <arg name="trajectory_topic" default="/v8/local/trajectory"/>
-  <arg name="path_topic" default="/v8/3d/global/path"/>
-  <arg name="pose_topic" default="/v8/local/pose"/>
+  <arg name="map_topic" default="/nav_support_map"/>
+  <arg name="trajectory_topic" default="/nav/local/trajectory"/>
+  <arg name="path_topic" default="/nav/3d/global/path"/>
+  <arg name="pose_topic" default="/nav/local/pose"/>
   <node name="nav3d_viz" pkg="nav_platform" type="framework/nodes/nav3d_viz_node.py" output="screen">
     <param name="map_topic" value="$(arg map_topic)"/>
     <param name="trajectory_topic" value="$(arg trajectory_topic)"/>

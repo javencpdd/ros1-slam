@@ -43,8 +43,8 @@ def setup():
 
 def add_validator(catalog, plan):
     catalog = copy.deepcopy(catalog)
-    catalog['components']['v8.fw.validator_test'] = {
-        'id': 'v8.fw.validator_test',
+    catalog['components']['nav.fw.validator_test'] = {
+        'id': 'nav.fw.validator_test',
         'launch': {'kind': 'node', 'package': 'nav_platform', 'type': 'validator_test',
                    'test_double': True},
         'roles': ['trajectory_validator'],
@@ -53,7 +53,7 @@ def add_validator(catalog, plan):
         'outputs': [{'name': 'path', 'type': 'nav_msgs/Path', 'direction': 'output'}],
         'stop': 'process_group_signal', 'resources': []}
     plan = copy.deepcopy(plan)
-    plan['instances'].append({'id': 'validator', 'component': 'v8.fw.validator_test'})
+    plan['instances'].append({'id': 'validator', 'component': 'nav.fw.validator_test'})
     plan['edges'] = [edge for edge in plan['edges']
                      if not (edge['from'] == 'global.path' and edge['to'] == 'local.path')]
     plan['edges'] += [{'from': 'global.path', 'to': 'validator.path', 'feedback': False,
@@ -74,7 +74,7 @@ class SafetyTests(unittest.TestCase):
     def test_owner_without_arbiter_role_is_rejected(self):
         _, catalog, plan = setup()
         catalog = copy.deepcopy(catalog)
-        catalog['components']['v8.fw.mux']['roles'] = []
+        catalog['components']['nav.fw.mux']['roles'] = []
         with self.assertRaises(config.FrameworkError) as caught:
             safety.check_plan(plan, catalog)
         self.assertEqual(caught.exception.code, 'E_SAFETY_ARBITER')

@@ -71,14 +71,14 @@ sleep 24
 [ "$(ss -lnt 2>/dev/null | grep -c ':11311')" = 0 ]; chk $? "I-1 11311 零监听（首版另起 roscore 留孤儿 master 的回归断言）"
 [ "$(ss -lnt 2>/dev/null | grep -c ':11312')" = 0 ]; chk $? "I-2 生产 11312 零监听"
 q rosnode list | grep -qx "/scan_arrival_monitor"; chk $? "A-1a 节点 /scan_arrival_monitor 在位"
-for T in /lite3/scan/arrived /lite3/scan/arrival_dist; do
+for T in /robot/scan/arrived /robot/scan/arrival_dist; do
   P=$(pubs $T); M=$(echo "$P" | grep -c .)
   [ "$M" = "1" ] && echo "$P" | grep -q "/scan_arrival_monitor"; chk $? "A-2 $T 唯一发布者 = /scan_arrival_monitor（实测 $M 个: ${P:-无}）"
 done
-q rostopic info /lite3/scan/arrived | grep -qx "Type: std_msgs/Bool"; chk $? "A-3a arrived 类型 std_msgs/Bool"
-q rostopic info /lite3/scan/arrival_dist | grep -qx "Type: std_msgs/Float32"; chk $? "A-3b arrival_dist 类型 std_msgs/Float32"
+q rostopic info /robot/scan/arrived | grep -qx "Type: std_msgs/Bool"; chk $? "A-3a arrived 类型 std_msgs/Bool"
+q rostopic info /robot/scan/arrival_dist | grep -qx "Type: std_msgs/Float32"; chk $? "A-3b arrival_dist 类型 std_msgs/Float32"
 q rostopic list | grep -qE "^/scan_planner/(arrived|status|arrival_dist)$"; [ $? = 1 ]; chk $? "A-3c 我方信号未发在 /scan_planner/ 族下（归属可由话题名判定）"
-q rostopic echo -n 1 /lite3/scan/arrived | grep -q "data: False"; chk $? "A-3d latch 初值 False（未拿 goal 前不得报到达）"
+q rostopic echo -n 1 /robot/scan/arrived | grep -q "data: False"; chk $? "A-3d latch 初值 False（未拿 goal 前不得报到达）"
 GS=$(subs /scan_planner/goal); echo "$GS" | grep -q "/scan_arrival_monitor"; chk $? "A-1b 观测件是 goal 的读者（订阅者: $GS）"
 GP=$(pubs /scan_planner/goal | grep -c .)
 [ "$GP" = "0" ]; chk $? "A-1c 观测件不写任何上游话题（goal 发布者 $GP 个）"

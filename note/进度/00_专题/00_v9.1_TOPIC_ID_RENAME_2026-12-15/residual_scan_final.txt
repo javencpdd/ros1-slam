@@ -1,0 +1,58 @@
+## T-04 pre-rename counts（干跑规则统计，2026-12-15 15:15:39 复核）
+/v8/ 2568
+/lite3/ 159
+/v8_ (leading-slash namespace) 278
+v8. component ids 784 + specific lite3 ids: carrier_lite3 23, robot_lite3 16, safety_mux_lite3 5, odometry.lite3_slam 7, global_localization.lite3 15, safety_arbiter.lite3 12, simulator.lite3_gazebo 3
+node/exec ids: v8_goal_gate 4, v8_hdl_status_adapter 2, v8_global_far 4, v8_map_file 5, v8_global_planner 6, v8_path_goal 9, v8_local_planner 7, v8_real_preflight_guard 2, v8_group_mgr 7, spawn_lite3_planar 3, lite3_supervisor 4
+schema v8_port_truth 5; lite3_track 7; lite3_design_ref 8
+files hit 500（RULES 干跑）
+
+## post-rename zeros（2026-12-15 15:15:39）
+/v8/ = 0
+/lite3/ = 0
+v8. ids = 0
+package names = 0
+
+## 白名单 token（post，逐类）
+-- v8_ 白名单（数据 id/历史/守卫）:
+     20 v8_m1_hdl
+      8 v8_algorithm
+      5 v8_m1_hdl_v1
+      4 v8_required
+      4 v8_ndt_odom
+      2 v8_flat2d_calibration_sc01_sc02_sc09_4group_3rep_n36_truth_mux_volume_relay_lite3_dwa_f64nli25
+      2 v8_flat2d_calibration_sc01_sc02_sc09_4group_3rep_n36_
+      1 v8_msgs
+      1 v8_flat2d_calibration_sc01_sc02_sc09_4group_3rep_n36_truth_mux_volume_relay_lite3_dwa_f64nli
+      1 v8_flat2d_calibration_
+-- lite3_ 白名单（硬件/数据/历史/冻结）:
+    106 lite3_planar
+     70 lite3_planar_drive
+     21 lite3_navigation
+     11 lite3_costmap_layers
+     10 lite3_ros_bridge
+      7 lite3_task
+      7 lite3_bringup
+      6 lite3_gazebo_sim
+      5 lite3_mj_dyn_hold_peak_0p3_flat_wall_render
+      4 lite3_real
+      4 lite3_fake
+      3 lite3_yaml
+      3 lite3_pgm
+      3 lite3_nav
+      3 lite3_mj_depth_osmesa_perception_to_rest_flat_0p3_3x3
+      3 lite3_mj_depth_osmesa_perception_to_peak_flat_0p3_3x3
+      3 lite3_ceshi1006
+      2 lite3_X
+      2 lite3_visual
+      2 lite3_slam
+      2 lite3_real_v4_task
+      1 lite3_turn_20261208
+      1 lite3_safety
+      1 lite3_ros_bridge2
+      1 lite3_real_v4
+      1 lite3_raw_master
+      1 lite3_mj_dyn_hold_peak_0p3_flat
+      1 lite3_mine
+      1 lite3_console_mission
+      1 lite3_bad_backup

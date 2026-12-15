@@ -19,9 +19,9 @@ from std_msgs.msg import String
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--goal-topic', default='/v8/bt/goal')
-    ap.add_argument('--candidate-topic', default='/v8/mux/cmd_vel_arb')
-    ap.add_argument('--safety-status-topic', default='/v8/safety/status')
+    ap.add_argument('--goal-topic', default='/nav/bt/goal')
+    ap.add_argument('--candidate-topic', default='/nav/mux/cmd_vel_arb')
+    ap.add_argument('--safety-status-topic', default='/nav/safety/status')
     ap.add_argument('--cruise', type=float, default=0.4)
     ap.add_argument('--hold-s', type=float, default=2.0)
     ap.add_argument('--ramp-s', type=float, default=3.0)

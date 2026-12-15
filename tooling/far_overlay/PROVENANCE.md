@@ -69,7 +69,7 @@ roscore -p 11399 & roslaunch nav_platform far_stack.launch
 | 项 | 读数 |
 | --- | --- |
 | 构建 | `catkin_make` rc=0，`devel/lib/far_planner/far_planner` 1.19 MB，error 计数 0 |
-| 节点 | `/far_planner`、`/v8_global_far` 均起 |
+| 节点 | `/far_planner`、`/nav_global_far` 均起 |
 | 订阅面 | `/odom_world`(Odometry)、`/goal_point`(PointStamped)、`/scan_cloud`(PointCloud2) 等，与 far_stack.launch 头注的六话题契约一致 |
 | 日志 | `**************** STATIC ENV PLANNING ****************` ⇒ 地形/可见图初始化进入规划态 |
 
@@ -100,11 +100,11 @@ export CMAKE_PREFIX_PATH=<ws>/devel:<ws>/.profiles/x86_sim/devel:$CMAKE_PREFIX_P
 
 | 检查项 | 判定 | 读数／证据 |
 | --- | --- | --- |
-| 包可用性＋装配接线 | **PASS** | `/far_planner`、`/v8_global_far` 均起；FAR 订阅 `/odom_world`／`/goal_point`／`/scan_cloud` |
+| 包可用性＋装配接线 | **PASS** | `/far_planner`、`/nav_global_far` 均起；FAR 订阅 `/odom_world`／`/goal_point`／`/scan_cloud` |
 | FAR 规划在动 | **PASS** | 日志：`Adding Goal to V-Graph`、`Path Search Time: 0.187ms`、`global vertices: 35` |
 | 有效路径 | **PASS** | 探针 path 事件 `{"n": 2, "end_x": 1.0, "end_y": 0.0}`：两点契约、终点＝FAR 航点 |
 | 取消 | **PASS** | `cancel_sent=1`、`cancel_ack=1` |
-| 运动（非零速度） | **INVALID** | `/v8/local/cmd_vel_3d` 的 twist 恒为 0；mux 状态 `reason=track`、`hold=false` ⇒ **不是 mux 挡的**，是 local 本身输出零；探针 `nonzero_cmd_samples=0` |
+| 运动（非零速度） | **INVALID** | `/nav/local/cmd_vel_3d` 的 twist 恒为 0；mux 状态 `reason=track`、`hold=false` ⇒ **不是 mux 挡的**，是 local 本身输出零；探针 `nonzero_cmd_samples=0` |
 | BT 到达 | **INVALID** | 车未动，无位移可言（依附上一行） |
 | 障碍安全（运动中） | **INVALID** | 无运动，安全行为不可观测 |
 | 定位失效停止 | **INVALID** | 运行中栈退出（`/clock` 中断），未能取得失效前后对照 |

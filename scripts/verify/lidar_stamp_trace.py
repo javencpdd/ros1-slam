@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """雷达时间戳链路追踪（2026-11-26，M2 专项）：只读，不改感知判据。
 
-背景：M2 组合下 `/v8/3d/perception/status` 报 `state=duplicate_frame, note="no new cloud frame this tick"`，
-导致 `/v8/local/obstacles` 一帧不发、local 判 `E_LOCAL_OBSTACLES_STALE` 停车。
+背景：M2 组合下 `/nav/3d/perception/status` 报 `state=duplicate_frame, note="no new cloud frame this tick"`，
+导致 `/nav/local/obstacles` 一帧不发、local 判 `E_LOCAL_OBSTACLES_STALE` 停车。
 要判断问题在**数据源**（插件/适配层不给新戳）还是**感知判据**（去重过严），先逐级量戳：
 
   · `/clock`            仿真钟（rosgraph_msgs/Clock）

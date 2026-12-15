@@ -75,9 +75,9 @@ def main():
 
         rospy.Subscriber('/global_path', Path, on_path, queue_size=2)
         rospy.Subscriber('/global_path/status', String, on_status, queue_size=5)
-        map_pub = rospy.Publisher('/v8_support_map', String, queue_size=1, latch=True)
-        start_pub = rospy.Publisher('/v8/global/start', PoseStamped, queue_size=1, latch=True)
-        goal_pub = rospy.Publisher('/v8/global/goal', PoseStamped, queue_size=1, latch=True)
+        map_pub = rospy.Publisher('/nav_support_map', String, queue_size=1, latch=True)
+        start_pub = rospy.Publisher('/nav/global/start', PoseStamped, queue_size=1, latch=True)
+        goal_pub = rospy.Publisher('/nav/global/goal', PoseStamped, queue_size=1, latch=True)
 
         def signed(x, y, z):
             message = PoseStamped()

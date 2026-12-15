@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.localization_source",
+ "id": "nav.fw.localization_source",
  "version": "0.2.0",
  "roles": [
   "odometry"
@@ -34,32 +34,32 @@
    {
     "name": "pose",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/local/pose"
+    "topic": "/nav/local/pose"
    },
    {
     "name": "pose_plan",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/local/pose_plan"
+    "topic": "/nav/local/pose_plan"
    },
    {
     "name": "localization",
     "type": "std_msgs/Bool",
-    "topic": "/v8/local/localization_ok"
+    "topic": "/nav/local/localization_ok"
    },
    {
     "name": "status",
     "type": "std_msgs/String",
-    "topic": "/v8/local/localization_status"
+    "topic": "/nav/local/localization_status"
    },
    {
     "name": "error",
     "type": "std_msgs/String",
-    "topic": "/v8/local/localization_error"
+    "topic": "/nav/local/localization_error"
    },
    {
     "name": "health",
     "type": "std_msgs/String",
-    "topic": "/v8/safety/health"
+    "topic": "/nav/safety/health"
    }
   ]
  },

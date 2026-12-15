@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dynamic obstacles from the registered cloud -> /v8/local/obstacles.
+"""Dynamic obstacles from the registered cloud -> /nav/local/obstacles.
 
 It publishes the obstacle heartbeat **only when a real, fresh cloud was processed
 successfully and no obstacle was detected** (an empty list is then legitimate).
@@ -114,11 +114,11 @@ class DynamicObstaclesNode(object):
         self.min_fill = float(rospy.get_param('~min_fill', 1.0))
         self.min_extent_m = float(rospy.get_param('~min_extent_m', 0.45))
         self.max_depth = int(rospy.get_param('~max_depth', 4))
-        self.obstacle_topic = rospy.get_param('~obstacle_topic', '/v8/local/obstacles')
-        self.status_topic = rospy.get_param('~status_topic', '/v8/3d/perception/status')
-        self.pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
+        self.obstacle_topic = rospy.get_param('~obstacle_topic', '/nav/local/obstacles')
+        self.status_topic = rospy.get_param('~status_topic', '/nav/3d/perception/status')
+        self.pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
         self.blind_timeout_s = float(rospy.get_param('~blind_timeout_s', 0.0))
-        self.map_topic = rospy.get_param('~map_topic', '/v8_support_map')
+        self.map_topic = rospy.get_param('~map_topic', '/nav_support_map')
         self.map_identity = None
         self.last_cloud_wall = None
         self.use_tracker = bool(rospy.get_param('~use_tracker', True))

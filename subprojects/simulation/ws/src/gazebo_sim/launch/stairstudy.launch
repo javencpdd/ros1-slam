@@ -47,7 +47,7 @@
   <!-- 机器人：与 m1_gazebo 同款 xacro → robot_description → spawn（gen1 载体：离地 0.34＋下倾 15°） -->
   <param name="robot_description" command="$(find xacro)/xacro $(arg payload_dir)/urdf/lite3_planar.urdf.xacro carrier_visual:=$(arg carrier_visual)"/>
   <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
-  <node name="spawn_lite3_planar" pkg="gazebo_ros" type="spawn_model"
+  <node name="spawn_planar" pkg="gazebo_ros" type="spawn_model"
         args="-urdf -param robot_description -model lite3_planar -x $(arg spawn_x) -y $(arg spawn_y) -z $(arg spawn_z)"/>
 
   <!-- ★R572（批224）：帧口径钉死 map，由本恒等桥供给★

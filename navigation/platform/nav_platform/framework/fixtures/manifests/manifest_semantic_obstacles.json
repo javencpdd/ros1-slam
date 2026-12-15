@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.semantic_obstacles",
+ "id": "nav.fw.semantic_obstacles",
  "version": "0.1.0",
  "roles": [
   "representation"
@@ -27,19 +27,19 @@
    {
     "name": "semantic_map",
     "type": "std_msgs/String",
-    "topic": "/v8/semantics/sem_support"
+    "topic": "/nav/semantics/sem_support"
    }
   ],
   "outputs": [
    {
     "name": "obstacles",
     "type": "std_msgs/String",
-    "topic": "/v8/local/obstacles"
+    "topic": "/nav/local/obstacles"
    },
    {
     "name": "status",
     "type": "std_msgs/String",
-    "topic": "/v8/local/obstacles/status"
+    "topic": "/nav/local/obstacles/status"
    }
   ]
  },

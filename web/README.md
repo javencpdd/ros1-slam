@@ -22,12 +22,12 @@
 
 ## 2026-11-23 治理（官网路径与文档面）
 
-2026-11-14 仿真分仓、2026-11-21 拆算法层之后，本页有 10 处命令与 1 处文档链接仍指向已不存在的 `ws/src/95_simulation` 与 `ws/src/90_platform/v8_platform/local_planner`。本轮修正：
+2026-11-14 仿真分仓、2026-11-21 拆算法层之后，本页有 10 处命令与 1 处文档链接仍指向已不存在的 `ws/src/95_simulation` 与 `ws/src/90_platform/nav_platform/local_planner`。本轮修正：
 
 | 项 | 旧 | 新 |
 | --- | --- | --- |
 | 仿真命令与路径（9 处相对 + 1 处绝对） | `ws/src/95_simulation/...` | `subprojects/simulation/ws/src/...`（容器内 `/opt/ros1-slam/subprojects/simulation/ws/src/...`） |
-| 局部规划文档卡 | `ws/src/90_platform/v8_platform/local_planner/README.md` | `ws/src/80_algorithm/v8_algorithm/local_planner/README.md` |
+| 局部规划文档卡 | `ws/src/90_platform/nav_platform/local_planner/README.md` | `ws/src/80_algorithm/nav_algorithm/local_planner/README.md` |
 | 分层卡片 | `... 70 编排 · 90 平台 · 95 仿真` | `... 70 编排 · 80 算法 · 90 平台；仿真在 subprojects/simulation` |
 | 静态服务白名单 | 只放行 `ws/src/**/*.md` | 增放 `subprojects/simulation/ws/src/**/*.md`（仍只放 `.md`，源码与数据仍 404） |
 

@@ -186,7 +186,7 @@ class GraphWiringTest(unittest.TestCase):
 
     def test_detects_broken_goal(self):
         def m(g):
-            inst_of(g, 'global')['params']['goal_topic'] = '/v8/global/goal'
+            inst_of(g, 'global')['params']['goal_topic'] = '/nav/global/goal'
         self.assertTrue(problems(self._far(m)), '改错 goal 未被发现')
 
     def _mutate_then_drop(self, key, want_from):
@@ -204,14 +204,14 @@ class GraphWiringTest(unittest.TestCase):
                         '删掉 %s 的 remap 后仍未报错' % want_from)
 
     def test_detects_broken_path(self):
-        self._mutate_then_drop('path_topic', '/v8/3d/global/path')
+        self._mutate_then_drop('path_topic', '/nav/3d/global/path')
 
     def test_detects_broken_status(self):
-        self._mutate_then_drop('path_status_topic', '/v8/3d/global/status')
+        self._mutate_then_drop('path_status_topic', '/nav/3d/global/status')
 
     def test_detects_double_writer(self):
         def m(g):
-            inst_of(g, 'bt')['params']['out_goal_topic'] = '/v8/local/goal'
+            inst_of(g, 'bt')['params']['out_goal_topic'] = '/nav/local/goal'
         self.assertTrue(problems(self._far(m)), '双写者未被发现')
 
     def test_detects_missing_required_remap(self):
@@ -231,7 +231,7 @@ class GraphWiringTest(unittest.TestCase):
         """INSTANCE_ID 允许点号（config.py:21）；切端口必须按最后一个点号。
 
         用 bt→bt.a 改一张真图：若渲染器用 split('.', 1)，端口会被切成 a.out_goal，
-        取不到参数就回落到 manifest 默认名 ⇒ local 被 remap 到 /v8/bt/goal_request。
+        取不到参数就回落到 manifest 默认名 ⇒ local 被 remap 到 /nav/bt/goal_request。
         """
         graph = load(V8P / 'configs/robot/graph_3d_robot_bt.yaml')
         inst = graph['instances'].pop('bt')
@@ -242,8 +242,8 @@ class GraphWiringTest(unittest.TestCase):
                     edge[key] = 'bt.a.' + edge[key][len('bt.'):]
         nodes, includes = render_graph(graph)          # check/render 必须接受带点实例 ID
         self.assertIn(render_mod._name('bt.a'), nodes, '带点实例 ID 未出现在渲染结果里')
-        goal_remaps = [r for r in nodes['local']['remaps'] if r[0] == '/v8/local/goal']
-        self.assertEqual([('/v8/local/goal', '/v8/local/goal')], goal_remaps,
+        goal_remaps = [r for r in nodes['local']['remaps'] if r[0] == '/nav/local/goal']
+        self.assertEqual([('/nav/local/goal', '/nav/local/goal')], goal_remaps,
                          '带点实例 ID 下局部目标被 remap 到别处 ⇒ 端口名切错了')
         self.assertEqual([], problems(graph, nodes, includes))
 
@@ -270,7 +270,7 @@ class GraphWiringTest(unittest.TestCase):
         """步进式局部执行器的局部目标必须由 path_goal 独占。
 
         为什么要单独判：`problems()` 只查连通与双写者。而「没有 path_goal、BT 直写
-        /v8/local/goal」在它眼里是**合法的单写者**，于是这个缺陷能一路绿着上真机。
+        /nav/local/goal」在它眼里是**合法的单写者**，于是这个缺陷能一路绿着上真机。
 
         实测后果（真机图原状）：FollowPath 是 `BT::SyncActionNode`（bt_console.cpp:472），
         tick 里 `goal_pub.publish` 只发一次（:522）就返回 SUCCESS；而 local_native_raw
@@ -315,7 +315,7 @@ class GraphWiringTest(unittest.TestCase):
                 self.assertEqual([], self._stepwise_route_problems(graph), path.name)
 
     def test_stepwise_route_check_is_not_vacuous(self):
-        """反控：摘掉 path_goal、把 BT 指回 /v8/local/goal，判据必须翻转。
+        """反控：摘掉 path_goal、把 BT 指回 /nav/local/goal，判据必须翻转。
 
         只做正向会得到恒真测试 —— 判据若退化成"总是返回空"，正向用例照样绿。
         """
@@ -329,28 +329,28 @@ class GraphWiringTest(unittest.TestCase):
             return (str(edge.get('from', '')).startswith('path_goal.')
                     or str(edge.get('to', '')).startswith('path_goal.'))
         graph['edges'] = [e for e in graph['edges'] if not touch(e)]
-        inst_of(graph, 'bt')['params']['out_goal_topic'] = '/v8/local/goal'
+        inst_of(graph, 'bt')['params']['out_goal_topic'] = '/nav/local/goal'
         graph['edges'].append(_edge(graph, 'bt.out_goal', 'local.goal'))
 
         bad = self._stepwise_route_problems(graph)
         self.assertTrue(bad, '摘掉 path_goal 后仍判绿 ⇒ 这条测是恒真的')
 
     def test_stepwise_route_check_flags_param_collision(self):
-        """反控二：path_goal 还在，但 BT 的 out_goal 参数又撞回 /v8/local/goal。
+        """反控二：path_goal 还在，但 BT 的 out_goal 参数又撞回 /nav/local/goal。
 
         这里故意**不加边**：`graph.check` 会把"一个输入绑两条边"直接判
         `E_GRAPH_INPUT_DUP`，所以真实的双写者只能靠参数撞话题产生（remap 层面），
         这也正是 test_detects_double_writer 用的手法。
         """
         graph = load(V8P / 'configs/robot/graph_3d_robot_bt.yaml')
-        inst_of(graph, 'bt')['params']['out_goal_topic'] = '/v8/local/goal'
+        inst_of(graph, 'bt')['params']['out_goal_topic'] = '/nav/local/goal'
         self.assertTrue(self._stepwise_route_problems(graph),
                         'BT 的 out_goal 与 path_goal 撞同一话题却没报')
 
     def test_mux_output_not_confused_with_its_input(self):
         """cmd3d_mux 的端口 `cmd` 在输入侧读 cmd_topic、输出侧读 output_topic。
 
-        2026-11-23 实测：混用会给载体生成 `/cmd_vel → /v8/local/cmd_vel_3d` 的错误 remap，
+        2026-11-23 实测：混用会给载体生成 `/cmd_vel → /nav/local/cmd_vel_3d` 的错误 remap，
         载体订阅了 TwistStamped 却声明 Twist ⇒ 消息被静默丢弃、车不动。
         """
         graph = load(V8P / 'framework/fixtures/graphs/graph_3d_gazebo_bt.yaml')
@@ -358,7 +358,7 @@ class GraphWiringTest(unittest.TestCase):
         carrier = nodes['carrier']
         self.assertIn(('/cmd_vel', '/cmd_vel'), carrier['remaps'],
                       '载体的 cmd 应 remap 到 mux 输出 /cmd_vel')
-        self.assertNotIn('/v8/local/cmd_vel_3d',
+        self.assertNotIn('/nav/local/cmd_vel_3d',
                          [t for _, t in carrier['remaps']],
                          '载体被错误 remap 到 mux 的输入话题')
         self.assertEqual([], problems(graph, nodes, includes))

@@ -77,10 +77,10 @@ def main():
         rospy.Subscriber('/global_path', Path, lambda m: paths.append(m), queue_size=2)
         rospy.Subscriber('/global_path/status', String,
                          lambda m: statuses.append(json.loads(m.data)), queue_size=10)
-        map_pub = rospy.Publisher('/v8_support_map', String, queue_size=1, latch=True)
-        start_pub = rospy.Publisher('/v8/global/start', PoseStamped,
+        map_pub = rospy.Publisher('/nav_support_map', String, queue_size=1, latch=True)
+        start_pub = rospy.Publisher('/nav/global/start', PoseStamped,
                                     queue_size=1, latch=True)
-        goal_pub = rospy.Publisher('/v8/global/goal', PoseStamped,
+        goal_pub = rospy.Publisher('/nav/global/goal', PoseStamped,
                                    queue_size=1, latch=True)
 
         def signed(x, y, z):

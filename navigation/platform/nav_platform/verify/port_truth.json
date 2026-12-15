@@ -1,5 +1,5 @@
 {
- "schema": "v8_port_truth/v1",
+ "schema": "nav_port_truth/v1",
  "source": "rostopic list -v: two_floor_nav upstairs_bt port 11663 2026-11-12 + BT cancel/mission/local ack port 11657 2026-11-14 (window ABC-upstairs-r1); late-start carrier/status carried from the 11-12 window",
  "topics": {
   "/clock": {
@@ -47,12 +47,12 @@
    "publishers": 0,
    "subscribers": 1
   },
-  "/lite3/supervisor/hold": {
+  "/robot/supervisor/hold": {
    "type": "std_msgs/Bool",
    "publishers": 0,
    "subscribers": 1
   },
-  "/lite3/teleop/app_cmd_vel": {
+  "/robot/teleop/app_cmd_vel": {
    "type": "geometry_msgs/Twist",
    "publishers": 1,
    "subscribers": 0
@@ -67,127 +67,127 @@
    "publishers": 1,
    "subscribers": 0
   },
-  "/v8/3d/carrier/status": {
+  "/nav/3d/carrier/status": {
    "publishers": 1,
    "subscribers": 1,
    "type": "std_msgs/String"
   },
-  "/v8/3d/global/goal": {
+  "/nav/3d/global/goal": {
    "type": "geometry_msgs/PoseStamped",
    "publishers": 1,
    "subscribers": 1
   },
-  "/v8/3d/global/path": {
+  "/nav/3d/global/path": {
    "type": "nav_msgs/Path",
    "publishers": 1,
    "subscribers": 1
   },
-  "/v8/3d/global/start": {
+  "/nav/3d/global/start": {
    "type": "geometry_msgs/PoseStamped",
    "publishers": 0,
    "subscribers": 1
   },
-  "/v8/3d/global/status": {
+  "/nav/3d/global/status": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 1
   },
-  "/v8/3d/mux/status": {
+  "/nav/3d/mux/status": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 0
   },
-  "/v8/3d/viz/local_path": {
+  "/nav/3d/viz/local_path": {
    "publishers": 1,
    "subscribers": 0,
    "type": "nav_msgs/Path"
   },
-  "/v8/3d/viz/markers": {
+  "/nav/3d/viz/markers": {
    "publishers": 1,
    "subscribers": 1,
    "type": "visualization_msgs/MarkerArray"
   },
-  "/v8/bt/cancel": {
+  "/nav/bt/cancel": {
    "type": "std_msgs/String",
    "publishers": 0,
    "subscribers": 1
   },
-  "/v8/bt/goal": {
+  "/nav/bt/goal": {
    "type": "geometry_msgs/PoseStamped",
    "publishers": 0,
    "subscribers": 1
   },
-  "/v8/bt/goal_mission": {
+  "/nav/bt/goal_mission": {
    "type": "std_msgs/String",
    "publishers": 0,
    "subscribers": 1
   },
-  "/v8/bt/goal_policy": {
+  "/nav/bt/goal_policy": {
    "type": "std_msgs/String",
    "publishers": 0,
    "subscribers": 1
   },
-  "/v8/bt/lease": {
+  "/nav/bt/lease": {
    "type": "std_msgs/Bool",
    "publishers": 1,
    "subscribers": 0
   },
-  "/v8/bt/status": {
+  "/nav/bt/status": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 0
   },
-  "/v8/local/cancel": {
+  "/nav/local/cancel": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 1
   },
-  "/v8/local/cancel_ack": {
+  "/nav/local/cancel_ack": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 1
   },
-  "/v8/local/cmd_vel_3d": {
+  "/nav/local/cmd_vel_3d": {
    "type": "geometry_msgs/TwistStamped",
    "publishers": 1,
    "subscribers": 1
   },
-  "/v8/local/goal": {
+  "/nav/local/goal": {
    "type": "geometry_msgs/PoseStamped",
    "publishers": 1,
    "subscribers": 1
   },
-  "/v8/local/localization_ok": {
+  "/nav/local/localization_ok": {
    "type": "std_msgs/Bool",
    "publishers": 0,
    "subscribers": 2
   },
-  "/v8/local/obstacles": {
+  "/nav/local/obstacles": {
    "type": "std_msgs/String",
    "publishers": 0,
    "subscribers": 1
   },
-  "/v8/local/pose": {
+  "/nav/local/pose": {
    "type": "geometry_msgs/PoseStamped",
    "publishers": 0,
    "subscribers": 2
   },
-  "/v8/local/status": {
+  "/nav/local/status": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 0
   },
-  "/v8/local/trajectory": {
+  "/nav/local/trajectory": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 0
   },
-  "/v8_map_status": {
+  "/nav_map_status": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 0
   },
-  "/v8_support_map": {
+  "/nav_support_map": {
    "type": "std_msgs/String",
    "publishers": 1,
    "subscribers": 2

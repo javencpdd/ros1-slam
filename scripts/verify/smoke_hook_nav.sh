@@ -33,7 +33,7 @@ log "上下文：$(grep -c 'average rate' "$EV/context.txt") 条速率读数（�
 if [ $? -ne 0 ]; then log "渲染失败，见 $EV/plan.out"; exit 0; fi
 # ★启动前收敛 ROS_PACKAGE_PATH★：冒烟环境里同时含 ws/src 与 sim_ws/src，同一包出现两次，
 # roslaunch 解析 include 时会抛 `multiple files named [x] in package [y]`（实测：图一起就退出、
-# 一个 /v8/* 话题都不出现）。这里只保留 profile src + overlay src + noetic，杜绝重复。
+# 一个 /nav/* 话题都不出现）。这里只保留 profile src + overlay src + noetic，杜绝重复。
 source /opt/ros1-slam/tooling/far_overlay/env.sh >/dev/null 2>&1 || true
 export ROS_PACKAGE_PATH="/opt/ros1-slam/ws/.profiles/x86_sim/src:/opt/ros1-slam/tooling/far_overlay/src:/opt/ros/noetic/share"
 
@@ -44,12 +44,12 @@ sleep 40
 
 # ---------- 3. 采关键读数（先采集，不关栈） ----------
 {
-  echo "== /v8/local/localization_status:"; timeout 5 rostopic echo -n1 /v8/local/localization_status 2>&1 | head -3
-  echo "== /v8/3d/perception/status（连采 6 条，看状态轮转）:"
-  timeout 8 rostopic echo -n6 /v8/3d/perception/status 2>&1 | grep -o 'state[^,]*' | head -6
-  echo "== /v8/local/obstacles 速率:";     timeout 6 rostopic hz /v8/local/obstacles 2>&1 | tail -1
-  echo "== /v8/local/pose 速率:";          timeout 6 rostopic hz /v8/local/pose 2>&1 | tail -1
-  echo "== /v8/local/status:";             timeout 5 rostopic echo -n1 /v8/local/status 2>&1 | tail -2
+  echo "== /nav/local/localization_status:"; timeout 5 rostopic echo -n1 /nav/local/localization_status 2>&1 | head -3
+  echo "== /nav/3d/perception/status（连采 6 条，看状态轮转）:"
+  timeout 8 rostopic echo -n6 /nav/3d/perception/status 2>&1 | grep -o 'state[^,]*' | head -6
+  echo "== /nav/local/obstacles 速率:";     timeout 6 rostopic hz /nav/local/obstacles 2>&1 | tail -1
+  echo "== /nav/local/pose 速率:";          timeout 6 rostopic hz /nav/local/pose 2>&1 | tail -1
+  echo "== /nav/local/status:";             timeout 5 rostopic echo -n1 /nav/local/status 2>&1 | tail -2
   echo "== /cmd_vel 速率:";                timeout 6 rostopic hz /cmd_vel 2>&1 | tail -1
 } > "$EV/readings.txt" 2>&1
 # ---------- 3b. 帧戳推进性（stale_frame 的真相） ----------

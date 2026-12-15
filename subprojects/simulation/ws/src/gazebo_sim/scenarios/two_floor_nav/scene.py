@@ -200,10 +200,10 @@ def artifact_bytes():
              'goal_tolerance_m': .20, 'max_expansions': 20000},
            'input_max_age_s': 1., 'wall_watchdog_s': 90., 'sim_pose_clock_wait_s': .01,
            'sim_contact_egress': True,
-           'map_topic': '/v8_support_map', 'pose_topic': '/v8/local/pose',
-           'goal_topic': '/v8/local/goal', 'obstacles_topic': '/v8/local/obstacles',
-           'localization_topic': '/v8/local/localization_ok', 'command_topic': '/v8/local/cmd_vel_3d',
-           'trajectory_topic': '/v8/local/trajectory', 'status_topic': '/v8/local/status'}
+           'map_topic': '/nav_support_map', 'pose_topic': '/nav/local/pose',
+           'goal_topic': '/nav/local/goal', 'obstacles_topic': '/nav/local/obstacles',
+           'localization_topic': '/nav/local/localization_ok', 'command_topic': '/nav/local/cmd_vel_3d',
+           'trajectory_topic': '/nav/local/trajectory', 'status_topic': '/nav/local/status'}
     artifacts['configs/local.yaml'] = json_bytes(cfg)
     for case in CASES:
         artifacts['tasks/' + case + '.json'] = json_bytes(task(case))

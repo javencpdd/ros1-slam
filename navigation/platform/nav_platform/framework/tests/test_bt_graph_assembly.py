@@ -38,7 +38,7 @@ class BtGraphAssemblyTests(unittest.TestCase):
 
     def test_bt_component_is_registered_and_wired(self):
         self.assertIn('bt', self.report['instances'])
-        self.assertEqual(self.report['instances']['bt']['component'], 'v8.fw.bt_console')
+        self.assertEqual(self.report['instances']['bt']['component'], 'nav.fw.bt_console')
         edges = {(edge['from'], edge['to']) for edge in self.report['edges']}
         self.assertIn(('global.path', 'bt.path'), edges)
         self.assertIn(('global.status', 'bt.path_status'), edges)
@@ -87,8 +87,8 @@ class BtGraphAssemblyTests(unittest.TestCase):
     def test_double_goal_writer_is_rejected(self):
         def mutate(value):
             value['instances']['path_goal'] = {
-                'component': 'v8.fw.path_goal3d', 'namespace': '/v8/3d/path_goal',
-                'params': {'path_topic': '/v8/3d/global/path', 'goal_topic': '/v8/local/goal'}}
+                'component': 'nav.fw.path_goal3d', 'namespace': '/nav/3d/path_goal',
+                'params': {'path_topic': '/nav/3d/global/path', 'goal_topic': '/nav/local/goal'}}
             value['edges'].append({'from': 'global.path', 'to': 'path_goal.path',
                                    'feedback': False, 'policy': {}})
             value['edges'].append({'from': 'path_goal.goal', 'to': 'local.goal',

@@ -2,7 +2,7 @@
 
 > 最新更新时间：2026-12-14 CST。T-20261214-05 自 `lite3_slam` 壳剥离：启动归算法、参数归机器。
 
-本包只描述「怎么起 `faster_lio`」，不含机器话题名（除约定心跳 `/lite3/liveness/m1_slam`，可用 `liveness:=false` 关闭）、雷达类型、外参或存盘策略。
+本包只描述「怎么起 `faster_lio`」，不含机器话题名（除约定心跳 `/robot/liveness/m1_slam`，可用 `liveness:=false` 关闭）、雷达类型、外参或存盘策略。
 机器参数由调用方以 `config:=<yaml 全路径>` 传入：
 
 | 调用方 | config | 其他参数 |
@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | `config` | 必填 | 机器参数 yaml 全路径（本包不硬编码机器路径） |
 | `use_sim_time` | `false` | 真机 false，Gazebo true |
-| `liveness` | `true` | 发 `/lite3/liveness/m1_slam` 心跳（仿真台不发） |
+| `liveness` | `true` | 发 `/robot/liveness/m1_slam` 心跳（仿真台不发） |
 | `pcd_save` | `yaml` | 仅当显式传 `true/false` 才覆盖 `pcd_save/pcd_save_en`；不传则尊重机器 yaml |
 | `name` | `faster_lio_online` | 节点名（平台按名寻址） |
 

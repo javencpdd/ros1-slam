@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.permit_keeper",
+  "id": "nav.fw.permit_keeper",
   "version": "0.1.0",
   "roles": [
     "middleware"
@@ -26,7 +26,7 @@
     "inputs": [
       {
         "name": "bt_status",
-        "topic": "/v8/bt/status",
+        "topic": "/nav/bt/status",
         "type": "std_msgs/String",
         "required": false
       }
@@ -34,7 +34,7 @@
     "outputs": [
       {
         "name": "permit",
-        "topic": "/v8/safety/permit_request",
+        "topic": "/nav/safety/permit_request",
         "type": "std_msgs/String",
         "schema": "v9.permit_request/1"
       }

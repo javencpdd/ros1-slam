@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.safety_core",
+  "id": "nav.fw.safety_core",
   "version": "0.1.0",
   "roles": [
     "safety_arbiter"
@@ -28,27 +28,27 @@
     "inputs": [
       {
         "name": "candidate",
-        "topic": "/v8/safety/candidate",
+        "topic": "/nav/safety/candidate",
         "type": "std_msgs/String",
         "schema": "v9.motion_request/1"
       },
       {
         "name": "health",
-        "topic": "/v8/safety/health",
+        "topic": "/nav/safety/health",
         "type": "std_msgs/String",
         "required": false,
         "schema": "v9.health/1"
       },
       {
         "name": "permit",
-        "topic": "/v8/safety/permit_request",
+        "topic": "/nav/safety/permit_request",
         "type": "std_msgs/String",
         "required": false,
         "schema": "v9.permit_request/1"
       },
       {
         "name": "stop",
-        "topic": "/v8/safety/stop",
+        "topic": "/nav/safety/stop",
         "type": "std_msgs/String",
         "required": false,
         "schema": "v9.stop_request/1"
@@ -63,7 +63,7 @@
       },
       {
         "name": "status",
-        "topic": "/v8/safety/status",
+        "topic": "/nav/safety/status",
         "type": "std_msgs/String"
       }
     ]

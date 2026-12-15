@@ -31,8 +31,8 @@ bash scripts/console/start_agent.sh --start
 - **地图库/任务**：读取 `ui/assets/data/maps.json`；2D 栅格/点云顶视图 + 3D 点云预览；可订阅
   实时 `/cloud_registered` 或 `/rslidar_points`；叠加路径/TF 位姿/MBF 状态/costmap；多目标状态机
   按到点或 MBF SUCCEEDED 推进并记录逐目标耗时/路径/终点误差；2D 发 `/move_base_simple/goal` +
-  `/initialpose`；3D 目标发 `/v8/bt/goal`（BT→goal_gate→`/v8/3d/global/goal`），起点发
-  `/v8/3d/global/start`；2D 可 cancel，3D 无独立 cancel（用急停/作业单）。
+  `/initialpose`；3D 目标发 `/nav/bt/goal`（BT→goal_gate→`/nav/3d/global/goal`），起点发
+  `/nav/3d/global/start`；2D 可 cancel，3D 无独立 cancel（用急停/作业单）。
 - **3D 场景**：加载 `ui/assets/data/worlds/*.json` 的实体 box（可含 DAE 三角网格），在同一
   canvas 切换“点云/实体/叠加”；实体来自 SDF 精确几何，未解析的 mesh/模型库 include 在生成
   统计里列出，不在前端猜测。
@@ -42,10 +42,10 @@ bash scripts/console/start_agent.sh --start
   `scripts/ops/test_world_registry.py` 校验三面一致。
 - **视图口径**：主画布始终是所选地图的 2D 俯视预览；“3D 全链”只切换目标发布接口，不会把
   主图变成 3D。点云/实体世界用“打开 3D 场景”查看。
-- **监控**：rosbridge/rosapi 状态、`/cmd_vel`、`/v8/3d/global/path`、`/v8/local/trajectory`、
-  `/v8/local/pose`、`/tf` 频率与 TF 对、节点/话题列表、BT 阶段条（`/v8/bt/status`）。
-- **遥控**：只向安全 mux 的 `/lite3/teleop/app_cmd_vel` 发 Twist（deadman 0.5 s）；需先启
-  `safety_mux` 栈，mux 以 20 Hz 仲裁到 `/cmd_vel`。急停持续向 `/lite3/safety/estop_cmd_vel`
+- **监控**：rosbridge/rosapi 状态、`/cmd_vel`、`/nav/3d/global/path`、`/nav/local/trajectory`、
+  `/nav/local/pose`、`/tf` 频率与 TF 对、节点/话题列表、BT 阶段条（`/nav/bt/status`）。
+- **遥控**：只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist（deadman 0.5 s）；需先启
+  `safety_mux` 栈，mux 以 20 Hz 仲裁到 `/cmd_vel`。急停持续向 `/robot/safety/estop_cmd_vel`
   发零速；**不直接写 `/cmd_vel`**。
 - **服务端体素**：`voxel_stream` 栈订阅 `/cloud_registered`（优先）与 `/rslidar_points`，
   `leaf=0.10 m` 下采样，原子写 `data/console/voxels/latest.bin` + `meta.json`；浏览器按二进制

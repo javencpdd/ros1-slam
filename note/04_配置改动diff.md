@@ -9623,3 +9623,33 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   上游源码字节未动，已披露。
 - **白名单**：话题/组件 ID（T-04）与硬件专名、data 资产、历史叙事、a5_v8x1 研究件、哈希冻结
   v3_isolation 等逐条见专题 `residual_scan.txt` 与 `mapping_table.md`。
+
+## 2026-12-15 / T-20261215-04 话题名与组件 ID 去 v8/lite3
+
+- **话题**：`/v8/`→`/nav/`（2568 处）、`/lite3/`→`/robot/`（159 处）、`/v8_*`→`/nav_*`
+  （278 处，含 `/v8_support_map`/`/v8_map_status`/`/v8_ctl` 与段内 `v8_map_cache`）；
+  既有无前缀契约话题不动，不设别名/relay；复扫 0（白名单见专题 `residual_scan_final.txt`）。
+- **组件 ID**：784 处 `v8.*`→`nav.*`；`carrier_lite3/robot_lite3/safety_mux_lite3/
+  odometry.lite3_slam/global_localization.lite3/safety_arbiter.lite3/simulator.lite3_gazebo`
+  对表为 `nav.fw.carrier|robot|safety_mux`、`nav.odometry.slam`、`nav.global_localization`、
+  `nav.safety_arbiter`、`nav.simulator.gazebo`（裸 `.lite3` 段按“去机器名段”删除，已披露）；
+  11 个 manifest/fixture 文件随 ID 改名，registry 14 清单 id 全 `nav.*`；对照表见专题
+  `mapping_table.md`。
+- **T-03 漏面补完**：可执行名 `v8_global_planner.py/v8_path_goal.py/v8_local_planner.py`→
+  `global_planner.py/path_goal.py/local_planner.py`（CMake RENAME＋launch/fixture/package_index
+  同步）；`local_native` 的 `import lite3_track`→`track`（T-03 改名后潜伏断链）；节点名
+  `v8_*`/`lite3_supervisor`/`spawn_lite3_planar` 同步；探针 `^/v8`/`startswith('/v8')`
+  判据面改 `^/nav`（防改名后计数假绿）；web 两处死亡链接与 SENSOR_ODOMETRY_INVENTORY 路径改正。
+- **schema 字符串（结构不変）**：`v8_port_truth/v1`→`nav_port_truth/v1`；`v8_maps/v1`→
+  `nav_maps/v1`；`v8_3d_runs/v1`→`nav_3d_runs/v1`；MuJoCo fixture 模型 `v8_truth_drop`→
+  `nav_truth_drop`。
+- **工具链修复（m2 smoke，非判据变更）**：`m2_smoke.sh` stageB 在 install 模式回退缺 launch
+  文件名 → 回退带 `mode_sim_bt.launch`；`m2_cmd_relay.py` 过滤 roslaunch `__name:=` 再取位置参。
+  install 树旧代际 6+3+2 个旧名清单/夹具已删（仅安装产物）。
+- **回归**：x86_sim `--install` rc=0（544 targets）；几何/build/contracts/localization/
+  adapters/validator/orchestrator 全过；registry/composer/verify/framework/local_native/support
+  失败项与 HEAD 基线同集；`navigation_safety` 201 passed；m2 stageA 10/0、stageB 8/0
+  （BT 链在新话题下闭环）；真机三图 `cli check ok:true`；lint 断链 40。
+- **白名单**：数据地图 id（v8_m1_hdl*）、硬件模型/部署名（lite3_planar* 等）、历史叙事、
+  v3_isolation 冻结件、a5_v8x1、`lite3_console_mission/v1` 载荷 schema、`V8_*` 环境变量、
+  v8.1 计划版本号、note/计划书 与 note/05 历史段；逐类见专题 `mapping_table.md` §6。

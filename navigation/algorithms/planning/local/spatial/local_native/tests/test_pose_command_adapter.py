@@ -642,7 +642,7 @@ class ClockTransportTests(unittest.TestCase):
         self.assertEqual(calls, [
             mock.call.get_param('/use_sim_time', False),
             mock.call.Subscriber('/clock', object, None, queue_size=1, tcp_nodelay=True),
-            mock.call.init_node('v8_native_local_planner')])
+            mock.call.init_node('nav_native_local_planner')])
         handle.unregister.assert_not_called()
 
     def test_wall_clock_and_non_boolean_flags_keep_original_initialization(self):
@@ -651,7 +651,7 @@ class ClockTransportTests(unittest.TestCase):
                 ros, _, _ = self.fixture(value)
                 self.assertIsNone(node.initialize_local_node(ros))
                 ros.Subscriber.assert_not_called()
-                ros.init_node.assert_called_once_with('v8_native_local_planner')
+                ros.init_node.assert_called_once_with('nav_native_local_planner')
 
     def test_initialized_simulation_cannot_claim_to_fix_its_first_connection(self):
         ros, _, _ = self.fixture(); ros.core.is_initialized.return_value = True
@@ -798,11 +798,11 @@ class MainLoopTests(unittest.TestCase):
                 mock.patch.object(node.time,'sleep',side_effect=lambda period:done.update(value=True)):
             node.main()
         self.assertEqual(waits,[1.])
-        first=pubs['/v8/local/cmd_vel_3d'].messages[0]
+        first=pubs['/nav/local/cmd_vel_3d'].messages[0]
         self.assertEqual(first.header.frame_id,'map')
         self.assertEqual((first.twist.linear.x,first.twist.linear.y,first.twist.linear.z),(0.,0.,0.))
         self.assertEqual(pubs['/cmd_vel_raw'].messages[0].linear.x,0.)
-        self.assertEqual(json.loads(pubs['/v8/local/status'].messages[0].data)['reason'],'E_LOCAL_CLOCK')
+        self.assertEqual(json.loads(pubs['/nav/local/status'].messages[0].data)['reason'],'E_LOCAL_CLOCK')
 
 
 if __name__=='__main__':unittest.main()

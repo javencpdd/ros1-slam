@@ -110,11 +110,11 @@ class Sampler(object):
         self.global_status = ''
         self.local_status = ''
         self.poses = []
-        rospy.Subscriber('/v8/3d/global/status', String, self.on_global, queue_size=20)
-        rospy.Subscriber('/v8/local/status', String, self.on_local, queue_size=20)
-        rospy.Subscriber('/v8/bt/status', String, self.on_bt, queue_size=20)
-        rospy.Subscriber('/v8/local/pose_plan', PoseStamped, self.on_pose, queue_size=50)
-        rospy.Subscriber('/v8/safety/status', String, self.on_status, queue_size=20)
+        rospy.Subscriber('/nav/3d/global/status', String, self.on_global, queue_size=20)
+        rospy.Subscriber('/nav/local/status', String, self.on_local, queue_size=20)
+        rospy.Subscriber('/nav/bt/status', String, self.on_bt, queue_size=20)
+        rospy.Subscriber('/nav/local/pose_plan', PoseStamped, self.on_pose, queue_size=50)
+        rospy.Subscriber('/nav/safety/status', String, self.on_status, queue_size=20)
         rospy.Subscriber('/cmd_vel', Twist, self.on_cmd, queue_size=20)
 
     def on_pose(self, msg):
@@ -148,7 +148,7 @@ def publish_goal(x, y, z=0.0):
     msg.pose.orientation.w = 1.0
     if _GOAL_PUB['pub'] is None:
         # latch：body 刚起来，订阅者可能还没连上；一次性 publish 会丢。
-        _GOAL_PUB['pub'] = rospy.Publisher('/v8/bt/goal', PoseStamped,
+        _GOAL_PUB['pub'] = rospy.Publisher('/nav/bt/goal', PoseStamped,
                                            queue_size=1, latch=True)
         rospy.sleep(1.0)
     _GOAL_PUB['pub'].publish(msg)
@@ -210,7 +210,7 @@ def main():
                                   sampler.global_status[:200], sampler.local_status[:400]))
         record = hotswap.validate_record({
             'schema_version': 1, 'task_id': 'r2-06-live', 'instance_id': 'local',
-            'old_component': 'v8.fw.local_native', 'new_component': 'v8.fw.local_native',
+            'old_component': 'nav.fw.local_native', 'new_component': 'nav.fw.local_native',
             'state': {}, 'epoch': gate.state()[1], 'preconditions': {},
             'postconditions': {}})
         result['generation_before'] = gate.state()[1]

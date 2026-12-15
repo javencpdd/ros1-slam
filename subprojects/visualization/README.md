@@ -44,7 +44,7 @@ python3 subprojects/visualization/launchers/visualization.py replay \
 python3 subprojects/visualization/launchers/visualization.py status|detach
 ```
 
-- 状态话题保留原名（任务身份 `/v8/bt/goal_task`、EST `/v8/local/pose`、规划 `/v8/3d/global/path`、Safety `/v8/safety/*`）；
+- 状态话题保留原名（任务身份 `/nav/bt/goal_task`、EST `/nav/local/pose`、规划 `/nav/3d/global/path`、Safety `/nav/safety/*`）；
   命令/目标/取消/障碍输入镜像到 `/visualization/replay/...`，绝不以生产话题名出现在回放图。
 - `/tf` 的 `map→base_link` 由 EST 位姿派生，标注 display-only；GT（`/sim/odom_gt`）独立图层且默认关闭。
 - 回放 master 端口必须在隔离域（拒绝 11311/11312/11313/11345/11537）。
@@ -59,7 +59,7 @@ python3 subprojects/visualization/connections/readonly_gateway.py --port 19091 -
 python3 subprojects/visualization/connections/ws_write_attempt.py ws://127.0.0.1:19091
 ```
 
-- 允许：`subscribe/unsubscribe`（话题白名单 `^(/v8/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$`）、
+- 允许：`subscribe/unsubscribe`（话题白名单 `^(/nav/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$`）、
   `/rosapi/topics|topic_type|services` 只读查询。白名单内但当前无发布者/无类型的话题（如无发布的 `/tf_static`）
   记 `no_type` 信息事件且不建订阅，不计入拒写；类型表就绪前对有类型话题做 ≤0.5 s 有界重试。
 - 拒绝并计数：`advertise/unadvertise/publish/advertise_service/unadvertise_service/call_service(非 rosapi)/set_param/delete_param/send_action_goal`。
@@ -77,7 +77,7 @@ python3 subprojects/visualization/connections/ws_write_attempt.py ws://127.0.0.1
 # 连接探针（必须导出同一 master；未导出时 rospy 会永续重试而挂死）
 export ROS_MASTER_URI=http://127.0.0.1:11437
 python3 subprojects/visualization/connections/foxglove_ws_check.py ws://127.0.0.1:19090 \
-  --need-topics /v8/local/pose,/v8/bt/status,/v8/local/status,/v8/3d/global/path \
+  --need-topics /nav/local/pose,/nav/bt/status,/nav/local/status,/nav/3d/global/path \
   --tf-chain map:base_link
 ```
 

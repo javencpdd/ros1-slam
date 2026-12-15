@@ -134,7 +134,7 @@ def main(argv=None):
     # D 负控：未知组件
     unknown = variant_dir / "unknown_component.yaml"
     bad = copy.deepcopy(doc)
-    bad["instances"] = [dict(bad["instances"][0], component="v8.fw.not_a_component")] + bad["instances"][1:]
+    bad["instances"] = [dict(bad["instances"][0], component="nav.fw.not_a_component")] + bad["instances"][1:]
     unknown.write_text(yaml.safe_dump(bad, allow_unicode=True, sort_keys=False))
     rc_unk, out_unk, _ = run([sys.executable, str(cli), "check", str(manifests), str(unknown)])
     body_unk = parse_json(out_unk) or {}

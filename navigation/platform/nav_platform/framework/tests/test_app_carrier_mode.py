@@ -43,11 +43,11 @@ def carrier_params(app_path, root=_ROOT):
 
 class CarrierModeTests(unittest.TestCase):
     def test_internal_gazebo_carrier_matches(self):
-        g = graph({'carrier': {'component': 'v8.fw.gazebo_carrier3d'}})
+        g = graph({'carrier': {'component': 'nav.fw.gazebo_carrier3d'}})
         self.assertFalse(prep.resolve_carrier_mode({'carrier': {'backend': 'gazebo'}}, g))
 
     def test_internal_backend_mismatch_is_rejected(self):
-        g = graph({'carrier': {'component': 'v8.fw.carrier3d'}})
+        g = graph({'carrier': {'component': 'nav.fw.carrier3d'}})
         with self.assertRaises(config.FrameworkError) as caught:
             prep.resolve_carrier_mode({'carrier': {'backend': 'gazebo'}}, g)
         self.assertEqual(caught.exception.code, 'E_EXEC_BACKEND')
@@ -58,7 +58,7 @@ class CarrierModeTests(unittest.TestCase):
             {'carrier': {'backend': 'gazebo', 'external': True}}, g))
 
     def test_external_carrier_with_internal_instance_is_rejected(self):
-        g = graph({'carrier': {'component': 'v8.fw.gazebo_carrier3d'}}, {'cmd': '/cmd_vel'})
+        g = graph({'carrier': {'component': 'nav.fw.gazebo_carrier3d'}}, {'cmd': '/cmd_vel'})
         with self.assertRaises(config.FrameworkError) as caught:
             prep.resolve_carrier_mode({'carrier': {'backend': 'gazebo', 'external': True}}, g)
         self.assertEqual(caught.exception.code, 'E_EXEC_BACKEND')
@@ -133,7 +133,7 @@ class SafetyFixtureInputTests(unittest.TestCase):
 
     def test_safety_instance_is_required_in_graph(self):
         # app 声明了 safety 夹具、owner 也报 safety，但图里没有名为 safety 的实例时仍拒：
-        # 光有标记不算，必须图上真装着 v8.fw.safety_core。
+        # 光有标记不算，必须图上真装着 nav.fw.safety_core。
         raw = yaml.safe_load(_NIST_APP.read_text())
         raw['safety_fixture_inputs'] = True
         with tempfile.TemporaryDirectory() as directory:

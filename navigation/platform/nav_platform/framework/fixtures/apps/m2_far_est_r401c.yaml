@@ -6,7 +6,7 @@ graph: navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_li
 map: {id: v8_m1_hdl, version: 2}
 map_registry: data/maps/registry.json
 task: data/maps/generated/m2_far_est_v1_task.json
-goal_topic: /v8/bt/goal
+goal_topic: /nav/bt/goal
 localization: {source: faster_lio}
 carrier:
   backend: gazebo

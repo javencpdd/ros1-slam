@@ -1,7 +1,7 @@
 """Dynamic obstacle extraction from a registered point cloud (pure Python).
 
 Pipeline: ROI crop -> above-ground filter -> voxel downsample -> grid connectivity
-clustering -> box + velocity estimate -> payload for /v8/local/obstacles.
+clustering -> box + velocity estimate -> payload for /nav/local/obstacles.
 
 No ROS import: the node wrapper feeds numpy arrays in and gets JSON-able boxes out.
 """

@@ -41,13 +41,13 @@ GATE_SCRIPT = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'fram
 CALIBRATION_ARGS = profiles.node_args()
 
 ODOM = '/probe/odom'
-POSE = '/v8/local/pose'
-OK = '/v8/local/localization_ok'
-LOC_STATUS = '/v8/local/localization_status'
-HEALTH = '/v8/safety/health'
-CANCEL = '/v8/bt/cancel'
-GATE_STATUS = '/v8/safety/loc_gate/status'
-GOAL_TOPICS = ('/v8/bt/goal', '/v8/bt/goal_mission', '/v8/local/goal')
+POSE = '/nav/local/pose'
+OK = '/nav/local/localization_ok'
+LOC_STATUS = '/nav/local/localization_status'
+HEALTH = '/nav/safety/health'
+CANCEL = '/nav/bt/cancel'
+GATE_STATUS = '/nav/safety/loc_gate/status'
+GOAL_TOPICS = ('/nav/bt/goal', '/nav/bt/goal_mission', '/nav/local/goal')
 
 
 class Recorder:
@@ -180,7 +180,7 @@ def loc_argv(extra=()):
             '_frame:=map', '_lio_to_map:=false', '_max_age_s:=0.5',
             '_health_ttl_s:=0.3', '_pose_topic:=' + POSE,
             '_localization_topic:=' + OK, '_status_topic:=' + LOC_STATUS,
-            '_error_topic:=/v8/local/localization_error', '_health_topic:=' + HEALTH,
+            '_error_topic:=/nav/local/localization_error', '_health_topic:=' + HEALTH,
             '_verify_model:=false'] + list(extra)
 
 

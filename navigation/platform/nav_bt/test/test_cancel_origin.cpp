@@ -12,7 +12,7 @@
 // 2026-11-22 second construction pass: the ack alone is no longer allowed to
 // stop anything (a stray ack is indistinguishable from a real foreign cancel
 // on the ack face).  Evidence now has to exist on another channel for the same
-// seq -- the wire frame on `/v8/local/cancel`, or the adapter's own
+// seq -- the wire frame on `/nav/local/cancel`, or the adapter's own
 // `E_FAR_CANCEL_RECEIVED` echo that carries the seq it received.
 //
 // Second pass, second half: one foreign stop shows up on up to three channels,

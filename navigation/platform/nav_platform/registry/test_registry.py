@@ -20,7 +20,7 @@ if _PKG_SRC.is_dir() and str(_PKG_SRC) not in sys.path:
 from nav_platform.assembly import registry as reg  # noqa: E402
 
 FIX = HERE / 'fixtures'
-POS_IDS = ['v8.controller.teb_adapter', 'v8.map_server.occupancy', 'v8.support_graph.astar']
+POS_IDS = ['nav.controller.teb_adapter', 'nav.map_server.occupancy', 'nav.support_graph.astar']
 
 
 def reason(fn):
@@ -42,28 +42,28 @@ class RegistryTests(unittest.TestCase):
             self.assertTrue(entry['roles'] and entry['version'])
 
     def test_get_and_missing(self):
-        self.assertEqual(self.r.get('v8.map_server.occupancy')['roles'], ['map_server'])
-        self.assertIsNone(self.r.get('v8.no.such'))
+        self.assertEqual(self.r.get('nav.map_server.occupancy')['roles'], ['map_server'])
+        self.assertIsNone(self.r.get('nav.no.such'))
 
     def test_by_role(self):
-        self.assertEqual([e['id'] for e in self.r.by_role('map_server')], ['v8.map_server.occupancy'])
-        self.assertEqual([e['id'] for e in self.r.by_role('global_planner')], ['v8.support_graph.astar'])
+        self.assertEqual([e['id'] for e in self.r.by_role('map_server')], ['nav.map_server.occupancy'])
+        self.assertEqual([e['id'] for e in self.r.by_role('global_planner')], ['nav.support_graph.astar'])
         self.assertEqual(self.r.by_role('evaluator'), [])
 
     def test_by_tag(self):
         self.assertEqual([e['id'] for e in self.r.by_tag('indoor')],
-                         ['v8.controller.teb_adapter', 'v8.map_server.occupancy'])
-        self.assertEqual([e['id'] for e in self.r.by_tag('multilevel')], ['v8.support_graph.astar'])
+                         ['nav.controller.teb_adapter', 'nav.map_server.occupancy'])
+        self.assertEqual([e['id'] for e in self.r.by_tag('multilevel')], ['nav.support_graph.astar'])
         self.assertEqual(self.r.by_tag('gpu_required'), [])
 
     def test_evidence_separation(self):
         sep = self.r.evidence_separation()
-        self.assertEqual(sep['declared'], ['v8.controller.teb_adapter', 'v8.map_server.occupancy'])
-        self.assertEqual(sep['tested'], ['v8.support_graph.astar'])
-        tested = self.r.get('v8.support_graph.astar')['evidence']
+        self.assertEqual(sep['declared'], ['nav.controller.teb_adapter', 'nav.map_server.occupancy'])
+        self.assertEqual(sep['tested'], ['nav.support_graph.astar'])
+        tested = self.r.get('nav.support_graph.astar')['evidence']
         self.assertEqual(tested['level'], 'contract_tested')
         self.assertEqual(tested['reports'], ['contracts/test_contracts.py'])
-        self.assertTrue(self.r.get('v8.map_server.occupancy')['evidence']['claimed_only'])
+        self.assertTrue(self.r.get('nav.map_server.occupancy')['evidence']['claimed_only'])
 
     def test_invalid_manifest_surfaces_contract_reason(self):
         code, detail = reason(lambda: reg.Registry().load_file(FIX / 'invalid' / 'manifest_stop.json'))
@@ -106,14 +106,14 @@ class RegistryTests(unittest.TestCase):
         r.load_provenance(FIX / 'provenance.json')
         self.assertEqual(sorted(r.provenance), POS_IDS)
         self.assertEqual(r.unprovenanced(), [])
-        entry = r.provenance['v8.support_graph.astar']
+        entry = r.provenance['nav.support_graph.astar']
         self.assertEqual(sorted(entry), ['build_entry', 'license', 'source'])
 
     def test_provenance_unknown_id(self):
         r = reg.Registry().load_dir(FIX)
         code, detail = reason(lambda: r.load_provenance(FIX / 'invalid' / 'provenance_unknown.json'))
         self.assertEqual(code, 'E_PROV_UNKNOWN_ID')
-        self.assertIn('v8.no.such', detail)
+        self.assertIn('nav.no.such', detail)
 
     def test_provenance_blank_field(self):
         r = reg.Registry().load_dir(FIX)
@@ -138,7 +138,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(data), len(set(data)))
         self.assertGreaterEqual(len(data), 12)
         for component_id, record in data.items():
-            self.assertTrue(component_id.startswith('v8.'), component_id)
+            self.assertTrue(component_id.startswith('nav.'), component_id)
             for field in reg.Registry.PROVENANCE_FIELDS:
                 self.assertIsInstance(record[field], str, '%s.%s' % (component_id, field))
                 self.assertTrue(record[field].strip(), '%s.%s 空白' % (component_id, field))
@@ -165,7 +165,7 @@ class RegistryTests(unittest.TestCase):
     def test_core_manifests_with_provenance(self):
         """核心格 13 份真实 manifest 全部过契约校验，provenance 全量挂载零缺口。
 
-        2026-11-22：`v8.representation.costmap_layers` 随 lite3_costmap_layers 整包退役
+        2026-11-22：`nav.representation.costmap_layers` 随 lite3_costmap_layers 整包退役
         （移入 archive/2026-11-22_lite3_costmap_layers，真人裁定甲2）⇒ 清单与来源表同步删，
         总数 14→13、tested 2→1；declared 仍是 12（被删的那份原属 tested，不在 declared 里）。
         """
@@ -175,11 +175,11 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(r.provenance), 13)
         self.assertEqual(r.unprovenanced(), [])
         sep = r.evidence_separation()
-        self.assertEqual(sep['tested'], ['v8.local_planner.scan_planner'])
+        self.assertEqual(sep['tested'], ['nav.local_planner.scan_planner'])
         self.assertEqual(len(sep['declared']), 12)
         self.assertEqual(sorted(e['id'] for e in r.by_role('controller')),
-                         ['v8.controller.dwa_adapter', 'v8.controller.teb_adapter'])
-        scan = r.get('v8.local_planner.scan_planner')
+                         ['nav.controller.dwa_adapter', 'nav.controller.teb_adapter'])
+        scan = r.get('nav.local_planner.scan_planner')
         self.assertEqual(scan['io']['map_schema'], 'not_applicable')
         self.assertTrue(scan['evidence']['reports'])
 
@@ -192,15 +192,15 @@ class RegistryTests(unittest.TestCase):
         rc, out = run(str(FIX))
         self.assertEqual(rc, 0)
         self.assertEqual(out['count'], 3)
-        self.assertEqual(out['evidence']['tested'], ['v8.support_graph.astar'])
+        self.assertEqual(out['evidence']['tested'], ['nav.support_graph.astar'])
 
         rc, out = run(str(FIX), '--tag', 'indoor')
         self.assertEqual(rc, 0)
-        self.assertEqual(out['matches'], ['v8.controller.teb_adapter', 'v8.map_server.occupancy'])
+        self.assertEqual(out['matches'], ['nav.controller.teb_adapter', 'nav.map_server.occupancy'])
 
-        rc, out = run(str(FIX), '--id', 'v8.support_graph.astar')
+        rc, out = run(str(FIX), '--id', 'nav.support_graph.astar')
         self.assertEqual(rc, 0)
-        self.assertEqual(out['matches'], ['v8.support_graph.astar'])
+        self.assertEqual(out['matches'], ['nav.support_graph.astar'])
 
         # invalid/ 目录内按文件名字典序：manifest_dup_a < manifest_dup_b < manifest_stop，
         # 故先触发重复 id（加载顺序确定性被本断言一并锁定）。
@@ -239,10 +239,10 @@ class RegistryTests(unittest.TestCase):
 
         registry 侧（v8.* 领域组件，14 件）是 registry 服务与 CLI 的默认目录
         （runtime.py 的 --directory 默认值即此处），同时被 registry 层测试当夹具用；
-        framework 侧（v8.fw.* 装配单元，49 件）是 app_runner 等运行路径读的真源。
+        framework 侧（nav.fw.* 装配单元，49 件）是 app_runner 等运行路径读的真源。
         两者不是重复，是不同消费方，所以不能靠改名合并。
 
-        2026-11-17 现读 id 交集只有 v8.fw.carrier_lite3 一件——它是唯一的跨界组件，
+        2026-11-17 现读 id 交集只有 nav.fw.carrier 一件——它是唯一的跨界组件，
         也正是此前漂移的那件（registry 侧曾为 schema_version 2、framework 侧为 3）。
         本断言锁两件事：①交集不得自行扩大（新增跨界件必须显式确认并同步版本）；
         ②交集内同一 id 的 schema_version 必须两侧相同。
@@ -257,7 +257,7 @@ class RegistryTests(unittest.TestCase):
         rside = catalog(HERE / 'data' / 'manifests')
         fside = catalog(HERE.parent / 'framework' / 'fixtures' / 'manifests')
         shared = set(rside) & set(fside)
-        self.assertEqual(shared, {'v8.fw.carrier_lite3'},
+        self.assertEqual(shared, {'nav.fw.carrier'},
                          f'跨界组件清单变化，需同步两侧版本：{sorted(shared)}')
         for ident in sorted(shared):
             self.assertEqual(

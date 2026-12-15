@@ -32,14 +32,14 @@ class InspectionTaskTests(unittest.TestCase):
         app = load('apps/inspection_bt.yaml')
         self.assertEqual(app['schema'], 'navigation_app/v1')
         self.assertEqual(app['task'], 'sim_ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/inspection.json')
-        self.assertEqual(app['mission_topic'], '/v8/bt/goal_mission')
+        self.assertEqual(app['mission_topic'], '/nav/bt/goal_mission')
         for key in ('graph', 'map_registry', 'task'):
             host = P2_ROOT / app[key].replace('sim_ws/src/', 'ws/src/')
             self.assertTrue(host.is_file(), (key, host))
         graph = load('graphs/navigation_bt.yaml')
         bt = next(item for item in graph['instances'] if item['id'] == 'bt')
-        self.assertEqual(bt['params']['mission_topic'], '/v8/bt/goal_mission')
-        self.assertEqual(bt['params']['cancel_input_topic'], '/v8/bt/cancel')
+        self.assertEqual(bt['params']['mission_topic'], '/nav/bt/goal_mission')
+        self.assertEqual(bt['params']['cancel_input_topic'], '/nav/bt/cancel')
         edges = {tuple(edge) for edge in (
             (item['from'], item['to']) for item in graph['edges'])}
         self.assertIn(('bt.cancel_cmd', 'local.cancel'), edges)

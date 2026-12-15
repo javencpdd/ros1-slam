@@ -4,7 +4,7 @@
 两种模式：
   stop    到 --at 秒时杀掉 nodelet manager（断开 HDL 定位），验证 local/mux 按既有
           超时机制归零；
-  cancel  到 --at 秒时向 /v8/bt/cancel 发文本取消（契约 seq:scope:reason，JSON 会被判
+  cancel  到 --at 秒时向 /nav/bt/cancel 发文本取消（契约 seq:scope:reason，JSON 会被判
           malformed 丢弃），验证 ACK、速度归零与旧目标失效。
 
 指标定义：
@@ -45,7 +45,7 @@ class Probe(object):
         self.on_speed = 0.0
         rospy.Subscriber('/cmd_vel', Twist, self.on_cmd, queue_size=20)
         rospy.Subscriber('/sim/odom_gt', Odometry, self.on_gt, queue_size=20)
-        rospy.Subscriber('/v8/local/cancel_ack', String, self.on_ack, queue_size=10)
+        rospy.Subscriber('/nav/local/cancel_ack', String, self.on_ack, queue_size=10)
 
     def on_cmd(self, msg):
         # ★用 wall clock 而不是 rospy.Time★：后者是仿真时间，Gazebo 一暂停 /clock 不走，
@@ -99,13 +99,13 @@ def trigger_stop_hdl():
 
 
 def trigger_cancel(seq, scope='all'):
-    pub = rospy.Publisher('/v8/bt/cancel', String, queue_size=5)
+    pub = rospy.Publisher('/nav/bt/cancel', String, queue_size=5)
     rospy.sleep(0.3)
     text = '%d:%s:operator' % (seq, scope)
     pub.publish(String(data=text))
     rospy.sleep(0.3)
     pub.publish(String(data=text))
-    return 'sent /v8/bt/cancel = %r' % text
+    return 'sent /nav/bt/cancel = %r' % text
 
 
 def main():
@@ -154,7 +154,7 @@ def main():
     alive = []
     try:
         out = subprocess.check_output(['rosnode', 'list'], stderr=subprocess.DEVNULL, timeout=10)
-        alive = [n for n in out.decode().split() if n.startswith('/v8') or n in ('/mgr', '/gazebo', '/hdl')]
+        alive = [n for n in out.decode().split() if n.startswith('/nav') or n in ('/mgr', '/gazebo', '/hdl')]
     except Exception:
         alive = []
     result = {
@@ -163,7 +163,7 @@ def main():
         'alive_has_mgr': '/mgr' in alive,
         'alive_has_gazebo': '/gazebo' in alive,
         'alive_has_hdl': '/hdl' in alive,
-        'alive_v8_nodes': len([n for n in alive if n.startswith('/v8')]),
+        'alive_nav_nodes': len([n for n in alive if n.startswith('/nav')]),
         'trigger_at_s': round(args.at, 2),
         'trigger_on_speed_mps': args.on_speed or None,
         'triggered_while_moving': bool((speed_at_trigger or 0.0) >= max(args.on_speed, 0.05)),

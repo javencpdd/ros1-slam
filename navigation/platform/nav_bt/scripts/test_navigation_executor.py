@@ -873,11 +873,11 @@ class RosWiringTest(unittest.TestCase):
         self.actionlib.SimpleActionClient.assert_called_once_with(
             "/navigation_executor/move_base", self.move_base.MoveBaseAction)
         self.assertEqual([c.args[0] for c in self.rospy.Publisher.call_args_list],
-                         ["/v8/navigation/result", "/v8/navigation/cancel_ack",
-                          "/v8/navigation/status", "/cmd_vel_raw"])
+                         ["/nav/navigation/result", "/nav/navigation/cancel_ack",
+                          "/nav/navigation/status", "/cmd_vel_raw"])
         self.assertEqual([c.args[0] for c in self.rospy.Subscriber.call_args_list],
-                         ["/v8/navigation/goal", "/v8/bt/lease",
-                          "/v8/navigation/cancel", "/v8/navigation/cmd_vel_raw_candidate",
+                         ["/nav/navigation/goal", "/nav/bt/lease",
+                          "/nav/navigation/cancel", "/nav/navigation/cmd_vel_raw_candidate",
                           "/navigation_executor/move_base/status"])
         self.assertIs(self.rospy.Subscriber.call_args_list[0].args[1], NS)
         self.assertIs(self.rospy.Subscriber.call_args_list[2].args[1], NS)

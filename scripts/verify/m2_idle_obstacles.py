@@ -12,7 +12,7 @@ from std_msgs.msg import String
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--topic', default='/v8/local/obstacles')
+    ap.add_argument('--topic', default='/nav/local/obstacles')
     ap.add_argument('--rate', type=float, default=10.0)
     args = ap.parse_args()
     rospy.init_node('m2_idle_obstacles', anonymous=True)

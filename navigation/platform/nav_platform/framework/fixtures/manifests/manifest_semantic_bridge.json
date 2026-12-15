@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.semantic_bridge",
+ "id": "nav.fw.semantic_bridge",
  "version": "0.1.0",
  "roles": [
   "representation"
@@ -27,7 +27,7 @@
    {
     "name": "semantic_map",
     "type": "std_msgs/String",
-    "topic": "/v8/semantics/sem_support"
+    "topic": "/nav/semantics/sem_support"
    }
   ],
   "outputs": [
@@ -35,12 +35,12 @@
     "name": "map",
     "type": "std_msgs/String",
     "schema": "support_map/v1",
-    "topic": "/v8/support_map_sem"
+    "topic": "/nav/support_map_sem"
    },
    {
     "name": "status",
     "type": "std_msgs/String",
-    "topic": "/v8/support_map_sem/status"
+    "topic": "/nav/support_map_sem/status"
    }
   ]
  },

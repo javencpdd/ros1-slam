@@ -36,9 +36,9 @@ export GAZEBO_MASTER_URI="${GAZEBO_MASTER_URI:-http://127.0.0.1:11345}"
 export ROS_PACKAGE_PATH="$W/ws/.profiles/x86_sim/src:/opt/ros/noetic/share"
 
 # ---- 1. 调统一入口起底座（master / 显示守卫 / m1_gazebo / HDL 都在里面） ----
-# ★底座用 no-hdl★：`graph_3d_m1_hdl_bt.yaml` **自带 HDL 组件**（manifest 里 `v8.fw.hdl_localization`
+# ★底座用 no-hdl★：`graph_3d_m1_hdl_bt.yaml` **自带 HDL 组件**（manifest 里 `nav.fw.hdl_localization`
 # 是 include），底座再起一份就是双 HDL，互相抢 nodelet 与 TF，实测导致整图起不来
-# （carrier3d 拿不到 /gazebo/set_model_state、/v8/local/pose 无数据）。定位由**图**提供，底座只管世界与传感器。
+# （carrier3d 拿不到 /gazebo/set_model_state、/nav/local/pose 无数据）。定位由**图**提供，底座只管世界与传感器。
 log "调用统一底座入口：docker/sim.sh base no-hdl"
 bash "$W/docker/sim.sh" base no-hdl > "$EV/base.out" 2>&1 || { cat "$EV/base.out"; die "底座未就绪"; }
 source /opt/ros/noetic/setup.bash
@@ -56,27 +56,27 @@ PIDS+=($!)
 ready=0
 for _ in $(seq 1 24); do
   sleep 5
-  if timeout 4 rostopic hz /v8/local/pose 2>/dev/null | grep -q "average rate"; then ready=1; break; fi
+  if timeout 4 rostopic hz /nav/local/pose 2>/dev/null | grep -q "average rate"; then ready=1; break; fi
 done
-[ "$ready" = "1" ] || log "警告：60s 内 /v8/local/pose 仍无数据（见 $EV/graph.log）"
+[ "$ready" = "1" ] || log "警告：60s 内 /nav/local/pose 仍无数据（见 $EV/graph.log）"
 
 # ---- 3. 采样（先采后关） ----
 {
-  for t in /hdl_odom /v8/local/pose /v8/local/obstacles /cmd_vel; do
+  for t in /hdl_odom /nav/local/pose /nav/local/obstacles /cmd_vel; do
     echo "== $t 速率:"; timeout 6 rostopic hz "$t" 2>&1 | tail -1
   done
-  echo "== /v8/local/localization_status:"; timeout 5 rostopic echo -n1 /v8/local/localization_status 2>&1 | head -3
-  echo "== /v8/3d/perception/status（连采 5 条）:"; timeout 8 rostopic echo -n5 /v8/3d/perception/status 2>&1 | grep -o 'state[^,]*' | head -5
-  echo "== /v8/local/status:"; timeout 5 rostopic echo -n1 /v8/local/status 2>&1 | tail -2
+  echo "== /nav/local/localization_status:"; timeout 5 rostopic echo -n1 /nav/local/localization_status 2>&1 | head -3
+  echo "== /nav/3d/perception/status（连采 5 条）:"; timeout 8 rostopic echo -n5 /nav/3d/perception/status 2>&1 | grep -o 'state[^,]*' | head -5
+  echo "== /nav/local/status:"; timeout 5 rostopic echo -n1 /nav/local/status 2>&1 | tail -2
   echo "== 位姿与真值对照（真值只作评价）:"
-  echo "-- /v8/local/pose:"; timeout 4 rostopic echo -n1 /v8/local/pose/pose/position 2>&1 | head -3
+  echo "-- /nav/local/pose:"; timeout 4 rostopic echo -n1 /nav/local/pose/pose/position 2>&1 | head -3
   echo "-- /sim/odom_gt:";   timeout 4 rostopic echo -n1 /sim/odom_gt/pose/pose/position 2>&1 | head -3
 } > "$EV/readings.txt" 2>&1
 log "读数已落盘：$EV/readings.txt"
 
 # ---- 4. 机器判定 ----
 fail=0
-grep -q "average rate" <(timeout 6 rostopic hz /v8/local/pose 2>&1) || { log "FAIL: /v8/local/pose 无速率"; fail=1; }
-grep -q "average rate" <(timeout 6 rostopic hz /v8/local/obstacles 2>&1) || { log "FAIL: /v8/local/obstacles 无速率"; fail=1; }
+grep -q "average rate" <(timeout 6 rostopic hz /nav/local/pose 2>&1) || { log "FAIL: /nav/local/pose 无速率"; fail=1; }
+grep -q "average rate" <(timeout 6 rostopic hz /nav/local/obstacles 2>&1) || { log "FAIL: /nav/local/obstacles 无速率"; fail=1; }
 [ "$fail" = "0" ] && log "BASELINE READY" || log "BASELINE NOT READY"
 exit "$fail"

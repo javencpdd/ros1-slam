@@ -1,0 +1,238 @@
+...................E............/repo/navigation/platform/nav_platform/framework/tests/test_capability_selection.py:133: ResourceWarning: unclosed file <_io.TextIOWrapper name='/repo/navigation/platform/nav_bt/src/bt_console.cpp' mode='r' encoding='utf-8'>
+  code = strip_cpp_comments(io.open(BT_SOURCE, encoding='utf-8').read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./repo/navigation/platform/nav_platform/framework/tests/test_capability_selection.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/repo/navigation/platform/nav_platform/framework/../src/nav_platform/orchestration/mission.py' mode='r' encoding='utf-8'>
+  code = io.open(MISSION_SOURCE, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........./repo/navigation/platform/nav_platform/framework/tests/test_capability_selection.py:166: ResourceWarning: unclosed file <_io.TextIOWrapper name='/repo/navigation/platform/nav_bt/scripts/navigation_executor.py' mode='r' encoding='utf-8'>
+  raw = io.open(EXECUTOR_SOURCE, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+................................................................E...........................................................................E.............................................................E...............E..............EE......EE....FF.............................................................................................................
+======================================================================
+ERROR: test_asset_paths (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_asset_paths
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.8/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_asset_paths.py", line 16, in <module>
+    V8P = REPO / 'navigation/platform/nav_platform'
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+
+======================================================================
+ERROR: test_calibration_profile_is_selected_from_context_and_fails_closed (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 115, in _select
+    return ex.select(ex.load(path), mode, declared['robot_model'], declared['sensor_set'],
+  File "/sl03ws/install/lib/python3/dist-packages/navigation_localization/extrinsics.py", line 349, in select
+    raise ExtrinsicError(
+navigation_localization.extrinsics.ExtrinsicError: E_EXTRINSIC_NO_PROFILE: no profile for simulation/lite3/mid360/faster_lio/extrinsic_est_en=False/robot=generic_sim in /sl03ws/install/share/calibration/calibration/robot_extrinsics.json
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_execution.py", line 495, in test_calibration_profile_is_selected_from_context_and_fails_closed
+    sim = execution.check_component(
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/execution.py", line 219, in check_component
+    return calibration_profiles.apply(component, params, resolved)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 153, in apply
+    resolved = _select(ex, path, mode, robot_id, declared)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 119, in _select
+    raise FrameworkError('E_CALIBRATION_PROFILE', '%s: %s' % (error.code, error.detail))
+nav_platform.assembly.config.FrameworkError: E_CALIBRATION_PROFILE: E_EXTRINSIC_NO_PROFILE: no profile for simulation/lite3/mid360/faster_lio/extrinsic_est_en=False/robot=generic_sim in /sl03ws/install/share/calibration/calibration/robot_extrinsics.json
+
+======================================================================
+ERROR: test_local_consumes_contact_pose_not_base_pose (test_graph_3d_assembly.M2LioContactPoseWiringTests) (graph='graph_3d_m2_lio_bt.yaml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 115, in _select
+    return ex.select(ex.load(path), mode, declared['robot_model'], declared['sensor_set'],
+  File "/sl03ws/install/lib/python3/dist-packages/navigation_localization/extrinsics.py", line 349, in select
+    raise ExtrinsicError(
+navigation_localization.extrinsics.ExtrinsicError: E_EXTRINSIC_NO_PROFILE: no profile for simulation/lite3/mid360/faster_lio/extrinsic_est_en=False/robot=generic_sim in /sl03ws/install/share/calibration/calibration/robot_extrinsics.json
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_graph_3d_assembly.py", line 78, in test_local_consumes_contact_pose_not_base_pose
+    report = graph.check(value, self.catalog)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/graph.py", line 180, in check
+    rec['params'] = execution.check_component(checked_instance, comp, execution_context, load_yaml)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/execution.py", line 219, in check_component
+    return calibration_profiles.apply(component, params, resolved)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 153, in apply
+    resolved = _select(ex, path, mode, robot_id, declared)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 119, in _select
+    raise FrameworkError('E_CALIBRATION_PROFILE', '%s: %s' % (error.code, error.detail))
+nav_platform.assembly.config.FrameworkError: E_CALIBRATION_PROFILE: E_EXTRINSIC_NO_PROFILE: no profile for simulation/lite3/mid360/faster_lio/extrinsic_est_en=False/robot=generic_sim in /sl03ws/install/share/calibration/calibration/robot_extrinsics.json
+
+======================================================================
+ERROR: test_local_consumes_contact_pose_not_base_pose (test_graph_3d_assembly.M2LioContactPoseWiringTests) (graph='graph_3d_m2_lio_bt_far.yaml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 115, in _select
+    return ex.select(ex.load(path), mode, declared['robot_model'], declared['sensor_set'],
+  File "/sl03ws/install/lib/python3/dist-packages/navigation_localization/extrinsics.py", line 349, in select
+    raise ExtrinsicError(
+navigation_localization.extrinsics.ExtrinsicError: E_EXTRINSIC_NO_PROFILE: no profile for simulation/lite3/mid360/faster_lio/extrinsic_est_en=False/robot=generic_sim in /sl03ws/install/share/calibration/calibration/robot_extrinsics.json
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_graph_3d_assembly.py", line 78, in test_local_consumes_contact_pose_not_base_pose
+    report = graph.check(value, self.catalog)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/graph.py", line 180, in check
+    rec['params'] = execution.check_component(checked_instance, comp, execution_context, load_yaml)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/execution.py", line 219, in check_component
+    return calibration_profiles.apply(component, params, resolved)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 153, in apply
+    resolved = _select(ex, path, mode, robot_id, declared)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 119, in _select
+    raise FrameworkError('E_CALIBRATION_PROFILE', '%s: %s' % (error.code, error.detail))
+nav_platform.assembly.config.FrameworkError: E_CALIBRATION_PROFILE: E_EXTRINSIC_NO_PROFILE: no profile for simulation/lite3/mid360/faster_lio/extrinsic_est_en=False/robot=generic_sim in /sl03ws/install/share/calibration/calibration/robot_extrinsics.json
+
+======================================================================
+ERROR: test_local_consumes_contact_pose_not_base_pose (test_graph_3d_assembly.M2LioContactPoseWiringTests) (graph='graph_3d_m2_lio_accept_bt.yaml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 115, in _select
+    return ex.select(ex.load(path), mode, declared['robot_model'], declared['sensor_set'],
+  File "/sl03ws/install/lib/python3/dist-packages/navigation_localization/extrinsics.py", line 349, in select
+    raise ExtrinsicError(
+navigation_localization.extrinsics.ExtrinsicError: E_EXTRINSIC_NO_PROFILE: no profile for simulation/lite3/mid360/faster_lio/extrinsic_est_en=False/robot=generic_sim in /sl03ws/install/share/calibration/calibration/robot_extrinsics.json
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_graph_3d_assembly.py", line 78, in test_local_consumes_contact_pose_not_base_pose
+    report = graph.check(value, self.catalog)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/graph.py", line 180, in check
+    rec['params'] = execution.check_component(checked_instance, comp, execution_context, load_yaml)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/execution.py", line 219, in check_component
+    return calibration_profiles.apply(component, params, resolved)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 153, in apply
+    resolved = _select(ex, path, mode, robot_id, declared)
+  File "/repo/navigation/platform/nav_platform/src/nav_platform/assembly/calibration.py", line 119, in _select
+    raise FrameworkError('E_CALIBRATION_PROFILE', '%s: %s' % (error.code, error.detail))
+nav_platform.assembly.config.FrameworkError: E_CALIBRATION_PROFILE: E_EXTRINSIC_NO_PROFILE: no profile for simulation/lite3/mid360/faster_lio/extrinsic_est_en=False/robot=generic_sim in /sl03ws/install/share/calibration/calibration/robot_extrinsics.json
+
+======================================================================
+ERROR: test_graph_wiring (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_graph_wiring
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.8/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_graph_wiring.py", line 22, in <module>
+    V8P = REPO / 'navigation/platform/nav_platform'
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+
+======================================================================
+ERROR: test_reason_enum_matches_schema (test_localization_status.SchemaCrossCheckTest)
+契约常量与 schema enum 不得漂移：新增原因码必须两边一起改。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_localization_status.py", line 228, in test_reason_enum_matches_schema
+    path = resources.repo_root() / 'navigation/interfaces/navigation_interfaces/schema/localization_status.v1.json'
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+======================================================================
+ERROR: test_map_frame_and_asset_audit (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_map_frame_and_asset_audit
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.8/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_map_frame_and_asset_audit.py", line 17, in <module>
+    import map_from_pcd
+  File "/repo/navigation/platform/nav_platform/framework/tools/map_from_pcd.py", line 35, in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+
+======================================================================
+ERROR: test_navigation_app (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_navigation_app
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.8/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_navigation_app.py", line 22, in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/planning/global/spatial/support').resolve()))
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+
+======================================================================
+ERROR: test_node_entrypoints (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_node_entrypoints
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.8/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_node_entrypoints.py", line 16, in <module>
+    V8P = REPO / 'navigation/platform/nav_platform'
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+
+======================================================================
+ERROR: test_obstacle_contract (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_obstacle_contract
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.8/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_obstacle_contract.py", line 12, in <module>
+    FRAMEWORK = REPO / 'navigation/platform/nav_platform/framework'
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+
+======================================================================
+ERROR: test_p2_probe_contract (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_p2_probe_contract
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.8/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_p2_probe_contract.py", line 14, in <module>
+    V8P = REPO / 'navigation/platform/nav_platform'
+TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+
+
+======================================================================
+FAIL: test_runtime_image_structure_without_git_note_or_readme_needs_no_git (test_paths.RootPathTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_paths.py", line 50, in test_runtime_image_structure_without_git_note_or_readme_needs_no_git
+    self.assertEqual(paths.repo_root(root / 'ws/src/framework/app.py'), root)
+AssertionError: PosixPath('/home/ros1-slam') != PosixPath('/tmp/tmpsez9qg8l')
+
+======================================================================
+FAIL: test_source_and_worktree_file_markers_need_no_git_process (test_paths.RootPathTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/navigation/platform/nav_platform/framework/tests/test_paths.py", line 40, in test_source_and_worktree_file_markers_need_no_git_process
+    self.assertEqual(paths.repo_root(root / 'ws/src/framework/app.py'), root)
+AssertionError: PosixPath('/home/ros1-slam') != PosixPath('/tmp/tmpve08_ssd')
+
+----------------------------------------------------------------------
+Ran 401 tests in 17.604s
+
+FAILED (failures=2, errors=12)
+rc=1

@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.global3d_topic",
+ "id": "nav.fw.global3d_topic",
  "version": "0.1.0",
  "roles": [
   "global_planner"
@@ -29,17 +29,17 @@
     "name": "map",
     "type": "std_msgs/String",
     "schema": "support_map/v1",
-    "topic": "/v8_support_map"
+    "topic": "/nav_support_map"
    },
    {
     "name": "start",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/global/start"
+    "topic": "/nav/global/start"
    },
    {
     "name": "goal",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/global/goal"
+    "topic": "/nav/global/goal"
    }
   ],
   "outputs": [
@@ -52,7 +52,7 @@
     "name": "route",
     "type": "std_msgs/String",
     "schema": "v9.route/1",
-    "topic": "/v8/local/route"
+    "topic": "/nav/local/route"
    },
    {
     "name": "status",

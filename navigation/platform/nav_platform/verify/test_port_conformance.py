@@ -48,7 +48,7 @@ class PortConformanceTests(unittest.TestCase):
 
     def test_declared_type_mismatch_is_caught(self):
         catalog = copy.deepcopy(self.catalog)
-        command_port(catalog['components']['v8.fw.bt_console'], 'inputs', 'path')['type'] = 'std_msgs/String'
+        command_port(catalog['components']['nav.fw.bt_console'], 'inputs', 'path')['type'] = 'std_msgs/String'
         result = port_conformance.check(self.report, catalog, self.truth)
         self.assertFalse(result['ok'])
         self.assertTrue(any(v['code'] == 'E_PORT_TYPE' and v['at'] == 'bt.path'
@@ -56,14 +56,14 @@ class PortConformanceTests(unittest.TestCase):
 
     def test_unobserved_topic_fails_closed(self):
         truth = copy.deepcopy(self.truth)
-        truth['topics'].pop('/v8/3d/global/path')
+        truth['topics'].pop('/nav/3d/global/path')
         result = port_conformance.check(self.report, self.catalog, truth)
         self.assertFalse(result['ok'])
         self.assertTrue(any(v['code'] == 'E_PORT_UNOBSERVED' for v in result['violations']))
 
     def test_port_without_topic_is_rejected(self):
         catalog = copy.deepcopy(self.catalog)
-        component = catalog['components']['v8.fw.bt_console']
+        component = catalog['components']['nav.fw.bt_console']
         command_port(component, 'outputs', 'lease').pop('topic', None)
         result = port_conformance.check(self.report, catalog, self.truth)
         self.assertFalse(result['ok'])
@@ -73,7 +73,7 @@ class PortConformanceTests(unittest.TestCase):
         import json
         import tempfile
         with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as handle:
-            json.dump({'schema': 'v8_port_truth/v0', 'topics': {}}, handle)
+            json.dump({'schema': 'nav_port_truth/v0', 'topics': {}}, handle)
         try:
             with self.assertRaises(port_conformance.PortError) as caught:
                 port_conformance.load_truth(handle.name)
@@ -85,8 +85,8 @@ class PortConformanceTests(unittest.TestCase):
         # Both sides of the edge agree on Twist, so the pairwise graph check
         # passes; the live topic is TwistStamped, so conformance must fail.
         catalog = copy.deepcopy(self.catalog)
-        command_port(catalog['components']['v8.fw.local_native'], 'outputs', 'cmd')['type'] = 'geometry_msgs/Twist'
-        command_port(catalog['components']['v8.fw.cmd3d_mux'], 'inputs', 'cmd')['type'] = 'geometry_msgs/Twist'
+        command_port(catalog['components']['nav.fw.local_native'], 'outputs', 'cmd')['type'] = 'geometry_msgs/Twist'
+        command_port(catalog['components']['nav.fw.cmd3d_mux'], 'inputs', 'cmd')['type'] = 'geometry_msgs/Twist'
         report = graph.check(self.value, catalog)
         result = port_conformance.check(report, catalog, self.truth)
         self.assertFalse(result['ok'])

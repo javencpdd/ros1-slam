@@ -38,10 +38,10 @@ def main():
                 s['v'] = (m.linear.x ** 2 + m.linear.y ** 2) ** 0.5
         rospy.Subscriber(topic, msg_type, cb, queue_size=20)
 
-    sub('/v8/local/status', 'local')
-    sub('/v8/bt/status', 'bt')
-    sub('/v8/3d/path_goal/status', 'pg')
-    sub('/v8/3d/mux/status', 'mux')
+    sub('/nav/local/status', 'local')
+    sub('/nav/bt/status', 'bt')
+    sub('/nav/3d/path_goal/status', 'pg')
+    sub('/nav/3d/mux/status', 'mux')
     sub('/cmd_vel', 'cmd', Twist)
 
     def on_goal(_m):
@@ -51,9 +51,9 @@ def main():
         s['meta_n'] += 1
         s['meta_last'] = (m.data or '')[:160]
 
-    rospy.Subscriber('/v8/local/goal', __import__('geometry_msgs.msg', fromlist=['PoseStamped']).PoseStamped,
+    rospy.Subscriber('/nav/local/goal', __import__('geometry_msgs.msg', fromlist=['PoseStamped']).PoseStamped,
                      on_goal, queue_size=20)
-    rospy.Subscriber('/v8/local/goal_meta', String, on_meta, queue_size=20)
+    rospy.Subscriber('/nav/local/goal_meta', String, on_meta, queue_size=20)
 
     def pick(text, *keys):
         try:

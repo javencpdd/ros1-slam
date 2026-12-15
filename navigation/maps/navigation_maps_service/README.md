@@ -19,7 +19,7 @@
 ## ROS 入口（catkin_install_python，顶层可执行）
 
 - `map_node.py`：Trigger 查询；参数 `~map_json`、可选 `~evidence_json`、`~query_points`。每次重新读取并返回 map_id/version/digest 与各点全部层、支撑、净空和观测状态。
-- `delta_map_node.py`：订阅 JSON `map_delta/v1`，发布版本化 `/v8_support_map`、`/v8_map_status`，`~query` 返回快照；`~state_path` 用于重启恢复。
+- `delta_map_node.py`：订阅 JSON `map_delta/v1`，发布版本化 `/nav_support_map`、`/nav_map_status`，`~query` 返回快照；`~state_path` 用于重启恢复。
 - `map_cache_node.py`、`map_merge_node.py`、`map_delta_relay.py`：typed `nav_msgs_ext` 的 cache/merge/relay。
 - `multi_map_node.py`：多图适配节点。
 

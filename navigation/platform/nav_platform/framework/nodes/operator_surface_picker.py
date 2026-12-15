@@ -23,10 +23,10 @@ from nav_platform.assembly import surface_resolver
 
 def main():
     rospy.init_node('operator_surface_picker')
-    map_topic = rospy.get_param('~map_topic', '/v8_support_map')
+    map_topic = rospy.get_param('~map_topic', '/nav_support_map')
     click_topic = rospy.get_param('~click_topic', '/clicked_point')
-    goal_topic = rospy.get_param('~goal_topic', '/v8/3d/global/goal')
-    status_topic = rospy.get_param('~status_topic', '/v8/3d/surface_pick/status')
+    goal_topic = rospy.get_param('~goal_topic', '/nav/3d/global/goal')
+    status_topic = rospy.get_param('~status_topic', '/nav/3d/surface_pick/status')
     hint = rospy.get_param('~surface_hint', None)
     frame = rospy.get_param('~frame', 'map')
     state = {'map': None}

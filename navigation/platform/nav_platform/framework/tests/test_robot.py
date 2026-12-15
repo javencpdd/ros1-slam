@@ -23,9 +23,9 @@ import robot  # noqa: E402
 
 MANIFESTS = FRAMEWORK / 'fixtures' / 'manifests'
 G2D = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_2d.yaml'
-LITE3 = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_lite3_design.json'
+LITE3 = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_design.json'
 ROBOT_B = FRAMEWORK / 'fixtures' / 'robot_test_b.json'
-LITE3_V2 = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_lite3_v2_declared.json'
+LITE3_V2 = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_v2_declared.json'
 ROBOT_V2_TESTED = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_v2_tested_fixture.json'
 
 
@@ -59,11 +59,11 @@ class RobotTests(unittest.TestCase):
 
     def test_adapter_ports(self):
         catalog = config.load_components(MANIFESTS)
-        for component_id in ('v8.fw.robot_lite3', 'v8.fw.robot_test_b'):
+        for component_id in ('nav.fw.robot', 'nav.fw.robot_test_b'):
             ports = robot.adapter_ports(catalog['components'][component_id])
             self.assertEqual(ports['command']['type'], 'geometry_msgs/TwistStamped')
             self.assertEqual(sorted(ports['telemetry']), ['imu', 'odom'])
-        broken = copy.deepcopy(catalog['components']['v8.fw.robot_test_b'])
+        broken = copy.deepcopy(catalog['components']['nav.fw.robot_test_b'])
         broken['outputs'] = []
         with self.assertRaises(config.FrameworkError) as caught:
             robot.adapter_ports(broken)
@@ -73,13 +73,13 @@ class RobotTests(unittest.TestCase):
         catalog = config.load_components(MANIFESTS)
         value = config.load_graph(G2D)
         switched = copy.deepcopy(value)
-        switched['instances']['robot']['component'] = 'v8.fw.robot_test_b'
+        switched['instances']['robot']['component'] = 'nav.fw.robot_test_b'
         before = graph_mod.check(value, catalog)
         after = graph_mod.check(switched, catalog)
         self.assertEqual(before['command_writers'], after['command_writers'])
         plan = render.render_plan(switched, catalog, after)
         instance = next(item for item in plan['instances'] if item['id'] == 'robot')
-        self.assertEqual(instance['component'], 'v8.fw.robot_test_b')
+        self.assertEqual(instance['component'], 'nav.fw.robot_test_b')
         self.assertEqual(instance['launch']['type'], 'robot_test_b')
         self.assertTrue(instance['launch']['test_double'])
 

@@ -40,7 +40,7 @@
 
   <param name="robot_description" command="$(find xacro)/xacro $(arg payload_dir)/urdf/lite3_planar.urdf.xacro gt_odom_frame:=$(arg gt_odom_frame) gt_base_frame:=$(arg gt_base_frame) gt_odom_topic:=$(arg gt_odom_topic)"/>
   <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
-  <node name="spawn_lite3_planar" pkg="gazebo_ros" type="spawn_model"
+  <node name="spawn_planar" pkg="gazebo_ros" type="spawn_model"
         args="-urdf -param robot_description -model lite3_planar -x $(arg spawn_x) -y $(arg spawn_y) -z $(arg spawn_z) -Y $(arg spawn_yaw)"/>
 
   <node name="sim_adapter" pkg="drivers" type="sim_adapter.py"

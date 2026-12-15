@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.verify.mujoco_truth",
+ "id": "nav.verify.mujoco_truth",
  "version": "0.1.0",
  "roles": [
   "simulator"
@@ -28,7 +28,7 @@
    {
     "name": "truth",
     "type": "nav_msgs/Odometry",
-    "topic": "/v8/verify/truth_mj"
+    "topic": "/nav/verify/truth_mj"
    }
   ]
  },

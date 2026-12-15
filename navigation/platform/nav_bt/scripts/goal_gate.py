@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """ROS-level 3D goal gate for the console BT demo.
 
-The BT node publishes /v8/bt/goal_request and a lease heartbeat on
-/v8/bt/lease.  This node is the only intended writer of
-/v8/3d/global/goal and forwards a request only while the lease is fresh.
+The BT node publishes /nav/bt/goal_request and a lease heartbeat on
+/nav/bt/lease.  This node is the only intended writer of
+/nav/3d/global/goal and forwards a request only while the lease is fresh.
 A stale or missing lease drops the request instead of leaving an old goal
 live.  The request publisher is also checked against a callerid allow-list:
 only the BT node may ask for a goal.  ROS1 callerid is spoofable, so this is
@@ -23,9 +23,9 @@ import goal_gate_policy as policy
 
 class GoalGate:
     def __init__(self):
-        self.request_topic = rospy.get_param("~request_topic", "/v8/bt/goal_request")
-        self.lease_topic = rospy.get_param("~lease_topic", "/v8/bt/lease")
-        self.output_topic = rospy.get_param("~output_topic", "/v8/3d/global/goal")
+        self.request_topic = rospy.get_param("~request_topic", "/nav/bt/goal_request")
+        self.lease_topic = rospy.get_param("~lease_topic", "/nav/bt/lease")
+        self.output_topic = rospy.get_param("~output_topic", "/nav/3d/global/goal")
         self.lease_timeout = float(rospy.get_param("~lease_timeout", 1.0))
         self.require_lease = bool(rospy.get_param("~require_lease", True))
         self.allowed_callers = policy.parse_allowed(
@@ -69,7 +69,7 @@ class GoalGate:
 
 
 def main():
-    rospy.init_node("v8_goal_gate")
+    rospy.init_node("goal_gate")
     GoalGate().spin()
 
 

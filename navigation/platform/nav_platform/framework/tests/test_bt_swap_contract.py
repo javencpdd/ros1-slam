@@ -50,11 +50,11 @@ class PlannerSwapContractTests(unittest.TestCase):
             manifests = fixtures / 'manifests'
             base = json.loads((MANIFESTS / 'manifest_global3d_topic.json').read_text(encoding='utf-8'))
             alt = json.loads(json.dumps(base))
-            alt['id'] = 'v8.fw.global3d_alt'
+            alt['id'] = 'nav.fw.global3d_alt'
             (manifests / 'manifest_global3d_alt.json').write_text(
                 json.dumps(alt, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
             bad = json.loads(json.dumps(base))
-            bad['id'] = 'v8.fw.global3d_bad'
+            bad['id'] = 'nav.fw.global3d_bad'
             for port in bad['ports']['outputs']:
                 if port['name'] == 'path':
                     port['type'] = 'nav_msgs/NotAPath'
@@ -62,11 +62,11 @@ class PlannerSwapContractTests(unittest.TestCase):
                 json.dumps(bad, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
             text = (fixtures / 'graphs' / 'graph_3d_gazebo_bt.yaml').read_text(encoding='utf-8')
             alt_graph = fixtures / 'graphs' / 'graph_bt_alt.yaml'
-            alt_graph.write_text(text.replace('component: v8.fw.global3d_topic',
-                                              'component: v8.fw.global3d_alt'), encoding='utf-8')
+            alt_graph.write_text(text.replace('component: nav.fw.global3d_topic',
+                                              'component: nav.fw.global3d_alt'), encoding='utf-8')
             bad_graph = fixtures / 'graphs' / 'graph_bt_bad.yaml'
-            bad_graph.write_text(text.replace('component: v8.fw.global3d_topic',
-                                              'component: v8.fw.global3d_bad'), encoding='utf-8')
+            bad_graph.write_text(text.replace('component: nav.fw.global3d_topic',
+                                              'component: nav.fw.global3d_bad'), encoding='utf-8')
 
             code, report, raw = check(manifests, alt_graph)
             self.assertEqual(code, 0, raw[-800:])

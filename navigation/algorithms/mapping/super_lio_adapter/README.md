@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | `config` | 必填 | 机器参数 yaml 全路径（本包不猜机器路径） |
 | `use_sim_time` | `false` | 真机 false，Gazebo true |
-| `liveness` | `true` | 发 `/lite3/liveness/m1_slam`（仿真传 false） |
+| `liveness` | `true` | 发 `/robot/liveness/m1_slam`（仿真传 false） |
 | `pcd_save` | `yaml` | 仅显式传 true/false 才覆盖 `/lio/map/save_map`；不传尊重机器 yaml |
 | `name` | `super_lio_online` | super_lio 节点名 |
 | `input_cloud` | `/rslidar_points` | 输入点云话题 |

@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.local_native_raw",
+ "id": "nav.fw.local_native_raw",
  "version": "0.1.0",
  "roles": [
   "local_planner",
@@ -15,7 +15,7 @@
  "ownership": {
   "tf_edges": [],
   "command_topics": [
-   "/v8/local/cmd_vel_3d",
+   "/nav/local/cmd_vel_3d",
    "/cmd_vel_raw"
   ],
   "namespace": "/",
@@ -32,44 +32,44 @@
     "name": "map",
     "type": "std_msgs/String",
     "schema": "support_map/v1",
-    "topic": "/v8_support_map"
+    "topic": "/nav_support_map"
    },
    {
     "name": "pose",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/local/pose"
+    "topic": "/nav/local/pose"
    },
    {
     "name": "goal",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/local/goal"
+    "topic": "/nav/local/goal"
    },
    {
     "name": "obstacles",
     "type": "std_msgs/String",
-    "topic": "/v8/local/obstacles"
+    "topic": "/nav/local/obstacles"
    },
    {
     "name": "localization",
     "type": "std_msgs/Bool",
-    "topic": "/v8/local/localization_ok"
+    "topic": "/nav/local/localization_ok"
    },
    {
     "name": "gait_desired",
     "type": "std_msgs/String",
-    "topic": "/v8/chassis/gait",
+    "topic": "/nav/chassis/gait",
     "required": false
    },
    {
     "name": "chassis_status",
     "type": "std_msgs/String",
-    "topic": "/v8/chassis/status",
+    "topic": "/nav/chassis/status",
     "required": false
    },
    {
     "name": "cancel",
     "type": "std_msgs/String",
-    "topic": "/v8/local/cancel",
+    "topic": "/nav/local/cancel",
     "required": false
    }
   ],
@@ -77,17 +77,17 @@
    {
     "name": "cmd",
     "type": "geometry_msgs/TwistStamped",
-    "topic": "/v8/local/cmd_vel_3d"
+    "topic": "/nav/local/cmd_vel_3d"
    },
    {
     "name": "trajectory",
     "type": "std_msgs/String",
-    "topic": "/v8/local/trajectory"
+    "topic": "/nav/local/trajectory"
    },
    {
     "name": "status",
     "type": "std_msgs/String",
-    "topic": "/v8/local/status"
+    "topic": "/nav/local/status"
    },
    {
     "name": "cmd_twist",
@@ -98,7 +98,7 @@
    {
     "name": "cancel_ack",
     "type": "std_msgs/String",
-    "topic": "/v8/local/cancel_ack"
+    "topic": "/nav/local/cancel_ack"
    }
   ]
  },

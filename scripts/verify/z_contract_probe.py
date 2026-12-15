@@ -56,7 +56,7 @@ def main():
         gt.append((m.header.stamp.to_sec(), p.x, p.y, p.z))
 
     rospy.Subscriber('/Odometry', Odometry, on_lio, queue_size=100)
-    rospy.Subscriber('/v8/local/pose', PoseStamped, on_conv, queue_size=100)
+    rospy.Subscriber('/nav/local/pose', PoseStamped, on_conv, queue_size=100)
     rospy.Subscriber('/sim/odom_gt', Odometry, on_gt, queue_size=100)
 
     t0 = time.monotonic()

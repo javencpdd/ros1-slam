@@ -101,11 +101,11 @@ def main():
                             '_map_files:=%s,%s' % (maps_a / 'map_a.json',
                                                    maps_a / 'map_b.json'),
                             '_keep_alive_s:=40'], '/tmp/r1031_node_a.log'))
-        initial = wait_version(rospy, String, '/v8/maps/map_a', 2)
+        initial = wait_version(rospy, String, '/nav/maps/map_a', 2)
         publisher = rospy.Publisher('/map_delta', String, queue_size=1)
         time.sleep(.5)
         publisher.publish(String(data=delta('map_a', 2, .8)))
-        updated = wait_version(rospy, String, '/v8/maps/map_a', 3)
+        updated = wait_version(rospy, String, '/nav/maps/map_a', 3)
         result['before_relocation'] = None if initial is None or updated is None else {
             'map_a': [initial['map_version'], updated['map_version']]}
         stop(nodes.pop())
@@ -119,13 +119,13 @@ def main():
                             '_map_files:=%s,%s' % (maps_b / 'map_a.json',
                                                    maps_b / 'map_b.json'),
                             '_keep_alive_s:=40'], '/tmp/r1031_node_b.log'))
-        restored_a = wait_version(rospy, String, '/v8/maps/map_a', 3)
-        restored_b = wait_version(rospy, String, '/v8/maps/map_b', 2)
+        restored_a = wait_version(rospy, String, '/nav/maps/map_a', 3)
+        restored_b = wait_version(rospy, String, '/nav/maps/map_b', 2)
         result['after_relocation'] = None if restored_a is None or restored_b is None else {
             'map_a': restored_a['map_version'], 'map_b': restored_b['map_version'],
             'map_a_mezz_z': next(item['z_reference'] for item in restored_a['map']['surfaces']
                                  if item['surface_id'] == 'mezz')}
-        query = rospy.ServiceProxy('/v8/maps/map_a/query', Trigger)
+        query = rospy.ServiceProxy('/nav/maps/map_a/query', Trigger)
         result['query_version'] = json.loads(query().message)['map_version']
     except Exception as error:
         import traceback

@@ -5,7 +5,7 @@
 
   A 正控：定位健康 + 有许可 + 有候选 ⇒ /cmd_vel 出现非零（证明链路本来就是通的）
   B 反控：源断流（loc 仍在跑，只是没有样本）⇒ 状态面 E_LOC_STALE ⇒ Safety 撤权 ⇒ 零速，
-          且整轮 **/v8/bt/cancel 上没有任何消息**（不是靠 BT 取消才停的）
+          且整轮 **/nav/bt/cancel 上没有任何消息**（不是靠 BT 取消才停的）
   C 恢复：源恢复 + 重新申请许可 ⇒ 仍为零速（HOLD 下许可不自动生效，旧代次候选也不被采纳）
 
   D（--mode ttl）：直接杀掉定位节点 ⇒ 健康事实过期 ⇒ 同样零速（节点猝死也不漏）
@@ -33,13 +33,13 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from std_msgs.msg import String
 
-CANDIDATE = '/v8/safety/candidate'
-PERMIT = '/v8/safety/permit_request'
-STATUS = '/v8/safety/status'
+CANDIDATE = '/nav/safety/candidate'
+PERMIT = '/nav/safety/permit_request'
+STATUS = '/nav/safety/status'
 CMD = '/cmd_vel'
-CANCEL = '/v8/bt/cancel'
-LOC_STATUS = '/v8/local/localization_status'
-HEALTH = '/v8/safety/health'
+CANCEL = '/nav/bt/cancel'
+LOC_STATUS = '/nav/local/localization_status'
+HEALTH = '/nav/safety/health'
 ODOM = '/probe/odom'
 
 GEN = re.compile(r'gen=(\d+)')
@@ -160,7 +160,7 @@ LOC_SCRIPT = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'frame
 CALIBRATION_ARGS = profiles.node_args()
 
 
-def detect_stale_nodes(names=('/safety_core', '/v8/3d/loc/loc')):
+def detect_stale_nodes(names=('/safety_core', '/nav/3d/loc/loc')):
     """master 上是否已有同名节点（xmlrpc 返回 [code, msg, (pubs, subs, srvs)]）。"""
     try:
         raw = rospy.get_master().getSystemState()
@@ -221,7 +221,7 @@ def main():
     args = parser.parse_args()
 
     rospy.init_node('loc_safety_revoke_probe', anonymous=True, disable_signals=True)
-    # 固定节点名（/safety_core、/v8/3d/loc/loc）意味着同一 master 上不能连跑两轮：
+    # 固定节点名（/safety_core、/nav/3d/loc/loc）意味着同一 master 上不能连跑两轮：
     # 上一轮的注册残留会让新一轮的节点直接退出，表现为"链路明明健康却动不了"的假 FAIL。
     # 这里显式检查并要求调用方每次用干净的 master。
     stale = detect_stale_nodes()
@@ -251,10 +251,10 @@ def main():
                           # 本探针不测质量维度，显式声明已收敛（默认 unknown 会降级）
                           '_quality:=converged',
                           '_max_age_s:=0.5', '_health_ttl_s:=0.3',
-                          '_pose_topic:=/v8/local/pose',
-                          '_localization_topic:=/v8/local/localization_ok',
+                          '_pose_topic:=/nav/local/pose',
+                          '_localization_topic:=/nav/local/localization_ok',
                           '_status_topic:=' + LOC_STATUS,
-                          '_error_topic:=/v8/local/localization_error',
+                          '_error_topic:=/nav/local/localization_error',
                           '_health_topic:=' + HEALTH])
         threading.Thread(target=probe.spin, name='probe-driver', daemon=True).start()
 
@@ -320,7 +320,7 @@ def main():
             with probe.lock:
                 samples_before = int((probe.loc_status[-1] or {}).get('samples') or 0) \
                     if probe.loc_status else 0
-            stop_pub = rospy.Publisher('/v8/safety/stop', String, queue_size=5)
+            stop_pub = rospy.Publisher('/nav/safety/stop', String, queue_size=5)
             rospy.sleep(0.5)
             stop_at = time.monotonic()
             stop_pub.publish(String(data=json.dumps({

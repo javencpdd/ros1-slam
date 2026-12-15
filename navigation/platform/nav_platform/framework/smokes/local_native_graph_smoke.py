@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real ROS smoke: native 3D planner registered in v2 and started by Assembly.
 
-The graph selects v8.fw.local_native and points at its per-instance YAML. The
+The graph selects nav.fw.local_native and points at its per-instance YAML. The
 runtime must launch it through a generated roslaunch so the config file actually
 reaches the node; planning then proves the loaded config took effect.
 """
@@ -106,8 +106,8 @@ def main():
                                                 / 'map_ml_two_surfaces.json'),
                             '_state_path:=' + str(STATE),
                             '_delta_topic:=/map_delta',
-                            '_map_topic:=/v8_support_map',
-                            '_status_topic:=/v8_map_status'],
+                            '_map_topic:=/nav_support_map',
+                            '_status_topic:=/nav_map_status'],
                            '/tmp/r1025_delta.log')
         time.sleep(1.)
         spec = runtime.build_specs(plan, catalog)[0]
@@ -119,10 +119,10 @@ def main():
         runner = runtime.ProcessRunner(spec, command, ready_marker=marker)
         runner.start()
         result['started'] = runner.is_alive()
-        pose_pub = rospy.Publisher('/v8/local/pose', PoseStamped, queue_size=2)
-        goal_pub = rospy.Publisher('/v8/local/goal', PoseStamped, queue_size=2, latch=True)
-        obstacles_pub = rospy.Publisher('/v8/local/obstacles', String, queue_size=2)
-        localization_pub = rospy.Publisher('/v8/local/localization_ok', Bool, queue_size=2)
+        pose_pub = rospy.Publisher('/nav/local/pose', PoseStamped, queue_size=2)
+        goal_pub = rospy.Publisher('/nav/local/goal', PoseStamped, queue_size=2, latch=True)
+        obstacles_pub = rospy.Publisher('/nav/local/obstacles', String, queue_size=2)
+        localization_pub = rospy.Publisher('/nav/local/localization_ok', Bool, queue_size=2)
         running.set()
 
         def signed(x, y, z):
@@ -148,14 +148,14 @@ def main():
         thread = threading.Thread(target=feed_loop, daemon=True)
         thread.start()
         latest = {'status': None}
-        rospy.Subscriber('/v8/local/status', String,
+        rospy.Subscriber('/nav/local/status', String,
                          lambda message: latest.update(status=json.loads(message.data)),
                          queue_size=1)
         trajectory = None
         deadline = time.monotonic() + 25
         while time.monotonic() < deadline and trajectory is None:
             try:
-                payload = json.loads(rospy.wait_for_message('/v8/local/trajectory', String,
+                payload = json.loads(rospy.wait_for_message('/nav/local/trajectory', String,
                                                             timeout=2).data)
             except Exception:
                 continue
@@ -187,7 +187,7 @@ def main():
         rows = [line.split(None, 2) for line in ps.splitlines()[1:]]
         leftover = [row[2] for row in rows
                     if ('ros_node.py' in row[2] or 'delta_map_node.py' in row[2]
-                        or 'v8_param_exec_' in row[2])
+                        or 'nav_param_exec_' in row[2])
                     and 'r1025_smoke' not in row[2] and not row[1].startswith('Z')]
         result['processes_after_stop'] = leftover
         result['ok'] = (result['safety_gate'] == 'E_SAFETY_ADVICE'

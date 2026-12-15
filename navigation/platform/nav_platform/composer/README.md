@@ -31,7 +31,7 @@
 ```bash
 python3 -B navigation/platform/nav_platform/composer/composer.py \
   navigation/platform/nav_platform/registry/data/manifests \
-  --select v8.odometry.faster_lio,v8.controller.dwa_adapter
+  --select nav.odometry.faster_lio,nav.controller.dwa_adapter
 python3 -B navigation/platform/nav_platform/composer/test_composer.py
 ```
 

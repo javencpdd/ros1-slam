@@ -62,8 +62,8 @@ def main():
     def gt_cb(message):
         gts.append((message.header.stamp.to_sec(), xyzq(message)))
 
-    rospy.Subscriber('/v8/local/pose', PoseStamped, lambda m: pose_cb(m, poses), queue_size=50)
-    rospy.Subscriber('/v8/local/pose_plan', PoseStamped, lambda m: pose_cb(m, plans), queue_size=50)
+    rospy.Subscriber('/nav/local/pose', PoseStamped, lambda m: pose_cb(m, poses), queue_size=50)
+    rospy.Subscriber('/nav/local/pose_plan', PoseStamped, lambda m: pose_cb(m, plans), queue_size=50)
     rospy.Subscriber('/Odometry', Odometry, odom_cb, queue_size=50)
     rospy.Subscriber('/sim/odom_gt', Odometry, gt_cb, queue_size=50)
     wall_start = time.monotonic()

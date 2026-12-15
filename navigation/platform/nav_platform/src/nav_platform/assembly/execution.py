@@ -97,7 +97,7 @@ def effective_params(instance, component, load_yaml=None):
     """
     value = declaration(component)
     params = dict(component['launch'].get('args', {}))
-    if value.get('selectors') or component['id'] == 'v8.boundary.adapter':
+    if value.get('selectors') or component['id'] == 'nav.boundary.adapter':
         if component['launch'].get('param_files'):
             raise FrameworkError('E_EXEC_CONFIG', 'selector param_files need explicit materialization')
         if instance.get('config'):
@@ -211,7 +211,7 @@ def check_component(instance, component, execution_context=None, load_yaml=None)
     if value['robot_id'] is not None and value['robot_id'] != resolved['robot_id']:
         raise FrameworkError('E_EXEC_ROBOT', component['id'] + ': robot binding mismatch')
     params = effective_params(instance, component, load_yaml)
-    if component['id'] == 'v8.boundary.adapter':
+    if component['id'] == 'nav.boundary.adapter':
         if resolved['execution_mode'] != 'simulation':
             raise FrameworkError('E_EXEC_MODE', 'UDP boundary currently supports simulation only')
         params['target'] = loopback_endpoint(params.get('target'))

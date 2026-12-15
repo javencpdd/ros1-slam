@@ -184,9 +184,9 @@ class LifecycleTests(unittest.TestCase):
         sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'composer').resolve()))
         from nav_platform.assembly import composer as comp
         store = comp.load(HERE.parent / 'registry' / 'data' / 'manifests')
-        ids = ['v8.odometry.faster_lio', 'v8.global_localization.lite3',
-               'v8.map_server.apt', 'v8.local_planner.scan_planner',
-               'v8.controller.dwa_adapter', 'v8.safety_arbiter.lite3']
+        ids = ['nav.odometry.faster_lio', 'nav.global_localization',
+               'nav.map_server.apt', 'nav.local_planner.scan_planner',
+               'nav.controller.dwa_adapter', 'nav.safety_arbiter']
         lock = comp.lock(store, ids)
         specs = []
         for cid in ids:
@@ -199,8 +199,8 @@ class LifecycleTests(unittest.TestCase):
         runners = {s.id: orch.SimulatedRunner(s) for s in specs}
         engine.start(task, runners)
         record = engine.complete(task, runners)
-        self.assertEqual(record[0]['id'], 'v8.controller.dwa_adapter')
-        self.assertEqual(record[-1]['id'], 'v8.safety_arbiter.lite3')
+        self.assertEqual(record[0]['id'], 'nav.controller.dwa_adapter')
+        self.assertEqual(record[-1]['id'], 'nav.safety_arbiter')
         self.assertEqual(task.state, orch.TaskState.COMPLETED)
 
 

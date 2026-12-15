@@ -67,21 +67,21 @@ def main():
         rospy.init_node('r1014_smoke', anonymous=True, disable_signals=True)
         cache = start([sys.executable, '-B', str(HERE / 'map_cache_node.py'),
                        '_map_id:=svc_map', '_base_version:=1',
-                       '_ops_topic:=/v8/cache/ops',
-                       '_delta_topic:=/v8/cache/delta',
-                       '_ack_topic:=/v8/cache/ack',
-                       '_status_topic:=/v8/cache/status'],
+                       '_ops_topic:=/nav/cache/ops',
+                       '_delta_topic:=/nav/cache/delta',
+                       '_ack_topic:=/nav/cache/ack',
+                       '_status_topic:=/nav/cache/status'],
                       '/tmp/r1014_cache.log')
-        ops_pub = rospy.Publisher('/v8/cache/ops', String, queue_size=10)
-        ack_pub = rospy.Publisher('/v8/cache/ack', UInt32, queue_size=10)
+        ops_pub = rospy.Publisher('/nav/cache/ops', String, queue_size=10)
+        ack_pub = rospy.Publisher('/nav/cache/ack', UInt32, queue_size=10)
         deltas = []
-        rospy.Subscriber('/v8/cache/delta', MapDelta,
+        rospy.Subscriber('/nav/cache/delta', MapDelta,
                          lambda message: deltas.append(message), queue_size=10)
         time.sleep(1.5)
         ops_pub.publish(String(data=json.dumps({'op': 'upsert',
                                                 'surface': surface('mezz', 0.8)})))
         time.sleep(.2)
-        flush = rospy.ServiceProxy('/v8_map_cache/flush', Trigger)
+        flush = rospy.ServiceProxy('/nav_map_cache/flush', Trigger)
         response = flush()
         result['flush_ok'] = response.success
         deadline = time.monotonic() + 10
@@ -100,7 +100,7 @@ def main():
         deadline = time.monotonic() + 5
         status = None
         while time.monotonic() < deadline:
-            status = json.loads(rospy.wait_for_message('/v8/cache/status', String,
+            status = json.loads(rospy.wait_for_message('/nav/cache/status', String,
                                                        timeout=2).data)
             if status.get('base_version') == 2:
                 break
@@ -120,16 +120,16 @@ def main():
         result['delta2'] = {'base_version': value2['base_version'],
                             'op': value2['ops'][0]['op']}
         merge = start([sys.executable, '-B', str(HERE / 'map_merge_node.py'),
-                       '_delta_a:=/v8/delta_a', '_delta_b:=/v8/delta_b',
-                       '_delta_topic:=/v8/merged',
-                       '_status_topic:=/v8/merge/status'],
+                       '_delta_a:=/nav/delta_a', '_delta_b:=/nav/delta_b',
+                       '_delta_topic:=/nav/merged',
+                       '_status_topic:=/nav/merge/status'],
                       '/tmp/r1014_merge.log')
         time.sleep(1.0)
         merged_messages = []
-        rospy.Subscriber('/v8/merged', MapDelta,
+        rospy.Subscriber('/nav/merged', MapDelta,
                          lambda message: merged_messages.append(message), queue_size=10)
-        pub_a = rospy.Publisher('/v8/delta_a', MapDelta, queue_size=10)
-        pub_b = rospy.Publisher('/v8/delta_b', MapDelta, queue_size=10)
+        pub_a = rospy.Publisher('/nav/delta_a', MapDelta, queue_size=10)
+        pub_b = rospy.Publisher('/nav/delta_b', MapDelta, queue_size=10)
         time.sleep(1.0)
         pub_a.publish(ros_map_codec.delta_msg(delta('a', 0.7)))
         pub_b.publish(ros_map_codec.delta_msg(delta('b', 0.9)))
@@ -145,7 +145,7 @@ def main():
                             'surface_id': merged_value['ops'][0]['surface']['surface_id'],
                             'z': merged_value['ops'][0]['surface']['z_reference']}
         result['merged_status'] = json.loads(
-            rospy.wait_for_message('/v8/merge/status', String, timeout=5).data)
+            rospy.wait_for_message('/nav/merge/status', String, timeout=5).data)
         result['ok'] = (result['flush_ok']
                         and result['delta1'] == {'map_id': 'svc_map', 'base_version': 1,
                                                  'op': 'upsert_surface',

@@ -1,4 +1,4 @@
-/* Mission event bridge: turn /v8/bt/status into a mission decision.
+/* Mission event bridge: turn /nav/bt/status into a mission decision.
    Pure logic, no DOM and no rosbridge dependency, so it can be unit-tested
    under node and shared by the browser console. */
 (function (root, factory) {

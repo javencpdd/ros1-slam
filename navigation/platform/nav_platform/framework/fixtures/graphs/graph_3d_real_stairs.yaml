@@ -4,78 +4,78 @@ robot_id: generic_sim
 name: nav3d_real_stairs_chain
 instances:
   - id: cache_a
-    component: v8.fw.map_cache_ros
-    namespace: /v8/3d/cache_a
+    component: nav.fw.map_cache_ros
+    namespace: /nav/3d/cache_a
     params:
       map_id: two_level_boxes
       base_version: 2
-      base_map_topic: /v8/3d/base_a
-      delta_topic: /v8/3d/delta_a
-      status_topic: /v8/3d/cache_a/status
+      base_map_topic: /nav/3d/base_a
+      delta_topic: /nav/3d/delta_a
+      status_topic: /nav/3d/cache_a/status
   - id: cache_b
-    component: v8.fw.map_cache_ros
-    namespace: /v8/3d/cache_b
+    component: nav.fw.map_cache_ros
+    namespace: /nav/3d/cache_b
     params:
       map_id: two_level_boxes
       base_version: 2
-      base_map_topic: /v8/3d/base_b
-      delta_topic: /v8/3d/delta_b
-      status_topic: /v8/3d/cache_b/status
+      base_map_topic: /nav/3d/base_b
+      delta_topic: /nav/3d/delta_b
+      status_topic: /nav/3d/cache_b/status
   - id: merge
-    component: v8.fw.map_merge_ros
-    namespace: /v8/3d/merge
+    component: nav.fw.map_merge_ros
+    namespace: /nav/3d/merge
     params:
-      delta_a: /v8/3d/delta_a
-      delta_b: /v8/3d/delta_b
-      delta_topic: /v8/3d/merged
-      status_topic: /v8/3d/merge/status
+      delta_a: /nav/3d/delta_a
+      delta_b: /nav/3d/delta_b
+      delta_topic: /nav/3d/merged
+      status_topic: /nav/3d/merge/status
   - id: relay
-    component: v8.fw.map_delta_relay
-    namespace: /v8/3d/relay
+    component: nav.fw.map_delta_relay
+    namespace: /nav/3d/relay
     params:
-      delta_topic: /v8/3d/merged
+      delta_topic: /nav/3d/merged
       json_topic: /map_delta
   - id: provider
-    component: v8.fw.delta_map_provider
-    namespace: /v8/3d/provider
+    component: nav.fw.delta_map_provider
+    namespace: /nav/3d/provider
     params:
       map_json: contracts/fixtures/map_ml_two_surfaces.json
       state_path: /tmp/r1040_state.json
       delta_topic: /map_delta
-      map_topic: /v8_support_map
-      status_topic: /v8_map_status
+      map_topic: /nav_support_map
+      status_topic: /nav_map_status
   - id: global
-    component: v8.fw.global3d_topic
-    namespace: /v8/3d/global
+    component: nav.fw.global3d_topic
+    namespace: /nav/3d/global
     params:
-      map_topic: /v8_support_map
-      start_topic: /v8/3d/global/start
-      goal_topic: /v8/3d/global/goal
-      path_topic: /v8/3d/global/path
-      status_topic: /v8/3d/global/status
+      map_topic: /nav_support_map
+      start_topic: /nav/3d/global/start
+      goal_topic: /nav/3d/global/goal
+      path_topic: /nav/3d/global/path
+      status_topic: /nav/3d/global/status
   - id: path_goal
-    component: v8.fw.path_goal3d
-    namespace: /v8/3d/path_goal
+    component: nav.fw.path_goal3d
+    namespace: /nav/3d/path_goal
     params:
-      path_topic: /v8/3d/global/path
-      goal_topic: /v8/local/goal
-      status_topic: /v8/3d/path_goal/status
+      path_topic: /nav/3d/global/path
+      goal_topic: /nav/local/goal
+      status_topic: /nav/3d/path_goal/status
   - id: local
-    component: v8.fw.local_native
-    namespace: /v8/3d/local
+    component: nav.fw.local_native
+    namespace: /nav/3d/local
     config: ../configs/local_native_3d_stairs.yaml
   - id: mux3d
-    component: v8.fw.cmd3d_mux
-    namespace: /v8/3d/mux
+    component: nav.fw.cmd3d_mux
+    namespace: /nav/3d/mux
     params:
-      cmd_topic: /v8/local/cmd_vel_3d
-      hold_topic: /lite3/supervisor/hold
+      cmd_topic: /nav/local/cmd_vel_3d
+      hold_topic: /robot/supervisor/hold
       output_topic: /cmd_vel
-      status_topic: /v8/3d/mux/status
+      status_topic: /nav/3d/mux/status
       timeout_s: 0.4
   - id: carrier
-    component: v8.fw.carrier3d
-    namespace: /v8/3d/carrier
+    component: nav.fw.carrier3d
+    namespace: /nav/3d/carrier
     params:
       start_x: 3.0
       start_y: 2.0
@@ -84,9 +84,9 @@ instances:
       rate_hz: 50.0
       snap_m: 0.03
       cmd_topic: /cmd_vel
-      pose_topic: /v8/local/pose
-      localization_topic: /v8/local/localization_ok
-      status_topic: /v8/3d/carrier/status
+      pose_topic: /nav/local/pose
+      localization_topic: /nav/local/localization_ok
+      status_topic: /nav/3d/carrier/status
 edges:
   - {from: cache_a.delta, to: merge.delta_a}
   - {from: cache_b.delta, to: merge.delta_b}

@@ -139,7 +139,7 @@ def main(args):
         derived = derive_legacy(raw)
         env = os.environ.copy()
         env.setdefault('ISO_ROOT', str(HERE.parent.parent))
-        with tempfile.TemporaryDirectory(prefix='v8_iso_') as temporary:
+        with tempfile.TemporaryDirectory(prefix='nav_iso_') as temporary:
             script = Path(temporary) / 'isolation.sh'
             script.write_text(derived)
             print('v8-isolation legacy_sha=' + sha(raw) + ' derived_sha=' + sha(derived.encode())

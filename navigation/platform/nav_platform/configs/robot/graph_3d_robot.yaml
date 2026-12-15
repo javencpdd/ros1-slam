@@ -4,53 +4,53 @@ robot_id: robot
 name: nav3d_robot_real
 instances:
   - id: map
-    component: v8.fw.map_file
-    namespace: /v8/3d/map
+    component: nav.fw.map_file
+    namespace: /nav/3d/map
     params:
-      map_topic: /v8_support_map
-      status_topic: /v8_map_status
+      map_topic: /nav_support_map
+      status_topic: /nav_map_status
   - id: global
-    component: v8.fw.global3d_topic
-    namespace: /v8/3d/global
+    component: nav.fw.global3d_topic
+    namespace: /nav/3d/global
     params:
       frame: map
       budget: 20000
       min_clearance_m: 0.4
       robot_radius_m: 0.35
       robot_height_m: 0.436
-      map_topic: /v8_support_map
-      start_topic: /v8/3d/global/start
-      goal_topic: /v8/3d/global/goal
-      path_topic: /v8/3d/global/path
-      status_topic: /v8/3d/global/status
+      map_topic: /nav_support_map
+      start_topic: /nav/3d/global/start
+      goal_topic: /nav/3d/global/goal
+      path_topic: /nav/3d/global/path
+      status_topic: /nav/3d/global/status
   - id: path_goal
-    component: v8.fw.path_goal3d
-    namespace: /v8/3d/path_goal
+    component: nav.fw.path_goal3d
+    namespace: /nav/3d/path_goal
     params:
-      path_topic: /v8/3d/global/path
-      goal_topic: /v8/local/goal
-      status_topic: /v8/3d/path_goal/status
+      path_topic: /nav/3d/global/path
+      goal_topic: /nav/local/goal
+      status_topic: /nav/3d/path_goal/status
   - id: local
-    component: v8.fw.local_native_raw
-    namespace: /v8/3d/local
+    component: nav.fw.local_native_raw
+    namespace: /nav/3d/local
     config: local_native.yaml
     params:
-      map_topic: /v8_support_map
-      command_topic: /v8/local/cmd_vel_3d
+      map_topic: /nav_support_map
+      command_topic: /nav/local/cmd_vel_3d
       twist_topic: /cmd_vel_raw
-      trajectory_topic: /v8/local/trajectory
+      trajectory_topic: /nav/local/trajectory
       # Stop-before-switch: hold zero from the desired gait change until the
       # chassis bridge reports the new gait active. Enabled only on the real
       # graph; simulation configs leave it off.
       gait_hold_enable: true
-      gait_desired_topic: /v8/chassis/gait
-      chassis_status_topic: /v8/chassis/status
+      gait_desired_topic: /nav/chassis/gait
+      chassis_status_topic: /nav/chassis/status
       gait_hold_settle_s: 0.5
       gait_hold_timeout_s: 5.0
       chassis_status_stale_s: 1.5
   - id: ultrasonic_guard
-    component: v8.fw.ultrasonic_guard
-    namespace: /v8/3d/ultrasonic
+    component: nav.fw.ultrasonic_guard
+    namespace: /nav/3d/ultrasonic
     params:
       enable: true
       us_topic: /us_publisher/ultrasound
@@ -64,15 +64,15 @@ instances:
       cap_speed_mps: 0.1
       clear_speed_mps: 0.5
       fail_cap: true
-      cap_topic: /v8/safety/speed_cap
+      cap_topic: /nav/safety/speed_cap
   - id: mux
-    component: v8.fw.safety_mux_lite3
-    namespace: /lite3/safety
+    component: nav.fw.safety_mux
+    namespace: /robot/safety
     params:
       mux_config: config/cmd_vel_mux.yaml
   - id: perception
-    component: v8.fw.dynamic_obstacles
-    namespace: /v8/3d/perception
+    component: nav.fw.dynamic_obstacles
+    namespace: /nav/3d/perception
     params:
       enable: true
       cloud_topic: /rslidar_points
@@ -90,10 +90,10 @@ instances:
       gate_m: 0.8
       ttl_s: 1.0
       blind_timeout_s: 2.0
-      obstacle_topic: /v8/local/obstacles
+      obstacle_topic: /nav/local/obstacles
   - id: gait_guard
-    component: v8.fw.gait_guard
-    namespace: /v8/3d/gait_guard
+    component: nav.fw.gait_guard
+    namespace: /nav/3d/gait_guard
     params:
       enable: true
       lookahead_m: 1.5
@@ -107,20 +107,20 @@ instances:
       republish_window_s: 5.0
       stationary_s: 0.5
       stationary_eps_m: 0.03
-      map_topic: /v8_support_map
-      path_topic: /v8/3d/global/path
-      pose_topic: /v8/local/pose
-      gait_topic: /v8/chassis/gait
+      map_topic: /nav_support_map
+      path_topic: /nav/3d/global/path
+      pose_topic: /nav/local/pose
+      gait_topic: /nav/chassis/gait
   - id: carrier
-    component: v8.fw.carrier_lite3
-    namespace: /v8/3d/carrier
+    component: nav.fw.carrier
+    namespace: /nav/3d/carrier
     params:
       pose_source: tf
       map_frame: map
       base_frame: base_link
-      pose_topic: /v8/local/pose
-      localization_topic: /v8/local/localization_ok
-      status_topic: /v8/3d/carrier/status
+      pose_topic: /nav/local/pose
+      localization_topic: /nav/local/localization_ok
+      status_topic: /nav/3d/carrier/status
       rate_hz: 20.0
       stale_s: 0.5
 edges:

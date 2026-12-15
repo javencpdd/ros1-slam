@@ -45,7 +45,7 @@ def main():
     rospy.Subscriber('/LIO/odom_vehicle', Odometry, odom_cb, queue_size=5)
     rospy.Subscriber('/sim/odom_gt', Odometry, gt_cb, queue_size=5)
     rospy.Subscriber('/cmd_vel', Twist, cmd_cb, queue_size=200)
-    goal_pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1)
+    goal_pub = rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=1)
 
     deadline = time.monotonic() + 60.0
     while time.monotonic() < deadline and s['odom'] is None:

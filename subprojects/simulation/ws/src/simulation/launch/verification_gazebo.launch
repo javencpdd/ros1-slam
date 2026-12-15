@@ -1,6 +1,6 @@
 <launch>
   <arg name="gui" default="false"/>
-  <arg name="truth_topic" default="/v8/verify/truth"/>
+  <arg name="truth_topic" default="/nav/verify/truth"/>
   <arg name="rate_hz" default="10.0"/>
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
     <arg name="gui" value="$(arg gui)"/>
@@ -8,7 +8,7 @@
     <arg name="use_sim_time" value="true"/>
     <arg name="headless" value="true"/>
   </include>
-  <node pkg="simulation" type="gazebo_truth.py" name="v8_gazebo_truth" output="screen">
+  <node pkg="simulation" type="gazebo_truth.py" name="nav_gazebo_truth" output="screen">
     <param name="truth_topic" value="$(arg truth_topic)"/>
     <param name="rate_hz" value="$(arg rate_hz)"/>
     <param name="model_timeout_s" value="60.0"/>

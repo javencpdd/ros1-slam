@@ -89,43 +89,43 @@ def main():
         value = json.loads((ROOT / 'contracts' / 'fixtures'
                             / 'map_ml_two_surfaces.json').read_text())
         support = ros_map_codec.support_map_msg(value)
-        pub_a = rospy.Publisher('/v8/3d/base_a', SupportMap, queue_size=1, latch=True)
-        pub_b = rospy.Publisher('/v8/3d/base_b', SupportMap, queue_size=1, latch=True)
+        pub_a = rospy.Publisher('/nav/3d/base_a', SupportMap, queue_size=1, latch=True)
+        pub_b = rospy.Publisher('/nav/3d/base_b', SupportMap, queue_size=1, latch=True)
         time.sleep(1.0)
         pub_a.publish(support)
         pub_b.publish(support)
         time.sleep(1.0)
-        for name in ('/v8/3d/cache_a/v8_map_cache/flush',
-                     '/v8/3d/cache_b/v8_map_cache/flush'):
+        for name in ('/nav/3d/cache_a/nav_map_cache/flush',
+                     '/nav/3d/cache_b/nav_map_cache/flush'):
             rospy.wait_for_service(name, timeout=20)
             result[name] = rospy.ServiceProxy(name, Trigger)().success
         status = None
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
-            raw = rospy.wait_for_message('/v8_map_status', String, timeout=5)
+            raw = rospy.wait_for_message('/nav_map_status', String, timeout=5)
             status = json.loads(raw.data)
             if status.get('map_version') == 3:
                 break
         result['provider_status'] = None if status is None else {
             'map_version': status.get('map_version'),
             'deltas': status.get('applied_deltas')}
-        start_pub = rospy.Publisher('/v8/3d/global/start', PoseStamped,
+        start_pub = rospy.Publisher('/nav/3d/global/start', PoseStamped,
                                     queue_size=1, latch=True)
-        goal_pub = rospy.Publisher('/v8/3d/global/goal', PoseStamped,
+        goal_pub = rospy.Publisher('/nav/3d/global/goal', PoseStamped,
                                    queue_size=1, latch=True)
-        local_pose = rospy.Publisher('/v8/local/pose', PoseStamped,
+        local_pose = rospy.Publisher('/nav/local/pose', PoseStamped,
                                      queue_size=2, latch=True)
-        local_goal = rospy.Publisher('/v8/local/goal', PoseStamped,
+        local_goal = rospy.Publisher('/nav/local/goal', PoseStamped,
                                      queue_size=2, latch=True)
-        obstacles = rospy.Publisher('/v8/local/obstacles', String,
+        obstacles = rospy.Publisher('/nav/local/obstacles', String,
                                     queue_size=2, latch=True)
-        localization = rospy.Publisher('/v8/local/localization_ok', Bool,
+        localization = rospy.Publisher('/nav/local/localization_ok', Bool,
                                        queue_size=2, latch=True)
         path = {'value': None}
         trajectory = {'value': None}
-        rospy.Subscriber('/v8/3d/global/path', Path,
+        rospy.Subscriber('/nav/3d/global/path', Path,
                          lambda message: path.update(value=message), queue_size=2)
-        rospy.Subscriber('/v8/local/trajectory', String,
+        rospy.Subscriber('/nav/local/trajectory', String,
                          lambda message: trajectory.update(
                              value=json.loads(message.data)), queue_size=2)
 

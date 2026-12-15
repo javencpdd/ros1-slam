@@ -15,13 +15,13 @@ def main():
     from geometry_msgs.msg import PoseStamped
     from std_msgs.msg import String
 
-    rospy.init_node('v8_pose_mux')
+    rospy.init_node('nav_pose_mux')
     max_gap_m = float(rospy.get_param('~max_gap_m', 0.1))
     max_age_s = float(rospy.get_param('~max_age_s', 0.5))
     rate_hz = float(rospy.get_param('~rate_hz', 20.0))
     mux = pose_mux.PoseMux(max_gap_m=max_gap_m, max_age_s=max_age_s)
-    output_topic = rospy.get_param('~output_topic', '/v8/local/pose')
-    status_topic = rospy.get_param('~status_topic', '/v8/local/pose_mux/status')
+    output_topic = rospy.get_param('~output_topic', '/nav/local/pose')
+    status_topic = rospy.get_param('~status_topic', '/nav/local/pose_mux/status')
     publisher = rospy.Publisher(output_topic, PoseStamped, queue_size=1, latch=True)
     status_pub = rospy.Publisher(status_topic, String, queue_size=10, latch=True)
     last_status = {'value': None}
@@ -45,11 +45,11 @@ def main():
         result = mux.select(message.data.strip().lower(), time.monotonic())
         status(dict(result, action='select'))
 
-    rospy.Subscriber(rospy.get_param('~pose_a_topic', '/v8/local/pose_in_a'),
+    rospy.Subscriber(rospy.get_param('~pose_a_topic', '/nav/local/pose_in_a'),
                      PoseStamped, on_pose('a'), queue_size=5)
-    rospy.Subscriber(rospy.get_param('~pose_b_topic', '/v8/local/pose_in_b'),
+    rospy.Subscriber(rospy.get_param('~pose_b_topic', '/nav/local/pose_in_b'),
                      PoseStamped, on_pose('b'), queue_size=5)
-    rospy.Subscriber(rospy.get_param('~select_topic', '/v8/local/pose_select'),
+    rospy.Subscriber(rospy.get_param('~select_topic', '/nav/local/pose_select'),
                      String, on_select, queue_size=5)
     rate = rospy.Rate(rate_hz)
     while not rospy.is_shutdown():

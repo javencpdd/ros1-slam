@@ -17,16 +17,16 @@ from nav_platform.adapters.motion_adapter import MotionAdapterPolicy  # noqa: E4
 
 
 def main():
-    rospy.init_node('v8_safety_candidate_adapter')
-    in_topic = rospy.get_param('~in_topic', '/v8/local/cmd_vel_3d')
-    out_topic = rospy.get_param('~out_topic', '/v8/safety/candidate')
+    rospy.init_node('nav_safety_candidate_adapter')
+    in_topic = rospy.get_param('~in_topic', '/nav/local/cmd_vel_3d')
+    out_topic = rospy.get_param('~out_topic', '/nav/safety/candidate')
     rate_hz = float(rospy.get_param('~rate_hz', 20.0))
     policy = MotionAdapterPolicy(
         robot_id=rospy.get_param('~robot_id', 'robot'),
         capability_version=rospy.get_param('~capability_version', 'cap-1'),
         frame=rospy.get_param('~frame', 'base_link'),
         source_id=rospy.get_param('~source_id', 'navigation'),
-        sender=rospy.get_param('~sender', 'v8_safety_candidate_adapter'),
+        sender=rospy.get_param('~sender', 'nav_safety_candidate_adapter'),
         ttl_s=float(rospy.get_param('~ttl_s', 0.3)),
         stale_s=float(rospy.get_param('~stale_s', 0.3)),
         generation=int(rospy.get_param('~execution_generation', 0)))
@@ -36,7 +36,7 @@ def main():
     # ★代次只能取自 Safety 自己发布的状态★（不能由本节点自增，也不能从任务状态猜）。
     # Safety 撤权换代后，候选必须重新声明当前代次；同时 policy 会丢弃旧源，
     # 防止撤权前的速度被贴上新代次复活。
-    safety_status_topic = rospy.get_param('~safety_status_topic', '/v8/safety/status')
+    safety_status_topic = rospy.get_param('~safety_status_topic', '/nav/safety/status')
 
     def on_safety_status(msg):
         text = msg.data or ''

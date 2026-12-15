@@ -4,11 +4,11 @@
 不起栈、不发目标、不发速度；只订阅/查询，逐项打印 PASS/FAIL。
 判据：
   1. 关键节点在位（BT/桥/规划/跟踪/到达/门禁/安全 mux）
-  2. /v8/bt/status 存在且 planner_mode=signal（arrival signal 生效）
-  3. /lite3/scan/arrived 在线且当前 False（无残留到达锁存）
+  2. /nav/bt/status 存在且 planner_mode=signal（arrival signal 生效）
+  3. /robot/scan/arrived 在线且当前 False（无残留到达锁存）
   4. /cmd_vel 速率 ≥10 Hz 且采样窗内线速度/角速度全 0（不动车）
   5. /global_path/status 在线（桥→BT 路径就绪判据）
-退出码：0 全 PASS；1 有 FAIL；9 前置不成立（拿不到 /v8/bt/status）。
+退出码：0 全 PASS；1 有 FAIL；9 前置不成立（拿不到 /nav/bt/status）。
 """
 import argparse
 import json
@@ -21,7 +21,7 @@ REQUIRED_NODES = (
     'scan_arrival_monitor',
     'scan_bt_bridge',
     'bt_console',
-    'v8_goal_gate',
+    'goal_gate',
     'safe_cmd_vel_mux',
 )
 
@@ -79,9 +79,9 @@ def main():
     record('nodes', not missing, 'missing=' + (','.join(missing) or '-'))
 
     try:
-        status_msg = rospy.wait_for_message('/v8/bt/status', String, timeout=8)
+        status_msg = rospy.wait_for_message('/nav/bt/status', String, timeout=8)
     except rospy.ROSException:
-        print('INVALID 拿不到 /v8/bt/status（BT 未起或 master 不对）')
+        print('INVALID 拿不到 /nav/bt/status（BT 未起或 master 不对）')
         return 9
     status = parse_bt_status(status_msg.data)
     if status is None:
@@ -93,7 +93,7 @@ def main():
            'outcome=%r queue_depth=%s' % (status.get('outcome'), status.get('queue_depth')))
 
     try:
-        arrived = rospy.wait_for_message('/lite3/scan/arrived', Bool, timeout=5)
+        arrived = rospy.wait_for_message('/robot/scan/arrived', Bool, timeout=5)
         record('arrived_false', not arrived.data, 'arrived=%s' % arrived.data)
     except rospy.ROSException:
         record('arrived_false', False, '话题离线')

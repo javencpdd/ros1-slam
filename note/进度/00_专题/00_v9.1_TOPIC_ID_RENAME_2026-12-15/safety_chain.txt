@@ -1,0 +1,75 @@
+## 安全链静态读写者表（2026-12-15 15:10:09；grep live roots，note/ 除外）
+== /robot/supervisor/hold
+navigation/platform/nav_platform/framework/smokes/graph_3d_assembly_smoke.py:133:        hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=2, latch=True)
+navigation/platform/nav_platform/framework/smokes/command_hold_smoke.py:85:        hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool,
+navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_accept_bt.yaml:145:      hold_topic: /robot/supervisor/hold
+navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_gazebo_far.yaml:83:      hold_topic: /robot/supervisor/hold
+navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_bt_far.yaml:153:      hold_topic: /robot/supervisor/hold
+navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_gazebo_bt.yaml:80:      hold_topic: /robot/supervisor/hold
+== /robot/safety/estop_cmd_vel
+navigation/platform/navigation_safety/config/cmd_vel_mux_demo.yaml:20:  - {name: estop,        topic: /robot/safety/estop_cmd_vel, priority: 1, timeout_s: 0.5}
+navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:26:  - {name: estop,      topic: /robot/safety/estop_cmd_vel,  priority: 1, timeout_s: 0.5}
+== /robot/safety/cancel_cmd_vel
+navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:29:  - {name: cancel,     topic: /robot/safety/cancel_cmd_vel, priority: 2, timeout_s: 0.5}
+navigation/algorithms/planning/local/spatial/scan/scripts/scan_bt_bridge.py:134:    cancel_cmd_topic = rospy.get_param('~cancel_cmd_topic', '/robot/safety/cancel_cmd_vel')
+== /robot/teleop/app_cmd_vel
+navigation/platform/nav_bt/src/bt_console.cpp:1704:  // ★S2 之后 BT 不写速度★：原来的 stop_topic（/robot/teleop/app_cmd_vel）是把零速塞进
+navigation/platform/nav_bt/README.md:117:- stop: zero Twist on `/robot/teleop/app_cmd_vel` (through the safety mux)
+navigation/platform/nav_bt/config/bt_console_demo.yaml:7:stop_topic: /robot/teleop/app_cmd_vel
+navigation/platform/nav_bt/config/bt_console_real.yaml.template:13:stop_topic: /robot/teleop/app_cmd_vel
+navigation/platform/navigation_safety/config/cmd_vel_mux_demo.yaml:22:  - {name: teleop_app,   topic: /robot/teleop/app_cmd_vel,   priority: 3, timeout_s: 0.5}
+navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:31:  - {name: teleop_app, topic: /robot/teleop/app_cmd_vel,   priority: 4, timeout_s: 0.5}
+== /robot/teleop/joy_cmd_vel
+navigation/platform/navigation_safety/config/cmd_vel_mux_demo.yaml:21:  - {name: teleop_joy,   topic: /robot/teleop/joy_cmd_vel,   priority: 2, timeout_s: 0.5}
+navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:30:  - {name: teleop_joy, topic: /robot/teleop/joy_cmd_vel,   priority: 3, timeout_s: 0.5}
+== /robot/task/task_cmd_vel
+navigation/platform/navigation_safety/config/cmd_vel_mux_demo.yaml:23:  - {name: task,         topic: /robot/task/task_cmd_vel,    priority: 4, timeout_s: 0.5}
+navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:32:  - {name: task,       topic: /robot/task/task_cmd_vel,    priority: 5, timeout_s: 0.5}
+== /robot/scan/arrived
+navigation/platform/nav_bt/launch/bt_console.launch:35:       /robot/scan/arrived.  Empty keeps pose-based arrival.  Mutually
+navigation/platform/nav_bt/src/bt_console.cpp:190:  // /robot/scan/arrived.  Reset when a new goal is dequeued so a stale true
+navigation/platform/nav_bt/src/bt_console.cpp:845:      // External arrival owner (e.g. SCAN's /robot/scan/arrived).  The signal
+navigation/platform/nav_bt/README.md:203:| `signal` | `~arrival_topic` set | an external owner publishes `std_msgs/Bool` (SCAN: `/robot/scan/arrived`); reset when a new goal is dequeued |
+navigation/algorithms/planning/global/spatial/far/far_node.py:1015:    # 一次性发布不 latch 就等于没发。与 `scan_bt_bridge.py` 的 `/robot/scan/arrived` 同做法。
+navigation/algorithms/planning/local/spatial/scan/scripts/scan_bt_bridge.py:11:  /robot/scan/arrived (Bool)               → /nav/bt/arrived (Bool)
+== /robot/liveness/m0_drivers
+navigation/platform/navigation_safety/config/health_watch.yaml:14:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M1_slam, topic: /robot/liveness/m1_slam}]
+navigation/platform/navigation_safety/config/health_watch.yaml:16:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M2_localization, topic: /robot/liveness/m2_localization}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/platform/navigation_safety/config/health_watch.yaml:19:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/platform/navigation_safety/config/health_watch.yaml:23:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/platform/navigation_safety/config/health_watch.yaml:31:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M2_localization, topic: /robot/liveness/m2_localization}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/robots/drivers/drivers/launch/01_sensors.launch:13:       watch 侧比对 health_watch.yaml#modes.*.watch(M0_drivers)，话题逐字 = /robot/liveness/m0_drivers -->
+== /robot/liveness/m1_slam
+navigation/platform/nav_platform/registry/data/manifests/manifest_odometry_slam.json:32: "adapter_entry": "faster_lio_adapter 包装（算法启动；liveness /robot/liveness/m1_slam）",
+navigation/platform/navigation_safety/config/health_watch.yaml:14:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M1_slam, topic: /robot/liveness/m1_slam}]
+navigation/algorithms/mapping/super_lio_adapter/launch/mapping.launch:6:         liveness     默认 true，发 /robot/liveness/m1_slam（仿真调用方传 false）。
+navigation/algorithms/mapping/super_lio_adapter/launch/mapping.launch:46:        args="pub -r 1 /robot/liveness/m1_slam std_msgs/Empty"/>
+navigation/algorithms/mapping/super_lio_adapter/README.md:14:| `liveness` | `true` | 发 `/robot/liveness/m1_slam`（仿真传 false） |
+navigation/algorithms/mapping/faster_lio_adapter/launch/mapping.launch:11:         liveness      默认 true，发 /robot/liveness/m1_slam 心跳（仿真台传 false）。
+== /robot/liveness/m2_localization
+navigation/platform/navigation_safety/config/health_watch.yaml:16:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M2_localization, topic: /robot/liveness/m2_localization}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/platform/navigation_safety/config/health_watch.yaml:31:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M2_localization, topic: /robot/liveness/m2_localization}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/algorithms/localization/localization/launch/hdl_localization.launch:144:       watch 侧比对 health_watch.yaml#modes.*.watch(M2_localization)，话题逐字 = /robot/liveness/m2_localization -->
+navigation/algorithms/localization/localization/launch/hdl_localization.launch:145:  <node pkg="rostopic" type="rostopic" name="liveness_m2" args="pub -r 1 /robot/liveness/m2_localization std_msgs/Empty"/>
+== /robot/liveness/m4_navigation
+navigation/platform/navigation_safety/config/health_watch.yaml:19:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/platform/navigation_safety/config/health_watch.yaml:23:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/platform/navigation_safety/config/health_watch.yaml:31:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M2_localization, topic: /robot/liveness/m2_localization}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+== /robot/liveness/m6_safety
+navigation/platform/nav_platform/registry/data/manifests/manifest_safety_arbiter.json:33: "adapter_entry": "safe_cmd_vel_mux（cmd_vel_mux.yaml 配置）＋liveness /robot/liveness/m6_safety",
+navigation/platform/navigation_safety/launch/console_demo_mux.launch:9:  <node pkg="rostopic" type="rostopic" name="liveness_m6" args="pub -r 1 /robot/liveness/m6_safety std_msgs/Empty"/>
+navigation/platform/navigation_safety/launch/60_safety.launch:8:  <node pkg="rostopic" type="rostopic" name="liveness_m6" args="pub -r 1 /robot/liveness/m6_safety std_msgs/Empty"/>
+navigation/platform/navigation_safety/config/health_watch.yaml:16:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M2_localization, topic: /robot/liveness/m2_localization}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/platform/navigation_safety/config/health_watch.yaml:19:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+navigation/platform/navigation_safety/config/health_watch.yaml:23:    watch: [{module: M0_drivers, topic: /robot/liveness/m0_drivers}, {module: M4_navigation, topic: /robot/liveness/m4_navigation}, {module: M6_safety, topic: /robot/liveness/m6_safety}]
+== /cmd_vel 写者面（mux 输出/relay）
+navigation/platform/navigation_safety/scripts/safety_core_node.py:139:        self.pub = rospy.Publisher(rospy.get_param('~output_topic', '/cmd_vel'), Twist, queue_size=1)
+navigation/platform/navigation_safety/scripts/safe_cmd_vel_mux.py:6:# 管道规约（v4 N6）：controller(M4) → /cmd_vel_raw → safe_cmd_vel_mux(M6) → /cmd_vel → ros2qnx（仅真机 mode_navigation）
+navigation/platform/navigation_safety/README_MUX.md:9:`navigation`（`/cmd_vel_raw`）、`demo`、`scan_planner`（`/scan_planner/cmd_vel`）。
+navigation/platform/navigation_safety/config/cmd_vel_mux_demo.yaml:24:  - {name: navigation,   topic: /cmd_vel_raw,                priority: 5, timeout_s: 0.5}
+navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:2:# 管道规约（v4 N6）：/cmd_vel_raw → safe_cmd_vel_mux → /cmd_vel → ros2qnx（仅真机 mode_navigation）
+navigation/platform/navigation_safety/config/cmd_vel_mux.yaml:33:  - {name: navigation, topic: /cmd_vel_raw,                priority: 6, timeout_s: 0.5}
+subprojects/simulation/ws/src/gazebo_sim/launch/m2_teb.launch:5:             → mbf（C0 形态，cmd_vel 已 remap cmd_vel_raw）→ m2_cmd_relay /cmd_vel_raw→/cmd_vel 闭环。
+subprojects/simulation/ws/src/gazebo_sim/launch/m2_teb.launch:38:        args="/cmd_vel_raw /cmd_vel Twist"/>
+== 旧名零残留（安全链话题）
+0

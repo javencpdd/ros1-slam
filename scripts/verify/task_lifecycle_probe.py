@@ -14,8 +14,8 @@
   mission       任务在跑时换 mission ⇒ E_TASK_MISSION_MISMATCH
   robot         身份不符 ⇒ E_TASK_ROBOT_MISMATCH
 停止语义：
-  stop_order    发 operator 取消 ⇒ 先见 stop_request（origin=bt），后见 /v8/bt/cancel
-  no_velocity   全程 BT 不得在 /lite3/teleop/app_cmd_vel 上有发布者
+  stop_order    发 operator 取消 ⇒ 先见 stop_request（origin=bt），后见 /nav/bt/cancel
+  no_velocity   全程 BT 不得在 /robot/teleop/app_cmd_vel 上有发布者
 
 前置：roscore 已起、bt_console 由本探针自己拉起（tree=navigate_with_planner）。
 输出 JSON；rc 0 PASS / 1 FAIL / 9 INVALID。
@@ -42,12 +42,12 @@ else:
     TREE = os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'trees',
                         'navigate_with_planner.xml')
 
-MISSION = '/v8/bt/goal_mission'
-CANCEL = '/v8/bt/cancel'
-STOP = '/v8/safety/stop'
-STATUS = '/v8/bt/status'
-TELEOP = '/lite3/teleop/app_cmd_vel'
-LOCAL_CANCEL = '/v8/local/cancel'   # BT 自己对执行器发的取消帧（不是操作者发的那条）
+MISSION = '/nav/bt/goal_mission'
+CANCEL = '/nav/bt/cancel'
+STOP = '/nav/safety/stop'
+STATUS = '/nav/bt/status'
+TELEOP = '/robot/teleop/app_cmd_vel'
+LOCAL_CANCEL = '/nav/local/cancel'   # BT 自己对执行器发的取消帧（不是操作者发的那条）
 
 
 class Recorder:
@@ -132,10 +132,10 @@ def main():
          '_task_enforce:=true',
          '_stop_request_topic:=' + STOP,
          '_cancel_input_topic:=' + CANCEL,
-         '_cancel_topic:=/v8/local/cancel',
-         '_cancel_ack_topic:=/v8/local/cancel_ack',
-         '_request_topic:=/v8/bt/goal_request',
-         '_planner_goal_topic:=/v8/global/goal',
+         '_cancel_topic:=/nav/local/cancel',
+         '_cancel_ack_topic:=/nav/local/cancel_ack',
+         '_request_topic:=/nav/bt/goal_request',
+         '_planner_goal_topic:=/nav/global/goal',
          '_path_status_topic:=/global_path/status',
          '_path_topic:=/global_path',
          '_zmq_pub_port:=15561', '_zmq_sub_port:=15562'],
@@ -218,7 +218,7 @@ def main():
         stop_t = new_stops[0][0] if new_stops else None
         local_t = new_local[0][0] if new_local else None
         # ★比的是 BT 发出去的停止请求 vs BT 发给执行器的取消帧★（同一线程先后两次 publish）。
-        # 操作者自己发的那条 /v8/bt/cancel 会被本探针自己订阅到，用它比顺序等于拿自回显当证据。
+        # 操作者自己发的那条 /nav/bt/cancel 会被本探针自己订阅到，用它比顺序等于拿自回显当证据。
         # 两个话题各自独立连接，收包时刻可能有毫秒级抖动，故允许 50 ms 容差。
         ordered = (stop_t is not None and local_t is not None and stop_t <= local_t + 0.05)
         result['stop_order'] = {

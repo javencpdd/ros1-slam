@@ -33,10 +33,10 @@ def main():
     from std_msgs.msg import Bool, String
 
     rospy.init_node('cmd3d_mux', anonymous=False, disable_signals=True)
-    cmd_topic = rospy.get_param('~cmd_topic', '/v8/local/cmd_vel_3d')
-    hold_topic = rospy.get_param('~hold_topic', '/lite3/supervisor/hold')
+    cmd_topic = rospy.get_param('~cmd_topic', '/nav/local/cmd_vel_3d')
+    hold_topic = rospy.get_param('~hold_topic', '/robot/supervisor/hold')
     output_topic = rospy.get_param('~output_topic', '/cmd_vel')
-    status_topic = rospy.get_param('~status_topic', '/v8/3d/mux/status')
+    status_topic = rospy.get_param('~status_topic', '/nav/3d/mux/status')
     timeout_s = float(rospy.get_param('~timeout_s', .4))
     lock = threading.Lock()
     state = {'velocity': None, 'frame': None, 'received': None, 'hold': False}

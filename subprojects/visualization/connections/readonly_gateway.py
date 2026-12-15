@@ -29,7 +29,7 @@ from autobahn.twisted.websocket import (WebSocketServerFactory,
 from rosbridge_library.internal.message_conversion import extract_values
 from twisted.internet import reactor
 
-DEFAULT_ALLOW = r'^(/v8/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$'
+DEFAULT_ALLOW = r'^(/nav/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$'
 ROSAPI_READ = {'/rosapi/topics', '/rosapi/topic_type', '/rosapi/services'}
 WRITE_OPS = {'advertise', 'unadvertise', 'publish', 'advertise_service',
              'unadvertise_service', 'set_param', 'delete_param', 'send_action_goal'}

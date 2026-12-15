@@ -2,20 +2,20 @@
 # previous hard-coded launch defaults, so switching to this file changes nothing.
 # Keys here must stay a subset of what bt_console.cpp reads via pnh.param();
 # test_bt_config.py enforces yaml_keys + launch param keys == code keys.
-goal_topic: /v8/bt/goal
-pose_topic: /v8/local/pose
-stop_topic: /lite3/teleop/app_cmd_vel
+goal_topic: /nav/bt/goal
+pose_topic: /nav/local/pose
+stop_topic: /robot/teleop/app_cmd_vel
 queue_max: 16
 planner_result_topic: ""
 execution_request_topic: ""
 execution_status_topic: ""
-cancel_input_topic: /v8/bt/cancel
-cancel_topic: /v8/local/cancel
-cancel_ack_topic: /v8/local/cancel_ack
-policy_topic: /v8/bt/goal_policy
-localization_topic: /v8/local/localization_ok
+cancel_input_topic: /nav/bt/cancel
+cancel_topic: /nav/local/cancel
+cancel_ack_topic: /nav/local/cancel_ack
+policy_topic: /nav/bt/goal_policy
+localization_topic: /nav/local/localization_ok
 cancel_ack_timeout: 2.0
 recovery_mode: skip
 retry_max: 1
 retry_delay_s: 0.0
-mission_topic: /v8/bt/goal_mission
+mission_topic: /nav/bt/goal_mission

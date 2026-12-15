@@ -5,8 +5,8 @@ Chain (started by v_scan_bt.sh with SCAN_BT_PROBE=this file):
   m2_gazebo → m2_mapping → 60_safety → 70_scan → scan_bt_nav(BT + bridge)
 
 Unlike p4_replan.py (goal sent straight to /scan_planner/goal), this probe sends
-the goal to the BT's /v8/bt/goal and lets RequestPath forward it to SCAN; arrival
-is the BT's outcome=reached (fed by SCAN's /lite3/scan/arrived through the
+the goal to the BT's /nav/bt/goal and lets RequestPath forward it to SCAN; arrival
+is the BT's outcome=reached (fed by SCAN's /robot/scan/arrived through the
 bridge).  Everything else follows the in-force P4 gates: injected obs_5, seen by
 the occupancy, new B-spline identity, avoid ≥0.40 m, physical >0.40 m, A23 3D
 clearance ≥0.10 m, endpoint ≤0.35 m, dt ≤120 s.
@@ -106,16 +106,16 @@ class State(object):
 def main():
     rospy.init_node("p4_bt_probe", anonymous=True)
     st = State()
-    rospy.Subscriber("/v8/bt/status", String, st.on_bt, queue_size=5)
+    rospy.Subscriber("/nav/bt/status", String, st.on_bt, queue_size=5)
     rospy.Subscriber("/global_path/status", String, st.on_path_status, queue_size=5)
     rospy.Subscriber("/planning/bspline", Bspline, st.on_bs, queue_size=5, buff_size=2 ** 24)
     rospy.Subscriber("/grid_map/occupancy", PointCloud2, st.on_occ, queue_size=2, buff_size=2 ** 26)
     rospy.Subscriber("/LIO/odom_vehicle", Odometry, st.on_odom, queue_size=5)
-    rospy.Subscriber("/lite3/scan/arrived", Bool, st.on_arrived, queue_size=5)
-    rospy.Subscriber("/lite3/scan/arrival_dist", Float32, st.on_dist, queue_size=5)
+    rospy.Subscriber("/robot/scan/arrived", Bool, st.on_arrived, queue_size=5)
+    rospy.Subscriber("/robot/scan/arrival_dist", Float32, st.on_dist, queue_size=5)
     rospy.Subscriber("/scan_planner/cmd_vel", rospy.AnyMsg, st.on_cmd, queue_size=5)
 
-    goal_pub = rospy.Publisher("/v8/bt/goal", PoseStamped, queue_size=1)
+    goal_pub = rospy.Publisher("/nav/bt/goal", PoseStamped, queue_size=1)
     out = {"steps": []}
 
     def step(key, value):

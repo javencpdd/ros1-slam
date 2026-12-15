@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Front ultrasonic speed cap -> /v8/safety/speed_cap (Float32).
+"""Front ultrasonic speed cap -> /nav/safety/speed_cap (Float32).
 
 The bridge publishes both ranges on /us_publisher/ultrasound
 (Float64MultiArray, index 0 = front). This node turns the front range into a
@@ -23,8 +23,8 @@ class UltrasonicGuardNode(object):
         self.rate_hz = float(rospy.get_param('~rate_hz', 10.0))
         self.stale_s = float(rospy.get_param('~stale_s', 0.5))
         self.enable = bool(rospy.get_param('~enable', True))
-        self.cap_topic = rospy.get_param('~cap_topic', '/v8/safety/speed_cap')
-        self.status_topic = rospy.get_param('~status_topic', '/v8/safety/ultrasonic_status')
+        self.cap_topic = rospy.get_param('~cap_topic', '/nav/safety/speed_cap')
+        self.status_topic = rospy.get_param('~status_topic', '/nav/safety/ultrasonic_status')
         self.decision = SpeedCapDecision(
             cap_distance_m=float(rospy.get_param('~cap_distance_m', 0.8)),
             clear_distance_m=float(rospy.get_param('~clear_distance_m', 1.2)),
@@ -60,5 +60,5 @@ class UltrasonicGuardNode(object):
 
 
 if __name__ == '__main__':
-    rospy.init_node('v8_ultrasonic_guard')
+    rospy.init_node('nav_ultrasonic_guard')
     UltrasonicGuardNode().spin()

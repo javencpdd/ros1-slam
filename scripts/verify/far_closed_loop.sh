@@ -24,7 +24,7 @@ FW="$REPO/navigation/platform/nav_platform/framework/fixtures/graphs"
 
 if [ "$BASE" = "m1" ]; then
   export GRAPH="${GRAPH:-$FW/graph_3d_m1_hdl_bt_far.yaml}"
-  export EXPECT_NODES="${EXPECT_NODES:-8}"     # far_stack 以 include 起 far_planner + v8_global_far
+  export EXPECT_NODES="${EXPECT_NODES:-8}"     # far_stack 以 include 起 far_planner + global_far
   export POSE_TOPIC="${POSE_TOPIC:-/hdl_odom}"
 else
   export M2=1
@@ -32,7 +32,7 @@ else
   # 9 而不是 10：2026-11-27 把内部运动学载体 carrier 从 M2 LIO 图移除后，实例少一个。
   # 数量只作快速预检，权威判据是 graph_readiness（身份/存活/活数据/发布者归属）。
   export EXPECT_NODES="${EXPECT_NODES:-9}"
-  export POSE_TOPIC="${POSE_TOPIC:-/v8/local/pose}"
+  export POSE_TOPIC="${POSE_TOPIC:-/nav/local/pose}"
 fi
 
 echo "[far] BASE=$BASE GRAPH=$(basename "$GRAPH") EXPECT_NODES=$EXPECT_NODES POSE_TOPIC=$POSE_TOPIC"

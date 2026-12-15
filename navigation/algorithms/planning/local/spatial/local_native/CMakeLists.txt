@@ -10,9 +10,9 @@ catkin_install_python(PROGRAMS path_goal_node.py ros_node.py
 catkin_install_python(PROGRAMS scripts/run_local_ros_node.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 install(PROGRAMS path_goal_node.py
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME v8_path_goal.py)
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME path_goal.py)
 install(PROGRAMS scripts/run_local_ros_node.py
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME v8_local_planner.py)
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME local_planner.py)
 
 # 模块闭包：入口需要同目录兄弟模块（local_native/planner_core/ros_node_*…）。
 install(DIRECTORY .

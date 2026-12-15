@@ -3,13 +3,13 @@ execution_mode: simulation
 robot_id: test_b
 name: nav2d_ros1
 instances:
-  - {id: sensors, component: v8.fw.sensors}
-  - {id: lio, component: v8.fw.faster_lio_sim}
-  - {id: map, component: v8.fw.map2d}
-  - {id: global, component: v8.fw.global2d}
-  - {id: local, component: v8.fw.local2d, config: ../configs/local2d.yaml}
-  - {id: mux, component: v8.fw.mux, params: {default_priority: navigation}}
-  - {id: robot, component: v8.fw.robot_test_b}
+  - {id: sensors, component: nav.fw.sensors}
+  - {id: lio, component: nav.fw.faster_lio_sim}
+  - {id: map, component: nav.fw.map2d}
+  - {id: global, component: nav.fw.global2d}
+  - {id: local, component: nav.fw.local2d, config: ../configs/local2d.yaml}
+  - {id: mux, component: nav.fw.mux, params: {default_priority: navigation}}
+  - {id: robot, component: nav.fw.robot_test_b}
 edges:
   - {from: sensors.points, to: lio.points}
   - {from: sensors.imu, to: lio.imu}

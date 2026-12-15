@@ -85,16 +85,16 @@ def main():
     from std_msgs.msg import String
     from std_srvs.srv import Trigger, TriggerResponse
 
-    rospy.init_node('v8_delta_map')
+    rospy.init_node('nav_delta_map')
     with open(rospy.get_param('~map_json'), encoding='utf-8') as stream:
         map_value = json.load(stream)
     state_path = rospy.get_param('~state_path', '')
     core = DeltaNodeCore(map_value, state_path or None)
-    rospy.loginfo('v8_delta_map version=%s restored=%s state=%s',
+    rospy.loginfo('nav_delta_map version=%s restored=%s state=%s',
                   core.service.current['map_version'], core.restored,
                   core.state_path or '-')
-    map_topic = rospy.get_param('~map_topic', '/v8_support_map')
-    status_topic = rospy.get_param('~status_topic', '/v8_map_status')
+    map_topic = rospy.get_param('~map_topic', '/nav_support_map')
+    status_topic = rospy.get_param('~status_topic', '/nav_map_status')
     delta_topic = rospy.get_param('~delta_topic', '/map_delta')
     map_pub = rospy.Publisher(map_topic, String, queue_size=1, latch=True)
     status_pub = rospy.Publisher(status_topic, String, queue_size=10, latch=True)

@@ -12,11 +12,11 @@
   heartbeat 心跳：窗内至少 1 条即可。
   event     事件：只查存在性（有发布者），不查频率。
 
-发布者归属用**完整节点名**匹配（`/v8/3d/loc/loc`），并排除第二发布者：
+发布者归属用**完整节点名**匹配（`/nav/3d/loc/loc`），并排除第二发布者：
 只要出现非白名单发布者即判该接口不权威。
 
 include 实例不能按命名空间硬判——FAR 的实际节点是 `/far_planner` 与
-`/v8_global_far`，与实例 namespace 无关；这里按 launch 文件登记真实节点名。
+`/nav_global_far`，与实例 namespace 无关；这里按 launch 文件登记真实节点名。
 
 复用既有产物（plan.json / rosnode / rostopic），不新建平行系统。
 
@@ -32,22 +32,22 @@ import sys
 # 实例 → [(话题, 类型, 允许的发布者节点全名, 最小条数)]
 INTERFACES = {
     'loc': [
-        ('/v8/local/pose', 'stream', ['/v8/3d/loc/loc'], 5),
-        ('/v8/local/localization_ok', 'heartbeat', ['/v8/3d/loc/loc'], 1),
+        ('/nav/local/pose', 'stream', ['/nav/3d/loc/loc'], 5),
+        ('/nav/local/localization_ok', 'heartbeat', ['/nav/3d/loc/loc'], 1),
     ],
-    'local': [('/v8/local/status', 'heartbeat', ['/v8/3d/local/local'], 1)],
-    'bt': [('/v8/bt/status', 'heartbeat', ['/v8/bt/bt'], 1)],
-    'map': [('/v8_support_map', 'latched', ['/v8/3d/map/map'], 1)],
+    'local': [('/nav/local/status', 'heartbeat', ['/nav/3d/local/local'], 1)],
+    'bt': [('/nav/bt/status', 'heartbeat', ['/nav/bt/bt'], 1)],
+    'map': [('/nav_support_map', 'latched', ['/nav/3d/map/map'], 1)],
 }
 
 # include 型实例：launch 文件 → 该 launch 真正跑起来的节点名
 INCLUDE_NODES = {
-    'far_stack.launch': ['/far_planner', '/v8_global_far'],
+    'far_stack.launch': ['/far_planner', '/nav_global_far'],
 }
 
 # 地图这类 latch 负载必须带的字段（判"有效地图"而不是"有字节"）
 LATCHED_KEYS = {
-    '/v8_support_map': ('map_id', 'map_version', 'surfaces'),
+    '/nav_support_map': ('map_id', 'map_version', 'surfaces'),
 }
 
 

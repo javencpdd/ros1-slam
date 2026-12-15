@@ -123,7 +123,7 @@ roslaunch scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/odom_vehicle 240 || { echo "P4 重规划结论 = INVALID|/LIO/odom_vehicle 不在线（relay 未起）"; exit 9; }
 wait_topic /grid_map/occupancy 240 || { echo "P4 重规划结论 = INVALID|/grid_map/occupancy 未就绪"; exit 9; }
-wait_topic /lite3/scan/arrived 180 || { echo "P4 重规划结论 = INVALID|到达实体话题不在线"; exit 9; }
+wait_topic /robot/scan/arrived 180 || { echo "P4 重规划结论 = INVALID|到达实体话题不在线"; exit 9; }
 note "F9 互斥: move_base/teb 节点数=$(rosnode list 2>/dev/null | grep -cE 'move_base|/teb') 须=0；链上四件=$(rosnode list 2>/dev/null | grep -cE 'scan_planner_node|closed_loop_controller|scan_arrival_monitor|safe_cmd_vel_mux')/4"
 note "扰动前模型位姿自证：$(timeout 10 rosservice call /gazebo/get_model_state "model_name: '${P4_MODEL:-obs_5}' reference_frame: 'world'" 2>/dev/null | tr '\n' ' ' | tr '\n' ' ' | sed -n 's/.*position:  *x: \([-0-9.]*\)  *y: \([-0-9.]*\).*/x=\\1 y=\\2/p')"
 

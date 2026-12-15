@@ -12,7 +12,7 @@ def main():
     rospy.init_node('pose_tf_broadcaster')
     parent = rospy.get_param('~parent_frame', 'map')
     child = rospy.get_param('~child_frame', 'TORSO')
-    pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
+    pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
     z_offset = float(rospy.get_param('~z_offset', 0.18))
     broadcaster = tf2_ros.TransformBroadcaster()
 

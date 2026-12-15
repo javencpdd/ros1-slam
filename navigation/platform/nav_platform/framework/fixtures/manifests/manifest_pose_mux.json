@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.pose_mux",
+ "id": "nav.fw.pose_mux",
  "version": "0.1.0",
  "roles": [
   "middleware"
@@ -27,29 +27,29 @@
    {
     "name": "pose_a",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/local/pose_in_a"
+    "topic": "/nav/local/pose_in_a"
    },
    {
     "name": "pose_b",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/local/pose_in_b"
+    "topic": "/nav/local/pose_in_b"
    },
    {
     "name": "select",
     "type": "std_msgs/String",
-    "topic": "/v8/local/pose_select"
+    "topic": "/nav/local/pose_select"
    }
   ],
   "outputs": [
    {
     "name": "pose",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/local/pose"
+    "topic": "/nav/local/pose"
    },
    {
     "name": "status",
     "type": "std_msgs/String",
-    "topic": "/v8/local/pose_mux/status"
+    "topic": "/nav/local/pose_mux/status"
    }
   ]
  },

@@ -8,7 +8,7 @@
   3) 订阅一个真实话题并收到 ≥1 条数据（证明数据面通）；
   4) 打印 TF 树里 map→base_link 是否可查询（Foxglove 3D 面板的固定帧依赖）。
 
-用法：foxglove_ws_check.py [ws://127.0.0.1:9090] [--topic /v8/local/pose] [--timeout 12]
+用法：foxglove_ws_check.py [ws://127.0.0.1:9090] [--topic /nav/local/pose] [--timeout 12]
 只读：只发 subscribe/rosapi 调用，不发 goal/initialpose/cmd_vel。
 """
 import argparse
@@ -147,9 +147,9 @@ class Client(WebSocketClientProtocol):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('url', nargs='?', default='ws://127.0.0.1:9090')
-    ap.add_argument('--topic', default='/v8/local/pose')
+    ap.add_argument('--topic', default='/nav/local/pose')
     ap.add_argument('--timeout', type=float, default=12.0)
-    ap.add_argument('--need-topics', default='/v8/local/pose,/v8/bt/status,/v8/local/status',
+    ap.add_argument('--need-topics', default='/nav/local/pose,/nav/bt/status,/nav/local/status',
                     help='逗号分隔；桥接域必须包含全部关键话题')
     ap.add_argument('--tf-chain', default='map:base_link',
                     help='父:子；客户端实收 /tf 边集及本地 tf2 均须查得')

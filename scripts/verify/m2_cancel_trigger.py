@@ -31,10 +31,10 @@ from std_msgs.msg import String
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--pose-topic', default='/v8/local/pose_plan')
-    ap.add_argument('--cancel-topic', default='/v8/bt/cancel')
-    ap.add_argument('--goal-topic', default='/v8/bt/goal')
-    ap.add_argument('--goal-task-topic', default='/v8/bt/goal_task')
+    ap.add_argument('--pose-topic', default='/nav/local/pose_plan')
+    ap.add_argument('--cancel-topic', default='/nav/bt/cancel')
+    ap.add_argument('--goal-topic', default='/nav/bt/goal')
+    ap.add_argument('--goal-task-topic', default='/nav/bt/goal_task')
     ap.add_argument('--trigger-x', type=float, default=4.9)
     ap.add_argument('--cancel-seq', type=int, default=5)
     ap.add_argument('--scope', default='all')

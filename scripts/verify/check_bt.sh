@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PKG="$ROOT/navigation/platform/nav_bt"
 CXX="${CXX:-g++}"
-TMP="${TMPDIR:-/tmp}/v8_bt_tests"
+TMP="${TMPDIR:-/tmp}/nav_bt_tests"
 mkdir -p "$TMP"
 for name in test_goal_queue test_arrival_budget test_bt_policy test_arrival_progress test_cancel_origin test_task_identity; do
   "$CXX" -std=c++11 -Wall -Wextra -I"$PKG/include" "$PKG/test/$name.cpp" -o "$TMP/$name"

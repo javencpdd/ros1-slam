@@ -6,49 +6,49 @@
   "instances": [
     {
       "id": "map",
-      "component": "v8.fw.map_file",
-      "namespace": "/v8/3d/map",
+      "component": "nav.fw.map_file",
+      "namespace": "/nav/3d/map",
       "params": {
         "map_json": "sim_ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json",
-        "map_topic": "/v8_support_map",
-        "status_topic": "/v8_map_status"
+        "map_topic": "/nav_support_map",
+        "status_topic": "/nav_map_status"
       }
     },
     {
       "id": "global",
-      "component": "v8.fw.global3d_topic",
-      "namespace": "/v8/3d/global",
+      "component": "nav.fw.global3d_topic",
+      "namespace": "/nav/3d/global",
       "params": {
         "budget": 50000,
-        "goal_topic": "/v8/3d/global/goal",
-        "map_topic": "/v8_support_map",
+        "goal_topic": "/nav/3d/global/goal",
+        "map_topic": "/nav_support_map",
         "min_clearance_m": 0.55,
-        "path_topic": "/v8/3d/global/path",
+        "path_topic": "/nav/3d/global/path",
         "robot_height_m": 0.5,
         "robot_radius_m": 0.35,
-        "start_topic": "/v8/3d/global/start",
-        "status_topic": "/v8/3d/global/status"
+        "start_topic": "/nav/3d/global/start",
+        "status_topic": "/nav/3d/global/status"
       }
     },
     {
       "id": "bt",
-      "component": "v8.fw.bt_console",
-      "namespace": "/v8/bt",
+      "component": "nav.fw.bt_console",
+      "namespace": "/nav/bt",
       "params": {
         "tree_file": "navigation/platform/nav_bt/trees/navigate_with_planner.xml",
-        "goal_topic": "/v8/bt/goal",
-        "pose_topic": "/v8/local/pose",
-        "planner_goal_topic": "/v8/3d/global/goal",
-        "path_topic": "/v8/3d/global/path",
-        "path_status_topic": "/v8/3d/global/status",
-        "out_goal_topic": "/v8/local/goal",
-        "stop_topic": "/lite3/teleop/app_cmd_vel",
-        "cancel_input_topic": "/v8/bt/cancel",
-        "cancel_topic": "/v8/local/cancel",
-        "cancel_ack_topic": "/v8/local/cancel_ack",
-        "policy_topic": "/v8/bt/goal_policy",
-        "mission_topic": "/v8/bt/goal_mission",
-        "localization_topic": "/v8/local/localization_ok",
+        "goal_topic": "/nav/bt/goal",
+        "pose_topic": "/nav/local/pose",
+        "planner_goal_topic": "/nav/3d/global/goal",
+        "path_topic": "/nav/3d/global/path",
+        "path_status_topic": "/nav/3d/global/status",
+        "out_goal_topic": "/nav/local/goal",
+        "stop_topic": "/robot/teleop/app_cmd_vel",
+        "cancel_input_topic": "/nav/bt/cancel",
+        "cancel_topic": "/nav/local/cancel",
+        "cancel_ack_topic": "/nav/local/cancel_ack",
+        "policy_topic": "/nav/bt/goal_policy",
+        "mission_topic": "/nav/bt/goal_mission",
+        "localization_topic": "/nav/local/localization_ok",
         "cancel_ack_timeout": 2.0,
         "recovery_mode": "skip",
         "retry_max": 1,
@@ -57,44 +57,44 @@
     },
     {
       "id": "local",
-      "component": "v8.fw.local_native",
-      "namespace": "/v8/3d/local",
+      "component": "nav.fw.local_native",
+      "namespace": "/nav/3d/local",
       "config": "../configs/local.yaml",
       "params": {
-        "cancel_topic": "/v8/local/cancel",
-        "cancel_ack_topic": "/v8/local/cancel_ack"
+        "cancel_topic": "/nav/local/cancel",
+        "cancel_ack_topic": "/nav/local/cancel_ack"
       }
     },
     {
       "id": "mux3d",
-      "component": "v8.fw.cmd3d_mux",
-      "namespace": "/v8/3d/mux",
+      "component": "nav.fw.cmd3d_mux",
+      "namespace": "/nav/3d/mux",
       "params": {
-        "cmd_topic": "/v8/local/cmd_vel_3d",
-        "hold_topic": "/lite3/supervisor/hold",
+        "cmd_topic": "/nav/local/cmd_vel_3d",
+        "hold_topic": "/robot/supervisor/hold",
         "output_topic": "/cmd_vel",
-        "status_topic": "/v8/3d/mux/status",
+        "status_topic": "/nav/3d/mux/status",
         "timeout_s": 0.4
       }
     },
     {
       "id": "carrier",
-      "component": "v8.fw.gazebo_carrier3d",
-      "namespace": "/v8/3d/carrier",
+      "component": "nav.fw.gazebo_carrier3d",
+      "namespace": "/nav/3d/carrier",
       "params": {
         "center_z": 0.3,
         "cmd_topic": "/cmd_vel",
-        "localization_topic": "/v8/local/localization_ok",
-        "map_topic": "/v8_support_map",
+        "localization_topic": "/nav/local/localization_ok",
+        "map_topic": "/nav_support_map",
         "model_name": "app_carrier",
-        "pose_topic": "/v8/local/pose",
+        "pose_topic": "/nav/local/pose",
         "rate_hz": 50.0,
         "snap_m": 0.03,
         "spawn": true,
         "start_x": 5.0,
         "start_y": 1.0,
         "start_z": 0.0,
-        "status_topic": "/v8/3d/carrier/status"
+        "status_topic": "/nav/3d/carrier/status"
       }
     }
   ],

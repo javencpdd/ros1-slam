@@ -115,7 +115,7 @@ class ContactPoseContractTest(unittest.TestCase):
                 break
             d = os.path.dirname(d)
         if path is None:
-            raise unittest.SkipTest('找不到 data/maps/generated/v8_m1_hdl_v1.json')
+            raise unittest.SkipTest('找不到 data/maps/generated/nav_m1_hdl_v1.json')
         with open(path, encoding='utf-8') as fh:
             return json.load(fh)
 

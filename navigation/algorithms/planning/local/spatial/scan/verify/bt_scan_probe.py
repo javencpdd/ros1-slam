@@ -3,13 +3,13 @@
 
 Prerequisites (started by v_scan_bt.sh): m2_gazebo, m2_mapping, 60_safety,
 70_scan, scan_bt_nav.  This probe only publishes the goal and observes; it
-never writes SCAN topics other than /v8/bt/goal (the BT's input).
+never writes SCAN topics other than /nav/bt/goal (the BT's input).
 
 Verdict gates (A7 P3 口径, zero self-set values):
   - /global_path/status ready with points>0 within READY_S
   - BT outcome=reached within REACH_S
   - distance from /LIO/odom_vehicle to the requested goal at reached <= 0.35 m
-  - SCAN's /lite3/scan/arrived seen True
+  - SCAN's /robot/scan/arrived seen True
 Exit: 0 PASS, 1 FAIL, 9 INVALID (a prerequisite/topic never appeared).
 """
 import json
@@ -60,11 +60,11 @@ def main():
     def on_arrived(message):
         state['arrived'] = bool(message.data)
 
-    rospy.Subscriber('/v8/bt/status', String, on_status, queue_size=5)
+    rospy.Subscriber('/nav/bt/status', String, on_status, queue_size=5)
     rospy.Subscriber('/global_path/status', String, on_path_status, queue_size=5)
     rospy.Subscriber('/LIO/odom_vehicle', Odometry, on_odom, queue_size=5)
-    rospy.Subscriber('/lite3/scan/arrived', Bool, on_arrived, queue_size=5)
-    goal_pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1)
+    rospy.Subscriber('/robot/scan/arrived', Bool, on_arrived, queue_size=5)
+    goal_pub = rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=1)
 
     deadline = time.monotonic() + 60.0
     while time.monotonic() < deadline and not rospy.is_shutdown():

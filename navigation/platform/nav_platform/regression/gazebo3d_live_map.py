@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 LOCAL = (Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/spatial/local_native')
 SCRIPTS = HERE.parents[3] / 'subprojects/simulation/ws/src/gazebo_sim' / 'scripts'
 EXPERIMENTAL = {'tick_s': 1.2, 'horizon_s': 6.0, 'validity_s': 6.0}
-MAP_TOPIC = '/v8/sensor_map'
+MAP_TOPIC = '/nav/sensor_map'
 
 
 def parse_xyz(text):

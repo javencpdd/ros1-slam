@@ -101,7 +101,7 @@ struct SharedState
   std::string cancel_ack_outcome;
   double cancel_ack_timeout = 2.0;
 
-  // Cancel provenance.  `/v8/local/cancel` has two writers (this BT and the
+  // Cancel provenance.  `/nav/local/cancel` has two writers (this BT and the
   // global adapter's own fault stop) and the ack carries no origin, so every
   // seq this node published is remembered here: an ack for a seq we do not
   // recognise stopped a leg we did not ask to stop.  Bounded and ordered by
@@ -114,7 +114,7 @@ struct SharedState
   // Queued goals discarded by a fault stop.  A fault ends the mission; the
   // goals it still had queued must not start on their own afterwards.
   std::uint64_t pending_dropped = 0;
-  // Foreign cancel frames seen on the wire (`/v8/local/cancel`), i.e. frames
+  // Foreign cancel frames seen on the wire (`/nav/local/cancel`), i.e. frames
   // whose seq this node did not publish.  They are the corroborating evidence
   // that lets a stranger's ack stop a leg: an ack on its own cannot tell a real
   // foreign cancel from a stray one.  Bounded like `self_issued`.
@@ -187,7 +187,7 @@ struct SharedState
   std::uint64_t planner_ack_seq = 0;
 
   // Optional external arrival signal (std_msgs/Bool), e.g. SCAN's
-  // /lite3/scan/arrived.  Reset when a new goal is dequeued so a stale true
+  // /robot/scan/arrived.  Reset when a new goal is dequeued so a stale true
   // cannot short-circuit the next leg.
   bool arrival_signal_enabled = false;
   bool arrival_signal = false;
@@ -259,7 +259,7 @@ void dropPendingLocked(bool announce = true)
 }
 
 // Caller must hold g_state.mutex.  Remember that some other writer put this seq
-// on `/v8/local/cancel`.  Memory is bounded for the same reason as
+// on `/nav/local/cancel`.  Memory is bounded for the same reason as
 // `self_issued`: a long session must not grow without limit.
 void noteForeignSeqLocked(std::uint64_t seq)
 {
@@ -842,7 +842,7 @@ private:
     }
     else if (signal_enabled)
     {
-      // External arrival owner (e.g. SCAN's /lite3/scan/arrived).  The signal
+      // External arrival owner (e.g. SCAN's /robot/scan/arrived).  The signal
       // only asserts true, so it can never fail the goal on its own; the
       // budget below stays the silent-executor guard.
       if (signal_arrived)
@@ -1698,13 +1698,13 @@ int main(int argc, char** argv)
     return 1;
   }
 
-  std::string goal_topic = "/v8/bt/goal";
-  std::string pose_topic = "/v8/local/pose";
-  std::string out_goal_topic = "/v8/bt/goal_request";
-  // ★S2 之后 BT 不写速度★：原来的 stop_topic（/lite3/teleop/app_cmd_vel）是把零速塞进
+  std::string goal_topic = "/nav/bt/goal";
+  std::string pose_topic = "/nav/local/pose";
+  std::string out_goal_topic = "/nav/bt/goal_request";
+  // ★S2 之后 BT 不写速度★：原来的 stop_topic（/robot/teleop/app_cmd_vel）是把零速塞进
   // 遥测复用器输入，等于 BT 间接控底盘。现在只发公共停止请求，走 Safety 撤权。
-  std::string stop_request_topic = "/v8/safety/stop";
-  std::string planner_goal_topic = "/v8/global/goal";
+  std::string stop_request_topic = "/nav/safety/stop";
+  std::string planner_goal_topic = "/nav/global/goal";
   std::string path_status_topic = "/global_path/status";
   std::string path_topic = "/global_path";
   pnh.param<std::string>("goal_topic", goal_topic, goal_topic);
@@ -1757,11 +1757,11 @@ int main(int argc, char** argv)
     ROS_ERROR("~recovery_mode must be skip|retry|replan|abort");
     return 1;
   }
-  std::string cancel_input_topic = "/v8/bt/cancel";
-  std::string cancel_topic = "/v8/local/cancel";
-  std::string cancel_ack_topic = "/v8/local/cancel_ack";
-  std::string policy_topic = "/v8/bt/goal_policy";
-  std::string mission_topic = "/v8/bt/goal_mission";
+  std::string cancel_input_topic = "/nav/bt/cancel";
+  std::string cancel_topic = "/nav/local/cancel";
+  std::string cancel_ack_topic = "/nav/local/cancel_ack";
+  std::string policy_topic = "/nav/bt/goal_policy";
+  std::string mission_topic = "/nav/bt/goal_mission";
   std::string localization_topic;
   pnh.param<std::string>("cancel_input_topic", cancel_input_topic, cancel_input_topic);
   pnh.param<std::string>("cancel_topic", cancel_topic, cancel_topic);
@@ -1808,13 +1808,13 @@ int main(int argc, char** argv)
   // 与 goal 同序、紧邻其前发布：下游按到达顺序配对（单发布者、TCP 保序）
   // ★latched★：后加入的订阅者也能拿到最近一次任务身份；配合"goal 前后各发一次"消除配对竞态
   g_state.goal_meta_pub = nh.advertise<std_msgs::String>(
-      pnh.param<std::string>("goal_meta_topic", "/v8/bt/goal_meta"), 10, /*latch=*/true);
+      pnh.param<std::string>("goal_meta_topic", "/nav/bt/goal_meta"), 10, /*latch=*/true);
   g_state.goal_task_pub = nh.advertise<std_msgs::String>(
-      pnh.param<std::string>("goal_task_topic", "/v8/bt/goal_task"), 10, /*latch=*/true);
+      pnh.param<std::string>("goal_task_topic", "/nav/bt/goal_task"), 10, /*latch=*/true);
   g_state.stop_request_pub = nh.advertise<std_msgs::String>(stop_request_topic, 5);
   g_state.cancel_pub = nh.advertise<std_msgs::String>(cancel_topic, 1);
-  ros::Publisher status_pub = nh.advertise<std_msgs::String>("/v8/bt/status", 1);
-  std::string lease_topic = "/v8/bt/lease";
+  ros::Publisher status_pub = nh.advertise<std_msgs::String>("/nav/bt/status", 1);
+  std::string lease_topic = "/nav/bt/lease";
   pnh.param<std::string>("lease_topic", lease_topic, lease_topic);
   ros::Publisher lease_pub = nh.advertise<std_msgs::Bool>(lease_topic, 1);
 

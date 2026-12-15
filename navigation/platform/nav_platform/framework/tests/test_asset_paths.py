@@ -44,7 +44,7 @@ class TreeFilePathTest(unittest.TestCase):
         self.assertEqual(TREE, got)
 
     def test_non_asset_values_are_left_alone(self):
-        for value in ('/abs/already.xml', '$(find x)/y.xml', 'plain_value', '/v8/bt/goal'):
+        for value in ('/abs/already.xml', '$(find x)/y.xml', 'plain_value', '/nav/bt/goal'):
             self.assertEqual(value, render_mod._pkg_rel(value))
 
     def test_missing_repo_relative_path_is_not_guessed(self):

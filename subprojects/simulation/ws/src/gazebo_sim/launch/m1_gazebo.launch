@@ -23,7 +23,7 @@
   <!-- 机器人：xacro → robot_description → spawn（z=0.15：TORSO box 底面 -0.11，落地间隙 0.04m） -->
   <param name="robot_description" command="$(find xacro)/xacro $(arg payload_dir)/urdf/lite3_planar.urdf.xacro"/>
   <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
-  <node name="spawn_lite3_planar" pkg="gazebo_ros" type="spawn_model"
+  <node name="spawn_planar" pkg="gazebo_ros" type="spawn_model"
         args="-urdf -param robot_description -model lite3_planar -x 0 -y 0 -z 0.15"/>
 
   <!-- ★R572（批224）：帧口径钉死 map，由本恒等桥供给★

@@ -67,7 +67,7 @@ python3 -m pip install ./navigation/interfaces \
 | ~~`lite3_task`~~ | 2026-11-21 归档 → [archive](../archive/lite3_task/) |
 | `lite3_safety` | 已并入 [navigation_safety](platform/navigation_safety/README.md)（R3-06C，不并存第二套授权） |
 | `bringup` | [README](robots/bringup/README.md) |
-| `lite3_supervisor` | 已并入 [navigation_safety](platform/navigation_safety/README_SUPERVISOR.md)（R3-06C） |
+| `supervisor` | 已并入 [navigation_safety](platform/navigation_safety/README_SUPERVISOR.md)（R3-06C） |
 | `gazebo_sim` | [README](../subprojects/simulation/ws/src/gazebo_sim/README.md) |
 | `simulation` | [仿真薄入口与依赖](../subprojects/simulation/ws/src/simulation/README.md) |
 | `description` | [README](../subprojects/simulation/ws/src/description/README.md) |

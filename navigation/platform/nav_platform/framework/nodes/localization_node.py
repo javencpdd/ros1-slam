@@ -14,7 +14,7 @@ Responsibilities (v9.1 R2-03):
      extrinsics file, derived through `pose_contract.body_to_base_from_pair`.
      The same derived value is broadcast as the production `body->base_link`
      static TF, so TF consumers and the navigation pose cannot drift apart.
-  2. publish `/v8/local/pose`, `/v8/local/pose_plan` and the boolean gate, plus a
+  2. publish `/nav/local/pose`, `/nav/local/pose_plan` and the boolean gate, plus a
      structured `v9.localization_status/1` (source / frame / stamp / age /
      quality / invalidation semantics).
   3. publish `v9.health/1` (source_id=localization) on the Safety health channel,
@@ -200,7 +200,7 @@ def load_extrinsics(path, required):
 
 
 def main():
-    rospy.init_node('v8_localization_source')
+    rospy.init_node('nav_localization_source')
     # 旧的 T2 参数已废止：任一处还在传就等于又出现一条并行外参口径。
     for legacy in ('sensor_to_base_xyz', 'sensor_to_base_rpy'):
         if rospy.has_param('~' + legacy):
@@ -217,11 +217,11 @@ def main():
     eval_gt_topic = rospy.get_param('~eval_gt_topic', '')
     lio_topic = rospy.get_param('~lio_topic', '/Odometry')
     ndt_topic = rospy.get_param('~ndt_topic', '/ndt_pose')
-    pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
-    ok_topic = rospy.get_param('~localization_topic', '/v8/local/localization_ok')
-    status_topic = rospy.get_param('~status_topic', '/v8/local/localization_status')
-    error_topic = rospy.get_param('~error_topic', '/v8/local/localization_error')
-    health_topic = rospy.get_param('~health_topic', '/v8/safety/health')
+    pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
+    ok_topic = rospy.get_param('~localization_topic', '/nav/local/localization_ok')
+    status_topic = rospy.get_param('~status_topic', '/nav/local/localization_status')
+    error_topic = rospy.get_param('~error_topic', '/nav/local/localization_error')
+    health_topic = rospy.get_param('~health_topic', '/nav/safety/health')
     health_ttl = float(rospy.get_param('~health_ttl_s', 0.3))
     # 定位质量由算法侧上报（NDT/HDL 的重定位状态），本节点不自造：
     # 初值取参数，运行期由 `~quality_topic`（std_msgs/String）覆盖。

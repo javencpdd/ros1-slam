@@ -6,11 +6,11 @@
 不 latch，事后 `rostopic echo` 可能整段漏采，于是"看起来没发"，其实是没接住。
 
 链路（按实际 Graph 核过的话题名，不按默认猜）：
-  /v8/bt/goal_task → /far/goal_task → /far/waypoint_tagged
-  → /v8/3d/global/path_task → /v8/local/goal_task → /cmd_vel
+  /nav/bt/goal_task → /far/goal_task → /far/waypoint_tagged
+  → /nav/3d/global/path_task → /nav/local/goal_task → /cmd_vel
 
 用法：chain_trace_probe.py --x 6.5 --y 2.6 [--window 25] [--out out.json] [--send]
-默认只读订阅；只有显式 --send 才向 /v8/bt/goal_task 发一条目标。
+默认只读订阅；只有显式 --send 才向 /nav/bt/goal_task 发一条目标。
 不发 cmd_vel、不改任何节点参数。
 """
 import argparse
@@ -24,16 +24,16 @@ from sensor_msgs.msg import PointCloud2
 from std_msgs.msg import String
 
 CHAIN = [
-    ('bt_goal_task', '/v8/bt/goal_task', String),
+    ('bt_goal_task', '/nav/bt/goal_task', String),
     # ★RequestPath 的 goal 只发一次、不 latch★（2026-11-27）：事后 echo/hz 会整段漏采，
     # 所以必须与 probe 同窗订阅。BT path_state=running 而这里 0 条 ⇒ 才是真没发。
-    ('global_goal', '/v8/3d/global/goal', PoseStamped),
+    ('global_goal', '/nav/3d/global/goal', PoseStamped),
     ('far_goal_task', '/far/goal_task', String),
     ('waypoint_tagged', '/far/waypoint_tagged', String),
-    ('global_path_task', '/v8/3d/global/path_task', String),
-    ('local_goal_task', '/v8/local/goal_task', String),
-    ('bt_status', '/v8/bt/status', String),
-    ('global_status', '/v8/3d/global/status', String),
+    ('global_path_task', '/nav/3d/global/path_task', String),
+    ('local_goal_task', '/nav/local/goal_task', String),
+    ('bt_status', '/nav/bt/status', String),
+    ('global_status', '/nav/3d/global/status', String),
     # ★不能写 None★（2026-11-27 真人指出）：订阅循环会跳过 None 类型，计数必然为 0，
     # 于是探针自己造出一个假断点。用真实类型订阅，并记录点数与源戳是否推进。
     ('terrain_cloud', '/terrain_cloud', PointCloud2),
@@ -115,13 +115,13 @@ def main():
     time.sleep(2.0)
     t0 = time.monotonic()
     if not a.send:
-        # ★默认只读★：`/v8/bt/goal_task` 要的是任务/使命结构，裸 {x,y} 会被收下但不进
+        # ★默认只读★：`/nav/bt/goal_task` 要的是任务/使命结构，裸 {x,y} 会被收下但不进
         # current_seq（实测 seq 恒 0，而官方发送器能让 0→1）。用错 schema 会得出假结论，
         # 所以默认不发，交给官方 bt_goal_once；需要本探针自证发送链时才加 --send。
         sent_at = t0
         print('READ_ONLY 模式：等待外部发送目标（--send 才发）')
     else:
-        pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5)
+        pub = rospy.Publisher('/nav/bt/goal_task', String, queue_size=5)
         task = {'request_id': 'chain-%d' % int(t0), 'gen': 1,
                 'x': a.x, 'y': a.y, 'z': 0.0, 'frame': 'map'}
         for _ in range(3):

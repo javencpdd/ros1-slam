@@ -2,17 +2,17 @@
 """FAR/Support 任务链读数器：一次采集六项实测数字（真人裁决的"最终提交实际数据"）。
 
 采什么（全部只读订阅，不参与控制）：
-  · `loc_hz`          定位频率 —— `/v8/local/pose`
+  · `loc_hz`          定位频率 —— `/nav/local/pose`
   · `plan_hz`         规划频率 —— `/global_path`（每次规划一帧）
-  · `path_updates`    路径更新次数 —— `/v8/3d/global/path_task` 帧数
+  · `path_updates`    路径更新次数 —— `/nav/3d/global/path_task` 帧数
   · `path_versions`   路径版本次数 —— path_task 里 `path_revision` 的去重个数
-  · `local_goals`     local 目标更新次数 —— `/v8/local/goal_task` 帧数
+  · `local_goals`     local 目标更新次数 —— `/nav/local/goal_task` 帧数
   · `exec_resets`     执行重置次数 —— path_goal 状态里 `generation` 的最大值（每接受一版 +1）
   · `travel_m / gt_to_goal_m`  实际位移与末端真值距离 —— `/sim/odom_gt`
   · `pose_jitter_m`   采集窗口内位姿增量的中位数（用来证明"位姿在动但任务没换"）
 
 用法：
-  far_task_metrics.py --seconds 60 --out /tmp/metrics.json [--pose-topic /v8/local/pose]
+  far_task_metrics.py --seconds 60 --out /tmp/metrics.json [--pose-topic /nav/local/pose]
 """
 import argparse
 import json
@@ -29,12 +29,12 @@ from std_msgs.msg import String
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seconds', type=float, default=60.0)
-    ap.add_argument('--pose-topic', default='/v8/local/pose')
+    ap.add_argument('--pose-topic', default='/nav/local/pose')
     ap.add_argument('--gt-topic', default='/sim/odom_gt')
     ap.add_argument('--path-topic', default='/global_path')
-    ap.add_argument('--path-task-topic', default='/v8/3d/global/path_task')
-    ap.add_argument('--local-goal-topic', default='/v8/local/goal_task')
-    ap.add_argument('--status-topic', default='/v8/3d/path_goal/status')
+    ap.add_argument('--path-task-topic', default='/nav/3d/global/path_task')
+    ap.add_argument('--local-goal-topic', default='/nav/local/goal_task')
+    ap.add_argument('--status-topic', default='/nav/3d/path_goal/status')
     ap.add_argument('--out', default='')
     args = ap.parse_args()
 

@@ -16,13 +16,13 @@ def main():
     from std_srvs.srv import Trigger, TriggerResponse
     from nav_msgs_ext.msg import MapDelta, SupportMap
 
-    rospy.init_node('v8_map_cache')
+    rospy.init_node('nav_map_cache')
     map_id = rospy.get_param('~map_id')
     base_version = int(rospy.get_param('~base_version', 1))
-    ops_topic = rospy.get_param('~ops_topic', '/v8/cache/ops')
+    ops_topic = rospy.get_param('~ops_topic', '/nav/cache/ops')
     delta_topic = rospy.get_param('~delta_topic', '/map_delta')
-    ack_topic = rospy.get_param('~ack_topic', '/v8/cache/ack')
-    status_topic = rospy.get_param('~status_topic', '/v8/cache/status')
+    ack_topic = rospy.get_param('~ack_topic', '/nav/cache/ack')
+    status_topic = rospy.get_param('~status_topic', '/nav/cache/status')
     source_uri = rospy.get_param('~source_uri', 'cache://node')
     base_map_topic = rospy.get_param('~base_map_topic', '')
     cache = map_cache.MapCache(map_id, base_version)

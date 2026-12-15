@@ -7,7 +7,7 @@
 本工具直接作用于**已生成的地图 JSON**，只在该点半径内补最低那个面的格子，其余一概不动。
 
 用法：
-  python3 scripts/ops/fill_start_support.py data/maps/generated/v8_m1_hdl_v1.json 5.2 2.45 --radius 0.5
+  python3 scripts/ops/fill_start_support.py data/maps/generated/nav_m1_hdl_v1.json 5.2 2.45 --radius 0.5
   ... --dry-run 只报会补多少格，不写文件
 """
 import argparse

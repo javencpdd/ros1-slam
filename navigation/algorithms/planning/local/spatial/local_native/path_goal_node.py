@@ -52,13 +52,13 @@ def make_goal(pose, generation=None):
 
 class PathGoal(object):
     def __init__(self):
-        self.path_topic = rospy.get_param('~path_topic', '/v8/3d/global/path')
-        self.goal_topic = rospy.get_param('~goal_topic', '/v8/local/goal')
-        self.status_topic = rospy.get_param('~status_topic', '/v8/3d/path_goal/status')
-        self.pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
+        self.path_topic = rospy.get_param('~path_topic', '/nav/3d/global/path')
+        self.goal_topic = rospy.get_param('~goal_topic', '/nav/local/goal')
+        self.status_topic = rospy.get_param('~status_topic', '/nav/3d/path_goal/status')
+        self.pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
         # 取消必须贯穿到这一层：本节点是 local 目标的直接下发者，BT 收到 cancel 后
         # 若这里不停手，latched 的全局路径会让它继续逐点下发，local 被重新驱动。
-        self.cancel_topic = rospy.get_param('~cancel_topic', '/v8/local/cancel')
+        self.cancel_topic = rospy.get_param('~cancel_topic', '/nav/local/cancel')
         self.arrive_m = float(rospy.get_param('~arrive_m', 0.30))
         self.advance_timeout_s = float(rospy.get_param('~advance_timeout_s', 8.0))
         # ★单段最小目标距离★：local 是"给一个目标走一段"，目标离当前位姿太近时它不产生速度
@@ -101,18 +101,18 @@ class PathGoal(object):
         self.task_meta = None
         self.revoked_mission = -1
         self.goal_meta_pub = rospy.Publisher(
-            rospy.get_param('~goal_meta_topic', '/v8/local/goal_meta'), String, queue_size=10)
+            rospy.get_param('~goal_meta_topic', '/nav/local/goal_meta'), String, queue_size=10)
         # ★原子任务通道★：给 local 的身份+位姿同一条消息
         self.goal_task_pub = rospy.Publisher(
-            rospy.get_param('~goal_task_topic', '/v8/local/goal_task'), String, queue_size=10)
-        rospy.Subscriber(rospy.get_param('~path_meta_topic', '/v8/3d/global/path_meta'),
+            rospy.get_param('~goal_task_topic', '/nav/local/goal_task'), String, queue_size=10)
+        rospy.Subscriber(rospy.get_param('~path_meta_topic', '/nav/3d/global/path_meta'),
                          String, self.on_path_meta, queue_size=10)
         # ★原子路径（首选）★：身份与点列同一条消息
-        rospy.Subscriber(rospy.get_param('~path_task_topic', '/v8/3d/global/path_task'),
+        rospy.Subscriber(rospy.get_param('~path_task_topic', '/nav/3d/global/path_task'),
                          String, self.on_path_task, queue_size=10)
         try:
             from std_msgs.msg import Bool
-            rospy.Subscriber('/v8/local/localization_ok', Bool, self.on_localization, queue_size=5)
+            rospy.Subscriber('/nav/local/localization_ok', Bool, self.on_localization, queue_size=5)
         except Exception:
             pass
         rospy.Timer(rospy.Duration(0.2), self.tick)
@@ -383,7 +383,7 @@ class PathGoal(object):
             if hasattr(self, 'goal_task_pub') and self.goal_task_pub is not None:
                 self.goal_task_pub.publish(String(data=json.dumps(task, ensure_ascii=False)))
         if not atomic:
-            # ★原子模式下不再发 legacy `/v8/local/goal`★：local 开了 `require_task_meta`，
+            # ★原子模式下不再发 legacy `/nav/local/goal`★：local 开了 `require_task_meta`，
             # 收到的无身份目标会被拒并写 `E_LOCAL_NO_TASK_IDENTITY`，把状态机的 reason 刷成
             # "没有任务身份"，现场看起来像"任务丢了/车自己停"（实测 107 Hz 状态里 529 帧都是它）。
             # 控制通道只留 goal_task 一条，legacy 仅在没有身份时兜底。

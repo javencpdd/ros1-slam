@@ -17,7 +17,7 @@ import time
 from urllib.parse import urlsplit
 
 BACKEND = "/navigation_executor/move_base"
-NAV = "/v8/navigation/"
+NAV = "/nav/navigation/"
 LIVE = (0, 1, 6, 7)  # PENDING, ACTIVE, PREEMPTING, RECALLING; not retained terminals.
 
 
@@ -54,9 +54,9 @@ class Driver:
                         disable_signals=True)
         require(rospy.get_param("/use_sim_time", False) is True, "simulation clock required")
         self.master = rosgraph.Master(rospy.get_name())
-        self.goal = rospy.Publisher("/v8/bt/goal", PoseStamped, queue_size=1)
-        self.cancel = rospy.Publisher("/v8/bt/cancel", String, queue_size=1)
-        topics = {"bt": ("/v8/bt/status", String), "adapter": (NAV + "status", String),
+        self.goal = rospy.Publisher("/nav/bt/goal", PoseStamped, queue_size=1)
+        self.cancel = rospy.Publisher("/nav/bt/cancel", String, queue_size=1)
+        topics = {"bt": ("/nav/bt/status", String), "adapter": (NAV + "status", String),
                   "result": (NAV + "result", String), "ack": (NAV + "cancel_ack", String),
                   "cancel": (NAV + "cancel", String), "gt": ("/sim/odom_gt", Odometry),
                   "backend": (BACKEND + "/status", GoalStatusArray),
@@ -129,7 +129,7 @@ class Driver:
     def graph(self):
         pubs, subs, services = self.master.getSystemState()
         text = json.dumps([pubs, subs, services]).lower()
-        require(not any(s in text for s in ("move_base_flex", "mbf", "v8_local_planner")),
+        require(not any(s in text for s in ("move_base_flex", "mbf", "local_planner")),
                 "forbidden MBF/custom planner in ROS graph")
         pubs, subs = dict(pubs), dict(subs)
         expected = {"/cmd_vel": "/safe_cmd_vel_mux", "/cmd_vel_raw": "/bt_navigation_executor",
@@ -137,7 +137,7 @@ class Driver:
                     BACKEND + "/goal": "/bt_navigation_executor",
                     BACKEND + "/cancel": "/bt_navigation_executor",
                     BACKEND + "/status": "/navigation_executor",
-                    BACKEND + "/result": "/navigation_executor", "/v8/bt/status": "/bt_console"}
+                    BACKEND + "/result": "/navigation_executor", "/nav/bt/status": "/bt_console"}
         for topic, node in expected.items():
             allowed = {node, "/navigation_executor"} if topic == BACKEND + "/goal" else {node}
             require(not pubs.get(topic) or set(pubs[topic]) <= allowed,

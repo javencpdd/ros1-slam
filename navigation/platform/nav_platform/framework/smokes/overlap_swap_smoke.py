@@ -93,7 +93,7 @@ def main():
     plan['instances'][0]['params'].update(
         {'semantic_files': str(MAP_V1), 'keep_alive_s': 60})
     record, new_plan = hotswap.prepare(
-        plan, catalog, 'sem', 'v8.fw.semantic_provider',
+        plan, catalog, 'sem', 'nav.fw.semantic_provider',
         state={'map_version': 1}, epoch=0,
         params={'semantic_files': str(MAP_V2), 'keep_alive_s': 60})
     result = {}
@@ -107,7 +107,7 @@ def main():
         rospy.init_node('r1009_smoke', anonymous=True, disable_signals=True)
         assembly = runtime.Assembly(plan, catalog, ready_timeout=20)
         assembly.start()
-        query = rospy.ServiceProxy('/v8/semantics/sem_a/query', Trigger)
+        query = rospy.ServiceProxy('/nav/semantics/sem_a/query', Trigger)
         deadline = time.monotonic() + 20
         initial = None
         while time.monotonic() < deadline:
@@ -130,7 +130,7 @@ def main():
             with lock:
                 seen['version'] = max(seen['version'], version)
 
-        rospy.Subscriber('/v8/semantics/sem_a', String, on_map, queue_size=10)
+        rospy.Subscriber('/nav/semantics/sem_a', String, on_map, queue_size=10)
 
         def ready():
             with lock:
@@ -150,7 +150,7 @@ def main():
             return
         result['command'] = runtime.default_command(
             new_plan['instances'][0],
-            catalog['components']['v8.fw.semantic_provider'])[0]
+            catalog['components']['nav.fw.semantic_provider'])[0]
         result['preconditions'] = record['preconditions']
         result['postconditions'] = record['postconditions']
         result['old_runner_stopped'] = old_runner.is_stopped()
@@ -194,7 +194,7 @@ def main():
                         and result['final_features'] == 2
                         and result['max_topic_version'] == 2
                         and '/sem_swap1' in result['nodes_after_swap']
-                        and '/v8_semantic_map' not in result['nodes_after_swap']
+                        and '/nav_semantic_map' not in result['nodes_after_swap']
                         and result['stopped'])
     finally:
         if assembly is not None and assembly.started:

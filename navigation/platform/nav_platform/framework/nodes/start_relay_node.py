@@ -12,7 +12,7 @@
     让全局进入 NOT_READY，而不是拿旧点继续规划。
   · 位姿超过 `~max_pose_age_s` 视为过期，停发。
   · 只在位姿发生有效位移/转角时重发（避免每帧刷爆全局重规划）。
-不修改 `/v8/local/pose` 本身，也不覆盖任何定位输出。
+不修改 `/nav/local/pose` 本身，也不覆盖任何定位输出。
 """
 import json
 import math
@@ -29,13 +29,13 @@ def _yaw(q):
 
 def main():
     rospy.init_node('start_relay')
-    pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
-    loc_topic = rospy.get_param('~localization_topic', '/v8/local/localization_ok')
-    out_topic = rospy.get_param('~start_topic', '/v8/3d/global/start')
+    pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
+    loc_topic = rospy.get_param('~localization_topic', '/nav/local/localization_ok')
+    out_topic = rospy.get_param('~start_topic', '/nav/3d/global/start')
     max_age = float(rospy.get_param('~max_pose_age_s', 0.5))
     min_move = float(rospy.get_param('~min_move_m', 0.05))
     min_turn = float(rospy.get_param('~min_turn_rad', 0.05))
-    # ★高度基准★：/v8/local/pose 是**机体**位姿（m2 实测 z≈0.1125），
+    # ★高度基准★：/nav/local/pose 是**机体**位姿（m2 实测 z≈0.1125），
     # 而支撑面是**地面**（z≈0）。Support 的 start 要地面接触点，不是机体中心。
     # 这里只做显式平移，不放宽任何关联/净空/到达判据。
     z_offset = float(rospy.get_param('~start_z_offset_m', 0.0))

@@ -20,11 +20,11 @@ import rospy
 from geometry_msgs.msg import Twist
 from std_msgs.msg import String
 
-CANDIDATE = '/v8/safety/candidate'
-PERMIT = '/v8/safety/permit_request'
-STOP = '/v8/safety/stop'
-STATUS = '/v8/safety/status'
-STOP_STATUS = '/v8/safety/stop_status'
+CANDIDATE = '/nav/safety/candidate'
+PERMIT = '/nav/safety/permit_request'
+STOP = '/nav/safety/stop'
+STATUS = '/nav/safety/status'
+STOP_STATUS = '/nav/safety/stop_status'
 CMD = '/cmd_vel'
 
 

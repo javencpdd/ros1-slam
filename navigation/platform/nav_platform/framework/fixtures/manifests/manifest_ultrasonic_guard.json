@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.ultrasonic_guard",
+  "id": "nav.fw.ultrasonic_guard",
   "version": "0.1.0",
   "roles": [
     "sensor_source"
@@ -35,12 +35,12 @@
       {
         "name": "cap",
         "type": "std_msgs/Float32",
-        "topic": "/v8/safety/speed_cap"
+        "topic": "/nav/safety/speed_cap"
       },
       {
         "name": "status",
         "type": "std_msgs/String",
-        "topic": "/v8/safety/ultrasonic_status"
+        "topic": "/nav/safety/ultrasonic_status"
       }
     ]
   },

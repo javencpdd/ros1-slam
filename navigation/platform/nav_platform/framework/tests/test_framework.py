@@ -60,7 +60,7 @@ class FrameworkTests(unittest.TestCase):
         report = graph_mod.check(graph, catalog)
         self.assertEqual(report['startup_order'], ['mux', 'boundary'])
         self.assertEqual(report['command_writers'], {'/cmd_vel': 'mux'})
-        self.assertEqual(report['instances']['boundary']['component'], 'v8.boundary.adapter')
+        self.assertEqual(report['instances']['boundary']['component'], 'nav.boundary.adapter')
         self.assertEqual(report['bindings']['boundary']['cmd']['from'], 'mux.cmd')
         self.assertEqual(report['bindings']['mux']['cmd']['source'], 'external:operator')
 
@@ -68,8 +68,8 @@ class FrameworkTests(unittest.TestCase):
         catalog = config.load_components(MANIFESTS)
         reports, digests = {}, []
         for filename, component in (
-                ('graph_2d_loc_faster_lio.yaml', 'v8.fw.faster_lio_sim'),
-                ('graph_2d_loc_hdl.yaml', 'v8.fw.hdl_localization')):
+                ('graph_2d_loc_faster_lio.yaml', 'nav.fw.faster_lio_sim'),
+                ('graph_2d_loc_hdl.yaml', 'nav.fw.hdl_localization')):
             graph = config.load_graph(FRAMEWORK / 'fixtures' / 'graphs' / filename)
             report = graph_mod.check(graph, catalog)
             reports[filename] = report
@@ -90,7 +90,7 @@ class FrameworkTests(unittest.TestCase):
                 self.assertEqual(caught.exception.code, 'E_EXEC_MISSING')
         self.assertNotEqual(digests[0], digests[1])
         self.assertEqual(reports['graph_2d_loc_hdl.yaml']['instances']['loc']['component'],
-                         'v8.fw.hdl_localization')
+                         'nav.fw.hdl_localization')
 
     def test_2d_startup_and_command_owner(self):
         catalog, value = load_pair(G2D)
@@ -135,7 +135,7 @@ class FrameworkTests(unittest.TestCase):
         for rec in value['instances'].values():
             launch = catalog['components'][rec['component']]['launch']
             if launch['kind'] == 'include':
-                rec['namespace'] = '/v8/3d/global'
+                rec['namespace'] = '/nav/3d/global'
                 break
         else:
             self.skipTest('no include component in graph')
@@ -162,7 +162,7 @@ class FrameworkTests(unittest.TestCase):
 
     def test_map_schema_mismatch_rejected(self):
         catalog, value = load_pair(G3D)
-        output = catalog['components']['v8.fw.map3d']['outputs'][0]
+        output = catalog['components']['nav.fw.map3d']['outputs'][0]
         output['schema'] = 'support_map/v2'
         with self.assertRaises(config.FrameworkError) as caught:
             graph_mod.check(value, catalog)
@@ -184,7 +184,7 @@ class FrameworkTests(unittest.TestCase):
 
     def test_duplicate_command_writer_rejected(self):
         catalog, value = load_pair(G3D)
-        value['instances']['mux_b'] = {'id': 'mux_b', 'component': 'v8.fw.mux',
+        value['instances']['mux_b'] = {'id': 'mux_b', 'component': 'nav.fw.mux',
                                        'params': {}, 'namespace': None}
         value['edges'].append({'from': 'local.cmd', 'to': 'mux_b.cmd',
                                'feedback': False, 'policy': {}, 'index': 99})
@@ -215,9 +215,9 @@ class FrameworkTests(unittest.TestCase):
 
     def test_sanitized_node_name_collision_rejected(self):
         catalog, value = load_pair(G2D)
-        value['instances']['map.a'] = {'id': 'map.a', 'component': 'v8.fw.map2d',
+        value['instances']['map.a'] = {'id': 'map.a', 'component': 'nav.fw.map2d',
                                        'params': {}, 'namespace': None}
-        value['instances']['map_a'] = {'id': 'map_a', 'component': 'v8.fw.map2d',
+        value['instances']['map_a'] = {'id': 'map_a', 'component': 'nav.fw.map2d',
                                        'params': {}, 'namespace': None}
         with self.assertRaises(config.FrameworkError) as caught:
             graph_mod.check(value, catalog)
@@ -265,10 +265,10 @@ class FrameworkTests(unittest.TestCase):
 
     def test_launch_specs_and_index_counts(self):
         catalog, _ = load_pair(G3D)
-        lio = catalog['components']['v8.fw.faster_lio']['launch']
+        lio = catalog['components']['nav.fw.faster_lio']['launch']
         self.assertEqual((lio['kind'], lio['package'], lio['launch_file']),
                          ('include', 'bringup', 'launch/lio_mapping.launch'))
-        mux = catalog['components']['v8.fw.mux']['launch']
+        mux = catalog['components']['nav.fw.mux']['launch']
         self.assertEqual(mux['param_files'], ['config/cmd_vel_mux.yaml'])
         summary = launch_mod.check_components(
             catalog, launch_mod.load_index(INDEX))
@@ -280,8 +280,8 @@ class FrameworkTests(unittest.TestCase):
     def test_faster_lio_sim_and_real_configs_do_not_cross_load(self):
         """T-20261214-05：算法 launch 不含机器路径；真机/仿真各自由自己的机器入口带 config。"""
         catalog = config.load_components(MANIFESTS)
-        real_spec = catalog['components']['v8.fw.faster_lio']['launch']
-        sim_spec = catalog['components']['v8.fw.faster_lio_sim']['launch']
+        real_spec = catalog['components']['nav.fw.faster_lio']['launch']
+        sim_spec = catalog['components']['nav.fw.faster_lio_sim']['launch']
         self.assertEqual((real_spec['package'], real_spec['launch_file']),
                          ('bringup', 'launch/lio_mapping.launch'))
         self.assertEqual((sim_spec['package'], sim_spec['launch_file']),
@@ -310,8 +310,8 @@ class FrameworkTests(unittest.TestCase):
             instances = value['instances']
             rows = instances.values() if isinstance(instances, dict) else instances
             components = [inst['component'] for inst in rows]
-            self.assertIn('v8.fw.faster_lio_sim', components)
-            self.assertNotIn('v8.fw.faster_lio', components)
+            self.assertIn('nav.fw.faster_lio_sim', components)
+            self.assertNotIn('nav.fw.faster_lio', components)
 
     def test_map_cache_ros_graph_binds_support_map_inputs(self):
         catalog, value = load_pair(GMAPCACHE)
@@ -328,16 +328,16 @@ class FrameworkTests(unittest.TestCase):
 
     def test_nodelet_group_launch_spec_and_render(self):
         catalog, value = load_pair(GGROUP)
-        spec = catalog['components']['v8.fw.nodelet_group_plus']['launch']
-        self.assertEqual((spec['kind'], spec['manager']), ('nodelet_group', 'v8_group_mgr'))
+        spec = catalog['components']['nav.fw.nodelet_group_plus']['launch']
+        self.assertEqual((spec['kind'], spec['manager']), ('nodelet_group', 'nav_group_mgr'))
         self.assertEqual(spec['plugins'][0]['type'], 'nodelet_tutorial_math/Plus')
         report = graph_mod.check(value, catalog)
         root = ET.fromstring(render.render_launch(value, catalog, report))
         nodes = {node.get('name'): node for node in root.findall('node')}
-        self.assertEqual(nodes['v8_group_mgr'].get('args'), 'manager')
+        self.assertEqual(nodes['nav_group_mgr'].get('args'), 'manager')
         plus = nodes['plus']
-        self.assertEqual(plus.get('args'), 'load nodelet_tutorial_math/Plus v8_group_mgr --no-bond')
-        self.assertEqual(plus.get('ns'), '/v8_group')
+        self.assertEqual(plus.get('args'), 'load nodelet_tutorial_math/Plus nav_group_mgr --no-bond')
+        self.assertEqual(plus.get('ns'), '/nav_group')
         params = {item.get('name'): item.get('value') for item in plus.findall('param')}
         self.assertEqual(params['value'], '2.5')
         index = launch_mod.load_index(INDEX)
@@ -362,7 +362,7 @@ class FrameworkTests(unittest.TestCase):
 
     def test_plugin_launch_spec_and_render(self):
         catalog, value = load_pair(GPLUGIN)
-        spec = catalog['components']['v8.fw.nodelet_plus']['launch']
+        spec = catalog['components']['nav.fw.nodelet_plus']['launch']
         self.assertEqual((spec['kind'], spec['package'], spec['plugin']),
                          ('plugin', 'nodelet', 'nodelet_tutorial_math/Plus'))
         report = graph_mod.check(value, catalog)
@@ -372,7 +372,7 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual((node.get('pkg'), node.get('type'), node.get('name')),
                          ('nodelet', 'nodelet', 'plus'))
         self.assertEqual(node.get('args'), 'standalone nodelet_tutorial_math/Plus')
-        self.assertEqual(node.get('ns'), '/v8_plugin_smoke')
+        self.assertEqual(node.get('ns'), '/nav_plugin_smoke')
         params = {item.get('name'): item.get('value') for item in node.findall('param')}
         self.assertEqual(params['value'], '2.5')
         index = launch_mod.load_index(INDEX)

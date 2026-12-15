@@ -5,7 +5,7 @@
 #   与 v_scan_p1/p2 同一骨架（复用其 wait_topic D-M2-P4 式与 trap EXIT 退净），差别只有两处：
 #   ①本批必须把 mux 起在链上——J3 第七源（/scan_planner/cmd_vel，priority 7）的活体面 C-1/C-2 与 P3 同窗，
 #     小张 §4.2 β 的口径就是「SCAN 只在无其他导航源时被选中」，不起 mux 就证不到「谁在写 /cmd_vel」；
-#   ②判据实体是小张为 O-1 补的到达观测件（/lite3/scan/arrived），不是 FSM 内部状态、不是 bspline 末点。
+#   ②判据实体是小张为 O-1 补的到达观测件（/robot/scan/arrived），不是 FSM 内部状态、不是 bspline 末点。
 # 判定与门值全在 p3_track.py（0.35m／120s／三连照设计原文，本件不自设门）。
 #
 # 退出码（本件自有层，不与 SM／BR／RD 各层互认）：0=判据③④⑤ 全过；1=判据 FAIL；
@@ -113,7 +113,7 @@ PIDS+=($!)
 wait_topic /LIO/clouds_lidar 240 || { echo "P3 判据③ 结论 = INVALID|/LIO/clouds_lidar 未就绪"; exit 9; }
 wait_topic /grid_map/occupancy 240 || { echo "P3 判据③ 结论 = INVALID|/grid_map/occupancy 未就绪"; exit 9; }
 wait_topic /LIO/odom_vehicle 180 || { echo "P3 判据③ 结论 = INVALID|/LIO/odom_vehicle 不在线（relay 未起 ⇒ 到达参考位姿源缺失）"; exit 9; }
-wait_topic /lite3/scan/arrived 180 || { echo "P3 判据③ 结论 = INVALID|到达实体话题不在线（J1 观测件未起 ⇒ 判据无载体）"; exit 9; }
+wait_topic /robot/scan/arrived 180 || { echo "P3 判据③ 结论 = INVALID|到达实体话题不在线（J1 观测件未起 ⇒ 判据无载体）"; exit 9; }
 note "F9 互斥（节点级）: move_base/teb 节点数=$(rosnode list 2>/dev/null | grep -cE 'move_base|/teb') 须=0"
 note "链上节点: $(rosnode list 2>/dev/null | grep -cE 'scan_planner_node|closed_loop_controller|scan_arrival_monitor|safe_cmd_vel_mux')/4 须=4"
 

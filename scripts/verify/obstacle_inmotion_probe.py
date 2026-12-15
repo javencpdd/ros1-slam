@@ -63,7 +63,7 @@ def main():
     rospy.Subscriber('/cmd_vel', Twist, on_cmd, queue_size=50)
 
     res = {'lead_m': args.lead_m, 'size_m': args.size_m, 'spawned': False}
-    box = 'v8_accept_obs_%d' % int(time.time())
+    box = 'nav_accept_obs_%d' % int(time.time())
     try:
         rospy.wait_for_service('/gazebo/spawn_sdf_model', timeout=10)
         rospy.wait_for_service('/gazebo/delete_model', timeout=10)

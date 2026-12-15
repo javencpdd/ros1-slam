@@ -115,7 +115,7 @@ def main():
     except ImportError:
         from udp_link import CommandSender, TelemetryReceiver
 
-    rospy.init_node('v8_boundary_adapter')
+    rospy.init_node('nav_boundary_adapter')
     target = execution.loopback_endpoint(rospy.get_param('~target'))
     host, port = target.rsplit(':', 1)
     bind = execution.loopback_endpoint(rospy.get_param('~bind', '127.0.0.1:0'), allow_zero=True)

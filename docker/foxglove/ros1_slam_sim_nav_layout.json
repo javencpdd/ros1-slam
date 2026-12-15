@@ -38,16 +38,16 @@
      "pointSize": 0.04,
      "decayTime": 0
     },
-    "/v8/3d/global/path": {
+    "/nav/3d/global/path": {
      "visible": true
     },
-    "/v8/gait_guard/path": {
+    "/nav/gait_guard/path": {
      "visible": true
     },
-    "/v8/local/trajectory": {
+    "/nav/local/trajectory": {
      "visible": true
     },
-    "/v8/local/obstacles": {
+    "/nav/local/obstacles": {
      "visible": true
     },
     "/terrain_cloud": {
@@ -62,7 +62,7 @@
    "transforms": {}
   },
   "RawMessages!nav_status": {
-   "topicName": "/v8/local/status"
+   "topicName": "/nav/local/status"
   }
  },
  "globalVariables": {},

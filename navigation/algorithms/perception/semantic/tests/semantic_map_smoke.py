@@ -78,9 +78,9 @@ def main():
         node = start([sys.executable, '-B', str(NODE),
                       '_semantic_files:=%s,%s' % (MAP_A, MAP_B),
                       '_keep_alive_s:=40'], '/tmp/r1004_node.log')
-        payload_a = json.loads(rospy.wait_for_message('/v8/semantics/sem_a', String,
+        payload_a = json.loads(rospy.wait_for_message('/nav/semantics/sem_a', String,
                                                       timeout=10).data)
-        payload_b = json.loads(rospy.wait_for_message('/v8/semantics/sem_b', String,
+        payload_b = json.loads(rospy.wait_for_message('/nav/semantics/sem_b', String,
                                                       timeout=10).data)
         result['sem_a'] = {'map_version': payload_a['map_version'],
                            'features': len(payload_a['features']),
@@ -88,11 +88,11 @@ def main():
         result['sem_b'] = {'map_version': payload_b['map_version'],
                            'features': len(payload_b['features']),
                            'kinds': sorted(item['kind'] for item in payload_b['features'])}
-        query = rospy.ServiceProxy('/v8/semantics/sem_b/query', Trigger)
+        query = rospy.ServiceProxy('/nav/semantics/sem_b/query', Trigger)
         queried = json.loads(query().message)
         result['query'] = {'map_id': queried['map_id'], 'frame': queried['frame'],
                            'features': len(queried['features'])}
-        status = json.loads(rospy.wait_for_message('/v8/semantics/status', String,
+        status = json.loads(rospy.wait_for_message('/nav/semantics/status', String,
                                                    timeout=5).data)
         result['status'] = status
         result['ok'] = (result['duplicate_rc'] != 0 and result['duplicate_error']

@@ -21,7 +21,7 @@ def main():
     parser.add_argument('--bind', default='127.0.0.1:5025')
     parser.add_argument('--out')
     args = parser.parse_args()
-    rospy.init_node('v8_boundary_s3_check')
+    rospy.init_node('nav_boundary_s3_check')
     command = tuple(float(v) for v in args.command.split(','))
     target_host, target_port = args.target.rsplit(':', 1)
     bind_host, bind_port = args.bind.rsplit(':', 1)

@@ -2,7 +2,7 @@
 """给 BT 下**一条**目标，并确认它真的被接下了（不是把目标刷成多个任务）。
 
 为什么必须只发一条（2026-11-26 实测事故）：
-  `bt_console` 的 `/v8/bt/goal` 是 **FIFO 多任务入口**——每收到一条消息就
+  `bt_console` 的 `/nav/bt/goal` 是 **FIFO 多任务入口**——每收到一条消息就
   `current_seq = ++goal_seq` 并把目标入队（`bt_console.cpp` "goal queued (depth=N)"），
   这是为真实多目标任务设计的。而验收脚本里惯用的
   `timeout 3 rostopic pub -r 5 …` 会在 3 秒内发 15 条 ⇒ **同一件事被拆成 15 个任务**：
@@ -11,8 +11,8 @@
   ——于是 BT 报 arrived，而车其实还差 0.6 m（实测 est_to_goal=0.595、gt=0.677）。
   验收判据于是得到「bt_reached=true 但没到达」这种自相矛盾的读数。
 
-做法：发一条、读 `/v8/bt/status` 的 `current_seq` 确认受理；没受理才补发（最多 N 次）。
-`/v8/bt/status` 是 std_msgs/String + JSON，字段见 bt_console.cpp 的 status builder。
+做法：发一条、读 `/nav/bt/status` 的 `current_seq` 确认受理；没受理才补发（最多 N 次）。
+`/nav/bt/status` 是 std_msgs/String + JSON，字段见 bt_console.cpp 的 status builder。
 """
 import argparse
 import json
@@ -30,8 +30,8 @@ def main():
     ap.add_argument('--y', type=float, required=True)
     ap.add_argument('--z', type=float, default=0.0)
     ap.add_argument('--frame', default='map')
-    ap.add_argument('--goal-topic', default='/v8/bt/goal')
-    ap.add_argument('--status-topic', default='/v8/bt/status')
+    ap.add_argument('--goal-topic', default='/nav/bt/goal')
+    ap.add_argument('--status-topic', default='/nav/bt/status')
     ap.add_argument('--retries', type=int, default=3)
     ap.add_argument('--wait-s', type=float, default=8.0,
                     help='单次等待"受理凭据"的墙钟秒数；BT 在恢复/重规划时会晚一点出队')

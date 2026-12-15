@@ -1,4 +1,4 @@
-"""Stop-before-switch handshake for /v8/chassis/gait.
+"""Stop-before-switch handshake for /nav/chassis/gait.
 
 Pure state, no ROS. The controller feeds two observations:
 

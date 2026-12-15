@@ -14,7 +14,7 @@ import support_map as rep  # noqa: E402
 
 SRC = {'uri': 'design://two-routes', 'sha256': 'a' * 64}
 TESTED = json.loads(find('navigation/platform/nav_platform/contracts/fixtures/robot_v2_tested_fixture.json').read_text())
-DECLARED = json.loads(find('navigation/platform/nav_platform/contracts/fixtures/robot_lite3_v2_declared.json').read_text())
+DECLARED = json.loads(find('navigation/platform/nav_platform/contracts/fixtures/robot_v2_declared.json').read_text())
 
 
 def two_routes():

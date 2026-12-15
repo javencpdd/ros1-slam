@@ -29,7 +29,7 @@ def main():
     ap.add_argument('--max-missions', type=int, default=6)
     ap.add_argument('--start-mission', type=int, default=1)
     ap.add_argument('--warmup-wait-s', type=float, default=6.0)
-    ap.add_argument('--far-status-topic', default='/v8/3d/global/status')
+    ap.add_argument('--far-status-topic', default='/nav/3d/global/status')
     ap.add_argument('--session', default='run-11537')
     ap.add_argument('--map-id', default='v8_m1_hdl')
     ap.add_argument('--map-version', type=int, default=2)
@@ -37,8 +37,8 @@ def main():
     args = ap.parse_args()
 
     rospy.init_node('m2_goal_retry', anonymous=True)
-    goal_pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1, latch=True)
-    task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5, latch=True)
+    goal_pub = rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=1, latch=True)
+    task_pub = rospy.Publisher('/nav/bt/goal_task', String, queue_size=5, latch=True)
     state = {'status': None, 'pose': None, 'far_ok': False}
 
     def on_status(msg):
@@ -59,8 +59,8 @@ def main():
         if j.get('ok') and int(j.get('points', 0) or 0) >= 1:
             state['far_ok'] = True
 
-    rospy.Subscriber('/v8/local/status', String, on_status, queue_size=5)
-    rospy.Subscriber('/v8/local/pose_plan', PoseStamped, on_pose, queue_size=10)
+    rospy.Subscriber('/nav/local/status', String, on_status, queue_size=5)
+    rospy.Subscriber('/nav/local/pose_plan', PoseStamped, on_pose, queue_size=10)
     rospy.Subscriber(args.far_status_topic, String, on_far, queue_size=5)
 
     def log(event, **extra):

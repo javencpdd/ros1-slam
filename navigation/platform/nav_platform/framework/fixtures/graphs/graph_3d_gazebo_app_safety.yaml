@@ -4,48 +4,48 @@ robot_id: generic_sim
 name: nav3d_gazebo_app_safety
 instances:
   - id: map
-    component: v8.fw.map_file
-    namespace: /v8/3d/map
+    component: nav.fw.map_file
+    namespace: /nav/3d/map
     params:
       map_json: data/maps/generated/nist_sensor_v2.json
-      map_topic: /v8_support_map
-      status_topic: /v8_map_status
+      map_topic: /nav_support_map
+      status_topic: /nav_map_status
   - id: global
-    component: v8.fw.global3d_topic
-    namespace: /v8/3d/global
+    component: nav.fw.global3d_topic
+    namespace: /nav/3d/global
     params:
-      map_topic: /v8_support_map
-      start_topic: /v8/3d/global/start
-      goal_topic: /v8/3d/global/goal
-      path_topic: /v8/3d/global/path
-      status_topic: /v8/3d/global/status
+      map_topic: /nav_support_map
+      start_topic: /nav/3d/global/start
+      goal_topic: /nav/3d/global/goal
+      path_topic: /nav/3d/global/path
+      status_topic: /nav/3d/global/status
   - id: path_goal
-    component: v8.fw.path_goal3d
-    namespace: /v8/3d/path_goal
+    component: nav.fw.path_goal3d
+    namespace: /nav/3d/path_goal
     params:
-      path_topic: /v8/3d/global/path
-      goal_topic: /v8/local/goal
-      status_topic: /v8/3d/path_goal/status
+      path_topic: /nav/3d/global/path
+      goal_topic: /nav/local/goal
+      status_topic: /nav/3d/path_goal/status
   - id: local
-    component: v8.fw.local_native
-    namespace: /v8/3d/local
+    component: nav.fw.local_native
+    namespace: /nav/3d/local
     config: ../configs/local_native_app.yaml
   - id: mux3d
-    component: v8.fw.cmd3d_mux
-    namespace: /v8/3d/mux
+    component: nav.fw.cmd3d_mux
+    namespace: /nav/3d/mux
     params:
-      cmd_topic: /v8/local/cmd_vel_3d
-      hold_topic: /lite3/supervisor/hold
+      cmd_topic: /nav/local/cmd_vel_3d
+      hold_topic: /robot/supervisor/hold
       # 只出安全前候选流；/cmd_vel 由 Safety 最终写出。
-      output_topic: /v8/mux/cmd_vel_arb
-      status_topic: /v8/3d/mux/status
+      output_topic: /nav/mux/cmd_vel_arb
+      status_topic: /nav/3d/mux/status
       timeout_s: 0.25
   - id: candidate
-    component: v8.fw.safety_candidate_adapter
-    namespace: /v8/safety_adapter
+    component: nav.fw.safety_candidate_adapter
+    namespace: /nav/safety_adapter
     params:
-      in_topic: /v8/mux/cmd_vel_arb
-      out_topic: /v8/safety/candidate
+      in_topic: /nav/mux/cmd_vel_arb
+      out_topic: /nav/safety/candidate
       rate_hz: 20.0
       ttl_s: 0.3
       stale_s: 0.3
@@ -53,10 +53,10 @@ instances:
       capability_version: sim-cap-1
       frame: base_link
       source_id: navigation
-      safety_status_topic: /v8/safety/status
+      safety_status_topic: /nav/safety/status
   - id: safety
-    component: v8.fw.safety_core
-    namespace: /v8/safety_core
+    component: nav.fw.safety_core
+    namespace: /nav/safety_core
     params:
       enable: true
       frame: base_link
@@ -69,20 +69,20 @@ instances:
       profile_ok: true
       calibration_ok: true
   - id: keeper
-    component: v8.fw.permit_keeper
-    namespace: /v8/permit_keeper
+    component: nav.fw.permit_keeper
+    namespace: /nav/permit_keeper
     params:
-      enable_service: /v8/safety_core/safety/enable
+      enable_service: /nav/safety_core/safety/enable
       # 第一层 app 由 app_runner 直接发全局目标（PoseStamped），不是 BT。
-      goal_topic: /v8/3d/global/goal
+      goal_topic: /nav/3d/global/goal
       goal_hold_s: 30.0
-      stop_status_topic: /v8/safety/stop_status
+      stop_status_topic: /nav/safety/stop_status
       period_s: 0.3
       sources: [navigation]
       capabilities: [planar_twist]
   - id: carrier
-    component: v8.fw.gazebo_carrier3d
-    namespace: /v8/3d/carrier
+    component: nav.fw.gazebo_carrier3d
+    namespace: /nav/3d/carrier
     params:
       model_name: app_carrier
       start_x: 0.0
@@ -98,10 +98,10 @@ instances:
       body_radius_m: 0.15
       rate_hz: 50.0
       cmd_topic: /cmd_vel
-      map_topic: /v8_support_map
-      pose_topic: /v8/local/pose
-      localization_topic: /v8/local/localization_ok
-      status_topic: /v8/3d/carrier/status
+      map_topic: /nav_support_map
+      pose_topic: /nav/local/pose
+      localization_topic: /nav/local/localization_ok
+      status_topic: /nav/3d/carrier/status
       spawn: true
 edges:
   - {from: map.map, to: global.map}

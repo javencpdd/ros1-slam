@@ -59,7 +59,7 @@ def main():
     from std_msgs.msg import String
     from std_srvs.srv import Trigger, TriggerResponse
 
-    rospy.init_node('v8_multi_map')
+    rospy.init_node('nav_multi_map')
     state_dir = rospy.get_param('~state_dir')
     loaded = _load_files(rospy.get_param('~map_files', []))
     if not loaded:
@@ -67,7 +67,7 @@ def main():
     maps = [value for _path, value in loaded]
     map_paths = {value['map_id']: path for path, value in loaded}
     core = MultiMapCore(state_dir, maps, exclusive=True)
-    prefix = rospy.get_param('~topic_prefix', '/v8/maps')
+    prefix = rospy.get_param('~topic_prefix', '/nav/maps')
     status_topic = rospy.get_param('~status_topic', prefix + '/status')
     delta_topic = rospy.get_param('~delta_topic', '/map_delta')
     publishers = {map_id: rospy.Publisher('%s/%s' % (prefix, map_id), String,

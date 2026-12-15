@@ -108,9 +108,9 @@ def main():
         from geometry_msgs.msg import PoseStamped, Twist
         from std_msgs.msg import String
         rospy.init_node('console_task_executor', anonymous=False, disable_signals=True)
-        goal = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=10)
-        start = rospy.Publisher('/v8/3d/global/start', PoseStamped, queue_size=10)
-        task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5, latch=True)
+        goal = rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=10)
+        start = rospy.Publisher('/nav/3d/global/start', PoseStamped, queue_size=10)
+        task_pub = rospy.Publisher('/nav/bt/goal_task', String, queue_size=5, latch=True)
 
         def on_ack(message):
             if not cancel_state['task_id'] or cancel_state['ack_seen']:
@@ -137,7 +137,7 @@ def main():
                     cancel_state['ack_seen'] = False
                     cancel_state['ack_at'] = None
 
-        rospy.Subscriber('/v8/local/cancel_ack', String, on_ack, queue_size=10)
+        rospy.Subscriber('/nav/local/cancel_ack', String, on_ack, queue_size=10)
         rospy.Subscriber('/cmd_vel', Twist, on_cmd, queue_size=50)
         time.sleep(1.0)
 

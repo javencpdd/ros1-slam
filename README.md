@@ -53,7 +53,7 @@
 
 ```bash
 roslaunch bringup mode_sim_bt.launch global_backend:=support
-roslaunch bringup mode_sim_bt.launch global_backend:=far arrival_topic:=/v8/bt/arrived
+roslaunch bringup mode_sim_bt.launch global_backend:=far arrival_topic:=/nav/bt/arrived
 ```
 
 基于 graph 的 Assembly 装配会拒绝 FAR 与需要目标层选择能力的组合。[FAR 实载与适用范围](note/进度/00_专题/00_v9.1_R3-01_正式L1复核_四轮_2026-12-03.md)
@@ -73,4 +73,4 @@ roslaunch bringup mode_sim_bt.launch global_backend:=far arrival_topic:=/v8/bt/a
 
 ## 验收证据
 
-2026-11-24 的 P4 记录覆盖正常导航、障碍安全、定位失效和取消安全四项仿真场景。原图、机器判定、读数和复现条件见[历史 P4 专题](note/进度/00_专题/v8_map_loc_2026-11-24/README.md) §52。v9.1 的阶段验收和后续义务以[实施进度快照](note/计划书v9.1/README.md#实施进度快照)为入口。
+2026-11-24 的 P4 记录覆盖正常导航、障碍安全、定位失效和取消安全四项仿真场景。原图、机器判定、读数和复现条件见[历史 P4 专题](note/进度/00_专题/nav_map_loc_2026-11-24/README.md) §52。v9.1 的阶段验收和后续义务以[实施进度快照](note/计划书v9.1/README.md#实施进度快照)为入口。

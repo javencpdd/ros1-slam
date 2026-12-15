@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """BT 编排阶段 → 3D 文本标记（Foxglove / RViz 只读可视化）。
 
-订阅 /v8/bt/status（JSON）与 /v8/local/pose，在机器人上方发布一条
+订阅 /nav/bt/status（JSON）与 /nav/local/pose，在机器人上方发布一条
 TEXT_VIEW_FACING 标记显示当前编排阶段（WAIT_GOAL / REQUEST_PATH / ...），
 并附一行 seq/event/outcome 摘要。只读：不发目标、不发速度。
 """
@@ -53,13 +53,13 @@ class StageMarker(object):
     def __init__(self):
         self.pose = None
         self.pub = rospy.Publisher(
-            rospy.get_param('~marker_topic', '/v8/bt/stage_markers'),
+            rospy.get_param('~marker_topic', '/nav/bt/stage_markers'),
             MarkerArray, queue_size=5)
         self.height = float(rospy.get_param('~height', 1.6))
         self.frame_fallback = rospy.get_param('~frame', 'camera_init')
-        rospy.Subscriber(rospy.get_param('~status_topic', '/v8/bt/status'),
+        rospy.Subscriber(rospy.get_param('~status_topic', '/nav/bt/status'),
                          String, self.on_status, queue_size=5)
-        rospy.Subscriber(rospy.get_param('~pose_topic', '/v8/local/pose'),
+        rospy.Subscriber(rospy.get_param('~pose_topic', '/nav/local/pose'),
                          PoseStamped, self.on_pose, queue_size=20)
 
     def on_pose(self, msg):
@@ -67,7 +67,7 @@ class StageMarker(object):
 
     def on_status(self, msg):
         if self.pose is None:
-            rospy.logwarn_throttle(10.0, '[bt_stage_marker] wait /v8/local/pose')
+            rospy.logwarn_throttle(10.0, '[bt_stage_marker] wait /nav/local/pose')
             return
         stage, detail = stage_of(msg.data)
         if not stage:

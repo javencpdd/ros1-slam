@@ -198,7 +198,7 @@ mbf_costmap_nav + safe_cmd_vel_mux**。两者不是同一框架，**接口名可
 | 件 | 作用 | 默认 |
 |---|---|---|
 | `framework/vendor_nav_chain.py` | 官方三段链只读契约、17 项接口对照、12 键禁回填判据、fail-closed 初位姿就绪门；`--report` / `--json` / `--selftest` | 纯函数，不启节点 |
-| `framework/nodes/nav_init_readiness_node.py` | 影子就绪门 ROS 桥；只订 4 个输入、只发 1 个诊断话题 `/v8/nav/init_readiness` | `readiness_mode=off` |
+| `framework/nodes/nav_init_readiness_node.py` | 影子就绪门 ROS 桥；只订 4 个输入、只发 1 个诊断话题 `/nav/nav/init_readiness` | `readiness_mode=off` |
 | `framework/evt_gates.py` | EVT G0—G5 门控模型、空白参数对照件审计器、三连自测 | 只读，`entry_is_not_gate_release=true` |
 | `configs/robot/SIM_TO_REAL_PARAM_SHEET.yaml.template` | **机器可审计的签值骨架**（4 类／20 个 `real_value: null`），与既有 `note/11` 迁移规则草案互补，不宣称补齐缺口 | `TEMPLATE_ONLY` / `effective: false` |
 | `configs/robot/SENSOR_ODOMETRY_INVENTORY.md` | 传感器与里程计现状盘点：唯一 LIO、VIO 零实现、四类易混淆实现、口径纠偏（2026-11-09 补） | 只读事实，不决策 |

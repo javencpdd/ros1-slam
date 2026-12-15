@@ -27,10 +27,10 @@ LOC = os.path.join(REPO, 'navigation', 'platform', 'nav_platform', 'framework', 
                    'localization_node.py')
 CALIBRATION_ARGS = profiles.node_args()
 ODOM = '/probe/odom'
-LOC_STATUS = '/v8/local/localization_status'
-STOP = '/v8/safety/stop'
-HEALTH = '/v8/safety/health'
-SAFETY_STATUS = '/v8/safety/status'
+LOC_STATUS = '/nav/local/localization_status'
+STOP = '/nav/safety/stop'
+HEALTH = '/nav/safety/health'
+SAFETY_STATUS = '/nav/safety/status'
 
 
 class Recorder:
@@ -133,7 +133,7 @@ def main():
                      '_source:=faster_lio', '_lio_topic:=' + ODOM,
                      '_t2_source:=extrinsics'] + CALIBRATION_ARGS + [
                      '_frame:=map', '_lio_to_map:=false', '_quality:=converged',
-                     '_localization_topic:=/v8/local/localization_ok'])
+                     '_localization_topic:=/nav/local/localization_ok'])
         safety = spawn(['roslaunch', '--screen', 'navigation_safety', 'safety_core_sim.launch'])
         threading.Thread(target=rec.spin, name='odom', daemon=True).start()
 

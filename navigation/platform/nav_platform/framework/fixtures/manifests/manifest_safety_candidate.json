@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.safety_candidate_adapter",
+  "id": "nav.fw.safety_candidate_adapter",
   "version": "0.1.0",
   "roles": [
     "middleware"
@@ -26,7 +26,7 @@
     "inputs": [
       {
         "name": "cmd",
-        "topic": "/v8/local/cmd_vel_3d",
+        "topic": "/nav/local/cmd_vel_3d",
         "type": "geometry_msgs/Twist",
         "required": false
       }
@@ -34,7 +34,7 @@
     "outputs": [
       {
         "name": "candidate",
-        "topic": "/v8/safety/candidate",
+        "topic": "/nav/safety/candidate",
         "type": "std_msgs/String",
         "schema": "v9.motion_request/1"
       }

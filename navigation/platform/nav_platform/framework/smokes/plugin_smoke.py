@@ -85,26 +85,26 @@ def main():
         deadline = time.monotonic() + 15
         value_param = None
         while time.monotonic() < deadline:
-            value_param = rospy.get_param('/v8_plugin_smoke/plus/value', None)
+            value_param = rospy.get_param('/nav_plugin_smoke/plus/value', None)
             if value_param == 2.5:
                 break
             time.sleep(.2)
         result['value_param'] = value_param
-        publisher = rospy.Publisher('/v8_plugin_smoke/plus/in', Float64,
+        publisher = rospy.Publisher('/nav_plugin_smoke/plus/in', Float64,
                                     queue_size=1, latch=True)
         deadline = time.monotonic() + 20
         output = None
         while time.monotonic() < deadline:
             publisher.publish(Float64(data=3.0))
             try:
-                output = rospy.wait_for_message('/v8_plugin_smoke/plus/out',
+                output = rospy.wait_for_message('/nav_plugin_smoke/plus/out',
                                                 Float64, timeout=2).data
                 break
             except rospy.ROSException:
                 continue
         result['input'] = 3.0
         result['output'] = output
-        result['node_name'] = '/v8_plugin_smoke/plus' if output is not None else None
+        result['node_name'] = '/nav_plugin_smoke/plus' if output is not None else None
         assembly.stop()
         result['stopped'] = all(r.is_stopped() for r in assembly.runners.values())
         # SIGTERM does not run ROS shutdown handlers, so master registrations may

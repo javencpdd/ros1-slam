@@ -74,10 +74,10 @@ def main():
         rospy.Subscriber('/global_path/status', String,
                          lambda m: statuses.append(json.loads(m.data)), queue_size=10)
         rospy.Subscriber('/global_path', Path, lambda m: paths.append(m), queue_size=2)
-        map_pub = rospy.Publisher('/v8_support_map', String, queue_size=1, latch=True)
-        start_pub = rospy.Publisher('/v8/global/start', PoseStamped,
+        map_pub = rospy.Publisher('/nav_support_map', String, queue_size=1, latch=True)
+        start_pub = rospy.Publisher('/nav/global/start', PoseStamped,
                                     queue_size=1, latch=True)
-        goal_pub = rospy.Publisher('/v8/global/goal', PoseStamped,
+        goal_pub = rospy.Publisher('/nav/global/goal', PoseStamped,
                                    queue_size=1, latch=True)
 
         def signed(x, y, z):
@@ -105,9 +105,9 @@ def main():
             time.sleep(.05)
         result['running_seen'] = any(item.get('reason') == 'E_PLAN_RUNNING'
                                      for item in statuses)
-        rospy.wait_for_service('/v8_support_planner_topic/cancel', timeout=10)
+        rospy.wait_for_service('/nav_support_planner_topic/cancel', timeout=10)
         started = time.monotonic()
-        response = rospy.ServiceProxy('/v8_support_planner_topic/cancel', Trigger)()
+        response = rospy.ServiceProxy('/nav_support_planner_topic/cancel', Trigger)()
         result['cancel_service'] = response.success
         deadline = time.monotonic() + 15
         cancelled = None

@@ -276,7 +276,7 @@ class ExecutionTests(unittest.TestCase):
         self.rejected('E_EXEC_MISSING', lambda: render.render_launch(graph, catalog, graph_mod.check(graph, catalog)))
 
     def test_simulation_cannot_resolve_bridge_or_hardware_middleware(self):
-        for cid in ('v8.fw.robot_lite3', 'v8.fw.carrier_lite3'):
+        for cid in ('nav.fw.robot', 'nav.fw.carrier'):
             with self.subTest(component=cid):
                 plan, catalog = plan_for(GRAPHS / 'graph_2d_sim.yaml')
                 item = plan['instances'][0]
@@ -289,7 +289,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_real_plan_rejects_simulation_and_wrong_identity(self):
         plan, catalog = plan_for(LITE3)
-        for cid in ('v8.fw.gazebo_carrier3d', 'v8.fw.localization_source'):
+        for cid in ('nav.fw.gazebo_carrier3d', 'nav.fw.localization_source'):
             bad = copy.deepcopy(plan)
             item = bad['instances'][0]
             item.update(component=cid, launch=copy.deepcopy(catalog['components'][cid]['launch']),
@@ -387,7 +387,7 @@ class ExecutionTests(unittest.TestCase):
         catalog = config.load_components(MANIFESTS)
         graph = config.load_graph(GRAPHS / 'graph_global3d_topic.yaml')
         before = graph_mod.check(graph, catalog)
-        catalog['components']['v8.fw.global3d_topic']['launch']['ready_marker'] = 'NEW_READY'
+        catalog['components']['nav.fw.global3d_topic']['launch']['ready_marker'] = 'NEW_READY'
         after = graph_mod.check(graph, catalog)
         self.assertNotEqual(before['digest'], after['digest'])
         self.assertNotEqual(before['checked_components'], after['checked_components'])
@@ -437,7 +437,7 @@ class ExecutionTests(unittest.TestCase):
         plan['startup_order'].reverse()
         plan['instances'][0]['inputs']['new'] = {'source': 'modified_plan'}
         graph['instances']['global']['params']['nested']['source'] = 'changed_graph'
-        catalog['components']['v8.fw.global3d_topic']['inputs'][0]['topic'] = '/changed_catalog'
+        catalog['components']['nav.fw.global3d_topic']['inputs'][0]['topic'] = '/changed_catalog'
         self.assertEqual(report, original_report)
         self.rejected('E_EXEC_REPORT', lambda: render.render_plan(graph, catalog, report))
 
@@ -468,14 +468,14 @@ class ExecutionTests(unittest.TestCase):
     def test_independent_command_refuses_real_missing_mode_before_rospack_or_files(self):
         catalog = config.load_components(MANIFESTS)
         self.rejected('E_EXEC_MISSING', lambda: runtime.default_command(
-            {'id': 'real', 'params': {}}, catalog['components']['v8.fw.faster_lio']))
-        unknown = copy.deepcopy(catalog['components']['v8.fw.map2d'])
+            {'id': 'real', 'params': {}}, catalog['components']['nav.fw.faster_lio']))
+        unknown = copy.deepcopy(catalog['components']['nav.fw.map2d'])
         unknown.pop('execution')
         self.rejected('E_EXEC_COMPONENT', lambda: runtime.default_command({'id': 'old', 'params': {}}, unknown))
 
     def test_selector_defaults_are_materialized_and_unknown_values_rejected(self):
         catalog = config.load_components(MANIFESTS)
-        component = catalog['components']['v8.fw.localization_source']
+        component = catalog['components']['nav.fw.localization_source']
         with no_execution_effects():
             command, _ = runtime.default_command({'id': 'loc', 'params': calibration_params()}, component)
         # 2026-12-01（R2-03）：默认源由 sim_gt 改为 faster_lio —— GT 不能当缺省位姿源，
@@ -487,10 +487,10 @@ class ExecutionTests(unittest.TestCase):
 
     def test_calibration_profile_is_selected_from_context_and_fails_closed(self):
         catalog = config.load_components(MANIFESTS)
-        component = catalog['components']['v8.fw.localization_source']
+        component = catalog['components']['nav.fw.localization_source']
         graph = config.load_graph(GRAPHS / 'graph_3d_m2_lio_est.yaml')
         instance = next(item for item in graph['instances'].values()
-                        if item['component'] == 'v8.fw.localization_source')
+                        if item['component'] == 'nav.fw.localization_source')
         with no_execution_effects():
             sim = execution.check_component(
                 instance, component,
@@ -534,7 +534,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_selector_checks_effective_config_precedence_and_hash(self):
         catalog = config.load_components(MANIFESTS)
-        component = catalog['components']['v8.fw.localization_source']
+        component = catalog['components']['nav.fw.localization_source']
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'params.yaml'
             path.write_text('source: unknown_backend\n')
@@ -552,7 +552,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_boundary_local_endpoint_controls_and_render_use_the_checked_params(self):
         catalog = config.load_components(MANIFESTS)
-        component = catalog['components']['v8.boundary.adapter']
+        component = catalog['components']['nav.boundary.adapter']
         for target in (None, '10.0.0.1:1234', 'localhost.evil:1234', 'http://127.0.0.1:1234',
                        '127.0.0.1:0', '127.0.0.1:65536', '127.0.0.1:-1', '[::1]:1234'):
             self.rejected('E_EXEC_ENDPOINT', lambda: execution.check_component(
@@ -571,7 +571,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_all_hot_swap_paths_refuse_forged_record_before_stop_or_callbacks(self):
         plan, catalog = plan_for(GRAPHS / 'graph_2d_sim.yaml')
-        variant = copy.deepcopy(catalog['components']['v8.fw.map2d'])
+        variant = copy.deepcopy(catalog['components']['nav.fw.map2d'])
         variant['id'] = 'test.map_variant'
         catalog['components'][variant['id']] = variant
         record, new_plan = hotswap.prepare(plan, catalog, 'map', variant['id'])
@@ -580,7 +580,7 @@ class ExecutionTests(unittest.TestCase):
         callback = Mock(side_effect=AssertionError('callback attempted'))
         with no_execution_effects():
             hotswap._check_apply(assembly, catalog, record, new_plan)
-        record['new_component'] = 'v8.fw.robot_lite3'
+        record['new_component'] = 'nav.fw.robot'
         for apply in (hotswap.apply, hotswap.apply_overlap, hotswap.apply_instance):
             self.rejected('E_SWAP_RECORD', lambda: apply(assembly, catalog, record, new_plan))
         self.rejected('E_SWAP_RECORD', lambda: hotswap.apply_instance(
@@ -592,7 +592,7 @@ class ExecutionTests(unittest.TestCase):
         assembly = runtime.Assembly(plan, catalog, command_factory=Mock())
         assembly.stop = Mock()
         record = {'schema_version': 1, 'task_id': 'x', 'instance_id': 'map',
-                  'old_component': 'v8.fw.map2d', 'new_component': 'v8.fw.map2d',
+                  'old_component': 'nav.fw.map2d', 'new_component': 'nav.fw.map2d',
                   'state': {}, 'epoch': 0, 'preconditions': {}, 'postconditions': {}}
         changed = copy.deepcopy(plan); changed['robot_id'] = 'other_robot'
         changed['execution_sha256'] = execution.plan_binding(changed)
@@ -607,7 +607,7 @@ class ExecutionTests(unittest.TestCase):
             data = selector.variant_matrix(graph, catalog)
         self.assertEqual(data['execution_mode'], 'simulation')
         robot = next(i for i in data['instances'] if i['id'] == 'robot')
-        self.assertFalse(next(v for v in robot['variants'] if v['component'] == 'v8.fw.robot_lite3')['ok'])
+        self.assertFalse(next(v for v in robot['variants'] if v['component'] == 'nav.fw.robot')['ok'])
         self.assertIn('out.robot_id = DATA.robot_id', selector._html(data, str(MANIFESTS), 'x'))
 
     def test_hardware_plan_cannot_attach_simulation_verification_backend(self):

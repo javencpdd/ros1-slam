@@ -49,10 +49,10 @@ def main():
     timeout_s = float(rospy.get_param('~timeout_s', .4))
     snap_m = float(rospy.get_param('~snap_m', .03))
     cmd_topic = rospy.get_param('~cmd_topic', '/cmd_vel')
-    map_topic = rospy.get_param('~map_topic', '/v8_support_map')
-    pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
-    localization_topic = rospy.get_param('~localization_topic', '/v8/local/localization_ok')
-    status_topic = rospy.get_param('~status_topic', '/v8/3d/carrier/status')
+    map_topic = rospy.get_param('~map_topic', '/nav_support_map')
+    pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
+    localization_topic = rospy.get_param('~localization_topic', '/nav/local/localization_ok')
+    status_topic = rospy.get_param('~status_topic', '/nav/3d/carrier/status')
     lock = threading.Lock()
     received = {'at': None, 'velocity': (0., 0., 0., 0.)}
     surfaces = {'value': []}

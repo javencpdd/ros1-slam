@@ -26,7 +26,7 @@ def write_event(path, kind, **extra):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--pose-topic', default='/v8/local/pose_plan')
+    ap.add_argument('--pose-topic', default='/nav/local/pose_plan')
     ap.add_argument('--trigger-x', type=float, default=4.9)
     ap.add_argument('--lio-node', default='/faster_lio_online')
     ap.add_argument('--restart-delay-s', type=float, default=6.0)

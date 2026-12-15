@@ -324,7 +324,7 @@ def accept_legacy_goal(shared, message, meta, require_task_meta):
     """legacy 目标通道：原子身份模式下静默忽略，不写 reason、不污染状态。
 
     为什么不再写 `E_LOCAL_NO_TASK_IDENTITY`：开启 `require_task_meta` 后，控制目标的
-    唯一入口是 `/v8/local/goal_task`（身份与位姿同一条消息）。legacy `/v8/local/goal`
+    唯一入口是 `/nav/local/goal_task`（身份与位姿同一条消息）。legacy `/nav/local/goal`
     没有身份，路径节点在 atomic_mode 下本就不该发；历史上偶发的 legacy 帧会把
     已由原子任务确立的 `ok` 状态刷成"无任务身份"，现场看起来像车自己停了。
     ★这不放宽身份校验★：真正下发目标仍只认 goal_task 的 mission_id，
@@ -420,7 +420,7 @@ def initialize_local_node(rospy):
         clock_transport = rospy.Subscriber('/clock', Clock, None,
                                            queue_size=1, tcp_nodelay=True)
     try:
-        rospy.init_node('v8_native_local_planner')
+        rospy.init_node('nav_native_local_planner')
         if (clock_transport is not None and
                 clock_transport.resolved_name != rospy.resolve_name('/clock')):
             raise ValueError('clock remapping changed during node initialization')
@@ -459,8 +459,8 @@ def main():
     wall_watchdog_s = float(rospy.get_param('~wall_watchdog_s', max(5., 4. * config.validity_s)))
     if not math.isfinite(wall_watchdog_s) or wall_watchdog_s <= 0:
         raise ValueError('wall_watchdog_s must be positive')
-    cancel_topic = rospy.get_param('~cancel_topic', '/v8/local/cancel')
-    cancel_ack_topic = rospy.get_param('~cancel_ack_topic', '/v8/local/cancel_ack')
+    cancel_topic = rospy.get_param('~cancel_topic', '/nav/local/cancel')
+    cancel_ack_topic = rospy.get_param('~cancel_ack_topic', '/nav/local/cancel_ack')
     gait_hold = None
     gait_desired_topic = chassis_status_topic = None
     if bool(rospy.get_param('~gait_hold_enable', False)):
@@ -470,8 +470,8 @@ def main():
             settle_s=rospy.get_param('~gait_hold_settle_s', 0.5),
             timeout_s=rospy.get_param('~gait_hold_timeout_s', 5.0),
             status_stale_s=rospy.get_param('~chassis_status_stale_s', 1.5))
-        gait_desired_topic = rospy.get_param('~gait_desired_topic', '/v8/chassis/gait')
-        chassis_status_topic = rospy.get_param('~chassis_status_topic', '/v8/chassis/status')
+        gait_desired_topic = rospy.get_param('~gait_desired_topic', '/nav/chassis/gait')
+        chassis_status_topic = rospy.get_param('~chassis_status_topic', '/nav/chassis/status')
     map_path = rospy.get_param('~map_json', '')
     map_topic = rospy.get_param('~map_topic', '')
     if not map_path and not map_topic:
@@ -505,7 +505,7 @@ def main():
             isinstance(value, str) and value.strip() for value in route_capability.values())):
         raise ValueError('Route execution requires an explicit robot_id and capability_version')
     shared.update(route_execution=execute_route, route_capability=route_capability)
-    command_pub = rospy.Publisher(rospy.get_param('~command_topic', '/v8/local/cmd_vel_3d'),
+    command_pub = rospy.Publisher(rospy.get_param('~command_topic', '/nav/local/cmd_vel_3d'),
                                   TwistStamped, queue_size=1)
     # Optional plain-Twist mirror for the real-robot safety mux, whose sources are
     # geometry_msgs/Twist. Empty (default) keeps the sim behaviour unchanged.
@@ -520,9 +520,9 @@ def main():
         rospy.get_param('~sim_contact_egress', False), sim_clock_value,
         profile=profile, body_enabled=twist_pub is not None)
     pose_input = LocalPoseInput(shared, max_age, require_orientation=twist_pub is not None)
-    path_pub = rospy.Publisher(rospy.get_param('~trajectory_topic', '/v8/local/trajectory'),
+    path_pub = rospy.Publisher(rospy.get_param('~trajectory_topic', '/nav/local/trajectory'),
                                String, queue_size=1, latch=True)
-    status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/v8/local/status'),
+    status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/nav/local/status'),
                                  String, queue_size=1, latch=True)
     cancel_ack_pub = rospy.Publisher(cancel_ack_topic, String, queue_size=1)
 
@@ -688,24 +688,24 @@ def main():
 
     if map_topic:
         rospy.Subscriber(map_topic, String, on_map, queue_size=1)
-    rospy.Subscriber(rospy.get_param('~pose_topic', '/v8/local/pose'), PoseStamped, on_pose, queue_size=1)
+    rospy.Subscriber(rospy.get_param('~pose_topic', '/nav/local/pose'), PoseStamped, on_pose, queue_size=1)
     # 规划参考点（可选，缺失不阻止运行；只在规划起点处优先于连续 pose）
-    pose_plan_topic = rospy.get_param('~pose_plan_topic', '/v8/local/pose_plan')
+    pose_plan_topic = rospy.get_param('~pose_plan_topic', '/nav/local/pose_plan')
     if pose_plan_topic:
         rospy.Subscriber(pose_plan_topic, PoseStamped, on_pose_plan, queue_size=1)
-    rospy.Subscriber(rospy.get_param('~goal_topic', '/v8/local/goal'), PoseStamped, on_goal, queue_size=1)
+    rospy.Subscriber(rospy.get_param('~goal_topic', '/nav/local/goal'), PoseStamped, on_goal, queue_size=1)
     # ★任务身份通道★（独立于 header.seq / timestamp）：path_goal 紧邻 goal 之前发布
-    rospy.Subscriber(rospy.get_param('~goal_meta_topic', '/v8/local/goal_meta'),
+    rospy.Subscriber(rospy.get_param('~goal_meta_topic', '/nav/local/goal_meta'),
                      String, on_goal_meta, queue_size=10)
     # ★原子任务通道（首选）★
     # ★原生参考三路（R3-02）★：Route / WaypointStream / Trajectory 分型消费，
     # 不再把完整路线压成一个兼容位姿。类型由 TypeId 决定，通道只做传输。
     reference_topics = (
-        ('path', rospy.get_param('~route_topic', '/v8/local/route')),
+        ('path', rospy.get_param('~route_topic', '/nav/local/route')),
         ('waypoint_stream', rospy.get_param('~waypoint_stream_topic',
-                                            '/v8/local/waypoint_stream')),
+                                            '/nav/local/waypoint_stream')),
         ('trajectory', rospy.get_param('~trajectory_ref_topic',
-                                       '/v8/local/trajectory_ref')),
+                                       '/nav/local/trajectory_ref')),
     )
 
     def on_reference(msg, channel):
@@ -730,10 +730,10 @@ def main():
         rospy.Subscriber(_topic, String,
                          lambda msg, channel=_channel: on_reference(msg, channel),
                          queue_size=1)
-    rospy.Subscriber(rospy.get_param('~goal_task_topic', '/v8/local/goal_task'),
+    rospy.Subscriber(rospy.get_param('~goal_task_topic', '/nav/local/goal_task'),
                      String, on_goal_task, queue_size=10)
-    rospy.Subscriber(rospy.get_param('~obstacles_topic', '/v8/local/obstacles'), String, on_obstacles, queue_size=1)
-    rospy.Subscriber(rospy.get_param('~localization_topic', '/v8/local/localization_ok'),
+    rospy.Subscriber(rospy.get_param('~obstacles_topic', '/nav/local/obstacles'), String, on_obstacles, queue_size=1)
+    rospy.Subscriber(rospy.get_param('~localization_topic', '/nav/local/localization_ok'),
                      Bool, on_localization, queue_size=1)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=1)
 

@@ -41,7 +41,7 @@ def main(argv):
     params.update(spec.get('params', {}))
     namespace = (spec.get('namespace') or '').strip('/')
     base = '/' + (namespace + '/' if namespace else '') + spec['name']
-    master = rosgraph.Master('/v8_param_exec')
+    master = rosgraph.Master('/nav_param_exec')
     for key in sorted(params):
         master.setParam(base + '/' + key, params[key])
     command = list(spec['argv'])

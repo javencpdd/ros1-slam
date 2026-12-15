@@ -43,7 +43,7 @@ class ProcessRunnerTests(unittest.TestCase):
 
     def test_env_extends_parent_environment(self):
         s = spec('a', ['odometry'])
-        out = Path('/tmp/v8_env_probe_%d.txt' % os.getpid())
+        out = Path('/tmp/nav_env_probe_%d.txt' % os.getpid())
         code = ("import os; open(%r, 'w').write(os.environ.get('PATH', '') + '|'"
                 " + os.environ.get('V8_PROBE', '')); print('READY', flush=True);"
                 " import time; time.sleep(3600)" % str(out))

@@ -28,8 +28,8 @@ class Rec(object):
         self.task = None
         self.status = None
         self.task_hist = []
-        self.path_n = 0          # /v8/3d/global/path 帧数
-        self.gait_n = 0          # /v8/gait_guard/path 帧数
+        self.path_n = 0          # /nav/3d/global/path 帧数
+        self.gait_n = 0          # /nav/gait_guard/path 帧数
         self.task_n = 0          # path_task 帧数
         self.cmd_n = 0           # 非零速度帧数
 
@@ -109,11 +109,11 @@ def main():
     rospy.init_node('far_identity_runtime_ctl', anonymous=True, disable_signals=True)
     rec = Rec()
     rospy.Subscriber('/far/waypoint_tagged', String, rec.on_tag, queue_size=10)
-    rospy.Subscriber('/v8/3d/global/path_task', String, rec.on_task, queue_size=10)
-    rospy.Subscriber('/v8/3d/global/status', String, rec.on_status, queue_size=30)
-    rospy.Subscriber('/v8/3d/global/path', Path, rec.on_path, queue_size=10)
-    rospy.Subscriber('/v8/gait_guard/path', Path, rec.on_gait, queue_size=10)
-    rospy.Subscriber('/lite3/teleop/app_cmd_vel', Twist, rec.on_cmd, queue_size=50)
+    rospy.Subscriber('/nav/3d/global/path_task', String, rec.on_task, queue_size=10)
+    rospy.Subscriber('/nav/3d/global/status', String, rec.on_status, queue_size=30)
+    rospy.Subscriber('/nav/3d/global/path', Path, rec.on_path, queue_size=10)
+    rospy.Subscriber('/nav/gait_guard/path', Path, rec.on_gait, queue_size=10)
+    rospy.Subscriber('/robot/teleop/app_cmd_vel', Twist, rec.on_cmd, queue_size=50)
     pub = rospy.Publisher('/far/waypoint_tagged', String, queue_size=5)
 
     # 1) 等真实生产者的第一条结果

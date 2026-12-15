@@ -1,6 +1,6 @@
 """perception 心跳不变量：**没真看过点云，就不许发"无障碍"**。
 
-背景（2026-11-25 实测）：`/v8/local/status` 长期 `obstacles_cb=0` 且 `/cmd_vel` 恒零。
+背景（2026-11-25 实测）：`/nav/local/status` 长期 `obstacles_cb=0` 且 `/cmd_vel` 恒零。
 根因是 blind 守卫在"从未收到点云"时从第一拍就成立，唯一的障碍发布点被 `continue` 跳过；
 反过来更危险：`no_cloud / no_pose / tf_missing / error` 这些分支**原本会发空表**——
 等于把"感知没起来"伪装成"这条路是通的"，让 local 放心往前走。

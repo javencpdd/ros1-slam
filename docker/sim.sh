@@ -165,7 +165,7 @@ base_up() {
         _check_sensors || return 1
         if [ "$with_hdl" != "no-hdl" ]; then
             _wait_hz /hdl_odom 90 || { echo "[base] FAIL: /hdl_odom 无数据（HDL 未收敛，见 /tmp/base_m1.log）"; return 1; }
-            # ★必须恰好 1 个 HDL 发布者★：底座一份 + 图内 `v8.fw.hdl_localization` 一份 = 双 HDL，
+            # ★必须恰好 1 个 HDL 发布者★：底座一份 + 图内 `nav.fw.hdl_localization` 一份 = 双 HDL，
             # 实测把 /hdl_odom 拖到 4 Hz、最大断档 0.64 s，正好顶到 local 的 max_age_s=0.7
             # ⇒ 局部规划器间歇报 E_POSE_MISSING(E_LOCAL_NOT_READY)、车走一半就停。
             local np; np=$(_pub_count /hdl_odom)

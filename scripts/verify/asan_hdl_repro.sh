@@ -30,7 +30,7 @@ COMBO_PCD=$(python3 -c "import json,sys;print(json.load(open('$COMBO_JSON'))['pc
 MAP_PCD=${MAP_PCD:-/opt/ros1-slam/$COMBO_PCD}
 echo "[asan] 地图组合=$MAP_COMBO pcd=$MAP_PCD"
 WS=${WS:-/opt/ros1-slam/ws}
-NOTE=/opt/ros1-slam/note/进度/00_专题/v8_map_loc_2026-11-24
+NOTE=/opt/ros1-slam/note/进度/00_专题/nav_map_loc_2026-11-24
 EV=${EV:-$NOTE/evidence/${MODE}_$(date +%Y%m%d_%H%M%S)}
 ASAN_LIB=/usr/lib/x86_64-linux-gnu/libasan.so.4
 ASAN_DIR=$WS/devel/.asan
@@ -323,7 +323,7 @@ if [ "${SKIP_HDL:-0}" = "1" ]; then
   [ -d /proc/$MGR_PID ] || gate_fail "manager 未存活：参数虽写入，图里的 HDL 仍会起不来"
   [ "$(rosparam list 2>/dev/null | grep -c '^/hdl/')" -ge 10 ] \
     || gate_fail "/hdl/* 参数不全，图里的 HDL 会因缺参数不加载地图"
-  say "SKIP_HDL_READY=1（定位实例由图的 v8.fw.hdl_localization 提供）"
+  say "SKIP_HDL_READY=1（定位实例由图的 nav.fw.hdl_localization 提供）"
   say "EV=$EV"
   exit 0
 fi

@@ -313,7 +313,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             from nav_platform.runtime import hotswap
             from safety_bridge import RosSafetyGate
             swap_status = rospy.Publisher(app.get('runtime_swap_status_topic',
-                                                  '/v8/runtime/swap_status'),
+                                                  '/nav/runtime/swap_status'),
                                           String, queue_size=4, latch=True)
 
             def on_swap(message):
@@ -330,7 +330,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                         raise config.FrameworkError('E_SWAP_PLAN', report.get('reason'))
                     gate = RosSafetyGate(
                         enable_service=app.get('safety_enable_service',
-                                               '/v8/safety_core/safety/enable'))
+                                               '/nav/safety_core/safety/enable'))
                     record, new_assembly = hotswap.apply(
                         assembly, catalog, record, new_plan, gate=gate)
                     assembly = new_assembly
@@ -401,18 +401,18 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 stderr=subprocess.STDOUT, env=dict(os.environ))
         state = {'path': None, 'trajectory': None, 'pose': None, 'markers': 0,
                  'statuses': [], 'carrier_status': None}
-        rospy.Subscriber('/v8/3d/global/path', RosPath,
+        rospy.Subscriber('/nav/3d/global/path', RosPath,
                          lambda m: state.update(path=m), queue_size=2)
-        rospy.Subscriber('/v8/local/trajectory', String,
+        rospy.Subscriber('/nav/local/trajectory', String,
                          lambda m: state.update(trajectory=json.loads(m.data)), queue_size=5)
-        rospy.Subscriber('/v8/local/pose', PoseStamped,
+        rospy.Subscriber('/nav/local/pose', PoseStamped,
                          lambda m: state.update(pose=(m.pose.position.x, m.pose.position.y,
                                                       m.pose.position.z)), queue_size=20)
-        rospy.Subscriber('/v8/local/status', String,
+        rospy.Subscriber('/nav/local/status', String,
                          lambda m: state['statuses'].append(json.loads(m.data)), queue_size=50)
-        rospy.Subscriber('/v8/3d/carrier/status', String,
+        rospy.Subscriber('/nav/3d/carrier/status', String,
                          lambda m: state.update(carrier_status=json.loads(m.data)), queue_size=20)
-        rospy.Subscriber('/v8/3d/viz/markers', MarkerArray,
+        rospy.Subscriber('/nav/3d/viz/markers', MarkerArray,
                          lambda m: state.update(markers=len(m.markers)), queue_size=2)
         if trace is not None:
             def observe(kind, convert, period_s=0.):
@@ -428,14 +428,14 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             def twist_value(message):
                 return {'linear': [message.linear.x, message.linear.y, message.linear.z],
                         'angular': [message.angular.x, message.angular.y, message.angular.z]}
-            rospy.Subscriber('/v8/3d/global/path', RosPath, observe('global_path', path_value), queue_size=5)
-            rospy.Subscriber('/v8/3d/global/status', String,
+            rospy.Subscriber('/nav/3d/global/path', RosPath, observe('global_path', path_value), queue_size=5)
+            rospy.Subscriber('/nav/3d/global/status', String,
                              observe('global_status', lambda m: json.loads(m.data)), queue_size=50)
-            rospy.Subscriber('/v8/local/trajectory', String,
+            rospy.Subscriber('/nav/local/trajectory', String,
                              observe('local_trajectory', lambda m: json.loads(m.data)), queue_size=100)
-            rospy.Subscriber('/v8/local/status', String,
+            rospy.Subscriber('/nav/local/status', String,
                              observe('local_status', lambda m: json.loads(m.data)), queue_size=100)
-            rospy.Subscriber('/v8/local/pose', PoseStamped, observe('pose', pose_value), queue_size=200)
+            rospy.Subscriber('/nav/local/pose', PoseStamped, observe('pose', pose_value), queue_size=200)
             rospy.Subscriber('/cmd_vel', Twist, observe('command', twist_value), queue_size=200)
             if with_gazebo and app['carrier']['backend'] == 'gazebo':
                 from gazebo_msgs.msg import ModelStates
@@ -459,17 +459,17 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                                        message.twist[i].linear.z]}
                 rospy.Subscriber('/gazebo/model_states', ModelStates,
                                  observe('gazebo_model', model_value, period_s=.02), queue_size=1)
-        start_pub = rospy.Publisher('/v8/3d/global/start', PoseStamped, queue_size=1, latch=True)
-        goal_topic = app.get('goal_topic', '/v8/3d/global/goal')
+        start_pub = rospy.Publisher('/nav/3d/global/start', PoseStamped, queue_size=1, latch=True)
+        goal_topic = app.get('goal_topic', '/nav/3d/global/goal')
         goal_pub = rospy.Publisher(goal_topic, PoseStamped, queue_size=1, latch=True)
-        mission_topic = app.get('mission_topic', '/v8/bt/goal_mission')
+        mission_topic = app.get('mission_topic', '/nav/bt/goal_mission')
         mission_pub = rospy.Publisher(mission_topic, String, queue_size=16, latch=True)
         # 原子任务通道（v9.1 身份契约）：全局规划与 path_goal 都以它为准，
         # 只有 Path 而没身份时，support 规划器不会发 path_task，下游静止。
-        goal_task_pub = rospy.Publisher('/v8/bt/goal_task', String, queue_size=5, latch=True)
+        goal_task_pub = rospy.Publisher('/nav/bt/goal_task', String, queue_size=5, latch=True)
         if fixture_inputs:
-            obstacle_pub = rospy.Publisher('/v8/local/obstacles', String, queue_size=2)
-            hold_pub = rospy.Publisher('/lite3/supervisor/hold', Bool, queue_size=2, latch=True)
+            obstacle_pub = rospy.Publisher('/nav/local/obstacles', String, queue_size=2)
+            hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=2, latch=True)
 
         def signed(xyz):
             message = PoseStamped()
@@ -559,7 +559,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         result['carrier_final'] = state['pose']
         result['carrier_status'] = state['carrier_status']
         result['markers'] = state['markers']
-        result['start_status'] = rospy.get_param('/v8/3d/global/status', None)
+        result['start_status'] = rospy.get_param('/nav/3d/global/status', None)
         local_goal = None if result['path'] is None else result['path']['last']
         result['local_goal'] = local_goal
         distance = (None if state['pose'] is None or local_goal is None else

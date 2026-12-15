@@ -14,7 +14,7 @@ set -uo pipefail
 
 REPO=/opt/ros1-slam
 WS=$REPO/ws
-EV_ROOT=${EV_ROOT:-$REPO/note/进度/00_专题/v8_map_loc_2026-11-24/evidence/regression_$(date +%Y%m%d_%H%M%S)}
+EV_ROOT=${EV_ROOT:-$REPO/note/进度/00_专题/nav_map_loc_2026-11-24/evidence/regression_$(date +%Y%m%d_%H%M%S)}
 START_X=${START_X:-5.2}; START_Y=${START_Y:-2.45}
 GOAL_X=${GOAL_X:-3.9};  GOAL_Y=${GOAL_Y:-2.45}
 # 取消用更长的走廊（同一条 2.8 m 净宽线，只是终点更远），
@@ -22,14 +22,14 @@ GOAL_X=${GOAL_X:-3.9};  GOAL_Y=${GOAL_Y:-2.45}
 CANCEL_START_X=${CANCEL_START_X:-5.2}; CANCEL_START_Y=${CANCEL_START_Y:-2.45}
 CANCEL_GOAL_X=${CANCEL_GOAL_X:-3.9};   CANCEL_GOAL_Y=${CANCEL_GOAL_Y:-2.45}
 # scene A 用的实测点云帧（缺省用证据目录里那一份）
-FRAME_NPY=${FRAME_NPY:-$REPO/note/进度/00_专题/v8_map_loc_2026-11-24/evidence/collision_205409/frame.npy}
+FRAME_NPY=${FRAME_NPY:-$REPO/note/进度/00_专题/nav_map_loc_2026-11-24/evidence/collision_205409/frame.npy}
 # ★组合模式★：M2=1 表示"LIO 位姿"组合——底座已由 sim.sh base m2 提供 /Odometry，
 # 本脚本不再装载 HDL，而是用一个独立数据闸门 /Odometry → /Odometry_gated（节点名 m2_gate），
 # 供"定位断流"用例 kill/重启，从而不杀 LIO 本身。
 M2=${M2:-0}
-# ★M2 的算法位姿取"实际导航输入" `/v8/local/pose`★（已做 LIO→map 刚体变换），
+# ★M2 的算法位姿取"实际导航输入" `/nav/local/pose`★（已做 LIO→map 刚体变换），
 # 不是原始 `/Odometry`（那是 LIO 自己原点的坐标系，只在断流探针里作为闸门上游使用）。
-POSE_TOPIC=${POSE_TOPIC:-$([ "$M2" = "1" ] && echo /v8/local/pose || echo /hdl_odom)}
+POSE_TOPIC=${POSE_TOPIC:-$([ "$M2" = "1" ] && echo /nav/local/pose || echo /hdl_odom)}
 GATE_IN=${GATE_IN:-$([ "$M2" = "1" ] && echo /Odometry || echo /hdl_odom_raw)}
 GATE_OUT=${GATE_OUT:-$([ "$M2" = "1" ] && echo /Odometry_gated || echo /hdl_odom)}
 GATE_NAME=${GATE_NAME:-$([ "$M2" = "1" ] && echo m2_gate || echo hdl_gate)}
@@ -51,7 +51,7 @@ export ANCHOR_TOPIC
 # 旧记录/反控（未设 HDL_GATE_SERVICE 时保留原行为）。
 HLD_GATE_SERVICE=${HDL_GATE_SERVICE:-}
 if [ "$M2" = "1" ]; then
-  INJECT_ACTION="rosservice call /v8/3d/lio_gate/lio_gate/set_enabled '{data: false}'"
+  INJECT_ACTION="rosservice call /nav/3d/lio_gate/lio_gate/set_enabled '{data: false}'"
 elif [ -n "$HLD_GATE_SERVICE" ]; then
   INJECT_ACTION="bash $REPO/scripts/verify/hdl_gate_set.sh $HLD_GATE_SERVICE false"
 else
@@ -144,14 +144,14 @@ print("9.999" if v is None else "%.3f"%v)' 2>/dev/null)
 
 kill_v8() {
   local n pat
-  # ★覆盖 FAR 后端（裁决②）★：`far_planner` 与 `v8_global_far` 不在 `/v8` 前缀下，
+  # ★覆盖 FAR 后端（裁决②）★：`far_planner` 与 `global_far` 不在 `/v8` 前缀下，
   # 旧实现只清 `/v8*`，上一轮的规划器会带着旧目标活到下一轮，表现为"新车一启动就被拖走"。
-  for n in $(rosnode list 2>/dev/null | grep -E '^/v8|^/far_planner|^/far_planner_node|^/v8_global_far' || true); do
+  for n in $(rosnode list 2>/dev/null | grep -E '^/nav|^/far_planner|^/far_planner_node|^/nav_global_far' || true); do
     rosnode kill "$n" >/dev/null 2>&1 || true
   done
   # 等它们真的消失（rosnode kill 只是请求）；超时再按进程名精确补刀，不做宽泛 pkill
   for _ in $(seq 1 10); do
-    n=$(rosnode list 2>/dev/null | grep -cE '^/v8|^/far_planner|^/v8_global_far' || true)
+    n=$(rosnode list 2>/dev/null | grep -cE '^/nav|^/far_planner|^/nav_global_far' || true)
     [ "${n:-0}" -eq 0 ] && break
     sleep 1
   done
@@ -159,7 +159,7 @@ kill_v8() {
     pkill -f "$pat" 2>/dev/null || true
   done
   sleep 1
-  rosnode list 2>/dev/null | grep -cE '^/v8|^/far_planner|^/v8_global_far' > "${EV_ROOT:-/tmp}/leftover_nodes.txt" 2>/dev/null || true
+  rosnode list 2>/dev/null | grep -cE '^/nav|^/far_planner|^/nav_global_far' > "${EV_ROOT:-/tmp}/leftover_nodes.txt" 2>/dev/null || true
 }
 
 reset_stack() {
@@ -174,7 +174,7 @@ reset_stack() {
   kill_v8
   place "$START_X" "$START_Y"
   if [ "$M2" = "1" ]; then
-    # ★M2 验收模式★：定位输入链（闸门）由图内 `v8.fw.lio_gate` 组件提供，不在本脚本里 rosrun。
+    # ★M2 验收模式★：定位输入链（闸门）由图内 `nav.fw.lio_gate` 组件提供，不在本脚本里 rosrun。
     # 就绪判定放在**图起来之后**（见函数末尾），判的是 loc 真正消费的位姿话题。
     say "[$tag] M2 验收模式（闸门由图内 lio_gate 组件提供）"
   elif [ "${HDL_INSTALL:-0}" = "1" ]; then
@@ -225,18 +225,18 @@ reset_stack() {
     return 9
   fi
   local n
-  n=$(rosnode list 2>/dev/null | grep -cE '^/v8' || true)
-  say "[$tag] v8_nodes=$n"
+  n=$(rosnode list 2>/dev/null | grep -cE '^/nav' || true)
+  say "[$tag] nav_nodes=$n"
   [ "$n" -ge 9 ] || say "[$tag] WARN 装配不全（$n/9），本项结果不可信"
 }
 
-# ★目标只能发一条★（2026-11-26 修）：`/v8/bt/goal` 是 **FIFO 多任务入口**，
+# ★目标只能发一条★（2026-11-26 修）：`/nav/bt/goal` 是 **FIFO 多任务入口**，
 # 每收到一条就 `current_seq=++goal_seq` 入队；`rostopic pub -r 5` 三秒＝15 个任务 ⇒
 # 同一件事被拆成 15 个 mission：每出队一个就重发全局路径 + `follow path`，
 # 且"出队下一个"会把上一个记成 `goal_outcome=reached` ⇒ BT 报到达而车还差 0.6 m
 # （实测 est_to_goal=0.595 / gt=0.677，bt=reached）。三处用例失败同源于此。
 send_start() {
-  timeout 3 rostopic pub -r 5 /v8/3d/global/start geometry_msgs/PoseStamped \
+  timeout 3 rostopic pub -r 5 /nav/3d/global/start geometry_msgs/PoseStamped \
     "{header: {frame_id: map}, pose: {position: {x: $1, y: $2}, orientation: {w: 1.0}}}" >/dev/null 2>&1
 }
 
@@ -329,7 +329,7 @@ case_loc() {
   # ★恢复机制按组合★：M2 走闸门服务；Support 走 asan 的 relay（图里没有 lio_gate，
   # 无条件调 M2 的服务在 Support 下必然失败）
   if [ "$M2" = "1" ]; then
-    rosservice call /v8/3d/lio_gate/lio_gate/set_enabled '{data: true}' \
+    rosservice call /nav/3d/lio_gate/lio_gate/set_enabled '{data: true}' \
       > "$EV_ROOT/loc_recovery_gate.log" 2>&1
   elif [ -n "$HLD_GATE_SERVICE" ]; then
     bash "$REPO/scripts/verify/hdl_gate_set.sh" "$HLD_GATE_SERVICE" true \

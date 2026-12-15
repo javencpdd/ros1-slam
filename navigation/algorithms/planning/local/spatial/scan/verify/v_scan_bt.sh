@@ -2,11 +2,11 @@
 # v_scan_bt.sh —— SCAN 规划/跟踪接入 v8 BT 编排的活体验收（2026-11-12）
 #
 # 链：roscore → m2_gazebo → m2_mapping(faster_lio) → 60_safety(mux) → 70_scan
-#     → scan_bt_nav(BT + scan_bt_bridge) → bt_scan_probe（发 /v8/bt/goal）
+#     → scan_bt_nav(BT + scan_bt_bridge) → bt_scan_probe（发 /nav/bt/goal）
 #
 # 与 v_scan_p3.sh 的差别：目标不再由探针直发 /scan_planner/goal，而是发
-# /v8/bt/goal 由 BT 的 RequestPath 转发；到达权来自 SCAN 的
-# /lite3/scan/arrived → 桥 → /v8/bt/arrived。判据沿用 A7 P3 口径
+# /nav/bt/goal 由 BT 的 RequestPath 转发；到达权来自 SCAN 的
+# /robot/scan/arrived → 桥 → /nav/bt/arrived。判据沿用 A7 P3 口径
 # （终点 ≤0.35 m，零自设），另加「BT outcome=reached」「SCAN arrived=True」
 # 两条本集成必须成立的面。
 #
@@ -95,8 +95,8 @@ if [ -n "${SCAN_BT_PROFILE:-}" ]; then
   wait_topic /livox/imu 300 || { echo "SCAN-BT 结论 = INVALID|/livox/imu 未就绪"; exit 9; }
   wait_topic /LIO/odom_vehicle 360 || { echo "SCAN-BT 结论 = INVALID|/LIO/odom_vehicle 未就绪"; exit 9; }
   wait_topic /grid_map/occupancy 360 || { echo "SCAN-BT 结论 = INVALID|/grid_map/occupancy 未就绪"; exit 9; }
-  wait_topic /lite3/scan/arrived 240 || { echo "SCAN-BT 结论 = INVALID|到达实体话题未就绪"; exit 9; }
-  wait_topic /v8/bt/status 120 || { echo "SCAN-BT 结论 = INVALID|/v8/bt/status 未就绪"; exit 9; }
+  wait_topic /robot/scan/arrived 240 || { echo "SCAN-BT 结论 = INVALID|到达实体话题未就绪"; exit 9; }
+  wait_topic /nav/bt/status 120 || { echo "SCAN-BT 结论 = INVALID|/nav/bt/status 未就绪"; exit 9; }
   wait_topic /global_path/status 60 || { echo "SCAN-BT 结论 = INVALID|/global_path/status 未就绪"; exit 9; }
 else
 say "== [2] m2_gazebo =="
@@ -127,9 +127,9 @@ say "== [4] 60_safety（mux）=="
 roslaunch navigation_safety 60_safety.launch > "$RUN/mux.log" 2>&1 &
 PIDS+=($!)
 wait_topic /cmd_vel 240 || { echo "SCAN-BT 结论 = INVALID|/cmd_vel 未就绪"; exit 9; }
-# mux 的 speed_cap_required=true，无 /v8/safety/speed_cap 时按 blind 0.1m/s 限速；
+# mux 的 speed_cap_required=true，无 /nav/safety/speed_cap 时按 blind 0.1m/s 限速；
 # 仿真链没有超声/限速源，显式发 0.5（mux max_linear 也是 0.5）解除盲限速。
-rostopic pub -r 2 /v8/safety/speed_cap std_msgs/Float32 "data: 0.5" > "$RUN/speed_cap.log" 2>&1 &
+rostopic pub -r 2 /nav/safety/speed_cap std_msgs/Float32 "data: 0.5" > "$RUN/speed_cap.log" 2>&1 &
 PIDS+=($!)
 
 say "== [5] 70_scan =="
@@ -143,7 +143,7 @@ roslaunch scan 70_scan.launch "${SCAN_ARGS[@]}" > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/odom_vehicle 240 || { echo "SCAN-BT 结论 = INVALID|/LIO/odom_vehicle 未就绪"; exit 9; }
 wait_topic /grid_map/occupancy 240 || { echo "SCAN-BT 结论 = INVALID|/grid_map/occupancy 未就绪"; exit 9; }
-wait_topic /lite3/scan/arrived 180 || { echo "SCAN-BT 结论 = INVALID|到达实体话题未就绪"; exit 9; }
+wait_topic /robot/scan/arrived 180 || { echo "SCAN-BT 结论 = INVALID|到达实体话题未就绪"; exit 9; }
 
 say "== [6] scan_bt_nav（BT + 契约桥）=="
 BT_ARGS=()
@@ -151,7 +151,7 @@ BT_ARGS=()
 [ "${SCAN_REFERENCE_PATH:-false}" = "true" ] && BT_ARGS+=("publish_reference_path:=true")
 roslaunch bringup scan_bt_nav.launch "${BT_ARGS[@]}" > "$RUN/bt.log" 2>&1 &
 PIDS+=($!)
-wait_topic /v8/bt/status 120 || { echo "SCAN-BT 结论 = INVALID|/v8/bt/status 未就绪"; exit 9; }
+wait_topic /nav/bt/status 120 || { echo "SCAN-BT 结论 = INVALID|/nav/bt/status 未就绪"; exit 9; }
 wait_topic /global_path/status 60 || { echo "SCAN-BT 结论 = INVALID|/global_path/status 未就绪"; exit 9; }
 note "节点: $(rosnode list 2>/dev/null | grep -cE 'bt_console|scan_bt_bridge|goal_gate|scan_planner_node|closed_loop_controller|scan_arrival_monitor|safe_cmd_vel_mux')/7"
 

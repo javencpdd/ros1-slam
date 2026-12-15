@@ -248,7 +248,7 @@ def main():
     from sensor_msgs.msg import PointCloud2
 
     streamer = VoxelStreamer(args.topics, args.leaf, args.out, args.max_points)
-    rospy.init_node('v8_console_voxel_stream', anonymous=False)
+    rospy.init_node('nav_console_voxel_stream', anonymous=False)
     for topic in args.topics:
         rospy.Subscriber(topic, PointCloud2,
                          lambda msg, name=topic: streamer.on_cloud(msg, name),

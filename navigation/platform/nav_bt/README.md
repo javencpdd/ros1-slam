@@ -12,7 +12,7 @@ trees remain separate backends; planar integration does not certify 3D or hardwa
 package name. It does **not** mean the BT orchestration algorithm must depend on
 Lite3 hardware.
 
-- The manifest component ID `v8.fw.bt_console` is the more general logical identity.
+- The manifest component ID `nav.fw.bt_console` is the more general logical identity.
 - Current code still carries Lite3-specific default bindings (see `stop_topic`),
   so cross-robot reuse requires checking the actual launch/config and dependencies.
 - Re-evaluate a generic package (plus a compatibility migration) only when a
@@ -28,7 +28,7 @@ safety mux. RViz goals via `/move_base_simple/goal` enter BT, not the backend.
 The real navigation entry retains disabled motion/BT defaults and the required
 real profile; do not launch it on hardware without its work order.
 
-- Input remains `/v8/bt/goal` or `/v8/bt/goal_mission`; results are scoped by BT sequence.
+- Input remains `/nav/bt/goal` or `/nav/bt/goal_mission`; results are scoped by BT sequence.
 - The internal JSON goal has `seq, session, frame, x, y, z, qx, qy, qz, qw`.
   Numbers may be decimal strings; ROS `Header.seq` is not an application ID.
 - Internal JSON cancel has `seq, goal_seq, session, scope, reason`; `seq` is the
@@ -105,17 +105,17 @@ roslaunch nav_bt bt_console.launch
 
 Topics:
 
-- input goal: `/v8/bt/goal` (`geometry_msgs/PoseStamped`, FIFO queue)
-- planner input: `/v8/global/goal` (BT `RequestPath` publishes; `global_planning/topic_node.py` subscribes)
+- input goal: `/nav/bt/goal` (`geometry_msgs/PoseStamped`, FIFO queue)
+- planner input: `/nav/global/goal` (BT `RequestPath` publishes; `global_planning/topic_node.py` subscribes)
 - planner status: `/global_path/status` (`std_msgs/String`, JSON `ok`/`points`/`reason`)
 - planner geometry: `/global_path` (`nav_msgs/Path`, latched; the polyline
   length sizes the arrival budget — see below)
-- BT request: `/v8/bt/goal_request` (BT `FollowPath` publishes, via the goal gate)
-- final goal: `/v8/3d/global/goal` (only `goal_gate` writes it; stale/missing lease drops requests)
-- lease heartbeat: `/v8/bt/lease` (`std_msgs/Bool`, 2 Hz while BT is alive)
-- arrival feedback: `/v8/local/pose` (pose mode) or an optional executor ack
-- stop: zero Twist on `/lite3/teleop/app_cmd_vel` (through the safety mux)
-- status: `/v8/bt/status` (JSON: nodes, event, queue_depth, current_seq, path_state)
+- BT request: `/nav/bt/goal_request` (BT `FollowPath` publishes, via the goal gate)
+- final goal: `/nav/3d/global/goal` (only `goal_gate` writes it; stale/missing lease drops requests)
+- lease heartbeat: `/nav/bt/lease` (`std_msgs/Bool`, 2 Hz while BT is alive)
+- arrival feedback: `/nav/local/pose` (pose mode) or an optional executor ack
+- stop: zero Twist on `/robot/teleop/app_cmd_vel` (through the safety mux)
+- status: `/nav/bt/status` (JSON: nodes, event, queue_depth, current_seq, path_state)
 
 ## Configuration profiles
 
@@ -133,7 +133,7 @@ that the real profile contains no numeric physical value.
 
 ## Goal publisher allow-list (demo only)
 
-`goal_gate.py` forwards a `/v8/bt/goal_request` only when BOTH hold:
+`goal_gate.py` forwards a `/nav/bt/goal_request` only when BOTH hold:
 
 1. the publisher's ROS1 `callerid` is in `~allowed_callers` (default
    `/bt_console`, declared in `bt_console.launch`), and
@@ -153,7 +153,7 @@ BOUNDARY — read before treating this as security:
   This is demo-plane writer ownership (which node may ask for a goal), NOT
   authentication.  It does not contradict the decision that the console agent
   keeps trusting the LAN: that is the network side, this is the ROS topic side.
-- The lease topic `/v8/bt/lease` is NOT publisher-checked in this slice.
+- The lease topic `/nav/bt/lease` is NOT publisher-checked in this slice.
 - Formal / EVT / real-robot paths are unchanged; they stay on the work order.
 
 ## Nav2-style orchestration
@@ -166,14 +166,14 @@ BT's orchestration role, not a replacement for MBF / the V8 3D planner.
 | tree node | Nav2 analogue | what it actually does here |
 |---|---|---|
 | `WaitForGoal` | goal intake | dequeues the next FIFO goal |
-| `RequestPath` | `ComputePathToPose` | publishes the goal on `/v8/global/goal`, invalidates the previous path status |
+| `RequestPath` | `ComputePathToPose` | publishes the goal on `/nav/global/goal`, invalidates the previous path status |
 | `WaitForPath` | path result | waits on `/global_path/status`; transient reasons are not failures, terminal refusal / timeout fails the goal |
 | `FollowPath` | `FollowPath` | dispatches the goal through the goal gate; local trajectory and velocity stay downstream |
 | `WaitArrival` | goal feedback | pose mode, or an optional executor ack |
 | `Dwell` | `Wait` | deliberate pause between goals (default 1 s) |
 | `RecoveryStop` | recovery branch | zero command, invalidate the stale path, advance to the next goal |
 
-Goals arriving on `/v8/bt/goal` are queued FIFO instead of overwriting a single
+Goals arriving on `/nav/bt/goal` are queued FIFO instead of overwriting a single
 slot: a fast multi-goal submission used to collapse into the last goal only.
 `~queue_max` defaults to 16; a full queue **refuses** the new goal and drops
 nothing.  After a Sequence completes, the next tick returns to `WaitForGoal`.
@@ -185,7 +185,7 @@ The status JSON reports `queue_depth`, `goal_seq`, `current_seq`, `outcome`,
 `outcome_seq` is its `current_seq`.  It exists because `event` is overwritten
 by `dwell` / `stop` inside a single tick, so a 2 Hz subscriber never observed
 `reached` and the console mission never advanced.  This was caught by a live
-browser + rosbridge + BT run (see `note/进度/v8/M5/26-11-10/BT回执活体实测.md`).
+browser + rosbridge + BT run (see `note/进度/nav/M5/26-11-10/BT回执活体实测.md`).
 The console prefers `outcome` and falls back to `event` for older builds.
 
 Path status protocol: `global_planning/topic_node.py` publishes JSON built with
@@ -199,8 +199,8 @@ There are three arrival modes:
 
 | mode | when | who decides the goal is done |
 |---|---|---|
-| `pose` (default) | `~planner_result_topic` and `~arrival_topic` empty | BT compares `/v8/local/pose` with the goal (0.25 m, budget from path length, floor 60 s) |
-| `signal` | `~arrival_topic` set | an external owner publishes `std_msgs/Bool` (SCAN: `/lite3/scan/arrived`); reset when a new goal is dequeued |
+| `pose` (default) | `~planner_result_topic` and `~arrival_topic` empty | BT compares `/nav/local/pose` with the goal (0.25 m, budget from path length, floor 60 s) |
+| `signal` | `~arrival_topic` set | an external owner publishes `std_msgs/Bool` (SCAN: `/robot/scan/arrived`); reset when a new goal is dequeued |
 | `ack` | `~planner_result_topic` set | downstream executor publishes the result |
 
 `~arrival_topic` and `~planner_result_topic` are mutually exclusive (the node
@@ -228,7 +228,7 @@ To hand arrival ownership to an executor:
 
 ```bash
 roslaunch nav_bt bt_console.launch \
-  planner_result_topic:=/v8/planner/goal_result
+  planner_result_topic:=/nav/planner/goal_result
 ```
 
 BOUNDARY — integration of the **hand-off contract**, not of the planner:

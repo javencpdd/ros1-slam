@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.start_relay",
+  "id": "nav.fw.start_relay",
   "version": "0.1.0",
   "roles": [
     "odometry"
@@ -26,13 +26,13 @@
     "inputs": [
       {
         "name": "pose",
-        "topic": "/v8/local/pose",
+        "topic": "/nav/local/pose",
         "type": "geometry_msgs/PoseStamped",
         "required": false
       },
       {
         "name": "localization",
-        "topic": "/v8/local/localization_ok",
+        "topic": "/nav/local/localization_ok",
         "type": "std_msgs/Bool",
         "required": false
       }
@@ -40,12 +40,12 @@
     "outputs": [
       {
         "name": "start",
-        "topic": "/v8/3d/global/start",
+        "topic": "/nav/3d/global/start",
         "type": "geometry_msgs/PoseStamped"
       },
       {
         "name": "status",
-        "topic": "/v8/3d/start_relay/status",
+        "topic": "/nav/3d/start_relay/status",
         "type": "std_msgs/String"
       }
     ]

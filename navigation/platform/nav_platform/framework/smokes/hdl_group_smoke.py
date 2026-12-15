@@ -76,7 +76,7 @@ def main():
         assembly = runtime.Assembly(plan, catalog, ready_timeout=30)
         assembly.start()
         result['started'] = assembly.started
-        service = '/v8/hdl/hdl_manager/list'
+        service = '/nav/hdl/hdl_manager/list'
         rospy.wait_for_service(service, timeout=45)
         response = rospy.ServiceProxy(service, NodeletList)()
         result['nodelets'] = sorted(response.nodelets)
@@ -90,13 +90,13 @@ def main():
         rows = [line.split(None, 2) for line in ps.splitlines()[1:]]
         leftover = [row[2] for row in rows
                     if ('/opt/ros/noetic/lib/nodelet/nodelet' in row[2]
-                        or 'v8_nodelet_group_' in row[2])
+                        or 'nav_nodelet_group_' in row[2])
                     and not row[1].startswith('Z')]
         result['processes_after_stop'] = leftover
         result['ok'] = (result['started']
-                        and result['nodelets'] == ['/v8/hdl/globalmap_server_nodelet',
-                                                   '/v8/hdl/hdl_localization_nodelet']
-                        and '/v8/hdl/hdl_manager' in result['nodes']
+                        and result['nodelets'] == ['/nav/hdl/globalmap_server_nodelet',
+                                                   '/nav/hdl/hdl_localization_nodelet']
+                        and '/nav/hdl/hdl_manager' in result['nodes']
                         and result['stopped'] and not leftover)
     finally:
         if assembly is not None and assembly.started:

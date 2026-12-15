@@ -26,7 +26,7 @@ class CollectorTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_schema_and_current(self):
-        self.assertEqual(self.data['schema'], 'v8_3d_runs/v1')
+        self.assertEqual(self.data['schema'], 'nav_3d_runs/v1')
         self.assertEqual(self.data['current_3d']['passed'], 4)
         self.assertEqual(self.data['current_3d']['total'], 4)
 

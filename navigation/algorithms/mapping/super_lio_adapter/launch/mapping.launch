@@ -3,7 +3,7 @@
        参数契约与 faster_lio_adapter 一致：
          config       必填，机器 yaml 全路径（本包不猜机器路径）。
          use_sim_time 默认 false。
-         liveness     默认 true，发 /lite3/liveness/m1_slam（仿真调用方传 false）。
+         liveness     默认 true，发 /robot/liveness/m1_slam（仿真调用方传 false）。
          pcd_save     默认 yaml（不覆盖 /lio/map/save_map）；传 true/false 才覆盖。
          name         super_lio 节点名，默认 super_lio_online。
          input_cloud  输入点云话题，默认 /rslidar_points。
@@ -43,5 +43,5 @@
   </node>
 
   <node if="$(arg liveness)" pkg="rostopic" type="rostopic" name="liveness_m1"
-        args="pub -r 1 /lite3/liveness/m1_slam std_msgs/Empty"/>
+        args="pub -r 1 /robot/liveness/m1_slam std_msgs/Empty"/>
 </launch>

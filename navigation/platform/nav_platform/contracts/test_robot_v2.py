@@ -26,10 +26,10 @@ def reason(value):
 
 class RobotV2Tests(unittest.TestCase):
     def test_v1_remains_accepted(self):
-        self.assertEqual(reason(load('robot_lite3_design.json')), 'OK')
+        self.assertEqual(reason(load('robot_design.json')), 'OK')
 
     def test_v2_declared_example_accepted(self):
-        self.assertEqual(reason(load('robot_lite3_v2_declared.json')), 'OK')
+        self.assertEqual(reason(load('robot_v2_declared.json')), 'OK')
 
     def test_v2_tested_fixture_accepted(self):
         self.assertEqual(reason(load('robot_v2_tested_fixture.json')), 'OK')
@@ -45,7 +45,7 @@ class RobotV2Tests(unittest.TestCase):
         self.assertEqual(reason(value), 'E_ROBOT_EVIDENCE')
 
     def test_declared_must_stay_prohibited(self):
-        value = load('robot_lite3_v2_declared.json')
+        value = load('robot_v2_declared.json')
         value['capability']['max_slope_deg']['composition_use'] = 'allowed'
         self.assertEqual(reason(value), 'E_ROBOT_UNSOURCED')
 
@@ -80,7 +80,7 @@ class RobotV2Tests(unittest.TestCase):
         self.assertEqual(reason(value), 'E_VERSION')
 
     def test_v1_cannot_be_relabelled_without_model(self):
-        value = load('robot_lite3_design.json')
+        value = load('robot_design.json')
         value['schema_version'] = 2
         self.assertEqual(reason(value), 'E_SCHEMA_REQUIRED')
 

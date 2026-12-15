@@ -1,7 +1,7 @@
 # registry/data/manifests —— registry 服务的默认组件清单
 
 **这里不是运行装配的真源。** 运行装配读的是
-[`framework/fixtures/manifests/`](../../../framework/fixtures/manifests/README.md)（49 件 `v8.fw.*`）。
+[`framework/fixtures/manifests/`](../../../framework/fixtures/manifests/README.md)（49 件 `nav.fw.*`）。
 
 ## 这个目录是什么
 
@@ -18,12 +18,12 @@
 
 | | 本目录 | framework/fixtures/manifests |
 |---|---|---|
-| id 前缀 | `v8.*` | `v8.fw.*` |
+| id 前缀 | `v8.*` | `nav.fw.*` |
 | 件数 | 14 | 49 |
 | 消费方 | registry 服务、registry 层测试 | `app_runner.py` 等运行装配路径 |
 | schema | v1 主干 | v3 |
 
-现读 id **交集只有 `v8.fw.carrier_lite3` 一件**（唯一的跨界组件）。
+现读 id **交集只有 `nav.fw.carrier` 一件**（唯一的跨界组件）。
 `test_registry.py::test_cross_catalog_only_shares_carrier_and_versions_agree`
 把这条关系锁住了：交集不得自行扩大，且交集内同一 id 的 `schema_version` 必须两侧相同
 （该件 2026-11-17 前曾出现 registry 侧 v2、framework 侧 v3 的漂移）。

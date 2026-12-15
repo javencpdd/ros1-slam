@@ -30,7 +30,7 @@ min_clearance_m 可筛除低顶格和面内连接段；起终点低顶报 `E_PLA
 
 - [ros_node.py](ros_node.py)：参数式地图/start/goal，提供 GetPlan/GetPath 包装及状态；路径与拒绝共用同一核心 planner。
 - [topic_node.py](topic_node.py)：JSON String 地图、PoseStamped 起点/目标；Path 输出和 JSON 状态。新输入触发 generation 与取消，旧线程结果不得覆盖新请求；Trigger 可请求取消。
-- topic_node 缺省地图 `/v8_support_map`、起终点 `/v8/global/start` 与 `/v8/global/goal`、输出 `/global_path`；实际 [app graph](../../../../../../navigation/platform/nav_platform/framework/fixtures/graphs) 覆盖为 `/v8/3d/global/*`。pose frame 须与 `~frame` 一致。
+- topic_node 缺省地图 `/nav_support_map`、起终点 `/nav/global/start` 与 `/nav/global/goal`、输出 `/global_path`；实际 [app graph](../../../../../../navigation/platform/nav_platform/framework/fixtures/graphs) 覆盖为 `/nav/3d/global/*`。pose frame 须与 `~frame` 一致。
 - robot_radius_m/robot_height_m/min_clearance_m/surface_hint 从私有参数进入核心策略。Path 消息本身不携完整 surface_id/map_version，详细身份仍要看状态/原始路线。
 
 [mesh_support.py](mesh_support.py) 从声明网格提取支撑面，[scene_map.py](scene_map.py) 处理声明场景输入；它们不等于真实雷达建图。传感 PCD 管线见[framework](../../../../../../navigation/platform/nav_platform/framework/README.md)。
@@ -48,4 +48,4 @@ python3 -B navigation/platform/nav_platform/regression/global_obstacles.py \
   --out /tmp/global-obstacles.json
 ```
 
-global_obstacles 使用 SC02/SC05/SC06 的无遮挡/改线/封路派生请求，原场景真值和冻结判据不改。`regression/a4_runtime.py clearance` 需要已有隔离 ROS master；SC09 有安全绕路与“目标在低顶下”的派生请求须分别报数。全局路径→局部→MuJoCo 的历史结果属于声明图/单策略实验，且部分路径只预计算一次，不能称在线全局重规划或真机验收。当前状态统一查[进度](../../../../../../note/进度/v8/README.md)。
+global_obstacles 使用 SC02/SC05/SC06 的无遮挡/改线/封路派生请求，原场景真值和冻结判据不改。`regression/a4_runtime.py clearance` 需要已有隔离 ROS master；SC09 有安全绕路与“目标在低顶下”的派生请求须分别报数。全局路径→局部→MuJoCo 的历史结果属于声明图/单策略实验，且部分路径只预计算一次，不能称在线全局重规划或真机验收。当前状态统一查[进度](../../../../../../note/进度/nav/README.md)。

@@ -33,9 +33,9 @@ import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402
 
 MDIR = HERE.parent / 'registry' / 'data' / 'manifests'
-EIGHT = ['v8.odometry.faster_lio', 'v8.global_localization.lite3', 'v8.map_server.apt',
-         'v8.representation.costmap_layers', 'v8.local_planner.scan_planner',
-         'v8.global_planner.apt', 'v8.controller.dwa_adapter', 'v8.safety_arbiter.lite3']
+EIGHT = ['nav.odometry.faster_lio', 'nav.global_localization', 'nav.map_server.apt',
+         'nav.representation.costmap_layers', 'nav.local_planner.scan_planner',
+         'nav.global_planner.apt', 'nav.controller.dwa_adapter', 'nav.safety_arbiter']
 PERTURB_Z = 0.05  # 估计轨确定性扰动（< z 支撑容差 0.10，R657 冻结）
 
 
@@ -50,11 +50,11 @@ def _perturbed(map_value):
 def _combo_locks():
     store = comp.load(MDIR)
     locks = {}
-    for localization in ('v8.global_localization.lite3', 'v8.global_localization.hdl'):
-        for controller in ('v8.controller.dwa_adapter', 'v8.controller.teb_adapter'):
-            ids = [localization if c == 'v8.global_localization.lite3'
+    for localization in ('nav.global_localization', 'nav.global_localization.hdl'):
+        for controller in ('nav.controller.dwa_adapter', 'nav.controller.teb_adapter'):
+            ids = [localization if c == 'nav.global_localization'
                    and c in EIGHT else c for c in EIGHT]
-            ids = [controller if c == 'v8.controller.dwa_adapter' else c for c in ids]
+            ids = [controller if c == 'nav.controller.dwa_adapter' else c for c in ids]
             name = '%s+%s' % (localization.split('.')[-1],
                               controller.split('.')[-1].replace('_adapter', ''))
             locks[name] = comp.lock(store, ids)['digest']

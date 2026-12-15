@@ -25,4 +25,4 @@
 python3 -B navigation/platform/nav_platform/scenarios/test_scenarios.py
 ```
 
-测试核对全场景构造、kind、规划正例与悬空/错终点负控。场景使用声明地图；本目录不等同真实感知、Gazebo 或四足接触场景库，运行证据和验收见[进度入口](../../../../../note/进度/v8/README.md)。
+测试核对全场景构造、kind、规划正例与悬空/错终点负控。场景使用声明地图；本目录不等同真实感知、Gazebo 或四足接触场景库，运行证据和验收见[进度入口](../../../../../note/进度/nav/README.md)。

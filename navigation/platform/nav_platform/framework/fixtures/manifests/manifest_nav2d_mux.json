@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.nav2d.mux",
+ "id": "nav.nav2d.mux",
  "version": "0.1.0",
  "roles": [
   "safety_arbiter"
@@ -35,7 +35,7 @@
     "name": "hold",
     "type": "std_msgs/Bool",
     "required": false,
-    "topic": "/lite3/supervisor/hold"
+    "topic": "/robot/supervisor/hold"
    }
   ],
   "outputs": [

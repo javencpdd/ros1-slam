@@ -1,5 +1,5 @@
 {
-  "command_topic": "/v8/local/cmd_vel_3d",
+  "command_topic": "/nav/local/cmd_vel_3d",
   "experimental_config": {
     "clearance_m": 0.05,
     "goal_tolerance_m": 0.2,
@@ -14,15 +14,15 @@
     "tick_s": 1.2,
     "validity_s": 20.0
   },
-  "goal_topic": "/v8/local/goal",
+  "goal_topic": "/nav/local/goal",
   "input_max_age_s": 1.0,
-  "localization_topic": "/v8/local/localization_ok",
-  "map_topic": "/v8_support_map",
-  "obstacles_topic": "/v8/local/obstacles",
-  "pose_topic": "/v8/local/pose",
+  "localization_topic": "/nav/local/localization_ok",
+  "map_topic": "/nav_support_map",
+  "obstacles_topic": "/nav/local/obstacles",
+  "pose_topic": "/nav/local/pose",
   "sim_contact_egress": true,
   "sim_pose_clock_wait_s": 0.01,
-  "status_topic": "/v8/local/status",
-  "trajectory_topic": "/v8/local/trajectory",
+  "status_topic": "/nav/local/status",
+  "trajectory_topic": "/nav/local/trajectory",
   "wall_watchdog_s": 90.0
 }

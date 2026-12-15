@@ -138,24 +138,24 @@ class SafetyCoreNode:
 
         self.pub = rospy.Publisher(rospy.get_param('~output_topic', '/cmd_vel'), Twist, queue_size=1)
         # 契约 §7/§10 的 AuthorizedMotion（带身份与时效）与设备适配投影 /cmd_vel 同拍发出。
-        self.auth_pub = rospy.Publisher(rospy.get_param('~authorized_topic', '/v8/safety/authorized_motion'),
+        self.auth_pub = rospy.Publisher(rospy.get_param('~authorized_topic', '/nav/safety/authorized_motion'),
                                         String, queue_size=5)
         # B6：停止阶段必须以 v9.stop_status/1 结构化发出，诊断 String 不是契约出口。
         self.stop_status_pub = rospy.Publisher(rospy.get_param('~stop_status_topic',
-                                                              '/v8/safety/stop_status'),
+                                                              '/nav/safety/stop_status'),
                                                String, queue_size=10, latch=True)
         # latch：后接入的监督者也能看到"当前为何不动"，避免启动期状态丢失后无从归因
-        self.status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/v8/safety/status'),
+        self.status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/nav/safety/status'),
                                          String, queue_size=5, latch=True)
-        rospy.Subscriber(rospy.get_param('~candidate_topic', '/v8/safety/candidate'),
+        rospy.Subscriber(rospy.get_param('~candidate_topic', '/nav/safety/candidate'),
                          String, self.on_candidate, queue_size=20)
-        rospy.Subscriber(rospy.get_param('~permit_topic', '/v8/safety/permit_request'),
+        rospy.Subscriber(rospy.get_param('~permit_topic', '/nav/safety/permit_request'),
                          String, self.on_permit_request, queue_size=5)
-        rospy.Subscriber(rospy.get_param('~stop_topic', '/v8/safety/stop'), String,
+        rospy.Subscriber(rospy.get_param('~stop_topic', '/nav/safety/stop'), String,
                          self.on_stop, queue_size=5)
-        rospy.Subscriber(rospy.get_param('~health_topic', '/v8/safety/health'), String,
+        rospy.Subscriber(rospy.get_param('~health_topic', '/nav/safety/health'), String,
                          self.on_health, queue_size=20)
-        rospy.Subscriber(rospy.get_param('~cap_topic', '/v8/safety/speed_cap'), Float32,
+        rospy.Subscriber(rospy.get_param('~cap_topic', '/nav/safety/speed_cap'), Float32,
                          self.on_cap, queue_size=5)
         # ★独立停稳证据★：stop_status 的 stopped 段必须由实测速度窗口确认，
         # 不能由 HOLD/撤许可推出。这里只读里程计，不参与控制。

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.carrier_lite3",
+  "id": "nav.fw.carrier",
   "version": "0.1.0",
   "roles": [
     "middleware"
@@ -35,17 +35,17 @@
       {
         "name": "pose",
         "type": "geometry_msgs/PoseStamped",
-        "topic": "/v8/local/pose"
+        "topic": "/nav/local/pose"
       },
       {
         "name": "localization",
         "type": "std_msgs/Bool",
-        "topic": "/v8/local/localization_ok"
+        "topic": "/nav/local/localization_ok"
       },
       {
         "name": "status",
         "type": "std_msgs/String",
-        "topic": "/v8/3d/carrier/status"
+        "topic": "/nav/3d/carrier/status"
       }
     ]
   },

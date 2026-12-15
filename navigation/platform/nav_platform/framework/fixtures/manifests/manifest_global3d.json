@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.global3d",
+  "id": "nav.fw.global3d",
   "version": "0.0.0",
   "roles": [
     "global_planner"
@@ -30,7 +30,7 @@
         "name": "map",
         "type": "nav_msgs_ext/SupportMap",
         "schema": "support_map/v1",
-        "topic": "/v8_support_map"
+        "topic": "/nav_support_map"
       },
       {
         "name": "odom",

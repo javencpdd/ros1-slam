@@ -53,7 +53,7 @@ def clear_check(raw, master, gateway, out):
 
     rospy.init_node('identity_clear_check', anonymous=True)
     rospy.Subscriber('/visualization/replay/cancel_ack', String, on_ack)
-    rospy.Subscriber('/v8/3d/global/path', Path, on_path)
+    rospy.Subscriber('/nav/3d/global/path', Path, on_path)
     deadline = time.time() + 40
     while time.time() < deadline and seen['ack'] is None:
         time.sleep(0.05)

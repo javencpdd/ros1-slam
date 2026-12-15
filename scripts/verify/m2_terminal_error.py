@@ -3,7 +3,7 @@
 
 Reads a m2_loop_record JSONL and reports, against the task goal:
   - GT final planar/signed error along the travel direction
-  - LIO estimate at the stop (local status contract pose, and /v8/local/pose)
+  - LIO estimate at the stop (local status contract pose, and /nav/local/pose)
   - localization bias = GT - LIO at the stop
   - arrival-trigger remaining (LIO/goal) and GT-at-trigger error
   - post-trigger displacement (GT_final - GT_trigger)
@@ -42,7 +42,7 @@ def main():
         d = e.get('data') or {}
         if topic == '/sim/odom_gt' and 'xyz' in d:
             gts.append((t, vec(d['xyz'][:2])))
-        elif topic == '/v8/local/status' and isinstance(d.get('data'), str):
+        elif topic == '/nav/local/status' and isinstance(d.get('data'), str):
             try:
                 s = json.loads(d['data'])
             except Exception:
@@ -50,9 +50,9 @@ def main():
             pose = (s.get('contract') or {}).get('pose')
             if pose and len(pose) >= 2:
                 lio_status.append((t, (float(pose[0]), float(pose[1])), s))
-        elif topic == '/v8/local/pose' and 'xyz' in d:
+        elif topic == '/nav/local/pose' and 'xyz' in d:
             loc_poses.append((t, vec(d['xyz'][:2])))
-        elif topic == '/v8/bt/status' and isinstance(d.get('data'), str):
+        elif topic == '/nav/bt/status' and isinstance(d.get('data'), str):
             try:
                 b = json.loads(d['data'])
             except Exception:

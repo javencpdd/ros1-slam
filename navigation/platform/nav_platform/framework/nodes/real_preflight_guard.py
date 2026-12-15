@@ -75,7 +75,7 @@ def check_tf_identity(wait_s, parent='base_link', child='rslidar'):
 
 
 def main():
-    rospy.init_node('v8_real_preflight_guard')
+    rospy.init_node('real_preflight_guard')
     recheck_s = float(rospy.get_param('~recheck_s', 5.0))
     check_tf = bool(rospy.get_param('~check_tf', True))
     tf_wait_s = float(rospy.get_param('~tf_wait_s', 20.0))

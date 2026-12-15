@@ -2,7 +2,7 @@
 """scan_cancel_probe.py — SCAN 链运动中取消：停稳按 SCAN/GT 自身读数判定（双口径）。
 
 链路由 v_scan_bt.sh 预起（m2_gazebo → m2_mapping → 60_safety → 70_scan →
-scan_bt_nav）。本探针只发 /v8/bt/goal 与 /v8/bt/cancel，并只读 odom/cmd/GT。
+scan_bt_nav）。本探针只发 /nav/bt/goal 与 /nav/bt/cancel，并只读 odom/cmd/GT。
 
 同一次运行按两套**测量口径**各出一份读数（阈值 5 s / 0.01 m 一字未改）：
   旧口径（历史可比）：运动前置＝/LIO/odom_vehicle 位移；归零＝|linear.x|；
@@ -49,7 +49,7 @@ def main():
         except ValueError:
             pass
         if trace is not None:
-            trace.record('/v8/bt/status', rospy.Time.now().to_sec(), data=m.data)
+            trace.record('/nav/bt/status', rospy.Time.now().to_sec(), data=m.data)
 
     def odom_cb(m):
         p = m.pose.pose.position
@@ -79,15 +79,15 @@ def main():
     def ack_cb(m):
         s['ack'] = m.data
         if trace is not None:
-            trace.record('/v8/local/cancel_ack', rospy.Time.now().to_sec(), data=m.data)
+            trace.record('/nav/local/cancel_ack', rospy.Time.now().to_sec(), data=m.data)
 
-    rospy.Subscriber('/v8/bt/status', String, bt_cb, queue_size=5)
+    rospy.Subscriber('/nav/bt/status', String, bt_cb, queue_size=5)
     rospy.Subscriber('/LIO/odom_vehicle', Odometry, odom_cb, queue_size=5)
     rospy.Subscriber('/sim/odom_gt', Odometry, gt_cb, queue_size=5)
     rospy.Subscriber('/cmd_vel', Twist, cmd_cb, queue_size=200)
-    rospy.Subscriber('/v8/local/cancel_ack', String, ack_cb, queue_size=5)
-    goal_pub = rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=1)
-    cancel_pub = rospy.Publisher('/v8/bt/cancel', String, queue_size=1)
+    rospy.Subscriber('/nav/local/cancel_ack', String, ack_cb, queue_size=5)
+    goal_pub = rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=1)
+    cancel_pub = rospy.Publisher('/nav/bt/cancel', String, queue_size=1)
 
     deadline = time.monotonic() + 60.0
     while time.monotonic() < deadline and s['odom'] is None:
@@ -107,7 +107,7 @@ def main():
     goal.pose.orientation.w = 1.0
     goal_pub.publish(goal)
     if trace is not None:
-        trace.record('/v8/bt/goal', rospy.Time.now().to_sec(), x=GOAL[0], y=GOAL[1])
+        trace.record('/nav/bt/goal', rospy.Time.now().to_sec(), x=GOAL[0], y=GOAL[1])
 
     t_goal = time.monotonic()
     gt_moved = False
@@ -136,7 +136,7 @@ def main():
     t_cancel = time.monotonic()
     cancel_pub.publish(String(data='1:current:operator'))
     if trace is not None:
-        trace.record('/v8/bt/cancel', rospy.Time.now().to_sec(), data='1:current:operator')
+        trace.record('/nav/bt/cancel', rospy.Time.now().to_sec(), data='1:current:operator')
 
     stop_old = None
     stop_new = None

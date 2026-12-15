@@ -92,12 +92,12 @@ class ComponentSelectionTests(unittest.TestCase):
         with self.assertRaises(FrameworkError) as ctx:
             execution.select_component(self.catalog, ['global_planner'])
         self.assertEqual(ctx.exception.code, 'E_SELECT_AMBIGUOUS')
-        self.assertIn('v8.fw.global3d', ctx.exception.detail)
+        self.assertIn('nav.fw.global3d', ctx.exception.detail)
 
     def test_prefer_picks_one_of_the_candidates(self):
         chosen, detail = execution.select_component(
-            self.catalog, ['global_planner'], prefer=['v8.fw.global3d'])
-        self.assertEqual(chosen, 'v8.fw.global3d')
+            self.catalog, ['global_planner'], prefer=['nav.fw.global3d'])
+        self.assertEqual(chosen, 'nav.fw.global3d')
         self.assertIn(chosen, detail['candidates'])
 
     def test_capability_mismatch_lists_what_is_missing(self):
@@ -108,19 +108,19 @@ class ComponentSelectionTests(unittest.TestCase):
         self.assertIn('missing', ctx.exception.detail)
 
     def test_execution_mode_filters_robot_only_components(self):
-        # carrier_lite3 声明 real_robot：在 simulation 域里必须被过滤掉
+        # nav.fw.carrier 声明 real_robot：在 simulation 域里必须被过滤掉
         with self.assertRaises(FrameworkError) as ctx:
             execution.select_component(self.catalog, ['robot_adapter'],
                                        execution_modes=['simulation'],
-                                       prefer=['v8.fw.carrier_lite3'])
+                                       prefer=['nav.fw.carrier'])
         self.assertIn(ctx.exception.code, ('E_SELECT_CAPABILITY', 'E_SELECT_AMBIGUOUS'))
-        self.assertIn('carrier_lite3', ctx.exception.detail)
+        self.assertIn('nav.fw.carrier', ctx.exception.detail)
 
     def test_exclude_removes_a_candidate(self):
         chosen, _ = execution.select_component(
-            self.catalog, ['global_planner'], exclude=['v8.fw.global2d'],
-            prefer=['v8.fw.global3d', 'v8.fw.global3d_topic', 'v8.fw.global_far'])
-        self.assertNotEqual(chosen, 'v8.fw.global2d')
+            self.catalog, ['global_planner'], exclude=['nav.fw.global2d'],
+            prefer=['nav.fw.global3d', 'nav.fw.global3d_topic', 'nav.fw.global_far'])
+        self.assertNotEqual(chosen, 'nav.fw.global2d')
 
 
 class BackendCleanlinessTests(unittest.TestCase):
@@ -194,8 +194,8 @@ class AssemblyRoleBindingTests(unittest.TestCase):
     def test_role_only_instance_is_resolved(self):
         from nav_platform.runtime import runtime
         plan = runtime.resolve_roles(
-            self._plan({'role': 'global_planner', 'prefer': ['v8.fw.global3d']}), self.catalog)
-        self.assertEqual(plan['instances'][0]['component'], 'v8.fw.global3d')
+            self._plan({'role': 'global_planner', 'prefer': ['nav.fw.global3d']}), self.catalog)
+        self.assertEqual(plan['instances'][0]['component'], 'nav.fw.global3d')
         self.assertIn('launch', plan['instances'][0])
 
     def test_instance_with_neither_component_nor_role_is_rejected(self):
@@ -210,9 +210,9 @@ class AssemblyRoleBindingTests(unittest.TestCase):
         with self.assertRaises(FrameworkError) as ctx:
             runtime.resolve_roles(
                 self._plan({'role': 'robot_adapter', 'robot_id': 'test_b',
-                            'prefer': ['v8.fw.robot_lite3']}), self.catalog)
+                            'prefer': ['nav.fw.robot']}), self.catalog)
         self.assertIn(ctx.exception.code, ('E_SELECT_ROBOT', 'E_SELECT_AMBIGUOUS'))
-        self.assertIn('robot_lite3', ctx.exception.detail)
+        self.assertIn('nav.fw.robot', ctx.exception.detail)
 
 
 class CommandOwnerGuardTests(unittest.TestCase):
@@ -254,28 +254,28 @@ class RoleGraphLoadingTests(unittest.TestCase):
             'schema: pipeline_graph/v1', 'execution_mode: simulation',
             'robot_id: generic_sim', 'name: role_only',
             'instances:', '  - id: global', '    role: global_planner',
-            '    prefer: [v8.fw.global3d_topic]',
+            '    prefer: [nav.fw.global3d_topic]',
             'external:',
             '  - {to: global.map, type: std_msgs/String, source: map_provider}',
             '  - {to: global.start, type: geometry_msgs/PoseStamped, source: localization}',
             '  - {to: global.goal, type: geometry_msgs/PoseStamped, source: operator}',
             '']))
         graph = config.load_graph(path, self.catalog)
-        self.assertEqual(graph['instances']['global']['component'], 'v8.fw.global3d_topic')
+        self.assertEqual(graph['instances']['global']['component'], 'nav.fw.global3d_topic')
 
     def test_role_only_without_catalog_is_refused(self):
         path = self._graph('\n'.join([
             'schema: pipeline_graph/v1', 'execution_mode: simulation',
             'robot_id: generic_sim', 'name: role_only_nocat',
             'instances:', '  - id: global', '    role: global_planner',
-            '    prefer: [v8.fw.global3d_topic]',
+            '    prefer: [nav.fw.global3d_topic]',
             'external: []', '']))
         with self.assertRaises(FrameworkError) as ctx:
             config.load_graph(path)
         self.assertEqual(ctx.exception.code, 'E_CFG_ROLE_UNRESOLVED')
 
     def test_capability_declarations_are_kept(self):
-        component = self.catalog['components']['v8.fw.global3d_topic']
+        component = self.catalog['components']['nav.fw.global3d_topic']
         self.assertIn('capability', component)
         self.assertIn('cancellation', component['capability'])
 
@@ -309,15 +309,15 @@ class RoleResolutionParityTests(unittest.TestCase):
         plan = {'schema': 'assembly_plan/v2', 'name': 'ctx', 'execution_mode': 'simulation',
                 'robot_id': 'test_b', 'instances': [
                     {'id': 'adapter', 'role': 'robot_adapter',
-                     'prefer': ['v8.fw.robot_test_b']}]}
+                     'prefer': ['nav.fw.robot_test_b']}]}
         resolved = runtime.resolve_roles(plan, self.catalog)
-        self.assertEqual(resolved['instances'][0]['component'], 'v8.fw.robot_test_b')
+        self.assertEqual(resolved['instances'][0]['component'], 'nav.fw.robot_test_b')
 
     def test_robot_bound_component_needs_declared_robot(self):
         from nav_platform.runtime import runtime
         plan = {'schema': 'assembly_plan/v2', 'name': 'noctx',
                 'instances': [{'id': 'adapter', 'role': 'robot_adapter',
-                               'prefer': ['v8.fw.robot_lite3']}]}
+                               'prefer': ['nav.fw.robot']}]}
         with self.assertRaises(FrameworkError) as ctx:
             runtime.resolve_roles(plan, self.catalog)
         self.assertEqual(ctx.exception.code, 'E_SELECT_ROBOT')

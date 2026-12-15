@@ -15,11 +15,11 @@ def main():
     from std_msgs.msg import String
     from nav_msgs_ext.msg import MapDelta
 
-    rospy.init_node('v8_map_merge')
-    topic_a = rospy.get_param('~delta_a', '/v8/delta_a')
-    topic_b = rospy.get_param('~delta_b', '/v8/delta_b')
+    rospy.init_node('nav_map_merge')
+    topic_a = rospy.get_param('~delta_a', '/nav/delta_a')
+    topic_b = rospy.get_param('~delta_b', '/nav/delta_b')
     out_topic = rospy.get_param('~delta_topic', '/map_delta')
-    status_topic = rospy.get_param('~status_topic', '/v8/merge/status')
+    status_topic = rospy.get_param('~status_topic', '/nav/merge/status')
     latest = {'a': None, 'b': None, 'keys': None}
     publisher = rospy.Publisher(out_topic, MapDelta, queue_size=10)
     status_pub = rospy.Publisher(status_topic, String, queue_size=10, latch=True)

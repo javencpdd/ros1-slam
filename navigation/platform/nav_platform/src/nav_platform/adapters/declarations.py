@@ -22,13 +22,13 @@ from nav_platform.adapters import io_match  # noqa: E402
 # 逐适配器损失声明（kind/description/domain/evidence 四要素齐；空列表＝接口同形无损）。
 # 证据指针只引已证事实：V8-03 探针（probe_mode3/R633—R635）与 R616 历史判读。
 ADAPTER_LOSSES = {
-    'v8.global_planner.apt': [
+    'nav.global_planner.apt': [
         {'kind': 'dimension_loss',
          'description': 'NavFn 纯 2D：z／楼层信息丢弃，多楼层结构上无解',
          'domain': '单层平面导航',
          'evidence': 'R616 历史判读（实栈 /planners=[GlobalPlanner]）'},
     ],
-    'v8.local_planner.scan_planner': [
+    'nav.local_planner.scan_planner': [
         {'kind': 'transition_loss',
          'description': '0.5 m 3D 抽稀吞掉短于 0.5 m 的转层（离线弦悬空 0.2 m；运行时坡脚悬空 0.298 m）',
          'domain': '转场 3D 段长 ≥0.5 m',
@@ -38,20 +38,20 @@ ADAPTER_LOSSES = {
          'domain': '单调段内（支撑图切段为主路线）',
          'evidence': 'probe_mode3 C2/C3／R634—R635 运行时实证'},
     ],
-    'v8.controller.dwa_adapter': [
+    'nav.controller.dwa_adapter': [
         {'kind': 'dimension_loss',
          'description': '3D 轨迹→平面速度指令，z 不受控',
          'domain': '平面运动',
          'evidence': 'DWAPlannerROS 语义（R616 配置面十六件引用）'},
     ],
-    'v8.odometry.faster_lio': [],
-    'v8.odometry.lite3_slam': [],
-    'v8.global_localization.hdl': [],
-    'v8.global_localization.lite3': [],
-    'v8.map_server.apt': [],
-    'v8.safety_arbiter.lite3': [],
-    'v8.local_planner.scan': [],
-    'v8.simulator.lite3_gazebo': [],
+    'nav.odometry.faster_lio': [],
+    'nav.odometry.slam': [],
+    'nav.global_localization.hdl': [],
+    'nav.global_localization': [],
+    'nav.map_server.apt': [],
+    'nav.safety_arbiter': [],
+    'nav.local_planner.scan': [],
+    'nav.simulator.gazebo': [],
 }
 
 
@@ -75,14 +75,14 @@ def losses(store, component_ids):
 
 
 # 组合样例矩阵：七件套基底上，定位 {hdl, lite3} × 控制 {dwa} × 全局 {GlobalPlanner.apt}
-# 2026-12-07：`v8.controller.teb_adapter` 随 R3-06F 2D 栈退役（manifest 已删），矩阵同步为单控制器。
-# 2026-11-25：`v8.representation.costmap_layers` 按 b38ec273 整包退役（manifest 与源码均已删），
-# 从基底组合移除；供图角色由 BASE 里原有的 `v8.map_server.apt` 承担，角色覆盖不减。8 件 → 7 件。
-BASE = ['v8.odometry.faster_lio', 'v8.global_localization.lite3', 'v8.map_server.apt',
-        'v8.local_planner.scan_planner',
-        'v8.global_planner.apt', 'v8.controller.dwa_adapter', 'v8.safety_arbiter.lite3']
-AXIS_LOCALIZATION = ('v8.global_localization.lite3', 'v8.global_localization.hdl')
-AXIS_CONTROLLER = ('v8.controller.dwa_adapter',)
+# 2026-12-07：`nav.controller.teb_adapter` 随 R3-06F 2D 栈退役（manifest 已删），矩阵同步为单控制器。
+# 2026-11-25：`nav.representation.costmap_layers` 按 b38ec273 整包退役（manifest 与源码均已删），
+# 从基底组合移除；供图角色由 BASE 里原有的 `nav.map_server.apt` 承担，角色覆盖不减。8 件 → 7 件。
+BASE = ['nav.odometry.faster_lio', 'nav.global_localization', 'nav.map_server.apt',
+        'nav.local_planner.scan_planner',
+        'nav.global_planner.apt', 'nav.controller.dwa_adapter', 'nav.safety_arbiter']
+AXIS_LOCALIZATION = ('nav.global_localization', 'nav.global_localization.hdl')
+AXIS_CONTROLLER = ('nav.controller.dwa_adapter',)
 
 
 def matrix(store):

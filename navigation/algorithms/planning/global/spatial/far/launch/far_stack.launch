@@ -16,13 +16,13 @@
 
   <!-- 1) 端口话题（＝manifest ports，逐字） -->
   <arg name="cloud_topic" default="/rslidar_points"/>
-  <arg name="start_topic" default="/v8/local/pose"/>
-  <arg name="goal_topic" default="/v8/global/goal"/>
+  <arg name="start_topic" default="/nav/local/pose"/>
+  <arg name="goal_topic" default="/nav/global/goal"/>
   <arg name="path_topic" default="/global_path"/>
   <arg name="status_topic" default="/global_path/status"/>
-  <!-- 后端故障撤出线：默认保持历史 `/v8/local/cancel`；EST 图改到私有时必须
+  <!-- 后端故障撤出线：默认保持历史 `/nav/local/cancel`；EST 图改到私有时必须
        由 graph 实例 params 传入，避免被 BT 当成操作者取消。 -->
-  <arg name="cancel_topic" default="/v8/local/cancel"/>
+  <arg name="cancel_topic" default="/nav/local/cancel"/>
   <!-- 路径点 z 的适配口径：none=原样透传（多层/坡地）；数值=把主路径两点 z 压到该值
        （仅单层平地装配）。局部规划器只接受支撑面接触点，FAR 的航点 z 是地形高度。 -->
   <arg name="path_z" default="none"/>
@@ -31,7 +31,7 @@
        两条路径不能合并：path_goal_node 取 poses[-1] 当局部目标，延长点混进去就把目标推到航点之外。
        framework 的端口模型里没有它，check 不会替我们守这条线，改话题必须与 graph 侧的
        gait_guard.params.path_topic 同改（graph_3d_robot_far.yaml）。 -->
-  <arg name="gait_path_topic" default="/v8/gait_guard/path"/>
+  <arg name="gait_path_topic" default="/nav/gait_guard/path"/>
 
   <!-- 2) 规划参数（这些名字同时是 graph 侧 global.params 的键：
           include 会把实例 params 当 <arg> 传进来，键名对不上就直接报 unused arg） -->
@@ -41,7 +41,7 @@
 
        上游在 MapHandler::TraversableAnalysis（map_handler.cpp:459 附近）启动地形连通搜索时，
        只接受满足 |terrain_h - robot.z + vehicle_height| <= height_voxel_dim（0.3 m）的地形格，
-       而这个格正是机器人脚下那格。本栈 /v8/local/pose 的 z 与地面同高（base_link 落在地面），
+       而这个格正是机器人脚下那格。本栈 /nav/local/pose 的 z 与地面同高（base_link 落在地面），
        所以 robot.z - terrain_h 恒为 0，vehicle_height 必须也是 0；填 0.436 时该差恒等于 0.436 > 0.3，
        地形图永远不初始化，紧接着 UpdateTerrainHeightGrid 末尾的 ObsNeighborCloudWithTerrain
        会把全部可见障碍格滤掉（surround_obs 归零），可见图永远不建、WAYPOINTS 恒 0。
@@ -64,7 +64,7 @@
   <!-- 到达判据出口：BT 侧 arrival_topic 指同一个话题。空则不发，BT 退回自己的 xy 判据。
        判据由适配器自己算：|pose−goal|_3d ≤ hypot(arrival_r_xy, arrival_z_tol)。
        r_xy 对齐 BT 树 WaitArrival 的 0.25，z_tol 是竖向容差（验收 3 的偏置标定写回这里）。 -->
-  <arg name="arrival_topic" default="/v8/bt/arrived"/>
+  <arg name="arrival_topic" default="/nav/bt/arrived"/>
   <arg name="arrival_r_xy" default="0.25"/>
   <arg name="arrival_z_tol" default="0.30"/>
   <arg name="waypoint_timeout_s" default="10.0"/>
@@ -86,7 +86,7 @@
   </node>
 
   <!-- 5) v8 侧适配器：语义地形、两点/带前视的步态路径、取消写者、3D 到达判据。 -->
-  <node pkg="global_far" type="run_global_far.py" name="v8_global_far" output="screen">
+  <node pkg="global_far" type="run_global_far.py" name="global_far" output="screen">
     <param name="terrain_ground_z" value="$(arg terrain_ground_z)" if="$(eval arg('terrain_ground_z') != 'none')"/>
     <param name="terrain_flatten" value="$(arg terrain_flatten)"/>
     <param name="world_frame" value="$(arg world_frame)"/>

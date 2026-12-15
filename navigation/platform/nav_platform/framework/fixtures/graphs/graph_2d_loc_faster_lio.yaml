@@ -1,13 +1,13 @@
 schema: pipeline_graph/v1
 name: nav2d_loc_faster_lio
 instances:
-  - {id: sensors, component: v8.fw.sensors}
-  - {id: loc, component: v8.fw.faster_lio_sim}
-  - {id: map, component: v8.fw.map2d}
-  - {id: global, component: v8.fw.global2d}
-  - {id: local, component: v8.fw.local2d}
-  - {id: mux, component: v8.fw.mux, params: {default_priority: navigation}}
-  - {id: robot, component: v8.fw.robot_lite3}
+  - {id: sensors, component: nav.fw.sensors}
+  - {id: loc, component: nav.fw.faster_lio_sim}
+  - {id: map, component: nav.fw.map2d}
+  - {id: global, component: nav.fw.global2d}
+  - {id: local, component: nav.fw.local2d}
+  - {id: mux, component: nav.fw.mux, params: {default_priority: navigation}}
+  - {id: robot, component: nav.fw.robot}
 edges:
   - {from: sensors.points, to: loc.points}
   - {from: sensors.imu, to: loc.imu}

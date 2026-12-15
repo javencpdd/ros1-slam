@@ -9,7 +9,7 @@ catkin_install_python(PROGRAMS scripts/run_topic_node.py
   topic_node.py ros_node.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 install(PROGRAMS topic_node.py
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME v8_global_planner.py)
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION} RENAME global_planner.py)
 
 # 模块闭包：入口需要同目录兄弟模块（ros_node/support_planner/route_contract…）。
 install(DIRECTORY .

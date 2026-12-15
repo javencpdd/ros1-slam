@@ -56,7 +56,7 @@ def main():
     from geometry_msgs.msg import PoseStamped
     from std_msgs.msg import Bool, String
 
-    rospy.init_node('v8_tracking_monitor')
+    rospy.init_node('nav_tracking_monitor')
     monitor = {'value': None}
     hold = rospy.Publisher(rospy.get_param('~hold_topic', '/a7_tracking/hold'),
                            Bool, queue_size=1, latch=True)

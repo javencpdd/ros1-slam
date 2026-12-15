@@ -5,9 +5,9 @@ graph.check only proves that two manifests agree with each other.  Two
 declarations can agree and both be wrong.  This checker compares every declared
 topic/type against an external observation, so declarations cannot cross-certify.
 
-Truth table format (v8_port_truth/v1)::
+Truth table format (nav_port_truth/v1)::
 
-    schema: v8_port_truth/v1
+    schema: nav_port_truth/v1
     topics:
       /global_path: {type: nav_msgs/Path, publishers: [global]}
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'framework').resolve()))
 
-TRUTH_SCHEMA = 'v8_port_truth/v1'
+TRUTH_SCHEMA = 'nav_port_truth/v1'
 
 
 class PortError(Exception):

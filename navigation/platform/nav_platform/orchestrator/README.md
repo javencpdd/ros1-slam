@@ -31,4 +31,4 @@ python3 -B navigation/platform/nav_platform/regression/a2_process_lifecycle.py \
 
 `regression/a2_gazebo_stop.py` 另消费已就绪的隔离 master、Gazebo 和 mux，测候选源 SIGKILL、hold 与 `/gazebo/model_states` 物理停车；它需要按[作业单](../../../../../note/计划书v9.1/25_v9.1执行与迁移规则.md)开窗。该工具不覆盖感知触发，不冻结停车预算，也不把命令回显当物理速度。
 
-A2 与 formal 状态查[进度](../../../../../note/进度/v8/README.md)；本文不把设计层测试升级为正式验收。
+A2 与 formal 状态查[进度](../../../../../note/进度/nav/README.md)；本文不把设计层测试升级为正式验收。

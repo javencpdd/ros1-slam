@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""读取一次 /v8/bt/status 并结构化打印，用于定位行为树卡在哪个叶节点。
+"""读取一次 /nav/bt/status 并结构化打印，用于定位行为树卡在哪个叶节点。
 
-为什么单独写：`/v8/bt/status` 是 std_msgs/String，内容是转义过的 JSON，
+为什么单独写：`/nav/bt/status` 是 std_msgs/String，内容是转义过的 JSON，
 用 rostopic echo 加 cut 会被截断、用 sed 反转义又会踩编码。直接 rospy 取原始字段最稳。
 
 判据用法：不能只看 root=RUNNING，要看 nodes[] 里 wait_path / follow_path 各自的状态。
@@ -22,9 +22,9 @@ def main():
     out = sys.argv[1] if len(sys.argv) > 1 else ''
     rospy.init_node('bt_status_probe', anonymous=True)
     try:
-        msg = rospy.wait_for_message('/v8/bt/status', String, timeout=10.0)
+        msg = rospy.wait_for_message('/nav/bt/status', String, timeout=10.0)
     except rospy.ROSException:
-        print('NO_STATUS  # 10 s 内没收到 /v8/bt/status')
+        print('NO_STATUS  # 10 s 内没收到 /nav/bt/status')
         return 2
 
     d = json.loads(msg.data)

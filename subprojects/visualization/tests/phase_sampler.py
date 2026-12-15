@@ -5,7 +5,7 @@ Runs in the observed graph: counts messages on a few read-only topics, samples
 container CPU and /clock-based RTF, and sums RSS of navigation-family processes
 (production side) separately from observation-family processes.
 
-usage: phase_sampler.py --seconds 4 --topics /v8/local/pose,/cmd_vel,/sim/odom_gt,/rslidar_points --label attached
+usage: phase_sampler.py --seconds 4 --topics /nav/local/pose,/cmd_vel,/sim/odom_gt,/rslidar_points --label attached
 """
 import argparse
 import json
@@ -62,7 +62,7 @@ def cpu_total():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seconds', type=float, default=4.0)
-    ap.add_argument('--topics', default='/v8/local/pose,/cmd_vel,/sim/odom_gt,/rslidar_points')
+    ap.add_argument('--topics', default='/nav/local/pose,/cmd_vel,/sim/odom_gt,/rslidar_points')
     ap.add_argument('--label', default='phase')
     ap.add_argument('--out', default=None)
     args = ap.parse_args()

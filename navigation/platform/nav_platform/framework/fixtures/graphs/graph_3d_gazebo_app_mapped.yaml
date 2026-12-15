@@ -4,44 +4,44 @@ robot_id: generic_sim
 name: nav3d_gazebo_app
 instances:
   - id: map
-    component: v8.fw.map_file
-    namespace: /v8/3d/map
+    component: nav.fw.map_file
+    namespace: /nav/3d/map
     params:
       map_json: data/maps/generated/nist_sensor_v2.json
-      map_topic: /v8_support_map
-      status_topic: /v8_map_status
+      map_topic: /nav_support_map
+      status_topic: /nav_map_status
   - id: global
-    component: v8.fw.global3d_topic
-    namespace: /v8/3d/global
+    component: nav.fw.global3d_topic
+    namespace: /nav/3d/global
     params:
-      map_topic: /v8_support_map
-      start_topic: /v8/3d/global/start
-      goal_topic: /v8/3d/global/goal
-      path_topic: /v8/3d/global/path
-      status_topic: /v8/3d/global/status
+      map_topic: /nav_support_map
+      start_topic: /nav/3d/global/start
+      goal_topic: /nav/3d/global/goal
+      path_topic: /nav/3d/global/path
+      status_topic: /nav/3d/global/status
   - id: path_goal
-    component: v8.fw.path_goal3d
-    namespace: /v8/3d/path_goal
+    component: nav.fw.path_goal3d
+    namespace: /nav/3d/path_goal
     params:
-      path_topic: /v8/3d/global/path
-      goal_topic: /v8/local/goal
-      status_topic: /v8/3d/path_goal/status
+      path_topic: /nav/3d/global/path
+      goal_topic: /nav/local/goal
+      status_topic: /nav/3d/path_goal/status
   - id: local
-    component: v8.fw.local_native
-    namespace: /v8/3d/local
+    component: nav.fw.local_native
+    namespace: /nav/3d/local
     config: ../configs/local_native_app_mapped.yaml
   - id: mux3d
-    component: v8.fw.cmd3d_mux
-    namespace: /v8/3d/mux
+    component: nav.fw.cmd3d_mux
+    namespace: /nav/3d/mux
     params:
-      cmd_topic: /v8/local/cmd_vel_3d
-      hold_topic: /lite3/supervisor/hold
+      cmd_topic: /nav/local/cmd_vel_3d
+      hold_topic: /robot/supervisor/hold
       output_topic: /cmd_vel
-      status_topic: /v8/3d/mux/status
+      status_topic: /nav/3d/mux/status
       timeout_s: 0.4
   - id: carrier
-    component: v8.fw.gazebo_carrier3d
-    namespace: /v8/3d/carrier
+    component: nav.fw.gazebo_carrier3d
+    namespace: /nav/3d/carrier
     params:
       model_name: app_carrier
       start_x: 0.0
@@ -51,10 +51,10 @@ instances:
       snap_m: 0.03
       rate_hz: 50.0
       cmd_topic: /cmd_vel
-      map_topic: /v8_support_map
-      pose_topic: /v8/local/pose
-      localization_topic: /v8/local/localization_ok
-      status_topic: /v8/3d/carrier/status
+      map_topic: /nav_support_map
+      pose_topic: /nav/local/pose
+      localization_topic: /nav/local/localization_ok
+      status_topic: /nav/3d/carrier/status
       spawn: true
 edges:
   - {from: map.map, to: global.map}

@@ -17,12 +17,12 @@ def run_dry(input_path):
 
 def sample_records():
     rows = [
-        {'t_wall': 1.0, 't_mono': 1.0, 'topic': '/v8/local/pose',
+        {'t_wall': 1.0, 't_mono': 1.0, 'topic': '/nav/local/pose',
          'data': {'frame': 'map', 'stamp': 10.5, 'xyz': [1.0, 2.0, 0.1], 'yaw': 0.3}},
-        {'t_wall': 1.1, 't_mono': 1.1, 'topic': '/v8/3d/global/path',
+        {'t_wall': 1.1, 't_mono': 1.1, 'topic': '/nav/3d/global/path',
          'data': {'frame': 'map', 'stamp': 10.6, 'n': 2, 'poses': [
              {'xyz': [0, 0, 0], 'yaw': 0.0}, {'xyz': [1, 1, 0], 'yaw': 0.2}]}},
-        {'t_wall': 1.2, 't_mono': 1.2, 'topic': '/v8/bt/goal_task',
+        {'t_wall': 1.2, 't_mono': 1.2, 'topic': '/nav/bt/goal_task',
          'data': {'frame': None, 'stamp': None, 'data': '{"mission":9}'}},
         {'t_wall': 1.3, 't_mono': 1.3, 'topic': '/cmd_vel',
          'data': {'frame': None, 'stamp': None, 'vx': 0.2, 'vy': 0.0, 'vz': 0.0, 'wz': 0.1}},
@@ -41,7 +41,7 @@ def test_dry_run_counts_and_stamps():
         assert proc.returncode == 0, proc.stderr
         payload = json.loads(proc.stdout.strip().splitlines()[-1])
         assert payload['records_total'] == 4
-        assert payload['topics']['/v8/local/pose'] == 1
+        assert payload['topics']['/nav/local/pose'] == 1
         assert payload['topics']['/cmd_vel'] == 1
         assert payload['stamps'][0] == 10.5
 

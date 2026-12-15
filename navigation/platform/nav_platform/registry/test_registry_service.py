@@ -39,22 +39,22 @@ class RuntimeTests(unittest.TestCase):
         status, result = self.request('/components?tag=indoor&role=controller')
         self.assertEqual(status, 200)
         self.assertEqual({e['id'] for e in result['components']},
-                         {'v8.controller.dwa_adapter', 'v8.controller.teb_adapter'})
+                         {'nav.controller.dwa_adapter', 'nav.controller.teb_adapter'})
         self.assertTrue(all(e['evidence']['claimed_only'] for e in result['components']))
         self.assertEqual(len(result['registry_digest']), 64)
 
     def test_incompatibility_is_explained(self):
         status, result = self.request('/compose', {'components': [
-            'v8.controller.dwa_adapter', 'v8.controller.teb_adapter']})
+            'nav.controller.dwa_adapter', 'nav.controller.teb_adapter']})
         self.assertEqual(status, 409)
         self.assertEqual(result['reason'], 'E_COMP_DUP_ROLE')
         self.assertIn('controller', result['detail'])
 
     def test_valid_composition_keeps_declared_evidence(self):
-        status, result = self.request('/compose', {'components': ['v8.map_server.apt']})
+        status, result = self.request('/compose', {'components': ['nav.map_server.apt']})
         self.assertEqual(status, 200)
         self.assertTrue(result['ok'])
-        self.assertEqual(result['declared_only'], ['v8.map_server.apt'])
+        self.assertEqual(result['declared_only'], ['nav.map_server.apt'])
 
     def test_unknown_and_invalid_requests(self):
         self.assertEqual(self.request('/components?id=no.such')[1]['count'], 0)

@@ -395,7 +395,7 @@ def main():
     args = parser.parse_args()
     items = maps()
     payload = {
-        'schema': 'v8_maps/v1',
+        'schema': 'nav_maps/v1',
         'generated_at': dt.datetime.now().astimezone().isoformat(timespec='seconds'),
         'git_head': git_head(),
         'maps': items,

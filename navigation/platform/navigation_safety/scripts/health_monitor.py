@@ -32,7 +32,7 @@ class HealthMonitor:
         self.lost = set()          # L1：处于 FATAL 的模块集合（hold=true 的唯一驱动源）
         self.recover_cnt = {}      # L1：恢复观察计数（仅 lost 内模块有意义）
         self.hold_on = False       # L1：hold 输出边缘触发状态
-        self.hold_pub = rospy.Publisher('/lite3/supervisor/hold', Bool, queue_size=1, latch=True)  # 唯一输出，绝无 /cmd_vel
+        self.hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=1, latch=True)  # 唯一输出，绝无 /cmd_vel
         for w in self.mode_cfg['watch']:
             self.last_seen[w['module']] = rospy.Time.now() + (self.startup_grace - self.timeout)
             rospy.Subscriber(w['topic'], Empty, self._beat, callback_args=w['module'])
@@ -77,6 +77,6 @@ class HealthMonitor:
             self.hold_on = want_hold
 
 if __name__ == '__main__':
-    rospy.init_node('lite3_supervisor')
+    rospy.init_node('supervisor')
     HealthMonitor()
     rospy.spin()

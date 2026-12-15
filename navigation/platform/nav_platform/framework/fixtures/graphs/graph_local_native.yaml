@@ -4,7 +4,7 @@ robot_id: generic_sim
 name: local_native_support
 instances:
   - id: local
-    component: v8.fw.local_native
+    component: nav.fw.local_native
     config: ../configs/local_native.yaml
 external:
   - {to: local.map, type: std_msgs/String, source: map_provider}

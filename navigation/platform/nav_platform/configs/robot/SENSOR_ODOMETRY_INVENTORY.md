@@ -21,10 +21,10 @@ NDT 点云定位、腿式里程转发、纯运动学积分、仿真真值直给�
 | 惯性融合 | `src/laser_mapping.cc:279-280`「IMU process, kf prediction, undistortion」；`include/imu_processing.hpp:23,37-38` IMU 递推＋点云去畸变。**是 IESKF 前向传播，不是 GTSAM 式预积分因子** |
 | 输入 | `src/laser_mapping.cc:244-255` 只订两个：`common/lid_topic`（点云）与 `common/imu_topic`（IMU），**无任何图像订阅** |
 | 输出 | `src/laser_mapping.cc:265` `/Odometry`（`camera_init → body`）＋ `/cloud_registered` 等 |
-| 启动 | `navigation/algorithms/mapping/lite3_slam/launch/10_slam_mapping.launch:6`（真机）／`10_slam_mapping_sim.launch`（仿真）；`lite3_slam` 是启动壳，无 `.cpp/.h` |
+| 启动 | `navigation/algorithms/mapping/faster_lio_adapter/launch/mapping.launch`（真机，机器参数由 `bringup/config/mapping/faster_lio.yaml` 注入）／`gazebo_sim/launch/lio_sim.launch`（仿真）；`faster_lio_adapter` 只起算法，无 `.cpp/.h` |
 | 在册登记 | `nav_platform/registry/data/manifests/manifest_odometry_faster_lio.json:3,13-20` 角色 `odometry`；graph 中 `graph_faster_lio.yaml:4-6` 等 12 处引用 |
 
-IMU 源（Q12 分支）：真机 `lite3_slam/config/faster_lio_outdoor.yaml:3-6` 用 Mid-360 内置
+IMU 源（Q12 分支）：真机 `bringup/config/mapping/faster_lio.yaml:3-6` 用 Mid-360 内置
 `/livox/imu`（实测 199.9 Hz），因 UDP 43897 被 `jetson2motion` 占用而弃用 `qnx2ros`
 的 `/imu/data`；仿真 `gazebo_sim/config/faster_lio_sim.yaml:12` 由 `sim_adapter` 合成同话题。
 `note/11_仿真到实机参数迁移表.md:48` 定性：**话题名同源、数据源不同**，换源即改
@@ -57,7 +57,7 @@ lidar↔IMU 几何，须重估外参。
    已按 R4-07I-4 从构建面移除并删除实体（坑100：先补坑手册、再收白名单、最后删）；kindr 族现位于
    `external://third_party/navigation/vendored/30_perception/libraries/`。
 4. **仿真渲染相机**（非真机传感器）：`95_simulation/local_sensing/src/opengl_render_node.cpp`
-   OpenCV 渲染输出 `sensor_msgs/Image`；`note/进度/v8/M3/26-10-27/R711.md:1`「Gazebo 深度相机
+   OpenCV 渲染输出 `sensor_msgs/Image`；`note/进度/nav/M3/26-10-27/R711.md:1`「Gazebo 深度相机
    输出恒为 3.0 m——判死」、`R725.md:9` MuJoCo 96×72 osmesa 约 2.4—3.0 Hz。
 
 驱动清单（R4-07I-1 迁后）：`navigation/robots/drivers/drivers`（起链壳）与

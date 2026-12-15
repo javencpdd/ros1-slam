@@ -83,21 +83,21 @@ def main():
         assembly.start()
         result['started'] = assembly.started
         merged_messages = []
-        rospy.Subscriber('/v8/merge/delta', MapDelta,
+        rospy.Subscriber('/nav/merge/delta', MapDelta,
                          lambda message: merged_messages.append(message), queue_size=10)
         time.sleep(1.5)
         value = json.loads((FRAMEWORK.parent / 'contracts' / 'fixtures'
                             / 'map_ml_two_surfaces.json').read_text())
         support_map = ros_map_codec.support_map_msg(value)
-        pub_a = rospy.Publisher('/v8/cache_a/base_map', SupportMap,
+        pub_a = rospy.Publisher('/nav/cache_a/base_map', SupportMap,
                                 queue_size=1, latch=True)
-        pub_b = rospy.Publisher('/v8/cache_b/base_map', SupportMap,
+        pub_b = rospy.Publisher('/nav/cache_b/base_map', SupportMap,
                                 queue_size=1, latch=True)
         pub_a.publish(support_map)
         pub_b.publish(support_map)
         time.sleep(1.0)
-        for name in ('/v8/cache_a/v8_map_cache/flush',
-                     '/v8/cache_b/v8_map_cache/flush'):
+        for name in ('/nav/cache_a/nav_map_cache/flush',
+                     '/nav/cache_b/nav_map_cache/flush'):
             rospy.wait_for_service(name, timeout=15)
             response = rospy.ServiceProxy(name, Trigger)()
             result[name] = response.success
@@ -121,8 +121,8 @@ def main():
                     and 'r1016_smoke' not in row[2] and not row[1].startswith('Z')]
         result['processes_after_stop'] = leftover
         result['ok'] = (result['started']
-                        and result.get('/v8/cache_a/v8_map_cache/flush') is True
-                        and result.get('/v8/cache_b/v8_map_cache/flush') is True
+                        and result.get('/nav/cache_a/nav_map_cache/flush') is True
+                        and result.get('/nav/cache_b/nav_map_cache/flush') is True
                         and result['merged'] == {'map_id': 'svc_map', 'base_version': 1,
                                                  'surface_ids': ['ground', 'mezz'],
                                                  'ops': 2}

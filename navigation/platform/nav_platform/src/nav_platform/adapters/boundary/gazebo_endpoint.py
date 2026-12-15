@@ -58,7 +58,7 @@ def main():
     sock.setblocking(False)
     target_host, target_port = args.telemetry_target.rsplit(':', 1)
     sender = TelemetrySender((target_host, int(target_port)))
-    rospy.init_node('v8_gazebo_boundary_endpoint')
+    rospy.init_node('nav_gazebo_boundary_endpoint')
     rospy.wait_for_service('/gazebo/set_model_state', timeout=20.)
     set_state = rospy.ServiceProxy('/gazebo/set_model_state', SetModelState)
     velocity = (0., 0., 0.)

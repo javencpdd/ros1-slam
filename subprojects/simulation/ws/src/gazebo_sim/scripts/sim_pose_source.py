@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Publish /v8/local/pose from Gazebo ground truth, and declare localization OK.
+"""Publish /nav/local/pose from Gazebo ground truth, and declare localization OK.
 
-/v8/local/pose is the contract topic every consumer subscribes to (console BT,
+/nav/local/pose is the contract topic every consumer subscribes to (console BT,
 local planner), but the sim stack never had a producer for it — earlier runs
 bridged it inside a throw-away test script.  This node is the formal bridge:
 
     /sim/odom_gt  (lite3_planar_drive WorldPose, nav_msgs/Odometry)
-        -> /v8/local/pose            (geometry_msgs/PoseStamped, frame = map)
-        -> /v8/local/localization_ok (std_msgs/Bool, True while poses are fresh)
-        -> /v8/global/start          (PoseStamped, 低频，可关，喂全局规划器)
+        -> /nav/local/pose            (geometry_msgs/PoseStamped, frame = map)
+        -> /nav/local/localization_ok (std_msgs/Bool, True while poses are fresh)
+        -> /nav/global/start          (PoseStamped, 低频，可关，喂全局规划器)
 
 src_type=pose（坡面链）：源是 map 帧 PoseStamped 的直接生产者（如
 gazebo_3d_carrier），本节点只补 localization_ok 心跳与 start，dst_topic 置空
@@ -33,8 +33,8 @@ from std_msgs.msg import Bool
 class SimPoseSource(object):
     def __init__(self):
         self.src_topic = rospy.get_param('~src_topic', '/sim/odom_gt')
-        self.dst_topic = rospy.get_param('~dst_topic', '/v8/local/pose')
-        self.loc_topic = rospy.get_param('~localization_topic', '/v8/local/localization_ok')
+        self.dst_topic = rospy.get_param('~dst_topic', '/nav/local/pose')
+        self.loc_topic = rospy.get_param('~localization_topic', '/nav/local/localization_ok')
         # 全局规划器 (planner/topic_node.py) 需要 map+start+goal 三输入才肯出路径，
         # 缺 start 时恒 E_PLAN_NOT_READY（表现为 BT request_path 等不到路径、走 recovery）。
         # start 低频重发：每条都会触发 topic_node 的 replan（换代取消旧规划），

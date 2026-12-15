@@ -1,5 +1,5 @@
 {
- "id": "v8.odometry.lite3_slam",
+ "id": "nav.odometry.slam",
  "version": "0.1.0-design",
  "roles": [
   "odometry"
@@ -18,7 +18,7 @@
  "ownership": {
   "tf_edges": [],
   "command_topics": [],
-  "namespace": "/v8_map",
+  "namespace": "/nav_map",
   "stop": "service_stop"
  },
  "requires": {

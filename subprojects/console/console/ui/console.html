@@ -37,9 +37,9 @@
         <label>yaw° <input id="goal-yaw" type="number" step="1" value="0"></label>
       </div>
       <div class="notice"><b>视图说明</b>：主图始终是所选地图的 2D 预览，用来点选目标；“3D 全链”只把目标发布到
-        <code>/v8/3d/global/goal</code>，不会把主图变成 3D。点云/实体世界在
+        <code>/nav/3d/global/goal</code>，不会把主图变成 3D。点云/实体世界在
         <button id="view-3d-jump" class="linkbtn">打开 3D 场景</button>。<br>
-        <b>执行边界</b>：本页只发布目标；<b>3D goal 写入权归 bt_console</b>（控制台统一走 <code>/v8/bt/goal</code>），BT 未运行时 3D 发送被拒绝；白名单栈不含 V8 3D 规划器/known-map app。要真正执行 3D 全链，用 CLI
+        <b>执行边界</b>：本页只发布目标；<b>3D goal 写入权归 bt_console</b>（控制台统一走 <code>/nav/bt/goal</code>），BT 未运行时 3D 发送被拒绝；白名单栈不含 V8 3D 规划器/known-map app。要真正执行 3D 全链，用 CLI
         <code>scripts/sim/two_floor_nav.py --execute ...</code>。</div>
       <div class="toolbar">
         <label>重栅格 m/px <input id="regrid-res" type="number" min="0.01" max="0.5" step="0.01" value="0.05" style="width:70px"></label>
@@ -82,9 +82,9 @@
           <button id="unlock" disabled>解除急停</button>
           <span class="pill" id="estop-state">未急停</span>
         </div>
-        <div class="notice">急停持续向 <code>/lite3/safety/estop_cmd_vel</code> 发零速并取消 2D 目标；
+        <div class="notice">急停持续向 <code>/robot/safety/estop_cmd_vel</code> 发零速并取消 2D 目标；
           解除前遥控锁定。页面隐藏/断开时停发 app 源，mux 按 0.5 s 超时回落。
-          3D 任务取消发 <code>/v8/bt/cancel</code>（String，seq:all:原因），BT 下发执行端 cancel 并等 ack；急停仍独立停车。</div>
+          3D 任务取消发 <code>/nav/bt/cancel</code>（String，seq:all:原因），BT 下发执行端 cancel 并等 ack；急停仍独立停车。</div>
       </div>
       <details class="cloud" id="cloud-wrap">
         <summary id="cloud-summary">3D 场景（3D 全链可视化 / 点云 / 实体世界；拖拽旋转 / 滚轮缩放）</summary>
@@ -139,9 +139,9 @@
       <div class="log" id="log" aria-live="polite"></div>
       <div class="notice"><b>地图库</b>：导入点云放到 <code>data/maps/imported/</code> 后点“刷新地图库”；“重栅格化”从点云生成 2D 栅格（源文件不改）；“隐藏”只影响控制台列表，不删源文件。</div>
       <div class="notice"><b>边界</b>：任务台只向现有规划器发目标/起点、只向安全 mux 的
-        <code>/lite3/teleop/app_cmd_vel</code> 发遥控、向 <code>/lite3/safety/estop_cmd_vel</code> 发急停；
+        <code>/robot/teleop/app_cmd_vel</code> 发遥控、向 <code>/robot/safety/estop_cmd_vel</code> 发急停；
         <b>不直接写 /cmd_vel</b>。Gazebo/导航/ROS 启停仍走作业单 CLI，网页不代批 L2。
-        3D 目标发 <code>/v8/bt/goal</code>，由 BT/goal_gate 落到 <code>/v8/3d/global/goal</code>；起点发 <code>/v8/3d/global/start</code>；2D 目标发
+        3D 目标发 <code>/nav/bt/goal</code>，由 BT/goal_gate 落到 <code>/nav/3d/global/goal</code>；起点发 <code>/nav/3d/global/start</code>；2D 目标发
         <code>/move_base_simple/goal</code>，初位姿发 <code>/initialpose</code>。</div>
     </section>
 
@@ -156,7 +156,7 @@
           <li>保持 rosbridge 在线（Foxglove 走的就是它）：<code id="foxglove-ws">ws://127.0.0.1:9090</code></li>
           <li>Foxglove 里 <b>Open connection → Rosbridge (ROS 1)</b>（不要选 Foxglove WebSocket），填上面的地址。</li>
           <li>导入布局模板：<a id="foxglove-layout" href="/docker/foxglove/ros1_slam_sim_layout.json" target="_blank" rel="noopener">ros1_slam_sim_layout.json</a>（建图快照）/ <a href="/docker/foxglove/ros1_slam_scan_layout.json" target="_blank" rel="noopener">ros1_slam_scan_layout.json</a>（SCAN：<code>/cloud_registered</code>＋阶段标记＋路径＋BT Raw）。</li>
-          <li>切到本模式时网页已停：服务端体素流、实时点云订阅、3D 渲染、<code>/tf</code> 等监视订阅；只留 <code>/v8/bt/status</code> 驱动上方 BT 阶段条。</li>
+          <li>切到本模式时网页已停：服务端体素流、实时点云订阅、3D 渲染、<code>/tf</code> 等监视订阅；只留 <code>/nav/bt/status</code> 驱动上方 BT 阶段条。</li>
           <li>桥连的域要一致：当前 rosbridge 连控制台域 11312；真机换桥的 master（见 <code>docker/foxglove/README.md</code>）。</li>
         </ol>
         <div class="notice">点云/3D 交互在 Foxglove 里做；本页继续负责发目标、BT 阶段、作业栈与监控。</div>
@@ -170,9 +170,9 @@
       <ol>
         <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”，作业栈 agent 显示“在线”。</li>
         <li><b>起仿真/建图</b>：在“作业栈”启动 <code>sim_m1</code>；需要实时点云再启 <code>mapping_m1</code>，需要遥控再启 <code>safety_mux</code>，需要服务端体素再启 <code>voxel_stream</code>；<b>3D 目标必须先启 <code>bt_console</code></b>。</li>
-        <li><b>选图/发目标</b>：主图是 2D 预览，先勾“地图与运行 world 一致”，再在地图上点目标，最后“发送选中”或“按顺序发送全部”。<b>3D 目标写入权归 <code>bt_console</code></b>，控制台统一发 <code>/v8/bt/goal</code>；BT 未运行时 3D 发送会被拒绝。2D MBF 仍直发 <code>/move_base_simple/goal</code>。执行器/known-map app 走 CLI。</li>
+        <li><b>选图/发目标</b>：主图是 2D 预览，先勾“地图与运行 world 一致”，再在地图上点目标，最后“发送选中”或“按顺序发送全部”。<b>3D 目标写入权归 <code>bt_console</code></b>，控制台统一发 <code>/nav/bt/goal</code>；BT 未运行时 3D 发送会被拒绝。2D MBF 仍直发 <code>/move_base_simple/goal</code>。执行器/known-map app 走 CLI。</li>
         <li><b>看 3D</b>：点地图卡里的“打开 3D 场景”，选实体世界和图层；实时点云在 3D 场景内订阅或切“服务端体素”。</li>
-        <li><b>行为树</b>：作业栈启 <code>bt_console</code>；Groot2 本机连接 ZMQ 5555；地图卡“交给行为树”把选中目标发到 <code>/v8/bt/goal</code>。</li>
+        <li><b>行为树</b>：作业栈启 <code>bt_console</code>；Groot2 本机连接 ZMQ 5555；地图卡“交给行为树”把选中目标发到 <code>/nav/bt/goal</code>。</li>
         <li><b>监控/遥控</b>：遥控在地图卡下方，和 2D/3D 画面同一列；右栏看话题频率、TF、MBF 状态。遥控只走安全 mux，急停随时可用。</li>
         <li><b>本机专用</b>：Gazebo/RViz/MuJoCo、world/SDF/PCD 上传、宿主 shell 在远程灰化锁定，需在宿主桌面执行。</li>
       </ol>

@@ -30,13 +30,13 @@ class DeclarationTests(unittest.TestCase):
         report = decl.losses(self.store, decl.BASE)
         by_comp = {r['component']: r['losses'] for r in report}
         # scan 的两条损失回指 V8-03 实证
-        scan = by_comp['v8.local_planner.scan_planner']
+        scan = by_comp['nav.local_planner.scan_planner']
         self.assertEqual(len(scan), 2)
         self.assertTrue(all('probe_mode3' in l['evidence'] or 'R63' in l['evidence'] for l in scan))
         # 全局规划器与控制器的维度损失在位；定位双后端声明无损（hdl 另行调用声明）
-        self.assertEqual(len(by_comp['v8.global_planner.apt']), 1)
-        self.assertEqual(by_comp['v8.global_localization.lite3'], [])
-        hdl = decl.losses(self.store, ['v8.global_localization.hdl'])
+        self.assertEqual(len(by_comp['nav.global_planner.apt']), 1)
+        self.assertEqual(by_comp['nav.global_localization'], [])
+        hdl = decl.losses(self.store, ['nav.global_localization.hdl'])
         self.assertEqual(hdl[0]['losses'], [])
         # 四要素齐（losses() 已校验，此处抽验证据非空）
         for records in by_comp.values():
@@ -45,13 +45,13 @@ class DeclarationTests(unittest.TestCase):
 
     def test_undeclared_rejected(self):
         # 新组件无声明＝拒绝（临时摘除声明验证，finally 恢复）
-        saved = decl.ADAPTER_LOSSES.pop('v8.odometry.lite3_slam')
+        saved = decl.ADAPTER_LOSSES.pop('nav.odometry.slam')
         try:
             with self.assertRaises(Exception) as caught:
-                decl.losses(self.store, ['v8.odometry.lite3_slam'])
+                decl.losses(self.store, ['nav.odometry.slam'])
             self.assertEqual(getattr(caught.exception, 'code', ''), 'E_ADAPTER_UNDECLARED')
         finally:
-            decl.ADAPTER_LOSSES['v8.odometry.lite3_slam'] = saved
+            decl.ADAPTER_LOSSES['nav.odometry.slam'] = saved
 
     def test_matrix_all_pass_and_distinct(self):
         result = decl.matrix(self.store)

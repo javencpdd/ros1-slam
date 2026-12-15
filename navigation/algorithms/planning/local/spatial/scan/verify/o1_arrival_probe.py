@@ -3,7 +3,7 @@
 
 无车可跑：只喂假 goal 与假里程计，验观测件自身的语义（阈内持续窗、跳变、新 goal reset、窗被打断）。
 不验「车真到没到」——那是 A-4/A-6，归 P3（需 J3 速度指令接 M6 与 /Odometry 双写者先闭合）。
-每个用例自采 /lite3/scan arrival_dist 作为「件确实收到注入」的旁证，避免把「没收到」当成「没到达」。
+每个用例自采 /robot/scan arrival_dist 作为「件确实收到注入」的旁证，避免把「没收到」当成「没到达」。
 """
 import time
 import rospy
@@ -16,8 +16,8 @@ SETTLE = 1.0
 
 seen = {'arr': None, 'dist': None}
 rospy.init_node('o1_arrival_probe')
-rospy.Subscriber('/lite3/scan/arrived', Bool, lambda m: seen.__setitem__('arr', bool(m.data)), queue_size=20)
-rospy.Subscriber('/lite3/scan/arrival_dist', Float32, lambda m: seen.__setitem__('dist', round(float(m.data), 3)), queue_size=20)
+rospy.Subscriber('/robot/scan/arrived', Bool, lambda m: seen.__setitem__('arr', bool(m.data)), queue_size=20)
+rospy.Subscriber('/robot/scan/arrival_dist', Float32, lambda m: seen.__setitem__('dist', round(float(m.data), 3)), queue_size=20)
 gp = rospy.Publisher('/scan_planner/goal', PoseStamped, queue_size=5)
 op = rospy.Publisher('/LIO/odom_vehicle', Odometry, queue_size=20)
 time.sleep(1.5)

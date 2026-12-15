@@ -43,11 +43,11 @@ python3 -B navigation/algorithms/planning/local/spatial/local_native/ros_node.py
 
 | 方向 | 话题 | 契约 |
 | --- | --- | --- |
-| 输入 | `/v8/local/pose`、`/v8/local/goal` | PoseStamped，frame=map，z 为支撑高度 |
-| 输入 | `/v8/local/obstacles` | String JSON，例 `{"obstacles":[]}`；可含 min/max/velocity/stamp |
-| 输入 | `/v8/local/localization_ok` | Bool |
-| 输出 | `/v8/local/cmd_vel_3d` | TwistStamped，map 系 linear.xyz |
-| 输出 | `/v8/local/trajectory`、`/v8/local/status` | String JSON，含结果/状态/地图身份 |
+| 输入 | `/nav/local/pose`、`/nav/local/goal` | PoseStamped，frame=map，z 为支撑高度 |
+| 输入 | `/nav/local/obstacles` | String JSON，例 `{"obstacles":[]}`；可含 min/max/velocity/stamp |
+| 输入 | `/nav/local/localization_ok` | Bool |
+| 输出 | `/nav/local/cmd_vel_3d` | TwistStamped，map 系 linear.xyz |
+| 输出 | `/nav/local/trajectory`、`/nav/local/status` | String JSON，含结果/状态/地图身份 |
 | 可选输出 | `~twist_topic` | 缺省关闭；同一 base_link 原点的 yaw 平面 XY，map→body 显式旋转，拒非零竖直请求 |
 
 pose/obstacles/localization 需持续心跳，缺失/过期输出零速。PoseStamped保留非零源时间戳，旧/未来/倒退戳及重复源戳停止推进时均失效；源年龄与单调墙钟进展年龄任一达到既有 input_max_age_s 即拒绝。重复回调不续租。输入世界变更撤销旧 generation；独立 fork worker 执行规划，控制/ROS 回调不等待长搜索。计划有效期按ROS测量时钟判，单调墙钟 `~wall_watchdog_s` 提供独立租约；终端停车锁存与可重规划瞬态零速分别处理。`~pause_planning` 仅用于故障注入。
@@ -89,4 +89,4 @@ python3 -B navigation/algorithms/planning/local/spatial/local_native/demo.py --o
 
 `runtime_probe.py --out /tmp/a5-ros.json` 在已有专用 master 上创建/退净节点，含移动盒、短转层、封路、定位失效、规划刷新暂停探针；`--case dynamic` 仅跑子集并标 complete_suite=false。它用实收命令零阶保持积分和完整 execution_trace 评价，明确 gazebo=false/dynamics=false，不能当接触动力学证据。
 
-Gazebo 动态方盒、真实激光停车和 MuJoCo 单策略接触执行已有各自历史运行记录，见[进度](../../../../../../note/进度/v8/README.md)；不能继续使用早期“尚无任何 ROS/Gazebo 结果”的说法，也不能由局部实验扩大为生产、任意四足步态或真机验收。本文未复跑这些实验。
+Gazebo 动态方盒、真实激光停车和 MuJoCo 单策略接触执行已有各自历史运行记录，见[进度](../../../../../../note/进度/nav/README.md)；不能继续使用早期“尚无任何 ROS/Gazebo 结果”的说法，也不能由局部实验扩大为生产、任意四足步态或真机验收。本文未复跑这些实验。

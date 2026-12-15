@@ -249,7 +249,7 @@ class Probe:
         self.goal_pub = rospy.Publisher(self.prefix + '/goal', PoseStamped, queue_size=1, latch=True)
         self.obstacle_pub = rospy.Publisher(self.prefix + '/obstacles', String, queue_size=1)
         self.loc_pub = rospy.Publisher(self.prefix + '/localization', Bool, queue_size=1)
-        self.hold_pub = rospy.Publisher('/lite3/supervisor/hold', Bool, queue_size=1, latch=True)
+        self.hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=1, latch=True)
         self.subs = [
             rospy.Subscriber('/sim/odom_gt', Odometry, self.on_odom, queue_size=1),
             rospy.Subscriber('/rslidar_points', PointCloud2, self.on_cloud, queue_size=1),
@@ -772,7 +772,7 @@ def main():
     rospy.init_node('a5_gazebo_probe', anonymous=True, disable_signals=True)
     probe = Probe(args)
     error = None
-    with tempfile.TemporaryDirectory(prefix='v8_a5_gazebo_') as work:
+    with tempfile.TemporaryDirectory(prefix='nav_a5_gazebo_') as work:
         try:
             probe.run(Path(work))
         except Exception as exc:

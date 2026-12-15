@@ -24,11 +24,11 @@ from nav_platform.runtime.real_gate import MotionGate  # noqa: E402
 
 
 def main():
-    rospy.init_node('v8_loc_motion_gate')
-    localization_topic = rospy.get_param('~localization_topic', '/v8/local/localization_ok')
-    status_topic = rospy.get_param('~carrier_status_topic', '/v8/3d/carrier/status')
-    cancel_topic = rospy.get_param('~cancel_topic', '/v8/bt/cancel')
-    gate_status_topic = rospy.get_param('~gate_status_topic', '/v8/safety/loc_gate/status')
+    rospy.init_node('nav_loc_motion_gate')
+    localization_topic = rospy.get_param('~localization_topic', '/nav/local/localization_ok')
+    status_topic = rospy.get_param('~carrier_status_topic', '/nav/3d/carrier/status')
+    cancel_topic = rospy.get_param('~cancel_topic', '/nav/bt/cancel')
+    gate_status_topic = rospy.get_param('~gate_status_topic', '/nav/safety/loc_gate/status')
     republish_s = float(rospy.get_param('~republish_s', 2.0))
     rate_hz = float(rospy.get_param('~rate_hz', 20.0))
 

@@ -57,8 +57,8 @@ def main():
     from sensor_msgs.msg import Imu, PointCloud2
     from std_msgs.msg import String
     catalog = config.load_components(FRAMEWORK / 'fixtures' / 'manifests')
-    catalog['components']['v8.fw.hdl_nodelet_group']['launch']['plugins'][0][
-        'params']['globalmap_pcd'] = ('/repo/note/进度/v8/M5/26-10-27/evidence/'
+    catalog['components']['nav.fw.hdl_nodelet_group']['launch']['plugins'][0][
+        'params']['globalmap_pcd'] = ('/repo/note/进度/nav/M5/26-10-27/evidence/'
                                       'R773/m1_world_synth_v4.pcd')
     graph = config.load_graph(FRAMEWORK / 'fixtures' / 'graphs'
                               / 'graph_localization_compare.yaml')
@@ -163,13 +163,13 @@ def main():
         mux_runner = runtime.ProcessRunner(runtime.build_specs(mux_plan, mux_catalog)[0],
                                           command, ready_marker=marker)
         mux_runner.start()
-        pose_a = rospy.Publisher('/v8/local/pose_in_a', PoseStamped, queue_size=2)
-        pose_b = rospy.Publisher('/v8/local/pose_in_b', PoseStamped, queue_size=2)
-        select = rospy.Publisher('/v8/local/pose_select', String, queue_size=2)
+        pose_a = rospy.Publisher('/nav/local/pose_in_a', PoseStamped, queue_size=2)
+        pose_b = rospy.Publisher('/nav/local/pose_in_b', PoseStamped, queue_size=2)
+        select = rospy.Publisher('/nav/local/pose_select', String, queue_size=2)
         outputs, statuses = [], []
-        rospy.Subscriber('/v8/local/pose', PoseStamped,
+        rospy.Subscriber('/nav/local/pose', PoseStamped,
                          lambda m: outputs.append(time.monotonic()), queue_size=20)
-        rospy.Subscriber('/v8/local/pose_mux/status', String,
+        rospy.Subscriber('/nav/local/pose_mux/status', String,
                          lambda m: statuses.append(json.loads(m.data)), queue_size=20)
 
         def adapt(odom):

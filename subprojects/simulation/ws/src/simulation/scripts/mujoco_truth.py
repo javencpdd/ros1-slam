@@ -11,9 +11,9 @@ import mujoco
 
 
 def main():
-    rospy.init_node('v8_mujoco_truth')
+    rospy.init_node('nav_mujoco_truth')
     xml = rospy.get_param('~xml')
-    truth_topic = rospy.get_param('~truth_topic', '/v8/verify/truth_mj')
+    truth_topic = rospy.get_param('~truth_topic', '/nav/verify/truth_mj')
     model_name = rospy.get_param('~model_name', 'probe')
     rate_hz = float(rospy.get_param('~rate_hz', 10.0))
     model = mujoco.MjModel.from_xml_path(xml)

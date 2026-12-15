@@ -19,8 +19,8 @@ from std_msgs.msg import String
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--topic', default='/v8/local/obstacles')
-    ap.add_argument('--pose-topic', default='/v8/local/pose_plan')
+    ap.add_argument('--topic', default='/nav/local/obstacles')
+    ap.add_argument('--pose-topic', default='/nav/local/pose_plan')
     ap.add_argument('--trigger-x', type=float, default=4.95)
     ap.add_argument('--box-x', type=float, default=4.5)
     ap.add_argument('--box-y', type=float, default=2.45)

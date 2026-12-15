@@ -51,7 +51,7 @@
 
   <!-- ★map←camera_init 静态锚点★（2026-11-27 补）：faster_lio 的世界系是 camera_init（取首帧位姿为原点），
        而 v8 的 loc 节点按 `frame: map` 工作、每条 /Odometry 都要查 map←camera_init；
-       不给这条 TF 时回调每帧抛异常（localization_node.py:94/102），/v8/local/pose 无输出、编排只起 6/10。
+       不给这条 TF 时回调每帧抛异常（localization_node.py:94/102），/nav/local/pose 无输出、编排只起 6/10。
        语义＝"LIO 的世界原点就是机器人在 map 里的出生位姿"，所以平移取 spawn、yaw 取 spawn_yaw，
        **由调用方按实际放置点传参**，不在代码里写死。 -->
   <arg name="map_spawn_x" default="0"/>
@@ -71,7 +71,7 @@
   <!-- ★body→base_link 不再由本文件发布（v9.1 R2-03，2026-12-01）★
        原来这里写死 args="0.08799 0 -0.328415 0 -0.261799 0"（雷达口径），
        而定位适配器用 IMU 口径算 T2，两者实读差 5.1 cm（R0-03 D1）。
-       现在这条边由 v8.fw.localization_source 用 schema v2 单源外参
+       现在这条边由 nav.fw.localization_source 用 schema v2 单源外参
        navigation/robots/calibration/calibration/robot_extrinsics.json
        中选中 Profile 的派生值发出（publish_tf: true），
        本文件不再持有任何 T2 数值——否则就是第二个外参来源。 -->

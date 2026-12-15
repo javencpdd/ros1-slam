@@ -31,10 +31,10 @@
     "labelScaleFactor": 1
    },
    "topics": {
-    "/v8/local/pose": {
+    "/nav/local/pose": {
      "visible": true
     },
-    "/v8/3d/global/path": {
+    "/nav/3d/global/path": {
      "visible": true
     },
     "/visualization/replay/goal": {
@@ -54,7 +54,7 @@
    "transforms": {}
   },
   "RawMessages!safety": {
-   "topicName": "/v8/safety/status"
+   "topicName": "/nav/safety/status"
   }
  },
  "globalVariables": {},

@@ -21,9 +21,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def main():
-    rospy.init_node('v8_permit_keeper')
-    permit_topic = rospy.get_param('~permit_topic', '/v8/safety/permit_request')
-    status_topic = rospy.get_param('~bt_status_topic', '/v8/bt/status')
+    rospy.init_node('nav_permit_keeper')
+    permit_topic = rospy.get_param('~permit_topic', '/nav/safety/permit_request')
+    status_topic = rospy.get_param('~bt_status_topic', '/nav/bt/status')
     def _as_list(value, default):
         """列表参数防呆：roslaunch 的 `<param value="[a]">` 会落成字符串，逐字符迭代
         会把 "[" 当成 source 发出去（实测：safety 判 E_SAFETY_SOURCE_UNKNOWN，
@@ -59,14 +59,14 @@ def main():
     # 被 E_SAFETY_NOT_ACTIVE 丢掉，后续轨迹结束 → /cmd_vel 恒零。
     # 边界：这里只**申请**（goal 不是运动许可），Safety 仍独立判健康/代次/锁存；
     # 任务一有 outcome 或超过 goal_hold_s 立即停手，不留常驻许可。
-    goal_topic = rospy.get_param('~goal_topic', '/v8/bt/goal')
+    goal_topic = rospy.get_param('~goal_topic', '/nav/bt/goal')
     goal_hold_s = float(rospy.get_param('~goal_hold_s', 5.0))
-    stop_status_topic = rospy.get_param('~stop_status_topic', '/v8/safety/stop_status')
+    stop_status_topic = rospy.get_param('~stop_status_topic', '/nav/safety/stop_status')
     state = {'active': False, 'blocked': None, 'head': '',
              'goal_seen_at': None, 'stopped': True, 'stopped_seq': 0,
              'goal_pending': False, 'last_seq': 0}
     pub = rospy.Publisher(permit_topic, String, queue_size=5)
-    safety_status_topic = rospy.get_param('~safety_status_topic', '/v8/safety/status')
+    safety_status_topic = rospy.get_param('~safety_status_topic', '/nav/safety/status')
     enable_service = rospy.get_param('~enable_service', '/safety_core/enable')
 
     def on_goal(_msg):

@@ -5,7 +5,7 @@
 本件做三件事：
   1. 按 `data/maps/combos/<id>.json` 解析四个路径，逐一确认存在并记 sha256；
   2. 若给了渲染好的 launch（`--launch`），核验其中 `map_json` 是否**指向该组合**的支撑图；
-  3. 若给了运行中的 `/v8_map_status`（`--status-json`），核验其 `sha256` 与文件一致 ——
+  3. 若给了运行中的 `/nav_map_status`（`--status-json`），核验其 `sha256` 与文件一致 ——
      即"运行时真正加载的那份"就是组合里登记的那份。
 
 判定：任一文件缺失 / 路径与组合不符 / 运行期 sha 与文件不符 ⇒ FAIL。
@@ -25,7 +25,7 @@ ROOT = '/opt/ros1-slam'
 
 
 def load_status(path):
-    """读 `/v8_map_status`：兼容 `rostopic echo` 的 `data: "..."` 包装。"""
+    """读 `/nav_map_status`：兼容 `rostopic echo` 的 `data: "..."` 包装。"""
     text = open(path, encoding='utf-8').read().strip()
     # rostopic echo 会把长字符串按 `\` + 换行折断，JSON 不认这种续行，先接回去
     text = text.replace('\\\n', '')
@@ -63,7 +63,7 @@ def main():
     ap.add_argument('--runtime', action='store_true',
                     help='核验运行期实际加载的 World/PCD（world 取 gzserver 命令行、pcd 取 /gms/globalmap_pcd）')
     ap.add_argument('--from-ros', action='store_true',
-                    help='直接订阅 /v8_map_status（避免解析 rostopic echo 的包装文本）')
+                    help='直接订阅 /nav_map_status（避免解析 rostopic echo 的包装文本）')
     args = ap.parse_args()
 
     combo_path = os.path.join(args.root, 'navigation/platform/nav_platform/framework/fixtures/map_combos', args.combo + '.json')
@@ -153,7 +153,7 @@ def main():
             import rospy
             from std_msgs.msg import String
             rospy.init_node('check_map_combo', anonymous=True)
-            msg = rospy.wait_for_message('/v8_map_status', String, timeout=10)
+            msg = rospy.wait_for_message('/nav_map_status', String, timeout=10)
             status = json.loads(msg.data)
         except Exception as error:
             status = {}

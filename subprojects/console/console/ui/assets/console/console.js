@@ -48,29 +48,29 @@
 
   const TOPIC_SPECS = [
     { topic: '/cmd_vel', type: 'geometry_msgs/Twist', label: '/cmd_vel', expect: 20 },
-    { topic: '/v8/3d/global/path', type: 'nav_msgs/Path', label: '/v8/3d/global/path', expect: 0 },
-    { topic: '/v8/local/trajectory', type: 'nav_msgs/Path', label: '/v8/local/trajectory', expect: 10 },
-    { topic: '/v8/local/pose', type: 'geometry_msgs/PoseStamped', label: '/v8/local/pose', expect: 20 },
+    { topic: '/nav/3d/global/path', type: 'nav_msgs/Path', label: '/nav/3d/global/path', expect: 0 },
+    { topic: '/nav/local/trajectory', type: 'nav_msgs/Path', label: '/nav/local/trajectory', expect: 10 },
+    { topic: '/nav/local/pose', type: 'geometry_msgs/PoseStamped', label: '/nav/local/pose', expect: 20 },
     { topic: '/tf', type: 'tf2_msgs/TFMessage', label: '/tf', expect: 20 },
     { topic: '/tf_static', type: 'tf2_msgs/TFMessage', label: '/tf_static', expect: 0 },
     { topic: '/move_base/status', type: 'actionlib_msgs/GoalStatusArray', label: '/move_base/status', expect: 5 },
     { topic: '/move_base/global_costmap/costmap', type: 'nav_msgs/OccupancyGrid', label: '/move_base/global_costmap/costmap', expect: 1 },
     { topic: '/move_base/local_costmap/costmap', type: 'nav_msgs/OccupancyGrid', label: '/move_base/local_costmap/costmap', expect: 1 },
-    { topic: '/v8/bt/status', type: 'std_msgs/String', label: '/v8/bt/status', expect: 2 },
+    { topic: '/nav/bt/status', type: 'std_msgs/String', label: '/nav/bt/status', expect: 2 },
     { topic: '/map', type: 'nav_msgs/OccupancyGrid', label: '/map', expect: 1 },
   ];
   const AD_TOPICS = [
     ['/move_base_simple/goal', 'geometry_msgs/PoseStamped'],
     ['/initialpose', 'geometry_msgs/PoseWithCovarianceStamped'],
-    ['/v8/3d/global/start', 'geometry_msgs/PoseStamped'],
-    ['/v8/bt/goal', 'geometry_msgs/PoseStamped'],
-    ['/v8/bt/cancel', 'std_msgs/String'],
-    ['/v8/bt/goal_mission', 'std_msgs/String'],
-    ['/lite3/teleop/app_cmd_vel', 'geometry_msgs/Twist'],
-    ['/lite3/safety/estop_cmd_vel', 'geometry_msgs/Twist'],
+    ['/nav/3d/global/start', 'geometry_msgs/PoseStamped'],
+    ['/nav/bt/goal', 'geometry_msgs/PoseStamped'],
+    ['/nav/bt/cancel', 'std_msgs/String'],
+    ['/nav/bt/goal_mission', 'std_msgs/String'],
+    ['/robot/teleop/app_cmd_vel', 'geometry_msgs/Twist'],
+    ['/robot/safety/estop_cmd_vel', 'geometry_msgs/Twist'],
   ];
-  const TELEOP_TOPIC = '/lite3/teleop/app_cmd_vel';
-  const ESTOP_TOPIC = '/lite3/safety/estop_cmd_vel';
+  const TELEOP_TOPIC = '/robot/teleop/app_cmd_vel';
+  const ESTOP_TOPIC = '/robot/safety/estop_cmd_vel';
 
   let bridge = null;
   let online = false;
@@ -1440,7 +1440,7 @@
         ' ｜ 逐目标超时 ' + mission.timeoutS + ' s ｜ 失败' +
         (mission.continueOnFail ? '继续' : '停止'));
     if (mission.mode === '3d') {
-      log('3D 到点判据＝BT /v8/bt/status 回执（可视化载体位姿只用于统计，不再判到点）');
+      log('3D 到点判据＝BT /nav/bt/status 回执（可视化载体位姿只用于统计，不再判到点）');
     }
     sendMissionGoal();
   }
@@ -1481,7 +1481,7 @@
       mission.lastPose = { x: robot.x, y: robot.y };
       const goal = mission.goal;
       mission.error = Math.hypot(goal.x - robot.x, goal.y - robot.y);
-      // 3D mode: arrival is owned by the BT /v8/bt/status events.  The
+      // 3D mode: arrival is owned by the BT /nav/bt/status events.  The
       // visualised carrier pose is used for metrics only, never as a verdict.
       if (mission.mode !== '3d') {
         if (mission.error <= 0.25) {
@@ -1739,9 +1739,9 @@
   }
 
   // ---------------------------------------------------------------- viz backend
-  // 网页内建 / Foxglove 二选一。Foxglove 模式停网页侧重载，只留 /v8/bt/status。
+  // 网页内建 / Foxglove 二选一。Foxglove 模式停网页侧重载，只留 /nav/bt/status。
   const VIZ_HEAVY_TOPICS = TOPIC_SPECS.map((spec) => spec.topic)
-    .filter((topic) => topic !== '/v8/bt/status');
+    .filter((topic) => topic !== '/nav/bt/status');
   let vizMode = 'web';
 
   function applyVizMode(mode, userAction) {
@@ -1765,7 +1765,7 @@
       }
       fetch(agentBase() + '/api/stacks/voxel_stream/stop', { method: 'POST' })
         .catch(() => {});
-      log('已切到 Foxglove：停服务端体素流/实时点云/3D 与重载订阅（保留 /v8/bt/status）；'
+      log('已切到 Foxglove：停服务端体素流/实时点云/3D 与重载订阅（保留 /nav/bt/status）；'
           + 'rosbridge 保持给 Foxglove 用', 'ok');
     } else {
       if (bridge && online) setupSubscriptions();
@@ -1788,7 +1788,7 @@
     if (!rate) return;
     rate.count += 1;
     rate.last = performance.now();
-    if (topic === '/v8/local/pose') {
+    if (topic === '/nav/local/pose') {
       if (msg.pose && msg.pose.position) {
         setRobotPose(msg.pose.position.x, msg.pose.position.y,
                      quatYaw(msg.pose.orientation), msg.pose.position.z);
@@ -1817,17 +1817,17 @@
       el.tfTree.textContent = Array.from(tfPairs.keys()).sort().slice(0, 120).join('\n') || '（尚无 TF）';
       computeRobot();
       draw();
-    } else if (topic === '/v8/3d/global/path') {
+    } else if (topic === '/nav/3d/global/path') {
       overlay.global = msg;
       updatePathState();
       draw();
-    } else if (topic === '/v8/local/trajectory') {
+    } else if (topic === '/nav/local/trajectory') {
       overlay.local = msg;
       updatePathState();
       draw();
     } else if (topic === '/move_base/status') {
       updateMbf(msg);
-    } else if (topic === '/v8/bt/status') {
+    } else if (topic === '/nav/bt/status') {
       onBtStatus(msg);
     }
   }
@@ -2021,7 +2021,7 @@
       stopMission('急停');
       stopTeleop(true);
       publishEstop(0, 0);
-      log('急停：持续发 /lite3/safety/estop_cmd_vel 零速；解锁前遥控锁定', 'err');
+      log('急停：持续发 /robot/safety/estop_cmd_vel 零速；解锁前遥控锁定', 'err');
       cancel2d();
     } else {
       publishEstop(0, 0);
@@ -2166,7 +2166,7 @@
     });
     if (el.btCancel) el.btCancel.addEventListener('click', () => {
       const seq = Math.floor(Date.now() / 1000);
-      if (pub('/v8/bt/cancel', 'std_msgs/String', { data: seq + ':all:ui' })) {
+      if (pub('/nav/bt/cancel', 'std_msgs/String', { data: seq + ':all:ui' })) {
         log('已发 BT 取消（seq ' + seq + '），等待执行端 ack', 'ok');
       }
     });

@@ -1,4 +1,4 @@
-/* Offline tests for the /v8/bt/status mission decision.
+/* Offline tests for the /nav/bt/status mission decision.
    Run: node scripts/console/test_mission_events.js */
 'use strict';
 
@@ -118,9 +118,9 @@ const iModule = html.indexOf('assets/console/mission_events.js');
 const iMain = html.indexOf('assets/console/console.js');
 check(iModule >= 0 && iMain >= 0 && iModule < iMain,
       'console.html loads mission_events before console.js');
-check(js.indexOf("topic === '/v8/bt/status'") >= 0 &&
+check(js.indexOf("topic === '/nav/bt/status'") >= 0 &&
       js.indexOf('onBtStatus(msg)') >= 0,
-      'onTopic dispatches /v8/bt/status to onBtStatus');
+      'onTopic dispatches /nav/bt/status to onBtStatus');
 check(js.indexOf('window.MissionEvents.classify') >= 0 &&
       js.indexOf('mission.btSentSeq') >= 0,
       'mission uses the shared decision module');

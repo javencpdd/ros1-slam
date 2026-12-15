@@ -342,14 +342,16 @@ stage_b() {
   # 的 `bringup`，包名解析会撞出
   #   RLException: multiple files named [mode_sim_bt.launch] in package [bringup]
   # 于是 /clock 永远等不到、整段判 FAIL。这里优先用 ws/src 下的规范件；找不到再退回包名。
-  local bt_launch
+  local bt_launch bt_cmd
   bt_launch=$(ls -1 "${M2_WS:-/opt/ros1-slam/ws}/src"/*/bringup/launch/mode_sim_bt.launch 2>/dev/null | head -1)
-  roslaunch "${bt_launch:-bringup}" ${bt_launch:+} \
+  # install 模式（M2_WS 不存在）回退到包名解析时，必须带 launch 文件名，否则 roslaunch 无参即退
+  bt_cmd=("$bt_launch"); [ -z "$bt_launch" ] && bt_cmd=(bringup mode_sim_bt.launch)
+  roslaunch "${bt_cmd[@]}" \
             ${TF_SOURCE:+tf_source:=$TF_SOURCE} > "$LOGDIR/btB.log" 2>&1 &
   wait_topic /clock 300 || { echo "FAIL B: /clock 未出"; return 1; }
   wait_topic /rslidar_points 480 || { echo "FAIL B: /rslidar_points 未出"; return 1; }
   timeout 60 rostopic echo -n 1 /cmd_vel >/dev/null 2>&1 || true
-  # 就绪门 → /v8/bt/goal（goal＝起点+3m）→ 等 BT outcome 或 120 s sim 预算
+  # 就绪门 → /nav/bt/goal（goal＝起点+3m）→ 等 BT outcome 或 120 s sim 预算
   python3 - <<'PYEOF' > "$LOGDIR/stageB.txt" 2>&1
 import math, time, json, rospy
 from std_msgs.msg import Bool, String
@@ -362,20 +364,20 @@ S=dict(gt=None,odom=None,pose=None,obs_at=None,loc=None,bts=None,goal_sent=False
 rospy.Subscriber('/gazebo/model_states', ModelStates, lambda m:[S.update(gt=(p.position.x,p.position.y))
     for p,n in zip(m.pose,m.name) if n=='lite3_planar'] and None, queue_size=1)
 rospy.Subscriber('/sim/odom_gt', Odometry, lambda m:S.update(odom=m), queue_size=2)  # 批1/F-D：/Odometry 归 faster_lio
-rospy.Subscriber('/v8/local/pose', PoseStamped, lambda m:S.update(pose=m), queue_size=1)
-rospy.Subscriber('/v8/local/obstacles', String,
+rospy.Subscriber('/nav/local/pose', PoseStamped, lambda m:S.update(pose=m), queue_size=1)
+rospy.Subscriber('/nav/local/obstacles', String,
                  lambda m:S.update(obs_at=rospy.get_rostime().to_sec()), queue_size=1)
-rospy.Subscriber('/v8/local/localization_ok', Bool, lambda m:S.update(loc=m.data), queue_size=1)
+rospy.Subscriber('/nav/local/localization_ok', Bool, lambda m:S.update(loc=m.data), queue_size=1)
 def on_bts(m):
     try: S.update(bts=json.loads(m.data))
     except Exception: pass
-rospy.Subscriber('/v8/bt/status', String, on_bts, queue_size=1)
+rospy.Subscriber('/nav/bt/status', String, on_bts, queue_size=1)
 POSE_ERR={'E_LOCAL_POSE_STALE','E_LOCAL_POSE_INVALID','E_LOCAL_LOCALIZATION'}
 def on_ls(m):
     try: r=(json.loads(m.data) or {}).get('reason') or ''
     except Exception: return
     if S['goal_sent'] and r in POSE_ERR: S['poseerr']+=1
-rospy.Subscriber('/v8/local/status', String, on_ls, queue_size=5)
+rospy.Subscriber('/nav/local/status', String, on_ls, queue_size=5)
 
 w0=time.time()
 while (S['gt'] is None or S['odom'] is None) and time.time()-w0<60: time.sleep(0.1)
@@ -396,10 +398,10 @@ def gate_wait(name, fn):
         time.sleep(0.3)
     print('SMOKE gate_%s=FAIL t=%.1fs' % (name, time.time()-gate_t0)); return False
 def support_map_ok():
-    d = json.loads(rospy.wait_for_message('/v8_support_map', String, timeout=2.0).data)
+    d = json.loads(rospy.wait_for_message('/nav_support_map', String, timeout=2.0).data)
     return bool(d.get('surfaces'))
 ok_smap = gate_wait('support_map', support_map_ok)
-ok_bt   = gate_wait('bt_lease', lambda: rospy.wait_for_message('/v8/bt/lease', Bool, timeout=2.0).data is not None)
+ok_bt   = gate_wait('bt_lease', lambda: rospy.wait_for_message('/nav/bt/lease', Bool, timeout=2.0).data is not None)
 ok_loc  = gate_wait('loc_ok',    lambda: S['loc'] is True)
 ok_tf   = gate_wait('tf_robot',  lambda: tf_.canTransform('map', 'base_link', rospy.Time(0)))
 # —— 输入新鲜度门（G5'/G5c2'，取代旧 TF 时基门）：pose 50 Hz / obstacles 10 Hz 各连续 3 次 ≤1.0 s ——
@@ -528,7 +530,7 @@ if not all(gate.values()):
 print('SMOKE gate=PASS t=%.1fs' % (time.time()-gate_t0))
 g=PoseStamped(); g.header.frame_id='map'; g.header.stamp=rospy.Time.now()
 g.pose.position.x=gx; g.pose.position.y=gy; g.pose.orientation.w=1.0
-pub=rospy.Publisher('/v8/bt/goal', PoseStamped, queue_size=5)
+pub=rospy.Publisher('/nav/bt/goal', PoseStamped, queue_size=5)
 time.sleep(0.5)
 t0=rospy.get_rostime(); t0w=time.time(); S['goal_sent']=True; pub.publish(g)
 print('SMOKE SIMNOW point=goal_send sim_now=%.2fs' % t0.to_sec())

@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.mux_dual",
+ "id": "nav.fw.mux_dual",
  "version": "0.1.0",
  "roles": [
   "safety_arbiter"
@@ -30,19 +30,19 @@
     "name": "cmd_a",
     "type": "geometry_msgs/Twist",
     "required": false,
-    "topic": "/v8/handover/cmd_a"
+    "topic": "/nav/handover/cmd_a"
    },
    {
     "name": "cmd_b",
     "type": "geometry_msgs/Twist",
     "required": false,
-    "topic": "/v8/handover/cmd_b"
+    "topic": "/nav/handover/cmd_b"
    },
    {
     "name": "hold",
     "type": "std_msgs/Bool",
     "required": false,
-    "topic": "/lite3/supervisor/hold"
+    "topic": "/robot/supervisor/hold"
    }
   ],
   "outputs": [

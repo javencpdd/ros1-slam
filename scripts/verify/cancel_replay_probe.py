@@ -2,8 +2,8 @@
 """取消反控（原子通道版）：证明"取消＝任务撤销"是可区分的判据，不是靠运气。
 
 三相位，缺一不可：
-  S 播种：用 mission=M 走**原子通道** `/v8/3d/global/path_task` 下发一次 ⇒ 必须被收；
-  R 重放：在 `/v8/local/cancel` 发取消后，把**同一条 mission M 原样**再发一次
+  S 播种：用 mission=M 走**原子通道** `/nav/3d/global/path_task` 下发一次 ⇒ 必须被收；
+  R 重放：在 `/nav/local/cancel` 发取消后，把**同一条 mission M 原样**再发一次
           （内容不变、位姿消息自带的时间戳是全新的）⇒ 必须以 `task_revoked` 拒绝；
   N 新任务：mission=M+1 ⇒ 必须被收（反控：撤销只封旧 mission，不能把系统锁死）。
 
@@ -39,9 +39,9 @@ def main():
     ap.add_argument('--y', type=float, default=2.45)
     ap.add_argument('--mission', type=int, default=1, help='播种用的 mission_id')
     ap.add_argument('--cancel-seq', type=int, default=5)
-    ap.add_argument('--path-task-topic', default='/v8/3d/global/path_task')
-    ap.add_argument('--status-topic', default='/v8/3d/path_goal/status')
-    ap.add_argument('--cancel-topic', default='/v8/local/cancel')
+    ap.add_argument('--path-task-topic', default='/nav/3d/global/path_task')
+    ap.add_argument('--status-topic', default='/nav/3d/path_goal/status')
+    ap.add_argument('--cancel-topic', default='/nav/local/cancel')
     ap.add_argument('--settle-s', type=float, default=1.5)
     ap.add_argument('--out', default='')
     args = ap.parse_args()

@@ -36,7 +36,7 @@ def _token(value, name):
 
 
 def goal_wire(goal, index, total, identity):
-    """Pose + policy + identity in one flat string (BT /v8/bt/goal_mission).
+    """Pose + policy + identity in one flat string (BT /nav/bt/goal_mission).
 
     ★身份是必填的★：BT 侧准入要求 req/mission/session/robot/kind/rev/seq 齐全，
     缺一项就 `E_TASK_FIELD_MISSING` 拒收。这里不再提供"只发位姿"的默认值 ——

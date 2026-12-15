@@ -33,8 +33,8 @@ sys.path.insert(0, FRAMEWORK)
 import swapsequence  # noqa: E402
 from safety_bridge import RosSafetyGate  # noqa: E402
 
-STATUS = '/v8/safety/status'
-STOP = '/v8/safety/stop'
+STATUS = '/nav/safety/status'
+STOP = '/nav/safety/stop'
 
 
 class StubRunner(object):
@@ -113,7 +113,7 @@ def start_health_stub(source_id='localization', ttl_s=1.0):
     为什么探针要自带：Safety 的许可前置是"健康事实成立"，没人在发就永远是 HOLD，
     那是环境缺失（INVALID），不是换选失败。这里只发事实，不授许可、不发速度。
     """
-    pub = rospy.Publisher('/v8/safety/health', String, queue_size=5)
+    pub = rospy.Publisher('/nav/safety/health', String, queue_size=5)
     stop = threading.Event()
 
     def loop():

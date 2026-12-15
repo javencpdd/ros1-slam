@@ -41,7 +41,7 @@ def main():
     from std_msgs.msg import String
     from std_srvs.srv import Trigger, TriggerResponse
 
-    rospy.init_node('v8_support_planner_topic')
+    rospy.init_node('nav_support_planner_topic')
     frame = rospy.get_param('~frame', 'map')
     budget = int(rospy.get_param('~budget', 20000))
     require_route_binding = rospy.get_param('~require_route_binding', False)
@@ -51,11 +51,11 @@ def main():
               for key in ('min_clearance_m', 'robot_radius_m', 'robot_height_m')}
     goal_surface_id = rospy.get_param('~surface_hint', None)
     from std_msgs.msg import String as _String
-    path_meta_pub = rospy.Publisher(rospy.get_param('~path_meta_topic', '/v8/3d/global/path_meta'),
+    path_meta_pub = rospy.Publisher(rospy.get_param('~path_meta_topic', '/nav/3d/global/path_meta'),
                                     _String, queue_size=10)
-    path_task_pub = rospy.Publisher(rospy.get_param('~path_task_topic', '/v8/3d/global/path_task'),
+    path_task_pub = rospy.Publisher(rospy.get_param('~path_task_topic', '/nav/3d/global/path_task'),
                                     _String, queue_size=10)
-    route_topic = rospy.get_param('~route_topic', '/v8/local/route')
+    route_topic = rospy.get_param('~route_topic', '/nav/local/route')
     route_pub = rospy.Publisher(route_topic, _String, queue_size=5, latch=False)
     path_pub = rospy.Publisher(rospy.get_param('~path_topic', '/global_path'),
                                Path, queue_size=1, latch=True)
@@ -66,7 +66,7 @@ def main():
              # 必须原样带到 path 上——下游 path_goal 用它区分"同一任务的滚动重发"与"新任务"，
              # 只看时间戳无法区分（旧任务刷新时间戳照样会来）。
              'goal_seq': 0,
-             # ★任务身份快照★：由 /v8/bt/goal_meta 提供（mission_id/path_revision/waypoint_index/
+             # ★任务身份快照★：由 /nav/bt/goal_meta 提供（mission_id/path_revision/waypoint_index/
              # execution_generation）。**在请求时快照**，异步结果回写时只用这份快照，
              # 绝不读"最新的"共享值给旧结果盖章。
              'goal_meta': None, 'goal_identity': {}, 'reference_identity': None,
@@ -212,9 +212,9 @@ def main():
                 replan()
         return callback
 
-    rospy.Subscriber(rospy.get_param('~map_topic', '/v8_support_map'), String,
+    rospy.Subscriber(rospy.get_param('~map_topic', '/nav_support_map'), String,
                      on_map, queue_size=1)
-    rospy.Subscriber(rospy.get_param('~start_topic', '/v8/global/start'), PoseStamped,
+    rospy.Subscriber(rospy.get_param('~start_topic', '/nav/global/start'), PoseStamped,
                      on_pose('start'), queue_size=1)
     def on_goal_task(message):
         """★原子任务★：身份与位姿同一条消息，直接设置 state（不依赖跨话题顺序）。"""
@@ -260,7 +260,7 @@ def main():
                          goal_seq=meta['mission_id'], reference_identity=reference)
             replan()
 
-    rospy.Subscriber(rospy.get_param('~goal_task_topic', '/v8/bt/goal_task'),
+    rospy.Subscriber(rospy.get_param('~goal_task_topic', '/nav/bt/goal_task'),
                      _String, on_goal_task, queue_size=5)
 
     def on_goal_meta(message):
@@ -273,7 +273,7 @@ def main():
         state['goal_meta'] = {k: int(value.get(k, 0)) for k in
                               ('mission_id', 'path_revision', 'waypoint_index', 'execution_generation')}
 
-    rospy.Subscriber(rospy.get_param('~goal_meta_from_bt', '/v8/bt/goal_meta'),
+    rospy.Subscriber(rospy.get_param('~goal_meta_from_bt', '/nav/bt/goal_meta'),
                      _String, on_goal_meta, queue_size=10)
 
     _goal_cb = on_pose('goal')
@@ -288,7 +288,7 @@ def main():
             state['goal_seq'] = 0
         _goal_cb(message)
 
-    rospy.Subscriber(rospy.get_param('~goal_topic', '/v8/global/goal'), PoseStamped,
+    rospy.Subscriber(rospy.get_param('~goal_topic', '/nav/global/goal'), PoseStamped,
                      on_goal, queue_size=1)
     rospy.Service(rospy.get_param('~cancel_service',
                                  rospy.get_name() + '/cancel'), Trigger, on_cancel)

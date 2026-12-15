@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.dynamic_obstacles",
+ "id": "nav.fw.dynamic_obstacles",
  "version": "0.1.0",
  "roles": [
   "sensor_source"
@@ -32,19 +32,19 @@
    {
     "name": "pose",
     "type": "geometry_msgs/PoseStamped",
-    "topic": "/v8/local/pose"
+    "topic": "/nav/local/pose"
    }
   ],
   "outputs": [
    {
     "name": "obstacles",
     "type": "std_msgs/String",
-    "topic": "/v8/local/obstacles"
+    "topic": "/nav/local/obstacles"
    },
    {
     "name": "status",
     "type": "std_msgs/String",
-    "topic": "/v8/3d/perception/status"
+    "topic": "/nav/3d/perception/status"
    }
   ]
  },

@@ -93,10 +93,10 @@ def main():
             runners[iid] = runner
             time.sleep(.5)
         result['commands'] = commands
-        pose_pub = rospy.Publisher('/v8/local/pose', PoseStamped, queue_size=2)
-        goal_pub = rospy.Publisher('/v8/local/goal', PoseStamped, queue_size=2, latch=True)
-        localization_pub = rospy.Publisher('/v8/local/localization_ok', Bool, queue_size=2)
-        semantic_pub = rospy.Publisher('/v8/semantics/sem_support', String,
+        pose_pub = rospy.Publisher('/nav/local/pose', PoseStamped, queue_size=2)
+        goal_pub = rospy.Publisher('/nav/local/goal', PoseStamped, queue_size=2, latch=True)
+        localization_pub = rospy.Publisher('/nav/local/localization_ok', Bool, queue_size=2)
+        semantic_pub = rospy.Publisher('/nav/semantics/sem_support', String,
                                        queue_size=1, latch=True)
         feed = {'pose': (2.6, 2.0, .6), 'goal': (3.8, 2.8, .6)}
         lock = threading.Lock()
@@ -125,7 +125,7 @@ def main():
         thread = threading.Thread(target=feed_loop, daemon=True)
         thread.start()
         obstacle_status = {'value': None}
-        rospy.Subscriber('/v8/local/obstacles/status', String,
+        rospy.Subscriber('/nav/local/obstacles/status', String,
                          lambda message: obstacle_status.update(
                              value=json.loads(message.data)), queue_size=1)
 
@@ -138,7 +138,7 @@ def main():
             deadline = time.monotonic() + timeout
             while time.monotonic() < deadline:
                 try:
-                    payload = json.loads(rospy.wait_for_message('/v8/local/trajectory',
+                    payload = json.loads(rospy.wait_for_message('/nav/local/trajectory',
                                                                 String, timeout=2).data)
                 except Exception:
                     continue

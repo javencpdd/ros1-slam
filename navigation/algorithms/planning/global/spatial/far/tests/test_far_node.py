@@ -150,7 +150,7 @@ class StateTests(unittest.TestCase):
             self.assertAlmostEqual(length(points), 1.8, places=9)
 
     def test_13_main_path_never_carries_lookahead_point(self):
-        """`/global_path` 的末点必须就是航点本身；延长点只能走 `/v8/gait_guard/path`。
+        """`/global_path` 的末点必须就是航点本身；延长点只能走 `/nav/gait_guard/path`。
 
         `path_goal_node.py` 取 `poses[-1]` 当局部目标。延长点混进去，局部目标就被推到
         航点之外——车会越过 FAR 判断为安全的落点继续走。这条守的是「目标语义不被打折」。

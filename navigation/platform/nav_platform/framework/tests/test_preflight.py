@@ -70,8 +70,8 @@ class PreflightTests(unittest.TestCase):
                 if content is not None:
                     path.write_text(content, encoding='utf-8')
                 text = source.replace(
-                    '{id: local, component: v8.fw.local2d}',
-                    '{id: local, component: v8.fw.local2d, config: %s}' % name)
+                    '{id: local, component: nav.fw.local2d}',
+                    '{id: local, component: nav.fw.local2d, config: %s}' % name)
                 graph_path = base / 'graph.yaml'
                 graph_path.write_text(text, encoding='utf-8')
                 with self.assertRaises(config.FrameworkError) as caught:
@@ -126,7 +126,7 @@ class PreflightTests(unittest.TestCase):
         graph = config.load_graph(G_LOCAL_NATIVE)
         report = graph_mod.check(graph, catalog)
         self.assertEqual(report['startup_order'], ['local'])
-        self.assertEqual(report['command_writers'], {'/v8/local/cmd_vel_3d': 'local'})
+        self.assertEqual(report['command_writers'], {'/nav/local/cmd_vel_3d': 'local'})
         config_row = report['configs']['local']
         self.assertIn('experimental_config', config_row['keys'])
         self.assertIn('wall_watchdog_s', config_row['keys'])
@@ -144,7 +144,7 @@ class PreflightTests(unittest.TestCase):
         graph = config.load_graph(G_SEMANTIC_PLAN)
         report = graph_mod.check(graph, catalog)
         self.assertEqual(report['startup_order'], ['semantic', 'bridge', 'local'])
-        self.assertEqual(report['command_writers'], {'/v8/local/cmd_vel_3d': 'local'})
+        self.assertEqual(report['command_writers'], {'/nav/local/cmd_vel_3d': 'local'})
         self.assertEqual(report['bindings']['bridge']['semantic_map']['from'], 'semantic.map')
         self.assertIn('map_topic', report['configs']['local']['keys'])
         root = ET.fromstring(render.render_launch(graph, catalog, report))
@@ -205,7 +205,7 @@ class PreflightTests(unittest.TestCase):
                          ['cache_a', 'cache_b', 'merge', 'relay', 'provider',
                           'global', 'path_goal', 'local', 'mux3d', 'carrier'])
         self.assertEqual(report['command_writers'],
-                         {'/cmd_vel': 'mux3d', '/v8/local/cmd_vel_3d': 'local'})
+                         {'/cmd_vel': 'mux3d', '/nav/local/cmd_vel_3d': 'local'})
         self.assertEqual(report['bindings']['provider']['delta']['from'], 'relay.json')
         self.assertEqual(report['bindings']['local']['map']['from'], 'provider.map')
         self.assertEqual(report['bindings']['local']['goal']['from'], 'path_goal.goal')

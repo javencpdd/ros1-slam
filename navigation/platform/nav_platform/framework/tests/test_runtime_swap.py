@@ -42,7 +42,7 @@ class AssemblySwapTests(unittest.TestCase):
     def test_embedded_safety_refuses_swap(self):
         assembly = bare(True)
         assembly.plan = {'name': 'swap-test', 'instances': [
-            {'id': 'safety', 'component': 'v8.fw.safety_core'}]}
+            {'id': 'safety', 'component': 'nav.fw.safety_core'}]}
         with self.assertRaises(runtime.FrameworkError) as ctx:
             assembly.swap({}, {}, {}, object())
         self.assertEqual(ctx.exception.code, 'E_SWAP_SAFETY_IN_ASSEMBLY')

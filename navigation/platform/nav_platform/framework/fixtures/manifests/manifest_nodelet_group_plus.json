@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.fw.nodelet_group_plus",
+ "id": "nav.fw.nodelet_group_plus",
  "version": "0.1.0",
  "roles": [
   "middleware"
@@ -20,7 +20,7 @@
  "launch": {
   "kind": "nodelet_group",
   "package": "nodelet",
-  "manager": "v8_group_mgr",
+  "manager": "nav_group_mgr",
   "plugins": [
    {
     "type": "nodelet_tutorial_math/Plus",
@@ -36,14 +36,14 @@
    {
     "name": "in",
     "type": "std_msgs/Float64",
-    "topic": "/v8_group/plus/in"
+    "topic": "/nav_group/plus/in"
    }
   ],
   "outputs": [
    {
     "name": "out",
     "type": "std_msgs/Float64",
-    "topic": "/v8_group/plus/out"
+    "topic": "/nav_group/plus/out"
    }
   ]
  },

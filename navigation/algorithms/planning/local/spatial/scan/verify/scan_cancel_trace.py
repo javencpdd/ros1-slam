@@ -66,10 +66,10 @@ def attach(recorder):
                         vx=float(m.linear.x), wz=float(m.angular.z))
 
     def cap_cb(m):
-        recorder.record('/v8/safety/speed_cap', rospy.Time.now().to_sec(), data=float(m.data))
+        recorder.record('/nav/safety/speed_cap', rospy.Time.now().to_sec(), data=float(m.data))
 
     def hold_cb(m):
-        recorder.record('/lite3/supervisor/hold', rospy.Time.now().to_sec(), data=bool(m.data))
+        recorder.record('/robot/supervisor/hold', rospy.Time.now().to_sec(), data=bool(m.data))
 
     def rosout_cb(m):
         text = m.msg or ''
@@ -79,6 +79,6 @@ def attach(recorder):
                             data='%s:%s' % (m.name, text))
 
     rospy.Subscriber('/scan_planner/cmd_vel', Twist, cmd_in_cb, queue_size=200)
-    rospy.Subscriber('/v8/safety/speed_cap', Float32, cap_cb, queue_size=50)
-    rospy.Subscriber('/lite3/supervisor/hold', Bool, hold_cb, queue_size=50)
+    rospy.Subscriber('/nav/safety/speed_cap', Float32, cap_cb, queue_size=50)
+    rospy.Subscriber('/robot/supervisor/hold', Bool, hold_cb, queue_size=50)
     rospy.Subscriber('/rosout', Log, rosout_cb, queue_size=500)

@@ -489,11 +489,11 @@ class RosNavigationExecutor:
         self.startup_confirmed = False
         backend_action = rospy.get_param("~backend_action", "/navigation_executor/move_base")
         self.client = actionlib.SimpleActionClient(backend_action, MoveBaseAction)
-        self.result_pub = rospy.Publisher(rospy.get_param("~result_topic", "/v8/navigation/result"),
+        self.result_pub = rospy.Publisher(rospy.get_param("~result_topic", "/nav/navigation/result"),
                                           String, queue_size=20)
-        self.ack_pub = rospy.Publisher(rospy.get_param("~cancel_ack_topic", "/v8/navigation/cancel_ack"),
+        self.ack_pub = rospy.Publisher(rospy.get_param("~cancel_ack_topic", "/nav/navigation/cancel_ack"),
                                        String, queue_size=20)
-        self.status_pub = rospy.Publisher(rospy.get_param("~status_topic", "/v8/navigation/status"),
+        self.status_pub = rospy.Publisher(rospy.get_param("~status_topic", "/nav/navigation/status"),
                                           String, queue_size=20)
         self.command_pub = rospy.Publisher(rospy.get_param("~output_topic", "/cmd_vel_raw"),
                                            Twist, queue_size=1)
@@ -566,13 +566,13 @@ class RosNavigationExecutor:
                 rospy.logwarn("Rejected navigation cancellation: %s", error)
 
         self.subscribers = [
-            rospy.Subscriber(rospy.get_param("~goal_topic", "/v8/navigation/goal"), String,
+            rospy.Subscriber(rospy.get_param("~goal_topic", "/nav/navigation/goal"), String,
                              request, queue_size=1),
-            rospy.Subscriber(rospy.get_param("~lease_topic", "/v8/bt/lease"), Bool,
+            rospy.Subscriber(rospy.get_param("~lease_topic", "/nav/bt/lease"), Bool,
                              self.executor.on_lease, queue_size=1),
-            rospy.Subscriber(rospy.get_param("~cancel_topic", "/v8/navigation/cancel"), String,
+            rospy.Subscriber(rospy.get_param("~cancel_topic", "/nav/navigation/cancel"), String,
                              cancel, queue_size=20),
-            rospy.Subscriber(rospy.get_param("~candidate_topic", "/v8/navigation/cmd_vel_raw_candidate"),
+            rospy.Subscriber(rospy.get_param("~candidate_topic", "/nav/navigation/cmd_vel_raw_candidate"),
                              Twist, self.executor.on_candidate, queue_size=1),
             rospy.Subscriber(backend_action.rstrip("/") + "/status", GoalStatusArray,
                              self._startup_status, queue_size=1)]

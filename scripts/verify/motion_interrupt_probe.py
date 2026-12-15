@@ -111,7 +111,7 @@ def main():
     rospy.Subscriber('/clock', Clock, on_clock, queue_size=20)
     rospy.Subscriber('/cmd_vel', Twist, on_cmd, queue_size=50)
     rospy.Subscriber('/sim/odom_gt', Odometry, on_gt, queue_size=50)
-    rospy.Subscriber('/v8/local/cancel_ack', String, on_ack, queue_size=20)
+    rospy.Subscriber('/nav/local/cancel_ack', String, on_ack, queue_size=20)
     rospy.Subscriber(anchor_topic, Odometry, on_hdl, queue_size=50)
 
     # 2) 等首帧非零（车真的动了）
@@ -152,7 +152,7 @@ def main():
             subprocess.call(args.action.split())
             act = args.action
         else:
-            pub = rospy.Publisher('/v8/bt/cancel', String, queue_size=5)
+            pub = rospy.Publisher('/nav/bt/cancel', String, queue_size=5)
             rospy.sleep(0.3)
             text = '1:all:operator'
             pub.publish(String(data=text))
@@ -246,11 +246,11 @@ def main():
         out = subprocess.check_output(['rosnode', 'list'],
                                       stderr=subprocess.DEVNULL).decode('utf-8', 'replace')
         names = [ln for ln in out.splitlines() if ln.startswith('/')]
-        result['v8_nodes_after'] = sum(1 for n in names if n.startswith('/v8'))
+        result['nav_nodes_after'] = sum(1 for n in names if n.startswith('/nav'))
         result['gazebo_alive'] = '/gazebo' in names
         result['hdl_alive'] = any(n.startswith('/hdl') for n in names)
     except Exception as exc:  # 数不出来要如实标 NA，不能默认活着
-        result['v8_nodes_after'] = None
+        result['nav_nodes_after'] = None
         result['alive_error'] = str(exc)[:120]
 
     if args.out:

@@ -11,8 +11,8 @@ from nav_msgs.msg import Odometry
 
 
 def main():
-    rospy.init_node('v8_gazebo_truth')
-    truth_topic = rospy.get_param('~truth_topic', '/v8/verify/truth')
+    rospy.init_node('nav_gazebo_truth')
+    truth_topic = rospy.get_param('~truth_topic', '/nav/verify/truth')
     model_name = rospy.get_param('~model_name', '')
     rate_hz = float(rospy.get_param('~rate_hz', 10.0))
     timeout_s = float(rospy.get_param('~model_timeout_s', 60.0))

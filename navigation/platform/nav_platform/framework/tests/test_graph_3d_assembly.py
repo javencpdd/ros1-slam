@@ -34,7 +34,7 @@ class Graph3DAssemblyTests(unittest.TestCase):
 
     def test_single_3d_command_arbiter_and_feedback_edges(self):
         self.assertEqual(self.report['command_writers']['/cmd_vel'], 'mux3d')
-        self.assertEqual(self.report['command_writers']['/v8/local/cmd_vel_3d'], 'local')
+        self.assertEqual(self.report['command_writers']['/nav/local/cmd_vel_3d'], 'local')
         feedback = [edge for edge in self.report['edges'] if edge['feedback']]
         self.assertEqual(len(feedback), 2)
         self.assertTrue(all(edge['policy'] for edge in feedback))
@@ -44,7 +44,7 @@ class Graph3DAssemblyTests(unittest.TestCase):
         self.assertTrue(verdict['ok'])
         self.assertEqual(verdict['command_owner'], 'mux3d')
         self.assertEqual(verdict['advice'], [{'endpoint': 'local.cmd',
-                                              'topic': '/v8/local/cmd_vel_3d'}])
+                                              'topic': '/nav/local/cmd_vel_3d'}])
 
     def test_path_goal_and_carrier_are_on_the_loop(self):
         edges = {(edge['from'], edge['to']) for edge in self.report['edges']}
@@ -66,10 +66,10 @@ class M2LioContactPoseWiringTests(unittest.TestCase):
         self.catalog = config.load_components(FRAMEWORK / 'fixtures' / 'manifests')
 
     def test_manifest_exposes_pose_plan_port(self):
-        ports = self.catalog['components']['v8.fw.localization_source']['outputs']
+        ports = self.catalog['components']['nav.fw.localization_source']['outputs']
         by_name = {p['name']: p for p in ports}
         self.assertIn('pose_plan', by_name)
-        self.assertEqual(by_name['pose_plan']['topic'], '/v8/local/pose_plan')
+        self.assertEqual(by_name['pose_plan']['topic'], '/nav/local/pose_plan')
 
     def test_local_consumes_contact_pose_not_base_pose(self):
         for name in self.GRAPHS:
@@ -98,7 +98,7 @@ class M2LioContactPoseWiringTests(unittest.TestCase):
                                  '生产图必须显式声明 quality 假设')
                 # 清单声明 body→base_link 归本组件所有；只对"派生 T2 且发 TF"的图成立，
                 # identity_base 的 HDL/委测图不发这条边，故两边必须成对出现。
-                ownership = self.catalog['components']['v8.fw.localization_source']['tf_edges']
+                ownership = self.catalog['components']['nav.fw.localization_source']['tf_edges']
                 self.assertIn({'parent': 'body', 'child': 'base_link'}, ownership)
 
 

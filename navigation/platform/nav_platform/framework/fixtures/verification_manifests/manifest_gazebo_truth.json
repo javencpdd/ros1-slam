@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "id": "v8.verify.gazebo_truth",
+ "id": "nav.verify.gazebo_truth",
  "version": "0.1.0",
  "roles": [
   "simulator"
@@ -28,7 +28,7 @@
    {
     "name": "truth",
     "type": "nav_msgs/Odometry",
-    "topic": "/v8/verify/truth"
+    "topic": "/nav/verify/truth"
    }
   ]
  },

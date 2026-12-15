@@ -58,9 +58,9 @@ class Lite3Carrier:
         self.pose_source = rospy.get_param('~pose_source', 'tf')
         self.map_frame = rospy.get_param('~map_frame', 'map')
         self.base_frame = rospy.get_param('~base_frame', 'base_link')
-        self.pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
-        self.localization_topic = rospy.get_param('~localization_topic', '/v8/local/localization_ok')
-        self.status_topic = rospy.get_param('~status_topic', '/v8/3d/carrier/status')
+        self.pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
+        self.localization_topic = rospy.get_param('~localization_topic', '/nav/local/localization_ok')
+        self.status_topic = rospy.get_param('~status_topic', '/nav/3d/carrier/status')
         self.input_pose_topic = rospy.get_param('~input_pose_topic', '/odom')
         self.rate_hz = float(rospy.get_param('~rate_hz', 20.0))
         self.stale_s = float(rospy.get_param('~stale_s', 0.5))
@@ -217,5 +217,5 @@ class Lite3Carrier:
 
 
 if __name__ == '__main__':
-    rospy.init_node('v8_lite3_carrier')
+    rospy.init_node('nav_carrier')
     Lite3Carrier().spin()

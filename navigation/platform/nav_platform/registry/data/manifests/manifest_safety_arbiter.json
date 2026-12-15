@@ -1,5 +1,5 @@
 {
- "id": "v8.safety_arbiter.lite3",
+ "id": "nav.safety_arbiter",
  "version": "0.1.0",
  "roles": [
   "safety_arbiter"
@@ -30,7 +30,7 @@
   "license": "Proprietary",
   "commit": "0.1.0"
  },
- "adapter_entry": "safe_cmd_vel_mux（cmd_vel_mux.yaml 配置）＋liveness /lite3/liveness/m6_safety",
+ "adapter_entry": "safe_cmd_vel_mux（cmd_vel_mux.yaml 配置）＋liveness /robot/liveness/m6_safety",
  "schema_version": 3,
  "dimensions": 2,
  "ports": {

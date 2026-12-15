@@ -84,7 +84,7 @@ def main():
         assembly = runtime.Assembly(plan, catalog, ready_timeout=20)
         assembly.start()
         result['started'] = assembly.started
-        query = rospy.ServiceProxy('/v8/semantics/sem_a/query', Trigger)
+        query = rospy.ServiceProxy('/nav/semantics/sem_a/query', Trigger)
         queried = None
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
@@ -101,7 +101,7 @@ def main():
         result['query'] = None if queried is None else {
             'map_id': queried['map_id'], 'map_version': queried['map_version'],
             'features': len(queried['features'])}
-        published = json.loads(rospy.wait_for_message('/v8/semantics/sem_a', String,
+        published = json.loads(rospy.wait_for_message('/nav/semantics/sem_a', String,
                                                       timeout=10).data)
         result['topic'] = {'map_id': published['map_id'],
                            'map_version': published['map_version'],

@@ -19,14 +19,14 @@ set -uo pipefail
 WS=${WS:-/opt/ros1-slam/ws}
 REPO=/opt/ros1-slam
 FW=$REPO/navigation/platform/nav_platform/framework
-APP=${APP:-$REPO/data/maps/generated/v8_m1_hdl_v1_app.yaml}
+APP=${APP:-$REPO/data/maps/generated/nav_m1_hdl_v1_app.yaml}
 GRAPH=${GRAPH:-$FW/fixtures/graphs/graph_3d_m1_hdl_bt.yaml}
 DURATION=${DURATION:-45}
 # ★计数口径要含 FAR 侧★（2026-11-27 实测）：FAR 图里 global 实例被 include 取代，节点名是
-# /v8_global_far 与 /far_planner（都不带 /v8/ 前缀）。只数 ^/v8/3d|^/v8/bt 时 M2 图最多数到 8，
+# /nav_global_far 与 /far_planner（都不带 /nav/ 前缀）。只数 ^/nav/3d|^/nav/bt 时 M2 图最多数到 8，
 # 却按 EXPECT_NODES=10 判 ⇒ "编排未起来（8/10）" 属于口径造成的假失败。
 EXPECT_NODES=${EXPECT_NODES:-9}
-NOTE=$REPO/note/进度/00_专题/v8_map_loc_2026-11-24
+NOTE=$REPO/note/进度/00_专题/nav_map_loc_2026-11-24
 EV=${EV:-$NOTE/evidence/p4_$(date +%Y%m%d_%H%M%S)}
 
 # ★起点与目标必须从 task 读，不能硬编码★：换地图后 task 的 start/goal 会被重算
@@ -77,7 +77,7 @@ fi
 # **重置**成它自己那套，调用方在外面 source 过的 overlay 路径会被抹掉 ⇒ roslaunch 报
 # `Resource not found: far_planner`、整图 0 节点（实测两轮都是这条）。
 # 只在图里确实引用 far_planner 时追加，support 组合行为完全不变。
-# 判据用"overlay 目录存在"而不是 grep 图内容：图里写的是组件名（v8.fw.global_far），
+# 判据用"overlay 目录存在"而不是 grep 图内容：图里写的是组件名（nav.fw.global_far），
 # 字面 far_planner 只出现在 manifest 与被 include 的 launch 里，grep 图必然落空（实测踩到）。
 # overlay/src 只含 far_planner 与其 msgs，与主 ws 无重叠，无条件追加是安全的。
 if [ -d "$REPO/tooling/far_overlay/src" ]; then
@@ -109,12 +109,12 @@ python3 "$REPO/navigation/platform/nav_platform/src/nav_platform/assembly/cli.py
     "$FW/fixtures/manifests" "$GRAPH" \
     --out-plan "$EV/plan.json" --out-launch "$LAUNCH" > "$EV/render.json" 2>&1
 grep -q '"ok": true' "$EV/render.json" || { cat "$EV/render.json"; gate_fail "渲染失败"; }
-grep -q 'v8.fw.gazebo_carrier3d\|carrier3d' "$LAUNCH" && say "carrier_component_in_launch=$(grep -c 'carrier3d' "$LAUNCH")"
+grep -q 'nav.fw.gazebo_carrier3d\|carrier3d' "$LAUNCH" && say "carrier_component_in_launch=$(grep -c 'carrier3d' "$LAUNCH")"
 say "launch_lines=$(wc -l < "$LAUNCH")"
 
 # ---------- 2. 清掉上一次的编排节点（不动 Gazebo 与 hdl）----------
 say "--- [2] 清理上一次的 v8 编排节点 ---"
-for n in $(rosnode list 2>/dev/null | grep -E '^/v8/' | grep -v '^/v8/local/pose' || true); do
+for n in $(rosnode list 2>/dev/null | grep -E '^/nav/' | grep -v '^/nav/local/pose' || true); do
   rosnode kill "$n" >/dev/null 2>&1
 done
 # ★残留 bt_console 会占住 ZMQ 5555/5556★（bt_console.cpp:1566-1568），新实例启动即
@@ -126,8 +126,8 @@ pkill -x bt_console 2>/dev/null || true
 # 新的同名节点会以 "new node registered with same name" 自我关停，于是门禁看到"节点缺失"，
 # 而 graph.log 里只有一行 WARN，很容易被当成环境问题。
 # ★所有 3d/bt 实例名都要清★（2026-11-27 实证）：只清 FAR 三个名字不够——
-# 上一轮残留的 `/v8/3d/map/map` 在 master 里挂着时，新起的 map 进程 init 即退出
-# （exit 1、连 READY 都不打），于是 /v8_support_map 无发布者、就绪判红、整组被清，
+# 上一轮残留的 `/nav/3d/map/map` 在 master 里挂着时，新起的 map 进程 init 即退出
+# （exit 1、连 READY 都不打），于是 /nav_support_map 无发布者、就绪判红、整组被清，
 # 表面上像"map 节点自己崩了"。这里按前缀把本轮要起的实例全清一遍。
 # ★HDL 栈残留也要清★（2026-11-29 实测）：/mgr（HDL 定位管理）会继续发 map→odom 与 /hdl_odom_raw，
 # 与 map_to_odom_compat 构成同一条边的双写，tf_chain_audit 直接判 duplicate_publisher。
@@ -138,7 +138,7 @@ if [ "${HDL_INSTALL:-0}" != "1" ]; then
     rosnode kill "$_n" >/dev/null 2>&1 || true
   done
 fi
-for _n in $(rosnode list 2>/dev/null | grep -E '^/v8/3d|^/v8/bt|^/v8_global_|^/far_planner' || true); do
+for _n in $(rosnode list 2>/dev/null | grep -E '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' || true); do
   rosnode kill "$_n" >/dev/null 2>&1 || true
 done
 sleep 1
@@ -147,7 +147,7 @@ for _p in 'far_planner/far_planner' 'run_global_far.py'; do
 done
 sleep 2
 sleep 4
-say "v8_nodes_after_clean=$(rosnode list 2>/dev/null | grep -cE '^/v8/3d|^/v8/bt|^/v8_global_|^/far_planner' || true)"
+say "nav_nodes_after_clean=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' || true)"
 
 # ---------- 3. 启动装配 ----------
 say "--- [3] 启动装配 ---"
@@ -169,7 +169,7 @@ scene_dump() {
   sleep 6
   rosnode list > "$out/nodes.txt" 2>&1 || true
   rosnode info /far_planner > "$out/far_planner_xmlrpc.txt" 2>&1 || true
-  rosnode info /v8_global_far > "$out/v8_global_far_xmlrpc.txt" 2>&1 || true
+  rosnode info /nav_global_far > "$out/nav_global_far_xmlrpc.txt" 2>&1 || true
   pgrep -af 'far_planner|run_global_far|roslaunch' > "$out/procs.txt" 2>&1 || true
   ps -ef --forest > "$out/ps_tree.txt" 2>&1 || true
   [ -f "$EV/roslaunch.rc" ] && cp "$EV/roslaunch.rc" "$out/roslaunch.rc" 2>/dev/null || true
@@ -181,12 +181,12 @@ scene_dump() {
 }
 for i in $(seq 1 20); do
   sleep 2
-  N=$(rosnode list 2>/dev/null | grep -cE '^/v8/3d|^/v8/bt|^/v8_global_|^/far_planner' || true)
+  N=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' || true)
   [ "$N" -ge "$EXPECT_NODES" ] && { say "nodes_ready_after=${i}x2s n=$N"; break; }
 done
-N=$(rosnode list 2>/dev/null | grep -cE '^/v8/3d|^/v8/bt|^/v8_global_|^/far_planner' || true)
-say "v8_nodes=$N (expect>=$EXPECT_NODES)"
-rosnode list 2>/dev/null | grep -E '^/v8/3d|^/v8/bt|^/v8_global_|^/far_planner' | tr '\n' ' '; say
+N=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' || true)
+say "nav_nodes=$N (expect>=$EXPECT_NODES)"
+rosnode list 2>/dev/null | grep -E '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' | tr '\n' ' '; say
 # ★就绪判据不止"数够个数"★（2026-11-27）：个数骗过一次——loc 因 KeyError 退出后
 # 残留注册还在、别的实例又多起来，个数照样够。这里加一层"身份 + 存活 + 关键接口活数据"，
 # 直接复用本脚本已渲染出的 plan.json，不新建平行系统。
@@ -204,21 +204,21 @@ if [ "$N" -lt "$EXPECT_NODES" ]; then
 fi
 # ★只数数量会漏判★：曾经 8 个实例只起来 7 个，缺的正是 loc，数量判据没报错，
 # 于是后面 E_PLAN_NOT_READY 与 loc_ok 空都被当成下游问题。loc 必须在列表里。
-# 实例名是 ns + name = /v8/3d/loc/loc（不是 /v8/3d/loc），这里用前缀匹配避免再猜错一层。
-rosnode list 2>/dev/null | grep -qE '^/v8/3d/loc(/|$)' \
-  || { rosnode list 2>/dev/null | grep -E '^/v8' | tr '\n' ' '; say; gate_fail "loc 实例缺失（E_PLAN_NOT_READY 的直接原因）"; }
+# 实例名是 ns + name = /nav/3d/loc/loc（不是 /nav/3d/loc），这里用前缀匹配避免再猜错一层。
+rosnode list 2>/dev/null | grep -qE '^/nav/3d/loc(/|$)' \
+  || { rosnode list 2>/dev/null | grep -E '^/nav' | tr '\n' ' '; say; gate_fail "loc 实例缺失（E_PLAN_NOT_READY 的直接原因）"; }
 say "loc_instance=present"
 # ★FAR 组合的额外就绪判据（裁决②）★：节点存在 + 有 PID + 唯一发布者 + 有活数据。
-# 只看 v8 节点数会漏掉 far_planner/v8_global_far —— 它们不在 /v8 前缀下，之前正是这样
+# 只看 v8 节点数会漏掉 far_planner/nav_global_far —— 它们不在 /v8 前缀下，之前正是这样
 # "数量通过、规划器其实没起来"。
 if printf '%s' "$GRAPH" | grep -q 'far'; then
-  for n in /far_planner /v8_global_far; do
+  for n in /far_planner /nav_global_far; do
     rosnode list 2>/dev/null | grep -qx "$n" || gate_fail "FAR 节点缺失：$n（graph.log 见 $EV/graph.log）"
   done
   FPID=$(rosnode info /far_planner 2>/dev/null | grep -oE 'Pid: [0-9]+' | head -1 | cut -d' ' -f2)
   [ -n "${FPID:-}" ] || gate_fail "far_planner 无 PID（节点注册但进程不在）"
   say "far_planner_pid=$FPID"
-  for t in /terrain_cloud /v8/3d/global/path_task; do
+  for t in /terrain_cloud /nav/3d/global/path_task; do
     P=$(rostopic info "$t" 2>/dev/null | sed -n '/Publishers/,/Subscribers/p' | grep -c '^ \*' || true)
     [ "${P:-0}" -ge 1 ] || gate_fail "$t 无发布者（FAR 适配层未接上）"
   done
@@ -248,11 +248,11 @@ if [ -n "${SKIP_PROBE:-}" ]; then
     exit 0
   fi
   say "--- [4] SKIP_PROBE：只发 start/goal，探针由调用方接管 ---"
-  timeout 3 rostopic pub -r 5 /v8/3d/global/start geometry_msgs/PoseStamped \
+  timeout 3 rostopic pub -r 5 /nav/3d/global/start geometry_msgs/PoseStamped \
     "{header: {frame_id: map}, pose: {position: {x: $START_X, y: $START_Y, z: 0.0}, orientation: {w: 1.0}}}" \
     >/dev/null 2>&1
   sleep 1
-  # ★只发一条★：/v8/bt/goal 是 FIFO 多任务入口，`-r 5` 三秒=15 个任务，会把同一件事
+  # ★只发一条★：/nav/bt/goal 是 FIFO 多任务入口，`-r 5` 三秒=15 个任务，会把同一件事
   # 拆成 15 个 mission（每出队一个就重发全局路径 + follow path，还会把上一个记成 reached）。
   python3 "$REPO/scripts/verify/bt_goal_once.py" --x "$GOAL_X" --y "$GOAL_Y" \
     --out "$EV/goal_once.json" > "$EV/goal_once.log" 2>&1 || \
@@ -267,7 +267,7 @@ python3 "$REPO/scripts/verify/p4_nav_probe.py" \
   > "$EV/probe_stdout.log" 2>&1 &
 PROBE_PID=$!
 sleep 5
-timeout 3 rostopic pub -r 5 /v8/3d/global/start geometry_msgs/PoseStamped \
+timeout 3 rostopic pub -r 5 /nav/3d/global/start geometry_msgs/PoseStamped \
   "{header: {frame_id: map}, pose: {position: {x: $START_X, y: $START_Y, z: 0.0}, orientation: {w: 1.0}}}" \
   >/dev/null 2>&1
 sleep 1
@@ -287,7 +287,7 @@ tail -8 "$EV/probe_stdout.log" 2>/dev/null
 
 # ---------- 6. 轨迹与路径旁证 ----------
 say "--- [6] 旁证 ---"
-say "path_status=$(timeout 5 rostopic echo -n1 /v8/3d/global/status 2>/dev/null | head -2 | tr '\n' ' ')"
-say "loc_ok=$(timeout 5 rostopic echo -n1 /v8/local/localization_ok 2>/dev/null | head -1)"
+say "path_status=$(timeout 5 rostopic echo -n1 /nav/3d/global/status 2>/dev/null | head -2 | tr '\n' ' ')"
+say "loc_ok=$(timeout 5 rostopic echo -n1 /nav/local/localization_ok 2>/dev/null | head -1)"
 say "hdl_odom_pos=$(timeout 5 rostopic echo -n1 /hdl_odom/pose/pose/position 2>/dev/null | grep -E 'x:|y:' | tr '\n' ' ')"
 say "EV=$EV"

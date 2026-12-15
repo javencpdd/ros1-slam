@@ -117,10 +117,12 @@ def _tf_rotation(parent, child, timeout=30.0, lookup=None, clock=None, sleep=Non
 
 if __name__ == '__main__':
     rospy.init_node('m2_cmd_relay')
-    src, dst, typ = sys.argv[1], sys.argv[2], sys.argv[3]
+    # roslaunch 会在命令行末尾追加 __name:=/__log:= 等，先剔除再取位置参数
+    _args = [a for a in sys.argv[1:] if not a.startswith('__')]
+    src, dst, typ = _args[0], _args[1], _args[2]
     # 第 4 参可选：`tf` 表示从真实 TF 取旋转（推荐、单一来源）；给数值则按该 pitch（度）绕 Y 旋转，
     # 缺省 0 = 与旧版逐字一致。真机/仿真都不该在脚本里再抄一份安装角。
-    _arg4 = sys.argv[4] if len(sys.argv) > 4 else '0'
+    _arg4 = _args[3] if len(_args) > 3 else '0'
     _R = None
     pitch_deg = 0.0
     if _arg4 == 'tf':

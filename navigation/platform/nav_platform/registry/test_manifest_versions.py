@@ -20,8 +20,8 @@ from nav_platform.assembly import registry as reg  # noqa: E402
 
 V3 = HERE.parent / 'framework' / 'fixtures' / 'manifests'
 V1 = HERE / 'data' / 'manifests'
-CHAIN = ['v8.fw.sensors', 'v8.fw.faster_lio', 'v8.fw.map2d', 'v8.fw.global2d',
-         'v8.fw.local2d', 'v8.fw.mux', 'v8.fw.robot_lite3']
+CHAIN = ['nav.fw.sensors', 'nav.fw.faster_lio', 'nav.fw.map2d', 'nav.fw.global2d',
+         'nav.fw.local2d', 'nav.fw.mux', 'nav.fw.robot']
 
 
 class ManifestVersionTests(unittest.TestCase):
@@ -45,19 +45,19 @@ class ManifestVersionTests(unittest.TestCase):
                          '注册表与独立清单不一致：缺 %s／多 %s' % (
                              sorted(expected - set(store.entries)),
                              sorted(set(store.entries) - expected)))
-        self.assertEqual(store.get('v8.fw.map2d')['io']['map_schema'], 'occupancy_grid/v1')
-        self.assertEqual(store.get('v8.fw.map2d')['io']['dimensions'], 2)
-        self.assertEqual(store.get('v8.fw.map3d')['io']['map_schema'], 'support_map/v1')
-        self.assertEqual(store.get('v8.fw.map3d')['io']['dimensions'], 3)
-        self.assertEqual(store.get('v8.fw.map_merge')['io']['map_schema'], 'not_applicable')
+        self.assertEqual(store.get('nav.fw.map2d')['io']['map_schema'], 'occupancy_grid/v1')
+        self.assertEqual(store.get('nav.fw.map2d')['io']['dimensions'], 2)
+        self.assertEqual(store.get('nav.fw.map3d')['io']['map_schema'], 'support_map/v1')
+        self.assertEqual(store.get('nav.fw.map3d')['io']['dimensions'], 3)
+        self.assertEqual(store.get('nav.fw.map_merge')['io']['map_schema'], 'not_applicable')
 
     def test_manifest_file_has_no_io_but_composer_view_does(self):
         raw = json.loads((V3 / 'manifest_map2d.json').read_text())
         self.assertNotIn('io', raw)
         self.assertIn('ports', raw)
         store = composer.load(V3)
-        self.assertIn('io', store._composer_raws['v8.fw.map2d'])
-        self.assertEqual(store._composer_raws['v8.fw.map2d']['io']['map_schema'],
+        self.assertIn('io', store._composer_raws['nav.fw.map2d'])
+        self.assertEqual(store._composer_raws['nav.fw.map2d']['io']['map_schema'],
                          'occupancy_grid/v1')
 
     def test_v3_chain_composes_and_locks(self):
@@ -68,7 +68,7 @@ class ManifestVersionTests(unittest.TestCase):
         self.assertIn('map_supply', checks)
         self.assertIn('kinematics_pair', checks)
         self.assertEqual(result['command_topics'],
-                         {'/cmd_vel': 'v8.fw.mux', '/cmd_vel_advice/local': 'v8.fw.local2d'})
+                         {'/cmd_vel': 'nav.fw.mux', '/cmd_vel_advice/local': 'nav.fw.local2d'})
         lock = composer.lock(store, CHAIN)
         self.assertEqual(len(lock['digest']), 64)
         self.assertEqual(lock['digest'], composer.lock(store, CHAIN)['digest'])
@@ -77,7 +77,7 @@ class ManifestVersionTests(unittest.TestCase):
         store = reg.Registry().load_dir(V1)
         # 2026-11-22：costmap_layers 清单随包退役删除 ⇒ 14→13。
         self.assertEqual(len(store.entries), 13)
-        entry = store.get('v8.controller.dwa_adapter')
+        entry = store.get('nav.controller.dwa_adapter')
         self.assertIn('io', entry)
         self.assertEqual(entry['io']['map_schema'], 'occupancy_grid/v1')
 

@@ -63,7 +63,7 @@ def main():
     # map_name 与 gt-shift 口径；/sim/odom_gt 在世界系。
     ap.add_argument('--gt-shift-x', type=float, default=0.0)
     ap.add_argument('--gt-shift-y', type=float, default=0.0)
-    ap.add_argument('--bt-status-topic', default='/v8/bt/status')
+    ap.add_argument('--bt-status-topic', default='/nav/bt/status')
     ap.add_argument('--out', default='')
     args = ap.parse_args()
 

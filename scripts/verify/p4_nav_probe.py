@@ -46,7 +46,7 @@ class Probe(object):
         self.bt_arrived = False      # ★BT 自己的到达事件★：只看真值距离会漏判"规划器没报到"
         self.bt = {}                 # 同任务身份：goal_seq/current_seq/outcome
         # ★按类型只订一次★（同一 topic 建两种类型订阅会让其中一条永远空转，也掩盖类型配错）：
-        # M1 的 /hdl_odom 是 Odometry，M2 的 /v8/local/pose 是 PoseStamped。
+        # M1 的 /hdl_odom 是 Odometry，M2 的 /nav/local/pose 是 PoseStamped。
         resolved = rospy.resolve_name(pose_topic)
         published = dict(rospy.get_published_topics())
         mtype = published.get(resolved) or published.get(pose_topic) or ''
@@ -68,10 +68,10 @@ class Probe(object):
                 rospy.Subscriber(pose_topic, Odometry, self.on_est_odom, queue_size=20)
             else:
                 rospy.logerr('位姿话题 %s 类型未知（未发布？），本探针不会订阅任何类型', pose_topic)
-        # ★BT 的到达事件在 `/v8/bt/status`（std_msgs/String + JSON）里★，字段 `last_event`/`goal_outcome`
-        # 取 "reached"。`/v8/bt/arrived` 是 far_stack 里 FAR 适配器的专用话题，support 组合没有它，
+        # ★BT 的到达事件在 `/nav/bt/status`（std_msgs/String + JSON）里★，字段 `last_event`/`goal_outcome`
+        # 取 "reached"。`/nav/bt/arrived` 是 far_stack 里 FAR 适配器的专用话题，support 组合没有它，
         # 用那条会永远判 False（会误伤已通过的基线）。
-        rospy.Subscriber('/v8/bt/status', String, self.on_arrived, queue_size=10)
+        rospy.Subscriber('/nav/bt/status', String, self.on_arrived, queue_size=10)
         rospy.Subscriber('/sim/odom_gt', Odometry, self.on_gt, queue_size=20)
         rospy.Subscriber('/cmd_vel', Twist, self.on_cmd, queue_size=20)
 

@@ -10,13 +10,13 @@
 | 方向 | 话题 | 类型 | 本模块的角色 |
 |---|---|---|---|
 | 订 | `/scan_cloud` | `PointCloud2` | 直通转发（碰撞检查用原始扫描） |
-| 订 | `/goal_point` | `PointStamped` | 由 `/v8/global/goal` 降维产生 |
+| 订 | `/goal_point` | `PointStamped` | 由 `/nav/global/goal` 降维产生 |
 | 订 | `/way_point` | `PointStamped` | FAR 的 3D 航点，本模块把它变成 Path |
 | 订 | `/far_reach_goal_status` | `Bool` | FAR 自报到达（只作旁证读数，不转给 BT） |
 | 发 | `/terrain_cloud` | `PointCloud2` | `intensity` ＝ 离地高 h |
 | 发 | `/global_path` | `Path` | **两点** `[当前位姿, 航点]`，给 `path_goal` 与 BT |
-| 发 | `/v8/gait_guard/path` | `Path` | 两点或**三点**（近距补前视点），只给 `gait_guard` |
-| 发 | `/v8/bt/arrived` | `Bool` | 到达判据（`latched`）：`\|pose−goal\|_3d ≤ hypot(0.25, 0.30)` |
+| 发 | `/nav/gait_guard/path` | `Path` | 两点或**三点**（近距补前视点），只给 `gait_guard` |
+| 发 | `/nav/bt/arrived` | `Bool` | 到达判据（`latched`）：`\|pose−goal\|_3d ≤ hypot(0.25, 0.30)` |
 
 ★ 两条路径话题必须分开 ★ `path_goal_node.py` 取 `poses[-1]` 当局部目标。
 步态用的延长点若混进 `/global_path`，局部目标会被推到航点之外——车会越过 FAR 给的
@@ -253,7 +253,7 @@ def status_json(ok, points, reason, **extra):
 # 不在这四个里面的 reason，`WaitForPath` 会直接 `return FAILURE`
 # （`bt_console.cpp:324-332`，日志 `[bt] global path refused: <reason>`），任务当场结束、
 # 不会等下一帧。B2 的计划曾假定 `E_FAR_WARMUP` 属于「瞬态那一家」，实测证明不在——
-# 开了 BT 之后每条目标都在暖机帧上被拒（见 `note/进度/v8/M5/26-11-22/evidence/b5_arrival2/budget/launch.log`
+# 开了 BT 之后每条目标都在暖机帧上被拒（见 `note/进度/nav/M5/26-11-22/evidence/b5_arrival2/budget/launch.log`
 # 的两条 `global path refused: E_FAR_WARMUP`）。所以占位帧对外报 BT 认识的名字，
 # 适配器自己的诊断名放 `detail` 字段带走。
 BT_TRANSIENT_REASONS = ('E_PLAN_RUNNING', 'E_PLAN_NOT_READY', 'E_PLAN_CANCELLED_REQUESTED')
@@ -452,7 +452,7 @@ class AdapterState:
         """适配器**自己**发起取消（R6② 的故障停止手段）。返回 `(seq, 帧文本)`。
 
         ★ 只在自身判出故障时用（航点超时），不回声外部取消 ★
-        `/v8/local/cancel` 已经有 BT 这个写者；回声会造成同一 seq 两次发布，
+        `/nav/local/cancel` 已经有 BT 这个写者；回声会造成同一 seq 两次发布，
         而且会把「谁停的」这件事搅浑，事后查日志分不出是 BT 停的还是适配器停的。
         """
         seq = self.on_cancel()
@@ -785,7 +785,7 @@ class AdapterState:
         两条路径**在意料分歧时给出不同点数**，这是本方法返回两个列表的原因：
 
         * `path_points` —— 恒为 `[位姿, 航点]` 两点，发 `/global_path`。目标语义只认那两个。
-        * `gait_points` —— 航点近于 `lookahead_m` 时多补一个延长点，发 `/v8/gait_guard/path`。
+        * `gait_points` —— 航点近于 `lookahead_m` 时多补一个延长点，发 `/nav/gait_guard/path`。
 
         缺输入或处于 halted 时**只出状态、两条都不出**。
         """
@@ -929,32 +929,32 @@ def main():
     from std_msgs.msg import Bool, String
     import sensor_msgs.point_cloud2 as pc2
 
-    rospy.init_node('v8_global_far')
+    rospy.init_node('global_far')
     frame = rospy.get_param('~world_frame', 'map')
     cloud_topic = rospy.get_param('~cloud_topic', '/rslidar_points')
     scan_in = rospy.get_param('~scan_in_topic', '/rslidar_points')
     scan_out = rospy.get_param('~scan_topic', '/scan_cloud')
-    pose_topic = rospy.get_param('~start_topic', '/v8/local/pose')
-    goal_topic = rospy.get_param('~goal_topic', '/v8/global/goal')
+    pose_topic = rospy.get_param('~start_topic', '/nav/local/pose')
+    goal_topic = rospy.get_param('~goal_topic', '/nav/global/goal')
     terrain_topic = rospy.get_param('~terrain_topic', '/terrain_cloud')
     odom_topic = rospy.get_param('~odom_topic', '/odom_world')
     far_goal_topic = rospy.get_param('~far_goal_topic', '/goal_point')
     waypoint_topic = rospy.get_param('~waypoint_topic', '/way_point')
     reach_topic = rospy.get_param('~reach_topic', '/far_reach_goal_status')
     # ★原子任务通道（裁决③/⑥）★：身份只从 BT 的 goal_task 来；路径以原子帧下发。
-    task_topic = rospy.get_param('~task_topic', '/v8/bt/goal_task')
-    legacy_task_topic = rospy.get_param('~legacy_task_topic', '/v8/bt/goal_meta')
-    path_task_topic = rospy.get_param('~path_task_topic', '/v8/3d/global/path_task')
+    task_topic = rospy.get_param('~task_topic', '/nav/bt/goal_task')
+    legacy_task_topic = rospy.get_param('~legacy_task_topic', '/nav/bt/goal_meta')
+    path_task_topic = rospy.get_param('~path_task_topic', '/nav/3d/global/path_task')
     refresh_hz = float(rospy.get_param('~path_task_refresh_hz', 2.5))
     atomic_only = bool(rospy.get_param('~atomic_only', True))
     far_path_topic = rospy.get_param('~far_result_topic', '/global_path')
     far_task_topic = rospy.get_param('~far_task_topic', '/far/goal_task')
     far_tagged_topic = rospy.get_param('~far_tagged_topic', '/far/waypoint_tagged')
     path_topic = rospy.get_param('~path_topic', '/global_path')
-    gait_path_topic = rospy.get_param('~gait_path_topic', '/v8/gait_guard/path')
+    gait_path_topic = rospy.get_param('~gait_path_topic', '/nav/gait_guard/path')
     status_topic = rospy.get_param('~status_topic', '/global_path/status')
-    cancel_topic = rospy.get_param('~cancel_topic', '/v8/local/cancel')
-    ack_topic = rospy.get_param('~cancel_ack_topic', '/v8/local/cancel_ack')
+    cancel_topic = rospy.get_param('~cancel_topic', '/nav/local/cancel')
+    ack_topic = rospy.get_param('~cancel_ack_topic', '/nav/local/cancel_ack')
     timeout_s = float(rospy.get_param('~waypoint_timeout_s', 10.0))
     cancel_ack_timeout_s = float(rospy.get_param('~cancel_ack_timeout', 2.0))
     lookahead_m = float(rospy.get_param('~lookahead_m', LOOKAHEAD_M))
@@ -1003,7 +1003,7 @@ def main():
     # ★原生 WaypointStream（R3-02）★：FAR 的滚动航点以契约形态单独发一条，
     # 不再让下游从 Path 里反推"这是流还是完整路线"。不 latch：滚动参考过期即失效。
     waypoint_stream_topic = rospy.get_param('~waypoint_stream_topic',
-                                            '/v8/local/waypoint_stream')
+                                            '/nav/local/waypoint_stream')
     waypoint_stream_pub = rospy.Publisher(waypoint_stream_topic, String,
                                           queue_size=5, latch=False)
     gait_path_pub = rospy.Publisher(gait_path_topic, Path, queue_size=1, latch=False)
@@ -1012,7 +1012,7 @@ def main():
     status_pub = rospy.Publisher(status_topic, String, queue_size=10, latch=True)
     cancel_pub = rospy.Publisher(cancel_topic, String, queue_size=1)
     # 到达信号**要 latch**：BT 可能比本节点晚启动（`bt_console` 在树加载后才订阅），
-    # 一次性发布不 latch 就等于没发。与 `scan_bt_bridge.py` 的 `/lite3/scan/arrived` 同做法。
+    # 一次性发布不 latch 就等于没发。与 `scan_bt_bridge.py` 的 `/robot/scan/arrived` 同做法。
     arrival_pub = (rospy.Publisher(arrival_topic, Bool, queue_size=1, latch=True)
                    if arrival_topic else None)
 
@@ -1145,7 +1145,7 @@ def main():
         `arrivalCallback` 是直接赋值（`arrival_signal = msg->data`），回 false 是安全的。
         """
         if atomic_only:
-            # ★正式原子模式：legacy `/v8/global/goal` 不得改任何控制状态★（裁决④）——
+            # ★正式原子模式：legacy `/nav/global/goal` 不得改任何控制状态★（裁决④）——
             # 目标、身份、重新武装（解除 halted）三件事必须由**同一条 goal_task** 决定。
             state.legacy_goal_ignored += 1
             return
@@ -1253,14 +1253,14 @@ def main():
         上游的判据是 `(odom - goal).norm() < converge_dist`（3D 范数，仓外
         `config/default.yaml` 为 0.5，`matterport.yaml` 为 0.25）。它比本适配器的
         `hypot(0.25, 0.30)=0.39` 更松，且没有可调的 `z_tol`——两套门限同时接到
-        `/v8/bt/arrived` 上，谁松谁生效，等于没有 z_tol。所以到达由
+        `/nav/bt/arrived` 上，谁松谁生效，等于没有 z_tol。所以到达由
         `state.poll_arrival` 一处判定，上游这条只留作旁证读数。
 
         ★ 也不要把它写到 `/global_path/status` ★ 那条话题是 BT `WaitForPath` 的判据：
         `ok=false` 配上不在白名单的 reason 会让它当场判失败（`bt_console.cpp:324-332`）。
         上游「还没到」是常态，与「这条路能不能用」无关。实测 BT 起来 2.56 s 就吃过一条
         `[bt] global path refused: E_FAR_NOT_REACHED`
-        （`note/进度/v8/M5/26-11-22/evidence/b5_arrival2/budget3/launch.log`）。
+        （`note/进度/nav/M5/26-11-22/evidence/b5_arrival2/budget3/launch.log`）。
         现在它只进 `far_reach` 字段，随下一帧路径状态带走。
         """
         state.far_reach = bool(message.data)
@@ -1399,7 +1399,7 @@ def main():
             # ★ `ok` 不能因为「还没到达」变假 ★ `/global_path/status` 是 BT `WaitForPath`
             #   的判据（`bt_console.cpp:315-332`），status=false 配一个不在白名单的 reason
             #   会被读成路径失败。「未到达」在行驶中本来就是常态，与路径质量无关；
-            #   到达语义只走 `/v8/bt/arrived`，状态帧里留 `arrived` 作读数。
+            #   到达语义只走 `/nav/bt/arrived`，状态帧里留 `arrived` 作读数。
             #   还没出过路径时给瞬态名，避免 `ok=true, points=0` 把 BT 拖到 30 s 超时。
             publish_status(status_json(True, state.waypoint_count,
                                        'ok' if state.waypoint_count > 0 else WARMUP_PLAN_REASON,

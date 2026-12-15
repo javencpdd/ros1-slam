@@ -18,7 +18,7 @@ from geometry_msgs.msg import PoseStamped
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--pose-topic', default='/v8/local/pose_plan')
+    ap.add_argument('--pose-topic', default='/nav/local/pose_plan')
     ap.add_argument('--x', type=float, default=5.2)
     ap.add_argument('--y', type=float, default=2.45)
     ap.add_argument('--tol', type=float, default=0.3)

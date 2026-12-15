@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "id": "v8.fw.obstacle_heartbeat",
+  "id": "nav.fw.obstacle_heartbeat",
   "version": "0.1.0",
   "roles": [
     "sensor_source"
@@ -27,7 +27,7 @@
       {
         "name": "obstacles",
         "type": "std_msgs/String",
-        "topic": "/v8/local/obstacles"
+        "topic": "/nav/local/obstacles"
       }
     ],
     "inputs": []

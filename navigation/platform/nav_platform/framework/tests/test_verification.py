@@ -55,7 +55,7 @@ class VerificationTests(unittest.TestCase):
     def test_backend_must_be_a_simulator(self):
         catalog, plan, backends, packages = setup()
         spec = verification.load_config(VERIFY_A)
-        spec['backend'] = 'v8.fw.map2d'
+        spec['backend'] = 'nav.fw.map2d'
         with self.assertRaises(config.FrameworkError) as caught:
             verification.check(spec, plan, catalog, backends, packages)
         self.assertEqual(caught.exception.code, 'E_VERIFY_BACKEND')
@@ -63,7 +63,7 @@ class VerificationTests(unittest.TestCase):
     def test_backend_inside_algorithm_graph_is_rejected(self):
         catalog, plan, backends, packages = setup()
         polluted = copy.deepcopy(plan)
-        polluted['instances'].append({'id': 'sim', 'component': 'v8.fw.sim_fake_a'})
+        polluted['instances'].append({'id': 'sim', 'component': 'nav.fw.sim_fake_a'})
         with self.assertRaises(config.FrameworkError) as caught:
             verification.check(verification.load_config(VERIFY_A), polluted, catalog,
                                backends, packages)
@@ -72,7 +72,7 @@ class VerificationTests(unittest.TestCase):
     def test_truth_channel_must_not_be_an_algorithm_topic(self):
         catalog, plan, backends, packages = setup()
         spec = verification.load_config(VERIFY_A)
-        spec['truth_channel'] = '/v8_support_map'
+        spec['truth_channel'] = '/nav_support_map'
         with self.assertRaises(config.FrameworkError) as caught:
             verification.check(spec, plan, catalog, backends, packages)
         self.assertEqual(caught.exception.code, 'E_VERIFY_TRUTH_LEAK')
@@ -81,10 +81,10 @@ class VerificationTests(unittest.TestCase):
         catalog, plan, backends, packages = setup()
         checked = verification.check(verification.load_config(VERIFY_G), plan,
                                      catalog, backends, packages)
-        self.assertEqual(checked['backend'], 'v8.verify.gazebo_truth')
+        self.assertEqual(checked['backend'], 'nav.verify.gazebo_truth')
         self.assertEqual(backends['components'][checked['backend']]['launch']['package'],
                          'simulation')
-        self.assertEqual(checked['truth_channel'], '/v8/verify/truth')
+        self.assertEqual(checked['truth_channel'], '/nav/verify/truth')
         self.assertEqual(checked['algorithm_digest'], plan['digest'])
         self.assertNotIn(checked['backend'],
                          {item['component'] for item in plan['instances']})
@@ -93,10 +93,10 @@ class VerificationTests(unittest.TestCase):
         catalog, plan, backends, packages = setup()
         checked = verification.check(verification.load_config(VERIFY_M), plan,
                                      catalog, backends, packages)
-        self.assertEqual(checked['backend'], 'v8.verify.mujoco_truth')
+        self.assertEqual(checked['backend'], 'nav.verify.mujoco_truth')
         self.assertEqual(backends['components'][checked['backend']]['launch']['package'],
                          'simulation')
-        self.assertEqual(checked['truth_channel'], '/v8/verify/truth_mj')
+        self.assertEqual(checked['truth_channel'], '/nav/verify/truth_mj')
         self.assertEqual(checked['algorithm_digest'], plan['digest'])
 
     def test_simulation_verification_requires_companion_package(self):

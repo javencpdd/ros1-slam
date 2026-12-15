@@ -8,7 +8,7 @@
        参数：
          config        必填，机器参数 yaml 的全路径（本包不猜机器路径）。
          use_sim_time  默认 false；仿真调用方传 true。
-         liveness      默认 true，发 /lite3/liveness/m1_slam 心跳（仿真台传 false）。
+         liveness      默认 true，发 /robot/liveness/m1_slam 心跳（仿真台传 false）。
          pcd_save      默认 yaml（不覆盖）；传 true/false 才显式覆盖 pcd_save/pcd_save_en，
                        不传时尊重机器 yaml 的存盘策略。
          name          节点名，默认 faster_lio_online（平台按名寻址）。 -->
@@ -30,7 +30,7 @@
        历史上写成 mapping_online 会让 roslaunch 直接失败。 -->
   <node pkg="faster_lio" type="run_mapping_online" name="$(arg name)" output="screen"/>
 
-  <!-- C13-② 模块心跳（P7 A2 / GAP-1）：话题逐字 = /lite3/liveness/m1_slam；仿真台不发。 -->
+  <!-- C13-② 模块心跳（P7 A2 / GAP-1）：话题逐字 = /robot/liveness/m1_slam；仿真台不发。 -->
   <node if="$(arg liveness)" pkg="rostopic" type="rostopic" name="liveness_m1"
-        args="pub -r 1 /lite3/liveness/m1_slam std_msgs/Empty"/>
+        args="pub -r 1 /robot/liveness/m1_slam std_msgs/Empty"/>
 </launch>

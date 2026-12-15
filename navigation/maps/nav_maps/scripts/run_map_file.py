@@ -12,10 +12,10 @@ from nav_maps.registry import resolve_map_path
 
 
 def main():
-    rospy.init_node('v8_map_file')
+    rospy.init_node('map_file')
     map_path = resolve_map_path(rospy.get_param('~map_json'))
-    map_topic = rospy.get_param('~map_topic', '/v8_support_map')
-    status_topic = rospy.get_param('~status_topic', '/v8_map_status')
+    map_topic = rospy.get_param('~map_topic', '/nav_support_map')
+    status_topic = rospy.get_param('~status_topic', '/nav_map_status')
     with open(map_path, encoding='utf-8') as stream:
         value = json.load(stream)
     if value.get('kind') != 'support_map' or not value.get('surfaces'):

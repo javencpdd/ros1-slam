@@ -5,13 +5,13 @@ name: nav3d_m1_hdl_bt
 # P4 装配：算法位姿驱动 3D 导航。
 #
 # 位姿从哪来 —— 这是本图的关键，不靠伪造也不靠真值回落：
-#   loc（v8.fw.localization_source, lio_topic=/hdl_odom）独占 /v8/local/pose，
-#   carrier 的位姿输出被挪到 /v8/3d/carrier/pose_raw（照 graph_3d_gazebo_loc.yaml 的做法），
+#   loc（nav.fw.localization_source, lio_topic=/hdl_odom）独占 /nav/local/pose，
+#   carrier 的位姿输出被挪到 /nav/3d/carrier/pose_raw（照 graph_3d_gazebo_loc.yaml 的做法），
 #   两写者不撞同一条话题。carrier 仍保留，是因为 app_runner 强制要求图里存在名为 carrier
 #   的实例且 component 与 app 的 carrier.backend 对应；它在本图里 spawn=false，
 #   只把 /cmd_vel 转给图外的 lite3_planar_drive，不再参与位姿。
 #
-# 为什么不用 v8.fw.carrier_lite3：它的执行域声明是 real_robot / robot_id=lite3，
+# 为什么不用 nav.fw.carrier：它的执行域声明是 real_robot / robot_id=lite3，
 # 放进 simulation 图会直接撞 E_EXEC_MODE。这里不做绕过，因为那等于削弱执行域门控。
 #
 # 与 graph_3d_gazebo_bt.yaml 的其它差别：
@@ -23,50 +23,50 @@ name: nav3d_m1_hdl_bt
 #      （external 只表达「外部供给某输入口」，没有「输出给外部执行器」的写法）。
 instances:
   - id: map
-    component: v8.fw.map_file
-    namespace: /v8/3d/map
+    component: nav.fw.map_file
+    namespace: /nav/3d/map
     params:
-      # 会被 app.yaml 的 map id/version 覆盖成 data/maps/generated/v8_m1_hdl_v2.json
-      map_json: data/maps/generated/v8_m1_hdl_v2.json
-      map_topic: /v8_support_map
-      status_topic: /v8_map_status
+      # 会被 app.yaml 的 map id/version 覆盖成 data/maps/generated/nav_m1_hdl_v2.json
+      map_json: data/maps/generated/nav_m1_hdl_v2.json
+      map_topic: /nav_support_map
+      status_topic: /nav_map_status
   - id: global
-    component: v8.fw.global3d_topic
-    namespace: /v8/3d/global
+    component: nav.fw.global3d_topic
+    namespace: /nav/3d/global
     params:
-      map_topic: /v8_support_map
-      start_topic: /v8/3d/global/start
-      goal_topic: /v8/3d/global/goal
-      path_topic: /v8/3d/global/path
-      status_topic: /v8/3d/global/status
+      map_topic: /nav_support_map
+      start_topic: /nav/3d/global/start
+      goal_topic: /nav/3d/global/goal
+      path_topic: /nav/3d/global/path
+      status_topic: /nav/3d/global/status
   - id: bt
-    component: v8.fw.bt_console
-    namespace: /v8/bt
+    component: nav.fw.bt_console
+    namespace: /nav/bt
     params:
       tree_file: navigation/platform/nav_bt/trees/navigate_with_planner.xml
-      goal_topic: /v8/bt/goal
-      pose_topic: /v8/local/pose
-      planner_goal_topic: /v8/3d/global/goal
-      path_topic: /v8/3d/global/path
-      path_status_topic: /v8/3d/global/status
-      # 不再直接写 /v8/local/goal：local_native 是步进式的（一个 goal 走一步 max_step_m），
+      goal_topic: /nav/bt/goal
+      pose_topic: /nav/local/pose
+      planner_goal_topic: /nav/3d/global/goal
+      path_topic: /nav/3d/global/path
+      path_status_topic: /nav/3d/global/status
+      # 不再直接写 /nav/local/goal：local_native 是步进式的（一个 goal 走一步 max_step_m），
       # BT 的 FollowPath 是 SyncActionNode 只发一次，之后进 wait_arrival 就不再发，
       # 结果车只走 0.30 m 就停。改由 path_goal3d 沿全局路径逐点下发。
-      out_goal_topic: /v8/bt/out_goal
-      stop_request_topic: /v8/safety/stop
-      cancel_input_topic: /v8/bt/cancel
-      cancel_topic: /v8/local/cancel
-      cancel_ack_topic: /v8/local/cancel_ack
-      policy_topic: /v8/bt/goal_policy
-      mission_topic: /v8/bt/goal_mission
-      localization_topic: /v8/local/localization_ok
+      out_goal_topic: /nav/bt/out_goal
+      stop_request_topic: /nav/safety/stop
+      cancel_input_topic: /nav/bt/cancel
+      cancel_topic: /nav/local/cancel
+      cancel_ack_topic: /nav/local/cancel_ack
+      policy_topic: /nav/bt/goal_policy
+      mission_topic: /nav/bt/goal_mission
+      localization_topic: /nav/local/localization_ok
       cancel_ack_timeout: 2.0
       recovery_mode: skip
       retry_max: 1
       retry_delay_s: 0.0
   - id: perception
-    component: v8.fw.dynamic_obstacles
-    namespace: /v8/3d/perception
+    component: nav.fw.dynamic_obstacles
+    namespace: /nav/3d/perception
     params:
       enable: true
       cloud_topic: /rslidar_points
@@ -103,36 +103,36 @@ instances:
       max_speed_mps: 1.5
       gate_m: 0.8
   - id: path_goal
-    component: v8.fw.path_goal3d
-    namespace: /v8/3d/path_goal
+    component: nav.fw.path_goal3d
+    namespace: /nav/3d/path_goal
     params:
-      path_topic: /v8/3d/global/path
-      goal_topic: /v8/local/goal
-      status_topic: /v8/3d/path_goal/status
+      path_topic: /nav/3d/global/path
+      goal_topic: /nav/local/goal
+      status_topic: /nav/3d/path_goal/status
   - id: local
-    component: v8.fw.local_native
-    namespace: /v8/3d/local
+    component: nav.fw.local_native
+    namespace: /nav/3d/local
     config: ../configs/local_native_app_mapped.yaml
     params:
-      cancel_topic: /v8/local/cancel
-      cancel_ack_topic: /v8/local/cancel_ack
+      cancel_topic: /nav/local/cancel
+      cancel_ack_topic: /nav/local/cancel_ack
       # 任务身份校验：goal 的 header.seq 携带上游代次，只有严格更新的代次才能接管。
       # 这样"旧任务带着新 timestamp 回来"也进不来（时间戳不是身份）。
       require_goal_seq: true
   - id: mux3d
-    component: v8.fw.cmd3d_mux
-    namespace: /v8/3d/mux
+    component: nav.fw.cmd3d_mux
+    namespace: /nav/3d/mux
     params:
-      cmd_topic: /v8/local/cmd_vel_3d
-      hold_topic: /lite3/supervisor/hold
+      cmd_topic: /nav/local/cmd_vel_3d
+      hold_topic: /robot/supervisor/hold
       output_topic: /cmd_vel
-      status_topic: /v8/3d/mux/status
+      status_topic: /nav/3d/mux/status
       # 0.25 s：local 的 cmd 发布在 20 Hz 以上，0.25 s 相当于 5 帧余量；
       # 原来的 0.4 s 会在上游停发后多保持 0.4 s（实测三级超时里的最后一段）。
       timeout_s: 0.25
   - id: loc
-    component: v8.fw.localization_source
-    namespace: /v8/3d/loc
+    component: nav.fw.localization_source
+    namespace: /nav/3d/loc
     params:
       source: faster_lio
       lio_topic: /hdl_odom
@@ -147,13 +147,13 @@ instances:
       source_id: hdl
       frame: map
       max_age_s: 1.0
-      pose_topic: /v8/local/pose
-      localization_topic: /v8/local/localization_ok
-      status_topic: /v8/local/localization_status
-      error_topic: /v8/local/localization_error
+      pose_topic: /nav/local/pose
+      localization_topic: /nav/local/localization_ok
+      status_topic: /nav/local/localization_status
+      error_topic: /nav/local/localization_error
   - id: carrier
-    component: v8.fw.gazebo_carrier3d
-    namespace: /v8/3d/carrier
+    component: nav.fw.gazebo_carrier3d
+    namespace: /nav/3d/carrier
     params:
       model_name: app_carrier
       spawn: false
@@ -164,11 +164,11 @@ instances:
       snap_m: 0.03
       rate_hz: 50.0
       cmd_topic: /cmd_vel
-      map_topic: /v8_support_map
-      # 挪到独立话题，避免与 loc 同时写 /v8/local/pose
-      pose_topic: /v8/3d/carrier/pose_raw
-      localization_topic: /v8/3d/carrier/loc_raw
-      status_topic: /v8/3d/carrier/status
+      map_topic: /nav_support_map
+      # 挪到独立话题，避免与 loc 同时写 /nav/local/pose
+      pose_topic: /nav/3d/carrier/pose_raw
+      localization_topic: /nav/3d/carrier/loc_raw
+      status_topic: /nav/3d/carrier/status
 edges:
   - {from: map.map, to: global.map}
   - {from: map.map, to: local.map}

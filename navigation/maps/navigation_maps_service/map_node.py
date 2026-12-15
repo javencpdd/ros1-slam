@@ -46,7 +46,7 @@ def main():
     import rospy
     from std_srvs.srv import Trigger, TriggerResponse
 
-    rospy.init_node('v8_support_map')
+    rospy.init_node('nav_support_map')
 
     def query(_request):
         try:

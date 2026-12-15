@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""位姿断档探针：记录算法位姿（默认 /v8/local/pose）与上游 LIO（/hdl_odom）的到达间隔，
+"""位姿断档探针：记录算法位姿（默认 /nav/local/pose）与上游 LIO（/hdl_odom）的到达间隔，
 用来回答"局部规划器为什么在某一刻报 E_POSE_MISSING"。
 
-为什么需要它：`/v8/local/status` 里的 `E_LOCAL_NOT_READY` 是 `E_POSE_MISSING` 的映射
+为什么需要它：`/nav/local/status` 里的 `E_LOCAL_NOT_READY` 是 `E_POSE_MISSING` 的映射
 （`local_planner/ros_node_signals.py:109`），而同一份 status 里 `pose_clock.ok` 又可能是 true ⇒
 只有**到达间隔**能区分"持续断"与"瞬时缺帧"。`rostopic hz` 只给均值，看不到单次断档。
 
@@ -21,7 +21,7 @@ from nav_msgs.msg import Odometry
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--pose-topic', default='/v8/local/pose')
+    ap.add_argument('--pose-topic', default='/nav/local/pose')
     ap.add_argument('--lio-topic', default='/hdl_odom')
     ap.add_argument('--duration', type=float, default=30.0)
     ap.add_argument('--gap-threshold', type=float, default=0.35,

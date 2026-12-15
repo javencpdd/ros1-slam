@@ -6,7 +6,7 @@
 也没法被独立评价。这里把它们收敛成一个可核对的事实源：
 
 * 输入：支撑地图（`std_msgs/String` JSON，latched）+ 估计位姿（`PoseStamped`，frame map）
-* 输出：`~status_topic`（默认 `/v8/perception/terrain_status`，`std_msgs/String` JSON）
+* 输出：`~status_topic`（默认 `/nav/perception/terrain_status`，`std_msgs/String` JSON）
 * 不输出速度、许可、步态，也不猜接触状态；未观测一律用哨兵值 + `state` 标注
 * 纯构造逻辑在 `terrain_status.py`，本文件只做取输入、计时与发布
 """
@@ -27,9 +27,9 @@ import terrain_status as terrain
 
 def main():
     rospy.init_node('terrain_status')
-    map_topic = rospy.get_param('~map_topic', '/v8_support_map')
-    pose_topic = rospy.get_param('~pose_topic', '/v8/local/pose')
-    status_topic = rospy.get_param('~status_topic', '/v8/perception/terrain_status')
+    map_topic = rospy.get_param('~map_topic', '/nav_support_map')
+    pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
+    status_topic = rospy.get_param('~status_topic', '/nav/perception/terrain_status')
     ttl_s = float(rospy.get_param('~ttl_s', 0.5))
     max_age_s = float(rospy.get_param('~input_max_age_s', 1.0))
     lookahead_m = float(rospy.get_param('~lookahead_m', 1.5))

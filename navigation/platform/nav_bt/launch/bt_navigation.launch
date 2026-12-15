@@ -1,5 +1,5 @@
 <launch>
-  <arg name="goal_topic" default="/v8/bt/goal"/>
+  <arg name="goal_topic" default="/nav/bt/goal"/>
   <arg name="profile" default="demo"/>
   <arg name="zmq_pub_port" default="5555"/>
   <arg name="zmq_sub_port" default="5556"/>
@@ -7,11 +7,11 @@
     <rosparam command="load" file="$(find nav_bt)/config/bt_console_$(arg profile).yaml"/>
     <param name="tree_file" value="$(find nav_bt)/trees/navigate_with_action.xml"/>
     <param name="goal_topic" value="$(arg goal_topic)"/>
-    <param name="execution_request_topic" value="/v8/navigation/goal"/>
-    <param name="execution_status_topic" value="/v8/navigation/status"/>
-    <param name="planner_result_topic" value="/v8/navigation/result"/>
-    <param name="cancel_topic" value="/v8/navigation/cancel"/>
-    <param name="cancel_ack_topic" value="/v8/navigation/cancel_ack"/>
+    <param name="execution_request_topic" value="/nav/navigation/goal"/>
+    <param name="execution_status_topic" value="/nav/navigation/status"/>
+    <param name="planner_result_topic" value="/nav/navigation/result"/>
+    <param name="cancel_topic" value="/nav/navigation/cancel"/>
+    <param name="cancel_ack_topic" value="/nav/navigation/cancel_ack"/>
     <param name="localization_topic" value=""/>
     <param name="arrival_speed_floor_mps" value="0.0"/>
     <param name="recovery_mode" value="abort"/>

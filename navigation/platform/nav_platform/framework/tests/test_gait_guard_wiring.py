@@ -3,7 +3,7 @@
 覆盖：默认开关、影子通道确实产出并发布、shadow 只报不拦、
 assist 否决误切、contract 门值反算真的进 GaitDecision、模板态拒用回退。
 
-本件用最小 ROS stub 加载节点，绝不触碰 /v8/chassis/gait 的真实下游，
+本件用最小 ROS stub 加载节点，绝不触碰 /nav/chassis/gait 的真实下游，
 也不加载 grid_map_msgs（缺省走 ImportError 降级分支，接线由 on_elevation
 直接喂假消息验证）。
 """

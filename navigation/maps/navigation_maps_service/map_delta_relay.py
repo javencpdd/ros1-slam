@@ -14,8 +14,8 @@ def main():
     from std_msgs.msg import String
     from nav_msgs_ext.msg import MapDelta
 
-    rospy.init_node('v8_map_delta_relay')
-    delta_topic = rospy.get_param('~delta_topic', '/v8/cache/delta')
+    rospy.init_node('nav_map_delta_relay')
+    delta_topic = rospy.get_param('~delta_topic', '/nav/cache/delta')
     json_topic = rospy.get_param('~json_topic', '/map_delta')
     publisher = rospy.Publisher(json_topic, String, queue_size=10)
     count = {'value': 0}
