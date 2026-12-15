@@ -23,7 +23,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+CONSOLE_OPS = ROOT / 'subprojects/console/console/ops'
+sys.path.insert(0, str(CONSOLE_OPS))
 import build_maps_index as bmi  # noqa: E402
 
 

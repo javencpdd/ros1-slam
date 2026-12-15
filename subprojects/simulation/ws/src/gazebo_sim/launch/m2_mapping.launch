@@ -5,6 +5,9 @@
        pcd_save:=true 仅 M2-3 建图阶段使用（D-04 红线：跑判据一律 false；起前备份/退后核 sha256 由 m2_smoke 兜底）。
        优雅停机（SIGINT）后 faster_lio 落盘 data/maps/lite3.pcd，m2_smoke 负责转存 sim_venue.pcd 并恢复样张。 -->
   <arg name="pcd_save" default="false"/>
+  <!-- T-20261215-05：pcd_save/path 可配置（faster_lio 编译期默认 /home/ros1-slam/data/maps/lite3.pcd，行为不变）；
+       Console mapping_save 显式指到 data/console/saved_maps/ 下，不再写 data/maps 受管面（地图铁律：无 PCD）。 -->
+  <arg name="pcd_save_path" default="/home/ros1-slam/data/maps/lite3.pcd"/>
   <arg name="estimator" default="faster_lio"/>  <!-- faster_lio | super_lio；默认不变 -->
   <group if="$(eval arg('estimator') == 'faster_lio')">
     <include file="$(find faster_lio_adapter)/launch/mapping.launch">
@@ -44,6 +47,7 @@
     mapping/extrinsic_T: [0.0, 0.0, 0.0]
   </rosparam>
   <param if="$(arg sim_extrinsic_zero)" name="mapping/extrinsic_est_en" value="false"/>
+  <param if="$(arg pcd_save)" name="pcd_save/path" value="$(arg pcd_save_path)"/>
   <!-- Raw LIO TF is not a production edge. The graph-owned lio_gate republishes
        camera_init->body from /Odometry_gated, so disabling the gate also freezes
        production TF instead of letting raw LIO bypass it. -->

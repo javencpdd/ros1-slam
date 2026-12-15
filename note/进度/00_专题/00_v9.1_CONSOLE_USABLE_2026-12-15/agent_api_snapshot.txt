@@ -1,0 +1,32 @@
+## /api/health + stacks snapshot 2026-12-15 17:52:59
+{"ok": true, "stacks": 17}
+{
+    "ok": true,
+    "stacks": [
+        {
+            "name": "sim_m1",
+            "label": "m1 Gazebo\uff08\u4eff\u771f\u53f0\uff09",
+            "description": "m1 Gazebo + lite3_planar + sim_adapter\uff1bworld \u53ef\u9009\uff0cheadless\uff0c\u7ed9\u5efa\u56fe/\u76d1\u63a7\u9875\u63d0\u4f9b\u8bdd\u9898\u3002",
+            "category": "demo",
+            "container": "ros1-slam-sim-viz",
+            "master": "http://roscore:11312",
+            "world": "m1_world.world",
+            "goal_authority": null,
+            "selected_world": "m1_world.world",
+            "world_choices": [
+                {
+                    "file": "m1_world.world",
+                    "path": "worlds/m1_world.world",
+                    "label": "m1 \u4e16\u754c\uff08\u7a00\u969c\u5e73\u5730\uff09"
+                },
+                {
+                    "file": "m1_world_v2.world",
+                    "path": "worlds/m1_world_v2.world",
+                    "label": "m1_world_v2"
+                },
+                {
+                    "file": "demo_two_floor.world",
+                    "path": "worlds/demo_two_floor.world",
+                    "label": "\u4e24\u5c42 demo\uff08demo_two_floor\uff0cSLAM\uff09"
+                },
+                {

@@ -35,17 +35,20 @@ import subprocess
 import threading
 import time
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import paths
 
 ROOT = paths.REPO_ROOT
-STACKS_FILE = Path(__file__).resolve().parent / 'stacks.json'
+HERE = Path(__file__).resolve().parent
+STACKS_FILE = HERE / 'stacks.json'
+OPS_DIR = HERE / 'ops'
 VOXEL_DIR = paths.DATA_DIR / 'voxels'
 DIR = str(paths.RUN_DIR)
 LOCK = threading.RLock()
 REGRID_LOCK = threading.Lock()  # 派生互斥：同一时刻只允许一个 regrid
-UI_DIR = Path(__file__).resolve().parent / 'ui'
+UI_DIR = HERE / 'ui'
 FOXGLOVE_DIR = paths.FOXGLOVE_DIR
 ALLOWED_CONTAINERS = {'ros1-slam-sim-viz', 'ros1-slam-ros1'}
 SHELL_META = set(';`$|><&(){}')
@@ -511,13 +514,12 @@ def start_stack(stack, selected_world=None):
     cmd, effective_world, error = build_stack_command(stack, selected_world)
     if error:
         return False, error
+    dirs = list(stack.get('ensure_dirs') or [])
     save_rel = stack.get('save_map')
     if save_rel:
-        sample = ROOT / save_rel
-        backup = Path('/tmp/v8-console') / (name + '.sample.pcd')
-        if sample.exists():
-            backup.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(sample, backup)
+        dirs.append(str(Path(save_rel).parent))
+    for rel in dirs:
+        (ROOT / rel).mkdir(parents=True, exist_ok=True)
     pidfile, logfile = stack_paths(name)
     master = stack.get('master') or 'http://roscore:11312'
     setup = (
@@ -556,26 +558,23 @@ def start_stack(stack, selected_world=None):
 
 
 def finalize_saved_map(stack):
-    """Move the faster-lio output to imported/ and restore the GAP-5 sample."""
+    """Archive the raw faster-lio PCD captured under the console data dir.
+
+    Saved captures stay in data/console/saved_maps/archive/ (raw SLAM output,
+    not a planning map): data/maps is the managed registry face and holds no
+    PCD after T-20261211-05.
+    """
     save_rel = stack.get('save_map')
     if not save_rel:
         return None
     sample = ROOT / save_rel
-    imported = ROOT / 'data/maps/imported'
-    imported.mkdir(parents=True, exist_ok=True)
-    message = None
-    if sample.exists() and sample.stat().st_size > 0:
-        name = 'map_' + time.strftime('%Y%m%d_%H%M%S') + '.pcd'
-        shutil.move(str(sample), str(imported / name))
-        message = 'saved data/maps/imported/' + name
-    backup = Path('/tmp/v8-console') / (stack['name'] + '.sample.pcd')
-    if backup.exists():
-        shutil.copy2(backup, sample)
-    try:
-        run_script(['python3', 'scripts/ops/build_maps_index.py'], 120)
-    except (OSError, subprocess.SubprocessError):
-        pass
-    return message
+    if not (sample.exists() and sample.stat().st_size > 0):
+        return None
+    archive = sample.parent / 'archive'
+    archive.mkdir(parents=True, exist_ok=True)
+    name = 'map_' + time.strftime('%Y%m%d_%H%M%S') + '.pcd'
+    shutil.move(str(sample), str(archive / name))
+    return 'saved ' + str(Path(save_rel).parent / 'archive' / name)
 
 
 def stop_stack(stack, cascade=True):
@@ -830,8 +829,11 @@ class Handler(BaseHTTPRequestHandler):
             })
             return
         if parts[:2] == ['api', 'stacks'] and len(parts) == 2:
-            with LOCK:
-                items = [public_stack(s) for s in STACKS.values()]
+            # 每栈一次 docker exec；并行取状态，避免 17 栈串行超过页面 4 s 轮询窗
+            stacks = list(STACKS.values())
+            workers = max(1, min(8, len(stacks)))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                items = list(pool.map(public_stack, stacks))
             self._json(200, {'ok': True, 'stacks': items})
             return
         if parts[:2] == ['api', 'stacks'] and len(parts) == 4 and parts[3] == 'log':
@@ -941,7 +943,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parts == ['api', 'maps', 'refresh']:
             try:
-                result = run_script(['python3', 'scripts/ops/build_maps_index.py'], 120)
+                result = run_script(['python3', str(OPS_DIR / 'build_maps_index.py')], 120)
             except (OSError, subprocess.SubprocessError) as error:
                 self._json(500, {'ok': False, 'error': str(error)})
                 return
@@ -1000,7 +1002,7 @@ class Handler(BaseHTTPRequestHandler):
                     applied += 1
             pgm_path.write_bytes(b'P5\n%d %d\n255\n' % (width, height) + bytes(data))
             try:
-                refresh = run_script(['python3', 'scripts/ops/build_maps_index.py'], 120)
+                refresh = run_script(['python3', str(OPS_DIR / 'build_maps_index.py')], 120)
             except (OSError, subprocess.SubprocessError) as error:
                 self._json(500, {'ok': False, 'error': str(error)})
                 return
@@ -1045,7 +1047,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(409, {'ok': False, 'error': 'another regrid is in progress'})
                 return
             try:
-                result = run_script(['python3', 'scripts/ops/regrid_map.py',
+                result = run_script(['python3', str(ROOT / 'scripts/ops/regrid_map.py'),
                                      '--pcd', str(source_path), '--name', name,
                                      '--resolution', str(resolution),
                                      '--min-z', str(min_z), '--max-z', str(max_z)], 180)
@@ -1059,7 +1061,7 @@ class Handler(BaseHTTPRequestHandler):
                                      'error': (result.stdout + result.stderr)[-2000:]})
                     return
                 try:
-                    refresh = run_script(['python3', 'scripts/ops/build_maps_index.py'], 120)
+                    refresh = run_script(['python3', str(OPS_DIR / 'build_maps_index.py')], 120)
                 except (OSError, subprocess.SubprocessError) as error:
                     self._json(500, {'ok': False, 'error': str(error)})
                     return

@@ -9655,3 +9655,30 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **白名单**：数据地图 id（v8_m1_hdl*）、硬件模型/部署名（lite3_planar* 等）、历史叙事、
   v3_isolation 冻结件、a5_v8x1、`lite3_console_mission/v1` 载荷 schema、`V8_*` 环境变量、
   v8.1 计划版本号、note/计划书 与 note/05 历史段；逐类见专题 `mapping_table.md` §6。
+
+## 2026-12-15 / T-20261215-05 Console 可用化（后端栈 / launch / agent / 录包）
+
+- **launch**：`navigation/robots/bringup/launch/scan_nav_sim.launch` 增 `estimator`
+  （默认 `faster_lio`）并透传 `gazebo_sim/launch/m2_mapping.launch`；后者增
+  `pcd_save_path`（默认仍 `/home/ros1-slam/data/maps/lite3.pcd`，行为不变；Console
+  `mapping_save` 显式指 `/opt/ros1-slam/data/console/saved_maps/mapping_save.pcd`）。
+- **stacks**：12→17 栈：新增 `mapping_m1_super`、`scan_flat_super`、`scan_ramp_super`
+  （均 `estimator:=super_lio`）、`sim_nist_s020x170`、`loc_sim_hdl`（HDL 仿真测试栈，
+  `mode_sim_hdl.launch map_name:=collections/m1_world_20261211_175756/scan_fasterlio`，
+  底图 collections PCD，不动 `data/maps/registry.json`）；`bag_record` 扩话题（+/hdl_odom、
+  /hdl_odom_gated、/nav/local/pose 等，/cloud_registered 不录）；`voxel_stream` 改现行
+  路径；`world_registry.json` 增 4 条 stack-file 绑定（20 bindings，`--check` PASS）。
+- **agent/路径**：`agent.py` build_maps_index 调用改 `console/ops` 路径、regrid 指
+  `ROOT/scripts/ops/regrid_map.py`；`ensure_dirs`；`finalize_saved_map` 改归档到
+  `data/console/saved_maps/archive/map_*.pcd`（不再写 data/maps/imported，随 PCD 面清空
+  退役 GAP-5 样张口径）；`/api/stacks` 并行取状态（17 栈 8 s→1.3 s）。
+  `scripts/ops/regrid_map.py` 修 build_maps_index 导入（console/ops）。
+- **实跑（经宿主 agent 启停）**：mapping_m1_super /Odometry 9.99–10.19 Hz（camera_init→body）；
+  scan_flat_super 10.07–10.31 Hz + BT status running；loc_sim_hdl /hdl_odom 10.13–10.23 Hz、
+  gated ~10.0 Hz（**R5-01 HDL 发散阻塞在册未解除，不宣称定位 PASS**）；mapping_save 归档
+  622,969 B PCD；bag_record nav 态 1818 条 / loc 态 1250 条（含 /hdl_odom*），rosbag info 可读；
+  sim_nist_s020x170 起停成功。
+- **回归/披露**：x86_sim 增量 --install rc=0（544 targets）；Console 宿主套件 43 项 + ops
+  world_registry 5 + JS ALL PASS + 容器 executor_ros 1 OK；`check_console.sh` 仅
+  `test_bt_config` 2 FAIL（HEAD 基线同红，nav_bt 未动）；`ops/test_world_scenes` 1F 基线红
+  （m1 boxes 8≠9，T-06 处理）；见专题 `00_v9.1_CONSOLE_USABLE_2026-12-15`。

@@ -114,15 +114,16 @@ class ClientIdentityTest(unittest.TestCase):
         order = AGENT.dependent_order('sim_m1')
         self.assertEqual(order[-1], 'sim_m1')
         self.assertEqual(set(order[:-1]),
-                         {'mapping_m1', 'mapping_save', 'safety_mux',
-                          'bt_console', 'voxel_stream'})
+                         {'mapping_m1', 'mapping_m1_super', 'mapping_save',
+                          'safety_mux', 'bt_console', 'voxel_stream'})
 
     def test_3d_goal_authority_owners(self):
         # 自带 bt_console 的栈都可持有 3D 写入权；同时只允许一个在跑（agent 守卫）。
         self.assertEqual(self.stacks['bt_console'].get('goal_authority'), '3d')
         owners = sorted(stack['name'] for stack in self.stacks.values()
                         if stack.get('goal_authority') == '3d')
-        self.assertEqual(owners, ['bt_console', 'scan_flat', 'scan_ramp', 'scan_real'])
+        self.assertEqual(owners, ['bt_console', 'scan_flat', 'scan_flat_super',
+                                  'scan_ramp', 'scan_ramp_super', 'scan_real'])
 
     def test_scan_stacks_on_console_master(self):
         # 网页 rosbridge 默认 9090→roscore:11312；SCAN 栈必须同域才可见/可发目标。
@@ -141,6 +142,35 @@ class ClientIdentityTest(unittest.TestCase):
         other = AGENT.goal_authority_conflict(
             self.stacks['sim_m1'], lambda stack: ('running', 1, None))
         self.assertIsNone(other)
+
+    def test_estimator_and_console_stack_surface(self):
+        # T-20261215-05：estimator 透传变体与 Console 可用化栈面
+        for name in ('mapping_m1_super', 'scan_flat_super', 'scan_ramp_super'):
+            self.assertIn('estimator:=super_lio', self.stacks[name]['cmd'], name)
+        for name in ('mapping_m1', 'scan_flat', 'scan_ramp'):
+            self.assertNotIn('estimator:=', self.stacks[name]['cmd'], name)
+        self.assertIn('estimator:=super_lio', self.stacks['mapping_m1_super']['cmd'])
+        self.assertIn('pcd_save:=true', self.stacks['mapping_save']['cmd'])
+        self.assertIn('pcd_save_path:=/opt/ros1-slam/data/console/saved_maps/mapping_save.pcd',
+                      self.stacks['mapping_save']['cmd'])
+        self.assertEqual(self.stacks['mapping_save']['save_map'],
+                         'data/console/saved_maps/mapping_save.pcd')
+        for name in ('sim_nist_s020x170', 'loc_sim_hdl'):
+            self.assertIn(name, self.stacks)
+            self.assertTrue(self.stacks[name].get('world_stack'))
+        self.assertEqual(self.stacks['sim_nist_s020x170']['world'],
+                         'nist_stairs_120_s020x170.world')
+        self.assertIn('mode_sim_hdl.launch', self.stacks['loc_sim_hdl']['cmd'])
+        self.assertIn('map_name:=collections/', self.stacks['loc_sim_hdl']['cmd'])
+        for topic in ('/hdl_odom', '/hdl_odom_gated', '/nav/local/pose',
+                      '/rslidar_points', '/livox/imu', '/Odometry',
+                      '/planning/bspline', '/global_path', '/cmd_vel',
+                      '/nav/bt/status'):
+            self.assertIn(' ' + topic, self.stacks['bag_record']['cmd'], topic)
+        self.assertNotIn('/cloud_registered', self.stacks['bag_record']['cmd'])
+        self.assertNotIn('scripts/console', self.stacks['voxel_stream']['cmd'])
+        self.assertIn('subprojects/console/console/voxel_stream.py',
+                      self.stacks['voxel_stream']['cmd'])
 
     def test_dependency_cycle_rejected(self):
         stacks = {'a': {'name': 'a', 'requires': ['b']},

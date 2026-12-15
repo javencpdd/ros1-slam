@@ -1,0 +1,27 @@
+## baginfo nav stack 2026-12-15 17:55:52
+path:         /opt/ros1-slam/data/bags/nav_2026-12-15-09-55-38_0.bag
+version:      2.0
+duration:     4.3s
+start:        Jan 01 1970 00:00:14.28 (14.28)
+end:          Jan 01 1970 00:00:18.55 (18.55)
+size:         4.5 MB
+messages:     1818
+compression:  lz4 [9/9 chunks; 57.23%]
+uncompressed: 7.7 MB @ 1.8 MB/s
+compressed:   4.4 MB @ 1.0 MB/s (57.23%)
+types:        geometry_msgs/PoseStamped [d3812c3cbc69362b77dc0b19b345f8f5]
+              geometry_msgs/Twist       [9f195f881246fdfa2798d1d3eebca84a]
+              nav_msgs/Odometry         [cd5e73d190d741a2f92e81eda573aca7]
+              sensor_msgs/Imu           [6a62c6daae103f4ff57a132d6f95cec2]
+              sensor_msgs/PointCloud2   [1158d486dd51d683ce2f1be655c3c181]
+              std_msgs/String           [992ce8a1687cec8c8bd883ec73ca41d1]
+              tf2_msgs/TFMessage        [94810edda583a504dfda3829e70d7eec]
+topics:       /LIO/odom_vehicle        43 msgs    : nav_msgs/Odometry        
+              /Odometry                43 msgs    : nav_msgs/Odometry        
+              /livox/imu              854 msgs    : sensor_msgs/Imu          
+              /nav/bt/status           18 msgs    : std_msgs/String          
+              /nav/local/pose          43 msgs    : geometry_msgs/PoseStamped
+              /rslidar_points          43 msgs    : sensor_msgs/PointCloud2  
+              /scan_planner/cmd_vel   427 msgs    : geometry_msgs/Twist      
+              /tf                     343 msgs    : tf2_msgs/TFMessage        (3 connections)
+              /tf_static                4 msgs    : tf2_msgs/TFMessage        (4 connections)

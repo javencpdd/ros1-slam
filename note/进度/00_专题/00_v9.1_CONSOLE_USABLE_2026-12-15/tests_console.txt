@@ -1,0 +1,27 @@
+== test_agent_contract.py
+..................                                                       [100%]
+18 passed in 0.07s
+== test_deploy_guard.py
+...                                                                      [100%]
+3 passed in 0.03s
+== test_maps_guard.py
+...                                                                      [100%]
+3 passed in 0.26s
+== test_runs_api.py
+....                                                                     [100%]
+4 passed in 0.28s
+== test_tasks_api.py
+..........                                                               [100%]
+10 passed in 0.39s
+== test_voxel_stream.py
+.....                                                                    [100%]
+5 passed in 0.10s
+== ops
+=========================== short test summary info ============================
+FAILED subprojects/console/console/ops/test_world_scenes.py::WorldSceneTest::test_generated_scenes
+1 failed, 5 passed in 0.21s
+== js
+PASS  pose-based arrival stays limited to 2D mode
+ALL PASS (0 failures)
+== world_registry
+PASS  world registry: 17 worlds, 2 maps, 20 stack bindings
