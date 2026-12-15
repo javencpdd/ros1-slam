@@ -9650,7 +9650,8 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **回归**：x86_sim `--install` rc=0（544 targets）；几何/build/contracts/localization/
   adapters/validator/orchestrator 全过；registry/composer/verify/framework/local_native/support
   失败项与 HEAD 基线同集；`navigation_safety` 201 passed；m2 stageA 10/0、stageB 8/0
-  （BT 链在新话题下闭环）；真机三图 `cli check ok:true`；lint 断链 40。
+  （BT 链在新话题下闭环）；真机三图 `cli check ok:true`；lint 断链 40 基线（现跑 41，多 1 条为 L1 round1 归档
+  报告内的行内代码死链引文）。
 - **白名单**：数据地图 id（v8_m1_hdl*）、硬件模型/部署名（lite3_planar* 等）、历史叙事、
   v3_isolation 冻结件、a5_v8x1、`lite3_console_mission/v1` 载荷 schema、`V8_*` 环境变量、
   v8.1 计划版本号、note/计划书 与 note/05 历史段；逐类见专题 `mapping_table.md` §6。

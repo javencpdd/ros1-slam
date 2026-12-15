@@ -26,7 +26,7 @@
 | 安全链专项：各路径有真实写者/读者 | `safety_chain.txt`（12 话题逐条读写者）；m2 stageB 就绪门全 PASS；`tests_safety.txt` 201 passed |
 | 旧名扫描清零；对照表落盘；manifest ports/namespace 与 graph 校验 | 0（白名单见 §5）；`mapping_table.md`；三图 `graph_check.txt` ok:true |
 | x86_sim 构建；框架/图/SCAN/取消/BT 回归；端到端 smoke | `x86_build2.log` rc=0/544；套件见 §4；m2 `m2_stageA.log` 10/0＋`m2_stageB2.log` 8/0；SCAN 入口 `launch_nodes.txt` 静态展开通过 |
-| 活文档同步；历史零回改；note/04 登记；只 commit | 避坑指南 04/Runbook/架构/README/configs 活页同步；`note/05`、`note/计划书` 历史面未动；note/04 已追加 |
+| 活文档同步；历史零回改；note/04 登记；只 commit | 避坑指南 04/Runbook/架构/README/configs 活页同步；`note/05`、`note/计划书` 历史面未动；note/04 已追加；lint 40 基线（现跑 41 为归档报告内联引文，见 §4） |
 
 ## 2. 关键改动面
 
