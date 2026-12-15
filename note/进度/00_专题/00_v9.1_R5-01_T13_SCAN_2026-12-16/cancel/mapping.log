@@ -1,0 +1,111 @@
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1215 20:12:07.022657 131746 ROSWrapper.cpp:14] [32m ---> [Param] map/save_map: false[0m
+I1215 20:12:07.049099 131746 ROSWrapper.cpp:201] [32m ---> Using Lidar type: VELO32[0m
+I1215 20:12:07.066964 131746 super_lio.cpp:86] [32m ---> [SuperLIO]: initialized.[0m
+I1215 20:12:08.155716 131746 super_lio.cpp:94] [32m ---> [SuperLIO]: KF init done[0m
+I1215 20:12:09.394907 131746 super_lio.cpp:103] [32m ---> [SuperLIO]: Map init done[0m
+[33m[ WARN] [1797365573.939519055, 24.079000000]: Shutdown request received.[0m
+[33m[ WARN] [1797365573.943185686, 24.079000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1797365573.947431369, 24.079000000]: Shutdown request received.[0m
+[33m[ WARN] [1797365573.947702643, 24.079000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1797365574.530374556, 24.079000000]: Shutdown request received.[0m
+[33m[ WARN] [1797365574.533534367, 24.079000000]: Reason given for shutdown: [user request][0m
+[INFO] [1797365527.617066, 3.674000]: [velodyne_relay] /rslidar_points -> /rslidar_points_velo
+shutdown request: user request
+shutdown request: user request
+... logging to /opt/ros1-slam/logs/be3d4258-f8c3-11f1-b07e-ea914c620686/roslaunch-2828bf3b8d4a-131583.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/share/gazebo_sim/launch/m2_mapping.launch
+[1mstarted roslaunch server http://127.0.0.1:39081/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /lio/eva/timer: False
+ * /lio/extrinsic/lidar_imu: [0.0, 0.0, 0.0, 1...
+ * /lio/extrinsic/odom_robo: [0.0, 0.0, 0.0, 0...
+ * /lio/hash_map/hash_capacity: 2000000
+ * /lio/hash_map/vox_resolution: 0.3
+ * /lio/kf/kf_align_gravity: True
+ * /lio/kf/kf_max_iterations: 4
+ * /lio/kf/kf_quit_eps: 0.001
+ * /lio/kf/kf_type: 0
+ * /lio/map/ds_size: 0.25
+ * /lio/map/if_filter: True
+ * /lio/map/map_name: super_lio_map.pcd
+ * /lio/map/save_interval: 500
+ * /lio/map/save_map: False
+ * /lio/map/save_map_dir: map
+ * /lio/output/dense: False
+ * /lio/output/map: True
+ * /lio/output/ml_map: False
+ * /lio/output/plan_env_body: False
+ * /lio/output/plan_env_world: False
+ * /lio/output/planner: False
+ * /lio/output/pub_step: 1
+ * /lio/output/robot: False
+ * /lio/ros/imu_topic: /livox/imu
+ * /lio/ros/lidar_topic: /rslidar_points_velo
+ * /lio/sensor/blind: 0.2
+ * /lio/sensor/enable_downsample: True
+ * /lio/sensor/filter_rate: 1
+ * /lio/sensor/gravity_norm: 9.81
+ * /lio/sensor/imu_na: 0.1
+ * /lio/sensor/imu_nba: 0.0001
+ * /lio/sensor/imu_nbg: 0.0001
+ * /lio/sensor/imu_ng: 0.1
+ * /lio/sensor/imu_type: 1
+ * /lio/sensor/lidar_type: 4
+ * /lio/sensor/maxrange: 60.0
+ * /lio/sensor/voxel_fliter_size: 0.3
+ * /mapping/extrinsic_R: [1.0, 0.0, 0.0, 0...
+ * /mapping/extrinsic_T: [0.0, 0.0, 0.0]
+ * /mapping/extrinsic_est_en: False
+ * /publish/tf_imu_frame: lio_body_raw
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /super_lio_output/child_frame_id: body
+ * /super_lio_output/frame_id: camera_init
+ * /super_lio_output/input_cloud: /lio/cloud_world
+ * /super_lio_output/input_odom: /lio/odom
+ * /super_lio_output/output_cloud: /cloud_registered
+ * /super_lio_output/output_odom: /Odometry
+ * /super_lio_output/pcd_save_path: /home/ros1-slam/d...
+ * /super_lio_output/pcd_voxel_size: 0.0
+ * /super_lio_output/save_pcd: False
+ * /use_sim_time: True
+ * /velodyne_relay/input_topic: /rslidar_points
+ * /velodyne_relay/output_topic: /rslidar_points_velo
+
+NODES
+  /
+    map_to_lio_world (tf2_ros/static_transform_publisher)
+    map_to_odom_compat (tf2_ros/static_transform_publisher)
+    super_lio_online (super_lio/super_lio_node)
+    super_lio_output (super_lio_adapter/output_adapter.py)
+    velodyne_relay (super_lio_adapter/velodyne_relay.py)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11313[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/share/gazebo_sim/launch/m2_mapping.launch http://127.0.0.1:11313
+[1mprocess[velodyne_relay-1]: started with pid [131745][0m
+[1mprocess[super_lio_online-2]: started with pid [131746][0m
+[1mprocess[super_lio_output-3]: started with pid [131747][0m
+[1mprocess[map_to_lio_world-4]: started with pid [131748][0m
+[1mprocess[map_to_odom_compat-5]: started with pid [131749][0m
+[1m[map_to_lio_world-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/be3d4258-f8c3-11f1-b07e-ea914c620686/map_to_lio_world-4*.log[0m
+[1m[map_to_odom_compat-5] process has finished cleanly
+log file: /opt/ros1-slam/logs/be3d4258-f8c3-11f1-b07e-ea914c620686/map_to_odom_compat-5*.log[0m
+[1m[velodyne_relay-1] process has finished cleanly
+log file: /opt/ros1-slam/logs/be3d4258-f8c3-11f1-b07e-ea914c620686/velodyne_relay-1*.log[0m
+[1m[super_lio_online-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/be3d4258-f8c3-11f1-b07e-ea914c620686/super_lio_online-2*.log[0m
+[1m[super_lio_output-3] process has finished cleanly
+log file: /opt/ros1-slam/logs/be3d4258-f8c3-11f1-b07e-ea914c620686/super_lio_output-3*.log[0m
+all processes on machine have died, roslaunch will exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

@@ -444,3 +444,11 @@
   但最终安装代际四工况按原 p4_judge 为 normal FAIL（HDL 运动期 est/gt 发散，est 0.150 vs gt 0.839/BT 未 reached）、
   obstacle PASS、locloss FAIL（服务注入与恢复不自行复动通过，新任务未解锁）、cancel PASS ⇒ 2 PASS / 2 FAIL。
   不改阈值；剩余阻塞归 HDL 运动期估计漂移/估计器线；**R5-01 正式出口仍「未达」**，真机/ARM NOT_RUN。证据目录同上。
+
+
+### 2b.18 T-20261215-13：SCAN 最终代际四工况回归（2026-12-16）
+
+- 最终安装代际 a1916d7a、单一路径、super_lio 默认：normal PASS；obstacle INVALID（readiness 120s 未成立）；
+  cancel 双口径 new PASS（归零 0.101s/5s 停稳 0.0m）而 legacy INVALID（LIO 前置 0.1847<0.25），整体 FAIL；
+  locloss FAIL（cmd never zero after LIO loss）。阈值 5s/0.01m 未改，历史 FAIL 保留；不宣称四工况全过。
+  **R5-01 正式出口仍「未达」**；真机/ARM NOT_RUN。证据 `00_v9.1_R5-01_T13_SCAN_2026-12-16/`。

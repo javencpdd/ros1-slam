@@ -9885,3 +9885,15 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   不宣称 P4 全过；真机/ARM NOT_RUN，R5-01 出口未达。
 - **结果面/边界**：`R5-01_RESULT_MATRIX.md` 新增 §41、`R5-01_EXIT_ASSESSMENT.md` 新增 §2b.17（旧节不回改）；判据/阈值
   未改；证据落 `00_v9.1_R5-01_T12_HDL_2026-12-16/`；L1 独立复核；只 commit 不 push。
+
+
+## 2026-12-16 / T-20261215-13 SCAN 最终代际四工况回归
+
+- 最终安装代际 a1916d7a…、单一路径、默认 super_lio（mapping.log 实载 super_lio_online/super_lio_output/velodyne_relay），
+  v_scan_bt.sh 逐例独立起链（7/7 节点、收尾残留空、11313=0），未改源码/阈值/判据/场景。
+- 结果（原判据，如实）：normal PASS（outcome=reached、path 120、dist_end 0.034m、reached 31.93s）；
+  obstacle INVALID（p4_bt_probe 等待 120s 未见 occupancy/odom/BT status）；cancel 整体 FAIL、双口径
+  `verdict_new PASS`（ack=1:cancelled、归零 0.101s、5s 窗停稳 0.0m≤0.01）而 `verdict_legacy INVALID`
+  （lio_moved=false，lio_disp 0.1847<MOVE_MIN 0.25；gt 0.2677 成立），阈值 5s/0.01m 未改；
+  locloss FAIL（kill super_lio_online 后 cmd never zero）。历史 FAIL 原件保留；真机/ARM NOT_RUN，R5-01 出口未达。
+  证据 `00_v9.1_R5-01_T13_SCAN_2026-12-16/`；R5-01 §42/§2b.18；L1 独立报告另存；只 commit 不 push。

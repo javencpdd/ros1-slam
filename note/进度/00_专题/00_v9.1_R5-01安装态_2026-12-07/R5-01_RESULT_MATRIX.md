@@ -659,3 +659,12 @@
   恢复不动，但 rearm bt_reached false）；cancel PASS（zero11.80s/5s 位移0.0048m/replay PASS）。**2 PASS / 2 FAIL**，
   不宣称 P4 全过；剩余阻塞属 HDL 运动期估计漂移（估计器线）；R5-01 出口仍「未达」；证据
   `00_v9.1_R5-01_T12_HDL_2026-12-16/`，L1 另存。
+
+
+## 42. 2026-12-16 T-20261215-13：SCAN 最终代际四工况回归
+
+- 代际 a1916d7a…、默认 super_lio、v_scan_bt.sh 独立四例（7/7 节点，退净空，11313=0），判据/阈值/场景未改。
+- 结果：normal PASS（reached 31.93s/dist_end 0.034/path120）；obstacle INVALID（p4_bt_probe 120s readiness 未成立）；
+  cancel 整体 FAIL（new PASS：ack 1:cancelled/归零 0.101s/5s 位移 0.0m；legacy INVALID：lio_moved false 0.1847<0.25，
+  gt 0.2677 成立）；locloss FAIL（kill super_lio_online 后 cmd never zero）。历史 FAIL 原件保留；不宣称四工况全过；
+  R5-01 出口仍「未达」；证据 `00_v9.1_R5-01_T13_SCAN_2026-12-16/`，L1 另存。
