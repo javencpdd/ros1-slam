@@ -67,7 +67,7 @@ docker buildx build -f docker/Dockerfile -t ros1-slam:noetic-sim \
   --build-arg PROFILE=sim --build-arg WITH_RVIZ=1 .
 ```
 
-`PROFILE` 默认 `sim`，`dev` 与它使用同一仿真依赖。**`--build-context thirdparty=…` 必传**：2026-12-14 起第三方树在仓外（`navigation/vendored` 已迁出），缺该参数 builder 阶段 `COPY --from=thirdparty` 直接失败（exit 2）。`core` 或未知值在首次 apt/SDK 工作前拒绝，不能用不含 Gazebo 的镜像去构建 x86 仿真目标。Lite3 真机使用原生 Noetic 与 `target_workspace.py --target lite3`，M20 尚未实现真实适配；本 Docker 入口不承担机器人部署或训练器能力验收。
+`PROFILE` 默认 `sim`，`dev` 与它使用同一仿真依赖。**`--build-context thirdparty=…` 必传**：2026-12-14 起第三方树在仓外（`navigation/vendored` 已迁出），缺该参数 builder 阶段 `COPY --from=thirdparty` 直接失败（exit 2）。`core` 或未知值在首次 apt/SDK 工作前拒绝，不能用不含 Gazebo 的镜像去构建 x86 仿真目标。Lite3 真机使用原生 Noetic 与 `target_workspace.py --target robot`，M20 尚未实现真实适配；本 Docker 入口不承担机器人部署或训练器能力验收。
 
 ## 三、启动、环境和日志
 
@@ -137,7 +137,7 @@ docker compose exec sim bash /opt/ros1-slam/docker/build.sh --clean
 
 ### 完整两层世界与3D规划测试
 
-新场景入口为[完整说明](../subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/README.md)与[scripts/sim/two_floor_nav.py](../scripts/sim/two_floor_nav.py)，复用现有全局/局部/仲裁和Gazebo运动学载体；上楼、下楼、楼上绕障、楼梯阻断共用同源世界与地图。默认只读plan无需Docker或ROS；执行须准备x86 Noetic/Gazebo环境、登记专用sim窗口并通过原v8预检，GUI/交互与无头使用同一配置。
+新场景入口为[完整说明](../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md)与[scripts/sim/two_floor_nav.py](../scripts/sim/two_floor_nav.py)，复用现有全局/局部/仲裁和Gazebo运动学载体；上楼、下楼、楼上绕障、楼梯阻断共用同源世界与地图。默认只读plan无需Docker或ROS；执行须准备x86 Noetic/Gazebo环境、登记专用sim窗口并通过原v8预检，GUI/交互与无头使用同一配置。
 
 本入口不自动docker up/拉镜像/覆盖registry，不全局kill或复用旧结果文件。每个case保存独立过程证据；窗口回执和具体命令按场景README，不能把单纯world加载或末点arrived当作完整过程通过。现有Docker构建隔离/旧卷迁移的边界保持，不因运行Python场景就签收镜像重建或install-only。
 
@@ -217,7 +217,7 @@ docker compose exec sim-viz bash -lc '
   source /opt/ros1-slam/ws/devel/setup.bash
   export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
   export GAZEBO_MASTER_URI=http://127.0.0.1:11345
-  roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=true'
+  roslaunch gazebo_sim m2_gazebo.launch gui:=true'
 ```
 
 **终端2：记录器**
@@ -227,7 +227,7 @@ docker compose exec sim-viz bash -lc '
   source /opt/ros/noetic/setup.bash
   source /opt/ros1-slam/ws/devel/setup.bash
   export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
-  rosrun lite3_gazebo_sim mapping_recorder.py \
+  rosrun gazebo_sim mapping_recorder.py \
     --out /home/ros1-slam/data/maps/mapped_m1.pcd --voxel 0.03'
 ```
 
@@ -248,7 +248,7 @@ docker compose exec sim-viz bash -lc '
   source /opt/ros/noetic/setup.bash
   source /opt/ros1-slam/ws/devel/setup.bash
   export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
-  rosrun lite3_gazebo_sim keyboard_teleop.py'
+  rosrun gazebo_sim keyboard_teleop.py'
 ```
 
 `w/s` 前后、`a/d` 转向、`q/e` 横移、空格停。记录器终端 Ctrl+C 落 PCD 和同名 JSON；显示看 `/mapping/cloud`，固定帧 `odom`。输出名是例子，勿覆盖已有本机图。
@@ -289,8 +289,8 @@ docker compose exec sim-viz bash -lc '
 ```bash
 export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
 export GAZEBO_MASTER_URI=http://127.0.0.1:11345
-roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=true \
-  world:=/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/worlds/nist_stairs_120_s020x170.world \
+roslaunch gazebo_sim m2_gazebo.launch gui:=true \
+  world:=/opt/ros1-slam/sim_ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world \
   model_path:=/opt/ros1-slam/data/maps/worlds \
   spawn_x:=0 spawn_y:=-2.6 spawn_z:=0.15 spawn_yaw:=1.5708
 ```

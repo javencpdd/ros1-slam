@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.0.2)
-project(lite3_global_planning)
+project(global_planning)
 
 find_package(catkin REQUIRED)
 catkin_package()
 
-# 支撑面全局规划入口；兼容包名沿用 lite3_global_planning，launch/manifest 的 type 不变。
+# 支撑面全局规划入口；兼容包名沿用 global_planning，launch/manifest 的 type 不变。
 catkin_install_python(PROGRAMS scripts/run_topic_node.py
   topic_node.py ros_node.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})

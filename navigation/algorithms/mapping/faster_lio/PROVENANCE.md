@@ -10,7 +10,7 @@
   `/home/jack/ros1-slam-archive/third_party/navigation/vendored/10_slam/faster_lio`）。
 - 历史：该树 2026-12-07 随 R4-07I-2 自 `ws/src/10_slam/faster_lio` 同字节迁入 vendored；
   2026-12-14 整棵 vendored 外置；2026-12-15 T-20261215-01 内迁回仓内算法层。
-- 适配启动面仍在 `../faster_lio_adapter/`（机器参数在 `robots/lite3_bringup/config/mapping/`）。
+- 适配启动面仍在 `../faster_lio_adapter/`（机器参数在 `robots/bringup/config/mapping/`）。
 
 ## 1. 上游元数据
 

@@ -40,7 +40,7 @@ wait_topic() {
   return 1
 }
 
-LOCK=${SCAN_HARNESS_LOCK:-/tmp/lite3_scan_harness.lock}   # P3／P4 共一把锁：两者起的是同一条链，并发即互扰（20:47 实测过一次）
+LOCK=${SCAN_HARNESS_LOCK:-/tmp/scan_harness.lock}   # P3／P4 共一把锁：两者起的是同一条链，并发即互扰（20:47 实测过一次）
 if [ -f "$LOCK" ]; then
   OLD=$(cat "$LOCK" 2>/dev/null)
   if [ -n "$OLD" ] && kill -0 "$OLD" 2>/dev/null; then
@@ -84,14 +84,14 @@ ROSCORE_PID=$!
 for _ in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 
 say "== [2] m2_gazebo =="
-roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false > "$RUN/gazebo.log" 2>&1 &
+roslaunch gazebo_sim m2_gazebo.launch gui:=false > "$RUN/gazebo.log" 2>&1 &
 PIDS+=($!)
 wait_topic /clock 300 || { echo "P3 判据③ 结论 = INVALID|/clock 未就绪"; exit 9; }
 wait_topic /rslidar_points 480 || { echo "P3 判据③ 结论 = INVALID|/rslidar_points 未就绪"; exit 9; }
 wait_topic /livox/imu 300 || { echo "P3 判据③ 结论 = INVALID|/livox/imu 未就绪"; exit 9; }
 
 say "== [3] m2_mapping（faster_lio 位姿源）=="
-roslaunch lite3_gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
+roslaunch gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
 PIDS+=($!)
 wait_topic /Odometry 360 || { echo "P3 判据③ 结论 = INVALID|/Odometry 未就绪"; exit 9; }
 # /LIO/odom_vehicle 不在这一步：它是 70_scan 内 lio_relay_sim 的三个 relay 之一（odom_body_out 默认值即此名），
@@ -108,7 +108,7 @@ note "mux 属主 PID（起链时取，仅供 C-2 kill 用）：$MUX_PID"
 note "C-1 静态面：/cmd_vel Publishers＝$(timeout 8 rostopic info /cmd_vel 2>/dev/null | sed -n '/Publishers:/,/Subscribers:/p' | grep -oE '^ \* /[^ ]*' | tr '\n' ' ')"（只取 Publishers 段，旧式把 Subscribers 也抄进来过）
 
 say "== [5] 70_scan.launch（navi_mode:=1，含 J1 到达观测件）=="
-roslaunch lite3_scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
+roslaunch scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/clouds_lidar 240 || { echo "P3 判据③ 结论 = INVALID|/LIO/clouds_lidar 未就绪"; exit 9; }
 wait_topic /grid_map/occupancy 240 || { echo "P3 判据③ 结论 = INVALID|/grid_map/occupancy 未就绪"; exit 9; }

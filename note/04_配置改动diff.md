@@ -9590,3 +9590,30 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   /cloud_registered 点数、TF、心跳读数见专题 `00_v9.1_SUPERLIO_ADAPTER_2026-12-15/`。
 - **L1 F1 订正**：输出适配不是改名而是重基——首条 /lio/odom 锁定 T0，输出 T0^-1·T 与同变换点云，
   使 camera_init＝首帧 body 系（super_lio world 是重力水平系）；yaml 保持 kf_align_gravity=true。
+
+## 2026-12-15 / T-20261215-03 全仓去 lite3/v8（包名、目录与路径）
+
+- **包与目录**：14 个 ROS 包按总表改名（bringup/calibration/drivers/description/gazebo_sim/
+  global_planning/global_far/local_planning/scan/localization/perception/tracking/task_tools/simulation）；
+  11 个目录 git mv（含 robots/drivers/drivers、localization/localization 等同名嵌套）；
+  `configs/lite3`→`configs/robot` 及 graph/app 文件名去 lite3。
+- **标识符**：`v8_grid`→`nav_grid`（目录＋pyproject＋import）；`v8_isolation/v8_window_preflight`→
+  `nav_*`；节点/脚本/URDF 文件名去前缀（carrier_node.py/track.py/planar_drive.cpp）；
+  systemd `lite3-*.service`→`robot-*.service`；web demo 改名。
+- **构建 target**：lite3→robot（profiles targets、TARGETS、脚本/测试/README 命令）；
+  `plan --target robot` 33 包、`x86_sim` 46 包 rc=0。
+- **正文**：全仓活面批量替换（344＋16 文件）；package-name 扫描 0；`note/架构/项目架构与目录.md`
+  4 条断链同步，lint 断链回 40 基线；note/10 Runbook、避坑指南、架构活文档同步。
+- **构建/回归**：x86_sim 全量 `-j4 --install` rc=0（544 targets/0 error；首轮因 v8_grid 目录未改名
+  在公共包安装处失败，git mv 后复跑通过）；套件定稿读数（专题 `tests_*.txt`）：几何 35、build 44、
+  contracts 32、localization 35、adapters 48、orchestrator 15、validator 33 全过；framework 401 项
+  2F+12E、composer 2F/20P、verify 3F/12P、registry 3F/26P 均与 HEAD 基线同集（registry/verify/
+  composer 逐条同一失败集；framework 失败集为基线子集）；m2 smoke 冷启 PASS（飞点 0.0001，首跑
+  0.2564 属已知偶发，见专题）；真机三图 `cli check ok:true`；`check_bt.sh` rc=0。
+- **值面补漏（14:15 复核）**：首轮漏了 `robot_id: lite3`/`carrier.backend: lite3`（configs/robot
+  三图两 app）、`robot=lite3`（test_mission/bt 身份样例）、清单 `闭包=lite3` 文字与验具文档默认值；
+  已全部同步，`tests_framework2` 证明 framework 失败集为基线子集；复扫 `residual_scan2.txt`
+  值面三项均 0。另删工作树遗留空目录 `scripts/console`（12-04 拆仓残留、root 属主、零内容、
+  未入库），解耦测试恢复基线集。
+- **白名单**：话题/组件 ID（T-04）与硬件专名、data 资产、历史叙事、a5_v8x1 研究件、哈希冻结
+  v3_isolation 等逐条见专题 `residual_scan.txt` 与 `mapping_table.md`。

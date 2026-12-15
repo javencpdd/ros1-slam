@@ -7,9 +7,9 @@
 
 | 调用方 | config | 其他参数 |
 | --- | --- | --- |
-| 真机 `lite3_bringup/launch/mode_mapping.launch`（直连）与 `lio_mapping.launch`（机器入口 wrapper） | `lite3_bringup/config/mapping/faster_lio.yaml` | 默认（liveness=true） |
-| 仿真 `lite3_gazebo_sim/launch/m1_mapping.launch`、`m2_mapping.launch` | 同上（历史契约：C16 原值）＋launch 内覆盖 | `use_sim_time=true`、`liveness=false`、`pcd_save=false` |
-| 仿真通用 `lite3_gazebo_sim/launch/lio_sim.launch` | `lite3_gazebo_sim/config/faster_lio_sim.yaml` | `use_sim_time=true`、`liveness=false` |
+| 真机 `bringup/launch/mode_mapping.launch`（直连）与 `lio_mapping.launch`（机器入口 wrapper） | `bringup/config/mapping/faster_lio.yaml` | 默认（liveness=true） |
+| 仿真 `gazebo_sim/launch/m1_mapping.launch`、`m2_mapping.launch` | 同上（历史契约：C16 原值）＋launch 内覆盖 | `use_sim_time=true`、`liveness=false`、`pcd_save=false` |
+| 仿真通用 `gazebo_sim/launch/lio_sim.launch` | `gazebo_sim/config/faster_lio_sim.yaml` | `use_sim_time=true`、`liveness=false` |
 
 ## 参数
 
@@ -24,7 +24,7 @@
 `rosparam` 在 node 之外加载 = 全局命名空间：同一 roscore 只能跑一套 LIO，`/Odometry`、
 `/cloud_registered` 的消费者依赖这个语义，勿改成私有命名空间。
 
-外参唯一真源：`navigation/robots/lite3_calibration/calibration/robot_extrinsics.json`；
+外参唯一真源：`navigation/robots/calibration/calibration/robot_extrinsics.json`；
 机器 yaml 的 `extrinsic_T` 是消费值，仿真侧置零覆盖留在仿真 launch。
 
 算法本体另有 `super_lio` 可选（[PROVENANCE](../super_lio/PROVENANCE.md)，GPLv3 原件同字节），

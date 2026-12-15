@@ -24,11 +24,11 @@ RUNS = {
                  'data/maps/generated/m1_world_v1.json', None),
     'nist_stairs_120': ('data/maps/collections/nist_stairs_120_20261211_180200/scan.pcd',
                         'data/maps/generated/nist_stairs_120_recol_v1.json',
-                        ('nist_stairs_120', 'subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/nist_stairs_120.world')),
+                        ('nist_stairs_120', 'subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120.world')),
     'nist_stairs_120_s020x170': ('data/maps/collections/nist_stairs_120_s020x170_20261211_180449/scan.pcd',
                                  'data/maps/generated/nist_stairs_120_s020x170_recol_v1.json',
                                  ('nist_stairs_120_s020x170',
-                                  'subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/nist_stairs_120_s020x170.world')),
+                                  'subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world')),
 }
 
 

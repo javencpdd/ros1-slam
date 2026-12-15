@@ -24,7 +24,7 @@ OUT_ROOT=${OUT_ROOT:-$TOPIC_DIR/evidence_offline_bag}
 GEN=${GEN:-b4dec08eb242294adb628bdf39bbedb88a5acc60d7cc1e664af3a7d9fabc3373}
 BAG=${BAG:-$TOPIC_DIR/evidence_turn_bag/run1/turn_raw.bag}
 OUTREPO=${OUTREPO:-/tmp/outrepo_ws}
-SIM_PKG=${SIM_PKG:-$ROOT/subprojects/simulation/ws/src/lite3_gazebo_sim}
+SIM_PKG=${SIM_PKG:-$ROOT/subprojects/simulation/ws/src/gazebo_sim}
 PORT=${PORT:-11321}
 RATE=${RATE:-0.5}
 CLOCK_HZ=${CLOCK_HZ:-1000}
@@ -84,7 +84,7 @@ mkdir -p "$ROS_HOME/Log" "$ROS_LOG_DIR"
 {
   echo "rospack_faster_lio=$(rospack find faster_lio 2>&1)"
   echo "rospack_faster_lio_adapter=$(rospack find faster_lio_adapter 2>&1)"
-  echo "rospack_lite3_bringup=$(rospack find lite3_bringup 2>&1)"
+  echo "rospack_bringup=$(rospack find bringup 2>&1)"
   python3 -c 'import roslib.packages as p; print("find_node=" + str(p.find_node("faster_lio", "run_mapping_online")))'
 } > "$BASE/resolve.txt" 2>&1
 if [ "$BACKEND" = "outrepo" ]; then

@@ -170,7 +170,7 @@ SUITES: Tuple[Suite, ...] = (
                  'test_contact_egress', 'test_gait_switch',
                  'test_localization_loss_task_drop'),
           ('navigation/interfaces',
-           'navigation/algorithms/tracking/lite3_tracking/tests')),
+           'navigation/algorithms/tracking/tracking/tests')),
     Suite('local.pose_mux', 'local_planning',
           'navigation/algorithms/planning/local/spatial/local_native/tests',
           _PY + ('test_pose_mux', 'test_pose_command_adapter',
@@ -178,7 +178,7 @@ SUITES: Tuple[Suite, ...] = (
                  'test_planner_worker', 'test_path_goal_tick_advance'),
           ('navigation/interfaces',
            'navigation/algorithms/planning/local/spatial/local_native',
-           'navigation/algorithms/tracking/lite3_tracking/tests',
+           'navigation/algorithms/tracking/tracking/tests',
            'navigation/algorithms/common/local_motion/tests'),
           expected_rc=1, known_red=True,
           description='82 tests OK (rc=0); known_red retained from the registered '

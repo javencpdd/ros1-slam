@@ -25,12 +25,12 @@
  },
  "launch": {
   "kind": "include",
-  "package": "lite3_localization",
+  "package": "localization",
   "launch_file": "launch/hdl_localization.launch",
   "args": {
    "points_topic": "/rslidar_points",
    "imu_topic": "/livox/imu",
-   "map_name": "lite3"
+   "map_name": "robot"
   }
  },
  "ports": {
@@ -68,6 +68,6 @@
   "modes": [
    "real_robot"
   ],
-  "robot_id": "lite3"
+  "robot_id": "robot"
  }
 }

@@ -3,7 +3,7 @@
 
 为什么需要它：`base_link→rslidar` 在真机栈里有两个可能的发布源——驱动侧
 `01_sensors.launch`（经 `msg_MID360s.launch` 的 static_transform_publisher，参数是恒等）
-与 `lite3_localization/launch/hdl_localization.launch`（外参已改必填）。两个都发就是重复
+与 `localization/launch/hdl_localization.launch`（外参已改必填）。两个都发就是重复
 TF 边；只发恒等则等于"雷达装在 base_link 原点"，整条定位与感知偏 0.38 m 量级却毫无报错。
 
 判据（三条，缺一即不算通过）：
@@ -16,7 +16,7 @@ TF 边；只发恒等则等于"雷达装在 base_link 原点"，整条定位与�
 launch 或本机覆盖件。未知一律 fail-closed（rc=5）。
 
 用法：
-  v_tf_extrinsic_gate.py --entry navigation/robots/lite3_bringup/launch/mode_localize.launch
+  v_tf_extrinsic_gate.py --entry navigation/robots/bringup/launch/mode_localize.launch
   v_tf_extrinsic_gate.py --entry ... --attestation data/calib/rslidar_extrinsic.json --json
 rc：0 通过／5 不通过／9 前置缺失
 """
@@ -240,7 +240,7 @@ def main():
     repo = os.path.abspath(a.repo)
     roots = package_roots(repo)
     entries = a.entry or [
-        os.path.join(repo, 'navigation/robots/lite3_bringup/launch/mode_localize.launch'),
+        os.path.join(repo, 'navigation/robots/bringup/launch/mode_localize.launch'),
     ]
     missing = [e for e in entries if not os.path.isfile(e)]
     if missing or not roots:

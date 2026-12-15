@@ -18,12 +18,12 @@
     <param name="lio_origin_yaw" value="0.0"/>
     <param name="t2_source" value="extrinsics"/>
     <!-- schema v2：与装配同套选择面。digest 与 v2 文件同步更新；过期即被节点拒绝。 -->
-    <param name="extrinsics_file" value="/opt/ros1-slam/navigation/robots/lite3_calibration/calibration/robot_extrinsics.json"/>
+    <param name="extrinsics_file" value="/opt/ros1-slam/navigation/robots/calibration/calibration/robot_extrinsics.json"/>
     <param name="calibration_id" value="lite3-m2-mid360-sim-zero-20261205"/>
     <param name="calibration_digest" value="ab84fc6f75b47f485c6aef315c9a7e144ebd8770ccff74b759540fbdbf0584d9"/>
     <param name="calibration_t2_status" value="exact"/>
     <param name="execution_mode" value="simulation"/>
-    <param name="robot_model" value="lite3"/>
+    <param name="robot_model" value="robot"/>
     <param name="sensor_set" value="mid360"/>
     <param name="estimator_mode" value="faster_lio"/>
     <param name="robot_id" value="generic_sim"/>

@@ -108,7 +108,7 @@ def main():
             truth = rospy.wait_for_message('/gazebo/model_states', __import__(
                 'gazebo_msgs.msg', fromlist=['ModelStates']).ModelStates, timeout=5)
             names = list(truth.name)
-            index = names.index('lite3') if 'lite3' in names else 0
+            index = names.index('robot') if 'robot' in names else 0
             model = truth.pose[index].position
             result['truth'] = [round(model.x, 4), round(model.y, 4), round(model.z, 4)]
             result['truth_minus_odom_xy'] = [

@@ -1,10 +1,10 @@
 """support_planner 栅格化口径的特征化测试（2026-11-18，计划 M4）。
 
 为什么先补这个：`_cells()` 的盒式落格与 `node_of()` 的旧分支（schema_version<3）
-在既有测试里只有间接覆盖。M4 要把这两处改调 v8_grid，改动前必须把**现状行为**
+在既有测试里只有间接覆盖。M4 要把这两处改调 nav_grid，改动前必须把**现状行为**
 锁成断言——否则「替换后测试仍绿」可能只是没测到边界。
 
-三条口径（与 v8_grid 的对应）：
+三条口径（与 nav_grid 的对应）：
   _cells 的 x0/x1     `int(math.ceil(v/res - .5))`      → cell_center
   node_of 的落格       `int(math.floor(x/res))`          → cell_floor
   node_of 的钳位收边   `int(math.ceil(v/res))`           → cell_clamp_edge
@@ -77,7 +77,7 @@ class FallingCellCharacterizationTests(unittest.TestCase):
     """node_of 的两条口径（落格 + 钳位收边）——不经 plan() 直接锁表达式语义。"""
 
     def test_floor_landing_matches_cell_floor(self):
-        # 与 v8_grid.cell_floor 同式：点落在格边界时判给左格（无 epsilon）
+        # 与 nav_grid.cell_floor 同式：点落在格边界时判给左格（无 epsilon）
         cases = [(0.3, 0.1, 2), (0.7, 0.1, 6), (2.9, 0.1, 28), (-0.1, 0.1, -1)]
         for x, res, want in cases:
             self.assertEqual(int(math.floor(x / res)), want)
@@ -89,10 +89,10 @@ class FallingCellCharacterizationTests(unittest.TestCase):
 
 
 class GridModuleConsistencyTests(unittest.TestCase):
-    """替换后：_cells 与 v8_grid 必须给出同一集合（这条在替换前后都成立）。"""
+    """替换后：_cells 与 nav_grid 必须给出同一集合（这条在替换前后都成立）。"""
 
-    def test_cells_agrees_with_v8_grid_cell_center(self):
-        from v8_grid import indexing as grid
+    def test_cells_agrees_with_nav_grid_cell_center(self):
+        from nav_grid import indexing as grid
         for res in RESOLUTIONS:
             for fp in FOOTPRINTS:
                 x0 = grid.cell_center(fp['min_x'], res)
@@ -101,7 +101,7 @@ class GridModuleConsistencyTests(unittest.TestCase):
                 y1 = grid.cell_center(fp['max_y'], res) - 1
                 want = {(ix, iy) for ix in range(x0, x1 + 1) for iy in range(y0, y1 + 1)}
                 self.assertEqual(sp._cells({'footprint': fp}, res), want,
-                                 f'与 v8_grid 口径分歧: res={res} fp={fp}')
+                                 f'与 nav_grid 口径分歧: res={res} fp={fp}')
 
 
 if __name__ == '__main__':

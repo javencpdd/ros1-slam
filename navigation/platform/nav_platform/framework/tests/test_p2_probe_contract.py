@@ -15,7 +15,7 @@ V8P = REPO / 'navigation/platform/nav_platform'
 FRAMEWORK = V8P / 'framework'
 PROBE = REPO / 'scripts/verify/p2_runtime_probe.py'
 SUPPORT_GRAPHS = [
-    V8P / 'configs/lite3/graph_3d_lite3_bt.yaml',
+    V8P / 'configs/robot/graph_3d_robot_bt.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_bt.yaml',
 ]
 

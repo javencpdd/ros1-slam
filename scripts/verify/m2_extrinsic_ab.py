@@ -218,10 +218,10 @@ def main():
     parser.add_argument('--raw', required=True)
     parser.add_argument('--extrinsics', required=True)
     parser.add_argument('--out', required=True)
-    parser.add_argument('--robot-model', default='lite3')
+    parser.add_argument('--robot-model', default='robot')
     parser.add_argument('--sensor-set', default='mid360')
     parser.add_argument('--estimator-mode', default='faster_lio')
-    parser.add_argument('--production-robot-id', default='lite3')
+    parser.add_argument('--production-robot-id', default='robot')
     parser.add_argument('--simulation-robot-id', default='generic_sim')
     parser.add_argument('--est-profile', default='production',
                         choices=['production', SIM_MARK],

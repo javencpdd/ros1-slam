@@ -135,7 +135,7 @@ struct SharedState
   // ★任务准入台账（R2-04 S1）★：幂等/单调/版本/有效窗/跨 mission 隔离都在这里判，
   // 判据是纯函数（task_identity.hpp），本节点只负责喂入与记录拒绝码。
   nav_bt::TaskLedger ledger;
-  std::string robot_id = "lite3";
+  std::string robot_id = "robot";
   // ★公共 PlanRequest 身份（R3-01 L2-02）★：BT 只搬运公共字段，不猜算法名。
   // 空串＝该权威未提供，原样置空，不伪造成"已绑定"。
   std::string session_id;

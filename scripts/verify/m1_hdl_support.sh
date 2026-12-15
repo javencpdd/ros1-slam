@@ -7,7 +7,7 @@
 # （Xvfb 死、包路径重复、话题存在但无数据），所以这里收敛。
 #
 # 保留两种合法装配：本脚本用 **Graph**（cli.py plan 渲染）；传统 launch 装配仍走
-# `roslaunch lite3_bringup mode_sim_*.launch`，两者都不删。
+# `roslaunch bringup mode_sim_*.launch`，两者都不删。
 #
 # 用法：bash scripts/verify/m1_hdl_support.sh <evidence_dir>
 # 退出码：0 链路就绪且关键话题有数据；9 前置不成立；5 判定失败

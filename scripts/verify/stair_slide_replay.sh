@@ -39,7 +39,7 @@ rosparam set /use_sim_time true
 python3 /tmp/stair_logger.py "$OUT/est_gt_log.json" > "$OUT/logger.log" 2>&1 &
 LOGPID=$!; PIDS+=("$LOGPID")
 
-roslaunch lite3_localization hdl_localization.launch \
+roslaunch localization hdl_localization.launch \
   map_name:="$MAPARG" use_imu:=false publish_extrinsic:=false \
   tf_x:=0.0 tf_y:=0.0 tf_z:=0.34 tf_pitch:=0.2617993877991494 \
   manager_required:=false > "$OUT/hdl.log" 2>&1 &

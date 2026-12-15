@@ -16,7 +16,7 @@ import unittest
 
 from nav_platform.runtime import evt_gates as e
 
-SHEET = str(_BASE.parent / 'configs' / 'lite3' / 'SIM_TO_REAL_PARAM_SHEET.yaml.template')
+SHEET = str(_BASE.parent / 'configs' / 'robot' / 'SIM_TO_REAL_PARAM_SHEET.yaml.template')
 
 G0_EVIDENCE = {
     "vendor_chain_contract": True,

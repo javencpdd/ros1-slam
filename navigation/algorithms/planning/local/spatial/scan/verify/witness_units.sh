@@ -12,7 +12,7 @@
 #   witness_verdict "$RUN"                          # 退后自定结论（内部先取 end 快照）
 # 自测：bash witness_units.sh --selftest            # 三态各能单独失败
 # 覆盖面可旋钮（WIT_UNITS）：默认六件＝§0.12.3 在册名单；改名单＝改覆盖面，须主理人明文。
-WIT_UNITS_DEFAULT="lite3-monitor.service lite3-ros-bridge.service transfer_ros2.service whoopsie.service apport-autoreport.path apport-forward.socket"
+WIT_UNITS_DEFAULT="robot-monitor.service robot-ros-bridge.service transfer_ros2.service whoopsie.service apport-autoreport.path apport-forward.socket"
 # 名单与期望行数**一次算好并导出**（第一版在 harness 的 `set -u` 下用嵌套 $( [ -n "$WIT_UNITS" ] && … ) 取数，
 # 结果拿到空串 ⇒ 把一致的一窗误判成 INVALID-行数不符；故这里绝不再用行内三元式算数）
 if [ -n "${WIT_UNITS:-}" ]; then WIT_EXPECT_N=$(printf '%s\n' "$WIT_UNITS" | wc -w); else WIT_UNITS="$WIT_UNITS_DEFAULT"; WIT_EXPECT_N=6; fi

@@ -30,7 +30,7 @@ TYPE_ID = 'v9.motion_request/1'
 
 
 class MotionAdapterPolicy(object):
-    def __init__(self, robot_id='lite3', capability_version='cap-1', frame='base_link',
+    def __init__(self, robot_id='robot', capability_version='cap-1', frame='base_link',
                  source_id='navigation', sender='safety_candidate_adapter',
                  ttl_s=0.3, stale_s=0.3, generation=0, mission_id=None, session_id=None):
         self.robot_id = robot_id

@@ -25,7 +25,7 @@ import sys
 
 import numpy as np
 
-URDF = os.path.join('subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro')
+URDF = os.path.join('subprojects/simulation/ws/src/gazebo_sim/urdf/lite3_planar.urdf.xacro')
 
 
 def qmul(a, b):

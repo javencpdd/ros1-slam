@@ -2,7 +2,7 @@
 """步态门值解析：声明基线（默认）／实测契约反算（可选），纯 Python 无 ROS。
 
 背景（在册事实，勿凭记忆改）：
-  - 声明基线来自 configs/lite3/graph_3d_lite3.yaml 的 gait_guard.params，
+  - 声明基线来自 configs/robot/graph_3d_robot.yaml 的 gait_guard.params，
     由 param_exec.py 灌成 rosparam，节点用 rospy.get_param 读。
   - GAIT_PARAM_CONTRACT.md §5 给出前视距离反算式：
         lookahead_min_m = v*(cmd_lag_p95_s + switch_settle_s) + stop_distance_m + margin_m

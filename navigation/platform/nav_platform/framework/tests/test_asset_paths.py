@@ -30,8 +30,8 @@ from nav_maps.registry import resolve_map_path                            # noqa
 
 TREE = '$(find nav_bt)/trees/navigate_with_planner.xml'
 GRAPHS = [
-    V8P / 'configs/lite3/graph_3d_lite3_bt.yaml',
-    V8P / 'configs/lite3/graph_3d_lite3_far.yaml',
+    V8P / 'configs/robot/graph_3d_robot_bt.yaml',
+    V8P / 'configs/robot/graph_3d_robot_far.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_bt.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_far.yaml',
 ]

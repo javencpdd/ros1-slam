@@ -1,4 +1,4 @@
-"""差分测试：v8_grid 的七个口径 vs 历史表达式 oracle，逐值锁死。
+"""差分测试：nav_grid 的七个口径 vs 历史表达式 oracle，逐值锁死。
 
 ★ 这是全案（计划 M1–M5）的核心门禁 ★
 oracle 是各历史调用点表达式的**字面拷贝**（注明出处），永久保留——替换后
@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from v8_grid import indexing as grid  # noqa: E402
+from nav_grid import indexing as grid  # noqa: E402
 
 
 # ───────────────────────── oracle（历史表达式字面拷贝，永久保留）─────────────────────────

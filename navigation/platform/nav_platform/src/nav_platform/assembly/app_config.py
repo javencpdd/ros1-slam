@@ -15,10 +15,10 @@ APP_SCHEMA = 'navigation_app/v1'
 INSTALLED_PACKAGES = {
     ('navigation', 'platform', 'nav_platform'): 'nav_platform',
     ('navigation', 'platform', 'nav_bt'): 'nav_bt',
-    ('subprojects', 'simulation', 'ws', 'src', 'v8_simulation'): 'v8_simulation',
+    ('subprojects', 'simulation', 'ws', 'src', 'simulation'): 'simulation',
 }
 LOCALIZATION_SOURCES = ('carrier', 'sim_gt', 'faster_lio', 'ndt')
-CARRIER_BACKENDS = ('gazebo', 'kinematic', 'lite3')
+CARRIER_BACKENDS = ('gazebo', 'kinematic', 'robot')
 
 
 class AppError(Exception):

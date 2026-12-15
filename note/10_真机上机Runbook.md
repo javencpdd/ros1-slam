@@ -102,7 +102,7 @@ catkin_make -DROS_EDITION=ROS1
 # 3) 入口自检
 source /opt/ros/noetic/setup.bash
 source /home/ros1-slam/scripts/env.sh          # 清 foxy、锁 noetic、devel 守卫
-rospack find lite3_bringup
+rospack find bringup
 rospack find lite3_navigation
 ```
 
@@ -147,7 +147,7 @@ source /opt/ros/noetic/setup.bash
 source /home/ros1-slam/scripts/env.sh
 roscore -p 11312
 # 另开一个终端（同一账户、同一环境）
-roslaunch lite3_bringup mode_mapping.launch
+roslaunch bringup mode_mapping.launch
 ```
 
 ### 5.1 `mode_mapping`（建图，不动机器人）
@@ -286,8 +286,8 @@ rostopic echo -n1 /v8/local/cancel_ack
 | 真机任务状态 | `note/计划书v8/23_v8任务队列.md`（V8-X2） |
 | 环境入口 | `scripts/env.sh` |
 | 采图流程 | `scripts/mapping/README.md` |
-| 驱动链 | `ws/src/00_drivers/lite3_drivers/launch/01_sensors.launch` |
-| 三种 mode | `ws/src/70_bringup/lite3_bringup/launch/mode_{mapping,localize,nav_stub}.launch` |
+| 驱动链 | `ws/src/00_drivers/drivers/launch/01_sensors.launch` |
+| 三种 mode | `ws/src/70_bringup/bringup/launch/mode_{mapping,localize,nav_stub}.launch` |
 | 安全 mux | `ws/src/60_safety/lite3_safety/{launch/60_safety.launch,config/cmd_vel_mux.yaml}` |
 | 导航（MBF） | `ws/src/40_navigation/lite3_navigation/launch/mbf_navigation.launch` |
 | 历史实机演练 | `note/进度/v7/S4/P7/进度文档.md` |

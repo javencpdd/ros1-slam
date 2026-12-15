@@ -16,7 +16,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 PROJECT = 'ros1-slam'
-PLATFORMS = ('x86_sim', 'lite3', 'm20')
+PLATFORMS = ('x86_sim', 'robot', 'm20')
 AGENTS = ('zcode', 'qoder', 'workbuddy', 'codex', 'kimi', 'human')
 MAX_PACKAGE = 1024 * 1024
 MAX_LOCAL = 32 * 1024 * 1024

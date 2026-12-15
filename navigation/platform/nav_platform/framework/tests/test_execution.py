@@ -38,7 +38,7 @@ from nav_platform.runtime import verification
 
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'
 GRAPHS = FRAMEWORK / 'fixtures/graphs'
-LITE3 = FRAMEWORK.parent / 'configs/lite3/graph_3d_lite3.yaml'
+LITE3 = FRAMEWORK.parent / 'configs/robot/graph_3d_robot.yaml'
 
 
 def plan_for(path):
@@ -49,9 +49,9 @@ def plan_for(path):
 
 def calibration_params():
     return {
-        'calibration': {'robot_model': 'lite3', 'sensor_set': 'mid360',
+        'calibration': {'robot_model': 'robot', 'sensor_set': 'mid360',
                         'estimator_mode': 'faster_lio', 'extrinsic_est_en': False},
-        'extrinsics_file': 'navigation/robots/lite3_calibration/calibration/robot_extrinsics.json',
+        'extrinsics_file': 'navigation/robots/calibration/calibration/robot_extrinsics.json',
     }
 
 
@@ -103,19 +103,19 @@ class AppFixture:
                                                  'surface_hint': surface['surface_id']}}))
         self.value = {'schema': 'navigation_app/v1', 'name': 'owned_execution_fixture',
                       'execution_mode': 'real_robot' if hardware else 'simulation',
-                      'robot_id': 'lite3' if hardware else 'generic_sim',
+                      'robot_id': 'robot' if hardware else 'generic_sim',
                       'graph': str(LITE3 if hardware else GRAPHS / 'graph_3d_gazebo_app.yaml'),
                       'map_registry': str(registry),
                       'map': {'id': entry['map_id'], 'version': entry['version']},
                       'task': str(task_path), 'localization': {'source': 'carrier'},
-                      'carrier': {'backend': 'lite3' if hardware else 'gazebo'}}
+                      'carrier': {'backend': 'robot' if hardware else 'gazebo'}}
         if not hardware:
             declaration = self.root / 'sim_backends.yaml'
             declaration.write_text(yaml.safe_dump({
-                'schema': 'v8_simulation_backends/v1',
+                'schema': 'simulation_backends/v1',
                 'backends': {'gazebo': {
                     'world_launch_allowlist': [],
-                    'legacy_default': {'package': 'lite3_gazebo_sim',
+                    'legacy_default': {'package': 'gazebo_sim',
                                        'launch': 'nist_stairs_120_s020x170.launch'}}}}))
             self.value['carrier']['simulation_declaration'] = str(declaration)
         self.path = self.root / 'app.yaml'
@@ -193,7 +193,7 @@ class ExecutionTests(unittest.TestCase):
     def test_declared_sim_and_real_plans_are_positive_without_processes(self):
         with no_execution_effects():
             for path, mode, robot in ((GRAPHS / 'graph_2d_sim.yaml', 'simulation', 'test_b'),
-                                      (LITE3, 'real_robot', 'lite3')):
+                                      (LITE3, 'real_robot', 'robot')):
                 plan, catalog = plan_for(path)
                 self.assertEqual(plan['schema'], 'assembly_plan/v2')
                 self.assertEqual(execution.check_plan(plan, catalog, config.load_yaml),
@@ -206,7 +206,7 @@ class ExecutionTests(unittest.TestCase):
                 path = fixture.save()
                 with no_execution_effects():
                     prepared = app_runner.prepare_execution(path, real=hardware, root=directory)
-                self.assertEqual(prepared['plan']['robot_id'], 'lite3' if hardware else 'generic_sim')
+                self.assertEqual(prepared['plan']['robot_id'], 'robot' if hardware else 'generic_sim')
                 map_instance = next(i for i in prepared['plan']['instances'] if i['id'] == 'map')
                 self.assertEqual(map_instance['params']['map_json'], str(Path(directory) / 'map.json'))
 
@@ -217,7 +217,7 @@ class ExecutionTests(unittest.TestCase):
             ('E_EXEC_BACKEND', {'localization': {'source': 'sim_gt'}}, True, False),
             ('E_EXEC_BACKEND', {}, True, True),
             ('E_EXEC_BACKEND', {'carrier': {'backend': 'm20'}}, True, False),
-            ('E_EXEC_BACKEND', {'carrier': {'backend': 'lite3', 'pose_source': 'unknown'}}, True, False),
+            ('E_EXEC_BACKEND', {'carrier': {'backend': 'robot', 'pose_source': 'unknown'}}, True, False),
             ('E_EXEC_ROBOT', {'robot_id': 'm20'}, True, False),
             ('E_EXEC_MODE', {}, False, False),
         ]
@@ -405,9 +405,9 @@ class ExecutionTests(unittest.TestCase):
                     graph = config.load_graph(GRAPHS / 'graph_global3d_topic.yaml')
                     report = graph_mod.check(graph, catalog)
                     if changed in ('graph', 'both'):
-                        graph['robot_id'] = 'lite3'
+                        graph['robot_id'] = 'robot'
                     if changed in ('report', 'both'):
-                        report['robot_id'] = 'lite3'
+                        report['robot_id'] = 'robot'
                     if changed == 'params':
                         graph['instances']['global']['params']['budget'] = 12345
                     if changed == 'name':
@@ -445,7 +445,7 @@ class ExecutionTests(unittest.TestCase):
         catalog = config.load_components(MANIFESTS)
         graph = config.load_graph(GRAPHS / 'graph_global3d_topic.yaml')
         original = graph_mod.check(graph, catalog)['digest']
-        graph['robot_id'] = 'lite3'
+        graph['robot_id'] = 'robot'
         changed_identity = graph_mod.check(graph, catalog)['digest']
         graph['execution_mode'] = 'real_robot'
         changed_mode = graph_mod.check(graph, catalog)['digest']
@@ -458,11 +458,11 @@ class ExecutionTests(unittest.TestCase):
             execution.check_plan(plan, catalog, config.load_yaml)
             execution.check_plan(plan, catalog, config.load_yaml)
         self.assertEqual(plan, original)
-        plan['robot_id'] = 'lite3'  # This component is robot-independent; binding still must catch it.
+        plan['robot_id'] = 'robot'  # This component is robot-independent; binding still must catch it.
         factory = Mock()
         self.rejected('E_EXEC_BINDING', lambda: runtime.Assembly(plan, catalog, command_factory=factory).start())
         factory.assert_not_called()
-        plan = copy.deepcopy(original); plan.update(execution_mode='real_robot', robot_id='lite3')
+        plan = copy.deepcopy(original); plan.update(execution_mode='real_robot', robot_id='robot')
         self.rejected('E_EXEC_BINDING', lambda: runtime.Assembly(plan, catalog, command_factory=factory).start())
 
     def test_independent_command_refuses_real_missing_mode_before_rospack_or_files(self):
@@ -504,7 +504,7 @@ class ExecutionTests(unittest.TestCase):
         # 被装进未接真实位姿链的仿真图。
         self.rejected('E_EXEC_MODE', lambda: execution.check_component(
             instance, component,
-            {'execution_mode': 'real_robot', 'robot_id': 'lite3'},
+            {'execution_mode': 'real_robot', 'robot_id': 'robot'},
             config.load_yaml))
         mismatched = copy.deepcopy(instance)
         mismatched['params']['calibration']['extrinsic_est_en'] = True

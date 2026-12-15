@@ -6,9 +6,9 @@
 
 ```bash
 # 仓库根目录
-bash web/assets/demo/start_lite3_mujoco_demo.sh --check   # 检查依赖与资产
-bash web/assets/demo/start_lite3_mujoco_demo.sh           # 后台启动
-bash web/assets/demo/start_lite3_mujoco_demo.sh --stop    # 停止
+bash web/assets/demo/start_robot_mujoco_demo.sh --check   # 检查依赖与资产
+bash web/assets/demo/start_robot_mujoco_demo.sh           # 后台启动
+bash web/assets/demo/start_robot_mujoco_demo.sh --stop    # 停止
 ```
 
 资产默认在仓外：`~/.cache/lite3-policy-staging-20261109`；venv 默认 `~/.cache/mujoco-demo-venv`。可覆盖：
@@ -17,7 +17,7 @@ bash web/assets/demo/start_lite3_mujoco_demo.sh --stop    # 停止
 LITE3_DEMO_ROOT=/path/to/staging \
 LITE3_DEMO_PY=/path/to/venv/bin/python \
 LITE3_DEMO_DISPLAY=:1 \
-bash web/assets/demo/start_lite3_mujoco_demo.sh
+bash web/assets/demo/start_robot_mujoco_demo.sh
 ```
 
 ## 操作

@@ -3,7 +3,7 @@
 # 仅在实验 launch 副本里设置 /lite3_planar_drive/{lin,ang}_accel_limit=1.0 与 debug dump；
 # 生产 launch/URDF/yaml 不改。输出 temp launch/smoke 的 diff 与 sha 供证据。
 set -eu
-SIM_PKG=${SIM_PKG:-/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim}
+SIM_PKG=${SIM_PKG:-/opt/ros1-slam/sim_ws/src/gazebo_sim}
 SRC_G=$SIM_PKG/launch/m2_gazebo.launch
 SRC_M=$SIM_PKG/launch/m2_mapping.launch
 SRC_S=$SIM_PKG/verify/m2_smoke.sh
@@ -39,8 +39,8 @@ open(p,'w').write(s)
 PY
 cp "$SRC_S" "$OUT_S"
 sed -i 's|^SIM_PKG=.*|SIM_PKG='"$SIM_PKG"'|' "$OUT_S"
-sed -i "s|roslaunch lite3_gazebo_sim m2_gazebo.launch|roslaunch $OUT_G|" "$OUT_S"
-sed -i "s|roslaunch lite3_gazebo_sim m2_mapping.launch|roslaunch $OUT_M|" "$OUT_S"
+sed -i "s|roslaunch gazebo_sim m2_gazebo.launch|roslaunch $OUT_G|" "$OUT_S"
+sed -i "s|roslaunch gazebo_sim m2_mapping.launch|roslaunch $OUT_M|" "$OUT_S"
 diff -u "$SRC_G" "$OUT_G" > "$DIFF" || true
 diff -u "$SRC_M" "$OUT_M" >> "$DIFF" || true
 diff -u "$SRC_S" "$OUT_S" >> "$DIFF" || true

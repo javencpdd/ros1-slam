@@ -134,7 +134,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(payload['config_path'], local['config'])
         self.assertEqual((payload['name'], payload['namespace']), ('local', None))
         self.assertTrue(payload['argv'][0].endswith('run_local_ros_node.py')
-                        or payload['argv'][:3] == ['rosrun', 'lite3_local_planning',
+                        or payload['argv'][:3] == ['rosrun', 'local_planning',
                                                   'run_local_ros_node.py'],
                         payload['argv'])
         self.assertIn('__name:=local', payload['argv'])

@@ -36,7 +36,7 @@ class TargetWorkspaceTests(unittest.TestCase):
         (directory / filename).write_text(f'<package format="3"><name>{name}</name><version>0.1.0</version>{dependencies}</package>')
         return directory
 
-    def plan(self, target="lite3", **layout):
+    def plan(self, target="robot", **layout):
         self.profiles.write_text(json.dumps(self.config))
         return tw.plan(self.ws, target, self.profiles, **layout)
 
@@ -60,7 +60,7 @@ class TargetWorkspaceTests(unittest.TestCase):
         self.config["manifest_overrides"] = {
             "navigation/vendored/fake_pkg": "package_ROS1.xml"}
         self.config["external_roots"] = [str(navigation)]
-        self.config["targets"]["lite3"]["roots"] = ["fake_pkg"]
+        self.config["targets"]["robot"]["roots"] = ["fake_pkg"]
         result = self.plan(navigation_source=self.root / "navigation")
         entry = next(item for item in result["packages"] if item["name"] == "fake_pkg")
         self.assertTrue(entry["manifest"].endswith("package_ROS1.xml"), entry)
@@ -208,10 +208,10 @@ class TargetWorkspaceTests(unittest.TestCase):
             self.plan()
 
     def test_missing_root_and_missing_local_dependency_fail(self):
-        self.config["targets"]["lite3"]["roots"] = ["absent"]
+        self.config["targets"]["robot"]["roots"] = ["absent"]
         with self.assertRaisesRegex(tw.PlanError, "target root missing"):
             self.plan()
-        self.config["targets"]["lite3"]["roots"] = ["app"]
+        self.config["targets"]["robot"]["roots"] = ["app"]
         (self.ws / "src/core/package.xml").unlink()
         with self.assertRaisesRegex(tw.PlanError, "missing/ignored local package"):
             self.plan()
@@ -247,7 +247,7 @@ class TargetWorkspaceTests(unittest.TestCase):
                          ["web", "subprojects/console", "data/console"])
 
     def test_robot_build_rejects_host_only_source_view(self):
-        self.config["targets"]["lite3"]["roots"] = ["web"]
+        self.config["targets"]["robot"]["roots"] = ["web"]
         self.pkg("web")
         result = self.plan()
         with self.assertRaisesRegex(tw.PlanError, "host-only"):
@@ -359,7 +359,7 @@ class TargetWorkspaceTests(unittest.TestCase):
         driver = self.pkg("livox_ros_driver2", "<depend>roscpp</depend>", "drivers/livox", "package_ROS1.xml")
         self.pkg("ros2_driver", location="drivers/livox")
         self.config["manifest_overrides"] = {"drivers/livox": "package_ROS1.xml"}
-        self.config["targets"]["lite3"]["roots"] = ["livox_ros_driver2"]
+        self.config["targets"]["robot"]["roots"] = ["livox_ros_driver2"]
         with self.assertRaisesRegex(tw.PlanError, "differs from explicit ROS1 manifest"):
             self.plan()
         (driver / "package.xml").unlink()
@@ -387,7 +387,7 @@ class TargetWorkspaceTests(unittest.TestCase):
     def test_dangling_livox_wrapper_symlink_rejected_before_commands(self):
         self.pkg("livox_ros_driver2", location="drivers/livox", filename="package_ROS1.xml")
         self.config["manifest_overrides"] = {"drivers/livox": "package_ROS1.xml"}
-        self.config["targets"]["lite3"]["roots"] = ["livox_ros_driver2"]
+        self.config["targets"]["robot"]["roots"] = ["livox_ros_driver2"]
         result = self.plan()
         self.build(result)
         wrapper = Path(result["paths"]["source_view"]) / "livox_ros_driver2"

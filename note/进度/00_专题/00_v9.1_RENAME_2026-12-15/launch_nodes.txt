@@ -1,0 +1,18 @@
+## launch --nodes on renamed install
+rospack bringup=/sl03ws/install/share/bringup
+--- roslaunch gazebo_sim lio_sim.launch
+/faster_lio_online
+--- roslaunch gazebo_sim m1_mapping.launch
+/faster_lio_online
+--- roslaunch gazebo_sim m1_mapping.launch estimator:=super_lio
+/velodyne_relay
+/super_lio_online
+/super_lio_output
+--- roslaunch bringup mode_mapping.launch
+/lite3_supervisor
+/base2livox
+/livox_lidar_publisher2
+/qnx2ros
+/liveness_m0
+/faster_lio_online
+/liveness_m1

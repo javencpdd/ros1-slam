@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>lite3_scan</name>
+  <name>scan</name>
   <version>0.1.0</version>
   <description>lite3 shell package (SCAN) - SCAN-Planner 独立进程壳，零编译目标（Python 观测节点不产生编译目标），第三方源码零改动</description>
   <maintainer email="ros1-slam@lite3.local">ysc</maintainer>
@@ -16,7 +16,7 @@
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>topic_tools</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
-  <test_depend>lite3_gazebo_sim</test_depend>
+  <test_depend>gazebo_sim</test_depend>
   <test_depend>gazebo_msgs</test_depend>
   <export>
     <architecture_independent/>

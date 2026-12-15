@@ -303,9 +303,9 @@ def maps():
     lite3_yaml = REPO / 'data/maps/lite3.yaml'
     lite3_pgm = REPO / 'data/maps/lite3.pgm'
     if lite3_yaml.exists() and lite3_pgm.exists():
-        info = grid_preview(lite3_yaml, 'lite3', lite3_pgm)
+        info = grid_preview(lite3_yaml, 'robot', lite3_pgm)
         if info:
-            found.append({'id': 'lite3', 'label': 'Lite3 2D 栅格（真机 SLAM 图）',
+            found.append({'id': 'robot', 'label': 'Lite3 2D 栅格（真机 SLAM 图）',
                           'frame': 'map', 'world': '真机/仿真 2D 栅格',
                           'notes': 'map_server PGM + YAML；2D MBF 可用',
                           **info})
@@ -322,7 +322,7 @@ def maps():
             found.append({'id': name, 'label': label, 'frame': 'map',
                           'notes': notes, 'files': [rel(pcd)], **info})
     support_paths = [
-        (SIM / 'ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/maps/open.json',
+        (SIM / 'ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json',
          'two_floor_nav', 'two_floor_nav 支撑图（3D）',
          '声明几何支撑图（open.world；不是 demo_two_floor）；3D 全链目标/起点可选用'),
         (REPO / 'data/maps/generated/nist_stairs_120_s020x170_support.json',

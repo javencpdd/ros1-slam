@@ -48,7 +48,7 @@ wait_topic() {
   return 1
 }
 
-LOCK=${SCAN_BT_LOCK:-/tmp/lite3_scan_bt.lock}
+LOCK=${SCAN_BT_LOCK:-/tmp/scan_bt.lock}
 if [ -f "$LOCK" ]; then
   OLD=$(cat "$LOCK" 2>/dev/null)
   if [ -n "$OLD" ] && kill -0 "$OLD" 2>/dev/null; then
@@ -88,7 +88,7 @@ for _ in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 
 if [ -n "${SCAN_BT_PROFILE:-}" ]; then
   say "== [2] scan_nav_sim（profile=$SCAN_BT_PROFILE，单入口全链）=="
-  roslaunch lite3_bringup scan_nav_sim.launch profile:="$SCAN_BT_PROFILE" > "$RUN/stack.log" 2>&1 &
+  roslaunch bringup scan_nav_sim.launch profile:="$SCAN_BT_PROFILE" > "$RUN/stack.log" 2>&1 &
   PIDS+=($!)
   wait_topic /clock 300 || { echo "SCAN-BT 结论 = INVALID|/clock 未就绪"; exit 9; }
   wait_topic /rslidar_points 480 || { echo "SCAN-BT 结论 = INVALID|/rslidar_points 未就绪"; exit 9; }
@@ -109,9 +109,9 @@ SPAWN_ARGS=()
 [ -n "${SCAN_BT_SPAWN_YAW:-}" ] && SPAWN_ARGS+=("spawn_yaw:=$SCAN_BT_SPAWN_YAW")
 if [ -n "$WORLD" ]; then
   note "world = $WORLD  spawn = ${SPAWN_ARGS[*]:-default}"
-  roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false "${SPAWN_ARGS[@]}" world:="$WORLD" > "$RUN/gazebo.log" 2>&1 &
+  roslaunch gazebo_sim m2_gazebo.launch gui:=false "${SPAWN_ARGS[@]}" world:="$WORLD" > "$RUN/gazebo.log" 2>&1 &
 else
-  roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false "${SPAWN_ARGS[@]}" > "$RUN/gazebo.log" 2>&1 &
+  roslaunch gazebo_sim m2_gazebo.launch gui:=false "${SPAWN_ARGS[@]}" > "$RUN/gazebo.log" 2>&1 &
 fi
 PIDS+=($!)
 wait_topic /clock 300 || { echo "SCAN-BT 结论 = INVALID|/clock 未就绪"; exit 9; }
@@ -119,7 +119,7 @@ wait_topic /rslidar_points 480 || { echo "SCAN-BT 结论 = INVALID|/rslidar_poin
 wait_topic /livox/imu 300 || { echo "SCAN-BT 结论 = INVALID|/livox/imu 未就绪"; exit 9; }
 
 say "== [3] m2_mapping（faster_lio）=="
-roslaunch lite3_gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
+roslaunch gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
 PIDS+=($!)
 wait_topic /Odometry 360 || { echo "SCAN-BT 结论 = INVALID|/Odometry 未就绪"; exit 9; }
 
@@ -139,7 +139,7 @@ SCAN_ARGS=("navi_mode:=${SCAN_NAVI_MODE:-1}")
 [ -n "${SCAN_CTRL_VY:-}" ] && SCAN_ARGS+=("ctrl_max_vy:=$SCAN_CTRL_VY")
 [ -n "${SCAN_ADV_PARAM:-}" ] && SCAN_ARGS+=("advanced_param:=$SCAN_ADV_PARAM")
 [ "${SCAN_GROUND_FILTER:-false}" = "true" ] && SCAN_ARGS+=("ground_filter:=true" "cloud_topic:=/LIO/clouds_lidar_ground_filtered")
-roslaunch lite3_scan 70_scan.launch "${SCAN_ARGS[@]}" > "$RUN/scan.log" 2>&1 &
+roslaunch scan 70_scan.launch "${SCAN_ARGS[@]}" > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/odom_vehicle 240 || { echo "SCAN-BT 结论 = INVALID|/LIO/odom_vehicle 未就绪"; exit 9; }
 wait_topic /grid_map/occupancy 240 || { echo "SCAN-BT 结论 = INVALID|/grid_map/occupancy 未就绪"; exit 9; }
@@ -149,7 +149,7 @@ say "== [6] scan_bt_nav（BT + 契约桥）=="
 BT_ARGS=()
 [ -n "${SCAN_BT_ARRIVAL_FLOOR:-}" ] && BT_ARGS+=("arrival_speed_floor_mps:=$SCAN_BT_ARRIVAL_FLOOR")
 [ "${SCAN_REFERENCE_PATH:-false}" = "true" ] && BT_ARGS+=("publish_reference_path:=true")
-roslaunch lite3_bringup scan_bt_nav.launch "${BT_ARGS[@]}" > "$RUN/bt.log" 2>&1 &
+roslaunch bringup scan_bt_nav.launch "${BT_ARGS[@]}" > "$RUN/bt.log" 2>&1 &
 PIDS+=($!)
 wait_topic /v8/bt/status 120 || { echo "SCAN-BT 结论 = INVALID|/v8/bt/status 未就绪"; exit 9; }
 wait_topic /global_path/status 60 || { echo "SCAN-BT 结论 = INVALID|/global_path/status 未就绪"; exit 9; }

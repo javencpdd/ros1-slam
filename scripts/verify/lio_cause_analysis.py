@@ -228,11 +228,11 @@ def main():
     # A5: config files and anchor entries
     root = Path(__file__).resolve().parents[2]
     configs = {
-        "m2_mapping_launch": root / "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_mapping.launch",
-        "faster_lio_yaml": root / "navigation/robots/lite3_bringup/config/mapping/faster_lio.yaml",
-        "m2_gazebo_launch": root / "subprojects/simulation/ws/src/lite3_gazebo_sim/launch/m2_gazebo.launch",
-        "urdf": root / "subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro",
-        "world": root / "subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world",
+        "m2_mapping_launch": root / "subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch",
+        "faster_lio_yaml": root / "navigation/robots/bringup/config/mapping/faster_lio.yaml",
+        "m2_gazebo_launch": root / "subprojects/simulation/ws/src/gazebo_sim/launch/m2_gazebo.launch",
+        "urdf": root / "subprojects/simulation/ws/src/gazebo_sim/urdf/lite3_planar.urdf.xacro",
+        "world": root / "subprojects/simulation/ws/src/gazebo_sim/worlds/m1_world.world",
     }
     a5 = {}
     for name, path in configs.items():

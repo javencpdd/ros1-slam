@@ -12,7 +12,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-TARGETS = ("lite3", "m20", "x86_sim")
+TARGETS = ("robot", "m20", "x86_sim")
 DEPEND_TAGS = {"depend", "build_depend", "build_export_depend", "buildtool_depend",
                "buildtool_export_depend", "exec_depend", "run_depend"}
 NOETIC = Path("/opt/ros/noetic")

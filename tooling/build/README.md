@@ -7,7 +7,7 @@ Target Builder 从根 `navigation/` 解析全部源码（R4-07I-5 起主仓 `ws/
 从仓库根执行：
 
 ```bash
-python3 -B scripts/build/target_workspace.py plan --target lite3
+python3 -B scripts/build/target_workspace.py plan --target robot
 python3 -B scripts/build/target_workspace.py plan --target x86_sim
 python3 -B scripts/build/test_target_workspace.py
 ```
@@ -45,9 +45,9 @@ Lite3/M20 路径拒绝仿真包（按包名/依赖判定，不再依赖 `95_simu
 
 ```bash
 source /opt/ros/noetic/setup.bash
-python3 -B scripts/build/target_workspace.py build --target lite3 --jobs 1
+python3 -B scripts/build/target_workspace.py build --target robot --jobs 1
 # 只清理身份正确的既有本目标产物并重新构建：
-python3 -B scripts/build/target_workspace.py build --target lite3 --jobs 1 --clean
+python3 -B scripts/build/target_workspace.py build --target robot --jobs 1 --clean
 ```
 
 入口要求原生 Noetic setup 与 catkin_make 可用，`ROS_DISTRO=noetic`、`ROS_VERSION=1`；`CMAKE_PREFIX_PATH` 只能是 `/opt/ros/noetic`，`ROS_PACKAGE_PATH` 每项只能是该 underlay 的 `share` 或 `stacks`。须使用干净 shell；已 source 旧仿真/机器人工作区时明确拒绝。预检失败不生成 profile 或任何输出目录。入口不透传任意 CMake 参数，不清空 whitelist，不在真实 `WS/src` 初始化 catkin 或写 `CATKIN_IGNORE`。

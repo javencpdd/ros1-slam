@@ -17,7 +17,7 @@ import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 NODE = os.path.join(REPO, 'navigation/platform/nav_platform/framework/nodes/real_preflight_guard.py')
-LAUNCH = os.path.join(REPO, 'navigation/robots/lite3_bringup/launch')
+LAUNCH = os.path.join(REPO, 'navigation/robots/bringup/launch')
 LOCALIZE = os.path.join(LAUNCH, 'mode_localize.launch')
 SIM = os.path.join(LAUNCH, 'mode_sim_hdl.launch')
 

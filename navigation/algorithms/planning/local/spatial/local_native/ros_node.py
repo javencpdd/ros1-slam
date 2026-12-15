@@ -21,7 +21,7 @@ import local_native as native
 import cancel_policy
 try:
     import gait_switch
-except ModuleNotFoundError:  # 跟踪模块已迁至 lite3_tracking：复用 façade 的解析
+except ModuleNotFoundError:  # 跟踪模块已迁至 tracking：复用 façade 的解析
     native._tracking_module()
     import gait_switch
 import route_execution

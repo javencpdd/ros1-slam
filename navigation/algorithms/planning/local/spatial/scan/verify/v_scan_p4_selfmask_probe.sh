@@ -10,7 +10,7 @@
 set -u
 ROOT=/home/ros1-slam
 PROBE=$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/p4_selfmask_probe.py
-WORLD=$ROOT/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
+WORLD=$ROOT/subprojects/simulation/ws/src/gazebo_sim/worlds/m1_world.world
 STAMP=$(date +%Y%m%d_%H%M%S)
 OUT=${SM_EVIDENCE:-$ROOT/note/进度/SCAN集成/证据/log/raw/r82_selfmask_$STAMP}
 LOG="$OUT/probe_shell.log"; PIDS=(); ROSCORE_PID=""
@@ -19,7 +19,7 @@ mkdir -p "$OUT" || { echo "建不出证据目录"; exit 2; }
 say() { echo "[$(date '+%T')] $*" | tee -a "$LOG"; }
 note() { echo "$*" | tee -a "$LOG"; }
 
-LOCK=${SCAN_HARNESS_LOCK:-/tmp/lite3_scan_harness.lock}
+LOCK=${SCAN_HARNESS_LOCK:-/tmp/scan_harness.lock}
 if [ -f "$LOCK" ]; then
   OLD=$(cat "$LOCK" 2>/dev/null)
   if [ -n "$OLD" ] && kill -0 "$OLD" 2>/dev/null; then
@@ -69,7 +69,7 @@ roscore > "$OUT/roscore.log" 2>&1 &
 ROSCORE_PID=$!
 for _ in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 say "== [2] m2_gazebo（只起仿真＋机体＋sim_adapter；**不起建图与规划**）=="
-roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false > "$OUT/gazebo.log" 2>&1 &
+roslaunch gazebo_sim m2_gazebo.launch gui:=false > "$OUT/gazebo.log" 2>&1 &
 PIDS+=($!)
 wait_topic /clock 300 || { echo "P4 自遮挡探针 = INVALID|/clock 未就绪"; exit 9; }
 wait_topic /rslidar_points 480 || { echo "P4 自遮挡探针 = INVALID|/rslidar_points 未就绪"; exit 9; }

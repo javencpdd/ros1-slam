@@ -26,11 +26,11 @@ class BuildEntrypointTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 plan = json.loads(result.stdout)
                 self.assertEqual(plan["target"], "x86_sim")
-                self.assertIn("v8_simulation", [p["name"] for p in plan["packages"]])
+                self.assertIn("simulation", [p["name"] for p in plan["packages"]])
         self.assertEqual((ROOT / "ws/.profiles").exists(), before)
 
     def test_unknown_arguments_and_plan_clean_fail_before_ros(self):
-        for arguments in [("--slim",), ("--target", "lite3"), ("--plan", "--clean")]:
+        for arguments in [("--slim",), ("--target", "robot"), ("--plan", "--clean")]:
             with self.subTest(arguments=arguments):
                 result = invoke(ROOT / "docker/build.sh", *arguments)
                 self.assertEqual(result.returncode, 2)

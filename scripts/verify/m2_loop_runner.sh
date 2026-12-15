@@ -7,7 +7,7 @@
 #
 # 前置：
 #   - 干净 shell（未 source 任何旧工作区）；本脚本自行 source /opt/ros/noetic 与 --product。
-#   - 正式安装产物需含 nav_platform/nav_bt/faster_lio/lite3_local_planning/lite3_bringup/lite3_gazebo_sim。
+#   - 正式安装产物需含 nav_platform/nav_bt/faster_lio/local_planning/bringup/gazebo_sim。
 #   - 需要 Xvfb（GPU 射线）与 gazebo_ros gpu_laser 插件（Noetic 标配）。
 #
 # 产物（每例目录 <out>/<case>[_rN]/）：
@@ -61,11 +61,11 @@ GRAPH="$REPO/navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d
 APP="$REPO/navigation/platform/nav_platform/framework/fixtures/apps/m2_far_est_r401c.yaml"
 TASK="$REPO/data/maps/generated/m2_far_est_v1_task.json"
 APP_RUNNER="$REPO/navigation/platform/nav_platform/framework/nodes/app_runner.py"
-MAPPING_LAUNCH="$REPO/navigation/robots/lite3_bringup/launch/m2_mapping_sim.launch"
-LIO_CONFIG="$REPO/navigation/robots/lite3_bringup/config/faster_lio_sim_c16.yaml"
+MAPPING_LAUNCH="$REPO/navigation/robots/bringup/launch/m2_mapping_sim.launch"
+LIO_CONFIG="$REPO/navigation/robots/bringup/config/faster_lio_sim_c16.yaml"
 if [ -n "$PRODUCT" ] && [ -f "$PRODUCT/share/nav_platform/framework/nodes/app_runner.py" ]; then
   APP_RUNNER="$PRODUCT/share/nav_platform/framework/nodes/app_runner.py"
-  MAPPING_LAUNCH="$PRODUCT/share/lite3_bringup/launch/m2_mapping_sim.launch"
+  MAPPING_LAUNCH="$PRODUCT/share/bringup/launch/m2_mapping_sim.launch"
 fi
 GOAL_X=3.9; GOAL_Y=2.45; START_X=5.2; START_Y=2.45; TOL=0.15
 
@@ -91,7 +91,7 @@ wait_topic() { # topic seconds
 stage_payload() { # case_dir -> echo payload dir
   local case="$1" pd="$1/payload"
   mkdir -p "$pd/urdf"
-  python3 - "$PRODUCT/share/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro" "$pd/urdf/lite3_planar.urdf.xacro" <<'PY'
+  python3 - "$PRODUCT/share/gazebo_sim/urdf/lite3_planar.urdf.xacro" "$pd/urdf/lite3_planar.urdf.xacro" <<'PY'
 import re, sys
 src, dst = sys.argv[1], sys.argv[2]
 text = open(src).read()
@@ -139,9 +139,9 @@ settle_gz() { # case_dir payload
   local case="$1" pd="$2" i stable=0 z
   export DISPLAY=:99
   pgrep -x Xvfb >/dev/null || { Xvfb :99 -screen 0 1280x800x24 > "$case/xvfb.log" 2>&1 & sleep 2; }
-  roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false payload_dir:="$pd" \
-    world:="$PRODUCT/share/lite3_gazebo_sim/worlds/m1_world.world" \
-    model_path:="$PRODUCT/share/lite3_gazebo_sim" \
+  roslaunch gazebo_sim m2_gazebo.launch gui:=false payload_dir:="$pd" \
+    world:="$PRODUCT/share/gazebo_sim/worlds/m1_world.world" \
+    model_path:="$PRODUCT/share/gazebo_sim" \
     gt_odom_frame:=gt_odom gt_base_frame:=gt_base gt_odom_topic:=/sim/odom_gt \
     spawn_x:=$START_X spawn_y:=$START_Y > "$case/gz.log" 2>&1 &
   python3 "$V/m2_gpu3d_cloud.py" --h 720 > "$case/relay.log" 2>&1 &
@@ -266,7 +266,7 @@ PYT
   {
     echo "PRODUCT=$PRODUCT"
     echo "ROS_PACKAGE_PATH=$ROS_PACKAGE_PATH"
-    for pkg in nav_platform nav_maps lite3_local_planning nav_bt navigation_safety hdl_localization livox_laser_simulation; do
+    for pkg in nav_platform nav_maps local_planning nav_bt navigation_safety hdl_localization livox_laser_simulation; do
       printf '%-24s ' "$pkg"; rospack find "$pkg" 2>&1 || true
     done
     echo "--- node executables ---"

@@ -2,7 +2,7 @@
 
 Moved from the legacy local_native engine (R3-02 slice). Creates new local
 motion from current state and predicted obstacle volumes; it does not
-time-stamp a global route. The tracker lives in lite3_tracking.
+time-stamp a global route. The tracker lives in tracking.
 """
 import heapq
 import itertools

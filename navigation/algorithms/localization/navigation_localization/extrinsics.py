@@ -1,7 +1,7 @@
 """机器人外参唯一真源（schema v2）：单文件、多 Profile、选择与派生。
 
 职责边界（2026-12-05 真人裁定）：
-- 标定数据本身归 Robots（`lite3_calibration` 包里的 JSON）；
+- 标定数据本身归 Robots（`calibration` 包里的 JSON）；
 - Profile 选择归 Assembly（`nav_platform.assembly.calibration`）；
 - 本模块只提供加载、结构校验、按显式身份解析与 T2 唯一派生。
 

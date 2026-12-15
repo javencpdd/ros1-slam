@@ -17,13 +17,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'navigation' / 'maps' / 'nav_maps'))
 if os.environ.get('V8_SIM_ROOT'):
     SIM_ROOT = Path(os.environ['V8_SIM_ROOT'])
-    SCENE = SIM_ROOT / 'ws/src/lite3_gazebo_sim/scenarios/two_floor_nav'
+    SCENE = SIM_ROOT / 'ws/src/gazebo_sim/scenarios/two_floor_nav'
 elif (ROOT / 'sim_ws').is_dir():          # in-container mount
     SIM_ROOT = ROOT / 'sim_ws'
-    SCENE = SIM_ROOT / 'src/lite3_gazebo_sim/scenarios/two_floor_nav'
+    SCENE = SIM_ROOT / 'src/gazebo_sim/scenarios/two_floor_nav'
 else:                                     # host checkout under the platform repo
     SIM_ROOT = ROOT / 'subprojects' / 'simulation'
-    SCENE = SIM_ROOT / 'ws/src/lite3_gazebo_sim/scenarios/two_floor_nav'
+    SCENE = SIM_ROOT / 'ws/src/gazebo_sim/scenarios/two_floor_nav'
 sys.path.insert(0, str(SCENE))
 import scene
 import validation
@@ -140,7 +140,7 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
     timeout_s = (20. if case == 'blocked' else 180.) if timeout_s is None else timeout_s
     if isinstance(timeout_s, bool) or not math.isfinite(timeout_s) or timeout_s <= 0:
         raise ValueError('timeout must be positive finite seconds')
-    preflight = ROOT / 'scripts/verify/v8_window_preflight.sh'
+    preflight = ROOT / 'scripts/verify/nav_window_preflight.sh'
     checked = subprocess.run(['bash', str(preflight)], cwd=ROOT, text=True, env=_preflight_env(),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
     paths['preflight'].write_text(checked.stdout, encoding='utf-8'); scene.acl(paths['preflight'])

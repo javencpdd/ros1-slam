@@ -13,7 +13,7 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored"
 [ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
 
-PKG=$(rospack find lite3_scan)
+PKG=$(rospack find scan)
 BASE_DIR=$ROOT/note/进度/v7/S1/SCAN集成/证据
 O=${O1_OUT:-/tmp/o1_out}
 mkdir -p "$O"
@@ -27,10 +27,10 @@ subs() { q rostopic info "$1" | awk '/^Subscribers:/{f=1;next} /^Publishers:/{f=
 cleanup() {
   [ -n "${RL:-}" ] && kill $RL >/dev/null 2>&1
   sleep 2; pkill -f "rosmaster --core -p 11313" >/dev/null 2>&1
-  pkill -f "lite3_scan/verify/scan_arrival_monitor.py" >/dev/null 2>&1
+  pkill -f "scan/verify/scan_arrival_monitor.py" >/dev/null 2>&1
   pkill -f "topic_tools" >/dev/null 2>&1
   sleep 2
-  R=$(pgrep -f 'roslaunch lite3_scan|rosmaster --core -p 1131|scan_planner_node|closed_loop_controller|scan_arrival_monitor|topic_tools' | tr '\n' ' ')
+  R=$(pgrep -f 'roslaunch scan|rosmaster --core -p 1131|scan_planner_node|closed_loop_controller|scan_arrival_monitor|topic_tools' | tr '\n' ' ')
   echo "退净 残留:[$R]"
   echo "退净 端口 11311=$(ss -lnt 2>/dev/null | grep -c ':11311') 11312=$(ss -lnt 2>/dev/null | grep -c ':11312') 11313=$(ss -lnt 2>/dev/null | grep -c ':11313')"
   [ -z "$R" ] || echo "★ 退净不为空，本件判 FAIL 附加项"
@@ -65,7 +65,7 @@ UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3
 echo "$UNREG_RES" | grep -q "多登记=无"; UOK=$?
 [ "$URC" = "0" ] && [ "$UOK" = "0" ]; chk $? "C-7 未入基线包与登记件一致（$(echo "$UNREG_RES" | head -1)）"
 echo "### 二、活体判据（SCAN 计算链自启 master 于 11313，不另起 roscore）"
-roslaunch lite3_scan 70_scan.launch > "$O/launch.log" 2>&1 & RL=$!
+roslaunch scan 70_scan.launch > "$O/launch.log" 2>&1 & RL=$!
 sleep 24
 [ "$(ss -lnt 2>/dev/null | grep -c ':11313')" -ge 1 ]; chk $? "I-0 master 自启并绑在 11313（隔离域仲裁位）"
 [ "$(ss -lnt 2>/dev/null | grep -c ':11311')" = 0 ]; chk $? "I-1 11311 零监听（首版另起 roscore 留孤儿 master 的回归断言）"

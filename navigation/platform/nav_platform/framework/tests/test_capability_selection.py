@@ -28,7 +28,7 @@ from nav_platform.assembly.config import FrameworkError  # noqa: E402
 MANIFESTS = os.path.join(FRAMEWORK, 'fixtures', 'manifests')
 GRAPH_DIRS = [
     os.path.join(FRAMEWORK, 'fixtures', 'graphs'),
-    os.path.join(FRAMEWORK, '..', 'configs', 'lite3'),
+    os.path.join(FRAMEWORK, '..', 'configs', 'robot'),
 ]
 BT_SOURCE = os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'src', 'bt_console.cpp')
 MISSION_SOURCE = os.path.join(FRAMEWORK, '..', 'src/nav_platform/orchestration/mission.py')
@@ -188,7 +188,7 @@ class AssemblyRoleBindingTests(unittest.TestCase):
     def _plan(self, instance):
         return {'schema': 'assembly_plan/v2', 'name': 'role_test',
                 'catalog': {'sha256': self.catalog.get('sha256')},
-                'context': {'robot_id': 'lite3', 'modes': ['simulation']},
+                'context': {'robot_id': 'robot', 'modes': ['simulation']},
                 'instances': [dict({'id': 'g'}, **instance)]}
 
     def test_role_only_instance_is_resolved(self):

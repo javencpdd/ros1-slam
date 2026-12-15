@@ -3,7 +3,7 @@ execution_mode: simulation
 robot_id: generic_sim
 name: nav3d_gazebo_far
 # FAR 全局后端的 gazebo fixture 图，与 graph_3d_gazebo_bt.yaml 是同一棵 BT、同一套 BT 参数，
-# 只有连线不同（与 configs/lite3/graph_3d_lite3_far.yaml 的七处差异逐条对应，本图少了 gait_guard
+# 只有连线不同（与 configs/robot/graph_3d_robot_far.yaml 的七处差异逐条对应，本图少了 gait_guard
 # 一条：gazebo fixture 里没有 gait_guard 实例，三点路径无人订阅，故不设 gait_path_topic）。
 instances:
   - id: map

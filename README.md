@@ -30,7 +30,7 @@
 
 ## 装配与控制职责
 
-传统 ROS launch 通过 `lite3_bringup` 组合驱动、SLAM、定位、导航与安全监督。配置装配从 app YAML 选择 graph，按 manifest 校验组件和连线，再由 Assembly 启动进程。
+传统 ROS launch 通过 `bringup` 组合驱动、SLAM、定位、导航与安全监督。配置装配从 app YAML 选择 graph，按 manifest 校验组件和连线，再由 Assembly 启动进程。
 
 | 组件 | 职责与验证范围 |
 | --- | --- |
@@ -44,16 +44,16 @@
 
 | 类型 | 位置 |
 | --- | --- |
-| 传统启动 | [`lite3_bringup/launch/`](navigation/robots/lite3_bringup/launch/) 的 `mode_sim_bt.launch`（3D 主链入口）、`mode_mapping.launch`、`mode_localize.launch`；2D 导航 launch 已随 R3-06F 退役 |
-| 装配图和本机模板 | [`nav_platform/configs/lite3/`](navigation/platform/nav_platform/configs/lite3/) 的 `graph_3d_lite3_bt.yaml`、`graph_3d_lite3_far.yaml`、`local_native.yaml` |
+| 传统启动 | [`bringup/launch/`](navigation/robots/bringup/launch/) 的 `mode_sim_bt.launch`（3D 主链入口）、`mode_mapping.launch`、`mode_localize.launch`；2D 导航 launch 已随 R3-06F 退役 |
+| 装配图和本机模板 | [`nav_platform/configs/robot/`](navigation/platform/nav_platform/configs/robot/) 的 `graph_3d_robot_bt.yaml`、`graph_3d_robot_far.yaml`、`local_native.yaml` |
 | 组件声明与仿真 app | [manifest 目录](navigation/platform/nav_platform/framework/fixtures/manifests/) · [app 目录](navigation/platform/nav_platform/framework/fixtures/apps/) |
 | 地图与本机覆盖 | [地图登记模板](data/maps/registry.template.json)。各机独立维护地图与 `*.local.app.yaml`。 |
 
 在仿真环境中，`mode_sim_bt.launch` 的 `global_backend` 可选 Support 或 FAR。Support 使用仓内支撑图规划器。FAR 使用第三方 overlay，需要显式传入到达反馈话题。
 
 ```bash
-roslaunch lite3_bringup mode_sim_bt.launch global_backend:=support
-roslaunch lite3_bringup mode_sim_bt.launch global_backend:=far arrival_topic:=/v8/bt/arrived
+roslaunch bringup mode_sim_bt.launch global_backend:=support
+roslaunch bringup mode_sim_bt.launch global_backend:=far arrival_topic:=/v8/bt/arrived
 ```
 
 基于 graph 的 Assembly 装配会拒绝 FAR 与需要目标层选择能力的组合。[FAR 实载与适用范围](note/进度/00_专题/00_v9.1_R3-01_正式L1复核_四轮_2026-12-03.md)
@@ -63,7 +63,7 @@ roslaunch lite3_bringup mode_sim_bt.launch global_backend:=far arrival_topic:=/v
 | 目的 | 命令或入口 |
 | --- | --- |
 | 查看 x86 仿真构建闭包（只读） | `bash docker/build.sh --plan` |
-| 查看 Lite3 构建闭包（只读） | `python3 -B scripts/build/target_workspace.py plan --target lite3` |
+| 查看 Lite3 构建闭包（只读） | `python3 -B scripts/build/target_workspace.py plan --target robot` |
 | 在对应环境构建与安装 | [目标构建](tooling/build/README.md)说明过渡构建及生成工作区参数 |
 | 检查环境或运行单测 | `python3 scripts/dev/dev.py status` · `python3 scripts/dev/dev.py test` |
 | 跑本机快速集成或逐项门禁 | `python3 scripts/dev/dev.py verify integration --quick` · `python3 scripts/dev/dev.py gate` |

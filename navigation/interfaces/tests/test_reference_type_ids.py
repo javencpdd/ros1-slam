@@ -5,7 +5,7 @@
 因此运行时代码保留常量，由本测试**扫描源码**核对真值，任何一侧漂移即红。
 
 被扫描的三处是唯一允许出现参考类型字面量的地方：
-  - lite3_local_planning/ros_node.py  消费者分型表（type_id → 通道）
+  - local_planning/ros_node.py  消费者分型表（type_id → 通道）
   - planner/route_contract.py     生产者标识常量
   - composer/composer.py          装配参考类型清单
 """

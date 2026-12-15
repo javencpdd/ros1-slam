@@ -325,7 +325,7 @@ def _selftest():
     # an inline sample can silently drift away from the artifact's format.
     from nav_platform import resources
 
-    sheet_path = resources.configs_dir("lite3", "SIM_TO_REAL_PARAM_SHEET.yaml.template")
+    sheet_path = resources.configs_dir("robot", "SIM_TO_REAL_PARAM_SHEET.yaml.template")
     with open(sheet_path, "r", encoding="utf-8") as fh:
         sheet = fh.read()
     ok &= audit_param_sheet(sheet)["state"] == "clean"

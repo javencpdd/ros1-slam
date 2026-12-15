@@ -13,7 +13,7 @@ def base_route():
         'schema_version': 1,
         'backend': 'support',
         'map': {'map_id': 'm', 'map_version': 3},
-        'capability': {'robot_id': 'lite3', 'capability_version': 'robot.v2:tested:1'},
+        'capability': {'robot_id': 'robot', 'capability_version': 'robot.v2:tested:1'},
         'path': [{'xyz': [0., 0., 0.], 'surface_id': 'ground'},
                  {'xyz': [1., 0., 0.], 'surface_id': 'ground'},
                  {'xyz': [2., 0., .2], 'surface_id': 'mezz'}],
@@ -86,7 +86,7 @@ class RouteContractTests(unittest.TestCase):
         plan = {'map_id': 'm', 'map_version': 3, 'length': 2.1,
                 'path': [(0., 0., 0., 'ground'), (1., 0., 0., 'ground'), (2., 0., .2, 'mezz')],
                 'transitions': [{'from': 'ground', 'to': 'mezz'}]}
-        value = route.from_support_plan(plan, 'lite3', 'robot.v2:tested:1',
+        value = route.from_support_plan(plan, 'robot', 'robot.v2:tested:1',
                                         {('ground', 'mezz'): 'step'})
         self.assertEqual(value['transitions'][0]['kind'], 'step')
         self.assertFalse(value['cost_decomposition']['risk_known'])
@@ -102,7 +102,7 @@ class RouteContractTests(unittest.TestCase):
                             {'from': 'step1', 'to': 'step2'}],
         }
         value = route.from_support_plan(
-            plan, 'lite3', 'robot.v2:tested:1',
+            plan, 'robot', 'robot.v2:tested:1',
             {('ground', 'step1'): 'step', ('step1', 'step2'): 'step'})
         self.assertEqual([(t['from_surface'], t['to_surface'], t['kind'])
                           for t in value['transitions']],

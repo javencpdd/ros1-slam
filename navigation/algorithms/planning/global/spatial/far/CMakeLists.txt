@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.0.2)
-project(lite3_global_far)
+project(global_far)
 
 find_package(catkin REQUIRED)
 catkin_package()

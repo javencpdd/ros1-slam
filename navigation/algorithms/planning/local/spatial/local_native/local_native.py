@@ -40,11 +40,11 @@ def _tracking_module():
     source = next((p for p in Path(__file__).resolve().parents
                    if (p / 'navigation' / 'algorithms').is_dir()), None)
     if source is not None:
-        candidates.append(source / 'navigation' / 'algorithms' / 'tracking' / 'lite3_tracking')
+        candidates.append(source / 'navigation' / 'algorithms' / 'tracking' / 'tracking')
     try:
         import rospkg
-        package = Path(rospkg.RosPack().get_path('lite3_tracking'))
-        candidates.append(package.parent.parent / 'lib' / 'lite3_tracking')
+        package = Path(rospkg.RosPack().get_path('tracking'))
+        candidates.append(package.parent.parent / 'lib' / 'tracking')
     except Exception:  # 无 rospkg 或源包未索引：只按源码树查找
         pass
     for candidate in candidates:
@@ -52,7 +52,7 @@ def _tracking_module():
             sys.path.insert(0, str(candidate))
             import lite3_track
             return lite3_track
-    raise ModuleNotFoundError('lite3_track (lite3_tracking package)')
+    raise ModuleNotFoundError('lite3_track (tracking package)')
 
 
 def track_segment(map_value, result, pose, now, obstacles, config=None, control_period_s=.05,

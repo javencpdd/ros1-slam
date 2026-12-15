@@ -2,7 +2,7 @@
   <!-- faster_lio_adapter/mapping.launch —— 算法的通用启动面（T-20261214-05）。
        边界：本文件只描述「怎么起 faster_lio」，不持有机器话题名（除约定心跳话题）/
        雷达类型/外参/存盘策略值。机器参数由调用方用 config:=<yaml 全路径> 传入；外参唯一真源仍是
-       navigation/robots/lite3_calibration/calibration/robot_extrinsics.json，
+       navigation/robots/calibration/calibration/robot_extrinsics.json，
        机器 yaml 里的 extrinsic_T 是消费值。
 
        参数：

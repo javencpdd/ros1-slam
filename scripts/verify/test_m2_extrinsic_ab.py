@@ -12,10 +12,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import m2_extrinsic_ab as ab  # noqa: E402
 
 T1_IDENTITY = {'xyz': [0.0, 0.0, 0.0], 'rpy_deg': [0.0, 0.0, 0.0]}
-ARGS = argparse.Namespace(robot_model='lite3', sensor_set='mid360',
+ARGS = argparse.Namespace(robot_model='robot', sensor_set='mid360',
                           estimator_mode='faster_lio',
-                          production_robot_id='lite3', simulation_robot_id='generic_sim')
-CALIBRATION = ab.ROOT / 'navigation/robots/lite3_calibration/calibration/robot_extrinsics.json'
+                          production_robot_id='robot', simulation_robot_id='generic_sim')
+CALIBRATION = ab.ROOT / 'navigation/robots/calibration/calibration/robot_extrinsics.json'
 
 
 def calibration_doc():

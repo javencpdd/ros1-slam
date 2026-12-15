@@ -365,8 +365,8 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 stderr=subprocess.STDOUT, env=dict(os.environ))
             urdf = None
             for package_name, relative in (
-                    ('lite3_description', 'urdf/Lite3.urdf'),
-                    ('lite3_bringup', 'urdf/Lite3_prim.urdf')):
+                    ('description', 'urdf/Lite3.urdf'),
+                    ('bringup', 'urdf/Lite3_prim.urdf')):
                 try:
                     package = subprocess.check_output(
                         ['rospack', 'find', package_name],
@@ -486,7 +486,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 identity = {
                     'mission': _mission_token(task.get('task_id') or 'task'),
                     'session': 'run-%d-%d' % (port, int(time.time() * 1000) % 1000000),
-                    'robot': str(task.get('robot_id') or 'lite3'),
+                    'robot': str(task.get('robot_id') or 'robot'),
                     'generation': 0,
                     'revision': 1,
                 }

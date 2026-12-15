@@ -6,7 +6,7 @@ import sys
 import local_native as native
 from ros_node_signals import freshness
 
-# route_contract 由 Support 组件（兼容包名 lite3_global_planning）提供，源码树只经 repo_paths 定位。
+# route_contract 由 Support 组件（兼容包名 global_planning）提供，源码树只经 repo_paths 定位。
 try:
     import route_contract
 except ModuleNotFoundError:  # 源码树直跑：按标记找仓根，不数层数

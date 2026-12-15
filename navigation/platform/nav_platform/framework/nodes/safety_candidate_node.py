@@ -22,7 +22,7 @@ def main():
     out_topic = rospy.get_param('~out_topic', '/v8/safety/candidate')
     rate_hz = float(rospy.get_param('~rate_hz', 20.0))
     policy = MotionAdapterPolicy(
-        robot_id=rospy.get_param('~robot_id', 'lite3'),
+        robot_id=rospy.get_param('~robot_id', 'robot'),
         capability_version=rospy.get_param('~capability_version', 'cap-1'),
         frame=rospy.get_param('~frame', 'base_link'),
         source_id=rospy.get_param('~source_id', 'navigation'),

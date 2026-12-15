@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>lite3_local_planning</name>
+  <name>local_planning</name>
   <version>0.1.0</version>
   <description>v9.1 局部规划：路径点/Route 入口、时空搜索与规划状态面（R3-02 自 v8_algorithm/local_planner 迁入）。</description>
   <maintainer email="dev@example.com">ros1-slam</maintainer>
@@ -18,7 +18,7 @@
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>nav_msgs_ext</exec_depend>
   <!-- support_map 由 navigation/algorithms/common/geometry（navigation-geometry）提供（R3-03A）。 -->
-  <exec_depend>lite3_tracking</exec_depend>
-  <!-- Route 契约由 Support 组件（兼容包名 lite3_global_planning）提供。 -->
-  <exec_depend>lite3_global_planning</exec_depend>
+  <exec_depend>tracking</exec_depend>
+  <!-- Route 契约由 Support 组件（兼容包名 global_planning）提供。 -->
+  <exec_depend>global_planning</exec_depend>
 </package>

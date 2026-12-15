@@ -95,7 +95,7 @@ export CMAKE_PREFIX_PATH=<ws>/devel:<ws>/.profiles/x86_sim/devel:$CMAKE_PREFIX_P
 
 ## 6. P2 验收结论（2026-11-25 实测）
 
-环境：`roscore` + `roslaunch lite3_gazebo_sim m1_gazebo.launch`（点云 10 Hz、TF map→base_link 通）
+环境：`roscore` + `roslaunch gazebo_sim m1_gazebo.launch`（点云 10 Hz、TF map→base_link 通）
 + 渲染后的 `graph_3d_gazebo_far.yaml`（14 节点全起，含 `/far_planner`）。
 
 | 检查项 | 判定 | 读数／证据 |

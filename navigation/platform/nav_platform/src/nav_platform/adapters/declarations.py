@@ -50,7 +50,7 @@ ADAPTER_LOSSES = {
     'v8.global_localization.lite3': [],
     'v8.map_server.apt': [],
     'v8.safety_arbiter.lite3': [],
-    'v8.local_planner.lite3_scan': [],
+    'v8.local_planner.scan': [],
     'v8.simulator.lite3_gazebo': [],
 }
 

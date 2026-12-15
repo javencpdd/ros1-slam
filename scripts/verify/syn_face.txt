@@ -58,7 +58,7 @@ scripts/verify/v_window_preflight.sh
 #   ★本件写作形有一条非风格约束★：`python3 -` 与其 heredoc 重定向必须在同一行——否则 SYN 的双条件跨行、判「无内嵌 python 段」而印绿（本批自曝）。
 scripts/verify/v_patch_landing.sh
 tooling/skill/RESTORE.sh
-navigation/algorithms/localization/lite3_localization/verify/v_fd_h_name_contract.sh
+navigation/algorithms/localization/localization/verify/v_fd_h_name_contract.sh
 navigation/algorithms/planning/local/spatial/scan/verify/v_scan_launch_expand.sh
 navigation/algorithms/planning/local/spatial/scan/verify/v_scan_o1.sh
 navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p1.sh
@@ -81,19 +81,19 @@ navigation/algorithms/planning/local/spatial/scan/verify/witness_units.sh
 # 2026-11-22 清理失效条目：上面三条 `lite3_task/verify/*.sh` 随 lite3_task 于 2026-11-21 归档
 #   （见 archive/README.md），本面未同步清理 ⇒ SYN 长期报「不存在」而红。本行起该三条已剔除，面条目 94→91。
 navigation/platform/navigation_safety/verify/v_mux_sources.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m1_smoke.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_batch_runner.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_exitclean_lib.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_negctl_tf_runner.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_smoke.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/retake_driver.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_b3_timebase_contract.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_br_expect_negative_selftest.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_g35_branch_calibration.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_m2_exitclean_selftest.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_pose_source.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_rd_archive_selftest.sh
-subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_w3_terrain_design_contract.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/m1_smoke.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/m2_batch_runner.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/m2_exitclean_lib.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/m2_negctl_tf_runner.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/retake_driver.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/v_b3_timebase_contract.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/v_br_expect_negative_selftest.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/v_g35_branch_calibration.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/v_m2_exitclean_selftest.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/v_pose_source.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/v_rd_archive_selftest.sh
+subprojects/simulation/ws/src/gazebo_sim/verify/v_w3_terrain_design_contract.sh
 navigation/algorithms/planning/local/spatial/scan/verify/t_p4_occ_tol_selftest.sh
 note/进度/v7/S1/SCAN集成/设计/scripts/probe_x2_fourcells.sh
 # ★R332 刷新（＝按本件自带派生式补两条，先例同 R274／R280／R281）：①`navigation/algorithms/planning/local/spatial/scan/verify/t_p4_occ_tol_selftest.sh`＝R323 落盘当时的**滞后项**（本批按派生式现跑逮到并补齐）②`note/进度/v7/S1/SCAN集成/设计/scripts/probe_x2_fourcells.sh`＝R332 新探针（X2 四格窗包载体，★只入语法面、不入门禁串）。⇒ 清单数 85→**87**（单位＝条目）；★复验＝派生式现拼数同为 **87**（两次同数＝验收式）。

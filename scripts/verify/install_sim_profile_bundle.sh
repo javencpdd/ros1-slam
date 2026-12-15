@@ -22,7 +22,7 @@ EOF
 echo "--- verify_install ---"
 python3 docker/verify_install.py "$G/install"; echo "verify_rc=$?"
 echo "--- extrinsics byte-identity ---"
-sha256sum navigation/robots/lite3_calibration/calibration/robot_extrinsics.json "$G/install/share/lite3_calibration/calibration/robot_extrinsics.json"
+sha256sum navigation/robots/calibration/calibration/robot_extrinsics.json "$G/install/share/calibration/calibration/robot_extrinsics.json"
 echo "--- localization package ---"
 ls "$G/install/lib/python3/dist-packages/navigation_localization" 2>/dev/null | head -5
 echo "--- scripts present ---"

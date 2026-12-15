@@ -29,13 +29,13 @@ REPO = Path(os.environ.get('V8_REPO_ROOT') or (_PARENT.parent)).resolve()
 SIM = Path(os.environ.get('V8_SIM_ROOT') or (_PARENT / 'simulation')).resolve()
 DEFAULT_OUT = CONSOLE / 'ui/assets/data/worlds'
 WORLD_DIRS = [
-    SIM / 'ws/src/lite3_gazebo_sim/worlds',
-    SIM / 'ws/src/lite3_gazebo_sim/stairstudy/worlds',
-    SIM / 'ws/src/lite3_gazebo_sim/scenarios/two_floor_nav/worlds',
+    SIM / 'ws/src/gazebo_sim/worlds',
+    SIM / 'ws/src/gazebo_sim/stairstudy/worlds',
+    SIM / 'ws/src/gazebo_sim/scenarios/two_floor_nav/worlds',
 ]
 MODEL_ROOTS = [
     REPO / 'data/maps/worlds',
-    SIM / 'ws/src/lite3_gazebo_sim/models',
+    SIM / 'ws/src/gazebo_sim/models',
     Path('/usr/share/gazebo-11/models'),
     Path('/usr/share/gazebo/models'),
 ]

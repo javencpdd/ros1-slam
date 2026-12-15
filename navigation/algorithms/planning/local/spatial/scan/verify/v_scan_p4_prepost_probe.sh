@@ -10,7 +10,7 @@
 set -u
 ROOT=/home/ros1-slam
 PROBE=$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/p4_prepost_probe.py
-WORLD=$ROOT/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
+WORLD=$ROOT/subprojects/simulation/ws/src/gazebo_sim/worlds/m1_world.world
 STAMP=$(date +%Y%m%d_%H%M%S)
 OUT=${PP_EVIDENCE:-$ROOT/note/进度/SCAN集成/证据/log/raw/p4_prepost_probe_$STAMP}
 LOG=""; PIDS=(); ROSCORE_PID=""
@@ -20,7 +20,7 @@ LOG="$OUT/probe_shell.log"
 say() { echo "[$(date '+%T')] $*" | tee -a "$LOG"; }
 note() { echo "$*" | tee -a "$LOG"; }
 
-LOCK=${SCAN_HARNESS_LOCK:-/tmp/lite3_scan_harness.lock}
+LOCK=${SCAN_HARNESS_LOCK:-/tmp/scan_harness.lock}
 if [ -f "$LOCK" ]; then
   OLD=$(cat "$LOCK" 2>/dev/null)
   if [ -n "$OLD" ] && kill -0 "$OLD" 2>/dev/null; then
@@ -72,12 +72,12 @@ roscore > "$OUT/roscore.log" 2>&1 &
 ROSCORE_PID=$!
 for _ in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 say "== [2] m2_gazebo =="
-roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false > "$OUT/gazebo.log" 2>&1 &
+roslaunch gazebo_sim m2_gazebo.launch gui:=false > "$OUT/gazebo.log" 2>&1 &
 PIDS+=($!)
 wait_topic /clock 300 || { echo "P4 四层刷分探针 = INVALID|/clock 未就绪"; exit 9; }
 wait_topic /rslidar_points 480 || { echo "P4 四层刷分探针 = INVALID|/rslidar_points 未就绪"; exit 9; }
 say "== [3] m2_mapping =="
-roslaunch lite3_gazebo_sim m2_mapping.launch > "$OUT/mapping.log" 2>&1 &
+roslaunch gazebo_sim m2_mapping.launch > "$OUT/mapping.log" 2>&1 &
 PIDS+=($!)
 wait_topic /Odometry 360 || { echo "P4 四层刷分探针 = INVALID|/Odometry 未就绪"; exit 9; }
 say "== [4] 60_safety =="
@@ -85,7 +85,7 @@ roslaunch navigation_safety 60_safety.launch > "$OUT/mux.log" 2>&1 &
 PIDS+=($!)
 wait_topic /cmd_vel 240 || { echo "P4 四层刷分探针 = INVALID|/cmd_vel 未就绪"; exit 9; }
 say "== [5] 70_scan（navi_mode:=1，不投 goal）=="
-roslaunch lite3_scan 70_scan.launch navi_mode:=1 > "$OUT/scan.log" 2>&1 &
+roslaunch scan 70_scan.launch navi_mode:=1 > "$OUT/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/odom_vehicle 240 || { echo "P4 四层刷分探针 = INVALID|odom relay 未起"; exit 9; }
 wait_topic /grid_map/occupancy 240 || { echo "P4 四层刷分探针 = INVALID|占据图未就绪"; exit 9; }

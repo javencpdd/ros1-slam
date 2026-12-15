@@ -37,12 +37,12 @@ except ModuleNotFoundError:
     # FAR 已独立成包：Route/WaypointStream 契约仍由 Support 组件提供。
     _HERE = os.path.dirname(os.path.abspath(__file__))
     _CANDS = [os.path.join(os.path.dirname(_HERE), 'support'),
-              os.path.join(_HERE, os.pardir, 'lite3_global_planning')]
+              os.path.join(_HERE, os.pardir, 'global_planning')]
     try:
         import rospkg
-        _PKG = rospkg.RosPack().get_path('lite3_global_planning')
+        _PKG = rospkg.RosPack().get_path('global_planning')
         _CANDS += [_PKG, os.path.join(_PKG, os.pardir, os.pardir, 'lib',
-                                      'lite3_global_planning')]
+                                      'global_planning')]
     except Exception:
         pass
     for _cand in _CANDS:

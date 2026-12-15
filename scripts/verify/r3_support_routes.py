@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 PLANNER = ROOT / 'navigation/algorithms/planning/global/spatial/support'
 MAPS = ROOT / 'data/maps/generated'
-RAMP = ROOT / 'subprojects/simulation/ws/src/lite3_gazebo_sim/scenarios/ramp_nav'
+RAMP = ROOT / 'subprojects/simulation/ws/src/gazebo_sim/scenarios/ramp_nav'
 sys.path.insert(0, str(PLANNER))
 import support_planner
 

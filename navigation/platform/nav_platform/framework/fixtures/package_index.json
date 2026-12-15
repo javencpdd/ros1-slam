@@ -1,7 +1,7 @@
 {
  "schema": "package_index/v1",
  "packages": {
-  "lite3_drivers": {
+  "drivers": {
    "launches": [
     "launch/01_sensors.launch"
    ],
@@ -68,7 +68,7 @@
     "framework/stair_ahead.py",
     "global2d_test_double",
     "global3d_test_double",
-    "lite3_carrier_node.py",
+    "carrier_node.py",
     "local2d_test_double",
     "local3d_test_double",
     "map3d_test_double",
@@ -89,7 +89,7 @@
     "ultrasonic_guard_node.py"
    ]
   },
-  "lite3_localization": {
+  "localization": {
    "launches": [
     "launch/hdl_localization.launch"
    ],
@@ -142,7 +142,7 @@
     "goal_gate.py"
    ]
   },
-  "v8_simulation": {
+  "simulation": {
    "launches": [
     "launch/verification_gazebo.launch",
     "launch/verification_mujoco.launch"
@@ -154,7 +154,7 @@
     "mujoco_truth.py"
    ]
   },
-  "lite3_global_far": {
+  "global_far": {
    "launches": [
     "launch/far_stack.launch"
    ],
@@ -164,7 +164,7 @@
     "run_global_far.py"
    ]
   },
-  "lite3_global_planning": {
+  "global_planning": {
    "launches": [],
    "files": [],
    "executables": [
@@ -174,7 +174,7 @@
     "v8_global_planner.py"
    ]
   },
-  "lite3_local_planning": {
+  "local_planning": {
    "launches": [],
    "files": [],
    "executables": [
@@ -185,7 +185,7 @@
     "v8_path_goal.py"
    ]
   },
-  "lite3_tracking": {
+  "tracking": {
    "launches": [],
    "files": [],
    "executables": [
@@ -220,7 +220,7 @@
     "run_mapping_online"
    ]
   },
-  "lite3_bringup": {
+  "bringup": {
    "launches": [
     "launch/lio_mapping.launch",
     "launch/mode_mapping.launch"
@@ -230,7 +230,7 @@
    ],
    "executables": []
   },
-  "lite3_gazebo_sim": {
+  "gazebo_sim": {
    "launches": [
     "launch/lio_sim.launch",
     "launch/m1_mapping.launch",

@@ -14,12 +14,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-# 2026-11-18（M2）：格索引改由 v8_grid 提供——全仓七个栅格化口径的唯一实现。
+# 2026-11-18（M2）：格索引改由 nav_grid 提供——全仓七个栅格化口径的唯一实现。
 # 这里用 cell_floor 口径（绝对索引、无 epsilon），与原 `int(x // resolution)` 逐字等价；
-# 等价性由 v8_grid/tests/test_differential.py 的 oracle 差分锁死，不是靠"看起来一样"。
+# 等价性由 nav_grid/tests/test_differential.py 的 oracle 差分锁死，不是靠"看起来一样"。
 sys.path.insert(0, str(HERE.parents[4] / 'navigation/algorithms/common/geometry'))
 import support_map as rep  # noqa: E402
-from v8_grid import indexing as _grid  # noqa: E402
+from nav_grid import indexing as _grid  # noqa: E402
 
 
 def _cluster_z(sorted_zs, tol):

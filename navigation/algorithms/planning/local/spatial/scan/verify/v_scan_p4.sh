@@ -15,13 +15,13 @@ export GAZEBO_MASTER_URI=http://127.0.0.1:11345
 REPO=${SCAN_REPO:-/home/ros1-slam}
 RUN=${P4_RUN:-/tmp/scan_p4_run}
 LOG=$RUN/harness.log
-WORLD=$REPO/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
+WORLD=$REPO/subprojects/simulation/ws/src/gazebo_sim/worlds/m1_world.world
 mkdir -p "$RUN"
 declare -a PIDS=()
 say() { echo "[$(date '+%T')] $*" | tee -a "$LOG"; }
 note() { echo "$*" | tee -a "$LOG"; }
 
-LOCK=${SCAN_HARNESS_LOCK:-/tmp/lite3_scan_harness.lock}
+LOCK=${SCAN_HARNESS_LOCK:-/tmp/scan_harness.lock}
 if [ -f "$LOCK" ]; then
   OLD=$(cat "$LOCK" 2>/dev/null)
   if [ -n "$OLD" ] && kill -0 "$OLD" 2>/dev/null; then
@@ -101,14 +101,14 @@ ROSCORE_PID=$!
 for _ in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 
 say "== [2] m2_gazebo =="
-roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false > "$RUN/gazebo.log" 2>&1 &
+roslaunch gazebo_sim m2_gazebo.launch gui:=false > "$RUN/gazebo.log" 2>&1 &
 PIDS+=($!)
 wait_topic /clock 300 || { echo "P4 重规划结论 = INVALID|/clock 未就绪"; exit 9; }
 wait_topic /rslidar_points 480 || { echo "P4 重规划结论 = INVALID|/rslidar_points 未就绪"; exit 9; }
 wait_topic /livox/imu 300 || { echo "P4 重规划结论 = INVALID|/livox/imu 未就绪"; exit 9; }
 
 say "== [3] m2_mapping（faster_lio 位姿源）=="
-roslaunch lite3_gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
+roslaunch gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
 PIDS+=($!)
 wait_topic /Odometry 360 || { echo "P4 重规划结论 = INVALID|/Odometry 未就绪"; exit 9; }
 
@@ -119,7 +119,7 @@ wait_topic /cmd_vel 240 || { echo "P4 重规划结论 = INVALID|/cmd_vel 未就�
 note "C-1 面：/cmd_vel Publishers＝$(timeout 8 rostopic info /cmd_vel 2>/dev/null | sed -n '/Publishers:/,/Subscribers:/p' | grep -oE '^ \* /[^ ]*' | tr '\n' ' ')"
 
 say "== [5] 70_scan.launch（含 J1 到达观测件）=="
-roslaunch lite3_scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
+roslaunch scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/odom_vehicle 240 || { echo "P4 重规划结论 = INVALID|/LIO/odom_vehicle 不在线（relay 未起）"; exit 9; }
 wait_topic /grid_map/occupancy 240 || { echo "P4 重规划结论 = INVALID|/grid_map/occupancy 未就绪"; exit 9; }

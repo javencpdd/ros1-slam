@@ -199,7 +199,7 @@ instances:
         sensor_set: mid360
         estimator_mode: faster_lio
         extrinsic_est_en: false
-      extrinsics_file: navigation/robots/lite3_calibration/calibration/robot_extrinsics.json
+      extrinsics_file: navigation/robots/calibration/calibration/robot_extrinsics.json
       publish_tf: true
       # T3 base -> planning contact reference.
       pose_plan_topic: /v8/local/pose_plan

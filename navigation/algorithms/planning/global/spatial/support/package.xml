@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>lite3_global_planning</name>
+  <name>global_planning</name>
   <version>0.1.0</version>
   <description>v9.1 支撑面全局规划（spatial/support）：有界 A* 支撑图规划器、Route 契约与 ROS 规划接口。FAR 适配不在本包。</description>
   <maintainer email="dev@example.com">ros1-slam</maintainer>
@@ -17,5 +17,5 @@
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>nav_msgs_ext</exec_depend>
-  <!-- support_map 与 v8_grid 由 navigation/algorithms/common/geometry（navigation-geometry）提供（R3-03A）。 -->
+  <!-- support_map 与 nav_grid 由 navigation/algorithms/common/geometry（navigation-geometry）提供（R3-03A）。 -->
 </package>

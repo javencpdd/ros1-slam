@@ -4,7 +4,7 @@
 
 本包保存 v8 平台自研代码：组件契约、注册与组合、进程编排、地图表征、全局/局部规划、ROS 适配和回归工具。计划与设计文档在[计划书 v9.1](../../../../note/计划书v9.1/README.md)，历史运行证据在[进度入口](../../../../note/进度/v8/README.md)。
 
-普通运行依赖不含 Gazebo；活动 carrier/独立评价仿真入口由 [v8_simulation](../../../../subprojects/simulation/ws/src/v8_simulation/README.md) 声明并提供。原源码/launch 继续作为仿真测试兼容路径，仅支持 source/devel，尚未完成 install-only 拆包；[目标构建](../../../../tooling/build/README.md) 分离 Lite3 与 x86 清单闭包，目标环境编译仍未验证。
+普通运行依赖不含 Gazebo；活动 carrier/独立评价仿真入口由 [simulation](../../../../subprojects/simulation/ws/src/simulation/README.md) 声明并提供。原源码/launch 继续作为仿真测试兼容路径，仅支持 source/devel，尚未完成 install-only 拆包；[目标构建](../../../../tooling/build/README.md) 分离 Lite3 与 x86 清单闭包，目标环境编译仍未验证。
 
 ## 从哪里开始
 
@@ -20,7 +20,7 @@
 | local_planner（R3-02 已迁 `navigation/algorithms/planning/local/spatial/local_native`） / [validator](validator/README.md) | 原生三维局部规划、三维命令与安全仲裁接口、独立轨迹/跟踪检查 |
 | [boundary](boundary/README.md) | UDP 命令/遥测适配、仿真端点、记录与回放 |
 | [scenarios](scenarios/README.md) / [probe_mode3](probe_mode3/README.md) | SC01—SC14 定义与独立评价；SCAN 接缝数学探针 |
-| [configs/lite3](configs/lite3/README.md) | Lite3 app/graph/局部配置模板与现场边界 |
+| [configs/robot](configs/robot/README.md) | Lite3 app/graph/局部配置模板与现场边界 |
 | calibration（`regression/calibration.py`） / `regression/` / `delivery/` | 冻结定标、运行矩阵、规模曲线与复现清单 |
 
 `framework/fixtures/manifests/`、`graphs/`、`apps/` 中既有测试替身，也有实际运行装配输入；按 manifest 的 launch 和证据逐件判断，不能把整个 fixtures 当作可删样例。

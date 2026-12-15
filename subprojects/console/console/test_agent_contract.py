@@ -39,7 +39,7 @@ class StackWhitelistTest(unittest.TestCase):
             self.assertNotIn('&&', stack['cmd'])
 
     def test_world_choices_exist(self):
-        package = SIM_ROOT / 'ws/src/lite3_gazebo_sim'
+        package = SIM_ROOT / 'ws/src/gazebo_sim'
         sim = self.stacks['sim_m1']
         self.assertEqual(len(sim['world_choices']), 4)
         self.assertIn('{world}', sim['cmd_template'])

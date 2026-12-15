@@ -1,4 +1,4 @@
-# lite3_global_planning · 支撑图全局规划与 ROS 接口
+# global_planning · 支撑图全局规划与 ROS 接口
 
 > 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../../note/进度/README.md)为准。
 

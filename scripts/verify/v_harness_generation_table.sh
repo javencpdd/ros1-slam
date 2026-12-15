@@ -13,14 +13,14 @@ SELF=$(readlink -f "$0")   # --negctl 要用本体递归跑三次（临时表副
 # 2026-11-21：仿真包物理拆仓（9db9eea5／a74d9b2d）后载体件两套布局并存。
 #   逐行按「该 commit 时点存在的路径」解析（新布局优先），穷尽计数取两套路径并集——
 #   否则重构前的 H1—H14 行全部现算为空、表与仓脱钩被误判成漂移。
-SM=subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_smoke.sh
-SM_OLD=ws/src/95_simulation/lite3_gazebo_sim/verify/m2_smoke.sh
-LIB=subprojects/simulation/ws/src/lite3_gazebo_sim/verify/m2_exitclean_lib.sh
-LIB_OLD=ws/src/95_simulation/lite3_gazebo_sim/verify/m2_exitclean_lib.sh
-XAC=subprojects/simulation/ws/src/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro
-XAC_OLD=ws/src/95_simulation/lite3_gazebo_sim/urdf/lite3_planar.urdf.xacro
-PLG=subprojects/simulation/ws/src/lite3_gazebo_sim/src/lite3_planar_drive.cpp
-PLG_OLD=ws/src/95_simulation/lite3_gazebo_sim/src/lite3_planar_drive.cpp
+SM=subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh
+SM_OLD=ws/src/95_simulation/gazebo_sim/verify/m2_smoke.sh
+LIB=subprojects/simulation/ws/src/gazebo_sim/verify/m2_exitclean_lib.sh
+LIB_OLD=ws/src/95_simulation/gazebo_sim/verify/m2_exitclean_lib.sh
+XAC=subprojects/simulation/ws/src/gazebo_sim/urdf/lite3_planar.urdf.xacro
+XAC_OLD=ws/src/95_simulation/gazebo_sim/urdf/lite3_planar.urdf.xacro
+PLG=subprojects/simulation/ws/src/gazebo_sim/src/planar_drive.cpp
+PLG_OLD=ws/src/95_simulation/gazebo_sim/src/planar_drive.cpp
 DOC=${GTC_DOC:-$ROOT/note/07_判据载体代际对照表.md}   # 只有 --negctl 的自证会覆写它（缺省恒为在册表）
 cd "$ROOT" || exit 5
 

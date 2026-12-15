@@ -16,7 +16,7 @@ carrier:
   spawn: false
   world: ""
   model_path: data/maps/worlds
-  simulation_declaration: subprojects/simulation/ws/src/v8_simulation/config/sim_backends.yaml
+  simulation_declaration: subprojects/simulation/ws/src/simulation/config/sim_backends.yaml
   external: true
 visualization: {markers: true, rviz: false}
 global: {budget: 50000, min_clearance_m: 0.4}

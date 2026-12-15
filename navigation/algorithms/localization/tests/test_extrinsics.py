@@ -9,13 +9,13 @@ from navigation_localization import extrinsics as ex
 from navigation_localization import pose_contract as pc
 
 REPO = Path(__file__).resolve().parents[4]
-CALIBRATION = (REPO / 'navigation/robots/lite3_calibration/calibration/'
+CALIBRATION = (REPO / 'navigation/robots/calibration/calibration/'
                'robot_extrinsics.json')
 PRODUCTION = 'lite3-m2-mid360-factory-20261128'
 SIM = 'lite3-m2-mid360-sim-zero-20261205'
-REAL = dict(execution_mode='real_robot', robot_model='lite3', sensor_set='mid360',
-            estimator_mode='faster_lio', extrinsic_est_en=True, robot_id='lite3')
-SIM_SELECT = dict(execution_mode='simulation', robot_model='lite3', sensor_set='mid360',
+REAL = dict(execution_mode='real_robot', robot_model='robot', sensor_set='mid360',
+            estimator_mode='faster_lio', extrinsic_est_en=True, robot_id='robot')
+SIM_SELECT = dict(execution_mode='simulation', robot_model='robot', sensor_set='mid360',
                   estimator_mode='faster_lio', extrinsic_est_en=False,
                   robot_id='generic_sim')
 

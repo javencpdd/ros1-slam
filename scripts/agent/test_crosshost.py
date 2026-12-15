@@ -70,7 +70,7 @@ class CrosshostCLI(unittest.TestCase):
         for root in (self.a, self.b):
             git(root, 'config', 'user.name', 'Owned CLI'); git(root, 'config', 'user.email', 'owned@example.invalid')
         self.cli(self.a, 'bootstrap', '--platform', 'x86_sim', '--as', 'codex')
-        self.cli(self.b, 'bootstrap', '--platform', 'lite3', '--as', 'codex')
+        self.cli(self.b, 'bootstrap', '--platform', 'robot', '--as', 'codex')
         self.ticket = self.base / 'host.json'
         self.packet = self.base / 'packet.json'
         self.cli(self.b, 'host', '--out', self.ticket)

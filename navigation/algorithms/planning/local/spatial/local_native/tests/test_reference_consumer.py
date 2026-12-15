@@ -32,10 +32,10 @@ def route_payload(**over):
                'identity': {'request_id': 'request-7', 'mission_id': 'mission-7',
                             'task_id': 'task-7', 'session_id': 'run-2', 'sender': 'test-bt',
                             'goal_seq': 7, 'execution_generation': 2, 'created_at': 20.0,
-                            'robot_id': 'lite3', 'capability_version': 'test-1',
+                            'robot_id': 'robot', 'capability_version': 'test-1',
                             'map_id': 'v8_m1_hdl', 'map_version': 2, 'reference_type': 'path'},
                'map': {'map_id': 'v8_m1_hdl', 'map_version': 2},
-               'capability': {'robot_id': 'lite3', 'capability_version': 'test-1'},
+               'capability': {'robot_id': 'robot', 'capability_version': 'test-1'},
                'validity': {'valid_from': 21.0, 'valid_until': 100.0},
                'path': [{'xyz': [1.0, 0.0, 0.0], 'surface_id': 's0'},
                         {'xyz': [1.0, 0.0, 0.05], 'surface_id': 's1'}],
@@ -131,7 +131,7 @@ class RouteConsumerTests(unittest.TestCase):
         self.assertEqual(self.shared['reference']['waypoint_index'], 1)
 
     def test_native_route_requires_assembly_capability(self):
-        self.shared['route_capability'] = dict(robot_id='lite3', capability_version='different')
+        self.shared['route_capability'] = dict(robot_id='robot', capability_version='different')
         self.assertFalse(self.receive(route_payload()))
         self.assertEqual(self.shared['reference_error'], 'E_LOCAL_REFERENCE_CAPABILITY')
 

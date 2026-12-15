@@ -85,7 +85,7 @@ note "master 就绪: $(rosnode list 2>/dev/null | wc -l) 节点（应为 1=/roso
 
 # ---------- 2) 物理世界 ----------
 say "== [2] m2_gazebo.launch =="
-roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false > "$RUN/gazebo.log" 2>&1 &
+roslaunch gazebo_sim m2_gazebo.launch gui:=false > "$RUN/gazebo.log" 2>&1 &
 PIDS+=($!)
 wait_topic /clock 300 || { P1_FAILMSG="/clock 未出"; say "FAIL: $P1_FAILMSG"; tail -20 "$RUN/gazebo.log" | tee -a "$LOG"; exit 1; }
 wait_topic /rslidar_points 480 || { P1_FAILMSG="/rslidar_points 未出"; say "FAIL: $P1_FAILMSG"; exit 1; }
@@ -94,7 +94,7 @@ note "世界层三话题在位（/clock /rslidar_points /livox/imu）"
 
 # ---------- 3) faster_lio ----------
 say "== [3] m2_mapping.launch (pcd_save:=false 默认，样张保护) =="
-roslaunch lite3_gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
+roslaunch gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
 PIDS+=($!)
 wait_topic /Odometry 360 || { P1_FAILMSG="/Odometry 未出"; say "FAIL: $P1_FAILMSG"; tail -20 "$RUN/mapping.log" | tee -a "$LOG"; exit 1; }
 wait_topic /cloud_registered_body 360 || { P1_FAILMSG="/cloud_registered_body 未出（lio_relay 输入缺失）"; say "FAIL: $P1_FAILMSG"; exit 1; }
@@ -102,7 +102,7 @@ note "faster_lio 双输出在位：/Odometry + /cloud_registered_body"
 
 # ---------- 4) SCAN 独立进程 ----------
 say "== [4] 70_scan.launch（SCAN 独立进程 + lio_relay） =="
-roslaunch lite3_scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
+roslaunch scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/clouds_lidar 240 || { P1_FAILMSG="/LIO/clouds_lidar 未出（relay 链断）"; say "FAIL: $P1_FAILMSG"; tail -25 "$RUN/scan.log" | tee -a "$LOG"; exit 1; }
 wait_topic /grid_map/occupancy 240 || { P1_FAILMSG="/grid_map/occupancy 未出（grid_map 未建图）"; say "FAIL: $P1_FAILMSG"; tail -25 "$RUN/scan.log" | tee -a "$LOG"; exit 1; }

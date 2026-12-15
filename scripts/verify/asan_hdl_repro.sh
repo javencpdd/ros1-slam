@@ -130,7 +130,7 @@ if [ "${SKIP_GAZEBO:-0}" = "1" ]; then
     say "复用已在跑的 Gazebo（NO_LAUNCH_GAZEBO=1 强制复用，未启动新实例）"
   else
     hz_probe /rslidar_points || {
-      setsid roslaunch lite3_gazebo_sim m1_gazebo.launch map_to_odom:=false \
+      setsid roslaunch gazebo_sim m1_gazebo.launch map_to_odom:=false \
         > "$EV/gazebo.log" 2>&1 < /dev/null &
       for i in $(seq 1 45); do
         sleep 2
@@ -139,7 +139,7 @@ if [ "${SKIP_GAZEBO:-0}" = "1" ]; then
     }
   fi
 else
-  setsid roslaunch lite3_gazebo_sim m1_gazebo.launch map_to_odom:=false \
+  setsid roslaunch gazebo_sim m1_gazebo.launch map_to_odom:=false \
     > "$EV/gazebo.log" 2>&1 < /dev/null &
   for i in $(seq 1 45); do
     sleep 2

@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 try:
     from repo_paths import find
     _GEOMETRY = find('navigation/algorithms/common/geometry')
-except ModuleNotFoundError:  # 安装空间：<prefix>/lib/<pkg>，公共 pip 包与 support_map/v8_grid 在 dist-packages
+except ModuleNotFoundError:  # 安装空间：<prefix>/lib/<pkg>，公共 pip 包与 support_map/nav_grid 在 dist-packages
     _GEOMETRY = HERE.parents[1] / 'lib' / 'python3' / 'dist-packages'
 sys.path.insert(0, str(_GEOMETRY))
 try:
@@ -32,7 +32,7 @@ except ModuleNotFoundError:  # 构建期安装前的源码树回退（仅独立�
             break
     import navigation_interfaces.validator as contract
 import support_map as rep  # noqa: E402
-from v8_grid import indexing as _grid  # noqa: E402
+from nav_grid import indexing as _grid  # noqa: E402
 
 
 class PlannerError(Exception):

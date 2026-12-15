@@ -233,7 +233,7 @@ RUN set -e; \
 #   两份符号集相同、源码同一份，差别只在编译期烧进 .so 的 __FILE__ ⇒ 旧件的 CSV 路径
 #   （ws/src/95_simulation）分仓后已不存在 ⇒ 插件读 CSV 失败即 return，/livox/lidar 静默零数据。
 #   （compose 的 sim/sim-viz 不吃镜像 ENV，走 sim.sh/viz.sh 同名变量；三处必须一致。）
-ENV GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/worlds \
+ENV GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/gazebo_sim/worlds \
     GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/sim_ws/src \
     GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib \
     LIBGL_ALWAYS_SOFTWARE=1 \
@@ -340,10 +340,10 @@ ENV WS_ROOT=/opt/ros1-slam \
     ROS1_SLAM_EXTERNAL_ROOTS=/opt/ros1-slam/thirdparty/navigation
 
 # ★ 为什么加 CPATH（2026-10-17 实测，别删）：
-#   lite3_gazebo_sim/CMakeLists.txt 只写了 find_package(gazebo REQUIRED) 和
+#   gazebo_sim/CMakeLists.txt 只写了 find_package(gazebo REQUIRED) 和
 #   include_directories(${GAZEBO_INCLUDE_DIRS} ${catkin_INCLUDE_DIRS})，
 #   没有把 tf 声明成 catkin 组件 ⇒ /opt/ros/noetic/include 不在编译路径上
-#   ⇒ src/lite3_planar_drive.cpp:14 #include <tf/transform_broadcaster.h> 直接
+#   ⇒ src/planar_drive.cpp:14 #include <tf/transform_broadcaster.h> 直接
 #     fatal error: No such file or directory（头文件明明装在 /opt/ros/noetic/include/tf/ 下）。
 #   这里用 CPATH 补上 ROS 总包含目录，**不改项目源码**：
 #     · 项目有隔离纪律与门禁（第三方包"一字不改"、判据载体不可擅动），
@@ -351,7 +351,7 @@ ENV WS_ROOT=/opt/ros1-slam \
 #     · 编译子 shell 固定 CPATH 为 Noetic include；runtime 常驻环境不继承，
 #       runtime 重编译仍经同一 wrapper 显式设置。
 #   "正规"修法（需要你权衡后再动）：
-#     lite3_gazebo_sim/CMakeLists.txt 里把 find_package(catkin REQUIRED COMPONENTS tf ...)
+#     gazebo_sim/CMakeLists.txt 里把 find_package(catkin REQUIRED COMPONENTS tf ...)
 #     补上，并把 tf 加进 package.xml 的 build_depend。
 
 # 只拷源码空间：build/ devel/ 由本阶段生成
@@ -370,9 +370,9 @@ COPY --from=thirdparty navigation ${WS_ROOT}/thirdparty/navigation
 
 # ★2026-11-18：仿真侧源码也要进镜像★
 #   target_workspace.py:430 把 subprojects/simulation/ws/src 作为**默认额外源**
-#   （x86_sim 的 roots 里有 lite3_gazebo_sim，而它的源码在分仓后的 sim_ws）。
+#   （x86_sim 的 roots 里有 gazebo_sim，而它的源码在分仓后的 sim_ws）。
 #   宿主机上有这个目录所以构建通；镜像里原先没 COPY ⇒ 报
-#   `target root missing/ignored: lite3_gazebo_sim`、builder 阶段 exit 2。
+#   `target root missing/ignored: gazebo_sim`、builder 阶段 exit 2。
 #   ★这个失败长期被镜像层缓存掩盖：只有改到 apt 层、迫使后续层重跑时才暴露。★
 COPY subprojects/simulation/ws/src ${WS_ROOT}/subprojects/simulation/ws/src
 
@@ -387,7 +387,7 @@ RUN chmod 0755 /usr/local/bin/catkin_build.sh \
 # 编译产物自检：仿真关键件必须齐
 RUN bash -lc 'source /opt/ros/${ROS_DISTRO}/setup.bash \
     && source ${WS_DIR}/devel/setup.bash \
-    && for p in livox_ros_driver2 livox_laser_simulation lite3_gazebo_sim faster_lio faster_lio_adapter lite3_drivers lite3_bringup; do \
+    && for p in livox_ros_driver2 livox_laser_simulation gazebo_sim faster_lio faster_lio_adapter drivers bringup; do \
          rospack find "$p" >/dev/null 2>&1 && echo "[OK]   $p" || { echo "[MISS] $p（仿真关键件，必须修）" >&2; exit 1; }; \
        done \
     && ls -1 ${WS_DIR}/devel/lib/liblite3_planar_drive.so \

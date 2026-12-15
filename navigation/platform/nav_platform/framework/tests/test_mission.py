@@ -28,7 +28,7 @@ def flat_map():
     ]}
 
 
-IDENTITY = {'mission': 'm1', 'session': 's1', 'robot': 'lite3'}
+IDENTITY = {'mission': 'm1', 'session': 's1', 'robot': 'robot'}
 
 
 class GoalWireTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class GoalWireTests(unittest.TestCase):
                                   'retry_max': 2, 'label': 'up'}, 1, 1, IDENTITY)
         # 身份字段必须排在前面且齐全：BT 准入缺一项就整条拒收
         # request 默认带 session（否则两次运行的同名任务会互判重复）
-        self.assertTrue(wire.startswith('req=m1-s1-1;mission=m1;session=s1;robot=lite3;'))
+        self.assertTrue(wire.startswith('req=m1-s1-1;mission=m1;session=s1;robot=robot;'))
         self.assertIn('kind=pose', wire)
         self.assertIn('rev=1', wire)
         self.assertIn('seq=1', wire)
@@ -49,7 +49,7 @@ class GoalWireTests(unittest.TestCase):
         goal = {'xyz': [0, 0, 0]}
         for bad in (None, {}, {'mission': 'm1', 'session': 's1'},
                     {'mission': 'm1', 'session': 's1', 'robot': 'bad robot'},
-                    {'mission': 'm1', 'session': 's1', 'robot': 'lite3', 'sequence': -1}):
+                    {'mission': 'm1', 'session': 's1', 'robot': 'robot', 'sequence': -1}):
             with self.assertRaises(ValueError):
                 mission.goal_wire(goal, 1, 1, bad)
 

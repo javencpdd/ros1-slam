@@ -105,9 +105,9 @@ x-ros-base: &ros-base
     # R4-07I-5：主仓 ws/src 已物理清空，不再挂载（缺失的 bind 源会被 docker 建出 root 空目录）。
     - ../navigation:/opt/ros1-slam/navigation:ro
     # ★ 2026-11-22 补：归档层必须可见。b38ec273 把 lite3_costmap_layers 整包 git mv 进
-    #   仓根 archive/，而 v8_isolation 的四态判据要在 ws/src 与 archive 之间二选一核对，
+    #   仓根 archive/，而 nav_isolation 的四态判据要在 ws/src 与 archive 之间二选一核对，
     #   只挂 ws/src 时容器内恒报 moved costmap plugin package missing from both ws/src and archive
-    #   ⇒ v8_window_preflight 的 ①ISO 恒 rc=1、窗口全被拒（实测：加上本行即 rc=0）。
+    #   ⇒ nav_window_preflight 的 ①ISO 恒 rc=1、窗口全被拒（实测：加上本行即 rc=0）。
     #   :ro 安全：archive/ 不参与 catkin 构建，pyst_face.txt 的注记也明写归档副本不再受 PYST，
     #   没有门禁会往这里写 __pycache__（与 subprojects 那条必须可写的情况不同）。
     - ../archive:/opt/ros1-slam/archive:ro

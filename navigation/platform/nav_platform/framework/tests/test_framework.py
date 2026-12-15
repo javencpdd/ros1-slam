@@ -267,7 +267,7 @@ class FrameworkTests(unittest.TestCase):
         catalog, _ = load_pair(G3D)
         lio = catalog['components']['v8.fw.faster_lio']['launch']
         self.assertEqual((lio['kind'], lio['package'], lio['launch_file']),
-                         ('include', 'lite3_bringup', 'launch/lio_mapping.launch'))
+                         ('include', 'bringup', 'launch/lio_mapping.launch'))
         mux = catalog['components']['v8.fw.mux']['launch']
         self.assertEqual(mux['param_files'], ['config/cmd_vel_mux.yaml'])
         summary = launch_mod.check_components(
@@ -283,15 +283,15 @@ class FrameworkTests(unittest.TestCase):
         real_spec = catalog['components']['v8.fw.faster_lio']['launch']
         sim_spec = catalog['components']['v8.fw.faster_lio_sim']['launch']
         self.assertEqual((real_spec['package'], real_spec['launch_file']),
-                         ('lite3_bringup', 'launch/lio_mapping.launch'))
+                         ('bringup', 'launch/lio_mapping.launch'))
         self.assertEqual((sim_spec['package'], sim_spec['launch_file']),
-                         ('lite3_gazebo_sim', 'launch/lio_sim.launch'))
+                         ('gazebo_sim', 'launch/lio_sim.launch'))
         repo = FRAMEWORK.parents[3]
         adapter = (repo / 'navigation/algorithms/mapping/faster_lio_adapter/launch/'
                    'mapping.launch').read_text()
-        real = (repo / 'navigation/robots/lite3_bringup/launch/lio_mapping.launch').read_text()
+        real = (repo / 'navigation/robots/bringup/launch/lio_mapping.launch').read_text()
         sim_root = Path(os.environ.get('V8_SIM_ROOT') or (FRAMEWORK.parents[3] / 'subprojects' / 'simulation'))
-        sim = (sim_root / 'ws/src/lite3_gazebo_sim/launch/lio_sim.launch').read_text()
+        sim = (sim_root / 'ws/src/gazebo_sim/launch/lio_sim.launch').read_text()
         for text in (adapter, real, sim):
             self.assertIn('faster_lio_adapter', text)
         self.assertIn('config/mapping/faster_lio.yaml', real)
@@ -302,7 +302,7 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn('faster_lio_sim.yaml', adapter)
         self.assertNotIn('/home/ros1-slam', sim)
         sim_root = Path(os.environ.get('V8_SIM_ROOT') or (FRAMEWORK.parents[3] / 'subprojects' / 'simulation'))
-        self.assertTrue((sim_root / 'ws/src/lite3_gazebo_sim/config/faster_lio_sim.yaml').is_file())
+        self.assertTrue((sim_root / 'ws/src/gazebo_sim/config/faster_lio_sim.yaml').is_file())
         for name in ('graph_2d.yaml', 'graph_3d_cache.yaml', 'graph_2d_loc_faster_lio.yaml',
                      'graph_faster_lio.yaml', 'graph_localization_compare.yaml',
                      'graph_2d_config.yaml'):
@@ -415,8 +415,8 @@ class FrameworkTests(unittest.TestCase):
         carrier = next(node for node in root.findall('node')
                        if node.get('name') == 'carrier')
         self.assertEqual((carrier.get('pkg'), carrier.get('type')),
-                         ('v8_simulation', 'gazebo_carrier3d_node.py'))
-        del packages['v8_simulation']
+                         ('simulation', 'gazebo_carrier3d_node.py'))
+        del packages['simulation']
         with self.assertRaises(config.FrameworkError) as caught:
             launch_mod.check_components(catalog, packages)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_PACKAGE')
@@ -450,12 +450,12 @@ class FrameworkTests(unittest.TestCase):
             launch_mod.check_components(catalog, broken)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_PACKAGE')
         broken = copy.deepcopy(index)
-        broken['lite3_gazebo_sim']['launches'] = []
+        broken['gazebo_sim']['launches'] = []
         with self.assertRaises(config.FrameworkError) as caught:
             launch_mod.check_components(catalog, broken)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_FILE')
         broken = copy.deepcopy(index)
-        broken['lite3_drivers']['executables'] = []
+        broken['drivers']['executables'] = []
         with self.assertRaises(config.FrameworkError) as caught:
             launch_mod.check_components(catalog, broken)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_TYPE')
@@ -470,12 +470,12 @@ class FrameworkTests(unittest.TestCase):
         report = graph_mod.check(value, catalog)
         root = ET.fromstring(render.render_launch(value, catalog, report))
         includes = [item.get('file') for item in root.findall('include')]
-        self.assertIn('$(find lite3_gazebo_sim)/launch/lio_sim.launch', includes)
+        self.assertIn('$(find gazebo_sim)/launch/lio_sim.launch', includes)
         mux = next(node for node in root.findall('node') if node.get('name') == 'mux')
         loads = [item.get('file') for item in mux.findall('rosparam')]
         self.assertIn('$(find navigation_safety)/config/cmd_vel_mux.yaml', loads)
         sensors = next(node for node in root.findall('node') if node.get('name') == 'sensors')
-        self.assertEqual(sensors.get('pkg'), 'lite3_drivers')
+        self.assertEqual(sensors.get('pkg'), 'drivers')
 
     def test_cli_check_and_plan(self):
         json_out = io.StringIO()

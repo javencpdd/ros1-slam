@@ -14,7 +14,7 @@
 
 | 链 | 入口 | 用途 | 证据 |
 |---|---|---|---|
-| 坡面 v8 链 | `70_bringup/lite3_bringup/launch/sim_nav_slope.launch`（9 节点，kinematic 载体） | 坡面/3D 支撑图导航 | note/进度/v8/M5/26-11-11、26-11-12 |
+| 坡面 v8 链 | `70_bringup/bringup/launch/sim_nav_slope.launch`（9 节点，kinematic 载体） | 坡面/3D 支撑图导航 | note/进度/v8/M5/26-11-11、26-11-12 |
 | 多层 formal 链 | `scripts/sim/two_floor_nav.py --orchestrator bt` ＋ `scenarios/two_floor_nav/graphs/navigation_bt.yaml` | 多层/单层大厅 formal 跑批 | R1121—R1125（单层大厅 0.422 m） |
 | SCAN 链 | `scan_nav_sim.launch` / `scan_nav_real.launch` → `scan_bt_nav.launch` | 平地单层；真机已装配（BT+SCAN，无 MBF） | 26-11-12 真机装配记录 |
 
@@ -147,7 +147,7 @@ FollowPath／WaitArrival／Dwell／Stop、取消分支、Recovery（`skip|retry|
 | 局部规划 | TEB 0.9.1 | **DWA 1.17.3**、Trajectory Rollout（base_local_planner 1.17.3）；MPC 0.0.3 已装但两套参数均致 move_base SIGSEGV（r6/r7 留证，不推荐） | eband_local_planner（无可安装索引） | `mode_sim_teb.launch local_planner:=teb|dwa|trajectory|mpc` |
 | 全局规划 | GlobalPlanner 1.17.3 | **NavfnROS 1.17.3** | SBPL lattice | `global_planner:=global_planner|navfn` |
 | 高程 | 本地高程生产者 + ElevationMergedLayer（已补有效性状态） | STVL（障碍层，已装，非高程） | ANYbotics elevation_mapping（**已接入并可编译/发图**：固定旧提交 + CMake3.16；r8—r10 运行时 move_base 在 0.6 m 后判无有效控制，疑未滤自车近距回波，**列可选未通过**）；elevation_mapping_cupy（ROS2，不适用） | `mode_sim_teb.launch elevation_source:=native|elevation_mapping` |
-| 建图 | faster_lio（开源，本仓隔离改写存盘路径） | SCAN/lite3_scan（已装） | LIO-SAM、DLIO | 各自 launch/app |
+| 建图 | faster_lio（开源，本仓隔离改写存盘路径） | SCAN/scan（已装） | LIO-SAM、DLIO | 各自 launch/app |
 | 定位 | hdl_localization（已装） | NDT（已装，监控级） | AMCL（apt 可得 `ros-noetic-amcl`，未装未接线） | 各自 launch/app |
 | 3D/坡面 | v8 支撑图链（自研必要项） | —（现成方案均假设单一平面） | mesh_navigation（曲面候选，非多楼层等价物） | `sim_nav_slope.launch` |
 

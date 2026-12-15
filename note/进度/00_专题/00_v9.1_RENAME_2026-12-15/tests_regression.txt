@@ -1,0 +1,106 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting navigation/platform/nav_platform/regression/a45_3d_test.py __
+navigation/platform/nav_platform/regression/a45_3d_test.py:28: in <module>
+    import scenarios as scn  # noqa: E402
+navigation/platform/nav_platform/scenarios/scenarios.py:17: in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_a3_runtime.py _
+navigation/platform/nav_platform/regression/test_a3_runtime.py:10: in <module>
+    import a3_runtime as a3
+navigation/platform/nav_platform/regression/a3_runtime.py:20: in <module>
+    import a4_runtime as a4
+navigation/platform/nav_platform/regression/a4_runtime.py:31: in <module>
+    import calibration as cal  # noqa: E402
+navigation/platform/nav_platform/regression/calibration.py:23: in <module>
+    import scenarios as scn  # noqa: E402
+navigation/platform/nav_platform/scenarios/scenarios.py:17: in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_a3d_algorithm_matrix.py _
+navigation/platform/nav_platform/regression/test_a3d_algorithm_matrix.py:14: in <module>
+    import a3d_algorithm_matrix as matrix  # noqa: E402
+navigation/platform/nav_platform/regression/a3d_algorithm_matrix.py:29: in <module>
+    import regression as reg  # noqa: E402
+navigation/platform/nav_platform/regression/regression.py:30: in <module>
+    import calibration as cal  # noqa: E402
+navigation/platform/nav_platform/regression/calibration.py:23: in <module>
+    import scenarios as scn  # noqa: E402
+navigation/platform/nav_platform/scenarios/scenarios.py:17: in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_a4_runtime.py _
+navigation/platform/nav_platform/regression/test_a4_runtime.py:10: in <module>
+    import a4_runtime as a4  # noqa: E402
+navigation/platform/nav_platform/regression/a4_runtime.py:31: in <module>
+    import calibration as cal  # noqa: E402
+navigation/platform/nav_platform/regression/calibration.py:23: in <module>
+    import scenarios as scn  # noqa: E402
+navigation/platform/nav_platform/scenarios/scenarios.py:17: in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_a5_v8x1_bridge.py _
+ImportError while importing test module '/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/regression/test_a5_v8x1_bridge.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+navigation/platform/nav_platform/regression/test_a5_v8x1_bridge.py:10: in <module>
+    import a5_v8x1_bridge as bridge
+E   ModuleNotFoundError: No module named 'a5_v8x1_bridge'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_a7_exec_runtime.py _
+navigation/platform/nav_platform/regression/test_a7_exec_runtime.py:8: in <module>
+    import a7_exec_runtime
+navigation/platform/nav_platform/regression/a7_exec_runtime.py:21: in <module>
+    import scenarios as scn  # noqa: E402
+navigation/platform/nav_platform/scenarios/scenarios.py:17: in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_a7_runtime_matrix.py _
+navigation/platform/nav_platform/regression/test_a7_runtime_matrix.py:8: in <module>
+    import a7_runtime_matrix
+navigation/platform/nav_platform/regression/a7_runtime_matrix.py:17: in <module>
+    import scenarios as scn  # noqa: E402
+navigation/platform/nav_platform/scenarios/scenarios.py:17: in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_boundary_endpoint.py _
+ImportError while importing test module '/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/regression/test_boundary_endpoint.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+navigation/platform/nav_platform/regression/test_boundary_endpoint.py:16: in <module>
+    import boundary_endpoint as endpoint  # noqa: E402
+E   ModuleNotFoundError: No module named 'boundary_endpoint'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_calibration.py _
+navigation/platform/nav_platform/regression/test_calibration.py:16: in <module>
+    import calibration as cal  # noqa: E402
+navigation/platform/nav_platform/regression/calibration.py:23: in <module>
+    import scenarios as scn  # noqa: E402
+navigation/platform/nav_platform/scenarios/scenarios.py:17: in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+_ ERROR collecting navigation/platform/nav_platform/regression/test_regression.py _
+navigation/platform/nav_platform/regression/test_regression.py:11: in <module>
+    import calibration as cal  # noqa: E402
+navigation/platform/nav_platform/regression/calibration.py:23: in <module>
+    import scenarios as scn  # noqa: E402
+navigation/platform/nav_platform/scenarios/scenarios.py:17: in <module>
+    sys.path.insert(0, str((resources.repo_root() / 'navigation/algorithms/common/geometry').resolve()))
+E   TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+=========================== short test summary info ============================
+ERROR navigation/platform/nav_platform/regression/a45_3d_test.py - TypeError:...
+ERROR navigation/platform/nav_platform/regression/test_a3_runtime.py - TypeEr...
+ERROR navigation/platform/nav_platform/regression/test_a3d_algorithm_matrix.py
+ERROR navigation/platform/nav_platform/regression/test_a4_runtime.py - TypeEr...
+ERROR navigation/platform/nav_platform/regression/test_a5_v8x1_bridge.py
+ERROR navigation/platform/nav_platform/regression/test_a7_exec_runtime.py - T...
+ERROR navigation/platform/nav_platform/regression/test_a7_runtime_matrix.py
+ERROR navigation/platform/nav_platform/regression/test_boundary_endpoint.py
+ERROR navigation/platform/nav_platform/regression/test_calibration.py - TypeE...
+ERROR navigation/platform/nav_platform/regression/test_regression.py - TypeEr...
+!!!!!!!!!!!!!!!!!!! Interrupted: 10 errors during collection !!!!!!!!!!!!!!!!!!!
+10 errors in 0.67s
+rc=2

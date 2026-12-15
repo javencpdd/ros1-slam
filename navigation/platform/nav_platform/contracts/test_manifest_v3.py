@@ -89,7 +89,7 @@ class ManifestV3Tests(unittest.TestCase):
     def test_hardware_binding_and_test_double_are_checked(self):
         value = v3(); value['execution']['modes'] = ['real_robot']; value['roles'] = ['robot_adapter']
         self.rejected(value, 'E_MANIFEST_EXECUTION')
-        value['execution']['robot_id'] = 'lite3'
+        value['execution']['robot_id'] = 'robot'
         self.assertTrue(validate.validate('manifest', value))
         value['launch']['test_double'] = True
         self.rejected(value, 'E_MANIFEST_EXECUTION')

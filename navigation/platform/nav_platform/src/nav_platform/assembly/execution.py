@@ -30,7 +30,7 @@ def context(value, required=False):
         raise FrameworkError('E_EXEC_MODE', repr(mode))
     if not isinstance(robot, str) or not robot.strip() or robot != robot.strip() or robot == '*':
         raise FrameworkError('E_EXEC_ROBOT', repr(robot))
-    if mode == 'real_robot' and robot != 'lite3':
+    if mode == 'real_robot' and robot != 'robot':
         raise FrameworkError('E_EXEC_ROBOT', 'real backend not implemented for ' + robot)
     return {'execution_mode': mode, 'robot_id': robot}
 
@@ -318,7 +318,7 @@ def validate_app_request(app, resolved, real, with_gazebo):
         raise FrameworkError('E_EXEC_BACKEND', 'carrier/localization must be mappings')
     backend = carrier.get('backend')
     source = localization.get('source')
-    if backend not in ('gazebo', 'kinematic', 'lite3'):
+    if backend not in ('gazebo', 'kinematic', 'robot'):
         raise FrameworkError('E_EXEC_BACKEND', 'unknown carrier ' + repr(backend))
     if source not in ('carrier', 'sim_gt', 'faster_lio', 'ndt'):
         raise FrameworkError('E_EXEC_BACKEND', 'unknown localization ' + repr(source))
@@ -331,7 +331,7 @@ def validate_app_request(app, resolved, real, with_gazebo):
         raise FrameworkError('E_EXEC_BACKEND',
                              'external carrier is simulation-only and requires the gazebo backend')
     if real:
-        if backend != 'lite3' or source != 'carrier' or with_gazebo:
+        if backend != 'robot' or source != 'carrier' or with_gazebo:
             raise FrameworkError('E_EXEC_BACKEND', 'real requires Lite3 carrier, live pose and no Gazebo')
     elif backend not in ('gazebo', 'kinematic'):
         raise FrameworkError('E_EXEC_BACKEND', 'simulation requires an implemented simulator carrier')

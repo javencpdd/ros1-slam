@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 
-EXPECTED_NODES = 10  # graph_3d_lite3_bt 的节点数；改图必须同步改这里，否则 B 判据会红
+EXPECTED_NODES = 10  # graph_3d_robot_bt 的节点数；改图必须同步改这里，否则 B 判据会红
 
 
 def run(cmd, cwd=None, env=None):
@@ -50,7 +50,7 @@ def main(argv=None):
     ap.add_argument("--install-prefix", required=True)
     ap.add_argument("--evidence", required=True)
     ap.add_argument("--workdir", default="/tmp/v8p_probe")
-    ap.add_argument("--graph", default="configs/lite3/graph_3d_lite3_bt.yaml")
+    ap.add_argument("--graph", default="configs/robot/graph_3d_robot_bt.yaml")
     args = ap.parse_args(argv)
 
     prefix = Path(args.install_prefix).resolve()

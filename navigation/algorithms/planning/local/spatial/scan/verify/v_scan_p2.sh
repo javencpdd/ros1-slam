@@ -71,20 +71,20 @@ ROSCORE_PID=$!
 for _ in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 
 say "== [2] m2_gazebo =="
-roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false > "$RUN/gazebo.log" 2>&1 &
+roslaunch gazebo_sim m2_gazebo.launch gui:=false > "$RUN/gazebo.log" 2>&1 &
 PIDS+=($!)
 wait_topic /clock 300 || { echo "FAIL: /clock"; exit 1; }
 wait_topic /rslidar_points 480 || { echo "FAIL: /rslidar_points"; exit 1; }
 wait_topic /livox/imu 300 || { echo "FAIL: /livox/imu"; exit 1; }
 
 say "== [3] m2_mapping (pcd_save:=false) =="
-roslaunch lite3_gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
+roslaunch gazebo_sim m2_mapping.launch > "$RUN/mapping.log" 2>&1 &
 PIDS+=($!)
 wait_topic /Odometry 360 || { echo "FAIL: /Odometry"; exit 1; }
 wait_topic /cloud_registered_body 360 || { echo "FAIL: /cloud_registered_body"; exit 1; }
 
 say "== [4] 70_scan.launch =="
-roslaunch lite3_scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
+roslaunch scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/clouds_lidar 240 || { echo "FAIL: /LIO/clouds_lidar"; tail -25 "$RUN/scan.log" | tee -a "$LOG"; exit 1; }
 wait_topic /grid_map/occupancy 240 || { echo "FAIL: /grid_map/occupancy"; tail -25 "$RUN/scan.log" | tee -a "$LOG"; exit 1; }

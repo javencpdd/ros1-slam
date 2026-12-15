@@ -11,7 +11,7 @@
 set -u
 ROOT=/home/ros1-slam
 PROBE=$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/p4_inject_probe.py
-WORLD=$ROOT/subprojects/simulation/ws/src/lite3_gazebo_sim/worlds/m1_world.world
+WORLD=$ROOT/subprojects/simulation/ws/src/gazebo_sim/worlds/m1_world.world
 STAMP=$(date +%Y%m%d_%H%M%S)
 OUT=${PROBE_EVIDENCE:-$ROOT/note/进度/SCAN集成/证据/log/raw/p4_inject_probe_$STAMP}
 LOG=""
@@ -22,7 +22,7 @@ LOG="$OUT/probe_shell.log"
 say() { echo "[$(date '+%T')] $*" | tee -a "$LOG"; }
 note() { echo "$*" | tee -a "$LOG"; }
 
-LOCK=${SCAN_HARNESS_LOCK:-/tmp/lite3_scan_harness.lock}
+LOCK=${SCAN_HARNESS_LOCK:-/tmp/scan_harness.lock}
 if [ -f "$LOCK" ]; then
   OLD=$(cat "$LOCK" 2>/dev/null)
   if [ -n "$OLD" ] && kill -0 "$OLD" 2>/dev/null; then
@@ -59,7 +59,7 @@ export ROS_MASTER_URI=http://127.0.0.1:11313
 
 sha256sum "$WORLD" > "$OUT/world_before.sha"
 say "== [1] 起最小链：只有 gazebo（gui:=false）=="
-roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false > "$OUT/gazebo.log" 2>&1 &
+roslaunch gazebo_sim m2_gazebo.launch gui:=false > "$OUT/gazebo.log" 2>&1 &
 PIDS+=($!)
 
 D=$((SECONDS + 180)); READY=0

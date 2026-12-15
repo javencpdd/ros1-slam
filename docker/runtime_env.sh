@@ -76,7 +76,7 @@ ros1_runtime_env() {
     # shellcheck disable=SC1091
     [ -f /opt/ros1-slam/sim_ws/devel/setup.bash ] && source /opt/ros1-slam/sim_ws/devel/setup.bash
     export GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib
-    export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/lite3_gazebo_sim/worlds
+    export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/gazebo_sim/worlds
     export GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/sim_ws/src
     export _ROS1_RUNTIME_ENV_DONE=1
     return 0

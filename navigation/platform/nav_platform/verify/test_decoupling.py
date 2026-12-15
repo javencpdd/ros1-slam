@@ -15,7 +15,7 @@ REPO = HERE.parents[3]
 P1 = REPO / 'navigation/platform/nav_platform'
 SIM_ROOT = Path(os.environ.get('V8_SIM_ROOT') or (REPO / 'subprojects' / 'simulation'))
 CONSOLE_ROOT = Path(os.environ.get('V8_CONSOLE_ROOT') or (REPO / 'subprojects' / 'console'))
-P2 = SIM_ROOT / 'ws/src/v8_simulation'
+P2 = SIM_ROOT / 'ws/src/simulation'
 CONSOLE = CONSOLE_ROOT / 'console'
 RUNTIME_DIRS = ('framework', 'registry', 'composer', 'contracts', 'orchestrator',
                 )
@@ -79,7 +79,7 @@ class DecouplingTests(unittest.TestCase):
                 continue
             for path in python_files(directory):
                 text = path.read_text(encoding='utf-8')
-                for token in ('import v8_simulation', 'from v8_simulation'):
+                for token in ('import simulation', 'from simulation'):
                     self.assertNotIn(token, text, path)
 
     def test_sim_launch_has_no_platform_package_reference(self):
@@ -94,7 +94,7 @@ class DecouplingTests(unittest.TestCase):
                 continue
             text = path.read_text(encoding='utf-8')
             for token in ('import nav_platform', 'from nav_platform',
-                          'import v8_simulation', 'from v8_simulation'):
+                          'import simulation', 'from simulation'):
                 self.assertNotIn(token, text, '%s: %s' % (path, token))
 
     def test_console_agent_is_read_only(self):

@@ -1,4 +1,4 @@
-# lite3_scan · SCAN 装配与到达观测
+# scan · SCAN 装配与到达观测
 
 > 最新更新时间：2026-11-30 CST。现行规划见仓库[计划书 v9.1](../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../note/进度/README.md)。
 
@@ -16,9 +16,9 @@
 | 入口 | 实际职责 |
 | --- | --- |
 | `launch/70_scan.launch` | include 壳包内上游 `advanced_param.xml` 逐字节副本（`scan_advanced_param_base.xml`，随安装树分发）并装配自有参数/到达观测 |
-| `lite3_bringup: launch/scan_bt_nav.launch` | SCAN 接进 v8 BT：BT 的 RequestPath 直发 `/scan_planner/goal`，桥把 `/planning/bspline` 回填 `/global_path`，到达走 `/lite3/scan/arrived` |
-| `lite3_bringup: launch/scan_nav_sim.launch` | SCAN 导航仿真单入口：`profile:=flat`（m1_world+A*）或 `profile:=ramp`（ramp_scan10+参考路径+地面分割+坡面参数），整链一次起完 |
-| `lite3_bringup: launch/scan_nav_real.launch` | SCAN 导航真机装配（**真机物理运行 L2**；bringup/LIO/safety 由操作员先起；见 note/进度/v8/M5/26-11-12/SCAN真机接入清单.md） |
+| `bringup: launch/scan_bt_nav.launch` | SCAN 接进 v8 BT：BT 的 RequestPath 直发 `/scan_planner/goal`，桥把 `/planning/bspline` 回填 `/global_path`，到达走 `/lite3/scan/arrived` |
+| `bringup: launch/scan_nav_sim.launch` | SCAN 导航仿真单入口：`profile:=flat`（m1_world+A*）或 `profile:=ramp`（ramp_scan10+参考路径+地面分割+坡面参数），整链一次起完 |
+| `bringup: launch/scan_nav_real.launch` | SCAN 导航真机装配（**真机物理运行 L2**；bringup/LIO/safety 由操作员先起；见 note/进度/v8/M5/26-11-12/SCAN真机接入清单.md） |
 | `launch/lio_relay_sim.launch` | LIO 话题/TF 中继，消费模式由源话题与上层装配决定，不启动 Gazebo |
 | `scripts/scan_arrival_monitor.py` | 我方请求目标的 J1 到达与距离观测，不为上游 FSM 合成失败事件 |
 | `scripts/scan_bt_bridge.py` | SCAN ↔ v8/BT 契约桥（bspline→Path/status、goal 重置、arrival 转发、odom→pose；只翻译不规划） |
@@ -36,6 +36,6 @@
 引用 P4 等历史结果须同时说明载体代际与实际构建件；文件数量或目录在位不是运行验收。
 
 普通运行依赖包含 SCAN、SLAM 壳、消息、`topic_tools` 与 `tf2_ros`。
-`lite3_gazebo_sim` 和 `gazebo_msgs` 仅供 `verify/` 的仿真回归使用，声明为测试依赖；机器人目标不选入这些测试依赖。
+`gazebo_sim` 和 `gazebo_msgs` 仅供 `verify/` 的仿真回归使用，声明为测试依赖；机器人目标不选入这些测试依赖。
 安装时保留 `launch/`、`scripts/`，`verify/` 仅在 `CATKIN_ENABLE_TESTING=ON` 时安装；目标构建入口关闭测试安装。已移除原安装清单中不存在的 `sink/` 引用。
 源码内仍保留原验证脚本和历史兼容路径，真实仿真测试须在具备全部测试依赖的 x86 环境执行。构建目标范围及尚未验证的目标环境见[构建说明](../../../../tooling/build/README.md)。

@@ -9,10 +9,10 @@
 if [ "${1:-}" = "--selftest" ]; then
   SELF=$(readlink -f "${BASH_SOURCE[0]}")
   W=$(mktemp -d /tmp/iso_selftest.XXXXXX)
-  mkdir -p "$W/ws/src/95_simulation/lite3_gazebo_sim/launch" "$W/ws/src/95_simulation/lite3_nav/launch" \
-           "$W/navigation/robots/lite3_bringup/launch" "$W/ws/src/40_navigation" \
+  mkdir -p "$W/ws/src/95_simulation/gazebo_sim/launch" "$W/ws/src/95_simulation/lite3_nav/launch" \
+           "$W/navigation/robots/bringup/launch" "$W/ws/src/40_navigation" \
            "$W/pkgs/iso10_fake" "$W/ws/devel/lib" "$W/ws/src/iso10_pkg"
-  echo clean > "$W/ws/src/95_simulation/lite3_gazebo_sim/launch/ok.launch"
+  echo clean > "$W/ws/src/95_simulation/gazebo_sim/launch/ok.launch"
   : > "$W/pkgs/iso10_fake/__init__.py"
   X=$(mktemp -d /tmp/iso_outside.XXXXXX); mkdir -p "$X/pkgs/iso10_bad"; : > "$X/pkgs/iso10_bad/__init__.py"
   : > "$W/.bashrc"
@@ -50,16 +50,16 @@ if [ "${1:-}" = "--selftest" ]; then
     echo "[FAIL] T0 未变异副本基线就不绿（rc=$R0）⇒ 沙箱前置不成立，**下面所有例都不作数**"; sed -n '1,12p' /tmp/iso_st.out | sed 's/^/    ／'; rm -rf "$W" "$X"; exit 9
   fi
   expect T0 放 "未变异副本必须全绿（红只能来自注入，不能来自沙箱本身）" "$R0"
-  echo '/home/ysc/lite_cog 硬编码' > "$W/ws/src/95_simulation/lite3_gazebo_sim/launch/bad.launch"
+  echo '/home/ysc/lite_cog 硬编码' > "$W/ws/src/95_simulation/gazebo_sim/launch/bad.launch"
   expect T1a 拦 "壳包注入 /home/ysc 硬编码 ⇒ [2] 与 [8] 必须红" "$(runit)"
-  rm -f "$W/ws/src/95_simulation/lite3_gazebo_sim/launch/bad.launch"
+  rm -f "$W/ws/src/95_simulation/gazebo_sim/launch/bad.launch"
   expect T1b 放 "撤掉注入必须回绿（否则 T1a 的红可能来自别的因素）" "$(runit)"
-  printf '<launch><include file="$(find lite3_nav)" /></launch>\n' > "$W/ws/src/95_simulation/lite3_gazebo_sim/launch/i.launch"
+  printf '<launch><include file="$(find lite3_nav)" /></launch>\n' > "$W/ws/src/95_simulation/gazebo_sim/launch/i.launch"
   expect T2 拦 "平级 lite3_* 互 include ⇒ [5] 必须红" "$(runit)"
-  rm -f "$W/ws/src/95_simulation/lite3_gazebo_sim/launch/i.launch"
-  printf '<launch><include file="$(find lite3_nav)" /></launch>\n' > "$W/navigation/robots/lite3_bringup/launch/t.launch"
-  expect T2b 放 "TOP 编排层（lite3_bringup）include 必须仍被豁免（P7 裁决在位；误删豁免即红）" "$(runit)"
-  rm -f "$W/navigation/robots/lite3_bringup/launch/t.launch"
+  rm -f "$W/ws/src/95_simulation/gazebo_sim/launch/i.launch"
+  printf '<launch><include file="$(find lite3_nav)" /></launch>\n' > "$W/navigation/robots/bringup/launch/t.launch"
+  expect T2b 放 "TOP 编排层（bringup）include 必须仍被豁免（P7 裁决在位；误删豁免即红）" "$(runit)"
+  rm -f "$W/navigation/robots/bringup/launch/t.launch"
   echo 'int main(){return 0;}' > "$W/ws/src/40_navigation/alg.cpp"
   expect T3 拦 "40_navigation 壳包混进 .cpp ⇒ [9] 必须红" "$(runit)"
   rm -f "$W/ws/src/40_navigation/alg.cpp"
@@ -87,19 +87,19 @@ grep -rln "/home/ysc" /home/ros1-slam/ws/src/*/lite3_* 2>/dev/null && FAIL=1
 say "[3] .bashrc 是否 source 了其他 devel"
 grep -qn "lite_cog\|/home/ysc" /home/ros1-slam/.bashrc 2>/dev/null && { echo "  违规"; FAIL=1; }
 say "[4] rospack 解析路径是否都在 /home/ros1-slam（teb 例外：系统包）"
-for p in faster_lio hdl_localization lite3_bringup navigation_safety; do
+for p in faster_lio hdl_localization bringup navigation_safety; do
   found=$(rospack find "$p" 2>/dev/null)
   case "$found" in
     /home/ros1-slam/*|"$ISO_ROOT"/*) : ;;                       # 符号链接视图 或 真实根
     *) echo "  BAD: $p -> ${found:-<未解析>}"; FAIL=1 ;;
   esac
 done
-say "[5] ★ 平级模块间是否互相 include launch（20 号 K3）—— P7 修订（主理人裁决，04 台账）：豁免 lite3_bringup（TOP 编排层 = include 合法主体，mode 级组合 launch include 各平级模块属 TOP 职责）；K3 语义 = 平级 lite3_* 模块禁互 include（TOP 下行不豁免）—— v3 修复子 shell 丢 FAIL bug 口径不变 —— SCAN 精度修订（主理人裁决 2026-10-08，04 台账，留底 raw/v3_isolation.sh.before_scanC5.bak）：旧实现 grep -o 'find lite3_*' 会把「rosparam file=\$(find lite3_X)/config/... 加载他包配置」也计为命中，与本段标题及 K3 语义（禁互 include **launch**）不符，实测致 m1_mapping/m2_mapping 两条纯 config 加载假阳性；新实现只匹配 <include file=\"\$(find lite3_X)\" 形态，真 include 命中数不变、反向探针必抓（见 04 登记）。已知局限：跨行书写的 <include\\n file=...> 不在扫描面内（沙箱现存 launch 均单行写法）"
+say "[5] ★ 平级模块间是否互相 include launch（20 号 K3）—— P7 修订（主理人裁决，04 台账）：豁免 bringup（TOP 编排层 = include 合法主体，mode 级组合 launch include 各平级模块属 TOP 职责）；K3 语义 = 平级 lite3_* 模块禁互 include（TOP 下行不豁免）—— v3 修复子 shell 丢 FAIL bug 口径不变 —— SCAN 精度修订（主理人裁决 2026-10-08，04 台账，留底 raw/v3_isolation.sh.before_scanC5.bak）：旧实现 grep -o 'find lite3_*' 会把「rosparam file=\$(find lite3_X)/config/... 加载他包配置」也计为命中，与本段标题及 K3 语义（禁互 include **launch**）不符，实测致 m1_mapping/m2_mapping 两条纯 config 加载假阳性；新实现只匹配 <include file=\"\$(find lite3_X)\" 形态，真 include 命中数不变、反向探针必抓（见 04 登记）。已知局限：跨行书写的 <include\\n file=...> 不在扫描面内（沙箱现存 launch 均单行写法）"
 : > "$TMP"
 for L in /home/ros1-slam/ws/src/*/lite3_*/launch/*.launch; do
   [ -e "$L" ] || continue
   SELF=$(basename "$(dirname "$(dirname "$L")")")
-  [ "$SELF" = "lite3_bringup" ] && continue  # P7 修订：TOP 编排层豁免（语义变化见上方 say 行与 04 台账）
+  [ "$SELF" = "bringup" ] && continue  # P7 修订：TOP 编排层豁免（语义变化见上方 say 行与 04 台账）
   grep -oE '<include[^>]*file="\$\(find (lite3_[a-z_]*)\)' "$L" 2>/dev/null | sed 's/.*find //;s/)//' | sort -u | \
   while read -r n; do [ "$n" != "$SELF" ] && echo "$L -> $n" >> "$TMP"; done
 done

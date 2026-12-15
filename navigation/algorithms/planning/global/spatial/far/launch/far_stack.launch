@@ -30,7 +30,7 @@
        /global_path 只放两点（末点＝FAR 航点本身），步态规划器要的前视延长点单独走这条。
        两条路径不能合并：path_goal_node 取 poses[-1] 当局部目标，延长点混进去就把目标推到航点之外。
        framework 的端口模型里没有它，check 不会替我们守这条线，改话题必须与 graph 侧的
-       gait_guard.params.path_topic 同改（graph_3d_lite3_far.yaml）。 -->
+       gait_guard.params.path_topic 同改（graph_3d_robot_far.yaml）。 -->
   <arg name="gait_path_topic" default="/v8/gait_guard/path"/>
 
   <!-- 2) 规划参数（这些名字同时是 graph 侧 global.params 的键：
@@ -86,7 +86,7 @@
   </node>
 
   <!-- 5) v8 侧适配器：语义地形、两点/带前视的步态路径、取消写者、3D 到达判据。 -->
-  <node pkg="lite3_global_far" type="run_global_far.py" name="v8_global_far" output="screen">
+  <node pkg="global_far" type="run_global_far.py" name="v8_global_far" output="screen">
     <param name="terrain_ground_z" value="$(arg terrain_ground_z)" if="$(eval arg('terrain_ground_z') != 'none')"/>
     <param name="terrain_flatten" value="$(arg terrain_flatten)"/>
     <param name="world_frame" value="$(arg world_frame)"/>

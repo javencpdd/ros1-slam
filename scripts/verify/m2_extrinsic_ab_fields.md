@@ -12,8 +12,8 @@
   `pos`、`kind=pair` 的 `est/gt/odom` 三时间戳。
 - `--extrinsics`：schema v2 单源多 Profile 文件。脚本用 `navigation_localization.extrinsics`
   的 `parse`/`select`/`body_to_base` 选择并派生，不自行重算外参。
-- 选择面：`--robot-model`（默认 `lite3`）、`--sensor-set`（`mid360`）、
-  `--estimator-mode`（`faster_lio`）、`--production-robot-id`（`lite3`）、
+- 选择面：`--robot-model`（默认 `robot`）、`--sensor-set`（`mid360`）、
+  `--estimator-mode`（`faster_lio`）、`--production-robot-id`（`robot`）、
   `--simulation-robot-id`（`generic_sim`）。生产组固定
   `execution_mode=real_robot/extrinsic_est_en=true`，仿真组固定
   `execution_mode=simulation/extrinsic_est_en=false`；任一组选不中即报错退出，
@@ -29,8 +29,8 @@
 ```
 O       = pose_to_matrix(odom.pos, odom.quat)      # body 在 camera_init
 T1      = matrix_from_xyz_rpy_deg(tf_chain["map->camera_init"])
-T2_p    = body_to_base(select(real_robot, lite3, mid360, faster_lio, est_en=true))
-T2_s    = body_to_base(select(simulation, lite3, mid360, faster_lio, est_en=false))
+T2_p    = body_to_base(select(real_robot, robot, mid360, faster_lio, est_en=true))
+T2_s    = body_to_base(select(simulation, robot, mid360, faster_lio, est_en=false))
 est_p   = T1 ∘ O ∘ T2_p
 est_s   = T1 ∘ O ∘ T2_s
 ```

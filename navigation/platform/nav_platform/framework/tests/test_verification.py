@@ -83,7 +83,7 @@ class VerificationTests(unittest.TestCase):
                                      catalog, backends, packages)
         self.assertEqual(checked['backend'], 'v8.verify.gazebo_truth')
         self.assertEqual(backends['components'][checked['backend']]['launch']['package'],
-                         'v8_simulation')
+                         'simulation')
         self.assertEqual(checked['truth_channel'], '/v8/verify/truth')
         self.assertEqual(checked['algorithm_digest'], plan['digest'])
         self.assertNotIn(checked['backend'],
@@ -95,13 +95,13 @@ class VerificationTests(unittest.TestCase):
                                      catalog, backends, packages)
         self.assertEqual(checked['backend'], 'v8.verify.mujoco_truth')
         self.assertEqual(backends['components'][checked['backend']]['launch']['package'],
-                         'v8_simulation')
+                         'simulation')
         self.assertEqual(checked['truth_channel'], '/v8/verify/truth_mj')
         self.assertEqual(checked['algorithm_digest'], plan['digest'])
 
     def test_simulation_verification_requires_companion_package(self):
         catalog, plan, backends, packages = setup()
-        del packages['v8_simulation']
+        del packages['simulation']
         for config_path in (VERIFY_G, VERIFY_M):
             with self.subTest(config=config_path.name):
                 with self.assertRaises(config.FrameworkError) as caught:

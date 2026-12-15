@@ -18,7 +18,7 @@ if str(LOCALIZATION) not in sys.path:
 
 from navigation_localization import extrinsics as ex  # noqa: E402
 
-SOURCE_CALIBRATION = (REPO / 'navigation/robots/lite3_calibration/calibration/'
+SOURCE_CALIBRATION = (REPO / 'navigation/robots/calibration/calibration/'
                       'robot_extrinsics.json')
 
 
@@ -26,12 +26,12 @@ def calibration_path():
     if SOURCE_CALIBRATION.is_file():
         return SOURCE_CALIBRATION
     import rospkg
-    return (Path(rospkg.RosPack().get_path('lite3_calibration'))
+    return (Path(rospkg.RosPack().get_path('calibration'))
             / 'calibration/robot_extrinsics.json')
 
 
 def selection(execution_mode='simulation', robot_id='generic_sim',
-              robot_model='lite3', sensor_set='mid360',
+              robot_model='robot', sensor_set='mid360',
               estimator_mode='faster_lio', path=None):
     path = Path(path) if path is not None else calibration_path()
     extrinsic_est_en = execution_mode == 'real_robot'

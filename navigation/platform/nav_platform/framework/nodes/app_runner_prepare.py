@@ -45,7 +45,7 @@ def resolve_sim_launch(app, root=None):
     if not path.is_file():
         raise config.FrameworkError('E_EXEC_BACKEND', 'simulation backend declaration missing: %s' % path)
     declaration, _ = config.load_yaml(path)
-    if declaration.get('schema') != 'v8_simulation_backends/v1':
+    if declaration.get('schema') != 'simulation_backends/v1':
         raise config.FrameworkError('E_EXEC_BACKEND', 'unknown simulation backend schema')
     backend = app.get('carrier', {}).get('backend')
     entry = declaration.get('backends', {}).get(backend)
@@ -68,7 +68,7 @@ def resolve_sim_launch(app, root=None):
 
 CARRIER_COMPONENTS = {'gazebo': 'v8.fw.gazebo_carrier3d',
                       'kinematic': 'v8.fw.carrier3d',
-                      'lite3': 'v8.fw.carrier_lite3'}
+                      'robot': 'v8.fw.carrier_lite3'}
 
 
 def resolve_carrier_mode(app, graph):
@@ -149,7 +149,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         graph.update(resolved_context)
     external = resolve_carrier_mode(raw, graph)
     fixture_inputs = layer1_fixture_inputs(raw, graph, external, real)
-    if raw['carrier'].get('backend') == 'lite3' and raw['carrier'].get('pose_source', 'tf') not in ('tf', 'topic'):
+    if raw['carrier'].get('backend') == 'robot' and raw['carrier'].get('pose_source', 'tf') not in ('tf', 'topic'):
         raise config.FrameworkError('E_EXEC_BACKEND', 'unknown Lite3 pose source')
     sim_launch = (resolve_sim_launch(raw, root)
                   if raw.get('carrier', {}).get('backend') == 'gazebo' else None)
@@ -174,7 +174,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
                     body_radius_m=raw['carrier'].get(
                         'body_radius_m', instance['params'].get('body_radius_m', 0.)),
                     spawn=True)
-            if raw['carrier']['backend'] == 'lite3':
+            if raw['carrier']['backend'] == 'robot':
                 for key, default in (('pose_source', 'tf'), ('map_frame', 'map'),
                                      ('base_frame', 'base_link'), ('input_pose_topic', '/odom'),
                                      ('rate_hz', 20.0), ('stale_s', .5)):

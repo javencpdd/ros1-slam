@@ -59,7 +59,7 @@ def main():
     # M2 仿真域标准值为 5.2/2.45（出生位姿，见 graph_3d_m2_lio_bt.yaml 注释与 docker/sim.sh）。
     # 2026-12-11（T-20261211-02）订正：/hdl_odom 在**当前 map_name 对应地图的 map 系**，并非固定
     # lite3.pcd map 系；仿真 HDL 链 mode_sim_hdl.launch / m2_hdl.launch 的 map_name 默认 sim_venue，
-    # 通用 lite3_localization/hdl_localization.launch 仍默认 lite3。比较前必须确认当前链实载
+    # 通用 localization/hdl_localization.launch 仍默认 lite3。比较前必须确认当前链实载
     # map_name 与 gt-shift 口径；/sim/odom_gt 在世界系。
     ap.add_argument('--gt-shift-x', type=float, default=0.0)
     ap.add_argument('--gt-shift-y', type=float, default=0.0)

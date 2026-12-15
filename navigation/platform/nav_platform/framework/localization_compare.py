@@ -23,11 +23,11 @@ def sim_lio_command():
     """roslaunch 适算法 adapter；config 指向仿真机器参数（不写死机器路径）。"""
     try:
         import roslib.packages
-        config = os.path.join(roslib.packages.get_pkg_dir('lite3_gazebo_sim'),
+        config = os.path.join(roslib.packages.get_pkg_dir('gazebo_sim'),
                               'config', 'faster_lio_sim.yaml')
     except Exception:
         config = str(HERE.parents[3] / 'subprojects/simulation/ws/src/'
-                     'lite3_gazebo_sim/config/faster_lio_sim.yaml')
+                     'gazebo_sim/config/faster_lio_sim.yaml')
     return ['roslaunch', 'faster_lio_adapter', 'mapping.launch',
             'config:=' + config, 'use_sim_time:=true', 'liveness:=false']
 

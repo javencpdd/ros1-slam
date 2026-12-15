@@ -88,7 +88,7 @@ def main():
             if 'lite3_planar' in names:
                 index = names.index('lite3_planar')
             else:
-                index = next((i for i, name in enumerate(names) if 'lite3' in name), 0)
+                index = next((i for i, name in enumerate(names) if 'robot' in name), 0)
             latest['truth'] = message.pose[index].position
         rospy.Subscriber('/gazebo/model_states', ModelStates, on_truth, queue_size=2)
         assembly.start()

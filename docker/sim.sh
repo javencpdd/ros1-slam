@@ -16,7 +16,7 @@
 set -eo pipefail
 
 WS=/opt/ros1-slam
-SIM_PKG=$WS/sim_ws/src/lite3_gazebo_sim
+SIM_PKG=$WS/sim_ws/src/gazebo_sim
 MODE="${1:-smoke}"
 STAGE="${2:-}"
 
@@ -141,8 +141,8 @@ base_up() {
         if _wait_hz /rslidar_points 6; then
             echo "[base] 复用已在跑的 Gazebo"
         else
-            echo "[base] 起 Gazebo：roslaunch lite3_gazebo_sim m1_gazebo.launch map_to_odom:=false"
-            roslaunch lite3_gazebo_sim m1_gazebo.launch map_to_odom:=false > /tmp/base_gazebo.log 2>&1 &
+            echo "[base] 起 Gazebo：roslaunch gazebo_sim m1_gazebo.launch map_to_odom:=false"
+            roslaunch gazebo_sim m1_gazebo.launch map_to_odom:=false > /tmp/base_gazebo.log 2>&1 &
             echo $! >> "$BASE_PIDFILE"
             _wait_node /gazebo 90 || { echo "[base] FAIL: 90s 内 /gazebo 节点未注册（见 /tmp/base_gazebo.log）"; return 1; }
             _check_gazebo_ros || return 1
@@ -198,12 +198,12 @@ base_up() {
             fi
         fi
         echo "[base] map 锚点=$(printf '%s ' "${map_args[@]}")"
-        roslaunch lite3_gazebo_sim m2_gazebo.launch "${gt_args[@]}" "${spawn_args[@]}" > /tmp/base_m2_gz.log 2>&1 &
+        roslaunch gazebo_sim m2_gazebo.launch "${gt_args[@]}" "${spawn_args[@]}" > /tmp/base_m2_gz.log 2>&1 &
         echo $! >> "$BASE_PIDFILE"
         _wait_node /gazebo 90 || { echo "[base] FAIL: 90s 内 /gazebo 节点未注册（见 /tmp/base_m2_gz.log）"; return 1; }
         _check_gazebo_ros || return 1
         _check_sensors || return 1
-        roslaunch lite3_gazebo_sim m2_mapping.launch "${map_args[@]}" > /tmp/base_m2_map.log 2>&1 &
+        roslaunch gazebo_sim m2_mapping.launch "${map_args[@]}" > /tmp/base_m2_map.log 2>&1 &
         echo $! >> "$BASE_PIDFILE"
         _wait_hz /Odometry 120 || { echo "[base] FAIL: /Odometry 无数据（见 /tmp/base_m2_map.log）"; return 1; }
         echo "[base] BASE READY（m2 + LIO；/Odometry 为算法位姿）"
@@ -246,7 +246,7 @@ case "$MODE" in
     gazebo)
         export ROS_MASTER_URI=http://127.0.0.1:11313
         export GAZEBO_MASTER_URI=http://127.0.0.1:11345
-        exec roslaunch lite3_gazebo_sim m2_gazebo.launch gui:=false
+        exec roslaunch gazebo_sim m2_gazebo.launch gui:=false
         ;;
     smoke)
         # ★ 不要在这里 export ROS_MASTER_URI —— m2_smoke.sh:29 自己会设成 127.0.0.1:11313，

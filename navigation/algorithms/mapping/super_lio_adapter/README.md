@@ -1,8 +1,8 @@
 # super_lio_adapter · Super-LIO 启动与契约适配
 
 > 最新更新时间：2026-12-15 CST。T-20261215-02：算法本体在 `../super_lio/`，机器参数在
-> `robots/lite3_bringup/config/mapping/super_lio.yaml`，仿真参数在
-> `subprojects/simulation/ws/src/lite3_gazebo_sim/config/super_lio_sim.yaml`。
+> `robots/bringup/config/mapping/super_lio.yaml`，仿真参数在
+> `subprojects/simulation/ws/src/gazebo_sim/config/super_lio_sim.yaml`。
 > 默认 estimator 仍是 faster_lio；本包只在显式选择 `estimator:=super_lio` 时启用。
 
 ## 参数（与 faster_lio_adapter 同契约）

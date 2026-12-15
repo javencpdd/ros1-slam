@@ -14,8 +14,8 @@ import rospkg
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _PACKAGES = rospkg.RosPack()
-_PKG = _PACKAGES.get_path('lite3_local_planning')
-_SHARE = os.sep + 'share' + os.sep + 'lite3_local_planning'
+_PKG = _PACKAGES.get_path('local_planning')
+_SHARE = os.sep + 'share' + os.sep + 'local_planning'
 _PREFIX = os.path.dirname(os.path.dirname(_PKG)) if _PKG.endswith(_SHARE) else None
 
 
@@ -25,29 +25,29 @@ def _append(candidate):
 
 
 for _base in ([os.path.join(_PREFIX, 'lib')] if _PREFIX else []) + [os.path.dirname(_PKG), _PKG, _HERE]:
-    for _sub in ('', 'lite3_local_planning'):
+    for _sub in ('', 'local_planning'):
         _append(os.path.join(_base, _sub))
 
 try:
-    _TRACK = _PACKAGES.get_path('lite3_tracking')
+    _TRACK = _PACKAGES.get_path('tracking')
 except Exception:  # 包未索引（源码树单包直跑）：由 local_native 自身回退解析
     _TRACK = None
 if _TRACK:
-    _TRACK_SHARE = os.sep + 'share' + os.sep + 'lite3_tracking'
+    _TRACK_SHARE = os.sep + 'share' + os.sep + 'tracking'
     _TRACK_PREFIX = os.path.dirname(os.path.dirname(_TRACK)) if _TRACK.endswith(_TRACK_SHARE) else None
     for _base in ([os.path.join(_TRACK_PREFIX, 'lib')] if _TRACK_PREFIX else []) + [os.path.dirname(_TRACK), _TRACK]:
-        for _sub in ('', 'lite3_tracking'):
+        for _sub in ('', 'tracking'):
             _append(os.path.join(_base, _sub))
 
 try:
-    _SUPPORT = _PACKAGES.get_path('lite3_global_planning')
+    _SUPPORT = _PACKAGES.get_path('global_planning')
 except Exception:  # 包未索引（源码树单包直跑）：由 route_execution 自身回退解析
     _SUPPORT = None
 if _SUPPORT:
-    _SUPPORT_SHARE = os.sep + 'share' + os.sep + 'lite3_global_planning'
+    _SUPPORT_SHARE = os.sep + 'share' + os.sep + 'global_planning'
     _SUPPORT_PREFIX = os.path.dirname(os.path.dirname(_SUPPORT)) if _SUPPORT.endswith(_SUPPORT_SHARE) else None
     for _base in ([os.path.join(_SUPPORT_PREFIX, 'lib')] if _SUPPORT_PREFIX else []) + [os.path.dirname(_SUPPORT), _SUPPORT]:
-        for _sub in ('', 'lite3_global_planning'):
+        for _sub in ('', 'global_planning'):
             _append(os.path.join(_base, _sub))
 
 for _p in (os.path.dirname(_HERE), _HERE):
