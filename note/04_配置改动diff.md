@@ -9615,5 +9615,11 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   已全部同步，`tests_framework2` 证明 framework 失败集为基线子集；复扫 `residual_scan2.txt`
   值面三项均 0。另删工作树遗留空目录 `scripts/console`（12-04 拆仓残留、root 属主、零内容、
   未入库），解耦测试恢复基线集。
+- **L1 订正（round1 FAIL 后）**：① `scripts/verify/v3_isolation.sh` 首轮被批量替换误改 26 行，
+  已按 48a991d3 原字节还原（sha256 56276460…，与 HEAD 一致）；nav_isolation 套件 HEAD 旧件与
+  改名后均为 9F/28P 且失败名逐项同集（根因：批准快照哈希 e1c9984d ≠ HEAD 实际 56276460，
+  冻结件按纪律不改）。② `tooling/build/README.md` 目标表与策略句补为 `robot`。③
+  `faster_lio/PROVENANCE.md` 仅第 13 行路径随改名（`robots/lite3_bringup`→`bringup`），
+  上游源码字节未动，已披露。
 - **白名单**：话题/组件 ID（T-04）与硬件专名、data 资产、历史叙事、a5_v8x1 研究件、哈希冻结
   v3_isolation 等逐条见专题 `residual_scan.txt` 与 `mapping_table.md`。

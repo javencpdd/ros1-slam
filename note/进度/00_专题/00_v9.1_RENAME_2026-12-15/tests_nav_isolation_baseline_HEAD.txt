@@ -1,0 +1,203 @@
+........FFFF..F....F...........FFF...                                    [100%]
+=================================== FAILURES ===================================
+_________ IsolationTests.test_full_derived_alias_negative_and_recovery _________
+
+self = <test_v8_isolation.IsolationTests testMethod=test_full_derived_alias_negative_and_recovery>
+
+    def test_full_derived_alias_negative_and_recovery(self):
+>       baseline = self.full_fixture()
+
+scripts/verify/test_v8_isolation.py:255: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/verify/test_v8_isolation.py:234: in full_fixture
+    script.write_text(iso.derive_legacy((iso.HERE / 'v3_isolation.sh').read_bytes())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'#!/usr/bin/env bash\n# \xe2\x94\x80\xe2\x94\x80 --selftest\xef\xbc\x88R235 \xe6\x96\xb0\xe5\x85\xa5\xef\xbc\x8c\xe4\...6sum "${BASH_SOURCE[0]}" | awk \'{print $1}\') ws_src_files=$SCOPE_N user=$(id -un) home=$HOME rc=$FAIL"\nexit $FAIL\n'
+
+    def derive_legacy(raw):
+        if sha(raw) != LEGACY_SHA:
+>           raise ValueError('legacy ISO hash mismatch; refusing a different base')
+E           ValueError: legacy ISO hash mismatch; refusing a different base
+
+scripts/verify/v8_isolation.py:117: ValueError
+______ IsolationTests.test_full_derived_baseline_and_environment_negative ______
+
+self = <test_v8_isolation.IsolationTests testMethod=test_full_derived_baseline_and_environment_negative>
+
+    def test_full_derived_baseline_and_environment_negative(self):
+>       baseline = self.full_fixture()
+
+scripts/verify/test_v8_isolation.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/verify/test_v8_isolation.py:234: in full_fixture
+    script.write_text(iso.derive_legacy((iso.HERE / 'v3_isolation.sh').read_bytes())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'#!/usr/bin/env bash\n# \xe2\x94\x80\xe2\x94\x80 --selftest\xef\xbc\x88R235 \xe6\x96\xb0\xe5\x85\xa5\xef\xbc\x8c\xe4\...6sum "${BASH_SOURCE[0]}" | awk \'{print $1}\') ws_src_files=$SCOPE_N user=$(id -un) home=$HOME rc=$FAIL"\nexit $FAIL\n'
+
+    def derive_legacy(raw):
+        if sha(raw) != LEGACY_SHA:
+>           raise ValueError('legacy ISO hash mismatch; refusing a different base')
+E           ValueError: legacy ISO hash mismatch; refusing a different base
+
+scripts/verify/v8_isolation.py:117: ValueError
+_______________ IsolationTests.test_full_derived_source_negative _______________
+
+self = <test_v8_isolation.IsolationTests testMethod=test_full_derived_source_negative>
+
+    def test_full_derived_source_negative(self):
+>       baseline = self.full_fixture()
+
+scripts/verify/test_v8_isolation.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/verify/test_v8_isolation.py:234: in full_fixture
+    script.write_text(iso.derive_legacy((iso.HERE / 'v3_isolation.sh').read_bytes())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'#!/usr/bin/env bash\n# \xe2\x94\x80\xe2\x94\x80 --selftest\xef\xbc\x88R235 \xe6\x96\xb0\xe5\x85\xa5\xef\xbc\x8c\xe4\...6sum "${BASH_SOURCE[0]}" | awk \'{print $1}\') ws_src_files=$SCOPE_N user=$(id -un) home=$HOME rc=$FAIL"\nexit $FAIL\n'
+
+    def derive_legacy(raw):
+        if sha(raw) != LEGACY_SHA:
+>           raise ValueError('legacy ISO hash mismatch; refusing a different base')
+E           ValueError: legacy ISO hash mismatch; refusing a different base
+
+scripts/verify/v8_isolation.py:117: ValueError
+________________ IsolationTests.test_full_main_lifecycle_and_rc ________________
+
+self = <test_v8_isolation.IsolationTests testMethod=test_full_main_lifecycle_and_rc>
+
+    def test_full_main_lifecycle_and_rc(self):
+        from unittest.mock import patch
+        scripts = []
+        def execute(argv, env):
+            self.assertEqual(argv[0], 'bash')
+            script = Path(argv[1])
+            scripts.append(script)
+            self.assertEqual(script.read_text(), iso.derive_legacy((iso.HERE / 'v3_isolation.sh').read_bytes()))
+            self.assertEqual(env['ISO_ROOT'], str(iso.HERE.parent.parent))
+            return subprocess.CompletedProcess(argv, 5)
+        with patch.dict(os.environ, {}, clear=True), patch.object(iso.subprocess, 'run', side_effect=execute):
+>           self.assertEqual(iso.main([]), 5)
+E           AssertionError: 1 != 5
+
+scripts/verify/test_v8_isolation.py:316: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[v8-isolation] rejected: legacy ISO hash mismatch; refusing a different base
+_________________ IsolationTests.test_legacy_approved_snapshot _________________
+
+self = <test_v8_isolation.IsolationTests testMethod=test_legacy_approved_snapshot>
+
+    def test_legacy_approved_snapshot(self):
+        raw = (iso.HERE / 'v3_isolation.sh').read_bytes()
+        approved = 'e1c9984da35bacac7c4520be65ab22ef397375647ac9aa6d5e0e5444a15dde2c'
+        self.assertEqual(iso.LEGACY_SHA, approved)
+>       self.assertEqual(iso.sha(raw), approved)
+E       AssertionError: '562764600ed5275f39ed365cd56cef1d22c20dba526da0baf539c2aa14567839' != 'e1c9984da35bacac7c4520be65ab22ef397375647ac9aa6d5e0e5444a15dde2c'
+E       - 562764600ed5275f39ed365cd56cef1d22c20dba526da0baf539c2aa14567839
+E       + e1c9984da35bacac7c4520be65ab22ef397375647ac9aa6d5e0e5444a15dde2c
+
+scripts/verify/test_v8_isolation.py:156: AssertionError
+________________ IsolationTests.test_only_section_nine_changes _________________
+
+self = <test_v8_isolation.IsolationTests testMethod=test_only_section_nine_changes>
+
+    def test_only_section_nine_changes(self):
+        raw = (iso.HERE / 'v3_isolation.sh').read_bytes()
+        old = raw.decode()
+>       new = iso.derive_legacy(raw)
+
+scripts/verify/test_v8_isolation.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'#!/usr/bin/env bash\n# \xe2\x94\x80\xe2\x94\x80 --selftest\xef\xbc\x88R235 \xe6\x96\xb0\xe5\x85\xa5\xef\xbc\x8c\xe4\...6sum "${BASH_SOURCE[0]}" | awk \'{print $1}\') ws_src_files=$SCOPE_N user=$(id -un) home=$HOME rc=$FAIL"\nexit $FAIL\n'
+
+    def derive_legacy(raw):
+        if sha(raw) != LEGACY_SHA:
+>           raise ValueError('legacy ISO hash mismatch; refusing a different base')
+E           ValueError: legacy ISO hash mismatch; refusing a different base
+
+scripts/verify/v8_isolation.py:117: ValueError
+_______________ IsolationTests.test_rospack_bare_roots_rejected ________________
+
+self = <test_v8_isolation.IsolationTests testMethod=test_rospack_bare_roots_rejected>
+
+    def test_rospack_bare_roots_rejected(self):
+        for root in ('/home/ros1-slam', '/opt/ros1-slam'):
+            with self.subTest(root=root):
+>               result = self.rospack_fixture(root)
+
+scripts/verify/test_v8_isolation.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/verify/test_v8_isolation.py:181: in rospack_fixture
+    derived = iso.derive_legacy((iso.HERE / 'v3_isolation.sh').read_bytes())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'#!/usr/bin/env bash\n# \xe2\x94\x80\xe2\x94\x80 --selftest\xef\xbc\x88R235 \xe6\x96\xb0\xe5\x85\xa5\xef\xbc\x8c\xe4\...6sum "${BASH_SOURCE[0]}" | awk \'{print $1}\') ws_src_files=$SCOPE_N user=$(id -un) home=$HOME rc=$FAIL"\nexit $FAIL\n'
+
+    def derive_legacy(raw):
+        if sha(raw) != LEGACY_SHA:
+>           raise ValueError('legacy ISO hash mismatch; refusing a different base')
+E           ValueError: legacy ISO hash mismatch; refusing a different base
+
+scripts/verify/v8_isolation.py:117: ValueError
+____________ IsolationTests.test_rospack_descendant_roots_accepted _____________
+
+self = <test_v8_isolation.IsolationTests testMethod=test_rospack_descendant_roots_accepted>
+
+    def test_rospack_descendant_roots_accepted(self):
+        for root in ('/home/ros1-slam', '/opt/ros1-slam'):
+            with self.subTest(root=root):
+>               result = self.rospack_fixture(root + '/ws/src/30_3rd/faster-lio')
+
+scripts/verify/test_v8_isolation.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/verify/test_v8_isolation.py:181: in rospack_fixture
+    derived = iso.derive_legacy((iso.HERE / 'v3_isolation.sh').read_bytes())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'#!/usr/bin/env bash\n# \xe2\x94\x80\xe2\x94\x80 --selftest\xef\xbc\x88R235 \xe6\x96\xb0\xe5\x85\xa5\xef\xbc\x8c\xe4\...6sum "${BASH_SOURCE[0]}" | awk \'{print $1}\') ws_src_files=$SCOPE_N user=$(id -un) home=$HOME rc=$FAIL"\nexit $FAIL\n'
+
+    def derive_legacy(raw):
+        if sha(raw) != LEGACY_SHA:
+>           raise ValueError('legacy ISO hash mismatch; refusing a different base')
+E           ValueError: legacy ISO hash mismatch; refusing a different base
+
+scripts/verify/v8_isolation.py:117: ValueError
+_____________ IsolationTests.test_rospack_exterior_prefix_rejected _____________
+
+self = <test_v8_isolation.IsolationTests testMethod=test_rospack_exterior_prefix_rejected>
+
+    def test_rospack_exterior_prefix_rejected(self):
+        for root in ('/home/ros1-slam', '/opt/ros1-slam'):
+            for found in (root + '-outside/ws/src/faster_lio',
+                          '/outside' + root + '/ws/src/faster_lio'):
+                with self.subTest(found=found):
+>                   result = self.rospack_fixture(found)
+
+scripts/verify/test_v8_isolation.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/verify/test_v8_isolation.py:181: in rospack_fixture
+    derived = iso.derive_legacy((iso.HERE / 'v3_isolation.sh').read_bytes())
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'#!/usr/bin/env bash\n# \xe2\x94\x80\xe2\x94\x80 --selftest\xef\xbc\x88R235 \xe6\x96\xb0\xe5\x85\xa5\xef\xbc\x8c\xe4\...6sum "${BASH_SOURCE[0]}" | awk \'{print $1}\') ws_src_files=$SCOPE_N user=$(id -un) home=$HOME rc=$FAIL"\nexit $FAIL\n'
+
+    def derive_legacy(raw):
+        if sha(raw) != LEGACY_SHA:
+>           raise ValueError('legacy ISO hash mismatch; refusing a different base')
+E           ValueError: legacy ISO hash mismatch; refusing a different base
+
+scripts/verify/v8_isolation.py:117: ValueError
+=========================== short test summary info ============================
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_full_derived_alias_negative_and_recovery
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_full_derived_baseline_and_environment_negative
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_full_derived_source_negative
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_full_main_lifecycle_and_rc
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_legacy_approved_snapshot
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_only_section_nine_changes
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_rospack_bare_roots_rejected
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_rospack_descendant_roots_accepted
+FAILED scripts/verify/test_v8_isolation.py::IsolationTests::test_rospack_exterior_prefix_rejected
+9 failed, 28 passed in 0.50s
+rc=1

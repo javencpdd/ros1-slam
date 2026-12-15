@@ -88,14 +88,21 @@ m2 smoke（install 视图 `/sl03ws/install`、`--network none`，stageA）：
 | composer | 2F/20P | 与基线同集（`tests_composer*.txt`） |
 | verify | 3F/12P | 与基线同集（解耦/端口面既有红）；删空目录 `scripts/console` 后恢复基线集 |
 | registry | 3F/26P | 与基线同集（TEB 适配器 2D 退役遗留陈旧 provenance，8f575c06 时代既有）；`tests_registry.txt` vs `tests_registry_baseline_HEAD.txt` |
+| nav_isolation（`scripts/verify/`） | 9F/28P | 与 HEAD 基线同集（失败名逐项一致；根因是被测 `v3_isolation.sh` 的批准快照哈希 e1c9984d 与 HEAD 实际 56276460 失配，冻结件不改）；`tests_nav_isolation.txt` vs `tests_nav_isolation_baseline_HEAD.txt` |
 | nav_bt 主机测试 | rc=0 | `tests_bt_host.txt`（含 test_task_identity 改名样例编译运行） |
 
 `lint_notes.py`：断链 **40**（基线 40），`lint_notes.txt`。
 
 ## 5. 披露
 
-- `nav_isolation` 测试基线红：改名前 HEAD 工作树即 2F+12E（`v3_isolation.sh` 哈希冻结
-  基准与 LEGACY_SHA 刻意保留旧 token），本卡未修复冻结件。
+- `nav_isolation` 基线红：HEAD 工作树（旧 `v8_isolation` 脚本+旧测试）与改名后
+  （还原后的 `v3_isolation.sh`+新测试）均为 **9F/28P 且失败名逐项同集**；根因是
+  测试把 `v3_isolation.sh` 的批准快照钉在 e1c9984d，而 HEAD 实际字节是 56276460，
+  冻结件按纪律不回改。本卡严格不动该脚本（见下条）。
+- **首轮提交订正**：`ca2fefba` 曾把 `v3_isolation.sh` 卷入批量替换（26 行）；L1 发现后
+  已按 `48a991d3` 原字节还原（sha256 56276460…），白名单「哈希冻结」前提恢复成立。
+- `faster_lio/PROVENANCE.md` 仅改第 13 行路径引用（`robots/lite3_bringup`→`robots/bringup`，
+  随改名同步）；上游算法源码字节未动（除该行外 `git diff 48a991d3..` 为空）。
 - 节点名 `lite3_supervisor`、liveness 话题 `/lite3/liveness/m1_slam` 等运行时标识属 T-04。
 - 删除了工作树遗留空目录 `scripts/console`（root 属主、零内容、12-04 拆仓残留、未入库；
   fresh checkout 无此目录）——verify 解耦测试据此恢复基线集。
@@ -104,6 +111,9 @@ m2 smoke（install 视图 `/sl03ws/install`、`--network none`，stageA）：
   （`[clean]` 三件）后 `x86_build3` rc=0（544 targets）。仅清安装产物，不动源码。
 - m2 A④ 偶发口径：全时段累计（含启动/静置段），历史同型读数 0.2579/0.2591；两次读数
   其余指标同级，按运行态观察单列，不据此改判据。
+- 旧前缀防呆守卫（`target_workspace.py` 的 `lite3_`/`v8_` 缺失包检查）、测试名
+  `test_m20_cannot_borrow_lite3_*`、fixture `robot_model: lite3` 按硬件模型/守卫族
+  归白名单，见 `residual_scan2.txt`「观察项归一」。
 
 ## 6. 证据
 
@@ -111,4 +121,4 @@ m2 smoke（install 视图 `/sl03ws/install`、`--network none`，stageA）：
 `plan_robot.txt`、`plan_x86_sim.txt`、`launch_nodes.txt`、`graph_check.txt`、
 `x86_build.log`/`x86_build2.log`/`x86_build3.log`（rc 见文尾）、`lint_notes.txt`、
 `m2_smoke.log/rc`（首跑偶发红）＋`m2_smoke2.log/rc`（复跑 PASS）、
-`tests_*.txt`（含 `_baseline_HEAD` 对照件）。
+`tests_*.txt`（含 `_baseline_HEAD` 对照件、`tests_nav_isolation*.txt`）。
