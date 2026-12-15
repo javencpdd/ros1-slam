@@ -1,0 +1,14 @@
+=== T-15 R5-01 final-generation status table (oracle: original criteria, final gen a1916d7a) ===
+class/item | status | evidence
+source matrix | 58/61 (historical, not all rerun on a1916d7a) | R5-01_RESULT_MATRIX §1/§39-§43
+install matrix | 57/2/2 historical; final-gen verify_install rc0 | R5-01 matrix; freeze.txt
+T-09 m2 stageA/B | 10/0, 8/0 on generation c5587021 (not final gen) | T-09 evidence; not promoted
+T-11 two_floor | 2/5 PASS: upper_detour,blocked; default/upstairs/downstairs FAIL | T-11 runtime_windows.txt
+T-12 P4 HDL | 2 PASS (obstacle,cancel) / 2 FAIL (normal,locloss) | T-12 p4_judge_summary.txt
+T-13 SCAN | normal PASS; obstacle INVALID; cancel dual new PASS/legacy INVALID overall FAIL; locloss FAIL | T-13 runtime_summary.txt
+T-14 rulings | FAR experimental non-blocking; Safety sim/install boundary real-robot NOT_RUN; OPN-03 online CAP unauthorized offline PASS | T-14 README
+gate chain | host dev gate rc=9 (sim-viz not running; no rc=N parsed); container run in gate_chain_container.txt | gate_chain.txt
+docs | 04 sections 566 != expected 537 (pre-existing red, extended by append), lint baseline | docs_lint.txt
+overall exit | 未达 (remaining items listed in README) | this dir
+
+container gate: 11 items, 8 rc=0 (SYN/GTC/DC/VAR/PARITY/账构/规矩⑨/PATCHLAND), 3 rc!=0: ISO rc=1 (ISO self-attest rc=1), PYST rc=123 (PY STATIC FAIL on 69 files), VCC rc=6; dev gate parse rc=1

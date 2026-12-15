@@ -461,3 +461,13 @@
   真机最终授权仍 NOT_RUN，不签真机许可。
 - OPN-03：在线 CAP 未授权、离线 `traversability.public` PASS；不新增在线消费者，另裁条件=新主理人授权与在线切片。
 - 文档-only，不改判据/阈值/源码；**R5-01 正式出口仍「未达」**；证据 `00_v9.1_R5-01_T14_RULINGS_2026-12-16/`。
+
+
+### 2b.20 T-20261215-15：R5-01 最终代际全矩阵门禁与出口评估（2026-12-16）
+
+- 最终代际 a1916d7a 冻结（生产面自 77954c9e 无改动、verify_install rc0）；最终代际仍有未闭合适用项：
+  P4 HDL normal/locloss 运动期估计漂移（2 PASS/2 FAIL）、two_floor 2/5（tracking 互斥 cell 过渡）、
+  SCAN normal PASS/obstacle INVALID/cancel 双口径 FAIL/locloss FAIL、最终全矩阵/门禁未全绿（host dev gate
+  sim-viz 未运行 gate_rc=9、docs 04 段数 566≠537 既有基线红、VCC/ISO 等在册）。
+- 按卡面“仅当所有适用项在最终代际、原判据下有独立 L1 支持时才可改为达到”，**R5-01 正式出口继续「未达」**；
+  真机/ARM 仍 NOT_RUN，不启 R5-02/R5-03。证据 `00_v9.1_R5-01_T15_FINAL_2026-12-16/`。

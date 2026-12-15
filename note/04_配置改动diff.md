@@ -9908,3 +9908,14 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **OPN-03**：在线 CAP 保守未授权、离线 `traversability.public` 已 PASS（R3-04R/R3-05R README）；本包不建在线消费者、
   不把在线 CAP 写成 R5-01 通过项；另裁条件=新主理人授权+在线切片。
 - 文档-only，无可执行代码/判据阈值/源码/真机变更；R5-01 §43/§2b.19；证据 `00_v9.1_R5-01_T14_RULINGS_2026-12-16/`；L1；只 commit 不 push。
+
+
+## 2026-12-16 / T-20261215-15 R5-01 最终代际全矩阵门禁与出口评估
+
+- 冻结最终代际 `a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63`（identity 1acebef1…，
+  自构建提交 77954c9e 起生产面无改动，verify_install rc0）；真机/ARM NOT_RUN。
+- 最终代际已有读数：P4 HDL 2 PASS/2 FAIL（normal/locloss 估计器运动漂移）；two_floor 2/5（tracking 互斥 cell 阻塞）；
+  SCAN normal PASS、obstacle INVALID、cancel 双口径整体 FAIL、locloss FAIL；T-09 m2 stageA/B 属旧代际 c5587021 不洗成最终代际。
+- 门禁：host dev gate 未解析到 rc=N（sim-viz 未运行，gate_rc=9）；容器 gate 见 `gate_chain_container.txt`；docs --check 既有
+  04 段数 566≠537；不在空输出/链 rc 上判绿。**R5-01 正式出口仍「未达」**，剩余项列于 `00_v9.1_R5-01_T15_FINAL_2026-12-16/README.md`；
+  L1 独立复核另存；只 commit 不 push。

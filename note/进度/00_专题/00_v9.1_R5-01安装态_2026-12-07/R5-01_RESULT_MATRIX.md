@@ -677,3 +677,13 @@
   安装态 8e501e59 探针、T-12 locloss/cancel 读数）；真机最终授权 `NOT_RUN`，不签真机许可。
 - **OPN-03**：在线 CAP 保持未授权、离线 `traversability.public` PASS（R3-04R/R3-05R README）；本包不新增在线消费者，
   不把在线 CAP 写成 R5-01 通过项；另裁条件记册。证据 `00_v9.1_R5-01_T14_RULINGS_2026-12-16/`；R5-01 出口仍「未达」。
+
+
+## 44. 2026-12-16 T-20261215-15：R5-01 最终代际全矩阵门禁与出口评估
+
+- 冻结代际 a1916d7a…（生产面自 77954c9e 无改动、verify_install rc0、identity 1acebef1…）；真机/ARM NOT_RUN。
+- 最终代际读数：P4 HDL 2 PASS/2 FAIL（normal/locloss 运动期估计漂移）；two_floor 2/5（tracking 互斥 cell 阻塞）；
+  SCAN normal PASS/obstacle INVALID/cancel 双口径整体 FAIL/locloss FAIL；T-09 m2 stageA/B 读数属 c5587021 代际不互换。
+- 门禁：host dev gate sim-viz 未运行未解析 rc=N（gate_rc=9），容器 gate 见证据；docs 04 段数 566≠537（既有基线）；
+  不得以链 rc 代替成员判读。**R5-01 正式出口仍「未达」**，剩余项见 `00_v9.1_R5-01_T15_FINAL_2026-12-16/README.md`；
+  证据落本目录；L1 另存。
