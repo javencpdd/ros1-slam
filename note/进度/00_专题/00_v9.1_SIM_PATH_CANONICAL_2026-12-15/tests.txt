@@ -160,3 +160,27 @@ FAIL  BT config profile keys
 PASS  web 3d_runs schema
 HAS FAILURES
 rc=1
+=== test_paths baseline ===
+======================================================================
+FAIL: test_runtime_image_structure_without_git_note_or_readme_needs_no_git (__main__.RootPathTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_paths.py", line 50, in test_runtime_image_structure_without_git_note_or_readme_needs_no_git
+    self.assertEqual(paths.repo_root(root / 'ws/src/framework/app.py'), root)
+AssertionError: PosixPath('/home/ros1-slam') != PosixPath('/tmp/tmplxpf8t2z')
+
+======================================================================
+FAIL: test_source_and_worktree_file_markers_need_no_git_process (__main__.RootPathTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jack/ysc-code/ros1-slam/navigation/platform/nav_platform/framework/tests/test_paths.py", line 40, in test_source_and_worktree_file_markers_need_no_git_process
+    self.assertEqual(paths.repo_root(root / 'ws/src/framework/app.py'), root)
+AssertionError: PosixPath('/home/ros1-slam') != PosixPath('/tmp/tmpp5cx04ib')
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.015s
+
+FAILED (failures=2)
+=== ramp_nav scene ===
+ramp_nav scene OK: geometry/ramp.json, maps/ramp.json, scene_manifest.json, worlds/ramp.world
+rc=0

@@ -1,6 +1,12 @@
 ## T-08 two_floor --execute 五例运行级尝试 2026-12-15 21:49:48
 environment: recreated ros1-slam-sim from updated docker-compose.yml + docker/.env (new NAV_INSTALL_PREFIX)
 new install prefix: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/fc001114bcb690b8e0ab626e006ec3bdbbfa0263c7815e39e457902055f70ed2/install
+commands (container ros1-slam-sim; cwd /opt/ros1-slam):
+  default: python3 -B scripts/sim/two_floor_nav.py --execute --window-id T08-SIM-CANON-default --port 11661 --out .../windows/default/result.json
+  upstairs: ... --case upstairs ... T08-SIM-CANON-upstairs --port 11662 --out .../upstairs/result.json
+  downstairs: ... --case downstairs ... T08-SIM-CANON-downstairs --port 11663 --out .../downstairs/result.json
+  upper_detour: ... --case upper_detour ... T08-SIM-CANON-upper_detour --port 11664 --out .../upper_detour/result.json
+  blocked: ... --case blocked ... T08-SIM-CANON-blocked --port 11665 --out .../blocked/result.json
 case=default attempt_rc=rc=2 files=['attempt.rc', 'attempt.stderr', 'attempt.stdout', 'result.preflight.log']
   stderr: ERROR: original v8 preflight refused: rc=5; see /opt/ros1-slam/note/进度/00_专题/00_v9.1_SIM_PATH_CANONICAL_2026-12-15/windows/default/result.preflight.log
   preflight.log verdict: [①ISO] ISO_RC=1 尾行＝[v8-isolation] rejected: legacy ISO hash mismatch; refusing a different base | PREFLIGHT VERDICT rc=5（拒窗：1 项不成立）
@@ -23,4 +29,4 @@ hash_match = False
 preflight refusal occurs before Gazebo/roscore/nodes launch; preflight logs show ISO_RC=1 "legacy ISO hash mismatch".
 T-03 L1 evidence records this same pre-existing mismatch as baseline (approved snapshot e1c9984d != 56276460; frozen file not to be changed).
 Frozen v3_isolation.sh also still checks legacy layout/package names; updating preflight/ISO checks would change 判据/预检载体 and is not authorized by this card.
-post_attempt_process_scan: none | no_ports
+post_attempt_process_scan (ros1-slam-sim): none | no_ports; main-service rosmaster/rosbridge are pre-existing resident baseline, not spawned by these attempts

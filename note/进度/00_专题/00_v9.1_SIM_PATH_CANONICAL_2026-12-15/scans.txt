@@ -1,13 +1,13 @@
-## T-08 path/env scan and naming 2026-12-15 21:52:26
+## T-08 path/env scan and naming 2026-12-15 22:05:13
 active scan roots: navigation subprojects scripts tooling configs docker README.md
-HEAD baseline = 62d589bca6eb7e7bea113ab54ffe0101a331ba81
-sim_ws: pre(HEAD)=108 post=0
-sim_repo: pre(HEAD)=7 post=0
-V8_SIM_ROOT: pre(HEAD)=20 post=0
-V8_SIM_RELATIVE: pre(HEAD)=2 post=0
-V8_SIM_RELATIVE_ROOT: pre(HEAD)=1 post=0
+pre baseline = 62d589bca6eb7e7bea113ab54ffe0101a331ba81 (parent of task commit 1b7eaf52)
+sim_ws: pre(HEAD^)=108 post=0
+sim_repo: pre(HEAD^)=7 post=0
+V8_SIM_ROOT: pre(HEAD^)=20 post=0
+V8_SIM_RELATIVE: pre(HEAD^)=2 post=0
+V8_SIM_RELATIVE_ROOT: pre(HEAD^)=1 post=0
 == historical note whitelist (not modified; historical evidence preserved)
-note historical files with old tokens = 356 (whitelist: these note/** historical evidence paths listed below; new T-08 evidence excluded from historical whitelist)
+note historical tracked files with old tokens = 363 (git grep at task commit 1b7eaf52, pattern sim_ws|sim_repo|V8_SIM_ROOT|V8_SIM_RELATIVE, excluding new T-08 evidence dir); whitelist listed below:
   note/04_配置改动diff.md
   note/07_判据载体代际对照表.md
   note/架构/双后端可替换_验证记录_2026-11-22.md
@@ -186,6 +186,9 @@ note historical files with old tokens = 356 (whitelist: these note/** historical
   note/进度/00_专题/v8_map_loc_2026-11-24/evidence/a1_20261127/a1_probe_v2.log
   note/进度/00_专题/v8_map_loc_2026-11-24/evidence/a1_20261127/fingerprints.sha256
   note/进度/00_专题/v8_map_loc_2026-11-24/evidence/a2_tf_contract_20261128/README.md
+  note/进度/00_专题/v8_map_loc_2026-11-24/evidence/normal_20261125_072044/gazebo.log
+  note/进度/00_专题/v8_map_loc_2026-11-24/evidence/normal_20261125_072748/gazebo.log
+  note/进度/00_专题/v8_map_loc_2026-11-24/evidence/normal_20261125_080932/gazebo.log
   note/进度/00_专题/交接给qoder_两层楼运行级取证与按需重建_2026-12-12.md
   note/进度/00_专题/交接给qoder_仿真单一路径与super_lio全默认_2026-12-15.md
   note/进度/v8/M5/26-11-14/evidence/BT-ABC/README.md
@@ -292,8 +295,10 @@ note historical files with old tokens = 356 (whitelist: these note/** historical
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_ctl1/round_nocancel1/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_ctl2/round_nocancel1/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_ctl3/round_nocancel1/launch.log
+  note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_ctl3/round_nocancel2/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_ctl3/round_nocancel3/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_fix1/round_bt2/launch.log
+  note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_fix1/round_direct1/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_fix2/round_direct1/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_fix2/round_direct2/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_fix2b/round_direct1/launch.log
@@ -318,6 +323,7 @@ note historical files with old tokens = 356 (whitelist: these note/** historical
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_run1/round_bt3/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_run1/round_direct1/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_run1/round_direct2/launch.log
+  note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_run2/round_bt3/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_run2/round_direct1/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_run2/round_direct2/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_run3/round_bt3/launch.log
@@ -351,6 +357,7 @@ note historical files with old tokens = 356 (whitelist: these note/** historical
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_v4/round_direct2/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_v4/round_marker3/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_v4/round_marker4/launch.log
+  note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_v5/round_direct1/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_v5/round_direct2/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_v6/round_bt5/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_cancel_gap/probe_v6/round_direct1/launch.log
@@ -365,4 +372,5 @@ note historical files with old tokens = 356 (whitelist: these note/** historical
   note/进度/v8/M5/26-11-22/evidence/bt_native/b0/launch.log
   note/进度/v8/M5/26-11-22/evidence/bt_native/b0_probe/launch.log
 == new paths containing v8 = 0 []
-changed paths containing v8 = []
+task commit paths containing v8 = []
+== scan scope note: active-root literal matching; test_asset_paths.py negative assertion builds legacy names by concatenation (not a new naming)

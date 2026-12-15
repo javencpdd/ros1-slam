@@ -9772,6 +9772,6 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   JS ALL PASS、`world_registry --check` PASS、Docker entrypoint tests 11 OK、`check_console.sh` 仅既有 BT profile keys 基线红；
   `test_nav_isolation` 37 例 2F/12E 与 `test_decoupling` 1F 为既有基线（冻结 ISO 哈希/console test_executor 读数），未改判据。
   活文档 `note/开发避坑指南/01_容器与构建.md`、`04_算法与路径映射.md` 与 `R5-01_RESULT_MATRIX.md`/`R5-01_EXIT_ASSESSMENT.md`
-  以新增节同步（旧节原文不回改）；`docs --check` 既有 `04 段数 558→559≠537`；`lint` 快照 724 md/断链 41/孤儿 568/戳失真 24/空件 0（既有基线，证据 `docs_lint.txt`）。
+  以新增节同步（旧节原文不回改）；`docs --check` 既有 `04 段数 558→559≠537`；`lint` 快照 725 md/断链 41/孤儿 569/戳失真 24/空件 0（既有基线；含本订正提交归档的 r1 L1 报告，证据 `docs_lint.txt`）。
 - **披露**：`V8_*` 除目标旧路径变量外的历史环境变量未动（不在本卡目标）；镜像未重建（Dockerfile 源已更新，容器 exec 登录环境由
   `runtime_env.sh` 覆盖为 canonical/新安装前缀）；旧安装代际保留在 `workspaces/` 历史目录不删；真机/ARM 实载未做。

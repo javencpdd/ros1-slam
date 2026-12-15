@@ -1,0 +1,27 @@
+## T-08 code/config consistency checks 2026-12-15 22:05:13
+== old branches/path tokens removed in core code
+  navigation/platform/nav_platform/src/nav_platform/assembly/app_config.py old_token_hits=0
+  navigation/maps/nav_maps/nav_maps/registry.py old_token_hits=0
+  scripts/sim/two_floor_nav.py old_token_hits=0
+  subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene.py old_token_hits=0
+== sim_backends allowlist source
+  world_launch_allowlist:
+        - subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch
+      legacy_default:
+        package: gazebo_sim
+== canonical path lines in runtime/console
+  docker/Dockerfile contains '/opt/ros1-slam/subprojects/simulation/ws' = True
+  docker/runtime_env.sh contains '/opt/ros1-slam/subprojects/simulation/ws' = True
+  docker/entrypoint.sh contains 'subprojects/simulation/ws' = True
+  docker/sim.sh contains '/opt/ros1-slam/subprojects/simulation/ws' = True
+  scripts/ops/sim_viz.sh contains '/opt/ros1-slam/subprojects/simulation/ws' = True
+  subprojects/console/console/agent.py contains 'subprojects/simulation/ws/devel/setup.bash' = True
+  subprojects/console/console/stacks.json contains '/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/{world}' = True
+== compose render (using docker/.env)
+  compose config rc=0
+  rendered sim_ws/sim_repo lines = 0 []
+  NAV_INSTALL_PREFIX lines = ['NAV_INSTALL_PREFIX: ""', 'NAV_INSTALL_PREFIX: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/fc001114bcb690b8e0ab626e006ec3bdbbfa0263c7815e39e457902055f70ed2/install', 'NAV_INSTALL_PREFIX: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/fc001114bcb690b8e0ab626e006ec3bdbbfa0263c7815e39e457902055f70ed2/install']
+== bash -n changed scripts
+  bash -n rc=0 stderr=''
+== literal scan note
+  active-root literal scan is exact-string matching; test_asset_paths.py intentionally builds legacy alias/env names by string concatenation for a negative assertion (not a new naming).
