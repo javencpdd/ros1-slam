@@ -1,0 +1,86 @@
+## T-07 统一测试场加载验证（经宿主 Console agent 启停，2026-12-15 19:24–19:26 CST）
+
+环境：宿主 agent `127.0.0.1:8780`（新进程加载 16 栈 stacks.json）；容器 `ros1-slam-sim-viz`；
+容器内临时本地 roscore 监听 11312（`roscore` 在容器 /etc/hosts → 127.0.0.1；smoke 后已停止并清理）。
+容器内 `/opt/ros1-slam/sim_ws` 不存在，agent source `/opt/ros1-slam/ws/devel/setup.bash` 后
+`ROS_PACKAGE_PATH=/outws/.profiles/x86_sim/src:/opt/ros/noetic/share`，`rospack find gazebo_sim`
+解析到 `/outws/.profiles/x86_sim/src/gazebo_sim`（仓库 rw 挂载 `/opt/ros1-slam`）。
+
+## 启动
+
+POST /api/stacks/stairstudy/start → `{"ok": true, "message": "started (pid 218001)", ... "state": "running", "selected_world": "test_yard.world", "world": "test_yard.world"}`
+实际命令：`roslaunch gazebo_sim stairstudy.launch world_file:=test_yard.world`
+
+`/tmp/v8-console/stairstudy.log`（容器内，节选）：
+```
+ROS_MASTER_URI=http://roscore:11312
+process[gazebo-1]: started with pid [218273]
+process[spawn_planar-3]: started with pid [218279]
+process[tf_frame_assert-5]: started with pid [218281]
+process[world_load_assert-6]: started with pid [218286]
+[INFO] [world_load_assert] 世界件=/outws/.profiles/x86_sim/src/gazebo_sim/stairstudy/worlds/test_yard.world ‖ 声明模型=['stairs_easy', 'stairs_mid', 'stairs_steep', 'wall_h080', 'wall_h045', 'ramp_envelope', 'sidewall_envelope', 'stairs_blocked_mid'] ‖ 代理要求=['ground_plane']
+[INFO] [world_load_assert] 实际加载模型=['ground_plane', 'stairs_easy', 'stairs_mid', 'stairs_steep', 'wall_h080', 'wall_h045', 'ramp_envelope', 'sidewall_envelope', 'stairs_blocked_mid']
+[INFO] [world_load_assert] PASS —— 声明模型 8 枚全部在位、代理模型 1 枚全部在位
+[INFO] [tf_frame_assert] 窗口内 152 条 TFMessage；odom 的父帧取值集合=['map']
+[INFO] [tf_frame_assert] PASS —— map→odom 父帧唯一且符合、map 可达
+[world_load_assert-6] process has finished cleanly
+[spawn_planar-3] process has finished cleanly
+[tf_frame_assert-5] process has finished cleanly
+```
+
+## 断言参数与 Gazebo 服务读数（容器内查询）
+
+```
+world_load_ok=true
+tf_ok=true
+/world_load_assert/declared:
+  - stairs_easy
+  - stairs_mid
+  - stairs_steep
+  - wall_h080
+  - wall_h045
+  - ramp_envelope
+  - sidewall_envelope
+  - stairs_blocked_mid
+/world_load_assert/loaded:
+  - ground_plane
+  - stairs_easy
+  - stairs_mid
+  - stairs_steep
+  - wall_h080
+  - wall_h045
+  - ramp_envelope
+  - sidewall_envelope
+  - stairs_blocked_mid
+/clock:
+  secs: 5
+  nsecs: 986000000
+```
+
+`rosservice call /gazebo/get_world_properties`（节选）：
+```
+sim_time: 1.3719999999999999
+model_names:
+  - ground_plane
+  - stairs_easy
+  - stairs_mid
+  - stairs_steep
+  - wall_h080
+  - wall_h045
+  - ramp_envelope
+  - sidewall_envelope
+  - stairs_blocked_mid
+  - lite3_planar
+rendering_enabled: True
+success: True
+status_message: "GetWorldProperties: got properties"
+```
+
+`rostopic list`（节选观察）：`/clock`、`/cmd_vel`、`/gazebo/model_states`、`/joint_states`、
+`/livox/imu`、`/livox/lidar`、`/sim/odom_gt`、`/tf`、`/tf_static`。
+
+## 停止与清场
+
+POST /api/stacks/stairstudy/stop → `{"ok": true, "message": "stopped", ... "state": "stopped", "pid": null}`
+`/api/stacks` 复查 `stairstudy state=stopped pid=None`；容器内无 gzserver/roslaunch 运行进程（仅既有
+defunct），临时 roscore 已 kill，11312 端口空闲（`port11312_free`），临时 pidfile 已删。

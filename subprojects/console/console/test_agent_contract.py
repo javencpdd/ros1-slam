@@ -27,7 +27,8 @@ class StackWhitelistTest(unittest.TestCase):
         self.assertIn('sim_m1', self.stacks)
         self.assertIn('mapping_m1', self.stacks)
         self.assertIn('stairstudy', self.stacks)
-        self.assertIn('sim_nist', self.stacks)
+        self.assertIn('sim_nist_s020x170', self.stacks)
+        self.assertNotIn('sim_nist', self.stacks)
         self.assertIn('safety_mux', self.stacks)
         self.assertIn('bt_console', self.stacks)
         self.assertIn('voxel_stream', self.stacks)
@@ -47,10 +48,13 @@ class StackWhitelistTest(unittest.TestCase):
             path = package / (choice.get('path') or choice['file'])
             self.assertTrue(path.exists(), choice['file'])
         study = self.stacks['stairstudy']
-        self.assertEqual(len(study['world_choices']), 9)
+        self.assertEqual(len(study['world_choices']), 1)
+        self.assertEqual(study['world_choices'][0]['file'], 'test_yard.world')
+        self.assertEqual(study['world'], 'test_yard.world')
         self.assertIn('{world}', study['cmd_template'])
         for choice in study['world_choices']:
             self.assertTrue((package / 'stairstudy/worlds' / choice['file']).exists(), choice['file'])
+        self.assertTrue((package / 'stairstudy/worlds/test_yard.world').exists())
 
     def test_build_stack_command_whitelist(self):
         stack = self.stacks['sim_m1']
@@ -77,9 +81,19 @@ class StackWhitelistTest(unittest.TestCase):
         self.assertTrue(self.stacks['bt_console'].get('requires_world'))
         for name in ('sim_m1', 'stairstudy'):
             self.assertIn('lidar', self.stacks[name].get('world_capabilities', []))
-        self.assertNotIn('lidar', self.stacks['sim_nist'].get('world_capabilities', []))
+        self.assertNotIn('lidar', self.stacks['sim_nist_s020x170'].get('world_capabilities', []))
         for stack in self.stacks.values():
             self.assertTrue(str(stack.get('master', '')).startswith('http://'))
+
+    def test_consolidated_world_surface(self):
+        # T-20261215-07：16 栈白名单；统一测试场 test_yard 取代 9 个单变量页面项；NIST 只留缩放件。
+        self.assertEqual(len(self.data['stacks']), 16)
+        files = [choice['file'] for choice in self.stacks['stairstudy']['world_choices']]
+        self.assertEqual(files, ['test_yard.world'])
+        self.assertFalse(any(name.startswith('stair_lab_') for name in files))
+        self.assertIn('sim_nist_s020x170', self.stacks)
+        self.assertNotIn('sim_nist', self.stacks)
+        self.assertNotIn('nist_stairs_120.world', {stack.get('world') for stack in self.stacks.values()})
 
     def test_no_real_robot_or_formal_names(self):
         joined = ' '.join(item['cmd'] for item in self.stacks.values()).lower()

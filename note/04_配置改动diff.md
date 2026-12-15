@@ -9702,3 +9702,36 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   修 boxes 8→9 基线红）；check_console 仅剩 BT 基线红；agent smoke health/stacks 17、maps 17、
   worlds 17、regrid/edit 404、html move_base 0；见专题 `00_v9.1_CONSOLE_USABLE_2026-12-15/T06_README.md`
   与 `t06_counts.txt`/`t06_smoke.txt`/`t06_tests.txt`。
+
+## 2026-12-15 / T-20261215-07 Gazebo 单资产测试场统一与 NIST 世界收敛
+
+- **统一测试场**：`gazebo_sim/stairstudy/fixtures.py` 新增 `yard_layout()`/`yard_world()`/`YARD_TMPL`，
+  `emit_worlds()` 生成 `stairstudy/worlds/test_yard.world`（8 个非空单资产同场 2 列 × 4 行，
+  模型名唯一、AABB 两两不重叠，716 links、213,782 B、sha256 `385b57319a15a34fafdb6e51875152e5c7c632a96a34f900573bfed3d638fabd`；
+  空控 `blank` 不入场）；9 个 `stair_lab_*` 单变量世界保留为离线预检夹具（重生成字节一致）。
+  `stairstudy.launch`/`stairstudy_visual.launch` 默认 `world_file` 改 `test_yard.world`。
+- **NIST 收敛**：Console/栈面仅留缩放件 `nist_stairs_120_s020x170`（`sim_nist_s020x170` 保留）；
+  `stacks.json` 删除 `sim_nist` 栈（总栈 17→16）；原始 `nist_stairs_120.world` 降
+  `legacy_worlds`（文件保留可复算，`nist_stairs_120.launch` 头注降为遗留按需对照、不接入 Console/栈）；
+  `stairstudy` 栈 world_choices 9→1（`test_yard.world`）。
+- **registry/生成物**：`world_registry.json` 三分类 worlds 8 / fixture_worlds 9 / legacy_worlds 4，
+  全 21 个 `.world` 无重叠全覆盖；`ops/world_registry.py` 增 fixture 校验/更新/输出；
+  `world_registry.py --check` PASS（8 worlds, 2 maps, 11 stack bindings, +9 fixtures, 4 legacy）。
+  重生成 `worlds.json` 8、`maps.json` 8（2 support_map + 6 reference_preview）、scene JSON 8、
+  预览 PNG 6；删 10 个旧 scene JSON 与 10 张旧 preview PNG（原始 NIST + 9 stair_lab_*），
+  新增 `worlds/test_yard.json`/`maps/ref_test_yard.png`；`ui/assets/maps` tracked 19→10。
+- **UI/文档**：`ui/console.html` 改 16 栈/统一场/缩放 NIST 指南；`console.js` worldForMap fallback
+  改 `test_yard`/`nist_stairs_120_s020x170`，启动提示改 `subprojects/console/console/start_agent.sh`；
+  `subprojects/console/README.md`、`console/README.md`、`gazebo_sim/README.md`、`data/maps/README.md`
+  同步 16 栈、统一场与 NIST legacy 口径；`agent.py` 仅改注释。
+- **测试/运行**：ops 7 passed（world_registry 5 + world_scenes 2）；Console 宿主 43 passed
+  （agent_contract 19 等）；JS ALL PASS；`test_sim_scene.py` 6 OK、`sim_scene.py --list` 仍 9 场景；
+  `check_console.sh` 仅既有 `BT config profile keys` 基线红；坑位预检通过。宿主 agent 重启后 smoke
+  `/api/health` stacks=16、/api/stacks 无 sim_nist、stairstudy 仅 test_yard、maps 8（2+6）、worlds 8、
+  删余资源 404；经 agent 真启停 stairstudy 加载 `test_yard.world`，容器内 `world_load_assert` PASS
+  （8 模型 + ground_plane 全在位，`/world_load_assert/ok=true`、`/tf_frame_assert/ok=true`），
+  停栈清场。见专题 `00_v9.1_TEST_YARD_2026-12-15/README.md`、`checks.txt`、`counts.txt`、
+  `fixtures_check.txt`、`smoke.txt`、`world_load.txt`。
+- **披露**：`web/index.html`（R4-05 静态站点世界表）不在本卡 scope 未同步，仍列旧 9 stair_lab 与两个
+  NIST；`dev.py docs --check` 既有 `04 段数 557≠537`（追加后 558，未改 scope 外
+  `scripts/ops/compile_notes.py`）；`lint` 断链 41/孤儿 563/戳失真 26/空件 0（既有基线）。

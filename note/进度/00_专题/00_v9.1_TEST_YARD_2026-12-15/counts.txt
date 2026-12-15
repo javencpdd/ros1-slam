@@ -1,0 +1,16 @@
+## T-20261215-07 counts—
+# generated 2026-12-15 19:28:13
+stacks pre = 17 post = 16
+  pre sim_nist = True post sim_nist = False
+  pre stairstudy world = stair_lab_stairs_easy.world
+  post stairstudy world = test_yard.world
+  pre stairstudy choices = 9
+  post stairstudy choices = 1
+registry pre worlds/fixtures/legacy/stack_bindings = (17, 0, 3, 20)
+registry post worlds/fixtures/legacy/stack_bindings = (8, 9, 4, 11)
+world files pre = 20 post = 21
+scene JSON pre = 17 post = 8
+preview PNG pre = 15 post = 6
+ui/assets/maps files pre = 19 post = 10
+maps.json pre = 17 {'support_map': 2, 'reference_preview': 15} post = 8 {'support_map': 2, 'reference_preview': 6}
+worlds.json pre = 17 post = 8

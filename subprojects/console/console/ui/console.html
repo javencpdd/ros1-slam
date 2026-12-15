@@ -153,7 +153,7 @@
       <summary>远程使用指南（先看这里）</summary>
       <ol>
         <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”，作业栈 agent 显示“在线”。</li>
-        <li><b>起仿真/建图</b>：场景栈 <code>sim_m1</code>/<code>stairstudy</code>/<code>sim_nist</code>/<code>sim_nist_s020x170</code>；建图 <code>mapping_m1</code>（faster_lio）/ <code>mapping_m1_super</code>（super_lio）/ <code>mapping_save</code>（保存原始 PCD）；定位测试 <code>loc_sim_hdl</code>（HDL 仿真，R5-01 发散阻塞在册，不代表定位通过）；导航 <code>scan_flat</code>/<code>scan_ramp</code>（faster_lio）与 <code>scan_flat_super</code>/<code>scan_ramp_super</code>（super_lio）；录包 <code>bag_record</code>；需遥控再启 <code>safety_mux</code>；<b>3D 目标必须先启 <code>bt_console</code> 或自带 BT 的 SCAN 栈</b>。</li>
+        <li><b>起仿真/建图</b>：场景栈 <code>sim_m1</code>/<code>stairstudy</code>（统一测试场 <code>test_yard</code>，8 件单资产同场）/ <code>sim_nist_s020x170</code>；建图 <code>mapping_m1</code>（faster_lio）/ <code>mapping_m1_super</code>（super_lio）/ <code>mapping_save</code>（保存原始 PCD）；定位测试 <code>loc_sim_hdl</code>（HDL 仿真，R5-01 发散阻塞在册，不代表定位通过）；导航 <code>scan_flat</code>/<code>scan_ramp</code>（faster_lio）与 <code>scan_flat_super</code>/<code>scan_ramp_super</code>（super_lio）；录包 <code>bag_record</code>；需遥控再启 <code>safety_mux</code>；<b>3D 目标必须先启 <code>bt_console</code> 或自带 BT 的 SCAN 栈</b>。</li>
         <li><b>选图/发目标</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点目标；其余为<b>只读参考预览</b>（非规划底图，禁用加目标/发送）。选支撑图后先勾“地图与运行 world 一致”，再在地图上点目标，最后“发送选中”或“按顺序发送全部”。<b>目标接口只保留 3D：<code>/nav/bt/goal</code></b>（写入权归 <code>bt_console</code>）；BT 未运行时发送被拒绝。执行器/known-map app 走 CLI。</li>
         <li><b>看 3D</b>：点地图卡里的“打开 3D 场景”，选实体世界和图层；实时点云在 3D 场景内订阅或切“服务端体素”。</li>
         <li><b>行为树</b>：作业栈启 <code>bt_console</code>；Groot2 本机连接 ZMQ 5555；地图卡“交给行为树”把选中目标发到 <code>/nav/bt/goal</code>。</li>
@@ -172,13 +172,13 @@
       </div>
       <div id="stack-list" class="stack-list"><div class="stack-empty">agent 未连接；先运行 <code>bash subprojects/console/console/start_agent.sh</code></div></div>
       <pre class="tree" id="stack-log">选择栈查看日志</pre>
-      <div class="notice">只启停 <code>subprojects/console/console/stacks.json</code> 白名单（17 栈）：
-        场景 <code>sim_m1 / stairstudy / sim_nist / sim_nist_s020x170</code>；建图 <code>mapping_m1 / mapping_m1_super / mapping_save</code>；
+      <div class="notice">只启停 <code>subprojects/console/console/stacks.json</code> 白名单（16 栈）：
+        场景 <code>sim_m1 / stairstudy（统一测试场 test_yard）/ sim_nist_s020x170</code>；建图 <code>mapping_m1 / mapping_m1_super / mapping_save</code>；
         定位测试 <code>loc_sim_hdl</code>（R5-01 HDL 发散阻塞在册，仅测试/观测）；导航 <code>scan_flat / scan_ramp / scan_flat_super / scan_ramp_super / scan_real</code>；
         录包 <code>bag_record</code>；工具 <code>safety_mux / bt_console / voxel_stream</code>。
         每栈独立进程组、SIGINT→TERM→KILL；formal/EVT/真机仍走作业单。
         带 world 下拉的栈可在启动前选 world；同一时间只起一个 Gazebo world，换 world 先停当前栈。
-        建图/体素需要提供 lidar 的 world（sim_m1/stairstudy/SCAN 栈）；world-only 的 sim_nist/sim_nist_s020x170 不提供。
+        建图/体素需要提供 lidar 的 world（sim_m1/stairstudy/SCAN 栈）；world-only 的 sim_nist_s020x170 不提供；9 个单变量 stair_lab_* 世界仅作离线预检夹具，不在页面选项。
         停止 <code>sim_m1</code> 会按依赖逆序级联停止建图/安全/BT/体素栈；
         停止后页面最多 4 s 刷新。<code>bag_record</code> 录到 <code>data/bags/</code>（lz4、512 MB 分卷×8；大云 <code>/cloud_registered</code> 默认不录），停止时收尾写索引。
         agent 默认监听 <code>0.0.0.0:8780</code>（仅可信局域网；本机限定用 <code>LITE3_AGENT_BIND=127.0.0.1</code>，启动路径

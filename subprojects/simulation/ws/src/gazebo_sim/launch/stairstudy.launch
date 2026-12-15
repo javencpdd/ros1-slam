@@ -10,19 +10,22 @@
        本件只做三件事：绝对路径（$(find ...) 强制）＋ 模型库注入 ＋ 在位断言（断言不过则采集不开）。
        不给任何门值、不设达成定义、不动 precheck.py 一行、不动 xacro 竖向参数。
 
-       跑法：roslaunch gazebo_sim stairstudy.launch world_file:=stair_lab_stairs_easy.world
-       九枚可选：stairs_easy / stairs_mid / stairs_steep / stairs_blocked_mid /
+       跑法：roslaunch gazebo_sim stairstudy.launch world_file:=test_yard.world
+       默认世界＝统一测试场 test_yard.world（stairs_easy / stairs_mid / stairs_steep /
+                 stairs_blocked_mid / wall_h045 / wall_h080 / ramp_envelope / sidewall_envelope
+                 共 8 件同场，2 列 × 4 行布局；Console stairstudy 栈默认）。
+       九枚单变量/空控世界（含 blank）保留作离线预检夹具，仍可按需传 world_file:=stair_lab_*.world：
+                 stairs_easy / stairs_mid / stairs_steep / stairs_blocked_mid /
                  wall_h045 / wall_h080 / ramp_envelope / sidewall_envelope /
-                 ★blank（空白对照景，本批新建，只含 ground_plane＋sun、不含任何 <model>）★
-                 （均带 stair_lab_ 前缀与 .world 后缀） -->
+                 ★blank（空白对照景，只含 ground_plane＋sun、不含任何 <model>）★ -->
 
   <arg name="gui" default="false"/>
   <arg name="payload_dir" default="$(find gazebo_sim)"/>
-  <arg name="world_file" default="stair_lab_stairs_easy.world"/>
+  <arg name="world_file" default="test_yard.world"/>
   <arg name="assert_timeout" default="30.0"/>
   <arg name="carrier_visual" default="true"/>
 
-  <!-- 起始位姿：八枚世界件的楼梯/墙/坡都在原点附近，生在原点会穿模 ⇒ 默认退到 -1.5 m。
+  <!-- 起始位姿：单变量世界与统一测试场首列（x≥0，y=-0.6..0.6）的资产都在 x=0 起，生在原点会穿模 ⇒ 默认退到 -1.5 m。
        ★这是场景配置、不是门值★；按实验需要覆盖 spawn_x / spawn_y 即可。 -->
   <arg name="spawn_x" default="-1.5"/>
   <arg name="spawn_y" default="0.0"/>
@@ -72,7 +75,7 @@
 
   <!-- 在位断言：从世界件本体解析它声明的全部 <model name=...>，逐枚比对 /gazebo/get_world_properties。
        缺任何一枚即 rc=1 ⇒ 采集步不开始（把 W2 从"靠人记得核验"变成"链路自己拦"）。
-       ★extra_required 覆盖 W2 的另一半★：八枚世界件都 include model://ground_plane 与 model://sun，
+       ★extra_required 覆盖 W2 的另一半★：各 world 都 include model://ground_plane 与 model://sun，
        ground_plane 缺即说明 GAZEBO_MODEL_PATH 没生效（gzserver 会转去联网拉 model database，离线必挂）。
        ★★这里只能填 ground_plane、不能填 sun：活体实测 sun 作为场景光源被 gazebo 吃掉、
        不进 model_names（空白景实测 loaded=['ground_plane']）⇒ 填 sun＝一枚恒假的红★。

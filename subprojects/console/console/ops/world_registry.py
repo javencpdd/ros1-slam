@@ -101,23 +101,48 @@ def check_registry(registry, root=None):
         for item in world.get('stacks', []):
             if not item.get('stack') or not item.get('file'):
                 errors.append('%s: malformed stack binding' % wid)
+    legacy_paths = set()
     for item in registry.get('legacy_worlds', []):
         rel = item.get('path')
         if not rel or not item.get('reason'):
             errors.append('malformed legacy_worlds entry')
             continue
-        if rel in paths:
+        if rel in paths or rel in legacy_paths:
             errors.append('legacy world also registered: ' + rel)
+        legacy_paths.add(rel)
         if not (root / rel).exists():
             errors.append('legacy world missing: ' + rel)
+    fixture_ids = set()
+    fixture_paths = set()
+    for item in registry.get('fixture_worlds', []):
+        fid = item.get('id')
+        rel = item.get('path')
+        if not fid or not item.get('label') or not rel or not item.get('reason'):
+            errors.append('malformed fixture_worlds entry')
+            continue
+        if fid in ids or fid in fixture_ids:
+            errors.append('duplicate fixture id: ' + fid)
+        fixture_ids.add(fid)
+        if rel in paths or rel in legacy_paths or rel in fixture_paths:
+            errors.append('fixture world also registered: ' + rel)
+        fixture_paths.add(rel)
+        path = root / rel
+        if not path.exists():
+            errors.append('%s: fixture path missing: %s' % (fid, rel))
+            continue
+        actual = sha256_file(path)
+        if item.get('sha256') != actual:
+            errors.append('%s: sha256 mismatch (fixture %s, actual %s)' % (
+                fid, str(item.get('sha256'))[:12], actual[:12]))
     return errors
 
 
 def update_shas(registry, root=None):
     root = Path(root or SIM_ROOT)
-    for world in registry.get('worlds', []):
-        path = root / world['path']
-        world['sha256'] = sha256_file(path)
+    for group in ('worlds', 'fixture_worlds'):
+        for world in registry.get(group, []):
+            path = root / world['path']
+            world['sha256'] = sha256_file(path)
     registry['updated'] = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
     REGISTRY.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + '\n',
                         encoding='utf-8')
@@ -133,17 +158,20 @@ def main():
     registry = load_registry(args.registry)
     if args.update_shas:
         registry = update_shas(registry)
-        print('updated %d world SHA256 entries' % len(registry.get('worlds', [])))
+        print('updated %d world SHA256 entries (+ %d fixtures)' % (
+            len(registry.get('worlds', [])), len(registry.get('fixture_worlds', []))))
         return
     errors = check_registry(registry)
     if errors:
         for error in errors:
             print('FAIL  ' + error)
         raise SystemExit(1)
-    print('PASS  world registry: %d worlds, %d maps, %d stack bindings' % (
+    print('PASS  world registry: %d worlds, %d maps, %d stack bindings (+ %d fixtures, %d legacy)' % (
         len(registry['worlds']),
         len(map_bindings(registry)),
-        len(stack_bindings(registry))))
+        len(stack_bindings(registry)),
+        len(registry.get('fixture_worlds', [])),
+        len(registry.get('legacy_worlds', []))))
 
 
 if __name__ == '__main__':

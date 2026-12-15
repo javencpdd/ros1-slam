@@ -3,7 +3,9 @@
        资产不在包内：默认放在仓内 gitignored 的 data/maps/worlds/nist_stairs_120。
        本件只做绝对路径 + 模型库注入；不含机器人、不含 support_map 或判据。
        注意：该网格原生为 5 级、每级约 0.339 m，底面离地约 0.339 m；
-       它是高台阶标准件，不是 Lite3 局部规划器 0.2 m 步高可消费的地图。 -->
+       它是高台阶标准件，不是 Lite3 局部规划器 0.2 m 步高可消费的地图。
+       2026-12-15 起为遗留按需对照件：不接入 Console 页面/栈；Console 与导航夹具统一使用缩放件
+       nist_stairs_120_s020x170.launch（保留本件仅为历史复算/按需对照）。 -->
   <arg name="gui" default="false"/>
   <arg name="world" default="$(find gazebo_sim)/worlds/nist_stairs_120.world"/>
   <arg name="model_path" default="$(find gazebo_sim)/../../../../data/maps/worlds"/>

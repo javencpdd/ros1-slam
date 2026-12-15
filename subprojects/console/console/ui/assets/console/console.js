@@ -633,8 +633,8 @@
       .find((world) => text.includes(world.id.toLowerCase()));
     if (exact) return exact.id;
     if (text.includes('m1')) return 'm1_world';
-    if (text.includes('nist')) return 'nist_stairs_120';
-    if (text.includes('stair_lab')) return 'stair_lab_stairs_easy';
+    if (text.includes('nist')) return 'nist_stairs_120_s020x170';
+    if (text.includes('stair_lab') || text.includes('stairstudy') || text.includes('test_yard')) return 'test_yard';
     return '';
   }
   function selectWorldForMap(map) {
@@ -1499,7 +1499,7 @@
     } catch (error) {
       setAgentState('agent 未连接', 'err');
       el.stackList.innerHTML = '<div class="stack-empty">agent 未连接（' +
-        escapeHtml(agentBase()) + '）：先运行 <code>bash scripts/console/start_agent.sh</code></div>';
+        escapeHtml(agentBase()) + '）：先运行 <code>bash subprojects/console/console/start_agent.sh</code></div>';
     }
   }
   function renderStacks(stacks) {

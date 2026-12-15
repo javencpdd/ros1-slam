@@ -36,8 +36,16 @@ class WorldRegistryTest(unittest.TestCase):
 
     def test_registry_self_check(self):
         self.assertEqual(REG.check_registry(self.registry), [])
-        self.assertEqual(len(self.worlds), 17)
-        self.assertEqual(len(self.registry.get('legacy_worlds', [])), 3)
+        self.assertEqual(len(self.worlds), 8)
+        self.assertEqual(len(self.registry.get('fixture_worlds', [])), 9)
+        self.assertEqual(len(self.registry.get('legacy_worlds', [])), 4)
+        self.assertIn('test_yard', self.worlds)
+        self.assertIn('nist_stairs_120_s020x170', self.worlds)
+        self.assertNotIn('nist_stairs_120', self.worlds)
+        self.assertTrue(all(item['id'].startswith('stair_lab_')
+                            for item in self.registry['fixture_worlds']))
+        self.assertIn('ws/src/gazebo_sim/worlds/nist_stairs_120.world',
+                      {item['path'] for item in self.registry['legacy_worlds']})
         self.assertEqual(REG.map_bindings(self.registry)['two_floor_nav']['world_id'], 'open')
 
     def test_all_world_files_classified(self):
@@ -47,10 +55,13 @@ class WorldRegistryTest(unittest.TestCase):
         base = sim / 'ws/src/gazebo_sim'
         files = sorted(str(p.relative_to(sim)) for p in base.rglob('*.world'))
         registered = {w['path'] for w in self.registry['worlds']}
+        fixtures = {w['path'] for w in self.registry.get('fixture_worlds', [])}
         legacy = {w['path'] for w in self.registry.get('legacy_worlds', [])}
-        self.assertEqual(len(files), 20)
-        self.assertEqual(set(files), registered | legacy)
+        self.assertEqual(len(files), 21)
+        self.assertEqual(set(files), registered | fixtures | legacy)
+        self.assertFalse(registered & fixtures)
         self.assertFalse(registered & legacy)
+        self.assertFalse(fixtures & legacy)
 
     def test_world_index_matches_registry(self):
         self.assertEqual(set(self.world_index), set(self.worlds))
@@ -86,8 +97,12 @@ class WorldRegistryTest(unittest.TestCase):
             self.assertNotIn(dead, bindings)
             self.assertNotIn(dead, self.maps)
         # T-20261215-06：每个登记 world 恰好一个地图/参考预览条目；无支撑图世界为只读参考预览。
+        # T-20261215-07：展示面收敛为 8 个 world（2 support_map + 6 reference_preview）。
         world_ids = sorted(item['world_id'] for item in self.maps.values())
         self.assertEqual(world_ids, sorted(self.worlds))
+        self.assertEqual(len(self.maps), 8)
+        self.assertEqual(sum(1 for item in self.maps.values() if item['kind'] == 'support_map'), 2)
+        self.assertEqual(sum(1 for item in self.maps.values() if item['kind'] == 'reference_preview'), 6)
         ui = CONSOLE / 'ui'
         supports = set(bindings)
         for map_id, item in self.maps.items():
@@ -116,20 +131,25 @@ class WorldRegistryTest(unittest.TestCase):
                 continue
             if not stack.get('world_stack'):
                 continue
-            if stack_name == 'sim_nist':
-                self.assertIn(('sim_nist', 'nist_stairs_120.world'), bindings)
-                self.assertEqual(stack['world'], 'nist_stairs_120.world')
-            elif stack.get('world') not in (None, '—'):
+            if stack.get('world') not in (None, '—'):
                 self.assertIn((stack_name, stack['world']), bindings, stack_name)
+        self.assertNotIn('sim_nist', self.stacks)
+        self.assertNotIn(('sim_nist', 'nist_stairs_120.world'), bindings)
+        self.assertIn('sim_nist_s020x170', self.stacks)
         sim = self.stacks['sim_m1']
         self.assertEqual({choice['file'] for choice in sim['world_choices']},
                          {'m1_world.world', 'm1_world_v2.world',
                           'demo_two_floor.world', 'open.world'})
         study = self.stacks['stairstudy']
-        self.assertEqual(len(study['world_choices']), 9)
+        self.assertEqual(len(study['world_choices']), 1)
+        self.assertEqual(study['world_choices'][0]['file'], 'test_yard.world')
+        self.assertEqual(bindings[('stairstudy', 'test_yard.world')], 'test_yard')
         for choice in study['world_choices']:
             self.assertEqual(choice['file'], self.worlds[
                 bindings[('stairstudy', choice['file'])]]['path'].split('/')[-1])
+        self.assertTrue(self.worlds['test_yard']['path'].endswith('stairstudy/worlds/test_yard.world'))
+        for item in self.registry['fixture_worlds']:
+            self.assertNotIn(item['path'], {w['path'] for w in self.registry['legacy_worlds']})
 
 
 if __name__ == '__main__':

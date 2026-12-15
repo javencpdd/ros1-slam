@@ -1,6 +1,6 @@
 # gazebo_sim（SIM 仿真域·测试台本体）
 
-> 最新更新时间：2026-11-30 CST。现行规划见仓库[v9.1 正式计划书](../../../../../note/计划书v9.1/README.md)；本次核对源码入口与载体配置，并补写场景热插拔的用途与时机（world vs scene 段后，同步 scripts/sim_scene.py 头注释）；历史指标仍只适用于各原记录。
+> 最新更新时间：2026-12-15 CST。现行规划见仓库[v9.1 正式计划书](../../../../../note/计划书v9.1/README.md)；本次补写统一测试场 `test_yard.world`（8 件单资产同场，`stairstudy.launch` 默认）与 NIST 单夹具口径（原 `nist_stairs_120` 降 legacy 按需对照），历史指标仍只适用于各原记录。
 
 **统一索引头**（模块导航；职责以本轮源码核对与原运行范围为准）
 层 `gazebo_sim`（仿真域，自 2026-11-14 起在 `subprojects/simulation/ws/src/`）｜ 角色 `SIM 仿真域（测试台本体）` ｜ Gazebo 世界、机体仿真描述、推进插件、M2 判据载体与全部仿真侧验收件都在这里；另含楼梯可行性离线预检旁路。
@@ -26,7 +26,8 @@
 | 推进插件源码 | `src/planar_drive.cpp`（dynamic 分支 `SetLinearVel`/`SetAngularVel` 保留接触；kinematic 回退 `SetWorldPose`；打戳统一 SimTime 的坑25 根除改点在此） |
 | **判据载体** | `verify/m2_smoke.sh` ＋ `verify/m2_exitclean_lib.sh` ⇒ **改这两个＝代际加行**（现值见 `note/07_判据载体代际对照表.md`） |
 | 批跑与自测件 | `verify/m2_batch_runner.sh`、`retake_driver.sh`、`v_m2_exitclean_selftest.sh`、`v_g35_branch_calibration.sh`、`v_b3_timebase_contract.sh`、`v_pose_source.sh`、`v_br_expect_negative_selftest.sh`、`v_rd_archive_selftest.sh`、`v_w3_terrain_design_contract.sh` |
-| 离线预检旁路（不被 launch 引用） | `stairstudy/{fixtures,precheck,sweep,bandstudy}.py` ＋ `stairstudy/worlds/stair_lab_*.world`（九件 Gazebo 候选场景，含 blank 对照） |
+| 统一测试场（Console 场景） | `stairstudy/worlds/test_yard.world`（8 件单资产同场、2 列×4 行；`stairstudy.launch` 默认，`stairstudy` 栈启动）；由 `stairstudy/fixtures.py` 生成 |
+| 离线预检夹具（不作 Console 页面选项） | `stairstudy/{fixtures,precheck,sweep,bandstudy}.py` ＋ `stairstudy/worlds/stair_lab_*.world`（九件单变量/空控 Gazebo 夹具，含 blank 对照，仍可用 `world_file:=` 单件启动） |
 | 探针小件 | `scripts/m2_tf_fresh.py`、`m2_free_map.py`、`m2_cmd_relay.py`、`m2_pose_source_audit.py`、`wait_sim_clock.sh` |
 
 **载体边界**：当前 M1/M2 xacro 默认 `driveMode=dynamic`，使用 `SetLinearVel`/`SetAngularVel` 的动态平面方盒；不是四足步态。v8 `gazebo_carrier3d` 是另一种运动学载体，MuJoCo 接触执行见 [dynamics]( ../../../locomotion_lab/dynamics/README.md)。三者的执行和验收证据不能互代。传感器外参/扫描覆盖应取实际装配，不沿用早期 gen0 数字代表现态。
@@ -57,20 +58,24 @@ cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态�
 四足物理/真机爬楼是另一执行面。下面 R1119 平层与 R1121 楼梯是同一 3D 栈的两个场景。
 
 **world vs scene**：`m1_gazebo`／`m2_gazebo` 的参数是完整 `world:=...`（`worlds/*.world`），没有 `scene` 参数；
-`stairstudy` 场景库用 `stairstudy.launch world_file:=stair_lab_*.world`；`sim_scene.py --scene` 是运行中
-spawn/delete 模型，不换 world，也不更新静态导航图。`stair_lab_*.world` 是 **Gazebo SDF 场景库**，
+`stairstudy.launch` 默认 `world_file:=test_yard.world`（统一测试场：8 件单资产同场，2 列×4 行）；
+九件单变量/空控 `stair_lab_*.world` 仍是离线预检/回归夹具，按需 `world_file:=stair_lab_*.world` 单件启动，
+不再作为 Console 页面世界选项。`sim_scene.py --scene` 是运行中 spawn/delete 模型（glob 仅认 `stair_lab_*`，
+不把 `test_yard.world` 当单场景），不换 world，也不更新静态导航图。它们是 **Gazebo SDF 世界/场景资产**，
 不是 MuJoCo 地图，也不是导航 support_map；MuJoCo 走 MJCF/`make_stairs_xml` 生成链，不加载这些 world。
 
-**换 scene 为什么存在**：9 个 `stair_lab_*.world` 场景是 `stairstudy` 离线预检的受控自变量（`fixtures.py` 头：验证「坡度与台阶高分不开『可上楼梯 vs 矮墙』，能分的是踏步深度＋周期性」）。`stairs_easy/mid/steep` 扫踏步深与级高，`wall_h045/h080` 是等高、无踏步的负样本，`ramp_envelope/sidewall_envelope` 分别去掉竖直段／只改 y 向厚度，`blank` 是空控（区分「世界件没加载，静默退化成纯地面」与「加载了但几何不对」，两者点云读数极像），`stairs_blocked_mid` 是第 5 级临时障碍。换场景＝在同一世界、同一机器人位姿／传感器／光照／静态地图下只变一个几何变量，前后读数才能归因到布景。
+**换 scene 为什么存在**：9 个 `stair_lab_*.world` 场景是 `stairstudy` 离线预检的受控自变量（`fixtures.py` 头：验证「坡度与台阶高分不开『可上楼梯 vs 矮墙』，能分的是踏步深度＋周期性」）；统一测试场 `test_yard.world` 把 8 个非空单资产同场摆放（`2 列 × 4 行`，`blank` 空控不入场）供 Console/可视化一屏查看，不改变离线单变量结论。`stairs_easy/mid/steep` 扫踏步深与级高，`wall_h045/h080` 是等高、无踏步的负样本，`ramp_envelope/sidewall_envelope` 分别去掉竖直段／只改 y 向厚度，`blank` 是空控（区分「世界件没加载，静默退化成纯地面」与「加载了但几何不对」，两者点云读数极像），`stairs_blocked_mid` 是第 5 级临时障碍。换场景＝在同一世界、同一机器人位姿／传感器／光照／静态地图下只变一个几何变量，前后读数才能归因到布景。
 
 **什么时候换（热插拔）**：感知／点云可行性预检、扫可判距离窗（`sweep.py` 的 8 个距离）、比较传感型号、Foxglove／gzclient 演示与截图、临时加撤障碍看局部反应。这些只看得见的模型，秒级切换、不重启 gzserver，适合扫 9 场景 × 多距离 × 多传感的组合。
 
-**什么时候必须重启世界**：正式导航跑批、goal 选面、TF／可达性／代价图等判据依赖静态地图的场合。静态地图／support_map／代价图在启动世界时加载，不随 `--scene` 更新（R858:11、42）⇒ 用 `roslaunch gazebo_sim stairstudy.launch world_file:=...` 重启对应世界再判分。采证中途不要换场景，否则同一批数据混入两种几何、读数作废；开跑前先定死布景。`blank` 是故意摆的空景做对照，`--clear` 才是撤掉本工具放过的全部模型回到基线。
+**什么时候必须重启世界**：正式导航跑批、goal 选面、TF／可达性／代价图等判据依赖静态地图的场合。静态地图／support_map／代价图在启动世界时加载，不随 `--scene` 更新（R858:11、42）⇒ 用 `roslaunch gazebo_sim stairstudy.launch world_file:=...` 重启对应世界再判分（默认 `test_yard.world`；单变量复检传 `stair_lab_*.world`）。采证中途不要换场景，否则同一批数据混入两种几何、读数作废；开跑前先定死布景。`blank` 是故意摆的空景做对照，`--clear` 才是撤掉本工具放过的全部模型回到基线。
 
 **NIST 链定位**：`nist_stairs_120_s020x170.world` + `nist_stairs_120_nav@1` + `app_runner` 是
 **formal 前的受控回归/集成夹具**，用于验证局部台阶语义、地图死带、goal 选面、TF 和 3D 栈集成；
 它**不签 A1—A7 formal**，也不代表四足物理步态或真机。R1121 的 39 点到 step5 是这条夹具的
-scoped 读数，不是 formal/物理成功率。
+scoped 读数，不是 formal/物理成功率。2026-12-15 起 Console 只展示缩放件 `nist_stairs_120_s020x170`
+（唯一 NIST 世界/栈 `sim_nist_s020x170`）；原始 `nist_stairs_120.launch/world` 降为 legacy 按需对照，
+无 Console 栈、不展示。
 
 **Rich world 不是替代品**：多层室内 world 可用于感知/SLAM/演示，但视觉/碰撞网格不等于 support_map；
 换世界后仍要声明地面/踏面、step 边、z 和足迹交叠，低台阶高度只是参数之一，还需 >0.18 m 的负控。
@@ -81,8 +86,8 @@ scoped 读数，不是 formal/物理成功率。
 10×0.16 m 楼梯、墙/家具特征），用于演示线 v1 的纯 SLAM survey；它**不是 rich 公开
 多层建筑**，也没有 support_map/app 导航链。AWS Hospital 已做导入探针（R1124）：单层 182 模型、
 两层 361、三层 540 可在 Gazebo 11 加载；R1125 大厅小环 + R1126 安全走廊 3 seeds 已跑单层 scoped，
-两层/三层未跑；未接专用 launch/support_map。另有 4 个顶层世界
-（m1/m1_v2/NIST 原始/NIST 缩放）＋9 个单层 stairstudy 场景＋2 个 NIST 导入件；NIST 的 6 层
+两层/三层未跑；未接专用 launch/support_map。另有顶层世界 m1/m1_v2/NIST 缩放（原始 NIST 降 legacy 按需对照）
+＋统一测试场 `test_yard.world`＋9 个单层 stairstudy 单变量离线夹具＋2 个 NIST 导入件；NIST 的 6 层
 是楼梯支撑面，不是多层楼板；
 `two_level_boxes` 只是地图契约夹具。m1/NIST/stairstudy 仍是 Gazebo 导航测试世界。
 

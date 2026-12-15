@@ -17,7 +17,7 @@ bash subprojects/console/console/start_agent.sh --start
 
 ## 栈与权限
 
-- 作业栈按 [`stacks.json`](stacks.json) 白名单启停（17 栈）；停 world 栈按依赖逆序级联停止，
+- 作业栈按 [`stacks.json`](stacks.json) 白名单启停（16 栈）；停 world 栈按依赖逆序级联停止，
   `stack_state` 同时校验 pid 组与 `pid_match` 命令身份，避免 PID 复用误报。
 - `agent.py` 启动时执行 `validate_stacks()`：容器名必须属于允许集合，命令禁止 shell 元字符；
   启停动作写 `/tmp/v8-console/audit.log`。agent 不挂 Docker socket。
@@ -30,7 +30,7 @@ bash subprojects/console/console/start_agent.sh --start
 
 | 分组 | 栈 | 说明 |
 | --- | --- | --- |
-| 场景 | `sim_m1`（4 world 可选）/ `stairstudy`（9 world 可选）/ `sim_nist` / `sim_nist_s020x170` | 同一时间只起一个 Gazebo world；NIST 为纯世界（无机器人/点云） |
+| 场景 | `sim_m1`（4 world 可选）/ `stairstudy`（统一测试场 `test_yard`，8 件单资产同场）/ `sim_nist_s020x170`（唯一 NIST 缩放件） | 同一时间只起一个 Gazebo world；NIST 为纯世界（无机器人/点云）；9 个 `stair_lab_*` 单变量世界只作离线预检夹具，不在页面选项 |
 | 建图 | `mapping_m1`（faster_lio）/ `mapping_m1_super`（`estimator:=super_lio`）/ `mapping_save`（faster_lio 停机存原始 PCD） | 需先起提供 lidar 的 world；默认 estimator 仍 faster_lio；super_lio 无 save_map 能力，不给假存图栈 |
 | 定位 | `loc_sim_hdl` | 仿真定位**测试**栈：m2_gazebo(m1_world)+imu_relay+HDL+hdl_gate（`/hdl_odom`→`/hdl_odom_gated`），底图取 `data/maps/collections/m1_world_20261211_175756/scan_fasterlio.pcd` 采集证据（非规划底图、不改 registry）。**R5-01 已知 HDL 仿真发散阻塞未解除，本栈只供启停与观测，不代表定位 PASS** |
 | 导航 | `scan_flat` / `scan_ramp`（faster_lio）/ `scan_flat_super` / `scan_ramp_super`（`estimator:=super_lio`）/ `scan_real`（L2 真机 local_only） | `estimator` 由 `scan_nav_sim.launch` 透传给 `m2_mapping.launch`；SCAN 全链自带 bt_console（3D 写入权），同一时间只一个 |
@@ -39,10 +39,10 @@ bash subprojects/console/console/start_agent.sh --start
 
 ## 页面能力
 
-- **地图/参考预览与任务**：读取 `ui/assets/data/maps.json`（覆盖全部 17 个登记 world，每 world 一条）：
+- **地图/参考预览与任务**：读取 `ui/assets/data/maps.json`（覆盖全部 8 个展示 world，每 world 一条）：
   - `support_map`（`two_floor_nav`→open、`nist_stairs`→nist_stairs_120_s020x170）：可点选目标，
     保留“地图与运行 world 一致”人工 guard；
-  - `reference_preview`（其余 15 世界，由 `worlds/<id>.json` 场景几何渲染）：**只读参考预览，非规划底图**，
+  - `reference_preview`（其余 6 世界：`m1_world`/`m1_world_v2`/`demo_two_floor`/`blocked`/`ramp_scan10`/`test_yard`，由 `worlds/<id>.json` 场景几何渲染）：**只读参考预览，非规划底图**，
     加目标/设起点/发送/交给行为树/guard 控件全部禁用，页面明确标注只读原因。
   页面可订阅实时 `/cloud_registered` 或 `/rslidar_points`，叠加路径/TF 位姿；多目标状态机按 BT
   `/nav/bt/status` 回执推进并记录逐目标耗时/路径/终点误差；**目标接口只保留 3D：`/nav/bt/goal`**
@@ -52,11 +52,14 @@ bash subprojects/console/console/start_agent.sh --start
   canvas 切换“点云/实体/叠加”；实体来自 SDF 精确几何，未解析的 mesh/模型库 include 在生成
   统计里列出，不在前端猜测。
 - **World registry**：[`world_registry.json`](world_registry.json) 是 world 文件、SHA256、场景
-  标签、地图绑定和可启动栈绑定的唯一主源；`subprojects/console/console/ops/build_world_scenes.py`、
-  `subprojects/console/console/ops/build_maps_index.py` 从它生成 `worlds.json` 与 `maps.json` 的 `world_id`，
-  `subprojects/console/console/ops/test_world_registry.py` 校验三面一致。
+  标签、地图绑定和可启动栈绑定的唯一主源，分三类：`worlds` 8（Console 展示面）、
+  `fixture_worlds` 9（`stair_lab_*` 单变量/blank 离线预检夹具，不展示、不绑栈/图）、
+  `legacy_worlds` 4（遗留不展示：`m1_open_5m.world`、`ramp_nav/worlds/ramp.world`、
+  `ramp_scan.world`、原始 `nist_stairs_120.world`）。`subprojects/console/console/ops/build_world_scenes.py`、
+  `subprojects/console/console/ops/build_maps_index.py` 只从 `worlds` 生成 `worlds.json` 与 `maps.json` 的 `world_id`，
+  `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 21 个 `.world` 分类无遗漏。
 - **视图口径**：主画布是所选地图或只读参考预览的俯视预览（支撑图可点选目标）；点云/实体世界用
-  “打开 3D 场景”查看。参考预览不冒充可导航底图。
+  “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
 - **监控**：rosbridge/rosapi 状态、`/cmd_vel`、`/nav/3d/global/path`、`/nav/local/trajectory`、
   `/nav/local/pose`、`/tf` 频率与 TF 对、节点/话题列表、BT 阶段条（`/nav/bt/status`）。
 - **遥控**：只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist（deadman 0.5 s）；需先启
@@ -73,13 +76,18 @@ bash subprojects/console/console/start_agent.sh --start
   `archive/map_<时间>.pcd`（Console 自有目录；不写 `data/maps` 受管面、不自动进规划地图库）。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
   `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。
-- **Gazebo world 覆盖**：`world_registry.json` 登记 17 world（`sim_m1` 可选
-  `m1_world`/`m1_world_v2`/`demo_two_floor`/`open`；`stairstudy` 可选 9 个 `stair_lab_*`；
-  `sim_nist`=nist_stairs_120；`sim_nist_s020x170`=nist_stairs_120_s020x170；`scan_flat`=m1_world；
-  `scan_ramp`=ramp_scan10；`loc_sim_hdl`=m1_world）。`gazebo_sim` 实际共 20 个 `.world`，未登记 3 个
-  在 registry `legacy_worlds` 归类为**遗留不展示**：`worlds/m1_open_5m.world`（flypoint 对照开放房）、
-  `scenarios/ramp_nav/worlds/ramp.world`（ramp_nav 场景研究产物）、`worlds/ramp_scan.world`
-  （SCAN P4 v1 旧坡；现行栈用 ramp_scan10）。同一时间只起一个 Gazebo world，换 world 先停当前栈。
+- **Gazebo world 覆盖**：`world_registry.json` 分三类登记全部 21 个 `.world`：
+  - `worlds` 8（展示面）：`sim_m1` 可选 `m1_world`/`m1_world_v2`/`demo_two_floor`/`open`；
+    `stairstudy`=`test_yard.world`（统一测试场：8 件单资产同场 2×4）；`sim_nist_s020x170`=
+    `nist_stairs_120_s020x170`（唯一 NIST 缩放夹具）；`scan_flat`=m1_world；`scan_ramp`=ramp_scan10；
+    `loc_sim_hdl`=m1_world。
+  - `fixture_worlds` 9：9 个 `stair_lab_*` 单变量/blank 世界（离线预检/回归夹具，不展示、不绑栈/图；
+    仍可手动 `stairstudy.launch world_file:=...`）。
+  - `legacy_worlds` 4（遗留不展示）：`worlds/m1_open_5m.world`（flypoint 对照开放房）、
+    `scenarios/ramp_nav/worlds/ramp.world`（ramp_nav 场景研究产物）、`worlds/ramp_scan.world`
+    （SCAN P4 v1 旧坡；现行栈用 ramp_scan10）、`worlds/nist_stairs_120.world`（NIST 原始 0.339m 标准件，
+    仅按需 `nist_stairs_120.launch` 对照，Console 只保留缩放件）。
+  同一时间只起一个 Gazebo world，换 world 先停当前栈。
   `demo_two_floor.world` 不是 `two_floor_nav` 的 `open/blocked` 已知地图导航 app；后者入口是
   `scripts/sim/two_floor_nav.py --execute`，不在网页白名单。
 

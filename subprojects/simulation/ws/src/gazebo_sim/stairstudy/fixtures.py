@@ -5,7 +5,10 @@
 为何存在：G 稿 §5 判别力矩阵断言「坡度与台阶高都分不开『可上楼梯 vs 矮墙/梯侧壁』，能分的是
 踏步深度＋周期性」，而这句话到 2026-10-09 为止只有论证、没有数值。本件把它变成可跑的样本。
 性质：**纯离线**。零 ROS 节点、零在册端口、零 gazebo/roslaunch、不改任何在册件；
-生成的 world 只写进本目录 worlds/，**一律不被任何 launch 引用**（在册 m1_world.world 为红线件，一字不动）。
+生成的 world 只写进本目录 worlds/：
+  - `test_yard.world`：统一测试场，8 个单资产同场布局，供 `stairstudy.launch` 默认与 Console 展示；
+  - `stair_lab_<name>.world`（含空白对照 `stair_lab_blank.world`）：单变量世界，仅作离线预检/回归夹具，
+    不作为 Console 页面选项；在册 m1_world.world 为红线件，一字不动。
 
 实体模型：每个场景 =  footprint（x∈[x0,x1], y∈[y0,y1]）上的「上表面高程函数」top_z(x,y)，
 材质占据 0 ≤ z ≤ top_z ——足够表达台阶／矮墙／斜坡／侧壁／带堵头的楼梯，且射线求交可以 marches 出来。
@@ -182,7 +185,7 @@ def cloud_planar_single_height(fx, ox, oy, oz=0.40, azim0=330.0, azim1=390.0, az
 # --- 参数化 world 生成（落地顺序 (a) 的产物本体） --------------------------------
 def sdf_model(name, fx, z0=0.0, mx=0.0, my=0.0):
     """把一个场景写成 Gazebo SDF：沿 x 按 0.02m 切片堆 box（对任意 top_z 都成立，含台阶与斜面）。
-    注意：本函数**只为离线预检与后续真仿窗口的候选件**服务，产物不被任何在册 launch 引用。"""
+    注意：本函数**只为离线预检与测试场候选件**服务；mx/my 为统一测试场里的场景原点平移。"""
     sl, x = [], fx["x0"]
     yc = (fx["y0"] + fx["y1"]) / 2.0
     wdt = fx["y1"] - fx["y0"]
@@ -220,6 +223,41 @@ WORLD_TMPL = """<?xml version="1.0"?>
 """
 
 
+YARD_COLS = 2
+YARD_DX = 5.0
+YARD_DY = 2.0
+
+YARD_TMPL = """<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="test_yard">
+    <!-- test_yard.world —— 由 stairstudy/fixtures.py 生成（统一测试场，Console stairstudy 栈默认）
+         同场布局：%s
+         8 个单资产按 2 列 × 4 行摆放（列距 %.1f m、行距 %.1f m）；空控 blank 不含几何未入场。
+         请勿与 worlds/m1_world.world 混用：后者是红线件（各跑 world_before/after.sha 对它取指纹）。 -->
+    <include><uri>model://ground_plane</uri></include>
+    <include><uri>model://sun</uri></include>
+%s
+  </world>
+</sdf>
+"""
+
+
+def yard_layout():
+    """统一测试场 2 列 × 4 行布局：返回 (name, fx, mx, my)，场景间不重叠。"""
+    items = []
+    for idx, (name, fx) in enumerate(scenarios()):
+        row, col = divmod(idx, YARD_COLS)
+        items.append((name, fx, col * YARD_DX, row * YARD_DY))
+    return items
+
+
+def yard_world():
+    items = yard_layout()
+    desc = " / ".join("%s@(%.1f,%.1f)" % (name, mx, my) for name, fx, mx, my in items)
+    models = "".join(sdf_model(name, fx, mx=mx, my=my) for name, fx, mx, my in items)
+    return YARD_TMPL % (desc, YARD_DX, YARD_DY, models)
+
+
 def emit_worlds(dirpath):
     import os
     if not os.path.isdir(dirpath):
@@ -231,6 +269,11 @@ def emit_worlds(dirpath):
         with open(p, "w", encoding="utf-8") as fh:
             fh.write(w)
         out.append((p, w.count("<link name=")))
+    yard = yard_world()
+    yard_path = os.path.join(dirpath, "test_yard.world")
+    with open(yard_path, "w", encoding="utf-8") as fh:
+        fh.write(yard)
+    out.append((yard_path, yard.count("<link name=")))
     return out
 
 

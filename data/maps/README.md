@@ -1,6 +1,6 @@
 # data/maps · 目录索引
 
-> 最新更新时间：2026-12-11。本文件就是目录索引：逐目录、逐文件写清状态（活／死／平台引用）、
+> 最新更新时间：2026-12-15。本文件就是目录索引：逐目录、逐文件写清状态（活／死／平台引用）、
 > 用途与消费者；历史轮次读数在
 > `note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/evidence_map_*/`，本文不复述。
 > 本目录在 `.gitignore:14` 整目录忽略，仅下列 tracked 子集入仓；核对以底账 sha 为准，勿用
@@ -83,8 +83,8 @@
 
 | 目录 | 文件 | 消费者 |
 | --- | --- | --- |
-| `nist_stairs_120/` | `model.config`、`model.sdf`、`meshes/nist_stairs_120.dae`、`materials/textures/plywood256x256.png` | `lite3_gazebo_sim/launch/nist_stairs_120.launch` 等 |
-| `nist_stairs_120_s020x170/` | `model.config`、`model.sdf` | `nist_stairs_120_s020x170.launch`、`m2_gazebo.launch`、`app_world.launch`（`model_path`）；`fixtures/apps/m2_far_est_r401c.yaml:18`；`framework/tools/map_from_pcd.py:454` 默认 |
+| `nist_stairs_120/` | `model.config`、`model.sdf`、`meshes/nist_stairs_120.dae`、`materials/textures/plywood256x256.png` | `subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170/model.sdf`（mesh 引用 `model://nist_stairs_120`）；遗留按需 `subprojects/simulation/ws/src/gazebo_sim/launch/nist_stairs_120.launch`（Console 不展示/无栈） |
+| `nist_stairs_120_s020x170/` | `model.config`、`model.sdf` | `subprojects/simulation/ws/src/gazebo_sim/launch/nist_stairs_120_s020x170.launch`、`m2_gazebo.launch`、`app_world.launch`（`model_path`）；`fixtures/apps/m2_far_est_r401c.yaml`；`framework/tools/map_from_pcd.py` 默认 |
 | `nist_stairs_120_test.world`（根级） | 零引用历史测试 world 残留；未纳入本轮死件归档（worlds/ 保持零改动），候选下轮清理 | — |
 
 ## 7. registry 条目对照（`registry.json`；模板 `registry.template.json` 除 `two_level_boxes`
@@ -128,6 +128,7 @@
   `framework/tools/map_from_pcd.py` 按 manifest 的 `map_anchor`（`T=0,0,0.45,0,15°`，
   Rz·Ry 顺序，pitch 进入 `source.uri`）转成 map 系支撑面图并登记为正式 `map_id`；
   `HDL` 的 `map_name` 默认仍未设置。
+- **世界收敛**（2026-12-15，T-20261215-07）：Console 只保留缩放件 `nist_stairs_120_s020x170` 为唯一 NIST 世界/导航夹具；原始 `nist_stairs_120.world` 降 legacy 按需对照（文件保留供复算），`gazebo_sim` 原 9 个 `stair_lab_*` 单变量世界转为离线预检夹具，展示面合并为统一测试场 `test_yard.world`。
 - **采集证据区 `collections/`**（2026-12-11 起，MAP-REC-01/02）：按世界重采的 PCD＋manifest＋
   bag 指针三件绑定；`manifest.json` 记世界路径/sha、采集时相、PCD sha/POINTS/字节、
   bag 归档绝对路径/sha/字节与代际指纹；bag 放外部归档（`/home/jack/ros1-slam-archive/maps/`）

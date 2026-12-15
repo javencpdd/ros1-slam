@@ -8,7 +8,7 @@
 ```
 console/agent.py          # HTTP :8780，白名单栈、whoami、audit
 console/ui/               # console.html + assets（支撑图/只读参考预览/3D 场景/体素）
-console/stacks.json       # 17 栈白名单（场景/建图 faster-super/定位/导航 faster-super/录包/工具）
+console/stacks.json       # 16 栈白名单（场景/建图 faster-super/定位/导航 faster-super/录包/工具）
 console/world_registry.json
 console/voxel_stream.py   # /cloud_registered → data/console/voxels
 console/ops/              # build_maps_index.py / build_world_scenes.py（生成 ui/assets）

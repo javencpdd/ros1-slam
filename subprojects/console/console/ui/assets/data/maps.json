@@ -1,7 +1,7 @@
 {
  "schema": "nav_maps/v1",
- "generated_at": "2026-12-15T18:12:14+08:00",
- "git_head": "84543eb4",
+ "generated_at": "2026-12-15T19:21:41+08:00",
+ "git_head": "c37816c1",
  "maps": [
   {
    "id": "two_floor_nav",
@@ -344,40 +344,17 @@
    ]
   },
   {
-   "id": "ref_nist_stairs_120",
-   "label": "NIST 楼梯 120 · 参考预览",
+   "id": "ref_test_yard",
+   "label": "统一测试场（8 件：楼梯/矮墙/坡/侧壁/堵头） · 参考预览",
    "frame": "map",
    "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "nist_stairs_120",
-   "world": "NIST 楼梯 120",
+   "world_id": "test_yard",
+   "world": "统一测试场（8 件：楼梯/矮墙/坡/侧壁/堵头）",
    "navigable": false,
    "kind": "reference_preview",
-   "preview": "assets/maps/ref_nist_stairs_120.png",
-   "width": 121,
-   "height": 120,
-   "resolution": 0.02,
-   "origin": [
-    0.8,
-    -1.2,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/nist_stairs_120.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_stairs_easy",
-   "label": "stairs_easy（13 级 6 cm） · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_stairs_easy",
-   "world": "stairs_easy（13 级 6 cm）",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_stairs_easy.png",
-   "width": 215,
-   "height": 80,
+   "preview": "assets/maps/ref_test_yard.png",
+   "width": 382,
+   "height": 380,
    "resolution": 0.02,
    "origin": [
     -0.2,
@@ -386,191 +363,7 @@
    ],
    "read_only": true,
    "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_stairs_easy.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_stairs_mid",
-   "label": "stairs_mid · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_stairs_mid",
-   "world": "stairs_mid",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_stairs_mid.png",
-   "width": 133,
-   "height": 80,
-   "resolution": 0.02,
-   "origin": [
-    -0.2,
-    -0.8,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_stairs_mid.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_stairs_steep",
-   "label": "stairs_steep · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_stairs_steep",
-   "world": "stairs_steep",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_stairs_steep.png",
-   "width": 75,
-   "height": 80,
-   "resolution": 0.02,
-   "origin": [
-    -0.2,
-    -0.8,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_stairs_steep.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_stairs_blocked_mid",
-   "label": "stairs_blocked_mid · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_stairs_blocked_mid",
-   "world": "stairs_blocked_mid",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_stairs_blocked_mid.png",
-   "width": 133,
-   "height": 80,
-   "resolution": 0.02,
-   "origin": [
-    -0.2,
-    -0.8,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_stairs_blocked_mid.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_wall_h045",
-   "label": "wall_h045 · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_wall_h045",
-   "world": "wall_h045",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_wall_h045.png",
-   "width": 31,
-   "height": 80,
-   "resolution": 0.02,
-   "origin": [
-    -0.2,
-    -0.8,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_wall_h045.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_wall_h080",
-   "label": "wall_h080 · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_wall_h080",
-   "world": "wall_h080",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_wall_h080.png",
-   "width": 31,
-   "height": 80,
-   "resolution": 0.02,
-   "origin": [
-    -0.2,
-    -0.8,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_wall_h080.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_ramp_envelope",
-   "label": "ramp_envelope · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_ramp_envelope",
-   "world": "ramp_envelope",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_ramp_envelope.png",
-   "width": 132,
-   "height": 80,
-   "resolution": 0.02,
-   "origin": [
-    -0.18,
-    -0.8,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_ramp_envelope.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_sidewall_envelope",
-   "label": "sidewall_envelope · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_sidewall_envelope",
-   "world": "sidewall_envelope",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_sidewall_envelope.png",
-   "width": 132,
-   "height": 25,
-   "resolution": 0.02,
-   "origin": [
-    -0.18,
-    -0.8,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_sidewall_envelope.json"
-   ]
-  },
-  {
-   "id": "ref_stair_lab_blank",
-   "label": "blank（仅地面/太阳） · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "stair_lab_blank",
-   "world": "blank（仅地面/太阳）",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_stair_lab_blank.png",
-   "width": 120,
-   "height": 120,
-   "resolution": 0.02,
-   "origin": [
-    -1.2,
-    -1.2,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/stair_lab_blank.json"
+    "subprojects/console/console/ui/assets/data/worlds/test_yard.json"
    ]
   },
   {

@@ -812,7 +812,7 @@ class Handler(BaseHTTPRequestHandler):
             })
             return
         if parts[:2] == ['api', 'stacks'] and len(parts) == 2:
-            # 每栈一次 docker exec；并行取状态，避免 17 栈串行超过页面 4 s 轮询窗
+            # 每栈一次 docker exec；并行取状态，避免全部栈串行超过页面 4 s 轮询窗
             stacks = list(STACKS.values())
             workers = max(1, min(8, len(stacks)))
             with ThreadPoolExecutor(max_workers=workers) as pool:
