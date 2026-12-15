@@ -7,7 +7,7 @@
 
 - `scan_nav_sim.launch` 增 `estimator`（默认 `faster_lio`）并透传 `m2_mapping.launch`；
   默认/`faster_lio` → `/faster_lio_online`，`super_lio` → `/velodyne_relay+/super_lio_online+
-  /super_lio_output`（flat/ramp 两 profile 静态展开见 `static_expand.txt`）。
+  /super_lio_output`（`static_expand.txt`：flat 默认/`faster_lio`/`super_lio` 三态 + ramp `super_lio`）。
 - `stacks.json` 17 栈：新增 `mapping_m1_super`、`scan_flat_super`、`scan_ramp_super`、
   `sim_nist_s020x170`、`loc_sim_hdl`；`mapping_save` 改为 Console 自有存图链；`bag_record`
   扩话题；`voxel_stream` 现行路径。world_registry 同步栈绑定并通过 `--check`（20 bindings）。
@@ -59,7 +59,8 @@
 ## 4. 测试与门禁
 
 - Console 宿主套件：`test_agent_contract` 18、`test_deploy_guard` 3、`test_maps_guard` 3、
-  `test_runs_api` 4、`test_tasks_api` 10、`test_voxel_stream` 5；ops `test_world_registry` 5 过；
+  `test_runs_api` 4、`test_tasks_api` 10、`test_voxel_stream` 5（共 43）；ops `test_world_registry`
+  **4 passed**（ops 目录合计 1 failed + 5 passed：scenes 2 项中 1 过 1 基线红）；
   JS `test_mission_events.js` ALL PASS。
 - `test_executor_ros.py` 容器内（ROS）`Ran 1 test OK`（`test_executor_ros.txt`）。
 - `check_console.sh`（`check_console2.txt`）：除 `BT config profile keys` 外全 PASS；

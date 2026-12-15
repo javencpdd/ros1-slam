@@ -9679,6 +9679,6 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   622,969 B PCD；bag_record nav 态 1818 条 / loc 态 1250 条（含 /hdl_odom*），rosbag info 可读；
   sim_nist_s020x170 起停成功。
 - **回归/披露**：x86_sim 增量 --install rc=0（544 targets）；Console 宿主套件 43 项 + ops
-  world_registry 5 + JS ALL PASS + 容器 executor_ros 1 OK；`check_console.sh` 仅
+  world_registry 4 passed（ops 目录 1F+5P 含 scenes 基线红）+ JS ALL PASS + 容器 executor_ros 1 OK；`check_console.sh` 仅
   `test_bt_config` 2 FAIL（HEAD 基线同红，nav_bt 未动）；`ops/test_world_scenes` 1F 基线红
   （m1 boxes 8≠9，T-06 处理）；见专题 `00_v9.1_CONSOLE_USABLE_2026-12-15`。
