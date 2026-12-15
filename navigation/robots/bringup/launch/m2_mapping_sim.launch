@@ -1,7 +1,9 @@
 <launch>
-  <!-- R4-01C M2 仿真建图/定位链（正式安装产物用）：
-       faster_lio（C16 仿真配置，acc_cov 300）+ map→camera_init 静态 TF（15° 下倾、0.45 m）。
+  <!-- R4-01C M2 仿真建图/定位链（T-20261215-09 起默认 estimator=super_lio；
+       estimator:=faster_lio 保留为显式对比入口，使用 lio_config=C16 配置）。
+       + map→camera_init 静态 TF（15° 下倾、0.45 m）。
        雷达：GPU 射线经 m2_gpu3d_cloud.py（h=720） 合成 /rslidar_points；IMU：/livox/imu。 -->
+  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
   <arg name="spawn_x" default="5.2"/>
   <!-- 干净检出/安装包未装 config 时由运行器显式传仓库路径 -->
   <arg name="lio_config" default="$(find bringup)/config/faster_lio_sim_c16.yaml"/>
@@ -10,11 +12,21 @@
   <param name="/publish/tf_imu_frame" value="lio_body_raw"/>
   <node pkg="tf2_ros" type="static_transform_publisher" name="map_to_lio_world"
         args="$(arg spawn_x) $(arg spawn_y) $(arg spawn_z) 0 0.2617993877991494 0 map camera_init"/>
-  <!-- T-20261214-05：LIO 启动改由算法 adapter 提供；本文件只保留仿真形态参数与锚点 TF。 -->
-  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
-    <arg name="config" value="$(arg lio_config)"/>
-    <arg name="use_sim_time" value="true"/>
-    <arg name="liveness" value="false"/>
-    <arg name="pcd_save" value="false"/>
-  </include>
+  <!-- T-20261214-05：LIO 启动改由算法 adapter 提供；T-20261215-09 默认 super_lio。 -->
+  <group if="$(eval arg('estimator') == 'super_lio')">
+    <include file="$(find super_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find gazebo_sim)/config/super_lio_sim.yaml"/>
+      <arg name="use_sim_time" value="true"/>
+      <arg name="liveness" value="false"/>
+      <arg name="pcd_save" value="false"/>
+    </include>
+  </group>
+  <group if="$(eval arg('estimator') == 'faster_lio')">
+    <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(arg lio_config)"/>
+      <arg name="use_sim_time" value="true"/>
+      <arg name="liveness" value="false"/>
+      <arg name="pcd_save" value="false"/>
+    </include>
+  </group>
 </launch>

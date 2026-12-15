@@ -1,13 +1,12 @@
 <launch>
-  <!-- m1_mapping.launch —— M1 仿真建图入口（T-20261214-05 改：启动 = faster_lio_adapter，
-       参数 = 真机机器 yaml bringup/config/mapping/faster_lio.yaml）。
-       历史契约保持：C16 口径零改动（lid_topic=/rslidar_points、imu_topic=/livox/imu、
-       lidar_type=4 全部沿用机器 yaml 原值，v3 C1 逐字，不许修正）。
+  <!-- m1_mapping.launch —— M1 仿真建图入口（T-20261215-09 起默认 estimator=super_lio；
+       显式 estimator:=faster_lio 保留为对比入口，参数分别为 super_lio_sim.yaml /
+       bringup/config/mapping/faster_lio.yaml）。
        运行期覆盖（不写回 yaml）：
-         ① use_sim_time=true —— Gazebo 仿真必须 true，否则 faster_lio 墙钟与点云 sim 戳错域；
-         ② pcd_save=false —— GAP-5 红线：防 sim 跑批覆盖样张 data/maps/lite3.pcd；
+         ① use_sim_time=true —— Gazebo 仿真必须 true；
+         ② pcd_save=false —— GAP-5 红线：防 sim 跑批覆盖样张（super_lio 上游 save_map 恒 false）；
          ③ liveness=false —— 仿真台不发 M1 心跳（supervisor 不在闭环内，少一个假信号源）。 -->
-  <arg name="estimator" default="faster_lio"/>  <!-- faster_lio | super_lio；默认不变 -->
+  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
   <group if="$(eval arg('estimator') == 'faster_lio')">
     <include file="$(find faster_lio_adapter)/launch/mapping.launch">
       <arg name="config" value="$(find bringup)/config/mapping/faster_lio.yaml"/>

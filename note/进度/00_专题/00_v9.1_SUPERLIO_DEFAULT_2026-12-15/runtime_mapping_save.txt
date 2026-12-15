@@ -1,0 +1,73 @@
+=== runtime mapping_save (Console agent, default super_lio; adapter PCD export) ===
+2026-12-15T14:41:05Z
+--- start sim_m1 ---
+True started (pid 1747136)
+--- start mapping_save ---
+True started (pid 1752090)
+--- rosnode list ---
+/gazebo
+/map_to_lio_world
+/map_to_odom_compat
+/map_to_odom_static
+/robot_state_publisher
+/rosout
+/sim_adapter
+/super_lio_online
+/super_lio_output
+/velodyne_relay
+--- faster_lio_online present? ---
+0
+--- cloud_registered meta ---
+frame_id=camera_init height=1 width=495 point_step=32 fields=[('x', 0, 7), ('y', 4, 7), ('z', 8, 7), ('intensity', 16, 7)]
+--- hz /Odometry ---
+average rate: 8.500
+average rate: 8.730
+--- hz /cloud_registered ---
+average rate: 7.481
+no new messages
+--- stop mapping_save ---
+True stopped；saved data/console/saved_maps/archive/map_20261215_224219.pcd
+--- stop sim_m1 ---
+True stopped
+--- saved archives ---
+data/console/saved_maps/archive/map_20261215_174800.pcd 622969 2026-12-15T17:47:58.6061715480
+data/console/saved_maps/archive/map_20261215_223037.pcd 976332 2026-12-15T22:30:34.4642485290
+data/console/saved_maps/archive/map_20261215_224219.pcd 983996 2026-12-15T22:42:15.9991677950
+LATEST_PCD=data/console/saved_maps/archive/map_20261215_224219.pcd
+aaa1ccf706bc10ce3e4f5ea5078569a27e6415b71d3ad802ec73e4cbf87e7963  data/console/saved_maps/archive/map_20261215_224219.pcd
+# .PCD v0.7 - Point Cloud Data file format
+VERSION 0.7
+FIELDS x y z intensity
+SIZE 4 4 4 4
+TYPE F F F F
+COUNT 1 1 1 1
+WIDTH 61488
+HEIGHT 1
+VIEWPOINT 0 0 0 1 0 0 0
+POINTS 61488
+DATA binary
+bytes=983996 expected=983996 points=61488 finite=True min=[-16.03700065612793, -36.02399826049805, -4.765999794006348] max=[38.46699905395508, 34.57899856567383, 9.845999717712402]
+--- data/maps root PCD ---
+0
+--- data/maps git status ---
+--- mapping_save log nodes/params ---
+[INFO] [1797345695.843259, 2.477000]: [velodyne_relay] /rslidar_points -> /rslidar_points_velo
+[INFO] [1797345695.932881, 2.509000]: [super_lio_output] PCD export armed: /opt/ros1-slam/data/console/saved_maps/mapping_save.pcd
+[INFO] [1797345736.003456, 17.705000]: [super_lio_output] saved PCD: /opt/ros1-slam/data/console/saved_maps/mapping_save.pcd points=61488 bytes=983996
+ * /super_lio_output/child_frame_id: body
+ * /super_lio_output/frame_id: camera_init
+ * /super_lio_output/input_cloud: /lio/cloud_world
+ * /super_lio_output/input_odom: /lio/odom
+ * /super_lio_output/output_cloud: /cloud_registered
+ * /super_lio_output/output_odom: /Odometry
+ * /super_lio_output/pcd_save_path: /opt/ros1-slam/da...
+ * /super_lio_output/pcd_voxel_size: 0.0
+ * /super_lio_output/save_pcd: True
+ * /velodyne_relay/input_topic: /rslidar_points
+ * /velodyne_relay/output_topic: /rslidar_points_velo
+    super_lio_online (super_lio/super_lio_node)
+    super_lio_output (super_lio_adapter/output_adapter.py)
+    velodyne_relay (super_lio_adapter/velodyne_relay.py)
+[1mprocess[velodyne_relay-1]: started with pid [1752911][0m
+[1mprocess[super_lio_online-2]: started with pid [1752914][0m
+[1mprocess[super_lio_output-3]: started with pid [1752919][0m

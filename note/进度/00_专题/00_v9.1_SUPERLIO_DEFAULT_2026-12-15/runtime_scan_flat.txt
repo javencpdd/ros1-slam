@@ -1,0 +1,59 @@
+=== runtime scan_flat (Console agent, default super_lio) ===
+2026-12-15T14:42:42Z
+--- start scan_flat ---
+True started (pid 1769209)
+--- rosnode list ---
+/bt_console
+/bt_stage_marker
+/closed_loop_controller
+/gazebo
+/goal_gate
+/lio_cloud_relay
+/lio_odom_imu_relay
+/lio_odom_vehicle_relay
+/liveness_m6
+/map_to_lio_world
+/map_to_odom_compat
+/robot_state_publisher
+/rosout
+/scan_arrival_monitor
+/scan_bt_bridge
+/scan_cloud_ground_filter
+/scan_planner_node
+/sim_adapter
+/sim_speed_cap
+/spawn_planar
+/super_lio_online
+/super_lio_output
+/velodyne_relay
+/world_to_camera_init
+--- lio/nav topics ---
+/Odometry
+/cloud_registered
+/cloud_registered_body
+/nav/bt/status
+/nav/local/pose
+/robot/scan/arrived
+/rslidar_points_velo
+--- /Odometry head ---
+header: 
+  seq: 1
+  stamp: 
+    secs: 1
+    nsecs: 125000000
+  frame_id: "camera_init"
+child_frame_id: "body"
+pose: 
+  pose: 
+    position: 
+--- hz /Odometry ---
+average rate: 8.692
+--- hz /nav/local/pose ---
+average rate: 9.310
+--- /nav/bt/status ---
+data: "{\"tree\":\"NavigateWithPlanner\",\"root\":\"RUNNING\",\"event\":\"arrival_reset\"\
+  ,\"queue_depth\":0,\"goal_seq\":0,\"current_seq\":0,\"outcome\":\"\",\"outcome_seq\"\
+  :0,\"path_state\":\"running\",\"path_points\":0,\"planner_mode\":\"signal\",\"cancel_requested\"\
+  :false,\"cancel_scope\":\"current\",\"cancel_ack\":\"\",\"cancel_origin\":\"\",\"\
+--- stop scan_flat ---
+True stopped

@@ -4,7 +4,7 @@
 # 输入接缝：lidar_topic 是 super_lio_adapter 的 velodyne relay 输出；imu_topic 与 faster_lio 同源。
 lio:
   map:
-    save_map: false          # 存盘目录由上游 ROOT 拼接（源码视图内），机器面暂不开；建图存盘走 faster_lio
+    save_map: false          # 上游路径由编译期 ROOT 拼接不可控；适配层 launch 恒置 false，项目侧由 super_lio_adapter 导出 PCD
     if_filter: true
     save_map_dir: "map"
     map_name: "super_lio_map.pcd"

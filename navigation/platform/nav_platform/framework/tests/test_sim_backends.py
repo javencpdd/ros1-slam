@@ -67,6 +67,20 @@ class SimBackendTests(unittest.TestCase):
         with self.assertRaises(config.FrameworkError) as caught:
             app_runner.resolve_sim_launch(app(backend='kinematic'), root=ROOT)
         self.assertEqual(caught.exception.code, 'E_EXEC_BACKEND')
+    def test_default_estimator_entries_are_super_lio(self):
+        sim = SIM_ROOT / 'src' / 'gazebo_sim' / 'launch'
+        for name in ('m1_mapping.launch', 'm2_mapping.launch', 'lio_sim.launch'):
+            self.assertIn('<arg name="estimator" default="super_lio"/>', (sim / name).read_text(), name)
+        bringup = ROOT / 'navigation' / 'robots' / 'bringup' / 'launch'
+        scan = (bringup / 'scan_nav_sim.launch').read_text()
+        self.assertIn('<arg name="estimator" default="super_lio"/>', scan)
+        for name in ('lio_mapping.launch', 'mode_mapping.launch'):
+            text = (bringup / name).read_text()
+            self.assertIn('<arg name="estimator" default="super_lio"/>', text, name)
+            self.assertIn('super_lio_adapter', text, name)
+            self.assertIn('config/mapping/super_lio.yaml', text, name)
+        for path in list(sim.glob('*.launch')) + list(bringup.glob('*.launch')):
+            self.assertNotIn('default=' + '"faster_lio"', path.read_text(), str(path))
 
 
 if __name__ == '__main__':

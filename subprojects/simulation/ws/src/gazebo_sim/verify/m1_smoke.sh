@@ -28,7 +28,7 @@ echo "[smoke] ROS_MASTER_URI=$ROS_MASTER_URI（独立 master，与生产 11312 �
 cleanup() {
   rosnode kill -a 2>/dev/null; sleep 3
   pkill -f gzserver 2>/dev/null; pkill -f gzclient 2>/dev/null
-  pkill -f run_mapping_online 2>/dev/null; pkill -f sim_adapter 2>/dev/null
+  pkill -f super_lio_node 2>/dev/null; pkill -f run_mapping_online 2>/dev/null; pkill -f sim_adapter 2>/dev/null
   pkill -f "roslaunch.*m1_" 2>/dev/null; sleep 2
   true
 }
@@ -66,7 +66,7 @@ echo "[smoke] 仿真台 OK"
 
 # ---- 2. mapping ----
 roslaunch gazebo_sim m1_mapping.launch > "$LOGDIR/mapping.log" 2>&1 &
-wait_topic /cloud_registered 600|| { echo "FAIL: /cloud_registered 未出（faster_lio 未跑通）"; exit 1; }
+wait_topic /cloud_registered 600|| { echo "FAIL: /cloud_registered 未出（LIO 未跑通）"; exit 1; }
 echo "[smoke] mapping OK"
 
 # ---- 3. 闭环驱动 + 判据采集（rospy，sim 时钟域；阶段墙钟兜底防 sim 卡死） ----

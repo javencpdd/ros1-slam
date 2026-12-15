@@ -17,7 +17,7 @@ bash subprojects/console/console/start_agent.sh --start
 
 ## 栈与权限
 
-- 作业栈按 [`stacks.json`](stacks.json) 白名单启停（16 栈）；停 world 栈按依赖逆序级联停止，
+- 作业栈按 [`stacks.json`](stacks.json) 白名单启停（13 栈）；停 world 栈按依赖逆序级联停止，
   `stack_state` 同时校验 pid 组与 `pid_match` 命令身份，避免 PID 复用误报。
 - `agent.py` 启动时执行 `validate_stacks()`：容器名必须属于允许集合，命令禁止 shell 元字符；
   启停动作写 `/tmp/v8-console/audit.log`。agent 不挂 Docker socket。
@@ -26,14 +26,14 @@ bash subprojects/console/console/start_agent.sh --start
   agent 侧也返回 403。只应在可信局域网使用，没有额外鉴权。
 - 若只要本机访问：`LITE3_AGENT_BIND=127.0.0.1 bash subprojects/console/console/start_agent.sh --start`。
 
-## 栈清单（T-20261215-05 分组）
+## 栈清单（T-20261215-09 起统一 super_lio 主栈）
 
 | 分组 | 栈 | 说明 |
 | --- | --- | --- |
 | 场景 | `sim_m1`（4 world 可选）/ `stairstudy`（统一测试场 `test_yard`，8 件单资产同场）/ `sim_nist_s020x170`（唯一 NIST 缩放件） | 同一时间只起一个 Gazebo world；NIST 为纯世界（无机器人/点云）；9 个 `stair_lab_*` 单变量世界只作离线预检夹具，不在页面选项 |
-| 建图 | `mapping_m1`（faster_lio）/ `mapping_m1_super`（`estimator:=super_lio`）/ `mapping_save`（faster_lio 停机存原始 PCD） | 需先起提供 lidar 的 world；默认 estimator 仍 faster_lio；super_lio 无 save_map 能力，不给假存图栈 |
+| 建图 | `mapping_m1`（super_lio 默认）/ `mapping_save`（super_lio 默认，适配层停机导出并保存原始 PCD） | 需先起提供 lidar 的 world；默认 estimator 统一 super_lio；faster_lio 仅显式对比入口（无 Console 栈）；mapping_save 由 super_lio_adapter 导出，不走上游 save_map |
 | 定位 | `loc_sim_hdl` | 仿真定位**测试**栈：m2_gazebo(m1_world)+imu_relay+HDL+hdl_gate（`/hdl_odom`→`/hdl_odom_gated`），底图取 `data/maps/collections/m1_world_20261211_175756/scan_fasterlio.pcd` 采集证据（非规划底图、不改 registry）。**R5-01 已知 HDL 仿真发散阻塞未解除，本栈只供启停与观测，不代表定位 PASS** |
-| 导航 | `scan_flat` / `scan_ramp`（faster_lio）/ `scan_flat_super` / `scan_ramp_super`（`estimator:=super_lio`）/ `scan_real`（L2 真机 local_only） | `estimator` 由 `scan_nav_sim.launch` 透传给 `m2_mapping.launch`；SCAN 全链自带 bt_console（3D 写入权），同一时间只一个 |
+| 导航 | `scan_flat` / `scan_ramp`（super_lio 默认）/ `scan_real`（L2 真机 local_only） | `estimator` 由 `scan_nav_sim.launch` 透传给 `m2_mapping.launch`（默认 super_lio，显式 faster_lio 可对比）；SCAN 全链自带 bt_console（3D 写入权），同一时间只一个 |
 | 录包 | `bag_record` | 话题：`/rslidar_points` `/livox/imu` `/tf` `/tf_static` `/Odometry` `/hdl_odom` `/hdl_odom_gated` `/LIO/odom_vehicle` `/nav/local/pose` `/planning/bspline` `/global_path` `/scan_planner/goal` `/scan_planner/cmd_vel` `/cmd_vel` `/nav/bt/status`；`/cloud_registered` 为派生大云默认不录；停机由 agent SIGINT 收尾写索引 |
 | 工具 | `safety_mux` / `bt_console` / `voxel_stream` | `voxel_stream` 现行路径 `/opt/ros1-slam/subprojects/console/console/voxel_stream.py` |
 
@@ -72,8 +72,8 @@ bash subprojects/console/console/start_agent.sh --start
   连接（Rosbridge ROS1，不是 Foxglove WebSocket），布局模板见 [`docker/foxglove/`](../../../docker/foxglove/)。
 - **地图生成/存图归属**：地图库由 `ops/build_world_scenes.py` + `ops/build_maps_index.py` 从
   `world_registry.json` 重新生成（页面“刷新地图库”调 agent `/api/maps/refresh` 重跑索引）。
-  `mapping_save`（faster_lio）停机时把原始 PCD 落到 `data/console/saved_maps/` 并归档到
-  `archive/map_<时间>.pcd`（Console 自有目录；不写 `data/maps` 受管面、不自动进规划地图库）。
+  `mapping_save`（super_lio 默认）停机时由 `super_lio_adapter` 导出原始 PCD 到 `data/console/saved_maps/`
+  并归档到 `archive/map_<时间>.pcd`（Console 自有目录；不依赖上游 save_map；不写 `data/maps` 受管面、不自动进规划地图库）。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
   `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。
 - **Gazebo world 覆盖**：`world_registry.json` 分三类登记全部 21 个 `.world`：

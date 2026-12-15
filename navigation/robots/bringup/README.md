@@ -6,7 +6,7 @@
 
 | 入口 | 组合/职责 |
 | --- | --- |
-| `launch/mode_mapping.launch` | SUP + 传感器 + faster-lio |
+| `launch/mode_mapping.launch` | SUP + 传感器 + LIO（默认 estimator=super_lio；显式 faster_lio 可对比） |
 | `launch/mode_localize.launch` | SUP + 传感器 + HDL + M6 |
 | `launch/mode_sim_hdl.launch` | Gazebo M2 定位测试台 |
 | `launch/mode_sim_bt.launch` | 平地仿真 BT + 自研导航链（3D 主链入口） |

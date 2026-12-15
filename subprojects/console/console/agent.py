@@ -541,7 +541,7 @@ def start_stack(stack, selected_world=None):
 
 
 def finalize_saved_map(stack):
-    """Archive the raw faster-lio PCD captured under the console data dir.
+    """Archive the raw LIO PCD captured under the console data dir (super_lio adapter / faster_lio).
 
     Saved captures stay in data/console/saved_maps/archive/ (raw SLAM output,
     not a planning map): data/maps is the managed registry face and holds no

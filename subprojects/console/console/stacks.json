@@ -44,31 +44,15 @@
     },
     {
       "name": "mapping_m1",
-      "label": "m1 建图（faster-lio）",
-      "category": "demo",
-      "container": "ros1-slam-sim-viz",
-      "master": "http://roscore:11312",
-      "world": "m1_world.world",
-      "cmd": "roslaunch gazebo_sim m1_mapping.launch",
-      "description": "在 m1 Gazebo 上跑 faster_lio；m1_mapping.launch 已关 pcd_save（GAP-5 红线）。",
-      "stop_timeout": 20,
-      "notes": "先起提供 lidar 的 world 栈（sim_m1/stairstudy）；这是 demo 建图，不代替 formal/LIO 验收。",
-      "pid_match": "m1_mapping.launch",
-      "requires_world": [
-        "lidar"
-      ]
-    },
-    {
-      "name": "mapping_m1_super",
       "label": "m1 建图（super-lio）",
       "category": "demo",
       "container": "ros1-slam-sim-viz",
       "master": "http://roscore:11312",
       "world": "m1_world.world",
-      "cmd": "roslaunch gazebo_sim m1_mapping.launch estimator:=super_lio",
-      "description": "在 m1 Gazebo 上跑 super_lio（estimator:=super_lio 透传 m1_mapping.launch；输出经首帧重基适配 camera_init/body，与 faster_lio 同议）。",
+      "cmd": "roslaunch gazebo_sim m1_mapping.launch",
+      "description": "在 m1 Gazebo 上跑 super_lio（默认 estimator；输出经首帧重基适配 camera_init/body）；m1_mapping.launch 已关 pcd_save（GAP-5 红线）。",
       "stop_timeout": 20,
-      "notes": "先起提供 lidar 的 world 栈（sim_m1/stairstudy）；默认 estimator 仍 faster_lio；super_lio 无 save_map 能力，存图用 mapping_save（faster_lio）。设计建图不等于 formal/LIO 验收。",
+      "notes": "先起提供 lidar 的 world 栈（sim_m1/stairstudy）；super_lio 为默认 estimator；faster_lio 仅显式对比入口；这是 demo 建图，不代替 formal/LIO 验收。",
       "pid_match": "m1_mapping.launch",
       "requires_world": [
         "lidar"
@@ -76,7 +60,7 @@
     },
     {
       "name": "mapping_save",
-      "label": "m1 建图并保存（faster-lio）",
+      "label": "m1 建图并保存（super-lio）",
       "category": "demo",
       "container": "ros1-slam-sim-viz",
       "master": "http://roscore:11312",
@@ -84,8 +68,8 @@
       "cmd": "roslaunch gazebo_sim m2_mapping.launch pcd_save:=true pcd_save_path:=/opt/ros1-slam/data/console/saved_maps/mapping_save.pcd",
       "stop_timeout": 30,
       "save_map": "data/console/saved_maps/mapping_save.pcd",
-      "description": "在 m1 Gazebo 上跑 faster_lio，SIGINT 停机时把整图 PCD 落到 Console 自有目录 data/console/saved_maps/，并归档为 data/console/saved_maps/archive/map_<时间>.pcd（不写 data/maps 受管面，不自动进规划地图库）。",
-      "notes": "先起提供 lidar 的 world 栈（sim_m1/stairstudy）。GAP-5 样张备份/恢复口径随 PCD 面清空退役；存图是原始采集产物，不是可导航底图；super_lio 无 save_map 能力，不给假存图栈。",
+      "description": "在 m1 Gazebo 上跑 super_lio（默认 estimator），SIGINT 停机时由 super_lio_adapter 导出整图 PCD 到 Console 自有目录 data/console/saved_maps/，并归档为 data/console/saved_maps/archive/map_<时间>.pcd（不依赖上游 save_map，不写 data/maps 受管面，不自动进规划地图库）。",
+      "notes": "先起提供 lidar 的 world 栈（sim_m1/stairstudy）。存图是原始采集产物，不是可导航底图；不写 data/maps 正式面。",
       "pid_match": "m2_mapping.launch",
       "requires_world": [
         "lidar"
@@ -181,7 +165,7 @@
     },
     {
       "name": "scan_flat",
-      "label": "SCAN 导航（平地 m1，A*）",
+      "label": "SCAN 导航（平地 m1，A*，super-lio）",
       "category": "demo",
       "container": "ros1-slam-sim-viz",
       "master": "http://roscore:11312",
@@ -189,7 +173,7 @@
       "cmd": "roslaunch bringup scan_nav_sim.launch profile:=flat",
       "world_stack": true,
       "goal_authority": "3d",
-      "description": "SCAN+桥+BT 全链平地 profile：m2_gazebo/m2_mapping/60_safety/sim_speed_cap/70_scan/scan_bt_nav 一次起完；目标 /nav/bt/goal，到达经 /robot/scan/arrived。",
+      "description": "SCAN+桥+BT 全链平地 profile（默认 estimator=super_lio）：m2_gazebo/m2_mapping/60_safety/sim_speed_cap/70_scan/scan_bt_nav 一次起完；目标 /nav/bt/goal，到达经 /robot/scan/arrived。",
       "stop_timeout": 25,
       "notes": "与 sim_m1 同为 Gazebo world 栈，同一时间只起一个；换栈先停当前。本栈自带 bt_console，是 3D goal 写入权所有者（网页经 rosbridge 9090→11312 发 /nav/bt/goal）；与 bt_console 栈互斥，agent 强制同一时间只有一个 3D 写入权。SCAN 线是 demo，不代替 formal/真机。",
       "pid_match": "scan_nav_sim.launch",
@@ -200,7 +184,7 @@
     },
     {
       "name": "scan_ramp",
-      "label": "SCAN 导航（10° 平滑坡，参考路径）",
+      "label": "SCAN 导航（10° 平滑坡，参考路径，super-lio）",
       "category": "demo",
       "container": "ros1-slam-sim-viz",
       "master": "http://roscore:11312",
@@ -208,47 +192,9 @@
       "cmd": "roslaunch bringup scan_nav_sim.launch profile:=ramp",
       "world_stack": true,
       "goal_authority": "3d",
-      "description": "SCAN+桥+BT 全链坡面 profile：ramp_scan10（10° 平滑坡，与 v8 8.53° 同量级），navi_mode=3 参考路径+壳侧地面过滤+坡面控制/优化器参数；目标 /nav/bt/goal。",
+      "description": "SCAN+桥+BT 全链坡面 profile（默认 estimator=super_lio）：ramp_scan10（10° 平滑坡，与旧 8.53° 坡同量级），navi_mode=3 参考路径+壳侧地面过滤+坡面控制/优化器参数；目标 /nav/bt/goal。",
       "stop_timeout": 25,
       "notes": "坡上 A* 起点格问题见 note/进度/v8/M5/26-11-12 §5—§13；坡上 P4 用参考路径+min_z 过滤（§10）。与 sim_m1 同为 Gazebo world 栈，同一时间只起一个。本栈自带 bt_console（3D 写入权，网页经 rosbridge 9090→11312）；与 bt_console 栈互斥。",
-      "pid_match": "scan_nav_sim.launch",
-      "world_capabilities": [
-        "lidar",
-        "carrier"
-      ]
-    },
-    {
-      "name": "scan_flat_super",
-      "label": "SCAN 导航（平地 m1，A*，super-lio）",
-      "category": "demo",
-      "container": "ros1-slam-sim-viz",
-      "master": "http://roscore:11312",
-      "world": "m1_world.world",
-      "cmd": "roslaunch bringup scan_nav_sim.launch profile:=flat estimator:=super_lio",
-      "world_stack": true,
-      "goal_authority": "3d",
-      "description": "SCAN+桥+BT 全链平地 profile，建图 estimator:=super_lio（透传 m2_mapping）；目标 /nav/bt/goal，到达经 /robot/scan/arrived。",
-      "stop_timeout": 25,
-      "notes": "与 scan_flat 互斥（同为 world_stack）；本栈自带 bt_console，持有 3D goal 写入权；super_lio 只换估计器，导航判据/阈值不变；demo 栈，不代替 formal/真机。",
-      "pid_match": "scan_nav_sim.launch",
-      "world_capabilities": [
-        "lidar",
-        "carrier"
-      ]
-    },
-    {
-      "name": "scan_ramp_super",
-      "label": "SCAN 导航（10° 平滑坡，参考路径，super-lio）",
-      "category": "demo",
-      "container": "ros1-slam-sim-viz",
-      "master": "http://roscore:11312",
-      "world": "ramp_scan10.world",
-      "cmd": "roslaunch bringup scan_nav_sim.launch profile:=ramp estimator:=super_lio",
-      "world_stack": true,
-      "goal_authority": "3d",
-      "description": "SCAN+桥+BT 全链坡面 profile，建图 estimator:=super_lio（透传 m2_mapping）；目标 /nav/bt/goal。",
-      "stop_timeout": 25,
-      "notes": "与 scan_ramp 互斥（同为 world_stack）；本栈自带 bt_console（3D 写入权）；super_lio 只换估计器，坡面判据不变；demo 栈。",
       "pid_match": "scan_nav_sim.launch",
       "world_capabilities": [
         "lidar",

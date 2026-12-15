@@ -2,7 +2,7 @@
 """Demo-line sensor survey: move a Gazebo model along a GT path and compare LIO.
 
 This is intentionally SLAM-only: it uses /gazebo/set_model_state (no /cmd_vel,
-no carrier gait/navigation) and starts the faster_lio_adapter sim entry for faster-lio.
+no carrier gait/navigation) and starts the super_lio_adapter sim entry by default.
 """
 import sys as _sys
 from pathlib import Path as _Path

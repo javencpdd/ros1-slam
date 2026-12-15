@@ -9775,3 +9775,54 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   以新增节同步（旧节原文不回改）；`docs --check` 既有 `04 段数 558→559≠537`；`lint` 快照 725 md/断链 41/孤儿 569/戳失真 24/空件 0（既有基线；含本订正提交归档的 r1 L1 报告，证据 `docs_lint.txt`）。
 - **披露**：`V8_*` 除目标旧路径变量外的历史环境变量未动（不在本卡目标）；镜像未重建（Dockerfile 源已更新，容器 exec 登录环境由
   `runtime_env.sh` 覆盖为 canonical/新安装前缀）；旧安装代际保留在 `workspaces/` 历史目录不删；真机/ARM 实载未做。
+
+## 2026-12-15 / T-20261215-09 默认 estimator 全量切 super_lio 与适配层存图
+
+- **默认入口统一 super_lio**：`gazebo_sim/launch/m1_mapping.launch`、`m2_mapping.launch`、`lio_sim.launch`
+  与 `bringup/launch/lio_mapping.launch`、`mode_mapping.launch`、`m2_mapping_sim.launch`、`scan_nav_sim.launch`
+  的 `estimator` 默认均改 `super_lio`（共 7 处；真机 `lio_mapping`/`mode_mapping` 默认走 `super_lio_adapter` +
+  `config/mapping/super_lio.yaml`）；活面 `default="faster_lio"` 清零。保留显式 `estimator:=faster_lio`
+  对比入口（`faster_lio_adapter` + `faster_lio.yaml` / `faster_lio_sim.yaml`），`m2_loop_runner.sh` 与
+  `m2_smoke.sh` Stage C 显式选 faster_lio 保持旧对照口径；`localization_compare.sim_lio_command` 默认改
+  `super_lio_adapter` + `super_lio_sim.yaml`；`gazebo_sim`/`bringup`/`scan` 的 `package.xml` 增
+  `super_lio_adapter` exec_depend；`docker/restart_slam_clean.sh`、`m1_smoke.sh`/`m2_smoke.sh` 清理模式兼容
+  `super_lio_node`。语义标识 `a6_recovery_node --backend-name`、`m2_extrinsic_ab --estimator-mode` 与
+  `robot_extrinsics.json` 的 `estimator.mode=faster_lio` 属标定/定位源选择面，本卡未改并披露。
+- **super_lio 适配层存图**：`navigation/algorithms/mapping/super_lio_adapter/scripts/output_adapter.py`
+  新增项目侧 PCD 累积与停机导出（`save_pcd`/`pcd_save_path`/`pcd_voxel_size`，`/lio/cloud_world` 经首帧重基后
+  累积 x/y/z/intensity，SIGINT/finally 原子写二进制 PCD；拒绝含 `data/maps` 的受管面路径）；
+  `super_lio_adapter/launch/mapping.launch` 增 `pcd_save_path`/`pcd_voxel_size` 参数并恒设
+  `/lio/map/save_map=false`，不依赖上游编译期 ROOT，未改上游 `super_lio` 源码（`PROVENANCE §2` 无需回填）。
+- **Console 主栈统一**：`subprojects/console/console/stacks.json` 16→13 栈：`mapping_m1`/`scan_flat`/`scan_ramp`/
+  `mapping_save` 默认 super_lio（`mapping_m1`/`scan_flat`/`scan_ramp` 直接沿 launch 默认，`mapping_save` 显式
+  `pcd_save:=true pcd_save_path:=/opt/ros1-slam/data/console/saved_maps/mapping_save.pcd`）；删除同义
+  `mapping_m1_super`/`scan_flat_super`/`scan_ramp_super`；`world_registry.json` 去对应绑定，`world_registry.py --check`
+  PASS（8 worlds, 2 maps, 9 stack bindings）；UI/README 文案清掉 faster-lio 主默认表述（保留 faster_lio 仅显式对比）。
+- **安装代际**：x86_sim 重建 `build_key=c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f`
+  （`docker wait` rc=0；`install.ready.json` identity/setup/python inventory sha `3c5c6b29…`/`42e35f97…`/`e4be182d…`）；
+  源与安装的 super_lio_adapter launch/output_adapter、super_lio_sim.yaml、7 个默认 launch、`a6_recovery_node.py`、
+  `localization_compare.py` sha256 全同；`docker/.env`（ignored）`NAV_INSTALL_PREFIX` 由 T-08 代际改指本代际，
+  `ros1-slam-sim` 按 compose 重建，容器登录环境 RPP/plugin/model 指向新前缀、无 `/opt/ros1-slam/sim_ws`，
+  `verify_install.py` rc0；`rospack find super_lio/super_lio_adapter/gazebo_sim/bringup` 全命中新安装。
+- **实跑回归**：安装态容器 `m2_smoke.sh stageA` PASS（10/0，posesrc `/super_lio_output`，drift 0.487≤0.5、
+  点云 10.0Hz、IMU 200Hz、飞点 0.0014、RTF 0.445）；`stageB` PASS（8/0，到达 13.88s、偏差 0.063m、pose 错误 0）。
+  Console（sim-viz 源视图，agent 重启 PID 3106968）：`mapping_m1`/`mapping_save`/`scan_flat`/`scan_ramp` 默认
+  super_lio 节点（`/super_lio_online` `/super_lio_output` `/velodyne_relay`，无 `/faster_lio_online`）；`/Odometry`
+  frame `camera_init→body` 约 8.4–10.1Hz；`mapping_save` 停机由 adapter 导出并归档
+  `data/console/saved_maps/archive/map_20261215_224219.pcd`（61,488 点 / 983,996 B，头 `x y z intensity` 二进制、
+  finite true；日志 `saved PCD ... points=61488`），`data/maps` 根 PCD 0、registry 未改；`scan_flat`/`scan_ramp`
+  `/nav/local/pose` 9.31/9.12Hz、BT RUNNING；`bag_record` 产出 4.0s/1660 条 bag（/Odometry 34 条等）；
+  `loc_sim_hdl` `/hdl_odom` 8.355Hz、`/hdl_odom_gated` 8.687Hz（仅启停/话题观测，R5-01 HDL 仿真发散阻塞在册，
+  不宣称定位 PASS）。显式 faster_lio 对照 `m2_mapping.launch estimator:=faster_lio`（新代际）起 `/faster_lio_online`，
+  `/Odometry` 9.997–10.026Hz、`camera_init→body`，无 super_lio 节点，运行后进程/端口清场。
+- **门禁/测试**：容器新前缀 `test_sim_backends` 6、`test_localization_compare` 6、`test_demo_slam_survey` 2、
+  `test_framework` 31、`test_asset_paths` 13、`test_navigation_app` 20、`test_app_carrier_mode` 16 全 OK；
+  Console 宿主 43 passed、ops 7 passed、JS ALL PASS、Docker entrypoints 11 OK、`world_registry --check` PASS、
+  `check_console.sh` 仅既有 `BT config profile keys` 基线红；`two_floor scene.py` 自检 `changed_or_missing=[]`。
+  `docs --check` 既有 `04 段数 560≠537`（本卡追加后；未改 scope 外 compile_notes）；`lint` 快照见证据 `docs_lint.txt`；
+  活文档 `note/开发避坑指南/04_算法与路径映射.md` 同步 super_lio 默认并刷新坑位预检。
+- **披露**：真机/ARM 实载未做（安全授权边界不变，不宣称已验证）；镜像未重建（沿用 T-08 披露，容器登录环境由
+  `runtime_env.sh` 覆盖为新安装前缀，静态 `.Config.Env` 仍含镜像旧 `GAZEBO_*` 路径）；x86 构建后台包装命令在
+  600s 被截断（89% 处），构建容器继续完成且 `docker wait` rc=0、`install.ready.json` 与安装树完整（证据
+  `build_generation.txt` 注明）；不新增含 `v8` 新命名（修改路径/新增行 v8 均 0）。证据落
+  `note/进度/00_专题/00_v9.1_SUPERLIO_DEFAULT_2026-12-15/`。

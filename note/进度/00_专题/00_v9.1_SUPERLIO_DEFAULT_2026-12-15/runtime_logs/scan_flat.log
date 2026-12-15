@@ -1,0 +1,385 @@
+... logging to /tmp/rl/c6238e76-f893-11f1-b598-3663039f185c/roslaunch-7344fbfcb016-1769209.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/outws/.profiles/x86_sim/src/bringup/launch/scan_nav_sim.launch
+[1mstarted roslaunch server http://7344fbfcb016:33225/[0m
+
+SUMMARY
+========
+
+CLEAR PARAMETERS
+ * /scan_planner_node/
+
+PARAMETERS
+ * /body_pose_topic: /LIO/odom_vehicle
+ * /bt_console/arrival_speed_floor_mps: 0.02
+ * /bt_console/arrival_topic: /nav/bt/arrived
+ * /bt_console/cancel_ack_timeout: 2.0
+ * /bt_console/cancel_ack_topic: /nav/local/cancel...
+ * /bt_console/cancel_input_topic: /nav/bt/cancel
+ * /bt_console/cancel_topic: /nav/local/cancel
+ * /bt_console/execution_request_topic: 
+ * /bt_console/execution_status_topic: 
+ * /bt_console/goal_topic: /nav/bt/goal
+ * /bt_console/lease_topic: /nav/bt/lease
+ * /bt_console/localization_topic: /nav/local/locali...
+ * /bt_console/mission_topic: /nav/bt/goal_mission
+ * /bt_console/out_goal_topic: /nav/bt/goal_request
+ * /bt_console/path_status_topic: /global_path/status
+ * /bt_console/path_topic: /global_path
+ * /bt_console/planner_goal_topic: /scan_planner/goal
+ * /bt_console/planner_result_topic: 
+ * /bt_console/policy_topic: /nav/bt/goal_policy
+ * /bt_console/pose_topic: /nav/local/pose
+ * /bt_console/queue_max: 16
+ * /bt_console/recovery_mode: skip
+ * /bt_console/retry_delay_s: 0.0
+ * /bt_console/retry_max: 1
+ * /bt_console/stop_topic: /robot/teleop/app...
+ * /bt_console/tree_file: /outws/.profiles/...
+ * /bt_console/zmq_pub_port: 5555
+ * /bt_console/zmq_sub_port: 5556
+ * /bt_stage_marker/height: 1.6
+ * /bt_stage_marker/marker_topic: /nav/bt/stage_mar...
+ * /bt_stage_marker/pose_topic: /nav/local/pose
+ * /bt_stage_marker/status_topic: /nav/bt/status
+ * /closed_loop_controller/finish_dist: 0.15
+ * /closed_loop_controller/heading_error_threshold: 0.8
+ * /closed_loop_controller/kp_pos: 1.2
+ * /closed_loop_controller/kp_yaw: 1.5
+ * /closed_loop_controller/max_vx: 0.3
+ * /closed_loop_controller/max_vy: 0.2
+ * /closed_loop_controller/max_vyaw: 1.0
+ * /closed_loop_controller/time_forward: 0.4
+ * /gazebo/enable_ros_network: True
+ * /goal_gate/allowed_callers: /bt_console
+ * /goal_gate/lease_timeout: 1.0
+ * /goal_gate/lease_topic: /nav/bt/lease
+ * /goal_gate/output_topic: /nav/3d/global/goal
+ * /goal_gate/request_topic: /nav/bt/goal_request
+ * /goal_gate/require_acl: True
+ * /goal_gate/require_lease: True
+ * /lio/eva/timer: False
+ * /lio/extrinsic/lidar_imu: [0.0, 0.0, 0.0, 1...
+ * /lio/extrinsic/odom_robo: [0.0, 0.0, 0.0, 0...
+ * /lio/hash_map/hash_capacity: 2000000
+ * /lio/hash_map/vox_resolution: 0.3
+ * /lio/kf/kf_align_gravity: True
+ * /lio/kf/kf_max_iterations: 4
+ * /lio/kf/kf_quit_eps: 0.001
+ * /lio/kf/kf_type: 0
+ * /lio/map/ds_size: 0.25
+ * /lio/map/if_filter: True
+ * /lio/map/map_name: super_lio_map.pcd
+ * /lio/map/save_interval: 500
+ * /lio/map/save_map: False
+ * /lio/map/save_map_dir: map
+ * /lio/output/dense: False
+ * /lio/output/map: True
+ * /lio/output/ml_map: False
+ * /lio/output/plan_env_body: False
+ * /lio/output/plan_env_world: False
+ * /lio/output/planner: False
+ * /lio/output/pub_step: 1
+ * /lio/output/robot: False
+ * /lio/ros/imu_topic: /livox/imu
+ * /lio/ros/lidar_topic: /rslidar_points_velo
+ * /lio/sensor/blind: 0.2
+ * /lio/sensor/enable_downsample: True
+ * /lio/sensor/filter_rate: 1
+ * /lio/sensor/gravity_norm: 9.81
+ * /lio/sensor/imu_na: 0.1
+ * /lio/sensor/imu_nba: 0.0001
+ * /lio/sensor/imu_nbg: 0.0001
+ * /lio/sensor/imu_ng: 0.1
+ * /lio/sensor/imu_type: 1
+ * /lio/sensor/lidar_type: 4
+ * /lio/sensor/maxrange: 60.0
+ * /lio/sensor/voxel_fliter_size: 0.3
+ * /mapping/extrinsic_R: [1.0, 0.0, 0.0, 0...
+ * /mapping/extrinsic_T: [0.0, 0.0, 0.0]
+ * /mapping/extrinsic_est_en: False
+ * /publish/tf_imu_frame: lio_body_raw
+ * /robot_description: <?xml version="1....
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /safe_cmd_vel_mux/mux_config: /outws/.profiles/...
+ * /scan_arrival_monitor/goal_topic: /scan_planner/goal
+ * /scan_arrival_monitor/pose_topic: /LIO/odom_vehicle
+ * /scan_arrival_monitor/settle_s: 1.0
+ * /scan_arrival_monitor/tol_arrive: 0.2
+ * /scan_bt_bridge/arrived_topic: /robot/scan/arrived
+ * /scan_bt_bridge/bspline_topic: /planning/bspline
+ * /scan_bt_bridge/bt_arrived_topic: /nav/bt/arrived
+ * /scan_bt_bridge/frame: camera_init
+ * /scan_bt_bridge/goal_topic: /scan_planner/goal
+ * /scan_bt_bridge/path_status_topic: /global_path/status
+ * /scan_bt_bridge/path_topic: /global_path
+ * /scan_bt_bridge/pose_in_topic: /LIO/odom_vehicle
+ * /scan_bt_bridge/pose_out_topic: /nav/local/pose
+ * /scan_bt_bridge/publish_reference_path: False
+ * /scan_bt_bridge/samples: 120
+ * /scan_cloud_ground_filter/distance: 0.08
+ * /scan_cloud_ground_filter/dst_topic: /LIO/clouds_lidar...
+ * /scan_cloud_ground_filter/iterations: 80
+ * /scan_cloud_ground_filter/min_z: 0.0
+ * /scan_cloud_ground_filter/self_radius: 0.35
+ * /scan_cloud_ground_filter/src_topic: /LIO/clouds_lidar
+ * /scan_planner_node/fsm/emergency_time_: 1.0
+ * /scan_planner_node/fsm/fail_safe: True
+ * /scan_planner_node/fsm/is_real_world: True
+ * /scan_planner_node/fsm/max_replan_fail_count: 1000
+ * /scan_planner_node/fsm/navi_mode: 1
+ * /scan_planner_node/fsm/planning_horizon: 3.5
+ * /scan_planner_node/fsm/thresh_no_replan: 0.1
+ * /scan_planner_node/fsm/thresh_replan: 1.0
+ * /scan_planner_node/grid_map/body_height: 0.3
+ * /scan_planner_node/grid_map/cloud_is_world: False
+ * /scan_planner_node/grid_map/cx: 317.19183349609375
+ * /scan_planner_node/grid_map/cy: 256.4806823730469
+ * /scan_planner_node/grid_map/depth_filter_margin: 1
+ * /scan_planner_node/grid_map/depth_filter_maxdist: 3.0
+ * /scan_planner_node/grid_map/depth_filter_mindist: 0.3
+ * /scan_planner_node/grid_map/double_cylinder_offset: 0.12
+ * /scan_planner_node/grid_map/double_cylinder_radius: 0.18
+ * /scan_planner_node/grid_map/fx: 609.5884399414062
+ * /scan_planner_node/grid_map/fy: 609.22021484375
+ * /scan_planner_node/grid_map/k_depth_scaling_factor: 1000.0
+ * /scan_planner_node/grid_map/map_sliding_thresh: 0.2
+ * /scan_planner_node/grid_map/max_ray_length: 5.0
+ * /scan_planner_node/grid_map/need_extrinsic: False
+ * /scan_planner_node/grid_map/obstacles_inflation_z_down: 0.1
+ * /scan_planner_node/grid_map/obstacles_inflation_z_up: 0.1
+ * /scan_planner_node/grid_map/p_hit: 0.85
+ * /scan_planner_node/grid_map/p_max: 0.98
+ * /scan_planner_node/grid_map/p_min: 0.12
+ * /scan_planner_node/grid_map/p_miss: 0.3
+ * /scan_planner_node/grid_map/p_occ: 0.8
+ * /scan_planner_node/grid_map/resolution: 0.05
+ * /scan_planner_node/grid_map/sensor_type: lidar
+ * /scan_planner_node/grid_map/skip_pixel: 2
+ * /scan_planner_node/grid_map/sliding_map_size_x: 10.0
+ * /scan_planner_node/grid_map/sliding_map_size_y: 10.0
+ * /scan_planner_node/grid_map/sliding_map_size_z: 5.0
+ * /scan_planner_node/grid_map/vis_height: 0.3
+ * /scan_planner_node/manager/control_points_distance: 0.2
+ * /scan_planner_node/manager/feasibility_tolerance: 0.5
+ * /scan_planner_node/manager/max_acc: 0.5
+ * /scan_planner_node/manager/max_jerk: 4.0
+ * /scan_planner_node/manager/max_vel: 0.4
+ * /scan_planner_node/manager/planning_horizon: 3.5
+ * /scan_planner_node/optimization/acc_tolerance: 1.0
+ * /scan_planner_node/optimization/dist0: 0.2
+ * /scan_planner_node/optimization/lambda_collision: 1.0
+ * /scan_planner_node/optimization/lambda_feasibility: 0.1
+ * /scan_planner_node/optimization/lambda_fitness: 1.0
+ * /scan_planner_node/optimization/lambda_smooth: 1.0
+ * /scan_planner_node/optimization/max_acc: 0.5
+ * /scan_planner_node/optimization/max_vel: 0.4
+ * /scan_planner_node/optimization/vel_tolerance: 1.0
+ * /sim_speed_cap/rate: 2.0
+ * /sim_speed_cap/topic: /nav/safety/speed...
+ * /sim_speed_cap/value: 0.5
+ * /super_lio_output/child_frame_id: body
+ * /super_lio_output/frame_id: camera_init
+ * /super_lio_output/input_cloud: /lio/cloud_world
+ * /super_lio_output/input_odom: /lio/odom
+ * /super_lio_output/output_cloud: /cloud_registered
+ * /super_lio_output/output_odom: /Odometry
+ * /super_lio_output/pcd_save_path: /home/ros1-slam/d...
+ * /super_lio_output/pcd_voxel_size: 0.0
+ * /super_lio_output/save_pcd: False
+ * /use_sim_time: True
+ * /velodyne_relay/input_topic: /rslidar_points
+ * /velodyne_relay/output_topic: /rslidar_points_velo
+
+NODES
+  /
+    bt_console (nav_bt/bt_console)
+    bt_stage_marker (nav_bt/bt_stage_marker.py)
+    closed_loop_controller (scan_planner/closed_loop_controller)
+    gazebo (gazebo_ros/gzserver)
+    goal_gate (nav_bt/goal_gate.py)
+    lio_cloud_relay (topic_tools/relay)
+    lio_odom_imu_relay (topic_tools/relay)
+    lio_odom_vehicle_relay (topic_tools/relay)
+    liveness_m6 (rostopic/rostopic)
+    map_to_lio_world (tf2_ros/static_transform_publisher)
+    map_to_odom_compat (tf2_ros/static_transform_publisher)
+    robot_state_publisher (robot_state_publisher/robot_state_publisher)
+    safe_cmd_vel_mux (navigation_safety/safe_cmd_vel_mux.py)
+    scan_arrival_monitor (scan/scan_arrival_monitor.py)
+    scan_bt_bridge (scan/scan_bt_bridge.py)
+    scan_cloud_ground_filter (scan/scan_cloud_ground_segment.py)
+    scan_planner_node (scan_planner/scan_planner_node)
+    sim_adapter (drivers/sim_adapter.py)
+    sim_speed_cap (gazebo_sim/sim_speed_cap.py)
+    spawn_planar (gazebo_ros/spawn_model)
+    super_lio_online (super_lio/super_lio_node)
+    super_lio_output (super_lio_adapter/output_adapter.py)
+    velodyne_relay (super_lio_adapter/velodyne_relay.py)
+    world_to_camera_init (tf2_ros/static_transform_publisher)
+[33m[ WARN] [1797345773.721730959]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1215 14:42:54.030359 1770079 ROSWrapper.cpp:14] [32m ---> [Param] map/save_map: false[0m
+I1215 14:42:54.089612 1770079 ROSWrapper.cpp:201] [32m ---> Using Lidar type: VELO32[0m
+I1215 14:42:54.149519 1770079 super_lio.cpp:86] [32m ---> [SuperLIO]: initialized.[0m
+[33m[ WARN] [1797345774.277447137]: [closed_loop_controller] ready.[0m
+hit: 1.7346
+miss: -0.847298
+min log: -1.99243
+max: 3.89182
+thresh log: 1.38629
+Traceback (most recent call last):
+  File "/opt/ros1-slam/ws/devel/lib/navigation_safety/safe_cmd_vel_mux.py", line 15, in <module>
+    exec(compile(fh.read(), python_script, 'exec'), context)
+  File "/outws/.profiles/x86_sim/src/navigation_safety/scripts/safe_cmd_vel_mux.py", line 20, in <module>
+    from velocity_limit import clamp
+ModuleNotFoundError: No module named 'velocity_limit'
+[0m[ INFO] [1797345775.740781671]: Finished loading Gazebo ROS API Plugin.[0m
+[0m[ INFO] [1797345775.745021276]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
+[0m[ INFO] [1797345776.531482410]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
+[0m[ INFO] [1797345776.676696035, 0.040000000]: Physics dynamic reconfigure ready.[0m
+[0m[ INFO] [1797345777.357766709, 0.115000000]: load csv file name:/outws/.profiles/x86_sim/src/livox_laser_simulation/scan_mode/mid360-real-centr.csv[0m
+cannot convert str:
+data size:800000
+I1215 14:43:15.085175 1770079 super_lio.cpp:94] [32m ---> [SuperLIO]: KF init done[0m
+I1215 14:43:16.638293 1770079 super_lio.cpp:103] [32m ---> [SuperLIO]: Map init done[0m
+[0m[ INFO] [1797345797.141542097, 1.328000000]: [SCANReplanFSM] Set RViz goal height from initial body_pose z: -0.015[0m
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+[FSM]: state: INIT
+wait for goal.
+terminate called after throwing an instance of 'boost::wrapexcept<boost::lock_error>'
+  what():  boost: mutex lock failed in pthread_mutex_lock: Invalid argument
+[0m[ INFO] [1797345796.858662260, 1.219000000]: advertised as /LIO/odom_vehicle
+[0m
+[0m[ INFO] [1797345796.859015921, 1.219000000]: advertised as /LIO/odom_imu
+[0m
+[0m[ INFO] [1797345774.413601719]: [bt] pose-based arrival mode (no planner_result_topic)[0m
+[0m[ INFO] [1797345774.427474140]: [bt] external arrival signal mode: /nav/bt/arrived[0m
+[0m[ INFO] [1797345774.485337756]: [bt] localization gate: /nav/local/localization_ok[0m
+[0m[ INFO] [1797345774.485415455]: [bt] cancel in /nav/bt/cancel, out /nav/local/cancel, ack in /nav/local/cancel_ack, policy in /nav/bt/goal_policy, mission in /nav/bt/goal_mission[0m
+[0m[ INFO] [1797345774.496425104]: [bt] tree loaded: /outws/.profiles/x86_sim/src/nav_bt/trees/navigate_with_planner.xml[0m
+[0m[ INFO] [1797345774.496621796]: [bt] planner input /scan_planner/goal, status /global_path/status[0m
+[0m[ INFO] [1797345774.496672424]: [bt] Groot2 ZMQ publisher ports 5555/5556[0m
+des manager
+[INFO] [1797345775.185405, 0.000000]: SCAN arrival monitor up: pose=/LIO/odom_vehicle goal=/scan_planner/goal tol=0.20 settle=1.0
+[WARN] [1797345775.599443, 0.000000]: [bt_stage_marker] wait /nav/local/pose
+[INFO] [1797345775.229403, 0.000000]: [goal-gate] /nav/bt/goal_request -> /nav/3d/global/goal (lease=/nav/bt/lease, timeout=1.0s, acl=True, allowed=/bt_console)
+[INFO] [1797345775.358610, 0.000000]: scan_bt_bridge up: bspline=/planning/bspline path=/global_path status=/global_path/status arrived=/robot/scan/arrived->/nav/bt/arrived pose=/LIO/odom_vehicle->/nav/local/pose cancel=/nav/bt/cancel->/nav/local/cancel_ack cancel_cmd=/robot/safety/cancel_cmd_vel@20Hz
+[INFO] [1797345775.367807, 0.000000]: SCAN arrival=False
+[INFO] [1797345775.032986, 0.000000]: ground segment up: /LIO/clouds_lidar -> /LIO/clouds_lidar_ground_filtered (distance=0.08 iterations=80 self_r=0.35)
+Traceback (most recent call last):
+  File "/outws/.profiles/x86_sim/src/gazebo_sim/scripts/sim_speed_cap.py", line 18, in <module>
+    rate.sleep()
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
+    sleep(self._remaining(curr_time))
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
+    raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
+rospy.exceptions.ROSInterruptException: ROS shutdown request
+[INFO] [1797345775.005760, 0.000000]: [velodyne_relay] /rslidar_points -> /rslidar_points_velo
+[0m[ INFO] [1797345778.889333863, 0.115000000]: ros topic name:/livox/lidar[0m
+[0m[ INFO] [1797345778.889409007, 0.115000000]: ros frame id: rslidar[0m
+[0m[ INFO] [1797345778.889424693, 0.115000000]: R4-01C world-pose-sync active[0m
+[0m[ INFO] [1797345778.958046655, 0.115000000]: scan info size:800000[0m
+[0m[ INFO] [1797345778.960215899, 0.115000000]: sample:20000[0m
+[0m[ INFO] [1797345778.960245889, 0.115000000]: downsample:1[0m
+[0m[ INFO] [1797345778.960258798, 0.115000000]: publish_pointcloud_type: 3[0m
+[0m[ INFO] [1797345793.476436766, 0.115000000]: <initialOrientationAsReference> is unset, using default value of false to comply with REP 145 (world as orientation reference)[0m
+[0m[ INFO] [1797345793.476651395, 0.115000000]: <robotNamespace> set to: //[0m
+[0m[ INFO] [1797345793.476679558, 0.115000000]: <topicName> set to: /livox/imu[0m
+[0m[ INFO] [1797345793.476713067, 0.115000000]: <frameName> set to: rslidar[0m
+[0m[ INFO] [1797345793.476771393, 0.115000000]: <updateRateHZ> set to: 200[0m
+[0m[ INFO] [1797345793.476810041, 0.115000000]: <gaussianNoise> set to: 0.01[0m
+[0m[ INFO] [1797345793.476956095, 0.115000000]: <xyzOffset> set to: 0 0 0[0m
+[0m[ INFO] [1797345793.477047688, 0.115000000]: <rpyOffset> set to: 0 -0 0[0m
+[0m[ INFO] [1797345793.600573495, 0.115000000]: [lite3_planar_drive] loaded: mode=dynamic cmd=cmd_vel odom=/sim/odom_gt base=base_link[0m
+[0m[ INFO] [1797345796.306424140, 1.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.000,0.000) w_phy=(0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797345799.067286093, 2.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.000,0.000) w_phy=(0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797345801.681185433, 3.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.000,0.000) w_phy=(0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797345804.402717123, 4.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.000,0.000) w_phy=(0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797345806.882191983, 5.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.000,0.000) w_phy=(0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797345809.271305312, 6.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797345811.704872252, 7.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,0.000) w_phy=(-0.000,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797345814.004371735, 8.003000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1797345816.588281815, 9.003000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1797345818.905356493, 10.002000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1797345821.330221103, 11.003000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[0m[ INFO] [1797345823.844595834, 12.003000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,-0.000,0.000) w_phy=(0.000,0.000,-0.000) mode=dynamic[0m
+[INFO] [1797345774.923697, 0.000000]: [sim_adapter] up: mode=adapt input=custommsg time-unit=s rate_lidar=10 rate_imu=200 no_imu=True
+[31m[safe_cmd_vel_mux-10] process has died [pid 1770214, exit code 1, cmd /opt/ros1-slam/ws/devel/lib/navigation_safety/safe_cmd_vel_mux.py __name:=safe_cmd_vel_mux __log:=/tmp/rl/c6238e76-f893-11f1-b598-3663039f185c/safe_cmd_vel_mux-10.log].
+log file: /tmp/rl/c6238e76-f893-11f1-b598-3663039f185c/safe_cmd_vel_mux-10*.log[0m
+
+[1mROS_MASTER_URI=http://roscore:11312[0m
+]2;/outws/.profiles/x86_sim/src/bringup/launch/scan_nav_sim.launch http://roscore:11312
+[1mprocess[gazebo-1]: started with pid [1770065][0m
+[1mprocess[robot_state_publisher-2]: started with pid [1770069][0m
+[1mprocess[spawn_planar-3]: started with pid [1770071][0m
+[1mprocess[sim_adapter-4]: started with pid [1770072][0m
+[1mprocess[velodyne_relay-5]: started with pid [1770073][0m
+[1mprocess[super_lio_online-6]: started with pid [1770079][0m
+[1mprocess[super_lio_output-7]: started with pid [1770081][0m
+[1mprocess[map_to_lio_world-8]: started with pid [1770082][0m
+[1mprocess[map_to_odom_compat-9]: started with pid [1770146][0m
+[1mprocess[safe_cmd_vel_mux-10]: started with pid [1770214][0m
+[1mprocess[liveness_m6-11]: started with pid [1770283][0m
+[1mprocess[sim_speed_cap-12]: started with pid [1770285][0m
+[1mprocess[lio_odom_vehicle_relay-13]: started with pid [1770320][0m
+[1mprocess[lio_odom_imu_relay-14]: started with pid [1770364][0m
+[1mprocess[lio_cloud_relay-15]: started with pid [1770408][0m
+[1mprocess[world_to_camera_init-16]: started with pid [1770415][0m
+[1mprocess[scan_cloud_ground_filter-17]: started with pid [1770427][0m
+[1mprocess[scan_planner_node-18]: started with pid [1770490][0m
+[1mprocess[closed_loop_controller-19]: started with pid [1770520][0m
+[1mprocess[scan_arrival_monitor-20]: started with pid [1770569][0m
+[1mprocess[scan_bt_bridge-21]: started with pid [1770663][0m
+[1mprocess[bt_console-22]: started with pid [1770736][0m
+[1mprocess[goal_gate-23]: started with pid [1770746][0m
+[1mprocess[bt_stage_marker-24]: started with pid [1770756][0m
+[1m[spawn_planar-3] process has finished cleanly
+log file: /tmp/rl/c6238e76-f893-11f1-b598-3663039f185c/spawn_planar-3*.log[0m
+[bt_stage_marker-24] killing on exit
+[goal_gate-23] killing on exit
+[bt_console-22] killing on exit
+[scan_bt_bridge-21] killing on exit
+[scan_arrival_monitor-20] killing on exit
+[closed_loop_controller-19] killing on exit
+[scan_planner_node-18] killing on exit
+[scan_cloud_ground_filter-17] killing on exit
+[world_to_camera_init-16] killing on exit
+[lio_cloud_relay-15] killing on exit
+[lio_odom_imu_relay-14] killing on exit
+[lio_odom_vehicle_relay-13] killing on exit
+[sim_speed_cap-12] killing on exit
+[liveness_m6-11] killing on exit
+[map_to_odom_compat-9] killing on exit
+[map_to_lio_world-8] killing on exit
+[super_lio_output-7] killing on exit
+[super_lio_online-6] killing on exit
+[velodyne_relay-5] killing on exit
+[sim_adapter-4] killing on exit
+[robot_state_publisher-2] killing on exit
+[gazebo-1] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

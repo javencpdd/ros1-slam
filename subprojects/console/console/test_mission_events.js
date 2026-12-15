@@ -146,11 +146,13 @@ check(js.indexOf('el.mode.value') < 0 && js.indexOf("el.mode.addEventListener") 
       html.indexOf('id="mode"') < 0,
       '2D/3D backend selector removed');
 // T-20261215-07: unified test yard replaces single-asset page options; only one NIST world.
-check(html.indexOf('16 栈') >= 0 && html.indexOf('17 栈') < 0 &&
+check(html.indexOf('13 栈') >= 0 && html.indexOf('16 栈') < 0 && html.indexOf('17 栈') < 0 &&
       html.indexOf('<code>sim_nist</code>') < 0 &&
       html.indexOf('sim_nist_s020x170') >= 0 &&
-      html.indexOf('test_yard') >= 0,
-      'console.html lists 16 stacks with unified test_yard and scaled NIST only');
+      html.indexOf('test_yard') >= 0 &&
+      html.indexOf('mapping_m1_super') < 0 && html.indexOf('scan_flat_super') < 0 &&
+      html.indexOf('scan_ramp_super') < 0,
+      'console.html lists 13 stacks with unified test_yard and scaled NIST only');
 check(js.indexOf("'test_yard'") >= 0 &&
       js.indexOf("'nist_stairs_120_s020x170'") >= 0 &&
       js.indexOf("'stair_lab_stairs_easy'") < 0 &&

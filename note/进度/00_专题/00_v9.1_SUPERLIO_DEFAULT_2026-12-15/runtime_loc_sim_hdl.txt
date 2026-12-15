@@ -1,0 +1,27 @@
+=== runtime loc_sim_hdl (Console agent; HDL stack unaffected by estimator default) ===
+2026-12-15T14:45:28Z
+--- start loc_sim_hdl ---
+True started (pid 1807255)
+--- rosnode lio/hdl subset ---
+/hdl_gate
+/hdl_localization_nodelet
+/hdl_status_adapter
+--- /hdl_odom head ---
+header: 
+  seq: 25
+  stamp: 
+    secs: 2
+    nsecs: 911000000
+  frame_id: "map"
+child_frame_id: "base_link"
+pose: 
+  pose: 
+    position: 
+--- hz /hdl_odom ---
+average rate: 8.355
+--- hz /hdl_odom_gated ---
+average rate: 8.687
+--- stop loc_sim_hdl ---
+True stopped
+--- R5-01 disclosure ---
+loc_sim_hdl is startup/topic observation only; R5-01 HDL sim divergence blocker remains open (not localization PASS).

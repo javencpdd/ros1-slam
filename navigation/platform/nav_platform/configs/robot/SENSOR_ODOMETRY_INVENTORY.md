@@ -21,7 +21,7 @@ NDT 点云定位、腿式里程转发、纯运动学积分、仿真真值直给�
 | 惯性融合 | `src/laser_mapping.cc:279-280`「IMU process, kf prediction, undistortion」；`include/imu_processing.hpp:23,37-38` IMU 递推＋点云去畸变。**是 IESKF 前向传播，不是 GTSAM 式预积分因子** |
 | 输入 | `src/laser_mapping.cc:244-255` 只订两个：`common/lid_topic`（点云）与 `common/imu_topic`（IMU），**无任何图像订阅** |
 | 输出 | `src/laser_mapping.cc:265` `/Odometry`（`camera_init → body`）＋ `/cloud_registered` 等 |
-| 启动 | `navigation/algorithms/mapping/faster_lio_adapter/launch/mapping.launch`（真机，机器参数由 `bringup/config/mapping/faster_lio.yaml` 注入）／`gazebo_sim/launch/lio_sim.launch`（仿真）；`faster_lio_adapter` 只起算法，无 `.cpp/.h` |
+| 启动 | 默认 `super_lio_adapter/launch/mapping.launch`（真机参数 `bringup/config/mapping/super_lio.yaml`；仿真 `super_lio_sim.yaml`）／`gazebo_sim/launch/lio_sim.launch`（默认 super_lio）；`faster_lio_adapter` 为显式对比入口；adapter 只起算法，无 `.cpp/.h` |
 | 在册登记 | `nav_platform/registry/data/manifests/manifest_odometry_faster_lio.json:3,13-20` 角色 `odometry`；graph 中 `graph_faster_lio.yaml:4-6` 等 12 处引用 |
 
 IMU 源（Q12 分支）：真机 `bringup/config/mapping/faster_lio.yaml:3-6` 用 Mid-360 内置

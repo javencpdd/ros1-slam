@@ -5,12 +5,12 @@
        profile:=ramp  ：ramp_scan10.world（10° 平滑坡），navi_mode=3（参考路径），
                         壳侧地面平面分割，坡面控制/优化器/BT 到达预算
 
-       链：m2_gazebo（含载体/雷达）→ m2_mapping（estimator:=faster_lio|super_lio，缺省 faster_lio）→ 60_safety（mux）
+       链：m2_gazebo（含载体/雷达）→ m2_mapping（estimator:=super_lio|faster_lio，缺省 super_lio）→ 60_safety（mux）
            → sim_speed_cap（0.5，解 mux 盲限速）→ 70_scan → scan_bt_nav（BT+桥）
        目标入口 /nav/bt/goal；到达 /robot/scan/arrived → /nav/bt/arrived。
        真机链见 scan_nav_real.launch（另件；不启 Gazebo/LIO/mux 仿真件）。 -->
   <arg name="profile" default="flat"/>
-  <arg name="estimator" default="faster_lio"/>  <!-- faster_lio | super_lio；透传给 m2_mapping.launch，默认不变 -->
+  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比）；透传 m2_mapping.launch -->
   <arg name="gui" default="false"/>
   <arg name="flat_world" default="$(find gazebo_sim)/worlds/m1_world.world"/>
   <arg name="ramp_world" default="$(find gazebo_sim)/worlds/ramp_scan10.world"/>

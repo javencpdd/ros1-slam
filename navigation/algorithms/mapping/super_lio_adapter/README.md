@@ -3,7 +3,7 @@
 > 最新更新时间：2026-12-15 CST。T-20261215-02：算法本体在 `../super_lio/`，机器参数在
 > `robots/bringup/config/mapping/super_lio.yaml`，仿真参数在
 > `subprojects/simulation/ws/src/gazebo_sim/config/super_lio_sim.yaml`。
-> 默认 estimator 仍是 faster_lio；本包只在显式选择 `estimator:=super_lio` 时启用。
+> T-20261215-09 起所有默认 estimator 入口统一 super_lio；faster_lio 仅保留显式对比入口。
 
 ## 参数（与 faster_lio_adapter 同契约）
 
@@ -12,7 +12,9 @@
 | `config` | 必填 | 机器参数 yaml 全路径（本包不猜机器路径） |
 | `use_sim_time` | `false` | 真机 false，Gazebo true |
 | `liveness` | `true` | 发 `/robot/liveness/m1_slam`（仿真传 false） |
-| `pcd_save` | `yaml` | 仅显式传 true/false 才覆盖 `/lio/map/save_map`；不传尊重机器 yaml |
+| `pcd_save` | `yaml` | 仅 `true` 时由适配层导出 PCD（`false`/`yaml` 不导出）；不驱动上游 `/lio/map/save_map`（恒 false） |
+| `pcd_save_path` | `/tmp/super_lio_map.pcd` | 适配层导出目标；`true` 时 SIGINT/停机写二进制 PCD（x y z intensity），拒绝 `data/maps/` 正式面 |
+| `pcd_voxel_size` | `0.0` | 导出前可选体素下采样（m；0=不降采样） |
 | `name` | `super_lio_online` | super_lio 节点名 |
 | `input_cloud` | `/rslidar_points` | 输入点云话题 |
 | `relay_cloud` | `/rslidar_points_velo` | velodyne 布局输出；须与 config 的 `lio.ros.lidar_topic` 一致 |
@@ -47,11 +49,13 @@ super_lio 原生：`/lio/odom`（`frame_id=world`，IMU 系位姿，lidar 频率
 - super_lio 的 odom 是 IMU 系（body），经 T0^-1 重基后与 faster_lio camera_init 同义；
   两者都不做 lidar 系再变换。若下游要 lidar 系点云，需按 `lio.extrinsic.lidar_imu` 另变换，
   本包不隐式做。
-- super_lio 的 `save_map` 路径由编译期 `ROOT`（源码视图）拼接，机器上不可控；本包默认
-  `save_map: false`，建图存盘仍由 faster_lio 链负责（本卡不宣称 super_lio 可用于出图）。
+- super_lio 的 `save_map` 路径由编译期 `ROOT`（源码视图）拼接，机器上不可控；本包启动面强制
+  `/lio/map/save_map=false`。`pcd_save=true` 时由 `output_adapter.py` 项目侧累积并导出二进制 PCD
+  到 `pcd_save_path`（Console `mapping_save` 写入 `data/console/saved_maps/mapping_save.pcd`
+  并由 agent 归档；不写受管 `data/maps/` 面）；不依赖上游 `save_map` 编译期路径。
 
 ## 选择入口
 
-`m1_mapping.launch`、`m2_mapping.launch`、`lio_sim.launch` 增加
-`estimator:=faster_lio|super_lio`（默认 faster_lio）。真机 `mode_mapping`/`lio_mapping`
-本卡不切默认（另裁）。
+`m1_mapping.launch`、`m2_mapping.launch`、`lio_sim.launch`、`scan_nav_sim.launch` 与真机
+`lio_mapping.launch`/`mode_mapping.launch` 均以 `super_lio` 为默认（显式 `estimator:=faster_lio`
+可退回 faster_lio 对比入口，非默认）。真机/ARM 实载仍 NOT_RUN，不宣称已验证。

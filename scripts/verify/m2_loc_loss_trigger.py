@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Localization-loss stimulus for the M2 localization-loss case.
 
-On the local pose estimate crossing the trigger line, kill the Faster-LIO
-odometry producer, wait for the Safety to withdraw and the carrier to stop,
-then restart the producer.  The old mission must not resume by itself after
+On the local pose estimate crossing the trigger line, kill the configured LIO
+odometry producer (default super_lio; faster_lio for explicit contrast), wait
+for the Safety to withdraw and the carrier to stop, then restart the producer.  The old mission must not resume by itself after
 recovery; a fresh operator goal is required.  Events are written to JSONL so
 the raw loop record can be aligned without using GT in any decision.
 """
@@ -28,7 +28,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pose-topic', default='/nav/local/pose_plan')
     ap.add_argument('--trigger-x', type=float, default=4.9)
-    ap.add_argument('--lio-node', default='/faster_lio_online')
+    ap.add_argument('--lio-node', default='/super_lio_online')
     ap.add_argument('--restart-delay-s', type=float, default=6.0)
     ap.add_argument('--restart-log', default='/out/locloss_lio_restart.log')
     ap.add_argument('--events', default='/out/m2_locloss_events.jsonl')
@@ -54,9 +54,14 @@ def main():
                 time.monotonic() - state['fired_at'] >= args.restart_delay_s:
             state['restarted'] = True
             log = open(args.restart_log, 'ab')
-            subprocess.Popen(['rosrun', 'faster_lio', 'run_mapping_online',
-                              '__name:=faster_lio_online'],
-                             stdout=log, stderr=subprocess.STDOUT,
+            node_name = args.lio_node.lstrip('/')
+            if 'super_lio' in node_name:
+                command = ['rosrun', 'super_lio', 'super_lio_node',
+                           '__name:=' + node_name]
+            else:
+                command = ['rosrun', 'faster_lio', 'run_mapping_online',
+                           '__name:=' + node_name]
+            subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
                              env=dict(os.environ))
             write_event(args.events, 'lio_restarted', x=state['x'])
         rate.sleep()

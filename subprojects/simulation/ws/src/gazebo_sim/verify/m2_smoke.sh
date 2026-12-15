@@ -43,7 +43,7 @@ else
 fi
 if [ "$INSTALL_MODE" = "1" ]; then
   echo "[m2] MODE=install prefix=$NAV_INSTALL_PREFIX"
-  for _p in gazebo_sim bringup faster_lio_adapter livox_laser_simulation; do
+  for _p in gazebo_sim bringup super_lio super_lio_adapter faster_lio_adapter livox_laser_simulation; do
     echo "[m2] rospack $_p = $(rospack find "$_p" 2>/dev/null || echo ABSENT)"
   done
 else
@@ -87,10 +87,10 @@ wait_topic() {  # D-M2-P4（D-M1-3 同款修法移植）：启动窗内单次长
   done
   return 1
 }
-PAT='roslaunch|rosmaster|rosout|gzserver|gzclient|move_base_flex|topic_tools|sim_adapter|m2_free_map|m2_cmd_relay|m2_tf_fresh|hdl_nodelet|run_mapping_online'
+PAT='roslaunch|rosmaster|rosout|gzserver|gzclient|move_base_flex|topic_tools|sim_adapter|m2_free_map|m2_cmd_relay|m2_tf_fresh|hdl_nodelet|super_lio_node|run_mapping_online'
 # 自有标识（R22 二）：差集命中者命令行含其中之一才判死；**禁按 PID 硬编码白名单**（R22 四），
 #   既存命中一律靠「与基线快照取差集」自然排除，不写死任何 PID。
-OWN='m2_tf_fresh|m2_free_map|m2_cmd_relay|gzserver|rosmaster --core -p 11313'
+OWN='m2_tf_fresh|m2_free_map|m2_cmd_relay|gzserver|super_lio_node|rosmaster --core -p 11313'
 PORTS="11311 11312 11313 11345"
 # [R26 落地 2026-10-08] 退净判据四函数（port_cnt／port_ids／probe_sens_check／exitbase_snapshot／exitclean_check）
 #   搬到同目录 m2_exitclean_lib.sh：她 R26 的验收判据要求「改件后随批做一次已知态标定」，而标定必须跑在
@@ -102,7 +102,7 @@ source "$SIM_PKG/verify/m2_exitclean_lib.sh"
 
 kill_all() { rosnode kill -a 2>/dev/null; sleep 3
   pkill -f gzserver 2>/dev/null; pkill -f gzclient 2>/dev/null
-  pkill -f run_mapping_online 2>/dev/null; pkill -f sim_adapter 2>/dev/null
+  pkill -f run_mapping_online 2>/dev/null; pkill -f super_lio_node 2>/dev/null; pkill -f sim_adapter 2>/dev/null
   pkill -f hdl_nodelet 2>/dev/null; pkill -f move_base_flex 2>/dev/null
   # [C8 返工修正 2026-10-08] 入口改指 TOP 后命令为 roslaunch bringup mode_sim_*.launch，
   #   不含 "m2_" ⇒ 原模式漏网（stageB 活体回归实测：roslaunch+rosmaster 存活、11313 未释放）。
@@ -208,7 +208,7 @@ def on_imu(m):  # F4：iq 全程更新（供初始等待/转向判据）；频�
     S['imu_m'] += 1; st = m.header.stamp.to_sec()
     if S['imu_t0'] is None: S['imu_t0'] = st
     S['imu_t1'] = st
-rospy.Subscriber('/sim/odom_gt', Odometry, lambda m: S.update(odom=m), queue_size=2)  # 批1/F-D：插件世界位里程计改名；/Odometry 归 faster_lio
+rospy.Subscriber('/sim/odom_gt', Odometry, lambda m: S.update(odom=m), queue_size=2)  # 批1/F-D：插件世界位里程计改名；/Odometry 归 LIO
 rospy.Subscriber('/rslidar_points', PointCloud2, on_pts, queue_size=1)
 rospy.Subscriber('/livox/imu', Imu, on_imu, queue_size=1)
 def _on_gt_states(m):
@@ -363,7 +363,7 @@ rospy.init_node('m2_stage_b')
 S=dict(gt=None,odom=None,pose=None,obs_at=None,loc=None,bts=None,goal_sent=False,poseerr=0)
 rospy.Subscriber('/gazebo/model_states', ModelStates, lambda m:[S.update(gt=(p.position.x,p.position.y))
     for p,n in zip(m.pose,m.name) if n=='lite3_planar'] and None, queue_size=1)
-rospy.Subscriber('/sim/odom_gt', Odometry, lambda m:S.update(odom=m), queue_size=2)  # 批1/F-D：/Odometry 归 faster_lio
+rospy.Subscriber('/sim/odom_gt', Odometry, lambda m:S.update(odom=m), queue_size=2)  # 批1/F-D：/Odometry 归 LIO
 rospy.Subscriber('/nav/local/pose', PoseStamped, lambda m:S.update(pose=m), queue_size=1)
 rospy.Subscriber('/nav/local/obstacles', String,
                  lambda m:S.update(obs_at=rospy.get_rostime().to_sec()), queue_size=1)
@@ -582,7 +582,7 @@ stage_c() {
   # 表现为 "驱动未产出结果文件"。这里先按进程面清干净再起。
   pkill -f gzserver 2>/dev/null; pkill -f gzclient 2>/dev/null
   pkill -f "roslaunch.*m2_" 2>/dev/null; pkill -f "roslaunch.*mode_sim_" 2>/dev/null
-  pkill -f run_mapping_online 2>/dev/null; pkill -f sim_adapter 2>/dev/null
+  pkill -f run_mapping_online 2>/dev/null; pkill -f super_lio_node 2>/dev/null; pkill -f sim_adapter 2>/dev/null
   pkill -f "rosmaster --core -p 11313" 2>/dev/null
   sleep 4
   SEG=C
@@ -597,7 +597,8 @@ stage_c() {
   prime_lidar C1
   wait_topic /rslidar_points 480 || { echo "FAIL C: /rslidar_points 未出"; return 1; }
   wait_topic /livox/imu 300 || { echo "FAIL C: /livox/imu 未出"; return 1; }
-  roslaunch gazebo_sim m2_mapping.launch pcd_save:=true > "$LOGDIR/mappingC.log" 2>&1 &
+  # Stage C 的 HDL 重定位沿用旧样张 PCD 路径口径，显式选 faster_lio 对比入口（默认仍 super_lio）。
+  roslaunch gazebo_sim m2_mapping.launch estimator:=faster_lio pcd_save:=true > "$LOGDIR/mappingC.log" 2>&1 &
   wait_topic /cloud_registered 360 || { echo "FAIL C: /cloud_registered 未出"; return 1; }
   python3 - <<'PYEOF' >/dev/null 2>&1 &
 import math, time, rospy

@@ -14,9 +14,8 @@
          （SUP 误报）→ 重启 SUP 复位（P6.2 口径），属安全侧失效，留证不得静默；
        · livox 驱动 required=true：驱动即死 = 整窗退出（roslaunch 自带联锁）。
 
-       ★ GAP-5 红线：faster-lio pcd_save_en=true（interval 10，存盘路径 = data/maps/lite3.pcd）
-         —— 本 mode 运行可能覆盖样张图（hdl globalmap 同源）！起前备份三件套 + sha256、
-         退净后复核 sha256，漂移即恢复并登记偏差（P7 manifest B 章 P7.2.1）。
+       ★ GAP-5 红线：默认 super_lio 的 pcd_save 不启用且适配层拒绝 data/maps 正式面；
+         显式 faster_lio 对比入口沿原 pcd_save 策略时起前备份/退后复核样张 sha256（原口径）。
 
        N-4 联动注记（主理人裁决，04 台账）：本 mode 无声明 rviz 的子 launch（sensors/slam
        均未声明该 arg），故无顶层 rviz arg；90_supervisor.launch 死 rviz arg 已清理。
@@ -28,11 +27,20 @@
   </include>
   <!-- M0：Livox Mid-360 驱动 + qnx2ros（liveness_m0 心跳在其内，A1） -->
   <include file="$(find drivers)/launch/01_sensors.launch"/>
-  <!-- M1：faster-lio 建图（T-20261214-05 起：启动在 faster_lio_adapter，参数在
-       config/mapping/faster_lio.yaml；rosparam 全局命名空间加载与 liveness_m1 心跳在其内；
-       GAP-5 红线见头注） -->
-  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
-    <arg name="config" value="$(find bringup)/config/mapping/faster_lio.yaml"/>
-    <arg name="liveness" value="true"/>
-  </include>
+  <!-- M1：LIO 建图（T-20261215-09 起默认 estimator=super_lio，启动在 super_lio_adapter，
+       参数 config/mapping/super_lio.yaml；faster_lio 为显式对比入口；liveness_m1 心跳在 adapter 内。
+       真机/ARM 实载仍 NOT_RUN，不宣称已验证） -->
+  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+  <group if="$(eval arg('estimator') == 'super_lio')">
+    <include file="$(find super_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find bringup)/config/mapping/super_lio.yaml"/>
+      <arg name="liveness" value="true"/>
+    </include>
+  </group>
+  <group if="$(eval arg('estimator') == 'faster_lio')">
+    <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find bringup)/config/mapping/faster_lio.yaml"/>
+      <arg name="liveness" value="true"/>
+    </include>
+  </group>
 </launch>

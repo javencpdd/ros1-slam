@@ -1,0 +1,60 @@
+=== T-09 final x86_sim generation ===
+2026-12-15T14:50:12Z
+build_key=c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f
+install_ready={  "identity_sha256": "3c5c6b296ba0b9b22e36244904e52cc7820f54e81ae13c967c0dae61a0548d6b",  "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install",  "setup_sha256": "42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9",  "python_inventory_sha256": "e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea"}
+identity_sha256=3c5c6b296ba0b9b22e36244904e52cc7820f54e81ae13c967c0dae61a0548d6b
+setup_sha256=42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9
+python_packages_sha256=e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea
+build_wait_rc=0 (background wrapper hit 600s while at 89%; build container continued and exited 0; install.ready.json + install tree complete; wrapper log /tmp/t09_build2.log truncated at 89%)
+=== source vs installed hashes ===
+src=9853b8ea060bf0e00175b112c2b0874985762e2abb484db7e9c7ebc31bb337e6 inst=9853b8ea060bf0e00175b112c2b0874985762e2abb484db7e9c7ebc31bb337e6 match=Yes navigation/algorithms/mapping/super_lio_adapter/launch/mapping.launch
+src=fd23c823b8c936c5f482ade1bbfd3daec604954522c780101315ae6a4a262faa inst=fd23c823b8c936c5f482ade1bbfd3daec604954522c780101315ae6a4a262faa match=Yes navigation/algorithms/mapping/super_lio_adapter/scripts/output_adapter.py
+src=ae607b88745ec31465f5f51a4fc7d4e681dc7e4202d97a67e332bd4fef4b9028 inst=ae607b88745ec31465f5f51a4fc7d4e681dc7e4202d97a67e332bd4fef4b9028 match=Yes subprojects/simulation/ws/src/gazebo_sim/launch/m1_mapping.launch
+src=aeff66db471195fa59cc82408c66de7775a5cdf623a286291bf4d2e678226bf3 inst=aeff66db471195fa59cc82408c66de7775a5cdf623a286291bf4d2e678226bf3 match=Yes subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch
+src=14a3a78a610fbd85e5b041e4da6eab34db8e77a3a8a9207c776948c9bfdd7ea0 inst=14a3a78a610fbd85e5b041e4da6eab34db8e77a3a8a9207c776948c9bfdd7ea0 match=Yes subprojects/simulation/ws/src/gazebo_sim/launch/lio_sim.launch
+src=528d64abe9f9bfecb9830be9d4690b1a742ffb89346573b0c28bf9c27c1c28d5 inst=528d64abe9f9bfecb9830be9d4690b1a742ffb89346573b0c28bf9c27c1c28d5 match=Yes subprojects/simulation/ws/src/gazebo_sim/config/super_lio_sim.yaml
+src=183c21cab5939a62780bc4a204fda5d2dd350ec5187bbb352fe46458c84c76e7 inst=183c21cab5939a62780bc4a204fda5d2dd350ec5187bbb352fe46458c84c76e7 match=Yes navigation/robots/bringup/launch/lio_mapping.launch
+src=5fb10cb197f394353665532f96dd227a58b339e6987ca1bef44295470922a1e1 inst=5fb10cb197f394353665532f96dd227a58b339e6987ca1bef44295470922a1e1 match=Yes navigation/robots/bringup/launch/mode_mapping.launch
+src=94e2cfe88d283e8eec8e09aa6d964b1584553c0981006476f5b840a58609c553 inst=94e2cfe88d283e8eec8e09aa6d964b1584553c0981006476f5b840a58609c553 match=Yes navigation/robots/bringup/launch/scan_nav_sim.launch
+src=990898ca97fadd4823ea13a5eee1c6d270a217234d54efb8561db0a06d3b8cb3 inst=990898ca97fadd4823ea13a5eee1c6d270a217234d54efb8561db0a06d3b8cb3 match=Yes navigation/robots/bringup/launch/m2_mapping_sim.launch
+src=887ea42aebe3b1657cd5014b25a86e08b2bf19ac6f41eae45534ef78beb73f72 inst=887ea42aebe3b1657cd5014b25a86e08b2bf19ac6f41eae45534ef78beb73f72 match=Yes navigation/robots/bringup/config/mapping/super_lio.yaml
+src=7f7dbac43031ae5a370afd748fb2d7a110780daab5f581f6ec519058403c333c inst=7f7dbac43031ae5a370afd748fb2d7a110780daab5f581f6ec519058403c333c match=Yes navigation/platform/nav_platform/src/nav_platform/adapters/a6_recovery_node.py
+src=7d139764a848019d11b713ae32d5fa468e9db1a98686ff94fa31cf71307386d7 inst=7d139764a848019d11b713ae32d5fa468e9db1a98686ff94fa31cf71307386d7 match=Yes navigation/platform/nav_platform/framework/localization_compare.py
+=== installed launch/params checks ===
+9:         pcd_save_path 适配层导出 PCD 路径（仅 pcd_save=true 时写；拒绝受管 data/maps 面）。
+16:       /lio/map/save_map 恒 false（其路径由编译期 ROOT 拼接，不可控）。 -->
+21:  <arg name="pcd_save_path" default="/tmp/super_lio_map.pcd"/>
+30:  <param name="/lio/map/save_map" value="false"/>
+41:       项目侧 PCD 导出也在此节点（SIGINT 写 pcd_save_path）。 -->
+49:    <param name="save_pcd" value="$(arg pcd_save)"/>
+50:    <param name="pcd_save_path" value="$(arg pcd_save_path)"/>
+workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/gazebo_sim/launch/m1_mapping.launch:9:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/gazebo_sim/launch/m2_mapping.launch:10:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/bringup/launch/scan_nav_sim.launch:13:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比）；透传 m2_mapping.launch -->
+workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/bringup/launch/lio_mapping.launch:7:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/bringup/launch/mode_mapping.launch:33:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+=== container runtime env ===
+NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install
+ROS_PACKAGE_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share:/opt/ros/noetic/share
+GAZEBO_PLUGIN_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/lib:/opt/ros/noetic/lib
+GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share
+GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share
+sim_ws_exists=no
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/super_lio
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/super_lio_adapter
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/gazebo_sim
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install/share/bringup
+installed_output_adapter_sha=fd23c823b8c936c5f482ade1bbfd3daec604954522c780101315ae6a4a262faa
+=== verify_install ===
+verify_install_rc=0
+=== mounts (no sim_ws) ===
+/var/lib/docker/volumes/docker_ros1_ros_home/_data -> /opt/ros1-slam/.ros
+/home/jack/ysc-code/ros1-slam/data -> /opt/ros1-slam/data
+/var/lib/docker/volumes/docker_ros1_logs/_data -> /opt/ros1-slam/logs
+/home/jack/ysc-code/ros1-slam/subprojects -> /opt/ros1-slam/subprojects
+/home/jack/ysc-code/ros1-slam/workspaces -> /opt/ros1-slam/workspaces
+/home/jack/ysc-code/ros1-slam/subprojects/console/console -> /opt/ros1-slam/scripts/console
+/var/lib/docker/volumes/docker_ros1_x86_sim_build/_data -> /opt/ros1-slam/ws/build
+/var/lib/docker/volumes/docker_ros1_x86_sim_devel/_data -> /opt/ros1-slam/ws/devel
+/var/lib/docker/volumes/docker_ros1_x86_sim_install/_data -> /opt/ros1-slam/ws/install
+/var/lib/docker/volumes/docker_ros1_x86_sim_profiles/_data -> /opt/ros1-slam/ws/.profiles/x86_sim

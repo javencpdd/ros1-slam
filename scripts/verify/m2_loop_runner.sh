@@ -172,7 +172,7 @@ start_runner() { # case_dir
 start_mapping() { # case_dir
   local case="$1" i
   roslaunch "$MAPPING_LAUNCH" \
-    lio_config:="$LIO_CONFIG" \
+    estimator:=faster_lio lio_config:="$LIO_CONFIG" \
     spawn_x:=$START_X spawn_y:=$START_Y > "$case/map.log" 2>&1 &
   for i in $(seq 1 90); do
     if rostopic list 2>/dev/null | grep -qx /Odometry && timeout 5 rostopic echo -n1 /Odometry >/dev/null 2>&1; then
@@ -254,7 +254,8 @@ else:
 PYT
       ;;
     locloss)
-      python3 "$V/m2_loc_loss_trigger.py" --events "$dir/locloss_events.jsonl" \
+      python3 "$V/m2_loc_loss_trigger.py" --lio-node /faster_lio_online \
+        --events "$dir/locloss_events.jsonl" \
         --restart-log "$dir/locloss_lio_restart.log" > "$dir/locloss_trigger.log" 2>&1 &
       python3 "$V/m2_goal_retry.py" --x $GOAL_X --y $GOAL_Y --events "$dir/m2_goal_retry.jsonl" > "$dir/goal.json" 2>&1
       cat "$dir/goal.json"

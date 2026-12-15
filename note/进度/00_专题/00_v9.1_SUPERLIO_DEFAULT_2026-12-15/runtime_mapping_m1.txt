@@ -1,0 +1,61 @@
+=== runtime mapping_m1 (Console agent, default super_lio) ===
+2026-12-15T14:39:25Z
+--- start sim_m1 ---
+True started (pid 1724574)
+--- start mapping_m1 ---
+True started (pid 1729237)
+--- rosnode list ---
+/gazebo
+/map_to_odom_static
+/robot_state_publisher
+/rosout
+/sim_adapter
+/super_lio_online
+/super_lio_output
+/velodyne_relay
+--- lio topics ---
+/Odometry
+/cloud_registered
+/lio/cloud_world
+/lio/imu/odom
+/lio/odom
+/lio/path
+/lio/path_robot
+/lio/robo/odom
+/rslidar_points_velo
+--- /Odometry frame ---
+header: 
+  seq: 1
+  stamp: 
+    secs: 7
+    nsecs: 342000000
+  frame_id: "camera_init"
+child_frame_id: "body"
+pose: 
+  pose: 
+    position: 
+      x: -0.003039289062863957
+      y: -0.0002895574662089642
+--- hz /Odometry ---
+average rate: 10.128
+--- hz /cloud_registered ---
+no new messages
+--- faster_lio_online present? ---
+0
+--- stop mapping_m1 ---
+True stopped
+--- stop sim_m1 ---
+True stopped
+--- mapping_m1 log head ---
+[INFO] [1797345594.633211, 2.051000]: [velodyne_relay] /rslidar_points -> /rslidar_points_velo
+ * /super_lio_output/child_frame_id: body
+ * /super_lio_output/frame_id: camera_init
+ * /super_lio_output/input_cloud: /lio/cloud_world
+ * /super_lio_output/input_odom: /lio/odom
+ * /super_lio_output/output_cloud: /cloud_registered
+ * /super_lio_output/output_odom: /Odometry
+ * /super_lio_output/pcd_save_path: /tmp/super_lio_ma...
+ * /super_lio_output/pcd_voxel_size: 0.0
+ * /super_lio_output/save_pcd: False
+ * /velodyne_relay/input_topic: /rslidar_points
+ * /velodyne_relay/output_topic: /rslidar_points_velo

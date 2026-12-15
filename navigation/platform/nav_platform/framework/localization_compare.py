@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""GT vs faster-lio localization comparison (NDT monitor deferred).
+"""GT vs LIO localization comparison (default super_lio; NDT monitor deferred).
 
 Records /sim/odom_gt and /Odometry, optionally starts the simulation LIO launch
-and drives lite3_planar with /cmd_vel. Because faster-lio starts its own map at
-its first pose, this reports both raw frame offset and initial-pose-aligned
-drift; the latter is the fair localization accuracy reading.
+and drives lite3_planar with /cmd_vel. Because LIO starts its own map at its
+first pose, this reports both raw frame offset and initial-pose-aligned drift;
+the latter is the fair localization accuracy reading.
 """
 import argparse
 import json
@@ -24,11 +24,11 @@ def sim_lio_command():
     try:
         import roslib.packages
         config = os.path.join(roslib.packages.get_pkg_dir('gazebo_sim'),
-                              'config', 'faster_lio_sim.yaml')
+                              'config', 'super_lio_sim.yaml')
     except Exception:
         config = str(HERE.parents[3] / 'subprojects' / 'simulation' / 'ws' / 'src' /
-                     'gazebo_sim' / 'config' / 'faster_lio_sim.yaml')
-    return ['roslaunch', 'faster_lio_adapter', 'mapping.launch',
+                     'gazebo_sim' / 'config' / 'super_lio_sim.yaml')
+    return ['roslaunch', 'super_lio_adapter', 'mapping.launch',
             'config:=' + config, 'use_sim_time:=true', 'liveness:=false']
 
 
@@ -204,7 +204,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', default='/tmp/localization_compare.json')
     parser.add_argument('--duration-s', type=float, default=20.)
-    parser.add_argument('--launch', action='store_true', help='start lio_sim (faster_lio_adapter)')
+    parser.add_argument('--launch', action='store_true', help='start LIO (super_lio_adapter by default)')
     parser.add_argument('--no-move', action='store_true')
     parser.add_argument('--speed', type=float, default=.25)
     parser.add_argument('--drive-mode', choices=['cmd_vel', 'set_state'], default='cmd_vel')

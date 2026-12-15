@@ -1,0 +1,37 @@
+=== explicit faster_lio contrast entry (new install generation) ===
+2026-12-15T14:57:07Z
+NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c5587021ea144a9bdf8332343fa2158b71fec82e5a8c50d6932756bcf354843f/install
+clock_ready_s=2
+odom_wait_s=2
+--- rosnode list ---
+/faster_lio_online
+/gazebo
+/map_to_lio_world
+/map_to_odom_compat
+/robot_state_publisher
+/rosout
+/sim_adapter
+--- /Odometry frame ---
+header: 
+  seq: 17
+  stamp: 
+    secs: 3
+    nsecs: 459899994
+  frame_id: "camera_init"
+child_frame_id: "body"
+pose: 
+  pose: 
+    position: 
+--- hz /Odometry ---
+average rate: 10.026
+--- super_lio nodes present? ---
+0
+--- mapping log nodes ---
+--- exitclean ---
+left_proc_count=2
+ports_11311_11312_11313_11345_free
+RC=0
+=== post shutdown verification (after grace) ===
+2026-12-15T14:57:56Z
+left_proc_count=0 (procs_clean)
+ports_11311_11312_11313_11345_free

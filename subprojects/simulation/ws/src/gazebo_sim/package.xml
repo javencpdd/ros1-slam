@@ -18,6 +18,7 @@
   <exec_depend>livox_laser_simulation</exec_depend>
   <exec_depend>faster_lio</exec_depend>
   <exec_depend>faster_lio_adapter</exec_depend>
+  <exec_depend>super_lio_adapter</exec_depend>
   <exec_depend>bringup</exec_depend>
   <!-- ★R563／批219 补声明（裁1 落地）★：scripts/world_load_assert.py 逐行 import rospy 与
        gazebo_msgs.srv.GetWorldProperties ⇒ 二者是**代码级真依赖**，此前 package.xml 未声明。

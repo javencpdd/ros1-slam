@@ -1,10 +1,20 @@
 <launch>
-  <!-- lio_mapping.launch —— 真机 faster_lio 机器入口（T-20261214-05）。
-       启动面 = faster_lio_adapter（算法包）；参数面 = 本包 config/mapping/faster_lio.yaml
-       （外参值仍是消费值，唯一真源为 calibration/calibration/robot_extrinsics.json）。
-       mode_mapping.launch 与 v8 框架真机清单都指向本入口。 -->
-  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
-    <arg name="config" value="$(find bringup)/config/mapping/faster_lio.yaml"/>
-    <arg name="liveness" value="true"/>
-  </include>
+  <!-- lio_mapping.launch —— 真机 LIO 机器入口（T-20261215-09 起默认 estimator=super_lio）。
+       super_lio 启动面 = super_lio_adapter + 本包 config/mapping/super_lio.yaml；
+       faster_lio 为显式对比入口（estimator:=faster_lio）走 faster_lio_adapter +
+       config/mapping/faster_lio.yaml。外参值仍是消费值，唯一真源为
+       calibration/calibration/robot_extrinsics.json。真机/ARM 实载 NOT_RUN。 -->
+  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+  <group if="$(eval arg('estimator') == 'super_lio')">
+    <include file="$(find super_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find bringup)/config/mapping/super_lio.yaml"/>
+      <arg name="liveness" value="true"/>
+    </include>
+  </group>
+  <group if="$(eval arg('estimator') == 'faster_lio')">
+    <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find bringup)/config/mapping/faster_lio.yaml"/>
+      <arg name="liveness" value="true"/>
+    </include>
+  </group>
 </launch>

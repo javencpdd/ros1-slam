@@ -1,0 +1,106 @@
+=== date ===
+2026-12-15T14:37:54Z
+2026-12-15 22:37:54 CST
+=== active default=faster_lio grep (7 roots) ===
+COUNT=0
+=== active default="super_lio" launch lines ===
+navigation/platform/nav_platform/framework/tests/test_sim_backends.py:73:            self.assertIn('<arg name="estimator" default="super_lio"/>', (sim / name).read_text(), name)
+navigation/platform/nav_platform/framework/tests/test_sim_backends.py:76:        self.assertIn('<arg name="estimator" default="super_lio"/>', scan)
+navigation/platform/nav_platform/framework/tests/test_sim_backends.py:79:            self.assertIn('<arg name="estimator" default="super_lio"/>', text, name)
+navigation/robots/bringup/launch/lio_mapping.launch:7:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+navigation/robots/bringup/launch/m2_mapping_sim.launch:6:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+navigation/robots/bringup/launch/mode_mapping.launch:33:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+navigation/robots/bringup/launch/scan_nav_sim.launch:13:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比）；透传 m2_mapping.launch -->
+subprojects/simulation/ws/src/gazebo_sim/launch/lio_sim.launch:7:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+subprojects/simulation/ws/src/gazebo_sim/launch/m1_mapping.launch:9:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch:10:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+=== all estimator arg declarations in launch files ===
+navigation/robots/bringup/launch/lio_mapping.launch:7:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+navigation/robots/bringup/launch/m2_mapping_sim.launch:6:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+navigation/robots/bringup/launch/mode_mapping.launch:33:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+navigation/robots/bringup/launch/scan_nav_sim.launch:13:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比）；透传 m2_mapping.launch -->
+navigation/robots/bringup/launch/scan_nav_sim.launch:55:    <arg name="estimator" value="$(arg estimator)"/>
+subprojects/simulation/ws/src/gazebo_sim/launch/lio_sim.launch:7:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+subprojects/simulation/ws/src/gazebo_sim/launch/m1_mapping.launch:9:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch:10:  <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比） -->
+=== faster_lio default-ish python arg scan (non-fixture) ===
+navigation/platform/nav_platform/src/nav_platform/adapters/a6_recovery_node.py:27:    parser.add_argument('--backend-name', default='faster_lio')
+scripts/verify/m2_extrinsic_ab.py:223:    parser.add_argument('--estimator-mode', default='faster_lio')
+scripts/verify/test_m2_extrinsic_ab.py:16:                          estimator_mode='faster_lio',
+=== residual faster_lio semantic identifiers / explicit contrast ===
+navigation/algorithms/mapping/super_lio_adapter/README.md:60:`lio_mapping.launch`/`mode_mapping.launch` 均以 `super_lio` 为默认（显式 `estimator:=faster_lio`
+navigation/platform/nav_platform/framework/tests/test_execution.py:53:                        'estimator_mode': 'faster_lio', 'extrinsic_est_en': False},
+navigation/platform/nav_platform/src/nav_platform/adapters/a6_recovery_node.py:27:    parser.add_argument('--backend-name', default='faster_lio')
+navigation/robots/bringup/launch/lio_mapping.launch:4:       faster_lio 为显式对比入口（estimator:=faster_lio）走 faster_lio_adapter +
+navigation/robots/bringup/launch/m2_mapping_sim.launch:3:       estimator:=faster_lio 保留为显式对比入口，使用 lio_config=C16 配置）。
+scripts/verify/m2_extrinsic_ab.py:223:    parser.add_argument('--estimator-mode', default='faster_lio')
+scripts/verify/m2_loop_runner.sh:175:    estimator:=faster_lio lio_config:="$LIO_CONFIG" \
+subprojects/simulation/ws/src/gazebo_sim/README.md:21:| 仿真传感/建图/规划 | `launch/m1_mapping.launch`、`m2_mapping.launch`（默认 `estimator:=super_lio`，加载 `config/super_lio_sim.yaml`；显式 `estimator:=faster_lio` 保留对比入口）、`launch/lio_sim.launch`（默认 super_lio，显式 faster_lio 对比）、`m2_hdl.launch`、`m2_teb.launch` |
+subprojects/simulation/ws/src/gazebo_sim/launch/lio_sim.launch:3:       显式 estimator:=faster_lio 保留为对比入口）。
+subprojects/simulation/ws/src/gazebo_sim/launch/m1_mapping.launch:3:       显式 estimator:=faster_lio 保留为对比入口，参数分别为 super_lio_sim.yaml /
+subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch:3:       显式 estimator:=faster_lio 保留为对比入口）。
+subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh:601:  roslaunch gazebo_sim m2_mapping.launch estimator:=faster_lio pcd_save:=true > "$LOGDIR/mappingC.log" 2>&1 &
+=== Console stacks ===
+count= 13
+sim_m1               | m1 Gazebo（仿真台） | roslaunch gazebo_sim m1_gazebo.launch gui:=false
+mapping_m1           | m1 建图（super-lio） | roslaunch gazebo_sim m1_mapping.launch
+mapping_save         | m1 建图并保存（super-lio） | roslaunch gazebo_sim m2_mapping.launch pcd_save:=true pcd_save_path:=/opt/ros1-slam/data/console/saved_maps/mapping_save.pcd
+stairstudy           | 测试资产场（统一 world） | roslaunch gazebo_sim stairstudy.launch world_file:=test_yard.world
+sim_nist_s020x170    | NIST 楼梯 120（0.20×0.17，仅世界） | roslaunch gazebo_sim nist_stairs_120_s020x170.launch gui:=false
+safety_mux           | 安全 mux（遥控闭环） | roslaunch navigation_safety console_demo_mux.launch
+bt_console           | 行为树控制台（BT.CPP） | roslaunch nav_bt bt_console.launch
+voxel_stream         | 服务端体素流（console） | python3 /opt/ros1-slam/subprojects/console/console/voxel_stream.py --leaf 0.10 --rate 2 --out /opt/ros1-slam/data/console/voxels
+scan_flat            | SCAN 导航（平地 m1，A*，super-lio） | roslaunch bringup scan_nav_sim.launch profile:=flat
+scan_ramp            | SCAN 导航（10° 平滑坡，参考路径，super-lio） | roslaunch bringup scan_nav_sim.launch profile:=ramp
+loc_sim_hdl          | 定位测试（HDL 仿真，采集 PCD） | roslaunch bringup mode_sim_hdl.launch map_name:=collections/m1_world_20261211_175756/scan_fasterlio
+scan_real            | SCAN 导航（真机装配，L2） | roslaunch bringup scan_nav_real.launch bt_profile:=real
+bag_record           | 导航/建图 bag 录制 | rosbag record -o /opt/ros1-slam/data/bags/nav --lz4 --split --size=512 --max-splits=8 /rslidar_points /livox/imu /tf /tf_static /Odometry /hdl_odom /hdl_odom_gated /LIO/odom_vehicle /nav/local/pose /planning/bspline /global_path /scan_planner/goal /scan_planner/cmd_vel /cmd_vel /nav/bt/status
+super_suffix= []
+cmd_faster_lio= []
+=== world_registry check ===
+PASS  world registry: 8 worlds, 2 maps, 9 stack bindings (+ 9 fixtures, 4 legacy)
+=== added path/line v8 scan ===
+paths_added_with_v8=0
+paths_modified_with_v8=0
+added_lines_v8=0
+=== super_lio upstream untouched ===
+=== data/maps untouched ===
+root_pcd=0
+=== modified files ===
+M	docker/restart_slam_clean.sh
+M	navigation/README.md
+M	navigation/algorithms/mapping/faster_lio_adapter/README.md
+M	navigation/algorithms/mapping/super_lio_adapter/README.md
+M	navigation/algorithms/mapping/super_lio_adapter/launch/mapping.launch
+M	navigation/algorithms/mapping/super_lio_adapter/scripts/output_adapter.py
+M	navigation/algorithms/planning/local/spatial/scan/package.xml
+M	navigation/algorithms/planning/local/spatial/scan/verify/scan_locloss_probe.py
+M	navigation/platform/nav_platform/configs/robot/SENSOR_ODOMETRY_INVENTORY.md
+M	navigation/platform/nav_platform/framework/localization_compare.py
+M	navigation/platform/nav_platform/framework/smokes/demo_slam_survey.py
+M	navigation/platform/nav_platform/framework/tests/test_sim_backends.py
+M	navigation/robots/bringup/README.md
+M	navigation/robots/bringup/config/mapping/super_lio.yaml
+M	navigation/robots/bringup/launch/lio_mapping.launch
+M	navigation/robots/bringup/launch/m2_mapping_sim.launch
+M	navigation/robots/bringup/launch/mode_mapping.launch
+M	navigation/robots/bringup/launch/scan_nav_sim.launch
+M	navigation/robots/bringup/package.xml
+M	scripts/mapping/README.md
+M	scripts/verify/m2_loc_loss_trigger.py
+M	scripts/verify/m2_loop_runner.sh
+M	subprojects/console/README.md
+M	subprojects/console/console/README.md
+M	subprojects/console/console/agent.py
+M	subprojects/console/console/stacks.json
+M	subprojects/console/console/test_agent_contract.py
+M	subprojects/console/console/test_mission_events.js
+M	subprojects/console/console/ui/console.html
+M	subprojects/console/console/world_registry.json
+M	subprojects/simulation/ws/src/gazebo_sim/README.md
+M	subprojects/simulation/ws/src/gazebo_sim/launch/lio_sim.launch
+M	subprojects/simulation/ws/src/gazebo_sim/launch/m1_mapping.launch
+M	subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch
+M	subprojects/simulation/ws/src/gazebo_sim/package.xml
+M	subprojects/simulation/ws/src/gazebo_sim/verify/m1_smoke.sh
+M	subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh
