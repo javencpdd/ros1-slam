@@ -6,8 +6,9 @@
 
 ## 0. 结论
 
-- 话题：`/v8/` 2568 处、`/lite3/` 159 处、`/v8_*` 278 处全改净；复扫 `/v8/`、`/lite3/`、
-  `v8.*` 组件 ID 均 **0**（白名单外）。
+- 话题：`/v8/` 2400 次、`/lite3/` 159 次、`/v8_*` 279 次（git grep -o 规范口径，改前提交 3bc88d3a）；
+  复扫 `/lite3/`、`v8.*` 组件 ID 均 **0**；`/v8/` 余 122 次、`/v8_` 余 27 次全为历史路径引用
+  （`note/进度/v8/`、`00_专题/v8_map_loc_*`、`ws/src/.../v8_*`），见 §5 与 `residual_scan_final.txt`。
 - 组件 ID：784 处 `v8.*` 及 6 个 lite3 专用 ID 全部对表（`nav.fw.carrier|robot|safety_mux`、
   `nav.odometry.slam`、`nav.global_localization`、`nav.safety_arbiter`、`nav.simulator.gazebo`）；
   11 个 manifest/fixture 文件随 ID 改名（`mapping_table.md` §2/§3）。
@@ -20,8 +21,8 @@
 
 | 判据 | 读数 |
 | --- | --- |
-| 话题改净（参数默认值/launch/manifests/graphs/配置/测试/探针/活文档），无回落/别名 | 改前 2568+159+278 处；复扫 0（`residual_scan_final.txt`）；不设别名 |
-| 组件 ID `v8.`→`nav.` 去 lite3；manifest/fixture 文件名与 registry 同步 | 对表 `mapping_table.md` §2/§3；registry 14 清单 id 全 nav.*；套件见 §4 |
+| 话题改净（参数默认值/launch/manifests/graphs/配置/测试/探针/活文档），无回落/别名 | 改前 2400+159+279 次；复扫 live 面 0（历史路径引用白名单，`residual_scan_final.txt`）；不设别名 |
+| 组件 ID `v8.`→`nav.` 去 lite3；manifest/fixture 文件名与 registry 同步 | 对表 `mapping_table.md` §2/§3；registry 13 清单 id 全 nav.*；套件见 §4 |
 | 安全链专项：各路径有真实写者/读者 | `safety_chain.txt`（12 话题逐条读写者）；m2 stageB 就绪门全 PASS；`tests_safety.txt` 201 passed |
 | 旧名扫描清零；对照表落盘；manifest ports/namespace 与 graph 校验 | 0（白名单见 §5）；`mapping_table.md`；三图 `graph_check.txt` ok:true |
 | x86_sim 构建；框架/图/SCAN/取消/BT 回归；端到端 smoke | `x86_build2.log` rc=0/544；套件见 §4；m2 `m2_stageA.log` 10/0＋`m2_stageB2.log` 8/0；SCAN 入口 `launch_nodes.txt` 静态展开通过 |
@@ -85,11 +86,16 @@ ndt_odom/msgs、v8_flat2d 产物名）、冻结件（v3_isolation.sh 夹具 toke
   argv 过滤 `__` 前缀）。判据/阈值/stage 数未改；HARNESS sha 随跑自打可核。
 - **install 旧代际残留清理**：catkin install 不退旧文件，重建后 install 树仍留 6+3+2 个旧名
   清单/夹具；已按清单删除（仅安装产物，源码/仓内不受影响）。
+- **历史路径引用白名单**：`note/进度/v8/`、`00_专题/v8_map_loc_*`、`ws/src/.../v8_*` 是
+  历史目录/快照引用，不属于活面话题/ID；L1 round1 曾指出批量替换误伤（已全部还原），
+  现复扫为零仅剩这些历史引用。
 - **裸 `.lite3` 段口径**：`v8.global_localization.lite3`/`v8.safety_arbiter.lite3` 按“去机器名段”
   映射为 `nav.global_localization`/`nav.safety_arbiter`（总表例子只示 `lite3_/_lite3`，此为
   同义延伸，已在 `mapping_table.md` §2 与 note/04 披露）。
 - m2 A④ 首跑偶发口径沿用 T-03 记录；本卡两段均一次通过（飞点 0.0001）。
 - `pyst_face/syn_face/_window_receipt`（扫描基线清单）中的 `note/进度/v8/` 历史路径不回改。
+- `/robot/safety/cancel_cmd_vel` 仓内只有 mux 订阅者（写者为真机急停/取消源），与父提交同态，
+  非本卡新增。
 
 ## 7. 证据
 

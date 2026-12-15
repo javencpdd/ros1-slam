@@ -57,7 +57,7 @@ lidar↔IMU 几何，须重估外参。
    已按 R4-07I-4 从构建面移除并删除实体（坑100：先补坑手册、再收白名单、最后删）；kindr 族现位于
    `external://third_party/navigation/vendored/30_perception/libraries/`。
 4. **仿真渲染相机**（非真机传感器）：`95_simulation/local_sensing/src/opengl_render_node.cpp`
-   OpenCV 渲染输出 `sensor_msgs/Image`；`note/进度/nav/M3/26-10-27/R711.md:1`「Gazebo 深度相机
+   OpenCV 渲染输出 `sensor_msgs/Image`；`note/进度/v8/M3/26-10-27/R711.md:1`「Gazebo 深度相机
    输出恒为 3.0 m——判死」、`R725.md:9` MuJoCo 96×72 osmesa 约 2.4—3.0 Hz。
 
 驱动清单（R4-07I-1 迁后）：`navigation/robots/drivers/drivers`（起链壳）与

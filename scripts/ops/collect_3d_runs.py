@@ -25,7 +25,7 @@ import re
 import subprocess
 
 REPO = Path(__file__).resolve().parents[2]
-NOTE = REPO / 'note/进度/nav/M5'
+NOTE = REPO / 'note/进度/v8/M5'
 CURRENT_3D = {
     'R1127-upstairs-r17',
     'R1127-downstairs-r14',

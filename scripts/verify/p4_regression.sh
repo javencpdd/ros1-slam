@@ -14,7 +14,7 @@ set -uo pipefail
 
 REPO=/opt/ros1-slam
 WS=$REPO/ws
-EV_ROOT=${EV_ROOT:-$REPO/note/进度/00_专题/nav_map_loc_2026-11-24/evidence/regression_$(date +%Y%m%d_%H%M%S)}
+EV_ROOT=${EV_ROOT:-$REPO/note/进度/00_专题/v8_map_loc_2026-11-24/evidence/regression_$(date +%Y%m%d_%H%M%S)}
 START_X=${START_X:-5.2}; START_Y=${START_Y:-2.45}
 GOAL_X=${GOAL_X:-3.9};  GOAL_Y=${GOAL_Y:-2.45}
 # 取消用更长的走廊（同一条 2.8 m 净宽线，只是终点更远），
@@ -22,7 +22,7 @@ GOAL_X=${GOAL_X:-3.9};  GOAL_Y=${GOAL_Y:-2.45}
 CANCEL_START_X=${CANCEL_START_X:-5.2}; CANCEL_START_Y=${CANCEL_START_Y:-2.45}
 CANCEL_GOAL_X=${CANCEL_GOAL_X:-3.9};   CANCEL_GOAL_Y=${CANCEL_GOAL_Y:-2.45}
 # scene A 用的实测点云帧（缺省用证据目录里那一份）
-FRAME_NPY=${FRAME_NPY:-$REPO/note/进度/00_专题/nav_map_loc_2026-11-24/evidence/collision_205409/frame.npy}
+FRAME_NPY=${FRAME_NPY:-$REPO/note/进度/00_专题/v8_map_loc_2026-11-24/evidence/collision_205409/frame.npy}
 # ★组合模式★：M2=1 表示"LIO 位姿"组合——底座已由 sim.sh base m2 提供 /Odometry，
 # 本脚本不再装载 HDL，而是用一个独立数据闸门 /Odometry → /Odometry_gated（节点名 m2_gate），
 # 供"定位断流"用例 kill/重启，从而不杀 LIO 本身。

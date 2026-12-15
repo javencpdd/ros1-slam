@@ -1,6 +1,6 @@
 # navigation_semantic · 语义感知
 
-> 2026-12-05 R3-03D 自 `ws/src/80_algorithm/nav_algorithm/representation` 按字节等价迁入。语义资产职责归感知，不进 Maps。
+> 2026-12-05 R3-03D 自 `ws/src/80_algorithm/v8_algorithm/representation` 按字节等价迁入。语义资产职责归感知，不进 Maps。
 
 | 文件 | 内容 |
 | --- | --- |

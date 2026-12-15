@@ -253,7 +253,7 @@ def status_json(ok, points, reason, **extra):
 # 不在这四个里面的 reason，`WaitForPath` 会直接 `return FAILURE`
 # （`bt_console.cpp:324-332`，日志 `[bt] global path refused: <reason>`），任务当场结束、
 # 不会等下一帧。B2 的计划曾假定 `E_FAR_WARMUP` 属于「瞬态那一家」，实测证明不在——
-# 开了 BT 之后每条目标都在暖机帧上被拒（见 `note/进度/nav/M5/26-11-22/evidence/b5_arrival2/budget/launch.log`
+# 开了 BT 之后每条目标都在暖机帧上被拒（见 `note/进度/v8/M5/26-11-22/evidence/b5_arrival2/budget/launch.log`
 # 的两条 `global path refused: E_FAR_WARMUP`）。所以占位帧对外报 BT 认识的名字，
 # 适配器自己的诊断名放 `detail` 字段带走。
 BT_TRANSIENT_REASONS = ('E_PLAN_RUNNING', 'E_PLAN_NOT_READY', 'E_PLAN_CANCELLED_REQUESTED')
@@ -1260,7 +1260,7 @@ def main():
         `ok=false` 配上不在白名单的 reason 会让它当场判失败（`bt_console.cpp:324-332`）。
         上游「还没到」是常态，与「这条路能不能用」无关。实测 BT 起来 2.56 s 就吃过一条
         `[bt] global path refused: E_FAR_NOT_REACHED`
-        （`note/进度/nav/M5/26-11-22/evidence/b5_arrival2/budget3/launch.log`）。
+        （`note/进度/v8/M5/26-11-22/evidence/b5_arrival2/budget3/launch.log`）。
         现在它只进 `far_reach` 字段，随下一帧路径状态带走。
         """
         state.far_reach = bool(message.data)

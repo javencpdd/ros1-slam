@@ -8,7 +8,7 @@
   的交换偏移缺陷）属 Phase B，须先挂账裁决，不在本包默默进行。
 
 依赖纪律：只依赖标准库（math）与 numpy（向量化两函数）。不 import ROS、
-不读写运行目录、不依赖任何 v8_* 包。
+不读写运行目录、不依赖任何 nav_* 包。
 """
 from nav_grid.indexing import (
     cell_floor,

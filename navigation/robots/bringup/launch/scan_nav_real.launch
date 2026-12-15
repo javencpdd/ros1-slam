@@ -21,7 +21,7 @@
        （Stop 零速发 teleop 话题，经 mux）。
 
        profile 建议：平坦室内 navi_mode=1（A*）；长坡/连续坡度 navi_mode=3（参考路径，
-       A* 坡上起点问题见 note/进度/nav/M5/26-11-12 §5—§13）。地面分割默认开；坡面可
+       A* 坡上起点问题见 note/进度/v8/M5/26-11-12 §5—§13）。地面分割默认开；坡面可
        用 ground_filter_node:=scan_cloud_ground_filter.py + ground_min_z:=0.0（§10）。 -->
   <arg name="bt_profile" default="real"/>
   <arg name="navi_mode" default="1"/>

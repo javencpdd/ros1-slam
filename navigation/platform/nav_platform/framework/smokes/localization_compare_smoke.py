@@ -58,7 +58,7 @@ def main():
     from std_msgs.msg import String
     catalog = config.load_components(FRAMEWORK / 'fixtures' / 'manifests')
     catalog['components']['nav.fw.hdl_nodelet_group']['launch']['plugins'][0][
-        'params']['globalmap_pcd'] = ('/repo/note/进度/nav/M5/26-10-27/evidence/'
+        'params']['globalmap_pcd'] = ('/repo/note/进度/v8/M5/26-10-27/evidence/'
                                       'R773/m1_world_synth_v4.pcd')
     graph = config.load_graph(FRAMEWORK / 'fixtures' / 'graphs'
                               / 'graph_localization_compare.yaml')

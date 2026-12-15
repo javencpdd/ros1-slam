@@ -223,7 +223,7 @@
       "goal_authority": "3d",
       "description": "SCAN+桥+BT 全链坡面 profile：ramp_scan10（10° 平滑坡，与 v8 8.53° 同量级），navi_mode=3 参考路径+壳侧地面过滤+坡面控制/优化器参数；目标 /nav/bt/goal。",
       "stop_timeout": 25,
-      "notes": "坡上 A* 起点格问题见 note/进度/nav/M5/26-11-12 §5—§13；坡上 P4 用参考路径+min_z 过滤（§10）。与 sim_m1 同为 Gazebo world 栈，同一时间只起一个。本栈自带 bt_console（3D 写入权，网页经 rosbridge 9090→11312）；与 bt_console 栈互斥。",
+      "notes": "坡上 A* 起点格问题见 note/进度/v8/M5/26-11-12 §5—§13；坡上 P4 用参考路径+min_z 过滤（§10）。与 sim_m1 同为 Gazebo world 栈，同一时间只起一个。本栈自带 bt_console（3D 写入权，网页经 rosbridge 9090→11312）；与 bt_console 栈互斥。",
       "pid_match": "scan_nav_sim.launch",
       "world_capabilities": [
         "lidar",

@@ -147,7 +147,7 @@ def build_index(docs: list[dict]) -> dict[str, str]:
 
     total_pages = len(by_date) + len(by_mod) + len(by_ms) + len(by_wp) + 4
     L = head('note 编译层索引',
-             f'源：`note/进度/nav/M*/*/R*.md` 共 **{len(docs)}** 份；本层约 {total_pages} 页。')
+             f'源：`note/进度/v8/M*/*/R*.md` 共 **{len(docs)}** 份；本层约 {total_pages} 页。')
     L += ['## 按日期（想知道某天做了什么）', '']
     L += [f"- [{k}](日期/{k}.md) — {len(v)} 份批次" for k, v in sorted(by_date.items())]
     L += ['', '## 按模块（想知道某块进度）', '']
@@ -248,7 +248,7 @@ def build_milestones(docs: list[dict]) -> dict[str, str]:
                       key=lambda x: (x['date'], int(re.sub(r'\D', '', x['id']) or 0)))
         L = head(f'{ms} 里程碑批次（{len(rows)} 份）')
         if not rows:
-            L += ['本里程碑在 `note/进度/nav/` 下没有批次正文（目录存在但无 R 文档）。', '']
+            L += ['本里程碑在 `note/进度/v8/` 下没有批次正文（目录存在但无 R 文档）。', '']
         else:
             dates = sorted({r['date'] for r in rows})
             L += [f'覆盖日期 {dates[0]} 至 {dates[-1]}；批次数 {len(rows)}。', '',

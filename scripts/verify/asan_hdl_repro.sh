@@ -30,7 +30,7 @@ COMBO_PCD=$(python3 -c "import json,sys;print(json.load(open('$COMBO_JSON'))['pc
 MAP_PCD=${MAP_PCD:-/opt/ros1-slam/$COMBO_PCD}
 echo "[asan] 地图组合=$MAP_COMBO pcd=$MAP_PCD"
 WS=${WS:-/opt/ros1-slam/ws}
-NOTE=/opt/ros1-slam/note/进度/00_专题/nav_map_loc_2026-11-24
+NOTE=/opt/ros1-slam/note/进度/00_专题/v8_map_loc_2026-11-24
 EV=${EV:-$NOTE/evidence/${MODE}_$(date +%Y%m%d_%H%M%S)}
 ASAN_LIB=/usr/lib/x86_64-linux-gnu/libasan.so.4
 ASAN_DIR=$WS/devel/.asan

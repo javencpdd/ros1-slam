@@ -9626,14 +9626,15 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 
 ## 2026-12-15 / T-20261215-04 话题名与组件 ID 去 v8/lite3
 
-- **话题**：`/v8/`→`/nav/`（2568 处）、`/lite3/`→`/robot/`（159 处）、`/v8_*`→`/nav_*`
-  （278 处，含 `/v8_support_map`/`/v8_map_status`/`/v8_ctl` 与段内 `v8_map_cache`）；
-  既有无前缀契约话题不动，不设别名/relay；复扫 0（白名单见专题 `residual_scan_final.txt`）。
-- **组件 ID**：784 处 `v8.*`→`nav.*`；`carrier_lite3/robot_lite3/safety_mux_lite3/
+- **话题**：`/v8/`→`/nav/`（2400 次）、`/lite3/`→`/robot/`（159 次）、`/v8_*`→`/nav_*`
+  （279 次，含 `/v8_support_map`/`/v8_map_status`/`/v8_ctl` 与段内 `v8_map_cache`）；
+  既有无前缀契约话题不动，不设别名/relay；复扫 live 面 0（历史路径引用 `note/进度/v8/`、`00_专题/v8_map_loc_*`、
+  `ws/src/.../v8_*` 白名单保留；口径见专题 `residual_scan_final.txt`）。
+- **组件 ID**：865 次 `v8.*`→`nav.*`；`carrier_lite3/robot_lite3/safety_mux_lite3/
   odometry.lite3_slam/global_localization.lite3/safety_arbiter.lite3/simulator.lite3_gazebo`
   对表为 `nav.fw.carrier|robot|safety_mux`、`nav.odometry.slam`、`nav.global_localization`、
   `nav.safety_arbiter`、`nav.simulator.gazebo`（裸 `.lite3` 段按“去机器名段”删除，已披露）；
-  11 个 manifest/fixture 文件随 ID 改名，registry 14 清单 id 全 `nav.*`；对照表见专题
+  11 个 manifest/fixture 文件随 ID 改名，registry 13 清单 id 全 `nav.*`；对照表见专题
   `mapping_table.md`。
 - **T-03 漏面补完**：可执行名 `v8_global_planner.py/v8_path_goal.py/v8_local_planner.py`→
   `global_planner.py/path_goal.py/local_planner.py`（CMake RENAME＋launch/fixture/package_index

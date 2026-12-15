@@ -2,7 +2,7 @@
 
 > 纯 JSON Schema + stdlib 校验器；**不 import ROS、不依赖平台源码路径**。
 > 契约语义见 [公共接口契约](../../docs/contracts/README.md)；本包是 R1-02 的最小可安装载体。
-> catkin 消息载体 `nav_msgs_ext`（R3-06E 自 `ws/src/90_platform/nav_msgs` 迁入并按正式名接入）与本纯 Python 契约包共存；消息仅由 catkin 构建，不改变 stdlib 自检路径。
+> catkin 消息载体 `nav_msgs_ext`（R3-06E 自 `ws/src/90_platform/v8_msgs` 迁入并按正式名接入）与本纯 Python 契约包共存；消息仅由 catkin 构建，不改变 stdlib 自检路径。
 
 ## 安装与自检
 

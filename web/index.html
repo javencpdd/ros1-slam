@@ -874,8 +874,8 @@ docker compose exec sim-viz bash -lc '
   export ROS_MASTER_URI=http://127.0.0.1:11537
   export ROS_IP=127.0.0.1
   export GAZEBO_MASTER_URI=http://127.0.0.1:11538
-  python3 -B /opt/ros1-slam/ws/src/90_platform/nav_platform/framework/nodes/app_runner.py \
-    --app /opt/ros1-slam/ws/src/90_platform/nav_platform/framework/fixtures/apps/nist_sensor_3d.yaml \
+  python3 -B /opt/ros1-slam/ws/src/90_platform/v8_platform/framework/nodes/app_runner.py \
+    --app /opt/ros1-slam/ws/src/90_platform/v8_platform/framework/fixtures/apps/nist_sensor_3d.yaml \
     --execute --interactive --rviz \
     --out /tmp/nav3d_interactive.json'</code><button class="copy">复制</button></pre>
           <div class="tags"><span class="tag">11537/11538</span><span class="tag">Publish Point</span><span class="tag">3D support map</span></div>
@@ -907,7 +907,7 @@ python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test
         <p class="sec-desc">以下示例为 <span class="mono">R1127-interactive-upstairs-r1</span>。若它已存在，递增编号；不得复用旧窗口、覆盖旧输出或删除原回执。第三列必须是 <span class="mono">sim</span>，内容中的 case 必须与启动参数一致。</p>
         <pre><code><span class="kw">cd</span> /home/jack/ysc-code/ros1-slam
 WINDOW_ID=R1127-interactive-upstairs-r1
-EVIDENCE_REL=note/进度/nav/M5/26-11-07/evidence/R1127/interactive-upstairs-r1
+EVIDENCE_REL=note/进度/v8/M5/26-11-07/evidence/R1127/interactive-upstairs-r1
 mkdir -p "$EVIDENCE_REL"
 printf '%s\t%s\tsim\t%s\n' "$WINDOW_ID" "$EVIDENCE_REL" \
   "two_floor_nav case=upstairs task=interactive_manual source=$(git rev-parse HEAD) preflight=original_v8_required result=summary.json scope=kinematic_planning_only" \
@@ -1129,7 +1129,7 @@ docker compose exec sim-viz bash -lc '
 
 <span class="cmt"># T5 停 T2 后：PCD → support_map + app/task/registry（宿主机）</span>
 <span class="kw">cd</span> /home/jack/ysc-code/ros1-slam
-python3 -B ws/src/90_platform/nav_platform/framework/tools/map_from_pcd.py \
+python3 -B ws/src/90_platform/v8_platform/framework/tools/map_from_pcd.py \
   --pcd data/maps/mapped_nist.pcd --map-id mapped_nist --version 1 \
   --write-app --register --nist-profile --xy-gap 0.30 --start-x 0 --start-y -2.6 \
   --world subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world \
@@ -1161,7 +1161,7 @@ python3 -B ws/src/90_platform/nav_platform/framework/tools/map_from_pcd.py \
           不是第三套栈。楼梯最小步骤：先外扩声明图，再起同一个 3D app。</p>
           <pre><code><span class="cmt"># 1) 声明 NIST 支撑面外扩 .20 m，消除台阶交叠死带（宿主机）</span>
 <span class="kw">cd</span> /home/jack/ysc-code/ros1-slam
-python3 -B ws/src/90_platform/nav_platform/framework/tools/inflate_support_map.py \
+python3 -B ws/src/90_platform/v8_platform/framework/tools/inflate_support_map.py \
   --map data/maps/nist_stairs_120_s020x170_support.json \
   --out data/maps/generated/nist_stairs_120_nav_v1.json \
   --map-id nist_stairs_120_nav --version 1 --margin .20 --register
@@ -1171,7 +1171,7 @@ docker compose exec sim-viz bash -lc '
   source /opt/ros/noetic/setup.bash
   source /opt/ros1-slam/ws/devel/setup.bash
   cd /opt/ros1-slam
-  python3 -B ws/src/90_platform/nav_platform/framework/nodes/app_runner.py \
+  python3 -B ws/src/90_platform/v8_platform/framework/nodes/app_runner.py \
     --app data/maps/generated/nist_stairs_120_nav_v1_app.yaml \
     --execute --interactive --rviz \
     --out /tmp/nist_stair_nav.json'</code><button class="copy">复制</button></pre>
@@ -1316,7 +1316,7 @@ docker compose exec sim-viz bash -lc '\
   source /opt/ros/noetic/setup.bash &amp;&amp; \
   source /opt/ros1-slam/ws/devel/setup.bash &amp;&amp; \
   export ROS_MASTER_URI=http://127.0.0.1:11436 ROS_HOSTNAME=127.0.0.1 &amp;&amp; \
-  cd /opt/ros1-slam/ws/src/90_platform/nav_platform/regression &amp;&amp; \
+  cd /opt/ros1-slam/ws/src/90_platform/v8_platform/regression &amp;&amp; \
   DISPLAY=:1 PYTHONPATH=/tmp/mjviz:$PYTHONPATH \
   python3 -B a5_v8x1_runtime.py \
     --map   /opt/ros1-slam/data/maps/nist_stairs_120_s020x170_support.json \
@@ -1326,7 +1326,7 @@ docker compose exec sim-viz bash -lc '\
     --viewer --viewer-hold-s 60 \
     --out    /tmp/a5_viewer.json'</code><button class="copy">复制</button></pre>
           <div class="tags"><span class="tag">实时窗口</span><span class="tag">演示非验收</span><span class="tag">10 Hz 渲染</span><span class="tag">A5 PARTIAL</span></div>
-          <p class="sec-desc" style="margin-top:10px">参数／指令逐项作用与默认值已精简：完整定义见仓内 <code>ws/src/90_platform/nav_platform/regression/a5_v8x1_runtime.py</code> 的 argparse；复现命令、未写默认与读数见 R949 与 R946。</p>
+          <p class="sec-desc" style="margin-top:10px">参数／指令逐项作用与默认值已精简：完整定义见仓内 <code>ws/src/90_platform/v8_platform/regression/a5_v8x1_runtime.py</code> 的 argparse；复现命令、未写默认与读数见 R949 与 R946。</p>
           <div class="notice" style="margin-top:10px">
             <b>看窗口前先对口径</b>：<code>--map</code> 是网格派生支撑图（顶面 <b>.8904 m</b>）；MuJoCo 夹具按 <b>5×0.1988 均匀台阶</b>搭建（顶面 <b>.994 m</b>），两者顶面差 <b>.104 m</b>。viewer 显示的是 MuJoCo 夹具，A5 的支撑 z 来自支撑图。R949 的 viewer run 爬到顶层／地图终点，末态 z=1.0818，比 <code>top+0.1</code> 低 12 mm，属于演示窗口的渲染开销；不作为验收读数。
           </div>
@@ -1439,7 +1439,7 @@ python3 sim_scene.py --clear</code><button class="copy">复制</button></pre>
 python3 -c "import json; print(json.load(open('/tmp/formal_sc02_r1/lab.json'))['process_group_survivors'])"
 
 <span class="cmt"># 2) 新目录重跑（容器内，工作区已编译）</span>
-<span class="kw">cd</span> /opt/ros1-slam/ws/src/90_platform/nav_platform/regression
+<span class="kw">cd</span> /opt/ros1-slam/ws/src/90_platform/v8_platform/regression
 python3 -B runtime_lab.py --out /tmp/formal_sc02_r2 --port 11329 \
   --gazebo --backend dwa --scenario SC02 --seed 0 --repetition 1
 
@@ -1464,7 +1464,7 @@ roslaunch gazebo_sim m1_gazebo.launch gui:=false
           <a class="shot-open" href="assets/sim-mujoco-walk.gif?v=20261102" target="_blank" rel="noopener">
             <img src="assets/sim-mujoco-walk.gif?v=20261102" alt="GIF：MuJoCo 中的 Lite3 四足从平地走上五级绿色台阶并在顶层停住">
           </a>
-          <figcaption><b>MuJoCo · V8-X1 爬楼回放（GIF）</b> <span class="badge info">R1091</span><br>270 ONNX 策略在 MuJoCo NIST-profile 5×0.1988 m 台阶上的<b>源轨迹回放</b>（<span class="mono">source_s0_10</span>，1042 tick，54 帧，约 2× 速）。这是<b>开环回放</b>，不是 Gazebo formal 判据、也不是真机；V8-X1 仍为 PARTIAL。生成脚本 <span class="mono">scripts/ops/mujoco_replay_gif.py</span>，源轨迹在 <span class="mono">note/进度/nav/M5/26-10-29/evidence/R1091/</span>。</figcaption>
+          <figcaption><b>MuJoCo · V8-X1 爬楼回放（GIF）</b> <span class="badge info">R1091</span><br>270 ONNX 策略在 MuJoCo NIST-profile 5×0.1988 m 台阶上的<b>源轨迹回放</b>（<span class="mono">source_s0_10</span>，1042 tick，54 帧，约 2× 速）。这是<b>开环回放</b>，不是 Gazebo formal 判据、也不是真机；V8-X1 仍为 PARTIAL。生成脚本 <span class="mono">scripts/ops/mujoco_replay_gif.py</span>，源轨迹在 <span class="mono">note/进度/v8/M5/26-10-29/evidence/R1091/</span>。</figcaption>
         </figure>
         <figure class="figure reveal">
           <a class="shot-open" href="assets/sim-gazebo-stairs.png?v=20261029" target="_blank" rel="noopener">
@@ -1797,7 +1797,7 @@ roslaunch gazebo_sim m1_gazebo.launch gui:=false
       </div>
 
       <pre class="reveal"><code><span class="cmt"># 复跑（纯 Python，无 ROS）</span>
-<span class="kw">cd</span> ws/src/90_platform/nav_platform
+<span class="kw">cd</span> ws/src/90_platform/v8_platform
 python3 -B regression/a45_3d_test.py --out /tmp/3d_nav.json --svg /tmp/3d_nav.svg</code><button class="copy">复制</button></pre>
 
       <div class="notice reveal"><b>运行面更新（R1110—R1112）</b>：3D Assembly 三轮 <b>12/12</b>、起点扰动三种子 <b>12/12</b>；全局 34 点→local→MuJoCo 四足接触 <b>2/2</b>（checks 全真、body z 1.0998/1.1010、plans 8/7）。仍是声明图/单策略/预计算全局，不是 Gazebo 感知或真机。</div>
@@ -1877,9 +1877,9 @@ python3 -B regression/a45_3d_test.py --out /tmp/3d_nav.json --svg /tmp/3d_nav.sv
       <div class="docs reveal">
         <a class="doc" href="../README.md"><div><b>项目门面</b><span>仓库结构、导航表、工程约束、当前边界</span></div><em>→</em></a>
         <a class="doc" href="../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md"><div><b>two_floor_nav 场景说明</b><span>世界/地图/tasks/apps/执行命令与维护</span></div><em>→</em></a>
-        <a class="doc" href="../ws/src/90_platform/nav_platform/README.md"><div><b>nav_platform 入口</b><span>契约、装配、表征、全局/局部规划与运行适配</span></div><em>→</em></a>
-        <a class="doc" href="../ws/src/90_platform/nav_platform/framework/README.md"><div><b>framework 装配</b><span>app/graph、执行域、Assembly、安全与运行边界</span></div><em>→</em></a>
-        <a class="doc" href="../ws/src/80_algorithm/nav_algorithm/local_planner/README.md"><div><b>local_native 局部规划</b><span>支撑完成、边界退净、时钟/不确定度与接口边界</span></div><em>→</em></a>
+        <a class="doc" href="../ws/src/90_platform/v8_platform/README.md"><div><b>nav_platform 入口</b><span>契约、装配、表征、全局/局部规划与运行适配</span></div><em>→</em></a>
+        <a class="doc" href="../ws/src/90_platform/v8_platform/framework/README.md"><div><b>framework 装配</b><span>app/graph、执行域、Assembly、安全与运行边界</span></div><em>→</em></a>
+        <a class="doc" href="../ws/src/80_algorithm/v8_algorithm/local_planner/README.md"><div><b>local_native 局部规划</b><span>支撑完成、边界退净、时钟/不确定度与接口边界</span></div><em>→</em></a>
         <a class="doc" href="../navigation/platform/nav_bt/README.md"><div><b>BT 编排与取消链</b><span>目标所有者、三棵树、goal gate 与取消回执；不写速度</span></div><em>→</em></a>
         <a class="doc" href="../tooling/build/README.md"><div><b>目标构建</b><span>robot/x86_sim 显式目标与依赖闭包；目标环境未验</span></div><em>→</em></a>
         <a class="doc" href="../docker/README.md"><div><b>Docker 环境手册</b><span>仿真命令、GUI、Foxglove、排障</span></div><em>→</em></a>

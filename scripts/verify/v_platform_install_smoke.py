@@ -81,7 +81,7 @@ def main(argv=None):
     # 源码污染负控：sys.path 里不应残留仓库路径（安装态必须只吃安装产物）
     record["sys_path_repo_entries"] = [item for item in sys.path
                                        if "/ros1-slam/" in item and not item.startswith(str(prefix))]
-    record["legacy_source_present"] = Path("/opt/ros1-slam/ws/src/90_platform/nav_platform").exists()
+    record["legacy_source_present"] = Path("/opt/ros1-slam/ws/src/90_platform/v8_platform").exists()
     record["repo_source_visible"] = Path("/opt/ros1-slam/navigation/platform/nav_platform").exists()
 
     # B 正控：已装 graph 渲染

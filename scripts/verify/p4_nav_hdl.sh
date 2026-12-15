@@ -26,7 +26,7 @@ DURATION=${DURATION:-45}
 # /nav_global_far 与 /far_planner（都不带 /nav/ 前缀）。只数 ^/nav/3d|^/nav/bt 时 M2 图最多数到 8，
 # 却按 EXPECT_NODES=10 判 ⇒ "编排未起来（8/10）" 属于口径造成的假失败。
 EXPECT_NODES=${EXPECT_NODES:-9}
-NOTE=$REPO/note/进度/00_专题/nav_map_loc_2026-11-24
+NOTE=$REPO/note/进度/00_专题/v8_map_loc_2026-11-24
 EV=${EV:-$NOTE/evidence/p4_$(date +%Y%m%d_%H%M%S)}
 
 # ★起点与目标必须从 task 读，不能硬编码★：换地图后 task 的 start/goal 会被重算

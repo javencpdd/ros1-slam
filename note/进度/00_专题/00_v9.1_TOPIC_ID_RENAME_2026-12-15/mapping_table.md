@@ -62,3 +62,5 @@
 5) 研究代号：`a5_v8x1_*`。
 6) 协议/接口名：`lite3_console_mission/v1`（console 任务载荷 schema，按“不改协议 schema”保留）、环境变量 `V8_SIM_ROOT`/`V8_CONSOLE_ROOT`/`V8_PROBE`/`V8_SIM_LAUNCH`（既有外部接口名）、计划书版本号 `v8.1`。
 7) 范围外：`note/计划书v9.1/`、`note/05` 历史证据段、`note/进度/`（除 00_专题 本卡目录）历史面。
+8) 历史路径引用（非话题/ID，正文保留）：`note/进度/v8/`、`note/计划书v8/`、`00_专题/v8_map_loc_*`、
+   `ws/src/.../v8_*`（v8_platform/v8_algorithm/v8_ndt_odom/v8_msgs 等旧目录）。

@@ -14,7 +14,7 @@
   离线校验：`cd framework && python3 cli.py check fixtures/manifests ../configs/robot/graph_3d_robot_bt.yaml`
   → `ok: true`（digest `c3ad3d01…`），启动序 `… global → bt → local …`。
 - `nav.fw.bt_console`：`modes=[simulation, real_robot]`，仿真与真机复用同一棵 `navigate_with_planner.xml`。
-- 仿真全链已跑通（`note/进度/nav/M5/26-11-12/evidence/BT-ORCH/upstairs-bt`）：
+- 仿真全链已跑通（`note/进度/v8/M5/26-11-12/evidence/BT-ORCH/upstairs-bt`）：
   BT 事件 `goal → request → path ready(57) → follow → dispatch`，载体距目标 `0.19 m`。
 - 端口真源 `verify/port_truth.json`（活栈 33 主题）+ `verify/port_conformance.py`：声明与实测对表。
 
