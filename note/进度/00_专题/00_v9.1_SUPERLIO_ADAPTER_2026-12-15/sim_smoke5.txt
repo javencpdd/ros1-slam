@@ -1,0 +1,19 @@
+== super_lio sim smoke round5 (rebase + twist + vectorized cloud) ==
+nodes:
+/gazebo
+/map_to_lio_world
+/map_to_odom_compat
+/robot_state_publisher
+/rosout
+/sim_adapter
+/spawn_lite3_planar
+/super_lio_online
+/super_lio_output
+/velodyne_relay
+odom hz:
+average rate: 10.239
+first TF:
+- Translation: [0.009, 0.001, -0.068]
+- Rotation: in Quaternion [-0.004, -0.005, -0.001, 1.000]
+cloud:
+cloud_points=496 frame=camera_init

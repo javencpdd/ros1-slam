@@ -32,9 +32,10 @@
 
 ## 2. 语义与边界（必须同时引用）
 
-- `/Odometry` 位姿 = super_lio IMU(body) 在 world 的位姿，与 faster_lio 的 camera_init→body
-  同源，仅换帧名，**无额外外参变换**；`/cloud_registered` 是 `/lio/cloud_world` 已变换点云，
-  只改 frame_id。若下游要 lidar 系点云，需按 `lio.extrinsic.lidar_imu` 另变换。
+- `/Odometry` 位姿 = 首条 /lio/odom 锁定 T0=(R0,p0) 后的 **T0^-1·T**；TF 与点云同变换，
+  使 camera_init＝首帧 body 系（raw），与 faster_lio 同义；不是"只换帧名"。
+  `/cloud_registered` 是把 world 系点云按 T0^-1 变换后的结果（首条 odom 前的云丢弃）。
+  若下游要 lidar 系点云，需按 `lio.extrinsic.lidar_imu` 另变换。
 - super_lio `save_map` 路径由编译期 ROOT（源码视图）拼接，机器不可控 → 两 yaml 均 `save_map:false`，
   建图存盘仍走 faster_lio；本卡不宣称 super_lio 可出图。
 - 未切默认 estimator、未真机/ARM 实载、未做性能判据；仿真通过不等于真机许可。
@@ -47,8 +48,9 @@
   （camera_init raw）不等价；m2 锚点会双重倾斜。
 - 订正：`output_adapter.py` 在首条 /lio/odom 锁定 T0，输出 T0^-1·T 与同变换后的点云
   （`rebase_first_frame` 默认 true）；yaml 保持上游默认 `kf_align_gravity=true`。
-- 复核：round4 实跑 /Odometry **8.403 Hz**、TF 起点近单位（quat [-0.004,-0.006,-0.001,1.000]）、
-  cloud 507 点 camera_init；README 语义改写。另修安装脚本可执行位与 `python3-numpy` 依赖声明。
+- 复核：round4/round5 实跑（round5 为最终：twist 同旋转、点云向量化）**/Odometry 10.239 Hz**、
+  TF 起点近单位（quat [-0.004,-0.005,-0.001,1.000]）、cloud 496 点 camera_init；README 语义改写。
+  另修安装脚本可执行位与 `python3-numpy` 依赖声明。
 
 ## 2.1 披露
 
@@ -59,5 +61,6 @@
 
 ## 3. 证据
 
-`static_launch.txt`（adapter 节点/参数/覆盖）、`sim_smoke.txt`（实跑）、
+`static_launch.txt`（adapter 节点/参数/覆盖）、`sim_smoke.txt`（首轮，含 6.579Hz 读数）、
+`sim_smoke2/3`（F1 订正过程中的对照跑，非最终读数）、`sim_smoke4.txt`（重基后最终）、
 `liveness_defaults.txt`（liveness 与默认 estimator）、`x86_build.log`/`x86_build.rc`。

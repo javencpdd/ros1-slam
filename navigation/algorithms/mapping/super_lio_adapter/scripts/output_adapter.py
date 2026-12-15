@@ -74,6 +74,12 @@ class OutputAdapter(object):
         msg.pose.pose.position.x, msg.pose.pose.position.y, msg.pose.pose.position.z = point
         msg.pose.pose.orientation.x, msg.pose.pose.orientation.y = qx, qy
         msg.pose.pose.orientation.z, msg.pose.pose.orientation.w = qz, qw
+        if self.origin is not None:
+            r0 = self.origin[0]
+            for field in ('linear', 'angular'):
+                twist = getattr(msg.twist.twist, field)
+                vec = r0.T @ np.array([twist.x, twist.y, twist.z])
+                twist.x, twist.y, twist.z = vec
         self.odom_pub.publish(msg)
         transform = TransformStamped()
         transform.header = msg.header
@@ -94,13 +100,13 @@ class OutputAdapter(object):
         cloud.height, cloud.width = msg.height, msg.width
         cloud.fields, cloud.is_bigendian, cloud.is_dense = msg.fields, msg.is_bigendian, msg.is_dense
         cloud.point_step, cloud.row_step = msg.point_step, msg.row_step
-        data = bytearray(msg.data)
-        if r0 is not None:
-            for offset in range(0, len(data), msg.point_step):
-                pts = np.frombuffer(bytes(data[offset:offset + 12]), dtype='<f4')
-                out = r0.T @ (pts.astype(np.float64) - p0)
-                data[offset:offset + 12] = np.asarray(out, dtype='<f4').tobytes()
-        cloud.data = bytes(data)
+        data = np.frombuffer(msg.data, dtype=np.uint8).copy()
+        if r0 is not None and msg.point_step >= 12 and data.size:
+            points = data.reshape(-1, msg.point_step)
+            xyz = points[:, :12].copy().view('<f4').reshape(-1, 3).astype(np.float64)
+            xyz = (xyz - p0) @ r0
+            points[:, :12] = np.asarray(xyz, dtype='<f4').view(np.uint8).reshape(-1, 12)
+        cloud.data = data.tobytes()
         self.cloud_pub.publish(cloud)
 
 
