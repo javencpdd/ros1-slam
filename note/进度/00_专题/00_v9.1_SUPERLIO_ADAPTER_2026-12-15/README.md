@@ -41,6 +41,13 @@
 - registry 新增 `manifest_odometry_super_lio.json`（id `v8.odometry.super_lio`，T-04 再改名）；
   registry 套件 3F+1E→**2F+1E**（新增 manifest 修复计数项，无新增红）。
 
+## 2.1 披露
+
+- 新镜像未重建：`ros1-slam:noetic-sim`（a1a86ddd199a）内不含 super_lio_adapter；本卡实跑用
+  `--install` 临时工作区（/home/sl02_ws）。镜像重建留给 T-03/04 或另卡。
+- `liveness` 话题仍是旧名 `/lite3/liveness/m1_slam`（T-04 统一改 `/robot/...`）。
+- registry 新增一条新 id（v8.odometry.super_lio），既有 id 未动；T-04 再改名。
+
 ## 3. 证据
 
 `static_launch.txt`（adapter 节点/参数/覆盖）、`sim_smoke.txt`（实跑）、

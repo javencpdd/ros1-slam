@@ -58,6 +58,7 @@ python3 -m pip install ./navigation/interfaces \
 | `lite3_drivers` | [README](robots/drivers/lite3_drivers/README.md)（R4-07I-1 迁入 `robots/drivers`） |
 | `faster_lio` | [PROVENANCE](algorithms/mapping/faster_lio/PROVENANCE.md)（2026-12-15 自仓外归档内迁；与 `super_lio` 同层同构） |
 | `faster_lio_adapter` | [目标目录](algorithms/mapping/faster_lio_adapter/README.md) |
+| `super_lio_adapter` | [目标目录](algorithms/mapping/super_lio_adapter/README.md)（2026-12-15 新建；输入 relay＋输出 /Odometry//cloud_registered/TF） |
 | `super_lio`（含 `basic`） | [PROVENANCE](algorithms/mapping/super_lio/PROVENANCE.md)（上游 GPLv3 原件同字节；在用算法，按 2026-12-14 主理人裁定落位 algorithms、不作存档） |
 | `lite3_localization` | [目标目录](algorithms/localization/lite3_localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 已随 R4-07I-2 迁 `external://third_party/navigation/vendored/20_localization`） |
 | `lite3_perception` | [目标目录](algorithms/perception/lite3_perception/README.md)（R3-06-G6 按 v9.1 目标归位；w3 高程节点仍属搁置能力，不在构建闭包） |
