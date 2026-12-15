@@ -37,7 +37,20 @@ class WorldRegistryTest(unittest.TestCase):
     def test_registry_self_check(self):
         self.assertEqual(REG.check_registry(self.registry), [])
         self.assertEqual(len(self.worlds), 17)
+        self.assertEqual(len(self.registry.get('legacy_worlds', [])), 3)
         self.assertEqual(REG.map_bindings(self.registry)['two_floor_nav']['world_id'], 'open')
+
+    def test_all_world_files_classified(self):
+        sim = HERE.parent / 'simulation'
+        if not sim.is_dir():
+            sim = Path('/home/jack/ysc-code/ros1-slam/subprojects/simulation')
+        base = sim / 'ws/src/gazebo_sim'
+        files = sorted(str(p.relative_to(sim)) for p in base.rglob('*.world'))
+        registered = {w['path'] for w in self.registry['worlds']}
+        legacy = {w['path'] for w in self.registry.get('legacy_worlds', [])}
+        self.assertEqual(len(files), 20)
+        self.assertEqual(set(files), registered | legacy)
+        self.assertFalse(registered & legacy)
 
     def test_world_index_matches_registry(self):
         self.assertEqual(set(self.world_index), set(self.worlds))
@@ -53,13 +66,17 @@ class WorldRegistryTest(unittest.TestCase):
     def test_map_world_bindings(self):
         bindings = REG.map_bindings(self.registry)
         for map_id, item in self.maps.items():
-            if item.get('world_id') is not None:
+            if item.get('kind') == 'support_map' and item.get('world_id') is not None:
                 self.assertIn(map_id, bindings)
                 self.assertEqual(item['world_id'], bindings[map_id]['world_id'])
                 self.assertEqual(item['world'], bindings[map_id]['label'])
+            else:
+                self.assertIsNone(bindings.get(map_id))
         for map_id, binding in bindings.items():
             self.assertIn(map_id, self.maps)
             self.assertEqual(self.maps[map_id]['world_id'], binding['world_id'])
+            self.assertEqual(self.maps[map_id]['kind'], 'support_map')
+            self.assertTrue(self.maps[map_id].get('navigable', True))
         self.assertEqual(self.maps['two_floor_nav']['world_id'], 'open')
         self.assertEqual(self.maps['nist_stairs']['world_id'], 'nist_stairs_120_s020x170')
         self.assertNotEqual(self.maps['two_floor_nav']['world_id'], 'demo_two_floor')
@@ -68,6 +85,23 @@ class WorldRegistryTest(unittest.TestCase):
         for dead in ('mapped_m1', 'm1_world_synth_v1', 'mapped_nist'):
             self.assertNotIn(dead, bindings)
             self.assertNotIn(dead, self.maps)
+        # T-20261215-06：每个登记 world 恰好一个地图/参考预览条目；无支撑图世界为只读参考预览。
+        world_ids = sorted(item['world_id'] for item in self.maps.values())
+        self.assertEqual(world_ids, sorted(self.worlds))
+        ui = CONSOLE / 'ui'
+        supports = set(bindings)
+        for map_id, item in self.maps.items():
+            if map_id in supports:
+                continue
+            self.assertEqual(item['kind'], 'reference_preview', map_id)
+            self.assertFalse(item['navigable'])
+            self.assertTrue(item.get('read_only'))
+            self.assertIn('非规划底图', item['notes'])
+            self.assertTrue((ui / item['preview']).is_file(), item['preview'])
+            self.assertNotIn(item['world_id'], {b['world_id'] for b in bindings.values()})
+        for wid in ('open', 'nist_stairs_120_s020x170'):
+            self.assertTrue(any(item['world_id'] == wid and item['kind'] == 'support_map'
+                                for item in self.maps.values()), wid)
 
     def test_stack_world_bindings(self):
         bindings = REG.stack_bindings(self.registry)

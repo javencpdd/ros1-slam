@@ -7,8 +7,8 @@ SHA256, scene id, map bindings and stack bindings.  Generated artifacts
 starts ROS or Gazebo.
 
 Usage:
-  python3 scripts/ops/world_registry.py --check
-  python3 scripts/ops/world_registry.py --update-shas
+  python3 subprojects/console/console/ops/world_registry.py --check
+  python3 subprojects/console/console/ops/world_registry.py --update-shas
 """
 from __future__ import annotations
 
@@ -101,6 +101,15 @@ def check_registry(registry, root=None):
         for item in world.get('stacks', []):
             if not item.get('stack') or not item.get('file'):
                 errors.append('%s: malformed stack binding' % wid)
+    for item in registry.get('legacy_worlds', []):
+        rel = item.get('path')
+        if not rel or not item.get('reason'):
+            errors.append('malformed legacy_worlds entry')
+            continue
+        if rel in paths:
+            errors.append('legacy world also registered: ' + rel)
+        if not (root / rel).exists():
+            errors.append('legacy world missing: ' + rel)
     return errors
 
 

@@ -2,22 +2,19 @@
 """Build the console map library: preview PNGs + maps.json (read-only).
 
 Sources (all on disk; no ROS):
-  data/maps/lite3.yaml + lite3.pgm         2D occupancy grid (map_server)
-  data/maps/mapped_m1.pcd                  SLAM point cloud (binary PCD)
-  data/maps/m1_world_synth_v1.pcd          synthetic world cloud
-  data/maps/mapped_nist.pcd                NIST cloud
-  data/maps/*support.json                  v8 support maps (RLE surfaces)
-  ws/src/.../two_floor_nav/maps/open.json  two_floor support map
+  registry support maps (two_floor_nav/open.json, nist_stairs support JSON)
+  ui/assets/data/worlds/<world>.json  generated world scenes (build_world_scenes.py)
+  world_registry.json                 single source for worlds + map bindings
 
 Outputs (served by the console agent, not the docs site):
-  scripts/console/ui/assets/data/maps.json
-  scripts/console/ui/assets/maps/<id>.png
+  subprojects/console/console/ui/assets/data/maps.json
+  subprojects/console/console/ui/assets/maps/<map_id>.png
 
-The mission page uses origin/resolution/width/height to turn a canvas click
-into map coordinates. Point clouds are rendered top-down with a height colour;
-support maps are painted surface by surface (higher z on top).  The canonical
-world/map binding comes from scripts/console/world_registry.json; maps.json
-carries both the display label and world_id.
+Worlds bound to a support map keep that support map (navigable); every other
+registered world gets a read-only reference preview rendered from its scene
+geometry (kind=reference_preview, navigable=false, "参考预览，非规划底图").
+Old 2D grid / root PCD / regrid / imported-map rules were removed by
+T-20261215-06 (PCD face cleared 2026-12-11; data/maps holds no PCD).
 """
 from __future__ import annotations
 
@@ -31,7 +28,7 @@ import os
 import subprocess
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from world_registry import load_registry, map_bindings
 
@@ -110,99 +107,6 @@ def read_pcd(path: Path, max_points=300000):
     if len(xyz) > max_points:
         xyz = xyz[::max(1, len(xyz) // max_points)]
     return xyz
-
-
-def cloud_preview(path: Path, map_id: str):
-    xyz = read_pcd(path)
-    if xyz is None or len(xyz) < 10:
-        return None
-    lo = xyz.min(axis=0)
-    hi = xyz.max(axis=0)
-    span = max(hi[0] - lo[0], hi[1] - lo[1], 1e-6)
-    res = span / 900.0
-    width = max(2, int(math.ceil((hi[0] - lo[0]) / res)))
-    height = max(2, int(math.ceil((hi[1] - lo[1]) / res)))
-    height = min(height, 1000)
-    zmin, zmax = float(np.percentile(xyz[:, 2], 2)), float(np.percentile(xyz[:, 2], 98))
-    if zmax <= zmin:
-        zmax = zmin + 1e-3
-    grid = np.full((height, width), np.nan)
-    ix = np.clip(((xyz[:, 0] - lo[0]) / res).astype(int), 0, width - 1)
-    iy = np.clip(((hi[1] - xyz[:, 1]) / res).astype(int), 0, height - 1)
-    z = xyz[:, 2]
-    order = np.argsort(z)
-    for i in order:
-        grid[iy[i], ix[i]] = z[i]
-    rgb = np.zeros((height, width, 3), dtype=np.uint8)
-    rgb[:] = BASE
-    mask = np.isfinite(grid)
-    rgb[mask] = np.array([colour((v - zmin) / (zmax - zmin)) for v in grid[mask]],
-                         dtype=np.uint8)
-    image = Image.fromarray(rgb)
-    OUT.mkdir(parents=True, exist_ok=True)
-    preview = OUT / (map_id + '.png')
-    image.save(preview, optimize=True)
-    stride = max(1, len(xyz) // 6000)
-    sample = xyz[::stride]
-    points_path = OUT / (map_id + '.points.json')
-    points_path.write_text(json.dumps({
-        'z_range': [round(zmin, 3), round(zmax, 3)],
-        'points': [[round(float(v), 3) for v in row] for row in sample],
-    }, separators=(',', ':')) + '\n', encoding='utf-8')
-    return {
-        'kind': 'pointcloud',
-        'preview': 'assets/maps/' + preview.name,
-        'points3d': 'assets/maps/' + points_path.name,
-        'width': width,
-        'height': height,
-        'resolution': round(res, 6),
-        'origin': [round(float(lo[0]), 4), round(float(lo[1]), 4)],
-        'bbox': [[round(float(v), 3) for v in lo], [round(float(v), 3) for v in hi]],
-        'points': int(len(xyz)),
-        'z_range': [round(zmin, 3), round(zmax, 3)],
-    }
-
-
-def read_pgm(path: Path):
-    with path.open('rb') as stream:
-        magic = stream.readline().strip()
-        if magic != b'P5':
-            return None
-        line = stream.readline()
-        while line.startswith(b'#'):
-            line = stream.readline()
-        width, height = map(int, line.split())
-        maxval = int(stream.readline().strip())
-        data = np.frombuffer(stream.read(), dtype=np.uint8, count=width * height)
-    return data.reshape((height, width)), maxval
-
-
-def grid_preview(yaml_path: Path, map_id: str, image_path: Path):
-    text = yaml_path.read_text(encoding='utf-8', errors='replace')
-    res = float(re.search(r'^resolution:\s*([0-9.]+)', text, re.M).group(1))
-    origin = [float(v) for v in re.search(r'^origin:\s*\[\s*([^\]]+)\]', text, re.M)
-              .group(1).replace(',', ' ').split()]
-    pgm = read_pgm(image_path)
-    if pgm is None:
-        return None
-    data, _ = pgm
-    height, width = data.shape
-    rgb = np.full((height, width, 3), (210, 210, 210), dtype=np.uint8)
-    rgb[data < 128] = (20, 24, 30)       # occupied
-    rgb[data >= 250] = (245, 245, 245)   # free
-    image = Image.fromarray(rgb)
-    OUT.mkdir(parents=True, exist_ok=True)
-    preview = OUT / (map_id + '.png')
-    image.save(preview, optimize=True)
-    return {
-        'kind': '2d_grid',
-        'preview': 'assets/maps/' + preview.name,
-        'width': width,
-        'height': height,
-        'resolution': res,
-        'origin': [round(origin[0], 4), round(origin[1], 4), round(origin[2], 4)],
-        'files': [rel(yaml_path), rel(image_path)],
-    }
 
 
 def support_preview(path: Path, map_id: str):
@@ -296,31 +200,78 @@ def support_preview(path: Path, map_id: str):
     }
 
 
+def _scene_color(value):
+    try:
+        return tuple(int(max(0.0, min(1.0, float(v))) * 255) for v in value[:3])
+    except (TypeError, ValueError, IndexError):
+        return (160, 170, 180)
+
+
+def scene_preview(world, map_id):
+    scene_id = world.get('scene') or world['id']
+    scene_file = UI / 'assets' / 'data' / 'worlds' / (scene_id + '.json')
+    if not scene_file.exists():
+        return None
+    scene = json.loads(scene_file.read_text(encoding='utf-8'))
+    bounds = scene.get('bounds') or [-1.0, -1.0, 0.0, 1.0, 1.0, 1.0]
+    lo, hi = bounds[:3], bounds[3:]
+    margin = 0.2
+    x0, x1 = float(lo[0]) - margin, float(hi[0]) + margin
+    y0, y1 = float(lo[1]) - margin, float(hi[1]) + margin
+    span = max(x1 - x0, y1 - y0, 0.2)
+    res = max(0.02, span / 700.0)
+    width = max(2, int(math.ceil((x1 - x0) / res)))
+    height = max(2, int(math.ceil((y1 - y0) / res)))
+    image = Image.new('RGB', (width, height), BASE)
+    draw = ImageDraw.Draw(image)
+
+    def pt(x, y):
+        return ((float(x) - x0) / res, (y1 - float(y)) / res)
+
+    for box in sorted(scene.get('boxes') or [],
+                      key=lambda b: (b.get('pose') or [0, 0, 0])[2]):
+        size = box.get('size') or [0, 0, 0]
+        pose = box.get('pose') or [0, 0, 0, 0, 0, 0]
+        yaw = float(pose[5]) if len(pose) > 5 else 0.0
+        hx, hy = float(size[0]) / 2.0, float(size[1]) / 2.0
+        corners = []
+        for dx, dy in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)):
+            px = float(pose[0]) + dx * math.cos(yaw) - dy * math.sin(yaw)
+            py = float(pose[1]) + dx * math.sin(yaw) + dy * math.cos(yaw)
+            corners.append(pt(px, py))
+        fill = _scene_color(box.get('color') or [0.5, 0.5, 0.55])
+        draw.polygon(corners, fill=fill, outline=(20, 26, 34))
+    for mesh in scene.get('meshes') or []:
+        vertices = mesh.get('vertices') or []
+        faces = mesh.get('faces') or []
+        fill = _scene_color(mesh.get('color') or [0.55, 0.6, 0.65])
+        for face in faces:
+            try:
+                poly = [pt(vertices[i][0], vertices[i][1]) for i in face]
+            except (IndexError, TypeError, ValueError):
+                continue
+            if len(poly) >= 3:
+                draw.polygon(poly, fill=fill, outline=(20, 26, 34))
+    OUT.mkdir(parents=True, exist_ok=True)
+    preview = OUT / (map_id + '.png')
+    image.save(preview, optimize=True)
+    return {
+        'kind': 'reference_preview',
+        'preview': 'assets/maps/' + preview.name,
+        'width': width,
+        'height': height,
+        'resolution': round(res, 6),
+        'origin': [round(x0, 4), round(y0, 4), 0.0],
+        'navigable': False,
+        'read_only': True,
+        'files': [rel(scene_file)],
+    }
+
+
 def maps():
     registry = load_registry()
     bindings = map_bindings(registry)
     found = []
-    lite3_yaml = REPO / 'data/maps/lite3.yaml'
-    lite3_pgm = REPO / 'data/maps/lite3.pgm'
-    if lite3_yaml.exists() and lite3_pgm.exists():
-        info = grid_preview(lite3_yaml, 'robot', lite3_pgm)
-        if info:
-            found.append({'id': 'robot', 'label': 'Lite3 2D 栅格（真机 SLAM 图）',
-                          'frame': 'map', 'world': '真机/仿真 2D 栅格',
-                          'notes': 'map_server PGM + YAML；2D MBF 可用',
-                          **info})
-    for name, label, notes in (
-        ('mapped_m1', 'm1 建图 PCD（SLAM）', 'faster-lio / GT 位姿投影点云；只读预览'),
-        ('m1_world_synth_v1', 'm1 合成世界点云', 'm1 世界点云；只读预览'),
-        ('mapped_nist', 'NIST 建图 PCD', 'NIST 楼梯场景点云；只读预览'),
-    ):
-        pcd = REPO / 'data/maps' / (name + '.pcd')
-        if not pcd.exists():
-            continue
-        info = cloud_preview(pcd, name)
-        if info:
-            found.append({'id': name, 'label': label, 'frame': 'map',
-                          'notes': notes, 'files': [rel(pcd)], **info})
     support_paths = [
         (SIM / 'ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json',
          'two_floor_nav', 'two_floor_nav 支撑图（3D）',
@@ -329,54 +280,41 @@ def maps():
          'nist_stairs', 'NIST 楼梯支撑图（3D）',
          'NIST 楼梯支撑图；只读预览'),
     ]
+    covered = set()
     for path, map_id, label, notes in support_paths:
         if not path.exists():
             continue
         info = support_preview(path, map_id)
-        if info:
-            found.append({'id': map_id, 'label': label, 'frame': 'map',
-                          'notes': notes, **info})
-    console_dir = REPO / 'data/maps/console'
-    for yaml_path in sorted(console_dir.glob('*/map.yaml')):
-        map_id = 'console_' + yaml_path.parent.name
-        image_path = yaml_path.parent / 'map.pgm'
-        if not image_path.exists():
-            continue
-        info = grid_preview(yaml_path, map_id, image_path)
         if not info:
             continue
-        meta_path = yaml_path.parent / 'meta.json'
-        meta = {}
-        if meta_path.exists():
-            try:
-                meta = json.loads(meta_path.read_text(encoding='utf-8'))
-            except ValueError:
-                meta = {}
-        info['files'] = [rel(yaml_path), rel(image_path)]
-        found.append({'id': map_id, 'label': '重栅格化 / ' + yaml_path.parent.name,
-                      'frame': 'map', 'world': meta.get('source_pcd', '—'),
-                      'notes': '由控制台重栅格化；源 ' + meta.get('source_pcd', '—'),
-                      'source_pcd': meta.get('source_pcd'),
-                      'regrid': True, **info})
-    imported_dir = REPO / 'data/maps/imported'
-    for pcd in sorted(imported_dir.glob('*.pcd')):
-        if pcd.stat().st_size > 20 * 1024 * 1024:
-            continue
-        map_id = 'imported_' + pcd.stem
-        info = cloud_preview(pcd, map_id)
-        if info:
-            found.append({'id': map_id, 'label': '导入 / ' + pcd.stem,
-                          'frame': 'map', 'world': '—',
-                          'notes': '从 data/maps/imported/ 导入的点云',
-                          'files': [rel(pcd)], **info})
-    for item in found:
-        binding = bindings.get(item['id'])
+        entry = {'id': map_id, 'label': label, 'frame': 'map', 'notes': notes,
+                 'navigable': True, **info}
+        binding = bindings.get(map_id)
         if binding:
-            item['world_id'] = binding['world_id']
-            item['world'] = binding['label']
+            entry['world_id'] = binding['world_id']
+            entry['world'] = binding['label']
+            covered.add(binding['world_id'])
         else:
-            item.setdefault('world', '—')
-            item['world_id'] = None
+            entry['world'] = '—'
+            entry['world_id'] = None
+        found.append(entry)
+    for world in registry.get('worlds', []):
+        if world['id'] in covered:
+            continue
+        map_id = 'ref_' + world['id']
+        info = scene_preview(world, map_id)
+        if not info:
+            continue
+        found.append({
+            'id': map_id,
+            'label': world.get('label', world['id']) + ' · 参考预览',
+            'frame': 'map',
+            'notes': '参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图',
+            'world_id': world['id'],
+            'world': world.get('label', world['id']),
+            'navigable': False,
+            **info,
+        })
     return found
 
 

@@ -1,0 +1,13 @@
+## T-06 agent/API/data smoke 2026-12-15 18:15:04
+{"ok": true, "stacks": 17}
+stacks= 17
+['sim_m1', 'mapping_m1', 'mapping_m1_super', 'mapping_save', 'stairstudy', 'sim_nist', 'sim_nist_s020x170', 'safety_mux', 'bt_console', 'voxel_stream', 'scan_flat', 'scan_ramp', 'scan_flat_super', 'scan_ramp_super', 'loc_sim_hdl', 'scan_real', 'bag_record']
+maps= 17 Counter({'reference_preview': 15, 'support_map': 2})
+world_ids= 17
+worlds= 17
+-- removed endpoints:
+/api/maps/regrid -> 404
+/api/maps/edit -> 404
+-- console.html no move_base / has target-interface:
+0
+1

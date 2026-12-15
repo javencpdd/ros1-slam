@@ -1,0 +1,25 @@
+# T-20261215-06 前后计数（2026-12-15 18:15:24）
+roots: subprojects/console/console/ui subprojects/console/console/README.md subprojects/console/console/test_mission_events.js subprojects/console/console/test_agent_contract.py subprojects/console/console/test_maps_guard.py subprojects/console/console/config.json subprojects/console/console/agent.py
+
+## move_base 命中（行数，页/JS/README/tests/config/agent）
+pre  = 18
+post = 0
+
+## 旧地图编辑/重栅格 UI 控件与端点
+pre  regrid/edit ids: 10
+post regrid/edit ids: 0
+pre  agent maps endpoints: 2
+post agent maps endpoints: 0
+
+## 地图/世界覆盖
+maps.json entries pre = 2
+maps.json entries post = 17
+maps support/ref post = {'support_map': 2, 'reference_preview': 15}
+worlds.json worlds pre = 17
+worlds.json worlds post = 17
+gazebo_sim .world files = 20
+world_registry worlds/legacy pre = 17 0
+world_registry worlds/legacy post = 17 3
+ui/assets/maps files pre = 16
+ui/assets/maps files post = 19
+agent/py+js syntax = ok

@@ -12,8 +12,8 @@ bash subprojects/console/console/start_agent.sh --start
 # 局域网：http://<host>:8780/console.html（agent 默认 0.0.0.0，信任 LAN）
 ```
 
-`agent.py` 同时提供 `/api/health`、`/api/stacks`、`/api/whoami`、`/api/voxels/*`、`/api/maps/*`，
-并静态服务 `ui/`；页面每 4 s 重试 `/api/stacks`，agent 重启后通常无需刷新。
+`agent.py` 同时提供 `/api/health`、`/api/stacks`、`/api/whoami`、`/api/voxels/*`、`/api/maps/refresh`，
+并静态服务 `ui/`；页面每 4 s 重试 `/api/stacks`，agent 重启后通常无需刷新。（旧 `/api/maps/edit`、`/api/maps/regrid` 已删除。）
 
 ## 栈与权限
 
@@ -39,11 +39,15 @@ bash subprojects/console/console/start_agent.sh --start
 
 ## 页面能力
 
-- **地图库/任务**：读取 `ui/assets/data/maps.json`；2D 栅格/点云顶视图 + 3D 点云预览；可订阅
-  实时 `/cloud_registered` 或 `/rslidar_points`；叠加路径/TF 位姿/MBF 状态/costmap；多目标状态机
-  按到点或 MBF SUCCEEDED 推进并记录逐目标耗时/路径/终点误差；2D 发 `/move_base_simple/goal` +
-  `/initialpose`；3D 目标发 `/nav/bt/goal`（BT→goal_gate→`/nav/3d/global/goal`），起点发
-  `/nav/3d/global/start`；2D 可 cancel，3D 无独立 cancel（用急停/作业单）。
+- **地图/参考预览与任务**：读取 `ui/assets/data/maps.json`（覆盖全部 17 个登记 world，每 world 一条）：
+  - `support_map`（`two_floor_nav`→open、`nist_stairs`→nist_stairs_120_s020x170）：可点选目标，
+    保留“地图与运行 world 一致”人工 guard；
+  - `reference_preview`（其余 15 世界，由 `worlds/<id>.json` 场景几何渲染）：**只读参考预览，非规划底图**，
+    加目标/设起点/发送/交给行为树/guard 控件全部禁用，页面明确标注只读原因。
+  页面可订阅实时 `/cloud_registered` 或 `/rslidar_points`，叠加路径/TF 位姿；多目标状态机按 BT
+  `/nav/bt/status` 回执推进并记录逐目标耗时/路径/终点误差；**目标接口只保留 3D：`/nav/bt/goal`**
+  （BT→goal_gate→`/nav/3d/global/goal`），起点发 `/nav/3d/global/start`；3D 无独立 cancel（用急停/作业单）。
+  旧 2D MBF 后端与旧地图编辑/重栅格/隐藏/恢复已删除。
 - **3D 场景**：加载 `ui/assets/data/worlds/*.json` 的实体 box（可含 DAE 三角网格），在同一
   canvas 切换“点云/实体/叠加”；实体来自 SDF 精确几何，未解析的 mesh/模型库 include 在生成
   统计里列出，不在前端猜测。
@@ -51,8 +55,8 @@ bash subprojects/console/console/start_agent.sh --start
   标签、地图绑定和可启动栈绑定的唯一主源；`subprojects/console/console/ops/build_world_scenes.py`、
   `subprojects/console/console/ops/build_maps_index.py` 从它生成 `worlds.json` 与 `maps.json` 的 `world_id`，
   `subprojects/console/console/ops/test_world_registry.py` 校验三面一致。
-- **视图口径**：主画布始终是所选地图的 2D 俯视预览；“3D 全链”只切换目标发布接口，不会把
-  主图变成 3D。点云/实体世界用“打开 3D 场景”查看。
+- **视图口径**：主画布是所选地图或只读参考预览的俯视预览（支撑图可点选目标）；点云/实体世界用
+  “打开 3D 场景”查看。参考预览不冒充可导航底图。
 - **监控**：rosbridge/rosapi 状态、`/cmd_vel`、`/nav/3d/global/path`、`/nav/local/trajectory`、
   `/nav/local/pose`、`/tf` 频率与 TF 对、节点/话题列表、BT 阶段条（`/nav/bt/status`）。
 - **遥控**：只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist（deadman 0.5 s）；需先启
@@ -63,22 +67,29 @@ bash subprojects/console/console/start_agent.sh --start
   拉取（16 B/点，含 RGBA）。
 - **可视化双模**：页面可切“服务端体素/本页 Foxglove 指引”；Foxglove 经 rosbridge `:9090`
   连接（Rosbridge ROS1，不是 Foxglove WebSocket），布局模板见 [`docker/foxglove/`](../../../docker/foxglove/)。
-- **地图生命周期**：刷新/重栅格化/隐藏/恢复/编辑栅格；`mapping_save`（faster_lio）停机时把原始
-  PCD 落到 `data/console/saved_maps/` 并归档到 `archive/map_<时间>.pcd`（Console 自有目录；不写
-  `data/maps` 受管面、不自动进规划地图库；原 GAP-5 样张备份/恢复随 PCD 面清空退役）。
-- **Gazebo world 选择**：`sim_m1` 可选 `m1_world`/`m1_world_v2`/`demo_two_floor`/`open`；
-  `stairstudy` 可选 9 个 `stair_lab_*`；NIST 用 `sim_nist`（仅世界）。同一时间只起一个
-  Gazebo world，换 world 先停当前栈。`demo_two_floor.world` 不是 `two_floor_nav` 的
-  `open/blocked` 已知地图导航 app；后者入口是 `scripts/sim/two_floor_nav.py --execute`，
-  不在网页白名单。
+- **地图生成/存图归属**：地图库由 `ops/build_world_scenes.py` + `ops/build_maps_index.py` 从
+  `world_registry.json` 重新生成（页面“刷新地图库”调 agent `/api/maps/refresh` 重跑索引）。
+  `mapping_save`（faster_lio）停机时把原始 PCD 落到 `data/console/saved_maps/` 并归档到
+  `archive/map_<时间>.pcd`（Console 自有目录；不写 `data/maps` 受管面、不自动进规划地图库）。
+  旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
+  `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。
+- **Gazebo world 覆盖**：`world_registry.json` 登记 17 world（`sim_m1` 可选
+  `m1_world`/`m1_world_v2`/`demo_two_floor`/`open`；`stairstudy` 可选 9 个 `stair_lab_*`；
+  `sim_nist`=nist_stairs_120；`sim_nist_s020x170`=nist_stairs_120_s020x170；`scan_flat`=m1_world；
+  `scan_ramp`=ramp_scan10；`loc_sim_hdl`=m1_world）。`gazebo_sim` 实际共 20 个 `.world`，未登记 3 个
+  在 registry `legacy_worlds` 归类为**遗留不展示**：`worlds/m1_open_5m.world`（flypoint 对照开放房）、
+  `scenarios/ramp_nav/worlds/ramp.world`（ramp_nav 场景研究产物）、`worlds/ramp_scan.world`
+  （SCAN P4 v1 旧坡；现行栈用 ramp_scan10）。同一时间只起一个 Gazebo world，换 world 先停当前栈。
+  `demo_two_floor.world` 不是 `two_floor_nav` 的 `open/blocked` 已知地图导航 app；后者入口是
+  `scripts/sim/two_floor_nav.py --execute`，不在网页白名单。
 
 ## 验证
 
 ```bash
 bash subprojects/console/console/check_console.sh
-python3 subprojects/console/console/test_agent_contract.py
+PYTHONPATH=subprojects/console/console python3 -m pytest subprojects/console/console/test_agent_contract.py subprojects/console/console/test_maps_guard.py -q
 node subprojects/console/console/test_mission_events.js
-python3 subprojects/console/console/ops/test_world_registry.py
+PYTHONPATH=subprojects/console/console/ops python3 -m pytest subprojects/console/console/ops -q
 ```
 
 控制台只启停白名单 demo 栈，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动

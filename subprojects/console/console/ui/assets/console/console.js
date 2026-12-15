@@ -7,26 +7,23 @@
   const el = {
     bridgeUrl: $('bridge-url'), connect: $('connect'), bridgeStatus: $('bridge-status'),
     clientRole: $('client-role'), localRoleHint: $('local-role-hint'), localNote: $('local-note'),
-    mapSelect: $('map-select'), mode: $('mode'), surface: $('surface'), goalZ: $('goal-z'),
+    mapSelect: $('map-select'), surface: $('surface'), goalZ: $('goal-z'),
     cloudWrap: $('cloud-wrap'), cloudSummary: $('cloud-summary'), cloudCanvas: $('cloud-canvas'),
     cloudTopic: $('cloud-topic'), cloudLive: $('cloud-live'), cloudLiveState: $('cloud-live-state'),
     cloudLiveRate: $('cloud-live-rate'), worldScene: $('world-scene'), cloudLayer: $('cloud-layer'),
     cloudSource: $('cloud-source'), cloudReset: $('cloud-reset'), cloudHint: $('cloud-hint'),
     view3dJump: $('view-3d-jump'),
-    overlayToggle: $('overlay-toggle'), mMbf: $('m-mbf'),
+    overlayToggle: $('overlay-toggle'),
     mPath: $('m-path'), mGoal: $('m-goal'),
     mBtStage: $('m-bt-stage'), mBtMission: $('m-bt-mission'), btStage: $('bt-stage'),
     mapGuard: $('map-guard'), mapGuardState: $('map-guard-state'),
     goalTimeout: $('goal-timeout'), missionContinue: $('mission-continue'),
     missionExportJson: $('mission-export-json'), missionExportCsv: $('mission-export-csv'),
-    mapRefresh: $('map-refresh'), mapRegrid: $('map-regrid'), mapHide: $('map-hide'),
-    mapRestore: $('map-restore'), regridRes: $('regrid-res'), mapOpsState: $('map-ops-state'),
-    mapEdit: $('map-edit'), mapEditSave: $('map-edit-save'), mapEditClear: $('map-edit-clear'),
-    editValue: $('edit-value'), editState: $('edit-state'),
+    mapRefresh: $('map-refresh'), mapOpsState: $('map-ops-state'),
     goalYaw: $('goal-yaw'), canvas: $('map-canvas'), mapMeta: $('map-meta'),
     modeGoal: $('mode-goal'), modeStart: $('mode-start'), send: $('send'),
     sendAll: $('send-all'), btSend: $('bt-send'), btCancel: $('bt-cancel'),
-    cancel: $('cancel'), clear: $('clear'),
+    clear: $('clear'),
     goals: $('goals').querySelector('tbody'), log: $('log'),
     rates: $('rates').querySelector('tbody'), mBridge: $('m-bridge'), mMission: $('m-mission'),
     mMaster: $('m-master'), mTf: $('m-tf'), tfTree: $('tf-tree'),
@@ -53,15 +50,9 @@
     { topic: '/nav/local/pose', type: 'geometry_msgs/PoseStamped', label: '/nav/local/pose', expect: 20 },
     { topic: '/tf', type: 'tf2_msgs/TFMessage', label: '/tf', expect: 20 },
     { topic: '/tf_static', type: 'tf2_msgs/TFMessage', label: '/tf_static', expect: 0 },
-    { topic: '/move_base/status', type: 'actionlib_msgs/GoalStatusArray', label: '/move_base/status', expect: 5 },
-    { topic: '/move_base/global_costmap/costmap', type: 'nav_msgs/OccupancyGrid', label: '/move_base/global_costmap/costmap', expect: 1 },
-    { topic: '/move_base/local_costmap/costmap', type: 'nav_msgs/OccupancyGrid', label: '/move_base/local_costmap/costmap', expect: 1 },
     { topic: '/nav/bt/status', type: 'std_msgs/String', label: '/nav/bt/status', expect: 2 },
-    { topic: '/map', type: 'nav_msgs/OccupancyGrid', label: '/map', expect: 1 },
   ];
   const AD_TOPICS = [
-    ['/move_base_simple/goal', 'geometry_msgs/PoseStamped'],
-    ['/initialpose', 'geometry_msgs/PoseWithCovarianceStamped'],
     ['/nav/3d/global/start', 'geometry_msgs/PoseStamped'],
     ['/nav/bt/goal', 'geometry_msgs/PoseStamped'],
     ['/nav/bt/cancel', 'std_msgs/String'],
@@ -76,9 +67,6 @@
   let online = false;
   let maps = [];
   let stackSnapshot = [];
-  const HIDDEN_KEY = 'lite3-console-hidden-maps';
-  let hiddenMaps = new Set();
-  try { hiddenMaps = new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]')); } catch (e) {}
   let current = null;
   let mapImage = null;
   let view = null;
@@ -102,11 +90,9 @@
   let clientIdentity = { local: null, checked: false, reason: '' };
   let clientRoleTimer = null;
   let robotCloudLast = 0;
-  let overlay = { enabled: true, global: null, local: null, tf: Object.create(null), robot: null,
-                  mapMsg: null, costmapGlobal: null, costmapLocal: null };
-  let edit = { active: false, changes: new Map() };
+  let overlay = { enabled: true, global: null, local: null, tf: Object.create(null), robot: null };
   let mission = { active: false, queue: [], index: -1, goal: null, sentAt: 0, sentSecs: 0,
-                  pathM: 0, lastPose: null, arrivalSince: 0, error: null, mode: null,
+                  pathM: 0, lastPose: null, error: null,
                   timeoutS: 60, continueOnFail: false,
                   btSentSeq: 0, btHandledSeq: null };
   let btStatus = { text: '', parsed: null };
@@ -230,19 +216,20 @@
     const payload = await response.json();
     const previous = preserve || (current ? current.id : null);
     maps = payload.maps || [];
-    const visible = maps.filter((m) => !hiddenMaps.has(m.id));
-    if (!visible.length) {
+    if (!maps.length) {
       el.mapSelect.innerHTML = '';
-      el.mapMeta.textContent = '没有可用地图（可能全部隐藏）';
+      el.mapMeta.textContent = '没有可用地图/参考预览';
       return;
     }
-    el.mapSelect.innerHTML = visible.map((m) =>
+    el.mapSelect.innerHTML = maps.map((m) =>
       '<option value="' + m.id + '">' + escapeHtml(m.label) + '</option>').join('');
-    let target = visible.some((m) => m.id === previous) ? previous : null;
-    if (!target) target = visible.some((m) => m.id === 'two_floor_nav') ? 'two_floor_nav' : visible[0].id;
+    let target = maps.some((m) => m.id === previous) ? previous : null;
+    if (!target) target = maps.some((m) => m.id === 'two_floor_nav') ? 'two_floor_nav' : maps[0].id;
     el.mapSelect.value = target;
     selectMap(target);
-    log('地图库 ' + maps.length + ' 张（可见 ' + visible.length + '，隐藏 ' + hiddenMaps.size +
+    const supports = maps.filter((m) => m.kind === 'support_map').length;
+    const refs = maps.filter((m) => m.kind === 'reference_preview').length;
+    log('地图/参考预览 ' + maps.length + ' 项（支撑图 ' + supports + '｜只读参考预览 ' + refs +
         '）｜ HEAD ' + (payload.git_head || '—'));
   }
   async function loadMaps() {
@@ -252,9 +239,6 @@
       el.mapMeta.textContent = '地图库加载失败：' + e.message;
       log('地图库加载失败：' + e.message, 'err');
     }
-  }
-  function saveHidden() {
-    localStorage.setItem(HIDDEN_KEY, JSON.stringify(Array.from(hiddenMaps)));
   }
   function mapOps(text, cls) {
     el.mapOpsState.textContent = text;
@@ -275,41 +259,11 @@
       log('地图库刷新失败：' + error.message + hint, 'err');
     }
   }
-  async function regridCurrentMap() {
-    if (!current) { log('先选地图', 'err'); return; }
-    const source = (current.files || []).find((file) => file.endsWith('.pcd'));
-    if (!source) { log('当前地图没有源 PCD，不能重栅格化', 'err'); return; }
-    const resolution = Math.max(0.01, parseFloat(el.regridRes.value) || 0.05);
-    const name = current.id.replace(/[^A-Za-z0-9_.-]/g, '_') +
-      '_r' + Math.round(resolution * 1000);
-    mapOps('重栅格化中…');
-    try {
-      const response = await fetch(agentBase() + '/api/maps/regrid', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: source, name: name, resolution: resolution,
-                               min_z: -0.5, max_z: 2.0 }),
-      });
-      const payload = await response.json();
-      if (!payload.ok) throw new Error(payload.error || 'regrid failed');
-      await refreshMaps(payload.map_id);
-      if (maps.some((m) => m.id === payload.map_id)) {
-        el.mapSelect.value = payload.map_id;
-        selectMap(payload.map_id);
-      }
-      mapOps('已生成 ' + payload.map_id, 'on');
-      log('重栅格化 ' + payload.map_id + '（源 ' + source + '，' + resolution + ' m/px）', 'ok');
-    } catch (e) {
-      mapOps('重栅格化失败', 'err');
-      log('重栅格化失败：' + e.message, 'err');
-    }
-  }
   function selectMap(id) {
     if (mission.active) stopMission('切换地图');
     current = maps.find((m) => m.id === id) || null;
     goals = []; start = null; selected = -1;
-    edit.active = false; edit.changes.clear(); updateEditState();
     el.mapGuard.checked = false;
-    overlay.mapMsg = null;
     checkMapGuard();
     if (!current) return;
     selectWorldForMap(current);
@@ -322,8 +276,10 @@
   }
   function updateMeta() {
     if (!current) return;
+    const kindLabel = current.kind === 'reference_preview' ? '参考预览 · 只读（非规划底图）' :
+      (current.kind === 'support_map' ? '支撑图（可作目标底图）' : current.kind);
     const parts = [
-      '<span>类型 <b>' + escapeHtml(current.kind) + '</b></span>',
+      '<span>类型 <b>' + escapeHtml(kindLabel) + '</b></span>',
       '<span>尺寸 <b>' + current.width + '×' + current.height + '</b></span>',
       '<span>分辨率 <b>' + current.resolution + ' m/px</b></span>',
       '<span>原点 <b>' + current.origin.slice(0, 2).map((v) => Number(v).toFixed(2)).join(', ') + '</b></span>',
@@ -351,7 +307,7 @@
       '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.id) + ' · z=' + s.z + '</option>').join('');
   }
   function surfaceZ() {
-    if (el.mode.value !== '3d' || !current || !current.surfaces) return 0;
+    if (!current || !current.surfaces) return 0;
     const value = el.surface.value;
     if (!value || value === 'custom') return parseFloat(el.goalZ.value) || 0;
     const surface = current.surfaces.find((s) => s.id === value);
@@ -381,7 +337,6 @@
     }
     paintOverlay(ctx);
     paintGoals(ctx);
-    paintEdits(ctx);
   }
   function mapToPixel(x, y) {
     if (!current || !mapImage || !view) return null;
@@ -401,8 +356,6 @@
   }
   function paintOverlay(ctx) {
     if (!overlay.enabled || !view || !current) return;
-    paintCostmap(ctx, overlay.costmapGlobal, '#ff5d73');
-    paintCostmap(ctx, overlay.costmapLocal, '#ffb703');
     paintPath(ctx, overlay.global, '#4cc9f0', 1.8);
     paintPath(ctx, overlay.local, '#ffb703', 1.5);
     if (overlay.robot) {
@@ -417,83 +370,6 @@
         ctx.strokeStyle = '#7bf1a8'; ctx.lineWidth = 2; ctx.stroke();
       }
     }
-  }
-  function updateEditState() {
-    el.editState.textContent = edit.active
-      ? '编辑中 · 未保存 ' + edit.changes.size : (edit.changes.size ? '未保存 ' + edit.changes.size : '未编辑');
-    el.editState.className = 'pill ' + (edit.active ? 'on' : (edit.changes.size ? 'err' : ''));
-  }
-  function paintEdits(ctx) {
-    if (!edit.changes.size || !view || !current) return;
-    edit.changes.forEach((value, key) => {
-      const parts = key.split(',');
-      const x = current.origin[0] + (Number(parts[0]) + 0.5) * current.resolution;
-      const y = current.origin[1] + (Number(parts[1]) + 0.5) * current.resolution;
-      const p = mapToPixel(x, y);
-      if (!p) return;
-      ctx.fillStyle = value === 0 ? 'rgba(255,93,115,.9)' : 'rgba(123,241,168,.9)';
-      ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
-    });
-  }
-  function toggleEdit() {
-    if (!current || current.kind !== '2d_grid' || !String(current.id).startsWith('console_')) {
-      log('只有控制台重栅格化生成的 2D 栅格可编辑（先点“重栅格化”）', 'err');
-      return;
-    }
-    edit.active = !edit.active;
-    log(edit.active ? '进入栅格编辑：点地图把格子设为 障碍/自由' : '退出栅格编辑');
-    updateEditState();
-  }
-  function editCell(point) {
-    const col = Math.floor((point.x - current.origin[0]) / current.resolution);
-    const row = Math.floor((point.y - current.origin[1]) / current.resolution);
-    if (col < 0 || row < 0 || col >= current.width || row >= current.height) return;
-    const value = parseInt(el.editValue.value, 10);
-    edit.changes.set(col + ',' + row, value === 0 ? 0 : 254);
-    updateEditState();
-    draw();
-  }
-  async function saveEdits() {
-    if (!current || !String(current.id).startsWith('console_')) { log('只保存控制台栅格', 'err'); return; }
-    if (!edit.changes.size) { log('没有未保存的栅格修改', 'err'); return; }
-    const changes = [];
-    edit.changes.forEach((value, key) => {
-      const parts = key.split(',');
-      changes.push([Number(parts[0]), Number(parts[1]), value]);
-    });
-    try {
-      const response = await fetch(agentBase() + '/api/maps/edit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: current.id, changes: changes }),
-      });
-      const payload = await response.json();
-      if (!payload.ok) throw new Error(payload.error || 'edit failed');
-      log('栅格已保存：' + payload.applied + ' 格', 'ok');
-      edit.changes.clear(); edit.active = false; updateEditState();
-      const keep = current.id;
-      await refreshMaps(keep);
-      if (maps.some((m) => m.id === keep)) { el.mapSelect.value = keep; selectMap(keep); }
-    } catch (error) {
-      log('栅格保存失败：' + error.message, 'err');
-    }
-  }
-  function paintCostmap(ctx, message, color) {
-    if (!message || !message.info || !message.data) return;
-    const info = message.info, data = message.data;
-    const res = info.resolution, w = info.width, h = info.height;
-    const ox = info.origin.position.x, oy = info.origin.position.y;
-    const stride = Math.max(1, Math.floor((w * h) / 6000));
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = color;
-    for (let i = 0; i < data.length; i += stride) {
-      const value = data[i];
-      if (value < 20) continue;
-      const col = i % w, row = Math.floor(i / w);
-      const p = mapToPixel(ox + (col + 0.5) * res, oy + (row + 0.5) * res);
-      if (!p) continue;
-      ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
-    }
-    ctx.globalAlpha = 1;
   }
   function paintPath(ctx, message, color, width) {
     const poses = message && message.poses;
@@ -751,7 +627,7 @@
       return map.world_id;
     }
     const text = String(map.world || '').toLowerCase();
-    if (!text || text.includes('真机') || text.includes('2d')) return '';
+    if (!text || text.includes('真机')) return '';
     const exact = worldIndex.slice()
       .sort((a, b) => b.id.length - a.id.length)
       .find((world) => text.includes(world.id.toLowerCase()));
@@ -1317,10 +1193,17 @@
     const cy = (event.clientY - rect.top) * el.canvas.height / rect.height;
     return pixelToMap(cx, cy);
   }
+  function isReferenceMap() {
+    return !!(current && (current.navigable === false || current.kind === 'reference_preview'));
+  }
   function addGoal(point) {
+    if (isReferenceMap()) {
+      log('当前是参考预览（非规划底图，只读），不可添加目标；请选支撑图（two_floor_nav / nist_stairs）', 'err');
+      return;
+    }
     if (mission.active) { log('任务运行中不能加目标；先取消任务', 'err'); return; }
     const goal = {
-      x: point.x, y: point.y, z: el.mode.value === '2d' ? 0 : surfaceZ(),
+      x: point.x, y: point.y, z: surfaceZ(),
       yaw: parseFloat(el.goalYaw.value) || 0, state: '待发',
     };
     goals.push(goal);
@@ -1331,9 +1214,13 @@
     log('加目标 #' + goals.length + ' (' + fmt(goal.x, 2) + ', ' + fmt(goal.y, 2) + ', z=' + fmt(goal.z, 2) + ')');
   }
   function setStart(point) {
+    if (isReferenceMap()) {
+      log('当前是参考预览（非规划底图，只读），不可设起点；请选支撑图', 'err');
+      return;
+    }
     if (mission.active) { log('任务运行中不能改起点；先取消任务', 'err'); return; }
     start = {
-      x: point.x, y: point.y, z: el.mode.value === '2d' ? 0 : surfaceZ(),
+      x: point.x, y: point.y, z: surfaceZ(),
       yaw: parseFloat(el.goalYaw.value) || 0,
     };
     renderGoals();
@@ -1361,24 +1248,10 @@
   }
   function publishStart(fromClick) {
     if (!start) return;
-    if (el.mode.value === '2d') {
-      const msg = {
-        header: { frame_id: 'map', stamp: stamp() },
-        pose: {
-          pose: poseStamped(start.x, start.y, 0, start.yaw).pose,
-          covariance: [0.25,0,0,0,0,0, 0,0.25,0,0,0,0, 0,0,0.06,0,0,0,
-                       0,0,0,0.0685,0,0, 0,0,0,0,0.0685,0, 0,0,0,0,0,0.0685],
-        },
-      };
-      if (pub('/initialpose', 'geometry_msgs/PoseWithCovarianceStamped', msg)) {
-        log((fromClick ? '设起点并' : '') + '发 /initialpose', 'ok');
-      }
-    } else {
-      apiTask({ type: 'start3d', idempotency_key: taskKey(), generation: 1,
-                map: taskMap(),
-                start: { x: start.x, y: start.y, z: start.z || 0, yaw: start.yaw || 0 } })
-        .then((task) => { if (task) log((fromClick ? '设起点并' : '') + '提交 3D 起点到任务 API', 'ok'); });
-    }
+    apiTask({ type: 'start3d', idempotency_key: taskKey(), generation: 1,
+              map: taskMap(),
+              start: { x: start.x, y: start.y, z: start.z || 0, yaw: start.yaw || 0 } })
+      .then((task) => { if (task) log((fromClick ? '设起点并' : '') + '提交 3D 起点到任务 API', 'ok'); });
   }
   function goalOwner() {
     const owner = stackSnapshot.find((stack) =>
@@ -1386,33 +1259,29 @@
     return owner ? owner.name : null;
   }
   function publishGoal(goal) {
-    if (el.mode.value === '2d') {
-      const msg = poseStamped(goal.x, goal.y, 0, goal.yaw);
-      if (pub('/move_base_simple/goal', 'geometry_msgs/PoseStamped', msg)) {
-        goal.state = '已发 2D'; log('发 /move_base_simple/goal (' + fmt(goal.x, 2) + ', ' + fmt(goal.y, 2) + ')', 'ok');
-        return true;
-      }
-    } else {
-      if (!goalOwner()) {
-        goal.state = '失败';
-        log('3D 目标写入权在 bt_console；先启动作业栈“行为树控制台”', 'err');
-        return false;
-      }
-      const goalRequest = { type: 'goal3d', idempotency_key: taskKey(), generation: 1,
-                map: taskMap(),
-                goal: { x: goal.x, y: goal.y, z: goal.z || 0, yaw: goal.yaw || 0,
-                        surface_id: (goal.surface_id || (current && current.surface_id) || 'auto') } };
-      if (start) goalRequest.start = { x: start.x, y: start.y, z: start.z || 0, yaw: start.yaw || 0 };
-      else log('提示：3D 未设起点，规划器可能用当前位姿；可先“设起点”', 'err');
-      apiTask(goalRequest);
-      goal.state = '已交任务 API';
-      log('提交 3D 目标到任务 API z=' + fmt(goal.z, 2) + '（服务端身份/幂等/审计）', 'ok');
-      return true;
+    if (isReferenceMap()) {
+      goal.state = '失败';
+      log('参考预览只读（非规划底图），不支持下发目标', 'err');
+      return false;
     }
-    goal.state = '失败';
-    return false;
+    if (!goalOwner()) {
+      goal.state = '失败';
+      log('3D 目标写入权在 bt_console；先启动作业栈“行为树控制台”或 SCAN 栈', 'err');
+      return false;
+    }
+    const goalRequest = { type: 'goal3d', idempotency_key: taskKey(), generation: 1,
+              map: taskMap(),
+              goal: { x: goal.x, y: goal.y, z: goal.z || 0, yaw: goal.yaw || 0,
+                      surface_id: (goal.surface_id || (current && current.surface_id) || 'auto') } };
+    if (start) goalRequest.start = { x: start.x, y: start.y, z: start.z || 0, yaw: start.yaw || 0 };
+    else log('提示：3D 未设起点，规划器可能用当前位姿；可先“设起点”', 'err');
+    apiTask(goalRequest);
+    goal.state = '已交任务 API';
+    log('提交 3D 目标 /nav/bt/goal 到任务 API z=' + fmt(goal.z, 2) + '（服务端身份/幂等/审计）', 'ok');
+    return true;
   }
   function guardHint(action) {
+    if (isReferenceMap()) return '当前是参考预览（非规划底图，只读），请先选支撑图再' + action;
     const mapWorld = current && current.world ? current.world : '—';
     return '先确认“地图与运行 world 一致”再' + action +
       '（地图 world：' + mapWorld + '；作业栈 world 见右栏，无运行 world 时不要勾选）';
@@ -1432,16 +1301,13 @@
     mission.queue = goals;
     mission.index = 0;
     mission.goal = null;
-    mission.mode = el.mode.value;
     mission.timeoutS = Math.max(10, parseFloat(el.goalTimeout.value) || 60);
     mission.continueOnFail = !!el.missionContinue.checked;
     goals.forEach((goal) => { goal.state = '待发'; goal.metrics = {}; });
-    log('任务开始：' + goals.length + ' 目标 ｜ 模式 ' + mission.mode +
+    log('任务开始：' + goals.length + ' 目标 ｜ 目标接口 3D（/nav/bt/goal）' +
         ' ｜ 逐目标超时 ' + mission.timeoutS + ' s ｜ 失败' +
         (mission.continueOnFail ? '继续' : '停止'));
-    if (mission.mode === '3d') {
-      log('3D 到点判据＝BT /nav/bt/status 回执（可视化载体位姿只用于统计，不再判到点）');
-    }
+    log('到点判据＝BT /nav/bt/status 回执（可视化载体位姿只用于统计，不再判到点）');
     sendMissionGoal();
   }
   function sendMissionGoal() {
@@ -1481,16 +1347,8 @@
       mission.lastPose = { x: robot.x, y: robot.y };
       const goal = mission.goal;
       mission.error = Math.hypot(goal.x - robot.x, goal.y - robot.y);
-      // 3D mode: arrival is owned by the BT /nav/bt/status events.  The
-      // visualised carrier pose is used for metrics only, never as a verdict.
-      if (mission.mode !== '3d') {
-        if (mission.error <= 0.25) {
-          if (!mission.arrivalSince) mission.arrivalSince = now;
-          else if (now - mission.arrivalSince >= 500) missionGoalDone(true, '到点');
-        } else {
-          mission.arrivalSince = 0;
-        }
-      }
+      // Arrival is owned by the BT /nav/bt/status events.  The visualised
+      // carrier pose is used for metrics only, never as a verdict.
     }
     updateMissionState();
   }
@@ -1550,7 +1408,6 @@
     renderGoals();
     updateMissionState();
     log('任务停止：' + reason, 'err');
-    if (el.mode.value === '2d') cancel2d();
   }
   function requestRobotCloudDraw() {
     if (!el.cloudWrap || !el.cloudWrap.open) return;
@@ -1563,33 +1420,28 @@
     overlay.robot = { x: x, y: y, z: z == null ? 0 : z, yaw: yaw == null ? 0 : yaw };
     requestRobotCloudDraw();
   }
+  function updateTargetControls() {
+    const readOnly = !current || isReferenceMap();
+    [el.send, el.sendAll, el.btSend, el.modeStart].forEach((button) => {
+      if (button) button.disabled = readOnly;
+    });
+    if (el.mapGuard) el.mapGuard.disabled = readOnly;
+  }
   function checkMapGuard() {
+    updateTargetControls();
     if (!current) {
       el.mapGuardState.textContent = '未选地图';
       el.mapGuardState.className = 'pill';
       return;
     }
-    if (current.kind === '2d_grid' && overlay.mapMsg && overlay.mapMsg.info) {
-      const info = overlay.mapMsg.info;
-      const same = info.width === current.width && info.height === current.height &&
-        Math.abs(info.resolution - current.resolution) < 1e-6 &&
-        Math.abs(info.origin.position.x - current.origin[0]) < 1e-3 &&
-        Math.abs(info.origin.position.y - current.origin[1]) < 1e-3;
-      el.mapGuard.checked = same;
-      el.mapGuardState.textContent = same ? '2D /map 一致' : '2D /map 与所选地图不一致';
-      el.mapGuardState.className = 'pill ' + (same ? 'on' : 'err');
+    if (isReferenceMap()) {
+      el.mapGuard.checked = false;
+      el.mapGuardState.textContent = '参考预览：只读（非规划底图），不参与目标';
+      el.mapGuardState.className = 'pill err';
       return;
     }
-    el.mapGuardState.textContent = current.kind === '2d_grid'
-      ? '未收到 /map；请人工确认' : '3D/点云：请人工确认地图与 world 一致';
+    el.mapGuardState.textContent = '支撑图：请人工确认与运行 world 一致';
     el.mapGuardState.className = 'pill';
-  }
-  function cancel2d() {
-    if (!bridge || !online) { log('未连接，无法取消', 'err'); return; }
-    bridge.callService('/move_base/cancel', {}, (response) => {
-      log(response.result ? '已发 /move_base/cancel' : '取消服务不可用/超时（需 2D MBF 在跑）',
-          response.result ? 'ok' : 'err');
-    });
   }
 
   // ---------------------------------------------------------------- stack lifecycle (host agent)
@@ -1794,15 +1646,6 @@
                      quatYaw(msg.pose.orientation), msg.pose.position.z);
         draw();
       }
-    } else if (topic === '/map') {
-      overlay.mapMsg = msg;
-      checkMapGuard();
-    } else if (topic === '/move_base/global_costmap/costmap') {
-      overlay.costmapGlobal = msg;
-      draw();
-    } else if (topic === '/move_base/local_costmap/costmap') {
-      overlay.costmapLocal = msg;
-      draw();
     } else if (topic === '/tf' || topic === '/tf_static') {
       tfCount += 1;
       (msg.transforms || []).forEach((transform) => {
@@ -1825,8 +1668,6 @@
       overlay.local = msg;
       updatePathState();
       draw();
-    } else if (topic === '/move_base/status') {
-      updateMbf(msg);
     } else if (topic === '/nav/bt/status') {
       onBtStatus(msg);
     }
@@ -1838,7 +1679,7 @@
     if (!parsed) return;
     btStatus.parsed = parsed;
     renderBtStage(parsed);
-    if (!mission.active || !mission.goal || mission.mode !== '3d') return;
+    if (!mission.active || !mission.goal) return;
     const verdict = window.MissionEvents.classify(parsed, mission.btSentSeq,
                                                   mission.btHandledSeq);
     if (verdict.terminal) {
@@ -1892,24 +1733,6 @@
   function updatePathState() {
     const count = (message) => message && message.poses ? message.poses.length : 0;
     el.mPath.textContent = 'global ' + count(overlay.global) + ' ｜ local ' + count(overlay.local);
-  }
-  function updateMbf(msg) {
-    const list = (msg && msg.status_list) || [];
-    if (!list.length) { el.mMbf.textContent = '—'; return; }
-    const names = ['PENDING', 'ACTIVE', 'PREEMPTED', 'SUCCEEDED', 'ABORTED',
-                   'REJECTED', 'PREEMPTING', 'RECALLING', 'RECALLED', 'LOST'];
-    const latest = list[list.length - 1];
-    el.mMbf.textContent = names[latest.status] || ('#' + latest.status);
-    if (mission.active && mission.mode === '2d' && mission.goal) {
-      const terminal = list.find((status) =>
-        [2, 3, 4, 5, 9].indexOf(status.status) >= 0 &&
-        status.goal_id && status.goal_id.stamp &&
-        status.goal_id.stamp.secs >= mission.sentSecs - 1);
-      if (terminal) {
-        if (terminal.status === 3) missionGoalDone(true, 'MBF SUCCEEDED');
-        else missionGoalDone(false, 'MBF ' + (names[terminal.status] || terminal.status));
-      }
-    }
   }
   function renderRates() {
     el.rates.innerHTML = TOPIC_SPECS.map((spec) => {
@@ -2022,7 +1845,6 @@
       stopTeleop(true);
       publishEstop(0, 0);
       log('急停：持续发 /robot/safety/estop_cmd_vel 零速；解锁前遥控锁定', 'err');
-      cancel2d();
     } else {
       publishEstop(0, 0);
       log('急停解除', 'ok');
@@ -2072,7 +1894,7 @@
       generated_at: new Date().toISOString(),
       map: current ? current.id : null,
       world: current ? (current.world || null) : null,
-      mode: el.mode.value,
+      target_interface: '3d',
       start: start,
       goals: goals.map((goal, index) => ({
         index: index + 1,
@@ -2081,7 +1903,7 @@
         metrics: goal.metrics || {},
       })),
       mission_active: mission.active,
-      note: 'console mission export; per-goal metrics from pose/MBF status; not a formal verdict',
+      note: 'console mission export; per-goal metrics from pose/BT status; not a formal verdict',
     };
   }
   function downloadText(name, text, type) {
@@ -2124,16 +1946,6 @@
     el.bridgeUrl.value = 'ws://' + (location.hostname || '127.0.0.1') + ':9090';
     el.connect.addEventListener('click', connect);
     el.mapSelect.addEventListener('change', () => selectMap(el.mapSelect.value));
-    el.mode.addEventListener('change', () => {
-      if (mission.active) {
-        el.mode.value = mission.mode;
-        log('任务运行中不能切换 2D/3D', 'err');
-        return;
-      }
-      updateSurfaces();
-      el.goalZ.disabled = el.mode.value === '2d';
-      updateMissionState();
-    });
     el.surface.addEventListener('change', () => {
       if (el.surface.value !== 'custom') {
         const surface = (current && current.surfaces || []).find((s) => s.id === el.surface.value);
@@ -2149,13 +1961,12 @@
     el.canvas.addEventListener('click', (event) => {
       const point = canvasPoint(event);
       if (!point) return;
-      if (edit.active) { editCell(point); return; }
       if (clickMode === 'start') setStart(point); else addGoal(point);
     });
     el.send.addEventListener('click', sendSelected);
     el.sendAll.addEventListener('click', sendAll);
     el.btSend.addEventListener('click', () => {
-      if (el.mode.value !== '3d') { log('行为树只接 3D 目标；先切到 3D 全链', 'err'); return; }
+      if (isReferenceMap()) { log('参考预览只读（非规划底图），请选支撑图后再交行为树', 'err'); return; }
       if (selected < 0 || !goals[selected]) { log('先在地图上选一个目标', 'err'); return; }
       if (!el.mapGuard.checked) { log(guardHint('交给行为树'), 'err'); return; }
       const goal = goals[selected];
@@ -2169,11 +1980,6 @@
       if (pub('/nav/bt/cancel', 'std_msgs/String', { data: seq + ':all:ui' })) {
         log('已发 BT 取消（seq ' + seq + '），等待执行端 ack', 'ok');
       }
-    });
-    el.cancel.addEventListener('click', () => {
-      if (mission.active) { stopMission('手工取消'); return; }
-      if (el.mode.value === '2d') cancel2d();
-      else log('3D 任务没有独立 cancel 服务：请用急停或作业单停止', 'err');
     });
     el.clear.addEventListener('click', () => {
       stopMission('清空目标');
@@ -2193,34 +1999,14 @@
     });
     el.missionExportJson.addEventListener('click', exportMissionJson);
     el.missionExportCsv.addEventListener('click', exportMissionCsv);
-    el.mapEdit.addEventListener('click', toggleEdit);
-    el.mapEditSave.addEventListener('click', saveEdits);
-    el.mapEditClear.addEventListener('click', () => {
-      edit.changes.clear(); updateEditState(); draw(); log('已清空未保存编辑');
-    });
     el.mapRefresh.addEventListener('click', refreshMapLibrary);
-    el.mapRegrid.addEventListener('click', regridCurrentMap);
-    el.mapHide.addEventListener('click', () => {
-      if (!current) return;
-      hiddenMaps.add(current.id);
-      saveHidden();
-      log('已隐藏 ' + current.id + '（仅控制台列表）');
-      refreshMaps(null).catch((error) => log('刷新地图库失败：' + error.message, 'err'));
-    });
-    el.mapRestore.addEventListener('click', () => {
-      hiddenMaps.clear();
-      saveHidden();
-      log('已恢复全部隐藏地图');
-      refreshMaps(current ? current.id : null).catch((error) => log('刷新地图库失败：' + error.message, 'err'));
-    });
     el.mapGuard.addEventListener('change', () => {
+      if (isReferenceMap()) { checkMapGuard(); return; }
       if (!el.mapGuard.checked) { el.mapGuardState.textContent = '未确认'; el.mapGuardState.className = 'pill err'; }
-      else if (current && current.kind === '2d_grid' && overlay.mapMsg) { checkMapGuard(); }
       else { el.mapGuardState.textContent = '已人工确认'; el.mapGuardState.className = 'pill on'; }
     });
     setInterval(missionTick, 200);
     el.estop.disabled = false;
-    el.mode.dispatchEvent(new Event('change'));
     bindTeleop();
     bindCloud();
     bindStacks();

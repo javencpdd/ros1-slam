@@ -261,5 +261,19 @@
         }
       ]
     }
+  ],
+  "legacy_worlds": [
+    {
+      "path": "ws/src/gazebo_sim/worlds/m1_open_5m.world",
+      "reason": "flypoint 归因对照开放房间，无启动件/在用引用；遗留不展示"
+    },
+    {
+      "path": "ws/src/gazebo_sim/scenarios/ramp_nav/worlds/ramp.world",
+      "reason": "ramp_nav 场景研究产物（scene.py 生成面），无 console 启动栈；遗留不展示"
+    },
+    {
+      "path": "ws/src/gazebo_sim/worlds/ramp_scan.world",
+      "reason": "SCAN P4 v1 旧坡世界（探针注释可选），现行栈用 ramp_scan10；遗留不展示"
+    }
   ]
 }

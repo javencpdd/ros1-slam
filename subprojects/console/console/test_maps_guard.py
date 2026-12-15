@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""R4-03H: active task blocks map changes; source hash verified before regrid."""
-import importlib.util
+"""T-20261215-06: old map edit/regrid endpoints are gone; map refresh stays task-guarded."""
 import json
 import os
 import socket
@@ -39,7 +38,6 @@ class MapsGuardTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         repo = Path(cls.tmp.name)
         (repo / 'data/maps').mkdir(parents=True)
-        (repo / 'data/maps/src.pcd').write_bytes(b'pcd-fixture')
         cls.port = free_port()
         env = dict(os.environ, V8_CONSOLE_RUN=str(repo / 'run'),
                    V8_REPO_ROOT=str(repo))
@@ -69,38 +67,24 @@ class MapsGuardTest(unittest.TestCase):
                 'map': {'id': 'v8_m1_hdl', 'version': 2},
                 'goal': {'x': 3.9, 'y': 2.45, 'surface_id': 'floor'}}
 
-    def test_b_active_task_blocks_map_write(self):
+    def test_a_removed_map_write_endpoints_404(self):
+        for endpoint, payload in (
+                ('regrid', {'source': 'data/maps/src.pcd', 'name': 'x'}),
+                ('edit', {'id': 'console_x', 'changes': [[0, 0, 0]]})):
+            code, body = post('http://127.0.0.1:%d/api/maps/%s' % (self.port, endpoint),
+                              payload)
+            self.assertEqual(code, 404, (endpoint, body))
+        source = (HERE / 'agent.py').read_text(encoding='utf-8')
+        self.assertNotIn('regrid_map.py', source)
+        self.assertNotIn('acquire_regrid', source)
+        self.assertNotIn("'maps', 'edit'", source)
+
+    def test_b_active_task_blocks_map_refresh_write(self):
         code, payload = post('http://127.0.0.1:%d/api/tasks' % self.port, self.body())
         self.assertEqual(code, 200)
-        code, payload = post('http://127.0.0.1:%d/api/maps/regrid' % self.port,
-                             {'source': 'data/maps/src.pcd', 'name': 'x'})
+        code, payload = post('http://127.0.0.1:%d/api/maps/refresh' % self.port, {})
         self.assertEqual(code, 409)
         self.assertIn('active task', payload['error'])
-
-    def test_regrid_mutex_nonblocking(self):
-        """R4-03H 并发派生互斥：同进程第二次 acquire 必须失败，释放后可再取。"""
-        import agent
-        self.assertTrue(agent.acquire_regrid())
-        try:
-            self.assertFalse(agent.acquire_regrid())
-        finally:
-            agent.release_regrid()
-        self.assertTrue(agent.acquire_regrid())
-        agent.release_regrid()
-
-    def test_a_source_hash_mismatch_rejected(self):
-        code, payload = post('http://127.0.0.1:%d/api/tasks/%s/cancel'
-                             % (self.port, 'task-none'), {})
-        self.assertEqual(code, 404)
-        # clear active task by cancelling the real one is unnecessary: use a fresh
-        # agent state-agnostic path — regrid with wrong hash on a synthetic repo
-        # must fail before running regrid_map.py.
-        code, payload = post('http://127.0.0.1:%d/api/maps/regrid' % self.port,
-                             {'source': 'data/maps/src.pcd', 'name': 'y',
-                              'source_sha256': '0' * 64})
-        self.assertIn(code, (409,))
-        self.assertEqual(payload['error'], 'source_sha256 mismatch')
-        self.assertEqual(len(payload['source_sha256']), 64)
 
 
 if __name__ == '__main__':

@@ -1,13 +1,14 @@
 {
  "schema": "nav_maps/v1",
- "generated_at": "2026-12-13T22:30:42+08:00",
- "git_head": "33ac4064",
+ "generated_at": "2026-12-15T18:12:14+08:00",
+ "git_head": "84543eb4",
  "maps": [
   {
    "id": "two_floor_nav",
    "label": "two_floor_nav 支撑图（3D）",
    "frame": "map",
    "notes": "声明几何支撑图（open.world；不是 demo_two_floor）；3D 全链目标/起点可选用",
+   "navigable": true,
    "kind": "support_map",
    "points3d": "assets/maps/two_floor_nav.points.json",
    "preview": "assets/maps/two_floor_nav.png",
@@ -164,6 +165,7 @@
    "label": "NIST 楼梯支撑图（3D）",
    "frame": "map",
    "notes": "NIST 楼梯支撑图；只读预览",
+   "navigable": true,
    "kind": "support_map",
    "points3d": "assets/maps/nist_stairs.points.json",
    "preview": "assets/maps/nist_stairs.png",
@@ -189,7 +191,7 @@
     },
     {
      "id": "step1",
-     "z": 0.1988,
+     "z": 0.23,
      "footprint": {
       "min_x": -1.7,
       "min_y": -1.7,
@@ -200,7 +202,7 @@
     },
     {
      "id": "step2",
-     "z": 0.3717,
+     "z": 0.43,
      "footprint": {
       "min_x": -1.7,
       "min_y": -1.03008423,
@@ -211,7 +213,7 @@
     },
     {
      "id": "step3",
-     "z": 0.5446,
+     "z": 0.63,
      "footprint": {
       "min_x": -1.7,
       "min_y": -0.36016897,
@@ -222,7 +224,7 @@
     },
     {
      "id": "step4",
-     "z": 0.7175,
+     "z": 0.83,
      "footprint": {
       "min_x": -1.7,
       "min_y": 0.30974595,
@@ -233,7 +235,7 @@
     },
     {
      "id": "step5",
-     "z": 0.8904,
+     "z": 1.03,
      "footprint": {
       "min_x": -1.7,
       "min_y": 0.9796613799999999,
@@ -248,6 +250,351 @@
    ],
    "world_id": "nist_stairs_120_s020x170",
    "world": "nist_stairs_120_s020x170"
+  },
+  {
+   "id": "ref_m1_world",
+   "label": "m1 世界（稀障平地） · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "m1_world",
+   "world": "m1 世界（稀障平地）",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_m1_world.png",
+   "width": 470,
+   "height": 480,
+   "resolution": 0.02,
+   "origin": [
+    -2.2,
+    -4.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/m1_world.json"
+   ]
+  },
+  {
+   "id": "ref_m1_world_v2",
+   "label": "m1_world_v2 · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "m1_world_v2",
+   "world": "m1_world_v2",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_m1_world_v2.png",
+   "width": 477,
+   "height": 480,
+   "resolution": 0.02,
+   "origin": [
+    -2.2,
+    -4.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/m1_world_v2.json"
+   ]
+  },
+  {
+   "id": "ref_demo_two_floor",
+   "label": "两层 demo（demo_two_floor，SLAM） · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "demo_two_floor",
+   "world": "两层 demo（demo_two_floor，SLAM）",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_demo_two_floor.png",
+   "width": 640,
+   "height": 440,
+   "resolution": 0.02,
+   "origin": [
+    -6.4,
+    -4.4,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/demo_two_floor.json"
+   ]
+  },
+  {
+   "id": "ref_blocked",
+   "label": "two_floor blocked · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "blocked",
+   "world": "two_floor blocked",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_blocked.png",
+   "width": 700,
+   "height": 534,
+   "resolution": 0.024,
+   "origin": [
+    -8.4,
+    -6.4,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/blocked.json"
+   ]
+  },
+  {
+   "id": "ref_nist_stairs_120",
+   "label": "NIST 楼梯 120 · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "nist_stairs_120",
+   "world": "NIST 楼梯 120",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_nist_stairs_120.png",
+   "width": 121,
+   "height": 120,
+   "resolution": 0.02,
+   "origin": [
+    0.8,
+    -1.2,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/nist_stairs_120.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_stairs_easy",
+   "label": "stairs_easy（13 级 6 cm） · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_stairs_easy",
+   "world": "stairs_easy（13 级 6 cm）",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_stairs_easy.png",
+   "width": 215,
+   "height": 80,
+   "resolution": 0.02,
+   "origin": [
+    -0.2,
+    -0.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_stairs_easy.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_stairs_mid",
+   "label": "stairs_mid · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_stairs_mid",
+   "world": "stairs_mid",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_stairs_mid.png",
+   "width": 133,
+   "height": 80,
+   "resolution": 0.02,
+   "origin": [
+    -0.2,
+    -0.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_stairs_mid.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_stairs_steep",
+   "label": "stairs_steep · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_stairs_steep",
+   "world": "stairs_steep",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_stairs_steep.png",
+   "width": 75,
+   "height": 80,
+   "resolution": 0.02,
+   "origin": [
+    -0.2,
+    -0.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_stairs_steep.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_stairs_blocked_mid",
+   "label": "stairs_blocked_mid · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_stairs_blocked_mid",
+   "world": "stairs_blocked_mid",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_stairs_blocked_mid.png",
+   "width": 133,
+   "height": 80,
+   "resolution": 0.02,
+   "origin": [
+    -0.2,
+    -0.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_stairs_blocked_mid.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_wall_h045",
+   "label": "wall_h045 · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_wall_h045",
+   "world": "wall_h045",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_wall_h045.png",
+   "width": 31,
+   "height": 80,
+   "resolution": 0.02,
+   "origin": [
+    -0.2,
+    -0.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_wall_h045.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_wall_h080",
+   "label": "wall_h080 · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_wall_h080",
+   "world": "wall_h080",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_wall_h080.png",
+   "width": 31,
+   "height": 80,
+   "resolution": 0.02,
+   "origin": [
+    -0.2,
+    -0.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_wall_h080.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_ramp_envelope",
+   "label": "ramp_envelope · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_ramp_envelope",
+   "world": "ramp_envelope",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_ramp_envelope.png",
+   "width": 132,
+   "height": 80,
+   "resolution": 0.02,
+   "origin": [
+    -0.18,
+    -0.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_ramp_envelope.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_sidewall_envelope",
+   "label": "sidewall_envelope · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_sidewall_envelope",
+   "world": "sidewall_envelope",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_sidewall_envelope.png",
+   "width": 132,
+   "height": 25,
+   "resolution": 0.02,
+   "origin": [
+    -0.18,
+    -0.8,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_sidewall_envelope.json"
+   ]
+  },
+  {
+   "id": "ref_stair_lab_blank",
+   "label": "blank（仅地面/太阳） · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "stair_lab_blank",
+   "world": "blank（仅地面/太阳）",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_stair_lab_blank.png",
+   "width": 120,
+   "height": 120,
+   "resolution": 0.02,
+   "origin": [
+    -1.2,
+    -1.2,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/stair_lab_blank.json"
+   ]
+  },
+  {
+   "id": "ref_ramp_scan10",
+   "label": "SCAN 10° 平滑坡（ramp_scan10） · 参考预览",
+   "frame": "map",
+   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
+   "world_id": "ramp_scan10",
+   "world": "SCAN 10° 平滑坡（ramp_scan10）",
+   "navigable": false,
+   "kind": "reference_preview",
+   "preview": "assets/maps/ref_ramp_scan10.png",
+   "width": 440,
+   "height": 206,
+   "resolution": 0.02,
+   "origin": [
+    -6.4,
+    -2.05,
+    0.0
+   ],
+   "read_only": true,
+   "files": [
+    "subprojects/console/console/ui/assets/data/worlds/ramp_scan10.json"
+   ]
   }
  ]
 }

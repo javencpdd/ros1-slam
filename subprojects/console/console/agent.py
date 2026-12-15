@@ -47,7 +47,6 @@ OPS_DIR = HERE / 'ops'
 VOXEL_DIR = paths.DATA_DIR / 'voxels'
 DIR = str(paths.RUN_DIR)
 LOCK = threading.RLock()
-REGRID_LOCK = threading.Lock()  # 派生互斥：同一时刻只允许一个 regrid
 UI_DIR = HERE / 'ui'
 FOXGLOVE_DIR = paths.FOXGLOVE_DIR
 ALLOWED_CONTAINERS = {'ros1-slam-sim-viz', 'ros1-slam-ros1'}
@@ -307,22 +306,6 @@ def list_runs():
         summary['mtime'] = int(path.stat().st_mtime)
         items.append(summary)
     return items
-
-
-def acquire_regrid():
-    return REGRID_LOCK.acquire(blocking=False)
-
-
-def release_regrid():
-    REGRID_LOCK.release()
-
-
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with open(path, 'rb') as handle:
-        for block in iter(lambda: handle.read(1 << 20), b''):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def active_task_guard():
@@ -952,127 +935,6 @@ class Handler(BaseHTTPRequestHandler):
                 'output': (result.stdout or '')[-2000:] + (result.stderr or '')[-2000:],
             })
             return
-        if parts == ['api', 'maps', 'edit']:
-            length = int(self.headers.get('Content-Length') or 0)
-            try:
-                body = json.loads(self.rfile.read(length).decode('utf-8') or '{}')
-            except ValueError:
-                self._json(400, {'ok': False, 'error': 'bad json'})
-                return
-            map_id = str(body.get('id') or '')
-            if not map_id.startswith('console_'):
-                self._json(400, {'ok': False, 'error': 'only console_ maps are editable'})
-                return
-            name = map_id[len('console_'):]
-            if not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}', name):
-                self._json(400, {'ok': False, 'error': 'bad map id'})
-                return
-            folder = ROOT / 'data/maps/console' / name
-            pgm_path = folder / 'map.pgm'
-            if not pgm_path.exists():
-                self._json(404, {'ok': False, 'error': 'map.pgm not found'})
-                return
-            raw = pgm_path.read_bytes()
-            # P5 header: magic, "width height", maxval, then binary data
-            lines = []
-            index = 0
-            for _ in range(3):
-                end = raw.index(b'\n', index)
-                lines.append(raw[index:end].strip())
-                index = end + 1
-            if lines[0] != b'P5':
-                self._json(400, {'ok': False, 'error': 'not a P5 pgm'})
-                return
-            width, height = [int(v) for v in lines[1].split()]
-            data = bytearray(raw[index:])
-            changes = body.get('changes') or []
-            if len(changes) > 20000:
-                self._json(400, {'ok': False, 'error': 'too many changes'})
-                return
-            applied = 0
-            for change in changes:
-                try:
-                    col, row, value = int(change[0]), int(change[1]), int(change[2])
-                except (TypeError, ValueError, IndexError):
-                    continue
-                if value not in (0, 254):
-                    continue
-                if 0 <= col < width and 0 <= row < height:
-                    data[(height - 1 - row) * width + col] = value
-                    applied += 1
-            pgm_path.write_bytes(b'P5\n%d %d\n255\n' % (width, height) + bytes(data))
-            try:
-                refresh = run_script(['python3', str(OPS_DIR / 'build_maps_index.py')], 120)
-            except (OSError, subprocess.SubprocessError) as error:
-                self._json(500, {'ok': False, 'error': str(error)})
-                return
-            self._json(200, {'ok': refresh.returncode == 0, 'applied': applied,
-                             'output': (refresh.stdout or '')[-1000:]})
-            return
-        if parts == ['api', 'maps', 'regrid']:
-            length = int(self.headers.get('Content-Length') or 0)
-            try:
-                body = json.loads(self.rfile.read(length).decode('utf-8') or '{}')
-            except ValueError:
-                self._json(400, {'ok': False, 'error': 'bad json'})
-                return
-            source = str(body.get('source') or '')
-            name = str(body.get('name') or '')
-            if not source.startswith('data/maps/') or '..' in source:
-                self._json(400, {'ok': False, 'error': 'source must be under data/maps'})
-                return
-            if not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}', name):
-                self._json(400, {'ok': False, 'error': 'bad name'})
-                return
-            source_path = (ROOT / source).resolve()
-            if not str(source_path).startswith(str((ROOT / 'data/maps').resolve())) or not source_path.exists():
-                self._json(400, {'ok': False, 'error': 'source not found'})
-                return
-            expected_hash = str(body.get('source_sha256') or '').lower()
-            actual_hash = sha256_file(source_path)
-            if expected_hash and expected_hash != actual_hash:
-                self._json(409, {'ok': False, 'error': 'source_sha256 mismatch',
-                                 'source_sha256': actual_hash})
-                return
-            try:
-                resolution = float(body.get('resolution') or 0.05)
-                min_z = float(body.get('min_z', -1.0))
-                max_z = float(body.get('max_z', 2.0))
-            except (TypeError, ValueError):
-                self._json(400, {'ok': False, 'error': 'bad numeric params'})
-                return
-            if not acquire_regrid():
-                audit_json(self.client_address[0], 'map_regrid', result='reject',
-                           detail='another regrid is in progress')
-                self._json(409, {'ok': False, 'error': 'another regrid is in progress'})
-                return
-            try:
-                result = run_script(['python3', str(ROOT / 'scripts/ops/regrid_map.py'),
-                                     '--pcd', str(source_path), '--name', name,
-                                     '--resolution', str(resolution),
-                                     '--min-z', str(min_z), '--max-z', str(max_z)], 180)
-            except (OSError, subprocess.SubprocessError) as error:
-                release_regrid()
-                self._json(500, {'ok': False, 'error': str(error)})
-                return
-            try:
-                if result.returncode != 0:
-                    self._json(500, {'ok': False,
-                                     'error': (result.stdout + result.stderr)[-2000:]})
-                    return
-                try:
-                    refresh = run_script(['python3', str(OPS_DIR / 'build_maps_index.py')], 120)
-                except (OSError, subprocess.SubprocessError) as error:
-                    self._json(500, {'ok': False, 'error': str(error)})
-                    return
-                self._json(200, {'ok': refresh.returncode == 0,
-                                 'map_id': 'console_' + name,
-                                 'source_sha256': actual_hash,
-                                 'output': (result.stdout + result.stderr)[-2000:] +
-                                           (refresh.stdout or '')[-1000:]})
-                return
-            finally:
-                release_regrid()
         if len(parts) != 4 or parts[:2] != ['api', 'stacks'] or parts[3] not in ('start', 'stop'):
             self._json(404, {'ok': False, 'error': 'not found'})
             return

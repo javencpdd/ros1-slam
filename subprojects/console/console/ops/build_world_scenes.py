@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Build console world scenes from Gazebo SDF worlds.
 
-Reads the canonical world registry (scripts/console/world_registry.json),
+Reads the canonical world registry (subprojects/console/console/world_registry.json),
 then reads those world files without touching ROS.  Writes
-scripts/console/ui/assets/data/worlds/.  Box visuals are emitted as posed boxes;
+subprojects/console/console/ui/assets/data/worlds/.  Box visuals are emitted as posed boxes;
 DAE meshes are expanded to triangles in world coordinates.  Other geometry and
 unresolved includes are reported in the scene stats instead of being guessed.
 
 Usage:
-  python3 scripts/ops/build_world_scenes.py [--only m1_world] [--out DIR]
+  python3 subprojects/console/console/ops/build_world_scenes.py [--only m1_world] [--out DIR]
 """
 from __future__ import annotations
 

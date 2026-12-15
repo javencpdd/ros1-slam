@@ -35,7 +35,7 @@ class WorldSceneTest(unittest.TestCase):
 
             m1 = json.loads((out / 'm1_world.json').read_text(encoding='utf-8'))
             self.assertEqual(m1['schema'], 'v8-world-scene/v1')
-            self.assertEqual(len(m1['boxes']), 8)
+            self.assertEqual(len(m1['boxes']), 9)
             names = {box['name'].split('/')[0] for box in m1['boxes']}
             self.assertIn('obs_1', names)
             self.assertIn('perimeter_north', names)

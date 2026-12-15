@@ -132,8 +132,19 @@ check(js.indexOf('applyVizMode') >= 0 &&
       js.indexOf('/api/stacks/voxel_stream/stop') >= 0 &&
       js.indexOf("VIZ_HEAVY_TOPICS") >= 0,
       'console.js stops web-side load when Foxglove mode is chosen');
-check(js.indexOf("mission.mode !== '3d'") >= 0,
-      'pose-based arrival stays limited to 2D mode');
+// T-20261215-06: 2D MBF removed from the console UI/JS.
+const MB = 'move' + '_base';
+check(html.indexOf(MB) < 0 && js.indexOf(MB) < 0 &&
+      js.indexOf('/initialpose') < 0,
+      'no 2D MBF / initialpose paths remain in console.html/console.js');
+check(html.indexOf('id="target-interface"') >= 0 &&
+      html.indexOf('/nav/bt/goal') >= 0,
+      'target interface is labelled and points at /nav/bt/goal');
+check(js.indexOf('reference_preview') >= 0 && js.indexOf('isReferenceMap') >= 0,
+      'reference preview read-only guard is wired in console.js');
+check(js.indexOf('el.mode.value') < 0 && js.indexOf("el.mode.addEventListener") < 0 &&
+      html.indexOf('id="mode"') < 0,
+      '2D/3D backend selector removed');
 
 console.log((failures ? 'FAILED' : 'ALL PASS') + ' (' + failures + ' failures)');
 process.exit(failures ? 1 : 0);

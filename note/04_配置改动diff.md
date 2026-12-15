@@ -9682,3 +9682,23 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   world_registry 4 passed（ops 目录 1F+5P 含 scenes 基线红）+ JS ALL PASS + 容器 executor_ros 1 OK；`check_console.sh` 仅
   `test_bt_config` 2 FAIL（HEAD 基线同红，nav_bt 未动）；`ops/test_world_scenes` 1F 基线红
   （m1 boxes 8≠9，T-06 处理）；见专题 `00_v9.1_CONSOLE_USABLE_2026-12-15`。
+
+## 2026-12-15 / T-20261215-06 Console 页面清理与参考地图/世界全覆盖
+
+- **删 2D MBF**：`ui/console.html` 去掉后端下拉/`/move_base`/2D cancel/MBF 状态；目标接口标签
+  `目标接口 3D 全链（/nav/bt/goal）`；`console.js` 移除 `/move_base_simple/goal`、`/move_base/cancel`、
+  `/move_base/status`、costmap 监听、2D mission 分支与 `/initialpose`；`config.json` 去 2D rates。
+  活面 move_base 18→0；`test_mission_events.js` 增零命中/目标接口/只读 guard 断言。
+- **删旧地图编辑/库残留**：页面去重栅格/隐藏/恢复/画笔/编辑/保存/清空 10 控件；agent 去
+  `/api/maps/edit`、`/api/maps/regrid`（404）与 regrid 锁；`ops/build_maps_index.py` 去 2D 栅格/
+  根 PCD/regrid/imported 死规则；删 12 件旧地图资产；`scripts/ops/regrid_map.py` 保留为离线 CLI
+  （非页面/agent 消费者，README 注明）。
+- **参考世界/地图全覆盖**：`world_registry.json` 登记 17 world + `legacy_worlds` 3（m1_open_5m、
+  ramp_nav/ramp.world、ramp_scan.world，遗留不展示；20 个 .world=17+3 测试强校验）；
+  `build_maps_index.py` 生成 `maps.json` 17 条（2 support_map + 15 reference_preview，按场景几何
+  渲染 `ui/assets/maps/ref_*.png`，`navigable=false/read_only=true/非规划底图`）；`worlds.json`
+  17 场景；页面支撑图保留 guard，参考预览禁用加目标/设起点/发送/交给行为树并标注只读原因。
+- **测试/证据**：Console 宿主 42 + JS ALL PASS + ops 7 passed（world_registry 5、world_scenes 2，
+  修 boxes 8→9 基线红）；check_console 仅剩 BT 基线红；agent smoke health/stacks 17、maps 17、
+  worlds 17、regrid/edit 404、html move_base 0；见专题 `00_v9.1_CONSOLE_USABLE_2026-12-15/T06_README.md`
+  与 `t06_counts.txt`/`t06_smoke.txt`/`t06_tests.txt`。
