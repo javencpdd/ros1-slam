@@ -9708,7 +9708,8 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **统一测试场**：`gazebo_sim/stairstudy/fixtures.py` 新增 `yard_layout()`/`yard_world()`/`YARD_TMPL`，
   `emit_worlds()` 生成 `stairstudy/worlds/test_yard.world`（8 个非空单资产同场 2 列 × 4 行，
   模型名唯一、AABB 两两不重叠，716 links、213,782 B、sha256 `385b57319a15a34fafdb6e51875152e5c7c632a96a34f900573bfed3d638fabd`；
-  空控 `blank` 不入场）；9 个 `stair_lab_*` 单变量世界保留为离线预检夹具（重生成字节一致）。
+  空控 `blank` 不入场）；9 个 `stair_lab_*` 单变量世界保留为离线预检夹具（8 个由 `emit_worlds()`
+  重生成字节一致；`stair_lab_blank.world` 不参与 emit，原样保留未改）。
   `stairstudy.launch`/`stairstudy_visual.launch` 默认 `world_file` 改 `test_yard.world`。
 - **NIST 收敛**：Console/栈面仅留缩放件 `nist_stairs_120_s020x170`（`sim_nist_s020x170` 保留）；
   `stacks.json` 删除 `sim_nist` 栈（总栈 17→16）；原始 `nist_stairs_120.world` 降
@@ -9728,10 +9729,13 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   （agent_contract 19 等）；JS ALL PASS；`test_sim_scene.py` 6 OK、`sim_scene.py --list` 仍 9 场景；
   `check_console.sh` 仅既有 `BT config profile keys` 基线红；坑位预检通过。宿主 agent 重启后 smoke
   `/api/health` stacks=16、/api/stacks 无 sim_nist、stairstudy 仅 test_yard、maps 8（2+6）、worlds 8、
-  删余资源 404；经 agent 真启停 stairstudy 加载 `test_yard.world`，容器内 `world_load_assert` PASS
+  20 个旧资源（10 scene JSON + 10 preview PNG）404、缩放 NIST 与统一场新资源 200；经 agent 真启停
+  stairstudy 加载 `test_yard.world`，容器内 `world_load_assert` PASS
   （8 模型 + ground_plane 全在位，`/world_load_assert/ok=true`、`/tf_frame_assert/ok=true`），
   停栈清场。见专题 `00_v9.1_TEST_YARD_2026-12-15/README.md`、`checks.txt`、`counts.txt`、
-  `fixtures_check.txt`、`smoke.txt`、`world_load.txt`。
+  `fixtures_check.txt`、`regen_check.txt`、`smoke.txt`、`world_load.txt`。
 - **披露**：`web/index.html`（R4-05 静态站点世界表）不在本卡 scope 未同步，仍列旧 9 stair_lab 与两个
   NIST；`dev.py docs --check` 既有 `04 段数 557≠537`（追加后 558，未改 scope 外
-  `scripts/ops/compile_notes.py`）；`lint` 断链 41/孤儿 563/戳失真 26/空件 0（既有基线）。
+  `scripts/ops/compile_notes.py`）；`lint` 本轮前基线 719 份 md、断链 41/孤儿 563/戳失真 26/空件 0；
+  订正提交入库证据 README 与 round1 报告后为 721 份 md、断链 41/孤儿 565/戳失真 26/空件 0（新增 md
+  均计为孤儿；后续归档 round2 报告各 +1）。

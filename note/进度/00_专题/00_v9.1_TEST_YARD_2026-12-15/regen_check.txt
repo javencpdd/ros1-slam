@@ -1,0 +1,33 @@
+## T-07 generator regen check 2026-12-15 19:37:07
+method: copy subprojects/console/console -> /tmp/t07_regen_check/console; set V8_REPO_ROOT/V8_SIM_ROOT to repo; regenerate in /tmp only
+== build_world_scenes.py (rc via subprocess)
+wrote 8 scenes + /tmp/t07_regen_check/worlds_out/worlds.json
+scenes_rc=0
+repo scene JSON (8) = ['blocked.json', 'demo_two_floor.json', 'm1_world.json', 'm1_world_v2.json', 'nist_stairs_120_s020x170.json', 'open.json', 'ramp_scan10.json', 'test_yard.json']
+tmp scene JSON (8) = ['blocked.json', 'demo_two_floor.json', 'm1_world.json', 'm1_world_v2.json', 'nist_stairs_120_s020x170.json', 'open.json', 'ramp_scan10.json', 'test_yard.json']
+scene JSON identical ignoring generated = True diffs = []
+worlds.json equal ignoring generated = True
+== build_maps_index.py
+maps_rc=0
+  wrote /tmp/t07_regen_check/maps.json
+  two_floor_nav          support_map  80x60 res=0.2
+  nist_stairs            support_map  37x30 res=0.15
+  ref_m1_world           reference_preview 470x480 res=0.02
+  ref_m1_world_v2        reference_preview 477x480 res=0.02
+  ref_demo_two_floor     reference_preview 640x440 res=0.02
+  ref_blocked            reference_preview 700x534 res=0.024
+  ref_test_yard          reference_preview 382x380 res=0.02
+  ref_ramp_scan10        reference_preview 440x206 res=0.02
+maps count = 8 kinds = {'support_map': 2, 'reference_preview': 6}
+maps.json equal ignoring generated_at/git_head and temp ui prefix = True
+regenerated map asset files = 10 sha256 same as repo = 10 diffs = []
+  nist_stairs.png sha256=212c7311e3922345
+  nist_stairs.points.json sha256=c4246e5560af8d21
+  ref_blocked.png sha256=5cd175f12e7cf193
+  ref_demo_two_floor.png sha256=4b305fdb659dc056
+  ref_m1_world.png sha256=e7320bbd8c7d3d83
+  ref_m1_world_v2.png sha256=8bf5e9e69b0dd5ba
+  ref_ramp_scan10.png sha256=2f7e6dc652e29fa3
+  ref_test_yard.png sha256=034fb1c69cc6e8b6
+  two_floor_nav.png sha256=5e2a99037bc05db9
+  two_floor_nav.points.json sha256=e5eae33df498986a

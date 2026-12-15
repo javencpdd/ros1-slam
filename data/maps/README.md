@@ -83,7 +83,7 @@
 
 | 目录 | 文件 | 消费者 |
 | --- | --- | --- |
-| `nist_stairs_120/` | `model.config`、`model.sdf`、`meshes/nist_stairs_120.dae`、`materials/textures/plywood256x256.png` | `subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170/model.sdf`（mesh 引用 `model://nist_stairs_120`）；遗留按需 `subprojects/simulation/ws/src/gazebo_sim/launch/nist_stairs_120.launch`（Console 不展示/无栈） |
+| `nist_stairs_120/` | `model.config`、`model.sdf`、`meshes/nist_stairs_120.dae`、`materials/textures/plywood256x256.png` | `data/maps/worlds/nist_stairs_120_s020x170/model.sdf`（mesh 引用 `model://nist_stairs_120`）；遗留按需 `subprojects/simulation/ws/src/gazebo_sim/launch/nist_stairs_120.launch`（Console 不展示/无栈） |
 | `nist_stairs_120_s020x170/` | `model.config`、`model.sdf` | `subprojects/simulation/ws/src/gazebo_sim/launch/nist_stairs_120_s020x170.launch`、`m2_gazebo.launch`、`app_world.launch`（`model_path`）；`fixtures/apps/m2_far_est_r401c.yaml`；`framework/tools/map_from_pcd.py` 默认 |
 | `nist_stairs_120_test.world`（根级） | 零引用历史测试 world 残留；未纳入本轮死件归档（worlds/ 保持零改动），候选下轮清理 | — |
 

@@ -1,15 +1,27 @@
-## T-07 checks 2026-12-15 19:27:23
-== world_registry --check
+## T-07 checks 2026-12-15 19:37:00
+== world_registry --check (rc=0)
 PASS  world registry: 8 worlds, 2 maps, 11 stack bindings (+ 9 fixtures, 4 legacy)
-== world classification counts
+== registry lists
+worlds (8): ['m1_world', 'm1_world_v2', 'demo_two_floor', 'open', 'blocked', 'nist_stairs_120_s020x170', 'test_yard', 'ramp_scan10']
+fixture_worlds (9): ['stair_lab_stairs_easy', 'stair_lab_stairs_mid', 'stair_lab_stairs_steep', 'stair_lab_stairs_blocked_mid', 'stair_lab_wall_h045', 'stair_lab_wall_h080', 'stair_lab_ramp_envelope', 'stair_lab_sidewall_envelope', 'stair_lab_blank']
+legacy_worlds (4): ['ws/src/gazebo_sim/worlds/m1_open_5m.world', 'ws/src/gazebo_sim/scenarios/ramp_nav/worlds/ramp.world', 'ws/src/gazebo_sim/worlds/ramp_scan.world', 'ws/src/gazebo_sim/worlds/nist_stairs_120.world']
+== world classification
 world files total = 21
 worlds/fixtures/legacy = 8 9 4
 overlap worlds/fixtures/legacy = 0 0 0
 unclassified = []
 missing paths = []
-worlds.json worlds = 8
-maps.json maps = 8 kinds = {'reference_preview': 6, 'support_map': 2}
-scene assets = 8
-preview pngs = 6
-test_yard.world bytes = 213782
-stacks.json stacks = 16
+== generated assets
+worlds.json worlds = 8 ids = ['blocked', 'demo_two_floor', 'm1_world', 'm1_world_v2', 'nist_stairs_120_s020x170', 'open', 'ramp_scan10', 'test_yard']
+maps.json maps = 8 kinds = {'support_map': 2, 'reference_preview': 6}
+maps.json ids = ['two_floor_nav', 'nist_stairs', 'ref_m1_world', 'ref_m1_world_v2', 'ref_demo_two_floor', 'ref_blocked', 'ref_test_yard', 'ref_ramp_scan10']
+maps.json world_ids = 8
+scene assets = 8 ['blocked.json', 'demo_two_floor.json', 'm1_world.json', 'm1_world_v2.json', 'nist_stairs_120_s020x170.json', 'open.json', 'ramp_scan10.json', 'test_yard.json']
+preview pngs (ref_*) = 6 ['ref_blocked.png', 'ref_demo_two_floor.png', 'ref_m1_world.png', 'ref_m1_world_v2.png', 'ref_ramp_scan10.png', 'ref_test_yard.png']
+ui/assets/maps tracked = 10
+test_yard.world bytes = 213782 sha256 = 385b57319a15a34fafdb6e51875152e5c7c632a96a34f900573bfed3d638fabd
+== stacks
+stacks.json stacks = 16 has_sim_nist = False has_scaled = True
+stairstudy world = test_yard.world choices = ['test_yard.world']
+== blank fixture
+stair_lab_blank.world changed in 1d5bb031 = NO
