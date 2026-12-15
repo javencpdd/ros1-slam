@@ -48,8 +48,26 @@ run_checks() {
   export PYTHONNOUSERSITE=1
   # shellcheck disable=SC1091
   . /opt/ros/noetic/setup.bash >/dev/null 2>&1 || echo "[前置缺失] noetic source 失败" 1>&2
-  # shellcheck disable=SC1091
-  . "$ROOT/ws/devel/setup.bash" >/dev/null 2>&1 || echo "[前置缺失] ws/devel source 失败" 1>&2
+  # T-20261215-11 canonical 重基：安装模式优先 NAV_INSTALL_PREFIX；开发模式走 canonical 仿真工作区，
+  # 不再把已退役的旧 ws/src 视图（/opt/ros1-slam/ws/devel）当唯一来源。
+  if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
+    if [ -f "${NAV_INSTALL_PREFIX}/setup.bash" ]; then
+      # shellcheck disable=SC1091
+      . "${NAV_INSTALL_PREFIX}/setup.bash" >/dev/null 2>&1 || echo "[前置缺失] NAV_INSTALL_PREFIX source 失败" 1>&2
+    else
+      echo "[前置缺失] NAV_INSTALL_PREFIX setup.bash 不存在=${NAV_INSTALL_PREFIX}/setup.bash" 1>&2
+    fi
+  elif [ -f "$ROOT/subprojects/simulation/ws/devel/setup.bash" ]; then
+    if [ -f "$ROOT/ws/devel/setup.bash" ]; then
+      # shellcheck disable=SC1091
+      . "$ROOT/ws/devel/setup.bash" >/dev/null 2>&1 || true
+    fi
+    # shellcheck disable=SC1091
+    . "$ROOT/subprojects/simulation/ws/devel/setup.bash" --extend >/dev/null 2>&1 || echo "[前置缺失] canonical sim devel source 失败" 1>&2
+  elif [ -f "$ROOT/ws/devel/setup.bash" ]; then
+    # shellcheck disable=SC1091
+    . "$ROOT/ws/devel/setup.bash" >/dev/null 2>&1 || echo "[前置缺失] ws/devel source 失败" 1>&2
+  fi
   bash "$VPF_ISO" > "$out" 2>&1
   local iso_rc=$?
   set -u

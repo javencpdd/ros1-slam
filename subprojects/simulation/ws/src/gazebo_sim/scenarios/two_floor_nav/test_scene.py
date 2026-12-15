@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 import xml.etree.ElementTree as ET
+import yaml
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -78,6 +79,22 @@ class SceneTests(unittest.TestCase):
                     result = cli.plan_case(case)
                     self.assertTrue(result['ok'])
                     if case == 'blocked': self.assertEqual(result['expected_refusal'], 'E_PLAN_NO_ROUTE')
+
+    def test_runtime_fixture_and_transition_config(self):
+        artifacts = scene.artifact_bytes()
+        graph = yaml.safe_load(artifacts['graphs/navigation.yaml'].decode())
+        external = {item['to']: item['source'] for item in graph['external']}
+        self.assertEqual(external['local.obstacles'], 'layer1_fixture')
+        self.assertEqual(external['mux3d.hold'], 'layer1_fixture')
+        instances = {item['id']: item for item in graph['instances']}
+        self.assertEqual(instances['path_goal']['params']['min_goal_m'], 100.0)
+        self.assertEqual(instances['carrier']['params']['snap_m'], .03)
+        local = yaml.safe_load(artifacts['configs/local.yaml'].decode())
+        self.assertTrue(local['experimental_config']['contact_projection_enabled'])
+        self.assertTrue(local['sim_contact_egress'])
+        for case in scene.CASES:
+            app = yaml.safe_load(artifacts['apps/' + case + '.yaml'].decode())
+            self.assertTrue(app['layer1_fixture_inputs'], case)
 
     def test_output_geometry_matches_xml_collision_and_visual(self):
         for blocked in (False, True):

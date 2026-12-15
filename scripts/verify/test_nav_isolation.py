@@ -15,13 +15,9 @@ class IsolationTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix='nav_iso_test_')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.nav = self.root / 'ws/src/40_navigation'
-        # R3-06F：lite3_navigation 退役后活树可为空/缺席；夹具自建骨架目录。
-        live_nav = iso.HERE.parent.parent / 'ws/src/40_navigation'
-        if live_nav.is_dir() and any(live_nav.iterdir()):
-            shutil.copytree(live_nav, self.nav)
-        else:
-            (self.nav / 'scan').mkdir(parents=True)
+        self.nav = self.root / iso.PLANNING_REL
+        live_nav = iso.HERE.parent.parent / iso.PLANNING_REL
+        shutil.copytree(live_nav, self.nav)
         self.plugin = self.root / iso.PLUGIN_ARCHIVE_REL
         shutil.copytree(iso.HERE.parent.parent / iso.PLUGIN_ARCHIVE_REL, self.plugin)
 
@@ -51,13 +47,12 @@ class IsolationTests(unittest.TestCase):
         self.reject()
 
     def test_plugin_archived_content_still_pinned(self):
-        # 归档分支必须校验内容，不能只要目录在就算过。
         p = self.plugin / 'plugins.xml'
         p.write_text(p.read_text().replace('ElevationMergedLayer', 'OtherLayer'))
         self.reject()
 
     def test_shell_injection_and_recovery(self):
-        p = self.nav / 'scan/injected.cpp'
+        p = self.nav / 'local/spatial/scan/injected.cpp'
         p.write_text('int x;')
         self.reject()
         p.unlink()
@@ -66,7 +61,7 @@ class IsolationTests(unittest.TestCase):
     def test_extra_source_suffixes(self):
         for suffix in sorted(iso.SUFFIXES):
             with self.subTest(suffix=suffix):
-                p = self.nav / ('scan/extra' + suffix)
+                p = self.nav / ('local/spatial/scan/extra' + suffix)
                 p.write_text('int x;')
                 self.reject()
                 p.unlink()
@@ -78,21 +73,20 @@ class IsolationTests(unittest.TestCase):
         self.reject()
 
     def test_missing_source(self):
-        # 政策层已零源码：任何源码一律拒；撤除后必须回绿。
-        p = self.nav / 'scan/injected.cpp'
+        p = self.nav / 'local/spatial/scan/injected.cpp'
         p.write_text('int x;')
         self.reject()
         p.unlink()
         self.check()
 
     def test_empty_source(self):
-        (self.nav / 'scan/empty.cpp').write_text('')
+        (self.nav / 'local/spatial/scan/empty.cpp').write_text('')
         self.reject()
 
-    def test_absent_root_accepted_as_zero_packages(self):
-        # R3-06F：2D 栈退役后 ws/src/40_navigation 整体缺席属达标态（零包）。
+    def test_absent_planning_root_rejected(self):
+        # canonical planning 壳层必须存在且四包齐；缺席不能再当零包达标。
         shutil.rmtree(self.nav)
-        self.check()
+        self.reject()
 
     def test_present_root_with_retired_package_rejected(self):
         p = self.nav / 'lite3_navigation'
@@ -135,7 +129,7 @@ class IsolationTests(unittest.TestCase):
         self.reject()
 
     def test_source_symlink(self):
-        p = self.nav / 'scan/linked.cpp'
+        p = self.nav / 'local/spatial/scan/linked.cpp'
         p.symlink_to(iso.HERE / 'nav_isolation.py')
         self.reject()
 
@@ -149,12 +143,26 @@ class IsolationTests(unittest.TestCase):
         self.nav.symlink_to(dest, target_is_directory=True)
         self.reject()
 
+    def test_legacy_ws_src_layout_rejected(self):
+        legacy = self.root / iso.LEGACY_PLANNING_REL
+        legacy.mkdir(parents=True)
+        self.reject()
+        legacy.rmdir()
+        self.check()
+
+    def test_legacy_plugin_live_path_rejected(self):
+        legacy = self.root / iso.LEGACY_PLUGIN_LIVE_REL
+        legacy.mkdir(parents=True)
+        self.reject()
+        legacy.rmdir()
+        self.check()
+
     def test_legacy_approved_snapshot(self):
         raw = (iso.HERE / 'v3_isolation.sh').read_bytes()
-        approved = 'e1c9984da35bacac7c4520be65ab22ef397375647ac9aa6d5e0e5444a15dde2c'
+        approved = '4d944694fba7c7290d68287bbec2da9ccad76c8ef8f4c2f5c26cf872ad6101c0'
         self.assertEqual(iso.LEGACY_SHA, approved)
         self.assertEqual(iso.sha(raw), approved)
-        self.assertIn('say "[9] v8 shell/source/plugin boundary"', iso.derive_legacy(raw))
+        self.assertIn('say "[9] canonical shell/source/plugin boundary', iso.derive_legacy(raw))
 
     def test_legacy_mutation_rejected(self):
         raw = (iso.HERE / 'v3_isolation.sh').read_bytes()
@@ -211,17 +219,15 @@ class IsolationTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn('BAD: faster_lio -> ' + root, result.stdout)
 
-    def full_fixture(self, extra_env=None, wrong_alias=False):
+    def full_fixture(self, extra_env=None):
         home = self.root / 'home'
         home.mkdir(exist_ok=True)
-        ws_alias = home / 'ws'
-        if ws_alias.is_symlink():
-            ws_alias.unlink()
-        ws_alias.symlink_to(self.root / ('other_ws' if wrong_alias else 'ws'), target_is_directory=True)
+        sim_src = self.root / 'subprojects/simulation/ws/src'
+        sim_src.mkdir(parents=True, exist_ok=True)
         bindir = self.root / 'bin'
         bindir.mkdir(exist_ok=True)
         rospack = bindir / 'rospack'
-        package = home / 'ws/src/40_navigation/scan'
+        package = self.root / iso.PLANNING_REL / 'local/spatial/scan'
         rospack.write_text('#!/bin/bash\nif [ "$1" = list ]; then printf "scan %s\\n" "' + str(package)
                            + '"; else printf "%s\\n" "' + str(package) + '"; fi\n')
         rospack.chmod(0o700)
@@ -235,7 +241,8 @@ class IsolationTests(unittest.TestCase):
                           .replace('/home/ros1-slam', str(home))
                           .replace('/opt/ros1-slam', str(self.root)))
         env = dict(os.environ, PATH=str(bindir) + ':' + os.environ['PATH'],
-                   ISO_ROOT=str(self.root), ISO_ALLOW=str(self.root) + ':/usr:/opt/ros/noetic',
+                   ISO_ROOT=str(self.root), ISO_HOME=str(home),
+                   ISO_ALLOW=str(self.root) + ':/usr:/opt/ros/noetic',
                    ROS_PACKAGE_PATH=str(self.root), PYTHONPATH=str(self.root),
                    LD_LIBRARY_PATH='', CMAKE_PREFIX_PATH='', ISO10_MODULES='iso_fake')
         env.update(extra_env or {})
@@ -251,21 +258,23 @@ class IsolationTests(unittest.TestCase):
         restored = self.full_fixture()
         self.assertEqual(restored.returncode, 0, restored.stdout + restored.stderr)
 
-    def test_full_derived_alias_negative_and_recovery(self):
+    def test_full_derived_legacy_layout_negative_and_recovery(self):
         baseline = self.full_fixture()
         self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
-        shutil.copytree(self.root / 'ws', self.root / 'other_ws')
-        bad = self.full_fixture(wrong_alias=True)
+        legacy = self.root / iso.LEGACY_PLANNING_REL
+        legacy.mkdir(parents=True)
+        bad = self.full_fixture()
         self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
-        self.assertIn('[9-v8] unexpected x86 navigation alias', bad.stdout)
+        self.assertIn('[9-layout] legacy ws/src layout present', bad.stdout)
         self.assertNotIn('[9-v8] approved', bad.stdout)
+        shutil.rmtree(legacy)
         restored = self.full_fixture()
         self.assertEqual(restored.returncode, 0, restored.stdout + restored.stderr)
 
     def test_full_derived_source_negative(self):
         baseline = self.full_fixture()
         self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
-        (self.nav / 'scan/injected.cpp').write_text('int x;')
+        (self.nav / 'local/spatial/scan/injected.cpp').write_text('int x;')
         bad = self.full_fixture()
         self.assertEqual(bad.returncode, 1)
         self.assertIn('source set mismatch', bad.stderr)
@@ -290,7 +299,7 @@ class IsolationTests(unittest.TestCase):
 
     def test_independent_cmake_suffix_cases(self):
         for suffix in ('.c++', '.CPP'):
-            p = self.nav / ('scan/injected' + suffix)
+            p = self.nav / ('local/spatial/scan/injected' + suffix)
             p.write_text('int x;')
             self.reject()
             p.unlink()

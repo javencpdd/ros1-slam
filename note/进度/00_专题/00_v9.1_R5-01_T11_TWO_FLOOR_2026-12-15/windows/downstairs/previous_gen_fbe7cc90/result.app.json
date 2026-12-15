@@ -1,0 +1,603 @@
+{
+ "scope": "navigation_app_execute",
+ "app": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml",
+ "layer1_fixture_inputs": true,
+ "ok": false,
+ "map": {
+  "id": "two_floor_nav",
+  "version": 1,
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json",
+  "sha256": "d55bb73ca6611a72173a10d47929b6550de9361ead15a7f6fdbea7fbfd4a8717"
+ },
+ "task_resolved": {
+  "frame": "map",
+  "goal": {
+   "surface_disambiguation": "explicit_hint",
+   "surface_hint": "ground_floor",
+   "tolerance": {
+    "position_m": 0.2,
+    "source": "operator",
+    "yaw_rad": 0.2
+   },
+   "xyz": [
+    5.1,
+    1.1,
+    0
+   ],
+   "yaw": 0
+  },
+  "goal_reference": "support_surface",
+  "map": {
+   "map_id": "two_floor_nav",
+   "map_version": 1
+  },
+  "schema_version": 1,
+  "start": {
+   "xyz": [
+    -6.0,
+    1.0,
+    1.6
+   ],
+   "yaw": 0
+  },
+  "task_id": "two_floor_downstairs",
+  "timeout": {
+   "budget_s": 180,
+   "harness_deadline_s": 240,
+   "source": "operator"
+  },
+  "resolved": {
+   "start_surface": "upper_floor",
+   "start_surface_z": 1.6,
+   "goal_surface": "ground_floor",
+   "goal_surface_z": 0,
+   "goal_candidates": [
+    {
+     "surface_id": "ground_floor",
+     "z_reference": 0
+    }
+   ]
+  }
+ },
+ "start": [
+  -6.0,
+  1.0,
+  1.6
+ ],
+ "goal": [
+  5.1,
+  1.1,
+  0.0
+ ],
+ "goals": [
+  [
+   5.1,
+   1.1,
+   0.0
+  ]
+ ],
+ "mission": false,
+ "interactive": false,
+ "rviz": false,
+ "checks": {
+  "assembly_ready": true,
+  "map_configured": true,
+  "global_path": true,
+  "local_arrived": false,
+  "carrier_at_local_goal": false,
+  "markers_published": true
+ },
+ "path": {
+  "poses": 58,
+  "last": [
+   5.1,
+   1.1,
+   0.0
+  ]
+ },
+ "local_trajectory": {
+  "map_version": 1,
+  "reason": "horizon",
+  "last": [
+   -0.39999999999999947,
+   1.2000000000000002,
+   0.96,
+   23.287999
+  ]
+ },
+ "carrier_final": [
+  -2.4000012236422164,
+  1.2000000000000002,
+  1.2799943094588728
+ ],
+ "markers": 40,
+ "error": null,
+ "logs": {
+  "master": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/master.log",
+  "gazebo": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/gazebo.log",
+  "viz": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/viz.log",
+  "picker": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/picker.log",
+  "rviz": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/rviz.log",
+  "tf_static": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/tf_static.log",
+  "robot_state": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/robot_state.log",
+  "joint_state": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/joint_state.log",
+  "pose_tf": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json.runtime/pose_tf.log"
+ },
+ "graph": {
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
+  "digest": "3ac069e002cd774d1fe838278c2fa1ebf8ff75710a591674fe24662f2e6904d0",
+  "startup_order": [
+   "map",
+   "global",
+   "path_goal",
+   "local",
+   "mux3d",
+   "carrier"
+  ],
+  "command_writers": {
+   "/cmd_vel": "mux3d",
+   "/nav/local/cmd_vel_3d": "local"
+  }
+ },
+ "carrier_status": {
+  "ok": true,
+  "position": [
+   -2.4000012236422164,
+   1.2000000000000002,
+   1.2799943094588728
+  ],
+  "velocity": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "surfaces": 12,
+  "model": "app_carrier"
+ },
+ "start_status": null,
+ "local_goal": [
+  5.1,
+  1.1,
+  0.0
+ ],
+ "carrier_distance_to_local_goal_m": 7.500667860573133,
+ "carrier_distance_to_task_goal_m": 7.500667860573133,
+ "carrier_z_error_m": 1.2799943094588728,
+ "local_status_tail": [
+  {
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stop": true,
+   "reason": "E_LOCAL_SUPPORT",
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 182.391,
+    "observed_source_stamp": 182.391,
+    "source_age_s": 0.012000000000000455,
+    "progress_age_s": 0.012333617021795362,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 442.106,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 442.106,
+   "latched": true,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": null,
+   "reference_error": null,
+   "reference_error_at": null,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "input_ages": {
+    "pose": 0.012,
+    "obstacles": 0.009,
+    "localization": 0.011,
+    "obstacles_cb": 1776,
+    "max_age": 1.0
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -2.4000012236422164,
+     1.2000000000000002,
+     1.2799943094588728
+    ],
+    "goal": [
+     5.1,
+     1.1,
+     0.0
+    ],
+    "mission": 1,
+    "revision": 0,
+    "waypoint": 57,
+    "revoked_mission": null,
+    "stop_latched": true,
+    "last_error": "E_LOCAL_SUPPORT",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 4,
+    "result_generation": 4,
+    "result_at": 461059.959579834
+   },
+   "pose_clock_ordering": {
+    "initial_ros": 159.03,
+    "source_stamp": 159.031,
+    "received_wall": 461204.086811647,
+    "waited_wall_s": 0.0006006840267218649,
+    "outcome": "accepted",
+    "wait_count": 14,
+    "accepted_count": 14,
+    "timeout_count": 0
+   }
+  },
+  {
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stop": true,
+   "reason": "E_LOCAL_SUPPORT",
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 182.411,
+    "observed_source_stamp": 182.411,
+    "source_age_s": 0.01300000000000523,
+    "progress_age_s": 0.012538159964606166,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 442.106,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 442.106,
+   "latched": true,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": null,
+   "reference_error": null,
+   "reference_error_at": null,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "input_ages": {
+    "pose": 0.013,
+    "obstacles": 0.03,
+    "localization": 0.013,
+    "obstacles_cb": 1776,
+    "max_age": 1.0
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -2.4000012236422164,
+     1.2000000000000002,
+     1.2799943094588728
+    ],
+    "goal": [
+     5.1,
+     1.1,
+     0.0
+    ],
+    "mission": 1,
+    "revision": 0,
+    "waypoint": 57,
+    "revoked_mission": null,
+    "stop_latched": true,
+    "last_error": "E_LOCAL_SUPPORT",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 4,
+    "result_generation": 4,
+    "result_at": 461059.959579834
+   },
+   "pose_clock_ordering": {
+    "initial_ros": 159.03,
+    "source_stamp": 159.031,
+    "received_wall": 461204.086811647,
+    "waited_wall_s": 0.0006006840267218649,
+    "outcome": "accepted",
+    "wait_count": 14,
+    "accepted_count": 14,
+    "timeout_count": 0
+   }
+  },
+  {
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stop": true,
+   "reason": "E_LOCAL_SUPPORT",
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 182.431,
+    "observed_source_stamp": 182.431,
+    "source_age_s": 0.013999999999981583,
+    "progress_age_s": 0.013590960996225476,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 442.106,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 442.106,
+   "latched": true,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": null,
+   "reference_error": null,
+   "reference_error_at": null,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "input_ages": {
+    "pose": 0.014,
+    "obstacles": 0.051,
+    "localization": 0.013,
+    "obstacles_cb": 1776,
+    "max_age": 1.0
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -2.4000012236422164,
+     1.2000000000000002,
+     1.2799943094588728
+    ],
+    "goal": [
+     5.1,
+     1.1,
+     0.0
+    ],
+    "mission": 1,
+    "revision": 0,
+    "waypoint": 57,
+    "revoked_mission": null,
+    "stop_latched": true,
+    "last_error": "E_LOCAL_SUPPORT",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 4,
+    "result_generation": 4,
+    "result_at": 461059.959579834
+   },
+   "pose_clock_ordering": {
+    "initial_ros": 159.03,
+    "source_stamp": 159.031,
+    "received_wall": 461204.086811647,
+    "waited_wall_s": 0.0006006840267218649,
+    "outcome": "accepted",
+    "wait_count": 14,
+    "accepted_count": 14,
+    "timeout_count": 0
+   }
+  },
+  {
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stop": true,
+   "reason": "E_LOCAL_SUPPORT",
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 182.451,
+    "observed_source_stamp": 182.451,
+    "source_age_s": 0.01500000000001478,
+    "progress_age_s": 0.01443259499501437,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 442.106,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 442.106,
+   "latched": true,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": null,
+   "reference_error": null,
+   "reference_error_at": null,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "input_ages": {
+    "pose": 0.014,
+    "obstacles": 0.072,
+    "localization": 0.014,
+    "obstacles_cb": 1776,
+    "max_age": 1.0
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -2.4000012236422164,
+     1.2000000000000002,
+     1.2799943094588728
+    ],
+    "goal": [
+     5.1,
+     1.1,
+     0.0
+    ],
+    "mission": 1,
+    "revision": 0,
+    "waypoint": 57,
+    "revoked_mission": null,
+    "stop_latched": true,
+    "last_error": "E_LOCAL_SUPPORT",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 4,
+    "result_generation": 4,
+    "result_at": 461059.959579834
+   },
+   "pose_clock_ordering": {
+    "initial_ros": 159.03,
+    "source_stamp": 159.031,
+    "received_wall": 461204.086811647,
+    "waited_wall_s": 0.0006006840267218649,
+    "outcome": "accepted",
+    "wait_count": 14,
+    "accepted_count": 14,
+    "timeout_count": 0
+   }
+  },
+  {
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stop": true,
+   "reason": "E_LOCAL_SUPPORT",
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 182.471,
+    "observed_source_stamp": 182.471,
+    "source_age_s": 0.014999999999986358,
+    "progress_age_s": 0.014269584033172578,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 442.106,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 442.106,
+   "latched": true,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": null,
+   "reference_error": null,
+   "reference_error_at": null,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "input_ages": {
+    "pose": 0.014,
+    "obstacles": 0.093,
+    "localization": 0.015,
+    "obstacles_cb": 1776,
+    "max_age": 1.0
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -2.4000012236422164,
+     1.2000000000000002,
+     1.2799943094588728
+    ],
+    "goal": [
+     5.1,
+     1.1,
+     0.0
+    ],
+    "mission": 1,
+    "revision": 0,
+    "waypoint": 57,
+    "revoked_mission": null,
+    "stop_latched": true,
+    "last_error": "E_LOCAL_SUPPORT",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 4,
+    "result_generation": 4,
+    "result_at": 461059.959579834
+   },
+   "pose_clock_ordering": {
+    "initial_ros": 159.03,
+    "source_stamp": 159.031,
+    "received_wall": 461204.086811647,
+    "waited_wall_s": 0.0006006840267218649,
+    "outcome": "accepted",
+    "wait_count": 14,
+    "accepted_count": 14,
+    "timeout_count": 0
+   }
+  }
+ ],
+ "trace": {
+  "path": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs/result.trace.json",
+  "events": 38932,
+  "capture_ok": true
+ },
+ "component_tails": {
+  "map": "READY",
+  "local": "[INFO] [1797356833.259509, 1.879000]: simulation callback thread switch target: 0.001000 s",
+  "carrier": "READY"
+ }
+}

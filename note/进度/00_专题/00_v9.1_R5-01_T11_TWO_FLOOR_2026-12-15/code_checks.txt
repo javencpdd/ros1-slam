@@ -1,0 +1,88 @@
+=== T-11 code / scope checks (final) ===
+2026-12-15T19:12:16Z
+--- git status --short ---
+ M note/04_配置改动diff.md
+ M note/05_复验作业单.md
+ M note/07_判据载体代际对照表.md
+ M note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_EXIT_ASSESSMENT.md
+ M note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_RESULT_MATRIX.md
+ M scripts/verify/_iso_alt_wrapper.sh
+ M scripts/verify/_window_receipt.tsv
+ M scripts/verify/nav_isolation.py
+ M scripts/verify/test_nav_isolation.py
+ M scripts/verify/v3_isolation.sh
+ M scripts/verify/v_window_preflight.sh
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/blocked.yaml
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/upper_detour.yaml
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/upstairs.yaml
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/configs/local.yaml
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene.py
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
+ M subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test_scene.py
+ M subprojects/simulation/ws/src/simulation/scripts/carrier_kinematics.py
+ M subprojects/simulation/ws/src/simulation/scripts/gazebo_carrier3d_node.py
+ M subprojects/simulation/ws/src/simulation/test/test_gazebo_carrier3d.py
+?? note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/
+--- git diff --name-only (tracked modified) ---
+note/04_配置改动diff.md
+note/05_复验作业单.md
+note/07_判据载体代际对照表.md
+note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_EXIT_ASSESSMENT.md
+note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_RESULT_MATRIX.md
+scripts/verify/_iso_alt_wrapper.sh
+scripts/verify/_window_receipt.tsv
+scripts/verify/nav_isolation.py
+scripts/verify/test_nav_isolation.py
+scripts/verify/v3_isolation.sh
+scripts/verify/v_window_preflight.sh
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/blocked.yaml
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/downstairs.yaml
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/upper_detour.yaml
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/upstairs.yaml
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/configs/local.yaml
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene.py
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
+subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test_scene.py
+subprojects/simulation/ws/src/simulation/scripts/carrier_kinematics.py
+subprojects/simulation/ws/src/simulation/scripts/gazebo_carrier3d_node.py
+subprojects/simulation/ws/src/simulation/test/test_gazebo_carrier3d.py
+--- navigation/ diff (must be empty; T-11 scope excludes navigation) ---
+navigation_diff=none
+--- added lines containing v8 (diff) ---
+v8_added_lines=0
+--- P8 script sha256 (must match note/07 table) ---
+4d944694fba7c7290d68287bbec2da9ccad76c8ef8f4c2f5c26cf872ad6101c0  scripts/verify/v3_isolation.sh
+3c94fcd3349440846bed608edab840856016a7a7d386bbf869927ba2301bf160  scripts/verify/nav_isolation.py
+254569c3527c824d43a980d2bc862950346197e77f3a6fadd6628320b3a3b60d  scripts/verify/test_nav_isolation.py
+7ca82e219857cc6b87fdbd6d404ff272cfe53f0f3677002ec8c718c792d1b44d  scripts/verify/_iso_alt_wrapper.sh
+17bebec65f2652b51b220b9875306b2bb0e00d27aef40ed34dff3c1f2f0a2408  scripts/verify/v_window_preflight.sh
+900058b0336d2ac9d9708717cc8cbbb1e6c2f7aa3cd906436fa56144e4ea240c  scripts/verify/v_window_preflight_x86_variant.sh
+e1fc903f9eb4463a5d439a8716984b58a3c482c9a23b2bdf4c1ce16727abb8c7  scripts/verify/nav_window_preflight.sh
+36b5e8d5d573ed08f3a1eea3273ab62fe096b741faad105089b281d75f2f189d  scripts/verify/nav_isolation.sh
+--- P8 note/07 table rows ---
+145:| `scripts/verify/v3_isolation.sh` | `562764600ed5275f39ed365cd56cef1d22c20dba526da0baf539c2aa14567839` | `4d944694fba7c7290d68287bbec2da9ccad76c8ef8f4c2f5c26cf872ad6101c0` | 扫描根/包名/planning 壳层/旧布局拒绝重基 canonical；旧文件可由 `git show c94de44f:scripts/verify/v3_isolation.sh` 恢复 |
+146:| `scripts/verify/nav_isolation.py` | `457ea112272a68b9fc1319d669b58c8cf7b86863630c496450cf170caa828e4e` | `3c94fcd3349440846bed608edab840856016a7a7d386bbf869927ba2301bf160` | `LEGACY_SHA` 更新为新 v3 实算；planning 四包/plugin live 位/legacy ws/src 拒绝；回退取 `c94de44f` 旧件（需与旧 v3 同退） |
+147:| `scripts/verify/test_nav_isolation.py` | `0767f0cfbcd86b19d8a4270047e7dc34cb727f4794f854504558ca337fcc705d` | `254569c3527c824d43a980d2bc862950346197e77f3a6fadd6628320b3a3b60d` | canonical 夹具/新布局负例/旧布局拒绝；39 项全绿；回退取 `c94de44f` |
+148:| `scripts/verify/_iso_alt_wrapper.sh` | `88768ee3f96fad20943e525bf4500dccc238666a9a20154db0603032e141c014` | `7ca82e219857cc6b87fdbd6d404ff272cfe53f0f3677002ec8c718c792d1b44d` | 去旧 `/home/ros1-slam/ws/src` 注入；ISO_ALLOW 仅 canonical/ROS/系统；回退取 `c94de44f` |
+149:| `scripts/verify/v_window_preflight.sh` | `556604af26504cf5d87e1650e4c59bdc4fa7dc2e17a5f5a4e58ed1885c66e5ac` | `17bebec65f2652b51b220b9875306b2bb0e00d27aef40ed34dff3c1f2f0a2408` | 安装模式 source `NAV_INSTALL_PREFIX`；开发模式 canonical sim devel；回退取 `c94de44f` |
+150:| `scripts/verify/v_window_preflight_x86_variant.sh` | `900058b0336d2ac9d9708717cc8cbbb1e6c2f7aa3cd906436fa56144e4ea240c` | 同左（未改） | 仅勾对/包装调用，不变 |
+151:| `scripts/verify/nav_window_preflight.sh` | `e1fc903f9eb4463a5d439a8716984b58a3c482c9a23b2bdf4c1ce16727abb8c7` | 同左（未改） | 入口固定调 variant，不变 |
+152:| `scripts/verify/nav_isolation.sh` | `36b5e8d5d573ed08f3a1eea3273ab62fe096b741faad105089b281d75f2f189d` | 同左（未改） | 无参 wrapper，不变 |
+--- source hashes ---
+0bc967486424593664cfd27057024adee568ca265fe3401b88130924196e7d82  subprojects/simulation/ws/src/simulation/scripts/carrier_kinematics.py
+f7bc4b75e557ce5cb4f953a3629763ee6141504892841db45ff0432de321d1b2  subprojects/simulation/ws/src/simulation/scripts/gazebo_carrier3d_node.py
+45859139204a1e17f521bcabacdaf625643872a9f9bd50f9c59e10b895fecc64  subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene.py
+--- old receipts preserved / T-11 receipts ---
+157:T11-TWO-FLOOR-default	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/default	sim	two_floor_nav case=upstairs task=T-20261215-11 run=default preflight=original_required scope=canonical_rebase
+158:T11-TWO-FLOOR-upstairs	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/upstairs	sim	two_floor_nav case=upstairs task=T-20261215-11 run=upstairs preflight=original_required scope=canonical_rebase
+159:T11-TWO-FLOOR-downstairs	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs	sim	two_floor_nav case=downstairs task=T-20261215-11 run=downstairs preflight=original_required scope=canonical_rebase
+160:T11-TWO-FLOOR-upper_detour	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/upper_detour	sim	two_floor_nav case=upper_detour task=T-20261215-11 run=upper_detour preflight=original_required scope=canonical_rebase
+161:T11-TWO-FLOOR-blocked	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/blocked	sim	two_floor_nav case=blocked task=T-20261215-11 run=blocked preflight=original_required scope=canonical_rebase
+--- note/04 T-11 marker ---
+9844:## 2026-12-16 / T-20261215-11 冻结隔离载体重基与 two_floor 运行级五例
+--- R5-01 additions ---
+note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_RESULT_MATRIX.md:632:## 40. 2026-12-16 T-20261215-11：冻结隔离载体重基与 two_floor 运行级五例
+note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_EXIT_ASSESSMENT.md:429:### 2b.16 T-20261215-11：冻结隔离载体重基与 two_floor 运行级五例（2026-12-16）

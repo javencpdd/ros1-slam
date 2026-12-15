@@ -60,12 +60,12 @@
       "type": "geometry_msgs/PoseStamped"
     },
     {
-      "source": "perception",
+      "source": "layer1_fixture",
       "to": "local.obstacles",
       "type": "std_msgs/String"
     },
     {
-      "source": "supervisor",
+      "source": "layer1_fixture",
       "to": "mux3d.hold",
       "type": "std_msgs/Bool"
     }
@@ -103,6 +103,7 @@
       "namespace": "/nav/3d/path_goal",
       "params": {
         "goal_topic": "/nav/local/goal",
+        "min_goal_m": 100.0,
         "path_topic": "/nav/3d/global/path",
         "status_topic": "/nav/3d/path_goal/status"
       }
@@ -130,6 +131,7 @@
       "id": "carrier",
       "namespace": "/nav/3d/carrier",
       "params": {
+        "body_radius_m": 0.3,
         "center_z": 0.3,
         "cmd_topic": "/cmd_vel",
         "localization_topic": "/nav/local/localization_ok",

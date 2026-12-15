@@ -424,3 +424,15 @@
 - **T-20261215-08**：单一路径方案 C 完成（唯一权威路径 `subprojects/simulation/ws`，7 活根旧路径引用清零，历史 note 白名单 363），two_floor 工件 canonical 重生成（内容目录 12/12 字节同）；新代际 `fc001114…`、`verify_install` rc0。但 two_floor 五例 `--execute` 仍被冻结隔离载体预检拒绝（`LEGACY_SHA` 失配 + 旧布局/包名），**运行级仍 NOT_RUN/阻塞**，无到达/拒绝判据，不宣称 PASS（矩阵 §38）。
 - **T-20261215-09**：7 个默认 estimator 入口与 Console 主栈（13 栈，删 `*_super`）统一 `super_lio`，`default="faster_lio"` 活面 0 命中；适配层项目侧 PCD 导出接入 `mapping_save` 归档（不依赖上游 `save_map`，不写 `data/maps`，上游未改）；新代际 `c5587021…`，安装态 `m2_smoke` stageA PASS 10/0、stageB PASS 8/0（阶段读数属该代际），Console 运行读数为源视图；显式 `faster_lio` 对照可运行。真机/ARM 实载仍 **NOT_RUN**，不宣称真机已验证（矩阵 §39）。
 - **整体出口**：本节仅为结果面同步，未改源码/判据/容差；two_floor 运行阻塞与后续 P4 HDL、SCAN、FAR/Safety/OPN-03、最终全矩阵门禁尚待 T-11–T-15；**R5-01 出口判定仍为「未达」**，按后续卡重评；旧节原文不回改。
+
+
+### 2b.16 T-20261215-11：冻结隔离载体重基与 two_floor 运行级五例（2026-12-16）
+
+- 冻结隔离载体（`v3_isolation.sh`/`nav_isolation.py`/test/wrappers）已按 canonical 布局/包名/新 hash 重基并按 P8 回写
+  `note/05`/`note/07`；正负对照 `10/10`、`5/5`、`2/2`、test `39/39`、容器 `nav_window_preflight rc=0`；门值/阈值/白名单未放宽。
+- 新安装代际 `a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63`（`verify_install` rc0、登录环境 canonical）。
+- two_floor 五例最终代际结果：`upper_detour` PASS、`blocked` PASS（`E_PLAN_NO_ROUTE`）；`default`/`upstairs` FAIL
+  （`E_LOCAL_SUPPORT` on v3 disjoint-cell stair transfer），`downstairs` FAIL（app 到达但 trace command-integral Z 校验失败）。
+  根因在 `navigation/tracking` 对 v3 互斥支撑 cell 过渡/边界渐近驱动缺陷，该路径不在 T-11 作用域，本卡未改；2/5 PASS，
+  阻塞如实登记。待含 `navigation/` 作用域的后续卡修复 tracking 后复跑；**R5-01 正式出口仍为「未达」**，真机/ARM NOT_RUN。
+  证据：`note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/`。

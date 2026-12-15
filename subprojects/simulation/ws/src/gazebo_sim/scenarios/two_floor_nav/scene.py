@@ -179,10 +179,14 @@ def artifact_bytes():
     import yaml
     base = yaml.safe_load((PLATFORM / 'framework/fixtures/graphs/graph_3d_gazebo_app_mapped.yaml').read_text())
     graph = copy.deepcopy(base); graph['name'] = 'two_floor_nav'
+    for port in graph.get('external', []):
+        if port.get('to') in ('local.obstacles', 'mux3d.hold'):
+            port['source'] = 'layer1_fixture'
     for instance in graph['instances']:
         if instance['id'] == 'map': instance['params']['map_json'] = RELATIVE + '/maps/open.json'
-        if instance['id'] == 'carrier': instance['params'].update(start_x=5., start_y=1., start_z=0., center_z=.30)
+        if instance['id'] == 'carrier': instance['params'].update(start_x=5., start_y=1., start_z=0., center_z=.30, snap_m=.03, body_radius_m=RADIUS)
         if instance['id'] == 'local': instance['config'] = '../configs/local.yaml'
+        if instance['id'] == 'path_goal': instance['params'].update(min_goal_m=100.0)
         if instance['id'] == 'global':
             instance['params'].update(budget=50000, min_clearance_m=HEIGHT + CLEARANCE,
                                        robot_radius_m=RADIUS + CLEARANCE, robot_height_m=HEIGHT)
@@ -190,7 +194,8 @@ def artifact_bytes():
     cfg = {'experimental_config': {'resolution': .4, 'tick_s': 1.2, 'horizon_s': 8.4,
              'validity_s': 20., 'max_speed_mps': .6, 'max_step_m': .2, 'max_slope_deg': 35.,
              'radius_m': RADIUS, 'height_m': HEIGHT, 'clearance_m': CLEARANCE,
-             'goal_tolerance_m': .20, 'max_expansions': 20000},
+             'goal_tolerance_m': .20, 'max_expansions': 20000,
+                    'contact_projection_enabled': True},
            'input_max_age_s': 1., 'wall_watchdog_s': 90., 'sim_pose_clock_wait_s': .01,
            'sim_contact_egress': True,
            'map_topic': '/nav_support_map', 'pose_topic': '/nav/local/pose',
@@ -201,11 +206,12 @@ def artifact_bytes():
     for case in CASES:
         artifacts['tasks/' + case + '.json'] = json_bytes(task(case))
         app = {'schema': 'navigation_app/v1', 'execution_mode': 'simulation', 'robot_id': 'generic_sim',
-           'name': 'two_floor_' + case, 'graph': RELATIVE + '/graphs/navigation.yaml',
+           'name': 'two_floor_' + case, 'layer1_fixture_inputs': True,
+           'graph': RELATIVE + '/graphs/navigation.yaml',
            'map_registry': RELATIVE + '/registry.json', 'map': {'id': task(case)['map']['map_id'], 'version': 1},
            'task': RELATIVE + '/tasks/' + case + '.json', 'localization': {'source': 'carrier'},
            'carrier': {'backend': 'gazebo', 'model_name': 'app_carrier', 'center_z': .30,
-              'snap_m': .03, 'spawn': True,
+              'snap_m': .03, 'body_radius_m': RADIUS, 'spawn': True,
               'world_launch': SIM_REL + '/src/gazebo_sim/launch/app_world.launch',
               'world': RELATIVE + '/worlds/' + ('blocked' if case == 'blocked' else 'open') + '.world',
               'model_path': RELATIVE,

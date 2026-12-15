@@ -1,0 +1,96 @@
+{
+  "app_rc": 0,
+  "case": "upper_detour",
+  "files": {
+    "app": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/upper_detour/result.app.json",
+    "preflight": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/upper_detour/result.preflight.log",
+    "summary": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/upper_detour/result.json",
+    "trace": "/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/upper_detour/result.trace.json"
+  },
+  "offline_plan": {
+    "map_sha256": "d55bb73ca6611a72173a10d47929b6550de9361ead15a7f6fdbea7fbfd4a8717",
+    "task": {
+      "frame": "map",
+      "goal": {
+        "surface_disambiguation": "explicit_hint",
+        "surface_hint": "upper_floor",
+        "tolerance": {
+          "position_m": 0.2,
+          "source": "operator",
+          "yaw_rad": 0.2
+        },
+        "xyz": [
+          -6.9,
+          -2.9,
+          1.6
+        ],
+        "yaw": 0
+      },
+      "goal_reference": "support_surface",
+      "map": {
+        "map_id": "two_floor_nav",
+        "map_version": 1
+      },
+      "resolved": {
+        "goal_candidates": [
+          {
+            "surface_id": "ground_floor",
+            "z_reference": 0
+          },
+          {
+            "surface_id": "upper_floor",
+            "z_reference": 1.6
+          }
+        ],
+        "goal_surface": "upper_floor",
+        "goal_surface_z": 1.6,
+        "start_surface": "upper_floor",
+        "start_surface_z": 1.6
+      },
+      "schema_version": 1,
+      "start": {
+        "xyz": [
+          -4.5,
+          -3.0,
+          1.6
+        ],
+        "yaw": 0
+      },
+      "task_id": "two_floor_upper_detour",
+      "timeout": {
+        "budget_s": 180,
+        "harness_deadline_s": 240,
+        "source": "operator"
+      }
+    }
+  },
+  "ok": true,
+  "preflight_rc": 0,
+  "schema": "two_floor_run/v1",
+  "validation": {
+    "command_integral_max_xy_error_m": 0.032058740782282893,
+    "command_integral_max_z_error_m": 0.0,
+    "command_samples": 549,
+    "four_foot_physics": "NOT_TESTED",
+    "gazebo_samples": 582,
+    "global_corridor_following": "NOT_ESTABLISHED: current adapter forwards final goal only",
+    "global_paths": 1,
+    "local_plans": 8,
+    "max_command_gap_s": 0.07485990005079657,
+    "max_model_gap_s": 0.08079136302694678,
+    "max_pose_gap_s": 0.07509172504069284,
+    "ok": true,
+    "paired": 554,
+    "pose_samples": 554,
+    "scope": "declared-map Gazebo kinematic planning; no physical gait",
+    "visited_height_levels": [
+      10
+    ]
+  },
+  "window": {
+    "content": "two_floor_nav case=upper_detour task=T-20261215-11 run=upper_detour preflight=original_required scope=canonical_rebase",
+    "directory": "note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/upper_detour",
+    "id": "T11-TWO-FLOOR-upper_detour",
+    "kind": "sim"
+  }
+}

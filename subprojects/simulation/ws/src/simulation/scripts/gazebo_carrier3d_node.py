@@ -124,7 +124,8 @@ def main():
                 body_radius_m=body_radius_m)
             position = carrier_kinematics.snap_position(position, velocity,
                                                         map_value['surfaces'], snap_m,
-                                                        body_radius_m=body_radius_m)
+                                                        body_radius_m=body_radius_m,
+                                                        resolution=map_value.get('resolution'))
             last = now
             stamp = rospy.Time.now()
             pose = PoseStamped()

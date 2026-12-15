@@ -9839,3 +9839,31 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   super_lio 默认 stageA/B PASS 与真机 NOT_RUN 边界，整体出口仍「未达」待 T-11–T-15 重评；旧 §1–§36 / §2b.1–§2b.14 不回改。
 - **证据与边界**：docs-only，无源码/判据/容差/安全授权/真机变更；证据落 `note/进度/00_专题/00_v9.1_R5-01_RESULT_SYNC_T10_2026-12-15/README.md`；
   L1 独立复核另存本目录；只 commit 不 push。
+
+
+## 2026-12-16 / T-20261215-11 冻结隔离载体重基与 two_floor 运行级五例
+
+- **P8 判据载体重基（隔离/预检）**：`scripts/verify/v3_isolation.sh` 重基 canonical 布局（`$ISO_ROOT/navigation` +
+  `$ISO_ROOT/subprojects/simulation/ws/src`，`lite3_bringup→bringup`，planning 壳包零源码/旧 `ws/src` 拒绝，四变量白名单与
+  门值不变）；`nav_isolation.py` 重基 planning 四包/plugin live 位/新 `LEGACY_SHA`；`_iso_alt_wrapper.sh` 去旧
+  `/home/ros1-slam/ws/src` 注入；`v_window_preflight.sh` 安装模式优先 `NAV_INSTALL_PREFIX/setup.bash`。
+  old→new sha256：v3 `56276460…→4d944694…`、nav_isolation `457ea112…→3c94fcd3…`、test `0767f0cf…→254569c3…`、
+  `_iso_alt_wrapper.sh` `88768ee3…→7ca82e21…`、`v_window_preflight.sh` `556604af…→17bebec6…`；
+  x86_variant/nav_window_preflight/nav_isolation 未改。已按 P8 回写 `note/05`（第 106 行）与 `note/07`（新增第七节表 +
+  判据映射/正负对照/回退 `c94de44f`）；正负对照 `v3 --selftest 10/10`、`v_window_preflight --selftest 5/5`、
+  `x86_variant --selftest-hg 2/2`、`test_nav_isolation 39/39 OK`；容器 `nav_window_preflight rc=0`（`ISO_RC=0`）。
+- **安装代际/容器**：x86_sim 重建 `build_key=a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63`
+  （`BUILD_RC=0`，ready identity `e73e7cc6…`/setup `42e35f97…`/python inventory `e4be182d…`）；源/安装 carrier/
+  carrier3d_node/scene_manifest sha 同；`docker/.env`（ignored）指向本代际；`sim` 重建后登录环境 canonical、
+  `sim_ws_exists=no`、`verify_install.py rc=0`。
+- **two_floor 运行级（诚实阻塞）**：五例窗口回执与实跑证据落
+  `00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/`；`upper_detour` PASS（validation ok，517 poses/8 plans/level[10]）、
+  `blocked` PASS（`E_PLAN_NO_ROUTE`、无 path、1071 poses）；`default`/`upstairs` FAIL（rc6，`local_arrived=false`，
+  trace 末 `E_LOCAL_SUPPORT`，卡在首个上行台阶口）；`downstairs` FAIL（app_rc0 到达但 validation
+  `linear command integral does not explain observed Z motion`）。根因：`navigation/algorithms/tracking/tracking/track.py`
+  的 `declared_transfer` 要求观测 XY 同时在源/目标 cell，而 v3 exact cells 互斥且边界渐近时本地持续发 z 指令；该文件不在
+  T-11 作用域，本卡未改（`navigation_diff=none`），需在含 `navigation/` 的后续卡修复后复跑；不宣称 5/5 PASS，R5-01 出口未达。
+  允许作用域内已修：`scene.py` 夹具输入/长视界目标/受控接触投影开关/载体 snap 参数、`carrier_kinematics.py` 接 `resolution`
+  按 v3 cells 判支撑与下行边界连续下行、`gazebo_carrier3d_node.py` 传 resolution；`test_gazebo_carrier3d` 17 + `test_scene` 16 = 33 passed。
+- **结果面/边界**：`R5-01_RESULT_MATRIX.md` 新增 §40、`R5-01_EXIT_ASSESSMENT.md` 新增 §2b.16（旧节不回改）；真机/ARM
+  仍 NOT_RUN，不宣称真机；证据目录同上；L1 独立报告另存；只 commit 不 push。

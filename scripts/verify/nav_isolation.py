@@ -10,30 +10,29 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-LEGACY_SHA = 'e1c9984da35bacac7c4520be65ab22ef397375647ac9aa6d5e0e5444a15dde2c'
+LEGACY_SHA = '4d944694fba7c7290d68287bbec2da9ccad76c8ef8f4c2f5c26cf872ad6101c0'
 CMAKE_SHA = '64a1cd98637364e4690d5b6f3eb20c7e328b29711cb55782a0aa2dcfbb8c698c'
 # 2026-11-21（真人勾选⑥）：costmap 插件包移出 40_navigation、移入 30_perception；
 # 政策层恢复「零源码」，插件契约改在新层校验（包名/导出/CMake 快照不变）。
 # 2026-12-05（R3-06F）：lite3_navigation 随 2D 栈退役、scan 已迁入
-# navigation/algorithms/planning/local/spatial/scan ⇒ 40_navigation 归零，许可集为空。
-PACKAGES = set()
+# navigation/algorithms/planning/local/spatial/scan ⇒ 旧 40_navigation 归零。
+# 2026-12-15（T-20261215-11 重基 canonical）：冻结载体重基到单一路径后的布局/包名：
+#   - 旧 ws/src/40_navigation 政策层映射到 navigation/algorithms/planning（4 个壳包、零算法源码）；
+#   - 插件活跃位置映射到 navigation/algorithms/perception/lite3_costmap_layers，归档路径不变；
+#   - 旧 ws/src 布局一律拒绝（不再接受旧 40_navigation/30_perception 路径）。
+PLANNING_REL = 'navigation/algorithms/planning'
+PLUGIN_LIVE_REL = 'navigation/algorithms/perception/lite3_costmap_layers'
+PLUGIN_ARCHIVE_REL = 'archive/2026-11-22_lite3_costmap_layers'
+LEGACY_PLANNING_REL = 'ws/src/40_navigation'
+LEGACY_PLUGIN_LIVE_REL = 'ws/src/30_perception/lite3_costmap_layers'
+PACKAGES = {'global_planning', 'global_far', 'local_planning', 'scan'}
 SOURCES = set()
 SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.c++', '.CPP', '.h', '.hh', '.hpp', '.hxx', '.C', '.H'}
-
-# 2026-11-22（真人裁定「甲2 双分支」）：costmap 插件包退役，整包移入 archive/。
-# 判据不是删掉，而是**两头都看着**：
-#   ① 在 ws/src 里 ⇒ 照旧校验内容（防止有人悄悄放回来一份改过的）
-#   ② 只在 archive 里 ⇒ 校验归档副本完整（防止「移了个空壳」或归档后被改）
-#   ③ 两头都有 ⇒ 直接拒（静默双份：一处改了另一处不知道，比缺还难查）
-#   ④ 两头都没有 ⇒ 直接拒
 PLUGIN_NAME = 'lite3_costmap_layers'
-PLUGIN_LIVE_REL = 'ws/src/30_perception/lite3_costmap_layers'
-PLUGIN_ARCHIVE_REL = 'archive/2026-11-22_lite3_costmap_layers'
 
 
 def check_plugin_contents(plugin):
     """校验一份插件包目录的契约（在位与归档两条分支共用同一套断言）。"""
-    # CMake is executable: pin the inspected declaration instead of accepting a regex match in dead code.
     if sha((plugin / 'CMakeLists.txt').read_bytes()) != CMAKE_SHA:
         raise ValueError('plugin CMake declaration differs from inspected snapshot')
     package = ET.parse(plugin / 'package.xml').getroot()
@@ -59,18 +58,18 @@ def check_plugin_placement(root):
     live_here = os.path.lexists(str(live))
     archived_here = os.path.lexists(str(archived))
     if live_here and archived_here:
-        raise ValueError('plugin present both in ws/src and archive; refusing a silent duplicate')
+        raise ValueError('plugin present both in live tree and archive; refusing a silent duplicate')
     if live_here:
         if not live.is_dir() or live.is_symlink():
             raise ValueError('moved costmap plugin package is not a plain directory')
         check_plugin_contents(live)
-        return 'moved to 30_perception'
+        return 'moved to navigation/algorithms/perception'
     if archived_here:
         if not archived.is_dir() or archived.is_symlink():
             raise ValueError('archived costmap plugin package is not a plain directory')
         check_plugin_contents(archived)
         return 'retired to archive/2026-11-22_lite3_costmap_layers'
-    raise ValueError('moved costmap plugin package missing from both ws/src and archive')
+    raise ValueError('moved costmap plugin package missing from both canonical live path and archive')
 
 
 def sha(data):
@@ -79,32 +78,38 @@ def sha(data):
 
 def check_navigation(root):
     root = Path(root).resolve(strict=True)
-    nav = root / 'ws/src/40_navigation'
-    # R3-06F：lite3_navigation 退役后 40_navigation 目录可整体缺席；缺席即「零包」达标。
-    if os.path.lexists(str(nav)) and (not nav.is_dir() or nav.resolve() != nav):
-        raise ValueError('navigation root missing or symlinked')
-    found_sources, found_packages = set(), set()
-    if os.path.lexists(str(nav)):
-        for parent, dirs, files in os.walk(nav, onerror=lambda error: (_ for _ in ()).throw(error)):
-            for name in dirs + files:
-                p = Path(parent) / name
-                mode = p.lstat().st_mode
-                if not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
-                    raise ValueError('nonregular navigation entry: ' + str(p))
-                if p.suffix in SUFFIXES:
-                    if not stat.S_ISREG(mode) or p.stat().st_size == 0:
-                        raise ValueError('empty or nonregular source: ' + str(p))
-                    found_sources.add(p.relative_to(nav).as_posix())
-                if name == 'package.xml':
-                    package = ET.parse(p).getroot()
-                    expected = p.parent.name
-                    names = package.findall('name')
-                    if (p.parent.parent != nav or expected not in PACKAGES or package.tag != 'package'
-                            or len(names) != 1 or names[0].text != expected):
-                        raise ValueError('unapproved package identity: ' + str(p))
-                    found_packages.add(expected)
-    if found_packages != PACKAGES:
-        raise ValueError('package set mismatch: ' + repr(sorted(found_packages)))
+    legacy = [root / LEGACY_PLANNING_REL, root / LEGACY_PLUGIN_LIVE_REL]
+    if any(os.path.lexists(str(path)) for path in legacy):
+        raise ValueError('legacy ws/src layout present; canonical layout required')
+    nav = root / PLANNING_REL
+    if not os.path.lexists(str(nav)):
+        raise ValueError('canonical planning root missing: ' + str(nav))
+    if not nav.is_dir() or nav.is_symlink() or nav.resolve() != nav:
+        raise ValueError('planning root missing or symlinked')
+    found_sources, found_packages = set(), []
+    for parent, dirs, files in os.walk(nav, onerror=lambda error: (_ for _ in ()).throw(error)):
+        for name in dirs + files:
+            p = Path(parent) / name
+            mode = p.lstat().st_mode
+            if not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
+                raise ValueError('nonregular navigation entry: ' + str(p))
+            if p.suffix in SUFFIXES:
+                if not stat.S_ISREG(mode) or p.stat().st_size == 0:
+                    raise ValueError('empty or nonregular source: ' + str(p))
+                found_sources.add(p.relative_to(nav).as_posix())
+            if name == 'package.xml':
+                package = ET.parse(p).getroot()
+                names = package.findall('name')
+                if (package.tag != 'package' or len(names) != 1 or not names[0].text):
+                    raise ValueError('unapproved package identity: ' + str(p))
+                expected = names[0].text
+                if expected not in PACKAGES:
+                    raise ValueError('unapproved package identity: ' + str(p))
+                found_packages.append(expected)
+    if len(found_packages) != len(set(found_packages)):
+        raise ValueError('duplicate package identity: ' + repr(sorted(found_packages)))
+    if set(found_packages) != PACKAGES:
+        raise ValueError('package set mismatch: ' + repr(sorted(set(found_packages))))
     if found_sources != SOURCES:
         raise ValueError('source set mismatch: ' + repr(sorted(found_sources)))
     plugin_state = check_plugin_placement(root)
@@ -118,12 +123,14 @@ def derive_legacy(raw):
     text = raw.decode('utf-8')
     begin = text.index('say "[9] ')
     end = text.index('say "[10] ', begin)
-    replacement = ('say "[9] v8 shell/source/plugin boundary"\n'
-                   + 'if [ "$(readlink -f /home/ros1-slam/ws/src/40_navigation)" != '
-                   + '"/opt/ros1-slam/ws/src/40_navigation" ]; then\n'
-                   + '  echo "[9-v8] unexpected x86 navigation alias"; FAIL=1\nelse\n'
-                   + shlex.quote(sys.executable) + ' -B ' + shlex.quote(str(HERE / 'nav_isolation.py'))
-                   + ' --navigation /opt/ros1-slam || FAIL=1\nfi\n')
+    replacement = (
+        'say "[9] canonical shell/source/plugin boundary (T-20261215-11)"\n'
+        'ISO_ROOT="${ISO_ROOT:-/opt/ros1-slam}"\n'
+        'if [ -e "$ISO_ROOT/ws/src/40_navigation" ] || [ -e "$ISO_ROOT/ws/src/30_perception/lite3_costmap_layers" ]; then\n'
+        '  echo "[9-layout] legacy ws/src layout present; canonical layout required"; FAIL=1\n'
+        'else\n'
+        + shlex.quote(sys.executable) + ' -B ' + shlex.quote(str(HERE / 'nav_isolation.py'))
+        + ' --navigation "$ISO_ROOT" || FAIL=1\nfi\n')
     return text[:begin] + replacement + text[end:]
 
 

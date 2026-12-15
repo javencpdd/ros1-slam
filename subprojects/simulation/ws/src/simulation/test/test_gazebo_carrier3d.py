@@ -122,6 +122,47 @@ class CarrierKinematicsTests(unittest.TestCase):
                     (x, 1.2, 1.6), (0.6, 0., 0.), value['surfaces'], snap_m=.03)
                 self.assertAlmostEqual(out[2], 1.6, places=12)
 
+    def test_snap_position_cell_map_downward_snaps_tiny_below_target(self):
+        value = scene_map()
+        out = carrier_kinematics.snap_position(
+            (-2.39, 1.2, 1.279993), (0., 0., -.2), value['surfaces'], snap_m=.03,
+            resolution=value['resolution'])
+        self.assertAlmostEqual(out[2], 1.28, places=12)
+
+    def test_snap_position_cell_map_downward_crosses_shared_boundary_cell(self):
+        value = scene_map()
+        # x=-3.2 是 step10/step09 公共边界；边界邻域同时含两个支撑 cell 时，
+        # 下行不得被源面吸回。踏面内部（远离边界）仍须吸附当前踏面。
+        out = carrier_kinematics.snap_position(
+            (-3.2000000000000024, 1.2, 1.59), (0., 0., -.6), value['surfaces'],
+            snap_m=.03, resolution=value['resolution'])
+        self.assertAlmostEqual(out[2], 1.59, places=12)
+        out = carrier_kinematics.snap_position(
+            (-3.200000001, 1.2, 1.59), (0., 0., -.6), value['surfaces'],
+            snap_m=.03, resolution=value['resolution'])
+        self.assertAlmostEqual(out[2], 1.6, places=12)
+        out = carrier_kinematics.snap_position(
+            (-3.5, 1.2, 1.59), (0., 0., -.6), value['surfaces'],
+            snap_m=.03, resolution=value['resolution'])
+        self.assertAlmostEqual(out[2], 1.6, places=12)
+
+    def test_snap_position_cell_map_keeps_intermediate_height_until_snap_window(self):
+        value = scene_map()
+        # cell 地图（two_floor v3）：上升过渡中 ground footprint 覆盖全图但 cells 已按楼梯投影移除。
+        # 中间高度保持连续积分，进入上一级 snap 窗口才吸附，避免单拍大幅跳变。
+        out = carrier_kinematics.snap_position(
+            (3.99, 1.1, .02), (0., 0., .3), value['surfaces'], snap_m=.03,
+            resolution=value['resolution'])
+        self.assertAlmostEqual(out[2], .02, places=12)
+        out = carrier_kinematics.snap_position(
+            (3.99, 1.1, .14), (0., 0., .3), value['surfaces'], snap_m=.03,
+            resolution=value['resolution'])
+        self.assertAlmostEqual(out[2], .16, places=12)
+        out = carrier_kinematics.snap_position(
+            (4.05, 1.1, .02), (0., 0., .3), value['surfaces'], snap_m=.03,
+            resolution=value['resolution'])
+        self.assertAlmostEqual(out[2], .02, places=12)
+
     def test_upward_transfer_before_next_footprint_holds_current_support(self):
         lower = surface('lower', None,
                         footprint={'min_x': 0., 'max_x': 1.2,

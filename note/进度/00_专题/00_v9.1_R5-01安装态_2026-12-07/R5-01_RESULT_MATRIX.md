@@ -627,3 +627,23 @@
 | 安装态/运行读数 | `m2_smoke.sh stageA` PASS 10/0（posesrc `/super_lio_output`、drift 0.487≤0.5、点云 10.0Hz、IMU 200Hz、飞点 0.0014、RTF 0.445）；`stageB` PASS 8/0（到达 13.88s、偏差 0.063m、pose 错误 0）；Console 源视图 `mapping_m1`/`mapping_save`/`scan_flat`/`scan_ramp` 默认 super_lio、无 `/faster_lio_online`（`/Odometry` 8.4–10.1Hz、`/nav/local/pose` 9.31/9.12Hz、bag 4.0s/1660 条）；`loc_sim_hdl` 仅启停/话题观测（8.355/8.687Hz），**R5-01 HDL 阻塞在册，不宣称定位 PASS**；显式 faster_lio 对照 `/faster_lio_online`、`/Odometry` `average rate: 10.026` |
 | L1 | `note/进度/00_专题/00_v9.1_SUPERLIO_DEFAULT_2026-12-15/L1_独立复核报告_T09_r2.md`（r1 对 `2471d945` FAIL：对照 9.997Hz 读数无证据；订正 `a98064dd` 后 r2 PASS）；报告另存本目录 |
 | 边界/披露 | 真机/ARM 实载 **NOT_RUN**，不宣称已验证；镜像未重建（静态 env 残留旧 `GAZEBO_*` 路径已披露）；`loc_sim_hdl` 不构成定位 PASS；R5-01 出口仍「未达」，待 T-11–T-15 重评；旧节不回改 |
+
+
+## 40. 2026-12-16 T-20261215-11：冻结隔离载体重基与 two_floor 运行级五例
+
+- **P8 载体**：冻结隔离载体按 canonical 单一路径重基并回写 `note/05`/`note/07`（旧→新 sha：v3 `56276460…→4d944694…`、
+  nav_isolation `457ea112…→3c94fcd3…`、test `0767f0cf…→254569c3…`、_iso_alt_wrapper `88768ee3…→7ca82e21…`、
+  v_window_preflight `556604af…→17bebec6…`）；正负对照 `v3 selftest 10/10`、`v_window_preflight 5/5`、
+  `x86_variant 2/2`、`test_nav_isolation 39/39`、容器 `nav_window_preflight rc=0`（`ISO_RC=0`）。
+- **代际/容器**：x86_sim `build_key=a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63`
+  （`BUILD_RC=0`，ready identity `e73e7cc6…`）；容器 `verify_install.py rc=0`、登录环境 canonical、`sim_ws_exists=no`；
+  证据 `00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/`。
+- **two_floor 五例（最终代际）**：`upper_detour` PASS（validation ok，517 poses/8 local plans/level[10]）、`blocked` PASS
+  （validation `ok=true`/`E_PLAN_NO_ROUTE`、无 path、1071 poses）；`default`/`upstairs` FAIL（rc6，`local_arrived=false`，
+  trace 末 `E_LOCAL_SUPPORT`，首段上行台阶口因 v3 互斥 cell 的 `declared_transfer` 关联失败）；`downstairs` FAIL（app_rc0
+  到达但 trace validation `linear command integral does not explain observed Z motion`，边界渐近期间本地持续 z 指令累计）。
+  根因位于 `navigation/algorithms/tracking/tracking/track.py`（v3 互斥 cell 跨面过渡），该文件不在 T-11 作用域，本卡
+  `navigation_diff=none` 未改；**结果 2/5 PASS，阻塞如实登记，不宣称整体 PASS**。允许作用域内已完成场景夹具/受控投影开关、
+  载体 v3 cells 支撑与下行公共边界连续下行修复（`test_gazebo_carrier3d` 17 + `test_scene` 16 = 33 passed）。
+- **出口口径**：R5-01 出口仍**未达**；two_floor 运行级待含 `navigation/` 作用域的后续卡修复 tracking 互斥 cell 过渡后复跑；
+  真机/ARM 仍 NOT_RUN。L1 独立复核报告另存本卡证据目录；旧节原文不回改。

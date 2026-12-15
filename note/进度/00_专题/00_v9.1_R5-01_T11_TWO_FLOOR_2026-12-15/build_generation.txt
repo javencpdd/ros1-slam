@@ -1,0 +1,53 @@
+=== T-11 build generation (final) ===
+2026-12-15T19:00:19Z
+build_key=a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63
+BUILD_RC=BUILD_RC=0
+--- install.ready.json ---
+{
+  "identity_sha256": "1acebef1bbdc2ed7b99f139400f0ba359c394d096c4858e4b44ade198514f97f",
+  "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install",
+  "setup_sha256": "42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9",
+  "python_inventory_sha256": "e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea"
+}
+--- source vs install sha256 ---
+0bc967486424593664cfd27057024adee568ca265fe3401b88130924196e7d82  subprojects/simulation/ws/src/simulation/scripts/carrier_kinematics.py
+0bc967486424593664cfd27057024adee568ca265fe3401b88130924196e7d82  workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/lib/simulation/carrier_kinematics.py
+f7bc4b75e557ce5cb4f953a3629763ee6141504892841db45ff0432de321d1b2  subprojects/simulation/ws/src/simulation/scripts/gazebo_carrier3d_node.py
+f7bc4b75e557ce5cb4f953a3629763ee6141504892841db45ff0432de321d1b2  workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/lib/simulation/gazebo_carrier3d_node.py
+c4e3e87312950a250299e7e27a409686440b1e85a3d58e27ed192f73c6df8987  subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
+c4e3e87312950a250299e7e27a409686440b1e85a3d58e27ed192f73c6df8987  workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/share/gazebo_sim/scenarios/two_floor_nav/scene_manifest.json
+--- docker/.env NAV_INSTALL_PREFIX (ignored) ---
+NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install
+--- container inspect mounts (no sim_ws alias) ---
+/tmp/.X11-unix -> /tmp/.X11-unix
+/home/jack/ysc-code/ros1-slam/tooling -> /home/ros1-slam/tooling
+/home/jack/ysc-code/ros1-slam/.git -> /opt/ros1-slam/.git
+/var/lib/docker/volumes/docker_ros1_ros_home/_data -> /opt/ros1-slam/.ros
+/home/jack/ysc-code/ros1-slam/archive -> /opt/ros1-slam/archive
+/home/jack/ysc-code/ros1-slam/data -> /opt/ros1-slam/data
+/home/jack/ysc-code/ros1-slam/docker -> /opt/ros1-slam/docker
+/home/jack/far_overlay -> /opt/ros1-slam/far_overlay
+/var/lib/docker/volumes/docker_ros1_logs/_data -> /opt/ros1-slam/logs
+/home/jack/ysc-code/ros1-slam/navigation -> /opt/ros1-slam/navigation
+/home/jack/ysc-code/ros1-slam/note -> /opt/ros1-slam/note
+/home/jack/ysc-code/ros1-slam/opt -> /opt/ros1-slam/opt
+/home/jack/ysc-code/ros1-slam/scripts -> /opt/ros1-slam/scripts
+/home/jack/ysc-code/ros1-slam/subprojects -> /opt/ros1-slam/subprojects
+/home/jack/ysc-code/ros1-slam/tooling -> /opt/ros1-slam/tooling
+/home/jack/ysc-code/ros1-slam/workspaces -> /opt/ros1-slam/workspaces
+/home/jack/ysc-code/ros1-slam/subprojects/console/console -> /opt/ros1-slam/scripts/console
+/var/lib/docker/volumes/docker_ros1_x86_sim_build/_data -> /opt/ros1-slam/ws/build
+/var/lib/docker/volumes/docker_ros1_x86_sim_devel/_data -> /opt/ros1-slam/ws/devel
+/var/lib/docker/volumes/docker_ros1_x86_sim_install/_data -> /opt/ros1-slam/ws/install
+/var/lib/docker/volumes/docker_ros1_x86_sim_profiles/_data -> /opt/ros1-slam/ws/.profiles/x86_sim
+
+--- container login env ---
+NAV=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install
+RPP=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/share:/opt/ros/noetic/share
+GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/share
+GAZEBO_PLUGIN_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/lib:/opt/ros/noetic/lib
+sim_ws_exists=no
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/share/simulation
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install/share/gazebo_sim
+--- verify_install.py ---
+verify_rc=0

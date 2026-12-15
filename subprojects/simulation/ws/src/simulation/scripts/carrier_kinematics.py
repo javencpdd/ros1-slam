@@ -41,23 +41,47 @@ def _eligible_supports(position, surfaces, snap_m, resolution=None, body_radius_
     return choices
 
 
-def snap_position(position, velocity, surfaces, snap_m, body_radius_m=0.):
+def snap_position(position, velocity, surfaces, snap_m, body_radius_m=0., resolution=None):
     if not _finite_vector(position):
         return position
-    choices = _eligible_supports(position, surfaces, snap_m, body_radius_m=body_radius_m)
+    choices = _eligible_supports(position, surfaces, snap_m, resolution, body_radius_m=body_radius_m)
     if not choices:
         return position
+    cell_map = (resolution is not None and
+                any(rep.surface_cells(surface) is not None for surface in surfaces))
+    lower_neighbor = False
+    if cell_map and velocity[2] < -1e-9:
+        for surface in surfaces:
+            if surface.get('traversability') != 'supported':
+                continue
+            if surface['z_reference'] >= position[2] - snap_m:
+                continue
+            cells = rep.surface_cells(surface)
+            if cells is not None and rep.contains_xy(
+                    surface, resolution, position[0], position[1], cells=cells):
+                lower_neighbor = True
+                break
     if velocity[2] > 1e-9:
-        # 上升转移时优先上一级支撑；但还没走进上一级足迹之前，必须保留当前
-        # 下方支撑作为合法接触。中间高度不是支撑面，若让载体报告它，local
-        # 的严格支撑关联会把这段物理上可能、地图上无面的过渡锁成 E_LOCAL_SUPPORT。
+        # 上升转移时优先上一级支撑。cell 地图（two_floor v3）在过渡高度保持连续积分，
+        # 避免把 ground footprint 当全图支撑吸回 0；footprint-only 夹具（NIST）仍保留
+        # 旧语义：进入上一级足迹前保留下方支撑（625fb51f）。
         upward = [item for item in choices if item[1] >= position[2] - 1e-9]
         if upward:
             choices = upward
+        elif cell_map:
+            choices = []
     elif velocity[2] < -1e-9:
-        downward = [item for item in choices if item[1] <= position[2] + 1e-9]
-        if downward:
-            choices = downward
+        if cell_map:
+            # 下行跨越相邻支撑 cell 的公共边界时，源 cell 仍可能落在 ±eps 邻域里；
+            # 若邻域内已有更低支撑 cell，则继续连续下行，避免被源面吸回而卡在边界。
+            if lower_neighbor:
+                choices = []
+        else:
+            downward = [item for item in choices if item[1] <= position[2] + 1e-9]
+            if downward:
+                choices = downward
+    if not choices:
+        return position
     return (position[0], position[1],
             min(choices, key=lambda item: (item[0], item[1]))[1])
 
