@@ -57,7 +57,7 @@
 
 1) 数据资产 id/文件名：`v8_m1_hdl`/`v8_m1_hdl_v1`/`v8_m1_hdl_v2`（data/maps/generated，data/ 不在卡 scope）、`lite3.pcd`/`lite3_real`/`lite3_real_v4_task`、`lite3_ceshi1006`/`lite3_1006_1759`/`lite3_mine`/`lite3_bad_backup`/`lite3_raw_master`、`lite3_turn_20261208`。
 2) 硬件专名/模型：`lite3_planar`/`lite3_planar_drive`/`Lite3*.urdf`/`lite3_visual`、`lite3_ros_bridge(2)` 部署进程名、主机 `lite3-01`、`lite3.local`。
-3) 历史/退役叙事：`lite3_navigation`、`lite3_costmap_layers`、`lite3_task`、`v8_algorithm`/`v8_platform`/`v8_ndt_odom`/`v8_msgs`、`v8_flat2d_*` 实验产物名、`lite3_slam`（迁移叙述）、`lite3_safety` 行、`pyst_face/syn_face/_window_receipt` 基线清单内的 `note/进度/v8/` 路径。
+3) 历史/退役叙事（含叙述性 “v8/BT”“BT+v8 链”等架构代号字样，非标识符）：`lite3_navigation`、`lite3_costmap_layers`、`lite3_task`、`v8_algorithm`/`v8_platform`/`v8_ndt_odom`/`v8_msgs`、`v8_flat2d_*` 实验产物名、`lite3_slam`（迁移叙述）、`lite3_safety` 行、`pyst_face/syn_face/_window_receipt` 基线清单内的 `note/进度/v8/` 路径。
 4) 冻结件：`scripts/verify/v3_isolation.sh`（哈希冻结，`lite3_bringup/lite3_gazebo_sim/lite3_nav/lite3_X` 为沙箱夹具 token）、`nav_isolation` 批准快照。
 5) 研究代号：`a5_v8x1_*`。
 6) 协议/接口名：`lite3_console_mission/v1`（console 任务载荷 schema，按“不改协议 schema”保留）、环境变量 `V8_SIM_ROOT`/`V8_CONSOLE_ROOT`/`V8_PROBE`/`V8_SIM_LAUNCH`（既有外部接口名）、计划书版本号 `v8.1`。

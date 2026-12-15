@@ -9,7 +9,7 @@
 - 话题：`/v8/` 2400 次、`/lite3/` 159 次、`/v8_*` 279 次（git grep -o 规范口径，改前提交 3bc88d3a）；
   复扫 `/lite3/`、`v8.*` 组件 ID 均 **0**；`/v8/` 余 122 次、`/v8_` 余 27 次全为历史路径引用
   （`note/进度/v8/`、`00_专题/v8_map_loc_*`、`ws/src/.../v8_*`），见 §5 与 `residual_scan_final.txt`。
-- 组件 ID：784 处 `v8.*` 及 6 个 lite3 专用 ID 全部对表（`nav.fw.carrier|robot|safety_mux`、
+- 组件 ID：865 次 `v8.*` 及 6 个 lite3 专用 ID 全部对表（`nav.fw.carrier|robot|safety_mux`、
   `nav.odometry.slam`、`nav.global_localization`、`nav.safety_arbiter`、`nav.simulator.gazebo`）；
   11 个 manifest/fixture 文件随 ID 改名（`mapping_table.md` §2/§3）。
 - 回归：x86_sim 增量 `--install` **rc=0（544 targets）**；宿主 10 套件 + 算法/地图/接口 16 面
@@ -30,7 +30,7 @@
 
 ## 2. 关键改动面
 
-- 全仓活面替换 500 文件（规则细分见 `mapping_table.md`）；`regression.py`/`composer`/`adapters`
+- 全仓活面规则替换命中 500 文件（细分见 `mapping_table.md`；本卡提交 577 项＝M516/A50/R11）；`regression.py`/`composer`/`adapters`
   的 ID 常量与测试期望同步；`port_truth.json`/`port_conformance.py` schema 改 `nav_port_truth/v1`。
 - T-03 漏面补完（同源披露）：可执行名 `v8_global_planner.py/v8_path_goal.py/v8_local_planner.py`
   → `global_planner.py/path_goal.py/local_planner.py`（CMake RENAME＋launch type＋fixture 同步）；
@@ -45,8 +45,9 @@
 - `launch_nodes.txt`：`bringup lio_mapping/mode_mapping`、`gazebo_sim m2_gazebo/lio_sim`、
   `bringup mode_sim_bt`、`scan 70_scan`、`nav_bt bt_console`、`navigation_safety 90_supervisor`
   全部展开；节点名已是 `supervisor/map_file/global_planner/path_goal/local_planner/goal_gate`。
-- m2 stageA（`m2_stageA.log/rc`）：drift 0.492=gt、10.0 Hz 点云、200 Hz IMU、飞点 0.0001、
-  RTF 0.448，10/10 PASS。
+- m2 stageA（`m2_stageA.log/rc`，最终 harness sha cc3540… 与提交字节一致）：drift 0.494=gt、
+  10.0 Hz 点云、200 Hz IMU、飞点 0.0001、RTF 0.445，10/10 PASS（修复前首跑读数留档
+  `m2_stageA_pre_fix.log/rc`：drift 0.492、飞点 0.0001，同样 10/0）。
 - m2 stageB（`m2_stageB2.log/rc`）：gate_support_map/bt_lease/loc_ok/tf_robot/pose_fresh/
   obs_fresh/G5c1 全 PASS（4.4 s 就绪），BT 3 m goal 到达，8/0 PASS。
 - 安全链静态表 `safety_chain.txt`：`/robot/supervisor/hold`（hold_pub/graph 参数→mux）、
@@ -100,6 +101,6 @@ ndt_odom/msgs、v8_flat2d 产物名）、冻结件（v3_isolation.sh 夹具 toke
 ## 7. 证据
 
 `mapping_table.md`、`residual_scan_final.txt`、`safety_chain.txt`、`launch_nodes.txt`、
-`graph_check.txt`、`x86_build.log`＋`x86_build2.log`（rc=0/544）、`m2_stageA.log/rc`、
+`graph_check.txt`、`x86_build.log`＋`x86_build2.log`（rc=0/544）、`m2_stageA.log/rc`（＋`m2_stageA_pre_fix.log/rc`）、
 `m2_stageB.log/rc`（修复前环境失败）、`m2_stageB2.log/rc`（PASS）、`tests_*.txt`
 （含 `_baseline_HEAD` 对照件）。
