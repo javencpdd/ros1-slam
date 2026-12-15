@@ -42,6 +42,12 @@
 - `navigation/README.md` 包索引新增 `faster_lio` 行。
 - 旧路径残留仅 `faster_lio/PROVENANCE.md` 的历史迁移注记（允许）；计数见 `live_refs.txt`。
 
+## 2.1 L1 F1 订正（审 c597bf72 后）
+
+- 迁入树的上游示例 `config/*.yaml` 含 `extrinsic_T` 字面值，被单源扫描误判为第二生产来源（基线 9/9 OK，
+  本提交 8/9）。已给 `navigation/algorithms/mapping/{faster_lio,super_lio}/` 两棵上游树加扫描豁免
+  （本仓运行时不消费其示例 config；生产仍只认 `robots/*/config/mapping/*`），阳性对照未削弱；9/9 OK。
+
 ## 3. 未做/边界
 
 - 未重建镜像：新镜像 `a1a86ddd199a` 内 `thirdparty/navigation/vendored/10_slam/faster_lio` 仍是旧拷贝；

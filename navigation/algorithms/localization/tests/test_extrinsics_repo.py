@@ -79,6 +79,8 @@ class SingleSourceTests(unittest.TestCase):
     """仓内不得再有第二处 T2 数值来源，也不得有第二处生产 extrinsic_T。"""
 
     MACHINE_LIO = re.compile(r'navigation/robots/[^/]+/config/mapping/[^/]+\.yaml$')
+    UPSTREAM_ALGO_TREES = ('navigation/algorithms/mapping/faster_lio/',
+                           'navigation/algorithms/mapping/super_lio/')
     EXTRINSIC_T = re.compile(r'extrinsic_T:\s*\[([^\]]+)\]')
     PRODUCTION_ROOTS = ('navigation', 'subprojects/simulation/ws/src', 'scripts')
     PRODUCTION_SUFFIXES = ('.yaml', '.yml', '.launch', '.py', '.json')
@@ -92,7 +94,9 @@ class SingleSourceTests(unittest.TestCase):
                     continue
                 rel = str(path.relative_to(REPO))
                 # T-20261214-06 起 vendored 在仓外（扫描根只在仓内），不再需要按 vendored 豁免。
-                if '/tests/' in rel:
+                # T-20261215-01 起 faster_lio/super_lio 上游树在仓内；其 config/*.yaml 是上游数据集示例，
+                # 本仓运行时不消费（生产只认 robots/*/config/mapping/*），不属"第二生产来源"。
+                if '/tests/' in rel or rel.startswith(self.UPSTREAM_ALGO_TREES):
                     continue
                 samples.append((rel, path.read_text(encoding='utf-8', errors='replace')))
         if synthetic is not None:
