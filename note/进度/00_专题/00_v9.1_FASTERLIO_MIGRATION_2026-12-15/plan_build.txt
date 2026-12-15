@@ -1,0 +1,9 @@
+## plan lite3/x86_sim（faster_lio 解析到仓内）
+lite3_rc=0
+x86_rc=0
+lite3 packages=32 faster_lio=/home/jack/ysc-code/ros1-slam/navigation/algorithms/mapping/faster_lio
+x86_sim packages=45 faster_lio=/home/jack/ysc-code/ros1-slam/navigation/algorithms/mapping/faster_lio
+## 容器内 lite3 全量构建
+BUILD_RC=0
+-rwxr-xr-x 1 root root 28038664 Dec 15 04:36 /outws/.profiles/lite3/devel/lib/faster_lio/run_mapping_online
+built_targets=214 errors=0

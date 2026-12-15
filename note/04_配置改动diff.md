@@ -9552,3 +9552,18 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   70_scan.launch（B-5 改验 `ctrl_max_vx` 联动），并把 `C-7 文件数=49` 改为与 v_fd_h N6 同口径的
   「未入基线包与登记表一致」；判据仍逐值断言，强度不降。
 
+
+## 2026-12-15 / T-20261215-01 faster_lio 内迁与建图算法同构
+
+- **迁入**：`faster_lio` 源树（81 件，含 `doc/`、`thirdparty/livox_ros_driver`、`PROVENANCE.md`）
+  自仓外归档 `third_party/navigation/vendored/10_slam/faster_lio` **移动**到
+  `navigation/algorithms/mapping/faster_lio/`；迁移前后逐件 sha256 **81/81 相等**（未改一字）。
+  仓外 git 记删除提交 `b72ba9c`；`external_roots` 保留给 hdl/ndt/fast_gicp/plan_env 等其它外部包。
+- **同构**：与 `super_lio/` 同层；`PROVENANCE.md` 重排为统一四节骨架（0 落位/1 元数据/2 补丁清单/
+  3 逐件 sha256，80 件表、本件不入表）；既有补丁 `61cc5fe9`/`fac341f2`/`d26c7fa1`/`a9654d58`/`4cd26c36` 原文保留。
+- **构建**：`profiles.json` 无需改（`faster_lio` 已在 local_packages 与两 target roots）；
+  `plan --target lite3` 32 包、`x86_sim` 45 包，`faster_lio` 路径＝
+  `navigation/algorithms/mapping/faster_lio`，无重复/缺包；容器内 lite3 全量 -j4 构建 rc=0。
+- **启动**：`faster_lio_adapter` 边界与参数契约未动；仿真启动/节点图读数见专题。
+- **活面**：registry provenance/manifest 的 faster_lio 源改仓内表述；SENSOR 盘点路径与
+  `navigation/README.md` 包索引同步。历史 note/旧台账未回改。
