@@ -9814,7 +9814,7 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   `/nav/local/pose` 9.31/9.12Hz、BT RUNNING；`bag_record` 产出 4.0s/1660 条 bag（/Odometry 34 条等）；
   `loc_sim_hdl` `/hdl_odom` 8.355Hz、`/hdl_odom_gated` 8.687Hz（仅启停/话题观测，R5-01 HDL 仿真发散阻塞在册，
   不宣称定位 PASS）。显式 faster_lio 对照 `m2_mapping.launch estimator:=faster_lio`（新代际）起 `/faster_lio_online`，
-  `/Odometry` 9.997–10.026Hz、`camera_init→body`，无 super_lio 节点，运行后进程/端口清场。
+  `/Odometry` `average rate: 10.026`、`camera_init→body`，无 super_lio 节点，运行后进程/端口清场。
 - **门禁/测试**：容器新前缀 `test_sim_backends` 6、`test_localization_compare` 6、`test_demo_slam_survey` 2、
   `test_framework` 31、`test_asset_paths` 13、`test_navigation_app` 20、`test_app_carrier_mode` 16 全 OK；
   Console 宿主 43 passed、ops 7 passed、JS ALL PASS、Docker entrypoints 11 OK、`world_registry --check` PASS、

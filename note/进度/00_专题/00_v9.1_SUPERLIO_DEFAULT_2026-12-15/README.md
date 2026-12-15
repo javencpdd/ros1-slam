@@ -45,7 +45,7 @@
 | Console 主栈统一 super_lio 并去重：`mapping_m1`/`scan_flat`/`scan_ramp`/`mapping_save` 默认 super_lio；删除/合并 `*_super` 同义栈；若保留 faster 对照，命名 `*_faster_lio` 且标非默认，UI/README 文案一致 | `code_checks.txt`：`Console stacks count=13`、`super_suffix=[]`、`cmd_faster_lio=[]`、逐栈 cmd/label/list、`world_registry.py --check` PASS（8 worlds, 2 maps, 9 stack bindings）；`agent_smoke.txt`：重启后 `/api/health` stacks=13、`/api/stacks` 13 栈标签、HTTP 200；`runtime_mapping_m1.txt`/`runtime_mapping_save.txt`/`runtime_scan_flat.txt`/`runtime_scan_ramp_bag.txt`：实际启动默认 super_lio；Console README/UI 文案同步（HEAD 既有 `scan_fasterlio.pcd` 证据底图名与 note 历史不改） |
 | super_lio 存图在适配层实现：`super_lio_adapter` 导出 PCD 并接入 `mapping_save` 停止归档到 `data/console/saved_maps/archive`；不依赖上游编译期 `save_map`，不写 `data/maps` 正式面；必要时改上游逐条回填 PROVENANCE §2 | `code_checks.txt`：`super_lio upstream untouched`（`git diff --stat navigation/algorithms/mapping/super_lio` 空）、`data/maps untouched`/`root_pcd=0`；`build_generation.txt`：安装态 `super_lio_adapter/launch/mapping.launch` 含 `pcd_save_path`、`/lio/map/save_map=false`，`output_adapter.py` 源/安装 sha `fd23c823…`；`runtime_mapping_save.txt`：`/super_lio_output` armed，停机消息 `stopped；saved data/console/saved_maps/archive/map_20261215_224219.pcd`，PCD 61,488 点 / 983,996 B、头 `FIELDS x y z intensity`/`DATA binary`、finite true；`runtime_logs/mapping_save.log`：`[super_lio_output] saved PCD: ... points=61488 bytes=983996` |
 | 实跑回归：m2 stageA/stageB、scan_flat/scan_ramp 默认 super_lio、mapping_m1、mapping_save（默认 super_lio 产出 PCD 并在 Console 可见）、bag_record、loc_sim_hdl 受影响项有读数；默认节点为 super_lio，无 faster_lio_online | `runtime_m2_stageA.txt`：PASS 10/0、posesrc `/Odometry` Publisher `/super_lio_output`、drift 0.487≤0.5、rate_pts 10.0、rate_imu 200.0、fly 0.0014、RTF 0.445、退净三面 PASS；`runtime_m2_stageB.txt`：PASS 8/0、到达 13.88s、偏差 0.063m、pose 错误 0；`runtime_mapping_m1.txt`：节点 `/super_lio_online` `/super_lio_output` `/velodyne_relay`、faster_lio_online=0、`/Odometry` frame `camera_init→body`、10.128Hz；`runtime_mapping_save.txt`：cloud_registered `frame_id=camera_init width=495 point_step=32 fields x/y/z/intensity`、hz 7.481、PCD/归档、data/maps 根 0；`runtime_scan_flat.txt`：默认 super_lio 节点、`/Odometry` 8.692Hz、`/nav/local/pose` 9.310Hz、BT `NavigateWithPlanner/RUNNING`；`runtime_scan_ramp_bag.txt`：默认 super_lio 节点、`/Odometry` 8.384Hz、`/nav/local/pose` 9.122Hz、bag 4.0s/1660 条（`/Odometry 34` `/nav/local/pose 34` `/rslidar_points 34` 等）；`runtime_loc_sim_hdl.txt`：`/hdl_odom` 8.355Hz、`/hdl_odom_gated` 8.687Hz（仅启停/话题观测，R5-01 HDL 仿真发散阻塞在册，不宣称定位 PASS）；`runtime_logs/*.log` 归档；`agent_smoke.txt` 13 栈 |
-| 保留的显式 faster_lio 对照入口可运行（或删净无残留）；真机/ARM 实载 NOT_RUN 与安全边界在文档/证据写明，不宣称真机已验证 | `runtime_faster_contrast.txt`：新代际 `roslaunch gazebo_sim m2_mapping.launch estimator:=faster_lio` 起 `/faster_lio_online`，`/Odometry` 9.997–10.026Hz、frame `camera_init→body`、super_lio 节点 0；关停宽限时 `left_proc_count=2`（退出中），`post shutdown verification` 为 `left_proc_count=0 (procs_clean)` 且 `ports_11311_11312_11313_11345_free`；`code_checks.txt`：保留显式对照入口注释/调用列表；本卡未做真机/ARM 实载（见 §4 披露） |
+| 保留的显式 faster_lio 对照入口可运行（或删净无残留）；真机/ARM 实载 NOT_RUN 与安全边界在文档/证据写明，不宣称真机已验证 | `runtime_faster_contrast.txt`：新代际 `roslaunch gazebo_sim m2_mapping.launch estimator:=faster_lio` 起 `/faster_lio_online`，`/Odometry` `average rate: 10.026`、frame `camera_init→body`、super_lio 节点 0；关停宽限时 `left_proc_count=2`（退出中），`post shutdown verification` 为 `left_proc_count=0 (procs_clean)` 且 `ports_11311_11312_11313_11345_free`；`code_checks.txt`：保留显式对照入口注释/调用列表；本卡未做真机/ARM 实载（见 §5 披露） |
 | 不新增 v8 命名；所有变更基于 T-08 单一路径；`note/04` 追加；证据落 `00_v9.1_SUPERLIO_DEFAULT_2026-12-15`；L1；只 commit 不 push | `code_checks.txt`：`paths_added_with_v8=0`、`paths_modified_with_v8=0`、`added_lines_v8=0`；`git diff` 修改面均基于 canonical 路径（无旧 `sim_ws`/`V8_SIM_ROOT` 新引入）；`note/04_配置改动diff.md` 尾部 T-09 段；本目录证据；L1 独立报告归档于本目录；只本地 commit 不 push（提交/未推送数见本轮收口回执） |
 
 ## 2. 改动文件
@@ -74,7 +74,7 @@
   `check_console.sh` 仅既有 `FAIL BT config profile keys`（基线，非本卡引入；rc=1，`tests_console.txt`）。
 - 文档门：`docs --check` 既有 `04 段数 560 ≠ 期望 537`（rc=9，本卡追加后；未改 scope 外 `scripts/ops/compile_notes.py`）；
   `lint` 快照（`docs_lint.txt`）：范围 727 份 md、断链 41、孤儿 571、戳失真 24、空件 0（rc=5，既有基线；
-  后续独立 L1 报告归档将使 md/孤儿各 +1）；
+  独立 L1 r1/r2 报告归档后 md/孤儿各累计 +2：r1 随本订正提交、r2 随文档提交）；
   坑位预检 `pitfall_preflight.py validate --task T-20261215-09 --require-reviewed` `[ok]`（`pitfall_validate.txt`）。
 
 ## 4. 运行读数摘要
@@ -88,7 +88,7 @@
 | `scan_flat`（Console） | 默认 super_lio 三节点；`/Odometry` 8.692Hz；`/nav/local/pose` 9.310Hz；`/nav/bt/status` `NavigateWithPlanner/RUNNING` | `runtime_scan_flat.txt`、`runtime_logs/scan_flat.log` |
 | `scan_ramp` + `bag_record` | 默认 super_lio 三节点；`/Odometry` 8.384Hz；`/nav/local/pose` 9.122Hz；bag `nav_2026-12-15-14-44-51_0.bag` 4.0s/1660 条（`/Odometry 34`、`/nav/local/pose 34`、`/rslidar_points 34`、`/nav/bt/status 17` 等） | `runtime_scan_ramp_bag.txt`、`runtime_logs/scan_ramp.log` |
 | `loc_sim_hdl`（Console） | 启停成功；`/hdl_odom` 8.355Hz、`/hdl_odom_gated` 8.687Hz、frame `map→base_link`；仅启停与话题观测，**R5-01 HDL 仿真发散阻塞未解除，不代表定位 PASS** | `runtime_loc_sim_hdl.txt`、`runtime_logs/loc_sim_hdl.log` |
-| 显式 faster_lio 对照（新代际） | `m2_mapping.launch estimator:=faster_lio`：`/faster_lio_online`，`/Odometry` 9.997–10.026Hz、frame `camera_init→body`、super_lio 节点 0；停机后进程 0、四端口空闲 | `runtime_faster_contrast.txt` |
+| 显式 faster_lio 对照（新代际） | `m2_mapping.launch estimator:=faster_lio`：`/faster_lio_online`，`/Odometry` `average rate: 10.026`、frame `camera_init→body`、super_lio 节点 0；停机后进程 0、四端口空闲 | `runtime_faster_contrast.txt` |
 
 ## 5. 披露与残余
 
@@ -108,6 +108,9 @@
   `docker wait` 返回 0，`install.ready.json` identity/setup/inventory 哈希与安装树齐全（`build_generation.txt`）。
 - **范围外未改**：`localization_node.py` 定位源默认 `faster_lio` 属定位源抽象枚举（允许 `faster_lio|hdl|ndt`），
   本卡未改；`data/maps/collections/.../scan_fasterlio.pcd` 为旧采集证据底图名，不改受管地图面。
+- **残余默认路径**：`m2_mapping.launch` 的 `pcd_save_path` 默认仍为旧 `/home/ros1-slam/data/maps/lite3.pcd`，
+  但 `pcd_save` 默认 false、super_lio 适配层拒绝 `data/maps` 路径，Console `mapping_save` 显式传
+  `data/console/saved_maps/mapping_save.pcd`；实际运行不写受管面（L1 r1 F-06 观察）。
 - **R5-01**：`loc_sim_hdl` 只证启停与话题；R5-01 出口未达不变。`two_floor` 运行级阻塞属 T-08，本卡未改判据载体。
 - **证据环境**：Console 实跑使用 `ros1-slam-sim-viz`（源视图 `/outws`，devel 已 build）与宿主 agent
   `127.0.0.1:8780`（PID 3106968）；容器内临时 roscore 11312 在本轮实跑后已停止清理；sim-viz 无 init 导致已停栈
