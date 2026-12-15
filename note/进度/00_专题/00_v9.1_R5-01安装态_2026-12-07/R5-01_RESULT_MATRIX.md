@@ -668,3 +668,12 @@
   cancel 整体 FAIL（new PASS：ack 1:cancelled/归零 0.101s/5s 位移 0.0m；legacy INVALID：lio_moved false 0.1847<0.25，
   gt 0.2677 成立）；locloss FAIL（kill super_lio_online 后 cmd never zero）。历史 FAIL 原件保留；不宣称四工况全过；
   R5-01 出口仍「未达」；证据 `00_v9.1_R5-01_T13_SCAN_2026-12-16/`，L1 另存。
+
+
+## 43. 2026-12-16 T-20261215-14：FAR / Safety / OPN-03 三项裁定落册
+
+- **FAR**：保持实验后端，不参与 Support 主线验收、不阻塞 R5-01（依据 `note/架构/FAR后端评估_2026-11-25.md`；T-12 HDL 对齐后可另案重评）。
+- **Safety**：仅闭合仿真/安装态安全链授权边界（候选源/唯一写者 /cmd_vel=safety、hold/estop/失联/cancel；R3-02 六场景 6/6、
+  安装态 8e501e59 探针、T-12 locloss/cancel 读数）；真机最终授权 `NOT_RUN`，不签真机许可。
+- **OPN-03**：在线 CAP 保持未授权、离线 `traversability.public` PASS（R3-04R/R3-05R README）；本包不新增在线消费者，
+  不把在线 CAP 写成 R5-01 通过项；另裁条件记册。证据 `00_v9.1_R5-01_T14_RULINGS_2026-12-16/`；R5-01 出口仍「未达」。

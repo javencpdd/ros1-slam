@@ -9897,3 +9897,14 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   （lio_moved=false，lio_disp 0.1847<MOVE_MIN 0.25；gt 0.2677 成立），阈值 5s/0.01m 未改；
   locloss FAIL（kill super_lio_online 后 cmd never zero）。历史 FAIL 原件保留；真机/ARM NOT_RUN，R5-01 出口未达。
   证据 `00_v9.1_R5-01_T13_SCAN_2026-12-16/`；R5-01 §42/§2b.18；L1 独立报告另存；只 commit 不 push。
+
+
+## 2026-12-16 / T-20261215-14 FAR / Safety / OPN-03 三项裁定落册
+
+- **FAR**：保持实验后端，不参与 Support 主线验收、不阻塞 R5-01；引用 `note/架构/FAR后端评估_2026-11-25.md`
+  （map 系悬空 1.05m/俯仰 ~12°；Support 不依赖 z）与 T-12 HDL 对齐后状态，后续可另案重评。
+- **Safety**：仅闭合仿真/安装态授权边界（候选源/唯一写者 /cmd_vel=safety、hold/estop、失联与 cancel 停止链），
+  引用 R3-02 Safety 授权链六场景 6/6 与安装态 8e501e59 装配/探针、T-12 locloss/cancel 读数；真机最终授权仍 NOT_RUN，不签真机许可。
+- **OPN-03**：在线 CAP 保守未授权、离线 `traversability.public` 已 PASS（R3-04R/R3-05R README）；本包不建在线消费者、
+  不把在线 CAP 写成 R5-01 通过项；另裁条件=新主理人授权+在线切片。
+- 文档-only，无可执行代码/判据阈值/源码/真机变更；R5-01 §43/§2b.19；证据 `00_v9.1_R5-01_T14_RULINGS_2026-12-16/`；L1；只 commit 不 push。

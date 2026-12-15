@@ -452,3 +452,12 @@
   cancel 双口径 new PASS（归零 0.101s/5s 停稳 0.0m）而 legacy INVALID（LIO 前置 0.1847<0.25），整体 FAIL；
   locloss FAIL（cmd never zero after LIO loss）。阈值 5s/0.01m 未改，历史 FAIL 保留；不宣称四工况全过。
   **R5-01 正式出口仍「未达」**；真机/ARM NOT_RUN。证据 `00_v9.1_R5-01_T13_SCAN_2026-12-16/`。
+
+
+### 2b.19 T-20261215-14：FAR / Safety / OPN-03 三项裁定落册（2026-12-16）
+
+- FAR：实验后端，不参与 Support 主线验收、不阻塞 R5-01；HDL 地图对齐后另案重评。
+- Safety：仅闭合仿真/安装态安全链授权边界（候选源/唯一写者 /cmd_vel=safety、hold/estop/失联/cancel 证据在册）；
+  真机最终授权仍 NOT_RUN，不签真机许可。
+- OPN-03：在线 CAP 未授权、离线 `traversability.public` PASS；不新增在线消费者，另裁条件=新主理人授权与在线切片。
+- 文档-only，不改判据/阈值/源码；**R5-01 正式出口仍「未达」**；证据 `00_v9.1_R5-01_T14_RULINGS_2026-12-16/`。
