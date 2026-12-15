@@ -1,0 +1,47 @@
+<launch>
+  <!-- super_lio_adapter/mapping.launch —— Super-LIO 的通用启动面与契约适配（T-20261215-02）。
+       参数契约与 faster_lio_adapter 一致：
+         config       必填，机器 yaml 全路径（本包不猜机器路径）。
+         use_sim_time 默认 false。
+         liveness     默认 true，发 /lite3/liveness/m1_slam（仿真调用方传 false）。
+         pcd_save     默认 yaml（不覆盖 /lio/map/save_map）；传 true/false 才覆盖。
+         name         super_lio 节点名，默认 super_lio_online。
+         input_cloud  输入点云话题，默认 /rslidar_points。
+         relay_cloud  velodyne 布局输出话题，默认 /rslidar_points_velo；
+                      必须与 config 里 lio.ros.lidar_topic 一致（机器 yaml 负责声明）。
+       输出适配：/Odometry(camera_init→body)、/cloud_registered、TF camera_init→body。 -->
+  <arg name="config"/>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="liveness" default="true"/>
+  <arg name="pcd_save" default="yaml"/>
+  <arg name="name" default="super_lio_online"/>
+  <arg name="input_cloud" default="/rslidar_points"/>
+  <arg name="relay_cloud" default="/rslidar_points_velo"/>
+
+  <!-- 全局命名空间加载（与 faster_lio_adapter 同语义：同一 roscore 单实例）。 -->
+  <rosparam command="load" file="$(arg config)"/>
+  <param name="use_sim_time" value="$(arg use_sim_time)"/>
+  <param if="$(eval str(arg('pcd_save')) != 'yaml')"
+         name="/lio/map/save_map" value="$(arg pcd_save)"/>
+
+  <!-- 输入接缝：Mid-360/仿真 PointCloud2 → super_lio VELO32 所需 velodyne_ros 布局。 -->
+  <node pkg="super_lio_adapter" type="velodyne_relay.py" name="velodyne_relay" output="screen">
+    <param name="input_topic" value="$(arg input_cloud)"/>
+    <param name="output_topic" value="$(arg relay_cloud)"/>
+  </node>
+
+  <node pkg="super_lio" type="super_lio_node" name="$(arg name)" output="screen"/>
+
+  <!-- 输出契约：world→camera_init 帧名换接、/Odometry 与 TF、/cloud_registered。 -->
+  <node pkg="super_lio_adapter" type="output_adapter.py" name="super_lio_output" output="screen">
+    <param name="frame_id" value="camera_init"/>
+    <param name="child_frame_id" value="body"/>
+    <param name="input_odom" value="/lio/odom"/>
+    <param name="input_cloud" value="/lio/cloud_world"/>
+    <param name="output_odom" value="/Odometry"/>
+    <param name="output_cloud" value="/cloud_registered"/>
+  </node>
+
+  <node if="$(arg liveness)" pkg="rostopic" type="rostopic" name="liveness_m1"
+        args="pub -r 1 /lite3/liveness/m1_slam std_msgs/Empty"/>
+</launch>

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>super_lio_adapter</name>
+  <version>0.1.0</version>
+  <description>Super-LIO 算法启动与契约适配：输入转 velodyne 布局，输出 /Odometry /cloud_registered 与 TF</description>
+  <maintainer email="ros1-slam@lite3.local">ysc</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>super_lio</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>rostopic</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+</package>

@@ -1,0 +1,36 @@
+== super_lio sim smoke (estimator:=super_lio) ==
+odometry_topic_up=1
+nodes:
+/gazebo
+/map_to_lio_world
+/map_to_odom_compat
+/robot_state_publisher
+/rosout
+/sim_adapter
+/spawn_lite3_planar
+/super_lio_online
+/super_lio_output
+/velodyne_relay
+topics present:
+  /rslidar_points OK
+  /rslidar_points_velo OK
+  /livox/imu OK
+  /lio/odom OK
+  /Odometry OK
+  /cloud_registered OK
+rosparams:
+  /lio/ros/lidar_topic=/rslidar_points_velo
+  /lio/sensor/lidar_type=4
+  /lio/sensor/gravity_norm=9.81
+  /lio/map/save_map=false
+odom hz:
+average rate: 6.579
+cloud once:
+cloud_points=518 frame_id=camera_init stamp=2.971
+tf:
+- Translation: [-0.015, 0.001, -0.119]
+- Rotation: in Quaternion [-0.012, 0.122, -0.001, 0.993]
+relay/lio log tails:
+I1215 05:05:54.986043  1138 super_lio.cpp:86] [32m ---> [SuperLIO]: initialized.[0m
+I1215 05:06:06.273306  1138 super_lio.cpp:94] [32m ---> [SuperLIO]: KF init done[0m
+I1215 05:06:07.384440  1138 super_lio.cpp:103] [32m ---> [SuperLIO]: Map init done[0m

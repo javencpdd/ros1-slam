@@ -7,12 +7,23 @@
          ① use_sim_time=true —— Gazebo 仿真必须 true，否则 faster_lio 墙钟与点云 sim 戳错域；
          ② pcd_save=false —— GAP-5 红线：防 sim 跑批覆盖样张 data/maps/lite3.pcd；
          ③ liveness=false —— 仿真台不发 M1 心跳（supervisor 不在闭环内，少一个假信号源）。 -->
-  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
-    <arg name="config" value="$(find lite3_bringup)/config/mapping/faster_lio.yaml"/>
-    <arg name="use_sim_time" value="true"/>
-    <arg name="liveness" value="false"/>
-    <arg name="pcd_save" value="false"/>
-  </include>
+  <arg name="estimator" default="faster_lio"/>  <!-- faster_lio | super_lio；默认不变 -->
+  <group if="$(eval arg('estimator') == 'faster_lio')">
+    <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find lite3_bringup)/config/mapping/faster_lio.yaml"/>
+      <arg name="use_sim_time" value="true"/>
+      <arg name="liveness" value="false"/>
+      <arg name="pcd_save" value="false"/>
+    </include>
+  </group>
+  <group if="$(eval arg('estimator') == 'super_lio')">
+    <include file="$(find super_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find lite3_gazebo_sim)/config/super_lio_sim.yaml"/>
+      <arg name="use_sim_time" value="true"/>
+      <arg name="liveness" value="false"/>
+      <arg name="pcd_save" value="false"/>
+    </include>
+  </group>
 
   <!-- ★仿真外参置零（2026-12-04，R3-03 安装态核查）★：m1 过去只覆盖 use_sim_time 与 pcd_save，
        漏了外参口径 ⇒ 沿用了生产 Mid-360 工厂 extrinsic_T=[-0.011,-0.02329,0.04412]，

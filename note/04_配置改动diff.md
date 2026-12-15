@@ -9567,3 +9567,24 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **启动**：`faster_lio_adapter` 边界与参数契约未动；仿真启动/节点图读数见专题。
 - **活面**：registry provenance/manifest 的 faster_lio 源改仓内表述；SENSOR 盘点路径与
   `navigation/README.md` 包索引同步。历史 note/旧台账未回改。
+
+## 2026-12-15 / T-20261215-02 super_lio_adapter 建立与可用化
+
+- **新包**：`navigation/algorithms/mapping/super_lio_adapter/`（package.xml/CMakeLists 安装 launch 与
+  `velodyne_relay.py`/`output_adapter.py`；launch 参数契约与 faster_lio_adapter 一致：
+  config/use_sim_time/liveness/pcd_save/name，另加 input_cloud/relay_cloud）。
+- **参数**：机器 `robots/lite3_bringup/config/mapping/super_lio.yaml`、仿真
+  `subprojects/simulation/ws/src/lite3_gazebo_sim/config/super_lio_sim.yaml`；`lidar_type=4/VELO32`、
+  gravity_norm 9.81、`save_map:false`；外参 `lidar_imu` 与 `robot_extrinsics.json` 生产 Profile 对齐
+  （仿真为全零），JSON 仍是唯一真源。
+- **输入接缝**：`velodyne_relay.py` 把 `/rslidar_points` 统一成 velodyne_ros 布局（仿真原样透传，
+  真机由 offset_time/ring 重建）；输出 `velodyne_relay` 记录 direct/convert 计数。
+- **输出契约**：`output_adapter.py` 把 `/lio/odom`→`/Odometry(camera_init→body)`、`/lio/cloud_world`→
+  `/cloud_registered`、广播 TF；语义为同源换帧名，无额外外参变换（README 写明差异）。
+- **入口**：`m1_mapping/m2_mapping/lio_sim` 增加 `estimator:=faster_lio|super_lio`（默认不变）；
+  真机默认不动。
+- **构建/登记**：profiles 两 target 与 local_packages 加 `super_lio_adapter`（plan lite3 33/x86 46）；
+  registry 新增 `manifest_odometry_super_lio.json`（id `v8.odometry.super_lio`，新 id，不改旧）与
+  provenance_core 条目；registry 套件 3F+1E→2F+1E（新增 manifest 修复计数项，无新增红）。
+- **实跑**：x86_sim 全量构建 + `m2_mapping estimator:=super_lio` 的 /Odometry 条数、
+  /cloud_registered 点数、TF、心跳读数见专题 `00_v9.1_SUPERLIO_ADAPTER_2026-12-15/`。

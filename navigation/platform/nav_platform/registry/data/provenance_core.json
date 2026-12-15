@@ -76,5 +76,11 @@
   "version": "0.1.0",
   "license": "Proprietary",
   "build_entry": "纯 Python（rosrun 脚本，框架夹具）"
+ },
+ "v8.odometry.super_lio": {
+  "source": "navigation/algorithms/mapping/super_lio（＋basic）",
+  "version": "1.0.0",
+  "license": "GPLv3（package.xml；LICENSE 随包）",
+  "build_entry": "catkin_package()＋super_lio_node/relocation_node（readme：super_lio_adapter 与 packages 注册）"
  }
 }

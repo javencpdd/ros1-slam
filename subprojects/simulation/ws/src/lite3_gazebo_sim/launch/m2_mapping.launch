@@ -5,12 +5,23 @@
        pcd_save:=true 仅 M2-3 建图阶段使用（D-04 红线：跑判据一律 false；起前备份/退后核 sha256 由 m2_smoke 兜底）。
        优雅停机（SIGINT）后 faster_lio 落盘 data/maps/lite3.pcd，m2_smoke 负责转存 sim_venue.pcd 并恢复样张。 -->
   <arg name="pcd_save" default="false"/>
-  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
-    <arg name="config" value="$(find lite3_bringup)/config/mapping/faster_lio.yaml"/>
-    <arg name="use_sim_time" value="true"/>
-    <arg name="liveness" value="false"/>
-    <arg name="pcd_save" value="$(arg pcd_save)"/>
-  </include>
+  <arg name="estimator" default="faster_lio"/>  <!-- faster_lio | super_lio；默认不变 -->
+  <group if="$(eval arg('estimator') == 'faster_lio')">
+    <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find lite3_bringup)/config/mapping/faster_lio.yaml"/>
+      <arg name="use_sim_time" value="true"/>
+      <arg name="liveness" value="false"/>
+      <arg name="pcd_save" value="$(arg pcd_save)"/>
+    </include>
+  </group>
+  <group if="$(eval arg('estimator') == 'super_lio')">
+    <include file="$(find super_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find lite3_gazebo_sim)/config/super_lio_sim.yaml"/>
+      <arg name="use_sim_time" value="true"/>
+      <arg name="liveness" value="false"/>
+      <arg name="pcd_save" value="$(arg pcd_save)"/>
+    </include>
+  </group>
   <!-- ★仿真专用外参置零★（2026-11-28）：outdoor yaml 的 extrinsic_T 是**真机**
        Mid-360 工厂外参 [-0.011,-0.02329,0.04412]（lidar 在 IMU 系中的位置）。
        sim_adapter 合成的 IMU 与 rslidar 同点，若沿用该值，Faster-LIO 的 body

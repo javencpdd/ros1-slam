@@ -1,0 +1,59 @@
+{
+ "id": "v8.odometry.super_lio",
+ "version": "0.0.0",
+ "roles": [
+  "odometry"
+ ],
+ "tags": [
+  "indoor",
+  "outdoor",
+  "cpu"
+ ],
+ "capability": {
+  "kinematics": "not_applicable",
+  "cancellation": "none",
+  "supports_dynamic_obstacles": false
+ },
+ "ownership": {
+  "tf_edges": [],
+  "command_topics": [],
+  "namespace": "/",
+  "stop": "none"
+ },
+ "evidence": {
+  "level": "declared",
+  "reports": []
+ },
+ "source": {
+  "uri": "navigation/algorithms/mapping/super_lio（＋basic；PROVENANCE=navigation/algorithms/mapping/super_lio/PROVENANCE.md；闭包=lite3+x86_sim）",
+  "license": "GPLv3（src/super_lio/package.xml:7；LICENSE 随包）",
+  "commit": "60b57aaac8dc397f80c56364e7ccb008c300cc29"
+ },
+ "adapter_entry": "super_lio_adapter 包装：super_lio_node＋velodyne relay＋输出契约（navigation/algorithms/mapping/super_lio_adapter/launch）",
+ "schema_version": 3,
+ "dimensions": 3,
+ "ports": {
+  "inputs": [
+   {
+    "name": "imu",
+    "type": "sensor_msgs/Imu"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "odometry",
+    "type": "nav_msgs/Odometry"
+   },
+   {
+    "name": "point_cloud2",
+    "type": "sensor_msgs/PointCloud2"
+   }
+  ]
+ },
+ "execution": {
+  "modes": [
+   "simulation"
+  ],
+  "robot_id": null
+ }
+}

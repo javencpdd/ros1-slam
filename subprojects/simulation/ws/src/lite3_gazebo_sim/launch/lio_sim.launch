@@ -3,9 +3,19 @@
        参数 = 本包 config/faster_lio_sim.yaml（lidar_type=2 VELO32 / time_scale=1e3 /
        外参单位阵，sim_adapter 契约），启动 = faster_lio_adapter；仿真台不发 M1 心跳。
        pcd_save 不覆盖：沿用 sim yaml 的 pcd_save_en=true（GAP-5 起前备份/停后回迁口径不变）。 -->
-  <include file="$(find faster_lio_adapter)/launch/mapping.launch">
-    <arg name="config" value="$(find lite3_gazebo_sim)/config/faster_lio_sim.yaml"/>
-    <arg name="use_sim_time" value="true"/>
-    <arg name="liveness" value="false"/>
-  </include>
+  <arg name="estimator" default="faster_lio"/>  <!-- faster_lio | super_lio；默认不变 -->
+  <group if="$(eval arg('estimator') == 'faster_lio')">
+    <include file="$(find faster_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find lite3_gazebo_sim)/config/faster_lio_sim.yaml"/>
+      <arg name="use_sim_time" value="true"/>
+      <arg name="liveness" value="false"/>
+    </include>
+  </group>
+  <group if="$(eval arg('estimator') == 'super_lio')">
+    <include file="$(find super_lio_adapter)/launch/mapping.launch">
+      <arg name="config" value="$(find lite3_gazebo_sim)/config/super_lio_sim.yaml"/>
+      <arg name="use_sim_time" value="true"/>
+      <arg name="liveness" value="false"/>
+    </include>
+  </group>
 </launch>

@@ -1,0 +1,19 @@
+== liveness:=true standalone (machine yaml, old topic) ==
+/liveness_m1
+/rosout
+/super_lio_online
+/super_lio_output
+/velodyne_relay
+average rate: 1.001
+after_stop:
+/rosout
+== default estimator static ==
+/faster_lio_online
+/map_to_lio_world
+/map_to_odom_compat
+/velodyne_relay
+/super_lio_online
+/super_lio_output
+/map_to_lio_world
+/map_to_odom_compat
+/faster_lio_online

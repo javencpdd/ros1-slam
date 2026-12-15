@@ -1,0 +1,25 @@
+## nodes default (liveness true)
+/velodyne_relay
+/super_lio_online
+/super_lio_output
+/liveness_m1
+## nodes liveness:=false
+/velodyne_relay
+/super_lio_online
+/super_lio_output
+## dump params default (save_map from yaml=false, lidar_topic relay out)
+/lio/map/save_map: false
+/lio/map/save_map_dir: map
+/lio/ros/lidar_topic: /rslidar_points_velo
+/lio/sensor/gravity_norm: 9.81
+/lio/sensor/lidar_type: 4
+/use_sim_time: false
+## dump params pcd_save:=true override
+/lio/map/save_map: true
+/lio/map/save_map_dir: map
+## m2_mapping estimator:=super_lio nodes
+[31mResource not found: The following package was not found in <arg name="config" value="$(find lite3_gazebo_sim)/config/super_lio_sim.yaml"/>: lite3_gazebo_sim
+ROS path [0]=/opt/ros/noetic/share/ros
+ROS path [1]=/opt/ros1-slam/navigation
+ROS path [2]=/opt/ros/noetic/share[0m
+[31mThe traceback for the exception was written to the log file[0m
