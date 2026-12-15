@@ -1,0 +1,31 @@
+--- /opt/ros1-slam/navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt.yaml	2026-12-15 06:48:51.428985784 +0000
++++ /tmp/p4graph/graphs/graph_3d_m1_world_hdl_bt_gated.yaml	2026-12-15 19:34:08.787442421 +0000
+@@ -27,7 +27,7 @@
+     namespace: /nav/3d/map
+     params:
+       # 会被 app.yaml 的 map id/version 覆盖成 data/maps/generated/nav_m1_hdl_v2.json
+-      map_json: data/maps/generated/nav_m1_hdl_v2.json
++      map_json: data/maps/generated/m1_world_v1.json
+       map_topic: /nav_support_map
+       status_topic: /nav_map_status
+   - id: global
+@@ -39,6 +39,10 @@
+       goal_topic: /nav/3d/global/goal
+       path_topic: /nav/3d/global/path
+       status_topic: /nav/3d/global/status
++      robot_radius_m: 0.25
++      robot_height_m: 0.35
++      min_clearance_m: 0.45
++      budget: 20000
+   - id: bt
+     component: nav.fw.bt_console
+     namespace: /nav/bt
+@@ -135,7 +139,7 @@
+     namespace: /nav/3d/loc
+     params:
+       source: faster_lio
+-      lio_topic: /hdl_odom
++      lio_topic: /hdl_odom_gated
+       # HDL 的 odom_child_frame_id=base_link ⇒ /hdl_odom 已是 base 位姿，
+       # 原生坐标系差异在这里显式声明，不再默认套 T2（R2-03 第 3 条）。
+       t2_source: identity_base

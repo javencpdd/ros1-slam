@@ -1,0 +1,9 @@
+=== T-12 HDL map/eval alignment ===
+2026-12-15T19:59:44Z
+world: subprojects/simulation/ws/src/gazebo_sim/worlds/m1_world.world sha=6da40073a7ff83636a869770e48a070818668269b5153445a06573be94b61a65
+source PCD: data/maps/collections/m1_world_20261211_175756/scan.pcd sha=32df91697877ba83a7627b5082f993daed179a1daba1d46c2be604f6601dd823 points=280218
+frame-transform: 0,0,0.45,0,15.0 (x,y,z,yaw_deg,pitch_deg; same as map_from_pcd T-20261211-02 command)
+derived fixture: note/进度/00_专题/00_v9.1_R5-01_T12_HDL_2026-12-16/fixtures/m1_world_scan_map.pcd sha=6372ebda3f2691f22707393d3b9353de98fd930615b25af6b14ac39fb127ae28 bytes=8967227
+derived z bbox after transform: min=-0.2554 max=1.0374 (floor z~0, walls ~0.2..1.0; raw pre-transform z pct 1/10/50/90/99 = -7.44/-2.92/-0.54/1.09/3.96)
+no copy into data/maps formal face; collection scan.pcd unchanged; registry unchanged
+graph copy: fixtures/graph_3d_m1_world_hdl_bt_gated.yaml (from graph_3d_m1_hdl_bt.yaml; diff in graph_m1_world_hdl_gated.diff): map_json->data/maps/generated/m1_world_v1.json, lio_topic->/hdl_odom_gated, global envelope robot_radius_m=0.25 robot_height_m=0.35 min_clearance_m=0.45 budget=20000

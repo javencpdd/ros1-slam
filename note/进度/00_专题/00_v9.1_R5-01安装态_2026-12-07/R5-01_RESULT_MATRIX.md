@@ -647,3 +647,15 @@
   载体 v3 cells 支撑与下行公共边界连续下行修复（`test_gazebo_carrier3d` 17 + `test_scene` 16 = 33 passed）。
 - **出口口径**：R5-01 出口仍**未达**；two_floor 运行级待含 `navigation/` 作用域的后续卡修复 tracking 互斥 cell 过渡后复跑；
   真机/ARM 仍 NOT_RUN。L1 独立复核报告另存本卡证据目录；旧节原文不回改。
+
+
+## 41. 2026-12-16 T-20261215-12：P4 HDL 地图/评测口径对齐与四工况
+
+- **对齐**：world `m1_world` + 同源 collection `scan.pcd`，按 `frame-transform 0,0,0.45,0,15.0` 派生对齐 PCD
+  （证据夹具，未动 `data/maps` 正式面/registry）；原 tilted PCD 的 HDL TF -16.6° 俯仰/ perception 地面误聚障碍消除，
+  place 0.029–0.040 m（限0.15）。
+- **四工况（安装代际 a1916d7a，p4_judge 原判据）**：normal FAIL（140s，est 0.150/gt 0.839/BT 未 reached，HDL 运动漂移）；
+  obstacle PASS（离线 5/5 + 在线 zero1.67s/pen0）；locloss FAIL（服务注入 success/enabled=False、stop0.367s/coast0.022m、
+  恢复不动，但 rearm bt_reached false）；cancel PASS（zero11.80s/5s 位移0.0048m/replay PASS）。**2 PASS / 2 FAIL**，
+  不宣称 P4 全过；剩余阻塞属 HDL 运动期估计漂移（估计器线）；R5-01 出口仍「未达」；证据
+  `00_v9.1_R5-01_T12_HDL_2026-12-16/`，L1 另存。

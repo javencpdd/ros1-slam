@@ -436,3 +436,11 @@
   根因在 `navigation/tracking` 对 v3 互斥支撑 cell 过渡/边界渐近驱动缺陷，该路径不在 T-11 作用域，本卡未改；2/5 PASS，
   阻塞如实登记。待含 `navigation/` 作用域的后续卡修复 tracking 后复跑；**R5-01 正式出口仍为「未达」**，真机/ARM NOT_RUN。
   证据：`note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/`。
+
+
+### 2b.17 T-20261215-12：P4 HDL 地图/评测口径对齐与四工况（2026-12-16）
+
+- 同一世界/同源采集地图按 `frame-transform 0,0,0.45,0,15.0` 对齐（评测夹具不改受管 data/maps/registry），place 0.029–0.040 m；
+  但最终安装代际四工况按原 p4_judge 为 normal FAIL（HDL 运动期 est/gt 发散，est 0.150 vs gt 0.839/BT 未 reached）、
+  obstacle PASS、locloss FAIL（服务注入与恢复不自行复动通过，新任务未解锁）、cancel PASS ⇒ 2 PASS / 2 FAIL。
+  不改阈值；剩余阻塞归 HDL 运动期估计漂移/估计器线；**R5-01 正式出口仍「未达」**，真机/ARM NOT_RUN。证据目录同上。

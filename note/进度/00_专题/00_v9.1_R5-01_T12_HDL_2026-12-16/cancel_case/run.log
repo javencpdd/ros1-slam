@@ -1,0 +1,18 @@
+=== 4 取消（scope=all）===
+[place] target=(0.05,-0.05) err=0.000 m ok=1
+[place] est_gt_offset=0.029 m (限 0.15 m)
+[cancel] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[cancel] nav_nodes=9
+{"mode": "cancel", "motion_seen": true, "cmd_frames": 2488, "hold_s": 26.0, "cmd_samples": 2488, "gt_samples": 1141, "ack_count": 1, "ack_last": "1:cancelled", "ack_latency_wall_s": 2.704, "max_speed": 0.6, "nonzero_frames": 16, "last_nonzero_wall_s": 2.429, "zero_window_wall_s": 26.315, "max_speed_after": 0.0, "inject_wall_s": 2.612, "stop_delay_s": 0.0, "inject_to_last_nonzero_s": -0.184, "moving_at_inject": true, "moving_at_inject_anchor": false, "gt_coast_after_inject_m": 0.0, "gt_travel_after_m": 0.0048, "anchor_sim_s": 408.755, "zero_window_sim_s": 11.8, "gt_move_within_2s_sim_m": 0.0048, "gt_covers_2s_sim": true, "gt_move_within_5s_sim_m": 0.0048, "gt_covers_5s_sim": true, "gt_move_within_10s_sim_m": 0.0048, "gt_covers_10s_sim": true, "nav_nodes_after": 9, "gazebo_alive": true, "hdl_alive": true}
+{"path_task_conns": 1, "cancel_conns": 2, "seed_mission": 2, "mission_base": 1, "seed_replies": [{"ok": true, "generation": 2, "rejected_stale": 0, "mission": 2, "revoked_mission": 1, "poses": 6, "index": 1, "remaining_m": 1.173, "goal": [-0.1, -1.25, 0.0], "frame": "map"}], "seeded": true, "replay_replies": [{"ok": false, "reason": "task_revoked", "mission_id": 2, "revoked_mission": 2, "mission": 2}], "replay_rejected": true, "replay_accepted_badly": false, "fresh_replies": [{"ok": true, "generation": 3, "rejected_stale": 0, "mission": 3, "revoked_mission": 2, "poses": 6, "index": 1, "remaining_m": 1.155, "goal": [-0.1, -1.25, 0.0], "frame": "map"}], "fresh_accepted": true, "pass": true}
+=== 收尾：拆掉本轮编排 ===
+=== 汇总（机器判定）===
+项            判定       读数                                                         备注
+1 正常导航       INVALID  缺 nav_arrival.json                                         -
+2 障碍安全       INVALID  缺 obstacle.json                                            -
+3 定位失效       INVALID  缺 loc_stop.json                                            -
+4 取消安全       PASS     ack=1:cancelled zero=11.80 s sim move5s=0.005 m after_v=0.0 replay=PASS
+————————————————————————————————————————————————————————————————————————————————————————————————————
+四项：1 PASS / 3 未通过
+EV_ROOT=/opt/ros1-slam/note/进度/00_专题/00_v9.1_R5-01_T12_HDL_2026-12-16/cancel_case
+judge_rc=1（0=四项全 PASS，非零=有项未通过）

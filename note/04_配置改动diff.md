@@ -9867,3 +9867,21 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   按 v3 cells 判支撑与下行边界连续下行、`gazebo_carrier3d_node.py` 传 resolution；`test_gazebo_carrier3d` 17 + `test_scene` 16 = 33 passed。
 - **结果面/边界**：`R5-01_RESULT_MATRIX.md` 新增 §40、`R5-01_EXIT_ASSESSMENT.md` 新增 §2b.16（旧节不回改）；真机/ARM
   仍 NOT_RUN，不宣称真机；证据目录同上；L1 独立报告另存；只 commit 不 push。
+
+
+## 2026-12-16 / T-20261215-12 P4 HDL 地图评测口径对齐与四工况
+
+- **对齐口径**：按 T-20261211-03 诊断选同一世界 `m1_world` + 同源采集 `collections/m1_world_20261211_175756/scan.pcd`；
+  按同一 `frame-transform 0,0,0.45,0,15.0` 派生对齐评测夹具 `fixtures/m1_world_scan_map.pcd`（落 T-12 证据目录，
+  `data/maps` 正式面/registry/源 PCD 未改）；原 raw tilted PCD 使 HDL TF 带 -16.6° 俯仰并令 perception 地面误聚障碍
+  （首轮 nav E_LOCAL_COLLISION 原件保留），对齐后 place 6s 中位 0.029–0.040 m（限 0.15）、姿态水平、perception 正常。
+  评测图副本 `/tmp/p4graph/graphs/graph_3d_m1_world_hdl_bt_gated.yaml`（map_json→m1_world_v1、loc lio_topic→
+  `/hdl_odom_gated`、global 包络 radius .25/height .35/clearance .45/budget 20000；仅评测夹具，阈值未改）已归档
+  `fixtures/` 与 `graph_m1_world_hdl_gated.diff`。
+- **四工况（安装代际 a1916d7a…，原 p4_judge）**：normal FAIL（140s 窗，est 0.102 m 到位但 gt 0.839 m、BT 未 reached；
+  HDL 运动期估计漂移）；obstacle PASS（离线 5/5 + 在线 spawn pen0/zero1.67s）；locloss FAIL（服务
+  `hdl_gate_set.sh /hdl_gate/set_enabled false` 注入 success/enabled=False、stop 0.367s/coast 0.022m、恢复 10s 无复动，
+  但 rearm 新任务 bt_reached false）；cancel PASS（zero 11.80s、5s 位移 0.0048m、replay PASS）。**2 PASS / 2 FAIL**，
+  不宣称 P4 全过；真机/ARM NOT_RUN，R5-01 出口未达。
+- **结果面/边界**：`R5-01_RESULT_MATRIX.md` 新增 §41、`R5-01_EXIT_ASSESSMENT.md` 新增 §2b.17（旧节不回改）；判据/阈值
+  未改；证据落 `00_v9.1_R5-01_T12_HDL_2026-12-16/`；L1 独立复核；只 commit 不 push。
