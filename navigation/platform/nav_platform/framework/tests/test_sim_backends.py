@@ -4,7 +4,6 @@
 The navigation platform must not know the simulation package or its paths.
 These checks pin the app-declared contract and the legacy default it preserves.
 """
-import os
 import sys as _sys
 from pathlib import Path as _Path
 
@@ -27,9 +26,8 @@ import app_runner  # noqa: E402
 from nav_platform.assembly import config  # noqa: E402
 
 ROOT = app_config.ROOT
-SIM_ROOT = Path(os.environ.get('V8_SIM_ROOT') or (ROOT / 'subprojects' / 'simulation'))
-os.environ.setdefault('V8_SIM_ROOT', str(SIM_ROOT))
-DECLARATION = 'sim_ws/src/simulation/config/sim_backends.yaml'
+SIM_ROOT = ROOT / 'subprojects' / 'simulation' / 'ws'
+DECLARATION = 'subprojects/simulation/ws/src/simulation/config/sim_backends.yaml'
 
 
 def app(world_launch=None, backend='gazebo', declaration=DECLARATION):
@@ -45,29 +43,29 @@ def app(world_launch=None, backend='gazebo', declaration=DECLARATION):
 class SimBackendTests(unittest.TestCase):
     def test_declared_world_launch_resolves(self):
         value = app_runner.resolve_sim_launch(
-            app('sim_ws/src/gazebo_sim/launch/app_world.launch'), root=SIM_ROOT)
+            app('subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch'), root=ROOT)
         self.assertTrue(value['declared'])
         self.assertTrue(value['argv'][0].endswith('app_world.launch'))
 
     def test_undeclared_world_launch_rejected(self):
         with self.assertRaises(config.FrameworkError) as caught:
             app_runner.resolve_sim_launch(
-                app('sim_ws/src/gazebo_sim/launch/other.launch'), root=SIM_ROOT)
+                app('subprojects/simulation/ws/src/gazebo_sim/launch/other.launch'), root=ROOT)
         self.assertEqual(caught.exception.code, 'E_EXEC_BACKEND')
 
     def test_legacy_default_preserved(self):
-        value = app_runner.resolve_sim_launch(app(), root=SIM_ROOT)
+        value = app_runner.resolve_sim_launch(app(), root=ROOT)
         self.assertFalse(value['declared'])
         self.assertEqual(value['argv'], ['gazebo_sim', 'nist_stairs_120_s020x170.launch'])
 
     def test_missing_declaration_fails_closed(self):
         with self.assertRaises(config.FrameworkError) as caught:
-            app_runner.resolve_sim_launch(app(declaration=None), root=SIM_ROOT)
+            app_runner.resolve_sim_launch(app(declaration=None), root=ROOT)
         self.assertEqual(caught.exception.code, 'E_EXEC_BACKEND')
 
     def test_undeclared_backend_rejected(self):
         with self.assertRaises(config.FrameworkError) as caught:
-            app_runner.resolve_sim_launch(app(backend='kinematic'), root=SIM_ROOT)
+            app_runner.resolve_sim_launch(app(backend='kinematic'), root=ROOT)
         self.assertEqual(caught.exception.code, 'E_EXEC_BACKEND')
 
 

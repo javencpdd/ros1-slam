@@ -228,14 +228,15 @@ RUN set -e; \
         && rm -rf /var/lib/apt/lists/*
 
 # Gazebo 资源/模型/插件搜索路径（离线跑仿真的前提：模型只能从本地来）
-# ★ 2026-11-16 修：GAZEBO_PLUGIN_PATH 原为 ws/devel/lib 优先。11-14 物理分仓后 sim 插件
-#   编在 sim_ws/devel/lib，而 ws/devel/lib 里残留 11-02 的旧 liblivox_laser_simulation.so；
+# ★ 2026-11-16 修：GAZEBO_PLUGIN_PATH 原为 ws/devel/lib 优先。2026-12-15 起仿真源码唯一权威路径
+#   为 /opt/ros1-slam/subprojects/simulation/ws（历史别名已退役）；仿真插件编在该工作区
+#   devel/lib，而 ws/devel/lib 里可能残留分仓前旧 liblivox_laser_simulation.so；
 #   两份符号集相同、源码同一份，差别只在编译期烧进 .so 的 __FILE__ ⇒ 旧件的 CSV 路径
-#   （ws/src/95_simulation）分仓后已不存在 ⇒ 插件读 CSV 失败即 return，/livox/lidar 静默零数据。
+#   （旧 ws/src/95_simulation）已不存在 ⇒ 插件读 CSV 失败即 return，/livox/lidar 静默零数据。
 #   （compose 的 sim/sim-viz 不吃镜像 ENV，走 sim.sh/viz.sh 同名变量；三处必须一致。）
-ENV GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/gazebo_sim/worlds \
-    GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/sim_ws/src \
-    GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib \
+ENV GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/subprojects/simulation/ws/src:/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/worlds \
+    GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/subprojects/simulation/ws/src \
+    GAZEBO_PLUGIN_PATH=/opt/ros1-slam/subprojects/simulation/ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib \
     LIBGL_ALWAYS_SOFTWARE=1 \
     USE_XVFB=0
 
@@ -370,7 +371,7 @@ COPY --from=thirdparty navigation ${WS_ROOT}/thirdparty/navigation
 
 # ★2026-11-18：仿真侧源码也要进镜像★
 #   target_workspace.py:430 把 subprojects/simulation/ws/src 作为**默认额外源**
-#   （x86_sim 的 roots 里有 gazebo_sim，而它的源码在分仓后的 sim_ws）。
+#   （x86_sim 的 roots 里有 gazebo_sim，源码在权威路径 subprojects/simulation/ws）。
 #   宿主机上有这个目录所以构建通；镜像里原先没 COPY ⇒ 报
 #   `target root missing/ignored: gazebo_sim`、builder 阶段 exit 2。
 #   ★这个失败长期被镜像层缓存掩盖：只有改到 apt 层、迫使后续层重跑时才暴露。★

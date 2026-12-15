@@ -1,6 +1,6 @@
 # R5-01 正式出口评估（2026-12-08）
 
-> 最新更新时间：2026-12-11
+> 最新更新时间：2026-12-15
 
 - 任务：`T-20261208-13`；安装代际 `ee805c11…`（identity `fb36267d…`）。
 - 依据：`R5-01_RESULT_MATRIX.md`、各 L1 报告与 `evidence_*` 原始日志。
@@ -410,3 +410,10 @@
 
 - 结论：`L1 PASS`（blocking＝0；验收 1–4 全 PASS；N1–N3 均非阻断）。
 - 边界：除本节外未改任何文件；未跑仿真；未 commit、未 push；本节落盘后按坑17执行 `setfacl -m u:ros1-slam:rwx` 于本文件。
+
+### 2b.14 仿真单一路径收敛（C）与 two_floor 运行级尝试同步（T-20261215-08）
+
+- 路径：仿真唯一权威路径 `subprojects/simulation/ws`（容器 `/opt/ros1-slam/subprojects/simulation/ws`）；旧别名挂载与旧路径环境变量退役；活面扫描（7 个活根）`sim_ws` 108→0、`sim_repo` 7→0、`V8_SIM_ROOT` 20→0；two_floor 工件 canonical 重生成，内容目录 12/12 逐字节不变。
+- 安装代际：x86_sim build_key `fc001114…`（BUILD_RC=0）；`NAV_INSTALL_PREFIX/share/simulation/config/sim_backends.yaml` 与源同 sha `642375cf…`；容器 `verify_install` rc0 与 `/opt/ros1-slam/sim_ws` 不存在；`docker/.env` 已由旧 c2e0 指向新代际。
+- two_floor：离线五例 plan 在新安装前缀下 rc0（blocked `E_PLAN_NO_ROUTE`）；`--execute` 五例均在预检拒窗（rc=2/preflight rc=5：既有冻结 ISO 哈希失配 e1c9984d≠56276460，且旧 ISO 仍用旧布局/包名），未启动 Gazebo/ROS，无到达/拒绝判据 ⇒ 运行级仍 **NOT_RUN**；改预检/判据载体需另行授权，本卡未改。
+- 结论：**R5-01 出口判定仍为「未达」**；上述为路径/构建同步与运行级阻塞证据，不构成运行级或出口 PASS。

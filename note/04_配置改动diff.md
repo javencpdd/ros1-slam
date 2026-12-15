@@ -9739,3 +9739,39 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   `scripts/ops/compile_notes.py`）；`lint` 本轮前基线 719 份 md、断链 41/孤儿 563/戳失真 26/空件 0；
   订正提交入库证据 README 与 round1 报告后为 721 份 md、断链 41/孤儿 565/戳失真 26/空件 0（新增 md
   均计为孤儿；后续归档 round2 报告各 +1）。
+
+## 2026-12-15 / T-20261215-08 仿真单一路径收敛（C）与 two_floor 运行级
+
+- **单一路径代码**：仿真唯一权威路径为仓内 `subprojects/simulation/ws`（容器同址
+  `/opt/ros1-slam/subprojects/simulation/ws`）。`navigation/platform/nav_platform/src/nav_platform/assembly/app_config.py`
+  与 `navigation/maps/nav_maps/nav_maps/registry.py` 删除 `V8_SIM_ROOT`/`sim_ws` 特殊分支；
+  `scripts/sim/two_floor_nav.py` 固定 canonical SCENE；`subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene.py`
+  固定 canonical `RELATIVE`/`SIM_REL` 并移除 `V8_SIM_RELATIVE*` 覆盖；`sim_backends.yaml` allowlist 只留
+  `subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch`。
+- **Docker/运行时**：`docker/docker-compose.yml` 删除 `sim_ws`/`sim_repo` 别名挂载、只留
+  `../subprojects:/opt/ros1-slam/subprojects`；`Dockerfile` ENV、`runtime_env.sh`、`entrypoint.sh`、`sim.sh`、
+  `scripts/ops/sim_viz.sh`、`scripts/verify/*`、Console `agent.py`/`stacks.json`/`paths.py`/`ops/*` 与活文档同步 canonical；
+  `runtime_env.sh` 开发模式 source canonical sim devel 使用 `--extend` 保留主工作区包搜索面。
+  活面扫描（`navigation subprojects scripts tooling configs docker README.md`）：`sim_ws` 108→0、`sim_repo` 7→0、
+  `V8_SIM_ROOT` 20→0、`V8_SIM_RELATIVE*` 3→0；`note/` 历史证据不回改为白名单（逐条见证据 `scans.txt`）。
+- **two_floor 工件**：重生成 `apps/`（canonical 路径）、`graphs/`、`registry.json`、`scene.py`、`scene_manifest.json`；
+  `inspection_bt.yaml`/`upstairs_bt.yaml`/`graphs/navigation_bt.yaml` 与测试同步 canonical；`worlds/maps/geometry/tasks/configs`
+  12/12 逐字节不变；`scene.py` 自检 `changed_or_missing=[]`、`test_scene.py` 15/15、`test_inspection_task.py` 2/2。
+- **安装代际**：x86_sim `build_key=fc001114bcb690b8e0ab626e006ec3bdbbfa0263c7815e39e457902055f70ed2`
+  （`BUILD_RC=0`，identity_sha256 `95b0cd92…`/ready `95b0cd92…`，install prefix 新代际）；
+  `<generation>/install/share/simulation/config/sim_backends.yaml` 与源 sha256 同为 `642375cf…`（canonical allowlist）；
+  容器 `verify_install.py` rc0。compose 本地 env `docker/.env`（ignored）的 `NAV_INSTALL_PREFIX` 从旧 `c2e0fac6…` 改指新代际，
+  `ros1-slam-sim` 按更新后 compose 重建（无 `sim_ws` 挂载，exec 环境 RPP/plugin/model 指向新安装前缀）。
+- **two_floor 运行级**：五例离线 plan（default/upstairs/downstairs/upper_detour/blocked）在新安装前缀下 rc0、blocked
+  `expected_refusal=E_PLAN_NO_ROUTE`；五例 `--execute` 均在窗口预检被拒（rc=2，preflight rc=5）——根因是仓内既有
+  `nav_isolation.py` 期望冻结 ISO `LEGACY_SHA=e1c9984d…` 与 `v3_isolation.sh` 实际 `56276460…` 失配（T-03 L1 已记基线；
+  冻结件不改），且旧 ISO 仍检查旧布局/包名；未启动 Gazebo/ROS 节点，无到达/拒绝判据，**运行级仍 NOT_RUN，不宣称 PASS**；
+  改动预检/ISO 判据载体需另行授权。证据 `00_v9.1_SIM_PATH_CANONICAL_2026-12-15/`（`runtime_blocked.txt`、`windows/`）。
+- **回归/门禁**：容器内平台路径相关套件 `test_sim_backends` 5、`test_asset_paths` 13、`test_navigation_app` 20、
+  `test_app_carrier_mode` 16 全 OK；`test_sim_scene` 6 OK、`sim_scene.py --list` 9 场景；Console 宿主 43 passed、ops 7 passed、
+  JS ALL PASS、`world_registry --check` PASS、Docker entrypoint tests 11 OK、`check_console.sh` 仅既有 BT profile keys 基线红；
+  `test_nav_isolation` 37 例 2F/12E 与 `test_decoupling` 1F 为既有基线（冻结 ISO 哈希/console test_executor 读数），未改判据。
+  活文档 `note/开发避坑指南/01_容器与构建.md`、`04_算法与路径映射.md` 与 `R5-01_RESULT_MATRIX.md`/`R5-01_EXIT_ASSESSMENT.md`
+  以新增节同步（旧节原文不回改）；`docs --check` 既有 `04 段数 558→559≠537`；`lint` 快照 724 md/断链 41/孤儿 568/戳失真 24/空件 0（既有基线，证据 `docs_lint.txt`）。
+- **披露**：`V8_*` 除目标旧路径变量外的历史环境变量未动（不在本卡目标）；镜像未重建（Dockerfile 源已更新，容器 exec 登录环境由
+  `runtime_env.sh` 覆盖为 canonical/新安装前缀）；旧安装代际保留在 `workspaces/` 历史目录不删；真机/ARM 实载未做。

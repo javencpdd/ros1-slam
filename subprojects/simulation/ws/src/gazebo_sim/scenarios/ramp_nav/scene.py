@@ -34,7 +34,7 @@ for folder in ('contracts', 'framework'):
     sys.path.insert(0, str(PLATFORM / folder))
 import support_map
 
-RELATIVE = 'sim_ws/src/gazebo_sim/scenarios/ramp_nav'
+RELATIVE = 'subprojects/simulation/ws/src/gazebo_sim/scenarios/ramp_nav'
 RESOLUTION = .2
 RADIUS = .30
 HEIGHT = .50

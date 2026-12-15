@@ -26,8 +26,8 @@ config/ tools/          # 原 95_simulation/config、tools
 ## 构建 / 测试 / 发布
 
 ```bash
-# 容器内（推荐）：源码挂到 /opt/ros1-slam/sim_ws
-docker exec ros1-slam-sim bash -lc 'cd /opt/ros1-slam/sim_ws && source /opt/ros/noetic/setup.bash && source /opt/ros1-slam/ws/devel/setup.bash && catkin_make -DCMAKE_BUILD_TYPE=Release'
+# 容器内（推荐）：源码位于唯一权威路径 /opt/ros1-slam/subprojects/simulation/ws
+docker exec ros1-slam-sim bash -lc 'cd /opt/ros1-slam/subprojects/simulation/ws && source /opt/ros/noetic/setup.bash && source /opt/ros1-slam/ws/devel/setup.bash && catkin_make -DCMAKE_BUILD_TYPE=Release'
 
 make build      # 需已 source Noetic；P1_DEVEL=... 可选
 make test       # simulation 独立单测
@@ -37,7 +37,7 @@ make release    # install + dist/ros1-slam-simulation-<version>.tar.gz + manifes
 ## 与 P1 的契约
 
 - P1 manifest 以 `launch.package: simulation` / `gazebo_sim` 装配本仓包，包名不变。
-- 容器把本仓 `ws` 挂到 `/opt/ros1-slam/sim_ws`，入口 source `sim_ws/devel/setup.bash`；`roslaunch <pkg>` 经 `ROS_PACKAGE_PATH` 解析。
+- 容器内源码位于 `/opt/ros1-slam/subprojects/simulation/ws`（唯一权威路径；历史别名已退役），入口 source `/opt/ros1-slam/subprojects/simulation/ws/devel/setup.bash`；`roslaunch <pkg>` 经 `ROS_PACKAGE_PATH` 解析。
 - 场景脚本 `scenarios/two_floor_nav/scene.py` 的 `PLATFORM` 走 `V8_PLATFORM_ROOT`（集成期依赖 P1 平台源码），不硬编码单仓路径。
 - 本仓**不 import** P1 包源码；`grep -rn "import nav_platform\|from nav_platform"` 为空。
 

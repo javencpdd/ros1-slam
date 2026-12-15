@@ -26,9 +26,6 @@ def asset_path(value, root=None):
     path = Path(value)
     if path.is_absolute():
         return path.resolve()
-    sim_root = os.environ.get('V8_SIM_ROOT')
-    if sim_root and path.parts[:1] == ('sim_ws',):
-        return (Path(sim_root) / 'ws' / Path(*path.parts[1:])).resolve()
     root = Path(root) if root is not None else _asset_root()
     if root is None:
         raise FileNotFoundError('map asset root not configured for %s' % value)

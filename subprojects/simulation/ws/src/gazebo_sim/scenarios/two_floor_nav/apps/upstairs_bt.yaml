@@ -3,13 +3,13 @@
   "execution_mode": "simulation",
   "robot_id": "generic_sim",
   "name": "two_floor_upstairs_bt",
-  "graph": "sim_ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
-  "map_registry": "sim_ws/src/gazebo_sim/scenarios/two_floor_nav/registry.json",
+  "graph": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
+  "map_registry": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/registry.json",
   "map": {
     "id": "two_floor_nav",
     "version": 1
   },
-  "task": "sim_ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/upstairs.json",
+  "task": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/upstairs.json",
   "localization": {
     "source": "carrier"
   },
@@ -17,12 +17,12 @@
     "backend": "gazebo",
     "center_z": 0.3,
     "model_name": "app_carrier",
-    "model_path": "sim_ws/src/gazebo_sim/scenarios/two_floor_nav",
+    "model_path": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav",
     "snap_m": 0.03,
     "spawn": true,
-    "simulation_declaration": "sim_ws/src/simulation/config/sim_backends.yaml",
-    "world": "sim_ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
-    "world_launch": "sim_ws/src/gazebo_sim/launch/app_world.launch"
+    "simulation_declaration": "subprojects/simulation/ws/src/simulation/config/sim_backends.yaml",
+    "world": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
+    "world_launch": "subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch"
   },
   "visualization": {
     "markers": true,

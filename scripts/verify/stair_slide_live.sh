@@ -4,7 +4,7 @@
 set -u
 TAG=${1:?tag}; W=${2:?world}; MAPARG=${3:?map arg}; OUT=${4:?out dir}; SECS=${5:-45}
 PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/00c103552cb8e10efe65a155482a4fff926892ef26ab92488167c34870e613e6/install
-WORLD=/opt/ros1-slam/sim_ws/src/gazebo_sim/worlds/${W}.world
+WORLD=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/worlds/${W}.world
 mkdir -p "$OUT"
 
 source /opt/ros/noetic/setup.bash

@@ -31,7 +31,7 @@ log "上下文：$(grep -c 'average rate' "$EV/context.txt") 条速率读数（�
     --package-index fixtures/package_index.json \
     --out-plan "$EV/plan.json" --out-launch "$EV/graph.launch" ) > "$EV/plan.out" 2>&1
 if [ $? -ne 0 ]; then log "渲染失败，见 $EV/plan.out"; exit 0; fi
-# ★启动前收敛 ROS_PACKAGE_PATH★：冒烟环境里同时含 ws/src 与 sim_ws/src，同一包出现两次，
+# ★启动前收敛 ROS_PACKAGE_PATH★：冒烟环境里同时含 ws/src 与 subprojects/simulation/ws/src，同一包出现两次，
 # roslaunch 解析 include 时会抛 `multiple files named [x] in package [y]`（实测：图一起就退出、
 # 一个 /nav/* 话题都不出现）。这里只保留 profile src + overlay src + noetic，杜绝重复。
 source /opt/ros1-slam/tooling/far_overlay/env.sh >/dev/null 2>&1 || true

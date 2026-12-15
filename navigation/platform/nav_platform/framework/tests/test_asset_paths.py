@@ -8,9 +8,11 @@ F3 背景：app 夹具引用的 `ws/src/95_simulation/...` 在分仓后已不存
 `subprojects/simulation/ws/src/...`；引用失效会让 app_runner 直接 `E_EXEC_BACKEND`。
 """
 from nav_platform import resources
+import os
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = resources.repo_root()
 V8P = REPO / 'navigation/platform/nav_platform'
@@ -122,6 +124,20 @@ class SimulationDeclarationTest(unittest.TestCase):
             with self.subTest(app=app.name):
                 self.assertNotIn('ws/src/95_simulation', text,
                                  '%s 仍引用已拆分的 95_simulation 路径' % app.name)
+                legacy_alias = 'si' + 'm_ws'
+                self.assertNotIn(legacy_alias + '/', text,
+                                 '%s 仍引用已退役的旧路径别名' % app.name)
+
+    def test_simulation_root_env_is_ignored(self):
+        raw = {'carrier': {
+            'backend': 'gazebo',
+            'world_launch': 'subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch',
+            'simulation_declaration':
+            'subprojects/simulation/ws/src/simulation/config/sim_backends.yaml'}}
+        legacy_env = 'V8_' + 'SIM_ROOT'
+        with mock.patch.dict(os.environ, {legacy_env: '/nonexistent-sim-root'}):
+            resolved = resolve_sim_launch(raw, REPO)
+        self.assertTrue(resolved['declared'])
 
 
 if __name__ == '__main__':

@@ -108,7 +108,7 @@ def main():
             world_live = m.group(1) if m else None
         except Exception:
             world_live = None
-        # 路径可能落在 sim_ws 的部署副本上：以**内容 sha** 判等，路径不同但同内容也算一致
+        # 路径可能落在 subprojects/simulation/ws 的部署副本上：以**内容 sha** 判等，路径不同但同内容也算一致
         world_ok = False
         if world_live and os.path.isfile(world_live):
             same_path = os.path.realpath(world_live) == \

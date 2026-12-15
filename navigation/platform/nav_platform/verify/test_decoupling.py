@@ -3,8 +3,8 @@
 
 P1 navigation platform plus P2 simulation and P3 mapping/navigation
 visualization under subprojects/. Each keeps its own workspace and release; the
-platform repo is the single remote. Roots resolve from V8_SIM_ROOT and
-V8_CONSOLE_ROOT, defaulting to subprojects/simulation and subprojects/console.
+platform repo is the single remote. Roots default to subprojects/simulation and
+subprojects/console; the simulation path is canonical subprojects/simulation/ws.
 """
 import os
 import unittest
@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 P1 = REPO / 'navigation/platform/nav_platform'
-SIM_ROOT = Path(os.environ.get('V8_SIM_ROOT') or (REPO / 'subprojects' / 'simulation'))
+SIM_ROOT = REPO / 'subprojects' / 'simulation'
 CONSOLE_ROOT = Path(os.environ.get('V8_CONSOLE_ROOT') or (REPO / 'subprojects' / 'console'))
 P2 = SIM_ROOT / 'ws/src/simulation'
 CONSOLE = CONSOLE_ROOT / 'console'

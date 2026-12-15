@@ -32,9 +32,9 @@ x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 
 
 **运行时加固（2026-11-16 起，七个服务一个不落）**：日志走 `json-file` 轮转（`LOG_MAX_SIZE=10m` × `LOG_MAX_FILE=3`，单服务上限 30MB）；`security_opt: no-new-privileges:true`；`ulimits.core=0`（历史上有 154 枚 core dump 共 104.3GB 堆在 `ros1_ros_home` 卷里）；`mem_limit` 逐服务配置（sim/sim-viz 6g、roscore/slam 1g、rosbridge/web 512m），撞上限即被 OOM killer 终止而不是拖垮宿主。**注意**：`sim`/`sim-viz`/`rosbridge`/`web` 自写 `environment`/`volumes`，不能用 `<<: *ros-base`（YAML 合并键是整体覆盖不是深合并），加固项是逐项引用 `*ros-logging` / `*ros-security` 的——新增服务时别只想着挂 anchor。
 
-**仿真插件路径（2026-11-16 修）**：`GAZEBO_PLUGIN_PATH` 必须是 `sim_ws/devel/lib` 在前、`ws/devel/lib` 在后（`Dockerfile` ENV、`sim.sh`、`viz.sh` 三处一致）。原因是 11-14 物理分仓后 `ws/devel/lib` 里残留 11-02 编的 `liblivox_laser_simulation.so`：两份 `.so` 符号集完全相同、源码同一份，**唯一差别是编译期烧进 `.so` 的 `__FILE__` 路径**（旧件指向已不存在的 `ws/src/95_simulation`），插件 `Load()` 读 CSV 失败就 `return` ⇒ 话题照 advertise 但零数据。实测旧件优先 `/livox/lidar` 无消息、`sim_ws` 优先 9.8~10.05Hz。旧件已删（备份在 `~/.cache/legacy-liblivox_laser_simulation.so`，sha256 `8828670c…`），`entrypoint.sh` 另有一段幂等兜底。**判活体别看 `rostopic list`，要看 `rostopic hz`。**
+**仿真插件路径（2026-11-16 修，2026-12-15 canonical）**：`GAZEBO_PLUGIN_PATH` 必须是 `/opt/ros1-slam/subprojects/simulation/ws/devel/lib` 在前、`ws/devel/lib` 在后（`Dockerfile` ENV、`runtime_env.sh`、`sim.sh`、`viz.sh` 一致，历史别名挂载已退役）。原因是 11-14 物理分仓后 `ws/devel/lib` 里可能残留 11-02 编的 `liblivox_laser_simulation.so`：两份 `.so` 符号集完全相同、源码同一份，**唯一差别是编译期烧进 `.so` 的 `__FILE__` 路径**（旧件指向已不存在的 `ws/src/95_simulation`），插件 `Load()` 读 CSV 失败就 `return` ⇒ 话题照 advertise 但零数据。实测旧件优先 `/livox/lidar` 无消息、权威工作区优先 9.8~10.05Hz。旧件已删（备份在 `~/.cache/legacy-liblivox_laser_simulation.so`，sha256 `8828670c…`），`entrypoint.sh` 另有一段幂等兜底。**判活体别看 `rostopic list`，要看 `rostopic hz`。**
 
-ROS 服务共用新的 x86 目标卷 `ros1_x86_sim_build/devel/install/profiles`，分别挂载 `ws/build`、`ws/devel`、`ws/install`、`ws/.profiles/x86_sim`，绑定挂载 `navigation/scripts/docker/data/opt/note/tooling`（R4-07I-5 起 `ws/src` 已物理清空，容器不再挂载它）；2026-11-14 起 P2 子项目（subprojects/simulation）挂到 `/opt/ros1-slam/sim_ws`（工作区）与 `/opt/ros1-slam/sim_repo`（仓根只读）。 2026-11-15 起 P3 控制台源码 `subprojects/console/console` 只读挂到 `/opt/ros1-slam/scripts/console`，兼容 `voxel_stream` 等作业栈的旧命令路径。2026-11-14 起 `11313/11345` 只由 `sim-viz` 发布；`sim` 为 headless 门禁（`docker exec` 用容器内 master），不再抢宿主端口。两者共用 devel 卷，一次只编一套，运行可并存。`.dockerignore` 排除宿主构建物和本机地图，镜像不包含现场数据。
+ROS 服务共用新的 x86 目标卷 `ros1_x86_sim_build/devel/install/profiles`，分别挂载 `ws/build`、`ws/devel`、`ws/install`、`ws/.profiles/x86_sim`，绑定挂载 `navigation/scripts/docker/data/opt/note/tooling`（R4-07I-5 起 `ws/src` 已物理清空，容器不再挂载它）；2026-12-15 起仿真源码唯一权威路径为 `/opt/ros1-slam/subprojects/simulation/ws`（由 `../subprojects:/opt/ros1-slam/subprojects` 覆盖，历史别名挂载与旧路径环境变量已退役）。 2026-11-15 起 P3 控制台源码 `subprojects/console/console` 只读挂到 `/opt/ros1-slam/scripts/console`，兼容 `voxel_stream` 等作业栈的旧命令路径。2026-11-14 起 `11313/11345` 只由 `sim-viz` 发布；`sim` 为 headless 门禁（`docker exec` 用容器内 master），不再抢宿主端口。两者共用 devel 卷，一次只编一套，运行可并存。`.dockerignore` 排除宿主构建物和本机地图，镜像不包含现场数据。
 
 ## 二、构建
 
@@ -290,7 +290,7 @@ docker compose exec sim-viz bash -lc '
 export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
 export GAZEBO_MASTER_URI=http://127.0.0.1:11345
 roslaunch gazebo_sim m2_gazebo.launch gui:=true \
-  world:=/opt/ros1-slam/sim_ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world \
+  world:=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world \
   model_path:=/opt/ros1-slam/data/maps/worlds \
   spawn_x:=0 spawn_y:=-2.6 spawn_z:=0.15 spawn_yaw:=1.5708
 ```

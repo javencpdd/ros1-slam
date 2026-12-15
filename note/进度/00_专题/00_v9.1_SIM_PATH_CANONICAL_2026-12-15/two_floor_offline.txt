@@ -1,0 +1,18 @@
+## T-08 two_floor offline plan with new install prefix (recreated ros1-slam-sim)
+command: cd /opt/ros1-slam && for c in '' upstairs downstairs upper_detour blocked; do if [ -z "$c" ]; then n=default; args=''; else n=$c; args="--case $c"; fi; python3 -B scripts/sim/two_floor_nav.py $args --out /tmp/t08_offline_install/$n.json; echo "$n rc=$?"; done
+outer_rc=0
+{"ok": true, "case": "upstairs", "scope": "offline configuration/global planning only; no ROS or Gazebo started", "expected_refusal": null, "validation_error": null, "output": "/tmp/t08_offline_install/default.json"}
+default rc=0
+{"ok": true, "case": "upstairs", "scope": "offline configuration/global planning only; no ROS or Gazebo started", "expected_refusal": null, "validation_error": null, "output": "/tmp/t08_offline_install/upstairs.json"}
+upstairs rc=0
+{"ok": true, "case": "downstairs", "scope": "offline configuration/global planning only; no ROS or Gazebo started", "expected_refusal": null, "validation_error": null, "output": "/tmp/t08_offline_install/downstairs.json"}
+downstairs rc=0
+{"ok": true, "case": "upper_detour", "scope": "offline configuration/global planning only; no ROS or Gazebo started", "expected_refusal": null, "validation_error": null, "output": "/tmp/t08_offline_install/upper_detour.json"}
+upper_detour rc=0
+{"ok": true, "case": "blocked", "scope": "offline configuration/global planning only; no ROS or Gazebo started", "expected_refusal": "E_PLAN_NO_ROUTE", "validation_error": null, "output": "/tmp/t08_offline_install/blocked.json"}
+blocked rc=0
+default: ok=True case=upstairs expected_refusal=None map_sha256=d55bb73ca6611a72173a10d47929b6550de9361ead15a7f6fdbea7fbfd4a8717
+upstairs: ok=True case=upstairs expected_refusal=None map_sha256=d55bb73ca6611a72173a10d47929b6550de9361ead15a7f6fdbea7fbfd4a8717
+downstairs: ok=True case=downstairs expected_refusal=None map_sha256=d55bb73ca6611a72173a10d47929b6550de9361ead15a7f6fdbea7fbfd4a8717
+upper_detour: ok=True case=upper_detour expected_refusal=None map_sha256=d55bb73ca6611a72173a10d47929b6550de9361ead15a7f6fdbea7fbfd4a8717
+blocked: ok=True case=blocked expected_refusal=E_PLAN_NO_ROUTE map_sha256=794c3053cf4e784d9a41209bf6c83d8eedbc60683132e78247229b62a5a6e721

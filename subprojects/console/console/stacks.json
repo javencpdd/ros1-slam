@@ -9,7 +9,7 @@
       "master": "http://roscore:11312",
       "world": "m1_world.world",
       "cmd": "roslaunch gazebo_sim m1_gazebo.launch gui:=false",
-      "cmd_template": "roslaunch gazebo_sim m1_gazebo.launch gui:=false world:=/opt/ros1-slam/sim_ws/src/gazebo_sim/{world}",
+      "cmd_template": "roslaunch gazebo_sim m1_gazebo.launch gui:=false world:=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/{world}",
       "world_choices": [
         {
           "file": "m1_world.world",

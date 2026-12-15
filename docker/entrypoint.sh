@@ -52,18 +52,19 @@ if [ -z "${NAV_INSTALL_PREFIX:-}" ] && [ -d "${WS_ROOT}/navigation" ]; then
 fi
 
 # ---- 2.5 清掉分仓前的旧仿真插件（2026-11-16）----
-# 11-14 物理分仓把仿真源码从 ws/src 搬到 sim_ws/src，但 ws/devel/lib 里留着 11-02 编的
-# liblivox_laser_simulation.so。它与 sim_ws 那份符号集完全相同、源码同一份，**唯一差别是
+# 11-14 物理分仓把仿真源码从 ws/src 搬到 subprojects/simulation/ws/src（2026-12-15 起唯一权威
+# 路径；历史别名已退役），但 ws/devel/lib 里可能留着 11-02 编的
+# liblivox_laser_simulation.so。它与权威工作区那份符号集完全相同、源码同一份，**唯一差别是
 # 编译期烧进 .so 的 __FILE__ 路径**：旧件指向 ws/src/95_simulation（已不存在）⇒ 插件
 # Load() 读 CSV 失败就 return，话题照 advertise 但一条数据不发（静默降级，查起来最费时）。
-# 路径优先级已在 sim.sh/viz.sh/Dockerfile 改成 sim_ws 优先；这里再做一次「点名删旧件」，
+# 路径优先级已在 runtime_env/sim.sh/viz.sh/Dockerfile 改为权威工作区优先；这里再做一次「点名删旧件」，
 # 让两件事互为兜底。只删这一枚具名文件，不动 devel 卷里其它产物。
 _LEGACY_PLUGIN="${WS_DIR}/devel/lib/liblivox_laser_simulation.so"
-if [ -z "${NAV_INSTALL_PREFIX:-}" ] && [ -f "${_LEGACY_PLUGIN}" ] && [ -f "${WS_ROOT}/sim_ws/devel/lib/liblivox_laser_simulation.so" ]; then
+if [ -z "${NAV_INSTALL_PREFIX:-}" ] && [ -f "${_LEGACY_PLUGIN}" ] && [ -f "${WS_ROOT}/subprojects/simulation/ws/devel/lib/liblivox_laser_simulation.so" ]; then
     # 2026-11-18（M10）：加 || true。容器可能以非 root（HOST_UID）运行，若该产物
     # 属主是 root（历史构建留下的），rm 会失败；set -e 下会把整个 entrypoint 打断，
     # 表现成"容器起来就退出"。删不掉只说明它是旧的 root 产物，不该阻断启动。
-    rm -f "${_LEGACY_PLUGIN}" 2>/dev/null && echo "[entrypoint] 已清掉分仓前旧插件 ${_LEGACY_PLUGIN}（sim_ws 版本在位，不受影响）" || true
+    rm -f "${_LEGACY_PLUGIN}" 2>/dev/null && echo "[entrypoint] 已清掉分仓前旧插件 ${_LEGACY_PLUGIN}（权威工作区版本在位，不受影响）" || true
 fi
 
 # ---- 3. 目录与运行时环境变量 ----

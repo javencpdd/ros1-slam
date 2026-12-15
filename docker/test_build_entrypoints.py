@@ -188,26 +188,28 @@ class BuildEntrypointTests(unittest.TestCase):
                 # ④ 内存上限（值可不同，但不能缺席）
                 self.assertTrue(service.get("mem_limit"), name)
 
-    def test_gazebo_plugin_path_prefers_split_sim_workspace(self):
-        """回归：GAZEBO_PLUGIN_PATH 的 sim_ws 优先序由 runtime_env 统一保证。
+    def test_gazebo_plugin_path_prefers_authoritative_sim_workspace(self):
+        """回归：GAZEBO_PLUGIN_PATH 的权威仿真工作区优先序由 runtime_env 统一保证。
 
         2026-12-07 同步：`739ff89d` 起 GAZEBO_PLUGIN_PATH 不再由 sim.sh/viz.sh 各自
         硬编码，改由 `docker/runtime_env.sh` 统一导出；sim/viz 只需 source 该入口。
-        原缺陷（2026-11-16）语义不变：sim_ws/devel/lib 必须排在 ws/devel/lib 之前。
+        2026-12-15：仿真唯一权威路径为 /opt/ros1-slam/subprojects/simulation/ws，
+        其 devel/lib 必须排在 ws/devel/lib 之前。
         """
         runtime = (ROOT / "docker/runtime_env.sh").read_text()
         line = next(l for l in runtime.splitlines()
-                    if "GAZEBO_PLUGIN_PATH" in l and "sim_ws" in l and "=" in l
+                    if "GAZEBO_PLUGIN_PATH" in l and "subprojects/simulation/ws" in l and "=" in l
                     and not l.lstrip().startswith("#"))
         entries = [e.strip().strip('"') for e in line.split("=", 1)[1].split(":")]
         sim_idx = next((i for i, e in enumerate(entries)
-                        if e.endswith("/sim_ws/devel/lib")), None)
+                        if e.endswith("/subprojects/simulation/ws/devel/lib")), None)
         ws_idx = next((i for i, e in enumerate(entries)
-                       if e.endswith("/ws/devel/lib") and "sim_ws" not in e), None)
-        self.assertIsNotNone(sim_idx, "runtime_env.sh 缺 sim_ws/devel/lib 条目")
+                       if e.endswith("/ws/devel/lib") and "subprojects/simulation/ws" not in e), None)
+        self.assertIsNotNone(sim_idx, "runtime_env.sh 缺权威工作区 devel/lib 条目")
         self.assertIsNotNone(ws_idx, "runtime_env.sh 缺 ws/devel/lib 条目")
-        self.assertLess(sim_idx, ws_idx, "sim_ws 条目必须排在 ws 之前")
+        self.assertLess(sim_idx, ws_idx, "权威工作区条目必须排在 ws 之前")
         self.assertIn("GAZEBO_PLUGIN_PATH", (ROOT / "docker/Dockerfile").read_text())
+        self.assertIn("/opt/ros1-slam/subprojects/simulation/ws", (ROOT / "docker/Dockerfile").read_text())
         self.assertIn("runtime_env", (ROOT / "docker/sim.sh").read_text())
         # viz.sh 自 R4-02 起是转发壳；真身在 subprojects/visualization/launchers/viz.sh
         viz_launcher = (ROOT / "subprojects/visualization/launchers/viz.sh").read_text()

@@ -2,8 +2,8 @@
 # 卡 B 诊断：Stage A 同场景启用 faster_lio 只读状态 dump。
 # 生产 launch/yaml/vendored 不改；/tmp launch + smoke 副本，diff 与 sha 入证据。
 set -eu
-SRC_L=/opt/ros1-slam/sim_ws/src/gazebo_sim/launch/m2_mapping.launch
-SRC_S=/opt/ros1-slam/sim_ws/src/gazebo_sim/verify/m2_smoke.sh
+SRC_L=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/launch/m2_mapping.launch
+SRC_S=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh
 OUT_L=${STATE_LAUNCH:-/tmp/m2_mapping_state.launch}
 OUT_S=${STATE_SMOKE:-/tmp/m2_smoke_state.sh}
 DIFF=${STATE_DIFF:-/tmp/m2_state_diag.diff}
@@ -22,7 +22,7 @@ s = s.replace(needle, needle + '\n  <param name="debug/state_dump_en" value="tru
 p.write_text(s)
 PY
 cp "$SRC_S" "$OUT_S"
-sed -i 's|^SIM_PKG=.*|SIM_PKG=/opt/ros1-slam/sim_ws/src/gazebo_sim|' "$OUT_S"
+sed -i 's|^SIM_PKG=.*|SIM_PKG=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim|' "$OUT_S"
 sed -i "s|roslaunch gazebo_sim m2_mapping.launch|roslaunch $OUT_L|" "$OUT_S"
 diff -u "$SRC_L" "$OUT_L" > "$DIFF" || true
 diff -u "$SRC_S" "$OUT_S" >> "$DIFF" || true

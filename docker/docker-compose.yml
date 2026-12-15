@@ -118,16 +118,9 @@ x-ros-base: &ros-base
     - ../data:/opt/ros1-slam/data
     - ../opt:/opt/ros1-slam/opt
     - ../workspaces:/opt/ros1-slam/workspaces:ro   # 目标安装代际（由 NAV_INSTALL_PREFIX 显式选中）
-    # ---- P2 独立仿真仓（2026-11-14 物理分仓）：独立 catkin 工作区 ----
-    - ../subprojects/simulation/ws:/opt/ros1-slam/sim_ws
-    - ../subprojects/simulation:/opt/ros1-slam/sim_repo:ro
-    # ★ 2026-11-18 补：subprojects/ 整层也要可见。
-    #   framework/tests/test_framework.py 的默认根取
-    #   `FRAMEWORK.parents[4] / 'subprojects' / 'simulation'`（即 /opt/ros1-slam/subprojects/
-    #   simulation），而上面两条只把它挂成 sim_ws / sim_repo 两个别名 ⇒ 该路径不存在，
-    #   test_faster_lio_sim_and_real_configs_do_not_cross_load 在容器内恒红。
-    #   实测：设 V8_SIM_ROOT=/opt/ros1-slam/sim_repo 即绿，证明是挂载面缺失而非代码缺陷。
-    #   别名挂载保留（脚本与 launch 大量引用 sim_ws/sim_repo），本行只补“原路径也可见”。
+    # ---- P2 独立仿真仓：唯一权威路径 /opt/ros1-slam/subprojects/simulation/ws ----
+    # ★ 2026-11-18 补：subprojects/ 整层可见（framework/tests 默认根按原 canonical 路径取）。
+    #   2026-12-15：历史别名挂载与旧路径环境变量已退役，只保留下方原路径挂载。
     #   ★ 不能加 :ro ★：PYST 门禁用 py_compile 在源件旁写 __pycache__，只读会报
     #   Errno 30（实测 8 件 m2_*/stairstudy 全红，xargs 再把它转成 rc=123）。
     #   __pycache__ 已在 .gitignore:15，写进来不会污染仓库。
@@ -422,9 +415,7 @@ services:
       - ../data:/opt/ros1-slam/data
       - ../opt:/opt/ros1-slam/opt
       - ../workspaces:/opt/ros1-slam/workspaces:ro   # 目标安装代际（由 NAV_INSTALL_PREFIX 显式选中）
-      - ../subprojects/simulation/ws:/opt/ros1-slam/sim_ws
-      - ../subprojects/simulation:/opt/ros1-slam/sim_repo:ro
-      # 同 &ros-volumes 里那条：subprojects/ 整层可见（framework/tests 默认根按原路径取）
+      # 同 &ros-volumes：subprojects/ 整层可见（唯一权威仿真路径为 subprojects/simulation/ws）
       - ../subprojects:/opt/ros1-slam/subprojects
       # ---- 门禁面（同 &ros-volumes 里那段注释）----
       - ../note:/opt/ros1-slam/note

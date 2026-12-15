@@ -6,7 +6,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parents[1]
 SCENARIO = HERE / 'scenarios' / 'two_floor_nav'
-P2_ROOT = HERE.parents[2]
+REPO_ROOT = HERE.parents[4]
 
 
 def load(rel):
@@ -31,10 +31,10 @@ class InspectionTaskTests(unittest.TestCase):
     def test_app_and_graph_contract(self):
         app = load('apps/inspection_bt.yaml')
         self.assertEqual(app['schema'], 'navigation_app/v1')
-        self.assertEqual(app['task'], 'sim_ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/inspection.json')
+        self.assertEqual(app['task'], 'subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/inspection.json')
         self.assertEqual(app['mission_topic'], '/nav/bt/goal_mission')
         for key in ('graph', 'map_registry', 'task'):
-            host = P2_ROOT / app[key].replace('sim_ws/src/', 'ws/src/')
+            host = REPO_ROOT / app[key]
             self.assertTrue(host.is_file(), (key, host))
         graph = load('graphs/navigation_bt.yaml')
         bt = next(item for item in graph['instances'] if item['id'] == 'bt')

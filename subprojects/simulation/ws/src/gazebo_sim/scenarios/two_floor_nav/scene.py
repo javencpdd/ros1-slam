@@ -27,16 +27,9 @@ for folder in ('contracts', 'framework'):
     sys.path.insert(0, str(PLATFORM / folder))
 import support_map
 
-_LOGICAL_WS = ROOT / 'subprojects' / 'simulation' / 'ws'
-_SIM_ROOT = _LOGICAL_WS if _LOGICAL_WS.is_dir() else HERE.parents[3]
-try:
-    _REL = str((_SIM_ROOT / 'src' / 'gazebo_sim' / 'scenarios' / 'two_floor_nav').relative_to(ROOT))
-    _SIM_REL = str(_SIM_ROOT.relative_to(ROOT))
-except ValueError:
-    _REL = 'sim_ws/src/gazebo_sim/scenarios/two_floor_nav'
-    _SIM_REL = 'sim_ws'
-RELATIVE = os.environ.get('V8_SIM_RELATIVE', _REL)
-SIM_REL = os.environ.get('V8_SIM_RELATIVE_ROOT', _SIM_REL)
+_SIM_WS = ROOT / 'subprojects' / 'simulation' / 'ws'
+RELATIVE = str((_SIM_WS / 'src' / 'gazebo_sim' / 'scenarios' / 'two_floor_nav').relative_to(ROOT))
+SIM_REL = str(_SIM_WS.relative_to(ROOT))
 RESOLUTION = .2
 RADIUS = .30
 HEIGHT = .50

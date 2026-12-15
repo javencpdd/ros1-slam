@@ -43,9 +43,6 @@ def _path(value, root):
                 if '..' in suffix:
                     raise AppError('E_APP_PATH', text)
                 return Path(prefix) / 'share' / package / Path(*suffix)
-    sim_root = os.environ.get('V8_SIM_ROOT')
-    if sim_root and path.parts[:1] == ('sim_ws',):
-        return Path(sim_root) / 'ws' / Path(*path.parts[1:])
     return root / path
 
 

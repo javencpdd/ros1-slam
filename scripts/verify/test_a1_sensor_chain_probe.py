@@ -38,7 +38,7 @@ def passing_report():
             "nonadvancing": 0,
             "frames": {"frame_id": "camera_init", "child_frame_id": "body"},
         },
-        "loaded_plugins": {"/opt/ros1-slam/sim_ws/devel/lib/liblivox_laser_simulation.so": {}},
+        "loaded_plugins": {"/opt/ros1-slam/subprojects/simulation/ws/devel/lib/liblivox_laser_simulation.so": {}},
     }
 
 

@@ -8,7 +8,6 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export V8_REPO_ROOT="${V8_REPO_ROOT:-$(cd "$ROOT/../../.." && pwd)}"
-export V8_SIM_ROOT="${V8_SIM_ROOT:-$(cd "$ROOT/../.." && pwd)/simulation}"
 PIDFILE=/tmp/v8-console-agent.pid
 LOG=/tmp/v8-console-agent.log
 PORT="${LITE3_AGENT_PORT:-8780}"

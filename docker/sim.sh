@@ -16,7 +16,7 @@
 set -eo pipefail
 
 WS=/opt/ros1-slam
-SIM_PKG=$WS/sim_ws/src/gazebo_sim
+SIM_PKG=$WS/subprojects/simulation/ws/src/gazebo_sim
 MODE="${1:-smoke}"
 STAGE="${2:-}"
 
@@ -26,12 +26,10 @@ source /opt/ros1-slam/docker/runtime_env.sh
 ros1_runtime_env || { echo "[sim.sh] 运行环境加载失败（安装前缀无效？）" >&2; exit 1; }
 
 # ★ 2026-11-16 修（顺序有讲究，别把 ws 放回第一位）：
-#   11-14 物理分仓后，sim 的插件编在 sim_ws/devel/lib，而 ws/devel/lib 里还留着一份
-#   11-02 的旧产物 liblivox_laser_simulation.so。两者符号集完全相同、源码同一份，
-#   **唯一差别是编译期烧进 .so 的 __FILE__ 路径**：旧件指向 ws/src/95_simulation（分仓后
-#   已不存在）⇒ 插件 Load() 里读 CSV 失败后直接 return，话题照 advertise 但零数据。
-#   实测＝旧件优先时 /livox/lidar 无消息，sim_ws 优先时 10.05Hz。
-#   ⇒ sim_ws 必须排在前面，否则 m1 系列世界的仿真雷达是空转的。
+#   2026-12-15 起仿真源码唯一权威路径为 /opt/ros1-slam/subprojects/simulation/ws；其 devel/lib
+#   须排在 ws/devel/lib 之前，避免 11-02 旧产物 liblivox_laser_simulation.so 抢先加载（旧 .so 的
+#   编译期 __FILE__ 指向已不存在的 ws/src/95_simulation，插件 Load() 读 CSV 失败后直接 return，
+#   话题照 advertise 但零数据）。
 # Gazebo 插件/模型/资源路径由 ros1_runtime_env 按模式设置（安装模式指安装树）
 export LIBGL_ALWAYS_SOFTWARE=1
 
@@ -53,8 +51,8 @@ probe() {
     echo "--- 模型 ---"
     ls -d /usr/share/gazebo-11/models/sun /usr/share/gazebo-11/models/ground_plane 2>/dev/null || echo "sun/ground_plane 模型缺失（离线会去联网拉，必挂）"
     echo "--- 插件 .so ---"
-    ls -1 "${WS}/ws/devel/lib/liblite3_planar_drive.so" 2>/dev/null || echo "liblite3_planar_drive.so 缺失（未编译？）"
-    ls -1 "${WS}/ws/devel/lib/liblivox_laser_simulation.so" 2>/dev/null || echo "liblivox_laser_simulation.so 缺失（未编译？）"
+    ls -1 "${WS}/subprojects/simulation/ws/devel/lib/liblite3_planar_drive.so" "${WS}/ws/devel/lib/liblite3_planar_drive.so" 2>/dev/null | head -1 || echo "liblite3_planar_drive.so 缺失（未编译？）"
+    ls -1 "${WS}/subprojects/simulation/ws/devel/lib/liblivox_laser_simulation.so" "${WS}/ws/devel/lib/liblivox_laser_simulation.so" 2>/dev/null | head -1 || echo "liblivox_laser_simulation.so 缺失（未编译？）"
     ls -1 "${WS}/ws/devel/lib/livox_ros_driver2/livox_ros_driver2_node" 2>/dev/null || echo "livox_ros_driver2_node 缺失（未编译？）"
     echo "--- 端口（应为空）---"
     (ss -lnt 2>/dev/null || netstat -lnt 2>/dev/null) | grep -E '1131[123]|11345' || echo "11311/11312/11313/11345 均无监听 ✔"

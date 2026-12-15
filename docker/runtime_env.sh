@@ -7,8 +7,8 @@
 #
 # 判定：
 #   NAV_INSTALL_PREFIX 非空 ⇒ 安装模式：只 source 该前缀，Gazebo 插件/模型/资源
-#                              一律指向安装树；**不** source ws/devel、sim_ws/devel
-#   否则                   ⇒ 开发模式：沿用 ws/devel + sim_ws/devel（旧口径不变）
+#                              一律指向安装树；**不** source ws/devel、subprojects/simulation/ws/devel
+#   否则                   ⇒ 开发模式：沿用 ws/devel + subprojects/simulation/ws/devel（权威路径）
 #
 # 身份校验不在这里做（入口 entrypoint 负责），本脚本只负责「按模式加载」。
 # 安装模式下前置路径不存在会直接报错退出，不静默回退到 devel/源码。
@@ -70,14 +70,14 @@ ros1_runtime_env() {
         return 0
     fi
 
-    # ---- 开发模式（旧口径，逐字保留）----
+    # ---- 开发模式（权威路径 subprojects/simulation/ws）----
     # shellcheck disable=SC1091
     [ -f /opt/ros1-slam/ws/devel/setup.bash ] && source /opt/ros1-slam/ws/devel/setup.bash
     # shellcheck disable=SC1091
-    [ -f /opt/ros1-slam/sim_ws/devel/setup.bash ] && source /opt/ros1-slam/sim_ws/devel/setup.bash
-    export GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib
-    export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/sim_ws/src:/opt/ros1-slam/sim_ws/src/gazebo_sim/worlds
-    export GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/sim_ws/src
+    [ -f /opt/ros1-slam/subprojects/simulation/ws/devel/setup.bash ] && source /opt/ros1-slam/subprojects/simulation/ws/devel/setup.bash --extend
+    export GAZEBO_PLUGIN_PATH=/opt/ros1-slam/subprojects/simulation/ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib
+    export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/subprojects/simulation/ws/src:/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/worlds
+    export GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/subprojects/simulation/ws/src
     export _ROS1_RUNTIME_ENV_DONE=1
     return 0
 }

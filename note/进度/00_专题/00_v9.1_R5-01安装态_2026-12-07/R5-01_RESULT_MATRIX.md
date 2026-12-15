@@ -1,6 +1,6 @@
 # R5-01 结果矩阵（安装态，2026-12-08）
 
-> 最新更新时间：2026-12-11
+> 最新更新时间：2026-12-15
 
 - 任务：`T-20261208-02`（终版汇总）；前置 T-69/T-70/T-71/T-20261208-01。
 - **被审实现提交**：`b638d61a985a6efc3668af940f2143528cc01dac`；本文档提交时 HEAD
@@ -567,3 +567,18 @@
 > **成立**（背景主因）→ **L2「仿真地图/评测口径」**；③NDT 滑动**成立**（方差主因）→ **估计器线**。
 > 拟合值（sim_venue 隐含偏移 (5.0,4.2)）仅「诊断候选」。证据 `evidence_hdl_place_eval_2026-12-11/`；
 > 顺手关闭底账 N1（x10/x40/x50 注 v1/--frames 10）。**R5-01 出口仍未达。**
+
+## 36. 2026-12-15 T-20261215-08：仿真单一路径收敛（C）与 two_floor 运行级尝试
+
+> 主理人裁定方案 C：仿真唯一权威路径 `subprojects/simulation/ws`（容器同址）；退役旧别名挂载与旧路径环境变量；
+> 重建 x86_sim 安装代际并尝试 two_floor 五例运行级。旧 §1–§35 原文不回改；本节为新增同步。
+
+| 项 | 读数/结论 |
+| --- | --- |
+| 单一路径 | `app_config._path`/`nav_maps.registry` 去旧路径特例；`sim_backends.yaml` allowlist 仅 canonical；two_floor `scene.py`/`two_floor_nav.py` 固定 canonical；活面扫描 `sim_ws` 108→0、`sim_repo` 7→0、`V8_SIM_ROOT` 20→0、`V8_SIM_RELATIVE*` 3→0；无新增含 `v8` 路径 |
+| 运行时/容器 | compose 去 `sim_ws`/`sim_repo` 别名挂载只留 canonical；Dockerfile/runtime_env/entrypoint/sim/viz/verify/Console 路径同步；`ros1-slam-sim` 按更新 compose 重建、无 `sim_ws` 挂载 |
+| two_floor 工件 | `scene.py` 自检 `changed_or_missing=[]`；`test_scene.py` 15/15、`test_inspection_task.py` 2/2；`worlds/maps/geometry/tasks/configs` 12/12 SAME；apps/graphs/registry manifest sha 更新，路径 canonical |
+| 安装代际 | build_key `fc001114…`（`BUILD_RC=0`、identity/ready `95b0cd92…`）；`install/share/simulation/config/sim_backends.yaml` 与源同 sha `642375cf…`；容器 `verify_install.py` rc0；`docker/.env` 指向新代际（不再落旧 c2e0 副本） |
+| 运行级 | 五例离线 plan（新安装前缀）rc0，blocked `expected_refusal=E_PLAN_NO_ROUTE`；五例 `--execute` 均 rc=2、preflight rc=5（既有 `nav_isolation.py` 期望冻结 ISO 哈希 e1c9984d… 与实际 56276460… 失配；冻结件不改，改判据载体需授权）⇒ **运行级仍 NOT_RUN，无到达/拒绝判据，不宣称 PASS** |
+| 回归 | 容器平台路径套件 5/13/20/16 OK；`test_sim_scene` 6 OK + 9 场景；Console 43+7+JS ALL PASS、registry PASS、Docker 11 OK；`check_console` 仅既有 BT 基线红；nav_isolation/decoupling 既有基线失败未改判据 |
+| 边界 | 未改判据/容差/安全授权/真机；镜像未重建（源 Dockerfile 已改，exec 登录环境由 runtime_env 覆盖）；旧安装代际保留；R5-01 出口判定仍为「未达」 |

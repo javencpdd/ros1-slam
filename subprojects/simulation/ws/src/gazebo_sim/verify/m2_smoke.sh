@@ -6,7 +6,7 @@
 # Stage C（M2-3）     ：hdl 重定位 —— 建图存 sim_venue.pcd（样张备份/恢复 sha256 红线）→ /initialpose 注入
 #                       → ≤10s 收敛 ≤0.3m/10°，30s 观察窗无 >0.5m 单步跳变
 # 隔离域：ROS master 11313 + GAZEBO_MASTER_URI=11345（本会话 P10 仲裁值，见 L21 实际 export）；生产 11312 全程零监听；foxy 栈零接触。
-# 用法：bash /opt/ros1-slam/sim_ws/src/gazebo_sim/verify/m2_smoke.sh [stageA|stageB|stageC|all]（缺省 all；或 docker/sim.sh smoke）
+# 用法：bash /opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh [stageA|stageB|stageC|all]（缺省 all；或 docker/sim.sh smoke）
 #   批次驱动用同目录 m2_batch_runner.sh；整批复取用同目录 retake_driver.sh（现役入口全在包内）。/tmp/m2_payload 侧
 #   副本已就地改名 .STALE_do_not_run_20261008，旧用法行指的是停用路径（她 #14／R26 四；上一轮我漏落，根因见 02 坑31）。
 #   LOGDIR 落址口径（R34）：LOGDIR 仍在 /tmp（$PAYLOAD/logs-时间戳），**跑完即归档属驱动件的责任**——retake_driver.sh
@@ -15,7 +15,7 @@
 set -u
 PAYLOAD=/tmp/m2_payload
 # 2026-11-21：仿真包物理拆仓后旧绝对路径 /home/ros1-slam/ws/src/95_simulation 悬空（跑不了而非没跑）；
-# 改为按脚本自身位置自推导包根，布局再变不断链（容器内解析到 /opt/ros1-slam/sim_ws/src/gazebo_sim）。
+# 改为按脚本自身位置自推导包根，布局再变不断链（容器内解析到 /opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim）。
 SIM_PKG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MAP=/home/ros1-slam/data/maps/lite3.pcd
 VENUE=/home/ros1-slam/data/maps/sim_venue.pcd
@@ -38,8 +38,8 @@ if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
 else
   [ -f /home/ros1-slam/ws/devel/setup.bash ] && source /home/ros1-slam/ws/devel/setup.bash
   export ROS_MASTER_URI=http://127.0.0.1:11313 GAZEBO_MASTER_URI=http://127.0.0.1:11345
-  # 2026-11-21：拆仓后 livox 插件在 sim_ws/devel/lib（与 docker/sim.sh 同序：sim_ws → 主 ws → gazebo_ros）
-  export GAZEBO_PLUGIN_PATH=/opt/ros1-slam/sim_ws/devel/lib:/home/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib
+  # 2026-11-21：拆仓后 livox 插件在 subprojects/simulation/ws/devel/lib（与 docker/sim.sh 同序：权威仿真工作区 → 主 ws → gazebo_ros）
+  export GAZEBO_PLUGIN_PATH=/opt/ros1-slam/subprojects/simulation/ws/devel/lib:/home/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib
 fi
 if [ "$INSTALL_MODE" = "1" ]; then
   echo "[m2] MODE=install prefix=$NAV_INSTALL_PREFIX"
@@ -57,15 +57,15 @@ mark() { if [ "$1" = "1" ]; then NPMARK=$((NPMARK+1)); echo "[PASS] $2"; else NF
 # [R35 落地] 判据库与被测件的跑内指纹（R28 二 的实际兑现）。只打 harness 自身不够：批1 恰在改 xacro，
 #   单行自证无法断言「这跑跑的是哪一份被测件」；取不到件必须打 ABSENT 并记一条 mark 0，不许静默少打。
 # ★插件指纹必须打"实载的那一份"★（2026-11-27，/proc 为证）：m2_gazebo.launch 的
-# GAZEBO_PLUGIN_PATH 把 sim_ws/devel/lib 排第一，实测 gzserver 的 /proc/<pid>/maps 命中的是
-# /opt/ros1-slam/sim_ws/devel/lib/liblite3_planar_drive.so（sha fcc3852b…），
+# GAZEBO_PLUGIN_PATH 把 subprojects/simulation/ws/devel/lib 排第一，实测 gzserver 的 /proc/<pid>/maps 命中的是
+# /opt/ros1-slam/subprojects/simulation/ws/devel/lib/liblite3_planar_drive.so（sha fcc3852b…），
 # 而原先这里打的是 /home/ros1-slam/ws/devel/lib 那份（sha 19211b76…）——两者同尺寸不同 sha。
 # 这里按 GAZEBO_PLUGIN_PATH 的先后取第一个存在件，并在行里标出是哪一个。
 _plug=""
 if [ "$INSTALL_MODE" = "1" ]; then
   _dirs="$NAV_INSTALL_PREFIX/lib /opt/ros/noetic/lib"
 else
-  _dirs="/opt/ros1-slam/sim_ws/devel/lib /home/ros1-slam/ws/devel/lib"
+  _dirs="/opt/ros1-slam/subprojects/simulation/ws/devel/lib /home/ros1-slam/ws/devel/lib"
 fi
 for _d in $_dirs; do
   [ -f "$_d/liblite3_planar_drive.so" ] && { _plug="$_d/liblite3_planar_drive.so"; break; }
@@ -152,7 +152,7 @@ while True:
 PY
 }
 
-# ★不要重排 ROS_PACKAGE_PATH★（2026-11-27 实跑回退）：把 sim_ws/src 前置后，
+# ★不要重排 ROS_PACKAGE_PATH★（2026-11-27 实跑回退）：把 subprojects/simulation/ws/src 前置后，
 # stageC 在第一个 `/rslidar_points` 等待处就失败——说明容器实际部署用的是
 # `ws/.profiles/x86_sim/src` 那棵被构建过的树，python 侧 `roslaunch gazebo_sim` 依赖它的世界/插件布局。
 # 这属于"部署树 vs 源码树"的架构问题，不能用具名脚本顺手改环境来解决；

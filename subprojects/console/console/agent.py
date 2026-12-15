@@ -508,7 +508,7 @@ def start_stack(stack, selected_world=None):
     setup = (
         'source /opt/ros/noetic/setup.bash; '
         'source %s/ws/devel/setup.bash; '
-        '[ -f %s/sim_ws/devel/setup.bash ] && source %s/sim_ws/devel/setup.bash; '
+        '[ -f %s/subprojects/simulation/ws/devel/setup.bash ] && source %s/subprojects/simulation/ws/devel/setup.bash --extend; '
         'export ROS_MASTER_URI=%s; export ROS_HOSTNAME=$(hostname); '
         'cd %s; exec %s'
         % (paths.CONTAINER_ROOT, paths.CONTAINER_ROOT, paths.CONTAINER_ROOT,

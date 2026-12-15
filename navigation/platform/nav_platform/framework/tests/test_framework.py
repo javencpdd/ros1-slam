@@ -290,8 +290,8 @@ class FrameworkTests(unittest.TestCase):
         adapter = (repo / 'navigation/algorithms/mapping/faster_lio_adapter/launch/'
                    'mapping.launch').read_text()
         real = (repo / 'navigation/robots/bringup/launch/lio_mapping.launch').read_text()
-        sim_root = Path(os.environ.get('V8_SIM_ROOT') or (FRAMEWORK.parents[3] / 'subprojects' / 'simulation'))
-        sim = (sim_root / 'ws/src/gazebo_sim/launch/lio_sim.launch').read_text()
+        sim_root = repo / 'subprojects' / 'simulation' / 'ws'
+        sim = (sim_root / 'src/gazebo_sim/launch/lio_sim.launch').read_text()
         for text in (adapter, real, sim):
             self.assertIn('faster_lio_adapter', text)
         self.assertIn('config/mapping/faster_lio.yaml', real)
@@ -301,8 +301,8 @@ class FrameworkTests(unittest.TestCase):
         self.assertNotIn('faster_lio.yaml', adapter)
         self.assertNotIn('faster_lio_sim.yaml', adapter)
         self.assertNotIn('/home/ros1-slam', sim)
-        sim_root = Path(os.environ.get('V8_SIM_ROOT') or (FRAMEWORK.parents[3] / 'subprojects' / 'simulation'))
-        self.assertTrue((sim_root / 'ws/src/gazebo_sim/config/faster_lio_sim.yaml').is_file())
+        sim_root = repo / 'subprojects' / 'simulation' / 'ws'
+        self.assertTrue((sim_root / 'src/gazebo_sim/config/faster_lio_sim.yaml').is_file())
         for name in ('graph_2d.yaml', 'graph_3d_cache.yaml', 'graph_2d_loc_faster_lio.yaml',
                      'graph_faster_lio.yaml', 'graph_localization_compare.yaml',
                      'graph_2d_config.yaml'):

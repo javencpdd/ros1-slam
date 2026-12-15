@@ -5,7 +5,6 @@ schema: simulation_backends/v1
 backends:
   gazebo:
     world_launch_allowlist:
-      - sim_ws/src/gazebo_sim/launch/app_world.launch
       - subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch
     legacy_default:
       package: gazebo_sim

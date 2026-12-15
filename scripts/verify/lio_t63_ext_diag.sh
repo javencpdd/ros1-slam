@@ -2,7 +2,7 @@
 # lio_t63_ext_diag.sh —— T-63 在线外参估计开关 A/B：T-54 诊断链 + /tmp 根级 mapping/extrinsic_est_en 覆盖。
 set -eu
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SIM_PKG=${SIM_PKG:-/opt/ros1-slam/sim_ws/src/gazebo_sim}
+SIM_PKG=${SIM_PKG:-/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim}
 SRC_G=$SIM_PKG/launch/m2_gazebo.launch
 SRC_M=$SIM_PKG/launch/m2_mapping.launch
 SRC_S=$SIM_PKG/verify/m2_smoke.sh

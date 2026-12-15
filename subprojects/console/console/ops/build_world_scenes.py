@@ -26,7 +26,7 @@ CONSOLE = Path(__file__).resolve().parents[1]
 ROOT = CONSOLE.parent
 _PARENT = ROOT.parent
 REPO = Path(os.environ.get('V8_REPO_ROOT') or (_PARENT.parent)).resolve()
-SIM = Path(os.environ.get('V8_SIM_ROOT') or (_PARENT / 'simulation')).resolve()
+SIM = (_PARENT / 'simulation').resolve()
 DEFAULT_OUT = CONSOLE / 'ui/assets/data/worlds'
 WORLD_DIRS = [
     SIM / 'ws/src/gazebo_sim/worlds',

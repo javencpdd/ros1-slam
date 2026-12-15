@@ -20,8 +20,7 @@ console/test_*.py|js      # 契约/体素/任务事件/BT 配置
 | 变量 | 默认 | 用途 |
 | --- | --- | --- |
 | `V8_REPO_ROOT` | `../..` | P1 主仓根：`data/`、`docker/foxglove`、P1 `ws` |
-| `V8_SIM_ROOT` | `../simulation` | P2 子项目根（世界/场景） |
-| `V8_CONTAINER_ROOT` | `/opt/ros1-slam` | 容器内根（`ws/devel`、`sim_ws/devel`、`data`） |
+| `V8_CONTAINER_ROOT` | `/opt/ros1-slam` | 容器内根（`ws/devel`、`subprojects/simulation/ws/devel`、`data`） |
 | `V8_CONSOLE_DATA` | `$V8_REPO_ROOT/data/console` | 体素/栈运行数据 |
 | `V8_CONSOLE_RUN` | `/tmp/v8-console` | pid/log/备份 |
 
