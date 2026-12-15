@@ -32,3 +32,7 @@
 ## 三、Verdict
 
 **PASS（round2）**。被审 SHA `ac1ceb39`（父 `cf21a77d`）仅改动 3 份文档（README、note/04、r1 归档报告），代码/脚本/配置面 diff = 0；r1 唯一阻断 F1（ops 计数 5 误写）已订正为 4 passed 并如实说明 ops 目录 1F+5P（scenes 基线红），独立复跑 `test_world_registry` = 4 passed 与记录一致；`static_expand` 措辞已与实物四态逐字对齐；不回归抽查 `test_agent_contract` 18 passed、`world_registry --check` PASS（17 worlds / 2 maps / 20 bindings）、工作树干净。r1 结论中除 F1 外的所有 PASS/基线红/非阻断观察保持有效。T-20261215-05 复核收口通过。
+
+---
+
+机读绑定补全（归档注记，不改变 verdict）：被审提交完整 SHA-1 = ac1ceb39b5532077ad7fc9b50cd3d650e1000496（12 位前缀 ac1ceb39b553）；父提交 cf21a77dd34e434ff60bc987d834d5eec6cb2480。
