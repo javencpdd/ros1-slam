@@ -10,7 +10,7 @@ robot=lite3 = 0
 141
 
 ## 复算命令（F5 补注）
-- package-name 扫描：见本文件“-- package-name scan”前一行 grep 命令（navigation subprojects/simulation/ws/src scripts tooling docker configs web README.md；排除 note/、v3_isolation、nav_isolation、a5_v8x1、lite3_navigation、lite3_costmap）。
+- package-name 扫描命令：`grep -rInE "\blite3_(bringup|calibration|drivers|description|gazebo_sim|global_planning|global_far|local_planning|scan|localization|perception|tracking|task_tools)\b|\bv8_simulation\b|\bv8_grid\b" navigation subprojects/simulation/ws/src scripts tooling docker configs web README.md | grep -v __pycache__ | grep -vE "note/|v3_isolation|nav_isolation|a5_v8x1|lite3_navigation|lite3_costmap" | wc -l`（期望 0）。
 - 值面四项：`grep -rInE 'robot_id: lite3$|backend: lite3$' navigation subprojects/simulation/ws/src configs scripts tooling web --include=*.yaml --include=*.yml | grep -v __pycache__ | wc -l`；`grep -rIn 'robot=lite3' ... --include=*.py --include=*.cpp --include=*.h --include=*.sh | wc -l`；`grep -rIn '闭包=lite3' ... | wc -l`。
 - “141”行命令：`grep -rIn "\blite3\b" <同上扫描面> --include=*.py --include=*.sh --include=*.yaml --include=*.cpp --include=*.h --include=*.json | grep -v __pycache__ | grep -vE "lite3_planar|lite3-01|lite3\.local|lite3_ros_bridge|lite3\.pcd|lite3_navigation|lite3_costmap|a5_v8x1|v3_isolation" | grep -cE "v8\.[a-z_.]*lite3|lite3_slam|carrier_lite3|safety_arbiter\.lite3|/lite3/|lite3_nav|nav3d"`。
 

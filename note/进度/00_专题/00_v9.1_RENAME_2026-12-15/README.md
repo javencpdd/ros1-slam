@@ -91,7 +91,7 @@ m2 smoke（install 视图 `/sl03ws/install`、`--network none`，stageA）：
 | nav_isolation（`scripts/verify/`） | 9F/28P | 与 HEAD 基线同集（失败名逐项一致；根因是被测 `v3_isolation.sh` 的批准快照哈希 e1c9984d 与 HEAD 实际 56276460 失配，冻结件不改）；`tests_nav_isolation.txt` vs `tests_nav_isolation_baseline_HEAD.txt` |
 | nav_bt 主机测试 | rc=0 | `tests_bt_host.txt`（含 test_task_identity 改名样例编译运行） |
 
-`lint_notes.py`：断链 **40**（基线 40），`lint_notes.txt`。
+`lint_notes.py`：范围 707 份 md、断链 **40**（基线 40），`lint_notes.txt`。
 
 ## 5. 披露
 
