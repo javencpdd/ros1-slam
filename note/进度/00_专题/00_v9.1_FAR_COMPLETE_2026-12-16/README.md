@@ -25,6 +25,9 @@
   重基 `v3_isolation.sh` [9] 仅 prune 该目录、`nav_isolation.py` 批准 6 包并把该目录列入
   `THIRD_PARTY_SOURCES` 白名单；其它 planning 目录仍禁止源码（T3 自测注入 `alg.cpp` 仍红）。
   `--selftest` 10/10，`test_nav_isolation` 39 OK。
+- **L1 round1 范围订正**：round1 发现 `docker/docker-compose.yml` 改动越出任务卡初始白名单；
+  已通过 bridge 扩围登记 `docker/`（overlay 挂载清理属用户总目标下旧 overlay 清理）并补工作笔记，
+  原改动保留；`code_checks.txt` 范围声明与草稿行同步订正。
 - **附带修复**：提交 `cef4f4ad` 一并修复 T-04 的 `map2d_test_double` 未入
   `framework/fixtures/package_index.json` 导致 `test_framework` 红的问题（index 计数 43 real/10
   test_double，31 项全绿）。

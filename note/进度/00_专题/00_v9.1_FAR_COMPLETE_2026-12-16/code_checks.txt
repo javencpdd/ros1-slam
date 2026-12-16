@@ -2,7 +2,7 @@
 2026-12-16T15:52Z
 --- scope ---
 commits cef4f4ad (FAR upstream migration part + T-04 package_index hotfix) and 1e747497 (FAR adapter/scripts/guard/docs)
-all paths within card scope navigation/, tooling/, scripts/, docs/, note/04, note/07, note/进度/00_专题/
+paths: navigation/, tooling/, scripts/, docs/, note/04, note/07, note/进度/00_专题/; docker/docker-compose.yml was added to task scope after L1 round1 finding (bridge scope expansion docker/, work-note recorded)
 --- migration ---
 tooling/far_overlay/src/far_planner -> navigation/algorithms/planning/global/spatial/far_planner (38 source files + PROVENANCE)
 tooling/far_overlay/src/visibility_graph_msg -> navigation/algorithms/planning/global/spatial/visibility_graph_msg (+ PROVENANCE)
@@ -26,9 +26,7 @@ target_workspace plan --target robot: rc=0 35 packages incl far_planner/visibili
 bash -n 6 verify scripts OK; py_compile far_node/m2_no_motion_smoke OK; git diff --check 0
 --- docs lint / notes ---
 note/07 §九 appended isolation guard re-baseline; note/04 T-05 pending append
-lint_notes: md 751, 断链 41, 空件 0, rc=5 (baseline); compile_notes --check 568 != 537 rc=9 (existing baseline)
---- build (pending completion) ---
-generation key candidate: 9bc0467b73b9965092cee95e2cb1c0fb1a102e3ebb43aabfbd9f74cc4ad25d67 (fill after completion)
+lint_notes: md 751, 断链 41, 空件 0, rc=5 (baseline); compile_notes --check 569 != 537 rc=9 (existing baseline + +1 note/04 section)
 
 --- build completed (final) ---
 build_key=0da3e4aeb90c65b30872fc7176e5f321af82ff24a093854656ea10258c2771ec
@@ -44,3 +42,7 @@ source==install: far_stack.launch aa2c0044ce6eb932c29092076d9be46e9769c0b6f75d06
 rospack find (install env): far_planner/visibility_graph_msg/global_far -> install/share/*
 roslaunch --nodes global_far far_stack.launch -> /far_planner /global_far
 far_planner binary starts (waits for master; stopped)
+
+--- L1 round1 correction ---
+bridge scope expansion: docker/ added to T-20261216-05 (work-note recorded); docker/docker-compose.yml overlay mount cleanup stays.
+code_checks stale 9bc draft line removed; docs count aligned to 569 != 537; r1 FAIL report archived.
