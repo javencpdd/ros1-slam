@@ -1,8 +1,11 @@
-# FAR overlay 来源与依赖登记（2026-11-25）
+# FAR Planner 来源与依赖登记（2026-11-25；2026-12-16 内迁）
 
-> 本目录是**第三方件的独立 overlay**：只建 `far_planner` 与 `visibility_graph_msg`，
-> **不进** `ws/src` 的 catkin 闭包（`tooling/build/profiles.json` 的 roots 里没有它，
-> 也没有任何包 depend 它），因此对 support 后端零影响。
+> 2026-12-16（T-20261216-05）：`far_planner` 与 `visibility_graph_msg` 已从独立 overlay
+> (`tooling/far_overlay/`) 内迁至 `navigation/algorithms/planning/global/spatial/`，纳入 target
+> 构建闭包；不再依赖仓外 overlay 环境。相对上游固定 SHA，除下述本地适配提交外未改源码；
+> 本次仅给 `far_planner/CMakeLists.txt` 增加 `config/` 安装（保证安装态 `far_stack.launch`
+> 的 `$(find far_planner)/config/default.yaml` 可解析），并在 `global_far/package.xml` 增加
+> `far_planner` 运行依赖。
 
 ## 1. 上游与版本锁定（2026-11-25 补齐）
 
@@ -21,7 +24,7 @@
 ```bash
 curl -sSL https://codeload.github.com/MichaelFYang/far_planner/tar.gz/2799b6964c141cacd1c32a14b19bc7abffbe0e52 -o /tmp/up.tar.gz
 tar -xzf /tmp/up.tar.gz -C /tmp && cd /tmp/far_planner-2799b6964c141cacd1c32a14b19bc7abffbe0e52
-# 与本仓 tooling/far_overlay/src/<pkg> 逐文件 sha256 对表
+# 与 git 历史 tooling/far_overlay/src/<pkg>（现 navigation/.../spatial/<pkg>）逐文件 sha256 对表
 ```
 
 实测结果（2026-11-25）：`far_planner` **38/38 件字节相同**、`visibility_graph_msg` **4/4 件字节相同**，
@@ -44,26 +47,24 @@ tar -xzf /tmp/up.tar.gz -C /tmp && cd /tmp/far_planner-2799b6964c141cacd1c32a14b
 ★更正一处口径★：任务书写的是 "far_planner + far_planner_msgs"，但**上游没有 `far_planner_msgs`
 这个包**（`find` 零命中，`package.xml` 里也没有该依赖）；真正的消息依赖是 `visibility_graph_msg`。
 
-## 3. 独立构建
+## 3. 构建（2026-12-16 起：随 target 构建闭包，旧 overlay 步骤仅作历史）
 
 ```bash
-bash tooling/far_overlay/build.sh          # 内部 catkin_make --extend <ws>/devel
+# 现行：由 target_workspace.py 统一构建 x86_sim / robot 闭包（profiles 已登记 local_packages）
+python3 -B scripts/build/target_workspace.py plan --target x86_sim
+# 旧 overlay（已迁移停用）：bash tooling/far_overlay/build.sh
 ```
 
-★`--extend` 不是可选项★：不加它，overlay 生成的 `setup.sh` 会把 `ROS_PACKAGE_PATH`
-覆盖成「overlay + /opt/ros」，ws 的包全部消失；实测表现为 `rospack find nav_platform` not found、
-`roslaunch nav_platform far_stack.launch` 报 "neither a launch file..."。
+旧 overlay 的 `--extend`/环境补回说明保留在 git 历史；内迁后由构建器生成隔离视图与安装前缀，
+不再需要仓外 overlay 路径。产物归 `workspaces/navigation/<target>/<abi>/<build_key>/`。
 
-产物（git 忽略）：`tooling/far_overlay/{build,devel,install,logs}`。
-
-## 4. 装配读数（2026-11-25 实测）
+## 4. 装配读数（2026-11-25 历史 overlay 实测，保留作沿革）
 
 ```bash
+# 历史 overlay 步骤（已迁移停用）；现行从 target 安装前缀 source setup.bash
 source /opt/ros/noetic/setup.bash
-source <ws>/devel/setup.bash
-source tooling/far_overlay/devel/setup.bash
-export ROS_PACKAGE_PATH=<ws>/.profiles/x86_sim/src:tooling/far_overlay/src:$ROS_PACKAGE_PATH
-roscore -p 11399 & roslaunch nav_platform far_stack.launch
+source <generation>/install/setup.bash
+roscore -p 11399 & roslaunch global_far far_stack.launch
 ```
 
 | 项 | 读数 |
@@ -73,25 +74,11 @@ roscore -p 11399 & roslaunch nav_platform far_stack.launch
 | 订阅面 | `/odom_world`(Odometry)、`/goal_point`(PointStamped)、`/scan_cloud`(PointCloud2) 等，与 far_stack.launch 头注的六话题契约一致 |
 | 日志 | `**************** STATIC ENV PLANNING ****************` ⇒ 地形/可见图初始化进入规划态 |
 
-## 5. 运行期环境接缝（2026-11-25 实测，必须照做）
+## 5. 运行期环境接缝（历史 overlay 记录，2026-12-16 后由 target 构建器统一环境取代）
 
-独立 overlay 的 `setup.bash` 会**覆盖**两处路径，导致 ws 侧节点或 FAR 节点找不到：
-
-| 症状 | 原因 | 正解 |
-| --- | --- | --- |
-| `rospack find nav_platform` not found、roslaunch 说 far_stack.launch 不是 launch 文件 | overlay setup 把 `ROS_PACKAGE_PATH` 覆盖成「overlay + /opt/ros」 | 补 `ROS_PACKAGE_PATH=<ws>/.profiles/x86_sim/src:<overlay>/src:$ROS_PACKAGE_PATH` |
-| `Cannot locate node of type [bt_console]` | `CMAKE_PREFIX_PATH` 同样被覆盖，ws 的 C++ 可执行找不到 | 补 `CMAKE_PREFIX_PATH=<ws>/devel:<ws>/.profiles/x86_sim/devel:$CMAKE_PREFIX_PATH` |
-| `multiple files named [far_stack.launch] in package [nav_platform]` | 同一条路径在 `ROS_PACKAGE_PATH` 里出现两次 | 不要把 profile src 重复 prepend |
-
-固定顺序：
-
-```bash
-source /opt/ros/noetic/setup.bash
-source <ws>/devel/setup.bash
-source tooling/far_overlay/devel/setup.bash          # 会覆盖上面两处
-export ROS_PACKAGE_PATH=<ws>/.profiles/x86_sim/src:tooling/far_overlay/src:$ROS_PACKAGE_PATH
-export CMAKE_PREFIX_PATH=<ws>/devel:<ws>/.profiles/x86_sim/devel:$CMAKE_PREFIX_PATH
-```
+旧 overlay 的 `setup.bash` 会覆盖路径（症状见 git 历史）；现行构建闭包安装后由
+`<generation>/install/setup.bash` 统一提供 `far_planner` 与 `visibility_graph_msg`，
+不再手写 overlay 路径追加。旧命令保留在本文件 git 历史供追溯。
 
 ## 6. P2 验收结论（2026-11-25 实测）
 
@@ -111,3 +98,10 @@ export CMAKE_PREFIX_PATH=<ws>/devel:<ws>/.profiles/x86_sim/devel:$CMAKE_PREFIX_P
 
 ★不据上表声称 FAR 具备 3D 导航能力★：只证明「包可用、接线对、图在规划、路径两点有效、取消闭环」。
 运动与到达的阻断点在 `local` 侧（输出恒零），与本 overlay 无关，属 v8 local_native 侧待查项。
+
+## 本地适配提交（已核对当前源码差异）
+
+- `7befe73e` / `48e6a3c7` / `57b42a7b`：FAR 原生请求身份（`/far/goal_task` → `/far/waypoint_tagged`，
+  JSON `request_id/gen/point/stamp`）、取消/到达兼容与 `header.seq` 身份修复；用于 v9 WaypointStream
+  任务身份闸门。详细边界见仓库 `note/04_配置改动diff.md` 与 FAR 相关测试。
+- 2026-12-16 `T-20261216-05`：目录内迁 + `config/` 安装；其余上游文件保持原字节。

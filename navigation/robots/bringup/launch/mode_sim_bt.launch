@@ -27,7 +27,8 @@
   <!-- 透传给 m2_sim_base 的 TF 阴性对照口子（G5c1/TF 结构门标定用；缺省 fresh）。 -->
   <arg name="tf_source" default="fresh"/>
   <!-- 全局后端二选一（T-20261122-02 R4）：support 走本仓支撑图规划器（缺省），
-       far 走第三方 FAR overlay。同一棵 BT、同一条安全链、同一个局部规划器，只换全局那一节。 -->
+       far 走仓内 FAR（navigation/algorithms/planning/global/spatial/far_planner + 适配器）。
+       同一棵 BT、同一条安全链、同一个局部规划器，只换全局那一节。 -->
   <arg name="global_backend" default="support"/>
   <!-- 外部到达信号（std_msgs/Bool）。空＝BT 用位姿判据；far 后端必须显式给，
        否则 far 的到达自报发出来也没人听，BT 仍按 xy 距离判，多层场景会提前成功。 -->
@@ -70,7 +71,7 @@
 
   <!-- 5) 全局规划节：二选一（default=support，零回归）。
        support：本仓支撑图规划器，订阅 /nav/global/goal（demo 链 BT 直发口）＋ start ＋ map。
-       far：第三方 FAR overlay，地形与航点由 run_global_far.py 转；参数与话题默认值
+       far：仓内 FAR 后端，地形与航点由 run_global_far.py 转；参数与话题默认值
             在 far_stack.launch 里，且必须与 manifest_global_far.json 的 port topic 逐字相同。 -->
   <group if="$(eval arg('global_backend') == 'support')">
     <node pkg="global_planning" type="run_topic_node.py" name="global_planner" output="screen"/>

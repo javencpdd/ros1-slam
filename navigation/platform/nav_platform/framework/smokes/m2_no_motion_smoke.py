@@ -69,20 +69,9 @@ def main():
     # PYTHONPATH/LD_LIBRARY_PATH 从 devel 提供。
     src_roots = [p for p in (Path('/opt/ros1-slam/navigation'),
                              Path('/opt/ros1-slam/ws/src')) if p.is_dir()]
-    far_overlay = Path('/opt/ros1-slam/tooling/far_overlay')
     if src_roots:
         paths = [str(p) for p in src_roots]
         prefixes = ['/opt/ros/noetic']
-        if (far_overlay / 'devel').is_dir():
-            paths.append(str(far_overlay / 'src'))
-            prefixes.insert(0, str(far_overlay / 'devel'))
-            for key, value in (
-                    ('LD_LIBRARY_PATH', far_overlay / 'devel/lib'),
-                    ('PYTHONPATH',
-                     far_overlay / 'devel/lib/python3/dist-packages')):
-                if value.is_dir():
-                    os.environ[key] = str(value) + (
-                        ':' + os.environ[key] if os.environ.get(key) else '')
         paths.append('/opt/ros/noetic/share')
         os.environ['ROS_PACKAGE_PATH'] = ':'.join(paths)
         os.environ['CMAKE_PREFIX_PATH'] = ':'.join(prefixes)

@@ -43,13 +43,8 @@ mkdir -p "$OUT"
 source /opt/ros/noetic/setup.bash
 source "$PRODUCT/setup.bash"
 export NAV_INSTALL_PREFIX="$PRODUCT"
-# FAR 规划器独立空间（tooling/far_overlay，干净检出可经其 build.sh 重建）。
-# 注意：该空间的 setup.bash 会把 PYTHONPATH 重写为仅自身+underlay，故显式追加三路路径。
-if [ -d "$REPO/tooling/far_overlay/devel" ]; then
-  export ROS_PACKAGE_PATH="$REPO/tooling/far_overlay/src:$REPO/tooling/far_overlay/devel/share:$ROS_PACKAGE_PATH"
-  export LD_LIBRARY_PATH="$REPO/tooling/far_overlay/devel/lib:$LD_LIBRARY_PATH"
-  export PYTHONPATH="$REPO/tooling/far_overlay/devel/lib/python3/dist-packages:$PYTHONPATH"
-fi
+# 2026-12-16（T-20261216-05）：FAR 上游已内迁至 navigation/algorithms/planning/global/spatial，
+# 随 --product 安装闭包提供，不再单独追加 overlay 路径。
 export ROS_MASTER_URI="http://127.0.0.1:$PORT"
 export ROS_HOME="${ROS_HOME:-$(mktemp -d)}"
 export PYTHONNOUSERSITE=1

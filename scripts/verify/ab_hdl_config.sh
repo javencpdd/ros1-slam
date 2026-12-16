@@ -45,8 +45,8 @@ run_case() {  # $1=hdl|no-hdl
   ( cd "$W/navigation/platform/nav_platform/framework" && \
     python3 cli.py plan fixtures/manifests "$GRAPH" --package-index fixtures/package_index.json \
       --out-plan "$d/plan.json" --out-launch "$d/graph.launch" ) > "$d/plan.out" 2>&1
-  export ROS_PACKAGE_PATH="$W/ws/.profiles/x86_sim/src:$W/tooling/far_overlay/src:/opt/ros/noetic/share"
-  export LD_LIBRARY_PATH="$W/tooling/far_overlay/devel/lib:${LD_LIBRARY_PATH:-}"
+  export ROS_PACKAGE_PATH="$W/ws/.profiles/x86_sim/src:/opt/ros/noetic/share"
+  export LD_LIBRARY_PATH="$W/ws/devel/lib:${LD_LIBRARY_PATH:-}"
   roslaunch --screen "$d/graph.launch" > "$d/graph.log" 2>&1 &
   sleep 28
 

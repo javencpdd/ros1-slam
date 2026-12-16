@@ -136,7 +136,7 @@ say "[8] ★★ canonical 源根扫描 /home/ysc 硬编码（v3 新增：覆盖�
 if [ "${#ROOTS[@]}" -gt 0 ]; then grep -rln "/home/ysc" "${ROOTS[@]}" 2>/dev/null && FAIL=1; fi
 say "[9] ★★ navigation/algorithms/planning 壳包禁算法源码（v4 新增，N2/§2.6 硬规则 b：policy 层零 .cpp/.cc/.h；T-20261215-11 重基 canonical）"
 if [ -e "$ISO_ROOT/ws/src/40_navigation" ]; then echo "  legacy ws/src/40_navigation present"; FAIL=1; fi
-HITS=$(find "$NAV_SRC/algorithms/planning" \( -name "*.cpp" -o -name "*.cc" -o -name "*.h" \) 2>/dev/null)
+HITS=$(find "$NAV_SRC/algorithms/planning" -path "$NAV_SRC/algorithms/planning/global/spatial/far_planner" -prune -o \( -name "*.cpp" -o -name "*.cc" -o -name "*.h" \) -print 2>/dev/null)
 [ -n "$HITS" ] && { echo "  命中算法源码文件："; echo "$HITS"; FAIL=1; }
 say "[10] ★★ 全变量与库解析来源核对（v5.3 §0.8 收编 A34③乙 ⇒ 待办 #121；四变量**全表逐段**＋rospack 全量＋python import 来源）"
 ISO_ROOT="${ISO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"

@@ -10,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-LEGACY_SHA = '4d944694fba7c7290d68287bbec2da9ccad76c8ef8f4c2f5c26cf872ad6101c0'
+LEGACY_SHA = 'ba04d433002305112274d48bbfe48ca88ba6e7682f0f92e86b17044f371eca87'
 CMAKE_SHA = '64a1cd98637364e4690d5b6f3eb20c7e328b29711cb55782a0aa2dcfbb8c698c'
 # 2026-11-21（真人勾选⑥）：costmap 插件包移出 40_navigation、移入 30_perception；
 # 政策层恢复「零源码」，插件契约改在新层校验（包名/导出/CMake 快照不变）。
@@ -25,8 +25,12 @@ PLUGIN_LIVE_REL = 'navigation/algorithms/perception/lite3_costmap_layers'
 PLUGIN_ARCHIVE_REL = 'archive/2026-11-22_lite3_costmap_layers'
 LEGACY_PLANNING_REL = 'ws/src/40_navigation'
 LEGACY_PLUGIN_LIVE_REL = 'ws/src/30_perception/lite3_costmap_layers'
-PACKAGES = {'global_planning', 'global_far', 'local_planning', 'scan'}
+PACKAGES = {'global_planning', 'global_far', 'far_planner', 'visibility_graph_msg',
+            'local_planning', 'scan'}
 SOURCES = set()
+# T-20261216-05：FAR 上游核心（BSD）内迁到 planning/global/spatial 后，
+# 仅该第三方算法目录可含 .cpp/.h；其它 planning 壳包仍零源码。
+THIRD_PARTY_SOURCES = ('global/spatial/far_planner/',)
 SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.c++', '.CPP', '.h', '.hh', '.hpp', '.hxx', '.C', '.H'}
 PLUGIN_NAME = 'lite3_costmap_layers'
 
@@ -110,8 +114,10 @@ def check_navigation(root):
         raise ValueError('duplicate package identity: ' + repr(sorted(found_packages)))
     if set(found_packages) != PACKAGES:
         raise ValueError('package set mismatch: ' + repr(sorted(set(found_packages))))
-    if found_sources != SOURCES:
-        raise ValueError('source set mismatch: ' + repr(sorted(found_sources)))
+    unexpected = {rel for rel in found_sources
+                  if not rel.startswith(THIRD_PARTY_SOURCES)}
+    if unexpected != SOURCES:
+        raise ValueError('source set mismatch: ' + repr(sorted(unexpected)))
     plugin_state = check_plugin_placement(root)
     print('[9-v8] approved packages=%d sources=%d; plugin %s'
           % (len(PACKAGES), len(SOURCES), plugin_state), flush=True)

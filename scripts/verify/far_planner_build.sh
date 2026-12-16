@@ -11,16 +11,19 @@
 #   2) 正式产物 devel/lib/far_planner/far_planner 的 sha256 前后不变
 set -euo pipefail
 
-OVERLAY=${OVERLAY:-/opt/ros1-slam/tooling/far_overlay}
-B="$OVERLAY/build/far_planner/CMakeFiles/far_planner.dir"
-OUT=${OUT:-$OVERLAY/devel/.dbg}
-OFFICIAL="$OVERLAY/devel/lib/far_planner/far_planner"
+REPO=${REPO:-/opt/ros1-slam}
+GEN_ROOT="${FAR_BUILD_ROOT:-$(ls -dt "$REPO"/workspaces/navigation/x86_sim/*/*/ 2>/dev/null | head -1)}"
+[ -n "$GEN_ROOT" ] || { echo "FATAL: 未找到 FAR 构建代际，请设 FAR_BUILD_ROOT" >&2; exit 2; }
+B="$GEN_ROOT/build/far_planner/CMakeFiles/far_planner.dir"
+OUT=${OUT:-$GEN_ROOT/devel/.dbg}
+OFFICIAL="$GEN_ROOT/devel/lib/far_planner/far_planner"
+PKG_SRC="$REPO/navigation/algorithms/planning/global/spatial/far_planner"
 
 mkdir -p "$OUT"
 [ -f "$OFFICIAL" ] || { echo "FATAL: 正式产物不存在 $OFFICIAL" >&2; exit 2; }
 BEFORE=$(sha256sum "$OFFICIAL" | cut -d' ' -f1)
 
-/usr/bin/python3 - "$B" "$OUT" "$OVERLAY/src/far_planner" <<'PYEOF'
+/usr/bin/python3 - "$B" "$OUT" "$PKG_SRC" <<'PYEOF'
 import os
 import shlex
 import subprocess

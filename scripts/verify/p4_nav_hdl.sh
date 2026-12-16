@@ -65,36 +65,12 @@ if [ -n "${P4_WS_SETUP:-}" ]; then
   source "$P4_WS_SETUP"
   PREFIX=$(cd "$(dirname "$P4_WS_SETUP")" && pwd)
   export GAZEBO_PLUGIN_PATH="$PREFIX/lib:/opt/ros/noetic/lib"
-  # 2026-12-10（T-20261210-10）：install-only 标记交给 env.sh——它据此拒绝 ws 旧视图
-  # （devel/profiles）并补回 install 前缀；否则 overlay setup 覆盖后 install share 丢失，
-  # 安装树里只在 lib/ 的 py 节点 roslaunch 报 cannot launch。
-  export FAR_INSTALL_PREFIX="$PREFIX"
 else
-  unset FAR_INSTALL_PREFIX  # 开发态默认行为不变：env.sh 走 ws/devel 旧分支
   source $WS/devel/setup.bash
 fi
-# ★FAR 后端需要 overlay，且必须在这里补★：`$WS/devel/setup.bash` 会把 ROS_PACKAGE_PATH
-# **重置**成它自己那套，调用方在外面 source 过的 overlay 路径会被抹掉 ⇒ roslaunch 报
-# `Resource not found: far_planner`、整图 0 节点（实测两轮都是这条）。
-# 只在图里确实引用 far_planner 时追加，support 组合行为完全不变。
-# 判据用"overlay 目录存在"而不是 grep 图内容：图里写的是组件名（nav.fw.global_far），
-# 字面 far_planner 只出现在 manifest 与被 include 的 launch 里，grep 图必然落空（实测踩到）。
-# overlay/src 只含 far_planner 与其 msgs，与主 ws 无重叠，无条件追加是安全的。
-if [ -d "$REPO/tooling/far_overlay/src" ]; then
-  # ★统一入口（裁决①）★：不要手写追加。overlay 的 setup.bash 会**覆盖**四个变量，
-  # 少任何一个都致命：ROS_PACKAGE_PATH（找不到包）/ CMAKE_PREFIX_PATH（找不到 ws 的 C++ 可执行）
-  # / LD_LIBRARY_PATH（nodelet dlopen 失败）/ PYTHONPATH（sim_adapter 起不来）。
-  # `tooling/far_overlay/env.sh` 就是为此写的：source 两边后显式补回并去重。
-  # shellcheck disable=SC1090
-  source "$REPO/tooling/far_overlay/env.sh"
-  say "[env] far_planner pkg=$(rospack find far_planner 2>/dev/null)"
-  FB="$REPO/tooling/far_overlay/devel/lib/far_planner/far_planner"
-  if [ -f "$FB" ]; then
-    say "[env] far_planner bin=$(readlink -f "$FB") sha256=$(sha256sum "$FB" | cut -c1-16)"
-  else
-    say "[env] WARN: 未找到 far_planner 可执行（$FB）"
-  fi
-fi
+# 2026-12-16（T-20261216-05）：far_planner/visibility_graph_msg 已内迁至
+# navigation/algorithms/planning/global/spatial，随目标构建闭包安装，不再 source overlay。
+say "[env] far_planner pkg=$(rospack find far_planner 2>/dev/null)"
 export ROS_MASTER_URI=${ROS_MASTER_URI:-http://127.0.0.1:11313}
 
 LAUNCH=$EV/graph.launch

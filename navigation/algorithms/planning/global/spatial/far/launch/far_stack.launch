@@ -1,10 +1,11 @@
 <launch>
-  <!-- FAR 全局后端（第三方 overlay 版，T-20261122-02 R4②）。
+  <!-- FAR 全局后端（上游 far_planner，2026-12-16 内迁至
+       navigation/algorithms/planning/global/spatial/far_planner，随 target 构建闭包安装）。
 
-       上游 MichaelFYang/far_planner @ melodic-noetic（固定 sha 2799b696），按 overlay 部署在
-       /home/jack/far_overlay，不进本仓 catkin 闭包。本文件是它与 v8 契约之间的唯一接缝：
-       上游只认 /odom_world、/terrain_cloud、/scan_cloud、/goal_point、/way_point、
-       /far_reach_goal_status 六个绝对话题，语义地形与两点路径都由 run_global_far.py 转。
+       上游 MichaelFYang/far_planner @ melodic-noetic（固定 sha 2799b696，BSD）在本仓内
+       与 v8 契约之间由本文件与适配器对接：上游只认 /odom_world、/terrain_cloud、/scan_cloud、
+       /goal_point、/way_point、/far_reach_goal_status（以及带身份的 /far/goal_task、
+       /far/waypoint_tagged），语义地形与两点路径都由 run_global_far.py 转。
 
        ★ 端口话题的 arg 默认值必须与 manifest_global_far.json 的 port topic 逐字相同 ★
        v8 framework 对 launch.kind=include 的实例**不生成 remap**（render.py 的 include 分支
@@ -73,7 +74,7 @@
   <arg name="terrain_flatten" default="true"/>
 
   <!-- 4) 上游主节点。不复用上游 far_planner.launch：它连带起 rviz 与 graph_decoder，
-          两者都不在最小包集里。 -->
+          两者都不在最小包集里。config/ 已安装到包 share，安装态 $(find far_planner) 可解析。 -->
   <node pkg="far_planner" type="far_planner" name="far_planner" output="screen">
     <rosparam command="load" file="$(find far_planner)/config/$(arg config).yaml"/>
     <!-- 三处必须覆盖上游默认值，写在 load 之后才生效 -->

@@ -238,5 +238,52 @@ class FarReferenceTest(unittest.TestCase):
         self.assertIsNone(self.adapter.waypoint_reference('map', 10.7))
 
 
+class DefaultReferenceTests(unittest.TestCase):
+    """Standalone goal_task without reference_identity still gets a valid WaypointStream envelope."""
+
+    def test_goal_task_without_reference_identity_gets_valid_envelope(self):
+        task = {
+            'mission_id': 7, 'execution_generation': 2, 'frame': 'map',
+            'request_id': 'req-7', 'task_id': 'task-7', 'session_id': 'session-1',
+            'robot_id': 'probe', 'capability_version': 'capability-1',
+            'map_id': 'nist_mapped', 'map_version': 1, 'x': 2.0, 'y': 2.0, 'z': 0.6,
+        }
+        completed = far.complete_task_identity(task, 'map', 10.0)
+        self.assertNotIn('reference_identity', task, 'input payload must not be mutated')
+        identity = completed['reference_identity']
+        self.assertEqual(identity['reference_type'], 'waypoint_stream')
+        self.assertEqual(identity['request_id'], 'req-7')
+        self.assertEqual(identity['mission_id'], '7')
+        self.assertEqual(identity['created_at'], 10.0)
+        contract.reference_identity(identity, 'waypoint_stream')
+
+        adapter = far.AdapterState()
+        self.assertEqual(adapter.on_task_identity(completed, now=10.0), 'new')
+        adapter.reference_frame = 'map'
+        adapter.on_goal((2.0, 2.0, 0.6))
+        adapter.set_target((2.0, 2.0, 0.6))
+        request_id = adapter.next_request_id()
+        adapter.on_goal_request(10.1)
+        adapter.on_far_path(10.1, (2.0, 2.0, 0.6))
+        adapter.on_waypoint((0.0, 0.0, 0.1), (1.0, 1.0, 0.22), request_id=request_id,
+                            now=10.5, result_gen=1, produced_at=10.45)
+        reference = adapter.waypoint_reference('map', 10.5)
+        self.assertIsNotNone(reference)
+        self.assertEqual(reference['identity'], identity)
+        self.assertEqual(reference['end_state'], 'running')
+        self.assertTrue(reference['waypoints'])
+
+    def test_explicit_reference_identity_is_preserved(self):
+        explicit = identity('waypoint_stream')
+        task = {'mission_id': 7, 'execution_generation': 5, 'frame': 'map',
+                'reference_identity': explicit}
+        completed = far.complete_task_identity(task, 'map', 10.0)
+        self.assertIs(completed['reference_identity'], explicit)
+
+    def test_missing_mission_is_left_for_existing_rejection(self):
+        bad = {'frame': 'map', 'request_id': 'r'}
+        self.assertEqual(far.complete_task_identity(bad, 'map', 10.0), bad)
+
+
 if __name__ == '__main__':
     unittest.main()

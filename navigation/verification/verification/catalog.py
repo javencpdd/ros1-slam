@@ -135,7 +135,7 @@ SUITES: Tuple[Suite, ...] = (
     Suite('global.far', 'global_planning',
           'navigation/algorithms/planning/global/spatial/far/tests',
           _PY + ('test_far_node', 'test_far_task_identity',
-                 'test_native_references'),
+                 'test_native_references', 'test_far_packaging'),
           ('navigation/interfaces',
            'navigation/algorithms/planning/global/spatial/support',
            'navigation/algorithms/planning/local/spatial/local_native')),

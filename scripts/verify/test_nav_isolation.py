@@ -159,7 +159,7 @@ class IsolationTests(unittest.TestCase):
 
     def test_legacy_approved_snapshot(self):
         raw = (iso.HERE / 'v3_isolation.sh').read_bytes()
-        approved = '4d944694fba7c7290d68287bbec2da9ccad76c8ef8f4c2f5c26cf872ad6101c0'
+        approved = 'ba04d433002305112274d48bbfe48ca88ba6e7682f0f92e86b17044f371eca87'
         self.assertEqual(iso.LEGACY_SHA, approved)
         self.assertEqual(iso.sha(raw), approved)
         self.assertIn('say "[9] canonical shell/source/plugin boundary', iso.derive_legacy(raw))

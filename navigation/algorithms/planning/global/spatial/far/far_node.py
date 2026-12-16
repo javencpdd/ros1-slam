@@ -257,6 +257,57 @@ def status_json(ok, points, reason, **extra):
 # 的两条 `global path refused: E_FAR_WARMUP`）。所以占位帧对外报 BT 认识的名字，
 # 适配器自己的诊断名放 `detail` 字段带走。
 BT_TRANSIENT_REASONS = ('E_PLAN_RUNNING', 'E_PLAN_NOT_READY', 'E_PLAN_CANCELLED_REQUESTED')
+
+
+def complete_task_identity(payload, frame, now, defaults=None):
+    """Ensure a BT goal_task carries a valid WaypointStream reference identity.
+
+    The BT adds ``reference_identity`` when it admits a route-bound request; older
+    or standalone callers may send only mission/generation/frame. FAR's native
+    output is a rolling WaypointStream, so synthesize the same envelope locally
+    instead of silently dropping the stream. Input is never mutated; an explicit
+    reference_identity is preserved as-is for normal contract validation.
+    """
+    if not isinstance(payload, dict) or isinstance(payload.get('reference_identity'), dict):
+        return payload
+    try:
+        mission = int(payload['mission_id'])
+        generation = int(payload.get('execution_generation', 0))
+    except (KeyError, TypeError, ValueError):
+        return payload
+    defaults = defaults or {}
+    now = 0.0 if now is None else float(now)
+
+    def pick(key, fallback):
+        value = payload.get(key)
+        if value is None or (isinstance(value, str) and not value.strip()):
+            value = defaults.get(key, fallback)
+        return value
+
+    try:
+        request_id = str(pick('request_id', 'm%d-g%d' % (mission, generation)))
+        identity = {
+            'request_id': request_id,
+            'mission_id': str(mission),
+            'task_id': str(pick('task_id', request_id)),
+            'session_id': str(pick('session_id', 'far')),
+            'sender': str(pick('sender', '/global_far')),
+            'goal_seq': int(pick('goal_seq', mission)),
+            'execution_generation': generation,
+            'robot_id': str(pick('robot_id', 'generic_sim')),
+            'capability_version': str(pick('capability_version', 'unspecified')),
+            'map_id': str(pick('map_id', 'unspecified')),
+            'map_version': int(pick('map_version', 0)),
+            'created_at': now,
+            'reference_type': 'waypoint_stream',
+        }
+        route_contract.reference_identity(identity, 'waypoint_stream')
+    except (TypeError, ValueError, route_contract.RouteError):
+        return payload
+    out = dict(payload)
+    out['reference_identity'] = identity
+    out['frame'] = frame or payload.get('frame') or 'map'
+    return out
 WARMUP_PLAN_REASON = 'E_PLAN_RUNNING'
 
 
@@ -975,6 +1026,7 @@ def main():
     arrival_z_tol = float(rospy.get_param('~arrival_z_tol', ARRIVAL_Z_TOL_M))
 
     state = AdapterState(lookahead_m=lookahead_m, r_xy=arrival_r_xy, z_tol=arrival_z_tol)
+    state.reference_frame = frame
     _path_z = rospy.get_param('~path_z', None)
     state.path_z = None if _path_z is None else float(_path_z)
     # 显式模式优先于"有没有 path_z"：none 表示即使配了 path_z 也不许平面化。
@@ -987,6 +1039,14 @@ def main():
     elif state.path_z_mode != 'fixed':
         raise SystemExit('E_FAR_PATH_Z_MODE: ~path_z_mode 只接受 none|fixed，收到 %r'
                          % state.path_z_mode)
+    identity_defaults = {
+        'session_id': rospy.get_param('~session_id', 'far'),
+        'sender': '/global_far',
+        'robot_id': rospy.get_param('~robot_id', 'generic_sim'),
+        'capability_version': rospy.get_param('~capability_version', 'unspecified'),
+        'map_id': rospy.get_param('~map_id', 'unspecified'),
+        'map_version': int(rospy.get_param('~map_version', 0)),
+    }
     pose = {'value': None}
     gate = {'next_terrain': 0.0}
 
@@ -1202,7 +1262,10 @@ def main():
         if source != 'goal_task' and (atomic_only or state.identity_source == 'goal_task'):
             state.legacy_identity_ignored += 1
             return
-        result = state.on_task_identity(payload, now=rospy.get_time())
+        now = rospy.get_time()
+        if source == 'goal_task':
+            payload = complete_task_identity(payload, frame, now, identity_defaults)
+        result = state.on_task_identity(payload, now=now)
         if result in ('new', 'new_reference', 'same'):
             state.identity_source = source
         if result == 'stale':
@@ -1221,31 +1284,6 @@ def main():
 
     def on_task_goal_meta(message):
         on_task_identity(message, source='goal_meta')
-
-    def on_waypoint(message):
-        """FAR 的一条结果。★身份先行★：`message.header.seq` 是 FAR 从我们的请求里
-        原样带回来的编号；闸门在 `state.on_waypoint` 内部，过不了就**一条出口都不发**
-        （status 除外，且 status 里带 reason），缓存也不会被刷新。"""
-        point = message.point
-        now = rospy.get_time()
-        path_points, gait_points, text, payload = state.on_waypoint(
-            pose['value'], (point.x, point.y, point.z),
-            seq=message.header.seq, now=now)
-        publish_status(text)
-        if not path_points:
-            return
-        stamp = rospy.Time.now()
-        path_pub.publish(to_path(path_points, stamp))
-        # 原生滚动航点流：与路径同一次闸门结果，字段带身份/序号/有效期/终点状态。
-        reference = state.waypoint_reference(state.reference_frame, now)
-        if reference is not None:
-            waypoint_stream_pub.publish(
-                String(data=json.dumps(reference, ensure_ascii=False)))
-        # 任务帧与两条路径同源同判：payload 为空说明闸门已拒，这里根本不会执行
-        publish_task(pose['value'], (point.x, point.y, point.z), now=now, payload=payload)
-        # 步态路径另发一条：`/global_path` 的末点必须就是 FAR 航点本身，
-        # 前视延长点只喂 `gait_guard`。远航点时两者点数相同，近航点时这里多一个点。
-        gait_path_pub.publish(to_path(gait_points, stamp))
 
     def on_reach(message):
         """上游自报到达：**只记旁证，不写路径状态、不转发到达信号**。
