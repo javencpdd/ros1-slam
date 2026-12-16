@@ -26,7 +26,7 @@
   `tooling/build/profiles.json`（local_packages + x86_sim/robot roots）、
   `verification/catalog.py`（`global.pct`，suite 61→62）、`nav_isolation.py`（PACKAGES 7 包）、
   `docs/contracts/planning_contracts.md` 均已登记。
-- **独立 L1**：PASS（`L1_独立复核报告_T01.md`，被审提交 `fd07cfae`；4 条非阻塞项如实记录，无阻塞）。
+- **独立 L1**：PASS（`L1_独立复核报告_T01.md`，被审提交 `fd07cfae11a7c894d595ef15e8caf409ea0033ae`；4 条非阻塞项如实记录，无阻塞）。
 - **边界**：洁净室实现不宣称与外部上游轨迹数值一致；PCT ROS 节点尚未接入现有场景图/未做
   端到端 Gazebo 运行（NOT_RUN）；真机/ARM NOT_RUN。
 
