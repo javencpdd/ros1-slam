@@ -320,7 +320,7 @@ def validate_app_request(app, resolved, real, with_gazebo):
     source = localization.get('source')
     if backend not in ('gazebo', 'kinematic', 'robot'):
         raise FrameworkError('E_EXEC_BACKEND', 'unknown carrier ' + repr(backend))
-    if source not in ('carrier', 'sim_gt', 'faster_lio', 'ndt'):
+    if source not in ('carrier', 'sim_gt', 'faster_lio', 'mcl_3dl', 'ndt'):
         raise FrameworkError('E_EXEC_BACKEND', 'unknown localization ' + repr(source))
     effective = resolved or own
     hardware = bool(effective and effective['execution_mode'] == 'real_robot')

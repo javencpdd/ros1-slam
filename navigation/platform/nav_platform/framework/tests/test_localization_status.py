@@ -174,7 +174,7 @@ class SourcePolicyTest(unittest.TestCase):
         self.assertEqual(lc.resolve_source('sim_gt', allow_gt_source=True), 'sim_gt')
 
     def test_known_sources_pass(self):
-        for name in ('faster_lio', 'hdl', 'ndt'):
+        for name in ('faster_lio', 'hdl', 'mcl_3dl', 'ndt'):
             self.assertEqual(lc.resolve_source(name), name)
 
     def test_unknown_source_is_refused(self):

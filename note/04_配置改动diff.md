@@ -10069,3 +10069,35 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **边界**：execute/P4 真实 Gazebo 运行未在本机触发（NOT_RUN），Console 不代批正式作业窗；
   真机/ARM NOT_RUN；只 commit 不 push；证据 `note/进度/00_专题/00_v9.1_CONSOLE_SCENARIO_DISPATCH_2026-12-17/`；
   L1 独立复核。
+
+## 2026-12-17 / T-20261217-03 mcl_3dl 定位接入与 FAR/PCT/mcl_3dl 组合测试
+
+- **算法内迁**：新增 `navigation/algorithms/localization/mcl_3dl/`（upstream 0.7.0，移除
+  `tf2_sensor_msgs` 系统依赖并在 `src/mcl_3dl.cpp` 本地实现 `transformPointCloudTF`）与
+  `mcl_3dl_msgs/`（0.6.0），附 `PROVENANCE.md` 记录 tag/commit/tarball sha256/BSD；第三方许可与
+  修改点已留痕。
+- **适配包** `navigation/algorithms/localization/mcl_3dl_adapter/`：新 launch/config/status bridge/
+  `prepare_map_pcd.py`。M1 配置：`odom_frame=odom`、`fake_odom=false`、`publish_tf=true`、M1 原点
+  小方差初值、`num_particles=128`、`fix_dist=0.4`、`fix_ang=0.25`。PCD 地图须为 map 系
+  （`--transform 0,0,0.45,0,15`）。
+- **定位源接口**：`localization_contract.resolve_source`、`localization_node.py`（新增
+  `source=mcl_3dl` 输入 `/mcl_3dl/amcl_pose`、`mcl_pose_topic`、`identity_base`、`lio_to_map=false`）、
+  `manifest_localization_source.json` selector、`app_config.py`、`execution.py` 同步加入 `mcl_3dl`。
+- **测试图**：新增 `graph_3d_m1_mcl_bt.yaml`/`_pct.yaml`/`_far.yaml`。三图 local 消费
+  `loc.pose_plan`（`plan_ref_z=-0.11`）与既有 `local_native_app_mapped_m2_r401c.yaml`；
+  `loc` 增 `pose_plan_topic`/`plan_ref_z`；BT 显式 `map_id=m1_world`/`map_version=1`/`robot_id=generic_sim`；
+  FAR 图 local `waypoint_stream_topic=/nav/local/waypoint_stream_unused`、path_goal 显式
+  `path_task_topic=/nav/3d/global/path_task`（避免 path_task/goal_task 与 native waypoint_stream
+  revision 冲突）。
+- **PCT 修正（T-20261217-03 暴露）**：`pct_node.py` status 补 `points`；Path pose 补 `orientation.w=1`；
+  新增原子 `/nav/3d/global/path_task` 发布（含 identity + poses）；重复 trigger 不再取消在飞规划，
+  仅 start/goal 变化取消并挂起重规划、identity 变化挂起重规划；`pct_stack.launch` 增 `path_task_topic`。
+- **闭包**：`tooling/build/profiles.json` 的 `local_packages` 与 `robot`/`x86_sim` roots 增
+  `mcl_3dl`、`mcl_3dl_msgs`、`mcl_3dl_adapter`；`target_workspace.py plan` x86_sim/robot rc=0，
+  完整目标代际重建 NOT_RUN（临时 overlay 编译实跑）。
+- **实跑**：PCT+mcl 官方案例任务 PASS（digest `6ba8cf85…`，est 0.0177 m / gt 0.0426 m，BT reached）；
+  FAR+mcl 官方案例任务 FAIL（局部规划起点落入支撑图 0.1 m 单元格扫描空洞，`E_LOCAL_SUPPORT`）；
+  FAR+mcl 补充直线任务 `(0,-1.5)` 在 per-goal `arrival=150` 下 PASS（est 0.0152 m / gt 0.0083 m）；
+  真机/ARM NOT_RUN；证据 `note/进度/00_专题/00_v9.1_MCL3DL_接入_2026-12-17/`；L1 独立复核。
+- **问答落档**：2D/test_double 现状、Docker 镜像仍含 DWA/TEB 需重建、SCAN 壳包+上游原样口径、
+  `/data/ros1-slam/workspaces` bind mount 与容器 `/opt/ros1-slam/ws` named volumes 现状见该证据 README §4。

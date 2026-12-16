@@ -17,7 +17,7 @@ INSTALLED_PACKAGES = {
     ('navigation', 'platform', 'nav_bt'): 'nav_bt',
     ('subprojects', 'simulation', 'ws', 'src', 'simulation'): 'simulation',
 }
-LOCALIZATION_SOURCES = ('carrier', 'sim_gt', 'faster_lio', 'ndt')
+LOCALIZATION_SOURCES = ('carrier', 'sim_gt', 'faster_lio', 'mcl_3dl', 'ndt')
 CARRIER_BACKENDS = ('gazebo', 'kinematic', 'robot')
 
 

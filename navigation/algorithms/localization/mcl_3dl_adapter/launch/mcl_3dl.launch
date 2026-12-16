@@ -1,0 +1,47 @@
+<launch>
+  <!-- mcl_3dl adapter launch (T-20261217-03): pointcloud map + scan + IMU -> amcl_pose. -->
+  <arg name="map_pcd" default="$(optenv MCL_MAP_PCD)"/>
+  <arg name="config" default="$(find mcl_3dl_adapter)/config/mcl_3dl_m1.yaml"/>
+  <arg name="map_frame" default="map"/>
+  <arg name="odom_frame" default="odom"/>
+  <arg name="robot_frame" default="base_link"/>
+  <arg name="floor_frame" default="floor"/>
+  <arg name="cloud_topic" default="/rslidar_points"/>
+  <arg name="odom_topic" default="/sim/odom_gt"/>
+  <arg name="imu_topic" default="/livox/imu"/>
+  <arg name="fake_odom" default="false"/>
+  <arg name="fake_imu" default="false"/>
+  <arg name="mapcloud_topic" default="/mcl_3dl/mapcloud"/>
+  <arg name="pose_topic" default="/mcl_3dl/amcl_pose"/>
+
+  <rosparam command="load" file="$(arg config)"/>
+  <param name="/mcl_3dl/map_frame" value="$(arg map_frame)"/>
+  <param name="/mcl_3dl/odom_frame" value="$(arg odom_frame)"/>
+  <param name="/mcl_3dl/robot_frame" value="$(arg robot_frame)"/>
+  <param name="/mcl_3dl/floor_frame" value="$(arg floor_frame)"/>
+  <param name="/mcl_3dl/fake_odom" value="$(arg fake_odom)"/>
+  <param name="/mcl_3dl/fake_imu" value="$(arg fake_imu)"/>
+  <param name="/mcl_3dl/compatible" value="1"/>
+
+  <node pkg="pcl_ros" type="pcd_to_pointcloud" name="pcd_to_pointcloud" args="$(arg map_pcd)" output="screen">
+    <param name="frame_id" value="$(arg map_frame)"/>
+    <param name="latch" value="true"/>
+    <remap from="cloud_pcd" to="$(arg mapcloud_topic)"/>
+    <remap from="/cloud_pcd" to="$(arg mapcloud_topic)"/>
+  </node>
+
+  <node pkg="mcl_3dl" type="mcl_3dl" name="mcl_3dl" output="screen">
+    <remap from="cloud" to="$(arg cloud_topic)"/>
+    <remap from="odom" to="$(arg odom_topic)"/>
+    <remap from="imu/data" to="$(arg imu_topic)"/>
+    <remap from="mapcloud" to="$(arg mapcloud_topic)"/>
+    <remap from="mapcloud_update" to="$(arg mapcloud_topic)"/>
+    <remap from="amcl_pose" to="$(arg pose_topic)"/>
+  </node>
+
+  <node pkg="mcl_3dl_adapter" type="mcl_status_bridge.py" name="mcl_status_bridge" output="screen">
+    <param name="status_topic" value="/mcl_3dl/status"/>
+    <param name="quality_topic" value="/mcl_3dl/quality"/>
+    <param name="pose_topic" value="$(arg pose_topic)"/>
+  </node>
+</launch>

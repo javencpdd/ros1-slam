@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>mcl_3dl_adapter</name>
+  <version>0.1.0</version>
+  <description>Project adapter launch/config for the in-tree mcl_3dl localization backend.</description>
+  <maintainer email="dev@example.com">ros1-slam</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>mcl_3dl</exec_depend>
+  <exec_depend>mcl_3dl_msgs</exec_depend>
+  <exec_depend>pcl_ros</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+</package>

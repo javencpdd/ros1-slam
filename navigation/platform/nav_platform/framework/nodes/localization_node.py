@@ -6,6 +6,7 @@ Sources:
               `resolve_source` refuses it unless `~allow_gt_source` is set, so a
               production graph can never fall back to ground truth.
   faster_lio- /Odometry (faster-lio)
+  mcl_3dl   - /mcl_3dl/amcl_pose (PoseWithCovarianceStamped, map frame)
   ndt       - /ndt_pose (monitor-only by default; not a navigation source)
 
 Responsibilities (v9.1 R2-03):
@@ -34,7 +35,7 @@ import threading
 import time
 
 import rospy
-from geometry_msgs.msg import PoseStamped, TransformStamped
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped
 from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool, String
 import tf2_ros
@@ -217,6 +218,7 @@ def main():
     eval_gt_topic = rospy.get_param('~eval_gt_topic', '')
     lio_topic = rospy.get_param('~lio_topic', '/Odometry')
     ndt_topic = rospy.get_param('~ndt_topic', '/ndt_pose')
+    mcl_topic = rospy.get_param('~mcl_pose_topic', '/mcl_3dl/amcl_pose')
     pose_topic = rospy.get_param('~pose_topic', '/nav/local/pose')
     ok_topic = rospy.get_param('~localization_topic', '/nav/local/localization_ok')
     status_topic = rospy.get_param('~status_topic', '/nav/local/localization_status')
@@ -241,7 +243,7 @@ def main():
     origin_roll = float(rospy.get_param('~lio_origin_roll', 0.0))
     origin_pitch = float(rospy.get_param('~lio_origin_pitch', 0.0))
     origin_yaw = float(rospy.get_param('~lio_origin_yaw', 0.0))
-    need_transform = _flag('lio_to_map', source != 'sim_gt')
+    need_transform = _flag('lio_to_map', source not in ('sim_gt', 'mcl_3dl'))
     # T1 maps camera_init -> map (full initial attitude). T2 maps LIO body ->
     # base_link (derived from the single extrinsics file). T3 is a world-z
     # offset to the planning contact reference. Three separate contracts,
@@ -257,8 +259,8 @@ def main():
     # 必须过 T2 才是 base_link；HDL 的 `odom_child_frame_id=base_link`，/hdl_odom 本身就是
     # base 位姿，再套一次 T2 等于平移两次。两种语义只能显式声明，不允许"默认恒等"。
     t2_source = rospy.get_param('~t2_source', 'extrinsics')
-    if source == 'sim_gt':
-        # sim_gt 是 base 位姿本身，且只在显式夹具里出现；不需要也不允许套 T2。
+    if source in ('sim_gt', 'mcl_3dl'):
+        # sim_gt/mcl_3dl 输出已是 map 系 base 位姿；不套 T1/T2。
         t2_source = 'identity_base'
     if t2_source not in ('extrinsics', 'identity_base'):
         raise SystemExit('E_EXTRINSIC_T2_SOURCE: ~t2_source %r not in '
@@ -450,6 +452,12 @@ def main():
         # 源戳无效就让 select 去拒，不要用 monotonic 顶替——那等于凭空造一个"未来戳"。
         select((p.x, p.y, p.z, q.x, q.y, q.z, q.w), message.header.stamp.to_sec(), source_label)
 
+    def on_mcl(message):
+        if source != 'mcl_3dl':
+            return
+        p, q = message.pose.pose.position, message.pose.pose.orientation
+        select((p.x, p.y, p.z, q.x, q.y, q.z, q.w), message.header.stamp.to_sec(), source_label)
+
     if quality_topic:
         rospy.Subscriber(quality_topic, String, on_quality, queue_size=10)
     if eval_gt_topic:
@@ -458,6 +466,8 @@ def main():
         rospy.Subscriber(lio_topic, Odometry, on_lio, queue_size=20)
     if source == 'ndt':
         rospy.Subscriber(ndt_topic, PoseStamped, on_ndt, queue_size=10)
+    if source == 'mcl_3dl':
+        rospy.Subscriber(mcl_topic, PoseWithCovarianceStamped, on_mcl, queue_size=10)
     rospy.loginfo('localization source=%s label=%s navigation_allowed=%s t2=%s calib=%s',
                   source, source_label, navigation_allowed, [round(v, 6) for v in t2_xyz],
                   None if calibration is None else calibration.calibration_id)

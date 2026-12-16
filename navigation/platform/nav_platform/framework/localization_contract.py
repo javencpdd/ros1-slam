@@ -175,7 +175,7 @@ def health_payload(status, ttl_s, detail=None):
 
 def resolve_source(requested, allow_gt_source=False):
     """定位源白名单；`sim_gt` 只在显式夹具里允许，杜绝"定位丢了就用真值"的静默回落。"""
-    allowed = {'faster_lio', 'hdl', 'ndt'}
+    allowed = {'faster_lio', 'hdl', 'mcl_3dl', 'ndt'}
     if requested == 'sim_gt':
         if not allow_gt_source:
             raise StatusError('E_LOC_GT_SOURCE', 'sim_gt source requires explicit allow_gt_source')

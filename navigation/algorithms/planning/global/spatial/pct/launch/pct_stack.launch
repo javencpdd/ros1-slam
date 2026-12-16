@@ -4,6 +4,7 @@
   <arg name="start_topic" default="/nav/global/start"/>
   <arg name="goal_topic" default="/nav/global/goal"/>
   <arg name="path_topic" default="/global_path"/>
+  <arg name="path_task_topic" default="/nav/3d/global/path_task"/>
   <arg name="route_topic" default="/nav/local/route"/>
   <arg name="status_topic" default="/global_path/status"/>
   <arg name="plan_request_topic" default="/nav/global/plan_request"/>
@@ -20,6 +21,7 @@
     <param name="start_topic" value="$(arg start_topic)"/>
     <param name="goal_topic" value="$(arg goal_topic)"/>
     <param name="path_topic" value="$(arg path_topic)"/>
+    <param name="path_task_topic" value="$(arg path_task_topic)"/>
     <param name="route_topic" value="$(arg route_topic)"/>
     <param name="status_topic" value="$(arg status_topic)"/>
     <param name="plan_request_topic" value="$(arg plan_request_topic)"/>

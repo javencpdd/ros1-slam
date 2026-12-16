@@ -32,7 +32,7 @@ def path_message(result, frame_id):
         pose = PoseStamped()
         pose.header = path.header
         pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = point[:3]
-        yaw = 0.0
+        pose.pose.orientation.w = 1.0
         path.poses.append(pose)
     return path
 
@@ -58,9 +58,11 @@ def main():
     goal_identity_topic = rospy.get_param('~goal_identity_topic', '/nav/bt/goal_meta')
     cancel_topic = rospy.get_param('~cancel_topic', '/nav/local/cancel')
     path_topic = rospy.get_param('~path_topic', '/global_path')
+    path_task_topic = rospy.get_param('~path_task_topic', '/nav/3d/global/path_task')
     route_topic = rospy.get_param('~route_topic', '/nav/local/route')
     status_topic = rospy.get_param('~status_topic', '/global_path/status')
     path_pub = rospy.Publisher(path_topic, Path, queue_size=1)
+    path_task_pub = rospy.Publisher(path_task_topic, String, queue_size=10)
     status_pub = rospy.Publisher(status_topic, String, queue_size=1, latch=True)
     route_pub = rospy.Publisher(route_topic, String, queue_size=1)
     lock = threading.Lock()
@@ -68,24 +70,36 @@ def main():
              'identity': None, 'request': None, 'revision': 0}
     cancellation = [threading.Event()]
     in_flight = [False]
+    active_goal = [None]
+    active_identity = [None]
+    pending = [False]
     last_published = [0.0]
 
     def trigger():
         with lock:
             if state['map'] is None or state['start'] is None or state['goal'] is None:
                 return
+            goal_key = (state['start'], state['goal'])
+            identity_key = json.dumps(state['identity'], sort_keys=True) if state['identity'] else None
             if in_flight[0]:
-                cancellation[0].set()
+                if goal_key != active_goal[0]:
+                    cancellation[0].set()
+                    pending[0] = True
+                elif identity_key != active_identity[0]:
+                    pending[0] = True
                 return
             snapshot = {k: state[k] for k in ('map', 'frame', 'start', 'goal',
                                               'identity', 'request')}
             cancellation[0] = threading.Event()
             cancel_event = cancellation[0]
             in_flight[0] = True
+            active_goal[0] = goal_key
+            active_identity[0] = identity_key
         now = time.monotonic()
         if now - last_published[0] < plan_period:
             with lock:
                 in_flight[0] = False
+                active_goal[0] = None
             return
         last_published[0] = now
 
@@ -98,6 +112,15 @@ def main():
                     goal_surface_id=(snapshot.get('request') or {}).get('goal_surface_id'),
                     start_surface_id=(snapshot.get('request') or {}).get('start_surface_id'))
                 path_pub.publish(path_message(result, snapshot['frame']))
+                identity = snapshot.get('identity')
+                if isinstance(identity, dict) and 'mission_id' in identity:
+                    task = {key: int(identity.get(key, 0)) for key in
+                            ('mission_id', 'path_revision', 'waypoint_index',
+                             'execution_generation')}
+                    task['reference_type'] = 'path'
+                    task['poses'] = [[round(float(p[0]), 6), round(float(p[1]), 6),
+                                      round(float(p[2]), 6)] for p in result['path']]
+                    path_task_pub.publish(String(json.dumps(task, ensure_ascii=False)))
                 if snapshot['identity'] and snapshot['request']:
                     route = pct_planner.plan_reference(
                         snapshot['request'], snapshot['identity'],
@@ -105,9 +128,9 @@ def main():
                         cancel=cancel_event.is_set, clock=time.monotonic)
                     route_pub.publish(String(json.dumps(route, sort_keys=True)))
                 status_pub.publish(String(status_payload(
-                    True, length=result['length'], expansions=result['expansions'],
-                    map_version=result['map_version'], transitions=result['transitions'],
-                    tomogram=result['tomogram'])))
+                    True, points=len(result['path']), length=result['length'],
+                    expansions=result['expansions'], map_version=result['map_version'],
+                    transitions=result['transitions'], tomogram=result['tomogram'])))
             except pct_planner.PlannerError as error:
                 status_pub.publish(String(status_payload(False, code=error.code,
                                                          detail=error.detail)))
@@ -117,6 +140,12 @@ def main():
             finally:
                 with lock:
                     in_flight[0] = False
+                    active_goal[0] = None
+                    active_identity[0] = None
+                    again = pending[0]
+                    pending[0] = False
+                if again:
+                    trigger()
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -180,6 +209,7 @@ def main():
     def on_cancel(_message):
         with lock:
             cancellation[0].set()
+            pending[0] = False
 
     rospy.Subscriber(map_topic, String, on_map, queue_size=1)
     rospy.Subscriber(start_topic, PoseStamped, on_start, queue_size=1)
