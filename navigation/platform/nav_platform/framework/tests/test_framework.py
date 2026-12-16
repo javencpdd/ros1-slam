@@ -272,10 +272,10 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(mux['param_files'], ['config/cmd_vel_mux.yaml'])
         summary = launch_mod.check_components(
             catalog, launch_mod.load_index(INDEX))
-        # 52→55→53 / 43→46→44：R2-06 增 3 个真实组件；R3-06F 退役 2D 栈时
-        # 删除 manifest_nav2d_dwa/nav2d_teb（两真实组件），计数同步回落，不是判据放宽。
+        # 53 components: real 43 + test_double 10 (R2-06 增 3 真实组件；R3-06F 退役
+        # 2D 栈删除 nav2d_dwa/nav2d_teb 两真实组件；T-04 把 map2d 夹具改为 map2d_test_double)。
         self.assertEqual((summary['components'], summary['real'], summary['test_double']),
-                         (53, 44, 9))
+                         (53, 43, 10))
 
     def test_faster_lio_sim_and_real_configs_do_not_cross_load(self):
         """T-20261214-05：算法 launch 不含机器路径；真机/仿真各自由自己的机器入口带 config。"""
@@ -445,7 +445,7 @@ class FrameworkTests(unittest.TestCase):
         index = launch_mod.load_index(INDEX)
         launch_mod.check_components(catalog, index)
         broken = copy.deepcopy(index)
-        del broken['map_server']
+        del broken['nav_platform']
         with self.assertRaises(config.FrameworkError) as caught:
             launch_mod.check_components(catalog, broken)
         self.assertEqual(caught.exception.code, 'E_LAUNCH_PACKAGE')
@@ -484,7 +484,7 @@ class FrameworkTests(unittest.TestCase):
                                       '--package-index', str(INDEX)]), 0)
         payload = json.loads(json_out.getvalue())
         self.assertTrue(payload['ok'])
-        self.assertEqual(payload['launch']['real'], 44)   # R2-06 +3、R3-06F -2 后净值
+        self.assertEqual(payload['launch']['real'], 43)   # R2-06 +3、R3-06F -2、T-04 map2d 转 test_double -1 后净值
         with tempfile.TemporaryDirectory() as directory:
             plan_path = Path(directory) / 'plan.json'
             launch_path = Path(directory) / 'graph.launch'
