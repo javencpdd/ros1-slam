@@ -32,16 +32,25 @@ import shlex
 import shutil
 import socket
 import subprocess
+import sys
 import threading
 import time
 import urllib.parse
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import bt_tree
+import capability
+import capability_runner
 import paths
+import route_planner
 
 ROOT = paths.REPO_ROOT
-HERE = Path(__file__).resolve().parent
 STACKS_FILE = HERE / 'stacks.json'
 OPS_DIR = HERE / 'ops'
 VOXEL_DIR = paths.DATA_DIR / 'voxels'
@@ -120,6 +129,117 @@ RUNS_DIR = os.environ.get('V8_RUN_RECORDS_DIR') or str(ROOT / 'data' / 'console'
 TASKS_DIR_NAME = 'tasks.dir'
 TASK_RESULTS = 'tasks_result.jsonl'
 TASK_TYPES = ('goal3d', 'start3d')
+
+
+BENCH_LOCK = threading.RLock()
+BENCH_PROCESSES = {}
+
+
+def _bench_runs_dir():
+    return capability.runs_dir()
+
+
+def _bench_state_path(run_id):
+    if not isinstance(run_id, str) or not capability_runner.RUN_ID_RE.match(run_id):
+        return None
+    return _bench_runs_dir() / (run_id + '.json')
+
+
+def _read_bench_state(run_id):
+    path = _bench_state_path(run_id)
+    if path is None or not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def list_bench_runs():
+    base = _bench_runs_dir()
+    if not base.is_dir():
+        return []
+    try:
+        files = sorted(base.glob('*.json'), key=lambda item: item.stat().st_mtime, reverse=True)
+    except OSError:
+        return []
+    runs = []
+    for path in files[:20]:
+        state = _read_bench_state(path.stem)
+        if state is not None:
+            runs.append(state)
+    return runs
+
+
+def _bench_watch(run_id, process):
+    code = process.wait()
+    with BENCH_LOCK:
+        state = _read_bench_state(run_id)
+        if state is None:
+            state = {'ok': True, 'run_id': run_id, 'status': 'failed' if code else 'done',
+                     'error': 'runner exited without state (code %s)' % code,
+                     'finished_at': time.strftime('%Y-%m-%dT%H:%M:%S')}
+        elif state.get('status') in ('starting', 'running'):
+            state['status'] = 'failed' if code else 'done'
+            state['error'] = state.get('error') or ('runner exited with code %s' % code)
+            state['finished_at'] = 0
+            state['finished_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+            state['updated_at'] = state['finished_at']
+        if state.get('status') in ('failed', 'done') and _bench_state_path(run_id) is not None:
+            try:
+                capability.write_json_atomic(_bench_state_path(run_id), state)
+            except OSError:
+                pass
+        BENCH_PROCESSES.pop(run_id, None)
+
+
+class BenchConflictError(RuntimeError):
+    pass
+
+
+def launch_bench(body):
+    options = capability_runner.validate_options(body, check_assets=True)
+    python = capability_runner.default_python()
+    if not Path(python).is_file():
+        raise capability_runner.RunnerError(
+            'MuJoCo python not found: %s (set LITE3_DEMO_PY)' % python)
+    with BENCH_LOCK:
+        for active_id, process in list(BENCH_PROCESSES.items()):
+            if process.poll() is None:
+                raise BenchConflictError('benchmark already running: %s' % active_id)
+            BENCH_PROCESSES.pop(active_id, None)
+        run_id = time.strftime('%Y%m%d-%H%M%S-') + uuid.uuid4().hex[:6]
+        state_path = _bench_state_path(run_id)
+        total_trials = (len(options['terrains']) * len(options['speeds'])
+                        * options['trials_per_cell'])
+        starting = {
+            'ok': True, 'run_id': run_id, 'status': 'starting',
+            'started_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
+            'updated_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
+            'finished_at': None, 'robot_id': options['robot_id'],
+            'policy': options['policy'], 'speeds': options['speeds'],
+            'terrains': options['terrains'],
+            'trials_per_cell': options['trials_per_cell'],
+            'total_trials': total_trials, 'completed_trials': 0,
+            'passed': 0, 'failed': 0, 'current': {}, 'error': '',
+        }
+        capability.write_json_atomic(state_path, starting)
+        argv = capability_runner.build_argv(python, options, run_id=run_id)
+        log_path = _bench_runs_dir() / (run_id + '.log')
+        try:
+            with open(log_path, 'wb') as log_handle:
+                process = subprocess.Popen(
+                    argv, cwd=str(ROOT), stdout=log_handle, stderr=subprocess.STDOUT,
+                    start_new_session=True)
+        except OSError as error:
+            starting.update(status='failed', error=str(error),
+                            finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+            capability.write_json_atomic(state_path, starting)
+            raise capability_runner.RunnerError('cannot start benchmark: %s' % error) from error
+        BENCH_PROCESSES[run_id] = process
+        threading.Thread(target=_bench_watch, args=(run_id, process), daemon=True).start()
+        return _read_bench_state(run_id) or starting
 
 
 def audit_json(client, action, task_id='', key='', result='ok', detail=''):
@@ -752,6 +872,22 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
         return True
 
+    def _read_json(self, limit=512 * 1024):
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            return None, 'bad content-length'
+        if length < 0 or length > limit:
+            return None, 'payload too large'
+        raw = self.rfile.read(length) if length else b'{}'
+        try:
+            body = json.loads(raw.decode('utf-8') or '{}')
+        except (UnicodeDecodeError, ValueError):
+            return None, 'bad json'
+        if not isinstance(body, dict):
+            return None, 'json body must be an object'
+        return body, None
+
     def do_OPTIONS(self):
         self._json(200, {'ok': True})
 
@@ -769,6 +905,50 @@ class Handler(BaseHTTPRequestHandler):
                 return
         if parsed.path == '/api/health':
             self._json(200, {'ok': True, 'stacks': len(STACKS)})
+            return
+        if parts == ['api', 'bt', 'trees']:
+            try:
+                self._json(200, bt_tree.list_trees())
+            except Exception as error:  # noqa: BLE001
+                self._json(500, {'ok': False, 'error': str(error)})
+            return
+        if parts == ['api', 'bt', 'tree']:
+            query = urllib.parse.parse_qs(parsed.query)
+            name = query.get('name', [bt_tree.DEFAULT_TREE])[0]
+            try:
+                self._json(200, bt_tree.load_tree(name))
+            except bt_tree.TreeError as error:
+                code = 404 if 'not found' in str(error) else 400
+                self._json(code, {'ok': False, 'error': str(error)})
+            return
+        if parts == ['api', 'capability', 'summary']:
+            query = urllib.parse.parse_qs(parsed.query)
+            robot_id = query.get('robot_id', [None])[0] or None
+            self._json(200, capability.summary_payload(robot_id=robot_id))
+            return
+        if parts == ['api', 'capability', 'trials']:
+            query = urllib.parse.parse_qs(parsed.query)
+            try:
+                limit = max(1, min(500, int(query.get('limit', ['100'])[0])))
+            except ValueError:
+                limit = 100
+            records, invalid = capability.load_trials()
+            recent = list(reversed(records[-limit:]))
+            self._json(200, {'ok': True, 'trials': recent, 'total': len(records),
+                             'invalid_lines': invalid})
+            return
+        if parts == ['api', 'capability', 'assets']:
+            self._json(200, capability_runner.asset_info())
+            return
+        if parts == ['api', 'capability', 'runs']:
+            self._json(200, {'ok': True, 'runs': list_bench_runs()})
+            return
+        if parts[:3] == ['api', 'capability', 'runs'] and len(parts) == 4:
+            state = _read_bench_state(parts[3])
+            if state is None:
+                self._json(404, {'ok': False, 'error': 'unknown run'})
+                return
+            self._json(200, {'ok': True, 'run': state})
             return
         if parts == ['api', 'runs']:
             self._json(200, {'ok': True, 'runs': list_runs()})
@@ -875,6 +1055,87 @@ class Handler(BaseHTTPRequestHandler):
             audit_json(self.client_address[0], 'cross_origin', result='reject',
                        detail='%s %s' % (origin_reason, self.headers.get('Origin', '')))
             self._json(403, {'ok': False, 'error': 'cross-origin write refused'})
+            return
+        if parts[:2] == ['api', 'capability']:
+            ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if ctype != 'application/json':
+                self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
+            local, reason = classify_client(self.client_address[0])
+            if not local:
+                audit_json(self.client_address[0], 'capability_write', result='reject',
+                           detail='remote write refused (%s)' % reason)
+                self._json(403, {'ok': False,
+                                 'error': 'capability write is local-only (%s)' % reason})
+                return
+            if parts == ['api', 'capability', 'trials']:
+                body, error = self._read_json()
+                if error:
+                    self._json(400, {'ok': False, 'error': error})
+                    return
+                raw = body.get('trials') if 'trials' in body else [body]
+                if not isinstance(raw, list) or not raw or len(raw) > 200:
+                    self._json(400, {'ok': False, 'error': 'trials must be a non-empty list (<=200)'})
+                    return
+                try:
+                    validated = [capability.validate_record(item) for item in raw]
+                except capability.CapabilityError as error:
+                    self._json(400, {'ok': False, 'error': str(error)})
+                    return
+                saved = [capability.append_trial(item) for item in validated]
+                audit_json(self.client_address[0], 'capability_trial',
+                           result='ok', detail='saved=%d' % len(saved))
+                self._json(200, {'ok': True, 'saved': len(saved), 'trials': saved})
+                return
+            if parts == ['api', 'capability', 'bench']:
+                body, error = self._read_json()
+                if error:
+                    self._json(400, {'ok': False, 'error': error})
+                    return
+                try:
+                    state = launch_bench(body)
+                except capability_runner.RunnerError as error:
+                    self._json(400, {'ok': False, 'error': str(error)})
+                    return
+                except BenchConflictError as error:
+                    self._json(409, {'ok': False, 'error': str(error)})
+                    return
+                except Exception as error:  # noqa: BLE001
+                    self._json(500, {'ok': False, 'error': str(error)})
+                    return
+                audit_json(self.client_address[0], 'capability_bench',
+                           result='ok', detail='run=%s' % state.get('run_id', ''))
+                self._json(202, {'ok': True, 'run': state})
+                return
+            self._json(404, {'ok': False, 'error': 'not found'})
+            return
+        if parts == ['api', 'route', 'plan']:
+            ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if ctype != 'application/json':
+                self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
+            body, error = self._read_json(1024 * 1024)
+            if error:
+                self._json(400, {'ok': False, 'error': error})
+                return
+            robot_id = body.get('robot_id')
+            if not isinstance(robot_id, str) or not robot_id.strip():
+                self._json(400, {'ok': False, 'error': 'robot_id is required'})
+                return
+            robot_id = robot_id.strip()
+            lam = body.get('lambda', body.get('lam', 1.0))
+            records, invalid = capability.load_trials()
+            rows = capability.summarize(records)
+            try:
+                result = route_planner.plan_route(
+                    body.get('network'), rows, robot_id,
+                    body.get('start'), body.get('goal'), lam)
+            except route_planner.RouteError as error:
+                self._json(400, {'ok': False, 'error': str(error)})
+                return
+            result['capability_trials'] = len(records)
+            result['capability_invalid_lines'] = invalid
+            self._json(200, result)
             return
         if parts[:2] == ['api', 'tasks']:
             ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()

@@ -15,6 +15,14 @@ bash subprojects/console/console/start_agent.sh --start
 `agent.py` 同时提供 `/api/health`、`/api/stacks`、`/api/whoami`、`/api/voxels/*`、`/api/maps/refresh`，
 并静态服务 `ui/`；页面每 4 s 重试 `/api/stacks`，agent 重启后通常无需刷新。（旧 `/api/maps/edit`、`/api/maps/regrid` 已删除。）
 
+2026-12-16 起新增（T-20261216-01）：
+- BT 树只读：`GET /api/bt/trees`、`GET /api/bt/tree?name=<file>`（安全树名、结构化节点，不返回 XML 原文）。
+- 能力表：`GET /api/capability/summary|trials|assets|runs|<run_id>`；
+  `POST /api/capability/trials`（JSON、仅本地，单条/批量）；
+  `POST /api/capability/bench`（JSON、仅本地，无头 MuJoCo 批次，单活跃批次）。
+- 路网规划：`POST /api/route/plan`（读取现有能力表，保守成功率 `max(0, mean-std)`、
+  `risk=-ln(p)`、`cost=time+λ*risk`、每段多速度平行候选、Dijkstra，缺能力无路 fail-closed）。
+
 ## 栈与权限
 
 - 作业栈按 [`stacks.json`](stacks.json) 白名单启停（13 栈）；停 world 栈按依赖逆序级联停止，
@@ -60,6 +68,10 @@ bash subprojects/console/console/start_agent.sh --start
   `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 21 个 `.world` 分类无遗漏。
 - **视图口径**：主画布是所选地图或只读参考预览的俯视预览（支撑图可点选目标）；点云/实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
+- **页签**：页面按功能拆为 6 个板块：① 测试任务下发（含只读 BT 树查看与 `/nav/bt/status` 状态叠加）、
+  ② Gazebo 视图与遥控、③ MuJoCo / ONNX 策略（地形能力表：批量实测/手工录入/Beta 汇总）、
+  ④ 作业栈、⑤ 监控 / 指南、⑥ 路网风险规划（示例 `ui/assets/console/route_sample.json` 仅拓扑，
+  成功率来自当前能力表，不内嵌伪造概率）。
 - **监控**：rosbridge/rosapi 状态、`/cmd_vel`、`/nav/3d/global/path`、`/nav/local/trajectory`、
   `/nav/local/pose`、`/tf` 频率与 TF 对、节点/话题列表、BT 阶段条（`/nav/bt/status`）。
 - **遥控**：只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist（deadman 0.5 s）；需先启
@@ -98,6 +110,8 @@ bash subprojects/console/console/check_console.sh
 PYTHONPATH=subprojects/console/console python3 -m pytest subprojects/console/console/test_agent_contract.py subprojects/console/console/test_maps_guard.py -q
 node subprojects/console/console/test_mission_events.js
 PYTHONPATH=subprojects/console/console/ops python3 -m pytest subprojects/console/console/ops -q
+(cd subprojects/console/console && python3 -m unittest test_bt_tree test_capability \
+  test_capability_runner test_route_planner test_console_features_api test_console_ui_features)
 ```
 
 控制台只启停白名单 demo 栈，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动

@@ -14,7 +14,8 @@ for name in ros1-slam-roscore ros1-slam-rosbridge; do
   if docker ps --format '{{.Names}}' | grep -qx "$name"; then ok "container $name"; else bad "container $name"; fi
 done
 for path in console/ui/console.html console/ui/assets/console/console.js \
-            console/ui/assets/console/rosbridge.js console/ui/assets/data/maps.json \
+            console/ui/assets/console/rosbridge.js console/ui/assets/console/route_sample.json \
+            console/ui/assets/data/maps.json \
             console/ui/assets/data/worlds/worlds.json; do
   [[ -f "$ROOT/$path" ]] && ok "$path" || bad "$path"
 done
@@ -48,6 +49,8 @@ if command -v node >/dev/null; then
     && ok 'mission events tests' || bad 'mission events tests'
 fi
 python3 -m py_compile "$ROOT/console/agent.py" "$ROOT/console/voxel_stream.py" \
+  "$ROOT/console/bt_tree.py" "$ROOT/console/capability.py" \
+  "$ROOT/console/capability_runner.py" "$ROOT/console/route_planner.py" \
   "$ROOT/console/ops/build_maps_index.py" "$ROOT/console/ops/build_world_scenes.py" \
   "$ROOT/console/ops/world_registry.py" \
   && ok 'python syntax' || bad 'python syntax'

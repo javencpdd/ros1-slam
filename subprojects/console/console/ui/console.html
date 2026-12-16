@@ -20,226 +20,428 @@
   </div>
 </header>
 
-<main>
-  <div class="col">
-    <section class="card">
-      <h2>地图与任务 <span class="hint">选地图/参考预览；支撑图可点选目标，目标接口统一 /nav/bt/goal</span></h2>
-      <div class="toolbar">
-        <label>地图 <select id="map-select"></select></label>
-        <label>目标接口 <span class="pill" id="target-interface">3D 全链（/nav/bt/goal）</span></label>
-        <label>目标层 <select id="surface"></select></label>
-        <label>z <input id="goal-z" type="number" step="0.01" value="0.00"></label>
-        <label>yaw° <input id="goal-yaw" type="number" step="1" value="0"></label>
+<nav class="console-tabs" id="console-tabs" aria-label="控制台板块">
+  <button class="tab on" data-tab="task" type="button">① 测试任务下发</button>
+  <button class="tab" data-tab="gazebo" type="button">② Gazebo 视图与遥控</button>
+  <button class="tab" data-tab="mujoco" type="button">③ MuJoCo / ONNX 策略</button>
+  <button class="tab" data-tab="stacks" type="button">④ 作业栈</button>
+  <button class="tab" data-tab="monitor" type="button">⑤ 监控 / 指南</button>
+  <button class="tab" data-tab="route" type="button">⑥ 路网风险规划</button>
+</nav>
+
+<main class="console-main">
+  <section class="tab-panel active" id="panel-task" data-panel="task">
+    <div class="panel-grid">
+      <div class="col">
+        <section class="card" id="task-card">
+          <h2>地图与任务 <span class="hint">选地图/参考预览；支撑图可点选目标，目标接口统一 /nav/bt/goal</span></h2>
+          <div class="toolbar">
+            <label>地图 <select id="map-select"></select></label>
+            <label>目标接口 <span class="pill" id="target-interface">3D 全链（/nav/bt/goal）</span></label>
+            <label>目标层 <select id="surface"></select></label>
+            <label>z <input id="goal-z" type="number" step="0.01" value="0.00"></label>
+            <label>yaw° <input id="goal-yaw" type="number" step="1" value="0"></label>
+          </div>
+          <div class="notice"><b>视图说明</b>：主图是所选地图/参考预览的俯视预览。支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点选目标；
+            其余世界的参考预览为<b>只读（非规划底图）</b>，加目标/发送被禁用，3D 场景在
+            <button id="view-3d-jump" class="linkbtn">“Gazebo 视图与遥控”板块</button>。<br>
+            <b>执行边界</b>：本页只发布目标；目标接口统一 <code>/nav/bt/goal</code>（<b>3D goal 写入权归 bt_console</b>），BT 未运行时发送被拒绝；白名单栈不含 known-map app。要真正执行 3D 全链，用 CLI
+            <code>scripts/sim/two_floor_nav.py --execute ...</code>。</div>
+          <div class="toolbar">
+            <button id="map-refresh">刷新地图库</button>
+            <span class="pill" id="map-ops-state">—</span>
+          </div>
+          <div class="map-wrap"><canvas id="map-canvas" width="760" height="540"></canvas></div>
+          <div class="map-meta" id="map-meta">地图加载中…</div>
+          <div class="buttons">
+            <button id="mode-goal" class="on">加目标</button>
+            <button id="mode-start">设起点</button>
+            <button id="send" class="primary">发送选中</button>
+            <button id="send-all">按顺序发送全部</button>
+            <button id="bt-send">交给行为树</button>
+            <button id="bt-cancel" class="danger">取消 3D 任务</button>
+            <button id="clear">清空</button>
+            <button id="overlay-toggle" class="on">覆盖层：路径/位姿</button>
+          </div>
+          <div class="toolbar" style="margin-top:-2px">
+            <label><input type="checkbox" id="map-guard"> 地图与运行 world 一致</label>
+            <label>逐目标超时 s <input id="goal-timeout" type="number" min="10" max="600" step="5" value="60" style="width:70px"></label>
+            <label><input type="checkbox" id="mission-continue"> 失败后继续</label>
+            <button id="mission-export-json">导出任务 JSON</button>
+            <button id="mission-export-csv">导出任务 CSV</button>
+            <span class="pill" id="map-guard-state">未校验</span>
+          </div>
+          <div class="table-wrap">
+            <table id="goals">
+              <thead><tr><th>#</th><th>类型</th><th>x</th><th>y</th><th>z</th><th>yaw°</th><th>状态</th><th>耗时</th><th>路径</th><th>终点误差</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="log" id="log" aria-live="polite"></div>
+          <div class="notice"><b>地图库</b>：由 <code>world_registry.json</code> 派生——支撑图可作目标底图；其余登记世界提供场景几何生成的只读<b>参考预览（非规划底图）</b>；不再提供重栅格/编辑/隐藏。</div>
+          <div class="notice"><b>边界</b>：任务台只向现有规划器发目标/起点；遥控与急停分别在 <b>② Gazebo 视图与遥控</b> 板块；任务台只向安全 mux 的
+            <code>/robot/teleop/app_cmd_vel</code> 发遥控、向 <code>/robot/safety/estop_cmd_vel</code> 发急停；
+            <b>不直接写 /cmd_vel</b>。Gazebo/导航/ROS 启停仍走作业单 CLI，网页不代批 L2。
+            目标统一发 <code>/nav/bt/goal</code>，由 BT/goal_gate 落到 <code>/nav/3d/global/goal</code>；起点发 <code>/nav/3d/global/start</code>。</div>
+        </section>
       </div>
-      <div class="notice"><b>视图说明</b>：主图是所选地图/参考预览的俯视预览。支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点选目标；
-        其余世界的参考预览为<b>只读（非规划底图）</b>，加目标/发送被禁用，3D 场景在下方
-        <button id="view-3d-jump" class="linkbtn">打开 3D 场景</button>。<br>
-        <b>执行边界</b>：本页只发布目标；目标接口统一 <code>/nav/bt/goal</code>（<b>3D goal 写入权归 bt_console</b>），BT 未运行时发送被拒绝；白名单栈不含 known-map app。要真正执行 3D 全链，用 CLI
-        <code>scripts/sim/two_floor_nav.py --execute ...</code>。</div>
-      <div class="toolbar">
-        <button id="map-refresh">刷新地图库</button>
-        <span class="pill" id="map-ops-state">—</span>
+      <div class="col">
+        <section class="card" id="bt-tree-card">
+          <h2>BT 编排树 <span class="hint">只读 XML · /nav/bt/status 状态叠加</span></h2>
+          <div class="toolbar">
+            <label>树文件 <select id="bt-tree-select"></select></label>
+            <button id="bt-tree-refresh">刷新</button>
+            <span class="pill" id="bt-tree-state">未加载</span>
+          </div>
+          <div class="map-meta" id="bt-tree-meta">—</div>
+          <div class="bt-tree-view" id="bt-tree-view">加载中…</div>
+          <div class="notice"><b>只读说明</b>：树结构来自 <code>navigation/platform/nav_bt/trees/*.xml</code>；节点颜色跟随 <code>/nav/bt/status</code>（<code>RUNNING/SUCCESS/FAILURE/IDLE</code>）。换树/启动仍由白名单栈 <code>bt_console</code> 的 <code>tree_file</code> 参数或作业单控制；Groot2 仍为本机 ZMQ 5555。</div>
+        </section>
       </div>
-      <div class="map-wrap"><canvas id="map-canvas" width="760" height="540"></canvas></div>
-      <div class="map-meta" id="map-meta">地图加载中…</div>
-      <div class="teleop-inline" id="teleop-panel">
-        <h3>遥控 <span class="hint">deadman 0.5 s · 只走安全 mux 的 app 源</span></h3>
-        <div class="teleop-grid">
-          <div>
-            <div class="speeds">
-              <label>v <b id="v-val">0.30</b> m/s</label>
-              <input id="v-max" type="range" min="0.05" max="1.00" step="0.05" value="0.30">
-              <span></span>
-              <label>ω <b id="w-val">0.40</b> rad/s</label>
-              <input id="w-max" type="range" min="0.10" max="0.60" step="0.05" value="0.40">
-              <span></span>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panel-gazebo" data-panel="gazebo" hidden>
+    <div class="panel-grid">
+      <div class="col">
+        <section class="card" id="gazebo-view-card">
+          <h2>3D 场景 / Gazebo 可视 <span class="hint">实体世界 + 点云；拖拽旋转 / 滚轮缩放</span></h2>
+          <details class="cloud" id="cloud-wrap" open>
+            <summary id="cloud-summary">3D 场景（3D 全链可视化 / 点云 / 实体世界；拖拽旋转 / 滚轮缩放）</summary>
+            <div class="cloud-toolbar">
+              <label>世界 <select id="world-scene"><option value="">不加载实体</option></select></label>
+              <label>图层 <select id="cloud-layer">
+                <option value="both">点云 + 实体</option>
+                <option value="solid">仅实体</option>
+                <option value="cloud">仅点云</option>
+              </select></label>
+              <label>数据源 <select id="cloud-source">
+                <option value="browser">浏览器抽稀（≤8000 点）</option>
+                <option value="server">服务端体素（leaf 0.10 m）</option>
+              </select></label>
+              <select id="cloud-topic">
+                <option value="/cloud_registered">/cloud_registered（super-lio）</option>
+                <option value="/rslidar_points">/rslidar_points（原始）</option>
+              </select>
+              <button id="cloud-live">订阅实时点云</button>
+              <button id="cloud-reset">重置视角</button>
+              <span class="pill" id="cloud-live-state">离线</span>
+              <span class="mono" id="cloud-live-rate"></span>
             </div>
-            <div class="kv"><span>deadman</span><b id="deadman">空闲</b></div>
-            <div class="kv"><span>键盘</span><b>W/S 或 ↑/↓ 前后 · A/D 或 ←/→ 转向 · 空格停</b></div>
-          </div>
-          <div class="pad">
-            <span></span><button data-v="1" data-w="0">前</button><span></span>
-            <button data-v="0" data-w="1">左转</button><button class="stop" data-v="0" data-w="0">停</button><button data-v="0" data-w="-1">右转</button>
-            <span></span><button data-v="-1" data-w="0">后</button><span></span>
-          </div>
-        </div>
-        <div class="estop-row">
-          <button id="estop" class="danger">急停 / 取消任务</button>
-          <button id="unlock" disabled>解除急停</button>
-          <span class="pill" id="estop-state">未急停</span>
-        </div>
-        <div class="notice">急停持续向 <code>/robot/safety/estop_cmd_vel</code> 发零速；
-          解除前遥控锁定。页面隐藏/断开时停发 app 源，mux 按 0.5 s 超时回落。
-          3D 任务取消发 <code>/nav/bt/cancel</code>（String，seq:all:原因），BT 下发执行端 cancel 并等 ack；急停仍独立停车。</div>
-      </div>
-      <details class="cloud" id="cloud-wrap">
-        <summary id="cloud-summary">3D 场景（3D 全链可视化 / 点云 / 实体世界；拖拽旋转 / 滚轮缩放）</summary>
-        <div class="cloud-toolbar">
-          <label>世界 <select id="world-scene"><option value="">不加载实体</option></select></label>
-          <label>图层 <select id="cloud-layer">
-            <option value="both">点云 + 实体</option>
-            <option value="solid">仅实体</option>
-            <option value="cloud">仅点云</option>
-          </select></label>
-          <label>数据源 <select id="cloud-source">
-            <option value="browser">浏览器抽稀（≤8000 点）</option>
-            <option value="server">服务端体素（leaf 0.10 m）</option>
-          </select></label>
-          <select id="cloud-topic">
-            <option value="/cloud_registered">/cloud_registered（super-lio）</option>
-            <option value="/rslidar_points">/rslidar_points（原始）</option>
-          </select>
-          <button id="cloud-live">订阅实时点云</button>
-          <button id="cloud-reset">重置视角</button>
-          <span class="pill" id="cloud-live-state">离线</span>
-          <span class="mono" id="cloud-live-rate"></span>
-        </div>
-        <canvas id="cloud-canvas" width="760" height="420"></canvas>
-        <p class="cloud-hint" id="cloud-hint">实体取自 Gazebo SDF 的 box/DAE 几何；点云可来自地图样本、rosbridge 实时流或服务端体素快照。机器人按 Gazebo 方盒载体绘制（0.42×0.31×0.22，无腿）；狗模型只在 MuJoCo/真机。任务仍用上方栅格图。</p>
-      </details>
-      <div class="buttons">
-        <button id="mode-goal" class="on">加目标</button>
-        <button id="mode-start">设起点</button>
-        <button id="send" class="primary">发送选中</button>
-        <button id="send-all">按顺序发送全部</button>
-        <button id="bt-send">交给行为树</button>
-        <button id="bt-cancel" class="danger">取消 3D 任务</button>
-        <button id="clear">清空</button>
-        <button id="overlay-toggle" class="on">覆盖层：路径/位姿</button>
-      </div>
-      <div class="toolbar" style="margin-top:-2px">
-        <label><input type="checkbox" id="map-guard"> 地图与运行 world 一致</label>
-        <label>逐目标超时 s <input id="goal-timeout" type="number" min="10" max="600" step="5" value="60" style="width:70px"></label>
-        <label><input type="checkbox" id="mission-continue"> 失败后继续</label>
-        <button id="mission-export-json">导出任务 JSON</button>
-        <button id="mission-export-csv">导出任务 CSV</button>
-        <span class="pill" id="map-guard-state">未校验</span>
-      </div>
-      <div class="table-wrap">
-        <table id="goals">
-          <thead><tr><th>#</th><th>类型</th><th>x</th><th>y</th><th>z</th><th>yaw°</th><th>状态</th><th>耗时</th><th>路径</th><th>终点误差</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="log" id="log" aria-live="polite"></div>
-      <div class="notice"><b>地图库</b>：由 <code>world_registry.json</code> 派生——支撑图可作目标底图；其余登记世界提供场景几何生成的只读<b>参考预览（非规划底图）</b>；不再提供重栅格/编辑/隐藏。</div>
-      <div class="notice"><b>边界</b>：任务台只向现有规划器发目标/起点、只向安全 mux 的
-        <code>/robot/teleop/app_cmd_vel</code> 发遥控、向 <code>/robot/safety/estop_cmd_vel</code> 发急停；
-        <b>不直接写 /cmd_vel</b>。Gazebo/导航/ROS 启停仍走作业单 CLI，网页不代批 L2。
-        目标统一发 <code>/nav/bt/goal</code>，由 BT/goal_gate 落到 <code>/nav/3d/global/goal</code>；起点发 <code>/nav/3d/global/start</code>。</div>
-    </section>
+            <canvas id="cloud-canvas" width="760" height="420"></canvas>
+            <p class="cloud-hint" id="cloud-hint">实体取自 Gazebo SDF 的 box/DAE 几何；点云可来自地图样本、rosbridge 实时流或服务端体素快照。机器人按 Gazebo 方盒载体绘制（0.42×0.31×0.22，无腿）；狗模型只在 MuJoCo/真机。任务仍用①栅格图。</p>
+          </details>
+          <div class="notice"><b>Gazebo 画面提示</b>：网页内建 3D 场景可看实体世界/点云/机器人位姿；宿主原生 Gazebo 窗口、RViz、MuJoCo 桌面见本页“本机桌面”与本机命令。</div>
+        </section>
 
-    <section class="card" id="viz-card">
-      <h2>可视化后端 <span class="hint">网页内建 / Foxglove 二选一</span></h2>
-      <div class="kv"><span>后端</span><span><select id="viz-backend">
-        <option value="web">网页内建（本页 3D / 点云）</option>
-        <option value="foxglove">Foxglove（关本页重载）</option>
-      </select></span></div>
-      <div id="foxglove-guide" hidden>
-        <ol class="fox-steps">
-          <li>保持 rosbridge 在线（Foxglove 走的就是它）：<code id="foxglove-ws">ws://127.0.0.1:9090</code></li>
-          <li>Foxglove 里 <b>Open connection → Rosbridge (ROS 1)</b>（不要选 Foxglove WebSocket），填上面的地址。</li>
-          <li>导入布局模板：<a id="foxglove-layout" href="/docker/foxglove/ros1_slam_sim_layout.json" target="_blank" rel="noopener">ros1_slam_sim_layout.json</a>（建图快照）/ <a href="/docker/foxglove/ros1_slam_scan_layout.json" target="_blank" rel="noopener">ros1_slam_scan_layout.json</a>（SCAN：<code>/cloud_registered</code>＋阶段标记＋路径＋BT Raw）。</li>
-          <li>切到本模式时网页已停：服务端体素流、实时点云订阅、3D 渲染、<code>/tf</code> 等监视订阅；只留 <code>/nav/bt/status</code> 驱动上方 BT 阶段条。</li>
-          <li>桥连的域要一致：当前 rosbridge 连控制台域 11312；真机换桥的 master（见 <code>docker/foxglove/README.md</code>）。</li>
-        </ol>
-        <div class="notice">点云/3D 交互在 Foxglove 里做；本页继续负责发目标、BT 阶段、作业栈与监控。</div>
+        <section class="card" id="local-card">
+          <h2>本机桌面 <span class="hint" id="local-role-hint">判定中…</span></h2>
+          <p class="sec-desc">以下功能依赖宿主 X（<code>DISPLAY=:1</code>）或宿主文件系统，不是网络服务；远程客户端只读锁定。</p>
+          <div class="local-list">
+            <div class="local-item" data-local-only>
+              <div><b>Gazebo 原生画面</b><span class="lock">仅本机</span></div>
+              <code>docker exec ros1-slam-sim-viz bash -lc 'source /opt/ros/noetic/setup.bash; export ROS_MASTER_URI=http://roscore:11312; export DISPLAY=:1; gzclient'</code>
+            </div>
+            <div class="local-item" data-local-only>
+              <div><b>RViz</b><span class="lock">仅本机</span></div>
+              <code>docker exec ros1-slam-sim-viz bash -lc 'bash /opt/ros1-slam/docker/viz.sh rviz-map'</code>
+            </div>
+            <div class="local-item" data-local-only>
+              <div><b>MuJoCo AI 演示</b><span class="lock">仅本机</span></div>
+              <code>bash web/assets/demo/start_robot_mujoco_demo.sh</code>
+            </div>
+            <div class="local-item" data-local-only>
+              <div><b>Groot2（BT 可视化）</b><span class="lock">仅本机</span></div>
+              <code>DISPLAY=:1 ~/.cache/groot2/squashfs-root/AppRun --nosplash</code>
+            </div>
+            <div class="local-item" data-local-only>
+              <div><b>重生成场景/参考预览</b><span class="lock">仅本机</span></div>
+              <code>python3 subprojects/console/console/ops/build_world_scenes.py &amp;&amp; python3 subprojects/console/console/ops/build_maps_index.py</code>
+            </div>
+            <div class="local-item" data-local-only>
+              <div><b>宿主 shell / Docker / 构建 / 取证</b><span class="lock">仅本机</span></div>
+              <code>cd /home/jack/ysc-code/ros1-slam  # 仅通过本地终端或 SSH</code>
+            </div>
+          </div>
+          <div class="notice" id="local-note">远程可用：地图/任务/监控/遥控/白名单栈/点云/体素；本机专用：原生 GUI、宿主 shell、文件上传。</div>
+        </section>
       </div>
-    </section>
+
+      <div class="col">
+        <section class="card" id="gazebo-teleop-card">
+          <h2>仿真机器人遥控 <span class="hint">deadman 0.5 s · 只走安全 mux 的 app 源</span></h2>
+          <div class="teleop-inline" id="teleop-panel">
+            <h3>遥控 <span class="hint">W/S 或 ↑/↓ 前后 · A/D 或 ←/→ 转向 · 空格停</span></h3>
+            <div class="teleop-grid">
+              <div>
+                <div class="speeds">
+                  <label>v <b id="v-val">0.30</b> m/s</label>
+                  <input id="v-max" type="range" min="0.05" max="1.00" step="0.05" value="0.30">
+                  <span></span>
+                  <label>ω <b id="w-val">0.40</b> rad/s</label>
+                  <input id="w-max" type="range" min="0.10" max="0.60" step="0.05" value="0.40">
+                  <span></span>
+                </div>
+                <div class="kv"><span>deadman</span><b id="deadman">空闲</b></div>
+                <div class="kv"><span>键盘</span><b>W/S 或 ↑/↓ 前后 · A/D 或 ←/→ 转向 · 空格停</b></div>
+              </div>
+              <div class="pad">
+                <span></span><button data-v="1" data-w="0">前</button><span></span>
+                <button data-v="0" data-w="1">左转</button><button class="stop" data-v="0" data-w="0">停</button><button data-v="0" data-w="-1">右转</button>
+                <span></span><button data-v="-1" data-w="0">后</button><span></span>
+              </div>
+            </div>
+            <div class="estop-row">
+              <button id="estop" class="danger">急停 / 取消任务</button>
+              <button id="unlock" disabled>解除急停</button>
+              <span class="pill" id="estop-state">未急停</span>
+            </div>
+            <div class="notice">急停持续向 <code>/robot/safety/estop_cmd_vel</code> 发零速；
+              解除前遥控锁定。页面隐藏/断开时停发 app 源，mux 按 0.5 s 超时回落。
+              3D 任务取消发 <code>/nav/bt/cancel</code>（String，seq:all:原因），BT 下发执行端 cancel 并等 ack；急停仍独立停车。</div>
+          </div>
+          <div class="notice">需要先启 <code>safety_mux</code>（遥控闭环）并接上提供 <code>/cmd_vel</code> 的仿真栈；遥控只走 <code>/robot/teleop/app_cmd_vel</code>，不直接写 <code>/cmd_vel</code>。</div>
+        </section>
+
+        <section class="card" id="viz-card">
+          <h2>可视化后端 <span class="hint">网页内建 / Foxglove 二选一</span></h2>
+          <div class="kv"><span>后端</span><span><select id="viz-backend">
+            <option value="web">网页内建（本页 3D / 点云）</option>
+            <option value="foxglove">Foxglove（关本页重载）</option>
+          </select></span></div>
+          <div id="foxglove-guide" hidden>
+            <ol class="fox-steps">
+              <li>保持 rosbridge 在线（Foxglove 走的就是它）：<code id="foxglove-ws">ws://127.0.0.1:9090</code></li>
+              <li>Foxglove 里 <b>Open connection → Rosbridge (ROS 1)</b>（不要选 Foxglove WebSocket），填上面的地址。</li>
+              <li>导入布局模板：<a id="foxglove-layout" href="/docker/foxglove/ros1_slam_sim_layout.json" target="_blank" rel="noopener">ros1_slam_sim_layout.json</a>（建图快照）/ <a href="/docker/foxglove/ros1_slam_scan_layout.json" target="_blank" rel="noopener">ros1_slam_scan_layout.json</a>（SCAN：<code>/cloud_registered</code>＋阶段标记＋路径＋BT Raw）。</li>
+              <li>切到本模式时网页已停：服务端体素流、实时点云订阅、3D 渲染、<code>/tf</code> 等监视订阅；只留 <code>/nav/bt/status</code> 驱动上方 BT 阶段条。</li>
+              <li>桥连的域要一致：当前 rosbridge 连控制台域 11312；真机换桥的 master（见 <code>docker/foxglove/README.md</code>）。</li>
+            </ol>
+            <div class="notice">点云/3D 交互在 Foxglove 里做；本页继续负责发目标、BT 阶段、作业栈与监控。</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panel-mujoco" data-panel="mujoco" hidden>
+    <div class="panel-grid">
+      <div class="col">
+        <section class="card" id="mujoco-policy-card">
+          <h2>MuJoCo / ONNX 策略测试 <span class="hint">本机桌面 · Lite3 策略演示</span></h2>
+          <p class="sec-desc">MuJoCo 独立运动能力实验使用宿主本机 venv（<code>~/.cache/mujoco-demo-venv/bin/python</code>）与策略资产目录
+            <code>~/.cache/lite3-policy-staging-20261109</code>（<code>policies/</code> 放 ONNX，<code>mjcf/Lite3.xml</code> 模型，<code>csv/</code> 轨迹/配置）。
+            该能力依赖宿主 X 与本机文件，不在网页内直接启停，也不进入 ROS formal 判据；请在宿主终端或“本机桌面”执行。</p>
+          <div class="local-list">
+            <div class="local-item" data-local-only>
+              <div><b>检查 MuJoCo / ONNX 环境与资产</b><span class="lock">仅本机</span></div>
+              <code>bash web/assets/demo/start_robot_mujoco_demo.sh --check</code>
+            </div>
+            <div class="local-item" data-local-only>
+              <div><b>启动 Lite3 ONNX 策略演示</b><span class="lock">仅本机</span></div>
+              <code>bash web/assets/demo/start_robot_mujoco_demo.sh --start</code>
+            </div>
+            <div class="local-item" data-local-only>
+              <div><b>查看运行状态</b><span class="lock">仅本机</span></div>
+              <code>bash web/assets/demo/start_robot_mujoco_demo.sh --status</code>
+            </div>
+            <div class="local-item" data-local-only>
+              <div><b>停止演示</b><span class="lock">仅本机</span></div>
+              <code>bash web/assets/demo/start_robot_mujoco_demo.sh --stop</code>
+            </div>
+          </div>
+          <div class="notice"><b>键盘（3D 窗口或面板，含小键盘）</b>：<code>8</code> 前 · <code>2</code> 后 · <code>4</code> 左 · <code>6</code> 右 · <code>7</code> 左转 · <code>9</code> 右转 · <code>5/0</code> 停（±0.1/步）。
+            <br><b>边界</b>：当前演示为 Lite3 12 维 ONNX 策略；M20 山猫轮足为 16 关节，不能直接用 Lite3 12 维 ONNX 驱动（属新的能力/授权切片），本页不宣称 ONNX 策略已通过任何正式验收。</div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card" id="mujoco-assets-card">
+          <h2>策略资产与能力口径 <span class="hint">只读说明</span></h2>
+          <div class="kv"><span>默认资产根</span><code>~/.cache/lite3-policy-staging-20261109</code></div>
+          <div class="kv"><span>启动器</span><code>web/assets/demo/start_robot_mujoco_demo.sh</code></div>
+          <div class="kv"><span>环境覆盖</span><code>LITE3_DEMO_ROOT</code> / <code>LITE3_DEMO_PY</code> / <code>LITE3_DEMO_DISPLAY</code></div>
+          <div class="kv"><span>依赖</span><span><code>mujoco</code>、<code>onnxruntime</code>、<code>tkinter</code>（本机 venv）</span></div>
+          <div class="kv"><span>窗口/显示</span><span><code>DISPLAY=:1</code>（宿主 X；远程只读锁定）</span></div>
+          <div class="kv"><span>策略输入</span><span>Lite3 12 关节策略；M20 16 关节不兼容</span></div>
+          <div class="notice">本板块只展示本机测试入口与环境边界，不修改模型/策略/判据；MuJoCo 结果不等同于真机或 R5 formal 出口。</div>
+        </section>
+      </div>
+    </div>
+
+  <div class="panel-grid single" style="margin-top:16px">
+    <div class="col">
+      <section class="card" id="capability-card">
+        <h2>地形能力表 <span class="hint">4 m 地形块 · Beta(S+1,F+1) · 失败=摔倒/卡住(5 s &lt;0.1 m)/超时</span></h2>
+        <div class="capability-terrains" id="capability-terrains"></div>
+        <div class="capability-grid">
+          <div class="capability-sub">
+            <h3>批量 MuJoCo 测试 <span class="hint">宿主 venv/外部资产 · 后台运行</span></h3>
+            <div class="toolbar">
+              <label>机器人 <input id="cap-robot" value="lite3" style="width:90px"></label>
+              <label>策略 <select id="cap-policy"></select></label>
+              <label>每格次数 <input id="cap-trials" type="number" min="1" max="500" value="30" style="width:70px"></label>
+              <label>速度 m/s <input id="cap-speeds" value="0.2,0.3,0.4" style="width:130px" spellcheck="false"></label>
+            </div>
+            <div class="toolbar">
+              <label><input type="checkbox" id="cap-heading" checked> 航向保持</label>
+              <span class="pill" id="cap-assets-state">资产检测中…</span>
+              <button id="cap-run" class="primary">开始 MuJoCo 批量测试</button>
+              <button id="cap-runs-refresh">刷新进度</button>
+            </div>
+            <div class="kv"><span>当前批次</span><b id="cap-run-state">—</b></div>
+            <div class="progress"><div id="cap-run-bar"></div></div>
+            <pre class="tree" id="cap-run-log">—</pre>
+            <p class="sec-desc">资产：<code id="cap-assets-path">—</code>；仅 <code>270</code> 维状态输入的策略（如 <code>lite3_walk_policy.onnx</code>）可跑。四地形 × 速度档 × 次数逐次真实仿真并写入 <code>data/console/capability/trials.jsonl</code>；不会伪造未运行结果。</p>
+          </div>
+          <div class="capability-sub">
+            <h3>手工录入一次试验 <span class="hint" id="cap-manual-hint">本机可写</span></h3>
+            <div class="toolbar">
+              <label>机器人 <input id="cap-manual-robot" value="lite3" style="width:90px"></label>
+              <label>地形 <select id="cap-manual-terrain"></select></label>
+              <label>速度 <input id="cap-manual-speed" type="number" step="0.05" min="0.01" value="0.3" style="width:80px"></label>
+            </div>
+            <div class="toolbar">
+              <label>结果 <select id="cap-manual-success"><option value="1">成功</option><option value="0">失败</option></select></label>
+              <label>通过时间 s <input id="cap-manual-time" type="number" step="0.01" min="0" value="4.0" style="width:85px"></label>
+              <label>失败原因 <select id="cap-manual-reason"><option value="">（无）</option><option value="fell">摔倒</option><option value="stuck">卡住</option><option value="timeout">超时</option><option value="unstable">状态异常</option><option value="other">其他</option></select></label>
+              <button id="cap-manual-save">记录一次</button>
+            </div>
+            <div class="notice" id="cap-manual-note">成功时通过时间必填；失败时通过时间可留空或填已运行时间。手工补录与本机仿真共用同一张表，来源字段区分 <code>manual</code>/<code>mujoco_bench</code>。</div>
+          </div>
+        </div>
+        <div class="toolbar" style="margin-top:12px">
+          <b>能力汇总表</b>
+          <label>机器人筛选 <select id="cap-filter-robot"><option value="">全部</option></select></label>
+          <button id="cap-refresh">刷新能力表</button>
+          <span class="pill" id="cap-summary-state">—</span>
+        </div>
+        <div class="table-wrap cap-table-wrap">
+          <table id="cap-table">
+            <thead><tr><th>机器人</th><th>地形</th><th>速度 m/s</th><th>n</th><th>成功/失败</th><th>平均通过时间 s</th><th>Beta α,β</th><th>后验均值</th><th>标准差</th><th>保守 p=μ−σ</th><th>95% 区间</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="notice">小样本（<code>n&lt;30</code>）整行标黄；后验为 <code>Beta(S+1, F+1)</code>，保守成功率 <code>p = 均值 − 1σ</code>。不同地形/不同速度不合并；每格 30 次只是初始样本，测得越少不确定性越大。</div>
+      </section>
+    </div>
   </div>
+  </section>
 
-  <div class="col">
-    <details class="card guide-card" open>
-      <summary>远程使用指南（先看这里）</summary>
-      <ol>
-        <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”，作业栈 agent 显示“在线”。</li>
-        <li><b>起仿真/建图</b>：场景栈 <code>sim_m1</code>/<code>stairstudy</code>（统一测试场 <code>test_yard</code>，8 件单资产同场）/ <code>sim_nist_s020x170</code>；建图 <code>mapping_m1</code>（super_lio 默认）/ <code>mapping_save</code>（super_lio 默认，适配层导出并保存原始 PCD）；定位测试 <code>loc_sim_hdl</code>（HDL 仿真，R5-01 发散阻塞在册，不代表定位通过）；导航 <code>scan_flat</code>/<code>scan_ramp</code>（super_lio 默认）；录包 <code>bag_record</code>；需遥控再启 <code>safety_mux</code>；<b>3D 目标必须先启 <code>bt_console</code> 或自带 BT 的 SCAN 栈</b>。</li>
-        <li><b>选图/发目标</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点目标；其余为<b>只读参考预览</b>（非规划底图，禁用加目标/发送）。选支撑图后先勾“地图与运行 world 一致”，再在地图上点目标，最后“发送选中”或“按顺序发送全部”。<b>目标接口只保留 3D：<code>/nav/bt/goal</code></b>（写入权归 <code>bt_console</code>）；BT 未运行时发送被拒绝。执行器/known-map app 走 CLI。</li>
-        <li><b>看 3D</b>：点地图卡里的“打开 3D 场景”，选实体世界和图层；实时点云在 3D 场景内订阅或切“服务端体素”。</li>
-        <li><b>行为树</b>：作业栈启 <code>bt_console</code>；Groot2 本机连接 ZMQ 5555；地图卡“交给行为树”把选中目标发到 <code>/nav/bt/goal</code>。</li>
-        <li><b>监控/遥控</b>：遥控在地图卡下方；右栏看话题频率、TF、BT 阶段与节点。遥控只走安全 mux，急停随时可用。</li>
-        <li><b>本机专用</b>：Gazebo/RViz/MuJoCo、world/SDF/PCD 上传、宿主 shell 在远程灰化锁定，需在宿主桌面执行。</li>
-      </ol>
-      <p class="sec-desc"><b>主图/3D 场景</b>：主图是地图或只读参考预览的俯视预览（支撑图用于点选目标）；3D 实体/点云在下方“3D 场景”。</p>
-    </details>
-
-    <section class="card">
-      <h2>作业栈 <span class="hint">stacks.json 白名单 · demo</span></h2>
-      <div class="toolbar">
-        <label>agent <input id="agent-url" spellcheck="false" style="width:220px"></label>
-        <button id="agent-refresh">刷新</button>
-        <span class="pill" id="agent-state">未连接</span>
+  <section class="tab-panel" id="panel-stacks" data-panel="stacks" hidden>
+    <div class="panel-grid single">
+      <div class="col">
+        <section class="card" id="stacks-card">
+          <h2>作业栈 <span class="hint">stacks.json 白名单 · demo</span></h2>
+          <div class="toolbar">
+            <label>agent <input id="agent-url" spellcheck="false" style="width:220px"></label>
+            <button id="agent-refresh">刷新</button>
+            <span class="pill" id="agent-state">未连接</span>
+          </div>
+          <div id="stack-list" class="stack-list"><div class="stack-empty">agent 未连接；先运行 <code>bash subprojects/console/console/start_agent.sh</code></div></div>
+          <pre class="tree" id="stack-log">选择栈查看日志</pre>
+          <div class="notice">只启停 <code>subprojects/console/console/stacks.json</code> 白名单（13 栈）：
+            场景 <code>sim_m1 / stairstudy（统一测试场 test_yard）/ sim_nist_s020x170</code>；建图 <code>mapping_m1 / mapping_save</code>（默认 estimator=super_lio；mapping_save 由适配层导出 PCD）；
+            定位测试 <code>loc_sim_hdl</code>（R5-01 HDL 发散阻塞在册，仅测试/观测）；导航 <code>scan_flat / scan_ramp / scan_real</code>（sim 默认 estimator=super_lio）；
+            录包 <code>bag_record</code>；工具 <code>safety_mux / bt_console / voxel_stream</code>。
+            每栈独立进程组、SIGINT→TERM→KILL；formal/EVT/真机仍走作业单。
+            带 world 下拉的栈可在启动前选 world；同一时间只起一个 Gazebo world，换 world 先停当前栈。
+            建图/体素需要提供 lidar 的 world（sim_m1/stairstudy/SCAN 栈）；world-only 的 sim_nist_s020x170 不提供；9 个单变量 stair_lab_* 世界仅作离线预检夹具，不在页面选项。
+            停止 <code>sim_m1</code> 会按依赖逆序级联停止建图/安全/BT/体素栈；
+            停止后页面最多 4 s 刷新。<code>bag_record</code> 录到 <code>data/bags/</code>（lz4、512 MB 分卷×8；大云 <code>/cloud_registered</code> 默认不录），停止时收尾写索引。
+            agent 默认监听 <code>0.0.0.0:8780</code>（仅可信局域网；本机限定用 <code>LITE3_AGENT_BIND=127.0.0.1</code>，启动路径
+            <code>subprojects/console/console/start_agent.sh</code>）。</div>
+        </section>
       </div>
-      <div id="stack-list" class="stack-list"><div class="stack-empty">agent 未连接；先运行 <code>bash subprojects/console/console/start_agent.sh</code></div></div>
-      <pre class="tree" id="stack-log">选择栈查看日志</pre>
-      <div class="notice">只启停 <code>subprojects/console/console/stacks.json</code> 白名单（13 栈）：
-        场景 <code>sim_m1 / stairstudy（统一测试场 test_yard）/ sim_nist_s020x170</code>；建图 <code>mapping_m1 / mapping_save</code>（默认 estimator=super_lio；mapping_save 由适配层导出 PCD）；
-        定位测试 <code>loc_sim_hdl</code>（R5-01 HDL 发散阻塞在册，仅测试/观测）；导航 <code>scan_flat / scan_ramp / scan_real</code>（sim 默认 estimator=super_lio）；
-        录包 <code>bag_record</code>；工具 <code>safety_mux / bt_console / voxel_stream</code>。
-        每栈独立进程组、SIGINT→TERM→KILL；formal/EVT/真机仍走作业单。
-        带 world 下拉的栈可在启动前选 world；同一时间只起一个 Gazebo world，换 world 先停当前栈。
-        建图/体素需要提供 lidar 的 world（sim_m1/stairstudy/SCAN 栈）；world-only 的 sim_nist_s020x170 不提供；9 个单变量 stair_lab_* 世界仅作离线预检夹具，不在页面选项。
-        停止 <code>sim_m1</code> 会按依赖逆序级联停止建图/安全/BT/体素栈；
-        停止后页面最多 4 s 刷新。<code>bag_record</code> 录到 <code>data/bags/</code>（lz4、512 MB 分卷×8；大云 <code>/cloud_registered</code> 默认不录），停止时收尾写索引。
-        agent 默认监听 <code>0.0.0.0:8780</code>（仅可信局域网；本机限定用 <code>LITE3_AGENT_BIND=127.0.0.1</code>，启动路径
-        <code>subprojects/console/console/start_agent.sh</code>）。</div>
-    </section>
+    </div>
+  </section>
 
-    <section class="card" id="local-card">
-      <h2>本机桌面 <span class="hint" id="local-role-hint">判定中…</span></h2>
-      <p class="sec-desc">以下功能依赖宿主 X（<code>DISPLAY=:1</code>）或宿主文件系统，不是网络服务；远程客户端只读锁定。</p>
-      <div class="local-list">
-        <div class="local-item" data-local-only>
-          <div><b>Gazebo 原生画面</b><span class="lock">仅本机</span></div>
-          <code>docker exec ros1-slam-sim-viz bash -lc 'source /opt/ros/noetic/setup.bash; export ROS_MASTER_URI=http://roscore:11312; export DISPLAY=:1; gzclient'</code>
-        </div>
-        <div class="local-item" data-local-only>
-          <div><b>RViz</b><span class="lock">仅本机</span></div>
-          <code>docker exec ros1-slam-sim-viz bash -lc 'bash /opt/ros1-slam/docker/viz.sh rviz-map'</code>
-        </div>
-        <div class="local-item" data-local-only>
-          <div><b>MuJoCo AI 演示</b><span class="lock">仅本机</span></div>
-          <code>bash web/assets/demo/start_robot_mujoco_demo.sh</code>
-        </div>
-        <div class="local-item" data-local-only>
-          <div><b>Groot2（BT 可视化）</b><span class="lock">仅本机</span></div>
-          <code>DISPLAY=:1 ~/.cache/groot2/squashfs-root/AppRun --nosplash</code>
-        </div>
-        <div class="local-item" data-local-only>
-          <div><b>重生成场景/参考预览</b><span class="lock">仅本机</span></div>
-          <code>python3 subprojects/console/console/ops/build_world_scenes.py &amp;&amp; python3 subprojects/console/console/ops/build_maps_index.py</code>
-        </div>
-        <div class="local-item" data-local-only>
-          <div><b>宿主 shell / Docker / 构建 / 取证</b><span class="lock">仅本机</span></div>
-          <code>cd /home/jack/ysc-code/ros1-slam  # 仅通过本地终端或 SSH</code>
-        </div>
-      </div>
-      <div class="notice" id="local-note">远程可用：地图/任务/监控/遥控/白名单栈/点云/体素；本机专用：原生 GUI、宿主 shell、文件上传。</div>
-    </section>
-
-    <section class="card">
-      <h2>监控 <span class="hint">rosbridge 在线状态 / 关键话题 / TF / 节点</span></h2>
-      <div class="kv"><span>rosbridge</span><b id="m-bridge">未连接</b></div>
-      <div class="kv"><span>地图 / 任务</span><b id="m-mission">—</b></div>
-      <div class="kv"><span>ROS master</span><b id="m-master">—</b></div>
-      <div class="kv"><span>路径点</span><b id="m-path">—</b></div>
-      <div class="kv"><span>任务</span><b id="m-goal">空闲</b></div>
+  <section class="tab-panel" id="panel-monitor" data-panel="monitor" hidden>
+    <div class="panel-grid">
+      <div class="col">
+        <section class="card" id="monitor-card">
+          <h2>监控 <span class="hint">rosbridge 在线状态 / 关键话题 / TF / 节点</span></h2>
+          <div class="kv"><span>rosbridge</span><b id="m-bridge">未连接</b></div>
+          <div class="kv"><span>地图 / 任务</span><b id="m-mission">—</b></div>
+          <div class="kv"><span>ROS master</span><b id="m-master">—</b></div>
+          <div class="kv"><span>路径点</span><b id="m-path">—</b></div>
+          <div class="kv"><span>任务</span><b id="m-goal">空闲</b></div>
           <div class="kv"><span>BT 任务</span><b id="m-bt-mission">—</b></div>
-      <div class="kv"><span>BT 阶段</span><b id="m-bt-stage">—</b></div>
-      <div class="bt-stage" id="bt-stage"></div>
-      <table class="rates" id="rates"><thead><tr><th>话题</th><th>实测</th><th>期望</th></tr></thead><tbody></tbody></table>
-      <div class="kv" style="margin-top:8px"><span>TF 帧</span><b id="m-tf">—</b></div>
-      <pre class="tree" id="tf-tree">（订阅 /tf 后显示）</pre>
-      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <button id="refresh-ros">刷新节点/话题</button>
-        <span class="pill" id="rosapi-state">rosapi —</span>
+          <div class="kv"><span>BT 阶段</span><b id="m-bt-stage">—</b></div>
+          <div class="bt-stage" id="bt-stage"></div>
+          <table class="rates" id="rates"><thead><tr><th>话题</th><th>实测</th><th>期望</th></tr></thead><tbody></tbody></table>
+          <div class="kv" style="margin-top:8px"><span>TF 帧</span><b id="m-tf">—</b></div>
+          <pre class="tree" id="tf-tree">（订阅 /tf 后显示）</pre>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button id="refresh-ros">刷新节点/话题</button>
+            <span class="pill" id="rosapi-state">rosapi —</span>
+          </div>
+          <pre class="tree" id="ros-nodes">（rosapi 节点列表）</pre>
+          <pre class="tree" id="ros-topics">（rosapi 话题列表）</pre>
+          <div class="notice">这里只监测；进程/launch 的启停仍由 <code>docker/</code> 作业单和
+            <code>runtime_lab.py</code> 负责，避免网页绕过作业窗。</div>
+        </section>
       </div>
-      <pre class="tree" id="ros-nodes">（rosapi 节点列表）</pre>
-      <pre class="tree" id="ros-topics">（rosapi 话题列表）</pre>
-      <div class="notice">这里只监测；进程/launch 的启停仍由 <code>docker/</code> 作业单和
-        <code>runtime_lab.py</code> 负责，避免网页绕过作业窗。</div>
-    </section>
-  </div>
+      <div class="col">
+        <details class="card guide-card" open>
+          <summary>远程使用指南（先看这里）</summary>
+          <ol>
+            <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”，作业栈 agent 显示“在线”。</li>
+            <li><b>起仿真/建图</b>：场景栈 <code>sim_m1</code>/<code>stairstudy</code>（统一测试场 <code>test_yard</code>，8 件单资产同场）/ <code>sim_nist_s020x170</code>；建图 <code>mapping_m1</code>（super_lio 默认）/ <code>mapping_save</code>（super_lio 默认，适配层导出并保存原始 PCD）；定位测试 <code>loc_sim_hdl</code>（HDL 仿真，R5-01 发散阻塞在册，不代表定位通过）；导航 <code>scan_flat</code>/<code>scan_ramp</code>（super_lio 默认）；录包 <code>bag_record</code>；需遥控再启 <code>safety_mux</code>；<b>3D 目标必须先启 <code>bt_console</code> 或自带 BT 的 SCAN 栈</b>。</li>
+            <li><b>选图/发目标</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点目标；其余为<b>只读参考预览</b>（非规划底图，禁用加目标/发送）。选支撑图后先勾“地图与运行 world 一致”，再在地图上点目标，最后“发送选中”或“按顺序发送全部”。<b>目标接口只保留 3D：<code>/nav/bt/goal</code></b>（写入权归 <code>bt_console</code>）；BT 未运行时发送被拒绝。执行器/known-map app 走 CLI。</li>
+            <li><b>看 3D / 控制机器人</b>：到“② Gazebo 视图与遥控”看 3D 实体/点云、用遥控盘/键盘控制仿真机器人（先启 <code>safety_mux</code>），急停随时可用；宿主原生 Gazebo 窗口见同板块“本机桌面”。</li>
+            <li><b>行为树</b>：作业栈启 <code>bt_console</code>；Groot2 本机连接 ZMQ 5555；任务板块“交给行为树”把选中目标发到 <code>/nav/bt/goal</code>。</li>
+            <li><b>MuJoCo/ONNX</b>：到“③ MuJoCo / ONNX 策略”查看本机演示启动/检查/停止命令与资产边界；MuJoCo 只在宿主桌面运行。</li>
+            <li><b>本机专用</b>：Gazebo/RViz/MuJoCo、world/SDF/PCD 上传、宿主 shell 在远程灰化锁定，需在宿主桌面执行。</li>
+          </ol>
+          <p class="sec-desc"><b>主图/3D 场景</b>：主图是地图或只读参考预览的俯视预览（支撑图用于点选目标）；3D 实体/点云在“Gazebo 视图与遥控”板块。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panel-route" data-panel="route" hidden>
+    <div class="panel-grid">
+      <div class="col">
+        <section class="card" id="route-card">
+          <h2>路网风险规划 <span class="hint">边代价 = 时间 + λ × 风险；风险 = −ln(p保守)</span></h2>
+          <p class="sec-desc">路点是节点，路段是边（长度 m + 地形类型）。每台机器人按能力表为每条边按各速度档生成并列候选；整条路线成功率 = 各段 p 相乘 = <code>exp(−Σ风险)</code>，可用 Dijkstra/A* 求最小 <code>时间 + λ × 风险</code>。λ 越大越保守。</p>
+          <div class="toolbar">
+            <label>机器人 <select id="route-robot"></select></label>
+            <label>起点 <select id="route-start"></select></label>
+            <label>终点 <select id="route-goal"></select></label>
+            <label>λ <input id="route-lambda" type="number" step="0.1" min="0" value="1.0" style="width:75px"></label>
+            <button id="route-sample-load">载入示例路网</button>
+            <button id="route-plan" class="primary">规划路线</button>
+          </div>
+          <div class="toolbar">
+            <label><span class="hint">路网 JSON（编辑后先“应用路网”）</span></label>
+            <button id="route-apply">应用路网</button>
+            <span class="pill" id="route-state">未规划</span>
+          </div>
+          <textarea id="route-network" class="route-json" rows="12" spellcheck="false"></textarea>
+          <div class="notice"><b>路网 schema</b>：<code>nodes</code> 可为 id 字符串数组或 <code>{id,x,y}</code> 数组/对象；<code>edges</code> 每条含 <code>from, to, length_m, terrain</code>；默认双向，<code>directed:true</code>（全图或单边）为单向。缺少能力数据的边自动跳过并失败关闭（<code>NO_ROUTE</code>）。</div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card" id="route-result-card">
+          <h2>规划结果 <span class="hint" id="route-summary-hint">—</span></h2>
+          <div class="kv"><span>结论</span><b id="route-verdict">—</b></div>
+          <div class="kv"><span>总代价 time + λ·risk</span><b id="route-cost">—</b></div>
+          <div class="kv"><span>总时间 s</span><b id="route-time">—</b></div>
+          <div class="kv"><span>总风险 −Σln p</span><b id="route-risk">—</b></div>
+          <div class="kv"><span>路线成功率 ∏p</span><b id="route-success">—</b></div>
+          <div class="table-wrap">
+            <table id="route-steps">
+              <thead><tr><th>#</th><th>边</th><th>地形</th><th>速度</th><th>时间 s</th><th>p 保守</th><th>风险</th><th>代价</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <pre class="tree" id="route-detail">选择起终点后点“规划路线”。</pre>
+          <div class="notice">能力表为空时不会编造成功率；请先在“③ MuJoCo / ONNX 策略”板块运行或录入试验。规划器用 Dijkstra（非负代价精确最短路；与 A* 等价的目标最优性）。</div>
+        </section>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>只读地图/参考预览来自 <code>subprojects/console/console/ops/build_maps_index.py</code> 与

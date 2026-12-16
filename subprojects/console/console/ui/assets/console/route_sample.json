@@ -1,0 +1,21 @@
+{
+  "network_id": "demo_test_yard",
+  "directed": false,
+  "nodes": [
+    {"id": "A", "x": 0, "y": 0, "label": "入口"},
+    {"id": "B", "x": 8, "y": 2, "label": "平地中转"},
+    {"id": "C", "x": 4, "y": -2, "label": "坡道入口"},
+    {"id": "D", "x": 10, "y": -1, "label": "混合地形"},
+    {"id": "F", "x": 16, "y": 0, "label": "终点"}
+  ],
+  "edges": [
+    {"id": "AB_flat", "from": "A", "to": "B", "length_m": 8.0, "terrain": "flat"},
+    {"id": "AC_flat", "from": "A", "to": "C", "length_m": 4.0, "terrain": "flat"},
+    {"id": "CD_slope", "from": "C", "to": "D", "length_m": 6.0, "terrain": "slope"},
+    {"id": "BD_irregular", "from": "B", "to": "D", "length_m": 5.0, "terrain": "irregular"},
+    {"id": "DF_flat", "from": "D", "to": "F", "length_m": 5.0, "terrain": "flat"},
+    {"id": "DF_steps", "from": "D", "to": "F", "length_m": 4.0, "terrain": "steps"},
+    {"id": "BF_flat", "from": "B", "to": "F", "length_m": 8.0, "terrain": "flat"},
+    {"id": "CF_irregular", "from": "C", "to": "F", "length_m": 6.0, "terrain": "irregular"}
+  ]
+}

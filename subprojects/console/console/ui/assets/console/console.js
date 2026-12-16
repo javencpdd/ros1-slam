@@ -934,6 +934,7 @@
     }, { passive: false });
     el.cloudWrap.addEventListener('toggle', () => { if (el.cloudWrap.open) drawCloud(); });
     el.view3dJump.addEventListener('click', () => {
+      showTab('gazebo');
       el.cloudWrap.open = true;
       el.cloudWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
       drawCloud();
@@ -1679,6 +1680,7 @@
     if (!parsed) return;
     btStatus.parsed = parsed;
     renderBtStage(parsed);
+    renderBtTreeStatus();
     if (!mission.active || !mission.goal) return;
     const verdict = window.MissionEvents.classify(parsed, mission.btSentSeq,
                                                   mission.btHandledSeq);
@@ -1937,12 +1939,650 @@
     log('已导出任务 CSV');
   }
 
+  // ---------------------------------------------------------------- BT tree / capability / route
+  const BT_NODE_LABELS = {
+    wait_goal: '等目标', check_localization: '检查定位', request_path: '请求路径',
+    wait_path: '等路径', send_goal: '发导航目标', dispatch_navigation: '派发导航',
+    follow_path: '跟随路径', wait_arrival: '等到点', wait_result: '等结果',
+    confirm_terminal: '确认终态', dwell_at_goal: '到点停留', stop_after_success: '停止',
+    recovery_on_failure: '失败恢复', recover_after_termination: '终止后恢复',
+    cancel_current: '取消当前', cancelled: '已取消', not_cancelled: '未取消',
+    mission_or_cancel_or_recovery: '任务/取消/恢复',
+    navigate_or_cancel_or_stop: '导航/取消/停车',
+  };
+  const btTree = { list: null, loaded: null };
+  let cap = { summary: null, assets: null, activeRun: null, pollTimer: null, pollRunId: '' };
+  let routeApplied = null;
+  let routeSampleRequested = false;
+
+  async function fetchJson(url, options) {
+    const response = await fetch(url, options || {});
+    let payload = null;
+    const text = await response.text();
+    try { payload = text ? JSON.parse(text) : null; } catch (error) { payload = null; }
+    if (!response.ok) {
+      throw new Error((payload && (payload.error || payload.message)) || ('HTTP ' + response.status));
+    }
+    return payload;
+  }
+  function setPill(id, text, cls) {
+    const node = $(id);
+    if (!node) return;
+    node.textContent = text;
+    node.className = 'pill' + (cls ? ' ' + cls : '');
+  }
+
+  function btStatusOverlay() {
+    const overlayMap = {};
+    const parsed = btStatus.parsed;
+    if (parsed && Array.isArray(parsed.nodes)) {
+      parsed.nodes.forEach((node) => {
+        if (node && node.name) overlayMap[node.name] = node.status || 'IDLE';
+      });
+    }
+    return overlayMap;
+  }
+  function renderBtTree() {
+    const box = $('bt-tree-view');
+    if (!box) return;
+    if (!btTree.loaded) {
+      box.textContent = '尚未加载 BT 树';
+      return;
+    }
+    const statuses = btStatusOverlay();
+    function nodeHtml(node) {
+      const state = statuses[node.name];
+      const cls = state ? ' bt-' + String(state).toLowerCase().replace(/[^a-z0-9_-]/g, '') : '';
+      const attrs = Object.keys(node.attrs || {}).map((key) =>
+        escapeHtml(key) + '="' + escapeHtml(node.attrs[key]) + '"').join(' ');
+      let html = '<div class="bt-tree-row' + cls + '"' +
+        (node.name ? ' data-bt-node="' + escapeHtml(node.name) + '"' : '') + '>' +
+        '<span class="bt-tree-tag">' + escapeHtml(node.tag) + '</span>';
+      if (node.name) {
+        html += '<span class="bt-tree-name">' + escapeHtml(node.name) + '</span>';
+        if (BT_NODE_LABELS[node.name]) {
+          html += '<span class="bt-tree-cn">' + escapeHtml(BT_NODE_LABELS[node.name]) + '</span>';
+        }
+      }
+      if (attrs) html += '<span class="bt-tree-attrs">' + attrs + '</span>';
+      if (state) html += '<span class="bt-tree-badge">' + escapeHtml(state) + '</span>';
+      html += '</div>';
+      if (node.children && node.children.length) {
+        html += '<div class="bt-tree-children">' + node.children.map(nodeHtml).join('') + '</div>';
+      }
+      return html;
+    }
+    box.innerHTML = nodeHtml(btTree.loaded.root);
+  }
+  function updateBtTreeMeta() {
+    const meta = $('bt-tree-meta');
+    if (!meta || !btTree.loaded) return;
+    const parts = [];
+    parts.push('<b>' + escapeHtml(btTree.loaded.file) + '</b>');
+    parts.push('main=' + escapeHtml(btTree.loaded.main_tree_to_execute || '—'));
+    parts.push(btTree.loaded.node_count + ' 节点');
+    parts.push('sha256 ' + escapeHtml(String(btTree.loaded.sha256 || '').slice(0, 12)) + '…');
+    const parsed = btStatus.parsed;
+    if (parsed) {
+      const raw = (() => {
+        try { return JSON.parse(btStatus.text || '{}'); } catch (error) { return null; }
+      })();
+      if (raw && raw.tree) parts.push('status tree=' + escapeHtml(raw.tree));
+      if (raw && raw.root) parts.push('root=' + escapeHtml(raw.root));
+      if (parsed.event) parts.push('event=' + escapeHtml(parsed.event));
+      parts.push('seq ' + (parsed.current_seq || 0) + '/' + (parsed.goal_seq || 0));
+    } else {
+      parts.push('等待 /nav/bt/status');
+    }
+    meta.innerHTML = parts.join(' · ');
+  }
+  function renderBtTreeStatus() {
+    if (!btTree.loaded) return;
+    renderBtTree();
+    updateBtTreeMeta();
+    setPill('bt-tree-state', btStatus.parsed ? '已加载 · 状态在线' : '已加载（无状态）',
+            btStatus.parsed ? 'on' : '');
+  }
+  async function loadBtTree(name) {
+    if (!name) return;
+    setPill('bt-tree-state', '读取中…');
+    try {
+      const payload = await fetchJson(agentBase() + '/api/bt/tree?name=' + encodeURIComponent(name));
+      if (!payload || !payload.ok) throw new Error((payload && payload.error) || 'bad tree');
+      btTree.loaded = payload;
+      renderBtTree();
+      updateBtTreeMeta();
+      setPill('bt-tree-state', btStatus.parsed ? '已加载 · 状态在线' : '已加载',
+              btStatus.parsed ? 'on' : '');
+    } catch (error) {
+      btTree.loaded = null;
+      setPill('bt-tree-state', '加载失败', 'err');
+      const box = $('bt-tree-view');
+      if (box) box.textContent = 'BT 树加载失败：' + error.message;
+    }
+  }
+  async function refreshBtTreeList() {
+    setPill('bt-tree-state', '读取中…');
+    try {
+      const payload = await fetchJson(agentBase() + '/api/bt/trees');
+      btTree.list = payload;
+      const select = $('bt-tree-select');
+      const items = (payload.trees || []).filter((item) => item.ok);
+      const previous = select ? select.value : '';
+      if (select) {
+        select.innerHTML = items.map((item) => '<option value="' + escapeHtml(item.file) + '">' +
+          escapeHtml(item.file) + ' · ' + item.node_count + ' 节点</option>').join('');
+      }
+      if (!items.length) {
+        setPill('bt-tree-state', '无可用树', 'err');
+        const box = $('bt-tree-view');
+        if (box) box.textContent = '未找到导航 BT 树文件';
+        return;
+      }
+      const names = items.map((item) => item.file);
+      const target = previous && names.includes(previous)
+        ? previous : (payload.default && names.includes(payload.default) ? payload.default : names[0]);
+      if (select) select.value = target;
+      await loadBtTree(target);
+    } catch (error) {
+      setPill('bt-tree-state', 'agent 未连接', 'err');
+      const box = $('bt-tree-view');
+      if (box) box.textContent = 'BT 树读取失败：' + error.message;
+    }
+  }
+  function bindBtTree() {
+    const select = $('bt-tree-select');
+    if (!select) return;
+    select.addEventListener('change', () => loadBtTree(select.value));
+    $('bt-tree-refresh').addEventListener('click', refreshBtTreeList);
+    refreshBtTreeList();
+  }
+
+  function capPct(value) {
+    return value == null || !isFinite(value) ? '—' : (Number(value) * 100).toFixed(1) + '%';
+  }
+  function fillCapabilityTerrains(payload) {
+    const box = $('capability-terrains');
+    const select = $('cap-manual-terrain');
+    const terrains = (payload && payload.terrains) || [];
+    if (box) {
+      box.innerHTML = terrains.map((terrain) => '<div class="terrain-chip"><b>' +
+        escapeHtml(terrain.label || terrain.id) + '</b><span>' +
+        escapeHtml(terrain.id) + ' · ' + escapeHtml(String(terrain.length_m || 4)) + ' m</span>' +
+        '<small>' + escapeHtml(terrain.description || '') + '</small></div>').join('');
+    }
+    if (select && select.options.length === 0 && terrains.length) {
+      select.innerHTML = terrains.map((terrain) => '<option value="' + escapeHtml(terrain.id) + '">' +
+        escapeHtml(terrain.label || terrain.id) + ' (' + escapeHtml(terrain.id) + ')</option>').join('');
+    }
+  }
+  function renderCapabilityTable() {
+    const tbody = $('cap-table').querySelector('tbody');
+    const payload = cap.summary;
+    if (!payload) {
+      tbody.innerHTML = '<tr><td colspan="11">—</td></tr>';
+      return;
+    }
+    const filter = $('cap-filter-robot').value;
+    const rows = (payload.rows || []).filter((row) => !filter || row.robot_id === filter);
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="11">尚无试验记录：运行 MuJoCo 批次或手工录入一次；' +
+        '能力表为空时路网规划会失败关闭（NO_ROUTE），不会编造成功率。</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((row) => {
+      const reasons = Object.keys(row.failure_breakdown || {})
+        .map((key) => key + ':' + row.failure_breakdown[key]).join(', ');
+      return '<tr' + (row.small_sample ? ' class="warn-row"' : '') + '>' +
+        '<td>' + escapeHtml(row.robot_id) + '</td>' +
+        '<td>' + escapeHtml(row.terrain_label || row.terrain) + '</td>' +
+        '<td>' + fmt(row.speed_mps, 2) + '</td>' +
+        '<td>' + row.n + (row.small_sample ? ' <span class="hint">小样本</span>' : '') + '</td>' +
+        '<td>' + row.success_count + ' / ' + row.failure_count +
+        (reasons ? '<span class="cap-reasons">' + escapeHtml(reasons) + '</span>' : '') + '</td>' +
+        '<td>' + fmt(row.mean_pass_time_s, 2) + '</td>' +
+        '<td>' + fmt(row.beta_alpha, 0) + ', ' + fmt(row.beta_beta, 0) + '</td>' +
+        '<td>' + capPct(row.posterior_mean) + '</td>' +
+        '<td>' + capPct(row.posterior_std) + '</td>' +
+        '<td><b>' + capPct(row.conservative_p) + '</b></td>' +
+        '<td>' + capPct(row.ci95_low) + ' – ' + capPct(row.ci95_high) + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+  function updateCapabilityRobots() {
+    const payload = cap.summary;
+    const robots = (payload && payload.robots) || [];
+    const filter = $('cap-filter-robot');
+    if (filter) {
+      const prev = filter.value;
+      filter.innerHTML = '<option value="">全部</option>' + robots.map((robot) =>
+        '<option value="' + escapeHtml(robot) + '">' + escapeHtml(robot) + '</option>').join('');
+      filter.value = robots.includes(prev) ? prev : '';
+    }
+    const routeRobot = $('route-robot');
+    if (routeRobot) {
+      const prev = routeRobot.value;
+      const values = robots.length ? robots : ['lite3'];
+      routeRobot.innerHTML = values.map((robot) =>
+        '<option value="' + escapeHtml(robot) + '">' + escapeHtml(robot) +
+        (robots.length ? '' : '（暂无数据）') + '</option>').join('');
+      routeRobot.value = values.includes(prev) ? prev : values[0];
+    }
+  }
+  async function refreshCapability() {
+    setPill('cap-summary-state', '读取中…');
+    try {
+      const payload = await fetchJson(agentBase() + '/api/capability/summary');
+      cap.summary = payload;
+      fillCapabilityTerrains(payload);
+      updateCapabilityRobots();
+      renderCapabilityTable();
+      setPill('cap-summary-state', 'n=' + payload.total_trials + ' · 无效行 ' + payload.invalid_lines, 'on');
+    } catch (error) {
+      setPill('cap-summary-state', 'agent 未连接', 'err');
+      const tbody = $('cap-table').querySelector('tbody');
+      if (tbody && !cap.summary) {
+        tbody.innerHTML = '<tr><td colspan="11">能力表读取失败：' + escapeHtml(error.message) + '</td></tr>';
+      }
+    }
+  }
+  async function refreshCapabilityAssets() {
+    try {
+      const payload = await fetchJson(agentBase() + '/api/capability/assets');
+      cap.assets = payload;
+      const select = $('cap-policy');
+      const previous = select.value;
+      const policies = payload.policies || [];
+      select.innerHTML = policies.length
+        ? policies.map((name) => '<option value="' + escapeHtml(name) + '">' +
+            escapeHtml(name) + '</option>').join('')
+        : '<option value="' + escapeHtml(payload.default_policy || 'lite3_walk_policy.onnx') + '">' +
+            escapeHtml(payload.default_policy || 'lite3_walk_policy.onnx') + '（未找到）</option>';
+      const preferred = payload.default_policy || policies[0] || previous;
+      select.value = policies.includes(previous) ? previous : preferred;
+      if (!policies.includes(select.value) && select.options.length) select.selectedIndex = 0;
+      $('cap-assets-path').textContent = payload.root || '—';
+      const ready = !!(payload.root_exists && payload.xml_exists && payload.python_exists);
+      setPill('cap-assets-state', ready ? '资产 / venv 就绪' : '缺资产或 venv', ready ? 'on' : 'err');
+    } catch (error) {
+      setPill('cap-assets-state', '资产检测失败', 'err');
+    }
+  }
+  function renderRunState(run) {
+    if (!run) return;
+    const statusText = { starting: '启动中', running: '运行中', done: '已完成', failed: '失败' }[run.status] || run.status;
+    const total = Number(run.total_trials || 0);
+    const completed = Number(run.completed_trials || 0);
+    const ratio = total > 0 ? Math.max(0, Math.min(100, completed / total * 100)) : 0;
+    $('cap-run-bar').style.width = ratio.toFixed(1) + '%';
+    const state = $('cap-run-state');
+    state.textContent = (run.run_id || '—') + ' · ' + statusText + ' · ' +
+      completed + '/' + total + ' · 成功 ' + (run.passed || 0) + ' / 失败 ' + (run.failed || 0);
+    const lines = [];
+    lines.push('run_id=' + (run.run_id || ''));
+    lines.push('robot=' + (run.robot_id || '') + ' · policy=' + (run.policy || '') +
+      ' · speeds=' + JSON.stringify(run.speeds || []) +
+      ' · trials/cell=' + (run.trials_per_cell || 0));
+    lines.push('terrains=' + JSON.stringify(run.terrains || []) +
+      ' · heading_hold=' + (run.heading_hold == null ? '?' : run.heading_hold));
+    if (run.current && run.current.terrain) {
+      lines.push('current: ' + run.current.terrain + ' @ ' + run.current.speed_mps + ' m/s · trial ' +
+        run.current.trial + ' · ' + (run.current.last_success ? 'PASS' : 'FAIL') +
+        ' ' + (run.current.last_reason || '') + ' · max_s=' + fmt(run.current.max_seconds, 1));
+    }
+    if (run.error) lines.push('error: ' + run.error);
+    if (run.started_at) lines.push('started_at=' + run.started_at +
+      (run.finished_at ? ' · finished_at=' + run.finished_at : ''));
+    $('cap-run-log').textContent = lines.join('\n');
+  }
+  function pollCapabilityRun(runId) {
+    if (cap.pollTimer) clearTimeout(cap.pollTimer);
+    cap.pollRunId = runId;
+    const tick = async () => {
+      cap.pollTimer = null;
+      try {
+        const payload = await fetchJson(agentBase() + '/api/capability/runs/' + encodeURIComponent(runId));
+        const run = payload.run;
+        cap.activeRun = run;
+        renderRunState(run);
+        if (run.status === 'starting' || run.status === 'running') {
+          cap.pollTimer = setTimeout(tick, 1500);
+        } else {
+          $('cap-run').disabled = false;
+          await refreshCapability();
+          await refreshCapabilityRuns(false);
+        }
+      } catch (error) {
+        $('cap-run-log').textContent = (($('cap-run-log').textContent || '') +
+          '\n轮询失败：' + error.message).slice(-2000);
+        cap.pollTimer = setTimeout(tick, 3000);
+      }
+    };
+    cap.pollTimer = setTimeout(tick, 400);
+  }
+  async function refreshCapabilityRuns(pollActive) {
+    try {
+      const payload = await fetchJson(agentBase() + '/api/capability/runs');
+      const runs = payload.runs || [];
+      const active = runs.find((run) => run.status === 'starting' || run.status === 'running');
+      if (active) {
+        cap.activeRun = active;
+        renderRunState(active);
+        $('cap-run').disabled = true;
+        if (pollActive !== false) pollCapabilityRun(active.run_id);
+      } else if (runs.length) {
+        if (!cap.activeRun || cap.activeRun.run_id !== runs[0].run_id) {
+          cap.activeRun = runs[0];
+          renderRunState(runs[0]);
+        }
+      } else if (!cap.activeRun) {
+        $('cap-run-state').textContent = '尚无批次';
+      }
+    } catch (error) { /* reported by capability summary/asset states */ }
+  }
+  async function startCapabilityBench() {
+    const robot = $('cap-robot').value.trim();
+    const policy = $('cap-policy').value;
+    const trials = parseInt($('cap-trials').value, 10);
+    const speedText = $('cap-speeds').value.trim();
+    const speeds = speedText.split(',').map((item) => Number(item.trim()))
+      .filter((value) => isFinite(value) && value > 0);
+    if (!robot) { $('cap-run-log').textContent = '机器人 id 必填'; return; }
+    if (!Number.isInteger(trials) || trials < 1 || trials > 500) {
+      $('cap-run-log').textContent = '每格次数需为 1..500 的整数'; return;
+    }
+    if (!speeds.length) { $('cap-run-log').textContent = '速度列表为空或非法（逗号分隔 m/s）'; return; }
+    const body = {
+      robot_id: robot, policy: policy, trials_per_cell: trials, speeds: speeds,
+      heading_hold: $('cap-heading').checked,
+    };
+    $('cap-run').disabled = true;
+    $('cap-run-state').textContent = '提交批量测试…';
+    try {
+      const payload = await fetchJson(agentBase() + '/api/capability/bench', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      cap.activeRun = payload.run;
+      renderRunState(payload.run);
+      pollCapabilityRun(payload.run.run_id);
+    } catch (error) {
+      $('cap-run').disabled = false;
+      $('cap-run-state').textContent = '启动失败';
+      $('cap-run-log').textContent = '启动失败：' + error.message;
+    }
+  }
+  async function saveManualTrial() {
+    const note = $('cap-manual-note');
+    const success = $('cap-manual-success').value === '1';
+    const rawTime = $('cap-manual-time').value.trim();
+    const timeValue = rawTime === '' ? null : Number(rawTime);
+    if (success && (timeValue == null || !isFinite(timeValue) || timeValue <= 0)) {
+      note.textContent = '成功时必须填写 >0 的通过时间（s）。';
+      note.className = 'notice err';
+      return;
+    }
+    if (!success && timeValue != null && (!isFinite(timeValue) || timeValue < 0)) {
+      note.textContent = '失败时通过时间可空或填写 >=0 的运行时间。';
+      note.className = 'notice err';
+      return;
+    }
+    let reason = $('cap-manual-reason').value;
+    if (!success && !reason) reason = 'other';
+    const body = {
+      robot_id: $('cap-manual-robot').value.trim(),
+      terrain: $('cap-manual-terrain').value,
+      speed_mps: Number($('cap-manual-speed').value),
+      success: success,
+      time_s: timeValue,
+      failure_reason: success ? '' : reason,
+      source: 'manual',
+    };
+    try {
+      const payload = await fetchJson(agentBase() + '/api/capability/trials', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      note.textContent = '已记录 1 条（总保存 ' + (payload.saved || 1) + '）。';
+      note.className = 'notice ok';
+      await refreshCapability();
+    } catch (error) {
+      note.textContent = '录入失败：' + error.message;
+      note.className = 'notice err';
+    }
+  }
+  function bindCapability() {
+    if (!$('capability-card')) return;
+    $('cap-refresh').addEventListener('click', refreshCapability);
+    $('cap-filter-robot').addEventListener('change', renderCapabilityTable);
+    $('cap-manual-save').addEventListener('click', saveManualTrial);
+    $('cap-run').addEventListener('click', startCapabilityBench);
+    $('cap-runs-refresh').addEventListener('click', () => refreshCapabilityRuns(true));
+    $('agent-url').addEventListener('change', () => {
+      refreshCapability();
+      refreshCapabilityAssets();
+      refreshCapabilityRuns(true);
+    });
+    refreshCapabilityAssets();
+    refreshCapability().then(() => refreshCapabilityRuns(true));
+  }
+
+  function fillRouteNodes(network, keepStart, keepGoal) {
+    const ids = [];
+    if (Array.isArray(network.nodes)) {
+      network.nodes.forEach((node) => {
+        const id = typeof node === 'string' ? node : (node && node.id);
+        if (id != null && String(id) && !ids.includes(String(id))) ids.push(String(id));
+      });
+    } else if (network.nodes && typeof network.nodes === 'object') {
+      Object.keys(network.nodes).forEach((id) => { if (id) ids.push(id); });
+    }
+    const startSelect = $('route-start');
+    const goalSelect = $('route-goal');
+    const start = keepStart && ids.includes(startSelect.value) ? startSelect.value : (ids[0] || '');
+    let goal = keepGoal && ids.includes(goalSelect.value) ? goalSelect.value :
+      (ids.length > 1 ? ids[ids.length - 1] : (ids[0] || ''));
+    const options = ids.map((id) => {
+      let label = id;
+      if (!Array.isArray(network.nodes) && network.nodes && network.nodes[id] &&
+          network.nodes[id].label) {
+        label += ' · ' + network.nodes[id].label;
+      } else if (Array.isArray(network.nodes)) {
+        const item = network.nodes.find((node) => node && node.id === id);
+        if (item && item.label) label += ' · ' + item.label;
+      }
+      return '<option value="' + escapeHtml(id) + '">' + escapeHtml(label) + '</option>';
+    }).join('');
+    startSelect.innerHTML = options;
+    goalSelect.innerHTML = options;
+    startSelect.value = start;
+    goalSelect.value = goal;
+    return ids;
+  }
+  function applyRouteNetwork(silent) {
+    const state = $('route-state');
+    let network = null;
+    try {
+      network = JSON.parse($('route-network').value);
+    } catch (error) {
+      routeApplied = null;
+      if (!silent && state) { state.textContent = 'JSON 解析失败'; state.className = 'pill err'; }
+      return null;
+    }
+    if (!network || typeof network !== 'object' || Array.isArray(network)) {
+      routeApplied = null;
+      if (!silent && state) { state.textContent = '路网必须是对象'; state.className = 'pill err'; }
+      return null;
+    }
+    const ids = fillRouteNodes(network, true, true);
+    if (!ids.length) {
+      routeApplied = null;
+      if (!silent && state) { state.textContent = 'nodes 为空'; state.className = 'pill err'; }
+      return null;
+    }
+    routeApplied = network;
+    if (state) {
+      state.textContent = '已应用 · ' + ids.length + ' 节点 / ' +
+        ((network.edges && network.edges.length) || 0) + ' 边';
+      state.className = 'pill on';
+    }
+    return network;
+  }
+  async function loadRouteSample() {
+    try {
+      const response = await fetch('assets/console/route_sample.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const sample = await response.json();
+      $('route-network').value = JSON.stringify(sample, null, 2);
+      applyRouteNetwork(false);
+    } catch (error) {
+      const state = $('route-state');
+      if (state) { state.textContent = '示例加载失败：' + error.message; state.className = 'pill err'; }
+    }
+  }
+  function renderRouteResult(result) {
+    const hint = $('route-summary-hint');
+    const verdict = $('route-verdict');
+    const tbody = $('route-steps').querySelector('tbody');
+    const detail = $('route-detail');
+    if (hint) {
+      hint.textContent = '网络 ' + (result.network_id || '—') + ' · 机器人 ' + (result.robot_id || '—') +
+        ' · λ=' + fmt(result.lambda, 2) + ' · ' + (result.start || '?') + ' → ' + (result.goal || '?');
+    }
+    if (result.verdict === 'ROUTE') {
+      verdict.textContent = 'ROUTE · 有路';
+      $('route-cost').textContent = fmt(result.total_cost, 3);
+      $('route-time').textContent = fmt(result.time_s, 2);
+      $('route-risk').textContent = fmt(result.risk, 4);
+      $('route-success').textContent = capPct(result.success_probability) +
+        ' (' + fmt(result.success_probability, 4) + ')';
+      tbody.innerHTML = (result.steps || []).map((step, index) =>
+        '<tr title="' + escapeHtml(step.time_basis || '') + '">' +
+        '<td>' + (index + 1) + '</td>' +
+        '<td>' + escapeHtml(step.edge_id) + ' · ' + escapeHtml(step.from) + '→' + escapeHtml(step.to) +
+        (step.direction === 'reverse' ? ' <span class="hint">反向</span>' : '') + '</td>' +
+        '<td>' + escapeHtml(step.terrain) + '</td>' +
+        '<td>' + fmt(step.speed_mps, 2) + '</td>' +
+        '<td>' + fmt(step.time_s, 2) + '</td>' +
+        '<td>' + capPct(step.probability) + '</td>' +
+        '<td>' + fmt(step.risk, 3) + '</td>' +
+        '<td>' + fmt(step.cost, 3) + '</td></tr>').join('');
+      detail.textContent = JSON.stringify({
+        cost_formula: result.cost_formula,
+        conservative_p_formula: result.conservative_p_formula,
+        route_success_formula: result.route_success_formula,
+        explored: result.explored,
+        skipped: result.skipped,
+        capability_trials: result.capability_trials,
+        capability_invalid_lines: result.capability_invalid_lines,
+      }, null, 2);
+    } else {
+      verdict.textContent = 'NO_ROUTE · 无路（' + (result.reason || '—') + '）';
+      $('route-cost').textContent = '—';
+      $('route-time').textContent = '—';
+      $('route-risk').textContent = '—';
+      $('route-success').textContent = '—';
+      tbody.innerHTML = '';
+      const reasons = {
+        E_ROUTE_NO_CAPABILITY: '能力表里没有与任何边地形/速度匹配的机器人记录；先去运行或录入能力表。',
+        E_ROUTE_NO_PATH: '已有能力数据但不存在从起点到终点的可用路径（起终点不连通或保守成功率 p=0）。',
+      };
+      detail.textContent = JSON.stringify({
+        reason: result.reason,
+        reason_zh: reasons[result.reason] || '',
+        skipped: result.skipped,
+        explored: result.explored,
+        capability_trials: result.capability_trials,
+        capability_invalid_lines: result.capability_invalid_lines,
+      }, null, 2);
+    }
+    setPill('route-state', result.verdict === 'ROUTE' ? '规划完成' : '无路', result.verdict === 'ROUTE' ? 'on' : 'err');
+  }
+  async function planRoute() {
+    const network = applyRouteNetwork(true);
+    const state = $('route-state');
+    if (!network) {
+      state.textContent = '路网无效：请检查 JSON 与 nodes';
+      state.className = 'pill err';
+      return;
+    }
+    const robot = $('route-robot').value;
+    const start = $('route-start').value;
+    const goal = $('route-goal').value;
+    const lambda = Number($('route-lambda').value);
+    if (!robot) { state.textContent = '缺少机器人'; state.className = 'pill err'; return; }
+    if (!start || !goal) { state.textContent = '请选择起点和终点'; state.className = 'pill err'; return; }
+    if (!isFinite(lambda) || lambda < 0) {
+      state.textContent = 'λ 需为 >=0 的有限数'; state.className = 'pill err'; return;
+    }
+    $('route-plan').disabled = true;
+    state.textContent = '规划中…';
+    state.className = 'pill';
+    try {
+      const result = await fetchJson(agentBase() + '/api/route/plan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ network: network, robot_id: robot, start: start, goal: goal, lambda: lambda }),
+      });
+      renderRouteResult(result);
+    } catch (error) {
+      state.textContent = '规划失败';
+      state.className = 'pill err';
+      $('route-verdict').textContent = '错误：' + error.message;
+      $('route-detail').textContent = error.message;
+    } finally {
+      $('route-plan').disabled = false;
+    }
+  }
+  function bindRoute() {
+    if (!$('route-card')) return;
+    $('route-apply').addEventListener('click', () => applyRouteNetwork(false));
+    $('route-sample-load').addEventListener('click', loadRouteSample);
+    $('route-plan').addEventListener('click', planRoute);
+    $('agent-url').addEventListener('change', () => { /* robot select follows capability summary */ });
+    if (!routeSampleRequested) {
+      routeSampleRequested = true;
+      loadRouteSample();
+    }
+  }
+
   // ---------------------------------------------------------------- wiring
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => (
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   }
+  const TAB_KEY = 'lite3-console-tab';
+  const TAB_NAMES = ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'];
+
+  function showTab(name) {
+    if (!TAB_NAMES.includes(name)) return;
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+      const on = panel.dataset.panel === name;
+      panel.hidden = !on;
+      panel.classList.toggle('active', on);
+    });
+    document.querySelectorAll('#console-tabs [data-tab]').forEach((button) => {
+      button.classList.toggle('on', button.dataset.tab === name);
+    });
+    try { localStorage.setItem(TAB_KEY, name); } catch (error) { /* optional */ }
+    if (name === 'gazebo' && el.cloudWrap && el.cloudWrap.open && typeof drawCloud === 'function') {
+      drawCloud();
+    }
+  }
+
+  function bindTabs() {
+    document.querySelectorAll('#console-tabs [data-tab]').forEach((button) => {
+      button.addEventListener('click', () => showTab(button.dataset.tab));
+    });
+    window.addEventListener('hashchange', () => {
+      const name = (location.hash || '').slice(1);
+      if (TAB_NAMES.includes(name)) showTab(name);
+    });
+    let saved = '';
+    try { saved = localStorage.getItem(TAB_KEY) || ''; } catch (error) { /* optional */ }
+    const fromHash = (location.hash || '').slice(1);
+    showTab(TAB_NAMES.includes(fromHash) ? fromHash : (TAB_NAMES.includes(saved) ? saved : 'task'));
+  }
+
   function bind() {
+    bindTabs();
     el.bridgeUrl.value = 'ws://' + (location.hostname || '127.0.0.1') + ':9090';
     el.connect.addEventListener('click', connect);
     el.mapSelect.addEventListener('change', () => selectMap(el.mapSelect.value));
@@ -2010,6 +2650,9 @@
     bindTeleop();
     bindCloud();
     bindStacks();
+    bindBtTree();
+    bindCapability();
+    bindRoute();
     setInterval(updateRates, 1000);
     loadConfig().finally(() => {
       loadClientRole();
