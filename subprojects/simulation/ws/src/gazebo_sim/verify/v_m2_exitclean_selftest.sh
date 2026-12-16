@@ -17,8 +17,8 @@ source "$LIB"
 
 LOGDIR=$(mktemp -d /tmp/m2_ec_selftest.XXXXXX)
 REC="$LOGDIR/.marks"
-PAT='roslaunch|rosmaster|rosout|gzserver|gzclient|move_base_flex|topic_tools|sim_adapter|m2_free_map|m2_cmd_relay|m2_tf_fresh|hdl_nodelet|run_mapping_online'
-OWN='m2_tf_fresh|m2_free_map|m2_cmd_relay|gzserver|rosmaster --core -p 11313'
+PAT='roslaunch|rosmaster|rosout|gzserver|gzclient|topic_tools|sim_adapter|m2_cmd_relay|m2_tf_fresh|hdl_nodelet|run_mapping_online'
+OWN='m2_tf_fresh|m2_cmd_relay|gzserver|rosmaster --core -p 11313'
 PORTS="11311 11312 11313 11345"
 STAGE=selftest
 SEG=pre

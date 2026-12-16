@@ -480,17 +480,17 @@
         </article>
         <article class="card reveal">
           <h3>地图与表征</h3>
-          <p>2D costmap/STVL 与点云资产继续保留；v8.1 主线是 map v1/v2/v3、同 XY 多支撑面、真实 v3 cells、版本/增量/持久化与净空查询。</p>
+          <p>v8.1 主线是 map v1/v2/v3、同 XY 多支撑面、真实 v3 cells、版本/增量/持久化与净空查询；原 2D costmap/STVL 资产已随 2D 栈退役清理。</p>
           <div class="tags"><span class="tag">map v3</span><span class="tag">真实 cells</span><span class="tag">版本服务</span></div>
         </article>
         <article class="card reveal">
           <h3>全局规划</h3>
-          <p>2D GlobalPlanner/Navfn 已接入；3D 主线为支撑图上的有界 A*，显式支撑面、障碍体积、预算与取消、无路/预算/取消分态。</p>
+          <p>3D 主线为支撑图上的有界 A*，显式支撑面、障碍体积、预算与取消、无路/预算/取消分态；原 2D GlobalPlanner/NavFn 已随 2D 残留清理移除。</p>
           <div class="tags"><span class="tag">有界 A*</span><span class="tag">support_route</span><span class="tag">地图版本</span></div>
         </article>
         <article class="card reveal">
           <h3>局部规划与控制</h3>
-          <p>2D MBF/DWA/TEB/SCAN 继续作为兼容链；v8.1 主线为原生 3D <span class="mono">local_native</span>，带时间/支撑面/有效期，完成判定核原始反馈、预测与在途尾量，跨层中间态不误拒。</p>
+          <p>3D 主线为原生 <span class="mono">local_native</span>，带时间/支撑面/有效期，完成判定核原始反馈、预测与在途尾量，跨层中间态不误拒；原 2D MBF/DWA/TEB 已随 2D 栈退役清理。</p>
           <div class="tags"><span class="tag">local_native</span><span class="tag">cmd3d_mux</span><span class="tag">执行守卫</span></div>
         </article>
         <article class="card reveal">
@@ -531,11 +531,11 @@
         <div class="arrow">→</div>
         <div class="node"><b>定位</b><span>carrier/GT · LIO · NDT</span></div>
         <div class="arrow">→</div>
-        <div class="node"><b>地图 / 表征</b><span>2D costmap · support_map v3</span></div>
+        <div class="node"><b>地图 / 表征</b><span>support_map v3</span></div>
         <div class="arrow">→</div>
-        <div class="node"><b>全局规划</b><span>2D 插件 · 有界 A*</span></div>
+        <div class="node"><b>全局规划</b><span>3D 有界 A*</span></div>
         <div class="arrow">→</div>
-        <div class="node"><b>局部规划 / 跟踪</b><span>MBF · local_native</span></div>
+        <div class="node"><b>局部规划 / 跟踪</b><span>local_native</span></div>
         <div class="arrow">→</div>
         <div class="node"><b>检查 / 仲裁</b><span>独立检查 · 安全 mux</span></div>
         <div class="arrow">→</div>
@@ -572,7 +572,7 @@
         </article>
         <article class="card reveal">
           <h3>五个目标能力</h3>
-          <p>地图可接入（2D/3D/语义、版本化服务）· 机器人可接入（Lite3 模板；M20 未适配）· 算法可替换 · 中间件可插边（如局部缓存→MapDelta→全局地图）· 仿真通行性 oracle（辅助规划，不冒充真机）。</p>
+          <p>地图可接入（3D/语义、版本化服务）· 机器人可接入（Lite3 模板；M20 未适配）· 算法可替换 · 中间件可插边（如局部缓存→MapDelta→全局地图）· 仿真通行性 oracle（辅助规划，不冒充真机）。</p>
           <div class="tags"><span class="tag">能力口径更新：2026-11-07</span><span class="tag">可插拔</span><span class="tag">MapDelta</span></div>
         </article>
         <article class="card reveal">
@@ -583,14 +583,14 @@
       </div>
 
       <div class="notice reveal" style="margin-top:18px">
-        <b>当前边界（必须直说）</b>：真实 2D 栈由 <code>nav.nav2d</code> include 组件接入，3D Assembly、传感器图、全局→MuJoCo 四足、A6 NDT 静态均有历史运行证据；但定位/3D 并非全部 formal，node 实例 <code>config</code> 仍主要在 plan/launch 层，include 入边没有通用 remap。目标构建器与工程标准已统一 lite3/x86_sim 边界；真实目标编译、设备接线与完整热替换仍未验。
+        <b>当前边界（必须直说）</b>：2D 导航栈与相关声明/脚本已退役清理，当前主线为 3D Assembly、传感器图、全局→MuJoCo 四足、A6 NDT 静态历史证据；但定位/3D 并非全部 formal，node 实例 <code>config</code> 仍主要在 plan/launch 层，include 入边没有通用 remap。目标构建器与工程标准已统一 lite3/x86_sim 边界；真实目标编译、设备接线与完整热替换仍未验。
       </div>
 
       <div class="table-wrap reveal" style="margin-top:18px">
         <table class="stack">
           <thead><tr><th>状态</th><th>内容</th></tr></thead>
           <tbody>
-            <tr><td><span class="badge ok">已实现（机制/装配/运行面）</span></td><td>graph YAML · manifest v2 · 端口/边/DAG/命令唯一 · 2D/3D Path 与地图维度检查 · Assembly/ProcessRunner · MapService/MapDelta · app/task/map registry + surface resolver · Gazebo carrier · GT/LIO 对比 · 全局→MuJoCo 四足 2/2 · A6 NDT 静态 relocalize/lease · 源时间/单调时钟守卫 · 仿真退出 hold 零速 · two_floor_nav 自动四例 4/4</td></tr>
+            <tr><td><span class="badge ok">已实现（机制/装配/运行面）</span></td><td>graph YAML · manifest v3 · 端口/边/DAG/命令唯一 · 3D Path 与地图维度检查 · Assembly/ProcessRunner · MapService/MapDelta · app/task/map registry + surface resolver · Gazebo carrier · GT/LIO 对比 · 全局→MuJoCo 四足 2/2 · A6 NDT 静态 relocalize/lease · 源时间/单调时钟守卫 · 仿真退出 hold 零速 · two_floor_nav 自动四例 4/4</td></tr>
             <tr><td><span class="badge pend">未实现/未接</span></td><td>M20 真实适配 · 可复现训练器 · 真机 formal 与真实目标编译/接线 · A1/A4/A5 formal 签署 · A6 运动/kidnapped/真机 · #151 formal 两键 · 3D 主链真机运动通路（<code>ros2qnx</code> 接线；原 2D <code>mode_navigation</code> 入口已随 R3-06F 退役） · Gazebo 四足步态（物理四足仅在 MuJoCo）</td></tr>
             <tr><td><span class="badge info">开发中/边界</span></td><td>two_floor_nav 交互式/真机未验 · 跨主机实际异机传输 · include 入边通用 remap · 完整全局走廊传递 · V8-X1 0.6 m 阶沿鲁棒性 · 以上运行证据均非 formal/真机</td></tr>
           </tbody>
@@ -735,7 +735,7 @@
           <button class="go" data-sim-tab="sim-quick">启动与自检 →</button>
         </article>
         <article class="simtile">
-          <span class="badge info">2D / 3D / 多层</span>
+          <span class="badge info">3D / 多层</span>
           <h3>交互式导航（已有地图）</h3>
           <p>NIST 3D 用 Publish Point；two_floor_nav 多层指南也已补窗口登记、原预检和停止退净流程。</p>
           <button class="go" data-sim-tab="sim-interactive">交互入口 →</button>
@@ -957,7 +957,7 @@ docker compose exec sim-viz bash -lc '
         <div class="notice reveal"><b>算法边界不变</b>：这里使用已知地图、载体真值定位和运动学可视箱体；不启动 LIO/SLAM，不证明四足接触、真实 Lite3 爬楼、任意算法热替换或 formal 通过。详细维护规则与命令真源始终是仓内 README，网页只是操作导引。</div>
       </article>
 
-      <div class="notice info reveal"><b>技术面关系（R1121）</b>：2D MBF 与 3D 导航是<b>两条栈</b>；
+      <div class="notice info reveal"><b>技术面关系（R1121）</b>：2D 导航栈已随 R3-06F 退役清理，当前主线为 3D 导航；
         楼梯导航不是第三条栈，而是 <b>3D 导航的场景特化</b>——共用
         <span class="mono">app_runner</span>、support_map、<span class="mono">support_planner</span>、
         <span class="mono">local_native</span>、<span class="mono">cmd3d_mux</span>、
@@ -965,7 +965,7 @@ docker compose exec sim-viz bash -lc '
         <span class="mono">step/slope</span> 边和踏面边界语义；3D 建图是产图环节，
         四足物理/真机爬楼是另一执行面。</div>
 
-      <div class="notice reveal"><b>交互式边界</b>：Stage A 是固定脚本，不能设任意目标；2D/3D 交互入口都不算 formal A1—A7。2D 与 3D 各自独立栈，不要和 <span class="mono">smoke stageA</span> 同时跑；3D 退出在 runner 终端 Ctrl+C。</div>
+      <div class="notice reveal"><b>交互式边界</b>：Stage A 是固定脚本，不能设任意目标；交互入口不算 formal A1—A7。2D 导航栈已退役，不要和 <span class="mono">smoke stageA</span> 同时跑；3D 退出在 runner 终端 Ctrl+C。</div>
 
       <div class="notice reveal"><b>已有实测（细节见 03）</b>：R1119 平层自建图 72,762 点 → 单面支撑图 → 31 点路径到达；
         R1121 声明 NIST 楼梯外扩 <span class="mono">.20 m</span> → 全局 <b>39 点</b>到 step5、局部
@@ -975,7 +975,7 @@ docker compose exec sim-viz bash -lc '
 
       <div class="notice info reveal"><b>本页分 A / B 两区，口径不可混用</b>：A 区是 3D 全链导航（known-map kinematic carrier，含世界选择、GT 建图、定位、3D/楼梯导航与 two_floor_nav 4/4 自动用例，属 formal 前回归夹具）；B 区是 SLAM 演示线（只测建图与定位，ATE/RPE scoped，明确非 formal，不跑导航/运动学/步态）。候选世界清单只在 A 区 ①，B 区不重复。两区结论互不反推：不得由 SLAM 读数推出导航或四足物理能力，也不得由 4/4 用例推出 SLAM 精度。</div>
 
-      <div class="notice info reveal"><b>和 02 的区别</b>：02 是“已有地图，直接选目标”；本节从<b>世界/数据集</b>开始，先用键盘采点并离线生成 support_map，再起导航 app。<b>建图与导航分两次跑</b>，不是同时进行；这里的建图是 GT 位姿，不是 LIO/SLAM；2D MBF 不在这条 3D 链里。</div>
+      <div class="notice info reveal"><b>和 02 的区别</b>：02 是“已有地图，直接选目标”；本节从<b>世界/数据集</b>开始，先用键盘采点并离线生成 support_map，再起导航 app。<b>建图与导航分两次跑</b>，不是同时进行；这里的建图是 GT 位姿，不是 LIO/SLAM；2D 导航栈已退役。</div>
 
       <p class="sec-desc">一张 3D 导航卡不等于全链。换世界/数据集、GT 建图、LIO 定位、3D/楼梯导航各有入口；下面给最小可执行步骤，完整命令仍以 <a href="../docker/README.md">Docker 手册</a> §4.7／§4.8 为准。</p>
 
@@ -1434,23 +1434,11 @@ python3 sim_scene.py --clear</code><button class="copy">复制</button></pre>
       <details class="acc reveal">
         <summary>正式导航如何重启（runtime_lab）</summary>
         <div class="acc-body">
-          <p>正式导航用 <span class="mono">runtime_lab</span> 起“master＋Gazebo＋真值图＋move_base＋mux＋relay＋driver”，退出时按进程组回收。重启＝确认上一轮退净，再用新的 <span class="mono">--out</span> 重跑；<b>不要只清热插拔场景就判分</b>。</p>
-          <pre><code><span class="cmt"># 1) 上一轮是否退净（survivors 必须为空）</span>
-python3 -c "import json; print(json.load(open('/tmp/formal_sc02_r1/lab.json'))['process_group_survivors'])"
-
-<span class="cmt"># 2) 新目录重跑（容器内，工作区已编译）</span>
-<span class="kw">cd</span> /opt/ros1-slam/ws/src/90_platform/v8_platform/regression
-python3 -B runtime_lab.py --out /tmp/formal_sc02_r2 --port 11329 \
-  --gazebo --backend dwa --scenario SC02 --seed 0 --repetition 1
-
-<span class="cmt"># 3) 手动起的仿真：先给 roslaunch 发 SIGINT，再起目标世界</span>
+          <p>原 2D runtime_lab（move_base + DWA/TEB）命令已随 2D 栈退役清理；当前 3D 导航请用 <span class="mono">bringup/mode_sim_bt.launch</span> 或 <span class="mono">scripts/sim/two_floor_nav.py --execute</span>，退出时按进程组回收；<b>不要只清热插拔场景就判分</b>。</p>
+          <pre><code><span class="cmt"># 1) 上一轮是否退净（以实际运行的 3D 入口日志/进程检查为准，不沿用旧 2D 命令）</span>
 ps -eo pid,cmd | grep '[r]oslaunch gazebo_sim'
-<span class="cmt"># 将上一行输出中的 PID 填入，不要复制占位符直接执行</span>
-<span class="kw">kill</span> -INT YOUR_ROSLAUNCH_PID
-roslaunch gazebo_sim m1_gazebo.launch gui:=false
-
-<span class="cmt"># 4) compose 环境：重启容器后同样跑 runtime_lab</span>
-<span class="kw">cd</span> /home/jack/ysc-code/ros1-slam/docker &amp;&amp; docker compose restart sim</code><button class="copy">复制</button></pre>
+<span class="cmt"># 2) 3D 主链示例（隔离窗口）</span>
+roslaunch bringup mode_sim_bt.launch</code><button class="copy">复制</button></pre>
           <div class="tags"><span class="tag">新 --out</span><span class="tag">survivors 为空</span><span class="tag">world=map</span></div>
         </div>
       </details>

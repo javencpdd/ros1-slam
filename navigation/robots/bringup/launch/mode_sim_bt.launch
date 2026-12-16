@@ -6,7 +6,7 @@
        sim_nav_stack.launch 的单写者重建版：
          · 旧件直写 /cmd_vel（K2 违规）⇒ 本件局部规划器 twist 镜像投 /cmd_vel_raw，
            经 m2_cmd_relay（/cmd_vel_raw → /cmd_vel）转发，/cmd_vel 仍只有 relay 一个写者。
-         · 世界与工具链复用 m2_teb.launch（m2_gazebo + 新鲜 TF + free map + cmd relay）。
+         · 世界与工具链复用 m2_sim_base.launch（m2_gazebo + 新鲜 TF + cmd relay）。
 
        数据流：
          /sim/odom_gt  =>[sim_pose_source]=>  /nav/local/pose + /nav/global/start(0.5 Hz)
@@ -24,7 +24,7 @@
   <arg name="zmq_sub_port" default="5556"/>
   <arg name="local_twist_topic" default="/cmd_vel_raw"/>
   <arg name="map_json" default="$(find nav_platform)/contracts/fixtures/map_single_floor.json"/>
-  <!-- 透传给 m2_teb 的 TF 阴性对照口子（G5c1/TF 结构门标定用；缺省 fresh）。 -->
+  <!-- 透传给 m2_sim_base 的 TF 阴性对照口子（G5c1/TF 结构门标定用；缺省 fresh）。 -->
   <arg name="tf_source" default="fresh"/>
   <!-- 全局后端二选一（T-20261122-02 R4）：support 走本仓支撑图规划器（缺省），
        far 走第三方 FAR overlay。同一棵 BT、同一条安全链、同一个局部规划器，只换全局那一节。 -->
@@ -37,10 +37,9 @@
   <!-- 地形点是否压到地面（true＝CMU terrain_map 形态）。对照实验用。 -->
   <arg name="far_terrain_flatten" default="true"/>
 
-  <!-- 1) 仿真底座：m2_gazebo（world+载体+传感器）＋新鲜 TF＋free map＋cmd relay。
-       m2_teb.launch 自 2026-10-08 [5] 返工后已不含 MBF（MBF include 上收到 TOP 层），
-       这里只复用它不含 MBF 的底座部分。 -->
-  <include file="$(find gazebo_sim)/launch/m2_teb.launch">
+  <!-- 1) 仿真底座：m2_gazebo（world+载体+传感器）＋新鲜 TF＋cmd relay（m2_sim_base.launch）。
+       2D 导航/MBF/TEB/costmap 残留已清理，底座只保留仿真与命令中继。 -->
+  <include file="$(find gazebo_sim)/launch/m2_sim_base.launch">
     <arg name="tf_source" value="$(arg tf_source)"/>
   </include>
 

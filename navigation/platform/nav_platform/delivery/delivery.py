@@ -5,8 +5,9 @@
 如实不冒称），并验证展开数有界（≤节点总数×常数）。
 复现清单：交付树（本包内九模块）逐件 sha256 manifest——清单再生成逐字节
 一致（复现性自证）；用户指南见本包 README.md；计划书见 note/计划书v8/README.md。
-未接入说明：apt 后端（map_server/global/dwa/teb）与 SCAN 运行面未在本设计层接入
-（manifest 声明在册、组合/接线经设计层验证；实装运行归仿真阶段）。
+未接入说明：注册表 3D 声明（map_file/global3d_topic/local_native/safety_core）
+与 SCAN 运行面未在本设计层接入（manifest 声明在册、组合/接线经设计层验证；
+实装运行归仿真阶段）；2D apt 声明已随 2D 残留清理移除。
 """
 import hashlib
 import json

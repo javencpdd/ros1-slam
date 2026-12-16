@@ -4,7 +4,7 @@
 # 为何要一件驱动而不是手敲：本轮三件反复出问题的事，都能被一件程序灭掉——
 #   （一）O-4／R19／R28 三次同型：证据落在 /tmp，会话一断或机器一重启即永久不可回溯。
 #         ⇒ 本件每段跑完立刻归档两样东西：①本次新产生的 LOGDIR 文本原件（不入 lite3.pcd.bak 二进副本）；
-#           ②**本件自己的 $OUT**（driver.log／各段 log／sha_inputs.txt／foxy 起终快照／batch 与 dwa 子目录）。
+#           ②**本件自己的 $OUT**（driver.log／各段 log／sha_inputs.txt／foxy 起终快照／batch 子目录）。
 #           第②项是 2026-10-08 那次硬重启教出来的：H13 批的 stageA 与五连因已入仓而活了下来，
 #           而只落在 /tmp/rt_b1b2 的 SCAN 段／门禁段／teb 对照现场**整批丢失**，那段结论至今无原件可指。
 #         ⇒ 并加一条收口断言：归档件数必须等于 $OUT 件数，不等即判该段证据未收口（本件 rc=10）。
@@ -14,7 +14,7 @@
 #           并把 #30 那型「INVALID 吸收并存 FAIL」的读数原样打出来（rc 分档仍待她落笔，本件不自立分档）。
 #   （三）R20三／R27二：加压覆盖与每跑期望 rc 属批次层断言 ⇒ 五连段直接走 m2_batch_runner.sh 并带 EXPECT_RC。
 #
-# 用法：OUT=/tmp/rt1 bash retake_driver.sh [段...]     段∈{pre,a,b,dwa,scan,gate,negctl,archive,all}（缺省 all）
+# 用法：OUT=/tmp/rt1 bash retake_driver.sh [段...]     段∈{pre,a,b,scan,gate,negctl,archive,all}（缺省 all）
 #   环境变量：FORCE=1 越过负载预检；LOAD_MAX=4 阈值；STAGEA_MAX=3 A0 重试上限；EXPECT_RC 透传给批次驱动。
 #   注：LOAD_MAX 是**工序闸门**（不跑=不浪费窗），不是判据门：它不判被测件过不过、不进任何 PASS/FAIL 计数、
 #     也不入连击；阈值 4 是施工侧取的操作数，验收若认为该由读数而不是 loadavg 决定，可直接改本行不动判据面。
@@ -153,22 +153,6 @@ sec_b() {
   archive_since "$t0"; return "$rc"
 }
 
-sec_dwa() {
-  log "===== 3) DWA 三态复取（0 判据过／5 判据不过／6 INVALID，不得把 rtf 折进 verdict） $(now) ====="
-  local rc
-  DWA_OUT="$OUT/dwa" bash "$ROOT/ws/src/40_navigation/lite3_navigation/verify/v_dwa_recheck.sh" 3 > "$OUT/dwa.log" 2>&1; rc=$?
-  log "  dwa rc=$rc"; grep -E 'DWA RECHECK|汇总|INCOMPLETE|rtf=' "$OUT/dwa.log" | tail -8 | sed 's/^/    /'
-  # 件间 rc 映射（DWR 自有层 0/4/5/6/7 → 本件层，她裁定 1 丙条要求逐件写表）：
-  #   DWR 0 → 本件 0；DWR 5 → 本件 5（判据不过，停手）；DWR 7 → 本件 5（并存停手，等同需人工）；
-  #   DWR 6 或 4 → 本件 4（作废/不完整集，算力或前置类，不判 DWA 不可用也不称复现）；其余未知 → 9 前置缺失
-  case "$rc" in
-    0) return 0;;
-    5|7) log "  （DWR rc=$rc ⇒ 判据面或并存停手，本批不作通过结论）"; return 5;;
-    6|4) log "  （DWR rc=$rc ⇒ 作废或不完整集：不判 DWA 不可用，也不称复现）"; return 4;;
-    *) log "  [停手] DWR 返回未知 rc=$rc ⇒ 件间映射不含此值，属前置缺失，不默认绿"; return 9;;
-  esac
-}
-
 sec_scan() {
   log "===== 4) SCAN P1／P2（批2 接线的活体面） $(now) ====="
   local rc1 rc2
@@ -237,7 +221,7 @@ _BL=$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256   # �
 }
 
 sec_negctl() { # R41（二）活体现场面：批内含一位非 0 期望，且阴性跑必须**按预期原因** FAIL（小明 2026-10-08）
-  log "===== 7) 活体阴性对照批（tf_source:=static 走 mode_sim_teb 的 [M2R3] 复验口子；本件不设门值） $(now) ====="
+  log "===== 7) 活体阴性对照批（tf_source:=static 走 mode_sim_bt / m2_sim_base 的复验口子；本件不设门值） $(now) ====="
   local t0 nspc=(r1:0 r2:62 r3:0) nexp="${NEGCTL_EXPECT_RC:-0 0 1}" nstatic="${NEGCTL_STATIC_RUN:-3}" rc nsub bad r3log key p1 p2
   t0=$(date +%s)
   echo 0 > "$OUT/negctl_cnt"
@@ -277,14 +261,14 @@ sec_negctl() { # R41（二）活体现场面：批内含一位非 0 期望，且
 }
 
 SECS=("${@:-all}")
-[[ " ${SECS[*]} " == *" all "* ]] && SECS=(pre a b dwa scan gate)
+[[ " ${SECS[*]} " == *" all "* ]] && SECS=(pre a b scan gate)
 ARCHIVE_DIR="$EV/retake_$(date +%Y%m%d_%H%M%S)"; MANIFEST="$ARCHIVE_DIR/_sha256_manifest.txt"
 OUT_UNCLOSED=0
 mkdir -p "$ARCHIVE_DIR"; log "归档址：$ARCHIVE_DIR"; log "  清单不列自身；校验口径：cd 归档址 && sha256sum -c _sha256_manifest.txt（旧句写仓根 CWD 不实，R48 一）"
 for s in "${SECS[@]}"; do
   case "$s" in
     pre) sec_pre; rc=$?;; a) sec_a; rc=$?;; b) sec_b; rc=$?;;
-    dwa) sec_dwa; rc=$?;; scan) sec_scan; rc=$?;; gate) sec_gate; rc=$?;;
+    scan) sec_scan; rc=$?;; gate) sec_gate; rc=$?;;
     negctl) sec_negctl; rc=$?;;
     archive) archive_since "$(date -d '12 hours ago' +%s)"; rc=$?;;
     *) log "未知段 $s"; rc=9;;

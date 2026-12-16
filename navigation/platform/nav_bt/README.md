@@ -1,10 +1,10 @@
 # nav_bt · ROS1 behavior-tree orchestration
 
-Updated 2026-11-21. BT owns mission order, cancellation and bounded recovery.
-`bt_navigation.launch` replaces the MBF server path with a guarded ROS1
-`move_base` action backend using the existing GlobalPlanner, TEB and costmap
-plugins. No planning algorithm is reimplemented. The existing topic-based V8/SCAN
-trees remain separate backends; planar integration does not certify 3D or hardware.
+Updated 2026-12-16. BT owns mission order, cancellation and bounded recovery.
+The retired 2D `move_base` action backend and `bt_navigation.launch` were removed
+with the 2D navigation cleanup; current navigation uses the 3D topic/planner
+path (`navigate_with_planner.xml` / `bt_console.launch`). No planning algorithm
+is reimplemented in this package.
 
 ## Package name and portability (2026-11-23)
 
@@ -24,7 +24,7 @@ Lite3 hardware.
 
 Use a TOP-level 3D entry (for example `bringup/mode_sim_bt.launch`) in an
 approved isolated simulation window; it includes the backend, BT adapter and
-safety mux. RViz goals via `/move_base_simple/goal` enter BT, not the backend.
+safety mux. Goals published to `/nav/bt/goal` enter BT; the legacy 2D action backend is gone.
 The real navigation entry retains disabled motion/BT defaults and the required
 real profile; do not launch it on hardware without its work order.
 
@@ -41,13 +41,11 @@ real profile; do not launch it on hardware without its work order.
   safety mux. Lease loss, LOST, cancellation timeout or changed BT session latch
   the adapter. Restart the complete backend/BT/adapter launch together; no component
   is independently respawned. Caller IDs are ownership checks, not authentication.
-- Backend automatic recovery is disabled. BT applies bounded retry/replan/abort;
-  no blind spin/back-up is enabled. TEB's MBF interface-package dependency remains,
-  but `mbf_costmap_nav` is not a running server in this path.
+- The legacy 2D action/executor runtime path has been removed; only the
+  topic-based BT path remains.
 
-`check_bt.sh` runs protocol and wiring tests. `test_bt_navigation_runtime.py`
-verifies the real action/result/cancel/mux chain under a registered simulation
-window; static tests alone are not execution evidence.
+`check_bt.sh` runs protocol and wiring tests. The image-level entry is the
+`bt_console` package; static tests alone are not execution evidence.
 
 The following topic-tree notes describe the separate `bt_console.launch` path.
 

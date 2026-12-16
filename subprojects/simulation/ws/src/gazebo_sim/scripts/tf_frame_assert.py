@@ -3,7 +3,7 @@
 """tf_frame_assert.py —— TF 帧「父边唯一」断言（R572／批224 新建）
 
 为什么有这件：R572 把仿真台的帧口径钉死为 map，由 launch 里一条 map→odom 恒等桥供给
-（先例 m2_teb.launch:31-32）。而**双发布者是必须明文防的坑**：一旦台上另外引入
+（先例 m2_sim_base.launch）。而**双发布者是必须明文防的坑**：一旦台上另外引入
 hdl_localization / faster_lio 这类自己发 map 系的节点，就会与恒等桥抢发同一条父边
 （map→odom 与 map→base_link 同在 map 系下），下游 tf buffer 按到达顺序取用 ⇒
 读数随机跑在两个口径之间，正是「名=口径」要防的漂移。

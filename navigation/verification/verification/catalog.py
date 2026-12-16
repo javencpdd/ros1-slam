@@ -196,7 +196,7 @@ SUITES: Tuple[Suite, ...] = (
           ()),
     Suite('navigation.bt_policy', 'navigation',
           'navigation/platform/nav_bt/scripts',
-          _PY + ('test_goal_gate_policy', 'test_navigation_executor'),
+          _PY + ('test_goal_gate_policy',),
           ()),
     Suite('navigation.app', 'navigation',
           'navigation/platform/nav_platform/framework/tests',

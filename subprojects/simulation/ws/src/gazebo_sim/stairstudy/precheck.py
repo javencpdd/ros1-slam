@@ -344,10 +344,10 @@ def main():
                   % (h, max(0.0, dg - h / tg), dg, h / tg))
     print("\n=== 阈值建议表（供 A8/O-8/C1/C4 输入，**不是门值**）===")
     print("  在册参照：SCAN 栅格 grid_map/resolution=0.05（30_3rd/plan_manage/launch/advanced_param.xml:51）；"
-          "costmap resolution=0.1（40_navigation/lite3_navigation/config/costmap_common.yaml:14）")
+          "原 2D costmap 0.1 参照已随 R3-06F 退役，仅留历史对照值")
     print("  两轴不得混谈：踏步**深度**（水平周期）下限＝2 列＝2r；台阶**高度**（竖直跳升）下限＝max(栅格量化 r, 3σ=0.06)")
     for r in RES:
-        tag = "  ←＝SCAN 现值" if abs(r - 0.05) < 1e-9 else ("  ←＝costmap 现值" if abs(r - 0.1) < 1e-9 else "")
+        tag = "  ←＝SCAN 现值" if abs(r - 0.05) < 1e-9 else ("  ←＝历史 0.1 对照" if abs(r - 0.1) < 1e-9 else "")
         print("  r=%.2f%s ⇒ 踏步深≥%.2fm 才可测｜级高≥%.2fm 才可测｜"
               "§4.3 未标定施工值（台阶高 0.15m）在本档%s｜该档可测的最浅楼梯踏步深＝%.2fm"
               % (r, tag, 2 * r, max(r, 0.06), "判得出" if 0.15 >= max(r, 0.06) else "判不出", 2 * r))

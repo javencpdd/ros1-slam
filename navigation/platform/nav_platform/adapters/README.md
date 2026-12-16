@@ -6,16 +6,16 @@
 
 ## 消息匹配与信息损失
 
-[io_match.py](io_match.py) 的 `wiring(store, ids)` 将每个非外部输入与选中组件输出按消息类型匹配；传感器、任务输入和心跳等外部类型须在白名单中。缺生产者报 `E_ADAPTER_NO_SOURCE`。报告列出可能 providers/external，不会修改真实 ROS 订阅。
+[io_match.py](io_match.py) 的 `wiring(store, ids)` 将每个非外部输入与选中组件输出按消息类型（含 schema）匹配；传感器、任务输入和心跳等外部类型须在白名单中。缺生产者报 `E_ADAPTER_NO_SOURCE`。报告列出可能 providers/external，不会修改真实 ROS 订阅。
 
-[declarations.py](declarations.py) 的 `losses` 给每个适配器列 kind/description/domain/evidence，未登记拒绝；空列表表示显式声明无损。组合样例会执行 compose+wiring+lock。hdl/lite3、DWA/TEB 的声明级接线同形不证明运行精度或运动能力等价。SCAN 抽稀、搜索平面与 2D 控制器的高度损失见[接缝探针](../probe_mode3/README.md)。
+[declarations.py](declarations.py) 的 `losses` 给每个适配器列 kind/description/domain/evidence，未登记拒绝；空列表表示显式声明无损。组合样例会执行 compose+wiring+lock。hdl/lite3 的声明级接线同形不证明运行精度或运动能力等价。SCAN 抽稀、搜索平面与局部控制器的高度损失见[接缝探针](../probe_mode3/README.md)。
 
 从仓根运行一个完整登记组合的接线检查：
 
 ```bash
 python3 -B navigation/platform/nav_platform/adapters/io_match.py wiring \
   navigation/platform/nav_platform/registry/data/manifests \
-  --select=nav.odometry.faster_lio,nav.global_localization,nav.map_server.apt,nav.representation.costmap_layers,nav.local_planner.scan_planner,nav.global_planner.apt,nav.controller.dwa_adapter,nav.safety_arbiter
+  --select=nav.odometry.faster_lio,nav.global_localization,nav.fw.map_file,nav.fw.global3d_topic,nav.fw.local_native,nav.safety_arbiter
 ```
 
 CLI rc 0 为报告、rc 5 为拒绝、rc 9 为用法错误。
@@ -43,8 +43,8 @@ R1114 记录了超出局部搜索范围仍恢复租约的 NDT-only fail-open；R
 ## 测试入口
 
 ```bash
-python3 -B navigation/platform/nav_platform/adapters/test_io_match.py
-python3 -B navigation/platform/nav_platform/adapters/test_declarations.py
+python3 -B navigation/platform/nav_platform/adapters/tests/test_io_match.py
+python3 -B navigation/platform/nav_platform/adapters/tests/test_declarations.py
 python3 -B navigation/platform/nav_platform/adapters/test_localization_state.py
 python3 -B navigation/platform/nav_platform/adapters/test_recovery_supervisor.py
 python3 -B navigation/platform/nav_platform/adapters/test_ndt_recovery_bridge.py

@@ -3,7 +3,7 @@
 双轨：真值轨（规划器吃真值图）vs 估计轨（规划器吃**确定性扰动图**——夹层 z 偏移
 0.05 m，在检查器 z 容差内：估计误差不至假失败、也不被静默吞）；两轨的轨迹都按
 **真值图**评价（A6：估计与真值明确分开；A7：评价器独立）。
-组合：V8-12 冻结分母的组合四款（hdl/lite3 × dwa/teb）——设计层规划-检查链对后端
+组合：3D 在册栈双定位后端（global_localization/hdl × local_native）——设计层规划-检查链对后端
 无关（后端差异在 ROS 层），组合以 composer 锁 digest 记入每个 cell（矩阵可追溯到
 锁面），运行面差异归仿真阶段，如实不冒称。
 失败定位：逐 cell 记录首个失败阶段（map/plan/check/eval）与理由码——负例场景
@@ -33,9 +33,8 @@ import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402
 
 MDIR = HERE.parent / 'registry' / 'data' / 'manifests'
-EIGHT = ['nav.odometry.faster_lio', 'nav.global_localization', 'nav.map_server.apt',
-         'nav.representation.costmap_layers', 'nav.local_planner.scan_planner',
-         'nav.global_planner.apt', 'nav.controller.dwa_adapter', 'nav.safety_arbiter']
+EIGHT = ['nav.odometry.faster_lio', 'nav.global_localization', 'nav.fw.map_file',
+         'nav.fw.global3d_topic', 'nav.fw.local_native', 'nav.safety_arbiter']
 PERTURB_Z = 0.05  # 估计轨确定性扰动（< z 支撑容差 0.10，R657 冻结）
 
 
@@ -51,18 +50,15 @@ def _combo_locks():
     store = comp.load(MDIR)
     locks = {}
     for localization in ('nav.global_localization', 'nav.global_localization.hdl'):
-        for controller in ('nav.controller.dwa_adapter', 'nav.controller.teb_adapter'):
-            ids = [localization if c == 'nav.global_localization'
-                   and c in EIGHT else c for c in EIGHT]
-            ids = [controller if c == 'nav.controller.dwa_adapter' else c for c in ids]
-            name = '%s+%s' % (localization.split('.')[-1],
-                              controller.split('.')[-1].replace('_adapter', ''))
-            locks[name] = comp.lock(store, ids)['digest']
+        ids = [localization if c == 'nav.global_localization' and c in EIGHT else c
+               for c in EIGHT]
+        name = '%s+local_native' % localization.split('.')[-1]
+        locks[name] = comp.lock(store, ids)['digest']
     return locks
 
 
 def run_matrix(run_class='official'):
-    """跑冻结分母（v2 全 14 场景）：按 kind 分派 × 组合四款 × 双轨。"""
+    """跑冻结分母（v2 全 14 场景）：按 kind 分派 × 组合两款（3D） × 双轨。"""
     cal.validate_frozen()
     cells = []
     locks = _combo_locks()
@@ -174,7 +170,7 @@ def _run_versioning_cell(case, combo, lock_digest, track, run_class):
 
 
 def _run_matrix_cell(case, combo, lock_digest, track, run_class):
-    """SC14：planning 子集（SC01—SC10、SC13）× 单组合 lite3+dwa × 真值轨汇总。"""
+    """SC14：planning 子集（SC01—SC10、SC13）× 单组合 local_native × 真值轨汇总。"""
     planning_ids = [sid for sid in
                     cal.FROZEN['denominators']['official_scenarios']['value']
                     if scn.SCENARIOS[sid].get('kind', 'planning') == 'planning']

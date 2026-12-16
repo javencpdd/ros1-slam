@@ -49,7 +49,7 @@ MAP_PRODUCER_ROLES = {'map_server', 'representation', 'mapping'}
 # global_planner 产出地图级路径、不执行运动，kinematics=not_applicable 合法（R647 修正）
 MOTION_ROLES = {'controller', 'local_planner'}
 # (规划器运动学, 控制器运动学) 允许配对：同型可配；四足规划器在 cmd_vel 抽象层可由
-# differential/holonomic 控制器执行（Lite3 实栈即 quadruped 规划 × dwa 控制）；
+# differential/holonomic 控制器执行（Lite3 实栈即 quadruped 规划 × holonomic/differential 控制）；
 # 其余错配（如 holonomic 规划 × differential 控制）拒绝。
 PLANNER_CONTROLLER_OK = {
     ('quadruped_kinematic', 'differential'), ('quadruped_kinematic', 'holonomic'),
@@ -307,8 +307,10 @@ def lock(store, component_ids, require_goal_layer=False):
         'roles': result['roles'],
         'command_topics': result['command_topics'],
         'tf_children': result['tf_children'],
-        'compatibility': result['compatibility'],
-        'adapters': result['adapters'],
+        'compatibility': sorted(result['compatibility'],
+                                key=lambda item: json.dumps(item, sort_keys=True, ensure_ascii=False)),
+        'adapters': sorted(result['adapters'],
+                           key=lambda item: json.dumps(item, sort_keys=True, ensure_ascii=False)),
         'manifests': {e['id']: {'version': e['version'], 'evidence': e['evidence']['level'],
                                 'declared_only': e['evidence']['claimed_only'],
                                 'sha256': e['sha256']}

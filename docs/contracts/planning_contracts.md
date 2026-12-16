@@ -96,7 +96,7 @@ MotionRequest 只是候选；**不直接发最终命令**。最终许可/停止�
 | LocalTrajectory | 真实输出轨迹的局部规划/跟踪 | Safety/执行器 |
 | MotionRequest | 局部规划/跟踪 | Safety |
 
-FAR 内部可见图、SCAN 内部栅格、TEB/DWA 内部轨迹均不强制暴露；只暴露真实公共输出。
+FAR 内部可见图、SCAN 内部栅格、局部控制器内部轨迹均不强制暴露；只暴露真实公共输出。
 
 ## 8. 正控/负控（R1-02/R2 至少）
 

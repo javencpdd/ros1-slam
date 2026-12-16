@@ -23,7 +23,6 @@
 ### A1–A2 组合与故障注入
 | 文件 | 干什么 |
 |---|---|
-| `a1_combo_matrix.py` | A1 全组合矩阵 runner（预登记） |
 | `a1_3d_combo_matrix.py` | 3D 装配场景矩阵：平地夹具 + NIST 台阶，重复多轮 |
 | `a2_gazebo_stop.py` | Gazebo 崩溃源 / supervisor hold → 物理停止探针 |
 | `a2_process_lifecycle.py` | OS 进程故障注入：崩溃、就绪/运行超时、清理 |

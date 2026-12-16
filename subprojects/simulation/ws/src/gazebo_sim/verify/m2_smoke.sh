@@ -87,10 +87,10 @@ wait_topic() {  # D-M2-P4（D-M1-3 同款修法移植）：启动窗内单次长
   done
   return 1
 }
-PAT='roslaunch|rosmaster|rosout|gzserver|gzclient|move_base_flex|topic_tools|sim_adapter|m2_free_map|m2_cmd_relay|m2_tf_fresh|hdl_nodelet|super_lio_node|run_mapping_online'
+PAT='roslaunch|rosmaster|rosout|gzserver|gzclient|topic_tools|sim_adapter|m2_cmd_relay|m2_tf_fresh|hdl_nodelet|super_lio_node|run_mapping_online'
 # 自有标识（R22 二）：差集命中者命令行含其中之一才判死；**禁按 PID 硬编码白名单**（R22 四），
 #   既存命中一律靠「与基线快照取差集」自然排除，不写死任何 PID。
-OWN='m2_tf_fresh|m2_free_map|m2_cmd_relay|gzserver|super_lio_node|rosmaster --core -p 11313'
+OWN='m2_tf_fresh|m2_cmd_relay|gzserver|super_lio_node|rosmaster --core -p 11313'
 PORTS="11311 11312 11313 11345"
 # [R26 落地 2026-10-08] 退净判据四函数（port_cnt／port_ids／probe_sens_check／exitbase_snapshot／exitclean_check）
 #   搬到同目录 m2_exitclean_lib.sh：她 R26 的验收判据要求「改件后随批做一次已知态标定」，而标定必须跑在
@@ -122,7 +122,7 @@ if [ -f "$MAP" ]; then cp "$MAP" "$LOGDIR/lite3.pcd.bak"
   sha256sum "$MAP" | awk '{print $1}' > "$LOGDIR/pcd.sha256.before"; echo "[m2] 样张 pcd 已备份（O2 勘误：比对前移至此）"; fi
 
 # [C8 返工 2026-10-08 主理人] 六个 roslaunch 入口由 $PAYLOAD(/tmp 载荷副本) 改指 ws/src 包内路径：
-#   (1) 防复验跑到过期副本（m2_teb.launch 已因 [6] 改名与 [5] include 上收而变，/tmp 侧仍是旧版）
+#   (1) 防复验跑到过期副本（m2_sim_base.launch 已因 [6] 改名与 [5] include 上收而变，/tmp 侧仍是旧版）
 #   (2) teb/hdl 改指 TOP 编排件 bringup/mode_sim_*.launch（[5] 返工；判据/阈值/stage 数/进程拓扑零改动）
 
 # ★激光传感器激活 helper★（2026-11-27 实测）：mid360 插件**有订阅者才发布**点云，
@@ -337,7 +337,7 @@ stage_b() {
   #   判据面变更按 05 A3 挂 04 台账待追认；07 代际表升 H15；revert 本提交即回退旧 Stage B。
   SEG=B   # R26 三：本段退净按段各检一次
   # [M2R3] TF_SOURCE 环境变量为阴性对照口子：置 static 可回退旧静态件；
-  #   缺省空＝用 launch 内 fresh 缺省（mode_sim_bt 透传 m2_teb 的 tf_source）。
+  #   缺省空＝用 launch 内 fresh 缺省（mode_sim_bt 透传 m2_sim_base 的 tf_source）。
   # ★用显式路径起 launch★（2026-11-27 实测）：`ws/.profiles/x86_sim/src` 里有一份**内容完全相同**
   # 的 `bringup`，包名解析会撞出
   #   RLException: multiple files named [mode_sim_bt.launch] in package [bringup]

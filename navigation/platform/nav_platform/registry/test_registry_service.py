@@ -36,25 +36,24 @@ class RuntimeTests(unittest.TestCase):
                 return error.code, json.load(error)
 
     def test_query_tags_roles_and_evidence(self):
-        status, result = self.request('/components?tag=indoor&role=controller')
+        status, result = self.request('/components?role=controller')
         self.assertEqual(status, 200)
         self.assertEqual({e['id'] for e in result['components']},
-                         {'nav.controller.dwa_adapter', 'nav.controller.teb_adapter'})
+                         {'nav.fw.local_native'})
         self.assertTrue(all(e['evidence']['claimed_only'] for e in result['components']))
         self.assertEqual(len(result['registry_digest']), 64)
 
     def test_incompatibility_is_explained(self):
-        status, result = self.request('/compose', {'components': [
-            'nav.controller.dwa_adapter', 'nav.controller.teb_adapter']})
+        status, result = self.request('/compose', {'components': ['nav.fw.global3d_topic']})
         self.assertEqual(status, 409)
-        self.assertEqual(result['reason'], 'E_COMP_DUP_ROLE')
-        self.assertIn('controller', result['detail'])
+        self.assertEqual(result['reason'], 'E_COMP_MISSING_ROLE')
+        self.assertIn('map_server', result['detail'])
 
     def test_valid_composition_keeps_declared_evidence(self):
-        status, result = self.request('/compose', {'components': ['nav.map_server.apt']})
+        status, result = self.request('/compose', {'components': ['nav.odometry.faster_lio']})
         self.assertEqual(status, 200)
         self.assertTrue(result['ok'])
-        self.assertEqual(result['declared_only'], ['nav.map_server.apt'])
+        self.assertEqual(result['declared_only'], ['nav.odometry.faster_lio'])
 
     def test_unknown_and_invalid_requests(self):
         self.assertEqual(self.request('/components?id=no.such')[1]['count'], 0)

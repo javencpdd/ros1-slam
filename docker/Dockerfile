@@ -71,9 +71,9 @@ ENV DEBIAN_FRONTEND=noninteractive \
 #   · packages.ros.org                            -> 可达，但签名 key F42ED6FBAB17C654 已过期
 #                                                  （EXPKEYSIG Open Robotics）
 # 实测可用：USTC 的 ros 镜像（HTTP 200）+ keyserver.ubuntu.com:80 能刷新该 key（续到 2030-06-01）。
-# 为什么非要修：镜像里缺 ros-noetic-move-base-flex / teb-local-planner / costmap-2d /
-#              nav-core / move-base / global-planner / base-local-planner / map-server，
-#              而 mbf_costmap_nav 是 Stage B 导航的必需件 —— 不修源就装不上，Stage B 直接跑不了。
+# 为什么非要修：历史 2D 导航栈曾依赖 move-base-flex / teb / costmap-2d / nav-core /
+#              move-base / global-planner / base-local-planner / map-server 等包，
+#              不修源就装不上、旧 Stage B 直接跑不了；2D 栈已退役移除，源修复仍保留。
 # 官方 ros: 基础镜像自带 packages.ros.org/ros/ubuntu（本机可达、key 正常），此步自动跳过。
 RUN set -eux; \
     # ★2026-12-15（T-20261214-07）★ 官方 ros: base 的 Ubuntu archive/security 源在本机直连慢、
@@ -169,16 +169,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-${ROS_DISTRO}-robot-state-publisher ros-${ROS_DISTRO}-joint-state-publisher \
         ros-${ROS_DISTRO}-xacro \
         ros-${ROS_DISTRO}-teleop-twist-keyboard \
-        ros-${ROS_DISTRO}-costmap-2d ros-${ROS_DISTRO}-nav-core \
-        ros-${ROS_DISTRO}-global-planner ros-${ROS_DISTRO}-base-local-planner \
-        ros-${ROS_DISTRO}-move-base ros-${ROS_DISTRO}-move-base-flex \
-        ros-${ROS_DISTRO}-teb-local-planner \
-        ros-${ROS_DISTRO}-dwa-local-planner \
-        ros-${ROS_DISTRO}-mpc-local-planner \
-        ros-${ROS_DISTRO}-spatio-temporal-voxel-layer \
-        ros-${ROS_DISTRO}-sob-layer \
+        ros-${ROS_DISTRO}-move-base-flex \
         ros-${ROS_DISTRO}-smach ros-${ROS_DISTRO}-smach-ros \
-        ros-${ROS_DISTRO}-map-server \
         ros-${ROS_DISTRO}-grid-map \
     && rm -rf /var/lib/apt/lists/*
 
@@ -189,22 +181,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 #   可装性已判：ros-noetic-grid-map 候选 1.6.4-1focal（USTC 源 focal/main）。
 #   注意：R59 §8.1 那句「grid_map_msgs 全族在装可导入」是 tegra194 真机读数、不是本镜像。\
 
-# ★ 上面三枚（dwa / spatio-temporal-voxel-layer / sob-layer）为什么不能省（2026-10-17 x86 侧实测）：
-#   它们由**本项目自己的 costmap 配置**点名，却不在任何 package.xml 里声明 ⇒
-#   没有任何工具（rosdep / catkin / 本 Dockerfile 的反推清单）能替你发现它们。
-#   原真身：40_navigation/lite3_navigation/config/{global,local}_costmap_params.yaml 的 plugins 行（现存于 git 历史）
-#         {name: stvl_obstacle_layer, type: "spatio_temporal_voxel_layer/SpatioTemporalVoxelLayer"}
-#         {name: sob_layer,  type: "sob_layer::SobLayer"}
-#         与 mbf_navigation.yaml 的 controllers: [{name: DWAPlannerROS, ...}]
-#   缺装时的症状不是"少一层障碍"，而是**整条导航链起不来**：
-#     terminate called after throwing an instance of 'pluginlib::LibraryLoadException'
-#       what(): the class spatio_temporal_voxel_layer/SpatioTemporalVoxelLayer with base class
-#               type costmap_2d::Layer does not exist. Declared types are costmap_2d::{Inflation,
-#               Obstacle,Static,Voxel}Layer
-#     [move_base_flex-9] process has died [exit code -6]
-#   ⇒ mbf_costmap_nav 直接 abort，合成动作 /move_base_flex/move_base 的 goal 面根本不 advertise，
-#     异机侧照 Lite3 在册式子写的 goal 客户端会 `wait_for_server` 超时——**看起来像"异机接口差"，
-#     实际是缺包**。★修法是补装依赖，不是去改那两份 costmap 配置（costmap_common.yaml 属红线件）。
+# ★ 2D 导航专用 apt 包（costmap-2d / nav-core / global-planner / base-local-planner /
+#   move-base / teb / dwa / mpc / stvl / sob-layer / map-server）已随 2D 栈退役与残留清理移除。
+#   move-base-flex 保留仅因 3D Support 兼容接口仍引用其 mbf_msgs/GetPathAction；
+#   grid-map 保留用于 gait_guard 的 grid_map_msgs 订阅。★
 
 # ---- 1.3 x86_sim 必需：仿真域（Gazebo 11）；sim/dev 均安装 ----
 # ★ 仿真能不能跑，关键就在这一层。三个不能省的点：

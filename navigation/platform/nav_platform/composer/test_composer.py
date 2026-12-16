@@ -1,7 +1,7 @@
 """V8-05 composer 首切片测试：结构检测四族＋正例，负例理由码逐例对账。
 
-正例组合取自 12 份真实 manifest（faster_lio＋lite3＋map_server.apt＋scan_planner＋dwa＋safety）；
-负例优先用真实组合（dwa+teb 天然重复角色），TF/命令冲突用临时目录注入。
+正例组合取自 3D 在册 manifest（faster_lio＋localization＋map_file＋global3d_topic＋local_native＋safety）；
+负例优先用真实组合（重复角色/缺依赖），TF/命令冲突用临时目录注入。
 """
 import json
 import shutil
@@ -20,12 +20,8 @@ from nav_platform.assembly import composer as comp  # noqa: E402
 
 MDIR = HERE.parent / 'registry' / 'data' / 'manifests'
 STACK = ['nav.odometry.faster_lio', 'nav.global_localization',
-         'nav.map_server.apt', 'nav.local_planner.scan_planner',
-         'nav.controller.dwa_adapter', 'nav.safety_arbiter']
-# 2026-11-25：`nav.representation.costmap_layers` 已按 b38ec273「整包退役」（源码已删），
-# 但它原本承担"供图"角色，直接删会让正例栈失去 map supplier、报 E_COMP_MAP_SUPPLY。
-# 故按**语义替换**处理：换成同为供图角色的 `nav.map_server.apt`，栈仍为 6 件，
-# 角色覆盖不减（不是靠删断言变绿）。
+         'nav.fw.map_file', 'nav.fw.global3d_topic',
+         'nav.fw.local_native', 'nav.safety_arbiter']
 
 
 def reason(store, ids):
@@ -101,20 +97,20 @@ class ComposerTests(unittest.TestCase):
         self.assertIn('v9.waypoint_stream/1', ctx.exception.detail)
         self.assertIn('nav.fw.global_far', ctx.exception.detail)
 
-    def test_reference_absent_on_2d_stack(self):
-        """纯 2D 栈（旧 nav_msgs/Path 链）没有任何 v9 参考声明 ⇒ 本项校验不介入。"""
+    def test_reference_types_present_on_3d_stack(self):
+        """3D 在册栈声明 v9.route/1 产出与消费，装配报告显式列出。"""
         result = comp.compose(self.store, STACK)
-        checks = {item['check'] for item in result['compatibility']}
-        self.assertNotIn('reference_types', checks)
+        item = next(i for i in result['compatibility'] if i['check'] == 'reference_types')
+        self.assertEqual(item['produced'], {'v9.route/1': ['nav.fw.global3d_topic']})
+        self.assertIn('v9.route/1', item['consumed'])
 
     def test_positive_real_stack(self):
         result = comp.compose(self.store, STACK)
         self.assertTrue(result['ok'])
         self.assertEqual(len(result['components']), 6)
-        self.assertIn('nav.local_planner.scan_planner', result['tested'])
-        self.assertIn('nav.controller.dwa_adapter', result['declared_only'])
+        self.assertIn('nav.fw.local_native', result['declared_only'])
         self.assertEqual(result['command_topics']['/cmd_vel'], 'nav.safety_arbiter')
-        self.assertIn('/cmd_vel_advice/dwa', result['command_topics'])
+        self.assertIn('/nav/local/cmd_vel_3d', result['command_topics'])
 
     def test_unknown_id(self):
         code, detail = reason(self.store, ['nav.no.such'])
@@ -125,20 +121,17 @@ class ComposerTests(unittest.TestCase):
         self.assertEqual(code, 'E_COMP_EMPTY')
 
     def test_duplicate_role_real(self):
-        code, detail = reason(self.store, STACK + ['nav.controller.teb_adapter'])
+        code, detail = reason(self.store, STACK + ['nav.global_localization.hdl'])
         self.assertEqual(code, 'E_COMP_DUP_ROLE')
-        self.assertIn('controller', detail)
+        self.assertIn('global_localization', detail)
 
     def test_missing_role(self):
-        code, detail = reason(self.store, ['nav.controller.dwa_adapter'])
+        code, detail = reason(self.store, ['nav.safety_arbiter'])
         self.assertEqual(code, 'E_COMP_MISSING_ROLE')
-        self.assertIn('local_planner', detail)
-        # 2026-11-25：costmap_layers 退役后，这条"缺角色"用例原先靠 representation→odometry
-        # 触发；改成同样真实存在依赖的 controller→local_planner（实测 detail 为
-        # 「controller 依赖 local_planner（任一），选中集未提供」），断言强度不减。
-        code, detail = reason(self.store, ['nav.controller.dwa_adapter', 'nav.map_server.apt'])
+        self.assertIn('controller', detail)
+        code, detail = reason(self.store, ['nav.safety_arbiter', 'nav.fw.map_file'])
         self.assertEqual(code, 'E_COMP_MISSING_ROLE')
-        self.assertIn('local_planner', detail)
+        self.assertIn('odometry', detail)
 
     def test_role_cycle_defensive(self):
         original = dict(comp.ROLE_DEPS)
@@ -163,9 +156,9 @@ class ComposerTests(unittest.TestCase):
 
     def test_tf_dup_child(self):
         def mutate(d):
-            if d['id'] == 'nav.map_server.apt':
+            if d['id'] == 'nav.fw.map_file':
                 d['ownership']['tf_edges'] = [{'parent': 'map', 'child': 'odom'}]
-            if d['id'] == 'nav.local_planner.scan_planner':
+            if d['id'] == 'nav.fw.local_native':
                 d['ownership']['tf_edges'] = [{'parent': 'world', 'child': 'odom'}]
         code, detail = reason(self._mutated(mutate), STACK)
         self.assertEqual(code, 'E_COMP_TF_DUP')
@@ -173,29 +166,27 @@ class ComposerTests(unittest.TestCase):
 
     def test_tf_cycle(self):
         def mutate(d):
-            if d['id'] == 'nav.map_server.apt':
+            if d['id'] == 'nav.fw.map_file':
                 d['ownership']['tf_edges'] = [{'parent': 'odom', 'child': 'map'}]
-            if d['id'] == 'nav.local_planner.scan_planner':
+            if d['id'] == 'nav.fw.local_native':
                 d['ownership']['tf_edges'] = [{'parent': 'map', 'child': 'odom'}]
         code, detail = reason(self._mutated(mutate), STACK)
         self.assertEqual(code, 'E_COMP_TF_CYCLE')
 
     def test_command_topic_dup(self):
         def mutate(d):
-            if d['id'] == 'nav.controller.teb_adapter':
-                d['roles'] = ['trajectory_validator']  # 避开重复角色，专测命令双写者
-                d['ownership']['command_topics'] = [d['ownership']['command_topics'][0]
-                                                    .replace('/cmd_vel_advice/teb', '/cmd_vel_advice/dwa')]
-        code, detail = reason(self._mutated(mutate), STACK + ['nav.controller.teb_adapter'])
+            if d['id'] == 'nav.fw.map_file':
+                d['ownership']['command_topics'] = ['/nav/local/cmd_vel_3d']
+        code, detail = reason(self._mutated(mutate), STACK)
         self.assertEqual(code, 'E_COMP_CMD_DUP')
-        self.assertIn('/cmd_vel_advice/dwa', detail)
+        self.assertIn('/nav/local/cmd_vel_3d', detail)
 
     def test_advice_and_arbiter_distinct(self):
-        """dwa 建议话题与 safety 仲裁 /cmd_vel 分层——22 号差异表的组合层落点。"""
+        """局部命令与 safety 仲裁 /cmd_vel 分层——组合层的单写者边界。"""
         result = comp.compose(self.store, STACK)
         writers = set(result['command_topics'])
         self.assertIn('/cmd_vel', writers)
-        self.assertIn('/cmd_vel_advice/dwa', writers)
+        self.assertIn('/nav/local/cmd_vel_3d', writers)
 
     # -- 流程3 兼容比对 --
 
@@ -205,40 +196,53 @@ class ComposerTests(unittest.TestCase):
         self.assertIn('map_supply', checks)
         self.assertIn('kinematics_pair', checks)
         supply = next(i for i in result['compatibility'] if i['check'] == 'map_supply')
-        self.assertEqual(supply['component'], 'nav.controller.dwa_adapter')  # occupancy 供需
-        self.assertIn('nav.map_server.apt', supply['providers'])
+        self.assertEqual(supply['component'], 'nav.fw.global3d_topic')
+        self.assertIn('nav.fw.map_file', supply['providers'])
         pair = next(i for i in result['compatibility'] if i['check'] == 'kinematics_pair')
-        self.assertEqual(pair['pair'], ['quadruped_kinematic', 'differential'])  # 实栈配对
+        self.assertEqual(pair['pair'], ['quadruped_kinematic', 'quadruped_kinematic'])
         self.assertEqual(result['adapters'], [])
 
     def test_map_supply_negative(self):
-        """occupancy×support 供需错配：scan 改要 support_map/v1（dims 3）后无生产者。
-
-        2026-11-18：manifest 统一到 v3 后没有 `io` 字段（v1 的自带 io 已废），
-        v3 的 io 是从 ports 派生的 ⇒ 要改「它要什么地图」必须改端口的 schema，
-        再把 dimensions 调到 3（support_map 要求三维）。
-        """
+        """3D 组合要求 support_map/v1；若把 local_native 端口改问 occupancy_grid 且无生产者则拒绝。"""
         def mutate(d):
-            if d['id'] == 'nav.local_planner.scan_planner':
-                d['dimensions'] = 3
-                d['ports']['inputs'][0]['schema'] = 'support_map/v1'
+            if d['id'] == 'nav.fw.local_native':
+                d['dimensions'] = 2
+                for port in d['ports']['inputs'] + d['ports']['outputs']:
+                    if port.get('schema') == 'support_map/v1':
+                        port['schema'] = 'occupancy_grid/v1'
         code, detail = reason(self._mutated(mutate), STACK)
         self.assertEqual(code, 'E_COMP_MAP_SUPPLY')
-        self.assertIn('support_map/v1', detail)
+        self.assertIn('occupancy_grid/v1', detail)
 
     def test_kinematics_not_applicable_motion_role(self):
         def mutate(d):
-            if d['id'] == 'nav.controller.dwa_adapter':
+            if d['id'] == 'nav.fw.local_native':
                 d['capability']['kinematics'] = 'not_applicable'
         code, detail = reason(self._mutated(mutate), STACK)
         self.assertEqual(code, 'E_COMP_KINEMATICS')
 
     def test_kinematics_pairing_negative(self):
-        """holonomic 规划 × differential 控制＝错配（不在允许配对表）。"""
-        def mutate(d):
-            if d['id'] == 'nav.local_planner.scan_planner':
-                d['capability']['kinematics'] = 'holonomic'
-        code, detail = reason(self._mutated(mutate), STACK)
+        """differential 规划 × holonomic 控制＝错配（同件双子角色不再构造；用临时额外控制器）。"""
+        import tempfile
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        for f in MDIR.glob('manifest_*.json'):
+            data = json.loads(f.read_text())
+            if data['id'] == 'nav.fw.local_native':
+                data['roles'] = ['local_planner']
+                data['capability']['kinematics'] = 'differential'
+            (Path(tmp) / f.name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+        controller = json.loads((MDIR / 'manifest_carrier.json').read_text())
+        controller.update({'id': 'nav.test.controller', 'roles': ['controller'],
+                           'dimensions': 3, 'evidence': {'level': 'declared', 'reports': []},
+                           'capability': dict(controller['capability'], kinematics='holonomic'),
+                           'ports': {'inputs': [], 'outputs': []}, 'ownership': {
+                               'tf_edges': [], 'command_topics': ['/test/cmd'], 'namespace': '/',
+                               'stop': 'process_group_signal'}})
+        (Path(tmp) / 'manifest_test_controller.json').write_text(
+            json.dumps(controller, ensure_ascii=False, indent=2) + '\n')
+        store = comp.load(tmp)
+        code, detail = reason(store, STACK + ['nav.test.controller'])
         self.assertEqual(code, 'E_COMP_KINEMATICS')
         self.assertIn('错配', detail)
 
@@ -249,18 +253,16 @@ class ComposerTests(unittest.TestCase):
         first = comp.lock(self.store, STACK)
         second = comp.lock(self.store, list(reversed(STACK)))  # 选择序不得影响锁
         self.assertEqual(first, second)
-        noisy = comp.lock(self.store, STACK + ['nav.controller.dwa_adapter'])  # 重复选择同理
+        noisy = comp.lock(self.store, STACK + ['nav.fw.local_native'])  # 重复选择同理
         self.assertEqual(first['digest'], noisy['digest'])
         self.assertEqual(len(first['digest']), 64)
         payload = {k: v for k, v in first.items() if k != 'digest'}
         canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
         self.assertEqual(first['digest'], hashlib.sha256(canonical.encode()).hexdigest())
         manifests = first['manifests']
-        self.assertTrue(manifests['nav.local_planner.scan_planner']['declared_only'] is False)
-        self.assertEqual(manifests['nav.local_planner.scan_planner']['evidence'], 'contract_tested')
-        self.assertTrue(manifests['nav.controller.dwa_adapter']['declared_only'] is True)
-        self.assertEqual(manifests['nav.controller.dwa_adapter']['sha256'],
-                         self.store.get('nav.controller.dwa_adapter')['sha256'])
+        self.assertTrue(manifests['nav.fw.local_native']['declared_only'] is True)
+        self.assertEqual(manifests['nav.fw.local_native']['sha256'],
+                         self.store.get('nav.fw.local_native')['sha256'])
 
     def test_cli_lock_and_reject(self):
         import tempfile
@@ -272,14 +274,14 @@ class ComposerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
             verdict = json.loads(result.stdout)
             self.assertEqual(verdict['ok'], True)
-            self.assertIn('nav.controller.dwa_adapter', verdict['declared_only'])
+            self.assertIn('nav.fw.local_native', verdict['declared_only'])
             saved = json.loads(out.read_text())
             self.assertEqual(saved['digest'], verdict['digest'])
             self.assertEqual(saved['lock_version'], 1)
 
             result = subprocess.run([sys.executable, '-B', str(HERE.parent / 'src/nav_platform/assembly/composer.py'),
                                      str(MDIR), '--select',
-                                     'nav.controller.dwa_adapter,nav.controller.teb_adapter',
+                                     'nav.global_localization,nav.global_localization.hdl',
                                      '--lock', str(Path(tmp) / 'no.json')],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 5)  # 拒绝报告（重复角色）
@@ -296,7 +298,7 @@ class ComposerTests(unittest.TestCase):
         self.assertEqual(out['ok'], True)
         self.assertEqual(out['command_topics']['/cmd_vel'], 'nav.safety_arbiter')
 
-        rc, out = run(str(MDIR), '--select', 'nav.controller.dwa_adapter')
+        rc, out = run(str(MDIR), '--select', 'nav.safety_arbiter')
         self.assertEqual(rc, 5)
         self.assertEqual(out['reason'], 'E_COMP_MISSING_ROLE')
 

@@ -106,7 +106,7 @@ def list_trees():
     return {
         'ok': True,
         'default': DEFAULT_TREE,
-        'builtin_status_trees': ['navigate_with_planner.xml', 'navigate_with_action.xml'],
+        'builtin_status_trees': ['navigate_with_planner.xml'],
         'trees': items,
     }
 

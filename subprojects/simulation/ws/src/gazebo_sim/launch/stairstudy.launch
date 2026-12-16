@@ -54,7 +54,7 @@
         args="-urdf -param robot_description -model lite3_planar -x $(arg spawn_x) -y $(arg spawn_y) -z $(arg spawn_z)"/>
 
   <!-- ★R572（批224）：帧口径钉死 map，由本恒等桥供给★
-       先例＝m2_teb.launch:31-32 的 static_transform_publisher（同一形、同一 args 顺序）。
+       先例＝m2_sim_base.launch 的 static_transform_publisher（同一形、同一 args 顺序）。
        为什么需要：消费侧成本图 global_frame=map、高程生产者 grid_frame=map，而本台原本只有
        odom→base_link→rslidar，独缺 map。R572 已把生产者的「退到 odom」分支退役 ⇒ 桥不在即整段 INVALID。
        ★无定位节点的占位桥，真定位接入时不起★——凡本台引入 hdl／faster_lio 等发 map 系的节点，

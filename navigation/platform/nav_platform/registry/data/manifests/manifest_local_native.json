@@ -1,0 +1,123 @@
+{
+ "schema_version": 3,
+ "id": "nav.fw.local_native",
+ "version": "0.1.0",
+ "roles": [
+  "local_planner",
+  "controller"
+ ],
+ "dimensions": 3,
+ "capability": {
+  "kinematics": "quadruped_kinematic",
+  "cancellation": "cooperative",
+  "supports_dynamic_obstacles": true
+ },
+ "ownership": {
+  "tf_edges": [],
+  "command_topics": [
+   "/nav/local/cmd_vel_3d"
+  ],
+  "namespace": "/",
+  "stop": "process_group_signal"
+ },
+ "launch": {
+  "kind": "node",
+  "package": "local_planning",
+  "type": "run_local_ros_node.py"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "map",
+    "type": "std_msgs/String",
+    "schema": "support_map/v1",
+    "topic": "/nav_support_map"
+   },
+   {
+    "name": "pose",
+    "type": "geometry_msgs/PoseStamped",
+    "topic": "/nav/local/pose"
+   },
+   {
+    "name": "goal",
+    "type": "geometry_msgs/PoseStamped",
+    "topic": "/nav/local/goal"
+   },
+   {
+    "name": "obstacles",
+    "type": "std_msgs/String",
+    "topic": "/nav/local/obstacles"
+   },
+   {
+    "name": "localization",
+    "type": "std_msgs/Bool",
+    "topic": "/nav/local/localization_ok"
+   },
+   {
+    "name": "cancel",
+    "type": "std_msgs/String",
+    "topic": "/nav/local/cancel",
+    "required": false
+   },
+   {
+    "name": "route",
+    "type": "std_msgs/String",
+    "schema": "v9.route/1",
+    "topic": "/nav/local/route",
+    "required": false
+   },
+   {
+    "name": "waypoint_stream",
+    "type": "std_msgs/String",
+    "schema": "v9.waypoint_stream/1",
+    "topic": "/nav/local/waypoint_stream",
+    "required": false
+   },
+   {
+    "name": "trajectory_ref",
+    "type": "std_msgs/String",
+    "schema": "v9.trajectory/1",
+    "topic": "/nav/local/trajectory_ref",
+    "required": false
+   }
+  ],
+  "outputs": [
+   {
+    "name": "cmd",
+    "type": "geometry_msgs/TwistStamped",
+    "topic": "/nav/local/cmd_vel_3d",
+    "command_topic": "/nav/local/cmd_vel_3d"
+   },
+   {
+    "name": "twist",
+    "type": "geometry_msgs/Twist",
+    "topic": "/cmd_vel_raw"
+   },
+   {
+    "name": "trajectory",
+    "type": "std_msgs/String",
+    "topic": "/nav/local/trajectory"
+   },
+   {
+    "name": "status",
+    "type": "std_msgs/String",
+    "topic": "/nav/local/status"
+   },
+   {
+    "name": "cancel_ack",
+    "type": "std_msgs/String",
+    "topic": "/nav/local/cancel_ack"
+   }
+  ]
+ },
+ "evidence": {
+  "level": "declared",
+  "reports": []
+ },
+ "execution": {
+  "modes": [
+   "simulation"
+  ],
+  "robot_id": null
+ }
+}

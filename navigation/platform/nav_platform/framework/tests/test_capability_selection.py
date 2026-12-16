@@ -4,7 +4,7 @@
 
   A 选择：角色/能力/执行域/等价候选四种拒绝必须可归因，不许静默挑一个；
   C 清洁：Mission/BT 里不得出现后端名称、算法私有话题或码字、速度发布者；
-  E 兼容：`navigation_executor` 的 MoveBaseAction 只是兼容回归，不得被默认图当生产后端。
+  E 清理：2D move_base 兼容执行器/launch/action 树已移除，不得回流默认图。
 """
 import io
 import os
@@ -154,23 +154,17 @@ class BackendCleanlinessTests(unittest.TestCase):
         self.assertEqual(offenders, [], 'BT 实例参数里仍有后端名：%s' % offenders)
 
 
-class MoveBaseCompatTests(unittest.TestCase):
-    """E 项：MoveBaseAction 只能是兼容回归路径，不能进默认生产图。"""
+class Legacy2DRetiredTests(unittest.TestCase):
+    """E 项：2D move_base 兼容执行器及其装配入口已移除，不得回流。"""
 
-    def test_executor_movebase_stays_in_the_compat_wrapper(self):
-        """MoveBase 只允许出现在 ROS 兼容外壳里，策略层必须是通用 client。
-
-        策略层认得 MoveBaseAction 就等于把后端写进了逻辑；策略层只应看到
-        `client.send_goal/cancel_goal/get_state` 这类动作接口。
-        """
-        raw = io.open(EXECUTOR_SOURCE, encoding='utf-8').read()
-        text = re.sub(r'""".*?"""', '', raw, flags=re.S)      # 文档字符串不算代码
-        text = re.sub(r'#[^\n]*', '', text)
-        marker = text.index('class RosNavigationExecutor')
-        offenders = [match.start() for match in re.finditer('MoveBase', text)
-                     if match.start() < marker]
-        self.assertEqual(offenders, [], '策略层（RosNavigationExecutor 之前）出现了 MoveBase')
-        self.assertGreater(text.count('MoveBase'), 0, '兼容外壳应当仍保留 MoveBase 适配')
+    def test_legacy_2d_executor_assets_are_absent(self):
+        legacy = [
+            EXECUTOR_SOURCE,
+            os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'launch', 'bt_navigation.launch'),
+            os.path.join(REPO, 'navigation', 'platform', 'nav_bt', 'trees', 'navigate_with_action.xml'),
+        ]
+        present = [path for path in legacy if os.path.exists(path)]
+        self.assertEqual(present, [], '2D 兼容执行器资产回流：%s' % present)
 
     def test_no_shipped_graph_uses_navigation_executor_as_backend(self):
         offenders = [os.path.basename(path) for path, text in _graph_files()

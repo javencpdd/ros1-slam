@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """m2_tf_fresh.py —— map→odom 恒等变换的 fresh-stamp 动态广播器（M2R3，2026-10-08）。
 
-为何存在：m2_teb.launch 原用 tf2_ros/static_transform_publisher 发 map→odom 恒等桥。
+为何存在：m2_sim_base.launch 原用 tf2_ros/static_transform_publisher 发 map→odom 恒等桥。
   静态条目进 tf2 的 static 专用缓存，语义为「对所有时刻恒真」，于是
   lookupTransform('map','base_link', Time(0)) 在动态段尚未入缓存时会回退到静态段的
   **零时刻锚点**，组合结果 hdr.stamp = Time(0) ⇒ mbf 保鲜校验得
-  Δ_age = t_sim_now − 0 = 整条 sim 时钟（实测 21.491s，tolerance 3s）⇒ teb 立即 ABORT
+  Δ_age = t_sim_now − 0 = 整条 sim 时钟（实测 21.491s，tolerance 3s）⇒ 旧 2D 控制器立即 ABORT
   （state=4 / dt=0）。且 canTransform 在静态链上恒 True ⇒ 旧门控 G1–G4 结构上无法分辨。
   同族先例：P6 L62（墙钟 1.79e9s old）、P7 N-1（sim_pose_tf.py 改 20Hz fresh 广播）。
 
@@ -24,7 +24,7 @@ def main():
     rate_hz = float(rospy.get_param("~rate_hz", "10.0"))
     parent = rospy.get_param("~parent_frame", "map")
     child = rospy.get_param("~child_frame", "odom")
-    # 恒等几何：与 m2_teb.launch 原 static_transform_publisher args="0 0 0 0 0 0 map odom" 逐字等价
+    # 恒等几何：与 m2_sim_base.launch 的 static_transform_publisher args="0 0 0 0 0 0 map odom" 逐字等价
     x, y, z = (float(rospy.get_param("~x", "0.0")),
                float(rospy.get_param("~y", "0.0")),
                float(rospy.get_param("~z", "0.0")))

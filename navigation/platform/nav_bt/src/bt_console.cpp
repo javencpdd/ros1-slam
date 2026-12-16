@@ -759,7 +759,7 @@ public:
       std::lock_guard<std::mutex> lock(g_state.mutex);
       length = g_state.path_length;
       seen = g_state.path_length_seen;
-      // Action backends (move_base) publish no /global_path; size the frozen
+      // Backends that publish no /global_path; size the frozen
       // budget from the start-goal distance instead of collapsing to the tree
       // timeout.  The same speed floor still bounds the result.
       if (!seen && g_state.has_pose && g_state.has_current)

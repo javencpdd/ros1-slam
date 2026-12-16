@@ -9947,3 +9947,24 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   基线 2 PASS/2 FAIL 与 stale ROS master 端口撞车 attempt1 等中间失败证据均保留不回改。
 - **边界**：真机/ARM NOT_RUN；R5-01 出口仍「未达」（他项未闭合）；证据 `00_v9.1_R5-01_HDL_RECOVER_2026-12-16/`；
   R5-01 结果面新增 §45、出口评估新增 §2b.21（旧节不回改）；L1 独立复核；只 commit 不 push。
+
+
+## 2026-12-16 / T-20261216-04 2D 算法残留清理
+
+- **清理范围**：删除 nav_bt 遗留 `move_base` Action 执行器/launch/tree/test（`navigation_executor.py`、
+  `bt_navigation.launch`、`navigate_with_action.xml`、`test_navigation_executor.py`、`scripts/verify/test_bt_navigation_runtime.py`），
+  `nav_bt` 移除 actionlib/move_base_msgs 依赖；删除仿真残留 `mbf_goal_bridge.py`、`mj_bridge_nav.launch`、
+  `m2_free_map.py`，`m2_teb.launch` 去 2D 残留后更名 `m2_sim_base.launch`（模式入口/注释同步），
+  `sim_pose.py` 仅保留 `--start/--status`，`retake_driver.sh` 移除 DWA 段，`precheck.py` 去旧 2D 路径；
+  `console/bt_tree.py` 内置树列表移除 `navigate_with_action.xml`。
+- **注册声明**：`nav_platform/registry/data/manifests/` 删除 2D 的 DWA、GlobalPlanner apt、map_server apt 三件及
+  provenance 对应条目/孤儿 teb 条目；新增 3D 在册 `map_file`、`global3d_topic`、`local_native` 声明并同步
+  `adapters/declarations.py`、`adapters/io_match.py`（消息类型+schema 匹配、外部任务端口白名单）、composer 锁排序，
+  以及 registry/composer/adapters/orchestrator/regression 相关测试和 3D 组合；`regression/a1_combo_matrix.py` 删除。
+- **构建/文档**：`docker/Dockerfile` 移除 2D 导航 apt（保留 `move-base-flex` 供 3D Support mbf_msgs GetPath 兼容接口、
+  `grid-map` 供 gait_guard），活跃 README/契约/网页/参数表去除 2D 现行描述；历史 note/archive/legacy 与
+  web 2D MBF 历史账本不回改。framework/registry 的 2D **测试替身**夹具保留用于契约维度测试（非可执行算法；
+  已在证据 README 披露），无实际 2D 导航算法入口。
+- **验证与边界**：改动的 adapters/composer/registry/orchestrator/regression/framework/nav_bt/console/sim_pose/nav_isolation
+  测试通过（日志见证据）；docs --check 既有基线不一致（567≠537）延续；已知 `test_bt_config.py` 既有参数漂移红不在本卡范围；
+  真机/ARM NOT_RUN；证据 `note/进度/00_专题/00_v9.1_2D_RESIDUE_CLEANUP_2026-12-16/`；L1 独立复核；只 commit 不 push。

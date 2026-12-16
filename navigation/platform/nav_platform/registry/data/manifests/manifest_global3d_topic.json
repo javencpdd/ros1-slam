@@ -1,0 +1,75 @@
+{
+ "schema_version": 3,
+ "id": "nav.fw.global3d_topic",
+ "version": "0.1.0",
+ "roles": [
+  "global_planner"
+ ],
+ "dimensions": 3,
+ "capability": {
+  "kinematics": "not_applicable",
+  "cancellation": "cooperative",
+  "supports_dynamic_obstacles": false,
+  "goal_layer_selection": true
+ },
+ "ownership": {
+  "tf_edges": [],
+  "command_topics": [],
+  "namespace": "/",
+  "stop": "process_group_signal"
+ },
+ "launch": {
+  "kind": "node",
+  "package": "global_planning",
+  "type": "run_topic_node.py"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "map",
+    "type": "std_msgs/String",
+    "schema": "support_map/v1",
+    "topic": "/nav_support_map"
+   },
+   {
+    "name": "start",
+    "type": "geometry_msgs/PoseStamped",
+    "topic": "/nav/global/start"
+   },
+   {
+    "name": "goal",
+    "type": "geometry_msgs/PoseStamped",
+    "topic": "/nav/global/goal"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "path",
+    "type": "nav_msgs/Path",
+    "topic": "/global_path"
+   },
+   {
+    "name": "route",
+    "type": "std_msgs/String",
+    "schema": "v9.route/1",
+    "topic": "/nav/local/route"
+   },
+   {
+    "name": "status",
+    "type": "std_msgs/String",
+    "topic": "/global_path/status"
+   }
+  ]
+ },
+ "evidence": {
+  "level": "declared",
+  "reports": []
+ },
+ "execution": {
+  "modes": [
+   "simulation",
+   "real_robot"
+  ],
+  "robot_id": null
+ }
+}

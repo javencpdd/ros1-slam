@@ -23,6 +23,8 @@ from nav_platform.assembly import composer as comp  # noqa: E402  消费组合�
 
 SENSOR_PREFIX = 'sensor_msgs/'
 EXTERNAL_MARKS = ('/initial_path', '任务级', '（任务', 'liveness', 'health', '静态地图文件', '地图文件')
+EXTERNAL_PORT_NAMES = {'start', 'goal', 'pose', 'localization', 'obstacles', 'cancel',
+                       'waypoint_stream', 'trajectory_ref', 'permit', 'stop'}
 
 
 class AdapterError(Exception):
@@ -41,7 +43,29 @@ def msg_type(io_string):
 def is_external(io_string):
     """传感器类（驱动/仿真供给）与任务级输入不算组合内缺口。"""
     kind, note = msg_type(io_string)
-    return kind.startswith(SENSOR_PREFIX) or any(mark in io_string for mark in EXTERNAL_MARKS)
+    port_name = note.split()[0] if note else ''
+    return (kind.startswith(SENSOR_PREFIX) or port_name in EXTERNAL_PORT_NAMES
+            or any(mark in io_string for mark in EXTERNAL_MARKS))
+
+
+def _ports(raw):
+    """v3 保留 ports；v1 从 io 字符串回退，保持同一匹配键。"""
+    ports = raw.get('ports')
+    if isinstance(ports, dict):
+        return ([(p['type'], p['name'], p.get('schema', '')) for p in ports.get('inputs', [])],
+                [(p['type'], p['name'], p.get('schema', '')) for p in ports.get('outputs', [])])
+    inputs, outputs = [], []
+    for item in raw.get('io', {}).get('inputs', []):
+        kind, name = msg_type(item)
+        inputs.append((kind, name, ''))
+    for item in raw.get('io', {}).get('outputs', []):
+        kind, name = msg_type(item)
+        outputs.append((kind, name, ''))
+    return inputs, outputs
+
+
+def _key(kind, schema):
+    return (kind, schema) if schema else (kind, '')
 
 
 def wiring(store, component_ids):
@@ -53,19 +77,23 @@ def wiring(store, component_ids):
     producers = {}
     for entry in entries:
         raw = store._composer_raws[entry['id']]
-        for output in raw['io']['outputs']:
-            kind, _ = msg_type(output)
-            producers.setdefault(kind, []).append(entry['id'])
+        _, outputs = _ports(raw)
+        for kind, _name, schema in outputs:
+            producers.setdefault(_key(kind, schema), []).append(entry['id'])
     report = []
     for entry in entries:
         raw = store._composer_raws[entry['id']]
-        for item in raw['io']['inputs']:
-            kind, note = msg_type(item)
+        inputs, _ = _ports(raw)
+        for kind, name, schema in inputs:
+            item = '%s（%s）' % (kind, name)
             record = {'component': entry['id'], 'input': kind}
-            if kind in producers:
-                record['providers'] = sorted(set(producers[kind]) - {entry['id']})
+            if schema:
+                record['schema'] = schema
+            key = _key(kind, schema)
+            if key in producers:
+                record['providers'] = sorted(set(producers[key]) - {entry['id']})
                 if not record['providers']:
-                    record['providers'] = sorted(producers[kind])  # 自产自销如实登记
+                    record['providers'] = sorted(producers[key])
             elif is_external(item):
                 record['external'] = 'sensor' if kind.startswith(SENSOR_PREFIX) else 'task'
             else:
