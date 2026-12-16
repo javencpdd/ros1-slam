@@ -1,0 +1,46 @@
+=== T-20261216-05 code/scope checks ===
+2026-12-16T15:52Z
+--- scope ---
+commits cef4f4ad (FAR upstream migration part + T-04 package_index hotfix) and 1e747497 (FAR adapter/scripts/guard/docs)
+all paths within card scope navigation/, tooling/, scripts/, docs/, note/04, note/07, note/进度/00_专题/
+--- migration ---
+tooling/far_overlay/src/far_planner -> navigation/algorithms/planning/global/spatial/far_planner (38 source files + PROVENANCE)
+tooling/far_overlay/src/visibility_graph_msg -> navigation/algorithms/planning/global/spatial/visibility_graph_msg (+ PROVENANCE)
+removed tracked tooling/far_overlay/{build.sh,env.sh,src/CMakeLists.txt}
+far_planner source files: 39; visibility_graph_msg source files: 5
+--- key file sha256 ---
+8893c61ad65c0623767bbb44c0605b65acfb5ec44e642569f4635d244ccfba25  navigation/algorithms/planning/global/spatial/far/far_node.py
+541bea722af9f9e3ea28ca45bed5bc7b42805c6717c19d3df0d02348bb0a89a4  navigation/algorithms/planning/global/spatial/far_planner/CMakeLists.txt
+b25f46db786d4d190dcbacd3f35e37e37a4b55bdc3d2bfb03d7af2e45a3cce9b  navigation/algorithms/planning/global/spatial/far_planner/package.xml
+ba04d433002305112274d48bbfe48ca88ba6e7682f0f92e86b17044f371eca87  scripts/verify/v3_isolation.sh
+7d3a65643a44fe2e79ca81d85810d9788fffea68ae27a86c26a0755cfbbcb804  scripts/verify/nav_isolation.py
+f1691674d09cd78f9fee689c02e4154bd138437982436c9d9d86e127228ad145  scripts/verify/test_nav_isolation.py
+57cb92f35c1ae707c4a67a0f9c8d0676f1d1c5f1c84701493d33df52b3ded826  tooling/build/profiles.json
+--- tests (tests.txt) ---
+FAR suite (test_far_node/test_far_task_identity/test_native_references/test_far_packaging): 79 OK (1 skip)
+graph_readiness: 16 OK; verification tests: 33 OK
+nav_isolation: 39 OK; v3_isolation --selftest: PASS=10/10
+framework tests: 31 OK (after T-04 map2d_test_double index fix in cef4f4ad)
+target_workspace plan --target x86_sim: rc=0 48 packages incl far_planner/visibility_graph_msg/global_far
+target_workspace plan --target robot: rc=0 35 packages incl far_planner/visibility_graph_msg/global_far
+bash -n 6 verify scripts OK; py_compile far_node/m2_no_motion_smoke OK; git diff --check 0
+--- docs lint / notes ---
+note/07 §九 appended isolation guard re-baseline; note/04 T-05 pending append
+lint_notes: md 751, 断链 41, 空件 0, rc=5 (baseline); compile_notes --check 568 != 537 rc=9 (existing baseline)
+--- build (pending completion) ---
+generation key candidate: 9bc0467b73b9965092cee95e2cb1c0fb1a102e3ebb43aabfbd9f74cc4ad25d67 (fill after completion)
+
+--- build completed (final) ---
+build_key=0da3e4aeb90c65b30872fc7176e5f321af82ff24a093854656ea10258c2771ec
+identity_sha256=a7c1a933e5d46542b103c62240056b3f3a8f0467813bb0693ac60da2f02164b4
+profiles_sha256=57cb92f35c1ae707c4a67a0f9c8d0676f1d1c5f1c84701493d33df52b3ded826
+package_sources_sha256=9d405895992cb345bf427cdd87c98756978b675b0641ff52733b5b1dc1b4107d
+environment_sha256=09e9029912120983626253296d8f28dc8066371c9053c081fbf9a261282220e1
+build_rc=0; verify_install_rc=0 (docker/verify_install.py <absolute install prefix>)
+installed: lib/far_planner/far_planner sha256 f5ba7430da4146b4761a6c670f92f825c519211986de44f46447339854d19730
+installed: share/far_planner/config/default.yaml present; share/global_far/launch/far_stack.launch present
+source==install: far_node.py 8893c61ad65c0623767bbb44c0605b65acfb5ec44e642569f4635d244ccfba25
+source==install: far_stack.launch aa2c0044ce6eb932c29092076d9be46e9769c0b6f75d0672760c8a598d0f6f1e
+rospack find (install env): far_planner/visibility_graph_msg/global_far -> install/share/*
+roslaunch --nodes global_far far_stack.launch -> /far_planner /global_far
+far_planner binary starts (waits for master; stopped)

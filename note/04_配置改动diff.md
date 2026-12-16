@@ -9973,3 +9973,28 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **验证与边界**：改动的 adapters/composer/registry/orchestrator/regression/calibration/framework/nav_bt/console/sim_pose/nav_isolation
   测试通过（日志见证据）；docs --check 既有基线不一致延续；已知 `test_bt_config.py` 既有参数漂移红不在本卡范围；
   真机/ARM NOT_RUN；证据 `note/进度/00_专题/00_v9.1_2D_RESIDUE_CLEANUP_2026-12-16/`；L1 独立复核；只 commit 不 push。
+
+
+## 2026-12-16 / T-20261216-05 FAR 全局规划补完：上游内迁至 planning/global 与适配器闭环
+
+- **源码内迁（第三方 BSD，保留上游与本地身份补丁）**：`tooling/far_overlay/src/far_planner`（38 件）与
+  `visibility_graph_msg`（4 件）迁至 `navigation/algorithms/planning/global/spatial/{far_planner,visibility_graph_msg}`；
+  `far_planner/CMakeLists.txt` 增装 `config/`；`global_far/package.xml` 增 `exec_depend far_planner`；
+  `tooling/build/profiles.json` `local_packages` 登记两包；删除 tracked `tooling/far_overlay/{build.sh,env.sh,src/CMakeLists.txt}`；
+  `far_planner/PROVENANCE.md` 记录内迁/本地提交/许可缺口，`visibility_graph_msg/PROVENANCE.md` 新建。
+- **适配器闭环**：`far/far_node.py` 新增 `complete_task_identity`（BT goal_task 缺 `reference_identity` 时补合法
+  `v9.waypoint_stream/1` 信封；显式身份保留、缺 mission 仍拒），`state.reference_frame` 缺省取 `~world_frame`，
+  删除未订阅且签名不匹配的旧 `on_waypoint(seq=)` 死回调；`far_stack.launch`/`far/README.md` 说明仓内路径与边界。
+- **运行/验证脚本与容器**：`p4_nav_hdl.sh`、`m2_loop_runner.sh`、`smoke_hook_nav.sh`、`ab_hdl_config.sh`、
+  `far_planner_build.sh`、`far_kdtree_guard_test.sh`、`m2_no_motion_smoke.py`、`docker-compose.yml`、
+  `mode_sim_bt.launch` 去除 overlay source/env/挂载，改用构建闭包/安装前缀；`verification/catalog.py` 增 packaging 测试。
+- **隔离守卫窄例外（P8/载体登记）**：`v3_isolation.sh` [9] 仅 prune `planning/global/spatial/far_planner`；
+  `nav_isolation.py` PACKAGES 6 包 + `THIRD_PARTY_SOURCES=('global/spatial/far_planner/',)`；`test_nav_isolation.py`
+  approved hash 更新（`4d944694…`→`ba04d433…`，LEGACY_SHA 同步）；`--selftest` 10/10，39 项通过；note/07 §九登记。
+- **T-04 附带修复**：`cef4f4ad` 一并补齐 `framework/fixtures/package_index.json` 的 `map2d_test_double` 与
+  `test_framework.py` 计数（43 real/10 test_double），31 项全绿。
+- **验证/边界**：FAR 79 项、graph 16、verification 33、nav_isolation 39、framework 31、selftest 10/10 全过；
+  最终代际 `0da3e4aeb90c65b30872fc7176e5f321af82ff24a093854656ea10258c2771ec`（identity a7c1a933…，build_rc=0，
+  verify_install rc=0，install 含 `far_planner` 可执行/config/消息/`global_far` launch）；仅做离线/构建/配置验证，
+  真机/ARM NOT_RUN；FAR 仍只产两点 Path + WaypointStream、不冒充完整 Route；只 commit 不 push；
+  证据 `00_v9.1_FAR_COMPLETE_2026-12-16/`；L1 独立复核。
