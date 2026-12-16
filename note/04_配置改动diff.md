@@ -9998,3 +9998,32 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   verify_install rc=0，install 含 `far_planner` 可执行/config/消息/`global_far` launch）；仅做离线/构建/配置验证，
   真机/ARM NOT_RUN；FAR 仍只产两点 Path + WaypointStream、不冒充完整 Route；只 commit 不 push；
   证据 `00_v9.1_FAR_COMPLETE_2026-12-16/`；L1 独立复核。
+
+
+## 2026-12-17 / T-20261217-01 PCT 全局规划补完：仓内洁净室多层断层规划器
+
+- **新包与位置**：`navigation/algorithms/planning/global/spatial/pct/`（catkin 包 `global_pct`），
+  纯 CPU Python 洁净室实现，不含也不依赖外部 GPLv2 `pct_planner` / CUDA / CuPy / GTSAM。
+  - `pct_planner.py`：消费 support_map v1/v2/v3（复用 `navigation_interfaces.validator` /
+    `navigation_geometry` / `nav_grid` 口径）；按 XY 堆叠多层 tomogram，面内 8 邻（斜向不切未知角）、
+    跨面仅走显式 `edges`（portal 最近格对、slope/step 角度/高度限制、bidirectional），
+    3D 障碍/净空线段核验，带预算/取消与 `E_PLAN_*` 理由码；`reference_route` /
+    `plan_reference` 产出 `v9.route/1`（`backend="pct"`）。
+  - `pct_node.py` / `scripts/run_pct_node.py` / `launch/pct_stack.launch`：ROS1 适配节点
+    （参数/默认话题与 manifest ports 一致：map/start/goal，输出 path/route/status；另含 plan_request/goal_identity/cancel）。
+  - `tests/test_pct_planner.py` 11 项 + `test_pct_packaging.py` 4 项共 15 项成功（分层/step/slope/空掩膜/净空/障碍/预算/取消/路线身份/截止时间；manifest/launch/ports/闭包/无外部 GPL）。
+- **契约/装配登记**：`support/route_contract.py` 后端允许集合 `support|far|pct`，
+  surface/transition 校验覆盖 `pct`；`manifest_global_pct.json` 新增（`nav.fw.global_pct`）；
+  `contracts/expected_components.txt` 增 runtime 行；`framework/fixtures/package_index.json` 增
+  `global_pct`（counts 54 components / 44 real / 10 test_double，`test_framework.py` 与
+  `integration` 计数同步）；`tooling/build/profiles.json` local_packages + x86_sim/robot roots 增
+  `global_pct`；`verification/catalog.py` 增 `global.pct` suite（suite 计数 61→62）；
+  `scripts/verify/nav_isolation.py` PACKAGES 7 包；`docs/contracts/planning_contracts.md` backend 行更新。
+- **面件/文档**：`scripts/verify/pyst_face.txt` 增 `pct_node.py`/`run_pct_node.py`；
+  `pct/README.md`、本段与 `note/07 §十` 登记。
+- **构建/安装**：最终代际 `0ef274800ee7d32ded1da25c98ad3e0c517b9a1f46548be4c5b4a73cb98528b5`
+  （identity `8c8cd895…`，build_rc=0，verify_install rc=0；install 含 `global_pct` 入口/规划器/launch；
+  `rospack find` 与 `roslaunch --nodes` 通过，节点在临时 master 下可启动）。
+- **边界**：洁净室实现不与上游轨迹数值一致；PCT 节点尚未接入场景图、端到端运行 NOT_RUN；
+  真机/ARM NOT_RUN；只 commit 不 push；证据见
+  `note/进度/00_专题/00_v9.1_PCT_COMPLETE_2026-12-17/`；L1 独立复核。

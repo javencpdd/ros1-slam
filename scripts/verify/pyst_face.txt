@@ -108,3 +108,6 @@ navigation/algorithms/common/local_motion/scripts/run_cmd3d_mux.py
 navigation/algorithms/common/local_motion/tests/test_cmd3d_arbiter.py
 navigation/algorithms/tracking/tracking/kinematic3d_node.py
 navigation/algorithms/tracking/tracking/tests/test_kinematic3d.py
+# 2026-12-17 补面（T-20261217-01）：PCT 全局规划器的节点与 roslaunch 入口入静态门面（与 FAR 同理由）。
+navigation/algorithms/planning/global/spatial/pct/pct_node.py
+navigation/algorithms/planning/global/spatial/pct/scripts/run_pct_node.py

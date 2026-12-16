@@ -22,10 +22,10 @@ Route 与 WaypointStream 是 GlobalReference 的两个语义分型；Trajectory 
 | `identity` | 是 | request/mission/task/goal_seq/generation/session/robot/map（见总册） |
 | `route_id` | 是 | 路线唯一 id；同一任务可有多 revision |
 | `revision` | 是 | 语义版本；内容变化必须增；消费者拒绝旧 revision 的执行 |
-| `backend` | 是 | `support|far`（可扩展；未知拒绝） |
+| `backend` | 是 | `support|far|pct`（可扩展；未知拒绝） |
 | `map{map_id,map_version}` | 是 | 与 identity 一致；不匹配拒绝 |
 | `capability{robot_id,capability_version}` | 是 | 与 identity 一致 |
-| `path[]` | 是 | ≥2 点；每点 `xyz`；support 必须 `surface_id`；可选 `yaw`/`z` |
+| `path[]` | 是 | ≥2 点；每点 `xyz`；support/pct 必须 `surface_id`；可选 `yaw`/`z` |
 | `transitions[]` | 是 | from/to index、kind（flat/slope/step/terrain）、from/to surface；顺序/重叠/过渡规则沿用 route_contract |
 | `cost_decomposition` | 是 | distance/time/risk_expected_m/risk_known；未知风险保持 null（risk_known=false） |
 | `validity` | 可选 | 有效窗/预算；过期拒绝 |
@@ -91,7 +91,7 @@ MotionRequest 只是候选；**不直接发最终命令**。最终许可/停止�
 
 | 契约 | 生产者 | 消费者 |
 |---|---|---|
-| GlobalRoute | support/FAR 全局规划 | BT/PathGoal/Local |
+| GlobalRoute | support/FAR/PCT 全局规划 | BT/PathGoal/Local |
 | WaypointStream | FAR 滚动参考 | 局部执行/跟踪 |
 | LocalTrajectory | 真实输出轨迹的局部规划/跟踪 | Safety/执行器 |
 | MotionRequest | 局部规划/跟踪 | Safety |
@@ -100,7 +100,7 @@ FAR 内部可见图、SCAN 内部栅格、局部控制器内部轨迹均不强�
 
 ## 8. 正控/负控（R1-02/R2 至少）
 
-正控：合法 support/far GlobalRoute 通过；滚动流连续更新；合法轨迹绑定参考；MotionRequest 被 Safety 受理/拒绝可判。
+正控：合法 support/far/pct GlobalRoute 通过；滚动流连续更新；合法轨迹绑定参考；MotionRequest 被 Safety 受理/拒绝可判。
 
 负控：
 - 缺 surface_id、flat 换面、slope/step 同面、过渡倒退、未知风险非 null → 拒绝。

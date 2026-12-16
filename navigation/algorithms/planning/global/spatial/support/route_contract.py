@@ -35,7 +35,7 @@ def validate_route(value):
                      'transitions', 'cost_decomposition'))
     if value['schema_version'] != SCHEMA_VERSION:
         raise RouteError('E_ROUTE_VERSION', 'schema_version must be %d' % SCHEMA_VERSION)
-    if value['backend'] not in ('support', 'far'):
+    if value['backend'] not in ('support', 'far', 'pct'):
         raise RouteError('E_ROUTE_BACKEND', 'unsupported backend %r' % value['backend'])
     _require(value['map'], ('map_id', 'map_version'))
     _require(value['capability'], ('robot_id', 'capability_version'))
@@ -45,7 +45,7 @@ def validate_route(value):
         _require(point, ('xyz',))
         if len(point['xyz']) != 3:
             raise RouteError('E_ROUTE_PATH', 'point %d xyz must have three numbers' % index)
-        if value['backend'] == 'support' and not point.get('surface_id'):
+        if value['backend'] in ('support', 'pct') and not point.get('surface_id'):
             raise RouteError('E_ROUTE_SURFACE', 'support route point %d lacks surface_id' % index)
     transitions = value['transitions']
     if not isinstance(transitions, list):
@@ -60,7 +60,7 @@ def validate_route(value):
         if item['from_index'] < last:
             raise RouteError('E_ROUTE_TRANSITION', 'transitions overlap/backtrack')
         last = item['to_index']
-        if value['backend'] == 'support':
+        if value['backend'] in ('support', 'pct'):
             source = value['path'][item['from_index']]['surface_id']
             target = value['path'][item['to_index']]['surface_id']
             if item.get('from_surface') != source or item.get('to_surface') != target:
@@ -156,7 +156,7 @@ def validate_reference_route(value):
         raise RouteError('E_ROUTE_PATH', 'invalid map version or point count')
     for point in value['path']:
         if (not isinstance(point['xyz'], list) or not all(_number(v) for v in point['xyz'])
-                or (value['backend'] == 'support' and not _text(point.get('surface_id')))):
+                or (value['backend'] in ('support', 'pct') and not _text(point.get('surface_id')))):
             raise RouteError('E_ROUTE_PATH', 'invalid position or support surface')
     for edge in value['transitions']:
         if not _integer(edge['from_index']) or not _integer(edge['to_index'], 1):

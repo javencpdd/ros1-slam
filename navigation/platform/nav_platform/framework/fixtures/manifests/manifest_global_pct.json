@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "id": "nav.fw.global_pct",
+  "version": "0.1.0",
+  "roles": [
+    "global_planner"
+  ],
+  "dimensions": 3,
+  "capability": {
+    "kinematics": "not_applicable",
+    "cancellation": "cooperative",
+    "supports_dynamic_obstacles": false,
+    "goal_layer_selection": false
+  },
+  "ownership": {
+    "tf_edges": [],
+    "command_topics": [],
+    "namespace": "/",
+    "stop": "process_group_signal"
+  },
+  "launch": {
+    "kind": "include",
+    "package": "global_pct",
+    "launch_file": "launch/pct_stack.launch",
+    "args": {
+      "map_topic": "/nav_support_map",
+      "start_topic": "/nav/global/start",
+      "goal_topic": "/nav/global/goal",
+      "path_topic": "/global_path",
+      "route_topic": "/nav/local/route",
+      "status_topic": "/global_path/status",
+      "map_frame": "map",
+      "budget": "20000"
+    }
+  },
+  "ports": {
+    "inputs": [
+      {
+        "name": "map",
+        "type": "std_msgs/String",
+        "schema": "support_map/v3",
+        "topic": "/nav_support_map"
+      },
+      {
+        "name": "start",
+        "type": "geometry_msgs/PoseStamped",
+        "required": false,
+        "topic": "/nav/global/start"
+      },
+      {
+        "name": "goal",
+        "type": "geometry_msgs/PoseStamped",
+        "topic": "/nav/global/goal"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "path",
+        "type": "nav_msgs/Path",
+        "topic": "/global_path"
+      },
+      {
+        "name": "route",
+        "type": "std_msgs/String",
+        "schema": "v9.route/1",
+        "topic": "/nav/local/route"
+      },
+      {
+        "name": "status",
+        "type": "std_msgs/String",
+        "topic": "/global_path/status"
+      }
+    ]
+  },
+  "evidence": {
+    "level": "declared",
+    "reports": []
+  },
+  "execution": {
+    "modes": [
+      "simulation",
+      "real_robot"
+    ],
+    "robot_id": null
+  }
+}

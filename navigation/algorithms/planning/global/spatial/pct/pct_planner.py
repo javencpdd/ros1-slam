@@ -1,0 +1,548 @@
+"""Clean-room, CPU-only PCT-style tomographic global planner (T-20261217-01).
+
+This is a project-native layered tomogram planner inspired by the published
+PCT idea (per-XY vertical layers + bounded search over layers), not a copy of
+the external GPLv2 implementation.  It consumes the project's support_map
+contract, exposes an independent ``plan()`` API, and can attach the shared
+``v9.route/1`` envelope (backend ``pct``).
+"""
+import copy
+import heapq
+import math
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+try:
+    import navigation_interfaces.validator as contract
+    from navigation_geometry import cell_snap, contains_xy, surface_cells
+except ModuleNotFoundError:
+    _NAV = HERE.parents[4]
+    for _cand in (str(_NAV / 'interfaces'), str(_NAV / 'algorithms/common/geometry')):
+        if _cand not in sys.path:
+            sys.path.insert(0, _cand)
+    import navigation_interfaces.validator as contract
+    from navigation_geometry import cell_snap, contains_xy, surface_cells
+
+try:
+    import route_contract
+except ModuleNotFoundError:
+    _CANDS = [str(HERE.parent / 'support'), str(HERE / 'global_planning'),
+              os.path.join(str(HERE), os.pardir, 'global_planning')]
+    try:
+        import rospkg
+        _pkg = rospkg.RosPack().get_path('global_planning')
+        _CANDS += [_pkg, os.path.join(_pkg, os.pardir, os.pardir, 'lib', 'global_planning')]
+    except Exception:  # noqa: BLE001
+        pass
+    for _cand in _CANDS:
+        _cand = os.path.abspath(_cand)
+        if os.path.isdir(_cand) and _cand not in sys.path:
+            sys.path.append(_cand)
+    import route_contract
+
+
+class PlannerError(Exception):
+    def __init__(self, code, detail):
+        super().__init__(code + ': ' + detail)
+        self.code = code
+        self.detail = detail
+
+
+def _finite(value):
+    return (not isinstance(value, bool) and isinstance(value, (int, float))
+            and math.isfinite(value))
+
+
+def _center(ix, iy, resolution):
+    return ((ix + 0.5) * resolution, (iy + 0.5) * resolution)
+
+
+def _surface_grid(surface, resolution, map_resolution, schema):
+    if schema == 3 and 'cells' in surface:
+        decoded = surface_cells(surface)
+        return set(decoded) if decoded else set()
+    fp = surface['footprint']
+    x0 = int(math.ceil(fp['min_x'] / resolution - 0.5))
+    x1 = int(math.ceil(fp['max_x'] / resolution - 0.5)) - 1
+    y0 = int(math.ceil(fp['min_y'] / resolution - 0.5))
+    y1 = int(math.ceil(fp['max_y'] / resolution - 0.5)) - 1
+    return {(ix, iy) for ix in range(x0, x1 + 1) for iy in range(y0, y1 + 1)}
+
+
+def _intersects_box(a, b, lower, upper):
+    lo, hi = 0.0, 1.0
+    for axis in range(3):
+        delta = b[axis] - a[axis]
+        if abs(delta) <= 1e-12:
+            if not lower[axis] <= a[axis] <= upper[axis]:
+                return False
+        else:
+            near, far = sorted(((lower[axis] - a[axis]) / delta,
+                                (upper[axis] - a[axis]) / delta))
+            lo, hi = max(lo, near), min(hi, far)
+            if lo > hi:
+                return False
+    return True
+
+
+def _nearest_pairs(cells_a, cells_b, cancel=None):
+    shared = cells_a & cells_b
+    if shared:
+        return [(cell, cell) for cell in sorted(shared)]
+    adjacent = []
+    for x, y in sorted(cells_a):
+        if cancel is not None and cancel():
+            raise PlannerError('E_PLAN_CANCELLED', 'tomogram portal cancelled')
+        for other in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if other in cells_b:
+                adjacent.append(((x, y), other))
+    if adjacent:
+        return sorted(adjacent)
+    best, distance = [], float('inf')
+    for a in sorted(cells_a):
+        for b in sorted(cells_b):
+            squared = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+            if squared < distance:
+                best, distance = [(a, b)], squared
+            elif squared == distance:
+                best.append((a, b))
+    return best
+
+
+def build_tomogram(mapping, resolution=None):
+    """Build a per-XY layered tomogram from a support_map v1/v2/v3 object."""
+    try:
+        contract.validate('map', mapping, allow_obstacles=True)
+    except contract.ContractError as error:
+        raise PlannerError('E_PLAN_MAP_INVALID', '%s: %s' % (error.code, error.detail))
+    if mapping.get('kind') != 'support_map':
+        raise PlannerError('E_PLAN_MAP_KIND', 'a spatial planner requires a support map')
+    schema = mapping['schema_version']
+    map_resolution = mapping['resolution']
+    resolution = map_resolution if resolution is None else resolution
+    if not _finite(resolution) or resolution <= 0:
+        raise PlannerError('E_PLAN_INPUT', 'resolution must be finite and positive')
+    if schema == 3 and abs(resolution - map_resolution) >= 1e-12 and any(
+            'cells' in s for s in mapping['surfaces']):
+        raise PlannerError('E_PLAN_INPUT', 'cannot resample a map/v3 support cell mask')
+    layers, columns = {}, {}
+    for surface in mapping['surfaces']:
+        sid = surface['surface_id']
+        cells = _surface_grid(surface, resolution, map_resolution, schema)
+        layers[sid] = {'surface': surface, 'z': float(surface['z_reference']),
+                       'cells': cells, 'traversability': surface['traversability']}
+        for cell in cells:
+            columns.setdefault(cell, []).append(sid)
+    for cell in columns:
+        columns[cell].sort(key=lambda sid: layers[sid]['z'])
+    return {
+        'map': mapping, 'schema': schema, 'resolution': resolution,
+        'frame': mapping.get('frame', 'map'), 'layers': layers, 'columns': columns,
+        'stats': {
+            'layer_count': len(layers),
+            'column_count': len(columns),
+            'cell_count': sum(len(v['cells']) for v in layers.values()),
+            'max_layers_per_column': max((len(v) for v in columns.values()), default=0),
+        },
+    }
+
+
+def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
+         min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
+         goal_surface_id=None, start_surface_id=None, transition_cost=0.1):
+    """Plan on a layered tomogram.  Returns a dict with path/transitions/diagnostics."""
+    if isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
+        raise PlannerError('E_PLAN_INPUT', 'budget must be a positive integer')
+    if not _finite(transition_cost) or transition_cost < 0:
+        raise PlannerError('E_PLAN_INPUT', 'transition_cost must be finite and nonnegative')
+    for label, point in (('start', start), ('goal', goal)):
+        if (not isinstance(point, (tuple, list)) or len(point) != 3
+                or any(not _finite(v) for v in point)):
+            raise PlannerError('E_PLAN_INPUT', '%s must contain three finite numbers' % label)
+    if min_clearance_m is not None and (not _finite(min_clearance_m) or min_clearance_m < 0):
+        raise PlannerError('E_PLAN_INPUT', 'min_clearance_m must be finite and nonnegative')
+    tomogram = build_tomogram(mapping, resolution)
+    mapping = tomogram['map']
+    schema = tomogram['schema']
+    resolution = tomogram['resolution']
+    layers = tomogram['layers']
+    columns = tomogram['columns']
+    surfaces = {s['surface_id']: s for s in mapping['surfaces']}
+    obstacles = mapping.get('obstacles', [])
+    for name, number in (('robot_radius_m', robot_radius_m), ('robot_height_m', robot_height_m)):
+        if number is None:
+            if obstacles:
+                raise PlannerError('E_PLAN_INPUT', '%s is required for obstacle checks' % name)
+            continue
+        if (not _finite(number) or number < 0
+                or (name == 'robot_height_m' and number == 0)):
+            raise PlannerError('E_PLAN_INPUT', '%s must be explicit, finite and %s' %
+                               (name, 'positive' if name == 'robot_height_m' else 'nonnegative'))
+
+    def obstacle_free(a, b):
+        for obstacle in obstacles:
+            lower = [obstacle['min'][0] - robot_radius_m,
+                     obstacle['min'][1] - robot_radius_m,
+                     obstacle['min'][2] - robot_height_m]
+            upper = [obstacle['max'][0] + robot_radius_m,
+                     obstacle['max'][1] + robot_radius_m,
+                     obstacle['max'][2] - 1e-9]
+            if _intersects_box(a, b, lower, upper):
+                return False
+        return True
+
+    def has_clearance(x, y, z):
+        if min_clearance_m is None:
+            return True
+        for surface in mapping['surfaces']:
+            box = surface['footprint']
+            if (surface['z_reference'] > z + 1e-9
+                    and box['min_x'] <= x <= box['max_x']
+                    and box['min_y'] <= y <= box['max_y']
+                    and surface['z_reference'] - z < min_clearance_m - 1e-9):
+                return False
+        return True
+
+    def segment_has_clearance(a, b, z):
+        if min_clearance_m is None:
+            return True
+        for surface in mapping['surfaces']:
+            height = surface['z_reference'] - z
+            if not (1e-9 < height < min_clearance_m - 1e-9):
+                continue
+            box = surface['footprint']
+            lower = (box['min_x'], box['min_y'], surface['z_reference'] - min_clearance_m + 1e-9)
+            upper = (box['max_x'], box['max_y'], surface['z_reference'] - 1e-9)
+            if _intersects_box(a, b, lower, upper):
+                return False
+        return True
+
+    def portal_has_clearance(a, b, source, target):
+        if min_clearance_m is None or min_clearance_m <= 2e-9:
+            return True
+        for sid, surface in surfaces.items():
+            if sid in (source, target):
+                continue
+            box = surface['footprint']
+            z = surface['z_reference']
+            lower = (box['min_x'], box['min_y'], z - min_clearance_m + 1e-9)
+            upper = (box['max_x'], box['max_y'], z - 1e-9)
+            if _intersects_box(a, b, lower, upper):
+                return False
+        return True
+
+    measured = {sid: layer['cells'] if schema == 3 and 'cells' in layer['surface'] else None
+                for sid, layer in layers.items()}
+
+    def resolve(point, label, surface_id=None):
+        px, py, pz = point
+        candidates = []
+        for sid, layer in layers.items():
+            surface = layer['surface']
+            if layer['traversability'] != 'supported':
+                continue
+            if not contains_xy(surface, resolution, px, py, cells=measured.get(sid)):
+                continue
+            dz = abs(layer['z'] - pz)
+            if schema == 3 and dz > 0.10 + 1e-9:
+                continue
+            candidates.append((dz, sid, surface))
+        if not candidates:
+            raise PlannerError('E_PLAN_GOAL_INVALID', '%s is not on any supported surface' % label)
+        if surface_id is not None:
+            matches = [item for item in candidates if item[1] == surface_id]
+            if not matches:
+                raise PlannerError('E_PLAN_GOAL_INVALID',
+                                   '%s surface_hint %s not in footprint' % (label, surface_id))
+            return matches[0]
+        if schema == 3 and label == 'goal':
+            nearest = min(item[0] for item in candidates)
+            matches = [item for item in candidates if abs(item[0] - nearest) <= 1e-6]
+            if len(matches) != 1:
+                raise PlannerError('E_PLAN_GOAL_INVALID',
+                                   'goal support is ambiguous; supply a surface hint')
+            return matches[0]
+        near = [item for item in candidates if item[0] <= 0.10 + 1e-9] or candidates
+        below = [item for item in near if item[2]['z_reference'] <= pz + 1e-6]
+        if below:
+            return max(below, key=lambda item: item[2]['z_reference'])
+        return min(near, key=lambda item: item[0])
+
+    start_surface = resolve(start, 'start', start_surface_id)
+    goal_surface = resolve(goal, 'goal', goal_surface_id)
+    for label, point, item in (('start', start, start_surface), ('goal', goal, goal_surface)):
+        support_point = (float(point[0]), float(point[1]), float(item[2]['z_reference']))
+        if not obstacle_free(support_point, support_point):
+            raise PlannerError('E_PLAN_OBSTACLE', '%s envelope intersects an obstacle' % label)
+        if not has_clearance(support_point[0], support_point[1], support_point[2]):
+            raise PlannerError('E_PLAN_CLEARANCE',
+                               '%s clearance < %.6g m' % (label, min_clearance_m))
+
+    raw_cells = {sid: set(layer['cells']) for sid, layer in layers.items()}
+    cells = {}
+    for sid, layer in layers.items():
+        if layer['traversability'] != 'supported':
+            continue
+        kept = set()
+        for cell in layer['cells']:
+            x, y = _center(cell[0], cell[1], resolution)
+            z = layer['z']
+            if not has_clearance(x, y, z):
+                continue
+            if obstacles and not obstacle_free((x, y, z), (x, y, z)):
+                continue
+            kept.add(cell)
+        cells[sid] = kept
+
+    def node_of(point, item):
+        sid, surface = item[1], item[2]
+        if not cells.get(sid):
+            raise PlannerError('E_PLAN_NO_ROUTE', 'surface %s has no traversable tomogram cell' % sid)
+        if schema == 3 and 'cells' in surface:
+            ix, iy = cell_snap(point[0], resolution), cell_snap(point[1], resolution)
+            cell = (ix, iy)
+            support_point = (float(point[0]), float(point[1]), float(surface['z_reference']))
+            center = (*_center(ix, iy, resolution), float(surface['z_reference']))
+            if (cell not in cells[sid] or not obstacle_free(support_point, center)
+                    or not segment_has_clearance(support_point, center, center[2])):
+                raise PlannerError('E_PLAN_NO_ROUTE', 'no safe tomogram cell connector for endpoint')
+            return sid, ix, iy
+        support_point = (float(point[0]), float(point[1]), float(surface['z_reference']))
+        candidates = []
+        for cell in cells[sid]:
+            center = (*_center(cell[0], cell[1], resolution), float(surface['z_reference']))
+            if (obstacle_free(support_point, center)
+                    and segment_has_clearance(support_point, center, center[2])
+                    and abs(center[0] - point[0]) <= resolution + 1e-9
+                    and abs(center[1] - point[1]) <= resolution + 1e-9):
+                candidates.append(cell)
+        if not candidates:
+            raise PlannerError('E_PLAN_NO_ROUTE', 'no safe tomogram cell connector for endpoint')
+        ix, iy = min(candidates, key=lambda cell: (math.dist(support_point,
+                                                             (*_center(cell[0], cell[1], resolution),
+                                                              support_point[2])), cell))
+        return sid, ix, iy
+
+    start_node = node_of(start, start_surface)
+    goal_node = node_of(goal, goal_surface)
+
+    def xyz(node):
+        sid, ix, iy = node
+        x, y = _center(ix, iy, resolution)
+        return x, y, layers[sid]['z']
+
+    bridges, bridge_kind = {}, {}
+    for sid, layer in layers.items():
+        if layer['traversability'] != 'supported':
+            continue
+        for edge in layer['surface'].get('edges', []):
+            other = edge.get('to')
+            if other not in cells or sid not in cells or not cells[sid] or not cells[other]:
+                continue
+            kind = edge.get('kind', 'step')
+            pairs = _nearest_pairs(raw_cells.get(sid, cells[sid]), raw_cells.get(other, cells[other]),
+                                   cancel=cancel)
+            for pair in pairs:
+                if pair[0] not in cells[sid] or pair[1] not in cells[other]:
+                    continue
+                a, b = xyz((sid, *pair[0])), xyz((other, *pair[1]))
+                if not obstacle_free(a, b) or not portal_has_clearance(a, b, sid, other):
+                    continue
+                if kind == 'slope':
+                    limit = edge.get('max_slope_deg')
+                    if not _finite(limit):
+                        continue
+                    rise = abs(b[2] - a[2])
+                    run = math.hypot(b[0] - a[0], b[1] - a[1])
+                    if math.degrees(math.atan2(rise, run)) > float(limit) + 1e-9:
+                        continue
+                elif kind == 'step':
+                    limit = edge.get('max_step_height_m')
+                    if _finite(limit) and abs(b[2] - a[2]) > float(limit) + 1e-9:
+                        continue
+                source, target = (sid, *pair[0]), (other, *pair[1])
+                bridges.setdefault(source, set()).add(target)
+                bridge_kind[(source, target)] = kind
+                if edge.get('bidirectional'):
+                    bridges.setdefault(target, set()).add(source)
+                    bridge_kind[(target, source)] = kind
+
+    def neighbors(node):
+        sid, ix, iy = node
+        out = []
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if dx == dy == 0:
+                    continue
+                nxt = (sid, ix + dx, iy + dy)
+                if (ix + dx, iy + dy) not in cells[sid]:
+                    continue
+                if dx and dy and ((ix + dx, iy) not in cells[sid]
+                                  or (ix, iy + dy) not in cells[sid]):
+                    continue
+                a, b = xyz(node), xyz(nxt)
+                if obstacle_free(a, b) and segment_has_clearance(a, b, a[2]):
+                    out.append((nxt, math.dist(a, b)))
+        for nxt in sorted(bridges.get(node, ())):
+            a, b = xyz(node), xyz(nxt)
+            out.append((nxt, math.dist(a, b) + transition_cost))
+        return out
+
+    goal_xyz = xyz(goal_node)
+    open_heap = [(math.dist(xyz(start_node), goal_xyz), 0.0, start_node)]
+    came, g_score = {}, {start_node: 0.0}
+    expansions = 0
+    while open_heap:
+        if cancel is not None and cancel():
+            raise PlannerError('E_PLAN_CANCELLED', 'tomogram search cancelled at expansion %d' % expansions)
+        _, g, node = heapq.heappop(open_heap)
+        if node == goal_node:
+            chain = []
+            cur = node
+            while cur is not None:
+                chain.append(cur)
+                cur = came.get(cur)
+            chain.reverse()
+            path = []
+            for index, item in enumerate(chain):
+                sid, ix, iy = item
+                if index == 0:
+                    x, y, z = float(start[0]), float(start[1]), layers[sid]['z']
+                elif index == len(chain) - 1:
+                    x, y, z = float(goal[0]), float(goal[1]), layers[sid]['z']
+                else:
+                    x, y, z = xyz(item)
+                path.append((x, y, z, sid))
+            edge_kinds = {}
+            for sid, layer in layers.items():
+                for edge in layer['surface'].get('edges', []):
+                    edge_kinds.setdefault((sid, edge.get('to')), edge.get('kind', 'step'))
+            transitions = []
+            for index in range(1, len(path)):
+                if path[index][3] != path[index - 1][3]:
+                    key = (path[index - 1][3], path[index][3])
+                    transitions.append({'from_index': index - 1, 'to_index': index,
+                                        'from_surface': key[0], 'to_surface': key[1],
+                                        'kind': edge_kinds.get(key, 'terrain')})
+            length = sum(math.dist(a[:3], b[:3]) for a, b in zip(path, path[1:]))
+            result = {
+                'ok': True, 'backend': 'pct', 'path': path, 'transitions': transitions,
+                'expansions': expansions, 'length': round(length, 6),
+                'map_id': mapping.get('map_id'), 'map_version': mapping.get('map_version'),
+                'frame': tomogram['frame'], 'resolution': resolution,
+                'tomogram': tomogram['stats'],
+                'policy': {'min_clearance_m': min_clearance_m,
+                           'robot_radius_m': robot_radius_m,
+                           'robot_height_m': robot_height_m,
+                           'obstacle_count': len(obstacles)},
+            }
+            return result
+        expansions += 1
+        if expansions > budget:
+            raise PlannerError('E_PLAN_BUDGET_EXCEEDED',
+                               'expanded %d over budget %d' % (expansions, budget))
+        for nxt, step in neighbors(node):
+            ng = g + step
+            if ng < g_score.get(nxt, float('inf')) - 1e-12:
+                g_score[nxt] = ng
+                came[nxt] = node
+                heapq.heappush(open_heap, (ng + math.dist(xyz(nxt), goal_xyz), ng, nxt))
+    raise PlannerError('E_PLAN_NO_ROUTE',
+                       'no PCT tomogram route from %s to %s (expanded %d)' %
+                       (start_node, goal_node, expansions))
+
+
+def reference_route(result, mapping, identity, revision=1, frame=None):
+    identity = route_contract.reference_identity(identity, 'path')
+    if type(revision) is not int or revision < 1:
+        raise route_contract.RouteError('E_REFERENCE_REVISION',
+                                        'route revision must be a positive integer')
+    if (identity['map_id'], identity['map_version']) != (
+            mapping.get('map_id'), mapping.get('map_version')):
+        raise route_contract.RouteError('E_REFERENCE_MAP', 'request map does not match')
+    path = result['path']
+    if path[0][:3] == path[-1][:3] and path[0][3] == path[-1][3]:
+        return {'identity': identity, 'outcome': 'ALREADY_AT_GOAL'}
+    route = {
+        'schema_version': 1,
+        'backend': 'pct',
+        'map': {'map_id': mapping['map_id'], 'map_version': mapping['map_version']},
+        'capability': {'robot_id': identity['robot_id'],
+                       'capability_version': identity['capability_version']},
+        'path': [{'xyz': [float(v) for v in point[:3]], 'surface_id': point[3]}
+                 for point in path],
+        'transitions': [
+            {'from_index': item['from_index'], 'to_index': item['to_index'],
+             'from_surface': item['from_surface'], 'to_surface': item['to_surface'],
+             'kind': item['kind']}
+            for item in result.get('transitions', [])],
+        'cost_decomposition': {'distance_m': result.get('length'),
+                               'time_s': None, 'risk_expected_m': None,
+                               'risk_known': False},
+    }
+    route_contract.validate_route(route)
+    route.update(type_id=route_contract.ROUTE_TYPE_ID, identity=identity,
+                 frame=frame or mapping.get('frame', 'map'),
+                 route_id=identity['request_id'], revision=revision)
+    route_contract.validate_reference_route(route)
+    return route
+
+
+def plan_request(map_value, start, goal, budget=20000, cancel=None,
+                 min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
+                 goal_surface_id=None, start_surface_id=None):
+    return plan(map_value, tuple(start), tuple(goal), budget=budget, cancel=cancel,
+                min_clearance_m=min_clearance_m, robot_radius_m=robot_radius_m,
+                robot_height_m=robot_height_m, goal_surface_id=goal_surface_id,
+                start_surface_id=start_surface_id)
+
+
+def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
+    identity = route_contract.reference_identity(identity, 'path')
+    mapping = request['map']
+    if mapping.get('schema_version') not in (2, 3):
+        raise route_contract.RouteError('E_REFERENCE_MAP',
+                                        'exact-endpoint SupportMap v2/v3 required')
+    if (identity['map_id'], identity['map_version']) != (
+            mapping['map_id'], mapping['map_version']):
+        raise route_contract.RouteError('E_REFERENCE_MAP', 'request does not match loaded map')
+    deadline = None
+    observed_at = identity['created_at']
+    if 'deadline_s' in identity:
+        deadline = observed_at + identity['deadline_s']
+        if not callable(clock) or not math.isfinite(deadline):
+            raise route_contract.RouteError('E_REFERENCE_CLOCK',
+                                            'finite deadline needs a clock')
+
+    def cancelled():
+        if cancel is not None and cancel():
+            return True
+        if deadline is not None:
+            nonlocal observed_at
+            moment = clock()
+            if (isinstance(moment, bool) or not _finite(moment)
+                    or moment < observed_at):
+                raise route_contract.RouteError('E_REFERENCE_CLOCK',
+                                                'invalid or backwards source clock')
+            observed_at = moment
+            if observed_at >= deadline:
+                raise route_contract.RouteError('E_REFERENCE_EXPIRED',
+                                                'planning deadline elapsed')
+        return False
+
+    if deadline is not None:
+        cancelled()
+    result = plan_request(mapping, request['start'], request['goal'],
+                          budget=request.get('budget', 20000),
+                          cancel=cancelled if deadline is not None else cancel,
+                          min_clearance_m=request.get('min_clearance_m'),
+                          robot_radius_m=request.get('robot_radius_m'),
+                          robot_height_m=request.get('robot_height_m'),
+                          goal_surface_id=request.get('goal_surface_id'),
+                          start_surface_id=request.get('start_surface_id'))
+    out = reference_route(result, mapping, identity, revision)
+    if deadline is not None:
+        out['validity'] = {'valid_from': observed_at, 'valid_until': deadline}
+    return out

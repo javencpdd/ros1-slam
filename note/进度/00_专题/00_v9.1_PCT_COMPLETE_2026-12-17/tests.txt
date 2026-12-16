@@ -1,0 +1,105 @@
+=== PCT tests ===
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.019s
+
+OK
+rc=0
+=== route contract ===
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+rc=0
+=== support planner regressions ===
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 0.066s
+
+OK
+rc=0
+=== framework ===
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 1.414s
+
+OK
+rc=0
+=== manifest v3 ===
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.055s
+
+OK
+rc=0
+=== manifest versions ===
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.212s
+
+OK
+rc=0
+=== verification tests ===
+                        [--install-evidence INSTALL_EVIDENCE]
+                        {global_planning,integration,local_planning,localization,map_views,mapping,navigation,perception,safety,terrain,tracking,traversability}
+verification run: error: argument plan_id: invalid choice: 'no_such_plan' (choose from 'global_planning', 'integration', 'local_planning', 'localization', 'map_views', 'mapping', 'navigation', 'perception', 'safety', 'terrain', 'tracking', 'traversability')
+.....................
+----------------------------------------------------------------------
+Ran 33 tests in 0.113s
+
+OK
+rc=0
+=== nav isolation ===
+ok
+test_source_symlink (__main__.IsolationTests) ... ok
+test_unapproved_package (__main__.IsolationTests) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 6.203s
+
+OK
+rc=0
+=== v3 selftest ===
+[PASS] T5 PYTHONPATH 混入白名单外段 ⇒ [10] 必须红（期望 拦／rc≠0，实得 rc=1）｜指认＝命中「越界=1」
+[PASS] T5b 撤掉该段必须回绿（证明 T5 的红来自注入而非沙箱本身）（期望 放／rc=0，实得 rc=0）
+[PASS] T6 import 来源落在白名单外（沙箱外模块）⇒ [10] 的 import 支路必须红（期望 拦／rc≠0，实得 rc=1）｜指认＝命中「⇒ 越界｜运行账户=」
+ISOLATION SELFTEST VERDICT: PASS=10/10（十例：T0 基线／T1a-b 注入与撤除／T2 互 include／T2b 豁免／T3 算法源码／T4 混装／T5-b [10] 变量段拦与撤／T6 [10] import 来源拦）
+rc=0
+=== canonical nav isolation check ===
+[9-v8] approved packages=7 sources=0; plugin retired to archive/2026-11-22_lite3_costmap_layers
+rc=0
+=== graph readiness ===
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.002s
+
+OK
+rc=0
+=== target workspace ===
+test_test_and_documentation_dependencies_excluded (__main__.TargetWorkspaceTests) ... ok
+test_transitive_external_gazebo_training_forbidden (__main__.TargetWorkspaceTests) ... ok
+test_transitive_local_simulation_forbidden_on_robot_allowed_on_x86 (__main__.TargetWorkspaceTests) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.422s
+
+OK
+rc=0
+=== build entrypoints ===
+test_profile_slim_and_jobs_rejected_before_ros (__main__.BuildEntrypointTests) ... ok
+test_python_source_has_valid_ast (__main__.BuildEntrypointTests) ... ok
+test_unknown_arguments_and_plan_clean_fail_before_ros (__main__.BuildEntrypointTests) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.531s
+
+OK
+rc=0
+=== plan x86/robot ===
+x86_sim packages=49 global_pct=True
+robot packages=36 global_pct=True
+=== pyst static ===
+[OK]  pyflakes navigation/algorithms/planning/global/spatial/pct/tests/test_pct_packaging.py（未定义名 0）
+PY STATIC OK（被检件数=5）
+rc=0

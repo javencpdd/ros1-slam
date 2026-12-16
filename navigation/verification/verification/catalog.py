@@ -139,6 +139,12 @@ SUITES: Tuple[Suite, ...] = (
           ('navigation/interfaces',
            'navigation/algorithms/planning/global/spatial/support',
            'navigation/algorithms/planning/local/spatial/local_native')),
+    Suite('global.pct', 'global_planning',
+          'navigation/algorithms/planning/global/spatial/pct/tests',
+          _PY + ('test_pct_planner', 'test_pct_packaging'),
+          ('navigation/interfaces',
+           'navigation/algorithms/common/geometry',
+           'navigation/algorithms/planning/global/spatial/support')),
     Suite('global.scene_map', 'global_planning',
           'navigation/algorithms/planning/global/spatial/support/tests',
           _PY + ('test_scene_map',),
@@ -349,7 +355,7 @@ PLANS: Tuple[Plan, ...] = (
     Plan('global_planning', 'Global Planning', (
         'global.route_contract', 'global.capability_firewall',
         'global.support_planner', 'global.offline_capability', 'global.far',
-        'global.scene_map')),
+        'global.pct', 'global.scene_map')),
     Plan('local_planning', 'Local Planning', (
         'local.native', 'local.contracts', 'local.execution_known_red',
         'local.dynamic', 'local.pose_mux', 'local.trajectory_validation')),

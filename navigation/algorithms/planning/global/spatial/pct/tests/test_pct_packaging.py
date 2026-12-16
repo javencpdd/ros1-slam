@@ -1,0 +1,82 @@
+import json
+from pathlib import Path
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+
+HERE = Path(__file__).resolve()
+PKG = HERE.parents[1]
+REPO = PKG.parents[5]
+sys.path.insert(0, str(PKG))
+sys.path.insert(0, str(PKG.parent / 'support'))
+import pct_planner  # noqa: E402
+import route_contract  # noqa: E402
+
+MANIFESTS = REPO / 'navigation/platform/nav_platform/framework/fixtures/manifests'
+INDEX = REPO / 'navigation/platform/nav_platform/framework/fixtures/package_index.json'
+PROFILES = REPO / 'tooling/build/profiles.json'
+
+
+class PackagingTest(unittest.TestCase):
+    def test_manifest_launch_ports_and_index(self):
+        manifest = json.loads((MANIFESTS / 'manifest_global_pct.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['id'], 'nav.fw.global_pct')
+        self.assertEqual(manifest['roles'], ['global_planner'])
+        self.assertEqual(manifest['dimensions'], 3)
+        self.assertEqual(manifest['launch']['kind'], 'include')
+        self.assertEqual(manifest['launch']['package'], 'global_pct')
+        launch = PKG / manifest['launch']['launch_file']
+        self.assertTrue(launch.is_file())
+        root = ET.fromstring(launch.read_text(encoding='utf-8'))
+        declared = {arg.get('name') for arg in root.findall('arg')}
+        self.assertTrue(set(manifest['launch']['args']) <= declared)
+        inputs = {port['name'] for port in manifest['ports']['inputs']}
+        outputs = {port['name'] for port in manifest['ports']['outputs']}
+        self.assertEqual(inputs, {'map', 'start', 'goal'})
+        self.assertEqual(outputs, {'path', 'route', 'status'})
+        index = json.loads(INDEX.read_text(encoding='utf-8'))
+        entry = index['packages']['global_pct']
+        self.assertIn('launch/pct_stack.launch', entry['launches'])
+        self.assertEqual(set(entry['executables']), {'pct_node.py', 'run_pct_node.py'})
+
+    def test_profiles_include_pct_for_sim_and_robot(self):
+        profiles = json.loads(PROFILES.read_text(encoding='utf-8'))
+        self.assertIn('global_pct', profiles['local_packages'])
+        for target in ('x86_sim', 'robot'):
+            self.assertIn('global_pct', profiles['targets'][target]['roots'])
+
+    def test_package_declares_launch_install_and_no_external_gpl(self):
+        package = ET.parse(PKG / 'package.xml').getroot()
+        self.assertEqual(package.findtext('name'), 'global_pct')
+        cmake = (PKG / 'CMakeLists.txt').read_text(encoding='utf-8')
+        for required in ('scripts/run_pct_node.py', 'pct_node.py', 'pct_planner.py',
+                         'install(DIRECTORY launch/'):
+            self.assertIn(required, cmake)
+        for path in PKG.rglob('*'):
+            if 'tests' in path.parts:
+                continue
+            if path.is_file() and path.suffix in ('.py', '.xml', '.txt', '.md'):
+                text = path.read_text(encoding='utf-8', errors='ignore')
+                self.assertNotIn('import cupy', text)
+                self.assertNotIn('import gtsam', text)
+
+    def test_route_contract_accepts_pct_and_requires_surface(self):
+        route = {
+            'schema_version': 1, 'backend': 'pct',
+            'map': {'map_id': 'm', 'map_version': 1},
+            'capability': {'robot_id': 'r', 'capability_version': 'v'},
+            'path': [{'xyz': [0, 0, 0], 'surface_id': 'low'},
+                     {'xyz': [1, 0, 0], 'surface_id': 'low'}],
+            'transitions': [],
+            'cost_decomposition': {'distance_m': 1.0, 'time_s': None,
+                                   'risk_expected_m': None, 'risk_known': False},
+        }
+        self.assertTrue(route_contract.validate_route(route))
+        broken = dict(route, path=[{'xyz': [0, 0, 0]}, {'xyz': [1, 0, 0]}])
+        with self.assertRaises(route_contract.RouteError) as raised:
+            route_contract.validate_route(broken)
+        self.assertEqual(raised.exception.code, 'E_ROUTE_SURFACE')
+
+
+if __name__ == '__main__':
+    unittest.main()
