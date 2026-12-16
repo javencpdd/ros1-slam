@@ -57,7 +57,7 @@
   `gazebo_sim/scripts/test_sim_pose.py` 4、`scripts/verify/test_nav_isolation.py` 39；`target_workspace.py plan --target x86_sim`
   rc=0（46 packages，external 列表无 2D 导航包）；shell 语法 `bash -n` 通过；`git diff --check` 0。
 - 既有基线红（未在本卡引入/不属本卡）：`console/test_bt_config.py` 2 项参数键漂移（本卡未改 bt_console 配置/代码逻辑）；
-  `scripts/ops/compile_notes.py --check` 04 段数 567≠537（本卡追加 note/04 节后 +1，基线 567 同源）；
+  `scripts/ops/compile_notes.py --check` 04 段数 568≠537（本卡追加 note/04 节后 +2，基线同源）；
   `lint_notes.py` 断链 41/空件 0 等既有基线（新证据无断链）。
 
 ## 3. 清理后的残留口径
