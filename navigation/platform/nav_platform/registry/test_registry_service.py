@@ -36,7 +36,7 @@ class RuntimeTests(unittest.TestCase):
                 return error.code, json.load(error)
 
     def test_query_tags_roles_and_evidence(self):
-        status, result = self.request('/components?role=controller')
+        status, result = self.request('/components?tag=indoor&role=controller')
         self.assertEqual(status, 200)
         self.assertEqual({e['id'] for e in result['components']},
                          {'nav.fw.local_native'})

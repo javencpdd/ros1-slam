@@ -48,7 +48,7 @@ class MatrixTests(unittest.TestCase):
         digests = {c['lock_digest'] for c in self.result['cells']}
         self.assertEqual(len(digests), 2)  # 3D 双定位组合锁互异且全部在矩阵中
         combos = {c['combo'] for c in self.result['cells']}
-        self.assertEqual(combos, {'global_localization+local_native', 'hdl+local_native'})
+        self.assertEqual(combos, set(cal.FROZEN['denominators']['combos']['value']))
 
     def test_sc09_clearance_expected_at_eval(self):
         """SC09：低顶下穿＝eval 期预期失败（E_TRAJ_CLEARANCE），plan 期正常出径。"""

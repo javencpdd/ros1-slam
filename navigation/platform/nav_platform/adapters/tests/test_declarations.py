@@ -1,7 +1,7 @@
-"""V8-07 次切片测试：损失声明四要素／未声明拒绝／组合矩阵 4×全链过筛／负例。
+"""V8-07 次切片测试：损失声明四要素／未声明拒绝／3D 组合矩阵 2×全链过筛／负例。
 
-矩阵断言：4 组合全过（compose＋wiring＋losses＋lock）、摘要互异、
-双控制器负例按 E_COMP_DUP_ROLE 拒绝。
+矩阵断言：2 组合全过（compose＋wiring＋losses＋lock）、摘要互异；
+重复/缺失角色等负例由 composer/registry 层测试承担。
 """
 import sys
 import unittest

@@ -20,16 +20,21 @@
   （共 13 件，替代 2D 声明以保留组合/接线测试基栈）。`adapters/declarations.py` 去掉 2D 损失声明并改用 3D 矩阵；
   `adapters/io_match.py` 支持 schema 精确匹配与任务外部端口白名单；`composer.py` 锁输出按规范顺序排序保证选择序无关；
   registry/composer/adapters/orchestrator/regression 测试同步为 3D 栈并保持正反控。删除死脚本 `regression/a1_combo_matrix.py`。
+  冻结分母 `calibration_data.py` 的 `denominators.combos` 显式解封登记（4 个 2D 组合→2 个 3D 组合，cell 112→56），
+  unfreeze_log/digest 同步，回归测试恢复与 FROZEN 分母绑定的锚定断言；note/07 追加 §八登记（M2 harness 轴不变）。
 - **构建与文档**：`docker/Dockerfile` 删除 2D 导航 apt 包（costmap-2d/nav-core/global-planner/base-local-planner/
   move-base/teb/dwa/mpc/stvl/sob-layer/map-server；保留 `move-base-flex` 仅因 3D Support 兼容接口仍引用
   `mbf_msgs/GetPathAction`，保留 `grid-map` 供 gait_guard 的 `grid_map_msgs`）；活跃 README/契约/参数表/网页/
   console stacks 去掉把 2D 栈描述为现行的内容；`docs_lint` 基线红继续如实记录。
-- **明确保留的测试替身夹具**：`framework/fixtures/manifests/manifest_{global2d,local2d,map2d,nav2d_mux}.json`、
-  `framework/fixtures/graphs/graph_2d*.yaml`、`contracts/fixtures/*2d*`、`registry/fixtures/*2d*` 等是离线
-  契约/维度/负控测试替身（launch 为 `*_test_double`，不是可执行 2D 导航算法），本卡不删以避免削弱平台
+- **明确保留的测试替身/契约夹具**：`framework/fixtures/manifests/manifest_{global2d,local2d,map2d,nav2d_mux}.json`
+  中 `manifest_map2d` 已改为 `nav_platform/map2d_test_double`（`test_double: true`，不再引用已删 map_server），
+  `manifest_global2d/local2d` 为 `*_test_double`；`manifest_nav2d_mux` 是边界链测试夹具，include 现行共享
+  `navigation_safety/launch/60_safety.launch`（安全 mux，不是 2D 算法）。`framework/fixtures/graphs/graph_2d*.yaml`、
+  `contracts/fixtures/*2d*`、`registry/fixtures/*2d*` 等均为离线契约/维度/负控测试夹具，本卡不删以避免削弱平台
   维度/装配测试；无真实 2D 导航包、launch、apt 算法或注册声明留在生产链接入面。
-- **历史边界**：`note/`、`archive/`、`data/maps/legacy/`、web 历史 2D MBF 账本与冻结校准值不回改；
-  `scripts/verify/nav_isolation.py` 等退役守卫反控保留。真机/ARM NOT_RUN；无判据阈值变更；note/07 无判据载体变更。
+- 历史边界：`note/`、`archive/`、`data/maps/legacy/`、web 历史 2D MBF 账本与冻结校准值不回改；
+  `scripts/verify/nav_isolation.py` 等退役守卫反控保留。真机/ARM NOT_RUN；无判据门值/阈值变更；
+  仅冻结分母组合表按解封流程显式登记（见 §0/§1），note/07 追加登记。
 
 ## 1. 变更清单（主要）
 

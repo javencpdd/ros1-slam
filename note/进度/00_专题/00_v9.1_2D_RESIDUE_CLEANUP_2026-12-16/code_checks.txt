@@ -62,3 +62,10 @@ contracts/fixtures/*2d*.json, registry/fixtures/*2d*.json (test fixtures only)
 --- note/04 marker ---
 note/04_配置改动diff.md:9952: ## 2026-12-16 / T-20261216-04 2D 算法残留清理
 note/07_判据载体代际对照表.md: no criteria/threshold change (not edited)
+
+--- round1 L1 fixes (commit following b45716c1) ---
+B1: calibration_data.py FROZEN.denominators.combos 4 2D -> 2 3D combos with unfreeze_log entry, DIGEST 9c280489... -> 37f653f0..., test_regression restores FROZEN combo-set anchor; test_calibration 63 OK; note/07 §八 appended; note/04/README disclosed.
+B2: framework manifest_map2d changed to nav_platform/map2d_test_double (test_double true); disclosure README corrected (manifest_nav2d_mux is boundary mux fixture including live 60_safety.launch); test_runtime updated and 12 OK.
+Tags: registry manifest_local_native tags ["indoor","multisurface","cpu"]; test_registry_service query restored tag=indoor&role=controller (4 OK).
+test_declarations docstring updated; docs lint refreshed: md 749, 断链 41, 空件 0; compile_notes --check 568 != 537 rc=9 (existing baseline + new note/04 section).
+tests.txt refreshed including test_calibration 63 OK and test_runtime 12 OK; all listed test suites rc=0.

@@ -138,6 +138,14 @@ FROZEN = {
          'change': '栈后缀 _f64nli→_f64nli25（值 0.90 不变；证据切 v12 R803 36/36）',
          'reason': '真人 2026-10-28 勾选采纳 f64nli25：R801 复现 f64nli 低频切角死锁（1/72），'
                    'R802 候选两卡点 6/6、R803 v12 全矩阵 36/36（净空 min 0.324）；属 scope 表述同步，非放宽'},
+        {'when': '2026-12-16',
+         'key': 'denominators.combos.value',
+         'from': ['hdl+dwa', 'hdl+teb', 'lite3+dwa', 'lite3+teb'],
+         'to': ['global_localization+local_native', 'hdl+local_native'],
+         'change': '2D 组合退役，矩阵切换 3D 在册栈双定位组合（cell 112→56）',
+         'reason': 'T-20261216-04 2D 残留清理：DWA/TEB/GlobalPlanner apt 声明删除，'
+                   '矩阵改用 map_file/global3d_topic/local_native/safety_arbiter + 双定位后端；'
+                   '属分母条目减少，按解封流程显式登记并保留原冻结 digest 记录，待独立 L1 复核'},
     ],
     'tolerances': {
         'tracking_lateral_m': {'value': 0.15, 'evidence': 'R655 tracking 默认'},
@@ -296,8 +304,8 @@ FROZEN = {
                                'evidence': 'v1＝已落构造器六场景；v2 解封扩至全 14（构造器齐，R661）'},
         'calibration_scenarios': {'value': ['SC01', 'SC08'],
                                   'evidence': '定标集（正向＋单向正例）'},
-        'combos': {'value': ['hdl+dwa', 'hdl+teb', 'lite3+dwa', 'lite3+teb'],
-                   'evidence': 'R648 组合矩阵'},
+        'combos': {'value': ['global_localization+local_native', 'hdl+local_native'],
+                   'evidence': 'R648 组合矩阵；2026-12-16 T-04 2D 残留清理后切换 3D 双定位组合'},
         'tracks': {'value': ['truth', 'estimate'],
                    'evidence': 'V8-13 双轨（真值轨/估计轨）'},
     },
@@ -481,4 +489,4 @@ SAMPLING_MIN_REPETITIONS = 3
 SUCCESS_RATE_SCOPE = ('v8_flat2d_calibration_sc01_sc02_sc09_4group_3rep_n36_'
                       'truth_mux_volume_relay_lite3_dwa_f64nli25')
 
-DIGEST = '9c280489f14edc3954016d6756eb74a3d3239d34b2a23276edfb8de454898a28'
+DIGEST = '37f653f039c55dfe066aadb49da3faade041c76ffa1cfa816f28c8f6f6d6d254'

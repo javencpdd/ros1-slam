@@ -9965,6 +9965,11 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   `grid-map` 供 gait_guard），活跃 README/契约/网页/参数表去除 2D 现行描述；历史 note/archive/legacy 与
   web 2D MBF 历史账本不回改。framework/registry 的 2D **测试替身**夹具保留用于契约维度测试（非可执行算法；
   已在证据 README 披露），无实际 2D 导航算法入口。
-- **验证与边界**：改动的 adapters/composer/registry/orchestrator/regression/framework/nav_bt/console/sim_pose/nav_isolation
-  测试通过（日志见证据）；docs --check 既有基线不一致（567≠537）延续；已知 `test_bt_config.py` 既有参数漂移红不在本卡范围；
+- **冻结分母显式变更**：`navigation/platform/nav_platform/regression/calibration_data.py` 的
+  `denominators.combos` 由 4 个 2D 组合（hdl/lite3 × dwa/teb）改为 2 个 3D 组合
+  （`global_localization+local_native`/`hdl+local_native`），cell 112→56；按冻结流程追加 `unfreeze_log` 条（from/to/reason）、
+   更新 `FROZEN.denominators.combos.evidence` 与 `DIGEST`（`9c280489…`→`37f653f0…`），`test_regression.py` 恢复
+  “矩阵组合集合 == FROZEN 分母”锚定断言；`note/07` 追加 §八 登记（M2 harness 轴不变）。
+- **验证与边界**：改动的 adapters/composer/registry/orchestrator/regression/calibration/framework/nav_bt/console/sim_pose/nav_isolation
+  测试通过（日志见证据）；docs --check 既有基线不一致延续；已知 `test_bt_config.py` 既有参数漂移红不在本卡范围；
   真机/ARM NOT_RUN；证据 `note/进度/00_专题/00_v9.1_2D_RESIDUE_CLEANUP_2026-12-16/`；L1 独立复核；只 commit 不 push。

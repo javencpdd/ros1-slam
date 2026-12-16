@@ -19,8 +19,9 @@
  },
  "launch": {
   "kind": "node",
-  "package": "map_server",
-  "type": "map_server"
+  "package": "nav_platform",
+  "type": "map2d_test_double",
+  "test_double": true
  },
  "ports": {
   "inputs": [],

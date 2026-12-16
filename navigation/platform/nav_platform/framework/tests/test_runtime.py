@@ -101,7 +101,7 @@ class RuntimeTests(unittest.TestCase):
         map2d = by_id['map']
         command, marker = runtime.default_command(
             map2d, catalog['components'][map2d['component']])
-        self.assertEqual(command, ['rosrun', 'map_server', 'map_server'])
+        self.assertEqual(command, ['rosrun', 'nav_platform', 'map2d_test_double'])
         mux = copy.deepcopy(by_id['mux'])
         mux['namespace'] = '/nav'
         command, _ = runtime.default_command(
