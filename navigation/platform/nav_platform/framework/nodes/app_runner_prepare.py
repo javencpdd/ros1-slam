@@ -4,6 +4,7 @@ import argparse
 import copy
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -69,6 +70,63 @@ def resolve_sim_launch(app, root=None):
 CARRIER_COMPONENTS = {'gazebo': 'nav.fw.gazebo_carrier3d',
                       'kinematic': 'nav.fw.carrier3d',
                       'robot': 'nav.fw.carrier'}
+_TREE_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.xml$')
+ALGORITHM_COMPONENTS = {'support': 'nav.fw.global3d_topic',
+                        'pct': 'nav.fw.global_pct'}
+PCT_GLOBAL_PARAMS = {'map_topic', 'start_topic', 'goal_topic', 'path_topic',
+                     'route_topic', 'status_topic', 'map_frame', 'budget',
+                     'min_clearance_m', 'robot_radius_m', 'robot_height_m'}
+
+
+def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None):
+    """Apply console-selected BT tree / global algorithm without editing fixtures."""
+    root = Path(root)
+    if bt_tree is not None:
+        name = str(bt_tree)
+        if not _TREE_NAME.match(name) or '..' in name:
+            raise config.FrameworkError('E_EXEC_BT_TREE', 'invalid BT tree name')
+        base = (root / 'navigation/platform/nav_bt/trees').resolve()
+        path = (base / name).resolve()
+        try:
+            path.relative_to(base)
+        except ValueError as error:
+            raise config.FrameworkError('E_EXEC_BT_TREE', 'tree escapes trees directory') from error
+        if not path.is_file():
+            raise config.FrameworkError('E_EXEC_BT_TREE', 'BT tree not found: ' + name)
+        trees = [inst for inst in graph['instances'].values()
+                 if inst.get('component') == 'nav.fw.bt_console']
+        if len(trees) != 1:
+            raise config.FrameworkError('E_EXEC_BT_TREE', 'app graph has no single bt_console instance')
+        trees[0]['params']['tree_file'] = str(path)
+    if algorithm is not None:
+        target = ALGORITHM_COMPONENTS.get(algorithm)
+        if target is None:
+            raise config.FrameworkError('E_EXEC_ALGORITHM', 'unknown global algorithm %r' % algorithm)
+        globals_ = [inst for inst in graph['instances'].values()
+                    if inst.get('id') == 'global'
+                    or str(inst.get('component', '')).startswith('nav.fw.global')]
+        if len(globals_) != 1:
+            raise config.FrameworkError('E_EXEC_ALGORITHM', 'app graph has no single global planner instance')
+        instance = globals_[0]
+        if algorithm == 'pct':
+            if instance.get('component') != target:
+                instance['component'] = target
+                instance['namespace'] = None
+                params = {key: value for key, value in instance.get('params', {}).items()
+                          if key in PCT_GLOBAL_PARAMS}
+                defaults = {'map_topic': '/nav_support_map', 'route_topic': '/nav/local/route',
+                            'path_topic': '/global_path', 'status_topic': '/global_path/status',
+                            'goal_topic': '/nav/global/goal', 'start_topic': '/nav/global/start',
+                            'map_frame': 'map'}
+                for key, value in defaults.items():
+                    params.setdefault(key, value)
+                instance['params'] = params
+        elif instance.get('component') != target:
+            raise config.FrameworkError(
+                'E_EXEC_ALGORITHM',
+                'algorithm %s requires a matching graph fixture (current %s)' %
+                (algorithm, instance.get('component')))
+    return graph
 
 
 def resolve_carrier_mode(app, graph):
@@ -111,7 +169,8 @@ def layer1_fixture_inputs(app, graph, external, real):
     return True
 
 
-def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=True):
+def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=True,
+                 bt_tree=None, algorithm=None):
     """Read/resolve/check only. No environment, directory, process or ROS effects."""
     raw, _ = config.load_yaml(app_path)
     if executable:
@@ -183,6 +242,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
             instance['params']['source'] = raw['localization']['source']
         if instance['component'] == 'nav.fw.bt_console' and instance['params'].get('tree_file'):
             instance['params']['tree_file'] = str(app_config._path(instance['params']['tree_file'], root))
+    apply_graph_overrides(graph, root, bt_tree=bt_tree, algorithm=algorithm)
     report = graph_mod.check(graph, catalog)
     plan = render.render_plan(graph, catalog, report)
     plan['execution_origin'] = origin if origin != 'unclassified' else report['execution_origin']
@@ -204,12 +264,14 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
             'plan': plan, 'sim_launch': sim_launch, 'layer1_fixture_inputs': fixture_inputs}
 
 
-def prepare_execution(app_path, real=False, with_gazebo=False, root=None):
-    return _prepare_app(app_path, real, with_gazebo, root, executable=True)
+def prepare_execution(app_path, real=False, with_gazebo=False, root=None,
+                      bt_tree=None, algorithm=None):
+    return _prepare_app(app_path, real, with_gazebo, root, executable=True,
+                        bt_tree=bt_tree, algorithm=algorithm)
 
 
-def dry_run(app_path):
-    prepared = _prepare_app(app_path, executable=False)
+def dry_run(app_path, bt_tree=None, algorithm=None):
+    prepared = _prepare_app(app_path, executable=False, bt_tree=bt_tree, algorithm=algorithm)
     resolved, report, plan = (prepared[key] for key in ('resolved', 'report', 'plan'))
     return {
         'scope': 'navigation_app_resolution', 'ok': True,

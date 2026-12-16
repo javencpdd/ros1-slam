@@ -49,6 +49,7 @@ import capability
 import capability_runner
 import paths
 import route_planner
+import scenarios
 
 ROOT = paths.REPO_ROOT
 STACKS_FILE = HERE / 'stacks.json'
@@ -133,6 +134,162 @@ TASK_TYPES = ('goal3d', 'start3d')
 
 BENCH_LOCK = threading.RLock()
 BENCH_PROCESSES = {}
+SCENARIO_LOCK = threading.RLock()
+SCENARIO_PROCESSES = {}
+SCENARIO_KEYS = {}
+RUN_ID_RE = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
+
+
+def _scenario_runs_dir():
+    return Path(paths.DATA_DIR) / 'scenario_runs'
+
+
+def _scenario_state_path(run_id):
+    if not isinstance(run_id, str) or not RUN_ID_RE.match(run_id):
+        return None
+    return _scenario_runs_dir() / (run_id + '.json')
+
+
+def _read_scenario_state(run_id):
+    path = _scenario_state_path(run_id)
+    if path is None or not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def list_scenario_runs():
+    base = _scenario_runs_dir()
+    if not base.is_dir():
+        return []
+    try:
+        files = sorted(base.glob('*.json'), key=lambda item: item.stat().st_mtime, reverse=True)
+    except OSError:
+        return []
+    runs = []
+    for path in files[:20]:
+        state = _read_scenario_state(path.stem)
+        if state is not None:
+            runs.append(state)
+    return runs
+
+
+def scenario_log_tail(run_id, lines=80):
+    path = _scenario_runs_dir() / (run_id + '.log')
+    if not path.is_file():
+        return ''
+    try:
+        text = path.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return ''
+    return '\n'.join(text.splitlines()[-int(lines):])
+
+
+def _scenario_watch(run_id, process, state_path, output_path):
+    code = process.wait()
+    with SCENARIO_LOCK:
+        state = _read_scenario_state(run_id) or {'ok': True, 'run_id': run_id}
+        state['returncode'] = code
+        state['status'] = 'done' if code == 0 else 'failed'
+        state['success'] = code == 0
+        if code != 0:
+            state['error'] = 'runner exited with code %s' % code
+        state['finished_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+        state['updated_at'] = state['finished_at']
+        if output_path and Path(output_path).is_file():
+            state['output_ready'] = True
+        try:
+            capability.write_json_atomic(state_path, state)
+        except OSError:
+            pass
+        SCENARIO_PROCESSES.pop(run_id, None)
+
+
+class ScenarioConflictError(RuntimeError):
+    pass
+
+
+def dispatch_scenario(client, body):
+    try:
+        catalog = scenarios.load_catalog(ROOT)
+        request = scenarios.validate_request(body, catalog=catalog, root=ROOT)
+    except scenarios.ScenarioError as error:
+        audit_json(client, 'scenario_dispatch', result='reject', detail=str(error))
+        return 400, {'ok': False, 'error': str(error)}
+    key = request['idempotency_key']
+    signature = canonical(body)
+    with SCENARIO_LOCK:
+        previous = SCENARIO_KEYS.get(key)
+        if previous is not None:
+            if previous[0] == signature:
+                state = _read_scenario_state(previous[1]) or {'run_id': previous[1]}
+                audit_json(client, 'scenario_dispatch', key=key, result='duplicate')
+                return 200, {'ok': True, 'duplicate': True, 'run': state}
+            audit_json(client, 'scenario_dispatch', key=key, result='conflict',
+                       detail='same key different payload')
+            return 409, {'ok': False, 'error': 'idempotency key reused with different payload'}
+        for active_id, process in list(SCENARIO_PROCESSES.items()):
+            if process.poll() is None:
+                audit_json(client, 'scenario_dispatch', key=key, result='conflict',
+                           detail='active scenario run %s' % active_id)
+                return 409, {'ok': False, 'error': 'scenario run already active: %s' % active_id}
+            SCENARIO_PROCESSES.pop(active_id, None)
+        run_id = 'run-' + time.strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
+        try:
+            plan = scenarios.build_dispatch(
+                request, root=ROOT, data_dir=paths.DATA_DIR, run_id=run_id,
+                container_root=paths.CONTAINER_ROOT, python_executable=sys.executable)
+        except scenarios.ScenarioError as error:
+            audit_json(client, 'scenario_dispatch', key=key, result='reject', detail=str(error))
+            return 400, {'ok': False, 'error': str(error)}
+        host_dir = Path(plan['host_dir'])
+        try:
+            host_dir.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            return 503, {'ok': False, 'error': 'cannot create run directory: %s' % error}
+        now = time.strftime('%Y-%m-%dT%H:%M:%S')
+        state = {
+            'ok': True, 'run_id': run_id, 'status': 'starting',
+            'scenario': request['scenario'], 'case': request['case'],
+            'orchestrator': request['orchestrator'], 'algorithm': request['algorithm'],
+            'bt_tree': request['bt_tree'], 'mode': request['mode'],
+            'window_id': request.get('window_id'), 'port': request.get('port'),
+            'timeout_s': request.get('timeout_s'),
+            'command': plan['preview'], 'output_path': plan['output_path'],
+            'log_path': str(plan['log_path']),
+            'created_at': now, 'updated_at': now, 'started_at': now,
+            'finished_at': None, 'returncode': None, 'error': '',
+        }
+        state_path = Path(plan['state_path'])
+        try:
+            capability.write_json_atomic(state_path, state)
+            with open(plan['log_path'], 'wb') as log_handle:
+                process = subprocess.Popen(
+                    plan['argv'], cwd=plan['cwd'], stdout=log_handle, stderr=subprocess.STDOUT,
+                    start_new_session=True)
+        except OSError as error:
+            state.update(status='failed', error='cannot start scenario runner: %s' % error,
+                         finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+            try:
+                capability.write_json_atomic(state_path, state)
+            except OSError:
+                pass
+            audit_json(client, 'scenario_dispatch', key=key, result='fail', detail=str(error))
+            return 503, {'ok': False, 'error': state['error'], 'run': state}
+        state.update(status='running', pid=process.pid,
+                     updated_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+        capability.write_json_atomic(state_path, state)
+        SCENARIO_PROCESSES[run_id] = process
+        SCENARIO_KEYS[key] = (signature, run_id)
+        threading.Thread(target=_scenario_watch,
+                         args=(run_id, process, state_path, plan['output_path']),
+                         daemon=True).start()
+        audit_json(client, 'scenario_dispatch', key=key, result='ok',
+                   detail='%s/%s/%s' % (request['scenario'], request['case'], request['mode']))
+        return 202, {'ok': True, 'duplicate': False, 'run': state}
 
 
 def _bench_runs_dir():
@@ -921,6 +1078,26 @@ class Handler(BaseHTTPRequestHandler):
                 code = 404 if 'not found' in str(error) else 400
                 self._json(code, {'ok': False, 'error': str(error)})
             return
+        if parts == ['api', 'scenarios']:
+            try:
+                payload = scenarios.public_catalog(ROOT)
+            except scenarios.ScenarioError as error:
+                self._json(500, {'ok': False, 'error': str(error)})
+                return
+            payload['runs'] = list_scenario_runs()
+            self._json(200, payload)
+            return
+        if parts == ['api', 'scenarios', 'runs']:
+            self._json(200, {'ok': True, 'runs': list_scenario_runs()})
+            return
+        if parts[:3] == ['api', 'scenarios', 'runs'] and len(parts) == 4:
+            state = _read_scenario_state(parts[3])
+            if state is None:
+                self._json(404, {'ok': False, 'error': 'unknown scenario run'})
+                return
+            self._json(200, {'ok': True, 'run': state,
+                             'log': scenario_log_tail(parts[3])})
+            return
         if parts == ['api', 'capability', 'summary']:
             query = urllib.parse.parse_qs(parsed.query)
             robot_id = query.get('robot_id', [None])[0] or None
@@ -1055,6 +1232,28 @@ class Handler(BaseHTTPRequestHandler):
             audit_json(self.client_address[0], 'cross_origin', result='reject',
                        detail='%s %s' % (origin_reason, self.headers.get('Origin', '')))
             self._json(403, {'ok': False, 'error': 'cross-origin write refused'})
+            return
+        if parts[:2] == ['api', 'scenarios']:
+            if parts != ['api', 'scenarios', 'dispatch']:
+                self._json(404, {'ok': False, 'error': 'not found'})
+                return
+            ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if ctype != 'application/json':
+                self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
+            local, reason = classify_client(self.client_address[0])
+            if not local:
+                audit_json(self.client_address[0], 'scenario_dispatch', result='reject',
+                           detail='remote write refused (%s)' % reason)
+                self._json(403, {'ok': False,
+                                 'error': 'scenario dispatch is local-only (%s)' % reason})
+                return
+            body, error = self._read_json(64 * 1024)
+            if error:
+                self._json(400, {'ok': False, 'error': error})
+                return
+            code, payload = dispatch_scenario(self.client_address[0], body)
+            self._json(code, payload)
             return
         if parts[:2] == ['api', 'capability']:
             ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()

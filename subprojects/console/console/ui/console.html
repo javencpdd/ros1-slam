@@ -84,6 +84,31 @@
         </section>
       </div>
       <div class="col">
+        <section class="card" id="scenario-card">
+          <h2>场景测试任务下发 <span class="hint">two_floor / P4 HDL · BT 树与算法配置</span></h2>
+          <div class="toolbar">
+            <label>场景 <select id="scenario-select"></select></label>
+            <label>用例 <select id="scenario-case"></select></label>
+            <label>编排 <select id="scenario-orchestrator"></select></label>
+          </div>
+          <div class="toolbar">
+            <label>算法 <select id="scenario-algorithm"></select></label>
+            <label>BT 树 <select id="scenario-tree"></select></label>
+            <label>模式 <select id="scenario-mode"></select></label>
+          </div>
+          <div class="toolbar">
+            <label>窗口 ID <input id="scenario-window" placeholder="two_floor execute 需要已注册窗口"></label>
+            <label>端口 <input id="scenario-port" type="number" min="1024" max="65534" step="1" value="11657" style="width:90px"></label>
+            <label>超时 s <input id="scenario-timeout" type="number" min="1" max="3600" step="1" value="180" style="width:80px"></label>
+            <button id="scenario-dispatch" class="primary">下发场景任务</button>
+            <button id="scenario-refresh">刷新</button>
+          </div>
+          <div class="map-meta" id="scenario-meta">加载中…</div>
+          <div class="log" id="scenario-log" aria-live="polite"></div>
+          <div class="notice"><b>场景下发边界</b>：仅白名单场景/用例/算法/BT 树；two_floor 的 <code>plan</code>
+            为离线配置与全局规划预检（不启动 ROS/Gazebo），<code>execute</code> 需已注册窗口并经原 preflight；
+            P4 HDL 需外部 Gazebo + HDL 链（未就绪会失败并记录日志）。所有下发仅本机、JSON、写入审计。</div>
+        </section>
         <section class="card" id="bt-tree-card">
           <h2>BT 编排树 <span class="hint">只读 XML · /nav/bt/status 状态叠加</span></h2>
           <div class="toolbar">

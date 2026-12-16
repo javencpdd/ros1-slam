@@ -41,6 +41,10 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         self.assertEqual(set(parser.panels), set(parser.tabs))
         for element_id in (
             'bt-tree-card', 'bt-tree-select', 'bt-tree-refresh', 'bt-tree-state',
+            'scenario-card', 'scenario-select', 'scenario-case', 'scenario-orchestrator',
+            'scenario-algorithm', 'scenario-tree', 'scenario-mode', 'scenario-window',
+            'scenario-port', 'scenario-timeout', 'scenario-dispatch', 'scenario-refresh',
+            'scenario-meta', 'scenario-log',
             'bt-tree-meta', 'bt-tree-view', 'capability-card', 'capability-terrains',
             'cap-policy', 'cap-run', 'cap-run-bar', 'cap-run-log', 'cap-manual-save',
             'cap-table', 'cap-filter-robot', 'route-card', 'route-robot', 'route-start',
@@ -54,7 +58,8 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         for endpoint in ('/api/bt/trees', '/api/bt/tree?name=', '/api/capability/summary',
                          '/api/capability/assets', '/api/capability/trials',
                          '/api/capability/bench', '/api/capability/runs',
-                         '/api/route/plan'):
+                         '/api/route/plan', '/api/scenarios', '/api/scenarios/dispatch',
+                         '/api/scenarios/runs/'):
             self.assertIn(endpoint, text)
         self.assertIn("const TAB_NAMES = ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'];", text)
         self.assertIn('route_sample.json', text)

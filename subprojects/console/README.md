@@ -9,6 +9,8 @@
 console/agent.py          # HTTP :8780，白名单栈、whoami、audit
 console/ui/               # console.html + assets（支撑图/只读参考预览/3D 场景/体素）
 console/stacks.json       # 13 栈白名单（场景/建图 super_lio 默认/定位/导航 super_lio 默认/录包/工具）
+console/scenarios.json    # 场景测试下发白名单（two_floor / P4 HDL、算法/BT 树/用例/模式）
+console/scenarios.py      # 场景目录校验与白名单命令构建
 console/world_registry.json
 console/voxel_stream.py   # /cloud_registered → data/console/voxels
 console/ops/              # build_maps_index.py / build_world_scenes.py（生成 ui/assets）
@@ -29,6 +31,7 @@ console/test_*.py|js      # 契约/体素/任务事件/BT 配置
 ```bash
 ./console/start_agent.sh          # :8780
 python3 console/test_agent_contract.py
+python3 console/test_scenarios_api.py
 python3 console/test_voxel_stream.py
 python3 console/test_bt_config.py
 node console/test_mission_events.js

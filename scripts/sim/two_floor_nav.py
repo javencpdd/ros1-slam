@@ -68,23 +68,49 @@ def app_path_for(case, orchestrator):
     return SCENE / 'apps' / (case + suffix + '.yaml')
 
 
-def plan_case(case, orchestrator='direct'):
+def validate_bt_tree(bt_tree):
+    if bt_tree is None:
+        return None
+    name = str(bt_tree)
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.xml', name) or '..' in name:
+        raise ValueError('invalid --bt-tree name')
+    base = (ROOT / 'navigation/platform/nav_bt/trees').resolve()
+    path = (base / name).resolve()
+    try:
+        path.relative_to(base)
+    except ValueError as error:
+        raise ValueError('--bt-tree escapes trees directory') from error
+    if not path.is_file():
+        raise ValueError('--bt-tree not found: ' + name)
+    return name
+
+
+def plan_case(case, orchestrator='direct', algorithm='support', bt_tree=None):
     different = scene.check_artifacts()
     if different:
         raise ValueError('scene artifacts differ from source: ' + ', '.join(different))
+    bt_tree = validate_bt_tree(bt_tree)
     sys.path.insert(0, str(scene.PLATFORM / 'framework'))
     sys.path.insert(0, str(scene.PLATFORM / 'framework' / 'nodes'))
     from nodes import app_runner
     import support_planner
     app_path = app_path_for(case, orchestrator)
-    prepared = app_runner.prepare_execution(app_path, with_gazebo=True)
+    prepared = app_runner.prepare_execution(
+        app_path, with_gazebo=True, algorithm=algorithm,
+        bt_tree=bt_tree if orchestrator == 'bt' else None)
     task = prepared['resolved']['task_resolved']
     map_value = prepared['resolved']['map_value']
     result = {'ok': True, 'scope': 'offline configuration/global planning only; no ROS or Gazebo started',
               'case': case, 'app': str(app_path), 'map_sha256': prepared['resolved']['map_sha256'],
               'execution_mode': prepared['plan']['execution_mode'], 'robot_id': prepared['plan']['robot_id'],
+              'algorithm': algorithm, 'bt_tree': bt_tree if orchestrator == 'bt' else None,
               'task': task, 'four_foot_physics': 'NOT_TESTED',
               'global_corridor_following': 'NOT_ESTABLISHED: adapter forwards global final goal only'}
+    planner_error = None
+    if algorithm == 'pct':
+        sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/spatial/pct'))
+        import pct_planner as support_planner
+    planner_error = support_planner.PlannerError
     try:
         route = support_planner.plan(map_value, task['start']['xyz'], task['goal']['xyz'], budget=50000,
                     robot_radius_m=scene.RADIUS + scene.CLEARANCE, robot_height_m=scene.HEIGHT,
@@ -92,7 +118,7 @@ def plan_case(case, orchestrator='direct'):
         if case == 'blocked':
             raise ValueError('blocked fixture unexpectedly produced a route')
         result['global_route'] = route
-    except support_planner.PlannerError as error:
+    except planner_error as error:
         if case != 'blocked' or error.code != 'E_PLAN_NO_ROUTE':
             raise
         result['expected_refusal'] = error.code
@@ -115,9 +141,10 @@ def _preflight_env():
 
 
 def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactive=False,
-                 rviz=False, window_id=None, orchestrator='direct'):
+                 rviz=False, window_id=None, orchestrator='direct',
+                 algorithm='support', bt_tree=None):
     # All fail-closed checks precede process creation; plan is allowed anywhere.
-    plan = plan_case(case, orchestrator)
+    plan = plan_case(case, orchestrator, algorithm, bt_tree)
     receipt = validate_window(ROOT, window_id, case, orchestrator)
     ports_idle(port)
     output = Path(output).absolute()
@@ -145,6 +172,9 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
                '--app', str(app_path_for(case, orchestrator)), '--execute',
                '--out', str(paths['app']), '--trace-out', str(paths['trace']),
                '--port', str(port), '--timeout-s', str(timeout_s)]
+    command += ['--algorithm', algorithm]
+    if bt_tree and orchestrator == 'bt':
+        command += ['--bt-tree', bt_tree]
     if gui: command.append('--gui')
     if interactive: command.append('--interactive')
     if rviz: command.append('--rviz')
@@ -183,6 +213,8 @@ def main():
     parser.add_argument('--timeout-s', type=float)
     parser.add_argument('--window-id')
     parser.add_argument('--orchestrator', choices=('direct', 'bt'), default='direct')
+    parser.add_argument('--algorithm', choices=('support', 'pct'), default='support')
+    parser.add_argument('--bt-tree', help='optional BT tree file name under nav_bt/trees')
     parser.add_argument('--gui', action='store_true')
     parser.add_argument('--interactive', action='store_true')
     parser.add_argument('--rviz', action='store_true', help='implies interactive')
@@ -192,11 +224,12 @@ def main():
             if args.out is None:
                 raise ValueError('--execute requires a new --out path')
             result = execute_case(args.case, args.out, args.port, args.timeout_s, args.gui,
-                                  args.interactive, args.rviz, args.window_id, args.orchestrator)
+                                  args.interactive, args.rviz, args.window_id, args.orchestrator,
+                                  args.algorithm, args.bt_tree)
         else:
             if args.gui or args.interactive or args.rviz or args.window_id or args.timeout_s is not None:
                 raise ValueError('runtime options require --execute')
-            result = plan_case(args.case, args.orchestrator)
+            result = plan_case(args.case, args.orchestrator, args.algorithm, args.bt_tree)
             if args.out:
                 if args.out.exists() or args.out.is_symlink(): raise ValueError('output already exists')
                 args.out.write_bytes(scene.json_bytes(result)); scene.acl(args.out)

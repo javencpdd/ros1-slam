@@ -33,6 +33,13 @@
     deadman: $('deadman'), estop: $('estop'), unlock: $('unlock'), estopState: $('estop-state'),
     agentUrl: $('agent-url'), agentRefresh: $('agent-refresh'), agentState: $('agent-state'),
     stackList: $('stack-list'), stackLog: $('stack-log'),
+    scenarioSelect: $('scenario-select'), scenarioCase: $('scenario-case'),
+    scenarioOrchestrator: $('scenario-orchestrator'), scenarioAlgorithm: $('scenario-algorithm'),
+    scenarioTree: $('scenario-tree'), scenarioMode: $('scenario-mode'),
+    scenarioWindow: $('scenario-window'), scenarioPort: $('scenario-port'),
+    scenarioTimeout: $('scenario-timeout'), scenarioDispatch: $('scenario-dispatch'),
+    scenarioRefresh: $('scenario-refresh'), scenarioMeta: $('scenario-meta'),
+    scenarioLog: $('scenario-log'),
     vizBackend: $('viz-backend'), foxgloveGuide: $('foxglove-guide'),
     foxgloveWs: $('foxglove-ws'),
   };
@@ -1939,6 +1946,144 @@
     log('已导出任务 CSV');
   }
 
+  // ---------------------------------------------------------------- scenario dispatch
+  const scenarioState = { catalog: null, selected: null, activeRun: null, timer: null };
+  function scenarioValue(id) {
+    const node = $(id);
+    return node ? node.value : '';
+  }
+  function fillScenarioSelect(id, items, valueKey, labelFn) {
+    const node = $(id);
+    if (!node) return;
+    const previous = node.value;
+    node.innerHTML = items.map((item) => {
+      const value = typeof item === 'string' ? item : item[valueKey];
+      const label = typeof item === 'string' ? item : labelFn(item);
+      return '<option value="' + escapeHtml(value) + '">' + escapeHtml(label) + '</option>';
+    }).join('');
+    if (items.some((item) => (typeof item === 'string' ? item : item[valueKey]) === previous)) {
+      node.value = previous;
+    }
+  }
+  function renderScenarioMeta() {
+    const scenario = scenarioState.selected;
+    if (!scenario || !el.scenarioMeta) return;
+    const needs = (scenario.requires || []).join('；');
+    el.scenarioMeta.textContent = scenario.label + ' ｜ ' + (scenario.description || '') +
+      (needs ? ' ｜ 前置：' + needs : '');
+    const windows = (scenarioState.catalog && scenarioState.catalog.windows) || [];
+    if (el.scenarioWindow) {
+      el.scenarioWindow.placeholder = windows.length
+        ? '窗口 ID（已注册：' + windows.map((item) => item.id).slice(0, 4).join(', ') + '…）'
+        : 'two_floor execute 需先在 _window_receipt.tsv 注册窗口';
+    }
+  }
+  function refreshScenarioOptions() {
+    const catalog = scenarioState.catalog;
+    if (!catalog) return;
+    const scenario = (catalog.scenarios || []).find((item) => item.id === scenarioValue('scenario-select'));
+    scenarioState.selected = scenario || (catalog.scenarios || [])[0];
+    if (!scenarioState.selected) return;
+    fillScenarioSelect('scenario-case', scenarioState.selected.cases || [], 'id',
+                       (item) => item.label + ' (' + item.id + ')');
+    const chosenCase = (scenarioState.selected.cases || []).find(
+      (item) => item.id === scenarioValue('scenario-case')) || (scenarioState.selected.cases || [])[0];
+    fillScenarioSelect('scenario-orchestrator',
+                       (chosenCase && chosenCase.orchestrators) || scenarioState.selected.orchestrators || [],
+                       'id', (item) => item);
+    fillScenarioSelect('scenario-algorithm', scenarioState.selected.algorithms || [], 'id',
+                       (item) => item.label + ' (' + item.id + ')');
+    fillScenarioSelect('scenario-tree', scenarioState.selected.bt_trees || [], 'id', (item) => item);
+    fillScenarioSelect('scenario-mode', scenarioState.selected.modes || [], 'id', (item) => item);
+    if (scenarioState.selected.modes && scenarioState.selected.modes.length === 1) {
+      el.scenarioMode.value = scenarioState.selected.modes[0];
+    }
+    renderScenarioMeta();
+  }
+  async function refreshScenarios() {
+    try {
+      const response = await fetch(agentBase() + '/api/scenarios', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      scenarioState.catalog = payload;
+      fillScenarioSelect('scenario-select', payload.scenarios || [], 'id',
+                         (item) => item.label + ' (' + item.id + ')');
+      refreshScenarioOptions();
+      const runs = payload.runs || [];
+      if (!scenarioState.activeRun && runs.length) scenarioState.activeRun = runs[0].run_id;
+      if (scenarioState.activeRun) {
+        el.scenarioMeta.textContent += ' ｜ 最近运行：' + scenarioState.activeRun;
+        await refreshScenarioRun(scenarioState.activeRun);
+      }
+    } catch (error) {
+      if (el.scenarioMeta) el.scenarioMeta.textContent = '场景目录加载失败：' + error.message;
+    }
+  }
+  async function refreshScenarioRun(runId) {
+    if (!runId) return null;
+    try {
+      const response = await fetch(agentBase() + '/api/scenarios/runs/' + encodeURIComponent(runId),
+                                   { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      if (el.scenarioLog) {
+        el.scenarioLog.textContent = '[' + run.run_id + '] ' + (run.status || '') +
+          (run.returncode == null ? '' : ' rc=' + run.returncode) +
+          (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
+      }
+      if (run.status === 'done' || run.status === 'failed') {
+        if (scenarioState.timer) { clearInterval(scenarioState.timer); scenarioState.timer = null; }
+      }
+      return run;
+    } catch (error) {
+      if (el.scenarioLog) el.scenarioLog.textContent = '运行状态读取失败：' + error.message;
+      return null;
+    }
+  }
+  async function dispatchScenario() {
+    const scenario = scenarioState.selected;
+    if (!scenario) { log('场景目录未加载', 'err'); return; }
+    const body = {
+      idempotency_key: taskKey(), scenario: scenario.id,
+      case: scenarioValue('scenario-case'), orchestrator: scenarioValue('scenario-orchestrator'),
+      algorithm: scenarioValue('scenario-algorithm'), bt_tree: scenarioValue('scenario-tree'),
+      mode: scenarioValue('scenario-mode'),
+    };
+    if (body.mode === 'execute' && scenario.id === 'two_floor') {
+      body.window_id = (el.scenarioWindow ? el.scenarioWindow.value : '').trim();
+      const port = parseInt(scenarioValue('scenario-port'), 10);
+      const timeout = parseFloat(scenarioValue('scenario-timeout'));
+      if (Number.isFinite(port)) body.port = port;
+      if (Number.isFinite(timeout)) body.timeout_s = timeout;
+    }
+    if (el.scenarioLog) el.scenarioLog.textContent = '下发中…';
+    try {
+      const response = await fetch(agentBase() + '/api/scenarios/dispatch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      scenarioState.activeRun = run.run_id;
+      log('场景任务已下发 ' + run.run_id + '（' + scenario.id + '/' + body.case + '/' + body.mode + '）', 'ok');
+      await refreshScenarioRun(run.run_id);
+      if (scenarioState.timer) clearInterval(scenarioState.timer);
+      scenarioState.timer = setInterval(() => refreshScenarioRun(run.run_id), 2000);
+    } catch (error) {
+      if (el.scenarioLog) el.scenarioLog.textContent = '下发失败：' + error.message;
+      log('场景任务下发失败：' + error.message, 'err');
+    }
+  }
+  function bindScenarios() {
+    if (!el.scenarioSelect) return;
+    el.scenarioSelect.addEventListener('change', refreshScenarioOptions);
+    el.scenarioCase.addEventListener('change', refreshScenarioOptions);
+    el.scenarioRefresh.addEventListener('click', refreshScenarios);
+    el.scenarioDispatch.addEventListener('click', dispatchScenario);
+    refreshScenarios();
+  }
+
   // ---------------------------------------------------------------- BT tree / capability / route
   const BT_NODE_LABELS = {
     wait_goal: '等目标', check_localization: '检查定位', request_path: '请求路径',
@@ -2650,6 +2795,7 @@
     bindTeleop();
     bindCloud();
     bindStacks();
+    bindScenarios();
     bindBtTree();
     bindCapability();
     bindRoute();

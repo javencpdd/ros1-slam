@@ -10027,3 +10027,45 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **边界**：洁净室实现不与上游轨迹数值一致；PCT 节点尚未接入场景图、端到端运行 NOT_RUN；
   真机/ARM NOT_RUN；只 commit 不 push；证据见
   `note/进度/00_专题/00_v9.1_PCT_COMPLETE_2026-12-17/`；L1 独立复核。
+
+
+## 2026-12-17 / T-20261217-02 Console 任务台场景测试下发与 BT 树/算法配置
+
+- **Console 场景目录/下发 API**：新增 `subprojects/console/console/scenarios.json`（白名单：`two_floor`
+  与 `p4_hdl` 的用例、orchestrator、算法、BT 树、模式与前置信）与 `scenarios.py`（目录校验、
+  请求枚举校验、白名单命令构建、无 shell 字符串拼接）；`agent.py` 新增
+  `GET /api/scenarios`、`GET /api/scenarios/runs`、`GET /api/scenarios/runs/<run_id>`、
+  `POST /api/scenarios/dispatch`：仅本机、application/json、同源、幂等键（重复幂等/冲突 409）、
+  单活跃场景运行（409）、审计 JSONL、状态/日志落 `data/console/scenario_runs/`。
+  - `two_floor`：`plan` 运行 `scripts/sim/two_floor_nav.py` 离线预检（host）；`execute`
+    需已注册 `window_id` 与 `port`，经 `ros1-slam-sim-viz` 容器调原 `--execute`；算法
+    `support|pct`、BT 树 `navigate_with_planner.xml|navigate_single_goal.xml`；`bt` 编排仅
+    `upstairs` 有 `_bt` app，其余用例只开放 `direct`（按实际 app 文件核对）。
+  - `p4_hdl`：`execute` 仅；`nav|obstacle|loc|cancel`，算法 `support`/`far` 对应
+    `graph_3d_m1_hdl_bt.yaml` / `_far.yaml`（经 `GRAPH` 环境变量）；bt 树仅
+    `navigate_with_planner.xml`；需外部 Gazebo+HDL 链，未就绪失败并落日志。
+- **框架树/算法覆盖**：`app_runner_prepare.py` 新增 `apply_graph_overrides` 与
+  `prepare_execution/dry_run(..., bt_tree=, algorithm=)`：BT 树名白名单（`trees/*.xml`、防穿越）
+  覆盖 `bt_console.tree_file`；`algorithm=pct` 将 `global` 实例切到 `nav.fw.global_pct`
+  （include 去 namespace、仅保留 PCT launch 参数并补默认端口话题）；`app_runner_execute.py` 增
+  `--bt-tree`/`--algorithm` 透传；`scripts/sim/two_floor_nav.py` 增 `--algorithm support|pct`
+  与 `--bt-tree`（校验树名；`plan_case` 按算法调用 Support 或 PCT 规划；`direct` 不强行应用
+  bt 树；`execute` 透传 app_runner）；`manifest_global_pct.json` 的 map 输入 schema 改为
+  `support_map/v1`（与 `map_file` 输出在 graph check 对齐）。
+- **页面**：`console.html` ① 测试任务下发右栏新增「场景测试任务下发」卡片（场景/用例/编排/
+  算法/BT 树/模式/窗口/端口/超时/下发/刷新/状态/日志）；`console.js` 新增加载目录、联动选项、
+  下发与 2 s 轮询运行状态/日志；`check_console.sh` py_compile 补 `scenarios.py`。
+- **测试**：新增 `test_scenarios_api.py` 4 项（目录/plan pct+树覆盖实跑/非法拒绝/命令构建），
+  `test_console_ui_features.py` 增场景卡 IDs/端点断言；console 套件 65 项 OK；framework 31、
+  app_carrier_mode 16、manifest v3 9、PCT 15、two_floor scene 16 均 OK；two_floor plan 矩阵
+  support/pct × 4 用例 direct + upstairs bt 全 rc=0（blocked 预期 `E_PLAN_NO_ROUTE`）。
+- **浏览器验证**：临时 agent `127.0.0.1:18881`，内置浏览器打开 task 页（初始 config 默认
+  8780 导致 fetch 失败，改 `#agent-url` 后目录加载），选择 two_floor/upstairs/bt/pct/
+  navigate_single_goal.xml/plan 点击下发 → POST 202、run done rc=0、日志显示 plan JSON；
+  详情见证据 `ui_browser.txt`。
+- **构建/安装**：最终代际 `301713f20b5c3b9fde9932766ff653f4ad9d05ec769e4702d991c307c6140c95`
+  （identity `7d55f610…`，build_rc=0，verify_install rc=0；源/install app_runner/manifest 同哈希，
+  安装态 `global_pct`、`roslaunch --nodes`、`apply_graph_overrides` 可导入）。
+- **边界**：execute/P4 真实 Gazebo 运行未在本机触发（NOT_RUN），Console 不代批正式作业窗；
+  真机/ARM NOT_RUN；只 commit 不 push；证据 `note/进度/00_专题/00_v9.1_CONSOLE_SCENARIO_DISPATCH_2026-12-17/`；
+  L1 独立复核。

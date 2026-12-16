@@ -15,6 +15,21 @@ bash subprojects/console/console/start_agent.sh --start
 `agent.py` 同时提供 `/api/health`、`/api/stacks`、`/api/whoami`、`/api/voxels/*`、`/api/maps/refresh`，
 并静态服务 `ui/`；页面每 4 s 重试 `/api/stacks`，agent 重启后通常无需刷新。（旧 `/api/maps/edit`、`/api/maps/regrid` 已删除。）
 
+2026-12-17 起新增（T-20261217-02）：
+- **场景测试任务下发**：`GET /api/scenarios`（场景/用例/算法/BT 树/模式目录 + 已注册窗口 + 最近运行）、
+  `POST /api/scenarios/dispatch`（仅本机、application/json、幂等键、审计）、
+  `GET /api/scenarios/runs` / `GET /api/scenarios/runs/<run_id>`（状态与日志尾）。
+  白名单目录 `scenarios.json` 由 `scenarios.py` 校验，只能传场景/用例/算法/BT 树/模式等枚举值，
+  不接收命令行；命令由白名单模板生成。
+  - `two_floor`：`plan` 离线配置+全局规划预检（host，`--algorithm support|pct`，
+    `--bt-tree navigate_with_planner.xml|navigate_single_goal.xml`；`bt` 编排当前仅 `upstairs`
+    有 `_bt` app，其余用例只开放 `direct`）；`execute` 需已注册 `window_id` 与 `port`，
+    经 sim-viz 容器运行 `scripts/sim/two_floor_nav.py --execute`（预检由原脚本把关）。
+  - `p4_hdl`：`execute`，`nav|obstacle|loc|cancel` 用例；算法选择 `support` 或 `far` 对应
+    `graph_3d_m1_hdl_bt*.yaml`（经 `GRAPH` 环境变量），需外部 Gazebo+HDL 链；未就绪会失败并落日志。
+  - 页面 ① 测试任务下发右栏新增「场景测试任务下发」卡片（场景/用例/编排/算法/BT 树/模式/窗口/端口/超时/下发/日志）。
+  - 边界：Console 只做白名单编排与状态记录；不代批正式作业窗，真机/ARM 不涉及（NOT_RUN）。
+
 2026-12-16 起新增（T-20261216-01）：
 - BT 树只读：`GET /api/bt/trees`、`GET /api/bt/tree?name=<file>`（安全树名、结构化节点，不返回 XML 原文）。
 - 能力表：`GET /api/capability/summary|trials|assets|runs|<run_id>`；
@@ -111,7 +126,8 @@ PYTHONPATH=subprojects/console/console python3 -m pytest subprojects/console/con
 node subprojects/console/console/test_mission_events.js
 PYTHONPATH=subprojects/console/console/ops python3 -m pytest subprojects/console/console/ops -q
 (cd subprojects/console/console && python3 -m unittest test_bt_tree test_capability \
-  test_capability_runner test_route_planner test_console_features_api test_console_ui_features)
+  test_capability_runner test_route_planner test_console_features_api test_console_ui_features \
+  test_scenarios_api)
 ```
 
 控制台只启停白名单 demo 栈，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动

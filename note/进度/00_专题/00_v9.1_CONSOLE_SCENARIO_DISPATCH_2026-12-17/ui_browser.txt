@@ -1,0 +1,19 @@
+=== Console UI browser verification (T-20261217-02) ===
+- 环境：临时 agent `127.0.0.1:18881`（`V8_CONSOLE_RUN=/tmp/t02run V8_CONSOLE_DATA=/tmp/t02data`），
+  内置 Qoder in-app browser 打开 `http://127.0.0.1:18881/console.html#task`。
+- 初始加载后因 config 默认 agent 为 8780，页面场景目录 fetch 失败；
+  在页面 `#agent-url` 填 `http://127.0.0.1:18881` 并点击「刷新」后重新加载目录成功。
+- 场景目录渲染（DOM 读取）：
+  - scenario-select options = ['two_floor', 'p4_hdl']（默认 two_floor）
+  - scenario-case options = ['upstairs','downstairs','upper_detour','blocked']
+  - scenario-orchestrator options = ['direct','bt']（upstairs）
+  - scenario-algorithm options = ['support','pct']
+  - scenario-tree options = ['navigate_with_planner.xml','navigate_single_goal.xml']
+  - scenario-mode options = ['plan','execute']
+- 页面实际选择 `two_floor/upstairs/bt/pct/navigate_single_goal.xml/plan` 并点击「下发场景任务」：
+  - 网络请求：`GET /api/scenarios` 200、`POST /api/scenarios/dispatch` 202、
+    `GET /api/scenarios/runs/run-20261217-004529-e90b79` 200（浏览器 network 记录）。
+  - 页面日志：`[run-20261217-004529-e90b79] done rc=0`，随后输出 plan JSON：
+    `{"ok": true, "case": "upstairs", ... "output": "/tmp/t02data/scenario_runs/run-20261217-004529-e90b79/plan.json"}`。
+- 边界：仅验证 plan 模式（host 离线）；execute 需已注册 window 与容器/Gazebo 前置，未在本机触发；
+  P4 HDL execute 需外部 Gazebo+HDL 链，未触发（NOT_RUN）。

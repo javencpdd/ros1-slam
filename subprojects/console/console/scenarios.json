@@ -1,0 +1,119 @@
+{
+  "schema": "console_scenarios/v1",
+  "scenarios": [
+    {
+      "id": "two_floor",
+      "label": "two_floor 两层支撑图",
+      "description": "两层支撑图 3D 全链（upstairs/downstairs/upper_detour/blocked）；plan 为离线配置与全局规划预检，execute 需已注册 window 且通过原 preflight。",
+      "container": "ros1-slam-sim-viz",
+      "runner": "scripts/sim/two_floor_nav.py",
+      "cases": [
+        {
+          "id": "upstairs",
+          "label": "上楼",
+          "orchestrators": [
+            "direct",
+            "bt"
+          ]
+        },
+        {
+          "id": "downstairs",
+          "label": "下楼",
+          "orchestrators": [
+            "direct"
+          ]
+        },
+        {
+          "id": "upper_detour",
+          "label": "上层绕行",
+          "orchestrators": [
+            "direct"
+          ]
+        },
+        {
+          "id": "blocked",
+          "label": "楼梯堵塞（预期拒绝）",
+          "orchestrators": [
+            "direct"
+          ]
+        }
+      ],
+      "orchestrators": [
+        "direct",
+        "bt"
+      ],
+      "algorithms": [
+        {
+          "id": "support",
+          "label": "Support 3D 支撑图",
+          "default": true
+        },
+        {
+          "id": "pct",
+          "label": "PCT 断层（洁净室 CPU）"
+        }
+      ],
+      "bt_trees": [
+        "navigate_with_planner.xml",
+        "navigate_single_goal.xml"
+      ],
+      "modes": [
+        "plan",
+        "execute"
+      ],
+      "requires": [
+        "execute 需已注册 window-id 与 preflight"
+      ]
+    },
+    {
+      "id": "p4_hdl",
+      "label": "P4 HDL 定位链",
+      "description": "P4 四项回归（nav/obstacle/loc/cancel），按算法选择 support/FAR 图；需外部 Gazebo + HDL 链（ROS master 11313）。",
+      "container": "ros1-slam-sim-viz",
+      "runner": "scripts/verify/p4_regression.sh",
+      "cases": [
+        {
+          "id": "nav",
+          "label": "正常导航"
+        },
+        {
+          "id": "obstacle",
+          "label": "障碍安全"
+        },
+        {
+          "id": "loc",
+          "label": "定位失效"
+        },
+        {
+          "id": "cancel",
+          "label": "取消"
+        }
+      ],
+      "orchestrators": [
+        "bt"
+      ],
+      "algorithms": [
+        {
+          "id": "support",
+          "label": "Support 3D（graph_3d_m1_hdl_bt）",
+          "graph": "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt.yaml",
+          "default": true
+        },
+        {
+          "id": "far",
+          "label": "FAR（graph_3d_m1_hdl_bt_far）",
+          "graph": "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt_far.yaml"
+        }
+      ],
+      "bt_trees": [
+        "navigate_with_planner.xml"
+      ],
+      "modes": [
+        "execute"
+      ],
+      "requires": [
+        "外部 Gazebo + HDL 链（ROS master 11313）"
+      ]
+    }
+  ]
+}

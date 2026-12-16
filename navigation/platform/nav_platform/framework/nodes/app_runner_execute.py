@@ -190,8 +190,10 @@ def _wait_for_owned_master(master, port, timeout=12.):
 
 
 def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
-            interactive=False, rviz=False, real=False, trace_path=None):
-    prepared = prepare_execution(app_path, real=real, with_gazebo=with_gazebo)
+            interactive=False, rviz=False, real=False, trace_path=None,
+            bt_tree=None, algorithm=None):
+    prepared = prepare_execution(app_path, real=real, with_gazebo=with_gazebo,
+                                 bt_tree=bt_tree, algorithm=algorithm)
     resolved, catalog, report, plan = (prepared[key] for key in ('resolved', 'catalog', 'report', 'plan'))
     sim_launch = prepared.get('sim_launch')
     fixture_inputs = prepared['layer1_fixture_inputs']
@@ -658,9 +660,13 @@ def main():
                         help='keep the 3D stack alive; RViz Publish Point selects goals')
     parser.add_argument('--rviz', action='store_true',
                         help='start RViz with fixtures/rviz/nav3d.rviz (implies interactive)')
+    parser.add_argument('--bt-tree', default=None,
+                        help='override bt_console tree_file with a validated trees/*.xml name')
+    parser.add_argument('--algorithm', choices=('support', 'pct'), default=None,
+                        help='override global planner component (support/pct)')
     args = parser.parse_args()
     if not args.execute:
-        result = dry_run(args.app)
+        result = dry_run(args.app, bt_tree=args.bt_tree, algorithm=args.algorithm)
         Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n')
         print(json.dumps({'ok': result['ok'], 'task_resolved': result['task_resolved'],
                           'graph': result['graph'], 'map': result['map']},
@@ -668,5 +674,6 @@ def main():
         return 0
     return execute(args.app, args.out, args.port, not args.real and not args.no_gazebo, args.gui,
                    args.timeout_s, interactive=args.interactive or args.rviz,
-                   rviz=args.rviz, real=args.real, trace_path=args.trace_out)
+                   rviz=args.rviz, real=args.real, trace_path=args.trace_out,
+                   bt_tree=args.bt_tree, algorithm=args.algorithm)
 

@@ -50,7 +50,7 @@ if command -v node >/dev/null; then
 fi
 python3 -m py_compile "$ROOT/console/agent.py" "$ROOT/console/voxel_stream.py" \
   "$ROOT/console/bt_tree.py" "$ROOT/console/capability.py" \
-  "$ROOT/console/capability_runner.py" "$ROOT/console/route_planner.py" \
+  "$ROOT/console/capability_runner.py" "$ROOT/console/route_planner.py" "$ROOT/console/scenarios.py" \
   "$ROOT/console/ops/build_maps_index.py" "$ROOT/console/ops/build_world_scenes.py" \
   "$ROOT/console/ops/world_registry.py" \
   && ok 'python syntax' || bad 'python syntax'
