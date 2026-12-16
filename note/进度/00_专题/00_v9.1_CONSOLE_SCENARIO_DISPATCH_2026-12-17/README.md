@@ -30,6 +30,7 @@
   `support_map/v1`，使 two_floor 图装配可切换 PCT。
 - **页面**：`console.html` ① 测试任务下发右栏新增「场景测试任务下发」卡片；`console.js`
   加载目录、用例-编排联动、下发与 2 s 状态轮询；已在真实内置浏览器完成 plan 下发（见 `ui_browser.txt`）。
+- **独立 L1**：PASS（`L1_独立复核报告_T02.md`，被审提交 `5c4cc8d495a89c86f8e4e8326a030b97266c1133`；4 条非阻塞项如实记录，无阻塞）。
 - **边界**：`two_floor execute` 需已注册窗口/preflight；P4 HDL 需外部 Gazebo+HDL 链；
   二者真实运行未在本机触发（NOT_RUN）；真机/ARM NOT_RUN。
 
