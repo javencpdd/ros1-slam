@@ -1,0 +1,202 @@
+{
+  "file": "/tmp/t17_reloc_probe_final.jsonl",
+  "counts": {
+    "gt": 1544,
+    "imu_raw": 6174,
+    "imu_data": 6173,
+    "status": 309,
+    "hdl": 309,
+    "loc_converged": 309,
+    "loc_quality": 309,
+    "gated": 309,
+    "event": 11
+  },
+  "xy_err_mean": 1.6206080820452406,
+  "xy_err_max": 3.3533258844946867,
+  "yaw_err_max": 1.135678752641903,
+  "status_n": 309,
+  "status_converged": 309,
+  "inlier_min": 0.4587973356246948,
+  "inlier_mean": 0.8542977267677344,
+  "matching_error_max": 0.07912879437208176,
+  "loc_converged_n": 309,
+  "loc_converged_true": 309,
+  "loc_quality_n": 309,
+  "loc_quality_min": 0.4587973356246948,
+  "loc_quality_max": 1.0,
+  "gated_n": 309,
+  "gated_xy_err_max": 3.3533258844946867,
+  "imu_spikes_gt15": 0,
+  "events": [
+    {
+      "stamp": 7.671,
+      "wall": 1797414299.0202005,
+      "name": "ready",
+      "hdl_msgs": 5
+    },
+    {
+      "stamp": 10.671,
+      "wall": 1797414305.6347148,
+      "name": "initialpose",
+      "x": 2.0,
+      "y": -1.5,
+      "yaw": 1.0
+    },
+    {
+      "stamp": 14.671,
+      "wall": 1797414314.5087483,
+      "name": "reloc_call",
+      "idx": 0
+    },
+    {
+      "stamp": 16.676,
+      "wall": 1797414318.93158,
+      "name": "reloc_result",
+      "idx": 0,
+      "ok": true,
+      "resp": ""
+    },
+    {
+      "stamp": 19.726,
+      "wall": 1797414325.7391803,
+      "name": "initialpose",
+      "x": -1.5,
+      "y": 1.5,
+      "yaw": -1.0
+    },
+    {
+      "stamp": 23.726,
+      "wall": 1797414334.624778,
+      "name": "reloc_call",
+      "idx": 1
+    },
+    {
+      "stamp": 26.04,
+      "wall": 1797414339.6745443,
+      "name": "reloc_result",
+      "idx": 1,
+      "ok": true,
+      "resp": ""
+    },
+    {
+      "stamp": 29.091,
+      "wall": 1797414346.4171176,
+      "name": "initialpose",
+      "x": 3.0,
+      "y": 0.5,
+      "yaw": 0.0
+    },
+    {
+      "stamp": 33.091,
+      "wall": 1797414355.2336648,
+      "name": "reloc_call",
+      "idx": 2
+    },
+    {
+      "stamp": 35.003,
+      "wall": 1797414359.4049408,
+      "name": "reloc_result",
+      "idx": 2,
+      "ok": true,
+      "resp": ""
+    },
+    {
+      "stamp": 38.054,
+      "wall": 1797414366.0996895,
+      "name": "end",
+      "elapsed": 30.383000000000003
+    }
+  ],
+  "reloc": {
+    "0": {
+      "call_stamp": 14.671,
+      "result_stamp": 16.676,
+      "query_wall_s": 4.422831773757935,
+      "ok": true,
+      "n": 146,
+      "win_start_wall": 1797414319.13158,
+      "win_end_wall": 1797414325.6391804,
+      "win_dur_wall_s": 6.5076003074646,
+      "win_sim_s": 2.8999999999999986,
+      "xy_min": 0.03351178661842769,
+      "xy_max": 0.04684369337030514,
+      "yaw_max": 0.013031960287507234,
+      "first": {
+        "stamp": 16.78,
+        "wall": 1797414319.1792426,
+        "xy": 0.037747394856422124,
+        "yaw": 0.013031960287507234
+      },
+      "last": {
+        "stamp": 19.68,
+        "wall": 1797414325.6218457,
+        "xy": 0.03386875056730089,
+        "yaw": 0.009396616249254894
+      },
+      "pre_call_n": 10,
+      "pre_call_xy_min": 3.304817650924022,
+      "pre_call_xy_max": 3.3176833714658267,
+      "pre_call_yaw_max": 1.10840113521109
+    },
+    "1": {
+      "call_stamp": 23.726,
+      "result_stamp": 26.04,
+      "query_wall_s": 5.049766302108765,
+      "ok": true,
+      "n": 146,
+      "win_start_wall": 1797414339.8745444,
+      "win_end_wall": 1797414346.3171177,
+      "win_dur_wall_s": 6.442573308944702,
+      "win_sim_s": 2.8999999999999986,
+      "xy_min": 0.019020641033374926,
+      "xy_max": 0.04928348672205521,
+      "yaw_max": 0.014255317938464723,
+      "first": {
+        "stamp": 26.14,
+        "wall": 1797414339.8968844,
+        "xy": 0.02525923716665685,
+        "yaw": 0.014108083066524639
+      },
+      "last": {
+        "stamp": 29.04,
+        "wall": 1797414346.2937634,
+        "xy": 0.04928348672205521,
+        "yaw": 0.008612826064184603
+      },
+      "pre_call_n": 11,
+      "pre_call_xy_min": 2.030160946938068,
+      "pre_call_xy_max": 2.1136929538201406,
+      "pre_call_yaw_max": 1.0174112320933386
+    },
+    "2": {
+      "call_stamp": 33.091,
+      "result_stamp": 35.003,
+      "query_wall_s": 4.171276092529297,
+      "ok": true,
+      "n": 146,
+      "win_start_wall": 1797414359.604941,
+      "win_end_wall": 1797414365.9996896,
+      "win_dur_wall_s": 6.394748687744141,
+      "win_sim_s": 2.8999999999999986,
+      "xy_min": 0.017393330639753703,
+      "xy_max": 0.03549367690219215,
+      "yaw_max": 0.015255742050979694,
+      "first": {
+        "stamp": 35.1,
+        "wall": 1797414359.6165726,
+        "xy": 0.017393330639753703,
+        "yaw": 0.015255742050979694
+      },
+      "last": {
+        "stamp": 38.0,
+        "wall": 1797414365.9916935,
+        "xy": 0.035150368140904435,
+        "yaw": 0.008839455096672619
+      },
+      "pre_call_n": 10,
+      "pre_call_xy_min": 2.9649224797101597,
+      "pre_call_xy_max": 2.973810688163962,
+      "pre_call_yaw_max": 0.019944948672449846
+    }
+  }
+}

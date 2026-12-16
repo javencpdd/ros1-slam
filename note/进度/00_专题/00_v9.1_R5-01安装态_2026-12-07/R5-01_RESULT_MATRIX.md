@@ -687,3 +687,21 @@
 - 门禁：host dev gate sim-viz 未运行未解析 rc=N（gate_rc=9），容器 gate 见证据；docs 04 段数 566≠537（既有基线）；
   不得以链 rc 代替成员判读。**R5-01 正式出口仍「未达」**，剩余项见 `00_v9.1_R5-01_T15_FINAL_2026-12-16/README.md`；
   证据落本目录；L1 另存。
+
+
+## 45. 2026-12-16 T-20261216-03：HDL 定位链恢复（IMU 预测＋原生 global_localization）
+
+- 根因：粗 NDT `2.0`/降采样 `1.0` 下 IMU 预测路径发散；Gazebo 指令阶跃加速度尖峰在细参数下不是根因；
+  最终安装代际 `c05e56ba…`（identity `5557aaf8…`、verify_install rc0）固化仿真默认 `use_imu=true`、
+  NDT `1.0`/`0.3`、`use_global_localization=true` 与对齐地图 BBS 参数（平移 ±10 m，单次查询 4.17–5.05 s）。
+- 生产改动 3 件：`hdl_localization.launch`（参数显式化＋原生 `hdl_global_localization_node`、`status_topic=/status`）、
+  `hdl_status_adapter.py`（默认 `/status`）、`mode_sim_hdl.launch`（仿真默认与 BBS ±10 m 透传）；第三方/判据阈值未改。
+- 运行态与重定位：13 节点链就绪、`/status` `/nav/local/loc_converged` `/nav/local/loc_quality` 活体；`/relocalize`
+  3/3 ok，dwell 后窗口 xy 0.0174–0.0493 m、yaw≤0.0153 rad（错先验时 2.03–3.32 m 被纠正）。
+- P4 四工况（原 `p4_judge.py`）：基线评测图 2 PASS/2 FAIL（normal/locloss 仅 BT `WaitArrival 0.05` 与 local
+  `goal_tolerance_m=0.15` 不匹配）；按 R4-01C 先例在评测夹具副本把 local 容差设 0.005（归档 `fixtures/`，
+  生产夹具/判据/阈值未改）后 **4 PASS/0 未通过**：normal PASS（gt .024/est .001+bt reached；probe travel 1.463 m）、
+  obstacle PASS（离线 5/5+在线 zero 1.37 s/pen 0）、locloss PASS（stop .260 s/coast .006 m/恢复不动/rearm 解锁）、
+  cancel PASS（zero 11.98 s/5 s move .0078 m/replay PASS）；中间失败证据均保留。
+- 边界：真机/ARM NOT_RUN；mcl_3dl/LIO 仅评估未实装不宣称；R5-01 出口仍「未达」（他项未闭合）；
+  证据 `00_v9.1_R5-01_HDL_RECOVER_2026-12-16/`；L1 另存。

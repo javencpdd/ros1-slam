@@ -22,7 +22,7 @@ import loc_status_codec as codec  # noqa: E402
 
 def main():
     rospy.init_node('hdl_status_adapter')
-    status_topic = rospy.get_param('~status_topic', '/hdl_localization/status')
+    status_topic = rospy.get_param('~status_topic', '/status')
     converged_topic = rospy.get_param('~converged_topic', '/nav/local/loc_converged')
     quality_topic = rospy.get_param('~quality_topic', '/nav/local/loc_quality')
     converged_pub = rospy.Publisher(converged_topic, Bool, queue_size=10)

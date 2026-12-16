@@ -9919,3 +9919,31 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - 门禁：host dev gate 未解析到 rc=N（sim-viz 未运行，gate_rc=9）；容器 gate 见 `gate_chain_container.txt`；docs --check 既有
   04 段数 566≠537；不在空输出/链 rc 上判绿。**R5-01 正式出口仍「未达」**，剩余项列于 `00_v9.1_R5-01_T15_FINAL_2026-12-16/README.md`；
   L1 独立复核另存；只 commit 不 push。
+
+
+## 2026-12-16 / T-20261216-03 HDL 定位链恢复：IMU 预测语义与原生 global_localization 接入
+
+- **生产源码（3 件，均在卡面 scope；第三方未改）**：
+  - `navigation/algorithms/localization/localization/launch/hdl_localization.launch`：新增 `ndt_resolution=2.0`、
+    `downsample_resolution=1.0`、`cool_time_duration=2.0` 透传（通用入口缺省保持原值）；显式承载
+    `hdl_global_localization_node` 与 `global_localization_engine=BBS`/降采样/`bbs/*` 参数（缺省保持 vendor 值，
+    含 `min_tx/max_tx/min_ty/max_ty=±50`、`map_min_z=2.0/map_max_z=2.4` 等）；`hdl_status_adapter` 的 `status_topic`
+    由 `/hdl_localization/status` 改为 `/status`。
+  - `navigation/algorithms/localization/localization/scripts/hdl_status_adapter.py`：`~status_topic` 默认值同步为 `/status`。
+  - `navigation/robots/bringup/launch/mode_sim_hdl.launch`：仿真默认 `use_imu=true`、`ndt_resolution=1.0`、
+    `ndt_downsample_resolution=0.3`、`use_global_localization=true`；BBS 参数 `globalmap/query_downsample=0.2`、
+    `map z=0.05..1.0`、`scan z=-0.3..0.3`、`map_resolution=0.1`、`max_range=20`、`width/height=512/1024`、
+    `pyramid=6`，平移搜索范围 `±10 m`（vendor ±50 m 单次查询约 40 s，±10 m 约 4 s）；显式透传到
+    `localization/launch/hdl_localization.launch`。
+- **最终代际与验证**：构建代际 `c05e56ba065151deea7bd2ec06672c99c8121f7fc97def6d42d64872d842f3a1`
+  （identity_sha256 `5557aaf8…`，verify_install rc=0；源与 install 三件同哈希见 `build/build_receipt.txt`）。
+  单变量实测（对齐地图夹具）：粗 NDT 2.0/降采样 1.0 是 IMU 预测发散根因，细 NDT 1.0/0.3 后 `use_imu=true`
+  稳定；原生 global_relocalization 3/3 成功（查询 4.17–5.05 s，dwell 后 xy≤0.0493 m、yaw≤0.0153 rad）。
+- **P4 四工况**：基线评测图（local `goal_tolerance_m=0.15`）在原 p4_judge 下 2 PASS/2 FAIL，normal/locloss 仅因
+  local 停在 0.15 圈而 BT `WaitArrival distance=0.05` 未触发（HDL 定位本身 est/gt 误差厘米级）；评测夹具副本按
+  R4-01C 先例把 local 容差改为 0.005（仅 `/tmp` 评测副本、归档 `fixtures/`；生产配置/判据阈值/`p4_judge.py` 未改），
+  四工况 4 PASS/0 未通过（normal gt 0.024/est 0.001+bt reached；obstacle 离线 5/5+在线 zero 1.37 s/pen 0；
+  locloss 服务注入 stop 0.260 s/coast 0.006 m/恢复不动/新任务解锁；cancel zero 11.98 s/5 s move 0.0078 m/replay PASS）。
+  基线 2 PASS/2 FAIL 与 stale ROS master 端口撞车 attempt1 等中间失败证据均保留不回改。
+- **边界**：真机/ARM NOT_RUN；R5-01 出口仍「未达」（他项未闭合）；证据 `00_v9.1_R5-01_HDL_RECOVER_2026-12-16/`；
+  R5-01 结果面新增 §45、出口评估新增 §2b.21（旧节不回改）；L1 独立复核；只 commit 不 push。

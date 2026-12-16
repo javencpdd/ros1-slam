@@ -1,0 +1,45 @@
+T-20261216-03 构建/安装代际凭据（x86_sim）
+==================================================
+
+building generation (build_key):
+efab02001f406a8a95b820f58d312375a0948eab3cba9d235d1d566cc87278ef
+
+构建命令（隔离临时容器，未改源码）:
+docker run --rm --user 0:0 --entrypoint /bin/bash \
+  -v /home/jack/ysc-code/ros1-slam:/opt/ros1-slam:rw \
+  -v /home/jack/ros1-slam-archive/third_party/navigation:/home/jack/ros1-slam-archive/third_party/navigation:ro \
+  -w /opt/ros1-slam ros1-slam:noetic-sim -lc \
+  'export ROS1_SLAM_EXTERNAL_ROOTS=/home/jack/ros1-slam-archive/third_party/navigation; JOBS=4 bash docker/build.sh --workspaces-root /opt/ros1-slam/workspaces --abi x86_64 --environment-sha256 09e9029912120983626253296d8f28dc8066371c9053c081fbf9a261282220e1'
+（注：该后台包装命令在 600s 工具超时点报告任务超时，但容器内构建/安装进程继续运行至 make install 完成，故未捕获包装命令 rc；以产物 install.ready.json 与 verify_install.py rc=0 为准。构建日志见 build_log.txt.gz。）
+
+identity.json:
+- generation: system=navigation, target=x86_sim, abi=x86_64, ros_distro=noetic, python=3.8.10
+- profiles_sha256   = 55fcc46c5c3697914eb70f7978d84af78e40cd2320976448d48c0c5495215833
+- package_sources_sha256 = 5d85af266481eabf5f8846b3d82fceb04f1b1d6ce72e26578fc47625147712e4
+- builder_sha256    = 27020372f42f785bb62488fe244fca33c9e307deb307cf71ce08d38e2995b122
+- environment_sha256 = 09e9029912120983626253296d8f28dc8066371c9053c081fbf9a261282220e1
+- build_key         = efab02001f406a8a95b820f58d312375a0948eab3cba9d235d1d566cc87278ef
+
+install.ready.json:
+- identity_sha256  = 8653852daed4d38706d7487d762e00e95d328a34e2b83c25b2570cbb09be5422
+- setup_sha256     = 42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9
+- python_inventory_sha256 = e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea
+- install_prefix   = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/efab02001f406a8a95b820f58d312375a0948eab3cba9d235d1d566cc87278ef/install
+- verify_install.py <install_prefix> -> rc=0（未改动 docker/verify_install.py）
+
+本卡三处源码与安装产物 sha256 对账（工作树源 == install 内复制件）:
+- navigation/algorithms/localization/localization/launch/hdl_localization.launch
+  - src   sha256 2a2021cbedce16c7b03b61ef7d212928afc0791485997c6a4aa6372baed761c3
+  - inst  sha256 2a2021cbedce16c7b03b61ef7d212928afc0791485997c6a4aa6372baed761c3
+  - git blob 074f565eb090da7f9088f2eb66259f0d46003e8a
+- navigation/algorithms/localization/localization/scripts/hdl_status_adapter.py
+  - src   sha256 dc6d1234f7d1d2dbc3d4ac6c95818e8e609b0e8d766f471b5ec011eb94ff6bbb
+  - inst  sha256 dc6d1234f7d1d2dbc3d4ac6c95818e8e609b0e8d766f471b5ec011eb94ff6bbb
+  - git blob 1bc8fbb6a60c17bb25aafd1b7ed1fcc48d318e9b
+- navigation/robots/bringup/launch/mode_sim_hdl.launch
+  - src   sha256 c56291b09c6e3306751e4f8b1b7ac741504966055f99d57aa72175a7b479e6ad
+  - inst  sha256 c56291b09c6e3306751e4f8b1b7ac741504966055f99d57aa72175a7b479e6ad
+  - git blob 9d653a98aacf98479a9d4449da58b49a96dad48f
+
+产物中确认包含 T-20261216-03 标记 + status_topic=/status；安装面与源码同哈希。
+新代际可见性：容器内只读挂载 /opt/ros1-slam/workspaces/.../efab...；运行时通过 /tmp/t17_env.sh 清空旧代际 env 后 source 本代际 install/setup.bash。

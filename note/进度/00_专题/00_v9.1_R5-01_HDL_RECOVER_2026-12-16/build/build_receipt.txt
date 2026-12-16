@@ -1,0 +1,47 @@
+T-20261216-03 最终构建/安装代际凭据（x86_sim）
+==================================================
+
+building generation (build_key):
+c05e56ba065151deea7bd2ec06672c99c8121f7fc97def6d42d64872d842f3a1
+
+构建命令（隔离临时容器，未改源码；相对 efab 首轮补齐 mode_sim_hdl.launch 的 ±10 m BBS 平移搜索范围）:
+docker run --rm --user 0:0 --entrypoint /bin/bash \
+  -v /home/jack/ysc-code/ros1-slam:/opt/ros1-slam:rw \
+  -v /home/jack/ros1-slam-archive/third_party/navigation:/home/jack/ros1-slam-archive/third_party/navigation:ro \
+  -w /opt/ros1-slam ros1-slam:noetic-sim -lc \
+  'export ROS1_SLAM_EXTERNAL_ROOTS=/home/jack/ros1-slam-archive/third_party/navigation; JOBS=4 bash docker/build.sh --workspaces-root /opt/ros1-slam/workspaces --abi x86_64 --environment-sha256 09e9029912120983626253296d8f28dc8066371c9053c081fbf9a261282220e1'
+容器退出码 0（build_rc.txt=0）；完整日志见 build_log.txt.gz。
+注：此前 efab0200… 是 ±10 m 修正前代际，已移入 superseded_efab/ 仅留审计，不作为最终证据。
+
+identity.json:
+- generation: system=navigation, target=x86_sim, abi=x86_64, ros_distro=noetic, python=3.8.10
+- profiles_sha256        = 55fcc46c5c3697914eb70f7978d84af78e40cd2320976448d48c0c5495215833
+- package_sources_sha256 = 4b69e247bd57905c173ac9eb854ba252f1157291cd0c5df15ecdd80210201188
+- builder_sha256         = 27020372f42f785bb62488fe244fca33c9e307deb307cf71ce08d38e2995b122
+- environment_sha256     = 09e9029912120983626253296d8f28dc8066371c9053c081fbf9a261282220e1
+- build_key              = c05e56ba065151deea7bd2ec06672c99c8121f7fc97def6d42d64872d842f3a1
+- identity_sha256        = 5557aaf80fe7683ff331ebffcafd6af3ae00fbcf784a02705c2121f4b80121ff
+
+install.ready.json:
+- identity_sha256        = 5557aaf80fe7683ff331ebffcafd6af3ae00fbcf784a02705c2121f4b80121ff
+- setup_sha256           = 42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9
+- python_inventory_sha256 = e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea
+- install_prefix         = /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c05e56ba065151deea7bd2ec06672c99c8121f7fc97def6d42d64872d842f3a1/install
+- verify_install.py <install_prefix> -> rc=0（verify_install.txt 空输出；verify_install_rc.txt）
+
+本卡三处源码与安装产物 sha256 对账（工作树源 == install 内复制件）:
+- navigation/algorithms/localization/localization/launch/hdl_localization.launch
+  - src   sha256 2a2021cbedce16c7b03b61ef7d212928afc0791485997c6a4aa6372baed761c3
+  - inst  sha256 2a2021cbedce16c7b03b61ef7d212928afc0791485997c6a4aa6372baed761c3
+  - git blob 074f565eb090da7f9088f2eb66259f0d46003e8a
+- navigation/algorithms/localization/localization/scripts/hdl_status_adapter.py
+  - src   sha256 dc6d1234f7d1d2dbc3d4ac6c95818e8e609b0e8d766f471b5ec011eb94ff6bbb
+  - inst  sha256 dc6d1234f7d1d2dbc3d4ac6c95818e8e609b0e8d766f471b5ec011eb94ff6bbb
+  - git blob 1bc8fbb6a60c17bb25aafd1b7ed1fcc48d318e9b
+- navigation/robots/bringup/launch/mode_sim_hdl.launch
+  - src   sha256 5572fbdb95ac504bf7ae60e8961866d5cc49262a1bef25f76f5ba57e9815f88d
+  - inst  sha256 5572fbdb95ac504bf7ae60e8961866d5cc49262a1bef25f76f5ba57e9815f88d
+  - git blob 8591c4cb5fade411a5e9d55f281b5db0da091676
+
+产物中确认包含 T-20261216-03 标记、status_topic=/status、bbs/min_tx=-10、bbs/max_tx=10、bbs/min_ty=-10、bbs/max_ty=10；
+安装面与源码同哈希。运行时通过 /tmp/t17_env.sh 清空旧代际 env 后 source 本代际 install/setup.bash。

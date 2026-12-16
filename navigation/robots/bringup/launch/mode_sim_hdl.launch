@@ -11,7 +11,29 @@
   <!-- 诊断口（2026-11-27）：把 use_imu 透传出去，供"开/关 IMU"单变量对照。
        2026-12-10（主理人裁定，T-20261211-01）：仿真域 IMU 预测路径指数发散已定因，
        短期修法＝固化 use_imu=false；缺省 false 为本卡唯一实质改动（note/04 登记）。 -->
-  <arg name="use_imu" default="false"/>
+  <!-- T-20261216-03：单变量实测确认发散主因是粗 NDT/降采样；细参数并打开 IMU 预测后稳定，
+       原生 global_localization 作为重定位后端启用。缺省值为本轮验证通过的仿真口径。 -->
+  <arg name="use_imu" default="true"/>
+  <arg name="ndt_resolution" default="1.0"/>
+  <arg name="ndt_downsample_resolution" default="0.3"/>
+  <arg name="use_global_localization" default="true"/>
+  <arg name="globalmap_downsample_resolution" default="0.2"/>
+  <arg name="query_downsample_resolution" default="0.2"/>
+  <arg name="bbs_map_min_z" default="0.05"/>
+  <arg name="bbs_map_max_z" default="1.0"/>
+  <arg name="bbs_scan_min_z" default="-0.3"/>
+  <arg name="bbs_scan_max_z" default="0.3"/>
+  <arg name="bbs_map_resolution" default="0.1"/>
+  <arg name="bbs_max_range" default="20.0"/>
+  <arg name="bbs_map_width" default="512"/>
+  <arg name="bbs_map_height" default="1024"/>
+  <arg name="bbs_map_pyramid_level" default="6"/>
+  <!-- T-20261216-03：仿真域实测（静态/直线对照）使用 BBS 源码缺省平移搜索范围 ±10 m
+       （vendor config 的 ±50 m 会让同参数单次查询从约 4 s 放大到约 40 s）；通用入口缺省仍保留 vendor 值。 -->
+  <arg name="bbs_min_tx" default="-10.0"/>
+  <arg name="bbs_max_tx" default="10.0"/>
+  <arg name="bbs_min_ty" default="-10.0"/>
+  <arg name="bbs_max_ty" default="10.0"/>
 
   <include file="$(find gazebo_sim)/launch/m2_hdl.launch">
     <arg name="map_name" value="$(arg map_name)"/>
@@ -42,6 +64,24 @@
     <!-- M2-R2C（小张 R2C manifest 施工件3）：/clock 门控 + manager required 仅仿真域启用；真机 G8 不传=缺省现行为 -->
     <arg name="manager_required" value="true"/>
     <arg name="clock_gate_cmd" value="$(find gazebo_sim)/scripts/wait_sim_clock.sh"/>
+    <arg name="ndt_resolution" value="$(arg ndt_resolution)"/>
+    <arg name="downsample_resolution" value="$(arg ndt_downsample_resolution)"/>
+    <arg name="use_global_localization" value="$(arg use_global_localization)"/>
+    <arg name="globalmap_downsample_resolution" value="$(arg globalmap_downsample_resolution)"/>
+    <arg name="query_downsample_resolution" value="$(arg query_downsample_resolution)"/>
+    <arg name="bbs_map_min_z" value="$(arg bbs_map_min_z)"/>
+    <arg name="bbs_map_max_z" value="$(arg bbs_map_max_z)"/>
+    <arg name="bbs_scan_min_z" value="$(arg bbs_scan_min_z)"/>
+    <arg name="bbs_scan_max_z" value="$(arg bbs_scan_max_z)"/>
+    <arg name="bbs_map_resolution" value="$(arg bbs_map_resolution)"/>
+    <arg name="bbs_max_range" value="$(arg bbs_max_range)"/>
+    <arg name="bbs_map_width" value="$(arg bbs_map_width)"/>
+    <arg name="bbs_map_height" value="$(arg bbs_map_height)"/>
+    <arg name="bbs_map_pyramid_level" value="$(arg bbs_map_pyramid_level)"/>
+    <arg name="bbs_min_tx" value="$(arg bbs_min_tx)"/>
+    <arg name="bbs_max_tx" value="$(arg bbs_max_tx)"/>
+    <arg name="bbs_min_ty" value="$(arg bbs_min_ty)"/>
+    <arg name="bbs_max_ty" value="$(arg bbs_max_ty)"/>
   </include>
 
   <!-- hdl_gate（T-20261210-16，T-44 已验证的 attach 口径）：本 launch 的 HDL 输出直接是

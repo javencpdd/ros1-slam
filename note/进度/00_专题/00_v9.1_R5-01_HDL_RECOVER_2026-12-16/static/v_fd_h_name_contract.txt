@@ -1,0 +1,11 @@
+[PASS] N1 阳性对照：第三方发布点探针命中 nodelet.cpp 的 advertise("/odom")
+[PASS] N2 订阅面安全：订阅=5 条、其中无 /odom ⇒ remap 只改输出
+[PASS] N3 读者侧未动：m2_hdl.launch 命中=2、m2_smoke.sh 命中=10（≥3）
+[PASS] N4 契约在位：hdl_localization_nodelet 块内 from=/odom to=/hdl_odom 逐字匹配
+[PASS] N5 块内绝对名 remap 共 3 条（含本次）⇒ 写法先例在位
+[PASS] N6 第三方零越界：六处第三方树 git 改动=0、30_3rd 基线 49 件全等、未入基线包与登记件一致（未纳入=2[elevation_mapping,message_logger] 登记=2[elevation_mapping,message_logger] 多登记=无）
+[PASS] N7 帧名走 param 且只此一处（arg 声明=1、param=1）⇒ 改话题名不动 TF 边
+[PASS] N8 阴性对照：to 被改坏后同一判定给 BADMAPPING（不是照旧绿）⇒ N4 有分辨力
+[ABSENT] 活体面（G8 同场）：rostopic hz /hdl_odom 出帧、stageC 的 hdl_odom 键由恒 False 转 True——本件不以此段冒充已验
+==================================================
+FDH VERDICT: PASS=8 FAIL=0 ABSENT=1（活体面按设计未跑，不计入通过数）

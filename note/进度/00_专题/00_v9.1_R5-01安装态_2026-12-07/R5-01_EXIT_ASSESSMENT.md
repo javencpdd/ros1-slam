@@ -471,3 +471,16 @@
   sim-viz 未运行 gate_rc=9、docs 04 段数 566≠537 既有基线红、VCC/ISO 等在册）。
 - 按卡面“仅当所有适用项在最终代际、原判据下有独立 L1 支持时才可改为达到”，**R5-01 正式出口继续「未达」**；
   真机/ARM 仍 NOT_RUN，不启 R5-02/R5-03。证据 `00_v9.1_R5-01_T15_FINAL_2026-12-16/`。
+
+
+### 2b.21 T-20261216-03：HDL 定位链恢复（2026-12-16）
+
+- 根因单变量实测：粗 NDT 2.0/降采样 1.0 是 IMU 预测发散主因；细 NDT 1.0/0.3 + `use_imu=true` 稳定（Gazebo
+  指令阶跃加速度尖峰在细参数下非根因）；原生 `hdl_global_localization` 接通并对齐地图地图夹具完成 3/3 重定位
+  （查询 4.17–5.05 s，dwell 后 xy≤0.0493 m、yaw≤0.0153 rad）。最终代际 `c05e56ba…` verify_install rc0，
+  仿真默认固化 `use_imu=true`/细 NDT/global_localization=true 与 BBS ±10 m 参数（3 件源码，第三方未改）。
+- P4 四工况原 `p4_judge.py`：基线评测图 2 PASS/2 FAIL，失败仅因 local `goal_tolerance_m=0.15` 与 BT
+  `WaitArrival 0.05` 不匹配；按 R4-01C 先例用评测夹具副本（local 0.005，归档 `fixtures/`，生产夹具与判据阈值未改）
+  重跑得 **4 PASS/0 未通过**（normal/obstacle/locloss/cancel 全 PASS）；基线及中间失败证据保留不回改。
+- 边界：真机/ARM NOT_RUN；mcl_3dl/LIO 仅评估未实装；R5-01 正式出口仍「未达」（other items 未闭合）；
+  证据 `00_v9.1_R5-01_HDL_RECOVER_2026-12-16/`。

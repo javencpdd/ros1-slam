@@ -1,0 +1,22 @@
+== before stop ==
+roslaunch pid=172368 roscore pid=172216
+/gazebo
+/globalmap_server_nodelet
+/hdl_gate
+/hdl_global_localization
+/hdl_localization_nodelet
+/hdl_status_adapter
+/imu_relay
+/liveness_m2
+/robot_state_publisher
+/rosout
+/sim_adapter
+/velodyne_nodelet_manager
+== stop roslaunch ==
+roslaunch alive_after=no
+== stop roscore ==
+roscore alive_after=no
+== leftover processes ==
+none
+== ports ==
+ports 11313/11355 free

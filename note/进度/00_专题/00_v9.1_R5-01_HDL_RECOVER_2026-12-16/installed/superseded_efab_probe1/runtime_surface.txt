@@ -1,0 +1,92 @@
+== nodes ==
+/gazebo
+/globalmap_server_nodelet
+/hdl_gate
+/hdl_global_localization
+/hdl_localization_nodelet
+/hdl_status_adapter
+/imu_relay
+/liveness_m2
+/robot_state_publisher
+/rosout
+/sim_adapter
+/velodyne_nodelet_manager
+== topics ==
+/aligned_points
+/clock
+/cmd_vel
+/gazebo/link_states
+/gazebo/model_states
+/gazebo/parameter_descriptions
+/gazebo/parameter_updates
+/gazebo/performance_metrics
+/gazebo/set_link_state
+/gazebo/set_model_state
+/globalmap
+/hdl_gate/status
+/hdl_global_localization/bbs/gridmap
+/hdl_global_localization/bbs/map_slice
+/hdl_global_localization/bbs/scan_slice
+/hdl_odom
+/hdl_odom_gated
+/imu/data
+/initialpose
+/joint_states
+/leg_odom2
+/livox/imu
+/livox/lidar
+/map_request/pcd
+/nav/local/loc_converged
+/nav/local/loc_quality
+/quad_0/lidar_pose
+/robot/liveness/m2_localization
+/rosout
+/rosout_agg
+/rslidar_points
+/sim/odom_gt
+/status
+/tf
+/tf_static
+== services ==
+/hdl_gate/get_loggers
+/hdl_gate/set_enabled
+/hdl_gate/set_logger_level
+/hdl_global_localization/get_loggers
+/hdl_global_localization/query
+/hdl_global_localization/set_engine
+/hdl_global_localization/set_global_map
+/hdl_global_localization/set_logger_level
+/hdl_localization_nodelet/get_loggers
+/hdl_localization_nodelet/set_logger_level
+/hdl_status_adapter/get_loggers
+/hdl_status_adapter/set_logger_level
+/relocalize
+== params ==
+/hdl_localization_nodelet/use_imu=true
+/hdl_localization_nodelet/ndt_resolution=1.0
+/hdl_localization_nodelet/downsample_resolution=0.3
+/hdl_localization_nodelet/cool_time_duration=2.0
+/hdl_localization_nodelet/use_global_localization=true
+/hdl_localization_nodelet/invert_acc=false
+/hdl_localization_nodelet/invert_gyro=false
+/hdl_status_adapter/status_topic=/status
+/hdl_status_adapter/converged_topic=/nav/local/loc_converged
+/hdl_status_adapter/quality_topic=/nav/local/loc_quality
+/hdl_global_localization/global_localization_engine=BBS
+/hdl_global_localization/globalmap_downsample_resolution=0.2
+/hdl_global_localization/query_downsample_resolution=0.2
+/hdl_global_localization/bbs/max_range=20.0
+/hdl_global_localization/bbs/map_min_z=0.05
+/hdl_global_localization/bbs/map_max_z=1.0
+/hdl_global_localization/bbs/scan_min_z=-0.3
+/hdl_global_localization/bbs/scan_max_z=0.3
+/hdl_global_localization/bbs/map_resolution=0.1
+/hdl_global_localization/bbs/map_width=512
+/hdl_global_localization/bbs/map_height=1024
+/hdl_global_localization/bbs/map_pyramid_level=6
+/globalmap_server_nodelet/globalmap_pcd="/home/ros1-slam/data/maps/../../note/\u8FDB\u5EA6/00_\u4E13\u9898/00_v9.1_R5-01_T12_HDL_2026-12-16/fixtures/m1_world_scan_map.pcd"
+== relocalize info ==
+Node: /velodyne_nodelet_manager
+URI: rosrpc://2828bf3b8d4a:46575
+Type: std_srvs/Empty
+Args: 

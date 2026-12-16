@@ -1,0 +1,54 @@
+=== T-20261216-03 HDL recovery runtime summary (generation c05e56ba) ===
+build_key: c05e56ba065151deea7bd2ec06672c99c8121f7fc97def6d42d64872d842f3a1
+identity_sha256: 5557aaf80fe7683ff331ebffcafd6af3ae00fbcf784a02705c2121f4b80121ff
+setup_sha256: 42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9
+python_inventory_sha256: e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea
+build_rc=0; verify_install rc=0; install_prefix=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/c05e56ba065151deea7bd2ec06672c99c8121f7fc97def6d42d64872d842f3a1/install
+source==install sha256:
+  hdl_localization.launch 2a2021cbedce16c7b03b61ef7d212928afc0791485997c6a4aa6372baed761c3
+  hdl_status_adapter.py dc6d1234f7d1d2dbc3d4ac6c95818e8e609b0e8d766f471b5ec011eb94ff6bbb
+  mode_sim_hdl.launch 5572fbdb95ac504bf7ae60e8961866d5cc49262a1bef25f76f5ba57e9815f88d
+world/map: m1_world.world + T12 aligned fixture m1_world_scan_map.pcd (sha 6372ebda3f2691f22707393d3b9353de98fd930615b25af6b14ac39fb127ae28; T12 evidence untouched)
+ROS env: ROS_MASTER_URI=http://127.0.0.1:11313 GAZEBO_MASTER_URI=http://127.0.0.1:11355; stale env cleared then source final generation setup.bash
+launch: roslaunch bringup mode_sim_hdl.launch map_name:=../../note/进度/00_专题/00_v9.1_R5-01_T12_HDL_2026-12-16/fixtures/m1_world_scan_map
+nodes: /gazebo /globalmap_server_nodelet /hdl_gate /hdl_global_localization /hdl_localization_nodelet /hdl_status_adapter /imu_relay /liveness_m2 /robot_state_publisher /sim_adapter /spawn_planar /velodyne_nodelet_manager
+topics: /hdl_odom /hdl_odom_gated /status /nav/local/loc_converged /nav/local/loc_quality /sim/odom_gt
+services: /relocalize; /hdl_gate/set_enabled
+params (installed/runtime_surface.txt):
+  /hdl_localization_nodelet/use_imu=true ndt_resolution=1.0 downsample_resolution=0.3 cool_time_duration=2.0 use_global_localization=true invert_acc=false invert_gyro=false
+  /hdl_status_adapter/status_topic=/status converged_topic=/nav/local/loc_converged quality_topic=/nav/local/loc_quality
+  /hdl_global_localization/global_localization_engine=BBS globalmap_downsample_resolution=0.2 query_downsample_resolution=0.2
+  bbs/max_range=20.0 min_tx=-10.0 max_tx=10.0 min_ty=-10.0 max_ty=10.0 min_theta=-3.15 max_theta=3.15
+  bbs/map_min_z=0.05 map_max_z=1.0 scan_min_z=-0.3 scan_max_z=0.3 map_resolution=0.1 map_width=512 map_height=1024 max_points_per_cell=5 map_pyramid_level=6
+samples: /status has_converged=True matching_error=0.00202 inlier_fraction=1.0; /nav/local/loc_converged=True; /nav/local/loc_quality=1.0; /hdl_odom map->base_link present
+--- relocalization probe (final installed generation) ---
+file: installed/reloc_probe.jsonl.gz; summary installed/reloc_probe_summary.json; counts gt1544 hdl309 status309 loc_converged309 loc_quality309 gated309 imu_data6173 imu_raw6174 event11
+3/3 /relocalize ok=true; query wall 4.4228 / 5.0498 / 4.1713 s (sim 2.005 / 2.314 / 1.912 s)
+post-dwell windows: n=146 each, win_sim_s=2.9 each, win_dur_wall_s=6.508 / 6.443 / 6.395
+idx0 xy 0.03351..0.04684 m yaw_max 0.01303 rad (pre-call wrong prior 3.3048..3.3177 m)
+idx1 xy 0.01902..0.04928 m yaw_max 0.01426 rad (pre-call 2.0302..2.1137 m)
+idx2 xy 0.01739..0.03549 m yaw_max 0.01526 rad (pre-call 2.9649..2.9738 m)
+status converged 309/309; loc_converged true 309/309; inlier_min 0.4588; matching_error_max 0.07913; gated_xy_err_max (incl wrong-prior pre-reloc) 3.3533 m
+--- experiments (single-variable, experiments/experiment_summary.json) ---
+default_false (use_imu=false, NDT 2.0/1.0): xy mean 0.28049 max 1.21335; yaw max 0.83053; inlier min 0.49515; matching max 0.07405; spikes_gt15=8
+fine_false (false, 1.0/0.3): xy mean 0.06180 max 0.10803; yaw max 0.06520; inlier min 0.98753; matching max 0.01151; spikes_gt15=8
+fine_true (true, 1.0/0.3): xy mean 0.05388 max 0.10988; yaw max 0.01810; inlier min 0.98228; matching max 0.00948; spikes_gt15=8
+global_reloc (true, 1.0/0.3, static): 3/3 ok; dwell windows xy 0.0116..0.0504 m yaw<=0.0153 rad; spikes_gt15=0
+--- P4 baseline fixture (original T12 fixture graph/local 0.15; p4_judge unchanged) ---
+p4_judge_summary.txt: 2 PASS / 2 FAIL, judge_rc=1
+normal FAIL: gt=0.133 m est=0.135 m BT未报reached; frames=300 travel=1.360 seq=1; probe bt_arrived=false outcome=failed
+obstacle PASS (attempt2; attempt1 stale ROS master URI/perception port collision preserved): offline A/A2/B/C/D PASS; online zero=0.92s pen=0
+locloss FAIL: stop_delay=0.000 s coast=0.000 m after_v=0.0 恢复不动 新任务未解锁; rearm travel=1.356 m but bt_reached=false
+cancel PASS: ack=1:cancelled zero=12.18 s sim move5s=0.011 m after_v=0.0 replay=PASS
+--- P4 final fixture (archived fixtures/: local_native_app_mapped_hdl.yaml goal_tolerance_m 0.15->0.005, graph config pointer; p4_judge.py sha256 3782c515... unchanged) ---
+p4_judge_summary_final_arrival005.txt: 4 PASS / 0 未通过, judge_final_rc=0
+normal PASS: gt=0.024 m est=0.001 m BT reached seq=1; frames=562 travel=1.463 m; probe est_dist 0.0277 / gt_dist 0.0513 all checks true; nav_arrival got 0.024/0.001
+obstacle PASS: offline A2/A/B/C/D PASS; online spawned true moving_before_spawn true box [1.25,-0.05] pen=0 max_zero_run=1.37 s max_travel=0.795 m deleted=true
+locloss PASS: service /hdl_gate/set_enabled false success/enabled=False; stop_delay=0.260 s coast=0.006 m after_v=0.0 recovery moved=0.0 pass=true; rearm task_identity/nonzero_speed/real_travel/bt_reached/rearmed all true travel 1.4171/1.4732 m
+cancel PASS: ack=1:cancelled zero=11.98 s sim move5s=0.0078 m after_v=0.0 replay=PASS
+judge roots: p4/p4_judge_root_final_arrival005/ (13 JSONs); baseline p4/p4_judge_root/ kept
+--- static checks ---
+v_fd_h_name_contract: PASS=8 FAIL=0 ABSENT=1 rc=0; test_launch_xml: 82 files 0 failures rc=0; pytest_localization: 42 passed rc=0; pitfall_validate: [ok]
+known baseline reds (unchanged): test_real_preflight_blocking 2 failures rc=1; v_tf_extrinsic_gate FAIL rc=5 (livox include unresolved)
+--- cleanup ---
+cleanup.txt: roslaunch SIGINT and roscore SIGINT exited; leftover processes none; ports 11313/11355 free

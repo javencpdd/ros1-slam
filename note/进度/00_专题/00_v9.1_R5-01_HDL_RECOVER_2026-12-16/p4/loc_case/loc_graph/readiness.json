@@ -1,0 +1,111 @@
+{
+ "ok": true,
+ "nodes": [
+  {
+   "instance": "loc",
+   "expect": "/nav/3d/loc/loc",
+   "ok": true,
+   "why": "ok"
+  },
+  {
+   "instance": "map",
+   "expect": "/nav/3d/map/map",
+   "ok": true,
+   "why": "ok"
+  },
+  {
+   "instance": "perception",
+   "expect": "/nav/3d/perception/perception",
+   "ok": true,
+   "why": "ok"
+  },
+  {
+   "instance": "global",
+   "expect": "/nav/3d/global/global",
+   "ok": true,
+   "why": "ok"
+  },
+  {
+   "instance": "bt",
+   "expect": "/nav/bt/bt",
+   "ok": true,
+   "why": "ok"
+  },
+  {
+   "instance": "path_goal",
+   "expect": "/nav/3d/path_goal/path_goal",
+   "ok": true,
+   "why": "ok"
+  },
+  {
+   "instance": "local",
+   "expect": "/nav/3d/local/local",
+   "ok": true,
+   "why": "ok"
+  },
+  {
+   "instance": "mux3d",
+   "expect": "/nav/3d/mux/mux3d",
+   "ok": true,
+   "why": "ok"
+  },
+  {
+   "instance": "carrier",
+   "expect": "/nav/3d/carrier/carrier",
+   "ok": true,
+   "why": "ok"
+  }
+ ],
+ "topics": [
+  {
+   "instance": "loc",
+   "topic": "/nav/local/pose",
+   "kind": "stream",
+   "ok": true,
+   "why": "window=24（需≥5）",
+   "publishers": [
+    "/nav/3d/loc/loc"
+   ]
+  },
+  {
+   "instance": "loc",
+   "topic": "/nav/local/localization_ok",
+   "kind": "heartbeat",
+   "ok": true,
+   "why": "window=127",
+   "publishers": [
+    "/nav/3d/loc/loc"
+   ]
+  },
+  {
+   "instance": "local",
+   "topic": "/nav/local/status",
+   "kind": "heartbeat",
+   "ok": true,
+   "why": "window=252",
+   "publishers": [
+    "/nav/3d/local/local"
+   ]
+  },
+  {
+   "instance": "bt",
+   "topic": "/nav/bt/status",
+   "kind": "heartbeat",
+   "ok": true,
+   "why": "window=10",
+   "publishers": [
+    "/nav/bt/bt"
+   ]
+  },
+  {
+   "instance": "map",
+   "topic": "/nav_support_map",
+   "kind": "latched",
+   "ok": true,
+   "why": "ok",
+   "publishers": [
+    "/nav/3d/map/map"
+   ]
+  }
+ ]
+}

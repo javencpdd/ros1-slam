@@ -1,0 +1,108 @@
+{
+  "file": "/tmp/t17_reloc_probe.jsonl",
+  "counts": {
+    "imu_raw": 10883,
+    "imu_data": 10883,
+    "gt": 2721,
+    "hdl": 538,
+    "gated": 538,
+    "status": 538,
+    "loc_quality": 538,
+    "loc_converged": 538,
+    "event": 8
+  },
+  "xy_err_mean": 2.4128184506823285,
+  "xy_err_max": 3.3547656949335076,
+  "yaw_err_max": 1.1677211338342413,
+  "status_n": 538,
+  "status_converged": 538,
+  "inlier_min": 0.37690630555152893,
+  "inlier_mean": 0.6336199139352181,
+  "matching_error_max": 0.08091399073600769,
+  "loc_converged_n": 538,
+  "loc_converged_true": 538,
+  "loc_quality_n": 538,
+  "loc_quality_min": 0.37690630555152893,
+  "loc_quality_max": 1.0,
+  "gated_n": 538,
+  "imu_spikes_gt15": 0,
+  "events": [
+    {
+      "t": 18.57,
+      "name": "ready",
+      "hdl_msgs": 5
+    },
+    {
+      "t": 21.57,
+      "name": "initialpose",
+      "x": 2.0,
+      "y": -1.5,
+      "yaw": 1.0
+    },
+    {
+      "t": 25.57,
+      "name": "reloc_call",
+      "idx": 0
+    },
+    {
+      "t": 43.75,
+      "name": "reloc_result",
+      "idx": 0,
+      "ok": true,
+      "resp": ""
+    },
+    {
+      "t": 43.75,
+      "name": "initialpose",
+      "x": -1.5,
+      "y": 1.5,
+      "yaw": -1.0
+    },
+    {
+      "t": 47.75,
+      "name": "reloc_call",
+      "idx": 1
+    },
+    {
+      "t": 72.53,
+      "name": "reloc_result",
+      "idx": 1,
+      "ok": true,
+      "resp": ""
+    },
+    {
+      "t": 53.96000000000001,
+      "name": "end"
+    }
+  ],
+  "reloc": {
+    "0": {
+      "call_t": 43.75,
+      "ok": true,
+      "n": 140,
+      "xy_min": 2.0862855923440997,
+      "xy_max": 2.124565256035951,
+      "yaw_max": 0.9946305003792778,
+      "first": {
+        "t": 43.96,
+        "xy": 2.105,
+        "yaw": 0.9946
+      },
+      "last": {
+        "t": 46.74,
+        "xy": 2.123,
+        "yaw": 0.989
+      }
+    },
+    "1": {
+      "call_t": 72.53,
+      "ok": true,
+      "n": 0,
+      "xy_min": null,
+      "xy_max": null,
+      "yaw_max": null,
+      "first": null,
+      "last": null
+    }
+  }
+}
