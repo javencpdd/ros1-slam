@@ -169,7 +169,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-${ROS_DISTRO}-robot-state-publisher ros-${ROS_DISTRO}-joint-state-publisher \
         ros-${ROS_DISTRO}-xacro \
         ros-${ROS_DISTRO}-teleop-twist-keyboard \
-        ros-${ROS_DISTRO}-move-base-flex \
+        ros-${ROS_DISTRO}-mbf-msgs \
         ros-${ROS_DISTRO}-smach ros-${ROS_DISTRO}-smach-ros \
         ros-${ROS_DISTRO}-grid-map \
     && rm -rf /var/lib/apt/lists/*
@@ -183,7 +183,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # ★ 2D 导航专用 apt 包（costmap-2d / nav-core / global-planner / base-local-planner /
 #   move-base / teb / dwa / mpc / stvl / sob-layer / map-server）已随 2D 栈退役与残留清理移除。
-#   move-base-flex 保留仅因 3D Support 兼容接口仍引用其 mbf_msgs/GetPathAction；
+#   3D Support 兼容接口只引用 mbf_msgs，故只装 ros-noetic-mbf-msgs；不能装 move-base-flex
+#   （其依赖 mbf-costmap-core/nav 会把 move-base/costmap-2d/nav-core/navfn 等 2D 栈传递拉回）。
 #   grid-map 保留用于 gait_guard 的 grid_map_msgs 订阅。★
 
 # ---- 1.3 x86_sim 必需：仿真域（Gazebo 11）；sim/dev 均安装 ----

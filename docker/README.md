@@ -34,7 +34,7 @@ x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 
 
 **仿真插件路径（2026-11-16 修，2026-12-15 canonical）**：`GAZEBO_PLUGIN_PATH` 必须是 `/opt/ros1-slam/subprojects/simulation/ws/devel/lib` 在前、`ws/devel/lib` 在后（`Dockerfile` ENV、`runtime_env.sh`、`sim.sh`、`viz.sh` 一致，历史别名挂载已退役）。原因是 11-14 物理分仓后 `ws/devel/lib` 里可能残留 11-02 编的 `liblivox_laser_simulation.so`：两份 `.so` 符号集完全相同、源码同一份，**唯一差别是编译期烧进 `.so` 的 `__FILE__` 路径**（旧件指向已不存在的 `ws/src/95_simulation`），插件 `Load()` 读 CSV 失败就 `return` ⇒ 话题照 advertise 但零数据。实测旧件优先 `/livox/lidar` 无消息、权威工作区优先 9.8~10.05Hz。旧件已删（备份在 `~/.cache/legacy-liblivox_laser_simulation.so`，sha256 `8828670c…`），`entrypoint.sh` 另有一段幂等兜底。**判活体别看 `rostopic list`，要看 `rostopic hz`。**
 
-ROS 服务共用新的 x86 目标卷 `ros1_x86_sim_build/devel/install/profiles`，分别挂载 `ws/build`、`ws/devel`、`ws/install`、`ws/.profiles/x86_sim`，绑定挂载 `navigation/scripts/docker/data/opt/note/tooling`（R4-07I-5 起 `ws/src` 已物理清空，容器不再挂载它）；2026-12-15 起仿真源码唯一权威路径为 `/opt/ros1-slam/subprojects/simulation/ws`（由 `../subprojects:/opt/ros1-slam/subprojects` 覆盖，历史别名挂载与旧路径环境变量已退役）。 2026-11-15 起 P3 控制台源码 `subprojects/console/console` 只读挂到 `/opt/ros1-slam/scripts/console`，兼容 `voxel_stream` 等作业栈的旧命令路径。2026-11-14 起 `11313/11345` 只由 `sim-viz` 发布；`sim` 为 headless 门禁（`docker exec` 用容器内 master），不再抢宿主端口。两者共用 devel 卷，一次只编一套，运行可并存。`.dockerignore` 排除宿主构建物和本机地图，镜像不包含现场数据。
+ROS 服务的 x86 工作空间自 2026-12-17 起绑定挂载宿主机 `/data/ros1-slam`（`ROS1_SLAM_DATA_ROOT` 可改根）：`ws/build`、`ws/devel`、`ws/install`、`ws/.profiles/x86_sim` 与只读 `workspaces`；旧命名卷 `docker_ros1_x86_sim_*` 不再挂载（保留作回滚），另绑定挂载 `navigation/scripts/docker/data/opt/note/tooling`（R4-07I-5 起 `ws/src` 已物理清空，容器不再挂载它）；2026-12-15 起仿真源码唯一权威路径为 `/opt/ros1-slam/subprojects/simulation/ws`（由 `../subprojects:/opt/ros1-slam/subprojects` 覆盖，历史别名挂载与旧路径环境变量已退役）。 2026-11-15 起 P3 控制台源码 `subprojects/console/console` 只读挂到 `/opt/ros1-slam/scripts/console`，兼容 `voxel_stream` 等作业栈的旧命令路径。2026-11-14 起 `11313/11345` 只由 `sim-viz` 发布；`sim` 为 headless 门禁（`docker exec` 用容器内 master），不再抢宿主端口。两者共用 `/data/ros1-slam/ws/devel` 目录，一次只编一套，运行可并存。`.dockerignore` 排除宿主构建物和本机地图，镜像不包含现场数据。
 
 ## 二、构建
 
@@ -127,9 +127,9 @@ docker compose exec sim bash /opt/ros1-slam/docker/build.sh --clean
 
 纯镜像不挂 Compose 源码目录时，镜像已复制 helper、profiles、生成视图和两个包装器。在该容器内可用 `bash /usr/local/bin/catkin_build.sh --plan`，需要编译时去掉 `--plan`。`WS_ROOT` 默认 `/opt/ros1-slam`，`WS_DIR` 默认其 `ws/`，`JOBS` 默认 4；自定义值仍须匹配 cache 的目标与绝对路径。runtime 常驻环境不继承 CPATH，重编译子 shell 会明确设置 Noetic include。
 
-四类目标空间与 `identity.json` 必须配套持久化。Compose 使用**四个新卷名**，不会自动接入或删除历史 `ros1_ws_build` / `ros1_ws_devel` 卷；实际 Docker 名称还带 Compose 项目前缀。升级应先构建本阶段镜像，再让四个新卷从同一镜像初始化，不能将旧 build/devel 单独接到新 profiles 身份上。保存旧卷的 inspect 信息、原镜像/源版本与必要备份后，另行评审迁移；不要只复制 identity 或把旧输出混进新卷。
+四类目标空间与 `identity.json` 必须配套持久化。Compose 自 2026-12-17 起绑定宿主机 `${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/{build,devel,install,.profiles/x86_sim}`（默认 `/data/ros1-slam`），不再挂载或自动删除旧命名卷 `docker_ros1_x86_sim_*` 与历史 `ros1_ws_build` / `ros1_ws_devel`；旧卷保留作回滚。升级应先构建本阶段镜像，再让这些目录从同一镜像初始化，不能将旧 build/devel 单独接到新 profiles 身份上。不要只复制 identity 或把旧输出混进新目录。
 
-`--clean` 必须有本 helper 的正确目标、工作区和空间身份，只删除固定的生成视图、build/devel/install；可用于声明或 profile 更新后的重建。无归属旧缓存、软链输出、跨目标身份或未知 profile 文件均拒绝，不自动接管旧卷。不要使用 `docker volume prune` 或 `down -v` 来迁移缓存，也不要同时重编共用这些卷的多个服务。`.dockerignore` 对 `scripts/build`、`tooling/build` 明确放行，随后仍排除二进制/Python 缓存和宿主 `ws/.profiles`；视图只由 builder 生成。
+`--clean` 必须有本 helper 的正确目标、工作区和空间身份，只删除固定的生成视图、build/devel/install；可用于声明或 profile 更新后的重建。无归属旧缓存、软链输出、跨目标身份或未知 profile 文件均拒绝，不自动接管旧卷。不要使用 `docker volume prune` 或 `down -v` 来迁移缓存，也不要同时重编共用这些目录的多个服务。`.dockerignore` 对 `scripts/build`、`tooling/build` 明确放行，随后仍排除二进制/Python 缓存和宿主 `ws/.profiles`；视图只由 builder 生成。
 
 静态检查和正式门禁分别按 [lint](lint.sh) 与[门禁清单](../scripts/verify/gate_chain.txt)。环境、面清单、历史基线或授权范围缺失不等于算法通过/失败，本轮未复跑门禁。
 

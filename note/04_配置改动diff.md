@@ -10101,3 +10101,51 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   真机/ARM NOT_RUN；证据 `note/进度/00_专题/00_v9.1_MCL3DL_接入_2026-12-17/`；L1 独立复核。
 - **问答落档**：2D/test_double 现状、Docker 镜像仍含 DWA/TEB 需重建、SCAN 壳包+上游原样口径、
   `/data/ros1-slam/workspaces` bind mount 与容器 `/opt/ros1-slam/ws` named volumes 现状见该证据 README §4。
+
+
+## 2026-12-17 / T-20261217-04 Docker 镜像去 2D 残留与 /data 工作空间迁移
+
+- **镜像依赖修正**：`docker/Dockerfile` 的 `ros-${ROS_DISTRO}-move-base-flex` 改为
+  `ros-${ROS_DISTRO}-mbf-msgs`（3D Support 仅引用 `mbf_msgs/GetPathAction|GetPathResult`；
+  `move-base-flex` 会经 `mbf-costmap-core`/`mbf-costmap-nav` 传递拉回 `move-base`、`costmap-2d`、
+  `nav-core`、`navfn` 等 2D 栈）；保留 `grid-map`（gait_guard 用 `grid_map_msgs`）。
+  `.dockerignore` 增 `workspaces.old-*/`，旧工作空间迁移副本不进入构建上下文。
+- **重建镜像**：同 buildx 参数（`--build-context thirdparty=/home/jack/ros1-slam-archive/third_party`，
+  `PROFILE=sim WITH_RVIZ=1 JOBS=8 SLIM=0`）重建两镜像并备份旧 tag：
+  - runtime `ros1-slam:noetic-sim` → `sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9`
+    （9.63 GB）；旧 `a1a86ddd199a` 保留为 `ros1-slam:noetic-sim-backup-2d-20261217`。
+  - builder `ros1-slam:noetic-sim-builder` → `sha256:17f2ebb4da3f6c460cff5d1f7e830fde4af92c122dfd3f0d45e35c4bd959dca5`
+    （7.64 GB）；旧 `09e902991212` 保留为 `ros1-slam:noetic-sim-builder-backup-2d-20261217`。
+  - dpkg 审计（runtime/builder 镜像与 5 个运行容器复读一致）：18 项 2D 嫌疑包中仅
+    `ros-noetic-mbf-msgs` 为 installed，其余（含 `move-base`、`move-base-flex`、`mbf-costmap-core/nav`、
+    `costmap-2d`、`nav-core`、`navfn`、`global-planner`、`base-local-planner`、`dwa-local-planner`、
+    `teb-local-planner`、`map-server`、`voxel-grid` 等）均 ABSENT；2D 前缀过滤仅命中
+    `ros-noetic-mbf-msgs`；`grid-map(-msgs)`、`pcl-ros`、`rosbridge-suite` 在位；
+    `python3 -B -c 'import mbf_msgs.msg'` 通过且含 `GetPathAction`/`GetPathResult`；
+    `rospack find move_base/move_base_flex/costmap_2d/nav_core/base_local_planner/global_planner/navfn/teb_local_planner/dwa_local_planner`
+    全部失败，`mbf_msgs`/`grid_map_msgs`/`pcl_ros`/`rosbridge_library` 成功。
+- **/data 持久化迁移**：宿主 `/data/ros1-slam/ws/{build,devel,install,.profiles/x86_sim}`
+  （1.1G，identity.json sha256 `2183acfde75b6aff01cbfef94887f021ddda9fc101f0d7fa3df0592bebb176e1`）
+  与 `/data/ros1-slam/workspaces`（110G）就位；`docker-compose.yml` 四个 ws 挂载改为
+  `${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/...` bind，“四类空间”只读 `workspaces` 同步改 bind；
+  删除 4 个 `ros1_x86_sim_*` 卷声明；`.env.example` 增 `ROS1_SLAM_DATA_ROOT=/data/ros1-slam`。
+  旧命名卷 `docker_ros1_x86_sim_{build,devel,install,profiles}` 保留作回滚、未删除。
+  `docker/README.md` 同步持久化说明；`docker/test_build_entrypoints.py` 增
+  `test_dockerfile_installs_mbf_msgs_without_2d_move_base_flex` 并将原 fresh-volume 用例改为
+  `test_compose_uses_data_bind_workspace_mounts_and_retains_no_legacy_volumes`。
+- **容器重建与回读**：删除孤儿手工容器 `ros1-slam-sim-viz` 后，
+  `docker compose --env-file .env --profile sim --profile extras --profile viz up -d --force-recreate --no-build roscore slam sim rosbridge sim-viz`
+  重建 5 容器；`compose ps` 全部 running，`ros1-slam-roscore` 与 `ros1-slam-rosbridge` healthy。
+  `docker inspect`：5 容器 ImageID 均为 `sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9`；
+  `ros1-slam-dev/sim/sim-viz` 四条 ws bind 源分别为 `/data/ros1-slam/ws/build`、`/data/ros1-slam/ws/devel`、
+  `/data/ros1-slam/ws/install`、`/data/ros1-slam/ws/.profiles/x86_sim`，`/opt/ros1-slam/workspaces`
+  只读 bind 源 `/data/ros1-slam/workspaces`；`ros1-slam-rosbridge` 仅只读 `workspaces` bind；
+  无任何 `docker_ros1_x86_sim_*` 挂载，日志/Ros home 仍为 `docker_ros1_logs`/`docker_ros1_ros_home` 卷。
+  容器内写 `/opt/ros1-slam/ws/install/.t20261217-04-probe-*` 宿主 `/data/ros1-slam/ws/install/` 读回同值后删除；
+  `identity.json` 宿主/容器 sha256 同 `2183acfde75b…`；`ws/install/setup.bash` 宿主与容器 stat
+  同为 `66311:12357435 260`；容器内写 `/opt/ros1-slam/workspaces` 失败（`Read-only file system`）；
+  容器启动读到 `NAV_INSTALL_PREFIX=.../a1916d7a…/install`，`rospack find scan` 指向该安装前缀；
+  rosbridge 容器 `rosnode list` 可见 `/rosapi`、`/rosbridge_websocket`、`/rosout`。
+- **测试/边界**：`python3 -m unittest docker/test_build_entrypoints.py` 12 项 OK；`bash docker/lint.sh`
+  rc=0；`git diff --check` rc=0。旧镜像备份 tag、旧命名卷与 `/data` 数据保留；真机/ARM NOT_RUN；
+  只 commit 不 push；本卡 `needs_l1=false`。

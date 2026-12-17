@@ -112,7 +112,12 @@ class BuildEntrypointTests(unittest.TestCase):
                 result = subprocess.run(["/bin/bash", "-c", guard], env={**os.environ, "PROFILE": profile, "SLIM": slim}, capture_output=True, text=True)
                 self.assertEqual(result.returncode, expected, result.stderr)
 
-    def test_compose_uses_four_fresh_target_volumes_and_retains_no_legacy_mounts(self):
+    def test_dockerfile_installs_mbf_msgs_without_2d_move_base_flex(self):
+        text = (ROOT / "docker/Dockerfile").read_text()
+        self.assertIn("ros-${ROS_DISTRO}-mbf-msgs", text)
+        self.assertNotIn("ros-${ROS_DISTRO}-move-base-flex", text)
+
+    def test_compose_uses_data_bind_workspace_mounts_and_retains_no_legacy_volumes(self):
         if shutil.which("docker") is None:
             self.skipTest("Compose CLI unavailable")
         result = subprocess.run(["docker", "compose", "--env-file", str(ROOT / "docker/.env.example"),
@@ -120,12 +125,24 @@ class BuildEntrypointTests(unittest.TestCase):
             env={**os.environ, "PROFILE": "sim", "SLIM": "0"}, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
         config = json.loads(result.stdout)
-        expected = {"ros1_x86_sim_build": "/opt/ros1-slam/ws/build", "ros1_x86_sim_devel": "/opt/ros1-slam/ws/devel",
-                    "ros1_x86_sim_install": "/opt/ros1-slam/ws/install", "ros1_x86_sim_profiles": "/opt/ros1-slam/ws/.profiles/x86_sim"}
+        data_root = "/data/ros1-slam"
+        expected_binds = {
+            "/opt/ros1-slam/workspaces": f"{data_root}/workspaces",
+            "/opt/ros1-slam/ws/build": f"{data_root}/ws/build",
+            "/opt/ros1-slam/ws/devel": f"{data_root}/ws/devel",
+            "/opt/ros1-slam/ws/install": f"{data_root}/ws/install",
+            "/opt/ros1-slam/ws/.profiles/x86_sim": f"{data_root}/ws/.profiles/x86_sim",
+        }
         for name in ("slam", "slam-host", "sim", "sim-viz"):
-            volumes = {item["source"]: item["target"] for item in config["services"][name]["volumes"] if item["type"] == "volume"}
-            self.assertTrue(expected.items() <= volumes.items(), name)
-            self.assertTrue({"ros1_ws_build", "ros1_ws_devel"}.isdisjoint(volumes), name)
+            mounts = config["services"][name]["volumes"]
+            binds = {item["target"]: item["source"] for item in mounts if item["type"] == "bind"}
+            for target, source in expected_binds.items():
+                self.assertEqual(binds.get(target), source, f"{name} {target}")
+            volume_sources = {item["source"] for item in mounts if item["type"] == "volume"}
+            self.assertTrue(all(not source.startswith("ros1_x86_sim_") for source in volume_sources), name)
+            self.assertTrue({"ros1_ws_build", "ros1_ws_devel"}.isdisjoint(volume_sources), name)
+        declared = config.get("volumes") or {}
+        self.assertTrue({"ros1_x86_sim_build", "ros1_x86_sim_devel", "ros1_x86_sim_install", "ros1_x86_sim_profiles"}.isdisjoint(declared))
 
     def test_compose_rosbridge_passes_master_uri_at_runtime(self):
         """回归：rosbridge 的 master URI 必须由容器运行期展开，不能是 compose 构建期替换。

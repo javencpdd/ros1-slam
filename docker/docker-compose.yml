@@ -117,7 +117,7 @@ x-ros-base: &ros-base
     - ../docker:/opt/ros1-slam/docker
     - ../data:/opt/ros1-slam/data
     - ../opt:/opt/ros1-slam/opt
-    - ../workspaces:/opt/ros1-slam/workspaces:ro   # 目标安装代际（由 NAV_INSTALL_PREFIX 显式选中）
+    - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces:/opt/ros1-slam/workspaces:ro   # 目标安装代际（由 NAV_INSTALL_PREFIX 显式选中）
     # ---- P2 独立仿真仓：唯一权威路径 /opt/ros1-slam/subprojects/simulation/ws ----
     # ★ 2026-11-18 补：subprojects/ 整层可见（framework/tests 默认根按原 canonical 路径取）。
     #   2026-12-15：历史别名挂载与旧路径环境变量已退役，只保留下方原路径挂载。
@@ -141,11 +141,12 @@ x-ros-base: &ros-base
     # 2026-12-16（T-20261216-05）：far_planner/visibility_graph_msg 已内迁至
     # navigation/algorithms/planning/global/spatial，随 target 构建闭包安装；
     # 不再挂载 /home/jack/far_overlay 仓外 overlay。
-    # ---- 编译产物：用命名卷持久化，容器重建不丢（首次会从镜像层复制一份）----
-    - ros1_x86_sim_build:/opt/ros1-slam/ws/build
-    - ros1_x86_sim_devel:/opt/ros1-slam/ws/devel
-    - ros1_x86_sim_install:/opt/ros1-slam/ws/install
-    - ros1_x86_sim_profiles:/opt/ros1-slam/ws/.profiles/x86_sim
+    # ---- 编译产物：宿主机 /data 持久化（2026-12-17 起，不再使用命名卷）----
+    # 迁移前为 docker_ros1_x86_sim_{build,devel,install,profiles}；旧卷保留作回滚。
+    - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/build:/opt/ros1-slam/ws/build
+    - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/devel:/opt/ros1-slam/ws/devel
+    - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/install:/opt/ros1-slam/ws/install
+    - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/.profiles/x86_sim:/opt/ros1-slam/ws/.profiles/x86_sim
     - ros1_logs:/opt/ros1-slam/logs
     - ros1_ros_home:/opt/ros1-slam/.ros
     # ---- 宿主机 X 服务器（可视化用；无头跑 smoke 时挂着也不影响）----
@@ -263,7 +264,7 @@ services:
   #      跑冒烟： docker compose exec sim bash /opt/ros1-slam/docker/sim.sh smoke stageA
   #
   #      为什么必须写服务名 sim：不带 profiles 的服务（roscore/slam）在 --profile 下依然会被拉起，
-  #      而 slam 与 sim 共用命名卷 ros1_x86_sim_devel（一份 devel 两处写会互相覆盖），
+  #      而 slam 与 sim 共用宿主 devel 目录 /data/ros1-slam/ws/devel（一份 devel 两处写会互相覆盖），
   #      端口也会撞。显式写 sim 就只起它一个。
   #
   #      为什么单独一个服务、且 depends_on 里没有 roscore：
@@ -409,7 +410,7 @@ services:
       - ../docker:/opt/ros1-slam/docker
       - ../data:/opt/ros1-slam/data
       - ../opt:/opt/ros1-slam/opt
-      - ../workspaces:/opt/ros1-slam/workspaces:ro   # 目标安装代际（由 NAV_INSTALL_PREFIX 显式选中）
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces:/opt/ros1-slam/workspaces:ro   # 目标安装代际（由 NAV_INSTALL_PREFIX 显式选中）
       # 同 &ros-volumes：subprojects/ 整层可见（唯一权威仿真路径为 subprojects/simulation/ws）
       - ../subprojects:/opt/ros1-slam/subprojects
       # ---- 门禁面（同 &ros-volumes 里那段注释）----
@@ -418,10 +419,10 @@ services:
       - ../.git:/opt/ros1-slam/.git:ro
       - ../tooling:/opt/ros1-slam/tooling
       - ../tooling:/home/ros1-slam/tooling
-      - ros1_x86_sim_build:/opt/ros1-slam/ws/build
-      - ros1_x86_sim_devel:/opt/ros1-slam/ws/devel
-      - ros1_x86_sim_install:/opt/ros1-slam/ws/install
-      - ros1_x86_sim_profiles:/opt/ros1-slam/ws/.profiles/x86_sim
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/build:/opt/ros1-slam/ws/build
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/devel:/opt/ros1-slam/ws/devel
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/install:/opt/ros1-slam/ws/install
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/.profiles/x86_sim:/opt/ros1-slam/ws/.profiles/x86_sim
       - ros1_logs:/opt/ros1-slam/logs
       - ros1_ros_home:/opt/ros1-slam/.ros
       # ---- 宿主机 X 服务器（可视化用：gzclient / rviz 直通宿主机 GPU）----
@@ -456,7 +457,7 @@ services:
     image: ${SIM_IMAGE:-ros1-slam:noetic-sim}
     container_name: ros1-slam-rosbridge
     volumes:
-      - ../workspaces:/opt/ros1-slam/workspaces:ro   # 只挂安装产物（非源码），供 rosbridge 取消息类型
+      - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces:/opt/ros1-slam/workspaces:ro   # 只挂安装产物（非源码），供 rosbridge 取消息类型
     profiles: ["extras"]
     # ★ 2026-11-16：逐项引用 anchor 的加固三项（本服务不继承 ros-base）。
     logging: *ros-logging
@@ -540,11 +541,8 @@ services:
       start_period: 5s
 
 volumes:
-  # New target-specific volumes; legacy ros1_ws_build/devel volumes are not mounted or deleted.
-  ros1_x86_sim_build:
-  ros1_x86_sim_devel:
-  ros1_x86_sim_install:
-  ros1_x86_sim_profiles:
+  # 2026-12-17: ws/{build,devel,install,.profiles/x86_sim} 改为 /data/ros1-slam bind；
+  # 旧 ros1_x86_sim_* 命名卷不再挂载（保留作回滚，不自动删除）。仅日志与 ROS home 仍为命名卷。
   ros1_logs:
   ros1_ros_home:
 
