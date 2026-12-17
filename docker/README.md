@@ -127,7 +127,7 @@ docker compose exec sim bash /opt/ros1-slam/docker/build.sh --clean
 
 两个入口都固定 `--target x86_sim`。wrapper 校验参数后使用 `env -i`：仅保留当前 `HOME`、系统 `PATH`、UTF-8 locale，固定 `CPATH=/opt/ros/noetic/include`，再由不加载启动文件的 Bash 只 source `/opt/ros/noetic/setup.bash`。旧工作区 PATH、头文件/库搜索路径、编译器选项、Python 环境、BASH_ENV 等不进入构建；系统 SDK 通过默认 include/lib 与 ldconfig 查找。工作区、并发与 clean 标志按参数传递，不拼接 shell 命令。缺 Noetic 时明确失败且不生成目标输出；`--plan --clean` 与未知参数也拒绝。
 
-纯镜像不挂 Compose 源码目录时，镜像已复制 helper、profiles、生成视图和两个包装器。在该容器内可用 `bash /usr/local/bin/catkin_build.sh --plan`，需要编译时去掉 `--plan`。`WS_ROOT` 默认 `/opt/ros1-slam`，`WS_DIR` 默认其 `ws/`，`JOBS` 默认 4；自定义值仍须匹配 cache 的目标与绝对路径。runtime 常驻环境不继承 CPATH，重编译子 shell 会明确设置 Noetic include。
+纯镜像不挂 Compose 源码目录时，镜像已复制 helper、profiles、生成视图和两个包装器。在该容器内可用 `bash /usr/local/bin/catkin_build.sh --plan`，需要编译时去掉 `--plan`。`WS_ROOT` 默认 `/opt/ros1-slam`，`WS_DIR` 默认其 `ws/`，`JOBS` 默认 4，且 `--jobs` 硬上限为 4：超过 4 的值由 helper 钳制为 4 并在 stderr 打印警告。自定义值仍须匹配 cache 的目标与绝对路径。generation 模式下 helper 对 `<workspaces-root>/.build.lock` 持全局锁，同一输出根下同一时刻只允许一个构建运行（不同 build-key 并发也会被直接拒绝）。runtime 常驻环境不继承 CPATH，重编译子 shell 会明确设置 Noetic include。
 
 四类目标空间与 `identity.json` 必须配套持久化。Compose 自 2026-12-17 起绑定宿主机 `${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/{build,devel,install,.profiles/x86_sim}`（默认 `/data/ros1-slam`），不再挂载或自动删除旧命名卷 `docker_ros1_x86_sim_*` 与历史 `ros1_ws_build` / `ros1_ws_devel`；旧卷保留作回滚。升级应先构建本阶段镜像，再让这些目录从同一镜像初始化，不能将旧 build/devel 单独接到新 profiles 身份上。不要只复制 identity 或把旧输出混进新目录。
 

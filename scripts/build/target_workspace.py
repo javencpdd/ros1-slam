@@ -13,6 +13,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 TARGETS = ("robot", "m20", "x86_sim")
+MAX_JOBS = 4
 DEPEND_TAGS = {"depend", "build_depend", "build_export_depend", "buildtool_depend",
                "buildtool_export_depend", "exec_depend", "run_depend"}
 NOETIC = Path("/opt/ros/noetic")
@@ -720,21 +721,33 @@ def install_public_packages(result, paths, runner):
 
 
 def build(result, jobs, runner=subprocess.run, clean=False, install=False):
+    if jobs > MAX_JOBS:
+        print(f"[target-build] --jobs {jobs} exceeds hard limit {MAX_JOBS}; "
+              f"using {MAX_JOBS}", file=sys.stderr)
+        jobs = MAX_JOBS
     require_noetic()
     if "generation" not in result:
         return _build(result, jobs, runner, clean, install)
     import fcntl
 
     paths = {key: Path(value) for key, value in result["paths"].items()}
-    check_outputs(paths, Path(result["output_root"]))
-    paths["profile"].mkdir(parents=True, exist_ok=True)
-    lock = paths["profile"] / ".build.lock"
-    with os.fdopen(os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+") as handle:
+    output_root = Path(result["output_root"])
+    check_outputs(paths, output_root)
+    output_root.mkdir(parents=True, exist_ok=True)
+    generation_lock = output_root / ".build.lock"
+    with os.fdopen(os.open(generation_lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+") as generation_handle:
         try:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(generation_handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise PlanError(f"target build already active: {paths['profile']}") from exc
-        return _build(result, jobs, runner, clean, install)
+            raise PlanError(f"another generation build is active under: {output_root}") from exc
+        paths["profile"].mkdir(parents=True, exist_ok=True)
+        lock = paths["profile"] / ".build.lock"
+        with os.fdopen(os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+") as handle:
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise PlanError(f"target build already active: {paths['profile']}") from exc
+            return _build(result, jobs, runner, clean, install)
 
 
 def _build(result, jobs, runner, clean, install):

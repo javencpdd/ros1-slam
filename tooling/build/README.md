@@ -50,6 +50,8 @@ python3 -B scripts/build/target_workspace.py build --target robot --jobs 1
 python3 -B scripts/build/target_workspace.py build --target robot --jobs 1 --clean
 ```
 
+`--jobs` 默认 1，硬上限为 4：调用方传入大于 4 的值（如 `--jobs 8`）时，helper 在 stderr 打印警告并按 4 执行（`catkin_make` 的 build 与 install 两步都受此限）。生成模式下同一 `<workspaces-root>` 同一时刻只允许一个构建运行：helper 对 `<workspaces-root>/.build.lock` 持全局锁，不同 build-key 并发启动也会直接拒绝，不再叠加。
+
 入口要求原生 Noetic setup 与 catkin_make 可用，`ROS_DISTRO=noetic`、`ROS_VERSION=1`；`CMAKE_PREFIX_PATH` 只能是 `/opt/ros/noetic`，`ROS_PACKAGE_PATH` 每项只能是该 underlay 的 `share` 或 `stacks`。须使用干净 shell；已 source 旧仿真/机器人工作区时明确拒绝。预检失败不生成 profile 或任何输出目录。入口不透传任意 CMake 参数，不清空 whitelist，不在真实 `WS/src` 初始化 catkin 或写 `CATKIN_IGNORE`。
 
 生成视图只给选中的包建立指向真实源码的相对链接。Livox 上游以 `package_ROS1.xml` / `package_ROS2.xml` 区分版本，配置显式选择 ROS1 manifest。源包已有 `package.xml` 时核对其与 ROS1 件的字节；缺失时仅在生成视图建立目录壳，其他内容相对链接回原包。正式迁到目标根的包可用 `navigation/…` 路径登记其 manifest 选择。
