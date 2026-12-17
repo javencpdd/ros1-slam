@@ -10225,3 +10225,26 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   `generation_build.log`/`generation_artifacts.txt`/`image_probe_*.txt`/`container_probe.txt`/
   `docker_before_state.txt`/`docker_after_state.txt`；按 T-20261217-05 与 `note/04` 旧账补清
   canonical 残留。真机/ARM NOT_RUN；只 commit 不 push。
+
+## 2026-12-18 / T-20261218-04 FAR/PCT 纳入验收与 OPN-06 开放黑名单裁定
+
+- **FAR/PCT 纳入验收（主理人裁定）**：FAR 与 PCT 均纳入 R5-01 全局规划验收；FAR 保持原生滚动
+  `WaypointStream` 语义、不伪装 CAP-05 完整 `Route`，PCT 按 `global_pct` 洁净室 Route 语义；
+  `R5-01_RESULT_MATRIX.md` §46、`R5-01_EXIT_ASSESSMENT.md` §2b.22、`施工计划.md` R3-01 验收格、
+  `note/计划书v9.1/README.md` 与设计页 top/02/03/08/09/13 同步，`版本映射.json` 七页（含 plan）
+  content_sha256 同步
+  （`verify_design_baseline.py` rc=0）。归档状态：PCT `T-20261217-01` L1 PASS/15 测试、`T-20261217-03`
+  PCT+MCL PASS；FAR `T-20261216-05` L1 PASS/79 测试，但 `T-20261217-03` 官方案例单格空洞 FAIL、
+  补充直线 PASS 仍挂账；R5-01 正式出口仍「未达」。
+- **OPN-06 D3.2 补充裁定**：远程观察网关认证与 Console 远程认证暂不做，开放权限＋黑名单模式（未列
+  默认开放）：观察网关 `readonly_gateway.py` 改话题黑名单（默认 `/cmd_vel`，`--deny` 可扩）、
+  默认监听 `0.0.0.0`，写操作/非 rosapi service/参数/未知 op 仍拒；Console agent 去掉
+  scenarios/dispatch、capability、tasks 的远程写 403（`/api/whoami` 仅展示/审计），显式黑名单保留
+  `local_only` 栈（`scan_real` 远程 403）、浏览器直写/遥操作禁用、跨源与 Content-Type 校验。
+  `OPN-06` §6、R4-02/R4-03 出口附记与两子项目 README 同步；D5 按推荐维持目标环境复测后入册
+  （150 MB/150 KB/s/5%/1.6× 仍为暂定非判据）；R4-02 Foxglove 与跨机矩阵认证阻塞解除但仍 NOT_RUN。
+- **测试/边界**：Console 目标套件 11 件共 71 项 OK（tasks 10、scenarios 4、features 4、ui 4、
+  contract 19、maps 2、runs 4、bt_tree 5、capability 7、runner 6、route 6）；`test_bt_config.py`
+  既有 2 FAIL（nav_bt demo profile 键集，与本卡无关）；容器内 `ws_write_attempt.py` 对白名单改黑名单
+  网关负控 `VERDICT PASS`（六项全 REFUSED、无泄漏）；`gateway_policy` 静态自检 OK；真机/ARM NOT_RUN，
+  只 commit 不 push；证据 `note/进度/00_专题/00_v9.1_RULING_2026-12-18_FAR_PCT_OPN06/`。

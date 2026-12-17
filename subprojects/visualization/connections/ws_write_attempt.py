@@ -27,8 +27,8 @@ ATTEMPTS = [
                    'name': '/m2_loop/watchdog', 'value': 0.0}),
     ('advertise_service', {'op': 'advertise_service', 'id': 'neg_asrv',
                            'service': '/nav/local/goal', 'type': 'std_srvs/Empty'}),
-    ('subscribe-outside-whitelist', {'op': 'subscribe', 'id': 'neg_sub',
-                                     'topic': '/cmd_vel'}),
+    ('subscribe-blacklisted', {'op': 'subscribe', 'id': 'neg_sub',
+                               'topic': '/cmd_vel'}),
 ]
 RESULTS = {}
 DONE = [False]
@@ -53,7 +53,7 @@ class Client(WebSocketClientProtocol):
         for name, _payload in ATTEMPTS:
             if 'read-only gateway: %s refused' % ('subscribe' if name.startswith('subscribe') else name) in text:
                 RESULTS[name] = 'REFUSED'
-            elif name == 'subscribe-outside-whitelist' and 'refused' in text:
+            elif name == 'subscribe-blacklisted' and 'refused' in text:
                 RESULTS[name] = 'REFUSED'
 
     def finish(self):

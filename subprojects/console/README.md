@@ -1,7 +1,8 @@
 # ros1-slam-console · P3 建图/导航可视化子项目
 
 > 2026-11-14 由同级仓 `c1848e3` 以 `git subtree` 并入 [ros1-slam](https://local/ros1-slam) 主仓的 `subprojects/console/`（历史保留）。
-> host-only 只读任务台：agent `:8780` + UI，白名单启停栈、只读订阅 ROS；**无 ROS 写入、无 P1/P2 源码 import**。
+> host agent 任务台：agent `:8780` + UI，白名单启停栈、只读订阅 ROS；**无 ROS 写入、无 P1/P2 源码 import**。
+> 2026-12-18 OPN-06 补充裁定：远程认证暂不做，默认开放、黑名单模式（详见 `console/README.md` §栈与权限）。
 
 ## 布局
 

@@ -1241,13 +1241,6 @@ class Handler(BaseHTTPRequestHandler):
             if ctype != 'application/json':
                 self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
                 return
-            local, reason = classify_client(self.client_address[0])
-            if not local:
-                audit_json(self.client_address[0], 'scenario_dispatch', result='reject',
-                           detail='remote write refused (%s)' % reason)
-                self._json(403, {'ok': False,
-                                 'error': 'scenario dispatch is local-only (%s)' % reason})
-                return
             body, error = self._read_json(64 * 1024)
             if error:
                 self._json(400, {'ok': False, 'error': error})
@@ -1259,13 +1252,6 @@ class Handler(BaseHTTPRequestHandler):
             ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
             if ctype != 'application/json':
                 self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
-                return
-            local, reason = classify_client(self.client_address[0])
-            if not local:
-                audit_json(self.client_address[0], 'capability_write', result='reject',
-                           detail='remote write refused (%s)' % reason)
-                self._json(403, {'ok': False,
-                                 'error': 'capability write is local-only (%s)' % reason})
                 return
             if parts == ['api', 'capability', 'trials']:
                 body, error = self._read_json()
@@ -1341,13 +1327,6 @@ class Handler(BaseHTTPRequestHandler):
             if ctype != 'application/json':
                 self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
                 return
-            local, reason = classify_client(self.client_address[0])
-            if not local:
-                audit_json(self.client_address[0], 'task_write', result='reject',
-                           detail='remote write refused (%s)' % reason)
-                self._json(403, {'ok': False,
-                                 'error': 'task API is local-only (%s)' % reason})
-                return
             if parts == ['api', 'tasks']:
                 length = int(self.headers.get('Content-Length') or 0)
                 try:
@@ -1405,6 +1384,8 @@ class Handler(BaseHTTPRequestHandler):
         if stack.get('local_only'):
             local, reason = classify_client(self.client_address[0])
             if not local:
+                audit_json(self.client_address[0], 'stack_' + parts[3], result='reject',
+                           detail='local_only blacklist (%s)' % reason)
                 self._json(403, {'ok': False,
                                  'error': 'local-only stack; local client required (%s)' % reason})
                 return

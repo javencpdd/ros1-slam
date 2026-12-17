@@ -130,7 +130,7 @@ def cmd_replay(args):
         wait_port(args.bridge_port, 20.0, bridge)
     if args.gateway_port:
         gw = _spawn([sys.executable, os.path.join(here, 'connections', 'readonly_gateway.py'),
-                     '--port', str(args.gateway_port), '--address', '127.0.0.1'],
+                     '--port', str(args.gateway_port), '--address', args.gateway_address],
                     env, os.path.join(logs, 'gateway.log'))
         pids['gateway'] = gw.pid
         wait_port(args.gateway_port, 20.0, gw)
@@ -143,7 +143,8 @@ def cmd_replay(args):
         print('rosbridge ws://127.0.0.1:%d  layout %s' % (
             args.bridge_port, os.path.join(here, 'layouts', 'foxglove', 'ros1_slam_replay_layout.json')))
     if args.gateway_port:
-        print('read-only gateway ws://127.0.0.1:%d (publish/advertise refused)' % args.gateway_port)
+        print('read-only gateway ws://%s:%d (publish/advertise refused; topic blacklist)'
+              % (args.gateway_address, args.gateway_port))
     print('session %s  (detach 只停本会话进程)' % SESSION)
     return 0
 
@@ -247,6 +248,8 @@ def main():
     rep.add_argument('--no-bridge', action='store_true')
     rep.add_argument('--gateway-port', type=int, default=0,
                      help='同时起只读网关（推荐 19091）')
+    rep.add_argument('--gateway-address', default='0.0.0.0',
+                     help='只读网关监听地址（OPN-06 2026-12-18：默认开放远程观察）')
     rep.add_argument('--log-dir', default='/tmp/ros1_slam_viz_replay')
     att = sub.add_parser('attach')
     att.add_argument('--bridge-port', type=int, default=19090)

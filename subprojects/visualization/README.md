@@ -8,7 +8,9 @@
 - 只连接/显示/回放，**不启动** roscore、gzserver、建图、规划或导航 app；缺数据有界等待并提示，不回落到别的图或布局。
 - 关闭、崩溃、断连不改变生产任务、运动许可或被观察系统生命周期。
 - 生产 TF/模型/时钟/任务控制权不归本系统；回放域的派生 TF 仅用于显示并显式标注。
-- 远程/正式观察服务（含公网/LAN 桥、认证与资源预算）**未启用**，待 OPN-06 裁定；当前仅本地 loopback 与容器内同域观察。
+- 按 OPN-06 2026-12-18 主理人裁定：远程观察网关与 Console 远程认证暂不实施，开放权限、
+  黑名单模式（未列入黑名单默认开放）；观察网关只读数据面仍拒绝写操作，默认监听 `0.0.0.0`。
+  本系统仍不启动生产图、不改变任务/运动许可。
 
 ## 结构
 
@@ -20,7 +22,7 @@ subprojects/visualization/
 │   └── visualization.py    # doctor/attach/status/detach/replay 统一入口
 ├── connections/
 │   ├── foxglove_ws_check.py  # 参数化连接探针（旧 scripts/verify 迁入，旧路径转发）
-│   ├── readonly_gateway.py   # 只读 rosbridge 兼容网关（subscribe 白名单；写操作全拒）
+│   ├── readonly_gateway.py   # 只读 rosbridge 兼容网关（话题黑名单默认开放；写操作全拒）
 │   └── ws_write_attempt.py   # 拒写负控客户端（advertise/publish/service/param 全应被拒）
 ├── layouts/foxglove/
 │   └── gen_layouts.py      # 布局生成器（旧 scripts/ops 迁入，旧路径转发）
@@ -52,19 +54,19 @@ python3 subprojects/visualization/launchers/visualization.py status|detach
 ## 只读网关（VIS-T05）
 
 ```bash
-# 与回放/被观察图同域；只监听 loopback
-python3 subprojects/visualization/connections/readonly_gateway.py --port 19091 --address 127.0.0.1
-# 或随回放一起起：visualization.py replay ... --gateway-port 19091
+# 与回放/被观察图同域；默认监听 0.0.0.0（OPN-06 2026-12-18 开放远程观察，无认证）
+python3 subprojects/visualization/connections/readonly_gateway.py --port 19091
+# 或随回放一起起：visualization.py replay ... --gateway-port 19091 [--gateway-address 0.0.0.0]
 # 负控：六类写操作必须全被拒
 python3 subprojects/visualization/connections/ws_write_attempt.py ws://127.0.0.1:19091
 ```
 
-- 允许：`subscribe/unsubscribe`（话题白名单 `^(/nav/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$`）、
-  `/rosapi/topics|topic_type|services` 只读查询。白名单内但当前无发布者/无类型的话题（如无发布的 `/tf_static`）
+- 话题黑名单模式（默认开放，未列入黑名单的话题允许）：默认黑名单 `/cmd_vel`；可用 `--deny <regex>`
+  追加/替换。`/rosapi/topics|topic_type|services` 只读查询允许。当前无发布者/无类型的话题
   记 `no_type` 信息事件且不建订阅，不计入拒写；类型表就绪前对有类型话题做 ≤0.5 s 有界重试。
-- 拒绝并计数：`advertise/unadvertise/publish/advertise_service/unadvertise_service/call_service(非 rosapi)/set_param/delete_param/send_action_goal`。
+- 显式黑名单拒绝并计数：`advertise/unadvertise/publish/advertise_service/unadvertise_service/call_service(非 rosapi)/set_param/delete_param/send_action_goal`，以及参数读取/未知 op。
 - 网关自身从不向 ROS 发布；`/visualization/replay/...` 派生只在回放域内。
-- 远程/正式观察仍待 OPN-06；本网关默认 loopback。
+- 远程开放无认证/TLS（主理人 2026-12-18 裁定）；写操作与 `/cmd_vel` 订阅仍拒，风险边界见 OPN-06 §六。
 
 ## 验证（回放倍率）
 

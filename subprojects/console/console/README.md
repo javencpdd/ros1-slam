@@ -17,7 +17,7 @@ bash subprojects/console/console/start_agent.sh --start
 
 2026-12-17 起新增（T-20261217-02）：
 - **场景测试任务下发**：`GET /api/scenarios`（场景/用例/算法/BT 树/模式目录 + 已注册窗口 + 最近运行）、
-  `POST /api/scenarios/dispatch`（仅本机、application/json、幂等键、审计）、
+  `POST /api/scenarios/dispatch`（默认开放、application/json、幂等键、审计）、
   `GET /api/scenarios/runs` / `GET /api/scenarios/runs/<run_id>`（状态与日志尾）。
   白名单目录 `scenarios.json` 由 `scenarios.py` 校验，只能传场景/用例/算法/BT 树/模式等枚举值，
   不接收命令行；命令由白名单模板生成。
@@ -33,8 +33,8 @@ bash subprojects/console/console/start_agent.sh --start
 2026-12-16 起新增（T-20261216-01）：
 - BT 树只读：`GET /api/bt/trees`、`GET /api/bt/tree?name=<file>`（安全树名、结构化节点，不返回 XML 原文）。
 - 能力表：`GET /api/capability/summary|trials|assets|runs|<run_id>`；
-  `POST /api/capability/trials`（JSON、仅本地，单条/批量）；
-  `POST /api/capability/bench`（JSON、仅本地，无头 MuJoCo 批次，单活跃批次）。
+  `POST /api/capability/trials`（JSON，默认开放，单条/批量）；
+  `POST /api/capability/bench`（JSON，默认开放，无头 MuJoCo 批次，单活跃批次）。
 - 路网规划：`POST /api/route/plan`（读取现有能力表，保守成功率 `max(0, mean-std)`、
   `risk=-ln(p)`、`cost=time+λ*risk`、每段多速度平行候选、Dijkstra，缺能力无路 fail-closed）。
 
@@ -45,8 +45,10 @@ bash subprojects/console/console/start_agent.sh --start
 - `agent.py` 启动时执行 `validate_stacks()`：容器名必须属于允许集合，命令禁止 shell 元字符；
   启停动作写 `/tmp/v8-console/audit.log`。agent 不挂 Docker socket。
 - `/api/whoami` 按来源 IP 判定本机/远程：回环、宿主自身 IP、`LITE3_LOCAL_CIDRS`（默认仅
-  `127.0.0.0/8,::1/128`）为本地，其余为远程；远程端把“本机桌面”卡片灰化，`local_only` 栈在
-  agent 侧也返回 403。只应在可信局域网使用，没有额外鉴权。
+  `127.0.0.0/8,::1/128`）为本地，其余为远程；该判别仅用于界面标识与本机桌面卡片灰化，不再拦截
+  任务/场景/能力 API。按 OPN-06 2026-12-18 主理人裁定：远程认证暂不实施，采用开放权限＋黑名单模式
+  （未列入黑名单默认开放）；显式黑名单保留 `local_only` 栈（如 `scan_real` 远程 403）、浏览器直写
+  ROS/遥操作禁用（D3.1/OPN-02）与跨源/Content-Type 校验。无额外鉴权，只应在可信网络使用。
 - 若只要本机访问：`LITE3_AGENT_BIND=127.0.0.1 bash subprojects/console/console/start_agent.sh --start`。
 
 ## 栈清单（T-20261215-09 起统一 super_lio 主栈）

@@ -3,14 +3,15 @@
 
 Speaks the subset Foxglove/RViz-Web clients need for observation:
   - op=call_service for /rosapi/topics and /rosapi/topic_type (read-only)
-  - op=subscribe / unsubscribe for an explicit topic whitelist
+  - op=subscribe / unsubscribe for any topic not in the topic blacklist
   - op=publish frames carrying real message JSON
 
 Everything that could write the observed graph is refused with a
 ``status`` message and counted: advertise, unadvertise, publish, advertise_service,
 unadvertise_service, call_service (non-rosapi), set_param, delete_param, actions.
 The gateway never re-advertises or publishes to ROS; it only subscribes.
-Loopback only by default; remote/formal observation stays gated by OPN-06.
+Per OPN-06 2026-12-18 ruling: remote observation is open by default (no auth),
+blacklist mode (unlisted topics allowed; explicit topic blacklist + write refusals).
 """
 import argparse
 import json
@@ -29,7 +30,7 @@ from autobahn.twisted.websocket import (WebSocketServerFactory,
 from rosbridge_library.internal.message_conversion import extract_values
 from twisted.internet import reactor
 
-DEFAULT_ALLOW = r'^(/nav/.*|/tf|/tf_static|/Odometry|/sim/odom_gt|/visualization/replay/.*)$'
+DEFAULT_DENY = r'^/cmd_vel$'
 ROSAPI_READ = {'/rosapi/topics', '/rosapi/topic_type', '/rosapi/services'}
 WRITE_OPS = {'advertise', 'unadvertise', 'publish', 'advertise_service',
              'unadvertise_service', 'set_param', 'delete_param', 'send_action_goal'}
@@ -127,8 +128,8 @@ class GatewayProtocol(WebSocketServerProtocol):
 
     def _subscribe(self, msg):
         topic = msg.get('topic') or ''
-        if not ALLOW_RE.match(topic):
-            self._refuse('subscribe', 'topic %r outside observation whitelist' % topic)
+        if DENY_RE.match(topic):
+            self._refuse('subscribe', 'topic %r is blacklisted' % topic)
             return
         # 类型表在回放启动初期可能尚未就绪：对白名单读订阅做有界重试；
         # 仍无类型（如 /tf_static 无发布者）属“无数据可订”，记为信息事件，
@@ -182,13 +183,14 @@ class GatewayProtocol(WebSocketServerProtocol):
 
 
 def main():
-    global ALLOW_RE
+    global DENY_RE
     ap = argparse.ArgumentParser()
     ap.add_argument('--port', type=int, default=19091)
-    ap.add_argument('--address', default='127.0.0.1')
-    ap.add_argument('--allow', default=DEFAULT_ALLOW)
+    ap.add_argument('--address', default='0.0.0.0')
+    ap.add_argument('--deny', default=DEFAULT_DENY,
+                    help='topic blacklist regex; unlisted topics are allowed')
     args = ap.parse_args()
-    ALLOW_RE = re.compile(args.allow)
+    DENY_RE = re.compile(args.deny)
 
     rospy.init_node('visualization_readonly_gateway', anonymous=False,
                     disable_signals=True)
@@ -196,7 +198,7 @@ def main():
     factory.protocol = GatewayProtocol
     port = reactor.listenTCP(args.port, factory, interface=args.address)
     print(json.dumps({'event': 'gateway_listening', 'address': args.address,
-                      'port': port.getHost().port, 'allow': args.allow,
+                      'port': port.getHost().port, 'deny': args.deny,
                       'mode': 'read-only'}))
     sys.stdout.flush()
 

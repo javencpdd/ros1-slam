@@ -1,0 +1,5 @@
+== container gateway policy probe ==
+deny_pattern= ^/cmd_vel$
+blacklist_cmd_vel= True allow_nav_pose= True
+write_ops= ['advertise', 'advertise_service', 'delete_param', 'publish', 'send_action_goal', 'set_param', 'unadvertise', 'unadvertise_service']
+POLICY_OK

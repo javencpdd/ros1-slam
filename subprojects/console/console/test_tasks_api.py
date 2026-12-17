@@ -184,12 +184,17 @@ class TasksApiTest(unittest.TestCase):
         self.assertFalse(payload['capabilities']['teleop'])
         self.assertTrue(payload['capabilities']['task_api'])
 
-    def test_remote_classification_blocks_writes(self):
+    def test_remote_classification_is_informational_only(self):
+        # OPN-06 2026-12-18: 远程认证暂不做、默认开放黑名单模式；本机/远程判别仅作展示/审计，
+        # 不再拦截 tasks/scenario/capability；显式 local_only 栈（scan_real）仍由黑名单拦截。
         sys.path.insert(0, str(HERE))
         import agent  # noqa: E402
         local, reason = agent.classify_client('203.0.113.9')
         self.assertFalse(local)
         self.assertEqual(reason, 'lan')
+        self.assertTrue(agent.STACKS['scan_real'].get('local_only'))
+        self.assertNotIn('task API is local-only', (AGENT).read_text(encoding='utf-8'))
+        self.assertNotIn('remote write refused', (AGENT).read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

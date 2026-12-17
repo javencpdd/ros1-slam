@@ -484,3 +484,14 @@
   重跑得 **4 PASS/0 未通过**（normal/obstacle/locloss/cancel 全 PASS）；基线及中间失败证据保留不回改。
 - 边界：真机/ARM NOT_RUN；mcl_3dl/LIO 仅评估未实装；R5-01 正式出口仍「未达」（other items 未闭合）；
   证据 `00_v9.1_R5-01_HDL_RECOVER_2026-12-16/`。
+
+### 2b.22 2026-12-18 主理人裁定：FAR/PCT 纳入验收
+
+- **裁定**：FAR 与 PCT 均纳入 R5-01 全局规划验收；§2b.19 中“FAR 实验后端、不参与 Support 主线验收”的验收排除口径
+  被本裁定覆盖。FAR 仍按其原生 `WaypointStream`/滚动航点语义核验，不把两点滚动段伪装成 CAP-05 完整 `Route`；
+  PCT 按洁净室 `Route`/`global_pct` 语义核验。真机/ARM 仍 NOT_RUN，不改变 Safety/OPN-03 边界。
+- **在册状态**：PCT：`T-20261217-01` 已收口（`global.pct` 套件、15 项测试、独立 L1 PASS），`T-20261217-03`
+  PCT+MCL 组合实跑 PASS；FAR：`T-20261216-05` 已收口（`global.far` 套件、79 项测试、独立 L1 PASS），
+  但 `T-20261217-03` FAR 官方案例因地图单格空洞 FAIL、补充直线任务 PASS，仍在册未闭。
+- **出口**：纳入验收后两算法均须纳入最终代际全矩阵与 R5-01 复评；当前 R5-01 正式出口仍「未达」，不因本次裁定改判 PASS。
+  证据 `00_v9.1_RULING_2026-12-18_FAR_PCT_OPN06/`。
