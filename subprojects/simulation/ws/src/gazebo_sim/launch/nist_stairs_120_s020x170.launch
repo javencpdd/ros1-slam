@@ -4,7 +4,7 @@
        网格引用原模型 model://nist_stairs_120，仅改 scale。原始资产 CC0（OpenRobotics/Fuel）。
        本件只做绝对路径 + 模型库注入；不含机器人、不含 support_map 或判据。 -->
   <arg name="gui" default="false"/>
-  <arg name="world" default="$(find gazebo_sim)/worlds/nist_stairs_120_s020x170.world"/>
+  <arg name="world" default="$(find gazebo_sim)/assets/maps/worlds/nist_stairs_120_s020x170.world"/>
   <arg name="model_path" default="$(find gazebo_sim)/../../../../data/maps/worlds"/>
 
   <param name="use_sim_time" value="true"/>

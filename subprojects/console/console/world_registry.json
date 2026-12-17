@@ -5,7 +5,7 @@
     {
       "id": "m1_world",
       "label": "m1 世界（稀障平地）",
-      "path": "ws/src/gazebo_sim/worlds/m1_world.world",
+      "path": "ws/src/gazebo_sim/assets/maps/worlds/m1_world.world",
       "scene": "m1_world",
       "sha256": "6da40073a7ff83636a869770e48a070818668269b5153445a06573be94b61a65",
       "maps": [],
@@ -27,7 +27,7 @@
     {
       "id": "m1_world_v2",
       "label": "m1_world_v2",
-      "path": "ws/src/gazebo_sim/worlds/m1_world_v2.world",
+      "path": "ws/src/gazebo_sim/assets/maps/worlds/m1_world_v2.world",
       "scene": "m1_world_v2",
       "sha256": "57c3aa28bf64a081c8ef14295e6bb72cdcac7c5fde96f375ad026d5449dde567",
       "maps": [],
@@ -41,7 +41,7 @@
     {
       "id": "demo_two_floor",
       "label": "两层 demo（demo_two_floor，SLAM）",
-      "path": "ws/src/gazebo_sim/worlds/demo_two_floor.world",
+      "path": "ws/src/gazebo_sim/assets/maps/worlds/demo_two_floor.world",
       "scene": "demo_two_floor",
       "sha256": "22a82b126de65f6d606fc20c67b18db9a1fb8e7d1c27e7bc798c16f8147f9568",
       "maps": [],
@@ -83,7 +83,7 @@
     {
       "id": "nist_stairs_120_s020x170",
       "label": "NIST 楼梯 120（0.20×0.17）",
-      "path": "ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world",
+      "path": "ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120_s020x170.world",
       "scene": "nist_stairs_120_s020x170",
       "sha256": "80ed81fb2d18a21b2ed5d0779f822dbc128785eecbbc2c08a292dfda4094054a",
       "maps": [
@@ -102,7 +102,7 @@
     {
       "id": "test_yard",
       "label": "统一测试场（8 件：楼梯/矮墙/坡/侧壁/堵头）",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/test_yard.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/test_yard.world",
       "scene": "test_yard",
       "sha256": "385b57319a15a34fafdb6e51875152e5c7c632a96a34f900573bfed3d638fabd",
       "maps": [],
@@ -116,7 +116,7 @@
     {
       "id": "ramp_scan10",
       "label": "SCAN 10° 平滑坡（ramp_scan10）",
-      "path": "ws/src/gazebo_sim/worlds/ramp_scan10.world",
+      "path": "ws/src/gazebo_sim/assets/maps/worlds/ramp_scan10.world",
       "scene": "ramp_scan10",
       "sha256": "a9855d8cfdfffb81c295842c00862847f83f38b4da94f68a29156c250b51c9e2",
       "maps": [],
@@ -132,70 +132,70 @@
     {
       "id": "stair_lab_stairs_easy",
       "label": "stairs_easy（13 级 6 cm）",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_stairs_easy.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_stairs_easy.world",
       "sha256": "b6e415a3a33468ca244f79b00bd98730404f360aa566bd410e62e29e433e3470",
       "reason": "离线预检/回归单变量夹具（stairstudy 离线通道），不作为 Console 页面世界选项；按需可用 stairstudy.launch world_file:=... 启动"
     },
     {
       "id": "stair_lab_stairs_mid",
       "label": "stairs_mid",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_stairs_mid.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_stairs_mid.world",
       "sha256": "9bbdd1f3809a5132d041874aa18e18ec1f4c28e374a7ec7d427922206d483210",
       "reason": "离线预检/回归单变量夹具（stairstudy 离线通道），不作为 Console 页面世界选项；按需可用 stairstudy.launch world_file:=... 启动"
     },
     {
       "id": "stair_lab_stairs_steep",
       "label": "stairs_steep",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_stairs_steep.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_stairs_steep.world",
       "sha256": "5e8949dca012cbce11aeeb8944b592d93158512eba2b604755581e630e0132be",
       "reason": "离线预检/回归单变量夹具（stairstudy 离线通道），不作为 Console 页面世界选项；按需可用 stairstudy.launch world_file:=... 启动"
     },
     {
       "id": "stair_lab_stairs_blocked_mid",
       "label": "stairs_blocked_mid",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_stairs_blocked_mid.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_stairs_blocked_mid.world",
       "sha256": "e769a9ae333b1be99692d2a196b8a215bbd9b536cb128a3142a96fb4b20801e6",
       "reason": "离线预检/回归单变量夹具（stairstudy 离线通道），不作为 Console 页面世界选项；按需可用 stairstudy.launch world_file:=... 启动"
     },
     {
       "id": "stair_lab_wall_h045",
       "label": "wall_h045",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_wall_h045.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_wall_h045.world",
       "sha256": "09ad712f8fafcb5795086f2316037dc8352b730150abb962246a3d020c36547e",
       "reason": "离线预检/回归单变量夹具（stairstudy 离线通道），不作为 Console 页面世界选项；按需可用 stairstudy.launch world_file:=... 启动"
     },
     {
       "id": "stair_lab_wall_h080",
       "label": "wall_h080",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_wall_h080.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_wall_h080.world",
       "sha256": "ecf23fd0a5a37af1f8e591ce505f2ed6e0c8195fa95fe3287d1b97e5340e00e6",
       "reason": "离线预检/回归单变量夹具（stairstudy 离线通道），不作为 Console 页面世界选项；按需可用 stairstudy.launch world_file:=... 启动"
     },
     {
       "id": "stair_lab_ramp_envelope",
       "label": "ramp_envelope",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_ramp_envelope.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_ramp_envelope.world",
       "sha256": "425bf2d13fd8c23ea643b651ce0f041774717fd19f97f144299826b9701c91e9",
       "reason": "离线预检/回归单变量夹具（stairstudy 离线通道），不作为 Console 页面世界选项；按需可用 stairstudy.launch world_file:=... 启动"
     },
     {
       "id": "stair_lab_sidewall_envelope",
       "label": "sidewall_envelope",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_sidewall_envelope.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_sidewall_envelope.world",
       "sha256": "424423c6d84a709e10ca28ad2cb264eabda1496acc5b40cd36dfd5a4503caa46",
       "reason": "离线预检/回归单变量夹具（stairstudy 离线通道），不作为 Console 页面世界选项；按需可用 stairstudy.launch world_file:=... 启动"
     },
     {
       "id": "stair_lab_blank",
       "label": "blank（仅地面/太阳）",
-      "path": "ws/src/gazebo_sim/stairstudy/worlds/stair_lab_blank.world",
+      "path": "ws/src/gazebo_sim/assets/maps/fixtures/stair_lab_blank.world",
       "sha256": "fc306c0204e27551bbf94159ecfb336b2a63717d1e116c4263e58574f5a8b66d",
       "reason": "空白对照景（仅地面/太阳）：离线预检归零对照，不作为 Console 世界选项"
     }
   ],
   "legacy_worlds": [
     {
-      "path": "ws/src/gazebo_sim/worlds/m1_open_5m.world",
+      "path": "ws/src/gazebo_sim/assets/maps/worlds/m1_open_5m.world",
       "reason": "flypoint 归因对照开放房间，无启动件/在用引用；遗留不展示"
     },
     {
@@ -203,11 +203,11 @@
       "reason": "ramp_nav 场景研究产物（scene.py 生成面），无 console 启动栈；遗留不展示"
     },
     {
-      "path": "ws/src/gazebo_sim/worlds/ramp_scan.world",
+      "path": "ws/src/gazebo_sim/assets/maps/worlds/ramp_scan.world",
       "reason": "SCAN P4 v1 旧坡世界（探针注释可选），现行栈用 ramp_scan10；遗留不展示"
     },
     {
-      "path": "ws/src/gazebo_sim/worlds/nist_stairs_120.world",
+      "path": "ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120.world",
       "reason": "NIST 原始 0.339m 标准世界：Console 只保留缩放件 nist_stairs_120_s020x170 作导航夹具；本件为遗留按需对照（nist_stairs_120.launch），无 Console 栈、不展示"
     }
   ]

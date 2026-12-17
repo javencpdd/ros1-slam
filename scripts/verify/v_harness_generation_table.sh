@@ -17,7 +17,8 @@ SM=subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh
 SM_OLD=ws/src/95_simulation/gazebo_sim/verify/m2_smoke.sh
 LIB=subprojects/simulation/ws/src/gazebo_sim/verify/m2_exitclean_lib.sh
 LIB_OLD=ws/src/95_simulation/gazebo_sim/verify/m2_exitclean_lib.sh
-XAC=subprojects/simulation/ws/src/gazebo_sim/urdf/lite3_planar.urdf.xacro
+XAC=subprojects/simulation/ws/src/gazebo_sim/assets/robots/lite3/urdf/lite3_planar.urdf.xacro
+XAC_LEGACY=subprojects/simulation/ws/src/gazebo_sim/urdf/lite3_planar.urdf.xacro
 XAC_OLD=ws/src/95_simulation/gazebo_sim/urdf/lite3_planar.urdf.xacro
 PLG=subprojects/simulation/ws/src/gazebo_sim/src/planar_drive.cpp
 PLG_OLD=ws/src/95_simulation/gazebo_sim/src/planar_drive.cpp
@@ -25,10 +26,12 @@ DOC=${GTC_DOC:-$ROOT/note/07_判据载体代际对照表.md}   # 只有 --negctl
 cd "$ROOT" || exit 5
 
 sha_of() { git show "$1:$2" 2>/dev/null | sha256sum | cut -c1-12; }
-path_at() {  # $1=commit $2=新布局 $3=旧布局 → 该 commit 下存在的路径（新优先）；都无则回新路径（现算为空即 FAIL 可指认）
-  if git cat-file -e "$1:$2" 2>/dev/null; then printf '%s' "$2"
-  elif git cat-file -e "$1:$3" 2>/dev/null; then printf '%s' "$3"
-  else printf '%s' "$2"; fi
+path_at() {  # $1=commit，其后按优先级给候选路径 → 该 commit 下存在的第一个；都无则回第一个（现算为空即 FAIL 可指认）
+  local c="$1" p; shift
+  for p in "$@"; do
+    if git cat-file -e "$c:$p" 2>/dev/null; then printf '%s' "$p"; return; fi
+  done
+  printf '%s' "$1"
 }
 
 if [ "${1:-}" = "--negctl" ]; then
@@ -98,7 +101,11 @@ if [ "${1:-}" = "--check" ]; then
     # R55：XAC／PLG 两列同核（这条是批3 的前置作业——批3 改的正是 PLG 源码；表印 7 列却只验 2 列＝又一名实不符）
     for pair in "XAC:$XAC:$XAC_OLD:$xa" "PLG:$PLG:$PLG_OLD:$pl"; do
       nm=${pair%%:*}; rest=${pair#*:}; path=${rest%%:*}; rest2=${rest#*:}; oldp=${rest2%%:*}; want=${rest2#*:}
-      pp=$(path_at "$c" "$path" "$oldp")
+      if [ "$nm" = "XAC" ]; then
+        pp=$(path_at "$c" "$path" "$XAC_LEGACY" "$oldp")
+      else
+        pp=$(path_at "$c" "$path" "$oldp")
+      fi
       case "$want" in 无*) if git cat-file -e "$c:$pp" 2>/dev/null; then echo "[FAIL] $c 档内 $nm 列为「无」但 git 里有该件"; bad=$((bad+1)); fi; continue;; esac
       case "$want" in *[0-9a-f]*) ;; *) echo "[FAIL] $c 档内 $nm 列不是 sha 前缀（值=「$want」）⇒ 列形制变过，先更件再更表"; bad=$((bad+1)); continue;; esac
       if git cat-file -e "$c:$pp" 2>/dev/null; then
@@ -116,7 +123,7 @@ if [ "${1:-}" = "--check" ]; then
   _lpl=$(printf '%s' "$_last" | awk -F'|' '{gsub(/ /,"",$8); print $8}')
   _lxa=$(printf '%s' "$_last" | awk -F'|' '{gsub(/ /,"",$7); print $7}')
   _hpl=$(git show "HEAD:$PLG" 2>/dev/null | sha256sum | cut -c1-8)
-  _hxa=$(git show "HEAD:$XAC" 2>/dev/null | sha256sum | cut -c1-8)
+  _hxa=$(sha_of HEAD "$(path_at HEAD "$XAC" "$XAC_LEGACY")")
   _drift=0
   # 已挂账的漂移＝07 档里有一条「被测件面注记」行写了与 HEAD 同值的 XAC/PLG ⇒ 认成"已定格"，不再当未记录漂移报警
   _note=$(grep -E '^\| 被测件面注记 \|' "$DOC" | tail -1)
@@ -152,6 +159,6 @@ for c in $(git log --format=%h -- "$SM" "$SM_OLD" "$LIB" "$LIB_OLD" | tac); do  
   if git cat-file -e "$c:$lbp" 2>/dev/null; then lib="$(sha_of "$c" "$lbp")"; else lib="无（判据在 SM 内）"; fi
   lines=$(git show "$c:$sp" | wc -l)
   printf '| H%d | %s | %s | %s | %s | %s | %s |\n' "$i" "$c" "$(sha_of "$c" "$sp")" "$lines" \
-         "$lib" "$(sha_of "$c" "$(path_at "$c" "$XAC" "$XAC_OLD")" | cut -c1-8)" "$(sha_of "$c" "$(path_at "$c" "$PLG" "$PLG_OLD")" | cut -c1-8)"
+         "$lib" "$(sha_of "$c" "$(path_at "$c" "$XAC" "$XAC_LEGACY" "$XAC_OLD")" | cut -c1-8)" "$(sha_of "$c" "$(path_at "$c" "$PLG" "$PLG_OLD")" | cut -c1-8)"
 done
 echo "== 共 $i 版载体 =="

@@ -1045,7 +1045,7 @@ docker compose exec sim-viz bash -lc '
           <span class="mono">nist_stairs_120_nav@1</span>（NIST 缩放台阶）。</p>
 
           <pre><code><span class="cmt"># 两条清单查的不是一回事，说明见下方「world 是舞台，scene 是布景」（宿主仓根）</span>
-find subprojects/simulation/ws/src/gazebo_sim/worlds -maxdepth 1 -name '*.world' -printf '%f\n' | sort
+find subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds -maxdepth 1 -name '*.world' -printf '%f\n' | sort
 python3 -B subprojects/simulation/ws/src/gazebo_sim/scripts/sim_scene.py --list
 <span class="cmt"># ① 输出 5 个完整文件名＝可启动的世界；② 输出 9 个短名＝可热插拔的场景（stairs_easy 等，不是文件名）</span>
 
@@ -1059,7 +1059,7 @@ docker compose exec sim-viz bash -lc '
   export ROS_MASTER_URI=http://127.0.0.1:11313
   export GAZEBO_MASTER_URI=http://127.0.0.1:11345
   roslaunch gazebo_sim m2_gazebo.launch gui:=true \
-    world:=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world \
+    world:=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120_s020x170.world \
     model_path:=/opt/ros1-slam/data/maps/worlds \
     spawn_x:=0 spawn_y:=-2.6 spawn_z:=0.15 spawn_yaw:=1.5708'</code><button class="copy">复制</button></pre>
 
@@ -1132,7 +1132,7 @@ docker compose exec sim-viz bash -lc '
 python3 -B ws/src/90_platform/v8_platform/framework/tools/map_from_pcd.py \
   --pcd data/maps/mapped_nist.pcd --map-id mapped_nist --version 1 \
   --write-app --register --nist-profile --xy-gap 0.30 --start-x 0 --start-y -2.6 \
-  --world subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world \
+  --world subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120_s020x170.world \
   --model-path data/maps/worlds</code><button class="copy">复制</button></pre>
           <p class="sec-desc">平层 m1 可去掉 <span class="mono">--nist-profile/--xy-gap/--start-*/--world/--model-path</span>；
           生成物在 <span class="mono">data/maps/generated/</span>，地图默认 gitignored，测试夹具例外。</p>

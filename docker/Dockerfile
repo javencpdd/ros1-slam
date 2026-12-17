@@ -215,7 +215,7 @@ RUN set -e; \
 #   两份符号集相同、源码同一份，差别只在编译期烧进 .so 的 __FILE__ ⇒ 旧件的 CSV 路径
 #   （旧 ws/src/95_simulation）已不存在 ⇒ 插件读 CSV 失败即 return，/livox/lidar 静默零数据。
 #   （compose 的 sim/sim-viz 不吃镜像 ENV，走 sim.sh/viz.sh 同名变量；三处必须一致。）
-ENV GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/subprojects/simulation/ws/src:/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/worlds \
+ENV GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/subprojects/simulation/ws/src:/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds \
     GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/subprojects/simulation/ws/src \
     GAZEBO_PLUGIN_PATH=/opt/ros1-slam/subprojects/simulation/ws/devel/lib:/opt/ros1-slam/ws/devel/lib:/opt/ros/noetic/lib \
     LIBGL_ALWAYS_SOFTWARE=1 \

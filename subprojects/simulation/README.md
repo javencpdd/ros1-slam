@@ -9,11 +9,17 @@
 ws/src/                 # 独立 catkin 工作区源码（7 个包）
   simulation/        # 自持 carrier/truth/support_cells + sim_backends.yaml
   gazebo_sim/     # 世界/场景/launch/verify
+    assets/       # 按类型分类的 Gazebo 资产：maps/{worlds,fixtures}、robots/lite3/urdf
   description/ local_sensing/ map_generator/ mockamap/
   Mid360_simulation_plugin/livox_laser_simulation/
 ws/{build,devel,install}  # 本仓独立编译产物（不入库）
 config/ tools/          # 原 95_simulation/config、tools
 ```
+
+资产按机型 / 类型的分类导航（world、机器人模型、地图、传感器、孤儿件）见
+[`资产分类索引.md`](资产分类索引.md)。2026-12-18 已物理迁移：展示 worlds、stairstudy
+夹具 worlds、Lite3 载体 xacro 迁入 `gazebo_sim/assets/`，引用/registry/测试同步更新。
+场景私有生成物（`scenarios/*/worlds`）与 `description` 包、Livox 插件仍原地保留。
 
 ## 依赖顺序
 

@@ -2,18 +2,21 @@
 # -*- coding: utf-8 -*-
 """V8-X1 首切片：MuJoCo 接触动力学基线与 10 cm 台阶尝试。
 
-载入 DeepRobotics Lite3 MJCF（第三方原样，不入库）与 ppo 策略（onnx），用与
-`/work/mj_stop.py` 相同的观测/动作口径（45 维 obs、50 Hz 策略、30 N·m 力矩限幅、
+载入 DeepRobotics Lite3 MJCF（仓内归档于 `../assets/lite3/models/mjcf/Lite3.xml`）与 ppo 策略（onnx），
+用与 `/work/mj_stop.py` 相同的观测/动作口径（45 维 obs、50 Hz 策略、30 N·m 力矩限幅、
 qfrc_applied 直接驱动）在「平地」与「0.1 m 台阶世界」各跑一次，记录：
 机身轨迹、最低高度、是否跌落、是否越过台阶、接触数峰值与模型参数（时间步/摩擦）。
 本件只读路径参数，不改任何第三方资产。
 
 用法（容器内）：
   python3 mj_step_baseline.py \
-    --xml /work/Lite3_rl_deploy-main/third_party/deep_robotics_model/Lite3/Lite3_mjcf/mjcf/Lite3.xml \
+    --xml <仓内>/assets/lite3/models/mjcf/Lite3.xml \
     --step-xml /work/Lite3_step10.xml \
     --policy /work/Lite3_rl_deploy-main/policy/ppo/policy.onnx \
     --out /work/v8x1_baseline.json
+
+`--xml` 缺省即指向仓内归档（相对本文件定位），无需外部 /work 或 /home/jack/temp 模型。
+`--step-xml` 与 `--policy` 仍为历史占位默认值，运行时须显式传实际路径。
 """
 import argparse
 import hashlib
@@ -277,8 +280,8 @@ def rollout(xml, policy, seconds=10.0, v_cmd=0.3, stop_at=None, seed=0, controll
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--xml', default='/work/Lite3_rl_deploy-main/third_party/'
-                                         'deep_robotics_model/Lite3/Lite3_mjcf/mjcf/Lite3.xml')
+    parser.add_argument('--xml', default=str(
+        Path(__file__).resolve().parents[1] / 'assets/lite3/models/mjcf/Lite3.xml'))
     parser.add_argument('--step-xml', default='/work/Lite3_step10.xml')
     parser.add_argument('--policy', default='/work/Lite3_rl_deploy-main/policy/ppo/policy.onnx')
     parser.add_argument('--seconds', type=float, default=10.0)

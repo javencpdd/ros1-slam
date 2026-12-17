@@ -108,11 +108,13 @@ python3 -B docker/test_build_entrypoints.py
 生成工作区使用同一 Docker 构建入口。用固定构建环境的 SHA-256 作为 `BUILDER_ENV_SHA256`，在计划和构建时提供相同参数：
 
 ```bash
-bash docker/build.sh --plan --workspaces-root "$PWD/workspaces" \
+bash docker/build.sh --plan --workspaces-root "${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces" \
   --abi linux-amd64-noetic --environment-sha256 "$BUILDER_ENV_SHA256"
-bash docker/build.sh --workspaces-root "$PWD/workspaces" \
+bash docker/build.sh --workspaces-root "${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces" \
   --abi linux-amd64-noetic --environment-sha256 "$BUILDER_ENV_SHA256"
 ```
+
+工作空间根自 2026-12-17 起统一用宿主机 `${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces`（数据实体在 `/data`，与 Compose 的挂载同源）；项目根 `workspaces/` 的 bind 挂载已撤除，不再作为构建入口。
 
 用计划中 `paths.install` 的绝对路径设置 `NAV_INSTALL_PREFIX`，交给 [容器入口](entrypoint.sh) 加载。入口检查目标、安装完成标记、身份和摘要。旧 Compose 服务沿用过渡卷，切换单个服务时使用该服务已验证的安装空间。仿真源码工作区依旧独立。
 
@@ -290,7 +292,7 @@ docker compose exec sim-viz bash -lc '
 export ROS_MASTER_URI=http://127.0.0.1:11313 ROS_IP=127.0.0.1
 export GAZEBO_MASTER_URI=http://127.0.0.1:11345
 roslaunch gazebo_sim m2_gazebo.launch gui:=true \
-  world:=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/worlds/nist_stairs_120_s020x170.world \
+  world:=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120_s020x170.world \
   model_path:=/opt/ros1-slam/data/maps/worlds \
   spawn_x:=0 spawn_y:=-2.6 spawn_z:=0.15 spawn_yaw:=1.5708
 ```

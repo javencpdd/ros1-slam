@@ -1,0 +1,17 @@
+# /etc/fstab: static file system information.
+#
+# Use 'blkid' to print the universally unique identifier for a
+# device; this may be used with UUID= as a more robust way to name devices
+# that works even if disks are added and removed. See fstab(5).
+#
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+# / was on /dev/nvme1n1p5 during installation
+UUID=21107d18-edc3-427f-8791-83b1c47c9007 /               ext4    errors=remount-ro 0       1
+# /boot/efi was on /dev/nvme0n1p1 during installation
+UUID=4A48-3833  /boot/efi       vfat    umask=0077      0       1
+/swapfile                                 none            swap    sw              0       0
+/swapfile none swap sw 0 0
+UUID=82f30cc4-7d9d-43d9-97c6-b5b66780dc1e  /data  ext4  defaults,noatime  0  2
+/data/docker  /var/lib/docker  none  bind,x-systemd.requires-mounts-for=/data  0  0
+/data/containerd  /var/lib/containerd  none  bind,x-systemd.requires-mounts-for=/data  0  0
+/data/ros1-slam/workspaces  /home/jack/ysc-code/ros1-slam/workspaces  none  bind,x-systemd.requires-mounts-for=/data  0  0

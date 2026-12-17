@@ -1,0 +1,7 @@
+# 默认值修正与 temp 清除验收探针
+任务 T-20261217-11  2026-12-17 18:53:47 CST
+crawl_gait.XML 解析到仓内归档: 21:XML = str(Path(__file__).resolve().parents[1] / 'assets/lite3/models/mjcf/Lite3.xml')
+mj_step_baseline --xml default 真实求值: /home/jack/ysc-code/ros1-slam/subprojects/locomotion_lab/assets/lite3/models/mjcf/Lite3.xml（编译执行源码 default 表达式，is_file=True，XML parse OK）
+注：literal_eval 对 str(...) 调用表达式会失败，改用 compile+eval 执行真实表达式，不得用假确认。
+temp Lite3 目录已删: YES
+归档 Lite3 文件数: 15

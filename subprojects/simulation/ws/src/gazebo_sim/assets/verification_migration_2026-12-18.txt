@@ -1,0 +1,19 @@
+# Gazebo 资产物理迁移验收读数（T-20261218-01）
+时间: 2026-12-18 00:14:46 CST
+迁移前: worlds 目录 8 + stairstudy/worlds 10 + urdf 1 件 在旧路径
+迁移后: gazebo_sim/assets/maps/worlds 存在=YES  件数=8
+        gazebo_sim/assets/maps/fixtures 件数=10
+        gazebo_sim/assets/robots/lite3/urdf 件数=1
+旧目录已不存在: worlds=YES stairstudy/worlds=YES urdf=YES
+world 总数（gazebo_sim 全树）: 21（期望21）
+registry check: errors=0
+测试: console(test_world_registry/test_agent_contract/test_world_scenes) = 26 passed
+测试: gazebo_sim(test_scene=15/test_inspection_task=2) = 17 passed
+旧路径残留（活代码）: 5 个文件（仅 v_harness XAC_LEGACY 与注释遗留，下面展开）
+./scripts/verify/v_harness_generation_table.sh:21:XAC_LEGACY=subprojects/simulation/ws/src/gazebo_sim/urdf/lite3_planar.urdf.xacro
+./scripts/verify/v_harness_generation_table.sh:22:XAC_OLD=ws/src/95_simulation/gazebo_sim/urdf/lite3_planar.urdf.xacro
+./.workbuddy/memory/2026-10-19.md:22:1. **场地尺度**：`ws/src/95_simulation/lite3_gazebo_sim/worlds/m1_world.world` 第 46／54 行
+./.workbuddy/memory/2026-11-23.md:470:  三次独立 headless 启动（同一 world，逐次清理本次 PID）**3/3 存活**。修法＝按「命令行含 `lite3_gazebo_sim/worlds`」限定清理，�
+./.workbuddy/memory/2026-11-09.md:74:- `find ws/src/95_simulation/lite3_gazebo_sim/worlds -maxdepth 1 -name '*.world'` → **5 个物理世界文件**：demo_two_floor / m1_world_v2 / m1_world / nist_
+./.workbuddy/memory/2026-11-09.md:75:- `python3 -B .../scripts/sim_scene.py --list` ★扫的是**另一个目录**★：`WORLDS = <包>/stairstudy/worlds`（脚本 L23），只 glob `stair_lab_*.worl
+./.workbuddy/memory/2026-10-22.md:351:- **② 裁1（W2 修复）**＝新建 `stairstudy.launch`（`$(find)/stairstudy/worlds/$(arg world_file)` 绝对路径＋注入 `GAZEBO_MODEL_PATH=/usr/share/gaz

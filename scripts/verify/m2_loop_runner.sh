@@ -85,8 +85,8 @@ wait_topic() { # topic seconds
 
 stage_payload() { # case_dir -> echo payload dir
   local case="$1" pd="$1/payload"
-  mkdir -p "$pd/urdf"
-  python3 - "$PRODUCT/share/gazebo_sim/urdf/lite3_planar.urdf.xacro" "$pd/urdf/lite3_planar.urdf.xacro" <<'PY'
+  mkdir -p "$pd/assets/robots/lite3/urdf"
+  python3 - "$PRODUCT/share/gazebo_sim/assets/robots/lite3/urdf/lite3_planar.urdf.xacro" "$pd/assets/robots/lite3/urdf/lite3_planar.urdf.xacro" <<'PY'
 import re, sys
 src, dst = sys.argv[1], sys.argv[2]
 text = open(src).read()
@@ -135,7 +135,7 @@ settle_gz() { # case_dir payload
   export DISPLAY=:99
   pgrep -x Xvfb >/dev/null || { Xvfb :99 -screen 0 1280x800x24 > "$case/xvfb.log" 2>&1 & sleep 2; }
   roslaunch gazebo_sim m2_gazebo.launch gui:=false payload_dir:="$pd" \
-    world:="$PRODUCT/share/gazebo_sim/worlds/m1_world.world" \
+    world:="$PRODUCT/share/gazebo_sim/assets/maps/worlds/m1_world.world" \
     model_path:="$PRODUCT/share/gazebo_sim" \
     gt_odom_frame:=gt_odom gt_base_frame:=gt_base gt_odom_topic:=/sim/odom_gt \
     spawn_x:=$START_X spawn_y:=$START_Y > "$case/gz.log" 2>&1 &

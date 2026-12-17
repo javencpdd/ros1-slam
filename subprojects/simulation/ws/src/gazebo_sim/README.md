@@ -17,17 +17,17 @@
 
 | 要做 | 位置 |
 |---|---|
-| 起世界 | `launch/m1_gazebo.launch`、`m2_gazebo.launch`（世界件本体 `worlds/m1_world.world`＝**红线件**，各跑取 `world_before.sha`／`world_after.sha`） |
+| 起世界 | `launch/m1_gazebo.launch`、`m2_gazebo.launch`（世界件本体 `assets/maps/worlds/m1_world.world`＝**红线件**，各跑取 `world_before.sha`／`world_after.sha`） |
 | 仿真传感/建图/规划 | `launch/m1_mapping.launch`、`m2_mapping.launch`（默认 `estimator:=super_lio`，加载 `config/super_lio_sim.yaml`；显式 `estimator:=faster_lio` 保留对比入口）、`launch/lio_sim.launch`（默认 super_lio，显式 faster_lio 对比）、`m2_hdl.launch`、`m2_sim_base.launch` |
 | 交互式 2D 导航（已退役） | 2D 交互/算法链已随 R3-06F 及后续残留清理移除；请使用下方 3D 入口 |
 | 交互式 3D / 自建图导航 | `framework/nodes/app_runner.py --execute --interactive --rviz` + `framework/fixtures/rviz/nav3d.rviz`；自建图入口见 `map_from_pcd.py` 生成物 |
 | 键盘建图（仿真 GT 位姿） | `scripts/mapping_recorder.py` + `scripts/keyboard_teleop.py`；RViz 用 `docker/rviz_mapping3d.rviz` |
-| 机体描述（仿真实际用的） | `urdf/lite3_planar.urdf.xacro`——刚体盒子（只有 fixed 关节）＋雷达位置由 `lidar_z=0.34`、`lidar_pitch_deg=15` 与 `base_to_rslidar` 的 xacro 展开共同确定；参数不是旧固定 `0.38` |
+| 机体描述（仿真实际用的） | `assets/robots/lite3/urdf/lite3_planar.urdf.xacro`——刚体盒子（只有 fixed 关节）＋雷达位置由 `lidar_z=0.34`、`lidar_pitch_deg=15` 与 `base_to_rslidar` 的 xacro 展开共同确定；参数不是旧固定 `0.38` |
 | 推进插件源码 | `src/planar_drive.cpp`（dynamic 分支 `SetLinearVel`/`SetAngularVel` 保留接触；kinematic 回退 `SetWorldPose`；打戳统一 SimTime 的坑25 根除改点在此） |
 | **判据载体** | `verify/m2_smoke.sh` ＋ `verify/m2_exitclean_lib.sh` ⇒ **改这两个＝代际加行**（现值见 `note/07_判据载体代际对照表.md`） |
 | 批跑与自测件 | `verify/m2_batch_runner.sh`、`retake_driver.sh`、`v_m2_exitclean_selftest.sh`、`v_g35_branch_calibration.sh`、`v_b3_timebase_contract.sh`、`v_pose_source.sh`、`v_br_expect_negative_selftest.sh`、`v_rd_archive_selftest.sh`、`v_w3_terrain_design_contract.sh` |
-| 统一测试场（Console 场景） | `stairstudy/worlds/test_yard.world`（8 件单资产同场、2 列×4 行；`stairstudy.launch` 默认，`stairstudy` 栈启动）；由 `stairstudy/fixtures.py` 生成 |
-| 离线预检夹具（不作 Console 页面选项） | `stairstudy/{fixtures,precheck,sweep,bandstudy}.py` ＋ `stairstudy/worlds/stair_lab_*.world`（九件单变量/空控 Gazebo 夹具，含 blank 对照，仍可用 `world_file:=` 单件启动） |
+| 统一测试场（Console 场景） | `assets/maps/fixtures/test_yard.world`（8 件单资产同场、2 列×4 行；`stairstudy.launch` 默认，`stairstudy` 栈启动）；由 `stairstudy/fixtures.py` 生成 |
+| 离线预检夹具（不作 Console 页面选项） | `stairstudy/{fixtures,precheck,sweep,bandstudy}.py` ＋ `assets/maps/fixtures/stair_lab_*.world`（九件单变量/空控 Gazebo 夹具，含 blank 对照，仍可用 `world_file:=` 单件启动） |
 | 探针小件 | `scripts/m2_tf_fresh.py`、`m2_cmd_relay.py`、`m2_pose_source_audit.py`、`wait_sim_clock.sh` |
 
 **载体边界**：当前 M1/M2 xacro 默认 `driveMode=dynamic`，使用 `SetLinearVel`/`SetAngularVel` 的动态平面方盒；不是四足步态。v8 `gazebo_carrier3d` 是另一种运动学载体，MuJoCo 接触执行见 [dynamics]( ../../../locomotion_lab/dynamics/README.md)。三者的执行和验收证据不能互代。传感器外参/扫描覆盖应取实际装配，不沿用早期 gen0 数字代表现态。
@@ -57,7 +57,7 @@ cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态�
 不是独立栈。2D 导航栈及其交互入口已随 R3-06F 及后续残留清理移除；3D 建图是产图环节；
 四足物理/真机爬楼是另一执行面。下面 R1119 平层与 R1121 楼梯是同一 3D 栈的两个场景。
 
-**world vs scene**：`m1_gazebo`／`m2_gazebo` 的参数是完整 `world:=...`（`worlds/*.world`），没有 `scene` 参数；
+**world vs scene**：`m1_gazebo`／`m2_gazebo` 的参数是完整 `world:=...`（`assets/maps/worlds/*.world`），没有 `scene` 参数；
 `stairstudy.launch` 默认 `world_file:=test_yard.world`（统一测试场：8 件单资产同场，2 列×4 行）；
 九件单变量/空控 `stair_lab_*.world` 仍是离线预检/回归夹具，按需 `world_file:=stair_lab_*.world` 单件启动，
 不再作为 Console 页面世界选项。`sim_scene.py --scene` 是运行中 spawn/delete 模型（glob 仅认 `stair_lab_*`，

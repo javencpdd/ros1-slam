@@ -71,7 +71,7 @@ for _d in $_dirs; do
   [ -f "$_d/liblite3_planar_drive.so" ] && { _plug="$_d/liblite3_planar_drive.so"; break; }
 done
 _plug=${_plug:-${_dirs%% *}/liblite3_planar_drive.so}
-for _f in "$SIM_PKG/verify/m2_exitclean_lib.sh" "$SIM_PKG/urdf/lite3_planar.urdf.xacro" "$SIM_PKG/src/planar_drive.cpp" "$_plug"; do
+for _f in "$SIM_PKG/verify/m2_exitclean_lib.sh" "$SIM_PKG/assets/robots/lite3/urdf/lite3_planar.urdf.xacro" "$SIM_PKG/src/planar_drive.cpp" "$_plug"; do
   if [ -f "$_f" ]; then echo "[m2] FP $(basename "$_f") sha256=$(sha256sum "$_f" | awk '{print $1}')";
   else echo "[m2] FP $(basename "$_f") ABSENT path=$_f"; mark 0 "自证不可指认：指纹件缺位 $_f（R35：缺件即判不洁）"; fi
 done

@@ -35,7 +35,7 @@
 
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
     <!-- ★绝对路径：world_file 只接受文件名，路径由 payload_dir 拼出 ⇒ 不可能退化成相对路径★ -->
-    <arg name="world_name" value="$(arg payload_dir)/stairstudy/worlds/$(arg world_file)"/>
+    <arg name="world_name" value="$(arg payload_dir)/assets/maps/fixtures/$(arg world_file)"/>
     <arg name="paused" value="false"/>
     <arg name="use_sim_time" value="true"/>
     <arg name="gui" value="$(arg gui)"/>
@@ -48,7 +48,7 @@
   </include>
 
   <!-- 机器人：与 m1_gazebo 同款 xacro → robot_description → spawn（gen1 载体：离地 0.34＋下倾 15°） -->
-  <param name="robot_description" command="$(find xacro)/xacro $(arg payload_dir)/urdf/lite3_planar.urdf.xacro carrier_visual:=$(arg carrier_visual)"/>
+  <param name="robot_description" command="$(find xacro)/xacro $(arg payload_dir)/assets/robots/lite3/urdf/lite3_planar.urdf.xacro carrier_visual:=$(arg carrier_visual)"/>
   <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
   <node name="spawn_planar" pkg="gazebo_ros" type="spawn_model"
         args="-urdf -param robot_description -model lite3_planar -x $(arg spawn_x) -y $(arg spawn_y) -z $(arg spawn_z)"/>
@@ -81,7 +81,7 @@
        不进 model_names（空白景实测 loaded=['ground_plane']）⇒ 填 sun＝一枚恒假的红★。
        结论同时写进全局参数 /world_load_assert/ok，采集脚本可直接断言（见脚本头注释）。 -->
   <node pkg="gazebo_sim" type="world_load_assert.py" name="world_load_assert" output="screen">
-    <param name="world_file" value="$(arg payload_dir)/stairstudy/worlds/$(arg world_file)"/>
+    <param name="world_file" value="$(arg payload_dir)/assets/maps/fixtures/$(arg world_file)"/>
     <param name="timeout" value="$(arg assert_timeout)"/>
     <param name="extra_required" value="ground_plane"/>
   </node>

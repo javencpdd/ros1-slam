@@ -7,7 +7,7 @@
        2026-12-15 起为遗留按需对照件：不接入 Console 页面/栈；Console 与导航夹具统一使用缩放件
        nist_stairs_120_s020x170.launch（保留本件仅为历史复算/按需对照）。 -->
   <arg name="gui" default="false"/>
-  <arg name="world" default="$(find gazebo_sim)/worlds/nist_stairs_120.world"/>
+  <arg name="world" default="$(find gazebo_sim)/assets/maps/worlds/nist_stairs_120.world"/>
   <arg name="model_path" default="$(find gazebo_sim)/../../../../data/maps/worlds"/>
 
   <param name="use_sim_time" value="true"/>

@@ -46,7 +46,7 @@
     <arg name="use_imu" value="$(arg use_imu)"/>
     <!-- ★关掉 HDL 的重复外参发布★（2026-11-27 真人裁定，纠正 2026-11-24 的错误假设）：
          上一版这里写"仿真里 URDF 没有 rslidar 这一节关节"，**与事实相反**——
-         `gazebo_sim/urdf/lite3_planar.urdf.xacro:55-59` 有 base_to_rslidar，
+         `gazebo_sim/assets/robots/lite3/urdf/lite3_planar.urdf.xacro:55-59` 有 base_to_rslidar，
          z=0.34、pitch=15°，由 robot_state_publisher 发布，这是 R409 定下的真实安装几何。
          于是同一条 (base_link→rslidar) 被两处发布、值不同，/tf_static 后到者覆盖，
          点云平移在 0 与 0.34 m 之间翻转。唯一权威＝URDF 与 R409 裁决，

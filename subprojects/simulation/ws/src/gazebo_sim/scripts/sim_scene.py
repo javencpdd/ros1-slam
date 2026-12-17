@@ -32,7 +32,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-WORLDS = Path(__file__).resolve().parent.parent / 'stairstudy' / 'worlds'
+WORLDS = Path(__file__).resolve().parent.parent / 'assets' / 'maps' / 'fixtures'
 PREFIX = 'stair_lab_'
 DEFAULT_STATE = Path('/tmp/sim_scene_state.json')
 

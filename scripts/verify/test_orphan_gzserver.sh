@@ -24,7 +24,7 @@ fi
 
 # ---------- 用例 2：孤儿（进程在、master 无 /gazebo）⇒ DRY 干跑应识别并给出计划 ----------
 # 造一个 argv 含 m1_world 与 __name:=gazebo 的替身进程
-bash -c 'exec -a "gzserver -e ode /opt/ros1-slam/ws/.profiles/x86_sim/src/gazebo_sim/worlds/m1_world.world __name:=gazebo" sleep 120' &
+bash -c 'exec -a "gzserver -e ode /opt/ros1-slam/ws/.profiles/x86_sim/src/gazebo_sim/assets/maps/worlds/m1_world.world __name:=gazebo" sleep 120' &
 FAKE_PID=$!
 sleep 1
 out=$(PGREP_CMD_="pgrep -f worlds/m1_world.world" ROSNODE_CMD_="true" DRY=1 bash "$ORPHAN" 2>&1); rc=$?

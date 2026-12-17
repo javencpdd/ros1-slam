@@ -12,8 +12,8 @@
   <arg name="profile" default="flat"/>
   <arg name="estimator" default="super_lio"/>  <!-- super_lio（默认）| faster_lio（显式对比）；透传 m2_mapping.launch -->
   <arg name="gui" default="false"/>
-  <arg name="flat_world" default="$(find gazebo_sim)/worlds/m1_world.world"/>
-  <arg name="ramp_world" default="$(find gazebo_sim)/worlds/ramp_scan10.world"/>
+  <arg name="flat_world" default="$(find gazebo_sim)/assets/maps/worlds/m1_world.world"/>
+  <arg name="ramp_world" default="$(find gazebo_sim)/assets/maps/worlds/ramp_scan10.world"/>
   <arg name="flat_adv" default="$(find scan_planner)/launch/advanced_param.xml"/>
   <arg name="slope_adv" default="$(find scan)/launch/scan_advanced_param_slope.xml"/>
   <arg name="flat_cloud" default="/LIO/clouds_lidar"/>

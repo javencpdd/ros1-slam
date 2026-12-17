@@ -53,8 +53,8 @@ class StackWhitelistTest(unittest.TestCase):
         self.assertEqual(study['world'], 'test_yard.world')
         self.assertIn('{world}', study['cmd_template'])
         for choice in study['world_choices']:
-            self.assertTrue((package / 'stairstudy/worlds' / choice['file']).exists(), choice['file'])
-        self.assertTrue((package / 'stairstudy/worlds/test_yard.world').exists())
+            self.assertTrue((package / 'assets/maps/fixtures' / choice['file']).exists(), choice['file'])
+        self.assertTrue((package / 'assets/maps/fixtures/test_yard.world').exists())
 
     def test_build_stack_command_whitelist(self):
         stack = self.stacks['sim_m1']

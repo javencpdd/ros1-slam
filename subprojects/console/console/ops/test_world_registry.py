@@ -44,7 +44,7 @@ class WorldRegistryTest(unittest.TestCase):
         self.assertNotIn('nist_stairs_120', self.worlds)
         self.assertTrue(all(item['id'].startswith('stair_lab_')
                             for item in self.registry['fixture_worlds']))
-        self.assertIn('ws/src/gazebo_sim/worlds/nist_stairs_120.world',
+        self.assertIn('ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120.world',
                       {item['path'] for item in self.registry['legacy_worlds']})
         self.assertEqual(REG.map_bindings(self.registry)['two_floor_nav']['world_id'], 'open')
 
@@ -125,7 +125,7 @@ class WorldRegistryTest(unittest.TestCase):
                 key = (stack_name, choice['file'])
                 self.assertIn(key, bindings, key)
                 world = self.worlds[bindings[key]]
-                expected = choice.get('path') or ('stairstudy/worlds/' + choice['file'])
+                expected = choice.get('path') or ('assets/maps/fixtures/' + choice['file'])
                 self.assertTrue(world['path'].endswith(expected))
             if stack.get('world_choices'):
                 continue
@@ -147,7 +147,7 @@ class WorldRegistryTest(unittest.TestCase):
         for choice in study['world_choices']:
             self.assertEqual(choice['file'], self.worlds[
                 bindings[('stairstudy', choice['file'])]]['path'].split('/')[-1])
-        self.assertTrue(self.worlds['test_yard']['path'].endswith('stairstudy/worlds/test_yard.world'))
+        self.assertTrue(self.worlds['test_yard']['path'].endswith('assets/maps/fixtures/test_yard.world'))
         for item in self.registry['fixture_worlds']:
             self.assertNotIn(item['path'], {w['path'] for w in self.registry['legacy_worlds']})
 

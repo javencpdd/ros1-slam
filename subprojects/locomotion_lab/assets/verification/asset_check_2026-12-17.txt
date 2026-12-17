@@ -1,0 +1,25 @@
+# M20 仿真资产入库验收探针读数
+任务: T-20261217-06  时间: 2026-12-17 16:43:10 CST
+
+## 1. MJCF 网格引用命中（17 项）
+mjcf_mesh_hit=17 miss=0
+urdf_mesh_hit=17 miss=0
+
+## 2. ONNX 权重 SHA256
+d2365801b05d0bee208eb2699d4553bf58a66d5cba92f5922eac231e5f9f9bb1  subprojects/locomotion_lab/assets/policies/lite3_policy.onnx
+031e24ddd85c6383483391c97e00f88323445272f4a3a4a276f0457dc3b65d33  subprojects/locomotion_lab/assets/policies/policy_NEW_20260729.onnx
+338cc3083af356119b76113ab0e6ad720ae98d4e2059aba5133303e806c88ad1  subprojects/locomotion_lab/assets/policies/policy_OLD_20260225_AOS.onnx
+
+## 3. 网格内容一致性（源 temp 副本 vs 落位，逐件哈希去掉路径列后全等）
+content_hash_aggregate=17d03592de06d5b057772c4f6c11b47022139645fb9318e8c306c3fdf37ea78b
+注：带路径列的 sha256 汇总（4e71609b…）只作当次快照，跨目录不可比，故改用逐件内容哈希核对。
+
+## 4. 资产文件总数
+55
+
+## 5. 未改既有 runner / M20 能力声明核对
+0
+101:    "m20": {
+102-      "supported": false,
+103-      "reason": "M20 hardware/protocol/ROS adapter is not implemented; Lite3 configuration is not an M20 adapter",
+104-      "roots": []

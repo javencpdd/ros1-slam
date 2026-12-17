@@ -5,7 +5,7 @@
        隔离域：由调用方（m2_smoke.sh）设 ROS_MASTER_URI=11313 / GAZEBO_MASTER_URI=11355；本 launch 不设，保持可复用。 -->
   <arg name="gui" default="false"/>
   <arg name="payload_dir" default="$(find gazebo_sim)"/>
-  <arg name="world" default="$(arg payload_dir)/worlds/m1_world.world"/>
+  <arg name="world" default="$(arg payload_dir)/assets/maps/worlds/m1_world.world"/>
   <arg name="model_path" default="$(arg payload_dir)/../../../../data/maps/worlds"/>
   <arg name="spawn_x" default="0"/>
   <arg name="spawn_y" default="0"/>
@@ -39,7 +39,7 @@
     <env name="GAZEBO_MODEL_PATH" value="$(arg model_path):/usr/share/gazebo-11/models:$(optenv GAZEBO_MODEL_PATH)"/>
   </include>
 
-  <param name="robot_description" command="$(find xacro)/xacro $(arg payload_dir)/urdf/lite3_planar.urdf.xacro gt_odom_frame:=$(arg gt_odom_frame) gt_base_frame:=$(arg gt_base_frame) gt_odom_topic:=$(arg gt_odom_topic)"/>
+  <param name="robot_description" command="$(find xacro)/xacro $(arg payload_dir)/assets/robots/lite3/urdf/lite3_planar.urdf.xacro gt_odom_frame:=$(arg gt_odom_frame) gt_base_frame:=$(arg gt_base_frame) gt_odom_topic:=$(arg gt_odom_topic)"/>
   <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
   <node name="spawn_planar" pkg="gazebo_ros" type="spawn_model"
         args="-urdf -param robot_description -model lite3_planar -x $(arg spawn_x) -y $(arg spawn_y) -z $(arg spawn_z) -Y $(arg spawn_yaw)"/>

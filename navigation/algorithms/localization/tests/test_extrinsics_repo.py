@@ -13,7 +13,7 @@ PRODUCTION_LIO = (REPO / 'navigation/robots/bringup/config/mapping/'
                   'faster_lio.yaml')
 SIM_LIO = (REPO / 'subprojects/simulation/ws/src/gazebo_sim/config/'
            'faster_lio_sim.yaml')
-URDF = (REPO / 'subprojects/simulation/ws/src/gazebo_sim/urdf/'
+URDF = (REPO / 'subprojects/simulation/ws/src/gazebo_sim/assets/robots/lite3/urdf/'
         'lite3_planar.urdf.xacro')
 
 REAL = dict(execution_mode='real_robot', robot_model='robot', sensor_set='mid360',

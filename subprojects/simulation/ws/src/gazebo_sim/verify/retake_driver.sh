@@ -123,7 +123,7 @@ sec_pre() {
   rebaseline
   snap start
   log "  指纹（载体＋被测件＋配套件）："; sha256sum "$PKG/verify/m2_smoke.sh" "$PKG/verify/m2_exitclean_lib.sh" \
-    "$PKG/urdf/lite3_planar.urdf.xacro" "$PKG/src/planar_drive.cpp" "$ROOT/ws/devel/lib/liblite3_planar_drive.so" \
+    "$PKG/assets/robots/lite3/urdf/lite3_planar.urdf.xacro" "$PKG/src/planar_drive.cpp" "$ROOT/ws/devel/lib/liblite3_planar_drive.so" \
     "$PKG/verify/v_pose_source.sh" "$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch" | tee "$OUT/sha_inputs.txt"
   return 0
 }

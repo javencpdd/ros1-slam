@@ -5,7 +5,7 @@
 为何存在：G 稿 §5 判别力矩阵断言「坡度与台阶高都分不开『可上楼梯 vs 矮墙/梯侧壁』，能分的是
 踏步深度＋周期性」，而这句话到 2026-10-09 为止只有论证、没有数值。本件把它变成可跑的样本。
 性质：**纯离线**。零 ROS 节点、零在册端口、零 gazebo/roslaunch、不改任何在册件；
-生成的 world 只写进本目录 worlds/：
+生成的 world 只写进 gazebo_sim/assets/maps/fixtures/：
   - `test_yard.world`：统一测试场，8 个单资产同场布局，供 `stairstudy.launch` 默认与 Console 展示；
   - `stair_lab_<name>.world`（含空白对照 `stair_lab_blank.world`）：单变量世界，仅作离线预检/回归夹具，
     不作为 Console 页面选项；在册 m1_world.world 为红线件，一字不动。
@@ -214,7 +214,7 @@ WORLD_TMPL = """<?xml version="1.0"?>
   <world name="stair_lab">
     <!-- stair_lab_%s —— 由 stairstudy/fixtures.py 生成（离线候选件，**不被任何在册 launch 引用**）
          场景：%s
-         请勿与 worlds/m1_world.world 混用：后者是红线件（各跑 world_before/after.sha 对它取指纹）。 -->
+         请勿与 assets/maps/worlds/m1_world.world 混用：后者是红线件（各跑 world_before/after.sha 对它取指纹）。 -->
     <include><uri>model://ground_plane</uri></include>
     <include><uri>model://sun</uri></include>
 %s
@@ -233,7 +233,7 @@ YARD_TMPL = """<?xml version="1.0"?>
     <!-- test_yard.world —— 由 stairstudy/fixtures.py 生成（统一测试场，Console stairstudy 栈默认）
          同场布局：%s
          8 个单资产按 2 列 × 4 行摆放（列距 %.1f m、行距 %.1f m）；空控 blank 不含几何未入场。
-         请勿与 worlds/m1_world.world 混用：后者是红线件（各跑 world_before/after.sha 对它取指纹）。 -->
+         请勿与 assets/maps/worlds/m1_world.world 混用：后者是红线件（各跑 world_before/after.sha 对它取指纹）。 -->
     <include><uri>model://ground_plane</uri></include>
     <include><uri>model://sun</uri></include>
 %s
@@ -281,7 +281,7 @@ if __name__ == "__main__":
     import os, sys
     here = os.path.dirname(os.path.abspath(__file__))
     if "--emit" in sys.argv:
-        for p, n in emit_worlds(os.path.join(here, "worlds")):
+        for p, n in emit_worlds(os.path.join(here, "..", "assets", "maps", "fixtures")):
             print("WROTE %s links=%d" % (os.path.relpath(p, here), n))
     else:
         for name, fx in scenarios():

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-XML = '/work/Lite3_rl_deploy-main/third_party/deep_robotics_model/Lite3/Lite3_mjcf/mjcf/Lite3.xml'
+XML = str(Path(__file__).resolve().parents[1] / 'assets/lite3/models/mjcf/Lite3.xml')
 DEBUG_CONTACTS = os.environ.get('CRAWL_CONTACTS') == '1'
 STEP_FRONT_X = 1.0   # Lite3_step10.xml 台阶前沿（世界系）
 LEGS = ('FL', 'FR', 'HL', 'HR')

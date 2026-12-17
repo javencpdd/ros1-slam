@@ -36,9 +36,9 @@ if [ -z "$SIM_PREFIX" ] || [ ! -f "$SIM_PREFIX/setup.bash" ]; then
   exit 2
 fi
 SIM_SHARE="$SIM_PREFIX/share/gazebo_sim"
-WORLD="${WORLD:-$SIM_SHARE/worlds/m1_world.world}"
+WORLD="${WORLD:-$SIM_SHARE/assets/maps/worlds/m1_world.world}"
 [ -f "$WORLD" ] || missing "世界文件缺件: $WORLD"
-[ -f "$SIM_SHARE/urdf/lite3_planar.urdf.xacro" ] || missing "载体 URDF 缺件: $SIM_SHARE/urdf/lite3_planar.urdf.xacro"
+[ -f "$SIM_SHARE/assets/robots/lite3/urdf/lite3_planar.urdf.xacro" ] || missing "载体 URDF 缺件: $SIM_SHARE/assets/robots/lite3/urdf/lite3_planar.urdf.xacro"
 [ -f "$SIM_PREFIX/lib/liblite3_planar_drive.so" ] || missing "载体插件缺件: $SIM_PREFIX/lib/liblite3_planar_drive.so"
 [ -f "$SIM_PREFIX/lib/liblivox_laser_simulation.so" ] || missing "激雷达插件缺件: $SIM_PREFIX/lib/liblivox_laser_simulation.so"
 SCAN_TABLE="$SIM_PREFIX/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv"
@@ -148,7 +148,7 @@ else
   fail "未找到 gzserver 进程"
 fi
 grep -a "load csv file name:" "$LOG" | tail -1 | tee -a "$RESULT" "$OUT/resource_sources.txt" || fail "日志未见激光扫描表加载行"
-sha256sum "$WORLD" "$SIM_SHARE/urdf/lite3_planar.urdf.xacro" "$SIM_PREFIX/lib/liblite3_planar_drive.so" "$SIM_PREFIX/lib/liblivox_laser_simulation.so" "$SCAN_TABLE" 2>/dev/null | tee -a "$OUT/resource_sources.txt" || true
+sha256sum "$WORLD" "$SIM_SHARE/assets/robots/lite3/urdf/lite3_planar.urdf.xacro" "$SIM_PREFIX/lib/liblite3_planar_drive.so" "$SIM_PREFIX/lib/liblivox_laser_simulation.so" "$SCAN_TABLE" 2>/dev/null | tee -a "$OUT/resource_sources.txt" || true
 timeout 10 rosservice call /gazebo/get_world_properties "{}" > "$OUT/world_properties.txt" 2>&1 || timeout 10 gz model -m > "$OUT/world_properties.txt" 2>&1 || true
 grep -q "lite3_planar" "$OUT/world_properties.txt" || fail "世界模型清单未见 lite3_planar（见 world_properties.txt）"
 rosnode list > "$OUT/nodes.txt" 2>&1 || true

@@ -1,11 +1,19 @@
 # Lite3 MuJoCo dynamics probes
 
-> 最新更新时间：2026-11-30 CST。现行规划见仓库[v9.1 正式计划书](../../../../../../note/计划书v9.1/README.md)；本目录只提供声明范围内的仿真 runner。
+> 最新更新时间：2026-12-17 CST。现行规划见仓库[v9.1 正式计划书](../../../../../../note/计划书v9.1/README.md)；本目录只提供声明范围内的仿真 runner。
 
 These self-authored runners consume external Lite3 MJCF/mesh and ONNX policy
 assets by path. They never overwrite those assets. Physics runners require MuJoCo and NumPy; ONNX policy runners also require
 ONNX Runtime. Pure negative controls do not establish target-engine execution.
 Results describe simulation only.
+
+## 模型路径（2026-12-17 起）
+
+Lite3 模型已在仓内归档：`../assets/lite3/models/mjcf/Lite3.xml`（含 `meshes/` 4 STL）。
+`mj_step_baseline.py` 与 `crawl_gait.py` 的 `--xml` 缺省值已指向该归档（按 `__file__` 相对定位，
+不依赖 cwd 或 `/work`、`/home/jack/temp`）。MuJoCo 测试可直接用默认路径，无需再复制模型到临时目录。
+其余 runner（如 `mj_dreamwaq_walk.py`）仍按 `--xml` 显式传参，示例见下文；传上归档路径即可。
+`--step-xml`、`--policy` 的历史 `/work` 默认值仍为占位，运行时须显式传实际路径。
 
 ## Obstacles on a step face
 

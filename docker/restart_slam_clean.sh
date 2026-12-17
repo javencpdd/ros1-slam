@@ -16,7 +16,7 @@ $C cp scripts/sim/slam_view.rviz sim-viz:/tmp/slam_view.rviz
 $C exec -T -u 0 sim-viz bash -lc 'chmod 0755 /tmp/map_camera_init_tf.py; chmod 0644 /tmp/slam_view.rviz'
 
 echo "[3/7] 起 m1 平地场景"
-$C exec -T sim-viz bash -lc 'setsid nohup bash -c "source /opt/ros/noetic/setup.bash; source /opt/ros1-slam/ws/devel/setup.bash; export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/subprojects/simulation/ws/src:/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/worlds; export GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/subprojects/simulation/ws/src; export DISPLAY=:1; roslaunch gazebo_sim m1_gazebo.launch gui:=true > /opt/ros1-slam/logs/slam_gazebo.log 2>&1" >/dev/null 2>&1 &'
+$C exec -T sim-viz bash -lc 'setsid nohup bash -c "source /opt/ros/noetic/setup.bash; source /opt/ros1-slam/ws/devel/setup.bash; export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/subprojects/simulation/ws/src:/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds; export GAZEBO_RESOURCE_PATH=/usr/share/gazebo-11:/opt/ros1-slam/subprojects/simulation/ws/src; export DISPLAY=:1; roslaunch gazebo_sim m1_gazebo.launch gui:=true > /opt/ros1-slam/logs/slam_gazebo.log 2>&1" >/dev/null 2>&1 &'
 sleep 45
 
 echo "[4/7] 起 super_lio（默认，重新初始化，清掉静止漂移）"
