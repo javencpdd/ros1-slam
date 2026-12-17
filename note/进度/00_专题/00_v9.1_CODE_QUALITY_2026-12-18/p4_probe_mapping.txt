@@ -1,0 +1,16 @@
+PASS layer old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
+  sha256_before=bytes
+PASS boxface old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
+  sha256_before=bytes
+PASS cloud_map old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
+  sha256_before=bytes
+PASS geom old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
+  sha256_before=bytes
+PASS prepost old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
+  sha256_before=bytes
+PASS body_frame old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
+  sha256_before=bytes
+OVERALL PASS
+
+# syntax check: bash -n v_scan_p4_*_probe.sh v_scan_p4_probe_common.sh -> rc=0
+BASH_N_ALL_PASS

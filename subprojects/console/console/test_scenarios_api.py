@@ -2,14 +2,9 @@
 """Console scenario catalog / dispatch API tests (offline, plan mode on host)."""
 import json
 import os
-import socket
-import subprocess
 import sys
-import tempfile
 import time
 import unittest
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -17,58 +12,17 @@ AGENT = HERE / 'agent.py'
 REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 import scenarios  # noqa: E402
+from console_http_test_support import AgentServerTestCase, request  # noqa: E402
 
 
-def free_port():
-    with socket.socket() as sock:
-        sock.bind(('127.0.0.1', 0))
-        return sock.getsockname()[1]
-
-
-def request(method, url, body=None, headers=None, raw=None):
-    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
-    hdrs = {}
-    if body is not None or raw is not None:
-        hdrs['Content-Type'] = 'application/json'
-    if headers:
-        hdrs.update(headers)
-    req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            return resp.status, json.loads(resp.read().decode())
-    except urllib.error.HTTPError as error:
-        return error.code, json.loads(error.read().decode())
-
-
-class ScenariosApiTest(unittest.TestCase):
+class ScenariosApiTest(AgentServerTestCase):
     @classmethod
-    def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.data = Path(cls.tmp.name) / 'data'
-        cls.port = free_port()
-        env = dict(os.environ, V8_CONSOLE_RUN=cls.tmp.name, V8_CONSOLE_DATA=str(cls.data))
-        cls.proc = subprocess.Popen(
-            [sys.executable, str(AGENT), '--bind', '127.0.0.1', '--port', str(cls.port)],
-            env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        cls.base = 'http://127.0.0.1:%d' % cls.port
-        deadline = time.time() + 10
-        while time.time() < deadline:
-            try:
-                request('GET', cls.base + '/api/health')
-                break
-            except Exception:  # noqa: BLE001
-                time.sleep(0.2)
-        else:
-            raise RuntimeError('agent did not start')
+    def prepare(cls, root):
+        cls.data = root / 'data'
 
     @classmethod
-    def tearDownClass(cls):
-        cls.proc.terminate()
-        try:
-            cls.proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            cls.proc.kill()
-        cls.tmp.cleanup()
+    def env(cls, root):
+        return dict(os.environ, V8_CONSOLE_RUN=str(root), V8_CONSOLE_DATA=str(cls.data))
 
     def body(self, key='scenario-key-0001', **over):
         payload = {

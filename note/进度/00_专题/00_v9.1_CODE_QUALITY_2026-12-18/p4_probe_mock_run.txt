@@ -1,0 +1,7 @@
+P4 wrapper mock-run (ROOT=/tmp/p4_mock; only source line patched to avoid /opt/ros; stubs for ROS commands; fake probe prints verdict)
+layer rc=0 json=ly.json verdict=P4 三层分离探针 = PASS|fake-ok
+boxface rc=0 json=bx.json verdict=P4 箱体OBB探针 = PASS|fake-ok
+cloud_map rc=0 json=cm.json verdict=P4 云/图分层探针 = PASS|fake-ok
+geom rc=0 json=gm.json verdict=P4 几何对齐探针 = PASS|fake-ok
+prepost rc=0 json=pp.json verdict=P4 四层刷分探针 = PASS|fake-ok
+body_frame rc=0 json=bf.json verdict=P4 机体系归属探针 = PASS|fake-ok

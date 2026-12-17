@@ -19,17 +19,37 @@ import json
 import os
 import tf
 import signal
-import sys
+
+ZH_LABELS = {
+    'even_low_speed': '平地低速步态',
+    'even_medium_speed': '平地中速步态',
+    'uneven_high_step': '越障高踏步步态',
+    'order': '位点编号:',
+    'receive': '获取位点',
+    'record': '记录位点',
+}
+EN_LABELS = {
+    'even_low_speed': 'even slow gait',
+    'even_medium_speed': 'even medium gait',
+    'uneven_high_step': 'uneven high step gait',
+    'order': 'location number:',
+    'receive': 'get location',
+    'record': 'record location',
+}
 
 break_flag = False
+
+
 def signal_handler(sig, frame):
     global break_flag
     break_flag = True
     sys.exit(0)
 
+
 class LocationRecorder(QWidget):
-    def __init__(self):
+    def __init__(self, labels=None):
         super(LocationRecorder, self).__init__()
+        self.labels = labels or ZH_LABELS
         self.InitUI()
         self.robot_record_pose = None
         self.option = None
@@ -37,19 +57,20 @@ class LocationRecorder(QWidget):
         self.show()
 
     def InitUI(self):
+        labels = self.labels
         self.setWindowTitle('DR Location Recorder')
 
         self.layout = QVBoxLayout()
         self.option_layout = QHBoxLayout()
-        self.even_low_speed_radio_button = QRadioButton('平地低速步态')
+        self.even_low_speed_radio_button = QRadioButton(labels['even_low_speed'])
         self.option_layout.addWidget(self.even_low_speed_radio_button)
-        self.even_medium_speed_radio_button = QRadioButton('平地中速步态')
+        self.even_medium_speed_radio_button = QRadioButton(labels['even_medium_speed'])
         self.option_layout.addWidget(self.even_medium_speed_radio_button)
-        self.uneven_high_step_radio_button = QRadioButton("越障高踏步步态")
+        self.uneven_high_step_radio_button = QRadioButton(labels['uneven_high_step'])
         self.option_layout.addWidget(self.uneven_high_step_radio_button)
 
         self.order_layout = QHBoxLayout()
-        self.order_layout.addWidget(QLabel("位点编号:"))
+        self.order_layout.addWidget(QLabel(labels['order']))
         self.order_edit = QLineEdit("")
         self.order_edit.setValidator(QIntValidator())
         self.order_layout.addWidget(self.order_edit)
@@ -59,9 +80,9 @@ class LocationRecorder(QWidget):
         self.even_low_speed_radio_button.setChecked(True)
 
         self.record_layout = QHBoxLayout()
-        self.receive_button = QPushButton("获取位点")
+        self.receive_button = QPushButton(labels['receive'])
         self.record_layout.addWidget(self.receive_button)
-        self.record_button = QPushButton("记录位点")
+        self.record_button = QPushButton(labels['record'])
         self.record_layout.addWidget(self.record_button)
 
         self.layout.addLayout(self.option_layout)
@@ -89,8 +110,8 @@ class LocationRecorder(QWidget):
             }
             self.robot_record_pose = msg_dict
             return True
-        except tf.Exception as e:
-            print ("listen to tf failed")
+        except tf.Exception:
+            print("listen to tf failed")
             return False
 
     def UpdateOption(self):
@@ -118,17 +139,20 @@ class LocationRecorder(QWidget):
             "robot_pose": self.robot_record_pose,
             "option": self.option,
         }
-        data_dir = str(os.path.dirname(os.path.abspath(__file__))) + "/../data"
+        data_dir = os.path.dirname(os.path.abspath(__file__)) + "/../data"
         os.system("mkdir -p " + data_dir)
         data_dir = data_dir + "/" + str(order) + ".json"
         with open(data_dir, "w+") as out:
             json.dump(new_record, out, indent=4)
 
-if __name__ == "__main__":
-    signal.signal(signal.SIGINT, signal_handler)
 
+def main(labels=None):
+    signal.signal(signal.SIGINT, signal_handler)
     app = QApplication(sys.argv)
     rospy.init_node("location_recorder")
-    lr = LocationRecorder()
+    LocationRecorder(labels)
     sys.exit(app.exec_())
 
+
+if __name__ == "__main__":
+    main()

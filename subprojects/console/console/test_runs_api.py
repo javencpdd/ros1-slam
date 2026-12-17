@@ -3,11 +3,7 @@
 import hashlib
 import json
 import os
-import socket
-import subprocess
 import sys
-import tempfile
-import time
 import unittest
 import urllib.error
 import urllib.request
@@ -15,14 +11,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 AGENT = HERE / 'agent.py'
+sys.path.insert(0, str(HERE))
+from console_http_test_support import AgentServerTestCase, request  # noqa: E402
 SUITES = ['mapping.map_service', 'local.contract']
 CRITERIA = ['E0-a', 'E0-b']
-
-
-def free_port():
-    with socket.socket() as sock:
-        sock.bind(('127.0.0.1', 0))
-        return sock.getsockname()[1]
 
 
 def bundle(suite_ids=None, records=None, spec_digest=None):
@@ -37,11 +29,12 @@ def bundle(suite_ids=None, records=None, spec_digest=None):
             'records': records}
 
 
-class RunsApiTest(unittest.TestCase):
+class RunsApiTest(AgentServerTestCase):
+    ready_path = '/api/runs'
+
     @classmethod
-    def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.runs = Path(cls.tmp.name) / 'runs'
+    def prepare(cls, root):
+        cls.runs = root / 'runs'
         cls.runs.mkdir()
         (cls.runs / 'ok.json').write_text(json.dumps(bundle()))
         (cls.runs / 'multi.json').write_text(json.dumps(bundle(records=[
@@ -51,34 +44,16 @@ class RunsApiTest(unittest.TestCase):
             {'suite_id': SUITES[0], 'status': 'PASS', 'rc': 0}])))
         (cls.runs / 'baddigest.json').write_text(json.dumps(bundle(
             spec_digest='deadbeefdead')))
-        cls.port = free_port()
-        env = dict(os.environ, V8_CONSOLE_RUN=cls.tmp.name,
-                   V8_RUN_RECORDS_DIR=str(cls.runs))
-        cls.proc = subprocess.Popen(
-            [sys.executable, str(AGENT), '--bind', '127.0.0.1', '--port', str(cls.port)],
-            env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        deadline = time.time() + 10
-        while time.time() < deadline:
-            try:
-                json.loads(urllib.request.urlopen(
-                    'http://127.0.0.1:%d/api/runs' % cls.port, timeout=3).read())
-                break
-            except Exception:  # noqa: BLE001
-                time.sleep(0.2)
 
     @classmethod
-    def tearDownClass(cls):
-        cls.proc.terminate()
-        try:
-            cls.proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            cls.proc.kill()
-        cls.tmp.cleanup()
+    def env(cls, root):
+        return dict(os.environ, V8_CONSOLE_RUN=str(root),
+                    V8_RUN_RECORDS_DIR=str(cls.runs))
 
     def get_runs(self):
-        with urllib.request.urlopen('http://127.0.0.1:%d/api/runs' % self.port,
-                                    timeout=5) as resp:
-            return {r['file']: r for r in json.loads(resp.read())['runs']}
+        code, payload = request('GET', self.base + '/api/runs')
+        self.assertEqual(code, 200)
+        return {r['file']: r for r in payload['runs']}
 
     def test_valid_bundle_counts_and_digest(self):
         runs = self.get_runs()

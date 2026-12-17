@@ -2,72 +2,23 @@
 """R4-03B: task API idempotency / auth boundary / JSONL audit (offline, no ROS)."""
 import json
 import os
-import socket
 import stat
 import subprocess
 import sys
-import tempfile
-import time
 import unittest
-import urllib.error
 import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 AGENT = HERE / 'agent.py'
+sys.path.insert(0, str(HERE))
+from console_http_test_support import AgentServerTestCase, get, post  # noqa: E402
 
 
-def free_port():
-    with socket.socket() as sock:
-        sock.bind(('127.0.0.1', 0))
-        return sock.getsockname()[1]
-
-
-def post(url, body, headers=None, raw=None):
-    data = raw if raw is not None else json.dumps(body).encode()
-    hdrs = {'Content-Type': 'application/json'}
-    if headers:
-        hdrs.update(headers)
-    req = urllib.request.Request(url, data=data, headers=hdrs)
-    try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            return resp.status, json.loads(resp.read().decode())
-    except urllib.error.HTTPError as error:
-        return error.code, json.loads(error.read().decode())
-
-
-def get(url):
-    with urllib.request.urlopen(url, timeout=5) as resp:
-        return resp.status, json.loads(resp.read().decode())
-
-
-class TasksApiTest(unittest.TestCase):
+class TasksApiTest(AgentServerTestCase):
     @classmethod
-    def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.port = free_port()
-        env = dict(os.environ, V8_CONSOLE_RUN=cls.tmp.name)
-        cls.proc = subprocess.Popen(
-            [sys.executable, str(AGENT), '--bind', '127.0.0.1', '--port', str(cls.port)],
-            env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        deadline = time.time() + 10
-        while time.time() < deadline:
-            try:
-                get('http://127.0.0.1:%d/api/health' % cls.port)
-                break
-            except Exception:  # noqa: BLE001
-                time.sleep(0.2)
-        else:
-            raise RuntimeError('agent did not start')
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.proc.terminate()
-        try:
-            cls.proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            cls.proc.kill()
-        cls.tmp.cleanup()
+    def env(cls, root):
+        return dict(os.environ, V8_CONSOLE_RUN=str(root))
 
     def body(self, key='key-0001', **over):
         payload = {
