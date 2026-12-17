@@ -1,6 +1,8 @@
 {
   "root": "/tmp/ros1-slam-metrics-before",
-  "tracked_source_files": 1588,
+  "tracked_source_files": 1589,
+  "zero_token_skipped": 40,
+  "unclassified_code_files": [],
   "clone_params": {
     "k": 20,
     "min_tokens": 60
@@ -8,25 +10,25 @@
   "summary": [
     {
       "label": "all_effective_including_vendor",
-      "files": 1588,
-      "raw_lines": 323103,
-      "lines": 227752,
-      "tokens": 2407185,
+      "files": 1589,
+      "raw_lines": 323467,
+      "lines": 228052,
+      "tokens": 2411502,
       "dup_tokens": 421533,
-      "token_dup_rate": 17.51,
+      "token_dup_rate": 17.48,
       "dup_lines": 41414,
-      "line_dup_rate": 18.18
+      "line_dup_rate": 18.16
     },
     {
       "label": "all_effective_first_party",
-      "files": 1024,
-      "raw_lines": 168142,
-      "lines": 138763,
-      "tokens": 1524653,
+      "files": 1025,
+      "raw_lines": 168506,
+      "lines": 139063,
+      "tokens": 1528970,
       "dup_tokens": 199643,
-      "token_dup_rate": 13.09,
+      "token_dup_rate": 13.06,
       "dup_lines": 19193,
-      "line_dup_rate": 13.83
+      "line_dup_rate": 13.8
     },
     {
       "label": "core_business",
@@ -52,14 +54,14 @@
     },
     {
       "label": "deploy_and_support",
-      "files": 65,
-      "raw_lines": 9027,
-      "lines": 7219,
-      "tokens": 72935,
+      "files": 66,
+      "raw_lines": 9391,
+      "lines": 7519,
+      "tokens": 77252,
       "dup_tokens": 2731,
-      "token_dup_rate": 3.74,
+      "token_dup_rate": 3.54,
       "dup_lines": 243,
-      "line_dup_rate": 3.37
+      "line_dup_rate": 3.23
     },
     {
       "label": "vendor_internalized",
@@ -97,7 +99,7 @@
   ],
   "categories": {
     "core": 345,
-    "deploy": 65,
+    "deploy": 66,
     "tests": 614,
     "vendor": 564
   },

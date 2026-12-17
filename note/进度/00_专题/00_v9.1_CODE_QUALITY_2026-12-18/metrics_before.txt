@@ -1,14 +1,14 @@
 root: /tmp/ros1-slam-metrics-before
-tracked_source_files: 1588
-categories: core=345 deploy=65 tests=614 vendor=564
+tracked_source_files: 1589 zero_token_skipped: 40 unclassified_code_files: []
+categories: core=345 deploy=66 tests=614 vendor=564
 
 METRIC SUMMARY (token/line clone coverage; normalized tokens k=20 min=60)
 category                             files   raw_ln  code_ln    tokens dup_tokens tok_rate dup_lines line_rate
-all_effective_including_vendor        1588   323103   227752   2407185     421533   17.51%     41414   18.18%
-all_effective_first_party             1024   168142   138763   1524653     199643   13.09%     19193   13.83%
+all_effective_including_vendor        1589   323467   228052   2411502     421533   17.48%     41414   18.16%
+all_effective_first_party             1025   168506   139063   1528970     199643   13.06%     19193   13.80%
 core_business                          345    63985    53137    565597      48446    8.57%      4530    8.53%
 automated_tests                        614    95130    78407    886121     148466   16.75%     14420   18.39%
-deploy_and_support                      65     9027     7219     72935       2731    3.74%       243    3.37%
+deploy_and_support                      66     9391     7519     77252       2731    3.54%       243    3.23%
 vendor_internalized                    564   154961    88989    882532     221890   25.14%     22221   24.97%
 backend_programs                       328    56993    46800    476989      41813    8.77%      3997    8.54%
 common_modules                          87    11996     9794     98700       6682    6.77%       681    6.95%

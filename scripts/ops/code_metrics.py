@@ -52,6 +52,7 @@ TEST_SUPPORT_RE = re.compile(r'(^|/)[^/]*test_support[^/]*\.(py|sh)$')
 DEPLOY_PREFIXES = (
     'docker/', 'scripts/', 'tooling/', 'web/serve.py', 'web/build.py', 'web/publish.sh',
     'subprojects/console/scripts/', 'subprojects/simulation/scripts/',
+    'subprojects/simulation/tools/',
 )
 CORE_PREFIXES = (
     'navigation/', 'subprojects/console/console/', 'subprojects/visualization/',
@@ -242,11 +243,14 @@ def summarize(label, items, cov_tokens, cov_lines):
 
 def collect(root):
     files = []
+    zero_token_skipped = 0
+    unclassified = []
     for rel in git_files(root):
         if Path(rel).suffix.lower() not in CODE_EXTS or is_excluded(rel):
             continue
         cat = category(rel)
         if cat is None:
+            unclassified.append(rel)
             continue
         path = root / rel
         if not path.exists():
@@ -258,6 +262,7 @@ def collect(root):
             continue
         toks, tok_lines = tokens_for(rel, text)
         if not toks:
+            zero_token_skipped += 1
             continue
         files.append({
             'rel': rel, 'cat': cat, 'toks': toks, 'tok_lines': tok_lines,
@@ -266,11 +271,11 @@ def collect(root):
             'backend': is_backend(rel, cat), 'common': is_common(rel, cat),
         })
     files.sort(key=lambda item: item['rel'])
-    return files
+    return files, zero_token_skipped, sorted(unclassified)
 
 
 def report(root, k=20, min_tokens=60, top=20):
-    files = collect(root)
+    files, zero_token_skipped, unclassified = collect(root)
     matches = find_clones(files, k, min_tokens)
     cov_tokens = defaultdict(set)
     cov_lines = defaultdict(set)
@@ -335,6 +340,8 @@ def report(root, k=20, min_tokens=60, top=20):
     result = {
         'root': str(root),
         'tracked_source_files': len(files),
+        'zero_token_skipped': zero_token_skipped,
+        'unclassified_code_files': unclassified,
         'clone_params': {'k': k, 'min_tokens': min_tokens},
         'summary': rows,
         'categories': {name: len(value) for name, value in sorted(by_cat.items())},
@@ -347,7 +354,9 @@ def report(root, k=20, min_tokens=60, top=20):
 
 def emit_text(result):
     print('root:', result['root'])
-    print('tracked_source_files:', result['tracked_source_files'])
+    print('tracked_source_files:', result['tracked_source_files'],
+          'zero_token_skipped:', result['zero_token_skipped'],
+          'unclassified_code_files:', result['unclassified_code_files'])
     print('categories:', ' '.join('%s=%d' % item for item in result['categories'].items()))
     print('\nMETRIC SUMMARY (token/line clone coverage; normalized tokens k=%d min=%d)'
           % (result['clone_params']['k'], result['clone_params']['min_tokens']))
