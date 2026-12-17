@@ -1,16 +1,8 @@
-PASS layer old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
-  sha256_before=bytes
-PASS boxface old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
-  sha256_before=bytes
-PASS cloud_map old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
-  sha256_before=bytes
-PASS geom old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
-  sha256_before=bytes
-PASS prepost old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
-  sha256_before=bytes
-PASS body_frame old_probe_path_matches=True old_name_matches=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style_fits=True
-  sha256_before=bytes
+PASS layer old_sha256=1f569a58a3539c21 new_sha256=85d73550877efecf probe_path=True old_name=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style=True
+PASS boxface old_sha256=fbc0095163991a49 new_sha256=67d2c7ca3fcf6d84 probe_path=True old_name=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style=True
+PASS cloud_map old_sha256=66c139303ff944bc new_sha256=306d53b93438a87e probe_path=True old_name=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style=True
+PASS geom old_sha256=7d65d5e2c2ef5237 new_sha256=27ba5a1de67c27cc probe_path=True old_name=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style=True
+PASS prepost old_sha256=77080d9ba9a30d99 new_sha256=1a7d05df522b260e probe_path=True old_name=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style=True
+PASS body_frame old_sha256=86a362c3d4d02433 new_sha256=0e31d1b35475234a probe_path=True old_name=True new_name=True new_env=True new_suffix=True new_outvar=True new_outfile=True new_style=True old_style=True
 OVERALL PASS
-
-# syntax check: bash -n v_scan_p4_*_probe.sh v_scan_p4_probe_common.sh -> rc=0
-BASH_N_ALL_PASS
+# bash -n v_scan_p4_*_probe.sh v_scan_p4_probe_common.sh -> rc=0 (BASH_N_ALL_PASS)
