@@ -504,5 +504,5 @@
   等算法，公共通行评估为可选输入（Console 多角色算法组合另切片）；硬约束优先、迟延保守上界/减速度保守下界；
   超时/旧数据/丢包/版本不符退化为 hold，不复用旧评估；CAP-05 完整 Route 与 FAR WaypointStream/PCT Route 语义不变；
   有限在线切片仅限仿真/测试任务、不接真机/ARM、评估恒 `grants_motion=false`。
-- **状态/出口**：离线 `traversability.public` PASS 保持；在线消费者未实现/未验收，不写 PASS；R5-01 正式出口仍「未达」，
+- **状态/出口**：离线 `traversability.public` PASS 保持；在线消费者未实现/未验收（**NOT_RUN**），不写 PASS；R5-01 正式出口仍「未达」，
   真机/ARM NOT_RUN，Safety 最终许可与冻结阈值不变。

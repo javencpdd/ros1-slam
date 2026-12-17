@@ -729,4 +729,4 @@
   CAP-05 完整 Route 与 FAR WaypointStream/PCT Route 语义不变；批准有限在线切片仅限仿真/测试任务、不接真机/ARM、
   评估恒 `grants_motion=false`。
 - **现状/出口**：离线 `traversability.public` PASS 保持（R3-05A，12 项夹具，独立 L1）；在线消费者尚未实现/
-  未验收，不写 PASS；真机/ARM NOT_RUN，R5-01 正式出口仍「未达」；不改 Safety 最终许可/冻结阈值。
+  未验收（**NOT_RUN**），不写 PASS；真机/ARM NOT_RUN，R5-01 正式出口仍「未达」；不改 Safety 最终许可/冻结阈值。
