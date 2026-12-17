@@ -58,7 +58,7 @@
 4. **MuJoCo ROS1/ROS2 桥共享核心**：新增 `mj_bridge_core.py`（模型/策略初始化、关节地址解析、观测构造/推理步进、射线扫描、速度/加速度、Odometry/JointState/Imu/LaserScan/TransformStamped 构造）；`mj_ros_bridge.py` 249→145 行、`mj_ros2_bridge.py` 217→118 行。宿主假 ROS1/ROS2 模块各跑一 tick：新旧两版消息字段、话题计数、TF、几何分组、物理时间与力矩逐字段相等（`bridge_equivalence.txt`；未启动真实 ROS/MuJoCo/ONNX 运行时）。
 5. **度量工具**：新增 `scripts/ops/code_metrics.py`，可对任意 `--root`（含 worktree）复算上述分类、token/行重复率、精确重复组与公共文件清单；本报告所有前后数字由 `--k 20 --min-tokens 60 --top 20` 生成。
 
-净行数：修改/新增源码（不含度量工具 392 行与 `compile_notes.py` 常量）净减 635 行（旧壳/重复实现删除 1,225 行、修改与共享模块新增 590 行，按 `git diff --cached --numstat` 口径）。
+净行数：修改/新增源码（不含度量工具 401 行与 `compile_notes.py` 常量）净减 635 行（旧壳/重复实现删除 1,225 行、修改与共享模块新增 590 行，按 `git diff --cached --numstat` 口径）。
 
 ## 5. 验证与边界
 
