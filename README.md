@@ -1,6 +1,6 @@
 # ros1-slam · 四足机器人 SLAM 与导航
 
-> 最新更新时间：2026-12-03 CST · 现行重构路线 v9.1
+> 最新更新时间：2026-12-18 CST · 现行重构路线 v9.1
 
 基于 ROS1/Noetic，面向 Lite3 四足机器人的激光建图、定位、规划、跟踪与安全仲裁。x86 用于 Gazebo 仿真、MuJoCo 实验和开发回归，Lite3 使用原生 ROS1 环境。
 
@@ -13,6 +13,7 @@
 | 当前源码、装配链与运行边界 | [项目架构与目录](note/架构/项目架构与目录.md) |
 | 任务、规划、定位及安全接口 | [公共接口契约](docs/contracts/README.md) · [可安装的 Schema 和校验器](navigation/interfaces/README.md) |
 | 构建、启动和调试 | [开发维护入口](note/开发维护入口.md) · [目标构建](tooling/build/README.md) · [Docker](docker/README.md) |
+| 仿真资产（M20 / Lite3 / Gazebo） | [MuJoCo 资产](subprojects/locomotion_lab/assets/README.md) · [Gazebo 资产分类索引](subprojects/simulation/资产分类索引.md) |
 | 工程规则、验收与历史证据 | [工程标准](note/架构/工程标准.md) · [版本成果与证据](note/进度/README.md) · [历史追溯](note/历史追溯入口.md) |
 
 ## 源码与迁移现状
@@ -20,8 +21,9 @@
 | 目录 | 目前的用途 |
 | --- | --- |
 | [`navigation/`](navigation/README.md) | Navigation 的目标源码根。公共契约、共享格集几何、机器人能力和轨迹校验已提供独立安装入口。 |
-| `ws/`（已清退） | 主仓过渡工作区已于 2026-12-08 清退（T-20261208-19）：源码全部在 `navigation/` 与仿真分仓，正式生成空间在 `workspaces/`。 |
+| `ws/`（已清退） | 主仓过渡工作区已于 2026-12-08 清退（T-20261208-19）：源码全部在 `navigation/` 与仿真分仓。生成空间自 2026-12-17 统一在 `/data/ros1-slam/workspaces`（`ROS1_SLAM_DATA_ROOT` 可改根），项目根的 bind 挂载已撤除。 |
 | [`subprojects/simulation/`](subprojects/simulation/README.md) · [`subprojects/console/`](subprojects/console/README.md) | 仿真使用自己的 `ws/src/` 和构建入口，控制台单独维护。 |
+| [`subprojects/locomotion_lab/assets/`](subprojects/locomotion_lab/assets/README.md) | M20 / Lite3 的 MuJoCo 只读资产（MJCF、URDF、网格、ONNX 策略），按机型分层、登记来源哈希；Gazebo 侧资产按类型见 [分类索引](subprojects/simulation/资产分类索引.md)。 |
 | [`docs/`](docs/README.md) · [`note/计划书v9.1/`](note/计划书v9.1/README.md) | 接口规格与技术入口在 `docs/`，签发设计、施工计划和实施进度集中在计划书目录。 |
 
 构建器可从目标源码生成 `workspaces/navigation/<target>/<abi>/<build-key>/` 安装空间。签发设计以根 `configs/` 收敛跨组件实例配置，以 `releases/` 或可回取的外部存储管理发布物。过渡装配配置和各组件默认参数继续随实际组件维护。地图数据留在 `data/maps/` 或批准的资产存储。[生成空间与目录分工](note/计划书v9.1/12_构建部署与依赖管理架构.md)
