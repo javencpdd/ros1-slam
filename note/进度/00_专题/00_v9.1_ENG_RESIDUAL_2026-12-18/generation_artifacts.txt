@@ -1,0 +1,63 @@
+== candidate runtime ==
+id=sha256:5fb6bb85aff0754e8a9f3af7af1a7e45c1efac1419d9bdc75cf55146a3efe69b size=9629518796 created=2026-12-18T02:13:12.830187193+08:00
+
+== generation files ==
+总计 64
+drwxr-xr-x   6 root root  4096 12月 18 02:15 .
+drwxr-xr-x 105 root root 16384 12月 18 01:56 ..
+drwxr-xr-x  59 root root  4096 12月 18 02:14 build
+-rw-------   1 root root     0 12月 18 01:56 .build.lock
+-rw-r--r--   1 root root    98 12月 18 02:00 .catkin_workspace
+drwxr-xr-x   5 root root  4096 12月 18 02:15 devel
+-rw-r--r--   1 root root 19276 12月 18 01:56 identity.json
+drwxr-xr-x   6 root root  4096 12月 18 02:15 install
+-rw-r--r--   1 root root   423 12月 18 02:15 install.ready.json
+-- identity.json
+{
+  "schema_version": 1,
+  "target": "x86_sim",
+  "ros_distro": "noetic",
+  "ros_version": 1,
+  "workspace": "/opt/ros1-slam/ws",
+  "extra_sources": [
+    "/opt/ros1-slam/subprojects/simulation/ws/src",
+    "/home/jack/ros1-slam-archive/third_party/navigation"
+  ],
+  "roots": [
+    "nav_platform",
+    "navigation_safety",
+    "ndt_odom_monitor",
+    "nav_bt",
+    "bringup",
+    "calibration",
+    "drivers",
+    "livox_ros_driver2",
+    "message_transformer",
+    "faster_lio_adapter",
+    "faster_lio",
+    "global_planning",
+    "global_far",
+    "global_pct",
+    "local_planning",
+    "local_motion",
+    "localization",
+    "hdl_localization",
+    "mcl_3dl_adapter",
+    "mcl_3dl",
+    "mcl_3
+-- install.ready.json
+{
+  "identity_sha256": "1aedb30b88d76703713dd2b1946e80f2e34b04a0d09819d0283465a905f93f1d",
+  "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install",
+  "setup_sha256": "42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9",
+  "python_inventory_sha256": "e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea"
+}
+
+
+== generation packages/extra_sources ==
+build_key d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a
+sha 1aedb30b88d76703713dd2b1946e80f2e34b04a0d09819d0283465a905f93f1d
+extra_sources ['/opt/ros1-slam/subprojects/simulation/ws/src', '/home/jack/ros1-slam-archive/third_party/navigation']
+roots 38 packages 52
+names basic,bringup,bspline_opt,calibration,description,drivers,elevation_mapping,far_planner,fast_gicp,faster_lio,faster_lio_adapter,gazebo_sim,global_far,global_pct,global_planning,hdl_global_localization,hdl_localization,kindr,kindr_ros,livox_laser_simulation,livox_ros_driver2,local_motion,local_planning,local_sensing_node,localization,map_generator,mcl_3dl,mcl_3dl_adapter,mcl_3dl_msgs,message_logger,message_transformer,mockamap,nav_bt,nav_maps,nav_msgs_ext,nav_platform,navigation_maps_service,navigation_safety,navigation_semantic,ndt_odom_monitor,ndt_omp,path_searching,plan_env,scan,scan_planner,simulation,super_lio,super_lio_adapter,task_tools,tracking,traj_utils,visibility_graph_msg
+install_ready {'identity_sha256': '1aedb30b88d76703713dd2b1946e80f2e34b04a0d09819d0283465a905f93f1d', 'install_prefix': '/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install', 'setup_sha256': '42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9', 'python_inventory_sha256': 'e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea'}

@@ -1,6 +1,6 @@
 # R4-02 Visualization 切片 A（2026-12-07）
 
-> 任务卡 `T-20261207-06` · 计划 `R4-02` 切片 A · 基线 `0f48166a` · 设计依据 [08 专项](../../计划书v9.1/08_Visualization独立可视化系统架构.md)。
+> 任务卡 `T-20261207-06` · 计划 `R4-02` 切片 A · 基线 `0f48166a` · 设计依据 [08 专项](../../../计划书v9.1/08_Visualization独立可视化系统架构.md)。
 > 本件登记：`subprojects/visualization/` 骨架、三份既有资产迁入与等价转发、R4-01C 归档回放首个可运行交付、参数化连接探针实测。
 > 证据目录：`evidence_replay/`（doctor.out、tests.out、replay_start.out、topics.txt、probe.out、replay_summary.json、layout_sha256.txt、session_processes.txt、detach.out、after_detach.txt）。
 

@@ -1,0 +1,50 @@
+== docker/test_build_entrypoints.py ==
+test_both_host_plan_entrypoints_select_x86_without_writes (__main__.BuildEntrypointTests) ... ok
+test_compose_hardening_applies_to_every_service (__main__.BuildEntrypointTests)
+回归：日志轮转 / no-new-privileges / core=0 必须落到**每一个**服务上。 ... ok
+test_compose_rosbridge_passes_master_uri_at_runtime (__main__.BuildEntrypointTests)
+回归：rosbridge 的 master URI 必须由容器运行期展开，不能是 compose 构建期替换。 ... ok
+test_compose_uses_data_bind_workspace_mounts_and_retains_no_legacy_volumes (__main__.BuildEntrypointTests) ... ok
+test_dockerfile_guard_is_first_and_rejects_core_slim_unknown (__main__.BuildEntrypointTests) ... ok
+test_dockerfile_installs_mbf_msgs_without_2d_move_base_flex (__main__.BuildEntrypointTests) ... ok
+test_gazebo_plugin_path_prefers_authoritative_sim_workspace (__main__.BuildEntrypointTests)
+回归：GAZEBO_PLUGIN_PATH 的权威仿真工作区优先序由 runtime_env 统一保证。 ... ok
+test_no_ros_build_is_clear_and_does_not_create_outputs (__main__.BuildEntrypointTests) ... ok
+test_owned_fixture_passes_argv_and_discards_all_ambient_build_inputs (__main__.BuildEntrypointTests) ... ok
+test_profile_slim_and_jobs_rejected_before_ros (__main__.BuildEntrypointTests) ... ok
+test_python_source_has_valid_ast (__main__.BuildEntrypointTests) ... ok
+test_unknown_arguments_and_plan_clean_fail_before_ros (__main__.BuildEntrypointTests) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.812s
+
+OK
+rc=0
+
+== docker/lint.sh ==
+  [OK]   RUN #12 (192 字符)
+  [OK]   RUN #13 (646 字符)
+  [OK]   RUN #14 (80 字符)
+  [OK]   RUN #15 (548 字符)
+  [OK]   RUN #16 (41 字符)
+  [OK]   RUN #17 (8 字符)
+  [OK]   RUN #18 (532 字符)
+  [OK]   RUN #19 (99 字符)
+== 2) docker-compose.yml 解析 ==
+  [OK]   compose config -q 通过
+== 3) 自带 shell 脚本 bash -n ==
+  [OK]   build.sh
+  [OK]   catkin_build.sh
+  [OK]   entrypoint.sh
+  [OK]   env.sh
+  [OK]   health.sh
+  [OK]   lint.sh
+  [OK]   profile.d-ros1-runtime.sh
+  [OK]   restart_slam_clean.sh
+  [OK]   runtime_env.sh
+  [OK]   sim.sh
+  [OK]   viz.sh
+  [OK]   xvfb_guard.sh
+
+lint 全部通过 —— 可以构建了
+rc=0

@@ -2,7 +2,7 @@
 """note/ 文档健康巡检（只读）。
 
 回答四个「越维护越乱」的问题：
-  1. 断链      —— 现行面的相对链接有没有指向不存在的文件；
+  1. 断链      —— 现行面的相对链接有没有指向不存在的文件（忽略围栏/行内代码与带 scheme 的 URL）；
   2. 孤儿      —— 有没有文档没有任何入口指向它（别人永远找不到）；
   3. 同名      —— 同一文件名出现在多个目录（看链接时极易点错）；
   4. 戳失真    —— 文内「最新更新时间」是否早于该件最后一次提交（自称比实际旧）；
@@ -51,6 +51,44 @@ def in_current(path: str) -> bool:
     return path in CUR or any(path.startswith(d + '/') for d in CUR_DIRS)
 
 
+def strip_code(text: str) -> str:
+    """去掉围栏与行内代码，避免把示例中的 `[...](...)` 当成链接。"""
+    kept = []
+    fence = None
+    for line in text.splitlines():
+        match = re.match(r'\s*(```+|~~~+)', line)
+        if match:
+            token = match.group(1)[:3]
+            if fence is None:
+                fence = token
+            elif token == fence:
+                fence = None
+            kept.append('')
+            continue
+        if fence is not None:
+            kept.append('')
+            continue
+        out = []
+        i = 0
+        while i < len(line):
+            if line[i] != '`':
+                out.append(line[i])
+                i += 1
+                continue
+            j = i
+            while j < len(line) and line[j] == '`':
+                j += 1
+            ticks = line[i:j]
+            end = line.find(ticks, j)
+            if end == -1:
+                out.append(ticks)
+                i = j
+            else:
+                i = end + len(ticks)
+        kept.append(''.join(out))
+    return '\n'.join(kept)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description='note 文档健康巡检（只读）')
     ap.add_argument('--all', action='store_true', help='连历史区一起查')
@@ -79,9 +117,9 @@ def main() -> int:
             skipped += 1
             continue
         base = Path(f).parent
-        for m in LINK_RE.finditer(body[f]):
+        for m in LINK_RE.finditer(strip_code(body[f])):
             t = m.group(1).split('#')[0].split('?')[0]
-            if not t or t.startswith(('http', 'mailto:')):
+            if not t or re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', t):
                 continue
             if not (ROOT / os.path.normpath(os.path.join(str(base), t))).exists():
                 broken.append(f'{f} → {t}')
@@ -90,9 +128,9 @@ def main() -> int:
     referenced = set()
     for f, b in body.items():
         base = Path(f).parent
-        for m in LINK_RE.finditer(b):
+        for m in LINK_RE.finditer(strip_code(b)):
             t = m.group(1).split('#')[0].split('?')[0]
-            if not t or t.startswith(('http', 'mailto:')):
+            if not t or re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', t):
                 continue
             tgt = os.path.relpath(os.path.normpath(os.path.join(str(base), t)), str(ROOT))
             referenced.add(tgt.replace(os.sep, '/'))

@@ -1,0 +1,28 @@
+== baseline HEAD ==
+8e424707b47e45d45521ddb5a53197baff38ba9a
+
+== docker images before ==
+ros1-slam:noetic 1337dfc0fc61 9GB
+ros1-slam:noetic-sim 09e40bd2d6bd 9.63GB
+ros1-slam:noetic-sim-backup-2d-20261217 a1a86ddd199a 9.9GB
+ros1-slam:noetic-sim-builder 17f2ebb4da3f 7.64GB
+ros1-slam:noetic-sim-builder-backup-2d-20261217 09e902991212 9.01GB
+ros1-slam:noetic-sim-builder-t05 7710cd13c1f5 7.64GB
+ros1-slam:noetic-sim-t05 ed0083b301de 9.63GB
+
+== containers before ==
+ros1-slam-dev ros1-slam:noetic-sim Up 15 hours
+ros1-slam-rosbridge ros1-slam:noetic-sim Up 15 hours (healthy)
+ros1-slam-roscore ros1-slam:noetic-sim Up 15 hours (healthy)
+ros1-slam-sim ros1-slam:noetic-sim Up 15 hours
+ros1-slam-sim-viz ros1-slam:noetic-sim Up 15 hours
+
+== image ids of running containers before ==
+ros1-slam-dev sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+ros1-slam-sim sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+ros1-slam-rosbridge sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+ros1-slam-sim-viz sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+ros1-slam-roscore sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+
+== docker/.env NAV_INSTALL_PREFIX before ==
+42:NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install

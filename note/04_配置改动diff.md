@@ -10201,3 +10201,27 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   （04 段数 573≠537、lint 41 断链等）与 W3 W5/W7 基线红均为既有；注册表 license TODO 保留。
   真机/ARM **NOT_RUN**；只 commit 不 push；L1 独立复核；证据
   `note/进度/00_专题/00_v9.1_SCAN_INTERNALIZE_2026-12-17/`。
+
+## 2026-12-18 / T-20261218-03 工程残留清理（canonical 镜像换代与文档台账基线）
+
+- **文档检查与现行面断链**：初始 `dev.py docs --check` rc=9（`04 段数 574 ≠ 期望 537`）与
+  `dev.py lint` rc=5（断链 41 / 孤儿 606 / 戳失真 25 / 空件 0 / 同名 14 组）。`scripts/ops/lint_notes.py`
+  新增代码块/行内代码剔除并跳过带 URI scheme 的链接（`file://` 等），修正 41 项中 14 项代码示例伪命中与
+  9 项绝对 `file://` 误判；现行面 18 处实际相对断链在 10 个文档中修正链接深度/目标（OPN-02、OPN-05-07、
+  OPN-06、Platform 依赖核查、R3-01、R3-03 标定配置域、R4-02 三件、R4-03 README；仅链接修复，不改结论/
+  判据/阈值/历史失败原文）；`scripts/ops/compile_notes.py` `EXPECT['sec04']` 随台账合法增长 537→575，
+  重建编译/索引层。最终 `dev.py docs --check` rc=0、`dev.py lint` rc=0（范围 763 份 md、断链 0、
+  空件 0；孤儿 607（初始 606+本卡节点 README）/戳失真 25/同名 14 为存量提示项，不参与退出码）。证据 `note/进度/00_专题/00_v9.1_ENG_RESIDUAL_2026-12-18/`。
+- **构建/镜像/容器代际**：当前 HEAD（`8e424707`）构建候选 runtime
+  `ros1-slam:noetic-sim-cand-20261218`（`5fb6bb85…`，9,629,518,796 B；`#30 DONE 1211.4s`、八包
+  自检含 `scan_planner`、`BUILD_RC=0`）与 builder 候选（`626beb92…`，7,637,481,898 B；缓存
+  `#32 DONE 117.1s`）；旧 canonical 备份为 `…-backup-pre-residual-20261218`（`09e40bd2…`/
+  `17f2ebb4…`）后提升新 canonical。目标安装代际 `d76385a5…`（52 packages/38 roots；`identity.json`
+  sha256 `1aedb30b…`；`verify_install.py` rc=0）；`docker/.env`（ignored）`NAV_INSTALL_PREFIX` 切到
+  新代际，compose `--force-recreate --no-build` 重建 5 容器 rc=0，5 容器 ImageID 均为 `5fb6bb85…`，
+  `roscore`/`rosbridge` healthy；容器内六包 `rospack list` 各 1 条、全落新代际 `install/share`，
+  `GAZEBO_MODEL_PATH` 与安装树含 `gazebo_sim/assets/maps/worlds`；镜像内 54 文件基线 49/49、
+  `30_3rd` 仅两可选+README。证据 `image_build_runtime.log`/`image_build_builder.log`/
+  `generation_build.log`/`generation_artifacts.txt`/`image_probe_*.txt`/`container_probe.txt`/
+  `docker_before_state.txt`/`docker_after_state.txt`；按 T-20261217-05 与 `note/04` 旧账补清
+  canonical 残留。真机/ARM NOT_RUN；只 commit 不 push。

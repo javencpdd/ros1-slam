@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "target": "x86_sim",
+  "ros_distro": "noetic",
+  "ros_version": 1,
+  "workspace": "/opt/ros1-slam/ws",
+  "extra_sources": [
+    "/opt/ros1-slam/subprojects/simulation/ws/src",
+    "/home/jack/ros1-slam-archive/third_party/navigation"
+  ],
+  "roots": [
+    "nav_platform",
+    "navigation_safety",
+    "ndt_odom_monitor",
+    "nav_bt",
+    "bringup",
+    "calibration",
+    "drivers",
+    "livox_ros_driver2",
+    "message_transformer",
+    "faster_lio_adapter",
+    "faster_lio",
+    "global_planning",
+    "global_far",
+    "global_pct",
+    "local_planning",
+    "local_motion",
+    "localization",
+    "hdl_localization",
+    "mcl_3dl_adapter",
+    "mcl_3dl",
+    "mcl_3dl_msgs",
+    "hdl_global_localization",
+    "scan",
+    "tracking",
+    "task_tools",
+    "gazebo_sim",
+    "livox_laser_simulation",
+    "description",
+    "map_generator",
+    "mockamap",
+    "local_sensing_node",
+    "simulation",
+    "elevation_mapping",
+    "navigation_semantic",
+    "navigation_maps_service",
+    "basic",
+    "super_lio",
+    "super_lio_adapter"
+  ],
+  "packages": [
+    {
+      "name": "basic",
+      "path": "/opt/ros1-slam/navigation/algorithms/mapping/super_lio/src/basic",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/mapping/super_lio/src/basic/package.xml",
+      "manifest_sha256": "b9fa5706b673fa55bd24fe0d124724a62ea63607f801ba69b16e6985499b1ffe"
+    },
+    {
+      "name": "bringup",
+      "path": "/opt/ros1-slam/navigation/robots/bringup",
+      "manifest": "/opt/ros1-slam/navigation/robots/bringup/package.xml",
+      "manifest_sha256": "8a6a2e727be095158c5eaa41de2ead15bf95abee3a67ce96cf669f03a02f4d53"
+    },
+    {
+      "name": "bspline_opt",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/bspline_opt",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/bspline_opt/package.xml",
+      "manifest_sha256": "d6911c1c0edae4f330bfe1be5c34d56e0f8de95e7d9c4f61af83d9e6163506c2"
+    },
+    {
+      "name": "calibration",
+      "path": "/opt/ros1-slam/navigation/robots/calibration",
+      "manifest": "/opt/ros1-slam/navigation/robots/calibration/package.xml",
+      "manifest_sha256": "a26129f0efaa3e57cfa8acd5d0ad367c938594fa27a2a75fb9697dfc3008f49a"
+    },
+    {
+      "name": "description",
+      "path": "/opt/ros1-slam/subprojects/simulation/ws/src/description",
+      "manifest": "/opt/ros1-slam/subprojects/simulation/ws/src/description/package.xml",
+      "manifest_sha256": "640d10cd4dad4404ef779d20d9b8aff1c1d7a14eca0fd2980fe11facbcb98b87"
+    },
+    {
+      "name": "drivers",
+      "path": "/opt/ros1-slam/navigation/robots/drivers/drivers",
+      "manifest": "/opt/ros1-slam/navigation/robots/drivers/drivers/package.xml",
+      "manifest_sha256": "0799e102c846ecb386d9a4b4d8157b17dfd1af6824c8e2afdc254f30498aa25c"
+    },
+    {
+      "name": "elevation_mapping",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_3rd/elevation_mapping",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_3rd/elevation_mapping/package.xml",
+      "manifest_sha256": "54ed3a08181cb0003075270138d1101d2dc80f93c87cd2c77fdb135bbdc3d6df"
+    },
+    {
+      "name": "far_planner",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/far_planner",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/far_planner/package.xml",
+      "manifest_sha256": "b25f46db786d4d190dcbacd3f35e37e37a4b55bdc3d2bfb03d7af2e45a3cce9b"
+    },
+    {
+      "name": "fast_gicp",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/20_localization/fast_gicp",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/20_localization/fast_gicp/package.xml",
+      "manifest_sha256": "f54120d63738ba5d54607861150898cf926599526cfae36acca54de5c0173e70"
+    },
+    {
+      "name": "faster_lio",
+      "path": "/opt/ros1-slam/navigation/algorithms/mapping/faster_lio",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/mapping/faster_lio/package.xml",
+      "manifest_sha256": "fdd7850a9f53b2781df16d52b82c653ecf051acd8f8cb7b19283ec24d82e341f"
+    },
+    {
+      "name": "faster_lio_adapter",
+      "path": "/opt/ros1-slam/navigation/algorithms/mapping/faster_lio_adapter",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/mapping/faster_lio_adapter/package.xml",
+      "manifest_sha256": "007d23020ae4e8c5aaca92214ae21db8931539d42935c66d17a2d284c46c1547"
+    },
+    {
+      "name": "gazebo_sim",
+      "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim",
+      "manifest": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/package.xml",
+      "manifest_sha256": "31fbbb4a0d829f88c191dcb25fe5a92da604a9ae7d99ade55fee7ee89a258b3a"
+    },
+    {
+      "name": "global_far",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/far",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/far/package.xml",
+      "manifest_sha256": "007d6107a704387ce9c184f3f35d912f628d1203ba479859eca88ac5004d56ef"
+    },
+    {
+      "name": "global_pct",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/pct",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/pct/package.xml",
+      "manifest_sha256": "9f8b7af508c5dfb37950c43be95f4da25662ee9708c254a6e215e18fcbc98708"
+    },
+    {
+      "name": "global_planning",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/support",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/support/package.xml",
+      "manifest_sha256": "37003582be061878f0772a08352bee877861a4248e73584420f1794ab6a5b796"
+    },
+    {
+      "name": "hdl_global_localization",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/20_localization/hdl_global_localization",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/20_localization/hdl_global_localization/package.xml",
+      "manifest_sha256": "b8acdf4e9ec74a0557a7e5e425fe6d31db03c9fccd7ab31a6b4fbb2cb34945fb"
+    },
+    {
+      "name": "hdl_localization",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/20_localization/hdl_localization",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/20_localization/hdl_localization/package.xml",
+      "manifest_sha256": "ea379291e5bb469a93be2675ee3942987a2b5b830c91b9edaa47b0c9476647d0"
+    },
+    {
+      "name": "kindr",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_perception/libraries/kindr",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_perception/libraries/kindr/package.xml",
+      "manifest_sha256": "81cc551dadf86f79a8a90e22110efbdffbf7c5c68073ff2105c2c715feef9d2f"
+    },
+    {
+      "name": "kindr_ros",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_perception/libraries/kindr_ros/kindr_ros",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_perception/libraries/kindr_ros/kindr_ros/package.xml",
+      "manifest_sha256": "39ac24c076504a2a2c39eff6ed5b6fb99616919b4d09bf014592741e4e858241"
+    },
+    {
+      "name": "livox_laser_simulation",
+      "path": "/opt/ros1-slam/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation",
+      "manifest": "/opt/ros1-slam/subprojects/simulation/ws/src/Mid360_simulation_plugin/livox_laser_simulation/package.xml",
+      "manifest_sha256": "bed670b9e142dd563e36c74b56dbe54a850d9798a73894fa45f5689a8beb0064"
+    },
+    {
+      "name": "livox_ros_driver2",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/00_drivers/livox_ros_driver2",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/00_drivers/livox_ros_driver2/package_ROS1.xml",
+      "manifest_sha256": "2e3eb6932e9fe365d31aa69926aa6cae76464f4176008cf33de26f0fbee29c27"
+    },
+    {
+      "name": "local_motion",
+      "path": "/opt/ros1-slam/navigation/algorithms/common/local_motion",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/common/local_motion/package.xml",
+      "manifest_sha256": "4c0edff5d2bf942a36a54eab22f1b55753ccca1311ddb4ee482b0dc8d612ae13"
+    },
+    {
+      "name": "local_planning",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/local_native/package.xml",
+      "manifest_sha256": "41d8908165429278c3f7dfa20178dd2f67c08428237ded82536b19889293336d"
+    },
+    {
+      "name": "local_sensing_node",
+      "path": "/opt/ros1-slam/subprojects/simulation/ws/src/local_sensing",
+      "manifest": "/opt/ros1-slam/subprojects/simulation/ws/src/local_sensing/package.xml",
+      "manifest_sha256": "ea19b9dbbd2a2874de979aa8bd4d4b7774ce030b35f9691a12ba17b3a2f8555f"
+    },
+    {
+      "name": "localization",
+      "path": "/opt/ros1-slam/navigation/algorithms/localization/localization",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/localization/localization/package.xml",
+      "manifest_sha256": "94dab0c1f8d743946bda254b2684af6d4f1f876b4d805cb57423ff23d5a61f44"
+    },
+    {
+      "name": "map_generator",
+      "path": "/opt/ros1-slam/subprojects/simulation/ws/src/map_generator",
+      "manifest": "/opt/ros1-slam/subprojects/simulation/ws/src/map_generator/package.xml",
+      "manifest_sha256": "ccd2bba004eeda0cea001bd4e3606545c1dc2b2d91db6d8df74256d7db3cf710"
+    },
+    {
+      "name": "mcl_3dl",
+      "path": "/opt/ros1-slam/navigation/algorithms/localization/mcl_3dl",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/localization/mcl_3dl/package.xml",
+      "manifest_sha256": "8eb138257895a0d86958f83b506374fa6b6b13b0cd54ebeeba7c278e3af7feb2"
+    },
+    {
+      "name": "mcl_3dl_adapter",
+      "path": "/opt/ros1-slam/navigation/algorithms/localization/mcl_3dl_adapter",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/localization/mcl_3dl_adapter/package.xml",
+      "manifest_sha256": "f48f7ea3d57ac602bd433cf9c6aff76a841556a556bdd3a95270370b7c178c2e"
+    },
+    {
+      "name": "mcl_3dl_msgs",
+      "path": "/opt/ros1-slam/navigation/algorithms/localization/mcl_3dl_msgs",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/localization/mcl_3dl_msgs/package.xml",
+      "manifest_sha256": "daa418d820f30d8d573ea3a7d37e45e21b63c08d044ebd3b6cf45241ae8dacc4"
+    },
+    {
+      "name": "message_logger",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_3rd/message_logger",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_3rd/message_logger/package.xml",
+      "manifest_sha256": "b0733314f9caeaeca02319233457f885d502b4ec164fc42b475692edef6b92b1"
+    },
+    {
+      "name": "message_transformer",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/00_drivers/message_transformer",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/00_drivers/message_transformer/package.xml",
+      "manifest_sha256": "e0a5e4d539b83104669d34c7cc84faf68dfafb303bbdb981c375353c29d66d5f"
+    },
+    {
+      "name": "mockamap",
+      "path": "/opt/ros1-slam/subprojects/simulation/ws/src/mockamap",
+      "manifest": "/opt/ros1-slam/subprojects/simulation/ws/src/mockamap/package.xml",
+      "manifest_sha256": "e32fab3f9fd759858860a7d393587cb6028cb8acc307c301eef069f381b2152e"
+    },
+    {
+      "name": "nav_bt",
+      "path": "/opt/ros1-slam/navigation/platform/nav_bt",
+      "manifest": "/opt/ros1-slam/navigation/platform/nav_bt/package.xml",
+      "manifest_sha256": "913af237b3ac7f979249176a80b556ac32a0418afa3bfa8ece1719c9e5a05f7f"
+    },
+    {
+      "name": "nav_maps",
+      "path": "/opt/ros1-slam/navigation/maps/nav_maps",
+      "manifest": "/opt/ros1-slam/navigation/maps/nav_maps/package.xml",
+      "manifest_sha256": "caeacd3dcb800c87180dad9657f560819f539d8f1d68da02ac881f114806363d"
+    },
+    {
+      "name": "nav_msgs_ext",
+      "path": "/opt/ros1-slam/navigation/interfaces",
+      "manifest": "/opt/ros1-slam/navigation/interfaces/package.xml",
+      "manifest_sha256": "5814be276ef996380fad5610c6c9946c6d4a59018a401ef9bc53bbe5d6780101"
+    },
+    {
+      "name": "nav_platform",
+      "path": "/opt/ros1-slam/navigation/platform/nav_platform",
+      "manifest": "/opt/ros1-slam/navigation/platform/nav_platform/package.xml",
+      "manifest_sha256": "ebb6d7ffb7bf3c648e9ae38cca5d5a9b6bfb09b6c57ffdfb9333a401d43aa133"
+    },
+    {
+      "name": "navigation_maps_service",
+      "path": "/opt/ros1-slam/navigation/maps/navigation_maps_service",
+      "manifest": "/opt/ros1-slam/navigation/maps/navigation_maps_service/package.xml",
+      "manifest_sha256": "29047d825b25822dc4b019c60468c2af9add64c48872914c6943e3dd1579a3f0"
+    },
+    {
+      "name": "navigation_safety",
+      "path": "/opt/ros1-slam/navigation/platform/navigation_safety",
+      "manifest": "/opt/ros1-slam/navigation/platform/navigation_safety/package.xml",
+      "manifest_sha256": "f17d64afe0dfc9a9a968d1f64d9d104a7ec9639e5609d32f428b1bb4f2265f1f"
+    },
+    {
+      "name": "navigation_semantic",
+      "path": "/opt/ros1-slam/navigation/algorithms/perception/semantic",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/perception/semantic/package.xml",
+      "manifest_sha256": "c2260937fffa1594e4037b310ccefe1feb744739f18b06c4939d96f22a93c901"
+    },
+    {
+      "name": "ndt_odom_monitor",
+      "path": "/opt/ros1-slam/navigation/algorithms/localization/ndt_odom_monitor",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/localization/ndt_odom_monitor/package.xml",
+      "manifest_sha256": "1632a08f1ac151913c23d82fa7a0c8e136f425a0cf42c8c57880f99064b7da6e"
+    },
+    {
+      "name": "ndt_omp",
+      "path": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/20_localization/ndt_omp",
+      "manifest": "/home/jack/ros1-slam-archive/third_party/navigation/vendored/20_localization/ndt_omp/package.xml",
+      "manifest_sha256": "c8e904f83b22ce5c8e77e7c2148d2de81745e9791af5f1b17d08f2c43d5962b6"
+    },
+    {
+      "name": "path_searching",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/path_searching",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/path_searching/package.xml",
+      "manifest_sha256": "df35faff96aad2f9616a8f1b66d46a10804551e60ec8f443d6e437a2d6688496"
+    },
+    {
+      "name": "plan_env",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/plan_env",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/plan_env/package.xml",
+      "manifest_sha256": "3aed6d558095b53d23c82941349242e3a6c28b7fba52862389a5257e19ebac97"
+    },
+    {
+      "name": "scan",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/package.xml",
+      "manifest_sha256": "192c80fe065967652c5dcb3510de28e82a4258b7213824a1b3d0a8320183d8df"
+    },
+    {
+      "name": "scan_planner",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/plan_manage",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/plan_manage/package.xml",
+      "manifest_sha256": "903d19f931cfe911d9bf394ee1b733cae81ce0c5ffa395de44f44fe342b82088"
+    },
+    {
+      "name": "simulation",
+      "path": "/opt/ros1-slam/subprojects/simulation/ws/src/simulation",
+      "manifest": "/opt/ros1-slam/subprojects/simulation/ws/src/simulation/package.xml",
+      "manifest_sha256": "5b9212342370e11383d9c1854db75c204a5abf17ddd41b4474754b5ff775af8b"
+    },
+    {
+      "name": "super_lio",
+      "path": "/opt/ros1-slam/navigation/algorithms/mapping/super_lio/src/super_lio",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/mapping/super_lio/src/super_lio/package.xml",
+      "manifest_sha256": "8e00845223be6f2ecefdee0c80516e91f6673ac5ec5c69e5f581bc516841346b"
+    },
+    {
+      "name": "super_lio_adapter",
+      "path": "/opt/ros1-slam/navigation/algorithms/mapping/super_lio_adapter",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/mapping/super_lio_adapter/package.xml",
+      "manifest_sha256": "1b5ed22f960a7c8af84de4c9e5cab19973d45b4a5064eb2571d4d2c95b1d2fdd"
+    },
+    {
+      "name": "task_tools",
+      "path": "/opt/ros1-slam/navigation/platform/task_tools",
+      "manifest": "/opt/ros1-slam/navigation/platform/task_tools/package.xml",
+      "manifest_sha256": "213f040712da3b4e71b86bff0a3cc7c8ef1fa00b49d3572a3ef18d6721f5a07e"
+    },
+    {
+      "name": "tracking",
+      "path": "/opt/ros1-slam/navigation/algorithms/tracking/tracking",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/tracking/tracking/package.xml",
+      "manifest_sha256": "7f630c2a07f593284f8753a4a84896c951211a90a5cfa150ad7f707278df7353"
+    },
+    {
+      "name": "traj_utils",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/traj_utils",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan_planner/traj_utils/package.xml",
+      "manifest_sha256": "55f45174fca4417b85df21200420f1674af8035b71f508912f27f015741d2fec"
+    },
+    {
+      "name": "visibility_graph_msg",
+      "path": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/visibility_graph_msg",
+      "manifest": "/opt/ros1-slam/navigation/algorithms/planning/global/spatial/visibility_graph_msg/package.xml",
+      "manifest_sha256": "f8ca977d02f63172525c6dd676911c0f01535dc98c688f506b0f9030c6ae8780"
+    }
+  ],
+  "paths": {
+    "profile": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a",
+    "source_view": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/src",
+    "build": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/build",
+    "devel": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/devel",
+    "install": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install"
+  },
+  "profiles_sha256": "2c0766f4f92117fa69ea29794ee95cd200afa06a95ee9f3e8d3e9a92871b54a9",
+  "tests_enabled": false,
+  "generation": {
+    "system": "navigation",
+    "target": "x86_sim",
+    "abi": "x86_64",
+    "profiles_sha256": "2c0766f4f92117fa69ea29794ee95cd200afa06a95ee9f3e8d3e9a92871b54a9",
+    "package_sources_sha256": "d5ab9d137140ed3a5d7f841150f2109775d67087b341961911ce318771446223",
+    "builder_sha256": "7c4b03f60a0dc458453b23c31591ecb2454d08e484430421bc1020e92bccba82",
+    "environment_sha256": "09e9029912120983626253296d8f28dc8066371c9053c081fbf9a261282220e1",
+    "python_version": "3.8.10",
+    "ros_distro": "noetic",
+    "build_key": "d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a"
+  },
+  "output_root": "/opt/ros1-slam/workspaces"
+}

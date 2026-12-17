@@ -1,0 +1,61 @@
+== dev container probe ==
+NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install
+VERIFY_INSTALL_RC=0
+scan_planner -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/scan_planner
+bspline_opt -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/bspline_opt
+path_searching -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/path_searching
+plan_env -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/plan_env
+traj_utils -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/traj_utils
+scan -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/scan
+mcl_3dl -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/mcl_3dl
+mcl_3dl_msgs -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/mcl_3dl_msgs
+mcl_3dl_adapter -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/mcl_3dl_adapter
+global_pct -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/global_pct
+global_far -> /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/global_far
+-- rospack list counts --
+scan_planner 1
+bspline_opt 1
+path_searching 1
+plan_env 1
+traj_utils 1
+scan 1
+-- env --
+GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share
+ROS_MASTER_URI=http://localhost:11311
+
+== sim container probe ==
+NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install
+VERIFY_INSTALL_RC=0
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/gazebo_sim
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/scan_planner
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/mcl_3dl
+GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share
+GAZEBO_PLUGIN_PATH=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/lib:/opt/ros/noetic/lib
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/gazebo_sim/assets/maps/worlds
+
+== rosbridge probe ==
+NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install
+VERIFY_INSTALL_RC=0
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/scan_planner
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/mcl_3dl
+/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a/install/share/nav_platform
+
+== roscore probe ==
+/rosapi
+/rosbridge_websocket
+/rosout
+
+== mounts (dev) ==
+/data/ros1-slam/workspaces -> /opt/ros1-slam/workspaces ro=true
+/data/ros1-slam/ws/build -> /opt/ros1-slam/ws/build ro=false
+/data/ros1-slam/ws/devel -> /opt/ros1-slam/ws/devel ro=false
+/data/ros1-slam/ws/install -> /opt/ros1-slam/ws/install ro=false
+/data/ros1-slam/ws/.profiles/x86_sim -> /opt/ros1-slam/ws/.profiles/x86_sim ro=false
+/home/jack/ysc-code/ros1-slam/docker -> /opt/ros1-slam/docker ro=false
+/home/jack/ysc-code/ros1-slam/navigation -> /opt/ros1-slam/navigation ro=true
+/home/jack/ysc-code/ros1-slam/note -> /opt/ros1-slam/note ro=false
+/home/jack/ysc-code/ros1-slam/scripts -> /opt/ros1-slam/scripts ro=false
+/home/jack/ysc-code/ros1-slam/subprojects/console/console -> /opt/ros1-slam/scripts/console ro=true
+/home/jack/ysc-code/ros1-slam/subprojects -> /opt/ros1-slam/subprojects ro=false
+/home/jack/ysc-code/ros1-slam/tooling -> /home/ros1-slam/tooling ro=false
+/home/jack/ysc-code/ros1-slam/tooling -> /opt/ros1-slam/tooling ro=false
