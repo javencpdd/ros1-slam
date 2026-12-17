@@ -225,6 +225,6 @@ cap 通道三种状态须分别处理（与旧 `safe_cmd_vel_mux.py` 对齐）�
 
 ## 12. 边界（本册不授权）
 
-- 不启动真机、不启用 CAP 在线、不调整冻结门值与判据。
+- 不启动真机、不调整冻结门值与判据；CAP 在线按 2026-12-18 OPN-03 有限切片，不在本 Safety 契约内授予运动许可。
 - 不改 `ros2qnx.cpp`：`cmd_vel_corrected`、`simple_cmd`、`complex_cmd`、`kick_ball` 的隔离在装配与审计层完成，设备侧 freshness watchdog 仍为 known risk（R3-04）。
 - 不定义步态厂商码、不定义硬件急停回路；步态"实际确认"真机部分 `NOT_RUN`。

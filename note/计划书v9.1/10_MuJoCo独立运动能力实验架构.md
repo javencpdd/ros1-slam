@@ -8,7 +8,7 @@
 
 现行跨域规则与实施前确认节点见 [13｜总体架构整合与冻结审查](13_总体架构整合与冻结审查.md)；总体及01～13为同一当前设计，正式签发及Git同步尚未完成。
 
-上级：[ROS1-SLAM｜总体系统架构设计基线](总体系统架构设计基线.md)。以最新总体基线为唯一架构依据，承接01～09，固定源码审查基线：[main / 562ee3de](https://github.com/javencpdd/ros1-slam/commit/562ee3de3e24f01f98422482cacb2440bba87453)（完整树16,273项，未截断）。只维护现行设计，不保留废弃设计版本。本文是目标架构与实验设计，不代表模型、策略或真实能力已验收，不授权真机，不改冻结判据、不启在线CAP，暂不开展Isaac训练或多机器人协同。
+上级：[ROS1-SLAM｜总体系统架构设计基线](总体系统架构设计基线.md)。以最新总体基线为唯一架构依据，承接01～09，固定源码审查基线：[main / 562ee3de](https://github.com/javencpdd/ros1-slam/commit/562ee3de3e24f01f98422482cacb2440bba87453)（完整树16,273项，未截断）。只维护现行设计，不保留废弃设计版本。本文是目标架构与实验设计，不代表模型、策略或真实能力已验收，不授权真机，不改冻结判据；CAP 在线按 2026-12-18 OPN-03 有限切片（仿真/测试任务，不接真机），暂不开展Isaac训练或多机器人协同。
 
 
 
@@ -240,7 +240,7 @@ CAP-04 [offline\_capability\_cost.py](https://github.com/javencpdd/ros1-slam/blo
 
 ## 9. 如何服务 FAR、Support、局部规划与步态
 
-统一按机器人、能力版本、模式、地形特征、方向、速度、摩擦/负载、证据域查询，公共地形计算提供测得或估计的坡度、台阶、粗糙度、净空、支撑面和不确定性。地图记录环境几何，不把robot-specific passable写成全局事实。公共通行评估（Algorithms/common/traversability）是Navigation目标能力，组合几何与条件能力，区分能力证据适用性（applicable / unsupported / unknown）和通行评价（可行/不可行/未知），返回理由、约束/代价、适用条件、限值/统计及证据引用；按真实消费者采用纯库、离线派生视图或按需服务，不启动MuJoCo、不做运动授权。运行配置绑定map/view/version/digest、robot/profile/capability version、任务身份及安全策略。下表均为未来经批准的消费方向，当前仅离线。
+统一按机器人、能力版本、模式、地形特征、方向、速度、摩擦/负载、证据域查询，公共地形计算提供测得或估计的坡度、台阶、粗糙度、净空、支撑面和不确定性。地图记录环境几何，不把robot-specific passable写成全局事实。公共通行评估（Algorithms/common/traversability）是Navigation目标能力，组合几何与条件能力，区分能力证据适用性（applicable / unsupported / unknown）和通行评价（可行/不可行/未知），返回理由、约束/代价、适用条件、限值/统计及证据引用；按真实消费者采用纯库、离线派生视图或按需服务，不启动MuJoCo、不做运动授权。运行配置绑定map/view/version/digest、robot/profile/capability version、任务身份及安全策略。下表为经批准的消费方向；OPN-03 2026-12-18 已裁定有限在线切片（仿真/测试任务，不接真机，超时/旧数据/丢包 hold）。
 
 | 消费者 | 数据用途 | 边界 |
 | --- | --- | --- |

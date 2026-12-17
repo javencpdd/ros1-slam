@@ -10248,3 +10248,17 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
   既有 2 FAIL（nav_bt demo profile 键集，与本卡无关）；容器内 `ws_write_attempt.py` 对白名单改黑名单
   网关负控 `VERDICT PASS`（六项全 REFUSED、无泄漏）；`gateway_policy` 静态自检 OK；真机/ARM NOT_RUN，
   只 commit 不 push；证据 `note/进度/00_专题/00_v9.1_RULING_2026-12-18_FAR_PCT_OPN06/`。
+
+## 2026-12-18 / T-20261218-05 OPN-03 公共通行评估有限在线切片裁定
+
+- **裁定落册**：新增 `note/进度/00_专题/00_v9.1_OPN-03_裁定_2026-12-18.md`；主理人给定条件：能力证据来自
+  机器人（Console `/api/capability/trials` 可手动填写、保留来源/证据域）、测试任务可按场景选择搭配建图/定位/
+  全局/局部等算法、超时/旧数据/丢包退化为 hold。剩余子项按建议裁定：采用现行
+  `TerrainObservation`/`TraversabilityAssessment` 契约；能力必须 `tested+allowed`，`prohibited`/unknown/
+  版本不符拒用，仿真统计不自动转真机 tested；核心纯库+按需适配/服务；评估为可选输入（当前 Console 仅全局
+  算法选项，多角色组合另切片）；硬约束优先、迟延保守上界/减速度保守下界、风险权重仅在证据或适用域内；
+  超时/旧数据/丢包/版本不符→hold 且不复用旧评估；CAP-05 完整 Route 与 FAR WaypointStream/PCT Route 不变；
+  批准有限在线切片仅仿真/测试任务、不接真机/ARM、评估恒 `grants_motion=false`；在线实现与验收另证。
+- **同步与边界**：`docs/contracts/terrain_traversability.md`、`docs/contracts/README.md`、R5-01 结果矩阵 §47/
+  出口评估 §2b.23、`note/计划书v9.1/README.md` 等同步；离线 `traversability.public` PASS 保持、在线消费者
+  NOT_RUN/未验收；R5-01 出口仍「未达」；真机/ARM NOT_RUN，旧失败证据不回改；只 commit 不 push。
