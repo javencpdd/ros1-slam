@@ -28,6 +28,7 @@ SELF=$(readlink -f "$0")
 DOC=$ROOT/note/进度/v7/S3/仿真测试台/证据/log/matrix_w3/spike3d_elevation_costmap_design.md
 BASE=$ROOT/note/进度/v7/S3/仿真测试台/证据/w3_design_baseline_01f30b8b.sha256
 B3=$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256
+SCAN_DIR="$ROOT/navigation/algorithms/planning/local/spatial/scan_planner"
 PKG_LITE40=$ROOT/ws/src/40_navigation
 # 在册只写「参数规范位 bringup/config/」（§4.3），**没写它在哪一层** ⇒ 路径按包名发现，不硬编码层号
 #   （第一版我把它写成 ws/src/10_bringup/… 而实际在 70_bringup/…，于是"目录不存在"被判成 FAIL——
@@ -130,10 +131,10 @@ fi
 echo "--- W6 隔离红线兼容（未来落位不得触 [9]；现在就核一次，别等开工才发现）---"
 HITS=$(find "$PKG_LITE40" \( -name '*.cpp' -o -name '*.cc' -o -name '*.h' \) 2>/dev/null | wc -l)
 [ "$HITS" = 0 ] && ok "W6 40_navigation 零算法源码（命中 $HITS，与 v3_isolation.sh [9] 同式）" || bad "W6 40_navigation 出现算法源码 $HITS 件 ⇒ [9] 会红，二期落位不能选这层"
-ISO3=$(cd "$TP_ROOT/30_3rd" && sha256sum -c "$B3" 2>/dev/null | grep -c ': OK$')
-CNT=$(find "$TP_ROOT/30_3rd" -type f ! -name '*.sha256' 2>/dev/null | wc -l)
-if [ "$ISO3" = 49 ] && [ "$CNT" = 49 ]; then ok "W6 第三方沙箱双条件全等（可验 $ISO3＝计数 $CNT＝49，D2 口径）"
-else bad "W6 第三方基线不符（可验 $ISO3／计数 $CNT，应均 49）⇒ 二期不得在扰动过第三方的前提下起跑"; fi
+ISO3=$(cd "$SCAN_DIR" && LC_ALL=C sha256sum -c "$B3" 2>/dev/null | grep -c ': OK$')
+CNT=$(find "$SCAN_DIR" -type f ! -name '*.sha256' ! -name PROVENANCE.md 2>/dev/null | wc -l)
+if [ "$ISO3" = 49 ] && [ "$CNT" = 49 ]; then ok "W6 仓内 scan_planner 沙箱双条件全等（可验 $ISO3＝计数 $CNT＝49，D2 口径）"
+else bad "W6 仓内 scan_planner 基线不符（可验 $ISO3／计数 $CNT，应均 49）⇒ 二期不得在扰动过第三方的前提下起跑"; fi
 
 echo "--- W7 §8 预检与对照锚点的**在册承载件**（跑没跑不在这件里声称）---"
 for t in "grid_map_msgs" "116,747" "13 CHECK" "sim_map_bridge"; do

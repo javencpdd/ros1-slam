@@ -10149,3 +10149,55 @@ SYN rc=0（94，段 48）｜PYST rc=0（62）｜PARITY rc=0｜DC rc=1（真内�
 - **测试/边界**：`python3 -m unittest docker/test_build_entrypoints.py` 12 项 OK；`bash docker/lint.sh`
   rc=0；`git diff --check` rc=0。旧镜像备份 tag、旧命名卷与 `/data` 数据保留；真机/ARM NOT_RUN；
   只 commit 不 push；本卡 `needs_l1=false`。
+
+## 2026-12-17 / T-20261217-05 SCAN 上游五包内迁 planning/local 与构建闭包同步
+
+- **内迁**：仓外 `/home/jack/ros1-slam-archive/third_party/navigation/vendored/30_3rd/` 的
+  `bspline_opt`/`path_searching`/`plan_env`/`plan_manage`/`traj_utils` 54 件同字节迁入
+  `navigation/algorithms/planning/local/spatial/scan_planner/`；49 件基线
+  `scan_src_baseline_49.sha256` 逐文件 49/49（`LC_ALL=C`），5 个 `PROVENANCE.md` 追加内迁登记行
+  （不改基线 49 件内容）；迁前/迁后 54 文件 sha256 清单逐字节一致。仓外 `30_3rd` 只留
+  `elevation_mapping`、`message_logger` 与 README；归档独立仓提交 `47aa785`（不 push）；
+  旧失败证据不回改。
+- **构建闭包**：`target_workspace.py plan --target robot` 39 包（39 唯一、dups=[]，SCAN 五包与
+  壳包全解析仓内路径，`30_3rd` 引用 0）；`--target x86_sim` 52 包（52 唯一、dups=[]，仅 4 处
+  可选 `elevation_mapping`/`message_logger` 及 package.xml 引用）；`docker/Dockerfile` 注释与
+  构建自检包清单加入 `scan_planner`。完整计划 `plan_robot.json`/`plan_x86_sim.json`。
+- **隔离守卫与 P8**：`scripts/verify/v3_isolation.sh` `ba04d433…`→`a10717d8…`（[9] planning
+  算法源码 prune `local/spatial/scan_planner`；[6] `cmd_vel`/launch 扫描 prune 上游原件目录，
+  壳包 `scan` 仍在扫描面）；`nav_isolation.py` `bf6c0dc…`→`e350586…`（`PACKAGES` 7→12，
+  `THIRD_PARTY_SOURCES` 增 `local/spatial/scan_planner/`，`LEGACY_SHA` 同步）；
+  `test_nav_isolation.py` `f1691674…`→`b1e0522…`；`note/07` §十一登记新旧 sha256 与正反控。
+  `v3_isolation.sh --selftest` PASS=10/10；`test_nav_isolation` 39 OK；
+  `test_third_party_coverage` 5 OK；`nav_isolation.py --navigation` approved packages=12 sources=0；
+  `third_party_coverage.py` 未纳入=2[elevation_mapping,message_logger] 登记=2 多登记=无 rc=0。
+- **脚本/注册表/文档**：壳包 README/launch/verify 同步仓内路径与基线；`v_fd_h_name_contract.sh`
+  N6 拆主仓 `scan_planner` 与仓外归档独立仓 `git -C` 两段，修掉主仓外路径 `git status` rc=128
+  被 `2>/dev/null` 吞掉恒报 0 的空洞（提交前负控：主仓 1/归档 55 FAIL）；registry
+  `manifest_local_planner_scan_planner.json`/`provenance_core.json`、`SENSOR_ODOMETRY_INVENTORY.md`、
+  `probe_mode3/README.md`、`note/架构/项目架构与目录.md` 同步“30_3rd 仅可选依赖”；`gazebo_sim`
+  `precheck.py`/`retake_driver.sh`/`v_w3_terrain_design_contract.sh` 同步仓内基线。
+- **测试**：`v_scan_relay_equiv.sh` `RELAY EQUIV VERDICT: PASS` rc=0；`v_tf_edge_conflict.sh`
+  `PASS=7 FAIL=0` rc=0；`test_target_workspace` 44 OK、`docker/test_build_entrypoints` 12 OK、
+  `docker/lint.sh` rc=0、registry `21/4/4` OK；宿主 shell 测试 `test_fsm_log` rc=0、
+  `test_real_preflight` 5 OK、`test_scan_cancel_trace` 5 OK、`test_scan_cloud_ground_segment`
+  ALL PASS；`w3_contract_post` W6 段过（整体 rc=1 为既有 W5/W7，HEAD 对照同红）。
+- **镜像与安装态**：同 T-04 buildx 参数构建 `ros1-slam:noetic-sim-builder-t05`
+  `sha256:7710cd13c1f5ce0b6f0238e639da6d53b70af3b8211c052172ee17dc653f5d10`（7.64 GB，缓存刷新
+  全 CACHED）与 `ros1-slam:noetic-sim-t05`
+  `sha256:ed0083b301dec5b34ba99dc6142b60af4087acb07d13ca7fdc55543f84958b7f`（9.63 GB，
+  `target-build DONE 866.7s`，自检八包全 `[OK]` 含 `scan_planner`）；镜像内 `rospack find`
+  六包各恰 1 条且 `readlink -f` 解析仓内路径、`30_3rd` 仅两可选+README、内部 54 文件基线
+  49/49、`install/setup.bash` 六包解析到 `/opt/ros1-slam/ws/install/share/<pkg>`。
+  容器 ROS-only（runtime 镜像）：`v_scan_launch_expand` PASS=8 FAIL=0、`test_p4_traj_ident`
+  18/18、`test_scan_bt_bridge` ALL PASS、`v_scan_o1` PASS=37 FAIL=0（需容器内
+  `git config --global --add safe.directory /hostrepo`，P-107；首次未设时仅 B-6b/C-7 环境失败）；
+  证据 `container_tests.txt`/`image_probe_*.txt`/`image_build_*.txt`。
+- **边界/残留**：canonical 镜像 `ros1-slam:noetic-sim`（`09e40bd2…`）/builder（`17f2ebb4…`）、
+  5 个运行容器、`/data` 既有生成代际与 `docker/.env` 旧 `NAV_INSTALL_PREFIX`（`a1916d7a…`）未替换；
+  新 `-t05` tag 为独立验证产物（`residual_docker_state.txt`）。构建上下文含其他负责人未提交的
+  `scripts/build/target_workspace.py`（仅 `--jobs` 上限 4/全局锁，日志 `--jobs 8 exceeds hard limit
+  4; using 4`）、`docker/README.md`、`tooling/build/README.md`，未纳入本卡提交。`docs_checks`
+  （04 段数 573≠537、lint 41 断链等）与 W3 W5/W7 基线红均为既有；注册表 license TODO 保留。
+  真机/ARM **NOT_RUN**；只 commit 不 push；L1 独立复核；证据
+  `note/进度/00_专题/00_v9.1_SCAN_INTERNALIZE_2026-12-17/`。

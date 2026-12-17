@@ -1,0 +1,41 @@
+== image inspect ==
+sha256:7710cd13c1f5ce0b6f0238e639da6d53b70af3b8211c052172ee17dc653f5d10 7637442874 [ros1-slam:noetic-sim-builder-t05]
+
+== build log key lines ==
+5:#1 DONE 0.0s
+9:#2 DONE 0.0s
+12:#3 DONE 0.0s
+16:#4 DONE 0.0s
+19:#5 DONE 0.0s
+22:#6 DONE 0.0s
+26:#7 DONE 0.0s
+30:#6 DONE 0.4s
+34:#5 DONE 0.4s
+37:#8 CACHED
+40:#9 CACHED
+43:#10 CACHED
+46:#11 CACHED
+49:#12 CACHED
+52:#13 CACHED
+55:#14 CACHED
+58:#15 CACHED
+61:#16 CACHED
+64:#17 CACHED
+67:#18 CACHED
+70:#19 CACHED
+73:#20 CACHED
+76:#21 CACHED
+79:#22 CACHED
+82:#23 CACHED
+85:#24 CACHED
+88:#25 CACHED
+91:#26 CACHED
+94:#27 CACHED
+97:#28 CACHED
+100:#29 CACHED
+103:#30 CACHED
+105:#31 [builder 10/10] RUN bash -lc 'source /opt/ros/${ROS_DISTRO}/setup.bash     && source ${WS_DIR}/devel/setup.bash     && for p in livox_ros_driver2 livox_laser_simulation gazebo_sim faster_lio faster_lio_adapter drivers bringup scan_planner; do          rospack find "$p" >/dev/null 2>&1 && echo "[OK]   $p" || { echo "[MISS] $p（仿真关键件，必须修）" >&2; exit 1; };        done     && ls -1 ${WS_DIR}/devel/lib/liblite3_planar_drive.so     && ls -1 ${WS_DIR}/devel/lib/liblivox_laser_simulation.so     && ls -1 ${WS_DIR}/devel/lib/livox_ros_driver2/livox_ros_driver2_node'
+106:#31 CACHED
+114:#32 exporting manifest list sha256:7710cd13c1f5ce0b6f0238e639da6d53b70af3b8211c052172ee17dc653f5d10 done
+115:#32 naming to docker.io/library/ros1-slam:noetic-sim-builder-t05 done
+118:#32 DONE 87.7s

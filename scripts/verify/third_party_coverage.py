@@ -4,6 +4,8 @@
 为什么要单独一件：原判据把「30_3rd 全部文件数 = 49」当成完整性条件，那是拿树大小冒充
 覆盖面。基线只覆盖 2026-10-08 的 SCAN 五包 49 件；之后整包接入 elevation_mapping 与
 message_logger（0fb03fa9），树长到 139 件，该条件恒红且不构成任何完整性结论。
+2026-12-17（T-20261217-05）SCAN 五包已内迁 navigation/algorithms/planning/local/spatial/scan_planner/
+并在仓内校验 49 件基线；仓外 30_3rd 树现仅余 elevation_mapping 与 message_logger 两项。
 
 本件的判据只有一条：**未纳入基线的顶层包集合 == 登记件里的集合**（双向，多登记也算错）。
 完整性（基线 49 件逐字节全等）仍由调用方用 sha256sum -c 单独判，不经本件。
@@ -22,7 +24,7 @@ HEADER_FIRST = '目录'
 
 
 def covered_dirs(baseline_path):
-    """基线里出现的顶层目录集合（sha256 文件的第 2 列是相对 30_3rd 的路径）。"""
+    """基线里出现的顶层目录集合（sha256 文件第 2 列相对 SCAN 包组根；与 30_3rd 顶层包名同集合）。"""
     out = set()
     with open(baseline_path, encoding='utf-8-sig', errors='ignore') as fh:
         for line in fh:

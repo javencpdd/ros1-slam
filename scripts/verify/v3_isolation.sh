@@ -123,9 +123,9 @@ for root in "$NAV_SRC" "$SIM_SRC"; do
   done < <(find "$root" -name package.xml -type f 2>/dev/null)
 done
 [ -s "$TMP" ] && { cat "$TMP"; FAIL=1; }
-say "[6] ★ 是否有人绕过 M6 直写 /cmd_vel（20 号 K2；navigation_safety 与 cmd_vel_raw 豁免）"
+say "[6] ★ 是否有人绕过 M6 直写 /cmd_vel（20 号 K2；navigation_safety 与 cmd_vel_raw 豁免；T-20261217-05 内迁 SCAN 上游原件目录豁免，壳包 scan 仍在扫描面）"
 if [ "${#ROOTS[@]}" -gt 0 ]; then
-  find "${ROOTS[@]}" -name '*.launch' -type f -print0 2>/dev/null | xargs -0 -r grep -n "cmd_vel" 2>/dev/null \
+  find "${ROOTS[@]}" -path "$NAV_SRC/algorithms/planning/local/spatial/scan_planner" -prune -o -name '*.launch' -type f -print0 2>/dev/null | xargs -0 -r grep -n "cmd_vel" 2>/dev/null \
     | grep -v "navigation_safety" | grep -v "cmd_vel_raw" > "$TMP" || true
 else : > "$TMP"; fi
 [ -s "$TMP" ] && { cat "$TMP"; FAIL=1; }
@@ -134,9 +134,9 @@ AVAIL=$(df -BG "$ISO_ROOT" | awk 'NR==2{gsub("G","",$4); print $4}')
 [ "${AVAIL:-0}" -lt 15 ] && { echo "  仅剩 ${AVAIL:-?}G"; FAIL=1; }
 say "[8] ★★ canonical 源根扫描 /home/ysc 硬编码（v3 新增：覆盖全部自研/第三方源，补 V2 盲区）"
 if [ "${#ROOTS[@]}" -gt 0 ]; then grep -rln "/home/ysc" "${ROOTS[@]}" 2>/dev/null && FAIL=1; fi
-say "[9] ★★ navigation/algorithms/planning 壳包禁算法源码（v4 新增，N2/§2.6 硬规则 b：policy 层零 .cpp/.cc/.h；T-20261215-11 重基 canonical）"
+say "[9] ★★ navigation/algorithms/planning 壳包禁算法源码（v4 新增，N2/§2.6 硬规则 b：policy 层零 .cpp/.cc/.h；T-20261215-11 重基 canonical；T-20261217-05 内迁 SCAN 上游例外）"
 if [ -e "$ISO_ROOT/ws/src/40_navigation" ]; then echo "  legacy ws/src/40_navigation present"; FAIL=1; fi
-HITS=$(find "$NAV_SRC/algorithms/planning" -path "$NAV_SRC/algorithms/planning/global/spatial/far_planner" -prune -o \( -name "*.cpp" -o -name "*.cc" -o -name "*.h" \) -print 2>/dev/null)
+HITS=$(find "$NAV_SRC/algorithms/planning" \( -path "$NAV_SRC/algorithms/planning/global/spatial/far_planner" -o -path "$NAV_SRC/algorithms/planning/local/spatial/scan_planner" \) -prune -o \( -name "*.cpp" -o -name "*.cc" -o -name "*.h" \) -print 2>/dev/null)
 [ -n "$HITS" ] && { echo "  命中算法源码文件："; echo "$HITS"; FAIL=1; }
 say "[10] ★★ 全变量与库解析来源核对（v5.3 §0.8 收编 A34③乙 ⇒ 待办 #121；四变量**全表逐段**＋rospack 全量＋python import 来源）"
 ISO_ROOT="${ISO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"

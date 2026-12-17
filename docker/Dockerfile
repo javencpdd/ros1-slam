@@ -129,7 +129,7 @@ RUN set -eu; \
 # libapr1-dev       : livox_ros_driver2 pkg_check_modules(APR apr-1)
 # libpcap-dev       : 00_drivers/lslidar_driver 的 include/lslidar_driver/input.h 要 pcap.h
 #                     （2026-10-17 实测：漏了它，编译推进到 lslidar_driver 才报出来）
-# libnlopt-dev      : 30_3rd SCAN 规划器 bspline_opt 需要 NLopt
+# libnlopt-dev      : 仓内 scan_planner 的 bspline_opt 需要 NLopt
 # libboost-all-dev  : livox_ros_driver2 find_package(Boost COMPONENTS system thread chrono)
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential cmake pkg-config ninja-build \
@@ -369,7 +369,7 @@ RUN chmod 0755 /usr/local/bin/catkin_build.sh \
 # 编译产物自检：仿真关键件必须齐
 RUN bash -lc 'source /opt/ros/${ROS_DISTRO}/setup.bash \
     && source ${WS_DIR}/devel/setup.bash \
-    && for p in livox_ros_driver2 livox_laser_simulation gazebo_sim faster_lio faster_lio_adapter drivers bringup; do \
+    && for p in livox_ros_driver2 livox_laser_simulation gazebo_sim faster_lio faster_lio_adapter drivers bringup scan_planner; do \
          rospack find "$p" >/dev/null 2>&1 && echo "[OK]   $p" || { echo "[MISS] $p（仿真关键件，必须修）" >&2; exit 1; }; \
        done \
     && ls -1 ${WS_DIR}/devel/lib/liblite3_planar_drive.so \

@@ -1,0 +1,60 @@
+== test_fsm_log.py ==
+PASS  例三 EMERGENCY_STOP 计数=1
+PASS  例三b 急停归因 SAFETY=1（SAFETY 可不经 REPLAN 直接急停，只数 replan 会漏）
+PASS  反向例一 无迁移日志⇒全 0（解析器没在瞎数）
+PASS  反向例二 非法状态名不匹配
+PASS  反向例三 未知调用源不入触发源/急停归因（总数仍数，不得瞎归因）
+PASS  例四 文件读取与内存解析同果
+PASS  例五 缺文件⇒error 字段（「没读到」≠「零重规」）
+PASS  例六 env 未设⇒不附 fsm 字段（缺省≠零）
+PASS  例七 env 指向真日志⇒附摘要
+FSM_LOG SELFTEST VERDICT: PASS
+rc=0
+
+== test_real_preflight.py ==
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+rc=0
+
+== test_scan_cancel_trace.py ==
+  rows = [json.loads(line) for line in io.open(path, encoding='utf-8')]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/test_scan_cancel_trace.py:47: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp22pqh7s4.jsonl' mode='r' encoding='utf-8'>
+  self.assertEqual(1, len(io.open(path, encoding='utf-8').readlines()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 5 tests in 0.011s
+
+OK
+rc=0
+
+== test_scan_cloud_ground_segment.py ==
+PASS  flat: near_kept counted
+PASS  flat: box above ground kept (100%)
+PASS  flat: wall above ground kept (100%)
+PASS  flat: self points removed
+PASS  flat: self removal counted
+PASS  flat: plane reported
+PASS  flat: plane normal up (nz=1.000)
+PASS  empty cloud
+PASS  too-few points pass through
+ALL PASS
+rc=0
+
+== test_p4_traj_ident.py (host) ==
+    import p4_replan as p4  # noqa: E402  (模块级 import rospy，须容器内)
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/p4_replan.py", line 28, in <module>
+    import rospy
+ModuleNotFoundError: No module named 'rospy'
+rc=1
+
+== test_scan_bt_bridge.py (host) ==
+    import scan_bt_bridge as bridge  # noqa: E402
+  File "/home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/../scripts/scan_bt_bridge.py", line 22, in <module>
+    import rospy
+ModuleNotFoundError: No module named 'rospy'
+rc=1

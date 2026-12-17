@@ -1,0 +1,62 @@
+== v_scan_relay_equiv.sh ==
+[PASS] 壳包 relay 件在位 /home/jack/ysc-code/ros1-slam/navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch
+[PASS] arg 默认值逐字一致（5 项）
+[PASS] 唯一差异 = 去掉静态边 body_to_base_link（共同节点 4 个逐一比对）
+[PASS] 共同节点 pkg/type/args 全部逐字相同
+[PASS] U1 单父不变式：壳包件无以 base_link 为子帧的静态边
+[PASS] relay 等价与单父静态断言（上列四项）
+[PASS] 乙档在场断言：证人文件本轮真被生成（非陈旧）
+[PASS] 仓内 scan_planner 基线双条件未被触动（非 OK=0，计数=49，登记件 PROVENANCE.md 不计）
+[PASS] 批2 接线在位：70_scan.launch 的 include 目标＝壳包 lio_relay_sim.launch，且上游件引用已消失
+RELAY EQUIV VERDICT: PASS
+rc=0
+== v_tf_edge_conflict.sh ==
+[PASS] C1 阳性对照：扫描面认出仓内 scan_planner/lio_relay.launch 的 body→base_link（实测 1 条）⇒ 后续「零命中」类结论有资格成立
+-- 以 base_link 为子的静态边（本件扫得）--
+  navigation/algorithms/planning/local/spatial/scan_planner/plan_manage/launch/lio_relay.launch:57 body->base_link
+[PASS] C2 名册内：base_link 为子的静态边共 1 条，全属仓内 scan_planner/lio_relay.launch（批2 用壳包 relay 绕开的那条）
+[PASS] C3 反向边零命中：base_link→body 在扫描面为 0 条（反例 height_map_mini.launch 已按 R4-07I-4 退役，坑100；现行口径＝无任何反向边）
+[PASS] C4 壳包 relay 零条 base_link 为子的静态边（该件静态边共 1 条，全为可视化用途）
+-- 关节面扫描：文件 3 个、关节块 34 个，以 base_link 为子者的命中 0 条
+[PASS] C6a 关节面阳性对照：认出 base_to_torso（subprojects/simulation/ws/src/gazebo_sim/urdf/lite3_planar.urdf.xacro:47 child=TORSO parent=base_link）⇒ 扫描器对跨行 joint 块有分辨力（U1 修正在位的原件证据）
+[PASS] C6b 关节面单父不变式：全仓 34 个关节块中，以 base_link 为 child 的命中 0 条 ⇒ 双父无来源（扩面依据见小张 R42 三）
+[PASS] C5 仓内 scan_planner 基线 49 件全等且 30_3rd 未入基线包与登记一致（非 OK=0，coverage rc=0）
+==================================================
+TF EDGE CONFLICT VERDICT: PASS=7 FAIL=0
+rc=0
+== v3_isolation.sh --selftest ==
+[PASS] T0 未变异副本必须全绿（红只能来自注入，不能来自沙箱本身）（期望 放／rc=0，实得 rc=0）
+[PASS] T1a 壳包注入 /home/ysc 硬编码 ⇒ [2] 与 [8] 必须红（期望 拦／rc≠0，实得 rc=1）
+[PASS] T1b 撤掉注入必须回绿（否则 T1a 的红可能来自别的因素）（期望 放／rc=0，实得 rc=0）
+[PASS] T2 平级 canonical 模块互 include ⇒ [5] 必须红（期望 拦／rc≠0，实得 rc=1）
+[PASS] T2b TOP 编排层（bringup）include 必须仍被豁免（P7 裁决在位；误删豁免即红）（期望 放／rc=0，实得 rc=0）
+[PASS] T3 navigation/algorithms/planning 壳包混进 .cpp ⇒ [9] 必须红（期望 拦／rc≠0，实得 rc=1）
+[PASS] T4 ROS_PACKAGE_PATH 混入 /home/ysc ⇒ [1] 必须红（期望 拦／rc≠0，实得 rc=1）
+[PASS] T5 PYTHONPATH 混入白名单外段 ⇒ [10] 必须红（期望 拦／rc≠0，实得 rc=1）｜指认＝命中「越界=1」
+[PASS] T5b 撤掉该段必须回绿（证明 T5 的红来自注入而非沙箱本身）（期望 放／rc=0，实得 rc=0）
+[PASS] T6 import 来源落在白名单外（沙箱外模块）⇒ [10] 的 import 支路必须红（期望 拦／rc≠0，实得 rc=1）｜指认＝命中「⇒ 越界｜运行账户=」
+ISOLATION SELFTEST VERDICT: PASS=10/10（十例：T0 基线／T1a-b 注入与撤除／T2 互 include／T2b 豁免／T3 算法源码／T4 混装／T5-b [10] 变量段拦与撤／T6 [10] import 来源拦）
+rc=0
+== test_nav_isolation.py ==
+
+----------------------------------------------------------------------
+Ran 39 tests in 6.074s
+
+OK
+rc=0
+== test_third_party_coverage.py ==
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.008s
+
+OK
+rc=0
+== nav_isolation.py --navigation ==
+[9-v8] approved packages=12 sources=0; plugin retired to archive/2026-11-22_lite3_costmap_layers
+rc=0
+== third_party_coverage.py ==
+未纳入=2[elevation_mapping,message_logger] 登记=2[elevation_mapping,message_logger] 多登记=无
+OK
+rc=0
+== baseline49 sha ==
+OK=49 TOTAL=49 (LC_ALL=C)

@@ -18,6 +18,7 @@ NODE="$TP_ROOT/20_localization/hdl_localization/apps/hdl_localization_nodelet.cp
 MH=subprojects/simulation/ws/src/gazebo_sim/launch/m2_hdl.launch
 SM=subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh
 BASE=note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256
+SCAN_DIR=navigation/algorithms/planning/local/spatial/scan_planner
 NP=0; NF=0; NA=0
 mark(){ if [ "$1" = "0" ]; then NP=$((NP+1)); printf '[PASS] %s\n' "$2"; else NF=$((NF+1)); printf '[FAIL] %s\n' "$2"; fi; }
 absent(){ NA=$((NA+1)); printf '[ABSENT] %s\n' "$1"; }
@@ -57,7 +58,7 @@ ABS=$(awk '/name="hdl_localization_nodelet"/{p=1} p{print} p&&/<\/node>/{exit}' 
 [ "$ABS" -ge 2 ] && mark 0 "N5 块内绝对名 remap 共 $ABS 条（含本次）⇒ 写法先例在位" \
                  || mark 1 "N5 块内绝对名 remap 仅 $ABS 条，缺先例支撑"
 
-# N6 第三方零越界：①git 面上第三方各包零改动 ②SCAN 30_3rd 基线内容全等 ③未入基线的顶层包必须登记
+# N6 第三方零越界：①git 面上主仓 scan_planner 与仓外归档各第三方树零改动 ②SCAN 仓内 scan_planner 基线内容全等 ③未入基线的顶层包必须登记
 #
 # ★2026-11-24 改（原判据＝「30_3rd 全部文件数 = 49」）★：那是拿**树大小**冒充**基线覆盖面**。
 #   基线 `scan_src_baseline_49.sha256` 是 2026-10-08 建 SCAN 五包时留的，只覆盖 49 件；
@@ -66,9 +67,24 @@ ABS=$(awk '/name="hdl_localization_nodelet"/{p=1} p{print} p&&/<\/node>/{exit}' 
 #     ① 完整性判据**不变**：基线 49 件逐字节全等（NB=49），基线文件一个字不改；
 #     ② 新增"未纳入基线的顶层包"与登记件对表——新包不进基线就必须登记出处，否则红。
 #   这样新第三方件仍然拦得住，只是拦在"有没有登记"而不是"文件数等不等于 49"。
-GITDIRS="$TP_ROOT/20_localization/hdl_localization $TP_ROOT/20_localization/hdl_global_localization $TP_ROOT/20_localization/fast_gicp $TP_ROOT/20_localization/ndt_omp $TP_ROOT/30_3rd $TP_ROOT/10_slam/faster_lio"
+GITDIRS="$SCAN_DIR"
 CHG=$(git status --porcelain -- $GITDIRS 2>/dev/null | wc -l)
-NB=$( ( cd "$TP_ROOT/30_3rd" && sha256sum -c "$ROOT/$BASE" 2>/dev/null | grep -c ': OK$' ) )
+# 仓外归档是独立 git 仓：直接在主仓里对它跑 git status 会 rc=128 被 2>/dev/null 吞掉而恒报 0；
+# 必须用 git -C 进它自己的仓看这五棵第三方树是否干净（T-20261217-05 同步 SCAN 内迁时修正）。
+ARCHIVE_TOP=$(git -C "$TP_ROOT" rev-parse --show-toplevel 2>/dev/null) || ARCHIVE_TOP=""
+if [ -n "$ARCHIVE_TOP" ]; then
+  CHG_EXT=$(git -C "$ARCHIVE_TOP" status --porcelain -- \
+    "$TP_ROOT/20_localization/hdl_localization" \
+    "$TP_ROOT/20_localization/hdl_global_localization" \
+    "$TP_ROOT/20_localization/fast_gicp" \
+    "$TP_ROOT/20_localization/ndt_omp" \
+    "$TP_ROOT/30_3rd" \
+    "$TP_ROOT/10_slam/faster_lio" 2>/dev/null | wc -l)
+  CHG_EXT_RC=0
+else
+  CHG_EXT="NA"; CHG_EXT_RC=1
+fi
+NB=$( ( cd "$SCAN_DIR" && LC_ALL=C sha256sum -c "$ROOT/$BASE" 2>/dev/null | grep -c ': OK$' ) )
 UNREG=scripts/verify/third_party_unbaselined.tsv
 set +e
 UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" \
@@ -77,9 +93,9 @@ UNREG_RC=$?
 set -e
 UNREG_LINE=$(printf '%s' "$UNREG_RES" | head -1)
 UNREG_OK=$(printf '%s' "$UNREG_RES" | tail -1)
-[ "$CHG" = "0" ] && [ "$NB" = "49" ] && [ "$UNREG_RC" = "0" ] \
-  && mark 0 "N6 第三方零越界：六处第三方树 git 改动=$CHG、30_3rd 基线 49 件全等、未入基线包与登记件一致（$UNREG_LINE）" \
-  || mark 1 "N6 越界或基线不符（git 改动=$CHG 可验=$NB/49 未入基线对表 rc=$UNREG_RC｜$UNREG_LINE）"
+[ "$CHG" = "0" ] && [ "$CHG_EXT" = "0" ] && [ "$CHG_EXT_RC" = "0" ] && [ "$NB" = "49" ] && [ "$UNREG_RC" = "0" ] \
+  && mark 0 "N6 第三方零越界：主仓 scan_planner git 改动=$CHG、仓外归档 git 改动=$CHG_EXT（archive=$ARCHIVE_TOP）、仓内 scan_planner 基线 49 件全等、未入基线包与登记件一致（$UNREG_LINE）" \
+  || mark 1 "N6 越界或基线不符（主仓改动=$CHG、归档改动=$CHG_EXT/rc=$CHG_EXT_RC、可验=$NB/49、未入基线对表 rc=$UNREG_RC｜$UNREG_LINE）"
 
 # N7 帧名走 param 不受话题名影响（FD-G 双父那族坑的边界条件，钉住它别和名字混改）
 # 注意匹配面：launch 里 frame_id 出现两次是**合法结构**（arg 声明 + param 引用），首版我按 `name="odom_child_frame_id"` 计数

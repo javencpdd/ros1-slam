@@ -2,7 +2,7 @@
 # v_tf_edge_conflict.sh —— 反向静态边与单父不变式的零节点静态防线（小明 2026-10-08，FD-I 处置第 3 项）
 # 为何存在：小美 R31 把「同两端点、反方向的两条静态边一旦同窗 ⇒ TF 成环＋base_link 双父」写成升阻断条件，
 #   但只靠活体窗发现就太晚（M2R4/U1 那次已吃了 7 跑全 HIT）。本件在零节点态复核：谁在发以 base_link 为子的
-#   静态边、反向边是否为零（R4-07I-4 起口径＝无任何 base_link→body）、30_3rd 基线是否被动。
+#   静态边、反向边是否为零（R4-07I-4 起口径＝无任何 base_link→body）、仓内 scan_planner 基线是否被动。
 # C1 是**阳性对照**（05 B2／C4b）：扫描面必须先认出在册已知的 body→base_link 那条边，才有资格说「名册外零命中」。
 #   首版没有这条，实测在 sed 括号写错致边表为空的情况下 C1 直接绿——空集真命题，正是成员对账被否证过的那一型。
 # 边界：本件不进门禁 v3_isolation.sh（把新判据塞进共同门禁属判据面变更，依 05 A3／A3b 需验收先落笔）。
@@ -16,7 +16,8 @@ TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/
 NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }
 RELAY_SIM=navigation/algorithms/planning/local/spatial/scan/launch/lio_relay_sim.launch
-RELAY_3R="$TP_ROOT/30_3rd/plan_manage/launch/lio_relay.launch"
+SCAN_DIR=navigation/algorithms/planning/local/spatial/scan_planner
+RELAY_3R="$SCAN_DIR/plan_manage/launch/lio_relay.launch"
 EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
 
 python3 - > "$EDGES" <<'PYEOF'
@@ -37,7 +38,7 @@ for root in roots:
             txt = open(p, encoding="utf-8", errors="ignore").read()
         except Exception:
             continue
-        # node 标签常跨行（30_3rd 的 body_to_base_link 就是 args 在第二行），按整元素匹配而非逐行；
+        # node 标签常跨行（上游件的 body_to_base_link 就是 args 在第二行），按整元素匹配而非逐行；
         # 首版逐行扫正因这条把在册已知边扫漏，被本件 C1 阳性对照当场判废（05 B2 的效力实证）。
         for m in re.finditer(r"<node[^>]*?args\s*=\s*\"([^\"]*)\"[^>]*?>", txt, re.S):
             tag = m.group(0)
@@ -55,7 +56,7 @@ _norm() { sed 's|^/||'; }   # TF frame_id 的 /foo 与 foo 同义
 
 # ---- C1 阳性对照：必须认出在册已知的 body→base_link ----
 _hit=$(awk -F'\t' '{p=$1; c=$2; gsub(/^\//,"",p); gsub(/^\//,"",c); if (p=="body" && c=="base_link" && $3=="'"$RELAY_3R"'") print}' "$EDGES" | wc -l)
-[ "$_hit" -ge 1 ] && mark 1 "C1 阳性对照：扫描面认出 30_3rd/lio_relay.launch 的 body→base_link（实测 $_hit 条）⇒ 后续「零命中」类结论有资格成立" \
+[ "$_hit" -ge 1 ] && mark 1 "C1 阳性对照：扫描面认出仓内 scan_planner/lio_relay.launch 的 body→base_link（实测 $_hit 条）⇒ 后续「零命中」类结论有资格成立" \
                   || mark 0 "C1 阳性对照不过：扫描面认不出在册已知边 ⇒ 本件所有零命中结论作废（扫描器无分辨力）"
 
 # ---- C2 名册：以 base_link 为子的静态边只允许在册那一条 ----
@@ -64,7 +65,7 @@ echo "-- 以 base_link 为子的静态边（本件扫得）--"
 printf '%s\n' "$BLIN" | sed 's/^/  /'
 _bad=$(printf '%s\n' "$BLIN" | grep -v '^$' | grep -vc "^$RELAY_3R" )
 _cnt=$(printf '%s\n' "$BLIN" | grep -c . )
-if [ "$_cnt" -ge 1 ] && [ "$_bad" = "0" ]; then mark 1 "C2 名册内：base_link 为子的静态边共 $_cnt 条，全属 30_3rd/lio_relay.launch（批2 用壳包 relay 绕开的那条）"
+if [ "$_cnt" -ge 1 ] && [ "$_bad" = "0" ]; then mark 1 "C2 名册内：base_link 为子的静态边共 $_cnt 条，全属仓内 scan_planner/lio_relay.launch（批2 用壳包 relay 绕开的那条）"
 else mark 0 "C2 名册外或空集：扫得 $_cnt 条，其中名册外 $_bad 条 ⇒ 双父新源，按 R31 升阻断条件停手上报"; fi
 
 # ---- C3 反向对：存在 base_link→body 时，该侧必须缺省关闭且带互斥注记 ----
@@ -143,15 +144,15 @@ else
 fi
 rm -f "$JOUT"
 
-# ---- C5 30_3rd 基线双条件未被触动（动 30_perception 侧不得波及 30_3rd）----
+# ---- C5 仓内 scan_planner 基线双条件未被触动（动其它层不得波及上游基线）----
 _BASE="$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256"
-_ok=$(cd "$TP_ROOT/30_3rd" && LC_ALL=C sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
+_ok=$(cd "$SCAN_DIR" && LC_ALL=C sha256sum -c "$_BASE" 2>&1 | grep -vc ": OK$")
 set +e
 UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" --baseline "$_BASE" --registry scripts/verify/third_party_unbaselined.tsv 2>&1)
 UNREG_RC=$?
 set -e
-[ "$_ok" = "0" ] && [ "$UNREG_RC" = "0" ] && mark 1 "C5 30_3rd 基线 49 件全等且未入基线包与登记一致（非 OK=$_ok，coverage rc=$UNREG_RC）" \
-                  || mark 0 "C5 30_3rd 基线/登记不过（非 OK=$_ok，coverage rc=$UNREG_RC）"
+[ "$_ok" = "0" ] && [ "$UNREG_RC" = "0" ] && mark 1 "C5 仓内 scan_planner 基线 49 件全等且 30_3rd 未入基线包与登记一致（非 OK=$_ok，coverage rc=$UNREG_RC）" \
+                  || mark 0 "C5 仓内 scan_planner 基线/登记不过（非 OK=$_ok，coverage rc=$UNREG_RC）"
 
 rm -f "$EDGES"
 echo "=================================================="

@@ -30,7 +30,7 @@
   "build_entry": "catkin"
  },
  "nav.local_planner.scan_planner": {
-  "source": "external://third_party/navigation/vendored/30_3rd/plan_manage（＋plan_env/path_searching/bspline_opt/traj_utils）（根=ros1-slam-archive/third_party；pin=note/进度/00_专题/00_v9.1_THIRD_PARTY_EXTERNAL_2026-12-14/baseline_sha256.tsv；闭包=robot+x86_sim）",
+  "source": "navigation/algorithms/planning/local/spatial/scan_planner/plan_manage（ROS 包 scan_planner；＋plan_env/path_searching/bspline_opt/traj_utils）（内迁 T-20261217-05；PROVENANCE=各包 PROVENANCE.md；pin=note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256；闭包=robot+x86_sim）",
   "version": "0.0.0",
   "license": "TODO（R616 G2，九枚之一）",
   "build_entry": "plan_manage/CMakeLists:59 起多枚 add_executable（含 scan_planner_node）"

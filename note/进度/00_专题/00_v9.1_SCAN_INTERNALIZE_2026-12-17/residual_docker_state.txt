@@ -1,0 +1,22 @@
+== running containers ==
+ros1-slam-dev ros1-slam:noetic-sim Up 58 minutes
+ros1-slam-sim ros1-slam:noetic-sim Up 58 minutes
+ros1-slam-rosbridge ros1-slam:noetic-sim Up 58 minutes (healthy)
+ros1-slam-sim-viz ros1-slam:noetic-sim Up 58 minutes
+ros1-slam-roscore ros1-slam:noetic-sim Up 58 minutes (healthy)
+
+== inspect running container image ids ==
+/ros1-slam-dev sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+/ros1-slam-sim sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+/ros1-slam-rosbridge sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+/ros1-slam-sim-viz sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+/ros1-slam-roscore sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9
+
+== canonical tags ==
+[ros1-slam:noetic-sim] sha256:09e40bd2d6bd869014d3d43bdac6d8a3077d09c300bfb94e155ab947c0f252a9 9629409511
+[ros1-slam:noetic-sim-builder] sha256:17f2ebb4da3f6c460cff5d1f7e830fde4af92c122dfd3f0d45e35c4bd959dca5 7637427462
+[ros1-slam:noetic-sim-t05] sha256:ed0083b301dec5b34ba99dc6142b60af4087acb07d13ca7fdc55543f84958b7f 9629432725
+[ros1-slam:noetic-sim-builder-t05] sha256:7710cd13c1f5ce0b6f0238e639da6d53b70af3b8211c052172ee17dc653f5d10 7637442874
+
+== docker/.env NAV_INSTALL_PREFIX ==
+42:NAV_INSTALL_PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/a1916d7a3bd4275383cffb023079231d93a125ef1541a5ccff73a01290981f63/install

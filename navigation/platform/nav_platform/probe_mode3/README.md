@@ -8,9 +8,9 @@
 
 | 行为 | 数学 | 源文件 |
 | --- | --- | --- |
-| waypoint 高度 | 每点无条件 `z + body_height_`；body_height 缺省 0 | [scan_replan_fsm.cpp](../../../30_3rd/plan_manage/src/scan_replan_fsm.cpp) 的 pathCallback |
+| waypoint 高度 | 每点无条件 `z + body_height_`；body_height 缺省 0 | [scan_replan_fsm.cpp](../../../algorithms/planning/local/spatial/scan_planner/plan_manage/src/scan_replan_fsm.cpp) 的 pathCallback |
 | 抽稀 | 首点保留；与上一个保留点的三维距离 ≥0.5 m 才保留；终点与末保留点差 >1e-6 时回补 | 同上；min_dist 是 constexpr，不是可调参数 |
-| 邻居高度 | XY 投影到起终点直线，ratio 钳 [0,1]，`z=start_z+ratio*(end_z-start_z)` | [dyn_a_star.cpp](../../../30_3rd/path_searching/src/dyn_a_star.cpp) 的 interpolateZIndexOnSearchPlane |
+| 邻居高度 | XY 投影到起终点直线，ratio 钳 [0,1]，`z=start_z+ratio*(end_z-start_z)` | [dyn_a_star.cpp](../../../algorithms/planning/local/spatial/scan_planner/path_searching/src/dyn_a_star.cpp) 的 interpolateZIndexOnSearchPlane |
 | XY 退化 | 起终点 XY 距离平方 <1e-8 时恒取起点 z；邻居只展开 XY | 同上 |
 
 源码链接直接指向当前仓内副本；历史行号会漂移，以函数名定位。

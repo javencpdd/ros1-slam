@@ -181,13 +181,14 @@ _BL=$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256   # �
     return 9
   fi
   _btot=$(grep -vc '^#' "$_BL")
-  _bok=$( cd "$TP_ROOT/30_3rd" && sha256sum -c "$_BL" > "$OUT/base.txt" 2>&1; grep -c ': OK$' "$OUT/base.txt" )
-  _bcnt=$(cd "$TP_ROOT/30_3rd" && find . -type f | wc -l)
+  _SCAN="$ROOT/navigation/algorithms/planning/local/spatial/scan_planner"
+  _bok=$( cd "$_SCAN" && LC_ALL=C sha256sum -c "$_BL" > "$OUT/base.txt" 2>&1; grep -c ': OK$' "$OUT/base.txt" )
+  _bcnt=$(cd "$_SCAN" && find . -type f ! -name PROVENANCE.md | wc -l)
   # 正向计数比对（清单条目数＝OK 数＝目录文件数），不再用「非 OK 行数」这种把「跑不动」与「跑出不符」混为一谈的口径
   if [ "$_bok" = "$_btot" ] && [ "$_bcnt" = "$_btot" ]; then
-    log "  30_3rd 基线双条件 OK：清单条目=$_btot 逐条 OK=$_bok 目录文件=$_bcnt"
+    log "  仓内 scan_planner 基线双条件 OK：清单条目=$_btot 逐条 OK=$_bok 目录文件=$_bcnt"
   else
-    log "  [停手上报] 30_3rd 基线双条件不过：清单条目=$_btot 逐条 OK=$_bok 目录文件=$_bcnt（三者应相等）⇒ 对照组完整性红线，本批不作结论"
+    log "  [停手上报] 仓内 scan_planner 基线双条件不过：清单条目=$_btot 逐条 OK=$_bok 目录文件=$_bcnt（三者应相等）⇒ 对照组完整性红线，本批不作结论"
     return 9
   fi
   sha256sum "$ROOT/data/maps/lite3.pcd" > "$OUT/sample_sha.txt"

@@ -53,7 +53,7 @@ PYEOF
               || mark 1 "L3 解析结果不是在册文件：${RES:-空}"
 
 # L4 展开级零命中 + 正向在位（T-20261214-05：旧壳包已删，旧判据「名字含包名」会零命中假过）
-#    判据：① 旧 relay 目标（30_3rd / 旧壳包）命中=0；② 新壳包 relay 目标 ≥1；③ 反控：
+#    判据：① 旧 relay 目标（30_3rd / 仓内上游 scan_planner / 旧壳包）命中=0；② 新壳包 relay 目标 ≥1；③ 反控：
 #    合成一条旧目标，同一检测函数必须报 1（证明检测器没瞎）。旧包名用拼接构造，避免本件自身
 #    在「代码面引用归零」grep 里被计入。
 OLD=$(python3 - "$L70" <<'PYEOF'
@@ -62,7 +62,7 @@ s=io.open(sys.argv[1],encoding='utf-8').read()
 tg=[m.group(1).strip() for m in re.finditer(r'<include\b[^>]*?file="([^"]*)"',s,re.S)]
 legacy='lite3_'+'slam'
 def stale(t):
-    return '30_3rd' in t or legacy in t
+    return '30_3rd' in t or 'scan_planner' in t or legacy in t
 print(sum(1 for t in tg if stale(t)),
       sum(1 for t in tg if 'scan' in t and 'lio_relay_sim.launch' in t),
       len(tg),
@@ -88,7 +88,7 @@ PYEOF
 
 # L6 展开清单里壳包 relay 必须以**绝对路径**在位，且旧 relay 不得出现（展开级证据，比文本 grep 强一档）
 HRSIM=$(echo "$FILES" | grep -Ec '(navigation/algorithms/planning/local/spatial/scan|/scan)/launch/lio_relay_sim.launch')
-H3RD=$(echo "$FILES" | grep -c '30_3rd.*lio_relay[.]launch')
+H3RD=$(echo "$FILES" | grep -Ec '30_3rd.*lio_relay[.]launch|scan_planner/plan_manage.*lio_relay[.]launch')
 [ "$HRSIM" = "1" ] && [ "$H3RD" = "0" ] \
   && mark 0 "L6 展开读到的 relay 只有壳包件（rsim=1 旧件=0）；参数件由壳包 base 副本提供" \
   || mark 1 "L6 展开面 relay 指认异常（rsim=$HRSIM 应1，旧件=$H3RD 应0）"
@@ -100,7 +100,7 @@ echo "$NODES" | grep -q '^/lio_odom_vehicle_relay$' && echo "$NODES" | grep -q '
   && mark 0 "L7 展开节点数=$NNODE，含 /lio_odom_vehicle_relay 与 /scan_planner_node（批2 接线在展开态成立）" \
   || mark 1 "L7 展开节点面缺件（节点数=$NNODE 清单=[$NODES]）"
 
-# L8 参数件随壳包：default 指壳包 base 副本且 rospack 面内文件在位（30_3rd 原件不动）
+# L8 参数件随壳包：default 指壳包 base 副本且 rospack 面内文件在位（仓内 scan_planner 上游原件不动）
 read -r PKG REL <<EOF8
 $(python3 - "$L70" <<'PYEOF'
 import io, re, sys

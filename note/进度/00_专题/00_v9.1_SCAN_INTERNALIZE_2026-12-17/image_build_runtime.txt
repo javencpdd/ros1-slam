@@ -1,0 +1,46 @@
+== image inspect ==
+sha256:ed0083b301dec5b34ba99dc6142b60af4087acb07d13ca7fdc55543f84958b7f 9629432725 [ros1-slam:noetic-sim-t05]
+
+== build log key lines ==
+5:#1 DONE 0.0s
+9:#2 DONE 0.0s
+12:#3 DONE 0.0s
+16:#4 DONE 0.0s
+19:#5 DONE 0.0s
+22:#6 DONE 0.0s
+26:#7 DONE 0.0s
+30:#6 DONE 0.3s
+34:#5 DONE 0.3s
+6604:#30 866.4 [target-build] --jobs 8 exceeds hard limit 4; using 4
+6605:#30 DONE 866.7s
+6607:#31 [builder 10/10] RUN bash -lc 'source /opt/ros/${ROS_DISTRO}/setup.bash     && source ${WS_DIR}/devel/setup.bash     && for p in livox_ros_driver2 livox_laser_simulation gazebo_sim faster_lio faster_lio_adapter drivers bringup scan_planner; do          rospack find "$p" >/dev/null 2>&1 && echo "[OK]   $p" || { echo "[MISS] $p（仿真关键件，必须修）" >&2; exit 1; };        done     && ls -1 ${WS_DIR}/devel/lib/liblite3_planar_drive.so     && ls -1 ${WS_DIR}/devel/lib/liblivox_laser_simulation.so     && ls -1 ${WS_DIR}/devel/lib/livox_ros_driver2/livox_ros_driver2_node'
+6608:#31 0.873 [OK]   livox_ros_driver2
+6609:#31 0.902 [OK]   livox_laser_simulation
+6610:#31 0.928 [OK]   gazebo_sim
+6611:#31 0.955 [OK]   faster_lio
+6612:#31 0.981 [OK]   faster_lio_adapter
+6613:#31 1.003 [OK]   drivers
+6614:#31 1.026 [OK]   bringup
+6615:#31 1.053 [OK]   scan_planner
+6619:#31 DONE 1.1s
+6625:#32 DONE 3.0s
+6628:#33 DONE 0.4s
+6631:#34 DONE 0.3s
+6634:#35 DONE 0.2s
+6637:#36 DONE 1.1s
+6640:#37 DONE 0.1s
+6643:#38 DONE 0.0s
+6646:#39 DONE 0.0s
+6649:#40 DONE 0.0s
+6652:#41 DONE 0.4s
+6655:#42 DONE 0.7s
+6658:#43 DONE 14.8s
+6661:#44 DONE 0.2s
+6664:#45 DONE 0.1s
+6667:#46 DONE 0.0s
+6670:#47 DONE 0.0s
+6673:#48 DONE 0.3s
+6676:#49 DONE 0.1s
+6684:#50 exporting manifest list sha256:ed0083b301dec5b34ba99dc6142b60af4087acb07d13ca7fdc55543f84958b7f 0.0s done
+6685:#50 naming to docker.io/library/ros1-slam:noetic-sim-t05 done
+6688:#50 DONE 132.5s

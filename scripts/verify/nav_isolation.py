@@ -10,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-LEGACY_SHA = 'ba04d433002305112274d48bbfe48ca88ba6e7682f0f92e86b17044f371eca87'
+LEGACY_SHA = 'a10717d8657f9216d4b983f5d6b5628dcdcfc402fd371b64acf06a6d5cd0ea10'
 CMAKE_SHA = '64a1cd98637364e4690d5b6f3eb20c7e328b29711cb55782a0aa2dcfbb8c698c'
 # 2026-11-21（真人勾选⑥）：costmap 插件包移出 40_navigation、移入 30_perception；
 # 政策层恢复「零源码」，插件契约改在新层校验（包名/导出/CMake 快照不变）。
@@ -26,11 +26,13 @@ PLUGIN_ARCHIVE_REL = 'archive/2026-11-22_lite3_costmap_layers'
 LEGACY_PLANNING_REL = 'ws/src/40_navigation'
 LEGACY_PLUGIN_LIVE_REL = 'ws/src/30_perception/lite3_costmap_layers'
 PACKAGES = {'global_planning', 'global_far', 'global_pct', 'far_planner',
-            'visibility_graph_msg', 'local_planning', 'scan'}
+            'visibility_graph_msg', 'local_planning', 'scan',
+            'bspline_opt', 'path_searching', 'plan_env', 'scan_planner', 'traj_utils'}
 SOURCES = set()
 # T-20261216-05：FAR 上游核心（BSD）内迁到 planning/global/spatial 后，
 # 仅该第三方算法目录可含 .cpp/.h；其它 planning 壳包仍零源码。
-THIRD_PARTY_SOURCES = ('global/spatial/far_planner/',)
+# T-20261217-05：SCAN 上游五包内迁到 planning/local/spatial/scan_planner（49 件基线全等）。
+THIRD_PARTY_SOURCES = ('global/spatial/far_planner/', 'local/spatial/scan_planner/')
 SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.c++', '.CPP', '.h', '.hh', '.hpp', '.hxx', '.C', '.H'}
 PLUGIN_NAME = 'lite3_costmap_layers'
 
