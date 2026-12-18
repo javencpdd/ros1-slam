@@ -25,6 +25,7 @@
   <button class="tab" data-tab="stacks" type="button">④ 作业栈</button>
   <button class="tab" data-tab="monitor" type="button">⑤ 监控 / 指南</button>
   <button class="tab" data-tab="route" type="button">⑥ 路网风险规划</button>
+  <button class="tab" data-tab="r5" type="button">⑦ R5 门禁/矩阵</button>
 </nav>
 
 <main class="console-main">
@@ -481,6 +482,49 @@
           </div>
           <pre class="tree" id="route-detail">选择起终点后点“规划路线”。</pre>
           <div class="notice">能力表为空时不会编造成功率；请先在“③ MuJoCo / ONNX 策略”板块运行或录入试验。规划器用 Dijkstra（非负代价精确最短路；与 A* 等价的目标最优性）。</div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <section class="tab-panel" id="panel-r5" data-panel="r5" hidden>
+    <div class="panel-grid">
+      <div class="col">
+        <section class="card" id="r5-card">
+          <h2>R5-01 门禁 / 安装矩阵 <span class="hint">dev.py gate · r5_install_matrix.sh · 只读出口/矩阵摘要</span></h2>
+          <div class="toolbar">
+            <button id="r5-refresh">刷新摘要与运行</button>
+            <span class="pill" id="r5-state">未运行</span>
+          </div>
+          <div class="map-meta" id="r5-summary">摘要加载中…</div>
+          <div class="kv"><span>R5-01 出口判定</span><b id="r5-verdict">—</b></div>
+          <div class="kv"><span>出口评估最新小节</span><b id="r5-exit-latest">—</b></div>
+          <div class="kv"><span>结果矩阵最新小节</span><b id="r5-matrix-latest">—</b></div>
+          <div class="toolbar" style="margin-top:8px">
+            <label>安装代际 <select id="r5-generation" style="min-width:340px"></select></label>
+            <button id="r5-matrix-run" class="primary">运行 12 计划安装矩阵</button>
+          </div>
+          <div class="toolbar">
+            <button id="r5-gate-run">运行门禁串 dev.py gate</button>
+          </div>
+          <div class="map-meta" id="r5-run-meta">—</div>
+          <div class="notice"><b>执行边界</b>：仅后台运行固定白名单命令——<code>python3 -B scripts/dev/dev.py gate</code> 与
+            <code>scripts/verify/r5_install_matrix.sh --generation &lt;64位代际&gt; --evidence &lt;data/console/r5_runs/…/matrix&gt;</code>。
+            代际只能从 <code>V8_R5_WORKSPACES_ROOT</code>（默认 <code>/data/ros1-slam/workspaces/navigation/x86_sim/x86_64</code>）下的 64 位 hex 目录选择；
+            页面只展示原始 rc/日志与文档摘要，不改判据/阈值、不伪造 PASS，也不自动改写 R5-01 出口结论。真机/ARM NOT_RUN。</div>
+          <pre class="log" id="r5-log" aria-live="polite"></pre>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card" id="r5-runs-card">
+          <h2>最近 R5 任务 <span class="hint">状态 / rc / 日志尾</span></h2>
+          <div class="table-wrap">
+            <table id="r5-runs">
+              <thead><tr><th>run</th><th>task</th><th>代际</th><th>状态</th><th>rc</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="notice">门禁/矩阵在宿主后台执行，状态落 <code>data/console/r5_runs/</code>；同一时间只允许一个 R5 任务。
+            <code>dev.py gate</code> 只报不判的成员 rc 会原样显示，若命中在册基线非零项不得当作全绿。</div>
         </section>
       </div>
     </div>

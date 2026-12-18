@@ -44,6 +44,17 @@ bash subprojects/console/console/start_agent.sh --start
     场景卡片下方新增独立「P4 HDL 四工况一键」面板（`p4-suite-card`：一键准备链+运行+汇总 judge+日志/状态）。
   - 边界：Console 只做白名单编排与状态记录；不代批正式作业窗，真机/ARM 不涉及（NOT_RUN）。
 
+2026-12-19 起新增（T-20261219-02）：
+- **R5 门禁 / 安装矩阵**：`GET /api/r5/summary` 只读解析
+  `note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_EXIT_ASSESSMENT.md` 与 `R5-01_RESULT_MATRIX.md`
+  （出口判定/最新小节）并列出 `V8_R5_WORKSPACES_ROOT`（默认 `/data/ros1-slam/workspaces/navigation/x86_sim/x86_64`）
+  下具备 `identity.json` 与 `install/setup.bash` 的 64 位 hex 安装代际；`POST /api/r5/gate` 后台运行固定
+  `python3 -B scripts/dev/dev.py gate`，`POST /api/r5/matrix` 仅接受目录内有效 64 位 hex 代际并后台运行
+  `scripts/verify/r5_install_matrix.sh --generation <代际目录> --evidence data/console/r5_runs/<run>/matrix`；
+  `GET /api/r5/runs` / `GET /api/r5/runs/<run_id>` 返回状态、原始 rc 与日志尾。同一时间只允许一个 R5 任务，
+  页面新增「⑦ R5 门禁/矩阵」页签（摘要/代际下拉/门禁/矩阵/状态/日志/最近任务表）；只展示原始读数，不改判据阈值、
+  不伪造 PASS、不自动改写出口判定；真机/ARM NOT_RUN。
+
 2026-12-16 起新增（T-20261216-01）：
 - BT 树只读：`GET /api/bt/trees`、`GET /api/bt/tree?name=<file>`（安全树名、结构化节点，不返回 XML 原文）。
 - 能力表：`GET /api/capability/summary|trials|assets|runs|<run_id>`；
@@ -101,10 +112,10 @@ bash subprojects/console/console/start_agent.sh --start
   `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 21 个 `.world` 分类无遗漏。
 - **视图口径**：主画布是所选地图或只读参考预览的俯视预览（支撑图可点选目标）；点云/实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
-- **页签**：页面按功能拆为 6 个板块：① 测试任务下发（含只读 BT 树查看与 `/nav/bt/status` 状态叠加）、
+- **页签**：页面按功能拆为 7 个板块：① 测试任务下发（含只读 BT 树查看与 `/nav/bt/status` 状态叠加）、
   ② Gazebo 视图与遥控、③ MuJoCo / ONNX 策略（地形能力表：批量实测/手工录入/Beta 汇总）、
   ④ 作业栈、⑤ 监控 / 指南、⑥ 路网风险规划（示例 `ui/assets/console/route_sample.json` 仅拓扑，
-  成功率来自当前能力表，不内嵌伪造概率）。
+  成功率来自当前能力表，不内嵌伪造概率）、⑦ R5 门禁/矩阵（只读出口/矩阵摘要 + 后台门禁/安装矩阵任务）。
 - **监控**：rosbridge/rosapi 状态、`/cmd_vel`、`/nav/3d/global/path`、`/nav/local/trajectory`、
   `/nav/local/pose`、`/tf` 频率与 TF 对、节点/话题列表、BT 阶段条（`/nav/bt/status`）。
 - **遥控**：只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist（deadman 0.5 s）；需先启
@@ -145,7 +156,7 @@ node subprojects/console/console/test_mission_events.js
 PYTHONPATH=subprojects/console/console/ops python3 -m pytest subprojects/console/console/ops -q
 (cd subprojects/console/console && python3 -m unittest test_bt_tree test_capability \
   test_capability_runner test_route_planner test_console_features_api test_console_ui_features \
-  test_scenarios_api)
+  test_scenarios_api test_r5_api)
 ```
 
 控制台只启停白名单 demo 栈，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动

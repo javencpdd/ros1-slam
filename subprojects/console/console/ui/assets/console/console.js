@@ -46,6 +46,13 @@
     p4SuiteRun: $('p4-suite-run'), p4SuiteRefresh: $('p4-suite-refresh'),
     p4SuiteState: $('p4-suite-state'), p4SuiteMeta: $('p4-suite-meta'),
     p4SuiteLog: $('p4-suite-log'),
+    r5Summary: $('r5-summary'), r5Verdict: $('r5-verdict'),
+    r5ExitLatest: $('r5-exit-latest'), r5MatrixLatest: $('r5-matrix-latest'),
+    r5Generation: $('r5-generation'), r5GateRun: $('r5-gate-run'),
+    r5MatrixRun: $('r5-matrix-run'), r5Refresh: $('r5-refresh'),
+    r5State: $('r5-state'), r5RunMeta: $('r5-run-meta'),
+    r5Runs: $('r5-runs') ? $('r5-runs').querySelector('tbody') : null,
+    r5Log: $('r5-log'),
     vizBackend: $('viz-backend'), foxgloveGuide: $('foxglove-guide'),
     foxgloveWs: $('foxglove-ws'),
   };
@@ -2195,6 +2202,162 @@
     refreshP4Suite();
   }
 
+  // ---------------------------------------------------------------- R5 gate / matrix tasks
+  const r5State = { activeRun: null, timer: null };
+  function renderR5Summary(payload) {
+    if (el.r5Summary) {
+      const workspace = (payload.workspace_present ? '' : '（不存在）') + (payload.workspaces_root || '—');
+      el.r5Summary.textContent = '出口文档：' + (payload.exit_doc_present ? payload.exit_doc : '缺失') +
+        (payload.exit_updated ? '（更新 ' + payload.exit_updated + '）' : '') +
+        ' ｜ 矩阵文档：' + (payload.matrix_doc_present ? payload.matrix_doc : '缺失') +
+        ' ｜ 安装代际：' + ((payload.generations || []).length) + ' 个' +
+        ' ｜ 矩阵计划：' + ((payload.matrix_plans || []).length) +
+        ' ｜ 代际根：' + workspace;
+    }
+    if (el.r5Verdict) el.r5Verdict.textContent = payload.exit_verdict || '—';
+    if (el.r5ExitLatest) el.r5ExitLatest.textContent = payload.exit_latest_section || '—';
+    if (el.r5MatrixLatest) el.r5MatrixLatest.textContent = payload.matrix_latest_section || '—';
+  }
+  function fillR5Generations(items, selected) {
+    if (!el.r5Generation) return;
+    el.r5Generation.innerHTML = (items || []).map((item) => {
+      const label = item.short + '…' + (item.identity_short ? ' / id ' + item.identity_short : '') +
+        (item.updated_at ? ' · ' + item.updated_at : '');
+      return '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(label) + '</option>';
+    }).join('');
+    if (selected && (items || []).some((item) => item.id === selected)) {
+      el.r5Generation.value = selected;
+    }
+    if (el.r5MatrixRun) el.r5MatrixRun.disabled = !(items || []).length;
+  }
+  async function refreshR5Summary() {
+    try {
+      const response = await fetch(agentBase() + '/api/r5/summary', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      renderR5Summary(payload);
+      fillR5Generations(payload.generations || [], payload.default_generation || '');
+    } catch (error) {
+      if (el.r5Summary) el.r5Summary.textContent = 'R5 摘要加载失败：' + error.message;
+    }
+  }
+  function renderR5Runs(runs) {
+    if (!el.r5Runs) return;
+    el.r5Runs.innerHTML = (runs || []).map((run) => '<tr>' +
+      '<td>' + escapeHtml(run.run_id || '') + '</td>' +
+      '<td>' + escapeHtml(run.task || '') + '</td>' +
+      '<td>' + escapeHtml((run.generation || '').slice(0, 12) || '—') + '</td>' +
+      '<td>' + escapeHtml(run.status || '') + '</td>' +
+      '<td>' + escapeHtml(run.returncode == null ? '…' : run.returncode) + '</td></tr>').join('');
+  }
+  async function loadR5RunList() {
+    try {
+      const response = await fetch(agentBase() + '/api/r5/runs', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      renderR5Runs(payload.runs || []);
+    } catch (error) {
+      if (el.r5RunMeta) el.r5RunMeta.textContent = 'R5 运行列表读取失败：' + error.message;
+    }
+  }
+  async function refreshR5Run(runId) {
+    if (!runId) return null;
+    try {
+      const response = await fetch(agentBase() + '/api/r5/runs/' + encodeURIComponent(runId),
+                                   { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      if (el.r5State) el.r5State.textContent = run.status || '—';
+      if (el.r5RunMeta) {
+        el.r5RunMeta.textContent = 'run=' + (run.run_id || '—') +
+          ' ｜ task=' + (run.task || '—') +
+          (run.generation ? ' ｜ generation=' + run.generation.slice(0, 12) + '…' : '') +
+          ' ｜ rc=' + (run.returncode == null ? '…' : run.returncode) +
+          (run.evidence_dir ? ' ｜ evidence=' + run.evidence_dir : '') +
+          (run.error ? ' ｜ error=' + run.error : '');
+      }
+      if (el.r5Log) {
+        el.r5Log.textContent = '[' + (run.run_id || '') + '] ' + (run.task || '') + ' ' +
+          (run.status || '') + (run.returncode == null ? '' : ' rc=' + run.returncode) +
+          (run.generation ? ' gen=' + run.generation.slice(0, 12) + '…' : '') +
+          (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
+      }
+      if (run.status === 'done' || run.status === 'failed') {
+        if (r5State.timer) { clearInterval(r5State.timer); r5State.timer = null; }
+        loadR5RunList();
+      }
+      return run;
+    } catch (error) {
+      if (el.r5Log) el.r5Log.textContent = 'R5 运行状态读取失败：' + error.message;
+      return null;
+    }
+  }
+  async function refreshR5Runs() {
+    try {
+      const response = await fetch(agentBase() + '/api/r5/runs', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const runs = payload.runs || [];
+      renderR5Runs(runs);
+      if (!runs.length) {
+        if (el.r5State) el.r5State.textContent = '未运行';
+        if (el.r5RunMeta) el.r5RunMeta.textContent = '暂无 R5 任务记录';
+        return;
+      }
+      const run = runs[0];
+      r5State.activeRun = run.run_id;
+      const latest = await refreshR5Run(run.run_id);
+      if (latest && (latest.status === 'starting' || latest.status === 'running')) {
+        if (r5State.timer) clearInterval(r5State.timer);
+        r5State.timer = setInterval(() => refreshR5Run(run.run_id), 2000);
+      }
+    } catch (error) {
+      if (el.r5RunMeta) el.r5RunMeta.textContent = '读取 R5 运行记录失败：' + error.message;
+    }
+  }
+  async function refreshR5() {
+    await refreshR5Summary();
+    await refreshR5Runs();
+  }
+  async function dispatchR5Task(kind) {
+    const isMatrix = kind === 'matrix';
+    const generation = el.r5Generation ? el.r5Generation.value : '';
+    if (isMatrix && !generation) {
+      if (el.r5Log) el.r5Log.textContent = '没有可用安装代际（检查 V8_R5_WORKSPACES_ROOT）';
+      return;
+    }
+    const body = isMatrix ? { generation: generation } : {};
+    if (el.r5State) el.r5State.textContent = '下发中';
+    if (el.r5Log) {
+      el.r5Log.textContent = '下发中… ' + (isMatrix ? 'matrix ' + generation.slice(0, 12) + '…' : 'gate dev.py');
+    }
+    try {
+      const endpoint = isMatrix ? '/api/r5/matrix' : '/api/r5/gate';
+      const response = await fetch(agentBase() + endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      r5State.activeRun = run.run_id;
+      await refreshR5Run(run.run_id);
+      loadR5RunList();
+      if (r5State.timer) clearInterval(r5State.timer);
+      r5State.timer = setInterval(() => refreshR5Run(run.run_id), 2000);
+    } catch (error) {
+      if (el.r5Log) el.r5Log.textContent = 'R5 任务下发失败：' + error.message;
+      if (el.r5State) el.r5State.textContent = '失败';
+    }
+  }
+  function bindR5() {
+    if (!el.r5GateRun) return;
+    if (el.r5Refresh) el.r5Refresh.addEventListener('click', refreshR5);
+    el.r5GateRun.addEventListener('click', () => dispatchR5Task('gate'));
+    if (el.r5MatrixRun) el.r5MatrixRun.addEventListener('click', () => dispatchR5Task('matrix'));
+    refreshR5();
+  }
+
   // ---------------------------------------------------------------- BT tree / capability / route
   const BT_NODE_LABELS = {
     wait_goal: '等目标', check_localization: '检查定位', request_path: '请求路径',
@@ -2805,7 +2968,7 @@
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   }
   const TAB_KEY = 'lite3-console-tab';
-  const TAB_NAMES = ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'];
+  const TAB_NAMES = ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route', 'r5'];
 
   function showTab(name) {
     if (!TAB_NAMES.includes(name)) return;
@@ -2908,6 +3071,7 @@
     bindStacks();
     bindScenarios();
     bindP4Suite();
+    bindR5();
     bindBtTree();
     bindCapability();
     bindRoute();

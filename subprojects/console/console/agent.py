@@ -48,6 +48,7 @@ import bt_tree
 import capability
 import capability_runner
 import paths
+import r5_tasks
 import route_planner
 import scenarios
 
@@ -138,6 +139,8 @@ SCENARIO_LOCK = threading.RLock()
 SCENARIO_PROCESSES = {}
 SCENARIO_KEYS = {}
 RUN_ID_RE = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
+R5_LOCK = threading.RLock()
+R5_PROCESSES = {}
 
 
 def _scenario_runs_dir():
@@ -292,6 +295,135 @@ def dispatch_scenario(client, body):
         audit_json(client, 'scenario_dispatch', key=key, result='ok',
                    detail='%s/%s/%s' % (request['scenario'], request['case'], request['mode']))
         return 202, {'ok': True, 'duplicate': False, 'run': state}
+
+
+def _r5_runs_dir():
+    return r5_tasks.runs_dir(paths.DATA_DIR)
+
+
+def _r5_state_path(run_id):
+    if not isinstance(run_id, str) or not r5_tasks.RUN_ID_RE.fullmatch(run_id):
+        return None
+    return _r5_runs_dir() / (run_id + '.json')
+
+
+def _read_r5_state(run_id):
+    path = _r5_state_path(run_id)
+    if path is None or not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def list_r5_runs():
+    base = _r5_runs_dir()
+    if not base.is_dir():
+        return []
+    try:
+        files = sorted(base.glob('*.json'), key=lambda item: item.stat().st_mtime, reverse=True)
+    except OSError:
+        return []
+    runs = []
+    for path in files[:20]:
+        state = _read_r5_state(path.stem)
+        if state is not None:
+            runs.append(state)
+    return runs
+
+
+def r5_log_tail(run_id, lines=120):
+    path = _r5_runs_dir() / (run_id + '.log')
+    if not path.is_file():
+        return ''
+    try:
+        text = path.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return ''
+    return '\n'.join(text.splitlines()[-int(lines):])
+
+
+def _r5_watch(run_id, process, state_path):
+    code = process.wait()
+    with R5_LOCK:
+        state = _read_r5_state(run_id) or {'ok': True, 'run_id': run_id}
+        state['returncode'] = code
+        state['status'] = 'done' if code == 0 else 'failed'
+        state['success'] = code == 0
+        if code != 0:
+            state['error'] = 'runner exited with code %s' % code
+        state['finished_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+        state['updated_at'] = state['finished_at']
+        try:
+            capability.write_json_atomic(state_path, state)
+        except OSError:
+            pass
+        R5_PROCESSES.pop(run_id, None)
+
+
+def launch_r5_task(client, kind, body):
+    if not isinstance(body, dict):
+        body = {}
+    with R5_LOCK:
+        for active_id, process in list(R5_PROCESSES.items()):
+            if process.poll() is None:
+                audit_json(client, 'r5_' + kind, result='conflict',
+                           detail='active R5 task %s' % active_id)
+                return 409, {'ok': False, 'error': 'R5 task already active: %s' % active_id}
+            R5_PROCESSES.pop(active_id, None)
+        run_id = 'r5-' + time.strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
+        try:
+            if kind == 'gate':
+                plan = r5_tasks.build_gate_plan(ROOT, paths.DATA_DIR, run_id)
+            elif kind == 'matrix':
+                plan = r5_tasks.build_matrix_plan(
+                    ROOT, paths.DATA_DIR, run_id, body.get('generation'))
+            else:
+                raise r5_tasks.R5Error('unsupported R5 task')
+        except r5_tasks.R5Error as error:
+            audit_json(client, 'r5_' + kind, result='reject', detail=str(error))
+            return 400, {'ok': False, 'error': str(error)}
+        state_path = Path(plan['state_path'])
+        log_path = Path(plan['log_path'])
+        now = time.strftime('%Y-%m-%dT%H:%M:%S')
+        state = {
+            'ok': True, 'run_id': run_id, 'task': kind, 'status': 'starting',
+            'generation': plan.get('generation') or '',
+            'generation_path': plan.get('generation_path') or '',
+            'evidence_dir': plan.get('evidence_dir') or '',
+            'output_path': plan.get('output_path') or '',
+            'command': plan.get('preview') or '',
+            'created_at': now, 'updated_at': now, 'started_at': now,
+            'finished_at': None, 'returncode': None, 'error': '',
+        }
+        try:
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            Path(plan['host_dir']).mkdir(parents=True, exist_ok=True)
+            capability.write_json_atomic(state_path, state)
+            with open(log_path, 'wb') as log_handle:
+                process = subprocess.Popen(
+                    plan['argv'], cwd=plan['cwd'], stdout=log_handle,
+                    stderr=subprocess.STDOUT, start_new_session=True)
+        except OSError as error:
+            state.update(status='failed', error='cannot start R5 task: %s' % error,
+                         finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+            try:
+                capability.write_json_atomic(state_path, state)
+            except OSError:
+                pass
+            audit_json(client, 'r5_' + kind, result='fail', detail=str(error))
+            return 503, {'ok': False, 'error': state['error'], 'run': state}
+        state.update(status='running', pid=process.pid,
+                     updated_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+        capability.write_json_atomic(state_path, state)
+        R5_PROCESSES[run_id] = process
+        threading.Thread(target=_r5_watch,
+                         args=(run_id, process, state_path), daemon=True).start()
+        detail = run_id + (' ' + plan['generation'] if plan.get('generation') else '')
+        audit_json(client, 'r5_' + kind, result='ok', detail=detail)
+        return 202, {'ok': True, 'run': state}
 
 
 def _bench_runs_dir():
@@ -1193,6 +1325,23 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {'ok': True, 'run': state,
                              'log': scenario_log_tail(parts[3])})
             return
+        if parts == ['api', 'r5', 'summary']:
+            try:
+                self._json(200, r5_tasks.summary(ROOT))
+            except Exception as error:  # noqa: BLE001
+                self._json(500, {'ok': False, 'error': str(error)})
+            return
+        if parts == ['api', 'r5', 'runs']:
+            self._json(200, {'ok': True, 'runs': list_r5_runs()})
+            return
+        if parts[:3] == ['api', 'r5', 'runs'] and len(parts) == 4:
+            state = _read_r5_state(parts[3])
+            if state is None:
+                self._json(404, {'ok': False, 'error': 'unknown R5 run'})
+                return
+            self._json(200, {'ok': True, 'run': state,
+                             'log': r5_log_tail(parts[3])})
+            return
         if parts == ['api', 'capability', 'summary']:
             query = urllib.parse.parse_qs(parsed.query)
             robot_id = query.get('robot_id', [None])[0] or None
@@ -1341,6 +1490,21 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(400, {'ok': False, 'error': error})
                 return
             code, payload = dispatch_scenario(self.client_address[0], body)
+            self._json(code, payload)
+            return
+        if parts[:2] == ['api', 'r5']:
+            if parts not in (['api', 'r5', 'gate'], ['api', 'r5', 'matrix']):
+                self._json(404, {'ok': False, 'error': 'not found'})
+                return
+            ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if ctype != 'application/json':
+                self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
+            body, error = self._read_json(16 * 1024)
+            if error:
+                self._json(400, {'ok': False, 'error': error})
+                return
+            code, payload = launch_r5_task(self.client_address[0], parts[2], body)
             self._json(code, payload)
             return
         if parts[:2] == ['api', 'capability']:

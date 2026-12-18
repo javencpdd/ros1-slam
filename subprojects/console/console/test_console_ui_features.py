@@ -37,7 +37,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
     def test_tabs_cover_all_panels_and_new_features(self):
         parser = _Collector()
         parser.feed(HTML.read_text(encoding='utf-8'))
-        self.assertEqual(parser.tabs, ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'])
+        self.assertEqual(parser.tabs, ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route', 'r5'])
         self.assertEqual(set(parser.panels), set(parser.tabs))
         for element_id in (
             'bt-tree-card', 'bt-tree-select', 'bt-tree-refresh', 'bt-tree-state',
@@ -49,6 +49,9 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'scenario-meta', 'scenario-log',
             'p4-suite-card', 'p4-suite-run', 'p4-suite-refresh', 'p4-suite-state',
             'p4-suite-meta', 'p4-suite-log',
+            'r5-card', 'r5-summary', 'r5-verdict', 'r5-exit-latest', 'r5-matrix-latest',
+            'r5-generation', 'r5-gate-run', 'r5-matrix-run', 'r5-refresh', 'r5-state',
+            'r5-run-meta', 'r5-runs', 'r5-log',
             'bt-tree-meta', 'bt-tree-view', 'capability-card', 'capability-terrains',
             'cap-policy', 'cap-run', 'cap-run-bar', 'cap-run-log', 'cap-manual-save',
             'cap-table', 'cap-filter-robot', 'route-card', 'route-robot', 'route-start',
@@ -63,9 +66,10 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                          '/api/capability/assets', '/api/capability/trials',
                          '/api/capability/bench', '/api/capability/runs',
                          '/api/route/plan', '/api/scenarios', '/api/scenarios/dispatch',
-                         '/api/scenarios/runs/'):
+                         '/api/scenarios/runs/', '/api/r5/summary', '/api/r5/gate',
+                         '/api/r5/matrix', '/api/r5/runs/'):
             self.assertIn(endpoint, text)
-        self.assertIn("const TAB_NAMES = ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'];", text)
+        self.assertIn("const TAB_NAMES = ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route', 'r5'];", text)
         self.assertIn('route_sample.json', text)
         self.assertIn('bt-tree-row', text)
         self.assertIn('warn-row', text)
@@ -94,6 +98,11 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         self.assertIn('p4_hdl_suite', js)
         self.assertIn("el.p4SuiteRun.addEventListener('click', dispatchP4Suite);", js)
         self.assertIn('V8_P4_HDL_INSTALL_PREFIX', html)
+        self.assertIn('R5-01 门禁 / 安装矩阵', html)
+        self.assertIn('V8_R5_WORKSPACES_ROOT', html)
+        self.assertIn("el.r5GateRun.addEventListener('click', () => dispatchR5Task('gate'));", js)
+        self.assertIn("el.r5MatrixRun.addEventListener('click', () => dispatchR5Task('matrix'));", js)
+        self.assertIn("'r5-gate-run'", js)
 
     def test_css_has_new_feature_styles(self):
         text = CSS.read_text(encoding='utf-8')
