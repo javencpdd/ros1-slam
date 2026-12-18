@@ -243,16 +243,6 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
         paths['input_app'] = input_dir / 'app.yaml'
     if len(set(paths.values())) != len(paths) or any(p.exists() or p.is_symlink() for p in paths.values()):
         raise ValueError('output files must be new, distinct paths; preserve previous evidence')
-    if input_dir is not None:
-        if input_dir.exists() or input_dir.is_symlink():
-            raise ValueError('output inputs directory exists; preserve previous evidence')
-        input_dir.mkdir(parents=True)
-        task_obj = _custom_task(case, initial_pose, goal_pose)
-        app_path = _write_custom_inputs(case, task_obj, input_dir)
-    else:
-        app_path = app_path_for(case)
-    plan = plan_case(case, algorithm, bt_tree, initial_pose, goal_pose,
-                     app_path=app_path if custom else None)
     receipt = validate_window(ROOT, window_id, case)
     ports_idle(port)
     for name in ('roscore', 'roslaunch', 'gzserver'):
@@ -269,6 +259,16 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
         raise ValueError('original v8 preflight refused: rc=%d; see %s' % (checked.returncode, paths['preflight']))
     # Recheck after the preflight to reject a new competing listener.
     ports_idle(port)
+    if input_dir is not None:
+        if input_dir.exists() or input_dir.is_symlink():
+            raise ValueError('output inputs directory exists; preserve previous evidence')
+        input_dir.mkdir(parents=True)
+        task_obj = _custom_task(case, initial_pose, goal_pose)
+        app_path = _write_custom_inputs(case, task_obj, input_dir)
+    else:
+        app_path = app_path_for(case)
+    plan = plan_case(case, algorithm, bt_tree, initial_pose, goal_pose,
+                     app_path=app_path if custom else None)
     command = [sys.executable, str(scene.PLATFORM / 'framework/nodes/app_runner.py'),
                '--app', str(app_path), '--execute',
                '--out', str(paths['app']), '--trace-out', str(paths['trace']),

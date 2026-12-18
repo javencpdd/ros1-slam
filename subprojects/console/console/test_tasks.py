@@ -161,10 +161,22 @@ def free_catalog():
         'scenes': [
             {'id': 'two_floor_open', 'name': 'two_floor_nav',
              'label': 'two_floor_nav / open（两层开放世界）',
-             'base_case': 'upstairs', 'map_id': 'two_floor_nav', 'world': 'open.world'},
+             'base_case': 'upstairs', 'map_id': 'two_floor_nav', 'world': 'open.world',
+             'initial_points': [[5.0, 1.0, 0.0, 0.0], [-6.0, 1.0, 1.6, 0.0],
+                                [-4.5, -3.0, 1.6, 0.0]],
+             'goal_points': [[-5.9, 1.1, 1.6, 0.0], [5.1, 1.1, 0.0, 0.0],
+                             [-6.9, -2.9, 1.6, 0.0]],
+             'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
+             'default_goal_pose': [-5.9, 1.1, 1.6, 0.0]},
             {'id': 'two_floor_blocked', 'name': 'two_floor_blocked',
              'label': 'two_floor_nav / blocked（堵塞反例）',
-             'base_case': 'blocked', 'map_id': 'two_floor_blocked', 'world': 'blocked.world'},
+             'base_case': 'blocked', 'map_id': 'two_floor_blocked', 'world': 'blocked.world',
+             'initial_points': [[5.0, 1.0, 0.0, 0.0], [2.0, -2.0, 0.0, 0.0],
+                                [5.0, 3.0, 0.0, 0.0]],
+             'goal_points': [[-2.0, -2.0, 0.0, 0.0], [2.0, -2.0, 0.0, 0.0],
+                             [4.0, 3.0, 0.0, 0.0]],
+             'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
+             'default_goal_pose': [-2.0, -2.0, 0.0, 0.0]},
         ],
         'algorithms': {
             'mapping': MAPPING_OPTIONS,
@@ -316,8 +328,10 @@ def _prepare_free(body, key, root):
     scene = next((item for item in free['scenes'] if item['id'] == scene_id), None)
     if scene is None:
         raise TaskError('unknown free scene: %r' % (scene_id,))
-    initial_pose = _pose(body.get('initial_pose', free['defaults']['initial_pose']), 'initial_pose')
-    goal_pose = _pose(body.get('goal_pose', free['defaults']['goal_pose']), 'goal_pose')
+    initial_default = scene.get('default_initial_pose', free['defaults']['initial_pose'])
+    goal_default = scene.get('default_goal_pose', free['defaults']['goal_pose'])
+    initial_pose = _pose(body.get('initial_pose', initial_default), 'initial_pose')
+    goal_pose = _pose(body.get('goal_pose', goal_default), 'goal_pose')
     supplied = body.get('algorithms', free['defaults']['algorithms'])
     if not isinstance(supplied, dict):
         raise TaskError('algorithms must be an object')

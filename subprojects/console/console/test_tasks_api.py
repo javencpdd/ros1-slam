@@ -1,252 +1,152 @@
 #!/usr/bin/env python3
-"""Console fixed test-task and free-scenario catalog/validation tests."""
+"""R4-03B: task API idempotency / auth boundary / JSONL audit (offline, no ROS)."""
 import json
 import os
+import stat
+import subprocess
 import sys
-import tempfile
 import unittest
+import urllib.request
 from pathlib import Path
-from unittest import mock
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+AGENT = HERE / 'agent.py'
 sys.path.insert(0, str(HERE))
-import test_tasks  # noqa: E402
-from console_http_test_support import AgentServerTestCase, request  # noqa: E402
-
-GEN = 'a' * 64
+from console_http_test_support import AgentServerTestCase, get, post  # noqa: E402
 
 
-def make_generation(base):
-    gen = base / GEN
-    (gen / 'install').mkdir(parents=True)
-    (gen / 'install' / 'setup.bash').write_text('# fixture\n', encoding='utf-8')
-    (gen / 'identity.json').write_text('{}', encoding='utf-8')
-    (gen / 'install.ready.json').write_text(
-        json.dumps({'identity_sha256': '2' * 64}), encoding='utf-8')
-
-
-class TestTasksApiTest(AgentServerTestCase):
-    @classmethod
-    def prepare(cls, root):
-        cls.data = root / 'data'
-        cls.ws = root / 'ws'
-        cls.ws.mkdir(parents=True)
-        make_generation(cls.ws)
-
+class TasksApiTest(AgentServerTestCase):
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root), V8_CONSOLE_DATA=str(cls.data),
-                    V8_R5_WORKSPACES_ROOT=str(cls.ws))
+        return dict(os.environ, V8_CONSOLE_RUN=str(root))
 
-    def test_catalog_lists_flat_fixed_tasks_and_free_catalog(self):
-        code, payload = request('GET', self.base + '/api/tasks/catalog')
-        self.assertEqual(code, 200, payload)
-        self.assertTrue(payload['ok'])
-        fixed = {task['id']: task for task in payload['fixed']}
-        self.assertEqual(list(fixed), [
-            'two_floor_upstairs', 'two_floor_downstairs', 'two_floor_upper_detour',
-            'two_floor_blocked', 'p4_hdl_suite', 'far_scan_m1', 'r5_gate', 'r5_matrix'])
-        upstairs = fixed['two_floor_upstairs']
-        self.assertEqual([param['id'] for param in upstairs['params']],
-                         ['global', 'local', 'localization', 'initial_pose', 'bt_tree', 'visualize'])
-        self.assertNotIn('mapping', [param['id'] for param in upstairs['params']])
-        self.assertEqual(fixed['p4_hdl_suite']['params'][0]['id'], 'visualize')
-        self.assertEqual([param['id'] for param in fixed['r5_gate']['params']], [])
-        self.assertEqual(fixed['r5_matrix']['params'][0]['default'], GEN)
-        free = payload['free']
-        self.assertEqual([scene['id'] for scene in free['scenes']],
-                         ['two_floor_open', 'two_floor_blocked'])
-        self.assertEqual({role for role in free['algorithms']},
-                         {'mapping', 'localization', 'global', 'local'})
-        self.assertEqual({opt['id'] for opt in free['algorithms']['global']},
-                         {'support', 'pct'})
-        self.assertTrue(free['initial_points'] and free['goal_points'])
+    def body(self, key='key-0001', **over):
+        payload = {
+            'type': 'goal3d', 'idempotency_key': key, 'generation': 1,
+            'map': {'id': 'v8_m1_hdl', 'version': 2},
+            'start': {'x': 5.2, 'y': 2.45, 'z': 0.0, 'yaw': 0.0},
+            'goal': {'x': 3.9, 'y': 2.45, 'z': 0.0, 'yaw': 0.0, 'surface_id': 'floor'},
+        }
+        payload.update(over)
+        return payload
 
-    def test_prepare_fixed_two_floor_uses_bt_and_only_declared_params(self):
-        prepared = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-fixed-up-01',
-            'task_id': 'two_floor_upstairs',
-            'params': {
-                'global': 'PCT 断层（洁净室 CPU）', 'local': 'local_native',
-                'localization': 'carrier', 'initial_pose': '5.0,1.0,0.2,0.0',
-                'bt_tree': 'navigate_single_goal.xml', 'visualize': True,
-            },
-        }, root=REPO)
-        self.assertEqual(prepared['kind'], 'scenario')
-        req = prepared['scenario_request']
-        self.assertEqual(req['scenario'], 'two_floor')
-        self.assertEqual(req['case'], 'upstairs')
-        self.assertEqual(req['algorithm'], 'pct')
-        self.assertEqual(req['roles'], {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                                        'global': 'pct', 'local': 'local_native'})
-        self.assertEqual(req['bt_tree'], 'navigate_single_goal.xml')
-        self.assertEqual(req['window_id'], 'T20261219-BT-upstairs')
-        self.assertEqual(req['initial_pose'], [5.0, 1.0, 0.2, 0.0])
-        self.assertTrue(req['visualize'])
-        self.assertEqual(req['task_kind'], 'fixed')
-        default = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-fixed-up-02',
-            'task_id': 'two_floor_upstairs',
-        }, root=REPO)
-        self.assertNotIn('initial_pose', default['scenario_request'])
-        self.assertEqual(default['scenario_request']['roles']['global'], 'support')
+    def test_idempotent_submit_and_conflict(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, first = post(url, self.body())
+        self.assertEqual(code, 200)
+        self.assertFalse(first['duplicate'])
+        task_id = first['task']['task_id']
+        code, again = post(url, self.body())
+        self.assertEqual(code, 200)
+        self.assertTrue(again['duplicate'])
+        self.assertEqual(again['task']['task_id'], task_id)
+        changed = self.body()
+        changed['goal'] = dict(changed['goal'], x=4.5)
+        code, conflict = post(url, changed)
+        self.assertEqual(code, 409)
+        self.assertEqual(get('http://127.0.0.1:%d/api/tasks/%s' % (self.port, task_id))[0], 200)
 
-    def test_prepare_fixed_p4_far_and_r5(self):
-        p4 = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-p4-suite-01',
-            'task_id': 'p4_hdl_suite', 'params': {'visualize': False},
-        }, root=REPO)
-        self.assertEqual(p4['scenario_request']['scenario'], 'p4_hdl_suite')
-        far = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-far-m1-01',
-            'task_id': 'far_scan_m1',
-            'params': {'mapping': 'faster_lio', 'localization': 'mcl_3dl',
-                       'global': 'far_scan', 'local': 'scan_planner', 'visualize': False},
-        }, root=REPO)
-        self.assertEqual(far['scenario_request']['roles']['mapping'], 'faster_lio')
-        self.assertEqual(far['scenario_request']['scenario'], 'far_scan')
-        gate = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-r5-gate-01', 'task_id': 'r5_gate',
-        }, root=REPO)
-        self.assertEqual(gate['kind'], 'r5_gate')
-        with mock.patch.dict(os.environ, {'V8_R5_WORKSPACES_ROOT': str(self.ws)}):
-            matrix = test_tasks.prepare_dispatch({
-                'flow': 'fixed', 'idempotency_key': 'key-r5-mat-01', 'task_id': 'r5_matrix',
-                'params': {'generation': GEN},
-            }, root=REPO)
-        self.assertEqual(matrix['kind'], 'r5_matrix')
-        self.assertEqual(matrix['r5_body'], {'generation': GEN})
+    def test_invalid_tasks_rejected(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        missing = self.body(key='key-0002')
+        del missing['goal']['surface_id']
+        self.assertEqual(post(url, missing)[0], 400)
+        bad_type = self.body(key='key-0003', type='velocity')
+        self.assertEqual(post(url, bad_type)[0], 400)
+        self.assertEqual(post(url, self.body(key='short'))[0], 400)
 
-    def test_prepare_free_scenario_by_names_and_ids(self):
-        prepared = test_tasks.prepare_dispatch({
-            'flow': 'free', 'idempotency_key': 'key-free-0001',
-            'scene': 'two_floor_open', 'initial_pose': [-6.0, 1.0, 1.6, 0.0],
-            'goal_pose': [5.1, 1.1, 0.0, 0.0],
-            'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                           'global': 'PCT 断层（洁净室 CPU）', 'local': 'local_native'},
-            'bt_tree': 'navigate_single_goal.xml', 'visualize': True,
-        }, root=REPO)
-        req = prepared['scenario_request']
-        self.assertEqual(req['task_kind'], 'free')
-        self.assertEqual(req['case'], 'upstairs')
-        self.assertEqual(req['algorithm'], 'pct')
-        self.assertEqual(req['initial_pose'], [-6.0, 1.0, 1.6, 0.0])
-        self.assertEqual(req['goal_pose'], [5.1, 1.1, 0.0, 0.0])
-        self.assertEqual(req['window_id'], 'T20261219-BT-upstairs')
-        self.assertTrue(req['visualize'])
+    def test_cancel_marks_task_and_queue(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, created = post(url, self.body(key='key-0004'))
+        self.assertEqual(code, 200)
+        task_id = created['task']['task_id']
+        code, cancelled = post(url + '/' + task_id + '/cancel', {})
+        self.assertEqual(code, 200)
+        self.assertTrue(cancelled['task']['cancel_requested'])
+        self.assertIn('cancel_ack', cancelled)
+        queue = Path(self.tmp.name) / 'tasks.dir' / (task_id + '.cancel')
+        self.assertTrue(queue.exists())
+        self.assertEqual(stat.S_IMODE(queue.stat().st_mode), 0o600)
 
-    def test_prepare_rejects_bad_requests(self):
-        bad = [
-            {'flow': 'fixed', 'idempotency_key': 'key-bad-0001', 'task_id': 'missing'},
-            {'flow': 'fixed', 'idempotency_key': 'key-bad-0002', 'task_id': 'r5_gate',
-             'params': {'unknown': 1}},
-            {'flow': 'fixed', 'idempotency_key': 'key-bad-0003', 'task_id': 'two_floor_upstairs',
-             'params': {'global': 'far', 'local': 'local_native', 'localization': 'carrier',
-                        'initial_pose': '5,1,0,0', 'bt_tree': 'navigate_with_planner.xml',
-                        'visualize': False}},
-            {'flow': 'fixed', 'idempotency_key': 'key-bad-0004', 'task_id': 'two_floor_upstairs',
-             'params': {'initial_pose': '5,1,0'}},
-            {'flow': 'free', 'idempotency_key': 'key-bad-0005', 'scene': 'missing'},
-            {'flow': 'free', 'idempotency_key': 'key-bad-0006', 'scene': 'two_floor_open',
-             'algorithms': {'global': 'missing'}},
-            {'flow': 'free', 'idempotency_key': 'key-bad-0007', 'scene': 'two_floor_open',
-             'bt_tree': 'missing.xml'},
-            {'flow': 'fixed', 'idempotency_key': 'key-bad-0008', 'task_id': 'r5_matrix',
-             'params': {'generation': 'bad'}},
-            {'flow': 'bad', 'idempotency_key': 'key-bad-0009'},
-        ]
-        for body in bad:
-            with self.assertRaises(test_tasks.TaskError, msg=body):
-                test_tasks.prepare_dispatch(body, root=REPO)
+    def test_audit_jsonl_fields_and_mode(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        post(url, self.body(key='key-0005'))
+        path = Path(self.tmp.name) / 'audit.jsonl'
+        self.assertTrue(path.exists())
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        lines = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        self.assertTrue(any(line['action'] == 'task_submit' and line['result'] == 'ok'
+                            for line in lines))
+        required = {'ts', 'client', 'local', 'action', 'task_id',
+                    'idempotency_key', 'result', 'detail'}
+        self.assertTrue(required <= set(lines[0]))
+        self.assertTrue(lines[0]['local'])
 
-    def test_api_dispatch_negative_controls_and_run_detail_with_live(self):
-        bad = {'flow': 'fixed', 'idempotency_key': 'key-http-0001', 'task_id': 'missing'}
-        code, payload = request('POST', self.base + '/api/tasks/dispatch', bad)
-        self.assertEqual(code, 400, payload)
-        code, _ = request('POST', self.base + '/api/tasks/dispatch',
-                          {'flow': 'fixed', 'idempotency_key': 'key-http-0002',
-                           'task_id': 'r5_gate'},
-                          headers={'Origin': 'http://evil.example'})
+    def test_executor_dry_run_consumes_queue(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, created = post(url, self.body(key='key-0006'))
+        self.assertEqual(code, 200)
+        task_id = created['task']['task_id']
+        env = dict(os.environ, V8_CONSOLE_RUN=self.tmp.name)
+        run = subprocess.run(
+            [sys.executable, str(HERE / 'task_executor.py'), '--dry-run',
+             '--once', '--run-dir', self.tmp.name],
+            env=env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        result = Path(self.tmp.name) / 'tasks_result.jsonl'
+        records = [json.loads(line) for line in result.read_text().splitlines()]
+        self.assertTrue(any(r['task_id'] == task_id and r['action'] == 'publish'
+                            and r['ok'] for r in records))
+        self.assertTrue((Path(self.tmp.name) / 'tasks.dir' / 'done' /
+                         (task_id + '.json')).exists())
+
+    def test_cross_origin_write_refused_and_no_wildcard(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, payload = post(url, self.body(key='key-0101'),
+                             headers={'Origin': 'http://evil.example'})
         self.assertEqual(code, 403)
-        code, _ = request('POST', self.base + '/api/tasks/dispatch',
-                          {'flow': 'fixed', 'idempotency_key': 'key-http-0003',
-                           'task_id': 'r5_gate'},
-                          headers={'Content-Type': 'text/plain'})
+        with urllib.request.urlopen('http://127.0.0.1:%d/api/health' % self.port,
+                                    timeout=5) as resp:
+            self.assertIsNone(resp.headers.get('Access-Control-Allow-Origin'))
+        same = 'http://127.0.0.1:%d' % self.port
+        code, payload = post(url, self.body(key='key-0102'), headers={'Origin': same})
+        self.assertEqual(code, 200)
+
+    def test_content_type_enforced(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, payload = post(url, None, headers={'Content-Type': 'text/plain'},
+                             raw=b'type=goal3d')
         self.assertEqual(code, 415)
-        run_id = 'run-20261219-020202-abcdef'
-        runs = self.data / 'scenario_runs'
-        run_dir = runs / run_id
-        run_dir.mkdir(parents=True)
-        state = {'ok': True, 'run_id': run_id, 'status': 'running', 'task_kind': 'fixed',
-                 'task_id': 'two_floor_upstairs', 'task_label': 'two_floor / upstairs（上楼）',
-                 'visualize': True, 'scenario': 'two_floor', 'case': 'upstairs'}
-        (runs / (run_id + '.json')).write_text(json.dumps(state), encoding='utf-8')
-        (runs / (run_id + '.log')).write_text('task log line\n', encoding='utf-8')
-        live = {'schema': 'console_live/v1', 'pose': {'x': 1.0, 'y': 2.0, 'z': 0.0, 'yaw': 0.0},
-                'bt_status': 'seq=1 status=RUNNING node=request_path'}
-        (run_dir / 'live.json').write_text(json.dumps(live), encoding='utf-8')
-        code, payload = request('GET', self.base + '/api/tasks/runs/' + run_id)
-        self.assertEqual(code, 200)
-        self.assertEqual(payload['run']['task_id'], 'two_floor_upstairs')
-        self.assertIn('task log line', payload['log'])
-        self.assertEqual(payload['live']['pose']['x'], 1.0)
-        code, payload = request('GET', self.base + '/api/tasks/runs/' + run_id + '/live')
-        self.assertEqual(code, 200)
-        self.assertEqual(payload['live']['bt_status'], live['bt_status'])
-        code, _ = request('GET', self.base + '/api/tasks/runs/run-unknown-000001/live')
-        self.assertEqual(code, 404)
 
-    def test_command_builder_adds_initial_goal_pose_and_live_metadata(self):
-        import agent
-        import scenarios
-        req = test_tasks.prepare_dispatch({
-            'flow': 'free', 'idempotency_key': 'key-builder-free-01',
-            'scene': 'two_floor_open', 'initial_pose': [5, 1, 0, 0],
-            'goal_pose': [-5.9, 1.1, 1.6, 0],
-            'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                           'global': 'support', 'local': 'local_native'},
-            'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
-        }, root=REPO)
-        normalized = scenarios.validate_request(req['scenario_request'], root=REPO)
-        with tempfile.TemporaryDirectory(prefix='test-tasks-', dir=REPO) as tmp:
-            data = Path(tmp) / 'data'
-            data.mkdir()
-            plan = scenarios.build_dispatch(
-                normalized, root=REPO, data_dir=data, run_id='run-20261219-020303-abcdef',
-                container_root='/opt/ros1-slam')
-        joined = ' '.join(plan['argv'])
-        self.assertNotIn('--orchestrator', joined)
-        self.assertIn('--initial-pose=5.0,1.0,0.0,0.0', joined)
-        self.assertIn('--goal-pose=-5.9,1.1,1.6,0.0', joined)
-        self.assertEqual(plan['live']['master_port'], 11657)
-        self.assertTrue(plan['visualize'])
-        self.assertTrue(plan['live']['container_out'].endswith('/live.json'))
+    def test_xff_header_ignored(self):
+        url = 'http://127.0.0.1:%d/api/tasks' % self.port
+        code, payload = post(url, self.body(key='key-0103'),
+                             headers={'X-Forwarded-For': '203.0.113.9',
+                                      'X-Real-IP': '203.0.113.9'})
+        self.assertEqual(code, 200)
 
-    def test_dispatch_test_task_delegates_scenario_and_r5(self):
-        import agent
-        scenario_request = {'idempotency_key': 'key-dispatch-0001'}
-        with mock.patch.object(agent.test_tasks, 'prepare_dispatch',
-                               return_value={'flow': 'fixed', 'kind': 'scenario',
-                                             'task_id': 'two_floor_upstairs',
-                                             'scenario_request': scenario_request}), \
-                mock.patch.object(agent, 'dispatch_scenario',
-                                  return_value=(202, {'ok': True, 'run': {'run_id': 'r1'}})) as dispatch:
-            code, payload = agent.dispatch_test_task('127.0.0.1', {
-                'flow': 'fixed', 'idempotency_key': 'key-dispatch-0001'})
-            self.assertEqual(code, 202)
-            self.assertEqual(payload['run']['run_id'], 'r1')
-            dispatch.assert_called_once_with('127.0.0.1', scenario_request)
-        with mock.patch.object(agent.test_tasks, 'prepare_dispatch',
-                               return_value={'flow': 'fixed', 'kind': 'r5_gate',
-                                             'task_id': 'r5_gate', 'r5_body': {}}), \
-                mock.patch.object(agent, 'launch_r5_task',
-                                  return_value=(202, {'ok': True, 'run': {'run_id': 'r2'}})) as launch:
-            code, payload = agent.dispatch_test_task('127.0.0.1', {
-                'flow': 'fixed', 'idempotency_key': 'key-dispatch-0002'})
-            self.assertEqual(code, 202)
-            launch.assert_called_once_with('127.0.0.1', 'gate', {})
+    def test_teleop_direct_write_disabled(self):
+        text = (HERE / 'ui/assets/console/console.js').read_text(encoding='utf-8')
+        self.assertNotIn("pub(TELEOP_TOPIC", text)
+        self.assertNotIn("pub(ESTOP_TOPIC", text)
+        self.assertIn('teleopBlocked', text)
+        code, payload = get('http://127.0.0.1:%d/api/whoami' % self.port)
+        self.assertEqual(code, 200)
+        self.assertFalse(payload['capabilities']['teleop'])
+        self.assertTrue(payload['capabilities']['task_api'])
+
+    def test_remote_classification_is_informational_only(self):
+        # OPN-06 2026-12-18: 远程认证暂不做、默认开放黑名单模式；本机/远程判别仅作展示/审计，
+        # 不再拦截 tasks/scenario/capability；显式 local_only 栈（scan_real）仍由黑名单拦截。
+        sys.path.insert(0, str(HERE))
+        import agent  # noqa: E402
+        local, reason = agent.classify_client('203.0.113.9')
+        self.assertFalse(local)
+        self.assertEqual(reason, 'lan')
+        self.assertTrue(agent.STACKS['scan_real'].get('local_only'))
+        self.assertNotIn('task API is local-only', (AGENT).read_text(encoding='utf-8'))
+        self.assertNotIn('remote write refused', (AGENT).read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
-    unittest.main()
+    unittest.main(verbosity=2)

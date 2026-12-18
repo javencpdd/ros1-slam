@@ -69,13 +69,16 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             self.assertIn(endpoint, text)
         self.assertIn("const TAB_NAMES = ['task', 'free', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'];", text)
         self.assertIn('route_sample.json', text)
+        self.assertNotIn('bindScenarios', text)
+        self.assertNotIn('scenario-orchestrator', text)
+        self.assertNotIn('p4-suite-run', text)
         self.assertIn('bt-tree-row', text)
         self.assertIn('warn-row', text)
         for snippet in (
             "flow: 'fixed'", "flow: 'free'", 'task_id: task.id',
             'params: readFixedParams()', 'free-initial-pose', 'free-goal-pose',
             'data-param-id', 'renderFixedTaskParams', 'fillFreeCatalog',
-            'applyLiveTelemetry', '/api/tasks/runs/', '/live',
+            'applyLiveTelemetry', 'draw3DPath(overlay.global', 'renderFreeMeta', '/api/tasks/runs/', '/live',
             "setFreePose('initial')", "setFreePose('goal')",
             "el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);",
             "el.freeDispatch.addEventListener('click', dispatchFreeScenario);",
@@ -88,7 +91,6 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                         '初始定位位姿',
                         '历史导航基线已清除', '随机初始点', '随机目标点', '算法按名称或 ID 传递'):
             self.assertIn(snippet, html)
-        self.assertIn('navigate_with_planner.xml', JS.read_text(encoding='utf-8'))
         self.assertNotIn('场景测试任务下发', html)
         self.assertNotIn('P4 HDL 四工况一键', html)
         self.assertLess(html.index('id="panel-task"'), html.index('id="fixed-task-card"'))

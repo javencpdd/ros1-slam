@@ -38,9 +38,8 @@
 ## 2. 验证与证据
 
 - 宿主/容器测试：
-  - `subprojects/console/console` 13 模块 **86 tests OK**（含 `test_tasks_api.py` 的目录/固定参数/自由场景/负控/
-    task dispatch 委托/片段 builder/live 元数据）；`node --check console.js` rc=0、`node test_mission_events.js` ALL PASS、
-    `check_console.sh` ALL PASS、改动 7 个 Python 文件 `v_py_static.sh` rc=0（`t03_*`）。
+  - `subprojects/console/console` 15 模块 **101 tests OK**（旧 `/api/tasks` 10 项测试保留在 `test_tasks_api.py`，新固定/自由目录与 task dispatch 测试在 `test_console_tasks_api.py`，并含 `test_voxel_stream.py`；覆盖目录/固定参数/自由场景/负控/委托/builder/live 元数据）；`node --check console.js` rc=0、`node test_mission_events.js` ALL PASS、
+    `check_console.sh` ALL PASS、改动 8 个 Python 文件 `v_py_static.sh` rc=0（`t03_*`）。
   - `two_floor_nav/test_scene.py` 17 tests OK（含 BT-only、无 direct 文件、custom initial/goal plan、窗口回执要求
     `orchestrator=bt`、夹具输入标记）。
 - BT 实跑（容器 `ros1-slam-sim-viz`，`553e41ce…` 安装前缀，直跑 `app_runner.py` + live relay，`t03_bt_live_summary.json`）：
@@ -49,7 +48,7 @@
   - `upstairs_bt`：BT 可下发 goal_task 并驱动至 x≈3.99 台阶口后触发既有 `E_LOCAL_SUPPORT`（与 T-11 在册的
     `navigation/tracking` v3 互斥 cell 跨面过渡缺陷一致，不在本卡作用域、未改判据）；如实不宣称 upstairs PASS。
   - 注：Console `two_floor` execute 走 `nav_window_preflight.sh`，当前被既有 `scan_far_sim.launch` 注释行含
-    `/cmd_vel` 导致 `ISO_RC=1` 拒窗（T-08 后基线红，T-20261219-03 之外），实跑链路本身已用直跑验证；后续单卡清理该预检误报。
+    `/cmd_vel` 导致 `ISO_RC=1` 拒窗（T-07 引入的基线红，T-20261219-03 之外），实跑链路本身已用直跑验证；后续单卡清理该预检误报。
 - 文档门禁见 `docs_gates.txt`；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
 - 证据：`README.md`、`windows/README.md`、`t03_console_all.txt`、`t03_scene_tests.txt`、`t03_node_check.txt`、`t03_node.txt`、
   `t03_static_changed.txt`、`t03_check_console.txt`、`t03_bt_live_summary.json`、`docs_gates.txt`、L1 报告（后置归档）。

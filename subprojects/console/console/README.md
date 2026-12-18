@@ -179,7 +179,7 @@ node subprojects/console/console/test_mission_events.js
 PYTHONPATH=subprojects/console/console/ops python3 -m pytest subprojects/console/console/ops -q
 (cd subprojects/console/console && python3 -m unittest test_bt_tree test_capability \
   test_capability_runner test_route_planner test_console_features_api test_console_ui_features \
-  test_scenarios_api test_r5_api test_tasks_api)
+  test_scenarios_api test_r5_api test_tasks_api test_console_tasks_api test_voxel_stream)
 ```
 
 控制台只启停白名单 demo 栈，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动

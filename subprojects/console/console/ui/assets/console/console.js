@@ -33,26 +33,6 @@
     deadman: $('deadman'), estop: $('estop'), unlock: $('unlock'), estopState: $('estop-state'),
     agentUrl: $('agent-url'), agentRefresh: $('agent-refresh'), agentState: $('agent-state'),
     stackList: $('stack-list'), stackLog: $('stack-log'),
-    scenarioSelect: $('scenario-select'), scenarioCase: $('scenario-case'),
-    scenarioOrchestrator: $('scenario-orchestrator'), scenarioAlgorithm: $('scenario-algorithm'),
-    scenarioRoleMapping: $('scenario-role-mapping'),
-    scenarioRoleLocalization: $('scenario-role-localization'),
-    scenarioRoleLocal: $('scenario-role-local'),
-    scenarioTree: $('scenario-tree'), scenarioMode: $('scenario-mode'),
-    scenarioWindow: $('scenario-window'), scenarioPort: $('scenario-port'),
-    scenarioTimeout: $('scenario-timeout'), scenarioDispatch: $('scenario-dispatch'),
-    scenarioRefresh: $('scenario-refresh'), scenarioMeta: $('scenario-meta'),
-    scenarioLog: $('scenario-log'),
-    p4SuiteRun: $('p4-suite-run'), p4SuiteRefresh: $('p4-suite-refresh'),
-    p4SuiteState: $('p4-suite-state'), p4SuiteMeta: $('p4-suite-meta'),
-    p4SuiteLog: $('p4-suite-log'),
-    r5Summary: $('r5-summary'), r5Verdict: $('r5-verdict'),
-    r5ExitLatest: $('r5-exit-latest'), r5MatrixLatest: $('r5-matrix-latest'),
-    r5Generation: $('r5-generation'), r5GateRun: $('r5-gate-run'),
-    r5MatrixRun: $('r5-matrix-run'), r5Refresh: $('r5-refresh'),
-    r5State: $('r5-state'), r5RunMeta: $('r5-run-meta'),
-    r5Runs: $('r5-runs') ? $('r5-runs').querySelector('tbody') : null,
-    r5Log: $('r5-log'),
     fixedTaskSelect: $('fixed-task-select'), fixedTaskParams: $('fixed-task-params'),
     fixedTaskDispatch: $('fixed-task-dispatch'), fixedTaskRefresh: $('fixed-task-refresh'),
     fixedTaskState: $('fixed-task-state'), fixedTaskMeta: $('fixed-task-meta'),
@@ -716,7 +696,8 @@
     const showSolid = solidVisible();
     const showCloud = cloudVisible() && cloud.points.length > 0;
     const showRobot = !!overlay.robot;
-    if (!showSolid && !showCloud && !showRobot) {
+    const showPath = !!(overlay.global || overlay.local);
+    if (!showSolid && !showCloud && !showRobot && !showPath) {
       ctx.fillStyle = '#8899ab';
       ctx.font = '12px ui-monospace,monospace';
       const message = scene.layer === 'solid'
@@ -868,6 +849,26 @@
         label: label,
       };
     }
+    const draw3DPath = (message, colour, width) => {
+      const poses = message && Array.isArray(message.poses) ? message.poses : [];
+      if (!poses.length) return;
+      ctx.save();
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = width;
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      let started = false;
+      poses.forEach((item) => {
+        const position = (item.pose && item.pose.position) || item.position;
+        if (!position) return;
+        const screen = project([position.x, position.y, position.z == null ? 0 : position.z]);
+        if (!screen) { started = false; return; }
+        if (!started) { ctx.moveTo(screen.x, screen.y); started = true; }
+        else ctx.lineTo(screen.x, screen.y);
+      });
+      if (started) ctx.stroke();
+      ctx.restore();
+    };
     items.sort((a, b) => b.depth - a.depth);
     items.forEach((item) => {
       if (item.kind === 'point') {
@@ -885,6 +886,9 @@
       ctx.fill();
       ctx.stroke();
     });
+
+    draw3DPath(overlay.global, '#4cc9f0', 2.2);
+    draw3DPath(overlay.local, '#ffb703', 1.8);
 
     if (robotScreen) {
       if (robotScreen.center && robotScreen.heading) {
@@ -1971,405 +1975,6 @@
     log('已导出任务 CSV');
   }
 
-  // ---------------------------------------------------------------- scenario dispatch
-  const scenarioState = { catalog: null, selected: null, activeRun: null, timer: null };
-  function scenarioValue(id) {
-    const node = $(id);
-    return node ? node.value : '';
-  }
-  function fillScenarioSelect(id, items, valueKey, labelFn) {
-    const node = $(id);
-    if (!node) return;
-    const previous = node.value;
-    node.innerHTML = items.map((item) => {
-      const value = typeof item === 'string' ? item : item[valueKey];
-      const label = typeof item === 'string' ? item : labelFn(item);
-      return '<option value="' + escapeHtml(value) + '">' + escapeHtml(label) + '</option>';
-    }).join('');
-    if (items.some((item) => (typeof item === 'string' ? item : item[valueKey]) === previous)) {
-      node.value = previous;
-    }
-  }
-  function renderScenarioMeta() {
-    const scenario = scenarioState.selected;
-    if (!scenario || !el.scenarioMeta) return;
-    const needs = (scenario.requires || []).join('；');
-    el.scenarioMeta.textContent = scenario.label + ' ｜ ' + (scenario.description || '') +
-      (needs ? ' ｜ 前置：' + needs : '');
-    const windows = (scenarioState.catalog && scenarioState.catalog.windows) || [];
-    const usesWindow = scenario.id === 'two_floor';
-    if (el.scenarioWindow) {
-      el.scenarioWindow.disabled = !usesWindow;
-      el.scenarioWindow.placeholder = windows.length
-        ? '窗口 ID（已注册：' + windows.map((item) => item.id).slice(0, 4).join(', ') + '…）'
-        : 'two_floor execute 需先在 _window_receipt.tsv 注册窗口';
-    }
-    if (el.scenarioPort) el.scenarioPort.disabled = !usesWindow;
-    if (el.scenarioTimeout) el.scenarioTimeout.disabled = !usesWindow;
-  }
-  function refreshScenarioOptions() {
-    const catalog = scenarioState.catalog;
-    if (!catalog) return;
-    const scenario = (catalog.scenarios || []).find((item) => item.id === scenarioValue('scenario-select'));
-    scenarioState.selected = scenario || (catalog.scenarios || [])[0];
-    if (!scenarioState.selected) return;
-    fillScenarioSelect('scenario-case', scenarioState.selected.cases || [], 'id',
-                       (item) => item.label + ' (' + item.id + ')');
-    const chosenCase = (scenarioState.selected.cases || []).find(
-      (item) => item.id === scenarioValue('scenario-case')) || (scenarioState.selected.cases || [])[0];
-    fillScenarioSelect('scenario-orchestrator',
-                       (chosenCase && chosenCase.orchestrators) || scenarioState.selected.orchestrators || [],
-                       'id', (item) => item);
-    fillScenarioSelect('scenario-algorithm', scenarioState.selected.algorithms || [], 'id',
-                       (item) => item.label + ' (' + item.id + ')');
-    const roles = scenarioState.selected.roles || {};
-    fillScenarioSelect('scenario-role-mapping', roles.mapping || [], 'id',
-                       (item) => item.label + ' (' + item.id + ')');
-    fillScenarioSelect('scenario-role-localization', roles.localization || [], 'id',
-                       (item) => item.label + ' (' + item.id + ')');
-    fillScenarioSelect('scenario-role-local', roles.local || [], 'id',
-                       (item) => item.label + ' (' + item.id + ')');
-    fillScenarioSelect('scenario-tree', scenarioState.selected.bt_trees || [], 'id', (item) => item);
-    fillScenarioSelect('scenario-mode', scenarioState.selected.modes || [], 'id', (item) => item);
-    if (scenarioState.selected.modes && scenarioState.selected.modes.length === 1) {
-      el.scenarioMode.value = scenarioState.selected.modes[0];
-    }
-    renderScenarioMeta();
-  }
-  async function refreshScenarios() {
-    try {
-      const response = await fetch(agentBase() + '/api/scenarios', { cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      scenarioState.catalog = payload;
-      fillScenarioSelect('scenario-select', payload.scenarios || [], 'id',
-                         (item) => item.label + ' (' + item.id + ')');
-      refreshScenarioOptions();
-      const runs = payload.runs || [];
-      if (!scenarioState.activeRun && runs.length) scenarioState.activeRun = runs[0].run_id;
-      if (scenarioState.activeRun) {
-        el.scenarioMeta.textContent += ' ｜ 最近运行：' + scenarioState.activeRun;
-        await refreshScenarioRun(scenarioState.activeRun);
-      }
-    } catch (error) {
-      if (el.scenarioMeta) el.scenarioMeta.textContent = '场景目录加载失败：' + error.message;
-    }
-  }
-  async function refreshScenarioRun(runId) {
-    if (!runId) return null;
-    try {
-      const response = await fetch(agentBase() + '/api/scenarios/runs/' + encodeURIComponent(runId),
-                                   { cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      const run = payload.run || {};
-      if (el.scenarioLog) {
-        el.scenarioLog.textContent = '[' + run.run_id + '] ' + (run.status || '') +
-          (run.returncode == null ? '' : ' rc=' + run.returncode) +
-          (run.error ? ' error=' + run.error : '') +
-          (run.install_prefix ? ' install=' + run.install_prefix : '') +
-          '\n' + (payload.log || '');
-      }
-      if (run.status === 'done' || run.status === 'failed') {
-        if (scenarioState.timer) { clearInterval(scenarioState.timer); scenarioState.timer = null; }
-      }
-      return run;
-    } catch (error) {
-      if (el.scenarioLog) el.scenarioLog.textContent = '运行状态读取失败：' + error.message;
-      return null;
-    }
-  }
-  async function dispatchScenario() {
-    const scenario = scenarioState.selected;
-    if (!scenario) { log('场景目录未加载', 'err'); return; }
-    const body = {
-      idempotency_key: taskKey(), scenario: scenario.id,
-      case: scenarioValue('scenario-case'), orchestrator: scenarioValue('scenario-orchestrator'),
-      algorithm: scenarioValue('scenario-algorithm'), bt_tree: scenarioValue('scenario-tree'),
-      mode: scenarioValue('scenario-mode'),
-    };
-    if (scenario.roles) {
-      body.roles = {
-        mapping: scenarioValue('scenario-role-mapping'),
-        localization: scenarioValue('scenario-role-localization'),
-        global: body.algorithm,
-        local: scenarioValue('scenario-role-local'),
-      };
-    }
-    if (body.mode === 'execute' && scenario.id === 'two_floor') {
-      body.window_id = (el.scenarioWindow ? el.scenarioWindow.value : '').trim();
-      const port = parseInt(scenarioValue('scenario-port'), 10);
-      const timeout = parseFloat(scenarioValue('scenario-timeout'));
-      if (Number.isFinite(port)) body.port = port;
-      if (Number.isFinite(timeout)) body.timeout_s = timeout;
-    }
-    if (el.scenarioLog) el.scenarioLog.textContent = '下发中…';
-    try {
-      const response = await fetch(agentBase() + '/api/scenarios/dispatch', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      const run = payload.run || {};
-      scenarioState.activeRun = run.run_id;
-      log('场景任务已下发 ' + run.run_id + '（' + scenario.id + '/' + body.case + '/' + body.mode + '）', 'ok');
-      await refreshScenarioRun(run.run_id);
-      if (scenarioState.timer) clearInterval(scenarioState.timer);
-      scenarioState.timer = setInterval(() => refreshScenarioRun(run.run_id), 2000);
-    } catch (error) {
-      if (el.scenarioLog) el.scenarioLog.textContent = '下发失败：' + error.message;
-      log('场景任务下发失败：' + error.message, 'err');
-    }
-  }
-  function bindScenarios() {
-    if (!el.scenarioSelect) return;
-    el.scenarioSelect.addEventListener('change', refreshScenarioOptions);
-    el.scenarioCase.addEventListener('change', refreshScenarioOptions);
-    el.scenarioRefresh.addEventListener('click', refreshScenarios);
-    el.scenarioDispatch.addEventListener('click', dispatchScenario);
-    refreshScenarios();
-  }
-
-  // ---------------------------------------------------------------- P4 HDL suite one-click
-  const p4SuiteState = { activeRun: null, timer: null };
-  async function refreshP4SuiteRun(runId) {
-    if (!runId) return null;
-    try {
-      const response = await fetch(agentBase() + '/api/scenarios/runs/' + encodeURIComponent(runId),
-                                   { cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      const run = payload.run || {};
-      if (el.p4SuiteState) el.p4SuiteState.textContent = run.status || '—';
-      if (el.p4SuiteMeta) {
-        el.p4SuiteMeta.textContent = 'run=' + (run.run_id || '—') +
-          (run.install_prefix ? ' ｜ install=' + run.install_prefix : '') +
-          ' ｜ rc=' + (run.returncode == null ? '…' : run.returncode) +
-          (run.error ? ' ｜ error=' + run.error : '');
-      }
-      if (el.p4SuiteLog) {
-        el.p4SuiteLog.textContent = '[' + (run.run_id || '') + '] ' + (run.status || '') +
-          (run.returncode == null ? '' : ' rc=' + run.returncode) + '\n' + (payload.log || '');
-      }
-      if (run.status === 'done' || run.status === 'failed') {
-        if (p4SuiteState.timer) { clearInterval(p4SuiteState.timer); p4SuiteState.timer = null; }
-      }
-      return run;
-    } catch (error) {
-      if (el.p4SuiteLog) el.p4SuiteLog.textContent = '运行状态读取失败：' + error.message;
-      return null;
-    }
-  }
-  async function refreshP4Suite() {
-    try {
-      const response = await fetch(agentBase() + '/api/scenarios/runs', { cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      const runs = payload.runs || [];
-      const run = runs.find((item) => item.scenario === 'p4_hdl_suite') || null;
-      if (!run) {
-        if (el.p4SuiteState) el.p4SuiteState.textContent = '未运行';
-        if (el.p4SuiteMeta) el.p4SuiteMeta.textContent = '暂无 P4 四工况运行记录';
-        return;
-      }
-      p4SuiteState.activeRun = run.run_id;
-      const latest = await refreshP4SuiteRun(run.run_id);
-      if (latest && (latest.status === 'starting' || latest.status === 'running')) {
-        if (p4SuiteState.timer) clearInterval(p4SuiteState.timer);
-        p4SuiteState.timer = setInterval(() => refreshP4SuiteRun(run.run_id), 2000);
-      }
-    } catch (error) {
-      if (el.p4SuiteMeta) el.p4SuiteMeta.textContent = '读取 P4 运行记录失败：' + error.message;
-    }
-  }
-  async function dispatchP4Suite() {
-    const body = {
-      idempotency_key: taskKey(), scenario: 'p4_hdl_suite', case: 'suite',
-      orchestrator: 'bt', algorithm: 'hdl_arrival005',
-      bt_tree: 'navigate_with_planner.xml', mode: 'execute',
-      roles: { mapping: 'prebuilt_map', localization: 'hdl', global: 'hdl_arrival005', local: 'local_native' },
-    };
-    if (el.p4SuiteLog) el.p4SuiteLog.textContent = '下发中…（自动准备 Gazebo+HDL 链，四工况可能耗时十余分钟）';
-    if (el.p4SuiteState) el.p4SuiteState.textContent = '下发中';
-    try {
-      const response = await fetch(agentBase() + '/api/scenarios/dispatch', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      const run = payload.run || {};
-      p4SuiteState.activeRun = run.run_id;
-      await refreshP4SuiteRun(run.run_id);
-      if (p4SuiteState.timer) clearInterval(p4SuiteState.timer);
-      p4SuiteState.timer = setInterval(() => refreshP4SuiteRun(run.run_id), 2000);
-    } catch (error) {
-      if (el.p4SuiteLog) el.p4SuiteLog.textContent = 'P4 四工况下发失败：' + error.message;
-      if (el.p4SuiteState) el.p4SuiteState.textContent = '失败';
-    }
-  }
-  function bindP4Suite() {
-    if (!el.p4SuiteRun) return;
-    el.p4SuiteRun.addEventListener('click', dispatchP4Suite);
-    if (el.p4SuiteRefresh) el.p4SuiteRefresh.addEventListener('click', refreshP4Suite);
-    refreshP4Suite();
-  }
-
-  // ---------------------------------------------------------------- R5 gate / matrix tasks
-  const r5State = { activeRun: null, timer: null };
-  function renderR5Summary(payload) {
-    if (el.r5Summary) {
-      const workspace = (payload.workspace_present ? '' : '（不存在）') + (payload.workspaces_root || '—');
-      el.r5Summary.textContent = '出口文档：' + (payload.exit_doc_present ? payload.exit_doc : '缺失') +
-        (payload.exit_updated ? '（更新 ' + payload.exit_updated + '）' : '') +
-        ' ｜ 矩阵文档：' + (payload.matrix_doc_present ? payload.matrix_doc : '缺失') +
-        ' ｜ 安装代际：' + ((payload.generations || []).length) + ' 个' +
-        ' ｜ 矩阵计划：' + ((payload.matrix_plans || []).length) +
-        ' ｜ 代际根：' + workspace;
-    }
-    if (el.r5Verdict) el.r5Verdict.textContent = payload.exit_verdict || '—';
-    if (el.r5ExitLatest) el.r5ExitLatest.textContent = payload.exit_latest_section || '—';
-    if (el.r5MatrixLatest) el.r5MatrixLatest.textContent = payload.matrix_latest_section || '—';
-  }
-  function fillR5Generations(items, selected) {
-    if (!el.r5Generation) return;
-    el.r5Generation.innerHTML = (items || []).map((item) => {
-      const label = item.short + '…' + (item.identity_short ? ' / id ' + item.identity_short : '') +
-        (item.updated_at ? ' · ' + item.updated_at : '');
-      return '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(label) + '</option>';
-    }).join('');
-    if (selected && (items || []).some((item) => item.id === selected)) {
-      el.r5Generation.value = selected;
-    }
-    if (el.r5MatrixRun) el.r5MatrixRun.disabled = !(items || []).length;
-  }
-  async function refreshR5Summary() {
-    try {
-      const response = await fetch(agentBase() + '/api/r5/summary', { cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      renderR5Summary(payload);
-      fillR5Generations(payload.generations || [], payload.default_generation || '');
-    } catch (error) {
-      if (el.r5Summary) el.r5Summary.textContent = 'R5 摘要加载失败：' + error.message;
-    }
-  }
-  function renderR5Runs(runs) {
-    if (!el.r5Runs) return;
-    el.r5Runs.innerHTML = (runs || []).map((run) => '<tr>' +
-      '<td>' + escapeHtml(run.run_id || '') + '</td>' +
-      '<td>' + escapeHtml(run.task || '') + '</td>' +
-      '<td>' + escapeHtml((run.generation || '').slice(0, 12) || '—') + '</td>' +
-      '<td>' + escapeHtml(run.status || '') + '</td>' +
-      '<td>' + escapeHtml(run.returncode == null ? '…' : run.returncode) + '</td></tr>').join('');
-  }
-  async function loadR5RunList() {
-    try {
-      const response = await fetch(agentBase() + '/api/r5/runs', { cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      renderR5Runs(payload.runs || []);
-    } catch (error) {
-      if (el.r5RunMeta) el.r5RunMeta.textContent = 'R5 运行列表读取失败：' + error.message;
-    }
-  }
-  async function refreshR5Run(runId) {
-    if (!runId) return null;
-    try {
-      const response = await fetch(agentBase() + '/api/r5/runs/' + encodeURIComponent(runId),
-                                   { cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      const run = payload.run || {};
-      if (el.r5State) el.r5State.textContent = run.status || '—';
-      if (el.r5RunMeta) {
-        el.r5RunMeta.textContent = 'run=' + (run.run_id || '—') +
-          ' ｜ task=' + (run.task || '—') +
-          (run.generation ? ' ｜ generation=' + run.generation.slice(0, 12) + '…' : '') +
-          ' ｜ rc=' + (run.returncode == null ? '…' : run.returncode) +
-          (run.evidence_dir ? ' ｜ evidence=' + run.evidence_dir : '') +
-          (run.error ? ' ｜ error=' + run.error : '');
-      }
-      if (el.r5Log) {
-        el.r5Log.textContent = '[' + (run.run_id || '') + '] ' + (run.task || '') + ' ' +
-          (run.status || '') + (run.returncode == null ? '' : ' rc=' + run.returncode) +
-          (run.generation ? ' gen=' + run.generation.slice(0, 12) + '…' : '') +
-          (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
-      }
-      if (run.status === 'done' || run.status === 'failed') {
-        if (r5State.timer) { clearInterval(r5State.timer); r5State.timer = null; }
-        loadR5RunList();
-      }
-      return run;
-    } catch (error) {
-      if (el.r5Log) el.r5Log.textContent = 'R5 运行状态读取失败：' + error.message;
-      return null;
-    }
-  }
-  async function refreshR5Runs() {
-    try {
-      const response = await fetch(agentBase() + '/api/r5/runs', { cache: 'no-store' });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      const runs = payload.runs || [];
-      renderR5Runs(runs);
-      if (!runs.length) {
-        if (el.r5State) el.r5State.textContent = '未运行';
-        if (el.r5RunMeta) el.r5RunMeta.textContent = '暂无 R5 任务记录';
-        return;
-      }
-      const run = runs[0];
-      r5State.activeRun = run.run_id;
-      const latest = await refreshR5Run(run.run_id);
-      if (latest && (latest.status === 'starting' || latest.status === 'running')) {
-        if (r5State.timer) clearInterval(r5State.timer);
-        r5State.timer = setInterval(() => refreshR5Run(run.run_id), 2000);
-      }
-    } catch (error) {
-      if (el.r5RunMeta) el.r5RunMeta.textContent = '读取 R5 运行记录失败：' + error.message;
-    }
-  }
-  async function refreshR5() {
-    await refreshR5Summary();
-    await refreshR5Runs();
-  }
-  async function dispatchR5Task(kind) {
-    const isMatrix = kind === 'matrix';
-    const generation = el.r5Generation ? el.r5Generation.value : '';
-    if (isMatrix && !generation) {
-      if (el.r5Log) el.r5Log.textContent = '没有可用安装代际（检查 V8_R5_WORKSPACES_ROOT）';
-      return;
-    }
-    const body = isMatrix ? { generation: generation } : {};
-    if (el.r5State) el.r5State.textContent = '下发中';
-    if (el.r5Log) {
-      el.r5Log.textContent = '下发中… ' + (isMatrix ? 'matrix ' + generation.slice(0, 12) + '…' : 'gate dev.py');
-    }
-    try {
-      const endpoint = isMatrix ? '/api/r5/matrix' : '/api/r5/gate';
-      const response = await fetch(agentBase() + endpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
-      const run = payload.run || {};
-      r5State.activeRun = run.run_id;
-      await refreshR5Run(run.run_id);
-      loadR5RunList();
-      if (r5State.timer) clearInterval(r5State.timer);
-      r5State.timer = setInterval(() => refreshR5Run(run.run_id), 2000);
-    } catch (error) {
-      if (el.r5Log) el.r5Log.textContent = 'R5 任务下发失败：' + error.message;
-      if (el.r5State) el.r5State.textContent = '失败';
-    }
-  }
-  function bindR5() {
-    if (!el.r5GateRun) return;
-    if (el.r5Refresh) el.r5Refresh.addEventListener('click', refreshR5);
-    el.r5GateRun.addEventListener('click', () => dispatchR5Task('gate'));
-    if (el.r5MatrixRun) el.r5MatrixRun.addEventListener('click', () => dispatchR5Task('matrix'));
-    refreshR5();
-  }
-
   // ---------------------------------------------------------------- fixed test tasks + free scenario
   const fixedState = { catalog: null, selected: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
   const freeState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
@@ -2437,6 +2042,34 @@
     });
     return out;
   }
+  function currentFreeScene() {
+    const free = freeState.catalog;
+    if (!free) return null;
+    const id = el.freeScene ? el.freeScene.value : (free.defaults && free.defaults.scene);
+    return (free.scenes || []).find((item) => item.id === id) || (free.scenes || [])[0] || null;
+  }
+  function renderFreeMeta() {
+    const free = freeState.catalog;
+    const scene = currentFreeScene();
+    if (!el.freeMeta || !free || !scene) return;
+    const initial = currentFreeScene().initial_points || free.initial_points || [];
+    const goals = currentFreeScene().goal_points || free.goal_points || [];
+    el.freeMeta.textContent = '场景：' + scene.label +
+      '（' + scene.map_id + '）｜ 随机点：初始 ' + initial.length + ' 个 / 目标 ' + goals.length + ' 个' +
+      ' ｜ 算法：' + [el.freeAlgMapping, el.freeAlgLocalization, el.freeAlgGlobal, el.freeAlgLocal]
+        .map((node) => node ? node.value : '—').join(' / ') +
+      ' ｜ BT：' + (el.freeBtTree ? el.freeBtTree.value : '—');
+  }
+  function applyFreeSceneDefaults(force) {
+    const free = freeState.catalog;
+    const scene = currentFreeScene();
+    if (!free || !scene) return;
+    const initial = scene.default_initial_pose || (scene.initial_points || [])[0] || free.defaults.initial_pose;
+    const goal = scene.default_goal_pose || (scene.goal_points || [])[0] || free.defaults.goal_pose;
+    if (el.freeInitialPose && (force || !el.freeInitialPose.value)) el.freeInitialPose.value = (initial || []).join(',');
+    if (el.freeGoalPose && (force || !el.freeGoalPose.value)) el.freeGoalPose.value = (goal || []).join(',');
+    renderFreeMeta();
+  }
   function fillFreeCatalog(free) {
     if (!free) return;
     freeState.catalog = free;
@@ -2446,13 +2079,8 @@
     fillSelect(el.freeAlgLocalization, (free.algorithms || {}).localization || [], free.defaults && free.defaults.algorithms.localization);
     fillSelect(el.freeAlgGlobal, (free.algorithms || {}).global || [], free.defaults && free.defaults.algorithms.global);
     fillSelect(el.freeAlgLocal, (free.algorithms || {}).local || [], free.defaults && free.defaults.algorithms.local);
-    if (el.freeInitialPose && !el.freeInitialPose.value) {
-      el.freeInitialPose.value = (free.defaults.initial_pose || []).join(',');
-    }
-    if (el.freeGoalPose && !el.freeGoalPose.value) {
-      el.freeGoalPose.value = (free.defaults.goal_pose || []).join(',');
-    }
     if (el.freeVisualize) el.freeVisualize.checked = !!free.defaults.visualize;
+    applyFreeSceneDefaults(false);
   }
   async function refreshTaskCatalog() {
     try {
@@ -2603,12 +2231,16 @@
   }
   function setFreePose(kind) {
     const free = freeState.catalog;
-    if (!free) return;
-    const pool = kind === 'initial' ? (free.initial_points || []) : (free.goal_points || []);
+    const scene = currentFreeScene();
+    if (!free || !scene) return;
+    const pool = kind === 'initial'
+      ? (scene.initial_points || free.initial_points || [])
+      : (scene.goal_points || free.goal_points || []);
     if (!pool.length) return;
     const value = pool[Math.floor(Math.random() * pool.length)];
     if (kind === 'initial' && el.freeInitialPose) el.freeInitialPose.value = value.join(',');
     if (kind === 'goal' && el.freeGoalPose) el.freeGoalPose.value = value.join(',');
+    renderFreeMeta();
   }
   async function dispatchFreeScenario() {
     const body = {
@@ -2661,6 +2293,9 @@
   }
   function bindFreeScenario() {
     if (!el.freeDispatch) return;
+    if (el.freeScene) el.freeScene.addEventListener('change', () => applyFreeSceneDefaults(true));
+    [el.freeBtTree, el.freeAlgMapping, el.freeAlgLocalization, el.freeAlgGlobal, el.freeAlgLocal]
+      .forEach((node) => { if (node) node.addEventListener('change', renderFreeMeta); });
     if (el.freeRandomInitial) el.freeRandomInitial.addEventListener('click', () => setFreePose('initial'));
     if (el.freeRandomGoal) el.freeRandomGoal.addEventListener('click', () => setFreePose('goal'));
     if (el.freeRefresh) el.freeRefresh.addEventListener('click', () => {
@@ -3381,9 +3016,6 @@
     bindTeleop();
     bindCloud();
     bindStacks();
-    bindScenarios();
-    bindP4Suite();
-    bindR5();
     bindFixedTask();
     bindFreeScenario();
     bindBtTree();
