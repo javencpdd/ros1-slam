@@ -51,6 +51,7 @@ import paths
 import r5_tasks
 import route_planner
 import scenarios
+import test_tasks
 
 ROOT = paths.REPO_ROOT
 STACKS_FILE = HERE / 'stacks.json'
@@ -141,6 +142,8 @@ SCENARIO_KEYS = {}
 RUN_ID_RE = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
 R5_LOCK = threading.RLock()
 R5_PROCESSES = {}
+LIVE_LOCK = threading.RLock()
+LIVE_PROCESSES = {}
 
 
 def _scenario_runs_dir():
@@ -191,7 +194,72 @@ def scenario_log_tail(run_id, lines=80):
     return '\n'.join(text.splitlines()[-int(lines):])
 
 
-def _scenario_watch(run_id, process, state_path, output_path):
+def _start_live_relay(run_id, plan):
+    live = plan.get('live') or {}
+    if not plan.get('visualize') or not live:
+        return None
+    container = live.get('container')
+    master = live.get('master_port')
+    container_out = live.get('container_out')
+    tag = live.get('tag') or run_id
+    if not container or not master or not container_out:
+        return None
+    script = (
+        'source /opt/ros/noetic/setup.bash >/dev/null 2>&1 || true; '
+        'export ROS_MASTER_URI=http://127.0.0.1:%d; '
+        'exec python3 /opt/ros1-slam/scripts/console/live_telemetry.py '
+        '--master http://127.0.0.1:%d --out %s --tag %s'
+        % (int(master), int(master), shlex.quote(str(container_out)), shlex.quote(str(tag))))
+    try:
+        process = subprocess.Popen(
+            ['docker', 'exec', container, 'bash', '-lc', script],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        return None
+    with LIVE_LOCK:
+        LIVE_PROCESSES[run_id] = (process, container, str(tag))
+    return process
+
+
+def _stop_live_relay(run_id):
+    with LIVE_LOCK:
+        entry = LIVE_PROCESSES.pop(run_id, None)
+    if not entry:
+        return
+    process, container, tag = entry
+    try:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.kill()
+    except OSError:
+        pass
+    try:
+        pattern = '[l]ive_telemetry.py.*--tag ' + tag
+        subprocess.run(
+            ['docker', 'exec', container, 'bash', '-lc',
+             'pkill -f -- %s 2>/dev/null || true' % shlex.quote(pattern)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def _read_live(run_id):
+    if not isinstance(run_id, str) or not RUN_ID_RE.match(run_id):
+        return None
+    path = _scenario_runs_dir() / run_id / 'live.json'
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def _scenario_watch(run_id, process, state_path, output_path, relay=None):
     code = process.wait()
     with SCENARIO_LOCK:
         state = _read_scenario_state(run_id) or {'ok': True, 'run_id': run_id}
@@ -209,6 +277,7 @@ def _scenario_watch(run_id, process, state_path, output_path):
         except OSError:
             pass
         SCENARIO_PROCESSES.pop(run_id, None)
+    _stop_live_relay(run_id)
 
 
 class ScenarioConflictError(RuntimeError):
@@ -257,12 +326,18 @@ def dispatch_scenario(client, body):
         state = {
             'ok': True, 'run_id': run_id, 'status': 'starting',
             'scenario': request['scenario'], 'case': request['case'],
-            'orchestrator': request['orchestrator'], 'algorithm': request['algorithm'],
+            'algorithm': request['algorithm'],
             'roles': request.get('roles'),
             'bt_tree': request['bt_tree'], 'mode': request['mode'],
             'window_id': request.get('window_id'), 'port': request.get('port'),
             'timeout_s': request.get('timeout_s'),
             'install_prefix': plan.get('install_prefix'),
+            'task_kind': request.get('task_kind') or 'scenario',
+            'task_id': request.get('task_id') or '',
+            'task_label': request.get('task_label') or '',
+            'initial_pose': request.get('initial_pose'),
+            'goal_pose': request.get('goal_pose'),
+            'visualize': bool(request.get('visualize')),
             'command': plan['preview'], 'output_path': plan['output_path'],
             'log_path': str(plan['log_path']),
             'created_at': now, 'updated_at': now, 'started_at': now,
@@ -289,12 +364,32 @@ def dispatch_scenario(client, body):
         capability.write_json_atomic(state_path, state)
         SCENARIO_PROCESSES[run_id] = process
         SCENARIO_KEYS[key] = (signature, run_id)
+        relay = _start_live_relay(run_id, plan)
         threading.Thread(target=_scenario_watch,
-                         args=(run_id, process, state_path, plan['output_path']),
+                         args=(run_id, process, state_path, plan['output_path'], relay),
                          daemon=True).start()
         audit_json(client, 'scenario_dispatch', key=key, result='ok',
                    detail='%s/%s/%s' % (request['scenario'], request['case'], request['mode']))
         return 202, {'ok': True, 'duplicate': False, 'run': state}
+
+
+def dispatch_test_task(client, body):
+    try:
+        prepared = test_tasks.prepare_dispatch(body, root=ROOT)
+    except test_tasks.TaskError as error:
+        key = body.get('idempotency_key', '') if isinstance(body, dict) else ''
+        audit_json(client, 'task_dispatch', key=key, result='reject', detail=str(error))
+        return 400, {'ok': False, 'error': str(error)}
+    key = body.get('idempotency_key', '')
+    if prepared['kind'] == 'scenario':
+        code, payload = dispatch_scenario(client, prepared['scenario_request'])
+    else:
+        kind = 'gate' if prepared['kind'] == 'r5_gate' else 'matrix'
+        code, payload = launch_r5_task(client, kind, prepared.get('r5_body') or {})
+    audit_json(client, 'task_dispatch', key=key,
+               result='ok' if code in (200, 202) else 'fail',
+               detail='%s code=%s' % (prepared.get('task_id', ''), code))
+    return code, payload
 
 
 def _r5_runs_dir():
@@ -1342,6 +1437,42 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {'ok': True, 'run': state,
                              'log': r5_log_tail(parts[3])})
             return
+        if parts == ['api', 'tasks', 'catalog']:
+            try:
+                self._json(200, test_tasks.catalog())
+            except Exception as error:  # noqa: BLE001
+                self._json(500, {'ok': False, 'error': str(error)})
+            return
+        if parts == ['api', 'tasks', 'runs']:
+            runs = list_scenario_runs() + list_r5_runs()
+            runs.sort(key=lambda item: item.get('updated_at') or '', reverse=True)
+            self._json(200, {'ok': True, 'runs': runs[:20]})
+            return
+        if parts[:3] == ['api', 'tasks', 'runs']:
+            if len(parts) == 4:
+                state = _read_scenario_state(parts[3])
+                if state is not None:
+                    payload = {'ok': True, 'run': state, 'log': scenario_log_tail(parts[3])}
+                    live = _read_live(parts[3])
+                    if live is not None:
+                        payload['live'] = live
+                    self._json(200, payload)
+                    return
+                state = _read_r5_state(parts[3])
+                if state is not None:
+                    self._json(200, {'ok': True, 'run': state, 'log': r5_log_tail(parts[3])})
+                    return
+                self._json(404, {'ok': False, 'error': 'unknown task run'})
+                return
+            if len(parts) == 5 and parts[4] == 'live':
+                live = _read_live(parts[3])
+                if live is None:
+                    self._json(404, {'ok': False, 'error': 'no live telemetry'})
+                    return
+                self._json(200, {'ok': True, 'live': live})
+                return
+            self._json(404, {'ok': False, 'error': 'not found'})
+            return
         if parts == ['api', 'capability', 'summary']:
             query = urllib.parse.parse_qs(parsed.query)
             robot_id = query.get('robot_id', [None])[0] or None
@@ -1505,6 +1636,18 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(400, {'ok': False, 'error': error})
                 return
             code, payload = launch_r5_task(self.client_address[0], parts[2], body)
+            self._json(code, payload)
+            return
+        if parts == ['api', 'tasks', 'dispatch']:
+            ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if ctype != 'application/json':
+                self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
+            body, error = self._read_json(64 * 1024)
+            if error:
+                self._json(400, {'ok': False, 'error': error})
+                return
+            code, payload = dispatch_test_task(self.client_address[0], body)
             self._json(code, payload)
             return
         if parts[:2] == ['api', 'capability']:

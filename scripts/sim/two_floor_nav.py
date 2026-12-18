@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan/check a complete two-floor scene; explicitly execute only after preflight."""
+"""Plan/check a complete two-floor scene; all navigation runs use BT orchestration."""
 import argparse
 import csv
 import json
@@ -11,6 +11,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +23,19 @@ import scene
 import validation
 
 
-def validate_window(root, window_id, case, orchestrator='direct'):
+def parse_pose(text):
+    if text is None:
+        return None
+    parts = str(text).split(',')
+    if len(parts) != 4:
+        raise ValueError('pose must be x,y,z,yaw')
+    values = tuple(float(part) for part in parts)
+    if not all(math.isfinite(value) for value in values):
+        raise ValueError('pose coordinates must be finite')
+    return values
+
+
+def validate_window(root, window_id, case):
     """Check the original receipt, never create or modify a registration."""
     if not window_id:
         raise ValueError('--execute requires a registered --window-id')
@@ -48,7 +61,7 @@ def validate_window(root, window_id, case, orchestrator='direct'):
         raise ValueError('registered window directory does not exist')
     if not re.search(r'\btwo_floor_nav\b', row[3]) or not re.search(r'\bcase=' + re.escape(case) + r'(?:\s|$)', row[3]):
         raise ValueError('window receipt must name two_floor_nav and the selected case')
-    if orchestrator == 'bt' and not re.search(r'\borchestrator=bt\b', row[3]):
+    if not re.search(r'\borchestrator=bt\b', row[3]):
         raise ValueError('window receipt must name orchestrator=bt')
     return {'id': window_id, 'directory': str(declared), 'kind': row[2], 'content': row[3]}
 
@@ -63,9 +76,11 @@ def ports_idle(port):
                 raise ValueError('requested port already has a listener: ' + str(selected))
 
 
-def app_path_for(case, orchestrator):
-    suffix = '_bt' if orchestrator == 'bt' else ''
-    return SCENE / 'apps' / (case + suffix + '.yaml')
+def app_path_for(case):
+    path = SCENE / 'apps' / (case + '_bt.yaml')
+    if not path.is_file():
+        raise ValueError('BT app config missing: ' + str(path))
+    return path
 
 
 def validate_bt_tree(bt_tree):
@@ -85,25 +100,96 @@ def validate_bt_tree(bt_tree):
     return name
 
 
-def plan_case(case, orchestrator='direct', algorithm='support', bt_tree=None):
+def _abs_repo_path(value):
+    path = Path(str(value))
+    return path if path.is_absolute() else (ROOT / path).resolve()
+
+
+def _goal_surface(case, z_value):
+    map_value = scene.scene_map(case == 'blocked')
+    matches = [item for item in map_value.get('surfaces', [])
+               if abs(float(item['z_reference']) - float(z_value)) <= 0.06]
+    if not matches:
+        raise ValueError('goal z must match a scene support surface')
+    preferred = [item for item in matches if item['surface_id'] in ('ground_floor', 'upper_floor')]
+    return (preferred or matches)[0]['surface_id']
+
+
+def _custom_task(case, initial_pose, goal_pose):
+    task = scene.task(case)
+    if initial_pose is not None:
+        task['start'] = {'xyz': [initial_pose[0], initial_pose[1], initial_pose[2]],
+                         'yaw': initial_pose[3]}
+    if goal_pose is not None:
+        task['goal']['xyz'] = [goal_pose[0], goal_pose[1], goal_pose[2]]
+        task['goal']['yaw'] = goal_pose[3]
+        task['goal']['surface_hint'] = _goal_surface(case, goal_pose[2])
+        task['goal']['surface_disambiguation'] = 'explicit_hint'
+        task['task_id'] = 'two_floor_' + case + '_custom'
+    return task
+
+
+def _write_custom_inputs(case, task, directory):
+    directory = Path(directory)
+    if not directory.is_dir():
+        raise ValueError('custom input directory must already exist')
+    task_path = directory / 'task.json'
+    app_path = directory / 'app.yaml'
+    if any(path.exists() or path.is_symlink() for path in (task_path, app_path)):
+        raise ValueError('custom input files must be new; preserve previous evidence')
+    task_path.write_text(json.dumps(task, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    app = json.loads(app_path_for(case).read_text(encoding='utf-8'))
+    for key in ('graph', 'map_registry'):
+        if key in app:
+            app[key] = str(_abs_repo_path(app[key]))
+    app['task'] = str(task_path.resolve())
+    carrier = app.get('carrier') or {}
+    for key in ('model_path', 'world', 'world_launch', 'simulation_declaration'):
+        if key in carrier:
+            carrier[key] = str(_abs_repo_path(carrier[key]))
+    app['carrier'] = carrier
+    app['name'] = app.get('name', 'two_floor_' + case + '_bt')
+    app_path.write_text(json.dumps(app, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    scene.acl(task_path)
+    scene.acl(app_path)
+    return app_path
+
+
+def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_pose=None, app_path=None):
     different = scene.check_artifacts()
     if different:
         raise ValueError('scene artifacts differ from source: ' + ', '.join(different))
+    if algorithm not in ('support', 'pct'):
+        raise ValueError('unsupported global algorithm: ' + str(algorithm))
     bt_tree = validate_bt_tree(bt_tree)
+    custom = initial_pose is not None or goal_pose is not None
+    temp = None
+    if custom and app_path is None:
+        temp = tempfile.TemporaryDirectory(prefix='two-floor-inputs-')
+        task_obj = _custom_task(case, initial_pose, goal_pose)
+        app_path = _write_custom_inputs(case, task_obj, temp.name)
+    elif app_path is None:
+        app_path = app_path_for(case)
+    elif not Path(app_path).is_file():
+        raise ValueError('custom app config missing: ' + str(app_path))
     sys.path.insert(0, str(scene.PLATFORM / 'framework'))
     sys.path.insert(0, str(scene.PLATFORM / 'framework' / 'nodes'))
     from nodes import app_runner
     import support_planner
-    app_path = app_path_for(case, orchestrator)
-    prepared = app_runner.prepare_execution(
-        app_path, with_gazebo=True, algorithm=algorithm,
-        bt_tree=bt_tree if orchestrator == 'bt' else None)
+    try:
+        prepared = app_runner.prepare_execution(
+            Path(app_path), with_gazebo=True, algorithm=algorithm, bt_tree=bt_tree)
+    finally:
+        if temp is not None:
+            temp.cleanup()
     task = prepared['resolved']['task_resolved']
     map_value = prepared['resolved']['map_value']
     result = {'ok': True, 'scope': 'offline configuration/global planning only; no ROS or Gazebo started',
               'case': case, 'app': str(app_path), 'map_sha256': prepared['resolved']['map_sha256'],
               'execution_mode': prepared['plan']['execution_mode'], 'robot_id': prepared['plan']['robot_id'],
-              'algorithm': algorithm, 'bt_tree': bt_tree if orchestrator == 'bt' else None,
+              'algorithm': algorithm, 'bt_tree': bt_tree,
+              'initial_pose': list(initial_pose) if initial_pose is not None else None,
+              'goal_pose': list(goal_pose) if goal_pose is not None else None,
               'task': task, 'four_foot_physics': 'NOT_TESTED',
               'global_corridor_following': 'NOT_ESTABLISHED: adapter forwards global final goal only'}
     planner_error = None
@@ -115,11 +201,11 @@ def plan_case(case, orchestrator='direct', algorithm='support', bt_tree=None):
         route = support_planner.plan(map_value, task['start']['xyz'], task['goal']['xyz'], budget=50000,
                     robot_radius_m=scene.RADIUS + scene.CLEARANCE, robot_height_m=scene.HEIGHT,
                     min_clearance_m=scene.HEIGHT + scene.CLEARANCE)
-        if case == 'blocked':
+        if case == 'blocked' and not custom:
             raise ValueError('blocked fixture unexpectedly produced a route')
         result['global_route'] = route
     except planner_error as error:
-        if case != 'blocked' or error.code != 'E_PLAN_NO_ROUTE':
+        if (case != 'blocked' or custom) or error.code != 'E_PLAN_NO_ROUTE':
             raise
         result['expected_refusal'] = error.code
     return result
@@ -141,19 +227,34 @@ def _preflight_env():
 
 
 def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactive=False,
-                 rviz=False, window_id=None, orchestrator='direct',
-                 algorithm='support', bt_tree=None):
+                 rviz=False, window_id=None, algorithm='support', bt_tree=None,
+                 initial_pose=None, goal_pose=None):
     # All fail-closed checks precede process creation; plan is allowed anywhere.
-    plan = plan_case(case, orchestrator, algorithm, bt_tree)
-    receipt = validate_window(ROOT, window_id, case, orchestrator)
-    ports_idle(port)
     output = Path(output).absolute()
     if not output.parent.is_dir():
         raise ValueError('output parent directory must already exist')
+    custom = initial_pose is not None or goal_pose is not None
     paths = {'summary': output, 'app': output.with_suffix('.app.json'),
              'trace': output.with_suffix('.trace.json'), 'preflight': output.with_suffix('.preflight.log')}
+    input_dir = None
+    if custom:
+        input_dir = output.parent / (output.name + '.inputs')
+        paths['input_task'] = input_dir / 'task.json'
+        paths['input_app'] = input_dir / 'app.yaml'
     if len(set(paths.values())) != len(paths) or any(p.exists() or p.is_symlink() for p in paths.values()):
         raise ValueError('output files must be new, distinct paths; preserve previous evidence')
+    if input_dir is not None:
+        if input_dir.exists() or input_dir.is_symlink():
+            raise ValueError('output inputs directory exists; preserve previous evidence')
+        input_dir.mkdir(parents=True)
+        task_obj = _custom_task(case, initial_pose, goal_pose)
+        app_path = _write_custom_inputs(case, task_obj, input_dir)
+    else:
+        app_path = app_path_for(case)
+    plan = plan_case(case, algorithm, bt_tree, initial_pose, goal_pose,
+                     app_path=app_path if custom else None)
+    receipt = validate_window(ROOT, window_id, case)
+    ports_idle(port)
     for name in ('roscore', 'roslaunch', 'gzserver'):
         if shutil.which(name) is None:
             raise ValueError('prepared x86 ROS1/Gazebo environment missing: ' + name)
@@ -169,15 +270,18 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
     # Recheck after the preflight to reject a new competing listener.
     ports_idle(port)
     command = [sys.executable, str(scene.PLATFORM / 'framework/nodes/app_runner.py'),
-               '--app', str(app_path_for(case, orchestrator)), '--execute',
+               '--app', str(app_path), '--execute',
                '--out', str(paths['app']), '--trace-out', str(paths['trace']),
                '--port', str(port), '--timeout-s', str(timeout_s)]
     command += ['--algorithm', algorithm]
-    if bt_tree and orchestrator == 'bt':
+    if bt_tree:
         command += ['--bt-tree', bt_tree]
-    if gui: command.append('--gui')
-    if interactive: command.append('--interactive')
-    if rviz: command.append('--rviz')
+    if gui:
+        command.append('--gui')
+    if interactive:
+        command.append('--interactive')
+    if rviz:
+        command.append('--rviz')
     process = subprocess.Popen(command, cwd=ROOT, start_new_session=True)
     try:
         app_rc = process.wait()
@@ -186,7 +290,8 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
         os.killpg(process.pid, signal.SIGINT)
         app_rc = process.wait(timeout=90)
     for key in ('app', 'trace'):
-        if paths[key].is_file(): scene.acl(paths[key])
+        if paths[key].is_file():
+            scene.acl(paths[key])
     app_result = json.loads(paths['app'].read_text(encoding='utf-8'))
     trace = json.loads(paths['trace'].read_text(encoding='utf-8'))
     result = {'schema': 'two_floor_run/v1', 'case': case, 'window': receipt, 'ok': False,
@@ -196,12 +301,27 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
     try:
         if app_rc not in (0, 6) or (case != 'blocked' and app_rc != 0):
             raise validation.ValidationError('unexpected app subprocess return code: ' + str(app_rc))
-        result['validation'] = validation.validate_trace(trace, case, app_result, interactive or rviz)
+        result['validation'] = validation.validate_trace(
+            trace, case, app_result, interactive or rviz, task=plan.get('task'), custom=custom)
         result['ok'] = result['validation']['ok']
     except (validation.ValidationError, KeyError, TypeError, ValueError) as error:
         result['validation_error'] = str(error)
     output.write_bytes(scene.json_bytes(result)); scene.acl(output)
     return result
+
+
+def _normalize_pose_argv(argv):
+    out = []
+    index = 0
+    while index < len(argv):
+        item = argv[index]
+        if item in ('--initial-pose', '--goal-pose') and index + 1 < len(argv):
+            out.append(item + '=' + argv[index + 1])
+            index += 2
+            continue
+        out.append(item)
+        index += 1
+    return out
 
 
 def main():
@@ -212,24 +332,27 @@ def main():
     parser.add_argument('--port', type=int, default=11657)
     parser.add_argument('--timeout-s', type=float)
     parser.add_argument('--window-id')
-    parser.add_argument('--orchestrator', choices=('direct', 'bt'), default='direct')
     parser.add_argument('--algorithm', choices=('support', 'pct'), default='support')
     parser.add_argument('--bt-tree', help='optional BT tree file name under nav_bt/trees')
+    parser.add_argument('--initial-pose', metavar='x,y,z,yaw', help='initial localization/start pose override')
+    parser.add_argument('--goal-pose', metavar='x,y,z,yaw', help='free-scenario goal pose override')
     parser.add_argument('--gui', action='store_true')
     parser.add_argument('--interactive', action='store_true')
     parser.add_argument('--rviz', action='store_true', help='implies interactive')
-    args = parser.parse_args()
+    args = parser.parse_args(_normalize_pose_argv(sys.argv[1:]))
     try:
+        initial_pose = parse_pose(args.initial_pose)
+        goal_pose = parse_pose(args.goal_pose)
         if args.execute:
             if args.out is None:
                 raise ValueError('--execute requires a new --out path')
             result = execute_case(args.case, args.out, args.port, args.timeout_s, args.gui,
-                                  args.interactive, args.rviz, args.window_id, args.orchestrator,
-                                  args.algorithm, args.bt_tree)
+                                  args.interactive, args.rviz, args.window_id,
+                                  args.algorithm, args.bt_tree, initial_pose, goal_pose)
         else:
             if args.gui or args.interactive or args.rviz or args.window_id or args.timeout_s is not None:
                 raise ValueError('runtime options require --execute')
-            result = plan_case(args.case, args.orchestrator, args.algorithm, args.bt_tree)
+            result = plan_case(args.case, args.algorithm, args.bt_tree, initial_pose, goal_pose)
             if args.out:
                 if args.out.exists() or args.out.is_symlink(): raise ValueError('output already exists')
                 args.out.write_bytes(scene.json_bytes(result)); scene.acl(args.out)

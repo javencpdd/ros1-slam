@@ -15,16 +15,38 @@ bash subprojects/console/console/start_agent.sh --start
 `agent.py` 同时提供 `/api/health`、`/api/stacks`、`/api/whoami`、`/api/voxels/*`、`/api/maps/refresh`，
 并静态服务 `ui/`；页面每 4 s 重试 `/api/stacks`，agent 重启后通常无需刷新。（旧 `/api/maps/edit`、`/api/maps/regrid` 已删除。）
 
+2026-12-19 起新增（T-20261219-03）：
+- **两套完全隔离的入口**：
+  - ①「固定测试任务」（主入口）：扁平任务目录（不再先选场景）由 `GET /api/tasks/catalog` 返回，
+    直接列 `two_floor / upstairs|downstairs|upper_detour|blocked`、`P4 HDL 四工况`、`FAR + SCAN M1`、
+    `R5 门禁`、`R5 12 计划安装矩阵`；选中任务只渲染该任务声明的参数（two_floor 显示全局规划 `support|pct`、
+    局部规划 `local_native`、定位方式 `carrier`、初始定位位姿 `x,y,z,yaw`、BT 树与可视化；其他任务只显示真实支持的
+    算法/代际参数），算法选项同时显示名称与 ID，后端也接受名称或 ID。`POST /api/tasks/dispatch` 校验并下发；
+    `GET /api/tasks/runs/<run_id>` / `GET /api/tasks/runs/<run_id>/live` 返回状态、日志与实时遥测；
+    页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。
+  - ②「自由场景测试」独立页签：选场景/地图（`two_floor_nav/open|blocked`）、随机或手填初始点/目标点
+    （x,y,z,yaw）、按名称或 ID 选建图/定位/全局/局部算法、BT 树与可视化，独立卡片下发；与固定任务不混表单。
+- **导航全 BT / 无 direct**：`two_floor` 四例全部使用 `apps/<case>_bt.yaml`（`graphs/navigation_bt.yaml`），
+  direct `graphs/navigation.yaml`/direct app/orchestrator 选项与 `scenarios.py` 分支已移除；窗口回执必须含
+  `orchestrator=bt`（新增 `T20261219-BT-*` 注册）；`two_floor_nav.py` 支持 `--initial-pose`/`--goal-pose`
+  （供固定任务初始定位位姿与自由场景随机目标），BT 图接线 `goal_meta_topic`/`goal_task_topic` 与
+  `reference_type=path`，`layer1_fixture_inputs` 使 BT 链在仿真夹具下可运动。
+- **过程可视化**：勾选可视化后，`agent.py` 为隔离任务启动 `subprojects/console/console/live_telemetry.py`
+  （容器内 ROS master → `data/console/scenario_runs/<run>/live.json`，含 pose/global path/local trajectory/
+  `/nav/bt/status`）；页面 3D/Gazebo 视图按 400ms 轮询更新载体/路径与 BT 树节点状态；任务结束清理中继。
+- **旧接口兼容**：`/api/scenarios*` 与 `/api/r5/*` 仍保留供旧测试/脚本使用，但 `direct` 一律拒绝、two_floor 只走 BT；
+  原 ⑦ R5 页签已合并到固定任务入口（R5 摘要仍可由 `/api/r5/summary` 读取）。
+
 2026-12-17 起新增（T-20261217-02）：
 - **场景测试任务下发**：`GET /api/scenarios`（场景/用例/算法/BT 树/模式目录 + 已注册窗口 + 最近运行）、
   `POST /api/scenarios/dispatch`（默认开放、application/json、幂等键、审计）、
   `GET /api/scenarios/runs` / `GET /api/scenarios/runs/<run_id>`（状态与日志尾）。
   白名单目录 `scenarios.json` 由 `scenarios.py` 校验，只能传场景/用例/算法/BT 树/模式等枚举值，
   不接收命令行；命令由白名单模板生成。
-  - `two_floor`：`plan` 离线配置+全局规划预检（host，`--algorithm support|pct`，
-    `--bt-tree navigate_with_planner.xml|navigate_single_goal.xml`；`bt` 编排当前仅 `upstairs`
-    有 `_bt` app，其余用例只开放 `direct`）；`execute` 需已注册 `window_id` 与 `port`，
-    经 sim-viz 容器运行 `scripts/sim/two_floor_nav.py --execute`（预检由原脚本把关）。
+  - `two_floor`（旧 `/api/scenarios/dispatch` 遗留接口）：只保留 BT 编排（四例均有 `_bt` app），
+    `plan` 离线配置+全局规划预检（host，`--algorithm support|pct`，`--bt-tree navigate_with_planner.xml|navigate_single_goal.xml`）；
+    `execute` 需已注册 BT `window_id` 与 `port`，经 sim-viz 容器运行 `scripts/sim/two_floor_nav.py --execute`
+    （预检由原脚本把关；direct 编排已删除，旧 UI 场景卡片已移除）。
   - `p4_hdl`：`execute`，`nav|obstacle|loc|cancel` 用例；算法选择 `support` 或 `far` 对应
     `graph_3d_m1_hdl_bt*.yaml`（经 `GRAPH` 环境变量），需外部 Gazebo+HDL 链；未就绪会失败并落日志。
   - `p4_hdl_suite`：`execute`，`suite` 用例；经 `ros1-slam-sim-viz` 容器运行 `scripts/verify/p4_hdl_suite.sh`，
@@ -45,7 +67,7 @@ bash subprojects/console/console/start_agent.sh --start
   - 边界：Console 只做白名单编排与状态记录；不代批正式作业窗，真机/ARM 不涉及（NOT_RUN）。
 
 2026-12-19 起新增（T-20261219-02）：
-- **R5 门禁 / 安装矩阵**：`GET /api/r5/summary` 只读解析
+- **R5 门禁 / 安装矩阵（旧 ⑦ 页签已合并到固定任务入口）**：`GET /api/r5/summary` 只读解析
   `note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_EXIT_ASSESSMENT.md` 与 `R5-01_RESULT_MATRIX.md`
   （出口判定/最新小节）并列出 `V8_R5_WORKSPACES_ROOT`（默认 `/data/ros1-slam/workspaces/navigation/x86_sim/x86_64`）
   下具备 `identity.json` 与 `install/setup.bash` 的 64 位 hex 安装代际；`POST /api/r5/gate` 后台运行固定
@@ -112,10 +134,11 @@ bash subprojects/console/console/start_agent.sh --start
   `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 21 个 `.world` 分类无遗漏。
 - **视图口径**：主画布是所选地图或只读参考预览的俯视预览（支撑图可点选目标）；点云/实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
-- **页签**：页面按功能拆为 7 个板块：① 测试任务下发（含只读 BT 树查看与 `/nav/bt/status` 状态叠加）、
-  ② Gazebo 视图与遥控、③ MuJoCo / ONNX 策略（地形能力表：批量实测/手工录入/Beta 汇总）、
-  ④ 作业栈、⑤ 监控 / 指南、⑥ 路网风险规划（示例 `ui/assets/console/route_sample.json` 仅拓扑，
-  成功率来自当前能力表，不内嵌伪造概率）、⑦ R5 门禁/矩阵（只读出口/矩阵摘要 + 后台门禁/安装矩阵任务）。
+- **页签**：页面按功能拆为 7 个板块：① 固定测试任务（扁平任务列表 + 条件参数 + 日志/状态）、
+  ② 自由场景测试（场景/地图 + 初始点/目标点 + 算法 + 可视化）、③ Gazebo 视图与遥控（3D/实体世界、BT 树与
+  `/nav/bt/status` 状态叠加）、④ MuJoCo / ONNX 策略（地形能力表：批量实测/手工录入/Beta 汇总）、
+  ⑤ 作业栈、⑥ 监控 / 指南、⑦ 路网风险规划（示例 `ui/assets/console/route_sample.json` 仅拓扑，
+  成功率来自当前能力表，不内嵌伪造概率）。
 - **监控**：rosbridge/rosapi 状态、`/cmd_vel`、`/nav/3d/global/path`、`/nav/local/trajectory`、
   `/nav/local/pose`、`/tf` 频率与 TF 对、节点/话题列表、BT 阶段条（`/nav/bt/status`）。
 - **遥控**：只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist（deadman 0.5 s）；需先启
@@ -156,7 +179,7 @@ node subprojects/console/console/test_mission_events.js
 PYTHONPATH=subprojects/console/console/ops python3 -m pytest subprojects/console/console/ops -q
 (cd subprojects/console/console && python3 -m unittest test_bt_tree test_capability \
   test_capability_runner test_route_planner test_console_features_api test_console_ui_features \
-  test_scenarios_api test_r5_api)
+  test_scenarios_api test_r5_api test_tasks_api)
 ```
 
 控制台只启停白名单 demo 栈，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动

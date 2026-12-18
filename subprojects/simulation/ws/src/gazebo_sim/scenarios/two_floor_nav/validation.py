@@ -87,7 +87,7 @@ def level_visits(points):
             if any(abs(p[2] - .16 * i) <= .045 for p in points)}
 
 
-def validate_trace(value, case, app_result, interactive=False):
+def validate_trace(value, case, app_result, interactive=False, task=None, custom=False):
     require(case in scene.CASES, 'unknown scene case')
     require(isinstance(value, dict) and value.get('schema') == 'navigation_app_trace/v1', 'trace schema')
     require(value.get('capture_ok') is True and value.get('overflow') is False and value.get('errors') == [],
@@ -136,7 +136,8 @@ def validate_trace(value, case, app_result, interactive=False):
         require(current['payload'].get('stamp', -1) >= previous['payload'].get('stamp', 0), 'source time reversed')
         require(distance(xyz(current['payload']['xyz']), xyz(previous['payload']['xyz'])) <= .8 * dt + .08,
                 'pose jumped beyond velocity integration/snap allowance')
-    start, goal = (scene.task(case)[k]['xyz'] for k in ('start', 'goal'))
+    task = task or scene.task(case)
+    start, goal = (task[k]['xyz'] for k in ('start', 'goal'))
     points = [xyz(e['payload']['xyz']) for e in poses]
     require(distance(points[0], start) <= .30, 'capture missed task start')
     # Compare observations from two topics against a common wall-time neighbourhood.
@@ -196,7 +197,7 @@ def validate_trace(value, case, app_result, interactive=False):
                 'pose_samples': len(poses), 'gazebo_samples': len(models), 'paired': paired,
                 'command_integral_max_xy_error_m': max_xy_error, 'command_integral_max_z_error_m': max_z_error}
     geometry = scene.geometry(case == 'blocked')
-    if case == 'blocked':
+    if case == 'blocked' and not custom:
         require(app_result.get('ok') is False, 'blocked app incorrectly reported arrival success')
         statuses = [e['payload'] for e in grouped['global_status']]
         require(any(s.get('reason') == 'E_PLAN_NO_ROUTE' for s in statuses), 'not the expected planner no-route refusal')
@@ -215,7 +216,7 @@ def validate_trace(value, case, app_result, interactive=False):
                 for v in xyz(commands[-1]['payload'].get(name))), 'last command was not zero')
     require(not any(abs(v) > 1e-6 for e in commands for v in xyz(e['payload']['angular'])),
             'fixed-heading carrier received unsupported angular commands')
-    require(distance(points[-1], goal) <= scene.task(case)['goal']['tolerance']['position_m'] + 1e-6
+    require(distance(points[-1], goal) <= task['goal']['tolerance']['position_m'] + 1e-6
             and abs(points[-1][2] - goal[2]) <= .03, 'actual pose did not reach task goal')
     require(grouped.get('local_trajectory') and grouped.get('local_status'), 'missing local planning process')
     paths = [e['payload'] for e in grouped.get('global_path', []) if e['payload'].get('points')]
@@ -225,7 +226,7 @@ def validate_trace(value, case, app_result, interactive=False):
         route = [xyz(p) for p in path['points']]
         require(distance(route[0], start) <= .4 and distance(route[-1], goal) <= .4, 'global path endpoints')
         collision_free(route, geometry)
-        if case in ('upstairs', 'downstairs'):
+        if not custom and case in ('upstairs', 'downstairs'):
             require(level_visits(route) == set(range(11)), 'global path skipped a stair level')
     for event in grouped['local_trajectory']:
         planned = event['payload'].get('trajectory')
@@ -236,9 +237,9 @@ def validate_trace(value, case, app_result, interactive=False):
     for e in models:
         p = list(xyz(e['payload']['xyz'])); p[2] -= .30; observed_model_points.append(p)
     collision_free(observed_model_points, geometry)
-    if case in ('upstairs', 'downstairs'):
+    if not custom and case in ('upstairs', 'downstairs'):
         require(level_visits(points) == set(range(11)), 'execution did not visit every stair height')
-    if case == 'upper_detour':
+    if not custom and case == 'upper_detour':
         require(max(abs(p[1] + 3) for p in points) >= .70, 'execution did not route around the declared box')
     return {'ok': True, 'scope': 'declared-map Gazebo kinematic planning; no physical gait',
             'pose_samples': len(poses), 'gazebo_samples': len(models), 'command_samples': len(commands),

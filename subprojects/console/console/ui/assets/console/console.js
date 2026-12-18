@@ -53,6 +53,18 @@
     r5State: $('r5-state'), r5RunMeta: $('r5-run-meta'),
     r5Runs: $('r5-runs') ? $('r5-runs').querySelector('tbody') : null,
     r5Log: $('r5-log'),
+    fixedTaskSelect: $('fixed-task-select'), fixedTaskParams: $('fixed-task-params'),
+    fixedTaskDispatch: $('fixed-task-dispatch'), fixedTaskRefresh: $('fixed-task-refresh'),
+    fixedTaskState: $('fixed-task-state'), fixedTaskMeta: $('fixed-task-meta'),
+    fixedTaskRunMeta: $('fixed-task-run-meta'), fixedTaskLog: $('fixed-task-log'),
+    freeScene: $('free-scene-select'), freeBtTree: $('free-bt-tree'),
+    freeVisualize: $('free-visualize'), freeAlgMapping: $('free-alg-mapping'),
+    freeAlgLocalization: $('free-alg-localization'), freeAlgGlobal: $('free-alg-global'),
+    freeAlgLocal: $('free-alg-local'), freeInitialPose: $('free-initial-pose'),
+    freeGoalPose: $('free-goal-pose'), freeRandomInitial: $('free-random-initial'),
+    freeRandomGoal: $('free-random-goal'), freeDispatch: $('free-dispatch'),
+    freeRefresh: $('free-refresh'), freeState: $('free-state'), freeMeta: $('free-meta'),
+    freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
     vizBackend: $('viz-backend'), foxgloveGuide: $('foxglove-guide'),
     foxgloveWs: $('foxglove-ws'),
   };
@@ -2358,6 +2370,306 @@
     refreshR5();
   }
 
+  // ---------------------------------------------------------------- fixed test tasks + free scenario
+  const fixedState = { catalog: null, selected: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
+  const freeState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
+  function taskOptionLabel(item) {
+    return (item.label && item.label !== item.id) ? item.label + ' (' + item.id + ')' : item.id;
+  }
+  function fillSelect(node, options, value) {
+    if (!node) return;
+    node.innerHTML = (options || []).map((item) => '<option value="' + escapeHtml(item.id) + '">' +
+      escapeHtml(taskOptionLabel(item)) + '</option>').join('');
+    if (value && (options || []).some((item) => item.id === value)) node.value = value;
+  }
+  function renderFixedTaskParams() {
+    const task = fixedState.selected;
+    if (!el.fixedTaskParams) return;
+    el.fixedTaskParams.innerHTML = '';
+    if (!task) return;
+    if (el.fixedTaskMeta) {
+      el.fixedTaskMeta.textContent = task.label + (task.description ? ' ｜ ' + task.description : '');
+    }
+    if (!task.params || !task.params.length) {
+      el.fixedTaskParams.textContent = '该任务无额外参数';
+      return;
+    }
+    task.params.forEach((param) => {
+      const wrap = document.createElement('label');
+      wrap.className = 'task-param';
+      const title = document.createElement('span');
+      title.textContent = param.label + (param.help ? ' · ' + param.help : '');
+      wrap.appendChild(title);
+      let control;
+      if (param.type === 'select') {
+        control = document.createElement('select');
+        control.dataset.paramId = param.id;
+        control.dataset.paramType = 'select';
+        fillSelect(control, param.options || [], param.default || '');
+      } else if (param.type === 'pose') {
+        control = document.createElement('input');
+        control.type = 'text';
+        control.style.width = '155px';
+        control.placeholder = 'x,y,z,yaw';
+        control.dataset.paramId = param.id;
+        control.dataset.paramType = 'pose';
+        control.value = (param.default || []).map((value) => Number(value).toString()).join(',');
+      } else if (param.type === 'bool') {
+        control = document.createElement('input');
+        control.type = 'checkbox';
+        control.dataset.paramId = param.id;
+        control.dataset.paramType = 'bool';
+        control.checked = !!param.default;
+      }
+      if (control) wrap.appendChild(control);
+      el.fixedTaskParams.appendChild(wrap);
+    });
+  }
+  function readFixedParams() {
+    const task = fixedState.selected;
+    const out = {};
+    if (!task || !el.fixedTaskParams) return out;
+    (task.params || []).forEach((param) => {
+      const node = el.fixedTaskParams.querySelector('[data-param-id="' + param.id + '"]');
+      if (!node) return;
+      if (param.type === 'bool') out[param.id] = !!node.checked;
+      else out[param.id] = node.value.trim();
+    });
+    return out;
+  }
+  function fillFreeCatalog(free) {
+    if (!free) return;
+    freeState.catalog = free;
+    fillSelect(el.freeScene, free.scenes || [], free.defaults && free.defaults.scene);
+    fillSelect(el.freeBtTree, free.bt_trees || [], free.defaults && free.defaults.bt_tree);
+    fillSelect(el.freeAlgMapping, (free.algorithms || {}).mapping || [], free.defaults && free.defaults.algorithms.mapping);
+    fillSelect(el.freeAlgLocalization, (free.algorithms || {}).localization || [], free.defaults && free.defaults.algorithms.localization);
+    fillSelect(el.freeAlgGlobal, (free.algorithms || {}).global || [], free.defaults && free.defaults.algorithms.global);
+    fillSelect(el.freeAlgLocal, (free.algorithms || {}).local || [], free.defaults && free.defaults.algorithms.local);
+    if (el.freeInitialPose && !el.freeInitialPose.value) {
+      el.freeInitialPose.value = (free.defaults.initial_pose || []).join(',');
+    }
+    if (el.freeGoalPose && !el.freeGoalPose.value) {
+      el.freeGoalPose.value = (free.defaults.goal_pose || []).join(',');
+    }
+    if (el.freeVisualize) el.freeVisualize.checked = !!free.defaults.visualize;
+  }
+  async function refreshTaskCatalog() {
+    try {
+      const response = await fetch(agentBase() + '/api/tasks/catalog', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      fixedState.catalog = payload;
+      const tasks = payload.fixed || [];
+      const previous = fixedState.selected ? fixedState.selected.id : '';
+      fillSelect(el.fixedTaskSelect, tasks.map((task) => ({ id: task.id, label: task.label })), previous || (tasks[0] && tasks[0].id));
+      fixedState.selected = tasks.find((task) => task.id === (el.fixedTaskSelect ? el.fixedTaskSelect.value : '')) || tasks[0] || null;
+      renderFixedTaskParams();
+      fillFreeCatalog(payload.free);
+    } catch (error) {
+      if (el.fixedTaskMeta) el.fixedTaskMeta.textContent = '测试任务目录加载失败：' + error.message;
+    }
+  }
+  function stopTaskTimers(state) {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    if (state.liveTimer) { clearInterval(state.liveTimer); state.liveTimer = null; }
+    state.liveRun = null;
+  }
+  function applyLiveTelemetry(live) {
+    if (!live) return;
+    if (live.pose) {
+      setRobotPose(live.pose.x, live.pose.y, live.pose.yaw, live.pose.z);
+      try { draw(); } catch (error) { /* map not ready */ }
+    }
+    const toPath = (item) => (item && Array.isArray(item.points) && item.points.length)
+      ? { poses: item.points.map((p) => ({ pose: { position: { x: p[0], y: p[1], z: p[2] } } })) }
+      : null;
+    if (live.global_path) overlay.global = toPath(live.global_path);
+    if (live.local_trajectory) overlay.local = toPath(live.local_trajectory);
+    if (live.global_path || live.local_trajectory) {
+      try { updatePathState(); draw(); } catch (error) { /* map not ready */ }
+    }
+    if (live.bt_status) {
+      try { onBtStatus({ data: live.bt_status }); } catch (error) { /* optional */ }
+    }
+    try { drawCloud(); } catch (error) { /* 3D not ready */ }
+  }
+  function startLivePolling(runId, state) {
+    if (!runId) return;
+    if (state.liveTimer && state.liveRun === runId) return;
+    if (state.liveTimer) clearInterval(state.liveTimer);
+    state.liveRun = runId;
+    const poll = async () => {
+      try {
+        const response = await fetch(agentBase() + '/api/tasks/runs/' + encodeURIComponent(runId) + '/live',
+                                     { cache: 'no-store' });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (payload && payload.ok && payload.live) applyLiveTelemetry(payload.live);
+      } catch (error) { /* live not ready yet */ }
+    };
+    poll();
+    state.liveTimer = setInterval(poll, 400);
+  }
+  function taskUi(kind) {
+    if (kind === 'fixed') {
+      return { state: el.fixedTaskState, runMeta: el.fixedTaskRunMeta, log: el.fixedTaskLog };
+    }
+    return { state: el.freeState, runMeta: el.freeRunMeta, log: el.freeLog };
+  }
+  async function refreshTaskRun(runId, state, ui) {
+    if (!runId) return null;
+    try {
+      const response = await fetch(agentBase() + '/api/tasks/runs/' + encodeURIComponent(runId),
+                                   { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      if (ui.state) ui.state.textContent = run.status || '—';
+      if (ui.runMeta) {
+        ui.runMeta.textContent = 'run=' + (run.run_id || '—') +
+          (run.task_id ? ' ｜ task=' + run.task_id : (run.task ? ' ｜ task=' + run.task : '')) +
+          (run.generation ? ' ｜ gen=' + String(run.generation).slice(0, 12) + '…' : '') +
+          ' ｜ rc=' + (run.returncode == null ? '…' : run.returncode) +
+          (run.visualize ? ' ｜ 可视化=on' : '') +
+          (run.error ? ' ｜ error=' + run.error : '');
+      }
+      if (ui.log) {
+        ui.log.textContent = '[' + (run.run_id || '') + '] ' +
+          (run.task_id || run.task || run.scenario || '') + ' ' + (run.status || '') +
+          (run.returncode == null ? '' : ' rc=' + run.returncode) +
+          (run.generation ? ' gen=' + String(run.generation).slice(0, 12) + '…' : '') +
+          (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
+      }
+      if (run.visualize) startLivePolling(runId, state);
+      if (run.status === 'done' || run.status === 'failed') {
+        stopTaskTimers(state);
+        if (payload.live) applyLiveTelemetry(payload.live);
+      }
+      return run;
+    } catch (error) {
+      if (ui.log) ui.log.textContent = '任务状态读取失败：' + error.message;
+      return null;
+    }
+  }
+  async function startTaskPolling(runId, state, ui) {
+    stopTaskTimers(state);
+    state.activeRun = runId;
+    const run = await refreshTaskRun(runId, state, ui);
+    if (run && (run.status === 'starting' || run.status === 'running')) {
+      if (run.visualize) startLivePolling(runId, state);
+      state.timer = setInterval(async () => {
+        const latest = await refreshTaskRun(runId, state, ui);
+        if (latest && (latest.status === 'done' || latest.status === 'failed')) stopTaskTimers(state);
+      }, 1000);
+    }
+  }
+  async function refreshTaskLatest(state, ui, matcher) {
+    try {
+      const response = await fetch(agentBase() + '/api/tasks/runs', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = (payload.runs || []).find(matcher);
+      if (!run) {
+        if (ui.state) ui.state.textContent = '未运行';
+        if (ui.runMeta) ui.runMeta.textContent = '暂无任务记录';
+        return;
+      }
+      await startTaskPolling(run.run_id, state, ui);
+    } catch (error) {
+      if (ui.runMeta) ui.runMeta.textContent = '读取任务记录失败：' + error.message;
+    }
+  }
+  async function dispatchFixedTask() {
+    const task = fixedState.selected;
+    if (!task) { if (el.fixedTaskLog) el.fixedTaskLog.textContent = '任务目录未加载'; return; }
+    const body = { flow: 'fixed', idempotency_key: taskKey(), task_id: task.id, params: readFixedParams() };
+    if (el.fixedTaskState) el.fixedTaskState.textContent = '下发中';
+    if (el.fixedTaskLog) el.fixedTaskLog.textContent = '下发中… ' + task.label;
+    try {
+      const response = await fetch(agentBase() + '/api/tasks/dispatch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      const ui = taskUi('fixed');
+      await startTaskPolling(run.run_id, fixedState, ui);
+      log('固定任务已下发 ' + run.run_id + '（' + task.label + '）', 'ok');
+    } catch (error) {
+      if (el.fixedTaskLog) el.fixedTaskLog.textContent = '下发失败：' + error.message;
+      if (el.fixedTaskState) el.fixedTaskState.textContent = '失败';
+    }
+  }
+  function setFreePose(kind) {
+    const free = freeState.catalog;
+    if (!free) return;
+    const pool = kind === 'initial' ? (free.initial_points || []) : (free.goal_points || []);
+    if (!pool.length) return;
+    const value = pool[Math.floor(Math.random() * pool.length)];
+    if (kind === 'initial' && el.freeInitialPose) el.freeInitialPose.value = value.join(',');
+    if (kind === 'goal' && el.freeGoalPose) el.freeGoalPose.value = value.join(',');
+  }
+  async function dispatchFreeScenario() {
+    const body = {
+      flow: 'free', idempotency_key: taskKey(),
+      scene: el.freeScene ? el.freeScene.value : '',
+      initial_pose: el.freeInitialPose ? el.freeInitialPose.value.trim() : '',
+      goal_pose: el.freeGoalPose ? el.freeGoalPose.value.trim() : '',
+      algorithms: {
+        mapping: el.freeAlgMapping ? el.freeAlgMapping.value : '',
+        localization: el.freeAlgLocalization ? el.freeAlgLocalization.value : '',
+        global: el.freeAlgGlobal ? el.freeAlgGlobal.value : '',
+        local: el.freeAlgLocal ? el.freeAlgLocal.value : '',
+      },
+      bt_tree: el.freeBtTree ? el.freeBtTree.value : '',
+      visualize: el.freeVisualize ? !!el.freeVisualize.checked : false,
+    };
+    if (el.freeState) el.freeState.textContent = '下发中';
+    if (el.freeLog) el.freeLog.textContent = '下发中… 自由场景：' + body.scene;
+    try {
+      const response = await fetch(agentBase() + '/api/tasks/dispatch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      const ui = taskUi('free');
+      await startTaskPolling(run.run_id, freeState, ui);
+      log('自由场景任务已下发 ' + run.run_id, 'ok');
+    } catch (error) {
+      if (el.freeLog) el.freeLog.textContent = '下发失败：' + error.message;
+      if (el.freeState) el.freeState.textContent = '失败';
+    }
+  }
+  function bindFixedTask() {
+    if (!el.fixedTaskSelect) return;
+    el.fixedTaskSelect.addEventListener('change', () => {
+      const tasks = (fixedState.catalog && fixedState.catalog.fixed) || [];
+      fixedState.selected = tasks.find((task) => task.id === el.fixedTaskSelect.value) || tasks[0] || null;
+      renderFixedTaskParams();
+    });
+    if (el.fixedTaskRefresh) el.fixedTaskRefresh.addEventListener('click', () => {
+      refreshTaskCatalog();
+      refreshTaskLatest(fixedState, taskUi('fixed'),
+                        (run) => run.task_kind === 'fixed' || run.task === 'gate' || run.task === 'matrix');
+    });
+    el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);
+    refreshTaskCatalog();
+    refreshTaskLatest(fixedState, taskUi('fixed'),
+                      (run) => run.task_kind === 'fixed' || run.task === 'gate' || run.task === 'matrix');
+  }
+  function bindFreeScenario() {
+    if (!el.freeDispatch) return;
+    if (el.freeRandomInitial) el.freeRandomInitial.addEventListener('click', () => setFreePose('initial'));
+    if (el.freeRandomGoal) el.freeRandomGoal.addEventListener('click', () => setFreePose('goal'));
+    if (el.freeRefresh) el.freeRefresh.addEventListener('click', () => {
+      refreshTaskLatest(freeState, taskUi('free'), (run) => run.task_kind === 'free');
+    });
+    el.freeDispatch.addEventListener('click', dispatchFreeScenario);
+    refreshTaskLatest(freeState, taskUi('free'), (run) => run.task_kind === 'free');
+  }
+
   // ---------------------------------------------------------------- BT tree / capability / route
   const BT_NODE_LABELS = {
     wait_goal: '等目标', check_localization: '检查定位', request_path: '请求路径',
@@ -2968,7 +3280,7 @@
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   }
   const TAB_KEY = 'lite3-console-tab';
-  const TAB_NAMES = ['task', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route', 'r5'];
+  const TAB_NAMES = ['task', 'free', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'];
 
   function showTab(name) {
     if (!TAB_NAMES.includes(name)) return;
@@ -3072,6 +3384,8 @@
     bindScenarios();
     bindP4Suite();
     bindR5();
+    bindFixedTask();
+    bindFreeScenario();
     bindBtTree();
     bindCapability();
     bindRoute();

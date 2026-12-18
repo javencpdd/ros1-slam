@@ -16,7 +16,8 @@
     "budget": 50000,
     "min_clearance_m": 0.55
   },
-  "graph": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
+  "goal_topic": "/nav/bt/goal",
+  "graph": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
   "layer1_fixture_inputs": true,
   "localization": {
     "source": "carrier"
@@ -26,10 +27,11 @@
     "version": 1
   },
   "map_registry": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/registry.json",
-  "name": "two_floor_downstairs",
+  "mission_topic": "/nav/bt/goal_mission",
+  "name": "two_floor_upper_detour_bt",
   "robot_id": "generic_sim",
   "schema": "navigation_app/v1",
-  "task": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/downstairs.json",
+  "task": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/upper_detour.json",
   "visualization": {
     "markers": true,
     "rviz": false

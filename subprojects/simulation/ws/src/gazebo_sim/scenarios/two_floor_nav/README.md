@@ -36,14 +36,15 @@ python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test
 
 ## 在已准备的 x86 环境启动
 
-先使用本机已经核定的 Noetic 与 `x86_sim` 目标构建环境；入口不自动 source 旧 devel、不自动构建或启动 Docker。按现行作业单登记独立仿真窗口及回执目录，回执 `_window_receipt.tsv` 首列是唯一窗口 ID，第三列必须为 `sim`，第二列是存在且不逃出仓根的相对目录，末列包含 `two_floor_nav case=<当前case>`。
+先使用本机已经核定的 Noetic 与 `x86_sim` 目标构建环境；入口不自动 source 旧 devel、不自动构建或启动 Docker。所有导航用例统一使用 BT 编排（`apps/<case>_bt.yaml` + `graphs/navigation_bt.yaml`）；历史 direct app/graph 已删除。
+按现行作业单登记独立仿真窗口及回执目录，回执 `_window_receipt.tsv` 首列是唯一窗口 ID，第三列必须为 `sim`，第二列是存在且不逃出仓根的相对目录，末列包含 `two_floor_nav case=<当前case>` 且必须含 `orchestrator=bt`。
 
 入口核回执、执行域和空闲端口，再调用原件 `scripts/verify/nav_window_preflight.sh`；rc 非 0 立即拒绝，不使用 FORCE、不改负载门或 ISO。仅通过预检才创建 ROS/Gazebo 进程。每次调用在新进程运行一例，使用新输出路径保留上次证据。
 
 ```bash
 mkdir -p /tmp/two-floor-nav-example
 python3 -B scripts/sim/two_floor_nav.py --execute --case upstairs \
-  --window-id YOUR_REGISTERED_WINDOW_ID --port 11657 \
+  --window-id T20261219-BT-upstairs --port 11657 \
   --out /tmp/two-floor-nav-example/upstairs.json
 ```
 
@@ -53,11 +54,13 @@ GUI/RViz 交互选择目标：
 
 ```bash
 python3 -B scripts/sim/two_floor_nav.py --execute --case upstairs \
-  --window-id YOUR_REGISTERED_WINDOW_ID --port 11657 --gui --rviz \
+  --window-id T20261219-BT-upstairs --port 11657 --gui --rviz \
   --out /tmp/two-floor-nav-example/interactive.json
 ```
 
 在 RViz 使用 Publish Point 选择支撑面；Ctrl-C 请求关闭。交互模式只签会话就绪/记录完整性，不签预设任务的上楼到达。纯 headless 启动不需要 DISPLAY；GUI/RViz 需要可用图形环境。
+
+可选覆盖（Console 固定任务/自由场景）：`--initial-pose x,y,z,yaw` 覆盖任务起点与初始定位位姿，`--goal-pose x,y,z,yaw` 覆盖目标（自由场景）；BT 树用 `--bt-tree navigate_with_planner.xml|navigate_single_goal.xml` 选择。
 
 ## 输出与过程检查
 

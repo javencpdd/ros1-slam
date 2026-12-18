@@ -81,20 +81,21 @@ class SceneTests(unittest.TestCase):
                     if case == 'blocked': self.assertEqual(result['expected_refusal'], 'E_PLAN_NO_ROUTE')
 
     def test_runtime_fixture_and_transition_config(self):
-        artifacts = scene.artifact_bytes()
-        graph = yaml.safe_load(artifacts['graphs/navigation.yaml'].decode())
-        external = {item['to']: item['source'] for item in graph['external']}
-        self.assertEqual(external['local.obstacles'], 'layer1_fixture')
-        self.assertEqual(external['mux3d.hold'], 'layer1_fixture')
+        graph = yaml.safe_load((scene.HERE / 'graphs/navigation_bt.yaml').read_text())
         instances = {item['id']: item for item in graph['instances']}
-        self.assertEqual(instances['path_goal']['params']['min_goal_m'], 100.0)
+        self.assertEqual(instances['bt']['component'], 'nav.fw.bt_console')
         self.assertEqual(instances['carrier']['params']['snap_m'], .03)
-        local = yaml.safe_load(artifacts['configs/local.yaml'].decode())
+        self.assertNotIn('path_goal', instances)
+        local = yaml.safe_load(scene.artifact_bytes()['configs/local.yaml'].decode())
         self.assertTrue(local['experimental_config']['contact_projection_enabled'])
         self.assertTrue(local['sim_contact_egress'])
+        self.assertFalse((scene.HERE / 'graphs/navigation.yaml').exists())
         for case in scene.CASES:
-            app = yaml.safe_load(artifacts['apps/' + case + '.yaml'].decode())
+            app = yaml.safe_load((scene.HERE / ('apps/' + case + '_bt.yaml')).read_text())
+            self.assertEqual(app['graph'], scene.RELATIVE + '/graphs/navigation_bt.yaml')
+            self.assertEqual(app['goal_topic'], '/nav/bt/goal')
             self.assertTrue(app['layer1_fixture_inputs'], case)
+            self.assertFalse((scene.HERE / ('apps/' + case + '.yaml')).exists())
 
     def test_output_geometry_matches_xml_collision_and_visual(self):
         for blocked in (False, True):
@@ -238,15 +239,31 @@ class SceneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='two-floor-receipt-owned-') as t:
             root = Path(t); (root / 'scripts/verify').mkdir(parents=True); (root / 'evidence').mkdir()
             receipt = root / 'scripts/verify/_window_receipt.tsv'
-            good = 'R-test\tevidence\tsim\ttwo_floor_nav case=upstairs\n'
+            good = 'R-test\tevidence\tsim\ttwo_floor_nav case=upstairs orchestrator=bt\n'
             receipt.write_text(good)
             self.assertEqual(cli.validate_window(root, 'R-test', 'upstairs')['id'], 'R-test')
             for text in (good + good, good.replace('\tsim\t', '\treal\t'), good.replace('case=upstairs', 'case=downstairs'),
-                         good.replace('\tevidence\t', '\t../escape\t'), good.replace('\tevidence\t', '\tmissing\t')):
+                         good.replace('\tevidence\t', '\t../escape\t'), good.replace('\tevidence\t', '\tmissing\t'),
+                         good.replace(' orchestrator=bt', '')):
                 receipt.write_text(text)
                 with self.assertRaises(ValueError): cli.validate_window(root, 'R-test', 'upstairs')
             receipt.write_text(good)
             with self.assertRaises(ValueError): cli.validate_window(root, None, 'upstairs')
+
+    def test_bt_only_and_custom_pose_plan(self):
+        self.assertEqual(cli.app_path_for('upstairs').name, 'upstairs_bt.yaml')
+        self.assertEqual(cli.parse_pose('5,1,0,0'), (5.0, 1.0, 0.0, 0.0))
+        with self.assertRaises(ValueError):
+            cli.parse_pose('1,2,3')
+        plan = cli.plan_case('upstairs', algorithm='pct', bt_tree='navigate_single_goal.xml',
+                             initial_pose=(-6.0, 1.0, 1.6, 0.0),
+                             goal_pose=(5.1, 1.1, 0.0, 0.0))
+        self.assertTrue(plan['ok'])
+        self.assertEqual(plan['task']['start']['xyz'], [-6.0, 1.0, 1.6])
+        self.assertEqual(plan['task']['goal']['xyz'], [5.1, 1.1, 0.0])
+        self.assertEqual(plan['task']['goal']['surface_hint'], 'ground_floor')
+        with self.assertRaises(ValueError):
+            cli._goal_surface('upstairs', 1.36)
 
     def test_default_cli_does_not_start_runtime_or_write_files(self):
         with mock.patch.object(cli.subprocess, 'run', side_effect=AssertionError('unexpected subprocess')):

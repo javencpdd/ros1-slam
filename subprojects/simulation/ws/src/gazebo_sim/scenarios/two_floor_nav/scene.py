@@ -176,21 +176,6 @@ def artifact_bytes():
                  'path': RELATIVE + '/' + path, 'frame': 'map', 'surfaces': len(value['surfaces']),
                  'sha256': hashlib.sha256(data).hexdigest(), 'label': 'declared exact scene geometry'})
     artifacts['registry.json'] = json_bytes(registry)
-    import yaml
-    base = yaml.safe_load((PLATFORM / 'framework/fixtures/graphs/graph_3d_gazebo_app_mapped.yaml').read_text())
-    graph = copy.deepcopy(base); graph['name'] = 'two_floor_nav'
-    for port in graph.get('external', []):
-        if port.get('to') in ('local.obstacles', 'mux3d.hold'):
-            port['source'] = 'layer1_fixture'
-    for instance in graph['instances']:
-        if instance['id'] == 'map': instance['params']['map_json'] = RELATIVE + '/maps/open.json'
-        if instance['id'] == 'carrier': instance['params'].update(start_x=5., start_y=1., start_z=0., center_z=.30, snap_m=.03, body_radius_m=RADIUS)
-        if instance['id'] == 'local': instance['config'] = '../configs/local.yaml'
-        if instance['id'] == 'path_goal': instance['params'].update(min_goal_m=100.0)
-        if instance['id'] == 'global':
-            instance['params'].update(budget=50000, min_clearance_m=HEIGHT + CLEARANCE,
-                                       robot_radius_m=RADIUS + CLEARANCE, robot_height_m=HEIGHT)
-    artifacts['graphs/navigation.yaml'] = json_bytes(graph)
     cfg = {'experimental_config': {'resolution': .4, 'tick_s': 1.2, 'horizon_s': 8.4,
              'validity_s': 20., 'max_speed_mps': .6, 'max_step_m': .2, 'max_slope_deg': 35.,
              'radius_m': RADIUS, 'height_m': HEIGHT, 'clearance_m': CLEARANCE,
@@ -206,8 +191,8 @@ def artifact_bytes():
     for case in CASES:
         artifacts['tasks/' + case + '.json'] = json_bytes(task(case))
         app = {'schema': 'navigation_app/v1', 'execution_mode': 'simulation', 'robot_id': 'generic_sim',
-           'name': 'two_floor_' + case, 'layer1_fixture_inputs': True,
-           'graph': RELATIVE + '/graphs/navigation.yaml',
+           'name': 'two_floor_' + case + '_bt', 'layer1_fixture_inputs': True,
+           'graph': RELATIVE + '/graphs/navigation_bt.yaml',
            'map_registry': RELATIVE + '/registry.json', 'map': {'id': task(case)['map']['map_id'], 'version': 1},
            'task': RELATIVE + '/tasks/' + case + '.json', 'localization': {'source': 'carrier'},
            'carrier': {'backend': 'gazebo', 'model_name': 'app_carrier', 'center_z': .30,
@@ -217,8 +202,9 @@ def artifact_bytes():
               'model_path': RELATIVE,
               'simulation_declaration': SIM_REL + '/src/simulation/config/sim_backends.yaml'},
            'visualization': {'markers': True, 'rviz': False},
-           'global': {'budget': 50000, 'min_clearance_m': HEIGHT + CLEARANCE}}
-        artifacts['apps/' + case + '.yaml'] = json_bytes(app)
+           'global': {'budget': 50000, 'min_clearance_m': HEIGHT + CLEARANCE},
+           'goal_topic': '/nav/bt/goal', 'mission_topic': '/nav/bt/goal_mission'}
+        artifacts['apps/' + case + '_bt.yaml'] = json_bytes(app)
     manifest = {'schema': 'two_floor_artifacts/v1', 'source': 'scene.py',
        'scope': 'declared known-map Gazebo kinematic planning; no physical gait or live mapping',
        'sha256': {name: hashlib.sha256(data).hexdigest() for name, data in sorted(artifacts.items())}}

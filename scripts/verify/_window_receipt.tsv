@@ -159,3 +159,7 @@ T11-TWO-FLOOR-upstairs	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12
 T11-TWO-FLOOR-downstairs	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/downstairs	sim	two_floor_nav case=downstairs task=T-20261215-11 run=downstairs preflight=original_required scope=canonical_rebase
 T11-TWO-FLOOR-upper_detour	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/upper_detour	sim	two_floor_nav case=upper_detour task=T-20261215-11 run=upper_detour preflight=original_required scope=canonical_rebase
 T11-TWO-FLOOR-blocked	note/进度/00_专题/00_v9.1_R5-01_T11_TWO_FLOOR_2026-12-15/windows/blocked	sim	two_floor_nav case=blocked task=T-20261215-11 run=blocked preflight=original_required scope=canonical_rebase
+T20261219-BT-upstairs	note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows	sim	two_floor_nav case=upstairs orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only
+T20261219-BT-downstairs	note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows	sim	two_floor_nav case=downstairs orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only
+T20261219-BT-upper_detour	note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows	sim	two_floor_nav case=upper_detour orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only
+T20261219-BT-blocked	note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows	sim	two_floor_nav case=blocked orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only

@@ -8,7 +8,7 @@
     "simulation_declaration": "subprojects/simulation/ws/src/simulation/config/sim_backends.yaml",
     "snap_m": 0.03,
     "spawn": true,
-    "world": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/open.world",
+    "world": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/blocked.world",
     "world_launch": "subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch"
   },
   "execution_mode": "simulation",
@@ -16,20 +16,22 @@
     "budget": 50000,
     "min_clearance_m": 0.55
   },
-  "graph": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation.yaml",
+  "goal_topic": "/nav/bt/goal",
+  "graph": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
   "layer1_fixture_inputs": true,
   "localization": {
     "source": "carrier"
   },
   "map": {
-    "id": "two_floor_nav",
+    "id": "two_floor_blocked",
     "version": 1
   },
   "map_registry": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/registry.json",
-  "name": "two_floor_upstairs",
+  "mission_topic": "/nav/bt/goal_mission",
+  "name": "two_floor_blocked_bt",
   "robot_id": "generic_sim",
   "schema": "navigation_app/v1",
-  "task": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/upstairs.json",
+  "task": "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/tasks/blocked.json",
   "visualization": {
     "markers": true,
     "rviz": false

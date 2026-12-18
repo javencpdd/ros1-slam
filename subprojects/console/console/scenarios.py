@@ -19,6 +19,19 @@ _WINDOW = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$')
 _RESERVED_PORTS = {11310, 11311, 11312}
 
 
+def _pose(value, label):
+    if value is None:
+        return None
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise ScenarioError('%s must be [x,y,z,yaw]' % label)
+    out = []
+    for item in value:
+        if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
+            raise ScenarioError('%s must contain finite numbers' % label)
+        out.append(float(item))
+    return out
+
+
 class ScenarioError(ValueError):
     """Invalid scenario catalog entry or dispatch request."""
 
@@ -64,7 +77,7 @@ def load_catalog(root=None):
         if not _NAME.match(str(item.get('container', ''))):
             raise ScenarioError('scenario %s invalid container' % item['id'])
         _relative_file(root, item.get('runner'), 'scenario %s runner' % item['id'])
-        for key in ('cases', 'orchestrators', 'algorithms', 'bt_trees', 'modes'):
+        for key in ('cases', 'algorithms', 'bt_trees', 'modes'):
             if not isinstance(item.get(key), list) or not item[key]:
                 raise ScenarioError('scenario %s missing %s' % (item['id'], key))
         case_ids = set()
@@ -75,10 +88,8 @@ def load_catalog(root=None):
             if case['id'] in case_ids:
                 raise ScenarioError('scenario %s duplicate case' % item['id'])
             case_ids.add(case['id'])
-            if 'orchestrators' in case and not set(case['orchestrators']) <= set(item['orchestrators']):
-                raise ScenarioError('scenario %s case orchestrators invalid' % item['id'])
-        if not set(item['orchestrators']) <= {'direct', 'bt'}:
-            raise ScenarioError('scenario %s invalid orchestrator' % item['id'])
+        if 'orchestrators' in item or any('orchestrators' in case for case in item['cases']):
+            raise ScenarioError('scenario %s orchestrators removed (BT-only)' % item['id'])
         if not set(item['modes']) <= {'plan', 'execute'}:
             raise ScenarioError('scenario %s invalid mode' % item['id'])
         for alg in item['algorithms']:
@@ -169,10 +180,8 @@ def validate_request(body, catalog=None, root=None):
     cases = {case['id']: case for case in scenario['cases']}
     if body.get('case') not in cases:
         raise ScenarioError('case not allowed for scenario %s' % scenario_id)
-    orchestrator = body.get('orchestrator')
-    allowed_orchestrators = cases[body['case']].get('orchestrators') or scenario['orchestrators']
-    if orchestrator not in allowed_orchestrators:
-        raise ScenarioError('orchestrator not allowed for %s/%s' % (scenario_id, body['case']))
+    if body.get('orchestrator') not in (None, 'bt'):
+        raise ScenarioError('direct orchestration removed; navigation is BT-only')
     algorithms = {item['id']: item for item in scenario['algorithms']}
     algorithm = body.get('algorithm')
     if algorithm not in algorithms:
@@ -208,10 +217,28 @@ def validate_request(body, catalog=None, root=None):
     if mode not in scenario['modes']:
         raise ScenarioError('mode %r not allowed for scenario %s' % (mode, scenario_id))
     out = {
-        'scenario': scenario_id, 'case': body['case'], 'orchestrator': orchestrator,
+        'scenario': scenario_id, 'case': body['case'],
         'algorithm': algorithm, 'roles': roles, 'bt_tree': bt_tree, 'mode': mode,
         'idempotency_key': key,
     }
+    for key_name in ('initial_pose', 'goal_pose'):
+        pose = _pose(body.get(key_name), key_name)
+        if pose is not None:
+            if scenario_id != 'two_floor':
+                raise ScenarioError('%s only allowed for two_floor' % key_name)
+            out[key_name] = pose
+    if 'visualize' in body:
+        if not isinstance(body['visualize'], bool):
+            raise ScenarioError('visualize must be a boolean')
+        out['visualize'] = body['visualize']
+    for key_name in ('task_id', 'task_label', 'task_kind'):
+        value = body.get(key_name)
+        if value is not None:
+            if not isinstance(value, str) or not value.strip() or len(value) > 160:
+                raise ScenarioError('invalid ' + key_name)
+            out[key_name] = value.strip()
+    if body.get('task_kind') == 'free' and scenario_id == 'two_floor' and 'goal_pose' not in out:
+        raise ScenarioError('free two_floor task requires goal_pose')
     if mode == 'execute' and scenario_id == 'two_floor':
         window = body.get('window_id')
         if not isinstance(window, str) or not _WINDOW.match(window):
@@ -255,15 +282,35 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         'scenario': scenario['id'], 'request': dict(normalized),
         'roles': dict(normalized.get('roles') or {}),
     }
+    def attach_live(master_port):
+        if not normalized.get('visualize'):
+            return
+        live_host = host_dir / 'live.json'
+        try:
+            live_rel = live_host.resolve().relative_to(root).as_posix()
+        except ValueError as error:
+            raise ScenarioError('visualize data dir must be inside the repository') from error
+        plan['visualize'] = True
+        plan['live'] = {
+            'container': scenario['container'], 'master_port': int(master_port),
+            'host_out': str(live_host), 'container_out': container_root + '/' + live_rel,
+            'tag': normalized.get('task_id') or scenario['id'],
+        }
+
     if scenario['id'] == 'two_floor':
         script = root / 'scripts/sim/two_floor_nav.py'
+        pose_args = []
+        if normalized.get('initial_pose') is not None:
+            pose_args.append('--initial-pose=' + ','.join(str(value) for value in normalized['initial_pose']))
+        if normalized.get('goal_pose') is not None:
+            pose_args.append('--goal-pose=' + ','.join(str(value) for value in normalized['goal_pose']))
         if normalized['mode'] == 'plan':
             out = host_dir / 'plan.json'
             argv = [str(python_executable or 'python3'), str(script),
                     '--case', normalized['case'],
-                    '--orchestrator', normalized['orchestrator'],
                     '--algorithm', normalized['algorithm'],
-                    '--bt-tree', normalized['bt_tree'], '--out', str(out)]
+                    '--bt-tree', normalized['bt_tree'], *pose_args,
+                    '--out', str(out)]
             plan.update(argv=argv, preview=shlex.join(argv), output_path=str(out))
             return plan
         out = host_dir / 'result.json'
@@ -273,9 +320,8 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
             raise ScenarioError('execute mode data dir must be inside the repository') from error
         inner_args = ['python3', container_root + '/scripts/sim/two_floor_nav.py',
                       '--case', normalized['case'],
-                      '--orchestrator', normalized['orchestrator'],
                       '--algorithm', normalized['algorithm'],
-                      '--bt-tree', normalized['bt_tree'], '--execute',
+                      '--bt-tree', normalized['bt_tree'], *pose_args, '--execute',
                       '--window-id', normalized['window_id'],
                       '--out', container_root + '/' + rel,
                       '--port', str(normalized['port'])]
@@ -285,6 +331,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
         plan.update(argv=argv, preview=shlex.join(argv),
                     output_path=str(out), container=scenario['container'])
+        attach_live(normalized['port'])
         return plan
     if scenario['id'] == 'p4_hdl':
         if normalized['mode'] != 'execute':
@@ -310,6 +357,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
         plan.update(argv=argv, preview=shlex.join(argv),
                     output_path=str(ev_dir), container=scenario['container'])
+        attach_live(11313)
         return plan
     if scenario['id'] == 'p4_hdl_suite':
         if normalized['mode'] != 'execute':
@@ -338,6 +386,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
                     output_path=str(ev_dir / 'suite_summary.json'),
                     container=scenario['container'],
                     install_prefix=install_prefix or 'container-default')
+        attach_live(11313)
         return plan
     if scenario['id'] == 'far_scan':
         if normalized['mode'] != 'execute':
@@ -376,5 +425,6 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         plan.update(argv=argv, preview=shlex.join(argv),
                     output_path=str(ev_dir / 'probe.json'), container=scenario['container'],
                     install_prefix=install_prefix or 'container-default')
+        attach_live(11323)
         return plan
     raise ScenarioError('unsupported scenario')

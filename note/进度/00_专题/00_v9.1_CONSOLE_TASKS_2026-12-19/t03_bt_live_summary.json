@@ -1,0 +1,51 @@
+{
+  "app": {
+    "ok": true,
+    "checks": {
+      "assembly_ready": true,
+      "map_configured": true,
+      "global_path": true,
+      "local_arrived": true,
+      "carrier_at_local_goal": true,
+      "markers_published": true
+    },
+    "carrier_final": [
+      -6.8636551834806765,
+      -2.7182771234741314,
+      1.6
+    ],
+    "path": {
+      "poses": 18,
+      "last": [
+        -6.9,
+        -2.9,
+        1.6
+      ]
+    },
+    "local_goal": [
+      -6.9,
+      -2.9,
+      1.6
+    ],
+    "layer1_fixture_inputs": true
+  },
+  "live": {
+    "schema": "console_live/v1",
+    "pose": {
+      "x": -6.866007471437109,
+      "y": -2.7300384851976887,
+      "z": 1.6,
+      "yaw": 0.0
+    },
+    "received": {
+      "pose": true,
+      "global_path": true,
+      "local_trajectory": true,
+      "bt_status": true
+    },
+    "global_points": 18,
+    "local_points": 3,
+    "bt_status_present": true,
+    "bt_tree": "NavigateWithPlanner"
+  }
+}

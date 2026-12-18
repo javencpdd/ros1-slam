@@ -48,7 +48,10 @@
         "cancel_ack_topic": "/nav/local/cancel_ack",
         "policy_topic": "/nav/bt/goal_policy",
         "mission_topic": "/nav/bt/goal_mission",
+        "goal_meta_topic": "/nav/local/goal_meta",
+        "goal_task_topic": "/nav/local/goal_task",
         "localization_topic": "/nav/local/localization_ok",
+        "reference_type": "path",
         "cancel_ack_timeout": 2.0,
         "recovery_mode": "skip",
         "retry_max": 1,
@@ -124,8 +127,8 @@
   "external": [
     {"to": "global.start", "type": "geometry_msgs/PoseStamped", "source": "operator"},
     {"to": "bt.goal", "type": "geometry_msgs/PoseStamped", "source": "operator"},
-    {"to": "local.obstacles", "type": "std_msgs/String", "source": "perception"},
-    {"to": "mux3d.hold", "type": "std_msgs/Bool", "source": "supervisor"},
+    {"to": "local.obstacles", "type": "std_msgs/String", "source": "layer1_fixture"},
+    {"to": "mux3d.hold", "type": "std_msgs/Bool", "source": "layer1_fixture"},
     {"to": "bt.cancel", "type": "std_msgs/String", "source": "operator"},
     {"to": "bt.goal_policy", "type": "std_msgs/String", "source": "operator"},
     {"to": "bt.mission_goal", "type": "std_msgs/String", "source": "operator"}

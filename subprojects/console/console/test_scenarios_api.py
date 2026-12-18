@@ -26,7 +26,7 @@ class ScenariosApiTest(AgentServerTestCase):
 
     def body(self, key='scenario-key-0001', **over):
         payload = {
-            'scenario': 'two_floor', 'case': 'upstairs', 'orchestrator': 'bt',
+            'scenario': 'two_floor', 'case': 'upstairs',
             'algorithm': 'support', 'bt_tree': 'navigate_with_planner.xml',
             'mode': 'plan', 'idempotency_key': key,
         }
@@ -46,6 +46,10 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertEqual(by_id['p4_hdl_suite']['modes'], ['execute'])
         self.assertEqual({o['id'] for o in by_id['p4_hdl_suite']['roles']['global']},
                          {'hdl_arrival005'})
+        for item in by_id.values():
+            self.assertNotIn('orchestrators', item)
+            for case in item['cases']:
+                self.assertNotIn('orchestrators', case)
         self.assertEqual({item['id'] for item in by_id['two_floor']['algorithms']},
                          {'support', 'pct'})
         self.assertEqual({item['id'] for item in by_id['p4_hdl']['algorithms']},
@@ -105,9 +109,8 @@ class ScenariosApiTest(AgentServerTestCase):
     def test_invalid_dispatch_rejected(self):
         url = self.base + '/api/scenarios/dispatch'
         for over in ({'scenario': 'unknown'}, {'case': 'inspection'},
-                     {'case': 'downstairs', 'orchestrator': 'bt'},
                      {'bt_tree': 'missing.xml'}, {'bt_tree': 'x;rm'},
-                     {'orchestrator': 'magic'}, {'algorithm': 'far'},
+                     {'orchestrator': 'direct'}, {'orchestrator': 'magic'}, {'algorithm': 'far'},
                      {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'support',
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'plan'},
                      {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'pct',
