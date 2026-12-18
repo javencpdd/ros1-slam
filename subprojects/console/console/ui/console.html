@@ -101,7 +101,7 @@
           </div>
           <div class="log" id="log" aria-live="polite"></div>
           <div class="notice"><b>地图库</b>：由 <code>world_registry.json</code> 派生——支撑图可作目标底图；其余登记世界提供场景几何生成的只读<b>参考预览（非规划底图）</b>；不再提供重栅格/编辑/隐藏。</div>
-          <div class="notice"><b>边界</b>：任务台只向现有规划器发目标/起点；遥控与急停分别在 <b>② Gazebo 视图与遥控</b> 板块；任务台只向安全 mux 的
+          <div class="notice"><b>边界</b>：任务台只向现有规划器发目标/起点；遥控与急停分别在 <b>③ Gazebo 视图与遥控</b> 板块；任务台只向安全 mux 的
             <code>/robot/teleop/app_cmd_vel</code> 发遥控、向 <code>/robot/safety/estop_cmd_vel</code> 发急停；
             <b>不直接写 /cmd_vel</b>。Gazebo/导航/ROS 启停仍走作业单 CLI，网页不代批 L2。
             目标统一发 <code>/nav/bt/goal</code>，由 BT/goal_gate 落到 <code>/nav/3d/global/goal</code>；起点发 <code>/nav/3d/global/start</code>。</div>
@@ -171,7 +171,7 @@
               <span class="mono" id="cloud-live-rate"></span>
             </div>
             <canvas id="cloud-canvas" width="760" height="420"></canvas>
-            <p class="cloud-hint" id="cloud-hint">实体取自 Gazebo SDF 的 box/DAE 几何；点云可来自地图样本、rosbridge 实时流或服务端体素快照。机器人按 Gazebo 方盒载体绘制（0.42×0.31×0.22，无腿）；狗模型只在 MuJoCo/真机。任务仍用①栅格图。</p>
+            <p class="cloud-hint" id="cloud-hint">实体取自 Gazebo SDF 的 box/DAE 几何；点云可来自地图样本、rosbridge 实时流或服务端体素快照。机器人按 Gazebo 方盒载体绘制（0.42×0.31×0.22，无腿）；狗模型只在 MuJoCo/真机。任务仍用地图栅格预览。</p>
           </details>
           <div class="notice"><b>Gazebo 画面提示</b>：网页内建 3D 场景可看实体世界/点云/机器人位姿；宿主原生 Gazebo 窗口、RViz、MuJoCo 桌面见本页“本机桌面”与本机命令。</div>
         </section>
@@ -442,9 +442,9 @@
             <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”，作业栈 agent 显示“在线”。</li>
             <li><b>起仿真/建图</b>：场景栈 <code>sim_m1</code>/<code>stairstudy</code>（统一测试场 <code>test_yard</code>，8 件单资产同场）/ <code>sim_nist_s020x170</code>；建图 <code>mapping_m1</code>（super_lio 默认）/ <code>mapping_save</code>（super_lio 默认，适配层导出并保存原始 PCD）；定位测试 <code>loc_sim_hdl</code>（HDL 仿真，R5-01 发散阻塞在册，不代表定位通过）；导航 <code>scan_flat</code>/<code>scan_ramp</code>（super_lio 默认）；录包 <code>bag_record</code>；需遥控再启 <code>safety_mux</code>；<b>3D 目标必须先启 <code>bt_console</code> 或自带 BT 的 SCAN 栈</b>。</li>
             <li><b>选图/发目标</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点目标；其余为<b>只读参考预览</b>（非规划底图，禁用加目标/发送）。选支撑图后先勾“地图与运行 world 一致”，再在地图上点目标，最后“发送选中”或“按顺序发送全部”。<b>目标接口只保留 3D：<code>/nav/bt/goal</code></b>（写入权归 <code>bt_console</code>）；BT 未运行时发送被拒绝。执行器/known-map app 走 CLI。</li>
-            <li><b>看 3D / 控制机器人</b>：到“② Gazebo 视图与遥控”看 3D 实体/点云、用遥控盘/键盘控制仿真机器人（先启 <code>safety_mux</code>），急停随时可用；宿主原生 Gazebo 窗口见同板块“本机桌面”。</li>
+            <li><b>看 3D / 控制机器人</b>：到“③ Gazebo 视图与遥控”看 3D 实体/点云、用遥控盘/键盘控制仿真机器人（先启 <code>safety_mux</code>），急停随时可用；宿主原生 Gazebo 窗口见同板块“本机桌面”。</li>
             <li><b>行为树</b>：作业栈启 <code>bt_console</code>；Groot2 本机连接 ZMQ 5555；任务板块“交给行为树”把选中目标发到 <code>/nav/bt/goal</code>。</li>
-            <li><b>MuJoCo/ONNX</b>：到“③ MuJoCo / ONNX 策略”查看本机演示启动/检查/停止命令与资产边界；MuJoCo 只在宿主桌面运行。</li>
+            <li><b>MuJoCo/ONNX</b>：到“④ MuJoCo / ONNX 策略”查看本机演示启动/检查/停止命令与资产边界；MuJoCo 只在宿主桌面运行。</li>
             <li><b>本机专用</b>：Gazebo/RViz/MuJoCo、world/SDF/PCD 上传、宿主 shell 在远程灰化锁定，需在宿主桌面执行。</li>
           </ol>
           <p class="sec-desc"><b>主图/3D 场景</b>：主图是地图或只读参考预览的俯视预览（支撑图用于点选目标）；3D 实体/点云在“Gazebo 视图与遥控”板块。</p>
@@ -491,7 +491,7 @@
             </table>
           </div>
           <pre class="tree" id="route-detail">选择起终点后点“规划路线”。</pre>
-          <div class="notice">能力表为空时不会编造成功率；请先在“③ MuJoCo / ONNX 策略”板块运行或录入试验。规划器用 Dijkstra（非负代价精确最短路；与 A* 等价的目标最优性）。</div>
+          <div class="notice">能力表为空时不会编造成功率；请先在“④ MuJoCo / ONNX 策略”板块运行或录入试验。规划器用 Dijkstra（非负代价精确最短路；与 A* 等价的目标最优性）。</div>
         </section>
       </div>
     </div>
