@@ -24,6 +24,12 @@ class DeployGuardTest(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.agent = load_agent(cls.tmp.name)
+        cls.orig_docker = cls.agent.docker
+        cls.orig_stack_state = cls.agent.stack_state
+
+    def setUp(self):
+        self.agent.docker = self.__class__.orig_docker
+        self.agent.stack_state = self.__class__.orig_stack_state
 
     @classmethod
     def tearDownClass(cls):
@@ -66,6 +72,103 @@ class DeployGuardTest(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn('拒绝发送信号', message)
         self.assertFalse(any('kill -' in c for c in calls))
+
+
+    def test_master_url_and_unreachable_probe(self):
+        self.assertEqual(self.agent.parse_master_url('http://roscore:11312'),
+                         ('roscore', 11312))
+        self.assertIsNone(self.agent.parse_master_url('not-a-url'))
+        self.agent.docker = lambda args, timeout=20: types.SimpleNamespace(
+            returncode=1, stdout='', stderr='')
+        ok, message = self.agent.probe_master(self.stack(master='http://roscore:11312'))
+        self.assertFalse(ok)
+        self.assertIn('unreachable', message)
+        calls = []
+        self.agent.stack_state = lambda stack: ('stopped', None, None)
+        self.agent.docker = lambda args, timeout=20: calls.append(args) or types.SimpleNamespace(
+            returncode=1, stdout='', stderr='')
+        ok, message = self.agent.start_stack(self.stack(master='http://roscore:11312'))
+        self.assertFalse(ok)
+        self.assertIn('unreachable', message)
+        self.assertFalse(any('nohup' in ' '.join(c) for c in calls))
+
+    def test_ready_topics_missing_refused(self):
+        self.agent.docker = lambda args, timeout=20: types.SimpleNamespace(
+            returncode=0, stdout='/clock\n', stderr='')
+        ok, message = self.agent.wait_stack_ready(
+            self.stack(ready_topics=['/clock', '/rslidar_points'], ready_timeout_s=0.1))
+        self.assertFalse(ok)
+        self.assertIn('/rslidar_points', message)
+        self.agent.docker = lambda args, timeout=20: types.SimpleNamespace(
+            returncode=0, stdout='/clock\n/rslidar_points\n', stderr='')
+        ok, message = self.agent.wait_stack_ready(
+            self.stack(ready_topics=['/clock', '/rslidar_points'], ready_timeout_s=1))
+        self.assertTrue(ok)
+
+    def test_start_ready_failure_stops_stack(self):
+        state = {'value': 'stopped'}
+        calls = []
+
+        def fake_docker(args, timeout=20):
+            joined = ' '.join(args)
+            calls.append(joined)
+            if 'nohup' in joined:
+                state['value'] = 'running'
+                return types.SimpleNamespace(returncode=0, stdout='', stderr='')
+            if '/dev/tcp/' in joined:
+                return types.SimpleNamespace(returncode=0, stdout='', stderr='')
+            if 'rostopic list' in joined:
+                return types.SimpleNamespace(returncode=0, stdout='/clock\n', stderr='')
+            if 'cmdline' in joined:
+                return types.SimpleNamespace(returncode=0, stdout='python3 run_me --x ', stderr='')
+            if 'kill -' in joined:
+                state['value'] = 'stopped'
+            return types.SimpleNamespace(returncode=0, stdout='', stderr='')
+        self.agent.docker = fake_docker
+        self.agent.stack_state = lambda stack: (
+            (state['value'], '4242' if state['value'] == 'running' else None, None))
+        stack = self.stack(master='http://roscore:11312', ready_topics=['/clock', '/rslidar_points'],
+                           ready_timeout_s=0.1, stop_timeout=0.1)
+        ok, message = self.agent.start_stack(stack)
+        self.assertFalse(ok)
+        self.assertIn('启动后未就绪', message)
+        self.assertTrue(any('kill -' in c for c in calls))
+
+    def test_stop_revokes_active_tasks_before_signal(self):
+        old_dir, old_tasks = self.agent.DIR, self.agent.TASKS
+        with tempfile.TemporaryDirectory() as tmp:
+            self.agent.DIR = tmp
+            self.agent.TASKS = {
+                'task-active': {'task_id': 'task-active', 'state': 'accepted',
+                                'cancel_requested': False, 'request': {}},
+                'task-done': {'task_id': 'task-done', 'state': 'done',
+                              'cancel_requested': False, 'request': {}},
+            }
+            calls = []
+            state = {'value': 'running'}
+
+            def fake_docker(args, timeout=20):
+                joined = ' '.join(args)
+                calls.append(joined)
+                if 'cmdline' in joined:
+                    return types.SimpleNamespace(returncode=0, stdout='python3 run_me --x ', stderr='')
+                if 'kill -' in joined:
+                    marker = Path(tmp) / 'tasks.dir' / 'task-active.cancel'
+                    if not marker.exists():
+                        return types.SimpleNamespace(returncode=1, stdout='', stderr='no marker')
+                    state['value'] = 'stopped'
+                return types.SimpleNamespace(returncode=0, stdout='', stderr='')
+            self.agent.docker = fake_docker
+            self.agent.stack_state = lambda stack: (
+                (state['value'], '4242' if state['value'] == 'running' else None, None))
+            ok, message = self.agent.stop_stack(self.stack(stop_timeout=0.1), cascade=False)
+            self.assertTrue(ok, message)
+            self.assertTrue((Path(tmp) / 'tasks.dir' / 'task-active.cancel').exists())
+            self.assertTrue(self.agent.TASKS['task-active']['cancel_requested'])
+            self.assertEqual(self.agent.TASKS['task-active']['state'], 'cancel_requested')
+            self.assertFalse(self.agent.TASKS['task-done']['cancel_requested'])
+            self.assertIn('停前撤权取消 1 个任务', message)
+        self.agent.DIR, self.agent.TASKS = old_dir, old_tasks
 
 
 if __name__ == '__main__':

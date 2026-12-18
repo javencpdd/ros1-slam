@@ -729,6 +729,87 @@ def cmdline_matches(cmdline, marker):
     return bool(cmdline) and bool(marker) and marker in cmdline
 
 
+def parse_master_url(master):
+    parsed = urllib.parse.urlparse(str(master or ''))
+    if parsed.scheme != 'http' or not parsed.hostname:
+        return None
+    if not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}', parsed.hostname):
+        return None
+    try:
+        port = parsed.port or 80
+    except ValueError:
+        return None
+    if not 1 <= port <= 65535:
+        return None
+    return parsed.hostname, port
+
+
+def probe_master(stack, timeout=4):
+    parsed = parse_master_url(stack.get('master'))
+    if parsed is None:
+        return False, 'invalid ROS master: %r' % stack.get('master')
+    host, port = parsed
+    script = ('timeout %d bash -c "cat < /dev/null > /dev/tcp/%s/%d" >/dev/null 2>&1'
+              % (max(1, int(timeout) - 1), host, port))
+    try:
+        result = docker(['exec', stack['container'], 'bash', '-lc', script],
+                        timeout=timeout + 2)
+    except (OSError, subprocess.SubprocessError) as error:
+        return False, 'ROS master probe failed: %s' % error
+    if result.returncode != 0:
+        return False, 'ROS master unreachable: http://%s:%d' % (host, port)
+    return True, 'ok'
+
+
+def wait_stack_ready(stack, timeout=None):
+    topics = list(stack.get('ready_topics') or [])
+    if not topics:
+        return True, 'no ready topics'
+    timeout = float(timeout if timeout is not None else stack.get('ready_timeout_s', 30))
+    master = stack.get('master') or 'http://roscore:11312'
+    deadline = time.time() + max(0.1, timeout)
+    script = (
+        'source /opt/ros/noetic/setup.bash >/dev/null 2>&1 || true; '
+        'source %s/ws/devel/setup.bash >/dev/null 2>&1 || true; '
+        'export ROS_MASTER_URI=%s; timeout 3 rostopic list 2>/dev/null'
+        % (paths.CONTAINER_ROOT, shlex.quote(master)))
+    missing = topics
+    while True:
+        try:
+            result = docker(['exec', stack['container'], 'bash', '-lc', script], timeout=6)
+            listed = set((result.stdout or '').split())
+        except (OSError, subprocess.SubprocessError):
+            listed = set()
+        missing = [topic for topic in topics if topic not in listed]
+        if not missing:
+            return True, 'ready'
+        if time.time() >= deadline:
+            return False, 'not ready (missing topics: %s)' % ','.join(missing)
+        time.sleep(0.5)
+
+
+def revoke_active_tasks(reason='stack_stop'):
+    revoked = []
+    with LOCK:
+        queue = Path(DIR) / TASKS_DIR_NAME
+        for task_id, record in list(TASKS.items()):
+            if record.get('state') not in ('accepted', 'running'):
+                continue
+            record['cancel_requested'] = True
+            record['state'] = 'cancel_requested'
+            queue.mkdir(parents=True, exist_ok=True)
+            marker = queue / (task_id + '.cancel')
+            with open(marker, 'w', encoding='utf-8') as handle:
+                json.dump({'task_id': task_id, 'requested': time.time(),
+                           'reason': reason}, handle)
+            try:
+                os.chmod(str(marker), 0o600)
+            except OSError:
+                pass
+            revoked.append(task_id)
+    return revoked
+
+
 def start_stack(stack, selected_world=None):
     name = stack['name']
     state, pid, error = stack_state(stack)
@@ -773,6 +854,9 @@ def start_stack(stack, selected_world=None):
     conflict = goal_authority_conflict(stack)
     if conflict:
         return False, '先停止 %s（同一时间只允许一个 3D goal 写入权）' % conflict.get('label', conflict['name'])
+    master_ok, master_message = probe_master(stack)
+    if not master_ok:
+        return False, master_message
     cmd, effective_world, error = build_stack_command(stack, selected_world)
     if error:
         return False, error
@@ -810,6 +894,10 @@ def start_stack(stack, selected_world=None):
         return False, error
     if state != 'running':
         return False, '启动后未保持运行；看日志：%s' % logfile
+    ready_ok, ready_message = wait_stack_ready(stack)
+    if not ready_ok:
+        stop_stack(stack, cascade=False)
+        return False, '启动后未就绪：%s；已停止；看日志：%s' % (ready_message, logfile)
     if stack.get('world_choices') and effective_world:
         try:
             Path(DIR).mkdir(parents=True, exist_ok=True)
@@ -842,6 +930,7 @@ def finalize_saved_map(stack):
 def stop_stack(stack, cascade=True):
     name = stack['name']
     container = stack['container']
+    revoked = revoke_active_tasks('stack_stop:' + name)
     stopped_dependents = []
     errors = []
     if cascade:
@@ -876,6 +965,8 @@ def stop_stack(stack, cascade=True):
             pass
         saved = finalize_saved_map(stack)
         suffix = ''
+        if revoked:
+            suffix += '；停前撤权取消 %d 个任务' % len(revoked)
         if stopped_dependents:
             suffix += '；级联停止 ' + ', '.join(stopped_dependents)
         if errors:
@@ -915,6 +1006,8 @@ def stop_stack(stack, cascade=True):
         pass
     state, _pid, _error = stack_state(stack)
     suffix = ''
+    if revoked:
+        suffix += '；停前撤权取消 %d 个任务' % len(revoked)
     if stopped_dependents:
         suffix += '；级联停止 ' + ', '.join(stopped_dependents)
     if errors:

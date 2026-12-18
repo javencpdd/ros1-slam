@@ -43,3 +43,19 @@
 
 - Console 远程认证暂不实施、开放权限＋黑名单模式（见 `../00_v9.1_OPN-06_裁定_2026-12-07.md` §6）：`/api/tasks`、`/api/scenarios/dispatch`、`/api/capability` 写接口默认对远程开放；显式黑名单保留 `local_only` 栈、浏览器直写 ROS/遥操作禁用及跨源/Content-Type 校验。
 - 本地出口口径不变；真机/ARM 仍 NOT_RUN。
+
+## 7. 2026-12-18 本地残余更新（T-20261218-12）
+
+- **F 残余收口**：Console 栈启动前增加 ROS master 探针（非法/不可达拒绝启动，不执行 nohup）；
+  启动后按栈声明的 `ready_topics` 校验就绪（进程存在但缺 ready 话题判失败并清理）；停止前
+  `revoke_active_tasks` 对 accepted/running 任务写入 `.cancel` 标记并置 `cancel_requested`（0600），
+  然后再走级联/信号；新增负控单测。
+- **G 残余收口**：用 06 真实 `python3 -m verification run traversability --quick` 产物（run_spec+records）
+  写入运行目录，经 Console `/api/runs` 端到端读取并核对 plan_id/denominator/counts/digest/verdict；
+  新测试通过（无伪造 bundle）。
+- **H 残余收口**：旧地图编辑/重栅格接口已由 T-20261215-06 退役并从 agent 删除（`test_maps_guard` 验证 404、
+  无 `regrid_map.py`/`acquire_regrid`）；`/api/maps/refresh` 仅运行 `build_maps_index.py` 重建 UI 索引且
+  受活动任务 409 护栏，脚本只写 `ui/assets/data/maps.json` 与 UI 预览、不写 `data/maps` 源图/registry；
+  原“派生版本目录”入口随旧编辑/重栅格退役不再存在，残余按已退役闭环；真机/ARM 仍 NOT_RUN。
+- **边界**：只改 Console 侧护栏与测试/文档，不改 Safety 唯一出口、tasks 队列语义或判据阈值；只 commit 不 push；
+  证据 `note/进度/00_专题/00_v9.1_R4-03_RESIDUAL_2026-12-18/`。

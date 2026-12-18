@@ -37,6 +37,10 @@
       "stop_timeout": 15,
       "notes": "demo 栈；不启真机、不写正式判据。同一时间只起一个 Gazebo world；换 world 先停当前栈。启动后 /clock、/rslidar_points、/livox/imu 应出现。",
       "pid_match": "m1_gazebo.launch",
+      "ready_topics": [
+        "/clock",
+        "/rslidar_points"
+      ],
       "world_capabilities": [
         "lidar",
         "carrier"
@@ -98,6 +102,10 @@
       "stop_timeout": 20,
       "notes": "demo 可视化；正式导航判据仍用 runtime_lab/作业单。同一时间只起一个 Gazebo world；换 world 先停当前栈。空控 blank 仅在离线预检夹具中保留。",
       "pid_match": "stairstudy.launch",
+      "ready_topics": [
+        "/clock",
+        "/rslidar_points"
+      ],
       "world_capabilities": [
         "lidar",
         "carrier"
@@ -145,6 +153,9 @@
       "description": "3D goal 写入权所有者：Nav2 式编排 BT（WaitForGoal→RequestPath→WaitForPath→FollowPath→WaitArrival→Dwell，失败进 RecoveryStop），多目标 FIFO 队列上限 16 满则拒绝不覆盖；先向 /nav/global/goal 请路径、按 /global_path/status 判就绪，再发 /nav/bt/goal_request 经 goal gate 写 /nav/3d/global/goal；BT 不算路径、不发速度；ZMQ 5555/5556 供 Groot2。",
       "notes": "BT 是 3D goal 的 console 唯一写入者；未运行时控制台禁止 3D 发送。BT 不替代 3D 规划器；Groot2 仅本机 GUI；正式/真机不启用。",
       "pid_match": "bt_console.launch",
+      "ready_topics": [
+        "/nav/bt/status"
+      ],
       "requires_world": true
     },
     {
@@ -177,6 +188,9 @@
       "stop_timeout": 25,
       "notes": "与 sim_m1 同为 Gazebo world 栈，同一时间只起一个；换栈先停当前。本栈自带 bt_console，是 3D goal 写入权所有者（网页经 rosbridge 9090→11312 发 /nav/bt/goal）；与 bt_console 栈互斥，agent 强制同一时间只有一个 3D 写入权。SCAN 线是 demo，不代替 formal/真机。",
       "pid_match": "scan_nav_sim.launch",
+      "ready_topics": [
+        "/nav/bt/status"
+      ],
       "world_capabilities": [
         "lidar",
         "carrier"
@@ -196,6 +210,9 @@
       "stop_timeout": 25,
       "notes": "坡上 A* 起点格问题见 note/进度/v8/M5/26-11-12 §5—§13；坡上 P4 用参考路径+min_z 过滤（§10）。与 sim_m1 同为 Gazebo world 栈，同一时间只起一个。本栈自带 bt_console（3D 写入权，网页经 rosbridge 9090→11312）；与 bt_console 栈互斥。",
       "pid_match": "scan_nav_sim.launch",
+      "ready_topics": [
+        "/nav/bt/status"
+      ],
       "world_capabilities": [
         "lidar",
         "carrier"

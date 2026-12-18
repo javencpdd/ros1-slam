@@ -84,6 +84,33 @@ class RunsApiTest(AgentServerTestCase):
         module_spec.loader.exec_module(module)
         self.assertEqual(module.run_spec_digest(list(spec.suite_ids)), expected)
 
+    def test_real_runner_bundle_end_to_end(self):
+        import subprocess
+        repo = HERE.parents[2]
+        env = dict(os.environ,
+                   PYTHONPATH=str(repo / 'navigation' / 'verification'),
+                   PYTHONDONTWRITEBYTECODE='1')
+        run = subprocess.run(
+            [sys.executable, '-B', '-m', 'verification', 'run', 'traversability', '--quick'],
+            cwd=str(repo), env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        bundle = json.loads(run.stdout)
+        self.assertEqual(bundle['run_spec']['plan_id'], 'traversability')
+        self.assertEqual(bundle['records'][0]['suite_id'], 'traversability.public')
+        path = self.runs / 'real_runner.json'
+        path.write_text(json.dumps(bundle), encoding='utf-8')
+        try:
+            runs = self.get_runs()
+            row = runs['real_runner.json']
+            self.assertEqual(row['verdict'], 'PASS')
+            self.assertEqual(row['plan_id'], 'traversability')
+            self.assertEqual(row['denominator'], 1)
+            self.assertEqual(row['counts'].get('PASS'), 1)
+            self.assertEqual(row['digest'],
+                             bundle['run_spec']['spec_id'].rsplit(':', 1)[-1])
+        finally:
+            path.unlink()
+
     def test_write_refused(self):
         req = urllib.request.Request('http://127.0.0.1:%d/api/runs/ok.json' % self.port,
                                      data=b'{}', headers={'Content-Type': 'application/json'})

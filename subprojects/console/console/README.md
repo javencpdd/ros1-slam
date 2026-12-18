@@ -51,6 +51,8 @@ bash subprojects/console/console/start_agent.sh --start
 
 - 作业栈按 [`stacks.json`](stacks.json) 白名单启停（13 栈）；停 world 栈按依赖逆序级联停止，
   `stack_state` 同时校验 pid 组与 `pid_match` 命令身份，避免 PID 复用误报。
+  启动前探针校验 stack `master` 可达（非法/不可达拒绝）；启动后按可选 `ready_topics` 校验话题就绪
+  （超时判失败并清理）；停止前对 accepted/running 任务写 `.cancel` 标记撤权取消，再执行级联/信号。
 - `agent.py` 启动时执行 `validate_stacks()`：容器名必须属于允许集合，命令禁止 shell 元字符；
   启停动作写 `/tmp/v8-console/audit.log`。agent 不挂 Docker socket。
 - `/api/whoami` 按来源 IP 判定本机/远程：回环、宿主自身 IP、`LITE3_LOCAL_CIDRS`（默认仅

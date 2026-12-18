@@ -1,0 +1,13 @@
+test_cmdline_matches (test_deploy_guard.DeployGuardTest) ... ok
+test_master_url_and_unreachable_probe (test_deploy_guard.DeployGuardTest) ... ok
+test_ready_topics_missing_refused (test_deploy_guard.DeployGuardTest) ... ok
+test_stale_start_refused (test_deploy_guard.DeployGuardTest) ... ok
+test_start_ready_failure_stops_stack (test_deploy_guard.DeployGuardTest) ... ok
+test_stop_refuses_identity_mismatch (test_deploy_guard.DeployGuardTest) ... ok
+test_stop_revokes_active_tasks_before_signal (test_deploy_guard.DeployGuardTest) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.584s
+
+OK
+RC=0
