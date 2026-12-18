@@ -1,6 +1,6 @@
 # T-20261218-13 · 修复 BT profile 基线红与 CMake GLOB 增量漏装风险
 
-> 最新更新时间：2026-12-18；负责人：qoder；边界：本地配置/CMake/Console 门禁与新代际构建；真机/ARM **NOT_RUN**；只 commit 不 push；不改阈值/判据/旧证据。
+> 最新更新时间：2026-12-19；负责人：qoder；边界：本地配置/CMake/Console 门禁与新代际构建；真机/ARM **NOT_RUN**；只 commit 不 push；不改阈值/判据/旧证据。
 
 ## 1. BT profile 基线红修复
 
@@ -26,7 +26,7 @@
 ## 3. 新代际构建与安装态验证
 
 - 新 x86_sim 代际：`553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b`；
-  `BUILD_RC=0`，容器内 `verify_install.py` rc=0；`install.ready.json` identity `88bd70f2…`。
+  `BUILD_RC=0`，容器内 `verify_install.py` rc=0；`install.ready.json` identity `70b89f90…`。
 - 安装物与源码逐文件一致：`bt_console_demo.yaml`（sha256 `3a026f7f…`）、`bt_console_real.yaml.template`
   （`a2ee5a5f…`）源与 `install/share/nav_bt/config/` 相同；`install.ready.json` setup/inventory 哈希保持；
   `build/CMakeFiles/VerifyGlobs.cmake` 已生成并列出 nav_platform scripts/nodes、basic 与 super_lio 的 glob 校验项
