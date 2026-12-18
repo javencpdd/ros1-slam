@@ -39,7 +39,7 @@
 
 - 宿主/容器测试：
   - `subprojects/console/console` 15 模块 **101 tests OK**（旧 `/api/tasks` 10 项测试保留在 `test_tasks_api.py`，新固定/自由目录与 task dispatch 测试在 `test_console_tasks_api.py`，并含 `test_voxel_stream.py`；覆盖目录/固定参数/自由场景/负控/委托/builder/live 元数据）；`node --check console.js` rc=0、`node test_mission_events.js` ALL PASS、
-    `check_console.sh` ALL PASS、改动 8 个 Python 文件 `v_py_static.sh` rc=0（`t03_*`）。
+    `check_console.sh` ALL PASS、核心改动 8 个 Python 文件经 `v_py_static.sh` rc=0（全量 diff 另有 4 个测试/配置相关 Python 由单测/文档门禁覆盖；`t03_*`）。
   - `two_floor_nav/test_scene.py` 17 tests OK（含 BT-only、无 direct 文件、custom initial/goal plan、窗口回执要求
     `orchestrator=bt`、夹具输入标记）。
 - BT 实跑（容器 `ros1-slam-sim-viz`，`553e41ce…` 安装前缀，直跑 `app_runner.py` + live relay，`t03_bt_live_summary.json`）：
@@ -49,6 +49,6 @@
     `navigation/tracking` v3 互斥 cell 跨面过渡缺陷一致，不在本卡作用域、未改判据）；如实不宣称 upstairs PASS。
   - 注：Console `two_floor` execute 走 `nav_window_preflight.sh`，当前被既有 `scan_far_sim.launch` 注释行含
     `/cmd_vel` 导致 `ISO_RC=1` 拒窗（T-07 引入的基线红，T-20261219-03 之外），实跑链路本身已用直跑验证；后续单卡清理该预检误报。
-- 文档门禁见 `docs_gates.txt`；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
+- L1：首轮 FAIL（3 medium/4 low）已订正，二轮 PASS（0 blocker/0 medium，报告见 `L1_独立复核报告_round2.md`）；文档门禁见 `docs_gates.txt`；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
 - 证据：`README.md`、`windows/README.md`、`t03_console_all.txt`、`t03_scene_tests.txt`、`t03_node_check.txt`、`t03_node.txt`、
   `t03_static_changed.txt`、`t03_check_console.txt`、`t03_bt_live_summary.json`、`docs_gates.txt`、L1 报告（后置归档）。
