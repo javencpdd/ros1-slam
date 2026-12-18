@@ -6,7 +6,7 @@
              → FAR global_far（/nav/3d/global/path，[pose, waypoint]）
              → 70_scan（scan_planner navi_mode=3 REFERENCE_PATH，B 样条局部优化/跟踪）
              → far_scan_bridge（由 verify/v_scan_far.sh 启动：/initial_path + /scan_planner/goal）
-             → /scan_planner/cmd_vel → 60_safety mux → /cmd_vel
+             → scan_planner 速度输出 → 60_safety mux → 最终速度输出（本 launch 不直写）
              → bt_console（planner=/nav/3d/global/goal；到达=/robot/scan/arrived）。
 
        与已有 FAR+local_native 图的差异：本入口不启动 local_native/path_goal3d，
