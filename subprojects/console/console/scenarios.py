@@ -311,6 +311,34 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         plan.update(argv=argv, preview=shlex.join(argv),
                     output_path=str(ev_dir), container=scenario['container'])
         return plan
+    if scenario['id'] == 'p4_hdl_suite':
+        if normalized['mode'] != 'execute':
+            raise ScenarioError('p4_hdl_suite supports execute mode only')
+        ev_dir = host_dir / 'p4_suite'
+        try:
+            rel = ev_dir.resolve().relative_to(root).as_posix()
+        except ValueError as error:
+            raise ScenarioError('execute mode data dir must be inside the repository') from error
+        container_ev = container_root + '/' + rel
+        env_args = [
+            'P4_SUITE_ROOT=' + container_root,
+            'P4_SUITE_RUN=' + container_ev,
+            'P4_SUITE_ROS_PORT=11313',
+            'P4_SUITE_GAZEBO_PORT=11355',
+        ]
+        install_prefix = os.environ.get('V8_P4_HDL_INSTALL_PREFIX', '').strip()
+        if install_prefix:
+            env_args.append('P4_SUITE_INSTALL_PREFIX=' + install_prefix)
+        inner = ('cd %s && exec env %s bash %s'
+                 % (shlex.quote(container_root),
+                    ' '.join(shlex.quote(item) for item in env_args),
+                    shlex.quote(container_root + '/' + scenario['runner'])))
+        argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
+        plan.update(argv=argv, preview=shlex.join(argv),
+                    output_path=str(ev_dir / 'suite_summary.json'),
+                    container=scenario['container'],
+                    install_prefix=install_prefix or 'container-default')
+        return plan
     if scenario['id'] == 'far_scan':
         if normalized['mode'] != 'execute':
             raise ScenarioError('far_scan supports execute mode only')

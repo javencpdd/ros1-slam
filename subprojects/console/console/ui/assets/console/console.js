@@ -43,6 +43,9 @@
     scenarioTimeout: $('scenario-timeout'), scenarioDispatch: $('scenario-dispatch'),
     scenarioRefresh: $('scenario-refresh'), scenarioMeta: $('scenario-meta'),
     scenarioLog: $('scenario-log'),
+    p4SuiteRun: $('p4-suite-run'), p4SuiteRefresh: $('p4-suite-refresh'),
+    p4SuiteState: $('p4-suite-state'), p4SuiteMeta: $('p4-suite-meta'),
+    p4SuiteLog: $('p4-suite-log'),
     vizBackend: $('viz-backend'), foxgloveGuide: $('foxglove-guide'),
     foxgloveWs: $('foxglove-ws'),
   };
@@ -2108,6 +2111,90 @@
     refreshScenarios();
   }
 
+  // ---------------------------------------------------------------- P4 HDL suite one-click
+  const p4SuiteState = { activeRun: null, timer: null };
+  async function refreshP4SuiteRun(runId) {
+    if (!runId) return null;
+    try {
+      const response = await fetch(agentBase() + '/api/scenarios/runs/' + encodeURIComponent(runId),
+                                   { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      if (el.p4SuiteState) el.p4SuiteState.textContent = run.status || '—';
+      if (el.p4SuiteMeta) {
+        el.p4SuiteMeta.textContent = 'run=' + (run.run_id || '—') +
+          (run.install_prefix ? ' ｜ install=' + run.install_prefix : '') +
+          ' ｜ rc=' + (run.returncode == null ? '…' : run.returncode) +
+          (run.error ? ' ｜ error=' + run.error : '');
+      }
+      if (el.p4SuiteLog) {
+        el.p4SuiteLog.textContent = '[' + (run.run_id || '') + '] ' + (run.status || '') +
+          (run.returncode == null ? '' : ' rc=' + run.returncode) + '\n' + (payload.log || '');
+      }
+      if (run.status === 'done' || run.status === 'failed') {
+        if (p4SuiteState.timer) { clearInterval(p4SuiteState.timer); p4SuiteState.timer = null; }
+      }
+      return run;
+    } catch (error) {
+      if (el.p4SuiteLog) el.p4SuiteLog.textContent = '运行状态读取失败：' + error.message;
+      return null;
+    }
+  }
+  async function refreshP4Suite() {
+    try {
+      const response = await fetch(agentBase() + '/api/scenarios/runs', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const runs = payload.runs || [];
+      const run = runs.find((item) => item.scenario === 'p4_hdl_suite') || null;
+      if (!run) {
+        if (el.p4SuiteState) el.p4SuiteState.textContent = '未运行';
+        if (el.p4SuiteMeta) el.p4SuiteMeta.textContent = '暂无 P4 四工况运行记录';
+        return;
+      }
+      p4SuiteState.activeRun = run.run_id;
+      const latest = await refreshP4SuiteRun(run.run_id);
+      if (latest && (latest.status === 'starting' || latest.status === 'running')) {
+        if (p4SuiteState.timer) clearInterval(p4SuiteState.timer);
+        p4SuiteState.timer = setInterval(() => refreshP4SuiteRun(run.run_id), 2000);
+      }
+    } catch (error) {
+      if (el.p4SuiteMeta) el.p4SuiteMeta.textContent = '读取 P4 运行记录失败：' + error.message;
+    }
+  }
+  async function dispatchP4Suite() {
+    const body = {
+      idempotency_key: taskKey(), scenario: 'p4_hdl_suite', case: 'suite',
+      orchestrator: 'bt', algorithm: 'hdl_arrival005',
+      bt_tree: 'navigate_with_planner.xml', mode: 'execute',
+      roles: { mapping: 'prebuilt_map', localization: 'hdl', global: 'hdl_arrival005', local: 'local_native' },
+    };
+    if (el.p4SuiteLog) el.p4SuiteLog.textContent = '下发中…（自动准备 Gazebo+HDL 链，四工况可能耗时十余分钟）';
+    if (el.p4SuiteState) el.p4SuiteState.textContent = '下发中';
+    try {
+      const response = await fetch(agentBase() + '/api/scenarios/dispatch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      p4SuiteState.activeRun = run.run_id;
+      await refreshP4SuiteRun(run.run_id);
+      if (p4SuiteState.timer) clearInterval(p4SuiteState.timer);
+      p4SuiteState.timer = setInterval(() => refreshP4SuiteRun(run.run_id), 2000);
+    } catch (error) {
+      if (el.p4SuiteLog) el.p4SuiteLog.textContent = 'P4 四工况下发失败：' + error.message;
+      if (el.p4SuiteState) el.p4SuiteState.textContent = '失败';
+    }
+  }
+  function bindP4Suite() {
+    if (!el.p4SuiteRun) return;
+    el.p4SuiteRun.addEventListener('click', dispatchP4Suite);
+    if (el.p4SuiteRefresh) el.p4SuiteRefresh.addEventListener('click', refreshP4Suite);
+    refreshP4Suite();
+  }
+
   // ---------------------------------------------------------------- BT tree / capability / route
   const BT_NODE_LABELS = {
     wait_goal: '等目标', check_localization: '检查定位', request_path: '请求路径',
@@ -2820,6 +2907,7 @@
     bindCloud();
     bindStacks();
     bindScenarios();
+    bindP4Suite();
     bindBtTree();
     bindCapability();
     bindRoute();

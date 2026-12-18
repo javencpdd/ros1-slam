@@ -27,6 +27,10 @@ bash subprojects/console/console/start_agent.sh --start
     经 sim-viz 容器运行 `scripts/sim/two_floor_nav.py --execute`（预检由原脚本把关）。
   - `p4_hdl`：`execute`，`nav|obstacle|loc|cancel` 用例；算法选择 `support` 或 `far` 对应
     `graph_3d_m1_hdl_bt*.yaml`（经 `GRAPH` 环境变量），需外部 Gazebo+HDL 链；未就绪会失败并落日志。
+  - `p4_hdl_suite`：`execute`，`suite` 用例；经 `ros1-slam-sim-viz` 容器运行 `scripts/verify/p4_hdl_suite.sh`，
+    自动启动隔离 ROS 11313 / Gazebo 11355 的 Gazebo+HDL 对齐夹具链（arrival005），逐项跑 nav/obstacle/loc/cancel，
+    汇总原 `p4_judge.py` 到 `p4_suite/suite_summary.json` 并清理链；失败原件保留、不改阈值。安装代际由 Console 进程环境
+    `V8_P4_HDL_INSTALL_PREFIX`（容器内 install 路径）选择，未设时用容器默认；页面新增「P4 HDL 四工况一键」卡片。
   - `far_scan`：`execute`，`m1_official` 用例（FAR 全局 + SCAN 局部 `navi_mode=3`）；经
     `ros1-slam-sim` 容器运行 `navigation/algorithms/planning/local/spatial/scan/verify/v_scan_far.sh`，
     隔离 ROS 11323 / Gazebo 11355，不启动 `local_native`/`support_map`；输出 `far_scan/probe.json`。
@@ -36,7 +40,8 @@ bash subprojects/console/console/start_agent.sh --start
   - 页面 ① 测试任务下发右栏新增「场景测试任务下发」卡片（场景/用例/编排/建图/定位/全局规划/局部规划/BT 树/模式/窗口/端口/超时/下发/日志）。
     `scenarios.json` 每个场景含 `roles`（`mapping`/`localization`/`global`/`local`）白名单与默认项；请求可带 `roles`
     对象（`global` 必须与 `algorithm` 一致，未带时兼容旧请求取默认/算法），非法角色/选项/冲突拒绝；
-    `far_scan` 的 mapping 选择经 `FAR_SCAN_ESTIMATOR=super_lio|faster_lio` 透传到 `v_scan_far.sh`。
+    `far_scan` 的 mapping 选择经 `FAR_SCAN_ESTIMATOR=super_lio|faster_lio` 透传到 `v_scan_far.sh`；
+    场景卡片下方新增独立「P4 HDL 四工况一键」面板（`p4-suite-card`：一键准备链+运行+汇总 judge+日志/状态）。
   - 边界：Console 只做白名单编排与状态记录；不代批正式作业窗，真机/ARM 不涉及（NOT_RUN）。
 
 2026-12-16 起新增（T-20261216-01）：

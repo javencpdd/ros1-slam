@@ -41,6 +41,11 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('two_floor', by_id)
         self.assertIn('p4_hdl', by_id)
         self.assertIn('far_scan', by_id)
+        self.assertIn('p4_hdl_suite', by_id)
+        self.assertEqual([case['id'] for case in by_id['p4_hdl_suite']['cases']], ['suite'])
+        self.assertEqual(by_id['p4_hdl_suite']['modes'], ['execute'])
+        self.assertEqual({o['id'] for o in by_id['p4_hdl_suite']['roles']['global']},
+                         {'hdl_arrival005'})
         self.assertEqual({item['id'] for item in by_id['two_floor']['algorithms']},
                          {'support', 'pct'})
         self.assertEqual({item['id'] for item in by_id['p4_hdl']['algorithms']},
@@ -128,6 +133,9 @@ class ScenariosApiTest(AgentServerTestCase):
                      {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
                       'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
                       'mode': 'execute', 'roles': 'bad'},
+                     {'scenario': 'p4_hdl_suite', 'case': 'suite', 'orchestrator': 'bt',
+                      'algorithm': 'hdl_arrival005', 'bt_tree': 'navigate_with_planner.xml',
+                      'mode': 'plan'},
                      {'mode': 'execute', 'window_id': 'not-registered'},
                      {'mode': 'execute', 'window_id': 'bad id;rm'}):
             code, payload = request('POST', url, self.body(key='scenario-key-bad-' + str(len(over)), **over))
@@ -216,6 +224,36 @@ class ScenariosApiTest(AgentServerTestCase):
             scenarios.build_dispatch(
                 wrong, root=REPO, data_dir=REPO / 'data/console',
                 run_id='run-20261218-far003', container_root='/opt/ros1-slam')
+
+    def test_command_builder_p4_hdl_suite_prepares_chain_whitelist(self):
+        from unittest import mock
+        catalog = scenarios.load_catalog(REPO)
+        req = scenarios.validate_request({
+            'scenario': 'p4_hdl_suite', 'case': 'suite', 'orchestrator': 'bt',
+            'algorithm': 'hdl_arrival005', 'bt_tree': 'navigate_with_planner.xml',
+            'mode': 'execute', 'idempotency_key': 'scenario-key-p4suite',
+        }, catalog=catalog, root=REPO)
+        with mock.patch.dict(os.environ, {'V8_P4_HDL_INSTALL_PREFIX':
+                                          '/opt/ros1-slam/workspaces/gen/install'}):
+            plan = scenarios.build_dispatch(
+                req, root=REPO, data_dir=REPO / 'data/console',
+                run_id='run-20261219-p4suite', container_root='/opt/ros1-slam')
+        joined = ' '.join(plan['argv'])
+        self.assertEqual(plan['argv'][:4], ['docker', 'exec', 'ros1-slam-sim-viz', 'bash'])
+        self.assertIn('scripts/verify/p4_hdl_suite.sh', joined)
+        self.assertIn('P4_SUITE_ROOT=/opt/ros1-slam', joined)
+        self.assertIn('P4_SUITE_RUN=/opt/ros1-slam/data/console/scenario_runs/'
+                      'run-20261219-p4suite/p4_suite', joined)
+        self.assertIn('P4_SUITE_INSTALL_PREFIX=/opt/ros1-slam/workspaces/gen/install', joined)
+        self.assertEqual(plan['install_prefix'], '/opt/ros1-slam/workspaces/gen/install')
+        self.assertEqual(plan['output_path'], str(
+            REPO / 'data/console/scenario_runs/run-20261219-p4suite/p4_suite/suite_summary.json'))
+        with mock.patch.dict(os.environ, {'V8_P4_HDL_INSTALL_PREFIX': ''}):
+            plain = scenarios.build_dispatch(
+                req, root=REPO, data_dir=REPO / 'data/console',
+                run_id='run-20261219-p4suite2', container_root='/opt/ros1-slam')
+        self.assertNotIn('P4_SUITE_INSTALL_PREFIX=', ' '.join(plain['argv']))
+        self.assertEqual(plain['install_prefix'], 'container-default')
 
     def test_dispatch_idempotency_and_single_active_run_conflict(self):
         import tempfile

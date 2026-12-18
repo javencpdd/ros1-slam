@@ -1,0 +1,44 @@
+PASS  valid status parses
+PASS  bt nodes parsed and malformed dropped
+PASS  planner mode and arrival flag parsed
+PASS  cancel/mission fields parsed
+PASS  fresh cancelled terminal-failure
+PASS  cancel with unchanged seq is stale
+PASS  cancel outcome handled once
+PASS  empty status refused
+PASS  malformed JSON refused
+PASS  JSON null refused
+PASS  missing current_seq refused
+PASS  negative seq refused
+PASS  non-string refused
+PASS  main: fresh reached terminal-success
+PASS  non-terminal event does not advance
+PASS  path-request event does not advance
+PASS  reverse control: unchanged seq is stale
+PASS  older seq cannot advance
+PASS  repeated terminal status handled once
+PASS  failure event path_failed ends goal
+PASS  failure event path_timeout ends goal
+PASS  failure event timeout ends goal
+PASS  failure event planner_fail ends goal
+PASS  failure event recovered ends goal
+PASS  unparsable status never advances
+PASS  first goal (seq 0 -> 1) advances
+PASS  persistent outcome parses
+PASS  outcome reached advances even when event is stop
+PASS  outcome failed ends goal
+PASS  persistent outcome handled once
+PASS  stale outcome does not advance
+PASS  console.html loads mission_events before console.js
+PASS  onTopic dispatches /nav/bt/status to onBtStatus
+PASS  mission uses the shared decision module
+PASS  console.html has viz backend switch and Foxglove guide
+PASS  console.js stops web-side load when Foxglove mode is chosen
+PASS  no 2D MBF / initialpose paths remain in console.html/console.js
+PASS  target interface is labelled and points at /nav/bt/goal
+PASS  reference preview read-only guard is wired in console.js
+PASS  2D/3D backend selector removed
+PASS  console.html lists 13 stacks with unified test_yard and scaled NIST only
+PASS  console.js fallback maps to unified test_yard and scaled NIST world
+ALL PASS (0 failures)
+NODE_RC=0

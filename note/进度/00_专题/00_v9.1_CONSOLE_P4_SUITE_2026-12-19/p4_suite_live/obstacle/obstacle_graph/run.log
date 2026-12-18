@@ -1,0 +1,31 @@
+[env] far_planner pkg=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/install/share/far_planner
+===== P4 EV=/opt/ros1-slam/note/进度/00_专题/00_v9.1_CONSOLE_P4_SUITE_2026-12-19/p4_suite_live/obstacle/obstacle_graph =====
+graph=/tmp/p4graph_console/graphs/graph_3d_m1_world_hdl_bt_gated_arrival005.yaml
+--- [1] 渲染 launch（每次重渲，避免跑到旧组件）---
+carrier_component_in_launch=1
+launch_lines=125
+--- [2] 清理上一次的 v8 编排节点 ---
+nav_nodes_after_clean=0
+--- [3] 启动装配 ---
+roslaunch_pid=2093670
+nodes_ready_after=1x2s n=9
+nav_nodes=9 (expect>=9)
+/nav/3d/carrier/carrier /nav/3d/global/global /nav/3d/loc/loc /nav/3d/local/local /nav/3d/map/map /nav/3d/mux/mux3d /nav/3d/path_goal/path_goal /nav/3d/perception/perception /nav/bt/bt
+NODE loc        ok=True  ok
+NODE map        ok=True  ok
+NODE perception ok=True  ok
+NODE global     ok=True  ok
+NODE bt         ok=True  ok
+NODE path_goal  ok=True  ok
+NODE local      ok=True  ok
+NODE mux3d      ok=True  ok
+NODE carrier    ok=True  ok
+TOPIC loc        /nav/local/pose                stream    ok=True  pubs=['/nav/3d/loc/loc'] window=24（需≥5）
+TOPIC loc        /nav/local/localization_ok     heartbeat ok=True  pubs=['/nav/3d/loc/loc'] window=127
+TOPIC local      /nav/local/status              heartbeat ok=True  pubs=['/nav/3d/local/local'] window=251
+TOPIC bt         /nav/bt/status                 heartbeat ok=True  pubs=['/nav/bt/bt'] window=10
+TOPIC map        /nav_support_map               latched   ok=True  pubs=['/nav/3d/map/map'] ok
+VERDICT PASS nodes=9 topics=5
+loc_instance=present
+--- [4] NO_GOAL：只起装配，目标由调用方发（探针需先于目标启动）---
+EV=/opt/ros1-slam/note/进度/00_专题/00_v9.1_CONSOLE_P4_SUITE_2026-12-19/p4_suite_live/obstacle/obstacle_graph

@@ -191,6 +191,52 @@
       "requires": [
         "ros1-slam-sim 容器内 M1 夹具与目标安装代际"
       ]
+    },
+    {
+      "id": "p4_hdl_suite",
+      "label": "P4 HDL 四工况一键（自动准备链 + 汇总 judge）",
+      "description": "自动启动隔离 Gazebo+HDL 对齐夹具链（m1_world_scan_map / arrival005），逐项运行 nav/obstacle/loc/cancel 并用原 p4_judge 汇总；容器 ros1-slam-sim-viz，隔离 ROS 11313 / Gazebo 11355；不伪造 PASS、失败原件保留。",
+      "container": "ros1-slam-sim-viz",
+      "runner": "scripts/verify/p4_hdl_suite.sh",
+      "cases": [
+        {
+          "id": "suite",
+          "label": "四工况全量（nav / obstacle / loc / cancel）"
+        }
+      ],
+      "orchestrators": [
+        "bt"
+      ],
+      "algorithms": [
+        {
+          "id": "hdl_arrival005",
+          "label": "HDL + arrival005 评测夹具（固定）",
+          "default": true
+        }
+      ],
+      "roles": {
+        "mapping": [
+          {"id": "prebuilt_map", "label": "预置 HDL 对齐评测地图（不启动建图）", "default": true}
+        ],
+        "localization": [
+          {"id": "hdl", "label": "HDL（原生 global_localization）", "default": true}
+        ],
+        "global": [
+          {"id": "hdl_arrival005", "label": "HDL + arrival005 评测夹具（固定）", "default": true}
+        ],
+        "local": [
+          {"id": "local_native", "label": "local_native（3D 步进规划）", "default": true}
+        ]
+      },
+      "bt_trees": [
+        "navigate_with_planner.xml"
+      ],
+      "modes": [
+        "execute"
+      ],
+      "requires": [
+        "ros1-slam-sim-viz 容器自动准备 Gazebo+HDL 链；V8_P4_HDL_INSTALL_PREFIX 或容器默认安装代际"
+      ]
     }
   ]
 }

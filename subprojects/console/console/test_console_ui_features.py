@@ -47,6 +47,8 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'scenario-tree', 'scenario-mode', 'scenario-window',
             'scenario-port', 'scenario-timeout', 'scenario-dispatch', 'scenario-refresh',
             'scenario-meta', 'scenario-log',
+            'p4-suite-card', 'p4-suite-run', 'p4-suite-refresh', 'p4-suite-state',
+            'p4-suite-meta', 'p4-suite-log',
             'bt-tree-meta', 'bt-tree-view', 'capability-card', 'capability-terrains',
             'cap-policy', 'cap-run', 'cap-run-bar', 'cap-run-log', 'cap-manual-save',
             'cap-table', 'cap-filter-robot', 'route-card', 'route-robot', 'route-start',
@@ -88,6 +90,10 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         self.assertIn('建图', html)
         self.assertIn('定位', html)
         self.assertIn('局部规划', html)
+        self.assertIn('P4 HDL 四工况一键', html)
+        self.assertIn('p4_hdl_suite', js)
+        self.assertIn("el.p4SuiteRun.addEventListener('click', dispatchP4Suite);", js)
+        self.assertIn('V8_P4_HDL_INSTALL_PREFIX', html)
 
     def test_css_has_new_feature_styles(self):
         text = CSS.read_text(encoding='utf-8')

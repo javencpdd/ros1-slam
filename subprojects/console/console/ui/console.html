@@ -116,6 +116,19 @@
             容器内按隔离端口 ROS 11323 / Gazebo 11355 跑 M1 官方案例，窗口/端口/超时输入仅 two_floor execute 生效。
             所有下发仅本机、JSON、写入审计。</div>
         </section>
+        <section class="card" id="p4-suite-card">
+          <h2>P4 HDL 四工况一键 <span class="hint">自动准备 Gazebo+HDL 对齐夹具链 · 原 p4_judge 汇总</span></h2>
+          <div class="toolbar">
+            <button id="p4-suite-run" class="primary">一键准备链并运行四工况</button>
+            <button id="p4-suite-refresh">刷新最近运行</button>
+            <span class="pill" id="p4-suite-state">未运行</span>
+          </div>
+          <div class="map-meta" id="p4-suite-meta">—</div>
+          <div class="notice">调用场景 <code>p4_hdl_suite</code>：在 <code>ros1-slam-sim-viz</code> 内自动启动隔离 ROS 11313 / Gazebo 11355 的 HDL 对齐夹具链，
+            逐项执行 nav/obstacle/loc/cancel 并由原 <code>p4_judge.py</code> 汇总；不改阈值、不伪造 PASS，失败日志保留。
+            安装代际由 Console 进程环境 <code>V8_P4_HDL_INSTALL_PREFIX</code>（容器内 install 路径）选择，未设时用容器默认。</div>
+          <pre class="log" id="p4-suite-log" aria-live="polite"></pre>
+        </section>
         <section class="card" id="bt-tree-card">
           <h2>BT 编排树 <span class="hint">只读 XML · /nav/bt/status 状态叠加</span></h2>
           <div class="toolbar">
