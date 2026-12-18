@@ -546,3 +546,12 @@
 - 与 T-20261216-03 c05e56ba 历史 4/0 不同；本次失败原件与历史证据均保留，不造绿；nav/loc 失败原因未定待另诊断。
   首次误在无 GPU 的 sim 容器整组运行（1 PASS/3 未通过）仅作诊断保留；最终判定为 sim-viz 逐项复跑 `p4_viz/`。
   真机/ARM **NOT_RUN**；**R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_P4_HDL_FINAL_2026-12-18/`。
+
+### 2b.27 T-20261218-11：Console 多角色算法组合与 BT 接入（2026-12-18）
+
+- `scenarios.json` 为 two_floor/p4_hdl/far_scan 增加 `roles`（mapping/localization/global/local）白名单与默认，
+  `scenarios.py` 校验 role 选项/默认唯一/global=algorithm 并兼容旧请求；`far_scan` mapping 经 `FAR_SCAN_ESTIMATOR`
+  透传 `v_scan_far.sh`（仅 super_lio|faster_lio，非法 FATAL rc=2）；Console 状态/API 带 `roles`。
+- UI 增加 建图/定位/全局规划/局部规划 角色选择并按角色随请求下发（global 同步 algorithm）；测试与静态断言通过
+  （Console 61 unittest、node ALL PASS、负控 rc=2）；仅角色编排/透传，未改固定角色链实际算法、未重跑仿真；
+  真机/ARM **NOT_RUN**；**R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_CONSOLE_MULTIROLE_2026-12-18/`。

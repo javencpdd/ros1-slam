@@ -255,6 +255,7 @@ def dispatch_scenario(client, body):
             'ok': True, 'run_id': run_id, 'status': 'starting',
             'scenario': request['scenario'], 'case': request['case'],
             'orchestrator': request['orchestrator'], 'algorithm': request['algorithm'],
+            'roles': request.get('roles'),
             'bt_tree': request['bt_tree'], 'mode': request['mode'],
             'window_id': request.get('window_id'), 'port': request.get('port'),
             'timeout_s': request.get('timeout_s'),

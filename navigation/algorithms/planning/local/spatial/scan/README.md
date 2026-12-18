@@ -29,7 +29,7 @@
 | `scripts/scan_cloud_ground_filter.py` | 壳侧固定 `min_z` 过滤（坡面 P4 用；保留贴地障碍点） |
 | `verify/v_scan_p1.sh`…`v_scan_p4.sh`、`v_scan_p3_triple.sh` | 占据/目标规划/跟踪/重规划与三次运行验证入口 |
 | `verify/v_scan_bt.sh`、`bt_scan_probe.py` | BT 编排经 SCAN 规划/跟踪的冷启动全链验收（2026-11-12 PASS：120 点、reached 86.33 s、终点 0.141 m）；`SCAN_BT_PROFILE` 单入口模式 |
-| `verify/v_scan_far.sh` | FAR 全局 + SCAN 局部组合的 M1 仿真试跑入口（需 `map_pcd`/目标安装前缀；真机/ARM NOT_RUN） |
+| `verify/v_scan_far.sh` | FAR 全局 + SCAN 局部组合的 M1 仿真试跑入口（需 `map_pcd`/目标安装前缀；`FAR_SCAN_ESTIMATOR=super_lio|faster_lio` 透传 `scan_far_sim.launch` 的建图角色；真机/ARM NOT_RUN） |
 | `verify/test_far_scan_bridge.py` | FAR→SCAN 桥纯函数单测（16 项：路径/节流/`resolve_frame`/`copy_header`） |
 | `verify/p4_bt_probe.py` | BT 版 P4 动态重规划探针（注入箱、避让/3D 净距/物理/到达/BT 五门；2026-11-12 平地和 10°/1.4° 斜坡 PASS） |
 | `verify/test_scan_cloud_ground_segment.py` | 地面分割纯函数单测（22 项） |

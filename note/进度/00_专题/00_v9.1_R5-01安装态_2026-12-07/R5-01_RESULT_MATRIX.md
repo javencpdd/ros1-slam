@@ -800,3 +800,17 @@
   不改阈值/判据。首次误在无 GPU 的 `ros1-slam-sim` 容器整组运行（1 PASS/3 未通过）仅作诊断保留；最终判定为
   `ros1-slam-sim-viz` 逐项复跑（`p4_viz/judge_root`）。nav/loc 失败原因未定，需另诊断；真机/ARM **NOT_RUN**；
   **R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_P4_HDL_FINAL_2026-12-18/`。
+
+
+## 51. 2026-12-18 T-20261218-11：Console 多角色算法组合与 BT 接入
+
+- **角色化目录/API**：`scenarios.json` 三个场景增加 `roles`（`mapping/localization/global/local`）白名单与默认：
+  two_floor（prebuilt_map/carrier/support|pct/local_native）、p4_hdl（prebuilt_map/hdl/support|far/local_native）、
+  far_scan（super_lio|faster_lio / mcl_3dl / far_scan / scan_planner）。`scenarios.py` 校验 role 集/选项/默认唯一/
+  global 与 algorithm 一致；`validate_request` 兼容省略 roles 的旧请求，拒绝非法 role/选项/冲突；`build_dispatch`/state 带 roles；
+  `far_scan` mapping 经 `FAR_SCAN_ESTIMATOR` 透传（`v_scan_far.sh` 仅接受 super_lio|faster_lio，非法 rc=2）。
+- **UI/测试**：场景卡片提供 建图/定位/全局规划/局部规划 四角色选择并随 body 发送 roles（global 同步 algorithm）；
+  `test_scenarios_api`（roles 目录/非法 role/冲突/estimator 透传/state）与 UI 静态断言 11 tests OK；Console 宿主 11 模块
+  61 unittest、node ALL PASS、`node --check console.js` rc=0；`bash -n v_scan_far.sh` rc=0；非法 estimator 负控 rc=2。
+- **边界**：仅角色描述/校验/透传，不改场景固定角色链的实际算法与真实仿真（本轮未重跑仿真）；真机/ARM **NOT_RUN**；
+  **R5-01 正式出口仍「未达」**；只 commit 不 push；证据 `note/进度/00_专题/00_v9.1_CONSOLE_MULTIROLE_2026-12-18/`。

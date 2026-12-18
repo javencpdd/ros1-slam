@@ -35,6 +35,9 @@
     stackList: $('stack-list'), stackLog: $('stack-log'),
     scenarioSelect: $('scenario-select'), scenarioCase: $('scenario-case'),
     scenarioOrchestrator: $('scenario-orchestrator'), scenarioAlgorithm: $('scenario-algorithm'),
+    scenarioRoleMapping: $('scenario-role-mapping'),
+    scenarioRoleLocalization: $('scenario-role-localization'),
+    scenarioRoleLocal: $('scenario-role-local'),
     scenarioTree: $('scenario-tree'), scenarioMode: $('scenario-mode'),
     scenarioWindow: $('scenario-window'), scenarioPort: $('scenario-port'),
     scenarioTimeout: $('scenario-timeout'), scenarioDispatch: $('scenario-dispatch'),
@@ -1997,6 +2000,13 @@
                        'id', (item) => item);
     fillScenarioSelect('scenario-algorithm', scenarioState.selected.algorithms || [], 'id',
                        (item) => item.label + ' (' + item.id + ')');
+    const roles = scenarioState.selected.roles || {};
+    fillScenarioSelect('scenario-role-mapping', roles.mapping || [], 'id',
+                       (item) => item.label + ' (' + item.id + ')');
+    fillScenarioSelect('scenario-role-localization', roles.localization || [], 'id',
+                       (item) => item.label + ' (' + item.id + ')');
+    fillScenarioSelect('scenario-role-local', roles.local || [], 'id',
+                       (item) => item.label + ' (' + item.id + ')');
     fillScenarioSelect('scenario-tree', scenarioState.selected.bt_trees || [], 'id', (item) => item);
     fillScenarioSelect('scenario-mode', scenarioState.selected.modes || [], 'id', (item) => item);
     if (scenarioState.selected.modes && scenarioState.selected.modes.length === 1) {
@@ -2056,6 +2066,14 @@
       algorithm: scenarioValue('scenario-algorithm'), bt_tree: scenarioValue('scenario-tree'),
       mode: scenarioValue('scenario-mode'),
     };
+    if (scenario.roles) {
+      body.roles = {
+        mapping: scenarioValue('scenario-role-mapping'),
+        localization: scenarioValue('scenario-role-localization'),
+        global: body.algorithm,
+        local: scenarioValue('scenario-role-local'),
+      };
+    }
     if (body.mode === 'execute' && scenario.id === 'two_floor') {
       body.window_id = (el.scenarioWindow ? el.scenarioWindow.value : '').trim();
       const port = parseInt(scenarioValue('scenario-port'), 10);

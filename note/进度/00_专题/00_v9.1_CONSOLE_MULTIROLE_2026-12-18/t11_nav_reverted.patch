@@ -1,0 +1,121 @@
+diff --git a/navigation/algorithms/planning/local/spatial/local_native/tests/test_execution.py b/navigation/algorithms/planning/local/spatial/local_native/tests/test_execution.py
+index 5fbd7fa1..fd126b8c 100644
+--- a/navigation/algorithms/planning/local/spatial/local_native/tests/test_execution.py
++++ b/navigation/algorithms/planning/local/spatial/local_native/tests/test_execution.py
+@@ -218,6 +218,61 @@ class ExecutionTests(unittest.TestCase):
+             surface, value['resolution'], estimate, uncertain_end, cfg,
+             cells=native.rep.surface_cells(surface)), out)
+
++    def test_reverse_bidirectional_step_edge_allows_downward_transition(self):
++        value, _, cfg = two_floor_boundary()
++        points = [(-3.6, 1.2, 1.6, 10.0),
++                  (-3.2, 1.2, 1.44, 11.2),
++                  (-2.8, 1.2, 1.44, 12.4)]
++        result = dict(ok=True, reason='horizon', trajectory=points,
++                      surfaces=['step10', 'step09', 'step09'],
++                      map_id=value['map_id'], map_version=value['map_version'],
++                      created_at=10.0, valid_until=18.4)
++        raw = (-3.5, 1.2, 1.59)
++        out = native.track_segment(value, result, raw, 10.6, [], cfg,
++                                   feedback_pose=raw, previous_velocity=(0., 0., 0.))
++        self.assertEqual(out['reason'], 'track', out)
++        self.assertFalse(out['complete'])
++        self.assertGreater(out['velocity'][0], 0., out)
++        self.assertLess(out['velocity'][2], 0., out)
++
++    def test_step_transfer_target_on_cell_boundary_gets_crossing_bias(self):
++        value, _, cfg = two_floor_boundary()
++        points = [(-3.6, 1.2, 1.6, 10.0),
++                  (-3.2, 1.2, 1.44, 11.2),
++                  (-2.8, 1.2, 1.44, 12.4)]
++        result = dict(ok=True, reason='horizon', trajectory=points,
++                      surfaces=['step10', 'step09', 'step09'],
++                      map_id=value['map_id'], map_version=value['map_version'],
++                      created_at=10.0, valid_until=18.4)
++        raw = (-3.2000000000000024, 1.2, 1.6)
++        out = native.track_segment(value, result, raw, 10.6, [], cfg,
++                                   feedback_pose=raw, previous_velocity=(0., 0., 0.))
++        self.assertEqual(out['reason'], 'track', out)
++        self.assertFalse(out['complete'])
++        self.assertGreater(out['velocity'][0], .02, out)
++        self.assertLess(out['velocity'][2], -.5, out)
++
++    def test_cell_disjoint_step_transfer_tracks_between_supports_without_completing(self):
++        value, _, cfg = two_floor_boundary()
++        points = [(4.2, 1.2, 0., 10.0),
++                  (3.8, 1.2, .16, 11.2),
++                  (3.4, 1.2, .16, 12.4)]
++        result = dict(ok=True, reason='horizon', trajectory=points,
++                      surfaces=['ground_floor', 'step01', 'step01'],
++                      map_id=value['map_id'], map_version=value['map_version'],
++                      created_at=10.0, valid_until=18.4)
++        raw = (3.95, 1.2, .06)
++        out = native.track_segment(value, result, raw, 10.6, [], cfg,
++                                   feedback_pose=raw, previous_velocity=(0., 0., 0.))
++        self.assertEqual(out['reason'], 'track', out)
++        self.assertFalse(out['complete'])
++        self.assertLess(out['velocity'][0], 0., out)
++        self.assertGreater(out['velocity'][2], 0., out)
++        off_surface = (3.95, 3.0, .06)
++        out = native.track_segment(value, result, off_surface, 10.6, [], cfg,
++                                   feedback_pose=off_surface, previous_velocity=(0., 0., 0.))
++        self.assertEqual(out['reason'], 'E_LOCAL_SUPPORT', out)
++
+     def test_r6_transfer_overshoot_continues_without_certifying_completion(self):
+         value, _, cfg = two_floor_boundary()
+         points = [(3.200000581520538, 1.2000000000000004, .16, 26.331),
+diff --git a/navigation/algorithms/tracking/tracking/track.py b/navigation/algorithms/tracking/tracking/track.py
+index f8d113b2..27860e28 100644
+--- a/navigation/algorithms/tracking/tracking/track.py
++++ b/navigation/algorithms/tracking/tracking/track.py
+@@ -96,12 +96,25 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
+         if source_surface is not None and target_surface is not None:
+             edge = next((item for item in source_surface.get('edges', ())
+                          if item.get('to') == contacts[1]), None)
++            if edge is None:
++                edge = next((item for item in target_surface.get('edges', ())
++                             if item.get('to') == contacts[0]
++                             and item.get('bidirectional')), None)
+             low, high = sorted((source_surface['z_reference'],
+                                 target_surface['z_reference']))
++            # v3 exact cells: 相邻踏面/层的 cel 集互斥（地面已移除被楼梯覆盖的投影），
++            # "同时在两面"永不成立；改为观测 XY 落在声明的源/目标任一面 cell 内，
++            # 且 z 严格位于两面之间（仍须真实 edge、仍不置 target_supported）。
++            in_segment_xy = (
++                min(a[0], target[0]) - config.radius_m <= observed[0] <=
++                max(a[0], target[0]) + config.radius_m
++                and min(a[1], target[1]) - config.radius_m <= observed[1] <=
++                max(a[1], target[1]) + config.radius_m)
+             declared_transfer = bool(
+                 edge is not None
+                 and low - 1e-9 <= observed[2] <= high + 1e-9
+-                and all(rep.contains_xy(item, map_value['resolution'],
++                and in_segment_xy
++                and any(rep.contains_xy(item, map_value['resolution'],
+                                         observed[0], observed[1],
+                                         cells=cell_sets.get(item['surface_id']))
+                         for item in (source_surface, target_surface)))
+@@ -227,6 +240,23 @@ def track_segment(map_value, result, pose, now, obstacles, config=None, control_
+                                          tol=config.support_assoc_tol_m):
+             return dict(zero, reason='hold', hold_branch='uncertainty_band')
+     velocity = [(target[i] - pose[i]) * scale for i in range(3)]
++    descending = (contacts[0] in surfaces and contacts[1] in surfaces
++                  and surfaces[contacts[0]]['z_reference']
++                  > surfaces[contacts[1]]['z_reference'])
++    if descending and not target_supported:
++        # 下楼目标点落在源/目标 cell 的公共边界上时，比例控制会从源侧渐近到边界
++        # 而永不超过它，cell 支撑切换无法发生；过渡中给一个朝目标面的小水平
++        # 偏置，取得目标支撑后恢复精确跟踪。
++        dx, dy = target[0] - a[0], target[1] - a[1]
++        span = math.hypot(dx, dy)
++        along = (observed[0] - target[0]) * dx + (observed[1] - target[1]) * dy
++        if span > 1e-9 and along <= 1e-9:
++            push = .05 * speed
++            velocity[0] += dx / span * push
++            velocity[1] += dy / span * push
++            norm = math.sqrt(sum(value * value for value in velocity))
++            if norm > speed:
++                velocity = [value * speed / norm for value in velocity]
+     if contact_window is not None and contact_window.allow_old:
+         end = tuple(pose[i] + velocity[i] * (control_period_s + config.command_latency_bound_s)
+                     for i in range(3))

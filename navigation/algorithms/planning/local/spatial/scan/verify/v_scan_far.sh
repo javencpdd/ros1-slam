@@ -17,6 +17,11 @@ if [ -n "$GEN" ]; then
   fi
   source "$GEN/setup.bash"
 fi
+ESTIMATOR=${FAR_SCAN_ESTIMATOR:-super_lio}
+case "$ESTIMATOR" in
+  super_lio|faster_lio) ;;
+  *) note "FATAL unsupported FAR_SCAN_ESTIMATOR: $ESTIMATOR"; exit 2 ;;
+esac
 set -u
 export ROS_MASTER_URI=http://127.0.0.1:${FAR_SCAN_ROS_PORT:-11313}
 export GAZEBO_MASTER_URI=http://127.0.0.1:${FAR_SCAN_GAZEBO_PORT:-11345}
@@ -48,8 +53,8 @@ setsid roscore -p "${ROS_MASTER_URI##*:}" > "$RUN/roscore.log" 2>&1 &
 PIDS+=($!)
 for i in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 rostopic list >/dev/null 2>&1 || { note "FATAL roscore not up"; exit 2; }
-say "== [1] launch FAR+SCAN stack =="
-setsid roslaunch "$ROOT/navigation/robots/bringup/launch/scan_far_sim.launch" map_pcd:="$MAP_PCD" > "$RUN/stack.log" 2>&1 &
+say "== [1] launch FAR+SCAN stack (estimator=$ESTIMATOR) =="
+setsid roslaunch "$ROOT/navigation/robots/bringup/launch/scan_far_sim.launch" map_pcd:="$MAP_PCD" estimator:="$ESTIMATOR" > "$RUN/stack.log" 2>&1 &
 PIDS+=($!)
 wait_topic(){
   local t=$1 deadline=$((SECONDS + ${2:-180}))

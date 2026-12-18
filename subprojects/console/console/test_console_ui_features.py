@@ -42,7 +42,9 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         for element_id in (
             'bt-tree-card', 'bt-tree-select', 'bt-tree-refresh', 'bt-tree-state',
             'scenario-card', 'scenario-select', 'scenario-case', 'scenario-orchestrator',
-            'scenario-algorithm', 'scenario-tree', 'scenario-mode', 'scenario-window',
+            'scenario-algorithm', 'scenario-role-mapping', 'scenario-role-localization',
+            'scenario-role-local',
+            'scenario-tree', 'scenario-mode', 'scenario-window',
             'scenario-port', 'scenario-timeout', 'scenario-dispatch', 'scenario-refresh',
             'scenario-meta', 'scenario-log',
             'bt-tree-meta', 'bt-tree-view', 'capability-card', 'capability-terrains',
@@ -75,8 +77,17 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                         'el.scenarioWindow.disabled = !usesWindow;',
                         'el.scenarioPort.disabled = !usesWindow;',
                         'el.scenarioTimeout.disabled = !usesWindow;',
-                        "run.install_prefix ? ' install=' + run.install_prefix : ''"):
+                        "run.install_prefix ? ' install=' + run.install_prefix : ''",
+                        "fillScenarioSelect('scenario-role-mapping', roles.mapping || []",
+                        "fillScenarioSelect('scenario-role-localization', roles.localization || []",
+                        "fillScenarioSelect('scenario-role-local', roles.local || []",
+                        'mapping: scenarioValue(\'scenario-role-mapping\'),',
+                        'localization: scenarioValue(\'scenario-role-localization\'),',
+                        'local: scenarioValue(\'scenario-role-local\'),'):
             self.assertIn(snippet, js)
+        self.assertIn('建图', html)
+        self.assertIn('定位', html)
+        self.assertIn('局部规划', html)
 
     def test_css_has_new_feature_styles(self):
         text = CSS.read_text(encoding='utf-8')

@@ -53,6 +53,21 @@
           "label": "PCT 断层（洁净室 CPU）"
         }
       ],
+      "roles": {
+        "mapping": [
+          {"id": "prebuilt_map", "label": "预置支撑图夹具（不启动建图）", "default": true}
+        ],
+        "localization": [
+          {"id": "carrier", "label": "Gazebo carrier 位姿", "default": true}
+        ],
+        "global": [
+          {"id": "support", "label": "Support 3D 支撑图", "default": true},
+          {"id": "pct", "label": "PCT 断层（洁净室 CPU）"}
+        ],
+        "local": [
+          {"id": "local_native", "label": "local_native（3D 步进规划）", "default": true}
+        ]
+      },
       "bt_trees": [
         "navigate_with_planner.xml",
         "navigate_single_goal.xml"
@@ -105,6 +120,21 @@
           "graph": "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt_far.yaml"
         }
       ],
+      "roles": {
+        "mapping": [
+          {"id": "prebuilt_map", "label": "预置 HDL 对齐评测地图（不启动建图）", "default": true}
+        ],
+        "localization": [
+          {"id": "hdl", "label": "HDL（原生 global_localization）", "default": true}
+        ],
+        "global": [
+          {"id": "support", "label": "Support 3D（graph_3d_m1_hdl_bt）", "default": true},
+          {"id": "far", "label": "FAR（graph_3d_m1_hdl_bt_far）"}
+        ],
+        "local": [
+          {"id": "local_native", "label": "local_native（3D 步进规划）", "default": true}
+        ]
+      },
       "bt_trees": [
         "navigate_with_planner.xml"
       ],
@@ -137,6 +167,21 @@
           "default": true
         }
       ],
+      "roles": {
+        "mapping": [
+          {"id": "super_lio", "label": "super_lio（默认）", "default": true},
+          {"id": "faster_lio", "label": "faster_lio（显式对比）"}
+        ],
+        "localization": [
+          {"id": "mcl_3dl", "label": "mcl_3dl", "default": true}
+        ],
+        "global": [
+          {"id": "far_scan", "label": "FAR 全局（滚动 WaypointStream）", "default": true}
+        ],
+        "local": [
+          {"id": "scan_planner", "label": "SCAN 局部（navi_mode=3 参考路径）", "default": true}
+        ]
+      },
       "bt_trees": [
         "navigate_with_planner.xml"
       ],

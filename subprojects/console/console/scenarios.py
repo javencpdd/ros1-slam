@@ -11,6 +11,7 @@ from pathlib import Path
 import paths
 
 SCHEMA = 'console_scenarios/v1'
+ROLE_ORDER = ('mapping', 'localization', 'global', 'local')
 _NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]*$')
 _TREE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.xml$')
 _RUN_ID = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
@@ -86,6 +87,30 @@ def load_catalog(root=None):
                 raise ScenarioError('scenario %s invalid algorithm' % item['id'])
             if 'graph' in alg:
                 _relative_file(root, alg['graph'], 'scenario %s graph' % item['id'])
+        roles = item.get('roles')
+        if not isinstance(roles, dict) or set(roles) != set(ROLE_ORDER):
+            raise ScenarioError('scenario %s roles must define %s' % (item['id'], ','.join(ROLE_ORDER)))
+        for role in ROLE_ORDER:
+            options = roles[role]
+            if not isinstance(options, list) or not options:
+                raise ScenarioError('scenario %s role %s is empty' % (item['id'], role))
+            ids = set()
+            defaults = 0
+            for opt in options:
+                if (not isinstance(opt, dict) or not _NAME.match(str(opt.get('id', '')))
+                        or not opt.get('label')):
+                    raise ScenarioError('scenario %s invalid role option %s' % (item['id'], role))
+                if opt['id'] in ids:
+                    raise ScenarioError('scenario %s duplicate role option %s/%s'
+                                        % (item['id'], role, opt['id']))
+                ids.add(opt['id'])
+                if opt.get('default'):
+                    defaults += 1
+            if defaults > 1:
+                raise ScenarioError('scenario %s role %s has multiple defaults'
+                                    % (item['id'], role))
+            if role == 'global' and ids != {alg['id'] for alg in item['algorithms']}:
+                raise ScenarioError('scenario %s global role must match algorithms' % item['id'])
         trees_base = (root / 'navigation/platform/nav_bt/trees').resolve()
         for tree in item['bt_trees']:
             if not _TREE.match(str(tree)) or '..' in str(tree):
@@ -152,6 +177,30 @@ def validate_request(body, catalog=None, root=None):
     algorithm = body.get('algorithm')
     if algorithm not in algorithms:
         raise ScenarioError('algorithm not allowed for scenario %s' % scenario_id)
+    requested_roles = body.get('roles')
+    if requested_roles is None:
+        requested_roles = {}
+    if not isinstance(requested_roles, dict):
+        raise ScenarioError('roles must be an object')
+    role_spec = scenario['roles']
+    unknown_roles = sorted(set(requested_roles) - set(ROLE_ORDER))
+    if unknown_roles:
+        raise ScenarioError('unknown role(s): %s' % ','.join(unknown_roles))
+    roles = {}
+    for role in ROLE_ORDER:
+        options = role_spec[role]
+        ids = [item['id'] for item in options]
+        if role == 'global':
+            if role in requested_roles and requested_roles[role] != algorithm:
+                raise ScenarioError('global role must match algorithm')
+            roles[role] = algorithm
+            continue
+        selected = requested_roles.get(role)
+        if selected is None:
+            selected = next((item['id'] for item in options if item.get('default')), ids[0])
+        elif selected not in ids:
+            raise ScenarioError('role %s not allowed for scenario %s' % (role, scenario_id))
+        roles[role] = selected
     bt_tree = body.get('bt_tree')
     if bt_tree not in scenario['bt_trees']:
         raise ScenarioError('bt_tree not allowed for scenario %s' % scenario_id)
@@ -160,7 +209,7 @@ def validate_request(body, catalog=None, root=None):
         raise ScenarioError('mode %r not allowed for scenario %s' % (mode, scenario_id))
     out = {
         'scenario': scenario_id, 'case': body['case'], 'orchestrator': orchestrator,
-        'algorithm': algorithm, 'bt_tree': bt_tree, 'mode': mode,
+        'algorithm': algorithm, 'roles': roles, 'bt_tree': bt_tree, 'mode': mode,
         'idempotency_key': key,
     }
     if mode == 'execute' and scenario_id == 'two_floor':
@@ -204,6 +253,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         'run_id': run_id, 'host_dir': host_dir, 'log_path': log_path,
         'state_path': state_path, 'cwd': str(root),
         'scenario': scenario['id'], 'request': dict(normalized),
+        'roles': dict(normalized.get('roles') or {}),
     }
     if scenario['id'] == 'two_floor':
         script = root / 'scripts/sim/two_floor_nav.py'
@@ -273,6 +323,10 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         except ValueError as error:
             raise ScenarioError('execute mode data dir must be inside the repository') from error
         container_ev = container_root + '/' + rel
+        roles = normalized.get('roles') or {}
+        estimator = roles.get('mapping') or 'super_lio'
+        if estimator not in ('super_lio', 'faster_lio'):
+            raise ScenarioError('unsupported far_scan mapping estimator: %s' % estimator)
         env_args = [
             'FAR_SCAN_ROOT=' + container_root,
             'FAR_SCAN_RUN=' + container_ev,
@@ -281,6 +335,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
             'FAR_SCAN_GOAL_X=-0.85',
             'FAR_SCAN_GOAL_Y=-1.25',
             'FAR_SCAN_PROBE_S=70',
+            'FAR_SCAN_ESTIMATOR=' + estimator,
         ]
         install_prefix = os.environ.get('V8_FAR_SCAN_INSTALL_PREFIX', '').strip()
         if install_prefix:

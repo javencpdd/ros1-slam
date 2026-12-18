@@ -50,6 +50,15 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertEqual([case['id'] for case in by_id['far_scan']['cases']], ['m1_official'])
         self.assertEqual(by_id['far_scan']['modes'], ['execute'])
         self.assertEqual(by_id['far_scan']['bt_trees'], ['navigate_with_planner.xml'])
+        self.assertEqual({o['id'] for o in by_id['far_scan']['roles']['mapping']},
+                         {'super_lio', 'faster_lio'})
+        self.assertEqual({o['id'] for o in by_id['far_scan']['roles']['localization']},
+                         {'mcl_3dl'})
+        self.assertEqual({o['id'] for o in by_id['far_scan']['roles']['global']}, {'far_scan'})
+        self.assertEqual({o['id'] for o in by_id['far_scan']['roles']['local']},
+                         {'scan_planner'})
+        self.assertEqual({o['id'] for o in by_id['p4_hdl']['roles']['global']},
+                         {'support', 'far'})
         self.assertIn('navigate_single_goal.xml', by_id['two_floor']['bt_trees'])
         self.assertIn('navigate_with_planner.xml', by_id['two_floor']['bt_trees'])
         self.assertIsInstance(payload['runs'], list)
@@ -107,6 +116,18 @@ class ScenariosApiTest(AgentServerTestCase):
                      {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
                       'algorithm': 'support', 'bt_tree': 'navigate_with_planner.xml',
                       'mode': 'execute'},
+                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+                      'mode': 'execute', 'roles': {'mapping': 'bad'}},
+                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+                      'mode': 'execute', 'roles': {'global': 'support'}},
+                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+                      'mode': 'execute', 'roles': {'unknown': 'x'}},
+                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+                      'mode': 'execute', 'roles': 'bad'},
                      {'mode': 'execute', 'window_id': 'not-registered'},
                      {'mode': 'execute', 'window_id': 'bad id;rm'}):
             code, payload = request('POST', url, self.body(key='scenario-key-bad-' + str(len(over)), **over))
@@ -168,7 +189,20 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('FAR_SCAN_ROS_PORT=11323', joined)
         self.assertIn('FAR_SCAN_GAZEBO_PORT=11355', joined)
         self.assertIn('FAR_SCAN_INSTALL_PREFIX=/opt/ros1-slam/workspaces/gen/install', joined)
+        self.assertIn('FAR_SCAN_ESTIMATOR=super_lio', joined)
         self.assertEqual(plan['install_prefix'], '/opt/ros1-slam/workspaces/gen/install')
+        self.assertEqual(plan['roles']['mapping'], 'super_lio')
+        fast_req = scenarios.validate_request({
+            'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+            'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+            'mode': 'execute', 'idempotency_key': 'scenario-key-farscan-fast',
+            'roles': {'mapping': 'faster_lio'},
+        }, catalog=catalog, root=REPO)
+        fast_plan = scenarios.build_dispatch(
+            fast_req, root=REPO, data_dir=REPO / 'data/console',
+            run_id='run-20261218-far004', container_root='/opt/ros1-slam')
+        self.assertIn('FAR_SCAN_ESTIMATOR=faster_lio', ' '.join(fast_plan['argv']))
+        self.assertEqual(fast_plan['roles']['mapping'], 'faster_lio')
         self.assertEqual(plan['output_path'], str(
             REPO / 'data/console/scenario_runs/run-20261218-far001/far_scan/probe.json'))
         with mock.patch.dict(os.environ, {'V8_FAR_SCAN_INSTALL_PREFIX': ''}):
@@ -216,6 +250,8 @@ class ScenariosApiTest(AgentServerTestCase):
                     self.assertEqual(code, 202, first)
                     self.assertEqual(first['run']['install_prefix'],
                                      '/opt/ros1-slam/workspaces/gen/install')
+                    self.assertEqual(first['run']['roles']['mapping'], 'super_lio')
+                    self.assertEqual(first['run']['roles']['global'], 'far_scan')
                     run_id = first['run']['run_id']
                     code, dup = agent.dispatch_scenario('127.0.0.1', body)
                     self.assertEqual(code, 200)
