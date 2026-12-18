@@ -10,7 +10,9 @@
 # (note/10_真机上机Runbook.md:4, note/11 migration rules).  Do not add numbers.
 goal_topic: /nav/bt/goal
 pose_topic: /nav/local/pose
-stop_topic: /robot/teleop/app_cmd_vel
+stop_request_topic: /nav/safety/stop
+goal_meta_topic: /nav/bt/goal_meta
+goal_task_topic: /nav/bt/goal_task
 queue_max: 16
 planner_result_topic: ""
 execution_request_topic: ""
@@ -25,3 +27,11 @@ recovery_mode: skip
 retry_max: 1
 retry_delay_s: 0.0
 mission_topic: /nav/bt/goal_mission
+robot_id: robot
+session_id: ""
+map_id: ""
+map_version: 0
+capability_version: ""
+reference_type: ""
+transient_plan_reasons: ""
+task_enforce: true

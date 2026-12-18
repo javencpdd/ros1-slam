@@ -1,0 +1,18 @@
+GEN=/data/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b
+BUILD_RC=0
+{
+  "identity_sha256": "70b89f90cc3c1a348deab23b8417e8a38bf21922ea190089839d69fded8c4ae4",
+  "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/install",
+  "setup_sha256": "42e35f97c20127488ca0b80af92e9711e37a5cadcd381e5a8b7968dba58864a9",
+  "python_inventory_sha256": "e4be182dbf32341be42509850a42e7074bc1864f026e729bf234e76a23b808ea"
+}
+--- sha256 source vs install
+3a026f7f8852f5dd92ec183d3244da1c9fcf7646f2e1ddecc4c0b7f2600dd68f  navigation/platform/nav_bt/config/bt_console_demo.yaml
+3a026f7f8852f5dd92ec183d3244da1c9fcf7646f2e1ddecc4c0b7f2600dd68f  /data/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/install/share/nav_bt/config/bt_console_demo.yaml
+a2ee5a5fef94458fa5c5c197840dec4b5d62cb8d5da5b7f780ba122d3c6ebf11  navigation/platform/nav_bt/config/bt_console_real.yaml.template
+a2ee5a5fef94458fa5c5c197840dec4b5d62cb8d5da5b7f780ba122d3c6ebf11  /data/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/install/share/nav_bt/config/bt_console_real.yaml.template
+--- VerifyGlobs (CONFIGURE_DEPENDS evidence)
+5:file(GLOB NEW_GLOB LIST_DIRECTORIES true "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/nav_platform/framework/nodes/*.py")
+34:file(GLOB NEW_GLOB LIST_DIRECTORIES true "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/nav_platform/scripts/*.py")
+75:file(GLOB_RECURSE NEW_GLOB LIST_DIRECTORIES false "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/basic/src/*.cpp")
+108:file(GLOB_RECURSE NEW_GLOB LIST_DIRECTORIES false "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/super_lio/src/lio/*.cpp")

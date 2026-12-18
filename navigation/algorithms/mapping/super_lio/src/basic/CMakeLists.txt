@@ -34,11 +34,11 @@ catkin_package(
 )
 
 
-file(GLOB_RECURSE BASIC_SOURCES 
+file(GLOB_RECURSE BASIC_SOURCES CONFIGURE_DEPENDS
   "src/*.cpp"
 )
 
-file(GLOB_RECURSE BASIC_HEADERS 
+file(GLOB_RECURSE BASIC_HEADERS CONFIGURE_DEPENDS
   "include/*.h"
   "include/*.hpp"
 )
