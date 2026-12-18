@@ -1,2 +1,3 @@
-[16:45:54] FATAL install prefix missing setup.bash: /opt/nonexistent
-NEG_RC=2
+$ P4_SUITE_INSTALL_PREFIX=/opt/ros1-slam/nonexistent bash scripts/verify/p4_hdl_suite.sh
+[01:08:38] FATAL install prefix missing setup.bash: /opt/ros1-slam/nonexistent
+BAD_PREFIX_RC=2

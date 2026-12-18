@@ -79,6 +79,7 @@ say "HDL chain ready"
 
 for c in nav obstacle loc cancel; do
   EV="$RUN/$c"
+  rm -rf -- "$EV"
   mkdir -p "$EV"
   say "== case $c =="
   timeout 420 env \
@@ -98,6 +99,7 @@ for c in nav obstacle loc cancel; do
 done
 
 JR="$RUN/judge_root"
+rm -rf -- "$JR"
 mkdir -p "$JR"
 for f in nav_arrival.json nav_goal_once.json nav_probe.json \
          obstacle.json obstacle_inmotion.json obstacle_goal_once.json \
