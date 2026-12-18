@@ -74,7 +74,8 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         for snippet in ("const usesWindow = scenario.id === 'two_floor';",
                         'el.scenarioWindow.disabled = !usesWindow;',
                         'el.scenarioPort.disabled = !usesWindow;',
-                        'el.scenarioTimeout.disabled = !usesWindow;'):
+                        'el.scenarioTimeout.disabled = !usesWindow;',
+                        "run.install_prefix ? ' install=' + run.install_prefix : ''"):
             self.assertIn(snippet, js)
 
     def test_css_has_new_feature_styles(self):

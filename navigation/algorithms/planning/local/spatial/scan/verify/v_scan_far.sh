@@ -10,7 +10,13 @@ note(){ echo "$*" | tee -a "$LOG"; }
 set +u
 source /opt/ros/noetic/setup.bash
 GEN=${FAR_SCAN_INSTALL_PREFIX:-${NAV_INSTALL_PREFIX:-}}
-if [ -n "$GEN" ] && [ -f "$GEN/setup.bash" ]; then source "$GEN/setup.bash"; fi
+if [ -n "$GEN" ]; then
+  if [ ! -f "$GEN/setup.bash" ]; then
+    note "FATAL FAR_SCAN_INSTALL_PREFIX/NAV_INSTALL_PREFIX invalid (no setup.bash): $GEN"
+    exit 2
+  fi
+  source "$GEN/setup.bash"
+fi
 set -u
 export ROS_MASTER_URI=http://127.0.0.1:${FAR_SCAN_ROS_PORT:-11313}
 export GAZEBO_MASTER_URI=http://127.0.0.1:${FAR_SCAN_GAZEBO_PORT:-11345}

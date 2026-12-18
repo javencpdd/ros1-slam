@@ -522,3 +522,17 @@
   逐行一致（nav_bt 不在作用域，未改）；旧失败证据、T-07 原件、`scan_planner` 上游与冻结阈值未改。
 - **出口**：**R5-01 正式出口仍「未达」**（全矩阵其余适用项未全闭合）；真机/ARM **NOT_RUN**；只 commit 不 push；
   证据 `note/进度/00_专题/00_v9.1_FAR_SCAN_FIX_CONSOLE_2026-12-18/`。
+
+### 2b.25 T-20261218-09：Console 低项、FAR 旧失败作废与手动待办登记（2026-12-18）
+
+- **Console 收口**：`v_scan_far.sh` 无效安装前缀显式 FATAL rc=2；场景状态/日志回显 `install_prefix`
+  （环境值或 `container-default`），Console 宿主 61 unittest + node 全 PASS；8780 agent 重启为 PID 850891
+  （127.0.0.1 + f252 前缀），`/api/scenarios` 与 `/api/capability/summary` 恢复 200，供用户手动测试/能力表使用。
+- **FAR 旧失败作废/复评**：按主理人授权物理删除旧 FAR+mcl_3dl+local_native 官方 goal 单格空洞 FAIL 与默认超时
+  失败原件（4 个 `far_mcl_*` JSON + `far_launch.log`），补充直线 PASS 原件保留；旧失败不再作为 R5 未闭项。
+  新代际 f252 FAR+SCAN M1 官方 goal 独立复评 **PASS**（GT 0.1062 m、est 0.1476 m、travel 1.4655/1.4192 m、
+  `rejected_results=0`、`stale_waypoints=0`，`waypoint_timeout_s=10.0`；到点后 stale 一次与 §2b.24 同口径如实保留）。
+- **手动待办/边界**：two_floor、SCAN 残余、OPN-03 在线切片按用户口径移出自动待办，记为“人工通过 Console 任务台
+  手动测试待回填”（不写 PASS；OPN-03 在线仍 NOT_RUN）；P4 HDL 保留生产阈值、按 `arrival005` 评测夹具待最终复评；
+  机器人能力表延后填写（口头默认 ≤13 cm 楼梯/≤30° 坡，不作 `tested` 证据）；真机/ARM **NOT_RUN**；
+  **R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_CONSOLE_CLEANUP_2026-12-18/`。

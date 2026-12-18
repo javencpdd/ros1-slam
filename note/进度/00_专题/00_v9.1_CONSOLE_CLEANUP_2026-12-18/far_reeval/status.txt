@@ -1,0 +1,46 @@
+--- status snapshots ---
+== /nav/3d/global/status
+data: "{\"ok\": false, \"points\": 0, \"reason\": \"E_FAR_CANCEL_UNACKED\", \"seq\": 900000000,\
+  \ \"task\": {\"mission_id\": 1, \"path_revision\": 2, \"waypoint_index\": 1, \"\
+  execution_generation\": 289, \"task_publishes\": 47, \"effective_changes\": 1, \"\
+  stale_waypoints\": 0, \"stale_goal_waypoints\": 0, \"invalidations\": 1, \"identity_source\"\
+  : \"goal_task\", \"legacy_identity_ignored\": 2, \"legacy_goal_ignored\": 1, \"\
+  unassociated_waypoints\": 0, \"result_associated\": false, \"request_id\": \"m1-r1@42479-348628\"\
+  , \"cache_request_id\": \"m1-r1@42479-348628\", \"cache_result_gen\": 15, \"cache_produced_at\"\
+  : 20.824, \"cache_received_at\": 20.825, \"rejected_results\": 0, \"stale_gen_results\"\
+  : 0, \"bad_results\": 0, \"unnamed_results\": 15, \"assoc_diagnostic_fail\": 15}}"
+---
+== /nav/bt/status
+data: "{\"tree\":\"NavigateWithPlanner\",\"root\":\"RUNNING\",\"event\":\"localization_ok\"\
+  ,\"queue_depth\":0,\"goal_seq\":1,\"current_seq\":1,\"outcome\":\"reached\",\"outcome_seq\"\
+  :1,\"path_state\":\"failed\",\"path_points\":0,\"planner_mode\":\"signal\",\"cancel_requested\"\
+  :false,\"cancel_scope\":\"current\",\"cancel_ack\":\"\",\"cancel_origin\":\"\",\"\
+  external_cancel_seq\":0,\"wire_foreign_seen\":1,\"backend_cancel_seen\":0,\"stray_ack_seen\"\
+  :0,\"stale_queue_dropped\":0,\"leg_active\":false,\"pending_dropped\":0,\"attempts\"\
+  :0,\"recovery_mode\":\"skip\",\"goal_index\":1,\"goals_total\":0,\"localization_ok\"\
+  :true,\"localization_check\":true,\"arrival_signal\":true,\"task_accepted\":1,\"\
+  task_duplicates\":0,\"task_rejected\":0,\"task_code\":\"\",\"task_request\":\"op-1\"\
+  ,\"task_mission\":\"operator\",\"task_session\":\"1797596347642105668\",\"task_revision\"\
+  :0,\"task_sequence\":1,\"backend_cancel_reason\":\"\",\"nodes\":[{\"name\":\"mission_or_cancel_or_recovery\"\
+  ,\"status\":\"RUNNING\"},{\"name\":\"mission\",\"status\":\"RUNNING\"},{\"name\"\
+  :\"not_cancelled\",\"status\":\"SUCCESS\"},{\"name\":\"wait_goal\",\"status\":\"\
+  RUNNING\"},{\"name\":\"check_localization\",\"status\":\"IDLE\"},{\"name\":\"request_path\"\
+  ,\"status\":\"IDLE\"},{\"name\":\"wait_path\",\"status\":\"IDLE\"},{\"name\":\"\
+  follow_path\",\"status\":\"IDLE\"},{\"name\":\"wait_arrival\",\"status\":\"IDLE\"\
+  },{\"name\":\"dwell_at_goal\",\"status\":\"IDLE\"},{\"name\":\"stop_after_success\"\
+  ,\"status\":\"IDLE\"},{\"name\":\"cancel\",\"status\":\"IDLE\"},{\"name\":\"cancelled\"\
+  ,\"status\":\"IDLE\"},{\"name\":\"cancel_current\",\"status\":\"IDLE\"},{\"name\"\
+  :\"recovery_on_failure\",\"status\":\"IDLE\"}]}"
+---
+== /scan_planner/goal
+WARNING: no messages received and simulated time is active.
+Is /clock being published?
+== /initial_path
+WARNING: no messages received and simulated time is active.
+Is /clock being published?
+== /planning/bspline
+WARNING: no messages received and simulated time is active.
+Is /clock being published?
+== /robot/scan/arrived
+data: True
+---

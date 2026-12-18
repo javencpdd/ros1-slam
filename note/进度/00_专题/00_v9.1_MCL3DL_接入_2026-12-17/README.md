@@ -116,3 +116,12 @@ overlay `/tmp/mcl_ws` 编译安装 mcl_3dl/mcl_3dl_msgs/mcl_3dl_adapter + nav_pl
 - `far_mcl_probe_alt.json`、`far_mcl_goal_alt.json`、
   `far_mcl_probe_alt_pass.json`、`far_mcl_goal_alt_pass.json`
 - `far_launch.log`、`live_localization_snapshot.txt`
+
+## 6. 2026-12-18 FAR 旧官方案例失败作废（T-20261218-09）
+
+- 按主理人 2026-12-18 授权：FAR + mcl_3dl + `local_native` 旧官方案例（地图单格空洞 FAIL）及
+  同轮默认超时失败尝试全部作废；`far_mcl_probe_fixture.json`、`far_mcl_goal_fixture.json`、
+  `far_mcl_probe_alt.json`、`far_mcl_goal_alt.json` 与旧 `far_launch.log` 已物理删除，不再作为验收依据。
+- 补充直线任务 PASS 证据 `far_mcl_probe_alt_pass.json` / `far_mcl_goal_alt_pass.json` 与
+  PCT+MCL PASS 证据保留；FAR 现行官方评测改用 FAR+SCAN（M1 官方 goal）口径，见
+  `../00_v9.1_CONSOLE_CLEANUP_2026-12-18/` 与 R5-01 结果矩阵。

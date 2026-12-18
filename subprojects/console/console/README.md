@@ -30,7 +30,9 @@ bash subprojects/console/console/start_agent.sh --start
   - `far_scan`：`execute`，`m1_official` 用例（FAR 全局 + SCAN 局部 `navi_mode=3`）；经
     `ros1-slam-sim` 容器运行 `navigation/algorithms/planning/local/spatial/scan/verify/v_scan_far.sh`，
     隔离 ROS 11323 / Gazebo 11355，不启动 `local_native`/`support_map`；输出 `far_scan/probe.json`。
-    容器默认 `NAV_INSTALL_PREFIX` 或 Console 进程环境 `V8_FAR_SCAN_INSTALL_PREFIX`（容器内路径）选择安装代际。
+    容器默认 `NAV_INSTALL_PREFIX` 或 Console 进程环境 `V8_FAR_SCAN_INSTALL_PREFIX`（容器内路径）选择安装代际；
+    运行状态字段 `install_prefix` 与页面场景日志头部 `install=...` 回显所选代际（未设环境变量时显示 `container-default`）；
+    `v_scan_far.sh` 对非空但缺少 `setup.bash` 的安装前缀直接 FATAL 退出（rc=2）。
   - 页面 ① 测试任务下发右栏新增「场景测试任务下发」卡片（场景/用例/编排/算法/BT 树/模式/窗口/端口/超时/下发/日志）。
   - 边界：Console 只做白名单编排与状态记录；不代批正式作业窗，真机/ARM 不涉及（NOT_RUN）。
 

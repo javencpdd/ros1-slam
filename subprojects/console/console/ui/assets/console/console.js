@@ -2034,7 +2034,9 @@
       if (el.scenarioLog) {
         el.scenarioLog.textContent = '[' + run.run_id + '] ' + (run.status || '') +
           (run.returncode == null ? '' : ' rc=' + run.returncode) +
-          (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
+          (run.error ? ' error=' + run.error : '') +
+          (run.install_prefix ? ' install=' + run.install_prefix : '') +
+          '\n' + (payload.log || '');
       }
       if (run.status === 'done' || run.status === 'failed') {
         if (scenarioState.timer) { clearInterval(scenarioState.timer); scenarioState.timer = null; }

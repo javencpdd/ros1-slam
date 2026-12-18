@@ -291,6 +291,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
                     shlex.quote(container_root + '/' + scenario['runner'])))
         argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
         plan.update(argv=argv, preview=shlex.join(argv),
-                    output_path=str(ev_dir / 'probe.json'), container=scenario['container'])
+                    output_path=str(ev_dir / 'probe.json'), container=scenario['container'],
+                    install_prefix=install_prefix or 'container-default')
         return plan
     raise ScenarioError('unsupported scenario')

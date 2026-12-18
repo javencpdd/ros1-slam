@@ -258,6 +258,7 @@ def dispatch_scenario(client, body):
             'bt_tree': request['bt_tree'], 'mode': request['mode'],
             'window_id': request.get('window_id'), 'port': request.get('port'),
             'timeout_s': request.get('timeout_s'),
+            'install_prefix': plan.get('install_prefix'),
             'command': plan['preview'], 'output_path': plan['output_path'],
             'log_path': str(plan['log_path']),
             'created_at': now, 'updated_at': now, 'started_at': now,

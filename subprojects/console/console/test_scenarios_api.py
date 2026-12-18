@@ -168,6 +168,7 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('FAR_SCAN_ROS_PORT=11323', joined)
         self.assertIn('FAR_SCAN_GAZEBO_PORT=11355', joined)
         self.assertIn('FAR_SCAN_INSTALL_PREFIX=/opt/ros1-slam/workspaces/gen/install', joined)
+        self.assertEqual(plan['install_prefix'], '/opt/ros1-slam/workspaces/gen/install')
         self.assertEqual(plan['output_path'], str(
             REPO / 'data/console/scenario_runs/run-20261218-far001/far_scan/probe.json'))
         with mock.patch.dict(os.environ, {'V8_FAR_SCAN_INSTALL_PREFIX': ''}):
@@ -175,6 +176,7 @@ class ScenariosApiTest(AgentServerTestCase):
                 req, root=REPO, data_dir=REPO / 'data/console',
                 run_id='run-20261218-far002', container_root='/opt/ros1-slam')
         self.assertNotIn('FAR_SCAN_INSTALL_PREFIX=', ' '.join(plain['argv']))
+        self.assertEqual(plain['install_prefix'], 'container-default')
         wrong = dict(req, case='unknown')
         with self.assertRaises(scenarios.ScenarioError):
             scenarios.build_dispatch(
@@ -196,6 +198,7 @@ class ScenariosApiTest(AgentServerTestCase):
                     'state_path': runs / (run_id + '.json'),
                     'argv': [sys.executable, '-c', 'import time; time.sleep(2)'],
                     'cwd': str(REPO), 'preview': 'fake sleep', 'output_path': '',
+                    'install_prefix': '/opt/ros1-slam/workspaces/gen/install',
                 }
 
             body = {
@@ -211,6 +214,8 @@ class ScenariosApiTest(AgentServerTestCase):
                 try:
                     code, first = agent.dispatch_scenario('127.0.0.1', body)
                     self.assertEqual(code, 202, first)
+                    self.assertEqual(first['run']['install_prefix'],
+                                     '/opt/ros1-slam/workspaces/gen/install')
                     run_id = first['run']['run_id']
                     code, dup = agent.dispatch_scenario('127.0.0.1', body)
                     self.assertEqual(code, 200)

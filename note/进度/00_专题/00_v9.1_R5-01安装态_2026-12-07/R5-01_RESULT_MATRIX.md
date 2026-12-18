@@ -758,3 +758,28 @@
   逐行一致，nav_bt 不在本卡作用域未改）。
 - **出口/边界**：旧失败证据与 T-07 原件不回改；`scan_planner` 上游、冻结阈值/判据与 Safety/OPN-03 边界未改；
   真机/ARM **NOT_RUN**；**R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_FAR_SCAN_FIX_CONSOLE_2026-12-18/`。
+
+
+## 49. 2026-12-18 T-20261218-09：Console 低项收口、FAR 旧失败作废与手动待办登记
+
+- **Console 低项**：`v_scan_far.sh` 对非空但缺 `setup.bash` 的安装前缀 FATAL 退出 rc=2（负控
+  `t09_prefix_bad.txt`）；`scenarios.py` 输出 `install_prefix`（环境变量值或 `container-default`），
+  `agent.py` 场景状态与 `console.js` 日志头部 `install=...` 回显，README/测试同步；Console 宿主
+  61 unittest、node ALL PASS；8780 agent 重启为 PID 850891（127.0.0.1、带 f252 前缀），
+  `/api/scenarios`、`/api/capability/summary` 由 404 -> 200。
+- **FAR 旧失败作废/复评**：按主理人 2026-12-18 授权物理删除并作废 `00_v9.1_MCL3DL_接入_2026-12-17/`
+  下 `far_mcl_probe_fixture.json`、`far_mcl_goal_fixture.json`、`far_mcl_probe_alt.json`、
+  `far_mcl_goal_alt.json`、`far_launch.log`（旧 FAR+mcl_3dl+local_native 官方 goal 单格空洞 FAIL 与默认超时失败）；
+  补充直线 PASS 原件 `far_mcl_*_alt_pass.json` 保留；旧失败不再作为未闭项/验收依据。
+  新代际 f252 独立复评（FAR+SCAN M1 官方 goal=(-0.85,-1.25)，70 s）：probe **PASS**，`bt_outcome=reached`、
+  `/robot/scan/arrived=True`、`gt_dist_to_goal_m=0.1062`、`est_dist_to_goal_m=0.1476`、`gt_travel_m=1.4192`、
+  `est_travel_m=1.4655`；`rejected_results=0`、`stale_waypoints=0`、`bad_results=0`、`waypoint_timeout_s=10.0`，
+  默认 10 s 到点后 stale 一次（`invalidations=1`、末帧 `E_FAR_CANCEL_UNACKED`/`points=0`，BT `path_state=failed`/`outcome=reached`），
+  全程无 `E_FAR_TERRAIN`/`E_FAR_REFERENCE_RESULT`。与 §48 两次 Console 实跑一致，以 FAR+SCAN 为 FAR 现行官方口径。
+- **手动待办口径**：two_floor、SCAN 残余（obstacle INVALID/cancel legacy INVALID/locloss FAIL）与 OPN-03 在线切片
+  均按主理人 2026-12-18 指示从自动待办移出，记为“用户通过 Console 任务台手动测试待回填”，不排自动测试卡、
+  不因移出改写历史读数或提前写 PASS；OPN-03 在线消费者仍 **NOT_RUN**。P4 HDL 按建议保留生产阈值、沿用已登记
+  `arrival005` 评测夹具在最新代际最终复评（本卡仅登记，未冒称已复评）。
+- **能力/边界**：机器人能力表按用户口径延后填写，当前口头默认 ≤13 cm 楼梯、≤30° 坡，不写入能力表、
+  不宣称 `tested`；R4-03 F/G/H 本地残余与 Console 多角色算法组合另排后续切片；真机/ARM **NOT_RUN**；
+  **R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_CONSOLE_CLEANUP_2026-12-18/`。
