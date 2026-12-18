@@ -404,6 +404,7 @@ services:
               capabilities: [gpu]
     volumes:
       - ../navigation:/opt/ros1-slam/navigation:ro
+      - ../archive:/opt/ros1-slam/archive:ro
       - ../scripts:/opt/ros1-slam/scripts
       # P3 控制台源码（voxel_stream 等作业栈）兼容旧 /opt/ros1-slam/scripts/console 路径
       - ../subprojects/console/console:/opt/ros1-slam/scripts/console:ro

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Task-scoped live telemetry relay: isolated ROS master -> JSON snapshot for Console 3D/BT."""
 import argparse
+import atexit
 import json
 import math
 import os
@@ -39,7 +40,16 @@ def main():
     parser.add_argument('--out', required=True)
     parser.add_argument('--tag', default='')
     parser.add_argument('--max-seconds', type=float, default=1800.0)
+    parser.add_argument('--pid-file', default='')
     args = parser.parse_args()
+    pid_path = Path(args.pid_file) if args.pid_file else None
+    if pid_path is not None:
+        try:
+            pid_path.parent.mkdir(parents=True, exist_ok=True)
+            pid_path.write_text(str(os.getpid()), encoding='utf-8')
+            atexit.register(lambda path=pid_path: path.unlink(missing_ok=True))
+        except OSError:
+            pid_path = None
     if not wait_master(args.master, 60.0):
         print('master not reachable: ' + args.master, file=sys.stderr)
         return 1

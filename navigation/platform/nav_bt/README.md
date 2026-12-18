@@ -239,8 +239,7 @@ BOUNDARY — integration of the **hand-off contract**, not of the planner:
 - The pure queue / ack / path-status helpers live in
   `include/nav_bt/goal_queue.hpp` and are compiled and exercised by
   `test/test_goal_queue.cpp` on a plain host.
-- `navigate_single_goal.xml` still loads: `SendGoal` is registered as an alias
-  of `FollowPath`.  It skips the path-request / dwell / recovery stages.
+- `navigate_single_goal.xml` still loads: `SendGoal` is registered as an alias of `FollowPath`; it uses `RequestPath`/`WaitForPath` before sending the local goal and skips dwell/recovery stages.
 
 Tree:
 

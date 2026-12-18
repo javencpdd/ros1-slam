@@ -204,12 +204,14 @@ def _start_live_relay(run_id, plan):
     tag = live.get('tag') or run_id
     if not container or not master or not container_out:
         return None
+    pid_file = str(container_out) + '.pid'
     script = (
         'source /opt/ros/noetic/setup.bash >/dev/null 2>&1 || true; '
         'export ROS_MASTER_URI=http://127.0.0.1:%d; '
         'exec python3 /opt/ros1-slam/scripts/console/live_telemetry.py '
-        '--master http://127.0.0.1:%d --out %s --tag %s'
-        % (int(master), int(master), shlex.quote(str(container_out)), shlex.quote(str(tag))))
+        '--master http://127.0.0.1:%d --out %s --tag %s --pid-file %s'
+        % (int(master), int(master), shlex.quote(str(container_out)), shlex.quote(str(tag)),
+           shlex.quote(pid_file)))
     try:
         process = subprocess.Popen(
             ['docker', 'exec', container, 'bash', '-lc', script],
@@ -217,7 +219,7 @@ def _start_live_relay(run_id, plan):
     except OSError:
         return None
     with LIVE_LOCK:
-        LIVE_PROCESSES[run_id] = (process, container, str(tag))
+        LIVE_PROCESSES[run_id] = (process, container, pid_file)
     return process
 
 
@@ -226,7 +228,7 @@ def _stop_live_relay(run_id):
         entry = LIVE_PROCESSES.pop(run_id, None)
     if not entry:
         return
-    process, container, tag = entry
+    process, container, pid_file = entry
     try:
         if process.poll() is None:
             process.terminate()
@@ -237,10 +239,13 @@ def _stop_live_relay(run_id):
     except OSError:
         pass
     try:
-        pattern = '[l]ive_telemetry.py.*--tag ' + tag
+        q = shlex.quote(pid_file)
+        script = ('if [ -f %s ]; then p=$(cat %s); '
+                  'kill -TERM "$p" 2>/dev/null || true; sleep 0.2; '
+                  'kill -KILL "$p" 2>/dev/null || true; rm -f %s; fi'
+                  % (q, q, q))
         subprocess.run(
-            ['docker', 'exec', container, 'bash', '-lc',
-             'pkill -f -- %s 2>/dev/null || true' % shlex.quote(pattern)],
+            ['docker', 'exec', container, 'bash', '-lc', script],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
     except (OSError, subprocess.SubprocessError):
         pass

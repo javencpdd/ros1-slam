@@ -37,6 +37,11 @@ bash subprojects/console/console/start_agent.sh --start
 - **旧接口兼容**：`/api/scenarios*` 与 `/api/r5/*` 仍保留供旧测试/脚本使用，但 `direct` 一律拒绝、two_floor 只走 BT；
   原 ⑦ R5 页签已合并到固定任务入口（R5 摘要仍可由 `/api/r5/summary` 读取）。
 
+2026-12-19 起修复（T-20261219-05）：
+- live relay 使用 `--pid-file`（容器内 `<run>/live.json.pid`）记录 PID，任务结束由 `_stop_live_relay` 经 `docker exec`
+  `TERM`/`KILL` 并清理 pid 文件（不再用 `pkill -f --tag`）；`docker-compose.yml` 的 `sim-viz` 显式挂载 `archive`；
+  `navigate_single_goal.xml` 在 `CheckLocalization` 后执行 `RequestPath`/`WaitForPath` 再 `SendGoal`，使局部规划任务身份可用。
+
 2026-12-17 起新增（T-20261217-02）：
 - **场景测试任务下发**：`GET /api/scenarios`（场景/用例/算法/BT 树/模式目录 + 已注册窗口 + 最近运行）、
   `POST /api/scenarios/dispatch`（默认开放、application/json、幂等键、审计）、
