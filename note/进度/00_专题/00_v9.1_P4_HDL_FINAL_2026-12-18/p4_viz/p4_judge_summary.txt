@@ -1,0 +1,7 @@
+项            判定       读数                                                         备注
+1 正常导航       FAIL     gt=0.376 m est=0.393 BT未报reached                           frames=321 travel=1.065 seq=1
+2 障碍安全       PASS     A2=PASS A=PASS B=PASS C=PASS D=PASS                        在线PASS(zero=3.36s,pen=0)
+3 定位失效       FAIL     delay=0.101 s coast=0.006 m after_v=0.0 恢复不动 新任务未解锁        nodes=9
+4 取消安全       PASS     ack=1:cancelled zero=11.34 s sim move5s=0.010 m after_v=0.0 replay=PASS
+————————————————————————————————————————————————————————————————————————————————————————————————————
+四项：2 PASS / 2 未通过

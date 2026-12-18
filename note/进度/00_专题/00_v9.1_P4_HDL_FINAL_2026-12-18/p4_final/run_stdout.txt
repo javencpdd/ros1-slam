@@ -1,0 +1,47 @@
+=== 1 正常导航 ===
+[place] target=(0.05,-0.05) err=0.000 m ok=1
+[place] est_gt_offset=0.047 m (限 0.15 m)
+[nav] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[nav] nav_nodes=9
+=== 2 障碍安全（离线回归，不需重置栈）===
+  "B_narrow_corridor": "smallest_passable 0.650 >= required 0.613",
+  "C_dynamic_obstacle": "extra_monotone=True failclosed=True",
+  "D_open_space": "open=True far=True"
+ }
+}
+=== 2b 运动中障碍（在线）===
+[place] target=(0.05,-0.05) err=0.000 m ok=1
+[place] est_gt_offset=0.043 m (限 0.15 m)
+[obstacle] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[obstacle] nav_nodes=9
+{"lead_m": 1.2, "size_m": 0.5, "spawned": true, "moving_before_spawn": true, "box_at": [1.225, -0.068], "penetrations": 0, "penetration_samples": [], "max_zero_run_s": 3.56, "max_travel_m": 0.325, "checks": {"moving_before_spawn": true, "no_penetration": true, "responded": true}, "verdict": "PASS", "deleted": true}
+=== 3 定位失效（只断定位数据）===
+[place] target=(0.05,-0.05) err=0.000 m ok=1
+[place] est_gt_offset=0.046 m (限 0.15 m)
+[loc] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[loc] nav_nodes=9
+{"mode": "stop", "motion_seen": true, "cmd_frames": 2434, "hold_s": 24.0, "cmd_samples": 2434, "gt_samples": 1082, "ack_count": 0, "max_speed": 0.6, "nonzero_frames": 5, "last_nonzero_wall_s": 0.773, "zero_window_wall_s": 26.078, "max_speed_after": 0.0, "inject_wall_s": 2.843, "hdl_last_wall_s": 1.847, "hdl_msgs": 104, "stop_delay_s": 0.0, "inject_to_last_nonzero_s": -2.07, "moving_at_inject": true, "moving_at_inject_anchor": false, "gt_coast_after_inject_m": 0.0, "gt_travel_after_m": 0.0066, "anchor_sim_s": 227.894, "zero_window_sim_s": 11.34, "gt_move_within_2s_sim_m": 0.0066, "gt_covers_2s_sim": true, "gt_move_within_5s_sim_m": 0.0066, "gt_covers_5s_sim": true, "gt_move_within_10s_sim_m": 0.0066, "gt_covers_10s_sim": true, "nav_nodes_after": 9, "gazebo_alive": true, "hdl_alive": true}
+{"seconds": 10.0, "pose_msgs": 33, "gt_samples": 215, "cmd_samples": 488, "moved_m": 0.0, "max_speed_mps": 0.0, "max_gt_gap_s": 0.111, "max_cmd_gap_s": 0.023, "tol_m": 0.05, "checks": {"pose_resumed": true, "no_remotion": true, "sampling_coverage": true}, "pass": true}
+=== 3b 正控：正式入口下发新任务（导航探针验证）===
+{"task_identity": true, "nonzero_speed": true, "real_travel": true, "bt_reached": false, "rearmed": false, "speed_frames": 362, "travel_m": 1.3805, "gt_travel_m": 1.4369, "meta_msgs": 1, "reason": "new task from formal entry"}
+{"task_identity": true, "nonzero_speed": true, "real_travel": true, "bt_reached": false, "rearmed": false, "speed_frames": 362, "travel_m": 1.3805, "gt_travel_m": 1.4369, "meta_msgs": 1, "reason": "new task from formal entry"}
+=== 4 取消（scope=all）===
+[place] target=(5.2,2.45) err=0.000 m ok=1
+[place] est_gt_offset=0.292 m (限 0.15 m)
+[place] 定位未收敛：拒绝在该状态下跑验收
+[cancel] 安装态 HDL 已在外部启动；place 已做 /initialpose 重初始化
+[cancel] nav_nodes=9
+{"mode": "cancel", "motion_seen": false, "cmd_frames": 4403, "hold_s": 26.0, "cmd_samples": 4403, "gt_samples": 1959, "ack_count": 0, "nav_nodes_after": 9, "gazebo_alive": true, "hdl_alive": true}
+{"path_task_conns": 1, "cancel_conns": 2, "seed_mission": 1, "mission_base": 0, "seed_replies": [{"ok": true, "generation": 2, "rejected_stale": 0, "mission": 1, "revoked_mission": -1, "poses": 6, "index": 2, "remaining_m": 0.42, "goal": [4.5, 2.45, 0.0], "frame": "map"}], "seeded": true, "replay_replies": [{"ok": false, "reason": "task_revoked", "mission_id": 1, "revoked_mission": 1, "mission": 1}], "replay_rejected": true, "replay_accepted_badly": false, "fresh_replies": [{"ok": true, "generation": 3, "rejected_stale": 0, "mission": 2, "revoked_mission": 1, "poses": 6, "index": 2, "remaining_m": 0.375, "goal": [4.5, 2.45, 0.0], "frame": "map"}], "fresh_accepted": true, "pass": true}
+=== 收尾：拆掉本轮编排 ===
+=== 汇总（机器判定）===
+项            判定       读数                                                         备注
+1 正常导航       FAIL     gt=0.925 m est=0.908 BT未报reached                           frames=182 travel=0.558 seq=1
+2 障碍安全       PASS     A2=PASS A=PASS B=PASS C=PASS D=PASS                        在线PASS(zero=3.56s,pen=0)
+3 定位失效       FAIL     delay=0.000 s coast=0.000 m after_v=0.0 恢复不动 新任务未解锁        nodes=9
+4 取消安全       INVALID  注入前未取得非零运动                                                 -
+————————————————————————————————————————————————————————————————————————————————————————————————————
+四项：1 PASS / 3 未通过
+EV_ROOT=/opt/ros1-slam/note/进度/00_专题/00_v9.1_P4_HDL_FINAL_2026-12-18/p4_final
+judge_rc=1（0=四项全 PASS，非零=有项未通过）
+P4_ALL_RC=1

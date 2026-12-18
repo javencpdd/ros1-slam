@@ -536,3 +536,13 @@
   手动测试待回填”（不写 PASS；OPN-03 在线仍 NOT_RUN）；P4 HDL 保留生产阈值、按 `arrival005` 评测夹具待最终复评；
   机器人能力表延后填写（口头默认 ≤13 cm 楼梯/≤30° 坡，不作 `tested` 证据）；真机/ARM **NOT_RUN**；
   **R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_CONSOLE_CLEANUP_2026-12-18/`。
+
+### 2b.26 T-20261218-10：P4 HDL 最新代际 f252 arrival005 四工况复评（2026-12-18）
+
+- 按已登记 `arrival005` 评测夹具（生产阈值/`p4_judge.py` 未改）在 f252 用外部 Gazebo+HDL 链复评：
+  **2 PASS / 2 未通过**。obstacle PASS（离线 5/5+在线 pen0/zero 3.36 s/deleted）、cancel PASS（ack 1:cancelled、
+  5 s 位移 0.0102 m、replay PASS）；normal FAIL（gt 0.376 m、BT 未 reached）、locloss FAIL（stop/recovery PASS，
+  但 rearm `bt_reached=false`/`rearmed=false`）。
+- 与 T-20261216-03 c05e56ba 历史 4/0 不同；本次失败原件与历史证据均保留，不造绿；nav/loc 失败原因未定待另诊断。
+  首次误在无 GPU 的 sim 容器整组运行（1 PASS/3 未通过）仅作诊断保留；最终判定为 sim-viz 逐项复跑 `p4_viz/`。
+  真机/ARM **NOT_RUN**；**R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_P4_HDL_FINAL_2026-12-18/`。

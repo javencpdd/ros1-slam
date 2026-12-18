@@ -783,3 +783,20 @@
 - **能力/边界**：机器人能力表按用户口径延后填写，当前口头默认 ≤13 cm 楼梯、≤30° 坡，不写入能力表、
   不宣称 `tested`；R4-03 F/G/H 本地残余与 Console 多角色算法组合另排后续切片；真机/ARM **NOT_RUN**；
   **R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_CONSOLE_CLEANUP_2026-12-18/`。
+
+
+## 50. 2026-12-18 T-20261218-10：P4 HDL 最新代际 f252 arrival005 四工况复评
+
+- **代际/夹具**：x86_sim 最新安装代际 `f2521ea2…`；外部 Gazebo+HDL 链（`mode_sim_hdl.launch` + T12 对齐地图夹具），
+  评测夹具沿用 T-20261216-03 已登记副本（`local_native_app_mapped_hdl.yaml` goal_tolerance 0.005 / graph arrival005 /
+  `m1_world_scan_map.pcd`），`p4_judge.py` 未改、阈值未改。
+- **结果（原判据，2 PASS / 2 未通过，judge_rc=1）**：
+  - normal **FAIL**（`nav_probe` 140 s：gt 0.376 m / est 0.393 m、BT `outcome=failed`、travel 1.065 m）；
+  - obstacle **PASS**（离线 A2/A/B/C/D 全 PASS；在线 box [1.193,-0.1]、pen 0、zero 3.36 s、deleted）；
+  - locloss **FAIL**（stop_delay 0.101 s、coast 0.006 m、恢复不动 pass=true；但 rearm `bt_reached=false`、
+    `rearmed=false`，travel 1.2048/1.2358 m）；
+  - cancel **PASS**（ack 1:cancelled 2.405 s、5 s 位移 0.0102 m≤0.05、replay PASS）。
+- **披露**：与 T-20261216-03 c05e56ba 历史 4/0 不同，f252 复评未保持 4/0；旧证据与本次失败原件均保留，不造绿、
+  不改阈值/判据。首次误在无 GPU 的 `ros1-slam-sim` 容器整组运行（1 PASS/3 未通过）仅作诊断保留；最终判定为
+  `ros1-slam-sim-viz` 逐项复跑（`p4_viz/judge_root`）。nav/loc 失败原因未定，需另诊断；真机/ARM **NOT_RUN**；
+  **R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_P4_HDL_FINAL_2026-12-18/`。
