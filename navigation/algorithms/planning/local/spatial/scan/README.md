@@ -24,10 +24,12 @@
 | `launch/lio_relay_sim.launch` | LIO 话题/TF 中继，消费模式由源话题与上层装配决定，不启动 Gazebo |
 | `scripts/scan_arrival_monitor.py` | 我方请求目标的 J1 到达与距离观测，不为上游 FSM 合成失败事件 |
 | `scripts/scan_bt_bridge.py` | SCAN ↔ v8/BT 契约桥（bspline→Path/status、goal 重置、arrival 转发、odom→pose；只翻译不规划） |
+| `scripts/far_scan_bridge.py` | FAR→SCAN 参考路径桥（`/nav/3d/global/path` → `/initial_path` 与 `/scan_planner/goal`；供 navi_mode=3 局部重规划/跟踪） |
 | `scripts/scan_cloud_ground_segment.py` | 壳侧地面平面分割（RANSAC + 自车圆柱 + 贴地障碍基座保留；A*/通用场景） |
 | `scripts/scan_cloud_ground_filter.py` | 壳侧固定 `min_z` 过滤（坡面 P4 用；保留贴地障碍点） |
 | `verify/v_scan_p1.sh`…`v_scan_p4.sh`、`v_scan_p3_triple.sh` | 占据/目标规划/跟踪/重规划与三次运行验证入口 |
 | `verify/v_scan_bt.sh`、`bt_scan_probe.py` | BT 编排经 SCAN 规划/跟踪的冷启动全链验收（2026-11-12 PASS：120 点、reached 86.33 s、终点 0.141 m）；`SCAN_BT_PROFILE` 单入口模式 |
+| `verify/v_scan_far.sh` | FAR 全局 + SCAN 局部组合的 M1 仿真试跑入口（需 `map_pcd`/目标安装前缀；真机/ARM NOT_RUN） |
 | `verify/p4_bt_probe.py` | BT 版 P4 动态重规划探针（注入箱、避让/3D 净距/物理/到达/BT 五门；2026-11-12 平地和 10°/1.4° 斜坡 PASS） |
 | `verify/test_scan_cloud_ground_segment.py` | 地面分割纯函数单测（22 项） |
 | `verify/test_scan_bt_bridge.py` | 契约桥纯函数单测（12 项） |
