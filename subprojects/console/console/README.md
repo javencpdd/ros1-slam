@@ -27,6 +27,10 @@ bash subprojects/console/console/start_agent.sh --start
     经 sim-viz 容器运行 `scripts/sim/two_floor_nav.py --execute`（预检由原脚本把关）。
   - `p4_hdl`：`execute`，`nav|obstacle|loc|cancel` 用例；算法选择 `support` 或 `far` 对应
     `graph_3d_m1_hdl_bt*.yaml`（经 `GRAPH` 环境变量），需外部 Gazebo+HDL 链；未就绪会失败并落日志。
+  - `far_scan`：`execute`，`m1_official` 用例（FAR 全局 + SCAN 局部 `navi_mode=3`）；经
+    `ros1-slam-sim` 容器运行 `navigation/algorithms/planning/local/spatial/scan/verify/v_scan_far.sh`，
+    隔离 ROS 11323 / Gazebo 11355，不启动 `local_native`/`support_map`；输出 `far_scan/probe.json`。
+    容器默认 `NAV_INSTALL_PREFIX` 或 Console 进程环境 `V8_FAR_SCAN_INSTALL_PREFIX`（容器内路径）选择安装代际。
   - 页面 ① 测试任务下发右栏新增「场景测试任务下发」卡片（场景/用例/编排/算法/BT 树/模式/窗口/端口/超时/下发/日志）。
   - 边界：Console 只做白名单编排与状态记录；不代批正式作业窗，真机/ARM 不涉及（NOT_RUN）。
 

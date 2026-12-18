@@ -66,6 +66,17 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         self.assertIn('bt-tree-row', text)
         self.assertIn('warn-row', text)
 
+    def test_scenario_card_mentions_far_scan_and_window_fields_only_for_two_floor(self):
+        html = HTML.read_text(encoding='utf-8')
+        self.assertIn('FAR+SCAN', html)
+        self.assertIn('ROS 11323 / Gazebo 11355', html)
+        js = JS.read_text(encoding='utf-8')
+        for snippet in ("const usesWindow = scenario.id === 'two_floor';",
+                        'el.scenarioWindow.disabled = !usesWindow;',
+                        'el.scenarioPort.disabled = !usesWindow;',
+                        'el.scenarioTimeout.disabled = !usesWindow;'):
+            self.assertIn(snippet, js)
+
     def test_css_has_new_feature_styles(self):
         text = CSS.read_text(encoding='utf-8')
         for selector in ('.bt-tree-view', '.bt-tree-row', '.capability-grid',

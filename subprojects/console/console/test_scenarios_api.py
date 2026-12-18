@@ -40,10 +40,16 @@ class ScenariosApiTest(AgentServerTestCase):
         by_id = {item['id']: item for item in payload['scenarios']}
         self.assertIn('two_floor', by_id)
         self.assertIn('p4_hdl', by_id)
+        self.assertIn('far_scan', by_id)
         self.assertEqual({item['id'] for item in by_id['two_floor']['algorithms']},
                          {'support', 'pct'})
         self.assertEqual({item['id'] for item in by_id['p4_hdl']['algorithms']},
                          {'support', 'far'})
+        self.assertEqual({item['id'] for item in by_id['far_scan']['algorithms']},
+                         {'far_scan'})
+        self.assertEqual([case['id'] for case in by_id['far_scan']['cases']], ['m1_official'])
+        self.assertEqual(by_id['far_scan']['modes'], ['execute'])
+        self.assertEqual(by_id['far_scan']['bt_trees'], ['navigate_with_planner.xml'])
         self.assertIn('navigate_single_goal.xml', by_id['two_floor']['bt_trees'])
         self.assertIn('navigate_with_planner.xml', by_id['two_floor']['bt_trees'])
         self.assertIsInstance(payload['runs'], list)
@@ -92,6 +98,15 @@ class ScenariosApiTest(AgentServerTestCase):
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'plan'},
                      {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'pct',
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute'},
+                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+                      'mode': 'plan'},
+                     {'scenario': 'far_scan', 'case': 'unknown', 'orchestrator': 'bt',
+                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+                      'mode': 'execute'},
+                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+                      'algorithm': 'support', 'bt_tree': 'navigate_with_planner.xml',
+                      'mode': 'execute'},
                      {'mode': 'execute', 'window_id': 'not-registered'},
                      {'mode': 'execute', 'window_id': 'bad id;rm'}):
             code, payload = request('POST', url, self.body(key='scenario-key-bad-' + str(len(over)), **over))
@@ -130,6 +145,97 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('--bt-tree navigate_single_goal.xml', joined)
         self.assertIn('--window-id win-1', joined)
         self.assertIn('--execute', joined)
+
+    def test_command_builder_far_scan_uses_sim_container_and_env_gen(self):
+        from unittest import mock
+        catalog = scenarios.load_catalog(REPO)
+        req = scenarios.validate_request({
+            'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+            'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+            'mode': 'execute', 'idempotency_key': 'scenario-key-farscan',
+        }, catalog=catalog, root=REPO)
+        with mock.patch.dict(os.environ, {'V8_FAR_SCAN_INSTALL_PREFIX':
+                                          '/opt/ros1-slam/workspaces/gen/install'}):
+            plan = scenarios.build_dispatch(
+                req, root=REPO, data_dir=REPO / 'data/console',
+                run_id='run-20261218-far001', container_root='/opt/ros1-slam')
+        joined = ' '.join(plan['argv'])
+        self.assertEqual(plan['argv'][:4], ['docker', 'exec', 'ros1-slam-sim', 'bash'])
+        self.assertIn('v_scan_far.sh', joined)
+        self.assertIn('FAR_SCAN_ROOT=/opt/ros1-slam', joined)
+        self.assertIn('FAR_SCAN_RUN=/opt/ros1-slam/data/console/scenario_runs/'
+                      'run-20261218-far001/far_scan', joined)
+        self.assertIn('FAR_SCAN_ROS_PORT=11323', joined)
+        self.assertIn('FAR_SCAN_GAZEBO_PORT=11355', joined)
+        self.assertIn('FAR_SCAN_INSTALL_PREFIX=/opt/ros1-slam/workspaces/gen/install', joined)
+        self.assertEqual(plan['output_path'], str(
+            REPO / 'data/console/scenario_runs/run-20261218-far001/far_scan/probe.json'))
+        with mock.patch.dict(os.environ, {'V8_FAR_SCAN_INSTALL_PREFIX': ''}):
+            plain = scenarios.build_dispatch(
+                req, root=REPO, data_dir=REPO / 'data/console',
+                run_id='run-20261218-far002', container_root='/opt/ros1-slam')
+        self.assertNotIn('FAR_SCAN_INSTALL_PREFIX=', ' '.join(plain['argv']))
+        wrong = dict(req, case='unknown')
+        with self.assertRaises(scenarios.ScenarioError):
+            scenarios.build_dispatch(
+                wrong, root=REPO, data_dir=REPO / 'data/console',
+                run_id='run-20261218-far003', container_root='/opt/ros1-slam')
+
+    def test_dispatch_idempotency_and_single_active_run_conflict(self):
+        import tempfile
+        from unittest import mock
+        import agent
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / 'data'
+            data.mkdir()
+
+            def fake_build(normalized, root=None, data_dir=None, run_id=None, **kwargs):
+                runs = Path(data_dir) / 'scenario_runs'
+                return {
+                    'host_dir': runs / run_id, 'log_path': runs / (run_id + '.log'),
+                    'state_path': runs / (run_id + '.json'),
+                    'argv': [sys.executable, '-c', 'import time; time.sleep(2)'],
+                    'cwd': str(REPO), 'preview': 'fake sleep', 'output_path': '',
+                }
+
+            body = {
+                'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
+                'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+                'mode': 'execute', 'idempotency_key': 'scenario-key-active-01',
+            }
+            with mock.patch.object(agent.paths, 'DATA_DIR', data), \
+                    mock.patch.object(agent, 'DIR', tmp), \
+                    mock.patch.object(agent.scenarios, 'build_dispatch', fake_build):
+                agent.SCENARIO_PROCESSES.clear()
+                agent.SCENARIO_KEYS.clear()
+                try:
+                    code, first = agent.dispatch_scenario('127.0.0.1', body)
+                    self.assertEqual(code, 202, first)
+                    run_id = first['run']['run_id']
+                    code, dup = agent.dispatch_scenario('127.0.0.1', body)
+                    self.assertEqual(code, 200)
+                    self.assertTrue(dup['duplicate'])
+                    self.assertEqual(dup['run']['run_id'], run_id)
+                    other = dict(body, idempotency_key='scenario-key-active-02')
+                    code, conflict = agent.dispatch_scenario('127.0.0.1', other)
+                    self.assertEqual(code, 409, conflict)
+                    for process in list(agent.SCENARIO_PROCESSES.values()):
+                        process.wait(timeout=10)
+                    deadline = time.time() + 5
+                    state = None
+                    while time.time() < deadline:
+                        state = agent._read_scenario_state(run_id)
+                        if state and state.get('status') in ('done', 'failed'):
+                            break
+                        time.sleep(0.05)
+                    self.assertEqual(state['status'], 'done')
+                    self.assertTrue(state['success'])
+                finally:
+                    for process in list(agent.SCENARIO_PROCESSES.values()):
+                        if process.poll() is None:
+                            process.kill()
+                    agent.SCENARIO_PROCESSES.clear()
+                    agent.SCENARIO_KEYS.clear()
 
 
 if __name__ == '__main__':

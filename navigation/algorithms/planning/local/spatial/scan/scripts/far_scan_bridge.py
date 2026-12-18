@@ -41,6 +41,26 @@ def endpoint_changed(last_end, end, min_endpoint_m=0.10):
     return last_end is None or distance_xy(last_end, end) >= min_endpoint_m
 
 
+def resolve_frame(configured, incoming, default='map'):
+    """Resolve output frame: explicit param wins, else inherit FAR header, else map."""
+    for value in (configured, incoming):
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return default
+
+
+def copy_header(Header, source, frame_id):
+    """Build a fresh header so the incoming FAR message is never mutated."""
+    header = Header()
+    if source is not None:
+        header.seq = int(getattr(source, 'seq', 0) or 0)
+        stamp = getattr(source, 'stamp', None)
+        if stamp is not None:
+            header.stamp = stamp
+    header.frame_id = frame_id
+    return header
+
+
 def make_reference_path(Path, PoseStamped, header, points):
     path = Path()
     path.header = header
@@ -75,12 +95,13 @@ def main():
     import rospy
     from geometry_msgs.msg import PoseStamped
     from nav_msgs.msg import Path
+    from std_msgs.msg import Header
 
     rospy.init_node('far_scan_bridge')
     far_path_topic = rospy.get_param('~far_path_topic', '/nav/3d/global/path')
     initial_path_topic = rospy.get_param('~initial_path_topic', '/initial_path')
     scan_goal_topic = rospy.get_param('~scan_goal_topic', '/scan_planner/goal')
-    frame = rospy.get_param('~frame', 'world')
+    frame = str(rospy.get_param('~frame', '') or '').strip()
     path_z = _parse_z(rospy.get_param('~path_z', 'none'))
     publish_goal = bool(rospy.get_param('~publish_goal', True))
     min_endpoint_m = float(rospy.get_param('~min_endpoint_m', 0.10))
@@ -91,7 +112,7 @@ def main():
     goal_pub = (rospy.Publisher(scan_goal_topic, PoseStamped, queue_size=1, latch=False)
                 if publish_goal else None)
     state = {'end': None, 'start': None, 'sent_at': None, 'goal_end': None,
-             'updates': 0, 'goals': 0}
+             'updates': 0, 'goals': 0, 'resolved_frame': None}
 
     def on_far_path(message):
         points = extract_points(message, path_z)
@@ -102,8 +123,14 @@ def main():
         if not should_publish(state['end'], state['start'], state['sent_at'], end, start,
                               now, min_endpoint_m, min_start_m, refresh_period_s):
             return
-        header = message.header
-        header.frame_id = frame
+        source_header = getattr(message, 'header', None)
+        resolved_frame = resolve_frame(frame, getattr(source_header, 'frame_id', ''))
+        if state['resolved_frame'] != resolved_frame:
+            state['resolved_frame'] = resolved_frame
+            rospy.loginfo('FAR->SCAN frame resolved: %s (configured=%r incoming=%r)',
+                          resolved_frame, frame,
+                          getattr(source_header, 'frame_id', ''))
+        header = copy_header(Header, source_header, resolved_frame)
         path_pub.publish(make_reference_path(Path, PoseStamped, header, points))
         state['updates'] += 1
         if goal_pub is not None and endpoint_changed(state['goal_end'], end, min_endpoint_m):
@@ -116,7 +143,8 @@ def main():
 
     rospy.Subscriber(far_path_topic, Path, on_far_path, queue_size=5)
     rospy.loginfo('far_scan_bridge up: %s -> %s (goal=%s, frame=%s, path_z=%r)',
-                  far_path_topic, initial_path_topic, scan_goal_topic, frame, path_z)
+                  far_path_topic, initial_path_topic, scan_goal_topic,
+                  frame or 'auto(inherit)', path_z)
     rospy.spin()
 
 

@@ -4,8 +4,8 @@
 
        链路：m2_gazebo → m2_mapping → mcl_3dl → localization_source
              → FAR global_far（/nav/3d/global/path，[pose, waypoint]）
-             → far_scan_bridge（/initial_path + /scan_planner/goal）
              → 70_scan（scan_planner navi_mode=3 REFERENCE_PATH，B 样条局部优化/跟踪）
+             → far_scan_bridge（由 verify/v_scan_far.sh 启动：/initial_path + /scan_planner/goal）
              → /scan_planner/cmd_vel → 60_safety mux → /cmd_vel
              → bt_console（planner=/nav/3d/global/goal；到达=/robot/scan/arrived）。
 
@@ -14,8 +14,8 @@
        参考路径的局部重规划与跟踪。历史 graph_3d_m1_*_far.yaml 保持不动，供既往
        证据回溯。
 
-       waypoint_timeout_s=300：规避当前 FAR 适配器在航点 stale 支路覆盖 frame
-       变量（随后 on_cloud 报 E_FAR_TERRAIN）的既有缺陷；该缺陷修复另切片。
+       waypoint_timeout_s 使用 far_stack 默认 10 s（T-20261218-08 已修复 FAR 适配器
+       stale 支路重绑定 frame 导致 E_FAR_TERRAIN 的根因，不再需要 300 s 规避）。
        map_pcd 需要传入 map 系 MCL 地图 PCD（由 prepare_map_pcd.py 生成）。 -->
   <arg name="map_pcd" default="$(optenv MCL_MAP_PCD)"/>
   <arg name="estimator" default="super_lio"/>
@@ -77,7 +77,6 @@
     <arg name="terrain_flatten" value="false"/>
     <arg name="path_z" value="0.0"/>
     <arg name="arrival_topic" value="/nav/bt/arrived"/>
-    <arg name="waypoint_timeout_s" value="300.0"/>
   </include>
 
   <node pkg="nav_bt" type="bt_console" name="bt_console" ns="/nav/bt" output="screen">

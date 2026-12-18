@@ -730,3 +730,31 @@
   评估恒 `grants_motion=false`。
 - **现状/出口**：离线 `traversability.public` PASS 保持（R3-05A，12 项夹具，独立 L1）；在线消费者尚未实现/
   未验收（**NOT_RUN**），不写 PASS；真机/ARM NOT_RUN，R5-01 正式出口仍「未达」；不改 Safety 最终许可/冻结阈值。
+
+
+## 48. 2026-12-18 T-20261218-08：FAR+SCAN 接入 Console 与 far_node 根因修复（M1 仿真）
+
+- **far_node 根因**：stale 支路改为 `_cancel_seq, cancel_payload`，不再把闭包 `frame`（世界系）覆盖成取消报文
+  （新增 AST 回归 `test_stale_cancel_does_not_rebind_world_frame`）；身份瞬时拒绝根因是 FAR(C++) 与适配器(Python)
+  各自缓存 `/clock` 的几十毫秒正偏差 → 增加 `RESULT_CLOCK_SKEW_S=0.05` 有界窗口 + `detail` 诊断 + `valid_from`
+  钳位，时钟回滚仍严格永久拒绝 `clock_invalid`，既有回滚合同与测试未放宽；FAR 套件 **82 passed, 1 skipped**。
+- **bridge/launch**：`far_scan_bridge.py` 的 `~frame` 空值继承 incoming（空则 `map`）、显式可覆盖，输出 `/initial_path`
+  与 `/scan_planner/goal` 用全新 `Header`（复制 seq/stamp）不篡改 incoming（16 项 ALL PASS）；`scan_far_sim.launch`
+  移除 `waypoint_timeout_s=300` 规避，恢复 far_stack 默认 `10.0 s`。新安装代际
+  `f2521ea2bef977239213ab80e79f96796b688dd17f2e7ac457956daa6ed17308` 构建 rc=0、容器内 `verify_install` rc=0，
+  安装的 far_node/bridge/launch 与源码 sha256 一致。
+- **M1 仿真复跑**：经 Console 场景下发两次独立实跑均 **PASS**（API `run-20261218-152154-44dd0f`、UI
+  `run-20261218-152629-269bbc`）；次轮 `probe.json` verdict=PASS，BT `outcome=reached`、`/robot/scan/arrived=True`、
+  `gt_dist_to_goal_m=0.0897`、`est_dist_to_goal_m=0.1008`、`gt_travel_m=1.4332`、`est_travel_m=1.3962`，checks 全 true；
+  `/nav/3d/global/status` `rejected_results=0`、`stale_waypoints=0`、`bad_results=0`、`unassociated_waypoints=0`；
+  `waypoint_timeout_s: 10.0`，bridge 日志 `frame=auto(inherit)` → `resolved: map`。默认 10 s 下两点的静态滚动路径在到点后
+  因结果不再刷新触发一次 stale（`invalidations=1`），末帧 `ok=false, reason=E_FAR_CANCEL_UNACKED, points=0`，BT
+  `path_state=failed` 但 `outcome=reached`；全程无 `E_FAR_TERRAIN` / `E_FAR_REFERENCE_RESULT`，该末态如实登记不掩盖。
+- **Console 接入**：`scenarios.json` 新增 `far_scan`（`m1_official`/`bt`/`far_scan`/`navigate_with_planner.xml`/仅 `execute`），
+  `scenarios.py` 白名单命令经 `ros1-slam-sim` 容器隔离 ROS 11323 / Gazebo 11355（支持 `V8_FAR_SCAN_INSTALL_PREFIX`）；
+  `console.js`/`console.html`/README 同步字段禁用与提示；`test_scenarios_api.py`/`test_console_ui_features.py` 补正负控/
+  幂等/单活跃与 UI 断言。宿主 11 模块 **61 tests OK**、pytest 契约+地图 **21 passed**、ops **7 passed**、node **ALL PASS**；
+  `check_console.sh` 仅 `test_bt_config.py` 既有 2 FAIL（与 `00_v9.1_CONSOLE_USABLE_2026-12-15/test_bt_config_baseline_HEAD.txt`
+  逐行一致，nav_bt 不在本卡作用域未改）。
+- **出口/边界**：旧失败证据与 T-07 原件不回改；`scan_planner` 上游、冻结阈值/判据与 Safety/OPN-03 边界未改；
+  真机/ARM **NOT_RUN**；**R5-01 正式出口仍「未达」**；证据 `note/进度/00_专题/00_v9.1_FAR_SCAN_FIX_CONSOLE_2026-12-18/`。

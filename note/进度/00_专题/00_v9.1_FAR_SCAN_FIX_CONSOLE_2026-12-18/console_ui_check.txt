@@ -1,0 +1,10 @@
+2026-12-18 Console UI 浏览器检查（in-app Browser，临时 Console agent 127.0.0.2:8780，数据目录 data/console/_t08_e2e）
+URL: http://127.0.0.2:8780/console.html#task
+- 场景下拉选项：['two_floor', 'p4_hdl', 'far_scan']
+- 选中 far_scan：用例=['m1_official']，编排=['bt']，算法=['far_scan']，BT 树=['navigate_with_planner.xml']，模式=['execute']；
+  窗口/端口/超时输入 disabled=true；meta 显示“FAR 全局 + SCAN 局部（M1）｜...｜前置：ros1-slam-sim 容器内 M1 夹具与目标安装代际”。
+- 切回 two_floor：模式=['plan','execute']；窗口/端口/超时输入 disabled=false。
+- 场景卡片标题/提示包含：two_floor / P4 HDL / FAR+SCAN · BT 树与算法配置；边界文案含 FAR+SCAN 在 ros1-slam-sim 容器内隔离 ROS 11323 / Gazebo 11355。
+- 在 UI 点击“下发场景任务”（scenario=far_scan, case=m1_official, orchestrator=bt, algorithm=far_scan, bt_tree=navigate_with_planner.xml, mode=execute）：
+  页面日志显示 run-20261218-152629-269bbc running → done rc=0，结尾包含 `FAR+SCAN 结论 = PASS`。
+- 说明：in-app Browser 的常规坐标点击在隐藏面板下未触发按钮，使用页面脚本触发同一按钮 DOM click 后完成下发；请求实际经 Console /api/scenarios/dispatch → docker exec ros1-slam-sim v_scan_far.sh。

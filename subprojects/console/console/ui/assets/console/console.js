@@ -1972,11 +1972,15 @@
     el.scenarioMeta.textContent = scenario.label + ' ｜ ' + (scenario.description || '') +
       (needs ? ' ｜ 前置：' + needs : '');
     const windows = (scenarioState.catalog && scenarioState.catalog.windows) || [];
+    const usesWindow = scenario.id === 'two_floor';
     if (el.scenarioWindow) {
+      el.scenarioWindow.disabled = !usesWindow;
       el.scenarioWindow.placeholder = windows.length
         ? '窗口 ID（已注册：' + windows.map((item) => item.id).slice(0, 4).join(', ') + '…）'
         : 'two_floor execute 需先在 _window_receipt.tsv 注册窗口';
     }
+    if (el.scenarioPort) el.scenarioPort.disabled = !usesWindow;
+    if (el.scenarioTimeout) el.scenarioTimeout.disabled = !usesWindow;
   }
   function refreshScenarioOptions() {
     const catalog = scenarioState.catalog;

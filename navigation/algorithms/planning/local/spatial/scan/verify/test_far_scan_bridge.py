@@ -20,6 +20,13 @@ def check(cond, what):
     return 0 if cond else 1
 
 
+class FakeHeader(object):
+    def __init__(self, seq=0, stamp=None, frame_id=''):
+        self.seq = seq
+        self.stamp = stamp
+        self.frame_id = frame_id
+
+
 def main():
     failures = 0
     msg = path([(0.0, 0.0, 0.45), (-0.85, -1.25, 0.45)])
@@ -45,6 +52,24 @@ def main():
                       'goal updated on new waypoint')
     failures += check(bridge._parse_z('none') is None and bridge._parse_z(0.0) == 0.0,
                       'path_z parser handles none/0.0')
+    failures += check(bridge.resolve_frame('', 'map') == 'map',
+                      'auto frame inherits map from FAR header')
+    failures += check(bridge.resolve_frame('', 'far_world') == 'far_world',
+                      'auto frame inherits non-map incoming frame')
+    failures += check(bridge.resolve_frame(None, '') == 'map',
+                      'missing configured/incoming falls back to map')
+    failures += check(bridge.resolve_frame('map', 'far_world') == 'map',
+                      'explicit frame overrides incoming')
+    source = FakeHeader(7, 'stamp-1', 'map')
+    copied = bridge.copy_header(FakeHeader, source, 'map')
+    failures += check(copied is not source and copied.frame_id == 'map'
+                      and copied.seq == 7 and copied.stamp == 'stamp-1',
+                      'copy_header copies seq/stamp into a fresh header')
+    source.frame_id = 'far_world'
+    copied2 = bridge.copy_header(FakeHeader, source, 'far_world')
+    failures += check(source.frame_id == 'far_world' and copied2.frame_id == 'far_world'
+                      and copied2 is not source,
+                      'copy_header never mutates the incoming header')
     print('FAILED (%d)' % failures if failures else 'ALL PASS')
     return 1 if failures else 0
 

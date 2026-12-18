@@ -114,6 +114,38 @@
       "requires": [
         "外部 Gazebo + HDL 链（ROS master 11313）"
       ]
+    },
+    {
+      "id": "far_scan",
+      "label": "FAR 全局 + SCAN 局部（M1）",
+      "description": "FAR 全局路径经 far_scan_bridge 接入 SCAN 参考路径模式（navi_mode=3），M1 官方案例闭环；容器内隔离 ROS 11323 / Gazebo 11355，不启动 local_native 与 support_map。",
+      "container": "ros1-slam-sim",
+      "runner": "navigation/algorithms/planning/local/spatial/scan/verify/v_scan_far.sh",
+      "cases": [
+        {
+          "id": "m1_official",
+          "label": "M1 官方案例 goal=(-0.85,-1.25,0)"
+        }
+      ],
+      "orchestrators": [
+        "bt"
+      ],
+      "algorithms": [
+        {
+          "id": "far_scan",
+          "label": "FAR 全局 + SCAN 局部（navi_mode=3）",
+          "default": true
+        }
+      ],
+      "bt_trees": [
+        "navigate_with_planner.xml"
+      ],
+      "modes": [
+        "execute"
+      ],
+      "requires": [
+        "ros1-slam-sim 容器内 M1 夹具与目标安装代际"
+      ]
     }
   ]
 }

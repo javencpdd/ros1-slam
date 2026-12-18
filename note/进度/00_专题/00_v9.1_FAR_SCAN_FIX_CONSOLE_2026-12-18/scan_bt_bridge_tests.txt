@@ -1,0 +1,20 @@
+PASS  quadratic B-spline samples 120 points
+PASS  curve starts at first control point
+PASS  curve ends at last control point
+PASS  curve midpoint stays inside the hull
+PASS  empty control points rejected
+PASS  short knot vector rejected
+PASS  non-monotonic knots rejected
+PASS  path message keeps sampled points
+PASS  path frame set
+PASS  path quaternion set
+PASS  ready status json
+PASS  running status json
+PASS  cancel seq parsed
+PASS  hover goal matches itself
+PASS  hover goal within tol
+PASS  different goal not hover
+PASS  missing hover recorded = new goal
+PASS  missing goal = new goal
+PASS  bad cancel seq defaults to 0
+ALL PASS

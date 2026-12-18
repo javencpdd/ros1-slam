@@ -6,6 +6,7 @@
 
 七条必测对应计划 §三；末尾两条是跨包契约互检，防取消帧格式在两侧各自漂移。
 """
+import ast
 import json
 import math
 import sys
@@ -363,6 +364,20 @@ class ContractTests(unittest.TestCase):
         state = far_node.AdapterState()
         state.on_cancel(900000003)
         self.assertIsNone(state.on_ack(cancel_policy.ack_text(900000099, 'cancelled')))
+
+
+class MainClosureSafetyTests(unittest.TestCase):
+    def test_stale_cancel_does_not_rebind_world_frame(self):
+        # main() 里的 frame 是世界坐标系名，stale 支路不得把它重绑定成取消报文；
+        # 回归用 AST 钉住：main 内对 frame 的赋值只允许初始读取参数这一处。
+        source = Path(far_node.__file__).read_text(encoding='utf-8')
+        tree = ast.parse(source)
+        main = next(node for node in tree.body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'main')
+        stores = [node.lineno for node in ast.walk(main)
+                  if isinstance(node, ast.Name) and node.id == 'frame'
+                  and isinstance(node.ctx, ast.Store)]
+        self.assertEqual(len(stores), 1, 'unexpected frame stores: %r' % (stores,))
 
 
 if __name__ == '__main__':

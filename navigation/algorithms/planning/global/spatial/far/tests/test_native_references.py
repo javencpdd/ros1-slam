@@ -222,6 +222,61 @@ class FarReferenceTest(unittest.TestCase):
         self.assertIsNone(self.result(2, (1., 1., .51), 10.6))
         self.assertIsNone(self.result(3, (1., 1., .51), 11.1))
 
+    def test_reference_result_timestamp_skew_is_bounded_and_diagnosable(self):
+        # C++ FAR 与 Python 适配器各自缓存 /clock，生产时间可略超前接收时刻；
+        # 只容忍 RESULT_CLOCK_SKEW_S，超出仍拒绝并带 detail 可定位。
+        path, gait, text, _ = self.adapter.on_waypoint(
+            self.pose, (1., 1., .22), request_id=self.request_id,
+            now=10.5, result_gen=1, produced_at=10.5 + far.RESULT_CLOCK_SKEW_S * 0.4)
+        self.assertEqual(len(path), 2)
+        self.assertTrue(json.loads(text)['ok'])
+        reference = self.adapter.waypoint_reference('map', 10.5)
+        self.assertIsNotNone(reference)
+        self.assertEqual(reference['validity']['valid_from'], 10.5)
+        self.assertEqual(self.accept(reference, 10.5), 'running')
+
+        bad = far.AdapterState()
+        self.assertEqual(bad.on_task_identity({
+            'mission_id': 7, 'execution_generation': 5, 'frame': 'map',
+            'reference_identity': self.identity}, now=10.0), 'new')
+        bad.on_goal(self.goal)
+        bad.set_target(self.goal)
+        request_id = bad.next_request_id()
+        bad.on_goal_request(10.0)
+        _p, _g, late_text, _ = bad.on_waypoint(
+            self.pose, (1., 1., .22), request_id=request_id, now=10.5,
+            result_gen=1, produced_at=10.5 + far.RESULT_CLOCK_SKEW_S + 0.01)
+        late = json.loads(late_text)
+        self.assertEqual(late['reason'], 'E_FAR_REFERENCE_RESULT')
+        self.assertEqual(late['detail'], 'produced_after_receive')
+        self.assertGreaterEqual(bad.rejected_results, 1)
+        _p, _g, early_text, _ = bad.on_waypoint(
+            self.pose, (1., 1., .22), request_id=request_id, now=10.5,
+            result_gen=2, produced_at=self.identity['created_at'] - far.RESULT_CLOCK_SKEW_S - 0.01)
+        early = json.loads(early_text)
+        self.assertEqual(early['reason'], 'E_FAR_REFERENCE_RESULT')
+        self.assertEqual(early['detail'], 'produced_before_created')
+
+    def test_reference_result_past_skew_is_admitted_and_clamped(self):
+        _p, _g, text, _ = self.adapter.on_waypoint(
+            self.pose, (1., 1., .22), request_id=self.request_id, now=10.5,
+            result_gen=1, produced_at=self.identity['created_at'] - far.RESULT_CLOCK_SKEW_S * 0.4)
+        self.assertTrue(json.loads(text)['ok'])
+        reference = self.adapter.waypoint_reference('map', 10.5)
+        self.assertIsNotNone(reference)
+        self.assertGreaterEqual(reference['validity']['valid_from'], self.identity['created_at'])
+        self.assertEqual(self.accept(reference, 10.5), 'running')
+
+    def test_clock_rollback_rejects_with_diagnostic_even_with_skew(self):
+        self.assertIsNotNone(self.result(1, (1., 1., .22), 10.5))
+        self.assertIsNone(self.adapter.waypoint_reference('map', 11.0))
+        _p, _g, text, _ = self.adapter.on_waypoint(
+            self.pose, (1., 1., .51), request_id=self.request_id, now=10.6,
+            result_gen=2, produced_at=10.55)
+        payload = json.loads(text)
+        self.assertEqual(payload['reason'], 'E_FAR_REFERENCE_RESULT')
+        self.assertEqual(payload['detail'], 'clock_invalid')
+
     def test_direct_replacement_keeps_old_terminal_and_invalidates_consumer(self):
         frame = self.result(1, (1., 1., .22), 10.5)
         self.assertEqual(self.accept(frame, 10.5), 'running')

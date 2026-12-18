@@ -4,6 +4,7 @@ ROOT=${FAR_SCAN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../../.."
 RUN=${FAR_SCAN_RUN:-/tmp/far_scan_run}
 mkdir -p "$RUN"
 LOG="$RUN/harness.log"
+: > "$LOG"
 say(){ echo "[$(date '+%T')] $*" | tee -a "$LOG"; }
 note(){ echo "$*" | tee -a "$LOG"; }
 set +u
@@ -23,19 +24,10 @@ cleanup(){
   say "-- teardown --"
   rosnode kill -a >/dev/null 2>&1 || true
   sleep 2
-  for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done
-  pkill -f 'roslaunch.*scan_far_sim' 2>/dev/null || true
-  pkill -f 'roslaunch.*m2_gazebo' 2>/dev/null || true
-  pkill -f 'roslaunch.*m2_mapping' 2>/dev/null || true
-  pkill -f 'roslaunch.*70_scan' 2>/dev/null || true
-  pkill -f 'roslaunch.*60_safety' 2>/dev/null || true
-  pkill -f 'roslaunch.*mcl_3dl' 2>/dev/null || true
-  pkill -f far_scan_bridge.py 2>/dev/null || true
-  pkill -f p4_nav_probe.py 2>/dev/null || true
-  pkill -f gzserver 2>/dev/null || true
-  pkill -f scan_planner_node 2>/dev/null || true
-  pkill -f closed_loop_controller 2>/dev/null || true
-  pkill -f safe_cmd_vel_mux 2>/dev/null || true
+  for p in "${PIDS[@]:-}"; do
+    kill -- "-$p" 2>/dev/null || true
+    kill "$p" 2>/dev/null || true
+  done
   sleep 2
 }
 trap cleanup EXIT
@@ -46,12 +38,12 @@ if [ ! -f "$MAP_PCD" ]; then
     --output "$MAP_PCD" --transform 0,0,0.45,0,15 || { note "FATAL map pcd prepare failed"; exit 2; }
 fi
 say "== [0] start roscore ${ROS_MASTER_URI##*:} =="
-roscore -p "${ROS_MASTER_URI##*:}" > "$RUN/roscore.log" 2>&1 &
+setsid roscore -p "${ROS_MASTER_URI##*:}" > "$RUN/roscore.log" 2>&1 &
 PIDS+=($!)
 for i in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 rostopic list >/dev/null 2>&1 || { note "FATAL roscore not up"; exit 2; }
 say "== [1] launch FAR+SCAN stack =="
-roslaunch "$ROOT/navigation/robots/bringup/launch/scan_far_sim.launch" map_pcd:="$MAP_PCD" > "$RUN/stack.log" 2>&1 &
+setsid roslaunch "$ROOT/navigation/robots/bringup/launch/scan_far_sim.launch" map_pcd:="$MAP_PCD" > "$RUN/stack.log" 2>&1 &
 PIDS+=($!)
 wait_topic(){
   local t=$1 deadline=$((SECONDS + ${2:-180}))
@@ -67,13 +59,13 @@ for t in /clock /rslidar_points /Odometry /sim/odom_gt /mcl_3dl/amcl_pose /nav/l
   if wait_topic "$t" 180; then note "topic ready: $t"; else note "topic MISSING: $t"; fi
 done
 say "== [2] start far_scan_bridge =="
-python3 "$ROOT/navigation/algorithms/planning/local/spatial/scan/scripts/far_scan_bridge.py" \
+setsid python3 "$ROOT/navigation/algorithms/planning/local/spatial/scan/scripts/far_scan_bridge.py" \
   _far_path_topic:=/nav/3d/global/path _initial_path_topic:=/initial_path \
-  _scan_goal_topic:=/scan_planner/goal _frame:=world _path_z:=0.0 > "$RUN/bridge.log" 2>&1 &
+  _scan_goal_topic:=/scan_planner/goal _path_z:=0.0 > "$RUN/bridge.log" 2>&1 &
 PIDS+=($!)
 sleep 2
 say "== [3] start probe and send goal =="
-python3 "$ROOT/scripts/verify/p4_nav_probe.py" --goal-x ${FAR_SCAN_GOAL_X:--0.85} --goal-y ${FAR_SCAN_GOAL_Y:--1.25} --duration ${FAR_SCAN_PROBE_S:-70} --pose-topic /nav/local/pose --out "$RUN/probe.json" > "$RUN/probe_stdout.txt" 2>&1 &
+setsid python3 "$ROOT/scripts/verify/p4_nav_probe.py" --goal-x ${FAR_SCAN_GOAL_X:--0.85} --goal-y ${FAR_SCAN_GOAL_Y:--1.25} --duration ${FAR_SCAN_PROBE_S:-70} --pose-topic /nav/local/pose --out "$RUN/probe.json" > "$RUN/probe_stdout.txt" 2>&1 &
 PROBE_PID=$!
 sleep 4
 python3 "$ROOT/scripts/verify/bt_goal_once.py" --x ${FAR_SCAN_GOAL_X:--0.85} --y ${FAR_SCAN_GOAL_Y:--1.25} --z 0.0 --frame map \

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import shlex
 from pathlib import Path
@@ -259,5 +260,37 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
         plan.update(argv=argv, preview=shlex.join(argv),
                     output_path=str(ev_dir), container=scenario['container'])
+        return plan
+    if scenario['id'] == 'far_scan':
+        if normalized['mode'] != 'execute':
+            raise ScenarioError('far_scan supports execute mode only')
+        case = normalized['case']
+        if case != 'm1_official':
+            raise ScenarioError('unsupported far_scan case')
+        ev_dir = host_dir / 'far_scan'
+        try:
+            rel = ev_dir.resolve().relative_to(root).as_posix()
+        except ValueError as error:
+            raise ScenarioError('execute mode data dir must be inside the repository') from error
+        container_ev = container_root + '/' + rel
+        env_args = [
+            'FAR_SCAN_ROOT=' + container_root,
+            'FAR_SCAN_RUN=' + container_ev,
+            'FAR_SCAN_ROS_PORT=11323',
+            'FAR_SCAN_GAZEBO_PORT=11355',
+            'FAR_SCAN_GOAL_X=-0.85',
+            'FAR_SCAN_GOAL_Y=-1.25',
+            'FAR_SCAN_PROBE_S=70',
+        ]
+        install_prefix = os.environ.get('V8_FAR_SCAN_INSTALL_PREFIX', '').strip()
+        if install_prefix:
+            env_args.append('FAR_SCAN_INSTALL_PREFIX=' + install_prefix)
+        inner = ('cd %s && exec env %s bash %s'
+                 % (shlex.quote(container_root),
+                    ' '.join(shlex.quote(item) for item in env_args),
+                    shlex.quote(container_root + '/' + scenario['runner'])))
+        argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
+        plan.update(argv=argv, preview=shlex.join(argv),
+                    output_path=str(ev_dir / 'probe.json'), container=scenario['container'])
         return plan
     raise ScenarioError('unsupported scenario')

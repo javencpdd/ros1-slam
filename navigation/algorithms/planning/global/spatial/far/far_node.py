@@ -68,6 +68,9 @@ STALE_GOAL_GUARD_S = 5.0
 STALE_GOAL_NEAR_M = 0.75
 # 结果与请求的时间比较容差（秒）：同一帧内 FAR 可能先发 path 再被我们读到
 PATH_ASSOC_SLACK_S = 0.05
+# 结果生产时间与适配器接收时钟的容差（秒）：FAR(C++) 与适配器(Python)各自缓存
+# /clock，同一结果可能带几十毫秒的正偏差；只容忍小幅偏差，不改变时钟回滚判据。
+RESULT_CLOCK_SKEW_S = 0.05
 # 结果从生产到被处理的最大允许时延（秒）：超过即视为过期（由生产时间算，不看接收时间）
 RESULT_MAX_AGE_S = 1.0
 ARRIVAL_R_XY_M = 0.25      # 到达判据的水平半径（米）：与 BT 树 WaitArrival 的 distance 同值
@@ -847,13 +850,16 @@ class AdapterState:
         now = 0.0 if now is None else float(now)
         identity = self.reference_identity
         if identity is not None:
-            if (not self._observe_reference_clock(now)
-                    or identity['execution_generation'] != self.mission['execution_generation']
-                    or type(result_gen) is not int or result_gen <= 0
-                    or produced_at is None or not math.isfinite(produced_at)
-                    or not identity['created_at'] <= produced_at <= now):
+            rejection = self._reference_rejection(identity, now, result_gen, produced_at)
+            if rejection is not None:
                 self.rejected_results += 1
-                return [], [], status_json(False, 0, 'E_FAR_REFERENCE_RESULT'), None
+                extra = {'detail': rejection}
+                if produced_at is not None and math.isfinite(produced_at):
+                    extra['produced_at'] = round(float(produced_at), 6)
+                extra['created_at'] = round(float(identity['created_at']), 6)
+                if math.isfinite(now):
+                    extra['received_at'] = round(float(now), 6)
+                return [], [], status_json(False, 0, 'E_FAR_REFERENCE_RESULT', **extra), None
         # All outputs and the cached reference share the same admission check.
         ok, reason = self._gate(waypoint, request_id, now, result_gen, produced_at)
         if not ok:
@@ -881,6 +887,21 @@ class AdapterState:
                                                      goal_z=(None if (self.path_goal or self.target) is None
                                                              else round(float((self.path_goal or self.target)[2]), 6)),
                                                      waypoint_z=round(float(_xyz(waypoint)[2]), 6)), payload
+
+    def _reference_rejection(self, identity, now, result_gen, produced_at):
+        if not self._observe_reference_clock(now):
+            return 'clock_invalid'
+        if identity['execution_generation'] != self.mission['execution_generation']:
+            return 'generation_mismatch'
+        if type(result_gen) is not int or result_gen <= 0:
+            return 'bad_result_generation'
+        if produced_at is None or not math.isfinite(produced_at):
+            return 'missing_produced_at'
+        if produced_at < identity['created_at'] - RESULT_CLOCK_SKEW_S:
+            return 'produced_before_created'
+        if produced_at > now + RESULT_CLOCK_SKEW_S:
+            return 'produced_after_receive'
+        return None
 
     def _observe_reference_clock(self, now):
         if (self.reference_clock_invalid or not math.isfinite(now)
@@ -935,8 +956,10 @@ class AdapterState:
             state, reason = 'completed', 'ARRIVED'
         elif self.last_waypoint is not None and self.cache_request_id == self.request_id:
             produced = self.cache_produced_at
-            if (produced is None or not math.isfinite(produced) or produced < identity['created_at']
-                    or produced > now or not all(math.isfinite(v) for v in self.last_waypoint)):
+            if (produced is None or not math.isfinite(produced)
+                    or produced < identity['created_at'] - RESULT_CLOCK_SKEW_S
+                    or produced > now + RESULT_CLOCK_SKEW_S
+                    or not all(math.isfinite(v) for v in self.last_waypoint)):
                 return None
             if now >= produced + RESULT_MAX_AGE_S:
                 state, reason = 'unknown', 'E_FAR_RESULT_EXPIRED'
@@ -945,6 +968,9 @@ class AdapterState:
                 start, stop = produced, produced + RESULT_MAX_AGE_S
                 if deadline is not None:
                     stop = min(stop, deadline)
+                # 消费者 StreamCursor 要求 created_at <= valid_from <= now；
+                # 生产时钟略超前时把起始时刻钳到接收时刻，不倒退。
+                start = min(max(start, identity['created_at']), now)
             else:
                 return None
         else:
@@ -1420,8 +1446,9 @@ def main():
         if stale_status is not None:
             publish_status(stale_status)
             # 航点断了就自己发一次取消（故障停止手段），并记住 seq 等 ack
-            _seq, frame = state.request_cancel(now, 'far_waypoint_stale')
-            cancel_pub.publish(String(data=frame))
+            # 独立变量：frame 是 main 闭包里的世界坐标系名，绝不能被取消报文覆盖
+            _cancel_seq, cancel_payload = state.request_cancel(now, 'far_waypoint_stale')
+            cancel_pub.publish(String(data=cancel_payload))
             # ★失效广播：单独一帧、revision 前进、poses 清空★（安全信号不参与去重/限频）
             invalidation = state.invalidate('far_waypoint_stale')
             if invalidation is not None:

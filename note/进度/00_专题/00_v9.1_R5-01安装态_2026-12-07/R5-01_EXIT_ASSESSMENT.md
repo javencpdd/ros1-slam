@@ -506,3 +506,19 @@
   有限在线切片仅限仿真/测试任务、不接真机/ARM、评估恒 `grants_motion=false`。
 - **状态/出口**：离线 `traversability.public` PASS 保持；在线消费者未实现/未验收（**NOT_RUN**），不写 PASS；R5-01 正式出口仍「未达」，
   真机/ARM NOT_RUN，Safety 最终许可与冻结阈值不变。
+
+### 2b.24 T-20261218-08：FAR+SCAN 接入 Console/验收与 far_node 根因修复（2026-12-18）
+
+- **根因闭环**：FAR stale 支路不再覆盖世界系 `frame`（新增 AST 回归）；身份瞬时拒绝由 C++/Python `/clock` 缓存
+  数十毫秒正偏差引起，最小修复为 0.05 s 有界容差 + `detail` 诊断 + `valid_from` 钳位，时钟回滚仍严格拒绝，
+  既有回滚合同单测不放宽（FAR 82 passed/1 skipped）。`far_scan_bridge` 帧语义改为默继承 incoming + 新 Header
+  不篡改输入（16 项 ALL PASS）；`scan_far_sim.launch` 恢复默认 `waypoint_timeout_s=10.0`；新安装代际
+  `f2521ea2…` 构建与 `verify_install` 均 rc=0，安装物与源码 sha256 一致。
+- **实跑/接线**：Console 场景目录/API/UI 接入 `far_scan`，隔离端口运行 `v_scan_far.sh` 的两次独立 M1 官方案例
+  （API 与 UI 各一次）均 PASS；次轮 `gt=0.0897 m`、`est=0.1008 m`、`bt_outcome=reached`、`rejected_results=0`、
+  `stale_waypoints=0`，无 `E_FAR_TERRAIN`/`E_FAR_REFERENCE_RESULT`；默认 10 s 下到点后 stale 触发一次
+  `invalidations=1`，末帧 `E_FAR_CANCEL_UNACKED`/`points=0`（`path_state=failed`、`outcome=reached`）如实保留。
+  Console 宿主 61 unittest + 21 pytest + 7 ops + node 全 PASS；`test_bt_config.py` 2 FAIL 与既有 HEAD baseline
+  逐行一致（nav_bt 不在作用域，未改）；旧失败证据、T-07 原件、`scan_planner` 上游与冻结阈值未改。
+- **出口**：**R5-01 正式出口仍「未达」**（全矩阵其余适用项未全闭合）；真机/ARM **NOT_RUN**；只 commit 不 push；
+  证据 `note/进度/00_专题/00_v9.1_FAR_SCAN_FIX_CONSOLE_2026-12-18/`。
