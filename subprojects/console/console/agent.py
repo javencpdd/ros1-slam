@@ -1170,6 +1170,18 @@ def start_stack(stack, selected_world=None, allow_stale=False):
         if not allow_stale:
             return False, ('stale pidfile (pid %s)：进程身份不符或已退出；'
                            '先 stop/手工清场再启动' % pid)
+        if not pid or not str(pid).isdigit():
+            return False, 'stale pidfile invalid pid %r；拒绝自动清理' % (pid,)
+        try:
+            probe = docker(['exec', stack['container'], 'bash', '-lc',
+                            'if kill -0 -- -%s 2>/dev/null; then echo alive; else echo dead; fi'
+                            % pid], timeout=5)
+            alive = (probe.stdout or '').strip() == 'alive'
+        except (OSError, subprocess.SubprocessError) as error:
+            return False, 'stale pidfile probe failed: %s' % error
+        if alive:
+            return False, ('stale pidfile (pid %s) 进程组仍存活；拒绝自动清理，'
+                           '请人工确认后清场' % pid)
         try:
             pidfile, _log = stack_paths(name)
             docker(['exec', stack['container'], 'bash', '-lc',

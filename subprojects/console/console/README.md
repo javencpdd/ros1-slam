@@ -120,7 +120,7 @@ bash subprojects/console/console/start_agent.sh --start
 | --- | --- | --- |
 | `sim_m1` | `mapping_save` 自由工具 | m1_world + lidar/carrier，mapping_save 的前置 world |
 | `mapping_save` | ②自由仿真工具 `mapping_save` | super_lio 默认，停机由适配层导出并保存原始 PCD 到 `data/console/saved_maps/archive/` |
-| `stairstudy` | ①`sim_world_test_yard` | 统一测试场 `test_yard`（8 件单资产同场），可观察/录包/体素 |
+| `stairstudy` | ①`sim_world_test_yard` | 统一测试场 `test_yard`（8 件单资产同场），可观察/录包（雷达话题 `/livox/lidar`）；不支持服务端体素 |
 | `sim_nist_s020x170` | ①`sim_world_nist_s020x170` | NIST 楼梯 120 缩放世界，world-only，不含机器人/雷达，不支持 bag/voxel |
 | `loc_sim_hdl` | ①`loc_sim_hdl` | HDL 仿真定位观察（R5-01 发散阻塞在册，不代表定位通过），可录包/体素 |
 | `bag_record` | 工具任务勾选 `record_bag` | 录到 `data/bags/`（lz4、分卷）；停机 agent 发 SIGINT 收尾写索引 |
@@ -132,13 +132,10 @@ bash subprojects/console/console/start_agent.sh --start
 ## 页面能力
 
 - **地图/参考预览与任务**：读取 `ui/assets/data/maps.json`（覆盖全部 8 个展示 world，每 world 一条）：
-  - `support_map`（`two_floor_nav`→open、`nist_stairs`→nist_stairs_120_s020x170）：可点选目标，
-    保留“地图与运行 world 一致”人工 guard；
-  - `reference_preview`（其余 6 世界：`m1_world`/`m1_world_v2`/`demo_two_floor`/`blocked`/`ramp_scan10`/`test_yard`，由 `worlds/<id>.json` 场景几何渲染）：**只读参考预览，非规划底图**，
-    加目标/设起点/发送/交给行为树/guard 控件全部禁用，页面明确标注只读原因。
-  页面可订阅实时 `/cloud_registered` 或 `/rslidar_points`，叠加路径/TF 位姿；多目标状态机按 BT
-  `/nav/bt/status` 回执推进并记录逐目标耗时/路径/终点误差；**目标接口只保留 3D：`/nav/bt/goal`**
-  （BT→goal_gate→`/nav/3d/global/goal`），起点发 `/nav/3d/global/start`；3D 无独立 cancel（用急停/作业单）。
+  - `support_map`（`two_floor_nav`→open、`nist_stairs`→nist_stairs_120_s020x170）：仅供预览/参考；
+  - `reference_preview`（其余 6 世界：`m1_world`/`m1_world_v2`/`demo_two_floor`/`blocked`/`ramp_scan10`/`test_yard`，由 `worlds/<id>.json` 场景几何渲染）：**只读参考预览，非规划底图**；
+  - 地图卡已改为只读预览：手动加目标/设起点/发送/交给行为树/guard 控件隐藏并停用，避免绕过任务台执行链。
+  页面可订阅实时 `/cloud_registered` 或 `/rslidar_points`，叠加路径/TF 位姿；测试执行统一走①固定测试任务与②自由场景测试（含自由仿真工具任务）。
   旧 2D MBF 后端与旧地图编辑/重栅格/隐藏/恢复已删除。
 - **3D 场景**：加载 `ui/assets/data/worlds/*.json` 的实体 box（可含 DAE 三角网格），在同一
   canvas 切换“点云/实体/叠加”；实体来自 SDF 精确几何，未解析的 mesh/模型库 include 在生成

@@ -74,6 +74,23 @@ class DeployGuardTest(unittest.TestCase):
         self.assertFalse(any('kill -' in c for c in calls))
 
 
+    def test_allow_stale_refuses_live_process_group(self):
+        self.agent.stack_state = lambda stack: ('stale', '4242', None)
+        calls = []
+
+        def fake_docker(args, timeout=20):
+            joined = ' '.join(args)
+            calls.append(joined)
+            if 'kill -0 -- -4242' in joined:
+                return types.SimpleNamespace(returncode=0, stdout='alive\n', stderr='')
+            return types.SimpleNamespace(returncode=0, stdout='', stderr='')
+
+        self.agent.docker = fake_docker
+        ok, message = self.agent.start_stack(self.stack(), allow_stale=True)
+        self.assertFalse(ok)
+        self.assertIn('进程组仍存活', message)
+        self.assertFalse(any('nohup' in call for call in calls))
+
     def test_master_url_and_unreachable_probe(self):
         self.assertEqual(self.agent.parse_master_url('http://roscore:11312'),
                          ('roscore', 11312))

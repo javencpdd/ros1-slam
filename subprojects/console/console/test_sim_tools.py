@@ -135,6 +135,16 @@ class SimToolExecutionTest(unittest.TestCase):
                 self.assertEqual(state['task_kind'], 'free')
                 self.assertTrue(Path(state['output_path']).is_file())
                 self.assertFalse(agent.TOOL_RUNS)
+                code2, payload2 = agent.launch_sim_tool_task('127.0.0.1', {
+                    'idempotency_key': 'key-tool-launch-01',
+                    'tool': 'mapping_save', 'duration_s': 5,
+                    'record_bag': False, 'voxel_stream': False,
+                    'task_kind': 'free', 'task_id': 'free_tool_mapping_save',
+                    'task_label': '自由场景测试 / mapping_save',
+                })
+                self.assertEqual(code2, 200)
+                self.assertTrue(payload2['duplicate'])
+                self.assertEqual(payload2['run']['run_id'], run_id)
 
 
 class SimToolApiTest(AgentServerTestCase):

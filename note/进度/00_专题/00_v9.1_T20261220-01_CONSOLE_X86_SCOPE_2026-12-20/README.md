@@ -27,6 +27,8 @@
   - `loc_sim_hdl`：`run-20261220-033503-e5897b`，`done rc=0`，启停成功。
   - 旧公开接口 `/api/stacks`、`/api/stacks/sim_m1/log`、POST start 均返回 404；任务后容器无 `roslaunch/rosmaster/gazebo/voxel_stream/rosbag record` 残留（逐次核对）。
 - 浏览器（内置 Browser）核对：页签 6 个，无作业栈；①任务列表含 `sim_world_test_yard`/`sim_world_nist_s020x170`/`loc_sim_hdl`；②自由场景含「自由仿真工具任务」`mapping_save`、时长、bag/voxel 勾选，并显示最近 run 日志。
+- 首轮实跑排障（如实记录，未作为最终证据）：`run-20261220-032924-cd75c1` 启动失败因容器旧 `simulation/ws/devel/setup.bash` 指向不存在的 `/opt/simrepo`；改为优先 source 安装代际 setup 后，`run-20261220-033056-b83f34` 因前次失败遗留 stale pidfile 被拒（随后加入受管任务 stale 清理/存活检查）；`run-20261220-033235-70c913` 因 stairstudy ready topic 误写 `/rslidar_points` 超时（改为实际 `/livox/lidar`）。最终成功读数如下。
+- 首轮独立 L1 复核（commit `a57000cd`）结论 PASS（0 blocker / 3 medium / 4 low），3 个 medium 已修复：地图卡改为只读预览（隐藏目标/发送控件，画布点击仅提示在任务卡下发）；`start_stack(allow_stale=True)` 先探测 stale pid 进程组，仍存活时拒绝自动清理；Console README 明确 test_yard 不支持服务端体素。补充幂等重复键与 stale 存活负控单测；二轮复核见 `L1_独立复核报告_round2.md`。
 - 真机/ARM NOT_RUN；未改阈值/判据；旧失败证据与旧账本条目不改；只 commit 不 push。
 
 ## 3. 证据文件

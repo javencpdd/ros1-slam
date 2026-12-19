@@ -2940,7 +2940,7 @@
     el.canvas.addEventListener('click', (event) => {
       const point = canvasPoint(event);
       if (!point) return;
-      if (clickMode === 'start') setStart(point); else addGoal(point);
+      log('地图卡为只读预览，手动目标已停用；请在「① 固定测试任务」或「② 自由场景测试」下发', 'err');
     });
     el.send.addEventListener('click', sendSelected);
     el.sendAll.addEventListener('click', sendAll);
