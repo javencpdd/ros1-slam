@@ -1872,8 +1872,6 @@ int main(int argc, char** argv)
   factory.registerNodeType<RequestPath>("RequestPath");
   factory.registerNodeType<WaitForPath>("WaitForPath");
   factory.registerNodeType<FollowPath>("FollowPath");
-  // Legacy alias so navigate_single_goal.xml still loads.
-  factory.registerNodeType<FollowPath>("SendGoal");
   factory.registerNodeType<WaitArrival>("WaitArrival");
   factory.registerNodeType<Dwell>("Dwell");
   factory.registerNodeType<Stop>("Stop");

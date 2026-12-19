@@ -26,7 +26,7 @@ class ConsoleFeaturesApiTest(AgentServerTestCase):
         code, listing = request('GET', self.base + '/api/bt/trees')
         self.assertEqual(code, 200)
         names = {item['name'] for item in listing['trees']}
-        self.assertIn('navigate_with_planner.xml', names)
+        self.assertEqual(names, {'navigate_with_planner.xml'})
         code, tree = request(
             'GET', self.base + '/api/bt/tree?name=navigate_with_planner.xml')
         self.assertEqual(code, 200)
@@ -35,6 +35,8 @@ class ConsoleFeaturesApiTest(AgentServerTestCase):
             'GET', self.base + '/api/bt/tree?name=' + urllib.parse.quote('../stacks.json'))
         self.assertEqual(code, 400)
         code, _ = request('GET', self.base + '/api/bt/tree?name=missing.xml')
+        self.assertEqual(code, 404)
+        code, _ = request('GET', self.base + '/api/bt/tree?name=navigate_single_goal.xml')
         self.assertEqual(code, 404)
 
     def test_capability_trials_summary_and_route(self):

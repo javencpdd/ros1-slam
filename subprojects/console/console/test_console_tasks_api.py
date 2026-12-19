@@ -64,6 +64,9 @@ class TestTasksApiTest(AgentServerTestCase):
                          {'mapping', 'localization', 'global', 'local'})
         self.assertEqual({opt['id'] for opt in free['algorithms']['global']},
                          {'support', 'pct'})
+        self.assertEqual(free['bt_trees'], [{'id': 'navigate_with_planner.xml',
+                                             'name': 'navigate_with_planner.xml',
+                                             'label': 'navigate_with_planner.xml'}])
         self.assertTrue(free['initial_points'] and free['goal_points'])
 
     def test_prepare_fixed_two_floor_uses_bt_and_only_declared_params(self):
@@ -73,7 +76,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'params': {
                 'global': 'PCT 断层（洁净室 CPU）', 'local': 'local_native',
                 'localization': 'carrier', 'initial_pose': '5.0,1.0,0.2,0.0',
-                'bt_tree': 'navigate_single_goal.xml', 'visualize': True,
+                'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
             },
         }, root=REPO)
         self.assertEqual(prepared['kind'], 'scenario')
@@ -83,7 +86,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(req['algorithm'], 'pct')
         self.assertEqual(req['roles'], {'mapping': 'prebuilt_map', 'localization': 'carrier',
                                         'global': 'pct', 'local': 'local_native'})
-        self.assertEqual(req['bt_tree'], 'navigate_single_goal.xml')
+        self.assertEqual(req['bt_tree'], 'navigate_with_planner.xml')
         self.assertEqual(req['window_id'], 'T20261219-BT-upstairs')
         self.assertEqual(req['initial_pose'], [5.0, 1.0, 0.2, 0.0])
         self.assertTrue(req['visualize'])
@@ -128,7 +131,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'goal_pose': [5.1, 1.1, 0.0, 0.0],
             'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
                            'global': 'PCT 断层（洁净室 CPU）', 'local': 'local_native'},
-            'bt_tree': 'navigate_single_goal.xml', 'visualize': True,
+            'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
         }, root=REPO)
         req = prepared['scenario_request']
         self.assertEqual(req['task_kind'], 'free')
@@ -155,6 +158,11 @@ class TestTasksApiTest(AgentServerTestCase):
              'algorithms': {'global': 'missing'}},
             {'flow': 'free', 'idempotency_key': 'key-bad-0007', 'scene': 'two_floor_open',
              'bt_tree': 'missing.xml'},
+            {'flow': 'free', 'idempotency_key': 'key-bad-0007b', 'scene': 'two_floor_open',
+             'bt_tree': 'navigate_single_goal.xml'},
+            {'flow': 'fixed', 'idempotency_key': 'key-bad-0007c',
+             'task_id': 'two_floor_upstairs',
+             'params': {'bt_tree': 'navigate_single_goal.xml'}},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0008', 'task_id': 'r5_matrix',
              'params': {'generation': 'bad'}},
             {'flow': 'bad', 'idempotency_key': 'key-bad-0009'},

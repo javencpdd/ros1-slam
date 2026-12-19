@@ -13,7 +13,7 @@ TWO_FLOOR_WINDOWS = {
     'upper_detour': 'T20261219-BT-upper_detour',
     'blocked': 'T20261219-BT-blocked',
 }
-BT_TREES = ('navigate_with_planner.xml', 'navigate_single_goal.xml')
+BT_TREES = ('navigate_with_planner.xml',)
 GLOBAL_OPTIONS = [
     {'id': 'support', 'name': 'support', 'label': 'Support 3D 支撑图'},
     {'id': 'pct', 'name': 'pct', 'label': 'PCT 断层（洁净室 CPU）'},

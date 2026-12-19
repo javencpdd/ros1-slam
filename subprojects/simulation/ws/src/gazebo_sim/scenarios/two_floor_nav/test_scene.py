@@ -255,7 +255,7 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(cli.parse_pose('5,1,0,0'), (5.0, 1.0, 0.0, 0.0))
         with self.assertRaises(ValueError):
             cli.parse_pose('1,2,3')
-        plan = cli.plan_case('upstairs', algorithm='pct', bt_tree='navigate_single_goal.xml',
+        plan = cli.plan_case('upstairs', algorithm='pct', bt_tree='navigate_with_planner.xml',
                              initial_pose=(-6.0, 1.0, 1.6, 0.0),
                              goal_pose=(5.1, 1.1, 0.0, 0.0))
         self.assertTrue(plan['ok'])
@@ -264,6 +264,8 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(plan['task']['goal']['surface_hint'], 'ground_floor')
         with self.assertRaises(ValueError):
             cli._goal_surface('upstairs', 1.36)
+        with self.assertRaises(ValueError):
+            cli.plan_case('upstairs', bt_tree='navigate_single_goal.xml')
 
     def test_default_cli_does_not_start_runtime_or_write_files(self):
         with mock.patch.object(cli.subprocess, 'run', side_effect=AssertionError('unexpected subprocess')):

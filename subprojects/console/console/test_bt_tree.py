@@ -16,8 +16,7 @@ class BtTreeTests(unittest.TestCase):
         payload = bt_tree.list_trees()
         self.assertTrue(payload['ok'])
         names = {item['name'] for item in payload['trees']}
-        self.assertIn('navigate_with_planner.xml', names)
-        self.assertIn('navigate_single_goal.xml', names)
+        self.assertEqual(names, {'navigate_with_planner.xml'})
         self.assertEqual(payload['default'], 'navigate_with_planner.xml')
 
     def test_load_default_tree_structure_and_status_names(self):
@@ -42,9 +41,11 @@ class BtTreeTests(unittest.TestCase):
         self.assertTrue(tree['node_count'] > 5)
 
     def test_name_with_or_without_extension(self):
-        with_ext = bt_tree.load_tree('navigate_single_goal.xml')
-        without = bt_tree.load_tree('navigate_single_goal')
+        with_ext = bt_tree.load_tree('navigate_with_planner.xml')
+        without = bt_tree.load_tree('navigate_with_planner')
         self.assertEqual(with_ext['sha256'], without['sha256'])
+        with self.assertRaises(bt_tree.TreeError):
+            bt_tree.load_tree('navigate_single_goal.xml')
 
     def test_rejects_traversal_and_unknown_names(self):
         for name in ('../stacks.json', '/etc/passwd', 'foo/bar.xml', '..', '.hidden'):

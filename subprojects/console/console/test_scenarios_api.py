@@ -68,16 +68,15 @@ class ScenariosApiTest(AgentServerTestCase):
                          {'scan_planner'})
         self.assertEqual({o['id'] for o in by_id['p4_hdl']['roles']['global']},
                          {'support', 'far'})
-        self.assertIn('navigate_single_goal.xml', by_id['two_floor']['bt_trees'])
-        self.assertIn('navigate_with_planner.xml', by_id['two_floor']['bt_trees'])
+        self.assertEqual(by_id['two_floor']['bt_trees'], ['navigate_with_planner.xml'])
         self.assertIsInstance(payload['runs'], list)
         code, runs = request('GET', self.base + '/api/scenarios/runs')
         self.assertEqual(code, 200)
         self.assertTrue(runs['ok'])
 
-    def test_plan_dispatch_pct_and_tree_override_completes(self):
+    def test_plan_dispatch_pct_completes(self):
         body = self.body(key='scenario-key-0002', algorithm='pct',
-                         bt_tree='navigate_single_goal.xml')
+                         bt_tree='navigate_with_planner.xml')
         code, created = request('POST', self.base + '/api/scenarios/dispatch', body)
         self.assertEqual(code, 202, created)
         run_id = created['run']['run_id']
@@ -95,7 +94,7 @@ class ScenariosApiTest(AgentServerTestCase):
         result = json.loads(Path(state['output_path']).read_text(encoding='utf-8'))
         self.assertTrue(result['ok'])
         self.assertEqual(result['algorithm'], 'pct')
-        self.assertEqual(result['bt_tree'], 'navigate_single_goal.xml')
+        self.assertEqual(result['bt_tree'], 'navigate_with_planner.xml')
         with open(state['log_path'], encoding='utf-8') as handle:
             self.assertTrue(handle.read().strip())
         code, again = request('POST', self.base + '/api/scenarios/dispatch', body)
@@ -103,13 +102,14 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertTrue(again['duplicate'])
         self.assertEqual(again['run']['run_id'], run_id)
         conflict = self.body(key='scenario-key-0002', algorithm='support',
-                             bt_tree='navigate_single_goal.xml')
+                             bt_tree='navigate_with_planner.xml')
         self.assertEqual(request('POST', self.base + '/api/scenarios/dispatch', conflict)[0], 409)
 
     def test_invalid_dispatch_rejected(self):
         url = self.base + '/api/scenarios/dispatch'
         for over in ({'scenario': 'unknown'}, {'case': 'inspection'},
                      {'bt_tree': 'missing.xml'}, {'bt_tree': 'x;rm'},
+                     {'bt_tree': 'navigate_single_goal.xml'},
                      {'orchestrator': 'direct'}, {'orchestrator': 'magic'}, {'algorithm': 'far'},
                      {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'support',
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'plan'},
@@ -167,14 +167,14 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('GRAPH=', joined)
         self.assertIn('EV_ROOT=', joined)
         two = dict(p4, scenario='two_floor', case='upstairs', algorithm='pct',
-                   bt_tree='navigate_single_goal.xml', mode='execute', window_id='win-1',
+                   bt_tree='navigate_with_planner.xml', mode='execute', window_id='win-1',
                    port=11657)
         plan = scenarios.build_dispatch(
             two, root=REPO, data_dir=REPO / 'data/console', run_id='run-20261217-000002',
             container_root='/opt/ros1-slam')
         joined = ' '.join(plan['argv'])
         self.assertIn('--algorithm pct', joined)
-        self.assertIn('--bt-tree navigate_single_goal.xml', joined)
+        self.assertIn('--bt-tree navigate_with_planner.xml', joined)
         self.assertIn('--window-id win-1', joined)
         self.assertIn('--execute', joined)
 

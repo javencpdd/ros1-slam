@@ -37,10 +37,14 @@ bash subprojects/console/console/start_agent.sh --start
 - **旧接口兼容**：`/api/scenarios*` 与 `/api/r5/*` 仍保留供旧测试/脚本使用，但 `direct` 一律拒绝、two_floor 只走 BT；
   原 ⑦ R5 页签已合并到固定任务入口（R5 摘要仍可由 `/api/r5/summary` 读取）。
 
+2026-12-19 起清理（T-20261219-06）：
+- 删除历史简化树 `navigate_single_goal.xml` 与 `bt_console` 的 `SendGoal` 兼容别名；任务台固定任务/自由场景、
+  `/api/scenarios` 目录、`two_floor_nav.py --bt-tree` 与 BT 树只读接口统一只保留 `navigate_with_planner.xml`
+  完整 Nav2 风格编排树，旧树名/未知树名均被拒绝。
+
 2026-12-19 起修复（T-20261219-05）：
 - live relay 使用 `--pid-file`（容器内 `<run>/live.json.pid`）记录 PID，任务结束由 `_stop_live_relay` 经 `docker exec`
-  `TERM`/`KILL` 并清理 pid 文件（不再用 `pkill -f --tag`）；`docker-compose.yml` 的 `sim-viz` 显式挂载 `archive`；
-  `navigate_single_goal.xml` 在 `CheckLocalization` 后执行 `RequestPath`/`WaitForPath` 再 `SendGoal`，使局部规划任务身份可用。
+  `TERM`/`KILL` 并清理 pid 文件（不再用 `pkill -f --tag`）；`docker-compose.yml` 的 `sim-viz` 显式挂载 `archive`。
 
 2026-12-17 起新增（T-20261217-02）：
 - **场景测试任务下发**：`GET /api/scenarios`（场景/用例/算法/BT 树/模式目录 + 已注册窗口 + 最近运行）、
@@ -49,7 +53,7 @@ bash subprojects/console/console/start_agent.sh --start
   白名单目录 `scenarios.json` 由 `scenarios.py` 校验，只能传场景/用例/算法/BT 树/模式等枚举值，
   不接收命令行；命令由白名单模板生成。
   - `two_floor`（旧 `/api/scenarios/dispatch` 遗留接口）：只保留 BT 编排（四例均有 `_bt` app），
-    `plan` 离线配置+全局规划预检（host，`--algorithm support|pct`，`--bt-tree navigate_with_planner.xml|navigate_single_goal.xml`）；
+    `plan` 离线配置+全局规划预检（host，`--algorithm support|pct`，`--bt-tree navigate_with_planner.xml`）；
     `execute` 需已注册 BT `window_id` 与 `port`，经 sim-viz 容器运行 `scripts/sim/two_floor_nav.py --execute`
     （预检由原脚本把关；direct 编排已删除，旧 UI 场景卡片已移除）。
   - `p4_hdl`：`execute`，`nav|obstacle|loc|cancel` 用例；算法选择 `support` 或 `far` 对应

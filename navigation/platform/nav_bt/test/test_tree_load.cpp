@@ -31,7 +31,7 @@ int main(int argc, char** argv)
   if (argc < 2) return 2;
   BT::BehaviorTreeFactory factory;
   const char* names[] = {"WaitForGoal", "RequestPath", "WaitForPath",
-                         "FollowPath", "SendGoal", "WaitArrival",
+                         "FollowPath", "WaitArrival",
                          "Dwell", "Stop", "Recovery", "CancelStop",
                          "IsCancelled", "IsNotCancelled", "CheckLocalization", "StopExecutor"};
   for (const char* name : names) factory.registerNodeType<DummyAction>(name);

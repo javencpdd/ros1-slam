@@ -1,6 +1,6 @@
 # nav_bt · ROS1 behavior-tree orchestration
 
-Updated 2026-12-16. BT owns mission order, cancellation and bounded recovery.
+Updated 2026-12-19. BT owns mission order, cancellation and bounded recovery.
 The retired 2D `move_base` action backend and `bt_navigation.launch` were removed
 with the 2D navigation cleanup; current navigation uses the 3D topic/planner
 path (`navigate_with_planner.xml` / `bt_console.launch`). No planning algorithm
@@ -92,13 +92,10 @@ JOBS=8 bash /opt/ros1-slam/docker/build.sh
 
 ## Run
 
-The default tree is `trees/navigate_with_planner.xml` (Nav2-style orchestration);
-the legacy single-goal tree can be selected with `tree_file:=...`:
+当前唯一支持的编排树是 `trees/navigate_with_planner.xml`（Nav2-style orchestration）：
 
 ```bash
 roslaunch nav_bt bt_console.launch
-# legacy: roslaunch nav_bt bt_console.launch \
-#   tree_file:=/opt/ros1-slam/navigation/platform/nav_bt/trees/navigate_single_goal.xml
 ```
 
 Topics:
@@ -239,21 +236,25 @@ BOUNDARY — integration of the **hand-off contract**, not of the planner:
 - The pure queue / ack / path-status helpers live in
   `include/nav_bt/goal_queue.hpp` and are compiled and exercised by
   `test/test_goal_queue.cpp` on a plain host.
-- `navigate_single_goal.xml` still loads: `SendGoal` is registered as an alias of `FollowPath`; it uses `RequestPath`/`WaitForPath` before sending the local goal and skips dwell/recovery stages.
 
-Tree:
+Tree (`trees/navigate_with_planner.xml`):
 
 ```
-Fallback mission_or_recovery
+Fallback mission_or_cancel_or_recovery
   Sequence mission
+    IsNotCancelled
     WaitForGoal
+    CheckLocalization
     RequestPath
     WaitForPath       timeout=30
     FollowPath
-    WaitArrival       distance=0.25 timeout=60
+    WaitArrival       distance=0.05 timeout=60 progress_timeout=0
     Dwell             seconds=1.0
     Stop
-  RecoveryStop
+  Sequence cancel
+    IsCancelled
+    CancelStop
+  Recovery
 ```
 
 ## Groot2

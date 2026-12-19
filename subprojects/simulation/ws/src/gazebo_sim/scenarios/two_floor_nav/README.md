@@ -60,7 +60,7 @@ python3 -B scripts/sim/two_floor_nav.py --execute --case upstairs \
 
 在 RViz 使用 Publish Point 选择支撑面；Ctrl-C 请求关闭。交互模式只签会话就绪/记录完整性，不签预设任务的上楼到达。纯 headless 启动不需要 DISPLAY；GUI/RViz 需要可用图形环境。
 
-可选覆盖（Console 固定任务/自由场景）：`--initial-pose x,y,z,yaw` 覆盖任务起点与初始定位位姿，`--goal-pose x,y,z,yaw` 覆盖目标（自由场景）；BT 树用 `--bt-tree navigate_with_planner.xml|navigate_single_goal.xml` 选择。
+可选覆盖（Console 固定任务/自由场景）：`--initial-pose x,y,z,yaw` 覆盖任务起点与初始定位位姿，`--goal-pose x,y,z,yaw` 覆盖目标（自由场景）；BT 编排树仅支持 `--bt-tree navigate_with_planner.xml`（历史简化树已删除，其他树名会被拒绝）。
 
 ## 输出与过程检查
 

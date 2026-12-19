@@ -83,12 +83,15 @@ def app_path_for(case):
     return path
 
 
+BT_TREES = ('navigate_with_planner.xml',)
+
+
 def validate_bt_tree(bt_tree):
     if bt_tree is None:
         return None
     name = str(bt_tree)
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.xml', name) or '..' in name:
-        raise ValueError('invalid --bt-tree name')
+    if name not in BT_TREES:
+        raise ValueError('unsupported --bt-tree: %s (only %s)' % (name, ', '.join(BT_TREES)))
     base = (ROOT / 'navigation/platform/nav_bt/trees').resolve()
     path = (base / name).resolve()
     try:
