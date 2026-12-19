@@ -198,5 +198,5 @@ PYTHONPATH=subprojects/console/console/ops python3 -m pytest subprojects/console
   test_scenarios_api test_r5_api test_tasks_api test_console_tasks_api test_sim_tools test_voxel_stream)
 ```
 
-控制台只启停白名单 demo 栈，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动
+控制台只执行固定/自由 x86 仿真测试任务及受管内部仿真工具，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动
 仍走 `docker/` 作业单与 `runtime_lab.py`。

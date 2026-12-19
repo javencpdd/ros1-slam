@@ -99,7 +99,7 @@
             </table>
           </div>
           <div class="log" id="log" aria-live="polite"></div>
-          <div class="notice"><b>地图库</b>：由 <code>world_registry.json</code> 派生——支撑图可作目标底图；其余登记世界提供场景几何生成的只读<b>参考预览（非规划底图）</b>；不再提供重栅格/编辑/隐藏。</div>
+          <div class="notice"><b>地图库</b>：由 <code>world_registry.json</code> 派生——支撑图与参考预览均为只读预览（非规划底图，不作手动目标）；不再提供重栅格/编辑/隐藏。</div>
           <div class="notice"><b>边界</b>：地图卡为只读预览，不再发布目标/起点；固定/自由测试任务由任务执行器内部管理 x86 仿真启停与清理；formal/EVT/真机仍走作业单 CLI（真机不在本 Console 内）。
             <b>不直接写 /cmd_vel</b>。测试目标由任务台内部流程下发，不由本卡手动发送。</div>
         </section>

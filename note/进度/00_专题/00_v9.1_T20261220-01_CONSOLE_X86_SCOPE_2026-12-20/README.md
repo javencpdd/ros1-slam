@@ -19,7 +19,7 @@
 ## 2. 验证与证据
 
 见 `verification.txt`：
-- Console unittest 75 tests OK；pytest 契约/地图/部署守卫 25 passed；ops pytest 7 passed；`check_console.sh` ALL PASS；`node --check`、`test_mission_events.js` ALL PASS；Python py_compile 通过。
+- Console unittest 75 tests OK；pytest 契约/地图/部署守卫 26 passed；ops pytest 7 passed；`check_console.sh` ALL PASS；`node --check`、`test_mission_events.js` ALL PASS；Python py_compile 通过。
 - 真实容器任务（x86，生产 Console 环境）：
   - `sim_world_nist_s020x170`：`run-20261220-033114-d6c96a`，`done rc=0`，`sim_nist_s020x170` start/stop ok。
   - 自由工具 `mapping_save` + `voxel_stream`：`run-20261220-033137-167b68`，`done rc=0`，`sim_m1 → mapping_save → voxel_stream` 启动、逆序停止，保存 `data/console/saved_maps/archive/map_20261220_033210.pcd`。
