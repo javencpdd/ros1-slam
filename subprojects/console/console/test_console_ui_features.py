@@ -109,6 +109,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
 
     def test_css_has_new_feature_styles(self):
         text = CSS.read_text(encoding='utf-8')
+        self.assertIn('[hidden]{display:none !important}', text)
         for selector in ('.bt-tree-view', '.bt-tree-row', '.capability-grid',
                          '.terrain-chip', '.progress', '.warn-row', '.route-json',
                          '.task-params', '.task-param'):

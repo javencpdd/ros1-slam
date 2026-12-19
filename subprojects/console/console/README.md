@@ -147,7 +147,7 @@ bash subprojects/console/console/start_agent.sh --start
   `ramp_scan.world`、原始 `nist_stairs_120.world`）。`subprojects/console/console/ops/build_world_scenes.py`、
   `subprojects/console/console/ops/build_maps_index.py` 只从 `worlds` 生成 `worlds.json` 与 `maps.json` 的 `world_id`，
   `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 21 个 `.world` 分类无遗漏。
-- **视图口径**：主画布是所选地图或只读参考预览的俯视预览（支撑图可点选目标）；点云/实体世界用
+- **视图口径**：主画布是所选地图或参考预览的只读俯视预览（支撑图与参考预览均不可点选目标）；点云/实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
 - **页签**：页面按功能拆为 6 个板块：① 固定测试任务（two_floor / P4 / FAR+SCAN / x86 观察任务 / R5）、
   ② 自由场景测试（自由导航 + 「自由仿真工具任务」mapping_save/bag/voxel）、③ Gazebo 视图与遥控（3D/实体世界、BT 树与

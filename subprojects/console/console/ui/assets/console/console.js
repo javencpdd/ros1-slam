@@ -1284,7 +1284,7 @@
         '<td>' + (goal.metrics && goal.metrics.path != null ? goal.metrics.path.toFixed(2) + ' m' : '—') + '</td>' +
         '<td>' + (goal.metrics && goal.metrics.error != null ? goal.metrics.error.toFixed(2) + ' m' : '—') + '</td></tr>');
     });
-    el.goals.innerHTML = rows.join('') || '<tr><td colspan="10" style="color:#8899ab">还没有目标；在地图上点击添加</td></tr>';
+    el.goals.innerHTML = rows.join('') || '<tr><td colspan="10" style="color:#8899ab">地图卡只读；请在任务卡下发测试</td></tr>';
   }
   function publishStart(fromClick) {
     if (!start) return;

@@ -64,8 +64,7 @@
             <label hidden>z <input id="goal-z" type="number" step="0.01" value="0.00"></label>
             <label hidden>yaw° <input id="goal-yaw" type="number" step="1" value="0"></label>
           </div>
-          <div class="notice"><b>视图说明</b>：主图是所选地图/参考预览的俯视预览。支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点选目标；
-            其余世界的参考预览为<b>只读（非规划底图）</b>，加目标/发送被禁用，3D 场景在
+          <div class="notice"><b>视图说明</b>：地图卡仅作只读俯视预览（支撑图与参考预览均不可点选/设点）；3D 场景在
             <button id="view-3d-jump" class="linkbtn">“Gazebo 视图与遥控”板块</button>。<br>
             <b>执行边界</b>：本页仅作只读地图/参考预览，手动目标与发送已停用；目标接口保留 <code>/nav/bt/goal</code> 仅供外部作业环境参考。
             固定/自由测试任务请在「① 固定测试任务」或「② 自由场景测试」下发，任务执行器内部管理 x86 仿真启停与清理；formal/EVT/真机仍走作业单 CLI。</div>
@@ -101,8 +100,8 @@
           </div>
           <div class="log" id="log" aria-live="polite"></div>
           <div class="notice"><b>地图库</b>：由 <code>world_registry.json</code> 派生——支撑图可作目标底图；其余登记世界提供场景几何生成的只读<b>参考预览（非规划底图）</b>；不再提供重栅格/编辑/隐藏。</div>
-          <div class="notice"><b>边界</b>：本页只发布目标/起点；固定/自由测试任务由任务执行器内部管理 x86 仿真启停与清理；formal/EVT/真机仍走作业单 CLI（真机不在本 Console 内）。
-            <b>不直接写 /cmd_vel</b>。目标统一发 <code>/nav/bt/goal</code>，由 BT/goal_gate 落到 <code>/nav/3d/global/goal</code>；起点发 <code>/nav/3d/global/start</code>。</div>
+          <div class="notice"><b>边界</b>：地图卡为只读预览，不再发布目标/起点；固定/自由测试任务由任务执行器内部管理 x86 仿真启停与清理；formal/EVT/真机仍走作业单 CLI（真机不在本 Console 内）。
+            <b>不直接写 /cmd_vel</b>。测试目标由任务台内部流程下发，不由本卡手动发送。</div>
         </section>
       </div>
       <div class="col">
@@ -431,13 +430,13 @@
           <ol>
             <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”；Console agent 可访问（页面来自任务台服务）。本 Console 仅面向 x86 仿真测试，不含真机栈。</li>
             <li><b>跑测试任务</b>：到「① 固定测试任务」选 two_floor、P4 HDL、FAR+SCAN、R5 或 x86 观察任务，点下发；到「② 自由场景测试」配置自由导航、建图保存、录包或服务端体素工具任务，任务按隔离/受管流程自动启停并落日志。</li>
-            <li><b>选图/看预览</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点目标；其余为<b>只读参考预览</b>（非规划底图，禁用加目标/发送）。</li>
+            <li><b>选图/看预览</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）与参考预览均为只读查看，手动目标/发送已停用。</li>
             <li><b>看 3D / 监控</b>：到“③ Gazebo 视图与遥控”看 3D 实体/点云、BT 树状态与车辆过程；固定/自由任务勾选可视化后用 live 快照显示过程。</li>
             <li><b>建图/录包/体素</b>：在“② 自由场景测试”的「自由仿真工具任务」中选择建图并保存 PCD，按需勾选录制 bag/服务端体素；运行时长到期自动停止清理。</li>
             <li><b>MuJoCo/ONNX</b>：到“④ MuJoCo / ONNX 策略”查看本机演示启动/检查/停止命令与资产边界；MuJoCo 只在宿主桌面运行。</li>
             <li><b>本机专用</b>：Gazebo/RViz/MuJoCo、宿主 shell 在远程灰化锁定，需在宿主桌面执行；真机不在本 Console 范围内。</li>
           </ol>
-          <p class="sec-desc"><b>主图/3D 场景</b>：主图是地图或只读参考预览的俯视预览（支撑图用于点选目标）；3D 实体/点云在“Gazebo 视图与遥控”板块。</p>
+          <p class="sec-desc"><b>主图/3D 场景</b>：主图是地图或参考预览的只读俯视预览；3D 实体/点云在“Gazebo 视图与遥控”板块。</p>
         </details>
       </div>
     </div>

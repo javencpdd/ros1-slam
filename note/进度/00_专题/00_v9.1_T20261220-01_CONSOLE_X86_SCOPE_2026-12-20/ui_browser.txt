@@ -10,5 +10,7 @@ Browser (in-app) verification at http://127.0.0.1:8780/console.html#free, 2026-1
 - Free tool card observed: heading 「自由仿真工具任务」, tool select mapping_save（建图并保存 PCD（super_lio / m1_world））,
   运行时长 s spinbutton default 15, checkboxes 同时录制 bag / 启动服务端体素, button 下发工具任务,
   latest run free_tool_mapping_save done rc=0 with start sim_m1/mapping_save/voxel_stream and reverse stop + saved map log.
-- After L1 medium fixes (browser reload): tabs still 6 and stackTab=false; map card heading is
-  「地图与参考预览 只读预览；手动目标/发送已停用，请用①固定测试任务或②自由场景测试」, sendVisible=false, freeTool=true.
+- After L1 medium fixes (hard reload, computed style checked): tabs still 6 and stackTab=false; map card heading is
+  「地图与参考预览 只读预览；手动目标/发送已停用，请用①固定测试任务或②自由场景测试」;
+  `.buttons` computed display=none, `#send` bounding width=0, map-guard toolbar display=none,
+  empty goals text=「地图卡只读；请在任务卡下发测试」, freeTool=true.
