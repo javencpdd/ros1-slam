@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 import r5_tasks
+import sim_tools
 
 ROLE_ORDER = ('mapping', 'localization', 'global', 'local')
 TWO_FLOOR_WINDOWS = {
@@ -94,6 +95,19 @@ def _two_floor_params(case, default_pose):
     ]
 
 
+def _sim_tool_params(tool):
+    spec = sim_tools.TOOL_SPECS[tool]
+    params = [{'id': 'duration_s', 'label': '运行时长 s', 'type': 'number',
+               'default': spec['default_duration_s'], 'min': 5, 'max': 300, 'step': 1}]
+    if spec['supports_bag']:
+        params.append({'id': 'record_bag', 'label': '同时录制 bag（data/bags）',
+                       'type': 'bool', 'default': False})
+    if spec['supports_voxel']:
+        params.append({'id': 'voxel_stream', 'label': '启动服务端体素（3D 点云页）',
+                       'type': 'bool', 'default': False})
+    return params
+
+
 def _fixed_tasks():
     tasks = []
     for task_id, case, label, default_pose in TWO_FLOOR_TASKS:
@@ -135,6 +149,16 @@ def _fixed_tasks():
              'type': 'bool', 'default': False},
         ],
     })
+    for task_id, tool in (
+            ('sim_world_test_yard', 'stairstudy'),
+            ('sim_world_nist_s020x170', 'sim_nist_s020x170'),
+            ('loc_sim_hdl', 'loc_sim_hdl')):
+        spec = sim_tools.TOOL_SPECS[tool]
+        tasks.append({
+            'id': task_id, 'label': spec['label'], 'kind': 'sim_tool', 'tool': tool,
+            'description': spec['description'],
+            'params': _sim_tool_params(tool),
+        })
     tasks.append({
         'id': 'r5_gate', 'label': 'R5 门禁（dev.py gate）', 'kind': 'r5_gate',
         'description': '后台运行固定门禁串并原样展示成员 rc/日志', 'params': [],
@@ -185,6 +209,7 @@ def free_catalog():
             'local': LOCAL_OPTIONS,
         },
         'bt_trees': TREE_OPTIONS,
+        'tools': [item for item in sim_tools.tool_options() if item['id'] == 'mapping_save'],
         'initial_points': [[5.0, 1.0, 0.0, 0.0], [-6.0, 1.0, 1.6, 0.0],
                            [-4.5, -3.0, 1.6, 0.0]],
         'goal_points': [[-5.9, 1.1, 1.6, 0.0], [5.1, 1.1, 0.0, 0.0],
@@ -197,6 +222,10 @@ def free_catalog():
                            'global': 'support', 'local': 'local_native'},
             'bt_tree': 'navigate_with_planner.xml',
             'visualize': False,
+            'tool': 'mapping_save',
+            'tool_duration_s': 15,
+            'tool_record_bag': False,
+            'tool_voxel_stream': False,
         },
     }
 
@@ -239,6 +268,18 @@ def _resolve_params(task, supplied):
             resolved[param['id']] = _choice(value, param['options'], param['id'])
         elif param['type'] == 'pose':
             resolved[param['id']] = _pose(value, param['id'])
+        elif param['type'] == 'number':
+            if isinstance(value, bool):
+                raise TaskError('%s must be a number' % param['id'])
+            try:
+                number = float(value)
+            except (TypeError, ValueError) as error:
+                raise TaskError('%s must be a number' % param['id']) from error
+            if not math.isfinite(number):
+                raise TaskError('%s must be finite' % param['id'])
+            if number < param.get('min', number) or number > param.get('max', number):
+                raise TaskError('%s out of range' % param['id'])
+            resolved[param['id']] = number
         elif param['type'] == 'bool':
             resolved[param['id']] = _bool(value, param['id'])
         else:
@@ -253,6 +294,8 @@ def prepare_dispatch(body, root=None):
     key = _idempotency(body)
     flow = body.get('flow')
     if flow == 'free':
+        if body.get('task_type') == 'tool':
+            return _prepare_free_tool(body, key, root)
         return _prepare_free(body, key, root)
     if flow != 'fixed':
         raise TaskError('flow must be fixed or free')
@@ -308,6 +351,23 @@ def prepare_dispatch(body, root=None):
         }
         return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
                 'task_label': task['label'], 'scenario_request': scenario_request}
+    if kind == 'sim_tool':
+        tool = task['tool']
+        try:
+            tool_params = sim_tools.validate_tool_request({
+                'tool': tool,
+                'duration_s': params.get('duration_s'),
+                'record_bag': params.get('record_bag', False),
+                'voxel_stream': params.get('voxel_stream', False),
+            })
+        except ValueError as error:
+            raise TaskError(str(error)) from error
+        tool_params.update({
+            'idempotency_key': key, 'task_kind': 'fixed',
+            'task_id': task['id'], 'task_label': task['label'],
+        })
+        return {'flow': 'fixed', 'kind': 'sim_tool', 'task_id': task['id'],
+                'task_label': task['label'], 'tool_request': tool_params}
     if kind == 'r5_gate':
         return {'flow': 'fixed', 'kind': 'r5_gate', 'task_id': task['id'],
                 'task_label': task['label'], 'r5_body': {}}
@@ -320,6 +380,32 @@ def prepare_dispatch(body, root=None):
         return {'flow': 'fixed', 'kind': 'r5_matrix', 'task_id': task['id'],
                 'task_label': task['label'], 'r5_body': {'generation': generation}}
     raise TaskError('unsupported task kind')
+
+
+def _prepare_free_tool(body, key, root):
+    free = free_catalog()
+    tool_ids = {item['id']: item for item in free['tools']}
+    tool = body.get('tool', free['defaults']['tool'])
+    if tool not in tool_ids:
+        raise TaskError('unknown free simulation tool: %r' % (tool,))
+    spec = sim_tools.TOOL_SPECS[tool]
+    duration = body.get('duration_s', spec['default_duration_s'])
+    record_bag = _bool(body.get('record_bag', False), 'record_bag')
+    voxel_stream = _bool(body.get('voxel_stream', False), 'voxel_stream')
+    try:
+        validated = sim_tools.validate_tool_request({
+            'tool': tool, 'duration_s': duration,
+            'record_bag': record_bag, 'voxel_stream': voxel_stream,
+        })
+    except ValueError as error:
+        raise TaskError(str(error)) from error
+    validated.update({
+        'idempotency_key': key, 'task_kind': 'free',
+        'task_id': 'free_tool_' + tool,
+        'task_label': '自由场景测试 / ' + spec['label'],
+    })
+    return {'flow': 'free', 'kind': 'sim_tool', 'task_id': validated['task_id'],
+            'task_label': validated['task_label'], 'tool_request': validated}
 
 
 def _prepare_free(body, key, root):

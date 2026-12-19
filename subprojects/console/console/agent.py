@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
-"""Host-side whitelist agent for the Lite3 console (P3 stack lifecycle + UI).
+"""Host-side agent for the Lite3 console (x86 simulation task API + UI).
 
-The web page can only name a stack listed in stacks.json; it can never pass a
-command line. Each stack runs in the ros1-slam-sim-viz container in its own
-session/process group, with a per-stack log and PID file under /tmp/v8-console.
-Stop sends SIGINT -> SIGTERM -> SIGKILL to the whole group.
+The web page submits fixed/free task catalog entries or read-only inspection
+requests; it cannot pass a command line or start arbitrary stacks. Internal
+x86 simulation profiles in stacks.json are executed only by managed task runs
+(fixed/free observation and tool tasks) in the ros1-slam-sim-viz container,
+with per-run logs, state and automatic stop/cleanup.
 
 The agent also serves the console UI (console/ui) and the Foxglove
-layouts (docker/foxglove) on the same port, so the docs site no longer bundles
-the task console. validate_stacks() fails closed if stacks.json names an
-unexpected container or introduces shell metacharacters; start/stop append a
-client/stack/result line to /tmp/v8-console/audit.log.
-
-This is a demo/visualization whitelist. Formal/EVT runs, real-robot launch and
-work-order windows stay in the CLI; the agent does not accept arbitrary
-commands and binds 127.0.0.1 by default.
+layouts (docker/foxglove) on the same port. validate_stacks() fails closed if
+stacks.json names an unexpected container or introduces shell metacharacters.
+Real-robot profiles are intentionally absent from this x86 simulation console.
 
 Usage:
   python3 console/agent.py [--bind 127.0.0.1] [--port 8780]
@@ -37,7 +33,6 @@ import threading
 import time
 import urllib.parse
 import uuid
-from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = Path(__file__).resolve().parent
@@ -51,6 +46,7 @@ import paths
 import r5_tasks
 import route_planner
 import scenarios
+import sim_tools
 import test_tasks
 
 ROOT = paths.REPO_ROOT
@@ -61,7 +57,7 @@ DIR = str(paths.RUN_DIR)
 LOCK = threading.RLock()
 UI_DIR = HERE / 'ui'
 FOXGLOVE_DIR = paths.FOXGLOVE_DIR
-ALLOWED_CONTAINERS = {'ros1-slam-sim-viz', 'ros1-slam-ros1'}
+ALLOWED_CONTAINERS = {'ros1-slam-sim-viz'}
 SHELL_META = set(';`$|><&(){}')
 MIME = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
         '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -139,6 +135,8 @@ BENCH_PROCESSES = {}
 SCENARIO_LOCK = threading.RLock()
 SCENARIO_PROCESSES = {}
 SCENARIO_KEYS = {}
+TOOL_RUNS = {}
+TOOL_KEYS = {}
 RUN_ID_RE = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
 R5_LOCK = threading.RLock()
 R5_PROCESSES = {}
@@ -314,6 +312,10 @@ def dispatch_scenario(client, body):
                            detail='active scenario run %s' % active_id)
                 return 409, {'ok': False, 'error': 'scenario run already active: %s' % active_id}
             SCENARIO_PROCESSES.pop(active_id, None)
+        for active_id in list(TOOL_RUNS):
+            audit_json(client, 'scenario_dispatch', key=key, result='conflict',
+                       detail='active tool run %s' % active_id)
+            return 409, {'ok': False, 'error': 'scenario run already active: %s' % active_id}
         run_id = 'run-' + time.strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
         try:
             plan = scenarios.build_dispatch(
@@ -388,6 +390,8 @@ def dispatch_test_task(client, body):
     key = body.get('idempotency_key', '')
     if prepared['kind'] == 'scenario':
         code, payload = dispatch_scenario(client, prepared['scenario_request'])
+    elif prepared['kind'] == 'sim_tool':
+        code, payload = launch_sim_tool_task(client, prepared['tool_request'])
     else:
         kind = 'gate' if prepared['kind'] == 'r5_gate' else 'matrix'
         code, payload = launch_r5_task(client, kind, prepared.get('r5_body') or {})
@@ -395,6 +399,117 @@ def dispatch_test_task(client, body):
                result='ok' if code in (200, 202) else 'fail',
                detail='%s code=%s' % (prepared.get('task_id', ''), code))
     return code, payload
+
+
+def _tool_log(log_path, message):
+    try:
+        Path(log_path).parent.mkdir(parents=True, exist_ok=True)
+        with open(log_path, 'a', encoding='utf-8') as handle:
+            handle.write('[%s] %s\n' % (time.strftime('%Y-%m-%dT%H:%M:%S'), message))
+    except OSError:
+        pass
+
+
+def _sim_tool_worker(run_id, request, state_path, log_path, output_path):
+    def log(message):
+        _tool_log(log_path, message)
+
+    def save_state(**updates):
+        with SCENARIO_LOCK:
+            state = _read_scenario_state(run_id) or {'ok': True, 'run_id': run_id}
+            state.update(updates)
+            state['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+            capability.write_json_atomic(Path(state_path), state)
+
+    try:
+        result = sim_tools.execute_tool(
+            request, STACKS, lambda stack: start_stack(stack, allow_stale=True),
+            stop_stack, stack_log, log, time.sleep)
+        capability.write_json_atomic(Path(output_path), result)
+        ok = bool(result.get('ok'))
+        log('tool %s finished: %s' % (request['tool'], 'ok' if ok else 'failed'))
+        save_state(status='done' if ok else 'failed', success=ok,
+                   returncode=0 if ok else 1,
+                   error='' if ok else '; '.join(result.get('failures') or ['tool failed']),
+                   output_ready=True,
+                   finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+    except Exception as error:  # noqa: BLE001
+        log('tool worker error: %r' % (error,))
+        try:
+            save_state(status='failed', success=False, returncode=1,
+                       error=str(error),
+                       finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+        except OSError:
+            pass
+    finally:
+        with SCENARIO_LOCK:
+            TOOL_RUNS.pop(run_id, None)
+
+
+def launch_sim_tool_task(client, request):
+    try:
+        validated = sim_tools.validate_tool_request(request)
+    except ValueError as error:
+        audit_json(client, 'tool_dispatch', key=request.get('idempotency_key', ''),
+                   result='reject', detail=str(error))
+        return 400, {'ok': False, 'error': str(error)}
+    key = request.get('idempotency_key', '')
+    signature = canonical({k: v for k, v in request.items()
+                           if k not in ('idempotency_key', 'task_label')})
+    with SCENARIO_LOCK:
+        previous = TOOL_KEYS.get(key)
+        if previous is not None:
+            if previous[0] == signature:
+                state = _read_scenario_state(previous[1]) or {'run_id': previous[1]}
+                audit_json(client, 'tool_dispatch', key=key, result='duplicate')
+                return 200, {'ok': True, 'duplicate': True, 'run': state}
+            audit_json(client, 'tool_dispatch', key=key, result='conflict',
+                       detail='same key different payload')
+            return 409, {'ok': False, 'error': 'idempotency key reused with different payload'}
+        for active_id, process in list(SCENARIO_PROCESSES.items()):
+            if process.poll() is None:
+                return 409, {'ok': False, 'error': 'scenario run already active: %s' % active_id}
+            SCENARIO_PROCESSES.pop(active_id, None)
+        for active_id in list(TOOL_RUNS):
+            return 409, {'ok': False, 'error': 'scenario run already active: %s' % active_id}
+        run_id = 'run-' + time.strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
+        host_dir = _scenario_runs_dir() / run_id
+        log_path = _scenario_runs_dir() / (run_id + '.log')
+        state_path = _scenario_state_path(run_id)
+        output_path = host_dir / 'result.json'
+        now = time.strftime('%Y-%m-%dT%H:%M:%S')
+        state = {
+            'ok': True, 'run_id': run_id, 'status': 'starting',
+            'scenario': 'sim_tool', 'case': validated['tool'],
+            'algorithm': validated['tool'], 'roles': {}, 'bt_tree': '',
+            'mode': 'execute', 'window_id': None, 'port': None,
+            'timeout_s': validated['duration_s'],
+            'task_kind': request.get('task_kind') or 'free',
+            'task_id': request.get('task_id') or '',
+            'task_label': request.get('task_label') or '',
+            'tool': validated['tool'], 'duration_s': validated['duration_s'],
+            'record_bag': validated['record_bag'],
+            'voxel_stream': validated['voxel_stream'],
+            'visualize': False,
+            'command': 'internal sim_tool %s (%ss)' % (
+                validated['tool'], validated['duration_s']),
+            'output_path': str(output_path), 'log_path': str(log_path),
+            'created_at': now, 'updated_at': now, 'started_at': now,
+            'finished_at': None, 'returncode': None, 'error': '',
+        }
+        try:
+            host_dir.mkdir(parents=True, exist_ok=True)
+            capability.write_json_atomic(state_path, state)
+        except OSError as error:
+            return 503, {'ok': False, 'error': 'cannot create run directory: %s' % error}
+        TOOL_RUNS[run_id] = True
+        TOOL_KEYS[key] = (signature, run_id)
+    threading.Thread(target=_sim_tool_worker,
+                     args=(run_id, dict(request), str(state_path), str(log_path),
+                           str(output_path)), daemon=True).start()
+    audit_json(client, 'tool_dispatch', key=key, result='ok',
+               detail='%s/%s' % (validated['tool'], validated['duration_s']))
+    return 202, {'ok': True, 'duplicate': False, 'run': state}
 
 
 def _r5_runs_dir():
@@ -879,6 +994,22 @@ def stack_paths(name):
     return '%s/%s.pid' % (DIR, name), '%s/%s.log' % (DIR, name)
 
 
+def simulation_setup_prefix():
+    for key in ('V8_SIM_INSTALL_PREFIX', 'V8_P4_HDL_INSTALL_PREFIX',
+                'V8_FAR_SCAN_INSTALL_PREFIX'):
+        value = os.environ.get(key, '').strip()
+        if value:
+            return value.rstrip('/')
+    root = os.environ.get('V8_R5_WORKSPACES_ROOT', '').strip()
+    if root and Path(root).is_dir():
+        candidates = [path for path in Path(root).iterdir()
+                      if (path / 'install' / 'setup.bash').is_file()]
+        if candidates:
+            newest = max(candidates, key=lambda path: (path / 'install' / 'setup.bash').stat().st_mtime)
+            return str(newest / 'install')
+    return ''
+
+
 def dependent_order(name, stacks=None):
     """Return stop order: dependents first, target last. Raises on a cycle."""
     stacks = stacks or STACKS
@@ -941,20 +1072,6 @@ def build_stack_command(stack, selected_world=None):
             return None, None, '该栈没有 world 模板'
         return template.replace('{world}', value), selected_world, None
     return stack['cmd'], stack.get('world'), None
-
-
-def goal_authority_conflict(stack, state_of=None):
-    """Return another running stack that already owns 3D goal authority."""
-    if stack.get('goal_authority') != '3d':
-        return None
-    read_state = state_of or stack_state
-    for other in STACKS.values():
-        if other['name'] == stack['name'] or other.get('goal_authority') != '3d':
-            continue
-        rstate, _rpid, rerr = read_state(other)
-        if not rerr and rstate == 'running':
-            return other
-    return None
 
 
 def cmdline_matches(cmdline, marker):
@@ -1042,7 +1159,7 @@ def revoke_active_tasks(reason='stack_stop'):
     return revoked
 
 
-def start_stack(stack, selected_world=None):
+def start_stack(stack, selected_world=None, allow_stale=False):
     name = stack['name']
     state, pid, error = stack_state(stack)
     if error:
@@ -1050,8 +1167,16 @@ def start_stack(stack, selected_world=None):
     if state == 'running':
         return True, 'already running (pid %s)' % pid
     if state == 'stale':
-        return False, ('stale pidfile (pid %s)：进程身份不符或已退出；'
-                       '先 stop/手工清场再启动' % pid)
+        if not allow_stale:
+            return False, ('stale pidfile (pid %s)：进程身份不符或已退出；'
+                           '先 stop/手工清场再启动' % pid)
+        try:
+            pidfile, _log = stack_paths(name)
+            docker(['exec', stack['container'], 'bash', '-lc',
+                    'rm -f %s' % shlex.quote(pidfile)], timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        state, pid = 'stopped', None
     required_world = stack.get('requires_world')
     if required_world:
         caps = required_world if isinstance(required_world, list) else []
@@ -1083,9 +1208,6 @@ def start_stack(stack, selected_world=None):
             rstate, _rpid, rerr = stack_state(other)
             if not rerr and rstate == 'running':
                 return False, '先停止 %s（同一时间只起一个 Gazebo world）' % other.get('label', other['name'])
-    conflict = goal_authority_conflict(stack)
-    if conflict:
-        return False, '先停止 %s（同一时间只允许一个 3D goal 写入权）' % conflict.get('label', conflict['name'])
     master_ok, master_message = probe_master(stack)
     if not master_ok:
         return False, master_message
@@ -1100,14 +1222,22 @@ def start_stack(stack, selected_world=None):
         (ROOT / rel).mkdir(parents=True, exist_ok=True)
     pidfile, logfile = stack_paths(name)
     master = stack.get('master') or 'http://roscore:11312'
+    prefix = simulation_setup_prefix()
+    if prefix:
+        sources = ('source /opt/ros/noetic/setup.bash; '
+                   'source %s/setup.bash; ' % shlex.quote(prefix))
+    else:
+        sources = (
+            'source /opt/ros/noetic/setup.bash; '
+            'source %s/ws/devel/setup.bash; '
+            '[ -f %s/subprojects/simulation/ws/devel/setup.bash ] && '
+            'source %s/subprojects/simulation/ws/devel/setup.bash --extend; '
+            % (paths.CONTAINER_ROOT, paths.CONTAINER_ROOT, paths.CONTAINER_ROOT))
     setup = (
-        'source /opt/ros/noetic/setup.bash; '
-        'source %s/ws/devel/setup.bash; '
-        '[ -f %s/subprojects/simulation/ws/devel/setup.bash ] && source %s/subprojects/simulation/ws/devel/setup.bash --extend; '
+        sources +
         'export ROS_MASTER_URI=%s; export ROS_HOSTNAME=$(hostname); '
         'cd %s; exec %s'
-        % (paths.CONTAINER_ROOT, paths.CONTAINER_ROOT, paths.CONTAINER_ROOT,
-           shlex.quote(master), paths.CONTAINER_ROOT, cmd))
+        % (shlex.quote(master), paths.CONTAINER_ROOT, cmd))
     outer = (
         'mkdir -p %s; setsid nohup bash -lc %s > %s 2>&1 < /dev/null & '
         'echo $! > %s'
@@ -1125,6 +1255,12 @@ def start_stack(stack, selected_world=None):
     if error:
         return False, error
     if state != 'running':
+        try:
+            pidfile, _log = stack_paths(name)
+            docker(['exec', stack['container'], 'bash', '-lc',
+                    'rm -f %s' % shlex.quote(pidfile)], timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            pass
         return False, '启动后未保持运行；看日志：%s' % logfile
     ready_ok, ready_message = wait_stack_ready(stack)
     if not ready_ok:
@@ -1260,38 +1396,6 @@ def stack_log(stack, tail=80):
         return 'log unavailable: %s' % error
 
 
-def public_stack(stack):
-    state, pid, error = stack_state(stack)
-    selected_world = stack.get('world')
-    world_file = Path(DIR) / (stack['name'] + '.world')
-    if world_file.exists():
-        try:
-            saved = world_file.read_text(encoding='utf-8').strip()
-            if saved:
-                selected_world = saved
-        except OSError:
-            pass
-    return {
-        'name': stack['name'],
-        'label': stack.get('label', stack['name']),
-        'description': stack.get('description', ''),
-        'category': stack.get('category', 'demo'),
-        'container': stack.get('container'),
-        'master': stack.get('master'),
-        'world': stack.get('world'),
-        'goal_authority': stack.get('goal_authority'),
-        'selected_world': selected_world,
-        'world_choices': stack.get('world_choices') or [],
-        'world_stack': bool(stack.get('world_stack')),
-        'requires': stack.get('requires') or [],
-        'local_only': bool(stack.get('local_only')),
-        'notes': stack.get('notes', ''),
-        'state': state if not error else 'error',
-        'pid': pid,
-        'error': error,
-    }
-
-
 def run_script(args, timeout=120):
     return subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True,
                           timeout=timeout)
@@ -1388,7 +1492,7 @@ class Handler(BaseHTTPRequestHandler):
             if self._static(FOXGLOVE_DIR, '/'.join(parts[2:])):
                 return
         if parsed.path == '/api/health':
-            self._json(200, {'ok': True, 'stacks': len(STACKS)})
+            self._json(200, {'ok': True, 'sim_tools': len(STACKS)})
             return
         if parts == ['api', 'bt', 'trees']:
             try:
@@ -1548,28 +1652,11 @@ class Handler(BaseHTTPRequestHandler):
                                  'note': 'browser writes disabled; teleop needs a separate authorized session'},
             })
             return
-        if parts[:2] == ['api', 'stacks'] and len(parts) == 2:
-            # 每栈一次 docker exec；并行取状态，避免全部栈串行超过页面 4 s 轮询窗
-            stacks = list(STACKS.values())
-            workers = max(1, min(8, len(stacks)))
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                items = list(pool.map(public_stack, stacks))
-            self._json(200, {'ok': True, 'stacks': items})
-            return
-        if parts[:2] == ['api', 'stacks'] and len(parts) == 4 and parts[3] == 'log':
-            stack = STACKS.get(parts[2])
-            if not stack:
-                self._json(404, {'ok': False, 'error': 'unknown stack'})
-                return
-            query = urllib.parse.parse_qs(parsed.query)
-            tail = query.get('tail', ['80'])[0]
-            self._json(200, {'ok': True, 'log': stack_log(stack, tail)})
-            return
         if parts == ['api', 'voxels', 'meta']:
             path = VOXEL_DIR / 'meta.json'
             if not path.exists():
                 self._json(404, {'ok': False,
-                                 'error': 'no voxel snapshot; start the voxel_stream stack'})
+                                 'error': 'no voxel snapshot; enable voxel_stream in a free simulation tool task'})
                 return
             try:
                 payload = json.loads(path.read_text(encoding='utf-8'))
@@ -1582,7 +1669,7 @@ class Handler(BaseHTTPRequestHandler):
             path = VOXEL_DIR / 'latest.bin'
             if not path.exists():
                 self._json(404, {'ok': False,
-                                 'error': 'no voxel snapshot; start the voxel_stream stack'})
+                                 'error': 'no voxel snapshot; enable voxel_stream in a free simulation tool task'})
                 return
             try:
                 body = path.read_bytes()
@@ -1781,42 +1868,7 @@ class Handler(BaseHTTPRequestHandler):
                 'output': (result.stdout or '')[-2000:] + (result.stderr or '')[-2000:],
             })
             return
-        if len(parts) != 4 or parts[:2] != ['api', 'stacks'] or parts[3] not in ('start', 'stop'):
-            self._json(404, {'ok': False, 'error': 'not found'})
-            return
-        stack = STACKS.get(parts[2])
-        if not stack:
-            self._json(404, {'ok': False, 'error': 'unknown stack'})
-            return
-        if stack.get('local_only'):
-            local, reason = classify_client(self.client_address[0])
-            if not local:
-                audit_json(self.client_address[0], 'stack_' + parts[3], result='reject',
-                           detail='local_only blacklist (%s)' % reason)
-                self._json(403, {'ok': False,
-                                 'error': 'local-only stack; local client required (%s)' % reason})
-                return
-        selected_world = None
-        if parts[3] == 'start':
-            length = int(self.headers.get('Content-Length') or 0)
-            if length:
-                try:
-                    body = json.loads(self.rfile.read(length).decode('utf-8') or '{}')
-                except ValueError:
-                    self._json(400, {'ok': False, 'error': 'bad json'})
-                    return
-                selected_world = str(body.get('world') or '').strip() or None
-        with LOCK:
-            if parts[3] == 'start':
-                ok, message = start_stack(stack, selected_world)
-            else:
-                ok, message = stop_stack(stack)
-        audit(self.client_address[0], parts[3], stack['name'], ok, message)
-        audit_json(self.client_address[0], 'stack_' + parts[3], result='ok' if ok else 'fail',
-                   detail='%s: %s' % (stack['name'], message))
-        self._json(200 if ok else 500, {
-            'ok': ok, 'message': message, 'stack': public_stack(stack),
-        })
+        self._json(404, {'ok': False, 'error': 'not found'})
 
     def log_message(self, fmt, *args):
         print('[agent] ' + (fmt % args), flush=True)
@@ -1834,7 +1886,7 @@ def main():
         raise SystemExit(2)
     Path(DIR).mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer((args.bind, args.port), Handler)
-    print('Lite3 console agent on http://%s:%d ｜ stacks=%d' % (
+    print('Lite3 console agent on http://%s:%d ｜ sim_tools=%d' % (
         args.bind, args.port, len(STACKS)), flush=True)
     try:
         server.serve_forever()

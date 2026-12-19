@@ -3,8 +3,9 @@
 # Default bind is 0.0.0.0 so a console opened via a LAN address can reach the
 # demo whitelist.  For local-only use:
 #   LITE3_AGENT_BIND=127.0.0.1 bash console/start_agent.sh --start
-# The agent only exposes the stacks listed in stacks.json; keep it on a trusted
-# LAN and never expose it to the public network.
+# The agent exposes the x86 simulation task API and serves the console UI;
+# it only executes internal simulation profiles from task catalog entries.
+# Keep it on a trusted LAN and never expose it to the public network.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export V8_REPO_ROOT="${V8_REPO_ROOT:-$(cd "$ROOT/../../.." && pwd)}"

@@ -46,12 +46,20 @@ class TestTasksApiTest(AgentServerTestCase):
         fixed = {task['id']: task for task in payload['fixed']}
         self.assertEqual(list(fixed), [
             'two_floor_upstairs', 'two_floor_downstairs', 'two_floor_upper_detour',
-            'two_floor_blocked', 'p4_hdl_suite', 'far_scan_m1', 'r5_gate', 'r5_matrix'])
+            'two_floor_blocked', 'p4_hdl_suite', 'far_scan_m1',
+            'sim_world_test_yard', 'sim_world_nist_s020x170', 'loc_sim_hdl',
+            'r5_gate', 'r5_matrix'])
         upstairs = fixed['two_floor_upstairs']
         self.assertEqual([param['id'] for param in upstairs['params']],
                          ['global', 'local', 'localization', 'initial_pose', 'bt_tree', 'visualize'])
         self.assertNotIn('mapping', [param['id'] for param in upstairs['params']])
         self.assertEqual(fixed['p4_hdl_suite']['params'][0]['id'], 'visualize')
+        self.assertEqual([p['id'] for p in fixed['sim_world_test_yard']['params']],
+                         ['duration_s', 'record_bag'])
+        self.assertEqual([p['id'] for p in fixed['sim_world_nist_s020x170']['params']],
+                         ['duration_s'])
+        self.assertEqual([p['id'] for p in fixed['loc_sim_hdl']['params']],
+                         ['duration_s', 'record_bag', 'voxel_stream'])
         self.assertEqual([param['id'] for param in fixed['r5_gate']['params']], [])
         self.assertEqual(fixed['r5_matrix']['params'][0]['default'], GEN)
         free = payload['free']
@@ -64,6 +72,8 @@ class TestTasksApiTest(AgentServerTestCase):
                          {'mapping', 'localization', 'global', 'local'})
         self.assertEqual({opt['id'] for opt in free['algorithms']['global']},
                          {'support', 'pct'})
+        self.assertEqual([item['id'] for item in free['tools']], ['mapping_save'])
+        self.assertEqual(free['defaults']['tool'], 'mapping_save')
         self.assertEqual(free['bt_trees'], [{'id': 'navigate_with_planner.xml',
                                              'name': 'navigate_with_planner.xml',
                                              'label': 'navigate_with_planner.xml'}])
@@ -97,6 +107,49 @@ class TestTasksApiTest(AgentServerTestCase):
         }, root=REPO)
         self.assertNotIn('initial_pose', default['scenario_request'])
         self.assertEqual(default['scenario_request']['roles']['global'], 'support')
+
+    def test_prepare_fixed_and_free_simulation_tools(self):
+        fixed_tool = test_tasks.prepare_dispatch({
+            'flow': 'fixed', 'idempotency_key': 'key-sim-tool-01',
+            'task_id': 'sim_world_test_yard',
+            'params': {'duration_s': 20, 'record_bag': True},
+        }, root=REPO)
+        self.assertEqual(fixed_tool['kind'], 'sim_tool')
+        self.assertEqual(fixed_tool['tool_request']['tool'], 'stairstudy')
+        self.assertEqual(fixed_tool['tool_request']['duration_s'], 20.0)
+        self.assertTrue(fixed_tool['tool_request']['record_bag'])
+        self.assertFalse(fixed_tool['tool_request']['voxel_stream'])
+        self.assertEqual(fixed_tool['tool_request']['task_kind'], 'fixed')
+        nist = test_tasks.prepare_dispatch({
+            'flow': 'fixed', 'idempotency_key': 'key-sim-tool-02',
+            'task_id': 'sim_world_nist_s020x170', 'params': {'duration_s': 12},
+        }, root=REPO)
+        self.assertEqual(nist['tool_request']['tool'], 'sim_nist_s020x170')
+        self.assertFalse(nist['tool_request']['record_bag'])
+        free_tool = test_tasks.prepare_dispatch({
+            'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-free-tool-01',
+            'tool': 'mapping_save', 'duration_s': 12,
+            'record_bag': True, 'voxel_stream': True,
+        }, root=REPO)
+        self.assertEqual(free_tool['kind'], 'sim_tool')
+        self.assertEqual(free_tool['task_id'], 'free_tool_mapping_save')
+        self.assertEqual(free_tool['tool_request']['tool'], 'mapping_save')
+        self.assertEqual(free_tool['tool_request']['task_kind'], 'free')
+        for body in (
+            {'flow': 'fixed', 'idempotency_key': 'key-bad-tool-1',
+             'task_id': 'sim_world_nist_s020x170',
+             'params': {'duration_s': 12, 'record_bag': True}},
+            {'flow': 'fixed', 'idempotency_key': 'key-bad-tool-2',
+             'task_id': 'sim_world_test_yard', 'params': {'duration_s': 1}},
+            {'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-bad-tool-3',
+             'tool': 'unknown'},
+            {'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-bad-tool-4',
+             'tool': 'mapping_save', 'duration_s': 4},
+            {'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-bad-tool-5',
+             'tool': 'mapping_save', 'record_bag': 'yes'},
+        ):
+            with self.assertRaises(test_tasks.TaskError, msg=body):
+                test_tasks.prepare_dispatch(body, root=REPO)
 
     def test_prepare_fixed_p4_far_and_r5(self):
         p4 = test_tasks.prepare_dispatch({
@@ -257,6 +310,19 @@ class TestTasksApiTest(AgentServerTestCase):
                 'flow': 'fixed', 'idempotency_key': 'key-dispatch-0002'})
             self.assertEqual(code, 202)
             launch.assert_called_once_with('127.0.0.1', 'gate', {})
+        tool_request = {'idempotency_key': 'key-dispatch-0003', 'tool': 'mapping_save'}
+        with mock.patch.object(agent.test_tasks, 'prepare_dispatch',
+                               return_value={'flow': 'free', 'kind': 'sim_tool',
+                                             'task_id': 'free_tool_mapping_save',
+                                             'tool_request': tool_request}), \
+                mock.patch.object(agent, 'launch_sim_tool_task',
+                                  return_value=(202, {'ok': True, 'run': {'run_id': 'r3'}})) as tool:
+            code, payload = agent.dispatch_test_task('127.0.0.1', {
+                'flow': 'free', 'task_type': 'tool',
+                'idempotency_key': 'key-dispatch-0003'})
+            self.assertEqual(code, 202)
+            self.assertEqual(payload['run']['run_id'], 'r3')
+            tool.assert_called_once_with('127.0.0.1', tool_request)
 
 
 if __name__ == '__main__':

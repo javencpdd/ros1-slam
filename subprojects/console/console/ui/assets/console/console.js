@@ -1,5 +1,5 @@
-/* Lite3 3D console: map mission + monitor + teleop over rosbridge.
- * P2/P3 interaction layer only; stack/launch lifecycle stays in the CLI work orders. */
+/* Lite3 3D console: x86 simulation test tasks + map mission + monitor.
+ * P2/P3 interaction layer only; formal/EVT/real-robot launch stays in CLI work orders. */
 (function () {
   'use strict';
 
@@ -31,8 +31,6 @@
     rosNodes: $('ros-nodes'), rosTopics: $('ros-topics'),
     vMax: $('v-max'), wMax: $('w-max'), vVal: $('v-val'), wVal: $('w-val'),
     deadman: $('deadman'), estop: $('estop'), unlock: $('unlock'), estopState: $('estop-state'),
-    agentUrl: $('agent-url'), agentRefresh: $('agent-refresh'), agentState: $('agent-state'),
-    stackList: $('stack-list'), stackLog: $('stack-log'),
     fixedTaskSelect: $('fixed-task-select'), fixedTaskParams: $('fixed-task-params'),
     fixedTaskDispatch: $('fixed-task-dispatch'), fixedTaskRefresh: $('fixed-task-refresh'),
     fixedTaskState: $('fixed-task-state'), fixedTaskMeta: $('fixed-task-meta'),
@@ -45,6 +43,11 @@
     freeRandomGoal: $('free-random-goal'), freeDispatch: $('free-dispatch'),
     freeRefresh: $('free-refresh'), freeState: $('free-state'), freeMeta: $('free-meta'),
     freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
+    freeToolType: $('free-tool-type'), freeToolDuration: $('free-tool-duration'),
+    freeToolBag: $('free-tool-bag'), freeToolVoxel: $('free-tool-voxel'),
+    freeToolDispatch: $('free-tool-dispatch'), freeToolRefresh: $('free-tool-refresh'),
+    freeToolState: $('free-tool-state'), freeToolMeta: $('free-tool-meta'),
+    freeToolRunMeta: $('free-tool-run-meta'), freeToolLog: $('free-tool-log'),
     vizBackend: $('viz-backend'), foxgloveGuide: $('foxglove-guide'),
     foxgloveWs: $('foxglove-ws'),
   };
@@ -78,7 +81,7 @@
   let bridge = null;
   let online = false;
   let maps = [];
-  let stackSnapshot = [];
+  let configuredAgent = '';
   let current = null;
   let mapImage = null;
   let view = null;
@@ -1034,9 +1037,9 @@
     setTimeout(() => {
       if (live.enabled && !live.points) {
         const hint = live.topic === '/cloud_registered'
-          ? '无消息：先启 mapping_m1（依赖 world 栈），或改用 /rslidar_points'
-          : '无消息：先启一个 Gazebo world 栈（sim_m1）';
-        setLiveState(live.topic === '/cloud_registered' ? '无消息 · 需 mapping_m1' : '无消息 · 需 world 栈', 'err');
+          ? '无消息：先在自由场景工具任务运行建图并保存/观察，或改用 /rslidar_points'
+          : '无消息：先在自由场景工具任务启动带雷达的仿真世界';
+        setLiveState(live.topic === '/cloud_registered' ? '无消息 · 需建图任务' : '无消息 · 需仿真工具任务', 'err');
         log(hint, 'err');
       }
     }, 4000);
@@ -1123,7 +1126,7 @@
     if (serverVox.timer) clearInterval(serverVox.timer);
     serverVox.timer = setInterval(pollServerVoxels, 600);
     pollServerVoxels();
-    log('服务端体素源已启用；先启动 voxel_stream 栈，或等待已有快照', 'ok');
+    log('服务端体素源已启用；请在自由场景工具任务中勾选服务端体素，或等待已有快照', 'ok');
   }
   function stopServerVoxels() {
     if (serverVox.timer) clearInterval(serverVox.timer);
@@ -1143,7 +1146,7 @@
       const metaResponse = await fetch(agentBase() + '/api/voxels/meta', { cache: 'no-store' });
       if (!metaResponse.ok) {
         throw new Error(metaResponse.status === 404
-          ? '无快照（先启动 voxel_stream 栈）' : 'HTTP ' + metaResponse.status);
+          ? '无快照（在自由场景工具任务勾选服务端体素）' : 'HTTP ' + metaResponse.status);
       }
       const meta = await metaResponse.json();
       serverVox.meta = meta;
@@ -1171,7 +1174,7 @@
         setLiveState('快照 ' + age.toFixed(1) + ' s', 'err');
         if (!serverVox.stale) {
           serverVox.stale = true;
-          log('服务端体素快照已 ' + age.toFixed(1) + ' s 未更新（voxel_stream 已停？）', 'err');
+          log('服务端体素快照已 ' + age.toFixed(1) + ' s 未更新（工具任务可能已结束）', 'err');
         }
       } else {
         serverVox.stale = false;
@@ -1291,9 +1294,7 @@
       .then((task) => { if (task) log((fromClick ? '设起点并' : '') + '提交 3D 起点到任务 API', 'ok'); });
   }
   function goalOwner() {
-    const owner = stackSnapshot.find((stack) =>
-      stack.goal_authority === '3d' && stack.state === 'running');
-    return owner ? owner.name : null;
+    return null;
   }
   function publishGoal(goal) {
     if (isReferenceMap()) {
@@ -1303,7 +1304,7 @@
     }
     if (!goalOwner()) {
       goal.state = '失败';
-      log('3D 目标写入权在 bt_console；先启动作业栈“行为树控制台”或 SCAN 栈', 'err');
+      log('手动 3D 目标需外部 BT 作业环境；固定/自由测试请在任务卡中下发', 'err');
       return false;
     }
     const goalRequest = { type: 'goal3d', idempotency_key: taskKey(), generation: 1,
@@ -1321,7 +1322,7 @@
     if (isReferenceMap()) return '当前是参考预览（非规划底图，只读），请先选支撑图再' + action;
     const mapWorld = current && current.world ? current.world : '—';
     return '先确认“地图与运行 world 一致”再' + action +
-      '（地图 world：' + mapWorld + '；作业栈 world 见右栏，无运行 world 时不要勾选）';
+      '（地图 world：' + mapWorld + '；请确认与固定/自由任务使用的 world 一致）';
   }
   function sendSelected() {
     if (mission.active) { log('任务运行中不能单发；先取消任务', 'err'); return; }
@@ -1481,9 +1482,9 @@
     el.mapGuardState.className = 'pill';
   }
 
-  // ---------------------------------------------------------------- stack lifecycle (host agent)
+  // ---------------------------------------------------------------- agent base / client role
   function agentBase() {
-    const value = (el.agentUrl.value || '').trim().replace(/\/$/, '');
+    const value = (configuredAgent || '').trim().replace(/\/$/, '');
     return value || ('http://' + (location.hostname || '127.0.0.1') + ':8780');
   }
   function setClientRole(local, reason) {
@@ -1521,112 +1522,6 @@
       clientRoleTimer = setTimeout(loadClientRole, 5000);
     }
   }
-  function setAgentState(text, cls) {
-    el.agentState.textContent = text;
-    el.agentState.className = 'pill ' + (cls || '');
-  }
-  async function refreshStacks() {
-    try {
-      const response = await fetch(agentBase() + '/api/stacks', { cache: 'no-store' });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const payload = await response.json();
-      stackSnapshot = payload.stacks || [];
-      setAgentState('agent 在线', 'on');
-      renderStacks(stackSnapshot);
-    } catch (error) {
-      setAgentState('agent 未连接', 'err');
-      el.stackList.innerHTML = '<div class="stack-empty">agent 未连接（' +
-        escapeHtml(agentBase()) + '）：先运行 <code>bash subprojects/console/console/start_agent.sh</code></div>';
-    }
-  }
-  function renderStacks(stacks) {
-    if (!stacks.length) {
-      el.stackList.innerHTML = '<div class="stack-empty">白名单为空</div>';
-      return;
-    }
-    el.stackList.innerHTML = stacks.map((stack) => {
-      const stateText = stack.state === 'running' ? '运行中' :
-        stack.state === 'stopped' ? '已停止' : stack.state;
-      const stateClass = 'pill stack-' + escapeHtml(stack.state);
-      const locked = stack.local_only && clientIdentity.local !== true;
-      const choices = stack.world_choices || [];
-      const selectedWorld = stack.selected_world || stack.world || '';
-      const worldSelect = choices.length
-        ? '<select data-world="' + escapeHtml(stack.name) + '" title="Gazebo world"' +
-          (locked || stack.state === 'running' ? ' disabled' : '') + '>' +
-          choices.map((choice) => '<option value="' + escapeHtml(choice.file) + '"' +
-            (choice.file === selectedWorld ? ' selected' : '') + '>' +
-            escapeHtml(choice.label) + '</option>').join('') + '</select>'
-        : '';
-      return '<div class="stack-row">' +
-        '<div class="stack-meta"><b>' + escapeHtml(stack.label) + '</b>' +
-        '<span>' + escapeHtml(stack.description || '') + '</span>' +
-        '<span>' + escapeHtml(stack.notes || '') +
-        (stack.world ? ' ｜ world：' + escapeHtml(stack.selected_world || stack.world) : '') +
-        (stack.requires && stack.requires.length ? ' ｜ 依赖：' + escapeHtml(stack.requires.join(', ')) : '') +
-        '</span></div>' +
-        '<div class="stack-actions"><span class="' + stateClass + '">' + escapeHtml(stateText) + '</span>' +
-        (locked ? '<span class="pill err">仅本机</span>' : '') + worldSelect +
-        '<button data-stack="' + escapeHtml(stack.name) + '" data-action="start"' +
-        (locked || stack.state === 'running' ? ' disabled' : '') + '>启动</button>' +
-        '<button data-stack="' + escapeHtml(stack.name) + '" data-action="stop"' +
-        (locked || stack.state !== 'running' ? ' disabled' : '') + '>停止</button>' +
-        '<button data-stack="' + escapeHtml(stack.name) + '" data-action="log">日志</button>' +
-        '</div></div>';
-    }).join('');
-  }
-  async function stackAction(name, action, world) {
-    if (action === 'log') {
-      try {
-        const response = await fetch(agentBase() + '/api/stacks/' + encodeURIComponent(name) + '/log?tail=80');
-        const payload = await response.json();
-        el.stackLog.textContent = payload.log || '（空日志）';
-      } catch (error) {
-        el.stackLog.textContent = '日志读取失败：' + error.message;
-      }
-      return;
-    }
-    el.stackLog.textContent = '请求 ' + action + ' ' + name +
-      (world ? ' world=' + world : '') + ' …';
-    try {
-      const options = { method: 'POST' };
-      if (action === 'start' && world) {
-        options.headers = { 'Content-Type': 'application/json' };
-        options.body = JSON.stringify({ world: world });
-      }
-      const response = await fetch(agentBase() + '/api/stacks/' + encodeURIComponent(name) + '/' + action,
-        options);
-      const payload = await response.json();
-      el.stackLog.textContent = (payload.message || payload.error || '') + '\n';
-      await refreshStacks();
-      if (action === 'start') {
-        const logResponse = await fetch(agentBase() + '/api/stacks/' + encodeURIComponent(name) + '/log?tail=40');
-        const logPayload = await logResponse.json();
-        el.stackLog.textContent += (logPayload.log || '').slice(-2000);
-      }
-    } catch (error) {
-      el.stackLog.textContent = action + ' 失败：' + error.message;
-    }
-  }
-  function bindStacks() {
-    el.agentUrl.value = 'http://' + (location.hostname || '127.0.0.1') + ':8780';
-    el.agentRefresh.addEventListener('click', refreshStacks);
-    el.agentUrl.addEventListener('change', () => {
-      refreshStacks();
-      loadClientRole();
-    });
-    el.stackList.addEventListener('click', (event) => {
-      const button = event.target.closest('button[data-stack]');
-      if (!button) return;
-      const row = button.closest('.stack-row');
-      const worldSelect = row ? row.querySelector('select[data-world]') : null;
-      stackAction(button.dataset.stack, button.dataset.action,
-                  worldSelect ? worldSelect.value : '');
-    });
-    setInterval(refreshStacks, 4000);
-    refreshStacks();
-  }
-
   // ---------------------------------------------------------------- viz backend
   // 网页内建 / Foxglove 二选一。Foxglove 模式停网页侧重载，只留 /nav/bt/status。
   const VIZ_HEAVY_TOPICS = TOPIC_SPECS.map((spec) => spec.topic)
@@ -1652,13 +1547,11 @@
           try { bridge.unsubscribe(topic); } catch (e) {}
         });
       }
-      fetch(agentBase() + '/api/stacks/voxel_stream/stop', { method: 'POST' })
-        .catch(() => {});
       log('已切到 Foxglove：停服务端体素流/实时点云/3D 与重载订阅（保留 /nav/bt/status）；'
           + 'rosbridge 保持给 Foxglove 用', 'ok');
     } else {
       if (bridge && online) setupSubscriptions();
-      log('已切回网页内建可视化；体素流如需请到作业栈重启 voxel_stream', 'ok');
+      log('已切回网页内建可视化；服务端体素可在自由场景工具任务中勾选启动', 'ok');
     }
   }
 
@@ -1978,6 +1871,7 @@
   // ---------------------------------------------------------------- fixed test tasks + free scenario
   const fixedState = { catalog: null, selected: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
   const freeState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
+  const freeToolState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
   function taskOptionLabel(item) {
     return (item.label && item.label !== item.id) ? item.label + ' (' + item.id + ')' : item.id;
   }
@@ -2011,6 +1905,16 @@
         control.dataset.paramId = param.id;
         control.dataset.paramType = 'select';
         fillSelect(control, param.options || [], param.default || '');
+      } else if (param.type === 'number') {
+        control = document.createElement('input');
+        control.type = 'number';
+        control.min = param.min != null ? param.min : '';
+        control.max = param.max != null ? param.max : '';
+        control.step = param.step != null ? param.step : 1;
+        control.style.width = '85px';
+        control.dataset.paramId = param.id;
+        control.dataset.paramType = 'number';
+        control.value = param.default != null ? param.default : '';
       } else if (param.type === 'pose') {
         control = document.createElement('input');
         control.type = 'text';
@@ -2080,7 +1984,40 @@
     fillSelect(el.freeAlgGlobal, (free.algorithms || {}).global || [], free.defaults && free.defaults.algorithms.global);
     fillSelect(el.freeAlgLocal, (free.algorithms || {}).local || [], free.defaults && free.defaults.algorithms.local);
     if (el.freeVisualize) el.freeVisualize.checked = !!free.defaults.visualize;
+    if (el.freeToolType) {
+      fillSelect(el.freeToolType, free.tools || [], free.defaults && free.defaults.tool);
+      if (el.freeToolDuration) el.freeToolDuration.value = free.defaults.tool_duration_s || 15;
+      if (el.freeToolBag) el.freeToolBag.checked = !!free.defaults.tool_record_bag;
+      if (el.freeToolVoxel) el.freeToolVoxel.checked = !!free.defaults.tool_voxel_stream;
+      applyFreeToolControls();
+    }
     applyFreeSceneDefaults(false);
+  }
+  function currentFreeTool() {
+    const free = freeState.catalog;
+    if (!free) return null;
+    const id = el.freeToolType ? el.freeToolType.value : (free.defaults && free.defaults.tool);
+    return (free.tools || []).find((item) => item.id === id) || (free.tools || [])[0] || null;
+  }
+  function applyFreeToolControls() {
+    const tool = currentFreeTool();
+    if (!tool) return;
+    if (el.freeToolBag) {
+      el.freeToolBag.disabled = !tool.supports_bag;
+      if (!tool.supports_bag) el.freeToolBag.checked = false;
+    }
+    if (el.freeToolVoxel) {
+      el.freeToolVoxel.disabled = !tool.supports_voxel;
+      if (!tool.supports_voxel) el.freeToolVoxel.checked = false;
+    }
+    if (el.freeToolDuration && !el.freeToolDuration.value) {
+      el.freeToolDuration.value = tool.default_duration_s || 15;
+    }
+    if (el.freeToolMeta) {
+      el.freeToolMeta.textContent = tool.label +
+        (tool.supports_bag ? ' ｜ 支持录制 bag' : ' ｜ 不录制 bag') +
+        (tool.supports_voxel ? ' / 支持服务端体素' : ' / 不启服务端体素');
+    }
   }
   async function refreshTaskCatalog() {
     try {
@@ -2142,6 +2079,9 @@
   function taskUi(kind) {
     if (kind === 'fixed') {
       return { state: el.fixedTaskState, runMeta: el.fixedTaskRunMeta, log: el.fixedTaskLog };
+    }
+    if (kind === 'freeTool') {
+      return { state: el.freeToolState, runMeta: el.freeToolRunMeta, log: el.freeToolLog };
     }
     return { state: el.freeState, runMeta: el.freeRunMeta, log: el.freeLog };
   }
@@ -2299,10 +2239,49 @@
     if (el.freeRandomInitial) el.freeRandomInitial.addEventListener('click', () => setFreePose('initial'));
     if (el.freeRandomGoal) el.freeRandomGoal.addEventListener('click', () => setFreePose('goal'));
     if (el.freeRefresh) el.freeRefresh.addEventListener('click', () => {
-      refreshTaskLatest(freeState, taskUi('free'), (run) => run.task_kind === 'free');
+      refreshTaskLatest(freeState, taskUi('free'),
+                        (run) => run.task_kind === 'free' && run.scenario === 'two_floor');
     });
     el.freeDispatch.addEventListener('click', dispatchFreeScenario);
-    refreshTaskLatest(freeState, taskUi('free'), (run) => run.task_kind === 'free');
+    refreshTaskLatest(freeState, taskUi('free'),
+                      (run) => run.task_kind === 'free' && run.scenario === 'two_floor');
+  }
+  async function dispatchFreeTool() {
+    const tool = currentFreeTool();
+    if (!tool) { if (el.freeToolLog) el.freeToolLog.textContent = '工具目录未加载'; return; }
+    const body = {
+      flow: 'free', task_type: 'tool', idempotency_key: taskKey(),
+      tool: tool.id,
+      duration_s: el.freeToolDuration ? Number(el.freeToolDuration.value) : tool.default_duration_s,
+      record_bag: el.freeToolBag ? !!el.freeToolBag.checked : false,
+      voxel_stream: el.freeToolVoxel ? !!el.freeToolVoxel.checked : false,
+    };
+    if (el.freeToolState) el.freeToolState.textContent = '下发中';
+    if (el.freeToolLog) el.freeToolLog.textContent = '下发中… ' + tool.label;
+    try {
+      const response = await fetch(agentBase() + '/api/tasks/dispatch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const run = payload.run || {};
+      await startTaskPolling(run.run_id, freeToolState, taskUi('freeTool'));
+      log('自由工具任务已下发 ' + run.run_id + '（' + tool.id + '）', 'ok');
+    } catch (error) {
+      if (el.freeToolLog) el.freeToolLog.textContent = '下发失败：' + error.message;
+      if (el.freeToolState) el.freeToolState.textContent = '失败';
+    }
+  }
+  function bindFreeTool() {
+    if (!el.freeToolDispatch) return;
+    if (el.freeToolType) el.freeToolType.addEventListener('change', applyFreeToolControls);
+    if (el.freeToolRefresh) el.freeToolRefresh.addEventListener('click', () => {
+      refreshTaskLatest(freeToolState, taskUi('freeTool'),
+                        (run) => run.task_kind === 'free' && run.scenario === 'sim_tool');
+    });
+    el.freeToolDispatch.addEventListener('click', dispatchFreeTool);
+    refreshTaskLatest(freeToolState, taskUi('freeTool'),
+                      (run) => run.task_kind === 'free' && run.scenario === 'sim_tool');
   }
 
   // ---------------------------------------------------------------- BT tree / capability / route
@@ -2722,11 +2701,6 @@
     $('cap-manual-save').addEventListener('click', saveManualTrial);
     $('cap-run').addEventListener('click', startCapabilityBench);
     $('cap-runs-refresh').addEventListener('click', () => refreshCapabilityRuns(true));
-    $('agent-url').addEventListener('change', () => {
-      refreshCapability();
-      refreshCapabilityAssets();
-      refreshCapabilityRuns(true);
-    });
     refreshCapabilityAssets();
     refreshCapability().then(() => refreshCapabilityRuns(true));
   }
@@ -2902,7 +2876,6 @@
     $('route-apply').addEventListener('click', () => applyRouteNetwork(false));
     $('route-sample-load').addEventListener('click', loadRouteSample);
     $('route-plan').addEventListener('click', planRoute);
-    $('agent-url').addEventListener('change', () => { /* robot select follows capability summary */ });
     if (!routeSampleRequested) {
       routeSampleRequested = true;
       loadRouteSample();
@@ -2915,7 +2888,7 @@
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   }
   const TAB_KEY = 'lite3-console-tab';
-  const TAB_NAMES = ['task', 'free', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'];
+  const TAB_NAMES = ['task', 'free', 'gazebo', 'mujoco', 'monitor', 'route'];
 
   function showTab(name) {
     if (!TAB_NAMES.includes(name)) return;
@@ -3015,9 +2988,9 @@
     el.estop.disabled = false;
     bindTeleop();
     bindCloud();
-    bindStacks();
     bindFixedTask();
     bindFreeScenario();
+    bindFreeTool();
     bindBtTree();
     bindCapability();
     bindRoute();
@@ -3033,7 +3006,7 @@
       if (!response.ok) return;
       const config = await response.json();
       if (config.rosbridge) el.bridgeUrl.value = config.rosbridge;
-      if (config.agent) el.agentUrl.value = config.agent;
+      if (config.agent) configuredAgent = config.agent;
       applyVizMode(vizMode, false);
       if (config.expected_rates) {
         TOPIC_SPECS.forEach((spec) => {

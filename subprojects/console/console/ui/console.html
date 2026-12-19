@@ -23,9 +23,8 @@
   <button class="tab" data-tab="free" type="button">② 自由场景测试</button>
   <button class="tab" data-tab="gazebo" type="button">③ Gazebo 视图与遥控</button>
   <button class="tab" data-tab="mujoco" type="button">④ MuJoCo / ONNX 策略</button>
-  <button class="tab" data-tab="stacks" type="button">⑤ 作业栈</button>
-  <button class="tab" data-tab="monitor" type="button">⑥ 监控 / 指南</button>
-  <button class="tab" data-tab="route" type="button">⑦ 路网风险规划</button>
+  <button class="tab" data-tab="monitor" type="button">⑤ 监控 / 指南</button>
+  <button class="tab" data-tab="route" type="button">⑥ 路网风险规划</button>
 </nav>
 
 <main class="console-main">
@@ -46,7 +45,8 @@
           <pre class="log" id="fixed-task-log" aria-live="polite"></pre>
           <div class="notice"><b>固定任务边界</b>：直接列任务，不再先选场景；只显示该任务真实支持的参数/算法（two_floor 可设全局/局部/定位方式、初始定位位姿 x,y,z,yaw、BT 树与可视化）。
             <code>direct</code> 历史导航基线已清除，全部导航经 BT 编排；初始定位位姿供不能自动定位的算法作为初值，可自动定位的算法自动定位。
-            勾选可视化后任务过程会显示在「③ Gazebo 视图与遥控」与 BT 树状态；R5 任务只展示原始 rc/日志，不伪造 PASS。</div>
+            世界观察/HDL 仿真定位任务只做 x86 仿真观察与日志记录，不替代正式判据；R5 任务只展示原始 rc/日志，不伪造 PASS；
+            勾选可视化后任务过程会显示在「③ Gazebo 视图与遥控」与 BT 树状态。</div>
         </section>
       </div>
     </div>
@@ -67,8 +67,8 @@
           <div class="notice"><b>视图说明</b>：主图是所选地图/参考预览的俯视预览。支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点选目标；
             其余世界的参考预览为<b>只读（非规划底图）</b>，加目标/发送被禁用，3D 场景在
             <button id="view-3d-jump" class="linkbtn">“Gazebo 视图与遥控”板块</button>。<br>
-            <b>执行边界</b>：本页只发布目标；目标接口统一 <code>/nav/bt/goal</code>（<b>3D goal 写入权归 bt_console</b>），BT 未运行时发送被拒绝；白名单栈不含 known-map app。要真正执行 3D 全链，用 CLI
-            <code>scripts/sim/two_floor_nav.py --execute ...</code>。</div>
+            <b>执行边界</b>：本页只发布目标；目标接口统一 <code>/nav/bt/goal</code>；手动 3D 目标需要已有运行中的 BT 控制台/作业环境，
+            固定/自由测试任务走隔离任务链，不需要预先手动启动底层环境。要执行 known-map 导航测试请用「① 固定测试任务」或「② 自由场景测试」。</div>
           <div class="toolbar">
             <button id="map-refresh">刷新地图库</button>
             <span class="pill" id="map-ops-state">—</span>
@@ -101,10 +101,8 @@
           </div>
           <div class="log" id="log" aria-live="polite"></div>
           <div class="notice"><b>地图库</b>：由 <code>world_registry.json</code> 派生——支撑图可作目标底图；其余登记世界提供场景几何生成的只读<b>参考预览（非规划底图）</b>；不再提供重栅格/编辑/隐藏。</div>
-          <div class="notice"><b>边界</b>：任务台只向现有规划器发目标/起点；遥控与急停分别在 <b>③ Gazebo 视图与遥控</b> 板块；任务台只向安全 mux 的
-            <code>/robot/teleop/app_cmd_vel</code> 发遥控、向 <code>/robot/safety/estop_cmd_vel</code> 发急停；
-            <b>不直接写 /cmd_vel</b>。Gazebo/导航/ROS 启停仍走作业单 CLI，网页不代批 L2。
-            目标统一发 <code>/nav/bt/goal</code>，由 BT/goal_gate 落到 <code>/nav/3d/global/goal</code>；起点发 <code>/nav/3d/global/start</code>。</div>
+          <div class="notice"><b>边界</b>：本页只发布目标/起点；固定/自由测试任务由任务执行器内部管理 x86 仿真启停与清理；formal/EVT/真机仍走作业单 CLI（真机不在本 Console 内）。
+            <b>不直接写 /cmd_vel</b>。目标统一发 <code>/nav/bt/goal</code>，由 BT/goal_gate 落到 <code>/nav/3d/global/goal</code>；起点发 <code>/nav/3d/global/start</code>。</div>
         </section>
       </div>
       <div class="col">
@@ -135,9 +133,29 @@
           <div class="map-meta" id="free-meta">加载中…</div>
           <div class="map-meta" id="free-run-meta">—</div>
           <pre class="log" id="free-log" aria-live="polite"></pre>
-          <div class="notice"><b>自由场景边界</b>：场景/地图、初始点、目标点、建图/定位/全局/局部算法与 BT 树均由本卡独立选择；
-            算法按名称或 ID 传递。当前可执行场景为 <code>two_floor_nav</code> 的 BT 沙盒；初始点同时作为需要初值定位算法的初始位姿，
+          <div class="notice"><b>自由场景边界</b>：导航场景可独立选择场景/地图、初始点、目标点、建图/定位/全局/局部算法与 BT 树；
+            算法按名称或 ID 传递。当前可执行导航场景为 <code>two_floor_nav</code> 的 BT 沙盒；初始点同时作为需要初值定位算法的初始位姿，
             可自动定位的算法自动定位。勾选可视化后在「③ Gazebo 视图与遥控」查看过程与 BT 状态。</div>
+        </section>
+        <section class="card" id="free-tool-card">
+          <h2>自由仿真工具任务 <span class="hint">建图保存 / 录包 / 服务端体素：仅 x86 仿真</span></h2>
+          <div class="toolbar">
+            <label>工具 <select id="free-tool-type"></select></label>
+            <label>运行时长 s <input id="free-tool-duration" type="number" min="5" max="300" step="1" value="15" style="width:80px"></label>
+            <label><input type="checkbox" id="free-tool-bag"> 同时录制 bag</label>
+            <label><input type="checkbox" id="free-tool-voxel"> 启动服务端体素</label>
+          </div>
+          <div class="toolbar">
+            <button id="free-tool-dispatch" class="primary">下发工具任务</button>
+            <button id="free-tool-refresh">刷新最近运行</button>
+            <span class="pill" id="free-tool-state">未运行</span>
+          </div>
+          <div class="map-meta" id="free-tool-meta">加载中…</div>
+          <div class="map-meta" id="free-tool-run-meta">—</div>
+          <pre class="log" id="free-tool-log" aria-live="polite"></pre>
+          <div class="notice"><b>工具边界</b>：建图并保存 PCD 使用 <code>sim_m1 + mapping_save</code>（super_lio），停机时归档原始 PCD 到
+            <code>data/console/saved_maps/archive/</code>，不写 <code>data/maps</code> 受管面；bag 写入 <code>data/bags/</code>；
+            服务端体素供「③ Gazebo 视图与遥控」3D 点云源使用。任务运行到指定时长后自动停止并清理，不提供常驻栈。</div>
         </section>
       </div>
     </div>
@@ -242,7 +260,7 @@
               解除前遥控锁定。页面隐藏/断开时停发 app 源，mux 按 0.5 s 超时回落。
               3D 任务取消发 <code>/nav/bt/cancel</code>（String，seq:all:原因），BT 下发执行端 cancel 并等 ack；急停仍独立停车。</div>
           </div>
-          <div class="notice">需要先启 <code>safety_mux</code>（遥控闭环）并接上提供 <code>/cmd_vel</code> 的仿真栈；遥控只走 <code>/robot/teleop/app_cmd_vel</code>，不直接写 <code>/cmd_vel</code>。</div>
+          <div class="notice">固定/自由测试任务内部自带安全 mux/限速链；本页遥控/急停按钮的浏览器直写已停用（需独立授权会话），只走 <code>/robot/teleop/app_cmd_vel</code>，不直接写 <code>/cmd_vel</code>。</div>
         </section>
 
         <section class="card" id="viz-card">
@@ -259,7 +277,7 @@
               <li>切到本模式时网页已停：服务端体素流、实时点云订阅、3D 渲染、<code>/tf</code> 等监视订阅；只留 <code>/nav/bt/status</code> 驱动上方 BT 阶段条。</li>
               <li>桥连的域要一致：当前 rosbridge 连控制台域 11312；真机换桥的 master（见 <code>docker/foxglove/README.md</code>）。</li>
             </ol>
-            <div class="notice">点云/3D 交互在 Foxglove 里做；本页继续负责发目标、BT 阶段、作业栈与监控。</div>
+            <div class="notice">点云/3D 交互在 Foxglove 里做；本页继续负责发目标、BT 阶段与监控。</div>
           </div>
         </section>
 
@@ -272,7 +290,7 @@
           </div>
           <div class="map-meta" id="bt-tree-meta">—</div>
           <div class="bt-tree-view" id="bt-tree-view">加载中…</div>
-          <div class="notice"><b>只读说明</b>：树结构来自 <code>navigation/platform/nav_bt/trees/*.xml</code>；节点颜色跟随 <code>/nav/bt/status</code>（<code>RUNNING/SUCCESS/FAILURE/IDLE</code>）。换树/启动仍由白名单栈 <code>bt_console</code> 的 <code>tree_file</code> 参数或作业单控制；Groot2 仍为本机 ZMQ 5555。</div>
+          <div class="notice"><b>只读说明</b>：树结构来自 <code>navigation/platform/nav_bt/trees/*.xml</code>；节点颜色跟随 <code>/nav/bt/status</code>（<code>RUNNING/SUCCESS/FAILURE/IDLE</code>）。换树/启动由固定/自由任务或 CLI 作业单控制；Groot2 仍为本机 ZMQ 5555。</div>
         </section>
       </div>
     </div>
@@ -381,34 +399,6 @@
   </div>
   </section>
 
-  <section class="tab-panel" id="panel-stacks" data-panel="stacks" hidden>
-    <div class="panel-grid single">
-      <div class="col">
-        <section class="card" id="stacks-card">
-          <h2>作业栈 <span class="hint">stacks.json 白名单 · demo</span></h2>
-          <div class="toolbar">
-            <label>agent <input id="agent-url" spellcheck="false" style="width:220px"></label>
-            <button id="agent-refresh">刷新</button>
-            <span class="pill" id="agent-state">未连接</span>
-          </div>
-          <div id="stack-list" class="stack-list"><div class="stack-empty">agent 未连接；先运行 <code>bash subprojects/console/console/start_agent.sh</code></div></div>
-          <pre class="tree" id="stack-log">选择栈查看日志</pre>
-          <div class="notice">只启停 <code>subprojects/console/console/stacks.json</code> 白名单（13 栈）：
-            场景 <code>sim_m1 / stairstudy（统一测试场 test_yard）/ sim_nist_s020x170</code>；建图 <code>mapping_m1 / mapping_save</code>（默认 estimator=super_lio；mapping_save 由适配层导出 PCD）；
-            定位测试 <code>loc_sim_hdl</code>（R5-01 HDL 发散阻塞在册，仅测试/观测）；导航 <code>scan_flat / scan_ramp / scan_real</code>（sim 默认 estimator=super_lio）；
-            录包 <code>bag_record</code>；工具 <code>safety_mux / bt_console / voxel_stream</code>。
-            每栈独立进程组、SIGINT→TERM→KILL；formal/EVT/真机仍走作业单。
-            带 world 下拉的栈可在启动前选 world；同一时间只起一个 Gazebo world，换 world 先停当前栈。
-            建图/体素需要提供 lidar 的 world（sim_m1/stairstudy/SCAN 栈）；world-only 的 sim_nist_s020x170 不提供；9 个单变量 stair_lab_* 世界仅作离线预检夹具，不在页面选项。
-            停止 <code>sim_m1</code> 会按依赖逆序级联停止建图/安全/BT/体素栈；
-            停止后页面最多 4 s 刷新。<code>bag_record</code> 录到 <code>data/bags/</code>（lz4、512 MB 分卷×8；大云 <code>/cloud_registered</code> 默认不录），停止时收尾写索引。
-            agent 默认监听 <code>0.0.0.0:8780</code>（仅可信局域网；本机限定用 <code>LITE3_AGENT_BIND=127.0.0.1</code>，启动路径
-            <code>subprojects/console/console/start_agent.sh</code>）。</div>
-        </section>
-      </div>
-    </div>
-  </section>
-
   <section class="tab-panel" id="panel-monitor" data-panel="monitor" hidden>
     <div class="panel-grid">
       <div class="col">
@@ -439,13 +429,13 @@
         <details class="card guide-card" open>
           <summary>远程使用指南（先看这里）</summary>
           <ol>
-            <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”，作业栈 agent 显示“在线”。</li>
-            <li><b>起仿真/建图</b>：场景栈 <code>sim_m1</code>/<code>stairstudy</code>（统一测试场 <code>test_yard</code>，8 件单资产同场）/ <code>sim_nist_s020x170</code>；建图 <code>mapping_m1</code>（super_lio 默认）/ <code>mapping_save</code>（super_lio 默认，适配层导出并保存原始 PCD）；定位测试 <code>loc_sim_hdl</code>（HDL 仿真，R5-01 发散阻塞在册，不代表定位通过）；导航 <code>scan_flat</code>/<code>scan_ramp</code>（super_lio 默认）；录包 <code>bag_record</code>；需遥控再启 <code>safety_mux</code>；<b>3D 目标必须先启 <code>bt_console</code> 或自带 BT 的 SCAN 栈</b>。</li>
-            <li><b>选图/发目标</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点目标；其余为<b>只读参考预览</b>（非规划底图，禁用加目标/发送）。选支撑图后先勾“地图与运行 world 一致”，再在地图上点目标，最后“发送选中”或“按顺序发送全部”。<b>目标接口只保留 3D：<code>/nav/bt/goal</code></b>（写入权归 <code>bt_console</code>）；BT 未运行时发送被拒绝。执行器/known-map app 走 CLI。</li>
-            <li><b>看 3D / 控制机器人</b>：到“③ Gazebo 视图与遥控”看 3D 实体/点云、用遥控盘/键盘控制仿真机器人（先启 <code>safety_mux</code>），急停随时可用；宿主原生 Gazebo 窗口见同板块“本机桌面”。</li>
-            <li><b>行为树</b>：作业栈启 <code>bt_console</code>；Groot2 本机连接 ZMQ 5555；任务板块“交给行为树”把选中目标发到 <code>/nav/bt/goal</code>。</li>
+            <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”；Console agent 可访问（页面来自任务台服务）。本 Console 仅面向 x86 仿真测试，不含真机栈。</li>
+            <li><b>跑测试任务</b>：到「① 固定测试任务」选 two_floor、P4 HDL、FAR+SCAN、R5 或 x86 观察任务，点下发；到「② 自由场景测试」配置自由导航、建图保存、录包或服务端体素工具任务，任务按隔离/受管流程自动启停并落日志。</li>
+            <li><b>选图/看预览</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）可点目标；其余为<b>只读参考预览</b>（非规划底图，禁用加目标/发送）。</li>
+            <li><b>看 3D / 监控</b>：到“③ Gazebo 视图与遥控”看 3D 实体/点云、BT 树状态与车辆过程；固定/自由任务勾选可视化后用 live 快照显示过程。</li>
+            <li><b>建图/录包/体素</b>：在“② 自由场景测试”的「自由仿真工具任务」中选择建图并保存 PCD，按需勾选录制 bag/服务端体素；运行时长到期自动停止清理。</li>
             <li><b>MuJoCo/ONNX</b>：到“④ MuJoCo / ONNX 策略”查看本机演示启动/检查/停止命令与资产边界；MuJoCo 只在宿主桌面运行。</li>
-            <li><b>本机专用</b>：Gazebo/RViz/MuJoCo、world/SDF/PCD 上传、宿主 shell 在远程灰化锁定，需在宿主桌面执行。</li>
+            <li><b>本机专用</b>：Gazebo/RViz/MuJoCo、宿主 shell 在远程灰化锁定，需在宿主桌面执行；真机不在本 Console 范围内。</li>
           </ol>
           <p class="sec-desc"><b>主图/3D 场景</b>：主图是地图或只读参考预览的俯视预览（支撑图用于点选目标）；3D 实体/点云在“Gazebo 视图与遥控”板块。</p>
         </details>

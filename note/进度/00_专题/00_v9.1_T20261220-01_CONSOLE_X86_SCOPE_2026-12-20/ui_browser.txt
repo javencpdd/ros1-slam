@@ -1,0 +1,12 @@
+Browser (in-app) verification at http://127.0.0.1:8780/console.html#free, 2026-12-20 CST:
+
+- Navigation tabs observed: ① 固定测试任务 / ② 自由场景测试 / ③ Gazebo 视图与遥控 / ④ MuJoCo / ONNX 策略 / ⑤ 监控 / 指南 / ⑥ 路网风险规划。
+  No 「⑤ 作业栈」 tab, no stack list/log/card in DOM.
+- Fixed task dropdown observed options: two_floor_upstairs/downstairs/upper_detour/blocked, p4_hdl_suite, far_scan_m1,
+  sim_world_test_yard, sim_world_nist_s020x170, loc_sim_hdl, r5_gate, r5_matrix.
+- Fixed tab latest run showed loc_sim_hdl done rc=0 with tool start/stop log.
+- Free scene tab observed: existing scenes two_floor_open/two_floor_blocked, BT tree navigate_with_planner.xml,
+  algorithms prebuilt_map/carrier/support/pct/local_native, initial/goal point inputs and random buttons.
+- Free tool card observed: heading 「自由仿真工具任务」, tool select mapping_save（建图并保存 PCD（super_lio / m1_world））,
+  运行时长 s spinbutton default 15, checkboxes 同时录制 bag / 启动服务端体素, button 下发工具任务,
+  latest run free_tool_mapping_save done rc=0 with start sim_m1/mapping_save/voxel_stream and reverse stop + saved map log.

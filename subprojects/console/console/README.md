@@ -12,8 +12,15 @@ bash subprojects/console/console/start_agent.sh --start
 # 局域网：http://<host>:8780/console.html（agent 默认 0.0.0.0，信任 LAN）
 ```
 
-`agent.py` 同时提供 `/api/health`、`/api/stacks`、`/api/whoami`、`/api/voxels/*`、`/api/maps/refresh`，
-并静态服务 `ui/`；页面每 4 s 重试 `/api/stacks`，agent 重启后通常无需刷新。（旧 `/api/maps/edit`、`/api/maps/regrid` 已删除。）
+`agent.py` 同时提供 `/api/health`、`/api/tasks/*`、`/api/scenarios/*`、`/api/whoami`、`/api/voxels/*`、`/api/maps/refresh`，
+并静态服务 `ui/`；公开的 `/api/stacks*` 启停接口与页面⑤作业栈已移除，内部 `stacks.json` 只供固定/自由任务执行器使用。
+（旧 `/api/maps/edit`、`/api/maps/regrid` 已删除。）
+
+2026-12-20 起收敛（T-20261220-01 · Console 仅面向 x86 仿真测试）：
+- **删除公开作业栈与真机入口**：页面移除⑤作业栈页签及 stack 列表/日志/启停 UI；后端删除 `/api/stacks*` GET/POST 路由、`public_stack`、`local_only` 黑名单分支与 `goal_authority` 栈守卫；`stacks.json` 裁剪为 7 个内部 x86 仿真配置（`sim_m1`/`mapping_save`/`stairstudy`/`sim_nist_s020x170`/`voxel_stream`/`loc_sim_hdl`/`bag_record`），`ALLOWED_CONTAINERS` 仅 `ros1-slam-sim-viz`；`scan_real`（真机 L2）、`scan_flat`/`scan_ramp`、`mapping_m1`、`safety_mux`、`bt_console` 从 Console 退出（底层 launch/脚本仍保留，真机走作业单）。
+- **能力并入固定任务**：①固定任务新增 `sim_world_test_yard`（stairstudy/test_yard 观察）、`sim_world_nist_s020x170`（NIST 世界观察，仅世界）、`loc_sim_hdl`（HDL 仿真定位观察）；参数 `duration_s`（5..300 s）+ 按能力提供 `record_bag`/`voxel_stream`；任务到期自动按反序停止并落 `scenario_runs/<run>/result.json` 与日志，不判正式 PASS。
+- **能力并入自由场景**：②自由场景新增「自由仿真工具任务」卡片（`task_type=tool`）：`mapping_save` 建图并保存 super_lio 原始 PCD（`sim_m1 + mapping_save`，归档 `data/console/saved_maps/archive/`），可勾选录制 bag（`data/bags/`）与服务端体素（供③点云页）；后端 `sim_tools.py` 统一校验/执行/停止/日志，任务状态复用 `/api/tasks/runs/<run_id>`，同一时间仍只允许一个场景/工具任务。
+- **范围**：Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
 
 2026-12-19 起新增（T-20261219-03）：
 - **两套完全隔离的入口**：
@@ -94,31 +101,33 @@ bash subprojects/console/console/start_agent.sh --start
 - 路网规划：`POST /api/route/plan`（读取现有能力表，保守成功率 `max(0, mean-std)`、
   `risk=-ln(p)`、`cost=time+λ*risk`、每段多速度平行候选、Dijkstra，缺能力无路 fail-closed）。
 
-## 栈与权限
+## 内部 x86 仿真工具与权限
 
-- 作业栈按 [`stacks.json`](stacks.json) 白名单启停（13 栈）；停 world 栈按依赖逆序级联停止，
-  `stack_state` 同时校验 pid 组与 `pid_match` 命令身份，避免 PID 复用误报。
-  启动前探针校验 stack `master` 可达（非法/不可达拒绝）；启动后按可选 `ready_topics` 校验话题就绪
-  （超时判失败并清理）；停止前对 accepted/running 任务写 `.cancel` 标记撤权取消，再执行级联/信号。
-- `agent.py` 启动时执行 `validate_stacks()`：容器名必须属于允许集合，命令禁止 shell 元字符；
-  启停动作写 `/tmp/v8-console/audit.log`。agent 不挂 Docker socket。
+- `stacks.json` 仅保留 7 个内部 x86 仿真配置，不再提供公开启停 API/UI；只能由固定/自由任务执行器按白名单启动：
+  `start_stack`/`stop_stack` 仍校验容器、命令、依赖 world、`pid_match` 身份与就绪话题；停止按信号梯度执行并归档
+  `mapping_save` 原始 PCD。任务运行由 `sim_tools.py` 统一执行，到期自动逆序停止，输出状态/日志/`result.json`。
+- `agent.py` 启动时执行 `validate_stacks()`：容器必须为 `ros1-slam-sim-viz`，命令禁止 shell 元字符；
+  agent 不挂 Docker socket。公开 `/api/stacks*` 路由返回 404。
 - `/api/whoami` 按来源 IP 判定本机/远程：回环、宿主自身 IP、`LITE3_LOCAL_CIDRS`（默认仅
-  `127.0.0.0/8,::1/128`）为本地，其余为远程；该判别仅用于界面标识与本机桌面卡片灰化，不再拦截
-  任务/场景/能力 API。按 OPN-06 2026-12-18 主理人裁定：远程认证暂不实施，采用开放权限＋黑名单模式
-  （未列入黑名单默认开放）；显式黑名单保留 `local_only` 栈（如 `scan_real` 远程 403）、浏览器直写
-  ROS/遥操作禁用（D3.1/OPN-02）与跨源/Content-Type 校验。无额外鉴权，只应在可信网络使用。
+  `127.0.0.0/8,::1/128`）为本地，其余为远程；该判别用于界面标识与本机桌面卡片灰化，不拦截
+  任务/场景/能力 API。按 OPN-06 2026-12-18 主理人裁定：远程认证暂不实施，采用开放权限＋黑名单模式；
+  浏览器直写 ROS/遥操作禁用（D3.1/OPN-02）与跨源/Content-Type 校验。无额外鉴权，只应在可信网络使用。
 - 若只要本机访问：`LITE3_AGENT_BIND=127.0.0.1 bash subprojects/console/console/start_agent.sh --start`。
 
-## 栈清单（T-20261215-09 起统一 super_lio 主栈）
+## 内部 x86 仿真配置清单
 
-| 分组 | 栈 | 说明 |
+| 内部配置 | 对应任务 | 说明 |
 | --- | --- | --- |
-| 场景 | `sim_m1`（4 world 可选）/ `stairstudy`（统一测试场 `test_yard`，8 件单资产同场）/ `sim_nist_s020x170`（唯一 NIST 缩放件） | 同一时间只起一个 Gazebo world；NIST 为纯世界（无机器人/点云）；9 个 `stair_lab_*` 单变量世界只作离线预检夹具，不在页面选项 |
-| 建图 | `mapping_m1`（super_lio 默认）/ `mapping_save`（super_lio 默认，适配层停机导出并保存原始 PCD） | 需先起提供 lidar 的 world；默认 estimator 统一 super_lio；faster_lio 仅显式对比入口（无 Console 栈）；mapping_save 由 super_lio_adapter 导出，不走上游 save_map |
-| 定位 | `loc_sim_hdl` | 仿真定位**测试**栈：m2_gazebo(m1_world)+imu_relay+HDL+hdl_gate（`/hdl_odom`→`/hdl_odom_gated`），底图取 `data/maps/collections/m1_world_20261211_175756/scan_fasterlio.pcd` 采集证据（非规划底图、不改 registry）。**R5-01 已知 HDL 仿真发散阻塞未解除，本栈只供启停与观测，不代表定位 PASS** |
-| 导航 | `scan_flat` / `scan_ramp`（super_lio 默认）/ `scan_real`（L2 真机 local_only） | `estimator` 由 `scan_nav_sim.launch` 透传给 `m2_mapping.launch`（默认 super_lio，显式 faster_lio 可对比）；SCAN 全链自带 bt_console（3D 写入权），同一时间只一个 |
-| 录包 | `bag_record` | 话题：`/rslidar_points` `/livox/imu` `/tf` `/tf_static` `/Odometry` `/hdl_odom` `/hdl_odom_gated` `/LIO/odom_vehicle` `/nav/local/pose` `/planning/bspline` `/global_path` `/scan_planner/goal` `/scan_planner/cmd_vel` `/cmd_vel` `/nav/bt/status`；`/cloud_registered` 为派生大云默认不录；停机由 agent SIGINT 收尾写索引 |
-| 工具 | `safety_mux` / `bt_console` / `voxel_stream` | `voxel_stream` 现行路径 `/opt/ros1-slam/subprojects/console/console/voxel_stream.py` |
+| `sim_m1` | `mapping_save` 自由工具 | m1_world + lidar/carrier，mapping_save 的前置 world |
+| `mapping_save` | ②自由仿真工具 `mapping_save` | super_lio 默认，停机由适配层导出并保存原始 PCD 到 `data/console/saved_maps/archive/` |
+| `stairstudy` | ①`sim_world_test_yard` | 统一测试场 `test_yard`（8 件单资产同场），可观察/录包/体素 |
+| `sim_nist_s020x170` | ①`sim_world_nist_s020x170` | NIST 楼梯 120 缩放世界，world-only，不含机器人/雷达，不支持 bag/voxel |
+| `loc_sim_hdl` | ①`loc_sim_hdl` | HDL 仿真定位观察（R5-01 发散阻塞在册，不代表定位通过），可录包/体素 |
+| `bag_record` | 工具任务勾选 `record_bag` | 录到 `data/bags/`（lz4、分卷）；停机 agent 发 SIGINT 收尾写索引 |
+| `voxel_stream` | 工具任务勾选 `voxel_stream` | 订阅 `/cloud_registered`/`/rslidar_points` 写 `data/console/voxels/` |
+
+`scan_real`（真机装配 L2）、`scan_flat`/`scan_ramp`、`mapping_m1`、`safety_mux`、`bt_console` 不在 Console 中；
+真机 launch 与作业单保留在仓库 CLI 面，真机/ARM NOT_RUN。
 
 ## 页面能力
 
@@ -143,39 +152,40 @@ bash subprojects/console/console/start_agent.sh --start
   `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 21 个 `.world` 分类无遗漏。
 - **视图口径**：主画布是所选地图或只读参考预览的俯视预览（支撑图可点选目标）；点云/实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
-- **页签**：页面按功能拆为 7 个板块：① 固定测试任务（扁平任务列表 + 条件参数 + 日志/状态）、
-  ② 自由场景测试（场景/地图 + 初始点/目标点 + 算法 + 可视化）、③ Gazebo 视图与遥控（3D/实体世界、BT 树与
+- **页签**：页面按功能拆为 6 个板块：① 固定测试任务（two_floor / P4 / FAR+SCAN / x86 观察任务 / R5）、
+  ② 自由场景测试（自由导航 + 「自由仿真工具任务」mapping_save/bag/voxel）、③ Gazebo 视图与遥控（3D/实体世界、BT 树与
   `/nav/bt/status` 状态叠加）、④ MuJoCo / ONNX 策略（地形能力表：批量实测/手工录入/Beta 汇总）、
-  ⑤ 作业栈、⑥ 监控 / 指南、⑦ 路网风险规划（示例 `ui/assets/console/route_sample.json` 仅拓扑，
+  ⑤ 监控 / 指南、⑥ 路网风险规划（示例 `ui/assets/console/route_sample.json` 仅拓扑，
   成功率来自当前能力表，不内嵌伪造概率）。
 - **监控**：rosbridge/rosapi 状态、`/cmd_vel`、`/nav/3d/global/path`、`/nav/local/trajectory`、
   `/nav/local/pose`、`/tf` 频率与 TF 对、节点/话题列表、BT 阶段条（`/nav/bt/status`）。
-- **遥控**：只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist（deadman 0.5 s）；需先启
-  `safety_mux` 栈，mux 以 20 Hz 仲裁到 `/cmd_vel`。急停持续向 `/robot/safety/estop_cmd_vel`
-  发零速；**不直接写 `/cmd_vel`**。
-- **服务端体素**：`voxel_stream` 栈订阅 `/cloud_registered`（优先）与 `/rslidar_points`，
-  `leaf=0.10 m` 下采样，原子写 `data/console/voxels/latest.bin` + `meta.json`；浏览器按二进制
-  拉取（16 B/点，含 RGBA）。
+- **遥控**：浏览器直写已停用（D3.1/OPN-02），页面保留只读显示；固定/自由任务内部自带安全 mux/限速链。
+  旧版只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist、急停向 `/robot/safety/estop_cmd_vel` 的接口
+  不再由页面直写 ROS；不直接写 `/cmd_vel`。
+- **服务端体素**：在「② 自由场景测试」的自由仿真工具任务勾选 `voxel_stream` 后按任务时长启动；
+  订阅 `/cloud_registered`（优先）与 `/rslidar_points`，`leaf=0.10 m` 下采样，原子写
+  `data/console/voxels/latest.bin` + `meta.json`；浏览器按二进制拉取（16 B/点，含 RGBA），任务结束自动停止。
 - **可视化双模**：页面可切“服务端体素/本页 Foxglove 指引”；Foxglove 经 rosbridge `:9090`
   连接（Rosbridge ROS1，不是 Foxglove WebSocket），布局模板见 [`docker/foxglove/`](../../../docker/foxglove/)。
 - **地图生成/存图归属**：地图库由 `ops/build_world_scenes.py` + `ops/build_maps_index.py` 从
   `world_registry.json` 重新生成（页面“刷新地图库”调 agent `/api/maps/refresh` 重跑索引）。
-  `mapping_save`（super_lio 默认）停机时由 `super_lio_adapter` 导出原始 PCD 到 `data/console/saved_maps/`
-  并归档到 `archive/map_<时间>.pcd`（Console 自有目录；不依赖上游 save_map；不写 `data/maps` 受管面、不自动进规划地图库）。
+  「② 自由场景测试」的自由仿真工具任务 `mapping_save`（super_lio 默认）停机时由 `super_lio_adapter`
+  导出原始 PCD 到 `data/console/saved_maps/` 并归档到 `archive/map_<时间>.pcd`（Console 自有目录；
+  不依赖上游 save_map；不写 `data/maps` 受管面、不自动进规划地图库；不再有常驻 `mapping_save` 栈）。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
   `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。
 - **Gazebo world 覆盖**：`world_registry.json` 分三类登记全部 21 个 `.world`：
   - `worlds` 8（展示面）：`sim_m1` 可选 `m1_world`/`m1_world_v2`/`demo_two_floor`/`open`；
     `stairstudy`=`test_yard.world`（统一测试场：8 件单资产同场 2×4）；`sim_nist_s020x170`=
-    `nist_stairs_120_s020x170`（唯一 NIST 缩放夹具）；`scan_flat`=m1_world；`scan_ramp`=ramp_scan10；
-    `loc_sim_hdl`=m1_world。
+    `nist_stairs_120_s020x170`（唯一 NIST 缩放夹具）；`loc_sim_hdl`=m1_world。
+    其余登记 world 仅作只读参考预览；`scan_flat`/`scan_ramp` 已退出 Console 展示栈，`ramp_scan10` 仍保留只读预览。
   - `fixture_worlds` 9：9 个 `stair_lab_*` 单变量/blank 世界（离线预检/回归夹具，不展示、不绑栈/图；
     仍可手动 `stairstudy.launch world_file:=...`）。
   - `legacy_worlds` 4（遗留不展示）：`worlds/m1_open_5m.world`（flypoint 对照开放房）、
     `scenarios/ramp_nav/worlds/ramp.world`（ramp_nav 场景研究产物）、`worlds/ramp_scan.world`
     （SCAN P4 v1 旧坡；现行栈用 ramp_scan10）、`worlds/nist_stairs_120.world`（NIST 原始 0.339m 标准件，
     仅按需 `nist_stairs_120.launch` 对照，Console 只保留缩放件）。
-  同一时间只起一个 Gazebo world，换 world 先停当前栈。
+  同一时间只起一个 Gazebo world（由任务执行器内部保证）；不再提供手工启停栈。
   `demo_two_floor.world` 不是 `two_floor_nav` 的 `open/blocked` 已知地图导航 app；后者入口是
   `scripts/sim/two_floor_nav.py --execute`，不在网页白名单。
 
@@ -188,7 +198,7 @@ node subprojects/console/console/test_mission_events.js
 PYTHONPATH=subprojects/console/console/ops python3 -m pytest subprojects/console/console/ops -q
 (cd subprojects/console/console && python3 -m unittest test_bt_tree test_capability \
   test_capability_runner test_route_planner test_console_features_api test_console_ui_features \
-  test_scenarios_api test_r5_api test_tasks_api test_console_tasks_api test_voxel_stream)
+  test_scenarios_api test_r5_api test_tasks_api test_console_tasks_api test_sim_tools test_voxel_stream)
 ```
 
 控制台只启停白名单 demo 栈，不启停 formal/EVT/真机，也不代批作业窗；Gazebo/导航正式启动

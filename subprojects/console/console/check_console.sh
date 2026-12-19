@@ -21,8 +21,8 @@ for path in console/ui/console.html console/ui/assets/console/console.js \
 done
 if curl -fsS --max-time 2 http://127.0.0.1:8780/api/health >/dev/null 2>&1; then
   ok 'agent /api/health'
-  curl -fsS --max-time 8 http://127.0.0.1:8780/api/stacks >/dev/null 2>&1 \
-    && ok 'agent /api/stacks' || bad 'agent /api/stacks'
+  curl -fsS --max-time 8 http://127.0.0.1:8780/api/tasks/catalog >/dev/null 2>&1 \
+    && ok 'agent /api/tasks/catalog' || bad 'agent /api/tasks/catalog'
   curl -fsS --max-time 2 http://127.0.0.1:8780/api/whoami >/dev/null 2>&1 \
     && ok 'agent /api/whoami' || bad 'agent /api/whoami'
   if curl -fsS --max-time 2 http://127.0.0.1:8780/api/voxels/meta >/dev/null 2>&1; then
@@ -52,6 +52,7 @@ python3 -m py_compile "$ROOT/console/agent.py" "$ROOT/console/voxel_stream.py" \
   "$ROOT/console/bt_tree.py" "$ROOT/console/capability.py" \
   "$ROOT/console/capability_runner.py" "$ROOT/console/route_planner.py" "$ROOT/console/scenarios.py" \
   "$ROOT/console/r5_tasks.py" "$ROOT/console/test_tasks.py" "$ROOT/console/live_telemetry.py" \
+  "$ROOT/console/sim_tools.py" \
   "$ROOT/console/ops/build_maps_index.py" "$ROOT/console/ops/build_world_scenes.py" \
   "$ROOT/console/ops/world_registry.py" \
   && ok 'python syntax' || bad 'python syntax'

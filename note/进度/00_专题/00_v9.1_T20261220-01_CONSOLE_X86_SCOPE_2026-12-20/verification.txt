@@ -1,0 +1,35 @@
+### console unittest
+..........................................................................[voxel] /rslidar_points 2 -> 2 pts leaf=0.10 frame=map
+.
+----------------------------------------------------------------------
+Ran 75 tests in 9.337s
+
+OK
+### pytest contract/deploy/maps
+.........................                                                [100%]
+25 passed in 2.89s
+### pytest ops
+.......                                                                  [100%]
+7 passed in 0.25s
+### node/check_console
+PASS  console.js fallback maps to unified test_yard and scaled NIST world
+ALL PASS (0 failures)
+PASS  json schema
+PASS  BT config profile keys
+PASS  web 3d_runs schema
+ALL PASS
+### api
+{"ok": true, "sim_tools": 7}
+GET /api/stacks -> 404
+fixed= ['two_floor_upstairs', 'two_floor_downstairs', 'two_floor_upper_detour', 'two_floor_blocked', 'p4_hdl_suite', 'far_scan_m1', 'sim_world_test_yard', 'sim_world_nist_s020x170', 'loc_sim_hdl', 'r5_gate', 'r5_matrix']
+free_tools= [('mapping_save', True, True)]
+### runtime runs
+fixed_nist run_id= run-20261220-033114-d6c96a status= done rc= 0 tool= sim_nist_s020x170 stacks= ['sim_nist_s020x170'] ok= True stops= ['stopped']
+free_mapping run_id= run-20261220-033137-167b68 status= done rc= 0 tool= mapping_save stacks= ['sim_m1', 'mapping_save', 'voxel_stream'] ok= True stops= ['stopped', 'stopped；saved data/console/saved_maps/archive/map_20261220_033210.pcd', 'stopped']
+fixed_yard_bag run_id= run-20261220-033356-71bac0 status= done rc= 0 tool= stairstudy stacks= ['stairstudy', 'bag_record'] ok= True stops= ['stopped', 'stopped']
+fixed_loc_hdl run_id= run-20261220-033503-e5897b status= done rc= 0 tool= loc_sim_hdl stacks= ['loc_sim_hdl'] ok= True stops= ['stopped']
+### docs
+[check] 应有页 43｜缺失/过期 0｜多余 0｜断链 0
+[check] 一致
+[check] 应有页 43｜缺失/过期 0｜多余 0｜断链 0
+[check] 一致

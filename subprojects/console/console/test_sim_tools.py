@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Managed x86 simulation tool task tests (offline, mocked stacks, no ROS)."""
+import importlib.util
+import json
+import os
+import sys
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import sim_tools  # noqa: E402
+import test_tasks  # noqa: E402
+from console_http_test_support import AgentServerTestCase, request  # noqa: E402
+
+REPO = HERE.parents[2]
+
+
+class SimToolExecutionTest(unittest.TestCase):
+    def setUp(self):
+        self.stacks = {
+            'sim_m1': {'name': 'sim_m1'},
+            'mapping_save': {'name': 'mapping_save'},
+            'stairstudy': {'name': 'stairstudy'},
+            'sim_nist_s020x170': {'name': 'sim_nist_s020x170'},
+            'loc_sim_hdl': {'name': 'loc_sim_hdl'},
+            'bag_record': {'name': 'bag_record'},
+            'voxel_stream': {'name': 'voxel_stream'},
+        }
+
+    def test_mapping_save_order_with_optional_tools(self):
+        calls = []
+
+        def start(stack):
+            calls.append('start:' + stack['name'])
+            return True, 'started'
+
+        def stop(stack, cascade=True):
+            calls.append('stop:' + stack['name'])
+            return True, 'stopped'
+
+        result = sim_tools.execute_tool(
+            {'tool': 'mapping_save', 'duration_s': 5, 'record_bag': True,
+             'voxel_stream': True},
+            self.stacks, start, stop, lambda stack, tail: 'log-' + stack['name'],
+            lambda message: None, lambda seconds: calls.append('sleep:%s' % seconds))
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['stacks'],
+                         ['sim_m1', 'mapping_save', 'bag_record', 'voxel_stream'])
+        self.assertEqual(calls, [
+            'start:sim_m1', 'start:mapping_save', 'start:bag_record',
+            'start:voxel_stream', 'sleep:5.0', 'stop:voxel_stream',
+            'stop:bag_record', 'stop:mapping_save', 'stop:sim_m1'])
+        self.assertEqual(result['logs']['mapping_save'], 'log-mapping_save')
+        self.assertEqual(result['failures'], [])
+
+    def test_failure_still_stops_and_reports(self):
+        started = []
+
+        def start(stack):
+            started.append(stack['name'])
+            if stack['name'] == 'mapping_save':
+                return False, 'boom'
+            return True, 'started'
+
+        result = sim_tools.execute_tool(
+            {'tool': 'mapping_save', 'duration_s': 5,
+             'record_bag': False, 'voxel_stream': False},
+            self.stacks, start,
+            lambda stack, cascade=True: (True, 'stopped'),
+            lambda stack, tail: '', lambda message: None,
+            lambda seconds: self.fail('must not sleep after start failure'))
+        self.assertFalse(result['ok'])
+        self.assertTrue(any('start mapping_save failed' in item for item in result['failures']))
+        self.assertEqual(started, ['sim_m1', 'mapping_save'])
+        self.assertEqual([item['stack'] for item in result['stop_results']], ['sim_m1'])
+
+    def test_tool_validation_rejects_real_support_and_bad_duration(self):
+        for request in (
+            {'tool': 'scan_real', 'duration_s': 10},
+            {'tool': 'mapping_save', 'duration_s': 4},
+            {'tool': 'mapping_save', 'duration_s': 301},
+            {'tool': 'sim_nist_s020x170', 'duration_s': 10, 'record_bag': True},
+            {'tool': 'sim_nist_s020x170', 'duration_s': 10, 'voxel_stream': True},
+            {'tool': 'stairstudy', 'duration_s': 10, 'voxel_stream': 'yes'},
+        ):
+            with self.assertRaises(ValueError, msg=request):
+                sim_tools.validate_tool_request(request)
+
+    def test_catalog_tools_cover_removed_capabilities(self):
+        catalog = test_tasks.catalog()
+        self.assertEqual([item['id'] for item in catalog['free']['tools']], ['mapping_save'])
+        tool = catalog['free']['tools'][0]
+        self.assertTrue(tool['supports_bag'])
+        self.assertTrue(tool['supports_voxel'])
+        specs = sim_tools.TOOL_SPECS
+        self.assertEqual(set(specs), {'mapping_save', 'stairstudy',
+                                      'sim_nist_s020x170', 'loc_sim_hdl'})
+
+
+    def test_launch_sim_tool_task_writes_run_state(self):
+        import agent
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(agent.paths, 'DATA_DIR', Path(tmp)), \
+                    mock.patch.object(agent, 'SCENARIO_PROCESSES', {}), \
+                    mock.patch.object(agent, 'TOOL_RUNS', {}), \
+                    mock.patch.object(agent, 'TOOL_KEYS', {}), \
+                    mock.patch.object(agent.sim_tools, 'execute_tool',
+                                      return_value={'ok': True, 'tool': 'mapping_save',
+                                                    'duration_s': 5.0, 'record_bag': False,
+                                                    'voxel_stream': False, 'failures': [],
+                                                    'logs': {}, 'stop_results': []}):
+                code, payload = agent.launch_sim_tool_task('127.0.0.1', {
+                    'idempotency_key': 'key-tool-launch-01',
+                    'tool': 'mapping_save', 'duration_s': 5,
+                    'record_bag': False, 'voxel_stream': False,
+                    'task_kind': 'free', 'task_id': 'free_tool_mapping_save',
+                    'task_label': '自由场景测试 / mapping_save',
+                })
+                self.assertEqual(code, 202, payload)
+                run_id = payload['run']['run_id']
+                deadline = time.time() + 5
+                state = None
+                while time.time() < deadline:
+                    state = agent._read_scenario_state(run_id) or state
+                    if state and state.get('status') == 'done':
+                        break
+                    time.sleep(0.05)
+                self.assertIsNotNone(state)
+                self.assertEqual(state['status'], 'done', state)
+                self.assertEqual(state['tool'], 'mapping_save')
+                self.assertEqual(state['task_kind'], 'free')
+                self.assertTrue(Path(state['output_path']).is_file())
+                self.assertFalse(agent.TOOL_RUNS)
+
+
+class SimToolApiTest(AgentServerTestCase):
+    @classmethod
+    def env(cls, root):
+        return dict(os.environ, V8_CONSOLE_RUN=str(root), V8_CONSOLE_DATA=str(Path(root) / 'data'))
+
+    def test_invalid_tool_rejected_and_stack_endpoints_removed(self):
+        code, payload = request('POST', self.base + '/api/tasks/dispatch', {
+            'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-tool-bad-01',
+            'tool': 'scan_real', 'duration_s': 10,
+        })
+        self.assertEqual(code, 400, payload)
+        self.assertIn('scan_real', payload['error'])
+        self.assertIn('tool', payload['error'])
+        for path in ('/api/stacks', '/api/stacks/sim_m1/log'):
+            code, payload = request('GET', self.base + path)
+            self.assertEqual(code, 404, (path, payload))
+        code, payload = request('POST', self.base + '/api/stacks/sim_m1/start', {})
+        self.assertEqual(code, 404, payload)
+        code, payload = request('GET', self.base + '/api/health')
+        self.assertEqual(code, 200)
+        self.assertEqual(payload.get('sim_tools'), 7)
+        self.assertNotIn('stacks', payload)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

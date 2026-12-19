@@ -129,8 +129,9 @@ check(html.indexOf('id="viz-backend"') >= 0 &&
       html.indexOf('ros1_slam_sim_layout.json') >= 0,
       'console.html has viz backend switch and Foxglove guide');
 check(js.indexOf('applyVizMode') >= 0 &&
-      js.indexOf('/api/stacks/voxel_stream/stop') >= 0 &&
-      js.indexOf("VIZ_HEAVY_TOPICS") >= 0,
+      js.indexOf('stopServerVoxels') >= 0 &&
+      js.indexOf("VIZ_HEAVY_TOPICS") >= 0 &&
+      js.indexOf('/api/stacks') < 0,
       'console.js stops web-side load when Foxglove mode is chosen');
 // T-20261215-06: 2D MBF removed from the console UI/JS.
 const MB = 'move' + '_base';
@@ -145,14 +146,14 @@ check(js.indexOf('reference_preview') >= 0 && js.indexOf('isReferenceMap') >= 0,
 check(js.indexOf('el.mode.value') < 0 && js.indexOf("el.mode.addEventListener") < 0 &&
       html.indexOf('id="mode"') < 0,
       '2D/3D backend selector removed');
-// T-20261215-07: unified test yard replaces single-asset page options; only one NIST world.
-check(html.indexOf('13 栈') >= 0 && html.indexOf('16 栈') < 0 && html.indexOf('17 栈') < 0 &&
-      html.indexOf('<code>sim_nist</code>') < 0 &&
-      html.indexOf('sim_nist_s020x170') >= 0 &&
-      html.indexOf('test_yard') >= 0 &&
+// T-20261220-01: public stack page/real-robot stack removed; free simulation tools added.
+check(html.indexOf('⑤ 作业栈') < 0 && html.indexOf('panel-stacks') < 0 &&
+      html.indexOf('scan_real') < 0 &&
+      html.indexOf('自由仿真工具任务') >= 0 &&
+      html.indexOf('<code>sim_m1 + mapping_save</code>') >= 0 &&
       html.indexOf('mapping_m1_super') < 0 && html.indexOf('scan_flat_super') < 0 &&
       html.indexOf('scan_ramp_super') < 0,
-      'console.html lists 13 stacks with unified test_yard and scaled NIST only');
+      'console.html removed stack tab/real stack and exposes x86 simulation tools');
 check(js.indexOf("'test_yard'") >= 0 &&
       js.indexOf("'nist_stairs_120_s020x170'") >= 0 &&
       js.indexOf("'stair_lab_stairs_easy'") < 0 &&

@@ -1,0 +1,22 @@
+{
+ "ok": true,
+ "tool": "loc_sim_hdl",
+ "label": "HDL 仿真定位（loc_sim_hdl）",
+ "duration_s": 5.0,
+ "record_bag": false,
+ "voxel_stream": false,
+ "stacks": [
+  "loc_sim_hdl"
+ ],
+ "stop_results": [
+  {
+   "stack": "loc_sim_hdl",
+   "ok": true,
+   "message": "stopped"
+  }
+ ],
+ "failures": [],
+ "logs": {
+  "loc_sim_hdl": " * /hdl_global_localization/bbs/scan_max_z: 0.3\n * /hdl_global_localization/bbs/scan_min_z: -0.3\n * /hdl_global_localization/global_localization_engine: BBS\n * /hdl_global_localization/globalmap_downsample_resolution: 0.2\n * /hdl_global_localization/query_downsample_resolution: 0.2\n * /hdl_localization_nodelet/cool_time_duration: 2.0\n * /hdl_localization_nodelet/downsample_resolution: 0.3\n * /hdl_localization_nodelet/enable_robot_odometry_prediction: False\n * /hdl_localization_nodelet/imu_timeout_ms: 9999\n * /hdl_localization_nodelet/init_ori_w: 1.0\n * /hdl_localization_nodelet/init_ori_x: 0.0\n * /hdl_localization_nodelet/init_ori_y: 0.0\n * /hdl_localization_nodelet/init_ori_z: 0.0\n * /hdl_localization_nodelet/init_pos_x: 0.0\n * /hdl_localization_nodelet/init_pos_y: 0.0\n * /hdl_localization_nodelet/init_pos_z: 0.0\n * /hdl_localization_nodelet/invert_acc: False\n * /hdl_localization_nodelet/invert_gyro: False\n * /hdl_localization_nodelet/lidar_timeout_ms: 9999\n * /hdl_localization_nodelet/ndt_neighbor_search_method: DIRECT1\n * /hdl_localization_nodelet/ndt_neighbor_search_radius: 3.0\n * /hdl_localization_nodelet/ndt_resolution: 1.0\n * /hdl_localization_nodelet/odom_child_frame_id: base_link\n * /hdl_localization_nodelet/reg_method: NDT_OMP\n * /hdl_localization_nodelet/robot_odom_frame_id: odom\n * /hdl_localization_nodelet/specify_init_pose: True\n * /hdl_localization_nodelet/use_global_localization: True\n * /hdl_localization_nodelet/use_imu: True\n * /hdl_status_adapter/converged_topic: /nav/local/loc_co...\n * /hdl_status_adapter/quality_topic: /nav/local/loc_qu...\n * /hdl_status_adapter/status_topic: /status\n * /robot_description: <?xml version=\"1....\n * /rosdistro: noetic\n * /rosversion: 1.17.4\n * /use_sim_time: True\n\nNODES\n  /\n    gazebo (gazebo_ros/gzserver)\n    globalmap_server_nodelet (nodelet/nodelet)\n    hdl_gate (nav_platform/run_gate_relay.py)\n    hdl_global_localization (hdl_global_localization/hdl_global_localization_node)\n    hdl_localization_nodelet (nodelet/nodelet)\n    hdl_status_adapter (localization/hdl_status_adapter.py)\n    imu_relay (gazebo_sim/m2_cmd_relay.py)\n    liveness_m2 (rostopic/rostopic)\n    robot_state_publisher (robot_state_publisher/robot_state_publisher)\n    sim_adapter (drivers/sim_adapter.py)\n    spawn_planar (gazebo_ros/spawn_model)\n    velodyne_nodelet_manager (nodelet/nodelet)\n\n\u001b[1mROS_MASTER_URI=http://roscore:11312\u001b[0m\n\u001b]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/install/share/bringup/launch/mode_sim_hdl.launch http://roscore:11312\u0007\n\u001b[1mprocess[gazebo-1]: started with pid [1165160]\u001b[0m\n\u001b[1mprocess[robot_state_publisher-2]: started with pid [1165163]\u001b[0m\n\u001b[1mprocess[spawn_planar-3]: started with pid [1165166]\u001b[0m\n\u001b[1mprocess[sim_adapter-4]: started with pid [1165167]\u001b[0m\n\u001b[1mprocess[imu_relay-5]: started with pid [1165171]\u001b[0m\n\u001b[1mprocess[hdl_global_localization-6]: started with pid [1165173]\u001b[0m\n\u001b[1mprocess[velodyne_nodelet_manager-7]: started with pid [1165175]\u001b[0m\n\u001b[1mprocess[globalmap_server_nodelet-8]: started with pid [1165177]\u001b[0m\n\u001b[1mprocess[hdl_localization_nodelet-9]: started with pid [1165229]\u001b[0m\n\u001b[1mprocess[hdl_status_adapter-10]: started with pid [1165242]\u001b[0m\n\u001b[1mprocess[liveness_m2-11]: started with pid [1165246]\u001b[0m\n\u001b[1mprocess[hdl_gate-12]: started with pid [1165314]\u001b[0m\n[hdl_gate-12] killing on exit\n[liveness_m2-11] killing on exit\n[hdl_status_adapter-10] killing on exit\n[hdl_localization_nodelet-9] killing on exit\n[globalmap_server_nodelet-8] killing on exit\n[velodyne_nodelet_manager-7] killing on exit\n[hdl_global_localization-6] killing on exit\n[imu_relay-5] killing on exit\n[sim_adapter-4] killing on exit\n[spawn_planar-3] killing on exit\n[robot_state_publisher-2] killing on exit\n[gazebo-1] killing on exit\nshutting down processing monitor...\n... shutting down processing monitor complete\n\u001b[1mdone\u001b[0m\n"
+ }
+}

@@ -37,7 +37,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
     def test_tabs_cover_all_panels_and_new_features(self):
         parser = _Collector()
         parser.feed(HTML.read_text(encoding='utf-8'))
-        self.assertEqual(parser.tabs, ['task', 'free', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'])
+        self.assertEqual(parser.tabs, ['task', 'free', 'gazebo', 'mujoco', 'monitor', 'route'])
         self.assertEqual(set(parser.panels), set(parser.tabs))
         for element_id in (
             'fixed-task-card', 'fixed-task-select', 'fixed-task-params', 'fixed-task-dispatch',
@@ -47,6 +47,9 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'free-alg-mapping', 'free-alg-localization', 'free-alg-global', 'free-alg-local',
             'free-initial-pose', 'free-goal-pose', 'free-random-initial', 'free-random-goal',
             'free-dispatch', 'free-refresh', 'free-state', 'free-meta', 'free-run-meta', 'free-log',
+            'free-tool-card', 'free-tool-type', 'free-tool-duration', 'free-tool-bag',
+            'free-tool-voxel', 'free-tool-dispatch', 'free-tool-refresh', 'free-tool-state',
+            'free-tool-meta', 'free-tool-run-meta', 'free-tool-log',
             'bt-tree-card', 'bt-tree-select', 'bt-tree-refresh', 'bt-tree-state',
             'bt-tree-meta', 'bt-tree-view', 'task-card', 'map-select', 'map-canvas',
             'capability-card', 'capability-terrains',
@@ -56,7 +59,8 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'route-verdict', 'route-detail',
         ):
             self.assertIn(element_id, parser.ids, element_id)
-        for removed in ('scenario-card', 'p4-suite-card', 'r5-card', 'panel-r5'):
+        for removed in ('scenario-card', 'p4-suite-card', 'r5-card', 'panel-r5',
+                        'stacks-card', 'panel-stacks', 'stack-list', 'agent-url'):
             self.assertNotIn(removed, parser.ids)
 
     def test_js_wires_new_agent_endpoints_and_tab(self):
@@ -67,30 +71,36 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                          '/api/route/plan', '/api/tasks/catalog', '/api/tasks/dispatch',
                          '/api/tasks/runs/'):
             self.assertIn(endpoint, text)
-        self.assertIn("const TAB_NAMES = ['task', 'free', 'gazebo', 'mujoco', 'stacks', 'monitor', 'route'];", text)
+        self.assertIn("const TAB_NAMES = ['task', 'free', 'gazebo', 'mujoco', 'monitor', 'route'];", text)
         self.assertIn('route_sample.json', text)
         self.assertNotIn('bindScenarios', text)
         self.assertNotIn('scenario-orchestrator', text)
         self.assertNotIn('p4-suite-run', text)
+        self.assertNotIn('bindStacks', text)
+        self.assertNotIn('/api/stacks', text)
         self.assertIn('bt-tree-row', text)
         self.assertIn('warn-row', text)
         for snippet in (
-            "flow: 'fixed'", "flow: 'free'", 'task_id: task.id',
+            "flow: 'fixed'", "flow: 'free'", "task_type: 'tool'", 'task_id: task.id',
             'params: readFixedParams()', 'free-initial-pose', 'free-goal-pose',
             'data-param-id', 'renderFixedTaskParams', 'fillFreeCatalog',
             'applyLiveTelemetry', 'draw3DPath(overlay.global', 'renderFreeMeta', '/api/tasks/runs/', '/live',
             "setFreePose('initial')", "setFreePose('goal')",
+            'dispatchFreeTool', 'applyFreeToolControls',
             "el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);",
             "el.freeDispatch.addEventListener('click', dispatchFreeScenario);",
+            "el.freeToolDispatch.addEventListener('click', dispatchFreeTool);",
         ):
             self.assertIn(snippet, text)
 
     def test_fixed_and_free_entries_are_separated_and_bt_tree_in_gazebo(self):
         html = HTML.read_text(encoding='utf-8')
-        for snippet in ('固定测试任务', '自由场景测试', '只显示该任务声明的参数',
+        for snippet in ('固定测试任务', '自由场景测试', '自由仿真工具任务', '只显示该任务声明的参数',
                         '初始定位位姿',
                         '历史导航基线已清除', '随机初始点', '随机目标点', '算法按名称或 ID 传递'):
             self.assertIn(snippet, html)
+        self.assertNotIn('⑤ 作业栈', html)
+        self.assertNotIn('scan_real', html)
         self.assertNotIn('场景测试任务下发', html)
         self.assertNotIn('P4 HDL 四工况一键', html)
         self.assertLess(html.index('id="panel-task"'), html.index('id="fixed-task-card"'))
