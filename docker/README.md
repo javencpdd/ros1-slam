@@ -1,6 +1,6 @@
 # ros1-slam · Docker 开发与仿真
 
-> 最新更新时间：2026-11-30 CST。本文维护Docker构建/运行入口；本轮改动＝宿主端口绑定收口（web/rosbridge 只绑环回）与镜像默认 tag 对齐，未改 Dockerfile、未提升镜像内构建期口径。新两层场景的实现、限定验证与环境边界见[场景记录](../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
+> 最新更新时间：2026-12-20 CST。本文维护 Docker 构建/运行入口与 v9.1 当前仿真操作口径；Dockerfile、Compose 与镜像构建参数未改。新两层场景的实现、限定验证与环境边界见[场景记录](../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
 
 x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 ROS1，地图和现场配置各机独立。当前旧算法、地图准备和真机排程仍按[执行队列](../note/计划书v9.1/23_v9.1任务队列.md)保持取消；本文不授权启动硬件。架构与能力边界见[项目架构](../note/架构/项目架构与目录.md)和[进度](../note/进度/README.md)。
 
@@ -26,7 +26,7 @@ x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 
 | `sim-viz` | 宿主 X 桌面仿真；同样发布11313/11345，当前 Compose 显式请求 NVIDIA GPU |
 | `slam-host` | x86 host 网络联调模板，须核本机 master/IP；非 Lite3/M20 部署入口 |
 | `web` | 纯文档站；仓库根只读挂到 `/srv`，`web/serve.py` 白名单，宿主 `127.0.0.1:80` → 容器 `:8000`；不连 ROS |
-| `rosbridge` | extras；独立 rosbridge 缺省连接开发 `roscore`，不能直接读取 sim 的 loopback ROS 图；宿主侧只绑 `127.0.0.1:9090` |独立 rosbridge 缺省连接开发 `roscore`，不能直接读取 sim 的 loopback ROS 图；宿主侧只绑 `127.0.0.1:9090` |
+| `rosbridge` | extras；独立 rosbridge 缺省连接开发 `roscore`，不能直接读取 sim 的 loopback ROS 图；宿主侧只绑 `127.0.0.1:9090` |
 
 **宿主端口绑定（2026-11-16 起）**：`web`（文档站）与 `rosbridge`（可下发的 ROS 桥）默认只绑 `127.0.0.1`，不再对整个局域网敞开；要按 IP 给外部工具或手机端看，改 `docker/.env` 里的 `WEB_BIND` / `ROSBRIDGE_BIND` 为宿主机网卡 IP，不要写回 `0.0.0.0`。`roscore`（11312）与 `sim-viz`（11313/11345）仍绑 `0.0.0.0` —— 它们本来就是给别的机器连 master / Gazebo 用的，维持原状。
 
@@ -301,17 +301,17 @@ roslaunch gazebo_sim m2_gazebo.launch gui:=true \
 
 [map_from_pcd.py](../navigation/platform/nav_platform/framework/tools/map_from_pcd.py) 支持 `--nist-profile/--world/--model-path`。[inflate_support_map.py](../navigation/platform/nav_platform/framework/tools/inflate_support_map.py) 只写外扩地图并可登记 registry，**不生成 `_app.yaml/_task.json`**。历史声明楼梯 app 需连同本机数据包恢复，核地图ID/版本/世界；不能只跑 inflate 就调用假定存在的 app。
 
-[R1120](../note/进度/v8/M5/26-10-29/R1120.md)地面采集没有完整覆盖楼梯；[R1121](../note/进度/v8/M5/26-10-29/R1121.md)是声明支撑面外扩后的运动学导航。两者地图来源不同，均非物理四足/formal结论。
+R1120 地面采集没有完整覆盖楼梯；R1121 是声明支撑面外扩后的运动学导航（均为早期历史记录，现行状态见[进度入口](../note/进度/README.md)）。两者地图来源不同，均非物理四足/formal结论。
 
 ### 4.9—4.13 SLAM演示与AWS Hospital探针
 
-| 记录 | 内容及复现入口 |
+| 历史记录 | 内容 |
 | --- | --- |
-| [R1122](../note/进度/v8/M5/26-11-03/R1122.md) | m1_world_v2 + faster-lio对GT；[原命令](../note/进度/v8/M5/26-11-03/evidence/R1122/command.txt) |
-| [R1123](../note/进度/v8/M5/26-11-03/R1123.md) | 受控两层survey，含yaw跳变负例；[原命令](../note/进度/v8/M5/26-11-03/evidence/R1123/command.txt) |
-| [R1124](../note/进度/v8/M5/26-11-03/R1124.md) | AWS ros1世界和Fuel导入探针；[证据](../note/进度/v8/M5/26-11-03/evidence/R1124/) |
-| [R1125](../note/进度/v8/M5/26-11-03/R1125.md) | 大厅GT teleport小环，后发现贴物；[原命令](../note/进度/v8/M5/26-11-03/evidence/R1125/command.txt) |
-| [R1126](../note/进度/v8/M5/26-11-03/R1126.md) | 筛选走廊三种子，绝对z漂移仍在；[原命令](../note/进度/v8/M5/26-11-03/evidence/R1126/command.txt) |
+| R1122 | m1_world_v2 + faster-lio 对 GT（原始命令见 git 历史） |
+| R1123 | 受控两层 survey，含 yaw 跳变负例（原始命令见 git 历史） |
+| R1124 | AWS ros1 世界和 Fuel 导入探针（证据见 git 历史） |
+| R1125 | 大厅 GT teleport 小环，后发现贴物（原始命令见 git 历史） |
+| R1126 | 筛选走廊三种子，绝对 z 漂移仍在（原始命令见 git 历史） |
 
 原命令的容器/端口/输出只对应当批窗口，复现前核本机资源和许可。faster-lio 仍写默认 `data/maps/lite3.pcd`，先保护已有本机图，确认本次落盘与退净后再恢复，不在两个SLAM实验间共享这个输出。AWS资产留在本机忽略目录；电梯为静态模型，楼梯/多层几何不代表机器人通行。以上均为探针或scoped SLAM，非formal/真机结论。
 
