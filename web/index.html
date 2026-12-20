@@ -892,7 +892,7 @@ docker compose exec sim-viz bash -lc '
           <span class="badge pend">交互链待独立实跑验收</span>
         </div>
 
-        <div class="notice info reveal" style="margin-top:0"><b>先看边界</b>：自动非交互用例 <b>4/4 真实 PASS</b>（upstairs-r17、downstairs-r14、upper_detour-r14、blocked-r14）；交互模式只签会话就绪与记录完整性，不因页面能打开或载体能移动就签到达。完整场景说明见 <a href="../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md">two_floor_nav README</a>，当前结果见 运行记录。</div>
+        <div class="notice info reveal" style="margin-top:0"><b>先看边界</b>：自动非交互用例 <b>4/4 真实 PASS</b>（upstairs-r17、downstairs-r14、upper_detour-r14、blocked-r14，均为旧 0.16 m 楼梯几何的历史读数）；2026-12-20 起自建场景楼梯统一为单级 0.11 m、上层顶面 1.1 m，新几何仅通过离线规划与单测，尚未在 Gazebo 重跑。交互模式只签会话就绪与记录完整性，不因页面能打开或载体能移动就签到达。完整场景说明见 <a href="../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md">two_floor_nav README</a>，当前结果见 运行记录。</div>
 
         <div class="subhead"><span class="idx">A</span><h3>离线自检：先核地图与规划，不启动 ROS/Gazebo</h3><span class="badge info">更新：2026-11-07</span><span class="rule"></span></div>
         <p class="sec-desc">在宿主仓根执行。默认检查覆盖四个 case、生成物一致性、私有 registry 和全局规划；blocked 应得到精确 <span class="mono">E_PLAN_NO_ROUTE</span>。</p>
@@ -933,7 +933,7 @@ docker compose exec sim-viz bash -lc '
         <div class="grid g2">
           <div class="card" style="padding:16px">
             <h3>选点与观察</h3>
-            <p>在 RViz 工具栏用 <b>Publish Point</b> 点击已声明的支撑面；上楼目标应落在 <span class="mono">upper_floor</span> 的 z=1.6 m 顶面。观察 support markers、全局 Path、局部轨迹和实际载体位姿。当前 <span class="mono">path_goal</span> 只把全局末点交给局部规划器，不能据此宣称局部遵守完整全局走廊。</p>
+            <p>在 RViz 工具栏用 <b>Publish Point</b> 点击已声明的支撑面；上楼目标应落在 <span class="mono">upper_floor</span> 的 z=1.1 m 顶面（10 级楼梯单级高 0.11 m）。观察 support markers、全局 Path、局部轨迹和实际载体位姿。当前 <span class="mono">path_goal</span> 只把全局末点交给局部规划器，不能据此宣称局部遵守完整全局走廊。</p>
           </div>
           <div class="card" style="padding:16px">
             <h3>典型停止原因</h3>
@@ -1009,7 +1009,7 @@ docker compose exec sim-viz bash -lc '
                 </tr>
                 <tr>
                   <td><span class="mono">demo_two_floor.world</span></td>
-                  <td>受控两层＋10×0.16 m 楼梯＋墙体/家具；演示线 v1 纯 SLAM<br><span class="mono">demo_slam_survey.py</span></td>
+                  <td>受控两层＋10×0.11 m 楼梯（夹层顶面 1.1 m）＋墙体/家具；演示线 v1 纯 SLAM<br><span class="mono">demo_slam_survey.py</span></td>
                   <td>无 support_map；LIO PCD 已有；非 formal</td>
                 </tr>
                 <tr>
@@ -1086,8 +1086,8 @@ docker compose exec sim-viz bash -lc '
           <br><b>NIST 链的定位</b>：它是 formal 前的受控回归/集成夹具，用来验证局部台阶语义、地图死带、
           goal 选面、TF 和 3D 栈集成；<b>不签 A1—A7 formal</b>，也不代表四足物理或真机。
           <br><b>当前多层 world</b>：已有受控两层 <span class="mono">demo_two_floor.world</span>
-          （12×8 m 底层、1.6 m 上层、10×0.16 m 楼梯、墙/家具特征），用于本页 B 区演示线 v1 的纯 SLAM survey；
-          但它<b>不是 rich 公开多层建筑</b>，也没有 support_map/app 导航链。另有 4 个顶层世界
+          （12×8 m 底层、1.1 m 上层、10×0.11 m 楼梯、墙/家具特征），用于本页 B 区演示线 v1 的纯 SLAM survey；
+          但它<b>不是 rich 公开多层建筑</b>，也没有 support_map/app 导航链。<br><b>楼梯级高口径（2026-12-20）</b>：2026-12-20 起自建 Gazebo 场景 <span class="mono">two_floor_nav</span> 与 <span class="mono">demo_two_floor</span> 的楼梯统一为单级 0.11 m（上层/夹层顶面 1.1 m）；统一测试场 <span class="mono">test_yard</span>、同源 <span class="mono">stair_lab_*</span> 离线夹具及 NIST 外部标准网格夹具保持原级高。新几何仅通过离线规划/单测，真实 Gazebo 运行未重跑。另有 4 个顶层世界
           （m1/m1_v2/NIST 原始/NIST 缩放）＋9 个单层 stairstudy 场景＋2 个 NIST 导入件；
           NIST 的 6 层是<b>楼梯支撑面</b>，不是多层楼板；<span class="mono">two_level_boxes</span>
           只是地图夹具，不是 Gazebo 多层建筑。<b>没有的是 rich 公开多层 world</b>（AWS Hospital 已做导入探针，但未接入 ws/launch；SLAM 读数见本页 B 区（SLAM 演示线））；m1/NIST/stairstudy
@@ -1193,7 +1193,7 @@ docker compose exec sim-viz bash -lc '
       <div class="grid g2 code-cards">
         <article class="card reveal" style="grid-column:1/-1">
           <h3>当前状态与 SLAM 读数</h3>
-          <p><b>跨线边界（2026-11-08）</b>：导航侧当前主线为 <span class="mono">two_floor_nav</span> 自动用例 <b>4/4 真实 PASS</b>（upstairs-r17、downstairs-r14、upper_detour-r14、blocked-r14），属本页 A 区（3D 全链）、盘面见 <a href="#status">Status</a>；该结论仍属 known-map kinematic carrier，本线不跑导航/运动学/步态，也不由此反推 SLAM 或四足物理能力。<b>以下各段才是本线的 SLAM 读数。</b></p>
+          <p><b>跨线边界（2026-11-08）</b>：导航侧当前主线为 <span class="mono">two_floor_nav</span> 自动用例 <b>4/4 真实 PASS</b>（upstairs-r17、downstairs-r14、upper_detour-r14、blocked-r14），属本页 A 区（3D 全链）、盘面见 <a href="#status">Status</a>；该结论仍属 known-map kinematic carrier，且为旧 0.16 m 楼梯几何的历史读数（2026-12-20 新几何未真跑）；本线不跑导航/运动学/步态，也不由此反推 SLAM 或四足物理能力。<b>以下各段才是本线的 SLAM 读数。</b></p>
           <p><b>v0 已跑通（2026-11-03）</b>：本地 <span class="mono">m1_world_v2</span> + faster-lio vs GT，
           20 s / 0.25 m/s 直行；translated <b>xy mean 9.5 mm、max 22.7 mm</b>，rigid yaw mean 5.3 mrad；
           单次 scoped 运行，只测 SLAM/定位，不跑导航/运动学。复现命令与 JSON 见
