@@ -9,7 +9,7 @@
 - 生成源同步：`scripts/ops/compile_notes.py` 的工作包索引说明去掉 `V8-NN` 字面量，重生成 `note/编译/索引.md` 与 `note/编译/工作包/未分类.md`；匹配历史标题的 `WP_RE` 正则保留，不改统计行为。
 - 夹具/描述同步：`contracts/fixtures` 的 `source` 文案改为 `M0 development budget, calibrated later`；`map.v3.json` 标题改为 `Support map v3`（两份校验确认一致）。
 - 功能数据同步：`regression/calibration_data.py` 的 `tracks.evidence` 文案改为 `双轨（真值轨/估计轨）`（纯标签，未改数值/结构），并同步重算 golden digest：`37f653f039c55dfe066aadb49da3faade041c76ffa1cfa816f28c8f6f6d6d254` → `bdfac115bd44de2797c33a269eb975b0b728e000f8e4b7787ee96aa532a67c2e`。
-- 合计 76 个已跟踪文件（+125/−125）：73 个 L-04 文件 + `gazebo_sim/README.md` + 2 个编译索引页。
+- 提交 `58e09b4b` 含 77 个已跟踪文件（76 M + 1 A，+163/−125）：73 个 L-04 文件 + `gazebo_sim/README.md` + 2 个编译索引页 + 本 README（38 行）。
 
 ## 保留边界
 
@@ -36,3 +36,10 @@
 - 只 commit 不 push；未进真机、未跑 ARM（真机/ARM NOT_RUN）；未启动 Gazebo/容器运行。
 - 旧失败证据与 `note/data/archive` 历史不改；`/home/ysc` 只读未写。
 - `note/` 仅新增本文档，无代码/脚本副本。
+
+## 独立 L1 复核与低项处置
+
+- 首轮独立 L1（`L1_独立复核报告.md`，被审提交 `58e09b4b8131f65855038b97f8ae4fb30d6208b7`）：结论 PASS，blocker 0 / medium 0 / low 1 / info 6。
+- 低项 L-01（`GAIT_PARAM_CONTRACT.md:118` 的 Runbook §8 引号引文与原文不再逐字一致）：已改为不加引号的同义禁令表述，语义不变。
+- info 处置：I-02（本 README 计数）已订正为 77 文件；I-06（`scenarios.py` SC04 note 孤立 `（B2）`）已去除。
+- 保留说明：I-01（golden DIGEST 轮换未在 `note/04`/`note/07` 登记）因两文件在白名单外且本次仅改标签文字、数值/结构未变，留待另卡；I-03（`mujoco_replay_gif.py --label` 默认文案变动）为 L-04 清理产物，无测试/文档依赖旧默认；I-04（编译索引逐字搬运历史标题中的 `V8-X1`）按生成器零幻觉边界保留；I-05（白名单外 `docker/README.md:142` 同类旧措辞）按作用域保留。

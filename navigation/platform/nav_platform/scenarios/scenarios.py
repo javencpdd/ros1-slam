@@ -116,7 +116,7 @@ SCENARIOS = {
         'start': (-4.0, -4.0, 0.0), 'goal': (3.0, 2.0, 0.3),
         'truth': {'route_exists': True, 'must_surfaces': ['ground', 'mezz'],
                   'forbidden_zones': []},
-        'note': 'mode3 抽稀吞段对照归运行面（B2）；设计层验证台阶边可达',
+        'note': 'mode3 抽稀吞段对照归运行面；设计层验证台阶边可达',
     },
     'SC05': {
         'name': '同高天桥（非单调剖面：上—跨—下）', 'kind': 'planning',
