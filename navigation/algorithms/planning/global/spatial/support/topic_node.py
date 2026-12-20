@@ -83,7 +83,7 @@ def main():
     path_task_pub = rospy.Publisher(rospy.get_param('~path_task_topic', '/nav/3d/global/path_task'),
                                     _String, queue_size=10)
     route_topic = rospy.get_param('~route_topic', '/nav/local/route')
-    route_pub = rospy.Publisher(route_topic, _String, queue_size=5, latch=False)
+    route_pub = rospy.Publisher(route_topic, _String, queue_size=5, latch=True)
     path_pub = rospy.Publisher(rospy.get_param('~path_topic', '/global_path'),
                                Path, queue_size=1, latch=True)
     status_pub = rospy.Publisher(rospy.get_param('~status_topic', '/global_path/status'),

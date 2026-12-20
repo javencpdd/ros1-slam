@@ -102,7 +102,7 @@ def main():
     path_pub = rospy.Publisher(path_topic, Path, queue_size=1)
     path_task_pub = rospy.Publisher(path_task_topic, String, queue_size=10)
     status_pub = rospy.Publisher(status_topic, String, queue_size=1, latch=True)
-    route_pub = rospy.Publisher(route_topic, String, queue_size=1)
+    route_pub = rospy.Publisher(route_topic, String, queue_size=1, latch=True)
     lock = threading.Lock()
     state = {'map': None, 'frame': frame, 'start': None, 'goal': None,
              'identity': None, 'route_identity': None, 'request': None, 'revision': 0}
