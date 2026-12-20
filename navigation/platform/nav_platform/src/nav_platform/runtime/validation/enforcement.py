@@ -30,7 +30,7 @@ MAX_REJECTIONS = 3  # 连续被拒上限：达限强制停，不无限重规划
 
 
 def on_rejection(verdict):
-    """检查器否决→编排动作（V8-06 Orchestrator 消费）。verdict＝check() 结果。"""
+    """检查器否决→编排动作（Orchestrator 消费）。verdict＝check() 结果。"""
     if verdict.get('ok'):
         raise EnforcementError('E_ENF_NOT_REJECTED', '通过轨迹无撤销动作')
     codes = sorted({v[0] for v in verdict['violations']})

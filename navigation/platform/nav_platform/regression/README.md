@@ -42,10 +42,10 @@
 | `a5_cross_layer_runtime.py` | A5 运动学台阶跨层探针：五层支撑、无物理 |
 | `a5_gazebo_runtime.py` | 原生局部规划器 → 显式门控平地载体 → Gazebo 物理 |
 | `a5_gazebo3d_runtime.py` | A5 ROS 局部规划 → 缩放 NIST 世界上的 Gazebo 运动学 3D 载体 |
-| `a5_v8x1_runtime.py` | A5 ROS 局部节点 → V8-X1 MuJoCo 策略链，NIST 台阶 |
-| `a5_v8x1_stop_smoke.py` | ROS 局部节点 → V8-X1 270 策略，平地 + 感知阻塞 |
-| `a5_v8x1_replay.py` | 回放录制的 V8-X1 桥指令轨迹，定 tick 比对 |
-| `a5_v8x1_top_hold.py` | 给录制的 V8-X1 爬升轨迹加「保持」段并测量 |
+| `a5_v8x1_runtime.py` | A5 ROS 局部节点 → MuJoCo 策略链，NIST 台阶 |
+| `a5_v8x1_stop_smoke.py` | ROS 局部节点 → 270 策略，平地 + 感知阻塞 |
+| `a5_v8x1_replay.py` | 回放录制的桥指令轨迹，定 tick 比对 |
+| `a5_v8x1_top_hold.py` | 给录制的爬升轨迹加「保持」段并测量 |
 
 ### A6 定位
 | 文件 | 干什么 |
@@ -75,7 +75,7 @@
 |---|---|
 | `boundary_chain_runtime.py` | 边界主链冒烟：mux → /cmd_vel → UDP 桥 → Gazebo 端点 |
 | `gazebo3d_live_map.py` | 实时消费传感器建成的支撑图：版本切换、位姿噪声、障碍 |
-| `regression.py` | V8-13 双轨闭环与组合回归矩阵（R658） |
+| `regression.py` | 双轨闭环与组合回归矩阵（R658） |
 | `runtime_batch.py` | 预登记后端实验后执行，不丢失败 |
 
 ## 探针（2 个，只读数不判决）

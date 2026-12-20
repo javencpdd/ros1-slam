@@ -1,6 +1,6 @@
-"""V8-08 首切片：support_map 生产者设计层（R649）。
+"""support_map 生产者设计层（R649）。
 
-A3 三判据的设计层落点（23 号 V8-08 行）：
+A3 三判据的设计层落点（23 号设计行）：
   同 XY 双层不丢层 → HeightColumn 保留全部高度（与旧「同 XY 取最高点」相对）；
   未知不变自由     → EvidenceGrid 只在正向证据时标 free，缺证＝unknown（禁 treat_unknown_as_free）；
   断桥不误连       → edges 只显式声明、绝不从几何邻近推断（suggest_edges 仅咨询性输出）。

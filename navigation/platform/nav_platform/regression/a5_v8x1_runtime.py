@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A5 ROS local node -> V8-X1 MuJoCo policy chain on a NIST-profile stair world.
+"""A5 ROS local node -> MuJoCo policy chain on a NIST-profile stair world.
 
 The local node plans 3D support trajectories; the bridge feeds map XY to the
 policy and returns the highest declared support under the body. Contact

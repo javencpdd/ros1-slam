@@ -1,4 +1,4 @@
-"""V8-09 运行面包装：把零 ROS 的 support_planner 暴露为 ROS1 节点。
+"""运行面包装：把零 ROS 的 support_planner 暴露为 ROS1 节点。
 
 设计层（support_planner.plan）不 import ROS；本文件只做参数/消息适配，
 核心转换放在纯函数里（to_request / to_path_points / refusal），便于离线测试。

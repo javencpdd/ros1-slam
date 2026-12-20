@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A5 ROS local planner -> V8-X1 270 policy in MuJoCo (stairs pilot).
+"""A5 ROS local planner -> 270 policy in MuJoCo (stairs pilot).
 
 A5 commands map-frame XY velocity; the policy has no height command, so contact
 climbing supplies Z. The pose returned to A5 is the highest declared support

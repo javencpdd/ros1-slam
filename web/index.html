@@ -592,7 +592,7 @@
           <tbody>
             <tr><td><span class="badge ok">已实现（机制/装配/运行面）</span></td><td>graph YAML · manifest v3 · 端口/边/DAG/命令唯一 · 3D Path 与地图维度检查 · Assembly/ProcessRunner · MapService/MapDelta · app/task/map registry + surface resolver · Gazebo carrier · GT/LIO 对比 · 全局→MuJoCo 四足 2/2 · A6 NDT 静态 relocalize/lease · 源时间/单调时钟守卫 · 仿真退出 hold 零速 · two_floor_nav 自动四例 4/4</td></tr>
             <tr><td><span class="badge pend">未实现/未接</span></td><td>M20 真实适配 · 可复现训练器 · 真机 formal 与真实目标编译/接线 · A1/A4/A5 formal 签署 · A6 运动/kidnapped/真机 · #151 formal 两键 · 3D 主链真机运动通路（<code>ros2qnx</code> 接线；原 2D <code>mode_navigation</code> 入口已随 R3-06F 退役） · Gazebo 四足步态（物理四足仅在 MuJoCo）</td></tr>
-            <tr><td><span class="badge info">开发中/边界</span></td><td>two_floor_nav 交互式/真机未验 · 跨主机实际异机传输 · include 入边通用 remap · 完整全局走廊传递 · V8-X1 0.6 m 阶沿鲁棒性 · 以上运行证据均非 formal/真机</td></tr>
+            <tr><td><span class="badge info">开发中/边界</span></td><td>two_floor_nav 交互式/真机未验 · 跨主机实际异机传输 · include 入边通用 remap · 完整全局走廊传递 · 四足步态 0.6 m 阶沿鲁棒性 · 以上运行证据均非 formal/真机</td></tr>
           </tbody>
         </table>
       </div>
@@ -610,7 +610,7 @@
         <div>
           <div class="sec-kicker">Milestones</div>
           <h2>M0—M6 与 v8.1 后续主线</h2>
-          <p class="sec-desc">主线十六件（V8-00—V8-15）为历史设计层/窄口径成果；当前执行与授权选件由 v8.1 计划书、23号队列与 <span class="mono">.ai</span> 任务卡接续。历史状态不自动恢复为当前任务。</p>
+          <p class="sec-desc">主线十六件为历史设计层/窄口径成果；当前执行与授权选件由 v8.1 计划书、23号队列与 <span class="mono">.ai</span> 任务卡接续。历史状态不自动恢复为当前任务。</p>
           <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-11-07</span></div>
         </div>
       </div>
@@ -628,13 +628,13 @@
         <table class="stack">
           <thead><tr><th>交付件 / 线路</th><th>内容</th><th>状态</th></tr></thead>
           <tbody>
-            <tr><td class="mono">V8-00—V8-15</td><td>历史契约、注册、组合、支撑图、检查器、场景与迁移件</td><td><span class="badge ok">历史设计层收口</span></td></tr>
+            <tr><td class="mono">历史设计层十六件</td><td>历史契约、注册、组合、支撑图、检查器、场景与迁移件</td><td><span class="badge ok">历史设计层收口</span></td></tr>
             <tr><td class="mono">V81 规划整合</td><td>v8 的21—30整合为 v8.1 六件计划/队列/验证/迁移</td><td><span class="badge ok">现行路线</span></td></tr>
             <tr><td class="mono">工程标准 / 目标构建</td><td>阶段提交、平台分工、标准接口；lite3 与 x86_sim 构建闭包分离</td><td><span class="badge ok">规则与构建器在位</span></td></tr>
             <tr><td class="mono">two_floor_nav 场景</td><td>自持两层室内/楼梯/家具世界、同源地图/cells/tasks/apps；自动真实用例 4/4</td><td><span class="badge ok">真实运行通过（scoped）</span></td></tr>
             <tr><td class="mono">局部执行窄依赖</td><td>完成支撑、边界退净、跨层中间态、同刻/代数时钟等待与极值闭包</td><td><span class="badge ok">离线独立收口</span></td></tr>
             <tr><td class="mono">运行面矩阵</td><td>A2=PASS*（原窄域）；A1/A3/A4/A5/A6/A7=PARTIAL；formal 与真机未签署</td><td><span class="badge pend">未 formal</span></td></tr>
-            <tr><td class="mono">V8-12 定标重跑</td><td>成功率冻结（flat2d 专用 scope，36/36）；停车两项仍 pending</td><td><span class="badge info">部分收口</span></td></tr>
+            <tr><td class="mono">定标重跑</td><td>成功率冻结（flat2d 专用 scope，36/36）；停车两项仍 pending</td><td><span class="badge info">部分收口</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -1259,7 +1259,7 @@ docker compose exec sim-viz bash -lc '
       <div class="notice reveal"><b>演示线边界</b>：本线只用 <span class="mono">set_model_state</span>/GT survey 移动传感器，
       结果是 SLAM/定位的 demo/scoped；<b>不产生导航、路径执行或运动学结论</b>。同一 world 换成 Unitree/CHAMP
       也只属于那套传感器数据。只验证 SLAM 时不需要地图/楼梯语义；需要 3D/楼梯导航时看本页 A 区。
-      四足物理通行仍走 V8-X1 MuJoCo / V8-X2 真机；formal 仍需冻结判据、独立复核和三态证据。</div>
+      四足物理通行仍走 MuJoCo 四足 / 真机；formal 仍需冻结判据、独立复核和三态证据。</div>
       </div>
 
       <div class="subhead" id="sim-ui"><span class="idx">04</span><h3>界面入口对照</h3><span class="badge info">更新：2026-11-07</span><span class="rule"></span></div>
@@ -1452,7 +1452,7 @@ roslaunch bringup mode_sim_bt.launch</code><button class="copy">复制</button><
           <a class="shot-open" href="assets/sim-mujoco-walk.gif?v=20261102" target="_blank" rel="noopener">
             <img src="assets/sim-mujoco-walk.gif?v=20261102" alt="GIF：MuJoCo 中的 Lite3 四足从平地走上五级绿色台阶并在顶层停住">
           </a>
-          <figcaption><b>MuJoCo · V8-X1 爬楼回放（GIF）</b> <span class="badge info">R1091</span><br>270 ONNX 策略在 MuJoCo NIST-profile 5×0.1988 m 台阶上的<b>源轨迹回放</b>（<span class="mono">source_s0_10</span>，1042 tick，54 帧，约 2× 速）。这是<b>开环回放</b>，不是 Gazebo formal 判据、也不是真机；V8-X1 仍为 PARTIAL。生成脚本 <span class="mono">scripts/ops/mujoco_replay_gif.py</span>，源轨迹在 <span class="mono">note/进度/v8/M5/26-10-29/evidence/R1091/</span>。</figcaption>
+          <figcaption><b>MuJoCo · 四足爬楼回放（GIF）</b> <span class="badge info">R1091</span><br>270 ONNX 策略在 MuJoCo NIST-profile 5×0.1988 m 台阶上的<b>源轨迹回放</b>（<span class="mono">source_s0_10</span>，1042 tick，54 帧，约 2× 速）。这是<b>开环回放</b>，不是 Gazebo formal 判据、也不是真机；四足爬楼仍为 PARTIAL。生成脚本 <span class="mono">scripts/ops/mujoco_replay_gif.py</span>，源轨迹在 <span class="mono">note/进度/v8/M5/26-10-29/evidence/R1091/</span>。</figcaption>
         </figure>
         <figure class="figure reveal">
           <a class="shot-open" href="assets/sim-gazebo-stairs.png?v=20261029" target="_blank" rel="noopener">
@@ -1767,7 +1767,7 @@ roslaunch bringup mode_sim_bt.launch</code><button class="copy">复制</button><
         <div>
           <div class="sec-kicker">3D Navigation Test</div>
           <h2>3D 导航测试：多层面全局 + 局部 + 四足接触</h2>
-          <p class="sec-desc">支撑图（multi-surface）全局规划＋<span class="mono">local_native</span>；R1112 已把 34 点全局路径接到 MuJoCo V8-X1 270 策略，两次 2/2。当前 two_floor_nav 另按真实运行记录呈现：自动用例 <b>4/4</b>，历史基线图仍是纯 Python 设计层，不是 Gazebo 感知/真机。</p>
+          <p class="sec-desc">支撑图（multi-surface）全局规划＋<span class="mono">local_native</span>；R1112 已把 34 点全局路径接到 MuJoCo 270 策略，两次 2/2。当前 two_floor_nav 另按真实运行记录呈现：自动用例 <b>4/4</b>，历史基线图仍是纯 Python 设计层，不是 Gazebo 感知/真机。</p>
           <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-11-08</span><span class="tag">当前 two_floor 4/4 · 历史 R1112 2/2</span></div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-"""V8-03 首切片：SCAN mode3 几何与抽稀数学探针（离线，不启容器、不接运行时）。
+"""SCAN mode3 几何与抽稀数学探针（离线，不启容器、不接运行时）。
 
 忠实复现两段第三方源码的数学面，逐案例对照手算期望值：
   1) scan_replan_fsm.cpp pathCallback（mode3=REFERENCE_PATH）

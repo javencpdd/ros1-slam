@@ -1,4 +1,4 @@
-"""V8-07 适配器契约面测试：消息级匹配、外部输入白名单、后端交换（A6）证据。
+"""适配器契约面测试：消息级匹配、外部输入白名单、后端交换（A6）证据。
 
 3D 在册组合（faster_lio＋localization＋map_file＋global3d_topic＋local_native＋safety）
 应全接线闭合；缺全局规划器＝local_native 的 v9.route/1 无源（负例）；hdl⇄lite3 同接口换后端（A6 面）。

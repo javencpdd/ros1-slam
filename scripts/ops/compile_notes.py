@@ -156,11 +156,11 @@ def build_index(docs: list[dict]) -> dict[str, str]:
     L += ['', '## 按里程碑', '']
     L += [f"- [{k}](里程碑/{k}.md) — {len(v)} 份批次"
           for k, v in sorted(by_ms.items(), key=lambda kv: kv[0])]
-    L += ['', '## 按工作包（V8-NN，仅按标题里的编号归类）', '']
+    L += ['', '## 按工作包（历史编号，仅按标题里的编号归类）', '']
     L += [f"- [{k}](工作包/{k}.md) — {len(v)} 份批次"
           for k, v in sorted(by_wp.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
     hit = sum(len(v) for k, v in by_wp.items() if k != '未分类')
-    L += ['', f'识别率：{hit}/{len(docs)} = {hit / len(docs) * 100:.1f}%（判据＝标题含 `V8-NN`；'
+    L += ['', f'识别率：{hit}/{len(docs)} = {hit / len(docs) * 100:.1f}%（判据＝标题含历史编号；'
               '正文提过但标题没写的不算，避免误归）。', '',
           '## 其它入口', '',
           '- [v7 索引](v7-索引.md) — v7 全部 702 件的四类分列与覆盖统计',
@@ -270,7 +270,7 @@ def build_workpackages(docs: list[dict]) -> dict[str, str]:
     for wp, rows in sorted(by_wp.items()):
         L = head(f'{wp} · 工作包批次（{len(rows)} 份）')
         if wp == '未分类':
-            L += ['标题里没有可核验的 `V8-NN` 编号，故不归类。**这是统计口径，不是缺漏**：',
+            L += ['标题里没有可核验的历史编号，故不归类。**这是统计口径，不是缺漏**：',
                   '正文提过编号但标题没写的一律留在此处，避免按上下文猜。', '']
         L += ['| 日期 | 批次 | 一句话 |', '| --- | --- | --- |']
         for r in sorted(rows, key=lambda x: (x['date'], int(re.sub(r'\D', '', x['id']) or 0))):

@@ -1,4 +1,4 @@
-"""A5->V8-X1 bridge helpers (no ROS/MuJoCo)."""
+"""A5 bridge helpers (no ROS/MuJoCo)."""
 import sys
 import unittest
 from pathlib import Path

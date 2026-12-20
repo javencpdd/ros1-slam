@@ -1,7 +1,7 @@
-"""V8-07 次切片：适配器信息损失声明（22 号 流程4）＋组合样例矩阵（R648）。
+"""适配器信息损失声明（22 号 流程4）＋组合样例矩阵（R648）。
 
 流程4 原文：「选择明确登记的适配器；显示其信息损失与有效域，不擅自插入有损转换。」
-本件把各适配器的**已证损失**显式声明（证据指针回指 V8-03 探针与 R616 历史判读），
+本件把各适配器的**已证损失**显式声明（证据指针回指 mode3 探针与 R616 历史判读），
 并枚举合法组合样例矩阵（定位×控制×全局全链过筛：compose＋wiring＋lock）。
 估计与真值分开（A6）：损失声明只描述适配面，不混入真值通道语义。
 """
@@ -20,7 +20,7 @@ from nav_platform.assembly import composer as comp  # noqa: E402
 from nav_platform.adapters import io_match  # noqa: E402
 
 # 逐适配器损失声明（kind/description/domain/evidence 四要素齐；空列表＝接口同形无损）。
-# 证据指针只引已证事实：V8-03 探针（probe_mode3/R633—R635）与 R616 历史判读。
+# 证据指针只引已证事实：mode3 探针（probe_mode3/R633—R635）与 R616 历史判读。
 ADAPTER_LOSSES = {
     'nav.fw.global3d_topic': [],
     'nav.fw.map_file': [],

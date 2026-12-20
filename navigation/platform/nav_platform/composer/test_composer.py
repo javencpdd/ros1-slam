@@ -1,4 +1,4 @@
-"""V8-05 composer 首切片测试：结构检测四族＋正例，负例理由码逐例对账。
+"""composer 测试：结构检测四族＋正例，负例理由码逐例对账。
 
 正例组合取自 3D 在册 manifest（faster_lio＋localization＋map_file＋global3d_topic＋local_native＋safety）；
 负例优先用真实组合（重复角色/缺依赖），TF/命令冲突用临时目录注入。

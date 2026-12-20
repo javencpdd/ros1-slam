@@ -1,4 +1,4 @@
-"""V8-06/V8-13 运行面 A2 cell：ProcessRunner——Orchestrator 停止链的真进程落地。
+"""运行面 A2 cell：ProcessRunner——Orchestrator 停止链的真进程落地。
 
 SimulatedRunner（R646）验证的是编排逻辑；本件把 ComponentRunner 落到**真实 OS 进程**：
 - start：subprocess.Popen（新会话组 start_new_session=True，为组信号做准备）；

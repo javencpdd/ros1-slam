@@ -1,4 +1,4 @@
-"""V8-X1 判据件测试：台阶通过/跌落/未越过后沿，坡道下坡不误判，打滑超限改判。"""
+"""判据件测试：台阶通过/跌落/未越过后沿，坡道下坡不误判，打滑超限改判。"""
 import sys
 import unittest
 from pathlib import Path

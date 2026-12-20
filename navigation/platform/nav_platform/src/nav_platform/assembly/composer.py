@@ -1,4 +1,4 @@
-"""V8-05 组合求解首切片：角色依赖图与结构冲突检测（22 号 §组合流程 步骤2＋步骤5 的检测面）。
+"""组合求解：角色依赖图与结构冲突检测（22 号 §组合流程 步骤2＋步骤5 的检测面）。
 
 分层：本件属领域层，消费注册表（../registry/registry.py）与契约层（经注册表透传），
 不 import ROS、不读写运行目录。兼容比对（流程3：维度/地图/消息语义逐对匹配）与
@@ -117,7 +117,7 @@ def _reference_ports(store, entry, direction):
 def compatibility(store, entries, require_goal_layer=False):
     """流程3 兼容比对（本切片面）：地图供需＋运动学配对；冲突抛错，通过返回报告条目。
 
-    消息级语义匹配（io.inputs/outputs 逐对）归 V8-06/07 适配器层，报告留 adapters 槽位。
+    消息级语义匹配（io.inputs/outputs 逐对）归编排/适配器层，报告留 adapters 槽位。
     """
     report = []
 

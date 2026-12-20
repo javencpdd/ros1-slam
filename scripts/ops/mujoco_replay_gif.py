@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a recorded V8-X1 MuJoCo qpos trace to an animated GIF for the web page.
+"""Render a recorded MuJoCo qpos trace to an animated GIF for the web page.
 
 The trace is produced by a5_v8x1_bridge --trace; this tool only replays qpos
 from that evidence, not a new controller run. It is a visualization of an
@@ -33,7 +33,7 @@ def main():
     parser.add_argument('--elevation', type=float, default=-10.)
     parser.add_argument('--colors', type=int, default=64,
                         help='palette size; 0 keeps full RGB')
-    parser.add_argument('--label', default='MuJoCo V8-X1 replay',
+    parser.add_argument('--label', default='MuJoCo replay',
                         help='overlay label; tick progress is appended')
     args = parser.parse_args()
     if args.stride < 1 or args.fps <= 0:

@@ -73,7 +73,7 @@ class Task:
 
 
 def check_budget(specs, budget):
-    """V8-05 留白闭合：requires.resources 对预算的冲突检测（fail-closed）。
+    """组合留白闭合：requires.resources 对预算的冲突检测（fail-closed）。
 
     预算键＝resources 枚举名（cpu／gpu_optional／gpu_required）逐件计数；
     gpu_required 逐件占 1 个独占 GPU。预算不足报 E_ORCH_RESOURCE，组合层不得静默超卖。

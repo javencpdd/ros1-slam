@@ -1,4 +1,4 @@
-"""V8-X3 v0.1 hot-swap contract: prepare a compatible replacement, then apply
+"""Hot-swap contract: prepare a compatible replacement, then apply
 with a stop-before-start handoff. This is 'stop then change composition', not a
 live in-process state transfer; the opaque state record is carried for the next
 component to consume explicitly.

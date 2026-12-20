@@ -1,4 +1,4 @@
-"""V8-07 次切片测试：损失声明四要素／未声明拒绝／3D 组合矩阵 2×全链过筛／负例。
+"""适配器损失声明测试：损失声明四要素／未声明拒绝／3D 组合矩阵 2×全链过筛／负例。
 
 矩阵断言：2 组合全过（compose＋wiring＋losses＋lock）、摘要互异；
 重复/缺失角色等负例由 composer/registry 层测试承担。
@@ -29,7 +29,7 @@ class DeclarationTests(unittest.TestCase):
     def test_losses_grounded(self):
         report = decl.losses(self.store, decl.BASE)
         by_comp = {r['component']: r['losses'] for r in report}
-        # SCAN 的两条损失回指 V8-03 实证；3D 底栈各件为显式无损声明
+        # SCAN 的两条损失回指既有实证；3D 底栈各件为显式无损声明
         scan = decl.losses(self.store, ['nav.local_planner.scan_planner'])[0]['losses']
         self.assertEqual(len(scan), 2)
         self.assertTrue(all('probe_mode3' in l['evidence'] or 'R63' in l['evidence'] for l in scan))

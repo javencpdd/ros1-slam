@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extend a recorded V8-X1 climb trace with a hold and measure it.
+"""Extend a recorded climb trace with a hold and measure it.
 
 The bridge restores the source end state, MuJoCo warmstart, last action and
 five-frame observation history, then runs only the appended rows.  The source

@@ -1,5 +1,5 @@
-"""V8-10 首切片测试：独立轨迹检查器四核验＋V8-09 规划器输出全链通过＋
-V8-03「悬空轨迹」场景被拒（优化器兜底掩盖的对策实证）。"""
+"""独立轨迹检查器测试：四核验＋全局规划器输出全链通过＋
+「悬空轨迹」场景被拒（优化器兜底掩盖的对策实证）。"""
 import sys
 from pathlib import Path
 
@@ -87,7 +87,7 @@ class CheckerTests(unittest.TestCase):
         self.assertIn('E_TRAJ_CLEARANCE', {v[0] for v in rejected['violations']})
 
     def test_planner_output_passes(self):
-        """全链：V8-09 规划器路径→检查器通过（支撑/净空/连续安全齐）。"""
+        """全链：全局规划器路径→检查器通过（支撑/净空/连续安全齐）。"""
         value = floors()
         route = pln.plan(value, (-4.0, -4.0, 0.0), (3.0, 2.0, 0.6))
         trajectory = [(x, y, z) for x, y, z, _sid in route['path']]
@@ -96,7 +96,7 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(result['checked_points'], len(trajectory))
 
     def test_hovering_rejected(self):
-        """V8-03 对策实证：悬空轨迹（R633 坡脚悬空同型）被逐点支撑检查拒绝。"""
+        """对策实证：悬空轨迹（R633 坡脚悬空同型）被逐点支撑检查拒绝。"""
         value = floors()
         hover = [(-4.0, -4.0, 0.0), (-3.5, -4.0, 0.0), (-3.0, -4.0, 0.55),
                  (-2.5, -4.0, 0.55), (-2.0, -4.0, 0.0), (-1.5, -4.0, 0.0)]

@@ -1,4 +1,4 @@
-"""V8-09 运行面适配层测试：不 import rospy，只测纯函数。"""
+"""运行面适配层测试：不 import rospy，只测纯函数。"""
 import json
 import os
 import sys

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ROS local node -> V8-X1 270 policy on a flat strip, with a sensed blocked goal.
+"""ROS local node -> 270 policy on a flat strip, with a sensed blocked goal.
 
 The real local_node plans in the map frame; the bridge maps map velocity to the
 MuJoCo body and returns the highest declared support.  A static obstacle is

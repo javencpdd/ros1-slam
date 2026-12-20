@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""V8-X1 准静态爬行前置：数值腿 IK＋站立保持（MuJoCo）。
+"""准静态爬行前置：数值腿 IK＋站立保持（MuJoCo）。
 
 模型：DeepRobotics Lite3 MJCF（第三方 /work，不入库）。12 个关节（每腿 HipX/HipY/Knee），
 关节 qpos 7..18，足端 body FL_FOOT/FR_FOOT/HL_FOOT/HR_FOOT。IK 用数值阻尼最小二乘

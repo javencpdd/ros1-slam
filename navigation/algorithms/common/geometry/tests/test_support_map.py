@@ -1,4 +1,4 @@
-"""V8-08 首切片测试：A3 三判据设计层证据＋extent 定界＋契约 fail-closed。"""
+"""support_map 测试：A3 三判据设计层证据＋extent 定界＋契约 fail-closed。"""
 import sys
 import unittest
 from pathlib import Path

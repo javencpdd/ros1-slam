@@ -45,7 +45,7 @@ cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态�
 
 新增 [two_floor_nav](scenarios/two_floor_nav/README.md)：16×12 m室内、1.1 m上层平台、10级楼梯（级高0.11 m、踏深0.8 m、宽2 m）、护栏与家具障碍。world、精确支撑格、体积障碍、私有registry、四个task/app从同一几何定义生成，不依赖本机data/maps/registry.json，不下载额外模型。
 
-默认命令只做离线配置/全局规划检查：`python3 -B scripts/sim/two_floor_nav.py --case upstairs`（从仓根执行）。实际运行使用同一入口的显式执行选项，按[场景说明](scenarios/two_floor_nav/README.md)登记窗口并通过原v8预检；上楼、下楼、楼上绕障和楼梯阻断均需过程trace验证。交付/运行证据见[场景记录](../../../../../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
+默认命令只做离线配置/全局规划检查：`python3 -B scripts/sim/two_floor_nav.py --case upstairs`（从仓根执行）。实际运行使用同一入口的显式执行选项，按[场景说明](scenarios/two_floor_nav/README.md)登记窗口并通过窗口预检；上楼、下楼、楼上绕障和楼梯阻断均需过程trace验证。交付/运行证据见[场景记录](../../../../../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
 
 这是已知几何地图与仿真真值定位的规划集成场景；载体为现有运动学可视箱体。世界有静态碰撞几何，载体不提供四足接触物理；不据此声称SLAM、完整全局走廊跟随、真实Lite3包络或四足步态通过。以下原NIST/demo/Hospital记录按各自历史范围解释。
 

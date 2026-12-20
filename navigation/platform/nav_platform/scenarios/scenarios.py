@@ -1,9 +1,9 @@
-"""V8-11 场景机读定义框架＋独立评价器（R656 首版；R661 全 14 场景构造器＋kind 分派）。
+"""场景机读定义框架＋独立评价器（R656 首版；R661 全 14 场景构造器＋kind 分派）。
 
-场景＝机读定义：地图（V8-08 管线产 support_map）＋任务（map.v1 配对）＋真值预期。
+场景＝机读定义：地图（支撑图管线产 support_map）＋任务（map.v1 配对）＋真值预期。
 **场景定义独立于被测链**；评价器只消费「场景真值 × 被测输出」（A7：不回流、不修复）。
 kind 分派（R661）：planning（规划全链）/ tracking（跟踪撤销）/ orchestration（多任务
-隔离）/ versioning（版本漂移）/ matrix（组合子矩阵汇总）——由 V8-13 矩阵按类执行。
+隔离）/ versioning（版本漂移）/ matrix（组合子矩阵汇总）——由回归矩阵按类执行。
 """
 import sys
 from pathlib import Path
@@ -116,7 +116,7 @@ SCENARIOS = {
         'start': (-4.0, -4.0, 0.0), 'goal': (3.0, 2.0, 0.3),
         'truth': {'route_exists': True, 'must_surfaces': ['ground', 'mezz'],
                   'forbidden_zones': []},
-        'note': 'mode3 抽稀吞段对照归运行面（V8-03 B2）；设计层验证台阶边可达',
+        'note': 'mode3 抽稀吞段对照归运行面（B2）；设计层验证台阶边可达',
     },
     'SC05': {
         'name': '同高天桥（非单调剖面：上—跨—下）', 'kind': 'planning',
@@ -191,7 +191,7 @@ SCENARIOS = {
         'start': (-4.0, -4.0, 0.0), 'goal': (3.0, 2.0, 0.6),
         'truth': {'route_exists': True, 'must_surfaces': ['ground', 'mezz'],
                   'forbidden_zones': []},
-        'note': 'V8-13 planning 类场景×组合×双轨子矩阵（不含 matrix 类自身）',
+        'note': '回归矩阵 planning 类场景×组合×双轨子矩阵（不含 matrix 类自身）',
     },
 }
 

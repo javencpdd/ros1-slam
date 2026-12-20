@@ -1,5 +1,5 @@
-"""V8-10 次切片测试：运动学三上限＋铁则拒判（declared+prohibited）＋
-失效撤销（on_rejection→V8-06 停止链联动、持续被拒强制停）。"""
+"""轨迹检查执行器测试：运动学三上限＋铁则拒判（declared+prohibited）＋
+失效撤销（on_rejection→编排停止链联动、持续被拒强制停）。"""
 import sys
 from pathlib import Path
 
@@ -118,7 +118,7 @@ class RevocationTests(unittest.TestCase):
         self.assertEqual(tracker.record(rejected), 'replan')  # 复位后重新计
 
     def test_full_loop_rejection_stops_orchestrator(self):
-        """编排闭环：检查器否决→on_rejection→V8-06 停止链→任务 FAILED 且退净。"""
+        """编排闭环：检查器否决→on_rejection→停止链→任务 FAILED 且退净。"""
         value = floors()
         hover = [(-4.0, -4.0, 0.0), (-3.0, -4.0, 0.55), (-2.0, -4.0, 0.0)]
         verdict = chk.check(value, hover)
@@ -131,7 +131,7 @@ class RevocationTests(unittest.TestCase):
         task = engine.submit('patrol', specs)
         runners = {s.id: orch.SimulatedRunner(s) for s in specs}
         engine.start(task, runners)
-        engine.cancel(task, runners)  # 停止链联动（V8-06 接口）
+        engine.cancel(task, runners)  # 停止链联动（编排接口）
         self.assertEqual(task.state, orch.TaskState.CANCELLED)
         self.assertTrue(all(not r.is_alive() for r in runners.values()))
         # 对照：合法规划器轨迹通过检查器且 Tracker 接受

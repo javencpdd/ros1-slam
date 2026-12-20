@@ -1,4 +1,4 @@
-"""V8-12 冻结判据值（机读配置）。自 calibration.py 拆出，2026-11-18 计划 M9。
+"""冻结判据值（机读配置）。自 calibration.py 拆出，2026-11-18 计划 M9。
 
 ★本文件是纯数据★：只放冻结值与其期望哈希，不含任何校验逻辑。
 DIGEST 是 FROZEN **参数值**的哈希（不是文件哈希）——搬到这里不影响其有效性，
@@ -11,7 +11,7 @@ DIGEST 是 FROZEN **参数值**的哈希（不是文件哈希）——搬到这�
 FROZEN = {
     'calibration_version': 2,
     # 解封记录（R657 封版 v1 → R661 v2）：official_scenarios 6→14（SC04—06/09/11—14
-    # 构造器已落，V8-13 矩阵按 kind 分派执行）；其余五节零变更。
+    # 构造器已落，回归矩阵按 kind 分派执行）；其余五节零变更。
     # 2026-10-27 判据面（小美，R713 #137）：sampling 两项按 24 §4.1 补齐、resources
     # 两项按开发机采样冻结；每条带 key/from/to/reason，供 check_loosening 识别。
     # 2026-10-27 判据面（小美，R715 #137）：latency.p95_global_s 与
@@ -307,7 +307,7 @@ FROZEN = {
         'combos': {'value': ['global_localization+local_native', 'hdl+local_native'],
                    'evidence': 'R648 组合矩阵；2026-12-16 T-04 2D 残留清理后切换 3D 双定位组合'},
         'tracks': {'value': ['truth', 'estimate'],
-                   'evidence': 'V8-13 双轨（真值轨/估计轨）'},
+                   'evidence': '双轨（真值轨/估计轨）'},
     },
     # 成功率：带域冻结（2026-10-28 R800 起；R804 按真人勾选把栈后缀切到 f64nli25，值不变）。
     # 证据为 v12 36/36（R803）；时限只作报告量、不并入成功判定（仿真钟数据见 R801/R803）。
@@ -489,4 +489,4 @@ SAMPLING_MIN_REPETITIONS = 3
 SUCCESS_RATE_SCOPE = ('v8_flat2d_calibration_sc01_sc02_sc09_4group_3rep_n36_'
                       'truth_mux_volume_relay_lite3_dwa_f64nli25')
 
-DIGEST = '37f653f039c55dfe066aadb49da3faade041c76ffa1cfa816f28c8f6f6d6d254'
+DIGEST = 'bdfac115bd44de2797c33a269eb975b0b728e000f8e4b7787ee96aa532a67c2e'

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay a recorded V8-X1 bridge command trace at fixed ticks and compare two runs.
+"""Replay a recorded bridge command trace at fixed ticks and compare two runs.
 
 This removes ROS command timing from the determinism question: both runs start
 from the same recorded state and receive the same recorded per-tick command

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""V8-X1 首切片：MuJoCo 接触动力学基线与 10 cm 台阶尝试。
+"""MuJoCo 接触动力学基线与 10 cm 台阶尝试。
 
 载入 DeepRobotics Lite3 MJCF（仓内归档于 `../assets/lite3/models/mjcf/Lite3.xml`）与 ppo 策略（onnx），
 用与 `/work/mj_stop.py` 相同的观测/动作口径（45 维 obs、50 Hz 策略、30 N·m 力矩限幅、
