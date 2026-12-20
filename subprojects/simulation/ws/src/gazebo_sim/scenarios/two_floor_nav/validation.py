@@ -134,7 +134,12 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     for previous, current in zip(poses, poses[1:]):
         dt = current['wall_monotonic'] - previous['wall_monotonic']
         require(current['payload'].get('stamp', -1) >= previous['payload'].get('stamp', 0), 'source time reversed')
-        require(distance(xyz(current['payload']['xyz']), xyz(previous['payload']['xyz'])) <= .8 * dt + .08,
+        prev_xyz = xyz(previous['payload']['xyz'])
+        cur_xyz = xyz(current['payload']['xyz'])
+        horizontal = math.hypot(cur_xyz[0] - prev_xyz[0], cur_xyz[1] - prev_xyz[1])
+        require(horizontal <= .8 * dt + .08,
+                'pose jumped beyond velocity integration/snap allowance')
+        require(abs(cur_xyz[2] - prev_xyz[2]) <= .8 * dt + scene.STEP_RISE + .02,
                 'pose jumped beyond velocity integration/snap allowance')
     task = task or scene.task(case)
     start, goal = (task[k]['xyz'] for k in ('start', 'goal'))
@@ -153,7 +158,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
         if dt > .25:
             continue
         observed = list(xyz(model['payload']['xyz'])); observed[2] -= .30
-        mismatch += distance(observed, xyz(e['payload']['xyz'])) > .8 * dt + .10
+        mismatch += distance(observed, xyz(e['payload']['xyz'])) > .8 * dt + scene.STEP_RISE + .02
         paired += 1
     require(paired >= 20 and paired >= .95 * len(poses) and mismatch == 0,
             'Gazebo/ROS pose mismatch or insufficient whole-run pairing coverage')
@@ -189,9 +194,10 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
         max_xy_error = max(max_xy_error, math.hypot(predicted[0] - observed[0], predicted[1] - observed[1]))
         max_z_error = max(max_z_error, abs(predicted[2] - observed[2]))
     require(max_xy_error <= .15, 'linear command integral does not explain observed XY motion')
-    # Up to ten existing carrier snaps, each bounded by .03 m; this allowance
-    # is explicit and is not a claim of physical foot support at step transfer.
-    require(max_z_error <= .03 * 10 + .05, 'linear command integral does not explain observed Z motion')
+    # The kinematic carrier snaps vertically to the declared stair treads: up to
+    # STEP_COUNT transfers, each bounded by STEP_RISE (11 cm in this scene).
+    require(max_z_error <= scene.STEP_RISE * scene.STEP_COUNT + .05,
+            'linear command integral does not explain observed Z motion')
     if interactive:
         return {'ok': True, 'scope': 'interactive capture integrity only; no task arrival acceptance',
                 'pose_samples': len(poses), 'gazebo_samples': len(models), 'paired': paired,

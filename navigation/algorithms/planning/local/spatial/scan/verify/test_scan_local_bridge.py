@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import scan_local_bridge as bridge
+
+
+class ScanLocalBridgeTests(unittest.TestCase):
+    def test_rotate_world_and_yaw(self):
+        self.assertEqual(bridge.rotate_xy(1.0, 0.0, 0.0), (1.0, 0.0))
+        x, y = bridge.rotate_xy(1.0, 0.0, math.pi / 2)
+        self.assertAlmostEqual(x, 0.0, places=9)
+        self.assertAlmostEqual(y, 1.0, places=9)
+
+    def test_straight_reference_endpoint(self):
+        points = bridge.straight_reference((0.0, 0.0, 0.0), (1.0, 0.0, 0.11))
+        self.assertGreaterEqual(len(points), 2)
+        self.assertEqual(points[0], (0.0, 0.0, 0.0))
+        self.assertAlmostEqual(points[-1][0], 1.0)
+        self.assertAlmostEqual(points[-1][2], 0.11)
+
+    def test_transform_identity_and_translation(self):
+        identity = (0.0, 0.0, 0.0, 1.0)
+        out = bridge.transform_points([(1.0, 2.0, 3.0)], (0.5, -0.5, 0.25), identity)
+        self.assertEqual(out, [(1.5, 1.5, 3.25)])
+
+    def test_command_velocity_fails_closed_without_localization_or_after_arrival(self):
+        self.assertEqual(bridge.command_velocity(0.4, 0.1, 0.0, False, False), (0.0, 0.0))
+        self.assertEqual(bridge.command_velocity(0.4, 0.1, 0.0, True, True), (0.0, 0.0))
+        self.assertEqual(bridge.command_velocity(0.4, 0.1, 0.0, False, True), (0.4, 0.1))
+
+    def test_reference_points_clip_to_pose_and_active_goal(self):
+        path = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (2.0, 0.0, 0.0), (3.0, 0.0, 0.0)]
+        points = bridge.reference_points(path, (0.9, 0.0, 0.0), (2.1, 0.0, 0.0))
+        self.assertEqual(points[0], (0.9, 0.0, 0.0))
+        self.assertEqual(points[-1], (2.1, 0.0, 0.0))
+        self.assertNotIn((3.0, 0.0, 0.0), points)
+        self.assertIn((1.0, 0.0, 0.0), points)
+
+
+if __name__ == '__main__':
+    unittest.main()

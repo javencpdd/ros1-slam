@@ -158,12 +158,15 @@ def _write_custom_inputs(case, task, directory):
     return app_path
 
 
-def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_pose=None, app_path=None):
+def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_pose=None,
+              app_path=None, local='local_native'):
     different = scene.check_artifacts()
     if different:
         raise ValueError('scene artifacts differ from source: ' + ', '.join(different))
     if algorithm not in ('support', 'pct'):
         raise ValueError('unsupported global algorithm: ' + str(algorithm))
+    if local not in ('local_native', 'scan_planner'):
+        raise ValueError('unsupported local algorithm: ' + str(local))
     bt_tree = validate_bt_tree(bt_tree)
     custom = initial_pose is not None or goal_pose is not None
     temp = None
@@ -181,7 +184,8 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
     import support_planner
     try:
         prepared = app_runner.prepare_execution(
-            Path(app_path), with_gazebo=True, algorithm=algorithm, bt_tree=bt_tree)
+            Path(app_path), with_gazebo=True, algorithm=algorithm, bt_tree=bt_tree,
+            local=local)
     finally:
         if temp is not None:
             temp.cleanup()
@@ -190,7 +194,7 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
     result = {'ok': True, 'scope': 'offline configuration/global planning only; no ROS or Gazebo started',
               'case': case, 'app': str(app_path), 'map_sha256': prepared['resolved']['map_sha256'],
               'execution_mode': prepared['plan']['execution_mode'], 'robot_id': prepared['plan']['robot_id'],
-              'algorithm': algorithm, 'bt_tree': bt_tree,
+              'algorithm': algorithm, 'local': local, 'bt_tree': bt_tree,
               'initial_pose': list(initial_pose) if initial_pose is not None else None,
               'goal_pose': list(goal_pose) if goal_pose is not None else None,
               'task': task, 'four_foot_physics': 'NOT_TESTED',
@@ -231,7 +235,7 @@ def _preflight_env():
 
 def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactive=False,
                  rviz=False, window_id=None, algorithm='support', bt_tree=None,
-                 initial_pose=None, goal_pose=None):
+                 initial_pose=None, goal_pose=None, local='local_native'):
     # All fail-closed checks precede process creation; plan is allowed anywhere.
     output = Path(output).absolute()
     if not output.parent.is_dir():
@@ -271,12 +275,13 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
     else:
         app_path = app_path_for(case)
     plan = plan_case(case, algorithm, bt_tree, initial_pose, goal_pose,
-                     app_path=app_path if custom else None)
+                     app_path=app_path if custom else None, local=local)
     command = [sys.executable, str(scene.PLATFORM / 'framework/nodes/app_runner.py'),
                '--app', str(app_path), '--execute',
                '--out', str(paths['app']), '--trace-out', str(paths['trace']),
                '--port', str(port), '--timeout-s', str(timeout_s)]
     command += ['--algorithm', algorithm]
+    command += ['--local', local]
     if bt_tree:
         command += ['--bt-tree', bt_tree]
     if gui:
@@ -336,6 +341,7 @@ def main():
     parser.add_argument('--timeout-s', type=float)
     parser.add_argument('--window-id')
     parser.add_argument('--algorithm', choices=('support', 'pct'), default='support')
+    parser.add_argument('--local', choices=('local_native', 'scan_planner'), default='local_native')
     parser.add_argument('--bt-tree', help='optional BT tree file name under nav_bt/trees')
     parser.add_argument('--initial-pose', metavar='x,y,z,yaw', help='initial localization/start pose override')
     parser.add_argument('--goal-pose', metavar='x,y,z,yaw', help='free-scenario goal pose override')
@@ -351,11 +357,13 @@ def main():
                 raise ValueError('--execute requires a new --out path')
             result = execute_case(args.case, args.out, args.port, args.timeout_s, args.gui,
                                   args.interactive, args.rviz, args.window_id,
-                                  args.algorithm, args.bt_tree, initial_pose, goal_pose)
+                                  args.algorithm, args.bt_tree, initial_pose, goal_pose,
+                                  local=args.local)
         else:
             if args.gui or args.interactive or args.rviz or args.window_id or args.timeout_s is not None:
                 raise ValueError('runtime options require --execute')
-            result = plan_case(args.case, args.algorithm, args.bt_tree, initial_pose, goal_pose)
+            result = plan_case(args.case, args.algorithm, args.bt_tree, initial_pose, goal_pose,
+                               local=args.local)
             if args.out:
                 if args.out.exists() or args.out.is_symlink(): raise ValueError('output already exists')
                 args.out.write_bytes(scene.json_bytes(result)); scene.acl(args.out)

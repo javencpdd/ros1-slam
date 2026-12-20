@@ -191,9 +191,9 @@ def _wait_for_owned_master(master, port, timeout=12.):
 
 def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             interactive=False, rviz=False, real=False, trace_path=None,
-            bt_tree=None, algorithm=None):
+            bt_tree=None, algorithm=None, local=None):
     prepared = prepare_execution(app_path, real=real, with_gazebo=with_gazebo,
-                                 bt_tree=bt_tree, algorithm=algorithm)
+                                 bt_tree=bt_tree, algorithm=algorithm, local=local)
     resolved, catalog, report, plan = (prepared[key] for key in ('resolved', 'catalog', 'report', 'plan'))
     sim_launch = prepared.get('sim_launch')
     fixture_inputs = prepared['layer1_fixture_inputs']
@@ -664,9 +664,12 @@ def main():
                         help='override bt_console tree_file with a validated trees/*.xml name')
     parser.add_argument('--algorithm', choices=('support', 'pct'), default=None,
                         help='override global planner component (support/pct)')
+    parser.add_argument('--local', choices=('local_native', 'scan_planner'), default=None,
+                        help='override local planner component (local_native/scan_planner)')
     args = parser.parse_args()
     if not args.execute:
-        result = dry_run(args.app, bt_tree=args.bt_tree, algorithm=args.algorithm)
+        result = dry_run(args.app, bt_tree=args.bt_tree, algorithm=args.algorithm,
+                         local=args.local)
         Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n')
         print(json.dumps({'ok': result['ok'], 'task_resolved': result['task_resolved'],
                           'graph': result['graph'], 'map': result['map']},
@@ -675,5 +678,5 @@ def main():
     return execute(args.app, args.out, args.port, not args.real and not args.no_gazebo, args.gui,
                    args.timeout_s, interactive=args.interactive or args.rviz,
                    rviz=args.rviz, real=args.real, trace_path=args.trace_out,
-                   bt_tree=args.bt_tree, algorithm=args.algorithm)
+                   bt_tree=args.bt_tree, algorithm=args.algorithm, local=args.local)
 

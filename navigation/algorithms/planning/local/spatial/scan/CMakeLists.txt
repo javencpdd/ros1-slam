@@ -5,6 +5,7 @@ catkin_package()
 catkin_install_python(PROGRAMS
         scripts/scan_arrival_monitor.py
         scripts/scan_bt_bridge.py
+        scripts/scan_local_bridge.py
         scripts/far_scan_bridge.py
         scripts/scan_cloud_ground_filter.py
         scripts/scan_cloud_ground_segment.py

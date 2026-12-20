@@ -14,7 +14,7 @@
   <arg name="gui" default="false"/>
   <arg name="flat_world" default="$(find gazebo_sim)/assets/maps/worlds/m1_world.world"/>
   <arg name="ramp_world" default="$(find gazebo_sim)/assets/maps/worlds/ramp_scan10.world"/>
-  <arg name="flat_adv" default="$(find scan_planner)/launch/advanced_param.xml"/>
+  <arg name="flat_adv" default="$(find scan)/launch/scan_advanced_param_base.xml"/>
   <arg name="slope_adv" default="$(find scan)/launch/scan_advanced_param_slope.xml"/>
   <arg name="flat_cloud" default="/LIO/clouds_lidar"/>
   <arg name="filtered_cloud" default="/LIO/clouds_lidar_ground_filtered"/>

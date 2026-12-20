@@ -8,10 +8,12 @@ import re
 import shlex
 from pathlib import Path
 
+import algorithm_catalog
 import paths
+import scenario_adapters
 
 SCHEMA = 'console_scenarios/v1'
-ROLE_ORDER = ('mapping', 'localization', 'global', 'local')
+ROLE_ORDER = algorithm_catalog.ROLE_ORDER
 _NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]*$')
 _TREE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.xml$')
 _RUN_ID = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
@@ -98,30 +100,15 @@ def load_catalog(root=None):
                 raise ScenarioError('scenario %s invalid algorithm' % item['id'])
             if 'graph' in alg:
                 _relative_file(root, alg['graph'], 'scenario %s graph' % item['id'])
-        roles = item.get('roles')
-        if not isinstance(roles, dict) or set(roles) != set(ROLE_ORDER):
-            raise ScenarioError('scenario %s roles must define %s' % (item['id'], ','.join(ROLE_ORDER)))
-        for role in ROLE_ORDER:
-            options = roles[role]
-            if not isinstance(options, list) or not options:
-                raise ScenarioError('scenario %s role %s is empty' % (item['id'], role))
-            ids = set()
-            defaults = 0
-            for opt in options:
-                if (not isinstance(opt, dict) or not _NAME.match(str(opt.get('id', '')))
-                        or not opt.get('label')):
-                    raise ScenarioError('scenario %s invalid role option %s' % (item['id'], role))
-                if opt['id'] in ids:
-                    raise ScenarioError('scenario %s duplicate role option %s/%s'
-                                        % (item['id'], role, opt['id']))
-                ids.add(opt['id'])
-                if opt.get('default'):
-                    defaults += 1
-            if defaults > 1:
-                raise ScenarioError('scenario %s role %s has multiple defaults'
-                                    % (item['id'], role))
-            if role == 'global' and ids != {alg['id'] for alg in item['algorithms']}:
-                raise ScenarioError('scenario %s global role must match algorithms' % item['id'])
+        defaults = item.get('default_roles')
+        if defaults is not None:
+            if not isinstance(defaults, dict) or not set(defaults) <= set(ROLE_ORDER):
+                raise ScenarioError('scenario %s invalid default_roles' % item['id'])
+            for role, value in defaults.items():
+                if not isinstance(value, str) or value not in algorithm_catalog.ids(role, root):
+                    raise ScenarioError('scenario %s invalid default role %s/%s'
+                                        % (item['id'], role, value))
+        item['roles'] = algorithm_catalog.catalog(root)
         trees_base = (root / 'navigation/platform/nav_bt/trees').resolve()
         for tree in item['bt_trees']:
             if not _TREE.match(str(tree)) or '..' in str(tree):
@@ -184,32 +171,34 @@ def validate_request(body, catalog=None, root=None):
         raise ScenarioError('direct orchestration removed; navigation is BT-only')
     algorithms = {item['id']: item for item in scenario['algorithms']}
     algorithm = body.get('algorithm')
-    if algorithm not in algorithms:
+    if algorithm not in algorithms or algorithm not in algorithm_catalog.ids('global', root):
         raise ScenarioError('algorithm not allowed for scenario %s' % scenario_id)
     requested_roles = body.get('roles')
     if requested_roles is None:
         requested_roles = {}
     if not isinstance(requested_roles, dict):
         raise ScenarioError('roles must be an object')
-    role_spec = scenario['roles']
     unknown_roles = sorted(set(requested_roles) - set(ROLE_ORDER))
     if unknown_roles:
         raise ScenarioError('unknown role(s): %s' % ','.join(unknown_roles))
+    defaults = dict(algorithm_catalog.DEFAULT_ROLES)
+    defaults.update(scenario.get('default_roles') or {})
     roles = {}
     for role in ROLE_ORDER:
-        options = role_spec[role]
-        ids = [item['id'] for item in options]
+        allowed = algorithm_catalog.ids(role, root)
         if role == 'global':
             if role in requested_roles and requested_roles[role] != algorithm:
                 raise ScenarioError('global role must match algorithm')
             roles[role] = algorithm
             continue
-        selected = requested_roles.get(role)
-        if selected is None:
-            selected = next((item['id'] for item in options if item.get('default')), ids[0])
-        elif selected not in ids:
-            raise ScenarioError('role %s not allowed for scenario %s' % (role, scenario_id))
+        selected = requested_roles.get(role, defaults.get(role))
+        if selected not in allowed:
+            raise ScenarioError('role %s has no algorithm catalog entry %r' % (role, selected))
         roles[role] = selected
+    try:
+        scenario_adapters.check(scenario_id, roles)
+    except scenario_adapters.AdapterError as error:
+        raise ScenarioError(str(error)) from error
     bt_tree = body.get('bt_tree')
     if bt_tree not in scenario['bt_trees']:
         raise ScenarioError('bt_tree not allowed for scenario %s' % scenario_id)
@@ -309,6 +298,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
             argv = [str(python_executable or 'python3'), str(script),
                     '--case', normalized['case'],
                     '--algorithm', normalized['algorithm'],
+                    '--local', (normalized.get('roles') or {}).get('local', 'local_native'),
                     '--bt-tree', normalized['bt_tree'], *pose_args,
                     '--out', str(out)]
             plan.update(argv=argv, preview=shlex.join(argv), output_path=str(out))
@@ -321,6 +311,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         inner_args = ['python3', container_root + '/scripts/sim/two_floor_nav.py',
                       '--case', normalized['case'],
                       '--algorithm', normalized['algorithm'],
+                      '--local', (normalized.get('roles') or {}).get('local', 'local_native'),
                       '--bt-tree', normalized['bt_tree'], *pose_args, '--execute',
                       '--window-id', normalized['window_id'],
                       '--out', container_root + '/' + rel,
@@ -332,6 +323,33 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         plan.update(argv=argv, preview=shlex.join(argv),
                     output_path=str(out), container=scenario['container'])
         attach_live(normalized['port'])
+        return plan
+    if scenario['id'] == 'scan_nav':
+        if normalized['mode'] != 'execute':
+            raise ScenarioError('scan_nav supports execute mode only')
+        case = normalized['case']
+        if case not in ('flat', 'ramp'):
+            raise ScenarioError('unsupported scan_nav case')
+        ev_dir = host_dir / 'scan_nav'
+        try:
+            rel = ev_dir.resolve().relative_to(root).as_posix()
+        except ValueError as error:
+            raise ScenarioError('execute mode data dir must be inside the repository') from error
+        container_ev = container_root + '/' + rel
+        roles = normalized.get('roles') or {}
+        env_args = [
+            'SCAN_BT_PROFILE=' + case,
+            'SCAN_BT_RUN=' + container_ev,
+            'SCAN_BT_ESTIMATOR=' + roles.get('mapping', 'super_lio'),
+        ]
+        inner = ('cd %s && exec env %s bash %s'
+                 % (shlex.quote(container_root),
+                    ' '.join(shlex.quote(item) for item in env_args),
+                    shlex.quote(container_root + '/' + scenario['runner'])))
+        argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
+        plan.update(argv=argv, preview=shlex.join(argv),
+                    output_path=str(ev_dir / 'probe.json'), container=scenario['container'])
+        attach_live(11313)
         return plan
     if scenario['id'] == 'p4_hdl':
         if normalized['mode'] != 'execute':

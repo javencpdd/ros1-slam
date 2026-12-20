@@ -1,6 +1,6 @@
 # scan · SCAN 装配与到达观测
 
-> 最新更新时间：2026-11-30 CST。现行规划见仓库[计划书 v9.1](../../../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../../../note/进度/README.md)。
+> 最新更新时间：2026-12-21 CST。现行规划见仓库[计划书 v9.1](../../../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../../../note/进度/README.md)。
 
 本包提供 SCAN 上游五包的自有 launch、参数外化、消息适配与验证入口；
 上游五包已内迁至 `navigation/algorithms/planning/local/spatial/scan_planner/` 并保持 49 件基线，
@@ -23,6 +23,7 @@
 | `bringup: launch/scan_nav_real.launch` | SCAN 导航真机装配（**真机物理运行 L2**；bringup/LIO/safety 由操作员先起；见 note/进度/v8/M5/26-11-12/SCAN真机接入清单.md） |
 | `launch/lio_relay_sim.launch` | LIO 话题/TF 中继，消费模式由源话题与上层装配决定，不启动 Gazebo |
 | `scripts/scan_arrival_monitor.py` | 我方请求目标的 J1 到达与距离观测，不为上游 FSM 合成失败事件 |
+| `scripts/scan_local_bridge.py` | 平台 local 角色契约桥（`/nav/local/{pose,goal,cmd_vel_3d,trajectory,status,cancel}` ↔ SCAN `navi_mode=3`/`/scan_local/*`）；只翻译，规划与跟踪留在 SCAN；真机执行 NOT_RUN |
 | `scripts/scan_bt_bridge.py` | SCAN ↔ BT 契约桥（bspline→Path/status、goal 重置、arrival 转发、odom→pose；只翻译不规划） |
 | `scripts/far_scan_bridge.py` | FAR→SCAN 参考路径桥（`/nav/3d/global/path` → `/initial_path` 与 `/scan_planner/goal`；供 navi_mode=3 局部重规划/跟踪；`~frame` 默认空=继承入站 FAR 路径 `header.frame_id`（缺省 map），显式设置才覆盖；复制 Header 不改入站消息） |
 | `scripts/scan_cloud_ground_segment.py` | 壳侧地面平面分割（RANSAC + 自车圆柱 + 贴地障碍基座保留；A*/通用场景） |
@@ -34,6 +35,7 @@
 | `verify/p4_bt_probe.py` | BT 版 P4 动态重规划探针（注入箱、避让/3D 净距/物理/到达/BT 五门；2026-11-12 平地和 10°/1.4° 斜坡 PASS） |
 | `verify/test_scan_cloud_ground_segment.py` | 地面分割纯函数单测（22 项） |
 | `verify/test_scan_bt_bridge.py` | 契约桥纯函数单测（12 项） |
+| `verify/test_scan_local_bridge.py` | 平台 local 契约桥纯函数单测（姿态旋转/参考路径/坐标变换/参考路径裁剪） |
 | `verify/v_scan_launch_expand.sh`、`v_scan_relay_equiv.sh`、`v_tf_edge_conflict.sh`、`v_scan_o1.sh` | launch、基线、TF 和到达接口合同 |
 
 调整 SCAN 行为应使用本包参数、relay 与编排，不修改上游五包。

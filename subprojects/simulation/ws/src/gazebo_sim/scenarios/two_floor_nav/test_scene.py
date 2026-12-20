@@ -84,7 +84,7 @@ class SceneTests(unittest.TestCase):
         graph = yaml.safe_load((scene.HERE / 'graphs/navigation_bt.yaml').read_text())
         instances = {item['id']: item for item in graph['instances']}
         self.assertEqual(instances['bt']['component'], 'nav.fw.bt_console')
-        self.assertEqual(instances['carrier']['params']['snap_m'], .03)
+        self.assertEqual(instances['carrier']['params']['snap_m'], .25)
         self.assertNotIn('path_goal', instances)
         local = yaml.safe_load(scene.artifact_bytes()['configs/local.yaml'].decode())
         self.assertTrue(local['experimental_config']['contact_projection_enabled'])
@@ -150,6 +150,22 @@ class SceneTests(unittest.TestCase):
         result = validation.validate_trace(self.good, 'upstairs', self.good_result)
         self.assertTrue(result['ok']); self.assertEqual(result['four_foot_physics'], 'NOT_TESTED')
         self.assertTrue(validation.validate_trace(self.blocked, 'blocked', self.blocked_result)['ok'])
+
+    def test_declared_stair_snap_is_bounded_and_taller_jump_rejected(self):
+        def shifted(dz):
+            trace = copy.deepcopy(self.good)
+            poses = sorted((e for e in trace['events'] if e['kind'] == 'pose'),
+                           key=lambda e: e['wall_monotonic'])
+            models = sorted((e for e in trace['events'] if e['kind'] == 'gazebo_model'),
+                            key=lambda e: e['wall_monotonic'])
+            index = len(poses) // 2
+            poses[index]['payload']['xyz'][2] += dz
+            models[index]['payload']['xyz'][2] += dz
+            return trace
+        self.assertTrue(validation.validate_trace(
+            shifted(scene.STEP_RISE), 'upstairs', self.good_result)['ok'])
+        with self.assertRaisesRegex(validation.ValidationError, 'pose jumped'):
+            validation.validate_trace(shifted(.5), 'upstairs', self.good_result)
 
     def test_wrong_six_axis_command_and_dense_wrong_direction_are_rejected(self):
         bad = copy.deepcopy(self.blocked)

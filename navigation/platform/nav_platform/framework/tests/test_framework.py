@@ -272,11 +272,9 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(mux['param_files'], ['config/cmd_vel_mux.yaml'])
         summary = launch_mod.check_components(
             catalog, launch_mod.load_index(INDEX))
-        # 54 components: real 44 + test_double 10 (R2-06 增 3 真实组件；R3-06F 退役
-        # 2D 栈删除 nav2d_dwa/nav2d_teb 两真实组件；T-04 把 map2d 夹具改为 map2d_test_double；
-        # T-20261217-01 新增 nav.fw.global_pct)。
+        # 55 components: real 45 + test_double 10 (T-20261221-01 新增 nav.fw.scan_local)。
         self.assertEqual((summary['components'], summary['real'], summary['test_double']),
-                         (54, 44, 10))
+                         (55, 45, 10))
 
     def test_faster_lio_sim_and_real_configs_do_not_cross_load(self):
         """T-20261214-05：算法 launch 不含机器路径；真机/仿真各自由自己的机器入口带 config。"""

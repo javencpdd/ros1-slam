@@ -12,6 +12,7 @@ Verdict gates (A7 P3 口径, zero self-set values):
   - SCAN's /robot/scan/arrived seen True
 Exit: 0 PASS, 1 FAIL, 9 INVALID (a prerequisite/topic never appeared).
 """
+import argparse
 import json
 import os
 import sys
@@ -29,6 +30,11 @@ END_TOL = 0.35
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--goal-x', type=float, default=GOAL[0])
+    parser.add_argument('--goal-y', type=float, default=GOAL[1])
+    args, _ = parser.parse_known_args()
+    goal_xy = (args.goal_x, args.goal_y)
     rospy.init_node('bt_scan_probe', anonymous=True)
     state = {'status': None, 'status_at': None, 'ready': None, 'ready_at': None,
              'odom': None, 'arrived': None, 'events': []}
@@ -78,7 +84,7 @@ def main():
     time.sleep(float(os.environ.get('SCAN_GOAL_WARMUP', '0')))
     goal = PoseStamped()
     goal.header.frame_id = 'world'
-    goal.pose.position.x, goal.pose.position.y, goal.pose.position.z = GOAL[0], GOAL[1], 0.0
+    goal.pose.position.x, goal.pose.position.y, goal.pose.position.z = goal_xy[0], goal_xy[1], 0.0
     goal.pose.orientation.w = 1.0
     t0 = time.monotonic()
     goal_pub.publish(goal)
@@ -99,7 +105,7 @@ def main():
         time.sleep(0.25)
 
     odom = state['odom'] or (float('nan'), float('nan'))
-    dist = ((odom[0] - GOAL[0]) ** 2 + (odom[1] - GOAL[1]) ** 2) ** 0.5
+    dist = ((odom[0] - goal_xy[0]) ** 2 + (odom[1] - goal_xy[1]) ** 2) ** 0.5
     arrived = state['arrived']
     if verdict == 'PASS' and dist > END_TOL:
         verdict, reason = 'FAIL', 'endpoint %.3f m > %.2f m' % (dist, END_TOL)
@@ -107,7 +113,7 @@ def main():
         verdict, reason = 'FAIL', 'SCAN arrived signal never true'
 
     print(json.dumps({
-        'verdict': verdict, 'reason': reason, 'goal': list(GOAL),
+        'verdict': verdict, 'reason': reason, 'goal': list(goal_xy),
         'path_points': (state['ready'] or {}).get('points'),
         'ready_s': None if state['ready_at'] is None else round(state['ready_at'] - t0, 2),
         'reached_s': None if not (state['status'] or {}).get('outcome')

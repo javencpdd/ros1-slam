@@ -30,7 +30,7 @@
   <arg name="ground_plane_distance" default="0.08"/>
   <arg name="ground_min_z" default="0.0"/>
   <arg name="cloud_topic" default="/LIO/clouds_lidar_ground_filtered"/>
-  <arg name="advanced_param" default="$(find scan_planner)/launch/advanced_param.xml"/>
+  <arg name="advanced_param" default="$(find scan)/launch/scan_advanced_param_base.xml"/>
   <arg name="max_vel" default="0.40"/>
   <arg name="ctrl_vx" default="0.30"/>
   <arg name="ctrl_vy" default="0.20"/>

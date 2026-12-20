@@ -1,7 +1,7 @@
 # registry/data/manifests —— registry 服务的默认组件清单
 
 **这里不是运行装配的真源。** 运行装配读的是
-[`framework/fixtures/manifests/`](../../../framework/fixtures/manifests/README.md)（54 件：52 件 `nav.fw.*` 与 2 件其他 `nav.*`）。
+[`framework/fixtures/manifests/`](../../../framework/fixtures/manifests/README.md)（55 件：53 件 `nav.fw.*` 与 2 件其他 `nav.*`）。
 
 ## 这个目录是什么
 
@@ -19,7 +19,7 @@
 | | 本目录 | framework/fixtures/manifests |
 |---|---|---|
 | id 前缀 | `nav.*` | `nav.fw.*` |
-| 件数 | 13 | 54（52 `nav.fw.*` + 2 其他 `nav.*`） |
+| 件数 | 13 | 55（53 `nav.fw.*` + 2 其他 `nav.*`） |
 | 消费方 | registry 服务、registry 层测试 | `app_runner.py` 等运行装配路径 |
 | schema | v1 主干 | v3 |
 

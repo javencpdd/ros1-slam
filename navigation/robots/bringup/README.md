@@ -1,6 +1,6 @@
 # bringup · 传统 ROS 顶层编排
 
-> 最新更新时间：2026-11-30 CST。现行规划见仓库[计划书 v9.1](../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../note/进度/README.md)。
+> 最新更新时间：2026-12-21 CST。现行规划见仓库[计划书 v9.1](../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../note/进度/README.md)。
 
 本包按 mode include 驱动、建图/定位、BT 与 SUP，提供传统 ROS 顶层装配。
 
@@ -11,6 +11,7 @@
 | `launch/mode_sim_hdl.launch` | Gazebo M2 定位测试台 |
 | `launch/mode_sim_bt.launch` | 平地仿真 BT + 自研导航链（3D 主链入口） |
 | `launch/scan_nav_sim.launch`、`scan_bt_nav.launch`、`scan_nav_real.launch` | SCAN 规划/跟踪接入 BT 的仿真、编排与真机装配 |
+| `launch/scan_local_graph.launch` | 平台 local 角色（`nav.fw.scan_local`）适配：桥 + SCAN `navi_mode=3` + 到达观测；仿真与真机装配选择共用，真机执行 NOT_RUN |
 | `launch/sim_nav_slope.launch` | 斜坡场景仿真导航栈 |
 | `launch/mapping_viz.launch` | LIO 快照和机体可视化伴侣，不是 GT 点云记录器 |
 

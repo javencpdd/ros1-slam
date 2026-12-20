@@ -26,14 +26,18 @@ note() { echo "$*" | tee -a "$LOG"; }
 set +u
 unset ROS_DISTRO ROS_VERSION ROS_PYTHON_VERSION
 source /opt/ros/noetic/setup.bash
+SCAN_GEN=""
 if [ -n "${SCAN_WS_SETUP:-}" ]; then
   SETUP="$SCAN_WS_SETUP"
 else
-  GEN=$(ls -dt /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/*/ 2>/dev/null | head -1)
-  SETUP="${GEN}devel/setup.bash"
+  SCAN_GEN=$(ls -dt /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/*/ 2>/dev/null | head -1)
+  SETUP="${SCAN_GEN}devel/setup.bash"
 fi
 [ -f "$SETUP" ] || { echo "FATAL: 目标代际 devel setup 不存在（$SETUP）"; exit 2; }
 source "$SETUP"
+if [ -n "$SCAN_GEN" ] && [ -d "${SCAN_GEN}install/lib/navigation_safety" ]; then
+  export PYTHONPATH="${SCAN_GEN}install/lib/navigation_safety${PYTHONPATH:+:$PYTHONPATH}"
+fi
 set -u
 [ "${ROS_DISTRO:-}" = "noetic" ] || { echo "FATAL: ROS_DISTRO 非 noetic"; exit 2; }
 
@@ -88,7 +92,7 @@ for _ in $(seq 1 30); do rostopic list >/dev/null 2>&1 && break; sleep 1; done
 
 if [ -n "${SCAN_BT_PROFILE:-}" ]; then
   say "== [2] scan_nav_sim（profile=$SCAN_BT_PROFILE，单入口全链）=="
-  roslaunch bringup scan_nav_sim.launch profile:="$SCAN_BT_PROFILE" > "$RUN/stack.log" 2>&1 &
+  roslaunch bringup scan_nav_sim.launch profile:="$SCAN_BT_PROFILE" estimator:="${SCAN_BT_ESTIMATOR:-super_lio}" > "$RUN/stack.log" 2>&1 &
   PIDS+=($!)
   wait_topic /clock 300 || { echo "SCAN-BT 结论 = INVALID|/clock 未就绪"; exit 9; }
   wait_topic /rslidar_points 480 || { echo "SCAN-BT 结论 = INVALID|/rslidar_points 未就绪"; exit 9; }
@@ -161,7 +165,13 @@ say "== [7] BT 发目标并判到达 =="
 PROBE=${SCAN_BT_PROBE:-$(dirname "$0")/bt_scan_probe.py}
 note "probe = $PROBE"
 FSM_LOG_FILE="$RUN/scan.log"; [ -n "${SCAN_BT_PROFILE:-}" ] && FSM_LOG_FILE="$RUN/stack.log"
-SCAN_FSM_LOG="$FSM_LOG_FILE" python3 "$PROBE" > "$RUN/probe.json" 2>"$RUN/probe.err"
+PROBE_ARGS=()
+if [ -n "${SCAN_BT_GOAL_X:-}" ]; then PROBE_ARGS+=(--goal-x "$SCAN_BT_GOAL_X"); fi
+if [ -n "${SCAN_BT_GOAL_Y:-}" ]; then PROBE_ARGS+=(--goal-y "$SCAN_BT_GOAL_Y"); fi
+if [ "${SCAN_BT_PROFILE:-}" = "ramp" ] && [ -z "${SCAN_BT_GOAL_X:-}" ] && [ -z "${SCAN_BT_GOAL_Y:-}" ]; then
+  PROBE_ARGS+=(--goal-x 1.5 --goal-y 0)
+fi
+SCAN_FSM_LOG="$FSM_LOG_FILE" python3 "$PROBE" "${PROBE_ARGS[@]}" > "$RUN/probe.json" 2>"$RUN/probe.err"
 RC=$?
 cat "$RUN/probe.json" | tee -a "$LOG"
 [ -s "$RUN/probe.err" ] && tail -5 "$RUN/probe.err" | tee -a "$LOG"

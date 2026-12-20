@@ -73,13 +73,15 @@ CARRIER_COMPONENTS = {'gazebo': 'nav.fw.gazebo_carrier3d',
 _TREE_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.xml$')
 ALGORITHM_COMPONENTS = {'support': 'nav.fw.global3d_topic',
                         'pct': 'nav.fw.global_pct'}
+LOCAL_COMPONENTS = {'local_native': 'nav.fw.local_native',
+                    'scan_planner': 'nav.fw.scan_local'}
 PCT_GLOBAL_PARAMS = {'map_topic', 'start_topic', 'goal_topic', 'path_topic',
                      'route_topic', 'status_topic', 'map_frame', 'budget',
                      'min_clearance_m', 'robot_radius_m', 'robot_height_m'}
 
 
-def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None):
-    """Apply console-selected BT tree / global algorithm without editing fixtures."""
+def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None, local=None):
+    """Apply console-selected BT tree / global/local algorithm without editing fixtures."""
     root = Path(root)
     if bt_tree is not None:
         name = str(bt_tree)
@@ -126,6 +128,30 @@ def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None):
                 'E_EXEC_ALGORITHM',
                 'algorithm %s requires a matching graph fixture (current %s)' %
                 (algorithm, instance.get('component')))
+    if local is not None:
+        target = LOCAL_COMPONENTS.get(local)
+        if target is None:
+            raise config.FrameworkError('E_EXEC_LOCAL', 'unknown local algorithm %r' % local)
+        locals_ = [inst for inst in graph['instances'].values()
+                   if inst.get('id') == 'local'
+                   or str(inst.get('component', '')).startswith('nav.fw.local')]
+        if len(locals_) != 1:
+            raise config.FrameworkError('E_EXEC_LOCAL', 'app graph has no single local planner instance')
+        instance = locals_[0]
+        if local == 'scan_planner':
+            if instance.get('component') != target:
+                old = instance.get('params') or {}
+                allowed = {'frame', 'map_topic', 'pose_topic', 'goal_topic', 'localization_topic',
+                           'command_topic', 'twist_topic', 'trajectory_topic', 'status_topic',
+                           'cancel_topic', 'cancel_ack_topic', 'cloud_topic'}
+                instance['component'] = target
+                instance.pop('config', None)
+                instance['namespace'] = None
+                instance['params'] = {key: value for key, value in old.items() if key in allowed}
+        elif not str(instance.get('component', '')).startswith('nav.fw.local_native'):
+            raise config.FrameworkError(
+                'E_EXEC_LOCAL', 'local algorithm %s requires a matching graph fixture (current %s)' %
+                (local, instance.get('component')))
     return graph
 
 
@@ -170,7 +196,7 @@ def layer1_fixture_inputs(app, graph, external, real):
 
 
 def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=True,
-                 bt_tree=None, algorithm=None):
+                 bt_tree=None, algorithm=None, local=None):
     """Read/resolve/check only. No environment, directory, process or ROS effects."""
     raw, _ = config.load_yaml(app_path)
     if executable:
@@ -242,7 +268,7 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
             instance['params']['source'] = raw['localization']['source']
         if instance['component'] == 'nav.fw.bt_console' and instance['params'].get('tree_file'):
             instance['params']['tree_file'] = str(app_config._path(instance['params']['tree_file'], root))
-    apply_graph_overrides(graph, root, bt_tree=bt_tree, algorithm=algorithm)
+    apply_graph_overrides(graph, root, bt_tree=bt_tree, algorithm=algorithm, local=local)
     report = graph_mod.check(graph, catalog)
     plan = render.render_plan(graph, catalog, report)
     plan['execution_origin'] = origin if origin != 'unclassified' else report['execution_origin']
@@ -265,13 +291,14 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
 
 
 def prepare_execution(app_path, real=False, with_gazebo=False, root=None,
-                      bt_tree=None, algorithm=None):
+                      bt_tree=None, algorithm=None, local=None):
     return _prepare_app(app_path, real, with_gazebo, root, executable=True,
-                        bt_tree=bt_tree, algorithm=algorithm)
+                        bt_tree=bt_tree, algorithm=algorithm, local=local)
 
 
-def dry_run(app_path, bt_tree=None, algorithm=None):
-    prepared = _prepare_app(app_path, executable=False, bt_tree=bt_tree, algorithm=algorithm)
+def dry_run(app_path, bt_tree=None, algorithm=None, local=None):
+    prepared = _prepare_app(app_path, executable=False, bt_tree=bt_tree, algorithm=algorithm,
+                            local=local)
     resolved, report, plan = (prepared[key] for key in ('resolved', 'report', 'plan'))
     return {
         'scope': 'navigation_app_resolution', 'ok': True,

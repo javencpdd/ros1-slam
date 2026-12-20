@@ -1,0 +1,72 @@
+<launch>
+  <arg name="frame" default="map"/>
+  <arg name="map_topic" default="/nav_support_map"/>
+  <arg name="pose_topic" default="/nav/local/pose"/>
+  <arg name="goal_topic" default="/nav/local/goal"/>
+  <arg name="localization_topic" default="/nav/local/localization_ok"/>
+  <arg name="command_topic" default=""/>
+  <arg name="twist_topic" default="/cmd_vel_raw"/>
+  <arg name="trajectory_topic" default="/nav/local/trajectory"/>
+  <arg name="status_topic" default="/nav/local/status"/>
+  <arg name="cancel_topic" default="/nav/local/cancel"/>
+  <arg name="cancel_ack_topic" default="/nav/local/cancel_ack"/>
+  <arg name="cloud_topic" default="/cloud_registered"/>
+  <arg name="navi_mode" default="3"/>
+  <arg name="max_vel" default="0.40"/>
+
+  <param name="body_pose_topic" value="/scan_local/odom" type="str"/>
+
+  <node pkg="scan" type="scan_local_bridge.py" name="scan_local_bridge" output="screen">
+    <param name="frame" value="$(arg frame)"/>
+    <param name="pose_in_topic" value="$(arg pose_topic)"/>
+    <param name="cloud_in_topic" value="$(arg cloud_topic)"/>
+    <param name="goal_in_topic" value="$(arg goal_topic)"/>
+    <param name="localization_topic" value="$(arg localization_topic)"/>
+    <param name="local_cmd_topic" value="$(arg command_topic)"/>
+    <param name="local_twist_topic" value="$(arg twist_topic)"/>
+    <param name="local_trajectory_topic" value="$(arg trajectory_topic)"/>
+    <param name="local_status_topic" value="$(arg status_topic)"/>
+    <param name="cancel_topic" value="$(arg cancel_topic)"/>
+    <param name="cancel_ack_topic" value="$(arg cancel_ack_topic)"/>
+  </node>
+
+  <group>
+    <remap from="/move_base_simple/goal" to="/scan_planner/goal"/>
+  <include file="$(find scan)/launch/scan_advanced_param_base.xml">
+    <arg name="is_real_world" value="false"/>
+    <arg name="navi_mode" value="$(arg navi_mode)"/>
+    <arg name="sensor_type" value="lidar"/>
+    <arg name="body_pose_topic" value="/scan_local/odom"/>
+    <arg name="sensor_pose_topic" value="/scan_local/odom"/>
+    <arg name="cloud_topic" value="/scan_local/cloud_world"/>
+    <arg name="cloud_is_world" value="true"/>
+    <arg name="depth_topic" value="/scan_local/depth"/>
+    <arg name="cx" value="317.19183349609375"/>
+    <arg name="cy" value="256.4806823730469"/>
+    <arg name="fx" value="609.5884399414062"/>
+    <arg name="fy" value="609.22021484375"/>
+    <arg name="need_extrinsic" value="false"/>
+    <arg name="max_vel" value="$(arg max_vel)"/>
+  </include>
+  </group>
+
+  <param name="/scan_local/closed_loop_controller/time_forward" value="0.5" type="double"/>
+  <param name="/scan_local/closed_loop_controller/heading_error_threshold" value="10.0" type="double"/>
+  <param name="/scan_local/closed_loop_controller/kp_pos" value="1.0" type="double"/>
+  <param name="/scan_local/closed_loop_controller/kp_yaw" value="1.5" type="double"/>
+  <param name="/scan_local/closed_loop_controller/max_vx" value="$(arg max_vel)" type="double"/>
+  <param name="/scan_local/closed_loop_controller/max_vy" value="0.20" type="double"/>
+  <param name="/scan_local/closed_loop_controller/max_vyaw" value="1.0" type="double"/>
+  <param name="/scan_local/closed_loop_controller/finish_dist" value="0.15" type="double"/>
+  <node pkg="scan_planner" name="closed_loop_controller" type="closed_loop_controller" ns="scan_local" output="screen">
+    <remap from="planning/bspline" to="/planning/bspline"/>
+    <remap from="planning/go2_execution_frozen" to="/planning/go2_execution_frozen"/>
+  </node>
+
+  <node pkg="scan" name="scan_arrival_monitor" type="scan_arrival_monitor.py" output="screen">
+    <param name="tol_arrive" value="0.20"/>
+    <param name="settle_s" value="1.0"/>
+    <param name="pose_topic" value="/scan_local/odom"/>
+    <param name="goal_topic" value="/scan_planner/goal"/>
+  </node>
+</launch>

@@ -1,6 +1,6 @@
 # framework/fixtures/manifests —— 运行装配的组件真源
 
-**目录名里的 `fixtures` 不代表"可删的测试样例"。** 这里的 52 件 `nav.fw.*` 与 2 件其他 `nav.*` manifest（共 54 件）
+**目录名里的 `fixtures` 不代表"可删的测试样例"。** 这里的 53 件 `nav.fw.*` 与 2 件其他 `nav.*` manifest（共 55 件）
 是运行装配路径实际读取的组件目录，`app_runner.py`、各 smoke 与 regression 的
 `config.load_components(...)` 都指向它。
 

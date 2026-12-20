@@ -4,10 +4,12 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
+import algorithm_catalog
 import r5_tasks
+import scenario_adapters
 import sim_tools
 
-ROLE_ORDER = ('mapping', 'localization', 'global', 'local')
+ROLE_ORDER = algorithm_catalog.ROLE_ORDER
 TWO_FLOOR_WINDOWS = {
     'upstairs': 'T20261219-BT-upstairs',
     'downstairs': 'T20261219-BT-downstairs',
@@ -15,19 +17,10 @@ TWO_FLOOR_WINDOWS = {
     'blocked': 'T20261219-BT-blocked',
 }
 BT_TREES = ('navigate_with_planner.xml',)
-GLOBAL_OPTIONS = [
-    {'id': 'support', 'name': 'support', 'label': 'Support 3D 支撑图'},
-    {'id': 'pct', 'name': 'pct', 'label': 'PCT 断层（洁净室 CPU）'},
-]
-LOCAL_OPTIONS = [
-    {'id': 'local_native', 'name': 'local_native', 'label': 'local_native（3D 步进规划）'},
-]
-LOCALIZATION_OPTIONS = [
-    {'id': 'carrier', 'name': 'carrier', 'label': 'carrier（仿真真值位姿）'},
-]
-MAPPING_OPTIONS = [
-    {'id': 'prebuilt_map', 'name': 'prebuilt_map', 'label': 'prebuilt_map（预置地图）'},
-]
+GLOBAL_OPTIONS = algorithm_catalog.options('global')
+LOCAL_OPTIONS = algorithm_catalog.options('local')
+LOCALIZATION_OPTIONS = algorithm_catalog.options('localization')
+MAPPING_OPTIONS = algorithm_catalog.options('mapping')
 TREE_OPTIONS = [{'id': tree, 'name': tree, 'label': tree} for tree in BT_TREES]
 
 TWO_FLOOR_TASKS = [
@@ -78,14 +71,23 @@ def _bool(value, label):
     return value
 
 
+def _check_roles(scenario, roles):
+    try:
+        scenario_adapters.check(scenario, roles)
+    except scenario_adapters.AdapterError as error:
+        raise TaskError(str(error)) from error
+
+
 def _two_floor_params(case, default_pose):
     return [
+        {'id': 'mapping', 'label': '建图算法', 'type': 'select',
+         'options': MAPPING_OPTIONS, 'default': 'prebuilt_map'},
+        {'id': 'localization', 'label': '定位方式', 'type': 'select',
+         'options': LOCALIZATION_OPTIONS, 'default': 'carrier'},
         {'id': 'global', 'label': '全局规划算法', 'type': 'select',
          'options': GLOBAL_OPTIONS, 'default': 'support'},
         {'id': 'local', 'label': '局部规划算法', 'type': 'select',
          'options': LOCAL_OPTIONS, 'default': 'local_native'},
-        {'id': 'localization', 'label': '定位方式', 'type': 'select',
-         'options': LOCALIZATION_OPTIONS, 'default': 'carrier'},
         {'id': 'initial_pose', 'label': '初始定位位姿（x,y,z,yaw）', 'type': 'pose',
          'default': default_pose, 'help': '不能自动定位的算法以此位姿为初值；可自动定位的算法自动定位'},
         {'id': 'bt_tree', 'label': 'BT 编排树', 'type': 'select',
@@ -132,23 +134,36 @@ def _fixed_tasks():
         'description': 'FAR 全局 + SCAN 局部 M1 官方案例（隔离端口 11323/11355）',
         'params': [
             {'id': 'mapping', 'label': '建图算法', 'type': 'select',
-             'options': [
-                 {'id': 'super_lio', 'name': 'super_lio', 'label': 'super_lio（默认）'},
-                 {'id': 'faster_lio', 'name': 'faster_lio', 'label': 'faster_lio'},
-             ], 'default': 'super_lio'},
+             'options': MAPPING_OPTIONS, 'default': 'super_lio'},
             {'id': 'localization', 'label': '定位算法', 'type': 'select',
-             'options': [{'id': 'mcl_3dl', 'name': 'mcl_3dl', 'label': 'mcl_3dl'}],
-             'default': 'mcl_3dl'},
+             'options': LOCALIZATION_OPTIONS, 'default': 'mcl_3dl'},
             {'id': 'global', 'label': '全局规划算法', 'type': 'select',
-             'options': [{'id': 'far_scan', 'name': 'far_scan', 'label': 'far_scan'}],
-             'default': 'far_scan'},
+             'options': GLOBAL_OPTIONS, 'default': 'far_scan'},
             {'id': 'local', 'label': '局部规划算法', 'type': 'select',
-             'options': [{'id': 'scan_planner', 'name': 'scan_planner', 'label': 'scan_planner'}],
-             'default': 'scan_planner'},
+             'options': LOCAL_OPTIONS, 'default': 'scan_planner'},
             {'id': 'visualize', 'label': '可视化过程（3D/Gazebo + BT 状态）',
              'type': 'bool', 'default': False},
         ],
     })
+    for task_id, case, label in (
+            ('scan_nav_flat', 'flat', 'SCAN 导航仿真 / flat（平地）'),
+            ('scan_nav_ramp', 'ramp', 'SCAN 导航仿真 / ramp（斜坡）')):
+        tasks.append({
+            'id': task_id, 'label': label, 'kind': 'scan_nav', 'case': case,
+            'description': 'SCAN 局部导航仿真（scan_nav_sim.launch profile=%s）' % case,
+            'params': [
+                {'id': 'mapping', 'label': '建图算法', 'type': 'select',
+                 'options': MAPPING_OPTIONS, 'default': 'super_lio'},
+                {'id': 'localization', 'label': '定位算法', 'type': 'select',
+                 'options': LOCALIZATION_OPTIONS, 'default': 'lio'},
+                {'id': 'global', 'label': '全局规划算法', 'type': 'select',
+                 'options': GLOBAL_OPTIONS, 'default': 'scan_internal'},
+                {'id': 'local', 'label': '局部规划算法', 'type': 'select',
+                 'options': LOCAL_OPTIONS, 'default': 'scan_planner'},
+                {'id': 'visualize', 'label': '可视化过程（3D/Gazebo + BT 状态）',
+                 'type': 'bool', 'default': False},
+            ],
+        })
     for task_id, tool in (
             ('sim_world_test_yard', 'stairstudy'),
             ('sim_world_nist_s020x170', 'sim_nist_s020x170'),
@@ -202,12 +217,7 @@ def free_catalog():
              'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
              'default_goal_pose': [-2.0, -2.0, 0.0, 0.0]},
         ],
-        'algorithms': {
-            'mapping': MAPPING_OPTIONS,
-            'localization': LOCALIZATION_OPTIONS,
-            'global': GLOBAL_OPTIONS,
-            'local': LOCAL_OPTIONS,
-        },
+        'algorithms': algorithm_catalog.catalog(),
         'bt_trees': TREE_OPTIONS,
         'tools': [item for item in sim_tools.tool_options() if item['id'] == 'mapping_save'],
         'initial_points': [[5.0, 1.0, 0.0, 0.0], [-6.0, 1.0, 1.1, 0.0],
@@ -310,7 +320,7 @@ def prepare_dispatch(body, root=None):
         scenario_request = {
             'idempotency_key': key, 'scenario': 'two_floor', 'case': task['case'],
             'algorithm': params['global'],
-            'roles': {'mapping': 'prebuilt_map', 'localization': params['localization'],
+            'roles': {'mapping': params['mapping'], 'localization': params['localization'],
                       'global': params['global'], 'local': params['local']},
             'bt_tree': params['bt_tree'], 'mode': 'execute',
             'window_id': task['window_id'], 'port': 11657,
@@ -321,14 +331,26 @@ def prepare_dispatch(body, root=None):
                             if param['id'] == 'initial_pose')
         if initial_pose != default_pose:
             scenario_request['initial_pose'] = initial_pose
+        _check_roles(scenario_request['scenario'], scenario_request['roles'])
+        return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
+                'task_label': task['label'], 'scenario_request': scenario_request}
+    if kind == 'scan_nav':
+        scenario_request = {
+            'idempotency_key': key, 'scenario': 'scan_nav', 'case': task['case'],
+            'algorithm': params['global'],
+            'roles': {'mapping': params['mapping'], 'localization': params['localization'],
+                      'global': params['global'], 'local': params['local']},
+            'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',
+            'visualize': params['visualize'],
+            'task_id': task['id'], 'task_label': task['label'], 'task_kind': 'fixed',
+        }
+        _check_roles(scenario_request['scenario'], scenario_request['roles'])
         return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
                 'task_label': task['label'], 'scenario_request': scenario_request}
     if kind == 'p4_hdl_suite':
         item = _scenario_defaults(root, 'p4_hdl_suite')
-        roles = {}
-        for role in ROLE_ORDER:
-            options = item['roles'][role]
-            roles[role] = next((opt['id'] for opt in options if opt.get('default')), options[0]['id'])
+        roles = dict(algorithm_catalog.DEFAULT_ROLES)
+        roles.update(item.get('default_roles') or {})
         scenario_request = {
             'idempotency_key': key, 'scenario': 'p4_hdl_suite', 'case': 'suite',
             'algorithm': roles['global'], 'roles': roles,
@@ -336,6 +358,7 @@ def prepare_dispatch(body, root=None):
             'visualize': params['visualize'],
             'task_id': task['id'], 'task_label': task['label'], 'task_kind': 'fixed',
         }
+        _check_roles(scenario_request['scenario'], scenario_request['roles'])
         return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
                 'task_label': task['label'], 'scenario_request': scenario_request}
     if kind == 'far_scan':
@@ -349,6 +372,7 @@ def prepare_dispatch(body, root=None):
             'visualize': params['visualize'],
             'task_id': task['id'], 'task_label': task['label'], 'task_kind': 'fixed',
         }
+        _check_roles(scenario_request['scenario'], scenario_request['roles'])
         return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
                 'task_label': task['label'], 'scenario_request': scenario_request}
     if kind == 'sim_tool':
@@ -441,6 +465,7 @@ def _prepare_free(body, key, root):
         'task_id': 'free_' + scene['id'], 'task_label': '自由场景测试 / ' + scene['label'],
         'task_kind': 'free',
     }
+    _check_roles(scenario_request['scenario'], scenario_request['roles'])
     return {'flow': 'free', 'kind': 'scenario', 'task_id': scenario_request['task_id'],
             'task_label': scenario_request['task_label'],
             'scenario_request': scenario_request}

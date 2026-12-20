@@ -33,6 +33,14 @@ class ScenariosApiTest(AgentServerTestCase):
         payload.update(over)
         return payload
 
+    def test_scenarios_json_has_no_hardcoded_role_options(self):
+        data = json.loads((HERE / 'scenarios.json').read_text(encoding='utf-8'))
+        for entry in data['scenarios']:
+            self.assertNotIn('roles', entry)
+            self.assertIn('default_roles', entry)
+            for role, value in entry['default_roles'].items():
+                self.assertIn(value, scenarios.algorithm_catalog.ids(role))
+
     def test_catalog_lists_scenarios_algorithms_and_trees(self):
         code, payload = request('GET', self.base + '/api/scenarios')
         self.assertEqual(code, 200)
@@ -44,8 +52,7 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('p4_hdl_suite', by_id)
         self.assertEqual([case['id'] for case in by_id['p4_hdl_suite']['cases']], ['suite'])
         self.assertEqual(by_id['p4_hdl_suite']['modes'], ['execute'])
-        self.assertEqual({o['id'] for o in by_id['p4_hdl_suite']['roles']['global']},
-                         {'hdl_arrival005'})
+        self.assertIn('hdl_arrival005', {o['id'] for o in by_id['p4_hdl_suite']['roles']['global']})
         for item in by_id.values():
             self.assertNotIn('orchestrators', item)
             for case in item['cases']:
@@ -59,15 +66,12 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertEqual([case['id'] for case in by_id['far_scan']['cases']], ['m1_official'])
         self.assertEqual(by_id['far_scan']['modes'], ['execute'])
         self.assertEqual(by_id['far_scan']['bt_trees'], ['navigate_with_planner.xml'])
-        self.assertEqual({o['id'] for o in by_id['far_scan']['roles']['mapping']},
-                         {'super_lio', 'faster_lio'})
-        self.assertEqual({o['id'] for o in by_id['far_scan']['roles']['localization']},
-                         {'mcl_3dl'})
-        self.assertEqual({o['id'] for o in by_id['far_scan']['roles']['global']}, {'far_scan'})
-        self.assertEqual({o['id'] for o in by_id['far_scan']['roles']['local']},
-                         {'scan_planner'})
-        self.assertEqual({o['id'] for o in by_id['p4_hdl']['roles']['global']},
-                         {'support', 'far'})
+        self.assertIn('faster_lio', {o['id'] for o in by_id['far_scan']['roles']['mapping']})
+        self.assertIn('mcl_3dl', {o['id'] for o in by_id['far_scan']['roles']['localization']})
+        self.assertIn('far_scan', {o['id'] for o in by_id['far_scan']['roles']['global']})
+        self.assertIn('scan_planner', {o['id'] for o in by_id['far_scan']['roles']['local']})
+        self.assertIn('support', {o['id'] for o in by_id['p4_hdl']['roles']['global']})
+        self.assertIn('scan_planner', {o['id'] for o in by_id['two_floor']['roles']['local']})
         self.assertEqual(by_id['two_floor']['bt_trees'], ['navigate_with_planner.xml'])
         self.assertIsInstance(payload['runs'], list)
         code, runs = request('GET', self.base + '/api/scenarios/runs')
@@ -177,6 +181,23 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('--bt-tree navigate_with_planner.xml', joined)
         self.assertIn('--window-id win-1', joined)
         self.assertIn('--execute', joined)
+
+    def test_command_builder_scan_nav_uses_profile_and_estimator(self):
+        catalog = scenarios.load_catalog(REPO)
+        req = scenarios.validate_request({
+            'scenario': 'scan_nav', 'case': 'ramp', 'algorithm': 'scan_internal',
+            'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',
+            'idempotency_key': 'scenario-key-scannav', 'roles': {'mapping': 'faster_lio'},
+        }, catalog=catalog, root=REPO)
+        plan = scenarios.build_dispatch(
+            req, root=REPO, data_dir=REPO / 'data/console',
+            run_id='run-20261221-scannav-01', container_root='/opt/ros1-slam')
+        joined = ' '.join(plan['argv'])
+        self.assertEqual(plan['argv'][:4], ['docker', 'exec', 'ros1-slam-sim', 'bash'])
+        self.assertIn('v_scan_bt.sh', joined)
+        self.assertIn('SCAN_BT_PROFILE=ramp', joined)
+        self.assertIn('SCAN_BT_ESTIMATOR=faster_lio', joined)
+        self.assertEqual(plan['roles']['local'], 'scan_planner')
 
     def test_command_builder_far_scan_uses_sim_container_and_env_gen(self):
         from unittest import mock

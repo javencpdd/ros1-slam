@@ -47,12 +47,15 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(list(fixed), [
             'two_floor_upstairs', 'two_floor_downstairs', 'two_floor_upper_detour',
             'two_floor_blocked', 'p4_hdl_suite', 'far_scan_m1',
+            'scan_nav_flat', 'scan_nav_ramp',
             'sim_world_test_yard', 'sim_world_nist_s020x170', 'loc_sim_hdl',
             'r5_gate', 'r5_matrix'])
         upstairs = fixed['two_floor_upstairs']
         self.assertEqual([param['id'] for param in upstairs['params']],
-                         ['global', 'local', 'localization', 'initial_pose', 'bt_tree', 'visualize'])
-        self.assertNotIn('mapping', [param['id'] for param in upstairs['params']])
+                         ['mapping', 'localization', 'global', 'local', 'initial_pose',
+                          'bt_tree', 'visualize'])
+        self.assertIn('scan_planner', [opt['id'] for opt in upstairs['params'][3]['options']])
+        self.assertIn('faster_lio', [opt['id'] for opt in upstairs['params'][0]['options']])
         self.assertEqual(fixed['p4_hdl_suite']['params'][0]['id'], 'visualize')
         self.assertEqual([p['id'] for p in fixed['sim_world_test_yard']['params']],
                          ['duration_s', 'record_bag'])
@@ -70,8 +73,9 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(blocked['default_goal_pose'], [-2.0, -2.0, 0.0, 0.0])
         self.assertEqual({role for role in free['algorithms']},
                          {'mapping', 'localization', 'global', 'local'})
-        self.assertEqual({opt['id'] for opt in free['algorithms']['global']},
-                         {'support', 'pct'})
+        self.assertIn('support', {opt['id'] for opt in free['algorithms']['global']})
+        self.assertIn('scan_planner', {opt['id'] for opt in free['algorithms']['local']})
+        self.assertIn('faster_lio', {opt['id'] for opt in free['algorithms']['mapping']})
         self.assertEqual([item['id'] for item in free['tools']], ['mapping_save'])
         self.assertEqual(free['defaults']['tool'], 'mapping_save')
         self.assertEqual(free['bt_trees'], [{'id': 'navigate_with_planner.xml',
@@ -107,6 +111,32 @@ class TestTasksApiTest(AgentServerTestCase):
         }, root=REPO)
         self.assertNotIn('initial_pose', default['scenario_request'])
         self.assertEqual(default['scenario_request']['roles']['global'], 'support')
+
+    def test_prepare_two_floor_scan_local_and_scan_nav(self):
+        prepared = test_tasks.prepare_dispatch({
+            'flow': 'fixed', 'idempotency_key': 'key-fixed-scan-up-01',
+            'task_id': 'two_floor_upstairs',
+            'params': {'global': 'Support 3D 支撑图', 'local': 'scan_planner',
+                       'localization': 'carrier', 'mapping': 'prebuilt_map',
+                       'bt_tree': 'navigate_with_planner.xml', 'visualize': False},
+        }, root=REPO)
+        req = prepared['scenario_request']
+        self.assertEqual(req['roles']['local'], 'scan_planner')
+        self.assertEqual(req['roles']['mapping'], 'prebuilt_map')
+        scan = test_tasks.prepare_dispatch({
+            'flow': 'fixed', 'idempotency_key': 'key-scan-flat-01',
+            'task_id': 'scan_nav_flat',
+        }, root=REPO)
+        self.assertEqual(scan['scenario_request']['scenario'], 'scan_nav')
+        self.assertEqual(scan['scenario_request']['case'], 'flat')
+        self.assertEqual(scan['scenario_request']['roles']['local'], 'scan_planner')
+        with self.assertRaisesRegex(test_tasks.TaskError, 'no .* adapter'):
+            test_tasks.prepare_dispatch({
+                'flow': 'fixed', 'idempotency_key': 'key-fixed-bad-local-01',
+                'task_id': 'two_floor_upstairs',
+                'params': {'global': 'support', 'local': 'scan_planner',
+                           'localization': 'hdl', 'mapping': 'prebuilt_map'},
+            }, root=REPO)
 
     def test_prepare_fixed_and_free_simulation_tools(self):
         fixed_tool = test_tasks.prepare_dispatch({

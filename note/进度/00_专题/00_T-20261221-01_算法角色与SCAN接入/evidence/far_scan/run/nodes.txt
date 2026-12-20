@@ -1,0 +1,39 @@
+--- rosnode list ---
+/closed_loop_controller
+/far_planner
+/far_scan_bridge
+/gazebo
+/global_far
+/lio_cloud_relay
+/lio_odom_imu_relay
+/lio_odom_vehicle_relay
+/liveness_m6
+/map_to_lio_world
+/map_to_odom_compat
+/mcl_3dl
+/mcl_status_bridge
+/nav/3d/loc/loc
+/nav/bt/bt_console
+/pcd_to_pointcloud
+/robot_state_publisher
+/rosout
+/safe_cmd_vel_mux
+/scan_arrival_monitor
+/scan_cloud_ground_filter
+/scan_planner_node
+/sim_adapter
+/sim_speed_cap
+/super_lio_online
+/super_lio_output
+/velodyne_relay
+/world_to_camera_init
+--- topic list /cmd_vel info ---
+Type: geometry_msgs/Twist
+
+Publishers: 
+ * /safe_cmd_vel_mux (http://127.0.0.1:41545/)
+
+Subscribers: 
+ * /gazebo (http://127.0.0.1:41723/)
+
+
