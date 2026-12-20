@@ -47,4 +47,4 @@ python3 -B navigation/platform/nav_platform/registry/test_manifest_versions.py
 python3 -B navigation/platform/nav_platform/registry/test_runtime.py
 ```
 
-这些测试覆盖加载/检索/证据/HTTP/拒绝语义；真实后端能力查[运行证据](../../../../../note/进度/v8/README.md)。
+这些测试覆盖加载/检索/证据/HTTP/拒绝语义；真实后端能力查[进度入口](../../../../../note/进度/README.md)。

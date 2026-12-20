@@ -18,12 +18,12 @@
 | 入口 | 实际职责 |
 | --- | --- |
 | `launch/70_scan.launch` | include 壳包内上游 `advanced_param.xml` 逐字节副本（`scan_advanced_param_base.xml`，随安装树分发）并装配自有参数/到达观测 |
-| `bringup: launch/scan_bt_nav.launch` | SCAN 接进 v8 BT：BT 的 RequestPath 直发 `/scan_planner/goal`，桥把 `/planning/bspline` 回填 `/global_path`，到达走 `/robot/scan/arrived` |
+| `bringup: launch/scan_bt_nav.launch` | SCAN 接进 BT：BT 的 RequestPath 直发 `/scan_planner/goal`，桥把 `/planning/bspline` 回填 `/global_path`，到达走 `/robot/scan/arrived` |
 | `bringup: launch/scan_nav_sim.launch` | SCAN 导航仿真单入口：`profile:=flat`（m1_world+A*）或 `profile:=ramp`（ramp_scan10+参考路径+地面分割+坡面参数），整链一次起完 |
-| `bringup: launch/scan_nav_real.launch` | SCAN 导航真机装配（**真机物理运行 L2**；bringup/LIO/safety 由操作员先起；见 note/进度/v8/M5/26-11-12/SCAN真机接入清单.md） |
+| `bringup: launch/scan_nav_real.launch` | SCAN 导航真机装配（**真机物理运行 L2**；bringup/LIO/safety 由操作员先起；见历史接入清单） |
 | `launch/lio_relay_sim.launch` | LIO 话题/TF 中继，消费模式由源话题与上层装配决定，不启动 Gazebo |
 | `scripts/scan_arrival_monitor.py` | 我方请求目标的 J1 到达与距离观测，不为上游 FSM 合成失败事件 |
-| `scripts/scan_bt_bridge.py` | SCAN ↔ v8/BT 契约桥（bspline→Path/status、goal 重置、arrival 转发、odom→pose；只翻译不规划） |
+| `scripts/scan_bt_bridge.py` | SCAN ↔ BT 契约桥（bspline→Path/status、goal 重置、arrival 转发、odom→pose；只翻译不规划） |
 | `scripts/far_scan_bridge.py` | FAR→SCAN 参考路径桥（`/nav/3d/global/path` → `/initial_path` 与 `/scan_planner/goal`；供 navi_mode=3 局部重规划/跟踪；`~frame` 默认空=继承入站 FAR 路径 `header.frame_id`（缺省 map），显式设置才覆盖；复制 Header 不改入站消息） |
 | `scripts/scan_cloud_ground_segment.py` | 壳侧地面平面分割（RANSAC + 自车圆柱 + 贴地障碍基座保留；A*/通用场景） |
 | `scripts/scan_cloud_ground_filter.py` | 壳侧固定 `min_z` 过滤（坡面 P4 用；保留贴地障碍点） |

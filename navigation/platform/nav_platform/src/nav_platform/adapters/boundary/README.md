@@ -58,4 +58,4 @@ PYTHONPATH=navigation/platform/nav_platform python3 -B -m boundary.recording rep
 
 回环接收端口须与端点 telemetry target 配对，不能同时与桥占用同一端口。报告含频率、间隔分位数、序号丢包和应用到达延迟；时延从端点单调时刻到应用接收，含线程调度，不是纯网络时延。报告中的临时目标没有因此冻结为正式判据。
 
-离线测试：`python3 -B navigation/platform/nav_platform/boundary/test_boundary.py`。运行和批准范围见[进度](../../../../../note/进度/v8/README.md)；真实 QNX/机器人参数与运动仍须单项授权。
+离线测试：`python3 -B navigation/platform/nav_platform/boundary/test_boundary.py`。运行和批准范围见[进度](../../../../../note/进度/README.md)；真实 QNX/机器人参数与运动仍须单项授权。

@@ -61,4 +61,4 @@ python3 -B navigation/platform/nav_platform/contracts/test_manifest_v3.py
 python3 -B navigation/platform/nav_platform/contracts/test_robot_v2.py
 ```
 
-CLI：rc 0 合规、rc 5 拒绝并给理由码、rc 9 用法或前置错误。样例与单测只验证表达和拒绝语义，运行与正式验收另查[进度](../../../../../note/进度/v8/README.md)。
+CLI：rc 0 合规、rc 5 拒绝并给理由码、rc 9 用法或前置错误。样例与单测只验证表达和拒绝语义，运行与正式验收另查[进度](../../../../../note/进度/README.md)。

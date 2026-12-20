@@ -48,4 +48,4 @@ python3 -B navigation/platform/nav_platform/regression/global_obstacles.py \
   --out /tmp/global-obstacles.json
 ```
 
-global_obstacles 使用 SC02/SC05/SC06 的无遮挡/改线/封路派生请求，原场景真值和冻结判据不改。`regression/a4_runtime.py clearance` 需要已有隔离 ROS master；SC09 有安全绕路与“目标在低顶下”的派生请求须分别报数。全局路径→局部→MuJoCo 的历史结果属于声明图/单策略实验，且部分路径只预计算一次，不能称在线全局重规划或真机验收。当前状态统一查[进度](../../../../../../note/进度/v8/README.md)。
+global_obstacles 使用 SC02/SC05/SC06 的无遮挡/改线/封路派生请求，原场景真值和冻结判据不改。`regression/a4_runtime.py clearance` 需要已有隔离 ROS master；SC09 有安全绕路与“目标在低顶下”的派生请求须分别报数。全局路径→局部→MuJoCo 的历史结果属于声明图/单策略实验，且部分路径只预计算一次，不能称在线全局重规划或真机验收。当前状态统一查[进度](../../../../../../note/进度/README.md)。

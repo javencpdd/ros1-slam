@@ -18,16 +18,16 @@
 
 [`assets/demo/start_robot_mujoco_demo.sh`](assets/demo/start_robot_mujoco_demo.sh) 是宿主侧启动器：不依赖 Docker/ROS，资产默认在仓外 `~/.cache/lite3-policy-staging-20261109`，venv 默认 `~/.cache/mujoco-demo-venv`，可用 `LITE3_DEMO_ROOT`、`LITE3_DEMO_PY`、`LITE3_DEMO_DISPLAY` 覆盖。入口在 05 MuJoCo 子页「Lite3 AI 策略交互演示」卡；用法、依赖与能力边界见 [`assets/demo/README.md`](assets/demo/README.md)。它不是 Gazebo 官方运行面，也不替代 formal 判据或真机。
 
-`web/index.html` 的 v8.1 文案是历史展示，已退出施工指挥。196 上的 `ros1-slam-web` 将工作树只读挂载至 `/srv`，编辑展示页会立即影响运行中的站点。网站发布范围及白名单按专项 11、OPN-08 在 R4-05 裁决。仓内工程入口于 2026-11-30 切换：当前结构见[项目架构](../note/架构/项目架构与目录.md)，验收与版本边界见[进度入口](../note/进度/README.md)，原包索引和技术债承接见[23 号 v9.1 任务索引](../note/计划书v9.1/23_v9.1任务队列.md)，工程规则见[工程标准](../note/架构/工程标准.md)（以上 `../note/` 链接仅供仓内阅读，官网不服务 `note/`）。各主板块和仿真子页均标注更新日期；带“历史”的数字不扩 scope，也不把 R1126、R1127 四窗或 two_floor_nav 演示结果视为 formal、四足物理或真机验收。
+`web/index.html` 的历史版本文案是历史展示，已退出施工指挥。196 上的 `ros1-slam-web` 将工作树只读挂载至 `/srv`，编辑展示页会立即影响运行中的站点。网站发布范围及白名单按专项 11、OPN-08 在 R4-05 裁决。仓内工程入口于 2026-11-30 切换：当前结构见[项目架构](../note/架构/项目架构与目录.md)，验收与版本边界见[进度入口](../note/进度/README.md)，原包索引和技术债承接见[23 号 v9.1 任务索引](../note/计划书v9.1/23_v9.1任务队列.md)，工程规则见[工程标准](../note/架构/工程标准.md)（以上 `../note/` 链接仅供仓内阅读，官网不服务 `note/`）。各主板块和仿真子页均标注更新日期；带“历史”的数字不扩 scope，也不把 R1126、R1127 四窗或 two_floor_nav 演示结果视为 formal、四足物理或真机验收。
 
 ## 2026-11-23 治理（官网路径与文档面）
 
-2026-11-14 仿真分仓、2026-11-21 拆算法层之后，本页有 10 处命令与 1 处文档链接仍指向已不存在的 `ws/src/95_simulation` 与 `ws/src/90_platform/v8_platform/local_planner`。本轮修正：
+2026-11-14 仿真分仓、2026-11-21 拆算法层之后，本页有 10 处命令与 1 处文档链接仍指向已不存在的旧仿真目录与旧平台局部规划路径。本轮修正：
 
 | 项 | 旧 | 新 |
 | --- | --- | --- |
 | 仿真命令与路径（9 处相对 + 1 处绝对） | `ws/src/95_simulation/...` | `subprojects/simulation/ws/src/...`（容器内 `/opt/ros1-slam/subprojects/simulation/ws/src/...`） |
-| 局部规划文档卡 | `ws/src/90_platform/v8_platform/local_planner/README.md` | `ws/src/80_algorithm/v8_algorithm/local_planner/README.md` |
+| 局部规划文档卡 | 旧平台局部规划路径 | 旧算法局部规划路径 |
 | 分层卡片 | `... 70 编排 · 90 平台 · 95 仿真` | `... 70 编排 · 80 算法 · 90 平台；仿真在 subprojects/simulation` |
 | 静态服务白名单 | 只放行 `ws/src/**/*.md` | 增放 `subprojects/simulation/ws/src/**/*.md`（仍只放 `.md`，源码与数据仍 404） |
 

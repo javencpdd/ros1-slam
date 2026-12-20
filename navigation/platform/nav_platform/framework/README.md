@@ -110,4 +110,4 @@ python3 -B navigation/platform/nav_platform/framework/tests/test_navigation_app.
 python3 -B navigation/platform/nav_platform/framework/tests/test_hotswap.py
 ```
 
-真实运行 smoke（`smokes/` 下的 plugin/nodelet_group、map_cache_graph、graph_3d_real、Gazebo/MuJoCo verification）会启动外部进程，按作业窗执行；typed 地图 smoke 须先构建 [nav_msgs_ext](../../interfaces)。当前设计见[v9.1 架构与接口](../../../../../note/计划书v9.1/22_架构与接口契约.md)，历史收口记录见[27 号框架补丁](../../../../../note/计划书v8/27_框架改造补丁-v0.1.md)、[v8 进度](../../../../../note/进度/v8/README.md)。本文不复用旧固定测试条数，也不新增 formal/真机结论。
+真实运行 smoke（`smokes/` 下的 plugin/nodelet_group、map_cache_graph、graph_3d_real、Gazebo/MuJoCo verification）会启动外部进程，按作业窗执行；typed 地图 smoke 须先构建 [nav_msgs_ext](../../interfaces)。当前设计见[v9.1 架构与接口](../../../../../note/计划书v9.1/22_架构与接口契约.md)，历史收口记录保存在 git 历史。本文不复用旧固定测试条数，也不新增 formal/真机结论。

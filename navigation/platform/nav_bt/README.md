@@ -180,7 +180,7 @@ The status JSON reports `queue_depth`, `goal_seq`, `current_seq`, `outcome`,
 `outcome_seq` is its `current_seq`.  It exists because `event` is overwritten
 by `dwell` / `stop` inside a single tick, so a 2 Hz subscriber never observed
 `reached` and the console mission never advanced.  This was caught by a live
-browser + rosbridge + BT run (see `note/进度/v8/M5/26-11-10/BT回执活体实测.md`).
+browser + rosbridge + BT run (historical BT receipt record retained in git history).
 The console prefers `outcome` and falls back to `event` for older builds.
 
 Path status protocol: `global_planning/topic_node.py` publishes JSON built with

@@ -57,7 +57,7 @@
 | `ramp_scan10_v1.json` | ramp 扫描描述符；`scripts/verify/r3_support_routes.py:86` 点名，但其 PCD 已清（T-05），既 fail-closed |
 | `evt_preview_stairs_v1{,_app,_task}` | EVT 预览图，零引用 |
 | `m2_far_est_v1_app.yaml` | 旧 app 副本（现役 app 在 `fixtures/apps/`） |
-| `v8_flat_full_v1{,_app,_task}`、`v8_flat_r3_v1{,_app,_task}`、`v8_flat_r4_v1{,_app,_task}` | v8 平台早期 flat 图，零引用 |
+| `v8_flat_full_v1{,_app,_task}`、`v8_flat_r3_v1{,_app,_task}`、`v8_flat_r4_v1{,_app,_task}` | 平台早期 flat 图，零引用 |
 | `r3_01_ramp/`、`r3_03_nist/`、`r3_03_ramp/`、`r3_03_repro/`、`r3_03_v2/` | R3 迁移期 PCD 派生目录，零引用 |
 
 ## 4. `legacy/`（根级死件归档，只进不出）

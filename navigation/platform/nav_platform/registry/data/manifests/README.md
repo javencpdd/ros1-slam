@@ -5,7 +5,7 @@
 
 ## 这个目录是什么
 
-14 件 `v8.*` 领域组件的 manifest（**2026-11-18 起统一为 v3**），同时服务三个用途：
+14 件 `nav.*` 领域组件的 manifest（**2026-11-18 起统一为 v3**），同时服务三个用途：
 
 1. **registry 服务/CLI 的默认目录**——`registry/registry_service.py` 的 `--directory` 默认值即此处；
 2. **registry 层测试的夹具**——`test_registry.py` 的 `load_dir`、`test_manifest_versions.py` 的
@@ -18,7 +18,7 @@
 
 | | 本目录 | framework/fixtures/manifests |
 |---|---|---|
-| id 前缀 | `v8.*` | `nav.fw.*` |
+| id 前缀 | `nav.*` | `nav.fw.*` |
 | 件数 | 14 | 49 |
 | 消费方 | registry 服务、registry 层测试 | `app_runner.py` 等运行装配路径 |
 | schema | v1 主干 | v3 |

@@ -89,4 +89,4 @@ python3 -B navigation/algorithms/planning/local/spatial/local_native/demo.py --o
 
 `runtime_probe.py --out /tmp/a5-ros.json` 在已有专用 master 上创建/退净节点，含移动盒、短转层、封路、定位失效、规划刷新暂停探针；`--case dynamic` 仅跑子集并标 complete_suite=false。它用实收命令零阶保持积分和完整 execution_trace 评价，明确 gazebo=false/dynamics=false，不能当接触动力学证据。
 
-Gazebo 动态方盒、真实激光停车和 MuJoCo 单策略接触执行已有各自历史运行记录，见[进度](../../../../../../note/进度/v8/README.md)；不能继续使用早期“尚无任何 ROS/Gazebo 结果”的说法，也不能由局部实验扩大为生产、任意四足步态或真机验收。本文未复跑这些实验。
+Gazebo 动态方盒、真实激光停车和 MuJoCo 单策略接触执行已有各自历史运行记录，见[进度](../../../../../../note/进度/README.md)；不能继续使用早期“尚无任何 ROS/Gazebo 结果”的说法，也不能由局部实验扩大为生产、任意四足步态或真机验收。本文未复跑这些实验。

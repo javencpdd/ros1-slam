@@ -139,7 +139,7 @@ docker compose exec sim bash /opt/ros1-slam/docker/build.sh --clean
 
 ### 完整两层世界与3D规划测试
 
-新场景入口为[完整说明](../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md)与[scripts/sim/two_floor_nav.py](../scripts/sim/two_floor_nav.py)，复用现有全局/局部/仲裁和Gazebo运动学载体；上楼、下楼、楼上绕障、楼梯阻断共用同源世界与地图。默认只读plan无需Docker或ROS；执行须准备x86 Noetic/Gazebo环境、登记专用sim窗口并通过原v8预检，GUI/交互与无头使用同一配置。
+新场景入口为[完整说明](../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md)与[scripts/sim/two_floor_nav.py](../scripts/sim/two_floor_nav.py)，复用现有全局/局部/仲裁和Gazebo运动学载体；上楼、下楼、楼上绕障、楼梯阻断共用同源世界与地图。默认只读plan无需Docker或ROS；执行须准备x86 Noetic/Gazebo环境、登记专用sim窗口并通过窗口预检，GUI/交互与无头使用同一配置。
 
 本入口不自动docker up/拉镜像/覆盖registry，不全局kill或复用旧结果文件。每个case保存独立过程证据；窗口回执和具体命令按场景README，不能把单纯world加载或末点arrived当作完整过程通过。现有Docker构建隔离/旧卷迁移的边界保持，不因运行Python场景就签收镜像重建或install-only。
 
@@ -301,17 +301,17 @@ roslaunch gazebo_sim m2_gazebo.launch gui:=true \
 
 [map_from_pcd.py](../navigation/platform/nav_platform/framework/tools/map_from_pcd.py) 支持 `--nist-profile/--world/--model-path`。[inflate_support_map.py](../navigation/platform/nav_platform/framework/tools/inflate_support_map.py) 只写外扩地图并可登记 registry，**不生成 `_app.yaml/_task.json`**。历史声明楼梯 app 需连同本机数据包恢复，核地图ID/版本/世界；不能只跑 inflate 就调用假定存在的 app。
 
-[R1120](../note/进度/v8/M5/26-10-29/R1120.md)地面采集没有完整覆盖楼梯；[R1121](../note/进度/v8/M5/26-10-29/R1121.md)是声明支撑面外扩后的运动学导航。两者地图来源不同，均非物理四足/formal结论。
+R1120 地面采集没有完整覆盖楼梯；R1121 是声明支撑面外扩后的运动学导航。两者地图来源不同，均非物理四足/formal结论。
 
 ### 4.9—4.13 SLAM演示与AWS Hospital探针
 
 | 记录 | 内容及复现入口 |
 | --- | --- |
-| [R1122](../note/进度/v8/M5/26-11-03/R1122.md) | m1_world_v2 + faster-lio对GT；[原命令](../note/进度/v8/M5/26-11-03/evidence/R1122/command.txt) |
-| [R1123](../note/进度/v8/M5/26-11-03/R1123.md) | 受控两层survey，含yaw跳变负例；[原命令](../note/进度/v8/M5/26-11-03/evidence/R1123/command.txt) |
-| [R1124](../note/进度/v8/M5/26-11-03/R1124.md) | AWS ros1世界和Fuel导入探针；[证据](../note/进度/v8/M5/26-11-03/evidence/R1124/) |
-| [R1125](../note/进度/v8/M5/26-11-03/R1125.md) | 大厅GT teleport小环，后发现贴物；[原命令](../note/进度/v8/M5/26-11-03/evidence/R1125/command.txt) |
-| [R1126](../note/进度/v8/M5/26-11-03/R1126.md) | 筛选走廊三种子，绝对z漂移仍在；[原命令](../note/进度/v8/M5/26-11-03/evidence/R1126/command.txt) |
+| R1122 | m1_world_v2 + faster-lio对GT；原命令见历史记录 |
+| R1123 | 受控两层survey，含yaw跳变负例；原命令见历史记录 |
+| R1124 | AWS ros1世界和Fuel导入探针；证据见历史记录 |
+| R1125 | 大厅GT teleport小环，后发现贴物；原命令见历史记录 |
+| R1126 | 筛选走廊三种子，绝对z漂移仍在；原命令见历史记录 |
 
 原命令的容器/端口/输出只对应当批窗口，复现前核本机资源和许可。faster-lio 仍写默认 `data/maps/lite3.pcd`，先保护已有本机图，确认本次落盘与退净后再恢复，不在两个SLAM实验间共享这个输出。AWS资产留在本机忽略目录；电梯为静态模型，楼梯/多层几何不代表机器人通行。以上均为探针或scoped SLAM，非formal/真机结论。
 

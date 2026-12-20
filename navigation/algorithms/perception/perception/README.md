@@ -17,4 +17,4 @@
 设计合同另见 `gazebo_sim/verify/v_w3_terrain_design_contract.sh`。
 
 第三方 `deeprobotics_local_height_map` 已于 R4-07I-4 退役（反向静态边为 T2 已知反例，见坑100）；kindr 族位于 `external://third_party/navigation/vendored/30_perception/libraries/`。
-本包二维三态栅格与 v8 多层支撑图是不同表征，不能互相替代能力结论。
+本包二维三态栅格与多层支撑图是不同表征，不能互相替代能力结论。

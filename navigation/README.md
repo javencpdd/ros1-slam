@@ -39,11 +39,11 @@ python3 -m pip install ./navigation/interfaces \
 | --- | --- |
 | 显式目标构建/只读依赖计划 | [构建说明](../tooling/build/README.md)；`lite3` 与 `x86_sim` 分开输出，`m20` 明确拒绝 |
 | 建图/定位组合与 3D 仿真入口 | [`bringup/launch/`](robots/bringup/launch/)中的 `mode_mapping` / `mode_localize` / `mode_sim_bt`；2D 专用组合已随 R3-06F 退役 |
-| v8 app、task、地图与 graph 绑定 | [`app_runner.py`](platform/nav_platform/framework/nodes/app_runner.py)与[framework 说明](platform/nav_platform/framework/README.md) |
+| app、task、地图与 graph 绑定 | [`app_runner.py`](platform/nav_platform/framework/nodes/app_runner.py)与[framework 说明](platform/nav_platform/framework/README.md) |
 | v3执行域、机器人身份与运行前拒绝 | [`execution.py`](platform/nav_platform/src/nav_platform/assembly/execution.py)和[框架说明](platform/nav_platform/framework/README.md)；声明/静态检查不作硬件许可 |
 | Lite3 本机 graph/应用模板 | [`nav_platform/configs/robot/`](platform/nav_platform/configs/robot/)；各机覆盖使用 `*.local.app.yaml` |
 | 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](algorithms/common/pose_safety/pose_safety/__init__.py)、[`local ros_node.py`](algorithms/planning/local/spatial/local_native/ros_node.py)、[`Lite3 carrier`](platform/nav_platform/framework/nodes/carrier_node.py)；物理停止链另验 |
-| v8 装配/算法/协议阅读地图 | [项目架构与目录](../note/架构/项目架构与目录.md) |
+| 装配/算法/协议阅读地图 | [项目架构与目录](../note/架构/项目架构与目录.md) |
 | 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](platform/nav_platform/framework/tools/map_from_pcd.py) |
 | Gazebo world/launch | [`gazebo_sim/`](../subprojects/simulation/ws/src/gazebo_sim/) |
 | MuJoCo 力矩/接触与阶面障碍 | [`dynamics/README.md`](../subprojects/locomotion_lab/dynamics/README.md) |
@@ -76,8 +76,8 @@ python3 -m pip install ./navigation/interfaces \
 | `global_far` | [README](algorithms/planning/global/spatial/far/README.md)（FAR 项目侧适配与 launch；R3-SPATIAL 拆分） |
 | `navigation_geometry` | [几何公共包](algorithms/common/geometry/)（含 `nav_grid` 栅格化基元与 `support_map` 支撑图生产者；R3-03A 迁入，差异自测在 `tests/test_differential.py`） |
 | `nav_bt` | [README](platform/nav_bt/README.md)（BT 编排、三棵树与 goal gate） |
-| `ndt_odom_monitor` | [README](algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 自 `v8_ndt_odom` 更名迁入定位域） |
-| `nav_msgs_ext` | [消息定义与构建入口](interfaces/)（R3-06E 自 `v8_msgs` 迁入 interfaces 并更名） |
+| `ndt_odom_monitor` | [README](algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 更名迁入定位域） |
+| `nav_msgs_ext` | [消息定义与构建入口](interfaces/)（R3-06E 迁入 interfaces 并更名） |
 | `task_tools` | [README](platform/task_tools/README.md)（R3-06H 按正式名迁入） |
 
 ## 工作边界
@@ -86,7 +86,7 @@ python3 -m pip install ./navigation/interfaces \
   **例外（2026-12-14 主理人裁定）**：`algorithms/mapping/super_lio/` 是在用算法、不作第三方存档，
   其原件同字节与补丁清单由该目录 [PROVENANCE.md](algorithms/mapping/super_lio/PROVENANCE.md) 单独承担。
 - 真机运动桥 `ros2qnx` 仅属于获授权的真机模式。文档导航不构成现场运行授权。
-- 传统/真机 M6 mux 与 v8 仿真 `cmd3d_mux_node.py` 是不同适配器，同一运行图不得争写 `/cmd_vel`。SUP 只给 hold。
+- 传统/真机 M6 mux 与仿真 `cmd3d_mux_node.py` 是不同适配器，同一运行图不得争写 `/cmd_vel`。SUP 只给 hold。
 - 控制台已迁至 [subprojects/console](../subprojects/console/README.md)（页面在 `console/ui`）；`data/console` 是 host-only 测试面，不进入 `lite3`/M20 target 或机器人镜像；`web/` 官网只提供文档面。源码/生成物边界见[项目架构 §7](../note/架构/项目架构与目录.md)。
 - 仿真 Gazebo carrier、动态平面方盒和 MuJoCo 四足实验各有范围；运行结果不能跨载体、地图或策略移用。
 - `framework/fixtures/` 包含 app 实际读取的 manifest/graph；不按名称把它当临时目录删除。旧证据、冻结判据及当前检查输入按引用与实际消费者核对后清理。

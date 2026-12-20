@@ -28,7 +28,7 @@
 
 ## 与 registry 侧的关系
 
-`registry/data/manifests/`（14 件 `v8.*`）是 registry 服务与 CLI 的默认目录，
+`registry/data/manifests/`（14 件 `nav.*`）是 registry 服务与 CLI 的默认目录，
 不是本目录的副本。两套命名空间不同，现读 id 交集只有 `nav.fw.carrier` 一件。
 详见 [`registry/data/manifests/README.md`](../../../registry/data/manifests/README.md)。
 

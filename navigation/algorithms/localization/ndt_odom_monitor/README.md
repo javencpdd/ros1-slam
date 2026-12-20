@@ -1,6 +1,6 @@
-# ndt_odom_monitor · NDT 定位监测与局部重定位（原 v8_ndt_odom）
+# ndt_odom_monitor · NDT 定位监测与局部重定位
 
-> 最新更新时间：2026-12-06 CST。R3-06G：自 `ws/src/90_platform/v8_ndt_odom` 迁入 `navigation/algorithms/localization/ndt_odom_monitor`，包名改为 `ndt_odom_monitor`；可执行名与接口不变，来源与原始 sha256 表保留。验收状态以[项目进度](../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-06 CST。R3-06G：自旧平台包迁入 `navigation/algorithms/localization/ndt_odom_monitor`，包名改为 `ndt_odom_monitor`；可执行名与接口不变，来源与原始 sha256 表保留。验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本包将散落在临时工作区的自研 NDT 包迁入源码面，默认且仅允许
 `output_role=monitor`，不承担连续定位输出。R787 的 LIO 单后端冻结范围与
@@ -75,7 +75,7 @@ ROS 构建使用私有 catkin 工作区并消费已安装的 Noetic/ndt_omp 导�
    `relocalize`/`initialpose`。
 
 边界：该接口只覆盖**短时失锁、先验附近的静态重定位**；不做 kidnapped/长时失联的
-全图重定位，也不把本监控器提升为连续导航后端。历史静态/局部失锁与空扫描负控见[运行证据入口](../../../../note/进度/v8/README.md)（R1106、R1114、R1115）。
+全图重定位，也不把本监控器提升为连续导航后端。历史静态/局部失锁与空扫描负控见[进度入口](../../../../note/进度/README.md)（R1106、R1114、R1115）。
 NDT-only 链曾在超出局部范围的探针中错误恢复租约；A6 共识门用于拒绝与 BBS 绝对源不一致的候选，
 生产图必须显式接入，不能把该门当成本节点内置行为。参见[A6 适配](../../../platform/nav_platform/adapters/README.md)。
 

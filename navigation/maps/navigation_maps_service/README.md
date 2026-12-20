@@ -1,6 +1,6 @@
 # navigation_maps_service · 地图版本、查询与增量服务
 
-> 最新更新时间：2026-12-05 CST。R3-03C/C2 自 `v8_algorithm/representation` 迁入；验收状态以[项目进度](../../../note/进度/README.md)为准。
+> 最新更新时间：2026-12-05 CST。R3-03C/C2 自旧 representation 包迁入；验收状态以[项目进度](../../../note/进度/README.md)为准。
 
 本包承担地图“服务面”：版本与内容身份、证据、查询、原子增量、快照、缓存/合并/中继与编解码；
 建图算法归 `navigation/algorithms/mapping`，静态地图资产与视图归 `navigation/maps/nav_maps`，

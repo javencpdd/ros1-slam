@@ -10,8 +10,7 @@
 切换时页面会停浏览器实时点云/3D 渲染与重载监视订阅（`/tf` 等，只留 `/nav/bt/status`；服务端体素流由自由场景工具任务按时长自动收尾），并显示连接
 指引（ws 地址 + 本目录布局模板链接）。**rosbridge 必须保持运行**——Foxglove 经
 它连接（选 Rosbridge (ROS 1)，不是 Foxglove WebSocket；本镜像未装
-`foxglove_bridge`）。实测读数见
-`note/进度/v8/M5/26-11-12/evidence/scan-console/foxglove_mode.md`。
+`foxglove_bridge`）。实测读数见历史记录（可从 git 历史取回）。
 
 **SCAN 布局**：[ros1_slam_scan_layout.json](ros1_slam_scan_layout.json) 面向
 SCAN 栈：3D 面板含 `/cloud_registered`（建图点云）、`/global_path`、
@@ -26,7 +25,7 @@ Raw Messages 看 `/nav/bt/status`。阶段标记由 `scan_bt_nav` 里的
 | --- | --- | --- |
 | Compose开发域 | 默认 `http://roscore:11312` | extras的独立rosbridge默认面向这一域，节点地址和动态端口须能互访 |
 | `sim` / `sim-viz` | `http://127.0.0.1:11313` | 节点通告loopback，应把桥运行在同一个容器/网络命名空间 |
-| v8 3D app | 默认独立11537，按app实际配置 | 桥需连接该app运行的ROS图，不能沿用另一个11313域 |
+| 3D app | 默认独立11537，按app实际配置 | 桥需连接该app运行的ROS图，不能沿用另一个11313域 |
 | 真机采图 | 本机现场11312配置，IP现查 | 真机运行另有许可，不能照抄旧机IP或仿真loopback配置 |
 
 当前 `docker-compose.yml` 中独立的 `rosbridge` 缺省连开发 `roscore`。仅把它的 `ROS1_MASTER_URI` 设成 `127.0.0.1:11313`，会指到**桥容器自身**；即便改成sim容器IP，其他节点通告的loopback也仍不可达。原 rosbridge 延后决定按历史证据保留；观察隔离与 Console 的工作包见[v9.1 索引](../../note/计划书v9.1/23_v9.1任务队列.md)，本文不宣称跨容器观察已经修复。
@@ -57,7 +56,7 @@ docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ros
 | LIO采图快照 | `camera_init` | `mapping_viz.launch` 启动包内 `map_snapshot_pub.py`，累积 `/cloud_registered` 并发布latched `/map_snapshot`；`robot_description`来自`Lite3_prim.urdf`，模型经TF随LIO位姿 |
 | 仿真GT采集 | `odom` | `mapping_recorder.py` 发布 `/mapping/cloud`、`/mapping/status`，位姿源 `/sim/odom_gt`；不能当成LIO地图 |
 | 2D导航 | `map` | `/map`、实际MBF costmap话题和TF；旧 `x2_g6` 探针命名空间不能套用所有栈 |
-| v8 3D导航 | `map` | 当前graph的 `/nav/3d/...` markers/path等，先确认桥连接的是11537域 |
+| 3D 导航 | `map` | 当前graph的 `/nav/3d/...` markers/path等，先确认桥连接的是11537域 |
 
 LIO快照生产者真身是 [bringup/scripts/map_snapshot_pub.py](../../navigation/robots/bringup/scripts/map_snapshot_pub.py)，不是已不存在的 `scripts/map_snapshot_pub.py`；伴侣launch见 [mapping_viz.launch](../../navigation/robots/bringup/launch/mapping_viz.launch)。真机包装脚本 `m_viz.sh` 不应直接套到Gazebo GT记录器链。
 
@@ -167,5 +166,4 @@ docker exec ros1-slam-sim-viz bash -lc \
 ```
 
 2026-11-28 实测：`TOPICS n=64 m2_ok=True`、`DATA OK n=3`、`TF(local) OK`、
-`TF(ws) OK edges=7`、`VERDICT PASS`。证据：
-`note/进度/00_专题/v8_map_loc_2026-11-24/evidence/foxglove_20261128/ws_check.log`。
+`TF(ws) OK edges=7`、`VERDICT PASS`。证据见历史专题记录（可从 git 历史取回）。

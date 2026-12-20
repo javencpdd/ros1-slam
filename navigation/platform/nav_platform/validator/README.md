@@ -28,4 +28,4 @@ python3 -B navigation/platform/nav_platform/validator/test_enforcement.py
 python3 -B navigation/platform/nav_platform/validator/test_tracking.py
 ```
 
-SCAN 接缝风险见[数学探针](../probe_mode3/README.md)，完整运行与 A5/A7 状态见[进度](../../../../../note/进度/v8/README.md)。
+SCAN 接缝风险见[数学探针](../probe_mode3/README.md)，完整运行与 A5/A7 状态见[进度](../../../../../note/进度/README.md)。
