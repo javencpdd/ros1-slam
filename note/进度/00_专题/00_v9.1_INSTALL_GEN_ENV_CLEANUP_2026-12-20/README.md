@@ -10,7 +10,7 @@
   - `553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b`：`identity_sha256=70b89f90cc3c1a348deab23b8417e8a38bf21922ea190089839d69fded8c4ae0`，Console 进程 `HDL_INSTALL_PREFIX` / `FAR_SCAN_INSTALL_PREFIX` 与 R5 默认最新代际（2026-12-19 00:11）。
   - `d76385a555375dfd40fa94a9c3d32df0eb149d1beb0e832bd9a5c95f2873fb5a`：`ros1-slam-sim-viz`、`ros1-slam-sim`、`ros1-slam-dev` 的 `NAV_INSTALL_PREFIX` 与 `docker/.env` 所指（2026-12-18 02:15）。
 - 删除其余 104 个 64 位 hex 代际目录，以及旧的 `linux-amd64-noetic/eb60a068c394a2566e811768a440e4b564b7b5f1b9a345317a8d04af2e440fdc`（仅余空父目录）。清理后 `x86_64` 仅余上述 2 个代际，占用约 2.5 GB。`/data/ros1-slam/ws` 为容器活跃绑定挂载，未触碰。
-- 复验：`/api/r5/summary` 仅列 2 个代际且默认 `553e41ce76d1`；`/api/health` 返回 `{"ok": true, "sim_tools": 7}`；`docker ps` 5 个容器均为 Up/healthy；`ros1-slam-sim-viz` 与 `ros1-slam-dev` 容器内 `source "$NAV_INSTALL_PREFIX/setup.bash"` 均成功。
+- 复验：`/api/r5/summary` 仅列 2 个代际且默认 `553e41ce76d1`；`/api/health` 返回 `{"ok": true, "sim_tools": 7}`；`docker ps` 5 个容器均为 Up（其中带 healthcheck 的 `ros1-slam-roscore`、`ros1-slam-rosbridge` 为 healthy，其余 3 个无 healthcheck）；`ros1-slam-sim-viz` 与 `ros1-slam-dev` 容器内 `source "$NAV_INSTALL_PREFIX/setup.bash"` 均成功。
 - 说明：旧安装代际及历史 R5 运行结果由用户明确表示可重新测试；本次只删安装代际目录，未改历史 `note/`、`data/`、`archive/` 证据文件。
 
 ### 2. 活跃 `V8_*` 环境变量与控制台通用名中性化
@@ -47,8 +47,8 @@
 ## 验证读数
 
 - 静态检查：修改的 39 个 `.py` 经 `py_compile` 通过；5 个 `.sh` 经 `bash -n` 通过；`scenarios.json` 可解析。
-- 环境变量残留：`git grep -n -E '(^|[^A-Za-z0-9_])V8_' -- ':!note/**' ':!data/**' ':!archive/**'` 仅余上述作用域外 `framework/README.md:99`（`subprojects/simulation/ws/src/local_sensing/include/GL/glew.h` 的 `GL_UD8DV8_ATI` 为第三方宏名，非环境变量）。
-- Console 宿主 unittest（18 个模块，排除宿主机无 `rospy` 的 `test_executor_ros.py`）：`106 tests OK`；`test_bt_config.py`、`test_tasks.py` 脚本式检查通过；`bash subprojects/console/console/check_console.sh`：`ALL PASS`。
+- 环境变量残留：`git grep -n -E '(^|[^A-Za-z0-9_])V8_' -- ':!note/**' ':!data/**' ':!archive/**'` 仅余上述作用域外 `framework/README.md:99`（`subprojects/simulation/ws/src/local_sensing/include/GL/glew.h` 的 `GL_DU8DV8_ATI` 为第三方宏名，非环境变量）。
+- Console 宿主 unittest（16 个模块，排除宿主机无 `rospy` 的 `test_executor_ros.py`）：`106 tests OK`；`test_bt_config.py` 独立运行 `ALL PASS`；`test_tasks.py` 为被 `agent.py` 导入的固定任务/场景目录模块（逻辑由 `test_console_tasks_api.py` 覆盖）；`bash subprojects/console/console/check_console.sh`：`ALL PASS`。
 - 重启后接口：`/api/health` ok；`/api/r5/summary` 两个代际（`553e41ce76d1`、`d76385a55537`），默认 `553e41ce76d1`。
 - Nav 定向：`test_hotswap.py` 12 tests OK；`test_process_runner.py` 13 tests OK；`test_asset_paths.py`（带 `ROS1_SLAM_ROOT`/`NAV_ASSET_ROOT`/`PYTHONPATH`）13 tests OK；`navigation/verification/tests` 38 tests OK；`test_support_cells.py` 1 test OK。
 - `test_decoupling.py`：7/9 通过；两项既有失败与本卡无关（`scripts/console` 是宿主机已存在的空目录；`test_executor_ros.py` 含 `rospy.Publisher` 被该测试的只读扫描命中），本次仅改其 `CONSOLE_ROOT` 环境变量名。
