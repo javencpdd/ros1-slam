@@ -7,7 +7,7 @@
 
 用法（容器内，只挂安装树）：
     python3 v_platform_install_smoke.py --install-prefix /opt/inst \
-        --evidence /out/evidence --workdir /tmp/v8p_probe
+        --evidence /out/evidence --workdir /tmp/nav_platform_probe
 
 判据：
   A 包解析到安装前缀（不是仓库源码），模块 __file__ 也在安装前缀内；
@@ -49,7 +49,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--install-prefix", required=True)
     ap.add_argument("--evidence", required=True)
-    ap.add_argument("--workdir", default="/tmp/v8p_probe")
+    ap.add_argument("--workdir", default="/tmp/nav_platform_probe")
     ap.add_argument("--graph", default="configs/robot/graph_3d_robot_bt.yaml")
     args = ap.parse_args(argv)
 
@@ -63,15 +63,15 @@ def main(argv=None):
 
     import rospkg
 
-    v8p = Path(rospkg.RosPack().get_path("nav_platform")).resolve()
+    platform_path = Path(rospkg.RosPack().get_path("nav_platform")).resolve()
     from nav_platform.assembly import cli as cli_mod
     cli = Path(cli_mod.__file__)
-    manifests = v8p / "framework/fixtures/manifests"
-    graph = v8p / args.graph
-    record = {"install_prefix": str(prefix), "package_path": str(v8p)}
+    manifests = platform_path / "framework/fixtures/manifests"
+    graph = platform_path / args.graph
+    record = {"install_prefix": str(prefix), "package_path": str(platform_path)}
 
     # A 包与模块都来自安装前缀
-    record["resolved_under_install"] = str(v8p).startswith(str(prefix))
+    record["resolved_under_install"] = str(platform_path).startswith(str(prefix))
     from nav_platform.assembly import config as framework_config
 
     module_file = Path(framework_config.__file__).resolve()

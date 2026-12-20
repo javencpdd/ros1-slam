@@ -19,12 +19,12 @@ from pathlib import Path
 
 
 REPO = resources.repo_root()
-V8P = REPO / 'navigation/platform/nav_platform'
-FRAMEWORK = V8P / 'framework'
+PLATFORM = REPO / 'navigation/platform/nav_platform'
+FRAMEWORK = PLATFORM / 'framework'
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'
 SUPPORTED = [
-    V8P / 'configs/robot/graph_3d_robot_bt.yaml',
-    V8P / 'configs/robot/graph_3d_robot_far.yaml',
+    PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml',
+    PLATFORM / 'configs/robot/graph_3d_robot_far.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_bt.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_far.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_m2_lio_bt.yaml',
@@ -180,7 +180,7 @@ class GraphWiringTest(unittest.TestCase):
                 self.assertEqual([], problems(graph, nodes, includes), path.name)
 
     def _far(self, mutate):
-        graph = load(V8P / 'configs/robot/graph_3d_robot_far.yaml')
+        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_far.yaml')
         mutate(graph)
         return graph
 
@@ -191,7 +191,7 @@ class GraphWiringTest(unittest.TestCase):
 
     def _mutate_then_drop(self, key, want_from):
         """先改一侧参数（此时应靠 remap 接上），再删掉那条 remap（此时必须报断）。"""
-        graph = load(V8P / 'configs/robot/graph_3d_robot_far.yaml')
+        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_far.yaml')
         inst_of(graph, 'bt')['params'][key] = want_from
         nodes, includes = render_graph(graph)
         self.assertEqual([], problems(graph, nodes, includes),
@@ -216,7 +216,7 @@ class GraphWiringTest(unittest.TestCase):
 
     def test_detects_missing_required_remap(self):
         """删掉 path_goal 那条必要 remap，判据必须翻转（防止退化成"可能生成"）。"""
-        graph = load(V8P / 'configs/robot/graph_3d_robot_far.yaml')
+        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_far.yaml')
         nodes, includes = render_graph(graph)
         self.assertEqual([], problems(graph, nodes, includes))
         pg = nodes['path_goal']
@@ -233,7 +233,7 @@ class GraphWiringTest(unittest.TestCase):
         用 bt→bt.a 改一张真图：若渲染器用 split('.', 1)，端口会被切成 a.out_goal，
         取不到参数就回落到 manifest 默认名 ⇒ local 被 remap 到 /nav/bt/goal_request。
         """
-        graph = load(V8P / 'configs/robot/graph_3d_robot_bt.yaml')
+        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml')
         inst = graph['instances'].pop('bt')
         graph['instances']['bt.a'] = inst
         for edge in graph.get('edges', []) + graph.get('external', []):
@@ -307,9 +307,9 @@ class GraphWiringTest(unittest.TestCase):
         return []
 
     def test_stepwise_local_goal_requires_path_goal(self):
-        """lite3 两张 BT 图（support 与 FAR）都必须让 path_goal 独占局部目标。"""
-        for path in (V8P / 'configs/robot/graph_3d_robot_bt.yaml',
-                     V8P / 'configs/robot/graph_3d_robot_far.yaml'):
+        """载体两张 BT 图（support 与 FAR）都必须让 path_goal 独占局部目标。"""
+        for path in (PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml',
+                     PLATFORM / 'configs/robot/graph_3d_robot_far.yaml'):
             with self.subTest(graph=path.name):
                 graph = load(path)
                 self.assertEqual([], self._stepwise_route_problems(graph), path.name)
@@ -319,7 +319,7 @@ class GraphWiringTest(unittest.TestCase):
 
         只做正向会得到恒真测试 —— 判据若退化成"总是返回空"，正向用例照样绿。
         """
-        path = V8P / 'configs/robot/graph_3d_robot_bt.yaml'
+        path = PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml'
         graph = load(path)
         self.assertEqual([], self._stepwise_route_problems(graph), '反控前提：原图应无问题')
 
@@ -342,7 +342,7 @@ class GraphWiringTest(unittest.TestCase):
         `E_GRAPH_INPUT_DUP`，所以真实的双写者只能靠参数撞话题产生（remap 层面），
         这也正是 test_detects_double_writer 用的手法。
         """
-        graph = load(V8P / 'configs/robot/graph_3d_robot_bt.yaml')
+        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml')
         inst_of(graph, 'bt')['params']['out_goal_topic'] = '/nav/local/goal'
         self.assertTrue(self._stepwise_route_problems(graph),
                         'BT 的 out_goal 与 path_goal 撞同一话题却没报')
@@ -353,7 +353,7 @@ class GraphWiringTest(unittest.TestCase):
         2026-11-23 实测：混用会给载体生成 `/cmd_vel → /nav/local/cmd_vel_3d` 的错误 remap，
         载体订阅了 TwistStamped 却声明 Twist ⇒ 消息被静默丢弃、车不动。
         """
-        graph = load(V8P / 'framework/fixtures/graphs/graph_3d_gazebo_bt.yaml')
+        graph = load(PLATFORM / 'framework/fixtures/graphs/graph_3d_gazebo_bt.yaml')
         nodes, includes = render_graph(graph)
         carrier = nodes['carrier']
         self.assertIn(('/cmd_vel', '/cmd_vel'), carrier['remaps'],

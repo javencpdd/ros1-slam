@@ -32,7 +32,7 @@ install(DIRECTORY src/nav_platform
         PATTERN "test_*.py" EXCLUDE
         PATTERN "tests" EXCLUDE)
 
-set(V8P_RUNTIME_DIRS
+set(NAV_RUNTIME_DIRS
   framework
   composer
   registry
@@ -48,7 +48,7 @@ set(V8P_RUNTIME_DIRS
   delivery
   probe_mode3)
 
-install(DIRECTORY ${V8P_RUNTIME_DIRS}
+install(DIRECTORY ${NAV_RUNTIME_DIRS}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
         PATTERN "__pycache__" EXCLUDE
         PATTERN "*.pyc" EXCLUDE
@@ -61,9 +61,9 @@ install(FILES regression_scenes.py README.md
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
 
 # rosrun 认可执行位；入口 shim 与节点实现在源码里就是 755，安装按 PROGRAMS 保持。
-file(GLOB V8P_SCRIPTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/*.py)
-file(GLOB V8P_NODES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/framework/nodes/*.py)
-install(PROGRAMS ${V8P_SCRIPTS}
+file(GLOB NAV_SCRIPTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/scripts/*.py)
+file(GLOB NAV_NODES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/framework/nodes/*.py)
+install(PROGRAMS ${NAV_SCRIPTS}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/scripts)
-install(PROGRAMS ${V8P_NODES}
+install(PROGRAMS ${NAV_NODES}
         DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/framework/nodes)

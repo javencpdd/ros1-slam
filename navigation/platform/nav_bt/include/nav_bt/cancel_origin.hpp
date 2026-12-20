@@ -1,5 +1,5 @@
-#ifndef LITE3_BT_CANCEL_ORIGIN_HPP
-#define LITE3_BT_CANCEL_ORIGIN_HPP
+#ifndef NAV_BT_CANCEL_ORIGIN_HPP
+#define NAV_BT_CANCEL_ORIGIN_HPP
 
 #include <cstdint>
 #include <string>
@@ -106,4 +106,4 @@ inline bool parse_status_cancel_seq(const std::string& text, std::uint64_t* seq)
 }
 }  // namespace nav_bt
 
-#endif  // LITE3_BT_CANCEL_ORIGIN_HPP
+#endif  // NAV_BT_CANCEL_ORIGIN_HPP

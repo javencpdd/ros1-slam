@@ -5,8 +5,8 @@
 // at least `epsilon_m` at least once every `patience_s` seconds; otherwise the
 // leg is reported stalled.  patience_s <= 0 disables the check (default), so
 // existing trees keep their previous behavior.
-#ifndef LITE3_BT_ARRIVAL_PROGRESS_HPP
-#define LITE3_BT_ARRIVAL_PROGRESS_HPP
+#ifndef NAV_BT_ARRIVAL_PROGRESS_HPP
+#define NAV_BT_ARRIVAL_PROGRESS_HPP
 
 namespace nav_bt
 {
@@ -41,4 +41,4 @@ struct ProgressTracker
 
 }  // namespace nav_bt
 
-#endif  // LITE3_BT_ARRIVAL_PROGRESS_HPP
+#endif  // NAV_BT_ARRIVAL_PROGRESS_HPP

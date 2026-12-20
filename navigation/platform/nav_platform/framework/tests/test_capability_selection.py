@@ -200,7 +200,7 @@ class AssemblyRoleBindingTests(unittest.TestCase):
 
     def test_robot_id_mismatch_is_refused(self):
         from nav_platform.runtime import runtime
-        # test_b 目标不得选中声明 real_robot/lite3 的组件
+        # test_b 目标不得选中绑定真机 profile 的组件
         with self.assertRaises(FrameworkError) as ctx:
             runtime.resolve_roles(
                 self._plan({'role': 'robot_adapter', 'robot_id': 'test_b',

@@ -1,6 +1,6 @@
 """平台不得对具体算法实现包建立依赖（v9.1 架构门）。
 
-算法组件由 Manifest 显式选择；平台一旦在 package.xml 里写死 v8_algorithm/nav_grid，
+算法组件由 Manifest 显式选择；平台一旦在 package.xml 里写死具体算法实现包名，
 就等于把某个实现变成平台的硬依赖，换组件时会静默带回旧实现。
 """
 import re

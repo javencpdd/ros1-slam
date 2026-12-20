@@ -70,11 +70,11 @@ fi
 
 GAZEBO_SETUP=$(rospack find gazebo_ros 2>/dev/null || true)
 [ -n "$GAZEBO_SETUP" ] || missing "公共依赖缺 gazebo_ros"
-LITE3_DRIVERS=$(rospack find drivers 2>/dev/null || true)
-[ -n "$LITE3_DRIVERS" ] || missing "公共依赖缺 drivers（sim_adapter 载体桥）"
+DRIVERS_DIR=$(rospack find drivers 2>/dev/null || true)
+[ -n "$DRIVERS_DIR" ] || missing "公共依赖缺 drivers（sim_adapter 载体桥）"
 SIM_FOUND=$(rospack find gazebo_sim 2>/dev/null || true)
 echo "[TRACE] rospack gazebo_sim=$SIM_FOUND" | tee -a "$RESULT"
-echo "[TRACE] rospack drivers=$LITE3_DRIVERS" | tee -a "$RESULT"
+echo "[TRACE] rospack drivers=$DRIVERS_DIR" | tee -a "$RESULT"
 [ "$SIM_FOUND" = "$SIM_SHARE" ] || fail "rospack gazebo_sim=$SIM_FOUND 期望=$SIM_SHARE"
 if [ ! -e /opt/ros1-slam/ws/src ] && [ -z "$(ls -A /opt/ros1-slam/navigation 2>/dev/null)" ]; then
   pass "源码树(/opt/ros1-slam/ws/src)与旧 navigation 已遮蔽"

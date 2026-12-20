@@ -13,8 +13,8 @@ import unittest
 from pathlib import Path
 
 REPO = resources.repo_root()
-V8P = REPO / 'navigation/platform/nav_platform'
-FRAMEWORK = V8P / 'framework'
+PLATFORM = REPO / 'navigation/platform/nav_platform'
+FRAMEWORK = PLATFORM / 'framework'
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'
 # 本轮只收口**可运行的 support 图**（FAR 依赖缺失，其图保持 INVALID，见证据 §8.4）。
 # FAR 图与其独有的 local_native / path_goal3d 等仍带子目录 type，属同类待办，不在本轮范围。

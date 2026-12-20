@@ -38,7 +38,7 @@ from nav_platform.runtime import verification
 
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'
 GRAPHS = FRAMEWORK / 'fixtures/graphs'
-LITE3 = FRAMEWORK.parent / 'configs/robot/graph_3d_robot.yaml'
+ROBOT_GRAPH = FRAMEWORK.parent / 'configs/robot/graph_3d_robot.yaml'
 
 
 def plan_for(path):
@@ -104,7 +104,7 @@ class AppFixture:
         self.value = {'schema': 'navigation_app/v1', 'name': 'owned_execution_fixture',
                       'execution_mode': 'real_robot' if hardware else 'simulation',
                       'robot_id': 'robot' if hardware else 'generic_sim',
-                      'graph': str(LITE3 if hardware else GRAPHS / 'graph_3d_gazebo_app.yaml'),
+                      'graph': str(ROBOT_GRAPH if hardware else GRAPHS / 'graph_3d_gazebo_app.yaml'),
                       'map_registry': str(registry),
                       'map': {'id': entry['map_id'], 'version': entry['version']},
                       'task': str(task_path), 'localization': {'source': 'carrier'},
@@ -193,7 +193,7 @@ class ExecutionTests(unittest.TestCase):
     def test_declared_sim_and_real_plans_are_positive_without_processes(self):
         with no_execution_effects():
             for path, mode, robot in ((GRAPHS / 'graph_2d_sim.yaml', 'simulation', 'test_b'),
-                                      (LITE3, 'real_robot', 'robot')):
+                                      (ROBOT_GRAPH, 'real_robot', 'robot')):
                 plan, catalog = plan_for(path)
                 self.assertEqual(plan['schema'], 'assembly_plan/v2')
                 self.assertEqual(execution.check_plan(plan, catalog, config.load_yaml),
@@ -288,7 +288,7 @@ class ExecutionTests(unittest.TestCase):
                 factory.assert_not_called()
 
     def test_real_plan_rejects_simulation_and_wrong_identity(self):
-        plan, catalog = plan_for(LITE3)
+        plan, catalog = plan_for(ROBOT_GRAPH)
         for cid in ('nav.fw.gazebo_carrier3d', 'nav.fw.localization_source'):
             bad = copy.deepcopy(plan)
             item = bad['instances'][0]
@@ -611,7 +611,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertIn('out.robot_id = DATA.robot_id', selector._html(data, str(MANIFESTS), 'x'))
 
     def test_hardware_plan_cannot_attach_simulation_verification_backend(self):
-        plan, catalog = plan_for(LITE3)
+        plan, catalog = plan_for(ROBOT_GRAPH)
         backends = verification.load_backends(FRAMEWORK / 'fixtures/verification_manifests')
         spec = verification.load_config(FRAMEWORK / 'fixtures/verification_gazebo.yaml')
         packages = __import__('nav_platform.assembly.launch', fromlist=['load_index']).load_index(FRAMEWORK / 'fixtures/package_index.json')

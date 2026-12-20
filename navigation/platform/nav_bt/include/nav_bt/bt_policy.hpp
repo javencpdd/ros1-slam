@@ -5,8 +5,8 @@
 //   cancel      "<seq>:<scope>:<reason>"   scope = current | all
 //   cancel ack  "<seq>:<outcome>"          outcome = cancelled | ack_fail | unacked
 //   goal policy "dwell=1.5;arrival=90;path=30;retry=2;index=1;total=3;label=up"
-#ifndef LITE3_BT_BT_POLICY_HPP
-#define LITE3_BT_BT_POLICY_HPP
+#ifndef NAV_BT_BT_POLICY_HPP
+#define NAV_BT_BT_POLICY_HPP
 
 #include <cmath>
 #include <cstdint>
@@ -231,4 +231,4 @@ inline RecoveryDecision decide_recovery(const std::string& mode, int attempts, i
 
 }  // namespace nav_bt
 
-#endif  // LITE3_BT_BT_POLICY_HPP
+#endif  // NAV_BT_BT_POLICY_HPP

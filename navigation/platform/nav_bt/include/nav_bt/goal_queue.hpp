@@ -5,8 +5,8 @@
 // The BT node remains a goal OWNER: it never computes a path.  It only decides
 // which queued goal to publish next, and (optionally) waits for the downstream
 // planner to report that goal's outcome.
-#ifndef LITE3_BT_GOAL_QUEUE_HPP
-#define LITE3_BT_GOAL_QUEUE_HPP
+#ifndef NAV_BT_GOAL_QUEUE_HPP
+#define NAV_BT_GOAL_QUEUE_HPP
 
 #include <cstddef>
 #include <cstdint>
@@ -154,4 +154,4 @@ inline bool parse_path_status(const std::string& text, bool* ok, int* points,
 
 }  // namespace nav_bt
 
-#endif  // LITE3_BT_GOAL_QUEUE_HPP
+#endif  // NAV_BT_GOAL_QUEUE_HPP

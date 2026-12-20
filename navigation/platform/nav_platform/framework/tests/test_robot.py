@@ -23,15 +23,15 @@ import robot  # noqa: E402
 
 MANIFESTS = FRAMEWORK / 'fixtures' / 'manifests'
 G2D = FRAMEWORK / 'fixtures' / 'graphs' / 'graph_2d.yaml'
-LITE3 = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_design.json'
+ROBOT_PROFILE = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_design.json'
 ROBOT_B = FRAMEWORK / 'fixtures' / 'robot_test_b.json'
-LITE3_V2 = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_v2_declared.json'
+ROBOT_V2_PROFILE = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_v2_declared.json'
 ROBOT_V2_TESTED = FRAMEWORK.parent / 'contracts' / 'fixtures' / 'robot_v2_tested_fixture.json'
 
 
 class RobotTests(unittest.TestCase):
     def test_declared_profile_cannot_drive_planning(self):
-        profile = robot.load_profile(LITE3)
+        profile = robot.load_profile(ROBOT_PROFILE)
         with self.assertRaises(config.FrameworkError) as caught:
             robot.limits(profile)
         self.assertEqual(caught.exception.code, 'E_ROBOT_UNVERIFIED')
@@ -44,7 +44,7 @@ class RobotTests(unittest.TestCase):
         self.assertEqual(limits['max_decel_mps2'], 1.2)
 
     def test_v2_declared_loads_but_cannot_drive_planning(self):
-        profile = robot.load_profile(LITE3_V2)
+        profile = robot.load_profile(ROBOT_V2_PROFILE)
         self.assertEqual(profile['model'], 'Lite3')
         with self.assertRaises(config.FrameworkError) as caught:
             robot.limits(profile)

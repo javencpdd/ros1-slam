@@ -22,7 +22,7 @@ TPL = HERE / 'gait_param_contract.yaml.template'
 MD = HERE / 'GAIT_PARAM_CONTRACT.md'
 SELF = Path(__file__).name
 ROOT = next(p for p in (HERE, *HERE.parents) if (p / '.git').exists())
-V8 = HERE.parents[1]
+PLATFORM_ROOT = HERE.parents[1]
 GROUPS = ('envelope', 'tracking', 'latency_jitter', 'failure')
 LEAF = re.compile(r'^\s+([a-z][a-z0-9_]*):\s*(.*)$')
 
@@ -132,7 +132,7 @@ for raw in block(text.splitlines(), 'injection_map', 'acceptance'):
     m = re.match(r"^\s+- '([^']+)'", raw)
     if m:
         rel = m.group(1).split(',')[0].split(':')[0]
-        assert (V8 / rel).exists(), ('注入点文件不存在', rel)
+        assert (PLATFORM_ROOT / rel).exists(), ('注入点文件不存在', rel)
         inj.append(rel)
 assert len(inj) == 7, ('注入点条数异常', len(inj))
 print('注入点存在性 OK：%d 条引用全部命中真实文件' % len(inj))

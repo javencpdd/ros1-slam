@@ -11,11 +11,11 @@ import unittest
 from pathlib import Path
 
 REPO = resources.repo_root()
-V8P = REPO / 'navigation/platform/nav_platform'
-FRAMEWORK = V8P / 'framework'
+PLATFORM = REPO / 'navigation/platform/nav_platform'
+FRAMEWORK = PLATFORM / 'framework'
 PROBE = REPO / 'scripts/verify/p2_runtime_probe.py'
 SUPPORT_GRAPHS = [
-    V8P / 'configs/robot/graph_3d_robot_bt.yaml',
+    PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_bt.yaml',
 ]
 

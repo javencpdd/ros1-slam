@@ -10,8 +10,8 @@
 //      版本（revision 不退）、有效窗（ttl）、跨 mission 隔离（mission 在跑时不许换身份）。
 //
 // 判据全部落在"可比较的整数/字符串"上，不依赖墙钟推进，也不依赖消息到达顺序。
-#ifndef LITE3_BT_TASK_IDENTITY_HPP
-#define LITE3_BT_TASK_IDENTITY_HPP
+#ifndef NAV_BT_TASK_IDENTITY_HPP
+#define NAV_BT_TASK_IDENTITY_HPP
 
 #include <cmath>
 #include <cstdint>
@@ -487,4 +487,4 @@ private:
 
 }  // namespace nav_bt
 
-#endif  // LITE3_BT_TASK_IDENTITY_HPP
+#endif  // NAV_BT_TASK_IDENTITY_HPP

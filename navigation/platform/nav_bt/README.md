@@ -156,7 +156,7 @@ BOUNDARY — read before treating this as security:
 The tree decides WHEN to request a global path, WHEN to dispatch a goal to the
 downstream executor, WHEN to dwell and WHEN to recover.  It never computes a
 path and never writes a command velocity other than the zero stop.  This is the
-BT's orchestration role, not a replacement for MBF / the V8 3D planner.
+BT's orchestration role, not a replacement for MBF / the 3D planner.
 
 | tree node | Nav2 analogue | what it actually does here |
 |---|---|---|

@@ -1,4 +1,4 @@
-"""V8-X3 hot swap: compatibility gate and stop-before-start apply."""
+"""Hot swap: compatibility gate and stop-before-start apply."""
 import sys as _sys
 from pathlib import Path as _Path
 
@@ -235,7 +235,7 @@ class HotSwapTests(unittest.TestCase):
 
         def bad_new(instance, component):
             if component['id'] == 'nav.fw.robot_test_b':
-                return ['/nonexistent/v8-hotswap-new'], 'READY'
+                return ['/nonexistent/nav-hotswap-new'], 'READY'
             return [PY, '-c', SLEEPER], 'READY'
 
         assembly.command_factory = bad_new

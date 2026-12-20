@@ -1,5 +1,5 @@
-#ifndef LITE3_BT_ARRIVAL_BUDGET_HPP
-#define LITE3_BT_ARRIVAL_BUDGET_HPP
+#ifndef NAV_BT_ARRIVAL_BUDGET_HPP
+#define NAV_BT_ARRIVAL_BUDGET_HPP
 
 #include <algorithm>
 
@@ -21,4 +21,4 @@ inline double arrival_budget_s(double base_s, double path_length_m,
 }
 }  // namespace nav_bt
 
-#endif  // LITE3_BT_ARRIVAL_BUDGET_HPP
+#endif  // NAV_BT_ARRIVAL_BUDGET_HPP

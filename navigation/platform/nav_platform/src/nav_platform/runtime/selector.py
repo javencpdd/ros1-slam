@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V8-X3 v0.1 graphical selector: one HTML page per graph, variants prechecked.
+"""Graphical selector: one HTML page per graph, variants prechecked.
 
 The page never becomes a second validator: each single-instance replacement is
 checked here with graph.check + safety.check_plan, and the selected combination
@@ -105,7 +105,7 @@ def combination(graph, catalog, choices):
 def _html(data, manifest_dir, graph_path):
     payload = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     return '''<!doctype html>
-<html lang="zh"><head><meta charset="utf-8"><title>V8 组件选配 · %(name)s</title>
+<html lang="zh"><head><meta charset="utf-8"><title>导航组件选配 · %(name)s</title>
 <style>
 :root{color-scheme:light dark;font-family:system-ui,sans-serif}
 body{margin:24px;max-width:1100px;background:#101418;color:#e6edf3}
@@ -120,7 +120,7 @@ select{width:100%%;padding:6px;margin:6px 0;background:#0d1117;color:#e6edf3;bor
 button{padding:8px 12px;border-radius:6px;border:1px solid #30363d;background:#238636;color:white;cursor:pointer}
 textarea{width:100%%;height:220px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px}
 </style></head><body>
-<h1>V8 组件选配 · %(name)s</h1>
+<h1>导航组件选配 · %(name)s</h1>
 <p class="muted">单实例替换已由 graph.check + safety.check_plan 预检；组合结果导出后用 CLI 复核。
 当前基线 digest: <code>%(digest)s</code>。manifest: <code>%(manifest)s</code></p>
 <div class="grid" id="cards"></div>

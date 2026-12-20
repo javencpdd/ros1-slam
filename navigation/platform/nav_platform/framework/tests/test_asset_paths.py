@@ -15,8 +15,8 @@ from pathlib import Path
 from unittest import mock
 
 REPO = resources.repo_root()
-V8P = REPO / 'navigation/platform/nav_platform'
-FRAMEWORK = V8P / 'framework'
+PLATFORM = REPO / 'navigation/platform/nav_platform'
+FRAMEWORK = PLATFORM / 'framework'
 APPS = FRAMEWORK / 'fixtures' / 'apps'
 
 sys.path.insert(0, str(FRAMEWORK))
@@ -32,8 +32,8 @@ from nav_maps.registry import resolve_map_path                            # noqa
 
 TREE = '$(find nav_bt)/trees/navigate_with_planner.xml'
 GRAPHS = [
-    V8P / 'configs/robot/graph_3d_robot_bt.yaml',
-    V8P / 'configs/robot/graph_3d_robot_far.yaml',
+    PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml',
+    PLATFORM / 'configs/robot/graph_3d_robot_far.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_bt.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_far.yaml',
 ]
@@ -96,7 +96,7 @@ class MapJsonTest(unittest.TestCase):
         self.assertIn('map_json not found', str(ctx.exception))
 
     def test_graph_declares_the_same_asset(self):
-        graph = config.load_yaml(V8P / 'framework/fixtures/graphs/graph_3d_gazebo_bt.yaml')[0]
+        graph = config.load_yaml(PLATFORM / 'framework/fixtures/graphs/graph_3d_gazebo_bt.yaml')[0]
         declared = graph['instances'][0]['params']['map_json'] if isinstance(
             graph['instances'], list) else graph['instances']['map']['params']['map_json']
         self.assertTrue((REPO / declared).is_file(),

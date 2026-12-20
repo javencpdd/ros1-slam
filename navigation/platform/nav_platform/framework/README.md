@@ -96,7 +96,7 @@ Assembly（含自定义命令工厂）、独立 default_command、三条 hotswap
 
 `selector.py ... --out-html /tmp/selector.html` 生成候选下拉与预计算拒绝报告；导出的组合仍须 cli check。示例见[framework-selector.html](../../../../../archive/architecture/framework-selector.html)。
 
-`hotswap.prepare` 核同角色/端口与命令所有权；apply 停整图，apply_instance 先停目标再启替换，失败回滚；状态经 V8_HOT_SWAP_* 临时文件/环境传递，组件须自己读取。apply_overlap 仅允许无命令、无 TF 的只读 provider，先确认新实例就绪再停旧实例。命令/位姿源另有专用 mux 交接探针，不能据此称任意命令/TF 链热换已实现零中断。
+`hotswap.prepare` 核同角色/端口与命令所有权；apply 停整图，apply_instance 先停目标再启替换，失败回滚；状态经 HOT_SWAP_* 临时文件/环境传递，组件须自己读取。apply_overlap 仅允许无命令、无 TF 的只读 provider，先确认新实例就绪再停旧实例。命令/位姿源另有专用 mux 交接探针，不能据此称任意命令/TF 链热换已实现零中断。
 
 ## 定向检查与证据
 

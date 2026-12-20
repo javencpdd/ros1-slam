@@ -1,4 +1,4 @@
-"""V8-X3 selector: variant precheck, selected graph, HTML page."""
+"""Selector: variant precheck, selected graph, HTML page."""
 import sys as _sys
 from pathlib import Path as _Path
 
