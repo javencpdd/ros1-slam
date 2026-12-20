@@ -25,7 +25,7 @@ from world_registry import load_registry
 CONSOLE = Path(__file__).resolve().parents[1]
 ROOT = CONSOLE.parent
 _PARENT = ROOT.parent
-REPO = Path(os.environ.get('V8_REPO_ROOT') or (_PARENT.parent)).resolve()
+REPO = Path(os.environ.get('ROS1_SLAM_ROOT') or (_PARENT.parent)).resolve()
 SIM = (_PARENT / 'simulation').resolve()
 DEFAULT_OUT = CONSOLE / 'ui/assets/data/worlds'
 WORLD_DIRS = [

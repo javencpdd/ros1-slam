@@ -195,9 +195,9 @@ def apply_overlap(assembly, catalog, record, new_plan, ready_timeout=10.0,
         json.dump(record['state'], handle, ensure_ascii=False, sort_keys=True)
         handle.close()
         state_file = handle.name
-        env = {'V8_HOT_SWAP_STATE': state_file,
-               'V8_HOT_SWAP_INSTANCE': instance_id,
-               'V8_HOT_SWAP_EPOCH': str(record['epoch'] + 1)}
+        env = {'HOT_SWAP_STATE': state_file,
+               'HOT_SWAP_INSTANCE': instance_id,
+               'HOT_SWAP_EPOCH': str(record['epoch'] + 1)}
     new_runner = ProcessRunner(new_spec, new_argv, ready_marker=new_marker, env=env)
     try:
         new_runner.start()
@@ -301,9 +301,9 @@ def apply_instance(assembly, catalog, record, new_plan, ready_timeout=10.0,
         json.dump(record['state'], handle, ensure_ascii=False, sort_keys=True)
         handle.close()
         state_file = handle.name
-        env = {'V8_HOT_SWAP_STATE': state_file,
-               'V8_HOT_SWAP_INSTANCE': instance_id,
-               'V8_HOT_SWAP_EPOCH': str(record['epoch'] + 1)}
+        env = {'HOT_SWAP_STATE': state_file,
+               'HOT_SWAP_INSTANCE': instance_id,
+               'HOT_SWAP_EPOCH': str(record['epoch'] + 1)}
     new_runner = ProcessRunner(new_spec, new_argv, ready_marker=new_marker, env=env)
     try:
         new_runner.start()

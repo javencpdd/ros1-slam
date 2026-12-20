@@ -36,8 +36,8 @@ class TestTasksApiTest(AgentServerTestCase):
 
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root), V8_CONSOLE_DATA=str(cls.data),
-                    V8_R5_WORKSPACES_ROOT=str(cls.ws))
+        return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root), ROS1_SLAM_CONSOLE_DATA=str(cls.data),
+                    WORKSPACES_ROOT=str(cls.ws))
 
     def test_catalog_lists_flat_fixed_tasks_and_free_catalog(self):
         code, payload = request('GET', self.base + '/api/tasks/catalog')
@@ -169,7 +169,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'flow': 'fixed', 'idempotency_key': 'key-r5-gate-01', 'task_id': 'r5_gate',
         }, root=REPO)
         self.assertEqual(gate['kind'], 'r5_gate')
-        with mock.patch.dict(os.environ, {'V8_R5_WORKSPACES_ROOT': str(self.ws)}):
+        with mock.patch.dict(os.environ, {'WORKSPACES_ROOT': str(self.ws)}):
             matrix = test_tasks.prepare_dispatch({
                 'flow': 'fixed', 'idempotency_key': 'key-r5-mat-01', 'task_id': 'r5_matrix',
                 'params': {'generation': GEN},

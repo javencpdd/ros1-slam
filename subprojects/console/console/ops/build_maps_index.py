@@ -34,7 +34,7 @@ from world_registry import load_registry, map_bindings
 
 CONSOLE = Path(__file__).resolve().parents[1]
 _P3 = CONSOLE.parent
-REPO = Path(os.environ.get('V8_REPO_ROOT') or (_P3.parents[1])).resolve()
+REPO = Path(os.environ.get('ROS1_SLAM_ROOT') or (_P3.parents[1])).resolve()
 SIM = (_P3.parent / 'simulation').resolve()
 UI = CONSOLE / 'ui'
 

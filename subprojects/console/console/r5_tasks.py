@@ -20,7 +20,7 @@ class R5Error(RuntimeError):
 
 
 def workspaces_root():
-    raw = os.environ.get('V8_R5_WORKSPACES_ROOT') or DEFAULT_WORKSPACES_ROOT
+    raw = os.environ.get('WORKSPACES_ROOT') or DEFAULT_WORKSPACES_ROOT
     return Path(raw).expanduser()
 
 

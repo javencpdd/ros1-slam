@@ -22,7 +22,7 @@ class ScenariosApiTest(AgentServerTestCase):
 
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root), V8_CONSOLE_DATA=str(cls.data))
+        return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root), ROS1_SLAM_CONSOLE_DATA=str(cls.data))
 
     def body(self, key='scenario-key-0001', **over):
         payload = {
@@ -186,7 +186,7 @@ class ScenariosApiTest(AgentServerTestCase):
             'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
             'mode': 'execute', 'idempotency_key': 'scenario-key-farscan',
         }, catalog=catalog, root=REPO)
-        with mock.patch.dict(os.environ, {'V8_FAR_SCAN_INSTALL_PREFIX':
+        with mock.patch.dict(os.environ, {'FAR_SCAN_INSTALL_PREFIX':
                                           '/opt/ros1-slam/workspaces/gen/install'}):
             plan = scenarios.build_dispatch(
                 req, root=REPO, data_dir=REPO / 'data/console',
@@ -216,7 +216,7 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertEqual(fast_plan['roles']['mapping'], 'faster_lio')
         self.assertEqual(plan['output_path'], str(
             REPO / 'data/console/scenario_runs/run-20261218-far001/far_scan/probe.json'))
-        with mock.patch.dict(os.environ, {'V8_FAR_SCAN_INSTALL_PREFIX': ''}):
+        with mock.patch.dict(os.environ, {'FAR_SCAN_INSTALL_PREFIX': ''}):
             plain = scenarios.build_dispatch(
                 req, root=REPO, data_dir=REPO / 'data/console',
                 run_id='run-20261218-far002', container_root='/opt/ros1-slam')
@@ -236,7 +236,7 @@ class ScenariosApiTest(AgentServerTestCase):
             'algorithm': 'hdl_arrival005', 'bt_tree': 'navigate_with_planner.xml',
             'mode': 'execute', 'idempotency_key': 'scenario-key-p4suite',
         }, catalog=catalog, root=REPO)
-        with mock.patch.dict(os.environ, {'V8_P4_HDL_INSTALL_PREFIX':
+        with mock.patch.dict(os.environ, {'HDL_INSTALL_PREFIX':
                                           '/opt/ros1-slam/workspaces/gen/install'}):
             plan = scenarios.build_dispatch(
                 req, root=REPO, data_dir=REPO / 'data/console',
@@ -251,7 +251,7 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertEqual(plan['install_prefix'], '/opt/ros1-slam/workspaces/gen/install')
         self.assertEqual(plan['output_path'], str(
             REPO / 'data/console/scenario_runs/run-20261219-p4suite/p4_suite/suite_summary.json'))
-        with mock.patch.dict(os.environ, {'V8_P4_HDL_INSTALL_PREFIX': ''}):
+        with mock.patch.dict(os.environ, {'HDL_INSTALL_PREFIX': ''}):
             plain = scenarios.build_dispatch(
                 req, root=REPO, data_dir=REPO / 'data/console',
                 run_id='run-20261219-p4suite2', container_root='/opt/ros1-slam')

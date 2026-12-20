@@ -45,7 +45,7 @@ run() { # name, command
     -v "$GEN":"$CONTAINER_GEN":ro \
     -v "$EMPTY":/opt/ros1-slam/navigation:ro \
     -v "$EVIDENCE":/evidence \
-    -e V8_VERIFY_CONTAINER=1 \
+    -e VERIFY_CONTAINER=1 \
     -e PYTHONPATH=/opt/harness/navigation/verification \
     --entrypoint bash "$IMAGE" -lc "$cmd" > "$EVIDENCE/$name.out" 2>&1
   rc=$?

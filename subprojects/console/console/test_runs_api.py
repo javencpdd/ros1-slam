@@ -47,8 +47,8 @@ class RunsApiTest(AgentServerTestCase):
 
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root),
-                    V8_RUN_RECORDS_DIR=str(cls.runs))
+        return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root),
+                    ROS1_SLAM_CONSOLE_RUNS_DIR=str(cls.runs))
 
     def get_runs(self):
         code, payload = request('GET', self.base + '/api/runs')

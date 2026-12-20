@@ -150,7 +150,7 @@ class SimToolExecutionTest(unittest.TestCase):
 class SimToolApiTest(AgentServerTestCase):
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root), V8_CONSOLE_DATA=str(Path(root) / 'data'))
+        return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root), ROS1_SLAM_CONSOLE_DATA=str(Path(root) / 'data'))
 
     def test_invalid_tool_rejected_and_stack_endpoints_removed(self):
         code, payload = request('POST', self.base + '/api/tasks/dispatch', {

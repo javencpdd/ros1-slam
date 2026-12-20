@@ -18,7 +18,7 @@ def build_run_spec(plan_id: str, quick: bool = False,
     elif only:
         scenario_id = 'explicit'
     else:
-        env = 'container' if __import__('os').environ.get('V8_VERIFY_CONTAINER') == '1' else 'host'
+        env = 'container' if __import__('os').environ.get('VERIFY_CONTAINER') == '1' else 'host'
         scenario_id = '%s_%s' % (env, 'quick' if quick else 'full')
     suites = select_suites(plan_id, quick=quick, only=only)
     suite_ids = tuple(s.suite_id for s in suites)

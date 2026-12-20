@@ -20,7 +20,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 
-ROOT = Path(os.environ.get('V8_REPO_ROOT') or '/opt/ros1-slam')
+ROOT = Path(os.environ.get('ROS1_SLAM_ROOT') or '/opt/ros1-slam')
 PLATFORM = ROOT / 'navigation/platform/nav_platform'
 GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/spatial/support'
 LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/spatial/local_native'

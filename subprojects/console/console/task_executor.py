@@ -2,7 +2,7 @@
 """Consume task files from the console queue and publish them to ROS (R4-03B).
 
 The agent never talks ROS. This executor runs where ROS is reachable, watches
-$V8_CONSOLE_RUN/tasks.dir for task JSON files, publishes 3D goal/start exactly
+$ROS1_SLAM_CONSOLE_RUN/tasks.dir for task JSON files, publishes 3D goal/start exactly
 once per task_id, and appends a JSONL result record. Cancel markers suppress
 tasks that have not been published yet; local ACK / physical stop stay with the
 navigation stack and are recorded by their own evidence.
@@ -91,7 +91,7 @@ def publish(goal, start, task_pub, task, dry, mission_id):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--run-dir', default=os.environ.get('V8_CONSOLE_RUN', '/tmp/v8-console'))
+    ap.add_argument('--run-dir', default=os.environ.get('ROS1_SLAM_CONSOLE_RUN', '/tmp/ros1-slam-console'))
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--once', action='store_true')
     ap.add_argument('--idle-timeout', type=float, default=0.0)

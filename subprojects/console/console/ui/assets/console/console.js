@@ -270,7 +270,7 @@
     } catch (error) {
       mapOps('刷新失败', 'err');
       const hint = /Failed to fetch|NetworkError/i.test(error.message)
-        ? '（agent 不可达，检查 ' + agentBase() + ' 与 LITE3_AGENT_BIND）' : '';
+        ? '（agent 不可达，检查 ' + agentBase() + ' 与 CONSOLE_AGENT_BIND）' : '';
       log('地图库刷新失败：' + error.message + hint, 'err');
     }
   }

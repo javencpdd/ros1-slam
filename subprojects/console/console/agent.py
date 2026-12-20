@@ -93,7 +93,7 @@ def host_ips():
 
 
 def local_cidrs():
-    raw = os.environ.get('LITE3_LOCAL_CIDRS', DEFAULT_LOCAL_CIDRS)
+    raw = os.environ.get('CONSOLE_LOCAL_CIDRS', DEFAULT_LOCAL_CIDRS)
     networks = []
     for part in raw.split(','):
         part = part.strip()
@@ -124,7 +124,7 @@ def classify_client(client_ip, known_host_ips=None, cidrs=None):
 
 
 AUDIT_JSONL = 'audit.jsonl'
-RUNS_DIR = os.environ.get('V8_RUN_RECORDS_DIR') or str(ROOT / 'data' / 'console' / 'runs')
+RUNS_DIR = os.environ.get('ROS1_SLAM_CONSOLE_RUNS_DIR') or str(ROOT / 'data' / 'console' / 'runs')
 TASKS_DIR_NAME = 'tasks.dir'
 TASK_RESULTS = 'tasks_result.jsonl'
 TASK_TYPES = ('goal3d', 'start3d')
@@ -995,12 +995,12 @@ def stack_paths(name):
 
 
 def simulation_setup_prefix():
-    for key in ('V8_SIM_INSTALL_PREFIX', 'V8_P4_HDL_INSTALL_PREFIX',
-                'V8_FAR_SCAN_INSTALL_PREFIX'):
+    for key in ('SIM_INSTALL_PREFIX', 'HDL_INSTALL_PREFIX',
+                'FAR_SCAN_INSTALL_PREFIX'):
         value = os.environ.get(key, '').strip()
         if value:
             return value.rstrip('/')
-    root = os.environ.get('V8_R5_WORKSPACES_ROOT', '').strip()
+    root = os.environ.get('WORKSPACES_ROOT', '').strip()
     if root and Path(root).is_dir():
         candidates = [path for path in Path(root).iterdir()
                       if (path / 'install' / 'setup.bash').is_file()]

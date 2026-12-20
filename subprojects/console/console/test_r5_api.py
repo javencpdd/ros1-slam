@@ -46,8 +46,8 @@ class R5ApiTest(AgentServerTestCase):
 
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root), V8_CONSOLE_DATA=str(cls.data),
-                    V8_R5_WORKSPACES_ROOT=str(cls.ws))
+        return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root), ROS1_SLAM_CONSOLE_DATA=str(cls.data),
+                    WORKSPACES_ROOT=str(cls.ws))
 
     def test_summary_reads_docs_and_generation_list(self):
         code, payload = request('GET', self.base + '/api/r5/summary')

@@ -18,7 +18,7 @@ from console_http_test_support import AgentServerTestCase, get, post  # noqa: E4
 class TasksApiTest(AgentServerTestCase):
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root))
+        return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root))
 
     def body(self, key='key-0001', **over):
         payload = {
@@ -87,7 +87,7 @@ class TasksApiTest(AgentServerTestCase):
         code, created = post(url, self.body(key='key-0006'))
         self.assertEqual(code, 200)
         task_id = created['task']['task_id']
-        env = dict(os.environ, V8_CONSOLE_RUN=self.tmp.name)
+        env = dict(os.environ, ROS1_SLAM_CONSOLE_RUN=self.tmp.name)
         run = subprocess.run(
             [sys.executable, str(HERE / 'task_executor.py'), '--dry-run',
              '--once', '--run-dir', self.tmp.name],

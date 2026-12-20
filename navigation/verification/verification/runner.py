@@ -109,7 +109,7 @@ def run_suite(suite: Suite, timeout: float = 600.0,
               install_prefix: str = '', import_dir: str = '') -> RunRecord:
     cwd = str((REPO_ROOT / suite.cwd).resolve())
     cmd = _command(suite)
-    container = os.environ.get('V8_VERIFY_CONTAINER') == '1'
+    container = os.environ.get('VERIFY_CONTAINER') == '1'
     runnable = suite.environment == 'host' and not suite.not_run_reason
     if suite.environment == 'container' and container:
         runnable = True

@@ -35,7 +35,7 @@ else:
 PY
 
 echo "=== start agent mid-run ==="
-V8_CONSOLE_RUN="$OUT/agent_state" python3 "$REPO/subprojects/console/console/agent.py" \
+ROS1_SLAM_CONSOLE_RUN="$OUT/agent_state" python3 "$REPO/subprojects/console/console/agent.py" \
   --bind 127.0.0.1 --port 18790 > "$OUT/agent.log" 2>&1 &
 AGENT=$!
 for _ in $(seq 1 40); do curl -sf http://127.0.0.1:18790/api/health >/dev/null 2>&1 && break; sleep 0.5; done

@@ -3,8 +3,8 @@
 # P1/P2 integration checks run only when the sibling repos are present.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # P3 repo root
-REPO_ROOT="${V8_REPO_ROOT:-$ROOT/../..}"
-export V8_REPO_ROOT="$REPO_ROOT"
+REPO_ROOT="${ROS1_SLAM_ROOT:-$ROOT/../..}"
+export ROS1_SLAM_ROOT="$REPO_ROOT"
 FAIL=0
 ok() { printf 'PASS  %s\n' "$1"; }
 bad() { printf 'FAIL  %s\n' "$1"; FAIL=1; }
@@ -81,7 +81,7 @@ else:
     print('SKIP  web 3d_runs')
 PY
 else
-  echo 'SKIP  P1 integration（nav_bt 不在 V8_REPO_ROOT）'
+  echo 'SKIP  P1 integration（nav_bt 不在 ROS1_SLAM_ROOT）'
 fi
 [[ $FAIL -eq 0 ]] && echo 'ALL PASS' || echo 'HAS FAILURES'
 exit $FAIL

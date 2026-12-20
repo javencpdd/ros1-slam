@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'scripts'))
 import support_cells  # noqa: E402
 
-ROOT = Path(os.environ.get('V8_REPO_ROOT') or HERE.parents[5]).resolve()
+ROOT = Path(os.environ.get('ROS1_SLAM_ROOT') or HERE.parents[5]).resolve()
 PLATFORM = ROOT / 'navigation' / 'algorithms' / 'common' / 'geometry'
 
 

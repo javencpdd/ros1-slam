@@ -67,18 +67,18 @@ def stop(process):
 def main():
     catalog = config.load_components(FRAMEWORK / 'fixtures' / 'manifests')
     graph = config.load_graph(FRAMEWORK / 'fixtures' / 'graphs' / 'graph_hdl_group.yaml')
-    pcd = os.environ.get('V8_HDL_PCD')
+    pcd = os.environ.get('HDL_PCD')
     if pcd:
         catalog['components']['nav.fw.hdl_nodelet_group']['launch']['plugins'][0][
             'params']['globalmap_pcd'] = pcd
-    if os.environ.get('V8_HDL_USE_IMU') == '0':
+    if os.environ.get('HDL_USE_IMU') == '0':
         catalog['components']['nav.fw.hdl_nodelet_group']['launch']['plugins'][1][
             'params']['use_imu'] = False
     hdl_params = catalog['components']['nav.fw.hdl_nodelet_group']['launch']['plugins'][1][
         'params']
-    for env_name, key, cast in (('V8_HDL_REG_METHOD', 'reg_method', str),
-                                ('V8_HDL_SEARCH', 'ndt_neighbor_search_method', str),
-                                ('V8_HDL_NDT_RES', 'ndt_resolution', float)):
+    for env_name, key, cast in (('HDL_REG_METHOD', 'reg_method', str),
+                                ('HDL_SEARCH', 'ndt_neighbor_search_method', str),
+                                ('HDL_NDT_RES', 'ndt_resolution', float)):
         if os.environ.get(env_name):
             hdl_params[key] = cast(os.environ[env_name])
     plan = render.render_plan(graph, catalog, graph_mod.check(graph, catalog))
@@ -91,9 +91,9 @@ def main():
     assembly = None
     try:
         time.sleep(3)
-        sim_launch = os.environ.get('V8_SIM_LAUNCH')
+        sim_launch = os.environ.get('SIM_LAUNCH')
         if not sim_launch:
-            raise SystemExit('V8_SIM_LAUNCH is required (simulation launch path)')
+            raise SystemExit('SIM_LAUNCH is required (simulation launch path)')
         gazebo = start(['roslaunch', sim_launch, 'gui:=false'], '/tmp/r1018_gazebo.log')
         import rospy
         from nav_msgs.msg import Odometry
@@ -149,7 +149,7 @@ def main():
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline and not odom_messages:
             time.sleep(.2)
-        window_s = float(os.environ.get('V8_HDL_ODOM_WINDOW', '0'))
+        window_s = float(os.environ.get('HDL_ODOM_WINDOW', '0'))
         if odom_messages and window_s > 0:
             window_deadline = time.monotonic() + window_s
             while time.monotonic() < window_deadline:

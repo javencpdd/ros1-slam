@@ -424,7 +424,7 @@ def select_suites(plan_id: str, quick: bool = False,
         return tuple(out)
     suites = tuple(SUITE_BY_ID[sid] for sid in plan.suite_ids)
     if quick:
-        container = __import__('os').environ.get('V8_VERIFY_CONTAINER') == '1'
+        container = __import__('os').environ.get('VERIFY_CONTAINER') == '1'
         suites = tuple(
             s for s in suites
             if not s.known_red

@@ -13,11 +13,11 @@ import xml.etree.ElementTree as ET
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 _P2_ROOT = HERE.parents[5]
-_P1_ROOT = Path(os.environ.get('V8_REPO_ROOT') or (_P2_ROOT.parent))
-if os.environ.get('V8_REPO_ROOT') is None and Path('/opt/ros1-slam/navigation/platform/nav_platform').is_dir():
+_P1_ROOT = Path(os.environ.get('ROS1_SLAM_ROOT') or (_P2_ROOT.parent))
+if os.environ.get('ROS1_SLAM_ROOT') is None and Path('/opt/ros1-slam/navigation/platform/nav_platform').is_dir():
     _P1_ROOT = Path('/opt/ros1-slam')
 ROOT = _P1_ROOT
-PLATFORM = Path(os.environ.get('V8_PLATFORM_ROOT') or (ROOT / 'navigation/platform/nav_platform'))
+PLATFORM = Path(os.environ.get('NAV_PLATFORM_ROOT') or (ROOT / 'navigation/platform/nav_platform'))
 GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/spatial/support'
 LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/spatial/local_native'
 sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/geometry'))

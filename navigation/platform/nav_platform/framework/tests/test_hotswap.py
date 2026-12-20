@@ -212,7 +212,7 @@ class HotSwapTests(unittest.TestCase):
             def handoff(instance, component):
                 if component['id'] == 'nav.fw.robot_test_b':
                     code = ("import os,time;open(%r,'w').write("
-                            "os.environ.get('V8_HOT_SWAP_STATE',''));"
+                            "os.environ.get('HOT_SWAP_STATE',''));"
                             "print('READY',flush=True);time.sleep(3600)" % str(target))
                     return [PY, '-c', code], 'READY'
                 return [PY, '-c', SLEEPER], 'READY'
@@ -222,8 +222,8 @@ class HotSwapTests(unittest.TestCase):
                                                     ready_timeout=10)
             handed = target.read_text(encoding='utf-8')
             self.assertEqual(json.loads(Path(handed).read_text(encoding='utf-8')), state)
-            self.assertEqual(runner.env['V8_HOT_SWAP_INSTANCE'], 'robot')
-            self.assertEqual(runner.env['V8_HOT_SWAP_EPOCH'], '1')
+            self.assertEqual(runner.env['HOT_SWAP_INSTANCE'], 'robot')
+            self.assertEqual(runner.env['HOT_SWAP_EPOCH'], '1')
 
     def test_instance_swap_rolls_back_on_start_failure(self):
         plan, catalog = plan_for()

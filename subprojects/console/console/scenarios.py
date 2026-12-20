@@ -374,7 +374,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
             'P4_SUITE_ROS_PORT=11313',
             'P4_SUITE_GAZEBO_PORT=11355',
         ]
-        install_prefix = os.environ.get('V8_P4_HDL_INSTALL_PREFIX', '').strip()
+        install_prefix = os.environ.get('HDL_INSTALL_PREFIX', '').strip()
         if install_prefix:
             env_args.append('P4_SUITE_INSTALL_PREFIX=' + install_prefix)
         inner = ('cd %s && exec env %s bash %s'
@@ -414,7 +414,7 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
             'FAR_SCAN_PROBE_S=70',
             'FAR_SCAN_ESTIMATOR=' + estimator,
         ]
-        install_prefix = os.environ.get('V8_FAR_SCAN_INSTALL_PREFIX', '').strip()
+        install_prefix = os.environ.get('FAR_SCAN_INSTALL_PREFIX', '').strip()
         if install_prefix:
             env_args.append('FAR_SCAN_INSTALL_PREFIX=' + install_prefix)
         inner = ('cd %s && exec env %s bash %s'

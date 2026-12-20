@@ -18,8 +18,8 @@ class MapsGuardTest(AgentServerTestCase):
 
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root / 'run'),
-                    V8_REPO_ROOT=str(root))
+        return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root / 'run'),
+                    ROS1_SLAM_ROOT=str(root))
 
     def body(self):
         return {'type': 'goal3d', 'idempotency_key': 'key-h-0001', 'generation': 1,

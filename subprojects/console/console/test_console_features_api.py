@@ -20,7 +20,7 @@ class ConsoleFeaturesApiTest(AgentServerTestCase):
 
     @classmethod
     def env(cls, root):
-        return dict(os.environ, V8_CONSOLE_RUN=str(root), V8_CONSOLE_DATA=str(cls.data))
+        return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root), ROS1_SLAM_CONSOLE_DATA=str(cls.data))
 
     def test_bt_tree_endpoints(self):
         code, listing = request('GET', self.base + '/api/bt/trees')

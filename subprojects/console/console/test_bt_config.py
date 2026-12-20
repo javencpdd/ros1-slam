@@ -19,7 +19,7 @@ import os
 import re
 import sys
 
-ROOT = os.environ.get('V8_REPO_ROOT') or os.path.abspath(
+ROOT = os.environ.get('ROS1_SLAM_ROOT') or os.path.abspath(
     os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 PKG = os.path.join(ROOT, 'navigation/platform/nav_bt')
 CPP = os.path.join(PKG, 'src/bt_console.cpp')

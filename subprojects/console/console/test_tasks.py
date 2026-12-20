@@ -174,7 +174,7 @@ def _fixed_tasks():
                                   (' · ' + item['updated_at'] if item.get('updated_at') else '')}
                         for item in generations],
             'default': generations[0]['id'] if generations else '',
-            'help': '来自 V8_R5_WORKSPACES_ROOT 的有效安装代际',
+            'help': '来自 WORKSPACES_ROOT 的有效安装代际',
         }],
     })
     return tasks

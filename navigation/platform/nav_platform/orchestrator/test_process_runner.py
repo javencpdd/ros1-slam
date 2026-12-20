@@ -45,10 +45,10 @@ class ProcessRunnerTests(unittest.TestCase):
         s = spec('a', ['odometry'])
         out = Path('/tmp/nav_env_probe_%d.txt' % os.getpid())
         code = ("import os; open(%r, 'w').write(os.environ.get('PATH', '') + '|'"
-                " + os.environ.get('V8_PROBE', '')); print('READY', flush=True);"
+                " + os.environ.get('TEST_PROBE', '')); print('READY', flush=True);"
                 " import time; time.sleep(3600)" % str(out))
         r = ProcessRunner(s, [PY, '-c', code], ready_marker='READY',
-                          env={'V8_PROBE': 'ok'})
+                          env={'TEST_PROBE': 'ok'})
         r.start()
         self.addCleanup(r.reap)
         self.addCleanup(out.unlink, missing_ok=True)
@@ -115,7 +115,7 @@ class ProcessRunnerTests(unittest.TestCase):
 
     def test_stop_kills_descendant_in_own_session(self):
         """roslaunch starts each node in its own session; group-only stop strands them."""
-        pidfile = Path('/tmp/v8-process-runner-child-%d.pid' % os.getpid())
+        pidfile = Path('/tmp/ros1-slam-process-runner-child-%d.pid' % os.getpid())
         code = ("import os, time, sys\n"
                 "print('READY', flush=True)\n"
                 "p = os.fork()\n"

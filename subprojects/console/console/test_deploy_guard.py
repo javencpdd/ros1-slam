@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def load_agent(run_dir):
-    os.environ['V8_CONSOLE_RUN'] = run_dir
+    os.environ['ROS1_SLAM_CONSOLE_RUN'] = run_dir
     spec = importlib.util.spec_from_file_location('console_agent_guard', HERE / 'agent.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

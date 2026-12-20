@@ -134,8 +134,8 @@ class SimulationDeclarationTest(unittest.TestCase):
             'world_launch': 'subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch',
             'simulation_declaration':
             'subprojects/simulation/ws/src/simulation/config/sim_backends.yaml'}}
-        legacy_env = 'V8_' + 'SIM_ROOT'
-        with mock.patch.dict(os.environ, {legacy_env: '/nonexistent-sim-root'}):
+        ignored_env = 'SIM_' + 'ROOT'
+        with mock.patch.dict(os.environ, {ignored_env: '/nonexistent-sim-root'}):
             resolved = resolve_sim_launch(raw, REPO)
         self.assertTrue(resolved['declared'])
 

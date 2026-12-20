@@ -222,7 +222,7 @@ def _preflight_env():
     override local to the preflight subprocess.
     """
     env = dict(os.environ)
-    alias = os.environ.get('V8_FORMAL_ALIAS_ROOT')
+    alias = os.environ.get('FORMAL_ALIAS_ROOT')
     if alias:
         env['ROS_PACKAGE_PATH'] = alias + '/ws/src:/opt/ros/noetic/share'
         env['ISO_ALLOW'] = alias + ':/opt/ros1-slam:/opt/ros/noetic:/usr:/opt/3rdparty:/etc'

@@ -70,11 +70,11 @@ bash subprojects/console/console/start_agent.sh --start
   - `p4_hdl_suite`：`execute`，`suite` 用例；经 `ros1-slam-sim-viz` 容器运行 `scripts/verify/p4_hdl_suite.sh`，
     自动启动隔离 ROS 11313 / Gazebo 11355 的 Gazebo+HDL 对齐夹具链（arrival005），逐项跑 nav/obstacle/loc/cancel，
     汇总原 `p4_judge.py` 到 `p4_suite/suite_summary.json` 并清理链；失败原件保留、不改阈值。安装代际由 Console 进程环境
-    `V8_P4_HDL_INSTALL_PREFIX`（容器内 install 路径）选择，未设时用容器默认；页面新增「P4 HDL 四工况一键」卡片。
+    `HDL_INSTALL_PREFIX`（容器内 install 路径）选择，未设时用容器默认；页面新增「P4 HDL 四工况一键」卡片。
   - `far_scan`：`execute`，`m1_official` 用例（FAR 全局 + SCAN 局部 `navi_mode=3`）；经
     `ros1-slam-sim` 容器运行 `navigation/algorithms/planning/local/spatial/scan/verify/v_scan_far.sh`，
     隔离 ROS 11323 / Gazebo 11355，不启动 `local_native`/`support_map`；输出 `far_scan/probe.json`。
-    容器默认 `NAV_INSTALL_PREFIX` 或 Console 进程环境 `V8_FAR_SCAN_INSTALL_PREFIX`（容器内路径）选择安装代际；
+    容器默认 `NAV_INSTALL_PREFIX` 或 Console 进程环境 `FAR_SCAN_INSTALL_PREFIX`（容器内路径）选择安装代际；
     运行状态字段 `install_prefix` 与页面场景日志头部 `install=...` 回显所选代际（未设环境变量时显示 `container-default`）；
     `v_scan_far.sh` 对非空但缺少 `setup.bash` 的安装前缀直接 FATAL 退出（rc=2）。
   - 页面 ① 测试任务下发右栏新增「场景测试任务下发」卡片（场景/用例/编排/建图/定位/全局规划/局部规划/BT 树/模式/窗口/端口/超时/下发/日志）。
@@ -87,7 +87,7 @@ bash subprojects/console/console/start_agent.sh --start
 2026-12-19 起新增（T-20261219-02）：
 - **R5 门禁 / 安装矩阵（旧 ⑦ 页签已合并到固定任务入口）**：`GET /api/r5/summary` 只读解析
   `note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_EXIT_ASSESSMENT.md` 与 `R5-01_RESULT_MATRIX.md`
-  （出口判定/最新小节）并列出 `V8_R5_WORKSPACES_ROOT`（默认 `/data/ros1-slam/workspaces/navigation/x86_sim/x86_64`）
+  （出口判定/最新小节）并列出 `WORKSPACES_ROOT`（默认 `/data/ros1-slam/workspaces/navigation/x86_sim/x86_64`）
   下具备 `identity.json` 与 `install/setup.bash` 的 64 位 hex 安装代际；`POST /api/r5/gate` 后台运行固定
   `python3 -B scripts/dev/dev.py gate`，`POST /api/r5/matrix` 仅接受目录内有效 64 位 hex 代际并后台运行
   `scripts/verify/r5_install_matrix.sh --generation <代际目录> --evidence data/console/r5_runs/<run>/matrix`；
@@ -110,11 +110,11 @@ bash subprojects/console/console/start_agent.sh --start
   `mapping_save` 原始 PCD。任务运行由 `sim_tools.py` 统一执行，到期自动逆序停止，输出状态/日志/`result.json`。
 - `agent.py` 启动时执行 `validate_stacks()`：容器必须为 `ros1-slam-sim-viz`，命令禁止 shell 元字符；
   agent 不挂 Docker socket。公开 `/api/stacks*` 路由返回 404。
-- `/api/whoami` 按来源 IP 判定本机/远程：回环、宿主自身 IP、`LITE3_LOCAL_CIDRS`（默认仅
+- `/api/whoami` 按来源 IP 判定本机/远程：回环、宿主自身 IP、`CONSOLE_LOCAL_CIDRS`（默认仅
   `127.0.0.0/8,::1/128`）为本地，其余为远程；该判别用于界面标识与本机桌面卡片灰化，不拦截
   任务/场景/能力 API。按 OPN-06 2026-12-18 主理人裁定：远程认证暂不实施，采用开放权限＋黑名单模式；
   浏览器直写 ROS/遥操作禁用（D3.1/OPN-02）与跨源/Content-Type 校验。无额外鉴权，只应在可信网络使用。
-- 若只要本机访问：`LITE3_AGENT_BIND=127.0.0.1 bash subprojects/console/console/start_agent.sh --start`。
+- 若只要本机访问：`CONSOLE_AGENT_BIND=127.0.0.1 bash subprojects/console/console/start_agent.sh --start`。
 
 ## 内部 x86 仿真配置清单
 
