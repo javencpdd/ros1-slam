@@ -70,12 +70,12 @@
       "max": [
         -3.95,
         -0.5,
-        2.5
+        2.0
       ],
       "min": [
         -4.1,
         -6,
-        1.6
+        1.1
       ],
       "obstacle_id": "upper_rail_south"
     },
@@ -83,12 +83,12 @@
       "max": [
         -3.95,
         6,
-        2.5
+        2.0
       ],
       "min": [
         -4.1,
         2.5,
-        1.6
+        1.1
       ],
       "obstacle_id": "upper_rail_north"
     },
@@ -135,12 +135,12 @@
       "max": [
         -5.5,
         -2.6,
-        2.5
+        2.0
       ],
       "min": [
         -6,
         -3.4,
-        1.6
+        1.1
       ],
       "obstacle_id": "upper_detour_box"
     },
@@ -148,12 +148,12 @@
       "max": [
         -6.5,
         5,
-        2.6
+        2.1
       ],
       "min": [
         -7.5,
         3.5,
-        1.6
+        1.1
       ],
       "obstacle_id": "upper_cabinet"
     }
@@ -166,7 +166,7 @@
   "resolution": 0.2,
   "schema_version": 3,
   "source": {
-    "sha256": "3ff7179d7d2acfbcb6419d2b316d7930c708e31a16fa7085cace4387caa14062",
+    "sha256": "82aa795a621cd221a9d206ae0356884f98892d6a43c47d3e8d5195e448ce62f6",
     "uri": "scene://two_floor_nav/geometry"
   },
   "surfaces": [
@@ -532,7 +532,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step01"
         }
       ],
@@ -610,7 +610,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step02"
         }
       ],
@@ -622,9 +622,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step01",
-      "thickness_m": 0.16,
+      "thickness_m": 0.11,
       "traversability": "supported",
-      "z_reference": 0.16
+      "z_reference": 0.11
     },
     {
       "cells": {
@@ -688,7 +688,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step03"
         }
       ],
@@ -700,9 +700,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step02",
-      "thickness_m": 0.32,
+      "thickness_m": 0.22,
       "traversability": "supported",
-      "z_reference": 0.32
+      "z_reference": 0.22
     },
     {
       "cells": {
@@ -766,7 +766,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step04"
         }
       ],
@@ -778,9 +778,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step03",
-      "thickness_m": 0.48,
+      "thickness_m": 0.33,
       "traversability": "supported",
-      "z_reference": 0.48
+      "z_reference": 0.33
     },
     {
       "cells": {
@@ -844,7 +844,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step05"
         }
       ],
@@ -856,9 +856,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step04",
-      "thickness_m": 0.64,
+      "thickness_m": 0.44,
       "traversability": "supported",
-      "z_reference": 0.64
+      "z_reference": 0.44
     },
     {
       "cells": {
@@ -922,7 +922,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step06"
         }
       ],
@@ -934,9 +934,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step05",
-      "thickness_m": 0.8,
+      "thickness_m": 0.55,
       "traversability": "supported",
-      "z_reference": 0.8
+      "z_reference": 0.55
     },
     {
       "cells": {
@@ -1000,7 +1000,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step07"
         }
       ],
@@ -1012,9 +1012,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step06",
-      "thickness_m": 0.96,
+      "thickness_m": 0.66,
       "traversability": "supported",
-      "z_reference": 0.96
+      "z_reference": 0.66
     },
     {
       "cells": {
@@ -1078,7 +1078,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step08"
         }
       ],
@@ -1090,9 +1090,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step07",
-      "thickness_m": 1.12,
+      "thickness_m": 0.77,
       "traversability": "supported",
-      "z_reference": 1.12
+      "z_reference": 0.77
     },
     {
       "cells": {
@@ -1156,7 +1156,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step09"
         }
       ],
@@ -1168,9 +1168,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step08",
-      "thickness_m": 1.28,
+      "thickness_m": 0.88,
       "traversability": "supported",
-      "z_reference": 1.28
+      "z_reference": 0.88
     },
     {
       "cells": {
@@ -1234,7 +1234,7 @@
         {
           "bidirectional": true,
           "kind": "step",
-          "max_step_height_m": 0.160001,
+          "max_step_height_m": 0.110001,
           "to": "step10"
         }
       ],
@@ -1246,9 +1246,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step09",
-      "thickness_m": 1.44,
+      "thickness_m": 0.99,
       "traversability": "supported",
-      "z_reference": 1.44
+      "z_reference": 0.99
     },
     {
       "cells": {
@@ -1323,9 +1323,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "step10",
-      "thickness_m": 1.6,
+      "thickness_m": 1.1,
       "traversability": "supported",
-      "z_reference": 1.6
+      "z_reference": 1.1
     },
     {
       "cells": {
@@ -1644,9 +1644,9 @@
       },
       "representation": "elevation_grid",
       "surface_id": "upper_floor",
-      "thickness_m": 0.20000000000000018,
+      "thickness_m": 0.20000000000000007,
       "traversability": "supported",
-      "z_reference": 1.6
+      "z_reference": 1.1
     }
   ],
   "unknown_policy": "unknown_not_traversable"

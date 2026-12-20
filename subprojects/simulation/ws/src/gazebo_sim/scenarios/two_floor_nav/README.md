@@ -1,13 +1,13 @@
 # 两层室内 Gazebo 规划测试世界
 
-> 最新更新时间：2026-11-08 03:26:00 CST。工程标准真源：[工程标准](../../../../../../../note/架构/工程标准.md)。本场景使用 x86/ROS1/Noetic/Gazebo Classic 11；不安装到真机、不调用真实运动驱动。
+> 最新更新时间：2026-12-20 CST。工程标准真源：[工程标准](../../../../../../../note/架构/工程标准.md)。本场景使用 x86/ROS1/Noetic/Gazebo Classic 11；不安装到真机、不调用真实运动驱动。
 
 一套自持的两层室内世界，包含楼板、楼梯、家具、可绕障碍及楼梯完全阻断反例。world、地图、任务和启动配置均随 Git 分发，不需要下载外部模型，也不依赖本机 `data/maps/registry.json`。入口是 [two_floor_nav.py](../../../../../../../scripts/sim/two_floor_nav.py)。
 
 ## 内容与执行范围
 
-- 房间 16×12 m，底层支撑面 z=0；西侧上层为 x∈[-8,-4]、y∈[-6,6]，顶面 z=1.6 m。
-- 10 级楼梯，每级高 0.16 m、踏深 0.8 m、宽 2 m；上下层同 XY 支撑面同时存在。
+- 房间 16×12 m，底层支撑面 z=0；西侧上层为 x∈[-8,-4]、y∈[-6,6]，顶面 z=1.1 m。
+- 10 级楼梯，每级高 0.11 m（11 cm，单级标准高度）、踏深 0.8 m、宽 2 m；上下层同 XY 支撑面同时存在。楼梯总升 1.1 m，与上层平台齐平；任务目标/起点及上层家具、护栏均按 1.1 m 平台同步。
 - 墙、家具、上层栏杆和绕障箱具有匹配的 visual/collision 几何；blocked 世界在第 5 踏面放置贯穿全宽的障碍。
 - [scene.py](scene.py) 是同源生成器。[geometry](geometry/open.json)、[world](worlds/open.world)、[map](maps/open.json) 和场景私有 [registry](registry.json) 由相同几何产生。地图使用 v3 精确 cells，地面移除被楼梯覆盖的投影；踏面不外扩。
 - 规划实验包络 radius=0.30 m、height=0.50 m、clearance=0.05 m；全局显式 radius=0.35 m（含余量）。这是 `generic_sim` 声明包络，包住当前载体 visual，不能当成经过测量或验证的真实 Lite3 包络。

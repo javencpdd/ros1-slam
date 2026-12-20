@@ -180,7 +180,7 @@ class TestTasksApiTest(AgentServerTestCase):
     def test_prepare_free_scenario_by_names_and_ids(self):
         prepared = test_tasks.prepare_dispatch({
             'flow': 'free', 'idempotency_key': 'key-free-0001',
-            'scene': 'two_floor_open', 'initial_pose': [-6.0, 1.0, 1.6, 0.0],
+            'scene': 'two_floor_open', 'initial_pose': [-6.0, 1.0, 1.1, 0.0],
             'goal_pose': [5.1, 1.1, 0.0, 0.0],
             'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
                            'global': 'PCT 断层（洁净室 CPU）', 'local': 'local_native'},
@@ -190,7 +190,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(req['task_kind'], 'free')
         self.assertEqual(req['case'], 'upstairs')
         self.assertEqual(req['algorithm'], 'pct')
-        self.assertEqual(req['initial_pose'], [-6.0, 1.0, 1.6, 0.0])
+        self.assertEqual(req['initial_pose'], [-6.0, 1.0, 1.1, 0.0])
         self.assertEqual(req['goal_pose'], [5.1, 1.1, 0.0, 0.0])
         self.assertEqual(req['window_id'], 'T20261219-BT-upstairs')
         self.assertTrue(req['visualize'])
@@ -267,7 +267,7 @@ class TestTasksApiTest(AgentServerTestCase):
         req = test_tasks.prepare_dispatch({
             'flow': 'free', 'idempotency_key': 'key-builder-free-01',
             'scene': 'two_floor_open', 'initial_pose': [5, 1, 0, 0],
-            'goal_pose': [-5.9, 1.1, 1.6, 0],
+            'goal_pose': [-5.9, 1.1, 1.1, 0],
             'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
                            'global': 'support', 'local': 'local_native'},
             'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
@@ -282,7 +282,7 @@ class TestTasksApiTest(AgentServerTestCase):
         joined = ' '.join(plan['argv'])
         self.assertNotIn('--orchestrator', joined)
         self.assertIn('--initial-pose=5.0,1.0,0.0,0.0', joined)
-        self.assertIn('--goal-pose=-5.9,1.1,1.6,0.0', joined)
+        self.assertIn('--goal-pose=-5.9,1.1,1.1,0.0', joined)
         self.assertEqual(plan['live']['master_port'], 11657)
         self.assertTrue(plan['visualize'])
         self.assertTrue(plan['live']['container_out'].endswith('/live.json'))

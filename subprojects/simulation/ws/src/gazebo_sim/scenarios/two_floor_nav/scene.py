@@ -35,6 +35,9 @@ RADIUS = .30
 HEIGHT = .50
 CLEARANCE = .05
 CASES = ('upstairs', 'downstairs', 'upper_detour', 'blocked')
+STEP_RISE = .11
+STEP_COUNT = 10
+UPPER_Z = round(STEP_RISE * STEP_COUNT, 6)
 
 
 def json_bytes(value):
@@ -49,26 +52,27 @@ def geometry(blocked=False):
     """All lengths are metres. No downloaded models, textures or ROS plugins."""
     boxes = [
         box('ground_floor', [-8, -6, -.2], [8, 6, 0], (.64, .66, .69, 1)),
-        box('upper_floor', [-8, -6, 1.4], [-4, 6, 1.6], (.45, .54, .62, 1)),
+        box('upper_floor', [-8, -6, round(UPPER_Z - .2, 6)], [-4, 6, UPPER_Z], (.45, .54, .62, 1)),
         box('wall_north', [-8.2, 6, -.2], [8.2, 6.2, 3.4]),
         box('wall_south', [-8.2, -6.2, -.2], [8.2, -6, 3.4]),
         box('wall_east', [8, -6, -.2], [8.2, 6, 3.4]),
         box('wall_west', [-8.2, -6, -.2], [-8, 6, 3.4]),
-        box('upper_rail_south', [-4.1, -6, 1.6], [-3.95, -.5, 2.5], (.2, .28, .4, 1)),
-        box('upper_rail_north', [-4.1, 2.5, 1.6], [-3.95, 6, 2.5], (.2, .28, .4, 1)),
+        box('upper_rail_south', [-4.1, -6, UPPER_Z], [-3.95, -.5, round(UPPER_Z + .9, 6)], (.2, .28, .4, 1)),
+        box('upper_rail_north', [-4.1, 2.5, UPPER_Z], [-3.95, 6, round(UPPER_Z + .9, 6)], (.2, .28, .4, 1)),
         box('ground_cabinet', [4.7, -4.8, 0], [6.7, -3.5, 1.2], (.3, .5, .35, 1)),
         box('ground_desk', [-2, -4.6, 0], [0, -3.4, .8], (.55, .35, .2, 1)),
         box('ground_column', [1, 3.7, 0], [1.6, 4.3, 2.8], (.5, .52, .55, 1)),
-        box('upper_detour_box', [-6, -3.4, 1.6], [-5.5, -2.6, 2.5], (.85, .3, .15, 1)),
-        box('upper_cabinet', [-7.5, 3.5, 1.6], [-6.5, 5, 2.6], (.32, .45, .65, 1)),
+        box('upper_detour_box', [-6, -3.4, UPPER_Z], [-5.5, -2.6, round(UPPER_Z + .9, 6)], (.85, .3, .15, 1)),
+        box('upper_cabinet', [-7.5, 3.5, UPPER_Z], [-6.5, 5, round(UPPER_Z + 1.0, 6)], (.32, .45, .65, 1)),
     ]
-    for i in range(1, 11):
+    for i in range(1, STEP_COUNT + 1):
         boxes.append(box('step%02d' % i, [round(4 - .8 * i, 6), 0, 0],
-                         [round(4 - .8 * (i - 1), 6), 2, round(.16 * i, 6)],
+                         [round(4 - .8 * (i - 1), 6), 2, round(STEP_RISE * i, 6)],
                          (.65, .46, .24, 1)))
     if blocked:
         # This fills the entire fifth tread and rises beyond the test envelope.
-        boxes.append(box('stair_blocker', [0, -.1, .8], [.8, 2.1, 1.8], (.8, .15, .12, 1)))
+        boxes.append(box('stair_blocker', [0, -.1, round(STEP_RISE * 5, 6)],
+                         [.8, 2.1, round(UPPER_Z + .7, 6)], (.8, .15, .12, 1)))
     return {'schema': 'two_floor_geometry/v1', 'frame': 'map', 'world_frame': 'world',
             'map_to_world': [0, 0, 0, 0, 0, 0], 'boxes': boxes,
             'planning_envelope': {'radius_m': RADIUS, 'height_m': HEIGHT,
@@ -87,7 +91,7 @@ def scene_map(blocked=False):
     geo = geometry(blocked)
     by_name = {value['name']: value for value in geo['boxes']}
     surfaces = []
-    names = ['ground_floor'] + ['step%02d' % i for i in range(1, 11)] + ['upper_floor']
+    names = ['ground_floor'] + ['step%02d' % i for i in range(1, STEP_COUNT + 1)] + ['upper_floor']
     for name in names:
         item = by_name[name]
         lo, hi = item['min'], item['max']
@@ -102,7 +106,7 @@ def scene_map(blocked=False):
     for left, right in zip(surfaces, surfaces[1:]):
         kind = 'flat' if abs(left['z_reference'] - right['z_reference']) < 1e-9 else 'step'
         edge = {'to': right['surface_id'], 'kind': kind, 'bidirectional': True}
-        if kind == 'step': edge['max_step_height_m'] = .160001
+        if kind == 'step': edge['max_step_height_m'] = round(STEP_RISE + 1e-6, 6)
         left['edges'].append(edge)
     obstacles = [{'obstacle_id': b['name'], 'min': b['min'], 'max': b['max']}
                  for b in geo['boxes'] if b['name'] not in names]
@@ -146,10 +150,10 @@ def world_xml(blocked=False):
 
 
 def task(case):
-    points = {'upstairs': ([5, 1, 0], [-5.9, 1.1, 1.6]),
-              'downstairs': ([-6, 1, 1.6], [5.1, 1.1, 0]),
-              'upper_detour': ([-4.5, -3, 1.6], [-6.9, -2.9, 1.6]),
-              'blocked': ([5, 1, 0], [-5.9, 1.1, 1.6])}
+    points = {'upstairs': ([5, 1, 0], [-5.9, 1.1, UPPER_Z]),
+              'downstairs': ([-6, 1, UPPER_Z], [5.1, 1.1, 0]),
+              'upper_detour': ([-4.5, -3, UPPER_Z], [-6.9, -2.9, UPPER_Z]),
+              'blocked': ([5, 1, 0], [-5.9, 1.1, UPPER_Z])}
     start, goal = points[case]
     return {'schema_version': 1, 'task_id': 'two_floor_' + case,
             'map': {'map_id': 'two_floor_blocked' if case == 'blocked' else 'two_floor_nav', 'map_version': 1},

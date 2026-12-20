@@ -1,5 +1,7 @@
 # 3D 任务台（P3 可视化/操作面）
 
+> 最新更新时间：2026-12-20 CST。
+
 > 2026-11-13 从 `web/` 迁出：页面与静态资源在 `subprojects/console/console/ui/`，由宿主 agent 在
 > `:8780` 独立提供；官网 `web/` 只留文档。生成物 `ui/assets/data/`、`ui/assets/maps/`
 > 不入库，刷新/生成后即生效。
@@ -171,6 +173,7 @@ bash subprojects/console/console/start_agent.sh --start
   不依赖上游 save_map；不写 `data/maps` 受管面、不自动进规划地图库；不再有常驻 `mapping_save` 栈）。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
   `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。
+- **自建场景楼梯高度**：`two_floor_nav`（`open`/`blocked`）与 `demo_two_floor` 的楼梯单级高统一为 0.11 m（10 级，上层顶面 1.1 m）；统一测试场 `test_yard`、`stair_lab_*` 离线夹具和 NIST 外部标准网格夹具保持原级高。
 - **Gazebo world 覆盖**：`world_registry.json` 分三类登记全部 21 个 `.world`：
   - `worlds` 8（展示面）：`sim_m1` 可选 `m1_world`/`m1_world_v2`/`demo_two_floor`/`open`；
     `stairstudy`=`test_yard.world`（统一测试场：8 件单资产同场 2×4）；`sim_nist_s020x170`=

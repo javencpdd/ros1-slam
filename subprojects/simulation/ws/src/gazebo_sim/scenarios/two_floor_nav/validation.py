@@ -66,7 +66,7 @@ def collision_free(points, geometry):
     Support transfers remain the current kinematic step approximation.
     """
     half = [.225, .15, .1]
-    supports = {'ground_floor', 'upper_floor'} | {'step%02d' % i for i in range(1, 11)}
+    supports = {'ground_floor', 'upper_floor'} | {'step%02d' % i for i in range(1, scene.STEP_COUNT + 1)}
     for a, b in segments(points):
         for box in geometry['boxes']:
             lo = [box['min'][i] - half[i] for i in range(3)]
@@ -83,8 +83,8 @@ def collision_free(points, geometry):
 
 
 def level_visits(points):
-    return {i for i in range(11)
-            if any(abs(p[2] - .16 * i) <= .045 for p in points)}
+    return {i for i in range(scene.STEP_COUNT + 1)
+            if any(abs(p[2] - scene.STEP_RISE * i) <= .045 for p in points)}
 
 
 def validate_trace(value, case, app_result, interactive=False, task=None, custom=False):
@@ -227,7 +227,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
         require(distance(route[0], start) <= .4 and distance(route[-1], goal) <= .4, 'global path endpoints')
         collision_free(route, geometry)
         if not custom and case in ('upstairs', 'downstairs'):
-            require(level_visits(route) == set(range(11)), 'global path skipped a stair level')
+            require(level_visits(route) == set(range(scene.STEP_COUNT + 1)), 'global path skipped a stair level')
     for event in grouped['local_trajectory']:
         planned = event['payload'].get('trajectory')
         require(isinstance(planned, list) and len(planned) >= 2, 'local trajectory points missing')
@@ -238,7 +238,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
         p = list(xyz(e['payload']['xyz'])); p[2] -= .30; observed_model_points.append(p)
     collision_free(observed_model_points, geometry)
     if not custom and case in ('upstairs', 'downstairs'):
-        require(level_visits(points) == set(range(11)), 'execution did not visit every stair height')
+        require(level_visits(points) == set(range(scene.STEP_COUNT + 1)), 'execution did not visit every stair height')
     if not custom and case == 'upper_detour':
         require(max(abs(p[1] + 3) for p in points) >= .70, 'execution did not route around the declared box')
     return {'ok': True, 'scope': 'declared-map Gazebo kinematic planning; no physical gait',

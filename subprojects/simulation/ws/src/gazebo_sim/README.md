@@ -1,6 +1,6 @@
 # gazebo_sim（SIM 仿真域·测试台本体）
 
-> 最新更新时间：2026-12-15 CST。现行规划见仓库[v9.1 正式计划书](../../../../../note/计划书v9.1/README.md)；本次补写统一测试场 `test_yard.world`（8 件单资产同场，`stairstudy.launch` 默认）与 NIST 单夹具口径（原 `nist_stairs_120` 降 legacy 按需对照），历史指标仍只适用于各原记录。
+> 最新更新时间：2026-12-20 CST。现行规划见仓库[v9.1 正式计划书](../../../../../note/计划书v9.1/README.md)；本次补写统一测试场 `test_yard.world`（8 件单资产同场，`stairstudy.launch` 默认）与 NIST 单夹具口径（原 `nist_stairs_120` 降 legacy 按需对照），历史指标仍只适用于各原记录。
 
 **统一索引头**（模块导航；职责以本轮源码核对与原运行范围为准）
 层 `gazebo_sim`（仿真域，自 2026-11-14 起在 `subprojects/simulation/ws/src/`）｜ 角色 `SIM 仿真域（测试台本体）` ｜ Gazebo 世界、机体仿真描述、推进插件、M2 判据载体与全部仿真侧验收件都在这里；另含楼梯可行性离线预检旁路。
@@ -43,7 +43,7 @@ cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态�
 
 ## 完整两层规划测试世界
 
-新增 [two_floor_nav](scenarios/two_floor_nav/README.md)：16×12 m室内、1.6 m上层平台、10级楼梯（级高0.16 m、踏深0.8 m、宽2 m）、护栏与家具障碍。world、精确支撑格、体积障碍、私有registry、四个task/app从同一几何定义生成，不依赖本机data/maps/registry.json，不下载额外模型。
+新增 [two_floor_nav](scenarios/two_floor_nav/README.md)：16×12 m室内、1.1 m上层平台、10级楼梯（级高0.11 m、踏深0.8 m、宽2 m）、护栏与家具障碍。world、精确支撑格、体积障碍、私有registry、四个task/app从同一几何定义生成，不依赖本机data/maps/registry.json，不下载额外模型。
 
 默认命令只做离线配置/全局规划检查：`python3 -B scripts/sim/two_floor_nav.py --case upstairs`（从仓根执行）。实际运行使用同一入口的显式执行选项，按[场景说明](scenarios/two_floor_nav/README.md)登记窗口并通过原v8预检；上楼、下楼、楼上绕障和楼梯阻断均需过程trace验证。交付/运行证据见[场景记录](../../../../../note/进度/00_完整Gazebo规划场景_2026-11-06.md)。
 
@@ -64,6 +64,8 @@ cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态�
 不把 `test_yard.world` 当单场景），不换 world，也不更新静态导航图。它们是 **Gazebo SDF 世界/场景资产**，
 不是 MuJoCo 地图，也不是导航 support_map；MuJoCo 走 MJCF/`make_stairs_xml` 生成链，不加载这些 world。
 
+**楼梯级高统一口径（2026-12-20）**：除统一测试场 `test_yard.world` 外，项目自建 Gazebo 场景 `two_floor_nav`（`open`/`blocked`）与 `demo_two_floor.world` 的楼梯统一为单级高 **0.11 m**（10 级）；对应上层/夹层顶面随之为 1.1 m。统一测试场 `test_yard.world` 及其同源 `stairstudy` 单变量离线夹具 `stair_lab_*.world` 保留原多级高设计用于离线预检/回归；NIST 缩放件 `nist_stairs_120_s020x170` 是外部标准网格夹具（用于 P4/定位/集成对照），不在此次自建场景调整范围内，级高仍取原模型几何。
+
 **换 scene 为什么存在**：9 个 `stair_lab_*.world` 场景是 `stairstudy` 离线预检的受控自变量（`fixtures.py` 头：验证「坡度与台阶高分不开『可上楼梯 vs 矮墙』，能分的是踏步深度＋周期性」）；统一测试场 `test_yard.world` 把 8 个非空单资产同场摆放（`2 列 × 4 行`，`blank` 空控不入场）供 Console/可视化一屏查看，不改变离线单变量结论。`stairs_easy/mid/steep` 扫踏步深与级高，`wall_h045/h080` 是等高、无踏步的负样本，`ramp_envelope/sidewall_envelope` 分别去掉竖直段／只改 y 向厚度，`blank` 是空控（区分「世界件没加载，静默退化成纯地面」与「加载了但几何不对」，两者点云读数极像），`stairs_blocked_mid` 是第 5 级临时障碍。换场景＝在同一世界、同一机器人位姿／传感器／光照／静态地图下只变一个几何变量，前后读数才能归因到布景。
 
 **什么时候换（热插拔）**：感知／点云可行性预检、扫可判距离窗（`sweep.py` 的 8 个距离）、比较传感型号、Foxglove／gzclient 演示与截图、临时加撤障碍看局部反应。这些只看得见的模型，秒级切换、不重启 gzserver，适合扫 9 场景 × 多距离 × 多传感的组合。
@@ -82,8 +84,8 @@ scoped 读数，不是 formal/物理成功率。2026-12-15 起 Console 只展示
 推荐 NIST/m1 做 formal 前回归，另开一个许可明确的多层 demo 世界；真机/物理四足仍走 V8-X1/V8-X2。
 只验证 SLAM 时不需要 support_map/app/step 语义——这些是导航链的输入；09 演示线不消费它们。
 
-**既有多层 world（旧演示线）**：已有受控两层 `demo_two_floor.world`（12×8 m 底层、1.6 m 上层、
-10×0.16 m 楼梯、墙/家具特征），用于演示线 v1 的纯 SLAM survey；它**不是 rich 公开
+**既有多层 world（旧演示线）**：已有受控两层 `demo_two_floor.world`（12×8 m 底层、1.1 m 上层、
+10×0.11 m 楼梯、墙/家具特征），用于演示线 v1 的纯 SLAM survey；它**不是 rich 公开
 多层建筑**，也没有 support_map/app 导航链。AWS Hospital 已做导入探针（R1124）：单层 182 模型、
 两层 361、三层 540 可在 Gazebo 11 加载；R1125 大厅小环 + R1126 安全走廊 3 seeds 已跑单层 scoped，
 两层/三层未跑；未接专用 launch/support_map。另有顶层世界 m1/m1_v2/NIST 缩放（原始 NIST 降 legacy 按需对照）

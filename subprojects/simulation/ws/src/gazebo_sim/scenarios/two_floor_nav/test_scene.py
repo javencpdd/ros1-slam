@@ -126,8 +126,8 @@ class SceneTests(unittest.TestCase):
 
     def test_global_same_xy_different_floors_uses_every_step(self):
         m = scene.scene_map()
-        route = support_planner.plan(m, [-6, 1, 0], [-6, 1, 1.6], robot_radius_m=.35, robot_height_m=.5)
-        self.assertEqual({v[2] for v in route['path']}, {round(i * .16, 6) for i in range(11)})
+        route = support_planner.plan(m, [-6, 1, 0], [-6, 1, scene.UPPER_Z], robot_radius_m=.35, robot_height_m=.5)
+        self.assertEqual({v[2] for v in route['path']}, {round(i * scene.STEP_RISE, 6) for i in range(scene.STEP_COUNT + 1)})
         self.assertGreater(len(route['transitions']), 10)
 
     def test_local_replanning_up_down_and_around_box(self):
@@ -221,7 +221,7 @@ class SceneTests(unittest.TestCase):
     def test_complete_segment_collision_catches_safe_endpoints(self):
         geo = scene.geometry()
         with self.assertRaisesRegex(validation.ValidationError, 'intersects upper_detour_box'):
-            validation.collision_free([[-4.5, -3, 1.6], [-7, -3, 1.6]], geo)
+            validation.collision_free([[-4.5, -3, scene.UPPER_Z], [-7, -3, scene.UPPER_Z]], geo)
 
     def test_capture_overflow_invalid_clock_and_fresh_log_allocation(self):
         trace = Trace({}, limit=1); trace.record('x', {}, 0, 0); trace.record('x', {}, 1, 1)
@@ -256,10 +256,10 @@ class SceneTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cli.parse_pose('1,2,3')
         plan = cli.plan_case('upstairs', algorithm='pct', bt_tree='navigate_with_planner.xml',
-                             initial_pose=(-6.0, 1.0, 1.6, 0.0),
+                             initial_pose=(-6.0, 1.0, scene.UPPER_Z, 0.0),
                              goal_pose=(5.1, 1.1, 0.0, 0.0))
         self.assertTrue(plan['ok'])
-        self.assertEqual(plan['task']['start']['xyz'], [-6.0, 1.0, 1.6])
+        self.assertEqual(plan['task']['start']['xyz'], [-6.0, 1.0, scene.UPPER_Z])
         self.assertEqual(plan['task']['goal']['xyz'], [5.1, 1.1, 0.0])
         self.assertEqual(plan['task']['goal']['surface_hint'], 'ground_floor')
         with self.assertRaises(ValueError):
