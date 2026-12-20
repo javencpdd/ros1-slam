@@ -228,6 +228,24 @@ class MapV1Tests(unittest.TestCase):
             self.assertFalse(c['passable'], field)
             self.assertEqual(c['class'], 'blocked', field)
 
+    def test_bidirectional_edge_reverse_uses_target_cells(self):
+        support = support_map()
+        # Give low two cells (0,0),(1,0) and high only (1,0): pair differs by XY.
+        support['surfaces'][0]['cells'] = {'encoding': 'rle', 'runs': [[0, 0, 2]]}
+        support['surfaces'][1]['cells'] = {'encoding': 'rle', 'runs': [[0, 1, 1]]}
+        support['surfaces'][0]['footprint'] = {'min_x': 0., 'max_x': .2,
+                                               'min_y': 0., 'max_y': .1}
+        support['surfaces'][1]['footprint'] = {'min_x': .1, 'max_x': .2,
+                                               'min_y': 0., 'max_y': .1}
+        obs = observation([cell('low', ix=0, iy=0, z=0.0),
+                           cell('low', ix=1, iy=0, z=0.0),
+                           cell('high', ix=1, iy=0, z=.11)])
+        view = compile_direct(support=support, obs=obs)
+        self.assertTrue(view['edges'])
+        self.assertTrue(all(e['passable'] for e in view['edges']),
+                        [(e['direction'], e['reason']) for e in view['edges']])
+        self.assertTrue(any(e['direction'] == 'reverse' for e in view['edges']))
+
     def test_validate_rejects_digest_tamper_and_unknown_as_passable(self):
         view = compile_direct()
         tampered = copy.deepcopy(view)
@@ -351,6 +369,39 @@ class PcdGeometryTests(unittest.TestCase):
             loaded = map_v1.load_view(path, profile_path=PROFILE, policy_path=POLICY,
                                       scenario='x86_sim_fixture', now=1000.0)
             self.assertEqual(loaded['content_sha256'], view['content_sha256'])
+
+
+    def test_builder_cli_deterministic_and_atomic(self):
+        from navigation_traversability import builder
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            pcd = tmp / 'flat.pcd'
+            self.pcd_ascii(pcd, 20, 20, lambda x, y: 0.0, ceiling=True)
+            support = support_map(with_high=False)
+            support['surfaces'][0].update({
+                'z_reference': 0.0,
+                'cells': {'encoding': 'rle', 'runs': [[j, 10, 20] for j in range(0, 20)]},
+                'footprint': {'min_x': 1.0, 'min_y': 1.0, 'max_x': 2.0, 'max_y': 2.0},
+                'edges': []})
+            support['extent'] = {'width': 20, 'height': 20}
+            map_path = tmp / 'map.json'
+            map_path.write_bytes(map_v1.canonical_bytes(support))
+            before = map_path.read_bytes()
+            out1, out2 = tmp / 'v1.json', tmp / 'v2.json'
+            obs1 = tmp / 'o1.json'
+            args = ['--support-map', str(map_path), '--pcd', str(pcd),
+                    '--profile', str(PROFILE), '--policy', str(POLICY),
+                    '--scenario', 'x86_sim_fixture', '--stamp', '999',
+                    '--max-age-s', '10']
+            self.assertEqual(builder.main(args + ['--out', str(out1),
+                                                  '--observation-out', str(obs1)]), 0)
+            self.assertEqual(builder.main(args + ['--out', str(out2)]), 0)
+            self.assertEqual(out1.read_bytes(), out2.read_bytes())
+            self.assertEqual(map_path.read_bytes(), before)
+            loaded = map_v1.load_view(out1, profile_path=PROFILE, policy_path=POLICY,
+                                      scenario='x86_sim_fixture', now=1000.0)
+            self.assertEqual(loaded['schema'], 'traversability_map/v1')
+            self.assertTrue(obs1.is_file())
 
 
 class LiveEvaluationTests(unittest.TestCase):

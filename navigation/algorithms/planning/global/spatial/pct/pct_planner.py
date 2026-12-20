@@ -26,14 +26,16 @@ except ModuleNotFoundError:
     from navigation_geometry import cell_snap, contains_xy, surface_cells
 
 try:
-    from navigation_traversability.map_v1 import verify_view_for_map, MapError  # noqa: E402
+    from navigation_traversability.map_v1 import (  # noqa: E402
+        verify_view_for_map, verify_path_points, MapError)
 except ModuleNotFoundError:
     _TRAV = next((p / 'navigation/algorithms/common/traversability'
                   for p in Path(__file__).resolve().parents
                   if (p / 'navigation/algorithms').is_dir()), None)
     if _TRAV is not None:
         sys.path.insert(0, str(_TRAV))
-    from navigation_traversability.map_v1 import verify_view_for_map, MapError  # noqa: E402
+    from navigation_traversability.map_v1 import (  # noqa: E402
+        verify_view_for_map, verify_path_points, MapError)
 
 try:
     import route_contract
@@ -474,6 +476,10 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
                            'obstacle_count': len(obstacles)},
             }
             if traversability_map is not None:
+                try:
+                    verify_path_points(traversability_map, result['path'], resolution)
+                except MapError as error:
+                    raise PlannerError(error.code, str(error))
                 result['traversability'] = {
                     'schema': traversability_map.get('schema'),
                     'view_id': traversability_map.get('view_id'),

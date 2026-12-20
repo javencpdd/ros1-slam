@@ -259,6 +259,22 @@ class LocalViewTests(unittest.TestCase):
         self.assertTrue(shared['stop_latched'])
 
 
+class TrajectoryLimitTests(unittest.TestCase):
+    def test_kinematics_limits_use_view_resolved_values(self):
+        import trajectory_validation as tv
+        ok = [(0., 0., 0., 0.), (0.1, 0., 0.02, 0.5)]
+        self.assertEqual(tv.check_kinematics_limits(ok, .12, 15.0, 1.0), [])
+        step = [(0., 0., 0., 0.), (0., 0., .13, 0.5)]
+        self.assertIn('E_TRAJ_STEP',
+                      [v[0] for v in tv.check_kinematics_limits(step, .12, 15.0, 1.0)])
+        steep = [(0., 0., 0., 0.), (0.1, 0., 0.03, 0.5)]
+        self.assertIn('E_TRAJ_SLOPE',
+                      [v[0] for v in tv.check_kinematics_limits(steep, .12, 15.0, 1.0)])
+        fast = [(0., 0., 0., 0.), (0.2, 0., 0., 0.01), (0.4, 0., 0., 0.1)]
+        self.assertIn('E_TRAJ_DECEL',
+                      [v[0] for v in tv.check_kinematics_limits(fast, .12, 15.0, 1.0)])
+
+
 class ScanBridgeStrictTests(unittest.TestCase):
     def test_no_straight_line_fallback_without_global_path(self):
         self.assertEqual(scan_bridge.reference_points([], (0., 0., 0.), (2., 0., 0.)), [])
@@ -278,6 +294,25 @@ class ScanBridgeStrictTests(unittest.TestCase):
                                                       route_ok=False), (0., 0.))
         self.assertEqual(scan_bridge.command_velocity(.4, .1, 0., False, True,
                                                       route_ok=True), (.4, .1))
+
+    def test_bridge_view_and_live_helpers_fail_closed(self):
+        mapping = two_layer_map()
+        obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
+                           cell('high', 0, 0, .11, step_height_m=.11)])
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        self.assertIsNone(scan_bridge.view_path_error(
+            view, [(.05, .05, 0.0), (.05, .05, .11)], .1))
+        self.assertEqual(scan_bridge.view_path_error(
+            view, [(.15, .05, 0.0)], .1), 'E_TRAV_VIEW_BLOCKED')
+        live_ok = evaluate_live(view, obs, now=1000.0)
+        self.assertIsNone(scan_bridge.live_path_error(
+            view, live_ok, [(.05, .05, 0.0), (.05, .05, .11)], .1))
+        held = dict(live_ok, status='hold', reason='observation_expired')
+        self.assertEqual(scan_bridge.live_path_error(
+            view, held, [(.05, .05, 0.0)], .1), 'E_TRAV_LIVE_HOLD')
+        self.assertIsNotNone(scan_bridge.live_path_error(
+            view, live_ok, [(.15, .05, 0.0)], .1))
 
     def test_static_unknown_stays_locked_under_fresh_live_passable(self):
         mapping = two_layer_map()

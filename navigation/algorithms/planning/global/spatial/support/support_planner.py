@@ -149,6 +149,7 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
     view_index = None
     if traversability_map is not None:
         try:
+            from navigation_traversability.map_v1 import verify_path_points
             view_index = verify_view_for_map(traversability_map, value)
         except MapError as error:
             raise PlannerError(error.code, str(error))
@@ -479,6 +480,10 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
             if min_clearance_m is not None:
                 result.setdefault('policy', {})['min_clearance_m'] = min_clearance_m
             if traversability_map is not None:
+                try:
+                    verify_path_points(traversability_map, result['path'], resolution)
+                except MapError as error:
+                    raise PlannerError(error.code, str(error))
                 result['traversability'] = {
                     'schema': traversability_map.get('schema'),
                     'view_id': traversability_map.get('view_id'),

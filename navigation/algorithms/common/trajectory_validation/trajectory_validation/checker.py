@@ -37,7 +37,8 @@ class CheckerError(Exception):
 
 def check(map_value, trajectory, z_tol=0.1, min_clearance=0.2, max_step=None,
           time_budget=None, resolution=None, expected_map_version=None,
-          max_step_height=0.2, robot_radius=None, robot_height=None):
+          max_step_height=0.2, robot_radius=None, robot_height=None,
+          max_slope_deg=None):
     """trajectory＝[(x, y, z[, t]), ...]；返回 {'ok', 'violations', 'checked_points'}。
 
     ok=False 时 violations 逐条 (code, index, detail)——被拒轨迹不算规划成功（A5 面），
@@ -59,13 +60,13 @@ def check(map_value, trajectory, z_tol=0.1, min_clearance=0.2, max_step=None,
     max_step = max_step if max_step is not None else 2.5 * resolution
 
     surfaces = [s for s in map_value['surfaces'] if s['traversability'] == 'supported']
-    # 有向边集合（单向边只登记声明方向）
-    edges = set()
+    # 有向边集合（单向边只登记声明方向），保留边类型与声明限额
+    edges = {}
     for s in map_value['surfaces']:
         for e in s['edges']:
-            edges.add((s['surface_id'], e['to']))
+            edges[(s['surface_id'], e['to'])] = e
             if e['bidirectional']:
-                edges.add((e['to'], s['surface_id']))
+                edges[(e['to'], s['surface_id'])] = e
 
     surface_by_id = {s['surface_id']: s for s in surfaces}
 
@@ -82,7 +83,10 @@ def check(map_value, trajectory, z_tol=0.1, min_clearance=0.2, max_step=None,
                     and edge.get('max_step_height_m', 0.) <= max_step_height + 1e-9):
                 result.add(target['surface_id'])
             elif edge.get('kind') == 'slope':
-                result.add(target['surface_id'])
+                if max_slope_deg is None or (
+                        edge.get('max_slope_deg', max_slope_deg)
+                        <= max_slope_deg + 1e-9):
+                    result.add(target['surface_id'])
         return result
 
     def boundary_distance(surface, x, y):
@@ -154,10 +158,20 @@ def check(map_value, trajectory, z_tol=0.1, min_clearance=0.2, max_step=None,
             step = math.hypot(x - prev[0], y - prev[1])
             if surface is not None and prev_surface is not None:
                 if surface['surface_id'] != prev_surface['surface_id']:
-                    if (prev_surface['surface_id'], surface['surface_id']) not in edges:
+                    edge = edges.get((prev_surface['surface_id'], surface['surface_id']))
+                    if edge is None:
                         violations.append(('E_TRAJ_TRANSITION', index,
                                            '%s→%s 无显式边' % (prev_surface['surface_id'],
                                                                  surface['surface_id'])))
+                    elif max_slope_deg is not None and edge.get('kind') == 'slope':
+                        dxy = math.hypot(x - prev[0], y - prev[1])
+                        dz = abs(z - prev[2])
+                        slope = (90.0 if dxy <= 1e-9 else
+                                 math.degrees(math.atan2(dz, dxy)))
+                        if slope > max_slope_deg + 1e-6:
+                            violations.append(('E_TRAJ_SLOPE', index,
+                                               '跨面坡角 %.1f° > %.1f°' %
+                                               (slope, max_slope_deg)))
                 elif step > max_step:
                     violations.append(('E_TRAJ_DISCONTINUITY', index,
                                        '同面步距 %.2f > %.2f' % (step, max_step)))

@@ -94,12 +94,18 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         except MapError as error:
             raise LocalError(error.code, str(error))
         limits = (traversability_map.get('capability') or {}).get('limits') or {}
+        conditions = limits.get('conditions') or {}
         try:
             max_step = min(max_step, float(limits['max_step_height_m']))
             max_slope = min(max_slope, float(limits['max_slope_deg']))
+            radius = max(config.radius_m, float(limits['circumscribed_radius_m']))
+            height = max(config.height_m, float(limits['height_m']))
+            lateral = float(conditions.get('lateral_margin_m', 0.0))
+            clearance = max(config.clearance_m, lateral)
         except (KeyError, TypeError, ValueError):
-            raise LocalError('E_TRAV_VIEW_INVALID', 'view lacks resolved step/slope limits')
-        config = replace(config, max_step_m=max_step, max_slope_deg=max_slope)
+            raise LocalError('E_TRAV_VIEW_INVALID', 'view lacks resolved limits')
+        config = replace(config, max_step_m=max_step, max_slope_deg=max_slope,
+                         radius_m=radius, height_m=height, clearance_m=clearance)
     if not isinstance(obstacles, (list, tuple)):
         raise LocalError('E_LOCAL_INPUT', 'obstacles must be a list of box predictions')
     static_boxes = list(map_value.get('obstacles') or [])
@@ -444,7 +450,8 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                                 max_step=config.max_speed_mps * config.tick_s + 1e-9,
                                 time_budget=config.horizon_s, expected_map_version=map_value['map_version'],
                                 max_step_height=config.max_step_m,
-                                robot_radius=config.radius_m, robot_height=config.height_m)
+                                robot_radius=config.radius_m, robot_height=config.height_m,
+                                max_slope_deg=config.max_slope_deg)
     except checker.CheckerError as error:
         raise LocalError('E_LOCAL_CHECKER', str(error))
     if not verdict['ok']:
@@ -464,13 +471,25 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                                     time_budget=config.horizon_s,
                                     expected_map_version=map_value['map_version'],
                                     max_step_height=config.max_step_m,
-                                    robot_radius=config.radius_m, robot_height=config.height_m)
+                                    robot_radius=config.radius_m, robot_height=config.height_m,
+                                    max_slope_deg=config.max_slope_deg)
             if relaxed['ok']:
                 verdict = relaxed
                 verdict['first_point_assoc_tol'] = config.support_assoc_tol_m
         if not verdict['ok']:
             raise LocalError('E_LOCAL_CHECKER', repr(verdict['violations']))
-    if robot_profile is not None:
+    if traversability_map is not None:
+        try:
+            limits = (traversability_map.get('capability') or {}).get('limits') or {}
+            violations = checker.check_kinematics_limits(
+                points, max_step, max_slope,
+                float((limits.get('brake') or {})['max_decel_mps2']))
+        except (capability.CapabilityError, KeyError, TypeError, ValueError) as error:
+            code = getattr(error, 'code', 'E_TRAV_VIEW_INVALID')
+            raise LocalError(code, str(error))
+        if violations:
+            raise LocalError('E_LOCAL_KINEMATICS', repr(violations))
+    elif robot_profile is not None:
         try:
             violations = checker.check_kinematics(points, robot_profile)
         except capability.CapabilityError as error:

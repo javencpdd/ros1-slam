@@ -1,4 +1,7 @@
 <launch>
+  <arg name="double_cylinder_radius" default="0.18"/>
+  <arg name="double_cylinder_offset" default="0.12"/>
+  <arg name="body_height" default="0.30"/>
   <arg name="is_real_world"/>
   <arg name="navi_mode"/>
   <arg name="sensor_type"/>
@@ -56,12 +59,12 @@
     <!-- Lite3 自碰撞双圆柱包络（官方 URDF 实测）:
          TORSO 碰撞盒 0.5x0.1x0.12 与 0.25x0.2x0.12, 髋关节 y=+-0.159, 腿外摆余量
          包络: 长 = 2*offset + 2*radius = 0.60m, 宽 = 2*radius = 0.36m -->
-    <param name="grid_map/double_cylinder_radius" value="0.18" />
-    <param name="grid_map/double_cylinder_offset" value="0.12" />
+    <param name="grid_map/double_cylinder_radius" value="$(arg double_cylinder_radius)" />
+    <param name="grid_map/double_cylinder_offset" value="$(arg double_cylinder_offset)" />
     <param name="grid_map/obstacles_inflation_z_up" value="0.1" />
     <param name="grid_map/obstacles_inflation_z_down" value="0.1" />
     <!-- Lite3 站立机体高度（官方 URDF: 大腿 0.20 + 小腿 0.21, 典型站立髋高约 0.30） -->
-    <param name="grid_map/body_height" value="0.30" />
+    <param name="grid_map/body_height" value="$(arg body_height)" />
 
     <!-- depth camera intrinsics -->
     <param name="grid_map/cx" value="$(arg cx)"/>

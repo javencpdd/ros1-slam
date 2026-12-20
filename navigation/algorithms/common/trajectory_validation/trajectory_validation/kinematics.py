@@ -18,14 +18,20 @@ KinematicsError = CapabilityError
 def check_kinematics(trajectory, robot_profile, slope_tol_deg=1e-6):
     """时戳轨迹 [(x,y,z[,t]),...] 对 robot.v1 能力/制动上限核验；返回违例列表。"""
     validated_robot(robot_profile)
+    max_step = usable(robot_profile['capability']['max_step_height_m'], 'max_step_height_m')
+    max_slope = usable(robot_profile['capability']['max_slope_deg'], 'max_slope_deg')
+    max_decel = usable(robot_profile['brake'], 'brake.max_decel_mps2')
+    return check_kinematics_limits(trajectory, max_step, max_slope, max_decel,
+                                   slope_tol_deg=slope_tol_deg)
+
+
+def check_kinematics_limits(trajectory, max_step, max_slope, max_decel,
+                            slope_tol_deg=1e-6):
+    """Check timestamps/step/slope/brake against already-resolved limits."""
     if len(trajectory) < 2:
         raise CapabilityError('E_ENF_TRAJ_TOO_SHORT', '运动学核验至少两个点')
     if any(len(p) < 4 for p in trajectory):
         raise CapabilityError('E_ENF_NEED_TIMESTAMPS', '运动学核验需带时戳轨迹')
-    max_step = usable(robot_profile['capability']['max_step_height_m'], 'max_step_height_m')
-    max_slope = usable(robot_profile['capability']['max_slope_deg'], 'max_slope_deg')
-    max_decel = usable(robot_profile['brake'], 'brake.max_decel_mps2')
-
     violations = []
     prev_v = None
     for index in range(1, len(trajectory)):
@@ -54,4 +60,4 @@ def check_kinematics(trajectory, robot_profile, slope_tol_deg=1e-6):
     return violations
 
 
-__all__ = ['KinematicsError', 'check_kinematics']
+__all__ = ['KinematicsError', 'check_kinematics', 'check_kinematics_limits']

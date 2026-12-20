@@ -227,10 +227,8 @@ def resolve_capability(profile_path, policy_path, scenario=None,
     return {
         'robot_id': profile['robot_id'],
         'model': profile.get('model'),
-        'profile_path': str(profile_path),
         'profile_sha256': profile_sha,
         'policy_id': policy.get('policy_id'),
-        'policy_path': str(policy_path),
         'policy_sha256': policy_sha,
         'capability_version': profile_sha,
         'execution_domain': execution_domain,
@@ -334,7 +332,8 @@ def _cell_z(obs, surface, cell, resolution):
 
 def _evaluate_transition(edge, pair, source_surface, target_surface, cell_results,
                          obs, resolution, limits):
-    source, target = edge['from'], edge['to']
+    source = source_surface['surface_id']
+    target = target_surface['surface_id']
     a_cell, b_cell = pair
     a_eval = cell_results.get((source, int(a_cell[0]), int(a_cell[1])))
     b_eval = cell_results.get((target, int(b_cell[0]), int(b_cell[1])))
@@ -606,6 +605,35 @@ class ViewIndex(object):
     def edge_passable(self, from_surface, from_cell, to_surface, to_cell):
         edge = self.edge(from_surface, from_cell, to_surface, to_cell)
         return bool(edge and edge.get('class') == 'passable' and edge.get('passable'))
+
+
+def verify_path_points(view, points, resolution, *, allow_unknown=False):
+    """Final fail-closed check: every route point must hit a passable view cell."""
+    if isinstance(resolution, bool) or not isinstance(resolution, (int, float)) \
+            or not math.isfinite(resolution) or resolution <= 0:
+        raise MapError('E_TRAV_VIEW_INVALID', 'resolution must be positive for route check')
+    index = ViewIndex(view)
+    layers = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
+              for layer in view.get('layers') or []}
+    for number, point in enumerate(points or []):
+        if not isinstance(point, (list, tuple)) or len(point) < 3:
+            raise MapError('E_TRAV_VIEW_BLOCKED', 'route point %d malformed' % number)
+        x, y, z = float(point[0]), float(point[1]), float(point[2])
+        sid = point[3] if len(point) >= 4 and isinstance(point[3], str) else None
+        if sid is None:
+            if not layers:
+                raise MapError('E_TRAV_VIEW_BLOCKED', 'view has no layers')
+            sid = min(sorted(layers), key=lambda name: abs(layers[name] - z))
+        ix = int(math.floor(x / resolution + 1e-9))
+        iy = int(math.floor(y / resolution + 1e-9))
+        cell = index.cell(sid, ix, iy)
+        if allow_unknown and cell and cell.get('class') == 'unknown':
+            continue
+        if not (cell and cell.get('class') == 'passable' and cell.get('passable')):
+            raise MapError('E_TRAV_VIEW_BLOCKED',
+                           'route point %d hits non-passable cell %s(%d,%d)' %
+                           (number, sid, ix, iy))
+    return True
 
 
 def passable_cells(view):
