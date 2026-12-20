@@ -1,9 +1,0 @@
-## post-rename package-name scan（期望 0）
-0
-## 白名单分类（残留 token 说明）
-1) T-04 待改：/lite3/* 与 /v8/* 话题、v8.* 组件 ID、ID 派生 manifest/fixture 文件名（manifest_*_lite3*.json、robot_lite3_*.json、v8.fw.*）
-2) 硬件专名：lite3_planar / lite3_planar_drive（模型与库/目标名）、Lite3.urdf/Lite3_prim.urdf、lite3-01 主机名、lite3.local 邮箱、lite3_ros_bridge 真机部署进程名、robot_extrinsics 的 robot_id（已统一为 robot）
-3) 数据资产（data/ 不在本卡 scope）：data/maps/lite3.pcd 及日志备份名
-4) 历史/退役叙事：lite3_navigation（2D 已退役）、registry 历史注记、note/进度/v8 与旧段、.gitignore 历史路径
-5) 研究代号：subprojects/locomotion_lab/**/a5_v8x1_*、regression/a5_v8x1_*
-6) 冻结/探针：scripts/verify/v3_isolation.sh（哈希冻结基准）、nav_isolation 的 LEGACY_SHA、v_scan_launch_expand 的拼接 legacy token、v_deferred_clause_scan 的 /lite3_ 扫描面、fixtures original_v8_required（ID 相关字段）

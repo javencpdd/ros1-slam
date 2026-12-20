@@ -1,7 +1,0 @@
-{
-  "ok": false,
-  "judge_rc": 1,
-  "install_prefix": "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/install",
-  "generated_at": "2026-12-18T17:00:40",
-  "summary": "项            判定       读数                                                         备注\n1 正常导航       PASS     gt=0.002 m est=0.049                                       frames=585 travel=1.450 bt=reached seq=1\n2 障碍安全       PASS     A2=PASS A=PASS B=PASS C=PASS D=PASS                        在线PASS(zero=1.97s,pen=0)\n3 定位失效       FAIL     delay=0.000 s coast=0.000 m after_v=0.0 恢复不动 新任务未解锁        nodes=9\n4 取消安全       PASS     ack=2:cancelled zero=11.78 s sim move5s=0.006 m after_v=0.0 replay=PASS\n————————————————————————————————————————————————————————————————————————————————————————————————————\n四项：3 PASS / 1 未通过\n"
-}

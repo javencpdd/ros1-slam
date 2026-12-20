@@ -1,8 +1,0 @@
-2026-12-18 20:19:56 CST
-PID=850891
-/api/health -> 200 {"ok": true, "stacks": 13}
-/api/scenarios -> 200 {"ok": true, "schema": "console_scenarios/v1", "scenarios": [{"id": "two_floor", "label": "two_floor 两层支撑图", "description": "两层支撑图 3D 全链
-/api/capability/summary -> 200 {"ok": true, "generated_at": "2026-12-18T20:19:56", "terrains": [{"id": "flat", "label": "平地", "length_m": 4.0, "slope_deg": 0.0, "step_height_m": 0.0, "des
-/api/whoami -> 200 {"ok": true, "local": true, "reason": "loopback", "client": "127.0.0.1", "host": "jack", "capabilities": {"task_api": true, "teleop": false, "note": "browser wr
-    PID                  STARTED CMD
- 850891 Fri Dec 18 20:19:53 2026 python3 /home/jack/ysc-code/ros1-slam/subprojects/console/console/agent.py --bind 127.0.0.1 --port 8780

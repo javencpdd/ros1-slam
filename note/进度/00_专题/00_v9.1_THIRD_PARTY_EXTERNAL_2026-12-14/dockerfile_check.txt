@@ -1,9 +1,0 @@
-## named-context 最小实验（/tmp/ctx_t20261214_06）
-docker buildx build --build-context thirdparty=/home/jack/ros1-slam-archive/third_party -f Dockerfile.min .
-→ 结果 rc=0；COPY --from=thirdparty navigation/vendored/README.md 成功、RUN head 读到仓内内容（构建日志内 DONE）
-
-## 真 Dockerfile 静态检查
-docker buildx build --check --build-context thirdparty=… -f docker/Dockerfile . → rc=0（仅 FROM 变量类提示，无语法错误）
-
-## 未做
-完整镜像重建：未验（本卡只要求 plan 级 + Dockerfile 参数正确；完整重建另卡）
