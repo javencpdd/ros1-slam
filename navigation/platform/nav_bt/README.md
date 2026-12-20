@@ -8,9 +8,9 @@ is reimplemented in this package.
 
 ## Package name and portability (2026-11-23)
 
-`lite3` in this package name denotes the **deployment domain** and a historical
-package name. It does **not** mean the BT orchestration algorithm must depend on
-Lite3 hardware.
+The package name is `nav_bt`; `lite3` appears only in historical package
+references and denoted the **deployment domain**. It does **not** mean the BT
+orchestration algorithm must depend on Lite3 hardware.
 
 - The manifest component ID `nav.fw.bt_console` is the more general logical identity.
 - Current code still carries Lite3-specific default bindings (see `stop_topic`),

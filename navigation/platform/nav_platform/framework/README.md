@@ -70,9 +70,9 @@ Assembly 真正启动进程，条件就绪/失败清理/运行健康/停止链�
 
 ## 运行模式与机器人身份
 
-app/graph 成对声明 `execution_mode: simulation|real_robot` 与 `robot_id`；真实模板固定 `real_robot/lite3`，M20 尚无运行后端。组件 v3 的 `execution.robot_id: null` 显式表示不绑定机器人；缺声明代表未知，不能推导硬件支持。evidence、tags、CPU 架构与执行许可均不替代模式声明。
+app/graph 成对声明 `execution_mode: simulation|real_robot` 与 `robot_id`；真实模板固定 `real_robot/robot`，M20 尚无运行后端。组件 v3 的 `execution.robot_id: null` 显式表示不绑定机器人；缺声明代表未知，不能推导硬件支持。evidence、tags、CPU 架构与执行许可均不替代模式声明。
 
-`prepare_execution()` 在环境修改、mkdir、日志文件、包发现、ROS 导入或 Popen 前完成选图、载体映射、参数填充、图/安全/域检查。`--real` 必须与显式 real_robot/lite3 app 一致，复用现场 master；Gazebo/GT/未知后端、错误机器人或仿真组件会拒绝。CLI 的 `--real` 不请求 Gazebo；`--no-gazebo` 只用于 simulation，不能让 Lite3 模板伪装成容器仿真。
+`prepare_execution()` 在环境修改、mkdir、日志文件、包发现、ROS 导入或 Popen 前完成选图、载体映射、参数填充、图/安全/域检查。`--real` 必须与显式 real_robot/robot app 一致，复用现场 master；Gazebo/GT/未知后端、错误机器人或仿真组件会拒绝。CLI 的 `--real` 不请求 Gazebo；`--no-gazebo` 只用于 simulation，不能让真机模板伪装成容器仿真。
 
 Assembly（含自定义命令工厂）、独立 default_command、三条 hotswap apply 和可执行 render_launch 均复核同一守卫。graph.check 的独立快照保存原始图输入、所选组件摘要与报告摘要，组件摘要进入 graph digest；render_plan/launch 必须复核该原始绑定，旧无绑定报告须重新 check，不能用变化后的 catalog 为旧报告重新盖章。计划保存独立组件摘要及 `execution_sha256`，绑定上下文、catalog 和选中组件身份；检查后修改 catalog/模式/机器人会拒绝。该摘要用于兼容一致性，不是操作许可或完整计划认证。热替换不能改变部署身份，记录与新旧实例不符时在停旧进程/回调/工厂之前拒绝。
 

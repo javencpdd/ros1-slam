@@ -42,6 +42,12 @@
 - 功能性遗留字面量保留：`test_platform_dependency_policy.py` 的 `FORBIDDEN = ('v8_algorithm', 'nav_grid', 'simulation')`（旧依赖包名守卫）；`scripts/verify/v_platform_install_smoke.py` 的 `legacy_source_present` 检查旧源码路径 `/opt/ros1-slam/ws/src/90_platform/v8_platform`（用于确认容器未挂旧源码）；`gazebo_sim` 资产 `.world` 中 `<visual name="v8">`/`v80…v89` 为几何可视对象编号，与版本名无关，未改。
 - 作用域外仍余若干历史切片式 docstring/注释（如 `runtime/hotswap.py` 首行），本卡不越界修改；如需进一步中性化，另开任务卡按白名单处理。
 
+## 独立 L1 复核与低项处置
+
+- 首轮独立 L1（`L1_独立复核报告.md`，被审提交 `f20fef6dbc10c10c6cd9b3a2853370de212a78bc`）：结论 PASS，blocker 0 / medium 0 / low 4 / info 4。
+- 白名单内低项 L-01（`framework/README.md` 仍写 `real_robot/lite3`）、L-02（`gazebo_sim/README.md` 与 `m2_mapping.launch` 的 `v8`/`V8-X1` 文字）、L-03（`nav_bt/README.md` 的旧包名说明）已在后续文档订正提交处理；仅文档/注释，不改逻辑与配置。
+- 低项 L-04（白名单外活跃源码/文档仍有历史切片号等文字，约 118 行/73 文件）按任务卡红线不越界修改，留待后续按白名单另卡清理；本卡保留边界中的历史链接与资产名不变。
+
 ## 验证读数
 
 - 语法/静态：修改的 14 个 `.py` 经内存 `compile()` 通过（`PY_SYNTAX_OK 14`）；`bash -n subprojects/simulation/ws/src/gazebo_sim/scripts/m2_env_probe.sh` 通过；`git diff --check` rc=0。

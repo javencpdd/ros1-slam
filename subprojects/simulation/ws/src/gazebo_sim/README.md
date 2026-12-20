@@ -30,7 +30,7 @@
 | 离线预检夹具（不作 Console 页面选项） | `stairstudy/{fixtures,precheck,sweep,bandstudy}.py` ＋ `assets/maps/fixtures/stair_lab_*.world`（九件单变量/空控 Gazebo 夹具，含 blank 对照，仍可用 `world_file:=` 单件启动） |
 | 探针小件 | `scripts/m2_tf_fresh.py`、`m2_cmd_relay.py`、`m2_pose_source_audit.py`、`wait_sim_clock.sh` |
 
-**载体边界**：当前 M1/M2 xacro 默认 `driveMode=dynamic`，使用 `SetLinearVel`/`SetAngularVel` 的动态平面方盒；不是四足步态。v8 `gazebo_carrier3d` 是另一种运动学载体，MuJoCo 接触执行见 [dynamics]( ../../../locomotion_lab/dynamics/README.md)。三者的执行和验收证据不能互代。传感器外参/扫描覆盖应取实际装配，不沿用早期 gen0 数字代表现态。
+**载体边界**：当前 M1/M2 xacro 默认 `driveMode=dynamic`，使用 `SetLinearVel`/`SetAngularVel` 的动态平面方盒；不是四足步态。`gazebo_carrier3d` 是另一种运动学载体，MuJoCo 接触执行见 [dynamics]( ../../../locomotion_lab/dynamics/README.md)。三者的执行和验收证据不能互代。传感器外参/扫描覆盖应取实际装配，不沿用早期 gen0 数字代表现态。
 
 **当前驱动口径（R1109/R1113）**：URDF 实际 `driveMode=dynamic`；插件 beat 实测
 cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态平面方盒＋Gazebo 接触**，
@@ -81,7 +81,7 @@ scoped 读数，不是 formal/物理成功率。2026-12-15 起 Console 只展示
 
 **Rich world 不是替代品**：多层室内 world 可用于感知/SLAM/演示，但视觉/碰撞网格不等于 support_map；
 换世界后仍要声明地面/踏面、step 边、z 和足迹交叠，低台阶高度只是参数之一，还需 >0.18 m 的负控。
-推荐 NIST/m1 做 formal 前回归，另开一个许可明确的多层 demo 世界；真机/物理四足仍走 V8-X1/V8-X2。
+推荐 NIST/m1 做 formal 前回归，另开一个许可明确的多层 demo 世界；真机/物理四足不在本仿真线验收范围。
 只验证 SLAM 时不需要 support_map/app/step 语义——这些是导航链的输入；09 演示线不消费它们。
 
 **既有多层 world（旧演示线）**：已有受控两层 `demo_two_floor.world`（12×8 m 底层、1.1 m 上层、
