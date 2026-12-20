@@ -1,0 +1,12 @@
+[22:12:04] == [0] 环境预检 ==
+起前 11313 监听=0（须 0，否则先停旧栈）
+[22:12:04] == [1] roscore 11313 ==
+[22:12:06] == [2] scan_nav_sim（profile=ramp，单入口全链）==
+[22:12:40] == [7] BT 发目标并判到达 ==
+probe = /opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/bt_scan_probe.py
+{"verdict": "FAIL", "reason": "timeout without outcome=reached", "goal": [1.5, 0.0], "path_points": 120, "ready_s": 6.31, "reached_s": null, "dist_end_m": 16901.373, "arrived": false, "outcome": "", "outcome_seq": 0, "planner_mode": "signal", "events": [["arrival_reset", "", 0], ["arrival_start", "", 120], ["path_ready", "", 120]]}
+FSM 迁移行=514 ⇒ /tmp/scan_nav_c928_ramp/fsm_transitions.log（诊断，不入判定）
+SCAN-BT 结论 = FAIL|BT/SCAN 集成未达成（见 probe.json）
+[22:16:42] -- teardown --
+残留进程: (空=净)
+11313 监听: 0

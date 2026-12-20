@@ -1,0 +1,6 @@
+generation=c928e1768349b1adccd0766b27d4f23cb2ef55fe6ff847553e98a198a250dab4
+entry=/opt/ros1-slam/navigation/algorithms/planning/local/spatial/scan/verify/v_scan_bt.sh
+profile=flat command=SCAN_BT_PROFILE=flat SCAN_WS_SETUP=.../c928.../install/setup.bash; rc=0; verdict=PASS; outcome=reached; goal=(-0.474,3.598); reached_s=30.01; dist_end_m=0.029
+profile=ramp attempt1 command=SCAN_BT_PROFILE=ramp ...; rc=1; verdict=FAIL; reason=timeout without outcome=reached; initial scan start=(0.123,4.8e-5,-1.05, -0.123,0.0215,-0.667) (robot slid/tilted on ramp before goal; dynamic feasibility acceleration warnings; no path accepted until late); dist_end_m=16901.373
+profile=ramp retry command=SCAN_BT_PROFILE=ramp ...; rc=0; verdict=PASS; outcome=reached; goal=(1.5,0.0); reached_s=16.32; dist_end_m=0.022; initial scan start=(0.0523,-0.00198,-0.355, 0.0167,0.00856,-0.462)
+note=旧路径回归使用 scan_bt_bridge/scan_planner（非视图策略）；attempt1 失败如实归档，不冒充；新策略 scan_nav 未接线，preflight fail-closed 拒绝，NOT_RUN。

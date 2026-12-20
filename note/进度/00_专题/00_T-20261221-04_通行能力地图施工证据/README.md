@@ -44,6 +44,7 @@
   | r1 | pct | scan_planner | True | `evidence/runtime/r1/pct_scan_planner/result.json` |
   | r2 | pct | scan_planner | True | `evidence/runtime/r2/pct_scan_planner/result.json` |
   8 次均 `app_rc=0`、`preflight_rc=0`、`validation.ok=true`、`carrier_at_local_goal=true`、载体重心终态 z=1.1；support 57 点、pct 56 点 route 均携带 view/能力/策略摘要。修复 SCAN 桥每指令全视图重校验缓存、local 分层近目标误判、route 最小目标距（0.4m，替代过近跨层目标导致局部垂直速度过大）、PCT goal_task/reference 身份与信封参数接入及 `pct_stack.launch` 视图参数转发。
-- **NOT_RUN/拒绝面**：`scan_nav flat/ramp` 新策略实跑未接线——`scan_nav` 的全局算法为 `scan_internal`（非 Support/PCT），`scenario_adapters` 尚未提供其视图适配器，runner 预检对要求视图的组合 fail-closed 拒绝（不是静默跳过）；其旧路径回归沿用 `T-20261221-01` 既有记录，不冒充新策略通过。真机/ARM 始终 NOT_RUN。
+- **`scan_nav` 旧路径回归（最终代际 c928，`scan_bt_bridge`/`scan_planner`，非视图策略）**：`flat` PASS（`goal=(-0.474,3.598)`、`reached_s=30.01`、`dist_end_m=0.029`）；`ramp` 首次尝试 FAIL（`evidence/scan_nav_c928/ramp_attempt1`：机器人在坡上起步前已滑偏/倾斜，scan 初始位姿 `z=-1.05/yaw=-0.667`，动态可行性告警后超时、`dist_end=16901m`），重试 PASS（`goal=(1.5,0)`、`reached_s=16.32`、`dist_end_m=0.022`，初始位姿 `z=-0.355`）；失败尝试如实归档、不冒充通过，旧基线仍以 T-20261221-01 记录为参考（详见 `evidence/scan_nav_c928/summary.txt`）。
+- **NOT_RUN/拒绝面**：`scan_nav flat/ramp` **新视图策略**实跑未接线——`scan_nav` 的全局算法为 `scan_internal`（非 Support/PCT），`scenario_adapters` 尚未提供其视图适配器，runner 预检对要求视图的组合 fail-closed 拒绝（不是静默跳过），记 NOT_RUN；真机/ARM 始终 NOT_RUN。
 - 离线计划证据：`evidence/two_floor_offline_plan_support_scan_view.json`（support+scan_planner+view 57 点 route，含 `traversability` 身份）、`evidence/two_floor_offline_plan_pct_scan_view.json`（pct+scan_planner+view）。
 - P8：已出补丁稿 `note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md`（未落册）并在 `note/00_README.md` 登记。
