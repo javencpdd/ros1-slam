@@ -1,0 +1,1030 @@
+{
+ "schema_version": 3,
+ "map_id": "nist_sensor",
+ "map_version": 1,
+ "frame": "map",
+ "kind": "support_map",
+ "resolution": 0.05,
+ "origin": [
+  -1.1,
+  -2.0,
+  0.0
+ ],
+ "extent": {
+  "width": 44,
+  "height": 61
+ },
+ "cell_states": [
+  "free",
+  "occupied",
+  "unknown"
+ ],
+ "unknown_policy": "unknown_not_traversable",
+ "multiple_surfaces_per_xy": true,
+ "source": {
+  "uri": "gazebo://lite3_planar/rslidar_points+sim_odom_gt?mode=full&poses=26&scans_per_pose=4&seed=0&odom_noise_m=0.0&odom_noise_deg=0.0&min_range_m=0.3&max_range_m=12.0&voxel_m=0.02&point_scale=1.0&z_max=0.0&survey_poses=0",
+  "sha256": "bcb3b00a96ef31998f0173d3dc9fc74029ef8499f66eee4d2f05536bc5ef2a87"
+ },
+ "surfaces": [
+  {
+   "surface_id": "m0",
+   "z_reference": -1e-06,
+   "thickness_m": 0.05,
+   "representation": "elevation_grid",
+   "data_uri": "elevation://m0",
+   "traversability": "supported",
+   "clearance_min_m": 0.4,
+   "footprint": {
+    "min_x": -1.1,
+    "min_y": -2.0,
+    "max_x": 1.1,
+    "max_y": -1.0
+   },
+   "edges": [
+    {
+     "to": "m1",
+     "kind": "step",
+     "max_step_height_m": 0.228794,
+     "bidirectional": true
+    }
+   ],
+   "cells": {
+    "encoding": "rle",
+    "runs": [
+     [
+      -40,
+      -22,
+      3
+     ],
+     [
+      -40,
+      19,
+      3
+     ],
+     [
+      -39,
+      -22,
+      6
+     ],
+     [
+      -39,
+      16,
+      6
+     ],
+     [
+      -38,
+      -22,
+      2
+     ],
+     [
+      -38,
+      -19,
+      7
+     ],
+     [
+      -38,
+      13,
+      9
+     ],
+     [
+      -37,
+      -22,
+      14
+     ],
+     [
+      -37,
+      8,
+      14
+     ],
+     [
+      -36,
+      -22,
+      19
+     ],
+     [
+      -36,
+      3,
+      1
+     ],
+     [
+      -36,
+      5,
+      17
+     ],
+     [
+      -35,
+      -22,
+      44
+     ],
+     [
+      -34,
+      -22,
+      44
+     ],
+     [
+      -33,
+      -22,
+      44
+     ],
+     [
+      -32,
+      -22,
+      44
+     ],
+     [
+      -31,
+      -22,
+      44
+     ],
+     [
+      -30,
+      -22,
+      33
+     ],
+     [
+      -30,
+      12,
+      10
+     ],
+     [
+      -29,
+      -22,
+      44
+     ],
+     [
+      -28,
+      -22,
+      44
+     ],
+     [
+      -27,
+      -22,
+      44
+     ],
+     [
+      -26,
+      -22,
+      44
+     ],
+     [
+      -25,
+      -22,
+      44
+     ],
+     [
+      -24,
+      -22,
+      44
+     ],
+     [
+      -23,
+      -22,
+      44
+     ],
+     [
+      -22,
+      -22,
+      44
+     ],
+     [
+      -21,
+      -22,
+      44
+     ]
+    ]
+   }
+  },
+  {
+   "surface_id": "m1",
+   "z_reference": 0.228693,
+   "thickness_m": 0.05,
+   "representation": "elevation_grid",
+   "data_uri": "elevation://m1",
+   "traversability": "supported",
+   "clearance_min_m": 0.4,
+   "footprint": {
+    "min_x": -1.05,
+    "min_y": -1.05,
+    "max_x": 1.05,
+    "max_y": -0.55
+   },
+   "edges": [
+    {
+     "to": "m0",
+     "kind": "step",
+     "max_step_height_m": 0.228794,
+     "bidirectional": true
+    },
+    {
+     "to": "m2",
+     "kind": "step",
+     "max_step_height_m": 0.203677,
+     "bidirectional": true
+    }
+   ],
+   "cells": {
+    "encoding": "rle",
+    "runs": [
+     [
+      -21,
+      -20,
+      25
+     ],
+     [
+      -21,
+      6,
+      5
+     ],
+     [
+      -21,
+      13,
+      8
+     ],
+     [
+      -20,
+      -21,
+      41
+     ],
+     [
+      -19,
+      -21,
+      41
+     ],
+     [
+      -18,
+      -20,
+      41
+     ],
+     [
+      -17,
+      -21,
+      41
+     ],
+     [
+      -16,
+      -20,
+      41
+     ],
+     [
+      -15,
+      -20,
+      41
+     ],
+     [
+      -14,
+      -21,
+      42
+     ],
+     [
+      -13,
+      -21,
+      42
+     ],
+     [
+      -12,
+      -20,
+      41
+     ]
+    ]
+   }
+  },
+  {
+   "surface_id": "m2",
+   "z_reference": 0.43227,
+   "thickness_m": 0.05,
+   "representation": "elevation_grid",
+   "data_uri": "elevation://m2",
+   "traversability": "supported",
+   "clearance_min_m": 0.4,
+   "footprint": {
+    "min_x": -1.05,
+    "min_y": -0.65,
+    "max_x": 1.05,
+    "max_y": -0.15000000000000002
+   },
+   "edges": [
+    {
+     "to": "m1",
+     "kind": "step",
+     "max_step_height_m": 0.203677,
+     "bidirectional": true
+    },
+    {
+     "to": "m3",
+     "kind": "step",
+     "max_step_height_m": 0.189918,
+     "bidirectional": true
+    }
+   ],
+   "cells": {
+    "encoding": "rle",
+    "runs": [
+     [
+      -13,
+      -21,
+      16
+     ],
+     [
+      -13,
+      -2,
+      13
+     ],
+     [
+      -13,
+      14,
+      5
+     ],
+     [
+      -12,
+      -20,
+      8
+     ],
+     [
+      -12,
+      -11,
+      3
+     ],
+     [
+      -12,
+      -7,
+      2
+     ],
+     [
+      -12,
+      -3,
+      1
+     ],
+     [
+      -12,
+      -1,
+      6
+     ],
+     [
+      -12,
+      6,
+      5
+     ],
+     [
+      -12,
+      12,
+      7
+     ],
+     [
+      -11,
+      -21,
+      11
+     ],
+     [
+      -11,
+      -8,
+      10
+     ],
+     [
+      -11,
+      3,
+      3
+     ],
+     [
+      -11,
+      7,
+      10
+     ],
+     [
+      -11,
+      18,
+      2
+     ],
+     [
+      -10,
+      -20,
+      1
+     ],
+     [
+      -10,
+      -17,
+      7
+     ],
+     [
+      -10,
+      -7,
+      27
+     ],
+     [
+      -9,
+      -20,
+      13
+     ],
+     [
+      -9,
+      -6,
+      26
+     ],
+     [
+      -8,
+      -20,
+      7
+     ],
+     [
+      -8,
+      -12,
+      7
+     ],
+     [
+      -8,
+      -4,
+      8
+     ],
+     [
+      -8,
+      5,
+      15
+     ],
+     [
+      -7,
+      -20,
+      41
+     ],
+     [
+      -6,
+      -20,
+      3
+     ],
+     [
+      -6,
+      -16,
+      36
+     ],
+     [
+      -5,
+      -20,
+      41
+     ],
+     [
+      -4,
+      -20,
+      1
+     ],
+     [
+      -4,
+      -17,
+      7
+     ],
+     [
+      -4,
+      -9,
+      7
+     ],
+     [
+      -4,
+      -1,
+      18
+     ],
+     [
+      -4,
+      19,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "surface_id": "m3",
+   "z_reference": 0.622088,
+   "thickness_m": 0.05,
+   "representation": "elevation_grid",
+   "data_uri": "elevation://m3",
+   "traversability": "supported",
+   "clearance_min_m": 0.4,
+   "footprint": {
+    "min_x": -1.05,
+    "min_y": -0.25,
+    "max_x": 1.05,
+    "max_y": 0.25
+   },
+   "edges": [
+    {
+     "to": "m2",
+     "kind": "step",
+     "max_step_height_m": 0.189918,
+     "bidirectional": true
+    },
+    {
+     "to": "m4",
+     "kind": "step",
+     "max_step_height_m": 0.19274,
+     "bidirectional": true
+    },
+    {
+     "to": "m5",
+     "kind": "step",
+     "max_step_height_m": 0.243969,
+     "bidirectional": true
+    }
+   ],
+   "cells": {
+    "encoding": "rle",
+    "runs": [
+     [
+      -5,
+      -19,
+      2
+     ],
+     [
+      -5,
+      -16,
+      1
+     ],
+     [
+      -5,
+      -14,
+      6
+     ],
+     [
+      -5,
+      -7,
+      28
+     ],
+     [
+      -4,
+      -20,
+      40
+     ],
+     [
+      -3,
+      -21,
+      41
+     ],
+     [
+      -2,
+      -20,
+      40
+     ],
+     [
+      -1,
+      -20,
+      19
+     ],
+     [
+      -1,
+      0,
+      20
+     ],
+     [
+      0,
+      -20,
+      24
+     ],
+     [
+      0,
+      5,
+      15
+     ],
+     [
+      1,
+      -20,
+      40
+     ],
+     [
+      2,
+      -20,
+      18
+     ],
+     [
+      2,
+      -1,
+      21
+     ],
+     [
+      3,
+      -20,
+      13
+     ],
+     [
+      3,
+      -6,
+      2
+     ],
+     [
+      3,
+      -3,
+      24
+     ],
+     [
+      4,
+      -19,
+      1
+     ],
+     [
+      4,
+      -16,
+      2
+     ],
+     [
+      4,
+      -13,
+      1
+     ],
+     [
+      4,
+      -11,
+      4
+     ],
+     [
+      4,
+      -1,
+      1
+     ],
+     [
+      4,
+      1,
+      3
+     ],
+     [
+      4,
+      8,
+      1
+     ],
+     [
+      4,
+      10,
+      4
+     ],
+     [
+      4,
+      16,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "surface_id": "m4",
+   "z_reference": 0.814728,
+   "thickness_m": 0.05,
+   "representation": "elevation_grid",
+   "data_uri": "elevation://m4",
+   "traversability": "supported",
+   "clearance_min_m": 0.4,
+   "footprint": {
+    "min_x": -1.05,
+    "min_y": 0.15000000000000002,
+    "max_x": 1.05,
+    "max_y": 0.65
+   },
+   "edges": [
+    {
+     "to": "m3",
+     "kind": "step",
+     "max_step_height_m": 0.19274,
+     "bidirectional": true
+    },
+    {
+     "to": "m5",
+     "kind": "step",
+     "max_step_height_m": 0.051329,
+     "bidirectional": true
+    },
+    {
+     "to": "m10",
+     "kind": "step",
+     "max_step_height_m": 0.207445,
+     "bidirectional": true
+    }
+   ],
+   "cells": {
+    "encoding": "rle",
+    "runs": [
+     [
+      3,
+      -20,
+      15
+     ],
+     [
+      3,
+      -4,
+      2
+     ],
+     [
+      3,
+      -1,
+      2
+     ],
+     [
+      3,
+      2,
+      1
+     ],
+     [
+      3,
+      4,
+      6
+     ],
+     [
+      3,
+      11,
+      9
+     ],
+     [
+      4,
+      -20,
+      17
+     ],
+     [
+      4,
+      -2,
+      14
+     ],
+     [
+      4,
+      13,
+      7
+     ],
+     [
+      5,
+      -20,
+      40
+     ],
+     [
+      6,
+      -20,
+      16
+     ],
+     [
+      6,
+      -3,
+      16
+     ],
+     [
+      6,
+      14,
+      6
+     ],
+     [
+      7,
+      -21,
+      11
+     ],
+     [
+      7,
+      -9,
+      29
+     ],
+     [
+      8,
+      -20,
+      4
+     ],
+     [
+      8,
+      -15,
+      35
+     ],
+     [
+      9,
+      -20,
+      40
+     ],
+     [
+      10,
+      -21,
+      42
+     ],
+     [
+      11,
+      -20,
+      39
+     ],
+     [
+      12,
+      -17,
+      2
+     ],
+     [
+      12,
+      -13,
+      3
+     ],
+     [
+      12,
+      -8,
+      2
+     ],
+     [
+      12,
+      4,
+      1
+     ],
+     [
+      12,
+      9,
+      1
+     ],
+     [
+      12,
+      12,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "surface_id": "m5",
+   "z_reference": 0.865957,
+   "thickness_m": 0.05,
+   "representation": "elevation_grid",
+   "data_uri": "elevation://m5",
+   "traversability": "supported",
+   "clearance_min_m": 0.4,
+   "footprint": {
+    "min_x": -0.8,
+    "min_y": 0.2,
+    "max_x": -0.2,
+    "max_y": 0.45
+   },
+   "edges": [
+    {
+     "to": "m3",
+     "kind": "step",
+     "max_step_height_m": 0.243969,
+     "bidirectional": true
+    },
+    {
+     "to": "m4",
+     "kind": "step",
+     "max_step_height_m": 0.051329,
+     "bidirectional": true
+    },
+    {
+     "to": "m10",
+     "kind": "step",
+     "max_step_height_m": 0.156216,
+     "bidirectional": true
+    }
+   ],
+   "cells": {
+    "encoding": "rle",
+    "runs": [
+     [
+      4,
+      -10,
+      1
+     ],
+     [
+      4,
+      -5,
+      1
+     ],
+     [
+      5,
+      -12,
+      1
+     ],
+     [
+      5,
+      -7,
+      1
+     ],
+     [
+      7,
+      -13,
+      1
+     ],
+     [
+      8,
+      -16,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "surface_id": "m10",
+   "z_reference": 1.022073,
+   "thickness_m": 0.05,
+   "representation": "elevation_grid",
+   "data_uri": "elevation://m10",
+   "traversability": "supported",
+   "clearance_min_m": 0.4,
+   "footprint": {
+    "min_x": -1.05,
+    "min_y": 0.5,
+    "max_x": 1.05,
+    "max_y": 1.05
+   },
+   "edges": [
+    {
+     "to": "m4",
+     "kind": "step",
+     "max_step_height_m": 0.207445,
+     "bidirectional": true
+    },
+    {
+     "to": "m5",
+     "kind": "step",
+     "max_step_height_m": 0.156216,
+     "bidirectional": true
+    }
+   ],
+   "cells": {
+    "encoding": "rle",
+    "runs": [
+     [
+      10,
+      -20,
+      1
+     ],
+     [
+      10,
+      -11,
+      13
+     ],
+     [
+      11,
+      -21,
+      8
+     ],
+     [
+      11,
+      -12,
+      23
+     ],
+     [
+      11,
+      15,
+      6
+     ],
+     [
+      12,
+      -20,
+      40
+     ],
+     [
+      13,
+      -21,
+      41
+     ],
+     [
+      14,
+      -20,
+      40
+     ],
+     [
+      15,
+      -20,
+      40
+     ],
+     [
+      16,
+      -20,
+      40
+     ],
+     [
+      17,
+      -20,
+      40
+     ],
+     [
+      18,
+      -20,
+      40
+     ],
+     [
+      19,
+      -20,
+      41
+     ],
+     [
+      20,
+      -18,
+      1
+     ],
+     [
+      20,
+      1,
+      1
+     ],
+     [
+      20,
+      3,
+      1
+     ],
+     [
+      20,
+      5,
+      1
+     ],
+     [
+      20,
+      8,
+      1
+     ],
+     [
+      20,
+      13,
+      1
+     ]
+    ]
+   }
+  }
+ ]
+}

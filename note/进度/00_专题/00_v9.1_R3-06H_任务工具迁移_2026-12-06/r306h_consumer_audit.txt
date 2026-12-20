@@ -1,0 +1,24 @@
+# R3-06H consumer / old-name audit (working tree, excludes note/ and archive/)
+## git grep pipeline_tracking
+navigation/platform/lite3_task_tools/README.md:3:> 2026-12-06 由 `ws/src/50_task/pipeline_tracking`（vendor 包名 `pipeline`）按 R3-06H 迁入。
+## git grep '50_task'
+navigation/platform/lite3_task_tools/README.md:3:> 2026-12-06 由 `ws/src/50_task/pipeline_tracking`（vendor 包名 `pipeline`）按 R3-06H 迁入。
+scripts/gen_shell_pkgs.sh:8:  [50_task/lite3_task]="M5"
+subprojects/simulation/ws/src/lite3_gazebo_sim/verify/v_w3_terrain_design_contract.sh:137:A1=$ROOT/ws/src/50_task/lite3_task/verify/v_task_smach.sh
+ws/README.md:17:| `src/50_task/` | 已退役（R3-06H）：任务工具包按正式名 [`lite3_task_tools`](../navigation/platform/lite3_task_tools/) 迁入 `navigation/platform`（位点录制与步态/UDP 指令封装，不在运行链）；2D 专用的任务加载/转移器已随 R3-06F 退役 |
+## package.xml dependents on old package name
+NONE
+## launch/manifest/graph consumers of pkg pipeline
+NONE
+## action type consumers pipeline/MoveBaseAction
+NONE
+## profiles entries
+local_packages has lite3_task_tools: True
+lite3 roots has lite3_task_tools: True | has pipeline: False
+x86_sim roots has lite3_task_tools: True | has pipeline: False
+any pipeline in json: False
+## old dir exists?
+ABSENT_OK
+## conclusion
+Consumer set is empty: no launch/manifest/graph/package.xml/action-import consumers existed before or after
+the rename; legacy Task/TaskTransfer consumers were removed by R3-06F (8f575c06).
