@@ -56,7 +56,7 @@
 
 证据目录：
 - 每格 `result.json`、`result.app.json`、`result.trace.json`、`result.preflight.log`、`rc.txt`；
-- 总日志 `evidence/matrix/matrix.log`（首轮）与 `matrix/r1_rerun.log`（r1 SCAN 两格在定位门控补齐后重跑）；尝试历史保存在 `evidence/attempts/`（仅作排障追溯，不作为验收）。
+- 总日志 `evidence/matrix/matrix.log`（首轮）、`matrix/r1_rerun.log`（r1 SCAN 两格在定位门控补齐后重跑）与 `matrix/post_b1_rerun.log`（B1 取消锁存修复后 r1/r2 SCAN 四格复跑）；尝试历史保存在 `evidence/attempts/`（仅作排障追溯，不作为验收）。
 
 ## 3. scan_nav / 其他场景接入验证
 
@@ -72,7 +72,7 @@
 - Console：`PYTHONPATH=... pytest -q test_tasks.py test_console_tasks_api.py test_scenarios_api.py` → 19 passed（含场景解耦、scan_nav dispatch、角色 fail-closed 用例；日志 `evidence/tests/console.txt`）。
 - two_floor：`pytest -q subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test_scene.py` → 18 passed（日志 `evidence/tests/two_floor_scene.txt`）。
 - SCAN：`pytest -q navigation/algorithms/planning/local/spatial/scan/verify/test_scan_local_bridge.py` → 5 passed（日志 `evidence/tests/scan_bridge.txt`）。
-- Platform：`contracts/test_manifest_v3.py` + `framework/tests/test_scan_local_role.py` + `test_framework.py::test_launch_specs_and_index_counts` → 13 passed（日志 `evidence/tests/platform.txt`）。
+- Platform：`contracts/test_manifest_v3.py` + `framework/tests/test_scan_local_role.py` + 完整 `framework/tests/test_framework.py` → 43 passed（日志 `evidence/tests/platform.txt`）；`docker/verify_install.py` 新代际校验 rc=0（`evidence/tests/verify_install.txt`）。
 - 隔离/预检：源码 overlay `scripts/verify/v3_isolation.sh` → `ISOLATION OK`（8 次执行前置均通过）；未改隔离门。
 
 ## 5. 设计基线 / P8 声明

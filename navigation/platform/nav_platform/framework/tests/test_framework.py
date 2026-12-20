@@ -483,7 +483,7 @@ class FrameworkTests(unittest.TestCase):
                                       '--package-index', str(INDEX)]), 0)
         payload = json.loads(json_out.getvalue())
         self.assertTrue(payload['ok'])
-        self.assertEqual(payload['launch']['real'], 44)   # R2-06 +3、R3-06F -2、T-04 map2d 转 test_double -1、T-20261217-01 global_pct +1
+        self.assertEqual(payload['launch']['real'], 45)   # R2-06 +3、R3-06F -2、T-04 map2d 转 test_double -1、T-20261217-01 global_pct +1、T-20261221-01 scan_local +1
         with tempfile.TemporaryDirectory() as directory:
             plan_path = Path(directory) / 'plan.json'
             launch_path = Path(directory) / 'graph.launch'
