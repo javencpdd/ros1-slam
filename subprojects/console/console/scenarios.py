@@ -6,6 +6,7 @@ import math
 import os
 import re
 import shlex
+import sys
 from pathlib import Path
 
 import algorithm_catalog
@@ -19,6 +20,9 @@ _TREE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]*\.xml$')
 _RUN_ID = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
 _WINDOW = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$')
 _RESERVED_PORTS = {11310, 11311, 11312}
+_VIEW_ID = re.compile(r'^tm-[0-9a-f]{16}$')
+_PROFILE_REL = 'navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json'
+_POLICY_REL = 'navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json'
 
 
 def _pose(value, label):
@@ -109,6 +113,7 @@ def load_catalog(root=None):
                     raise ScenarioError('scenario %s invalid default role %s/%s'
                                         % (item['id'], role, value))
         item['roles'] = algorithm_catalog.catalog(root)
+        item['traversability_view'] = scenario_adapters.view_spec(item['id'])
         trees_base = (root / 'navigation/platform/nav_bt/trees').resolve()
         for tree in item['bt_trees']:
             if not _TREE.match(str(tree)) or '..' in str(tree):
@@ -139,6 +144,35 @@ def registered_windows(root=None):
     except OSError:
         return []
     return windows
+
+
+def _resolve_view(root, scenario_id, case, view_id):
+    root = Path(root).resolve()
+    try:
+        map_id = scenario_adapters.view_map_for_case(scenario_id, case)
+    except scenario_adapters.AdapterError as error:
+        raise ScenarioError(str(error)) from error
+    spec = scenario_adapters.view_spec(scenario_id)
+    registry_rel = spec.get('registry')
+    if not isinstance(registry_rel, str) or not registry_rel or registry_rel.startswith('/') \
+            or '..' in Path(registry_rel).parts:
+        raise ScenarioError('scenario %s view registry path invalid' % scenario_id)
+    map_path = root / 'navigation/maps/nav_maps'
+    if str(map_path) not in sys.path:
+        sys.path.insert(0, str(map_path))
+    try:
+        from nav_maps import registry as map_registry
+        reg = map_registry.load_view_registry(root / registry_rel)
+        entry = map_registry.resolve_view_entry(
+            reg, view_id=view_id, map_id=map_id, map_version=1, scenario=map_id)
+        value, view_path, view_sha = map_registry.load_view_entry(entry, root)
+    except map_registry.RegistryError as error:
+        raise ScenarioError(str(error)) from error
+    try:
+        rel = view_path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError as error:
+        raise ScenarioError('view path escapes repository') from error
+    return dict(entry, rel_path=rel, view_value=value, view_sha=view_sha)
 
 
 def public_catalog(root=None):
@@ -228,6 +262,12 @@ def validate_request(body, catalog=None, root=None):
             out[key_name] = value.strip()
     if body.get('task_kind') == 'free' and scenario_id == 'two_floor' and 'goal_pose' not in out:
         raise ScenarioError('free two_floor task requires goal_pose')
+    view_id = body.get('traversability_view')
+    if view_id is not None:
+        if not isinstance(view_id, str) or not _VIEW_ID.match(view_id):
+            raise ScenarioError('invalid traversability_view')
+        _resolve_view(root, scenario_id, body['case'], view_id)
+        out['traversability_view'] = view_id
     if mode == 'execute' and scenario_id == 'two_floor':
         window = body.get('window_id')
         if not isinstance(window, str) or not _WINDOW.match(window):
@@ -293,6 +333,14 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
             pose_args.append('--initial-pose=' + ','.join(str(value) for value in normalized['initial_pose']))
         if normalized.get('goal_pose') is not None:
             pose_args.append('--goal-pose=' + ','.join(str(value) for value in normalized['goal_pose']))
+        view_ctx = None
+        if normalized.get('traversability_view'):
+            view_ctx = _resolve_view(root, scenario['id'], normalized['case'],
+                                     normalized['traversability_view'])
+            plan['traversability_view'] = {
+                key: view_ctx[key] for key in
+                ('view_id', 'map_id', 'map_version', 'content_sha256', 'sha256', 'scenario')
+            }
         if normalized['mode'] == 'plan':
             out = host_dir / 'plan.json'
             argv = [str(python_executable or 'python3'), str(script),
@@ -301,6 +349,11 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
                     '--local', (normalized.get('roles') or {}).get('local', 'local_native'),
                     '--bt-tree', normalized['bt_tree'], *pose_args,
                     '--out', str(out)]
+            if view_ctx:
+                argv += ['--traversability-view', str(root / view_ctx['rel_path']),
+                         '--traversability-profile', str(root / _PROFILE_REL),
+                         '--traversability-policy', str(root / _POLICY_REL),
+                         '--traversability-scenario', view_ctx['scenario']]
             plan.update(argv=argv, preview=shlex.join(argv), output_path=str(out))
             return plan
         out = host_dir / 'result.json'
@@ -316,6 +369,11 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
                       '--window-id', normalized['window_id'],
                       '--out', container_root + '/' + rel,
                       '--port', str(normalized['port'])]
+        if view_ctx:
+            inner_args += ['--traversability-view', container_root + '/' + view_ctx['rel_path'],
+                           '--traversability-profile', container_root + '/' + _PROFILE_REL,
+                           '--traversability-policy', container_root + '/' + _POLICY_REL,
+                           '--traversability-scenario', view_ctx['scenario']]
         if 'timeout_s' in normalized:
             inner_args += ['--timeout-s', str(normalized['timeout_s'])]
         inner = 'cd %s && exec %s' % (shlex.quote(container_root), shlex.join(inner_args))

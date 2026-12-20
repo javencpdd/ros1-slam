@@ -5,7 +5,7 @@
 ## 1. 完成内容与判据
 - **T1**：`lite3_robot_v2.json` 保持唯一数值来源（12cm/15°/3cm 等只在 profile）；策略文件 `navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json` 只引用摘要/字段、限定 `x86_sim + simulation + 场景`、条件、`grants_motion=false`、`real_robot=prohibited`；固定 `traversability_map/v1`、内容摘要/成品摘要分离；修复 `robots_capability.usable` tested+prohibited 与 `query_capabilities` latency 误取 max_decel 并加负控；`assessment.py` 兼容 robot.v2/brake 并增加 `content_sha256`。
 - **T2**：`pcd_geometry.py` 保留逐格 z_min/z_max/z_mean、roughness、support width、overhead clearance，按 `step_split_m` 分型（11cm 台阶保留 step 且 slope=0，不误判 28.81° 连续坡）；边界矩阵 11/12/13cm、14/15/16°、2/3/4cm、缺测/默认值/两层/未知均测；构造顺序固定，重复构建同摘要。
-- **T3**：`app_runner_prepare.apply_traversability_view` 绑定视图、地图摘要、仿真域、机器人身份、路由接线；缺件/错图/错机器人/scan 未接通/无 route 接线均 `E_TRAV_*` / `E_TRAV_PREFLIGHT` 拒绝；Support/PCT/local_native 节点读取同一 `traversability_view_json` 参数与预检。
+- **T3**：`app_runner_prepare.apply_traversability_view` 绑定视图、地图摘要、仿真域、机器人身份、路由接线；缺件/错图/错机器人/scan 未接通/无 route 接线均 `E_TRAV_*` / `E_TRAV_PREFLIGHT` 拒绝；Support/PCT/local_native 节点读取同一 `traversability_view_json` 参数与预检；场景实际视图登记 `.../two_floor_nav/maps/traversability/views.json` 精确解析并核摘要/执行域；Console `scenario_adapters` 显式声明各场景是否支持视图，`/api/scenarios/dispatch` 接受可选精确 `traversability_view`（两轮模式均传视图/策略参数到 runner；缺视图/错ID/blocked/未接线场景 fail-closed 拒绝），已跑离线 Console plan 生成带视图 route（`evidence/console_view_plan.json`）。
 - **T4**：Support/PCT 可选 `traversability_map`；校验原图/视图身份，过滤格/有向边/端点并报告 `E_TRAV_VIEW_BLOCKED`/`E_TRAV_MAP_MISMATCH`；PCT `route.v1` backend 枚举补 `pct`；`route_contract`/schema 可选 `traversability` 身份绑定并校验摘要格式。
 - **T5**：`local_native` 规划搜索/端点/路线执行消费同一视图并支持 `require_live_terrain`；`route_execution` 缺视图/摘要/机器人/实时证据时拒绝，实时 `hold` 时撤销活动路线并锁存停止；`gait_guard` 增加 `strict_gate_source` 禁止回退 declared；`scan_local_bridge` 移除直线回退，缺/错帧全局路径锁存 `E_TRAV_ROUTE_MISSING`/`E_TRAV_ROUTE_FRAME` 并输出零速；launch 实际传递 map 参数。
 - **T7 离线**：`scripts/sim/two_floor_nav.py --case upstairs --algorithm {support|pct} --local scan_planner --traversability-view ...` 离线计划绑定视图成功（`evidence/two_floor_offline_plan_support_scan_view.json`、`..._pct_...json`，route 带 view_id/content_sha256/profile/policy 摘要）；`app_runner`/`two_floor_nav` 新增 `--traversability-view/profile/policy/scenario` 参数并把精确摘要写入 plan。
@@ -22,6 +22,8 @@
 | capability | 8 passed, rc=0 | `evidence/tests/capability.txt` |
 | support/PCT/preflight/scan role/registry/kinematics | 50 passed, rc=0 | `evidence/tests/planners_preflight.txt` |
 | maps registry/views + trajectory validation | 9 passed, rc=0 | `evidence/tests/maps_traj.txt` |
+| view registry（仓库 two_floor 精确解析/防篡改） | 2 passed, rc=0 | `evidence/tests/view_registry.txt` |
+| Console scenario/view 绑定与既有场景/任务回归 | 40 passed, rc=0 | `evidence/tests/console_view.txt` |
 | two_floor view 重建（open 场景） | 2 passed, rc=0 | `evidence/tests/two_floor_view.txt` |
 | manifest v3 / framework | 16 passed, rc=0 | `evidence/tests/manifest_framework.txt` |
 | local_native 核心（reference/worker/planner/policy） | 72 passed, rc=0 | `evidence/tests/local_native_core.txt` |
@@ -30,7 +32,7 @@
 | interfaces | 65 passed, 1 failed（既有 `v9.map/3` registry 摘要不符，route 摘要已同步） | `evidence/tests/interfaces.txt` |
 
 ## 4. 消费点盘点与残余
-- 能力消费点：Support/PCT/local_native/SCAN/gait_guard/framework runner 已按 T1/T3/T4/T5/T6 处理；SCAN 视图在桥层门控（未改第三方 C++ 内核），路径/位姿/目标与实时观测均按同一规则复核；Console 尚未增加视图选择字段。
+- 能力消费点：Support/PCT/local_native/SCAN/gait_guard/framework runner 已按 T1/T3/T4/T5/T6 处理；SCAN 视图在桥层门控（未改第三方 C++ 内核），路径/位姿/目标与实时观测均按同一规则复核；Console 后端/API 已支持精确视图选择与声明，Web 表单控件尚未新增。
 - **安装代际**：先在隔离临时容器（复制已有源码挂载并只对 `/data/ros1-slam/workspaces` 使用可写 bind）构建 `624a59715206916b96b57b9cbf30fd90e8c243076a829baaaa56b45f9b521f64`（`evidence/build_x86_sim.log`，rc=0），用于四组合两轮实跑；随后以最终提交源码重建同字节代际 `c928e1768349b1adccd0766b27d4f23cb2ef55fe6ff847553e98a198a250dab4`（`evidence/build_x86_sim_final.log`，rc=0，`install.ready` 校验通过）。`evidence/runtime/final_gen/install_hash_check.txt` 逐文件核对 15 个安装副本（含 `map_v1.py`、`scan_local_bridge.py`、`route_contract.py`、`topic_node.py`、`ros_node.py`、`pct_node.py`、`pct_planner.py`、`pct_stack.launch`、`kinematics.py`、`route_execution.py`、`ros_node.py`、`ros_node_inputs.py`、`planner_core.py`、`scan_local_graph.launch`）与工作树源码 sha256 全 MATCH（rc=0）；其余 7 跑使用代际 `624a…` + 与最终源码同哈希的 overlay，最终代际在无 overlay 条件下补跑 `support+local_native` 冒烟 PASS（`evidence/runtime/final_gen/support_local_native/result.json`、`result.app.json`，`app_rc=0`、`preflight_rc=0`、`validation.ok=true`、`carrier_at_local_goal=true`）。
 - **新策略运行实测（two_floor_upstairs，view 绑定，4 兼容组合 × 2 轮 = 8 跑）**：
   | 轮次 | 全局 | 局部 | ok | 证据 |

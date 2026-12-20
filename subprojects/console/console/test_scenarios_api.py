@@ -154,6 +154,44 @@ class ScenariosApiTest(AgentServerTestCase):
                           headers={'Content-Type': 'text/plain'})
         self.assertEqual(code, 415)
 
+    def test_traversability_view_exact_binding_and_fail_closed(self):
+        catalog = scenarios.load_catalog(REPO)
+        self.assertTrue(catalog['scenarios'][0]['traversability_view']['supported'])
+        req = scenarios.validate_request({
+            'scenario': 'two_floor', 'case': 'upstairs', 'algorithm': 'support',
+            'bt_tree': 'navigate_with_planner.xml', 'mode': 'plan',
+            'idempotency_key': 'scenario-key-view-plan',
+            'traversability_view': 'tm-920a0ec5c5ca85aa',
+        }, catalog=catalog, root=REPO)
+        plan = scenarios.build_dispatch(
+            req, root=REPO, data_dir=REPO / 'data/console',
+            run_id='run-20261221-view-plan', container_root='/opt/ros1-slam')
+        self.assertIn('--traversability-view', plan['argv'])
+        self.assertIn('--traversability-scenario', plan['argv'])
+        self.assertIn('two_floor_nav', plan['argv'])
+        self.assertEqual(plan['traversability_view']['view_id'], 'tm-920a0ec5c5ca85aa')
+        two = dict(req, mode='execute', window_id='R232', port=11657)
+        plan = scenarios.build_dispatch(
+            two, root=REPO, data_dir=REPO / 'data/console',
+            run_id='run-20261221-view-exec', container_root='/opt/ros1-slam')
+        joined = ' '.join(plan['argv'])
+        self.assertIn('/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/'
+                      'two_floor_nav/maps/traversability/open.x86_sim.v1.json', joined)
+        self.assertIn('/opt/ros1-slam/navigation/platform/nav_platform/configs/robot/'
+                      'lite3_x86_sim_policy.json', joined)
+        bad_cases = [
+            {'traversability_view': 'tm-missing'},
+            {'traversability_view': 'x;rm'},
+            {'case': 'blocked', 'traversability_view': 'tm-920a0ec5c5ca85aa'},
+            {'scenario': 'scan_nav', 'case': 'ramp', 'algorithm': 'scan_internal',
+             'mode': 'execute', 'traversability_view': 'tm-920a0ec5c5ca85aa'},
+        ]
+        for index, over in enumerate(bad_cases):
+            with self.assertRaises(scenarios.ScenarioError):
+                scenarios.validate_request(self.body(
+                    key='scenario-key-view-bad-%d' % index, **over),
+                    catalog=catalog, root=REPO)
+
     def test_command_builder_p4_and_execute_are_whitelisted(self):
         catalog = scenarios.load_catalog(REPO)
         p4 = scenarios.validate_request({

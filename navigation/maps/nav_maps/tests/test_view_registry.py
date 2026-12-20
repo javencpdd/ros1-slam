@@ -50,6 +50,22 @@ class ViewRegistryTests(unittest.TestCase):
         reg_path.write_text(json.dumps(reg), encoding='utf-8')
         return view, reg_path
 
+    def test_repository_two_floor_views_registry_resolves(self):
+        reg_path = (REPO / 'subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/'
+                    'maps/traversability/views.json')
+        reg = registry.load_view_registry(reg_path)
+        entry = registry.resolve_view_entry(
+            reg, view_id='tm-920a0ec5c5ca85aa', map_id='two_floor_nav',
+            map_version=1, scenario='two_floor_nav')
+        loaded, path, sha = registry.load_view_entry(entry, REPO)
+        self.assertEqual(loaded['view_id'], 'tm-920a0ec5c5ca85aa')
+        self.assertEqual(loaded['source']['support_map']['map_id'], 'two_floor_nav')
+        self.assertEqual(loaded['execution_domain'], 'simulation')
+        self.assertEqual(loaded['real_robot'], 'prohibited')
+        self.assertIs(loaded['grants_motion'], False)
+        self.assertTrue(str(path).endswith('open.x86_sim.v1.json'))
+        self.assertEqual(len(sha), 64)
+
     def test_exact_resolve_load_and_reject_tamper(self):
         with tempfile.TemporaryDirectory() as raw:
             tmp = Path(raw)
