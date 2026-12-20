@@ -31,7 +31,7 @@
 
 ## 4. 消费点盘点与残余
 - 能力消费点：Support/PCT/local_native/SCAN/gait_guard/framework runner 已按 T1/T3/T4/T5/T6 处理；SCAN 视图在桥层门控（未改第三方 C++ 内核），路径/位姿/目标与实时观测均按同一规则复核；Console 尚未增加视图选择字段。
-- **新代际构建**：在隔离临时容器（复制已有源码挂载并只对 `/data/ros1-slam/workspaces` 使用可写 bind）运行 generation 构建成功，产出 `624a59715206916b96b57b9cbf30fd90e8c243076a829baaaa56b45f9b521f64`（`evidence/build_x86_sim.log`，rc=0，`install.ready` 校验通过，含 `navigation_traversability`、新 `scan_local_bridge.py`/launch）。运行新策略时为最终源码修复使用源码/安装 overlay（`map_v1.py`、`scan_local_bridge.py`、`route_contract.py`、`topic_node.py`、`pct_*.py`、`kinematics.py`、`ros_node_inputs.py`、`planner_core.py`）；最终提交尚未再次重建同字节代际，属残余。
+- **安装代际**：先在隔离临时容器（复制已有源码挂载并只对 `/data/ros1-slam/workspaces` 使用可写 bind）构建 `624a59715206916b96b57b9cbf30fd90e8c243076a829baaaa56b45f9b521f64`（`evidence/build_x86_sim.log`，rc=0），用于四组合两轮实跑；随后以最终提交源码重建同字节代际 `c928e1768349b1adccd0766b27d4f23cb2ef55fe6ff847553e98a198a250dab4`（`evidence/build_x86_sim_final.log`，rc=0，`install.ready` 校验通过）。`evidence/runtime/final_gen/install_hash_check.txt` 逐文件核对 15 个安装副本（含 `map_v1.py`、`scan_local_bridge.py`、`route_contract.py`、`topic_node.py`、`ros_node.py`、`pct_node.py`、`pct_planner.py`、`pct_stack.launch`、`kinematics.py`、`route_execution.py`、`ros_node.py`、`ros_node_inputs.py`、`planner_core.py`、`scan_local_graph.launch`）与工作树源码 sha256 全 MATCH（rc=0）；其余 7 跑使用代际 `624a…` + 与最终源码同哈希的 overlay，最终代际在无 overlay 条件下补跑 `support+local_native` 冒烟 PASS（`evidence/runtime/final_gen/support_local_native/result.json`、`result.app.json`，`app_rc=0`、`preflight_rc=0`、`validation.ok=true`、`carrier_at_local_goal=true`）。
 - **新策略运行实测（two_floor_upstairs，view 绑定，4 兼容组合 × 2 轮 = 8 跑）**：
   | 轮次 | 全局 | 局部 | ok | 证据 |
   | --- | --- | --- | --- | --- |
@@ -44,6 +44,6 @@
   | r1 | pct | scan_planner | True | `evidence/runtime/r1/pct_scan_planner/result.json` |
   | r2 | pct | scan_planner | True | `evidence/runtime/r2/pct_scan_planner/result.json` |
   8 次均 `app_rc=0`、`preflight_rc=0`、`validation.ok=true`、`carrier_at_local_goal=true`、载体重心终态 z=1.1；support 57 点、pct 56 点 route 均携带 view/能力/策略摘要。修复 SCAN 桥每指令全视图重校验缓存、local 分层近目标误判、route 最小目标距（0.4m，替代过近跨层目标导致局部垂直速度过大）、PCT goal_task/reference 身份与信封参数接入及 `pct_stack.launch` 视图参数转发。
-- **NOT_RUN**：`scan_nav flat/ramp` 新策略实跑、最终提交同字节安装代际重建（当前运行在代际 `624a…` + 最终修复源码 overlay）；真机/ARM 始终 NOT_RUN。
+- **NOT_RUN/拒绝面**：`scan_nav flat/ramp` 新策略实跑未接线——`scan_nav` 的全局算法为 `scan_internal`（非 Support/PCT），`scenario_adapters` 尚未提供其视图适配器，runner 预检对要求视图的组合 fail-closed 拒绝（不是静默跳过）；其旧路径回归沿用 `T-20261221-01` 既有记录，不冒充新策略通过。真机/ARM 始终 NOT_RUN。
 - 离线计划证据：`evidence/two_floor_offline_plan_support_scan_view.json`（support+scan_planner+view 57 点 route，含 `traversability` 身份）、`evidence/two_floor_offline_plan_pct_scan_view.json`（pct+scan_planner+view）。
 - P8：已出补丁稿 `note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md`（未落册）并在 `note/00_README.md` 登记。
