@@ -212,7 +212,12 @@ def support_reference(result, mapping, identity, revision=1):
         candidates = kinds.get(pair, ())
         if len(candidates) != 1:
             raise RouteError('E_ROUTE_TRANSITION', 'undeclared or conflicting kinds for %r' % (pair,))
-        actual_kinds[pair] = next(iter(candidates))
+        kind = next(iter(candidates))
+        # v1 flat transfers are same-surface; a declared co-planar transfer
+        # between two support surfaces is represented as generic terrain.
+        if kind == 'flat' and pair[0] != pair[1]:
+            kind = 'terrain'
+        actual_kinds[pair] = kind
     route = from_support_plan(
         dict(result, map_id=mapping['map_id'], map_version=mapping['map_version']),
         identity['robot_id'], identity['capability_version'], actual_kinds)

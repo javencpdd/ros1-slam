@@ -27,7 +27,7 @@ except ModuleNotFoundError:  # 源码树直跑：按标记找仓根，不数层�
 from pose_safety import (PoseError, PoseFreshness, finite_number,
                                 finite_vector, normalized_quaternion)
 
-def _planner_worker(requests, responses):
+def _planner_worker(requests, responses, traversability_map=None):
     """Run pure-Python planning away from ROS callbacks and the control loop."""
     while True:
         item = requests.get()
@@ -38,7 +38,8 @@ def _planner_worker(requests, responses):
             result = native.plan(item['map'], item['pose'], item['goal'], item['obstacles'],
                                  now=item['now'], config=item['config'],
                                  robot_profile=item['profile'],
-                                 traversability_map=item.get('traversability_map'))
+                                 traversability_map=(item.get('traversability_map')
+                                                    if 'traversability_map' in item else traversability_map))
             responses.put({'seq': item['seq'], 'generation': item['generation'],
                            'ok': True, 'result': result,
                            'plan_ms': round((time.perf_counter() - started) * 1e3, 3)})
@@ -63,7 +64,8 @@ class PlannerWorker:
         ctx = mp.get_context('fork')
         self.requests = ctx.Queue(maxsize=1)
         self.responses = ctx.Queue(maxsize=1)
-        self.process = ctx.Process(target=_planner_worker, args=(self.requests, self.responses),
+        self.process = ctx.Process(target=_planner_worker,
+                                   args=(self.requests, self.responses, traversability_map),
                                    daemon=True)
         self.process.start()
         self.config = config
@@ -80,8 +82,7 @@ class PlannerWorker:
             self.requests.put_nowait({'seq': self.seq, 'map': map_value, 'pose': pose,
                                       'goal': goal, 'obstacles': obstacles, 'now': now,
                                       'generation': generation, 'config': self.config,
-                                      'profile': self.profile,
-                                      'traversability_map': self.traversability_map})
+                                      'profile': self.profile})
         except queue.Full:
             return False
         self.pending = self.seq

@@ -258,7 +258,9 @@ def _preflight_env():
 
 def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactive=False,
                  rviz=False, window_id=None, algorithm='support', bt_tree=None,
-                 initial_pose=None, goal_pose=None, local='local_native'):
+                 initial_pose=None, goal_pose=None, local='local_native',
+                 traversability_view=None, traversability_profile=None,
+                 traversability_policy=None, traversability_scenario=None):
     # All fail-closed checks precede process creation; plan is allowed anywhere.
     output = Path(output).absolute()
     if not output.parent.is_dir():

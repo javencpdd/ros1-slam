@@ -68,6 +68,9 @@ def main():
             scenario=str(rospy.get_param('~traversability_scenario', '') or '') or None,
             target=str(rospy.get_param('~traversability_target', 'x86_sim')))
     budget = int(rospy.get_param('~budget', 20000))
+    route_validity_s = float(rospy.get_param('~route_validity_s', 30.0))
+    if not math.isfinite(route_validity_s) or route_validity_s <= 0:
+        raise ValueError('route_validity_s must be positive finite')
     require_route_binding = rospy.get_param('~require_route_binding', False)
     if type(require_route_binding) is not bool:
         raise ValueError('require_route_binding must be a boolean')
@@ -125,7 +128,7 @@ def main():
             if reference is not None:
                 if (reference['map_id'], reference['map_version']) != (map_value['map_id'], version):
                     raise route_contract.RouteError('E_REFERENCE_MAP', 'request map does not match')
-                deadline = reference['created_at'] + reference.get('deadline_s', 30.0)
+                deadline = reference['created_at'] + reference.get('deadline_s', route_validity_s)
                 if not reference['created_at'] <= rospy.get_time() < deadline:
                     raise route_contract.RouteError('E_REFERENCE_EXPIRED', 'planning request is not current')
             result = plan_request(map_value, start, goal, budget=budget,

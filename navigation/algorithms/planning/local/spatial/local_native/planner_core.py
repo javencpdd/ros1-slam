@@ -354,7 +354,10 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         hold = (*point, stamp + config.tick_s)
         can_hold = not hit((*point, stamp), hold)
         remaining = _distance(point, goal)
-        if can_hold and remaining <= config.goal_tolerance_m:
+        # A nearby goal on another support layer is not an arrival: the robot
+        # still has to traverse the declared step/slope edge first.
+        if (can_hold and remaining <= config.goal_tolerance_m
+                and (node == last or node[0] == goal_sid)):
             terminal = state
             break
         if tick == ticks:

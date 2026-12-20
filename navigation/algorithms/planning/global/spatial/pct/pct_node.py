@@ -77,6 +77,9 @@ def main():
     robot_radius = rospy.get_param('~robot_radius_m', None)
     robot_height = rospy.get_param('~robot_height_m', None)
     plan_period = float(rospy.get_param('~plan_period_s', 0.5))
+    route_validity_s = float(rospy.get_param('~route_validity_s', 30.0))
+    if not math.isfinite(route_validity_s) or route_validity_s <= 0:
+        raise ValueError('route_validity_s must be positive finite')
     map_topic = rospy.get_param('~map_topic', '/nav_support_map')
     start_topic = rospy.get_param('~start_topic', '/nav/global/start')
     goal_topic = rospy.get_param('~goal_topic', '/nav/global/goal')
@@ -155,7 +158,8 @@ def main():
                     route = pct_planner.plan_reference(
                         route_request, snapshot['identity'],
                         revision=route_request.get('revision', 1),
-                        cancel=cancel_event.is_set, clock=time.monotonic)
+                        cancel=cancel_event.is_set, clock=time.monotonic,
+                        default_validity_s=route_validity_s)
                     route_pub.publish(String(json.dumps(route, sort_keys=True)))
                 status_pub.publish(String(status_payload(
                     True, points=len(result['path']), length=result['length'],

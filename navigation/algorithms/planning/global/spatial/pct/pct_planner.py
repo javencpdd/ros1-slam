@@ -524,7 +524,8 @@ def reference_route(result, mapping, identity, revision=1, frame=None):
         'transitions': [
             {'from_index': item['from_index'], 'to_index': item['to_index'],
              'from_surface': item['from_surface'], 'to_surface': item['to_surface'],
-             'kind': item['kind']}
+             'kind': ('terrain' if item['kind'] == 'flat'
+                      and item['from_surface'] != item['to_surface'] else item['kind'])}
             for item in result.get('transitions', [])],
         'cost_decomposition': {'distance_m': result.get('length'),
                                'time_s': None, 'risk_expected_m': None,
@@ -553,7 +554,8 @@ def plan_request(map_value, start, goal, budget=20000, cancel=None,
                 start_surface_id=start_surface_id, traversability_map=traversability_map)
 
 
-def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
+def plan_reference(request, identity, revision=1, cancel=None, *, clock=None,
+                   default_validity_s=None):
     identity = route_contract.reference_identity(identity, 'path')
     mapping = request['map']
     if mapping.get('schema_version') not in (2, 3):
@@ -600,4 +602,8 @@ def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
     out = reference_route(result, mapping, identity, revision)
     if deadline is not None:
         out['validity'] = {'valid_from': observed_at, 'valid_until': deadline}
+    elif default_validity_s is not None:
+        out['validity'] = {'valid_from': observed_at,
+                           'valid_until': observed_at + float(default_validity_s)}
+        route_contract.validate_reference_route(out)
     return out

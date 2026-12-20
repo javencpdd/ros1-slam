@@ -115,37 +115,46 @@ def _load_view_module():
     return map_v1, live
 
 
-def view_path_error(view, points, resolution):
+def view_path_error(view, points, resolution, view_index=None):
     """Return a stable error code when any reference/pose/goal point is not passable."""
     try:
         map_v1, _ = _load_view_module()
-        map_v1.verify_path_points(view, points, resolution)
+        map_v1.verify_path_points(view, points, resolution, view_index=view_index)
         return None
     except Exception as error:  # noqa: BLE001
         return getattr(error, 'code', 'E_TRAV_VIEW_BLOCKED')
 
 
-def _point_cells(view, points, resolution):
-    layers = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
-              for layer in view.get('layers') or []}
+def _point_cells(view, points, resolution, evaluation=None, view_index=None):
+    map_v1, _ = _load_view_module()
+    index = view_index if view_index is not None else map_v1.ViewIndex(view)
     cells = []
     for point in points or []:
         if not isinstance(point, (list, tuple)) or len(point) < 3:
             return None
-        z = float(point[2])
-        sid = min(sorted(layers), key=lambda name: abs(layers[name] - z)) if layers else None
-        if sid is None:
+        candidates = map_v1.point_candidates(view, point, resolution, view_index=index)
+        if not candidates:
             return None
-        cells.append((sid, int(math.floor(float(point[0]) / resolution + 1e-9)),
-                      int(math.floor(float(point[1]) / resolution + 1e-9))))
+        chosen = candidates[0]
+        for key in candidates:
+            if evaluation is not None:
+                row = (evaluation.get('cells') or {}).get(key)
+                if row and row.get('passable'):
+                    chosen = key
+                    break
+            elif index.cell_passable(*key):
+                chosen = key
+                break
+        cells.append(chosen)
     return cells
 
 
-def live_path_error(view, evaluation, points, resolution):
+def live_path_error(view, evaluation, points, resolution, view_index=None):
     """Re-evaluate the local reference slice against a live terrain observation."""
     try:
         _, live = _load_view_module()
-        cells = _point_cells(view, points, resolution)
+        cells = _point_cells(view, points, resolution, evaluation=evaluation,
+                             view_index=view_index)
         if cells is None:
             return 'E_TRAV_VIEW_INVALID'
         check = live.live_route_check(view, evaluation, cells)
@@ -192,6 +201,7 @@ def main():
     cloud_period = float(rospy.get_param('~cloud_period_s', 0.1))
     map_topic = str(rospy.get_param('~map_topic', '/nav_support_map') or '/nav_support_map')
     traversability_view = None
+    view_index = None
     view_path = str(rospy.get_param('~traversability_view_json', '') or '')
     require_view = _bool_param(rospy.get_param('~require_traversability_view', False))
     require_live = _bool_param(rospy.get_param('~require_live_terrain', False))
@@ -208,8 +218,7 @@ def main():
             scenario=str(rospy.get_param('~traversability_scenario', '') or '') or None,
             execution_domain='simulation',
             target=str(rospy.get_param('~traversability_target', 'x86_sim')))
-        if require_live:
-            from navigation_traversability import live as _live_mod  # noqa: F401
+        view_index = map_v1.ViewIndex(traversability_view)
 
     odom_pub = rospy.Publisher(odom_topic, Odometry, queue_size=20)
     cloud_pub = rospy.Publisher(cloud_out_topic, PointCloud2, queue_size=2)
@@ -233,6 +242,7 @@ def main():
         'last_cloud': 0.0,
         'route_error': None,
         'view_map_ok': traversability_view is None,
+        'view_index': view_index,
         'resolution': None,
         'live_evaluation': None,
     }
@@ -286,7 +296,8 @@ def main():
             g = goal_msg.pose.position
             slices.append((g.x, g.y, g.z))
         slices.extend(points)
-        error = view_path_error(traversability_view, slices, state['resolution'])
+        error = view_path_error(traversability_view, slices, state['resolution'],
+                                view_index=state.get('view_index'))
         if error:
             return error
         if require_live:
@@ -294,7 +305,8 @@ def main():
             if not isinstance(evaluation, dict):
                 return 'E_TRAV_LIVE_HOLD'
             error = live_path_error(traversability_view, evaluation, slices,
-                                    state['resolution'])
+                                    state['resolution'],
+                                    view_index=state.get('view_index'))
             if error:
                 return error
         return None
@@ -487,13 +499,16 @@ def main():
             arrived = state['arrived']
             cancelled = state['cancelled']
             localization_ok = state['localization_ok']
-            route_ok = state['route_error'] is None and state['path'] is not None \
+            route_error = state['route_error']
+            route_ok = route_error is None and state['path'] is not None \
                 and len(state['path'].poses) >= 2
             stored_points = _stored_points()
             dynamic_error = _dynamic_error(pose, goal, stored_points) \
                 if route_ok else None
         if dynamic_error:
             route_ok = False
+        elif not route_ok and route_error:
+            dynamic_error = route_error
         yaw = 0.0
         if pose is not None:
             q = pose.pose.orientation

@@ -20,7 +20,9 @@ sys.path.insert(0, str(REPO / 'navigation/algorithms/common/traversability'))
 sys.path.insert(0, str(REPO / 'navigation/algorithms/common/geometry'))
 
 from app_runner_prepare import apply_traversability_view, apply_graph_overrides  # noqa: E402
-from nav_platform.assembly.config import FrameworkError  # noqa: E402
+from nav_platform.assembly.config import FrameworkError, load_components, load_graph  # noqa: E402
+from nav_platform.assembly import graph as graph_mod  # noqa: E402
+from nav_platform.assembly import render  # noqa: E402
 from navigation_traversability import map_v1  # noqa: E402
 import support_map as rep  # noqa: E402
 
@@ -127,21 +129,43 @@ class TraversabilityPreflightTests(unittest.TestCase):
                          '/tmp/v.json')
         self.assertTrue(graph['instances']['local']['params']['require_traversability_view'])
 
-    def test_rejects_missing_route_edge_and_real_domain(self):
+    def test_materializes_route_wiring_and_rejects_real_domain(self):
         with tempfile.TemporaryDirectory() as raw:
             tmp = Path(raw)
             mapping, view, map_path, view_path = build_view(tmp)
             graph = graph_for(map_path, view, route=False)
-            with self.assertRaises(FrameworkError) as raised:
-                apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
-                                          str(POLICY), 'x86_sim_fixture')
-            self.assertEqual(raised.exception.code, 'E_TRAV_PREFLIGHT')
+            apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
+                                      str(POLICY), 'x86_sim_fixture')
+            self.assertTrue(any(edge.get('from') == 'global.route'
+                                and edge.get('to') == 'local.route'
+                                for edge in graph['edges']))
+            self.assertTrue(graph['instances']['local']['params']['route_execution'])
             graph = graph_for(map_path, view)
             graph['execution_mode'] = 'real_robot'
             with self.assertRaises(FrameworkError) as raised:
                 apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
                                           str(POLICY), 'x86_sim_fixture')
             self.assertEqual(raised.exception.code, 'E_TRAV_DOMAIN')
+
+    def test_rendered_launch_carries_view_params_for_scan_local(self):
+        manifests = PLATFORM / 'framework/fixtures/manifests'
+        catalog = load_components(str(manifests))
+        graph = load_graph(
+            REPO / 'subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml',
+            catalog)
+        apply_graph_overrides(graph, REPO, local='scan_planner')
+        graph['instances']['local'].setdefault('params', {})['map_topic'] = '/nav_support_map'
+        view_path = (REPO / 'subprojects/simulation/ws/src/gazebo_sim/scenarios/'
+                     'two_floor_nav/maps/traversability/open.x86_sim.v1.json')
+        apply_traversability_view(graph, REPO, str(view_path), str(PROFILE),
+                                  str(POLICY), 'two_floor_nav')
+        report = graph_mod.check(graph, catalog)
+        xml = render.render_launch(graph, catalog, report)
+        self.assertIn('<arg name="traversability_view_json" value="%s"/>' %
+                      view_path.resolve(), xml)
+        self.assertIn('<arg name="require_traversability_view" value="true"/>', xml)
+        self.assertIn('<arg name="double_cylinder_radius" value="0.25"/>', xml)
+        self.assertIn('<arg name="body_height" value="0.44"/>', xml)
 
     def test_rejects_wrong_robot_and_map_digest(self):
         with tempfile.TemporaryDirectory() as raw:

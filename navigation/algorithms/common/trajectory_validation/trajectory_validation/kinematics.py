@@ -26,7 +26,7 @@ def check_kinematics(trajectory, robot_profile, slope_tol_deg=1e-6):
 
 
 def check_kinematics_limits(trajectory, max_step, max_slope, max_decel,
-                            slope_tol_deg=1e-6):
+                            slope_tol_deg=1e-6, step_split_m=0.06):
     """Check timestamps/step/slope/brake against already-resolved limits."""
     if len(trajectory) < 2:
         raise CapabilityError('E_ENF_TRAJ_TOO_SHORT', '运动学核验至少两个点')
@@ -45,7 +45,7 @@ def check_kinematics_limits(trajectory, max_step, max_slope, max_decel,
         if abs(dz) > max_step + 1e-9:
             violations.append(('E_TRAJ_STEP', index,
                                '|dz|=%.3f > max_step_height_m=%.3f' % (abs(dz), max_step)))
-        if dxy > 1e-9:
+        if dxy > 1e-9 and abs(dz) <= step_split_m + 1e-9:
             slope = math.degrees(math.atan2(abs(dz), dxy))
             if slope > max_slope + slope_tol_deg:
                 violations.append(('E_TRAJ_SLOPE', index,

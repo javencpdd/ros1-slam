@@ -574,11 +574,15 @@ def load_view(path, **kwargs):
     return view
 
 
+_VIEW_CACHE = {}
+
+
 class ViewIndex(object):
     """Fast lookup/index over a validated traversability_map/v1 view."""
 
-    def __init__(self, view):
-        validate_view(view)
+    def __init__(self, view, validate=True):
+        if validate:
+            validate_view(view)
         self.view = view
         self.cells = {}
         for layer in view.get('layers') or []:
@@ -607,32 +611,57 @@ class ViewIndex(object):
         return bool(edge and edge.get('class') == 'passable' and edge.get('passable'))
 
 
-def verify_path_points(view, points, resolution, *, allow_unknown=False):
+def point_candidates(view, point, resolution, *, view_index=None):
+    """Candidate (surface, ix, iy) keys for a point without surface identity.
+
+    When layers share the same z_reference (e.g. top step and upper floor),
+    both candidates are returned so callers can require one passable match
+    instead of relying on alphabetical surface order.
+    """
+    index = view_index if view_index is not None else ViewIndex(view)
+    layers = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
+              for layer in view.get('layers') or []}
+    x, y, z = float(point[0]), float(point[1]), float(point[2])
+    ix = int(math.floor(x / resolution + 1e-9))
+    iy = int(math.floor(y / resolution + 1e-9))
+    sid = point[3] if len(point) >= 4 and isinstance(point[3], str) else None
+    if sid is not None:
+        return [(sid, ix, iy)]
+    if not layers:
+        return []
+    best = min(abs(value - z) for value in layers.values())
+    candidates = [(name, ix, iy) for name, value in sorted(layers.items())
+                  if abs(abs(value - z) - best) <= 1e-9]
+    existing = [key for key in candidates if index.cell(*key) is not None]
+    return existing or candidates
+
+
+def verify_path_points(view, points, resolution, *, allow_unknown=False,
+                       view_index=None):
     """Final fail-closed check: every route point must hit a passable view cell."""
     if isinstance(resolution, bool) or not isinstance(resolution, (int, float)) \
             or not math.isfinite(resolution) or resolution <= 0:
         raise MapError('E_TRAV_VIEW_INVALID', 'resolution must be positive for route check')
-    index = ViewIndex(view)
-    layers = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
-              for layer in view.get('layers') or []}
+    index = view_index if view_index is not None else ViewIndex(view)
     for number, point in enumerate(points or []):
         if not isinstance(point, (list, tuple)) or len(point) < 3:
             raise MapError('E_TRAV_VIEW_BLOCKED', 'route point %d malformed' % number)
-        x, y, z = float(point[0]), float(point[1]), float(point[2])
-        sid = point[3] if len(point) >= 4 and isinstance(point[3], str) else None
-        if sid is None:
-            if not layers:
-                raise MapError('E_TRAV_VIEW_BLOCKED', 'view has no layers')
-            sid = min(sorted(layers), key=lambda name: abs(layers[name] - z))
-        ix = int(math.floor(x / resolution + 1e-9))
-        iy = int(math.floor(y / resolution + 1e-9))
-        cell = index.cell(sid, ix, iy)
-        if allow_unknown and cell and cell.get('class') == 'unknown':
-            continue
-        if not (cell and cell.get('class') == 'passable' and cell.get('passable')):
+        candidates = point_candidates(view, point, resolution, view_index=index)
+        if not candidates:
+            raise MapError('E_TRAV_VIEW_BLOCKED', 'view has no layers')
+        passed = False
+        for key in candidates:
+            cell = index.cell(*key)
+            if allow_unknown and cell and cell.get('class') == 'unknown':
+                passed = True
+                break
+            if cell and cell.get('class') == 'passable' and cell.get('passable'):
+                passed = True
+                break
+        if not passed:
             raise MapError('E_TRAV_VIEW_BLOCKED',
                            'route point %d hits non-passable cell %s(%d,%d)' %
-                           (number, sid, ix, iy))
+                           (number, candidates[0][0], candidates[0][1], candidates[0][2]))
     return True
 
 
@@ -656,12 +685,28 @@ def load_preflight_view(view_path, *, profile_path=None, policy_path=None,
 
 
 def verify_view_for_map(view, mapping):
-    """Validate a view and require it to reference the exact supplied map."""
-    validate_view(view)
+    """Validate a view and require it to reference the exact supplied map.
+
+    The validated index is cached per live view object/content digest so a
+    planner worker does not re-hash the whole multi-megabyte view per replan.
+    """
+    key = None
+    if isinstance(view, dict):
+        key = (id(view), view.get('view_id'), view.get('content_sha256'))
+    cached = _VIEW_CACHE.get(key) if key is not None else None
+    if cached is None:
+        validate_view(view)
+        index = ViewIndex(view, validate=False)
+        if key is not None:
+            if len(_VIEW_CACHE) > 16:
+                _VIEW_CACHE.clear()
+            _VIEW_CACHE[key] = index
+    else:
+        index = cached
     source = ((view.get('source') or {}).get('support_map') or {})
     if source.get('map_id') != mapping.get('map_id') \
             or int(source.get('map_version', -1)) != int(mapping.get('map_version', -2)):
         raise MapError('E_TRAV_MAP_MISMATCH', 'view map identity differs')
     if source.get('artifact_sha256') != digest_value(mapping):
         raise MapError('E_TRAV_DIGEST', 'view source map digest differs')
-    return ViewIndex(view)
+    return index

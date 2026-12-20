@@ -18,9 +18,9 @@
 ## 3. 自动化测试（证据在 `evidence/tests/`）
 | 套件 | 结果 | 日志 |
 | --- | --- | --- |
-| traversability（含 map_v1/PCD/live/planner 集成/builder） | 42 passed, rc=0 | `evidence/tests/traversability.txt` |
+| traversability（含 map_v1/PCD/live/planner 集成/builder/同z层/缓存） | 43 passed, rc=0 | `evidence/tests/traversability.txt` |
 | capability | 8 passed, rc=0 | `evidence/tests/capability.txt` |
-| support/PCT/preflight/scan role/bridge/registry/trajectory | 22 passed, rc=0 | `evidence/tests/planners_preflight.txt` |
+| support/PCT/preflight/scan role/registry/kinematics | 50 passed, rc=0 | `evidence/tests/planners_preflight.txt` |
 | maps registry/views + trajectory validation | 9 passed, rc=0 | `evidence/tests/maps_traj.txt` |
 | two_floor view 重建（open 场景） | 2 passed, rc=0 | `evidence/tests/two_floor_view.txt` |
 | manifest v3 / framework | 16 passed, rc=0 | `evidence/tests/manifest_framework.txt` |
@@ -31,6 +31,16 @@
 
 ## 4. 消费点盘点与残余
 - 能力消费点：Support/PCT/local_native/SCAN/gait_guard/framework runner 已按 T1/T3/T4/T5/T6 处理；SCAN 视图在桥层门控（未改第三方 C++ 内核），路径/位姿/目标与实时观测均按同一规则复核；Console 尚未增加视图选择字段。
-- **NOT_RUN**：新策略下 `two_floor_upstairs` 运行时四组合×两轮、`scan_nav flat/ramp` 实跑、安装态新代际与容器重建未执行；尝试 `docker exec ros1-slam-sim bash docker/build.sh` 因既有 `/opt/ros1-slam/ws` profile/cache identity mismatch rc=2 被拒（`evidence/build_x86_sim.log`，未强改缓存），当前容器仍为旧安装代际 `69aedc…`，新源码仅离线/受控测试；T-20261221-01 的旧路径回归记录不冒充新策略通过。真机/ARM 始终 NOT_RUN。
+- **新代际构建**：在隔离临时容器（复制已有源码挂载并只对 `/data/ros1-slam/workspaces` 使用可写 bind）运行 generation 构建成功，产出 `624a59715206916b96b57b9cbf30fd90e8c243076a829baaaa56b45f9b521f64`（`evidence/build_x86_sim.log`，rc=0，`install.ready` 校验通过，含 `navigation_traversability`、新 `scan_local_bridge.py`/launch）。运行新策略时为最终源码修复使用源码/安装 overlay（`map_v1.py`、`scan_local_bridge.py`、`route_contract.py`、`topic_node.py`、`pct_*.py`、`kinematics.py`、`ros_node_inputs.py`、`planner_core.py`）；最终提交尚未再次重建同字节代际，属残余。
+- **新策略运行实测（two_floor_upstairs，view 绑定 + `--local scan_planner`，2 轮）**：
+  | 轮次 | 全局 | 局部 | ok | 证据 |
+  | --- | --- | --- | --- | --- |
+  | r1 | support | scan_planner | True | `evidence/runtime/r1/support_scan_planner/result.json` |
+  | r2 | support | scan_planner | True | `evidence/runtime/r2/support_scan_planner/result.json` |
+  | r1 | pct | scan_planner | True | `evidence/runtime/r1/pct_scan_planner/result.json` |
+  | r2 | pct | scan_planner | True | `evidence/runtime/r2/pct_scan_planner/result.json` |
+  4 次均 `app_rc=0`、`preflight_rc=0`、`validation.ok=true`、`carrier_at_local_goal=true`、载体重心终态 z=1.1；support 57 点、pct 56 点 route 均携带 view/能力/策略摘要。SCAN 桥修掉 per-command 全视图重校验（改缓存 `ViewIndex`）后由 240s 卡顿降至 ~55s。
+- **local_native 新策略（view + route_execution）**：全局路径/路线视图绑定与 BT/局部身份已打通，路线驱动可到达 goal（`app checks` 全 true），但 `two_floor` 场景校验以 `pose jumped beyond velocity integration/snap allowance` FAIL（台阶过渡时局部 3D 速度使载体重心先升后 snap 跳变 > 0.8dt+STEP_RISE+0.02；尝试证据见 `evidence/runtime/attempts/native_pose_jump/result.json`）。该组合记 FAIL，不计通过。
+- **NOT_RUN**：`two_floor_upstairs` 其余 `local_native` 组合两轮、`scan_nav flat/ramp` 新策略实跑、最终提交的同字节安装代际重建；真机/ARM 始终 NOT_RUN。
 - 离线计划证据：`evidence/two_floor_offline_plan_support_scan_view.json`（support+scan_planner+view 57 点 route，含 `traversability` 身份）、`evidence/two_floor_offline_plan_pct_scan_view.json`（pct+scan_planner+view）。
 - P8：已出补丁稿 `note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md`（未落册）并在 `note/00_README.md` 登记。

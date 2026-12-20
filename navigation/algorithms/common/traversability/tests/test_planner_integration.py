@@ -267,6 +267,8 @@ class TrajectoryLimitTests(unittest.TestCase):
         step = [(0., 0., 0., 0.), (0., 0., .13, 0.5)]
         self.assertIn('E_TRAJ_STEP',
                       [v[0] for v in tv.check_kinematics_limits(step, .12, 15.0, 1.0)])
+        stair = [(0., 0., 0., 0.), (0.1, 0., .11, 0.5)]
+        self.assertEqual(tv.check_kinematics_limits(stair, .12, 15.0, 1.0), [])
         steep = [(0., 0., 0., 0.), (0.1, 0., 0.03, 0.5)]
         self.assertIn('E_TRAJ_SLOPE',
                       [v[0] for v in tv.check_kinematics_limits(steep, .12, 15.0, 1.0)])
@@ -294,6 +296,29 @@ class ScanBridgeStrictTests(unittest.TestCase):
                                                       route_ok=False), (0., 0.))
         self.assertEqual(scan_bridge.command_velocity(.4, .1, 0., False, True,
                                                       route_ok=True), (.4, .1))
+
+    def test_same_z_layers_do_not_depend_on_surface_name(self):
+        mapping = two_layer_map()
+        # step10 and upper_floor share z=1.1; point lies only on upper_floor.
+        mapping['surfaces'][1]['surface_id'] = 'step10'
+        mapping['surfaces'][1]['z_reference'] = 1.1
+        mapping['surfaces'][1]['cells'] = {'encoding': 'rle', 'runs': []}
+        mapping['surfaces'][0]['edges'] = [{'to': 'step10', 'kind': 'step',
+                                            'max_step_height_m': .11,
+                                            'bidirectional': True}]
+        mapping['surfaces'].append({
+            'surface_id': 'upper_floor', 'z_reference': 1.1,
+            'traversability': 'supported',
+            'footprint': {'min_x': .1, 'max_x': .2, 'min_y': 0., 'max_y': .1},
+            'cells': {'encoding': 'rle', 'runs': [[0, 1, 1]]}, 'edges': []})
+        obs = observation([cell('low', 0, 0, 0.0),
+                           cell('low', 1, 0, 0.0),
+                           cell('upper_floor', 1, 0, 1.1)])
+        obs['map_id'] = mapping['map_id']
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        self.assertTrue(map_v1.verify_path_points(view, [(.15, .05, 1.1)], .1))
+        self.assertIsNone(scan_bridge.view_path_error(view, [(.15, .05, 1.1)], .1))
 
     def test_bridge_view_and_live_helpers_fail_closed(self):
         mapping = two_layer_map()

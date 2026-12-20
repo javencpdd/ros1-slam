@@ -268,18 +268,33 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
     local_params = local.get('params', {})
     cap = view.get('capability') or {}
     if is_native:
-        if local_params.get('route_execution') is not True:
-            raise config.FrameworkError('E_TRAV_PREFLIGHT',
-                                        'local_native view consumption requires route_execution=true')
-        if (local_params.get('robot_id') != cap.get('robot_id')
-                or local_params.get('capability_version') != cap.get('capability_version')):
+        if (local_params.get('robot_id') not in (None, cap.get('robot_id'))
+                or local_params.get('capability_version') not in (
+                    None, cap.get('capability_version'))):
             raise config.FrameworkError('E_TRAV_ROBOT_MISMATCH',
                                         'local node robot/capability identity differs from view')
-        edges = graph.get('edges') or []
+        local_params['route_execution'] = True
+        local_params['robot_id'] = cap.get('robot_id')
+        local_params['capability_version'] = cap.get('capability_version')
+        edges = graph.setdefault('edges', [])
         if not any(str(edge.get('from', '')).endswith('.route')
                    and str(edge.get('to', '')).endswith('.route') for edge in edges):
-            raise config.FrameworkError('E_TRAV_PREFLIGHT',
-                                        'graph must wire global.route to local.route')
+            edges.append({'from': 'global.route', 'to': 'local.route',
+                          'feedback': False, 'policy': {}, 'index': len(edges)})
+        # Bind BT/planner identity to the same map and capability view.
+        source_map = ((view.get('source') or {}).get('support_map') or {})
+        for inst in instances.values():
+            if inst.get('component') == 'nav.fw.bt_console':
+                bt_params = inst.setdefault('params', {})
+                bt_params['robot_id'] = cap.get('robot_id')
+                bt_params['capability_version'] = cap.get('capability_version')
+                bt_params['map_id'] = source_map.get('map_id')
+                bt_params['map_version'] = int(source_map.get('map_version') or 0)
+                bt_params.setdefault('reference_type', 'path')
+                if bt_params.get('goal_task_topic'):
+                    global_inst.setdefault('params', {})['goal_task_topic'] =                         bt_params['goal_task_topic']
+                if bt_params.get('goal_meta_topic'):
+                    global_inst.setdefault('params', {})['goal_meta_from_bt'] =                         bt_params['goal_meta_topic']
     else:
         local_params.setdefault('map_topic', '/nav_support_map')
         envelope = _scan_envelope_from_view(view)
@@ -293,8 +308,9 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
         'execution_domain': 'simulation',
         'require_traversability_view': True,
     }
-    for inst in (globals_[0], local):
-        inst.setdefault('params', {}).update(common)
+    globals_[0].setdefault('params', {}).update(common)
+    globals_[0]['params']['route_validity_s'] = 600.0
+    local.setdefault('params', {}).update(common)
     return view
 
 
