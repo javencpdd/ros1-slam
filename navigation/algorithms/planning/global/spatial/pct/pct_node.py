@@ -45,12 +45,20 @@ def status_payload(ok, **fields):
     return json.dumps(payload, sort_keys=True, separators=(',', ':'))
 
 
+def _bool_param(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in ('1', 'true', 'yes', 'on')
+    return bool(value)
+
+
 def main():
     rospy.init_node('pct_node')
     frame = rospy.get_param('~map_frame', rospy.get_param('~frame', 'map'))
     traversability_view = None
     view_path = str(rospy.get_param('~traversability_view_json', '') or '')
-    require_view = bool(rospy.get_param('~require_traversability_view', False))
+    require_view = _bool_param(rospy.get_param('~require_traversability_view', False))
     if view_path or require_view:
         try:
             from navigation_traversability.map_v1 import load_preflight_view
@@ -85,6 +93,7 @@ def main():
     goal_topic = rospy.get_param('~goal_topic', '/nav/global/goal')
     plan_request_topic = rospy.get_param('~plan_request_topic', '/nav/global/plan_request')
     goal_identity_topic = rospy.get_param('~goal_identity_topic', '/nav/bt/goal_meta')
+    goal_task_topic = rospy.get_param('~goal_task_topic', '/nav/bt/goal_task')
     cancel_topic = rospy.get_param('~cancel_topic', '/nav/local/cancel')
     path_topic = rospy.get_param('~path_topic', '/global_path')
     path_task_topic = rospy.get_param('~path_task_topic', '/nav/3d/global/path_task')
@@ -96,7 +105,7 @@ def main():
     route_pub = rospy.Publisher(route_topic, String, queue_size=1)
     lock = threading.Lock()
     state = {'map': None, 'frame': frame, 'start': None, 'goal': None,
-             'identity': None, 'request': None, 'revision': 0}
+             'identity': None, 'route_identity': None, 'request': None, 'revision': 0}
     cancellation = [threading.Event()]
     in_flight = [False]
     active_goal = [None]
@@ -118,7 +127,7 @@ def main():
                     pending[0] = True
                 return
             snapshot = {k: state[k] for k in ('map', 'frame', 'start', 'goal',
-                                              'identity', 'request')}
+                                              'identity', 'route_identity', 'request')}
             cancellation[0] = threading.Event()
             cancel_event = cancellation[0]
             in_flight[0] = True
@@ -151,12 +160,20 @@ def main():
                     task['poses'] = [[round(float(p[0]), 6), round(float(p[1]), 6),
                                       round(float(p[2]), 6)] for p in result['path']]
                     path_task_pub.publish(String(json.dumps(task, ensure_ascii=False)))
-                if snapshot['identity'] and snapshot['request']:
+                route_identity = snapshot.get('route_identity') or snapshot['identity']
+                if route_identity and snapshot['request']:
                     route_request = dict(snapshot['request'])
+                    route_request.update(map=snapshot['map'], start=snapshot['start'],
+                                         goal=snapshot['goal'])
+                    for key, value in (('min_clearance_m', min_clearance),
+                                       ('robot_radius_m', robot_radius),
+                                       ('robot_height_m', robot_height)):
+                        if route_request.get(key) is None and value is not None:
+                            route_request[key] = value
                     if traversability_view is not None:
                         route_request['traversability_map'] = traversability_view
                     route = pct_planner.plan_reference(
-                        route_request, snapshot['identity'],
+                        route_request, route_identity,
                         revision=route_request.get('revision', 1),
                         cancel=cancel_event.is_set, clock=time.monotonic,
                         default_validity_s=route_validity_s)
@@ -253,6 +270,29 @@ def main():
                 state['identity'] = payload
         trigger()
 
+    def on_goal_task(message):
+        try:
+            payload = json.loads(message.data)
+            goal = (float(payload['x']), float(payload['y']), float(payload['z']))
+            meta = {key: int(payload.get(key, 0) or 0) for key in
+                    ('mission_id', 'path_revision', 'waypoint_index',
+                     'execution_generation')}
+            reference = payload.get('reference_identity')
+        except (KeyError, TypeError, ValueError, AttributeError):
+            status_pub.publish(String(status_payload(False, code='E_PLAN_INPUT',
+                                                     detail='malformed goal task')))
+            return
+        if not isinstance(reference, dict):
+            return
+        with lock:
+            state['goal'] = goal
+            state['identity'] = dict(meta, reference_type='path')
+            state['route_identity'] = reference
+            state['request'] = {'map': state['map'], 'start': state['start'],
+                                'goal': goal,
+                                'revision': max(1, meta.get('path_revision', 0))}
+        trigger()
+
     def on_cancel(_message):
         with lock:
             cancellation[0].set()
@@ -263,6 +303,7 @@ def main():
     rospy.Subscriber(goal_topic, PoseStamped, on_goal, queue_size=1)
     rospy.Subscriber(plan_request_topic, String, on_request, queue_size=1)
     rospy.Subscriber(goal_identity_topic, String, on_identity, queue_size=1)
+    rospy.Subscriber(goal_task_topic, String, on_goal_task, queue_size=5)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=1)
     rospy.loginfo('global_pct ready (backend=pct, frame=%s)', frame)
     rospy.spin()

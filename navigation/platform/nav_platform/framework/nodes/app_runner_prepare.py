@@ -276,6 +276,7 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
         local_params['route_execution'] = True
         local_params['robot_id'] = cap.get('robot_id')
         local_params['capability_version'] = cap.get('capability_version')
+        local_params.setdefault('route_min_goal_m', 0.4)
         edges = graph.setdefault('edges', [])
         if not any(str(edge.get('from', '')).endswith('.route')
                    and str(edge.get('to', '')).endswith('.route') for edge in edges):

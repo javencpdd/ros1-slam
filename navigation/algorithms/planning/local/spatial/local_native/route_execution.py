@@ -128,6 +128,19 @@ def _point_supported(mapping, point, config):
     return association['valid'] and association['surface_id'] == point['surface_id']
 
 
+def _select_target(shared, route, start_index, pose):
+    """Pick the first later waypoint at least route_min_goal_m away (legacy path_goal rule)."""
+    min_goal = float(shared.get('route_min_goal_m', 0.0) or 0.0)
+    last = len(route['path']) - 1
+    if min_goal <= 0.0 or pose is None:
+        return min(last, start_index)
+    for index in range(start_index, len(route['path'])):
+        xyz = route['path'][index]['xyz']
+        if math.hypot(xyz[0] - pose[0], xyz[1] - pose[1]) >= min_goal:
+            return index
+    return last
+
+
 def accept_route(shared, route, now, accept_goal, config):
     """Accept the complete v1 object. Route execution is selected by assembly."""
     try:
@@ -184,9 +197,17 @@ def accept_route(shared, route, now, accept_goal, config):
                 return _reject(shared, 'E_LOCAL_STALE_TASK_VERSION', now)
     if not _point_supported(mapping, route['path'][0], config):
         return _reject(shared, 'E_LOCAL_REFERENCE_SUPPORT', now)
-    if not accept_goal(shared, tuple(route['path'][0]['xyz']), _metadata(route, 0)):
+    min_goal = float(shared.get('route_min_goal_m', 0.0) or 0.0)
+    target_index = (_select_target(shared, route, 1, route['path'][0]['xyz'])
+                    if min_goal > 0 else 0)
+    target = route['path'][target_index]
+    if not _point_supported(mapping, target, config):
+        return _reject(shared, 'E_LOCAL_REFERENCE_SUPPORT', now)
+    if not accept_goal(shared, tuple(target['xyz']), _metadata(route, target_index)):
         return False
     shared.update(active_route=route, reference=_status(route, 0),
+                  route_cursor=0,
+                  route_target_index=target_index,
                   reference_error=None, reference_error_at=now)
     return True
 
@@ -234,19 +255,28 @@ def advance_route(shared, config, now, wall_now, max_age, accept_goal):
             wall_now, shared['pose_at'], shared['obstacles_at'],
             shared['localization_at'], shared['localization_ok'], max_age):
         return
-    index = shared['reference']['waypoint_index']
+    min_goal = float(shared.get('route_min_goal_m', 0.0) or 0.0)
+    last = len(route['path']) - 1
+    if min_goal > 0:
+        index = min(int(shared.get('route_target_index', 0) or 0), last)
+    else:
+        index = shared['reference']['waypoint_index']
     current = route['path'][index]
     if math.dist(pose, current['xyz']) > config.goal_tolerance_m:
         return
     association = native.associate(shared['map'], pose, config)
     if not association['valid'] or association['surface_id'] != current['surface_id']:
         return
-    if index == len(route['path']) - 1:
+    if index == last:
         _stop_route(shared, route, 'completed', 'E_LOCAL_ROUTE_COMPLETE', now)
         return
-    target = route['path'][index + 1]
+    target_index = _select_target(shared, route, index + 1, pose) if min_goal > 0 else index + 1
+    target = route['path'][target_index]
     if not _point_supported(shared['map'], target, config):
         _stop_route(shared, route, 'invalidated', 'E_LOCAL_REFERENCE_SUPPORT', now)
         return
-    if accept_goal(shared, tuple(target['xyz']), _metadata(route, index + 1)):
-        shared['reference'] = _status(route, index + 1)
+    if min_goal > 0:
+        shared['route_cursor'] = index
+    if accept_goal(shared, tuple(target['xyz']), _metadata(route, target_index)):
+        shared['reference'] = _status(route, index if min_goal > 0 else index + 1)
+        shared['route_target_index'] = target_index

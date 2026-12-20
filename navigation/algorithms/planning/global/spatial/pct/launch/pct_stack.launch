@@ -15,6 +15,15 @@
   <arg name="min_clearance_m" default="none"/>
   <arg name="robot_radius_m" default="none"/>
   <arg name="robot_height_m" default="none"/>
+  <arg name="goal_task_topic" default="/nav/bt/goal_task"/>
+  <arg name="route_validity_s" default="30.0"/>
+  <arg name="traversability_view_json" default=""/>
+  <arg name="traversability_profile_json" default=""/>
+  <arg name="traversability_policy_json" default=""/>
+  <arg name="traversability_scenario" default=""/>
+  <arg name="traversability_target" default="x86_sim"/>
+  <arg name="execution_domain" default="simulation"/>
+  <arg name="require_traversability_view" default="false"/>
   <!-- Project-native clean-room PCT tomography planner (CPU). -->
   <node pkg="global_pct" type="run_pct_node.py" name="pct_planner" output="screen">
     <param name="map_topic" value="$(arg map_topic)"/>
@@ -32,5 +41,14 @@
     <param if="$(eval arg('min_clearance_m') != 'none')" name="min_clearance_m" value="$(arg min_clearance_m)"/>
     <param if="$(eval arg('robot_radius_m') != 'none')" name="robot_radius_m" value="$(arg robot_radius_m)"/>
     <param if="$(eval arg('robot_height_m') != 'none')" name="robot_height_m" value="$(arg robot_height_m)"/>
+    <param name="goal_task_topic" value="$(arg goal_task_topic)"/>
+    <param name="route_validity_s" value="$(arg route_validity_s)" type="double"/>
+    <param name="traversability_profile_json" value="$(arg traversability_profile_json)"/>
+    <param name="traversability_policy_json" value="$(arg traversability_policy_json)"/>
+    <param name="traversability_scenario" value="$(arg traversability_scenario)"/>
+    <param name="traversability_target" value="$(arg traversability_target)"/>
+    <param name="execution_domain" value="$(arg execution_domain)"/>
+    <param name="require_traversability_view" value="$(arg require_traversability_view)" type="bool"/>
+    <param if="$(eval arg('traversability_view_json') != '')" name="traversability_view_json" value="$(arg traversability_view_json)"/>
   </node>
 </launch>

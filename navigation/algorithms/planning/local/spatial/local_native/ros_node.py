@@ -539,12 +539,16 @@ def main():
             isinstance(value, str) and value.strip() for value in route_capability.values())):
         raise ValueError('Route execution requires an explicit robot_id and capability_version')
     require_live_terrain = _bool_param(rospy.get_param('~require_live_terrain', False))
+    route_min_goal_m = float(rospy.get_param('~route_min_goal_m', 0.0))
+    if not math.isfinite(route_min_goal_m) or route_min_goal_m < 0.0:
+        raise ValueError('route_min_goal_m must be finite non-negative')
     if require_live_terrain and traversability_view is None:
         raise ValueError('require_live_terrain requires traversability_view_json')
     shared.update(route_execution=execute_route, route_capability=route_capability,
                   traversability_view=traversability_view,
                   require_traversability_view=require_traversability_view,
-                  require_live_terrain=require_live_terrain)
+                  require_live_terrain=require_live_terrain,
+                  route_min_goal_m=route_min_goal_m)
     if require_traversability_view and not execute_route:
         raise ValueError('require_traversability_view requires route_execution=true')
     command_pub = rospy.Publisher(rospy.get_param('~command_topic', '/nav/local/cmd_vel_3d'),
