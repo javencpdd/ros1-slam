@@ -82,6 +82,10 @@ def main():
         return 9
 
     time.sleep(float(os.environ.get('SCAN_GOAL_WARMUP', '0')))
+    connect_deadline = time.monotonic() + 5.0
+    while (time.monotonic() < connect_deadline and not rospy.is_shutdown()
+           and goal_pub.get_num_connections() < 1):
+        time.sleep(0.05)
     goal = PoseStamped()
     goal.header.frame_id = 'world'
     goal.pose.position.x, goal.pose.position.y, goal.pose.position.z = goal_xy[0], goal_xy[1], 0.0

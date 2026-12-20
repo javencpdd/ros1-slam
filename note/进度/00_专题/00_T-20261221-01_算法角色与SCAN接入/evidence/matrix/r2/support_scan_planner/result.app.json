@@ -106,12 +106,12 @@
    -5.9,
    1.1,
    1.1,
-   38.099
+   38.721
   ]
  },
  "carrier_final": [
-  -5.82671844797097,
-  1.100051537448463,
+  -5.84213101536142,
+  1.1000735039746732,
   1.1
  ],
  "markers": 39,
@@ -146,13 +146,13 @@
  "carrier_status": {
   "ok": true,
   "position": [
-   -5.82671844797097,
-   1.100051537448463,
+   -5.8359383069825,
+   1.1001048067554018,
    1.1
   ],
   "velocity": [
-   0.0,
-   0.0,
+   -0.07963611730214114,
+   -0.0004233786402981751,
    0.0
   ],
   "surfaces": 12,
@@ -164,19 +164,14 @@
   1.1,
   1.1
  ],
- "carrier_distance_to_local_goal_m": 0.07328157015165582,
- "carrier_distance_to_task_goal_m": 0.07328157015165582,
+ "carrier_distance_to_local_goal_m": 0.057869031320167755,
+ "carrier_distance_to_task_goal_m": 0.057869031320167755,
  "carrier_z_error_m": 0.0,
  "local_status_tail": [
   {
    "stop": true,
    "reason": "arrived",
-   "map_version": 1,
-   "velocity": [
-    0.0,
-    0.0,
-    0.0
-   ]
+   "map_version": 1
   },
   {
    "stop": true,
@@ -221,7 +216,7 @@
  ],
  "trace": {
   "path": "/opt/ros1-slam/note/进度/00_专题/00_T-20261221-01_算法角色与SCAN接入/evidence/matrix/r2/support_scan_planner/result.trace.json",
-  "events": 9843,
+  "events": 9788,
   "capture_ok": true
  }
 }

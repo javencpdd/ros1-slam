@@ -30,12 +30,16 @@ SCAN_GEN=""
 if [ -n "${SCAN_WS_SETUP:-}" ]; then
   SETUP="$SCAN_WS_SETUP"
 else
-  SCAN_GEN=$(ls -dt /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/*/ 2>/dev/null | head -1)
-  SETUP="${SCAN_GEN}devel/setup.bash"
+  SCAN_GEN=$(ls -dt /opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/*/ /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/*/ 2>/dev/null | head -1)
+  if [ -f "${SCAN_GEN}install/setup.bash" ]; then
+    SETUP="${SCAN_GEN}install/setup.bash"
+  else
+    SETUP="${SCAN_GEN}devel/setup.bash"
+  fi
 fi
-[ -f "$SETUP" ] || { echo "FATAL: 目标代际 devel setup 不存在（$SETUP）"; exit 2; }
+[ -f "$SETUP" ] || { echo "FATAL: 目标代际 setup 不存在（$SETUP）"; exit 2; }
 source "$SETUP"
-if [ -n "$SCAN_GEN" ] && [ -d "${SCAN_GEN}install/lib/navigation_safety" ]; then
+if [ -n "$SCAN_GEN" ] && [ "$SETUP" = "${SCAN_GEN}devel/setup.bash" ] && [ -d "${SCAN_GEN}install/lib/navigation_safety" ]; then
   export PYTHONPATH="${SCAN_GEN}install/lib/navigation_safety${PYTHONPATH:+:$PYTHONPATH}"
 fi
 set -u

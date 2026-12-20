@@ -1,9 +1,9 @@
-... logging to /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/roslaunch-d89ddb9c225a-112195.log
+... logging to /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/roslaunch-d89ddb9c225a-130037.log
 Checking log directory for disk usage. This may take a while.
 Press Ctrl-C to interrupt
 Done checking log file disk usage. Usage is <1GB.
-]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/bringup/launch/scan_nav_sim.launch
-[1mstarted roslaunch server http://127.0.0.1:33915/[0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/share/bringup/launch/scan_nav_sim.launch
+[1mstarted roslaunch server http://127.0.0.1:44405/[0m
 
 SUMMARY
 ========
@@ -231,26 +231,26 @@ NODES
     super_lio_output (super_lio_adapter/output_adapter.py)
     velodyne_relay (super_lio_adapter/velodyne_relay.py)
     world_to_camera_init (tf2_ros/static_transform_publisher)
-[33m[ WARN] [1797788463.970706151]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
+[33m[ WARN] [1797789859.343329405]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.[0m
 WARNING: Logging before InitGoogleLogging() is written to STDERR
-I1220 17:41:04.162233 112437 ROSWrapper.cpp:14] [32m ---> [Param] map/save_map: false[0m
-I1220 17:41:04.233245 112437 ROSWrapper.cpp:201] [32m ---> Using Lidar type: VELO32[0m
-I1220 17:41:04.285177 112437 super_lio.cpp:86] [32m ---> [SuperLIO]: initialized.[0m
-[33m[ WARN] [1797788464.352174193]: [closed_loop_controller] ready.[0m
+I1220 18:04:19.805066 130280 ROSWrapper.cpp:14] [32m ---> [Param] map/save_map: false[0m
+[33m[ WARN] [1797789859.913033024]: [closed_loop_controller] ready.[0m
+I1220 18:04:19.924072 130280 ROSWrapper.cpp:201] [32m ---> Using Lidar type: VELO32[0m
+I1220 18:04:19.949492 130280 super_lio.cpp:86] [32m ---> [SuperLIO]: initialized.[0m
 hit: 1.7346
 miss: -0.847298
 min log: -1.99243
 max: 3.89182
 thresh log: 1.38629
-[0m[ INFO] [1797788465.430597919]: Finished loading Gazebo ROS API Plugin.[0m
-[0m[ INFO] [1797788465.433785542]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
-[0m[ INFO] [1797788466.172309568]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
-[0m[ INFO] [1797788466.235345597, 0.006000000]: Physics dynamic reconfigure ready.[0m
-[0m[ INFO] [1797788466.776956768, 0.041000000]: load csv file name:/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/livox_laser_simulation/scan_mode/mid360-real-centr.csv[0m
+[0m[ INFO] [1797789860.770348994]: Finished loading Gazebo ROS API Plugin.[0m
+[0m[ INFO] [1797789860.789422736]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
+[0m[ INFO] [1797789861.649618156]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
+[0m[ INFO] [1797789861.790332449, 0.065000000]: Physics dynamic reconfigure ready.[0m
+[0m[ INFO] [1797789862.450337319, 0.164000000]: load csv file name:/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/share/livox_laser_simulation/scan_mode/mid360-real-centr.csv[0m
 cannot convert str:
 data size:800000
-I1220 17:41:18.375710 112437 super_lio.cpp:94] [32m ---> [SuperLIO]: KF init done[0m
-I1220 17:41:19.309484 112437 super_lio.cpp:103] [32m ---> [SuperLIO]: Map init done[0m
+I1220 18:04:36.389364 130280 super_lio.cpp:94] [32m ---> [SuperLIO]: KF init done[0m
+I1220 18:04:37.404161 130280 super_lio.cpp:103] [32m ---> [SuperLIO]: Map init done[0m
 [FSM]: state: INIT
 wait for goal.
 [FSM]: state: INIT
@@ -265,21 +265,23 @@ wait for goal.
 wait for goal.
 [FSM]: state: INIT
 wait for goal.
-[0m[ INFO] [1797788498.765388989, 8.768000000]: ==========================================
+[FSM]: state: INIT
+wait for goal.
+[0m[ INFO] [1797789899.828454353, 10.347000000]: ==========================================
 [0m
 [FSM]: from INIT to WAIT_TARGET
 [FSM]: from WAIT_TARGET to GEN_NEW_TRAJ
 
 [rebo replan]: -------------------------------------0
-start:    0.0317 -0.000586    -0.238,  0.018 0.0201 -0.388
+start:   0.033 0.00239  -0.263,  0.0127 0.00205   -0.39
 goal:1.5   0 0.3, 0 0 0
-[32miter(+1)=19,time(ms)=0.000,total_t(ms)=0.000,cost=1.285
+[32miter(+1)=18,time(ms)=0.000,total_t(ms)=0.000,cost=1.277
 [0mfirst_optimize_step_success=1
 Need to reallocate time.
-total time:[42m0[0m,optimize:0,refine:0
+total time:[42m0.001[0m,optimize:0,refine:0.001
 final_plan_success=1
 [FSM]: from GEN_NEW_TRAJ to EXEC_TRAJ
-[33m[ WARN] [1797788498.808563701, 8.790000000]: [closed_loop_controller] received bspline traj_id=1 duration=7.765[0m
+[33m[ WARN] [1797789899.872185181, 10.369000000]: [closed_loop_controller] received bspline traj_id=1 duration=7.764[0m
 [FSM]: state: EXEC_TRAJ
 [FSM]: state: EXEC_TRAJ
 [FSM]: state: EXEC_TRAJ
@@ -288,200 +290,201 @@ final_plan_success=1
 [FSM]: from EXEC_TRAJ to REPLAN_TRAJ
 
 [rebo replan]: -------------------------------------1
-start:      1 0.0083  0.123,    0.259 -0.00421   0.0973
+start:   0.995 0.00169   0.113,     0.258 -0.000926     0.102
 goal:1.5   0 0.3, 0 0 0
-[32miter(+1)=12,time(ms)=0.000,total_t(ms)=0.000,cost=0.026
+[32miter(+1)=12,time(ms)=0.000,total_t(ms)=0.000,cost=0.031
 [0mfirst_optimize_step_success=1
 total time:[42m0[0m,optimize:0,refine:0
 final_plan_success=1
 [FSM]: from REPLAN_TRAJ to EXEC_TRAJ
-[33m[ WARN] [1797788509.323374601, 13.625000000]: [closed_loop_controller] received bspline traj_id=2 duration=2.400[0m
+[33m[ WARN] [1797789910.835652987, 15.213000000]: [closed_loop_controller] received bspline traj_id=2 duration=2.400[0m
 [FSM]: state: EXEC_TRAJ
+[0m[ INFO] [1797789864.168338306, 0.164000000]: ros topic name:/livox/lidar[0m
+[0m[ INFO] [1797789864.168501356, 0.164000000]: ros frame id: rslidar[0m
+[0m[ INFO] [1797789864.264603126, 0.164000000]: scan info size:800000[0m
+[0m[ INFO] [1797789864.266238167, 0.164000000]: sample:20000[0m
+[0m[ INFO] [1797789864.266285358, 0.164000000]: downsample:1[0m
+[0m[ INFO] [1797789864.266299158, 0.164000000]: publish_pointcloud_type: 3[0m
+[0m[ INFO] [1797789875.379649815, 0.164000000]: <initialOrientationAsReference> is unset, using default value of false to comply with REP 145 (world as orientation reference)[0m
+[0m[ INFO] [1797789875.379921453, 0.164000000]: <robotNamespace> set to: //[0m
+[0m[ INFO] [1797789875.379945939, 0.164000000]: <topicName> set to: /livox/imu[0m
+[0m[ INFO] [1797789875.379964464, 0.164000000]: <frameName> set to: rslidar[0m
+[0m[ INFO] [1797789875.380050455, 0.164000000]: <updateRateHZ> set to: 200[0m
+[0m[ INFO] [1797789875.380082951, 0.164000000]: <gaussianNoise> set to: 0.01[0m
+[0m[ INFO] [1797789875.380183442, 0.164000000]: <xyzOffset> set to: 0 0 0[0m
+[0m[ INFO] [1797789875.380258511, 0.164000000]: <rpyOffset> set to: 0 -0 0[0m
+[0m[ INFO] [1797789875.500772165, 0.164000000]: [lite3_planar_drive] loaded: mode=dynamic cmd=cmd_vel odom=/sim/odom_gt base=base_link lin_accel_limit=0.000 ang_accel_limit=0.000[0m
+[0m[ INFO] [1797789877.395324109, 1.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.001,0.005) w_phy=(0.030,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789880.265251941, 2.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,-0.005) w_phy=(0.030,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789882.898357105, 3.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.001,0.000) w_phy=(-0.062,0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789885.376199119, 4.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.001,0.005) w_phy=(0.030,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789887.694150390, 5.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,-0.005) w_phy=(0.030,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789889.919915382, 6.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.001,0.000) w_phy=(-0.062,0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789892.167438805, 7.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.001,0.005) w_phy=(0.030,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789894.465165977, 8.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,-0.005) w_phy=(0.030,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789896.753835390, 9.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.001,0.000) w_phy=(-0.062,0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789899.056310095, 10.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.001,0.005) w_phy=(0.030,-0.000,0.000) mode=dynamic[0m
+[0m[ INFO] [1797789901.280154889, 11.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.08,0.00,-0.03) v_phy=(-0.065,-0.007,0.005) w_phy=(0.031,0.001,-0.016) mode=dynamic[0m
+[0m[ INFO] [1797789903.531150833, 12.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.23,-0.01,-0.02) v_phy=(-0.237,0.004,0.000) w_phy=(0.025,-0.018,-0.021) mode=dynamic[0m
+[0m[ INFO] [1797789905.823710789, 13.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.28,0.00,-0.00) v_phy=(-0.294,0.001,-0.003) w_phy=(-0.010,0.014,-0.005) mode=dynamic[0m
+[0m[ INFO] [1797789908.136054839, 14.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.23,0.00,-0.00) v_phy=(-0.244,0.002,-0.046) w_phy=(-0.010,-0.016,-0.005) mode=dynamic[0m
+[0m[ INFO] [1797789910.372878462, 15.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.23,-0.00,-0.00) v_phy=(-0.228,0.002,-0.048) w_phy=(0.001,-0.084,-0.007) mode=dynamic[0m
+[0m[ INFO] [1797789912.699555814, 16.001000000]: [lite3[FSM]: state: EXEC_TRAJ
 [FSM]: state: EXEC_TRAJ
-[0m[ INFO] [1797788468.175295457, 0.041000000]: ros topic name:/livox/lidar[0m
-[0m[ INFO] [1797788468.175380922, 0.041000000]: ros frame id: rslidar[0m
-[0m[ INFO] [1797788468.248456322, 0.041000000]: scan info size:800000[0m
-[0m[ INFO] [1797788468.250140346, 0.041000000]: sample:20000[0m
-[0m[ INFO] [1797788468.250173296, 0.041000000]: downsample:1[0m
-[0m[ INFO] [1797788468.250190417, 0.041000000]: publish_pointcloud_type: 3[0m
-[0m[ INFO] [1797788477.331166688, 0.041000000]: <initialOrientationAsReference> is unset, using default value of false to comply with REP 145 (world as orientation reference)[0m
-[0m[ INFO] [1797788477.331253089, 0.041000000]: <robotNamespace> set to: //[0m
-[0m[ INFO] [1797788477.331268853, 0.041000000]: <topicName> set to: /livox/imu[0m
-[0m[ INFO] [1797788477.331279647, 0.041000000]: <frameName> set to: rslidar[0m
-[0m[ INFO] [1797788477.331327790, 0.041000000]: <updateRateHZ> set to: 200[0m
-[0m[ INFO] [1797788477.331348872, 0.041000000]: <gaussianNoise> set to: 0.01[0m
-[0m[ INFO] [1797788477.331387008, 0.041000000]: <xyzOffset> set to: 0 0 0[0m
-[0m[ INFO] [1797788477.331424394, 0.041000000]: <rpyOffset> set to: 0 -0 0[0m
-[0m[ INFO] [1797788477.442947942, 0.041000000]: [lite3_planar_drive] loaded: mode=dynamic cmd=cmd_vel odom=/sim/odom_gt base=base_link lin_accel_limit=0.000 ang_accel_limit=0.000[0m
-[0m[ INFO] [1797788479.723365536, 1.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.001,0.005) w_phy=(0.029,-0.000,0.000) mode=dynamic[0m
-[0m[ INFO] [1797788482.698935903, 2.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,-0.005) w_phy=(0.032,-0.000,0.000) mode=dynamic[0m
-[0m[ INFO] [1797788485.136118602, 3.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.001,-0.000) w_phy=(-0.059,0.000,0.000) mode=dynamic[0m
-[0m[ INFO] [1797788487.682315679, 4.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.001,0.005) w_phy=(0.029,-0.000,0.000) mode=dynamic[0m
-[0m[ INFO] [1797788490.150032182, 5.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,-0.005) w_phy=(0.032,-0.000,0.000) mode=dynamic[0m
-[0m[ INFO] [1797788492.609923994, 6.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(0.000,0.001,-0.000) w_phy=(-0.059,0.000,0.000) mode=dynamic[0m
-[0m[ INFO] [1797788494.857228234, 7.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,-0.001,0.005) w_phy=(0.029,-0.000,0.000) mode=dynamic[0m
-[0m[ INFO] [1797788497.073172626, 8.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.00,0.00,0.00) v_phy=(-0.000,0.000,-0.005) w_phy=(0.032,-0.000,0.000) mode=dynamic[0m
-[0m[ INFO] [1797788499.263025533, 9.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.03,0.03,0.58) v_phy=(-0.027,-0.029,0.005) w_phy=(0.004,-0.024,0.630) mode=dynamic[0m
-[0m[ INFO] [1797788501.466251391, 10.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.18,-0.02,-0.20) v_phy=(-0.167,0.001,0.003) w_phy=(0.016,0.002,-0.187) mode=dynamic[0m
-[0m[ INFO] [1797788503.631958632, 11.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.27,0.00,-0.04) v_phy=(-0.257,-0.004,0.000) w_phy=(0.000,-0.000,-0.031) mode=dynamic[0m
-[0m[ INFO] [1797788505.813367223, 12.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.28,-0.00,-0.01) v_phy=(-0.267,0.003,-0.064) w_phy=(-0.029,-2.200,-0.011) mode=dynamic[0m
-[0m[ INFO] [1797788507.978023564, 13.001000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.23,-0.00,-0.01) v_phy=(-0.212,0.002,-0.045) w_phy=(0.001,-0.084,-0.011) mode=dynamic[0m
-[0m[ INFO] [1797788510.139748856, 14.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.27,-0.00,-0.01) v_phy=(-0.249,0.006,-0.049) w_phy=(-0.032,0.000,-0.009) mode=dynamic[0m
-[0m[ INFO] [1797788512.306972043, 15.000000000]: [lite3_planar_drive] beat: stale=0 cmd=(0.23,-0.00,0.00) v_phy=(-0.231,0.005,-0.041) w_phy=(0.000,0.000,-0.001) mode=dynamic[0m
-[0m[ INFO] [1797788514.487833525, 16.001000000]:[FSM]: from EXEC_TRAJ to WAIT_TARGET
-[33m[ WARN] [1797788514.555850177, 16.034000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.555984090, 16.034000000]: Reason given for shutdown: [user request][0m
-[WARN] [1797788465.251431, 0.000000]: [bt_stage_marker] wait /nav/local/pose
+[33m[ WARN] [1797789916.250944198, 17.555000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.251168333, 17.555000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1797789916.368061597, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.368408387, 17.609000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1797789916.372540833, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.372763269, 17.609000000]: Reason given for shutdown: [user request][0m
+[INFO] [1797789860.803186, 0.000000]: [goal-gate] /nav/bt/goal_request -> /nav/3d/global/goal (lease=/nav/bt/lease, timeout=1.0s, acl=True, allowed=/bt_console)
+[INFO] [1797789899.947495, 10.395000]: [goal-gate] forwarded 3D goal (1.50, 0.00, 0.00)
 shutdown request: user request
-[33m[ WARN] [1797788514.717281577, 16.107000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.717389472, 16.107000000]: Reason given for shutdown: [user request][0m
-[33m[ WARN] [1797788514.719169236, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.719288508, 16.109000000]: Reason given for shutdown: [user request][0m
-[33m[ WARN] [1797788514.836474295, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.839350591, 16.109000000]: Reason given for shutdown: [user request][0m
-[33m[ WARN] [1797788514.841351883, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.841430696, 16.109000000]: Reason given for shutdown: [user request][0m
-[33m[ WARN] [1797788514.843729927, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.843805212, 16.109000000]: Reason given for shutdown: [user request][0m
-[33m[ WARN] [1797788514.956586105, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.956696129, 16.109000000]: Reason given for shutdown: [user request][0m
-[33m[ WARN] [1797788514.957678356, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.957749237, 16.109000000]: Reason given for shutdown: [user request][0m
-[33m[ WARN] [1797788514.958641247, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788514.958727313, 16.109000000]: Reason given for shutdown: [user request][0m
-[0m[ INFO] [1797788464.589023245]: [bt] pose-based arrival mode (no planner_result_topic)[0m
-[0m[ INFO] [1797788464.601422374]: [bt] external arrival signal mode: /nav/bt/arrived[0m
-[0m[ INFO] [1797788464.674165950]: [bt] localization gate: /nav/local/localization_ok[0m
-[0m[ INFO] [1797788464.674455587]: [bt] cancel in /nav/bt/cancel, out /nav/local/cancel, ack in /nav/local/cancel_ack, policy in /nav/bt/goal_policy, mission in /nav/bt/goal_mission[0m
-[0m[ INFO] [1797788464.697737735]: [bt] tree loaded: /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/nav_bt/trees/navigate_with_planner.xml[0m
-[0m[ INFO] [1797788464.699034107]: [bt] planner input /scan_planner/goal, status /global_path/status[0m
-[0m[ INFO] [1797788464.699382180]: [bt] Groot2 ZMQ publisher ports 5555/5556[0m
-[0m[ INFO] [1797788498.699988543, 8.743000000]: [bt] goal queued (depth=1, max=16)[0m
-[0m[ INFO] [1797788498.749995337, 8.760000000]: [bt] goal 1 dequeued (0 waiting)[0m
-[0m[ INFO] [1797788498.750364649, 8.761000000]: [bt] global path requested for goal 1 (seq stamped)[0m
-[0m[ INFO] [1797788498.899968631, 8.835000000]: [bt] global path ready (120 points)[0m
-[0m[ INFO] [1797788498.900171458, 8.835000000]: [bt] follow path -> dispatch goal 1.5, 0, 0[0m
-[0m[ INFO] [1797788498.900217776, 8.835000000]: [bt] arrival budget 243.8 s (path 1.46 m, floor 0.006 m/s, tree 60.0 s)[0m
+[WARN] [1797789861.298306, 0.000000]: [bt_stage_marker] wait /nav/local/pose
+shutdown request: user request
 terminate called after throwing an instance of 'boost::wrapexcept<boost::lock_error>'
   what():  boost: mutex lock failed in pthread_mutex_lock: Invalid argument
-[WARN] [1797788477.462664, 0.051000]: [M6] 活跃源切换: INIT -> scan_planner
-[INFO] [1797788464.938288, 0.000000]: [M6] safe_cmd_vel_mux up: 8 sources, out=/cmd_vel @20 Hz, hold_in=/robot/supervisor/hold
-shutdown request: user request
-[0m[ INFO] [1797788479.567381332, 0.944000000]: advertised as /LIO/odom_vehicle
+[33m[ WARN] [1797789916.621244709, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.623293939, 17.609000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1797789916.626065702, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.626385299, 17.609000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1797789916.627953283, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.628101166, 17.609000000]: Reason given for shutdown: [user request][0m
+[0m[ INFO] [1797789860.095874604]: [bt] pose-based arrival mode (no planner_result_topic)[0m
+[0m[ INFO] [1797789860.107094722]: [bt] external arrival signal mode: /nav/bt/arrived[0m
+[0m[ INFO] [1797789860.170008442]: [bt] localization gate: /nav/local/localization_ok[0m
+[0m[ INFO] [1797789860.170340021]: [bt] cancel in /nav/bt/cancel, out /nav/local/cancel, ack in /nav/local/cancel_ack, policy in /nav/bt/goal_policy, mission in /nav/bt/goal_mission[0m
+[0m[ INFO] [1797789860.192760609]: [bt] tree loaded: /opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/share/nav_bt/trees/navigate_with_planner.xml[0m
+[0m[ INFO] [1797789860.192844866]: [bt] planner input /scan_planner/goal, status /global_path/status[0m
+[0m[ INFO] [1797789860.192903482]: [bt] Groot2 ZMQ publisher ports 5555/5556[0m
+[0m[ INFO] [1797789899.743264546, 10.305000000]: [bt] goal queued (depth=1, max=16)[0m
+[0m[ INFO] [1797789899.793370495, 10.330000000]: [bt] goal 1 dequeued (0 waiting)[0m
+[0m[ INFO] [1797789899.794368803, 10.330000000]: [bt] global path requested for goal 1 (seq stamped)[0m
+[0m[ INFO] [1797789899.943264036, 10.394000000]: [bt] global path ready (120 points)[0m
+[0m[ INFO] [1797789899.944129936, 10.395000000]: [bt] follow path -> dispatch goal 1.5, 0, 0[0m
+[0m[ INFO] [1797789899.944304046, 10.395000000]: [bt] arrival budget 242.9 s (path 1.46 m, floor 0.006 m/s, tree 60.0 s)[0m
+[33m[ WARN] [1797789916.748102524, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.748541520, 17.609000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1797789916.750563918, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.750801534, 17.609000000]: Reason given for shutdown: [user request][0m
+[33m[ WARN] [1797789916.752441219, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789916.752576036, 17.609000000]: Reason given for shutdown: [user request][0m
+[0m[ INFO] [1797789878.039775364, 1.296000000]: advertised as /LIO/odom_imu
 [0m
-[0m[ INFO] [1797788479.567005688, 0.944000000]: advertised as /LIO/odom_imu
+[0m[ INFO] [1797789878.039545694, 1.296000000]: advertised as /LIO/odom_vehicle
 [0m
-[INFO] [1797788465.119249, 0.000000]: [goal-gate] /nav/bt/goal_request -> /nav/3d/global/goal (lease=/nav/bt/lease, timeout=1.0s, acl=True, allowed=/bt_console)
-[INFO] [1797788498.901329, 8.835000]: [goal-gate] forwarded 3D goal (1.50, 0.00, 0.00)
+[INFO] [1797789860.831414, 0.000000]: SCAN arrival monitor up: pose=/LIO/odom_vehicle goal=/scan_planner/goal tol=0.20 settle=1.0
+[INFO] [1797789899.797254, 10.331000]: goal received at (1.500, 0.000) -> arrived reset, tol=0.20m settle=1.0s
+[INFO] [1797789914.419979, 16.744000]: arrived: dist=0.065m held <= 0.20m for 1.26s
 shutdown request: user request
-[INFO] [1797788465.264105, 0.000000]: SCAN arrival monitor up: pose=/LIO/odom_vehicle goal=/scan_planner/goal tol=0.20 settle=1.0
-[INFO] [1797788498.750992, 8.761000]: goal received at (1.500, 0.000) -> arrived reset, tol=0.20m settle=1.0s
-[INFO] [1797788512.767599, 15.213000]: arrived: dist=0.046m held <= 0.20m for 1.08s
+[WARN] [1797789861.835273, 0.087000]: [M6] 活跃源切换: INIT -> NONE
+[WARN] [1797789861.962195, 0.150000]: [M6] 活跃源切换: NONE -> scan_planner
+[INFO] [1797789860.833905, 0.000000]: [M6] safe_cmd_vel_mux up: 8 sources, out=/cmd_vel @20 Hz, hold_in=/robot/supervisor/hold
 shutdown request: user request
-[33m[ WARN] [1797788515.404227802, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788515.404371150, 16.109000000]: Reason given for shutdown: [user request][0m
-[INFO] [1797788465.368126, 0.000000]: scan_bt_bridge up: bspline=/planning/bspline path=/global_path status=/global_path/status arrived=/robot/scan/arrived->/nav/bt/arrived pose=/LIO/odom_vehicle->/nav/local/pose cancel=/nav/bt/cancel->/nav/local/cancel_ack cancel_cmd=/robot/safety/cancel_cmd_vel@20Hz
-[INFO] [1797788465.378237, 0.000000]: SCAN arrival=False
-[INFO] [1797788498.751367, 8.761000]: SCAN goal observed: path status reset to E_PLAN_RUNNING
-[INFO] [1797788498.753092, 8.761000]: SCAN arrival=False
-[INFO] [1797788498.756684, 8.763000]: reference path -> /initial_path: 6 pts, 1.47m
-[INFO] [1797788498.813223, 8.791000]: bspline -> /global_path: 120 points
-[INFO] [1797788512.768992, 15.214000]: SCAN arrival=True
+[33m[ WARN] [1797789917.231472977, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789917.231695746, 17.609000000]: Reason given for shutdown: [user request][0m
+[INFO] [1797789860.689309, 0.000000]: ground filter up: /LIO/clouds_lidar -> /LIO/clouds_lidar_ground_filtered (min_z=0.00 self_r=0.35)
 shutdown request: user request
-[INFO] [1797788464.754841, 0.000000]: [sim_adapter] up: mode=adapt input=custommsg time-unit=s rate_lidar=10 rate_imu=200 no_imu=True
-shutdown request: user request
-[33m[ WARN] [1797788515.608273633, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788515.610919501, 16.109000000]: Reason given for shutdown: [user request][0m
-des manager
 shutdown request: user request
 Traceback (most recent call last):
-  File "/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/gazebo_sim/scripts/sim_speed_cap.py", line 18, in <module>
+  File "/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/lib/gazebo_sim/sim_speed_cap.py", line 18, in <module>
     rate.sleep()
   File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 103, in sleep
     sleep(self._remaining(curr_time))
   File "/opt/ros/noetic/lib/python3/dist-packages/rospy/timer.py", line 165, in sleep
     raise rospy.exceptions.ROSInterruptException("ROS shutdown request")
 rospy.exceptions.ROSInterruptException: ROS shutdown request
-[INFO] [1797788465.229439, 0.000000]: ground filter up: /LIO/clouds_lidar -> /LIO/clouds_lidar_ground_filtered (min_z=0.00 self_r=0.35)
+[33m[ WARN] [1797789917.426949860, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789917.428509029, 17.609000000]: Reason given for shutdown: [user request][0m
+[INFO] [1797789860.870554, 0.000000]: scan_bt_bridge up: bspline=/planning/bspline path=/global_path status=/global_path/status arrived=/robot/scan/arrived->/nav/bt/arrived pose=/LIO/odom_vehicle->/nav/local/pose cancel=/nav/bt/cancel->/nav/local/cancel_ack cancel_cmd=/robot/safety/cancel_cmd_vel@20Hz
+[INFO] [1797789860.889594, 0.000000]: SCAN arrival=False
+[INFO] [1797789899.797670, 10.331000]: SCAN goal observed: path status reset to E_PLAN_RUNNING
+[INFO] [1797789899.800203, 10.331000]: SCAN arrival=False
+[INFO] [1797789899.814078, 10.337000]: reference path -> /initial_path: 6 pts, 1.47m
+[INFO] [1797789899.878530, 10.370000]: bspline -> /global_path: 120 points
+[INFO] [1797789914.420053, 16.744000]: SCAN arrival=True
 shutdown request: user request
-[33m[ WARN] [1797788515.836754308, 16.109000000]: Shutdown request received.[0m
-[33m[ WARN] [1797788515.836848150, 16.109000000]: Reason given for shutdown: [user request][0m
-[INFO] [1797788464.785282, 0.000000]: [velodyne_relay] /rslidar_points -> /rslidar_points_velo
 shutdown request: user request
+des manager
+[33m[ WARN] [1797789917.655330984, 17.609000000]: Shutdown request received.[0m
+[33m[ WARN] [1797789917.655522632, 17.609000000]: Reason given for shutdown: [user request][0m
+[INFO] [1797789860.604117, 0.000000]: [velodyne_relay] /rslidar_points -> /rslidar_points_velo
 shutdown request: user request
-[31m[closed_loop_controller-19] process has died [pid 112823, exit code -6, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/devel/lib/scan_planner/closed_loop_controller cmd_vel:=/scan_planner/cmd_vel __name:=closed_loop_controller __log:=/opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/closed_loop_controller-19.log].
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/closed_loop_controller-19*.log[0m
-[31m[sim_speed_cap-12] process has died [pid 112706, exit code 1, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/gazebo_sim/scripts/sim_speed_cap.py __name:=sim_speed_cap __log:=/opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/sim_speed_cap-12.log].
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/sim_speed_cap-12*.log[0m
+[INFO] [1797789860.288431, 0.000000]: [sim_adapter] up: mode=adapt input=custommsg time-unit=s rate_lidar=10 rate_imu=200 no_imu=True
+shutdown request: user request
+[31m[closed_loop_controller-19] process has died [pid 130631, exit code -6, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/lib/scan_planner/closed_loop_controller cmd_vel:=/scan_planner/cmd_vel __name:=closed_loop_controller __log:=/opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/closed_loop_controller-19.log].
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/closed_loop_controller-19*.log[0m
+[31m[sim_speed_cap-12] process has died [pid 130558, exit code 1, cmd /opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/lib/gazebo_sim/sim_speed_cap.py __name:=sim_speed_cap __log:=/opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/sim_speed_cap-12.log].
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/sim_speed_cap-12*.log[0m
 
 [1mROS_MASTER_URI=http://127.0.0.1:11313[0m
-]2;/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/553e41ce76d1c4e8ee32adc007bdc7a50cbf4111b21a0dc88ab978fbf9bd192b/src/bringup/launch/scan_nav_sim.launch http://127.0.0.1:11313
-[1mprocess[gazebo-1]: started with pid [112423][0m
-[1mprocess[robot_state_publisher-2]: started with pid [112426][0m
-[1mprocess[spawn_planar-3]: started with pid [112429][0m
-[1mprocess[sim_adapter-4]: started with pid [112430][0m
-[1mprocess[velodyne_relay-5]: started with pid [112435][0m
-[1mprocess[super_lio_online-6]: started with pid [112437][0m
-[1mprocess[super_lio_output-7]: started with pid [112439][0m
-[1mprocess[map_to_lio_world-8]: started with pid [112440][0m
-[1mprocess[map_to_odom_compat-9]: started with pid [112441][0m
-[1mprocess[safe_cmd_vel_mux-10]: started with pid [112532][0m
-[1mprocess[liveness_m6-11]: started with pid [112705][0m
-[1mprocess[sim_speed_cap-12]: started with pid [112706][0m
-[1mprocess[lio_odom_vehicle_relay-13]: started with pid [112707][0m
-[1mprocess[lio_odom_imu_relay-14]: started with pid [112708][0m
-[1mprocess[lio_cloud_relay-15]: started with pid [112718][0m
-[1mprocess[world_to_camera_init-16]: started with pid [112724][0m
-[1mprocess[scan_cloud_ground_filter-17]: started with pid [112730][0m
-[1mprocess[scan_planner_node-18]: started with pid [112800][0m
-[1mprocess[closed_loop_controller-19]: started with pid [112823][0m
-[1mprocess[scan_arrival_monitor-20]: started with pid [112867][0m
-[1mprocess[scan_bt_bridge-21]: started with pid [112935][0m
-[1mprocess[bt_console-22]: started with pid [112939][0m
-[1mprocess[goal_gate-23]: started with pid [113003][0m
-[1mprocess[bt_stage_marker-24]: started with pid [113012][0m
+]2;/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/share/bringup/launch/scan_nav_sim.launch http://127.0.0.1:11313
+[1mprocess[gazebo-1]: started with pid [130265][0m
+[1mprocess[robot_state_publisher-2]: started with pid [130268][0m
+[1mprocess[spawn_planar-3]: started with pid [130271][0m
+[1mprocess[sim_adapter-4]: started with pid [130277][0m
+[1mprocess[velodyne_relay-5]: started with pid [130279][0m
+[1mprocess[super_lio_online-6]: started with pid [130280][0m
+[1mprocess[super_lio_output-7]: started with pid [130281][0m
+[1mprocess[map_to_lio_world-8]: started with pid [130295][0m
+[1mprocess[map_to_odom_compat-9]: started with pid [130373][0m
+[1mprocess[safe_cmd_vel_mux-10]: started with pid [130479][0m
+[1mprocess[liveness_m6-11]: started with pid [130486][0m
+[1mprocess[sim_speed_cap-12]: started with pid [130558][0m
+[1mprocess[lio_odom_vehicle_relay-13]: started with pid [130574][0m
+[1mprocess[lio_odom_imu_relay-14]: started with pid [130584][0m
+[1mprocess[lio_cloud_relay-15]: started with pid [130590][0m
+[1mprocess[world_to_camera_init-16]: started with pid [130592][0m
+[1mprocess[scan_cloud_ground_filter-17]: started with pid [130604][0m
+[1mprocess[scan_planner_node-18]: started with pid [130606][0m
+[1mprocess[closed_loop_controller-19]: started with pid [130631][0m
+[1mprocess[scan_arrival_monitor-20]: started with pid [130724][0m
+[1mprocess[scan_bt_bridge-21]: started with pid [130774][0m
+[1mprocess[bt_console-22]: started with pid [130814][0m
+[1mprocess[goal_gate-23]: started with pid [130816][0m
+[1mprocess[bt_stage_marker-24]: started with pid [130819][0m
 [1m[spawn_planar-3] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/spawn_planar-3*.log[0m
-[1m[bt_stage_marker-24] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/bt_stage_marker-24*.log[0m
-[1m[safe_cmd_vel_mux-10] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/safe_cmd_vel_mux-10*.log[0m
-[1m[liveness_m6-11] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/liveness_m6-11*.log[0m
-[1m[bt_console-22] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/bt_console-22*.log[0m
-[1m[robot_state_publisher-2] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/robot_state_publisher-2*.log[0m
-[1m[map_to_lio_world-8] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/map_to_lio_world-8*.log[0m
-[1m[map_to_odom_compat-9] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/map_to_odom_compat-9*.log[0m
-[1m[lio_odom_vehicle_relay-13] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/lio_odom_vehicle_relay-13*.log[0m
-[1m[lio_odom_imu_relay-14] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/lio_odom_imu_relay-14*.log[0m
-[1m[lio_cloud_relay-15] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/lio_cloud_relay-15*.log[0m
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/spawn_planar-3*.log[0m
 [1m[goal_gate-23] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/goal_gate-23*.log[0m
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/goal_gate-23*.log[0m
+[1m[bt_stage_marker-24] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/bt_stage_marker-24*.log[0m
+[1m[lio_cloud_relay-15] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/lio_cloud_relay-15*.log[0m
+[1m[bt_console-22] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/bt_console-22*.log[0m
+[1m[lio_odom_vehicle_relay-13] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/lio_odom_vehicle_relay-13*.log[0m
+[1m[lio_odom_imu_relay-14] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/lio_odom_imu_relay-14*.log[0m
+[1m[robot_state_publisher-2] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/robot_state_publisher-2*.log[0m
+[1m[map_to_lio_world-8] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/map_to_lio_world-8*.log[0m
+[1m[map_to_odom_compat-9] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/map_to_odom_compat-9*.log[0m
+[1m[liveness_m6-11] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/liveness_m6-11*.log[0m
+[1m[safe_cmd_vel_mux-10] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/safe_cmd_vel_mux-10*.log[0m
 [1m[scan_arrival_monitor-20] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/scan_arrival_monitor-20*.log[0m
-[1m[sim_adapter-4] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/sim_adapter-4*.log[0m
-[1m[scan_bt_bridge-21] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/scan_bt_bridge-21*.log[0m
-[1m[super_lio_online-6] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/super_lio_online-6*.log[0m
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/scan_arrival_monitor-20*.log[0m
 [1m[scan_cloud_ground_filter-17] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/scan_cloud_ground_filter-17*.log[0m
-[1m[scan_planner_node-18] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/scan_planner_node-18*.log[0m
-[1m[velodyne_relay-5] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/velodyne_relay-5*.log[0m
-[1m[world_to_camera_init-16] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/world_to_camera_init-16*.log[0m
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/scan_cloud_ground_filter-17*.log[0m
+[1m[scan_bt_bridge-21] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/scan_bt_bridge-21*.log[0m
+[1m[super_lio_online-6] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/super_lio_online-6*.log[0m
 [1m[super_lio_output-7] process has finished cleanly
-log file: /opt/ros1-slam/logs/84df3c00-fc9c-11f1-9108-ce512860018b/super_lio_output-7*.log[0m
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/super_lio_output-7*.log[0m
+[1m[world_to_camera_init-16] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/world_to_camera_init-16*.log[0m
+[1m[scan_planner_node-18] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/scan_planner_node-18*.log[0m
+[1m[sim_adapter-4] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/sim_adapter-4*.log[0m
+[1m[velodyne_relay-5] process has finished cleanly
+log file: /opt/ros1-slam/logs/c3de7616-fc9f-11f1-ab0a-ce512860018b/velodyne_relay-5*.log[0m
 [gazebo-1] killing on exit
 shutting down processing monitor...
 ... shutting down processing monitor complete

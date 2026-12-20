@@ -41,8 +41,8 @@ def rotate_xy(vx, vy, yaw):
     return c * vx - s * vy, s * vx + c * vy
 
 
-def command_velocity(vx, vy, yaw, arrived, localization_ok):
-    if arrived or not localization_ok:
+def command_velocity(vx, vy, yaw, arrived, localization_ok, cancelled=False):
+    if arrived or cancelled or not localization_ok:
         return 0.0, 0.0
     return rotate_xy(vx, vy, yaw)
 
@@ -134,6 +134,7 @@ def main():
         'goal': None,
         'path': None,
         'arrived': False,
+        'cancelled': False,
         'localization_ok': False,
         'last_cloud': 0.0,
     }
@@ -249,6 +250,7 @@ def main():
         with lock:
             state['goal'] = msg
             state['arrived'] = False
+            state['cancelled'] = False
         scan_goal = PoseStamped()
         scan_goal.header.frame_id = frame
         scan_goal.header.stamp = msg.header.stamp or rospy.Time.now()
@@ -278,12 +280,16 @@ def main():
         with lock:
             pose = state['pose']
             arrived = state['arrived']
+            cancelled = state['cancelled']
             localization_ok = state['localization_ok']
         yaw = 0.0
         if pose is not None:
             q = pose.pose.orientation
             yaw = yaw_from_quat(q.x, q.y, q.z, q.w)
-        vx, vy = command_velocity(msg.linear.x, msg.linear.y, yaw, arrived, localization_ok)
+        vx, vy = command_velocity(msg.linear.x, msg.linear.y, yaw, arrived, localization_ok,
+                                  cancelled)
+        stop = bool(arrived or cancelled)
+        reason = 'cancel' if cancelled else ('arrived' if arrived else 'track')
         out = TwistStamped()
         out.header.frame_id = frame
         out.header.stamp = rospy.Time.now()
@@ -295,10 +301,12 @@ def main():
             tw.linear.x, tw.linear.y, tw.linear.z = vx, vy, 0.0
             twist_pub.publish(tw)
         status_pub.publish(String(data=json.dumps({
-            'stop': bool(arrived), 'reason': 'arrived' if arrived else 'track',
+            'stop': stop, 'reason': reason,
             'map_version': 1, 'velocity': [vx, vy, 0.0]}, ensure_ascii=False)))
 
     def on_cancel(msg):
+        with lock:
+            state['cancelled'] = True
         out = TwistStamped()
         out.header.frame_id = frame
         out.header.stamp = rospy.Time.now()

@@ -30,6 +30,7 @@ class ScanLocalBridgeTests(unittest.TestCase):
     def test_command_velocity_fails_closed_without_localization_or_after_arrival(self):
         self.assertEqual(bridge.command_velocity(0.4, 0.1, 0.0, False, False), (0.0, 0.0))
         self.assertEqual(bridge.command_velocity(0.4, 0.1, 0.0, True, True), (0.0, 0.0))
+        self.assertEqual(bridge.command_velocity(0.4, 0.1, 0.0, False, True, True), (0.0, 0.0))
         self.assertEqual(bridge.command_velocity(0.4, 0.1, 0.0, False, True), (0.4, 0.1))
 
     def test_reference_points_clip_to_pose_and_active_goal(self):

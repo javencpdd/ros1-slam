@@ -26,6 +26,7 @@
   - `arrived` 或 `localization_ok=false` 时命令 fail-closed 归零；不含直写 `/cmd_vel` 的 launch 文案；仅翻译，不规划。
 - `app_runner_prepare.py` / `app_runner_execute.py` / `scripts/sim/two_floor_nav.py`：增加 `--local choices=(local_native,scan_planner)`；two_floor 图实例 `local` 切换为 `nav.fw.scan_local`（清 `config`、裁参数）；真机图选择 `local_native` 时保留原 `nav.fw.local_native_raw` 变体；真机 `graph_3d_robot_bt.yaml` 选择 `scan_planner` 通过离线 graph/execution 检查，不执行硬件。
 - `navigation/robots/bringup/launch/scan_nav_sim.launch` / `scan_nav_real.launch`：`flat_adv` 指壳包已安装副本 `$(find scan)/launch/scan_advanced_param_base.xml`（与上游 `advanced_param.xml` 逐字节一致，安装树缺少上游 launch 时不再断链）。
+- `navigation/algorithms/planning/local/spatial/scan/verify/bt_scan_probe.py`：发布目标前等待 `/nav/bt/goal` 订阅连接（最多 5 s），避免新代际启动时序下首条目标丢失；同时支持 `--goal-x/--goal-y`。
 - `navigation/algorithms/planning/local/spatial/scan/verify/v_scan_bt.sh`：传递 `estimator`（`SCAN_BT_ESTIMATOR`）；devel 快照缺 `velocity_limit.py` 时补入同代际 `install/lib/navigation_safety` 到 `PYTHONPATH`；`profile=ramp` 默认探针目标改为 (1.5, 0)（沿用斜坡诊断口径），并支持 `SCAN_BT_GOAL_X/Y` 覆盖。
 - `navigation/algorithms/planning/local/spatial/scan/verify/bt_scan_probe.py`：增加 `--goal-x/--goal-y` 参数（默认保持平地步 (`-0.474, 3.598`)），避免斜坡场景用平地目标触发误判。
 
@@ -44,14 +45,14 @@
 
 | 轮次 | 全局 | 局部 | ok | rc | 到达原因 | 载体距局部目标(m) | 载体重心终态 xyz(m) | max_xy误差(m) | max_z误差(m) | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| r1 | support | local_native | True | 0 | 0.127 | (-5.774, 1.118, 1.100) | 0.020 | 1.026 | `evidence/matrix/r1/support_local_native/result.json` |
-| r1 | support | scan_planner | True | 0 | 0.058 | (-5.842, 1.100, 1.100) | 0.060 | 1.100 | `evidence/matrix/r1/support_scan_planner/result.json` |
-| r1 | pct | local_native | True | 0 | 0.182 | (-5.720, 1.126, 1.100) | 0.021 | 1.029 | `evidence/matrix/r1/pct_local_native/result.json` |
-| r1 | pct | scan_planner | True | 0 | 0.066 | (-5.834, 1.100, 1.100) | 0.052 | 1.100 | `evidence/matrix/r1/pct_scan_planner/result.json` |
-| r2 | support | local_native | True | 0 | 0.166 | (-5.736, 1.123, 1.100) | 0.025 | 1.015 | `evidence/matrix/r2/support_local_native/result.json` |
-| r2 | support | scan_planner | True | 0 | 0.073 | (-5.827, 1.100, 1.100) | 0.047 | 1.100 | `evidence/matrix/r2/support_scan_planner/result.json` |
-| r2 | pct | local_native | True | 0 | 0.169 | (-5.732, 1.124, 1.100) | 0.059 | 1.040 | `evidence/matrix/r2/pct_local_native/result.json` |
-| r2 | pct | scan_planner | True | 0 | 0.064 | (-5.836, 1.100, 1.100) | 0.048 | 1.100 | `evidence/matrix/r2/pct_scan_planner/result.json` |
+| r1 | support | local_native | True | 0 | arrived | 0.127 | (-5.774, 1.118, 1.100) | 0.020 | 1.026 | `evidence/matrix/r1/support_local_native/result.json` |
+| r1 | support | scan_planner | True | 0 | arrived | 0.069 | (-5.831, 1.100, 1.100) | 0.060 | 1.100 | `evidence/matrix/r1/support_scan_planner/result.json` |
+| r1 | pct | local_native | True | 0 | arrived | 0.182 | (-5.720, 1.126, 1.100) | 0.021 | 1.029 | `evidence/matrix/r1/pct_local_native/result.json` |
+| r1 | pct | scan_planner | True | 0 | arrived | 0.052 | (-5.848, 1.100, 1.100) | 0.060 | 1.100 | `evidence/matrix/r1/pct_scan_planner/result.json` |
+| r2 | support | local_native | True | 0 | arrived | 0.166 | (-5.736, 1.123, 1.100) | 0.025 | 1.015 | `evidence/matrix/r2/support_local_native/result.json` |
+| r2 | support | scan_planner | True | 0 | arrived | 0.058 | (-5.842, 1.100, 1.100) | 0.074 | 1.100 | `evidence/matrix/r2/support_scan_planner/result.json` |
+| r2 | pct | local_native | True | 0 | arrived | 0.169 | (-5.732, 1.124, 1.100) | 0.059 | 1.040 | `evidence/matrix/r2/pct_local_native/result.json` |
+| r2 | pct | scan_planner | True | 0 | arrived | 0.050 | (-5.850, 1.100, 1.100) | 0.064 | 1.100 | `evidence/matrix/r2/pct_scan_planner/result.json` |
 
 证据目录：
 - 每格 `result.json`、`result.app.json`、`result.trace.json`、`result.preflight.log`、`rc.txt`；
@@ -59,11 +60,11 @@
 
 ## 3. scan_nav / 其他场景接入验证
 
-- `scan_nav flat`（`SCAN_BT_PROFILE=flat SCAN_BT_ESTIMATOR=super_lio`，容器 `ros1-slam-sim`）：
-  - `evidence/scan_nav/flat/run/probe.json`：`verdict=PASS`，`outcome=reached`，goal `[-0.474, 3.598]`，`reached_s=40.5`，`dist_end_m=0.03`，`arrived=true`；`rc=0`。
-- `scan_nav ramp`（`SCAN_BT_PROFILE=ramp`，`ramp_scan10`，参考路径模式）：
+- `scan_nav flat`（`SCAN_BT_PROFILE=flat SCAN_BT_ESTIMATOR=super_lio`，容器 `ros1-slam-sim`，新安装代际 `69aedc…` + 最终 runner/probe）：
+  - `evidence/scan_nav/flat/run/probe.json`：`verdict=PASS`，`outcome=reached`，goal `[-0.474, 3.598]`，`reached_s=40.56`，`dist_end_m=0.037`，`arrived=true`；`rc=0`。
+- `scan_nav ramp`（`SCAN_BT_PROFILE=ramp`，`ramp_scan10`，参考路径模式，新安装代际 + 最终 runner/probe）：
   - 首轮误用平地固定目标被 planner 判目标碰撞（保留在 `attempts/scan_nav_ramp_attempt1_flat_goal/`，不当作验收）；
-  - 修正 ramp 目标为 (1.5, 0) 后 `evidence/scan_nav/ramp/run/probe.json`：`verdict=PASS`，`outcome=reached`，`reached_s=14.69`，`dist_end_m=0.012`，`arrived=true`；`rc=0`。
+  - 修正 ramp 目标为 (1.5, 0)、并让探针在发布目标前等待订阅连接（避免首条目标早发丢失；保存竞态样本于 `attempts/scan_nav_flat_canonical_pub_race/`）后，`evidence/scan_nav/ramp/run/probe.json`：`verdict=PASS`，`outcome=reached`，`reached_s=14.97`，`dist_end_m=0.042`，`arrived=true`；`rc=0`。
 - `far_scan`（既有 M1 官方案例，`FAR_SCAN_PROBE_S=70`）回归实跑：`evidence/far_scan/run/probe.json` 为 `verdict=FAIL`，`reason=未通过: bt_reached`；GT 已到 0.097 m、est_dist 0.141 m，但 `bt_outcome=failed`、`bt_path_state=failed`，`stack.log` 先出现 `[bt] localization lost: mission aborted` 与 `E_FAR_STALE_WAYPOINT`，属 R5-01 已在册 FAR 官方案例残余（非本卡引入；本卡未改 FAR 规划/地图，Console dispatch 仍保留 estimator 透传并有离线单测）。本卡不宣称 far_scan PASS。
 
 ## 4. 自动化测试与门禁
@@ -76,14 +77,15 @@
 
 ## 5. 设计基线 / P8 声明
 
-- 本卡改动的是运行装配组件清单、场景适配矩阵、SCAN local 适配与场景内 kinematic 校验允许量；未改门禁值/阈值、安全 mux 唯一写者、真机授权边界或正式验收分母。
-- 若主理人认定 `validation.py` 的阶梯 snap 允许量变更属于设计基线口径变更，本证据先行登记，补丁稿笔权在主理人，本段声明可被撤回。
-- 相关登记：`note/进度/00_专题/00_T-20261221-01_算法角色与SCAN接入/`；未改 `note/计划书v9.1` 历史正文。
+- 本卡改动面＝运行装配组件清单、场景适配矩阵、SCAN local 适配，以及 two_floor 场景级 kinematic 校验允许量。
+- `validation.py` 的改动属 **P8 触发面②（改判据/门值）**：单帧垂直与配对余量改为 `0.8*dt + STEP_RISE + 0.02`，命令积分 Z 误差上限由 `0.03*10+0.05=0.35` 改为 `STEP_RISE*STEP_COUNT+0.05=1.15`（水平门、到达容差、碰撞几何、正式验收门值与分母未动）。正文声明已更正，不再写“未改门禁值/阈值”。
+- 已同批产出 P8 计划书补丁稿（未落册，落册/裁定权在主理人）：`note/计划书v9.1/26_T-20261221-01_楼梯snap场景校验补丁稿.md`；并在 `note/00_README.md` 追加 P8 登记行（2026-12-21，T-20261221-01）。`scripts/ops/verify_design_baseline.py` 通过（15 页基线未改，仍全绿）。
+- 安全 mux 唯一 `/cmd_vel` 写者、真机授权边界与正式验收分母未改；历史失败证据未回改。
 
 ## 6. 残余 / NOT_RUN
 
 - 真机执行、ARM 目标：**NOT_RUN**（仅离线装配选择与 graph/execution 检查；不运行硬件）。
-- 目标安装代际：本卡运行验证采用源码 overlay；是否重建并切换新的 x86_sim 安装代际见独立交付记录/后续构建步骤。
+- 目标安装代际：已用 canonical x86_sim 构建产出新代际 `69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc`（`evidence/build_x86_sim.log`，`build_rc=0`，`docker/verify_install.py` rc=0；含 `manifest_scan_local.json`、`scan_local_graph.launch`、`scan_local_bridge.py`）；已更新 `docker/.env` 的 `NAV_INSTALL_PREFIX` 并重建 `slam/sim/sim-viz/rosbridge` 四容器，新容器默认环境 dry-run `two_floor --local scan_planner` 已通过，`scan_nav flat/ramp` 已在该代际实跑 PASS。该构建快照对应提交 `91ffaea6`（早于本卡 B1 取消锁存修复），安装树中的桥尚未包含取消锁存；最终源码已含 B1 修复与单测，需后续重建/增量构建使安装树与最终提交逐字一致（本卡验收 matrix 使用最终源码 overlay）。
 - `p4_hdl` / `p4_hdl_suite`：现有 runner 固定 `local_native` 链路，Console 中选 `scan_planner` 会在 preflight 明确拒绝（无适配器），未伪造可用选项。
 - `far_scan` 既有 M1 官方案例实跑仍为 FAIL（`bt_reached=false`，见 `evidence/far_scan/`）；R5-01 已在册残余，本卡不掩盖。
 - 场景内 `localization_ok` 门控已接入 SCAN local 桥；未做真实激光/楼梯物理四足验证。

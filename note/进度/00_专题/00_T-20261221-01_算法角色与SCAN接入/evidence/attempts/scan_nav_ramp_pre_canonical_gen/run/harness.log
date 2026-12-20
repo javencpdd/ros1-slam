@@ -1,0 +1,12 @@
+[17:40:59] == [0] 环境预检 ==
+起前 11313 监听=0（须 0，否则先停旧栈）
+[17:40:59] == [1] roscore 11313 ==
+[17:41:01] == [2] scan_nav_sim（profile=ramp，单入口全链）==
+[17:41:37] == [7] BT 发目标并判到达 ==
+probe = navigation/algorithms/planning/local/spatial/scan/verify/bt_scan_probe.py
+{"verdict": "PASS", "reason": "outcome=reached", "goal": [1.5, 0.0], "path_points": 120, "ready_s": 0.15, "reached_s": 14.69, "dist_end_m": 0.012, "arrived": true, "outcome": "reached", "outcome_seq": 1, "planner_mode": "signal", "events": [["arrival_reset", "", 0], ["arrival_start", "", 120], ["path_ready", "", 120], ["arrived_signal", "", 120], ["dwell", "reached", 120]]}
+FSM 迁移行=19 ⇒ /opt/ros1-slam/note/进度/00_专题/00_T-20261221-01_算法角色与SCAN接入/evidence/scan_nav/ramp/run/fsm_transitions.log（诊断，不入判定）
+SCAN-BT 结论 = PASS|BT 编排经 SCAN 规划/跟踪完成到达
+[17:41:54] -- teardown --
+残留进程: (空=净)
+11313 监听: 0
