@@ -47,8 +47,8 @@
     <param name="traversability_scenario" value="$(arg traversability_scenario)"/>
     <param name="traversability_target" value="$(arg traversability_target)"/>
     <param name="execution_domain" value="$(arg execution_domain)"/>
-    <param name="require_traversability_view" value="$(arg require_traversability_view)"/>
-    <param name="require_live_terrain" value="$(arg require_live_terrain)"/>
+    <param name="require_traversability_view" value="$(arg require_traversability_view)" type="bool"/>
+    <param name="require_live_terrain" value="$(arg require_live_terrain)" type="bool"/>
     <param name="live_observation_topic" value="$(arg live_observation_topic)"/>
   </node>
 

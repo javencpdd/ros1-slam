@@ -90,6 +90,14 @@ def reference_points(path_points, pose_xyz, goal_xyz):
         return []
     return out
 
+def _bool_param(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in ('1', 'true', 'yes', 'on')
+    return bool(value)
+
+
 def _load_view_module():
     try:
         from navigation_traversability import map_v1, live
@@ -185,8 +193,8 @@ def main():
     map_topic = str(rospy.get_param('~map_topic', '/nav_support_map') or '/nav_support_map')
     traversability_view = None
     view_path = str(rospy.get_param('~traversability_view_json', '') or '')
-    require_view = bool(rospy.get_param('~require_traversability_view', False))
-    require_live = bool(rospy.get_param('~require_live_terrain', False))
+    require_view = _bool_param(rospy.get_param('~require_traversability_view', False))
+    require_live = _bool_param(rospy.get_param('~require_live_terrain', False))
     if view_path or require_view:
         if not view_path:
             raise ValueError('require_traversability_view requires traversability_view_json')

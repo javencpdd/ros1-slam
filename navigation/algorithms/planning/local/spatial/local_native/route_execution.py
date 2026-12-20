@@ -49,15 +49,17 @@ def _status(route, index):
                 **_metadata(route, index))
 
 
-def _view_error(route, shared, mapping):
+def _view_error(route, shared, mapping, now=None):
     view = shared.get('traversability_view')
     if view is None:
         return 'E_TRAV_VIEW_MISSING' if shared.get('require_traversability_view') else None
     try:
-        from navigation_traversability.map_v1 import verify_view_for_map, MapError
+        from navigation_traversability.map_v1 import (verify_view_for_map,
+                                                       validate_view, MapError)
     except ModuleNotFoundError:
         return 'E_TRAV_VIEW_MISSING'
     try:
+        validate_view(view, now=now)
         index = verify_view_for_map(view, mapping)
     except MapError as error:
         return getattr(error, 'code', 'E_TRAV_MAP_MISMATCH')
@@ -147,7 +149,7 @@ def accept_route(shared, route, now, accept_goal, config):
     window = route.get('validity')
     if not window or not window['valid_from'] <= now < window['valid_until']:
         return _reject(shared, 'E_LOCAL_REFERENCE_EXPIRED', now)
-    view_error = _view_error(route, shared, mapping)
+    view_error = _view_error(route, shared, mapping, now)
     if view_error:
         return _reject(shared, view_error, now)
     live_error = _live_error(route, shared)
@@ -200,7 +202,7 @@ def check_active_route(shared, now):
     else:
         reason = _map_error(route, shared.get('map'))
         if not reason:
-            reason = _view_error(route, shared, shared.get('map'))
+            reason = _view_error(route, shared, shared.get('map'), now)
         if not reason:
             reason = _live_error(route, shared)
         if not reason and not route['validity']['valid_from'] <= now < route['validity']['valid_until']:

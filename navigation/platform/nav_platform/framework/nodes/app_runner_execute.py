@@ -191,9 +191,15 @@ def _wait_for_owned_master(master, port, timeout=12.):
 
 def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             interactive=False, rviz=False, real=False, trace_path=None,
-            bt_tree=None, algorithm=None, local=None):
+            bt_tree=None, algorithm=None, local=None,
+            traversability_view=None, traversability_profile=None,
+            traversability_policy=None, traversability_scenario=None):
     prepared = prepare_execution(app_path, real=real, with_gazebo=with_gazebo,
-                                 bt_tree=bt_tree, algorithm=algorithm, local=local)
+                                 bt_tree=bt_tree, algorithm=algorithm, local=local,
+                                 traversability_view=traversability_view,
+                                 traversability_profile=traversability_profile,
+                                 traversability_policy=traversability_policy,
+                                 traversability_scenario=traversability_scenario)
     resolved, catalog, report, plan = (prepared[key] for key in ('resolved', 'catalog', 'report', 'plan'))
     sim_launch = prepared.get('sim_launch')
     fixture_inputs = prepared['layer1_fixture_inputs']
@@ -666,10 +672,19 @@ def main():
                         help='override global planner component (support/pct)')
     parser.add_argument('--local', choices=('local_native', 'scan_planner'), default=None,
                         help='override local planner component (local_native/scan_planner)')
+    parser.add_argument('--traversability-view', default=None,
+                        help='exact traversability_map/v1 JSON to bind (x86 simulation only)')
+    parser.add_argument('--traversability-profile', default=None)
+    parser.add_argument('--traversability-policy', default=None)
+    parser.add_argument('--traversability-scenario', default=None)
     args = parser.parse_args()
     if not args.execute:
         result = dry_run(args.app, bt_tree=args.bt_tree, algorithm=args.algorithm,
-                         local=args.local)
+                         local=args.local,
+                         traversability_view=args.traversability_view,
+                         traversability_profile=args.traversability_profile,
+                         traversability_policy=args.traversability_policy,
+                         traversability_scenario=args.traversability_scenario)
         Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n')
         print(json.dumps({'ok': result['ok'], 'task_resolved': result['task_resolved'],
                           'graph': result['graph'], 'map': result['map']},
@@ -678,5 +693,9 @@ def main():
     return execute(args.app, args.out, args.port, not args.real and not args.no_gazebo, args.gui,
                    args.timeout_s, interactive=args.interactive or args.rviz,
                    rviz=args.rviz, real=args.real, trace_path=args.trace_out,
-                   bt_tree=args.bt_tree, algorithm=args.algorithm, local=args.local)
+                   bt_tree=args.bt_tree, algorithm=args.algorithm, local=args.local,
+                   traversability_view=args.traversability_view,
+                   traversability_profile=args.traversability_profile,
+                   traversability_policy=args.traversability_policy,
+                   traversability_scenario=args.traversability_scenario)
 

@@ -159,7 +159,9 @@ def _write_custom_inputs(case, task, directory):
 
 
 def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_pose=None,
-              app_path=None, local='local_native'):
+              app_path=None, local='local_native', traversability_view=None,
+              traversability_profile=None, traversability_policy=None,
+              traversability_scenario=None):
     different = scene.check_artifacts()
     if different:
         raise ValueError('scene artifacts differ from source: ' + ', '.join(different))
@@ -185,7 +187,10 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
     try:
         prepared = app_runner.prepare_execution(
             Path(app_path), with_gazebo=True, algorithm=algorithm, bt_tree=bt_tree,
-            local=local)
+            local=local, traversability_view=traversability_view,
+            traversability_profile=traversability_profile,
+            traversability_policy=traversability_policy,
+            traversability_scenario=traversability_scenario)
     finally:
         if temp is not None:
             temp.cleanup()
@@ -204,10 +209,26 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
         sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/spatial/pct'))
         import pct_planner as support_planner
     planner_error = support_planner.PlannerError
+    view_value = None
+    view_meta = prepared['plan'].get('traversability_view')
+    if traversability_view:
+        sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/traversability'))
     try:
+        if view_meta is not None:
+            sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/traversability'))
+            from navigation_traversability.map_v1 import load_view, verify_view_for_map
+            scenario = traversability_scenario or str(prepared['resolved']['map_entry'].get('map_id') or '')
+            profile_p = traversability_profile or str(
+                ROOT / 'navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json')
+            policy_p = traversability_policy or str(
+                ROOT / 'navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json')
+            view_value = load_view(traversability_view, profile_path=profile_p,
+                                   policy_path=policy_p, scenario=scenario)
+            verify_view_for_map(view_value, map_value)
         route = support_planner.plan(map_value, task['start']['xyz'], task['goal']['xyz'], budget=50000,
                     robot_radius_m=scene.RADIUS + scene.CLEARANCE, robot_height_m=scene.HEIGHT,
-                    min_clearance_m=scene.HEIGHT + scene.CLEARANCE)
+                    min_clearance_m=scene.HEIGHT + scene.CLEARANCE,
+                    traversability_map=view_value)
         if case == 'blocked' and not custom:
             raise ValueError('blocked fixture unexpectedly produced a route')
         result['global_route'] = route
@@ -215,6 +236,8 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
         if (case != 'blocked' or custom) or error.code != 'E_PLAN_NO_ROUTE':
             raise
         result['expected_refusal'] = error.code
+    if view_meta is not None:
+        result['traversability_view'] = view_meta
     return result
 
 
@@ -275,7 +298,11 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
     else:
         app_path = app_path_for(case)
     plan = plan_case(case, algorithm, bt_tree, initial_pose, goal_pose,
-                     app_path=app_path if custom else None, local=local)
+                     app_path=app_path if custom else None, local=local,
+                     traversability_view=traversability_view,
+                     traversability_profile=traversability_profile,
+                     traversability_policy=traversability_policy,
+                     traversability_scenario=traversability_scenario)
     command = [sys.executable, str(scene.PLATFORM / 'framework/nodes/app_runner.py'),
                '--app', str(app_path), '--execute',
                '--out', str(paths['app']), '--trace-out', str(paths['trace']),
@@ -290,6 +317,13 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
         command.append('--interactive')
     if rviz:
         command.append('--rviz')
+    for option, value in (
+            ('--traversability-view', traversability_view),
+            ('--traversability-profile', traversability_profile),
+            ('--traversability-policy', traversability_policy),
+            ('--traversability-scenario', traversability_scenario)):
+        if value:
+            command += [option, str(value)]
     process = subprocess.Popen(command, cwd=ROOT, start_new_session=True)
     try:
         app_rc = process.wait()
@@ -342,6 +376,10 @@ def main():
     parser.add_argument('--window-id')
     parser.add_argument('--algorithm', choices=('support', 'pct'), default='support')
     parser.add_argument('--local', choices=('local_native', 'scan_planner'), default='local_native')
+    parser.add_argument('--traversability-view', default=None)
+    parser.add_argument('--traversability-profile', default=None)
+    parser.add_argument('--traversability-policy', default=None)
+    parser.add_argument('--traversability-scenario', default=None)
     parser.add_argument('--bt-tree', help='optional BT tree file name under nav_bt/trees')
     parser.add_argument('--initial-pose', metavar='x,y,z,yaw', help='initial localization/start pose override')
     parser.add_argument('--goal-pose', metavar='x,y,z,yaw', help='free-scenario goal pose override')
@@ -358,12 +396,20 @@ def main():
             result = execute_case(args.case, args.out, args.port, args.timeout_s, args.gui,
                                   args.interactive, args.rviz, args.window_id,
                                   args.algorithm, args.bt_tree, initial_pose, goal_pose,
-                                  local=args.local)
+                                  local=args.local,
+                                  traversability_view=args.traversability_view,
+                                  traversability_profile=args.traversability_profile,
+                                  traversability_policy=args.traversability_policy,
+                                  traversability_scenario=args.traversability_scenario)
         else:
             if args.gui or args.interactive or args.rviz or args.window_id or args.timeout_s is not None:
                 raise ValueError('runtime options require --execute')
             result = plan_case(args.case, args.algorithm, args.bt_tree, initial_pose, goal_pose,
-                               local=args.local)
+                               local=args.local,
+                               traversability_view=args.traversability_view,
+                               traversability_profile=args.traversability_profile,
+                               traversability_policy=args.traversability_policy,
+                               traversability_scenario=args.traversability_scenario)
             if args.out:
                 if args.out.exists() or args.out.is_symlink(): raise ValueError('output already exists')
                 args.out.write_bytes(scene.json_bytes(result)); scene.acl(args.out)

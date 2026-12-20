@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO / 'navigation/interfaces'))
 sys.path.insert(0, str(REPO / 'navigation/algorithms/common/traversability'))
 sys.path.insert(0, str(REPO / 'navigation/algorithms/common/geometry'))
 
-from app_runner_prepare import apply_traversability_view  # noqa: E402
+from app_runner_prepare import apply_traversability_view, apply_graph_overrides  # noqa: E402
 from nav_platform.assembly.config import FrameworkError  # noqa: E402
 from navigation_traversability import map_v1  # noqa: E402
 import support_map as rep  # noqa: E402
@@ -106,6 +106,26 @@ class TraversabilityPreflightTests(unittest.TestCase):
                 apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
                                           str(POLICY), 'x86_sim_fixture')
             self.assertEqual(raised.exception.code, 'E_TRAV_PREFLIGHT')
+
+    def test_component_override_preserves_traversability_params(self):
+        graph = {'instances': {
+            'global': {'id': 'global', 'component': 'nav.fw.global3d_topic',
+                       'params': {'map_topic': '/nav_support_map', 'budget': 5000,
+                                  'traversability_view_json': '/tmp/v.json',
+                                  'require_traversability_view': True}},
+            'local': {'id': 'local', 'component': 'nav.fw.local_native',
+                      'params': {'map_topic': '/nav_support_map',
+                                 'traversability_view_json': '/tmp/v.json',
+                                 'require_traversability_view': True}}}}
+        apply_graph_overrides(graph, Path('/tmp'), algorithm='pct', local='scan_planner')
+        self.assertEqual(graph['instances']['global']['component'], 'nav.fw.global_pct')
+        self.assertEqual(graph['instances']['global']['params']['traversability_view_json'],
+                         '/tmp/v.json')
+        self.assertTrue(graph['instances']['global']['params']['require_traversability_view'])
+        self.assertEqual(graph['instances']['local']['component'], 'nav.fw.scan_local')
+        self.assertEqual(graph['instances']['local']['params']['traversability_view_json'],
+                         '/tmp/v.json')
+        self.assertTrue(graph['instances']['local']['params']['require_traversability_view'])
 
     def test_rejects_missing_route_edge_and_real_domain(self):
         with tempfile.TemporaryDirectory() as raw:

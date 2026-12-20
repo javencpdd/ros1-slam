@@ -1,0 +1,537 @@
+{
+  "algorithm": "support",
+  "app": "/home/jack/ysc-code/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/upstairs_bt.yaml",
+  "bt_tree": null,
+  "case": "upstairs",
+  "execution_mode": "simulation",
+  "four_foot_physics": "NOT_TESTED",
+  "global_corridor_following": "NOT_ESTABLISHED: adapter forwards global final goal only",
+  "global_route": {
+    "expansions": 872,
+    "length": 12.241421,
+    "ok": true,
+    "path": [
+      [
+        5.0,
+        1.0,
+        0,
+        "ground_floor"
+      ],
+      [
+        5.1000000000000005,
+        1.1,
+        0,
+        "ground_floor"
+      ],
+      [
+        4.9,
+        1.1,
+        0,
+        "ground_floor"
+      ],
+      [
+        4.7,
+        1.1,
+        0,
+        "ground_floor"
+      ],
+      [
+        4.5,
+        1.1,
+        0,
+        "ground_floor"
+      ],
+      [
+        4.3,
+        1.1,
+        0,
+        "ground_floor"
+      ],
+      [
+        4.1000000000000005,
+        1.1,
+        0,
+        "ground_floor"
+      ],
+      [
+        3.9000000000000004,
+        1.1,
+        0.11,
+        "step01"
+      ],
+      [
+        3.7,
+        1.1,
+        0.11,
+        "step01"
+      ],
+      [
+        3.5,
+        1.1,
+        0.11,
+        "step01"
+      ],
+      [
+        3.3000000000000003,
+        1.1,
+        0.11,
+        "step01"
+      ],
+      [
+        3.1,
+        1.1,
+        0.22,
+        "step02"
+      ],
+      [
+        2.9000000000000004,
+        1.1,
+        0.22,
+        "step02"
+      ],
+      [
+        2.7,
+        1.1,
+        0.22,
+        "step02"
+      ],
+      [
+        2.5,
+        1.1,
+        0.22,
+        "step02"
+      ],
+      [
+        2.3000000000000003,
+        1.1,
+        0.33,
+        "step03"
+      ],
+      [
+        2.1,
+        1.1,
+        0.33,
+        "step03"
+      ],
+      [
+        1.9000000000000001,
+        1.1,
+        0.33,
+        "step03"
+      ],
+      [
+        1.7000000000000002,
+        1.1,
+        0.33,
+        "step03"
+      ],
+      [
+        1.5,
+        1.1,
+        0.44,
+        "step04"
+      ],
+      [
+        1.3,
+        1.1,
+        0.44,
+        "step04"
+      ],
+      [
+        1.1,
+        1.1,
+        0.44,
+        "step04"
+      ],
+      [
+        0.9,
+        1.1,
+        0.44,
+        "step04"
+      ],
+      [
+        0.7000000000000001,
+        1.1,
+        0.55,
+        "step05"
+      ],
+      [
+        0.5,
+        1.1,
+        0.55,
+        "step05"
+      ],
+      [
+        0.30000000000000004,
+        1.1,
+        0.55,
+        "step05"
+      ],
+      [
+        0.1,
+        1.1,
+        0.55,
+        "step05"
+      ],
+      [
+        -0.1,
+        1.1,
+        0.66,
+        "step06"
+      ],
+      [
+        -0.30000000000000004,
+        1.1,
+        0.66,
+        "step06"
+      ],
+      [
+        -0.5,
+        1.1,
+        0.66,
+        "step06"
+      ],
+      [
+        -0.7000000000000001,
+        1.1,
+        0.66,
+        "step06"
+      ],
+      [
+        -0.9,
+        1.1,
+        0.77,
+        "step07"
+      ],
+      [
+        -1.1,
+        1.1,
+        0.77,
+        "step07"
+      ],
+      [
+        -1.3,
+        1.1,
+        0.77,
+        "step07"
+      ],
+      [
+        -1.5,
+        1.1,
+        0.77,
+        "step07"
+      ],
+      [
+        -1.7000000000000002,
+        1.1,
+        0.88,
+        "step08"
+      ],
+      [
+        -1.9000000000000001,
+        1.1,
+        0.88,
+        "step08"
+      ],
+      [
+        -2.1,
+        1.1,
+        0.88,
+        "step08"
+      ],
+      [
+        -2.3000000000000003,
+        1.1,
+        0.88,
+        "step08"
+      ],
+      [
+        -2.5,
+        1.1,
+        0.99,
+        "step09"
+      ],
+      [
+        -2.7,
+        1.1,
+        0.99,
+        "step09"
+      ],
+      [
+        -2.9000000000000004,
+        1.1,
+        0.99,
+        "step09"
+      ],
+      [
+        -3.1,
+        1.1,
+        0.99,
+        "step09"
+      ],
+      [
+        -3.3000000000000003,
+        1.1,
+        1.1,
+        "step10"
+      ],
+      [
+        -3.5,
+        1.1,
+        1.1,
+        "step10"
+      ],
+      [
+        -3.7,
+        1.1,
+        1.1,
+        "step10"
+      ],
+      [
+        -3.9000000000000004,
+        1.1,
+        1.1,
+        "step10"
+      ],
+      [
+        -4.1000000000000005,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -4.3,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -4.5,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -4.7,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -4.9,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -5.1000000000000005,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -5.300000000000001,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -5.5,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -5.7,
+        1.1,
+        1.1,
+        "upper_floor"
+      ],
+      [
+        -5.9,
+        1.1,
+        1.1,
+        "upper_floor"
+      ]
+    ],
+    "policy": {
+      "min_clearance_m": 0.55,
+      "obstacle_count": 11,
+      "obstacle_schema": "map/v3",
+      "robot_height_m": 0.5,
+      "robot_radius_m": 0.35
+    },
+    "segments": [
+      {
+        "cells": 7,
+        "surface": "ground_floor"
+      },
+      {
+        "cells": 4,
+        "surface": "step01"
+      },
+      {
+        "cells": 4,
+        "surface": "step02"
+      },
+      {
+        "cells": 4,
+        "surface": "step03"
+      },
+      {
+        "cells": 4,
+        "surface": "step04"
+      },
+      {
+        "cells": 4,
+        "surface": "step05"
+      },
+      {
+        "cells": 4,
+        "surface": "step06"
+      },
+      {
+        "cells": 4,
+        "surface": "step07"
+      },
+      {
+        "cells": 4,
+        "surface": "step08"
+      },
+      {
+        "cells": 4,
+        "surface": "step09"
+      },
+      {
+        "cells": 4,
+        "surface": "step10"
+      },
+      {
+        "cells": 10,
+        "surface": "upper_floor"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "ground_floor",
+        "to": "step01"
+      },
+      {
+        "from": "step01",
+        "to": "step02"
+      },
+      {
+        "from": "step02",
+        "to": "step03"
+      },
+      {
+        "from": "step03",
+        "to": "step04"
+      },
+      {
+        "from": "step04",
+        "to": "step05"
+      },
+      {
+        "from": "step05",
+        "to": "step06"
+      },
+      {
+        "from": "step06",
+        "to": "step07"
+      },
+      {
+        "from": "step07",
+        "to": "step08"
+      },
+      {
+        "from": "step08",
+        "to": "step09"
+      },
+      {
+        "from": "step09",
+        "to": "step10"
+      },
+      {
+        "from": "step10",
+        "to": "upper_floor"
+      }
+    ],
+    "traversability": {
+      "capability_version": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148",
+      "content_sha256": "920a0ec5c5ca85aa3a99fd8b0ad8432b2dc3d91d6c5e239fa12091548dd851ae",
+      "schema": "traversability_map/v1",
+      "view_id": "tm-920a0ec5c5ca85aa"
+    }
+  },
+  "goal_pose": null,
+  "initial_pose": null,
+  "local": "scan_planner",
+  "map_sha256": "aad2b202b347980dfbaa3df44857c4115682bca442a308d6a10fdd7d1bca90bc",
+  "ok": true,
+  "robot_id": "generic_sim",
+  "scope": "offline configuration/global planning only; no ROS or Gazebo started",
+  "task": {
+    "frame": "map",
+    "goal": {
+      "surface_disambiguation": "explicit_hint",
+      "surface_hint": "upper_floor",
+      "tolerance": {
+        "position_m": 0.2,
+        "source": "operator",
+        "yaw_rad": 0.2
+      },
+      "xyz": [
+        -5.9,
+        1.1,
+        1.1
+      ],
+      "yaw": 0
+    },
+    "goal_reference": "support_surface",
+    "map": {
+      "map_id": "two_floor_nav",
+      "map_version": 1
+    },
+    "resolved": {
+      "goal_candidates": [
+        {
+          "surface_id": "ground_floor",
+          "z_reference": 0
+        },
+        {
+          "surface_id": "upper_floor",
+          "z_reference": 1.1
+        }
+      ],
+      "goal_surface": "upper_floor",
+      "goal_surface_z": 1.1,
+      "start_surface": "ground_floor",
+      "start_surface_z": 0
+    },
+    "schema_version": 1,
+    "start": {
+      "xyz": [
+        5.0,
+        1.0,
+        0
+      ],
+      "yaw": 0
+    },
+    "task_id": "two_floor_upstairs",
+    "timeout": {
+      "budget_s": 180,
+      "harness_deadline_s": 240,
+      "source": "operator"
+    }
+  },
+  "traversability_view": {
+    "artifact_sha256": "eff5ea2e674ede30af39a2711e89bf438387068eababc9256d0069c8c9658380",
+    "content_sha256": "920a0ec5c5ca85aa3a99fd8b0ad8432b2dc3d91d6c5e239fa12091548dd851ae",
+    "execution_domain": "simulation",
+    "policy_sha256": "2d0c48f27ef4dd66b26da318f97e957cdcb13347e27da8cd35ebb6eee8cc802b",
+    "profile_sha256": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148",
+    "scenario": "two_floor_nav",
+    "view_id": "tm-920a0ec5c5ca85aa"
+  }
+}

@@ -430,6 +430,15 @@ def initialize_local_node(rospy):
         raise
     return clock_transport
 
+def _bool_param(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in ('1', 'true', 'yes', 'on')
+    return bool(value)
+
+
+
 def main():
     import rospy
     from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
@@ -483,7 +492,7 @@ def main():
             profile = json.load(stream)
     traversability_view = None
     traversability_view_path = rospy.get_param('~traversability_view_json', '')
-    require_traversability_view = bool(rospy.get_param('~require_traversability_view', False))
+    require_traversability_view = _bool_param(rospy.get_param('~require_traversability_view', False))
     if traversability_view_path:
         try:
             from navigation_traversability.map_v1 import load_view
@@ -529,7 +538,7 @@ def main():
     if type(execute_route) is not bool or (execute_route and not all(
             isinstance(value, str) and value.strip() for value in route_capability.values())):
         raise ValueError('Route execution requires an explicit robot_id and capability_version')
-    require_live_terrain = bool(rospy.get_param('~require_live_terrain', False))
+    require_live_terrain = _bool_param(rospy.get_param('~require_live_terrain', False))
     if require_live_terrain and traversability_view is None:
         raise ValueError('require_live_terrain requires traversability_view_json')
     shared.update(route_execution=execute_route, route_capability=route_capability,

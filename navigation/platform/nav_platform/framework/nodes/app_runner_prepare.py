@@ -281,9 +281,7 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
             raise config.FrameworkError('E_TRAV_PREFLIGHT',
                                         'graph must wire global.route to local.route')
     else:
-        if not local_params.get('map_topic'):
-            raise config.FrameworkError('E_TRAV_PREFLIGHT',
-                                        'scan_local view consumption requires map_topic')
+        local_params.setdefault('map_topic', '/nav_support_map')
         envelope = _scan_envelope_from_view(view)
         local_params.update(envelope)
     common = {
@@ -341,7 +339,9 @@ def layer1_fixture_inputs(app, graph, external, real):
 
 
 def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=True,
-                 bt_tree=None, algorithm=None, local=None):
+                 bt_tree=None, algorithm=None, local=None,
+                 traversability_view=None, traversability_profile=None,
+                 traversability_policy=None, traversability_scenario=None):
     """Read/resolve/check only. No environment, directory, process or ROS effects."""
     raw, _ = config.load_yaml(app_path)
     if executable:
@@ -414,6 +414,27 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         if instance['component'] == 'nav.fw.bt_console' and instance['params'].get('tree_file'):
             instance['params']['tree_file'] = str(app_config._path(instance['params']['tree_file'], root))
     apply_graph_overrides(graph, root, bt_tree=bt_tree, algorithm=algorithm, local=local)
+    view_meta = None
+    if traversability_view:
+        if real:
+            raise config.FrameworkError('E_TRAV_DOMAIN', 'traversability view is simulation-only')
+        profile_p = traversability_profile or str(
+            root / 'navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json')
+        policy_p = traversability_policy or str(
+            root / 'navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json')
+        scenario = traversability_scenario or str(
+            resolved['map_entry'].get('map_id') or '')
+        loaded_view = apply_traversability_view(
+            graph, root, str(traversability_view), profile_p, policy_p, scenario)
+        view_meta = {
+            'view_id': loaded_view.get('view_id'),
+            'content_sha256': loaded_view.get('content_sha256'),
+            'artifact_sha256': loaded_view.get('artifact_sha256'),
+            'execution_domain': loaded_view.get('execution_domain'),
+            'scenario': scenario,
+            'profile_sha256': (loaded_view.get('capability') or {}).get('profile_sha256'),
+            'policy_sha256': (loaded_view.get('capability') or {}).get('policy_sha256'),
+        }
     report = graph_mod.check(graph, catalog)
     plan = render.render_plan(graph, catalog, report)
     plan['execution_origin'] = origin if origin != 'unclassified' else report['execution_origin']
@@ -431,19 +452,32 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
         if not safety_fixture:
             raise config.FrameworkError('E_EXEC_FIXTURE_INPUTS',
                                         'fixture control topics must terminate at its own mux')
+    if view_meta is not None:
+        plan['traversability_view'] = view_meta
     return {'resolved': resolved, 'catalog': catalog, 'graph': graph, 'report': report,
             'plan': plan, 'sim_launch': sim_launch, 'layer1_fixture_inputs': fixture_inputs}
 
 
 def prepare_execution(app_path, real=False, with_gazebo=False, root=None,
-                      bt_tree=None, algorithm=None, local=None):
+                      bt_tree=None, algorithm=None, local=None,
+                      traversability_view=None, traversability_profile=None,
+                      traversability_policy=None, traversability_scenario=None):
     return _prepare_app(app_path, real, with_gazebo, root, executable=True,
-                        bt_tree=bt_tree, algorithm=algorithm, local=local)
+                        bt_tree=bt_tree, algorithm=algorithm, local=local,
+                        traversability_view=traversability_view,
+                        traversability_profile=traversability_profile,
+                        traversability_policy=traversability_policy,
+                        traversability_scenario=traversability_scenario)
 
 
-def dry_run(app_path, bt_tree=None, algorithm=None, local=None):
+def dry_run(app_path, bt_tree=None, algorithm=None, local=None,
+            traversability_view=None, traversability_profile=None,
+            traversability_policy=None, traversability_scenario=None):
     prepared = _prepare_app(app_path, executable=False, bt_tree=bt_tree, algorithm=algorithm,
-                            local=local)
+                            local=local, traversability_view=traversability_view,
+                            traversability_profile=traversability_profile,
+                            traversability_policy=traversability_policy,
+                            traversability_scenario=traversability_scenario)
     resolved, report, plan = (prepared[key] for key in ('resolved', 'report', 'plan'))
     return {
         'scope': 'navigation_app_resolution', 'ok': True,
