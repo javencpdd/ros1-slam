@@ -201,6 +201,17 @@ class GaitGuardWiringTests(unittest.TestCase):
         self.assertEqual(node.max_step_m, 0.12)
         self.assertEqual(node.decision.max_step_m, 0.12)
 
+    def test_strict_gate_source_refuses_declared_fallback(self):
+        with self.assertRaises(ValueError) as raised:
+            load_node('wiring_strict_fallback', {
+                '~gate_source': 'contract', '~strict_gate_source': True,
+                '~gait_contract': {'status': 'TEMPLATE_ONLY', 'effective': False}})
+        self.assertIn('E_GAIT_GATE_CONTRACT_REFUSED', str(raised.exception))
+        with self.assertRaises(ValueError) as raised:
+            load_node('wiring_strict_declared', {
+                '~gate_source': 'declared', '~strict_gate_source': True})
+        self.assertIn('E_GAIT_GATE_CONTRACT_REQUIRED', str(raised.exception))
+
     def test_template_contract_falls_back(self):
         node = load_node('wiring_fallback', {
             '~gate_source': 'contract',

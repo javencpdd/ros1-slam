@@ -18,6 +18,7 @@
 
   <node pkg="scan" type="scan_local_bridge.py" name="scan_local_bridge" output="screen">
     <param name="frame" value="$(arg frame)"/>
+    <param name="map_topic" value="$(arg map_topic)"/>
     <param name="pose_in_topic" value="$(arg pose_topic)"/>
     <param name="cloud_in_topic" value="$(arg cloud_topic)"/>
     <param name="goal_in_topic" value="$(arg goal_topic)"/>

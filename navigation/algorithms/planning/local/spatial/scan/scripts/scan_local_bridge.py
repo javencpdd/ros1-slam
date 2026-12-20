@@ -41,8 +41,9 @@ def rotate_xy(vx, vy, yaw):
     return c * vx - s * vy, s * vx + c * vy
 
 
-def command_velocity(vx, vy, yaw, arrived, localization_ok, cancelled=False):
-    if arrived or cancelled or not localization_ok:
+def command_velocity(vx, vy, yaw, arrived, localization_ok, cancelled=False,
+                     route_ok=True):
+    if arrived or cancelled or not localization_ok or not route_ok:
         return 0.0, 0.0
     return rotate_xy(vx, vy, yaw)
 
@@ -65,21 +66,28 @@ def _distance_xyz(a, b):
 
 
 def reference_points(path_points, pose_xyz, goal_xyz):
-    """Clip the stored global path to the active local goal, starting at pose."""
+    """Clip the stored global path to the active local goal.
+
+    A missing or degenerate global path is an explicit routing error: never
+    synthesize a straight-line reference.  The caller latches the miss and
+    publishes zero command until a real global path arrives.
+    """
     if pose_xyz is None or goal_xyz is None:
         return []
     points = [tuple(point[:3]) for point in (path_points or []) if len(point) >= 3]
     if len(points) < 2:
-        return straight_reference(pose_xyz, goal_xyz)
+        return []
     start = min(range(len(points)), key=lambda i: _distance_xyz(points[i], pose_xyz))
     goal_index = min(range(start, len(points)),
                      key=lambda i: _distance_xyz(points[i], goal_xyz))
     out = [tuple(pose_xyz)]
-    for point in points[start:goal_index] + [tuple(goal_xyz)]:
+    for point in points[start:goal_index + 1]:
         if _distance_xyz(point, out[-1]) > 1e-6:
             out.append(point)
+    if _distance_xyz(tuple(goal_xyz), out[-1]) > 1e-6:
+        out.append(tuple(goal_xyz))
     if len(out) < 2:
-        return straight_reference(pose_xyz, goal_xyz)
+        return []
     return out
 
 def main():
@@ -137,6 +145,7 @@ def main():
         'cancelled': False,
         'localization_ok': False,
         'last_cloud': 0.0,
+        'route_error': None,
     }
     tf_buffer = Buffer()
     TransformListener(tf_buffer)
@@ -147,6 +156,21 @@ def main():
             return None
         p = pose.pose.position
         return (p.x, p.y, p.z)
+
+    def _publish_zero():
+        zero = TwistStamped()
+        zero.header.frame_id = frame
+        zero.header.stamp = rospy.Time.now()
+        cmd_pub.publish(zero)
+        if twist_pub is not None:
+            twist_pub.publish(Twist())
+
+    def _latch_route_error(code):
+        with lock:
+            state['route_error'] = code
+        _publish_zero()
+        status_pub.publish(String(data=json.dumps({
+            'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
 
     def publish_reference():
         with lock:
@@ -160,11 +184,20 @@ def main():
         p = pose.pose.position
         pose_xyz = (p.x, p.y, p.z)
         stored_points = []
-        if stored is not None and len(stored.poses) >= 2:
-            for item in stored.poses:
-                sp = item.pose.position
-                stored_points.append((sp.x, sp.y, sp.z))
+        if stored is not None:
+            if stored.header.frame_id and stored.header.frame_id != frame:
+                _latch_route_error('E_TRAV_ROUTE_FRAME')
+                return
+            if len(stored.poses) >= 2:
+                for item in stored.poses:
+                    sp = item.pose.position
+                    stored_points.append((sp.x, sp.y, sp.z))
         points = reference_points(stored_points, pose_xyz, goal_xyz)
+        if not points:
+            _latch_route_error('E_TRAV_ROUTE_MISSING')
+            return
+        with lock:
+            state['route_error'] = None
         stamp = rospy.Time.now()
         path = Path()
         path.header.frame_id = frame
@@ -190,13 +223,8 @@ def main():
             for item in stored.poses:
                 p = item.pose.position
                 points.append([p.x, p.y, p.z, now])
-        elif goal is not None:
-            p = pose.pose.position
-            g = goal.pose.position
-            points = [[p.x, p.y, p.z, now], [g.x, g.y, g.z, now]]
         else:
-            p = pose.pose.position
-            points = [[p.x, p.y, p.z, now], [p.x, p.y, p.z, now]]
+            return
         trajectory_pub.publish(String(data=json.dumps({
             'map_version': 1, 'reason': reason, 'trajectory': points}, ensure_ascii=False)))
 
@@ -242,6 +270,7 @@ def main():
     def on_global_path(msg):
         with lock:
             state['path'] = msg
+            state['route_error'] = None
             has_goal = state['goal'] is not None
         if has_goal:
             publish_reference()
@@ -257,6 +286,10 @@ def main():
         scan_goal.pose = msg.pose
         scan_goal_pub.publish(scan_goal)
         publish_reference()
+        with lock:
+            route_ok = state['route_error'] is None
+        if not route_ok:
+            return
         publish_trajectory('tracking')
         status_pub.publish(String(data=json.dumps({
             'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
@@ -282,14 +315,17 @@ def main():
             arrived = state['arrived']
             cancelled = state['cancelled']
             localization_ok = state['localization_ok']
+            route_ok = state['route_error'] is None and state['path'] is not None \
+                and len(state['path'].poses) >= 2
         yaw = 0.0
         if pose is not None:
             q = pose.pose.orientation
             yaw = yaw_from_quat(q.x, q.y, q.z, q.w)
         vx, vy = command_velocity(msg.linear.x, msg.linear.y, yaw, arrived, localization_ok,
-                                  cancelled)
-        stop = bool(arrived or cancelled)
-        reason = 'cancel' if cancelled else ('arrived' if arrived else 'track')
+                                  cancelled, route_ok=route_ok)
+        stop = bool(arrived or cancelled or not route_ok)
+        reason = ('cancel' if cancelled else ('arrived' if arrived else
+                  ('E_TRAV_ROUTE_MISSING' if not route_ok else 'track')))
         out = TwistStamped()
         out.header.frame_id = frame
         out.header.stamp = rospy.Time.now()

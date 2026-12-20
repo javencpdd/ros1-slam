@@ -33,6 +33,14 @@ except ModuleNotFoundError:  # 构建期安装前的源码树回退（仅独立�
     import navigation_interfaces.validator as contract
 import support_map as rep  # noqa: E402
 from nav_grid import indexing as _grid  # noqa: E402
+try:
+    from navigation_traversability.map_v1 import verify_view_for_map, MapError  # noqa: E402
+except ModuleNotFoundError:
+    _TRAV = next((p / 'navigation/algorithms/common/traversability' for p in Path(__file__).resolve().parents
+                  if (p / 'navigation/algorithms').is_dir()), None)
+    if _TRAV is not None:
+        sys.path.insert(0, str(_TRAV))
+    from navigation_traversability.map_v1 import verify_view_for_map, MapError  # noqa: E402
 
 
 class PlannerError(Exception):
@@ -130,7 +138,7 @@ def _intersects_box(a, b, lower, upper):
 
 def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
          min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
-         goal_surface_id=None, start_surface_id=None):
+         goal_surface_id=None, start_surface_id=None, traversability_map=None):
     """start/goal＝(x, y, z)；多层面同 XY 时按 z 最近面消歧。返回路径与诊断。"""
     try:
         contract.validate('map', value, allow_obstacles=True)
@@ -138,6 +146,12 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
         raise PlannerError('E_PLAN_MAP_INVALID', '%s: %s' % (error.code, error.detail))
     if value['kind'] != 'support_map':
         raise PlannerError('E_PLAN_MAP_KIND', 'a spatial planner requires a support map')
+    view_index = None
+    if traversability_map is not None:
+        try:
+            view_index = verify_view_for_map(traversability_map, value)
+        except MapError as error:
+            raise PlannerError(error.code, str(error))
     schema = value['schema_version']
     map_resolution = value['resolution']
     resolution = map_resolution if resolution is None else resolution
@@ -314,6 +328,10 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                     kept.add(cell)
             filtered[sid] = kept
         cells = filtered
+    if view_index is not None:
+        for sid in list(cells):
+            cells[sid] = {cell for cell in cells[sid]
+                          if view_index.cell_passable(sid, cell[0], cell[1])}
 
     def node_of(point, surface):
         sid = surface['surface_id']
@@ -324,6 +342,9 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
             cell = ix, iy
             support_point = (*point[:2], surface['z_reference'])
             center = xyz(sid, cell)
+            if view_index is not None and not view_index.cell_passable(sid, ix, iy):
+                raise PlannerError('E_TRAV_VIEW_BLOCKED',
+                                   'endpoint cell is blocked/unknown in traversability view')
             if (cell not in cells[sid] or not obstacle_free(support_point, center)
                     or not segment_has_clearance(support_point, center, center[2])):
                 raise PlannerError('E_PLAN_NO_ROUTE', 'no safe measured cell connector for endpoint')
@@ -343,6 +364,9 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
             if not candidates:
                 raise PlannerError('E_PLAN_NO_ROUTE', 'no safe grid connector for endpoint')
             ix, iy = min(candidates, key=lambda cell: (math.dist(support_point, xyz(sid, cell)), cell))
+            if view_index is not None and not view_index.cell_passable(sid, ix, iy):
+                raise PlannerError('E_TRAV_VIEW_BLOCKED',
+                                   'endpoint cell is blocked/unknown in traversability view')
             return sid, ix, iy
         # 2026-11-18（M4）：cell_floor 口径（绝对索引、无 epsilon），逐字等价。
         ix = _grid.cell_floor(point[0], resolution)
@@ -355,6 +379,8 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                      _grid.cell_clamp_edge(surface['footprint']['max_y'], resolution) - 1)
         if (ix, iy) not in cells[surface['surface_id']]:
             raise PlannerError('E_PLAN_CLEARANCE', 'endpoint cell has insufficient clearance')
+        if view_index is not None and not view_index.cell_passable(surface['surface_id'], ix, iy):
+            raise PlannerError('E_TRAV_VIEW_BLOCKED', 'endpoint cell is blocked/unknown in traversability view')
         return (surface['surface_id'], ix, iy)
 
     start_node = node_of(start, start_surface)
@@ -380,6 +406,9 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                     continue
                 a, b = xyz(sid, pair[0]), xyz(other, pair[1])
                 if not obstacle_free(a, b):
+                    continue
+                if view_index is not None and not view_index.edge_passable(
+                        sid, pair[0], other, pair[1]):
                     continue
                 if schema == 3:
                     if not portal_has_clearance(a, b, sid, other):
@@ -449,6 +478,13 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                                     'obstacle_count': len(obstacles)}
             if min_clearance_m is not None:
                 result.setdefault('policy', {})['min_clearance_m'] = min_clearance_m
+            if traversability_map is not None:
+                result['traversability'] = {
+                    'schema': traversability_map.get('schema'),
+                    'view_id': traversability_map.get('view_id'),
+                    'content_sha256': traversability_map.get('content_sha256'),
+                    'capability_version': (traversability_map.get('capability') or {}).get('capability_version'),
+                }
             return result
         expansions += 1
         if expansions > budget:

@@ -16,13 +16,14 @@ import route_contract  # noqa: E402  公共参考类型标识的唯一来源
 
 def plan_request(map_value, start, goal, budget=20000, cancel=None,
                  min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
-                 goal_surface_id=None):
+                 goal_surface_id=None, traversability_map=None):
     return support_planner.plan(map_value, tuple(start), tuple(goal), budget=budget,
                                 cancel=cancel,
                                 min_clearance_m=min_clearance_m,
                                 robot_radius_m=robot_radius_m,
                                 robot_height_m=robot_height_m,
-                                goal_surface_id=goal_surface_id)
+                                goal_surface_id=goal_surface_id,
+                                traversability_map=traversability_map)
 
 
 def map_from_message(text):
@@ -43,6 +44,29 @@ def main():
 
     rospy.init_node('nav_support_planner_topic')
     frame = rospy.get_param('~frame', 'map')
+    traversability_view = None
+    view_path = str(rospy.get_param('~traversability_view_json', '') or '')
+    require_view = bool(rospy.get_param('~require_traversability_view', False))
+    if view_path or require_view:
+        if not view_path:
+            raise ValueError('require_traversability_view requires traversability_view_json')
+        try:
+            from navigation_traversability.map_v1 import load_preflight_view, verify_view_for_map
+        except ModuleNotFoundError:
+            for _p in Path(__file__).resolve().parents:
+                _c = _p / 'navigation/algorithms/common/traversability'
+                if _c.is_dir():
+                    sys.path.insert(0, str(_c))
+                    break
+            from navigation_traversability.map_v1 import load_preflight_view, verify_view_for_map
+        if str(rospy.get_param('~execution_domain', 'simulation')) != 'simulation':
+            raise ValueError('traversability view is simulation-only')
+        traversability_view = load_preflight_view(
+            view_path,
+            profile_path=str(rospy.get_param('~traversability_profile_json', '') or '') or None,
+            policy_path=str(rospy.get_param('~traversability_policy_json', '') or '') or None,
+            scenario=str(rospy.get_param('~traversability_scenario', '') or '') or None,
+            target=str(rospy.get_param('~traversability_target', 'x86_sim')))
     budget = int(rospy.get_param('~budget', 20000))
     require_route_binding = rospy.get_param('~require_route_binding', False)
     if type(require_route_binding) is not bool:
@@ -106,7 +130,8 @@ def main():
                     raise route_contract.RouteError('E_REFERENCE_EXPIRED', 'planning request is not current')
             result = plan_request(map_value, start, goal, budget=budget,
                                   cancel=cancel.is_set,
-                                  goal_surface_id=goal_surface_id, **policy)
+                                  goal_surface_id=goal_surface_id,
+                                  traversability_map=traversability_view, **policy)
             reason = result.get('reason')
             if reference is not None:
                 now = rospy.get_time()
@@ -197,6 +222,15 @@ def main():
         except ValueError:
             publish({'ok': False, 'reason': 'E_PLAN_MAP_JSON'})
             return
+        if traversability_view is not None:
+            try:
+                verify_view_for_map(traversability_view, value)
+            except Exception as error:  # noqa: BLE001
+                with lock:
+                    state['map'], state['map_version'] = None, None
+                publish({'ok': False, 'reason': getattr(error, 'code', 'E_TRAV_MAP_MISMATCH'),
+                         'detail': str(error)})
+                return
         with lock:
             state['map'], state['map_version'] = value, value.get('map_version')
             replan()

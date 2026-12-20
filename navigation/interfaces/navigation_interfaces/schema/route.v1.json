@@ -39,7 +39,8 @@
     "backend": {
       "enum": [
         "support",
-        "far"
+        "far",
+        "pct"
       ]
     },
     "frame": {
@@ -228,6 +229,33 @@
     },
     "evidence_ref": {
       "type": "string"
+    },
+    "traversability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "view_id",
+        "content_sha256",
+        "capability_version"
+      ],
+      "properties": {
+        "schema": {
+          "const": "traversability_map/v1"
+        },
+        "view_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "capability_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }

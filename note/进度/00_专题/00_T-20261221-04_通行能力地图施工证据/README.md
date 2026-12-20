@@ -1,0 +1,31 @@
+# T-20261221-04 通行能力地图 T1—T7 施工证据
+
+> 最新更新时间：2026-12-21 CST。边界：仅 x86 仿真策略与离线/受控测试；真机与 ARM **NOT_RUN**。
+
+## 1. 完成内容与判据
+- **T1**：`lite3_robot_v2.json` 保持唯一数值来源（12cm/15°/3cm 等只在 profile）；策略文件 `navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json` 只引用摘要/字段、限定 `x86_sim + simulation + 场景`、条件、`grants_motion=false`、`real_robot=prohibited`；固定 `traversability_map/v1`、内容摘要/成品摘要分离；修复 `robots_capability.usable` tested+prohibited 与 `query_capabilities` latency 误取 max_decel 并加负控；`assessment.py` 兼容 robot.v2/brake 并增加 `content_sha256`。
+- **T2**：`pcd_geometry.py` 保留逐格 z_min/z_max/z_mean、roughness、support width、overhead clearance，按 `step_split_m` 分型（11cm 台阶保留 step 且 slope=0，不误判 28.81° 连续坡）；边界矩阵 11/12/13cm、14/15/16°、2/3/4cm、缺测/默认值/两层/未知均测；构造顺序固定，重复构建同摘要。
+- **T3**：`app_runner_prepare.apply_traversability_view` 绑定视图、地图摘要、仿真域、机器人身份、路由接线；缺件/错图/错机器人/scan 未接通/无 route 接线均 `E_TRAV_*` / `E_TRAV_PREFLIGHT` 拒绝；Support/PCT/local_native 节点读取同一 `traversability_view_json` 参数与预检。
+- **T4**：Support/PCT 可选 `traversability_map`；校验原图/视图身份，过滤格/有向边/端点并报告 `E_TRAV_VIEW_BLOCKED`/`E_TRAV_MAP_MISMATCH`；PCT `route.v1` backend 枚举补 `pct`；`route_contract`/schema 可选 `traversability` 身份绑定并校验摘要格式。
+- **T5**：`local_native` 规划搜索/端点/路线执行消费同一视图并支持 `require_live_terrain`；`route_execution` 缺视图/摘要/机器人/实时证据时拒绝，实时 `hold` 时撤销活动路线并锁存停止；`gait_guard` 增加 `strict_gate_source` 禁止回退 declared；`scan_local_bridge` 移除直线回退，缺/错帧全局路径锁存 `E_TRAV_ROUTE_MISSING`/`E_TRAV_ROUTE_FRAME` 并输出零速；launch 实际传递 map 参数。
+- **T6/T7**：真机图未写入仿真策略；`scan_local` 视图消费未接通、runner 预检明确拒绝（不放假选项）。新策略实测见第 4 节残余。
+
+## 2. 静态未知与实时状态转换验收
+- 静态缺测/未覆盖 -> `unknown` 且 `passable=false`，`validate_view` 拒绝任何 unknown 被标为可通行。
+- 实时：静态 `blocked/unknown` 永久锁死（`static_unknown_locked`/`static_blocked_locked`），即使实时观测可通行也不开放；静态 passable 缺实时 -> `live_missing`；过期/时钟倒退/丢包/TF 不符 -> `hold`；新鲜完整证据恢复静态 passable 候选；实时超限（如 0.13m 台阶）-> `blocked`；`live_route_check` 与 `route_execution` 在 `hold` 时撤销路线并 `stop_latched=true`。
+
+## 3. 自动化测试（证据在 `evidence/tests/`）
+| 套件 | 结果 | 日志 |
+| --- | --- | --- |
+| traversability（含 map_v1/PCD/live/planner 集成） | 38 passed, rc=0 | `evidence/tests/traversability.txt` |
+| capability | 8 passed, rc=0 | `evidence/tests/capability.txt` |
+| support/PCT/preflight/scan role | 52 passed, rc=0 | `evidence/tests/planners_preflight.txt` |
+| local_native 核心（reference/worker/planner/policy） | 72 passed, rc=0 | `evidence/tests/local_native_core.txt` |
+| gait_guard/gait | 25 passed, rc=0 | `evidence/tests/gait.txt` |
+| scan_local_bridge | 5 passed, rc=0 | `evidence/tests/scan_bridge.txt` |
+| interfaces | 65 passed, 1 failed（既有 `v9.map/3` registry 摘要不符，route 摘要已同步） | `evidence/tests/interfaces.txt` |
+
+## 4. 消费点盘点与残余
+- 能力消费点：Support/PCT/local_native/SCAN/gait_guard/framework runner/Console 已按 T1/T3/T4/T5/T6 处理；`scan_local` 尚未消费视图切片（仅严格全局路径桥接），视图组合预检拒绝。
+- **NOT_RUN**：新策略下 `two_floor_upstairs` 四组合×两轮、`scan_nav flat/ramp`、安装态新代际与容器重建未执行；T-20261221-01 的旧路径回归记录保留为历史基线，不冒充新策略通过。真机/ARM 始终 NOT_RUN。
+- P8：已出补丁稿 `note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md`（未落册）并在 `note/00_README.md` 登记。

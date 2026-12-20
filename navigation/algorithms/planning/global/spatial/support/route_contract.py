@@ -139,7 +139,8 @@ def validate_reference_route(value):
     _require(value, ('type_id', 'identity', 'route_id', 'revision'))
     if set(value) - {'type_id', 'schema_version', 'identity', 'route_id', 'revision',
                      'backend', 'frame', 'map', 'capability', 'path', 'transitions',
-                     'cost_decomposition', 'validity', 'valid_until', 'evidence_ref'}:
+                     'cost_decomposition', 'validity', 'valid_until', 'evidence_ref',
+                     'traversability'}:
         raise RouteError('E_ROUTE_TYPE', 'unexpected field in Route v1')
     if (value['type_id'] != ROUTE_TYPE_ID or type(value['schema_version']) is not int
             or not _integer(value['revision'], 1)
@@ -166,6 +167,18 @@ def validate_reference_route(value):
             cost[key] is not None and not _number(cost[key])
             for key in ('distance_m', 'time_s', 'risk_expected_m')):
         raise RouteError('E_ROUTE_COST', 'invalid cost decomposition')
+    if 'traversability' in value:
+        view = value['traversability']
+        _require(view, ('schema', 'view_id', 'content_sha256', 'capability_version'))
+        digest = view['content_sha256']
+        if (view['schema'] != 'traversability_map/v1'
+                or not _text(view['view_id']) or not _text(view['capability_version'])
+                or not isinstance(digest, str) or len(digest) != 64
+                or any(ch not in '0123456789abcdef' for ch in digest)
+                or view['view_id'] != 'tm-' + digest[:16]):
+            raise RouteError('E_TRAV_DIGEST', 'invalid route traversability digest/identity')
+        if view['capability_version'] != value['capability']['capability_version']:
+            raise RouteError('E_TRAV_POLICY_MISMATCH', 'route view capability differs from route')
     if 'validity' in value:
         window = value['validity']
         _require(window, ('valid_from', 'valid_until'))
@@ -207,6 +220,13 @@ def support_reference(result, mapping, identity, revision=1):
         math.dist(a[:3], b[:3]) for a, b in zip(path, path[1:]))
     route.update(type_id=ROUTE_TYPE_ID, identity=identity, frame=mapping['frame'],
                  route_id=identity['request_id'], revision=revision)
+    if result.get('traversability'):
+        trav = result['traversability']
+        route['traversability'] = {
+            'schema': trav.get('schema'), 'view_id': trav.get('view_id'),
+            'content_sha256': trav.get('content_sha256'),
+            'capability_version': trav.get('capability_version'),
+        }
     return route
 
 

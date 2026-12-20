@@ -49,6 +49,75 @@ def _status(route, index):
                 **_metadata(route, index))
 
 
+def _view_error(route, shared, mapping):
+    view = shared.get('traversability_view')
+    if view is None:
+        return 'E_TRAV_VIEW_MISSING' if shared.get('require_traversability_view') else None
+    try:
+        from navigation_traversability.map_v1 import verify_view_for_map, MapError
+    except ModuleNotFoundError:
+        return 'E_TRAV_VIEW_MISSING'
+    try:
+        index = verify_view_for_map(view, mapping)
+    except MapError as error:
+        return getattr(error, 'code', 'E_TRAV_MAP_MISMATCH')
+    bound = route.get('traversability')
+    if not isinstance(bound, dict):
+        return 'E_TRAV_VIEW_MISSING'
+    if (bound.get('view_id') != view.get('view_id')
+            or bound.get('content_sha256') != view.get('content_sha256')):
+        return 'E_TRAV_DIGEST'
+    if bound.get('capability_version') != route['capability']['capability_version']:
+        return 'E_TRAV_POLICY_MISMATCH'
+    for point in route.get('path') or []:
+        sid = point.get('surface_id')
+        surface = next((item for item in mapping.get('surfaces', [])
+                        if item.get('surface_id') == sid), None)
+        if surface is None:
+            return 'E_LOCAL_REFERENCE_SUPPORT'
+        res = mapping.get('resolution')
+        xyz = point.get('xyz') or []
+        if len(xyz) < 2 or not res:
+            return 'E_LOCAL_REFERENCE_MALFORMED'
+        ix = int(math.floor(float(xyz[0]) / res + 1e-9))
+        iy = int(math.floor(float(xyz[1]) / res + 1e-9))
+        if not index.cell_passable(sid, ix, iy):
+            return 'E_TRAV_VIEW_BLOCKED'
+    return None
+
+
+def _live_error(route, shared):
+    if not shared.get('require_live_terrain'):
+        return None
+    view = shared.get('traversability_view')
+    evaluation = shared.get('live_evaluation')
+    if view is None:
+        return 'E_TRAV_VIEW_MISSING'
+    if not isinstance(evaluation, dict):
+        return 'E_TRAV_LIVE_MISSING'
+    try:
+        from navigation_traversability.live import live_route_check
+    except ModuleNotFoundError:
+        return 'E_TRAV_LIVE_MISSING'
+    mapping = shared.get('map') or {}
+    res = mapping.get('resolution')
+    if not res:
+        return 'E_LOCAL_REFERENCE_MALFORMED'
+    cells = []
+    for point in route.get('path') or []:
+        xyz = point.get('xyz') or []
+        if len(xyz) < 2:
+            return 'E_LOCAL_REFERENCE_MALFORMED'
+        cells.append((point.get('surface_id'),
+                      int(math.floor(float(xyz[0]) / res + 1e-9)),
+                      int(math.floor(float(xyz[1]) / res + 1e-9))))
+    check = live_route_check(view, evaluation, cells)
+    if check.get('ok'):
+        return None
+    reason = str(check.get('reason') or 'E_TRAV_LIVE_HOLD')
+    return reason.split(':', 1)[0] or 'E_TRAV_LIVE_HOLD'
+
+
 def _point_supported(mapping, point, config):
     try:
         association = native.associate(mapping, point['xyz'], config, tol=config.support_tol_m)
@@ -61,9 +130,15 @@ def accept_route(shared, route, now, accept_goal, config):
     """Accept the complete v1 object. Route execution is selected by assembly."""
     try:
         route_contract.validate_reference_route(route)
-    except (route_contract.RouteError, KeyError, TypeError, ValueError, OverflowError):
+    except route_contract.RouteError as error:
+        code = getattr(error, 'code', '')
+        if isinstance(code, str) and code.startswith(('E_TRAV_', 'E_ROUTE_')):
+            if code.startswith('E_TRAV_'):
+                return _reject(shared, code, now)
         return _reject(shared, 'E_LOCAL_REFERENCE_MALFORMED', now)
-    if route['backend'] != 'support' or route.get('frame') != 'map':
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return _reject(shared, 'E_LOCAL_REFERENCE_MALFORMED', now)
+    if route['backend'] not in ('support', 'pct') or route.get('frame') != 'map':
         return _reject(shared, 'E_LOCAL_REFERENCE_TYPE', now)
     mapping = shared.get('map')
     reason = _map_error(route, mapping)
@@ -72,7 +147,15 @@ def accept_route(shared, route, now, accept_goal, config):
     window = route.get('validity')
     if not window or not window['valid_from'] <= now < window['valid_until']:
         return _reject(shared, 'E_LOCAL_REFERENCE_EXPIRED', now)
+    view_error = _view_error(route, shared, mapping)
+    if view_error:
+        return _reject(shared, view_error, now)
+    live_error = _live_error(route, shared)
+    if live_error:
+        return _reject(shared, live_error, now)
     if not shared.get('route_execution'):
+        if shared.get('require_traversability_view'):
+            return _reject(shared, 'E_LOCAL_ROUTE_REQUIRED', now)
         shared.update(reference=_status(route, 0), reference_error=None, reference_error_at=now)
         return True
     if route['capability'] != shared['route_capability']:
@@ -116,6 +199,10 @@ def check_active_route(shared, now):
         reason = shared.get('stop_reason') or 'E_LOCAL_TASK_REVOKED'
     else:
         reason = _map_error(route, shared.get('map'))
+        if not reason:
+            reason = _view_error(route, shared, shared.get('map'))
+        if not reason:
+            reason = _live_error(route, shared)
         if not reason and not route['validity']['valid_from'] <= now < route['validity']['valid_until']:
             reason = 'E_LOCAL_REFERENCE_EXPIRED'
     if reason is not None:

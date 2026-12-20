@@ -89,6 +89,7 @@ class GaitGuardNode(object):
         # 契约字段当前全为 null 且 status=TEMPLATE_ONLY，contract 会自动拒用
         # 并回退声明基线，不会凭感觉改写任何判据门值。
         self.gate_source = rospy.get_param('~gate_source', 'declared')
+        self.strict_gate_source = bool(rospy.get_param('~strict_gate_source', False))
         self.gait_contract = rospy.get_param('~gait_contract', {})
         self.contract_gait = rospy.get_param('~contract_gait', 'flat_mid')
         self.gate_margin_m = float(rospy.get_param('~gate_margin_m', 0.0))
@@ -115,8 +116,13 @@ class GaitGuardNode(object):
             rospy.loginfo('[gait_guard] contract gates applied: %s'
                           % json.dumps(self.gate_resolution['applied']))
         elif self.gate_source == 'contract':
+            if self.strict_gate_source:
+                raise ValueError('E_GAIT_GATE_CONTRACT_REFUSED: no fallback to declared gates: %s'
+                                 % json.dumps(self.gate_resolution['refusals']))
             rospy.logwarn('[gait_guard] contract gates refused, fallback to declared: %s'
                           % json.dumps(self.gate_resolution['refusals']))
+        if self.strict_gate_source and self.gate_source != 'contract':
+            raise ValueError('E_GAIT_GATE_CONTRACT_REQUIRED: strict capability gates need contract source')
 
         # ②感知接线：订阅高程 GridMap -> TerrainObserver 影子通道。
         # off | shadow（默认，只报不拦）| assist（感知只做否决、不驱动）。

@@ -46,6 +46,27 @@ class CapabilityTest(unittest.TestCase):
         self.assertNotIn('max_slope_deg', q['capabilities'])
         self.assertIn('max_slope_deg', q['unverified'])
 
+    def test_tested_prohibited_rejected_and_latency_not_decel(self):
+        value = robot(level='tested')
+        value['capability']['max_step_height_m']['composition_use'] = 'prohibited'
+        q = cap.query_capabilities(value)
+        self.assertNotIn('max_step_height_m', q['capabilities'])
+        self.assertIn('max_step_height_m', q['unverified'])
+        self.assertEqual(q['brake']['max_decel_mps2'], 1.0)
+        self.assertEqual(q['brake']['latency_s'], 0.1)
+
+    def test_lite3_declared_profile_is_never_usable_capability(self):
+        import json
+        from pathlib import Path
+        profile = json.loads((Path(__file__).resolve().parents[3] /
+                              'platform/nav_platform/configs/robot/lite3_robot_v2.json')
+                             .read_text(encoding='utf-8'))
+        q = cap.query_capabilities(profile)
+        self.assertEqual(q['capabilities'], {})
+        self.assertEqual(q['brake'], {})
+        self.assertIn('max_step_height_m', q['unverified'])
+        self.assertIn('brake.latency_s', q['unverified'])
+
     def test_safety_limits_only_tighten(self):
         q = cap.query_capabilities(robot(), {'max_slope_deg': 10.0, 'min_clearance_m': 0.3})
         self.assertEqual(q['capabilities']['max_slope_deg'], 10.0)

@@ -155,6 +155,107 @@ def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None, local=None)
     return graph
 
 
+TRAVERSABILITY_PARAMS = ('traversability_view_json', 'traversability_profile_json',
+                        'traversability_policy_json', 'traversability_scenario',
+                        'traversability_target', 'execution_domain')
+
+
+def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
+                              scenario, target='x86_sim'):
+    """Bind one exact traverse-assessment view to a simulation graph before launch.
+
+    The view must match the graph's map file, target only x86 simulation, and the
+    selected global/local components must be wired to consume it (fail-closed).
+    """
+    root = Path(root)
+    if graph.get('execution_mode') != 'simulation':
+        raise config.FrameworkError('E_TRAV_DOMAIN', 'traversability view is simulation-only')
+    try:
+        from navigation_traversability.map_v1 import load_preflight_view, verify_view_for_map, MapError
+    except ModuleNotFoundError:
+        for _p in Path(__file__).resolve().parents:
+            _c = _p / 'navigation/traversability'
+            _c2 = _p / 'navigation/algorithms/common/traversability'
+            for cand in (_c2, _c):
+                if cand.is_dir():
+                    sys.path.insert(0, str(cand))
+                    break
+            if 'navigation_traversability' in sys.modules:
+                break
+        try:
+            from navigation_traversability.map_v1 import load_preflight_view, verify_view_for_map, MapError
+        except ModuleNotFoundError:
+            _trav = next((_p / 'navigation/algorithms/common/traversability'
+                          for _p in Path(__file__).resolve().parents
+                          if (_p / 'navigation/algorithms').is_dir()), None)
+            if _trav is not None:
+                sys.path.insert(0, str(_trav))
+            from navigation_traversability.map_v1 import load_preflight_view, verify_view_for_map, MapError
+    if not view_json:
+        raise config.FrameworkError('E_TRAV_VIEW_MISSING', 'traversability view path is required')
+    try:
+        view = load_preflight_view(view_json, profile_path=profile_json,
+                                   policy_path=policy_json, scenario=scenario,
+                                   execution_domain='simulation', target=target)
+    except MapError as error:
+        raise config.FrameworkError(error.code, str(error))
+    instances = graph.get('instances') or {}
+    map_inst = next((inst for inst in instances.values()
+                     if inst.get('component') == 'nav.fw.map_file'), None)
+    if map_inst is None:
+        raise config.FrameworkError('E_TRAV_PREFLIGHT', 'graph has no map_file instance')
+    map_value_path = map_inst.get('params', {}).get('map_json')
+    if not map_value_path:
+        raise config.FrameworkError('E_TRAV_PREFLIGHT', 'map_file has no map_json')
+    map_path = app_config._path(map_value_path, root)
+    try:
+        mapping = json.loads(map_path.read_text(encoding='utf-8'))
+        verify_view_for_map(view, mapping)
+    except (OSError, ValueError, MapError) as error:
+        raise config.FrameworkError(getattr(error, 'code', 'E_TRAV_MAP_MISMATCH'),
+                                    str(error))
+    globals_ = [inst for inst in instances.values()
+                if inst.get('id') == 'global'
+                or str(inst.get('component', '')).startswith('nav.fw.global')]
+    locals_ = [inst for inst in instances.values()
+               if inst.get('id') == 'local'
+               or str(inst.get('component', '')).startswith('nav.fw.local')]
+    if len(globals_) != 1 or len(locals_) != 1:
+        raise config.FrameworkError('E_TRAV_PREFLIGHT', 'graph needs one global and one local instance')
+    local = locals_[0]
+    if local.get('component') == 'nav.fw.scan_local':
+        raise config.FrameworkError('E_TRAV_PREFLIGHT',
+                                    'scan_local does not yet consume a traversability view slice')
+    if not str(local.get('component', '')).startswith('nav.fw.local_native'):
+        raise config.FrameworkError('E_TRAV_PREFLIGHT', 'unsupported local consumer for view')
+    local_params = local.get('params', {})
+    if local_params.get('route_execution') is not True:
+        raise config.FrameworkError('E_TRAV_PREFLIGHT',
+                                    'local_native view consumption requires route_execution=true')
+    cap = view.get('capability') or {}
+    if (local_params.get('robot_id') != cap.get('robot_id')
+            or local_params.get('capability_version') != cap.get('capability_version')):
+        raise config.FrameworkError('E_TRAV_ROBOT_MISMATCH',
+                                    'local node robot/capability identity differs from view')
+    edges = graph.get('edges') or []
+    if not any(str(edge.get('from', '')).endswith('.route')
+               and str(edge.get('to', '')).endswith('.route') for edge in edges):
+        raise config.FrameworkError('E_TRAV_PREFLIGHT',
+                                    'graph must wire global.route to local.route')
+    common = {
+        'traversability_view_json': str(Path(view_json).resolve()),
+        'traversability_profile_json': str(Path(profile_json).resolve()),
+        'traversability_policy_json': str(Path(policy_json).resolve()),
+        'traversability_scenario': scenario,
+        'traversability_target': target,
+        'execution_domain': 'simulation',
+        'require_traversability_view': True,
+    }
+    for inst in (globals_[0], local):
+        inst.setdefault('params', {}).update(common)
+    return view
+
+
 def resolve_carrier_mode(app, graph):
     """判定本装配用「内部载体」还是「外部物理载体」，不合法直接抛。
 

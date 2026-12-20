@@ -32,10 +32,11 @@ def validated_robot(profile):
 
 
 def usable(capability_block, name):
-    """铁则：declared+prohibited 的能力值不得用于判定；tested（有 report）可用。"""
-    if capability_block['level'] == 'declared' and capability_block['composition_use'] == 'prohibited':
+    """铁则：任何 prohibited 能力值不得用于判定（含 tested+prohibited）。"""
+    if capability_block.get('composition_use') == 'prohibited':
         raise CapabilityError('E_TRAJ_CAPABILITY_UNVERIFIED',
-                              '%s 为 declared+prohibited，未验证值不得用于判定（22 号铁则）' % name)
+                              '%s 为 %s+prohibited，未验证值不得用于判定（22 号铁则）' %
+                              (name, capability_block.get('level')))
     return capability_block.get('value', capability_block.get('max_decel_mps2'))
 
 
@@ -67,8 +68,14 @@ def query_capabilities(profile, safety_limits=None):
         values[name] = value
     brake = {}
     for name, key in (('max_decel_mps2', 'max_decel_mps2'), ('latency_s', 'latency_s')):
+        block = profile['brake']
+        item = block.get(name)
         try:
-            value = usable(profile['brake'], 'brake.' + name)
+            if isinstance(item, dict):
+                value = usable(item, 'brake.' + name)
+            else:
+                usable(block, 'brake.' + name)
+                value = block.get('value', block.get(name))
         except CapabilityError:
             unverified.append('brake.' + name)
             continue

@@ -37,7 +37,8 @@ def _planner_worker(requests, responses):
         try:
             result = native.plan(item['map'], item['pose'], item['goal'], item['obstacles'],
                                  now=item['now'], config=item['config'],
-                                 robot_profile=item['profile'])
+                                 robot_profile=item['profile'],
+                                 traversability_map=item.get('traversability_map'))
             responses.put({'seq': item['seq'], 'generation': item['generation'],
                            'ok': True, 'result': result,
                            'plan_ms': round((time.perf_counter() - started) * 1e3, 3)})
@@ -58,7 +59,7 @@ def _planner_worker(requests, responses):
 class PlannerWorker:
     """Single fork worker; the parent keeps ROS callbacks and control responsive."""
 
-    def __init__(self, config, profile):
+    def __init__(self, config, profile, traversability_map=None):
         ctx = mp.get_context('fork')
         self.requests = ctx.Queue(maxsize=1)
         self.responses = ctx.Queue(maxsize=1)
@@ -67,6 +68,7 @@ class PlannerWorker:
         self.process.start()
         self.config = config
         self.profile = profile
+        self.traversability_map = traversability_map
         self.seq = 0
         self.pending = None
 
@@ -78,7 +80,8 @@ class PlannerWorker:
             self.requests.put_nowait({'seq': self.seq, 'map': map_value, 'pose': pose,
                                       'goal': goal, 'obstacles': obstacles, 'now': now,
                                       'generation': generation, 'config': self.config,
-                                      'profile': self.profile})
+                                      'profile': self.profile,
+                                      'traversability_map': self.traversability_map})
         except queue.Full:
             return False
         self.pending = self.seq

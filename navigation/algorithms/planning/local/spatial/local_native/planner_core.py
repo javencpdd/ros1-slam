@@ -8,7 +8,7 @@ import heapq
 import itertools
 import math
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 try:
@@ -33,6 +33,16 @@ except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
     import trajectory_validation as checker
 
 import support_map as rep
+try:
+    from navigation_traversability.map_v1 import ViewIndex, verify_view_for_map, MapError
+except ModuleNotFoundError:
+    _TRAV = next((_p / 'navigation/algorithms/common/traversability'
+                  for _p in Path(__file__).resolve().parents
+                  if (_p / 'navigation' / 'algorithms').is_dir()), None)
+    if _TRAV is not None:
+        sys.path.insert(0, str(_TRAV))
+    from navigation_traversability.map_v1 import ViewIndex, verify_view_for_map, MapError
+
 from local_motion.base import (
     SUPPORT_TOL_S, Config, LocalError, _ObstacleIndex, _distance, _near_boundary,
     _obstacles, _planned_contact, _steppable_surfaces, _surface_blocks, _swept_hit,
@@ -60,7 +70,7 @@ def _profile_limits(robot_profile, config):
 
 
 def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
-         robot_profile=None, cancel=None):
+         robot_profile=None, cancel=None, traversability_map=None):
     """Return a newly searched finite 3D trajectory or an explicit refusal.
 
     A trajectory has absolute timestamps, map id/version, valid_until, layer
@@ -77,6 +87,19 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         max_step, max_slope = _profile_limits(robot_profile, config)
     except (contract.ContractError, capability.CapabilityError) as error:
         raise LocalError(getattr(error, 'code', 'E_LOCAL_MAP'), str(error))
+    view_index = None
+    if traversability_map is not None:
+        try:
+            view_index = verify_view_for_map(traversability_map, map_value)
+        except MapError as error:
+            raise LocalError(error.code, str(error))
+        limits = (traversability_map.get('capability') or {}).get('limits') or {}
+        try:
+            max_step = min(max_step, float(limits['max_step_height_m']))
+            max_slope = min(max_slope, float(limits['max_slope_deg']))
+        except (KeyError, TypeError, ValueError):
+            raise LocalError('E_TRAV_VIEW_INVALID', 'view lacks resolved step/slope limits')
+        config = replace(config, max_step_m=max_step, max_slope_deg=max_slope)
     if not isinstance(obstacles, (list, tuple)):
         raise LocalError('E_LOCAL_INPUT', 'obstacles must be a list of box predictions')
     static_boxes = list(map_value.get('obstacles') or [])
@@ -94,6 +117,22 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         return any(_swept_hit(a, b, obstacle, config) for obstacle in dynamic_moving)
     surfaces = {s['surface_id']: s for s in map_value['surfaces']
                 if s['traversability'] == 'supported'}
+    if view_index is not None:
+        allowed_surfaces = {layer.get('surface_id') for layer in
+                            (traversability_map.get('layers') or [])}
+        surfaces = {sid: surface for sid, surface in surfaces.items()
+                    if sid in allowed_surfaces}
+
+    def view_allows(sid, point):
+        if view_index is None:
+            return True
+        surface = surfaces.get(sid)
+        if surface is None:
+            return False
+        res = map_value['resolution']
+        ix = int(math.floor(point[0] / res + 1e-9))
+        iy = int(math.floor(point[1] / res + 1e-9))
+        return view_index.cell_passable(sid, ix, iy)
     required_ceiling = max(config.height_m, config.clearance_m)
 
     # A goal inside an inflated static obstacle can only be approached by
@@ -168,6 +207,9 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
 
     first_sid, start_assoc = resolve(start, 'start')
     goal_sid, goal_assoc = resolve(goal, 'goal')
+    if not view_allows(first_sid, start) or not view_allows(goal_sid, goal):
+        raise LocalError('E_TRAV_VIEW_BLOCKED',
+                         'start or goal cell is blocked/unknown in traversability view')
     # ★轨迹从**规划接触点**起步，不是原始估计位姿★（2026-11-29 实测）：
     # 实测 start z=-0.00076 时会报 E_LOCAL_CHECKER —— checker 的 z_tol 是几何容差 1e-6，
     # 而轨迹首点直接沿用原始 start 的 z，差 0.76 mm 就判"不在支撑面上"。
@@ -272,6 +314,8 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
             if dist > config.max_speed_mps * config.tick_s + 1e-9:
                 continue
             if not inside(surfaces[other[0]], dest, margin=config.radius_m) or not safe_ceiling(dest, other[0]):
+                continue
+            if other is not last and not view_allows(other[0], dest):
                 continue
             if other[0] != sid:
                 edge = allowed[sid, other[0]]
@@ -440,7 +484,7 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     contact_z = start_assoc.get('z_reference', start[2]) if start_valid else start[2]
     contact_pose = (start[0], start[1], contact_z)
     first_pt = points[0][:3] if points else None
-    return {'ok': True, 'reason': 'arrived' if _distance(points[-1], goal) <= config.goal_tolerance_m else 'horizon',
+    result = {'ok': True, 'reason': 'arrived' if _distance(points[-1], goal) <= config.goal_tolerance_m else 'horizon',
             'estimated_pose': estimated_pose,
             'support_association': {'start': start_assoc, 'goal': goal_assoc},
             'contact_pose': {'xyz': contact_pose,
@@ -459,4 +503,11 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
             'valid_until': float(now) + min(config.validity_s, points[-1][3] - now),
             'expansions': expansions, 'checker': verdict, 'config': asdict(config),
             'capability_domain': 'validated_robot_profile' if robot_profile else 'experimental_kinematic_carrier'}
-
+    if traversability_map is not None:
+        result['traversability'] = {
+            'schema': traversability_map.get('schema'),
+            'view_id': traversability_map.get('view_id'),
+            'content_sha256': traversability_map.get('content_sha256'),
+            'capability_version': (traversability_map.get('capability') or {}).get('capability_version'),
+        }
+    return result

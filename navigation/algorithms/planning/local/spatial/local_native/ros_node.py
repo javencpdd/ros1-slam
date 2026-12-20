@@ -481,6 +481,31 @@ def main():
     if profile_path:
         with open(profile_path, encoding='utf-8') as stream:
             profile = json.load(stream)
+    traversability_view = None
+    traversability_view_path = rospy.get_param('~traversability_view_json', '')
+    require_traversability_view = bool(rospy.get_param('~require_traversability_view', False))
+    if traversability_view_path:
+        try:
+            from navigation_traversability.map_v1 import load_view
+        except ModuleNotFoundError:
+            for _p in Path(__file__).resolve().parents:
+                _c = _p / 'navigation/algorithms/common/traversability'
+                if _c.is_dir():
+                    sys.path.insert(0, str(_c))
+                    break
+            from navigation_traversability.map_v1 import load_view
+        execution_domain = str(rospy.get_param('~execution_domain', 'simulation'))
+        if execution_domain != 'simulation':
+            raise ValueError('traversability view is simulation-only; real robot is prohibited')
+        traversability_view = load_view(
+            traversability_view_path,
+            profile_path=str(rospy.get_param('~traversability_profile_json', '') or profile_path or '') or None,
+            policy_path=str(rospy.get_param('~traversability_policy_json', '') or '') or None,
+            scenario=str(rospy.get_param('~traversability_scenario', '') or '') or None,
+            execution_domain=execution_domain,
+            target=str(rospy.get_param('~traversability_target', 'x86_sim')))
+    elif require_traversability_view:
+        raise ValueError('require_traversability_view requires traversability_view_json')
     # Missing localization or obstacle heartbeat is unsafe, including at startup.
     shared = {'pose': None, 'goal': None, 'pose_at': -1e100, 'obstacles': [],
               'pose_plan': None, 'pose_plan_at': -1e100, 'plan_ref_source': None,
@@ -504,7 +529,15 @@ def main():
     if type(execute_route) is not bool or (execute_route and not all(
             isinstance(value, str) and value.strip() for value in route_capability.values())):
         raise ValueError('Route execution requires an explicit robot_id and capability_version')
-    shared.update(route_execution=execute_route, route_capability=route_capability)
+    require_live_terrain = bool(rospy.get_param('~require_live_terrain', False))
+    if require_live_terrain and traversability_view is None:
+        raise ValueError('require_live_terrain requires traversability_view_json')
+    shared.update(route_execution=execute_route, route_capability=route_capability,
+                  traversability_view=traversability_view,
+                  require_traversability_view=require_traversability_view,
+                  require_live_terrain=require_live_terrain)
+    if require_traversability_view and not execute_route:
+        raise ValueError('require_traversability_view requires route_execution=true')
     command_pub = rospy.Publisher(rospy.get_param('~command_topic', '/nav/local/cmd_vel_3d'),
                                   TwistStamped, queue_size=1)
     # Optional plain-Twist mirror for the real-robot safety mux, whose sources are
@@ -736,6 +769,23 @@ def main():
     rospy.Subscriber(rospy.get_param('~localization_topic', '/nav/local/localization_ok'),
                      Bool, on_localization, queue_size=1)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=1)
+    if require_live_terrain:
+        def on_live_observation(message):
+            try:
+                from navigation_traversability.live import evaluate_live
+                raw = json.loads(message.data)
+                evaluation = evaluate_live(traversability_view, raw, now=rospy.get_time())
+            except Exception as error:  # noqa: BLE001
+                with lock:
+                    shared['live_evaluation'] = {
+                        'status': 'hold',
+                        'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
+                return
+            with lock:
+                shared['live_evaluation'] = evaluation
+        rospy.Subscriber(rospy.get_param('~live_observation_topic',
+                                        '/nav/local/terrain_observation'),
+                         String, on_live_observation, queue_size=1)
 
     if gait_hold is not None:
         def on_gait_desired(msg):
@@ -791,7 +841,7 @@ def main():
     with simulation_thread_switch(pose_clock_wait_s):
         if pose_clock_wait_s > 0.:
             rospy.loginfo('simulation callback thread switch target: %.6f s', sys.getswitchinterval())
-        worker = PlannerWorker(config, profile)
+        worker = PlannerWorker(config, profile, traversability_view)
         last_plan_tick = -1
         last_plan_epoch = pose_input.guard.epoch
 

@@ -9,6 +9,7 @@ import time
 
 import route_contract
 import support_planner
+from pathlib import Path
 
 
 def to_request(map_path, start, goal, budget, hint, min_clearance_m=None,
@@ -49,7 +50,8 @@ def plan_route(request, cancel=None):
                                 min_clearance_m=request.get('min_clearance_m'),
                                 robot_radius_m=request.get('robot_radius_m'),
                                 robot_height_m=request.get('robot_height_m'),
-                                goal_surface_id=request.get('hint'))
+                                goal_surface_id=request.get('hint'),
+                                traversability_map=request.get('traversability_map'))
 
 
 def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
@@ -164,7 +166,33 @@ def main(argv=None):
 
     publisher = rospy.Publisher(rospy.get_param('~path_topic', 'support_route'), Path, queue_size=1, latch=True)
     status = rospy.get_param('~status_topic', 'support_route_status')
+    view_path = str(rospy.get_param('~traversability_view_json', '') or '')
+    require_view = bool(rospy.get_param('~require_traversability_view', False))
+    traversability_view = None
+    if view_path or require_view:
+        if not view_path:
+            raise ValueError('require_traversability_view requires traversability_view_json')
+        try:
+            from navigation_traversability.map_v1 import load_preflight_view
+        except ModuleNotFoundError:
+            import sys
+            for _p in Path(__file__).resolve().parents:
+                _c = _p / 'navigation/algorithms/common/traversability'
+                if _c.is_dir():
+                    sys.path.insert(0, str(_c))
+                    break
+            from navigation_traversability.map_v1 import load_preflight_view
+        if str(rospy.get_param('~execution_domain', 'simulation')) != 'simulation':
+            raise ValueError('traversability view is simulation-only')
+        traversability_view = load_preflight_view(
+            view_path,
+            profile_path=str(rospy.get_param('~traversability_profile_json', '') or '') or None,
+            policy_path=str(rospy.get_param('~traversability_policy_json', '') or '') or None,
+            scenario=str(rospy.get_param('~traversability_scenario', '') or '') or None,
+            target=str(rospy.get_param('~traversability_target', 'x86_sim')))
     request = to_request(map_path, start, goal, budget, hint, **policy_args)
+    if traversability_view is not None:
+        request['traversability_map'] = traversability_view
     start_xyz = tuple(start)
     try:
         result = plan_route(request)

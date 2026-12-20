@@ -1,0 +1,27 @@
+...............................................................F..       [100%]
+=================================== FAILURES ===================================
+______________ StandaloneTest.test_registry_hashes_match_schemas _______________
+
+self = <test_standalone.StandaloneTest testMethod=test_registry_hashes_match_schemas>
+
+    def test_registry_hashes_match_schemas(self):
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, 'navigation_interfaces', 'type_registry.json'), encoding='utf-8') as stream:
+            registry = json.load(stream)
+        self.assertTrue(registry['types'])
+        import hashlib
+        for item in registry['types']:
+            path = os.path.join(here, 'navigation_interfaces', item['schema_path'])
+            with open(path, 'rb') as stream:
+                digest = hashlib.sha256(stream.read()).hexdigest()
+>           self.assertEqual(digest, item['schema_sha256'], item['type_id'])
+E           AssertionError: 'f2fa6177a6c330ae4c0d8b88ce5d07e608b01a742e4b071b66e0d793e403463e' != '8af376d705639d5055ed4127f6b87f1e5d34846c5f742c2d24105efebcbb9228'
+E           - f2fa6177a6c330ae4c0d8b88ce5d07e608b01a742e4b071b66e0d793e403463e
+E           + 8af376d705639d5055ed4127f6b87f1e5d34846c5f742c2d24105efebcbb9228
+E            : v9.map/3
+
+navigation/interfaces/tests/test_standalone.py:66: AssertionError
+=========================== short test summary info ============================
+FAILED navigation/interfaces/tests/test_standalone.py::StandaloneTest::test_registry_hashes_match_schemas
+1 failed, 65 passed in 0.22s
+rc=1

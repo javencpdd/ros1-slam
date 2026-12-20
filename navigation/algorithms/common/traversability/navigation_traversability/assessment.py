@@ -41,16 +41,19 @@ def _limits(profile):
                   'max_speed_mps', 'min_clearance_m'):
         limit[field] = _tested_value(profile, 'capability', field)
     brake = profile.get('brake') or {}
+    nested = isinstance(brake.get('max_decel_mps2'), dict)
     for field in ('max_decel_mps2', 'latency_s'):
-        block = brake.get(field)
+        block = brake.get(field) if nested else brake
         if not isinstance(block, dict) or block.get('level') != 'tested' \
                 or block.get('composition_use') != 'allowed' or not block.get('report'):
             raise TraversabilityError('E_TRAV_CAPABILITY_UNVERIFIED',
                                       'brake.%s is not tested+allowed' % field)
-    limit['max_decel_mps2'] = float(brake['max_decel_mps2'].get(
-        'max_decel_mps2', brake['max_decel_mps2'].get('value')))
-    limit['latency_s'] = float(brake['latency_s'].get('latency_s',
-                                                      brake['latency_s'].get('value')))
+        raw = block.get(field) if nested else block.get(field)
+        value = raw.get(field, raw.get('value')) if isinstance(raw, dict) else raw
+        if value is None:
+            raise TraversabilityError('E_TRAV_CAPABILITY_UNVERIFIED',
+                                      'brake.%s value missing' % field)
+        limit[field] = float(value)
     return limit
 
 
@@ -181,4 +184,9 @@ def assess(observation, context):
     }
     if 'evidence_ref' in context:
         result['evidence_ref'] = context['evidence_ref']
+    content = {key: value for key, value in result.items() if key != 'content_sha256'}
+    content['limits'] = limits
+    result['content_sha256'] = hashlib.sha256(
+        json.dumps(content, sort_keys=True, ensure_ascii=False,
+                   separators=(',', ':')).encode('utf-8')).hexdigest()
     return result

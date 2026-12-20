@@ -1,8 +1,10 @@
 """ROS adapter for the project-native PCT tomography planner (CPU, clean-room)."""
 import json
 import math
+import sys
 import threading
 import time
+from pathlib import Path
 
 import rospy
 from geometry_msgs.msg import PoseStamped
@@ -46,6 +48,30 @@ def status_payload(ok, **fields):
 def main():
     rospy.init_node('pct_node')
     frame = rospy.get_param('~map_frame', rospy.get_param('~frame', 'map'))
+    traversability_view = None
+    view_path = str(rospy.get_param('~traversability_view_json', '') or '')
+    require_view = bool(rospy.get_param('~require_traversability_view', False))
+    if view_path or require_view:
+        try:
+            from navigation_traversability.map_v1 import load_preflight_view
+        except ModuleNotFoundError:
+            for _p in Path(__file__).resolve().parents:
+                _c = _p / 'navigation/algorithms/common/traversability'
+                if _c.is_dir():
+                    sys.path.insert(0, str(_c))
+                    break
+            from navigation_traversability.map_v1 import load_preflight_view
+        if not view_path:
+            raise ValueError('require_traversability_view requires traversability_view_json')
+        if str(rospy.get_param('~execution_domain', 'simulation')) != 'simulation':
+            raise ValueError('traversability view is simulation-only')
+        traversability_view = load_preflight_view(
+            view_path,
+            profile_path=str(rospy.get_param('~traversability_profile_json', '') or '') or None,
+            policy_path=str(rospy.get_param('~traversability_policy_json', '') or '') or None,
+            scenario=str(rospy.get_param('~traversability_scenario', '') or '') or None,
+            execution_domain='simulation',
+            target=str(rospy.get_param('~traversability_target', 'x86_sim')))
     budget = int(rospy.get_param('~budget', 20000))
     min_clearance = rospy.get_param('~min_clearance_m', None)
     robot_radius = rospy.get_param('~robot_radius_m', None)
@@ -110,7 +136,8 @@ def main():
                     cancel=cancel_event.is_set, min_clearance_m=min_clearance,
                     robot_radius_m=robot_radius, robot_height_m=robot_height,
                     goal_surface_id=(snapshot.get('request') or {}).get('goal_surface_id'),
-                    start_surface_id=(snapshot.get('request') or {}).get('start_surface_id'))
+                    start_surface_id=(snapshot.get('request') or {}).get('start_surface_id'),
+                    traversability_map=traversability_view)
                 path_pub.publish(path_message(result, snapshot['frame']))
                 identity = snapshot.get('identity')
                 if isinstance(identity, dict) and 'mission_id' in identity:
@@ -122,9 +149,12 @@ def main():
                                       round(float(p[2]), 6)] for p in result['path']]
                     path_task_pub.publish(String(json.dumps(task, ensure_ascii=False)))
                 if snapshot['identity'] and snapshot['request']:
+                    route_request = dict(snapshot['request'])
+                    if traversability_view is not None:
+                        route_request['traversability_map'] = traversability_view
                     route = pct_planner.plan_reference(
-                        snapshot['request'], snapshot['identity'],
-                        revision=snapshot['request'].get('revision', 1),
+                        route_request, snapshot['identity'],
+                        revision=route_request.get('revision', 1),
                         cancel=cancel_event.is_set, clock=time.monotonic)
                     route_pub.publish(String(json.dumps(route, sort_keys=True)))
                 status_pub.publish(String(status_payload(
@@ -152,7 +182,11 @@ def main():
     def on_map(message):
         with lock:
             try:
-                state['map'] = map_from_message(message)
+                value = map_from_message(message)
+                if traversability_view is not None:
+                    from navigation_traversability.map_v1 import verify_view_for_map
+                    verify_view_for_map(traversability_view, value)
+                state['map'] = value
             except Exception as error:  # noqa: BLE001
                 status_pub.publish(String(status_payload(False, code='E_PLAN_MAP_INVALID',
                                                          detail=str(error))))
@@ -180,6 +214,15 @@ def main():
             return
         with lock:
             if isinstance(request, dict) and 'map' in request:
+                if traversability_view is not None:
+                    from navigation_traversability.map_v1 import verify_view_for_map
+                    try:
+                        verify_view_for_map(traversability_view, request['map'])
+                    except Exception as error:  # noqa: BLE001
+                        status_pub.publish(String(status_payload(
+                            False, code=getattr(error, 'code', 'E_TRAV_MAP_MISMATCH'),
+                            detail=str(error))))
+                        return
                 state['map'] = request['map']
             if isinstance(request, dict) and 'start' in request:
                 state['start'] = tuple(request['start'])

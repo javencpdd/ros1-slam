@@ -26,6 +26,16 @@ except ModuleNotFoundError:
     from navigation_geometry import cell_snap, contains_xy, surface_cells
 
 try:
+    from navigation_traversability.map_v1 import verify_view_for_map, MapError  # noqa: E402
+except ModuleNotFoundError:
+    _TRAV = next((p / 'navigation/algorithms/common/traversability'
+                  for p in Path(__file__).resolve().parents
+                  if (p / 'navigation/algorithms').is_dir()), None)
+    if _TRAV is not None:
+        sys.path.insert(0, str(_TRAV))
+    from navigation_traversability.map_v1 import verify_view_for_map, MapError  # noqa: E402
+
+try:
     import route_contract
 except ModuleNotFoundError:
     _CANDS = [str(HERE.parent / 'support'), str(HERE / 'global_planning'),
@@ -151,7 +161,8 @@ def build_tomogram(mapping, resolution=None):
 
 def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
          min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
-         goal_surface_id=None, start_surface_id=None, transition_cost=0.1):
+         goal_surface_id=None, start_surface_id=None, transition_cost=0.1,
+         traversability_map=None):
     """Plan on a layered tomogram.  Returns a dict with path/transitions/diagnostics."""
     if isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
         raise PlannerError('E_PLAN_INPUT', 'budget must be a positive integer')
@@ -165,6 +176,12 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
         raise PlannerError('E_PLAN_INPUT', 'min_clearance_m must be finite and nonnegative')
     tomogram = build_tomogram(mapping, resolution)
     mapping = tomogram['map']
+    view_index = None
+    if traversability_map is not None:
+        try:
+            view_index = verify_view_for_map(traversability_map, mapping)
+        except MapError as error:
+            raise PlannerError(error.code, str(error))
     schema = tomogram['schema']
     resolution = tomogram['resolution']
     layers = tomogram['layers']
@@ -295,9 +312,18 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
                 continue
             kept.add(cell)
         cells[sid] = kept
+    if view_index is not None:
+        for sid in list(cells):
+            cells[sid] = {cell for cell in cells[sid]
+                          if view_index.cell_passable(sid, cell[0], cell[1])}
 
     def node_of(point, item):
         sid, surface = item[1], item[2]
+        if view_index is not None:
+            vx, vy = cell_snap(point[0], resolution), cell_snap(point[1], resolution)
+            if not view_index.cell_passable(sid, vx, vy):
+                raise PlannerError('E_TRAV_VIEW_BLOCKED',
+                                   'endpoint cell is blocked/unknown in traversability view')
         if not cells.get(sid):
             raise PlannerError('E_PLAN_NO_ROUTE', 'surface %s has no traversable tomogram cell' % sid)
         if schema == 3 and 'cells' in surface:
@@ -308,6 +334,9 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
             if (cell not in cells[sid] or not obstacle_free(support_point, center)
                     or not segment_has_clearance(support_point, center, center[2])):
                 raise PlannerError('E_PLAN_NO_ROUTE', 'no safe tomogram cell connector for endpoint')
+            if view_index is not None and not view_index.cell_passable(sid, ix, iy):
+                raise PlannerError('E_TRAV_VIEW_BLOCKED',
+                                   'endpoint cell is blocked/unknown in traversability view')
             return sid, ix, iy
         support_point = (float(point[0]), float(point[1]), float(surface['z_reference']))
         candidates = []
@@ -323,6 +352,9 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
         ix, iy = min(candidates, key=lambda cell: (math.dist(support_point,
                                                              (*_center(cell[0], cell[1], resolution),
                                                               support_point[2])), cell))
+        if view_index is not None and not view_index.cell_passable(sid, ix, iy):
+            raise PlannerError('E_TRAV_VIEW_BLOCKED',
+                               'endpoint cell is blocked/unknown in traversability view')
         return sid, ix, iy
 
     start_node = node_of(start, start_surface)
@@ -349,6 +381,9 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
                     continue
                 a, b = xyz((sid, *pair[0])), xyz((other, *pair[1]))
                 if not obstacle_free(a, b) or not portal_has_clearance(a, b, sid, other):
+                    continue
+                if view_index is not None and not view_index.edge_passable(
+                        sid, pair[0], other, pair[1]):
                     continue
                 if kind == 'slope':
                     limit = edge.get('max_slope_deg')
@@ -438,6 +473,13 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
                            'robot_height_m': robot_height_m,
                            'obstacle_count': len(obstacles)},
             }
+            if traversability_map is not None:
+                result['traversability'] = {
+                    'schema': traversability_map.get('schema'),
+                    'view_id': traversability_map.get('view_id'),
+                    'content_sha256': traversability_map.get('content_sha256'),
+                    'capability_version': (traversability_map.get('capability') or {}).get('capability_version'),
+                }
             return result
         expansions += 1
         if expansions > budget:
@@ -482,6 +524,12 @@ def reference_route(result, mapping, identity, revision=1, frame=None):
                                'time_s': None, 'risk_expected_m': None,
                                'risk_known': False},
     }
+    if result.get('traversability'):
+        trav = result['traversability']
+        route['traversability'] = {
+            'schema': trav.get('schema'), 'view_id': trav.get('view_id'),
+            'content_sha256': trav.get('content_sha256'),
+            'capability_version': trav.get('capability_version')}
     route_contract.validate_route(route)
     route.update(type_id=route_contract.ROUTE_TYPE_ID, identity=identity,
                  frame=frame or mapping.get('frame', 'map'),
@@ -492,11 +540,11 @@ def reference_route(result, mapping, identity, revision=1, frame=None):
 
 def plan_request(map_value, start, goal, budget=20000, cancel=None,
                  min_clearance_m=None, robot_radius_m=None, robot_height_m=None,
-                 goal_surface_id=None, start_surface_id=None):
+                 goal_surface_id=None, start_surface_id=None, traversability_map=None):
     return plan(map_value, tuple(start), tuple(goal), budget=budget, cancel=cancel,
                 min_clearance_m=min_clearance_m, robot_radius_m=robot_radius_m,
                 robot_height_m=robot_height_m, goal_surface_id=goal_surface_id,
-                start_surface_id=start_surface_id)
+                start_surface_id=start_surface_id, traversability_map=traversability_map)
 
 
 def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
@@ -541,7 +589,8 @@ def plan_reference(request, identity, revision=1, cancel=None, *, clock=None):
                           robot_radius_m=request.get('robot_radius_m'),
                           robot_height_m=request.get('robot_height_m'),
                           goal_surface_id=request.get('goal_surface_id'),
-                          start_surface_id=request.get('start_surface_id'))
+                          start_surface_id=request.get('start_surface_id'),
+                          traversability_map=request.get('traversability_map'))
     out = reference_route(result, mapping, identity, revision)
     if deadline is not None:
         out['validity'] = {'valid_from': observed_at, 'valid_until': deadline}
