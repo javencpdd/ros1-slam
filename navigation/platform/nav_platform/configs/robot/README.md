@@ -13,6 +13,7 @@
 | [robot_real_3d.app.yaml](robot_real_3d.app.yaml) | navigation_app/v1；map=lite3_real@4，backend=robot，carrier=TF，引用本机 registry/task |
 | [graph_3d_robot.yaml](graph_3d_robot.yaml) | map、global、path_goal、local、ultrasonic_guard、mux、perception、gait_guard、carrier 共9实例 |
 | [local_native.yaml](local_native.yaml) | 局部搜索、包络/能力、心跳、话题与墙钟兜底参数 |
+| [lite3_robot_v2.json](lite3_robot_v2.json) | Lite3 `robot.v2` declared capability profile 模板：12 cm 台阶、15° 坡、不规则起伏 ≤3 cm、平地基线；`declared + prohibited`，无项目实测证据，不得直接作为组合/运动判据 |
 
 模板要求每机使用被忽略的 `robot_real_3d.local.app.yaml`；地图/registry/task 在 `data/maps/real_lite3_20261103/`，不入 Git，各主机可能不同。app 与 graph 显式声明 `execution_mode: real_robot`、`robot_id: robot`；旧本机覆盖若缺这两字段，真实入口会拒绝，不会从 backend 或 --real 推断。复制 app 后按本机资产改 map_id/version/路径，不能照旧指标推断文件现状。统一 registry 模板见[registry.template.json](../../../../../data/maps/registry.template.json)。
 

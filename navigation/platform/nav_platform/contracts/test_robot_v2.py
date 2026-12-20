@@ -34,6 +34,19 @@ class RobotV2Tests(unittest.TestCase):
     def test_v2_tested_fixture_accepted(self):
         self.assertEqual(reason(load('robot_v2_tested_fixture.json')), 'OK')
 
+    def test_lite3_declared_profile_is_valid_and_prohibited(self):
+        path = HERE.parent / 'configs' / 'robot' / 'lite3_robot_v2.json'
+        value = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual(reason(value), 'OK')
+        self.assertEqual(value['robot_id'], 'lite3')
+        self.assertAlmostEqual(value['capability']['max_step_height_m']['value'], 0.12)
+        self.assertAlmostEqual(value['capability']['max_slope_deg']['value'], 15.0)
+        self.assertAlmostEqual(value['capability']['max_roughness_m']['value'], 0.03)
+        for name in ('max_slope_deg', 'max_step_height_m', 'max_roughness_m',
+                     'min_clearance_m'):
+            self.assertEqual(value['capability'][name]['level'], 'declared')
+            self.assertEqual(value['capability'][name]['composition_use'], 'prohibited')
+
     def test_tested_requires_evidence_block(self):
         value = load('robot_v2_tested_fixture.json')
         value.pop('evidence')
