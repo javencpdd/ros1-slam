@@ -115,6 +115,15 @@ def _load_view_module():
     return map_v1, live
 
 
+def runtime_speed_error(view, speed):
+    try:
+        map_v1, _ = _load_view_module()
+        map_v1.check_runtime_speed(view, speed)
+        return None
+    except Exception as error:  # noqa: BLE001
+        return getattr(error, 'code', 'E_TRAV_BRAKE_BOUNDARY')
+
+
 def view_path_error(view, points, resolution, view_index=None):
     """Return a stable error code when any reference/pose/goal point is not passable."""
     try:
@@ -218,6 +227,14 @@ def main():
             scenario=str(rospy.get_param('~traversability_scenario', '') or '') or None,
             execution_domain='simulation',
             target=str(rospy.get_param('~traversability_target', 'x86_sim')))
+        max_vel = rospy.get_param('~max_vel', 0.4)
+        try:
+            max_vel = float(max_vel)
+        except (TypeError, ValueError):
+            raise ValueError('E_TRAV_BRAKE_BOUNDARY: invalid max_vel')
+        speed_error = runtime_speed_error(traversability_view, max_vel)
+        if speed_error:
+            raise ValueError(speed_error + ': runtime speed %.3f exceeds view brake margin' % max_vel)
         view_index = map_v1.ViewIndex(traversability_view)
 
     odom_pub = rospy.Publisher(odom_topic, Odometry, queue_size=20)

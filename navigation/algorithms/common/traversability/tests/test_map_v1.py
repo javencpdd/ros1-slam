@@ -404,6 +404,18 @@ class PcdGeometryTests(unittest.TestCase):
             self.assertTrue(obs1.is_file())
 
 
+class RuntimeBrakeTests(unittest.TestCase):
+    def test_runtime_speed_rechecks_stopping_margin(self):
+        view = compile_direct()
+        self.assertAlmostEqual(map_v1.check_runtime_speed(view, 0.4), 0.12, places=6)
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.check_runtime_speed(view, 0.7)
+        self.assertEqual(raised.exception.code, 'E_TRAV_BRAKE_BOUNDARY')
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.check_runtime_speed(view, -0.1)
+        self.assertEqual(raised.exception.code, 'E_TRAV_BRAKE_BOUNDARY')
+
+
 class LiveEvaluationTests(unittest.TestCase):
     def make_view(self):
         support = support_map(with_unknown=True)

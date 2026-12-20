@@ -189,6 +189,14 @@ class LocalViewTests(unittest.TestCase):
                              traversability_map=view)
         self.assertTrue(result['ok'])
         self.assertEqual(result['traversability']['view_id'], view['view_id'])
+        with self.assertRaises(native.LocalError) as raised:
+            native.plan(mapping, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0),
+                        config=native.Config(max_speed_mps=0.7),
+                        traversability_map=view)
+        self.assertEqual(raised.exception.code, 'E_TRAV_BRAKE_BOUNDARY')
+        self.assertIsNone(scan_bridge.runtime_speed_error(view, 0.4))
+        self.assertEqual(scan_bridge.runtime_speed_error(view, 0.7),
+                         'E_TRAV_BRAKE_BOUNDARY')
         mapping2, blocked = self.flat_view(block_cells=True)
         with self.assertRaises(native.LocalError) as raised:
             native.plan(mapping2, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0),

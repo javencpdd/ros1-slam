@@ -710,3 +710,22 @@ def verify_view_for_map(view, mapping):
     if source.get('artifact_sha256') != digest_value(mapping):
         raise MapError('E_TRAV_DIGEST', 'view source map digest differs')
     return index
+
+def check_runtime_speed(view, speed):
+    """Re-check stopping margin for the actual runtime speed before motion."""
+    if isinstance(speed, bool) or not isinstance(speed, (int, float)) \
+            or not math.isfinite(speed) or speed < 0:
+        raise MapError('E_TRAV_BRAKE_BOUNDARY', 'runtime speed must be finite nonnegative')
+    limits = (view.get('capability') or {}).get('limits') or {}
+    brake = limits.get('brake') or {}
+    conditions = limits.get('conditions') or {}
+    decel = _finite(brake.get('max_decel_mps2'), 'brake.max_decel_mps2', positive=True)
+    latency = _finite(brake.get('latency_s'), 'brake.latency_s', nonnegative=True)
+    margin = _finite(conditions.get('brake_margin_m'), 'conditions.brake_margin_m',
+                     nonnegative=True)
+    stopping = speed * latency + (speed * speed) / (2.0 * decel)
+    if stopping > margin + 1e-12:
+        raise MapError('E_TRAV_BRAKE_BOUNDARY',
+                       'runtime stopping %.6f exceeds brake margin %.6f at speed %.3f' %
+                       (stopping, margin, speed))
+    return round(stopping, 6)

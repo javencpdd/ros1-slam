@@ -34,14 +34,14 @@ except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
 
 import support_map as rep
 try:
-    from navigation_traversability.map_v1 import ViewIndex, verify_view_for_map, MapError
+    from navigation_traversability.map_v1 import ViewIndex, verify_view_for_map, check_runtime_speed, MapError
 except ModuleNotFoundError:
     _TRAV = next((_p / 'navigation/algorithms/common/traversability'
                   for _p in Path(__file__).resolve().parents
                   if (_p / 'navigation' / 'algorithms').is_dir()), None)
     if _TRAV is not None:
         sys.path.insert(0, str(_TRAV))
-    from navigation_traversability.map_v1 import ViewIndex, verify_view_for_map, MapError
+    from navigation_traversability.map_v1 import ViewIndex, verify_view_for_map, check_runtime_speed, MapError
 
 from local_motion.base import (
     SUPPORT_TOL_S, Config, LocalError, _ObstacleIndex, _distance, _near_boundary,
@@ -104,6 +104,10 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
             clearance = max(config.clearance_m, lateral)
         except (KeyError, TypeError, ValueError):
             raise LocalError('E_TRAV_VIEW_INVALID', 'view lacks resolved limits')
+        try:
+            check_runtime_speed(traversability_map, config.max_speed_mps)
+        except MapError as error:
+            raise LocalError(error.code, str(error))
         config = replace(config, max_step_m=max_step, max_slope_deg=max_slope,
                          radius_m=radius, height_m=height, clearance_m=clearance)
     if not isinstance(obstacles, (list, tuple)):
