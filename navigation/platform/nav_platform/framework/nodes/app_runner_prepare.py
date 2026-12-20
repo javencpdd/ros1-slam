@@ -282,24 +282,26 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
                    and str(edge.get('to', '')).endswith('.route') for edge in edges):
             edges.append({'from': 'global.route', 'to': 'local.route',
                           'feedback': False, 'policy': {}, 'index': len(edges)})
-        # Bind BT/planner identity to the same map and capability view.
-        source_map = ((view.get('source') or {}).get('support_map') or {})
-        for inst in instances.values():
-            if inst.get('component') == 'nav.fw.bt_console':
-                bt_params = inst.setdefault('params', {})
-                bt_params['robot_id'] = cap.get('robot_id')
-                bt_params['capability_version'] = cap.get('capability_version')
-                bt_params['map_id'] = source_map.get('map_id')
-                bt_params['map_version'] = int(source_map.get('map_version') or 0)
-                bt_params.setdefault('reference_type', 'path')
-                if bt_params.get('goal_task_topic'):
-                    global_inst.setdefault('params', {})['goal_task_topic'] =                         bt_params['goal_task_topic']
-                if bt_params.get('goal_meta_topic'):
-                    global_inst.setdefault('params', {})['goal_meta_from_bt'] =                         bt_params['goal_meta_topic']
     else:
         local_params.setdefault('map_topic', '/nav_support_map')
         envelope = _scan_envelope_from_view(view)
         local_params.update(envelope)
+    # Bind BT/planner identity to the same map and capability view for both
+    # local_native and scan_local consumers so the BT emits reference-bound
+    # goal tasks that global planners can turn into verified routes.
+    source_map = ((view.get('source') or {}).get('support_map') or {})
+    for inst in instances.values():
+        if inst.get('component') == 'nav.fw.bt_console':
+            bt_params = inst.setdefault('params', {})
+            bt_params['robot_id'] = cap.get('robot_id')
+            bt_params['capability_version'] = cap.get('capability_version')
+            bt_params['map_id'] = source_map.get('map_id')
+            bt_params['map_version'] = int(source_map.get('map_version') or 0)
+            bt_params.setdefault('reference_type', 'path')
+            if bt_params.get('goal_task_topic'):
+                global_inst.setdefault('params', {})['goal_task_topic'] = bt_params['goal_task_topic']
+            if bt_params.get('goal_meta_topic'):
+                global_inst.setdefault('params', {})['goal_meta_from_bt'] = bt_params['goal_meta_topic']
     common = {
         'traversability_view_json': str(Path(view_json).resolve()),
         'traversability_profile_json': str(Path(profile_json).resolve()),

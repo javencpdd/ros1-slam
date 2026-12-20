@@ -157,8 +157,8 @@ class TraversabilityPreflightTests(unittest.TestCase):
         graph['instances']['local'].setdefault('params', {})['map_topic'] = '/nav_support_map'
         view_path = (REPO / 'subprojects/simulation/ws/src/gazebo_sim/scenarios/'
                      'two_floor_nav/maps/traversability/open.x86_sim.v1.json')
-        apply_traversability_view(graph, REPO, str(view_path), str(PROFILE),
-                                  str(POLICY), 'two_floor_nav')
+        loaded = apply_traversability_view(
+            graph, REPO, str(view_path), str(PROFILE), str(POLICY), 'two_floor_nav')
         report = graph_mod.check(graph, catalog)
         xml = render.render_launch(graph, catalog, report)
         self.assertIn('<arg name="traversability_view_json" value="%s"/>' %
@@ -166,6 +166,13 @@ class TraversabilityPreflightTests(unittest.TestCase):
         self.assertIn('<arg name="require_traversability_view" value="true"/>', xml)
         self.assertIn('<arg name="double_cylinder_radius" value="0.25"/>', xml)
         self.assertIn('<arg name="body_height" value="0.44"/>', xml)
+        bt_params = graph['instances']['bt']['params']
+        self.assertEqual(bt_params['robot_id'], 'lite3')
+        self.assertEqual(bt_params['map_id'], 'two_floor_nav')
+        self.assertEqual(bt_params['capability_version'],
+                         loaded['capability']['capability_version'])
+        self.assertEqual(graph['instances']['global']['params']['goal_task_topic'],
+                         '/nav/local/goal_task')
 
     def test_rejects_wrong_robot_and_map_digest(self):
         with tempfile.TemporaryDirectory() as raw:
