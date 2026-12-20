@@ -1,6 +1,6 @@
 # scenarios · SC01—SC14 与独立评价
 
-> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 [scenarios.py](scenarios.py) 的 `SCENARIOS` 已为 SC01—SC14 提供地图构造器、起终点、真值预期和 kind。`scenario(name)` 返回地图、task、truth 与 planner_budget；SC04—SC14 已不是空槽位。
 
@@ -25,4 +25,4 @@
 python3 -B navigation/platform/nav_platform/scenarios/test_scenarios.py
 ```
 
-测试核对全场景构造、kind、规划正例与悬空/错终点负控。场景使用声明地图；本目录不等同真实感知、Gazebo 或四足接触场景库，运行证据和验收见[进度入口](../../../../../note/进度/README.md)。
+测试核对全场景构造、kind、规划正例与悬空/错终点负控。场景使用声明地图；本目录不等同真实感知、Gazebo 或四足接触场景库，运行证据和验收见[进度入口](../../../../note/进度/README.md)。

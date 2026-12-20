@@ -1,6 +1,6 @@
 # adapters · 接线、损失声明与定位恢复
 
-> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录兼有不依赖 ROS 的契约/状态机与 ROS 包装，不再整体标为“不 import ROS”。声明级接线和运行恢复是两种证据范围。
 
@@ -38,7 +38,7 @@ CLI rc 0 为报告、rc 5 为拒绝、rc 9 为用法错误。
 
 默认接线为 `/a6/recovery/candidate_raw` + `/a6/consensus/candidate` → `/a6/recovery/candidate`，生产 graph 必须显式接入。BBS 共识不是第二个真实传感器。
 
-R1114 记录了超出局部搜索范围仍恢复租约的 NDT-only fail-open；R1115 共识门在该探针中拒绝候选。短时局部失锁结果与限制见[进度](../../../../../note/进度/README.md)及 [NDT 说明](../../../algorithms/localization/ndt_odom_monitor/README.md)。NDT 仍 monitor-only，任意 kidnapping、连续导航后端切换和真机没有由本目录获得认证。
+R1114 记录了超出局部搜索范围仍恢复租约的 NDT-only fail-open；R1115 共识门在该探针中拒绝候选。短时局部失锁结果与限制见[进度](../../../../note/进度/README.md)及 [NDT 说明](../../../algorithms/localization/ndt_odom_monitor/README.md)。NDT 仍 monitor-only，任意 kidnapping、连续导航后端切换和真机没有由本目录获得认证。
 
 ## 测试入口
 

@@ -1,6 +1,6 @@
 # probe_mode3 · SCAN 接缝数学探针
 
-> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 [mode3_probe.py](mode3_probe.py) 离线复现 SCAN REFERENCE_PATH 的高度补偿/抽稀和 A* 搜索平面；不启动 ROS 或 SCAN，不改第三方源码。它解释接口信息损失，不能直接证明运行安全或 A3/A4 通过。
 
@@ -33,7 +33,7 @@
 
 ## 历史运行发现与当前用途
 
-R633—R635 的独立 SCAN 运行探针还记录：修复搜索池有限；A* 失败可被后续优化器回退掩盖；单调段正控能出径。原读数与限定条件在[进度入口](../../../../../note/进度/README.md)查 M0/26-10-25 对应批次，本文不把离线数学复跑当作重新完成运行验收。
+R633—R635 的独立 SCAN 运行探针还记录：修复搜索池有限；A* 失败可被后续优化器回退掩盖；单调段正控能出径。原读数与限定条件在[进度入口](../../../../note/进度/README.md)查 M0/26-10-25 对应批次，本文不把离线数学复跑当作重新完成运行验收。
 
 当时提出的“支撑图切单调段再交 mode3”是历史适配候选。当前已有[支撑图全局规划](../../../algorithms/planning/global/spatial/support/README.md)和[原生三维局部规划](../../../algorithms/planning/local/spatial/local_native/README.md)，不能继续把后者写成尚待实现的备选。SCAN 适配损失仍在[declarations.py](../adapters/declarations.py)登记；轨迹须经[独立检查器](../validator/README.md)，被检链自报成功不能代替检查。
 

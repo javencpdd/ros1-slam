@@ -10,7 +10,8 @@
 切换时页面会停浏览器实时点云/3D 渲染与重载监视订阅（`/tf` 等，只留 `/nav/bt/status`；服务端体素流由自由场景工具任务按时长自动收尾），并显示连接
 指引（ws 地址 + 本目录布局模板链接）。**rosbridge 必须保持运行**——Foxglove 经
 它连接（选 Rosbridge (ROS 1)，不是 Foxglove WebSocket；本镜像未装
-`foxglove_bridge`）。实测读数见历史记录（可从 git 历史取回）。
+`foxglove_bridge`）。实测读数见
+`note/进度/v8/M5/26-11-12/evidence/scan-console/foxglove_mode.md`。
 
 **SCAN 布局**：[ros1_slam_scan_layout.json](ros1_slam_scan_layout.json) 面向
 SCAN 栈：3D 面板含 `/cloud_registered`（建图点云）、`/global_path`、
@@ -166,4 +167,5 @@ docker exec ros1-slam-sim-viz bash -lc \
 ```
 
 2026-11-28 实测：`TOPICS n=64 m2_ok=True`、`DATA OK n=3`、`TF(local) OK`、
-`TF(ws) OK edges=7`、`VERDICT PASS`。证据见历史专题记录（可从 git 历史取回）。
+`TF(ws) OK edges=7`、`VERDICT PASS`。证据：
+`note/进度/00_专题/v8_map_loc_2026-11-24/evidence/foxglove_20261128/ws_check.log`。

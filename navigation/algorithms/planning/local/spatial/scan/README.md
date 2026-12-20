@@ -1,6 +1,6 @@
 # scan · SCAN 装配与到达观测
 
-> 最新更新时间：2026-11-30 CST。现行规划见仓库[计划书 v9.1](../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../note/进度/README.md)。
+> 最新更新时间：2026-11-30 CST。现行规划见仓库[计划书 v9.1](../../../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../../../note/进度/README.md)。
 
 本包提供 SCAN 上游五包的自有 launch、参数外化、消息适配与验证入口；
 上游五包已内迁至 `navigation/algorithms/planning/local/spatial/scan_planner/` 并保持 49 件基线，
@@ -20,7 +20,7 @@
 | `launch/70_scan.launch` | include 壳包内上游 `advanced_param.xml` 逐字节副本（`scan_advanced_param_base.xml`，随安装树分发）并装配自有参数/到达观测 |
 | `bringup: launch/scan_bt_nav.launch` | SCAN 接进 BT：BT 的 RequestPath 直发 `/scan_planner/goal`，桥把 `/planning/bspline` 回填 `/global_path`，到达走 `/robot/scan/arrived` |
 | `bringup: launch/scan_nav_sim.launch` | SCAN 导航仿真单入口：`profile:=flat`（m1_world+A*）或 `profile:=ramp`（ramp_scan10+参考路径+地面分割+坡面参数），整链一次起完 |
-| `bringup: launch/scan_nav_real.launch` | SCAN 导航真机装配（**真机物理运行 L2**；bringup/LIO/safety 由操作员先起；见历史接入清单） |
+| `bringup: launch/scan_nav_real.launch` | SCAN 导航真机装配（**真机物理运行 L2**；bringup/LIO/safety 由操作员先起；见 note/进度/v8/M5/26-11-12/SCAN真机接入清单.md） |
 | `launch/lio_relay_sim.launch` | LIO 话题/TF 中继，消费模式由源话题与上层装配决定，不启动 Gazebo |
 | `scripts/scan_arrival_monitor.py` | 我方请求目标的 J1 到达与距离观测，不为上游 FSM 合成失败事件 |
 | `scripts/scan_bt_bridge.py` | SCAN ↔ BT 契约桥（bspline→Path/status、goal 重置、arrival 转发、odom→pose；只翻译不规划） |

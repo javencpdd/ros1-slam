@@ -1,6 +1,6 @@
 # validator · 独立轨迹、运动学与跟踪监督
 
-> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../../note/进度/README.md)为准。
+> 最新更新时间：2026-11-05 11:49:54 CST。本次为文档与源码核对；验收状态以[项目进度](../../../../note/进度/README.md)为准。
 
 本目录检查被测链输出，不修复轨迹。检查通过只代表对应地图、时间、能力与容差条件满足，不能替代载体接触或真机验收。
 
@@ -28,4 +28,4 @@ python3 -B navigation/platform/nav_platform/validator/test_enforcement.py
 python3 -B navigation/platform/nav_platform/validator/test_tracking.py
 ```
 
-SCAN 接缝风险见[数学探针](../probe_mode3/README.md)，完整运行与 A5/A7 状态见[进度](../../../../../note/进度/README.md)。
+SCAN 接缝风险见[数学探针](../probe_mode3/README.md)，完整运行与 A5/A7 状态见[进度](../../../../note/进度/README.md)。

@@ -97,7 +97,7 @@ scoped 读数，不是 formal/物理成功率。2026-12-15 起 Console 只展示
 演示结果带截图/录包/指标，但不签 formal，也不代表 Lite3 物理通行；流程与指标见官网
 「仿真与界面 → 09 演示线」。v0 已跑通 `m1_world_v2` + faster-lio vs GT：20 s / 0.25 m/s，
 translated xy mean **9.5 mm**、max **22.7 mm**，rigid yaw mean **5.3 mrad**；单次 scoped，
-只测 SLAM，不跑导航/运动学。证据见历史记录；AWS Hospital
+只测 SLAM，不跑导航/运动学。证据 `note/进度/v8/M5/26-11-03/evidence/R1122/`；AWS Hospital
 先做导入探针（R1124），R1125 已跑大厅小环 scoped；R1126 实时 LiDAR 发现该环 min clearance
 0.168 m（不合格），改跑 y=-8 安全走廊。两层/三层未跑，rich 多层仍不是正式 demo 世界。v1 受控两层
 `demo_two_floor.world` + `demo_slam_survey.py`：35 s GT teleport survey，

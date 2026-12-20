@@ -1,6 +1,6 @@
 # framework/fixtures/manifests —— 运行装配的组件真源
 
-**目录名里的 `fixtures` 不代表"可删的测试样例"。** 这里的 49 件 `nav.fw.*` manifest
+**目录名里的 `fixtures` 不代表"可删的测试样例"。** 这里的 52 件 `nav.fw.*` 与 2 件其他 `nav.*` manifest（共 54 件）
 是运行装配路径实际读取的组件目录，`app_runner.py`、各 smoke 与 regression 的
 `config.load_components(...)` 都指向它。
 
@@ -12,7 +12,7 @@
 
 这一点已在两处在册面打过补丁，改动前请先读：
 
-- [`note/架构/项目架构与目录.md:67`](../../../../../../../note/架构/项目架构与目录.md)——
+- [`note/架构/项目架构与目录.md:67`](../../../../../../note/架构/项目架构与目录.md)——
   「`fixtures` 名称不能用作删除依据」；
 - [`nav_platform/README.md:26`](../../../README.md)。
 
@@ -28,8 +28,8 @@
 
 ## 与 registry 侧的关系
 
-`registry/data/manifests/`（14 件 `nav.*`）是 registry 服务与 CLI 的默认目录，
-不是本目录的副本。两套命名空间不同，现读 id 交集只有 `nav.fw.carrier` 一件。
+`registry/data/manifests/`（13 件 `nav.*`）是 registry 服务与 CLI 的默认目录，
+不是本目录的副本。两套命名空间不同，现读 id 交集为 `nav.fw.carrier`、`nav.fw.global3d_topic`、`nav.fw.local_native`、`nav.fw.map_file` 4 件。
 详见 [`registry/data/manifests/README.md`](../../../registry/data/manifests/README.md)。
 
 ## 改这里的注意事项
