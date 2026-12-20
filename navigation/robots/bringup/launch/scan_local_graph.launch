@@ -13,6 +13,18 @@
   <arg name="cloud_topic" default="/cloud_registered"/>
   <arg name="navi_mode" default="3"/>
   <arg name="max_vel" default="0.40"/>
+  <arg name="traversability_view_json" default=""/>
+  <arg name="traversability_profile_json" default=""/>
+  <arg name="traversability_policy_json" default=""/>
+  <arg name="traversability_scenario" default=""/>
+  <arg name="traversability_target" default="x86_sim"/>
+  <arg name="execution_domain" default="simulation"/>
+  <arg name="require_traversability_view" default="false"/>
+  <arg name="require_live_terrain" default="false"/>
+  <arg name="live_observation_topic" default="/nav/local/terrain_observation"/>
+  <arg name="double_cylinder_radius" default="0.18"/>
+  <arg name="double_cylinder_offset" default="0.12"/>
+  <arg name="body_height" default="0.30"/>
 
   <param name="body_pose_topic" value="/scan_local/odom" type="str"/>
 
@@ -29,6 +41,15 @@
     <param name="local_status_topic" value="$(arg status_topic)"/>
     <param name="cancel_topic" value="$(arg cancel_topic)"/>
     <param name="cancel_ack_topic" value="$(arg cancel_ack_topic)"/>
+    <param name="traversability_view_json" value="$(arg traversability_view_json)"/>
+    <param name="traversability_profile_json" value="$(arg traversability_profile_json)"/>
+    <param name="traversability_policy_json" value="$(arg traversability_policy_json)"/>
+    <param name="traversability_scenario" value="$(arg traversability_scenario)"/>
+    <param name="traversability_target" value="$(arg traversability_target)"/>
+    <param name="execution_domain" value="$(arg execution_domain)"/>
+    <param name="require_traversability_view" value="$(arg require_traversability_view)"/>
+    <param name="require_live_terrain" value="$(arg require_live_terrain)"/>
+    <param name="live_observation_topic" value="$(arg live_observation_topic)"/>
   </node>
 
   <group>
@@ -48,6 +69,9 @@
     <arg name="fy" value="609.22021484375"/>
     <arg name="need_extrinsic" value="false"/>
     <arg name="max_vel" value="$(arg max_vel)"/>
+    <arg name="double_cylinder_radius" value="$(arg double_cylinder_radius)"/>
+    <arg name="double_cylinder_offset" value="$(arg double_cylinder_offset)"/>
+    <arg name="body_height" value="$(arg body_height)"/>
   </include>
   </group>
 

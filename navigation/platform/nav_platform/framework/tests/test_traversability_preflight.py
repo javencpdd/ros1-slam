@@ -1,6 +1,7 @@
 """Runner preflight: exact static view binding, simulation-only and fail-closed."""
 import copy
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -78,11 +79,29 @@ class TraversabilityPreflightTests(unittest.TestCase):
                              str(view_path.resolve()))
             self.assertTrue(graph['instances']['local']['params']['require_traversability_view'])
 
-    def test_rejects_scan_local_unwired(self):
+    def test_binds_scan_local_view_and_rejects_far_global(self):
         with tempfile.TemporaryDirectory() as raw:
             tmp = Path(raw)
             mapping, view, map_path, view_path = build_view(tmp)
-            graph = graph_for(map_path, view, component='nav.fw.scan_local')
+            graph = graph_for(map_path, view, component='nav.fw.scan_local', route=False)
+            graph['instances']['local']['params'] = {'map_topic': '/nav_support_map'}
+            loaded = apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
+                                               str(POLICY), 'x86_sim_fixture')
+            self.assertEqual(loaded['view_id'], view['view_id'])
+            self.assertEqual(graph['instances']['local']['params']['traversability_scenario'],
+                             'x86_sim_fixture')
+            params = graph['instances']['local']['params']
+            self.assertGreaterEqual(params['double_cylinder_radius'], 0.25)
+            self.assertGreaterEqual(params['body_height'], 0.44)
+            # Every footprint polygon corner is covered by the union of the two circles.
+            radius = params['double_cylinder_radius']
+            offset = params['double_cylinder_offset']
+            profile = json.loads(PROFILE.read_text(encoding='utf-8'))
+            for x, y in profile['footprint']['points']:
+                self.assertLessEqual(min(math.hypot(abs(x) - offset, y),
+                                         math.hypot(abs(x) + offset, y)), radius + 1e-9)
+            graph = graph_for(map_path, view)
+            graph['instances']['global']['component'] = 'nav.fw.global_far'
             with self.assertRaises(FrameworkError) as raised:
                 apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
                                           str(POLICY), 'x86_sim_fixture')

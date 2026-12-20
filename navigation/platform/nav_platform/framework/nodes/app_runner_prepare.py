@@ -75,9 +75,15 @@ ALGORITHM_COMPONENTS = {'support': 'nav.fw.global3d_topic',
                         'pct': 'nav.fw.global_pct'}
 LOCAL_COMPONENTS = {'local_native': 'nav.fw.local_native',
                     'scan_planner': 'nav.fw.scan_local'}
+TRAVERSABILITY_PARAM_NAMES = (
+    'traversability_view_json', 'traversability_profile_json',
+    'traversability_policy_json', 'traversability_scenario',
+    'traversability_target', 'execution_domain', 'require_traversability_view',
+    'require_live_terrain', 'live_observation_topic')
 PCT_GLOBAL_PARAMS = {'map_topic', 'start_topic', 'goal_topic', 'path_topic',
                      'route_topic', 'status_topic', 'map_frame', 'budget',
-                     'min_clearance_m', 'robot_radius_m', 'robot_height_m'}
+                     'min_clearance_m', 'robot_radius_m', 'robot_height_m',
+                     *TRAVERSABILITY_PARAM_NAMES}
 
 
 def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None, local=None):
@@ -143,7 +149,8 @@ def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None, local=None)
                 old = instance.get('params') or {}
                 allowed = {'frame', 'map_topic', 'pose_topic', 'goal_topic', 'localization_topic',
                            'command_topic', 'twist_topic', 'trajectory_topic', 'status_topic',
-                           'cancel_topic', 'cancel_ack_topic', 'cloud_topic'}
+                           'cancel_topic', 'cancel_ack_topic', 'cloud_topic',
+                           *TRAVERSABILITY_PARAM_NAMES}
                 instance['component'] = target
                 instance.pop('config', None)
                 instance['namespace'] = None
@@ -158,6 +165,31 @@ def apply_graph_overrides(graph, root, bt_tree=None, algorithm=None, local=None)
 TRAVERSABILITY_PARAMS = ('traversability_view_json', 'traversability_profile_json',
                         'traversability_policy_json', 'traversability_scenario',
                         'traversability_target', 'execution_domain')
+
+
+def _scan_envelope_from_view(view):
+    """Derive two-cylinder SCAN footprint and body height from the profile bounds."""
+    cap = view.get('capability') or {}
+    limits = cap.get('limits') or {}
+    footprint = limits.get('footprint') or {}
+    height = float(limits.get('height_m') or 0.0)
+    if footprint.get('type') == 'polygon':
+        pts = [(float(p[0]), float(p[1])) for p in footprint.get('points') or []]
+        half_x = max(abs(x) for x, _ in pts)
+        half_y = max(abs(y) for _, y in pts)
+    elif footprint.get('type') == 'circle':
+        radius = float(footprint.get('radius_m') or 0.0)
+        half_x = half_y = radius
+    else:
+        raise config.FrameworkError('E_TRAV_VIEW_INVALID', 'profile footprint missing')
+    # Minimal two equal circles centered at +/- offset covering the bounding box.
+    import math
+    offset = half_x / 2.0
+    radius = math.ceil(math.hypot(offset, half_y) * 100.0) / 100.0
+    offset = math.ceil(offset * 100.0) / 100.0
+    body_height = math.ceil(height * 100.0) / 100.0
+    return {'double_cylinder_radius': radius, 'double_cylinder_offset': offset,
+            'body_height': body_height}
 
 
 def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
@@ -222,26 +254,38 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
                or str(inst.get('component', '')).startswith('nav.fw.local')]
     if len(globals_) != 1 or len(locals_) != 1:
         raise config.FrameworkError('E_TRAV_PREFLIGHT', 'graph needs one global and one local instance')
-    local = locals_[0]
-    if local.get('component') == 'nav.fw.scan_local':
+    global_inst = globals_[0]
+    if global_inst.get('component') not in (
+            'nav.fw.global3d_topic', 'nav.fw.global_pct'):
         raise config.FrameworkError('E_TRAV_PREFLIGHT',
-                                    'scan_local does not yet consume a traversability view slice')
-    if not str(local.get('component', '')).startswith('nav.fw.local_native'):
+                                    'global component has no traversability view consumer')
+    local = locals_[0]
+    local_component = str(local.get('component', ''))
+    is_native = local_component.startswith('nav.fw.local_native')
+    is_scan = local_component == 'nav.fw.scan_local'
+    if not (is_native or is_scan):
         raise config.FrameworkError('E_TRAV_PREFLIGHT', 'unsupported local consumer for view')
     local_params = local.get('params', {})
-    if local_params.get('route_execution') is not True:
-        raise config.FrameworkError('E_TRAV_PREFLIGHT',
-                                    'local_native view consumption requires route_execution=true')
     cap = view.get('capability') or {}
-    if (local_params.get('robot_id') != cap.get('robot_id')
-            or local_params.get('capability_version') != cap.get('capability_version')):
-        raise config.FrameworkError('E_TRAV_ROBOT_MISMATCH',
-                                    'local node robot/capability identity differs from view')
-    edges = graph.get('edges') or []
-    if not any(str(edge.get('from', '')).endswith('.route')
-               and str(edge.get('to', '')).endswith('.route') for edge in edges):
-        raise config.FrameworkError('E_TRAV_PREFLIGHT',
-                                    'graph must wire global.route to local.route')
+    if is_native:
+        if local_params.get('route_execution') is not True:
+            raise config.FrameworkError('E_TRAV_PREFLIGHT',
+                                        'local_native view consumption requires route_execution=true')
+        if (local_params.get('robot_id') != cap.get('robot_id')
+                or local_params.get('capability_version') != cap.get('capability_version')):
+            raise config.FrameworkError('E_TRAV_ROBOT_MISMATCH',
+                                        'local node robot/capability identity differs from view')
+        edges = graph.get('edges') or []
+        if not any(str(edge.get('from', '')).endswith('.route')
+                   and str(edge.get('to', '')).endswith('.route') for edge in edges):
+            raise config.FrameworkError('E_TRAV_PREFLIGHT',
+                                        'graph must wire global.route to local.route')
+    else:
+        if not local_params.get('map_topic'):
+            raise config.FrameworkError('E_TRAV_PREFLIGHT',
+                                        'scan_local view consumption requires map_topic')
+        envelope = _scan_envelope_from_view(view)
+        local_params.update(envelope)
     common = {
         'traversability_view_json': str(Path(view_json).resolve()),
         'traversability_profile_json': str(Path(profile_json).resolve()),

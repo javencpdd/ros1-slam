@@ -36,7 +36,19 @@
    "status_topic": "/nav/local/status",
    "cancel_topic": "/nav/local/cancel",
    "cancel_ack_topic": "/nav/local/cancel_ack",
-   "cloud_topic": "/cloud_registered"
+   "cloud_topic": "/cloud_registered",
+   "traversability_view_json": "",
+   "traversability_profile_json": "",
+   "traversability_policy_json": "",
+   "traversability_scenario": "",
+   "traversability_target": "x86_sim",
+   "execution_domain": "simulation",
+   "require_traversability_view": "false",
+   "require_live_terrain": "false",
+   "live_observation_topic": "/nav/local/terrain_observation",
+   "double_cylinder_radius": "0.18",
+   "double_cylinder_offset": "0.12",
+   "body_height": "0.30"
   }
  },
  "ports": {

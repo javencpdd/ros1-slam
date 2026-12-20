@@ -104,3 +104,79 @@ def get_map(map_id, version=None, registry_path=None, root=None):
     entry = resolve_entry(registry, map_id, version)
     value, path, sha = load_map(entry, root)
     return dict(entry), value, path, sha
+
+
+# ── Independent traversability assessment view registry (exact version only) ──
+VIEW_REGISTRY_SCHEMA = 'map_view_registry/v1'
+
+
+def load_view_registry(path):
+    try:
+        value = json.loads(Path(path).read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        raise RegistryError('E_VIEW_REGISTRY', str(error)) from error
+    if value.get('schema') != VIEW_REGISTRY_SCHEMA or not isinstance(value.get('views'), list):
+        raise RegistryError('E_VIEW_REGISTRY_SCHEMA', str(path))
+    seen = set()
+    for entry in value['views']:
+        for key in ('view_id', 'path', 'sha256', 'content_sha256',
+                    'map_id', 'map_version', 'capability_version', 'scenario'):
+            if key not in entry:
+                raise RegistryError('E_VIEW_REGISTRY_ENTRY', '%s missing %s' % (entry, key))
+        if entry['view_id'] in seen:
+            raise RegistryError('E_VIEW_REGISTRY_DUP', entry['view_id'])
+        seen.add(entry['view_id'])
+    return value
+
+
+def resolve_view_entry(registry, view_id=None, map_id=None, map_version=None,
+                       scenario=None):
+    """Exact resolve: view_id must be explicit and match all supplied filters."""
+    if not view_id:
+        raise RegistryError('E_VIEW_NOT_FOUND', 'exact view_id required')
+    matches = [entry for entry in registry['views'] if entry['view_id'] == view_id]
+    if map_id is not None:
+        matches = [entry for entry in matches if entry['map_id'] == map_id]
+    if map_version is not None:
+        matches = [entry for entry in matches
+                   if int(entry['map_version']) == int(map_version)]
+    if scenario is not None:
+        matches = [entry for entry in matches if entry['scenario'] == scenario]
+    if not matches:
+        raise RegistryError('E_VIEW_NOT_FOUND', str(view_id))
+    if len(matches) > 1:
+        raise RegistryError('E_VIEW_NOT_UNIQUE', str(view_id))
+    return matches[0]
+
+
+def load_view_entry(entry, root):
+    path = asset_path(entry['path'], root)
+    if not path.is_file():
+        raise RegistryError('E_VIEW_FILE', str(path))
+    raw = path.read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    if sha != entry['sha256']:
+        raise RegistryError('E_VIEW_SHA', '%s bytes sha256 mismatch' % entry['view_id'])
+    try:
+        value = json.loads(raw.decode('utf-8'))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise RegistryError('E_VIEW_FILE', str(error)) from error
+    if value.get('schema') != 'traversability_map/v1':
+        raise RegistryError('E_VIEW_SCHEMA', str(value.get('schema')))
+    if value.get('view_id') != entry['view_id']:
+        raise RegistryError('E_VIEW_ID', 'registry %s != file %s' %
+                            (entry['view_id'], value.get('view_id')))
+    if value.get('content_sha256') != entry['content_sha256'] \
+            or value.get('view_id') != 'tm-' + str(entry['content_sha256'])[:16]:
+        raise RegistryError('E_VIEW_CONTENT', '%s content_sha256 mismatch' % entry['view_id'])
+    source = ((value.get('source') or {}).get('support_map') or {})
+    if (source.get('map_id'), int(source.get('map_version', -1))) != (
+            entry['map_id'], int(entry['map_version'])):
+        raise RegistryError('E_VIEW_MAP', 'view source map differs from registry')
+    cap = value.get('capability') or {}
+    if cap.get('capability_version') != entry['capability_version']:
+        raise RegistryError('E_VIEW_CAPABILITY', 'view capability differs from registry')
+    if value.get('execution_domain') != 'simulation' or value.get('real_robot') != 'prohibited' \
+            or value.get('grants_motion') is not False:
+        raise RegistryError('E_VIEW_DOMAIN', 'view is simulation-only and non-granting')
+    return value, path, sha

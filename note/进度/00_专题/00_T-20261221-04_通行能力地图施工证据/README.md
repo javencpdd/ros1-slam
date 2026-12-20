@@ -8,7 +8,7 @@
 - **T3**：`app_runner_prepare.apply_traversability_view` 绑定视图、地图摘要、仿真域、机器人身份、路由接线；缺件/错图/错机器人/scan 未接通/无 route 接线均 `E_TRAV_*` / `E_TRAV_PREFLIGHT` 拒绝；Support/PCT/local_native 节点读取同一 `traversability_view_json` 参数与预检。
 - **T4**：Support/PCT 可选 `traversability_map`；校验原图/视图身份，过滤格/有向边/端点并报告 `E_TRAV_VIEW_BLOCKED`/`E_TRAV_MAP_MISMATCH`；PCT `route.v1` backend 枚举补 `pct`；`route_contract`/schema 可选 `traversability` 身份绑定并校验摘要格式。
 - **T5**：`local_native` 规划搜索/端点/路线执行消费同一视图并支持 `require_live_terrain`；`route_execution` 缺视图/摘要/机器人/实时证据时拒绝，实时 `hold` 时撤销活动路线并锁存停止；`gait_guard` 增加 `strict_gate_source` 禁止回退 declared；`scan_local_bridge` 移除直线回退，缺/错帧全局路径锁存 `E_TRAV_ROUTE_MISSING`/`E_TRAV_ROUTE_FRAME` 并输出零速；launch 实际传递 map 参数。
-- **T6/T7**：真机图未写入仿真策略；`scan_local` 视图消费未接通、runner 预检明确拒绝（不放假选项）。新策略实测见第 4 节残余。
+- **T6/T7**：真机图未写入仿真策略；`scan_local` 桥现读取同一视图并做路径/位姿/目标/实时门控，runner 预检为其从 profile 边界派生双圆柱（半径≥0.25、偏置≥0.16）与 body_height≥0.44；新增离线 builder CLI、独立视图 registry 精确解析（view_id+map+version+scenario）、two_floor open 场景视图与几何观测重建（6000 cells / 236 directed edges 全 passable，字节可复现）。
 
 ## 2. 静态未知与实时状态转换验收
 - 静态缺测/未覆盖 -> `unknown` 且 `passable=false`，`validate_view` 拒绝任何 unknown 被标为可通行。
@@ -17,15 +17,18 @@
 ## 3. 自动化测试（证据在 `evidence/tests/`）
 | 套件 | 结果 | 日志 |
 | --- | --- | --- |
-| traversability（含 map_v1/PCD/live/planner 集成） | 38 passed, rc=0 | `evidence/tests/traversability.txt` |
+| traversability（含 map_v1/PCD/live/planner 集成/builder） | 42 passed, rc=0 | `evidence/tests/traversability.txt` |
 | capability | 8 passed, rc=0 | `evidence/tests/capability.txt` |
-| support/PCT/preflight/scan role | 52 passed, rc=0 | `evidence/tests/planners_preflight.txt` |
+| support/PCT/preflight/scan role/bridge | 57 passed, rc=0 | `evidence/tests/planners_preflight.txt` |
+| maps registry/views + trajectory validation | 9 passed, rc=0 | `evidence/tests/maps_traj.txt` |
+| two_floor view 重建（open 场景） | 2 passed, rc=0 | `evidence/tests/two_floor_view.txt` |
+| manifest v3 / framework | 16 passed, rc=0 | `evidence/tests/manifest_framework.txt` |
 | local_native 核心（reference/worker/planner/policy） | 72 passed, rc=0 | `evidence/tests/local_native_core.txt` |
 | gait_guard/gait | 25 passed, rc=0 | `evidence/tests/gait.txt` |
 | scan_local_bridge | 5 passed, rc=0 | `evidence/tests/scan_bridge.txt` |
 | interfaces | 65 passed, 1 failed（既有 `v9.map/3` registry 摘要不符，route 摘要已同步） | `evidence/tests/interfaces.txt` |
 
 ## 4. 消费点盘点与残余
-- 能力消费点：Support/PCT/local_native/SCAN/gait_guard/framework runner/Console 已按 T1/T3/T4/T5/T6 处理；`scan_local` 尚未消费视图切片（仅严格全局路径桥接），视图组合预检拒绝。
+- 能力消费点：Support/PCT/local_native/SCAN/gait_guard/framework runner 已按 T1/T3/T4/T5/T6 处理；SCAN 视图在桥层门控（未改第三方 C++ 内核），路径/位姿/目标与实时观测均按同一规则复核；Console 尚未增加视图选择字段。
 - **NOT_RUN**：新策略下 `two_floor_upstairs` 四组合×两轮、`scan_nav flat/ramp`、安装态新代际与容器重建未执行；T-20261221-01 的旧路径回归记录保留为历史基线，不冒充新策略通过。真机/ARM 始终 NOT_RUN。
 - P8：已出补丁稿 `note/计划书v9.1/27_T-20261221-04_通行能力地图与仿真策略补丁稿.md`（未落册）并在 `note/00_README.md` 登记。
