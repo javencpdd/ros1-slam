@@ -1,0 +1,39 @@
+[rospy.client][INFO] 2026-12-21 10:15:28,784: init_node, name[/nav3d_viz], pid[372017]
+[xmlrpc][INFO] 2026-12-21 10:15:28,785: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-21 10:15:28,785: Started XML-RPC server [http://127.0.0.1:33863/]
+[rospy.init][INFO] 2026-12-21 10:15:28,786: ROS Slave URI: [http://127.0.0.1:33863/]
+[rospy.impl.masterslave][INFO] 2026-12-21 10:15:28,786: _ready: http://127.0.0.1:33863/
+[rospy.registration][INFO] 2026-12-21 10:15:28,787: Registering with master node http://127.0.0.1:11766
+[xmlrpc][INFO] 2026-12-21 10:15:28,787: xml rpc node: starting XML-RPC server
+[rospy.init][INFO] 2026-12-21 10:15:28,886: registered with master
+[rospy.rosout][INFO] 2026-12-21 10:15:28,887: initializing /rosout core topic
+[rospy.rosout][INFO] 2026-12-21 10:15:28,895: connected to core topic /rosout
+[rospy.simtime][INFO] 2026-12-21 10:15:28,897: initializing /clock core topic
+[rospy.simtime][INFO] 2026-12-21 10:15:28,903: connected to core topic /clock
+[rospy.internal][INFO] 2026-12-21 10:15:28,907: topic[/clock] adding connection to [http://127.0.0.1:35685/], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,939: topic[/nav_support_map] adding connection to [http://127.0.0.1:41361/], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,949: topic[/nav/3d/global/path] adding connection to [http://127.0.0.1:41985/], count 0
+[rosout][INFO] 2026-12-21 10:15:28,951: nav3d_viz ready: /nav_support_map -> /nav/3d/viz/markers
+[rospy.internal][INFO] 2026-12-21 10:15:28,961: topic[/nav/3d/global/goal] adding connection to [http://127.0.0.1:40313/], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,963: topic[/nav/local/pose] adding connection to [http://127.0.0.1:39245/], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,963: topic[/nav/3d/global/start] adding connection to [http://127.0.0.1:44735/], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,989: topic[/nav/3d/viz/markers] adding connection to [/navigation_app_runner_370805_1797848123310], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:29,183: topic[/rosout] adding connection to [/rosout], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:29,214: topic[/nav/local/trajectory] adding connection to [http://127.0.0.1:42539/], count 0
+[rospy.internal][INFO] 2026-12-21 10:16:05,238: topic[/nav/local/trajectory] removing connection to http://127.0.0.1:42539/
+[rospy.internal][INFO] 2026-12-21 10:16:05,419: topic[/nav/3d/global/path] removing connection to http://127.0.0.1:41985/
+[rospy.internal][INFO] 2026-12-21 10:16:05,493: topic[/nav_support_map] removing connection to http://127.0.0.1:41361/
+[rospy.internal][INFO] 2026-12-21 10:16:05,567: topic[/nav/3d/global/goal] removing connection to http://127.0.0.1:40313/
+[rospy.internal][INFO] 2026-12-21 10:16:05,592: topic[/nav/local/pose] removing connection to http://127.0.0.1:39245/
+[rospy.core][INFO] 2026-12-21 10:16:05,743: signal_shutdown [signal-15]
+[rospy.internal][INFO] 2026-12-21 10:16:05,750: topic[/rosout] removing connection to /rosout
+[rospy.internal][INFO] 2026-12-21 10:16:05,751: topic[/nav/3d/viz/markers] removing connection to /navigation_app_runner_370805_1797848123310
+[rospy.internal][INFO] 2026-12-21 10:16:05,751: topic[/clock] removing connection to http://127.0.0.1:35685/
+[rospy.internal][ERROR] 2026-12-21 10:16:05,751: Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/impl/tcpros_base.py", line 739, in receive_once
+    sock.setblocking(1)
+OSError: [Errno 9] Bad file descriptor
+
+[rospy.internal][INFO] 2026-12-21 10:16:05,752: topic[/nav/3d/global/start] removing connection to http://127.0.0.1:44735/
+[rospy.impl.masterslave][INFO] 2026-12-21 10:16:05,753: signal-15
+[rospy.core][INFO] 2026-12-21 10:16:06,347: signal_shutdown [atexit]

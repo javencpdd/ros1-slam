@@ -1,4 +1,4 @@
-$ python3 -m pytest -q navigation/algorithms/common/trajectory_validation/tests/test_kinematics.py
+$ PYTHONPATH=navigation/algorithms/common/trajectory_validation:navigation/robots/capability:navigation/algorithms/common/geometry python3 -m pytest -q navigation/algorithms/common/trajectory_validation/tests/test_kinematics.py
 ....                                                                     [100%]
-4 passed in 0.03s
+4 passed in 0.04s
 rc=0

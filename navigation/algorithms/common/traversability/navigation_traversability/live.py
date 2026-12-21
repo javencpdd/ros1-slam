@@ -10,7 +10,8 @@ import copy
 import math
 
 from .map_v1 import (MapError, ViewIndex, evaluate_cell, validate_view,
-                     validate_view_time, _finite_measure)
+                     validate_view_time, point_candidates, swept_cells,
+                     _finite_measure)
 
 LIVE_REQUIRED = ('step_height_m', 'slope_deg', 'roughness_m',
                  'overhead_clearance_m', 'support_width_m')
@@ -236,6 +237,163 @@ def evaluate_live(view, observation, now=None, validated=False):
         'transitions': transitions,
         'grants_motion': False,
     }
+
+
+def _cell_open(row, allow_unknown=False):
+    if not row:
+        return False
+    if allow_unknown and row.get('class') == 'unknown':
+        return True
+    return bool(row.get('class') == 'passable' and row.get('passable'))
+
+
+def _live_cell_ok(evaluation, key):
+    row = (evaluation.get('cells') or {}).get(key)
+    return bool(row and row.get('passable'))
+
+
+def _choose_live_cell(view, index, evaluation, point, resolution, sid=None,
+                      allow_unknown=False):
+    """Pick an open static+live cell for a path point (primary surface first)."""
+    if sid is not None:
+        ix = int(math.floor(float(point[0]) / resolution + 1e-9))
+        iy = int(math.floor(float(point[1]) / resolution + 1e-9))
+        key = (sid, ix, iy)
+        row = index.cell(*key)
+        if _cell_open(row, allow_unknown) and _live_cell_ok(evaluation, key):
+            return key
+        return None
+    for key in point_candidates(view, point, resolution, view_index=index):
+        row = index.cell(*key)
+        if _cell_open(row, allow_unknown) and _live_cell_ok(evaluation, key):
+            return key
+    return None
+
+
+def _live_sweep_open(view, index, evaluation, point, resolution, radius,
+                     sid=None, allow_unknown=False):
+    neighbors = getattr(index, 'neighbors', {}) or {}
+    if sid is not None:
+        primary = {sid}
+    else:
+        primary = {key[0] for key in point_candidates(view, point, resolution,
+                                                       view_index=index)}
+    if not primary:
+        return False
+    expanded = set(primary)
+    for name in list(primary):
+        expanded.update(neighbors.get(name, ()))
+    for ix, iy in swept_cells(point, resolution, radius):
+        covered = False
+        for name in primary:
+            static_row = index.cell(name, ix, iy)
+            if static_row is None:
+                continue
+            if not _cell_open(static_row, allow_unknown):
+                return False
+            if not _live_cell_ok(evaluation, (name, ix, iy)):
+                return False
+            covered = True
+        if covered:
+            continue
+        for name in expanded - primary:
+            static_row = index.cell(name, ix, iy)
+            if static_row is None:
+                continue
+            if not _cell_open(static_row, allow_unknown):
+                return False
+            if _live_cell_ok(evaluation, (name, ix, iy)):
+                covered = True
+            else:
+                return False
+        if not covered:
+            return False
+    return True
+
+
+def verify_live_route_path(view, evaluation, points, resolution, *, radius=0.0,
+                           allow_unknown=False, view_index=None, now=None,
+                           validated=False):
+    """Verify a continuous reference/actual trajectory against live terrain.
+
+    Every sampled centerline point and body-swept cell must be closed-passable
+    in both the static view and live evaluation; surface changes require an
+    authorized directed edge that is also live-passable.
+    """
+    if isinstance(resolution, bool) or not isinstance(resolution, (int, float)) \
+            or not math.isfinite(resolution) or resolution <= 0:
+        raise MapError('E_TRAV_VIEW_INVALID', 'resolution must be positive')
+    precheck = live_route_check(view, evaluation, [], now=now, validated=validated)
+    if not precheck.get('ok'):
+        raise MapError(str(precheck.get('reason') or 'E_TRAV_LIVE_HOLD').split(':', 1)[0],
+                       'live evaluation not usable')
+    index = view_index if view_index is not None else ViewIndex(view)
+    pts = list(points or [])
+    if not pts:
+        raise MapError('E_TRAV_ROUTE_MISSING', 'route has no points')
+    for number, point in enumerate(pts):
+        if not isinstance(point, (list, tuple)) or len(point) < 3:
+            raise MapError('E_TRAV_VIEW_BLOCKED', 'route point %d malformed' % number)
+        sid = point[3] if len(point) >= 4 and isinstance(point[3], str) else None
+        if not _live_sweep_open(view, index, evaluation, point, resolution, radius,
+                                sid=sid, allow_unknown=allow_unknown):
+            raise MapError('E_TRAV_LIVE_BLOCKED',
+                           'route point %d or body sweep is not live-passable' % number)
+    previous_key = None
+    for number, (a, b) in enumerate(zip(pts, pts[1:])):
+        sid_a = a[3] if len(a) >= 4 and isinstance(a[3], str) else None
+        sid_b = b[3] if len(b) >= 4 and isinstance(b[3], str) else None
+        length = math.dist(tuple(float(v) for v in a[:3]),
+                           tuple(float(v) for v in b[:3]))
+        steps = max(1, int(math.ceil(length / (resolution * 0.5))))
+        if sid_a is not None and sid_b is not None and sid_a != sid_b:
+            ca = (int(math.floor(float(a[0]) / resolution + 1e-9)),
+                  int(math.floor(float(a[1]) / resolution + 1e-9)))
+            cb = (int(math.floor(float(b[0]) / resolution + 1e-9)),
+                  int(math.floor(float(b[1]) / resolution + 1e-9)))
+            if not index.edge_passable(sid_a, ca, sid_b, cb):
+                raise MapError('E_TRAV_VIEW_BLOCKED',
+                               'transition %d has no passable directed view edge' % number)
+            if not live_edge_passable(view, evaluation, {
+                    'from_surface': sid_a, 'from_cell': ca,
+                    'to_surface': sid_b, 'to_cell': cb}):
+                raise MapError('E_TRAV_LIVE_EDGE_BLOCKED',
+                               'transition %d is not live-passable' % number)
+        for k in range(steps + 1):
+            t = k / steps
+            sample = tuple(float(a[i]) + (float(b[i]) - float(a[i])) * t
+                           for i in range(3))
+            sample_sid = None
+            if sid_a is not None and sid_a == sid_b:
+                sample_sid = sid_a
+            elif sid_a is not None and sid_b is None:
+                sample_sid = sid_a
+            elif sid_b is not None and sid_a is None:
+                sample_sid = sid_b
+            if not _live_sweep_open(view, index, evaluation, sample, resolution,
+                                    radius, sid=sample_sid,
+                                    allow_unknown=allow_unknown):
+                raise MapError('E_TRAV_LIVE_BLOCKED',
+                               'route segment %d sweep hits non-live-passable cell' % number)
+            chosen = _choose_live_cell(view, index, evaluation, sample, resolution,
+                                       sid=sample_sid, allow_unknown=allow_unknown)
+            if chosen is None:
+                raise MapError('E_TRAV_LIVE_BLOCKED',
+                               'route segment %d has no live-passable cell' % number)
+            if previous_key is not None and chosen != previous_key:
+                psid, pix, piy = previous_key
+                csid, cix, ciy = chosen
+                if psid != csid:
+                    if not index.edge_passable(psid, (pix, piy), csid, (cix, ciy)):
+                        raise MapError('E_TRAV_VIEW_BLOCKED',
+                                       'segment %d crosses unauthorized surface edge' % number)
+                    if not live_edge_passable(view, evaluation, {
+                            'from_surface': psid, 'from_cell': (pix, piy),
+                            'to_surface': csid, 'to_cell': (cix, ciy)}):
+                        raise MapError('E_TRAV_LIVE_EDGE_BLOCKED',
+                                       'segment %d live surface edge blocked' % number)
+            previous_key = chosen
+    return True
 
 
 def live_edge_passable(view, evaluation, edge):

@@ -1,0 +1,3 @@
+中间最终代际 b167dbe3… 的首次 8 跑矩阵：5/8 PASS，3 次 scan_planner 在运动中锁存 E_TRAV_INPUT_STALE（r1 support 约 9.45s、r2 support 约 24.61s、r2 pct 约 9.48s；local_native 与 pct_local_native 均 PASS）。
+根因（诊断副本 trace/perf）：on_scan_cmd 在 RLock 内执行裁剪参考切片静态/实时扫掠（约 0.03–0.4s 且随姿态量化 0.05m 高频 miss），阻塞 pose/cloud 回调并造成源戳延迟累积超过 1s；另有 B 样条结束后闭环收敛期过短（0.5s），在临近上层目标结算时误判 E_LOCAL_ACTUAL_TRAJECTORY。
+修复：门控计算移出锁并在锁内按状态失效重校验+原子发布；切片验证缓存姿态量化改 0.5m（完整 route 准入与每实时观测仍全量检查，实际 B 样条每条指令检查）；云转换 numpy 快路径；B 样条结束收敛宽限 2.0s。修复后在临时代际连续 3 次 scan_planner 冒烟全部到达 PASS；最终干净代际矩阵证据见 ../runtime/final_gen_b56d/matrix/。

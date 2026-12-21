@@ -2,6 +2,7 @@
 import copy
 import math
 import sys
+import types
 import unittest
 from pathlib import Path
 
@@ -210,6 +211,21 @@ class LocalViewTests(unittest.TestCase):
                         traversability_map=blocked)
         self.assertEqual(raised.exception.code, 'E_TRAV_VIEW_BLOCKED')
 
+    def test_overlapping_layers_do_not_mask_rle_hole(self):
+        mapping = two_layer_map()
+        obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
+                           cell('high', 0, 0, .11, step_height_m=.11)],
+                          validity={'max_age_s': 1000.0})
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        hole = copy.deepcopy(view)
+        for layer in hole['layers']:
+            if layer['surface_id'] == 'low':
+                layer['cells'] = []
+        index = map_v1.ViewIndex(hole, validate=False)
+        self.assertFalse(map_v1.sweep_point_open(
+            hole, index, (.05, .05, 0.0), .1, 0.0, sid='low'))
+
     def test_local_route_execution_requires_bound_view(self):
         mapping = two_layer_map()
         obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
@@ -338,6 +354,43 @@ class L1RegressionIntegrationTests(unittest.TestCase):
             FarEdge(), .1, 'low', (0.0, 0.0, 0.0), 'high', (2.0, 2.0, 1.0),
             radius=.05))
 
+    def test_local_planner_rejects_missing_rle_cell_in_sweep(self):
+        cells = {(ix, iy) for ix in range(20) for iy in range(20)} - {
+            (10, iy) for iy in range(20)}
+        mapping = rep.build_support_map(
+            'trav_plane', .1, [0., 0., 0.],
+            [{'surface_id': 'floor', 'z_reference': 0.0,
+              'data_uri': 'floor://fixture',
+              'footprint': {'min_x': 0., 'max_x': 2., 'min_y': 0., 'max_y': 2.},
+              'cells': cells, 'edges': []}],
+            None, {'uri': 'fixture://trav_plane', 'sha256': 'd' * 64})
+        obs_cells = [cell('floor', ix, iy, 0.0) for ix, iy in sorted(cells)]
+        obs = {'observation_id': 'obs-plane', 'source': 'fixture', 'frame': 'map',
+               'map_id': 'trav_plane', 'map_version': 1, 'stamp': 999.0,
+               'unknown_policy': 'keep_unknown',
+               'validity': {'max_age_s': 100000.0}, 'cells': obs_cells}
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        index = map_v1.ViewIndex(view)
+        radius = float(view['capability']['limits']['circumscribed_radius_m'])
+        straight = [(.55, .85, 0.0, 'floor'), (1.45, .85, 0.0, 'floor')]
+        self.assertEqual(scan_bridge.view_path_error(
+            view, straight, .1, view_index=index, radius=radius),
+            'E_TRAV_VIEW_BLOCKED')
+        cfg = native.Config(resolution=.1, radius_m=.05, clearance_m=.02,
+                            height_m=.2, max_step_m=.3, max_slope_deg=30.0,
+                            max_speed_mps=.4, tick_s=.5, horizon_s=4.0,
+                            goal_tolerance_m=.05, support_assoc_tol_m=.01)
+        try:
+            result = native.plan(mapping, (.55, .85, 0.0), (1.45, .85, 0.0),
+                                 now=10.0, config=cfg, traversability_map=view)
+        except native.LocalError as error:
+            self.assertIn(error.code, ('E_TRAV_VIEW_BLOCKED', 'E_LOCAL_NO_ROUTE'))
+        else:
+            points = [(p[0], p[1], p[2], 'floor') for p in result['trajectory']]
+            self.assertIsNone(scan_bridge.view_path_error(
+                view, points, .1, view_index=index, radius=radius))
+
     def test_scan_view_path_checks_edges_and_actual_speed(self):
         mapping = two_layer_map()
         obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
@@ -446,6 +499,30 @@ class ScanBridgeStrictTests(unittest.TestCase):
             view, held, [(.05, .05, 0.0)], .1), 'E_TRAV_LIVE_HOLD')
         self.assertIsNotNone(scan_bridge.live_path_error(
             view, live_ok, [(.15, .05, 0.0)], .1))
+
+    def test_bspline_helpers_sample_curved_and_active_window(self):
+        # Pure helper sanity used by the mock-ROS contract tests.
+        self.assertEqual(scan_bridge.sample_bspline_xyz(types.SimpleNamespace(
+            order=1, pos_pts=[], knots=[])), [])
+        pts = scan_bridge.sample_bspline_xyz(types.SimpleNamespace(
+            order=1,
+            pos_pts=[types.SimpleNamespace(x=0., y=0., z=0.),
+                     types.SimpleNamespace(x=1., y=0., z=0.)],
+            knots=[0., 0., 1., 1.]), samples=5)
+        self.assertEqual(len(pts), 5)
+        self.assertAlmostEqual(pts[0][0], 0.0)
+        self.assertAlmostEqual(pts[-1][0], 1.0)
+        self.assertAlmostEqual(scan_bridge.bspline_duration(types.SimpleNamespace(
+            order=1, pos_pts=types.SimpleNamespace(), knots=[])), 0.0)
+        # Declared order must match the knot vector (cubic knots + order=1 invalid).
+        bad = types.SimpleNamespace(
+            order=1,
+            pos_pts=[types.SimpleNamespace(x=0., y=0., z=0.),
+                     types.SimpleNamespace(x=1., y=0., z=0.),
+                     types.SimpleNamespace(x=2., y=0., z=0.)],
+            knots=[0., 0., 0., 1., 1., 1.])
+        self.assertEqual(scan_bridge.sample_bspline_xyz(bad, samples=5), [])
+        self.assertEqual(scan_bridge.bspline_duration(bad), 0.0)
 
     def test_static_unknown_stays_locked_under_fresh_live_passable(self):
         mapping = two_layer_map()

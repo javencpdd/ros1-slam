@@ -1,5 +1,6 @@
 """Execute a finite Support Route using the existing local-planner goal seam."""
 import math
+import time
 from pathlib import Path
 import sys
 
@@ -97,6 +98,12 @@ def _live_error(route, shared, now=None):
         return 'E_TRAV_VIEW_MISSING'
     if not isinstance(evaluation, dict):
         return 'E_TRAV_LIVE_MISSING'
+    wall_at = shared.get('live_wall_at')
+    lease = shared.get('live_wall_lease')
+    if (isinstance(wall_at, (int, float)) and wall_at > 0
+            and isinstance(lease, (int, float)) and lease > 0
+            and time.monotonic() - float(wall_at) > float(lease) + 0.5):
+        return 'E_TRAV_LIVE_HOLD'
     try:
         from navigation_traversability.live import live_route_check
     except ModuleNotFoundError:

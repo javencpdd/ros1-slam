@@ -582,8 +582,18 @@ def validate_view(view, profile_path=None, policy_path=None, *,
     max_step = limits.get('max_step_height_m')
     max_slope = limits.get('max_slope_deg')
     max_rough = limits.get('max_roughness_m')
-    min_clear = limits.get('height_m')
+    body_height = limits.get('height_m')
+    min_clear = limits.get('min_clearance_m')
     min_width = limits.get('footprint_min_width_m')
+    conditions = limits.get('conditions') or {}
+    lateral = conditions.get('lateral_margin_m')
+    for name, value in (('height_m', body_height), ('min_clearance_m', min_clear),
+                        ('footprint_min_width_m', min_width),
+                        ('lateral_margin_m', lateral)):
+        if not _finite_measure(value) or float(value) < 0:
+            raise MapError('E_TRAV_VIEW_INVALID', 'capability limit %s missing' % name)
+    required_clear = float(body_height) + float(min_clear)
+    required_width = float(min_width) + 2.0 * float(lateral)
     required_geometry = ('step_height_m', 'slope_deg', 'roughness_m',
                          'overhead_clearance_m', 'support_width_m')
     for layer in view.get('layers') or []:
@@ -597,16 +607,18 @@ def validate_view(view, profile_path=None, policy_path=None, *,
                         not _finite_measure(geometry.get(field)) for field in required_geometry):
                     raise MapError('E_TRAV_VIEW_INVALID',
                                    'passable cell lacks complete measured geometry')
-                if geometry['step_height_m'] > max_step + 1e-9:
+                if geometry['step_height_m'] > max_step + 1e-12:
                     raise MapError('E_TRAV_VIEW_INVALID', 'passable cell exceeds step limit')
-                if geometry['slope_deg'] > max_slope + 1e-9:
+                if geometry['slope_deg'] > max_slope + 1e-12:
                     raise MapError('E_TRAV_VIEW_INVALID', 'passable cell exceeds slope limit')
-                if geometry['roughness_m'] > max_rough + 1e-9:
+                if geometry['roughness_m'] > max_rough + 1e-12:
                     raise MapError('E_TRAV_VIEW_INVALID', 'passable cell exceeds roughness limit')
-                if geometry['overhead_clearance_m'] + 1e-9 < min_clear:
-                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell lacks overhead height')
-                if geometry['support_width_m'] + 1e-9 < min_width:
-                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell lacks support width')
+                if geometry['overhead_clearance_m'] + 1e-12 < required_clear:
+                    raise MapError('E_TRAV_VIEW_INVALID',
+                                   'passable cell lacks overhead clearance plus margin')
+                if geometry['support_width_m'] + 1e-12 < required_width:
+                    raise MapError('E_TRAV_VIEW_INVALID',
+                                   'passable cell lacks support width plus lateral margin')
                 if any(not _finite_measure(cell.get(k)) for k in ('z_min', 'z_max', 'z_mean')):
                     raise MapError('E_TRAV_VIEW_INVALID', 'passable cell lacks elevation measurements')
             elif cls in ('blocked', 'unknown'):
@@ -667,15 +679,31 @@ class ViewIndex(object):
             validate_view(view)
         self.view = view
         self.cells = {}
+        self.layer_cells = {}
         for layer in view.get('layers') or []:
             sid = layer['surface_id']
+            owned = self.layer_cells.setdefault(sid, set())
             for cell in layer.get('cells') or []:
-                self.cells[(sid, int(cell['ix']), int(cell['iy']))] = cell
+                key = (sid, int(cell['ix']), int(cell['iy']))
+                self.cells[key] = cell
+                owned.add((int(cell['ix']), int(cell['iy'])))
         self.edges = {}
+        self.neighbors = {}
         for edge in view.get('edges') or []:
             key = (edge['from_surface'], tuple(edge['from_cell']),
                    edge['to_surface'], tuple(edge['to_cell']))
             self.edges[key] = edge
+            if edge.get('class') == 'passable' and edge.get('passable'):
+                source, target = key[0], key[2]
+                if source == target:
+                    continue
+                # Overlapping stacked layers must not mask each other's RLE holes.
+                source_cells = self.layer_cells.get(source, set())
+                target_cells = self.layer_cells.get(target, set())
+                if (not source_cells or not target_cells
+                        or source_cells & target_cells):
+                    continue
+                self.neighbors.setdefault(source, set()).add(target)
 
     def cell(self, surface_id, ix, iy):
         return self.cells.get((surface_id, int(ix), int(iy)))
@@ -711,16 +739,101 @@ def point_candidates(view, point, resolution, *, view_index=None):
         return [(sid, ix, iy)]
     if not layers:
         return []
+    existing = [((abs(value - z), name), (name, ix, iy))
+                for name, value in layers.items() if index.cell(name, ix, iy) is not None]
+    if existing:
+        best = min(item[0][0] for item in existing)
+        ordered = sorted(existing, key=lambda item: (item[0][0], item[0][1], item[1]))
+        return [item[1] for item in ordered if abs(item[0][0] - best) <= 1e-9]
     best = min(abs(value - z) for value in layers.values())
-    candidates = [(name, ix, iy) for name, value in sorted(layers.items())
-                  if abs(abs(value - z) - best) <= 1e-9]
-    existing = [key for key in candidates if index.cell(*key) is not None]
-    return existing or candidates
+    return [(name, ix, iy) for name, value in sorted(layers.items())
+            if abs(abs(value - z) - best) <= 1e-9]
+
+
+def swept_cells(point, resolution, radius):
+    """Cell indices whose rectangle intersects the body circle at point."""
+    if radius is None or float(radius) <= 0.0:
+        return [(int(math.floor(float(point[0]) / resolution + 1e-9)),
+                 int(math.floor(float(point[1]) / resolution + 1e-9)))]
+    radius = float(radius)
+    x, y = float(point[0]), float(point[1])
+    x0 = int(math.floor((x - radius) / resolution + 1e-9))
+    x1 = int(math.floor((x + radius) / resolution + 1e-9))
+    y0 = int(math.floor((y - radius) / resolution + 1e-9))
+    y1 = int(math.floor((y + radius) / resolution + 1e-9))
+    out = []
+    for ix in range(x0, x1 + 1):
+        for iy in range(y0, y1 + 1):
+            dx = max(ix * resolution - x, 0.0, x - (ix + 1) * resolution)
+            dy = max(iy * resolution - y, 0.0, y - (iy + 1) * resolution)
+            if math.hypot(dx, dy) <= radius + 1e-9:
+                out.append((ix, iy))
+    return out
+
+
+def _cell_is_open(row, allow_unknown=False):
+    if not row:
+        return False
+    if allow_unknown and row.get('class') == 'unknown':
+        return True
+    return bool(row.get('class') == 'passable' and row.get('passable'))
+
+
+def _sweep_cell_open(view, index, point, resolution, sid, ix, iy,
+                     allow_unknown=False):
+    neighbors = getattr(index, 'neighbors', {}) or {}
+    if sid is not None:
+        row = index.cell(sid, ix, iy)
+        if row is not None:
+            return _cell_is_open(row, allow_unknown)
+        covered = False
+        for other in neighbors.get(sid, ()):
+            orow = index.cell(other, ix, iy)
+            if orow is None:
+                continue
+            if not _cell_is_open(orow, allow_unknown):
+                return False
+            covered = True
+        return covered
+    candidates = point_candidates(view, point, resolution, view_index=index)
+    if not candidates:
+        return False
+    primary = {key[0] for key in candidates}
+    expanded = set(primary)
+    for name in list(primary):
+        expanded.update(neighbors.get(name, ()))
+    covered = False
+    for name in expanded:
+        row = index.cell(name, ix, iy)
+        if row is None:
+            continue
+        if name in primary and not _cell_is_open(row, allow_unknown):
+            return False
+        if _cell_is_open(row, allow_unknown):
+            covered = True
+    return covered
+
+
+def sweep_point_open(view, index, point, resolution, radius, sid=None,
+                     allow_unknown=False):
+    """True when the center cell and every swept cell are covered passably."""
+    sid_value = sid
+    if sid_value is None and len(point) >= 4 and isinstance(point[3], str):
+        sid_value = point[3]
+    if not _sweep_cell_open(view, index, point, resolution, sid_value,
+                            *swept_cells(point, resolution, 0.0)[0],
+                            allow_unknown=allow_unknown):
+        return False
+    for ix, iy in swept_cells(point, resolution, radius):
+        if not _sweep_cell_open(view, index, point, resolution, sid_value, ix, iy,
+                                allow_unknown=allow_unknown):
+            return False
+    return True
 
 
 def verify_path_points(view, points, resolution, *, allow_unknown=False,
-                       view_index=None):
-    """Final fail-closed check: every route point must hit a passable view cell."""
+                       view_index=None, radius=0.0):
+    """Final fail-closed check: every route point (and body sweep) is open."""
     if isinstance(resolution, bool) or not isinstance(resolution, (int, float)) \
             or not math.isfinite(resolution) or resolution <= 0:
         raise MapError('E_TRAV_VIEW_INVALID', 'resolution must be positive for route check')
@@ -728,27 +841,33 @@ def verify_path_points(view, points, resolution, *, allow_unknown=False,
     for number, point in enumerate(points or []):
         if not isinstance(point, (list, tuple)) or len(point) < 3:
             raise MapError('E_TRAV_VIEW_BLOCKED', 'route point %d malformed' % number)
-        candidates = point_candidates(view, point, resolution, view_index=index)
-        if not candidates:
-            raise MapError('E_TRAV_VIEW_BLOCKED', 'view has no layers')
-        passed = False
-        for key in candidates:
-            cell = index.cell(*key)
-            if allow_unknown and cell and cell.get('class') == 'unknown':
-                passed = True
-                break
-            if cell and cell.get('class') == 'passable' and cell.get('passable'):
-                passed = True
-                break
-        if not passed:
+        sid = point[3] if len(point) >= 4 and isinstance(point[3], str) else None
+        if sid is not None:
+            center_open = _sweep_cell_open(
+                view, index, point, resolution, sid,
+                *swept_cells(point, resolution, 0.0)[0], allow_unknown=allow_unknown)
+        else:
+            candidates = point_candidates(view, point, resolution, view_index=index)
+            if not candidates:
+                raise MapError('E_TRAV_VIEW_BLOCKED', 'view has no layers')
+            center_open = any(_cell_is_open(index.cell(*key), allow_unknown)
+                              for key in candidates)
+        if not center_open:
+            candidates = point_candidates(view, point, resolution, view_index=index)
+            first = candidates[0] if candidates else (sid or '?', 0, 0)
             raise MapError('E_TRAV_VIEW_BLOCKED',
                            'route point %d hits non-passable cell %s(%d,%d)' %
-                           (number, candidates[0][0], candidates[0][1], candidates[0][2]))
+                           (number, first[0], first[1], first[2]))
+        if radius and radius > 0:
+            if not sweep_point_open(view, index, point, resolution, radius,
+                                    sid=sid, allow_unknown=allow_unknown):
+                raise MapError('E_TRAV_VIEW_BLOCKED',
+                               'route point %d body sweep hits blocked/unknown area' % number)
     return True
 
 
 def verify_route_path(view, points, resolution, *, allow_unknown=False,
-                      view_index=None):
+                      view_index=None, radius=0.0):
     """Final fail-closed check for a complete route including swept samples.
 
     Consecutive points on different support surfaces require a passable directed
@@ -759,7 +878,7 @@ def verify_route_path(view, points, resolution, *, allow_unknown=False,
     index = view_index if view_index is not None else ViewIndex(view)
     pts = list(points or [])
     verify_path_points(view, pts, resolution, allow_unknown=allow_unknown,
-                       view_index=index)
+                       view_index=index, radius=radius)
     def cell(point):
         return (int(math.floor(float(point[0]) / resolution + 1e-9)),
                 int(math.floor(float(point[1]) / resolution + 1e-9)))
@@ -789,6 +908,20 @@ def verify_route_path(view, points, resolution, *, allow_unknown=False,
                 raise MapError('E_TRAV_VIEW_BLOCKED',
                                'route transition %d %s%s->%s%s not passable in view' %
                                (number, sid_a, ca, sid_b, cb))
+            if radius and radius > 0:
+                length = math.dist(tuple(float(v) for v in a[:3]),
+                                   tuple(float(v) for v in b[:3]))
+                steps = max(1, int(math.ceil(length / (resolution * 0.5))))
+                for k in range(steps + 1):
+                    t = k / steps
+                    sample = tuple(float(a[i]) + (float(b[i]) - float(a[i])) * t
+                                   for i in range(3))
+                    for sample_sid in (sid_a, sid_b):
+                        if not sweep_point_open(view, index, sample, resolution,
+                                               radius, sid=sample_sid,
+                                               allow_unknown=allow_unknown):
+                            raise MapError('E_TRAV_VIEW_BLOCKED',
+                                           'route transition %d body sweep blocked' % number)
             continue
         if sid_a is None and sid_b is None:
             cand_a = point_candidates(view, a, resolution, view_index=index)
@@ -809,7 +942,12 @@ def verify_route_path(view, points, resolution, *, allow_unknown=False,
             t = k / steps
             sample = tuple(float(a[i]) + (float(b[i]) - float(a[i])) * t
                            for i in range(3))
-            if not allowed(sid, sample):
+            if radius and radius > 0:
+                ok = sweep_point_open(view, index, sample, resolution, radius,
+                                      sid=sid, allow_unknown=allow_unknown)
+            else:
+                ok = allowed(sid, sample)
+            if not ok:
                 raise MapError('E_TRAV_VIEW_BLOCKED',
                                'route segment %d crosses non-passable cell at %r' %
                                (number, sample))

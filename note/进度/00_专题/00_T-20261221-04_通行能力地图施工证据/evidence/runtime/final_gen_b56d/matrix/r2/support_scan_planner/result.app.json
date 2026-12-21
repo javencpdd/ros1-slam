@@ -1,0 +1,222 @@
+{
+ "scope": "navigation_app_execute",
+ "app": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/upstairs_bt.yaml",
+ "layer1_fixture_inputs": true,
+ "ok": true,
+ "map": {
+  "id": "two_floor_nav",
+  "version": 1,
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json",
+  "sha256": "aad2b202b347980dfbaa3df44857c4115682bca442a308d6a10fdd7d1bca90bc"
+ },
+ "task_resolved": {
+  "frame": "map",
+  "goal": {
+   "surface_disambiguation": "explicit_hint",
+   "surface_hint": "upper_floor",
+   "tolerance": {
+    "position_m": 0.2,
+    "source": "operator",
+    "yaw_rad": 0.2
+   },
+   "xyz": [
+    -5.9,
+    1.1,
+    1.1
+   ],
+   "yaw": 0
+  },
+  "goal_reference": "support_surface",
+  "map": {
+   "map_id": "two_floor_nav",
+   "map_version": 1
+  },
+  "schema_version": 1,
+  "start": {
+   "xyz": [
+    5.0,
+    1.0,
+    0
+   ],
+   "yaw": 0
+  },
+  "task_id": "two_floor_upstairs",
+  "timeout": {
+   "budget_s": 180,
+   "harness_deadline_s": 240,
+   "source": "operator"
+  },
+  "resolved": {
+   "start_surface": "ground_floor",
+   "start_surface_z": 0,
+   "goal_surface": "upper_floor",
+   "goal_surface_z": 1.1,
+   "goal_candidates": [
+    {
+     "surface_id": "ground_floor",
+     "z_reference": 0
+    },
+    {
+     "surface_id": "upper_floor",
+     "z_reference": 1.1
+    }
+   ]
+  }
+ },
+ "start": [
+  5.0,
+  1.0,
+  0.0
+ ],
+ "goal": [
+  -5.9,
+  1.1,
+  1.1
+ ],
+ "goals": [
+  [
+   -5.9,
+   1.1,
+   1.1
+  ]
+ ],
+ "mission": false,
+ "interactive": false,
+ "rviz": false,
+ "checks": {
+  "assembly_ready": true,
+  "map_configured": true,
+  "global_path": true,
+  "local_arrived": true,
+  "carrier_at_local_goal": true,
+  "markers_published": true
+ },
+ "path": {
+  "poses": 57,
+  "last": [
+   -5.9,
+   1.1,
+   1.1
+  ]
+ },
+ "local_trajectory": {
+  "map_version": 1,
+  "reason": "arrived",
+  "last": [
+   -5.9,
+   1.1,
+   1.1,
+   38.732
+  ]
+ },
+ "carrier_final": [
+  -5.854274560751068,
+  1.1000581602570518,
+  1.1
+ ],
+ "markers": 40,
+ "error": null,
+ "logs": {
+  "master": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/master.log",
+  "gazebo": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/gazebo.log",
+  "viz": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/viz.log",
+  "picker": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/picker.log",
+  "rviz": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/rviz.log",
+  "tf_static": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/tf_static.log",
+  "robot_state": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/robot_state.log",
+  "joint_state": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/joint_state.log",
+  "pose_tf": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json.runtime/pose_tf.log"
+ },
+ "graph": {
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
+  "digest": "7b7aa97855fea0cedfa387f1cda5153c34db9059eef044bbf648fe9ee7474639",
+  "startup_order": [
+   "map",
+   "global",
+   "bt",
+   "local",
+   "mux3d",
+   "carrier"
+  ],
+  "command_writers": {
+   "/cmd_vel": "mux3d",
+   "/nav/local/cmd_vel_3d": "local"
+  }
+ },
+ "carrier_status": {
+  "ok": true,
+  "position": [
+   -5.8523807066546,
+   1.1000630480067244,
+   1.1
+  ],
+  "velocity": [
+   -0.134223862211759,
+   -0.00014612277606261046,
+   0.0
+  ],
+  "surfaces": 12,
+  "model": "app_carrier"
+ },
+ "start_status": null,
+ "local_goal": [
+  -5.9,
+  1.1,
+  1.1
+ ],
+ "carrier_distance_to_local_goal_m": 0.04572547623724988,
+ "carrier_distance_to_task_goal_m": 0.04572547623724988,
+ "carrier_z_error_m": 0.0,
+ "local_status_tail": [
+  {
+   "stop": false,
+   "reason": "track",
+   "map_version": 1,
+   "velocity": [
+    -0.028962992845910425,
+    -7.770590768213363e-05,
+    0.0
+   ]
+  },
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1
+  },
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1,
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1,
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1,
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "trace": {
+  "path": "/tmp/final6_matrix/r2/support_scan_planner/result.trace.json",
+  "events": 9232,
+  "capture_ok": true
+ }
+}

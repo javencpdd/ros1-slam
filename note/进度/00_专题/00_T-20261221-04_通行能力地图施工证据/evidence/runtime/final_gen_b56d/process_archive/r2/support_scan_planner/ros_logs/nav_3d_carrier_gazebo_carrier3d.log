@@ -1,0 +1,38 @@
+[rospy.client][INFO] 2026-12-21 10:15:27,547: init_node, name[/nav/3d/carrier/gazebo_carrier3d], pid[371452]
+[xmlrpc][INFO] 2026-12-21 10:15:27,548: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-21 10:15:27,549: Started XML-RPC server [http://127.0.0.1:39245/]
+[rospy.init][INFO] 2026-12-21 10:15:27,549: ROS Slave URI: [http://127.0.0.1:39245/]
+[rospy.impl.masterslave][INFO] 2026-12-21 10:15:27,550: _ready: http://127.0.0.1:39245/
+[rospy.registration][INFO] 2026-12-21 10:15:27,551: Registering with master node http://127.0.0.1:11766
+[xmlrpc][INFO] 2026-12-21 10:15:27,551: xml rpc node: starting XML-RPC server
+[rospy.init][INFO] 2026-12-21 10:15:27,650: registered with master
+[rospy.rosout][INFO] 2026-12-21 10:15:27,675: initializing /rosout core topic
+[rospy.rosout][INFO] 2026-12-21 10:15:27,677: connected to core topic /rosout
+[rospy.simtime][INFO] 2026-12-21 10:15:27,679: initializing /clock core topic
+[rospy.simtime][INFO] 2026-12-21 10:15:27,681: connected to core topic /clock
+[rospy.internal][INFO] 2026-12-21 10:15:27,684: topic[/clock] adding connection to [http://127.0.0.1:35685/], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:27,886: topic[/cmd_vel] adding connection to [http://127.0.0.1:36861/], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:27,896: topic[/nav_support_map] adding connection to [http://127.0.0.1:41361/], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:27,969: topic[/rosout] adding connection to [/rosout], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,011: topic[/nav/3d/carrier/status] adding connection to [/navigation_app_runner_370805_1797848123310], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,013: topic[/nav/local/pose] adding connection to [/navigation_app_runner_370805_1797848123310], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,202: topic[/nav/local/pose] adding connection to [/nav/bt/bt_console], count 1
+[rospy.internal][INFO] 2026-12-21 10:15:28,203: topic[/nav/local/localization_ok] adding connection to [/nav/bt/bt_console], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:28,973: topic[/nav/local/pose] adding connection to [/nav3d_viz], count 2
+[rospy.internal][INFO] 2026-12-21 10:15:29,247: topic[/tf] adding connection to [/scan_local_bridge], count 0
+[rospy.internal][INFO] 2026-12-21 10:15:29,267: topic[/nav/local/pose] adding connection to [/scan_local_bridge], count 3
+[rospy.internal][INFO] 2026-12-21 10:15:29,547: topic[/nav/local/localization_ok] adding connection to [/scan_local_bridge], count 1
+[rospy.internal][INFO] 2026-12-21 10:16:05,249: topic[/tf] removing connection to /scan_local_bridge
+[rospy.internal][INFO] 2026-12-21 10:16:05,270: topic[/nav/local/pose] removing connection to /scan_local_bridge
+[rospy.internal][INFO] 2026-12-21 10:16:05,271: topic[/nav/local/localization_ok] removing connection to /scan_local_bridge
+[rospy.internal][INFO] 2026-12-21 10:16:05,494: topic[/nav_support_map] removing connection to http://127.0.0.1:41361/
+[rospy.core][INFO] 2026-12-21 10:16:05,586: signal_shutdown [signal-15]
+[rospy.internal][INFO] 2026-12-21 10:16:05,587: topic[/nav/local/pose] removing connection to /nav/bt/bt_console
+[rospy.internal][INFO] 2026-12-21 10:16:05,587: topic[/nav/local/localization_ok] removing connection to /nav/bt/bt_console
+[rospy.internal][INFO] 2026-12-21 10:16:05,591: topic[/rosout] removing connection to /rosout
+[rospy.internal][INFO] 2026-12-21 10:16:05,591: topic[/nav/local/pose] removing connection to /navigation_app_runner_370805_1797848123310
+[rospy.internal][INFO] 2026-12-21 10:16:05,592: topic[/nav/local/pose] removing connection to /nav3d_viz
+[rospy.internal][INFO] 2026-12-21 10:16:05,592: topic[/nav/3d/carrier/status] removing connection to /navigation_app_runner_370805_1797848123310
+[rospy.internal][INFO] 2026-12-21 10:16:05,592: topic[/clock] removing connection to http://127.0.0.1:35685/
+[rospy.internal][INFO] 2026-12-21 10:16:05,593: topic[/cmd_vel] removing connection to http://127.0.0.1:36861/
+[rospy.impl.masterslave][INFO] 2026-12-21 10:16:05,593: signal-15

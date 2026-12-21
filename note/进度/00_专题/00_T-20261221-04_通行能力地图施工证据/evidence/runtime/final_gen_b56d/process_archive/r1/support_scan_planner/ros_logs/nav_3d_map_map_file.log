@@ -1,0 +1,26 @@
+[rospy.client][INFO] 2026-12-21 10:12:14,272: init_node, name[/nav/3d/map/map_file], pid[356250]
+[xmlrpc][INFO] 2026-12-21 10:12:14,273: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-21 10:12:14,274: Started XML-RPC server [http://127.0.0.1:45927/]
+[rospy.impl.masterslave][INFO] 2026-12-21 10:12:14,274: _ready: http://127.0.0.1:45927/
+[rospy.init][INFO] 2026-12-21 10:12:14,275: ROS Slave URI: [http://127.0.0.1:45927/]
+[rospy.registration][INFO] 2026-12-21 10:12:14,276: Registering with master node http://127.0.0.1:11762
+[xmlrpc][INFO] 2026-12-21 10:12:14,276: xml rpc node: starting XML-RPC server
+[rospy.init][INFO] 2026-12-21 10:12:14,377: registered with master
+[rospy.rosout][INFO] 2026-12-21 10:12:14,392: initializing /rosout core topic
+[rospy.rosout][INFO] 2026-12-21 10:12:14,394: connected to core topic /rosout
+[rospy.simtime][INFO] 2026-12-21 10:12:14,396: initializing /clock core topic
+[rospy.simtime][INFO] 2026-12-21 10:12:14,399: connected to core topic /clock
+[rospy.internal][INFO] 2026-12-21 10:12:14,404: topic[/clock] adding connection to [http://127.0.0.1:37431/], count 0
+[rospy.internal][INFO] 2026-12-21 10:12:14,632: topic[/rosout] adding connection to [/rosout], count 0
+[rospy.internal][INFO] 2026-12-21 10:12:14,771: topic[/nav_support_map] adding connection to [/nav/3d/carrier/gazebo_carrier3d], count 0
+[rospy.internal][INFO] 2026-12-21 10:12:15,063: topic[/nav_support_map] adding connection to [/nav/3d/global/nav_support_planner_topic], count 1
+[rospy.internal][INFO] 2026-12-21 10:12:15,880: topic[/nav_support_map] adding connection to [/nav3d_viz], count 2
+[rospy.internal][INFO] 2026-12-21 10:12:16,322: topic[/nav_support_map] adding connection to [/scan_local_bridge], count 3
+[rospy.core][INFO] 2026-12-21 10:12:52,207: signal_shutdown [signal-15]
+[rospy.internal][INFO] 2026-12-21 10:12:52,209: topic[/nav_support_map] removing connection to /nav/3d/global/nav_support_planner_topic
+[rospy.internal][INFO] 2026-12-21 10:12:52,210: topic[/nav_support_map] removing connection to /scan_local_bridge
+[rospy.internal][INFO] 2026-12-21 10:12:52,213: topic[/rosout] removing connection to /rosout
+[rospy.internal][INFO] 2026-12-21 10:12:52,214: topic[/nav_support_map] removing connection to /nav/3d/carrier/gazebo_carrier3d
+[rospy.internal][INFO] 2026-12-21 10:12:52,214: topic[/nav_support_map] removing connection to /nav3d_viz
+[rospy.internal][INFO] 2026-12-21 10:12:52,214: topic[/clock] removing connection to http://127.0.0.1:37431/
+[rospy.impl.masterslave][INFO] 2026-12-21 10:12:52,215: signal-15

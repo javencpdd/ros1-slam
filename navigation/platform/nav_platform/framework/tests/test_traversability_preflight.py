@@ -130,6 +130,17 @@ class TraversabilityPreflightTests(unittest.TestCase):
                          '/tmp/v.json')
         self.assertTrue(graph['instances']['local']['params']['require_traversability_view'])
 
+    def test_rejects_mismatched_live_observation_topic(self):
+        with tempfile.TemporaryDirectory() as raw:
+            tmp = Path(raw)
+            mapping, view, map_path, view_path = build_view(tmp)
+            graph = graph_for(map_path, view)
+            graph['instances']['local']['params']['live_observation_topic'] = '/wrong/live'
+            with self.assertRaises(FrameworkError) as raised:
+                apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
+                                          str(POLICY), 'x86_sim_fixture')
+            self.assertEqual(raised.exception.code, 'E_TRAV_PREFLIGHT')
+
     def test_materializes_route_wiring_and_rejects_real_domain(self):
         with tempfile.TemporaryDirectory() as raw:
             tmp = Path(raw)

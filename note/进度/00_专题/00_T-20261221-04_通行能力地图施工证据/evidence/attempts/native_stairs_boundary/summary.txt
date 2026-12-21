@@ -1,0 +1,4 @@
+中间验证（tainted generation 01d330 临时源码副本）support + local_native 冒烟。
+现象：起点在楼梯口相邻层面边界格时 E_LOCAL_NO_ROUTE（start≈(4.0,1.2), ground_floor 已无格而 step01 邻面有格），随后 horizon 停在 x=4.0。
+根因：planner_core.view_sweep_allows 在扫掠循环已允许邻面覆盖后，末尾又强制要求中心格属于当前 sid；跨面线段每采样点同时检查两侧面时必然拒绝边界起点。
+修复：中心格与扫掠格同口径（当前面或已声明相邻可通行面覆盖，缺失/孔洞/域外仍拒绝）；跨面线段逐采样检查两侧完整扫掠；末端 checker 使用同一规则。修复后离线规划与正式代际冒烟到达。

@@ -191,51 +191,76 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         ix, iy = _view_cell(point)
         return view_index.cell_passable(sid, ix, iy)
 
-    def view_sweep_allows(sid, point):
+    view_adjacent = {}
+    if view_index is not None:
+        view_adjacent = {sid: set(items)
+                         for sid, items in (getattr(view_index, 'neighbors', {}) or {}).items()}
+
+    def view_sweep_allows(sid, point, extra_neighbors=()):
+        """Every view cell touched by the body circle must be covered passably.
+
+        Missing RLE cells, holes, cells of an unknown/blocked layer and areas
+        outside the view domain fail closed.  At a declared transition the
+        overlap may be covered by an adjacent passable surface (e.g. the next
+        stair tread); unknown/blocked cells still reject.
+        """
         if view_index is None:
             return True
-        surface = surfaces.get(sid)
-        if surface is None:
+        if sid not in surfaces:
             return False
         res = map_value['resolution']
-        fp = surface.get('footprint') or {}
         radius = max(config.radius_m, 0.0)
         x0 = int(math.floor((point[0] - radius) / res + 1e-9))
         x1 = int(math.floor((point[0] + radius) / res + 1e-9))
         y0 = int(math.floor((point[1] - radius) / res + 1e-9))
         y1 = int(math.floor((point[1] + radius) / res + 1e-9))
+        neighbors = set(view_adjacent.get(sid, set()))
+        neighbors.update(extra_neighbors)
         for ix in range(x0, x1 + 1):
-            cx = (ix + 0.5) * res
-            if not (fp.get('min_x', -1e18) - 1e-9 <= cx <= fp.get('max_x', 1e18) + 1e-9):
-                continue
             for iy in range(y0, y1 + 1):
-                cy = (iy + 0.5) * res
-                if not (fp.get('min_y', -1e18) - 1e-9 <= cy <= fp.get('max_y', 1e18) + 1e-9):
-                    continue
                 dx = max(ix * res - point[0], 0.0, point[0] - (ix + 1) * res)
                 dy = max(iy * res - point[1], 0.0, point[1] - (iy + 1) * res)
-                if math.hypot(dx, dy) <= radius + 1e-9:
-                    row = view_index.cell(sid, ix, iy)
-                    if row is not None and not view_index.cell_passable(sid, ix, iy):
+                if math.hypot(dx, dy) > radius + 1e-9:
+                    continue
+                row = view_index.cell(sid, ix, iy)
+                if row is not None:
+                    if not view_index.cell_passable(sid, ix, iy):
                         return False
-        return view_index.cell_passable(sid, *_view_cell(point))
+                    continue
+                covered = False
+                for other in neighbors:
+                    other_row = view_index.cell(other, ix, iy)
+                    if other_row is None:
+                        continue
+                    if not view_index.cell_passable(other, ix, iy):
+                        return False
+                    covered = True
+                if not covered:
+                    return False
+        return True
 
     def view_segment_allows(source_sid, source_point, target_sid, target_point):
         if view_index is None:
             return True
         res = map_value['resolution']
-        if source_sid != target_sid:
-            return (view_edge_ok(view_index, res, source_sid, source_point,
-                                 target_sid, target_point, radius=config.radius_m)
-                    and view_sweep_allows(target_sid, target_point))
+        if source_sid != target_sid and not view_edge_ok(
+                view_index, res, source_sid, source_point,
+                target_sid, target_point, radius=config.radius_m):
+            return False
         length = math.dist(tuple(source_point[:3]), tuple(target_point[:3]))
         steps = max(1, int(math.ceil(length / (res * 0.5))))
+        surfaces_to_check = (source_sid,) if source_sid == target_sid else (
+            source_sid, target_sid)
         for k in range(steps + 1):
             t = k / steps
             sample = tuple(source_point[i] + (target_point[i] - source_point[i]) * t
                            for i in range(3))
-            if not view_sweep_allows(source_sid, sample):
-                return False
+            for sid in surfaces_to_check:
+                extra = ()
+                if source_sid != target_sid:
+                    extra = (target_sid,) if sid == source_sid else (source_sid,)
+                if not view_sweep_allows(sid, sample, extra_neighbors=extra):
+                    return False
         return True
 
     required_ceiling = max(config.height_m, config.clearance_m)
@@ -593,6 +618,19 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                 verdict['first_point_assoc_tol'] = config.support_assoc_tol_m
         if not verdict['ok']:
             raise LocalError('E_LOCAL_CHECKER', repr(verdict['violations']))
+    if view_index is not None:
+        # Terminal same-view verification on the final emitted points (including
+        # the terminal hold sample), using the identical sweep/path rules.
+        for i in range(1, len(chain)):
+            if not view_segment_allows(chain[i - 1][0][0], xyz(chain[i - 1][0]),
+                                       chain[i][0][0], xyz(chain[i][0])):
+                raise LocalError('E_TRAV_VIEW_BLOCKED',
+                                 'terminal trajectory segment %d crosses blocked view' % i)
+        for index, point in enumerate(points):
+            node = chain[min(index, len(chain) - 1)][0]
+            if not view_sweep_allows(node[0], point[:3]):
+                raise LocalError('E_TRAV_VIEW_BLOCKED',
+                                 'terminal trajectory point %d sweep is blocked/unknown' % index)
     if traversability_map is not None:
         try:
             limits = (traversability_map.get('capability') or {}).get('limits') or {}

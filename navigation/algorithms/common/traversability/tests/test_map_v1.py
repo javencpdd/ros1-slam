@@ -576,6 +576,108 @@ class L1RegressionMapTests(unittest.TestCase):
         self.assertFalse(expired['ok'])
         self.assertEqual(expired['reason'], 'E_TRAV_EXPIRED')
 
+    def test_validate_view_rejects_passable_missing_policy_margins(self):
+        view = compile_direct()
+        for cell_v in view['layers'][0]['cells']:
+            if cell_v.get('class') == 'passable':
+                cell_v['geometry']['overhead_clearance_m'] = 0.5
+                cell_v['geometry']['support_width_m'] = 0.39
+                cell_v['overhead_clearance_m'] = 0.5
+                cell_v['support_width_m'] = 0.39
+        redigest(view)
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.validate_view(view, PROFILE, POLICY, scenario='x86_sim_fixture')
+        self.assertEqual(raised.exception.code, 'E_TRAV_VIEW_INVALID')
+
+    def test_pcd_curved_16deg_slope_not_misclassified_as_step(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pcd = Path(tmp) / 'curved16.pcd'
+            res = 0.4
+            tan16 = math.tan(math.radians(16.0))
+            pts = []
+            for iy in range(3, 6):
+                for ix in range(3, 6):
+                    x = (ix + 0.5) * res
+                    y = (iy + 0.5) * res
+                    z = (ix - 3) * res * tan16 + (0.05 if iy == 4 else 0.0)
+                    pts.append((x, y, z))
+                    pts.append((x, y, 2.0))
+            lines = ['VERSION 0.7', 'FIELDS x y z', 'SIZE 4 4 4',
+                     'TYPE F F F', 'COUNT 1 1 1',
+                     'WIDTH %d' % len(pts), 'HEIGHT 1',
+                     'POINTS %d' % len(pts), 'DATA ascii']
+            lines += ['%.6f %.6f %.6f' % p for p in pts]
+            pcd.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            support = support_map(with_high=False)
+            support['resolution'] = res
+            support['surfaces'][0].update({
+                'z_reference': 0.0,
+                'cells': {'encoding': 'rle',
+                          'runs': [[j, 3, 3] for j in range(3, 6)]},
+                'footprint': {'min_x': 1.2, 'min_y': 1.2,
+                              'max_x': 2.4, 'max_y': 2.4},
+                'edges': []})
+            support['extent'] = {'width': 10, 'height': 10}
+            obs = extract_observation(read_pcd(pcd), support,
+                                      observation_id='obs-curved',
+                                      support_band_m=0.6)
+            covered = [c for c in obs['cells'] if c.get('covered')]
+            self.assertEqual(len(covered), 9)
+            for c in covered:
+                self.assertEqual(c.get('step_kind'), 'slope', c)
+                self.assertGreater(c.get('slope_deg', 0.0), 15.0, c)
+                self.assertAlmostEqual(c.get('step_height_m'), 0.0)
+            view = map_v1.compile_view(support, obs, PROFILE, POLICY,
+                                       scenario='x86_sim_fixture', now=1000.0)
+            cells = [c for layer in view['layers'] for c in layer['cells']]
+            self.assertTrue(cells)
+            self.assertTrue(all(c['class'] == 'blocked' and not c['passable']
+                                for c in cells))
+
+    def test_pcd_curved_16deg_slope_at_coverage_boundary_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pcd = Path(tmp) / 'curved16_boundary.pcd'
+            res = 0.4
+            tan16 = math.tan(math.radians(16.0))
+            pts = []
+            for iy in range(3, 6):
+                for ix in range(3, 6):
+                    x = (ix + 0.5) * res
+                    y = (iy + 0.5) * res
+                    z = (ix - 3) * res * tan16 + (0.05 if iy == 4 else 0.0)
+                    pts.append((x, y, z))
+                    pts.append((x, y, 2.0))
+            lines = ['VERSION 0.7', 'FIELDS x y z', 'SIZE 4 4 4',
+                     'TYPE F F F', 'COUNT 1 1 1',
+                     'WIDTH %d' % len(pts), 'HEIGHT 1',
+                     'POINTS %d' % len(pts), 'DATA ascii']
+            lines += ['%.6f %.6f %.6f' % p for p in pts]
+            pcd.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            support = support_map(with_high=False)
+            support['resolution'] = res
+            support['surfaces'][0].update({
+                'z_reference': 0.0,
+                'cells': {'encoding': 'rle',
+                          'runs': [[j, 2, 5] for j in range(2, 6)]},
+                'footprint': {'min_x': 0.8, 'min_y': 0.8,
+                              'max_x': 2.8, 'max_y': 2.0},
+                'edges': []})
+            support['extent'] = {'width': 10, 'height': 10}
+            obs = extract_observation(read_pcd(pcd), support,
+                                      observation_id='obs-curved-boundary',
+                                      support_band_m=0.6)
+            by = {(c['ix'], c['iy']): c for c in obs['cells']}
+            for key in ((3, 4), (5, 4)):
+                item = by[key]
+                self.assertTrue(item.get('covered'))
+                self.assertNotEqual(item.get('step_kind'), 'step', item)
+                if item.get('step_kind') != 'unknown':
+                    self.assertGreater(item.get('slope_deg', 0.0), 15.0, item)
+            view = map_v1.compile_view(support, obs, PROFILE, POLICY,
+                                       scenario='x86_sim_fixture', now=1000.0)
+            cells = [c for layer in view['layers'] for c in layer['cells']]
+            self.assertTrue(all(not c.get('passable') for c in cells))
+
     def test_pcd_continuous_16deg_plane_is_slope_not_step(self):
         with tempfile.TemporaryDirectory() as tmp:
             pcd = Path(tmp) / 'ramp16.pcd'

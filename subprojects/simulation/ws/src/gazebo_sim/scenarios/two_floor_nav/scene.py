@@ -200,7 +200,7 @@ def artifact_bytes():
            'map_registry': RELATIVE + '/registry.json', 'map': {'id': task(case)['map']['map_id'], 'version': 1},
            'task': RELATIVE + '/tasks/' + case + '.json', 'localization': {'source': 'carrier'},
            'carrier': {'backend': 'gazebo', 'model_name': 'app_carrier', 'center_z': .30,
-              'snap_m': .25, 'body_radius_m': RADIUS, 'spawn': True,
+              'snap_m': .12, 'body_radius_m': RADIUS, 'spawn': True,
               'world_launch': SIM_REL + '/src/gazebo_sim/launch/app_world.launch',
               'world': RELATIVE + '/worlds/' + ('blocked' if case == 'blocked' else 'open') + '.world',
               'model_path': RELATIVE,

@@ -1,0 +1,773 @@
+[rosmaster.main][INFO] 2026-12-21 10:13:04,715: initialization complete, waiting for shutdown
+[rosmaster.main][INFO] 2026-12-21 10:13:04,715: Starting ROS Master Node
+[xmlrpc][INFO] 2026-12-21 10:13:04,716: XML-RPC server binding to 127.0.0.1:11763
+[xmlrpc][INFO] 2026-12-21 10:13:04,717: Started XML-RPC server [http://127.0.0.1:11763/]
+[rosmaster.master][INFO] 2026-12-21 10:13:04,717: Master initialized: port[11763], uri[http://127.0.0.1:11763/]
+[xmlrpc][INFO] 2026-12-21 10:13:04,717: xml rpc node: starting XML-RPC server
+[rosmaster.master][INFO] 2026-12-21 10:13:04,743: +PARAM [/run_id] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:04,744: +PARAM [/roslaunch/uris/host_127_0_0_1__36487] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:04,853: +PARAM [/rosversion] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:04,854: +PARAM [/rosdistro] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:04,867: +SERVICE [/rosout/get_loggers] /rosout http://127.0.0.1:44615/
+[rosmaster.master][INFO] 2026-12-21 10:13:04,868: +SERVICE [/rosout/set_logger_level] /rosout http://127.0.0.1:44615/
+[rosmaster.master][INFO] 2026-12-21 10:13:04,870: +PUB [/rosout_agg] /rosout http://127.0.0.1:44615/
+[rosmaster.master][INFO] 2026-12-21 10:13:04,874: +SUB [/rosout] /rosout http://127.0.0.1:44615/
+[rosmaster.master][INFO] 2026-12-21 10:13:05,028: +PARAM [/use_sim_time] by /unnamed
+[rosmaster.master][INFO] 2026-12-21 10:13:05,183: +PUB [/rosout] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:05,189: +SUB [/clock] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:05,191: +SERVICE [/navigation_app_runner_359772_1797847985029/get_loggers] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:05,193: +SERVICE [/navigation_app_runner_359772_1797847985029/set_logger_level] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:05,216: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/']
+[rosmaster.master][INFO] 2026-12-21 10:13:05,221: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:06,033: +PARAM [/roslaunch/uris/host_127_0_0_1__34575] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:06,037: +PARAM [/rosversion] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:06,038: +PARAM [/rosdistro] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:06,038: +PARAM [/use_sim_time] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:06,038: +PARAM [/gazebo/enable_ros_network] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:06,987: +PUB [/rosout] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:06,988: +SERVICE [/gazebo/get_loggers] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:06,989: +SERVICE [/gazebo/set_logger_level] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:06,993: +SUB [/clock] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,004: +CACHEDPARAM [/rosout_disable_topics_generation] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,021: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/']
+[rosmaster.master][INFO] 2026-12-21 10:13:07,023: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:07,605: +PUB [/clock] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,606: +SERVICE [/gazebo/spawn_sdf_model] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,607: +SERVICE [/gazebo/spawn_urdf_model] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,607: +SERVICE [/gazebo/delete_model] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,608: +SERVICE [/gazebo/delete_light] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,608: +SERVICE [/gazebo/get_model_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,609: +SERVICE [/gazebo/get_model_state] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,610: +SERVICE [/gazebo/get_world_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,610: +SERVICE [/gazebo/get_joint_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,611: +SERVICE [/gazebo/get_link_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,611: +SERVICE [/gazebo/get_link_state] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,612: +SERVICE [/gazebo/get_light_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,613: +SERVICE [/gazebo/set_light_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,614: +SERVICE [/gazebo/get_physics_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,615: +PUB [/gazebo/link_states] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,615: +PUB [/gazebo/model_states] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,616: +PUB [/gazebo/performance_metrics] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,617: +SERVICE [/gazebo/set_link_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,617: +SERVICE [/gazebo/set_physics_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,618: +SERVICE [/gazebo/set_model_state] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,618: +SERVICE [/gazebo/set_model_configuration] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,621: +SERVICE [/gazebo/set_joint_properties] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,622: +SERVICE [/gazebo/set_link_state] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,623: publisherUpdate[/clock] -> http://127.0.0.1:42755/ ['http://127.0.0.1:32973/']
+[rosmaster.master][INFO] 2026-12-21 10:13:07,624: publisherUpdate[/clock] -> http://127.0.0.1:32973/ ['http://127.0.0.1:32973/']
+[rosmaster.master][INFO] 2026-12-21 10:13:07,626: +CACHEDPARAM [/rosout/omit_topics] by /rosout
+[rosmaster.master][INFO] 2026-12-21 10:13:07,626: +SERVICE [/gazebo/set_parameters] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,629: publisherUpdate[/clock] -> http://127.0.0.1:42755/ ['http://127.0.0.1:32973/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:07,630: +SUB [/gazebo/set_link_state] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,631: +PUB [/gazebo/parameter_descriptions] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,632: publisherUpdate[/clock] -> http://127.0.0.1:32973/ ['http://127.0.0.1:32973/']: sec=0.01, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:07,636: +SUB [/gazebo/set_model_state] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,637: +SERVICE [/gazebo/pause_physics] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,637: +PUB [/gazebo/parameter_updates] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,638: +SERVICE [/gazebo/unpause_physics] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,639: +SERVICE [/gazebo/apply_body_wrench] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,640: +SERVICE [/gazebo/apply_joint_effort] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,641: +SERVICE [/gazebo/clear_joint_forces] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,643: +SERVICE [/gazebo/clear_body_wrenches] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,645: +SERVICE [/gazebo/reset_simulation] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,647: +SERVICE [/gazebo/reset_world] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:07,651: +PARAM [/gazebo/time_step] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,652: +PARAM [/gazebo/max_update_rate] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,653: +PARAM [/gazebo/gravity_x] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,654: +PARAM [/gazebo/gravity_y] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,655: +PARAM [/gazebo/gravity_z] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,656: +PARAM [/gazebo/auto_disable_bodies] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,657: +PARAM [/gazebo/sor_pgs_precon_iters] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,658: +PARAM [/gazebo/sor_pgs_iters] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,659: +PARAM [/gazebo/sor_pgs_w] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,661: +PARAM [/gazebo/sor_pgs_rms_error_tol] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,662: +PARAM [/gazebo/cfm] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,664: +PARAM [/gazebo/erp] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,665: +PARAM [/gazebo/contact_surface_layer] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,666: +PARAM [/gazebo/contact_max_correcting_vel] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,667: +PARAM [/gazebo/max_contacts] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,671: +PARAM [/gazebo/time_step] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,672: +PARAM [/gazebo/max_update_rate] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,673: +PARAM [/gazebo/gravity_x] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,673: +PARAM [/gazebo/gravity_y] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,674: +PARAM [/gazebo/gravity_z] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,675: +PARAM [/gazebo/auto_disable_bodies] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,675: +PARAM [/gazebo/sor_pgs_precon_iters] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,676: +PARAM [/gazebo/sor_pgs_iters] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,676: +PARAM [/gazebo/sor_pgs_w] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,677: +PARAM [/gazebo/sor_pgs_rms_error_tol] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,677: +PARAM [/gazebo/cfm] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,678: +PARAM [/gazebo/erp] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,678: +PARAM [/gazebo/contact_surface_layer] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,679: +PARAM [/gazebo/contact_max_correcting_vel] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:07,679: +PARAM [/gazebo/max_contacts] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:08,161: +PARAM [/nav/3d/local/local/cancel_ack_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,163: +PARAM [/nav/3d/local/local/cancel_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,164: +PARAM [/nav/3d/local/local/capability_version] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,165: +PARAM [/nav/3d/local/local/command_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,166: +PARAM [/nav/3d/local/local/execution_domain] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,167: +PARAM [/nav/3d/local/local/experimental_config] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,168: +PARAM [/nav/3d/local/local/goal_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,169: +PARAM [/nav/3d/local/local/input_max_age_s] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,170: +PARAM [/nav/3d/local/local/localization_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,171: +PARAM [/nav/3d/local/local/map_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,172: +PARAM [/nav/3d/local/local/obstacles_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,173: +PARAM [/nav/3d/local/local/pose_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,174: +PARAM [/nav/3d/local/local/require_live_terrain] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,175: +PARAM [/nav/3d/local/local/require_traversability_view] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,175: +PARAM [/nav/3d/local/local/robot_id] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,176: +PARAM [/nav/3d/local/local/route_execution] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,177: +PARAM [/nav/3d/local/local/route_min_goal_m] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,178: +PARAM [/nav/3d/local/local/sim_contact_egress] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,179: +PARAM [/nav/3d/local/local/sim_pose_clock_wait_s] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,180: +PARAM [/nav/3d/local/local/status_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,181: +PARAM [/nav/3d/local/local/trajectory_topic] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,182: +PARAM [/nav/3d/local/local/traversability_policy_json] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,183: +PARAM [/nav/3d/local/local/traversability_profile_json] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,184: +PARAM [/nav/3d/local/local/traversability_scenario] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,185: +PARAM [/nav/3d/local/local/traversability_target] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,186: +PARAM [/nav/3d/local/local/traversability_view_json] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,186: +PARAM [/nav/3d/local/local/wall_watchdog_s] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-21 10:13:08,377: +PARAM [/nav/bt/bt_console/cancel_ack_timeout] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,380: +PARAM [/nav/bt/bt_console/cancel_ack_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,382: +PARAM [/nav/bt/bt_console/cancel_input_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,384: +PARAM [/nav/bt/bt_console/cancel_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,386: +PARAM [/nav/bt/bt_console/capability_version] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,388: +PARAM [/nav/bt/bt_console/goal_meta_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,391: +PARAM [/nav/bt/bt_console/goal_task_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,392: +PARAM [/nav/bt/bt_console/goal_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,397: +PARAM [/nav/bt/bt_console/localization_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,399: +PARAM [/nav/bt/bt_console/map_id] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,402: +PARAM [/nav/bt/bt_console/map_version] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,404: +PARAM [/nav/bt/bt_console/mission_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,406: +PARAM [/nav/bt/bt_console/out_goal_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,409: +PARAM [/nav/bt/bt_console/path_status_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,413: +PARAM [/nav/bt/bt_console/path_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,415: +PARAM [/nav/bt/bt_console/planner_goal_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,417: +PARAM [/nav/bt/bt_console/policy_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,419: +PARAM [/nav/bt/bt_console/pose_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,421: +PARAM [/nav/bt/bt_console/recovery_mode] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,423: +PARAM [/nav/bt/bt_console/reference_type] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,423: +PARAM [/nav/bt/bt_console/retry_delay_s] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,424: +PARAM [/nav/bt/bt_console/retry_max] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,425: +PARAM [/nav/bt/bt_console/robot_id] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,426: +PARAM [/nav/bt/bt_console/stop_topic] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,427: +PARAM [/nav/bt/bt_console/tree_file] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,431: +PUB [/rosout] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,433: +SERVICE [/nav/bt/bt_console/get_loggers] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,433: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/']
+[rosmaster.master][INFO] 2026-12-21 10:13:08,435: +SERVICE [/nav/bt/bt_console/set_logger_level] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,437: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:08,442: +SUB [/clock] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,485: +PUB [/nav/local/goal] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,486: +PUB [/nav/3d/global/goal] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,488: +PUB [/nav/local/goal_meta] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,490: +PUB [/nav/local/goal_task] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,491: +PUB [/nav/safety/stop] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,491: +PUB [/nav/local/cancel] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,492: +PUB [/nav/bt/status] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,494: +PUB [/nav/bt/lease] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,497: +SUB [/nav/bt/goal] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,501: +SUB [/nav/local/pose] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,505: +SUB [/nav/3d/global/status] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,508: +SUB [/nav/3d/global/path] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,510: +CACHEDPARAM [/rosout_disable_topics_generation] by /nav/bt/bt_console
+[rosmaster.master][INFO] 2026-12-21 10:13:08,517: +SUB [/nav/bt/cancel] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,522: +SUB [/nav/local/cancel_ack] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,527: +SUB [/nav/local/cancel] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,531: +SUB [/nav/bt/goal_policy] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,535: +SUB [/nav/bt/goal_mission] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,539: +SUB [/nav/local/localization_ok] /nav/bt/bt_console http://127.0.0.1:40877/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,920: +PARAM [/nav/3d/map/map_file/map_json] by /nav/3d/map/map_file
+[rosmaster.master][INFO] 2026-12-21 10:13:08,924: +PARAM [/nav/3d/map/map_file/map_topic] by /nav/3d/map/map_file
+[rosmaster.master][INFO] 2026-12-21 10:13:08,924: +PARAM [/nav/3d/map/map_file/status_topic] by /nav/3d/map/map_file
+[rosmaster.master][INFO] 2026-12-21 10:13:08,926: +PUB [/rosout] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,929: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/']
+[rosmaster.master][INFO] 2026-12-21 10:13:08,929: +SUB [/clock] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,930: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:08,934: +SERVICE [/nav/3d/map/map_file/get_loggers] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,935: +SERVICE [/nav/3d/map/map_file/set_logger_level] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,944: +PUB [/nav_support_map] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,945: +PUB [/nav_map_status] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:08,994: +PARAM [/roslaunch/uris/host_127_0_0_1__33379] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,002: +PARAM [/rosversion] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,002: +PARAM [/rosdistro] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,002: +PARAM [/pct_planner/map_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,002: +PARAM [/pct_planner/start_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,002: +PARAM [/pct_planner/goal_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,003: +PARAM [/pct_planner/path_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,003: +PARAM [/pct_planner/path_task_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,003: +PARAM [/pct_planner/route_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,003: +PARAM [/pct_planner/status_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,003: +PARAM [/pct_planner/plan_request_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,003: +PARAM [/pct_planner/goal_identity_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,003: +PARAM [/pct_planner/cancel_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,003: +PARAM [/pct_planner/map_frame] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,004: +PARAM [/pct_planner/budget] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,004: +PARAM [/pct_planner/min_clearance_m] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,004: +PARAM [/pct_planner/robot_radius_m] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,004: +PARAM [/pct_planner/robot_height_m] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,004: +PARAM [/pct_planner/goal_task_topic] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,004: +PARAM [/pct_planner/route_validity_s] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,004: +PARAM [/pct_planner/traversability_profile_json] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,005: +PARAM [/pct_planner/traversability_policy_json] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,005: +PARAM [/pct_planner/traversability_scenario] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,005: +PARAM [/pct_planner/traversability_target] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,005: +PARAM [/pct_planner/execution_domain] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,005: +PARAM [/pct_planner/require_traversability_view] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,005: +PARAM [/pct_planner/traversability_view_json] by /roslaunch
+[rosmaster.master][INFO] 2026-12-21 10:13:09,009: +PARAM [/nav/3d/mux/cmd3d_mux/cmd_topic] by /nav/3d/mux/cmd3d_mux
+[rosmaster.master][INFO] 2026-12-21 10:13:09,011: +PARAM [/nav/3d/mux/cmd3d_mux/hold_topic] by /nav/3d/mux/cmd3d_mux
+[rosmaster.master][INFO] 2026-12-21 10:13:09,013: +PARAM [/nav/3d/mux/cmd3d_mux/output_topic] by /nav/3d/mux/cmd3d_mux
+[rosmaster.master][INFO] 2026-12-21 10:13:09,014: +PARAM [/nav/3d/mux/cmd3d_mux/status_topic] by /nav/3d/mux/cmd3d_mux
+[rosmaster.master][INFO] 2026-12-21 10:13:09,016: +PARAM [/nav/3d/mux/cmd3d_mux/timeout_s] by /nav/3d/mux/cmd3d_mux
+[rosmaster.master][INFO] 2026-12-21 10:13:09,018: +PUB [/rosout] /nav/3d/mux/cmd3d_mux http://127.0.0.1:45581/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,022: +SUB [/clock] /nav/3d/mux/cmd3d_mux http://127.0.0.1:45581/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,026: +SERVICE [/nav/3d/mux/cmd3d_mux/get_loggers] /nav/3d/mux/cmd3d_mux http://127.0.0.1:45581/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,028: +SERVICE [/nav/3d/mux/cmd3d_mux/set_logger_level] /nav/3d/mux/cmd3d_mux http://127.0.0.1:45581/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,031: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,033: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:09,039: +PUB [/cmd_vel] /nav/3d/mux/cmd3d_mux http://127.0.0.1:45581/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,041: +PUB [/nav/3d/mux/status] /nav/3d/mux/cmd3d_mux http://127.0.0.1:45581/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,044: +SUB [/nav/local/cmd_vel_3d] /nav/3d/mux/cmd3d_mux http://127.0.0.1:45581/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,048: +SUB [/robot/supervisor/hold] /nav/3d/mux/cmd3d_mux http://127.0.0.1:45581/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,088: +PARAM [/nav/3d/carrier/gazebo_carrier3d/body_radius_m] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,090: +PARAM [/nav/3d/carrier/gazebo_carrier3d/center_z] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,091: +PARAM [/nav/3d/carrier/gazebo_carrier3d/cmd_topic] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,092: +PARAM [/nav/3d/carrier/gazebo_carrier3d/localization_topic] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,093: +PARAM [/nav/3d/carrier/gazebo_carrier3d/map_topic] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,094: +PARAM [/nav/3d/carrier/gazebo_carrier3d/model_name] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,095: +PARAM [/nav/3d/carrier/gazebo_carrier3d/pose_topic] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,096: +PARAM [/nav/3d/carrier/gazebo_carrier3d/rate_hz] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,097: +PARAM [/nav/3d/carrier/gazebo_carrier3d/snap_m] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,099: +PARAM [/nav/3d/carrier/gazebo_carrier3d/spawn] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,100: +PARAM [/nav/3d/carrier/gazebo_carrier3d/start_x] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,101: +PARAM [/nav/3d/carrier/gazebo_carrier3d/start_y] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,102: +PARAM [/nav/3d/carrier/gazebo_carrier3d/start_z] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,103: +PARAM [/nav/3d/carrier/gazebo_carrier3d/status_topic] by /nav/3d/carrier/gazebo_carrier3d
+[rosmaster.master][INFO] 2026-12-21 10:13:09,105: +PUB [/rosout] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,108: +SUB [/clock] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,112: +SERVICE [/nav/3d/carrier/gazebo_carrier3d/get_loggers] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,113: +SERVICE [/nav/3d/carrier/gazebo_carrier3d/set_logger_level] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,133: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,135: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:09,271: +SUB [/cmd_vel] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,277: +SUB [/nav_support_map] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,280: +PUB [/nav/local/pose] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,284: +PUB [/tf] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,287: +PUB [/nav/local/localization_ok] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,291: +PUB [/nav/3d/carrier/status] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,321: +SUB [/nav/3d/global/path] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,324: +SUB [/nav/local/trajectory] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,328: +SUB [/nav/local/pose] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,330: +SUB [/nav/local/status] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,333: +SUB [/nav/3d/carrier/status] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,335: publisherUpdate[/nav/local/pose] -> http://127.0.0.1:40877/ ['http://127.0.0.1:45695/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,336: +SUB [/nav/3d/viz/markers] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,338: publisherUpdate[/nav/local/pose] -> http://127.0.0.1:40877/ ['http://127.0.0.1:45695/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:09,339: publisherUpdate[/nav/local/localization_ok] -> http://127.0.0.1:40877/ ['http://127.0.0.1:45695/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,340: +SUB [/nav/3d/global/status] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,342: publisherUpdate[/nav/local/localization_ok] -> http://127.0.0.1:40877/ ['http://127.0.0.1:45695/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:09,342: +SUB [/clock] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,350: +SUB [/cmd_vel] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,370: +SUB [/gazebo/model_states] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,372: +PUB [/nav/3d/global/start] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,376: +PUB [/nav/bt/goal] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,380: +PUB [/nav/bt/goal_mission] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,383: +PUB [/nav/bt/goal_task] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,387: +PUB [/nav/local/obstacles] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,390: +PUB [/robot/supervisor/hold] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,437: publisherUpdate[/nav/bt/goal] -> http://127.0.0.1:40877/ ['http://127.0.0.1:42755/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,441: publisherUpdate[/nav/bt/goal] -> http://127.0.0.1:40877/ ['http://127.0.0.1:42755/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:09,441: publisherUpdate[/nav/bt/goal_mission] -> http://127.0.0.1:40877/ ['http://127.0.0.1:42755/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,441: publisherUpdate[/robot/supervisor/hold] -> http://127.0.0.1:45581/ ['http://127.0.0.1:42755/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,443: publisherUpdate[/nav/bt/goal_mission] -> http://127.0.0.1:40877/ ['http://127.0.0.1:42755/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:09,445: +PARAM [/nav/3d/local/local/cancel_ack_topic] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,446: publisherUpdate[/robot/supervisor/hold] -> http://127.0.0.1:45581/ ['http://127.0.0.1:42755/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:09,448: +PARAM [/nav/3d/local/local/cancel_topic] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,450: +PARAM [/nav/3d/local/local/capability_version] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,454: +PARAM [/nav/3d/local/local/execution_domain] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,457: +PARAM [/nav/3d/local/local/require_live_terrain] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,458: +PARAM [/nav/3d/local/local/require_traversability_view] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,459: +PARAM [/nav/3d/local/local/robot_id] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,461: +PARAM [/nav/3d/local/local/route_execution] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,462: +PARAM [/nav/3d/local/local/route_min_goal_m] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,463: +PARAM [/nav/3d/local/local/traversability_policy_json] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,466: +PARAM [/nav/3d/local/local/traversability_profile_json] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,467: +PARAM [/nav/3d/local/local/traversability_scenario] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,468: +PARAM [/nav/3d/local/local/traversability_target] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,469: +PARAM [/nav/3d/local/local/traversability_view_json] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:09,471: +PUB [/rosout] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,476: +SERVICE [/nav/3d/local/local/get_loggers] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,477: +SERVICE [/nav/3d/local/local/set_logger_level] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,514: +PUB [/nav/local/terrain_observation] /navigation_app_runner_359772_1797847985029 http://127.0.0.1:42755/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,543: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:43029/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,544: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:43029/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:09,837: +PUB [/rosout] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,840: +SUB [/clock] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,843: +SERVICE [/pct_planner/get_loggers] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,844: +SERVICE [/pct_planner/set_logger_level] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:09,845: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:43029/', 'http://127.0.0.1:46791/']
+[rosmaster.master][INFO] 2026-12-21 10:13:09,849: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:43029/', 'http://127.0.0.1:46791/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,091: +PUB [/nav/local/cmd_vel_3d] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,096: +PUB [/nav/local/trajectory] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,098: +PUB [/nav/local/status] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,100: +PUB [/nav/local/cancel_ack] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,103: +SUB [/nav_support_map] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,108: +SUB [/nav/local/pose] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,113: +SUB [/nav/local/pose_plan] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,119: +SUB [/nav/local/goal] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,125: +SUB [/nav/local/goal_meta] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,132: +SUB [/nav/local/route] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,134: +SUB [/nav/local/waypoint_stream] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,136: +SUB [/nav/local/trajectory_ref] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,140: +SUB [/nav/local/goal_task] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,144: +SUB [/nav/local/obstacles] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,147: publisherUpdate[/nav/local/cmd_vel_3d] -> http://127.0.0.1:45581/ ['http://127.0.0.1:43029/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,149: +PUB [/rosout] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,150: publisherUpdate[/nav/local/cmd_vel_3d] -> http://127.0.0.1:45581/ ['http://127.0.0.1:43029/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,151: publisherUpdate[/nav/local/trajectory] -> http://127.0.0.1:42755/ ['http://127.0.0.1:43029/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,151: publisherUpdate[/nav/local/cancel_ack] -> http://127.0.0.1:40877/ ['http://127.0.0.1:43029/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,152: +SUB [/nav/local/localization_ok] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,152: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:43029/', 'http://127.0.0.1:46791/', 'http://127.0.0.1:46133/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,158: +SUB [/clock] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,160: publisherUpdate[/nav/local/trajectory] -> http://127.0.0.1:42755/ ['http://127.0.0.1:43029/']: sec=0.01, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,161: publisherUpdate[/nav/local/cancel_ack] -> http://127.0.0.1:40877/ ['http://127.0.0.1:43029/']: sec=0.01, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,161: +SUB [/nav/local/cancel] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,162: publisherUpdate[/nav/local/status] -> http://127.0.0.1:42755/ ['http://127.0.0.1:43029/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,163: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:43029/', 'http://127.0.0.1:46791/', 'http://127.0.0.1:46133/']: sec=0.01, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,167: +SERVICE [/nav3d_viz/get_loggers] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,168: publisherUpdate[/nav/local/status] -> http://127.0.0.1:42755/ ['http://127.0.0.1:43029/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,171: +SUB [/nav/local/terrain_observation] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,171: +SERVICE [/nav3d_viz/set_logger_level] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,173: +CACHEDPARAM [/rosout_disable_topics_generation] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:10,181: +PUB [/nav/3d/viz/markers] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,182: +PUB [/nav/3d/viz/local_path] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,184: +SUB [/nav_support_map] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,186: +SUB [/nav/local/trajectory] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,188: +SUB [/nav/3d/global/path] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,191: +SUB [/nav/local/pose] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,192: +SERVICE [/set_camera_info] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,194: +SUB [/nav/3d/global/goal] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,198: +SUB [/nav/3d/global/start] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][ERROR] 2026-12-21 10:13:10,199: Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/master_api.py", line 177, in validated_f
+    code, msg, val = f(*newArgs, **kwds)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/master_api.py", line 435, in searchParam
+    search_key = self.param_server.search_param(caller_id, key)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/paramserver.py", line 116, in search_param
+    raise ValueError("namespace must be global")
+ValueError: namespace must be global
+
+[rosmaster.master][INFO] 2026-12-21 10:13:10,201: +CACHEDPARAM [/rosout_disable_topics_generation] by /nav3d_viz
+[rosmaster.master][INFO] 2026-12-21 10:13:10,238: +PUB [/nav/3d/global/path] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,239: +PUB [/nav/3d/global/path_task] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,240: +PUB [/nav/3d/global/status] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,241: +PUB [/nav/local/route] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,244: +SUB [/nav_support_map] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,246: +SUB [/nav/3d/global/start] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,248: +SUB [/nav/3d/global/goal] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,250: +PUB [/image_raw/compressedDepth] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,250: +SUB [/nav/global/plan_request] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,251: +SERVICE [/image_raw/compressedDepth/set_parameters] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,252: +PUB [/image_raw/compressedDepth/parameter_descriptions] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,253: +PUB [/image_raw/compressedDepth/parameter_updates] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,253: +SUB [/nav/bt/goal_meta] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,255: +PARAM [/image_raw/compressedDepth/format] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,256: +PARAM [/image_raw/compressedDepth/depth_max] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,256: +SUB [/nav/local/goal_task] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,257: +PARAM [/image_raw/compressedDepth/depth_quantization] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,258: +PARAM [/image_raw/compressedDepth/png_level] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,258: +PARAM [/image_raw/compressedDepth/format] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,259: +PARAM [/image_raw/compressedDepth/depth_max] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,260: +PARAM [/image_raw/compressedDepth/depth_quantization] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,260: +PARAM [/image_raw/compressedDepth/png_level] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,261: +SUB [/nav/local/cancel] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,262: +CACHEDPARAM [/rosout_disable_topics_generation] by /pct_planner
+[rosmaster.master][INFO] 2026-12-21 10:13:10,263: publisherUpdate[/nav/3d/viz/markers] -> http://127.0.0.1:42755/ ['http://127.0.0.1:46133/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,265: publisherUpdate[/nav/3d/viz/markers] -> http://127.0.0.1:42755/ ['http://127.0.0.1:46133/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,266: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:40877/ ['http://127.0.0.1:46791/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,266: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:42755/ ['http://127.0.0.1:46791/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,266: +PUB [/image_raw/compressed] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,267: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:40877/ ['http://127.0.0.1:46791/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,267: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:46133/ ['http://127.0.0.1:46791/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,268: +SERVICE [/image_raw/compressed/set_parameters] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,269: +PUB [/image_raw/compressed/parameter_descriptions] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,269: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:46133/ ['http://127.0.0.1:46791/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,269: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:42755/ ['http://127.0.0.1:46791/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,270: publisherUpdate[/nav/3d/global/status] -> http://127.0.0.1:40877/ ['http://127.0.0.1:46791/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,270: publisherUpdate[/nav/local/route] -> http://127.0.0.1:43029/ ['http://127.0.0.1:46791/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,270: +PUB [/image_raw/compressed/parameter_updates] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,271: publisherUpdate[/nav/3d/global/status] -> http://127.0.0.1:42755/ ['http://127.0.0.1:46791/']
+[rosmaster.master][INFO] 2026-12-21 10:13:10,273: publisherUpdate[/nav/3d/global/status] -> http://127.0.0.1:40877/ ['http://127.0.0.1:46791/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,276: publisherUpdate[/nav/local/route] -> http://127.0.0.1:43029/ ['http://127.0.0.1:46791/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,276: publisherUpdate[/nav/3d/global/status] -> http://127.0.0.1:42755/ ['http://127.0.0.1:46791/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:10,278: +PARAM [/image_raw/compressed/format] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,279: +PARAM [/image_raw/compressed/jpeg_quality] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,280: +PARAM [/image_raw/compressed/jpeg_progressive] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,280: +PARAM [/image_raw/compressed/jpeg_optimize] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,281: +PARAM [/image_raw/compressed/jpeg_restart_interval] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,281: +PARAM [/image_raw/compressed/png_level] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,282: +PARAM [/image_raw/compressed/format] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,282: +PARAM [/image_raw/compressed/jpeg_quality] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,283: +PARAM [/image_raw/compressed/jpeg_progressive] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,283: +PARAM [/image_raw/compressed/jpeg_optimize] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,284: +PARAM [/image_raw/compressed/jpeg_restart_interval] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,285: +PARAM [/image_raw/compressed/png_level] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,291: +PUB [/image_raw] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,298: +PUB [/image_raw/theora] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,299: +SERVICE [/image_raw/theora/set_parameters] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,299: +PUB [/image_raw/theora/parameter_descriptions] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,300: +PUB [/image_raw/theora/parameter_updates] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,302: +PARAM [/image_raw/theora/optimize_for] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,302: +PARAM [/image_raw/theora/target_bitrate] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,303: +PARAM [/image_raw/theora/quality] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,305: +PARAM [/image_raw/theora/keyframe_frequency] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,307: +PARAM [/image_raw/theora/optimize_for] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,308: +PARAM [/image_raw/theora/target_bitrate] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,308: +PARAM [/image_raw/theora/quality] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,309: +PARAM [/image_raw/theora/keyframe_frequency] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:10,310: +PUB [/camera_info] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,312: +PUB [/cloud_registered] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,312: +PUB [/depth/image_raw] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,313: +PUB [/depth/camera_info] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:10,583: +CACHEDPARAM [/rosout_disable_topics_generation] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:15,698: +CACHEDPARAM [/rosout_disable_topics_generation] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:20,801: +CACHEDPARAM [/rosout_disable_topics_generation] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:25,912: +CACHEDPARAM [/rosout_disable_topics_generation] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:30,995: +CACHEDPARAM [/rosout_disable_topics_generation] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-21 10:13:34,420: -SUB [/clock] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,421: -SUB [/nav_support_map] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,421: -SUB [/nav/local/pose] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,421: -SUB [/nav/local/pose_plan] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,421: -SUB [/nav/local/goal] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,421: -SUB [/nav/local/goal_meta] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,422: -SUB [/nav/local/route] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,422: -SUB [/nav/local/waypoint_stream] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,422: -SUB [/nav/local/trajectory_ref] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,422: -SUB [/nav/local/goal_task] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,422: -SUB [/nav/local/obstacles] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,422: -SUB [/nav/local/localization_ok] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,422: -SUB [/nav/local/cancel] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,422: -SUB [/nav/local/terrain_observation] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,423: -PUB [/rosout] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,423: -PUB [/nav/local/cmd_vel_3d] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,423: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:46791/', 'http://127.0.0.1:46133/']
+[rosmaster.master][INFO] 2026-12-21 10:13:34,423: -PUB [/nav/local/trajectory] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,424: publisherUpdate[/nav/local/cmd_vel_3d] -> http://127.0.0.1:45581/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,424: -PUB [/nav/local/status] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,425: publisherUpdate[/nav/local/trajectory] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,426: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:46791/', 'http://127.0.0.1:46133/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,426: -PUB [/nav/local/cancel_ack] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,432: publisherUpdate[/nav/local/cmd_vel_3d] -> http://127.0.0.1:45581/ []: sec=0.01, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,432: publisherUpdate[/nav/local/trajectory] -> http://127.0.0.1:46133/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,433: -SERVICE [/nav/3d/local/local/get_loggers] /nav/3d/local/local rosrpc://127.0.0.1:44787
+[rosmaster.master][INFO] 2026-12-21 10:13:34,433: publisherUpdate[/nav/local/cancel_ack] -> http://127.0.0.1:40877/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,434: -SERVICE [/nav/3d/local/local/set_logger_level] /nav/3d/local/local rosrpc://127.0.0.1:44787
+[rosmaster.master][INFO] 2026-12-21 10:13:34,436: publisherUpdate[/nav/local/cancel_ack] -> http://127.0.0.1:40877/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,437: publisherUpdate[/nav/local/trajectory] -> http://127.0.0.1:42755/ []: sec=0.01, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,441: publisherUpdate[/nav/local/status] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,440: -SUB [/clock] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,438: publisherUpdate[/nav/local/trajectory] -> http://127.0.0.1:46133/ []: sec=0.01, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,441: -SUB [/nav_support_map] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,442: -SUB [/nav/local/pose] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,442: -SUB [/nav/local/pose_plan] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,442: -SUB [/nav/local/goal] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,442: -SUB [/nav/local/goal_meta] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,442: -SUB [/nav/local/route] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,442: -SUB [/nav/local/waypoint_stream] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,443: -SUB [/nav/local/trajectory_ref] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,443: -SUB [/nav/local/goal_task] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,443: -SUB [/nav/local/obstacles] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,443: -SUB [/nav/local/localization_ok] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,443: -SUB [/nav/local/cancel] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,444: -SUB [/nav/local/terrain_observation] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,444: publisherUpdate[/nav/local/status] -> http://127.0.0.1:42755/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,445: -PUB [/rosout] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,446: -PUB [/nav/local/cmd_vel_3d] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,446: -PUB [/nav/local/trajectory] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,446: -PUB [/nav/local/status] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,447: -PUB [/nav/local/cancel_ack] /nav/3d/local/local http://127.0.0.1:43029/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,447: -SERVICE [/nav/3d/local/local/get_loggers] /nav/3d/local/local rosrpc://127.0.0.1:44787
+[rosmaster.master][INFO] 2026-12-21 10:13:34,447: -SERVICE [/nav/3d/local/local/set_logger_level] /nav/3d/local/local rosrpc://127.0.0.1:44787
+[rosmaster.master][INFO] 2026-12-21 10:13:34,506: -SUB [/clock] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,506: -SUB [/nav_support_map] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,506: -SUB [/nav/3d/global/start] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,507: -SUB [/nav/3d/global/goal] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,507: -SUB [/nav/global/plan_request] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,507: -SUB [/nav/bt/goal_meta] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,507: -SUB [/nav/local/goal_task] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,507: -SUB [/nav/local/cancel] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,507: -PUB [/rosout] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,508: -PUB [/nav/3d/global/path] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,508: -PUB [/nav/3d/global/path_task] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,508: -PUB [/nav/3d/global/status] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,508: -PUB [/nav/local/route] /pct_planner http://127.0.0.1:46791/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,508: -SERVICE [/pct_planner/get_loggers] /pct_planner rosrpc://127.0.0.1:41987
+[rosmaster.master][INFO] 2026-12-21 10:13:34,508: -SERVICE [/pct_planner/set_logger_level] /pct_planner rosrpc://127.0.0.1:41987
+[rosmaster.master][INFO] 2026-12-21 10:13:34,538: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:46133/']
+[rosmaster.master][INFO] 2026-12-21 10:13:34,539: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:36359/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:46133/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,540: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:40877/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,540: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:40877/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,541: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,542: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:46133/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,544: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:42755/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,544: publisherUpdate[/nav/3d/global/path] -> http://127.0.0.1:46133/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,545: publisherUpdate[/nav/3d/global/status] -> http://127.0.0.1:40877/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,545: publisherUpdate[/nav/3d/global/status] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,546: publisherUpdate[/nav/3d/global/status] -> http://127.0.0.1:40877/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,547: publisherUpdate[/nav/3d/global/status] -> http://127.0.0.1:42755/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,595: -SUB [/clock] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,595: -PUB [/rosout] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,595: -PUB [/nav_support_map] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,595: -PUB [/nav_map_status] /nav/3d/map/map_file http://127.0.0.1:36359/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,596: -SERVICE [/nav/3d/map/map_file/get_loggers] /nav/3d/map/map_file rosrpc://127.0.0.1:40073
+[rosmaster.master][INFO] 2026-12-21 10:13:34,596: -SERVICE [/nav/3d/map/map_file/set_logger_level] /nav/3d/map/map_file rosrpc://127.0.0.1:40073
+[rosmaster.master][INFO] 2026-12-21 10:13:34,646: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:46133/']
+[rosmaster.master][INFO] 2026-12-21 10:13:34,647: publisherUpdate[/nav_support_map] -> http://127.0.0.1:45695/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,647: publisherUpdate[/nav_support_map] -> http://127.0.0.1:46133/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,649: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:45695/', 'http://127.0.0.1:46133/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,651: publisherUpdate[/nav_support_map] -> http://127.0.0.1:45695/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,651: publisherUpdate[/nav_support_map] -> http://127.0.0.1:46133/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,699: -SUB [/clock] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,700: -SUB [/cmd_vel] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,700: -SUB [/nav_support_map] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,700: -PUB [/rosout] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,700: -PUB [/nav/local/pose] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,700: -PUB [/tf] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,701: -PUB [/nav/local/localization_ok] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,701: -PUB [/nav/3d/carrier/status] /nav/3d/carrier/gazebo_carrier3d http://127.0.0.1:45695/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,701: -SERVICE [/nav/3d/carrier/gazebo_carrier3d/get_loggers] /nav/3d/carrier/gazebo_carrier3d rosrpc://127.0.0.1:34517
+[rosmaster.master][INFO] 2026-12-21 10:13:34,701: -SERVICE [/nav/3d/carrier/gazebo_carrier3d/set_logger_level] /nav/3d/carrier/gazebo_carrier3d rosrpc://127.0.0.1:34517
+[rosmaster.master][INFO] 2026-12-21 10:13:34,750: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:46133/']
+[rosmaster.master][INFO] 2026-12-21 10:13:34,752: publisherUpdate[/nav/local/pose] -> http://127.0.0.1:40877/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,752: publisherUpdate[/nav/local/pose] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,753: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:45581/', 'http://127.0.0.1:46133/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,755: publisherUpdate[/nav/local/pose] -> http://127.0.0.1:40877/ []: sec=0.00, exception=[Errno 111] Connection refused
+[rosmaster.master][INFO] 2026-12-21 10:13:34,756: publisherUpdate[/nav/local/pose] -> http://127.0.0.1:46133/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,759: publisherUpdate[/nav/local/pose] -> http://127.0.0.1:42755/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,759: publisherUpdate[/nav/local/localization_ok] -> http://127.0.0.1:40877/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,761: publisherUpdate[/nav/local/pose] -> http://127.0.0.1:46133/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,761: publisherUpdate[/nav/3d/carrier/status] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,762: publisherUpdate[/nav/local/localization_ok] -> http://127.0.0.1:40877/ []: sec=0.00, exception=[Errno 111] Connection refused
+[rosmaster.master][INFO] 2026-12-21 10:13:34,764: publisherUpdate[/nav/3d/carrier/status] -> http://127.0.0.1:42755/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.threadpool][ERROR] 2026-12-21 10:13:34,766: Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/threadpool.py", line 218, in run
+    result = cmd(*args)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/master_api.py", line 210, in publisher_update_task
+    ret = xmlrpcapi(api).publisherUpdate('/master', topic, pub_uris)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1109, in __call__
+    return self.__send(self.__name, args)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1450, in __request
+    response = self.__transport.request(
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1153, in request
+    return self.single_request(host, handler, request_body, verbose)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1165, in single_request
+    http_conn = self.send_request(host, handler, request_body, verbose)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1278, in send_request
+    self.send_content(connection, request_body)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1308, in send_content
+    connection.endheaders(request_body)
+  File "/usr/lib/python3.8/http/client.py", line 1251, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.8/http/client.py", line 1011, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.8/http/client.py", line 951, in send
+    self.connect()
+  File "/usr/lib/python3.8/http/client.py", line 922, in connect
+    self.sock = self._create_connection(
+  File "/usr/lib/python3.8/socket.py", line 808, in create_connection
+    raise err
+  File "/usr/lib/python3.8/socket.py", line 796, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+[rosmaster.threadpool][ERROR] 2026-12-21 10:13:34,766: Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/threadpool.py", line 218, in run
+    result = cmd(*args)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/master_api.py", line 210, in publisher_update_task
+    ret = xmlrpcapi(api).publisherUpdate('/master', topic, pub_uris)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1109, in __call__
+    return self.__send(self.__name, args)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1450, in __request
+    response = self.__transport.request(
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1153, in request
+    return self.single_request(host, handler, request_body, verbose)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1165, in single_request
+    http_conn = self.send_request(host, handler, request_body, verbose)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1278, in send_request
+    self.send_content(connection, request_body)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1308, in send_content
+    connection.endheaders(request_body)
+  File "/usr/lib/python3.8/http/client.py", line 1251, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.8/http/client.py", line 1011, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.8/http/client.py", line 951, in send
+    self.connect()
+  File "/usr/lib/python3.8/http/client.py", line 922, in connect
+    self.sock = self._create_connection(
+  File "/usr/lib/python3.8/socket.py", line 808, in create_connection
+    raise err
+  File "/usr/lib/python3.8/socket.py", line 796, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+[rosmaster.master][INFO] 2026-12-21 10:13:34,836: -SUB [/clock] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,836: -SUB [/nav_support_map] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,836: -SUB [/nav/local/trajectory] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,836: -SUB [/nav/3d/global/path] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,836: -SUB [/nav/local/pose] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,837: -SUB [/nav/3d/global/goal] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,837: -SUB [/nav/3d/global/start] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,837: -PUB [/rosout] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,837: -PUB [/nav/3d/viz/markers] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,837: -PUB [/nav/3d/viz/local_path] /nav3d_viz http://127.0.0.1:46133/
+[rosmaster.master][INFO] 2026-12-21 10:13:34,837: -SERVICE [/nav3d_viz/get_loggers] /nav3d_viz rosrpc://127.0.0.1:39903
+[rosmaster.master][INFO] 2026-12-21 10:13:34,838: -SERVICE [/nav3d_viz/set_logger_level] /nav3d_viz rosrpc://127.0.0.1:39903
+[rosmaster.master][INFO] 2026-12-21 10:13:34,865: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:45581/']
+[rosmaster.master][INFO] 2026-12-21 10:13:34,866: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:32973/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:45581/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:34,866: publisherUpdate[/nav/3d/viz/markers] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:34,868: publisherUpdate[/nav/3d/viz/markers] -> http://127.0.0.1:42755/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:35,638: -SUB [/gazebo/set_link_state] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,640: -SUB [/gazebo/set_model_state] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,641: -PUB [/clock] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,642: -PUB [/gazebo/link_states] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,642: -PUB [/gazebo/model_states] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,643: -PUB [/gazebo/performance_metrics] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,644: -SERVICE [/gazebo/spawn_sdf_model] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,645: -SERVICE [/gazebo/spawn_urdf_model] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,646: -SERVICE [/gazebo/delete_model] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,647: -SERVICE [/gazebo/delete_light] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,647: -SERVICE [/gazebo/get_model_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,648: -SERVICE [/gazebo/get_model_state] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,648: -SERVICE [/gazebo/get_world_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,649: -SERVICE [/gazebo/get_joint_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,650: -SERVICE [/gazebo/get_link_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,650: -SERVICE [/gazebo/get_link_state] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,651: -SERVICE [/gazebo/get_light_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,651: -SERVICE [/gazebo/set_light_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,652: -SERVICE [/gazebo/get_physics_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,652: -SERVICE [/gazebo/set_link_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,653: -SERVICE [/gazebo/set_physics_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,654: -SERVICE [/gazebo/set_model_state] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,655: -SERVICE [/gazebo/set_model_configuration] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,655: -SERVICE [/gazebo/set_joint_properties] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,656: -SERVICE [/gazebo/set_link_state] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,657: -SERVICE [/gazebo/pause_physics] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,657: -SERVICE [/gazebo/unpause_physics] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,658: -SERVICE [/gazebo/apply_body_wrench] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,659: -SERVICE [/gazebo/apply_joint_effort] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,660: -SERVICE [/gazebo/clear_joint_forces] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,661: -SERVICE [/gazebo/clear_body_wrenches] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,662: -SERVICE [/gazebo/reset_simulation] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,663: -SERVICE [/gazebo/reset_world] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,665: -PUB [/gazebo/parameter_descriptions] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,666: -PUB [/gazebo/parameter_updates] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,667: -SERVICE [/gazebo/set_parameters] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,668: publisherUpdate[/clock] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:35,668: publisherUpdate[/clock] -> http://127.0.0.1:32973/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:35,670: publisherUpdate[/clock] -> http://127.0.0.1:40877/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:35,671: publisherUpdate[/clock] -> http://127.0.0.1:32973/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:35,672: publisherUpdate[/clock] -> http://127.0.0.1:42755/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:35,673: publisherUpdate[/clock] -> http://127.0.0.1:45581/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:35,673: publisherUpdate[/clock] -> http://127.0.0.1:40877/ []: sec=0.00, exception=[Errno 111] Connection refused
+[rosmaster.master][INFO] 2026-12-21 10:13:35,673: publisherUpdate[/gazebo/model_states] -> http://127.0.0.1:42755/ []
+[rosmaster.master][INFO] 2026-12-21 10:13:35,674: publisherUpdate[/clock] -> http://127.0.0.1:45581/ []: sec=0.00, exception=[Errno 111] Connection refused
+[rosmaster.threadpool][ERROR] 2026-12-21 10:13:35,676: Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/threadpool.py", line 218, in run
+    result = cmd(*args)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/master_api.py", line 210, in publisher_update_task
+    ret = xmlrpcapi(api).publisherUpdate('/master', topic, pub_uris)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1109, in __call__
+    return self.__send(self.__name, args)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1450, in __request
+    response = self.__transport.request(
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1153, in request
+    return self.single_request(host, handler, request_body, verbose)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1165, in single_request
+    http_conn = self.send_request(host, handler, request_body, verbose)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1278, in send_request
+    self.send_content(connection, request_body)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1308, in send_content
+    connection.endheaders(request_body)
+  File "/usr/lib/python3.8/http/client.py", line 1251, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.8/http/client.py", line 1011, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.8/http/client.py", line 951, in send
+    self.connect()
+  File "/usr/lib/python3.8/http/client.py", line 922, in connect
+    self.sock = self._create_connection(
+  File "/usr/lib/python3.8/socket.py", line 808, in create_connection
+    raise err
+  File "/usr/lib/python3.8/socket.py", line 796, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+[rosmaster.master][INFO] 2026-12-21 10:13:35,676: publisherUpdate[/gazebo/model_states] -> http://127.0.0.1:42755/ []: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:35,677: -PUB [/depth/camera_info] /gazebo http://127.0.0.1:32973/
+[rosmaster.threadpool][ERROR] 2026-12-21 10:13:35,677: Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/threadpool.py", line 218, in run
+    result = cmd(*args)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rosmaster/master_api.py", line 210, in publisher_update_task
+    ret = xmlrpcapi(api).publisherUpdate('/master', topic, pub_uris)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1109, in __call__
+    return self.__send(self.__name, args)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1450, in __request
+    response = self.__transport.request(
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1153, in request
+    return self.single_request(host, handler, request_body, verbose)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1165, in single_request
+    http_conn = self.send_request(host, handler, request_body, verbose)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1278, in send_request
+    self.send_content(connection, request_body)
+  File "/usr/lib/python3.8/xmlrpc/client.py", line 1308, in send_content
+    connection.endheaders(request_body)
+  File "/usr/lib/python3.8/http/client.py", line 1251, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.8/http/client.py", line 1011, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.8/http/client.py", line 951, in send
+    self.connect()
+  File "/usr/lib/python3.8/http/client.py", line 922, in connect
+    self.sock = self._create_connection(
+  File "/usr/lib/python3.8/socket.py", line 808, in create_connection
+    raise err
+  File "/usr/lib/python3.8/socket.py", line 796, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+[rosmaster.master][INFO] 2026-12-21 10:13:35,679: -PUB [/depth/image_raw] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,680: -PUB [/cloud_registered] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,681: -PUB [/camera_info] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,682: -SERVICE [/set_camera_info] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,683: -PUB [/image_raw/compressedDepth] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,683: -PUB [/image_raw/compressed] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,684: -PUB [/image_raw] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,684: -PUB [/image_raw/theora] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,685: -PUB [/image_raw/compressedDepth/parameter_descriptions] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,685: -PUB [/image_raw/compressedDepth/parameter_updates] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,686: -SERVICE [/image_raw/compressedDepth/set_parameters] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,687: -PUB [/image_raw/compressed/parameter_descriptions] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,687: -PUB [/image_raw/compressed/parameter_updates] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,688: -SERVICE [/image_raw/compressed/set_parameters] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,688: -PUB [/image_raw/theora/parameter_descriptions] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,689: -PUB [/image_raw/theora/parameter_updates] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,689: -SERVICE [/image_raw/theora/set_parameters] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,972: -PUB [/rosout] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,973: -SUB [/clock] /gazebo http://127.0.0.1:32973/
+[rosmaster.master][INFO] 2026-12-21 10:13:35,974: -SERVICE [/gazebo/get_loggers] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,974: -SERVICE [/gazebo/set_logger_level] /gazebo rosrpc://127.0.0.1:44399
+[rosmaster.master][INFO] 2026-12-21 10:13:35,975: -CACHEDPARAM [/rosout_disable_topics_generation] by /gazebo
+[rosmaster.master][INFO] 2026-12-21 10:13:35,977: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:45581/']
+[rosmaster.master][INFO] 2026-12-21 10:13:35,980: publisherUpdate[/rosout] -> http://127.0.0.1:44615/ ['http://127.0.0.1:42755/', 'http://127.0.0.1:40877/', 'http://127.0.0.1:45581/']: sec=0.00, result=[1, '', 0]
+[rosmaster.master][INFO] 2026-12-21 10:13:36,681: -PUB [/rosout_agg] /rosout http://127.0.0.1:44615/
+[rosmaster.master][INFO] 2026-12-21 10:13:36,682: -SUB [/rosout] /rosout http://127.0.0.1:44615/
+[rosmaster.master][INFO] 2026-12-21 10:13:36,683: -SERVICE [/rosout/get_loggers] /rosout rosrpc://127.0.0.1:36555
+[rosmaster.master][INFO] 2026-12-21 10:13:36,684: -SERVICE [/rosout/set_logger_level] /rosout rosrpc://127.0.0.1:36555
+[rosmaster.master][INFO] 2026-12-21 10:13:36,685: -CACHEDPARAM [/rosout/omit_topics] by /rosout
+[rosmaster.main][INFO] 2026-12-21 10:13:36,716: keyboard interrupt, will exit
+[rosmaster.main][INFO] 2026-12-21 10:13:36,716: stopping master...
+[rospy.core][INFO] 2026-12-21 10:13:36,717: signal_shutdown [atexit]

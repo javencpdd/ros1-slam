@@ -1,0 +1,3 @@
+代际 0741（snap_m=0.12）首轮矩阵部分结果：r1 local_native 两跑 PASS；r1 scan_planner 两跑（support/pct）均在约 42s 锁存 E_LOCAL_ACTUAL_TRAJECTORY，载体已越过楼梯接近上层但距目标约 0.7m。
+根因：closed_loop_controller 在 B 样条标称时长结束后会继续闭环收敛到终点（期间含转向冻结），原 2s 结束宽限不足以覆盖本次 snap_m=0.12 下的收敛时间（后续 5s 宽限冒烟到达 44.49s，需求约 4.5s）。
+修复：B 样条结束宽限提高为 8.0s（仍为有界时间关联，超时/无效仍 fail-closed），重建新同类代际后完整 8 跑矩阵以最终代际为准。

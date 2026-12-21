@@ -539,6 +539,8 @@ def main():
             isinstance(value, str) and value.strip() for value in route_capability.values())):
         raise ValueError('Route execution requires an explicit robot_id and capability_version')
     require_live_terrain = _bool_param(rospy.get_param('~require_live_terrain', False))
+    if traversability_view is not None and not require_live_terrain:
+        raise ValueError('traversability_view requires require_live_terrain=true')
     route_min_goal_m = float(rospy.get_param('~route_min_goal_m', 0.0))
     if not math.isfinite(route_min_goal_m) or route_min_goal_m < 0.0:
         raise ValueError('route_min_goal_m must be finite non-negative')
@@ -548,6 +550,7 @@ def main():
                   traversability_view=traversability_view,
                   require_traversability_view=require_traversability_view,
                   require_live_terrain=require_live_terrain,
+                  live_wall_at=-1e100, live_wall_lease=0.0,
                   route_min_goal_m=route_min_goal_m)
     if require_traversability_view and not execute_route:
         raise ValueError('require_traversability_view requires route_execution=true')
@@ -795,8 +798,18 @@ def main():
                         'status': 'hold',
                         'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
                 return
+            validity = raw.get('validity') if isinstance(raw, dict) else None
+            lease = max_age
+            if (isinstance(validity, dict)
+                    and isinstance(validity.get('max_age_s'), (int, float))
+                    and not isinstance(validity.get('max_age_s'), bool)
+                    and math.isfinite(float(validity['max_age_s']))
+                    and float(validity['max_age_s']) > 0):
+                lease = max(max_age, float(validity['max_age_s']))
             with lock:
                 shared['live_evaluation'] = evaluation
+                shared['live_wall_at'] = time.monotonic()
+                shared['live_wall_lease'] = lease
         rospy.Subscriber(rospy.get_param('~live_observation_topic',
                                         '/nav/local/terrain_observation'),
                          String, on_live_observation, queue_size=1)

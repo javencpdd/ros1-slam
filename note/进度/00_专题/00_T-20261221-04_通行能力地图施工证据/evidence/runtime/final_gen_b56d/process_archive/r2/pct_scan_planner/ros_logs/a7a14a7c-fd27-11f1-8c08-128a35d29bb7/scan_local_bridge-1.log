@@ -1,0 +1,107 @@
+[rospy.client][INFO] 2026-12-21 10:17:04,304: init_node, name[/scan_local_bridge], pid[379499]
+[xmlrpc][INFO] 2026-12-21 10:17:04,305: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-21 10:17:04,306: Started XML-RPC server [http://127.0.0.1:41021/]
+[rospy.impl.masterslave][INFO] 2026-12-21 10:17:04,306: _ready: http://127.0.0.1:41021/
+[rospy.init][INFO] 2026-12-21 10:17:04,306: ROS Slave URI: [http://127.0.0.1:41021/]
+[rospy.registration][INFO] 2026-12-21 10:17:04,307: Registering with master node http://127.0.0.1:11768
+[xmlrpc][INFO] 2026-12-21 10:17:04,307: xml rpc node: starting XML-RPC server
+[rospy.init][INFO] 2026-12-21 10:17:04,407: registered with master
+[rospy.rosout][INFO] 2026-12-21 10:17:04,408: initializing /rosout core topic
+[rospy.rosout][INFO] 2026-12-21 10:17:04,413: connected to core topic /rosout
+[rospy.simtime][INFO] 2026-12-21 10:17:04,415: initializing /clock core topic
+[rospy.simtime][INFO] 2026-12-21 10:17:04,417: connected to core topic /clock
+[rospy.internal][INFO] 2026-12-21 10:17:04,420: topic[/clock] adding connection to [http://127.0.0.1:38613/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:04,808: topic[/rosout] adding connection to [/rosout], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:04,968: topic[/tf] adding connection to [http://127.0.0.1:35471/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:04,969: topic[/tf] adding connection to [http://127.0.0.1:37717/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:04,982: topic[/nav/local/localization_ok] adding connection to [http://127.0.0.1:35471/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:04,986: topic[/nav/local/pose] adding connection to [http://127.0.0.1:35471/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:04,995: topic[/cloud_registered] adding connection to [http://127.0.0.1:38613/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:04,998: topic[/scan_local/odom] adding connection to [/scan_arrival_monitor], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,004: topic[/nav/local/cmd_vel_3d] adding connection to [/nav/3d/mux/cmd3d_mux], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,009: topic[/scan_planner/goal] adding connection to [/scan_arrival_monitor], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,014: topic[/nav/3d/global/path] adding connection to [http://127.0.0.1:37621/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,015: topic[/nav/local/trajectory] adding connection to [/navigation_app_runner_378395_1797848219495], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,022: topic[/nav/local/trajectory] adding connection to [/nav3d_viz], count 1
+[rospy.internal][INFO] 2026-12-21 10:17:05,026: topic[/nav/local/goal] adding connection to [http://127.0.0.1:38227/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,028: topic[/nav/local/status] adding connection to [/navigation_app_runner_378395_1797848219495], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,030: topic[/scan_local/cmd_vel] adding connection to [http://127.0.0.1:39583/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,044: topic[/robot/scan/arrived] adding connection to [http://127.0.0.1:46643/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,046: topic[/planning/bspline] adding connection to [http://127.0.0.1:37717/], count 0
+[rosout][INFO] 2026-12-21 10:17:05,047: scan_local_bridge up: frame=map pose=/nav/local/pose cloud=/cloud_registered
+[rospy.internal][INFO] 2026-12-21 10:17:05,051: topic[/nav/local/goal_task] adding connection to [http://127.0.0.1:38227/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,055: topic[/nav/local/terrain_observation] adding connection to [http://127.0.0.1:44539/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,059: topic[/nav/local/route] adding connection to [http://127.0.0.1:37621/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,061: topic[/nav_support_map] adding connection to [http://127.0.0.1:44977/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,064: topic[/nav/local/cancel] adding connection to [http://127.0.0.1:38227/], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,207: topic[/nav/local/cancel_ack] adding connection to [/nav/bt/bt_console], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,242: topic[/scan_local/odom] adding connection to [/scan_local/closed_loop_controller], count 1
+[rospy.internal][INFO] 2026-12-21 10:17:05,264: topic[/scan_local/cloud_world] adding connection to [/scan_planner_node], count 0
+[rospy.internal][INFO] 2026-12-21 10:17:05,267: topic[/scan_local/odom] adding connection to [/scan_planner_node], count 2
+[rospy.internal][INFO] 2026-12-21 10:17:05,267: topic[/initial_path] adding connection to [/scan_planner_node], count 0
+[rospy.core][INFO] 2026-12-21 10:17:41,173: signal_shutdown [signal-15]
+[rospy.internal][INFO] 2026-12-21 10:17:41,181: topic[/scan_local/odom] removing connection to /scan_local/closed_loop_controller
+[rospy.internal][INFO] 2026-12-21 10:17:41,190: topic[/scan_planner/goal] removing connection to /scan_arrival_monitor
+[rospy.internal][INFO] 2026-12-21 10:17:41,191: topic[/scan_local/cmd_vel] removing connection to http://127.0.0.1:39583/
+[rospy.internal][INFO] 2026-12-21 10:17:41,193: topic[/planning/bspline] removing connection to http://127.0.0.1:37717/
+[rospy.internal][INFO] 2026-12-21 10:17:41,193: topic[/robot/scan/arrived] removing connection to http://127.0.0.1:46643/
+[rospy.internal][INFO] 2026-12-21 10:17:41,194: topic[/rosout] removing connection to /rosout
+[rospy.internal][INFO] 2026-12-21 10:17:41,194: topic[/tf] removing connection to http://127.0.0.1:37717/
+[rospy.internal][INFO] 2026-12-21 10:17:41,195: topic[/scan_local/odom] removing connection to /scan_arrival_monitor
+[rospy.internal][INFO] 2026-12-21 10:17:41,195: topic[/scan_local/odom] removing connection to /scan_planner_node
+[rospy.internal][INFO] 2026-12-21 10:17:41,196: topic[/scan_local/cloud_world] removing connection to /scan_planner_node
+[rospy.internal][INFO] 2026-12-21 10:17:41,200: topic[/initial_path] removing connection to /scan_planner_node
+[rospy.internal][INFO] 2026-12-21 10:17:41,200: topic[/nav/local/cmd_vel_3d] removing connection to /nav/3d/mux/cmd3d_mux
+[rospy.internal][INFO] 2026-12-21 10:17:41,201: topic[/nav/local/trajectory] removing connection to /navigation_app_runner_378395_1797848219495
+[rospy.internal][INFO] 2026-12-21 10:17:41,202: topic[/nav/local/trajectory] removing connection to /nav3d_viz
+[rospy.internal][INFO] 2026-12-21 10:17:41,203: topic[/nav/local/status] removing connection to /navigation_app_runner_378395_1797848219495
+[rospy.internal][INFO] 2026-12-21 10:17:41,204: topic[/nav/local/cancel_ack] removing connection to /nav/bt/bt_console
+[rospy.internal][INFO] 2026-12-21 10:17:41,204: topic[/clock] removing connection to http://127.0.0.1:38613/
+[rospy.internal][INFO] 2026-12-21 10:17:41,205: topic[/tf] removing connection to http://127.0.0.1:35471/
+[rospy.internal][INFO] 2026-12-21 10:17:41,206: topic[/tf] removing connection to http://127.0.0.1:35471/
+[rospy.internal][INFO] 2026-12-21 10:17:41,206: topic[/nav/local/pose] removing connection to http://127.0.0.1:35471/
+[rospy.rosout][ERROR] 2026-12-21 10:17:41,207: Unable to report rosout: publish() to a closed topic
+Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 750, in _invoke_callback
+    cb(msg)
+  File "/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/lib/scan/scan_local_bridge.py", line 963, in on_pose
+    odom_pub.publish(odom)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 882, in publish
+    self.impl.publish(data)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 1041, in publish
+    raise ROSException("publish() to a closed topic")
+rospy.exceptions.ROSException: publish() to a closed topic
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/impl/rosout.py", line 100, in _rosout
+    _rosout_pub.publish(l)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 882, in publish
+    self.impl.publish(data)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 1041, in publish
+    raise ROSException("publish() to a closed topic")
+rospy.exceptions.ROSException: publish() to a closed topic
+
+[rospy.internal][INFO] 2026-12-21 10:17:41,207: topic[/nav/local/localization_ok] removing connection to http://127.0.0.1:35471/
+[rosout][ERROR] 2026-12-21 10:17:41,203: bad callback: <function main.<locals>.on_pose at 0x77fb217e1940>
+Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 750, in _invoke_callback
+    cb(msg)
+  File "/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/lib/scan/scan_local_bridge.py", line 963, in on_pose
+    odom_pub.publish(odom)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 882, in publish
+    self.impl.publish(data)
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 1041, in publish
+    raise ROSException("publish() to a closed topic")
+rospy.exceptions.ROSException: publish() to a closed topic
+
+[rospy.internal][INFO] 2026-12-21 10:17:41,208: topic[/cloud_registered] removing connection to http://127.0.0.1:38613/
+[rospy.internal][INFO] 2026-12-21 10:17:41,208: topic[/nav/3d/global/path] removing connection to http://127.0.0.1:37621/
+[rospy.internal][INFO] 2026-12-21 10:17:41,209: topic[/nav/local/goal] removing connection to http://127.0.0.1:38227/
+[rospy.internal][INFO] 2026-12-21 10:17:41,210: topic[/nav/local/cancel] removing connection to http://127.0.0.1:38227/
+[rospy.internal][INFO] 2026-12-21 10:17:41,211: topic[/nav_support_map] removing connection to http://127.0.0.1:44977/
+[rospy.internal][INFO] 2026-12-21 10:17:41,211: topic[/nav/local/route] removing connection to http://127.0.0.1:37621/
+[rospy.internal][INFO] 2026-12-21 10:17:41,212: topic[/nav/local/goal_task] removing connection to http://127.0.0.1:38227/
+[rospy.internal][INFO] 2026-12-21 10:17:41,212: topic[/nav/local/terrain_observation] removing connection to http://127.0.0.1:44539/
+[rospy.impl.masterslave][INFO] 2026-12-21 10:17:41,212: signal-15

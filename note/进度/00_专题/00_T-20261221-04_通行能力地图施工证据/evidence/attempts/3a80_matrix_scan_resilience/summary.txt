@@ -1,0 +1,3 @@
+代际 3a80（含缓存命中实时过期复判的首次构建）矩阵 7/8 PASS：r1 support_scan_planner 约 34.4s 锁存 E_TRAV_INPUT_STALE；另两次临时派生冒烟分别出现 E_TRAV_INPUT_STALE（约 16.6s）与 E_LOCAL_ACTUAL_TRAJECTORY（约 42.1s，载体约 -4.59）。
+根因：on_cloud 每帧以 50ms 阻塞超时查询 TF 极端时间戳再回退最新，叠加每指令实时复判构建全边表，Python 回调/CPU 仍可造成云源戳延迟 >1s；闭环控制器结束标称轨迹后滞后可达 >1m，原“距端点≤1.0m”定点收敛条件过窄。
+修复：TF 查询改非阻塞 Duration(0.0)（失败即回退最新并在 max_input_age 内校验时间戳）；实时过期复判改内联廉价 observation_validity/stamp 检查；B 样条结束宽限改为 2s 常规 + 仅在端点距目标≤0.4m、载具距端点≤3.0m 且较起点前进≥0.2m 时最多 12s 有界收敛。修复后 support/pct 两个 scan 冒烟均到达 PASS；最终以新代际 b56d5222 的 8/8 矩阵为准。

@@ -510,7 +510,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 }
                 live_pub = rospy.Publisher('/nav/local/terrain_observation', String, queue_size=2)
             except Exception as error:  # noqa: BLE001
-                result.setdefault('warnings', []).append('live observation fixture: %s' % error)
+                raise RuntimeError('live observation fixture unavailable: %s' % error)
         live_last = [0.0]
         def publish_live_fixture():
             if live_pub is None or live_template is None:

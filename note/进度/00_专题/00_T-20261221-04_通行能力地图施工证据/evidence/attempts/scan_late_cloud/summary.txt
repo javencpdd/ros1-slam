@@ -1,0 +1,4 @@
+中间验证（tainted generation 01d330 临时源码副本）support + scan_planner 130s/90s 冒烟。
+现象：约 9.66s 锁存 E_TRAV_INPUT_STALE，载体停在楼梯段。
+根因：模拟时钟连续、回调线程偶发积压使按序 cloud 帧比 max_input_age 稍晚到达；旧逻辑拒绝后不刷新，墙钟 1s 窗口偶发被打穿并锁存。
+修复：源时间分类区分 fresh/reject/ignore：连续单调帧轻微迟到只忽略（不刷新新鲜度），旧帧/坏帧/大幅过期立即判失效；live 观测仍按 ROS+墙钟租约锁存。复测到达 PASS。

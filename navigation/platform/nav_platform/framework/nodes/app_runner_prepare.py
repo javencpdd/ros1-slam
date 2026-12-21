@@ -325,6 +325,13 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
     globals_[0].setdefault('params', {}).update(common)
     globals_[0]['params']['route_validity_s'] = 600.0
     local.setdefault('params', {}).update(common)
+    for inst in instances.values():
+        topic = (inst.get('params') or {}).get('live_observation_topic')
+        if topic not in (None, '/nav/local/terrain_observation'):
+            raise config.FrameworkError(
+                'E_TRAV_PREFLIGHT',
+                'live observation topic mismatch: runner publishes '
+                '/nav/local/terrain_observation, graph requests %r' % (topic,))
     return view
 
 
@@ -448,6 +455,10 @@ def _prepare_app(app_path, real=False, with_gazebo=False, root=None, executable=
     if traversability_view:
         if real:
             raise config.FrameworkError('E_TRAV_DOMAIN', 'traversability view is simulation-only')
+        if not fixture_inputs:
+            raise config.FrameworkError(
+                'E_TRAV_PREFLIGHT',
+                'traversability view requires layer1 fixture live observation producer')
         profile_p = traversability_profile or str(
             root / 'navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json')
         policy_p = traversability_policy or str(

@@ -256,11 +256,35 @@ def extract_observation(points, support_map, *, resolution=None, frame=None,
             'source': source, 'method': 'raw_pcd_cell',
         })
 
-    # Neighbor step/slope from retained cell means (step split keeps stairs
-    # from being double-counted as continuous slope).
+    # Neighbor step/slope from retained cell means.  A stair step is a sharp
+    # jump from a flat tread (one side flat) while a continuous slope/curved
+    # surface keeps a consistent elevation trend across the local neighborhood;
+    # never decide "step" merely because a local plane fit is underdetermined.
     by_key = {(item['surface_id'], item['ix'], item['iy']): item for item in obs_cells}
+
+    def axis_slope(item, sid, ix, iy, dx, dy):
+        pos = by_key.get((sid, ix + dx, iy + dy))
+        neg = by_key.get((sid, ix - dx, iy - dy))
+        pos_cov = bool(pos and pos.get('covered') and not pos.get('unknown'))
+        neg_cov = bool(neg and neg.get('covered') and not neg.get('unknown'))
+        z0 = float(item['z_mean'])
+        if pos_cov and neg_cov:
+            d_pos = float(pos['z_mean']) - z0
+            d_neg = z0 - float(neg['z_mean'])
+            if abs(d_pos) > 1e-9 and abs(d_neg) > 1e-9 and d_pos * d_neg > 0:
+                return math.degrees(math.atan2((abs(d_pos) + abs(d_neg)) / 2.0,
+                                               resolution))
+            return None
+        if pos_cov and not neg_cov:
+            delta = abs(float(pos['z_mean']) - z0)
+            return math.degrees(math.atan2(delta, resolution)) if delta > 1e-9 else None
+        if neg_cov and not pos_cov:
+            delta = abs(float(neg['z_mean']) - z0)
+            return math.degrees(math.atan2(delta, resolution)) if delta > 1e-9 else None
+        return None
+
     for item in obs_cells:
-        if not item.get('covered'):
+        if not item.get('covered') or item.get('unknown'):
             continue
         sid, ix, iy = item['surface_id'], item['ix'], item['iy']
         steps, slopes = [], []
@@ -272,23 +296,33 @@ def extract_observation(points, support_map, *, resolution=None, frame=None,
             steps.append(delta)
             if delta <= step_split_m:
                 slopes.append(math.degrees(math.atan2(delta, resolution)))
-        plane_slope = _plane_slope_deg(by_key, sid, ix, iy, resolution)
-        if plane_slope is not None and plane_slope > 0.05:
-            # A locally planar continuous slope is a slope even when the
-            # per-cell rise exceeds the stair split; never relabel it as a step.
+        axis_slopes = [value for value in (
+            axis_slope(item, sid, ix, iy, 1, 0),
+            axis_slope(item, sid, ix, iy, 0, 1),
+            _plane_slope_deg(by_key, sid, ix, iy, resolution))
+            if value is not None and value > 0.05]
+        if axis_slopes:
+            # Continuous directional slope (planar or curved) is a slope even
+            # when the per-cell rise exceeds the stair split.
             item['step_height_m'] = 0.0
-            item['slope_deg'] = round(max(slopes) if slopes else plane_slope, 6)
-            item['slope_deg'] = round(max(item['slope_deg'], plane_slope), 6)
+            item['slope_deg'] = round(max(axis_slopes), 6)
             item['step_kind'] = 'slope'
         else:
             item['step_height_m'] = round(max(steps), 6) if steps else None
+            flat_evidence = bool(slopes)
             if steps and max(steps) > step_split_m:
-                item['step_kind'] = 'step'
-            if slopes:
+                if flat_evidence:
+                    item['step_kind'] = 'step'
+                    item['slope_deg'] = 0.0
+                else:
+                    # A jump without a flat tread or continuous trend cannot be
+                    # reliably called a step; keep it unknown (fail closed).
+                    item['unknown'] = True
+                    item['step_kind'] = 'unknown'
+                    item['slope_deg'] = None
+            elif slopes:
                 item['slope_deg'] = round(max(slopes), 6)
             elif steps:
-                # Neighbor elevation jump exceeds the step split and is not a
-                # planar slope: classify as a step, not as a continuous slope.
                 item['step_kind'] = 'step'
                 item['slope_deg'] = 0.0
             else:

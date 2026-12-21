@@ -1,0 +1,34 @@
+[33m[ WARN] [1797848224.433492815, 2.277000000]: dynamic reconfigure is not enabled for this image topic [image_raw] becuase <cameraName> is not specified[0m
+[0m[ INFO] [1797848221.466643426]: Finished loading Gazebo ROS API Plugin.[0m
+[0m[ INFO] [1797848221.468306957]: waitForService: Service [/gazebo/set_physics_properties] has not been advertised, waiting...[0m
+[0m[ INFO] [1797848222.030044915]: waitForService: Service [/gazebo/set_physics_properties] is now available.[0m
+[0m[ INFO] [1797848222.064491758, 0.029000000]: Physics dynamic reconfigure ready.[0m
+[0m[ INFO] [1797848224.423188652, 2.267000000]: Camera Plugin: The 'robotNamespace' param did not exit[0m
+[0m[ INFO] [1797848224.433433284, 2.277000000]: Camera Plugin (ns = )  <tf_prefix_>, set to ""[0m
+... logging to /tmp/final6_matrix/r2/pct_scan_planner/result.trace.json.runtime/ros_logs/a7a14a7c-fd27-11f1-8c08-128a35d29bb7/roslaunch-db592670e640-378631.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+Done checking log file disk usage. Usage is <1GB.
+]2;/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch
+[1mstarted roslaunch server http://127.0.0.1:43075/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /gazebo/enable_ros_network: True
+ * /rosdistro: noetic
+ * /rosversion: 1.17.4
+ * /use_sim_time: True
+
+NODES
+  /
+    gazebo (gazebo_ros/gzserver)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11768[0m
+]2;/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/launch/app_world.launch http://127.0.0.1:11768
+[1mprocess[gazebo-1]: started with pid [378711][0m
+[gazebo-1] killing on exit
+shutting down processing monitor...
+... shutting down processing monitor complete
+[1mdone[0m

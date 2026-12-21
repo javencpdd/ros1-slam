@@ -84,7 +84,7 @@ class SceneTests(unittest.TestCase):
         graph = yaml.safe_load((scene.HERE / 'graphs/navigation_bt.yaml').read_text())
         instances = {item['id']: item for item in graph['instances']}
         self.assertEqual(instances['bt']['component'], 'nav.fw.bt_console')
-        self.assertEqual(instances['carrier']['params']['snap_m'], .25)
+        self.assertEqual(instances['carrier']['params']['snap_m'], .12)
         self.assertNotIn('path_goal', instances)
         local = yaml.safe_load(scene.artifact_bytes()['configs/local.yaml'].decode())
         self.assertTrue(local['experimental_config']['contact_projection_enabled'])

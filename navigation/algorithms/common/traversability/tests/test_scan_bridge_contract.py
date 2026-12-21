@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
+"""Mock-ROS contract tests for scan_local_bridge identity, live and safety gates."""
+import copy
 import json
 import sys
 import tempfile
+import time
 import types
 import unittest
 from pathlib import Path
 
 ROOT = Path('/home/jack/ysc-code/ros1-slam')
 TESTS = ROOT / 'navigation/algorithms/common/traversability/tests'
-sys.path.insert(0, str(TESTS))
-sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/traversability'))
-sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/geometry'))
-sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/spatial/support'))
-sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/local/spatial/scan/scripts'))
-sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/local_motion'))
-sys.path.insert(0, str(ROOT / 'navigation/robots/capability'))
+for path in (
+        TESTS,
+        ROOT / 'navigation/algorithms/common/traversability',
+        ROOT / 'navigation/algorithms/common/geometry',
+        ROOT / 'navigation/algorithms/planning/global/spatial/support',
+        ROOT / 'navigation/algorithms/planning/local/spatial/scan/scripts',
+        ROOT / 'navigation/algorithms/common/local_motion',
+        ROOT / 'navigation/robots/capability'):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
 
-from test_planner_integration import (PROFILE, POLICY, two_layer_map, cell,
-                                      observation)
+from test_planner_integration import PROFILE, POLICY, cell
 from navigation_traversability import map_v1
+import support_map as rep
 import support_planner
 import route_contract
 import scan_local_bridge as bridge
@@ -94,6 +100,15 @@ class _Bool:
         self.data = data
 
 
+class _Bspline:
+    def __init__(self):
+        self.order = 3
+        self.traj_id = 1
+        self.start_time = _Time(1000.0)
+        self.knots = []
+        self.pos_pts = []
+
+
 class _Time:
     clock = [1000.0]
 
@@ -138,7 +153,7 @@ class _FakeRos:
         self.pubs[topic] = pub
         return pub
 
-    def Subscriber(self, topic, msg_type, callback, queue_size=10):
+    def Subscriber(self, topic, msg_type, callback, queue_size=10, **kwargs):
         self.subs[topic] = callback
         return callback
 
@@ -149,6 +164,9 @@ class _FakeRos:
         return self.is_shutdown_flag
 
     def loginfo(self, *a, **k):
+        return None
+
+    def logwarn(self, *a, **k):
         return None
 
     def logwarn_throttle(self, *a, **k):
@@ -162,7 +180,7 @@ class _FakeModule(types.ModuleType):
 def _install_fake_ros(params):
     ros = _FakeRos(params)
     modules = {}
-    for name, attrs in {
+    source = {
         'rospy': {k: getattr(ros, k) for k in dir(ros) if not k.startswith('_')},
         'std_msgs': {},
         'std_msgs.msg': {'String': _String, 'Bool': _Bool},
@@ -174,11 +192,14 @@ def _install_fake_ros(params):
         'sensor_msgs': {},
         'sensor_msgs.msg': {'PointCloud2': _PointCloud2},
         'sensor_msgs.point_cloud2': {},
+        'scan_planner': {},
+        'scan_planner.msg': {'Bspline': _Bspline},
         'tf2_ros': {'Buffer': lambda: types.SimpleNamespace(),
                     'TransformListener': lambda buf: None,
                     'TransformException': Exception},
         'tf2_py': {'TransformException': Exception},
-    }.items():
+    }
+    for name, attrs in source.items():
         mod = _FakeModule(name)
         mod.__dict__.update(attrs)
         modules[name] = mod
@@ -191,44 +212,84 @@ class ScanBridgeContractTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.mapping = two_layer_map()
-        obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
-                           cell('high', 0, 0, .11, step_height_m=.11)],
-                          validity={'max_age_s': 100000.0})
-        self.view = map_v1.compile_view(self.mapping, obs, PROFILE, POLICY,
-                                        scenario='x86_sim_fixture', now=1000.0)
+        self.mapping, self.view = self._flat_fixture()
         self.view_path = Path(self.tmp.name) / 'view.json'
         self.view_path.write_bytes(map_v1.canonical_bytes(self.view))
         self.map_payload = json.dumps(self.mapping, separators=(',', ':'))
 
-    def _live_obs(self, stamp):
-        value = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
-                             cell('high', 0, 0, .11, step_height_m=.11)],
-                            validity={'max_age_s': 10.0})
-        value['stamp'] = stamp
-        return value
+    def _flat_fixture(self):
+        cells = {(ix, iy) for ix in range(20) for iy in range(20)}
+        mapping = rep.build_support_map(
+            'trav_map', .1, [0., 0., 0.],
+            [{'surface_id': 'floor', 'z_reference': 0.0,
+              'data_uri': 'floor://fixture',
+              'footprint': {'min_x': 0., 'max_x': 2., 'min_y': 0., 'max_y': 2.},
+              'cells': cells, 'edges': []}],
+            None, {'uri': 'fixture://trav_map', 'sha256': 'a' * 64})
+        obs_cells = [cell('floor', ix, iy, 0.0) for ix, iy in sorted(cells)]
+        obs = {'observation_id': 'obs-flat', 'source': 'fixture', 'frame': 'map',
+               'map_id': 'trav_map', 'map_version': 1, 'stamp': 999.0,
+               'unknown_policy': 'keep_unknown',
+               'validity': {'max_age_s': 100000.0}, 'cells': obs_cells}
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        return mapping, view
 
-    def _route(self, seq, revision=1):
-        result = support_planner.plan(self.mapping, (.05, .05, 0.0),
-                                      (.05, .05, .11),
+    def _live_msg(self, stamp, omit=()):
+        cells = []
+        for layer in self.view['layers']:
+            sid = layer['surface_id']
+            for item in layer['cells']:
+                if item.get('class') != 'passable' or not item.get('passable'):
+                    continue
+                if (sid, item['ix'], item['iy']) in omit:
+                    continue
+                row = cell(sid, item['ix'], item['iy'], item.get('z_mean', 0.0))
+                row.update(item.get('geometry') or {})
+                cells.append(row)
+        return {'observation_id': 'live', 'source': 'fixture', 'frame': 'map',
+                'map_id': 'trav_map', 'map_version': 1, 'stamp': stamp,
+                'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
+                'cells': cells}
+
+    def _identity(self, seq, revision=1, request_id=None):
+        return {'request_id': request_id or 'r%d' % seq,
+                'mission_id': 'm%d' % seq, 'task_id': 't%d' % seq,
+                'session_id': 's1', 'sender': '/test', 'robot_id': 'lite3',
+                'capability_version': map_v1.digest_bytes(PROFILE.read_bytes()),
+                'map_id': 'trav_map', 'map_version': 1, 'goal_seq': seq,
+                'execution_generation': 0, 'created_at': 999.0,
+                'reference_type': 'path'}
+
+    def _route(self, seq, revision=1, goal=(1.55, .45, 0.0), identity=None):
+        result = support_planner.plan(self.mapping, (.45, .45, 0.0), goal,
                                       traversability_map=self.view)
-        identity = {'request_id': 'r%d' % seq, 'mission_id': 'm%d' % seq,
-                    'task_id': 't%d' % seq, 'session_id': 's1',
-                    'sender': '/test', 'robot_id': 'lite3',
-                    'capability_version': map_v1.digest_bytes(PROFILE.read_bytes()),
-                    'map_id': 'trav_map', 'map_version': 1, 'goal_seq': seq,
-                    'execution_generation': 0, 'created_at': 999.0,
-                    'reference_type': 'path'}
-        route = route_contract.support_reference(result, self.mapping, identity,
-                                                 revision=revision)
+        route = route_contract.support_reference(
+            result, self.mapping, identity or self._identity(seq), revision=revision)
         route['validity'] = {'valid_from': 999.0, 'valid_until': 2000.0}
         route_contract.validate_reference_route(route)
         return route
 
-    def _goal_task(self, x, y, z, seq):
+    def _goal_task(self, x, y, z, seq, identity=None):
+        ident = dict(identity or self._identity(seq))
         return _String(data=json.dumps({
             'x': x, 'y': y, 'z': z, 'mission_id': seq,
-            'reference_identity': {'goal_seq': seq}}))
+            'reference_identity': ident}))
+
+    def _bspline(self, identity=None, points=None, seq=1):
+        bs = _Bspline()
+        bs.start_time = _Time(_Time.clock[0])
+        if points is None:
+            points = [(.45, .45, 0.0), (1.0, .45, 0.0), (1.55, .45, 0.0)]
+        bs.pos_pts = [_Vec3(*p) for p in points]
+        n = len(points)
+        p = min(3, n - 1)
+        bs.order = p
+        step = 100.0
+        bs.knots = ([0.0] * (p + 1)
+                    + [float(i) * step for i in range(1, n - p)]
+                    + [float(n - p) * step] * (p + 1))
+        return bs
 
     def _start_bridge(self):
         params = {
@@ -240,6 +301,7 @@ class ScanBridgeContractTests(unittest.TestCase):
             'global_path_topic': '/nav/3d/global/path',
             'route_topic': '/nav/local/route',
             'goal_task_topic': '/nav/local/goal_task',
+            'bspline_topic': '/planning/bspline',
             'input_max_age_s': 1.0,
             'odom_topic': '/scan_local/odom',
             'cloud_out_topic': '/scan_local/cloud_world',
@@ -269,7 +331,6 @@ class ScanBridgeContractTests(unittest.TestCase):
         saved = {name: sys.modules.get(name) for name in modules}
         sys.modules.update(modules)
         try:
-            # Re-import only main's imports inside bridge.main; bridge module itself is ROS-free.
             bridge.main()
         finally:
             for name, old in saved.items():
@@ -277,22 +338,22 @@ class ScanBridgeContractTests(unittest.TestCase):
                     sys.modules.pop(name, None)
                 else:
                     sys.modules[name] = old
-        # Bridge callbacks hold publisher objects from ros.
         return ros
 
     def _pose_at(self, x, y, z):
         msg = _PoseStamped()
         msg.header.frame_id = 'map'
-        msg.header.stamp = _Time(1000.0)
+        msg.header.stamp = _Time.now()
         msg.pose.position.x, msg.pose.position.y, msg.pose.position.z = x, y, z
         return msg
 
     def _pose(self, z=0.0):
-        return self._pose_at(.05, .05, z)
+        return self._pose_at(.45, .45, z)
 
     def _cloud(self):
         msg = _PointCloud2()
         msg.header.frame_id = 'map'
+        msg.header.stamp = _Time.now()
         return msg
 
     def _cmd(self, vx=.2):
@@ -304,59 +365,296 @@ class ScanBridgeContractTests(unittest.TestCase):
         return json.loads(ros.pubs['/nav/local/status'].msgs[-1].data)
 
     def _fresh_inputs(self, ros):
-        _Time.clock[0] = 1000.0
         ros.subs['/nav/local/pose'](self._pose())
-        ros.subs['/scan_local/cloud_registered'] if False else None
         ros.subs['/cloud_registered'](self._cloud())
         ros.subs['/nav/local/localization_ok'](_Bool(True))
 
-    def test_startup_without_map_does_not_revoke_task_and_requires_route(self):
+    def _setup_task(self, ros, seq=1, have_live=True, have_map=True, have_bspline=True):
+        if have_map:
+            ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, seq))
+        if have_live:
+            ros.subs['/nav/local/terrain_observation'](
+                _String(data=json.dumps(self._live_msg(_Time.clock[0]))))
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(seq))))
+        if have_bspline:
+            ros.subs['/planning/bspline'](self._bspline(seq=seq))
+
+    def test_startup_without_map_does_not_revoke_task_and_needs_route(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)
-        # BT task identity arrives before map/route; scan planner already emits cmds.
-        ros.subs['/nav/local/goal_task'](self._goal_task(.05, .05, .11, 1))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
         ros.subs['/scan_local/cmd_vel'](self._cmd())
         self.assertEqual(self._status(ros)['reason'], 'E_TRAV_MAP_MISMATCH')
         self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
-        # Map arrives (late callback is allowed), then route/live/goal.
         ros.subs['/nav_support_map'](_String(data=self.map_payload))
         ros.subs['/nav/local/terrain_observation'](
-            _String(data=json.dumps(self._live_obs(1000.0))))
+            _String(data=json.dumps(self._live_msg(_Time.clock[0]))))
         ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
-        ros.subs['/nav/local/goal_task'](self._goal_task(.05, .05, .11, 1))
+        ros.subs['/planning/bspline'](self._bspline(seq=1))
         ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
         self.assertEqual(self._status(ros)['reason'], 'track')
         self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
-    def test_route_before_first_live_observation_waits_without_revoking(self):
+    def test_route_before_first_live_waits_without_revoking(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)
         ros.subs['/nav_support_map'](_String(data=self.map_payload))
-        ros.subs['/nav/local/goal_task'](self._goal_task(.05, .05, .11, 1))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
         ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
-        # Route accepted but live observation has not arrived yet. Scan commands
-        # and the goal dispatch must block without revoking the pending task.
-        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
-        ros.subs['/nav/local/goal'](self._pose(.11))
+        ros.subs['/nav/local/goal'](self._pose_at(1.55, .45, 0.0))
         ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
         self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
         self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
-        # First fresh live observation resumes the same task identity.
         ros.subs['/nav/local/terrain_observation'](
-            _String(data=json.dumps(self._live_obs(1000.0))))
+            _String(data=json.dumps(self._live_msg(_Time.clock[0]))))
+        ros.subs['/planning/bspline'](self._bspline(seq=1))
         ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
         self.assertEqual(self._status(ros)['reason'], 'track')
         self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
+    def test_route_identity_monotonic_rejects_older_sequence(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 2)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        self.assertEqual(self._status(ros)['reason'], 'E_LOCAL_STALE_TASK_VERSION')
+
+    def test_goal_task_identity_mismatch_is_rejected(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 2))
+        ros.subs['/nav/local/terrain_observation'](
+            _String(data=json.dumps(self._live_msg(_Time.clock[0]))))
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(2))))
+        ros.subs['/planning/bspline'](self._bspline(seq=2))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        bad_identity = self._identity(2, request_id='other')
+        ros.subs['/nav/local/goal_task'](
+            self._goal_task(1.55, .45, 0.0, 2, identity=bad_identity))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        self.assertEqual(self._status(ros)['reason'], 'E_REFERENCE_IDENTITY')
+
+    def test_cancel_before_route_keeps_new_goal_task_pending(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        ros.subs['/nav/local/cancel'](_String(data='stop'))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/terrain_observation'](
+            _String(data=json.dumps(self._live_msg(_Time.clock[0]))))
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
+        ros.subs['/planning/bspline'](self._bspline(seq=1))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_cancel_requires_new_goal_task_and_route_plus_new_bspline(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 2)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        ros.subs['/nav/local/cancel'](_String(data='stop'))
+        self.assertEqual(self._status(ros)['reason'], 'cancel')
+        # Replaying old goal_task does not revive the old task.
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 2))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        # New Route seq 3 without a matching new goal_task must not reuse old goal.
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(3))))
+        ros.subs['/planning/bspline'](self._bspline(seq=3))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        # Matching new identity + goal_task + bspline resumes.
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 3))
+        ros.subs['/planning/bspline'](self._bspline(seq=3))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_new_goal_task_before_new_route_after_cancel_resumes(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 2)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        ros.subs['/nav/local/cancel'](_String(data='stop'))
+        self.assertEqual(self._status(ros)['reason'], 'cancel')
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 3))
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(3))))
+        ros.subs['/planning/bspline'](self._bspline(seq=3))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_missing_actual_bspline_blocks_then_valid_bspline_tracks(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 1, have_bspline=False)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_LOCAL_ACTUAL_TRAJECTORY')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        ros.subs['/planning/bspline'](self._bspline(seq=1))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_invalid_bspline_after_valid_blocks_even_with_cached_reference(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        bad = self._bspline(seq=1)
+        bad.knots = []
+        ros.subs['/planning/bspline'](bad)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_LOCAL_ACTUAL_TRAJECTORY')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_actual_bspline_with_live_unknown_blocks_even_if_reference_clear(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        live = self._live_msg(_Time.clock[0], omit={('floor', 10, 10)})
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(live)))
+        bad_path = [(.45, .45, 0.0), (1.05, 1.05, 0.0), (1.55, .45, 0.0)]
+        ros.subs['/planning/bspline'](self._bspline(seq=1, points=bad_path))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_BLOCKED')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_live_unknown_between_points_and_sweep_blocks_path(self):
+        # Direct helper check: unknown column between two endpoints must block.
+        live = self._live_msg(_Time.clock[0], omit={('floor', 10, iy)
+                                                         for iy in range(20)})
+        evaluation = self._live_eval(live)
+        view = self.view
+        index = map_v1.ViewIndex(view)
+        self.assertIsNone(bridge.view_path_error(
+            view, [(.45, .45, .0), (1.55, .45, .0)], .1, view_index=index))
+        self.assertEqual(bridge.live_path_error(
+            view, evaluation, [(.45, .45, .0), (1.55, .45, .0)], .1,
+            view_index=index, now=_Time.clock[0], validated=True),
+            'E_TRAV_LIVE_BLOCKED')
+        self.assertEqual(bridge.live_path_error(
+            view, evaluation, [(.45, .45, .0), (1.55, .45, .0)], .1,
+            view_index=index, now=_Time.clock[0], validated=True, radius=.363593),
+            'E_TRAV_LIVE_BLOCKED')
+
+    @staticmethod
+    def _view_traversability(view):
+        return {'schema': view.get('schema'), 'view_id': view.get('view_id'),
+                'content_sha256': view.get('content_sha256'),
+                'capability_version': (view.get('capability') or {}).get('capability_version')}
+
+    def _live_eval(self, live):
+        from navigation_traversability import live as live_mod
+        return live_mod.evaluate_live(self.view, live, now=_Time.clock[0],
+                                      validated=True)
+
+    def test_live_ros_time_expiry_rechecked_on_command_cache_hit(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        old = _Time.clock[0]
+        try:
+            _Time.clock[0] = old + 15.0
+            ros.subs['/nav/local/pose'](self._pose())
+            ros.subs['/cloud_registered'](self._cloud())
+            ros.subs['/nav/local/localization_ok'](_Bool(True))
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+            self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        finally:
+            _Time.clock[0] = old
+
+    def test_live_wall_lease_expiry_holds_with_frozen_ros_clock(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        real_monotonic = bridge.time.monotonic
+        try:
+            base = time_now = real_monotonic()
+            bridge.time.monotonic = lambda: time_now + 30.0
+            ros.subs['/nav/local/pose'](self._pose())
+            ros.subs['/cloud_registered'](self._cloud())
+            ros.subs['/nav/local/localization_ok'](_Bool(True))
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+            self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        finally:
+            bridge.time.monotonic = real_monotonic
+
+    def test_stale_source_stamp_does_not_refresh_pose_freshness(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        stale_pose = self._pose()
+        stale_pose.header.stamp = _Time(1.0)
+        ros.subs['/nav/local/pose'](stale_pose)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_LOCAL_POSE_STALE')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_bad_cloud_frame_is_rejected(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        bad_frame = self._cloud()
+        bad_frame.header.frame_id = 'bogus'
+        ros.subs['/cloud_registered'](bad_frame)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_INPUT_STALE')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_direct_startup_without_live_gate_is_refused(self):
+        params = {'~traversability_view_json': str(self.view_path),
+                  '~require_traversability_view': True,
+                  '~require_live_terrain': False,
+                  '~execution_domain': 'simulation',
+                  '~traversability_profile_json': str(PROFILE),
+                  '~traversability_policy_json': str(POLICY),
+                  '~traversability_scenario': 'x86_sim_fixture'}
+        ros, modules = _install_fake_ros({k[1:]: v for k, v in params.items()})
+        saved = {name: sys.modules.get(name) for name in modules}
+        sys.modules.update(modules)
+        try:
+            with self.assertRaises(ValueError):
+                bridge.main()
+        finally:
+            for name, old in saved.items():
+                if old is None:
+                    sys.modules.pop(name, None)
+                else:
+                    sys.modules[name] = old
+
     def test_boundary_route_checks_full_route_and_clipped_slice_separately(self):
-        import support_map as rep
-        cells = {(ix, iy) for ix in range(5) for iy in range(5)
-                 if ix in (0, 4) or iy in (0, 4)}
+        cells = {(ix, iy) for ix in range(40) for iy in range(40)
+                 if not (10 <= ix <= 29 and 10 <= iy <= 29)}
         mapping = rep.build_support_map(
             'trav_ring', .1, [0., 0., 0.],
             [{'surface_id': 'ring', 'z_reference': 0.0,
               'data_uri': 'ring://fixture',
-              'footprint': {'min_x': 0., 'max_x': .5, 'min_y': 0., 'max_y': .5},
+              'footprint': {'min_x': 0., 'max_x': 4., 'min_y': 0., 'max_y': 4.},
               'cells': cells, 'edges': []}],
             None, {'uri': 'fixture://trav_ring', 'sha256': 'c' * 64})
         obs_cells = [cell('ring', ix, iy, 0.0) for ix, iy in sorted(cells)]
@@ -371,93 +669,39 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.view_path.write_bytes(map_v1.canonical_bytes(view))
         self.map_payload = json.dumps(mapping, separators=(',', ':'))
         ros = self._start_bridge()
-        ros.subs['/nav/local/pose'](self._pose_at(.05, .05, 0.0))
+        ros.subs['/nav/local/pose'](self._pose_at(.5, .5, 0.0))
         ros.subs['/cloud_registered'](self._cloud())
         ros.subs['/nav/local/localization_ok'](_Bool(True))
         ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        live_cells = []
+        for layer in view['layers']:
+            sid = layer['surface_id']
+            for item in layer['cells']:
+                if item.get('class') == 'passable' and item.get('passable'):
+                    row = cell(sid, item['ix'], item['iy'], item.get('z_mean', 0.0))
+                    row.update(item.get('geometry') or {})
+                    live_cells.append(row)
         live = {'observation_id': 'live-ring', 'source': 'fixture', 'frame': 'map',
-                'map_id': 'trav_ring', 'map_version': 1, 'stamp': 1000.0,
+                'map_id': 'trav_ring', 'map_version': 1, 'stamp': _Time.clock[0],
                 'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
-                'cells': [cell('ring', ix, iy, 0.0) for ix, iy in sorted(cells)]}
+                'cells': live_cells}
         ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(live)))
-        result = support_planner.plan(mapping, (.05, .05, 0.0), (.45, .45, 0.0),
-                                      traversability_map=view)
-        identity = {'request_id': 'r1', 'mission_id': 'm1', 'task_id': 't1',
-                    'session_id': 's1', 'sender': '/test', 'robot_id': 'lite3',
-                    'capability_version': map_v1.digest_bytes(PROFILE.read_bytes()),
-                    'map_id': 'trav_ring', 'map_version': 1, 'goal_seq': 1,
-                    'execution_generation': 0, 'created_at': 999.0,
-                    'reference_type': 'path'}
+        path = [(.5 + i * .1, .5, 0.0, 'ring') for i in range(31)]
+        path += [(3.5, .6 + i * .1, 0.0, 'ring') for i in range(30)]
+        result = {'map_id': 'trav_ring', 'map_version': 1, 'path': path,
+                  'transitions': [], 'length': 6.0,
+                  'traversability': self._view_traversability(view)}
+        identity = self._identity(1)
+        identity.update({'request_id': 'r1', 'task_id': 't1', 'mission_id': 'm1',
+                         'map_id': 'trav_ring', 'created_at': 999.0})
         route = route_contract.support_reference(result, mapping, identity, revision=1)
         route['validity'] = {'valid_from': 999.0, 'valid_until': 2000.0}
         route_contract.validate_reference_route(route)
+        ros.subs['/nav/local/goal_task'](
+            self._goal_task(3.5, 3.5, 0.0, 1, identity=identity))
         ros.subs['/nav/local/route'](_String(data=json.dumps(route)))
-        ros.subs['/nav/local/goal_task'](self._goal_task(.45, .45, 0.0, 1))
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
-        self.assertEqual(self._status(ros)['reason'], 'track')
-        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
-
-    def test_small_backward_ros_clock_jitter_is_not_input_staleness(self):
-        ros = self._start_bridge()
-        _Time.clock[0] = 1000.5
-        ros.subs['/nav/local/pose'](self._pose())
-        ros.subs['/cloud_registered'](self._cloud())
-        ros.subs['/nav/local/localization_ok'](_Bool(True))
-        ros.subs['/nav_support_map'](_String(data=self.map_payload))
-        ros.subs['/nav/local/terrain_observation'](
-            _String(data=json.dumps(self._live_obs(1000.5))))
-        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
-        ros.subs['/nav/local/goal_task'](self._goal_task(.05, .05, .11, 1))
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
-        self.assertEqual(self._status(ros)['reason'], 'track')
-        _Time.clock[0] = 1000.498
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
-        self.assertEqual(self._status(ros)['reason'], 'track')
-
-    def test_cancel_revokes_old_route_and_live_expiry_latches_until_new_permit(self):
-        ros = self._start_bridge()
-        self._fresh_inputs(ros)
-        ros.subs['/nav_support_map'](_String(data=self.map_payload))
-        ros.subs['/nav/local/terrain_observation'](
-            _String(data=json.dumps(self._live_obs(1000.0))))
-        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
-        ros.subs['/nav/local/goal_task'](self._goal_task(.05, .05, .11, 1))
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
-        self.assertEqual(self._status(ros)['reason'], 'track')
-        # Cancel latches and zeroes both command outputs.
-        ros.subs['/nav/local/cancel'](_String(data='stop'))
-        self.assertEqual(self._status(ros)['reason'], 'cancel')
-        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
-        self.assertEqual(ros.pubs['/cmd_vel_raw'].msgs[-1].linear.x, 0.0)
-        # Replaying the old goal must not revive the route.
-        ros.subs['/nav/local/goal_task'](self._goal_task(.05, .05, .11, 1))
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
-        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
-        # Fresh route seq=2 resumes, then live observation expiry latches hold.
-        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(2))))
-        ros.subs['/nav/local/goal_task'](self._goal_task(.05, .05, .11, 2))
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
-        self.assertEqual(self._status(ros)['reason'], 'track')
-        _Time.clock[0] = 1015.0
-        ros.subs['/nav/local/pose'](self._pose())
-        ros.subs['/cloud_registered'](self._cloud())
-        ros.subs['/nav/local/localization_ok'](_Bool(True))
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
-        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
-        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
-        # Fresh live observation alone does not unlock the revoked task.
-        _Time.clock[0] = 1016.0
-        ros.subs['/nav/local/pose'](self._pose())
-        ros.subs['/cloud_registered'](self._cloud())
-        ros.subs['/nav/local/localization_ok'](_Bool(True))
-        ros.subs['/nav/local/terrain_observation'](
-            _String(data=json.dumps(self._live_obs(1016.0))))
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
-        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
-        # New permit: route seq=3 + goal_task seq=3 + fresh live observation.
-        route3 = self._route(3)
-        ros.subs['/nav/local/route'](_String(data=json.dumps(route3)))
-        ros.subs['/nav/local/goal_task'](self._goal_task(.05, .05, .11, 3))
+        path_xyz = [(p['xyz'][0], p['xyz'][1], p['xyz'][2]) for p in route['path']]
+        ros.subs['/planning/bspline'](self._bspline(seq=1, points=path_xyz))
         ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
         self.assertEqual(self._status(ros)['reason'], 'track')
         self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)

@@ -1,0 +1,28 @@
+[rospy.client][INFO] 2026-12-21 10:13:52,078: init_node, name[/scan_arrival_monitor], pid[364342]
+[xmlrpc][INFO] 2026-12-21 10:13:52,079: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-21 10:13:52,079: Started XML-RPC server [http://127.0.0.1:43585/]
+[rospy.init][INFO] 2026-12-21 10:13:52,080: ROS Slave URI: [http://127.0.0.1:43585/]
+[rospy.impl.masterslave][INFO] 2026-12-21 10:13:52,080: _ready: http://127.0.0.1:43585/
+[rospy.registration][INFO] 2026-12-21 10:13:52,082: Registering with master node http://127.0.0.1:11764
+[xmlrpc][INFO] 2026-12-21 10:13:52,082: xml rpc node: starting XML-RPC server
+[rospy.init][INFO] 2026-12-21 10:13:52,180: registered with master
+[rospy.rosout][INFO] 2026-12-21 10:13:52,181: initializing /rosout core topic
+[rospy.rosout][INFO] 2026-12-21 10:13:52,190: connected to core topic /rosout
+[rospy.simtime][INFO] 2026-12-21 10:13:52,192: initializing /clock core topic
+[rospy.simtime][INFO] 2026-12-21 10:13:52,195: connected to core topic /clock
+[rospy.internal][INFO] 2026-12-21 10:13:52,201: topic[/clock] adding connection to [http://127.0.0.1:42921/], count 0
+[rosout][INFO] 2026-12-21 10:13:52,219: SCAN arrival monitor up: pose=/scan_local/odom goal=/scan_planner/goal tol=0.20 settle=1.0
+[rospy.internal][INFO] 2026-12-21 10:13:52,526: topic[/rosout] adding connection to [/rosout], count 0
+[rospy.internal][INFO] 2026-12-21 10:13:52,866: topic[/scan_local/odom] adding connection to [http://127.0.0.1:39233/], count 0
+[rospy.internal][INFO] 2026-12-21 10:13:52,874: topic[/scan_planner/goal] adding connection to [http://127.0.0.1:39233/], count 0
+[rospy.internal][INFO] 2026-12-21 10:13:53,073: topic[/robot/scan/arrived] adding connection to [/scan_local_bridge], count 0
+[rosout][INFO] 2026-12-21 10:13:54,615: goal received at (-5.900, 1.100) -> arrived reset, tol=0.20m settle=1.0s
+[rosout][INFO] 2026-12-21 10:14:29,027: arrived: dist=0.069m held <= 0.20m for 1.01s
+[rospy.core][INFO] 2026-12-21 10:14:29,244: signal_shutdown [signal-15]
+[rospy.internal][INFO] 2026-12-21 10:14:29,251: topic[/rosout] removing connection to /rosout
+[rospy.internal][INFO] 2026-12-21 10:14:29,252: topic[/robot/scan/arrived] removing connection to /scan_local_bridge
+[rospy.internal][INFO] 2026-12-21 10:14:29,252: topic[/clock] removing connection to http://127.0.0.1:42921/
+[rospy.internal][INFO] 2026-12-21 10:14:29,253: topic[/scan_planner/goal] removing connection to http://127.0.0.1:39233/
+[rospy.internal][INFO] 2026-12-21 10:14:29,255: topic[/scan_local/odom] removing connection to http://127.0.0.1:39233/
+[rospy.impl.masterslave][INFO] 2026-12-21 10:14:29,256: signal-15
+[rospy.core][INFO] 2026-12-21 10:14:29,284: signal_shutdown [signal-2]

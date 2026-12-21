@@ -1,0 +1,3 @@
+代际 cee4264b 矩阵 5/8 通过：r1/r2 support_scan_planner 在约 30.7s/35.4s 锁存 E_TRAV_INPUT_STALE（诊断确认云源戳延迟累积 >1s）；r2 pct_scan_planner 应用实际到达（44.66s）但外围 trace 校验报 gazebo_model 采样未覆盖完整 pose 区间。
+根因：桥内 Python GIL/回调仍被重云 Python 变换（10Hz、stride 2）与实时观测解析抢占，云回调和位姿回调偶发延迟 >1s。
+修复：云转发放缓为默认 cloud_period_s=0.25、cloud_stride=3（约 4Hz、6400 点/帧），保留非阻塞 TF 与 numpy 变换；修复后 support_scan 连续两次冒烟到达 PASS。最终以新代际矩阵为准。

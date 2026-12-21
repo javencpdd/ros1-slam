@@ -1,0 +1,86 @@
+[roslaunch][INFO] 2026-12-21 10:13:46,267: Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+[roslaunch][INFO] 2026-12-21 10:13:46,277: Done checking log file disk usage. Usage is <1GB.
+[roslaunch][INFO] 2026-12-21 10:13:46,277: roslaunch starting with args ['roscore', '--core', '-p', '11764']
+[roslaunch][INFO] 2026-12-21 10:13:46,277: roslaunch env is environ({'ROS_VERSION': '1', 'GAZEBO_MASTER_URI': 'http://127.0.0.1:11765', 'PKG_CONFIG_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/lib/pkgconfig:/opt/ros/noetic/lib/pkgconfig', 'PYTHONNOUSERSITE': '1', 'ROS_PYTHON_VERSION': '3', 'USE_XVFB': '0', 'HOSTNAME': 'db592670e640', 'ROS1_MASTER_URI': 'http://roscore:11312', '_ROS1_RUNTIME_ENV_DONE': '1', 'ROS_PACKAGE_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/share:/opt/ros/noetic/share', 'ROSLISP_PACKAGE_DIRECTORIES': '', 'PWD': '/opt/ros1-slam', 'ROS_LOG_DIR': '/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_logs', 'WS_DIR': '/opt/ros1-slam/ws', 'HOME': '/home/ros1-slam', 'GAZEBO_PLUGIN_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/lib:/opt/ros/noetic/lib', 'LANG': 'C.UTF-8', 'ROS_ETC_DIR': '/opt/ros/noetic/etc/ros', 'GAZEBO_MODEL_DATABASE_URI': '', 'ROS1_IP': '', 'ROS1_SLAM_EXTERNAL_ROOTS': '/opt/ros1-slam/thirdparty/navigation', 'CMAKE_PREFIX_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install:/opt/ros/noetic', 'GAZEBO_RESOURCE_PATH': '/usr/share/gazebo-11:/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/share', 'PYTHONPATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/lib/python3/dist-packages:/opt/ros/noetic/lib/python3/dist-packages', 'TERM': 'xterm-256color', 'ROS_HOME': '/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_home', 'DISPLAY': ':99', 'SHLVL': '1', 'ROS_MASTER_URI': 'http://127.0.0.1:11764', 'LIBGL_ALWAYS_SOFTWARE': '1', 'LD_LIBRARY_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/lib:/opt/ros/noetic/lib', 'LC_ALL': 'C.UTF-8', 'GAZEBO_MODEL_PATH': '/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/share', 'PATH': '/opt/ros/noetic/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'DEBIAN_FRONTEND': 'noninteractive', 'ROS_ROOT': '/opt/ros/noetic/share/ros', 'ROS_DISTRO': 'noetic', 'NAV_INSTALL_PREFIX': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install', 'WS_ROOT': '/opt/ros1-slam', 'OLDPWD': '/opt/ros1-slam', '_': '/usr/bin/timeout', 'ROS_IP': '127.0.0.1', 'ROS_HOSTNAME': '127.0.0.1', 'PYTHONDONTWRITEBYTECODE': '1', 'ROS_LOG_FILENAME': '/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_logs/35205ce0-fd27-11f1-a6e6-128a35d29bb7/roslaunch-db592670e640-363230.log'})
+[roslaunch][INFO] 2026-12-21 10:13:46,277: starting in server mode
+[roslaunch.parent][INFO] 2026-12-21 10:13:46,278: starting roslaunch parent run
+[roslaunch][INFO] 2026-12-21 10:13:46,278: loading roscore config file /opt/ros/noetic/etc/ros/roscore.xml
+[roslaunch][INFO] 2026-12-21 10:13:46,539: Added core node of type [rosout/rosout] in namespace [/]
+[roslaunch.pmon][INFO] 2026-12-21 10:13:46,540: start_process_monitor: creating ProcessMonitor
+[roslaunch.pmon][INFO] 2026-12-21 10:13:46,540: created process monitor <ProcessMonitor(ProcessMonitor-1, initial daemon)>
+[roslaunch.pmon][INFO] 2026-12-21 10:13:46,541: start_process_monitor: ProcessMonitor started
+[roslaunch.parent][INFO] 2026-12-21 10:13:46,541: starting parent XML-RPC server
+[roslaunch.server][INFO] 2026-12-21 10:13:46,541: starting roslaunch XML-RPC server
+[roslaunch.server][INFO] 2026-12-21 10:13:46,542: waiting for roslaunch XML-RPC server to initialize
+[xmlrpc][INFO] 2026-12-21 10:13:46,542: XML-RPC server binding to 127.0.0.1:0
+[xmlrpc][INFO] 2026-12-21 10:13:46,543: Started XML-RPC server [http://127.0.0.1:34157/]
+[xmlrpc][INFO] 2026-12-21 10:13:46,543: xml rpc node: starting XML-RPC server
+[roslaunch][INFO] 2026-12-21 10:13:46,555: started roslaunch server http://127.0.0.1:34157/
+[roslaunch.parent][INFO] 2026-12-21 10:13:46,556: ... parent XML-RPC server started
+[roslaunch][INFO] 2026-12-21 10:13:46,556: master.is_running[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:46,558: auto-starting new master
+[roslaunch][INFO] 2026-12-21 10:13:46,558: create_master_process: rosmaster, /opt/ros/noetic/share/ros, 11764, 3, None, False
+[roslaunch][INFO] 2026-12-21 10:13:46,558: process[master]: launching with args [['rosmaster', '--core', '-p', '11764', '-w', '3']]
+[roslaunch.pmon][INFO] 2026-12-21 10:13:46,558: ProcessMonitor.register[master]
+[roslaunch.pmon][INFO] 2026-12-21 10:13:46,558: ProcessMonitor.register[master] complete
+[roslaunch][INFO] 2026-12-21 10:13:46,558: process[master]: starting os process
+[roslaunch][INFO] 2026-12-21 10:13:46,558: process[master]: start w/ args [['rosmaster', '--core', '-p', '11764', '-w', '3', '__log:=/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_logs/35205ce0-fd27-11f1-a6e6-128a35d29bb7/master.log']]
+[roslaunch][INFO] 2026-12-21 10:13:46,558: process[master]: cwd will be [/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_home]
+[roslaunch][INFO] 2026-12-21 10:13:46,567: process[master]: started with pid [363301]
+[roslaunch][INFO] 2026-12-21 10:13:46,567: master.is_running[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:46,668: master.is_running[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:46,769: master.is_running[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:46,869: master.is_running[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:46,970: master.is_running[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:47,071: master.is_running[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:47,075: master.is_running[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:47,079: ROS_MASTER_URI=http://127.0.0.1:11764/
+[roslaunch][INFO] 2026-12-21 10:13:47,081: setting /run_id to 35205ce0-fd27-11f1-a6e6-128a35d29bb7
+[roslaunch][INFO] 2026-12-21 10:13:47,084: setting /roslaunch/uris/host_127_0_0_1__34157' to http://127.0.0.1:34157/
+[roslaunch][INFO] 2026-12-21 10:13:47,088: ... preparing to launch node of type [rosout/rosout]
+[roslaunch][INFO] 2026-12-21 10:13:47,088: create_node_process: package[rosout] type[rosout] machine[Machine(name[] env_loader[None] address[localhost] ssh_port[22] user[None] assignable[True] timeout[10.0])] master_uri[http://127.0.0.1:11764/]
+[roslaunch][INFO] 2026-12-21 10:13:47,088: process[rosout-1]: env[{'ROS_VERSION': '1', 'GAZEBO_MASTER_URI': 'http://127.0.0.1:11765', 'PKG_CONFIG_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/lib/pkgconfig:/opt/ros/noetic/lib/pkgconfig', 'PYTHONNOUSERSITE': '1', 'ROS_PYTHON_VERSION': '3', 'USE_XVFB': '0', 'HOSTNAME': 'db592670e640', 'ROS1_MASTER_URI': 'http://roscore:11312', '_ROS1_RUNTIME_ENV_DONE': '1', 'ROS_PACKAGE_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/share:/opt/ros/noetic/share', 'ROSLISP_PACKAGE_DIRECTORIES': '', 'PWD': '/opt/ros1-slam', 'ROS_LOG_DIR': '/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_logs', 'WS_DIR': '/opt/ros1-slam/ws', 'HOME': '/home/ros1-slam', 'GAZEBO_PLUGIN_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/lib:/opt/ros/noetic/lib', 'LANG': 'C.UTF-8', 'ROS_ETC_DIR': '/opt/ros/noetic/etc/ros', 'GAZEBO_MODEL_DATABASE_URI': '', 'ROS1_IP': '', 'ROS1_SLAM_EXTERNAL_ROOTS': '/opt/ros1-slam/thirdparty/navigation', 'CMAKE_PREFIX_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install:/opt/ros/noetic', 'GAZEBO_RESOURCE_PATH': '/usr/share/gazebo-11:/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/share', 'PYTHONPATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/lib/python3/dist-packages:/opt/ros/noetic/lib/python3/dist-packages', 'TERM': 'xterm-256color', 'ROS_HOME': '/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_home', 'DISPLAY': ':99', 'SHLVL': '1', 'ROS_MASTER_URI': 'http://127.0.0.1:11764/', 'LIBGL_ALWAYS_SOFTWARE': '1', 'LD_LIBRARY_PATH': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install/lib:/opt/ros/noetic/lib', 'LC_ALL': 'C.UTF-8', 'GAZEBO_MODEL_PATH': '/usr/share/gazebo-11/models:/opt/ros1-slam/data/maps/worlds:/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/69aedc65872daeb5fb81587477ece96ba78857e22722a683a2a183bfdb8d3efc/install/share', 'PATH': '/opt/ros/noetic/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'DEBIAN_FRONTEND': 'noninteractive', 'ROS_ROOT': '/opt/ros/noetic/share/ros', 'ROS_DISTRO': 'noetic', 'NAV_INSTALL_PREFIX': '/opt/ros1-slam/workspaces/navigation/x86_sim/linux-amd64-noetic/b56d5222fd4ca0db3bbed8e8b1becc8422743545e6b4c11019086b32590b5648/install', 'WS_ROOT': '/opt/ros1-slam', 'OLDPWD': '/opt/ros1-slam', '_': '/usr/bin/timeout', 'ROS_IP': '127.0.0.1', 'ROS_HOSTNAME': '127.0.0.1', 'PYTHONDONTWRITEBYTECODE': '1', 'ROS_LOG_FILENAME': '/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_logs/35205ce0-fd27-11f1-a6e6-128a35d29bb7/roslaunch-db592670e640-363230.log'}]
+[roslaunch][INFO] 2026-12-21 10:13:47,180: process[rosout-1]: args[['/opt/ros/noetic/lib/rosout/rosout', '__name:=rosout']]
+[roslaunch][INFO] 2026-12-21 10:13:47,180: ... created process [rosout-1]
+[roslaunch.pmon][INFO] 2026-12-21 10:13:47,180: ProcessMonitor.register[rosout-1]
+[roslaunch.pmon][INFO] 2026-12-21 10:13:47,180: ProcessMonitor.register[rosout-1] complete
+[roslaunch][INFO] 2026-12-21 10:13:47,180: ... registered process [rosout-1]
+[roslaunch][INFO] 2026-12-21 10:13:47,180: process[rosout-1]: starting os process
+[roslaunch][INFO] 2026-12-21 10:13:47,181: process[rosout-1]: start w/ args [['/opt/ros/noetic/lib/rosout/rosout', '__name:=rosout', '__log:=/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_logs/35205ce0-fd27-11f1-a6e6-128a35d29bb7/rosout-1.log']]
+[roslaunch][INFO] 2026-12-21 10:13:47,181: process[rosout-1]: cwd will be [/tmp/final6_matrix/r1/pct_scan_planner/result.trace.json.runtime/ros_home]
+[roslaunch][INFO] 2026-12-21 10:13:47,189: process[rosout-1]: started with pid [363438]
+[roslaunch][INFO] 2026-12-21 10:13:47,189: ... successfully launched [rosout-1]
+[roslaunch][INFO] 2026-12-21 10:13:47,190: load_parameters starting ...
+[roslaunch][INFO] 2026-12-21 10:13:47,195: ... load_parameters complete
+[roslaunch][INFO] 2026-12-21 10:13:47,196: launch_nodes: launching local nodes ...
+[roslaunch][INFO] 2026-12-21 10:13:47,196: ... launch_nodes complete
+[roslaunch.pmon][INFO] 2026-12-21 10:13:47,196: registrations completed <ProcessMonitor(ProcessMonitor-1, started daemon 137099697190656)>
+[roslaunch.parent][INFO] 2026-12-21 10:13:47,196: ... roslaunch parent running, waiting for process exit
+[roslaunch][INFO] 2026-12-21 10:13:47,196: spin
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,291: ProcessMonitor.shutdown <ProcessMonitor(ProcessMonitor-1, started daemon 137099697190656)>
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,361: ProcessMonitor._post_run <ProcessMonitor(ProcessMonitor-1, started daemon 137099697190656)>
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,362: ProcessMonitor._post_run <ProcessMonitor(ProcessMonitor-1, started daemon 137099697190656)>: remaining procs are [<roslaunch.nodeprocess.LocalProcess object at 0x7cb199d3b940>, <roslaunch.nodeprocess.LocalProcess object at 0x7cb199d3b6d0>]
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,365: ProcessMonitor exit: killing rosout-1
+[roslaunch][INFO] 2026-12-21 10:14:31,365: [rosout-1] killing on exit
+[roslaunch][INFO] 2026-12-21 10:14:31,365: process[rosout-1]: killing os process with pid[363438] pgid[363438]
+[roslaunch][INFO] 2026-12-21 10:14:31,365: [rosout-1] sending SIGINT to pgid [363438]
+[roslaunch][INFO] 2026-12-21 10:14:31,365: [rosout-1] sent SIGINT to pgid [363438]
+[roslaunch][INFO] 2026-12-21 10:14:31,666: process[rosout-1]: SIGINT killed with return value 0
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,667: ProcessMonitor exit: killing master
+[roslaunch][INFO] 2026-12-21 10:14:31,667: [master] killing on exit
+[roslaunch][INFO] 2026-12-21 10:14:31,667: process[master]: killing os process with pid[363301] pgid[363301]
+[roslaunch][INFO] 2026-12-21 10:14:31,667: [master] sending SIGINT to pgid [363301]
+[roslaunch][INFO] 2026-12-21 10:14:31,667: [master] sent SIGINT to pgid [363301]
+[roslaunch][INFO] 2026-12-21 10:14:31,868: process[master]: SIGINT killed with return value 0
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,868: ProcessMonitor exit: cleaning up data structures and signals
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,868: ProcessMonitor exit: pmon has shutdown
+[roslaunch][INFO] 2026-12-21 10:14:31,869: process monitor is done spinning, initiating full shutdown
+[roslaunch][INFO] 2026-12-21 10:14:31,869: runner.stop()
+[roslaunch][INFO] 2026-12-21 10:14:31,869: shutting down processing monitor...
+[roslaunch][INFO] 2026-12-21 10:14:31,869: shutting down processing monitor <ProcessMonitor(ProcessMonitor-1, stopped daemon 137099697190656)>
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,869: ProcessMonitor.shutdown <ProcessMonitor(ProcessMonitor-1, stopped daemon 137099697190656)>
+[roslaunch][INFO] 2026-12-21 10:14:31,869: ... shutting down processing monitor complete
+[roslaunch][INFO] 2026-12-21 10:14:31,869: done
+[roslaunch.pmon][INFO] 2026-12-21 10:14:31,870: ProcessMonitor.shutdown <ProcessMonitor(ProcessMonitor-1, stopped daemon 137099697190656)>
+[rospy.core][INFO] 2026-12-21 10:14:31,870: signal_shutdown [atexit]
