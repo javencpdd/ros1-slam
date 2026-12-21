@@ -51,14 +51,33 @@ from local_motion.base import (
 
 def view_edge_ok(view_index, resolution, source_sid, source_point,
                  target_sid, target_point):
-    """Cross-surface local transitions must be passable in the bound view."""
+    """Cross-surface local transitions must be passable in the bound view.
+
+    The local lattice can be coarser than the view grid, so a single step can
+    span several cells; accept a passable directed view edge whose two cells
+    both lie inside the swept cell bounding box of this transition.
+    """
     if view_index is None or source_sid == target_sid:
         return True
     def cell(point):
         return (int(math.floor(point[0] / resolution + 1e-9)),
                 int(math.floor(point[1] / resolution + 1e-9)))
-    return view_index.edge_passable(source_sid, cell(source_point),
-                                    target_sid, cell(target_point))
+    source_cell = cell(source_point)
+    target_cell = cell(target_point)
+    if view_index.edge_passable(source_sid, source_cell,
+                                target_sid, target_cell):
+        return True
+    x0, x1 = sorted((source_cell[0], target_cell[0]))
+    y0, y1 = sorted((source_cell[1], target_cell[1]))
+    for (from_sid, from_cell, to_sid, to_cell), edge in (
+            getattr(view_index, 'edges', {}) or {}).items():
+        if (from_sid != source_sid or to_sid != target_sid
+                or not edge.get('passable')):
+            continue
+        if (x0 <= from_cell[0] <= x1 and y0 <= from_cell[1] <= y1
+                and x0 <= to_cell[0] <= x1 and y0 <= to_cell[1] <= y1):
+            return True
+    return False
 
 
 def _profile_limits(robot_profile, config):
