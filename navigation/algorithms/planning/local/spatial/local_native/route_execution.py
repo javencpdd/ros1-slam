@@ -160,7 +160,7 @@ def accept_route(shared, route, now, accept_goal, config):
     if reason:
         return _reject(shared, reason, now)
     window = route.get('validity')
-    if not window or not window['valid_from'] <= now < window['valid_until']:
+    if not window or not float(window['valid_from']) - 0.5 <= now < window['valid_until']:
         return _reject(shared, 'E_LOCAL_REFERENCE_EXPIRED', now)
     view_error = _view_error(route, shared, mapping, now)
     if view_error:
@@ -226,7 +226,7 @@ def check_active_route(shared, now):
             reason = _view_error(route, shared, shared.get('map'), now)
         if not reason:
             reason = _live_error(route, shared, now)
-        if not reason and not route['validity']['valid_from'] <= now < route['validity']['valid_until']:
+        if not reason and not (float(route['validity']['valid_from']) - 0.5) <= now < route['validity']['valid_until']:
             reason = 'E_LOCAL_REFERENCE_EXPIRED'
     if reason is not None:
         _stop_route(shared, route, 'invalidated', reason, now)

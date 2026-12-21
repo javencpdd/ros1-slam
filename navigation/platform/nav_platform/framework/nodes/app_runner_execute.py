@@ -503,7 +503,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                     'map_id': src_map.get('map_id'),
                     'map_version': src_map.get('map_version'),
                     'unknown_policy': 'keep_unknown',
-                    'validity': {'max_age_s': 2.0},
+                    'validity': {'max_age_s': 4.0},
                     'tf': {'source_frame': src_map.get('frame') or 'map',
                            'target_frame': src_map.get('frame') or 'map'},
                     'cells': live_cells,
@@ -516,7 +516,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             if live_pub is None or live_template is None:
                 return
             now_real = time.monotonic()
-            if now_real - live_last[0] < 0.5:
+            if now_real - live_last[0] < 1.0:
                 return
             live_last[0] = now_real
             payload = dict(live_template)

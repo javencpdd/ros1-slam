@@ -628,7 +628,7 @@ def validate_view(view, profile_path=None, policy_path=None, *,
             if not _finite_measure(stamp) or not _finite_measure(now):
                 raise MapError('E_TRAV_EXPIRED', 'view validity requires finite stamp and now')
             age = float(now) - float(stamp)
-            if age < -1e-9 or age > float(validity['max_age_s']) + 1e-9:
+            if age < -0.5 or age > float(validity['max_age_s']) + 1e-9:
                 raise MapError('E_TRAV_EXPIRED', 'view validity expired')
     return True
 

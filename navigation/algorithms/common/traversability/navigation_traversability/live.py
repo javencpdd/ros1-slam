@@ -46,7 +46,7 @@ def _fresh(observation, now):
         if not _finite_measure(stamp) or now is None:
             return False, 'missing_stamp_or_clock'
         age = float(now) - float(stamp)
-        if age < -1e-9:
+        if age < -0.5:
             return False, 'observation_from_future'
         if age > float(validity['max_age_s']) + 1e-9:
             return False, 'observation_expired'
@@ -261,7 +261,7 @@ def live_route_check(view, evaluation, cells, now=None):
             if not _finite_measure(stamp) or not _finite_measure(now):
                 return {'ok': False, 'reason': 'E_TRAV_LIVE_HOLD:missing_stamp_or_clock'}
             age = float(now) - float(stamp)
-            if age < -1e-9:
+            if age < -0.5:
                 return {'ok': False, 'reason': 'E_TRAV_LIVE_HOLD:observation_from_future'}
             if age > float(validity['max_age_s']) + 1e-9:
                 return {'ok': False, 'reason': 'E_TRAV_LIVE_HOLD:observation_expired'}

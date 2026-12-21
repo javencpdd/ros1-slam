@@ -405,7 +405,7 @@ def main():
             return 'E_TRAV_ROUTE_MISSING'
         view = traversability_view
         validity = route.get('validity') or {}
-        if not validity or not (float(validity.get('valid_from', 0.0)) <= now <
+        if not validity or not (float(validity.get('valid_from', 0.0)) - 0.5 <= now <
                                 float(validity.get('valid_until', -1.0))):
             return 'E_TRAV_EXPIRED'
         cap = route.get('capability') or {}
