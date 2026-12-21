@@ -115,12 +115,6 @@ class LatchedTest(unittest.TestCase):
         self.assertEqual(gr.INTERFACES['loc'][0][1], 'stream')
 
 
-class IncludeTest(unittest.TestCase):
-    def test_far_include_nodes_are_explicit_names(self):
-        # FAR 的真实节点与实例 namespace 无关，必须按名字登记
-        self.assertIn('/far_planner', gr.INCLUDE_NODES['far_stack.launch'])
-        self.assertIn('/nav_global_far', gr.INCLUDE_NODES['far_stack.launch'])
-
 
 if __name__ == '__main__':
     unittest.main()

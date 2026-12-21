@@ -24,7 +24,7 @@ hold_topic: /robot/supervisor/hold   # std_msgs/Bool；true 时无视各源直�
 #   navigation 源 = M4 输出（C7 relay 目标，固定名）；estop 源为急停注入位（发布者保证语义）。
 sources:
   - {name: estop,      topic: /robot/safety/estop_cmd_vel,  priority: 1, timeout_s: 0.5}
-  # cancel：任务取消期间由 scan_bt_bridge 以 ≥2 Hz 发零速（0.5 s 超时淘汰），
+  # cancel：任务取消期间由取消源以 ≥2 Hz 发零速（0.5 s 超时淘汰），
   # 只在显式新任务到达时释放；语义＝任务取消，不是急停（T-20261208-45）。
   - {name: cancel,     topic: /robot/safety/cancel_cmd_vel, priority: 2, timeout_s: 0.5}
   - {name: teleop_joy, topic: /robot/teleop/joy_cmd_vel,   priority: 3, timeout_s: 0.5}

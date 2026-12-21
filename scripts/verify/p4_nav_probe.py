@@ -69,8 +69,7 @@ class Probe(object):
             else:
                 rospy.logerr('位姿话题 %s 类型未知（未发布？），本探针不会订阅任何类型', pose_topic)
         # ★BT 的到达事件在 `/nav/bt/status`（std_msgs/String + JSON）里★，字段 `last_event`/`goal_outcome`
-        # 取 "reached"。`/nav/bt/arrived` 是 far_stack 里 FAR 适配器的专用话题，support 组合没有它，
-        # 用那条会永远判 False（会误伤已通过的基线）。
+        # 取 "reached"；不能改用已不存在的后端专用话题，否则会永远判 False（误伤已通过的基线）。
         rospy.Subscriber('/nav/bt/status', String, self.on_arrived, queue_size=10)
         rospy.Subscriber('/sim/odom_gt', Odometry, self.on_gt, queue_size=20)
         rospy.Subscriber('/cmd_vel', Twist, self.on_cmd, queue_size=20)

@@ -138,9 +138,6 @@ x-ros-base: &ros-base
     - ../.git:/opt/ros1-slam/.git:ro
     - ../tooling:/opt/ros1-slam/tooling
     - ../tooling:/home/ros1-slam/tooling
-    # 2026-12-16（T-20261216-05）：far_planner/visibility_graph_msg 已内迁至
-    # navigation/algorithms/planning/global/spatial，随 target 构建闭包安装；
-    # 不再挂载 /home/jack/far_overlay 仓外 overlay。
     # ---- 编译产物：宿主机 /data 持久化（2026-12-17 起，不再使用命名卷）----
     # 迁移前为 docker_ros1_x86_sim_{build,devel,install,profiles}；旧卷保留作回滚。
     - ${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/build:/opt/ros1-slam/ws/build

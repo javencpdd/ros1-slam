@@ -36,10 +36,6 @@ _ROLE_ALGORITHMS = {
     'global': (
         ('support', 'Support 3D 支撑图', ('nav.fw.global3d_topic',)),
         ('pct', 'PCT 断层（洁净室 CPU）', ('nav.fw.global_pct',)),
-        ('far', 'FAR（滚动航点）', ('nav.fw.global_far',)),
-        ('far_scan', 'FAR 全局（滚动航点，SCAN 参考路径）', ('nav.fw.global_far',)),
-        ('hdl_arrival005', 'HDL arrival005 全局链', ('nav.fw.global3d_topic',)),
-        ('scan_internal', 'SCAN 内置 A*/参考路径', ('nav.local_planner.scan_planner',)),
     ),
     'local': (
         ('local_native', 'local_native（3D 步进规划）', ('nav.fw.local_native',)),

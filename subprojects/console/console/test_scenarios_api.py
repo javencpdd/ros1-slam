@@ -48,11 +48,7 @@ class ScenariosApiTest(AgentServerTestCase):
         by_id = {item['id']: item for item in payload['scenarios']}
         self.assertIn('two_floor', by_id)
         self.assertIn('p4_hdl', by_id)
-        self.assertIn('far_scan', by_id)
-        self.assertIn('p4_hdl_suite', by_id)
-        self.assertEqual([case['id'] for case in by_id['p4_hdl_suite']['cases']], ['suite'])
-        self.assertEqual(by_id['p4_hdl_suite']['modes'], ['execute'])
-        self.assertIn('hdl_arrival005', {o['id'] for o in by_id['p4_hdl_suite']['roles']['global']})
+        self.assertEqual(set(by_id), {'two_floor', 'p4_hdl'})
         for item in by_id.values():
             self.assertNotIn('orchestrators', item)
             for case in item['cases']:
@@ -60,16 +56,7 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertEqual({item['id'] for item in by_id['two_floor']['algorithms']},
                          {'support', 'pct'})
         self.assertEqual({item['id'] for item in by_id['p4_hdl']['algorithms']},
-                         {'support', 'far'})
-        self.assertEqual({item['id'] for item in by_id['far_scan']['algorithms']},
-                         {'far_scan'})
-        self.assertEqual([case['id'] for case in by_id['far_scan']['cases']], ['m1_official'])
-        self.assertEqual(by_id['far_scan']['modes'], ['execute'])
-        self.assertEqual(by_id['far_scan']['bt_trees'], ['navigate_with_planner.xml'])
-        self.assertIn('faster_lio', {o['id'] for o in by_id['far_scan']['roles']['mapping']})
-        self.assertIn('mcl_3dl', {o['id'] for o in by_id['far_scan']['roles']['localization']})
-        self.assertIn('far_scan', {o['id'] for o in by_id['far_scan']['roles']['global']})
-        self.assertIn('scan_planner', {o['id'] for o in by_id['far_scan']['roles']['local']})
+                         {'support'})
         self.assertIn('support', {o['id'] for o in by_id['p4_hdl']['roles']['global']})
         self.assertIn('scan_planner', {o['id'] for o in by_id['two_floor']['roles']['local']})
         self.assertEqual(by_id['two_floor']['bt_trees'], ['navigate_with_planner.xml'])
@@ -114,35 +101,20 @@ class ScenariosApiTest(AgentServerTestCase):
         for over in ({'scenario': 'unknown'}, {'case': 'inspection'},
                      {'bt_tree': 'missing.xml'}, {'bt_tree': 'x;rm'},
                      {'bt_tree': 'navigate_single_goal.xml'},
-                     {'orchestrator': 'direct'}, {'orchestrator': 'magic'}, {'algorithm': 'far'},
+                     {'orchestrator': 'direct'}, {'orchestrator': 'magic'}, {'algorithm': 'missing'},
+                     {'algorithm': 'far'},
                      {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'support',
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'plan'},
                      {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'pct',
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute'},
-                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
-                      'mode': 'plan'},
-                     {'scenario': 'far_scan', 'case': 'unknown', 'orchestrator': 'bt',
-                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
-                      'mode': 'execute'},
-                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-                      'algorithm': 'support', 'bt_tree': 'navigate_with_planner.xml',
-                      'mode': 'execute'},
-                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
-                      'mode': 'execute', 'roles': {'mapping': 'bad'}},
-                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
-                      'mode': 'execute', 'roles': {'global': 'support'}},
-                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
-                      'mode': 'execute', 'roles': {'unknown': 'x'}},
-                     {'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-                      'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
-                      'mode': 'execute', 'roles': 'bad'},
-                     {'scenario': 'p4_hdl_suite', 'case': 'suite', 'orchestrator': 'bt',
-                      'algorithm': 'hdl_arrival005', 'bt_tree': 'navigate_with_planner.xml',
-                      'mode': 'plan'},
+                     {'scenario': 'scan_nav', 'case': 'ramp', 'algorithm': 'support',
+                      'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute'},
+                     {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'support',
+                      'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',
+                      'roles': {'mapping': 'bad'}},
+                     {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'support',
+                      'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',
+                      'roles': {'unknown': 'x'}},
                      {'mode': 'execute', 'window_id': 'not-registered'},
                      {'mode': 'execute', 'window_id': 'bad id;rm'}):
             code, payload = request('POST', url, self.body(key='scenario-key-bad-' + str(len(over)), **over))
@@ -183,8 +155,6 @@ class ScenariosApiTest(AgentServerTestCase):
             {'traversability_view': 'tm-missing'},
             {'traversability_view': 'x;rm'},
             {'case': 'blocked', 'traversability_view': 'tm-ceab888e5f5f1869'},
-            {'scenario': 'scan_nav', 'case': 'ramp', 'algorithm': 'scan_internal',
-             'mode': 'execute', 'traversability_view': 'tm-ceab888e5f5f1869'},
         ]
         for index, over in enumerate(bad_cases):
             with self.assertRaises(scenarios.ScenarioError):
@@ -196,7 +166,7 @@ class ScenariosApiTest(AgentServerTestCase):
         catalog = scenarios.load_catalog(REPO)
         p4 = scenarios.validate_request({
             'scenario': 'p4_hdl', 'case': 'nav', 'orchestrator': 'bt',
-            'algorithm': 'far', 'bt_tree': 'navigate_with_planner.xml',
+            'algorithm': 'support', 'bt_tree': 'navigate_with_planner.xml',
             'mode': 'execute', 'idempotency_key': 'scenario-key-p4',
         }, catalog=catalog, root=REPO)
         plan = scenarios.build_dispatch(
@@ -205,7 +175,7 @@ class ScenariosApiTest(AgentServerTestCase):
         joined = ' '.join(plan['argv'])
         self.assertIn('docker', plan['argv'][0])
         self.assertIn('p4_regression.sh', joined)
-        self.assertIn('graph_3d_m1_hdl_bt_far.yaml', joined)
+        self.assertIn('graph_3d_m1_hdl_bt.yaml', joined)
         self.assertIn('GRAPH=', joined)
         self.assertIn('EV_ROOT=', joined)
         two = dict(p4, scenario='two_floor', case='upstairs', algorithm='pct',
@@ -219,103 +189,6 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('--bt-tree navigate_with_planner.xml', joined)
         self.assertIn('--window-id win-1', joined)
         self.assertIn('--execute', joined)
-
-    def test_command_builder_scan_nav_uses_profile_and_estimator(self):
-        catalog = scenarios.load_catalog(REPO)
-        req = scenarios.validate_request({
-            'scenario': 'scan_nav', 'case': 'ramp', 'algorithm': 'scan_internal',
-            'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',
-            'idempotency_key': 'scenario-key-scannav', 'roles': {'mapping': 'faster_lio'},
-        }, catalog=catalog, root=REPO)
-        plan = scenarios.build_dispatch(
-            req, root=REPO, data_dir=REPO / 'data/console',
-            run_id='run-20261221-scannav-01', container_root='/opt/ros1-slam')
-        joined = ' '.join(plan['argv'])
-        self.assertEqual(plan['argv'][:4], ['docker', 'exec', 'ros1-slam-sim', 'bash'])
-        self.assertIn('v_scan_bt.sh', joined)
-        self.assertIn('SCAN_BT_PROFILE=ramp', joined)
-        self.assertIn('SCAN_BT_ESTIMATOR=faster_lio', joined)
-        self.assertEqual(plan['roles']['local'], 'scan_planner')
-
-    def test_command_builder_far_scan_uses_sim_container_and_env_gen(self):
-        from unittest import mock
-        catalog = scenarios.load_catalog(REPO)
-        req = scenarios.validate_request({
-            'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-            'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
-            'mode': 'execute', 'idempotency_key': 'scenario-key-farscan',
-        }, catalog=catalog, root=REPO)
-        with mock.patch.dict(os.environ, {'FAR_SCAN_INSTALL_PREFIX':
-                                          '/opt/ros1-slam/workspaces/gen/install'}):
-            plan = scenarios.build_dispatch(
-                req, root=REPO, data_dir=REPO / 'data/console',
-                run_id='run-20261218-far001', container_root='/opt/ros1-slam')
-        joined = ' '.join(plan['argv'])
-        self.assertEqual(plan['argv'][:4], ['docker', 'exec', 'ros1-slam-sim', 'bash'])
-        self.assertIn('v_scan_far.sh', joined)
-        self.assertIn('FAR_SCAN_ROOT=/opt/ros1-slam', joined)
-        self.assertIn('FAR_SCAN_RUN=/opt/ros1-slam/data/console/scenario_runs/'
-                      'run-20261218-far001/far_scan', joined)
-        self.assertIn('FAR_SCAN_ROS_PORT=11323', joined)
-        self.assertIn('FAR_SCAN_GAZEBO_PORT=11355', joined)
-        self.assertIn('FAR_SCAN_INSTALL_PREFIX=/opt/ros1-slam/workspaces/gen/install', joined)
-        self.assertIn('FAR_SCAN_ESTIMATOR=super_lio', joined)
-        self.assertEqual(plan['install_prefix'], '/opt/ros1-slam/workspaces/gen/install')
-        self.assertEqual(plan['roles']['mapping'], 'super_lio')
-        fast_req = scenarios.validate_request({
-            'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-            'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
-            'mode': 'execute', 'idempotency_key': 'scenario-key-farscan-fast',
-            'roles': {'mapping': 'faster_lio'},
-        }, catalog=catalog, root=REPO)
-        fast_plan = scenarios.build_dispatch(
-            fast_req, root=REPO, data_dir=REPO / 'data/console',
-            run_id='run-20261218-far004', container_root='/opt/ros1-slam')
-        self.assertIn('FAR_SCAN_ESTIMATOR=faster_lio', ' '.join(fast_plan['argv']))
-        self.assertEqual(fast_plan['roles']['mapping'], 'faster_lio')
-        self.assertEqual(plan['output_path'], str(
-            REPO / 'data/console/scenario_runs/run-20261218-far001/far_scan/probe.json'))
-        with mock.patch.dict(os.environ, {'FAR_SCAN_INSTALL_PREFIX': ''}):
-            plain = scenarios.build_dispatch(
-                req, root=REPO, data_dir=REPO / 'data/console',
-                run_id='run-20261218-far002', container_root='/opt/ros1-slam')
-        self.assertNotIn('FAR_SCAN_INSTALL_PREFIX=', ' '.join(plain['argv']))
-        self.assertEqual(plain['install_prefix'], 'container-default')
-        wrong = dict(req, case='unknown')
-        with self.assertRaises(scenarios.ScenarioError):
-            scenarios.build_dispatch(
-                wrong, root=REPO, data_dir=REPO / 'data/console',
-                run_id='run-20261218-far003', container_root='/opt/ros1-slam')
-
-    def test_command_builder_p4_hdl_suite_prepares_chain_whitelist(self):
-        from unittest import mock
-        catalog = scenarios.load_catalog(REPO)
-        req = scenarios.validate_request({
-            'scenario': 'p4_hdl_suite', 'case': 'suite', 'orchestrator': 'bt',
-            'algorithm': 'hdl_arrival005', 'bt_tree': 'navigate_with_planner.xml',
-            'mode': 'execute', 'idempotency_key': 'scenario-key-p4suite',
-        }, catalog=catalog, root=REPO)
-        with mock.patch.dict(os.environ, {'HDL_INSTALL_PREFIX':
-                                          '/opt/ros1-slam/workspaces/gen/install'}):
-            plan = scenarios.build_dispatch(
-                req, root=REPO, data_dir=REPO / 'data/console',
-                run_id='run-20261219-p4suite', container_root='/opt/ros1-slam')
-        joined = ' '.join(plan['argv'])
-        self.assertEqual(plan['argv'][:4], ['docker', 'exec', 'ros1-slam-sim-viz', 'bash'])
-        self.assertIn('scripts/verify/p4_hdl_suite.sh', joined)
-        self.assertIn('P4_SUITE_ROOT=/opt/ros1-slam', joined)
-        self.assertIn('P4_SUITE_RUN=/opt/ros1-slam/data/console/scenario_runs/'
-                      'run-20261219-p4suite/p4_suite', joined)
-        self.assertIn('P4_SUITE_INSTALL_PREFIX=/opt/ros1-slam/workspaces/gen/install', joined)
-        self.assertEqual(plan['install_prefix'], '/opt/ros1-slam/workspaces/gen/install')
-        self.assertEqual(plan['output_path'], str(
-            REPO / 'data/console/scenario_runs/run-20261219-p4suite/p4_suite/suite_summary.json'))
-        with mock.patch.dict(os.environ, {'HDL_INSTALL_PREFIX': ''}):
-            plain = scenarios.build_dispatch(
-                req, root=REPO, data_dir=REPO / 'data/console',
-                run_id='run-20261219-p4suite2', container_root='/opt/ros1-slam')
-        self.assertNotIn('P4_SUITE_INSTALL_PREFIX=', ' '.join(plain['argv']))
-        self.assertEqual(plain['install_prefix'], 'container-default')
 
     def test_dispatch_idempotency_and_single_active_run_conflict(self):
         import tempfile
@@ -336,9 +209,10 @@ class ScenariosApiTest(AgentServerTestCase):
                 }
 
             body = {
-                'scenario': 'far_scan', 'case': 'm1_official', 'orchestrator': 'bt',
-                'algorithm': 'far_scan', 'bt_tree': 'navigate_with_planner.xml',
+                'scenario': 'two_floor', 'case': 'upstairs',
+                'algorithm': 'support', 'bt_tree': 'navigate_with_planner.xml',
                 'mode': 'execute', 'idempotency_key': 'scenario-key-active-01',
+                'window_id': 'T20261219-BT-upstairs', 'port': 11657,
             }
             with mock.patch.object(agent.paths, 'DATA_DIR', data), \
                     mock.patch.object(agent, 'DIR', tmp), \
@@ -350,8 +224,8 @@ class ScenariosApiTest(AgentServerTestCase):
                     self.assertEqual(code, 202, first)
                     self.assertEqual(first['run']['install_prefix'],
                                      '/opt/ros1-slam/workspaces/gen/install')
-                    self.assertEqual(first['run']['roles']['mapping'], 'super_lio')
-                    self.assertEqual(first['run']['roles']['global'], 'far_scan')
+                    self.assertEqual(first['run']['roles']['mapping'], 'prebuilt_map')
+                    self.assertEqual(first['run']['roles']['global'], 'support')
                     run_id = first['run']['run_id']
                     code, dup = agent.dispatch_scenario('127.0.0.1', body)
                     self.assertEqual(code, 200)

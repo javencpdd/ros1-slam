@@ -5,7 +5,7 @@
 required 节点退出就把整个 launch 带走。所以"未标定必须阻断"成立的条件是两件事同时成立：
   ① 本进程真的返回非零；
   ② launch 里确实写了 required="true"（有静态用例钉住这一条，见
-     framework/tests/test_real_preflight.py）。
+     scripts/verify/test_real_preflight_blocking.py）。
 另外它**常驻**而不是一次性退出：既能让 required 语义可用（正常退出也会带走整窗），
 又能定期复核——有人热改参数把阈值改回占位，同样会被带走。
 

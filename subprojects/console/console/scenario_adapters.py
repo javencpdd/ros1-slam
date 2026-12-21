@@ -12,28 +12,10 @@ SUPPORTED = {
         'global': ('support', 'pct'),
         'local': ('local_native', 'scan_planner'),
     },
-    'far_scan': {
-        'mapping': ('super_lio', 'faster_lio'),
-        'localization': ('mcl_3dl',),
-        'global': ('far_scan',),
-        'local': ('scan_planner',),
-    },
-    'scan_nav': {
-        'mapping': ('super_lio', 'faster_lio'),
-        'localization': ('lio',),
-        'global': ('scan_internal',),
-        'local': ('scan_planner',),
-    },
     'p4_hdl': {
         'mapping': ('prebuilt_map',),
         'localization': ('hdl',),
-        'global': ('support', 'far'),
-        'local': ('local_native',),
-    },
-    'p4_hdl_suite': {
-        'mapping': ('prebuilt_map',),
-        'localization': ('hdl',),
-        'global': ('hdl_arrival005',),
+        'global': ('support',),
         'local': ('local_native',),
     },
 }
@@ -51,10 +33,7 @@ VIEW_ADAPTERS = {
             'blocked': None,
         },
     },
-    'far_scan': {'supported': False, 'required': False, 'registry': None, 'cases': {}},
-    'scan_nav': {'supported': False, 'required': False, 'registry': None, 'cases': {}},
     'p4_hdl': {'supported': False, 'required': False, 'registry': None, 'cases': {}},
-    'p4_hdl_suite': {'supported': False, 'required': False, 'registry': None, 'cases': {}},
 }
 
 

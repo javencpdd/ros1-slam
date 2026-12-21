@@ -47,18 +47,17 @@
 | 类型 | 位置 |
 | --- | --- |
 | 传统启动 | [`bringup/launch/`](navigation/robots/bringup/launch/) 的 `mode_sim_bt.launch`（3D 主链入口）、`mode_mapping.launch`、`mode_localize.launch`；2D 导航 launch 已随 R3-06F 退役 |
-| 装配图和本机模板 | [`nav_platform/configs/robot/`](navigation/platform/nav_platform/configs/robot/) 的 `graph_3d_robot_bt.yaml`、`graph_3d_robot_far.yaml`、`local_native.yaml` |
+| 装配图和本机模板 | [`nav_platform/configs/robot/`](navigation/platform/nav_platform/configs/robot/) 的 `graph_3d_robot_bt.yaml`、`local_native.yaml` |
 | 组件声明与仿真 app | [manifest 目录](navigation/platform/nav_platform/framework/fixtures/manifests/) · [app 目录](navigation/platform/nav_platform/framework/fixtures/apps/) |
 | 地图与本机覆盖 | [地图登记模板](data/maps/registry.template.json)。各机独立维护地图与 `*.local.app.yaml`。 |
 
-在仿真环境中，`mode_sim_bt.launch` 的 `global_backend` 可选 Support 或 FAR。Support 使用仓内支撑图规划器。FAR 使用第三方 overlay，需要显式传入到达反馈话题。
+在仿真环境中，`mode_sim_bt.launch` 固定使用仓内 Support 支撑图全局规划器。
 
 ```bash
-roslaunch bringup mode_sim_bt.launch global_backend:=support
-roslaunch bringup mode_sim_bt.launch global_backend:=far arrival_topic:=/nav/bt/arrived
+roslaunch bringup mode_sim_bt.launch
 ```
 
-基于 graph 的 Assembly 装配会拒绝 FAR 与需要目标层选择能力的组合。[FAR 实载与适用范围](note/进度/00_专题/00_v9.1_R3-01_正式L1复核_四轮_2026-12-03.md)
+基于 graph 的 Assembly 装配会拒绝不声明目标层选择能力的规划器与需要目标层选择能力的任务组合。
 
 ## 构建与验证
 

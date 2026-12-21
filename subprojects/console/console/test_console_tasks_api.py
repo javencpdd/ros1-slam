@@ -46,8 +46,7 @@ class TestTasksApiTest(AgentServerTestCase):
         fixed = {task['id']: task for task in payload['fixed']}
         self.assertEqual(list(fixed), [
             'two_floor_upstairs', 'two_floor_downstairs', 'two_floor_upper_detour',
-            'two_floor_blocked', 'p4_hdl_suite', 'far_scan_m1',
-            'scan_nav_flat', 'scan_nav_ramp',
+            'two_floor_blocked',
             'sim_world_test_yard', 'sim_world_nist_s020x170', 'loc_sim_hdl',
             'r5_gate', 'r5_matrix'])
         upstairs = fixed['two_floor_upstairs']
@@ -56,7 +55,6 @@ class TestTasksApiTest(AgentServerTestCase):
                           'bt_tree', 'visualize'])
         self.assertIn('scan_planner', [opt['id'] for opt in upstairs['params'][3]['options']])
         self.assertIn('faster_lio', [opt['id'] for opt in upstairs['params'][0]['options']])
-        self.assertEqual(fixed['p4_hdl_suite']['params'][0]['id'], 'visualize')
         self.assertEqual([p['id'] for p in fixed['sim_world_test_yard']['params']],
                          ['duration_s', 'record_bag'])
         self.assertEqual([p['id'] for p in fixed['sim_world_nist_s020x170']['params']],
@@ -112,7 +110,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertNotIn('initial_pose', default['scenario_request'])
         self.assertEqual(default['scenario_request']['roles']['global'], 'support')
 
-    def test_prepare_two_floor_scan_local_and_scan_nav(self):
+    def test_prepare_two_floor_scan_local(self):
         prepared = test_tasks.prepare_dispatch({
             'flow': 'fixed', 'idempotency_key': 'key-fixed-scan-up-01',
             'task_id': 'two_floor_upstairs',
@@ -123,13 +121,6 @@ class TestTasksApiTest(AgentServerTestCase):
         req = prepared['scenario_request']
         self.assertEqual(req['roles']['local'], 'scan_planner')
         self.assertEqual(req['roles']['mapping'], 'prebuilt_map')
-        scan = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-scan-flat-01',
-            'task_id': 'scan_nav_flat',
-        }, root=REPO)
-        self.assertEqual(scan['scenario_request']['scenario'], 'scan_nav')
-        self.assertEqual(scan['scenario_request']['case'], 'flat')
-        self.assertEqual(scan['scenario_request']['roles']['local'], 'scan_planner')
         with self.assertRaisesRegex(test_tasks.TaskError, 'no .* adapter'):
             test_tasks.prepare_dispatch({
                 'flow': 'fixed', 'idempotency_key': 'key-fixed-bad-local-01',
@@ -181,20 +172,7 @@ class TestTasksApiTest(AgentServerTestCase):
             with self.assertRaises(test_tasks.TaskError, msg=body):
                 test_tasks.prepare_dispatch(body, root=REPO)
 
-    def test_prepare_fixed_p4_far_and_r5(self):
-        p4 = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-p4-suite-01',
-            'task_id': 'p4_hdl_suite', 'params': {'visualize': False},
-        }, root=REPO)
-        self.assertEqual(p4['scenario_request']['scenario'], 'p4_hdl_suite')
-        far = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-far-m1-01',
-            'task_id': 'far_scan_m1',
-            'params': {'mapping': 'faster_lio', 'localization': 'mcl_3dl',
-                       'global': 'far_scan', 'local': 'scan_planner', 'visualize': False},
-        }, root=REPO)
-        self.assertEqual(far['scenario_request']['roles']['mapping'], 'faster_lio')
-        self.assertEqual(far['scenario_request']['scenario'], 'far_scan')
+    def test_prepare_fixed_r5(self):
         gate = test_tasks.prepare_dispatch({
             'flow': 'fixed', 'idempotency_key': 'key-r5-gate-01', 'task_id': 'r5_gate',
         }, root=REPO)
@@ -231,9 +209,10 @@ class TestTasksApiTest(AgentServerTestCase):
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0002', 'task_id': 'r5_gate',
              'params': {'unknown': 1}},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0003', 'task_id': 'two_floor_upstairs',
-             'params': {'global': 'far', 'local': 'local_native', 'localization': 'carrier',
+             'params': {'global': 'missing', 'local': 'local_native', 'localization': 'carrier',
                         'initial_pose': '5,1,0,0', 'bt_tree': 'navigate_with_planner.xml',
                         'visualize': False}},
+            {'flow': 'fixed', 'idempotency_key': 'key-bad-0003b', 'task_id': 'p4_hdl_suite'},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0004', 'task_id': 'two_floor_upstairs',
              'params': {'initial_pose': '5,1,0'}},
             {'flow': 'free', 'idempotency_key': 'key-bad-0005', 'scene': 'missing'},

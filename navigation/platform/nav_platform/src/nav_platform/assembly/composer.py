@@ -66,7 +66,7 @@ REFERENCE_SCHEMAS = ('v9.route/1', 'v9.waypoint_stream/1', 'v9.trajectory/1')
 # 3D 参考类型（R3-02 分型）：TypeId 是权威语义，ROS 通道只做传输。
 # 三个类型各有能力边界，互不冒充：
 #   v9.route/1            完整有限路线（Support 全局规划产出）
-#   v9.waypoint_stream/1  滚动航点流（FAR 产出，带 seq/revision/validity，不是完整路线）
+#   v9.waypoint_stream/1  滚动航点流（预留，带 seq/revision/validity，不是完整路线）
 #   v9.trajectory/1       有时序与运动约束的可执行轨迹（须真实生成者）
 # ★标识清单不在本文件维护★：从公共契约层取（navigation_interfaces.REFERENCE_TYPES），
 # 否则装配校验与 wire 登记会各自漂移，出现"装配认可、消费端不认"的静默错配。
@@ -160,7 +160,7 @@ def compatibility(store, entries, require_goal_layer=False):
                                     planner['id'], pair[0], controller['id'], pair[1]))
         report.append({'check': 'kinematics_pair', 'planner': planner['id'],
                        'controller': controller['id'], 'pair': list(pair)})
-    # 目标层选择能力：FAR 原生按点云连通性给航点、不表达指定目标层（R3-01 B2 实测）。
+    # 目标层选择能力：部分全局规划器不表达指定目标层。
     # 需要指定目标层的任务必须显式声明 require_goal_layer，否则缺能力的 planner 一律拒绝。
     for entry in entries:
         if 'global_planner' not in entry['roles']:

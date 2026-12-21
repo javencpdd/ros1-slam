@@ -33,9 +33,7 @@ from nav_maps.registry import resolve_map_path                            # noqa
 TREE = '$(find nav_bt)/trees/navigate_with_planner.xml'
 GRAPHS = [
     PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml',
-    PLATFORM / 'configs/robot/graph_3d_robot_far.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_bt.yaml',
-    FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_far.yaml',
 ]
 
 
@@ -54,7 +52,7 @@ class TreeFilePathTest(unittest.TestCase):
         self.assertEqual('ws/src/nowhere/missing.xml',
                          render_mod._pkg_rel('ws/src/nowhere/missing.xml'))
 
-    def test_four_supported_graphs_render_find_macro(self):
+    def test_supported_graphs_render_find_macro(self):
         catalog = config.load_components(str(FRAMEWORK / 'fixtures/manifests'))
         from nav_platform.assembly import graph as graph_mod
         for path in GRAPHS:

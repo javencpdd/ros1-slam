@@ -24,11 +24,8 @@ FRAMEWORK = PLATFORM / 'framework'
 MANIFESTS = FRAMEWORK / 'fixtures/manifests'
 SUPPORTED = [
     PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml',
-    PLATFORM / 'configs/robot/graph_3d_robot_far.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_bt.yaml',
-    FRAMEWORK / 'fixtures/graphs/graph_3d_gazebo_far.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_m2_lio_bt.yaml',
-    FRAMEWORK / 'fixtures/graphs/graph_3d_m2_lio_bt_far.yaml',
     FRAMEWORK / 'fixtures/graphs/graph_3d_m2_lio_accept_bt.yaml',
 ]
 
@@ -179,19 +176,20 @@ class GraphWiringTest(unittest.TestCase):
                 self.assertTrue(nodes, '%s 渲染后没有任何节点' % path.name)
                 self.assertEqual([], problems(graph, nodes, includes), path.name)
 
-    def _far(self, mutate):
-        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_far.yaml')
+    def _graph(self, mutate):
+        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml')
         mutate(graph)
         return graph
 
     def test_detects_broken_goal(self):
-        def m(g):
-            inst_of(g, 'global')['params']['goal_topic'] = '/nav/global/goal'
-        self.assertTrue(problems(self._far(m)), '改错 goal 未被发现')
+        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml')
+        nodes, includes = render_graph(graph)
+        nodes['global']['params']['goal_topic'] = '/nav/global/wrong_goal'
+        self.assertTrue(problems(graph, nodes, includes), '改错 goal 未被发现')
 
     def _mutate_then_drop(self, key, want_from):
         """先改一侧参数（此时应靠 remap 接上），再删掉那条 remap（此时必须报断）。"""
-        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_far.yaml')
+        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml')
         inst_of(graph, 'bt')['params'][key] = want_from
         nodes, includes = render_graph(graph)
         self.assertEqual([], problems(graph, nodes, includes),
@@ -204,28 +202,15 @@ class GraphWiringTest(unittest.TestCase):
                         '删掉 %s 的 remap 后仍未报错' % want_from)
 
     def test_detects_broken_path(self):
-        self._mutate_then_drop('path_topic', '/nav/3d/global/path')
+        self._mutate_then_drop('path_topic', '/global_path')
 
     def test_detects_broken_status(self):
-        self._mutate_then_drop('path_status_topic', '/nav/3d/global/status')
+        self._mutate_then_drop('path_status_topic', '/global_path/status')
 
     def test_detects_double_writer(self):
         def m(g):
             inst_of(g, 'bt')['params']['out_goal_topic'] = '/nav/local/goal'
-        self.assertTrue(problems(self._far(m)), '双写者未被发现')
-
-    def test_detects_missing_required_remap(self):
-        """删掉 path_goal 那条必要 remap，判据必须翻转（防止退化成"可能生成"）。"""
-        graph = load(PLATFORM / 'configs/robot/graph_3d_robot_far.yaml')
-        nodes, includes = render_graph(graph)
-        self.assertEqual([], problems(graph, nodes, includes))
-        pg = nodes['path_goal']
-        before = len(pg['remaps'])
-        pg['remaps'] = [(f, t) for f, t in pg['remaps']
-                        if not (f.endswith('/path') and t == '/global_path')]
-        self.assertLess(len(pg['remaps']), before, '反例前提不成立：没删到那条 remap')
-        self.assertTrue(problems(graph, nodes, includes),
-                        '删掉必要 remap 后仍未报错 ⇒ 判据只看"可能有 remap"')
+        self.assertTrue(problems(self._graph(m)), '双写者未被发现')
 
     def test_dotted_instance_id_keeps_port_name(self):
         """INSTANCE_ID 允许点号（config.py:21）；切端口必须按最后一个点号。
@@ -307,12 +292,10 @@ class GraphWiringTest(unittest.TestCase):
         return []
 
     def test_stepwise_local_goal_requires_path_goal(self):
-        """载体两张 BT 图（support 与 FAR）都必须让 path_goal 独占局部目标。"""
-        for path in (PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml',
-                     PLATFORM / 'configs/robot/graph_3d_robot_far.yaml'):
-            with self.subTest(graph=path.name):
-                graph = load(path)
-                self.assertEqual([], self._stepwise_route_problems(graph), path.name)
+        """载体 BT 图必须让 path_goal 独占局部目标。"""
+        path = PLATFORM / 'configs/robot/graph_3d_robot_bt.yaml'
+        graph = load(path)
+        self.assertEqual([], self._stepwise_route_problems(graph), path.name)
 
     def test_stepwise_route_check_is_not_vacuous(self):
         """反控：摘掉 path_goal、把 BT 指回 /nav/local/goal，判据必须翻转。

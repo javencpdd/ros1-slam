@@ -56,6 +56,6 @@ super_lio 原生：`/lio/odom`（`frame_id=world`，IMU 系位姿，lidar 频率
 
 ## 选择入口
 
-`m1_mapping.launch`、`m2_mapping.launch`、`lio_sim.launch`、`scan_nav_sim.launch` 与真机
+`m1_mapping.launch`、`m2_mapping.launch`、`lio_sim.launch` 与真机
 `lio_mapping.launch`/`mode_mapping.launch` 均以 `super_lio` 为默认（显式 `estimator:=faster_lio`
 可退回 faster_lio 对比入口，非默认）。真机/ARM 实载仍 NOT_RUN，不宣称已验证。

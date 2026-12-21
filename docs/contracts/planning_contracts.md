@@ -91,12 +91,12 @@ MotionRequest 只是候选；**不直接发最终命令**。最终许可/停止�
 
 | 契约 | 生产者 | 消费者 |
 |---|---|---|
-| GlobalRoute | support/FAR/PCT 全局规划 | BT/PathGoal/Local |
-| WaypointStream | FAR 滚动参考 | 局部执行/跟踪 |
+| GlobalRoute | support/PCT 全局规划 | BT/PathGoal/Local |
+| WaypointStream | 滚动参考（预留） | 局部执行/跟踪 |
 | LocalTrajectory | 真实输出轨迹的局部规划/跟踪 | Safety/执行器 |
 | MotionRequest | 局部规划/跟踪 | Safety |
 
-FAR 内部可见图、SCAN 内部栅格、局部控制器内部轨迹均不强制暴露；只暴露真实公共输出。
+各规划器内部图、SCAN 内部栅格、局部控制器内部轨迹均不强制暴露；只暴露真实公共输出。
 
 ## 8. 正控/负控（R1-02/R2 至少）
 
@@ -113,10 +113,10 @@ FAR 内部可见图、SCAN 内部栅格、局部控制器内部轨迹均不强�
 
 - 现有 `route_contract.py` v1 的字段/校验保留为 GlobalRoute 的基线；新增 `route_id/revision/identity/validity` 为 R2 必需。
 - 旧 `/v8/3d/global/path` 等 wire 经 [单向适配器](type_and_compatibility.md) 映射；旧 wire 只读，不双写。
-- FAR/SCAN 私有输出不强行改造；需要公共消费者时由适配器提供 GlobalRoute/WaypointStream，并标注来源与语义限制。
+- 各算法私有输出不强行改造；需要公共消费者时由适配器提供 GlobalRoute/WaypointStream，并标注来源与语义限制。
 
 ## 10. R3-01 独立参考接口验证
 
 - Support 通过 `planner/ros_node.py` 的 `plan_reference` 计算完整 Route，绑定调用方的任务与地图身份，保留真实坐标和声明的转层类型。同位置同支撑面的结果为 `ALREADY_AT_GOAL`。CAP-05 使用原完整 Route 校验入口。
-- FAR 通过既有任务接收和结果闸门保留请求关联。独立调用者可用 `AdapterState.waypoint_reference` 读取已通过闸门的航点，参考序列与任务身份分别管理。使用生产者时间确定有效窗，取消、到达和失效分别输出终态。消费者 `StreamCursor` 校验参考身份、时窗、序列、基础版本及重复帧。
-- 当前证据覆盖 Noetic 环境的独立 Python 接口及消费者验证。公共 ROS wire 登记、生产接线及真实 FAR 多层消费属于 R3-01 后续验收项。
+- 滚动航点参考通过既有任务接收和结果闸门保留请求关联；参考序列与任务身份分别管理。使用生产者时间确定有效窗，取消、到达和失效分别输出终态。消费者 `StreamCursor` 校验参考身份、时窗、序列、基础版本及重复帧。
+- 当前证据覆盖 Noetic 环境的独立 Python 接口及消费者验证；公共 ROS wire 登记与生产接线未启用。

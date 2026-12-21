@@ -72,8 +72,6 @@ class SimBackendTests(unittest.TestCase):
         for name in ('m1_mapping.launch', 'm2_mapping.launch', 'lio_sim.launch'):
             self.assertIn('<arg name="estimator" default="super_lio"/>', (sim / name).read_text(), name)
         bringup = ROOT / 'navigation' / 'robots' / 'bringup' / 'launch'
-        scan = (bringup / 'scan_nav_sim.launch').read_text()
-        self.assertIn('<arg name="estimator" default="super_lio"/>', scan)
         for name in ('lio_mapping.launch', 'mode_mapping.launch'):
             text = (bringup / name).read_text()
             self.assertIn('<arg name="estimator" default="super_lio"/>', text, name)

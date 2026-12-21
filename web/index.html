@@ -849,7 +849,7 @@ docker exec -d ros1-slam-sim-viz bash -lc 'source /opt/ros/noetic/setup.bash; ex
       <div class="grid g2 code-cards">
         <article class="card reveal">
           <h3>3D 主链 · mode_sim_bt.launch（自研导航链）</h3>
-          <p>仿真里由 <span class="mono">mode_sim_bt.launch</span> 起自研全局规划、局部执行与 Safety 链（BT 入口）；<span class="mono">global_backend</span> 可选 Support 或 FAR。地图与位姿就绪后，在 RViz 里对目标发 3D 目标。BT/任务链的验收口径见 05。</p>
+          <p>仿真里由 <span class="mono">mode_sim_bt.launch</span> 起自研全局规划、局部执行与 Safety 链（BT 入口）；全局规划固定为 Support。地图与位姿就绪后，在 RViz 里对目标发 3D 目标。BT/任务链的验收口径见 05。</p>
           <pre><code><span class="cmt"># 容器 sim-viz；3D 主链仿真入口</span>
 <span class="kw">cd</span> /home/jack/ysc-code/ros1-slam/docker
 docker compose exec sim-viz bash -lc '

@@ -35,13 +35,13 @@
 | 文件 | 状态 | 消费者（2026-12-11 行号） |
 | --- | --- | --- |
 | `nist_sensor_v1.json` | 活 | registry `nist_sensor` v1；`nav_maps.load_map` 校验 |
-| `nist_sensor_v2.json` | 活 | registry v2；`framework/tests/test_navigation_app.py:154,157`、`test_asset_paths.py:83,88`；`fixtures/graphs/graph_3d_gazebo_{far,bt,app,app_safety,app_mapped,loc}.yaml` 的 `map_json` |
+| `nist_sensor_v2.json` | 活 | registry v2；`framework/tests/test_navigation_app.py:154,157`、`test_asset_paths.py:83,88`；`fixtures/graphs/graph_3d_gazebo_{bt,app,app_safety,app_mapped,loc}.yaml` 的 `map_json` |
 | `nist_stairs_120_nav_v1.json`（+`_app.yaml`/`_task.json`） | 活 | registry `nist_stairs_120_nav` v1；app/task 为配套导航入口；由下件 inflate 0.20 m 派生 |
 | `nist_stairs_120_s020x170_support.json` | 活 | registry `nist_stairs_120`；`regression/gazebo3d_mapping.py:693` 默认 truth；`a1_3d_combo_matrix.py:20`／`a3d_algorithm_matrix.py:34`／`a5_v8x1_replay.py:109` 默认；console `build_maps_index.py:328`、`maps.json:383` |
 | `nist_mapped_v1.json` | 活 | `far/tests/test_native_references.py:29` **硬加载**（缺件即红，无 skip）；`scripts/verify/r3_support_routes.py:51` 加载（其 PCD 已清，脚本面 fail-closed） |
 | `v8_m1_hdl_v1.json`（+`_app.yaml`/`_task.json`） | 活（夹具，三件均未追踪 ignored 面） | `local_native/tests/test_support_assoc.py:112`、`test_support_assoc_outlet.py:21`（缺则 SkipTest 8 例）；`fixtures/map_combos/m1_{synth,slam}.json:6-7`；`scripts/verify/p4_nav_hdl.sh:22` 默认 APP |
-| `v8_m1_hdl_v2.json` | 活（图谱默认/夹具） | `fixtures/graphs/graph_3d_m2_lio_*.yaml`、`graph_3d_m1_hdl_*.yaml` 的 `map_json` 默认；`fixtures/apps/m2_far_est_r401c.yaml` 声明 `map:{id:v8_m1_hdl,version:2}`（该 registry 条目已随 T-20261211-05 裁剪，app 解析 fail-closed，文件保留供图谱默认与后续重登记） |
-| `m2_far_est_v1_task.json` | 活（夹具 task） | `fixtures/apps/m2_far_est_r401c.yaml:8`；`scripts/verify/m2_loop_runner.sh:61-62` |
+| `v8_m1_hdl_v2.json` | 活（图谱默认/夹具） | `fixtures/graphs/graph_3d_m2_lio_*.yaml`、`graph_3d_m1_hdl_*.yaml` 的 `map_json` 默认 |
+| `m2_support_est_v1_task.json` | 活（夹具 task） | `fixtures/apps/m2_far_est_r401c.yaml`；`scripts/verify/m2_loop_runner.sh` |
 | `m1_world_v2_v1.json`（+`_task.json`/`_app.yaml`） | 活（2026-12-12 重采转换） | registry `m1_world_v2` v1；源 `collections/m1_world_v2_20261211_165645/scan.pcd`，`map_anchor T=0,0,0.45,0,15°`（pitch 入 `source.uri`）；1 面 + 106 障碍 |
 | `m1_world_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `m1_world` v1；源 `collections/m1_world_20261211_175756/scan.pcd`；1 面 + 415 障碍 |
 | `nist_stairs_120_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_recol` v1；源 `collections/nist_stairs_120_20261211_180200/scan.pcd`；10 面（地面＋5 级踏面；多数级分两块、最高一级单块） |

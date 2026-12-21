@@ -995,8 +995,7 @@ def stack_paths(name):
 
 
 def simulation_setup_prefix():
-    for key in ('SIM_INSTALL_PREFIX', 'HDL_INSTALL_PREFIX',
-                'FAR_SCAN_INSTALL_PREFIX'):
+    for key in ('SIM_INSTALL_PREFIX', 'HDL_INSTALL_PREFIX'):
         value = os.environ.get(key, '').strip()
         if value:
             return value.rstrip('/')

@@ -43,8 +43,7 @@ mkdir -p "$OUT"
 source /opt/ros/noetic/setup.bash
 source "$PRODUCT/setup.bash"
 export NAV_INSTALL_PREFIX="$PRODUCT"
-# 2026-12-16（T-20261216-05）：FAR 上游已内迁至 navigation/algorithms/planning/global/spatial，
-# 随 --product 安装闭包提供，不再单独追加 overlay 路径。
+# 全局后端为 support（graph_3d_m2_lio_est.yaml），随 --product 安装闭包提供。
 export ROS_MASTER_URI="http://127.0.0.1:$PORT"
 export ROS_HOME="${ROS_HOME:-$(mktemp -d)}"
 export PYTHONNOUSERSITE=1
@@ -52,9 +51,9 @@ export LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p "$ROS_HOME"
 
 V="$REPO/scripts/verify"
-GRAPH="$REPO/navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_est_far_r401c.yaml"
+GRAPH="$REPO/navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_est.yaml"
 APP="$REPO/navigation/platform/nav_platform/framework/fixtures/apps/m2_far_est_r401c.yaml"
-TASK="$REPO/data/maps/generated/m2_far_est_v1_task.json"
+TASK="$REPO/data/maps/generated/m2_support_est_v1_task.json"
 APP_RUNNER="$REPO/navigation/platform/nav_platform/framework/nodes/app_runner.py"
 MAPPING_LAUNCH="$REPO/navigation/robots/bringup/launch/m2_mapping_sim.launch"
 LIO_CONFIG="$REPO/navigation/robots/bringup/config/faster_lio_sim_c16.yaml"
@@ -70,7 +69,7 @@ clean_stack() {
   pkill -9 -f 'safety_core_node' 2>/dev/null
   pkill -9 -f 'bt_console' 2>/dev/null
   pkill -9 -f 'run_local_ros_node|run_mapping_online|sim_adapter|run_cmd3d_mux|gate_relay' 2>/dev/null
-  pkill -9 -f 'run_global_far|path_goal3d' 2>/dev/null
+  pkill -9 -f 'path_goal3d' 2>/dev/null
   pkill -9 -f 'gzserver|gzclient' 2>/dev/null
   pkill -9 -f 'rosmaster|roslaunch|rosout|rosparam' 2>/dev/null
   pkill -9 -f 'm2_gpu3d_cloud|m2_loop_record|m2_goal_retry|m2_wait_pose|m2_idle_obstacles|m2_case_wait|m2_obstacle_inject|m2_cancel_trigger|m2_loc_loss_trigger|m2_lio_motion_probe' 2>/dev/null

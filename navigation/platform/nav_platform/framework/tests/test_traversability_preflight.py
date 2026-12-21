@@ -82,7 +82,7 @@ class TraversabilityPreflightTests(unittest.TestCase):
             self.assertTrue(graph['instances']['local']['params']['require_traversability_view'])
             self.assertTrue(graph['instances']['local']['params']['require_live_terrain'])
 
-    def test_binds_scan_local_view_and_rejects_far_global(self):
+    def test_binds_scan_local_view_and_rejects_unsupported_global(self):
         with tempfile.TemporaryDirectory() as raw:
             tmp = Path(raw)
             mapping, view, map_path, view_path = build_view(tmp)
@@ -104,7 +104,7 @@ class TraversabilityPreflightTests(unittest.TestCase):
                 self.assertLessEqual(min(math.hypot(abs(x) - offset, y),
                                          math.hypot(abs(x) + offset, y)), radius + 1e-9)
             graph = graph_for(map_path, view)
-            graph['instances']['global']['component'] = 'nav.fw.global_far'
+            graph['instances']['global']['component'] = 'nav.fw.global2d'
             with self.assertRaises(FrameworkError) as raised:
                 apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
                                           str(POLICY), 'x86_sim_fixture')

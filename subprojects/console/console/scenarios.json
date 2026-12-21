@@ -56,7 +56,7 @@
     {
       "id": "p4_hdl",
       "label": "P4 HDL 定位链",
-      "description": "P4 四项回归（nav/obstacle/loc/cancel），按算法选择 support/FAR 图；需外部 Gazebo + HDL 链（ROS master 11313）。",
+      "description": "P4 四项回归（nav/obstacle/loc/cancel），Support 3D 图；需外部 Gazebo + HDL 链（ROS master 11313）。",
       "container": "ros1-slam-sim-viz",
       "runner": "scripts/verify/p4_regression.sh",
       "cases": [
@@ -83,11 +83,6 @@
           "label": "Support 3D（graph_3d_m1_hdl_bt）",
           "graph": "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt.yaml",
           "default": true
-        },
-        {
-          "id": "far",
-          "label": "FAR（graph_3d_m1_hdl_bt_far）",
-          "graph": "navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m1_hdl_bt_far.yaml"
         }
       ],
       "bt_trees": [
@@ -104,115 +99,6 @@
         "localization": "hdl",
         "global": "support",
         "local": "local_native"
-      }
-    },
-    {
-      "id": "far_scan",
-      "label": "FAR 全局 + SCAN 局部（M1）",
-      "description": "FAR 全局路径经 far_scan_bridge 接入 SCAN 参考路径模式（navi_mode=3），M1 官方案例闭环；容器内隔离 ROS 11323 / Gazebo 11355，不启动 local_native 与 support_map。",
-      "container": "ros1-slam-sim",
-      "runner": "navigation/algorithms/planning/local/spatial/scan/verify/v_scan_far.sh",
-      "cases": [
-        {
-          "id": "m1_official",
-          "label": "M1 官方案例 goal=(-0.85,-1.25,0)"
-        }
-      ],
-      "algorithms": [
-        {
-          "id": "far_scan",
-          "label": "FAR 全局 + SCAN 局部（navi_mode=3）",
-          "default": true
-        }
-      ],
-      "bt_trees": [
-        "navigate_with_planner.xml"
-      ],
-      "modes": [
-        "execute"
-      ],
-      "requires": [
-        "ros1-slam-sim 容器内 M1 夹具与目标安装代际"
-      ],
-      "default_roles": {
-        "mapping": "super_lio",
-        "localization": "mcl_3dl",
-        "global": "far_scan",
-        "local": "scan_planner"
-      }
-    },
-    {
-      "id": "p4_hdl_suite",
-      "label": "P4 HDL 四工况一键（自动准备链 + 汇总 judge）",
-      "description": "自动启动隔离 Gazebo+HDL 对齐夹具链（m1_world_scan_map / arrival005），逐项运行 nav/obstacle/loc/cancel 并用原 p4_judge 汇总；容器 ros1-slam-sim-viz，隔离 ROS 11313 / Gazebo 11355；不伪造 PASS、失败原件保留。",
-      "container": "ros1-slam-sim-viz",
-      "runner": "scripts/verify/p4_hdl_suite.sh",
-      "cases": [
-        {
-          "id": "suite",
-          "label": "四工况全量（nav / obstacle / loc / cancel）"
-        }
-      ],
-      "algorithms": [
-        {
-          "id": "hdl_arrival005",
-          "label": "HDL + arrival005 评测夹具（固定）",
-          "default": true
-        }
-      ],
-      "bt_trees": [
-        "navigate_with_planner.xml"
-      ],
-      "modes": [
-        "execute"
-      ],
-      "requires": [
-        "ros1-slam-sim-viz 容器自动准备 Gazebo+HDL 链；HDL_INSTALL_PREFIX 或容器默认安装代际"
-      ],
-      "default_roles": {
-        "mapping": "prebuilt_map",
-        "localization": "hdl",
-        "global": "hdl_arrival005",
-        "local": "local_native"
-      }
-    },
-    {
-      "id": "scan_nav",
-      "label": "SCAN 导航仿真（flat/ramp）",
-      "description": "SCAN 局部导航仿真单入口（scan_nav_sim.launch）；profile=flat 平地 A*，profile=ramp 斜坡参考路径；隔离 ROS 11313 / Gazebo 11345，不启动 FAR。",
-      "container": "ros1-slam-sim",
-      "runner": "navigation/algorithms/planning/local/spatial/scan/verify/v_scan_bt.sh",
-      "cases": [
-        {
-          "id": "flat",
-          "label": "平地（m1_world，A*）"
-        },
-        {
-          "id": "ramp",
-          "label": "斜坡（ramp_scan10，参考路径）"
-        }
-      ],
-      "algorithms": [
-        {
-          "id": "scan_internal",
-          "label": "SCAN 内置 A*/参考路径",
-          "default": true
-        }
-      ],
-      "bt_trees": [
-        "navigate_with_planner.xml"
-      ],
-      "modes": [
-        "execute"
-      ],
-      "requires": [
-        "ros1-slam-sim 容器与目标 x86_sim 安装树"
-      ],
-      "default_roles": {
-        "mapping": "super_lio",
-        "localization": "lio",
-        "global": "scan_internal",
-        "local": "scan_planner"
       }
     }
   ]

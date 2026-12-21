@@ -38,21 +38,16 @@ class ComposerTests(unittest.TestCase):
         cls.store = comp.load(MDIR)
 
     def test_goal_layer_required_rejects_planner_without_capability(self):
-        """FAR 不声明目标层选择：需要指定目标层的任务必须被 Assembly 拒绝。
-
-        R3-02：栈里补上真实局部执行组件 local_native——3D 组合缺它本身就是非法组合
-        （FAR 产出 waypoint_stream 无人消费会被 E_COMP_REFERENCE_UNSERVED 先拦），
-        补全后本用例只考察目标层选择能力这一件事。
-        """
+        """PCT 不声明目标层选择：需要指定目标层的任务必须被 Assembly 拒绝。"""
         fstore = comp.load(HERE.parent / 'framework' / 'fixtures' / 'manifests')
         ids = ['nav.fw.sensors', 'nav.fw.faster_lio', 'nav.fw.map3d',
-               'nav.fw.global_far', 'nav.fw.local_native']
+               'nav.fw.global_pct', 'nav.fw.local_native']
         with self.assertRaises(comp.ComposerError) as ctx:
             comp.compose(fstore, ids, require_goal_layer=True)
         self.assertEqual(ctx.exception.code, 'E_COMP_GOAL_LAYER')
         result = comp.compose(fstore, ids)
         self.assertTrue(any(item['check'] == 'goal_layer_selection'
-                            and item['component'] == 'nav.fw.global_far'
+                            and item['component'] == 'nav.fw.global_pct'
                             and item['declared'] is False
                             for item in result['compatibility']))
 
@@ -82,20 +77,6 @@ class ComposerTests(unittest.TestCase):
         self.assertEqual(item['produced'], {'v9.route/1': ['nav.fw.global3d_topic']})
         self.assertIn('v9.route/1', item['consumed'])
         self.assertNotIn('v9.route/1', item['unproduced'])
-
-    def test_reference_stream_unserved_rejected(self):
-        """FAR 产滚动航点流，但组合内没有接得住它的执行组件 ⇒ Assembly 拒绝。
-
-        这条是能力边界裁决的装配落点：流不能冒充完整路线，也不能被"取一个位姿顶上"。
-        """
-        store = self._fixture_store()
-        ids = ['nav.fw.sensors', 'nav.fw.faster_lio', 'nav.fw.map3d',
-               'nav.fw.global_far', 'nav.fw.local3d']
-        with self.assertRaises(comp.ComposerError) as ctx:
-            comp.compose(store, ids)
-        self.assertEqual(ctx.exception.code, 'E_COMP_REFERENCE_UNSERVED')
-        self.assertIn('v9.waypoint_stream/1', ctx.exception.detail)
-        self.assertIn('nav.fw.global_far', ctx.exception.detail)
 
     def test_reference_types_present_on_3d_stack(self):
         """3D 在册栈声明 v9.route/1 产出与消费，装配报告显式列出。"""

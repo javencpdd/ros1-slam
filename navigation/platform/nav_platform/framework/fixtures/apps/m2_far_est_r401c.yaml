@@ -1,11 +1,11 @@
 schema: navigation_app/v1
 execution_mode: simulation
 robot_id: generic_sim
-name: m2_far_est
-graph: navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_est_far_r401c.yaml
+name: m2_support_est
+graph: navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_est.yaml
 map: {id: v8_m1_hdl, version: 2}
 map_registry: data/maps/registry.json
-task: data/maps/generated/m2_far_est_v1_task.json
+task: data/maps/generated/m2_support_est_v1_task.json
 goal_topic: /nav/bt/goal
 localization: {source: faster_lio}
 carrier:

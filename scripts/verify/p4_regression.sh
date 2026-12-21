@@ -7,9 +7,9 @@
 # 前置：Gazebo（lite3_planar + rslidar）已在运行。
 # 用法：bash p4_regression.sh [nav|obstacle|loc|cancel]   或   ONLY=nav bash p4_regression.sh
 #       注意：不接受 `--only nav` 这种写法（脚本按裸词比较，传 --only 会四项都不跑）。
-# 组合切换（只换后端，其余不变）：
-#   GRAPH=<...graph_3d_m1_hdl_bt_far.yaml> EXPECT_NODES=<n> bash p4_regression.sh
-#   POSE_TOPIC=/Odometry GRAPH=<...graph_3d_m2_lio_bt_far.yaml> bash p4_regression.sh
+# 组合切换（只换图，其余不变）：
+#   GRAPH=<...graph_3d_m1_hdl_bt.yaml> EXPECT_NODES=<n> bash p4_regression.sh
+#   POSE_TOPIC=/Odometry GRAPH=<...graph_3d_m2_lio_bt.yaml> bash p4_regression.sh
 set -uo pipefail
 
 REPO=/opt/ros1-slam
@@ -144,22 +144,17 @@ print("9.999" if v is None else "%.3f"%v)' 2>/dev/null)
 
 kill_v8() {
   local n pat
-  # ★覆盖 FAR 后端（裁决②）★：`far_planner` 与 `global_far` 不在 `/v8` 前缀下，
-  # 旧实现只清 `/v8*`，上一轮的规划器会带着旧目标活到下一轮，表现为"新车一启动就被拖走"。
-  for n in $(rosnode list 2>/dev/null | grep -E '^/nav|^/far_planner|^/far_planner_node|^/nav_global_far' || true); do
+  for n in $(rosnode list 2>/dev/null | grep -E '^/nav' || true); do
     rosnode kill "$n" >/dev/null 2>&1 || true
   done
-  # 等它们真的消失（rosnode kill 只是请求）；超时再按进程名精确补刀，不做宽泛 pkill
+  # 等它们真的消失（rosnode kill 只是请求）
   for _ in $(seq 1 10); do
-    n=$(rosnode list 2>/dev/null | grep -cE '^/nav|^/far_planner|^/nav_global_far' || true)
+    n=$(rosnode list 2>/dev/null | grep -cE '^/nav' || true)
     [ "${n:-0}" -eq 0 ] && break
     sleep 1
   done
-  for pat in 'far_planner/far_planner' 'run_global_far.py'; do
-    pkill -f "$pat" 2>/dev/null || true
-  done
   sleep 1
-  rosnode list 2>/dev/null | grep -cE '^/nav|^/far_planner|^/nav_global_far' > "${EV_ROOT:-/tmp}/leftover_nodes.txt" 2>/dev/null || true
+  rosnode list 2>/dev/null | grep -cE '^/nav' > "${EV_ROOT:-/tmp}/leftover_nodes.txt" 2>/dev/null || true
 }
 
 reset_stack() {

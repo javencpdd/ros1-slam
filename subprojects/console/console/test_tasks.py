@@ -119,51 +119,6 @@ def _fixed_tasks():
             'params': _two_floor_params(case, default_pose),
             'window_id': TWO_FLOOR_WINDOWS[case],
         })
-    tasks.append({
-        'id': 'p4_hdl_suite', 'label': 'P4 HDL 四工况（nav/obstacle/loc/cancel）',
-        'kind': 'p4_hdl_suite', 'case': 'suite',
-        'description': '自动准备隔离 Gazebo+HDL 对齐夹具链并汇总原 p4_judge',
-        'params': [
-            {'id': 'visualize', 'label': '可视化过程（3D/Gazebo + BT 状态）',
-             'type': 'bool', 'default': False},
-        ],
-    })
-    tasks.append({
-        'id': 'far_scan_m1', 'label': 'FAR + SCAN M1 官方案例',
-        'kind': 'far_scan', 'case': 'm1_official',
-        'description': 'FAR 全局 + SCAN 局部 M1 官方案例（隔离端口 11323/11355）',
-        'params': [
-            {'id': 'mapping', 'label': '建图算法', 'type': 'select',
-             'options': MAPPING_OPTIONS, 'default': 'super_lio'},
-            {'id': 'localization', 'label': '定位算法', 'type': 'select',
-             'options': LOCALIZATION_OPTIONS, 'default': 'mcl_3dl'},
-            {'id': 'global', 'label': '全局规划算法', 'type': 'select',
-             'options': GLOBAL_OPTIONS, 'default': 'far_scan'},
-            {'id': 'local', 'label': '局部规划算法', 'type': 'select',
-             'options': LOCAL_OPTIONS, 'default': 'scan_planner'},
-            {'id': 'visualize', 'label': '可视化过程（3D/Gazebo + BT 状态）',
-             'type': 'bool', 'default': False},
-        ],
-    })
-    for task_id, case, label in (
-            ('scan_nav_flat', 'flat', 'SCAN 导航仿真 / flat（平地）'),
-            ('scan_nav_ramp', 'ramp', 'SCAN 导航仿真 / ramp（斜坡）')):
-        tasks.append({
-            'id': task_id, 'label': label, 'kind': 'scan_nav', 'case': case,
-            'description': 'SCAN 局部导航仿真（scan_nav_sim.launch profile=%s）' % case,
-            'params': [
-                {'id': 'mapping', 'label': '建图算法', 'type': 'select',
-                 'options': MAPPING_OPTIONS, 'default': 'super_lio'},
-                {'id': 'localization', 'label': '定位算法', 'type': 'select',
-                 'options': LOCALIZATION_OPTIONS, 'default': 'lio'},
-                {'id': 'global', 'label': '全局规划算法', 'type': 'select',
-                 'options': GLOBAL_OPTIONS, 'default': 'scan_internal'},
-                {'id': 'local', 'label': '局部规划算法', 'type': 'select',
-                 'options': LOCAL_OPTIONS, 'default': 'scan_planner'},
-                {'id': 'visualize', 'label': '可视化过程（3D/Gazebo + BT 状态）',
-                 'type': 'bool', 'default': False},
-            ],
-        })
     for task_id, tool in (
             ('sim_world_test_yard', 'stairstudy'),
             ('sim_world_nist_s020x170', 'sim_nist_s020x170'),
@@ -251,15 +206,6 @@ def _idempotency(body):
     return key
 
 
-def _scenario_defaults(root, scenario_id):
-    import scenarios
-    data = scenarios.load_catalog(root)
-    item = next((entry for entry in data['scenarios'] if entry['id'] == scenario_id), None)
-    if item is None:
-        raise TaskError('scenario catalog missing ' + scenario_id)
-    return item
-
-
 def _resolve_params(task, supplied):
     if supplied is None:
         supplied = {}
@@ -331,47 +277,6 @@ def prepare_dispatch(body, root=None):
                             if param['id'] == 'initial_pose')
         if initial_pose != default_pose:
             scenario_request['initial_pose'] = initial_pose
-        _check_roles(scenario_request['scenario'], scenario_request['roles'])
-        return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
-                'task_label': task['label'], 'scenario_request': scenario_request}
-    if kind == 'scan_nav':
-        scenario_request = {
-            'idempotency_key': key, 'scenario': 'scan_nav', 'case': task['case'],
-            'algorithm': params['global'],
-            'roles': {'mapping': params['mapping'], 'localization': params['localization'],
-                      'global': params['global'], 'local': params['local']},
-            'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',
-            'visualize': params['visualize'],
-            'task_id': task['id'], 'task_label': task['label'], 'task_kind': 'fixed',
-        }
-        _check_roles(scenario_request['scenario'], scenario_request['roles'])
-        return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
-                'task_label': task['label'], 'scenario_request': scenario_request}
-    if kind == 'p4_hdl_suite':
-        item = _scenario_defaults(root, 'p4_hdl_suite')
-        roles = dict(algorithm_catalog.DEFAULT_ROLES)
-        roles.update(item.get('default_roles') or {})
-        scenario_request = {
-            'idempotency_key': key, 'scenario': 'p4_hdl_suite', 'case': 'suite',
-            'algorithm': roles['global'], 'roles': roles,
-            'bt_tree': item['bt_trees'][0], 'mode': 'execute',
-            'visualize': params['visualize'],
-            'task_id': task['id'], 'task_label': task['label'], 'task_kind': 'fixed',
-        }
-        _check_roles(scenario_request['scenario'], scenario_request['roles'])
-        return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
-                'task_label': task['label'], 'scenario_request': scenario_request}
-    if kind == 'far_scan':
-        item = _scenario_defaults(root, 'far_scan')
-        roles = {'mapping': params['mapping'], 'localization': params['localization'],
-                 'global': params['global'], 'local': params['local']}
-        scenario_request = {
-            'idempotency_key': key, 'scenario': 'far_scan', 'case': 'm1_official',
-            'algorithm': 'far_scan', 'roles': roles,
-            'bt_tree': item['bt_trees'][0], 'mode': 'execute',
-            'visualize': params['visualize'],
-            'task_id': task['id'], 'task_label': task['label'], 'task_kind': 'fixed',
-        }
         _check_roles(scenario_request['scenario'], scenario_request['roles'])
         return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
                 'task_label': task['label'], 'scenario_request': scenario_request}

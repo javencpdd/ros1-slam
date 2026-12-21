@@ -12,7 +12,7 @@ name: nav3d_robot_real_bt
 # 即 segment_complete，真机配置 max_step_m=0.15 / tick_s=0.5）。两者相接的结果
 # 是**每段只走 0.15 m 就停**，随后要等 advance_timeout 或 retry 才会再来一次。
 # 仿真侧同一个坑已经用 path_goal3d 修掉（graph_3d_m1_hdl_bt.yaml 的 bt 段注释），
-# 修法与 graph_3d_robot_far.yaml 完全同形：path_goal 独占 /nav/local/goal，
+# 修法与仿真图同形：path_goal 独占 /nav/local/goal，
 # BT 的 out_goal 退回哑话题。
 # Offline-checkable only.  A physical run still needs note/10 sign-off, the
 # original preflight rc0 and a human present (L2).

@@ -15,8 +15,7 @@
 发布者归属用**完整节点名**匹配（`/nav/3d/loc/loc`），并排除第二发布者：
 只要出现非白名单发布者即判该接口不权威。
 
-include 实例不能按命名空间硬判——FAR 的实际节点是 `/far_planner` 与
-`/nav_global_far`，与实例 namespace 无关；这里按 launch 文件登记真实节点名。
+include 实例不能按命名空间硬判；这里按 launch 文件登记真实节点名。
 
 复用既有产物（plan.json / rosnode / rostopic），不新建平行系统。
 
@@ -41,9 +40,7 @@ INTERFACES = {
 }
 
 # include 型实例：launch 文件 → 该 launch 真正跑起来的节点名
-INCLUDE_NODES = {
-    'far_stack.launch': ['/far_planner', '/nav_global_far'],
-}
+INCLUDE_NODES = {}
 
 # 地图这类 latch 负载必须带的字段（判"有效地图"而不是"有字节"）
 LATCHED_KEYS = {

@@ -22,9 +22,6 @@ FW=$REPO/navigation/platform/nav_platform/framework
 APP=${APP:-$REPO/data/maps/generated/nav_m1_hdl_v1_app.yaml}
 GRAPH=${GRAPH:-$FW/fixtures/graphs/graph_3d_m1_hdl_bt.yaml}
 DURATION=${DURATION:-45}
-# ★计数口径要含 FAR 侧★（2026-11-27 实测）：FAR 图里 global 实例被 include 取代，节点名是
-# /nav_global_far 与 /far_planner（都不带 /nav/ 前缀）。只数 ^/nav/3d|^/nav/bt 时 M2 图最多数到 8，
-# 却按 EXPECT_NODES=10 判 ⇒ "编排未起来（8/10）" 属于口径造成的假失败。
 EXPECT_NODES=${EXPECT_NODES:-9}
 NOTE=$REPO/note/进度/00_专题/v8_map_loc_2026-11-24
 EV=${EV:-$NOTE/evidence/p4_$(date +%Y%m%d_%H%M%S)}
@@ -68,9 +65,7 @@ if [ -n "${P4_WS_SETUP:-}" ]; then
 else
   source $WS/devel/setup.bash
 fi
-# 2026-12-16（T-20261216-05）：far_planner/visibility_graph_msg 已内迁至
-# navigation/algorithms/planning/global/spatial，随目标构建闭包安装，不再 source overlay。
-say "[env] far_planner pkg=$(rospack find far_planner 2>/dev/null)"
+say "[env] global_planning pkg=$(rospack find global_planning 2>/dev/null)"
 export ROS_MASTER_URI=${ROS_MASTER_URI:-http://127.0.0.1:11313}
 
 LAUNCH=$EV/graph.launch
@@ -98,10 +93,7 @@ done
 # 整图少一个节点、BT 不工作。rosnode kill 未必让进程退出，这里按**进程名**补一刀
 # （用 -x 不用 -f：-f 会匹配到执行本脚本的 bash 自身，曾把自己杀掉）。
 pkill -x bt_console 2>/dev/null || true
-# ★FAR 后端：先清同名残留★（2026-11-27 实测）——上一轮的 `/far_planner` 还在 master 里时，
-# 新的同名节点会以 "new node registered with same name" 自我关停，于是门禁看到"节点缺失"，
-# 而 graph.log 里只有一行 WARN，很容易被当成环境问题。
-# ★所有 3d/bt 实例名都要清★（2026-11-27 实证）：只清 FAR 三个名字不够——
+# ★所有 3d/bt 实例名都要清★（2026-11-27 实证）：只清部分实例名不够——
 # 上一轮残留的 `/nav/3d/map/map` 在 master 里挂着时，新起的 map 进程 init 即退出
 # （exit 1、连 READY 都不打），于是 /nav_support_map 无发布者、就绪判红、整组被清，
 # 表面上像"map 节点自己崩了"。这里按前缀把本轮要起的实例全清一遍。
@@ -114,16 +106,12 @@ if [ "${HDL_INSTALL:-0}" != "1" ]; then
     rosnode kill "$_n" >/dev/null 2>&1 || true
   done
 fi
-for _n in $(rosnode list 2>/dev/null | grep -E '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' || true); do
+for _n in $(rosnode list 2>/dev/null | grep -E '^/nav/3d|^/nav/bt' || true); do
   rosnode kill "$_n" >/dev/null 2>&1 || true
-done
-sleep 1
-for _p in 'far_planner/far_planner' 'run_global_far.py'; do
-  pkill -f "$_p" 2>/dev/null || true
 done
 sleep 2
 sleep 4
-say "nav_nodes_after_clean=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' || true)"
+say "nav_nodes_after_clean=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt' || true)"
 
 # ---------- 3. 启动装配 ----------
 say "--- [3] 启动装配 ---"
@@ -144,9 +132,7 @@ scene_dump() {
   local out="$EV/scene"; mkdir -p "$out"
   sleep 6
   rosnode list > "$out/nodes.txt" 2>&1 || true
-  rosnode info /far_planner > "$out/far_planner_xmlrpc.txt" 2>&1 || true
-  rosnode info /nav_global_far > "$out/nav_global_far_xmlrpc.txt" 2>&1 || true
-  pgrep -af 'far_planner|run_global_far|roslaunch' > "$out/procs.txt" 2>&1 || true
+  pgrep -af 'roslaunch' > "$out/procs.txt" 2>&1 || true
   ps -ef --forest > "$out/ps_tree.txt" 2>&1 || true
   [ -f "$EV/roslaunch.rc" ] && cp "$EV/roslaunch.rc" "$out/roslaunch.rc" 2>/dev/null || true
   tail -80 "$EV/graph.log" > "$out/graph_tail.txt" 2>&1 || true
@@ -157,12 +143,12 @@ scene_dump() {
 }
 for i in $(seq 1 20); do
   sleep 2
-  N=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' || true)
+  N=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt' || true)
   [ "$N" -ge "$EXPECT_NODES" ] && { say "nodes_ready_after=${i}x2s n=$N"; break; }
 done
-N=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' || true)
+N=$(rosnode list 2>/dev/null | grep -cE '^/nav/3d|^/nav/bt' || true)
 say "nav_nodes=$N (expect>=$EXPECT_NODES)"
-rosnode list 2>/dev/null | grep -E '^/nav/3d|^/nav/bt|^/nav_global_|^/far_planner' | tr '\n' ' '; say
+rosnode list 2>/dev/null | grep -E '^/nav/3d|^/nav/bt' | tr '\n' ' '; say
 # ★就绪判据不止"数够个数"★（2026-11-27）：个数骗过一次——loc 因 KeyError 退出后
 # 残留注册还在、别的实例又多起来，个数照样够。这里加一层"身份 + 存活 + 关键接口活数据"，
 # 直接复用本脚本已渲染出的 plan.json，不新建平行系统。
@@ -184,38 +170,6 @@ fi
 rosnode list 2>/dev/null | grep -qE '^/nav/3d/loc(/|$)' \
   || { rosnode list 2>/dev/null | grep -E '^/nav' | tr '\n' ' '; say; gate_fail "loc 实例缺失（E_PLAN_NOT_READY 的直接原因）"; }
 say "loc_instance=present"
-# ★FAR 组合的额外就绪判据（裁决②）★：节点存在 + 有 PID + 唯一发布者 + 有活数据。
-# 只看 v8 节点数会漏掉 far_planner/nav_global_far —— 它们不在 /v8 前缀下，之前正是这样
-# "数量通过、规划器其实没起来"。
-if printf '%s' "$GRAPH" | grep -q 'far'; then
-  for n in /far_planner /nav_global_far; do
-    rosnode list 2>/dev/null | grep -qx "$n" || gate_fail "FAR 节点缺失：$n（graph.log 见 $EV/graph.log）"
-  done
-  FPID=$(rosnode info /far_planner 2>/dev/null | grep -oE 'Pid: [0-9]+' | head -1 | cut -d' ' -f2)
-  [ -n "${FPID:-}" ] || gate_fail "far_planner 无 PID（节点注册但进程不在）"
-  say "far_planner_pid=$FPID"
-  for t in /terrain_cloud /nav/3d/global/path_task; do
-    P=$(rostopic info "$t" 2>/dev/null | sed -n '/Publishers/,/Subscribers/p' | grep -c '^ \*' || true)
-    [ "${P:-0}" -ge 1 ] || gate_fail "$t 无发布者（FAR 适配层未接上）"
-  done
-  say "far_publishers_ok=1"
-fi
-
-
-# ---------- 3b. FAR 后端：等地形就绪再发目标 ----------
-# FAR 要先有地形点云才能建可见性图、才可能出路径；地形没起来就发目标，BT 只会 30 s 超时。
-# 支持后端（global planner）不需要这一步，故用渲染出的 launch 里是否含 far_stack 来判定。
-if grep -q "far_stack" "$LAUNCH" 2>/dev/null; then
-  say "--- [3b] FAR 后端：等 /terrain_cloud 有活数据 ---"
-  TER_OK=0
-  for i in $(seq 1 30); do
-    out=$(timeout 5 rostopic hz /terrain_cloud 2>/dev/null || true)
-    if printf '%s' "$out" | grep -q "average rate"; then TER_OK=1; say "terrain_ready_after=${i}x2s"; break; fi
-    sleep 2
-  done
-  [ "$TER_OK" = "1" ] || say "WARN /terrain_cloud 60s 内无数据（FAR 可能无路径）"
-fi
-
 # ---------- 4. 探针 + 发目标 ----------
 if [ -n "${SKIP_PROBE:-}" ]; then
   if [ -n "${NO_GOAL:-}" ]; then

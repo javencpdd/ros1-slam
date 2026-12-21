@@ -23,7 +23,7 @@ class DependencyPolicyTests(unittest.TestCase):
         """入口属于算法包：平台 scripts/ 下不应再出现算法私有入口。"""
         scripts = PKG_ROOT / 'scripts'
         stale = [name for name in ('run_global_planner.py', 'run_local_planner.py',
-                                   'run_path_goal.py', 'run_global_far.py')
+                                   'run_path_goal.py')
                  if (scripts / name).exists()]
         self.assertEqual(stale, [], '平台仍持有算法入口: %s' % stale)
 

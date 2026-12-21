@@ -58,7 +58,6 @@ class M2LioContactPoseWiringTests(unittest.TestCase):
 
     GRAPHS = (
         'graph_3d_m2_lio_bt.yaml',
-        'graph_3d_m2_lio_bt_far.yaml',
         'graph_3d_m2_lio_accept_bt.yaml',
     )
 

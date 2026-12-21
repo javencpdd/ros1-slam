@@ -27,8 +27,9 @@ bash subprojects/console/console/start_agent.sh --start
 2026-12-19 起新增（T-20261219-03）：
 - **两套完全隔离的入口**：
   - ①「固定测试任务」（主入口）：扁平任务目录（不再先选场景）由 `GET /api/tasks/catalog` 返回，
-    直接列 `two_floor / upstairs|downstairs|upper_detour|blocked`、`P4 HDL 四工况`、`FAR + SCAN M1`、
-    `R5 门禁`、`R5 12 计划安装矩阵`；选中任务只渲染该任务声明的参数（two_floor 显示全局规划 `support|pct`、
+    直接列 `two_floor / upstairs|downstairs|upper_detour|blocked`、
+    `sim_world_test_yard`、`sim_world_nist_s020x170`、`loc_sim_hdl`、`R5 门禁`、`R5 12 计划安装矩阵`；
+    选中任务只渲染该任务声明的参数（two_floor 显示全局规划 `support|pct`、
     局部规划 `local_native`、定位方式 `carrier`、初始定位位姿 `x,y,z,yaw`、BT 树与可视化；其他任务只显示真实支持的
     算法/代际参数），算法选项同时显示名称与 ID，后端也接受名称或 ID。`POST /api/tasks/dispatch` 校验并下发；
     `GET /api/tasks/runs/<run_id>` / `GET /api/tasks/runs/<run_id>/live` 返回状态、日志与实时遥测；
@@ -65,23 +66,8 @@ bash subprojects/console/console/start_agent.sh --start
     `plan` 离线配置+全局规划预检（host，`--algorithm support|pct`，`--bt-tree navigate_with_planner.xml`）；
     `execute` 需已注册 BT `window_id` 与 `port`，经 sim-viz 容器运行 `scripts/sim/two_floor_nav.py --execute`
     （预检由原脚本把关；direct 编排已删除，旧 UI 场景卡片已移除）。
-  - `p4_hdl`：`execute`，`nav|obstacle|loc|cancel` 用例；算法选择 `support` 或 `far` 对应
-    `graph_3d_m1_hdl_bt*.yaml`（经 `GRAPH` 环境变量），需外部 Gazebo+HDL 链；未就绪会失败并落日志。
-  - `p4_hdl_suite`：`execute`，`suite` 用例；经 `ros1-slam-sim-viz` 容器运行 `scripts/verify/p4_hdl_suite.sh`，
-    自动启动隔离 ROS 11313 / Gazebo 11355 的 Gazebo+HDL 对齐夹具链（arrival005），逐项跑 nav/obstacle/loc/cancel，
-    汇总原 `p4_judge.py` 到 `p4_suite/suite_summary.json` 并清理链；失败原件保留、不改阈值。安装代际由 Console 进程环境
-    `HDL_INSTALL_PREFIX`（容器内 install 路径）选择，未设时用容器默认；页面新增「P4 HDL 四工况一键」卡片。
-  - `far_scan`：`execute`，`m1_official` 用例（FAR 全局 + SCAN 局部 `navi_mode=3`）；经
-    `ros1-slam-sim` 容器运行 `navigation/algorithms/planning/local/spatial/scan/verify/v_scan_far.sh`，
-    隔离 ROS 11323 / Gazebo 11355，不启动 `local_native`/`support_map`；输出 `far_scan/probe.json`。
-    容器默认 `NAV_INSTALL_PREFIX` 或 Console 进程环境 `FAR_SCAN_INSTALL_PREFIX`（容器内路径）选择安装代际；
-    运行状态字段 `install_prefix` 与页面场景日志头部 `install=...` 回显所选代际（未设环境变量时显示 `container-default`）；
-    `v_scan_far.sh` 对非空但缺少 `setup.bash` 的安装前缀直接 FATAL 退出（rc=2）。
-  - 页面 ① 测试任务下发右栏新增「场景测试任务下发」卡片（场景/用例/编排/建图/定位/全局规划/局部规划/BT 树/模式/窗口/端口/超时/下发/日志）。
-    `scenarios.json` 每个场景含 `roles`（`mapping`/`localization`/`global`/`local`）白名单与默认项；请求可带 `roles`
-    对象（`global` 必须与 `algorithm` 一致，未带时兼容旧请求取默认/算法），非法角色/选项/冲突拒绝；
-    `far_scan` 的 mapping 选择经 `FAR_SCAN_ESTIMATOR=super_lio|faster_lio` 透传到 `v_scan_far.sh`；
-    场景卡片下方新增独立「P4 HDL 四工况一键」面板（`p4-suite-card`：一键准备链+运行+汇总 judge+日志/状态）。
+  - `p4_hdl`：`execute`，`nav|obstacle|loc|cancel` 用例；算法固定 `support`，使用
+    `graph_3d_m1_hdl_bt.yaml`（经 `GRAPH` 环境变量），需外部 Gazebo+HDL 链；未就绪会失败并落日志。
   - 边界：Console 只做白名单编排与状态记录；不代批正式作业窗，真机/ARM 不涉及（NOT_RUN）。
 
 2026-12-19 起新增（T-20261219-02）：
@@ -151,7 +137,7 @@ bash subprojects/console/console/start_agent.sh --start
   `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 21 个 `.world` 分类无遗漏。
 - **视图口径**：主画布是所选地图或参考预览的只读俯视预览（支撑图与参考预览均不可点选目标）；点云/实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
-- **页签**：页面按功能拆为 6 个板块：① 固定测试任务（two_floor / P4 / FAR+SCAN / x86 观察任务 / R5）、
+- **页签**：页面按功能拆为 6 个板块：① 固定测试任务（two_floor / x86 观察任务 / R5）、
   ② 自由场景测试（自由导航 + 「自由仿真工具任务」mapping_save/bag/voxel）、③ Gazebo 视图与遥控（3D/实体世界、BT 树与
   `/nav/bt/status` 状态叠加）、④ MuJoCo / ONNX 策略（地形能力表：批量实测/手工录入/Beta 汇总）、
   ⑤ 监控 / 指南、⑥ 路网风险规划（示例 `ui/assets/console/route_sample.json` 仅拓扑，

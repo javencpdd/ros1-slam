@@ -14,9 +14,8 @@
 - 已接入 `nav_platform/framework/nodes/localization_node.py` 的 `source=mcl_3dl`
   （`mcl_pose_topic` 输入、`identity_base`、无 T1/T2 变换、输出 `/nav/local/pose` 与
   `localization_ok`）；`localization_contract.resolve_source` 白名单加入 `mcl_3dl`。
-- 测试图 `graph_3d_m1_mcl_bt{,_pct,_far}.yaml`：定位源 mcl_3dl；local 消费 `loc.pose_plan`
+- 测试图 `graph_3d_m1_mcl_bt{,_pct}.yaml`：定位源 mcl_3dl；local 消费 `loc.pose_plan`
   （`plan_ref_z=-0.11`）与 R4-01C 夹具 `local_native_app_mapped_m2_r401c.yaml`；
-  BT 显式携带 `map_id=m1_world`/`map_version=1`；FAR 图关闭与 `path_task→goal_task` 冲突的
   native `waypoint_stream` 订阅（见该图 local 参数注释）。
 - 边界：真机/ARM NOT_RUN；PCD 地图为 M1 实采集合；`mcl_3dl` 未做上游语义改写，仅打补丁移除
   `tf2_sensor_msgs` 系统依赖并本地实现点云刚体变换（见 `../mcl_3dl/PROVENANCE.md`）。

@@ -52,7 +52,7 @@
 |---|---|---|
 | Console | TaskRequest/CancelRequest | BT/Platform |
 | BT/Platform | TaskAck/Feedback/Result、PlanRequest、ExecuteRequest | Console、Planner、Local |
-| 全局规划（support/FAR） | GlobalRoute/WaypointStream | BT/PathGoal/Local |
+| 全局规划（support/PCT） | GlobalRoute/WaypointStream | BT/PathGoal/Local |
 | 局部规划/跟踪 | LocalTrajectory/MotionRequest | Safety/执行器 |
 | 感知/地形 | TerrainObservation | 规划/评估/地图 |
 | 公共通行评估/离线 | TraversabilityAssessment | 规划/Safety/CAP 离线 |

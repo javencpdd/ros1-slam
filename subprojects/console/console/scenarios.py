@@ -382,33 +382,6 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
                     output_path=str(out), container=scenario['container'])
         attach_live(normalized['port'])
         return plan
-    if scenario['id'] == 'scan_nav':
-        if normalized['mode'] != 'execute':
-            raise ScenarioError('scan_nav supports execute mode only')
-        case = normalized['case']
-        if case not in ('flat', 'ramp'):
-            raise ScenarioError('unsupported scan_nav case')
-        ev_dir = host_dir / 'scan_nav'
-        try:
-            rel = ev_dir.resolve().relative_to(root).as_posix()
-        except ValueError as error:
-            raise ScenarioError('execute mode data dir must be inside the repository') from error
-        container_ev = container_root + '/' + rel
-        roles = normalized.get('roles') or {}
-        env_args = [
-            'SCAN_BT_PROFILE=' + case,
-            'SCAN_BT_RUN=' + container_ev,
-            'SCAN_BT_ESTIMATOR=' + roles.get('mapping', 'super_lio'),
-        ]
-        inner = ('cd %s && exec env %s bash %s'
-                 % (shlex.quote(container_root),
-                    ' '.join(shlex.quote(item) for item in env_args),
-                    shlex.quote(container_root + '/' + scenario['runner'])))
-        argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
-        plan.update(argv=argv, preview=shlex.join(argv),
-                    output_path=str(ev_dir / 'probe.json'), container=scenario['container'])
-        attach_live(11313)
-        return plan
     if scenario['id'] == 'p4_hdl':
         if normalized['mode'] != 'execute':
             raise ScenarioError('p4_hdl supports execute mode only')
@@ -434,73 +407,5 @@ def build_dispatch(normalized, root=None, data_dir=None, run_id=None,
         plan.update(argv=argv, preview=shlex.join(argv),
                     output_path=str(ev_dir), container=scenario['container'])
         attach_live(11313)
-        return plan
-    if scenario['id'] == 'p4_hdl_suite':
-        if normalized['mode'] != 'execute':
-            raise ScenarioError('p4_hdl_suite supports execute mode only')
-        ev_dir = host_dir / 'p4_suite'
-        try:
-            rel = ev_dir.resolve().relative_to(root).as_posix()
-        except ValueError as error:
-            raise ScenarioError('execute mode data dir must be inside the repository') from error
-        container_ev = container_root + '/' + rel
-        env_args = [
-            'P4_SUITE_ROOT=' + container_root,
-            'P4_SUITE_RUN=' + container_ev,
-            'P4_SUITE_ROS_PORT=11313',
-            'P4_SUITE_GAZEBO_PORT=11355',
-        ]
-        install_prefix = os.environ.get('HDL_INSTALL_PREFIX', '').strip()
-        if install_prefix:
-            env_args.append('P4_SUITE_INSTALL_PREFIX=' + install_prefix)
-        inner = ('cd %s && exec env %s bash %s'
-                 % (shlex.quote(container_root),
-                    ' '.join(shlex.quote(item) for item in env_args),
-                    shlex.quote(container_root + '/' + scenario['runner'])))
-        argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
-        plan.update(argv=argv, preview=shlex.join(argv),
-                    output_path=str(ev_dir / 'suite_summary.json'),
-                    container=scenario['container'],
-                    install_prefix=install_prefix or 'container-default')
-        attach_live(11313)
-        return plan
-    if scenario['id'] == 'far_scan':
-        if normalized['mode'] != 'execute':
-            raise ScenarioError('far_scan supports execute mode only')
-        case = normalized['case']
-        if case != 'm1_official':
-            raise ScenarioError('unsupported far_scan case')
-        ev_dir = host_dir / 'far_scan'
-        try:
-            rel = ev_dir.resolve().relative_to(root).as_posix()
-        except ValueError as error:
-            raise ScenarioError('execute mode data dir must be inside the repository') from error
-        container_ev = container_root + '/' + rel
-        roles = normalized.get('roles') or {}
-        estimator = roles.get('mapping') or 'super_lio'
-        if estimator not in ('super_lio', 'faster_lio'):
-            raise ScenarioError('unsupported far_scan mapping estimator: %s' % estimator)
-        env_args = [
-            'FAR_SCAN_ROOT=' + container_root,
-            'FAR_SCAN_RUN=' + container_ev,
-            'FAR_SCAN_ROS_PORT=11323',
-            'FAR_SCAN_GAZEBO_PORT=11355',
-            'FAR_SCAN_GOAL_X=-0.85',
-            'FAR_SCAN_GOAL_Y=-1.25',
-            'FAR_SCAN_PROBE_S=70',
-            'FAR_SCAN_ESTIMATOR=' + estimator,
-        ]
-        install_prefix = os.environ.get('FAR_SCAN_INSTALL_PREFIX', '').strip()
-        if install_prefix:
-            env_args.append('FAR_SCAN_INSTALL_PREFIX=' + install_prefix)
-        inner = ('cd %s && exec env %s bash %s'
-                 % (shlex.quote(container_root),
-                    ' '.join(shlex.quote(item) for item in env_args),
-                    shlex.quote(container_root + '/' + scenario['runner'])))
-        argv = ['docker', 'exec', scenario['container'], 'bash', '-lc', inner]
-        plan.update(argv=argv, preview=shlex.join(argv),
-                    output_path=str(ev_dir / 'probe.json'), container=scenario['container'],
-                    install_prefix=install_prefix or 'container-default')
-        attach_live(11323)
         return plan
     raise ScenarioError('unsupported scenario')

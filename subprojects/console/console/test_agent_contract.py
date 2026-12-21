@@ -95,7 +95,7 @@ class StackWhitelistTest(unittest.TestCase):
     def test_no_real_robot_or_formal_names(self):
         joined = ' '.join(item['cmd'] for item in self.stacks.values()).lower()
         for word in ('real:=true', 'enable_motion:=true', 'evt', 'formal',
-                     '192.168.1.120', 'scan_nav_real'):
+                     '192.168.1.120'):
             self.assertNotIn(word, joined)
 
 

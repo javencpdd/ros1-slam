@@ -15,7 +15,6 @@
 | [3D 建图装配](algorithms/mapping/super_lio_adapter/README.md) | 默认 Super-LIO 启动/契约适配（机器参数在 `robots/bringup/config/mapping/`）；Faster-LIO 为显式对比入口 |
 | [Maps](maps/nav_maps/README.md) | 地图登记、版本和摘要验证、SupportMap 发布 |
 | [Global Planning · Support](algorithms/planning/global/spatial/support/README.md) | 支撑图全局规划与 Route 输出（R3-SPATIAL 拆分自 `global_planning`，兼容包名保留） |
-| [Global Planning · FAR](algorithms/planning/global/spatial/far/README.md) | FAR 项目侧适配、launch 与 WaypointStream 输出（包名 `global_far`） |
 | [Geometry](algorithms/common/geometry/) | 格索引、RLE 格集和支撑面覆盖判定 |
 | [Robots Capability](robots/capability/) | 条件能力读取和授权检查 |
 | [Trajectory Validation](algorithms/common/trajectory_validation/) | 支撑、净空、连续性、时效与运动学校验 |
@@ -73,7 +72,6 @@ python3 -m pip install ./navigation/interfaces \
 | `description` | [README](../subprojects/simulation/ws/src/description/README.md) |
 | `nav_platform` | [README](platform/nav_platform/README.md) |
 | `global_planning` | [README](algorithms/planning/global/spatial/support/README.md)（支撑图全局规划与 ROS 入口；R3-01 迁入，R3-SPATIAL 拆至 `spatial/support`） |
-| `global_far` | [README](algorithms/planning/global/spatial/far/README.md)（FAR 项目侧适配与 launch；R3-SPATIAL 拆分） |
 | `navigation_geometry` | [几何公共包](algorithms/common/geometry/)（含 `nav_grid` 栅格化基元与 `support_map` 支撑图生产者；R3-03A 迁入，差异自测在 `tests/test_differential.py`） |
 | `nav_bt` | [README](platform/nav_bt/README.md)（BT 编排、三棵树与 goal gate） |
 | `ndt_odom_monitor` | [README](algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 更名迁入定位域） |

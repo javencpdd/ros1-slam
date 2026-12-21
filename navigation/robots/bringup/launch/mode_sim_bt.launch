@@ -26,17 +26,9 @@
   <arg name="map_json" default="$(find nav_platform)/contracts/fixtures/map_single_floor.json"/>
   <!-- 透传给 m2_sim_base 的 TF 阴性对照口子（G5c1/TF 结构门标定用；缺省 fresh）。 -->
   <arg name="tf_source" default="fresh"/>
-  <!-- 全局后端二选一（T-20261122-02 R4）：support 走本仓支撑图规划器（缺省），
-       far 走仓内 FAR（navigation/algorithms/planning/global/spatial/far_planner + 适配器）。
-       同一棵 BT、同一条安全链、同一个局部规划器，只换全局那一节。 -->
-  <arg name="global_backend" default="support"/>
-  <!-- 外部到达信号（std_msgs/Bool）。空＝BT 用位姿判据；far 后端必须显式给，
-       否则 far 的到达自报发出来也没人听，BT 仍按 xy 距离判，多层场景会提前成功。 -->
+  <!-- 全局后端固定为本仓支撑图规划器（support）。 -->
+  <!-- 外部到达信号（std_msgs/Bool）。空＝BT 用位姿判据。 -->
   <arg name="arrival_topic" default=""/>
-  <!-- far 后端的诊断开关（上游 is_debug_output）：平时关，排查图不收敛时打真值输出。 -->
-  <arg name="far_debug" default="false"/>
-  <!-- 地形点是否压到地面（true＝CMU terrain_map 形态）。对照实验用。 -->
-  <arg name="far_terrain_flatten" default="true"/>
 
   <!-- 1) 仿真底座：m2_gazebo（world+载体+传感器）＋新鲜 TF＋cmd relay（m2_sim_base.launch）。
        2D 导航/MBF/TEB/costmap 残留已清理，底座只保留仿真与命令中继。 -->
@@ -69,28 +61,10 @@
     <param name="map_topic" value="/nav_support_map"/>
   </node>
 
-  <!-- 5) 全局规划节：二选一（default=support，零回归）。
-       support：本仓支撑图规划器，订阅 /nav/global/goal（demo 链 BT 直发口）＋ start ＋ map。
-       far：仓内 FAR 后端，地形与航点由 run_global_far.py 转；参数与话题默认值
-            在 far_stack.launch 里，且必须与 manifest_global_far.json 的 port topic 逐字相同。 -->
-  <group if="$(eval arg('global_backend') == 'support')">
-    <node pkg="global_planning" type="run_topic_node.py" name="global_planner" output="screen"/>
-  </group>
+  <!-- 5) 全局规划节：本仓支撑图规划器，订阅 /nav/global/goal（demo 链 BT 直发口）＋ start ＋ map。 -->
+  <node pkg="global_planning" type="run_topic_node.py" name="global_planner" output="screen"/>
 
-  <group if="$(eval arg('global_backend') == 'far')">
-    <include file="$(find global_far)/launch/far_stack.launch">
-      <arg name="cloud_topic" value="/rslidar_points"/>
-      <arg name="start_topic" value="/nav/local/pose"/>
-      <arg name="goal_topic" value="/nav/global/goal"/>
-      <arg name="path_topic" value="/global_path"/>
-      <arg name="status_topic" value="/global_path/status"/>
-      <arg name="arrival_topic" value="$(arg arrival_topic)"/>
-      <arg name="debug_output" value="$(arg far_debug)"/>
-      <arg name="terrain_flatten" value="$(arg far_terrain_flatten)"/>
-    </include>
-  </group>
-
-  <!-- 6) 全局路径 -> 局部目标。两个后端共用：far 的 /global_path 也走这里。 -->
+  <!-- 6) 全局路径 -> 局部目标。 -->
   <node pkg="local_planning" type="path_goal.py" name="path_goal" output="screen">
     <param name="path_topic" value="/global_path"/>
     <param name="goal_topic" value="/nav/local/goal"/>
