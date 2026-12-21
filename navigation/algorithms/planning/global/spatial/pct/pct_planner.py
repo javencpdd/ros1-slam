@@ -27,7 +27,7 @@ except ModuleNotFoundError:
 
 try:
     from navigation_traversability.map_v1 import (  # noqa: E402
-        verify_view_for_map, verify_path_points, MapError)
+        verify_view_for_map, verify_route_path, MapError)
 except ModuleNotFoundError:
     _TRAV = next((p / 'navigation/algorithms/common/traversability'
                   for p in Path(__file__).resolve().parents
@@ -35,7 +35,7 @@ except ModuleNotFoundError:
     if _TRAV is not None:
         sys.path.insert(0, str(_TRAV))
     from navigation_traversability.map_v1 import (  # noqa: E402
-        verify_view_for_map, verify_path_points, MapError)
+        verify_view_for_map, verify_route_path, MapError)
 
 try:
     import route_contract
@@ -402,7 +402,9 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
                 source, target = (sid, *pair[0]), (other, *pair[1])
                 bridges.setdefault(source, set()).add(target)
                 bridge_kind[(source, target)] = kind
-                if edge.get('bidirectional'):
+                if edge.get('bidirectional') and (
+                        view_index is None or view_index.edge_passable(
+                            other, pair[1], sid, pair[0])):
                     bridges.setdefault(target, set()).add(source)
                     bridge_kind[(target, source)] = kind
 
@@ -477,7 +479,7 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
             }
             if traversability_map is not None:
                 try:
-                    verify_path_points(traversability_map, result['path'], resolution)
+                    verify_route_path(traversability_map, result['path'], resolution)
                 except MapError as error:
                     raise PlannerError(error.code, str(error))
                 result['traversability'] = {

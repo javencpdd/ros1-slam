@@ -124,11 +124,40 @@ def runtime_speed_error(view, speed):
         return getattr(error, 'code', 'E_TRAV_BRAKE_BOUNDARY')
 
 
+def _load_route_contract():
+    try:
+        import route_contract
+        return route_contract
+    except ModuleNotFoundError:
+        pass
+    import sys
+    from pathlib import Path
+    try:
+        from repo_paths import find
+        sys.path.insert(0, str(find('navigation/algorithms/planning/global/spatial/support')))
+    except Exception:  # noqa: BLE001
+        for parent in Path(__file__).resolve().parents:
+            cand = parent / 'navigation/algorithms/planning/global/spatial/support'
+            if cand.is_dir():
+                sys.path.insert(0, str(cand))
+                break
+    import route_contract
+    return route_contract
+
+
+def command_speed_error(view, speed, max_vel=None):
+    if max_vel is not None and speed > float(max_vel) + 1e-9:
+        return 'E_TRAV_BRAKE_BOUNDARY'
+    if view is not None:
+        return runtime_speed_error(view, speed)
+    return None
+
+
 def view_path_error(view, points, resolution, view_index=None):
-    """Return a stable error code when any reference/pose/goal point is not passable."""
+    """Return a stable error code when the route points/segments/edges are invalid."""
     try:
         map_v1, _ = _load_view_module()
-        map_v1.verify_path_points(view, points, resolution, view_index=view_index)
+        map_v1.verify_route_path(view, points, resolution, view_index=view_index)
         return None
     except Exception as error:  # noqa: BLE001
         return getattr(error, 'code', 'E_TRAV_VIEW_BLOCKED')
@@ -158,7 +187,7 @@ def _point_cells(view, points, resolution, evaluation=None, view_index=None):
     return cells
 
 
-def live_path_error(view, evaluation, points, resolution, view_index=None):
+def live_path_error(view, evaluation, points, resolution, view_index=None, now=None):
     """Re-evaluate the local reference slice against a live terrain observation."""
     try:
         _, live = _load_view_module()
@@ -166,7 +195,7 @@ def live_path_error(view, evaluation, points, resolution, view_index=None):
                              view_index=view_index)
         if cells is None:
             return 'E_TRAV_VIEW_INVALID'
-        check = live.live_route_check(view, evaluation, cells)
+        check = live.live_route_check(view, evaluation, cells, now=now)
         if check.get('ok'):
             return None
         return str(check.get('reason') or 'E_TRAV_LIVE_HOLD').split(':', 1)[0]
@@ -194,6 +223,11 @@ def main():
     goal_topic = rospy.get_param('~goal_in_topic', '/nav/local/goal')
     localization_topic = rospy.get_param('~localization_topic', '/nav/local/localization_ok')
     global_path_topic = rospy.get_param('~global_path_topic', '/nav/3d/global/path')
+    route_topic = str(rospy.get_param('~route_topic', '/nav/local/route') or '/nav/local/route')
+    goal_task_topic = str(rospy.get_param('~goal_task_topic', '/nav/local/goal_task') or '/nav/local/goal_task')
+    max_input_age = float(rospy.get_param('~input_max_age_s', 1.0))
+    if not (max_input_age > 0.0):
+        raise ValueError('input_max_age_s must be positive')
     odom_topic = rospy.get_param('~odom_topic', '/scan_local/odom')
     cloud_out_topic = rospy.get_param('~cloud_out_topic', '/scan_local/cloud_world')
     scan_goal_topic = rospy.get_param('~scan_goal_topic', '/scan_planner/goal')
@@ -211,6 +245,7 @@ def main():
     map_topic = str(rospy.get_param('~map_topic', '/nav_support_map') or '/nav_support_map')
     traversability_view = None
     view_index = None
+    max_vel = None
     view_path = str(rospy.get_param('~traversability_view_json', '') or '')
     require_view = _bool_param(rospy.get_param('~require_traversability_view', False))
     require_live = _bool_param(rospy.get_param('~require_live_terrain', False))
@@ -227,9 +262,8 @@ def main():
             scenario=str(rospy.get_param('~traversability_scenario', '') or '') or None,
             execution_domain='simulation',
             target=str(rospy.get_param('~traversability_target', 'x86_sim')))
-        max_vel = rospy.get_param('~max_vel', 0.4)
         try:
-            max_vel = float(max_vel)
+            max_vel = float(rospy.get_param('~max_vel', 0.4))
         except (TypeError, ValueError):
             raise ValueError('E_TRAV_BRAKE_BOUNDARY: invalid max_vel')
         speed_error = runtime_speed_error(traversability_view, max_vel)
@@ -262,6 +296,21 @@ def main():
         'view_index': view_index,
         'resolution': None,
         'live_evaluation': None,
+        'route': None,
+        'route_points': None,
+        'route_identity': None,
+        'route_revision': None,
+        'revoked_goal_seq': -1,
+        'stop_latched': False,
+        'stop_reason': None,
+        'pose_at': -1e100,
+        'cloud_at': -1e100,
+        'localization_at': -1e100,
+        'pose_ros_at': -1e100,
+        'cloud_ros_at': -1e100,
+        'localization_ros_at': -1e100,
+        'task_identity': None,
+        'task_goal_seq': 0,
     }
     if traversability_view is not None:
         state['resolution'] = float(((traversability_view.get('source') or {})
@@ -291,8 +340,24 @@ def main():
         status_pub.publish(String(data=json.dumps({
             'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
 
+    def _hold(code):
+        with lock:
+            ident = state.get('route_identity') or {}
+            seq = int(ident.get('goal_seq') or state.get('task_goal_seq') or 0)
+            state['stop_latched'] = True
+            state['stop_reason'] = code
+            state['route_error'] = code
+            state['revoked_goal_seq'] = max(int(state.get('revoked_goal_seq', -1)), seq)
+        _publish_zero()
+        status_pub.publish(String(data=json.dumps({
+            'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
+
     def _stored_points():
-        stored = state['path']
+        with lock:
+            route_points = state.get('route_points')
+            stored = state.get('path')
+        if traversability_view is not None:
+            return list(route_points or [])
         points = []
         if stored is not None and len(stored.poses) >= 2:
             for item in stored.poses:
@@ -300,11 +365,7 @@ def main():
                 points.append((sp.x, sp.y, sp.z))
         return points
 
-    def _dynamic_error(pose_msg, goal_msg, points):
-        if traversability_view is None:
-            return None
-        if not state.get('view_map_ok') or not state.get('resolution'):
-            return 'E_TRAV_MAP_MISMATCH'
+    def _view_slices(pose_msg, goal_msg, route_points):
         slices = []
         if pose_msg is not None:
             p = pose_msg.pose.position
@@ -312,18 +373,99 @@ def main():
         if goal_msg is not None:
             g = goal_msg.pose.position
             slices.append((g.x, g.y, g.z))
-        slices.extend(points)
+        slices.extend(route_points or [])
+        return slices
+
+    def _inputs_fresh(now_wall, now_ros=None):
+        with lock:
+            pose_at = state['pose_at']
+            cloud_at = state['cloud_at']
+            loc_at = state['localization_at']
+            pose_ros_at = state['pose_ros_at']
+            cloud_ros_at = state['cloud_ros_at']
+            loc_ros_at = state['localization_ros_at']
+            loc_ok = state['localization_ok']
+        if not loc_ok or now_wall - loc_at > max_input_age:
+            return 'E_LOCAL_LOCALIZATION'
+        if now_wall - pose_at > max_input_age:
+            return 'E_LOCAL_POSE_STALE'
+        if now_wall - cloud_at > max_input_age:
+            return 'E_TRAV_INPUT_STALE'
+        if now_ros is not None:
+            if now_ros - loc_ros_at > max_input_age or now_ros - loc_ros_at < -1e-9:
+                return 'E_LOCAL_LOCALIZATION'
+            if now_ros - pose_ros_at > max_input_age or now_ros - pose_ros_at < -1e-9:
+                return 'E_LOCAL_POSE_STALE'
+            if now_ros - cloud_ros_at > max_input_age or now_ros - cloud_ros_at < -1e-9:
+                return 'E_TRAV_INPUT_STALE'
+        return None
+
+    def _route_check(route, now):
+        if not isinstance(route, dict):
+            return 'E_TRAV_ROUTE_MISSING'
+        view = traversability_view
+        validity = route.get('validity') or {}
+        if not validity or not (float(validity.get('valid_from', 0.0)) <= now <
+                                float(validity.get('valid_until', -1.0))):
+            return 'E_TRAV_EXPIRED'
+        cap = route.get('capability') or {}
+        vcap = view.get('capability') or {}
+        if cap.get('robot_id') != vcap.get('robot_id') or cap.get('capability_version') != vcap.get('capability_version'):
+            return 'E_TRAV_POLICY_MISMATCH'
+        bound = route.get('traversability') or {}
+        if (bound.get('view_id') != view.get('view_id')
+                or bound.get('content_sha256') != view.get('content_sha256')):
+            return 'E_TRAV_DIGEST'
+        source_map = ((view.get('source') or {}).get('support_map') or {})
+        rmap = route.get('map') or {}
+        if (rmap.get('map_id') != source_map.get('map_id')
+                or int(rmap.get('map_version', -1)) != int(source_map.get('map_version', -2))):
+            return 'E_TRAV_MAP_MISMATCH'
+        return None
+
+    def _dynamic_error(pose_msg, goal_msg, route_points):
+        if traversability_view is None:
+            return None
+        if not state.get('view_map_ok') or not state.get('resolution'):
+            return 'E_TRAV_MAP_MISMATCH'
+        now = rospy.get_time()
+        wall = time.monotonic()
+        with lock:
+            route = state.get('route')
+            stop_latched = state.get('stop_latched')
+            stop_reason = state.get('stop_reason')
+            cancelled = state.get('cancelled')
+            route_error = state.get('route_error')
+            identity = state.get('route_identity') or {}
+            revoked = int(state.get('revoked_goal_seq', -1))
+        if stop_latched:
+            return stop_reason or 'E_TRAV_LIVE_HOLD'
+        if cancelled:
+            return 'E_LOCAL_CANCELLED'
+        if route_error:
+            return route_error
+        if route is None:
+            return 'E_TRAV_ROUTE_MISSING'
+        if int(identity.get('goal_seq') or 0) <= revoked:
+            return 'E_LOCAL_TASK_REVOKED'
+        route_error = _route_check(route, now)
+        if route_error:
+            return route_error
+        input_error = _inputs_fresh(wall, now)
+        if input_error:
+            return input_error
+        slices = _view_slices(pose_msg, goal_msg, route_points)
         error = view_path_error(traversability_view, slices, state['resolution'],
                                 view_index=state.get('view_index'))
         if error:
             return error
         if require_live:
             evaluation = state.get('live_evaluation')
-            if not isinstance(evaluation, dict):
+            if not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
                 return 'E_TRAV_LIVE_HOLD'
             error = live_path_error(traversability_view, evaluation, slices,
                                     state['resolution'],
-                                    view_index=state.get('view_index'))
+                                    view_index=state.get('view_index'), now=now)
             if error:
                 return error
         return None
@@ -332,30 +474,45 @@ def main():
         with lock:
             goal = state['goal']
             pose = state['pose']
-            stored = state['path']
+            route = state.get('route')
+            stop_latched = state.get('stop_latched')
+            stop_reason = state.get('stop_reason')
         if goal is None or pose is None:
             return
         g = goal.pose.position
         goal_xyz = (g.x, g.y, g.z)
         p = pose.pose.position
         pose_xyz = (p.x, p.y, p.z)
-        stored_points = []
-        if stored is not None:
-            if stored.header.frame_id and stored.header.frame_id != frame:
+        if traversability_view is not None:
+            if route is None:
+                _latch_route_error('E_TRAV_ROUTE_MISSING')
+                return
+            if stop_latched:
+                _latch_route_error(stop_reason or 'E_TRAV_LIVE_HOLD')
+                return
+            route_points = list(state.get('route_points') or [])
+            points = reference_points(route_points, pose_xyz, goal_xyz)
+            if not points:
+                _latch_route_error('E_TRAV_ROUTE_MISSING')
+                return
+            gate = _dynamic_error(pose, goal, route_points)
+            if gate:
+                _hold(gate)
+                return
+        else:
+            with lock:
+                stored = state.get('path')
+            if stored is not None and stored.header.frame_id and stored.header.frame_id != frame:
                 _latch_route_error('E_TRAV_ROUTE_FRAME')
                 return
-            if len(stored.poses) >= 2:
+            stored_points = []
+            if stored is not None and len(stored.poses) >= 2:
                 for item in stored.poses:
                     sp = item.pose.position
                     stored_points.append((sp.x, sp.y, sp.z))
-        points = reference_points(stored_points, pose_xyz, goal_xyz)
-        if not points:
-            _latch_route_error('E_TRAV_ROUTE_MISSING')
-            return
-        if traversability_view is not None:
-            gate = _dynamic_error(pose, goal, stored_points)
-            if gate:
-                _latch_route_error(gate)
+            points = reference_points(stored_points, pose_xyz, goal_xyz)
+            if not points:
+                _latch_route_error('E_TRAV_ROUTE_MISSING')
                 return
         with lock:
             state['route_error'] = None
@@ -363,7 +520,8 @@ def main():
         path = Path()
         path.header.frame_id = frame
         path.header.stamp = stamp
-        for x, y, z in points:
+        for point in points:
+            x, y, z = point[:3]
             item = PoseStamped()
             item.header = path.header
             item.pose.position.x, item.pose.position.y, item.pose.position.z = x, y, z
@@ -373,25 +531,36 @@ def main():
 
     def publish_trajectory(reason):
         with lock:
-            pose = state['pose']
-            goal = state['goal']
-            stored = state['path']
-        if pose is None:
-            return
+            route = state.get('route')
+            route_points = state.get('route_points')
+            identity = state.get('route_identity')
+            stored = state.get('path')
         now = rospy.Time.now().to_sec()
-        points = []
-        if stored is not None and len(stored.poses) >= 2:
+        payload = {'map_version': 1, 'reason': reason}
+        if traversability_view is not None:
+            if not route_points:
+                return
+            payload['trajectory'] = [[p[0], p[1], p[2], now] for p in route_points]
+            payload['route_id'] = (route or {}).get('route_id')
+            payload['identity'] = identity
+            payload['map_id'] = ((route or {}).get('map') or {}).get('map_id')
+            payload['capability'] = (route or {}).get('capability')
+            payload['traversability'] = (route or {}).get('traversability')
+        else:
+            if stored is None or len(stored.poses) < 2:
+                return
+            points = []
             for item in stored.poses:
                 p = item.pose.position
                 points.append([p.x, p.y, p.z, now])
-        else:
-            return
-        trajectory_pub.publish(String(data=json.dumps({
-            'map_version': 1, 'reason': reason, 'trajectory': points}, ensure_ascii=False)))
+            payload['trajectory'] = points
+        trajectory_pub.publish(String(data=json.dumps(payload, ensure_ascii=False)))
 
     def on_pose(msg):
         with lock:
             state['pose'] = msg
+            state['pose_at'] = time.monotonic()
+            state['pose_ros_at'] = rospy.get_time()
         odom = Odometry()
         odom.header.frame_id = frame
         odom.header.stamp = msg.header.stamp or rospy.Time.now()
@@ -402,10 +571,14 @@ def main():
     def on_localization(msg):
         with lock:
             state['localization_ok'] = bool(msg.data)
+            state['localization_at'] = time.monotonic()
+            state['localization_ros_at'] = rospy.get_time()
 
     def on_cloud(msg):
         now = time.monotonic()
         with lock:
+            state['cloud_at'] = now
+            state['cloud_ros_at'] = rospy.get_time()
             if now - state['last_cloud'] < cloud_period:
                 return
             state['last_cloud'] = now
@@ -461,8 +634,31 @@ def main():
             return
         with lock:
             state['live_evaluation'] = evaluation
+            waiting = (state.get('route') is not None
+                       and state.get('route_error') == 'E_TRAV_LIVE_HOLD'
+                       and not state.get('stop_latched')
+                       and int((state.get('route_identity') or {}).get('goal_seq') or 0)
+                       > int(state.get('revoked_goal_seq', -1)))
+        if evaluation.get('status') != 'ready':
+            _hold('E_TRAV_LIVE_HOLD')
+            return
+        if waiting:
+            with lock:
+                goal = state.get('pending_task_goal') or state.get('goal')
+            if goal is not None:
+                _publish_goal_to_scan(goal)
+                publish_reference()
+                with lock:
+                    ok = state.get('route_error') is None
+                if ok:
+                    publish_trajectory('tracking')
+                    status_pub.publish(String(data=json.dumps({
+                        'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
 
     def on_global_path(msg):
+        if traversability_view is not None:
+            # View-bound SCAN must consume the identity/validity-bound Route.
+            return
         with lock:
             state['path'] = msg
             state['route_error'] = None
@@ -470,21 +666,55 @@ def main():
         if has_goal:
             publish_reference()
 
+    def _publish_goal_to_scan(goal_msg):
+        scan_goal = PoseStamped()
+        scan_goal.header.frame_id = frame
+        scan_goal.header.stamp = goal_msg.header.stamp or rospy.Time.now()
+        scan_goal.pose = goal_msg.pose
+        scan_goal_pub.publish(scan_goal)
+
     def on_goal(msg):
+        with lock:
+            route = state.get('route')
+            identity = state.get('route_identity') or {}
+            stop_latched = state.get('stop_latched')
+            revoked = int(state.get('revoked_goal_seq', -1))
+            route_points = list(state.get('route_points') or [])
+        if traversability_view is not None:
+            if route is None:
+                _latch_route_error('E_TRAV_ROUTE_MISSING')
+                return
+            if int(identity.get('goal_seq') or 0) <= revoked:
+                _hold('E_LOCAL_TASK_REVOKED')
+                return
+            if stop_latched:
+                _hold(state.get('stop_reason') or 'E_TRAV_LIVE_HOLD')
+                return
+            with lock:
+                state['goal'] = msg
+                state['arrived'] = False
+            gate = _dynamic_error(None, msg, route_points)
+            if gate:
+                _hold(gate)
+                return
+            _publish_goal_to_scan(msg)
+            publish_reference()
+            route_ok = state.get('route_error') is None
+            if not route_ok:
+                return
+            publish_trajectory('tracking')
+            status_pub.publish(String(data=json.dumps({
+                'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+            return
         with lock:
             state['goal'] = msg
             state['arrived'] = False
             state['cancelled'] = False
-        if traversability_view is not None:
-            gate = _dynamic_error(None, msg, [])
-            if gate:
-                _latch_route_error(gate)
-                return
-        scan_goal = PoseStamped()
-        scan_goal.header.frame_id = frame
-        scan_goal.header.stamp = msg.header.stamp or rospy.Time.now()
-        scan_goal.pose = msg.pose
-        scan_goal_pub.publish(scan_goal)
+        gate = _dynamic_error(None, msg, [])
+        if gate:
+            _latch_route_error(gate)
+            return
+        _publish_goal_to_scan(msg)
         publish_reference()
         with lock:
             route_ok = state['route_error'] is None
@@ -493,6 +723,138 @@ def main():
         publish_trajectory('tracking')
         status_pub.publish(String(data=json.dumps({
             'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+
+    def on_goal_task(msg):
+        if traversability_view is None:
+            return
+        try:
+            payload = json.loads(msg.data)
+            x, y, z = float(payload['x']), float(payload['y']), float(payload['z'])
+            reference = payload.get('reference_identity')
+            if isinstance(reference, dict) and reference.get('goal_seq') is not None:
+                seq = int(reference['goal_seq'])
+            else:
+                seq = int(payload.get('mission_id', 0) or 0)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            _latch_route_error('E_TRAV_ROUTE_INVALID')
+            return
+        goal = PoseStamped()
+        goal.header.frame_id = str(payload.get('frame') or frame)
+        goal.header.stamp = rospy.Time.now()
+        goal.pose.position.x, goal.pose.position.y, goal.pose.position.z = x, y, z
+        goal.pose.orientation.w = 1.0
+        with lock:
+            state['task_identity'] = payload
+            state['task_goal_seq'] = seq
+            state['pending_task_goal'] = goal
+            route = state.get('route')
+            identity = state.get('route_identity') or {}
+            revoked = int(state.get('revoked_goal_seq', -1))
+            stop_latched = state.get('stop_latched')
+            route_points = list(state.get('route_points') or [])
+            allow = (route is not None and not stop_latched
+                     and int(identity.get('goal_seq') or 0) > revoked
+                     and (int(identity.get('goal_seq') or 0) == seq or seq <= 0))
+            if allow:
+                state['goal'] = goal
+                state['arrived'] = False
+        if not allow:
+            return
+        gate = _dynamic_error(None, goal, route_points)
+        if gate:
+            _hold(gate)
+            return
+        _publish_goal_to_scan(goal)
+        publish_reference()
+        if state.get('route_error') is None:
+            publish_trajectory('tracking')
+            status_pub.publish(String(data=json.dumps({
+                'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+
+    def on_route(msg):
+        if traversability_view is None:
+            return
+        try:
+            payload = json.loads(msg.data)
+            route_contract = _load_route_contract()
+            route_contract.validate_reference_route(payload)
+            route_points = []
+            for point in payload.get('path') or []:
+                xyz = point.get('xyz') or []
+                if len(xyz) < 3 or not point.get('surface_id'):
+                    raise ValueError('route point lacks xyz/surface')
+                route_points.append((float(xyz[0]), float(xyz[1]), float(xyz[2]),
+                                     str(point['surface_id'])))
+            identity = dict(payload['identity'])
+            seq = int(identity['goal_seq'])
+            generation = int(identity['execution_generation'])
+            revision = int(payload['revision'])
+        except Exception:  # noqa: BLE001
+            _hold('E_TRAV_ROUTE_INVALID')
+            return
+        now = rospy.get_time()
+        with lock:
+            revoked = int(state.get('revoked_goal_seq', -1))
+            previous = state.get('route_identity')
+            previous_revision = int(state.get('route_revision') or 0)
+            goal = state.get('pending_task_goal') or state.get('goal')
+        if seq <= revoked:
+            _latch_route_error('E_LOCAL_TASK_REVOKED')
+            return
+        if previous is not None:
+            if generation < int(previous.get('execution_generation', 0)):
+                _latch_route_error('E_LOCAL_STALE_TASK_VERSION')
+                return
+            if seq == int(previous.get('goal_seq', 0)):
+                if identity != previous or revision <= previous_revision:
+                    _latch_route_error('E_LOCAL_STALE_TASK_VERSION')
+                    return
+        route_error = _route_check(payload, now)
+        if route_error:
+            _latch_route_error(route_error)
+            return
+        error = view_path_error(traversability_view, route_points, state['resolution'],
+                                view_index=state.get('view_index'))
+        if error:
+            _latch_route_error(error)
+            return
+        with lock:
+            state['route'] = payload
+            state['route_points'] = route_points
+            state['route_identity'] = identity
+            state['route_revision'] = revision
+            state['route_error'] = None
+            state['stop_latched'] = False
+            state['stop_reason'] = None
+            state['cancelled'] = False
+            if goal is not None:
+                state['goal'] = goal
+                state['arrived'] = False
+        if require_live:
+            evaluation = state.get('live_evaluation')
+            if not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
+                # First live observation may not have arrived yet: keep the new
+                # route armed but hold motion until fresh live evidence appears.
+                with lock:
+                    state['route_error'] = 'E_TRAV_LIVE_HOLD'
+                _publish_zero()
+                status_pub.publish(String(data=json.dumps({
+                    'stop': True, 'reason': 'E_TRAV_LIVE_HOLD', 'map_version': 1},
+                    ensure_ascii=False)))
+                return
+            error = live_path_error(traversability_view, evaluation, route_points,
+                                    state['resolution'],
+                                    view_index=state.get('view_index'), now=now)
+            if error:
+                _hold(error)
+                return
+        if goal is not None:
+            _publish_goal_to_scan(goal)
+            publish_reference()
+            if state.get('route_error') is None:
+                publish_trajectory('tracking')
+                status_pub.publish(String(data=json.dumps({
+                    'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
 
     def on_arrived(msg):
         if not msg.data:
@@ -516,16 +878,22 @@ def main():
             arrived = state['arrived']
             cancelled = state['cancelled']
             localization_ok = state['localization_ok']
-            route_error = state['route_error']
-            route_ok = route_error is None and state['path'] is not None \
-                and len(state['path'].poses) >= 2
-            stored_points = _stored_points()
-            dynamic_error = _dynamic_error(pose, goal, stored_points) \
-                if route_ok else None
-        if dynamic_error:
-            route_ok = False
-        elif not route_ok and route_error:
-            dynamic_error = route_error
+            route = state.get('route')
+            route_points = list(state.get('route_points') or [])
+            stop_latched = state.get('stop_latched')
+        if traversability_view is not None:
+            dynamic_error = _dynamic_error(pose, goal, route_points)
+            speed = math.sqrt(msg.linear.x ** 2 + msg.linear.y ** 2 + msg.linear.z ** 2)
+            if dynamic_error is None:
+                dynamic_error = command_speed_error(traversability_view, speed, max_vel)
+            if dynamic_error is not None:
+                _hold(dynamic_error)
+                return
+            route_ok = route is not None and not stop_latched
+        else:
+            dynamic_error = None
+            route_error = state.get('route_error')
+            route_ok = route_error is None and state['path'] is not None                 and len(state['path'].poses) >= 2
         yaw = 0.0
         if pose is not None:
             q = pose.pose.orientation
@@ -551,7 +919,13 @@ def main():
 
     def on_cancel(msg):
         with lock:
+            ident = state.get('route_identity') or {}
+            seq = int(ident.get('goal_seq') or state.get('task_goal_seq') or 0)
             state['cancelled'] = True
+            state['stop_latched'] = True
+            state['stop_reason'] = 'E_LOCAL_CANCELLED'
+            state['revoked_goal_seq'] = max(int(state.get('revoked_goal_seq', -1)), seq)
+            state['route_error'] = 'E_LOCAL_CANCELLED'
         out = TwistStamped()
         out.header.frame_id = frame
         out.header.stamp = rospy.Time.now()
@@ -572,6 +946,8 @@ def main():
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=5)
     if traversability_view is not None:
         rospy.Subscriber(map_topic, String, on_map, queue_size=1)
+        rospy.Subscriber(route_topic, String, on_route, queue_size=5)
+        rospy.Subscriber(goal_task_topic, String, on_goal_task, queue_size=5)
     if require_live:
         rospy.Subscriber(str(rospy.get_param('~live_observation_topic',
                                              '/nav/local/terrain_observation')),

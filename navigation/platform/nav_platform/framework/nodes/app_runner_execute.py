@@ -478,6 +478,50 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         if fixture_inputs:
             obstacle_pub = rospy.Publisher('/nav/local/obstacles', String, queue_size=2)
             hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=2, latch=True)
+        live_template, live_pub = None, None
+        if fixture_inputs and traversability_view:
+            try:
+                view_value = json.loads(Path(traversability_view).read_text(encoding='utf-8'))
+                live_cells = []
+                for layer in view_value.get('layers') or []:
+                    sid = layer.get('surface_id')
+                    for cell_v in layer.get('cells') or []:
+                        if cell_v.get('class') != 'passable' or not cell_v.get('passable'):
+                            continue
+                        item = {'surface_id': sid, 'ix': cell_v['ix'], 'iy': cell_v['iy'],
+                                'covered': True, 'unknown': False}
+                        item.update(cell_v.get('geometry') or {})
+                        for key in ('z_min', 'z_max', 'z_mean'):
+                            if key in cell_v:
+                                item[key] = cell_v[key]
+                        live_cells.append(item)
+                src_map = ((view_value.get('source') or {}).get('support_map') or {})
+                live_template = {
+                    'observation_id': 'simulation-fixture-live',
+                    'source': 'simulation_fixture_static_geometry_heartbeat',
+                    'frame': src_map.get('frame') or 'map',
+                    'map_id': src_map.get('map_id'),
+                    'map_version': src_map.get('map_version'),
+                    'unknown_policy': 'keep_unknown',
+                    'validity': {'max_age_s': 2.0},
+                    'tf': {'source_frame': src_map.get('frame') or 'map',
+                           'target_frame': src_map.get('frame') or 'map'},
+                    'cells': live_cells,
+                }
+                live_pub = rospy.Publisher('/nav/local/terrain_observation', String, queue_size=2)
+            except Exception as error:  # noqa: BLE001
+                result.setdefault('warnings', []).append('live observation fixture: %s' % error)
+        live_last = [0.0]
+        def publish_live_fixture():
+            if live_pub is None or live_template is None:
+                return
+            now_real = time.monotonic()
+            if now_real - live_last[0] < 0.5:
+                return
+            live_last[0] = now_real
+            payload = dict(live_template)
+            payload['stamp'] = rospy.Time.now().to_sec()
+            live_pub.publish(String(data=json.dumps(payload, ensure_ascii=False, separators=(',', ':'))))
 
         def signed(xyz):
             message = PoseStamped()
@@ -486,6 +530,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             message.pose.orientation.w = 1.
             return message
         time.sleep(1.0)
+        publish_live_fixture()
         start_pub.publish(signed(start))
         if not interactive:
             if len(mission_goals) > 1:
@@ -533,6 +578,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                     if fixture_inputs:
                         obstacle_pub.publish(String(data='[]'))
                         hold_pub.publish(Bool(data=False))
+                    publish_live_fixture()
                     time.sleep(.2)
             except KeyboardInterrupt:
                 result['interrupted'] = True
@@ -542,6 +588,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             if fixture_inputs:
                 obstacle_pub.publish(String(data='[]'))
                 hold_pub.publish(Bool(data=False))
+            publish_live_fixture()
             trajectory = state['trajectory']
             pose = state['pose']
             path_now = state['path']

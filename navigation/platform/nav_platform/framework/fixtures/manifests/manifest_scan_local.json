@@ -48,7 +48,10 @@
    "live_observation_topic": "/nav/local/terrain_observation",
    "double_cylinder_radius": "0.18",
    "double_cylinder_offset": "0.12",
-   "body_height": "0.30"
+   "body_height": "0.30",
+   "route_topic": "/nav/local/route",
+   "goal_task_topic": "/nav/local/goal_task",
+   "input_max_age_s": "1.0"
   }
  },
  "ports": {

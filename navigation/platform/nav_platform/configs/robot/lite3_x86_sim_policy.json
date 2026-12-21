@@ -28,6 +28,10 @@
     "scan_nav": {
       "vehicle_model": "generic_sim",
       "binding": "x86 simulation test binding: scan_nav kinematic carrier adopts Lite3 operator-declared capability assumption; not real evidence"
+    },
+    "x86_sim_fixture": {
+      "vehicle_model": "fixture_carrier",
+      "binding": "synthetic controlled fixture only; not real or simulation runtime evidence"
     }
   },
   "accept_declared_fields": [

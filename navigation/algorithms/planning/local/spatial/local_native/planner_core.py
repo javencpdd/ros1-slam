@@ -49,33 +49,46 @@ from local_motion.base import (
     _xyz, associate)
 
 
-def view_edge_ok(view_index, resolution, source_sid, source_point,
-                 target_sid, target_point):
-    """Cross-surface local transitions must be passable in the bound view.
+def _point_segment_distance(point, a, b):
+    ax, ay = float(a[0]), float(a[1])
+    bx, by = float(b[0]), float(b[1])
+    px, py = float(point[0]), float(point[1])
+    dx, dy = bx - ax, by - ay
+    denom = dx * dx + dy * dy
+    if denom <= 1e-18:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / denom))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
 
-    The local lattice can be coarser than the view grid, so a single step can
-    span several cells; accept a passable directed view edge whose two cells
-    both lie inside the swept cell bounding box of this transition.
+
+def view_edge_ok(view_index, resolution, source_sid, source_point,
+                 target_sid, target_point, radius=0.0):
+    """Cross-surface local transitions need a directed passable view edge that
+    actually intersects the swept corridor of this segment.
+
+    A passable edge elsewhere in a bounding box is not proof of passage.
     """
     if view_index is None or source_sid == target_sid:
         return True
     def cell(point):
-        return (int(math.floor(point[0] / resolution + 1e-9)),
-                int(math.floor(point[1] / resolution + 1e-9)))
+        return (int(math.floor(float(point[0]) / resolution + 1e-9)),
+                int(math.floor(float(point[1]) / resolution + 1e-9)))
     source_cell = cell(source_point)
     target_cell = cell(target_point)
     if view_index.edge_passable(source_sid, source_cell,
                                 target_sid, target_cell):
         return True
-    x0, x1 = sorted((source_cell[0], target_cell[0]))
-    y0, y1 = sorted((source_cell[1], target_cell[1]))
+    threshold = max(float(radius), resolution * 0.5) + resolution * 0.70710678
+    segment = (source_point, target_point)
     for (from_sid, from_cell, to_sid, to_cell), edge in (
             getattr(view_index, 'edges', {}) or {}).items():
         if (from_sid != source_sid or to_sid != target_sid
-                or not edge.get('passable')):
+                or not edge.get('class') == 'passable' or not edge.get('passable')):
             continue
-        if (x0 <= from_cell[0] <= x1 and y0 <= from_cell[1] <= y1
-                and x0 <= to_cell[0] <= x1 and y0 <= to_cell[1] <= y1):
+        fc = ((from_cell[0] + 0.5) * resolution, (from_cell[1] + 0.5) * resolution)
+        tc = ((to_cell[0] + 0.5) * resolution, (to_cell[1] + 0.5) * resolution)
+        if (_point_segment_distance(fc, *segment) <= threshold
+                and _point_segment_distance(tc, *segment) <= threshold):
             return True
     return False
 
@@ -178,6 +191,53 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         ix, iy = _view_cell(point)
         return view_index.cell_passable(sid, ix, iy)
 
+    def view_sweep_allows(sid, point):
+        if view_index is None:
+            return True
+        surface = surfaces.get(sid)
+        if surface is None:
+            return False
+        res = map_value['resolution']
+        fp = surface.get('footprint') or {}
+        radius = max(config.radius_m, 0.0)
+        x0 = int(math.floor((point[0] - radius) / res + 1e-9))
+        x1 = int(math.floor((point[0] + radius) / res + 1e-9))
+        y0 = int(math.floor((point[1] - radius) / res + 1e-9))
+        y1 = int(math.floor((point[1] + radius) / res + 1e-9))
+        for ix in range(x0, x1 + 1):
+            cx = (ix + 0.5) * res
+            if not (fp.get('min_x', -1e18) - 1e-9 <= cx <= fp.get('max_x', 1e18) + 1e-9):
+                continue
+            for iy in range(y0, y1 + 1):
+                cy = (iy + 0.5) * res
+                if not (fp.get('min_y', -1e18) - 1e-9 <= cy <= fp.get('max_y', 1e18) + 1e-9):
+                    continue
+                dx = max(ix * res - point[0], 0.0, point[0] - (ix + 1) * res)
+                dy = max(iy * res - point[1], 0.0, point[1] - (iy + 1) * res)
+                if math.hypot(dx, dy) <= radius + 1e-9:
+                    row = view_index.cell(sid, ix, iy)
+                    if row is not None and not view_index.cell_passable(sid, ix, iy):
+                        return False
+        return view_index.cell_passable(sid, *_view_cell(point))
+
+    def view_segment_allows(source_sid, source_point, target_sid, target_point):
+        if view_index is None:
+            return True
+        res = map_value['resolution']
+        if source_sid != target_sid:
+            return (view_edge_ok(view_index, res, source_sid, source_point,
+                                 target_sid, target_point, radius=config.radius_m)
+                    and view_sweep_allows(target_sid, target_point))
+        length = math.dist(tuple(source_point[:3]), tuple(target_point[:3]))
+        steps = max(1, int(math.ceil(length / (res * 0.5))))
+        for k in range(steps + 1):
+            t = k / steps
+            sample = tuple(source_point[i] + (target_point[i] - source_point[i]) * t
+                           for i in range(3))
+            if not view_sweep_allows(source_sid, sample):
+                return False
+        return True
+
     required_ceiling = max(config.height_m, config.clearance_m)
 
     # A goal inside an inflated static obstacle can only be approached by
@@ -252,9 +312,11 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
 
     first_sid, start_assoc = resolve(start, 'start')
     goal_sid, goal_assoc = resolve(goal, 'goal')
-    if not view_allows(first_sid, start) or not view_allows(goal_sid, goal):
+    if (not view_allows(first_sid, start) or not view_allows(goal_sid, goal)
+            or not view_sweep_allows(first_sid, start)
+            or not view_sweep_allows(goal_sid, goal)):
         raise LocalError('E_TRAV_VIEW_BLOCKED',
-                         'start or goal cell is blocked/unknown in traversability view')
+                         'start or goal cell/sweep is blocked/unknown in traversability view')
     # ★轨迹从**规划接触点**起步，不是原始估计位姿★（2026-11-29 实测）：
     # 实测 start z=-0.00076 时会报 E_LOCAL_CHECKER —— checker 的 z_tol 是几何容差 1e-6，
     # 而轨迹首点直接沿用原始 start 的 z，差 0.76 mm 就判"不在支撑面上"。
@@ -363,10 +425,9 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
             target_sid = goal_sid if other is last else other[0]
             if other is not last and not view_allows(target_sid, dest):
                 continue
+            if not view_segment_allows(sid, point, target_sid, dest):
+                continue
             if target_sid != sid:
-                if not view_edge_ok(view_index, map_value['resolution'], sid, point,
-                                    target_sid, dest):
-                    continue
                 edge = allowed[sid, target_sid]
                 dz, dxy = abs(dest[2] - point[2]), math.hypot(dest[0] - point[0], dest[1] - point[1])
                 if edge['kind'] == 'step' and dz > min(max_step, edge['max_step_height_m']) + 1e-9:
@@ -490,6 +551,14 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     for index, _ in same_start:
         check_points[index] = (points[index][0], points[index][1], first_z, points[index][3])
     layers = [state[0][0] for state in chain] + [chain[-1][0][0]]
+    step_indices = {i for i in range(1, len(chain))
+                    if chain[i][0][0] != chain[i - 1][0][0]}
+    if view_index is not None:
+        for i in range(1, len(chain)):
+            if not view_segment_allows(chain[i - 1][0][0], xyz(chain[i - 1][0]),
+                                       chain[i][0][0], xyz(chain[i][0])):
+                raise LocalError('E_TRAV_VIEW_BLOCKED',
+                                 'trajectory segment %d crosses non-passable view area' % i)
     try:
         verdict = checker.check(map_value, check_points, z_tol=config.support_tol_m,
                                 min_clearance=required_ceiling,
@@ -529,7 +598,8 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
             limits = (traversability_map.get('capability') or {}).get('limits') or {}
             violations = checker.check_kinematics_limits(
                 points, max_step, max_slope,
-                float((limits.get('brake') or {})['max_decel_mps2']))
+                float((limits.get('brake') or {})['max_decel_mps2']),
+                step_indices=step_indices)
         except (capability.CapabilityError, KeyError, TypeError, ValueError) as error:
             code = getattr(error, 'code', 'E_TRAV_VIEW_INVALID')
             raise LocalError(code, str(error))

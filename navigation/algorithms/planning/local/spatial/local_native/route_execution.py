@@ -88,7 +88,7 @@ def _view_error(route, shared, mapping, now=None):
     return None
 
 
-def _live_error(route, shared):
+def _live_error(route, shared, now=None):
     if not shared.get('require_live_terrain'):
         return None
     view = shared.get('traversability_view')
@@ -113,7 +113,7 @@ def _live_error(route, shared):
         cells.append((point.get('surface_id'),
                       int(math.floor(float(xyz[0]) / res + 1e-9)),
                       int(math.floor(float(xyz[1]) / res + 1e-9))))
-    check = live_route_check(view, evaluation, cells)
+    check = live_route_check(view, evaluation, cells, now=now)
     if check.get('ok'):
         return None
     reason = str(check.get('reason') or 'E_TRAV_LIVE_HOLD')
@@ -165,7 +165,7 @@ def accept_route(shared, route, now, accept_goal, config):
     view_error = _view_error(route, shared, mapping, now)
     if view_error:
         return _reject(shared, view_error, now)
-    live_error = _live_error(route, shared)
+    live_error = _live_error(route, shared, now)
     if live_error:
         return _reject(shared, live_error, now)
     if not shared.get('route_execution'):
@@ -225,7 +225,7 @@ def check_active_route(shared, now):
         if not reason:
             reason = _view_error(route, shared, shared.get('map'), now)
         if not reason:
-            reason = _live_error(route, shared)
+            reason = _live_error(route, shared, now)
         if not reason and not route['validity']['valid_from'] <= now < route['validity']['valid_until']:
             reason = 'E_LOCAL_REFERENCE_EXPIRED'
     if reason is not None:

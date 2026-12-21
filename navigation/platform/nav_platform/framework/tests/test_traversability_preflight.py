@@ -80,6 +80,7 @@ class TraversabilityPreflightTests(unittest.TestCase):
             self.assertEqual(graph['instances']['global']['params']['traversability_view_json'],
                              str(view_path.resolve()))
             self.assertTrue(graph['instances']['local']['params']['require_traversability_view'])
+            self.assertTrue(graph['instances']['local']['params']['require_live_terrain'])
 
     def test_binds_scan_local_view_and_rejects_far_global(self):
         with tempfile.TemporaryDirectory() as raw:
@@ -166,6 +167,7 @@ class TraversabilityPreflightTests(unittest.TestCase):
         self.assertIn('<arg name="require_traversability_view" value="true"/>', xml)
         self.assertIn('<arg name="double_cylinder_radius" value="0.25"/>', xml)
         self.assertIn('<arg name="body_height" value="0.44"/>', xml)
+        self.assertIn('<arg name="require_live_terrain" value="true"/>', xml)
         bt_params = graph['instances']['bt']['params']
         self.assertEqual(bt_params['robot_id'], 'lite3')
         self.assertEqual(bt_params['map_id'], 'two_floor_nav')
@@ -173,6 +175,20 @@ class TraversabilityPreflightTests(unittest.TestCase):
                          loaded['capability']['capability_version'])
         self.assertEqual(graph['instances']['global']['params']['goal_task_topic'],
                          '/nav/local/goal_task')
+
+    def test_gait_guard_strict_source_under_view_assembly(self):
+        with tempfile.TemporaryDirectory() as raw:
+            tmp = Path(raw)
+            mapping, view, map_path, view_path = build_view(tmp)
+            graph = graph_for(map_path, view)
+            graph['instances']['gait'] = {
+                'id': 'gait', 'component': 'nav.fw.gait_guard',
+                'params': {'gate_source': 'declared', 'strict_gate_source': False}}
+            apply_traversability_view(graph, tmp, str(view_path), str(PROFILE),
+                                      str(POLICY), 'x86_sim_fixture')
+            gait = graph['instances']['gait']['params']
+            self.assertTrue(gait['strict_gate_source'])
+            self.assertEqual(gait['gate_source'], 'contract')
 
     def test_rejects_wrong_robot_and_map_digest(self):
         with tempfile.TemporaryDirectory() as raw:

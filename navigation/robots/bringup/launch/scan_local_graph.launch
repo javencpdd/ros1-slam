@@ -22,6 +22,9 @@
   <arg name="require_traversability_view" default="false"/>
   <arg name="require_live_terrain" default="false"/>
   <arg name="live_observation_topic" default="/nav/local/terrain_observation"/>
+  <arg name="route_topic" default="/nav/local/route"/>
+  <arg name="goal_task_topic" default="/nav/local/goal_task"/>
+  <arg name="input_max_age_s" default="1.0"/>
   <arg name="double_cylinder_radius" default="0.18"/>
   <arg name="double_cylinder_offset" default="0.12"/>
   <arg name="body_height" default="0.30"/>
@@ -51,6 +54,9 @@
     <param name="require_traversability_view" value="$(arg require_traversability_view)" type="bool"/>
     <param name="require_live_terrain" value="$(arg require_live_terrain)" type="bool"/>
     <param name="live_observation_topic" value="$(arg live_observation_topic)"/>
+    <param name="route_topic" value="$(arg route_topic)"/>
+    <param name="goal_task_topic" value="$(arg goal_task_topic)"/>
+    <param name="input_max_age_s" value="$(arg input_max_age_s)" type="double"/>
   </node>
 
   <group>

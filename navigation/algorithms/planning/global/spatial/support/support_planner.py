@@ -149,7 +149,7 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
     view_index = None
     if traversability_map is not None:
         try:
-            from navigation_traversability.map_v1 import verify_path_points
+            from navigation_traversability.map_v1 import verify_route_path
             view_index = verify_view_for_map(traversability_map, value)
         except MapError as error:
             raise PlannerError(error.code, str(error))
@@ -422,7 +422,9 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                 source = sid, *pair[0]
                 target = other, *pair[1]
                 bridges.setdefault(source, set()).add(target)
-                if edge['bidirectional']:
+                if edge['bidirectional'] and (
+                        view_index is None or view_index.edge_passable(
+                            other, pair[1], sid, pair[0])):
                     bridges.setdefault(target, set()).add(source)
 
     def neighbors(node):
@@ -481,7 +483,7 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                 result.setdefault('policy', {})['min_clearance_m'] = min_clearance_m
             if traversability_map is not None:
                 try:
-                    verify_path_points(traversability_map, result['path'], resolution)
+                    verify_route_path(traversability_map, result['path'], resolution)
                 except MapError as error:
                     raise PlannerError(error.code, str(error))
                 result['traversability'] = {

@@ -98,11 +98,7 @@ def evaluate_live(view, observation, now=None):
     Static blocked/unknown cells are locked impassable.  Static passable cells
     require fresh complete live geometry within the same resolved limits.
     """
-    validate_view(view)
-    if now is not None:
-        validity = (view.get('source', {}).get('terrain_observation') or {}).get('validity')
-        if validity and 'valid_until' in validity and now > float(validity['valid_until']) + 1e-9:
-            raise MapError('E_TRAV_EXPIRED', 'static view validity expired')
+    validate_view(view, now=now)
     _validate_live_observation(view, observation)
     fresh, fresh_reason = _fresh(observation, now)
     limits = copy.deepcopy((view.get('capability') or {}).get('limits') or {})
@@ -173,8 +169,36 @@ def evaluate_live(view, observation, now=None):
                      'reason': 'live_endpoint_not_passable',
                      'constraints': ['live_endpoint_not_passable']}
         else:
-            state = {'class': 'passable', 'passable': True,
-                     'reason': 'within_capability', 'constraints': []}
+            kind = edge.get('kind', 'step')
+            za = a.get('z_mean')
+            zb = b.get('z_mean')
+            if not (_finite_measure(za) and _finite_measure(zb)):
+                state = {'class': 'unknown', 'passable': False,
+                         'reason': 'live_edge_geometry_missing',
+                         'constraints': ['live_edge_geometry_missing']}
+            else:
+                dz = abs(float(zb) - float(za))
+                violation = None
+                if kind == 'slope':
+                    resolution = float(((view.get('source') or {}).get('support_map') or
+                                        {}).get('resolution') or 0.0)
+                    run = math.hypot(float(target[1][0] - source[1][0]),
+                                     float(target[1][1] - source[1][1])) * resolution
+                    if run <= 1e-9:
+                        violation = 'live_slope_run_unknown'
+                    elif math.degrees(math.atan2(dz, run)) > float(
+                            limits.get('max_slope_deg', 0.0)) + 1e-12:
+                        violation = 'live_max_slope_deg'
+                elif dz > float(limits.get('max_step_height_m', 0.0)) + 1e-12:
+                    violation = 'live_max_step_height_m'
+                if violation:
+                    state = {'class': 'blocked', 'passable': False,
+                             'reason': 'live_geometry_exceeds:' + violation,
+                             'constraints': [violation], 'measure': {'dz': round(dz, 6)}}
+                else:
+                    state = {'class': 'passable', 'passable': True,
+                             'reason': 'within_capability', 'constraints': [],
+                             'measure': {'dz': round(dz, 6)}}
         edges[(source[0], source[1], target[0], target[1])] = state
 
     summary = {
@@ -197,6 +221,8 @@ def evaluate_live(view, observation, now=None):
         'content_sha256': view.get('content_sha256'),
         'observation_id': observation.get('observation_id'),
         'observation_stamp': observation.get('stamp'),
+        'observation_validity': copy.deepcopy(observation.get('validity')),
+        'evaluated_at': now,
         'limits': limits,
         'cells': results,
         'edges': edges,
@@ -218,12 +244,30 @@ def live_edge_passable(view, evaluation, edge):
     return bool(state and state.get('passable'))
 
 
-def live_route_check(view, evaluation, cells):
+def live_route_check(view, evaluation, cells, now=None):
     """Verify every route cell (and adjoining view edge) is live-passable."""
     if not isinstance(evaluation, dict):
         return {'ok': False, 'reason': 'E_TRAV_LIVE_MISSING'}
+    try:
+        validate_view(view, now=now)
+    except MapError as error:
+        return {'ok': False, 'reason': error.code}
     if evaluation.get('status') != 'ready':
         return {'ok': False, 'reason': 'E_TRAV_LIVE_HOLD:' + str(evaluation.get('reason'))}
+    if now is not None:
+        validity = evaluation.get('observation_validity')
+        stamp = evaluation.get('observation_stamp')
+        if isinstance(validity, dict) and 'max_age_s' in validity:
+            if not _finite_measure(stamp) or not _finite_measure(now):
+                return {'ok': False, 'reason': 'E_TRAV_LIVE_HOLD:missing_stamp_or_clock'}
+            age = float(now) - float(stamp)
+            if age < -1e-9:
+                return {'ok': False, 'reason': 'E_TRAV_LIVE_HOLD:observation_from_future'}
+            if age > float(validity['max_age_s']) + 1e-9:
+                return {'ok': False, 'reason': 'E_TRAV_LIVE_HOLD:observation_expired'}
+        elif isinstance(validity, dict) and 'valid_until' in validity:
+            if now > float(validity['valid_until']) + 1e-9:
+                return {'ok': False, 'reason': 'E_TRAV_LIVE_HOLD:observation_expired'}
     if evaluation.get('view_id') != view.get('view_id') \
             or evaluation.get('content_sha256') != view.get('content_sha256'):
         return {'ok': False, 'reason': 'E_TRAV_DIGEST'}

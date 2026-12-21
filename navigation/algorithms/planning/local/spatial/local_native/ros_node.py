@@ -495,18 +495,18 @@ def main():
     require_traversability_view = _bool_param(rospy.get_param('~require_traversability_view', False))
     if traversability_view_path:
         try:
-            from navigation_traversability.map_v1 import load_view
+            from navigation_traversability.map_v1 import load_preflight_view
         except ModuleNotFoundError:
             for _p in Path(__file__).resolve().parents:
                 _c = _p / 'navigation/algorithms/common/traversability'
                 if _c.is_dir():
                     sys.path.insert(0, str(_c))
                     break
-            from navigation_traversability.map_v1 import load_view
+            from navigation_traversability.map_v1 import load_preflight_view
         execution_domain = str(rospy.get_param('~execution_domain', 'simulation'))
         if execution_domain != 'simulation':
             raise ValueError('traversability view is simulation-only; real robot is prohibited')
-        traversability_view = load_view(
+        traversability_view = load_preflight_view(
             traversability_view_path,
             profile_path=str(rospy.get_param('~traversability_profile_json', '') or profile_path or '') or None,
             policy_path=str(rospy.get_param('~traversability_policy_json', '') or '') or None,

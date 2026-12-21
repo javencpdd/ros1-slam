@@ -161,7 +161,7 @@ class ScenariosApiTest(AgentServerTestCase):
             'scenario': 'two_floor', 'case': 'upstairs', 'algorithm': 'support',
             'bt_tree': 'navigate_with_planner.xml', 'mode': 'plan',
             'idempotency_key': 'scenario-key-view-plan',
-            'traversability_view': 'tm-920a0ec5c5ca85aa',
+            'traversability_view': 'tm-ceab888e5f5f1869',
         }, catalog=catalog, root=REPO)
         plan = scenarios.build_dispatch(
             req, root=REPO, data_dir=REPO / 'data/console',
@@ -169,7 +169,7 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('--traversability-view', plan['argv'])
         self.assertIn('--traversability-scenario', plan['argv'])
         self.assertIn('two_floor_nav', plan['argv'])
-        self.assertEqual(plan['traversability_view']['view_id'], 'tm-920a0ec5c5ca85aa')
+        self.assertEqual(plan['traversability_view']['view_id'], 'tm-ceab888e5f5f1869')
         two = dict(req, mode='execute', window_id='R232', port=11657)
         plan = scenarios.build_dispatch(
             two, root=REPO, data_dir=REPO / 'data/console',
@@ -182,9 +182,9 @@ class ScenariosApiTest(AgentServerTestCase):
         bad_cases = [
             {'traversability_view': 'tm-missing'},
             {'traversability_view': 'x;rm'},
-            {'case': 'blocked', 'traversability_view': 'tm-920a0ec5c5ca85aa'},
+            {'case': 'blocked', 'traversability_view': 'tm-ceab888e5f5f1869'},
             {'scenario': 'scan_nav', 'case': 'ramp', 'algorithm': 'scan_internal',
-             'mode': 'execute', 'traversability_view': 'tm-920a0ec5c5ca85aa'},
+             'mode': 'execute', 'traversability_view': 'tm-ceab888e5f5f1869'},
         ]
         for index, over in enumerate(bad_cases):
             with self.assertRaises(scenarios.ScenarioError):

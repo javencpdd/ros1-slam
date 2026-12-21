@@ -101,6 +101,46 @@ def _assign_surface(px, py, pz, surfaces, resolution, band, cell_cache):
     return candidates[0][1:]
 
 
+
+def _plane_slope_deg(by_key, sid, ix, iy, resolution, tolerance=0.02):
+    """Fit a local plane to cell means; return slope degrees when planar."""
+    samples = []
+    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1),
+                   (1, 1), (1, -1), (-1, 1), (-1, -1)):
+        item = by_key.get((sid, ix + dx, iy + dy))
+        if not item or not item.get('covered'):
+            continue
+        samples.append((dx * resolution, dy * resolution, float(item['z_mean'])))
+    if len(samples) < 3:
+        return None
+    sxx = sxy = sx = syy = sy = s = sz = sxz = syz = 0.0
+    for x, y, z in samples:
+        sxx += x * x; sxy += x * y; sx += x
+        syy += y * y; sy += y; s += 1.0
+        sz += z; sxz += x * z; syz += y * z
+    # Solve normal equations for z = a*x + b*y + c; reject degenerate layouts.
+    m = [[sxx, sxy, sx, sxz], [sxy, syy, sy, syz], [sx, sy, s, sz]]
+    for col in range(3):
+        pivot = max(range(col, 3), key=lambda r: abs(m[r][col]))
+        if abs(m[pivot][col]) < 1e-12:
+            return None
+        m[col], m[pivot] = m[pivot], m[col]
+        div = m[col][col]
+        for j in range(col, 4):
+            m[col][j] /= div
+        for r in range(3):
+            if r == col:
+                continue
+            factor = m[r][col]
+            for j in range(col, 4):
+                m[r][j] -= factor * m[col][j]
+    a, b, c = m[0][3], m[1][3], m[2][3]
+    residual = max(abs(a * x + b * y + c - z) for x, y, z in samples)
+    if residual > max(tolerance, 1e-6):
+        return None
+    return math.degrees(math.atan2(math.hypot(a, b), 1.0))
+
+
 def extract_observation(points, support_map, *, resolution=None, frame=None,
                         observation_id='pcd-observation', source='pcd',
                         stamp=0.0, support_band_m=0.25,
@@ -232,18 +272,27 @@ def extract_observation(points, support_map, *, resolution=None, frame=None,
             steps.append(delta)
             if delta <= step_split_m:
                 slopes.append(math.degrees(math.atan2(delta, resolution)))
-        item['step_height_m'] = round(max(steps), 6) if steps else None
-        if steps and max(steps) > step_split_m:
-            item['step_kind'] = 'step'
-        if slopes:
-            item['slope_deg'] = round(max(slopes), 6)
-        elif steps:
-            # Neighbor elevation jump exceeds the step split: classify as a
-            # step, not as a continuous slope (a stair riser is not a ramp).
-            item['step_kind'] = 'step'
-            item['slope_deg'] = 0.0
+        plane_slope = _plane_slope_deg(by_key, sid, ix, iy, resolution)
+        if plane_slope is not None and plane_slope > 0.05:
+            # A locally planar continuous slope is a slope even when the
+            # per-cell rise exceeds the stair split; never relabel it as a step.
+            item['step_height_m'] = 0.0
+            item['slope_deg'] = round(max(slopes) if slopes else plane_slope, 6)
+            item['slope_deg'] = round(max(item['slope_deg'], plane_slope), 6)
+            item['step_kind'] = 'slope'
         else:
-            item['slope_deg'] = None
+            item['step_height_m'] = round(max(steps), 6) if steps else None
+            if steps and max(steps) > step_split_m:
+                item['step_kind'] = 'step'
+            if slopes:
+                item['slope_deg'] = round(max(slopes), 6)
+            elif steps:
+                # Neighbor elevation jump exceeds the step split and is not a
+                # planar slope: classify as a step, not as a continuous slope.
+                item['step_kind'] = 'step'
+                item['slope_deg'] = 0.0
+            else:
+                item['slope_deg'] = None
 
     return {
         'schema': 'terrain_observation/v1',

@@ -58,11 +58,11 @@ def cell(sid, ix, iy, z, **extra):
     return value
 
 
-def observation(cells):
+def observation(cells, validity=None):
     return {'observation_id': 'obs-plan', 'source': 'fixture', 'frame': 'map',
             'map_id': 'trav_map', 'map_version': 1, 'stamp': 999.0,
-            'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
-            'cells': cells}
+            'unknown_policy': 'keep_unknown',
+            'validity': validity or {'max_age_s': 10.0}, 'cells': cells}
 
 
 class GlobalViewTests(unittest.TestCase):
@@ -213,7 +213,8 @@ class LocalViewTests(unittest.TestCase):
     def test_local_route_execution_requires_bound_view(self):
         mapping = two_layer_map()
         obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
-                           cell('high', 0, 0, .11, step_height_m=.11)])
+                           cell('high', 0, 0, .11, step_height_m=.11)],
+                          validity={'max_age_s': 1000.0})
         view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
                                    scenario='x86_sim_fixture', now=1000.0)
         route = route_contract.support_reference(
@@ -226,7 +227,7 @@ class LocalViewTests(unittest.TestCase):
              'map_id': 'trav_map', 'map_version': 1, 'goal_seq': 1,
              'execution_generation': 1, 'created_at': 1.0,
              'reference_type': 'path'})
-        route.update(validity={'valid_from': 0.0, 'valid_until': 100.0})
+        route.update(validity={'valid_from': 0.0, 'valid_until': 2000.0})
         shared = {'map': mapping, 'map_version': 1, 'generation': 0, 'goal': None,
                   'mission_id': 0, 'path_revision': 0, 'waypoint_index': 0,
                   'exec_gen': 0, 'revoked_mission': -1, 'reference': None,
@@ -235,19 +236,19 @@ class LocalViewTests(unittest.TestCase):
                   'traversability_view': view, 'require_traversability_view': True}
         config = native.Config(max_step_m=.12, max_slope_deg=15.0)
         accepted = route_execution.accept_route(
-            shared, route, 50.0, lambda shared, xyz, meta=None: shared.update(goal=xyz) or True,
+            shared, route, 1000.5, lambda shared, xyz, meta=None: shared.update(goal=xyz) or True,
             config)
         self.assertTrue(accepted, shared.get('reference_error'))
         missing = copy.deepcopy(route)
         missing.pop('traversability')
         shared.update(reference=None, reference_error=None)
         self.assertFalse(route_execution.accept_route(
-            shared, missing, 50.0, lambda s, xyz, meta=None: True, config))
+            shared, missing, 1000.5, lambda s, xyz, meta=None: True, config))
         self.assertEqual(shared['reference_error'], 'E_TRAV_VIEW_MISSING')
         bad = copy.deepcopy(route)
         bad['traversability']['content_sha256'] = '0' * 64
         self.assertFalse(route_execution.accept_route(
-            shared, bad, 50.0, lambda s, xyz, meta=None: True, config))
+            shared, bad, 1000.5, lambda s, xyz, meta=None: True, config))
         self.assertEqual(shared['reference_error'], 'E_TRAV_DIGEST')
         # Live terrain gate: missing live evidence holds, fresh evidence admits,
         # then a stale evaluation revokes the active route and latches stop.
@@ -255,24 +256,116 @@ class LocalViewTests(unittest.TestCase):
         shared.update(active_route=None, reference=None, reference_error=None,
                       route_execution=True)
         self.assertFalse(route_execution.accept_route(
-            shared, route, 50.0, lambda s, xyz, meta=None: True, config))
+            shared, route, 1000.5, lambda s, xyz, meta=None: True, config))
         self.assertEqual(shared['reference_error'], 'E_TRAV_LIVE_MISSING')
         live_obs = {'observation_id': 'live1', 'source': 'fixture', 'frame': 'map',
-                    'map_id': 'trav_map', 'map_version': 1, 'stamp': 49.0,
+                    'map_id': 'trav_map', 'map_version': 1, 'stamp': 1000.0,
                     'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
                     'cells': [cell('low', 0, 0, 0.0, step_height_m=.11),
                               cell('high', 0, 0, .11, step_height_m=.11)]}
-        evaluation = live_evaluate(view, live_obs, now=50.0)
+        evaluation = live_evaluate(view, live_obs, now=1000.5)
         shared['live_evaluation'] = evaluation
         self.assertTrue(route_execution.accept_route(
-            shared, route, 50.0, lambda s, xyz, meta=None: s.update(goal=xyz) or True,
+            shared, route, 1000.5, lambda s, xyz, meta=None: s.update(goal=xyz) or True,
             config), shared.get('reference_error'))
-        stale = dict(evaluation, status='hold', reason='observation_expired')
-        shared['live_evaluation'] = stale
-        self.assertEqual(route_execution.check_active_route(shared, 50.0),
+        self.assertEqual(route_execution.check_active_route(shared, 1011.0),
                          'E_TRAV_LIVE_HOLD')
         self.assertTrue(shared['stop_latched'])
 
+
+
+class L1RegressionIntegrationTests(unittest.TestCase):
+    def _redigest(self, view):
+        value = copy.deepcopy(view)
+        value.pop('view_id', None)
+        value.pop('content_sha256', None)
+        value.pop('artifact_sha256', None)
+        digest = map_v1.digest_value(value)
+        view['content_sha256'] = digest
+        view['view_id'] = 'tm-' + digest[:16]
+        return view
+
+    def test_global_planners_require_directed_reverse_view_edge(self):
+        mapping = two_layer_map()
+        obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
+                           cell('high', 0, 0, .11, step_height_m=.11)])
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        bad = copy.deepcopy(view)
+        for edge in bad['edges']:
+            if edge.get('direction') == 'reverse':
+                edge.update({'class': 'blocked', 'passable': False,
+                             'reason': 'test_reverse_blocked',
+                             'constraints': ['test_reverse_blocked']})
+        self._redigest(bad)
+        with self.assertRaises(support_planner.PlannerError):
+            support_planner.plan(mapping, (.05, .05, .11), (.05, .05, 0.0),
+                                 traversability_map=bad)
+        with self.assertRaises(pct_planner.PlannerError):
+            pct_planner.plan(mapping, (.05, .05, .11), (.05, .05, 0.0),
+                             traversability_map=bad)
+
+    def test_local_planner_cannot_cross_unknown_column_or_far_edge(self):
+        surfaces = [{'surface_id': 'flat', 'z_reference': 0.0, 'data_uri': 'flat://fixture',
+                     'footprint': {'min_x': 0.0, 'max_x': 1.0, 'min_y': 0.0, 'max_y': 0.1},
+                     'cells': {(ix, 0) for ix in range(10)}, 'edges': []}]
+        mapping = rep.build_support_map('trav_line', .1, [0., 0., 0.], surfaces, None,
+                                        {'uri': 'fixture://line', 'sha256': 'a' * 64})
+        cells = [cell('flat', ix, 0, 0.0, overhead_clearance_m=2.0, support_width_m=1.0)
+                 for ix in range(10) if ix != 5]
+        obs = {'observation_id': 'obs-line', 'source': 'fixture', 'frame': 'map',
+               'map_id': 'trav_line', 'map_version': 1, 'stamp': 999.0,
+               'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
+               'cells': cells}
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        cfg = native.Config(resolution=.1, radius_m=.05, clearance_m=.02,
+                            height_m=.2, max_step_m=.2, max_slope_deg=30.0,
+                            max_speed_mps=.5, tick_s=.5, horizon_s=4.0,
+                            goal_tolerance_m=.05, support_assoc_tol_m=.01)
+        with self.assertRaises(native.LocalError):
+            native.plan(mapping, (.05, .05, 0.0), (.95, .05, 0.0),
+                        now=10.0, config=cfg, traversability_map=view)
+        self.assertIsNotNone(scan_bridge.view_path_error(
+            view, [(.05, .05, 0.0), (.95, .05, 0.0)], .1))
+
+        class FarEdge:
+            edges = {('low', (0, 2), 'high', (1, 2)):
+                     {'class': 'passable', 'passable': True}}
+            def edge_passable(self, *args):
+                return False
+        self.assertFalse(native.view_edge_ok(
+            FarEdge(), .1, 'low', (0.0, 0.0, 0.0), 'high', (2.0, 2.0, 1.0),
+            radius=.05))
+
+    def test_scan_view_path_checks_edges_and_actual_speed(self):
+        mapping = two_layer_map()
+        obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
+                           cell('high', 0, 0, .11, step_height_m=.11)])
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        self.assertIsNone(scan_bridge.view_path_error(
+            view, [(.05, .05, 0.0, 'low'), (.05, .05, .11, 'high')], .1))
+        bad = copy.deepcopy(view)
+        for edge in bad['edges']:
+            edge.update({'class': 'blocked', 'passable': False,
+                         'reason': 'test_blocked', 'constraints': ['test_blocked']})
+        self._redigest(bad)
+        self.assertEqual(scan_bridge.view_path_error(
+            bad, [(.05, .05, 0.0, 'low'), (.05, .05, .11, 'high')], .1),
+            'E_TRAV_VIEW_BLOCKED')
+        self.assertEqual(scan_bridge.command_speed_error(view, 1.0, .4),
+                         'E_TRAV_BRAKE_BOUNDARY')
+        self.assertIsNone(scan_bridge.command_speed_error(view, .4, .4))
+
+    def test_kinematics_rejects_16deg_continuous_plane(self):
+        import trajectory_validation as tv
+        slope = math.radians(16.0)
+        plane = [(0., 0., 0., 0.), (0.4, 0., 0.4 * math.tan(slope), 0.5)]
+        codes = [v[0] for v in tv.check_kinematics_limits(plane, .12, 15.0, 1.0)]
+        self.assertIn('E_TRAJ_SLOPE', codes)
+        self.assertEqual(tv.check_kinematics_limits(plane, .12, 15.0, 1.0,
+                                                   step_indices={1}), [])
 
 class TrajectoryLimitTests(unittest.TestCase):
     def test_kinematics_limits_use_view_resolved_values(self):

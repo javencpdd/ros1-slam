@@ -73,6 +73,17 @@ def compile_direct(support=None, obs=None, **kwargs):
                                scenario='x86_sim_fixture', now=1000.0, **kwargs)
 
 
+def redigest(view):
+    value = copy.deepcopy(view)
+    value.pop('view_id', None)
+    value.pop('content_sha256', None)
+    value.pop('artifact_sha256', None)
+    digest = map_v1.digest_value(value)
+    view['content_sha256'] = digest
+    view['view_id'] = 'tm-' + digest[:16]
+    return view
+
+
 class MapV1Tests(unittest.TestCase):
     def test_positive_simulation_compile_and_reload(self):
         view = compile_direct()
@@ -423,7 +434,8 @@ class LiveEvaluationTests(unittest.TestCase):
         support['surfaces'][0]['edges'] = []
         support['surfaces'][1]['cells'] = {'encoding': 'rle', 'runs': []}
         support['surfaces'][1]['edges'] = []
-        obs = observation([cell('low', ix=0, iy=0, z=0.0)])
+        obs = observation([cell('low', ix=0, iy=0, z=0.0)],
+                          validity={'max_age_s': 1000.0})
         return compile_direct(support=support, obs=obs), support
 
     def obs_for(self, cells, now=1000.0, **kw):
@@ -462,6 +474,127 @@ class LiveEvaluationTests(unittest.TestCase):
         self.assertFalse(stale['cells'][('low', 0, 0)]['passable'])
         check = live_route_check(view, stale, [('low', 0, 0)])
         self.assertFalse(check['ok'])
+
+
+
+class L1RegressionMapTests(unittest.TestCase):
+    def test_static_view_contract_domain_scenario_and_geometry(self):
+        view = compile_direct()
+        bad_domain = copy.deepcopy(view)
+        bad_domain['execution_domain'] = 'real_robot'
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.validate_view(bad_domain)
+        self.assertEqual(raised.exception.code, 'E_TRAV_DOMAIN')
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.validate_view(view, PROFILE, POLICY, scenario='two_floor_nav')
+        self.assertEqual(raised.exception.code, 'E_TRAV_SCENARIO_MISMATCH')
+        support = support_map(with_unknown=True)
+        support['surfaces'][1]['cells'] = {'encoding': 'rle', 'runs': []}
+        support['surfaces'][1]['edges'] = []
+        support['surfaces'][0]['cells'] = {'encoding': 'rle', 'runs': [[0, 0, 2]]}
+        obs = observation([cell('low', ix=0, iy=0, z=0.0)])
+        unknown_view = compile_direct(support=support, obs=obs)
+        target = None
+        for layer in unknown_view['layers']:
+            for c in layer['cells']:
+                if c.get('class') == 'unknown':
+                    target = c
+        self.assertIsNotNone(target)
+        target.pop('geometry', None)
+        target['class'] = 'passable'
+        target['passable'] = True
+        redigest(unknown_view)
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.validate_view(unknown_view)
+        self.assertEqual(raised.exception.code, 'E_TRAV_VIEW_INVALID')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'view.json'
+            path.write_bytes(map_v1.canonical_bytes(view))
+            with self.assertRaises(map_v1.MapError) as raised:
+                map_v1.load_preflight_view(str(path), profile_path=None,
+                                           policy_path=str(POLICY),
+                                           scenario='x86_sim_fixture')
+            self.assertEqual(raised.exception.code, 'E_TRAV_PROFILE_MISSING')
+
+    def test_static_view_validity_max_age_and_valid_until(self):
+        obs = observation([cell('low', z=0.0), cell('high', z=0.11)],
+                          validity={'max_age_s': 10.0})
+        view = compile_direct(obs=obs)
+        map_v1.validate_view(view, now=1008.0)
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.validate_view(view, now=1015.0)
+        self.assertEqual(raised.exception.code, 'E_TRAV_EXPIRED')
+        obs2 = observation([cell('low', z=0.0), cell('high', z=0.11)],
+                           validity={'valid_until': 1005.0})
+        view2 = compile_direct(obs=obs2)
+        map_v1.validate_view(view2, now=1004.0)
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.validate_view(view2, now=1006.0)
+        self.assertEqual(raised.exception.code, 'E_TRAV_EXPIRED')
+
+    def test_live_check_rechecks_expiry_and_edge_geometry(self):
+        support = support_map()
+        obs = observation([cell('low', z=0.0), cell('high', z=0.11)],
+                          validity={'max_age_s': 1000.0})
+        view = compile_direct(support=support, obs=obs)
+        live_obs = {'observation_id': 'live1', 'source': 'fixture', 'frame': 'map',
+                    'map_id': 'trav_fixture', 'map_version': 1, 'stamp': 1000.0,
+                    'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
+                    'cells': [cell('low', ix=0, iy=0, z=0.0, step=0.11),
+                              cell('high', ix=0, iy=0, z=0.11, step=0.11)]}
+        evaluation = evaluate_live(view, live_obs, now=1000.5)
+        cells = [('low', 0, 0), ('high', 0, 0)]
+        self.assertTrue(live_route_check(view, evaluation, cells, now=1000.5)['ok'])
+        expired = live_route_check(view, evaluation, cells, now=1010.5)
+        self.assertFalse(expired['ok'])
+        self.assertIn('E_TRAV_LIVE_HOLD', expired['reason'])
+        # Same-height cells that differ by 0.30 m across a step edge are blocked live.
+        jump_obs = dict(live_obs)
+        jump_obs['cells'] = [cell('low', ix=0, iy=0, z=0.0, step=0.11),
+                             cell('high', ix=0, iy=0, z=0.30, step=0.11)]
+        jump = evaluate_live(view, jump_obs, now=1000.5)
+        check = live_route_check(view, jump, cells, now=1000.5)
+        self.assertFalse(check['ok'])
+        self.assertEqual(check['reason'], 'E_TRAV_LIVE_EDGE_BLOCKED')
+
+    def test_pcd_continuous_16deg_plane_is_slope_not_step(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pcd = Path(tmp) / 'ramp16.pcd'
+            res = 0.4
+            tan16 = math.tan(math.radians(16.0))
+            pts = []
+            for iy in range(3, 6):
+                for ix in range(3, 6):
+                    x = (ix + 0.5) * res
+                    y = (iy + 0.5) * res
+                    z = (ix - 3) * res * tan16
+                    pts.append((x, y, z))
+                    pts.append((x, y, 2.0))
+            lines = ['VERSION 0.7', 'FIELDS x y z', 'SIZE 4 4 4',
+                     'TYPE F F F', 'COUNT 1 1 1',
+                     'WIDTH %d' % len(pts), 'HEIGHT 1',
+                     'POINTS %d' % len(pts), 'DATA ascii']
+            lines += ['%.6f %.6f %.6f' % p for p in pts]
+            pcd.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            support = support_map(with_high=False)
+            support['resolution'] = res
+            support['surfaces'][0].update({
+                'z_reference': 0.0,
+                'cells': {'encoding': 'rle', 'runs': [[j, 3, 3] for j in range(3, 6)]},
+                'footprint': {'min_x': 1.2, 'min_y': 1.2, 'max_x': 2.4, 'max_y': 2.4},
+                'edges': []})
+            support['extent'] = {'width': 10, 'height': 10}
+            obs = extract_observation(read_pcd(pcd), support, observation_id='obs-ramp',
+                                      support_band_m=0.6)
+            covered = [c for c in obs['cells'] if c.get('covered')]
+            self.assertEqual(len(covered), 9)
+            self.assertTrue(all(c.get('step_kind') == 'slope' for c in covered))
+            self.assertTrue(all(15.5 <= c.get('slope_deg', 0.0) <= 16.5 for c in covered))
+            view = map_v1.compile_view(support, obs, PROFILE, POLICY,
+                                       scenario='x86_sim_fixture', now=1000.0)
+            cells = [c for layer in view['layers'] for c in layer['cells']]
+            self.assertTrue(cells)
+            self.assertTrue(all(c['class'] == 'blocked' and not c['passable'] for c in cells))
 
 
 if __name__ == '__main__':

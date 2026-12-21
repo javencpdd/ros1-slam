@@ -135,7 +135,13 @@ def resolve_capability(profile_path, policy_path, scenario=None,
     if scenario not in allow:
         raise MapError('E_TRAV_DOMAIN', 'scenario %r not allowed by simulation policy' % scenario)
     binding = (policy.get('model_bindings') or {}).get(scenario)
-    if binding and binding.get('vehicle_model') != 'generic_sim':
+    if not isinstance(binding, dict) or not binding.get('vehicle_model') \
+            or not binding.get('binding'):
+        raise MapError('E_TRAV_ROBOT_MISMATCH', 'scenario model binding missing')
+    allowed_models = ('generic_sim',)
+    if scenario.endswith('_fixture'):
+        allowed_models = ('generic_sim', 'fixture_carrier')
+    if binding.get('vehicle_model') not in allowed_models:
         raise MapError('E_TRAV_ROBOT_MISMATCH', 'unsupported scenario model binding')
 
     limits, sources = {}, {}
@@ -447,19 +453,19 @@ def compile_view(support_map, observation, profile_path, policy_path, *,
             continue
         source_cells = _cells_for_surface(source_surface, resolution)
         for raw_edge in source_surface.get('edges') or []:
-            target = raw_edge.get('to')
-            if target not in surfaces or surfaces[target].get('traversability') != 'supported':
+            target_sid = raw_edge.get('to')
+            if target_sid not in surfaces or surfaces[target_sid].get('traversability') != 'supported':
                 continue
-            target_cells = _cells_for_surface(surfaces[target], resolution)
+            target_cells = _cells_for_surface(surfaces[target_sid], resolution)
             pairs = _nearest_pairs(source_cells, target_cells)
-            edge = {'from': sid, 'to': target, 'kind': raw_edge.get('kind', 'step'),
+            edge = {'from': sid, 'to': target_sid, 'kind': raw_edge.get('kind', 'step'),
                     'bidirectional': bool(raw_edge.get('bidirectional', False))}
             for source_cell, target_cell in pairs:
                 forward = _evaluate_transition(edge, (source_cell, target_cell),
-                                               source_surface, surfaces[target],
+                                               source_surface, surfaces[target_sid],
                                                cells_result, obs_cells, resolution,
                                                resolved['limits'])
-                entry = {'from_surface': sid, 'to_surface': target,
+                entry = {'from_surface': sid, 'to_surface': target_sid,
                          'from_cell': [int(source_cell[0]), int(source_cell[1])],
                          'to_cell': [int(target_cell[0]), int(target_cell[1])],
                          'kind': edge['kind'], 'direction': 'forward'}
@@ -468,10 +474,10 @@ def compile_view(support_map, observation, profile_path, policy_path, *,
                 edge_counts[forward['class']] = edge_counts.get(forward['class'], 0) + 1
                 if edge['bidirectional']:
                     reverse = _evaluate_transition(edge, (target_cell, source_cell),
-                                                   surfaces[target], source_surface,
+                                                   surfaces[target_sid], source_surface,
                                                    cells_result, obs_cells, resolution,
                                                    resolved['limits'])
-                    rev = {'from_surface': target, 'to_surface': sid,
+                    rev = {'from_surface': target_sid, 'to_surface': sid,
                            'from_cell': [int(target_cell[0]), int(target_cell[1])],
                            'to_cell': [int(source_cell[0]), int(source_cell[1])],
                            'kind': edge['kind'], 'direction': 'reverse'}
@@ -529,10 +535,24 @@ def validate_view(view, profile_path=None, policy_path=None, *,
         raise MapError('E_TRAV_VIEW_INVALID', 'schema must be %s' % SCHEMA)
     if view.get('grants_motion') is not False or view.get('real_robot') != 'prohibited':
         raise MapError('E_TRAV_DOMAIN', 'view may not grant motion or allow real robot')
+    if view.get('execution_domain') != 'simulation' or view.get('target') != 'x86_sim':
+        raise MapError('E_TRAV_DOMAIN', 'view must be x86_sim simulation only')
     if view.get('unknown_policy') != 'keep_unknown':
         raise MapError('E_TRAV_UNKNOWN_AS_FREE', 'unknown policy must keep_unknown')
     if view.get('static_unknown_passable') is not False:
         raise MapError('E_TRAV_UNKNOWN_AS_FREE', 'static unknown must be impassable')
+    cap = view.get('capability') or {}
+    if (cap.get('execution_domain') != 'simulation' or cap.get('target') != 'x86_sim'
+            or cap.get('real_robot') != 'prohibited' or cap.get('grants_motion') is not False):
+        raise MapError('E_TRAV_DOMAIN', 'capability must be x86_sim simulation only')
+    if not isinstance(cap.get('scenario'), str) or not cap.get('scenario'):
+        raise MapError('E_TRAV_SCENARIO_MISMATCH', 'view capability lacks scenario')
+    if scenario is not None and cap.get('scenario') != scenario:
+        raise MapError('E_TRAV_SCENARIO_MISMATCH',
+                       'view scenario %r != expected %r' % (cap.get('scenario'), scenario))
+    binding = cap.get('model_binding')
+    if not isinstance(binding, dict) or not binding.get('vehicle_model'):
+        raise MapError('E_TRAV_MODEL_MISMATCH', 'view lacks model binding')
     body = {k: v for k, v in view.items()
             if k not in ('view_id', 'content_sha256', 'artifact_sha256')}
     expected = digest_value(body)
@@ -553,16 +573,63 @@ def validate_view(view, profile_path=None, policy_path=None, *,
             raise MapError('E_TRAV_POLICY_MISMATCH', 'resolved limits differ')
         if view.get('conditions') != resolved['conditions']:
             raise MapError('E_TRAV_POLICY_MISMATCH', 'conditions differ')
+        if cap.get('model_binding') != resolved.get('model_binding'):
+            raise MapError('E_TRAV_MODEL_MISMATCH', 'model binding differs from policy')
+        if (cap.get('scenario'), cap.get('target'), cap.get('execution_domain')) != (
+                resolved['scenario'], resolved['target'], resolved['execution_domain']):
+            raise MapError('E_TRAV_SCENARIO_MISMATCH', 'scenario/target/domain differ')
+    limits = cap.get('limits') or {}
+    max_step = limits.get('max_step_height_m')
+    max_slope = limits.get('max_slope_deg')
+    max_rough = limits.get('max_roughness_m')
+    min_clear = limits.get('height_m')
+    min_width = limits.get('footprint_min_width_m')
+    required_geometry = ('step_height_m', 'slope_deg', 'roughness_m',
+                         'overhead_clearance_m', 'support_width_m')
     for layer in view.get('layers') or []:
         for cell in layer.get('cells') or []:
-            if cell.get('class') != 'passable' and cell.get('passable'):
-                raise MapError('E_TRAV_VIEW_INVALID', 'non-passable cell marked passable')
-            if cell.get('class') == 'unknown' and cell.get('passable'):
-                raise MapError('E_TRAV_UNKNOWN_AS_FREE', 'static unknown cell is passable')
+            cls = cell.get('class')
+            if cls == 'passable':
+                if cell.get('passable') is not True:
+                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell not marked passable')
+                geometry = cell.get('geometry')
+                if not isinstance(geometry, dict) or any(
+                        not _finite_measure(geometry.get(field)) for field in required_geometry):
+                    raise MapError('E_TRAV_VIEW_INVALID',
+                                   'passable cell lacks complete measured geometry')
+                if geometry['step_height_m'] > max_step + 1e-9:
+                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell exceeds step limit')
+                if geometry['slope_deg'] > max_slope + 1e-9:
+                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell exceeds slope limit')
+                if geometry['roughness_m'] > max_rough + 1e-9:
+                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell exceeds roughness limit')
+                if geometry['overhead_clearance_m'] + 1e-9 < min_clear:
+                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell lacks overhead height')
+                if geometry['support_width_m'] + 1e-9 < min_width:
+                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell lacks support width')
+                if any(not _finite_measure(cell.get(k)) for k in ('z_min', 'z_max', 'z_mean')):
+                    raise MapError('E_TRAV_VIEW_INVALID', 'passable cell lacks elevation measurements')
+            elif cls in ('blocked', 'unknown'):
+                if cell.get('passable') is True:
+                    raise MapError('E_TRAV_UNKNOWN_AS_FREE' if cls == 'unknown'
+                                   else 'E_TRAV_VIEW_INVALID',
+                                   'non-passable cell marked passable')
+            else:
+                raise MapError('E_TRAV_VIEW_INVALID', 'invalid cell class: %r' % cls)
+    for edge in view.get('edges') or []:
+        if edge.get('class') != 'passable' and edge.get('passable'):
+            raise MapError('E_TRAV_VIEW_INVALID', 'non-passable edge marked passable')
     if now is not None:
         validity = (view.get('source', {}).get('terrain_observation') or {}).get('validity')
         if validity and 'valid_until' in validity and now > float(validity['valid_until']) + 1e-9:
             raise MapError('E_TRAV_EXPIRED', 'view validity expired')
+        if validity and 'max_age_s' in validity:
+            stamp = (view.get('source', {}).get('terrain_observation') or {}).get('stamp')
+            if not _finite_measure(stamp) or not _finite_measure(now):
+                raise MapError('E_TRAV_EXPIRED', 'view validity requires finite stamp and now')
+            age = float(now) - float(stamp)
+            if age < -1e-9 or age > float(validity['max_age_s']) + 1e-9:
+                raise MapError('E_TRAV_EXPIRED', 'view validity expired')
     return True
 
 
@@ -665,6 +732,75 @@ def verify_path_points(view, points, resolution, *, allow_unknown=False,
     return True
 
 
+def verify_route_path(view, points, resolution, *, allow_unknown=False,
+                      view_index=None):
+    """Final fail-closed check for a complete route including swept samples.
+
+    Consecutive points on different support surfaces require a passable directed
+    view edge for that exact cell transition; same-surface segments are sampled
+    at sub-cell resolution so unknown holes between route points cannot be
+    skipped.
+    """
+    index = view_index if view_index is not None else ViewIndex(view)
+    pts = list(points or [])
+    verify_path_points(view, pts, resolution, allow_unknown=allow_unknown,
+                       view_index=index)
+    def cell(point):
+        return (int(math.floor(float(point[0]) / resolution + 1e-9)),
+                int(math.floor(float(point[1]) / resolution + 1e-9)))
+    def allowed(sid, point):
+        ix, iy = cell(point)
+        if sid is not None:
+            row = index.cell(sid, ix, iy)
+            if allow_unknown and row and row.get('class') == 'unknown':
+                return True
+            return bool(row and row.get('class') == 'passable' and row.get('passable'))
+        candidates = point_candidates(view, point, resolution, view_index=index)
+        for key in candidates:
+            row = index.cell(*key)
+            if allow_unknown and row and row.get('class') == 'unknown':
+                return True
+            if row and row.get('class') == 'passable' and row.get('passable'):
+                return True
+        return False
+    for number, (a, b) in enumerate(zip(pts, pts[1:])):
+        if len(a) < 3 or len(b) < 3:
+            raise MapError('E_TRAV_VIEW_BLOCKED', 'route segment %d malformed' % number)
+        sid_a = a[3] if len(a) >= 4 and isinstance(a[3], str) else None
+        sid_b = b[3] if len(b) >= 4 and isinstance(b[3], str) else None
+        if sid_a is not None and sid_b is not None and sid_a != sid_b:
+            ca, cb = cell(a), cell(b)
+            if not index.edge_passable(sid_a, ca, sid_b, cb):
+                raise MapError('E_TRAV_VIEW_BLOCKED',
+                               'route transition %d %s%s->%s%s not passable in view' %
+                               (number, sid_a, ca, sid_b, cb))
+            continue
+        if sid_a is None and sid_b is None:
+            cand_a = point_candidates(view, a, resolution, view_index=index)
+            cand_b = point_candidates(view, b, resolution, view_index=index)
+            same_surface = any(ca[0] == cb[0] for ca in cand_a for cb in cand_b)
+            if not same_surface and cand_a and cand_b:
+                if not any(index.edge_passable(ca[0], (ca[1], ca[2]),
+                                               cb[0], (cb[1], cb[2]))
+                           for ca in cand_a for cb in cand_b):
+                    raise MapError('E_TRAV_VIEW_BLOCKED',
+                                   'route transition %d crosses non-passable edge' % number)
+                continue
+        length = math.dist(tuple(float(v) for v in a[:3]),
+                           tuple(float(v) for v in b[:3]))
+        steps = max(1, int(math.ceil(length / (resolution * 0.5))))
+        sid = sid_a or sid_b
+        for k in range(1, steps + 1):
+            t = k / steps
+            sample = tuple(float(a[i]) + (float(b[i]) - float(a[i])) * t
+                           for i in range(3))
+            if not allowed(sid, sample):
+                raise MapError('E_TRAV_VIEW_BLOCKED',
+                               'route segment %d crosses non-passable cell at %r' %
+                               (number, sample))
+    return True
+
+
 def passable_cells(view):
     return {(key[0], key[1], key[2])
             for key, cell in ViewIndex(view).cells.items()
@@ -676,6 +812,12 @@ def load_preflight_view(view_path, *, profile_path=None, policy_path=None,
     """Load and validate an exact static view before a runner/node consumes it."""
     if execution_domain != 'simulation' or target != 'x86_sim':
         raise MapError('E_TRAV_DOMAIN', 'traversability map is x86 simulation only')
+    if not profile_path:
+        raise MapError('E_TRAV_PROFILE_MISSING', 'profile_path is required')
+    if not policy_path:
+        raise MapError('E_TRAV_POLICY_MISSING', 'policy_path is required')
+    if not scenario:
+        raise MapError('E_TRAV_SCENARIO_MISSING', 'scenario is required')
     view = load_view(view_path, profile_path=profile_path, policy_path=policy_path,
                      scenario=scenario, execution_domain=execution_domain,
                      target=target, now=now)
