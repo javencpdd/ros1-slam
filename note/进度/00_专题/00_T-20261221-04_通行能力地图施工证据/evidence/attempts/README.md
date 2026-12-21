@@ -8,4 +8,5 @@
 | 3b0b 复用端口 11657 连续矩阵 | pct_local_native/scan 间歇 goal=None / 无 path | 同容器同端口复用与 BT 一次性 planner_goal 竞争；且 scan_local 分支未绑定 BT 身份/goal_task | `ec2803d7` 对 scan_local 同样绑定 BT 身份与 `goal_task_topic`；矩阵改用独立端口+间隔 |
 | 3b0b 独立端口矩阵 | r1 pct_scan_planner rc=6，BT path timeout | 同上 scan_local 的 goal_task 未接到带 reference_identity 的 BT 任务 | `ec2803d7` |
 | 3ba0 独立端口矩阵 | r2 pct_local_native rc=6：PCT 有 path 无 route，local 等 route | legacy goal 先规划后，带 reference_identity 的 goal_task 在 0.5s `plan_period` 内到达时被 PCT `trigger()` 限频直接丢弃 | `555aae79` 目标/身份变化不受限频丢弃 |
-| 4f7a 最终代际 | 8/8 PASS（四组合×2 轮，独立端口 11661–11668） | — | 最终证据 `../runtime/final_gen_4f7a/` |
+| d253 代际 | local_native 四跑全部 rc=6，卡在台阶前 E_LOCAL_NO_ROUTE/E_LOCAL_SUPPORT | 自审补视图有向边检查后，精确 cell 对查询无法覆盖 local 0.4m 粗步长跨越 0.2m 视图网格边界的合法过渡 | `08d9371c` 粗步长按扫过单元包围盒校验视图边（跨面门控保留） |
+| 75d2 最终代际 | 8/8 PASS（四组合×2 轮，独立端口 11661–11668） | — | 最终证据 `../runtime/final_gen_75d2/` |
