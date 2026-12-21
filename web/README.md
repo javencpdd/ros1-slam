@@ -1,6 +1,10 @@
 # 项目介绍网页（纯文档面）
 
-> 2026-11-13 拆分：官网只留文档与静态展示；3D 任务台迁至 `scripts/console/ui/`，由宿主
+> 2026-12-22：FAR / SCAN-BT / P4 HDL suite 及其 launch/脚本已退役清理（`b7150bac` + `06ad7450`）；
+> Console 场景目录当前仅保留 `two_floor`（support/pct × local_native/scan_planner）与 `p4_hdl`（support-only）；
+> `mode_sim_bt.launch` 已固定 support，不再接受 `global_backend` 参数。
+>
+> 2026-11-13 拆分：官网只留文档与静态展示；3D 任务台迁至 `subprojects/console/console/ui/`，由宿主
 > agent 在 `:8780` 独立提供（见 [`subprojects/console/console/README.md`](../subprojects/console/console/README.md)）。
 > 静态服务改为文档白名单：`web/`、`docker/`、`tooling/`、根 `README.md`、`ws/src/**/*.md`、`subprojects/simulation/ws/src/**/*.md`（2026-11-23 补：仿真 11-14 分仓后其文档面不在 `ws/src` 下）；
 > `note/`、源码、任务台数据一律 404。页面内指向 `../note/` 的深链已删。
@@ -46,7 +50,7 @@ python3 scripts/ops/collect_3d_runs.py
 
 ## 3D 任务台（已迁出）
 
-任务台页面与静态资源在 `scripts/console/ui/`，由宿主 agent 在 `:8780` 提供；启动、栈白名单、
+任务台页面与静态资源在 `subprojects/console/console/ui/`，由宿主 agent 在 `:8780` 提供；启动、栈白名单、
 远程锁定、地图/世界数据生成与验证命令见 [`subprojects/console/console/README.md`](../subprojects/console/console/README.md)。
 本服务不提供任务台，`/web/console.html` 返回 404。
 

@@ -855,7 +855,7 @@ docker exec -d ros1-slam-sim-viz bash -lc 'source /opt/ros/noetic/setup.bash; ex
 docker compose exec sim-viz bash -lc '
   source /opt/ros/noetic/setup.bash
   source /opt/ros1-slam/ws/devel/setup.bash
-  roslaunch bringup mode_sim_bt.launch global_backend:=support'</code><button class="copy">复制</button></pre>
+  roslaunch bringup mode_sim_bt.launch'</code><button class="copy">复制</button></pre>
           <div class="tags"><span class="tag">mode_sim_bt</span><span class="tag">3D 主链</span><span class="tag">BT 入口</span></div>
         </article>
         <article class="card reveal">
@@ -1503,7 +1503,7 @@ roslaunch bringup mode_sim_bt.launch</code><button class="copy">复制</button><
 
       <p class="sec-desc">把 R1127 四窗、EVT 预演、SLAM 演示线和 2D MBF 基线归到一张运行账本：类型／批次／场景／结果／关键指标／证据链接。数据由 <span class="mono">scripts/ops/collect_3d_runs.py</span> 从证据 JSON 只读生成，缺项显示“—”。<b>当前 4/4 只指 two_floor_nav 四窗</b>；历史窗口含失败，SLAM 与 2D MBF 分行列出，不并入 3D 导航口径。下方另有按类型汇总（mean±std，排除预期拒路）与运行/汇总 CSV 导出。</p>
 
-      <p style="margin:8px 0 12px;color:var(--muted);font-size:12.5px">3D 任务台已拆为独立的本机服务（<span class="mono">scripts/console</span>，agent <code>:8780</code>）；官网只做文档介绍，可视化/仿真按 docker 与客户端分层。</p>
+      <p style="margin:8px 0 12px;color:var(--muted);font-size:12.5px">3D 任务台已拆为独立的本机服务（<span class="mono">subprojects/console/console</span>，agent <code>:8780</code>）；官网只做文档介绍，可视化/仿真按 docker 与客户端分层。</p>
 
       <div class="runs-summary" id="runs-summary"><span class="runs-chip">账本加载中…</span></div>
       <div class="runs-filters">

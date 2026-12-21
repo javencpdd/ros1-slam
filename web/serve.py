@@ -8,7 +8,7 @@ note/、代码、数据、任务台一律 404。
 
 拒绝 `..`/编码穿越与路径链上的任何符号链接；目录无 index.html 不列目录。
 
-任务台不在本服务：console UI 由 scripts/console/agent.py 在 :8780 独立提供。
+任务台不在本服务：console UI 由 subprojects/console/console/agent.py 在 :8780 独立提供。
 
 用法（仓库根目录）：
     python3 web/serve.py            # http://127.0.0.1:8000/web/
