@@ -132,13 +132,6 @@ SUITES: Tuple[Suite, ...] = (
           'navigation/algorithms/planning/global/spatial/support/tests',
           _PY + ('test_offline_capability_cost',),
           ('navigation/interfaces',)),
-    Suite('global.far', 'global_planning',
-          'navigation/algorithms/planning/global/spatial/far/tests',
-          _PY + ('test_far_node', 'test_far_task_identity',
-                 'test_native_references', 'test_far_packaging'),
-          ('navigation/interfaces',
-           'navigation/algorithms/planning/global/spatial/support',
-           'navigation/algorithms/planning/local/spatial/local_native')),
     Suite('global.pct', 'global_planning',
           'navigation/algorithms/planning/global/spatial/pct/tests',
           _PY + ('test_pct_planner', 'test_pct_packaging'),
@@ -354,7 +347,7 @@ PLANS: Tuple[Plan, ...] = (
         'localization.recovery')),
     Plan('global_planning', 'Global Planning', (
         'global.route_contract', 'global.capability_firewall',
-        'global.support_planner', 'global.offline_capability', 'global.far',
+        'global.support_planner', 'global.offline_capability',
         'global.pct', 'global.scene_map')),
     Plan('local_planning', 'Local Planning', (
         'local.native', 'local.contracts', 'local.execution_known_red',

@@ -107,7 +107,7 @@ class ScenariosApiTest(AgentServerTestCase):
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'plan'},
                      {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'pct',
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute'},
-                     {'scenario': 'scan_nav', 'case': 'ramp', 'algorithm': 'support',
+                     {'scenario': 'retired_scenario', 'case': 'ramp', 'algorithm': 'support',
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute'},
                      {'scenario': 'p4_hdl', 'case': 'nav', 'algorithm': 'support',
                       'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',

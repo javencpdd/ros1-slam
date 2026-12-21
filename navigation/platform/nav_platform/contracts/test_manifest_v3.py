@@ -110,7 +110,7 @@ class ManifestV3Tests(unittest.TestCase):
         """双向完整性守卫：独立清单 ↔ 磁盘枚举，缺件/多件/重复件都红。
 
         ★不用"文件数等于文件数"★（2026-11-25 修）：原先是 `assertEqual(len(paths), 53)`，
-        新增 `manifest_global_far.json` 后变 54 就红；而如果改成"从同一个 glob 派生总数再和自己比"，
+        新增一个组件 manifest 后变 54 就红；而如果改成"从同一个 glob 派生总数再和自己比"，
         删掉一个 manifest 也会绿——那等于取消了完整性校验。这里用**独立工件**
         `contracts/expected_components.txt`（人维护、与磁盘互为校验）：
         清单有磁盘无 → 缺件；磁盘有清单无 → 未登记新件；同 id 两次 → 重复。

@@ -52,7 +52,7 @@ mkdir -p "$ROS_HOME"
 
 V="$REPO/scripts/verify"
 GRAPH="$REPO/navigation/platform/nav_platform/framework/fixtures/graphs/graph_3d_m2_lio_est.yaml"
-APP="$REPO/navigation/platform/nav_platform/framework/fixtures/apps/m2_far_est_r401c.yaml"
+APP="$REPO/navigation/platform/nav_platform/framework/fixtures/apps/m2_support_est.yaml"
 TASK="$REPO/data/maps/generated/m2_support_est_v1_task.json"
 APP_RUNNER="$REPO/navigation/platform/nav_platform/framework/nodes/app_runner.py"
 MAPPING_LAUNCH="$REPO/navigation/robots/bringup/launch/m2_mapping_sim.launch"

@@ -38,10 +38,10 @@
 | `nist_sensor_v2.json` | 活 | registry v2；`framework/tests/test_navigation_app.py:154,157`、`test_asset_paths.py:83,88`；`fixtures/graphs/graph_3d_gazebo_{bt,app,app_safety,app_mapped,loc}.yaml` 的 `map_json` |
 | `nist_stairs_120_nav_v1.json`（+`_app.yaml`/`_task.json`） | 活 | registry `nist_stairs_120_nav` v1；app/task 为配套导航入口；由下件 inflate 0.20 m 派生 |
 | `nist_stairs_120_s020x170_support.json` | 活 | registry `nist_stairs_120`；`regression/gazebo3d_mapping.py:693` 默认 truth；`a1_3d_combo_matrix.py:20`／`a3d_algorithm_matrix.py:34`／`a5_v8x1_replay.py:109` 默认；console `build_maps_index.py:328`、`maps.json:383` |
-| `nist_mapped_v1.json` | 活 | `far/tests/test_native_references.py:29` **硬加载**（缺件即红，无 skip）；`scripts/verify/r3_support_routes.py:51` 加载（其 PCD 已清，脚本面 fail-closed） |
+| `nist_mapped_v1.json` | 活 | `scripts/verify/r3_support_routes.py:51` 加载（其 PCD 已清，脚本面 fail-closed） |
 | `v8_m1_hdl_v1.json`（+`_app.yaml`/`_task.json`） | 活（夹具，三件均未追踪 ignored 面） | `local_native/tests/test_support_assoc.py:112`、`test_support_assoc_outlet.py:21`（缺则 SkipTest 8 例）；`fixtures/map_combos/m1_{synth,slam}.json:6-7`；`scripts/verify/p4_nav_hdl.sh:22` 默认 APP |
 | `v8_m1_hdl_v2.json` | 活（图谱默认/夹具） | `fixtures/graphs/graph_3d_m2_lio_*.yaml`、`graph_3d_m1_hdl_*.yaml` 的 `map_json` 默认 |
-| `m2_support_est_v1_task.json` | 活（夹具 task） | `fixtures/apps/m2_far_est_r401c.yaml`；`scripts/verify/m2_loop_runner.sh` |
+| `m2_support_est_v1_task.json` | 活（夹具 task） | `fixtures/apps/m2_support_est.yaml`；`scripts/verify/m2_loop_runner.sh` |
 | `m1_world_v2_v1.json`（+`_task.json`/`_app.yaml`） | 活（2026-12-12 重采转换） | registry `m1_world_v2` v1；源 `collections/m1_world_v2_20261211_165645/scan.pcd`，`map_anchor T=0,0,0.45,0,15°`（pitch 入 `source.uri`）；1 面 + 106 障碍 |
 | `m1_world_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `m1_world` v1；源 `collections/m1_world_20261211_175756/scan.pcd`；1 面 + 415 障碍 |
 | `nist_stairs_120_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_recol` v1；源 `collections/nist_stairs_120_20261211_180200/scan.pcd`；10 面（地面＋5 级踏面；多数级分两块、最高一级单块） |
@@ -56,7 +56,6 @@
 | `mapped_m1_v1.json`／`_app.yaml`／`_task.json` | 旧 M1 描述符，零加载者；`fixtures/map_combos/m1_slam.json:3` 仅注文提及历史名 |
 | `ramp_scan10_v1.json` | ramp 扫描描述符；`scripts/verify/r3_support_routes.py:86` 点名，但其 PCD 已清（T-05），既 fail-closed |
 | `evt_preview_stairs_v1{,_app,_task}` | EVT 预览图，零引用 |
-| `m2_far_est_v1_app.yaml` | 旧 app 副本（现役 app 在 `fixtures/apps/`） |
 | `v8_flat_full_v1{,_app,_task}`、`v8_flat_r3_v1{,_app,_task}`、`v8_flat_r4_v1{,_app,_task}` | 平台早期 flat 图，零引用 |
 | `r3_01_ramp/`、`r3_03_nist/`、`r3_03_ramp/`、`r3_03_repro/`、`r3_03_v2/` | R3 迁移期 PCD 派生目录，零引用 |
 
@@ -75,8 +74,8 @@
 - 内容：`registry.json`（包内注册表）、`lite3_real_v1/v2/v4` 各 `json/_app.yaml/_task`（v4 另有
   `_live_task`）、`lite3.yaml`、`env_inventory.txt`、`m2_stage_b.log`、
   `nist_stairs_120_s020x170_support.json`（支撑图副本）。
-- 消费者：`navigation/platform/nav_platform/configs/lite3/lite3_real_3d.app.yaml:9,11`、
-  `lite3_real_3d_far.app.yaml:13,15`（`map_registry` 与 v4 task）。
+- 消费者：`navigation/platform/nav_platform/configs/lite3/lite3_real_3d.app.yaml:9,11`
+  （`map_registry` 与 v4 task）。
 - 未追踪（ignored 面）；**不得移动/清理**，退役须主理人裁定。
 
 ## 6. `worlds/`（Gazebo 模型）
@@ -84,7 +83,7 @@
 | 目录 | 文件 | 消费者 |
 | --- | --- | --- |
 | `nist_stairs_120/` | `model.config`、`model.sdf`、`meshes/nist_stairs_120.dae`、`materials/textures/plywood256x256.png` | `data/maps/worlds/nist_stairs_120_s020x170/model.sdf`（mesh 引用 `model://nist_stairs_120`）；遗留按需 `subprojects/simulation/ws/src/gazebo_sim/launch/nist_stairs_120.launch`（Console 不展示/无栈） |
-| `nist_stairs_120_s020x170/` | `model.config`、`model.sdf` | `subprojects/simulation/ws/src/gazebo_sim/launch/nist_stairs_120_s020x170.launch`、`m2_gazebo.launch`、`app_world.launch`（`model_path`）；`fixtures/apps/m2_far_est_r401c.yaml`；`framework/tools/map_from_pcd.py` 默认 |
+| `nist_stairs_120_s020x170/` | `model.config`、`model.sdf` | `subprojects/simulation/ws/src/gazebo_sim/launch/nist_stairs_120_s020x170.launch`、`m2_gazebo.launch`、`app_world.launch`（`model_path`）；`fixtures/apps/m2_support_est.yaml`；`framework/tools/map_from_pcd.py` 默认 |
 | `nist_stairs_120_test.world`（根级） | 零引用历史测试 world 残留；未纳入本轮死件归档（worlds/ 保持零改动），候选下轮清理 | — |
 
 ## 7. registry 条目对照（`registry.json`；模板 `registry.template.json` 除 `two_level_boxes`

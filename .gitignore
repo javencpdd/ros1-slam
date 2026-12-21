@@ -125,16 +125,6 @@ data/console/
 data/bags/*
 !data/bags/.gitkeep
 
-# FAR 独立 overlay（第三方，不入 catkin 闭包；构建产物不入库）
-tooling/far_overlay/build/
-tooling/far_overlay/devel/
-tooling/far_overlay/logs/
-tooling/far_overlay/.catkin_workspace
-tooling/far_overlay/install/
-
-# overlay 构建后由 build.sh 生成的包内可执行软链（指向 devel，不入仓）
-/tooling/far_overlay/src/far_planner/far_planner
-
 # 运行产物（2026-11-27）：本专题下每次跑批都会新建一个带时间戳的目录，
 # 单个 1–4 MB，累积到 123 MB。结论已蒸馏进同专题下受管的
 # z_contract_20261127/ 与各 README/JSON，原始跑批目录不入库。
@@ -144,7 +134,6 @@ note/进度/00_专题/v8_map_loc_2026-11-24/evidence/reg_*/
 note/进度/00_专题/v8_map_loc_2026-11-24/evidence/regression_*/
 note/进度/00_专题/v8_map_loc_2026-11-24/evidence/regression_atomic_*/
 note/进度/00_专题/v8_map_loc_2026-11-24/evidence/cancel_*/
-note/进度/00_专题/v8_map_loc_2026-11-24/evidence/far_special*/
 note/进度/00_专题/v8_map_loc_2026-11-24/evidence/sup4_*/
 # 2026-11-29：A5 普通跑批目录（无时间戳后缀的临时取证），正式证据仍走 p4_*/a5_first_motion_*
 note/进度/00_专题/v8_map_loc_2026-11-24/evidence/a5_nav_*/

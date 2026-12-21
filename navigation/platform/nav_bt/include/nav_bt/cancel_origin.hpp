@@ -19,7 +19,7 @@ namespace nav_bt
 // 这一段改成**同号三通道互证**，三条通道都是同一件事的独立投影：
 //   甲 线上帧：`/nav/local/cancel` 上出现一条号不是本节点发的帧（帧本身就是那件事）；
 //   乙 后端回显：`/global_path/status` 的 `E_FAR_CANCEL_RECEIVED` 带着它收到的 seq
-//      （适配器只会在这个理由下把号带出来，见 far_node.on_cancel）；
+//      （适配器只会在这个理由下把号带出来）；
 //   丙 执行层回执：`/nav/local/cancel_ack` 的 `seq:cancelled`。
 //
 // 判定只用三件事，一件都不靠猜：

@@ -23,8 +23,7 @@ EXCLUDE_PREFIXES = (
     'note/', 'data/', 'logs/', 'archive/', 'third_party/', 'thirdparty/',
     'opt/', '.git/', '.ai/', '.qoder/', '.workbuddy/', '.vscode/', '.github/',
     'subprojects/simulation/ws/build/', 'subprojects/simulation/ws/devel/',
-    'subprojects/simulation/ws/install/', 'tooling/far_overlay/build/',
-    'tooling/far_overlay/devel/', 'tooling/skill/',
+    'subprojects/simulation/ws/install/', 'tooling/skill/',
 )
 GENERATED_HINTS = ('__pycache__', '.pytest_cache', '/dist/', '/ui/assets/data/')
 
@@ -33,8 +32,6 @@ VENDOR_PREFIXES = (
     'navigation/algorithms/localization/mcl_3dl_msgs/',
     'navigation/algorithms/mapping/faster_lio/',
     'navigation/algorithms/mapping/super_lio/',
-    'navigation/algorithms/planning/global/spatial/far_planner/',
-    'navigation/algorithms/planning/global/spatial/visibility_graph_msg/',
     'navigation/algorithms/planning/local/spatial/scan_planner/',
     'navigation/robots/drivers/drivers/',
     'subprojects/simulation/ws/src/local_sensing/',

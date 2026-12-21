@@ -25,14 +25,12 @@ PLUGIN_LIVE_REL = 'navigation/algorithms/perception/lite3_costmap_layers'
 PLUGIN_ARCHIVE_REL = 'archive/2026-11-22_lite3_costmap_layers'
 LEGACY_PLANNING_REL = 'ws/src/40_navigation'
 LEGACY_PLUGIN_LIVE_REL = 'ws/src/30_perception/lite3_costmap_layers'
-PACKAGES = {'global_planning', 'global_far', 'global_pct', 'far_planner',
-            'visibility_graph_msg', 'local_planning', 'scan',
+PACKAGES = {'global_planning', 'global_pct', 'local_planning', 'scan',
             'bspline_opt', 'path_searching', 'plan_env', 'scan_planner', 'traj_utils'}
 SOURCES = set()
-# T-20261216-05：FAR 上游核心（BSD）内迁到 planning/global/spatial 后，
-# 仅该第三方算法目录可含 .cpp/.h；其它 planning 壳包仍零源码。
-# T-20261217-05：SCAN 上游五包内迁到 planning/local/spatial/scan_planner（49 件基线全等）。
-THIRD_PARTY_SOURCES = ('global/spatial/far_planner/', 'local/spatial/scan_planner/')
+# T-20261217-05：SCAN 上游五包内迁到 planning/local/spatial/scan_planner（49 件基线全等）；
+# 仅该第三方算法目录可含 .cpp/.h，其它 planning 壳包仍零源码。
+THIRD_PARTY_SOURCES = ('local/spatial/scan_planner/',)
 SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.c++', '.CPP', '.h', '.hh', '.hpp', '.hxx', '.C', '.H'}
 PLUGIN_NAME = 'lite3_costmap_layers'
 

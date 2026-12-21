@@ -96,18 +96,11 @@ scripts/verify/nav_isolation.py
 #   本面只增不减、不改既有 rc 语义 ⇒ 属可自走。★纯 `.py` 只入 PYST、不入 SYN★（先例＝上批四条 `.py` 同样只入本面）。
 scripts/build/target_workspace.py
 scripts/build/test_target_workspace.py
-# 2026-11-22 补面（T-20261122-02 B1）：FAR 全局后端的两个新 `.py` **此前不在任何门禁面内**，
-#   本批新建它们 ⇒ 按既有理由「本轮改动件必须受检」补入，条目数 66→**68**。
-#   只入两件而不是三件：`test_far_node.py` 由 `unittest discover` 与 `dev.py test` 覆盖（跑得起来就等于语法过了），
-#   而 `run_global_far.py`（已归算法包）只在 roslaunch 下被解释执行、离线无任何入口 ⇒ 静态门禁是它唯一的兜底，必须入面。
-#   本面只增不减、不改既有 rc 语义 ⇒ 属可自走。★纯 `.py` 只入 PYST、不入 SYN★（先例同上）。
-navigation/algorithms/planning/global/spatial/far/far_node.py
-navigation/algorithms/planning/global/spatial/far/scripts/run_global_far.py
 navigation/algorithms/common/local_motion/scripts/cmd3d_mux_node.py
 navigation/algorithms/common/local_motion/scripts/run_cmd3d_mux.py
 navigation/algorithms/common/local_motion/tests/test_cmd3d_arbiter.py
 navigation/algorithms/tracking/tracking/kinematic3d_node.py
 navigation/algorithms/tracking/tracking/tests/test_kinematic3d.py
-# 2026-12-17 补面（T-20261217-01）：PCT 全局规划器的节点与 roslaunch 入口入静态门面（与 FAR 同理由）。
+# 2026-12-17 补面（T-20261217-01）：PCT 全局规划器的节点与 roslaunch 入口入静态门面。
 navigation/algorithms/planning/global/spatial/pct/pct_node.py
 navigation/algorithms/planning/global/spatial/pct/scripts/run_pct_node.py

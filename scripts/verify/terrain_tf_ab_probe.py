@@ -240,7 +240,7 @@ def main():
                     result['verdict'] = 'FAIL'
                 else:
                     # ★同帧才做逐点残差★：地形云就是这一帧点的变换结果，
-                    # 残差只应反映"far_node 用的那份 TF"与"本探针按戳查到的 TF"之间的差。
+                    # 残差只应反映"上游适配器用的那份 TF"与"本探针按戳查到的 TF"之间的差。
                     q = sub[::max(1, len(sub) // 800)]
                     d = np.array([np.min(np.linalg.norm(M - p0, axis=1)) for p0 in q])
                     med, p95 = float(np.median(d)), float(np.percentile(d, 95))

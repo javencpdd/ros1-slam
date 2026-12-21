@@ -28,7 +28,7 @@ class ManifestVersionTests(unittest.TestCase):
     def test_registry_derives_io_from_ports(self):
         store = reg.Registry().load_dir(V3)
         # 2026-11-17 修：此处原断言 48 → 49（8135a370 新增 bt_console 未同步）。
-        # 2026-11-25 再修：不再写死件数（9a6e48c5 新增 global_far 后变 50，同类事故第三次）。
+        # 2026-11-25 再修：不再写死件数（新增组件后曾漂移，同类事故第三次）。
         # 改成与契约层**共用的独立清单**互通——注册表加载到的 id 集合必须等于清单里
         # runtime 类别的 id 集合，缺件/多件都红。清单本身由 contracts 层的双向守卫把关。
         expected = set()

@@ -126,7 +126,7 @@ class ComponentSelectionTests(unittest.TestCase):
 class BackendCleanlinessTests(unittest.TestCase):
     """C 项：BT/Mission 只认公共能力，不认后端名字与私有码字。"""
 
-    FORBIDDEN = ('E_FAR', 'far_node', 'global_far', 'hdl_localization', 'ndt_',
+    FORBIDDEN = ('hdl_localization', 'ndt_',
                  'support_surface_node', 'Twist', '/cmd_vel')
 
     def test_bt_source_has_no_backend_names_or_speed_publishing(self):
@@ -142,13 +142,13 @@ class BackendCleanlinessTests(unittest.TestCase):
     def test_bt_instance_does_not_carry_backend_names(self):
         """图里选谁由 assembly 决定，但 **BT 实例的参数**不得写后端名。
 
-        换后端时 BT 的配置不该跟着改；一旦 BT 参数里出现 far/hdl/ndt，
+        换后端时 BT 的配置不该跟着改；一旦 BT 参数里出现 hdl/ndt 等后端名，
         换选就必须动 BT，等于把算法名字焊回了核心。
         """
         offenders = []
         for path, text in _graph_files():
             block = _bt_blocks(text)
-            for token in ('far', 'hdl', 'ndt', 'support'):
+            for token in ('hdl', 'ndt', 'support'):
                 if re.search(r'(?i)[a-z_/]%s[a-z_]' % token, block):
                     offenders.append('%s:%s' % (os.path.basename(path), token))
         self.assertEqual(offenders, [], 'BT 实例参数里仍有后端名：%s' % offenders)

@@ -272,9 +272,9 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(mux['param_files'], ['config/cmd_vel_mux.yaml'])
         summary = launch_mod.check_components(
             catalog, launch_mod.load_index(INDEX))
-        # 55 components: real 45 + test_double 10 (T-20261221-01 新增 nav.fw.scan_local)。
+        # 54 components: real 44 + test_double 10（2026-12-22 退役 nav.fw.global_far）。
         self.assertEqual((summary['components'], summary['real'], summary['test_double']),
-                         (55, 45, 10))
+                         (54, 44, 10))
 
     def test_faster_lio_sim_and_real_configs_do_not_cross_load(self):
         """T-20261214-05：算法 launch 不含机器路径；真机/仿真各自由自己的机器入口带 config。"""
@@ -483,7 +483,7 @@ class FrameworkTests(unittest.TestCase):
                                       '--package-index', str(INDEX)]), 0)
         payload = json.loads(json_out.getvalue())
         self.assertTrue(payload['ok'])
-        self.assertEqual(payload['launch']['real'], 45)   # R2-06 +3、R3-06F -2、T-04 map2d 转 test_double -1、T-20261217-01 global_pct +1、T-20261221-01 scan_local +1
+        self.assertEqual(payload['launch']['real'], 44)   # R2-06 +3、R3-06F -2、T-04 map2d 转 test_double -1、T-20261217-01 global_pct +1、T-20261221-01 scan_local +1、2026-12-22 退役 global_far -1
         with tempfile.TemporaryDirectory() as directory:
             plan_path = Path(directory) / 'plan.json'
             launch_path = Path(directory) / 'graph.launch'

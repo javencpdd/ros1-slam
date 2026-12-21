@@ -212,7 +212,7 @@ class TestTasksApiTest(AgentServerTestCase):
              'params': {'global': 'missing', 'local': 'local_native', 'localization': 'carrier',
                         'initial_pose': '5,1,0,0', 'bt_tree': 'navigate_with_planner.xml',
                         'visualize': False}},
-            {'flow': 'fixed', 'idempotency_key': 'key-bad-0003b', 'task_id': 'p4_hdl_suite'},
+            {'flow': 'fixed', 'idempotency_key': 'key-bad-0003b', 'task_id': 'retired_task'},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0004', 'task_id': 'two_floor_upstairs',
              'params': {'initial_pose': '5,1,0'}},
             {'flow': 'free', 'idempotency_key': 'key-bad-0005', 'scene': 'missing'},

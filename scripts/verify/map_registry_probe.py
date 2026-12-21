@@ -13,7 +13,7 @@ from nav_platform.assembly import app_config
 repo = Path(os.environ.get("NAV_ASSET_ROOT") or os.getcwd())
 app = Path(os.environ.get(
     "MAP_APP",
-    repo / "navigation/platform/nav_platform/framework/fixtures/apps/m2_far_est_r401c.yaml"))
+    repo / "navigation/platform/nav_platform/framework/fixtures/apps/m2_support_est.yaml"))
 resolved = app_config.load_app(app, root=repo)
 entry = resolved["map_entry"]
 map_path = Path(resolved["map_path"])
