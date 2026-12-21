@@ -16,7 +16,7 @@
 
 [`index.html`](index.html) 是无构建步骤的静态项目介绍页，使用本目录 `assets/` 的图片/GIF/SVG。顶部导航以 hash 切换 `main .page`，可直接分享 `/web/#status`、`/web/#nav3d` 等地址。页面只展示资料，不连接 ROS 或控制机器人。
 
-多层 Gazebo 交互式 3D 导航测试流程位于 `index.html` 的 `#two-floor-interactive`（从 `#sim` 的交互导航标签进入）。内容覆盖离线自检、唯一窗口登记、原预检、RViz Publish Point、停止退净、结果判读及当前 4/4 自动用例边界；命令真源仍以仓内场景 README 为准。
+多层 Gazebo 交互式 3D 导航测试流程位于 `index.html` 的 `#two-floor-interactive`（从 `#sim` 的交互导航标签进入）。当前页面按 v9.1/2026-12-22 口径展示离线自检、唯一窗口登记、原预检、RViz Publish Point、停止退净与结果判读；two_floor_nav 现为单级 0.11 m/上层 1.1 m 几何，T-04 给出 x86 仿真 scoped 8/8 到达实验，旧 0.16 m 几何的 4/4 仅作为历史口径；命令真源以仓内场景 README 为准。
 
 ## 宿主 MuJoCo AI 策略演示
 
@@ -40,13 +40,13 @@
 
 ## 3D 测试盘面
 
-`index.html` 的 09「3D 仿真测试盘面」读取 [`assets/data/3d_runs.json`](assets/data/3d_runs.json)。该文件由仓库根目录执行以下命令生成（只读证据，不跑 Gazebo）：
+`index.html` 的 09「历史 3D 仿真测试盘面」读取 [`assets/data/3d_runs.json`](assets/data/3d_runs.json)。它是 2026-11-23 生成的历史证据账本，不是当前 v9.1/T-04 结果；该文件由仓库根目录执行以下命令生成（只读证据，不跑 Gazebo）：
 
 ```bash
 python3 scripts/ops/collect_3d_runs.py
 ```
 
-数据源：R1127 `two_floor` 四窗与历史窗口、EVT-PREVIEW 预演、R1122/R1125/R1126 纯 SLAM 演示线、R980/R981/R866 的 2D MBF driver.json。缺项在页面显示“—”，不做推算；当前 4/4 只统计 two_floor 四窗，历史失败、SLAM 和 2D MBF 均分行列出、不并入 3D 导航口径。
+数据源：R1127 `two_floor` 四窗与历史窗口、EVT-PREVIEW 预演、R1122/R1125/R1126 纯 SLAM 演示线、R980/R981/R866 的 2D MBF driver.json。缺项在页面显示“—”，不做推算；账本内 4/4 仅统计历史 two_floor 四窗（旧 0.16 m 几何），历史失败、SLAM 和 2D MBF 均分行列出、不并入当前 3D 导航口径。
 
 ## 3D 任务台（已迁出）
 
