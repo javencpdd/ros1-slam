@@ -112,6 +112,8 @@ def main():
     active_identity = [None]
     pending = [False]
     last_published = [0.0]
+    last_goal_key = [None]
+    last_identity_key = [None]
 
     def trigger():
         with lock:
@@ -134,12 +136,20 @@ def main():
             active_goal[0] = goal_key
             active_identity[0] = identity_key
         now = time.monotonic()
-        if now - last_published[0] < plan_period:
+        # Never throttle away a new goal or a new reference identity: the
+        # legacy goal may plan first and the identity-bearing goal_task can
+        # arrive milliseconds later; dropping that update loses the route.
+        if (now - last_published[0] < plan_period
+                and goal_key == last_goal_key[0]
+                and identity_key == last_identity_key[0]):
             with lock:
                 in_flight[0] = False
                 active_goal[0] = None
+                active_identity[0] = None
             return
         last_published[0] = now
+        last_goal_key[0] = goal_key
+        last_identity_key[0] = identity_key
 
         def work():
             try:
