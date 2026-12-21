@@ -197,6 +197,13 @@ class LocalViewTests(unittest.TestCase):
         self.assertIsNone(scan_bridge.runtime_speed_error(view, 0.4))
         self.assertEqual(scan_bridge.runtime_speed_error(view, 0.7),
                          'E_TRAV_BRAKE_BOUNDARY')
+        class BlockedEdges:
+            def edge_passable(self, *args):
+                return False
+        self.assertFalse(native.view_edge_ok(
+            BlockedEdges(), .1, 'low', (.05, .05, 0.0), 'high', (.15, .05, .11)))
+        self.assertTrue(native.view_edge_ok(
+            None, .1, 'low', (.05, .05, 0.0), 'high', (.15, .05, .11)))
         mapping2, blocked = self.flat_view(block_cells=True)
         with self.assertRaises(native.LocalError) as raised:
             native.plan(mapping2, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0),

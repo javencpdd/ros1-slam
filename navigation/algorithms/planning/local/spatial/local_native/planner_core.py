@@ -49,6 +49,18 @@ from local_motion.base import (
     _xyz, associate)
 
 
+def view_edge_ok(view_index, resolution, source_sid, source_point,
+                 target_sid, target_point):
+    """Cross-surface local transitions must be passable in the bound view."""
+    if view_index is None or source_sid == target_sid:
+        return True
+    def cell(point):
+        return (int(math.floor(point[0] / resolution + 1e-9)),
+                int(math.floor(point[1] / resolution + 1e-9)))
+    return view_index.edge_passable(source_sid, cell(source_point),
+                                    target_sid, cell(target_point))
+
+
 def _profile_limits(robot_profile, config):
     """Do not turn declared/prohibited Lite3 numbers into usable capability."""
     if robot_profile is None:
@@ -133,16 +145,20 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         surfaces = {sid: surface for sid, surface in surfaces.items()
                     if sid in allowed_surfaces}
 
+    def _view_cell(point):
+        res = map_value['resolution']
+        return (int(math.floor(point[0] / res + 1e-9)),
+                int(math.floor(point[1] / res + 1e-9)))
+
     def view_allows(sid, point):
         if view_index is None:
             return True
         surface = surfaces.get(sid)
         if surface is None:
             return False
-        res = map_value['resolution']
-        ix = int(math.floor(point[0] / res + 1e-9))
-        iy = int(math.floor(point[1] / res + 1e-9))
+        ix, iy = _view_cell(point)
         return view_index.cell_passable(sid, ix, iy)
+
     required_ceiling = max(config.height_m, config.clearance_m)
 
     # A goal inside an inflated static obstacle can only be approached by
@@ -325,10 +341,14 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                 continue
             if not inside(surfaces[other[0]], dest, margin=config.radius_m) or not safe_ceiling(dest, other[0]):
                 continue
-            if other is not last and not view_allows(other[0], dest):
+            target_sid = goal_sid if other is last else other[0]
+            if other is not last and not view_allows(target_sid, dest):
                 continue
-            if other[0] != sid:
-                edge = allowed[sid, other[0]]
+            if target_sid != sid:
+                if not view_edge_ok(view_index, map_value['resolution'], sid, point,
+                                    target_sid, dest):
+                    continue
+                edge = allowed[sid, target_sid]
                 dz, dxy = abs(dest[2] - point[2]), math.hypot(dest[0] - point[0], dest[1] - point[1])
                 if edge['kind'] == 'step' and dz > min(max_step, edge['max_step_height_m']) + 1e-9:
                     continue

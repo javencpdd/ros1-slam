@@ -23,7 +23,7 @@ from local_motion.base import (  # noqa: F401
     _obstacles, _planned_contact, _projection_window, _segment_speed,
     _steppable_surfaces, _support_at, _support_contains_segment, _surface_blocks,
     _swept_hit, _xyz, associate, body_collision, dynamic_margin_extra)
-from planner_core import _profile_limits, plan  # noqa: F401
+from planner_core import _profile_limits, plan, view_edge_ok  # noqa: F401
 
 rep = _base.rep
 replace = _base.replace
