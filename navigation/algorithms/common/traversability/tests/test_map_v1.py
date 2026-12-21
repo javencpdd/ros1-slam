@@ -557,6 +557,25 @@ class L1RegressionMapTests(unittest.TestCase):
         self.assertFalse(check['ok'])
         self.assertEqual(check['reason'], 'E_TRAV_LIVE_EDGE_BLOCKED')
 
+    def test_validated_fast_path_still_enforces_static_view_expiry(self):
+        support = support_map()
+        obs = observation([cell('low', z=0.0), cell('high', z=0.11)],
+                          validity={'max_age_s': 10.0})
+        view = compile_direct(support=support, obs=obs)
+        live_obs = {'observation_id': 'live1', 'source': 'fixture', 'frame': 'map',
+                    'map_id': 'trav_fixture', 'map_version': 1, 'stamp': 1000.0,
+                    'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
+                    'cells': [cell('low', ix=0, iy=0, z=0.0, step=0.11),
+                              cell('high', ix=0, iy=0, z=0.11, step=0.11)]}
+        with self.assertRaises(map_v1.MapError) as raised:
+            evaluate_live(view, live_obs, now=1012.0, validated=True)
+        self.assertEqual(raised.exception.code, 'E_TRAV_EXPIRED')
+        evaluation = evaluate_live(view, live_obs, now=1000.5, validated=True)
+        cells = [('low', 0, 0), ('high', 0, 0)]
+        expired = live_route_check(view, evaluation, cells, now=1012.0, validated=True)
+        self.assertFalse(expired['ok'])
+        self.assertEqual(expired['reason'], 'E_TRAV_EXPIRED')
+
     def test_pcd_continuous_16deg_plane_is_slope_not_step(self):
         with tempfile.TemporaryDirectory() as tmp:
             pcd = Path(tmp) / 'ramp16.pcd'

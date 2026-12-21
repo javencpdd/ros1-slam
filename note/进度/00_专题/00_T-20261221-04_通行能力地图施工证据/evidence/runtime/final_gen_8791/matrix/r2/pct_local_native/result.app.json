@@ -1,0 +1,757 @@
+{
+ "scope": "navigation_app_execute",
+ "app": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/upstairs_bt.yaml",
+ "layer1_fixture_inputs": true,
+ "ok": true,
+ "map": {
+  "id": "two_floor_nav",
+  "version": 1,
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json",
+  "sha256": "aad2b202b347980dfbaa3df44857c4115682bca442a308d6a10fdd7d1bca90bc"
+ },
+ "task_resolved": {
+  "frame": "map",
+  "goal": {
+   "surface_disambiguation": "explicit_hint",
+   "surface_hint": "upper_floor",
+   "tolerance": {
+    "position_m": 0.2,
+    "source": "operator",
+    "yaw_rad": 0.2
+   },
+   "xyz": [
+    -5.9,
+    1.1,
+    1.1
+   ],
+   "yaw": 0
+  },
+  "goal_reference": "support_surface",
+  "map": {
+   "map_id": "two_floor_nav",
+   "map_version": 1
+  },
+  "schema_version": 1,
+  "start": {
+   "xyz": [
+    5.0,
+    1.0,
+    0
+   ],
+   "yaw": 0
+  },
+  "task_id": "two_floor_upstairs",
+  "timeout": {
+   "budget_s": 180,
+   "harness_deadline_s": 240,
+   "source": "operator"
+  },
+  "resolved": {
+   "start_surface": "ground_floor",
+   "start_surface_z": 0,
+   "goal_surface": "upper_floor",
+   "goal_surface_z": 1.1,
+   "goal_candidates": [
+    {
+     "surface_id": "ground_floor",
+     "z_reference": 0
+    },
+    {
+     "surface_id": "upper_floor",
+     "z_reference": 1.1
+    }
+   ]
+  }
+ },
+ "start": [
+  5.0,
+  1.0,
+  0.0
+ ],
+ "goal": [
+  -5.9,
+  1.1,
+  1.1
+ ],
+ "goals": [
+  [
+   -5.9,
+   1.1,
+   1.1
+  ]
+ ],
+ "mission": false,
+ "interactive": false,
+ "rviz": false,
+ "checks": {
+  "assembly_ready": true,
+  "map_configured": true,
+  "global_path": true,
+  "local_arrived": true,
+  "carrier_at_local_goal": true,
+  "markers_published": true
+ },
+ "path": {
+  "poses": 56,
+  "last": [
+   -5.9,
+   1.1,
+   1.1
+  ]
+ },
+ "local_trajectory": {
+  "map_version": 1,
+  "reason": "arrived",
+  "last": [
+   -5.9,
+   1.1,
+   1.1,
+   30.348999
+  ]
+ },
+ "carrier_final": [
+  -5.743578104209154,
+  1.0999999999999985,
+  1.1
+ ],
+ "markers": 40,
+ "error": null,
+ "logs": {
+  "master": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/master.log",
+  "gazebo": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/gazebo.log",
+  "viz": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/viz.log",
+  "picker": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/picker.log",
+  "rviz": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/rviz.log",
+  "tf_static": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/tf_static.log",
+  "robot_state": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/robot_state.log",
+  "joint_state": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/joint_state.log",
+  "pose_tf": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json.runtime/pose_tf.log"
+ },
+ "graph": {
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
+  "digest": "d03f2dc07ea5f1249d9a83614e45dd52111bf8a8b35e301303416f2977e63dcf",
+  "startup_order": [
+   "map",
+   "global",
+   "bt",
+   "local",
+   "mux3d",
+   "carrier"
+  ],
+  "command_writers": {
+   "/cmd_vel": "mux3d",
+   "/nav/local/cmd_vel_3d": "local"
+  }
+ },
+ "carrier_status": {
+  "ok": true,
+  "position": [
+   -5.719638833240604,
+   1.0999999999999985,
+   1.1
+  ],
+  "velocity": [
+   -0.6,
+   4.4455772719158785e-15,
+   0.0
+  ],
+  "surfaces": 12,
+  "model": "app_carrier"
+ },
+ "start_status": null,
+ "local_goal": [
+  -5.9,
+  1.1,
+  1.1
+ ],
+ "carrier_distance_to_local_goal_m": 0.15642189579084675,
+ "carrier_distance_to_task_goal_m": 0.15642189579084675,
+ "carrier_z_error_m": 0.0,
+ "local_status_tail": [
+  {
+   "velocity": [
+    -0.6,
+    3.947105344481219e-15,
+    0.0
+   ],
+   "stop": false,
+   "complete": false,
+   "reason": "track",
+   "segment_target": [
+    -5.9,
+    1.1,
+    1.1
+   ],
+   "execution_checked_at": 28.599,
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 28.592,
+    "observed_source_stamp": 28.592,
+    "source_age_s": 0.0070000000000014495,
+    "progress_age_s": 0.002655399963259697,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 34.623,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 310.125,
+   "latched": false,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": {
+    "type_id": "v9.route/1",
+    "reference_type": "path",
+    "source": "path",
+    "route_id": "op-1",
+    "revision": 1,
+    "identity": {
+     "capability_version": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148",
+     "created_at": 3.775,
+     "execution_generation": 0,
+     "goal_seq": 1,
+     "map_id": "two_floor_nav",
+     "map_version": 1,
+     "mission_id": "operator",
+     "reference_type": "path",
+     "request_id": "op-1",
+     "robot_id": "lite3",
+     "sender": "/nav/bt/bt_console",
+     "session_id": "1797831087264142514",
+     "task_id": "op-1"
+    },
+    "waypoints": 56,
+    "transitions": 11,
+    "map_id": "two_floor_nav",
+    "map_version": 1,
+    "valid_until": 603.775,
+    "surface_id": "upper_floor",
+    "state": "running",
+    "mission_id": 1,
+    "path_revision": 1,
+    "waypoint_index": 53,
+    "execution_generation": 0
+   },
+   "reference_error": null,
+   "reference_error_at": 5.489,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -5.647515742620451,
+     1.0999999999999985,
+     1.1
+    ],
+    "goal": [
+     -5.9,
+     1.1,
+     1.1
+    ],
+    "mission": 1,
+    "revision": 1,
+    "waypoint": 55,
+    "revoked_mission": null,
+    "stop_latched": false,
+    "last_error": "ok",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 32,
+    "result_generation": 32,
+    "result_at": 935327.525731995
+   },
+   "plan_valid_until": 30.348999,
+   "pose_clock_ordering": {
+    "initial_ros": 27.28,
+    "source_stamp": 27.292,
+    "received_wall": 935326.836103907,
+    "waited_wall_s": 0.0021773710614070296,
+    "outcome": "accepted",
+    "wait_count": 43,
+    "accepted_count": 39,
+    "timeout_count": 4
+   }
+  },
+  {
+   "velocity": [
+    -0.6,
+    4.4455772719158785e-15,
+    0.0
+   ],
+   "stop": false,
+   "complete": false,
+   "reason": "track",
+   "segment_target": [
+    -5.9,
+    1.1,
+    1.1
+   ],
+   "execution_checked_at": 28.644,
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 28.633,
+    "observed_source_stamp": 28.633,
+    "source_age_s": 0.010999999999999233,
+    "progress_age_s": 0.00666132103651762,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 34.623,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 310.125,
+   "latched": false,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": {
+    "type_id": "v9.route/1",
+    "reference_type": "path",
+    "source": "path",
+    "route_id": "op-1",
+    "revision": 1,
+    "identity": {
+     "capability_version": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148",
+     "created_at": 3.775,
+     "execution_generation": 0,
+     "goal_seq": 1,
+     "map_id": "two_floor_nav",
+     "map_version": 1,
+     "mission_id": "operator",
+     "reference_type": "path",
+     "request_id": "op-1",
+     "robot_id": "lite3",
+     "sender": "/nav/bt/bt_console",
+     "session_id": "1797831087264142514",
+     "task_id": "op-1"
+    },
+    "waypoints": 56,
+    "transitions": 11,
+    "map_id": "two_floor_nav",
+    "map_version": 1,
+    "valid_until": 603.775,
+    "surface_id": "upper_floor",
+    "state": "running",
+    "mission_id": 1,
+    "path_revision": 1,
+    "waypoint_index": 53,
+    "execution_generation": 0
+   },
+   "reference_error": null,
+   "reference_error_at": 5.489,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -5.659528793813658,
+     1.0999999999999985,
+     1.1
+    ],
+    "goal": [
+     -5.9,
+     1.1,
+     1.1
+    ],
+    "mission": 1,
+    "revision": 1,
+    "waypoint": 55,
+    "revoked_mission": null,
+    "stop_latched": false,
+    "last_error": "ok",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 32,
+    "result_generation": 32,
+    "result_at": 935327.525731995
+   },
+   "plan_valid_until": 30.348999,
+   "pose_clock_ordering": {
+    "initial_ros": 27.28,
+    "source_stamp": 27.292,
+    "received_wall": 935326.836103907,
+    "waited_wall_s": 0.0021773710614070296,
+    "outcome": "accepted",
+    "wait_count": 43,
+    "accepted_count": 39,
+    "timeout_count": 4
+   }
+  },
+  {
+   "velocity": [
+    -0.6,
+    5.066734465336266e-15,
+    0.0
+   ],
+   "stop": false,
+   "complete": false,
+   "reason": "track",
+   "segment_target": [
+    -5.9,
+    1.1,
+    1.1
+   ],
+   "execution_checked_at": 28.686,
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 28.672,
+    "observed_source_stamp": 28.672,
+    "source_age_s": 0.013999999999999346,
+    "progress_age_s": 0.006316369050182402,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 34.623,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 310.125,
+   "latched": false,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": {
+    "type_id": "v9.route/1",
+    "reference_type": "path",
+    "source": "path",
+    "route_id": "op-1",
+    "revision": 1,
+    "identity": {
+     "capability_version": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148",
+     "created_at": 3.775,
+     "execution_generation": 0,
+     "goal_seq": 1,
+     "map_id": "two_floor_nav",
+     "map_version": 1,
+     "mission_id": "operator",
+     "reference_type": "path",
+     "request_id": "op-1",
+     "robot_id": "lite3",
+     "sender": "/nav/bt/bt_console",
+     "session_id": "1797831087264142514",
+     "task_id": "op-1"
+    },
+    "waypoints": 56,
+    "transitions": 11,
+    "map_id": "two_floor_nav",
+    "map_version": 1,
+    "valid_until": 603.775,
+    "surface_id": "upper_floor",
+    "state": "running",
+    "mission_id": 1,
+    "path_revision": 1,
+    "waypoint_index": 53,
+    "execution_generation": 0
+   },
+   "reference_error": null,
+   "reference_error_at": 5.489,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -5.695540180592796,
+     1.0999999999999985,
+     1.1
+    ],
+    "goal": [
+     -5.9,
+     1.1,
+     1.1
+    ],
+    "mission": 1,
+    "revision": 1,
+    "waypoint": 55,
+    "revoked_mission": null,
+    "stop_latched": false,
+    "last_error": "ok",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 32,
+    "result_generation": 32,
+    "result_at": 935327.525731995
+   },
+   "plan_valid_until": 30.348999,
+   "pose_clock_ordering": {
+    "initial_ros": 27.28,
+    "source_stamp": 27.292,
+    "received_wall": 935326.836103907,
+    "waited_wall_s": 0.0021773710614070296,
+    "outcome": "accepted",
+    "wait_count": 43,
+    "accepted_count": 39,
+    "timeout_count": 4
+   }
+  },
+  {
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stop": true,
+   "reason": "E_LOCAL_ROUTE_COMPLETE",
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 28.712,
+    "observed_source_stamp": 28.712,
+    "source_age_s": 0.010000000000001563,
+    "progress_age_s": 0.007085379911586642,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 34.623,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 310.125,
+   "latched": true,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": {
+    "type_id": "v9.route/1",
+    "reference_type": "path",
+    "source": "path",
+    "route_id": "op-1",
+    "revision": 1,
+    "identity": {
+     "capability_version": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148",
+     "created_at": 3.775,
+     "execution_generation": 0,
+     "goal_seq": 1,
+     "map_id": "two_floor_nav",
+     "map_version": 1,
+     "mission_id": "operator",
+     "reference_type": "path",
+     "request_id": "op-1",
+     "robot_id": "lite3",
+     "sender": "/nav/bt/bt_console",
+     "session_id": "1797831087264142514",
+     "task_id": "op-1"
+    },
+    "waypoints": 56,
+    "transitions": 11,
+    "map_id": "two_floor_nav",
+    "map_version": 1,
+    "valid_until": 603.775,
+    "surface_id": "upper_floor",
+    "state": "completed",
+    "mission_id": 1,
+    "path_revision": 1,
+    "waypoint_index": 53,
+    "execution_generation": 0
+   },
+   "reference_error": null,
+   "reference_error_at": 5.489,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "input_ages": {
+    "pose": 0.007,
+    "obstacles": 0.068,
+    "localization": 0.007,
+    "obstacles_cb": 230,
+    "max_age": 1.0
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -5.731615709816104,
+     1.0999999999999985,
+     1.1
+    ],
+    "goal": null,
+    "mission": 1,
+    "revision": 1,
+    "waypoint": 55,
+    "revoked_mission": 1,
+    "stop_latched": true,
+    "last_error": "E_LOCAL_ROUTE_COMPLETE",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 33,
+    "result_generation": 32,
+    "result_at": 935327.525731995
+   },
+   "pose_clock_ordering": {
+    "initial_ros": 27.28,
+    "source_stamp": 27.292,
+    "received_wall": 935326.836103907,
+    "waited_wall_s": 0.0021773710614070296,
+    "outcome": "accepted",
+    "wait_count": 43,
+    "accepted_count": 39,
+    "timeout_count": 4
+   }
+  },
+  {
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stop": true,
+   "reason": "E_LOCAL_ROUTE_COMPLETE",
+   "clock": "ros_source+monotonic_progress",
+   "pose_clock": {
+    "ok": true,
+    "reason": "ok",
+    "source_stamp": 28.732,
+    "observed_source_stamp": 28.732,
+    "source_age_s": 0.012000000000000455,
+    "progress_age_s": 0.007167832111008465,
+    "epoch": 0
+   },
+   "wall_watchdog_s": 90.0,
+   "plan_ms": 34.623,
+   "detail": null,
+   "map_version": 1,
+   "plan_ms_max": 310.125,
+   "latched": true,
+   "plain_twist_frame": null,
+   "capability_domain": "experimental_kinematic_carrier",
+   "reference_type": "path",
+   "reference": {
+    "type_id": "v9.route/1",
+    "reference_type": "path",
+    "source": "path",
+    "route_id": "op-1",
+    "revision": 1,
+    "identity": {
+     "capability_version": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148",
+     "created_at": 3.775,
+     "execution_generation": 0,
+     "goal_seq": 1,
+     "map_id": "two_floor_nav",
+     "map_version": 1,
+     "mission_id": "operator",
+     "reference_type": "path",
+     "request_id": "op-1",
+     "robot_id": "lite3",
+     "sender": "/nav/bt/bt_console",
+     "session_id": "1797831087264142514",
+     "task_id": "op-1"
+    },
+    "waypoints": 56,
+    "transitions": 11,
+    "map_id": "two_floor_nav",
+    "map_version": 1,
+    "valid_until": 603.775,
+    "surface_id": "upper_floor",
+    "state": "completed",
+    "mission_id": 1,
+    "path_revision": 1,
+    "waypoint_index": 53,
+    "execution_generation": 0
+   },
+   "reference_error": null,
+   "reference_error_at": 5.489,
+   "mission_id": 1,
+   "plan_ref_source": null,
+   "task_complete": false,
+   "underlying_reason": null,
+   "obstacles_map_verified": false,
+   "obstacles_map_reason": null,
+   "pose_plan_age_s": null,
+   "cancel": {
+    "requested": false,
+    "seq": 0,
+    "reason": null
+   },
+   "input_ages": {
+    "pose": 0.007,
+    "obstacles": 0.088,
+    "localization": 0.007,
+    "obstacles_cb": 230,
+    "max_age": 1.0
+   },
+   "contract": {
+    "pose_error": null,
+    "pose_detail": null,
+    "pose": [
+     -5.743578104209154,
+     1.0999999999999985,
+     1.1
+    ],
+    "goal": null,
+    "mission": 1,
+    "revision": 1,
+    "waypoint": 55,
+    "revoked_mission": 1,
+    "stop_latched": true,
+    "last_error": "E_LOCAL_ROUTE_COMPLETE",
+    "worker_alive": null,
+    "worker_pending": null,
+    "generation": 33,
+    "result_generation": 32,
+    "result_at": 935327.525731995
+   },
+   "pose_clock_ordering": {
+    "initial_ros": 27.28,
+    "source_stamp": 27.292,
+    "received_wall": 935326.836103907,
+    "waited_wall_s": 0.0021773710614070296,
+    "outcome": "accepted",
+    "wait_count": 43,
+    "accepted_count": 39,
+    "timeout_count": 4
+   }
+  }
+ ],
+ "trace": {
+  "path": "/tmp/final5_matrix/r2/pct_local_native/result.trace.json",
+  "events": 5050,
+  "capture_ok": true
+ }
+}

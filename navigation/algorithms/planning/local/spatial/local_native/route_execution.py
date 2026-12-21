@@ -55,12 +55,12 @@ def _view_error(route, shared, mapping, now=None):
         return 'E_TRAV_VIEW_MISSING' if shared.get('require_traversability_view') else None
     try:
         from navigation_traversability.map_v1 import (verify_view_for_map,
-                                                       validate_view, MapError)
+                                                       validate_view_time, MapError)
     except ModuleNotFoundError:
         return 'E_TRAV_VIEW_MISSING'
     try:
-        validate_view(view, now=now)
         index = verify_view_for_map(view, mapping)
+        validate_view_time(view, now)
     except MapError as error:
         return getattr(error, 'code', 'E_TRAV_MAP_MISMATCH')
     bound = route.get('traversability')
@@ -113,7 +113,7 @@ def _live_error(route, shared, now=None):
         cells.append((point.get('surface_id'),
                       int(math.floor(float(xyz[0]) / res + 1e-9)),
                       int(math.floor(float(xyz[1]) / res + 1e-9))))
-    check = live_route_check(view, evaluation, cells, now=now)
+    check = live_route_check(view, evaluation, cells, now=now, validated=True)
     if check.get('ok'):
         return None
     reason = str(check.get('reason') or 'E_TRAV_LIVE_HOLD')

@@ -10,7 +10,7 @@ import copy
 import math
 
 from .map_v1 import (MapError, ViewIndex, evaluate_cell, validate_view,
-                     _finite_measure)
+                     validate_view_time, _finite_measure)
 
 LIVE_REQUIRED = ('step_height_m', 'slope_deg', 'roughness_m',
                  'overhead_clearance_m', 'support_width_m')
@@ -92,13 +92,19 @@ def _static_result(observation_cell, limits, *, class_name, reason, transition,
     return result
 
 
-def evaluate_live(view, observation, now=None):
+def evaluate_live(view, observation, now=None, validated=False):
     """Re-evaluate a static view with a fresh live terrain observation.
 
     Static blocked/unknown cells are locked impassable.  Static passable cells
     require fresh complete live geometry within the same resolved limits.
+    ``validated`` may be set only when the caller loaded the immutable view
+    through the full preflight validator; the cheap path still enforces the
+    static validity window on every observation.
     """
-    validate_view(view, now=now)
+    if validated:
+        validate_view_time(view, now)
+    else:
+        validate_view(view, now=now)
     _validate_live_observation(view, observation)
     fresh, fresh_reason = _fresh(observation, now)
     limits = copy.deepcopy((view.get('capability') or {}).get('limits') or {})
@@ -244,12 +250,15 @@ def live_edge_passable(view, evaluation, edge):
     return bool(state and state.get('passable'))
 
 
-def live_route_check(view, evaluation, cells, now=None):
+def live_route_check(view, evaluation, cells, now=None, validated=False):
     """Verify every route cell (and adjoining view edge) is live-passable."""
     if not isinstance(evaluation, dict):
         return {'ok': False, 'reason': 'E_TRAV_LIVE_MISSING'}
     try:
-        validate_view(view, now=now)
+        if validated:
+            validate_view_time(view, now)
+        else:
+            validate_view(view, now=now)
     except MapError as error:
         return {'ok': False, 'reason': error.code}
     if evaluation.get('status') != 'ready':

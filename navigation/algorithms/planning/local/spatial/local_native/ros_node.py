@@ -787,7 +787,8 @@ def main():
             try:
                 from navigation_traversability.live import evaluate_live
                 raw = json.loads(message.data)
-                evaluation = evaluate_live(traversability_view, raw, now=rospy.get_time())
+                evaluation = evaluate_live(traversability_view, raw,
+                                           now=rospy.get_time(), validated=True)
             except Exception as error:  # noqa: BLE001
                 with lock:
                     shared['live_evaluation'] = {

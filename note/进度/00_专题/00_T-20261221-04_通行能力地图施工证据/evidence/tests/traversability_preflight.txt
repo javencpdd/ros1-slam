@@ -1,7 +1,4 @@
-$ python3 -m unittest discover -s navigation/platform/nav_platform/framework/tests -p "test_traversability_preflight.py"
-......
-----------------------------------------------------------------------
-Ran 6 tests in 0.514s
-
-OK
+$ python3 -m pytest -q navigation/platform/nav_platform/framework/tests/test_traversability_preflight.py navigation/platform/nav_platform/framework/tests/test_scan_local_role.py
+..........                                                               [100%]
+10 passed in 1.43s
 rc=0

@@ -620,16 +620,31 @@ def validate_view(view, profile_path=None, policy_path=None, *,
         if edge.get('class') != 'passable' and edge.get('passable'):
             raise MapError('E_TRAV_VIEW_INVALID', 'non-passable edge marked passable')
     if now is not None:
-        validity = (view.get('source', {}).get('terrain_observation') or {}).get('validity')
-        if validity and 'valid_until' in validity and now > float(validity['valid_until']) + 1e-9:
+        validate_view_time(view, now)
+    return True
+
+
+def validate_view_time(view, now):
+    """Cheap static freshness check for a view already validated at load."""
+    if now is None:
+        return True
+    validity = ((view.get('source') or {}).get('terrain_observation') or {}).get('validity')
+    try:
+        now_value = float(now)
+    except (TypeError, ValueError, OverflowError):
+        raise MapError('E_TRAV_EXPIRED', 'view validity requires finite clock')
+    if not math.isfinite(now_value):
+        raise MapError('E_TRAV_EXPIRED', 'view validity requires finite clock')
+    if validity and 'valid_until' in validity \
+            and now_value > float(validity['valid_until']) + 1e-9:
+        raise MapError('E_TRAV_EXPIRED', 'view validity expired')
+    if validity and 'max_age_s' in validity:
+        stamp = (view.get('source', {}).get('terrain_observation') or {}).get('stamp')
+        if not _finite_measure(stamp):
+            raise MapError('E_TRAV_EXPIRED', 'view validity requires finite stamp and now')
+        age = now_value - float(stamp)
+        if age < -0.5 or age > float(validity['max_age_s']) + 1e-9:
             raise MapError('E_TRAV_EXPIRED', 'view validity expired')
-        if validity and 'max_age_s' in validity:
-            stamp = (view.get('source', {}).get('terrain_observation') or {}).get('stamp')
-            if not _finite_measure(stamp) or not _finite_measure(now):
-                raise MapError('E_TRAV_EXPIRED', 'view validity requires finite stamp and now')
-            age = float(now) - float(stamp)
-            if age < -0.5 or age > float(validity['max_age_s']) + 1e-9:
-                raise MapError('E_TRAV_EXPIRED', 'view validity expired')
     return True
 
 

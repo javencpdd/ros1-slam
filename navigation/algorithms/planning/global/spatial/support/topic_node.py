@@ -129,7 +129,7 @@ def main():
                 if (reference['map_id'], reference['map_version']) != (map_value['map_id'], version):
                     raise route_contract.RouteError('E_REFERENCE_MAP', 'request map does not match')
                 deadline = reference['created_at'] + reference.get('deadline_s', route_validity_s)
-                if not reference['created_at'] <= rospy.get_time() < deadline:
+                if not reference['created_at'] - 0.5 <= rospy.get_time() < deadline:
                     raise route_contract.RouteError('E_REFERENCE_EXPIRED', 'planning request is not current')
             result = plan_request(map_value, start, goal, budget=budget,
                                   cancel=cancel.is_set,
@@ -138,7 +138,7 @@ def main():
             reason = result.get('reason')
             if reference is not None:
                 now = rospy.get_time()
-                if not reference['created_at'] <= now < deadline:
+                if not reference['created_at'] - 0.5 <= now < deadline:
                     raise route_contract.RouteError('E_REFERENCE_EXPIRED', 'planning request expired')
                 candidate = route_contract.support_reference(result, map_value, reference, generation)
                 if candidate.get('outcome') == 'ALREADY_AT_GOAL':

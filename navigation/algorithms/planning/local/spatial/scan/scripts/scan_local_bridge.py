@@ -90,6 +90,27 @@ def reference_points(path_points, pose_xyz, goal_xyz):
         return []
     return out
 
+def reference_route_slice(route_points, pose_xyz, goal_xyz):
+    """Clip a Route slice like reference_points while preserving route surface ids."""
+    if pose_xyz is None or goal_xyz is None:
+        return []
+    points = [tuple(point) for point in (route_points or []) if len(point) >= 3]
+    if len(points) < 2:
+        return []
+    start = min(range(len(points)), key=lambda i: _distance_xyz(points[i][:3], pose_xyz))
+    goal_index = min(range(start, len(points)),
+                     key=lambda i: _distance_xyz(points[i][:3], goal_xyz))
+    out = [tuple(pose_xyz)]
+    for point in points[start:goal_index + 1]:
+        if _distance_xyz(point[:3], out[-1][:3]) > 1e-6:
+            out.append(point)
+    if _distance_xyz(tuple(goal_xyz), out[-1][:3]) > 1e-6:
+        out.append(tuple(goal_xyz))
+    if len(out) < 2:
+        return []
+    return out
+
+
 def _bool_param(value):
     if isinstance(value, bool):
         return value
@@ -187,7 +208,8 @@ def _point_cells(view, points, resolution, evaluation=None, view_index=None):
     return cells
 
 
-def live_path_error(view, evaluation, points, resolution, view_index=None, now=None):
+def live_path_error(view, evaluation, points, resolution, view_index=None, now=None,
+                    validated=False):
     """Re-evaluate the local reference slice against a live terrain observation."""
     try:
         _, live = _load_view_module()
@@ -195,7 +217,8 @@ def live_path_error(view, evaluation, points, resolution, view_index=None, now=N
                              view_index=view_index)
         if cells is None:
             return 'E_TRAV_VIEW_INVALID'
-        check = live.live_route_check(view, evaluation, cells, now=now)
+        check = live.live_route_check(view, evaluation, cells, now=now,
+                                      validated=validated)
         if check.get('ok'):
             return None
         return str(check.get('reason') or 'E_TRAV_LIVE_HOLD').split(':', 1)[0]
@@ -282,7 +305,7 @@ def main():
     status_pub = rospy.Publisher(local_status_topic, String, queue_size=20)
     cancel_ack_pub = rospy.Publisher(cancel_ack_topic, String, queue_size=5)
 
-    lock = threading.Lock()
+    lock = threading.RLock()
     state = {
         'pose': None,
         'goal': None,
@@ -296,6 +319,7 @@ def main():
         'view_index': view_index,
         'resolution': None,
         'live_evaluation': None,
+        'live_seen_ready': False,
         'route': None,
         'route_points': None,
         'route_identity': None,
@@ -340,6 +364,17 @@ def main():
         status_pub.publish(String(data=json.dumps({
             'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
 
+    def _map_not_ready():
+        return not state.get('view_map_ok') or not state.get('resolution')
+
+    def _live_missing_transient(code):
+        return code == 'E_TRAV_LIVE_HOLD' and not state.get('live_seen_ready')
+
+    def _block(code):
+        _publish_zero()
+        status_pub.publish(String(data=json.dumps({
+            'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
+
     def _hold(code):
         with lock:
             ident = state.get('route_identity') or {}
@@ -365,16 +400,18 @@ def main():
                 points.append((sp.x, sp.y, sp.z))
         return points
 
-    def _view_slices(pose_msg, goal_msg, route_points):
-        slices = []
-        if pose_msg is not None:
-            p = pose_msg.pose.position
-            slices.append((p.x, p.y, p.z))
-        if goal_msg is not None:
-            g = goal_msg.pose.position
-            slices.append((g.x, g.y, g.z))
-        slices.extend(route_points or [])
-        return slices
+    def _path_slices(pose_msg, goal_msg, route_points):
+        """Return only the active clipped slice; full route is checked on admission."""
+        if pose_msg is None:
+            with lock:
+                pose_msg = state.get('pose')
+        if pose_msg is None or goal_msg is None or not route_points:
+            return []
+        p = pose_msg.pose.position
+        g = goal_msg.pose.position
+        clipped = reference_route_slice(route_points, (p.x, p.y, p.z),
+                                        (g.x, g.y, g.z))
+        return [clipped] if clipped else []
 
     def _inputs_fresh(now_wall, now_ros=None):
         with lock:
@@ -392,11 +429,11 @@ def main():
         if now_wall - cloud_at > max_input_age:
             return 'E_TRAV_INPUT_STALE'
         if now_ros is not None:
-            if now_ros - loc_ros_at > max_input_age or now_ros - loc_ros_at < -1e-9:
+            if now_ros - loc_ros_at > max_input_age or now_ros - loc_ros_at < -0.5:
                 return 'E_LOCAL_LOCALIZATION'
-            if now_ros - pose_ros_at > max_input_age or now_ros - pose_ros_at < -1e-9:
+            if now_ros - pose_ros_at > max_input_age or now_ros - pose_ros_at < -0.5:
                 return 'E_LOCAL_POSE_STALE'
-            if now_ros - cloud_ros_at > max_input_age or now_ros - cloud_ros_at < -1e-9:
+            if now_ros - cloud_ros_at > max_input_age or now_ros - cloud_ros_at < -0.5:
                 return 'E_TRAV_INPUT_STALE'
         return None
 
@@ -421,6 +458,11 @@ def main():
         if (rmap.get('map_id') != source_map.get('map_id')
                 or int(rmap.get('map_version', -1)) != int(source_map.get('map_version', -2))):
             return 'E_TRAV_MAP_MISMATCH'
+        try:
+            map_v1, _ = _load_view_module()
+            map_v1.validate_view_time(view, now)
+        except Exception as error:  # noqa: BLE001
+            return getattr(error, 'code', 'E_TRAV_EXPIRED')
         return None
 
     def _dynamic_error(pose_msg, goal_msg, route_points):
@@ -454,20 +496,26 @@ def main():
         input_error = _inputs_fresh(wall, now)
         if input_error:
             return input_error
-        slices = _view_slices(pose_msg, goal_msg, route_points)
-        error = view_path_error(traversability_view, slices, state['resolution'],
-                                view_index=state.get('view_index'))
-        if error:
-            return error
+        slices_list = _path_slices(pose_msg, goal_msg, route_points)
+        if not slices_list:
+            return 'E_TRAV_ROUTE_MISSING'
+        evaluation = None
         if require_live:
             evaluation = state.get('live_evaluation')
             if not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
                 return 'E_TRAV_LIVE_HOLD'
-            error = live_path_error(traversability_view, evaluation, slices,
-                                    state['resolution'],
-                                    view_index=state.get('view_index'), now=now)
+        for slices in slices_list:
+            error = view_path_error(traversability_view, slices, state['resolution'],
+                                    view_index=state.get('view_index'))
             if error:
                 return error
+            if require_live:
+                error = live_path_error(traversability_view, evaluation, slices,
+                                        state['resolution'],
+                                        view_index=state.get('view_index'), now=now,
+                                        validated=True)
+                if error:
+                    return error
         return None
 
     def publish_reference():
@@ -495,10 +543,14 @@ def main():
             if not points:
                 _latch_route_error('E_TRAV_ROUTE_MISSING')
                 return
-            gate = _dynamic_error(pose, goal, route_points)
-            if gate:
-                _hold(gate)
-                return
+            with lock:
+                gate = _dynamic_error(pose, goal, route_points)
+                if gate:
+                    if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
+                        _block(gate)
+                    else:
+                        _hold(gate)
+                    return
         else:
             with lock:
                 stored = state.get('path')
@@ -574,14 +626,10 @@ def main():
             state['localization_at'] = time.monotonic()
             state['localization_ros_at'] = rospy.get_time()
 
-    def on_cloud(msg):
-        now = time.monotonic()
-        with lock:
-            state['cloud_at'] = now
-            state['cloud_ros_at'] = rospy.get_time()
-            if now - state['last_cloud'] < cloud_period:
-                return
-            state['last_cloud'] = now
+    cloud_mailbox = {'msg': None}
+    cloud_wake = threading.Event()
+
+    def forward_cloud(msg):
         target = frame
         src = msg.header.frame_id or target
         if src == target:
@@ -600,6 +648,33 @@ def main():
         header = msg.header
         header.frame_id = target
         cloud_pub.publish(point_cloud2.create_cloud_xyz32(header, pts))
+
+    def cloud_loop():
+        last = 0.0
+        while not rospy.is_shutdown():
+            if not cloud_wake.wait(0.2):
+                continue
+            cloud_wake.clear()
+            msg = cloud_mailbox['msg']
+            if msg is None:
+                continue
+            now = time.monotonic()
+            if now - last < cloud_period:
+                time.sleep(max(0.0, cloud_period - (now - last)))
+                msg = cloud_mailbox['msg']
+                now = time.monotonic()
+            last = now
+            try:
+                forward_cloud(msg)
+            except Exception as error:  # noqa: BLE001
+                rospy.logwarn_throttle(5.0, 'scan_local_bridge cloud forward failed: %s', error)
+
+    def on_cloud(msg):
+        with lock:
+            state['cloud_at'] = time.monotonic()
+            state['cloud_ros_at'] = rospy.get_time()
+        cloud_mailbox['msg'] = msg
+        cloud_wake.set()
 
     def on_map(msg):
         if traversability_view is None:
@@ -625,7 +700,8 @@ def main():
         try:
             _, live = _load_view_module()
             raw = json.loads(msg.data)
-            evaluation = live.evaluate_live(traversability_view, raw, now=rospy.get_time())
+            evaluation = live.evaluate_live(traversability_view, raw,
+                                            now=rospy.get_time(), validated=True)
         except Exception as error:  # noqa: BLE001
             with lock:
                 state['live_evaluation'] = {
@@ -633,18 +709,41 @@ def main():
                     'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
             return
         with lock:
-            state['live_evaluation'] = evaluation
+            previous_error = state.get('route_error')
             waiting = (state.get('route') is not None
-                       and state.get('route_error') == 'E_TRAV_LIVE_HOLD'
+                       and previous_error == 'E_TRAV_LIVE_HOLD'
                        and not state.get('stop_latched')
                        and int((state.get('route_identity') or {}).get('goal_seq') or 0)
                        > int(state.get('revoked_goal_seq', -1)))
-        if evaluation.get('status') != 'ready':
-            _hold('E_TRAV_LIVE_HOLD')
+            state['live_evaluation'] = evaluation
+            ready = evaluation.get('status') == 'ready'
+            if ready:
+                state['live_seen_ready'] = True
+                if previous_error == 'E_TRAV_LIVE_HOLD':
+                    state['route_error'] = None
+        if not ready:
+            if state.get('live_seen_ready'):
+                _hold('E_TRAV_LIVE_HOLD')
+            else:
+                _block('E_TRAV_LIVE_HOLD')
             return
+        with lock:
+            route = state.get('route')
+            route_points = list(state.get('route_points') or [])
+        if route is not None and route_points:
+            route_live_error = live_path_error(
+                traversability_view, evaluation, route_points, state['resolution'],
+                view_index=state.get('view_index'), now=rospy.get_time(),
+                validated=True)
+            if route_live_error:
+                _hold(route_live_error)
+                return
         if waiting:
             with lock:
                 goal = state.get('pending_task_goal') or state.get('goal')
+                route_error = state.get('route_error')
+                if route_error == 'E_TRAV_LIVE_HOLD':
+                    state['route_error'] = None
             if goal is not None:
                 _publish_goal_to_scan(goal)
                 publish_reference()
@@ -693,10 +792,13 @@ def main():
             with lock:
                 state['goal'] = msg
                 state['arrived'] = False
-            gate = _dynamic_error(None, msg, route_points)
-            if gate:
-                _hold(gate)
-                return
+                gate = _dynamic_error(None, msg, route_points)
+                if gate:
+                    if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
+                        _block(gate)
+                    else:
+                        _hold(gate)
+                    return
             _publish_goal_to_scan(msg)
             publish_reference()
             route_ok = state.get('route_error') is None
@@ -760,10 +862,14 @@ def main():
                 state['arrived'] = False
         if not allow:
             return
-        gate = _dynamic_error(None, goal, route_points)
-        if gate:
-            _hold(gate)
-            return
+        with lock:
+            gate = _dynamic_error(None, goal, route_points)
+            if gate:
+                if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
+                    _block(gate)
+                else:
+                    _hold(gate)
+                return
         _publish_goal_to_scan(goal)
         publish_reference()
         if state.get('route_error') is None:
@@ -844,7 +950,8 @@ def main():
                 return
             error = live_path_error(traversability_view, evaluation, route_points,
                                     state['resolution'],
-                                    view_index=state.get('view_index'), now=now)
+                                    view_index=state.get('view_index'), now=now,
+                                    validated=True)
             if error:
                 _hold(error)
                 return
@@ -882,14 +989,20 @@ def main():
             route_points = list(state.get('route_points') or [])
             stop_latched = state.get('stop_latched')
         if traversability_view is not None:
-            dynamic_error = _dynamic_error(pose, goal, route_points)
-            speed = math.sqrt(msg.linear.x ** 2 + msg.linear.y ** 2 + msg.linear.z ** 2)
-            if dynamic_error is None:
-                dynamic_error = command_speed_error(traversability_view, speed, max_vel)
-            if dynamic_error is not None:
-                _hold(dynamic_error)
-                return
-            route_ok = route is not None and not stop_latched
+            with lock:
+                dynamic_error = _dynamic_error(pose, goal, route_points)
+                speed = math.sqrt(msg.linear.x ** 2 + msg.linear.y ** 2 + msg.linear.z ** 2)
+                if dynamic_error is None:
+                    dynamic_error = command_speed_error(traversability_view, speed, max_vel)
+                if dynamic_error is not None:
+                    if ((dynamic_error == 'E_TRAV_MAP_MISMATCH' and _map_not_ready())
+                            or _live_missing_transient(dynamic_error)
+                            or route is None or goal is None):
+                        _block(dynamic_error)
+                    else:
+                        _hold(dynamic_error)
+                    return
+                route_ok = route is not None and not stop_latched
         else:
             dynamic_error = None
             route_error = state.get('route_error')
@@ -952,6 +1065,7 @@ def main():
         rospy.Subscriber(str(rospy.get_param('~live_observation_topic',
                                              '/nav/local/terrain_observation')),
                          String, on_live_observation, queue_size=1)
+    threading.Thread(target=cloud_loop, daemon=True).start()
     rospy.loginfo('scan_local_bridge up: frame=%s pose=%s cloud=%s', frame, pose_topic, cloud_topic)
     rospy.spin()
 
