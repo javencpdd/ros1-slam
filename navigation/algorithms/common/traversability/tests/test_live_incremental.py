@@ -103,6 +103,57 @@ class IncrementalLiveTests(unittest.TestCase):
         self.assertEqual(inc.full_rebuilds, before + 1)
         self.assertFalse(inc.dependency_valid('route-a'))
 
+    def test_stale_hold_then_fresh_rebuilds_and_dependency_persists(self):
+        view, _ = _flat_view()
+        rows = [cell('floor', ix, iy, 0.0) for ix in range(20) for iy in range(20)]
+        inc = live.IncrementalLiveEvaluator(view)
+        inc.update(self._obs(rows, map_id='inc_flat'), now=1000.5, validated=True, version=1)
+        self.assertEqual(inc.evaluation['status'], 'ready')
+        stale = live.evaluate_live(
+            view, self._obs(rows, stamp=900.0, map_id='inc_flat'),
+            now=1000.6, validated=True)
+        self.assertEqual(inc.update(self._obs(rows, stamp=900.0, map_id='inc_flat'),
+                                    now=1000.6, validated=True, version=2), stale)
+        self.assertEqual(inc.evaluation['status'], 'hold')
+        fresh_obs = self._obs(rows, stamp=1000.7, map_id='inc_flat')
+        self.assertEqual(inc.update(fresh_obs, now=1000.7, validated=True, version=3),
+                         live.evaluate_live(view, fresh_obs, now=1000.7, validated=True))
+        self.assertEqual(inc.evaluation['status'], 'ready')
+        inc.register_dependency('route-stable', [(0.25, 0.25, 0.0)], 0.1)
+        rows2 = [dict(row) for row in rows]
+        for row in rows2:
+            if row['ix'] == 4 and row['iy'] == 4:
+                row['unknown'] = True
+        inc.update(self._obs(rows2, stamp=1000.8, map_id='inc_flat'),
+                   now=1000.8, validated=True, version=4)
+        self.assertFalse(inc.dependency_valid('route-stable'))
+        rows3 = [dict(row) for row in rows2]
+        rows3[0]['unknown'] = True
+        inc.update(self._obs(rows3, stamp=1000.9, map_id='inc_flat'),
+                   now=1000.9, validated=True, version=5)
+        self.assertFalse(inc.dependency_valid('route-stable'))
+        with self.assertRaises(map_v1.MapError) as raised:
+            inc.update(self._obs(rows3, stamp=1010.0, map_id='inc_flat'),
+                       now=1010.0, validated=True, version=4)
+        self.assertEqual(raised.exception.code, 'E_TRAV_LIVE_ORDER')
+        self.assertEqual(inc.version, 5)
+
+    def test_covered_false_edge_and_random_unchanged_for_lost(self):
+        mapping = two_layer_map()
+        obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
+                           cell('high', 0, 0, .11, step_height_m=.11)])
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        rows = [cell('low', 0, 0, 0.0, step_height_m=.11),
+                cell('high', 0, 0, .11, step_height_m=.11)]
+        inc = live.IncrementalLiveEvaluator(view)
+        first = self._obs(copy.deepcopy(rows))
+        inc.update(first, now=1000.5, validated=True, version=1)
+        rows[1]['covered'] = False
+        changed = self._obs(rows, stamp=1000.6)
+        self.assertEqual(inc.update(changed, now=1000.6, validated=True, version=2),
+                         live.evaluate_live(view, changed, now=1000.6, validated=True))
+
     def test_random_sequences_equal_full_and_incremental_cheaper(self):
         view, _ = _flat_view()
         rows = [cell('floor', ix, iy, 0.0) for ix in range(20) for iy in range(20)]

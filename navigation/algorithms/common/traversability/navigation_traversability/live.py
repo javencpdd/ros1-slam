@@ -973,6 +973,7 @@ class IncrementalLiveEvaluator:
         self.version = None
         self.prev_rows = {}
         self.dependencies = {}
+        self.invalid_dependencies = set()
         self.last_changed = set()
         self.full_rebuilds = 0
         self.incremental_updates = 0
@@ -983,6 +984,7 @@ class IncrementalLiveEvaluator:
         self.version = None
         self.prev_rows = {}
         self.dependencies = {}
+        self.invalid_dependencies = set()
 
     def register_dependency(self, key, points, resolution, radius=0.0):
         cells = set()
@@ -994,13 +996,14 @@ class IncrementalLiveEvaluator:
                     for dy in (-1, 0, 1):
                         cells.add((int(ix) + dx, int(iy) + dy))
         self.dependencies[key] = cells
+        self.invalid_dependencies.discard(key)
         return cells
 
     def dependency_valid(self, key, changed=None):
         if self.evaluation is None or self.evaluation.get('status') != 'ready':
             return False
         cells = self.dependencies.get(key)
-        if cells is None:
+        if cells is None or key in self.invalid_dependencies:
             return False
         if changed is None:
             changed = self.last_changed
@@ -1096,9 +1099,14 @@ class IncrementalLiveEvaluator:
             validate_view(self.view, now=now)
         _validate_live_observation(self.view, observation)
         fresh, fresh_reason = _fresh(observation, now)
+        if version is not None and self.version is not None and version <= self.version:
+            raise MapError('E_TRAV_LIVE_ORDER',
+                           'incremental observation version went backwards')
         gap = (version is not None and self.version is not None
                and version != self.version + 1)
-        full = self.evaluation is None or not fresh or gap
+        full = (self.evaluation is None
+                or self.evaluation.get('status') != 'ready'
+                or not fresh or gap)
         new_rows = _observation_cells(observation) if fresh else {}
         if full:
             evaluation = evaluate_live(self.view, observation, now=now, validated=True)
@@ -1107,12 +1115,21 @@ class IncrementalLiveEvaluator:
             self.prev_rows = {k: copy.deepcopy(v) for k, v in new_rows.items()}
             self.last_changed = set(self.static_cells) | set(self.prev_rows)
             self.dependencies.clear()
+            self.invalid_dependencies.clear()
             self.full_rebuilds += 1
             return evaluation
         all_keys = set(self.prev_rows) | set(new_rows)
         changed = {key for key in all_keys
                    if self.prev_rows.get(key) != new_rows.get(key)}
         self.last_changed = set(changed)
+        invalid_neighbor = set()
+        for _sid, ix, iy in changed:
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    invalid_neighbor.add((ix + dx, iy + dy))
+        for dep_key, dep_cells in self.dependencies.items():
+            if dep_cells & invalid_neighbor:
+                self.invalid_dependencies.add(dep_key)
         results = dict(self.evaluation.get('cells') or {})
         recomputed = 0
         for key in changed:
