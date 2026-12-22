@@ -154,16 +154,18 @@
           <div id="free-pcd-catalog" class="map-meta">加载中…</div>
         </section>
         <section class="card" id="free-mapping-card">
-          <h2>自由建图测试 <span class="hint">世界 + 建图保存 + 时长 / bag / 体素；m1 走廊自动行驶；无目标点与 BT</span></h2>
+          <h2>自由建图测试 <span class="hint">手动开始/结束或定时；世界 + 建图保存 + bag / 体素；m1 走廊自动行驶；无目标点与 BT</span></h2>
           <div class="toolbar">
             <label>建图配置 <select id="free-mapping-type"></select></label>
             <label>仿真世界 <select id="free-mapping-world"></select></label>
+            <label><input type="checkbox" id="free-mapping-manual" checked> 手动结束（不限定运行时长）</label>
             <label>运行时长 s <input id="free-mapping-duration" type="number" min="5" max="300" step="1" value="15" style="width:80px"></label>
             <label><input type="checkbox" id="free-mapping-bag"> 同时录制 bag</label>
             <label><input type="checkbox" id="free-mapping-voxel"> 启动服务端体素</label>
           </div>
           <div class="toolbar">
-            <button id="free-mapping-dispatch" class="primary">下发建图测试</button>
+            <button id="free-mapping-dispatch" class="primary">开始建图</button>
+            <button id="free-mapping-stop" type="button" disabled>结束建图并保存</button>
             <button id="free-mapping-refresh">刷新最近运行</button>
             <span class="pill" id="free-mapping-state">未运行</span>
           </div>
@@ -172,7 +174,7 @@
           <pre class="log" id="free-mapping-log" aria-live="polite"></pre>
           <div class="notice"><b>自由建图测试边界</b>：建图并保存 PCD 使用 <code>sim_m1 + mapping_save</code>（super_lio），可选仿真世界；<code>m1_world</code>/<code>m1_world_v2</code> 会追加 <code>mapping_drive</code> 自动前进 2.5 m 后掉头返回，其它世界不自动行驶。停机时自动保存到
             <code>data/maps/collections/&lt;世界&gt;/mapYYYYMMDDNN/</code>（含 <code>map.pcd</code> 与 <code>info.json</code>；如 2026-12-01 第 1 张为 <code>map2026121101</code>），不自动登记规划地图 registry；bag 写入 <code>data/bags/</code>；
-            服务端体素供「③ Gazebo 视图与遥控」3D 点云源使用。PCD 地图在「PCD 地图」卡片点击「转为导航地图」后离线转成 support_map、登记 <code>data/maps/registry.json</code> 并生成 BT 应用，随后出现在自由导航测试场景中；只做 x86 仿真，真机/ARM NOT_RUN。建图测试不接收初始点/目标点/算法/BT；运行到指定时长后自动停止并清理，不提供常驻栈。</div>
+            服务端体素供「③ Gazebo 视图与遥控」3D 点云源使用。PCD 地图在「PCD 地图」卡片点击「转为导航地图」后离线转成 support_map、登记 <code>data/maps/registry.json</code> 并生成 BT 应用，随后出现在自由导航测试场景中；只做 x86 仿真，真机/ARM NOT_RUN。建图测试不接收初始点/目标点/算法/BT；默认手动模式点击「开始建图」运行、点击「结束建图并保存」停止并归档 PCD；取消勾选手动则按运行时长自动停止；运行期间不提供常驻栈。</div>
         </section>
         <section class="card" id="free-localization-card">
           <h2>自由定位测试 <span class="hint">暂未开放：无自由定位测试适配器</span></h2>

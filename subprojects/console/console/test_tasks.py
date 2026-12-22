@@ -223,6 +223,7 @@ def free_catalog(root=None):
         'defaults': {
             'tool': 'mapping_save',
             'world': mapping_spec.get('default_world', 'm1_world.world'),
+            'manual': False,
             'duration_s': 15,
             'record_bag': False,
             'voxel_stream': False,
@@ -241,7 +242,7 @@ def free_catalog(root=None):
             {'id': 'navigation', 'label': '自由导航测试', 'enabled': True,
              'description': '场景/地图、初始点/目标点、算法与 BT 编排'},
             {'id': 'mapping', 'label': '自由建图测试', 'enabled': True,
-             'description': '建图保存配置、运行时长、bag/体素；无目标点/BT'},
+             'description': '建图保存配置、手动开始/结束或运行时长、bag/体素；无目标点/BT'},
             {'id': 'localization', 'label': '自由定位测试', 'enabled': False,
              'reason': FREE_LOCALIZATION_REASON},
         ],
@@ -382,7 +383,7 @@ FREE_NAV_FIELDS = frozenset((
     'flow', 'test_type', 'idempotency_key', 'scene', 'initial_pose', 'goal_pose',
     'algorithms', 'bt_tree', 'visualize'))
 FREE_MAPPING_FIELDS = frozenset((
-    'flow', 'test_type', 'idempotency_key', 'tool', 'world', 'duration_s',
+    'flow', 'test_type', 'idempotency_key', 'tool', 'world', 'manual', 'duration_s',
     'record_bag', 'voxel_stream'))
 
 
@@ -402,16 +403,28 @@ def _prepare_free_mapping(body, key, root):
     if tool not in tool_ids:
         raise TaskError('unknown free mapping tool: %r' % (tool,))
     spec = sim_tools.TOOL_SPECS[tool]
-    duration = body.get('duration_s', mapping['defaults']['duration_s'])
+    manual = _bool(body.get('manual', mapping['defaults'].get('manual', False)), 'manual')
+    duration = body.get('duration_s')
+    if not manual and duration is None:
+        duration = mapping['defaults']['duration_s']
+    if duration is not None:
+        if isinstance(duration, bool) or not isinstance(duration, (int, float)):
+            raise TaskError('duration_s must be a number')
+        duration = float(duration)
+    if not manual and duration is not None and not (5 <= duration <= 300):
+        raise TaskError('duration_s must be in 5..300')
     record_bag = _bool(body.get('record_bag', mapping['defaults']['record_bag']), 'record_bag')
     voxel_stream = _bool(body.get('voxel_stream', mapping['defaults']['voxel_stream']),
                          'voxel_stream')
     world = body.get('world', mapping['defaults']['world'])
+    payload = {
+        'tool': tool, 'world': world, 'manual': manual,
+        'record_bag': record_bag, 'voxel_stream': voxel_stream,
+    }
+    if duration is not None:
+        payload['duration_s'] = duration
     try:
-        validated = sim_tools.validate_tool_request({
-            'tool': tool, 'world': world, 'duration_s': duration,
-            'record_bag': record_bag, 'voxel_stream': voxel_stream,
-        })
+        validated = sim_tools.validate_tool_request(payload)
     except ValueError as error:
         raise TaskError(str(error)) from error
     validated.update({

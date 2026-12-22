@@ -28,6 +28,7 @@ TOOL_SPECS = {
         'supports_bag': True,
         'supports_voxel': True,
         'default_duration_s': 15,
+        'supports_manual': True,
         'worlds': MAPPING_WORLDS,
         'default_world': 'm1_world.world',
     },
@@ -57,6 +58,8 @@ def tool_options():
                   'supports_bag': spec['supports_bag'],
                   'supports_voxel': spec['supports_voxel'],
                   'default_duration_s': spec['default_duration_s']}
+        if spec.get('supports_manual'):
+            option['supports_manual'] = True
         if spec.get('worlds'):
             option['worlds'] = [dict(item) for item in spec['worlds']]
             option['default_world'] = spec['default_world']
@@ -71,12 +74,22 @@ def validate_tool_request(request):
     spec = TOOL_SPECS.get(tool)
     if spec is None:
         raise ValueError('unsupported simulation tool: %r' % (tool,))
-    duration = request.get('duration_s', spec['default_duration_s'])
-    if isinstance(duration, bool) or not isinstance(duration, (int, float)):
-        raise ValueError('duration_s must be a number')
-    duration = float(duration)
-    if not (5 <= duration <= 300):
-        raise ValueError('duration_s must be in 5..300')
+    manual = request.get('manual', False)
+    if not isinstance(manual, bool):
+        raise ValueError('manual must be a boolean')
+    if manual and not spec.get('supports_manual'):
+        raise ValueError('manual mode is not supported by %s' % tool)
+    if manual:
+        if request.get('duration_s') not in (None, ''):
+            raise ValueError('duration_s is not allowed with manual=true')
+        duration = None
+    else:
+        duration = request.get('duration_s', spec['default_duration_s'])
+        if isinstance(duration, bool) or not isinstance(duration, (int, float)):
+            raise ValueError('duration_s must be a number')
+        duration = float(duration)
+        if not (5 <= duration <= 300):
+            raise ValueError('duration_s must be in 5..300')
     record_bag = request.get('record_bag', False)
     voxel_stream = request.get('voxel_stream', False)
     if not isinstance(record_bag, bool) or not isinstance(voxel_stream, bool):
@@ -87,6 +100,7 @@ def validate_tool_request(request):
         raise ValueError('voxel_stream is not supported by %s' % tool)
     result = {
         'tool': tool,
+        'manual': manual,
         'duration_s': duration,
         'record_bag': record_bag,
         'voxel_stream': voxel_stream,
@@ -103,7 +117,7 @@ def validate_tool_request(request):
 
 
 def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
-                 sleep):
+                 sleep, manual_event=None):
     """Run one simulation tool request and return a JSON-serializable result."""
     validated = validate_tool_request(request)
     tool = validated['tool']
@@ -122,9 +136,10 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
     started = []
     failures = []
     stop_results = []
-    log('tool=%s world=%s duration_s=%s record_bag=%s voxel_stream=%s'
-        % (tool, validated.get('world') or '—', validated['duration_s'],
-           validated['record_bag'], validated['voxel_stream']))
+    log('tool=%s world=%s manual=%s duration_s=%s record_bag=%s voxel_stream=%s'
+        % (tool, validated.get('world') or '—', validated['manual'],
+           validated['duration_s'], validated['record_bag'],
+           validated['voxel_stream']))
     try:
         for name in order:
             selected_world = (validated.get('world')
@@ -137,7 +152,15 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
             if not ok:
                 raise RuntimeError('start %s failed: %s' % (name, message))
             started.append(name)
-        sleep(validated['duration_s'])
+        if validated['manual']:
+            if manual_event is None:
+                raise ValueError('manual tool run requires stop event')
+            log('manual mapping running; waiting for stop request')
+            while not manual_event.wait(0.5):
+                continue
+            log('manual stop requested')
+        else:
+            sleep(validated['duration_s'])
     except Exception as error:  # noqa: BLE001
         failures.append(str(error))
     finally:
@@ -158,6 +181,7 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
         'tool': tool,
         'label': spec['label'],
         'world': validated.get('world') or '',
+        'manual': validated['manual'],
         'duration_s': validated['duration_s'],
         'record_bag': validated['record_bag'],
         'voxel_stream': validated['voxel_stream'],

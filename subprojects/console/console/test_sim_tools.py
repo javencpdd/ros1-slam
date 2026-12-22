@@ -74,6 +74,51 @@ class SimToolExecutionTest(unittest.TestCase):
         self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save'])
         self.assertNotIn('start:mapping_drive', calls)
 
+    def test_manual_mapping_wait_and_validation(self):
+        import threading
+        calls = []
+        stop_event = threading.Event()
+        stop_event.set()
+
+        def start(stack, selected_world=None):
+            calls.append('start:' + stack['name'] + (':' + selected_world if selected_world else ''))
+            return True, 'started'
+
+        result = sim_tools.execute_tool(
+            {'tool': 'mapping_save', 'manual': True, 'world': 'm1_world.world'},
+            self.stacks, start,
+            lambda stack, cascade=True: calls.append('stop:' + stack['name']) or (True, 'stopped'),
+            lambda stack, tail: '', lambda message: None,
+            lambda seconds: self.fail('manual mode must not sleep'),
+            manual_event=stop_event)
+        self.assertTrue(result['ok'])
+        self.assertTrue(result['manual'])
+        self.assertIsNone(result['duration_s'])
+        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_drive'])
+        self.assertEqual(calls, [
+            'start:sim_m1:m1_world.world', 'start:mapping_save', 'start:mapping_drive',
+            'stop:mapping_drive', 'stop:mapping_save', 'stop:sim_m1'])
+        for bad in (
+            {'tool': 'mapping_save', 'manual': True, 'duration_s': 10},
+            {'tool': 'mapping_save', 'manual': 'yes'},
+            {'tool': 'stairstudy', 'manual': True},
+        ):
+            with self.assertRaises(ValueError, msg=bad):
+                sim_tools.validate_tool_request(bad)
+        prepared = test_tasks.prepare_dispatch({
+            'flow': 'free', 'test_type': 'mapping', 'tool': 'mapping_save',
+            'idempotency_key': 'key-manual-map-01', 'manual': True,
+            'world': 'm1_world.world',
+        }, root=REPO)
+        self.assertTrue(prepared['tool_request']['manual'])
+        self.assertIsNone(prepared['tool_request']['duration_s'])
+        with self.assertRaises(test_tasks.TaskError):
+            test_tasks.prepare_dispatch({
+                'flow': 'free', 'test_type': 'mapping', 'tool': 'mapping_save',
+                'idempotency_key': 'key-manual-map-02', 'manual': True,
+                'duration_s': 15,
+            }, root=REPO)
+
     def test_failure_still_stops_and_reports(self):
         started = []
 
@@ -187,6 +232,27 @@ class SimToolApiTest(AgentServerTestCase):
         self.assertEqual(code, 200)
         self.assertEqual(payload.get('sim_tools'), 7)
         self.assertNotIn('stacks', payload)
+        code, payload = request('POST', self.base + '/api/tasks/runs/run-missing-00000000/stop', {})
+        self.assertEqual(code, 404, payload)
+        runs = Path(self.root) / 'data/scenario_runs'
+        runs.mkdir(parents=True, exist_ok=True)
+        manual_id = 'run-manual-test-0001'
+        (runs / (manual_id + '.json')).write_text(json.dumps({
+            'ok': True, 'run_id': manual_id, 'status': 'running',
+            'scenario': 'sim_tool', 'tool': 'mapping_save', 'manual': True,
+            'task_kind': 'free_mapping',
+        }), encoding='utf-8')
+        code, payload = request('POST', self.base + '/api/tasks/runs/' + manual_id + '/stop', {})
+        self.assertEqual(code, 409, payload)
+        self.assertIn('not active', payload['error'])
+        (runs / (manual_id + '.json')).write_text(json.dumps({
+            'ok': True, 'run_id': manual_id, 'status': 'running',
+            'scenario': 'sim_tool', 'tool': 'mapping_save', 'manual': False,
+            'task_kind': 'free_mapping',
+        }), encoding='utf-8')
+        code, payload = request('POST', self.base + '/api/tasks/runs/' + manual_id + '/stop', {})
+        self.assertEqual(code, 400, payload)
+        self.assertIn('not in manual mode', payload['error'])
 
 
 if __name__ == '__main__':

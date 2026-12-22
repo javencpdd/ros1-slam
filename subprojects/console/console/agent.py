@@ -138,6 +138,7 @@ SCENARIO_PROCESSES = {}
 SCENARIO_KEYS = {}
 TOOL_RUNS = {}
 TOOL_KEYS = {}
+TOOL_STOP_EVENTS = {}
 RUN_ID_RE = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
 R5_LOCK = threading.RLock()
 R5_PROCESSES = {}
@@ -529,7 +530,8 @@ def _tool_log(log_path, message):
         pass
 
 
-def _sim_tool_worker(run_id, request, state_path, log_path, output_path):
+def _sim_tool_worker(run_id, request, state_path, log_path, output_path,
+                     manual_event=None):
     def log(message):
         _tool_log(log_path, message)
 
@@ -541,11 +543,12 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path):
             capability.write_json_atomic(Path(state_path), state)
 
     try:
+        save_state(status='running', updated_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
         result = sim_tools.execute_tool(
             request, STACKS,
             lambda stack, selected_world=None: start_stack(
                 stack, selected_world=selected_world, allow_stale=True),
-            stop_stack, stack_log, log, time.sleep)
+            stop_stack, stack_log, log, time.sleep, manual_event=manual_event)
         if request.get('tool') == 'mapping_save':
             collection_maps = []
             for item in result.get('stop_results') or []:
@@ -585,6 +588,7 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path):
     finally:
         with SCENARIO_LOCK:
             TOOL_RUNS.pop(run_id, None)
+            TOOL_STOP_EVENTS.pop(run_id, None)
 
 
 def launch_sim_tool_task(client, request):
@@ -625,6 +629,7 @@ def launch_sim_tool_task(client, request):
             'algorithm': validated['tool'], 'roles': {}, 'bt_tree': '',
             'mode': 'execute', 'window_id': None, 'port': None,
             'timeout_s': validated['duration_s'],
+            'manual': validated['manual'],
             'task_kind': request.get('task_kind') or 'free',
             'task_id': request.get('task_id') or '',
             'task_label': request.get('task_label') or '',
@@ -632,8 +637,10 @@ def launch_sim_tool_task(client, request):
             'record_bag': validated['record_bag'],
             'voxel_stream': validated['voxel_stream'],
             'visualize': False,
-            'command': 'internal sim_tool %s (%ss)' % (
-                validated['tool'], validated['duration_s']),
+            'command': 'internal sim_tool %s (%s)' % (
+                validated['tool'],
+                'manual start/stop' if validated['manual']
+                else '%ss' % validated['duration_s']),
             'output_path': str(output_path), 'log_path': str(log_path),
             'created_at': now, 'updated_at': now, 'started_at': now,
             'finished_at': None, 'returncode': None, 'error': '',
@@ -645,11 +652,16 @@ def launch_sim_tool_task(client, request):
             return 503, {'ok': False, 'error': 'cannot create run directory: %s' % error}
         TOOL_RUNS[run_id] = True
         TOOL_KEYS[key] = (signature, run_id)
+        manual_event = threading.Event() if validated['manual'] else None
+        if manual_event is not None:
+            TOOL_STOP_EVENTS[run_id] = manual_event
     threading.Thread(target=_sim_tool_worker,
                      args=(run_id, dict(request), str(state_path), str(log_path),
-                           str(output_path)), daemon=True).start()
+                           str(output_path), manual_event), daemon=True).start()
     audit_json(client, 'tool_dispatch', key=key, result='ok',
-               detail='%s/%s' % (validated['tool'], validated['duration_s']))
+               detail='%s/%s' % (
+                   validated['tool'],
+                   'manual' if validated['manual'] else validated['duration_s']))
     return 202, {'ok': True, 'duplicate': False, 'run': state}
 
 
@@ -2015,6 +2027,38 @@ class Handler(BaseHTTPRequestHandler):
             ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
             if ctype != 'application/json':
                 self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
+            if len(parts) == 5 and parts[:3] == ['api', 'tasks', 'runs'] and parts[4] == 'stop':
+                run_id = parts[3]
+                state = _read_scenario_state(run_id)
+                if state is None:
+                    self._json(404, {'ok': False, 'error': 'unknown task run'})
+                    return
+                if state.get('scenario') != 'sim_tool' or state.get('tool') != 'mapping_save':
+                    self._json(400, {'ok': False, 'error': 'only mapping_save tool runs can be stopped'})
+                    return
+                if not state.get('manual'):
+                    self._json(400, {'ok': False, 'error': 'run is not in manual mode'})
+                    return
+                if state.get('status') in ('done', 'failed'):
+                    self._json(409, {'ok': False, 'error': 'run already finished'})
+                    return
+                with SCENARIO_LOCK:
+                    event = TOOL_STOP_EVENTS.get(run_id)
+                if event is None:
+                    self._json(409, {'ok': False, 'error': 'manual mapping run is not active'})
+                    return
+                event.set()
+                with SCENARIO_LOCK:
+                    latest = _read_scenario_state(run_id) or state
+                    latest['stop_requested'] = True
+                    latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+                    path = _scenario_state_path(run_id)
+                    if path is not None:
+                        capability.write_json_atomic(path, latest)
+                audit_json(self.client_address[0], 'tool_stop', key='', result='ok',
+                           detail=run_id)
+                self._json(202, {'ok': True, 'stopping': True, 'run': latest})
                 return
             if parts == ['api', 'tasks']:
                 length = int(self.headers.get('Content-Length') or 0)

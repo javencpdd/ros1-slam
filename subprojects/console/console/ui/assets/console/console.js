@@ -44,9 +44,10 @@
     freeRefresh: $('free-refresh'), freeState: $('free-state'), freeMeta: $('free-meta'),
     freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
     freeMappingType: $('free-mapping-type'), freeMappingWorld: $('free-mapping-world'),
-    freeMappingDuration: $('free-mapping-duration'),
+    freeMappingManual: $('free-mapping-manual'), freeMappingDuration: $('free-mapping-duration'),
     freeMappingBag: $('free-mapping-bag'), freeMappingVoxel: $('free-mapping-voxel'),
-    freeMappingDispatch: $('free-mapping-dispatch'), freeMappingRefresh: $('free-mapping-refresh'),
+    freeMappingDispatch: $('free-mapping-dispatch'), freeMappingStop: $('free-mapping-stop'),
+    freeMappingRefresh: $('free-mapping-refresh'),
     freeMappingState: $('free-mapping-state'), freeMappingMeta: $('free-mapping-meta'),
     freeMappingRunMeta: $('free-mapping-run-meta'), freeMappingLog: $('free-mapping-log'),
     freeMapPcd: $('free-map-pcd'), freeMapPcdRefresh: $('free-map-pcd-refresh'),
@@ -2079,14 +2080,36 @@
       el.freeMappingVoxel.disabled = !tool.supports_voxel;
       if (!tool.supports_voxel) el.freeMappingVoxel.checked = false;
     }
-    if (el.freeMappingDuration && !el.freeMappingDuration.value) {
-      el.freeMappingDuration.value = tool.default_duration_s || 15;
+    const manual = !!(el.freeMappingManual && el.freeMappingManual.checked);
+    if (el.freeMappingManual) el.freeMappingManual.disabled = !tool.supports_manual;
+    if (el.freeMappingDuration) {
+      el.freeMappingDuration.disabled = manual || !tool.supports_manual;
+      if (!el.freeMappingDuration.value) el.freeMappingDuration.value = tool.default_duration_s || 15;
+    }
+    if (el.freeMappingDispatch) {
+      el.freeMappingDispatch.textContent = manual ? '开始建图' : '下发建图测试';
     }
     if (el.freeMappingMeta) {
       el.freeMappingMeta.textContent = '自由建图测试：' + tool.label +
         ' ｜ 世界 ' + (el.freeMappingWorld ? el.freeMappingWorld.value : '—') +
+        ' ｜ ' + (manual ? '手动结束（点击结束建图并保存）'
+          : '定时 ' + (el.freeMappingDuration ? el.freeMappingDuration.value : '') + ' s') +
         (tool.supports_bag ? ' ｜ 支持录制 bag' : ' ｜ 不录制 bag') +
         (tool.supports_voxel ? ' / 支持服务端体素' : ' / 不启服务端体素');
+    }
+  }
+  function syncFreeMappingRun(run) {
+    if (!run || run.scenario !== 'sim_tool' || run.tool !== 'mapping_save') return;
+    const active = run.status === 'starting' || run.status === 'running';
+    if (el.freeMappingStop) {
+      el.freeMappingStop.disabled = !(active && run.manual && !run.stop_requested);
+    }
+    if (el.freeMappingDispatch) el.freeMappingDispatch.disabled = active;
+    if (el.freeMappingRefresh) el.freeMappingRefresh.disabled = active;
+    if (el.freeMappingManual) el.freeMappingManual.disabled = active;
+    if (el.freeMappingDuration) {
+      el.freeMappingDuration.disabled = active ||
+        !!(el.freeMappingManual && el.freeMappingManual.checked);
     }
   }
   async function refreshTaskCatalog() {
@@ -2163,7 +2186,11 @@
       const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
       const run = payload.run || {};
-      if (ui.state) ui.state.textContent = run.status || '—';
+      syncFreeMappingRun(run);
+      if (ui.state) {
+        ui.state.textContent = (run.status === 'running' && run.stop_requested)
+          ? '停止中' : (run.status || '—');
+      }
       if (ui.runMeta) {
         ui.runMeta.textContent = 'run=' + (run.run_id || '—') +
           (run.task_id ? ' ｜ task=' + run.task_id : (run.task ? ' ｜ task=' + run.task : '')) +
@@ -2212,6 +2239,13 @@
       if (!run) {
         if (ui.state) ui.state.textContent = '未运行';
         if (ui.runMeta) ui.runMeta.textContent = '暂无任务记录';
+        if (state === freeMappingState) {
+          if (el.freeMappingStop) el.freeMappingStop.disabled = true;
+          if (el.freeMappingDispatch) el.freeMappingDispatch.disabled = false;
+          if (el.freeMappingRefresh) el.freeMappingRefresh.disabled = false;
+          if (el.freeMappingManual) el.freeMappingManual.disabled = false;
+          applyFreeMappingControls();
+        }
         return;
       }
       await startTaskPolling(run.run_id, state, ui);
@@ -2489,16 +2523,21 @@
   async function dispatchFreeMapping() {
     const tool = currentFreeMappingTool();
     if (!tool) { if (el.freeMappingLog) el.freeMappingLog.textContent = '建图配置未加载'; return; }
+    const manual = !!(el.freeMappingManual && el.freeMappingManual.checked);
     const body = {
       flow: 'free', test_type: 'mapping', idempotency_key: taskKey(),
       tool: tool.id,
       world: el.freeMappingWorld ? el.freeMappingWorld.value : '',
-      duration_s: el.freeMappingDuration ? Number(el.freeMappingDuration.value) : tool.default_duration_s,
+      manual: manual,
       record_bag: el.freeMappingBag ? !!el.freeMappingBag.checked : false,
       voxel_stream: el.freeMappingVoxel ? !!el.freeMappingVoxel.checked : false,
     };
+    if (!manual) {
+      body.duration_s = el.freeMappingDuration ? Number(el.freeMappingDuration.value) : tool.default_duration_s;
+    }
     if (el.freeMappingState) el.freeMappingState.textContent = '下发中';
-    if (el.freeMappingLog) el.freeMappingLog.textContent = '下发中… 自由建图测试：' + tool.label;
+    if (el.freeMappingLog) el.freeMappingLog.textContent = '下发中… 自由建图测试：' + tool.label +
+      (manual ? '（手动开始/结束）' : '（定时 ' + body.duration_s + ' s）');
     try {
       const response = await fetch(agentBase() + '/api/tasks/dispatch', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -2507,16 +2546,41 @@
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
       const run = payload.run || {};
       await startTaskPolling(run.run_id, freeMappingState, taskUi('freeMapping'));
-      log('自由建图测试已下发 ' + run.run_id + '（' + tool.id + '）', 'ok');
+      log('自由建图测试已下发 ' + run.run_id + '（' + tool.id + '，' +
+        (manual ? '手动结束' : '定时 ' + body.duration_s + ' s') + '）', 'ok');
     } catch (error) {
       if (el.freeMappingLog) el.freeMappingLog.textContent = '下发失败：' + error.message;
       if (el.freeMappingState) el.freeMappingState.textContent = '失败';
+    }
+  }
+  async function stopFreeMapping() {
+    const runId = freeMappingState.activeRun;
+    if (!runId) {
+      if (el.freeMappingLog) el.freeMappingLog.textContent = '没有正在运行的手动建图任务';
+      return;
+    }
+    if (el.freeMappingState) el.freeMappingState.textContent = '停止中';
+    try {
+      const response = await fetch(agentBase() + '/api/tasks/runs/' + encodeURIComponent(runId) + '/stop', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      log('已请求结束建图并保存：' + runId, 'ok');
+      if (el.freeMappingLog) {
+        el.freeMappingLog.textContent = '[' + runId + '] 已请求结束建图，正在停止场景并保存 PCD…';
+      }
+    } catch (error) {
+      if (el.freeMappingState) el.freeMappingState.textContent = '运行中';
+      if (el.freeMappingLog) el.freeMappingLog.textContent = '结束建图失败：' + error.message;
     }
   }
   function bindFreeMapping() {
     if (!el.freeMappingDispatch) return;
     if (el.freeMappingType) el.freeMappingType.addEventListener('change', applyFreeMappingControls);
     if (el.freeMappingWorld) el.freeMappingWorld.addEventListener('change', applyFreeMappingControls);
+    if (el.freeMappingManual) el.freeMappingManual.addEventListener('change', applyFreeMappingControls);
+    if (el.freeMappingStop) el.freeMappingStop.addEventListener('click', stopFreeMapping);
     if (el.freeMappingRefresh) el.freeMappingRefresh.addEventListener('click', () => {
       refreshTaskLatest(freeMappingState, taskUi('freeMapping'),
                         (run) => run.task_kind === 'free_mapping' && run.scenario === 'sim_tool');
