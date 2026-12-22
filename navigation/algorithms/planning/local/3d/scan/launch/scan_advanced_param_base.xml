@@ -28,6 +28,12 @@
   <arg name="ground_filter_self_radius" default="0.35"/>
   <arg name="ground_filter_passable_height" default="0.0"/>
   <arg name="ground_filter_iterations" default="80"/>
+  <arg name="terrain_probe_enable" default="false"/>
+  <arg name="terrain_probe_lookahead" default="1.5"/>
+  <arg name="terrain_probe_lateral" default="0.6"/>
+  <arg name="terrain_probe_min_step" default="0.05"/>
+  <arg name="terrain_probe_max_step" default="0.15"/>
+  <arg name="terrain_probe_min_points" default="8"/>
 
   <!-- 雷达->机体外参补偿: 默认沿用原逻辑(真机=true, 仿真=false)。
        ⚠️ 源码 grid_map.cpp 里硬编码的是 Go2 的外参平移 (-0.011, -0.02329, +0.04412)。
@@ -49,6 +55,12 @@
     <param name="grid_map/ground_filter_self_radius" value="$(arg ground_filter_self_radius)" type="double"/>
     <param name="grid_map/ground_filter_passable_height" value="$(arg ground_filter_passable_height)" type="double"/>
     <param name="grid_map/ground_filter_iterations" value="$(arg ground_filter_iterations)" type="int"/>
+    <param name="grid_map/terrain_probe_enable" value="$(arg terrain_probe_enable)" type="bool"/>
+    <param name="grid_map/terrain_probe_lookahead" value="$(arg terrain_probe_lookahead)" type="double"/>
+    <param name="grid_map/terrain_probe_lateral" value="$(arg terrain_probe_lateral)" type="double"/>
+    <param name="grid_map/terrain_probe_min_step" value="$(arg terrain_probe_min_step)" type="double"/>
+    <param name="grid_map/terrain_probe_max_step" value="$(arg terrain_probe_max_step)" type="double"/>
+    <param name="grid_map/terrain_probe_min_points" value="$(arg terrain_probe_min_points)" type="int"/>
     <remap from="/grid_map/depth" to="$(arg depth_topic)"/>
     <param name="grid_map/need_extrinsic" value="$(arg need_extrinsic)" type="bool"/>
 

@@ -35,6 +35,12 @@
   <arg name="upstream_ground_self_radius" default="0.35"/>
   <arg name="upstream_ground_passable_height" default="0.0"/>
   <arg name="upstream_ground_iterations" default="80"/>
+  <arg name="upstream_terrain_probe" default="false"/>
+  <arg name="upstream_terrain_lookahead" default="1.5"/>
+  <arg name="upstream_terrain_lateral" default="0.6"/>
+  <arg name="upstream_terrain_min_step" default="0.05"/>
+  <arg name="upstream_terrain_max_step" default="0.15"/>
+  <arg name="upstream_terrain_min_points" default="8"/>
   <arg name="cloud_topic" default="/LIO/clouds_lidar"/>          <!-- advanced_param.xml 基线值逐字（.bak-maxvel075 调参史收敛） -->
   <arg name="max_acc" default="0.5"/>
   <arg name="planning_horizon" default="3.5"/>
@@ -105,6 +111,12 @@
     <arg name="ground_filter_self_radius" value="$(arg upstream_ground_self_radius)"/>
     <arg name="ground_filter_passable_height" value="$(arg upstream_ground_passable_height)"/>
     <arg name="ground_filter_iterations" value="$(arg upstream_ground_iterations)"/>
+    <arg name="terrain_probe_enable" value="$(arg upstream_terrain_probe)"/>
+    <arg name="terrain_probe_lookahead" value="$(arg upstream_terrain_lookahead)"/>
+    <arg name="terrain_probe_lateral" value="$(arg upstream_terrain_lateral)"/>
+    <arg name="terrain_probe_min_step" value="$(arg upstream_terrain_min_step)"/>
+    <arg name="terrain_probe_max_step" value="$(arg upstream_terrain_max_step)"/>
+    <arg name="terrain_probe_min_points" value="$(arg upstream_terrain_min_points)"/>
   </include>
   </group>
 

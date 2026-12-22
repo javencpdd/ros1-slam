@@ -1,7 +1,10 @@
 #include "plan_env/grid_map.h"
 #include <cmath>
+#include <iomanip>
 #include <limits>
 #include <set>
+#include <sstream>
+#include <std_msgs/String.h>
 #include <string>
 #include <tf/transform_broadcaster.h>
 #include <utility>
@@ -9,12 +12,15 @@
 
 namespace
 {
-pcl::PointCloud<pcl::PointXYZ>::VectorType filterGroundPlane(const pcl::PointCloud<pcl::PointXYZ> &input,
-                                             const double distance,
-                                             const int iterations,
-                                             const double self_radius,
-                                             const double column,
-                                             const double passable_height)
+struct GroundPlane
+{
+  bool valid = false;
+  Eigen::Vector3d normal = Eigen::Vector3d(0.0, 0.0, 1.0);
+  double offset = 0.0;
+};
+
+std::vector<Eigen::Vector3d> collectFinitePoints(const pcl::PointCloud<pcl::PointXYZ> &input,
+                                                 const double self_radius)
 {
   std::vector<Eigen::Vector3d> points;
   points.reserve(input.points.size());
@@ -27,6 +33,20 @@ pcl::PointCloud<pcl::PointXYZ>::VectorType filterGroundPlane(const pcl::PointClo
       continue;
     points.emplace_back(pt.x, pt.y, pt.z);
   }
+  return points;
+}
+
+pcl::PointCloud<pcl::PointXYZ>::VectorType filterGroundPlane(const pcl::PointCloud<pcl::PointXYZ> &input,
+                                             const double distance,
+                                             const int iterations,
+                                             const double self_radius,
+                                             const double column,
+                                             const double passable_height,
+                                             GroundPlane *plane_out)
+{
+  const std::vector<Eigen::Vector3d> points = collectFinitePoints(input, self_radius);
+  if (plane_out)
+    *plane_out = GroundPlane();
   pcl::PointCloud<pcl::PointXYZ>::VectorType kept;
   if (points.size() < 10)
   {
@@ -74,6 +94,12 @@ pcl::PointCloud<pcl::PointXYZ>::VectorType filterGroundPlane(const pcl::PointClo
       kept.emplace_back(static_cast<float>(p.x()), static_cast<float>(p.y()), static_cast<float>(p.z()));
     return kept;
   }
+  if (plane_out)
+  {
+    plane_out->valid = true;
+    plane_out->normal = best_normal;
+    plane_out->offset = best_offset;
+  }
 
   std::set<std::pair<long long, long long>> above_columns;
   if (column > 1e-9)
@@ -116,6 +142,75 @@ pcl::PointCloud<pcl::PointXYZ>::VectorType filterGroundPlane(const pcl::PointClo
     kept.emplace_back(static_cast<float>(p.x()), static_cast<float>(p.y()), static_cast<float>(p.z()));
   }
   return kept;
+}
+
+std::string terrainStepJson(const pcl::PointCloud<pcl::PointXYZ> &cloud,
+                            const GroundPlane &plane,
+                            const double self_radius,
+                            const double lookahead,
+                            const double lateral,
+                            const double min_step,
+                            const double max_step,
+                            const int min_points)
+{
+  bool ahead = false;
+  std::string type = "insufficient_data";
+  std::string step_text = "null";
+  std::string distance_text = "null";
+  int valid_points = 0;
+  if (plane.valid)
+  {
+    std::vector<double> heights;
+    std::vector<double> xs;
+    const double look = std::max(0.2, lookahead);
+    const double half_width = std::max(0.0, lateral);
+    const double min_h = std::max(0.0, min_step);
+    for (const auto &p : collectFinitePoints(cloud, self_radius))
+    {
+      if (p.x() < 0.2 || p.x() > look || std::abs(p.y()) > half_width)
+        continue;
+      const double h = p.dot(plane.normal) + plane.offset;
+      if (h < min_h || h > 1.5)
+        continue;
+      heights.push_back(h);
+      xs.push_back(p.x());
+    }
+    valid_points = static_cast<int>(heights.size());
+    if (valid_points < std::max(1, min_points))
+    {
+      type = "none";
+    }
+    else
+    {
+      std::vector<double> sorted = heights;
+      std::sort(sorted.begin(), sorted.end());
+      size_t index = static_cast<size_t>(std::floor(0.9 * (sorted.size() - 1)));
+      if (index >= sorted.size())
+        index = sorted.size() - 1;
+      const double step = sorted[index];
+      double distance = xs.empty() ? 0.0 : xs[0];
+      for (size_t i = 0; i < heights.size(); ++i)
+      {
+        if (heights[i] >= 0.5 * step && xs[i] < distance)
+          distance = xs[i];
+      }
+      ahead = true;
+      type = (step > max_step + 1e-9) ? "blocked" : "vertical_step";
+      std::ostringstream step_stream;
+      step_stream << std::fixed << std::setprecision(3) << step;
+      step_text = step_stream.str();
+      std::ostringstream distance_stream;
+      distance_stream << std::fixed << std::setprecision(3) << distance;
+      distance_text = distance_stream.str();
+    }
+  }
+  std::ostringstream out;
+  out << std::fixed << std::setprecision(3);
+  out << "{\"schema\":\"scan_terrain_step/v1\",\"ahead\":"
+      << (ahead ? "true" : "false") << ",\"type\":\"" << type << "\""
+      << ",\"step_m\":" << step_text << ",\"distance_m\":" << distance_text
+      << ",\"valid_points\":" << valid_points << ",\"max_step_m\":" << max_step << "}";
+  return out.str();
 }
 } // namespace
 
@@ -174,6 +269,12 @@ void GridMap::initMap(ros::NodeHandle &nh)
   node_.param("grid_map/ground_filter_self_radius", mp_.ground_filter_self_radius_, 0.35);
   node_.param("grid_map/ground_filter_passable_height", mp_.ground_filter_passable_height_, 0.0);
   node_.param("grid_map/ground_filter_iterations", mp_.ground_filter_iterations_, 80);
+  node_.param("grid_map/terrain_probe_enable", mp_.terrain_probe_enable_, false);
+  node_.param("grid_map/terrain_probe_lookahead", mp_.terrain_probe_lookahead_, 1.5);
+  node_.param("grid_map/terrain_probe_lateral", mp_.terrain_probe_lateral_, 0.6);
+  node_.param("grid_map/terrain_probe_min_step", mp_.terrain_probe_min_step_, 0.05);
+  node_.param("grid_map/terrain_probe_max_step", mp_.terrain_probe_max_step_, 0.15);
+  node_.param("grid_map/terrain_probe_min_points", mp_.terrain_probe_min_points_, 8);
 
   mp_.lidar_extrinsic_ <<
       1.0, 0.0, 0.0, -0.01100,
@@ -275,6 +376,7 @@ void GridMap::initMap(ros::NodeHandle &nh)
   unknown_pub_ = node_.advertise<sensor_msgs::PointCloud2>("/grid_map/unknown", 10);
   depth_cloud_pub_ = node_.advertise<sensor_msgs::PointCloud2>("/grid_map/depth_cloud", 10);
   extrinsic_pose_pub_ = node_.advertise<nav_msgs::Odometry>("/grid_map/sensor_pose_extrinsic", 10);
+  terrain_step_pub_ = node_.advertise<std_msgs::String>("/grid_map/terrain_step", 10);
 
   md_.occ_need_update_ = false;
   md_.use_cloud_update_ = false;
@@ -1004,23 +1106,40 @@ void GridMap::cloudCallback(const sensor_msgs::PointCloud2ConstPtr &img)
 
   pcl::PointCloud<pcl::PointXYZ> filtered_cloud;
   const pcl::PointCloud<pcl::PointXYZ> *cloud_ptr = &latest_cloud;
-  if (mp_.ground_filter_enable_)
+  if (mp_.ground_filter_enable_ || mp_.terrain_probe_enable_)
   {
     if (mp_.cloud_is_world_)
     {
-      ROS_WARN_ONCE("[GridMap] grid_map/ground_filter_enable requires sensor-frame cloud; ignored for cloud_is_world=true.");
+      ROS_WARN_ONCE("[GridMap] ground_filter/terrain_probe require sensor-frame cloud; ignored for cloud_is_world=true.");
     }
     else
     {
+      GroundPlane ground_plane;
       filtered_cloud.points = filterGroundPlane(latest_cloud, mp_.ground_filter_distance_,
                                                 mp_.ground_filter_iterations_,
                                                 mp_.ground_filter_self_radius_,
                                                 mp_.ground_filter_column_,
-                                                mp_.ground_filter_passable_height_);
-      filtered_cloud.width = static_cast<uint32_t>(filtered_cloud.points.size());
-      filtered_cloud.height = 1;
-      filtered_cloud.is_dense = true;
-      cloud_ptr = &filtered_cloud;
+                                                mp_.ground_filter_passable_height_,
+                                                &ground_plane);
+      if (mp_.ground_filter_enable_)
+      {
+        filtered_cloud.width = static_cast<uint32_t>(filtered_cloud.points.size());
+        filtered_cloud.height = 1;
+        filtered_cloud.is_dense = true;
+        cloud_ptr = &filtered_cloud;
+        ROS_INFO_THROTTLE(2.0, "[GridMap] ground_filter kept %zu/%zu points (passable_height=%.3f)",
+                          filtered_cloud.points.size(), latest_cloud.points.size(),
+                          mp_.ground_filter_passable_height_);
+      }
+      if (mp_.terrain_probe_enable_ && terrain_step_pub_)
+      {
+        std_msgs::String msg;
+        msg.data = terrainStepJson(latest_cloud, ground_plane, mp_.ground_filter_self_radius_,
+                                   mp_.terrain_probe_lookahead_, mp_.terrain_probe_lateral_,
+                                   mp_.terrain_probe_min_step_, mp_.terrain_probe_max_step_,
+                                   mp_.terrain_probe_min_points_);
+        terrain_step_pub_.publish(msg);
+      }
     }
   }
 

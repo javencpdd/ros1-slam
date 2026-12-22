@@ -22,6 +22,8 @@
 | `launch/lio_relay_sim.launch` | LIO 话题/TF 中继，消费模式由源话题与上层装配决定，不启动 Gazebo |
 | `scripts/scan_arrival_monitor.py` | 我方请求目标的 J1 到达与距离观测，不为上游 FSM 合成失败事件 |
 | `scripts/scan_local_bridge.py` | 平台 local 角色契约桥（`/nav/local/{pose,goal,cmd_vel_3d,trajectory,status,cancel}` ↔ SCAN `navi_mode=3`/`/scan_local/*`）；只翻译，规划与跟踪留在 SCAN；真机执行 NOT_RUN |
+| `grid_map/ground_filter_*`（上游 `scan_planner/plan_env`） | 可选上游内置地面平面过滤（默认关闭）；`70_scan.launch` 通过 `upstream_ground_filter:=true` 启用，`ground_filter_distance/column/self_radius/passable_height/iterations` 可调；`passable_height>0` 时将不高于该高度的地面/低台阶点视为可通行地形 |
+| `/grid_map/terrain_step`（上游 `scan_planner/plan_env`） | 可选前方台阶高度观测：`upstream_terrain_probe:=true` 时基于地面平面与前方 ROI 发布 `scan_terrain_step/v1` JSON（`type`/`step_m`/`distance_m`）；默认关闭，仅作算法观测，不写步态/命令 |
 | `scripts/scan_cloud_ground_segment.py` | 壳侧地面平面分割（RANSAC + 自车圆柱 + 贴地障碍基座保留；A*/通用场景） |
 | `scripts/scan_cloud_ground_filter.py` | 壳侧固定 `min_z` 过滤（坡面 P4 用；保留贴地障碍点） |
 | `verify/v_scan_p1.sh`…`v_scan_p4.sh`、`v_scan_p3_triple.sh` | 占据/目标规划/跟踪/重规划与三次运行验证入口 |

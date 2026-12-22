@@ -95,6 +95,13 @@ struct MappingParameters {
   double ground_filter_self_radius_;
   double ground_filter_passable_height_;
   int ground_filter_iterations_;
+  /* optional advisory terrain step probe (sensor-frame lidar cloud) */
+  bool terrain_probe_enable_;
+  double terrain_probe_lookahead_;
+  double terrain_probe_lateral_;
+  double terrain_probe_min_step_;
+  double terrain_probe_max_step_;
+  int terrain_probe_min_points_;
   Eigen::Matrix4d lidar_extrinsic_;
   Eigen::Matrix4d depth_extrinsic_;
 
@@ -264,6 +271,7 @@ private:
   ros::Publisher map_pub_, map_inf_pub_, sliding_map_bbox_pub_;
   ros::Publisher unknown_pub_;
   ros::Publisher depth_cloud_pub_, extrinsic_pose_pub_;
+  ros::Publisher terrain_step_pub_;
   ros::Timer occ_timer_, vis_timer_;
 
   //
