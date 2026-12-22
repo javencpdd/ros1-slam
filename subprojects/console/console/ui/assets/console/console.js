@@ -8,10 +8,9 @@
     bridgeUrl: $('bridge-url'), connect: $('connect'), bridgeStatus: $('bridge-status'),
     clientRole: $('client-role'), localRoleHint: $('local-role-hint'), localNote: $('local-note'),
     mapSelect: $('map-select'), surface: $('surface'), goalZ: $('goal-z'),
-    cloudWrap: $('cloud-wrap'), cloudSummary: $('cloud-summary'), cloudCanvas: $('cloud-canvas'),
-    cloudTopic: $('cloud-topic'), cloudLive: $('cloud-live'), cloudLiveState: $('cloud-live-state'),
-    cloudLiveRate: $('cloud-live-rate'), worldScene: $('world-scene'), cloudLayer: $('cloud-layer'),
-    cloudSource: $('cloud-source'), cloudReset: $('cloud-reset'), cloudHint: $('cloud-hint'),
+    cloudWrap: $('scene3d-wrap'), cloudSummary: $('scene3d-summary'),
+    cloudCanvas: $('scene3d-canvas'), worldScene: $('world-scene'),
+    cloudReset: $('scene3d-reset'), cloudHint: $('scene3d-hint'),
     view3dJump: $('view-3d-jump'),
     overlayToggle: $('overlay-toggle'),
     mPath: $('m-path'), mGoal: $('m-goal'),
@@ -45,7 +44,7 @@
     freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
     freeMappingType: $('free-mapping-type'), freeMappingWorld: $('free-mapping-world'),
     freeMappingManual: $('free-mapping-manual'), freeMappingDuration: $('free-mapping-duration'),
-    freeMappingBag: $('free-mapping-bag'), freeMappingVoxel: $('free-mapping-voxel'),
+    freeMappingBag: $('free-mapping-bag'),
     freeMappingDispatch: $('free-mapping-dispatch'), freeMappingStop: $('free-mapping-stop'),
     freeMappingRefresh: $('free-mapping-refresh'),
     freeMappingState: $('free-mapping-state'), freeMappingMeta: $('free-mapping-meta'),
@@ -106,17 +105,13 @@
   const rates = Object.create(null);
   const tfPairs = new Map();
   let tfCount = 0;
-  let cloud = { points: [], colors: [], zmin: 0, zmax: 1, yaw: -0.9, pitch: 0.55, dist: 10,
-                center: [0, 0, 0], fitPending: true, mode: 'map', note: '' };
-  let live = { enabled: false, topic: null, count: 0, points: 0, last: 0, window: 0 };
-  let scene = { id: '', boxes: [], meshes: [], bounds: null, triCount: 0, layer: 'both',
+  let view3d = { yaw: -0.9, pitch: 0.55, dist: 10, center: [0, 0, 0], fitPending: true };
+  let scene = { id: '', boxes: [], meshes: [], bounds: null, triCount: 0,
                 cache: Object.create(null) };
   let worldIndex = [];
-  let serverVox = { enabled: false, timer: null, meta: null, stamp: null, fetching: false,
-                    points: 0, error: '', stale: false };
   let clientIdentity = { local: null, checked: false, reason: '' };
   let clientRoleTimer = null;
-  let robotCloudLast = 0;
+  let robotSceneLast = 0;
   let overlay = { enabled: true, global: null, local: null, tf: Object.create(null), robot: null };
   let mission = { active: false, queue: [], index: -1, goal: null, sentAt: 0, sentSecs: 0,
                   pathM: 0, lastPose: null, error: null,
@@ -200,7 +195,6 @@
     setBridge('已断开', 'err');
     el.mBridge.textContent = '已断开';
     stopTeleop(false);
-    if (live.enabled) stopLiveCloud(false);
     log('rosbridge 断开', 'err');
     const url = el.bridgeUrl.value.trim();
     if (url) setTimeout(() => {
@@ -311,7 +305,6 @@
     paintGoals();
     const img = new Image();
     img.onload = () => { mapImage = img; draw(); updateMeta(); updateSurfaces(); updateMissionState(); };
-    loadCloud(current);
     img.onerror = () => { mapImage = null; el.mapMeta.textContent = '预览图加载失败：' + current.preview; };
     img.src = current.preview;
   }
@@ -493,7 +486,7 @@
         }
       });
     }
-    if (!chain) { overlay.robot = null; requestRobotCloudDraw(); return; }
+    if (!chain) { overlay.robot = null; requestRobotSceneDraw(); return; }
     let p = [0, 0, 0];
     let q = { x: 0, y: 0, z: 0, w: 1 };
     for (let i = chain.length - 1; i >= 0; i--) {
@@ -501,7 +494,7 @@
       q = quatMul(chain[i].rotation || { x: 0, y: 0, z: 0, w: 1 }, q);
     }
     overlay.robot = { x: p[0], y: p[1], z: p[2], yaw: quatYaw(q) };
-    requestRobotCloudDraw();
+    requestRobotSceneDraw();
   }
   function paintGoals(ctx) {
     if (!ctx) { draw(); return; }
@@ -544,96 +537,34 @@
     }
   }
 
-  // ---------------------------------------------------------------- 3D point preview
+  // ---------------------------------------------------------------- 3D entity scene
   function scenePrimitiveCount() { return scene.boxes.length + scene.meshes.length; }
-  function solidVisible() { return scenePrimitiveCount() > 0 && scene.layer !== 'cloud'; }
-  function cloudVisible() { return scene.layer !== 'solid'; }
-  function updateCloudSummary() {
+  function updateSceneSummary() {
     const parts = [];
-    if (solidVisible()) {
+    if (scenePrimitiveCount()) {
       parts.push('实体 ' + scene.boxes.length + ' box' +
         (scene.triCount ? ' / ' + scene.triCount + ' 面' : ''));
+    } else {
+      parts.push('未加载实体世界');
     }
-    if (cloudVisible() && cloud.points.length) parts.push('点云 ' + cloud.points.length + ' 点');
-    if (cloudVisible() && cloud.note) parts.push(cloud.note);
     parts.push('拖拽旋转 / 滚轮缩放');
     el.cloudSummary.textContent = '3D 场景 · ' + parts.join(' · ');
   }
-  function pointBounds(points) {
-    if (!points.length) return null;
-    let minx = Infinity, miny = Infinity, minz = Infinity;
-    let maxx = -Infinity, maxy = -Infinity, maxz = -Infinity;
-    points.forEach((p) => {
-      minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]);
-      miny = Math.min(miny, p[1]); maxy = Math.max(maxy, p[1]);
-      minz = Math.min(minz, p[2]); maxz = Math.max(maxz, p[2]);
-    });
-    return [minx, miny, minz, maxx, maxy, maxz];
-  }
-  function unionBounds(a, b) {
-    if (!a) return b ? b.slice() : null;
-    if (!b) return a.slice();
-    return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]),
-            Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
-  }
   function fitView(force) {
-    if (!force && !cloud.fitPending) return;
-    let bounds = null;
-    if (solidVisible()) {
-      bounds = scene.bounds;
-    } else if (cloudVisible()) {
-      bounds = pointBounds(cloud.points);
-    }
+    if (!force && !view3d.fitPending) return;
+    let bounds = scenePrimitiveCount() ? scene.bounds : null;
     if (overlay.robot && !bounds) {
       const robot = overlay.robot;
       const z = Number.isFinite(robot.z) ? robot.z : 0.15;
       bounds = [robot.x, robot.y, z - 0.1, robot.x, robot.y, z + 0.6];
     }
     if (!bounds) return;
-    cloud.center = [(bounds[0] + bounds[3]) / 2, (bounds[1] + bounds[4]) / 2,
-                    (bounds[2] + bounds[5]) / 2];
+    view3d.center = [(bounds[0] + bounds[3]) / 2, (bounds[1] + bounds[4]) / 2,
+                     (bounds[2] + bounds[5]) / 2];
     const span = Math.max(bounds[3] - bounds[0], bounds[4] - bounds[1],
                           bounds[5] - bounds[2], 1.0);
-    cloud.dist = span * 1.5;
-    cloud.fitPending = false;
-  }
-  function loadCloud(map) {
-    if (serverVox.enabled) { drawCloud(); return; }
-    if (live.enabled) { drawCloud(); return; }
-    cloud.points = [];
-    cloud.colors = [];
-    cloud.mode = 'map';
-    cloud.note = map && map.points3d ? '' : '该地图无点云样本';
-    cloud.fitPending = true;
-    updateCloudSummary();
-    drawCloud();
-    if (!map || !map.points3d) return;
-    fetch(map.points3d, { cache: 'no-store' }).then((response) => {
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      return response.json();
-    }).then((payload) => {
-      if (serverVox.enabled || live.enabled) return;
-      const points = payload.points || [];
-      if (!points.length) return;
-      let zmin = Infinity, zmax = -Infinity;
-      points.forEach((p) => {
-        if (p[2] < zmin) zmin = p[2];
-        if (p[2] > zmax) zmax = p[2];
-      });
-      cloud.points = points;
-      cloud.colors = [];
-      cloud.zmin = payload.z_range ? payload.z_range[0] : zmin;
-      cloud.zmax = payload.z_range ? payload.z_range[1] : zmax;
-      cloud.mode = 'map';
-      cloud.note = '';
-      cloud.fitPending = true;
-      updateCloudSummary();
-      drawCloud();
-    }).catch((error) => {
-      cloud.note = '点云加载失败：' + error.message;
-      updateCloudSummary();
-      drawCloud();
-    });
+    view3d.dist = span * 1.5;
+    view3d.fitPending = false;
   }
   async function loadWorldIndex() {
     try {
@@ -657,9 +588,9 @@
     scene.meshes = payload.meshes || [];
     scene.bounds = payload.bounds || null;
     scene.triCount = scene.meshes.reduce((total, mesh) => total + (mesh.faces || []).length, 0);
-    cloud.fitPending = true;
-    updateCloudSummary();
-    drawCloud();
+    view3d.fitPending = true;
+    updateSceneSummary();
+    drawScene3d();
     const skipped = payload.stats && payload.stats.skipped ? payload.stats.skipped.length : 0;
     log('实体世界 ' + id + '：' + scene.boxes.length + ' box / ' + scene.triCount + ' 面' +
         (skipped ? '（跳过 ' + skipped + ' 项）' : ''), 'ok');
@@ -667,8 +598,8 @@
   async function loadWorldScene(id) {
     if (!id) {
       scene.id = ''; scene.boxes = []; scene.meshes = []; scene.bounds = null;
-      scene.triCount = 0; cloud.fitPending = true;
-      updateCloudSummary(); drawCloud();
+      scene.triCount = 0; view3d.fitPending = true;
+      updateSceneSummary(); drawScene3d();
       return;
     }
     if (scene.cache[id]) { applyWorldScene(id, scene.cache[id]); return; }
@@ -704,18 +635,6 @@
     el.worldScene.value = id;
     loadWorldScene(id);
   }
-  function cloudColour(t) {
-    t = Math.max(0, Math.min(1, t));
-    const stops = [[0, [30, 60, 140]], [.3, [30, 170, 190]], [.55, [80, 200, 90]],
-                   [.78, [230, 200, 60]], [1, [230, 80, 60]]];
-    for (let i = 0; i < stops.length - 1; i++) {
-      if (t <= stops[i + 1][0]) {
-        const f = (t - stops[i][0]) / (stops[i + 1][0] - stops[i][0]);
-        return stops[i][1].map((v, j) => Math.round(v + (stops[i + 1][1][j] - v) * f));
-      }
-    }
-    return stops[stops.length - 1][1];
-  }
   function applyBoxMatrix(matrix, point) {
     const [x, y, z] = point;
     return [
@@ -737,32 +656,27 @@
     return 'rgb(' + rgb.slice(0, 3).map((v) =>
       Math.max(0, Math.min(255, Math.round(v * 255 * scale)))).join(',') + ')';
   }
-  function drawCloud() {
+  function drawScene3d() {
     const canvas = el.cloudCanvas;
     const ctx = canvas.getContext('2d');
     const width = canvas.width, height = canvas.height;
     ctx.fillStyle = '#04080d';
     ctx.fillRect(0, 0, width, height);
-    const showSolid = solidVisible();
-    const showCloud = cloudVisible() && cloud.points.length > 0;
+    const showSolid = scenePrimitiveCount() > 0;
     const showRobot = !!overlay.robot;
     const showPath = !!(overlay.global || overlay.local);
-    if (!showSolid && !showCloud && !showRobot && !showPath) {
+    if (!showSolid && !showRobot && !showPath) {
       ctx.fillStyle = '#8899ab';
       ctx.font = '12px ui-monospace,monospace';
-      const message = scene.layer === 'solid'
-        ? '未加载实体世界；在“世界”下拉框选择 m1 / 楼梯 / two_floor。'
-        : (scenePrimitiveCount() ? '该图层没有点云；切到“点云 + 实体”或“仅实体”。'
-                                 : '该地图没有 3D 点云样本；可加载实体世界或订阅实时点云。');
-      ctx.fillText(message, 16, 24);
+      ctx.fillText('未加载实体世界；在“世界”下拉框选择 m1_world / demo_two_floor / open / test_yard。', 16, 24);
       return;
     }
     fitView(false);
-    const [cx, cy, cz] = cloud.center;
-    const dist = cloud.dist;
-    const cp = [cx + dist * Math.cos(cloud.yaw) * Math.cos(cloud.pitch),
-                cy + dist * Math.sin(cloud.yaw) * Math.cos(cloud.pitch),
-                cz + dist * Math.sin(cloud.pitch)];
+    const [cx, cy, cz] = view3d.center;
+    const dist = view3d.dist;
+    const cp = [cx + dist * Math.cos(view3d.yaw) * Math.cos(view3d.pitch),
+                cy + dist * Math.sin(view3d.yaw) * Math.cos(view3d.pitch),
+                cz + dist * Math.sin(view3d.pitch)];
     const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
@@ -842,21 +756,6 @@
         });
       });
     }
-    if (showCloud) {
-      const zspan = Math.max(cloud.zmax - cloud.zmin, 1e-3);
-      cloud.points.forEach((point, index) => {
-        const screen = project(point);
-        if (!screen) return;
-        let colour;
-        if (cloud.colors[index]) {
-          const rgb = cloud.colors[index];
-          colour = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
-        } else {
-          colour = 'rgb(' + cloudColour((point[2] - cloud.zmin) / zspan).join(',') + ')';
-        }
-        items.push({ kind: 'point', depth: screen.z, x: screen.x, y: screen.y, colour: colour });
-      });
-    }
     if (showRobot) {
       const robot = overlay.robot;
       const z = Number.isFinite(robot.z) ? robot.z : 0.15;
@@ -921,11 +820,6 @@
     };
     items.sort((a, b) => b.depth - a.depth);
     items.forEach((item) => {
-      if (item.kind === 'point') {
-        ctx.fillStyle = item.colour;
-        ctx.fillRect(item.x - 0.9, item.y - 0.9, 1.8, 1.8);
-        return;
-      }
       ctx.beginPath();
       ctx.moveTo(item.pts[0].x, item.pts[0].y);
       for (let i = 1; i < item.pts.length; i++) ctx.lineTo(item.pts[i].x, item.pts[i].y);
@@ -975,26 +869,19 @@
 
     ctx.fillStyle = 'rgba(220,235,245,.78)';
     ctx.font = '11px ui-monospace,monospace';
-    const z0 = showCloud && cloud.points.length ? cloud.zmin : (scene.bounds ? scene.bounds[2] : 0);
-    const z1 = showCloud && cloud.points.length ? cloud.zmax : (scene.bounds ? scene.bounds[5] : 1);
+    const z0 = scene.bounds ? scene.bounds[2] : 0;
+    const z1 = scene.bounds ? scene.bounds[5] : 1;
     const layers = [];
     if (showSolid) layers.push(scene.boxes.length + ' box / ' + scene.triCount + ' 面');
-    if (showCloud) layers.push(cloud.points.length + ' pts');
-    const layerName = { both: '点云+实体', solid: '仅实体', cloud: '仅点云' }[scene.layer] || scene.layer;
-    ctx.fillText('z ' + z0.toFixed(2) + '…' + z1.toFixed(2) + ' m · ' + layers.join(' + ') +
-                 ' · ' + layerName, 10, 18);
+    ctx.fillText('z ' + z0.toFixed(2) + '…' + z1.toFixed(2) + ' m · ' + layers.join(' + '), 10, 18);
     ctx.fillStyle = 'rgba(255,209,102,.9)';
     ctx.fillText(overlay.robot
       ? '载体 x=' + overlay.robot.x.toFixed(2) + ' y=' + overlay.robot.y.toFixed(2) +
         ' z=' + (Number.isFinite(overlay.robot.z) ? overlay.robot.z.toFixed(2) : '—') +
         '（Gazebo 方盒载体，无腿）'
       : '载体位姿：未收到 TF map→base_link', 10, 34);
-    if (cloud.mode === 'server' && cloud.note) {
-      ctx.fillStyle = 'rgba(255,179,191,.85)';
-      ctx.fillText(cloud.note, 10, 50);
-    }
   }
-  function bindCloud() {
+  function bindScene3d() {
     const canvas = el.cloudCanvas;
     let drag = null;
     canvas.addEventListener('pointerdown', (event) => {
@@ -1006,276 +893,32 @@
       if (!drag) return;
       const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
       drag = { x: event.clientX, y: event.clientY };
-      cloud.yaw -= dx * 0.008;
-      cloud.pitch = Math.max(0.08, Math.min(1.45, cloud.pitch + dy * 0.006));
-      drawCloud();
+      view3d.yaw -= dx * 0.008;
+      view3d.pitch = Math.max(0.08, Math.min(1.45, view3d.pitch + dy * 0.006));
+      drawScene3d();
     });
     const end = () => { drag = null; canvas.style.cursor = 'grab'; };
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
     canvas.addEventListener('wheel', (event) => {
       event.preventDefault();
-      cloud.dist *= Math.exp(event.deltaY * 0.0015);
-      drawCloud();
+      view3d.dist *= Math.exp(event.deltaY * 0.0015);
+      drawScene3d();
     }, { passive: false });
-    el.cloudWrap.addEventListener('toggle', () => { if (el.cloudWrap.open) drawCloud(); });
+    el.cloudWrap.addEventListener('toggle', () => { if (el.cloudWrap.open) drawScene3d(); });
     el.view3dJump.addEventListener('click', () => {
       showTab('gazebo');
       el.cloudWrap.open = true;
       el.cloudWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      drawCloud();
+      drawScene3d();
     });
     el.cloudReset.addEventListener('click', () => {
       fitView(true);
-      drawCloud();
-    });
-    el.cloudLayer.addEventListener('change', () => {
-      scene.layer = el.cloudLayer.value;
-      cloud.fitPending = true;
-      updateCloudSummary();
-      drawCloud();
+      drawScene3d();
     });
     el.worldScene.addEventListener('change', () => loadWorldScene(el.worldScene.value));
-    el.cloudSource.addEventListener('change', () => {
-      if (el.cloudSource.value === 'server') startServerVoxels();
-      else stopServerVoxels();
-    });
-    el.cloudLive.addEventListener('click', () => {
-      if (serverVox.enabled) {
-        log('当前是服务端体素源；先切回“浏览器抽稀”再订阅 rosbridge', 'err');
-        return;
-      }
-      if (live.enabled) stopLiveCloud(); else startLiveCloud();
-    });
-    el.cloudTopic.addEventListener('change', () => {
-      if (live.enabled) { stopLiveCloud(false); startLiveCloud(); }
-    });
     el.vizBackend.addEventListener('change', () => applyVizMode(el.vizBackend.value, true));
   }
-  function setLiveState(text, cls) {
-    el.cloudLiveState.textContent = text;
-    el.cloudLiveState.className = 'pill ' + (cls || '');
-  }
-  function startLiveCloud() {
-    if (serverVox.enabled) { log('当前是服务端体素源；先切回“浏览器抽稀”', 'err'); return; }
-    if (!bridge || !online) { log('rosbridge 未连接，不能订阅实时点云', 'err'); return; }
-    const topic = el.cloudTopic.value;
-    live.enabled = true;
-    live.topic = topic;
-    live.count = 0; live.points = 0; live.last = 0; live.window = performance.now();
-    try {
-      bridge.subscribe(topic, 'sensor_msgs/PointCloud2', onLiveCloud, 500);
-    } catch (error) {
-      log('订阅 ' + topic + ' 失败：' + error.message, 'err');
-      live.enabled = false;
-      return;
-    }
-    el.cloudLive.textContent = '停止实时点云';
-    setLiveState('等待点云', '');
-    el.cloudLiveRate.textContent = '';
-    el.cloudWrap.open = true;
-    cloud.points = [];
-    cloud.colors = [];
-    cloud.mode = 'live';
-    cloud.note = topic === '/rslidar_points' ? '原始点云为传感器系，与实体叠加仅示意' : '';
-    cloud.fitPending = true;
-    updateCloudSummary();
-    drawCloud();
-    setTimeout(() => {
-      if (live.enabled && !live.points) {
-        const hint = live.topic === '/cloud_registered'
-          ? '无消息：先在自由场景工具任务运行建图并保存/观察，或改用 /rslidar_points'
-          : '无消息：先在自由场景工具任务启动带雷达的仿真世界';
-        setLiveState(live.topic === '/cloud_registered' ? '无消息 · 需建图任务' : '无消息 · 需仿真工具任务', 'err');
-        log(hint, 'err');
-      }
-    }, 4000);
-  }
-  function stopLiveCloud(restore) {
-    if (live.topic && bridge) {
-      try { bridge.unsubscribe(live.topic); } catch (error) {}
-    }
-    live.enabled = false;
-    live.topic = null;
-    el.cloudLive.textContent = '订阅实时点云';
-    setLiveState('离线', '');
-    el.cloudLiveRate.textContent = '';
-    cloud.mode = 'map';
-    cloud.note = '';
-    if (restore !== false) loadCloud(current); else drawCloud();
-  }
-  function onLiveCloud(msg) {
-    live.count += 1;
-    live.last = performance.now();
-    const fields = msg.fields || [];
-    const find = (name) => fields.findIndex((field) => field.name === name);
-    const ix = find('x'), iy = find('y'), iz = find('z');
-    const n = (msg.width || 0) * (msg.height || 1);
-    if (ix < 0 || iy < 0 || iz < 0 || !n || !msg.data) return;
-    const step = msg.point_step;
-    if (!step) return;
-    let bytes;
-    if (typeof msg.data === 'string') {
-      const binary = atob(msg.data);
-      bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    } else {
-      bytes = Uint8Array.from(msg.data);
-    }
-    const view = new DataView(bytes.buffer);
-    const stride = Math.max(1, Math.floor(n / 8000));
-    const points = [];
-    let zmin = Infinity, zmax = -Infinity;
-    for (let i = 0; i < n; i += stride) {
-      const offset = i * step;
-      const x = view.getFloat32(offset + fields[ix].offset, true);
-      const y = view.getFloat32(offset + fields[iy].offset, true);
-      const z = view.getFloat32(offset + fields[iz].offset, true);
-      if (!isFinite(x) || !isFinite(y) || !isFinite(z)) continue;
-      points.push([x, y, z]);
-      if (z < zmin) zmin = z;
-      if (z > zmax) zmax = z;
-    }
-    if (!points.length) return;
-    const first = !cloud.points.length || cloud.mode !== 'live';
-    const frame = msg.header && msg.header.frame_id;
-    cloud.points = points;
-    cloud.colors = [];
-    cloud.zmin = zmin; cloud.zmax = zmax;
-    cloud.mode = 'live';
-    cloud.note = live.topic === '/rslidar_points'
-      ? '原始点云为传感器系，与实体叠加仅示意'
-      : (frame && frame !== 'map' && frame !== 'world'
-        ? '帧 ' + frame + '：与实体叠加仅示意' : '');
-    if (first) cloud.fitPending = true;
-    live.points = points.length;
-    setLiveState('实时', 'on');
-    el.cloudLiveRate.textContent = points.length + ' pts · ' + live.count + ' msg';
-    updateCloudSummary();
-    drawCloud();
-  }
-  function setServerControls(enabled) {
-    el.cloudTopic.disabled = enabled;
-    el.cloudLive.disabled = enabled;
-  }
-  function startServerVoxels() {
-    if (live.enabled) stopLiveCloud(false);
-    serverVox.enabled = true;
-    serverVox.stamp = null;
-    serverVox.points = 0;
-    serverVox.error = '';
-    serverVox.stale = false;
-    setServerControls(true);
-    setLiveState('服务端等待', '');
-    cloud.note = '';
-    updateCloudSummary();
-    el.cloudWrap.open = true;
-    if (serverVox.timer) clearInterval(serverVox.timer);
-    serverVox.timer = setInterval(pollServerVoxels, 600);
-    pollServerVoxels();
-    log('服务端体素源已启用；请在自由场景工具任务中勾选服务端体素，或等待已有快照', 'ok');
-  }
-  function stopServerVoxels() {
-    if (serverVox.timer) clearInterval(serverVox.timer);
-    serverVox.timer = null;
-    serverVox.enabled = false;
-    setServerControls(false);
-    setLiveState('离线', '');
-    el.cloudLiveRate.textContent = '';
-    cloud.colors = [];
-    cloud.note = '';
-    loadCloud(current);
-  }
-  async function pollServerVoxels() {
-    if (!serverVox.enabled || serverVox.fetching) return;
-    serverVox.fetching = true;
-    try {
-      const metaResponse = await fetch(agentBase() + '/api/voxels/meta', { cache: 'no-store' });
-      if (!metaResponse.ok) {
-        throw new Error(metaResponse.status === 404
-          ? '无快照（在自由场景工具任务勾选服务端体素）' : 'HTTP ' + metaResponse.status);
-      }
-      const meta = await metaResponse.json();
-      serverVox.meta = meta;
-      if (serverVox.stamp !== meta.stamp || serverVox.points !== meta.count) {
-        const binaryResponse = await fetch(agentBase() + '/api/voxels/latest', { cache: 'no-store' });
-        if (!binaryResponse.ok) throw new Error('二进制 HTTP ' + binaryResponse.status);
-        const parsed = parseVoxelBinary(await binaryResponse.arrayBuffer());
-        const first = serverVox.stamp == null || !cloud.points.length;
-        serverVox.stamp = meta.stamp;
-        serverVox.points = parsed.points.length;
-        cloud.points = parsed.points;
-        cloud.colors = parsed.colors;
-        cloud.zmin = parsed.zmin;
-        cloud.zmax = parsed.zmax;
-        cloud.mode = 'server';
-        cloud.note = parsed.frame && parsed.frame !== 'map' && parsed.frame !== 'world'
-          ? '帧 ' + parsed.frame + '：与实体叠加仅示意'
-          : '';
-        if (first) cloud.fitPending = true;
-        updateCloudSummary();
-        drawCloud();
-      }
-      const age = meta.written ? Math.max(0, Date.now() / 1000 - meta.written) : null;
-      const writtenText = formatStamp(meta.written);
-      if (age != null && age > 3) {
-        setLiveState(age > 3600 ? '快照过期 ' + formatAge(age) : '快照 ' + formatAge(age), 'err');
-        if (!serverVox.stale) {
-          serverVox.stale = true;
-          log('服务端体素快照已 ' + formatAge(age) + ' 未更新' +
-              (writtenText ? '（写入 ' + writtenText + '）' : '') + '，工具任务可能已结束', 'err');
-        }
-      } else {
-        serverVox.stale = false;
-        setLiveState('服务端 ' + meta.count + ' 点', 'on');
-      }
-      el.cloudLiveRate.textContent = 'leaf ' + meta.leaf + ' m · ' +
-        (age == null ? '—' : (age > 3600 && writtenText ? writtenText : formatAge(age) + ' 前')) +
-        (meta.source ? ' · ' + meta.source : '');
-      serverVox.error = '';
-    } catch (error) {
-      setLiveState('服务端离线', 'err');
-      if (serverVox.error !== error.message) {
-        serverVox.error = error.message;
-        log('服务端体素：' + error.message, 'err');
-      }
-    } finally {
-      serverVox.fetching = false;
-    }
-  }
-  function parseVoxelBinary(buffer) {
-    const view = new DataView(buffer);
-    const magic = String.fromCharCode(view.getUint8(0), view.getUint8(1),
-                                      view.getUint8(2), view.getUint8(3));
-    if (magic !== 'V8VX') throw new Error('体素快照 magic 不符');
-    const count = view.getUint32(8, true);
-    const frameLength = view.getUint16(48, true);
-    const frameEnd = 50 + frameLength;
-    if (buffer.byteLength < frameEnd + count * 16) throw new Error('体素快照长度不足');
-    const frame = new TextDecoder('utf-8').decode(new Uint8Array(buffer, 50, frameLength));
-    const points = new Array(count);
-    const colors = new Array(count);
-    let zmin = Infinity, zmax = -Infinity;
-    for (let i = 0; i < count; i++) {
-      const offset = frameEnd + i * 16;
-      const x = view.getFloat32(offset, true);
-      const y = view.getFloat32(offset + 4, true);
-      const z = view.getFloat32(offset + 8, true);
-      points[i] = [x, y, z];
-      colors[i] = [view.getUint8(offset + 12), view.getUint8(offset + 13),
-                   view.getUint8(offset + 14)];
-      if (z < zmin) zmin = z;
-      if (z > zmax) zmax = z;
-    }
-    return {
-      points: points,
-      colors: colors,
-      frame: frame,
-      zmin: isFinite(zmin) ? zmin : 0,
-      zmax: isFinite(zmax) ? zmax : 1,
-    };
-  }
-
   // ---------------------------------------------------------------- goal editing
   function canvasPoint(event) {
     const rect = el.canvas.getBoundingClientRect();
@@ -1497,16 +1140,16 @@
     updateMissionState();
     log('任务停止：' + reason, 'err');
   }
-  function requestRobotCloudDraw() {
+  function requestRobotSceneDraw() {
     if (!el.cloudWrap || !el.cloudWrap.open) return;
     const now = performance.now();
-    if (now - robotCloudLast < 200) return;
-    robotCloudLast = now;
-    drawCloud();
+    if (now - robotSceneLast < 200) return;
+    robotSceneLast = now;
+    drawScene3d();
   }
   function setRobotPose(x, y, yaw, z) {
     overlay.robot = { x: x, y: y, z: z == null ? 0 : z, yaw: yaw == null ? 0 : yaw };
-    requestRobotCloudDraw();
+    requestRobotSceneDraw();
   }
   function updateTargetControls() {
     const readOnly = !current || isReferenceMap();
@@ -1590,18 +1233,16 @@
     el.foxgloveWs.textContent = url;
     if (!userAction) return;
     if (fox) {
-      if (serverVox.enabled) stopServerVoxels();
-      if (live.enabled) stopLiveCloud(false);
       if (bridge && online) {
         VIZ_HEAVY_TOPICS.forEach((topic) => {
           try { bridge.unsubscribe(topic); } catch (e) {}
         });
       }
-      log('已切到 Foxglove：停服务端体素流/实时点云/3D 与重载订阅（保留 /nav/bt/status）；'
+      log('已切到 Foxglove：停 3D 实体渲染与 /tf 等监视订阅（保留 /nav/bt/status）；'
           + 'rosbridge 保持给 Foxglove 用', 'ok');
     } else {
       if (bridge && online) setupSubscriptions();
-      log('已切回网页内建可视化；服务端体素可在自由场景工具任务中勾选启动', 'ok');
+      log('已切回网页内建 3D 实体场景', 'ok');
     }
   }
 
@@ -1736,13 +1377,6 @@
       rate.count = 0;
       rate.window = now;
     });
-    if (live.enabled) {
-      const seconds = (now - live.window) / 1000;
-      const hz = seconds > 0 ? live.count / seconds : 0;
-      el.cloudLiveRate.textContent = hz.toFixed(1) + ' Hz';
-      live.count = 0;
-      live.window = now;
-    }
   }
   function cssId(topic) { return topic.replace(/[^a-zA-Z0-9]/g, '_'); }
   function refreshRosapi() {
@@ -2046,7 +1680,6 @@
       fillSelect(el.freeMappingWorld, mapping.worlds || [], mapping.defaults && mapping.defaults.world);
       if (el.freeMappingDuration) el.freeMappingDuration.value = (mapping.defaults && mapping.defaults.duration_s) || 15;
       if (el.freeMappingBag) el.freeMappingBag.checked = !!(mapping.defaults && mapping.defaults.record_bag);
-      if (el.freeMappingVoxel) el.freeMappingVoxel.checked = !!(mapping.defaults && mapping.defaults.voxel_stream);
       applyFreeMappingControls();
     }
     const localization = free.localization || { enabled: false, reason: '暂无自由定位测试适配器' };
@@ -2076,10 +1709,6 @@
       el.freeMappingBag.disabled = !tool.supports_bag;
       if (!tool.supports_bag) el.freeMappingBag.checked = false;
     }
-    if (el.freeMappingVoxel) {
-      el.freeMappingVoxel.disabled = !tool.supports_voxel;
-      if (!tool.supports_voxel) el.freeMappingVoxel.checked = false;
-    }
     const manual = !!(el.freeMappingManual && el.freeMappingManual.checked);
     if (el.freeMappingManual) el.freeMappingManual.disabled = !tool.supports_manual;
     if (el.freeMappingDuration) {
@@ -2094,8 +1723,7 @@
         ' ｜ 世界 ' + (el.freeMappingWorld ? el.freeMappingWorld.value : '—') +
         ' ｜ ' + (manual ? '手动结束（点击结束建图并保存）'
           : '定时 ' + (el.freeMappingDuration ? el.freeMappingDuration.value : '') + ' s') +
-        (tool.supports_bag ? ' ｜ 支持录制 bag' : ' ｜ 不录制 bag') +
-        (tool.supports_voxel ? ' / 支持服务端体素' : ' / 不启服务端体素');
+        (tool.supports_bag ? ' ｜ 支持录制 bag' : ' ｜ 不录制 bag');
     }
   }
   function syncFreeMappingRun(run) {
@@ -2150,7 +1778,7 @@
     if (live.bt_status) {
       try { onBtStatus({ data: live.bt_status }); } catch (error) { /* optional */ }
     }
-    try { drawCloud(); } catch (error) { /* 3D not ready */ }
+    try { drawScene3d(); } catch (error) { /* 3D not ready */ }
   }
   function startLivePolling(runId, state) {
     if (!runId) return;
@@ -2530,7 +2158,6 @@
       world: el.freeMappingWorld ? el.freeMappingWorld.value : '',
       manual: manual,
       record_bag: el.freeMappingBag ? !!el.freeMappingBag.checked : false,
-      voxel_stream: el.freeMappingVoxel ? !!el.freeMappingVoxel.checked : false,
     };
     if (!manual) {
       body.duration_s = el.freeMappingDuration ? Number(el.freeMappingDuration.value) : tool.default_duration_s;
@@ -3223,8 +2850,8 @@
       button.classList.toggle('on', button.dataset.tab === name);
     });
     try { localStorage.setItem(TAB_KEY, name); } catch (error) { /* optional */ }
-    if (name === 'gazebo' && el.cloudWrap && el.cloudWrap.open && typeof drawCloud === 'function') {
-      drawCloud();
+    if (name === 'gazebo' && el.cloudWrap && el.cloudWrap.open && typeof drawScene3d === 'function') {
+      drawScene3d();
     }
   }
 
@@ -3307,7 +2934,7 @@
     setInterval(missionTick, 200);
     el.estop.disabled = false;
     bindTeleop();
-    bindCloud();
+    bindScene3d();
     bindFixedTask();
     bindFreeScenario();
     bindFreeMapping();

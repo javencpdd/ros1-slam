@@ -49,12 +49,13 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'free-dispatch', 'free-refresh', 'free-state', 'free-meta', 'free-run-meta', 'free-log',
             'free-pcd-map-card', 'free-mapping-card', 'free-mapping-type', 'free-mapping-world',
             'free-mapping-manual', 'free-mapping-duration', 'free-mapping-bag',
-            'free-mapping-voxel', 'free-mapping-dispatch', 'free-mapping-stop',
+            'free-mapping-dispatch', 'free-mapping-stop',
             'free-mapping-refresh',
             'free-mapping-state', 'free-mapping-meta', 'free-mapping-run-meta', 'free-mapping-log',
             'free-map-pcd', 'free-map-pcd-refresh', 'free-map-convert',
             'free-map-convert-state', 'free-map-convert-meta',
             'free-pcd-catalog-refresh', 'free-pcd-catalog-state', 'free-pcd-catalog',
+            'scene3d-wrap', 'scene3d-summary', 'scene3d-canvas', 'scene3d-reset', 'scene3d-hint',
             'free-localization-card', 'free-localization-alg', 'free-localization-duration',
             'free-localization-dispatch', 'free-localization-state', 'free-localization-meta',
             'bt-tree-card', 'bt-tree-select', 'bt-tree-refresh', 'bt-tree-state',
@@ -124,6 +125,12 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                         html.index('assets/console/console.js'))
         self.assertNotIn('⑤ 作业栈', html)
         self.assertNotIn('scan_real', html)
+        for removed in ('free-mapping-voxel', 'cloud-canvas', 'cloud-live',
+                        'cloud-topic', 'cloud-source', 'cloud-layer', '服务端体素'):
+            self.assertNotIn(removed, html)
+        for removed in ('/api/voxels', 'voxel_stream', 'startServerVoxels',
+                        'startLiveCloud', 'loadCloud', 'drawCloud'):
+            self.assertNotIn(removed, JS.read_text(encoding='utf-8'))
         self.assertNotIn('场景测试任务下发', html)
         self.assertNotIn('P4 HDL 四工况一键', html)
         self.assertLess(html.index('id="panel-task"'), html.index('id="fixed-task-card"'))

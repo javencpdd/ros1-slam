@@ -25,7 +25,7 @@ class StackWhitelistTest(unittest.TestCase):
 
     def test_internal_x86_simulation_tools(self):
         expected = {'sim_m1', 'mapping_save', 'mapping_drive', 'stairstudy',
-                    'voxel_stream', 'loc_sim_hdl', 'bag_record'}
+                    'loc_sim_hdl', 'bag_record'}
         self.assertEqual(set(self.stacks), expected)
         for removed in ('scan_real', 'scan_flat', 'scan_ramp', 'mapping_m1',
                         'safety_mux', 'bt_console'):
@@ -74,7 +74,6 @@ class StackWhitelistTest(unittest.TestCase):
 
     def test_dependency_and_master(self):
         self.assertEqual(self.stacks['mapping_save'].get('requires_world'), ['lidar'])
-        self.assertEqual(self.stacks['voxel_stream'].get('requires_world'), ['lidar'])
         self.assertTrue(self.stacks['bag_record'].get('requires_world'))
         for name in ('sim_m1', 'stairstudy'):
             self.assertIn('lidar', self.stacks[name].get('world_capabilities', []))
@@ -83,7 +82,7 @@ class StackWhitelistTest(unittest.TestCase):
 
     def test_consolidated_world_surface(self):
         # T-20261220-01: internal x86 tool profiles; mapping_drive added, NIST removed.
-        self.assertEqual(len(self.data['stacks']), 7)
+        self.assertEqual(len(self.data['stacks']), 6)
         files = [choice['file'] for choice in self.stacks['stairstudy']['world_choices']]
         self.assertEqual(files, ['test_yard.world'])
         self.assertFalse(any(name.startswith('stair_lab_') for name in files))
@@ -125,7 +124,7 @@ class ClientIdentityTest(unittest.TestCase):
         order = AGENT.dependent_order('sim_m1')
         self.assertEqual(order[-1], 'sim_m1')
         self.assertEqual(set(order[:-1]),
-                         {'mapping_save', 'mapping_drive', 'voxel_stream', 'bag_record'})
+                         {'mapping_save', 'mapping_drive', 'bag_record'})
 
     def test_estimator_and_internal_tool_surface(self):
         for name in ('mapping_m1_super', 'scan_flat_super', 'scan_ramp_super'):
@@ -150,9 +149,6 @@ class ClientIdentityTest(unittest.TestCase):
                       '/nav/bt/status'):
             self.assertIn(' ' + topic, self.stacks['bag_record']['cmd'], topic)
         self.assertNotIn('/cloud_registered', self.stacks['bag_record']['cmd'])
-        self.assertNotIn('scripts/console', self.stacks['voxel_stream']['cmd'])
-        self.assertIn('subprojects/console/console/voxel_stream.py',
-                      self.stacks['voxel_stream']['cmd'])
 
     def test_dependency_cycle_rejected(self):
         stacks = {'a': {'name': 'a', 'requires': ['b']},

@@ -60,7 +60,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual([p['id'] for p in fixed['sim_world_test_yard']['params']],
                          ['duration_s', 'record_bag'])
         self.assertEqual([p['id'] for p in fixed['loc_sim_hdl']['params']],
-                         ['duration_s', 'record_bag', 'voxel_stream'])
+                         ['duration_s', 'record_bag'])
         self.assertEqual([param['id'] for param in fixed['r5_gate']['params']], [])
         self.assertEqual(fixed['r5_matrix']['params'], [])
         free = payload['free']
@@ -151,13 +151,12 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(fixed_tool['tool_request']['tool'], 'stairstudy')
         self.assertEqual(fixed_tool['tool_request']['duration_s'], 20.0)
         self.assertTrue(fixed_tool['tool_request']['record_bag'])
-        self.assertFalse(fixed_tool['tool_request']['voxel_stream'])
         self.assertEqual(fixed_tool['tool_request']['task_kind'], 'fixed')
         free_mapping = test_tasks.prepare_dispatch({
             'flow': 'free', 'test_type': 'mapping',
             'idempotency_key': 'key-free-mapping-01',
             'tool': 'mapping_save', 'duration_s': 12,
-            'record_bag': True, 'voxel_stream': True,
+            'record_bag': True,
         }, root=REPO)
         self.assertEqual(free_mapping['kind'], 'sim_tool')
         self.assertEqual(free_mapping['test_type'], 'mapping')

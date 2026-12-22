@@ -27,7 +27,6 @@ class SimToolExecutionTest(unittest.TestCase):
             'stairstudy': {'name': 'stairstudy'},
             'loc_sim_hdl': {'name': 'loc_sim_hdl'},
             'bag_record': {'name': 'bag_record'},
-            'voxel_stream': {'name': 'voxel_stream'},
         }
 
     def test_mapping_save_order_with_optional_tools(self):
@@ -42,18 +41,16 @@ class SimToolExecutionTest(unittest.TestCase):
             return True, 'stopped'
 
         result = sim_tools.execute_tool(
-            {'tool': 'mapping_save', 'duration_s': 5, 'record_bag': True,
-             'voxel_stream': True},
+            {'tool': 'mapping_save', 'duration_s': 5, 'record_bag': True},
             self.stacks, start, stop, lambda stack, tail: 'log-' + stack['name'],
             lambda message: None, lambda seconds: calls.append('sleep:%s' % seconds))
         self.assertTrue(result['ok'])
         self.assertEqual(result['stacks'],
-                         ['sim_m1', 'mapping_save', 'mapping_drive', 'bag_record',
-                          'voxel_stream'])
+                         ['sim_m1', 'mapping_save', 'mapping_drive', 'bag_record'])
         self.assertEqual(calls, [
             'start:sim_m1:m1_world.world', 'start:mapping_save', 'start:mapping_drive',
-            'start:bag_record', 'start:voxel_stream', 'sleep:5.0', 'stop:voxel_stream',
-            'stop:bag_record', 'stop:mapping_drive', 'stop:mapping_save', 'stop:sim_m1'])
+            'start:bag_record', 'sleep:5.0', 'stop:bag_record',
+            'stop:mapping_drive', 'stop:mapping_save', 'stop:sim_m1'])
         self.assertEqual(result['logs']['mapping_save'], 'log-mapping_save')
         self.assertEqual(result['failures'], [])
 
@@ -129,8 +126,7 @@ class SimToolExecutionTest(unittest.TestCase):
             return True, 'started'
 
         result = sim_tools.execute_tool(
-            {'tool': 'mapping_save', 'duration_s': 5,
-             'record_bag': False, 'voxel_stream': False},
+            {'tool': 'mapping_save', 'duration_s': 5, 'record_bag': False},
             self.stacks, start,
             lambda stack, cascade=True: (True, 'stopped'),
             lambda stack, tail: '', lambda message: None,
@@ -145,7 +141,6 @@ class SimToolExecutionTest(unittest.TestCase):
             {'tool': 'scan_real', 'duration_s': 10},
             {'tool': 'mapping_save', 'duration_s': 4},
             {'tool': 'mapping_save', 'duration_s': 301},
-            {'tool': 'stairstudy', 'duration_s': 10, 'voxel_stream': 'yes'},
         ):
             with self.assertRaises(ValueError, msg=request):
                 sim_tools.validate_tool_request(request)
@@ -158,7 +153,7 @@ class SimToolExecutionTest(unittest.TestCase):
         self.assertEqual([w['id'] for w in catalog['free']['mapping']['worlds']],
                          ['m1_world.world', 'm1_world_v2.world', 'demo_two_floor.world', 'open.world'])
         self.assertEqual(catalog['free']['mapping']['defaults']['world'], 'm1_world.world')
-        self.assertTrue(tool['supports_voxel'])
+        self.assertNotIn('supports_voxel', tool)
         specs = sim_tools.TOOL_SPECS
         self.assertEqual(set(specs), {'mapping_save', 'stairstudy', 'loc_sim_hdl'})
 
@@ -174,12 +169,12 @@ class SimToolExecutionTest(unittest.TestCase):
                     mock.patch.object(agent.sim_tools, 'execute_tool',
                                       return_value={'ok': True, 'tool': 'mapping_save',
                                                     'duration_s': 5.0, 'record_bag': False,
-                                                    'voxel_stream': False, 'failures': [],
+                                                    'failures': [],
                                                     'logs': {}, 'stop_results': []}):
                 code, payload = agent.launch_sim_tool_task('127.0.0.1', {
                     'idempotency_key': 'key-tool-launch-01',
                     'tool': 'mapping_save', 'duration_s': 5,
-                    'record_bag': False, 'voxel_stream': False,
+                    'record_bag': False,
                     'task_kind': 'free_mapping', 'task_id': 'free_mapping_mapping_save',
                     'task_label': '自由建图测试 / mapping_save',
                 })
@@ -201,7 +196,7 @@ class SimToolExecutionTest(unittest.TestCase):
                 code2, payload2 = agent.launch_sim_tool_task('127.0.0.1', {
                     'idempotency_key': 'key-tool-launch-01',
                     'tool': 'mapping_save', 'duration_s': 5,
-                    'record_bag': False, 'voxel_stream': False,
+                    'record_bag': False,
                     'task_kind': 'free_mapping', 'task_id': 'free_mapping_mapping_save',
                     'task_label': '自由建图测试 / mapping_save',
                 })
@@ -230,7 +225,7 @@ class SimToolApiTest(AgentServerTestCase):
         self.assertEqual(code, 404, payload)
         code, payload = request('GET', self.base + '/api/health')
         self.assertEqual(code, 200)
-        self.assertEqual(payload.get('sim_tools'), 7)
+        self.assertEqual(payload.get('sim_tools'), 6)
         self.assertNotIn('stacks', payload)
         code, payload = request('POST', self.base + '/api/tasks/runs/run-missing-00000000/stop', {})
         self.assertEqual(code, 404, payload)

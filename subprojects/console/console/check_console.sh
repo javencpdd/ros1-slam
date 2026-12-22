@@ -25,13 +25,6 @@ if curl -fsS --max-time 2 http://127.0.0.1:8780/api/health >/dev/null 2>&1; then
     && ok 'agent /api/tasks/catalog' || bad 'agent /api/tasks/catalog'
   curl -fsS --max-time 2 http://127.0.0.1:8780/api/whoami >/dev/null 2>&1 \
     && ok 'agent /api/whoami' || bad 'agent /api/whoami'
-  if curl -fsS --max-time 2 http://127.0.0.1:8780/api/voxels/meta >/dev/null 2>&1; then
-    ok 'agent /api/voxels/meta'
-    curl -fsS --max-time 2 http://127.0.0.1:8780/api/voxels/latest >/dev/null 2>&1 \
-      && ok 'agent /api/voxels/latest' || bad 'agent /api/voxels/latest'
-  else
-    echo 'SKIP  agent /api/voxels（voxel_stream 未运行或无快照）'
-  fi
 else
   bad 'agent /api/health（bash console/start_agent.sh --start）'
 fi
@@ -52,7 +45,7 @@ if command -v node >/dev/null; then
   node "$ROOT/console/test_map_pick.js" >/dev/null 2>&1 \
     && ok 'map pick tests' || bad 'map pick tests'
 fi
-python3 -m py_compile "$ROOT/console/agent.py" "$ROOT/console/voxel_stream.py" \
+python3 -m py_compile "$ROOT/console/agent.py" \
   "$ROOT/console/bt_tree.py" "$ROOT/console/capability.py" \
   "$ROOT/console/capability_runner.py" "$ROOT/console/route_planner.py" "$ROOT/console/scenarios.py" \
   "$ROOT/console/r5_tasks.py" "$ROOT/console/test_tasks.py" "$ROOT/console/live_telemetry.py" \

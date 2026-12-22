@@ -134,9 +134,6 @@ def _sim_tool_params(tool):
     if spec['supports_bag']:
         params.append({'id': 'record_bag', 'label': '同时录制 bag（data/bags）',
                        'type': 'bool', 'default': False})
-    if spec['supports_voxel']:
-        params.append({'id': 'voxel_stream', 'label': '启动服务端体素（3D 点云页）',
-                       'type': 'bool', 'default': False})
     return params
 
 
@@ -226,7 +223,6 @@ def free_catalog(root=None):
             'manual': False,
             'duration_s': 15,
             'record_bag': False,
-            'voxel_stream': False,
         },
     }
     localization = {
@@ -242,7 +238,7 @@ def free_catalog(root=None):
             {'id': 'navigation', 'label': '自由导航测试', 'enabled': True,
              'description': '场景/地图、初始点/目标点、算法与 BT 编排'},
             {'id': 'mapping', 'label': '自由建图测试', 'enabled': True,
-             'description': '建图保存配置、手动开始/结束或运行时长、bag/体素；无目标点/BT'},
+             'description': '建图保存配置、手动开始/结束或运行时长、bag；无目标点/BT'},
             {'id': 'localization', 'label': '自由定位测试', 'enabled': False,
              'reason': FREE_LOCALIZATION_REASON},
         ],
@@ -356,7 +352,6 @@ def prepare_dispatch(body, root=None):
                 'tool': tool,
                 'duration_s': params.get('duration_s'),
                 'record_bag': params.get('record_bag', False),
-                'voxel_stream': params.get('voxel_stream', False),
             })
         except ValueError as error:
             raise TaskError(str(error)) from error
@@ -384,7 +379,7 @@ FREE_NAV_FIELDS = frozenset((
     'algorithms', 'bt_tree', 'visualize'))
 FREE_MAPPING_FIELDS = frozenset((
     'flow', 'test_type', 'idempotency_key', 'tool', 'world', 'manual', 'duration_s',
-    'record_bag', 'voxel_stream'))
+    'record_bag'))
 
 
 def _reject_free_fields(body, allowed, test_type):
@@ -414,12 +409,10 @@ def _prepare_free_mapping(body, key, root):
     if not manual and duration is not None and not (5 <= duration <= 300):
         raise TaskError('duration_s must be in 5..300')
     record_bag = _bool(body.get('record_bag', mapping['defaults']['record_bag']), 'record_bag')
-    voxel_stream = _bool(body.get('voxel_stream', mapping['defaults']['voxel_stream']),
-                         'voxel_stream')
     world = body.get('world', mapping['defaults']['world'])
     payload = {
         'tool': tool, 'world': world, 'manual': manual,
-        'record_bag': record_bag, 'voxel_stream': voxel_stream,
+        'record_bag': record_bag,
     }
     if duration is not None:
         payload['duration_s'] = duration

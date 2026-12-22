@@ -64,7 +64,7 @@
             <label hidden>z <input id="goal-z" type="number" step="0.01" value="0.00"></label>
             <label hidden>yaw° <input id="goal-yaw" type="number" step="1" value="0"></label>
           </div>
-          <div class="notice"><b>视图说明</b>：地图卡仅作俯视预览、不直接发送目标；在「② 自由场景测试」选择匹配的支撑图后，点击支撑图会把 x,y 与支撑面 z 回填到目标点输入框（参考预览不可设点，地图外/非支撑面/障碍物包络点击拒绝，yaw 保留原值）；3D 场景在
+          <div class="notice"><b>视图说明</b>：地图卡仅作俯视预览、不直接发送目标；在「② 自由场景测试」选择匹配的支撑图后，点击支撑图会把 x,y 与支撑面 z 回填到目标点输入框（参考预览不可设点，地图外/非支撑面/障碍物包络点击拒绝，yaw 保留原值）；3D 实体场景在
             <button id="view-3d-jump" class="linkbtn">“Gazebo 视图与遥控”板块</button>。<br>
             <b>执行边界</b>：本页仅作只读地图/参考预览，手动目标与发送已停用；目标接口保留 <code>/nav/bt/goal</code> 仅供外部作业环境参考。
             固定/自由测试任务请在「① 固定测试任务」或「② 自由场景测试」下发，任务执行器内部管理 x86 仿真启停与清理；formal/EVT/真机仍走作业单 CLI。</div>
@@ -154,14 +154,13 @@
           <div id="free-pcd-catalog" class="map-meta">加载中…</div>
         </section>
         <section class="card" id="free-mapping-card">
-          <h2>自由建图测试 <span class="hint">手动开始/结束或定时；世界 + 建图保存 + bag / 体素；m1 走廊自动行驶；无目标点与 BT</span></h2>
+          <h2>自由建图测试 <span class="hint">手动开始/结束或定时；世界 + 建图保存 + bag；m1 走廊自动行驶；无目标点与 BT</span></h2>
           <div class="toolbar">
             <label>建图配置 <select id="free-mapping-type"></select></label>
             <label>仿真世界 <select id="free-mapping-world"></select></label>
             <label><input type="checkbox" id="free-mapping-manual" checked> 手动结束（不限定运行时长）</label>
             <label>运行时长 s <input id="free-mapping-duration" type="number" min="5" max="300" step="1" value="15" style="width:80px"></label>
             <label><input type="checkbox" id="free-mapping-bag"> 同时录制 bag</label>
-            <label><input type="checkbox" id="free-mapping-voxel"> 启动服务端体素</label>
           </div>
           <div class="toolbar">
             <button id="free-mapping-dispatch" class="primary">开始建图</button>
@@ -174,7 +173,7 @@
           <pre class="log" id="free-mapping-log" aria-live="polite"></pre>
           <div class="notice"><b>自由建图测试边界</b>：建图并保存 PCD 使用 <code>sim_m1 + mapping_save</code>（super_lio），可选仿真世界；<code>m1_world</code>/<code>m1_world_v2</code> 会追加 <code>mapping_drive</code> 自动前进 2.5 m 后掉头返回，其它世界不自动行驶。停机时自动保存到
             <code>data/maps/collections/&lt;世界&gt;/mapYYYYMMDDNN/</code>（含 <code>map.pcd</code> 与 <code>info.json</code>；如 2026-12-01 第 1 张为 <code>map2026121101</code>），不自动登记规划地图 registry；bag 写入 <code>data/bags/</code>；
-            服务端体素供「③ Gazebo 视图与遥控」3D 点云源使用。PCD 地图在「PCD 地图」卡片点击「转为导航地图」后离线转成 support_map、登记 <code>data/maps/registry.json</code> 并生成 BT 应用，随后出现在自由导航测试场景中；只做 x86 仿真，真机/ARM NOT_RUN。建图测试不接收初始点/目标点/算法/BT；默认手动模式点击「开始建图」运行、点击「结束建图并保存」停止并归档 PCD；取消勾选手动则按运行时长自动停止；运行期间不提供常驻栈。</div>
+            PCD 地图在「PCD 地图」卡片点击「转为导航地图」后离线转成 support_map、登记 <code>data/maps/registry.json</code> 并生成 BT 应用，随后出现在自由导航测试场景中；只做 x86 仿真，真机/ARM NOT_RUN。建图测试不接收初始点/目标点/算法/BT；默认手动模式点击「开始建图」运行、点击「结束建图并保存」停止并归档 PCD；取消勾选手动则按运行时长自动停止；运行期间不提供常驻栈。</div>
         </section>
         <section class="card" id="free-localization-card">
           <h2>自由定位测试 <span class="hint">暂未开放：无自由定位测试适配器</span></h2>
@@ -199,33 +198,17 @@
     <div class="panel-grid">
       <div class="col">
         <section class="card" id="gazebo-view-card">
-          <h2>3D 场景 / Gazebo 可视 <span class="hint">实体世界 + 点云；拖拽旋转 / 滚轮缩放</span></h2>
-          <details class="cloud" id="cloud-wrap" open>
-            <summary id="cloud-summary">3D 场景（3D 全链可视化 / 点云 / 实体世界；拖拽旋转 / 滚轮缩放）</summary>
+          <h2>3D 场景 / Gazebo 实体可视 <span class="hint">实体世界 + 机器人位姿/路径；拖拽旋转 / 滚轮缩放</span></h2>
+          <details class="cloud" id="scene3d-wrap" open>
+            <summary id="scene3d-summary">3D 场景（实体世界 / 机器人位姿 / 路径；拖拽旋转 / 滚轮缩放）</summary>
             <div class="cloud-toolbar">
               <label>世界 <select id="world-scene"><option value="">不加载实体</option></select></label>
-              <label>图层 <select id="cloud-layer">
-                <option value="both">点云 + 实体</option>
-                <option value="solid">仅实体</option>
-                <option value="cloud">仅点云</option>
-              </select></label>
-              <label>数据源 <select id="cloud-source">
-                <option value="browser">浏览器抽稀（≤8000 点）</option>
-                <option value="server">服务端体素（leaf 0.10 m）</option>
-              </select></label>
-              <select id="cloud-topic">
-                <option value="/cloud_registered">/cloud_registered（super-lio）</option>
-                <option value="/rslidar_points">/rslidar_points（原始）</option>
-              </select>
-              <button id="cloud-live">订阅实时点云</button>
-              <button id="cloud-reset">重置视角</button>
-              <span class="pill" id="cloud-live-state">离线</span>
-              <span class="mono" id="cloud-live-rate"></span>
+              <button id="scene3d-reset">重置视角</button>
             </div>
-            <canvas id="cloud-canvas" width="760" height="420"></canvas>
-            <p class="cloud-hint" id="cloud-hint">实体取自 Gazebo SDF 的 box/DAE 几何；点云可来自地图样本、rosbridge 实时流或服务端体素快照。机器人按 Gazebo 方盒载体绘制（0.42×0.31×0.22，无腿）；狗模型只在 MuJoCo/真机。任务仍用地图栅格预览。</p>
+            <canvas id="scene3d-canvas" width="760" height="420"></canvas>
+            <p class="cloud-hint" id="scene3d-hint">实体取自 Gazebo SDF 的 box/DAE 几何；机器人按 Gazebo 方盒载体绘制（0.42×0.31×0.22，无腿）；狗模型只在 MuJoCo/真机。点云与建图快照请在 Foxglove 中查看。</p>
           </details>
-          <div class="notice"><b>Gazebo 画面提示</b>：网页内建 3D 场景可看实体世界/点云/机器人位姿；宿主原生 Gazebo 窗口、RViz、MuJoCo 桌面见本页“本机桌面”与本机命令。</div>
+          <div class="notice"><b>Gazebo 画面提示</b>：网页内建 3D 场景可看实体世界与机器人位姿/路径；点云在 Foxglove 查看；宿主原生 Gazebo 窗口、RViz、MuJoCo 桌面见本页“本机桌面”与本机命令。</div>
         </section>
 
         <section class="card" id="local-card">
@@ -257,7 +240,7 @@
               <code>cd /home/jack/ysc-code/ros1-slam  # 仅通过本地终端或 SSH</code>
             </div>
           </div>
-          <div class="notice" id="local-note">远程可用：地图/任务/监控/遥控/白名单栈/点云/体素；本机专用：原生 GUI、宿主 shell、文件上传。</div>
+          <div class="notice" id="local-note">远程可用：地图/任务/监控/遥控/白名单栈；本机专用：原生 GUI、宿主 shell、文件上传。</div>
         </section>
       </div>
 
@@ -300,7 +283,7 @@
         <section class="card" id="viz-card">
           <h2>可视化后端 <span class="hint">网页内建 / Foxglove 二选一</span></h2>
           <div class="kv"><span>后端</span><span><select id="viz-backend">
-            <option value="web">网页内建（本页 3D / 点云）</option>
+            <option value="web">网页内建（本页 3D 实体）</option>
             <option value="foxglove">Foxglove（关本页重载）</option>
           </select></span></div>
           <div id="foxglove-guide" hidden>
@@ -308,7 +291,7 @@
               <li>保持 rosbridge 在线（Foxglove 走的就是它）：<code id="foxglove-ws">ws://127.0.0.1:9090</code></li>
               <li>Foxglove 里 <b>Open connection → Rosbridge (ROS 1)</b>（不要选 Foxglove WebSocket），填上面的地址。</li>
               <li>导入布局模板：<a id="foxglove-layout" href="/docker/foxglove/ros1_slam_sim_layout.json" target="_blank" rel="noopener">ros1_slam_sim_layout.json</a>（建图快照）/ <a href="/docker/foxglove/ros1_slam_scan_layout.json" target="_blank" rel="noopener">ros1_slam_scan_layout.json</a>（SCAN：<code>/cloud_registered</code>＋阶段标记＋路径＋BT Raw）。</li>
-              <li>切到本模式时网页已停：服务端体素流、实时点云订阅、3D 渲染、<code>/tf</code> 等监视订阅；只留 <code>/nav/bt/status</code> 驱动上方 BT 阶段条。</li>
+              <li>切到本模式时网页已停：3D 实体渲染、<code>/tf</code> 等监视订阅；只留 <code>/nav/bt/status</code> 驱动上方 BT 阶段条。</li>
               <li>桥连的域要一致：当前 rosbridge 连控制台域 11312；真机换桥的 master（见 <code>docker/foxglove/README.md</code>）。</li>
               <li>本地 Foxglove 桌面版可直接 <b>Open file</b> 打开 PCD：见「② 自由场景测试 → PCD 地图 → PCD 目录」，其中按对应 Gazebo 地图列出 `data/maps/collections/<世界>/mapYYYYMMDDNN/map.pcd` 的本地路径与目录，可一键复制路径。</li>
             </ol>
@@ -467,12 +450,12 @@
             <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”；Console agent 可访问（页面来自任务台服务）。本 Console 仅面向 x86 仿真测试，不含真机栈。</li>
             <li><b>跑测试任务</b>：到「① 固定测试任务」选 two_floor、P4 HDL、R5 或 x86 观察任务，点下发；到「② 自由场景测试」分别使用自由导航测试、自由建图测试（定位测试暂未开放），任务按隔离/受管流程自动启停并落日志。</li>
             <li><b>选图/看预览</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code> 与本地转换的 <code>selfbuilt_*</code>）与参考预览；支撑图可在自由场景中点击回填目标点，手动目标/发送已停用，参考预览不可设点。</li>
-            <li><b>看 3D / 监控</b>：到“③ Gazebo 视图与遥控”看 3D 实体/点云、BT 树状态与车辆过程；固定/自由任务勾选可视化后用 live 快照显示过程。</li>
-            <li><b>建图/录包/体素</b>：在“② 自由场景测试”的「自由建图测试」中选择建图配置并保存 PCD，按需勾选录制 bag/服务端体素；运行时长到期自动停止清理；定位测试暂未开放。</li>
+            <li><b>看 3D / 监控</b>：到“③ Gazebo 视图与遥控”看 3D 实体世界、机器人位姿/路径、BT 树状态与车辆过程；点云在 Foxglove 查看；固定/自由任务勾选可视化后用 live 快照显示过程。</li>
+            <li><b>建图/录包</b>：在“② 自由场景测试”的「自由建图测试」中选择建图配置并保存 PCD，按需勾选录制 bag；点击开始建图/结束建图并保存（或定时运行）；定位测试暂未开放。</li>
             <li><b>MuJoCo/ONNX</b>：到“④ MuJoCo / ONNX 策略”查看本机演示启动/检查/停止命令与资产边界；MuJoCo 只在宿主桌面运行。</li>
             <li><b>本机专用</b>：Gazebo/RViz/MuJoCo、宿主 shell 在远程灰化锁定，需在宿主桌面执行；真机不在本 Console 范围内。</li>
           </ol>
-          <p class="sec-desc"><b>主图/3D 场景</b>：主图是地图或参考预览的只读俯视预览；3D 实体/点云在“Gazebo 视图与遥控”板块。</p>
+          <p class="sec-desc"><b>主图/3D 场景</b>：主图是地图或参考预览的只读俯视预览；3D 实体世界/机器人位姿在“Gazebo 视图与遥控”板块；点云由 Foxglove 查看。</p>
         </details>
       </div>
     </div>

@@ -53,7 +53,6 @@ import test_tasks
 ROOT = paths.REPO_ROOT
 STACKS_FILE = HERE / 'stacks.json'
 OPS_DIR = HERE / 'ops'
-VOXEL_DIR = paths.DATA_DIR / 'voxels'
 DIR = str(paths.RUN_DIR)
 LOCK = threading.RLock()
 UI_DIR = HERE / 'ui'
@@ -635,7 +634,6 @@ def launch_sim_tool_task(client, request):
             'task_label': request.get('task_label') or '',
             'tool': validated['tool'], 'duration_s': validated['duration_s'],
             'record_bag': validated['record_bag'],
-            'voxel_stream': validated['voxel_stream'],
             'visualize': False,
             'command': 'internal sim_tool %s (%s)' % (
                 validated['tool'],
@@ -1858,32 +1856,6 @@ class Handler(BaseHTTPRequestHandler):
                 'capabilities': {'task_api': True, 'teleop': False,
                                  'note': 'browser writes disabled; teleop needs a separate authorized session'},
             })
-            return
-        if parts == ['api', 'voxels', 'meta']:
-            path = VOXEL_DIR / 'meta.json'
-            if not path.exists():
-                self._json(404, {'ok': False,
-                                 'error': 'no voxel snapshot; enable voxel_stream in a free simulation tool task'})
-                return
-            try:
-                payload = json.loads(path.read_text(encoding='utf-8'))
-            except (OSError, ValueError) as error:
-                self._json(500, {'ok': False, 'error': str(error)})
-                return
-            self._json(200, payload)
-            return
-        if parts == ['api', 'voxels', 'latest']:
-            path = VOXEL_DIR / 'latest.bin'
-            if not path.exists():
-                self._json(404, {'ok': False,
-                                 'error': 'no voxel snapshot; enable voxel_stream in a free simulation tool task'})
-                return
-            try:
-                body = path.read_bytes()
-            except OSError as error:
-                self._json(500, {'ok': False, 'error': str(error)})
-                return
-            self._binary(200, body)
             return
         self._json(404, {'ok': False, 'error': 'not found'})
 

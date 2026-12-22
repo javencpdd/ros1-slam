@@ -120,22 +120,6 @@
       ]
     },
     {
-      "name": "voxel_stream",
-      "label": "服务端体素流（console）",
-      "category": "demo",
-      "container": "ros1-slam-sim-viz",
-      "master": "http://roscore:11312",
-      "world": "—",
-      "cmd": "python3 /opt/ros1-slam/subprojects/console/console/voxel_stream.py --leaf 0.10 --rate 2 --out /opt/ros1-slam/data/console/voxels",
-      "description": "订阅 /cloud_registered 与 /rslidar_points，体素下采样后写 data/console/voxels/latest.bin + meta.json；控制台按二进制拉取。",
-      "stop_timeout": 10,
-      "notes": "服务端体素；需提供 lidar 的 world 栈（sim_m1/stairstudy）；/cloud_registered 优先，1.5 s 无消息回退 /rslidar_points（传感器系）。不写正式判据。",
-      "pid_match": "voxel_stream.py",
-      "requires_world": [
-        "lidar"
-      ]
-    },
-    {
       "name": "loc_sim_hdl",
       "label": "定位测试（HDL 仿真，采集 PCD）",
       "category": "demo",

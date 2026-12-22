@@ -269,7 +269,6 @@ def save_mapping_capture(root, saved_rel, request, run_id=''):
         'tool': request.get('tool') or 'mapping_save',
         'duration_s': request.get('duration_s'),
         'record_bag': bool(request.get('record_bag')),
-        'voxel_stream': bool(request.get('voxel_stream')),
         'run_id': run_id or '',
         'frame': 'camera_init',
         'frame_transform': '0,0,0.45,0,15.0',

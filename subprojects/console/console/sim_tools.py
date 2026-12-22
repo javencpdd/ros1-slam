@@ -2,7 +2,7 @@
 
 Only task catalog entries can invoke these profiles; there is no public stack
 start/stop endpoint.  Each run starts the required simulation profile, waits
-for the declared duration, records optional bag/voxel tools, then stops in
+for the declared duration, records optional bag tools, then stops in
 reverse order.  Real-robot profiles are intentionally absent.
 """
 from __future__ import annotations
@@ -26,7 +26,6 @@ TOOL_SPECS = {
         'motion_stack': 'mapping_drive',
         'motion_worlds': ('m1_world.world', 'm1_world_v2.world'),
         'supports_bag': True,
-        'supports_voxel': True,
         'default_duration_s': 15,
         'supports_manual': True,
         'worlds': MAPPING_WORLDS,
@@ -37,7 +36,6 @@ TOOL_SPECS = {
         'description': '启动统一测试场 test_yard（8 件单资产同场）并记录，不判正式 PASS',
         'stacks': ('stairstudy',),
         'supports_bag': True,
-        'supports_voxel': False,
         'default_duration_s': 15,
     },
     'loc_sim_hdl': {
@@ -45,7 +43,6 @@ TOOL_SPECS = {
         'description': '启动 HDL 仿真定位链并观测 /hdl_odom、/hdl_odom_gated 与日志；R5-01 发散阻塞在册，不代表定位通过',
         'stacks': ('loc_sim_hdl',),
         'supports_bag': True,
-        'supports_voxel': True,
         'default_duration_s': 15,
     },
 }
@@ -56,7 +53,6 @@ def tool_options():
     for tool, spec in TOOL_SPECS.items():
         option = {'id': tool, 'label': spec['label'],
                   'supports_bag': spec['supports_bag'],
-                  'supports_voxel': spec['supports_voxel'],
                   'default_duration_s': spec['default_duration_s']}
         if spec.get('supports_manual'):
             option['supports_manual'] = True
@@ -91,19 +87,15 @@ def validate_tool_request(request):
         if not (5 <= duration <= 300):
             raise ValueError('duration_s must be in 5..300')
     record_bag = request.get('record_bag', False)
-    voxel_stream = request.get('voxel_stream', False)
-    if not isinstance(record_bag, bool) or not isinstance(voxel_stream, bool):
-        raise ValueError('record_bag/voxel_stream must be booleans')
+    if not isinstance(record_bag, bool):
+        raise ValueError('record_bag must be a boolean')
     if record_bag and not spec['supports_bag']:
         raise ValueError('record_bag is not supported by %s' % tool)
-    if voxel_stream and not spec['supports_voxel']:
-        raise ValueError('voxel_stream is not supported by %s' % tool)
     result = {
         'tool': tool,
         'manual': manual,
         'duration_s': duration,
         'record_bag': record_bag,
-        'voxel_stream': voxel_stream,
     }
     if spec.get('worlds'):
         allowed = {item['id'] for item in spec['worlds']}
@@ -128,18 +120,15 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
         order.append(spec['motion_stack'])
     if validated['record_bag']:
         order.append('bag_record')
-    if validated['voxel_stream']:
-        order.append('voxel_stream')
     for name in order:
         if name not in stacks:
             raise ValueError('simulation stack missing: %s' % name)
     started = []
     failures = []
     stop_results = []
-    log('tool=%s world=%s manual=%s duration_s=%s record_bag=%s voxel_stream=%s'
+    log('tool=%s world=%s manual=%s duration_s=%s record_bag=%s'
         % (tool, validated.get('world') or '—', validated['manual'],
-           validated['duration_s'], validated['record_bag'],
-           validated['voxel_stream']))
+           validated['duration_s'], validated['record_bag']))
     try:
         for name in order:
             selected_world = (validated.get('world')
@@ -184,7 +173,6 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
         'manual': validated['manual'],
         'duration_s': validated['duration_s'],
         'record_bag': validated['record_bag'],
-        'voxel_stream': validated['voxel_stream'],
         'stacks': order,
         'stop_results': stop_results,
         'failures': failures,

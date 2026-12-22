@@ -50,7 +50,7 @@ def make_collection_map(root, world_dir='m1_world', world_file='m1_world.world',
         'pcd': 'map.pcd', 'points': points, 'bytes': len(data),
         'sha256': hashlib.sha256(data).hexdigest(), 'source': source,
         'tool': 'mapping_save', 'duration_s': 15, 'record_bag': False,
-        'voxel_stream': False, 'run_id': 'run-fixture',
+        'run_id': 'run-fixture',
         'frame': 'camera_init', 'frame_transform': '0,0,0.45,0,15.0',
         'created_at': '2026-12-22T12:00:00',
     }
@@ -149,7 +149,7 @@ class PcdCollectionTests(unittest.TestCase):
                 info = selfbuilt_maps.save_mapping_capture(
                     root, staging_rel,
                     {'world': 'm1_world.world', 'tool': 'mapping_save',
-                     'duration_s': 15, 'record_bag': False, 'voxel_stream': True},
+                     'duration_s': 15, 'record_bag': False},
                     run_id='run-%d' % index)
                 expected = 'm1_world/map%s%02d' % (day, index)
                 self.assertEqual(info['map_id'], expected)
@@ -165,7 +165,6 @@ class PcdCollectionTests(unittest.TestCase):
                 self.assertEqual(saved['points'], 4)
                 self.assertEqual(saved['sha256'], hashlib.sha256(pcd_bytes(4)).hexdigest())
                 self.assertEqual(saved['run_id'], 'run-%d' % index)
-                self.assertTrue(saved['voxel_stream'])
                 self.assertEqual(saved['frame_transform'], '0,0,0.45,0,15.0')
                 self.assertEqual(info['path'],
                                  'data/maps/collections/m1_world/map%s%02d/map.pcd' % (day, index))
@@ -430,9 +429,8 @@ class PreviewIndexTests(unittest.TestCase):
             info = module.support_preview(map_path, 'selfbuilt_preview')
             self.assertEqual(info['width'], 20)
             self.assertEqual(info['height'], 20)
-            points = json.loads((root / 'assets/maps/selfbuilt_preview.points.json')
-                                .read_text(encoding='utf-8'))['points']
-            self.assertEqual(points, [[0.55, 0.55, 0.0]])
+            self.assertNotIn('points3d', info)
+            self.assertFalse((root / 'assets/maps/selfbuilt_preview.points.json').exists())
 
 
 class SelfbuiltApiTest(AgentServerTestCase):

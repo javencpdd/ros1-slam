@@ -13,7 +13,6 @@ console/stacks.json       # 13 栈白名单（场景/建图 super_lio 默认/定
 console/scenarios.json    # 场景测试下发白名单（two_floor / P4 HDL、算法/BT 树/用例/模式）
 console/scenarios.py      # 场景目录校验与白名单命令构建
 console/world_registry.json
-console/voxel_stream.py   # /cloud_registered → data/console/voxels
 console/ops/              # build_maps_index.py / build_world_scenes.py（生成 ui/assets）
 console/test_*.py|js      # 契约/体素/任务事件/BT 配置
 ```
@@ -33,7 +32,6 @@ console/test_*.py|js      # 契约/体素/任务事件/BT 配置
 ./console/start_agent.sh          # :8780
 python3 console/test_agent_contract.py
 python3 console/test_scenarios_api.py
-python3 console/test_voxel_stream.py
 python3 console/test_bt_config.py
 node console/test_mission_events.js
 make release                      # dist/ros1-slam-console-<version>.tar.gz + manifest.json

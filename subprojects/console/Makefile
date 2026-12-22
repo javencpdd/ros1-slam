@@ -7,7 +7,6 @@ PYTHON ?= python3
 .PHONY: test release clean
 
 test:
-	$(PYTHON) -B $(CONSOLE)/test_voxel_stream.py
 	$(PYTHON) -B $(CONSOLE)/test_agent_contract.py
 	$(PYTHON) -B $(CONSOLE)/test_bt_config.py
 	node $(CONSOLE)/test_mission_events.js

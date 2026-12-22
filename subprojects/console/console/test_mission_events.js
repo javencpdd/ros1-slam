@@ -129,10 +129,11 @@ check(html.indexOf('id="viz-backend"') >= 0 &&
       html.indexOf('ros1_slam_sim_layout.json') >= 0,
       'console.html has viz backend switch and Foxglove guide');
 check(js.indexOf('applyVizMode') >= 0 &&
-      js.indexOf('stopServerVoxels') >= 0 &&
       js.indexOf("VIZ_HEAVY_TOPICS") >= 0 &&
-      js.indexOf('/api/stacks') < 0,
-      'console.js stops web-side load when Foxglove mode is chosen');
+      js.indexOf('/api/stacks') < 0 &&
+      js.indexOf('/api/voxels') < 0 &&
+      js.indexOf('stopServerVoxels') < 0,
+      'console.js stops web-side load when Foxglove mode is chosen; no web voxel API');
 // T-20261215-06: 2D MBF removed from the console UI/JS.
 const MB = 'move' + '_base';
 check(html.indexOf(MB) < 0 && js.indexOf(MB) < 0 &&

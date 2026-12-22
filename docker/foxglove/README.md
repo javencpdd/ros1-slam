@@ -7,7 +7,7 @@
 ## 网页端 Foxglove 模式（2026-11-12）
 
 控制台页（`subprojects/console/console/ui/console.html`，agent `:8780/console.html`）的「可视化后端」可切到 `Foxglove（关本页重载）`：
-切换时页面会停浏览器实时点云/3D 渲染与重载监视订阅（`/tf` 等，只留 `/nav/bt/status`；服务端体素流由自由场景工具任务按时长自动收尾），并显示连接
+切换时页面会停 3D 实体渲染与重载监视订阅（`/tf` 等，只留 `/nav/bt/status`；网页端已无实时点云/服务端体素/抽稀），并显示连接
 指引（ws 地址 + 本目录布局模板链接）。**rosbridge 必须保持运行**——Foxglove 经
 它连接（选 Rosbridge (ROS 1)，不是 Foxglove WebSocket；本镜像未装
 `foxglove_bridge`）。实测读数见
