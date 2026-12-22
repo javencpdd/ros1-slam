@@ -109,7 +109,7 @@ def _abs_repo_path(value):
 
 
 def _goal_surface(case, z_value):
-    map_value = scene.scene_map(case == 'blocked')
+    map_value = scene.scene_map()
     matches = [item for item in map_value.get('surfaces', [])
                if abs(float(item['z_reference']) - float(z_value)) <= 0.06]
     if not matches:
@@ -232,13 +232,9 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
                     robot_radius_m=scene.RADIUS + scene.CLEARANCE, robot_height_m=scene.HEIGHT,
                     min_clearance_m=scene.HEIGHT + scene.CLEARANCE,
                     traversability_map=view_value)
-        if case == 'blocked' and not custom:
-            raise ValueError('blocked fixture unexpectedly produced a route')
         result['global_route'] = route
-    except planner_error as error:
-        if (case != 'blocked' or custom) or error.code != 'E_PLAN_NO_ROUTE':
-            raise
-        result['expected_refusal'] = error.code
+    except planner_error:
+        raise
     if view_meta is not None:
         result['traversability_view'] = view_meta
     return result
@@ -283,7 +279,7 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
     for name in ('roscore', 'roslaunch', 'gzserver'):
         if shutil.which(name) is None:
             raise ValueError('prepared x86 ROS1/Gazebo environment missing: ' + name)
-    timeout_s = (20. if case == 'blocked' else 180.) if timeout_s is None else timeout_s
+    timeout_s = 180. if timeout_s is None else timeout_s
     if isinstance(timeout_s, bool) or not math.isfinite(timeout_s) or timeout_s <= 0:
         raise ValueError('timeout must be positive finite seconds')
     preflight = ROOT / 'scripts/verify/nav_window_preflight.sh'
@@ -346,7 +342,7 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
               'files': {key: str(value) for key, value in paths.items()},
               'offline_plan': {'map_sha256': plan['map_sha256'], 'task': plan['task']}}
     try:
-        if app_rc not in (0, 6) or (case != 'blocked' and app_rc != 0):
+        if app_rc != 0:
             raise validation.ValidationError('unexpected app subprocess return code: ' + str(app_rc))
         result['validation'] = validation.validate_trace(
             trace, case, app_result, interactive or rviz, task=plan.get('task'), custom=custom)

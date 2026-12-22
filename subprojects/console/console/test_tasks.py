@@ -18,7 +18,6 @@ TWO_FLOOR_WINDOWS = {
     'upstairs': 'T20261219-BT-upstairs',
     'downstairs': 'T20261219-BT-downstairs',
     'upper_detour': 'T20261219-BT-upper_detour',
-    'blocked': 'T20261219-BT-blocked',
 }
 BT_TREES = ('navigate_with_planner.xml',)
 def _scenario_options(scenario_id, role):
@@ -38,7 +37,6 @@ TWO_FLOOR_TASKS = [
     ('two_floor_upstairs', 'upstairs', 'two_floor / upstairs（上楼）', [5.0, 1.0, 0.0, 0.0]),
     ('two_floor_downstairs', 'downstairs', 'two_floor / downstairs（下楼）', [-6.0, 1.0, 1.1, 0.0]),
     ('two_floor_upper_detour', 'upper_detour', 'two_floor / upper_detour（上层绕行）', [-4.5, -3.0, 1.1, 0.0]),
-    ('two_floor_blocked', 'blocked', 'two_floor / blocked（堵塞预期拒绝）', [5.0, 1.0, 0.0, 0.0]),
 ]
 
 
@@ -153,7 +151,6 @@ def _fixed_tasks():
         })
     for task_id, tool in (
             ('sim_world_test_yard', 'stairstudy'),
-            ('sim_world_nist_s020x170', 'sim_nist_s020x170'),
             ('loc_sim_hdl', 'loc_sim_hdl')):
         spec = sim_tools.TOOL_SPECS[tool]
         tasks.append({
@@ -197,16 +194,6 @@ def free_catalog(root=None):
                              [-6.9, -2.9, 1.1, 0.0]],
              'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
              'default_goal_pose': [-5.9, 1.1, 1.1, 0.0],
-             'envelope': dict(TWO_FLOOR_ENVELOPE)},
-            {'id': 'two_floor_blocked', 'name': 'two_floor_blocked',
-             'label': 'two_floor_nav / blocked（堵塞反例）',
-             'base_case': 'blocked', 'map_id': 'two_floor_blocked', 'world': 'blocked.world',
-             'initial_points': [[5.0, 1.0, 0.0, 0.0], [2.0, -2.0, 0.0, 0.0],
-                                [5.0, 3.0, 0.0, 0.0]],
-             'goal_points': [[-2.0, -2.0, 0.0, 0.0], [2.0, -2.0, 0.0, 0.0],
-                             [4.0, 3.0, 0.0, 0.0]],
-             'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
-             'default_goal_pose': [-2.0, -2.0, 0.0, 0.0],
              'envelope': dict(TWO_FLOOR_ENVELOPE)},
         ],
         'algorithms': {

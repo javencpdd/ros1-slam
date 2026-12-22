@@ -36,16 +36,17 @@ class WorldRegistryTest(unittest.TestCase):
 
     def test_registry_self_check(self):
         self.assertEqual(REG.check_registry(self.registry), [])
-        self.assertEqual(len(self.worlds), 8)
+        self.assertEqual(len(self.worlds), 5)
         self.assertEqual(len(self.registry.get('fixture_worlds', [])), 9)
-        self.assertEqual(len(self.registry.get('legacy_worlds', [])), 4)
+        self.assertEqual(len(self.registry.get('legacy_worlds', [])), 3)
         self.assertIn('test_yard', self.worlds)
-        self.assertIn('nist_stairs_120_s020x170', self.worlds)
         self.assertNotIn('nist_stairs_120', self.worlds)
         self.assertTrue(all(item['id'].startswith('stair_lab_')
                             for item in self.registry['fixture_worlds']))
-        self.assertIn('ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120.world',
-                      {item['path'] for item in self.registry['legacy_worlds']})
+        for removed in ('blocked', 'ramp_scan10', 'nist_stairs_120_s020x170'):
+            self.assertNotIn(removed, self.worlds)
+        self.assertIn('ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/open.world',
+                      {item['path'] for item in self.registry['worlds']})
         self.assertEqual(REG.map_bindings(self.registry)['two_floor_nav']['world_id'], 'open')
 
     def test_all_world_files_classified(self):
@@ -57,7 +58,7 @@ class WorldRegistryTest(unittest.TestCase):
         registered = {w['path'] for w in self.registry['worlds']}
         fixtures = {w['path'] for w in self.registry.get('fixture_worlds', [])}
         legacy = {w['path'] for w in self.registry.get('legacy_worlds', [])}
-        self.assertEqual(len(files), 21)
+        self.assertEqual(len(files), 17)
         self.assertEqual(set(files), registered | fixtures | legacy)
         self.assertFalse(registered & fixtures)
         self.assertFalse(registered & legacy)
@@ -89,7 +90,6 @@ class WorldRegistryTest(unittest.TestCase):
             self.assertEqual(self.maps[map_id]['kind'], 'support_map')
             self.assertTrue(self.maps[map_id].get('navigable', True))
         self.assertEqual(self.maps['two_floor_nav']['world_id'], 'open')
-        self.assertEqual(self.maps['nist_stairs']['world_id'], 'nist_stairs_120_s020x170')
         self.assertNotEqual(self.maps['two_floor_nav']['world_id'], 'demo_two_floor')
         # 2026-12-11（T-20261211-15）：PCD 面已清空（T-20261211-05），PCD 派生绑定随之下线；
         # 注册表与派生 maps.json 均不得再出现这些死 id。
@@ -97,12 +97,12 @@ class WorldRegistryTest(unittest.TestCase):
             self.assertNotIn(dead, bindings)
             self.assertNotIn(dead, self.maps)
         # T-20261215-06：每个登记 world 恰好一个地图/参考预览条目；无支撑图世界为只读参考预览。
-        # T-20261215-07：展示面收敛为 8 个 world（2 support_map + 6 reference_preview）。
+        # 2026-12-23：blocked/ramp_scan10/NIST 移除后 5 个 world（1 support_map + 4 reference_preview）。
         world_ids = sorted(item['world_id'] for item in self.maps.values())
         self.assertEqual(world_ids, sorted(self.worlds))
-        self.assertEqual(len(self.maps), 8)
-        self.assertEqual(sum(1 for item in self.maps.values() if item['kind'] == 'support_map'), 2)
-        self.assertEqual(sum(1 for item in self.maps.values() if item['kind'] == 'reference_preview'), 6)
+        self.assertEqual(len(self.maps), 5)
+        self.assertEqual(sum(1 for item in self.maps.values() if item['kind'] == 'support_map'), 1)
+        self.assertEqual(sum(1 for item in self.maps.values() if item['kind'] == 'reference_preview'), 4)
         ui = CONSOLE / 'ui'
         supports = set(bindings)
         for map_id, item in self.maps.items():
@@ -114,7 +114,7 @@ class WorldRegistryTest(unittest.TestCase):
             self.assertIn('非规划底图', item['notes'])
             self.assertTrue((ui / item['preview']).is_file(), item['preview'])
             self.assertNotIn(item['world_id'], {b['world_id'] for b in bindings.values()})
-        for wid in ('open', 'nist_stairs_120_s020x170'):
+        for wid in ('open',):
             self.assertTrue(any(item['world_id'] == wid and item['kind'] == 'support_map'
                                 for item in self.maps.values()), wid)
 
@@ -134,8 +134,8 @@ class WorldRegistryTest(unittest.TestCase):
             if stack.get('world') not in (None, '—'):
                 self.assertIn((stack_name, stack['world']), bindings, stack_name)
         self.assertNotIn('sim_nist', self.stacks)
+        self.assertNotIn('sim_nist_s020x170', self.stacks)
         self.assertNotIn(('sim_nist', 'nist_stairs_120.world'), bindings)
-        self.assertIn('sim_nist_s020x170', self.stacks)
         sim = self.stacks['sim_m1']
         self.assertEqual({choice['file'] for choice in sim['world_choices']},
                          {'m1_world.world', 'm1_world_v2.world',

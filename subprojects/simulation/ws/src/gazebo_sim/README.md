@@ -1,6 +1,6 @@
 # gazebo_sim（SIM 仿真域·测试台本体）
 
-> 最新更新时间：2026-12-20 CST。现行规划见仓库[v9.1 正式计划书](../../../../../note/计划书v9.1/README.md)；本次补写统一测试场 `test_yard.world`（8 件单资产同场，`stairstudy.launch` 默认）与 NIST 单夹具口径（原 `nist_stairs_120` 降 legacy 按需对照），历史指标仍只适用于各原记录。
+> 最新更新时间：2026-12-23 CST。现行规划见仓库[v9.1 正式计划书](../../../../../note/计划书v9.1/README.md)；本次补写统一测试场 `test_yard.world`（8 件单资产同场，`stairstudy.launch` 默认）与 NIST 单夹具口径（原 `nist_stairs_120` 降 legacy 按需对照），历史指标仍只适用于各原记录。
 
 **统一索引头**（模块导航；职责以本轮源码核对与原运行范围为准）
 层 `gazebo_sim`（仿真域，自 2026-11-14 起在 `subprojects/simulation/ws/src/`）｜ 角色 `SIM 仿真域（测试台本体）` ｜ Gazebo 世界、机体仿真描述、推进插件、M2 判据载体与全部仿真侧验收件都在这里；另含楼梯可行性离线预检旁路。
@@ -65,7 +65,7 @@ cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态�
 不把 `test_yard.world` 当单场景），不换 world，也不更新静态导航图。它们是 **Gazebo SDF 世界/场景资产**，
 不是 MuJoCo 地图，也不是导航 support_map；MuJoCo 走 MJCF/`make_stairs_xml` 生成链，不加载这些 world。
 
-**楼梯级高统一口径（2026-12-20）**：除统一测试场 `test_yard.world` 外，项目自建 Gazebo 场景 `two_floor_nav`（`open`/`blocked`）与 `demo_two_floor.world` 的楼梯统一为单级高 **0.11 m**（10 级）；对应上层/夹层顶面随之为 1.1 m。统一测试场 `test_yard.world` 及其同源 `stairstudy` 单变量离线夹具 `stair_lab_*.world` 保留原多级高设计用于离线预检/回归；NIST 缩放件 `nist_stairs_120_s020x170` 是外部标准网格夹具（用于 P4/定位/集成对照），不在此次自建场景调整范围内，级高仍取原模型几何。
+**楼梯级高统一口径（2026-12-20；2026-12-23 清理）**：`two_floor_nav`（仅 `open`）与 `demo_two_floor.world` 的楼梯统一为单级高 **0.11 m**（10 级），上层顶面 1.1 m；统一测试场 `test_yard.world` 与 `stair_lab_*` 离线夹具保留原多级高。2026-12-23 按要求清除 `two_floor blocked`、`ramp_scan10`、NIST 缩放/原始 world 与 launch；NIST 离线 model/support 计算夹具仍保留供平台回归测试，但不再是 Gazebo/Console 可启动场景。
 
 **换 scene 为什么存在**：9 个 `stair_lab_*.world` 场景是 `stairstudy` 离线预检的受控自变量（`fixtures.py` 头：验证「坡度与台阶高分不开『可上楼梯 vs 矮墙』，能分的是踏步深度＋周期性」）；统一测试场 `test_yard.world` 把 8 个非空单资产同场摆放（`2 列 × 4 行`，`blank` 空控不入场）供 Console/可视化一屏查看，不改变离线单变量结论。`stairs_easy/mid/steep` 扫踏步深与级高，`wall_h045/h080` 是等高、无踏步的负样本，`ramp_envelope/sidewall_envelope` 分别去掉竖直段／只改 y 向厚度，`blank` 是空控（区分「世界件没加载，静默退化成纯地面」与「加载了但几何不对」，两者点云读数极像），`stairs_blocked_mid` 是第 5 级临时障碍。换场景＝在同一世界、同一机器人位姿／传感器／光照／静态地图下只变一个几何变量，前后读数才能归因到布景。
 
@@ -76,8 +76,7 @@ cmd `.2→v_phy .199`、cmd `.5→w_phy .481`，z 稳定 `.11`。它是**动态�
 **NIST 链定位**：`nist_stairs_120_s020x170.world` + `nist_stairs_120_nav@1` + `app_runner` 是
 **formal 前的受控回归/集成夹具**，用于验证局部台阶语义、地图死带、goal 选面、TF 和 3D 栈集成；
 它**不签 A1—A7 formal**，也不代表四足物理步态或真机。R1121 的 39 点到 step5 是这条夹具的
-scoped 读数，不是 formal/物理成功率。2026-12-15 起 Console 只展示缩放件 `nist_stairs_120_s020x170`
-（唯一 NIST 世界/栈 `sim_nist_s020x170`）；原始 `nist_stairs_120.launch/world` 降为 legacy 按需对照，
+scoped 读数，不是 formal/物理成功率。2026-12-23 起 Console/Gazebo 已清除 NIST 世界、launch 与 `sim_nist_s020x170` 栈；历史读数仅保留追溯，
 无 Console 栈、不展示。
 
 **Rich world 不是替代品**：多层室内 world 可用于感知/SLAM/演示，但视觉/碰撞网格不等于 support_map；

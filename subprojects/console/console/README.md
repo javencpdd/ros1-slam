@@ -19,23 +19,23 @@ bash subprojects/console/console/start_agent.sh --start
 （旧 `/api/maps/edit`、`/api/maps/regrid` 已删除。）
 
 2026-12-20 起收敛（T-20261220-01 · Console 仅面向 x86 仿真测试）：
-- **删除公开作业栈与真机入口**：页面移除⑤作业栈页签及 stack 列表/日志/启停 UI；后端删除 `/api/stacks*` GET/POST 路由、`public_stack`、`local_only` 黑名单分支与 `goal_authority` 栈守卫；`stacks.json` 裁剪为内部 x86 仿真配置（`sim_m1`/`mapping_save`/`mapping_drive`/`stairstudy`/`sim_nist_s020x170`/`voxel_stream`/`loc_sim_hdl`/`bag_record`；2026-12-22 增 `mapping_drive` 供 m1 走廊建图自动行驶），`ALLOWED_CONTAINERS` 仅 `ros1-slam-sim-viz`；`scan_real`（真机 L2）、`scan_flat`/`scan_ramp`、`mapping_m1`、`safety_mux`、`bt_console` 从 Console 退出（底层 launch/脚本仍保留，真机走作业单）。
-- **能力并入固定任务**：①固定任务新增 `sim_world_test_yard`（stairstudy/test_yard 观察）、`sim_world_nist_s020x170`（NIST 世界观察，仅世界）、`loc_sim_hdl`（HDL 仿真定位观察）；参数 `duration_s`（5..300 s）+ 按能力提供 `record_bag`/`voxel_stream`；任务到期自动按反序停止并落 `scenario_runs/<run>/result.json` 与日志，不判正式 PASS。
+- **删除公开作业栈与真机入口**：页面移除⑤作业栈页签及 stack 列表/日志/启停 UI；后端删除 `/api/stacks*` GET/POST 路由、`public_stack`、`local_only` 黑名单分支与 `goal_authority` 栈守卫；`stacks.json` 为内部 x86 仿真配置（`sim_m1`/`mapping_save`/`mapping_drive`/`stairstudy`/`voxel_stream`/`loc_sim_hdl`/`bag_record`；2026-12-22 增 `mapping_drive` 供 m1 走廊建图自动行驶，2026-12-23 移除 `sim_nist_s020x170`），`ALLOWED_CONTAINERS` 仅 `ros1-slam-sim-viz`；`scan_real`（真机 L2）、`scan_flat`/`scan_ramp`、`mapping_m1`、`safety_mux`、`bt_console` 从 Console 退出（底层 launch/脚本仍保留，真机走作业单）。
+- **能力并入固定任务**：①固定任务新增 `sim_world_test_yard`（stairstudy/test_yard 观察）、`loc_sim_hdl`（HDL 仿真定位观察）；参数 `duration_s`（5..300 s）+ 按能力提供 `record_bag`/`voxel_stream`；任务到期自动按反序停止并落 `scenario_runs/<run>/result.json` 与日志，不判正式 PASS。
 - **自由测试按意图拆分（2026-12-22）**：②自由场景拆为「自由导航测试」「自由建图测试」「自由定位测试」三张独立卡片，后端 `flow=free` 强制显式 `test_type=navigation|mapping|localization`，各类型独立字段校验与执行逻辑（`navigation` → `two_floor` BT 场景；`mapping` → `sim_m1 + mapping_save`（可选世界；`m1_world`/`m1_world_v2` 追加 `mapping_drive`）建图并保存 super_lio 原始 PCD 到 `data/maps/collections/<世界>/<mapYYYYMMDDNN>/`（`map.pcd` + `info.json`），可勾选 bag/体素；`localization` 暂无适配器，统一拒绝且界面禁用按钮/参数）；`/api/tasks/catalog` 的 `free` 改为 `test_types/navigation/mapping/localization` 分区，旧的 `flow=free + task_type=tool` 载荷被拒绝。Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改。
 - **范围**：Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
 
 2026-12-19 起新增（T-20261219-03）：
 - **两套完全隔离的入口**：
   - ①「固定测试任务」（主入口）：扁平任务目录（不再先选场景）由 `GET /api/tasks/catalog` 返回，
-    直接列 `two_floor / upstairs|downstairs|upper_detour|blocked`、
-    `sim_world_test_yard`、`sim_world_nist_s020x170`、`loc_sim_hdl`、`R5 门禁`、`R5 12 计划安装矩阵`；
+    直接列 `two_floor / upstairs|downstairs|upper_detour`、
+    `sim_world_test_yard`、`loc_sim_hdl`、`R5 门禁`、`R5 12 计划安装矩阵`；
     选中任务只渲染该任务声明的参数（two_floor 显示全局规划 `support|pct`、
     局部规划 `local_native|scan_planner`、初始定位位姿 `x,y,z,yaw`、BT 树与可视化；建图/定位在 two_floor 仅接
     `prebuilt_map`/`carrier`，由后端固定并发送默认值，界面不再显示单值假下拉；其他任务只显示真实支持的参数），算法选项同时显示名称与 ID，后端也接受名称或 ID。`POST /api/tasks/dispatch` 校验并下发；
     `GET /api/tasks/runs/<run_id>` / `GET /api/tasks/runs/<run_id>/live` 返回状态、日志与实时遥测；
     页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。
   - ②「自由场景测试」独立页签（拆为三类测试卡片）：
-    - 自由导航测试：场景/地图（`two_floor_nav/open|blocked`）、初始点/目标点（x,y,z,yaw）、按名称或 ID 选
+    - 自由导航测试：场景/地图（`two_floor_nav/open` 及已转换自建地图）、初始点/目标点（x,y,z,yaw）、按名称或 ID 选
       建图/定位/全局/局部算法、BT 树与可视化，下发 `test_type=navigation`；目标点也可在左侧与场景匹配的
       支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。自由/固定 `two_floor` 可用场景默认绑定 traversability view，使全局 route 接到 `local_native`（`route_execution`）；`local_native` 选 waypoint 时跳过 body-sweep 被 view 拒绝或落入静态障碍膨胀包络的点；`app_runner` 对持续 `E_LOCAL_NO_ROUTE`/`E_TRAV_VIEW_BLOCKED` 等拒绝在 2s 后提前失败，不再空等 app timeout。
     - 自由建图测试：建图配置（当前 `mapping_save`）、仿真世界、运行时长、bag/体素；无初始点/目标点/算法/BT，下发
@@ -98,7 +98,7 @@ bash subprojects/console/console/start_agent.sh --start
 
 ## 内部 x86 仿真工具与权限
 
-- `stacks.json` 仅保留 8 个内部 x86 仿真配置，不再提供公开启停 API/UI；只能由固定/自由任务执行器按白名单启动：
+- `stacks.json` 仅保留 7 个内部 x86 仿真配置，不再提供公开启停 API/UI；只能由固定/自由任务执行器按白名单启动：
   `start_stack`/`stop_stack` 仍校验容器、命令、依赖 world、`pid_match` 身份与就绪话题；停止按信号梯度执行并归档
   `mapping_save` 原始 PCD。任务运行由 `sim_tools.py` 统一执行，到期自动逆序停止，输出状态/日志/`result.json`。
 - `agent.py` 启动时执行 `validate_stacks()`：容器必须为 `ros1-slam-sim-viz`，命令禁止 shell 元字符；
@@ -117,7 +117,6 @@ bash subprojects/console/console/start_agent.sh --start
 | `mapping_save` | ②自由建图测试 `mapping_save` | super_lio 默认，就绪判据含 `/cloud_registered` 实际消息；停机由适配层导出并由任务归档到 `data/maps/collections/<世界>/mapYYYYMMDDNN/`（`map.pcd` + `info.json`） |
 | `mapping_drive` | ②`mapping_save`（仅 `m1_world`/`m1_world_v2`） | `/sim/odom_gt` 闭环前进 2.5 m 后掉头返回；停止时发零速，于 LIO 前停止 |
 | `stairstudy` | ①`sim_world_test_yard` | 统一测试场 `test_yard`（8 件单资产同场），可观察/录包（雷达话题 `/livox/lidar`）；不支持服务端体素 |
-| `sim_nist_s020x170` | ①`sim_world_nist_s020x170` | NIST 楼梯 120 缩放世界，world-only，不含机器人/雷达，不支持 bag/voxel |
 | `loc_sim_hdl` | ①`loc_sim_hdl` | HDL 仿真定位观察（R5-01 发散阻塞在册，不代表定位通过），可录包/体素 |
 | `bag_record` | 工具任务勾选 `record_bag` | 录到 `data/bags/`（lz4、分卷）；停机 agent 发 SIGINT 收尾写索引 |
 | `voxel_stream` | 工具任务勾选 `voxel_stream` | 订阅 `/cloud_registered`/`/rslidar_points` 写 `data/console/voxels/` |
@@ -128,8 +127,8 @@ bash subprojects/console/console/start_agent.sh --start
 ## 页面能力
 
 - **地图/参考预览与任务**：读取 `ui/assets/data/maps.json`（覆盖全部 8 个展示 world，每 world 一条；另含本地 registry 的 `selfbuilt_*` 自建支撑图）：
-  - `support_map`（`two_floor_nav`→open、`nist_stairs`→nist_stairs_120_s020x170、本地转换的 `selfbuilt_*`）：可供预览；自由导航目标点可点击匹配支撑图回填，参考预览不可；
-  - `reference_preview`（其余 6 世界：`m1_world`/`m1_world_v2`/`demo_two_floor`/`blocked`/`ramp_scan10`/`test_yard`，由 `worlds/<id>.json` 场景几何渲染）：**只读参考预览，非规划底图**；
+  - `support_map`（`two_floor_nav`→open、本地转换的 `selfbuilt_*`）：可供预览；自由导航目标点可点击匹配支撑图回填，参考预览不可；
+  - `reference_preview`（其余 4 世界：`m1_world`/`m1_world_v2`/`demo_two_floor`/`test_yard`，由 `worlds/<id>.json` 场景几何渲染）：**只读参考预览，非规划底图**；
   - 地图卡已改为只读预览：手动加目标/设起点/发送/交给行为树/guard 控件隐藏并停用，避免绕过任务台执行链。
   页面可订阅实时 `/cloud_registered` 或 `/rslidar_points`，叠加路径/TF 位姿；测试执行统一走①固定测试任务与②自由场景测试（自由导航/自由建图；自由定位暂未开放）。
   旧 2D MBF 后端与旧地图编辑/重栅格/隐藏/恢复已删除。
@@ -142,7 +141,7 @@ bash subprojects/console/console/start_agent.sh --start
   `legacy_worlds` 4（遗留不展示：`m1_open_5m.world`、`ramp_nav/worlds/ramp.world`、
   `ramp_scan.world`、原始 `nist_stairs_120.world`）。`subprojects/console/console/ops/build_world_scenes.py`、
   `subprojects/console/console/ops/build_world_scenes.py` + `build_maps_index.py` 从 `worlds` 生成 `worlds.json` 与 `maps.json` 的 `world_id`（`build_maps_index.py` 另从 `data/maps/registry.json` 收录本地 `selfbuilt_*` 支撑图），
-  `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 21 个 `.world` 分类无遗漏。
+  `subprojects/console/console/ops/test_world_registry.py` 校验三面一致与全部 17 个 `.world` 分类无遗漏。
 - **视图口径**：主画布是所选地图或参考预览的只读俯视预览；自由导航测试在左侧匹配支撑图上点击可回填目标点（`map_pick.js`，参考预览不可点击）；点云/实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
 - **页签**：页面按功能拆为 6 个板块：① 固定测试任务（two_floor / x86 观察任务 / R5）、
@@ -175,20 +174,18 @@ bash subprojects/console/console/start_agent.sh --start
   边界：只验证 x86 仿真（m1 走廊实测建图→转换→导航到达），真机/ARM NOT_RUN；转换参数为当前默认值，其他世界/几何需现场复核；自建产物在本地 `data/maps/generated`（Git 忽略），不自动提交。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
   `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。
-- **自建场景楼梯高度**：`two_floor_nav`（`open`/`blocked`）与 `demo_two_floor` 的楼梯单级高统一为 0.11 m（10 级，上层顶面 1.1 m）；统一测试场 `test_yard`、`stair_lab_*` 离线夹具和 NIST 外部标准网格夹具保持原级高。
+- **自建场景楼梯高度**：`two_floor_nav`（`open`）与 `demo_two_floor` 的楼梯单级高统一为 0.11 m（10 级，上层顶面 1.1 m）；统一测试场 `test_yard`、`stair_lab_*` 离线夹具和 NIST 离线回归夹具保持原级高。2026-12-23 按用户指令从 Console/Gazebo 清除 `blocked`、`ramp_scan10`、NIST 缩放/原始世界与相关任务/栈；离线 NIST model/support 文件保留供 framework 回归。
 - **Gazebo world 覆盖**：`world_registry.json` 分三类登记全部 21 个 `.world`：
-  - `worlds` 8（展示面）：`sim_m1` 可选 `m1_world`/`m1_world_v2`/`demo_two_floor`/`open`；
-    `stairstudy`=`test_yard.world`（统一测试场：8 件单资产同场 2×4）；`sim_nist_s020x170`=
-    `nist_stairs_120_s020x170`（唯一 NIST 缩放夹具）；`loc_sim_hdl`=m1_world。
-    其余登记 world 仅作只读参考预览；`scan_flat`/`scan_ramp` 已退出 Console 展示栈，`ramp_scan10` 仍保留只读预览。
+  - `worlds` 5（展示面）：`sim_m1` 可选 `m1_world`/`m1_world_v2`/`demo_two_floor`/`open`；
+    `stairstudy`=`test_yard.world`（统一测试场：8 件单资产同场 2×4）；`loc_sim_hdl`=m1_world。
+    其余登记 world 仅作只读参考预览；`blocked`、`ramp_scan10`、NIST 已于 2026-12-23 清除出 Console/Gazebo 展示面。
   - `fixture_worlds` 9：9 个 `stair_lab_*` 单变量/blank 世界（离线预检/回归夹具，不展示、不绑栈/图；
     仍可手动 `stairstudy.launch world_file:=...`）。
-  - `legacy_worlds` 4（遗留不展示）：`worlds/m1_open_5m.world`（flypoint 对照开放房）、
+  - `legacy_worlds` 3（遗留不展示）：`worlds/m1_open_5m.world`（flypoint 对照开放房）、
     `scenarios/ramp_nav/worlds/ramp.world`（ramp_nav 场景研究产物）、`worlds/ramp_scan.world`
-    （SCAN P4 v1 旧坡；现行栈用 ramp_scan10）、`worlds/nist_stairs_120.world`（NIST 原始 0.339m 标准件，
-    仅按需 `nist_stairs_120.launch` 对照，Console 只保留缩放件）。
+    （SCAN P4 v1 旧坡）。
   同一时间只起一个 Gazebo world（由任务执行器内部保证）；不再提供手工启停栈。
-  `demo_two_floor.world` 不是 `two_floor_nav` 的 `open/blocked` 已知地图导航 app；后者入口是
+  `demo_two_floor.world` 不是 `two_floor_nav` 的 `open` 已知地图导航 app；后者入口是
   `scripts/sim/two_floor_nav.py --execute`，不在网页白名单。
 
 ## 验证

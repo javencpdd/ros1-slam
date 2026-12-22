@@ -34,7 +34,7 @@ RESOLUTION = .2
 RADIUS = .30
 HEIGHT = .50
 CLEARANCE = .05
-CASES = ('upstairs', 'downstairs', 'upper_detour', 'blocked')
+CASES = ('upstairs', 'downstairs', 'upper_detour')
 STEP_RISE = .11
 STEP_COUNT = 10
 UPPER_Z = round(STEP_RISE * STEP_COUNT, 6)
@@ -48,7 +48,7 @@ def box(name, lo, hi, color=(.6, .65, .7, 1)):
     return {'name': name, 'min': list(lo), 'max': list(hi), 'color': list(color)}
 
 
-def geometry(blocked=False):
+def geometry():
     """All lengths are metres. No downloaded models, textures or ROS plugins."""
     boxes = [
         box('ground_floor', [-8, -6, -.2], [8, 6, 0], (.64, .66, .69, 1)),
@@ -69,10 +69,6 @@ def geometry(blocked=False):
         boxes.append(box('step%02d' % i, [round(4 - .8 * i, 6), 0, 0],
                          [round(4 - .8 * (i - 1), 6), 2, round(STEP_RISE * i, 6)],
                          (.65, .46, .24, 1)))
-    if blocked:
-        # This fills the entire fifth tread and rises beyond the test envelope.
-        boxes.append(box('stair_blocker', [0, -.1, round(STEP_RISE * 5, 6)],
-                         [.8, 2.1, round(UPPER_Z + .7, 6)], (.8, .15, .12, 1)))
     return {'schema': 'two_floor_geometry/v1', 'frame': 'map', 'world_frame': 'world',
             'map_to_world': [0, 0, 0, 0, 0, 0], 'boxes': boxes,
             'planning_envelope': {'radius_m': RADIUS, 'height_m': HEIGHT,
@@ -87,8 +83,8 @@ def rectangle_cells(bounds):
             for j in range(round(y0 / RESOLUTION), round(y1 / RESOLUTION))}
 
 
-def scene_map(blocked=False):
-    geo = geometry(blocked)
+def scene_map():
+    geo = geometry()
     by_name = {value['name']: value for value in geo['boxes']}
     surfaces = []
     names = ['ground_floor'] + ['step%02d' % i for i in range(1, STEP_COUNT + 1)] + ['upper_floor']
@@ -110,16 +106,16 @@ def scene_map(blocked=False):
         left['edges'].append(edge)
     obstacles = [{'obstacle_id': b['name'], 'min': b['min'], 'max': b['max']}
                  for b in geo['boxes'] if b['name'] not in names]
-    return support_map.build_support_map('two_floor_blocked' if blocked else 'two_floor_nav',
+    return support_map.build_support_map('two_floor_nav',
             RESOLUTION, [-8, -6, 0], surfaces, [],
             {'uri': 'scene://two_floor_nav/geometry', 'sha256': hashlib.sha256(json_bytes(geo)).hexdigest()},
             obstacles=obstacles)
 
 
-def world_xml(blocked=False):
-    geo = geometry(blocked)
+def world_xml():
+    geo = geometry()
     sdf = ET.Element('sdf', version='1.6')
-    world = ET.SubElement(sdf, 'world', name='two_floor_blocked' if blocked else 'two_floor_nav')
+    world = ET.SubElement(sdf, 'world', name='two_floor_nav')
     ET.SubElement(world, 'gravity').text = '0 0 -9.81'
     physics = ET.SubElement(world, 'physics', name='default', type='ode')
     ET.SubElement(physics, 'max_step_size').text = '.001'
@@ -152,11 +148,10 @@ def world_xml(blocked=False):
 def task(case):
     points = {'upstairs': ([5, 1, 0], [-5.9, 1.1, UPPER_Z]),
               'downstairs': ([-6, 1, UPPER_Z], [5.1, 1.1, 0]),
-              'upper_detour': ([-4.5, -3, UPPER_Z], [-6.9, -2.9, UPPER_Z]),
-              'blocked': ([5, 1, 0], [-5.9, 1.1, UPPER_Z])}
+              'upper_detour': ([-4.5, -3, UPPER_Z], [-6.9, -2.9, UPPER_Z])}
     start, goal = points[case]
     return {'schema_version': 1, 'task_id': 'two_floor_' + case,
-            'map': {'map_id': 'two_floor_blocked' if case == 'blocked' else 'two_floor_nav', 'map_version': 1},
+            'map': {'map_id': 'two_floor_nav', 'map_version': 1},
             'frame': 'map', 'goal_reference': 'support_surface',
             'start': {'xyz': start, 'yaw': 0},
             'goal': {'xyz': goal, 'yaw': 0,
@@ -170,15 +165,13 @@ def artifact_bytes():
     """Complete deterministic output set. Check never creates directories/files."""
     artifacts = {}
     registry = {'schema': 'map_registry/v1', 'maps': []}
-    for blocked in (False, True):
-        name = 'blocked' if blocked else 'open'
-        value = scene_map(blocked); data = json_bytes(value)
-        path = 'maps/' + name + '.json'; artifacts[path] = data
-        artifacts['worlds/' + name + '.world'] = world_xml(blocked)
-        artifacts['geometry/' + name + '.json'] = json_bytes(geometry(blocked))
-        registry['maps'].append({'map_id': value['map_id'], 'version': 1,
-                 'path': RELATIVE + '/' + path, 'frame': 'map', 'surfaces': len(value['surfaces']),
-                 'sha256': hashlib.sha256(data).hexdigest(), 'label': 'declared exact scene geometry'})
+    value = scene_map(); data = json_bytes(value)
+    path = 'maps/open.json'; artifacts[path] = data
+    artifacts['worlds/open.world'] = world_xml()
+    artifacts['geometry/open.json'] = json_bytes(geometry())
+    registry['maps'].append({'map_id': value['map_id'], 'version': 1,
+             'path': RELATIVE + '/' + path, 'frame': 'map', 'surfaces': len(value['surfaces']),
+             'sha256': hashlib.sha256(data).hexdigest(), 'label': 'declared exact scene geometry'})
     artifacts['registry.json'] = json_bytes(registry)
     cfg = {'experimental_config': {'resolution': .4, 'tick_s': 1.2, 'horizon_s': 8.4,
              'validity_s': 20., 'max_speed_mps': .6, 'max_step_m': .2, 'max_slope_deg': 35.,
@@ -202,7 +195,7 @@ def artifact_bytes():
            'carrier': {'backend': 'gazebo', 'model_name': 'app_carrier', 'center_z': .30,
               'snap_m': .12, 'body_radius_m': RADIUS, 'spawn': True,
               'world_launch': SIM_REL + '/src/gazebo_sim/launch/app_world.launch',
-              'world': RELATIVE + '/worlds/' + ('blocked' if case == 'blocked' else 'open') + '.world',
+              'world': RELATIVE + '/worlds/open.world',
               'model_path': RELATIVE,
               'simulation_declaration': SIM_REL + '/src/simulation/config/sim_backends.yaml'},
            'visualization': {'markers': True, 'rviz': False},

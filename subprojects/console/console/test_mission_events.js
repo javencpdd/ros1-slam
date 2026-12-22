@@ -157,10 +157,10 @@ check(html.indexOf('⑤ 作业栈') < 0 && html.indexOf('panel-stacks') < 0 &&
       html.indexOf('scan_ramp_super') < 0,
       'console.html exposes split free navigation/mapping/localization tests');
 check(js.indexOf("'test_yard'") >= 0 &&
-      js.indexOf("'nist_stairs_120_s020x170'") >= 0 &&
       js.indexOf("'stair_lab_stairs_easy'") < 0 &&
+      js.indexOf("'nist_stairs_120_s020x170'") < 0 &&
       js.indexOf("'nist_stairs_120'") < 0,
-      'console.js fallback maps to unified test_yard and scaled NIST world');
+      'console.js fallback maps to unified test_yard; NIST removed');
 
 console.log((failures ? 'FAILED' : 'ALL PASS') + ' (' + failures + ' failures)');
 process.exit(failures ? 1 : 0);

@@ -33,41 +33,37 @@ cli = importlib.util.module_from_spec(spec); spec.loader.exec_module(cli)
 
 def synthetic(case='upstairs'):
     """Dense command-consistent synthetic control, clearly not engine evidence."""
-    m = scene.scene_map(case == 'blocked'); task = scene.task(case)
+    m = scene.scene_map(); task = scene.task(case)
     start, goal = (task[k]['xyz'] for k in ('start', 'goal'))
     trace = Trace({'backend': 'gazebo', 'execution_mode': 'simulation', 'model_name': 'app_carrier',
                    'map_sha256': __import__('hashlib').sha256(scene.json_bytes(m)).hexdigest()})
-    trace.record('global_status', {'ok': case != 'blocked', 'reason': 'E_PLAN_NO_ROUTE' if case == 'blocked' else 'arrived'}, 0, 0)
-    if case == 'blocked':
-        steps = [(i * .02, start, [0, 0, 0]) for i in range(301)]
-    else:
-        route = support_planner.plan(m, start, goal, robot_radius_m=.35, robot_height_m=.5, min_clearance_m=.55)
-        path = [list(v[:3]) for v in route['path']]
-        trace.record('global_path', {'points': path, 'frame': 'map', 'stamp': 0}, 0, 0)
-        points = [start] + path + [goal]
-        steps, at = [], 0.
-        for a, b in zip(points, points[1:]):
-            count = max(1, math.ceil(math.dist(a, b) / .005))
-            velocity = [(b[i] - a[i]) / (count * .02) for i in range(3)]
-            for j in range(count):
-                p = [a[i] + (b[i] - a[i]) * j / count for i in range(3)]
-                steps.append((at, p, velocity)); at += .02
-        for i in range(20):
-            steps.append((at, goal, [0, 0, 0])); at += .02
-        trace.record('local_trajectory', {'trajectory': [list(p) + [i] for i, p in enumerate(path)]}, 0, 0)
-        trace.record('local_status', {'ok': True, 'reason': 'arrived'}, at, at)
+    trace.record('global_status', {'ok': True, 'reason': 'arrived'}, 0, 0)
+    route = support_planner.plan(m, start, goal, robot_radius_m=.35, robot_height_m=.5, min_clearance_m=.55)
+    path = [list(v[:3]) for v in route['path']]
+    trace.record('global_path', {'points': path, 'frame': 'map', 'stamp': 0}, 0, 0)
+    points = [start] + path + [goal]
+    steps, at = [], 0.
+    for a, b in zip(points, points[1:]):
+        count = max(1, math.ceil(math.dist(a, b) / .005))
+        velocity = [(b[i] - a[i]) / (count * .02) for i in range(3)]
+        for j in range(count):
+            p = [a[i] + (b[i] - a[i]) * j / count for i in range(3)]
+            steps.append((at, p, velocity)); at += .02
+    for i in range(20):
+        steps.append((at, goal, [0, 0, 0])); at += .02
+    trace.record('local_trajectory', {'trajectory': [list(p) + [i] for i, p in enumerate(path)]}, 0, 0)
+    trace.record('local_status', {'ok': True, 'reason': 'arrived'}, at, at)
     for at, p, velocity in steps:
         trace.record('pose', {'xyz': list(p), 'frame': 'map', 'stamp': at}, at, at)
         trace.record('gazebo_model', {'present': True, 'model': 'app_carrier', 'xyz': [p[0], p[1], p[2] + .3]}, at, at)
         trace.record('command', {'linear': list(velocity), 'angular': [0, 0, 0]}, at, at)
-    return trace.snapshot(), {'ok': case != 'blocked', 'checks': {'assembly_ready': True}}
+    return trace.snapshot(), {'ok': True, 'checks': {'assembly_ready': True}}
 
 
 class SceneTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.good, cls.good_result = synthetic()
-        cls.blocked, cls.blocked_result = synthetic('blocked')
 
     def test_committed_artifacts_and_private_registry(self):
         self.assertEqual(scene.check_artifacts(), [])
@@ -78,7 +74,6 @@ class SceneTests(unittest.TestCase):
                 for case in scene.CASES:
                     result = cli.plan_case(case)
                     self.assertTrue(result['ok'])
-                    if case == 'blocked': self.assertEqual(result['expected_refusal'], 'E_PLAN_NO_ROUTE')
 
     def test_runtime_fixture_and_transition_config(self):
         graph = yaml.safe_load((scene.HERE / 'graphs/navigation_bt.yaml').read_text())
@@ -98,17 +93,16 @@ class SceneTests(unittest.TestCase):
             self.assertFalse((scene.HERE / ('apps/' + case + '.yaml')).exists())
 
     def test_output_geometry_matches_xml_collision_and_visual(self):
-        for blocked in (False, True):
-            tree = ET.fromstring(scene.world_xml(blocked))
-            self.assertFalse(tree.findall('.//include'))
-            links = {v.get('name'): v for v in tree.findall('.//link')}
-            for value in scene.geometry(blocked)['boxes']:
-                link = links[value['name']]
-                center = list(map(float, link.findtext('pose').split()[:3]))
-                for tag in ('collision', 'visual'):
-                    size = list(map(float, link.findtext(tag + '/geometry/box/size').split()))
-                    self.assertEqual([round(center[i] - size[i] / 2, 6) for i in range(3)], value['min'])
-                    self.assertEqual([round(center[i] + size[i] / 2, 6) for i in range(3)], value['max'])
+        tree = ET.fromstring(scene.world_xml())
+        self.assertFalse(tree.findall('.//include'))
+        links = {v.get('name'): v for v in tree.findall('.//link')}
+        for value in scene.geometry()['boxes']:
+            link = links[value['name']]
+            center = list(map(float, link.findtext('pose').split()[:3]))
+            for tag in ('collision', 'visual'):
+                size = list(map(float, link.findtext(tag + '/geometry/box/size').split()))
+                self.assertEqual([round(center[i] - size[i] / 2, 6) for i in range(3)], value['min'])
+                self.assertEqual([round(center[i] + size[i] / 2, 6) for i in range(3)], value['max'])
 
     def test_support_cells_are_real_tops_and_exclude_covered_ground(self):
         m = scene.scene_map(); boxes = {b['name']: b for b in scene.geometry()['boxes']}
@@ -149,7 +143,6 @@ class SceneTests(unittest.TestCase):
     def test_trace_positive_controls_are_only_synthetic(self):
         result = validation.validate_trace(self.good, 'upstairs', self.good_result)
         self.assertTrue(result['ok']); self.assertEqual(result['four_foot_physics'], 'NOT_TESTED')
-        self.assertTrue(validation.validate_trace(self.blocked, 'blocked', self.blocked_result)['ok'])
 
     def test_declared_stair_snap_is_bounded_and_taller_jump_rejected(self):
         def shifted(dz):
@@ -168,11 +161,11 @@ class SceneTests(unittest.TestCase):
             validation.validate_trace(shifted(.5), 'upstairs', self.good_result)
 
     def test_wrong_six_axis_command_and_dense_wrong_direction_are_rejected(self):
-        bad = copy.deepcopy(self.blocked)
+        bad = copy.deepcopy(self.good)
         for event in bad['events']:
             if event['kind'] == 'command': event['payload']['angular'][2] = 1.
-        with self.assertRaisesRegex(validation.ValidationError, 'nonzero commands'):
-            validation.validate_trace(bad, 'blocked', self.blocked_result)
+        with self.assertRaises(validation.ValidationError):
+            validation.validate_trace(bad, 'upstairs', self.good_result)
         bad = copy.deepcopy(self.good)
         for event in bad['events']:
             if event['kind'] == 'command': event['payload']['linear'] = [.001, 0, 0]

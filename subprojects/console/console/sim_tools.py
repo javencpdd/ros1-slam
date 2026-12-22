@@ -39,14 +39,6 @@ TOOL_SPECS = {
         'supports_voxel': False,
         'default_duration_s': 15,
     },
-    'sim_nist_s020x170': {
-        'label': 'NIST 楼梯 120 观察（0.20×0.17，仅世界）',
-        'description': '启动 NIST 楼梯 120 缩放世界（无机器人/点云），仅观察调试，不判正式 PASS',
-        'stacks': ('sim_nist_s020x170',),
-        'supports_bag': False,
-        'supports_voxel': False,
-        'default_duration_s': 15,
-    },
     'loc_sim_hdl': {
         'label': 'HDL 仿真定位（loc_sim_hdl）',
         'description': '启动 HDL 仿真定位链并观测 /hdl_odom、/hdl_odom_gated 与日志；R5-01 发散阻塞在册，不代表定位通过',

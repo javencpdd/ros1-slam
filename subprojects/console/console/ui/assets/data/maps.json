@@ -1,7 +1,7 @@
 {
  "schema": "nav_maps/v1",
- "generated_at": "2026-12-22T15:55:18+08:00",
- "git_head": "568c5785",
+ "generated_at": "2026-12-23T00:12:02+08:00",
+ "git_head": "495390e9",
  "maps": [
   {
    "id": "two_floor_nav",
@@ -306,98 +306,6 @@
    "world": "two_floor_nav（open.world）"
   },
   {
-   "id": "nist_stairs",
-   "label": "NIST 楼梯支撑图（3D）",
-   "frame": "map",
-   "notes": "NIST 楼梯支撑图；只读预览",
-   "navigable": true,
-   "kind": "support_map",
-   "points3d": "assets/maps/nist_stairs.points.json",
-   "preview": "assets/maps/nist_stairs.png",
-   "width": 37,
-   "height": 30,
-   "resolution": 0.15,
-   "origin": [
-    -2.7,
-    -2.7,
-    0.0
-   ],
-   "surfaces": [
-    {
-     "id": "ground",
-     "z": 0.0,
-     "footprint": {
-      "min_x": -2.7,
-      "min_y": -2.7,
-      "max_x": 2.7,
-      "max_y": -1.65
-     },
-     "traversability": "supported"
-    },
-    {
-     "id": "step1",
-     "z": 0.23,
-     "footprint": {
-      "min_x": -1.7,
-      "min_y": -1.7,
-      "max_x": 1.7,
-      "max_y": -0.97966104
-     },
-     "traversability": "supported"
-    },
-    {
-     "id": "step2",
-     "z": 0.43,
-     "footprint": {
-      "min_x": -1.7,
-      "min_y": -1.03008423,
-      "max_x": 1.7,
-      "max_y": -0.30974527
-     },
-     "traversability": "supported"
-    },
-    {
-     "id": "step3",
-     "z": 0.63,
-     "footprint": {
-      "min_x": -1.7,
-      "min_y": -0.36016897,
-      "max_x": 1.7,
-      "max_y": 0.36016982
-     },
-     "traversability": "supported"
-    },
-    {
-     "id": "step4",
-     "z": 0.83,
-     "footprint": {
-      "min_x": -1.7,
-      "min_y": 0.30974595,
-      "max_x": 1.7,
-      "max_y": 1.03008542
-     },
-     "traversability": "supported"
-    },
-    {
-     "id": "step5",
-     "z": 1.03,
-     "footprint": {
-      "min_x": -1.7,
-      "min_y": 0.9796613799999999,
-      "max_x": 1.7,
-      "max_y": 1.7
-     },
-     "traversability": "supported"
-    }
-   ],
-   "obstacles": [],
-   "files": [
-    "data/maps/generated/nist_stairs_120_s020x170_support.json"
-   ],
-   "world_id": "nist_stairs_120_s020x170",
-   "world": "nist_stairs_120_s020x170"
-  },
-  {
    "id": "ref_m1_world",
    "label": "m1 世界（稀障平地） · 参考预览",
    "frame": "map",
@@ -467,29 +375,6 @@
    ]
   },
   {
-   "id": "ref_blocked",
-   "label": "two_floor blocked · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "blocked",
-   "world": "two_floor blocked",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_blocked.png",
-   "width": 700,
-   "height": 534,
-   "resolution": 0.024,
-   "origin": [
-    -8.4,
-    -6.4,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/blocked.json"
-   ]
-  },
-  {
    "id": "ref_test_yard",
    "label": "统一测试场（8 件：楼梯/矮墙/坡/侧壁/堵头） · 参考预览",
    "frame": "map",
@@ -510,29 +395,6 @@
    "read_only": true,
    "files": [
     "subprojects/console/console/ui/assets/data/worlds/test_yard.json"
-   ]
-  },
-  {
-   "id": "ref_ramp_scan10",
-   "label": "SCAN 10° 平滑坡（ramp_scan10） · 参考预览",
-   "frame": "map",
-   "notes": "参考预览（由世界场景几何生成），非规划底图；只读，不可作导航/目标底图",
-   "world_id": "ramp_scan10",
-   "world": "SCAN 10° 平滑坡（ramp_scan10）",
-   "navigable": false,
-   "kind": "reference_preview",
-   "preview": "assets/maps/ref_ramp_scan10.png",
-   "width": 440,
-   "height": 206,
-   "resolution": 0.02,
-   "origin": [
-    -6.4,
-    -2.05,
-    0.0
-   ],
-   "read_only": true,
-   "files": [
-    "subprojects/console/console/ui/assets/data/worlds/ramp_scan10.json"
    ]
   }
  ]

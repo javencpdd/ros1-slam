@@ -120,21 +120,6 @@
       ]
     },
     {
-      "name": "sim_nist_s020x170",
-      "label": "NIST 楼梯 120（0.20×0.17，仅世界）",
-      "category": "demo",
-      "container": "ros1-slam-sim-viz",
-      "master": "http://roscore:11312",
-      "world": "nist_stairs_120_s020x170.world",
-      "cmd": "roslaunch gazebo_sim nist_stairs_120_s020x170.launch gui:=false",
-      "world_stack": true,
-      "description": "只起 NIST 楼梯 120 缩放世界（s020x170）+ 模型库；不含机器人、点云或导航。",
-      "stop_timeout": 15,
-      "notes": "world-only；Console 只保留缩放件（原始 nist_stairs_120 为 legacy 不展示）；对应世界 nist_stairs_120_s020x170（registry 已登记，另有支撑图 nist_stairs）；同一时间只起一个 Gazebo world。",
-      "pid_match": "nist_stairs_120_s020x170.launch",
-      "world_capabilities": []
-    },
-    {
       "name": "voxel_stream",
       "label": "服务端体素流（console）",
       "category": "demo",

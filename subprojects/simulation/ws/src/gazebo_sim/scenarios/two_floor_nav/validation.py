@@ -96,7 +96,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     meta = value.get('metadata', {})
     require(meta.get('backend') == 'gazebo' and meta.get('execution_mode') == 'simulation', 'wrong execution domain')
     require(meta.get('model_name') == 'app_carrier', 'wrong carrier')
-    map_value = scene.scene_map(case == 'blocked')
+    map_value = scene.scene_map()
     expected_sha = __import__('hashlib').sha256(scene.json_bytes(map_value)).hexdigest()
     require(meta.get('map_sha256') == expected_sha, 'trace map does not match declared scene')
     require(not app_result.get('error') and not app_result.get('stop_error') and not app_result.get('trace_error'),
@@ -202,20 +202,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
         return {'ok': True, 'scope': 'interactive capture integrity only; no task arrival acceptance',
                 'pose_samples': len(poses), 'gazebo_samples': len(models), 'paired': paired,
                 'command_integral_max_xy_error_m': max_xy_error, 'command_integral_max_z_error_m': max_z_error}
-    geometry = scene.geometry(case == 'blocked')
-    if case == 'blocked' and not custom:
-        require(app_result.get('ok') is False, 'blocked app incorrectly reported arrival success')
-        statuses = [e['payload'] for e in grouped['global_status']]
-        require(any(s.get('reason') == 'E_PLAN_NO_ROUTE' for s in statuses), 'not the expected planner no-route refusal')
-        require(not any(s.get('ok') is True for s in statuses), 'blocked case produced a success status')
-        require(not any(e['payload'].get('points') for e in grouped.get('global_path', [])), 'blocked case produced a path')
-        require(not nonzero, 'blocked case emitted nonzero commands')
-        require(poses[-1]['wall_monotonic'] - poses[0]['wall_monotonic'] >= 5.,
-                'blocked refusal observed for less than five seconds')
-        require(max(distance(p, start) for p in points) <= .10, 'blocked case moved before returning')
-        collision_free(points, geometry)
-        return {'ok': True, 'scope': 'known-map kinematic refusal', 'reason': 'E_PLAN_NO_ROUTE',
-                'pose_samples': len(poses), 'command_samples': len(commands), 'paired': paired}
+    geometry = scene.geometry()
     require(app_result.get('ok') is True, 'app did not report successful arrival')
     require(nonzero, 'no nonzero command during positive case')
     require(all(abs(v) <= 1e-6 for name in ('linear', 'angular')

@@ -68,34 +68,6 @@
       ]
     },
     {
-      "id": "blocked",
-      "label": "two_floor blocked",
-      "path": "ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/blocked.world",
-      "scene": "blocked",
-      "sha256": "9a8bd9e06df6ee1e0f3d0252c480c0b9fc542056a7382dd5692ac12db70b9baa",
-      "maps": [],
-      "stacks": []
-    },
-    {
-      "id": "nist_stairs_120_s020x170",
-      "label": "NIST 楼梯 120（0.20×0.17）",
-      "path": "ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120_s020x170.world",
-      "scene": "nist_stairs_120_s020x170",
-      "sha256": "80ed81fb2d18a21b2ed5d0779f822dbc128785eecbbc2c08a292dfda4094054a",
-      "maps": [
-        {
-          "id": "nist_stairs",
-          "label": "nist_stairs_120_s020x170"
-        }
-      ],
-      "stacks": [
-        {
-          "stack": "sim_nist_s020x170",
-          "file": "nist_stairs_120_s020x170.world"
-        }
-      ]
-    },
-    {
       "id": "test_yard",
       "label": "统一测试场（8 件：楼梯/矮墙/坡/侧壁/堵头）",
       "path": "ws/src/gazebo_sim/assets/maps/fixtures/test_yard.world",
@@ -108,15 +80,6 @@
           "file": "test_yard.world"
         }
       ]
-    },
-    {
-      "id": "ramp_scan10",
-      "label": "SCAN 10° 平滑坡（ramp_scan10）",
-      "path": "ws/src/gazebo_sim/assets/maps/worlds/ramp_scan10.world",
-      "scene": "ramp_scan10",
-      "sha256": "a9855d8cfdfffb81c295842c00862847f83f38b4da94f68a29156c250b51c9e2",
-      "maps": [],
-      "stacks": []
     }
   ],
   "fixture_worlds": [
@@ -195,11 +158,7 @@
     },
     {
       "path": "ws/src/gazebo_sim/assets/maps/worlds/ramp_scan.world",
-      "reason": "SCAN P4 v1 旧坡世界（探针注释可选），现行栈用 ramp_scan10；遗留不展示"
-    },
-    {
-      "path": "ws/src/gazebo_sim/assets/maps/worlds/nist_stairs_120.world",
-      "reason": "NIST 原始 0.339m 标准世界：Console 只保留缩放件 nist_stairs_120_s020x170 作导航夹具；本件为遗留按需对照（nist_stairs_120.launch），无 Console 栈、不展示"
+      "reason": "SCAN P4 v1 旧坡世界（SCAN 场景已退役，遗留不展示）"
     }
   ]
 }

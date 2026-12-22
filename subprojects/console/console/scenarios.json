@@ -4,7 +4,7 @@
     {
       "id": "two_floor",
       "label": "two_floor 两层支撑图",
-      "description": "两层支撑图 3D 全链（upstairs/downstairs/upper_detour/blocked）；plan 为离线配置与全局规划预检，execute 需已注册 window 且通过原 preflight。",
+      "description": "两层支撑图 3D 全链（upstairs/downstairs/upper_detour）；plan 为离线配置与全局规划预检，execute 需已注册 window 且通过原 preflight。",
       "container": "ros1-slam-sim-viz",
       "runner": "scripts/sim/two_floor_nav.py",
       "cases": [
@@ -19,10 +19,6 @@
         {
           "id": "upper_detour",
           "label": "上层绕行"
-        },
-        {
-          "id": "blocked",
-          "label": "楼梯堵塞（预期拒绝）"
         }
       ],
       "algorithms": [

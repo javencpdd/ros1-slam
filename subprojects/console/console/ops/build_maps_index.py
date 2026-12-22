@@ -2,7 +2,7 @@
 """Build the console map library: preview PNGs + maps.json (read-only).
 
 Sources (all on disk; no ROS):
-  registry support maps (two_floor_nav/open.json, nist_stairs support JSON)
+  registry support maps (two_floor_nav/open.json + selfbuilt registry entries)
   ui/assets/data/worlds/<world>.json  generated world scenes (build_world_scenes.py)
   world_registry.json                 single source for worlds + map bindings
 
@@ -281,9 +281,6 @@ def maps():
         (SIM / 'ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json',
          'two_floor_nav', 'two_floor_nav 支撑图（3D）',
          '声明几何支撑图（open.world；不是 demo_two_floor）；3D 全链目标/起点可选用'),
-        (REPO / 'data/maps/generated/nist_stairs_120_s020x170_support.json',
-         'nist_stairs', 'NIST 楼梯支撑图（3D）',
-         'NIST 楼梯支撑图；只读预览'),
     ]
     covered = set()
     for path, map_id, label, notes in support_paths:

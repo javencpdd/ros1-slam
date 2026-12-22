@@ -48,8 +48,7 @@ class TestTasksApiTest(AgentServerTestCase):
         fixed = {task['id']: task for task in payload['fixed']}
         self.assertEqual(list(fixed), [
             'two_floor_upstairs', 'two_floor_downstairs', 'two_floor_upper_detour',
-            'two_floor_blocked',
-            'sim_world_test_yard', 'sim_world_nist_s020x170', 'loc_sim_hdl',
+            'sim_world_test_yard', 'loc_sim_hdl',
             'r5_gate', 'r5_matrix'])
         upstairs = fixed['two_floor_upstairs']
         self.assertEqual([param['id'] for param in upstairs['params']],
@@ -60,8 +59,6 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual([opt['id'] for opt in upstairs['params'][2]['options']], ['support', 'pct'])
         self.assertEqual([p['id'] for p in fixed['sim_world_test_yard']['params']],
                          ['duration_s', 'record_bag'])
-        self.assertEqual([p['id'] for p in fixed['sim_world_nist_s020x170']['params']],
-                         ['duration_s'])
         self.assertEqual([p['id'] for p in fixed['loc_sim_hdl']['params']],
                          ['duration_s', 'record_bag', 'voxel_stream'])
         self.assertEqual([param['id'] for param in fixed['r5_gate']['params']], [])
@@ -73,11 +70,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertFalse(free['test_types'][2]['enabled'])
         self.assertIn('暂无适配器', free['test_types'][2]['reason'])
         nav = free['navigation']
-        self.assertEqual([scene['id'] for scene in nav['scenes']],
-                         ['two_floor_open', 'two_floor_blocked'])
-        blocked = next(scene for scene in nav['scenes'] if scene['id'] == 'two_floor_blocked')
-        self.assertIn([-2.0, -2.0, 0.0, 0.0], blocked['goal_points'])
-        self.assertEqual(blocked['default_goal_pose'], [-2.0, -2.0, 0.0, 0.0])
+        self.assertEqual([scene['id'] for scene in nav['scenes']], ['two_floor_open'])
         self.assertEqual({role for role in nav['algorithms']},
                          {'mapping', 'localization', 'global', 'local'})
         self.assertIn('support', {opt['id'] for opt in nav['algorithms']['global']})
@@ -128,11 +121,11 @@ class TestTasksApiTest(AgentServerTestCase):
         }, root=REPO)
         self.assertNotIn('initial_pose', default['scenario_request'])
         self.assertEqual(default['scenario_request']['roles']['global'], 'support')
-        blocked = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-fixed-up-blocked',
-            'task_id': 'two_floor_blocked',
-        }, root=REPO)
-        self.assertNotIn('traversability_view', blocked['scenario_request'])
+        with self.assertRaises(test_tasks.TaskError):
+            test_tasks.prepare_dispatch({
+                'flow': 'fixed', 'idempotency_key': 'key-fixed-up-blocked',
+                'task_id': 'two_floor_blocked',
+            }, root=REPO)
 
     def test_prepare_two_floor_scan_local(self):
         prepared = test_tasks.prepare_dispatch({
@@ -165,12 +158,6 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertTrue(fixed_tool['tool_request']['record_bag'])
         self.assertFalse(fixed_tool['tool_request']['voxel_stream'])
         self.assertEqual(fixed_tool['tool_request']['task_kind'], 'fixed')
-        nist = test_tasks.prepare_dispatch({
-            'flow': 'fixed', 'idempotency_key': 'key-sim-tool-02',
-            'task_id': 'sim_world_nist_s020x170', 'params': {'duration_s': 12},
-        }, root=REPO)
-        self.assertEqual(nist['tool_request']['tool'], 'sim_nist_s020x170')
-        self.assertFalse(nist['tool_request']['record_bag'])
         free_mapping = test_tasks.prepare_dispatch({
             'flow': 'free', 'test_type': 'mapping',
             'idempotency_key': 'key-free-mapping-01',

@@ -30,7 +30,6 @@ VIEW_ADAPTERS = {
             'upstairs': 'two_floor_nav',
             'downstairs': 'two_floor_nav',
             'upper_detour': 'two_floor_nav',
-            'blocked': None,
         },
     },
     'p4_hdl': {'supported': False, 'required': False, 'registry': None, 'cases': {}},

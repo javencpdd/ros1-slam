@@ -27,7 +27,7 @@ class WorldSceneTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             result = subprocess.run([
                 sys.executable, str(SCRIPT),
-                '--only', 'm1_world', 'test_yard', 'nist_stairs_120_s020x170',
+                '--only', 'm1_world', 'test_yard',
                 '--out', tmp,
             ], cwd=str(REPO), capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
@@ -54,18 +54,10 @@ class WorldSceneTest(unittest.TestCase):
             self.assertGreater(yard['bounds'][3], 7.0)
             self.assertGreater(yard['bounds'][4], 6.0)
 
-            nist = json.loads((out / 'nist_stairs_120_s020x170.json').read_text(encoding='utf-8'))
-            self.assertEqual(len(nist['boxes']), 0)
-            self.assertEqual(len(nist['meshes']), 1)
-            self.assertEqual(len(nist['meshes'][0]['faces']), 60)
-            self.assertGreater(len(nist['meshes'][0]['vertices']), 30)
-            self.assertGreater(nist['bounds'][5], 1.0)
-            self.assertGreater(nist['bounds'][3] - nist['bounds'][0], 3.0)
-
             index = json.loads((out / 'worlds.json').read_text(encoding='utf-8'))
-            self.assertEqual(len(index['worlds']), 3)
+            self.assertEqual(len(index['worlds']), 2)
             self.assertEqual({item['id'] for item in index['worlds']},
-                             {'m1_world', 'test_yard', 'nist_stairs_120_s020x170'})
+                             {'m1_world', 'test_yard'})
 
 
 if __name__ == '__main__':

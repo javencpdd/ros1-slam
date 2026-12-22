@@ -25,7 +25,6 @@ class SimToolExecutionTest(unittest.TestCase):
             'mapping_save': {'name': 'mapping_save'},
             'mapping_drive': {'name': 'mapping_drive'},
             'stairstudy': {'name': 'stairstudy'},
-            'sim_nist_s020x170': {'name': 'sim_nist_s020x170'},
             'loc_sim_hdl': {'name': 'loc_sim_hdl'},
             'bag_record': {'name': 'bag_record'},
             'voxel_stream': {'name': 'voxel_stream'},
@@ -101,8 +100,6 @@ class SimToolExecutionTest(unittest.TestCase):
             {'tool': 'scan_real', 'duration_s': 10},
             {'tool': 'mapping_save', 'duration_s': 4},
             {'tool': 'mapping_save', 'duration_s': 301},
-            {'tool': 'sim_nist_s020x170', 'duration_s': 10, 'record_bag': True},
-            {'tool': 'sim_nist_s020x170', 'duration_s': 10, 'voxel_stream': True},
             {'tool': 'stairstudy', 'duration_s': 10, 'voxel_stream': 'yes'},
         ):
             with self.assertRaises(ValueError, msg=request):
@@ -118,8 +115,7 @@ class SimToolExecutionTest(unittest.TestCase):
         self.assertEqual(catalog['free']['mapping']['defaults']['world'], 'm1_world.world')
         self.assertTrue(tool['supports_voxel'])
         specs = sim_tools.TOOL_SPECS
-        self.assertEqual(set(specs), {'mapping_save', 'stairstudy',
-                                      'sim_nist_s020x170', 'loc_sim_hdl'})
+        self.assertEqual(set(specs), {'mapping_save', 'stairstudy', 'loc_sim_hdl'})
 
 
     def test_launch_sim_tool_task_writes_run_state(self):
@@ -189,7 +185,7 @@ class SimToolApiTest(AgentServerTestCase):
         self.assertEqual(code, 404, payload)
         code, payload = request('GET', self.base + '/api/health')
         self.assertEqual(code, 200)
-        self.assertEqual(payload.get('sim_tools'), 8)
+        self.assertEqual(payload.get('sim_tools'), 7)
         self.assertNotIn('stacks', payload)
 
 

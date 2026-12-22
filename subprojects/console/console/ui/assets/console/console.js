@@ -695,7 +695,6 @@
       .find((world) => text.includes(world.id.toLowerCase()));
     if (exact) return exact.id;
     if (text.includes('m1')) return 'm1_world';
-    if (text.includes('nist')) return 'nist_stairs_120_s020x170';
     if (text.includes('stair_lab') || text.includes('stairstudy') || text.includes('test_yard')) return 'test_yard';
     return '';
   }
@@ -1288,7 +1287,7 @@
   }
   function addGoal(point) {
     if (isReferenceMap()) {
-      log('当前是参考预览（非规划底图，只读），不可添加目标；请选支撑图（two_floor_nav / nist_stairs）', 'err');
+      log('当前是参考预览（非规划底图，只读），不可添加目标；请选支撑图（two_floor_nav / selfbuilt_*）', 'err');
       return;
     }
     if (mission.active) { log('任务运行中不能加目标；先取消任务', 'err'); return; }
