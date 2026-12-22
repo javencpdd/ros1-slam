@@ -57,13 +57,37 @@
       "stop_timeout": 30,
       "save_map": "data/console/saved_maps/mapping_save.pcd",
       "description": "在 m1 Gazebo 上跑 super_lio（默认 estimator），SIGINT 停机时由 super_lio_adapter 导出整图 PCD 到 Console 自有目录 data/console/saved_maps/，并归档为 data/console/saved_maps/archive/map_<时间>.pcd（不依赖上游 save_map，不写 data/maps 受管面，不自动进规划地图库）。",
-      "notes": "先起提供 lidar 的 world 栈（sim_m1/stairstudy）。存图是原始采集产物，不是可导航底图；不写 data/maps 正式面。",
+      "notes": "先起提供 lidar 的 world 栈（sim_m1/stairstudy）。存图是原始采集产物，不是可导航底图；不写 data/maps 正式面。 就绪判据：/rslidar_points 与 /livox/imu 已登记且 /cloud_registered 实际收到消息（避免 LIO 初始化耗时长导致空图导出）。",
       "pid_match": "m2_mapping.launch",
       "requires_world": [
         "lidar"
       ],
       "ensure_dirs": [
         "data/console/saved_maps"
+      ],
+      "ready_topics": [
+        "/rslidar_points",
+        "/livox/imu"
+      ],
+      "ready_message_topics": [
+        "/cloud_registered"
+      ],
+      "ready_timeout_s": 45
+    },
+    {
+      "name": "mapping_drive",
+      "label": "建图自动行驶（m1 走廊）",
+      "category": "demo",
+      "container": "ros1-slam-sim-viz",
+      "master": "http://roscore:11312",
+      "world": "—",
+      "cmd": "python3 /opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scripts/mapping_drive.py --topic /cmd_vel --odom-topic /sim/odom_gt --distance 2.5",
+      "stop_timeout": 10,
+      "description": "配合 mapping_save 在 m1_world/m1_world_v2 走廊内自动前进 2.5 m 后掉头返回起点，让静态雷达扫描覆盖连续地面；仅限这两个走廊世界，其它世界不启动。",
+      "notes": "闭环使用 /sim/odom_gt；停止时发零速。mapping_save 就绪（/cloud_registered 有消息）后才启动，停止顺序在 LIO 之前。",
+      "pid_match": "mapping_drive.py",
+      "requires": [
+        "mapping_save"
       ]
     },
     {

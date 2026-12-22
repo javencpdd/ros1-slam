@@ -7,14 +7,29 @@ reverse order.  Real-robot profiles are intentionally absent.
 """
 from __future__ import annotations
 
+MAPPING_WORLDS = (
+    {'id': 'm1_world.world', 'label': 'm1_world（稀障平地）',
+     'path': 'subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/m1_world.world'},
+    {'id': 'm1_world_v2.world', 'label': 'm1_world_v2',
+     'path': 'subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/m1_world_v2.world'},
+    {'id': 'demo_two_floor.world', 'label': 'demo_two_floor',
+     'path': 'subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/demo_two_floor.world'},
+    {'id': 'open.world', 'label': 'two_floor_nav open',
+     'path': 'subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/open.world'},
+)
+
 TOOL_SPECS = {
     'mapping_save': {
-        'label': '建图并保存 PCD（super_lio / m1_world）',
-        'description': '启动 m1_world + super_lio 建图并保存原始 PCD 到 data/console/saved_maps/archive/',
+        'label': '建图并保存 PCD（super_lio）',
+        'description': '启动所选仿真世界 + super_lio 建图并保存原始 PCD 到 data/console/saved_maps/archive/',
         'stacks': ('sim_m1', 'mapping_save'),
+        'motion_stack': 'mapping_drive',
+        'motion_worlds': ('m1_world.world', 'm1_world_v2.world'),
         'supports_bag': True,
         'supports_voxel': True,
         'default_duration_s': 15,
+        'worlds': MAPPING_WORLDS,
+        'default_world': 'm1_world.world',
     },
     'stairstudy': {
         'label': '测试资产场观察（test_yard）',
@@ -44,13 +59,17 @@ TOOL_SPECS = {
 
 
 def tool_options():
-    return [
-        {'id': tool, 'label': spec['label'],
-         'supports_bag': spec['supports_bag'],
-         'supports_voxel': spec['supports_voxel'],
-         'default_duration_s': spec['default_duration_s']}
-        for tool, spec in TOOL_SPECS.items()
-    ]
+    options = []
+    for tool, spec in TOOL_SPECS.items():
+        option = {'id': tool, 'label': spec['label'],
+                  'supports_bag': spec['supports_bag'],
+                  'supports_voxel': spec['supports_voxel'],
+                  'default_duration_s': spec['default_duration_s']}
+        if spec.get('worlds'):
+            option['worlds'] = [dict(item) for item in spec['worlds']]
+            option['default_world'] = spec['default_world']
+        options.append(option)
+    return options
 
 
 def validate_tool_request(request):
@@ -74,12 +93,21 @@ def validate_tool_request(request):
         raise ValueError('record_bag is not supported by %s' % tool)
     if voxel_stream and not spec['supports_voxel']:
         raise ValueError('voxel_stream is not supported by %s' % tool)
-    return {
+    result = {
         'tool': tool,
         'duration_s': duration,
         'record_bag': record_bag,
         'voxel_stream': voxel_stream,
     }
+    if spec.get('worlds'):
+        allowed = {item['id'] for item in spec['worlds']}
+        world = request.get('world', spec.get('default_world'))
+        if world not in allowed:
+            raise ValueError('world not supported by %s: %r' % (tool, world))
+        result['world'] = world
+    elif request.get('world') not in (None, ''):
+        raise ValueError('world is not supported by %s' % tool)
+    return result
 
 
 def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
@@ -89,6 +117,9 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
     tool = validated['tool']
     spec = TOOL_SPECS[tool]
     order = list(spec['stacks'])
+    if (spec.get('motion_stack') and validated.get('world') in
+            (spec.get('motion_worlds') or ())):
+        order.append(spec['motion_stack'])
     if validated['record_bag']:
         order.append('bag_record')
     if validated['voxel_stream']:
@@ -99,12 +130,17 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
     started = []
     failures = []
     stop_results = []
-    log('tool=%s duration_s=%s record_bag=%s voxel_stream=%s'
-        % (tool, validated['duration_s'], validated['record_bag'],
-           validated['voxel_stream']))
+    log('tool=%s world=%s duration_s=%s record_bag=%s voxel_stream=%s'
+        % (tool, validated.get('world') or '—', validated['duration_s'],
+           validated['record_bag'], validated['voxel_stream']))
     try:
         for name in order:
-            ok, message = start_stack(stacks[name])
+            selected_world = (validated.get('world')
+                              if name == 'sim_m1' and validated.get('world') else None)
+            if selected_world:
+                ok, message = start_stack(stacks[name], selected_world=selected_world)
+            else:
+                ok, message = start_stack(stacks[name])
             log('start %s: %s (%s)' % (name, 'ok' if ok else 'FAIL', message))
             if not ok:
                 raise RuntimeError('start %s failed: %s' % (name, message))
@@ -129,6 +165,7 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
         'ok': not failures,
         'tool': tool,
         'label': spec['label'],
+        'world': validated.get('world') or '',
         'duration_s': validated['duration_s'],
         'record_bag': validated['record_bag'],
         'voxel_stream': validated['voxel_stream'],

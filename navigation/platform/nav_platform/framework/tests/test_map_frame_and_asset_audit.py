@@ -116,6 +116,33 @@ class PitchFrameTransformTests(unittest.TestCase):
         self.assertEqual(meta['transform'], [0.0, 0.0, 0.0, 0.0, 0.0])
 
 
+class GapFillTests(unittest.TestCase):
+    def test_fill_surface_gaps_fills_internal_hole_only(self):
+        cells = {(i, j) for i in range(5) for j in range(5)} - {(2, 2)}
+        surface = {
+            'surface_id': 'm', 'z_reference': 0.0, 'traversability': 'supported',
+            'cells': {'encoding': 'rle', 'runs': map_from_pcd.rep.encode_cells(cells)},
+            'footprint': {'min_x': 0.0, 'min_y': 0.0, 'max_x': 0.5, 'max_y': 0.5},
+        }
+        value = {'resolution': 0.1, 'surfaces': [surface]}
+        self.assertEqual(map_from_pcd.fill_surface_gaps(value, 0.0), 0)
+        added = map_from_pcd.fill_surface_gaps(value, 0.1)
+        self.assertEqual(added, 1)
+        filled = map_from_pcd.rep.surface_cells(surface)
+        self.assertEqual(filled, {(i, j) for i in range(5) for j in range(5)})
+        self.assertEqual(surface['footprint'],
+                         {'min_x': 0.0, 'min_y': 0.0, 'max_x': 0.5, 'max_y': 0.5})
+
+    def test_fill_surface_gaps_skips_unsupported(self):
+        surface = {
+            'surface_id': 'm', 'z_reference': 0.0, 'traversability': 'unsupported',
+            'cells': {'encoding': 'rle', 'runs': map_from_pcd.rep.encode_cells({(0, 0)})},
+            'footprint': {'min_x': 0.0, 'min_y': 0.0, 'max_x': 0.1, 'max_y': 0.1},
+        }
+        value = {'resolution': 0.1, 'surfaces': [surface]}
+        self.assertEqual(map_from_pcd.fill_surface_gaps(value, 0.2), 0)
+
+
 class RegistryFrameTests(unittest.TestCase):
     def test_missing_frame_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

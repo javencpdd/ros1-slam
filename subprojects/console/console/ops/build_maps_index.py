@@ -118,6 +118,8 @@ def support_preview(path: Path, map_id: str):
     if not width or not height or not res:
         return None
     surfaces = []
+    origin_col = int(round(float(origin[0]) / res))
+    origin_row = int(round(float(origin[1]) / res))
     zs = [float(s.get('z_reference', 0) or 0) for s in data.get('surfaces', [])]
     zmin, zmax = min(zs) if zs else 0.0, max(zs) if zs else 0.0
     span = max(zmax - zmin, 1e-6)
@@ -130,7 +132,9 @@ def support_preview(path: Path, map_id: str):
         for run in runs:
             if not (isinstance(run, list) and len(run) >= 3):
                 continue
-            row, col, length = int(run[0]) + height // 2, int(run[1]) + width // 2, int(run[2])
+            row = int(run[0]) - origin_row
+            col = int(run[1]) - origin_col
+            length = int(run[2])
             px = height - 1 - row
             if 0 <= px < height:
                 a, b = max(0, col), min(width, col + length)
@@ -166,10 +170,10 @@ def support_preview(path: Path, map_id: str):
         for run in runs:
             if not (isinstance(run, list) and len(run) >= 3):
                 continue
-            row0, col0, length = int(run[0]) + height // 2, int(run[1]) + width // 2, int(run[2])
+            row0, col0, length = int(run[0]), int(run[1]), int(run[2])
             for col in range(col0, col0 + length):
-                pts.append([round(float(origin[0]) + (col + 0.5) * res, 3),
-                            round(float(origin[1]) + (row0 + 0.5) * res, 3), round(z, 3)])
+                pts.append([round((col + 0.5) * res, 3),
+                            round((row0 + 0.5) * res, 3), round(z, 3)])
         fp = surface.get('footprint')
         if not runs and isinstance(fp, dict):
             c0 = int(round((float(fp['min_x']) - float(origin[0])) / res))
@@ -299,6 +303,36 @@ def maps():
             entry['world'] = '—'
             entry['world_id'] = None
         found.append(entry)
+    existing_ids = {item['id'] for item in found}
+    map_registry_path = REPO / 'data/maps/registry.json'
+    try:
+        map_registry = json.loads(map_registry_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        map_registry = {}
+    for entry in map_registry.get('maps', []) if isinstance(map_registry, dict) else []:
+        if not isinstance(entry, dict) or not entry.get('selfbuilt'):
+            continue
+        map_id = entry.get('map_id')
+        if not isinstance(map_id, str) or not map_id.startswith('selfbuilt_') or map_id in existing_ids:
+            continue
+        map_path = REPO / str(entry.get('path') or '')
+        if not map_path.is_file():
+            continue
+        info = support_preview(map_path, map_id)
+        if not info:
+            continue
+        found.append({
+            'id': map_id,
+            'label': '自建地图 · %s（super_lio PCD）' % map_id,
+            'frame': 'map',
+            'notes': '自建地图（super_lio PCD 离线转换）；仅 x86 仿真导航测试，静态未知不可通行',
+            'navigable': True,
+            'selfbuilt': True,
+            'world_id': None,
+            'world': '—',
+            **info,
+        })
+        existing_ids.add(map_id)
     for world in registry.get('worlds', []):
         if world['id'] in covered:
             continue

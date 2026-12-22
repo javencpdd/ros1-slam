@@ -122,6 +122,27 @@ class DeployGuardTest(unittest.TestCase):
             self.stack(ready_topics=['/clock', '/rslidar_points'], ready_timeout_s=1))
         self.assertTrue(ok)
 
+    def test_ready_message_topic_requires_actual_message(self):
+        calls = []
+        state = {'message': False}
+
+        def fake_docker(args, timeout=20):
+            joined = ' '.join(args)
+            calls.append(joined)
+            if 'console_wait_msg' in joined:
+                return types.SimpleNamespace(
+                    returncode=0 if state['message'] else 1, stdout='', stderr='')
+            return types.SimpleNamespace(returncode=0, stdout='', stderr='')
+        self.agent.docker = fake_docker
+        stack = self.stack(ready_message_topics=['/cloud_registered'], ready_timeout_s=0.5)
+        ok, message = self.agent.wait_stack_ready(stack)
+        self.assertFalse(ok)
+        self.assertIn('/cloud_registered', message)
+        self.assertTrue(any('console_wait_msg' in call for call in calls))
+        state['message'] = True
+        ok, message = self.agent.wait_stack_ready(stack)
+        self.assertTrue(ok, message)
+
     def test_start_ready_failure_stops_stack(self):
         state = {'value': 'stopped'}
         calls = []

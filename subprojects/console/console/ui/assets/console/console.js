@@ -43,11 +43,15 @@
     freeRandomGoal: $('free-random-goal'), freeDispatch: $('free-dispatch'),
     freeRefresh: $('free-refresh'), freeState: $('free-state'), freeMeta: $('free-meta'),
     freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
-    freeMappingType: $('free-mapping-type'), freeMappingDuration: $('free-mapping-duration'),
+    freeMappingType: $('free-mapping-type'), freeMappingWorld: $('free-mapping-world'),
+    freeMappingDuration: $('free-mapping-duration'),
     freeMappingBag: $('free-mapping-bag'), freeMappingVoxel: $('free-mapping-voxel'),
     freeMappingDispatch: $('free-mapping-dispatch'), freeMappingRefresh: $('free-mapping-refresh'),
     freeMappingState: $('free-mapping-state'), freeMappingMeta: $('free-mapping-meta'),
     freeMappingRunMeta: $('free-mapping-run-meta'), freeMappingLog: $('free-mapping-log'),
+    freeMapPcd: $('free-map-pcd'), freeMapPcdRefresh: $('free-map-pcd-refresh'),
+    freeMapConvert: $('free-map-convert'), freeMapConvertState: $('free-map-convert-state'),
+    freeMapConvertMeta: $('free-map-convert-meta'),
     freeLocalizationAlg: $('free-localization-alg'),
     freeLocalizationDuration: $('free-localization-duration'),
     freeLocalizationDispatch: $('free-localization-dispatch'),
@@ -2037,6 +2041,7 @@
     const mapping = free.mapping || {};
     if (el.freeMappingType) {
       fillSelect(el.freeMappingType, mapping.tools || [], mapping.defaults && mapping.defaults.tool);
+      fillSelect(el.freeMappingWorld, mapping.worlds || [], mapping.defaults && mapping.defaults.world);
       if (el.freeMappingDuration) el.freeMappingDuration.value = (mapping.defaults && mapping.defaults.duration_s) || 15;
       if (el.freeMappingBag) el.freeMappingBag.checked = !!(mapping.defaults && mapping.defaults.record_bag);
       if (el.freeMappingVoxel) el.freeMappingVoxel.checked = !!(mapping.defaults && mapping.defaults.voxel_stream);
@@ -2078,6 +2083,7 @@
     }
     if (el.freeMappingMeta) {
       el.freeMappingMeta.textContent = '自由建图测试：' + tool.label +
+        ' ｜ 世界 ' + (el.freeMappingWorld ? el.freeMappingWorld.value : '—') +
         (tool.supports_bag ? ' ｜ 支持录制 bag' : ' ｜ 不录制 bag') +
         (tool.supports_voxel ? ' / 支持服务端体素' : ' / 不启服务端体素');
     }
@@ -2175,6 +2181,7 @@
       if (run.visualize) startLivePolling(runId, state);
       if (run.status === 'done' || run.status === 'failed') {
         stopTaskTimers(state);
+        if (run.task_kind === 'free_mapping') refreshPcdList();
         if (payload.live) applyLiveTelemetry(payload.live);
       }
       return run;
@@ -2296,6 +2303,61 @@
     log('已从地图回填自由导航目标点（' + (result.surface.id || 'surface') +
         ' z=' + result.values[2] + '）：' + el.freeGoalPose.value, 'ok');
   }
+  async function refreshPcdList() {
+    if (!el.freeMapPcd) return;
+    try {
+      const response = await fetch(agentBase() + '/api/maps/pcds', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      const items = payload.pcds || [];
+      const previous = el.freeMapPcd.value;
+      el.freeMapPcd.innerHTML = items.map((item) =>
+        '<option value="' + escapeHtml(item.name) + '">' + escapeHtml(item.name +
+          (item.world ? ' · ' + item.world : '')) + '</option>').join('');
+      if (previous && items.some((item) => item.name === previous)) el.freeMapPcd.value = previous;
+      if (el.freeMapConvertMeta) {
+        el.freeMapConvertMeta.textContent = items.length
+          ? '归档 PCD ' + items.length + ' 个；转换使用当前仿真世界并登记为自建地图'
+          : '暂无归档 PCD：先在自由建图测试中运行 super_lio';
+      }
+    } catch (error) {
+      if (el.freeMapConvertMeta) el.freeMapConvertMeta.textContent = '读取归档 PCD 失败：' + error.message;
+    }
+  }
+  async function convertPcdToMap() {
+    const pcd = el.freeMapPcd ? el.freeMapPcd.value : '';
+    if (!pcd) { log('没有可转换的归档 PCD', 'err'); return; }
+    const world = el.freeMappingWorld ? el.freeMappingWorld.value : 'm1_world.world';
+    if (el.freeMapConvertState) el.freeMapConvertState.textContent = '转换中';
+    if (el.freeMapConvertMeta) el.freeMapConvertMeta.textContent = '转换中…… ' + pcd + ' ｜ world=' + world;
+    try {
+      const response = await fetch(agentBase() + '/api/maps/convert', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pcd: pcd, world: world }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      if (el.freeMapConvertState) el.freeMapConvertState.textContent = '已登记';
+      if (el.freeMapConvertMeta) {
+        el.freeMapConvertMeta.textContent = '自建地图 ' + payload.map_id + ' v' + payload.version +
+          '：' + payload.surfaces + ' 面 / ' + payload.obstacles + ' 障碍；已登记，可在自由导航场景选择';
+      }
+      log('已转换为自建地图 ' + payload.map_id + '（' + payload.surfaces + ' 面）', 'ok');
+      await refreshMaps();
+      await refreshTaskCatalog();
+      if (el.freeScene) {
+        const sceneId = payload.map_id + '_v' + payload.version;
+        if (Array.from(el.freeScene.options).some((opt) => opt.value === sceneId)) {
+          el.freeScene.value = sceneId;
+          applyFreeSceneDefaults(true);
+        }
+      }
+    } catch (error) {
+      if (el.freeMapConvertState) el.freeMapConvertState.textContent = '转换失败';
+      if (el.freeMapConvertMeta) el.freeMapConvertMeta.textContent = '转换失败：' + error.message;
+      log('PCD 转换失败：' + error.message, 'err');
+    }
+  }
   async function dispatchFreeScenario() {
     const body = {
       flow: 'free', test_type: 'navigation', idempotency_key: taskKey(),
@@ -2366,6 +2428,7 @@
     const body = {
       flow: 'free', test_type: 'mapping', idempotency_key: taskKey(),
       tool: tool.id,
+      world: el.freeMappingWorld ? el.freeMappingWorld.value : '',
       duration_s: el.freeMappingDuration ? Number(el.freeMappingDuration.value) : tool.default_duration_s,
       record_bag: el.freeMappingBag ? !!el.freeMappingBag.checked : false,
       voxel_stream: el.freeMappingVoxel ? !!el.freeMappingVoxel.checked : false,
@@ -2389,13 +2452,17 @@
   function bindFreeMapping() {
     if (!el.freeMappingDispatch) return;
     if (el.freeMappingType) el.freeMappingType.addEventListener('change', applyFreeMappingControls);
+    if (el.freeMappingWorld) el.freeMappingWorld.addEventListener('change', applyFreeMappingControls);
     if (el.freeMappingRefresh) el.freeMappingRefresh.addEventListener('click', () => {
       refreshTaskLatest(freeMappingState, taskUi('freeMapping'),
                         (run) => run.task_kind === 'free_mapping' && run.scenario === 'sim_tool');
     });
     el.freeMappingDispatch.addEventListener('click', dispatchFreeMapping);
+    if (el.freeMapPcdRefresh) el.freeMapPcdRefresh.addEventListener('click', refreshPcdList);
+    if (el.freeMapConvert) el.freeMapConvert.addEventListener('click', convertPcdToMap);
     refreshTaskLatest(freeMappingState, taskUi('freeMapping'),
                       (run) => run.task_kind === 'free_mapping' && run.scenario === 'sim_tool');
+    refreshPcdList();
   }
 
   // ---------------------------------------------------------------- BT tree / capability / route

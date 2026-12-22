@@ -23,6 +23,7 @@ class SimToolExecutionTest(unittest.TestCase):
         self.stacks = {
             'sim_m1': {'name': 'sim_m1'},
             'mapping_save': {'name': 'mapping_save'},
+            'mapping_drive': {'name': 'mapping_drive'},
             'stairstudy': {'name': 'stairstudy'},
             'sim_nist_s020x170': {'name': 'sim_nist_s020x170'},
             'loc_sim_hdl': {'name': 'loc_sim_hdl'},
@@ -33,8 +34,8 @@ class SimToolExecutionTest(unittest.TestCase):
     def test_mapping_save_order_with_optional_tools(self):
         calls = []
 
-        def start(stack):
-            calls.append('start:' + stack['name'])
+        def start(stack, selected_world=None):
+            calls.append('start:' + stack['name'] + (':' + selected_world if selected_world else ''))
             return True, 'started'
 
         def stop(stack, cascade=True):
@@ -48,18 +49,36 @@ class SimToolExecutionTest(unittest.TestCase):
             lambda message: None, lambda seconds: calls.append('sleep:%s' % seconds))
         self.assertTrue(result['ok'])
         self.assertEqual(result['stacks'],
-                         ['sim_m1', 'mapping_save', 'bag_record', 'voxel_stream'])
+                         ['sim_m1', 'mapping_save', 'mapping_drive', 'bag_record',
+                          'voxel_stream'])
         self.assertEqual(calls, [
-            'start:sim_m1', 'start:mapping_save', 'start:bag_record',
-            'start:voxel_stream', 'sleep:5.0', 'stop:voxel_stream',
-            'stop:bag_record', 'stop:mapping_save', 'stop:sim_m1'])
+            'start:sim_m1:m1_world.world', 'start:mapping_save', 'start:mapping_drive',
+            'start:bag_record', 'start:voxel_stream', 'sleep:5.0', 'stop:voxel_stream',
+            'stop:bag_record', 'stop:mapping_drive', 'stop:mapping_save', 'stop:sim_m1'])
         self.assertEqual(result['logs']['mapping_save'], 'log-mapping_save')
         self.assertEqual(result['failures'], [])
+
+    def test_mapping_drive_only_for_corridor_worlds(self):
+        calls = []
+
+        def start(stack, selected_world=None):
+            calls.append('start:' + stack['name'] + (':' + selected_world if selected_world else ''))
+            return True, 'started'
+
+        result = sim_tools.execute_tool(
+            {'tool': 'mapping_save', 'duration_s': 5, 'world': 'open.world'},
+            self.stacks, start, lambda stack, cascade=True: (True, 'stopped'),
+            lambda stack, tail: '', lambda message: None,
+            lambda seconds: calls.append('sleep:%s' % seconds))
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['world'], 'open.world')
+        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save'])
+        self.assertNotIn('start:mapping_drive', calls)
 
     def test_failure_still_stops_and_reports(self):
         started = []
 
-        def start(stack):
+        def start(stack, selected_world=None):
             started.append(stack['name'])
             if stack['name'] == 'mapping_save':
                 return False, 'boom'
@@ -94,6 +113,9 @@ class SimToolExecutionTest(unittest.TestCase):
         self.assertEqual([item['id'] for item in catalog['free']['mapping']['tools']], ['mapping_save'])
         tool = catalog['free']['mapping']['tools'][0]
         self.assertTrue(tool['supports_bag'])
+        self.assertEqual([w['id'] for w in catalog['free']['mapping']['worlds']],
+                         ['m1_world.world', 'm1_world_v2.world', 'demo_two_floor.world', 'open.world'])
+        self.assertEqual(catalog['free']['mapping']['defaults']['world'], 'm1_world.world')
         self.assertTrue(tool['supports_voxel'])
         specs = sim_tools.TOOL_SPECS
         self.assertEqual(set(specs), {'mapping_save', 'stairstudy',
@@ -167,7 +189,7 @@ class SimToolApiTest(AgentServerTestCase):
         self.assertEqual(code, 404, payload)
         code, payload = request('GET', self.base + '/api/health')
         self.assertEqual(code, 200)
-        self.assertEqual(payload.get('sim_tools'), 7)
+        self.assertEqual(payload.get('sim_tools'), 8)
         self.assertNotIn('stacks', payload)
 
 

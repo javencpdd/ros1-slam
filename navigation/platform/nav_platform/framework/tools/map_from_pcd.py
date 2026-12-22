@@ -399,6 +399,46 @@ def fill_start_platform(value, x, y, radius, resolution):
     return added
 
 
+def fill_surface_gaps(value, radius_m):
+    """Morphologically close each support surface's cell set (disk radius in meters).
+
+    Lidar ground returns sample rings with gaps that can disconnect sparse
+    self-built floors; closing fills internal gaps up to 2*radius without
+    growing the outer boundary. Returns total cells added.
+    """
+    resolution = float(value.get('resolution') or 0.0)
+    if resolution <= 0 or radius_m <= 0:
+        return 0
+    cells_radius = int(math.ceil(float(radius_m) / resolution - 1e-9))
+    if cells_radius <= 0:
+        return 0
+    disk = [(di, dj) for di in range(-cells_radius, cells_radius + 1)
+            for dj in range(-cells_radius, cells_radius + 1)
+            if di * di + dj * dj <= cells_radius * cells_radius]
+    total = 0
+    for surface in value.get('surfaces') or []:
+        if surface.get('traversability') != 'supported':
+            continue
+        cells = set(rep.surface_cells(surface) or [])
+        if not cells:
+            continue
+        dilated = {(i + di, j + dj) for i, j in cells for di, dj in disk}
+        closed = {(i, j) for i, j in dilated
+                  if all((i + di, j + dj) in dilated for di, dj in disk)}
+        added = closed - cells
+        if not added:
+            continue
+        surface['cells'] = {'encoding': 'rle', 'runs': rep.encode_cells(closed)}
+        surface['footprint'] = {
+            'min_x': min(i for i, _ in closed) * resolution,
+            'min_y': min(j for _, j in closed) * resolution,
+            'max_x': (max(i for i, _ in closed) + 1) * resolution,
+            'max_y': (max(j for _, j in closed) + 1) * resolution,
+        }
+        total += len(added)
+    return total
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pcd', default='')
@@ -478,6 +518,8 @@ def main():
                         help='在该点周围补一块 support 平台（雷达正下方盲区导致起点无点云时用）')
     parser.add_argument('--fill-radius', type=float, default=0.60,
                         help='补平台的半径（米），默认 0.60')
+    parser.add_argument('--fill-gap-radius', type=float, default=0.0,
+                        help='对每个支撑面做形态学闭运算填空隙的半径（米，0=关闭）')
     parser.add_argument('--goal-x', type=float, default=None)
     parser.add_argument('--goal-y', type=float, default=None)
     args = parser.parse_args()
@@ -551,9 +593,11 @@ def main():
         if len(parts) != 2 or parts[0] >= parts[1]:
             raise SystemExit('--obstacle-band must be "lo,hi" with lo < hi')
         band = (parts[0], parts[1])
-    source = {'uri': ('pcd://%s?points=%d&voxel=%.3f&horizontal=%.2f&obstacles=%s&z_align=%d&%s'
+    source = {'uri': ('pcd://%s?points=%d&voxel=%.3f&horizontal=%.2f&obstacles=%s&z_align=%d&%s%s'
                       % (pcd_path.name, len(points), args.voxel, args.min_horizontal,
-                         args.obstacle_mode, int(args.z_align), frame_uri_text(frame_meta))),
+                         args.obstacle_mode, int(args.z_align), frame_uri_text(frame_meta),
+                         ('&fill_gap=%.3f' % args.fill_gap_radius)
+                         if args.fill_gap_radius > 0 else '')),
               'sha256': hashlib.sha256(pcd_path.read_bytes()).hexdigest()}
     value, build = g3d.build_map_from_points(
         horizontal, resolution=args.resolution, map_id=args.map_id,
@@ -577,6 +621,10 @@ def main():
         filled = fill_start_platform(value, fill_x, fill_y, args.fill_radius, args.resolution)
         print('[fill-start] (%s, %s) r=%s added_cells=%s'
               % (fill_x, fill_y, args.fill_radius, filled), file=sys.stderr)
+    if args.fill_gap_radius > 0:
+        gap_added = fill_surface_gaps(value, args.fill_gap_radius)
+        print('[fill-gaps] radius=%s added_cells=%s' % (args.fill_gap_radius, gap_added),
+              file=sys.stderr)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(value, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     sha = hashlib.sha256(out.read_bytes()).hexdigest()

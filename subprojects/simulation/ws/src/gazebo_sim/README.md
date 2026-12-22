@@ -22,6 +22,7 @@
 | 交互式 2D 导航（已退役） | 2D 交互/算法链已随 R3-06F 及后续残留清理移除；请使用下方 3D 入口 |
 | 交互式 3D / 自建图导航 | `framework/nodes/app_runner.py --execute --interactive --rviz` + `framework/fixtures/rviz/nav3d.rviz`；自建图入口见 `map_from_pcd.py` 生成物 |
 | 键盘建图（仿真 GT 位姿） | `scripts/mapping_recorder.py` + `scripts/keyboard_teleop.py`；RViz 用 `docker/rviz_mapping3d.rviz` |
+| Console 建图自动行驶 | `scripts/mapping_drive.py`（仅 m1 走廊世界；`/sim/odom_gt` 闭环前进 2.5 m 后掉头，`mapping_save` 就绪后启动） |
 | 机体描述（仿真实际用的） | `assets/robots/lite3/urdf/lite3_planar.urdf.xacro`——刚体盒子（只有 fixed 关节）＋雷达位置由 `lidar_z=0.34`、`lidar_pitch_deg=15` 与 `base_to_rslidar` 的 xacro 展开共同确定；参数不是旧固定 `0.38` |
 | 推进插件源码 | `src/planar_drive.cpp`（dynamic 分支 `SetLinearVel`/`SetAngularVel` 保留接触；kinematic 回退 `SetWorldPose`；打戳统一 SimTime 的坑25 根除改点在此） |
 | **判据载体** | `verify/m2_smoke.sh` ＋ `verify/m2_exitclean_lib.sh` ⇒ **改这两个＝代际加行**（现值见 `note/07_判据载体代际对照表.md`） |

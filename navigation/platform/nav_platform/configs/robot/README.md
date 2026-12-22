@@ -68,6 +68,7 @@ python3 -B navigation/platform/nav_platform/framework/tools/map_from_pcd.py \
   --out /tmp/lite3_real_v4.json
 ```
 
+自建稀疏点云地面可用 `--fill-gap-radius R`（米；默认 0 关闭）对每个支撑面格集做形态学闭运算填空隙，只在已有支撑面边界内填补；Console 自建图转换用 0.25 m 并在 m1 平地世界用 `--absorb-near-floor 0.30`。
 重新指定起点而不重建地图可用 `--task-only --map /absolute/map.json --start-x X --start-y Y --goal-max 1.5 --out /tmp/task.json`，map_id/version须与输入一致。`--write-app`/`--register` 会生成 app 或修改本机登记，按目标文件显式使用。静态图导出、任务选点或局部自报arrived不能替代实际载体到达。
 
 ## 预检与运行入口

@@ -24,8 +24,8 @@ class StackWhitelistTest(unittest.TestCase):
         self.stacks = {item['name']: item for item in self.data['stacks']}
 
     def test_internal_x86_simulation_tools(self):
-        expected = {'sim_m1', 'mapping_save', 'stairstudy', 'sim_nist_s020x170',
-                    'voxel_stream', 'loc_sim_hdl', 'bag_record'}
+        expected = {'sim_m1', 'mapping_save', 'mapping_drive', 'stairstudy',
+                    'sim_nist_s020x170', 'voxel_stream', 'loc_sim_hdl', 'bag_record'}
         self.assertEqual(set(self.stacks), expected)
         for removed in ('scan_real', 'scan_flat', 'scan_ramp', 'mapping_m1',
                         'safety_mux', 'bt_console'):
@@ -83,8 +83,8 @@ class StackWhitelistTest(unittest.TestCase):
             self.assertTrue(str(stack.get('master', '')).startswith('http://'))
 
     def test_consolidated_world_surface(self):
-        # T-20261220-01: 7 internal x86 tool profiles; real-robot/duplicate stacks removed.
-        self.assertEqual(len(self.data['stacks']), 7)
+        # T-20261220-01: 7 internal x86 tool profiles; mapping_drive added for self-built maps.
+        self.assertEqual(len(self.data['stacks']), 8)
         files = [choice['file'] for choice in self.stacks['stairstudy']['world_choices']]
         self.assertEqual(files, ['test_yard.world'])
         self.assertFalse(any(name.startswith('stair_lab_') for name in files))
@@ -126,7 +126,7 @@ class ClientIdentityTest(unittest.TestCase):
         order = AGENT.dependent_order('sim_m1')
         self.assertEqual(order[-1], 'sim_m1')
         self.assertEqual(set(order[:-1]),
-                         {'mapping_save', 'voxel_stream', 'bag_record'})
+                         {'mapping_save', 'mapping_drive', 'voxel_stream', 'bag_record'})
 
     def test_estimator_and_internal_tool_surface(self):
         for name in ('mapping_m1_super', 'scan_flat_super', 'scan_ramp_super'):
@@ -137,6 +137,10 @@ class ClientIdentityTest(unittest.TestCase):
                       self.stacks['mapping_save']['cmd'])
         self.assertEqual(self.stacks['mapping_save']['save_map'],
                          'data/console/saved_maps/mapping_save.pcd')
+        drive = self.stacks['mapping_drive']
+        self.assertEqual(drive.get('requires'), ['mapping_save'])
+        self.assertIn('mapping_drive.py', drive['cmd'])
+        self.assertEqual(drive.get('pid_match'), 'mapping_drive.py')
         for name in ('sim_nist_s020x170', 'loc_sim_hdl'):
             self.assertIn(name, self.stacks)
             self.assertTrue(self.stacks[name].get('world_stack'))

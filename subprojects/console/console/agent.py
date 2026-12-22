@@ -46,6 +46,7 @@ import paths
 import r5_tasks
 import route_planner
 import scenarios
+import selfbuilt_maps
 import sim_tools
 import test_tasks
 
@@ -380,6 +381,122 @@ def dispatch_scenario(client, body):
         return 202, {'ok': True, 'duplicate': False, 'run': state}
 
 
+def dispatch_mapped_app(client, request):
+    key = request.get('idempotency_key')
+    signature = canonical({k: v for k, v in request.items() if k != 'idempotency_key'})
+    with SCENARIO_LOCK:
+        previous = SCENARIO_KEYS.get(key)
+        if previous is not None:
+            if previous[0] == signature:
+                state = _read_scenario_state(previous[1]) or {'run_id': previous[1]}
+                audit_json(client, 'task_dispatch', key=key, result='duplicate')
+                return 200, {'ok': True, 'duplicate': True, 'run': state}
+            audit_json(client, 'task_dispatch', key=key, result='conflict',
+                       detail='same key different payload')
+            return 409, {'ok': False, 'error': 'idempotency key reused with different payload'}
+        for active_id, process in list(SCENARIO_PROCESSES.items()):
+            if process.poll() is None:
+                audit_json(client, 'task_dispatch', key=key, result='conflict',
+                           detail='active scenario run %s' % active_id)
+                return 409, {'ok': False, 'error': 'scenario run already active: %s' % active_id}
+            SCENARIO_PROCESSES.pop(active_id, None)
+        for active_id in list(TOOL_RUNS):
+            audit_json(client, 'task_dispatch', key=key, result='conflict',
+                       detail='active tool run %s' % active_id)
+            return 409, {'ok': False, 'error': 'scenario run already active: %s' % active_id}
+        run_id = 'run-' + time.strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
+        host_dir = _scenario_runs_dir() / run_id
+        log_path = _scenario_runs_dir() / (run_id + '.log')
+        state_path = _scenario_state_path(run_id)
+        output_path = host_dir / 'result.app.json'
+        try:
+            host_dir.mkdir(parents=True, exist_ok=False)
+            task_rel, app_rel = selfbuilt_maps.prepare_run_inputs(
+                ROOT, host_dir, run_id, request)
+        except (OSError, selfbuilt_maps.SelfbuiltMapError) as error:
+            host_dir.rmdir() if host_dir.is_dir() and not any(host_dir.iterdir()) else None
+            audit_json(client, 'task_dispatch', key=key, result='reject', detail=str(error))
+            return 400, {'ok': False, 'error': str(error)}
+        container_root = paths.CONTAINER_ROOT.rstrip('/')
+        port = 11657
+        out_rel = 'data/console/scenario_runs/%s/result.app.json' % run_id
+        trace_rel = 'data/console/scenario_runs/%s/result.trace.json' % run_id
+        inner_args = [
+            'python3', '-B',
+            container_root + '/navigation/platform/nav_platform/framework/nodes/app_runner.py',
+            '--app', container_root + '/' + app_rel,
+            '--execute', '--out', container_root + '/' + out_rel,
+            '--trace-out', container_root + '/' + trace_rel,
+            '--port', str(port), '--timeout-s', '120',
+        ]
+        inner = 'cd %s && exec %s' % (shlex.quote(container_root), shlex.join(inner_args))
+        argv = ['docker', 'exec', 'ros1-slam-sim-viz', 'bash', '-lc', inner]
+        plan = {
+            'argv': argv, 'cwd': str(ROOT), 'preview': shlex.join(argv),
+            'output_path': str(output_path),
+            'visualize': bool(request.get('visualize')),
+        }
+        if plan['visualize']:
+            live_host = host_dir / 'live.json'
+            try:
+                live_rel = live_host.resolve().relative_to(ROOT.resolve()).as_posix()
+            except ValueError as error:
+                audit_json(client, 'task_dispatch', key=key, result='reject',
+                           detail=str(error))
+                return 400, {'ok': False, 'error': 'visualize data dir must be inside repository'}
+            plan['live'] = {
+                'container': 'ros1-slam-sim-viz', 'master_port': port,
+                'host_out': str(live_host), 'container_out': container_root + '/' + live_rel,
+                'tag': request.get('task_id') or 'selfbuilt_nav',
+            }
+        now = time.strftime('%Y-%m-%dT%H:%M:%S')
+        state = {
+            'ok': True, 'run_id': run_id, 'status': 'starting',
+            'scenario': 'selfbuilt', 'case': request['scene'],
+            'algorithm': 'support',
+            'roles': {'mapping': 'prebuilt_map', 'localization': 'carrier',
+                      'global': 'support', 'local': 'local_native'},
+            'bt_tree': 'navigate_with_planner.xml', 'mode': 'execute',
+            'window_id': None, 'port': port, 'timeout_s': 120,
+            'install_prefix': os.environ.get('NAV_INSTALL_PREFIX') or None,
+            'task_kind': 'free_nav', 'task_id': request['task_id'],
+            'task_label': request['task_label'],
+            'initial_pose': request['initial_pose'], 'goal_pose': request['goal_pose'],
+            'visualize': bool(request.get('visualize')),
+            'map_id': request.get('map_id'), 'map_version': request.get('map_version'),
+            'command': plan['preview'], 'output_path': str(output_path),
+            'log_path': str(log_path), 'created_at': now, 'updated_at': now,
+            'started_at': now, 'finished_at': None, 'returncode': None, 'error': '',
+        }
+        try:
+            capability.write_json_atomic(state_path, state)
+            with open(log_path, 'wb') as log_handle:
+                process = subprocess.Popen(
+                    argv, cwd=str(ROOT), stdout=log_handle, stderr=subprocess.STDOUT,
+                    start_new_session=True)
+        except OSError as error:
+            state.update(status='failed', error='cannot start mapped app runner: %s' % error,
+                         finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+            try:
+                capability.write_json_atomic(state_path, state)
+            except OSError:
+                pass
+            audit_json(client, 'task_dispatch', key=key, result='fail', detail=str(error))
+            return 503, {'ok': False, 'error': state['error'], 'run': state}
+        state.update(status='running', pid=process.pid,
+                     updated_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
+        capability.write_json_atomic(state_path, state)
+        SCENARIO_PROCESSES[run_id] = process
+        SCENARIO_KEYS[key] = (signature, run_id)
+        relay = _start_live_relay(run_id, plan)
+        threading.Thread(target=_scenario_watch,
+                         args=(run_id, process, state_path, str(output_path), relay),
+                         daemon=True).start()
+        audit_json(client, 'task_dispatch', key=key, result='ok',
+                   detail='selfbuilt/%s' % request.get('map_id', ''))
+        return 202, {'ok': True, 'duplicate': False, 'run': state}
+
+
 def dispatch_test_task(client, body):
     try:
         prepared = test_tasks.prepare_dispatch(body, root=ROOT)
@@ -390,6 +507,8 @@ def dispatch_test_task(client, body):
     key = body.get('idempotency_key', '')
     if prepared['kind'] == 'scenario':
         code, payload = dispatch_scenario(client, prepared['scenario_request'])
+    elif prepared['kind'] == 'mapped_app':
+        code, payload = dispatch_mapped_app(client, prepared['mapped_request'])
     elif prepared['kind'] == 'sim_tool':
         code, payload = launch_sim_tool_task(client, prepared['tool_request'])
     else:
@@ -423,8 +542,16 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path):
 
     try:
         result = sim_tools.execute_tool(
-            request, STACKS, lambda stack: start_stack(stack, allow_stale=True),
+            request, STACKS,
+            lambda stack, selected_world=None: start_stack(
+                stack, selected_world=selected_world, allow_stale=True),
             stop_stack, stack_log, log, time.sleep)
+        if request.get('tool') == 'mapping_save':
+            for item in result.get('stop_results') or []:
+                message = item.get('message') or ''
+                if 'saved ' in message:
+                    selfbuilt_maps.record_archive_metadata(
+                        ROOT, message.split('saved ', 1)[1].strip(), request)
         capability.write_json_atomic(Path(output_path), result)
         ok = bool(result.get('ok'))
         log('tool %s finished: %s' % (request['tool'], 'ok' if ok else 'failed'))
@@ -1107,9 +1234,43 @@ def probe_master(stack, timeout=4):
     return True, 'ok'
 
 
+def _wait_message_topics(stack, topics, deadline):
+    for topic in topics:
+        while True:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                return topic
+            wait_s = min(2.0, max(0.2, remaining))
+            master = stack.get('master') or 'http://roscore:11312'
+            script = (
+                'source /opt/ros/noetic/setup.bash >/dev/null 2>&1 || true; '
+                'source %s/ws/devel/setup.bash >/dev/null 2>&1 || true; '
+                'export ROS_MASTER_URI=%s; ROS_HOSTNAME=$(hostname); '
+                'timeout 4 python3 -c %s %s %s 2>/dev/null'
+                % (paths.CONTAINER_ROOT, shlex.quote(master),
+                   shlex.quote('import sys, rospy, rostopic\n'
+                               'rospy.init_node("console_wait_msg", anonymous=True, disable_signals=True)\n'
+                               'topic, timeout = sys.argv[1], float(sys.argv[2])\n'
+                               'resolved = rostopic.get_topic_class(topic, blocking=True)\n'
+                               'cls = resolved[0] if isinstance(resolved, tuple) else resolved\n'
+                               'if cls is None:\n    sys.exit(2)\n'
+                               'rospy.wait_for_message(topic, cls, timeout=timeout)'),
+                   shlex.quote(topic), '%.2f' % wait_s))
+            try:
+                result = docker(['exec', stack['container'], 'bash', '-lc', script],
+                                timeout=6)
+                if result.returncode == 0:
+                    break
+            except (OSError, subprocess.SubprocessError):
+                pass
+            time.sleep(0.3)
+    return None
+
+
 def wait_stack_ready(stack, timeout=None):
     topics = list(stack.get('ready_topics') or [])
-    if not topics:
+    message_topics = list(stack.get('ready_message_topics') or [])
+    if not topics and not message_topics:
         return True, 'no ready topics'
     timeout = float(timeout if timeout is not None else stack.get('ready_timeout_s', 30))
     master = stack.get('master') or 'http://roscore:11312'
@@ -1128,10 +1289,15 @@ def wait_stack_ready(stack, timeout=None):
             listed = set()
         missing = [topic for topic in topics if topic not in listed]
         if not missing:
-            return True, 'ready'
+            break
         if time.time() >= deadline:
             return False, 'not ready (missing topics: %s)' % ','.join(missing)
         time.sleep(0.5)
+    if message_topics:
+        pending = _wait_message_topics(stack, message_topics, deadline)
+        if pending:
+            return False, 'not ready (no message on: %s)' % pending
+    return True, 'ready'
 
 
 def revoke_active_tasks(reason='stack_stop'):
@@ -1648,6 +1814,9 @@ class Handler(BaseHTTPRequestHandler):
             payload = {'ok': True, 'task': public_task(record), 'events': events}
             self._json(200, payload)
             return
+        if parts == ['api', 'maps', 'pcds']:
+            self._json(200, {'ok': True, 'pcds': selfbuilt_maps.list_pcds(ROOT)})
+            return
         if parts == ['api', 'whoami']:
             client = self.client_address[0]
             local, reason = classify_client(client)
@@ -1865,6 +2034,33 @@ class Handler(BaseHTTPRequestHandler):
                                  'note': 'local ACK and physical stop are recorded by the executor separately'})
                 return
             self._json(404, {'ok': False, 'error': 'not found'})
+            return
+        if parts == ['api', 'maps', 'convert']:
+            ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if ctype != 'application/json':
+                self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
+            body, error = self._read_json(16 * 1024)
+            if error:
+                self._json(400, {'ok': False, 'error': error})
+                return
+            try:
+                payload = selfbuilt_maps.convert_pcd(
+                    ROOT, body.get('pcd'), body.get('world') or 'm1_world.world',
+                    map_id=body.get('map_id'))
+            except selfbuilt_maps.SelfbuiltMapError as error:
+                audit_json(self.client_address[0], 'map_convert', result='reject',
+                           detail=str(error))
+                self._json(400, {'ok': False, 'error': str(error)})
+                return
+            index_result = run_script(['python3', str(OPS_DIR / 'build_maps_index.py')], 120)
+            payload['maps_index_rc'] = index_result.returncode
+            if index_result.returncode != 0:
+                payload['maps_index_error'] = ((index_result.stdout or '') +
+                                               (index_result.stderr or ''))[-1000:]
+            audit_json(self.client_address[0], 'map_convert', result='ok',
+                       detail=str(payload.get('map_id')))
+            self._json(200, payload)
             return
         if parts == ['api', 'maps', 'refresh']:
             try:

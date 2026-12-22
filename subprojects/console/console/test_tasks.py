@@ -7,8 +7,10 @@ import re
 from pathlib import Path
 
 import algorithm_catalog
+import paths
 import r5_tasks
 import scenario_adapters
+import selfbuilt_maps
 import sim_tools
 
 ROLE_ORDER = algorithm_catalog.ROLE_ORDER
@@ -183,7 +185,7 @@ TWO_FLOOR_ENVELOPE = {
 }
 
 
-def free_catalog():
+def free_catalog(root=None):
     navigation = {
         'scenes': [
             {'id': 'two_floor_open', 'name': 'two_floor_nav',
@@ -227,10 +229,13 @@ def free_catalog():
         },
     }
     mapping_tools = [item for item in sim_tools.tool_options() if item['id'] == 'mapping_save']
+    mapping_spec = sim_tools.TOOL_SPECS['mapping_save']
     mapping = {
         'tools': mapping_tools,
+        'worlds': [dict(item) for item in mapping_spec.get('worlds', [])],
         'defaults': {
             'tool': 'mapping_save',
+            'world': mapping_spec.get('default_world', 'm1_world.world'),
             'duration_s': 15,
             'record_bag': False,
             'voxel_stream': False,
@@ -242,6 +247,8 @@ def free_catalog():
         'algorithms': [],
         'defaults': {},
     }
+    navigation['scenes'] = list(navigation['scenes']) + selfbuilt_maps.selfbuilt_scenes(
+        root or paths.REPO_ROOT)
     return {
         'test_types': [
             {'id': 'navigation', 'label': '自由导航测试', 'enabled': True,
@@ -257,8 +264,8 @@ def free_catalog():
     }
 
 
-def catalog():
-    return {'ok': True, 'fixed': _fixed_tasks(), 'free': free_catalog()}
+def catalog(root=None):
+    return {'ok': True, 'fixed': _fixed_tasks(), 'free': free_catalog(root)}
 
 
 def _idempotency(body):
@@ -388,7 +395,7 @@ FREE_NAV_FIELDS = frozenset((
     'flow', 'test_type', 'idempotency_key', 'scene', 'initial_pose', 'goal_pose',
     'algorithms', 'bt_tree', 'visualize'))
 FREE_MAPPING_FIELDS = frozenset((
-    'flow', 'test_type', 'idempotency_key', 'tool', 'duration_s',
+    'flow', 'test_type', 'idempotency_key', 'tool', 'world', 'duration_s',
     'record_bag', 'voxel_stream'))
 
 
@@ -401,7 +408,7 @@ def _reject_free_fields(body, allowed, test_type):
 
 def _prepare_free_mapping(body, key, root):
     _reject_free_fields(body, FREE_MAPPING_FIELDS, 'mapping')
-    free = free_catalog()
+    free = free_catalog(root)
     mapping = free['mapping']
     tool_ids = {item['id']: item for item in mapping['tools']}
     tool = body.get('tool', mapping['defaults']['tool'])
@@ -412,9 +419,10 @@ def _prepare_free_mapping(body, key, root):
     record_bag = _bool(body.get('record_bag', mapping['defaults']['record_bag']), 'record_bag')
     voxel_stream = _bool(body.get('voxel_stream', mapping['defaults']['voxel_stream']),
                          'voxel_stream')
+    world = body.get('world', mapping['defaults']['world'])
     try:
         validated = sim_tools.validate_tool_request({
-            'tool': tool, 'duration_s': duration,
+            'tool': tool, 'world': world, 'duration_s': duration,
             'record_bag': record_bag, 'voxel_stream': voxel_stream,
         })
     except ValueError as error:
@@ -431,7 +439,7 @@ def _prepare_free_mapping(body, key, root):
 
 def _prepare_free_navigation(body, key, root):
     _reject_free_fields(body, FREE_NAV_FIELDS, 'navigation')
-    free = free_catalog()
+    free = free_catalog(root)
     nav = free['navigation']
     scene_id = body.get('scene', nav['defaults']['scene'])
     scene = next((item for item in nav['scenes'] if item['id'] == scene_id), None)
@@ -454,6 +462,23 @@ def _prepare_free_navigation(body, key, root):
     bt_tree = _choice(body.get('bt_tree', nav['defaults']['bt_tree']),
                       nav['bt_trees'], 'bt_tree')
     visualize = _bool(body.get('visualize', nav['defaults']['visualize']), 'visualize')
+    if scene.get('selfbuilt'):
+        if (algorithms['mapping'], algorithms['localization'], algorithms['global'],
+                algorithms['local']) != ('prebuilt_map', 'carrier', 'support', 'local_native'):
+            raise TaskError('selfbuilt map navigation supports prebuilt_map/carrier/support/local_native only')
+        mapped_request = {
+            'idempotency_key': key, 'scene': scene['id'], 'map_id': scene['map_id'],
+            'map_version': scene.get('map_version', 1), 'world': scene.get('world') or '',
+            'app': scene['app'], 'task': scene['task'], 'map_json': scene['map_json'],
+            'initial_pose': initial_pose, 'goal_pose': goal_pose,
+            'visualize': visualize,
+            'task_id': 'free_nav_' + scene['id'],
+            'task_label': '自由导航测试 / ' + scene['label'],
+        }
+        return {'flow': 'free', 'kind': 'mapped_app', 'test_type': 'navigation',
+                'task_id': mapped_request['task_id'],
+                'task_label': mapped_request['task_label'],
+                'mapped_request': mapped_request}
     scenario_request = {
         'idempotency_key': key, 'scenario': 'two_floor', 'case': scene['base_case'],
         'algorithm': algorithms['global'], 'roles': algorithms,
