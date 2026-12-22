@@ -113,6 +113,20 @@
   let btStatus = { text: '', parsed: null };
 
   // ---------------------------------------------------------------- utilities
+  function formatAge(seconds) {
+    if (seconds == null || !Number.isFinite(seconds)) return '—';
+    const s = Math.max(0, Number(seconds));
+    if (s < 60) return s.toFixed(1) + ' s';
+    if (s < 3600) return (s / 60).toFixed(1) + ' min';
+    if (s < 86400) return (s / 3600).toFixed(1) + ' h';
+    return (s / 86400).toFixed(1) + ' 天';
+  }
+  function formatStamp(epoch) {
+    if (!epoch) return '';
+    const d = new Date(Number(epoch) * 1000);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString('zh-CN', { hour12: false });
+  }
   function log(message, cls) {
     const stamp = new Date().toLocaleTimeString('zh-CN', { hour12: false });
     const line = document.createElement('div');
@@ -1170,18 +1184,21 @@
         drawCloud();
       }
       const age = meta.written ? Math.max(0, Date.now() / 1000 - meta.written) : null;
+      const writtenText = formatStamp(meta.written);
       if (age != null && age > 3) {
-        setLiveState('快照 ' + age.toFixed(1) + ' s', 'err');
+        setLiveState(age > 3600 ? '快照过期 ' + formatAge(age) : '快照 ' + formatAge(age), 'err');
         if (!serverVox.stale) {
           serverVox.stale = true;
-          log('服务端体素快照已 ' + age.toFixed(1) + ' s 未更新（工具任务可能已结束）', 'err');
+          log('服务端体素快照已 ' + formatAge(age) + ' 未更新' +
+              (writtenText ? '（写入 ' + writtenText + '）' : '') + '，工具任务可能已结束', 'err');
         }
       } else {
         serverVox.stale = false;
         setLiveState('服务端 ' + meta.count + ' 点', 'on');
       }
       el.cloudLiveRate.textContent = 'leaf ' + meta.leaf + ' m · ' +
-        (age == null ? '—' : age.toFixed(1) + ' s') + (meta.source ? ' · ' + meta.source : '');
+        (age == null ? '—' : (age > 3600 && writtenText ? writtenText : formatAge(age) + ' 前')) +
+        (meta.source ? ' · ' + meta.source : '');
       serverVox.error = '';
     } catch (error) {
       setLiveState('服务端离线', 'err');
