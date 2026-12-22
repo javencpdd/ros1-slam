@@ -263,6 +263,32 @@ class LiveSnapshotHeartbeatTests(unittest.TestCase):
         result2 = feed2.on_heartbeat(self._heartbeat(snapshot2, 1000.6, 1), 1000.6)
         self.assertEqual(result2['evaluation']['status'], 'ready')
 
+    def test_latest_only_worker_drops_queued_requests(self):
+        seen = []
+        gate = __import__('threading').Event()
+
+        def handler(token, payload):
+            if payload == 'slow':
+                gate.wait(2.0)
+            seen.append((token, payload))
+
+        worker = live.LatestOnlyWorker(handler)
+        worker.start()
+        try:
+            worker.submit('slow')
+            time.sleep(0.02)
+            for index in range(5):
+                worker.submit(('latest', index))
+            self.assertTrue(worker.wait_idle(2.0))
+            gate.set()
+            self.assertEqual(seen[0], (1, 'slow'))
+            self.assertEqual(seen[-1][1], ('latest', 4))
+            self.assertLessEqual(len(seen), 2)
+            self.assertGreaterEqual(worker.dropped, 3)
+        finally:
+            gate.set()
+            worker.close()
+
     def test_runtime_checker_separates_clocks_and_rejects_bad_values(self):
         snapshot = self._snapshot()
         feed = live.LiveObservationFeed(self.view)

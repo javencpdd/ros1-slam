@@ -10,6 +10,7 @@ import copy
 import hashlib
 import json
 import math
+import threading
 import time
 
 from .map_v1 import (MapError, ViewIndex, evaluate_cell, validate_view,
@@ -711,6 +712,82 @@ def evaluate_live(view, observation, now=None, validated=False):
         'transitions': transitions,
         'grants_motion': False,
     }
+
+
+class LatestOnlyWorker:
+    """Single-worker latest-only compute queue; submit never blocks."""
+
+    def __init__(self, handler, name='live-latest-worker'):
+        self._handler = handler
+        self._name = name
+        self._lock = threading.Lock()
+        self._cv = threading.Condition(self._lock)
+        self._slots = {}
+        self._token = 0
+        self._busy = False
+        self._closed = False
+        self._thread = None
+        self.submitted = 0
+        self.dropped = 0
+        self.processed = 0
+
+    def start(self):
+        with self._lock:
+            if self._thread is not None or self._closed:
+                return
+            self._thread = threading.Thread(target=self._run, name=self._name,
+                                            daemon=True)
+            self._thread.start()
+
+    def submit(self, payload, lane='live'):
+        with self._lock:
+            self._token += 1
+            token = self._token
+            self.submitted += 1
+            if lane in self._slots:
+                self.dropped += 1
+            self._slots[lane] = (token, payload)
+            self._cv.notify()
+            return token
+
+    def latest_token(self):
+        with self._lock:
+            return self._token
+
+    def is_current(self, token):
+        with self._lock:
+            return token == self._token
+
+    def wait_idle(self, timeout=5.0):
+        deadline = time.monotonic() + float(timeout)
+        with self._lock:
+            while (bool(self._slots) or self._busy) \
+                    and time.monotonic() < deadline:
+                self._cv.wait(max(0.0, deadline - time.monotonic()))
+            return not self._slots and not self._busy
+
+    def close(self):
+        with self._lock:
+            self._closed = True
+            self._cv.notify_all()
+
+    def _run(self):
+        while True:
+            with self._lock:
+                while not self._slots and not self._closed:
+                    self._cv.wait()
+                if self._closed and not self._slots:
+                    return
+                lane = 'snapshot' if 'snapshot' in self._slots else next(iter(self._slots))
+                token, payload = self._slots.pop(lane)
+                self._busy = True
+            try:
+                self._handler(token, payload)
+            finally:
+                with self._lock:
+                    self._busy = False
+                    self.processed += 1
+                    self._cv.notify_all()
 
 
 def make_live_runtime(evaluation, raw, received_wall, snapshot=None):

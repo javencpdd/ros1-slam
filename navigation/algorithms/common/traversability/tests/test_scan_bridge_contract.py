@@ -323,7 +323,7 @@ class ScanBridgeContractTests(unittest.TestCase):
                     + [float(n - p) * step] * (p + 1))
         return bs
 
-    def _start_bridge(self):
+    def _start_bridge(self, **overrides):
         params = {
             'frame': 'map',
             'pose_in_topic': '/nav/local/pose',
@@ -358,7 +358,9 @@ class ScanBridgeContractTests(unittest.TestCase):
             'traversability_target': 'x86_sim',
             'max_vel': 0.4,
             'live_observation_topic': '/nav/local/terrain_observation',
+            'live_compute_async': False,
         }
+        params.update(overrides)
         ros, modules = _install_fake_ros(params)
         saved = {name: sys.modules.get(name) for name in modules}
         sys.modules.update(modules)
@@ -913,6 +915,46 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertNotEqual(bridge._slice_geometry_digest(slices, self.view),
                             bridge._slice_geometry_digest(
                                 [[(0.0, 0.0, 0.0), (0.5, 0.1, 0.0)]], self.view))
+
+    def test_async_live_callbacks_do_not_block_and_cancel_wins(self):
+        import time as _time
+        calls = []
+        original_eval = live.evaluate_live
+
+        def slow_eval(view, observation, now=None, validated=False):
+            calls.append(now)
+            _time.sleep(0.12)
+            return original_eval(view, observation, now=now, validated=validated)
+
+        live.evaluate_live = slow_eval
+        try:
+            ros = self._start_bridge(live_compute_async=True)
+            self._fresh_inputs(ros)
+            snapshot = self._snapshot_message()
+            stamp = _Time.clock[0]
+            ros.subs['/nav_support_map'](_String(data=self.map_payload))
+            ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
+            started = _time.perf_counter()
+            ros.subs['/nav/local/terrain_observation_snapshot'](
+                _String(data=json.dumps(snapshot)))
+            ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+                self._heartbeat_message(snapshot, stamp, 1))))
+            callback_ms = (_time.perf_counter() - started) * 1000.0
+            self.assertLess(callback_ms, 50.0)
+            _time.sleep(0.35)
+            ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
+            ros.subs['/planning/bspline'](self._bspline(seq=1))
+            self._fresh_inputs(ros)
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            self.assertEqual(self._status(ros)['reason'], 'track')
+            # Cancel while a slow evaluation is in flight; result must not resume motion.
+            ros.subs['/nav/local/cancel'](_String(data='stop'))
+            _time.sleep(0.2)
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+            print('async_live_callback_ms=%.3f eval_calls=%d' % (callback_ms, len(calls)))
+        finally:
+            live.evaluate_live = original_eval
 
     def test_6000_cells_100_heartbeats_do_not_rescan_route_or_bspline(self):
         cells = {(ix, iy) for ix in range(100) for iy in range(60)}

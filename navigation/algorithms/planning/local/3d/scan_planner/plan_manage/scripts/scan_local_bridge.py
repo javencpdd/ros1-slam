@@ -8,6 +8,7 @@ translates messages; planning and tracking remain in scan_planner.
 import hashlib
 import json
 import math
+import types
 import threading
 import time
 
@@ -529,6 +530,7 @@ def main():
         'resolution': None,
         'live_evaluation': None,
         'live_runtime': None,
+        'live_job_epoch': 0,
         'live_geometry_key': None,
         'route_live_cache': None,
         'slice_check_cache': None,
@@ -687,6 +689,8 @@ def main():
         return error
 
     def _block(code):
+        with lock:
+            state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
         status_pub.publish(String(data=json.dumps({
             'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
@@ -699,6 +703,7 @@ def main():
             state['stop_reason'] = code
             state['route_error'] = code
             state['revoked_goal_seq'] = max(int(state.get('revoked_goal_seq', -1)), seq)
+            state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
         status_pub.publish(String(data=json.dumps({
             'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
@@ -1150,6 +1155,12 @@ def main():
             publish_reference()
 
     def _publish_live_state(evaluation, geometry_key, validity, update_lease=True, runtime=None):
+        if live_worker is not None and live_job_context.get('token') is not None:
+            with lock:
+                epoch = int(state.get('live_job_epoch', 0))
+            if (not live_worker.is_current(live_job_context.get('token'))
+                    or live_job_context.get('epoch') != epoch):
+                return
         with lock:
             lease = max_input_age
             if isinstance(validity, dict) and isinstance(
@@ -1233,7 +1244,7 @@ def main():
         else:
             _block('E_TRAV_LIVE_HOLD')
 
-    def on_live_snapshot(msg):
+    def _process_snapshot(msg):
         if traversability_view is None or live_feed is None:
             return
         with live_feed_lock:
@@ -1280,7 +1291,7 @@ def main():
                 else:
                     _block('E_TRAV_LIVE_HOLD')
 
-    def on_live_observation(msg):
+    def _process_observation(msg):
         if traversability_view is None:
             return
         if live_feed is None:
@@ -1293,7 +1304,7 @@ def main():
                 _reject_live_error('E_TRAV_OBSERVATION_INVALID')
                 return
             if isinstance(raw, dict) and raw.get('schema') == live_module.SNAPSHOT_SCHEMA:
-                on_live_snapshot(msg)
+                _process_snapshot(msg)
                 return
             if not isinstance(raw, dict) or raw.get('schema') != live_module.HEARTBEAT_SCHEMA:
                 _legacy_live_observation(msg)
@@ -1828,6 +1839,7 @@ def main():
             seq = int(ident.get('goal_seq') or state.get('task_goal_seq') or 0)
             state['cancelled'] = True
             state['stop_latched'] = True
+            state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
             state['stop_reason'] = 'E_LOCAL_CANCELLED'
             state['revoked_goal_seq'] = max(int(state.get('revoked_goal_seq', -1)), seq)
             state['route_error'] = 'E_LOCAL_CANCELLED'
@@ -1846,6 +1858,40 @@ def main():
             cancel_ack_pub.publish(msg)
             status_pub.publish(String(data=json.dumps({
                 'stop': True, 'reason': 'cancel', 'map_version': 1}, ensure_ascii=False)))
+
+    live_async_enabled = _bool_param(rospy.get_param('~live_compute_async', True))
+    live_worker = None
+    live_job_context = {'token': None, 'epoch': None}
+    if require_live and live_async_enabled and live_module is not None:
+        def _live_worker_handler(token, payload):
+            with lock:
+                epoch = int(state.get('live_job_epoch', 0))
+            live_job_context['token'] = token
+            live_job_context['epoch'] = epoch
+            try:
+                kind, data = payload
+                message = types.SimpleNamespace(data=data)
+                if kind == 'snapshot':
+                    _process_snapshot(message)
+                else:
+                    _process_observation(message)
+            finally:
+                live_job_context['token'] = None
+                live_job_context['epoch'] = None
+        live_worker = live_module.LatestOnlyWorker(_live_worker_handler)
+        live_worker.start()
+
+    def on_live_snapshot(msg):
+        if live_worker is not None:
+            live_worker.submit(('snapshot', msg.data), lane='snapshot')
+            return
+        _process_snapshot(msg)
+
+    def on_live_observation(msg):
+        if live_worker is not None:
+            live_worker.submit(('observe', msg.data), lane='live')
+            return
+        _process_observation(msg)
 
     rospy.Subscriber(pose_topic, PoseStamped, on_pose, queue_size=20)
     rospy.Subscriber(localization_topic, Bool, on_localization, queue_size=5)
