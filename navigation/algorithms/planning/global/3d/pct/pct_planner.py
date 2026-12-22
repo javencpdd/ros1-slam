@@ -200,54 +200,62 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
             raise PlannerError('E_PLAN_INPUT', '%s must be explicit, finite and %s' %
                                (name, 'positive' if name == 'robot_height_m' else 'nonnegative'))
 
+    # Inflated obstacle AABBs are invariant for this plan call; precompute them
+    # once instead of rebuilding lower/upper lists on every edge check.
+    inflated_obstacles = tuple(
+        ((obstacle['min'][0] - robot_radius_m,
+          obstacle['min'][1] - robot_radius_m,
+          obstacle['min'][2] - robot_height_m),
+         (obstacle['max'][0] + robot_radius_m,
+          obstacle['max'][1] + robot_radius_m,
+          obstacle['max'][2] - 1e-9))
+        for obstacle in obstacles)
+    # Surface footprints are likewise fixed for this plan call. Keep compact
+    # tuples so the hot neighbor loop avoids dictionary/attribute lookups.
+    surface_boxes = tuple(
+        (surface['surface_id'], surface['footprint']['min_x'],
+         surface['footprint']['max_x'], surface['footprint']['min_y'],
+         surface['footprint']['max_y'], float(surface['z_reference']))
+        for surface in mapping['surfaces'])
+    clearance_margin = None if min_clearance_m is None else float(min_clearance_m)
+
     def obstacle_free(a, b):
-        for obstacle in obstacles:
-            lower = [obstacle['min'][0] - robot_radius_m,
-                     obstacle['min'][1] - robot_radius_m,
-                     obstacle['min'][2] - robot_height_m]
-            upper = [obstacle['max'][0] + robot_radius_m,
-                     obstacle['max'][1] + robot_radius_m,
-                     obstacle['max'][2] - 1e-9]
+        for lower, upper in inflated_obstacles:
             if _intersects_box(a, b, lower, upper):
                 return False
         return True
 
     def has_clearance(x, y, z):
-        if min_clearance_m is None:
+        if clearance_margin is None:
             return True
-        for surface in mapping['surfaces']:
-            box = surface['footprint']
-            if (surface['z_reference'] > z + 1e-9
-                    and box['min_x'] <= x <= box['max_x']
-                    and box['min_y'] <= y <= box['max_y']
-                    and surface['z_reference'] - z < min_clearance_m - 1e-9):
+        for _sid, min_x, max_x, min_y, max_y, surface_z in surface_boxes:
+            if (surface_z > z + 1e-9
+                    and min_x <= x <= max_x and min_y <= y <= max_y
+                    and surface_z - z < clearance_margin - 1e-9):
                 return False
         return True
 
     def segment_has_clearance(a, b, z):
-        if min_clearance_m is None:
+        if clearance_margin is None:
             return True
-        for surface in mapping['surfaces']:
-            height = surface['z_reference'] - z
-            if not (1e-9 < height < min_clearance_m - 1e-9):
+        for _sid, min_x, max_x, min_y, max_y, surface_z in surface_boxes:
+            height = surface_z - z
+            if not (1e-9 < height < clearance_margin - 1e-9):
                 continue
-            box = surface['footprint']
-            lower = (box['min_x'], box['min_y'], surface['z_reference'] - min_clearance_m + 1e-9)
-            upper = (box['max_x'], box['max_y'], surface['z_reference'] - 1e-9)
+            lower = (min_x, min_y, surface_z - clearance_margin + 1e-9)
+            upper = (max_x, max_y, surface_z - 1e-9)
             if _intersects_box(a, b, lower, upper):
                 return False
         return True
 
     def portal_has_clearance(a, b, source, target):
-        if min_clearance_m is None or min_clearance_m <= 2e-9:
+        if clearance_margin is None or clearance_margin <= 2e-9:
             return True
-        for sid, surface in surfaces.items():
+        for sid, min_x, max_x, min_y, max_y, z in surface_boxes:
             if sid in (source, target):
                 continue
-            box = surface['footprint']
-            z = surface['z_reference']
-            lower = (box['min_x'], box['min_y'], z - min_clearance_m + 1e-9)
-            upper = (box['max_x'], box['max_y'], z - 1e-9)
+            lower = (min_x, min_y, z - clearance_margin + 1e-9)
+            upper = (max_x, max_y, z - 1e-9)
             if _intersects_box(a, b, lower, upper):
                 return False
         return True

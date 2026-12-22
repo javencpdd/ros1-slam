@@ -178,16 +178,26 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                        or not math.isfinite(n) for n in point)):
             raise PlannerError('E_PLAN_INPUT', '%s must contain three finite numbers' % label)
 
+    # Inflated obstacle AABBs and surface footprints are invariant for this
+    # plan call; precompute compact tuples for the hot edge-expansion loop.
+    inflated_obstacles = tuple(
+        ((obstacle['min'][0] - robot_radius_m,
+          obstacle['min'][1] - robot_radius_m,
+          obstacle['min'][2] - robot_height_m),
+         (obstacle['max'][0] + robot_radius_m,
+          obstacle['max'][1] + robot_radius_m, obstacle['max'][2] - 1e-9))
+        for obstacle in obstacles)
+    surface_boxes = tuple(
+        (surface['surface_id'], surface['footprint']['min_x'],
+         surface['footprint']['max_x'], surface['footprint']['min_y'],
+         surface['footprint']['max_y'], float(surface['z_reference']))
+        for surface in value['surfaces'])
+
     def obstacle_free(a, b):
         # Conservative square enclosing the circular XY footprint, extruded
         # from support z through robot_height_m. Touching an obstacle's top
         # from above is support contact, not penetration; sides/top are closed.
-        for obstacle in obstacles:
-            lower = [obstacle['min'][0] - robot_radius_m,
-                     obstacle['min'][1] - robot_radius_m,
-                     obstacle['min'][2] - robot_height_m]
-            upper = [obstacle['max'][0] + robot_radius_m,
-                     obstacle['max'][1] + robot_radius_m, obstacle['max'][2] - 1e-9]
+        for lower, upper in inflated_obstacles:
             if _intersects_box(a, b, lower, upper):
                 return False
         return True
@@ -198,53 +208,49 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
             isinstance(min_clearance_m, bool) or not isinstance(min_clearance_m, (int, float))
             or not math.isfinite(min_clearance_m) or min_clearance_m < 0):
         raise PlannerError('E_PLAN_INPUT', 'min_clearance_m must be finite and nonnegative')
+    clearance_margin = None if min_clearance_m is None else float(min_clearance_m)
 
     def has_clearance(x, y, z):
-        if min_clearance_m is None:
+        if clearance_margin is None:
             return True
-        for surface in value['surfaces']:
-            box = surface['footprint']
-            if (surface['z_reference'] > z + 1e-9
-                    and box['min_x'] <= x <= box['max_x']
-                    and box['min_y'] <= y <= box['max_y']
-                    and surface['z_reference'] - z < min_clearance_m - 1e-9):
+        for _sid, min_x, max_x, min_y, max_y, surface_z in surface_boxes:
+            if (surface_z > z + 1e-9
+                    and min_x <= x <= max_x and min_y <= y <= max_y
+                    and surface_z - z < clearance_margin - 1e-9):
                 return False
         return True
 
     def segment_has_clearance(a, b, z):
         """面内边也核验连续线段，防止细低顶落在两个栅格中心之间。"""
-        if min_clearance_m is None:
+        if clearance_margin is None:
             return True
-        for surface in value['surfaces']:
-            height = surface['z_reference'] - z
-            if not (1e-9 < height < min_clearance_m - 1e-9):
+        for _sid, min_x, max_x, min_y, max_y, surface_z in surface_boxes:
+            height = surface_z - z
+            if not (1e-9 < height < clearance_margin - 1e-9):
                 continue
-            box = surface['footprint']
             lo, hi = 0.0, 1.0
-            for axis, lower, upper in ((0, 'min_x', 'max_x'), (1, 'min_y', 'max_y')):
+            for axis, lower, upper in ((0, min_x, max_x), (1, min_y, max_y)):
                 delta = b[axis] - a[axis]
                 if abs(delta) <= 1e-12:
-                    if not box[lower] <= a[axis] <= box[upper]:
+                    if not lower <= a[axis] <= upper:
                         lo, hi = 1.0, 0.0
                         break
                 else:
-                    near, far = sorted(((box[lower] - a[axis]) / delta,
-                                        (box[upper] - a[axis]) / delta))
+                    near, far = sorted(((lower - a[axis]) / delta,
+                                        (upper - a[axis]) / delta))
                     lo, hi = max(lo, near), min(hi, far)
             if lo <= hi:
                 return False
         return True
 
     def portal_has_clearance(a, b, source, target):
-        if min_clearance_m is None or min_clearance_m <= 2e-9:
+        if clearance_margin is None or clearance_margin <= 2e-9:
             return True
-        for sid, surface in surfaces.items():
+        for sid, min_x, max_x, min_y, max_y, z in surface_boxes:
             if sid in (source, target):
                 continue  # Contact with the two supports belongs to the declared portal.
-            box = surface['footprint']
-            z = surface['z_reference']
-            lower = box['min_x'], box['min_y'], z - min_clearance_m + 1e-9
-            upper = box['max_x'], box['max_y'], z - 1e-9
+            lower = min_x, min_y, z - clearance_margin + 1e-9
+            upper = max_x, max_y, z - 1e-9
             if _intersects_box(a, b, lower, upper):
                 return False
         return True
