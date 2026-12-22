@@ -235,7 +235,7 @@ def free_catalog(root=None):
     return {
         'test_types': [
             {'id': 'navigation', 'label': '自由导航测试', 'enabled': True,
-             'description': '场景/地图、初始点/目标点、算法与 BT 编排'},
+             'description': '场景/先验地图、初始点/目标点、规划算法与 BT 编排'},
             {'id': 'mapping', 'label': '自由建图测试', 'enabled': True,
              'description': '建图保存配置、手动开始/结束或运行时长、bag；无目标点/BT'},
             {'id': 'localization', 'label': '自由定位测试', 'enabled': False,

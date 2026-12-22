@@ -106,9 +106,9 @@
       </div>
       <div class="col">
         <section class="card" id="free-task-card">
-          <h2>自由导航测试 <span class="hint">场景/地图 + 起点/目标点 + 全局/局部规划 + BT；目标点可点击左侧匹配支撑图</span></h2>
+          <h2>自由导航测试 <span class="hint">场景/先验地图 + 起点/目标点 + 全局/局部规划 + BT；目标点可点击左侧匹配支撑图</span></h2>
           <div class="toolbar">
-            <label>场景/地图 <select id="free-scene-select"></select></label>
+            <label>场景 / 先验地图 <select id="free-scene-select"></select></label>
             <label>BT 树 <select id="free-bt-tree"></select></label>
             <label><input type="checkbox" id="free-visualize"> 可视化过程（3D/Gazebo + BT 状态）</label>
           </div>
@@ -130,14 +130,14 @@
           <div class="map-meta" id="free-meta">加载中…</div>
           <div class="map-meta" id="free-run-meta">—</div>
           <pre class="log" id="free-log" aria-live="polite"></pre>
-          <div class="notice"><b>自由导航测试边界</b>：导航场景可独立选择场景/地图、初始点、目标点、全局规划/局部规划算法与 BT 树；
+          <div class="notice"><b>自由导航测试边界</b>：导航场景可在「场景 / 先验地图」下拉选择声明场景（<code>two_floor_nav / open</code>）或已转换登记的自建 PCD 地图（<code>自建 PCD 地图 / selfbuilt_*</code>），并分别设置初始点、目标点、全局规划/局部规划算法与 BT 树；
             建图（<code>prebuilt_map</code> 预置地图）与定位（<code>carrier</code> Gazebo 仿真真值位姿）是仿真绑定，不提供算法选择也不接入 BT 算法树；
             目标点可直接在左侧匹配支撑图上点击回填（按支撑面自动选 z，保留 yaw；地图外/非支撑面/障碍物包络/参考预览拒绝），也可随机或手填；
-            全局/局部算法按名称或 ID 传递。当前可执行导航场景为 <code>two_floor_nav</code> 的 BT 沙盒，以及已完成建图→转换→登记的自建地图（<code>selfbuilt_*</code>，需先在下方「PCD 地图」卡片把 PCD 地图转为导航地图，成功后才会出现在场景/地图下拉；固定 prebuilt_map/carrier/support/local_native 的 BT 应用）；初始点同时作为需要初值定位算法的初始位姿，
+            全局/局部算法按名称或 ID 传递。当前可执行导航场景为 <code>two_floor_nav</code> 的 BT 沙盒，以及已完成建图→转换→登记的自建地图（<code>selfbuilt_*</code>，需先在下方「PCD 地图」卡片把 PCD 地图转为导航地图，成功后才会出现在「场景 / 先验地图」下拉；固定 prebuilt_map/carrier/support/local_native 的 BT 应用）；初始点同时作为需要初值定位算法的初始位姿，
             可自动定位的算法自动定位。勾选可视化后在「③ Gazebo 视图与遥控」查看过程与 BT 状态。</div>
         </section>
         <section class="card" id="free-pcd-map-card">
-          <h2>PCD 地图 <span class="hint">选择 PCD 地图（data/maps/collections/&lt;世界&gt;/&lt;mapYYYYMMDDNN&gt;）→ 转为自建导航地图；转换后出现在自由导航场景/地图下拉</span></h2>
+          <h2>PCD 地图 <span class="hint">选择 PCD 地图（data/maps/collections/&lt;世界&gt;/&lt;mapYYYYMMDDNN&gt;）→ 转为自建导航地图；转换后出现在自由导航「场景 / 先验地图」下拉</span></h2>
           <div class="toolbar">
             <label>PCD 地图 <select id="free-map-pcd"></select></label>
             <button id="free-map-pcd-refresh" type="button">刷新 PCD</button>

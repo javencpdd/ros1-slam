@@ -497,7 +497,7 @@ def selfbuilt_scenes(root):
             scenes.append({
                 'id': '%s_v%d' % (map_id, version),
                 'name': map_id,
-                'label': '自建地图 / %s v%d' % (map_id, version),
+                'label': '自建 PCD 地图 / %s v%d' % (map_id, version),
                 'map_id': map_id,
                 'map_version': version,
                 'world': entry.get('world') or '',

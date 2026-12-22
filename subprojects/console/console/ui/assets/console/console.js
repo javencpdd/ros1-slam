@@ -1646,8 +1646,11 @@
     if (!el.freeMeta || !nav || !scene) return;
     const initial = scene.initial_points || nav.initial_points || [];
     const goals = scene.goal_points || nav.goal_points || [];
-    el.freeMeta.textContent = '自由导航测试｜场景：' + scene.label +
-      '（' + scene.map_id + '）｜ 随机点：初始 ' + initial.length + ' 个 / 目标 ' + goals.length + ' 个' +
+    const selfbuiltCount = (nav.scenes || []).filter((item) => item.selfbuilt).length;
+    el.freeMeta.textContent = '自由导航测试｜先验地图/场景：' + scene.label +
+      '（' + scene.map_id + '，' + (scene.selfbuilt ? '自建 PCD 地图' : '声明支撑图') + '）' +
+      '｜ 已登记自建 PCD 地图 ' + selfbuiltCount + ' 个' +
+      '｜ 随机点：初始 ' + initial.length + ' 个 / 目标 ' + goals.length + ' 个' +
       ' ｜ 规划：' + [el.freeAlgGlobal, el.freeAlgLocal]
         .map((node) => node ? node.value : '—').join(' / ') +
       ' ｜ 建图/定位固定：prebuilt_map / carrier（Gazebo 绑定）' +
