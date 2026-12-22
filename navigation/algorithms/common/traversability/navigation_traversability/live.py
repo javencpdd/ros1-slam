@@ -827,7 +827,11 @@ def live_runtime_error(view, evaluation, runtime, now, wall_now, wall_lease=None
     """Per-frame lightweight validation shared by cache hit and miss paths."""
     if view is None:
         return 'E_TRAV_VIEW_MISSING'
-    if not isinstance(evaluation, dict) or not isinstance(runtime, dict):
+    if not isinstance(evaluation, dict):
+        return 'E_TRAV_LIVE_MISSING'
+    if evaluation.get('status') != 'ready':
+        return 'E_TRAV_LIVE_HOLD'
+    if not isinstance(runtime, dict):
         return 'E_TRAV_LIVE_MISSING'
     if not _finite_measure(wall_now):
         return 'E_TRAV_LIVE_HOLD'

@@ -917,13 +917,19 @@ class ScanBridgeContractTests(unittest.TestCase):
                                 [[(0.0, 0.0, 0.0), (0.5, 0.1, 0.0)]], self.view))
 
     def test_async_live_callbacks_do_not_block_and_cancel_wins(self):
+        import threading
         import time as _time
+        entered = threading.Event()
+        release = threading.Event()
+        blocking = {'on': False}
         calls = []
         original_eval = live.evaluate_live
 
         def slow_eval(view, observation, now=None, validated=False):
             calls.append(now)
-            _time.sleep(0.12)
+            if blocking['on']:
+                entered.set()
+                release.wait(2.0)
             return original_eval(view, observation, now=now, validated=validated)
 
         live.evaluate_live = slow_eval
@@ -934,26 +940,48 @@ class ScanBridgeContractTests(unittest.TestCase):
             stamp = _Time.clock[0]
             ros.subs['/nav_support_map'](_String(data=self.map_payload))
             ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
+            callbacks = []
             started = _time.perf_counter()
             ros.subs['/nav/local/terrain_observation_snapshot'](
                 _String(data=json.dumps(snapshot)))
             ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
                 self._heartbeat_message(snapshot, stamp, 1))))
-            callback_ms = (_time.perf_counter() - started) * 1000.0
-            self.assertLess(callback_ms, 50.0)
-            _time.sleep(0.35)
+            callbacks.append((_time.perf_counter() - started) * 1000.0)
+            self.assertLess(callbacks[-1], 50.0)
+            _time.sleep(0.05)
             ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
             ros.subs['/planning/bspline'](self._bspline(seq=1))
             self._fresh_inputs(ros)
             ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
             self.assertEqual(self._status(ros)['reason'], 'track')
-            # Cancel while a slow evaluation is in flight; result must not resume motion.
+            blocking['on'] = True
+            changed = self._snapshot_message(version=2, unknown={('floor', 19, 19)})
+            started = _time.perf_counter()
+            ros.subs['/nav/local/terrain_observation_snapshot'](
+                _String(data=json.dumps(changed)))
+            ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+                self._heartbeat_message(changed, stamp + 0.05, 2))))
+            callbacks.append((_time.perf_counter() - started) * 1000.0)
+            self.assertTrue(entered.wait(1.0))
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+            cancel_started = _time.perf_counter()
             ros.subs['/nav/local/cancel'](_String(data='stop'))
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            cancel_ms = (_time.perf_counter() - cancel_started) * 1000.0
+            self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+            release.set()
             _time.sleep(0.2)
             ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
             self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
-            print('async_live_callback_ms=%.3f eval_calls=%d' % (callback_ms, len(calls)))
+            self.assertIn(self._status(ros)['reason'], ('cancel', 'E_LOCAL_CANCELLED'))
+            callbacks.sort()
+            p95 = callbacks[min(len(callbacks) - 1, int(0.95 * len(callbacks)))]
+            p99 = callbacks[-1]
+            print('async_live_callback_ms=%.3f p95_ms=%.3f p99_ms=%.3f cancel_ms=%.3f eval_calls=%d'
+                  % (callbacks[0], p95, p99, cancel_ms, len(calls)))
         finally:
+            release.set()
             live.evaluate_live = original_eval
 
     def test_6000_cells_100_heartbeats_do_not_rescan_route_or_bspline(self):

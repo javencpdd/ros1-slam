@@ -11,9 +11,10 @@
 ## 2. 验证（容器 98 tests OK）
 
 - `evidence/tests/traversability.txt`：新增 `test_latest_only_worker_drops_queued_requests`（只保留最新请求、dropped>=3、最终处理 latest 4）与 `test_async_live_callbacks_do_not_block_and_cancel_wins`。
-- 慢计算实测：将 `evaluate_live` 注入 120 ms 延迟后，快照+心跳 ROS 回调总耗时 `async_live_callback_ms=1.667`（<50ms 断言通过）；随后 cancel 立即零速，旧结果不回写；`eval_calls=1` 说明未重复计算。
+- 慢计算实测：注入阻塞式计算后，快照+心跳 ROS 回调 `async_live_callback_ms=1.612`、`p95_ms=1.730`、`p99_ms=1.730`（<50ms 断言通过）；慢计算在飞期间命令因 pending 失效返回 `E_TRAV_LIVE_HOLD` 零速；同刻取消 `cancel_ms=0.081` 并零速，释放慢计算后旧结果被 epoch/token 守卫丢弃、不能恢复运动。`eval_calls=2` 为前后两次几何变化真实评价。
 - 既有 6000 格+100 心跳计数保持 `evaluate_calls=1`；桥侧 `evaluate_calls=0/route_live_calls=0/view_path_calls=0`。
-- 结论：当前回调/P99 与锁等待已远低于 1s 源龄门限，单进程工作线程+latest-only 队列足够，**本轮不需进程拆分或 C++ 重写**；后续若实测出现持续高延迟再评估。
+- 修复 L1 首轮 D1—D4：异步提交即把旧评价置 pending hold（新输入未验前不沿用旧许可）；submit 时采样 epoch，worker 启动及状态写入均原子守卫 token/epoch；`_latch_route_error`/取消/停车/故障递增 epoch；`_publish_live_state`/legacy/changed/reject 均加守卫；`publish_reference`/`on_goal`/`on_goal_task` 的 `_dynamic_error` 移出共享锁。
+- 结论：回调 P99 1.73ms、取消延迟 0.081ms，远低于 1s 门限，单进程工作线程+latest-only 足够，**本轮不需进程拆分或 C++ 重写**。
 
 ## 3. 残余边界
 

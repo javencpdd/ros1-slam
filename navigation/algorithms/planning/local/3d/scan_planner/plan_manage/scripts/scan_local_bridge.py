@@ -597,6 +597,7 @@ def main():
     def _latch_route_error(code):
         with lock:
             state['route_error'] = code
+            state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
         status_pub.publish(String(data=json.dumps({
             'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
@@ -897,14 +898,13 @@ def main():
             if not points:
                 _latch_route_error('E_TRAV_ROUTE_MISSING')
                 return
-            with lock:
-                gate = _dynamic_error(pose, goal, route_points)
-                if gate:
-                    if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
-                        _block(gate)
-                    else:
-                        _hold(gate)
-                    return
+            gate = _dynamic_error(pose, goal, route_points)
+            if gate:
+                if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
+                    _block(gate)
+                else:
+                    _hold(gate)
+                return
         else:
             with lock:
                 stored = state.get('path')
@@ -1154,14 +1154,23 @@ def main():
         if state['goal'] is not None:
             publish_reference()
 
-    def _publish_live_state(evaluation, geometry_key, validity, update_lease=True, runtime=None):
-        if live_worker is not None and live_job_context.get('token') is not None:
-            with lock:
-                epoch = int(state.get('live_job_epoch', 0))
-            if (not live_worker.is_current(live_job_context.get('token'))
-                    or live_job_context.get('epoch') != epoch):
-                return
+    def _live_job_current(token=None):
+        if live_worker is None:
+            return True
+        token = live_job_context.get('token') if token is None else token
+        if token is None:
+            return True
         with lock:
+            return (live_worker.is_current(token)
+                    and live_job_context.get('token') == token
+                    and live_job_context.get('epoch') == int(state.get('live_job_epoch', 0)))
+
+    def _publish_live_state(evaluation, geometry_key, validity, update_lease=True, runtime=None):
+        if not _live_job_current():
+            return
+        with lock:
+            if not _live_job_current():
+                return
             lease = max_input_age
             if isinstance(validity, dict) and isinstance(
                     validity.get('max_age_s'), (int, float)) and not isinstance(
@@ -1215,7 +1224,8 @@ def main():
                     state['route_live_cache'] = (
                         {'key': route_key, 'error': None} if route_live_error is None else None)
             if route_live_error:
-                _hold(route_live_error)
+                if _live_job_current():
+                    _hold(route_live_error)
                 return
         if waiting:
             with lock:
@@ -1234,7 +1244,11 @@ def main():
                         'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
 
     def _reject_live_error(code):
+        if not _live_job_current():
+            return
         with lock:
+            if not _live_job_current():
+                return
             state['live_evaluation'] = {'status': 'hold', 'reason': code}
             state['live_runtime'] = None
             state['live_geometry_key'] = None
@@ -1278,7 +1292,11 @@ def main():
                     pending_error, 'stale_replay', False):
                 _reject_live_error(getattr(pending_error, 'code', 'E_TRAV_LIVE_INVALID'))
             elif info.get('changed'):
+                if not _live_job_current():
+                    return
                 with lock:
+                    if not _live_job_current():
+                        return
                     state['live_evaluation'] = {'status': 'hold',
                                                 'reason': 'awaiting_heartbeat'}
                     state['live_runtime'] = None
@@ -1373,7 +1391,11 @@ def main():
             else:
                 _block('E_TRAV_LIVE_HOLD')
             return
+        if not _live_job_current():
+            return
         with lock:
+            if not _live_job_current():
+                return
             validity = raw.get('validity') if isinstance(raw, dict) else None
             lease = max_input_age
             if isinstance(validity, dict) and isinstance(
@@ -1519,13 +1541,13 @@ def main():
                     return
                 state['goal'] = msg
                 state['arrived'] = False
-                gate = _dynamic_error(None, msg, route_points)
-                if gate:
-                    if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
-                        _block(gate)
-                    else:
-                        _hold(gate)
-                    return
+            gate = _dynamic_error(None, msg, route_points)
+            if gate:
+                if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
+                    _block(gate)
+                else:
+                    _hold(gate)
+                return
             _publish_goal_to_scan(msg)
             publish_reference()
             route_ok = state.get('route_error') is None
@@ -1607,14 +1629,13 @@ def main():
                 state['arrived'] = False
         if not allow:
             return
-        with lock:
-            gate = _dynamic_error(None, goal, route_points)
-            if gate:
-                if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
-                    _block(gate)
-                else:
-                    _hold(gate)
-                return
+        gate = _dynamic_error(None, goal, route_points)
+        if gate:
+            if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
+                _block(gate)
+            else:
+                _hold(gate)
+            return
         _publish_goal_to_scan(goal)
         publish_reference()
         if state.get('route_error') is None:
@@ -1864,12 +1885,13 @@ def main():
     live_job_context = {'token': None, 'epoch': None}
     if require_live and live_async_enabled and live_module is not None:
         def _live_worker_handler(token, payload):
+            kind, data, epoch = payload
             with lock:
-                epoch = int(state.get('live_job_epoch', 0))
+                if int(state.get('live_job_epoch', 0)) != epoch:
+                    return
             live_job_context['token'] = token
             live_job_context['epoch'] = epoch
             try:
-                kind, data = payload
                 message = types.SimpleNamespace(data=data)
                 if kind == 'snapshot':
                     _process_snapshot(message)
@@ -1881,15 +1903,22 @@ def main():
         live_worker = live_module.LatestOnlyWorker(_live_worker_handler)
         live_worker.start()
 
+    def _submit_live_job(kind, data, lane):
+        with lock:
+            epoch = int(state.get('live_job_epoch', 0))
+            state['live_evaluation'] = {'status': 'hold', 'reason': 'live_compute_pending'}
+            state['live_runtime'] = None
+        live_worker.submit((kind, data, epoch), lane=lane)
+
     def on_live_snapshot(msg):
         if live_worker is not None:
-            live_worker.submit(('snapshot', msg.data), lane='snapshot')
+            _submit_live_job('snapshot', msg.data, 'snapshot')
             return
         _process_snapshot(msg)
 
     def on_live_observation(msg):
         if live_worker is not None:
-            live_worker.submit(('observe', msg.data), lane='live')
+            _submit_live_job('observe', msg.data, 'live')
             return
         _process_observation(msg)
 
