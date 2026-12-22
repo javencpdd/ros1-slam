@@ -119,6 +119,7 @@ class TargetWorkspaceTests(unittest.TestCase):
 
         def runner(command, **_kwargs):
             if "install" in command:
+                prefix.mkdir(parents=True, exist_ok=True)
                 (prefix / "setup.bash").touch()
             return subprocess.CompletedProcess(command, 0)
 
@@ -126,6 +127,9 @@ class TargetWorkspaceTests(unittest.TestCase):
             tw.build(result, 1, runner=runner, install=True)
             self.assertTrue(ready.is_file())
             self.assertEqual(json.loads(ready.read_text())["install_prefix"], str(prefix))
+            (prefix / "stale.txt").write_text("old")
+            tw.build(result, 1, runner=runner, install=True)
+            self.assertFalse((prefix / "stale.txt").exists())
             with self.assertRaises(subprocess.CalledProcessError):
                 tw.build(result, 1, runner=mock.Mock(side_effect=subprocess.CalledProcessError(1, ["catkin_make"])),
                          clean=True, install=True)

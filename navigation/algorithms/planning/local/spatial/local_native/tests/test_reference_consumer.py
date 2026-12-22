@@ -6,6 +6,7 @@
 import json
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -252,6 +253,47 @@ class WireTests(unittest.TestCase):
         """参考必须是可序列化的单一 JSON 对象（String 传输，不夹带私有对象）。"""
         text = json.dumps(route_payload(), ensure_ascii=False)
         self.assertEqual(json.loads(text)['type_id'], 'v9.route/1')
+
+
+class RouteTargetSelectionTests(unittest.TestCase):
+    def test_skips_obstacle_inflated_and_view_blocked_waypoints(self):
+        route = {'path': [
+            {'xyz': [0.0, 0.0, 0.0], 'surface_id': 's0'},
+            {'xyz': [0.3, 0.0, 0.0], 'surface_id': 's0'},
+            {'xyz': [1.5, 1.5, 0.0], 'surface_id': 's0'},
+            {'xyz': [3.0, 0.0, 0.0], 'surface_id': 's0'},
+        ]}
+        shared = {
+            'map': {'resolution': 0.2, 'surfaces': [], 'obstacles': [
+                {'min': [1.0, 1.0, 0.0], 'max': [2.0, 2.0, 2.0]}]},
+            'traversability_view': None,
+            'route_min_goal_m': 0.4,
+        }
+        config = ros_node.native.Config()
+        with mock.patch.object(ros_node.route_execution, '_point_supported', return_value=True), \
+                mock.patch.object(ros_node.route_execution, '_point_view_open', return_value=True):
+            first = ros_node.route_execution._select_target(
+                shared, route, 1, route['path'][0]['xyz'], config)
+            self.assertEqual(first, 1)
+            second = ros_node.route_execution._select_target(
+                shared, route, 2, route['path'][1]['xyz'], config)
+            self.assertEqual(second, 3)
+
+    def test_view_blocked_target_falls_back_to_earlier_valid_waypoint(self):
+        route = {'path': [
+            {'xyz': [0.0, 0.0, 0.0], 'surface_id': 's0'},
+            {'xyz': [0.3, 0.0, 0.0], 'surface_id': 's0'},
+            {'xyz': [1.0, 0.0, 0.0], 'surface_id': 's0'},
+        ]}
+        shared = {'map': {'resolution': 0.2, 'surfaces': [], 'obstacles': []},
+                  'traversability_view': None, 'route_min_goal_m': 0.4}
+        config = ros_node.native.Config()
+        with mock.patch.object(ros_node.route_execution, '_point_supported', return_value=True), \
+                mock.patch.object(ros_node.route_execution, '_point_view_open',
+                                  side_effect=lambda _s, p, _c: p['xyz'][0] == 0.3):
+            index = ros_node.route_execution._select_target(
+                shared, route, 1, route['path'][0]['xyz'], config)
+            self.assertEqual(index, 1)
 
 
 if __name__ == '__main__':

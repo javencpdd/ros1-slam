@@ -260,7 +260,7 @@ def validate_request(body, catalog=None, root=None):
             if not isinstance(value, str) or not value.strip() or len(value) > 160:
                 raise ScenarioError('invalid ' + key_name)
             out[key_name] = value.strip()
-    if body.get('task_kind') == 'free' and scenario_id == 'two_floor' and 'goal_pose' not in out:
+    if body.get('task_kind') in ('free', 'free_nav') and scenario_id == 'two_floor' and 'goal_pose' not in out:
         raise ScenarioError('free two_floor task requires goal_pose')
     view_id = body.get('traversability_view')
     if view_id is not None:

@@ -121,12 +121,18 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(req['initial_pose'], [5.0, 1.0, 0.2, 0.0])
         self.assertTrue(req['visualize'])
         self.assertEqual(req['task_kind'], 'fixed')
+        self.assertRegex(req['traversability_view'], r'^tm-[0-9a-f]{16}$')
         default = test_tasks.prepare_dispatch({
             'flow': 'fixed', 'idempotency_key': 'key-fixed-up-02',
             'task_id': 'two_floor_upstairs',
         }, root=REPO)
         self.assertNotIn('initial_pose', default['scenario_request'])
         self.assertEqual(default['scenario_request']['roles']['global'], 'support')
+        blocked = test_tasks.prepare_dispatch({
+            'flow': 'fixed', 'idempotency_key': 'key-fixed-up-blocked',
+            'task_id': 'two_floor_blocked',
+        }, root=REPO)
+        self.assertNotIn('traversability_view', blocked['scenario_request'])
 
     def test_prepare_two_floor_scan_local(self):
         prepared = test_tasks.prepare_dispatch({
@@ -229,6 +235,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(req['goal_pose'], [5.1, 1.1, 0.0, 0.0])
         self.assertEqual(req['window_id'], 'T20261219-BT-upstairs')
         self.assertTrue(req['visualize'])
+        self.assertRegex(req['traversability_view'], r'^tm-[0-9a-f]{16}$')
 
     def test_prepare_rejects_bad_requests(self):
         bad = [
@@ -321,6 +328,10 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertNotIn('--orchestrator', joined)
         self.assertIn('--initial-pose=5.0,1.0,0.0,0.0', joined)
         self.assertIn('--goal-pose=-5.9,1.1,1.1,0.0', joined)
+        self.assertIn('--traversability-view', joined)
+        self.assertIn('open.x86_sim.v1.json', joined)
+        self.assertIn('--traversability-profile', joined)
+        self.assertIn('--traversability-policy', joined)
         self.assertEqual(plan['live']['master_port'], 11657)
         self.assertTrue(plan['visualize'])
         self.assertTrue(plan['live']['container_out'].endswith('/live.json'))

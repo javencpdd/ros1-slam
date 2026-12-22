@@ -32,6 +32,26 @@ class AppHealthTests(unittest.TestCase):
         assembly.health.assert_called_once_with()
         self.assertEqual(result, {'error': None})
 
+    def test_persistent_local_no_route_fails_fast(self):
+        tracker = {'reason': '', 'since': 0.0}
+        status = {'reason': 'E_LOCAL_NO_ROUTE', 'stop': True,
+                  'detail': 'static obstacle blocks the direct goal line'}
+        self.assertIsNone(app_runner.local_failfast(tracker, status, 10.0))
+        self.assertIsNone(app_runner.local_failfast(tracker, status, 11.5))
+        error = app_runner.local_failfast(tracker, status, 12.0)
+        self.assertIn('E_LOCAL_NO_ROUTE', error)
+        self.assertIn('static obstacle', error)
+        self.assertIsNone(app_runner.local_failfast(
+            tracker, {'reason': 'E_LOCAL_NOT_READY', 'stop': True}, 13.0))
+        self.assertEqual(tracker['reason'], '')
+        self.assertIsNone(app_runner.local_failfast(tracker, status, 14.0))
+        self.assertIsNone(app_runner.local_failfast(tracker, status, 15.9))
+        self.assertIsNotNone(app_runner.local_failfast(tracker, status, 16.0))
+        tracker = {'reason': '', 'since': 0.0}
+        view_status = {'reason': 'E_TRAV_VIEW_BLOCKED', 'stop': True}
+        self.assertIsNone(app_runner.local_failfast(tracker, view_status, 20.0))
+        self.assertIsNotNone(app_runner.local_failfast(tracker, view_status, 22.0))
+
     def test_poll_exception_is_preserved_for_execute_error_handler(self):
         assembly = mock.Mock()
         assembly.health.side_effect = RuntimeError('health transport')

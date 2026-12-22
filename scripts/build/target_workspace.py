@@ -672,6 +672,9 @@ def build(result, jobs, runner=subprocess.run, clean=False, install=False):
     runner(command + [f"-j{jobs}"], check=True)
     if install:
         # Same cache/args as build; install space is verified by the caller.
+        # Fixed install is derived output: clear it first so catkin install
+        # symlinks never collide with copies materialized by the previous run.
+        clear_owned_output(paths["install"])
         runner(command + ["install", f"-j{jobs}"], check=True)
         if result["target"] == "x86_sim":
             stage_missing_install_libs(paths, runner)

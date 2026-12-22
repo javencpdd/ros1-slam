@@ -135,17 +135,75 @@ def _point_supported(mapping, point, config):
     return association['valid'] and association['surface_id'] == point['surface_id']
 
 
-def _select_target(shared, route, start_index, pose):
-    """Pick the first later waypoint at least route_min_goal_m away (legacy path_goal rule)."""
+def _point_view_open(shared, point, config):
+    view = shared.get('traversability_view')
+    mapping = shared.get('map')
+    if view is None:
+        return True
+    try:
+        from navigation_traversability.map_v1 import verify_view_for_map, sweep_point_open
+        index = verify_view_for_map(view, mapping)
+        limits = ((view.get('capability') or {}).get('limits') or {})
+        radius = max(float(config.radius_m),
+                     float(limits.get('circumscribed_radius_m') or 0.0))
+        return bool(sweep_point_open(
+            view, index, tuple(point['xyz']), float(mapping['resolution']),
+            radius, sid=point.get('surface_id')))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _point_obstacle_free(shared, point, config):
+    mapping = shared.get('map') or {}
+    view = shared.get('traversability_view')
+    limits = (((view or {}).get('capability') or {}).get('limits') or {}) if view else {}
+    radius = max(float(config.radius_m), float(limits.get('circumscribed_radius_m') or 0.0))
+    height = max(float(config.height_m), float(limits.get('height_m') or 0.0))
+    clearance = max(float(config.clearance_m),
+                    float((limits.get('conditions') or {}).get('lateral_margin_m') or 0.0))
+    pad = radius + clearance
+    x, y, z = (float(v) for v in point['xyz'][:3])
+    for obstacle in mapping.get('obstacles') or []:
+        low, high = obstacle.get('min'), obstacle.get('max')
+        if not (isinstance(low, list) and isinstance(high, list)
+                and len(low) >= 3 and len(high) >= 3):
+            continue
+        if (low[0] - pad <= x <= high[0] + pad
+                and low[1] - pad <= y <= high[1] + pad
+                and low[2] - height <= z <= high[2] - 1e-9):
+            return False
+    return True
+
+
+def _select_target(shared, route, start_index, pose, config):
+    """Pick the next route waypoint, skipping ones whose body sweep is invalid."""
     min_goal = float(shared.get('route_min_goal_m', 0.0) or 0.0)
     last = len(route['path']) - 1
+    start_index = min(max(int(start_index), 0), last)
     if min_goal <= 0.0 or pose is None:
-        return min(last, start_index)
+        target_index = start_index
+    else:
+        target_index = last
+        for index in range(start_index, len(route['path'])):
+            xyz = route['path'][index]['xyz']
+            if index == last or math.hypot(xyz[0] - pose[0], xyz[1] - pose[1]) >= min_goal:
+                target_index = index
+                break
+
+    def valid(index):
+        point = route['path'][index]
+        if not _point_supported(shared['map'], point, config):
+            return False
+        if not _point_obstacle_free(shared, point, config):
+            return False
+        return _point_view_open(shared, point, config)
+
+    if valid(target_index):
+        return target_index
     for index in range(start_index, len(route['path'])):
-        xyz = route['path'][index]['xyz']
-        if math.hypot(xyz[0] - pose[0], xyz[1] - pose[1]) >= min_goal:
+        if valid(index):
             return index
-    return last
+    return target_index
 
 
 def accept_route(shared, route, now, accept_goal, config):
@@ -205,7 +263,7 @@ def accept_route(shared, route, now, accept_goal, config):
     if not _point_supported(mapping, route['path'][0], config):
         return _reject(shared, 'E_LOCAL_REFERENCE_SUPPORT', now)
     min_goal = float(shared.get('route_min_goal_m', 0.0) or 0.0)
-    target_index = (_select_target(shared, route, 1, route['path'][0]['xyz'])
+    target_index = (_select_target(shared, route, 1, route['path'][0]['xyz'], config)
                     if min_goal > 0 else 0)
     target = route['path'][target_index]
     if not _point_supported(mapping, target, config):
@@ -277,7 +335,8 @@ def advance_route(shared, config, now, wall_now, max_age, accept_goal):
     if index == last:
         _stop_route(shared, route, 'completed', 'E_LOCAL_ROUTE_COMPLETE', now)
         return
-    target_index = _select_target(shared, route, index + 1, pose) if min_goal > 0 else index + 1
+    target_index = (_select_target(shared, route, index + 1, pose, config)
+                    if min_goal > 0 else index + 1)
     target = route['path'][target_index]
     if not _point_supported(shared['map'], target, config):
         _stop_route(shared, route, 'invalidated', 'E_LOCAL_REFERENCE_SUPPORT', now)

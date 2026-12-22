@@ -105,6 +105,29 @@ def trace_observer(trace, kind, convert, ros_clock, wall_clock=time.monotonic, p
     return callback
 
 
+LOCAL_FAILFAST_REASONS = frozenset((
+    'E_LOCAL_NO_ROUTE', 'E_LOCAL_SUPPORT', 'E_LOCAL_CLEARANCE', 'E_TRAV_VIEW_BLOCKED'))
+LOCAL_FAILFAST_GRACE_S = 2.0
+
+
+def local_failfast(tracker, status, now, grace_s=LOCAL_FAILFAST_GRACE_S):
+    """Turn a persistent local refusal into an early task failure."""
+    if not isinstance(status, dict):
+        tracker.update(reason='', since=0.0)
+        return None
+    reason = str(status.get('reason') or '')
+    if reason not in LOCAL_FAILFAST_REASONS or not status.get('stop'):
+        tracker.update(reason='', since=0.0)
+        return None
+    if tracker.get('reason') != reason:
+        tracker.update(reason=reason, since=now)
+        return None
+    if now - float(tracker.get('since') or 0.0) < grace_s:
+        return None
+    detail = status.get('detail')
+    return 'local planner refused: %s%s' % (reason, (' | ' + str(detail)) if detail else '')
+
+
 def assembly_failed(assembly, result):
     """Retain the first health result; polling can transition the task state."""
     dead = assembly.health()
@@ -408,7 +431,7 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 start_new_session=True, stdout=open(log_paths['rviz'], 'ab'),
                 stderr=subprocess.STDOUT, env=dict(os.environ))
         state = {'path': None, 'trajectory': None, 'pose': None, 'markers': 0,
-                 'statuses': [], 'carrier_status': None}
+                 'statuses': [], 'local_status': None, 'carrier_status': None}
         rospy.Subscriber('/nav/3d/global/path', RosPath,
                          lambda m: state.update(path=m), queue_size=2)
         rospy.Subscriber('/nav/local/trajectory', String,
@@ -416,8 +439,14 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         rospy.Subscriber('/nav/local/pose', PoseStamped,
                          lambda m: state.update(pose=(m.pose.position.x, m.pose.position.y,
                                                       m.pose.position.z)), queue_size=20)
-        rospy.Subscriber('/nav/local/status', String,
-                         lambda m: state['statuses'].append(json.loads(m.data)), queue_size=50)
+        def on_local_status(message):
+            try:
+                payload = json.loads(message.data)
+            except (TypeError, ValueError):
+                return
+            state['statuses'].append(payload)
+            state['local_status'] = payload
+        rospy.Subscriber('/nav/local/status', String, on_local_status, queue_size=50)
         rospy.Subscriber('/nav/3d/carrier/status', String,
                          lambda m: state.update(carrier_status=json.loads(m.data)), queue_size=20)
         rospy.Subscriber('/nav/3d/viz/markers', MarkerArray,
@@ -584,11 +613,17 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                 result['interrupted'] = True
             if stop_requested['value']:
                 result['interrupted'] = True
+        failfast_tracker = {'reason': '', 'since': 0.0}
         while not interactive and time.monotonic() < deadline and not rospy.is_shutdown():
             if fixture_inputs:
                 obstacle_pub.publish(String(data='[]'))
                 hold_pub.publish(Bool(data=False))
             publish_live_fixture()
+            local_failure = local_failfast(failfast_tracker, state.get('local_status'),
+                                           time.monotonic())
+            if local_failure:
+                result['error'] = local_failure
+                break
             trajectory = state['trajectory']
             pose = state['pose']
             path_now = state['path']

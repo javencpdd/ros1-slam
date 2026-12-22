@@ -1,7 +1,9 @@
 """Console fixed test-task and free-scenario catalog / validation (host-only)."""
 from __future__ import annotations
 
+import json
 import math
+import re
 from pathlib import Path
 
 import algorithm_catalog
@@ -83,6 +85,27 @@ def _check_roles(scenario, roles):
         scenario_adapters.check(scenario, roles)
     except scenario_adapters.AdapterError as error:
         raise TaskError(str(error)) from error
+
+
+def _default_navigation_view(root, map_id):
+    spec = scenario_adapters.view_spec('two_floor')
+    registry = spec.get('registry')
+    if not isinstance(registry, str) or not registry:
+        return None
+    try:
+        payload = json.loads((Path(root) / registry).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    entries = payload.get('views') if isinstance(payload, dict) else None
+    for entry in entries or []:
+        if not isinstance(entry, dict):
+            continue
+        if (entry.get('map_id') == map_id and entry.get('scenario') == map_id
+                and int(entry.get('map_version') or 1) == 1):
+            view_id = entry.get('view_id')
+            if isinstance(view_id, str) and re.fullmatch(r'tm-[0-9a-f]{16}', view_id):
+                return view_id
+    return None
 
 
 def _two_floor_params(case, default_pose):
@@ -323,6 +346,11 @@ def prepare_dispatch(body, root=None):
                             if param['id'] == 'initial_pose')
         if initial_pose != default_pose:
             scenario_request['initial_pose'] = initial_pose
+        view_map = (scenario_adapters.view_spec('two_floor').get('cases') or {}).get(task['case'])
+        if view_map:
+            view_id = _default_navigation_view(root, view_map)
+            if view_id:
+                scenario_request['traversability_view'] = view_id
         _check_roles(scenario_request['scenario'], scenario_request['roles'])
         return {'flow': 'fixed', 'kind': 'scenario', 'task_id': task['id'],
                 'task_label': task['label'], 'scenario_request': scenario_request}
@@ -437,6 +465,9 @@ def _prepare_free_navigation(body, key, root):
         'task_label': '自由导航测试 / ' + scene['label'],
         'task_kind': 'free_nav',
     }
+    view_id = _default_navigation_view(root, scene.get('map_id'))
+    if view_id:
+        scenario_request['traversability_view'] = view_id
     _check_roles(scenario_request['scenario'], scenario_request['roles'])
     return {'flow': 'free', 'kind': 'scenario', 'test_type': 'navigation',
             'task_id': scenario_request['task_id'],
