@@ -18,7 +18,7 @@ NODE="$TP_ROOT/20_localization/hdl_localization/apps/hdl_localization_nodelet.cp
 MH=subprojects/simulation/ws/src/gazebo_sim/launch/m2_hdl.launch
 SM=subprojects/simulation/ws/src/gazebo_sim/verify/m2_smoke.sh
 BASE=note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256
-SCAN_DIR=navigation/algorithms/planning/local/spatial/scan_planner
+SCAN_DIR=navigation/algorithms/planning/local/3d/scan_planner
 NP=0; NF=0; NA=0
 mark(){ if [ "$1" = "0" ]; then NP=$((NP+1)); printf '[PASS] %s\n' "$2"; else NF=$((NF+1)); printf '[FAIL] %s\n' "$2"; fi; }
 absent(){ NA=$((NA+1)); printf '[ABSENT] %s\n' "$1"; }

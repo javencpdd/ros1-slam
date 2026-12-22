@@ -28,7 +28,7 @@ SELF=$(readlink -f "$0")
 DOC=$ROOT/note/进度/v7/S3/仿真测试台/证据/log/matrix_w3/spike3d_elevation_costmap_design.md
 BASE=$ROOT/note/进度/v7/S3/仿真测试台/证据/w3_design_baseline_01f30b8b.sha256
 B3=$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256
-SCAN_DIR="$ROOT/navigation/algorithms/planning/local/spatial/scan_planner"
+SCAN_DIR="$ROOT/navigation/algorithms/planning/local/3d/scan_planner"
 PKG_LITE40=$ROOT/ws/src/40_navigation
 # 在册只写「参数规范位 bringup/config/」（§4.3），**没写它在哪一层** ⇒ 路径按包名发现，不硬编码层号
 #   （第一版我把它写成 ws/src/10_bringup/… 而实际在 70_bringup/…，于是"目录不存在"被判成 FAIL——

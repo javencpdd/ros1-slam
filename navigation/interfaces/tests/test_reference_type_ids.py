@@ -18,8 +18,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # navigatio
 ROOT = os.path.dirname(os.path.dirname(HERE))                        # repo 根
 
 TARGETS = {
-    'navigation/algorithms/planning/local/spatial/local_native/ros_node.py': ('REFERENCE_SCHEMAS',),
-    'navigation/algorithms/planning/global/spatial/support/route_contract.py': (
+    'navigation/algorithms/planning/local/3d/local_native/ros_node.py': ('REFERENCE_SCHEMAS',),
+    'navigation/algorithms/planning/global/3d/support/route_contract.py': (
         'ROUTE_TYPE_ID', 'WAYPOINT_STREAM_TYPE_ID', 'TRAJECTORY_TYPE_ID'),
     'navigation/platform/nav_platform/src/nav_platform/assembly/composer.py': ('REFERENCE_SCHEMAS',),
 }

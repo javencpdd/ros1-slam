@@ -124,7 +124,7 @@ sec_pre() {
   snap start
   log "  指纹（载体＋被测件＋配套件）："; sha256sum "$PKG/verify/m2_smoke.sh" "$PKG/verify/m2_exitclean_lib.sh" \
     "$PKG/assets/robots/lite3/urdf/lite3_planar.urdf.xacro" "$PKG/src/planar_drive.cpp" "$ROOT/ws/devel/lib/liblite3_planar_drive.so" \
-    "$PKG/verify/v_pose_source.sh" "$ROOT/navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch" | tee "$OUT/sha_inputs.txt"
+    "$PKG/verify/v_pose_source.sh" "$ROOT/navigation/algorithms/planning/local/3d/scan/launch/70_scan.launch" | tee "$OUT/sha_inputs.txt"
   return 0
 }
 
@@ -156,8 +156,8 @@ sec_b() {
 sec_scan() {
   log "===== 4) SCAN P1／P2（批2 接线的活体面） $(now) ====="
   local rc1 rc2
-  bash "$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p1.sh" > "$OUT/p1.log" 2>&1; rc1=$?
-  bash "$ROOT/navigation/algorithms/planning/local/spatial/scan/verify/v_scan_p2.sh" > "$OUT/p2.log" 2>&1; rc2=$?
+  bash "$ROOT/navigation/algorithms/planning/local/3d/scan/verify/v_scan_p1.sh" > "$OUT/p1.log" 2>&1; rc1=$?
+  bash "$ROOT/navigation/algorithms/planning/local/3d/scan/verify/v_scan_p2.sh" > "$OUT/p2.log" 2>&1; rc2=$?
   log "  p1 rc=$rc1 p2 rc=$rc2"
   # 回显口径修正：P1/P2 的结论行不是行首 [PASS] 而是「P1 判据① 结论 = PASS」「判定: PASS|全部 7 项通过」，
   #   旧 grep 匹配不到 ⇒ 驱动的关键读数回显长期空着（不是件在假绿，是我这层看不见；两者都必须纠）。
@@ -181,7 +181,7 @@ _BL=$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256   # �
     return 9
   fi
   _btot=$(grep -vc '^#' "$_BL")
-  _SCAN="$ROOT/navigation/algorithms/planning/local/spatial/scan_planner"
+  _SCAN="$ROOT/navigation/algorithms/planning/local/3d/scan_planner"
   _bok=$( cd "$_SCAN" && LC_ALL=C sha256sum -c "$_BL" > "$OUT/base.txt" 2>&1; grep -c ': OK$' "$OUT/base.txt" )
   _bcnt=$(cd "$_SCAN" && find . -type f ! -name PROVENANCE.md | wc -l)
   # 正向计数比对（清单条目数＝OK 数＝目录文件数），不再用「非 OK 行数」这种把「跑不动」与「跑出不符」混为一谈的口径

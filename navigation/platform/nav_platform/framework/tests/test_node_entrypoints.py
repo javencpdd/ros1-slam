@@ -60,10 +60,10 @@ class NodeEntrypointTest(unittest.TestCase):
     def test_shims_exist_for_the_three_algorithm_nodes(self):
         located = {
             'run_topic_node.py':
-                REPO / 'navigation/algorithms/planning/global/spatial/support/scripts',
+                REPO / 'navigation/algorithms/planning/global/3d/support/scripts',
             'run_cmd3d_mux.py': REPO / 'navigation/algorithms/common/local_motion/scripts',
             'run_local_ros_node.py':
-                REPO / 'navigation/algorithms/planning/local/spatial/local_native/scripts',
+                REPO / 'navigation/algorithms/planning/local/3d/local_native/scripts',
         }
         for name, scripts in located.items():
             with self.subTest(shim=name):

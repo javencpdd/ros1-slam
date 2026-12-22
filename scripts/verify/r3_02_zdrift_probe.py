@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-LOCAL = ROOT / 'navigation/algorithms/planning/local/spatial/local_native'
+LOCAL = ROOT / 'navigation/algorithms/planning/local/3d/local_native'
 sys.path.insert(0, str(LOCAL))
 sys.path.insert(0, str(LOCAL / 'tests'))
 

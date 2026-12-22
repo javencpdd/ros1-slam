@@ -174,7 +174,7 @@ if mode == '--selftest':
     print(("[PASS]" if not hit4 else "[FAIL]") + " T3 撤掉结案凭据后不得再判 A 类（A 类=%d 条）⇒ 判定由凭据驱动" % len(a3))
     fails += (1 if hit4 else 0)
     # T4 已知假阳性不得复现（首轮实跑 6 条里 4 条是噪声：本件的"代号邻接＋凭据近距离"两条收紧就是为它们写的）
-    FP = [('navigation/algorithms/planning/local/spatial/scan/launch/70_scan.launch', 'A6 不适用行'),
+    FP = [('navigation/algorithms/planning/local/3d/scan/launch/70_scan.launch', 'A6 不适用行'),
           ('ws/src/95_simulation/gazebo_sim/verify/m2_smoke.sh', '加压档'),
           ('navigation/algorithms/localization/localization/launch/hdl_localization.launch', 'G8 演练'),
           ('v_deferred_clause_scan.sh', '不与 SM／B3／GTC 各层互认')]

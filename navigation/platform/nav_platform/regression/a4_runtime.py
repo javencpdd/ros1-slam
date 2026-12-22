@@ -26,14 +26,14 @@ for sub in ('scenarios', 'contracts'):
     sys.path.insert(0, str(ROOT / sub))
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT.parents[2] / 'navigation/algorithms/common/trajectory_validation'))
-sys.path.insert(0, str(ROOT.parents[2] / 'navigation/algorithms/planning/global/spatial/support'))
+sys.path.insert(0, str(ROOT.parents[2] / 'navigation/algorithms/planning/global/3d/support'))
 
 import calibration as cal  # noqa: E402
 import regression as reg  # noqa: E402
 import scenarios as scn  # noqa: E402
 import support_planner as pln  # noqa: E402
 
-NODE_PATH = Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/spatial/support/ros_node.py'
+NODE_PATH = Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/3d/support/ros_node.py'
 
 
 def planning_ids():
@@ -92,7 +92,7 @@ def call_node(map_value, start, goal, budget, name, service_timeout=30.0, keep_a
     if min_clearance_m is not None:
         cmd.append('_min_clearance_m:=%g' % min_clearance_m)
     env = dict(os.environ)
-    env['PYTHONPATH'] = str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/spatial/support')) + os.pathsep + env.get('PYTHONPATH', '')
+    env['PYTHONPATH'] = str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/3d/support')) + os.pathsep + env.get('PYTHONPATH', '')
     try:
         rospy.delete_param('/' + name + '/support_route_status')
     except Exception:
@@ -299,7 +299,7 @@ def _call_versions(name, scenario_id):
            '_status_topic:=/' + name + '/support_route_status',
            '_keep_alive_s:=60']
     env = dict(os.environ)
-    env['PYTHONPATH'] = str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/spatial/support')) + os.pathsep + env.get('PYTHONPATH', '')
+    env['PYTHONPATH'] = str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/3d/support')) + os.pathsep + env.get('PYTHONPATH', '')
     try:
         rospy.delete_param('/' + name + '/support_route_status')
     except Exception:

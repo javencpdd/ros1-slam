@@ -16,8 +16,8 @@
 | [orchestrator](orchestrator/README.md) | 任务生命周期、条件就绪、进程回收、停止链和预算 |
 | [adapters](adapters/README.md) | 消息匹配、信息损失声明、定位跟踪/租约与 A6 恢复接口 |
 | representation（R3-03 已迁 `navigation/maps` 与 `navigation/algorithms/perception/semantic`） | 多层支撑图、真实格集、版本/增量/持久化、语义地图与 ROS 查询 |
-| planner（R3-01/R3-SPATIAL 已迁 `navigation/algorithms/planning/global/spatial/support`） | 支撑图有界 A*、障碍/净空、ROS 服务和话题接口 |
-| local_planner（R3-02 已迁 `navigation/algorithms/planning/local/spatial/local_native`） / [validator](validator/README.md) | 原生三维局部规划、三维命令与安全仲裁接口、独立轨迹/跟踪检查 |
+| planner（R3-01/R3-SPATIAL 已迁 `navigation/algorithms/planning/global/3d/support`） | 支撑图有界 A*、障碍/净空、ROS 服务和话题接口 |
+| local_planner（R3-02 已迁 `navigation/algorithms/planning/local/3d/local_native`） / [validator](validator/README.md) | 原生三维局部规划、三维命令与安全仲裁接口、独立轨迹/跟踪检查 |
 | [boundary](boundary/README.md) | UDP 命令/遥测适配、仿真端点、记录与回放 |
 | [scenarios](scenarios/README.md) / [probe_mode3](probe_mode3/README.md) | SC01—SC14 定义与独立评价；SCAN 接缝数学探针 |
 | [configs/robot](configs/robot/README.md) | Lite3 app/graph/局部配置模板与现场边界 |
@@ -45,8 +45,8 @@ python3 -B navigation/platform/nav_platform/framework/nodes/app_runner.py \
 
 ```bash
 python3 -B navigation/platform/nav_platform/contracts/test_contracts.py
-python3 -B navigation/algorithms/planning/global/spatial/support/tests/test_support_planner.py
-python3 -B navigation/algorithms/planning/local/spatial/local_native/tests/test_local_native.py
+python3 -B navigation/algorithms/planning/global/3d/support/tests/test_support_planner.py
+python3 -B navigation/algorithms/planning/local/3d/local_native/tests/test_local_native.py
 python3 -B navigation/platform/nav_platform/framework/tests/test_preflight.py
 ```
 

@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-PLANNER = ROOT / 'navigation/algorithms/planning/global/spatial/support'
+PLANNER = ROOT / 'navigation/algorithms/planning/global/3d/support'
 MAPS = ROOT / 'data/maps/generated'
 RAMP = ROOT / 'subprojects/simulation/ws/src/gazebo_sim/scenarios/ramp_nav'
 sys.path.insert(0, str(PLANNER))

@@ -18,8 +18,8 @@ if os.environ.get('ROS1_SLAM_ROOT') is None and Path('/opt/ros1-slam/navigation/
     _P1_ROOT = Path('/opt/ros1-slam')
 ROOT = _P1_ROOT
 PLATFORM = Path(os.environ.get('NAV_PLATFORM_ROOT') or (ROOT / 'navigation/platform/nav_platform'))
-GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/spatial/support'
-LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/spatial/local_native'
+GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/3d/support'
+LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/3d/local_native'
 sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/geometry'))
 sys.path.insert(0, str(GLOBAL_PLANNING))
 sys.path.insert(0, str(LOCAL_PLANNING))

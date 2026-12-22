@@ -15,8 +15,8 @@ for path in (
         TESTS,
         ROOT / 'navigation/algorithms/common/traversability',
         ROOT / 'navigation/algorithms/common/geometry',
-        ROOT / 'navigation/algorithms/planning/global/spatial/support',
-        ROOT / 'navigation/algorithms/planning/local/spatial/scan/scripts',
+        ROOT / 'navigation/algorithms/planning/global/3d/support',
+        ROOT / 'navigation/algorithms/planning/local/3d/scan/scripts',
         ROOT / 'navigation/algorithms/common/local_motion',
         ROOT / 'navigation/robots/capability'):
     if str(path) not in sys.path:

@@ -22,8 +22,8 @@ import numpy as np
 
 ROOT = Path(os.environ.get('ROS1_SLAM_ROOT') or '/opt/ros1-slam')
 PLATFORM = ROOT / 'navigation/platform/nav_platform'
-GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/spatial/support'
-LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/spatial/local_native'
+GLOBAL_PLANNING = ROOT / 'navigation/algorithms/planning/global/3d/support'
+LOCAL_PLANNING = ROOT / 'navigation/algorithms/planning/local/3d/local_native'
 sys.path.insert(0, str(ROOT / 'navigation/interfaces'))
 sys.path.insert(0, str(GLOBAL_PLANNING))
 sys.path.insert(0, str(LOCAL_PLANNING))

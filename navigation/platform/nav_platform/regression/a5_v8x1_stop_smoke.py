@@ -22,11 +22,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LOCAL = (Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/spatial/local_native')
+LOCAL = (Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/3d/local_native')
 DYNAMICS = HERE.parents[3] / 'subprojects/simulation/ws/src/gazebo_sim' / 'dynamics'
 sys.path.insert(0, str(DYNAMICS))
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/spatial/support').resolve()))
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/spatial/local_native').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/3d/support').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/3d/local_native').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
 import support_planner  # noqa: E402
 
@@ -275,8 +275,8 @@ def main():
                            '--cmd-timeout', '.5', '--seed', str(args.seed)]
         node = start(node_argv, node_log.open('ab'), cwd=str(LOCAL),
                      env=dict(os.environ, PYTHONPATH=str(DYNAMICS) + ':' +
-                              str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/spatial/support')) + ':' +
-                              str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/spatial/local_native')) + ':' +
+                              str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/3d/support')) + ':' +
+                              str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/3d/local_native')) + ':' +
                               str(HERE.parent / 'contracts') + ':' +
                               os.environ.get('PYTHONPATH', '')))
         bridge = start(bridge_argv, bridge_log.open('ab'), cwd=str(DYNAMICS))

@@ -32,7 +32,7 @@ VENDOR_PREFIXES = (
     'navigation/algorithms/localization/mcl_3dl_msgs/',
     'navigation/algorithms/mapping/faster_lio/',
     'navigation/algorithms/mapping/super_lio/',
-    'navigation/algorithms/planning/local/spatial/scan_planner/',
+    'navigation/algorithms/planning/local/3d/scan_planner/',
     'navigation/robots/drivers/drivers/',
     'subprojects/simulation/ws/src/local_sensing/',
     'subprojects/simulation/ws/src/Mid360_simulation_plugin/',

@@ -10,12 +10,12 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-LEGACY_SHA = 'a10717d8657f9216d4b983f5d6b5628dcdcfc402fd371b64acf06a6d5cd0ea10'
+LEGACY_SHA = '837699b05749fb50f7e1cf60d6d60445005e47726749f4d1e18185dbb08c693f'
 CMAKE_SHA = '64a1cd98637364e4690d5b6f3eb20c7e328b29711cb55782a0aa2dcfbb8c698c'
 # 2026-11-21（真人勾选⑥）：costmap 插件包移出 40_navigation、移入 30_perception；
 # 政策层恢复「零源码」，插件契约改在新层校验（包名/导出/CMake 快照不变）。
 # 2026-12-05（R3-06F）：lite3_navigation 随 2D 栈退役、scan 已迁入
-# navigation/algorithms/planning/local/spatial/scan ⇒ 旧 40_navigation 归零。
+# navigation/algorithms/planning/local/3d/scan ⇒ 旧 40_navigation 归零。
 # 2026-12-15（T-20261215-11 重基 canonical）：冻结载体重基到单一路径后的布局/包名：
 #   - 旧 ws/src/40_navigation 政策层映射到 navigation/algorithms/planning（4 个壳包、零算法源码）；
 #   - 插件活跃位置映射到 navigation/algorithms/perception/lite3_costmap_layers，归档路径不变；
@@ -28,9 +28,9 @@ LEGACY_PLUGIN_LIVE_REL = 'ws/src/30_perception/lite3_costmap_layers'
 PACKAGES = {'global_planning', 'global_pct', 'local_planning', 'scan',
             'bspline_opt', 'path_searching', 'plan_env', 'scan_planner', 'traj_utils'}
 SOURCES = set()
-# T-20261217-05：SCAN 上游五包内迁到 planning/local/spatial/scan_planner（49 件基线全等）；
+# T-20261217-05：SCAN 上游五包内迁到 planning/local/3d/scan_planner（49 件基线全等）；
 # 仅该第三方算法目录可含 .cpp/.h，其它 planning 壳包仍零源码。
-THIRD_PARTY_SOURCES = ('local/spatial/scan_planner/',)
+THIRD_PARTY_SOURCES = ('local/3d/scan_planner/',)
 SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.c++', '.CPP', '.h', '.hh', '.hpp', '.hxx', '.C', '.H'}
 PLUGIN_NAME = 'lite3_costmap_layers'
 

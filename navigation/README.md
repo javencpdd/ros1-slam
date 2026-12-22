@@ -14,7 +14,7 @@
 | [Platform · 任务工具](platform/task_tools/README.md) | Lite3 位点录制与步态/UDP 指令封装（vendor 工具，不在导航运行链） |
 | [3D 建图装配](algorithms/mapping/super_lio_adapter/README.md) | 默认 Super-LIO 启动/契约适配（机器参数在 `robots/bringup/config/mapping/`）；Faster-LIO 为显式对比入口 |
 | [Maps](maps/nav_maps/README.md) | 地图登记、版本和摘要验证、SupportMap 发布 |
-| [Global Planning · Support](algorithms/planning/global/spatial/support/README.md) | 支撑图全局规划与 Route 输出（R3-SPATIAL 拆分自 `global_planning`，兼容包名保留） |
+| [Global Planning · Support](algorithms/planning/global/3d/support/README.md) | 支撑图全局规划与 Route 输出（R3-SPATIAL 拆分自 `global_planning`，兼容包名保留） |
 | [Geometry](algorithms/common/geometry/) | 格索引、RLE 格集和支撑面覆盖判定 |
 | [Robots Capability](robots/capability/) | 条件能力读取和授权检查 |
 | [Trajectory Validation](algorithms/common/trajectory_validation/) | 支撑、净空、连续性、时效与运动学校验 |
@@ -41,7 +41,7 @@ python3 -m pip install ./navigation/interfaces \
 | app、task、地图与 graph 绑定 | [`app_runner.py`](platform/nav_platform/framework/nodes/app_runner.py)与[framework 说明](platform/nav_platform/framework/README.md) |
 | v3执行域、机器人身份与运行前拒绝 | [`execution.py`](platform/nav_platform/src/nav_platform/assembly/execution.py)和[框架说明](platform/nav_platform/framework/README.md)；声明/静态检查不作硬件许可 |
 | Lite3 本机 graph/应用模板 | [`nav_platform/configs/robot/`](platform/nav_platform/configs/robot/)；各机覆盖使用 `*.local.app.yaml` |
-| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](algorithms/common/pose_safety/pose_safety/__init__.py)、[`local ros_node.py`](algorithms/planning/local/spatial/local_native/ros_node.py)、[`Lite3 carrier`](platform/nav_platform/framework/nodes/carrier_node.py)；物理停止链另验 |
+| 位姿新鲜度与map→机体航向平面 | [`pose_safety.py`](algorithms/common/pose_safety/pose_safety/__init__.py)、[`local ros_node.py`](algorithms/planning/local/3d/local_native/ros_node.py)、[`Lite3 carrier`](platform/nav_platform/framework/nodes/carrier_node.py)；物理停止链另验 |
 | 装配/算法/协议阅读地图 | [项目架构与目录](../note/架构/项目架构与目录.md) |
 | 仿真键盘建图和可视化命令 | [Docker 说明](../docker/README.md)；记录器 [`mapping_recorder.py`](../subprojects/simulation/ws/src/gazebo_sim/scripts/mapping_recorder.py)与转换器 [`map_from_pcd.py`](platform/nav_platform/framework/tools/map_from_pcd.py) |
 | Gazebo world/launch | [`gazebo_sim/`](../subprojects/simulation/ws/src/gazebo_sim/) |
@@ -61,7 +61,7 @@ python3 -m pip install ./navigation/interfaces \
 | `super_lio`（含 `basic`） | [PROVENANCE](algorithms/mapping/super_lio/PROVENANCE.md)（上游 GPLv3 原件同字节；在用算法，按 2026-12-14 主理人裁定落位 algorithms、不作存档） |
 | `localization` | [目标目录](algorithms/localization/localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 已随 R4-07I-2 迁 `external://third_party/navigation/vendored/20_localization`） |
 | `perception` | [目标目录](algorithms/perception/perception/README.md)（R3-06-G6 按 v9.1 目标归位；w3 高程节点仍属搁置能力，不在构建闭包） |
-| `scan` | [目标目录](algorithms/planning/local/spatial/scan/README.md)（R3-06B 迁入） |
+| `scan` | [目标目录](algorithms/planning/local/3d/scan/README.md)（R3-06B 迁入） |
 | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
 | ~~`lite3_task`~~ | 2026-11-21 归档 → [archive](../archive/lite3_task/) |
 | `lite3_safety` | 已并入 [navigation_safety](platform/navigation_safety/README.md)（R3-06C，不并存第二套授权） |
@@ -71,7 +71,7 @@ python3 -m pip install ./navigation/interfaces \
 | `simulation` | [仿真薄入口与依赖](../subprojects/simulation/ws/src/simulation/README.md) |
 | `description` | [README](../subprojects/simulation/ws/src/description/README.md) |
 | `nav_platform` | [README](platform/nav_platform/README.md) |
-| `global_planning` | [README](algorithms/planning/global/spatial/support/README.md)（支撑图全局规划与 ROS 入口；R3-01 迁入，R3-SPATIAL 拆至 `spatial/support`） |
+| `global_planning` | [README](algorithms/planning/global/3d/support/README.md)（支撑图全局规划与 ROS 入口；R3-01 迁入，R3-SPATIAL 拆至 `3d/support`） |
 | `navigation_geometry` | [几何公共包](algorithms/common/geometry/)（含 `nav_grid` 栅格化基元与 `support_map` 支撑图生产者；R3-03A 迁入，差异自测在 `tests/test_differential.py`） |
 | `nav_bt` | [README](platform/nav_bt/README.md)（BT 编排、三棵树与 goal gate） |
 | `ndt_odom_monitor` | [README](algorithms/localization/ndt_odom_monitor/README.md)（R3-06G 更名迁入定位域） |

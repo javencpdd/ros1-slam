@@ -209,7 +209,7 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
                   'NOT_ESTABLISHED: adapter forwards global final goal only')}
     planner_error = None
     if algorithm == 'pct':
-        sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/spatial/pct'))
+        sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/3d/pct'))
         import pct_planner as support_planner
     planner_error = support_planner.PlannerError
     view_value = None

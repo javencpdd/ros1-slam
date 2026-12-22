@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str((HERE.parent / 'scenarios').resolve()))
 sys.path.insert(0, str((HERE.parent / 'src').resolve()))
-sys.path.insert(0, str((HERE.parents[3] / 'navigation/algorithms/planning/global/spatial/support').resolve()))
+sys.path.insert(0, str((HERE.parents[3] / 'navigation/algorithms/planning/global/3d/support').resolve()))
 sys.path.insert(0, str((HERE.parents[3] / 'navigation/algorithms/common/trajectory_validation').resolve()))
 import calibration as cal  # noqa: E402
 import scenarios as scn  # noqa: E402

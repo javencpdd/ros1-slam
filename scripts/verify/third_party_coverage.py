@@ -4,7 +4,7 @@
 为什么要单独一件：原判据把「30_3rd 全部文件数 = 49」当成完整性条件，那是拿树大小冒充
 覆盖面。基线只覆盖 2026-10-08 的 SCAN 五包 49 件；之后整包接入 elevation_mapping 与
 message_logger（0fb03fa9），树长到 139 件，该条件恒红且不构成任何完整性结论。
-2026-12-17（T-20261217-05）SCAN 五包已内迁 navigation/algorithms/planning/local/spatial/scan_planner/
+2026-12-17（T-20261217-05）SCAN 五包已内迁 navigation/algorithms/planning/local/3d/scan_planner/
 并在仓内校验 49 件基线；仓外 30_3rd 树现仅余 elevation_mapping 与 message_logger 两项。
 
 本件的判据只有一条：**未纳入基线的顶层包集合 == 登记件里的集合**（双向，多登记也算错）。

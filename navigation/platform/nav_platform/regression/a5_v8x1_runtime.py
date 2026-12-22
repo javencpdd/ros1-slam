@@ -18,10 +18,10 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/spatial/support').resolve()))
+sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/global/3d/support').resolve()))
 sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'contracts').resolve()))
 import support_planner  # noqa: E402
-LOCAL = (Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/spatial/local_native')
+LOCAL = (Path(__file__).resolve().parents[4] / 'navigation/algorithms/planning/local/3d/local_native')
 DYNAMICS = HERE.parents[3] / 'subprojects/simulation/ws/src/gazebo_sim' / 'dynamics'
 sys.path.insert(0, str(DYNAMICS))
 import mj_dreamwaq_walk as walk  # noqa: E402

@@ -343,7 +343,7 @@ def main():
             print("      踏步高 %.2fm ⇒ 站距梯脚 %.2f–%.2fm（带宽 %.2fm）才看得见这级立面；更近＝整锥从其上方越过"
                   % (h, max(0.0, dg - h / tg), dg, h / tg))
     print("\n=== 阈值建议表（供 A8/O-8/C1/C4 输入，**不是门值**）===")
-    print("  在册参照：SCAN 栅格 grid_map/resolution=0.05（navigation/algorithms/planning/local/spatial/scan_planner/plan_manage/launch/advanced_param.xml:51）；"
+    print("  在册参照：SCAN 栅格 grid_map/resolution=0.05（navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/advanced_param.xml:51）；"
           "原 2D costmap 0.1 参照已随 R3-06F 退役，仅留历史对照值")
     print("  两轴不得混谈：踏步**深度**（水平周期）下限＝2 列＝2r；台阶**高度**（竖直跳升）下限＝max(栅格量化 r, 3σ=0.06)")
     for r in RES:

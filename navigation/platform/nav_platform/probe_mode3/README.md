@@ -8,9 +8,9 @@
 
 | 行为 | 数学 | 源文件 |
 | --- | --- | --- |
-| waypoint 高度 | 每点无条件 `z + body_height_`；body_height 缺省 0 | [scan_replan_fsm.cpp](../../../algorithms/planning/local/spatial/scan_planner/plan_manage/src/scan_replan_fsm.cpp) 的 pathCallback |
+| waypoint 高度 | 每点无条件 `z + body_height_`；body_height 缺省 0 | [scan_replan_fsm.cpp](../../../algorithms/planning/local/3d/scan_planner/plan_manage/src/scan_replan_fsm.cpp) 的 pathCallback |
 | 抽稀 | 首点保留；与上一个保留点的三维距离 ≥0.5 m 才保留；终点与末保留点差 >1e-6 时回补 | 同上；min_dist 是 constexpr，不是可调参数 |
-| 邻居高度 | XY 投影到起终点直线，ratio 钳 [0,1]，`z=start_z+ratio*(end_z-start_z)` | [dyn_a_star.cpp](../../../algorithms/planning/local/spatial/scan_planner/path_searching/src/dyn_a_star.cpp) 的 interpolateZIndexOnSearchPlane |
+| 邻居高度 | XY 投影到起终点直线，ratio 钳 [0,1]，`z=start_z+ratio*(end_z-start_z)` | [dyn_a_star.cpp](../../../algorithms/planning/local/3d/scan_planner/path_searching/src/dyn_a_star.cpp) 的 interpolateZIndexOnSearchPlane |
 | XY 退化 | 起终点 XY 距离平方 <1e-8 时恒取起点 z；邻居只展开 XY | 同上 |
 
 源码链接直接指向当前仓内副本；历史行号会漂移，以函数名定位。
@@ -35,7 +35,7 @@
 
 R633—R635 的独立 SCAN 运行探针还记录：修复搜索池有限；A* 失败可被后续优化器回退掩盖；单调段正控能出径。原读数与限定条件在[进度入口](../../../../note/进度/README.md)查 M0/26-10-25 对应批次，本文不把离线数学复跑当作重新完成运行验收。
 
-当时提出的“支撑图切单调段再交 mode3”是历史适配候选。当前已有[支撑图全局规划](../../../algorithms/planning/global/spatial/support/README.md)和[原生三维局部规划](../../../algorithms/planning/local/spatial/local_native/README.md)，不能继续把后者写成尚待实现的备选。SCAN 适配损失仍在[declarations.py](../adapters/declarations.py)登记；轨迹须经[独立检查器](../validator/README.md)，被检链自报成功不能代替检查。
+当时提出的“支撑图切单调段再交 mode3”是历史适配候选。当前已有[支撑图全局规划](../../../algorithms/planning/global/3d/support/README.md)和[原生三维局部规划](../../../algorithms/planning/local/3d/local_native/README.md)，不能继续把后者写成尚待实现的备选。SCAN 适配损失仍在[declarations.py](../adapters/declarations.py)登记；轨迹须经[独立检查器](../validator/README.md)，被检链自报成功不能代替检查。
 
 从仓根运行离线断言：
 

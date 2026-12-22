@@ -24,13 +24,13 @@
   "build_entry": "catkin"
  },
  "nav.local_planner.scan": {
-  "source": "navigation/algorithms/planning/local/spatial/scan",
+  "source": "navigation/algorithms/planning/local/3d/scan",
   "version": "0.1.0",
   "license": "Proprietary",
   "build_entry": "catkin"
  },
  "nav.local_planner.scan_planner": {
-  "source": "navigation/algorithms/planning/local/spatial/scan_planner/plan_manage（ROS 包 scan_planner；＋plan_env/path_searching/bspline_opt/traj_utils）（内迁 T-20261217-05；PROVENANCE=各包 PROVENANCE.md；pin=note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256；闭包=robot+x86_sim）",
+  "source": "navigation/algorithms/planning/local/3d/scan_planner/plan_manage（ROS 包 scan_planner；＋plan_env/path_searching/bspline_opt/traj_utils）（内迁 T-20261217-05；PROVENANCE=各包 PROVENANCE.md；pin=note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256；闭包=robot+x86_sim）",
   "version": "0.0.0",
   "license": "TODO（R616 G2，九枚之一）",
   "build_entry": "plan_manage/CMakeLists:59 起多枚 add_executable（含 scan_planner_node）"
@@ -60,13 +60,13 @@
   "build_entry": "catkin（nav_maps）"
  },
  "nav.fw.global3d_topic": {
-  "source": "navigation/algorithms/planning/global/spatial/support/topic_node.py",
+  "source": "navigation/algorithms/planning/global/3d/support/topic_node.py",
   "version": "0.1.0",
   "license": "Proprietary",
   "build_entry": "catkin（global_planning）"
  },
  "nav.fw.local_native": {
-  "source": "navigation/algorithms/planning/local/spatial/local_native/ros_node.py",
+  "source": "navigation/algorithms/planning/local/3d/local_native/ros_node.py",
   "version": "0.1.0",
   "license": "Proprietary",
   "build_entry": "catkin（local_planning）"

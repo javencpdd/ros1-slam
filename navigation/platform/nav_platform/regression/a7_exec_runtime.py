@@ -16,8 +16,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 for sub in ('scenarios',):
     sys.path.insert(0, str(ROOT / sub))
-sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/planning/global/spatial/support'))
-sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/planning/local/spatial/local_native'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/planning/global/3d/support'))
+sys.path.insert(0, str(ROOT.parent.parent.parent / 'navigation/algorithms/planning/local/3d/local_native'))
 import scenarios as scn  # noqa: E402
 
 EXPERIMENTAL = {'tick_s': 1.2, 'validity_s': 3.0}

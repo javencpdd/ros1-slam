@@ -13,7 +13,7 @@ import navigation_interfaces as ni
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-sys.path.insert(0, os.path.join(REPO, 'navigation/algorithms/planning/global/spatial/support'))
+sys.path.insert(0, os.path.join(REPO, 'navigation/algorithms/planning/global/3d/support'))
 
 
 def identity(reference_type):
