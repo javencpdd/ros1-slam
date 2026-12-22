@@ -44,7 +44,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'fixed-task-refresh', 'fixed-task-state', 'fixed-task-meta', 'fixed-task-run-meta',
             'fixed-task-log',
             'free-task-card', 'free-scene-select', 'free-bt-tree', 'free-visualize',
-            'free-alg-mapping', 'free-alg-localization', 'free-alg-global', 'free-alg-local',
+            'free-alg-global', 'free-alg-local',
             'free-initial-pose', 'free-goal-pose', 'free-random-initial', 'free-random-goal',
             'free-dispatch', 'free-refresh', 'free-state', 'free-meta', 'free-run-meta', 'free-log',
             'free-pcd-map-card', 'free-mapping-card', 'free-mapping-type', 'free-mapping-world',
@@ -68,7 +68,8 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         ):
             self.assertIn(element_id, parser.ids, element_id)
         for removed in ('scenario-card', 'p4-suite-card', 'r5-card', 'panel-r5',
-                        'stacks-card', 'panel-stacks', 'stack-list', 'agent-url'):
+                        'stacks-card', 'panel-stacks', 'stack-list', 'agent-url',
+                        'free-alg-mapping', 'free-alg-localization'):
             self.assertNotIn(removed, parser.ids)
 
     def test_js_wires_new_agent_endpoints_and_tab(self):

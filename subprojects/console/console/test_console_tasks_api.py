@@ -71,12 +71,13 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertIn('暂无适配器', free['test_types'][2]['reason'])
         nav = free['navigation']
         self.assertEqual([scene['id'] for scene in nav['scenes']], ['two_floor_open'])
-        self.assertEqual({role for role in nav['algorithms']},
-                         {'mapping', 'localization', 'global', 'local'})
+        self.assertEqual(set(nav['algorithms']), {'global', 'local'})
         self.assertIn('support', {opt['id'] for opt in nav['algorithms']['global']})
         self.assertIn('scan_planner', {opt['id'] for opt in nav['algorithms']['local']})
-        self.assertEqual([opt['id'] for opt in nav['algorithms']['mapping']], ['prebuilt_map'])
-        self.assertEqual([opt['id'] for opt in nav['algorithms']['localization']], ['carrier'])
+        self.assertNotIn('mapping', nav['algorithms'])
+        self.assertNotIn('localization', nav['algorithms'])
+        self.assertEqual(nav['defaults']['algorithms'],
+                         {'global': 'support', 'local': 'local_native'})
         self.assertEqual({opt['id'] for opt in nav['algorithms']['local']},
                          {'local_native', 'scan_planner'})
         self.assertEqual(nav['bt_trees'], [{'id': 'navigate_with_planner.xml',
@@ -198,6 +199,24 @@ class TestTasksApiTest(AgentServerTestCase):
             }, root=REPO)
         self.assertEqual(matrix['kind'], 'r5_matrix')
         self.assertEqual(matrix['r5_body'], {})
+
+    def test_free_navigation_mapping_localization_are_fixed_gazebo_bindings(self):
+        prepared = test_tasks.prepare_dispatch({
+            'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-free-fixed-01',
+            'scene': 'two_floor_open',
+            'algorithms': {'global': 'support', 'local': 'local_native'},
+        }, root=REPO)
+        self.assertEqual(prepared['scenario_request']['roles'],
+                         {'mapping': 'prebuilt_map', 'localization': 'carrier',
+                          'global': 'support', 'local': 'local_native'})
+        for role, bad in (('mapping', 'super_lio'), ('localization', 'hdl')):
+            with self.assertRaises(test_tasks.TaskError):
+                test_tasks.prepare_dispatch({
+                    'flow': 'free', 'test_type': 'navigation',
+                    'idempotency_key': 'key-free-fixed-bad-' + role,
+                    'scene': 'two_floor_open',
+                    'algorithms': {'global': 'support', 'local': 'local_native', role: bad},
+                }, root=REPO)
 
     def test_prepare_free_scenario_by_names_and_ids(self):
         prepared = test_tasks.prepare_dispatch({

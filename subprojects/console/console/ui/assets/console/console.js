@@ -35,8 +35,8 @@
     fixedTaskState: $('fixed-task-state'), fixedTaskMeta: $('fixed-task-meta'),
     fixedTaskRunMeta: $('fixed-task-run-meta'), fixedTaskLog: $('fixed-task-log'),
     freeScene: $('free-scene-select'), freeBtTree: $('free-bt-tree'),
-    freeVisualize: $('free-visualize'), freeAlgMapping: $('free-alg-mapping'),
-    freeAlgLocalization: $('free-alg-localization'), freeAlgGlobal: $('free-alg-global'),
+    freeVisualize: $('free-visualize'),
+    freeAlgGlobal: $('free-alg-global'),
     freeAlgLocal: $('free-alg-local'), freeInitialPose: $('free-initial-pose'),
     freeGoalPose: $('free-goal-pose'), freeRandomInitial: $('free-random-initial'),
     freeRandomGoal: $('free-random-goal'), freeDispatch: $('free-dispatch'),
@@ -1648,8 +1648,9 @@
     const goals = scene.goal_points || nav.goal_points || [];
     el.freeMeta.textContent = '自由导航测试｜场景：' + scene.label +
       '（' + scene.map_id + '）｜ 随机点：初始 ' + initial.length + ' 个 / 目标 ' + goals.length + ' 个' +
-      ' ｜ 算法：' + [el.freeAlgMapping, el.freeAlgLocalization, el.freeAlgGlobal, el.freeAlgLocal]
+      ' ｜ 规划：' + [el.freeAlgGlobal, el.freeAlgLocal]
         .map((node) => node ? node.value : '—').join(' / ') +
+      ' ｜ 建图/定位固定：prebuilt_map / carrier（Gazebo 绑定）' +
       ' ｜ BT：' + (el.freeBtTree ? el.freeBtTree.value : '—');
   }
   function applyFreeSceneDefaults(force) {
@@ -1669,8 +1670,6 @@
     const nav = free.navigation || {};
     fillSelect(el.freeScene, nav.scenes || [], nav.defaults && nav.defaults.scene);
     fillSelect(el.freeBtTree, nav.bt_trees || [], nav.defaults && nav.defaults.bt_tree);
-    fillSelect(el.freeAlgMapping, (nav.algorithms || {}).mapping || [], nav.defaults && nav.defaults.algorithms.mapping);
-    fillSelect(el.freeAlgLocalization, (nav.algorithms || {}).localization || [], nav.defaults && nav.defaults.algorithms.localization);
     fillSelect(el.freeAlgGlobal, (nav.algorithms || {}).global || [], nav.defaults && nav.defaults.algorithms.global);
     fillSelect(el.freeAlgLocal, (nav.algorithms || {}).local || [], nav.defaults && nav.defaults.algorithms.local);
     if (el.freeVisualize) el.freeVisualize.checked = !!(nav.defaults && nav.defaults.visualize);
@@ -2091,8 +2090,6 @@
       initial_pose: el.freeInitialPose ? el.freeInitialPose.value.trim() : '',
       goal_pose: el.freeGoalPose ? el.freeGoalPose.value.trim() : '',
       algorithms: {
-        mapping: el.freeAlgMapping ? el.freeAlgMapping.value : '',
-        localization: el.freeAlgLocalization ? el.freeAlgLocalization.value : '',
         global: el.freeAlgGlobal ? el.freeAlgGlobal.value : '',
         local: el.freeAlgLocal ? el.freeAlgLocal.value : '',
       },
@@ -2136,7 +2133,7 @@
   function bindFreeScenario() {
     if (!el.freeDispatch) return;
     if (el.freeScene) el.freeScene.addEventListener('change', () => applyFreeSceneDefaults(true));
-    [el.freeBtTree, el.freeAlgMapping, el.freeAlgLocalization, el.freeAlgGlobal, el.freeAlgLocal]
+    [el.freeBtTree, el.freeAlgGlobal, el.freeAlgLocal]
       .forEach((node) => { if (node) node.addEventListener('change', renderFreeMeta); });
     if (el.freeRandomInitial) el.freeRandomInitial.addEventListener('click', () => setFreePose('initial'));
     if (el.freeRandomGoal) el.freeRandomGoal.addEventListener('click', () => setFreePose('goal'));

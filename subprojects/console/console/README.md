@@ -36,7 +36,7 @@ bash subprojects/console/console/start_agent.sh --start
     页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。
   - ②「自由场景测试」独立页签（拆为三类测试卡片）：
     - 自由导航测试：场景/地图（`two_floor_nav/open` 及已转换自建地图）、初始点/目标点（x,y,z,yaw）、按名称或 ID 选
-      建图/定位/全局/局部算法、BT 树与可视化，下发 `test_type=navigation`；目标点也可在左侧与场景匹配的
+      全局规划/局部规划算法、BT 树与可视化，下发 `test_type=navigation`；建图 `prebuilt_map` 与定位 `carrier` 是 Gazebo 预置地图/真值位姿绑定，不提供选择也不接入 BT 算法树（后端固定并拒绝其他值）；目标点也可在左侧与场景匹配的
       支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。自由/固定 `two_floor` 可用场景默认绑定 traversability view，使全局 route 接到 `local_native`（`route_execution`）；`local_native` 选 waypoint 时跳过 body-sweep 被 view 拒绝或落入静态障碍膨胀包络的点；`app_runner` 对持续 `E_LOCAL_NO_ROUTE`/`E_TRAV_VIEW_BLOCKED` 等拒绝在 2s 后提前失败，不再空等 app timeout。
     - 自由建图测试：建图配置（当前 `mapping_save`）、仿真世界、手动结束（默认，不限定时长）或定时运行、bag；无初始点/目标点/算法/BT，下发
       `test_type=mapping`，执行 `sim_m1 + mapping_save`（`m1_world`/`m1_world_v2` 追加 `mapping_drive` 自动前进 2.5 m 后掉头返回），停机自动保存到 `data/maps/collections/<世界>/mapYYYYMMDDNN/`，含 `map.pcd` 与 `info.json`（如 2026-12-01 第 1 张为 `collections/m1_world/map2026121101`）。

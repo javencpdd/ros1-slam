@@ -195,7 +195,7 @@ def free_catalog(root=None):
         ],
         'algorithms': {
             role: _scenario_options('two_floor', role)
-            for role in ROLE_ORDER
+            for role in ('global', 'local')
         },
         'bt_trees': TREE_OPTIONS,
         'initial_points': [[5.0, 1.0, 0.0, 0.0], [-6.0, 1.0, 1.1, 0.0],
@@ -206,8 +206,7 @@ def free_catalog(root=None):
             'scene': 'two_floor_open',
             'initial_pose': [5.0, 1.0, 0.0, 0.0],
             'goal_pose': [-5.9, 1.1, 1.1, 0.0],
-            'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                           'global': 'support', 'local': 'local_native'},
+            'algorithms': {'global': 'support', 'local': 'local_native'},
             'bt_tree': 'navigate_with_planner.xml',
             'visualize': False,
         },
@@ -442,16 +441,29 @@ def _prepare_free_navigation(body, key, root):
     goal_default = scene.get('default_goal_pose', nav['defaults']['goal_pose'])
     initial_pose = _pose(body.get('initial_pose', initial_default), 'initial_pose')
     goal_pose = _pose(body.get('goal_pose', goal_default), 'goal_pose')
-    supplied = body.get('algorithms', nav['defaults']['algorithms'])
+    supplied = body.get('algorithms', {})
     if not isinstance(supplied, dict):
         raise TaskError('algorithms must be an object')
     unknown = sorted(set(supplied) - set(ROLE_ORDER))
     if unknown:
         raise TaskError('unknown algorithm role(s): ' + ','.join(unknown))
+    defaults = nav['defaults']['algorithms']
+    fixed_bindings = {'mapping': 'prebuilt_map', 'localization': 'carrier'}
     algorithms = {}
     for role in ROLE_ORDER:
-        value = supplied.get(role, nav['defaults']['algorithms'][role])
-        algorithms[role] = _choice(value, nav['algorithms'][role], role)
+        if role in fixed_bindings:
+            fixed = fixed_bindings[role]
+            if role in supplied:
+                resolved = _choice(supplied[role],
+                                   _scenario_options('two_floor', role), role)
+                if resolved != fixed:
+                    raise TaskError(
+                        'free navigation %s is fixed to %s (Gazebo simulation binding)' % (
+                            role, fixed))
+            algorithms[role] = fixed
+        else:
+            value = supplied.get(role, defaults[role])
+            algorithms[role] = _choice(value, nav['algorithms'][role], role)
     bt_tree = _choice(body.get('bt_tree', nav['defaults']['bt_tree']),
                       nav['bt_trees'], 'bt_tree')
     visualize = _bool(body.get('visualize', nav['defaults']['visualize']), 'visualize')
