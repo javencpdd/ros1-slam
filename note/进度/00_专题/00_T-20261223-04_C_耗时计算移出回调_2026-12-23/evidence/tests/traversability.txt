@@ -1,11 +1,11 @@
 ..................................................................................................
 ----------------------------------------------------------------------
-Ran 98 tests in 20.002s
+Ran 98 tests in 20.527s
 
 OK
-live_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=1 first_eval_s=0.091056 heartbeats_s=0.007090
+live_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=1 first_eval_s=0.122264 heartbeats_s=0.006768
 {"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
 {"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
-scan_bridge_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=0 route_live_calls=0 view_path_calls=0 elapsed_s=0.160137
-async_live_callback_ms=1.612 p95_ms=1.730 p99_ms=1.730 cancel_ms=0.081 eval_calls=2
+scan_bridge_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=0 route_live_calls=0 view_path_calls=0 elapsed_s=0.165140
+async_live_callback_ms=1.595 p95_ms=1.803 p99_ms=1.803 cancel_ms=0.094 eval_calls=2
 [test] navigation/algorithms/common/traversability/tests rc=0

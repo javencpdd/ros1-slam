@@ -690,14 +690,22 @@ def main():
         return error
 
     def _block(code):
+        if live_worker is not None and not _live_job_current():
+            return
         with lock:
+            if live_worker is not None and not _live_job_current():
+                return
             state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
         status_pub.publish(String(data=json.dumps({
             'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
 
     def _hold(code):
+        if live_worker is not None and not _live_job_current():
+            return
         with lock:
+            if live_worker is not None and not _live_job_current():
+                return
             ident = state.get('route_identity') or {}
             seq = int(ident.get('goal_seq') or state.get('task_goal_seq') or 0)
             state['stop_latched'] = True
@@ -1379,7 +1387,11 @@ def main():
                 evaluation = live.evaluate_live(traversability_view, raw,
                                                 now=now, validated=True)
         except Exception as error:  # noqa: BLE001
+            if not _live_job_current():
+                return
             with lock:
+                if not _live_job_current():
+                    return
                 state['live_evaluation'] = {
                     'status': 'hold',
                     'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
@@ -1447,7 +1459,8 @@ def main():
                     state['route_live_cache'] = (
                         {'key': route_key, 'error': None} if route_live_error is None else None)
             if route_live_error:
-                _hold(route_live_error)
+                if _live_job_current():
+                    _hold(route_live_error)
                 return
         if waiting:
             with lock:
@@ -1708,6 +1721,7 @@ def main():
             state['route_points'] = route_points
             state['route_identity'] = identity
             state['route_revision'] = revision
+            state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
             state['route_error'] = None
             state['stop_latched'] = False
             state['stop_reason'] = None
@@ -1908,7 +1922,7 @@ def main():
             epoch = int(state.get('live_job_epoch', 0))
             state['live_evaluation'] = {'status': 'hold', 'reason': 'live_compute_pending'}
             state['live_runtime'] = None
-        live_worker.submit((kind, data, epoch), lane=lane)
+            live_worker.submit((kind, data, epoch), lane=lane)
 
     def on_live_snapshot(msg):
         if live_worker is not None:
