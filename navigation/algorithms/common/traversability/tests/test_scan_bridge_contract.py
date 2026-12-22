@@ -846,6 +846,7 @@ class ScanBridgeContractTests(unittest.TestCase):
         ros = self._start_bridge()
         self._fresh_inputs(ros)
         snapshot = self._snapshot_message()
+        self.assertEqual(len(snapshot['cells']), 6000)
         stamp = _Time.clock[0]
         ros.subs['/nav_support_map'](_String(data=self.map_payload))
         ros.subs['/nav/local/goal_task'](self._goal_task(5.45, .45, 0.0, 1))

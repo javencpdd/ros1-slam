@@ -1,0 +1,27 @@
+# view-bound wiring proof (2026-12-23)
+## scan_planner roslaunch/master params and pub/sub
+[rosmaster.master][INFO] 2026-12-22 21:25:26,382: +PARAM [/nav/3d/global/nav_support_planner_topic/require_live_terrain] by /nav/3d/global/nav_support_planner_topic
+[rosmaster.master][INFO] 2026-12-22 21:25:26,408: +PARAM [/nav/3d/global/nav_support_planner_topic/traversability_view_json] by /nav/3d/global/nav_support_planner_topic
+[rosmaster.master][INFO] 2026-12-22 21:25:26,706: +PARAM [/scan_local_bridge/traversability_view_json] by /roslaunch
+[rosmaster.master][INFO] 2026-12-22 21:25:26,708: +PARAM [/scan_local_bridge/require_live_terrain] by /roslaunch
+[rosmaster.master][INFO] 2026-12-22 21:25:26,859: +PUB [/nav/local/terrain_observation_snapshot] /navigation_app_runner_224568_1797974721625 http://127.0.0.1:41643/
+[rosmaster.master][INFO] 2026-12-22 21:25:28,201: +SUB [/nav/local/terrain_observation_snapshot] /scan_local_bridge http://127.0.0.1:45263/
+[rosmaster.master][INFO] 2026-12-22 21:26:03,827: -SUB [/nav/local/terrain_observation_snapshot] /scan_local_bridge http://127.0.0.1:45263/
+[roslaunch][INFO] 2026-12-22 21:25:26,135: roslaunch starting with args ['/opt/ros/noetic/bin/roslaunch', '/opt/ros1-slam/ws/install/share/bringup/launch/scan_local_graph.launch', 'body_height:=0.44', 'cancel_ack_topic:=/nav/local/cancel_ack', 'cancel_topic:=/nav/local/cancel', 'cloud_topic:=/cloud_registered', 'command_topic:=/nav/local/cmd_vel_3d', 'double_cylinder_offset:=0.16', 'double_cylinder_radius:=0.25', 'execution_domain:=simulation', 'frame:=map', 'goal_task_topic:=/nav/local/goal_task', 'goal_topic:=/nav/local/goal', 'input_max_age_s:=1.0', 'live_observation_topic:=/nav/local/terrain_observation', 'localization_topic:=/nav/local/localization_ok', 'map_topic:=/nav_support_map', 'pose_topic:=/nav/local/pose', 'require_live_terrain:=true', 'require_traversability_view:=true', 'route_topic:=/nav/local/route', 'status_topic:=/nav/local/status', 'trajectory_topic:=/nav/local/trajectory', 'traversability_policy_json:=/opt/ros1-slam/navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json', 'traversability_profile_json:=/opt/ros1-slam/navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json', 'traversability_scenario:=two_floor_nav', 'traversability_target:=x86_sim', 'traversability_view_json:=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/traversability/open.x86_sim.v1.json', 'twist_topic:=/cmd_vel_raw']
+## local_native master params and pub/sub
+[rosmaster.master][INFO] 2026-12-22 21:26:20,694: +PARAM [/nav/3d/local/local/require_live_terrain] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-22 21:26:20,709: +PARAM [/nav/3d/local/local/traversability_view_json] by /nav_param_exec
+[rosmaster.master][INFO] 2026-12-22 21:26:21,627: +PARAM [/nav/3d/global/nav_support_planner_topic/require_live_terrain] by /nav/3d/global/nav_support_planner_topic
+[rosmaster.master][INFO] 2026-12-22 21:26:21,641: +PARAM [/nav/3d/global/nav_support_planner_topic/traversability_view_json] by /nav/3d/global/nav_support_planner_topic
+[rosmaster.master][INFO] 2026-12-22 21:26:21,895: +PARAM [/nav/3d/local/local/require_live_terrain] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-22 21:26:21,911: +PARAM [/nav/3d/local/local/traversability_view_json] by /nav/3d/local/local
+[rosmaster.master][INFO] 2026-12-22 21:26:22,046: +PUB [/nav/local/terrain_observation_snapshot] /navigation_app_runner_228727_1797974776634 http://127.0.0.1:35037/
+[rosmaster.master][INFO] 2026-12-22 21:26:22,604: +SUB [/nav/local/terrain_observation_snapshot] /nav/3d/local/local http://127.0.0.1:34515/
+## scan_planner trace
+local_trajectory keys= ['capability', 'identity', 'map_id', 'map_version', 'reason', 'route_id', 'trajectory', 'traversability']
+  reason= tracking route_id= op-1
+  traversability= {"schema": "traversability_map/v1", "view_id": "tm-ceab888e5f5f1869", "content_sha256": "ceab888e5f5f1869a22d7cb79f2c44e3337c28d39301752ffb5b1c76c870bafe", "capability_version": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148"}
+local_status total= 3504 reasons= {'E_TRAV_MAP_MISMATCH': 24, 'E_TRAV_ROUTE_MISSING': 44, 'E_TRAV_LIVE_HOLD': 24, 'E_LOCAL_ACTUAL_TRAJECTORY': 23, 'track': 3371, 'arrived': 18}
+## local_native trace
+local_status total= 593 reference_nonempty= 539 reference_error_nonempty= 0
+reasons= {'E_LOCAL_OBSTACLES_STALE': 38, 'E_LOCAL_NOT_READY': 16, 'E_LOCAL_NO_TRAJECTORY': 90, 'track': 429, 'hold': 12, 'E_LOCAL_ROUTE_COMPLETE': 8}

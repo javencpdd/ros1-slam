@@ -106,30 +106,30 @@
    -5.9,
    1.1,
    1.1,
-   37.926
+   38.325
   ]
  },
  "carrier_final": [
-  -5.831842694484491,
-  1.1000289030035388,
+  -5.824970536635986,
+  1.0999976010593429,
   1.1
  ],
  "markers": 40,
  "error": null,
  "logs": {
-  "master": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/master.log",
-  "gazebo": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/gazebo.log",
-  "viz": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/viz.log",
-  "picker": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/picker.log",
-  "rviz": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/rviz.log",
-  "tf_static": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/tf_static.log",
-  "robot_state": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/robot_state.log",
-  "joint_state": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/joint_state.log",
-  "pose_tf": "/tmp/t20261223_sim_final/scan_planner.trace.json.runtime/pose_tf.log"
+  "master": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/master.log",
+  "gazebo": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/gazebo.log",
+  "viz": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/viz.log",
+  "picker": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/picker.log",
+  "rviz": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/rviz.log",
+  "tf_static": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/tf_static.log",
+  "robot_state": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/robot_state.log",
+  "joint_state": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/joint_state.log",
+  "pose_tf": "/tmp/t20261223_sim_view/scan_planner.trace.json.runtime/pose_tf.log"
  },
  "graph": {
   "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
-  "digest": "64a819eff86d9d6916b1e9b3fec9258d8e073f6ac6575f21a0cf14fd1af93d34",
+  "digest": "5924426438c9a7231302a193416bee09e5b665da5e490c7e4aab9355b692c095",
   "startup_order": [
    "map",
    "global",
@@ -146,13 +146,13 @@
  "carrier_status": {
   "ok": true,
   "position": [
-   -5.831842694484491,
-   1.1000289030035388,
+   -5.812650356654191,
+   1.0999991922200727,
    1.1
   ],
   "velocity": [
-   -0.06290590367449872,
-   -2.821144796201378e-05,
+   -0.0829296412536698,
+   -3.493963400209227e-05,
    0.0
   ],
   "surfaces": 12,
@@ -164,39 +164,34 @@
   1.1,
   1.1
  ],
- "carrier_distance_to_local_goal_m": 0.06815731164385863,
- "carrier_distance_to_task_goal_m": 0.06815731164385863,
+ "carrier_distance_to_local_goal_m": 0.07502946340236555,
+ "carrier_distance_to_task_goal_m": 0.07502946340236555,
  "carrier_z_error_m": 0.0,
  "local_status_tail": [
   {
-   "stop": true,
-   "reason": "arrived",
+   "stop": false,
+   "reason": "track",
    "map_version": 1,
    "velocity": [
-    0.0,
-    0.0,
+    -0.06913468358063182,
+    1.5086925702169955e-05,
+    0.0
+   ]
+  },
+  {
+   "stop": false,
+   "reason": "track",
+   "map_version": 1,
+   "velocity": [
+    -0.0690138459302938,
+    1.7507506500171618e-05,
     0.0
    ]
   },
   {
    "stop": true,
    "reason": "arrived",
-   "map_version": 1,
-   "velocity": [
-    0.0,
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "stop": true,
-   "reason": "arrived",
-   "map_version": 1,
-   "velocity": [
-    0.0,
-    0.0,
-    0.0
-   ]
+   "map_version": 1
   },
   {
    "stop": true,
@@ -220,8 +215,8 @@
   }
  ],
  "trace": {
-  "path": "/tmp/t20261223_sim_final/scan_planner.trace.json",
-  "events": 9802,
+  "path": "/tmp/t20261223_sim_view/scan_planner.trace.json",
+  "events": 9721,
   "capture_ok": true
  }
 }

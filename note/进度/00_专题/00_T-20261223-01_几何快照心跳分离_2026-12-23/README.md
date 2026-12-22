@@ -25,8 +25,8 @@
   - `python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_live_fixture_publisher.py navigation/platform/nav_platform/framework/tests/test_traversability_preflight.py navigation/platform/nav_platform/framework/tests/test_app_health.py navigation/platform/nav_platform/framework/tests/test_app_carrier_mode.py navigation/platform/nav_platform/framework/tests/test_scan_local_role.py`（5 套件均 rc=0）
   - `python3 scripts/dev/dev.py test navigation/algorithms/planning/local/3d/local_native/tests/test_local_native.py`（32 tests OK）
 - 耗时/调用计数（容器日志原文，另见 `evidence/timing.txt`）：
-  - 共享协议：`live_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=1 first_eval_s=0.084146 heartbeats_s=0.005798`
-  - SCAN 桥端到端（含命令循环）：`scan_bridge_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=0 route_live_calls=0 view_path_calls=0 elapsed_s=0.050056`（100 次同几何心跳+命令阶段相对基线增量全为 0，无全量重评、路线 live 复扫、静态/轨迹路径复扫）
+  - 共享协议：`live_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=1 first_eval_s=0.078740 heartbeats_s=0.004533`
+  - SCAN 桥端到端（含命令循环）：`scan_bridge_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=0 route_live_calls=0 view_path_calls=0 elapsed_s=0.051666`（100 次同几何心跳+命令阶段相对基线增量全为 0，无全量重评、路线 live 复扫、静态/轨迹路径复扫）
 
 ## 3. 负控覆盖
 
@@ -39,16 +39,26 @@
 - **真实输入陈旧/心跳不续云**：SCAN 桥 `test_heartbeat_does_not_renew_cloud_freshness_or_1s_gate` 在心跳持续更新时停止云输入并推进时间，命令仍报 `E_TRAV_INPUT_STALE` 且零速；`max_input_age_s=1.0` 未放宽。
 - **local_native 实时门集成**：`test_live_snapshot_feed_reuses_geometry_but_fault_still_latches_route` 验证复用评价与故障 hold 仍撤销路线并锁存停止。
 
-## 4. x86 受控仿真验证
+## 4. x86 受控仿真验证（启用 Traversability/live 视图）
 
-在 `sim-viz` 容器内使用已登记的 `T20261219-BT-upstairs` 窗口目录，headless 执行 `scripts/sim/two_floor_nav.py --case upstairs --execute --window-id T20261219-BT-upstairs --local <scan_planner|local_native>`（端口 11771/11772，初始窗口预检 rc=0，无新窗口登记；复用既有窗口目录仅作受控运行授权）：
+在 `sim-viz` 容器内使用已登记的 `T20261219-BT-upstairs` 窗口目录，headless 执行（端口 11773/11774，初始窗口预检 rc=0，复用既有窗口目录仅作受控运行授权）：
 
-| 局部算法 | 结果 | app_rc | 到达时刻(s) | 校验 | 证据 |
+```bash
+python3 scripts/sim/two_floor_nav.py --case upstairs --execute \
+  --window-id T20261219-BT-upstairs --local <scan_planner|local_native> \
+  --traversability-view /opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/traversability/open.x86_sim.v1.json \
+  --traversability-profile /opt/ros1-slam/navigation/platform/nav_platform/configs/robot/lite3_robot_v2.json \
+  --traversability-policy /opt/ros1-slam/navigation/platform/nav_platform/configs/robot/lite3_x86_sim_policy.json \
+  --traversability-scenario two_floor_nav \
+  --port <11773|11774> --out /tmp/t20261223_sim_view/<scan_planner|local_native>.json
+```
+
+| 局部算法 | 结果 | app_rc | 到达时刻(s) | 校验与视图接线 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| scan_planner | ok=true, preflight_rc=0 | 0 | 37.926 | `assembly_ready/map_configured/global_path/local_arrived/carrier_at_local_goal/markers_published=true`；`validation.ok=true`；`validation_error` 缺省 | `evidence/runtime/scan_planner.json`、`scan_planner.app.json`、`scan_planner.preflight.log`、`scan_planner.trace.json` |
-| local_native | ok=true, preflight_rc=0 | 0 | 57.051 | 同上；`validation.ok=true`；`validation_error` 缺省 | `evidence/runtime/local_native.json`、`local_native.app.json`、`local_native.preflight.log`、`local_native.trace.json` |
+| scan_planner | ok=true, preflight_rc=0 | 0 | 38.325 | `assembly_ready/map_configured/global_path/local_arrived/carrier_at_local_goal/markers_published=true`；`validation.ok=true`；`validation_error` 缺省；trace `local_trajectory` 含 `route_id/identity/map_id/capability/traversability`（`view_id=tm-ceab888e5f5f1869`、`content_sha256=ceab888e5f5f1869...`），`local_status` 含 `track` 3371 次；master/roslaunch 记录 `require_live_terrain:=true`、`traversability_view_json` 与 `/nav/local/terrain_observation_snapshot` 的 PUB/SUB | `evidence/runtime/scan_planner.json`、`scan_planner.app.json`、`scan_planner.preflight.log`、`scan_planner.trace.json` |
+| local_native | ok=true, preflight_rc=0 | 0 | 26.858 | 同上；`validation.ok=true`；`validation_error` 缺省；trace `local_status` 593 条中 539 条 `reference` 非空、0 条 `reference_error`（route_execution 视图参考实际生效），`track` 429 次；master 记录 `/nav/3d/local/local/require_live_terrain` 与 `traversability_view_json`、`/nav/local/terrain_observation_snapshot` SUB | `evidence/runtime/local_native.json`、`local_native.app.json`、`local_native.preflight.log`、`local_native.trace.json` |
 
-原始 stdout 记录见 `evidence/runtime/sim_final.log`。两次均为声明地图 Gazebo 运动学到达实验（`scope=declared-map Gazebo kinematic planning; no physical gait`，`global_corridor_following=NOT_ESTABLISHED`），不扩展为真机/完整走廊验收。
+原始 stdout 见 `evidence/runtime/sim_final.log`，视图绑定与 PUB/SUB 摘录/trace 计数见 `evidence/runtime/view_binding_check.txt`。两次均为声明地图 Gazebo 运动学到达实验（`scope=declared-map Gazebo kinematic planning; no physical gait`，`global_corridor_following=NOT_ESTABLISHED`），不扩展为真机/完整走廊验收。
 
 ## 5. 残余与边界
 
