@@ -219,10 +219,39 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
         for surface in mapping['surfaces'])
     clearance_margin = None if min_clearance_m is None else float(min_clearance_m)
 
+    obstacle_buckets = None
+    obstacle_cell = 2.0
+    if len(inflated_obstacles) >= 8:
+        obstacle_buckets = {}
+        for index, (lower, upper) in enumerate(inflated_obstacles):
+            cx0 = int(math.floor(lower[0] / obstacle_cell))
+            cx1 = int(math.floor(upper[0] / obstacle_cell))
+            cy0 = int(math.floor(lower[1] / obstacle_cell))
+            cy1 = int(math.floor(upper[1] / obstacle_cell))
+            for cx in range(cx0, cx1 + 1):
+                for cy in range(cy0, cy1 + 1):
+                    obstacle_buckets.setdefault((cx, cy), []).append(index)
+
     def obstacle_free(a, b):
-        for lower, upper in inflated_obstacles:
-            if _intersects_box(a, b, lower, upper):
-                return False
+        if obstacle_buckets is None:
+            for lower, upper in inflated_obstacles:
+                if _intersects_box(a, b, lower, upper):
+                    return False
+            return True
+        cx0 = int(math.floor(min(a[0], b[0]) / obstacle_cell))
+        cx1 = int(math.floor(max(a[0], b[0]) / obstacle_cell))
+        cy0 = int(math.floor(min(a[1], b[1]) / obstacle_cell))
+        cy1 = int(math.floor(max(a[1], b[1]) / obstacle_cell))
+        seen = set()
+        for cx in range(cx0, cx1 + 1):
+            for cy in range(cy0, cy1 + 1):
+                for index in obstacle_buckets.get((cx, cy), ()):
+                    if index in seen:
+                        continue
+                    seen.add(index)
+                    lower, upper = inflated_obstacles[index]
+                    if _intersects_box(a, b, lower, upper):
+                        return False
         return True
 
     def has_clearance(x, y, z):
