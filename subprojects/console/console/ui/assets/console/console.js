@@ -52,6 +52,8 @@
     freeMapPcd: $('free-map-pcd'), freeMapPcdRefresh: $('free-map-pcd-refresh'),
     freeMapConvert: $('free-map-convert'), freeMapConvertState: $('free-map-convert-state'),
     freeMapConvertMeta: $('free-map-convert-meta'),
+    freePcdCatalog: $('free-pcd-catalog'), freePcdCatalogRefresh: $('free-pcd-catalog-refresh'),
+    freePcdCatalogState: $('free-pcd-catalog-state'),
     freeLocalizationAlg: $('free-localization-alg'),
     freeLocalizationDuration: $('free-localization-duration'),
     freeLocalizationDispatch: $('free-localization-dispatch'),
@@ -2181,7 +2183,7 @@
       if (run.visualize) startLivePolling(runId, state);
       if (run.status === 'done' || run.status === 'failed') {
         stopTaskTimers(state);
-        if (run.task_kind === 'free_mapping') refreshPcdList();
+        if (run.task_kind === 'free_mapping') { refreshPcdList(); refreshPcdCatalog(); }
         if (payload.live) applyLiveTelemetry(payload.live);
       }
       return run;
@@ -2302,6 +2304,65 @@
     renderFreeMeta();
     log('已从地图回填自由导航目标点（' + (result.surface.id || 'surface') +
         ' z=' + result.values[2] + '）：' + el.freeGoalPose.value, 'ok');
+  }
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (error) { /* fall through to textarea fallback */ }
+    try {
+      const input = document.createElement('textarea');
+      input.value = text;
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      const ok = document.execCommand('copy');
+      input.remove();
+      return ok;
+    } catch (error) {
+      return false;
+    }
+  }
+  function renderPcdCatalog(worlds) {
+    if (!el.freePcdCatalog) return;
+    if (!Array.isArray(worlds) || !worlds.length) {
+      el.freePcdCatalog.textContent = '未发现 PCD 地图（collection 与归档目录均为空）';
+      return;
+    }
+    el.freePcdCatalog.innerHTML = worlds.map((group) => {
+      const pcds = group.pcds || [];
+      const directory = group.directory || (pcds[0] && pcds[0].directory) || '';
+      const rows = pcds.map((item) => (
+        '<div class="pcd-catalog-row"><span class="pill">' +
+        escapeHtml(item.kind === 'archive' ? '归档' : (item.role || 'collection')) +
+        '</span><code class="pcd-catalog-path">' + escapeHtml(item.path) + '</code>' +
+        '<button type="button" data-copy-path="' + escapeHtml(item.path) + '">复制 PCD 路径</button>' +
+        '<button type="button" data-copy-path="' + escapeHtml(item.directory || '') + '">复制目录</button>' +
+        (item.points ? ' <span class="hint">' + escapeHtml(item.points) + ' 点</span>' : '') +
+        '</div>')).join('');
+      return '<div class="pcd-catalog-group"><div class="map-meta"><b>' +
+        escapeHtml(group.world) + '</b> · ' + escapeHtml(group.label || '') +
+        ' <span class="hint">目录：' + escapeHtml(directory) + '</span></div>' + rows + '</div>';
+    }).join('');
+  }
+  async function refreshPcdCatalog() {
+    if (!el.freePcdCatalog) return;
+    if (el.freePcdCatalogState) el.freePcdCatalogState.textContent = '加载中';
+    try {
+      const response = await fetch(agentBase() + '/api/maps/pcd-catalog', { cache: 'no-store' });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      renderPcdCatalog(payload.worlds || []);
+      if (el.freePcdCatalogState) {
+        el.freePcdCatalogState.textContent = (payload.worlds || []).length + ' 组地图';
+      }
+    } catch (error) {
+      if (el.freePcdCatalog) el.freePcdCatalog.textContent = '读取 PCD 目录失败：' + error.message;
+      if (el.freePcdCatalogState) el.freePcdCatalogState.textContent = '加载失败';
+    }
   }
   async function refreshPcdList() {
     if (!el.freeMapPcd) return;
@@ -2461,11 +2522,24 @@
                         (run) => run.task_kind === 'free_mapping' && run.scenario === 'sim_tool');
     });
     el.freeMappingDispatch.addEventListener('click', dispatchFreeMapping);
-    if (el.freeMapPcdRefresh) el.freeMapPcdRefresh.addEventListener('click', refreshPcdList);
+    if (el.freeMapPcdRefresh) el.freeMapPcdRefresh.addEventListener('click', () => {
+      refreshPcdList();
+      refreshPcdCatalog();
+    });
     if (el.freeMapConvert) el.freeMapConvert.addEventListener('click', convertPcdToMap);
+    if (el.freePcdCatalogRefresh) el.freePcdCatalogRefresh.addEventListener('click', refreshPcdCatalog);
+    if (el.freePcdCatalog) el.freePcdCatalog.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-copy-path]');
+      if (!button) return;
+      const path = button.getAttribute('data-copy-path') || '';
+      if (!path) return;
+      const ok = await copyText(path);
+      if (el.freePcdCatalogState) el.freePcdCatalogState.textContent = ok ? '已复制路径' : '复制失败';
+    });
     refreshTaskLatest(freeMappingState, taskUi('freeMapping'),
                       (run) => run.task_kind === 'free_mapping' && run.scenario === 'sim_tool');
     refreshPcdList();
+    refreshPcdCatalog();
   }
 
   // ---------------------------------------------------------------- BT tree / capability / route

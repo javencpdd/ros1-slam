@@ -53,6 +53,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'free-mapping-state', 'free-mapping-meta', 'free-mapping-run-meta', 'free-mapping-log',
             'free-map-pcd', 'free-map-pcd-refresh', 'free-map-convert',
             'free-map-convert-state', 'free-map-convert-meta',
+            'free-pcd-catalog-refresh', 'free-pcd-catalog-state', 'free-pcd-catalog',
             'free-localization-card', 'free-localization-alg', 'free-localization-duration',
             'free-localization-dispatch', 'free-localization-state', 'free-localization-meta',
             'bt-tree-card', 'bt-tree-select', 'bt-tree-refresh', 'bt-tree-state',
@@ -94,7 +95,9 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             "setFreePose('initial')", "setFreePose('goal')",
             'fillFreeGoalFromMap', 'MapPick', 'pickGoal',
             'dispatchFreeMapping', 'applyFreeMappingControls', 'freeLocalizationDispatch',
-            '/api/maps/pcds', '/api/maps/convert', 'refreshPcdList', 'convertPcdToMap',
+            '/api/maps/pcds', '/api/maps/convert', '/api/maps/pcd-catalog',
+            'refreshPcdList', 'convertPcdToMap', 'refreshPcdCatalog', 'renderPcdCatalog',
+            'copyText', 'data-copy-path',
             "el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);",
             "el.freeDispatch.addEventListener('click', dispatchFreeScenario);",
             "el.freeMappingDispatch.addEventListener('click', dispatchFreeMapping);",
@@ -109,6 +112,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                         '历史导航基线已清除', '随机初始点', '随机目标点', '算法按名称或 ID 传递',
                         '点击匹配支撑图可回填②自由场景目标点', '地图外/非支撑面/障碍物包络/参考预览拒绝',
                         '自由导航测试边界', '自由建图测试边界', '自由定位测试边界', 'PCD 地图',
+            'PCD 目录', 'Open file',
                         '无自由定位测试适配器'):
             self.assertIn(snippet, html)
         self.assertIn('assets/console/map_pick.js', html)

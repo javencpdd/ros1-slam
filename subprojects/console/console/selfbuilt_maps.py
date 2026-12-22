@@ -78,6 +78,123 @@ def list_pcds(root):
     return items
 
 
+def _world_labels(root):
+    path = Path(root) / 'subprojects/console/console/world_registry.json'
+    labels = {}
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return labels
+    for group in ('worlds', 'fixture_worlds', 'legacy_worlds'):
+        for world in payload.get(group, []) if isinstance(payload, dict) else []:
+            if isinstance(world, dict) and world.get('id'):
+                labels[world['id']] = world.get('label') or world['id']
+    return labels
+
+
+def _pcd_points(path):
+    try:
+        with Path(path).open('rb') as handle:
+            for _ in range(80):
+                line = handle.readline()
+                if not line:
+                    break
+                if line.startswith(b'POINTS'):
+                    return int(line.split()[1])
+                if line.startswith(b'DATA'):
+                    break
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def pcd_catalog(root):
+    """Group raw PCD maps by their corresponding Gazebo world for local Foxglove opening."""
+    root = Path(root).resolve()
+    labels = _world_labels(root)
+    groups = {}
+
+    def add(world_id, label, entry):
+        group = groups.setdefault(world_id, {
+            'world': world_id, 'label': label or world_id, 'pcds': []})
+        group['pcds'].append(entry)
+
+    collections = root / 'data/maps/collections'
+    if collections.is_dir():
+        for manifest_path in sorted(collections.glob('*/manifest.json')):
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(manifest, dict):
+                continue
+            world_info = manifest.get('world') if isinstance(manifest.get('world'), dict) else {}
+            world_id = world_info.get('name') or manifest_path.parent.name
+            label = labels.get(world_id, world_id)
+            collection_dir = manifest_path.parent.resolve()
+            for key, role in (('pcd', 'primary'), ('pcd_secondary', 'secondary')):
+                info = manifest.get(key)
+                if not isinstance(info, dict) or not info.get('path'):
+                    continue
+                pcd = (collection_dir / str(info['path'])).resolve()
+                if not pcd.is_file():
+                    continue
+                add(world_id, label, {
+                    'name': pcd.name,
+                    'kind': 'collection',
+                    'role': role,
+                    'source': info.get('source') or '',
+                    'path': str(pcd),
+                    'file': str(pcd),
+                    'directory': str(collection_dir),
+                    'collection': collection_dir.name,
+                    'bytes': pcd.stat().st_size,
+                    'points': info.get('points') or _pcd_points(pcd),
+                    'world': world_id,
+                })
+
+    archive = root / ARCHIVE_REL
+    if archive.is_dir():
+        for path in sorted(archive.glob('*.pcd'), key=lambda item: item.stat().st_mtime,
+                           reverse=True):
+            if not PCD_RE.fullmatch(path.name):
+                continue
+            meta = _sidecar(path)
+            world_file = meta.get('world') or ''
+            if world_file:
+                world_id = world_file[:-6] if world_file.endswith('.world') else world_file
+                label = labels.get(world_id) or labels.get(world_file) or world_id
+            else:
+                world_id = '_archive'
+                label = '未关联世界（旧归档 PCD）'
+            add(world_id, label, {
+                'name': path.name,
+                'kind': 'archive',
+                'role': 'mapping_archive',
+                'source': meta.get('tool') or 'mapping_save archive',
+                'path': str(path.resolve()),
+                'file': str(path.resolve()),
+                'directory': str(archive.resolve()),
+                'bytes': path.stat().st_size,
+                'points': _pcd_points(path),
+                'world': world_file or None,
+                'updated_at': time.strftime('%Y-%m-%d %H:%M:%S',
+                                            time.localtime(path.stat().st_mtime)),
+            })
+
+    result = []
+    for world_id, group in groups.items():
+        group['pcds'].sort(key=lambda item: (
+            item.get('kind') != 'collection',
+            item.get('role') != 'primary',
+            item.get('name') or ''))
+        group['count'] = len(group['pcds'])
+        group['directory'] = group['pcds'][0].get('directory') if group['pcds'] else ''
+        result.append(group)
+    result.sort(key=lambda group: (group['world'] == '_archive', group['world']))
+    return result
+
+
 def record_archive_metadata(root, saved_rel, request):
     """Write sidecar metadata for a freshly archived mapping PCD."""
     if not saved_rel:

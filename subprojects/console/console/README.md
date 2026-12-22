@@ -171,6 +171,7 @@ bash subprojects/console/console/start_agent.sh --start
   m1 平地世界 `--absorb-near-floor 0.30`、其它世界 `0.10`、`--obstacle-mode full --z-align --register`；
   生成 `data/maps/generated/selfbuilt_*_v1.json/_task.json/_app.yaml` 与 `_bt_app.yaml`，更新 registry 的 `selfbuilt/world/task/bt_app` 字段并刷新 maps.json 预览。
   自由导航目录追加 `selfbuilt_*` 场景；`prepare_dispatch` 仅接受 `prebuilt_map/carrier/support/local_native`，由 `dispatch_mapped_app` 拷贝/覆盖当次 task+app 后调用 `app_runner.py`（BT 图与 `navigation_bt.yaml`，`map_registry` 解析新地图与 registry）。预览图按地图 `origin` 对齐任意非对称网格。
+  `GET /api/maps/pcd-catalog` 按对应 Gazebo 地图分组列出 `data/maps/collections/*/manifest.json` 的 collection PCD 与 `data/console/saved_maps/archive/` 归档 PCD（含本地绝对路径、目录、点数/字节/来源）；无 sidecar world 的旧归档归入 `_archive`。页面「PCD 地图」卡片的「PCD 目录」展示各组本地路径/目录与复制按钮，本地 Foxglove 桌面版可直接 Open file 打开这些 PCD，Foxglove 指引同步说明。
   边界：只验证 x86 仿真（m1 走廊实测建图→转换→导航到达），真机/ARM NOT_RUN；转换参数为当前默认值，其他世界/几何需现场复核；自建产物在本地 `data/maps/generated`（Git 忽略），不自动提交。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
   `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。

@@ -1817,6 +1817,9 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'maps', 'pcds']:
             self._json(200, {'ok': True, 'pcds': selfbuilt_maps.list_pcds(ROOT)})
             return
+        if parts == ['api', 'maps', 'pcd-catalog']:
+            self._json(200, {'ok': True, 'worlds': selfbuilt_maps.pcd_catalog(ROOT)})
+            return
         if parts == ['api', 'whoami']:
             client = self.client_address[0]
             local, reason = classify_client(client)

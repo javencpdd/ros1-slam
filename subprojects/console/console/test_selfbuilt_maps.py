@@ -128,6 +128,52 @@ def prepare_convert_root(root):
     return root
 
 
+class PcdCatalogTests(unittest.TestCase):
+    def test_catalog_groups_collection_and_archive_by_world(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_json(root / 'subprojects/console/console/world_registry.json', {
+                'schema': 'v8-world-registry/v1',
+                'worlds': [{'id': 'm1_world', 'label': 'm1 世界（稀障平地）'}],
+            })
+            collection = root / 'data/maps/collections/m1_world_20261212_000000'
+            collection.mkdir(parents=True)
+            for name in ('scan.pcd', 'scan_accum.pcd'):
+                (collection / name).write_bytes(b'PCD-DEMO')
+            write_json(collection / 'manifest.json', {
+                'world': {'name': 'm1_world'},
+                'pcd': {'path': 'scan.pcd', 'source': 'faster_lio', 'points': 280218},
+                'pcd_secondary': {'path': 'scan_accum.pcd', 'source': 'accum',
+                                  'points': 94225},
+            })
+            archive = root / selfbuilt_maps.ARCHIVE_REL
+            archive.mkdir(parents=True)
+            newer = archive / 'map_20261222_120000.pcd'
+            newer.write_bytes(b'PCD-DEMO')
+            write_json(newer.with_suffix('.json'), {'world': 'm1_world.world',
+                                                    'tool': 'mapping_save'})
+            older = archive / 'map_20261220_033210.pcd'
+            older.write_bytes(b'PCD-DEMO')
+            worlds = selfbuilt_maps.pcd_catalog(root)
+            groups = {group['world']: group for group in worlds}
+            self.assertEqual(list(groups), ['m1_world', '_archive'])
+            world = groups['m1_world']
+            self.assertEqual(world['label'], 'm1 世界（稀障平地）')
+            self.assertEqual(world['directory'], str(collection.resolve()))
+            self.assertEqual(world['count'], 3)
+            self.assertEqual([item['name'] for item in world['pcds']],
+                             ['scan.pcd', 'scan_accum.pcd', 'map_20261222_120000.pcd'])
+            self.assertEqual(world['pcds'][0]['points'], 280218)
+            self.assertTrue(all(Path(item['path']).is_absolute()
+                                for item in world['pcds']))
+            self.assertEqual(world['pcds'][2]['kind'], 'archive')
+            self.assertEqual(world['pcds'][2]['directory'], str(archive.resolve()))
+            unassigned = groups['_archive']
+            self.assertEqual([item['name'] for item in unassigned['pcds']],
+                             ['map_20261220_033210.pcd'])
+            self.assertIsNone(unassigned['pcds'][0]['world'])
+
+
 class ConvertPcdTests(unittest.TestCase):
     def test_convert_registers_selfbuilt_map_and_bt_app(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -348,6 +394,12 @@ class SelfbuiltApiTest(AgentServerTestCase):
         code, payload = request('GET', self.base + '/api/maps/pcds')
         self.assertEqual(code, 200, payload)
         self.assertEqual([item['name'] for item in payload['pcds']], ['map_demo.pcd'])
+        code, payload = request('GET', self.base + '/api/maps/pcd-catalog')
+        self.assertEqual(code, 200, payload)
+        self.assertEqual([group['world'] for group in payload['worlds']], ['_archive'])
+        self.assertEqual([item['name'] for item in payload['worlds'][0]['pcds']],
+                         ['map_demo.pcd'])
+        self.assertTrue(Path(payload['worlds'][0]['pcds'][0]['path']).is_absolute())
         code, payload = post(self.base + '/api/maps/convert',
                              {'pcd': '../escape.pcd', 'world': 'm1_world.world'})
         self.assertEqual(code, 400, payload)
