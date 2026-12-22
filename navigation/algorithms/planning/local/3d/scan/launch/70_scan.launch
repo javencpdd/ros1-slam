@@ -34,6 +34,7 @@
   <arg name="upstream_ground_distance" default="0.08"/>
   <arg name="upstream_ground_column" default="0.10"/>
   <arg name="upstream_ground_self_radius" default="0.35"/>
+  <arg name="upstream_ground_passable_height" default="0.0"/>
   <arg name="upstream_ground_iterations" default="80"/>
   <arg name="cloud_topic" default="/LIO/clouds_lidar"/>          <!-- advanced_param.xml 基线值逐字（.bak-maxvel075 调参史收敛） -->
   <arg name="max_acc" default="0.5"/>
@@ -103,6 +104,7 @@
     <arg name="ground_filter_distance" value="$(arg upstream_ground_distance)"/>
     <arg name="ground_filter_column" value="$(arg upstream_ground_column)"/>
     <arg name="ground_filter_self_radius" value="$(arg upstream_ground_self_radius)"/>
+    <arg name="ground_filter_passable_height" value="$(arg upstream_ground_passable_height)"/>
     <arg name="ground_filter_iterations" value="$(arg upstream_ground_iterations)"/>
   </include>
   </group>

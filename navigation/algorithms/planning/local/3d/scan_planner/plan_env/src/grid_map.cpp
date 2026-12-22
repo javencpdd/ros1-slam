@@ -13,7 +13,8 @@ pcl::PointCloud<pcl::PointXYZ>::VectorType filterGroundPlane(const pcl::PointClo
                                              const double distance,
                                              const int iterations,
                                              const double self_radius,
-                                             const double column)
+                                             const double column,
+                                             const double passable_height)
 {
   std::vector<Eigen::Vector3d> points;
   points.reserve(input.points.size());
@@ -88,6 +89,19 @@ pcl::PointCloud<pcl::PointXYZ>::VectorType filterGroundPlane(const pcl::PointClo
   }
 
   kept.reserve(points.size());
+  if (passable_height > 1e-9)
+  {
+    // Terrain-aware passability: points at or below the configured step/relief
+    // band are treated as traversable ground rather than obstacles.
+    for (const auto &p : points)
+    {
+      const double signed_distance = p.dot(best_normal) + best_offset;
+      if (signed_distance <= passable_height)
+        continue;
+      kept.emplace_back(static_cast<float>(p.x()), static_cast<float>(p.y()), static_cast<float>(p.z()));
+    }
+    return kept;
+  }
   for (const auto &p : points)
   {
     const double signed_distance = p.dot(best_normal) + best_offset;
@@ -158,6 +172,7 @@ void GridMap::initMap(ros::NodeHandle &nh)
   node_.param("grid_map/ground_filter_distance", mp_.ground_filter_distance_, 0.08);
   node_.param("grid_map/ground_filter_column", mp_.ground_filter_column_, 0.10);
   node_.param("grid_map/ground_filter_self_radius", mp_.ground_filter_self_radius_, 0.35);
+  node_.param("grid_map/ground_filter_passable_height", mp_.ground_filter_passable_height_, 0.0);
   node_.param("grid_map/ground_filter_iterations", mp_.ground_filter_iterations_, 80);
 
   mp_.lidar_extrinsic_ <<
@@ -1000,7 +1015,8 @@ void GridMap::cloudCallback(const sensor_msgs::PointCloud2ConstPtr &img)
       filtered_cloud.points = filterGroundPlane(latest_cloud, mp_.ground_filter_distance_,
                                                 mp_.ground_filter_iterations_,
                                                 mp_.ground_filter_self_radius_,
-                                                mp_.ground_filter_column_);
+                                                mp_.ground_filter_column_,
+                                                mp_.ground_filter_passable_height_);
       filtered_cloud.width = static_cast<uint32_t>(filtered_cloud.points.size());
       filtered_cloud.height = 1;
       filtered_cloud.is_dense = true;

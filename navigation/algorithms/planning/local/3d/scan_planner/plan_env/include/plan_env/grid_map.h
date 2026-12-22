@@ -93,6 +93,7 @@ struct MappingParameters {
   double ground_filter_distance_;
   double ground_filter_column_;
   double ground_filter_self_radius_;
+  double ground_filter_passable_height_;
   int ground_filter_iterations_;
   Eigen::Matrix4d lidar_extrinsic_;
   Eigen::Matrix4d depth_extrinsic_;

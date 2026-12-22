@@ -23,6 +23,7 @@
   <arg name="ground_filter_distance" default="0.08"/>
   <arg name="ground_filter_column" default="0.10"/>
   <arg name="ground_filter_self_radius" default="0.35"/>
+  <arg name="ground_filter_passable_height" default="0.0"/>
   <arg name="ground_filter_iterations" default="80"/>
 
   <!-- 雷达->机体外参补偿: 默认沿用原逻辑(真机=true, 仿真=false)。
@@ -43,6 +44,7 @@
     <param name="grid_map/ground_filter_distance" value="$(arg ground_filter_distance)" type="double"/>
     <param name="grid_map/ground_filter_column" value="$(arg ground_filter_column)" type="double"/>
     <param name="grid_map/ground_filter_self_radius" value="$(arg ground_filter_self_radius)" type="double"/>
+    <param name="grid_map/ground_filter_passable_height" value="$(arg ground_filter_passable_height)" type="double"/>
     <param name="grid_map/ground_filter_iterations" value="$(arg ground_filter_iterations)" type="int"/>
     <remap from="/grid_map/depth" to="$(arg depth_topic)"/>
     <param name="grid_map/need_extrinsic" value="$(arg need_extrinsic)" type="bool"/>
