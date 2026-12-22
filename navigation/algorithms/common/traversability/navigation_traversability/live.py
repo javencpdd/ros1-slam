@@ -10,6 +10,7 @@ import copy
 import hashlib
 import json
 import math
+import time
 
 from .map_v1 import (MapError, ViewIndex, evaluate_cell, validate_view,
                      validate_view_time, point_candidates, swept_cells,
@@ -411,6 +412,7 @@ class LiveObservationFeed:
             }
             self.evaluate_calls += 1
             evaluation = evaluate_live(self.view, observation, now=now, validated=True)
+            evaluation['evaluated_wall_at'] = time.monotonic()
             evaluation['snapshot_digest'] = self.snapshot_digest
             evaluation['snapshot_version'] = self.snapshot_version
             evaluation['publisher_generation'] = self.publisher_generation
@@ -460,7 +462,11 @@ class LiveObservationFeed:
             'publisher_generation': self.publisher_generation,
             'heartbeat_seq': seq,
             'heartbeat_stamp': stamp,
+            'heartbeat': copy.deepcopy(raw),
             'validity': validity,
+            'stale': fault.get('stale') is True,
+            'packet_lost': fault.get('packet_lost') is True,
+            'clock_regressed': fault.get('clock_regressed') is True,
             'fault_reason': fault.get('fault_reason') if not fresh else None,
         }
 
@@ -484,6 +490,19 @@ def _validate_live_observation(view, observation):
         if not isinstance(tf, dict) or tf.get('source_frame') != frame \
                 or tf.get('target_frame') != frame:
             raise MapError('E_TRAV_MAP_MISMATCH', 'live observation TF mismatch')
+    cells = observation.get('cells')
+    if isinstance(cells, list):
+        numeric = ('z_min', 'z_max', 'z_mean', 'step_height_m', 'slope_deg',
+                   'roughness_m', 'overhead_clearance_m', 'support_width_m')
+        for cell in cells:
+            if not isinstance(cell, dict):
+                raise MapError('E_TRAV_OBSERVATION_INVALID',
+                               'live cell must be an object')
+            for key in numeric:
+                if key in cell and cell.get(key) is not None \
+                        and not _finite_measure(cell.get(key)):
+                    raise MapError('E_TRAV_OBSERVATION_INVALID',
+                                   'live cell %s is not finite' % key)
 
 
 def _fresh(observation, now):
@@ -492,15 +511,22 @@ def _fresh(observation, now):
         return False, 'missing_validity'
     stamp = observation.get('stamp')
     if 'max_age_s' in validity:
-        if not _finite_measure(stamp) or now is None:
+        max_age = validity.get('max_age_s')
+        if isinstance(max_age, bool) or not isinstance(max_age, (int, float)) \
+                or not math.isfinite(float(max_age)) or float(max_age) < 0:
+            return False, 'invalid_validity'
+        if not _finite_measure(stamp) or not _finite_measure(now):
             return False, 'missing_stamp_or_clock'
         age = float(now) - float(stamp)
         if age < -0.5:
             return False, 'observation_from_future'
-        if age > float(validity['max_age_s']) + 1e-9:
+        if age > float(max_age) + 1e-9:
             return False, 'observation_expired'
     elif 'valid_until' in validity:
-        if now is None or now > float(validity['valid_until']) + 1e-9:
+        valid_until = validity.get('valid_until')
+        if not _finite_measure(valid_until):
+            return False, 'invalid_validity'
+        if not _finite_measure(now) or float(now) > float(valid_until) + 1e-9:
             return False, 'observation_expired'
     else:
         return False, 'missing_validity'
@@ -685,6 +711,169 @@ def evaluate_live(view, observation, now=None, validated=False):
         'transitions': transitions,
         'grants_motion': False,
     }
+
+
+def make_live_runtime(evaluation, raw, received_wall, snapshot=None):
+    raw = raw if isinstance(raw, dict) else {}
+    identity = snapshot if isinstance(snapshot, dict) and snapshot else raw
+    fault = _fault_fields(raw)
+    evaluation = evaluation if isinstance(evaluation, dict) else {}
+    return {
+        'source_stamp': raw.get('stamp'),
+        'received_wall': received_wall,
+        'evaluated_at': evaluation.get('evaluated_at'),
+        'evaluation_wall_at': evaluation.get('evaluated_wall_at', received_wall),
+        'validity': copy.deepcopy(raw.get('validity')),
+        'stale': fault.get('stale') is True,
+        'packet_lost': fault.get('packet_lost') is True,
+        'clock_regressed': fault.get('clock_regressed') is True,
+        'fault_reason': fault.get('fault_reason'),
+        'observation_id': identity.get('observation_id'),
+        'source': identity.get('source'),
+        'frame': identity.get('frame'),
+        'map_id': identity.get('map_id'),
+        'map_version': identity.get('map_version'),
+        'unknown_policy': identity.get('unknown_policy'),
+        'capability_version': identity.get('capability_version'),
+        'tf': copy.deepcopy(identity.get('tf')),
+        'publisher_generation': (snapshot or {}).get('publisher_generation')
+        if isinstance(snapshot, dict) else raw.get('publisher_generation'),
+        'snapshot_digest': (snapshot or {}).get('snapshot_digest')
+        if isinstance(snapshot, dict) else raw.get('snapshot_digest'),
+        'snapshot_version': (snapshot or {}).get('snapshot_version')
+        if isinstance(snapshot, dict) else raw.get('snapshot_version'),
+        'heartbeat_seq': raw.get('seq'),
+    }
+
+
+def live_runtime_error(view, evaluation, runtime, now, wall_now, wall_lease=None):
+    """Per-frame lightweight validation shared by cache hit and miss paths."""
+    if view is None:
+        return 'E_TRAV_VIEW_MISSING'
+    if not isinstance(evaluation, dict) or not isinstance(runtime, dict):
+        return 'E_TRAV_LIVE_MISSING'
+    if not _finite_measure(wall_now):
+        return 'E_TRAV_LIVE_HOLD'
+    if wall_lease is not None and (isinstance(wall_lease, bool)
+                                   or not isinstance(wall_lease, (int, float))
+                                   or not math.isfinite(float(wall_lease))
+                                   or float(wall_lease) < 0):
+        return 'E_TRAV_LIVE_HOLD'
+    source_stamp = runtime.get('source_stamp')
+    received_wall = runtime.get('received_wall')
+    if not _finite_measure(received_wall) or float(received_wall) <= 0:
+        return 'E_TRAV_LIVE_HOLD'
+    if wall_now < float(received_wall) - 0.5:
+        return 'E_TRAV_LIVE_HOLD'
+    validity = runtime.get('validity')
+    if not isinstance(validity, dict):
+        return 'E_TRAV_LIVE_HOLD'
+    if 'max_age_s' in validity:
+        max_age = validity.get('max_age_s')
+        if isinstance(max_age, bool) or not isinstance(max_age, (int, float)) \
+                or not math.isfinite(float(max_age)) or float(max_age) < 0:
+            return 'E_TRAV_LIVE_HOLD'
+        if not _finite_measure(source_stamp):
+            return 'E_TRAV_LIVE_HOLD'
+        if now is not None:
+            if not _finite_measure(now):
+                return 'E_TRAV_LIVE_HOLD'
+            age = float(now) - float(source_stamp)
+            if not math.isfinite(age) or age < -0.5 \
+                    or age > float(max_age) + 1e-9:
+                return 'E_TRAV_LIVE_HOLD'
+        lease = float(max_age) if wall_lease is None else float(wall_lease)
+    elif 'valid_until' in validity:
+        valid_until = validity.get('valid_until')
+        if not _finite_measure(valid_until):
+            return 'E_TRAV_LIVE_HOLD'
+        if now is not None and (not _finite_measure(now)
+                                or float(now) > float(valid_until) + 1e-9):
+            return 'E_TRAV_LIVE_HOLD'
+        lease = 0.0 if wall_lease is None else float(wall_lease)
+    else:
+        return 'E_TRAV_LIVE_HOLD'
+    lease = float(wall_lease) if wall_lease is not None else lease
+    if wall_now - float(received_wall) > lease + 0.5:
+        return 'E_TRAV_LIVE_HOLD'
+    evaluated_at = runtime.get('evaluated_at')
+    if evaluated_at is not None and not _finite_measure(evaluated_at):
+        return 'E_TRAV_LIVE_HOLD'
+    evaluation_wall_at = runtime.get('evaluation_wall_at')
+    if evaluation_wall_at is not None:
+        if not _finite_measure(evaluation_wall_at) \
+                or float(evaluation_wall_at) > wall_now + 0.5:
+            return 'E_TRAV_LIVE_HOLD'
+    if runtime.get('stale') is True or runtime.get('packet_lost') is True \
+            or runtime.get('clock_regressed') is True:
+        return 'E_TRAV_LIVE_HOLD'
+    if runtime.get('fault_reason'):
+        return 'E_TRAV_LIVE_HOLD'
+    if evaluation.get('status') != 'ready':
+        return 'E_TRAV_LIVE_HOLD'
+    if evaluation.get('view_id') != view.get('view_id') \
+            or evaluation.get('content_sha256') != view.get('content_sha256'):
+        return 'E_TRAV_DIGEST'
+    source = view.get('source') or {}
+    static_map = source.get('support_map') or {}
+    frame = static_map.get('frame')
+    if runtime.get('frame') is not None and runtime.get('frame') != frame:
+        return 'E_TRAV_MAP_MISMATCH'
+    if runtime.get('map_id') is not None \
+            and runtime.get('map_id') != static_map.get('map_id'):
+        return 'E_TRAV_MAP_MISMATCH'
+    if runtime.get('map_version') is not None and static_map.get('map_version') is not None:
+        try:
+            if int(runtime.get('map_version')) != int(static_map['map_version']):
+                return 'E_TRAV_MAP_MISMATCH'
+        except (TypeError, ValueError):
+            return 'E_TRAV_MAP_MISMATCH'
+    if runtime.get('unknown_policy') is not None \
+            and runtime.get('unknown_policy') != 'keep_unknown':
+        return 'E_TRAV_UNKNOWN_AS_FREE'
+    tf = runtime.get('tf')
+    if tf is not None and (not isinstance(tf, dict)
+                           or tf.get('source_frame') != frame
+                           or tf.get('target_frame') != frame):
+        return 'E_TRAV_MAP_MISMATCH'
+    expected_capability = (view.get('capability') or {}).get('capability_version')
+    if runtime.get('capability_version') is not None \
+            and runtime.get('capability_version') != expected_capability:
+        return 'E_TRAV_LIVE_CAPABILITY'
+    obs_id = runtime.get('observation_id')
+    if obs_id is not None and evaluation.get('observation_id') is not None \
+            and evaluation.get('observation_id') != obs_id:
+        return 'E_TRAV_LIVE_IDENTITY'
+    if evaluation.get('observation_stamp') is not None \
+            and _finite_measure(evaluation.get('observation_stamp')) \
+            and _finite_measure(source_stamp):
+        if abs(float(evaluation['observation_stamp']) - float(source_stamp)) > 1e-6:
+            return 'E_TRAV_LIVE_HOLD'
+    generation = runtime.get('publisher_generation')
+    digest = runtime.get('snapshot_digest')
+    version = runtime.get('snapshot_version')
+    seq = runtime.get('heartbeat_seq')
+    if generation is not None:
+        if not isinstance(generation, str) or not generation.strip():
+            return 'E_TRAV_LIVE_GENERATION'
+        if evaluation.get('publisher_generation') != generation:
+            return 'E_TRAV_LIVE_GENERATION'
+    if digest is not None:
+        if not isinstance(digest, str) or not digest:
+            return 'E_TRAV_DIGEST'
+        if evaluation.get('snapshot_digest') != digest:
+            return 'E_TRAV_DIGEST'
+    if version is not None:
+        if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+            return 'E_TRAV_LIVE_VERSION'
+        if evaluation.get('snapshot_version') != version:
+            return 'E_TRAV_LIVE_VERSION'
+    if seq is not None:
+        if isinstance(seq, bool) or not isinstance(seq, int) or seq < 1:
+            return 'E_TRAV_LIVE_ORDER'
+        if evaluation.get('heartbeat_seq') != seq:
+            return 'E_TRAV_LIVE_ORDER'
+    return None
 
 
 def _cell_open(row, allow_unknown=False):

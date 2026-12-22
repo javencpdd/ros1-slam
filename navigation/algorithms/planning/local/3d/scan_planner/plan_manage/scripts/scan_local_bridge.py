@@ -473,6 +473,7 @@ def main():
         'view_index': view_index,
         'resolution': None,
         'live_evaluation': None,
+        'live_runtime': None,
         'live_geometry_key': None,
         'live_route_cache': None,
         'live_seen_ready': False,
@@ -766,32 +767,15 @@ def main():
             return 'E_TRAV_ROUTE_MISSING'
         evaluation = None
         if require_live:
-            if _live_wall_expired(wall):
-                return 'E_TRAV_LIVE_HOLD'
-            evaluation = state.get('live_evaluation')
-            if not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
-                return 'E_TRAV_LIVE_HOLD'
-            # Cheap current-time observation validity check (also on cache hits).
-            validity = evaluation.get('observation_validity')
-            stamp = evaluation.get('observation_stamp')
-            if isinstance(validity, dict):
-                if 'max_age_s' in validity:
-                    try:
-                        age = float(now) - float(stamp)
-                    except (TypeError, ValueError):
-                        return 'E_TRAV_LIVE_HOLD'
-                    if (not math.isfinite(age)
-                            or age < -0.5 or age > float(validity['max_age_s']) + 1e-9):
-                        return 'E_TRAV_LIVE_HOLD'
-                elif 'valid_until' in validity:
-                    try:
-                        if float(now) > float(validity['valid_until']) + 1e-9:
-                            return 'E_TRAV_LIVE_HOLD'
-                    except (TypeError, ValueError):
-                        return 'E_TRAV_LIVE_HOLD'
-            if (evaluation.get('view_id') != traversability_view.get('view_id')
-                    or evaluation.get('content_sha256') != traversability_view.get('content_sha256')):
-                return 'E_TRAV_DIGEST'
+            with lock:
+                evaluation = state.get('live_evaluation')
+                runtime = state.get('live_runtime')
+                lease = float(state.get('live_wall_lease') or max_input_age)
+            live_error = live_module.live_runtime_error(
+                traversability_view, evaluation, runtime, now, wall,
+                wall_lease=lease)
+            if live_error:
+                return live_error
         def qpoint(msg, scale=0.05):
             if msg is None:
                 return None
@@ -1126,7 +1110,7 @@ def main():
         if state['goal'] is not None:
             publish_reference()
 
-    def _publish_live_state(evaluation, geometry_key, validity, update_lease=True):
+    def _publish_live_state(evaluation, geometry_key, validity, update_lease=True, runtime=None):
         with lock:
             lease = max_input_age
             if isinstance(validity, dict) and isinstance(
@@ -1144,6 +1128,7 @@ def main():
                        and int((state.get('route_identity') or {}).get('goal_seq') or 0)
                        > int(state.get('revoked_goal_seq', -1)))
             state['live_evaluation'] = evaluation
+            state['live_runtime'] = runtime
             state['live_geometry_key'] = geometry_key
             ready = evaluation.get('status') == 'ready'
             if ready:
@@ -1198,6 +1183,7 @@ def main():
     def _reject_live_error(code):
         with lock:
             state['live_evaluation'] = {'status': 'hold', 'reason': code}
+            state['live_runtime'] = None
             state['live_geometry_key'] = None
             seen = bool(state.get('live_seen_ready'))
         if seen:
@@ -1229,8 +1215,12 @@ def main():
                 except Exception as error:  # noqa: BLE001
                     pending_error = error
             if result is not None:
+                runtime = live_module.make_live_runtime(
+                    result['evaluation'], result.get('heartbeat') or pending,
+                    time.monotonic(), snapshot=result.get('snapshot'))
                 _publish_live_state(result['evaluation'], result['geometry_key'],
-                                    result.get('validity'), update_lease=True)
+                                    result.get('validity'), update_lease=True,
+                                    runtime=runtime)
             elif pending_error is not None and not getattr(
                     pending_error, 'stale_replay', False):
                 _reject_live_error(getattr(pending_error, 'code', 'E_TRAV_LIVE_INVALID'))
@@ -1238,6 +1228,7 @@ def main():
                 with lock:
                     state['live_evaluation'] = {'status': 'hold',
                                                 'reason': 'awaiting_heartbeat'}
+                    state['live_runtime'] = None
                     state['live_geometry_key'] = None
                     state['live_wall_at'] = -1e100
                     state['live_wall_lease'] = 0.0
@@ -1271,8 +1262,12 @@ def main():
                 if not getattr(error, 'stale_replay', False):
                     _reject_live_error(getattr(error, 'code', 'E_TRAV_LIVE_INVALID'))
                 return
+            runtime = live_module.make_live_runtime(
+                result['evaluation'], result.get('heartbeat') or raw,
+                time.monotonic(), snapshot=result.get('snapshot'))
             _publish_live_state(result['evaluation'], result['geometry_key'],
-                                result.get('validity'), update_lease=True)
+                                result.get('validity'), update_lease=True,
+                                runtime=runtime)
 
     def _legacy_live_observation(msg):
         if traversability_view is None:
@@ -1317,6 +1312,7 @@ def main():
                 state['live_evaluation'] = {
                     'status': 'hold',
                     'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
+                state['live_runtime'] = None
                 state['live_geometry_key'] = None
                 seen = bool(state.get('live_seen_ready'))
             if seen:
@@ -1339,6 +1335,8 @@ def main():
                        and int((state.get('route_identity') or {}).get('goal_seq') or 0)
                        > int(state.get('revoked_goal_seq', -1)))
             state['live_evaluation'] = evaluation
+            state['live_runtime'] = live_module.make_live_runtime(
+                evaluation, raw, time.monotonic()) if live_module is not None else None
             state['live_geometry_key'] = geometry_key if 'geometry_key' in locals() else None
             ready = evaluation.get('status') == 'ready'
             if ready:
@@ -1749,13 +1747,22 @@ def main():
                            or state.get('arrived') != arrived
                            or state.get('route_identity') is not route_identity
                            or state.get('goal') is not goal)
-            if invalidated:
+            runtime_error = None
+            if (traversability_view is not None and require_live
+                    and not invalidated and not stop):
+                runtime_error = live_module.live_runtime_error(
+                    traversability_view, state.get('live_evaluation'),
+                    state.get('live_runtime'), rospy.get_time(), time.monotonic(),
+                    wall_lease=float(state.get('live_wall_lease') or max_input_age))
+            if invalidated or runtime_error:
                 vx = vy = 0.0
                 stop = True
                 if state.get('cancelled'):
                     reason = 'cancel'
                 elif state.get('arrived'):
                     reason = 'arrived'
+                elif runtime_error:
+                    reason = runtime_error
                 else:
                     reason = (state.get('stop_reason')
                               or state.get('route_error')

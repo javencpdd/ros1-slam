@@ -263,6 +263,97 @@ class LiveSnapshotHeartbeatTests(unittest.TestCase):
         result2 = feed2.on_heartbeat(self._heartbeat(snapshot2, 1000.6, 1), 1000.6)
         self.assertEqual(result2['evaluation']['status'], 'ready')
 
+    def test_runtime_checker_separates_clocks_and_rejects_bad_values(self):
+        snapshot = self._snapshot()
+        feed = live.LiveObservationFeed(self.view)
+        feed.on_snapshot(snapshot)
+        first = feed.on_heartbeat(
+            self._heartbeat(snapshot, 1000.5, 1, validity={'max_age_s': 4.0}),
+            1000.5)
+        base = time.monotonic()
+        runtime = live.make_live_runtime(
+            first['evaluation'], first['heartbeat'], base,
+            snapshot=first['snapshot'])
+        self.assertIsNone(live.live_runtime_error(
+            self.view, first['evaluation'], runtime, 1000.6, base,
+            wall_lease=4.0))
+        second = feed.on_heartbeat(
+            self._heartbeat(snapshot, 1000.7, 2, validity={'max_age_s': 4.0}),
+            1000.7)
+        runtime2 = live.make_live_runtime(
+            second['evaluation'], second['heartbeat'], base + 1.0,
+            snapshot=second['snapshot'])
+        self.assertEqual(second['evaluation']['evaluated_at'],
+                         first['evaluation']['evaluated_at'])
+        self.assertEqual(second['evaluation']['evaluated_wall_at'],
+                         first['evaluation']['evaluated_wall_at'])
+        self.assertEqual(runtime2['source_stamp'], 1000.7)
+        self.assertEqual(runtime2['received_wall'], base + 1.0)
+        self.assertEqual(live.live_runtime_error(
+            self.view, second['evaluation'], runtime2, 1005.0, base + 1.0,
+            wall_lease=4.0), 'E_TRAV_LIVE_HOLD')
+        self.assertEqual(live.live_runtime_error(
+            self.view, second['evaluation'], runtime2, 1000.8, base + 6.0,
+            wall_lease=4.0), 'E_TRAV_LIVE_HOLD')
+        bad_clock = copy.deepcopy(runtime2)
+        bad_clock['source_stamp'] = float('nan')
+        self.assertEqual(live.live_runtime_error(
+            self.view, second['evaluation'], bad_clock, 1000.8, base + 1.0,
+            wall_lease=4.0), 'E_TRAV_LIVE_HOLD')
+        bad_validity = copy.deepcopy(runtime2)
+        bad_validity['validity'] = {'max_age_s': float('nan')}
+        self.assertEqual(live.live_runtime_error(
+            self.view, second['evaluation'], bad_validity, 1000.8, base + 1.0,
+            wall_lease=4.0), 'E_TRAV_LIVE_HOLD')
+        for key in ('stale', 'packet_lost', 'clock_regressed'):
+            faulted = copy.deepcopy(runtime2)
+            faulted[key] = True
+            self.assertEqual(live.live_runtime_error(
+                self.view, second['evaluation'], faulted, 1000.8, base + 1.0,
+                wall_lease=4.0), 'E_TRAV_LIVE_HOLD')
+        for key, mutate, code in (
+                ('publisher_generation', 'other', 'E_TRAV_LIVE_GENERATION'),
+                ('snapshot_digest', '0' * 64, 'E_TRAV_DIGEST'),
+                ('snapshot_version', 99, 'E_TRAV_LIVE_VERSION'),
+                ('heartbeat_seq', 99, 'E_TRAV_LIVE_ORDER')):
+            bad = copy.deepcopy(runtime2)
+            bad[key] = mutate
+            self.assertEqual(live.live_runtime_error(
+                self.view, second['evaluation'], bad, 1000.8, base + 1.0,
+                wall_lease=4.0), code)
+        bad_map = copy.deepcopy(runtime2)
+        bad_map['map_id'] = 'other_map'
+        self.assertEqual(live.live_runtime_error(
+            self.view, second['evaluation'], bad_map, 1000.8, base + 1.0,
+            wall_lease=4.0), 'E_TRAV_MAP_MISMATCH')
+        bad_tf = copy.deepcopy(runtime2)
+        bad_tf['tf'] = {'source_frame': 'other', 'target_frame': 'map'}
+        self.assertEqual(live.live_runtime_error(
+            self.view, second['evaluation'], bad_tf, 1000.8, base + 1.0,
+            wall_lease=4.0), 'E_TRAV_MAP_MISMATCH')
+        bad_cap = copy.deepcopy(runtime2)
+        bad_cap['capability_version'] = 'other'
+        self.assertEqual(live.live_runtime_error(
+            self.view, second['evaluation'], bad_cap, 1000.8, base + 1.0,
+            wall_lease=4.0), 'E_TRAV_LIVE_CAPABILITY')
+        bad_stamp = copy.deepcopy(runtime2)
+        bad_stamp['source_stamp'] = 1000.0
+        self.assertEqual(live.live_runtime_error(
+            self.view, second['evaluation'], bad_stamp, 1000.8, base + 1.0,
+            wall_lease=4.0), 'E_TRAV_LIVE_HOLD')
+        nan_cells = copy.deepcopy(self.cells)
+        nan_cells[0]['z_mean'] = float('nan')
+        with self.assertRaises(map_v1.MapError) as raised:
+            live.build_live_snapshot(
+                self._geometry(cells=nan_cells), 'gen-bad',
+                capability_version=self.capability)
+        self.assertEqual(raised.exception.code, 'E_TRAV_OBSERVATION_INVALID')
+        legacy_obs = self._geometry(cells=nan_cells, stamp=1000.5,
+                                    validity={'max_age_s': 4.0})
+        with self.assertRaises(map_v1.MapError) as raised:
+            live.evaluate_live(self.view, legacy_obs, now=1000.5, validated=True)
+        self.assertEqual(raised.exception.code, 'E_TRAV_OBSERVATION_INVALID')
+
     def test_heartbeat_carrying_cells_is_rejected_without_refresh(self):
         feed, snapshot = self._ready_feed()
         bad = self._heartbeat(snapshot, 1000.6, 2)

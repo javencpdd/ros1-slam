@@ -798,6 +798,21 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
         self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
+    def test_heartbeat_fault_holds_on_cached_command(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        snapshot = self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        stamp = _Time.clock[0]
+        faulted = self._heartbeat_message(
+            snapshot, stamp + 0.05, 2,
+            fault={'clock_regressed': True, 'fault_reason': 'clock_rollback'})
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(faulted)))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
     def test_single_cell_snapshot_change_blocks_old_geometry_reuse(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)

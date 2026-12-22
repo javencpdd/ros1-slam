@@ -551,6 +551,7 @@ def main():
                   require_traversability_view=require_traversability_view,
                   require_live_terrain=require_live_terrain,
                   live_wall_at=-1e100, live_wall_lease=0.0,
+                  live_runtime=None,
                   route_min_goal_m=route_min_goal_m)
     if require_traversability_view and not execute_route:
         raise ValueError('require_traversability_view requires route_execution=true')
@@ -803,9 +804,15 @@ def main():
         def _apply_live_result_locked(result):
             evaluation = result['evaluation']
             lease = _live_lease(result.get('validity'))
+            received_wall = time.monotonic()
+            runtime = live_module.make_live_runtime(
+                evaluation, result.get('heartbeat'),
+                received_wall, snapshot=result.get('snapshot'))
+            runtime['received_wall'] = received_wall
             with lock:
                 shared['live_evaluation'] = evaluation
-                shared['live_wall_at'] = time.monotonic()
+                shared['live_runtime'] = runtime
+                shared['live_wall_at'] = received_wall
                 shared['live_wall_lease'] = lease
 
         def _apply_live_error_locked(error):
@@ -814,6 +821,7 @@ def main():
                 return
             with lock:
                 shared['live_evaluation'] = {'status': 'hold', 'reason': code}
+                shared['live_runtime'] = None
 
         def _handle_heartbeat_locked(raw, now):
             try:
@@ -830,6 +838,7 @@ def main():
                 with lock:
                     shared['live_evaluation'] = {
                         'status': 'hold', 'reason': 'E_TRAV_OBSERVATION_INVALID'}
+                    shared['live_runtime'] = None
                 return
             with live_feed_lock:
                 try:
@@ -854,6 +863,7 @@ def main():
                     with lock:
                         shared['live_evaluation'] = {
                             'status': 'hold', 'reason': 'awaiting_heartbeat'}
+                        shared['live_runtime'] = None
                         shared['live_wall_at'] = -1e100
                         shared['live_wall_lease'] = 0.0
 
@@ -866,12 +876,18 @@ def main():
                     shared['live_evaluation'] = {
                         'status': 'hold',
                         'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
+                    shared['live_runtime'] = None
                 return
             validity = raw.get('validity') if isinstance(raw, dict) else None
             lease = _live_lease(validity)
+            received_wall = time.monotonic()
+            runtime = live_module.make_live_runtime(
+                evaluation, raw if isinstance(raw, dict) else {},
+                received_wall)
             with lock:
                 shared['live_evaluation'] = evaluation
-                shared['live_wall_at'] = time.monotonic()
+                shared['live_runtime'] = runtime
+                shared['live_wall_at'] = received_wall
                 shared['live_wall_lease'] = lease
 
         def on_live_observation(message):
@@ -881,6 +897,7 @@ def main():
                 with lock:
                     shared['live_evaluation'] = {
                         'status': 'hold', 'reason': 'E_TRAV_OBSERVATION_INVALID'}
+                    shared['live_runtime'] = None
                 return
             if isinstance(raw, dict) and raw.get('schema') == live_module.HEARTBEAT_SCHEMA:
                 with live_feed_lock:

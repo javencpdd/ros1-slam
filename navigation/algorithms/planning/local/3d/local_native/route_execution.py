@@ -100,14 +100,38 @@ def _live_error(route, shared, now=None):
         return 'E_TRAV_LIVE_MISSING'
     wall_at = shared.get('live_wall_at')
     lease = shared.get('live_wall_lease')
-    if (isinstance(wall_at, (int, float)) and wall_at > 0
-            and isinstance(lease, (int, float)) and lease > 0
-            and time.monotonic() - float(wall_at) > float(lease) + 0.5):
-        return 'E_TRAV_LIVE_HOLD'
     try:
-        from navigation_traversability.live import live_route_check
+        from navigation_traversability.live import live_route_check, live_runtime_error
     except ModuleNotFoundError:
         return 'E_TRAV_LIVE_MISSING'
+    runtime = shared.get('live_runtime')
+    if runtime is None and isinstance(evaluation, dict):
+        runtime = {
+            'source_stamp': evaluation.get('observation_stamp'),
+            'received_wall': (wall_at if isinstance(wall_at, (int, float))
+                              and not isinstance(wall_at, bool) and wall_at > 0
+                              else time.monotonic()),
+            'evaluated_at': evaluation.get('evaluated_at'),
+            'evaluation_wall_at': evaluation.get('evaluated_wall_at'),
+            'validity': evaluation.get('observation_validity'),
+            'observation_id': evaluation.get('observation_id'),
+            'frame': ((view.get('source') or {}).get('support_map') or {}).get('frame'),
+            'map_id': ((view.get('source') or {}).get('support_map') or {}).get('map_id'),
+            'map_version': ((view.get('source') or {}).get('support_map') or {}).get('map_version'),
+            'unknown_policy': 'keep_unknown',
+            'capability_version': (view.get('capability') or {}).get('capability_version'),
+            'tf': None,
+            'publisher_generation': evaluation.get('publisher_generation'),
+            'snapshot_digest': evaluation.get('snapshot_digest'),
+            'snapshot_version': evaluation.get('snapshot_version'),
+            'heartbeat_seq': evaluation.get('heartbeat_seq'),
+        }
+    runtime_error = live_runtime_error(
+        view, evaluation, runtime, now, time.monotonic(),
+        wall_lease=lease if isinstance(lease, (int, float)) and not isinstance(lease, bool)
+        and lease > 0 else None)
+    if runtime_error:
+        return runtime_error
     mapping = shared.get('map') or {}
     res = mapping.get('resolution')
     if not res:
