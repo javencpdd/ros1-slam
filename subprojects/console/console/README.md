@@ -40,7 +40,7 @@ bash subprojects/console/console/start_agent.sh --start
       支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。自由/固定 `two_floor` 可用场景默认绑定 traversability view，使全局 route 接到 `local_native`（`route_execution`）；`local_native` 选 waypoint 时跳过 body-sweep 被 view 拒绝或落入静态障碍膨胀包络的点；`app_runner` 对持续 `E_LOCAL_NO_ROUTE`/`E_TRAV_VIEW_BLOCKED` 等拒绝在 2s 后提前失败，不再空等 app timeout。
     - 自由建图测试：建图配置（当前 `mapping_save`）、仿真世界、运行时长、bag/体素；无初始点/目标点/算法/BT，下发
       `test_type=mapping`，执行 `sim_m1 + mapping_save`（`m1_world`/`m1_world_v2` 追加 `mapping_drive` 自动前进 2.5 m 后掉头返回），停机归档原始 PCD 到 `data/console/saved_maps/archive/` 并写 sidecar 元数据。
-      建图卡片内置「归档 PCD → 转为导航地图」：`POST /api/maps/convert` 调用 `map_from_pcd.py` 离线转成 support_map、登记 `data/maps/registry.json`、生成 `_bt_app.yaml` 并刷新地图库；转换后的 `selfbuilt_*` 场景出现在自由导航测试中，
+      页面独立「PCD 地图」卡片提供「归档 PCD → 转为导航地图」：`POST /api/maps/convert` 调用 `map_from_pcd.py` 离线转成 support_map、登记 `data/maps/registry.json`、生成 `_bt_app.yaml` 并刷新地图库；转换后的 `selfbuilt_*` 场景出现在自由导航测试中，
       走 `kind=mapped_app`（仅 `prebuilt_map/carrier/support/local_native`）由 `app_runner.py` 执行 BT 导航。`open.world` 等两层世界保留 0.10 m 近地面吸收以保留 0.11 m 台阶；自建地图只在本地生成、不入 Git。
     - 自由定位测试：当前无通用适配器（`loc_sim_hdl` 仅为固定观察栈且 R5-01 发散阻塞在册），界面按钮/参数禁用，
       后端对 `test_type=localization` 明确拒绝；待适配器与判据确认后启用，可在①固定测试任务运行 `loc_sim_hdl` 观察。

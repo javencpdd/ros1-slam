@@ -2316,8 +2316,11 @@
           (item.world ? ' · ' + item.world : '')) + '</option>').join('');
       if (previous && items.some((item) => item.name === previous)) el.freeMapPcd.value = previous;
       if (el.freeMapConvertMeta) {
+        const world = el.freeMappingWorld && el.freeMappingWorld.value
+          ? el.freeMappingWorld.value : 'm1_world.world';
         el.freeMapConvertMeta.textContent = items.length
-          ? '归档 PCD ' + items.length + ' 个；转换使用当前仿真世界并登记为自建地图'
+          ? '归档 PCD ' + items.length + ' 个；转换将使用下方自由建图测试当前仿真世界 ' + world +
+            ' 并登记为自建地图'
           : '暂无归档 PCD：先在自由建图测试中运行 super_lio';
       }
     } catch (error) {

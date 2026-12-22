@@ -47,7 +47,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'free-alg-mapping', 'free-alg-localization', 'free-alg-global', 'free-alg-local',
             'free-initial-pose', 'free-goal-pose', 'free-random-initial', 'free-random-goal',
             'free-dispatch', 'free-refresh', 'free-state', 'free-meta', 'free-run-meta', 'free-log',
-            'free-mapping-card', 'free-mapping-type', 'free-mapping-world',
+            'free-pcd-map-card', 'free-mapping-card', 'free-mapping-type', 'free-mapping-world',
             'free-mapping-duration', 'free-mapping-bag',
             'free-mapping-voxel', 'free-mapping-dispatch', 'free-mapping-refresh',
             'free-mapping-state', 'free-mapping-meta', 'free-mapping-run-meta', 'free-mapping-log',
@@ -108,7 +108,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                         '初始定位位姿',
                         '历史导航基线已清除', '随机初始点', '随机目标点', '算法按名称或 ID 传递',
                         '点击匹配支撑图可回填②自由场景目标点', '地图外/非支撑面/障碍物包络/参考预览拒绝',
-                        '自由导航测试边界', '自由建图测试边界', '自由定位测试边界',
+                        '自由导航测试边界', '自由建图测试边界', '自由定位测试边界', 'PCD 地图',
                         '无自由定位测试适配器'):
             self.assertIn(snippet, html)
         self.assertIn('assets/console/map_pick.js', html)
