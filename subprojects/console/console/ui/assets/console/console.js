@@ -2329,7 +2329,7 @@
   function renderPcdCatalog(worlds) {
     if (!el.freePcdCatalog) return;
     if (!Array.isArray(worlds) || !worlds.length) {
-      el.freePcdCatalog.textContent = '未发现 PCD 地图（collection 与归档目录均为空）';
+      el.freePcdCatalog.textContent = '未发现 PCD 地图（data/maps/collections/<世界>/mapYYYYMMDDNN/）';
       return;
     }
     el.freePcdCatalog.innerHTML = worlds.map((group) => {
@@ -2337,7 +2337,7 @@
       const directory = group.directory || (pcds[0] && pcds[0].directory) || '';
       const rows = pcds.map((item) => (
         '<div class="pcd-catalog-row"><span class="pill">' +
-        escapeHtml(item.kind === 'archive' ? '归档' : (item.role || 'collection')) +
+        escapeHtml(item.map_name || item.role || 'map') +
         '</span><code class="pcd-catalog-path">' + escapeHtml(item.path) + '</code>' +
         '<button type="button" data-copy-path="' + escapeHtml(item.path) + '">复制 PCD 路径</button>' +
         '<button type="button" data-copy-path="' + escapeHtml(item.directory || '') + '">复制目录</button>' +
@@ -2373,31 +2373,32 @@
       const items = payload.pcds || [];
       const previous = el.freeMapPcd.value;
       el.freeMapPcd.innerHTML = items.map((item) =>
-        '<option value="' + escapeHtml(item.name) + '">' + escapeHtml(item.name +
-          (item.world ? ' · ' + item.world : '')) + '</option>').join('');
-      if (previous && items.some((item) => item.name === previous)) el.freeMapPcd.value = previous;
+        '<option value="' + escapeHtml(item.id || item.name) + '">' +
+        escapeHtml((item.id || item.name) + (item.points ? ' · ' + item.points + ' 点' : '')) +
+        '</option>').join('');
+      if (previous && items.some((item) => (item.id || item.name) === previous)) {
+        el.freeMapPcd.value = previous;
+      }
       if (el.freeMapConvertMeta) {
-        const world = el.freeMappingWorld && el.freeMappingWorld.value
-          ? el.freeMappingWorld.value : 'm1_world.world';
         el.freeMapConvertMeta.textContent = items.length
-          ? '归档 PCD ' + items.length + ' 个；转换将使用下方自由建图测试当前仿真世界 ' + world +
-            ' 并登记为自建地图'
-          : '暂无归档 PCD：先在自由建图测试中运行 super_lio';
+          ? 'PCD 地图 ' + items.length + ' 个（data/maps/collections/<世界>/<mapYYYYMMDDNN>）；' +
+            '转换使用 PCD 的 info.json 仿真世界信息并登记为自建地图'
+          : '暂无 PCD 地图：先在自由建图测试运行 super_lio，自动保存到 ' +
+            'data/maps/collections/<世界>/mapYYYYMMDDNN/';
       }
     } catch (error) {
-      if (el.freeMapConvertMeta) el.freeMapConvertMeta.textContent = '读取归档 PCD 失败：' + error.message;
+      if (el.freeMapConvertMeta) el.freeMapConvertMeta.textContent = '读取 PCD 地图失败：' + error.message;
     }
   }
   async function convertPcdToMap() {
     const pcd = el.freeMapPcd ? el.freeMapPcd.value : '';
-    if (!pcd) { log('没有可转换的归档 PCD', 'err'); return; }
-    const world = el.freeMappingWorld ? el.freeMappingWorld.value : 'm1_world.world';
+    if (!pcd) { log('没有可转换的 PCD 地图', 'err'); return; }
     if (el.freeMapConvertState) el.freeMapConvertState.textContent = '转换中';
-    if (el.freeMapConvertMeta) el.freeMapConvertMeta.textContent = '转换中…… ' + pcd + ' ｜ world=' + world;
+    if (el.freeMapConvertMeta) el.freeMapConvertMeta.textContent = '转换中…… ' + pcd;
     try {
       const response = await fetch(agentBase() + '/api/maps/convert', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pcd: pcd, world: world }),
+        body: JSON.stringify({ pcd: pcd }),
       });
       const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));

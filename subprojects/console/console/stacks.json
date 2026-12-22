@@ -56,7 +56,7 @@
       "cmd": "roslaunch gazebo_sim m2_mapping.launch pcd_save:=true pcd_save_path:=/opt/ros1-slam/data/console/saved_maps/mapping_save.pcd",
       "stop_timeout": 30,
       "save_map": "data/console/saved_maps/mapping_save.pcd",
-      "description": "在 m1 Gazebo 上跑 super_lio（默认 estimator），SIGINT 停机时由 super_lio_adapter 导出整图 PCD 到 Console 自有目录 data/console/saved_maps/，并归档为 data/console/saved_maps/archive/map_<时间>.pcd（不依赖上游 save_map，不写 data/maps 受管面，不自动进规划地图库）。",
+      "description": "在 m1 Gazebo 上跑 super_lio（默认 estimator），SIGINT 停机时由 super_lio_adapter 导出整图 PCD 到 Console 自有目录 data/console/saved_maps/，建图任务结束时由 Console 移到 data/maps/collections/<世界>/<mapYYYYMMDDNN>/（map.pcd + info.json；不依赖上游 save_map，不自动登记规划地图 registry）。",
       "notes": "先起提供 lidar 的 world 栈（sim_m1/stairstudy）。存图是原始采集产物，不是可导航底图；不写 data/maps 正式面。 就绪判据：/rslidar_points 与 /livox/imu 已登记且 /cloud_registered 实际收到消息（避免 LIO 初始化耗时长导致空图导出）。",
       "pid_match": "m2_mapping.launch",
       "requires_world": [

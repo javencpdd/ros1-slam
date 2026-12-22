@@ -21,7 +21,7 @@ MAPPING_WORLDS = (
 TOOL_SPECS = {
     'mapping_save': {
         'label': '建图并保存 PCD（super_lio）',
-        'description': '启动所选仿真世界 + super_lio 建图并保存原始 PCD 到 data/console/saved_maps/archive/',
+        'description': '启动所选仿真世界 + super_lio 建图并保存原始 PCD 到 data/maps/collections/<世界>/<mapYYYYMMDDNN>/',
         'stacks': ('sim_m1', 'mapping_save'),
         'motion_stack': 'mapping_drive',
         'motion_worlds': ('m1_world.world', 'm1_world_v2.world'),

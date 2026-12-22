@@ -22,7 +22,7 @@ Raw Messages 看 `/nav/bt/status`。阶段标记由 `bt_stage_marker.py`
 
 ## 本地 Foxglove 直接打开 PCD
 
-桌面版 Foxglove 可直接 **Open file** 打开 PCD（无需 rosbridge/ROS 运行）。控制台「② 自由场景测试 → PCD 地图 → PCD 目录」按对应 Gazebo 地图分组列出 `data/maps/collections/*/` 的采集 PCD 与 `data/console/saved_maps/archive/` 归档 PCD 的本地绝对路径/目录，并提供复制按钮；`GET /api/maps/pcd-catalog` 为同一目录数据（未带 sidecar world 的旧归档 PCD 归入 `_archive`）。
+桌面版 Foxglove 可直接 **Open file** 打开 PCD（无需 rosbridge/ROS 运行）。控制台「② 自由场景测试 → PCD 地图 → PCD 目录」按对应 Gazebo 地图分组列出 `data/maps/collections/<世界>/mapYYYYMMDDNN/map.pcd` 的本地绝对路径/目录，并提供复制按钮；`GET /api/maps/pcd-catalog` 为同一目录数据。
 
 ## 连接域先对齐
 

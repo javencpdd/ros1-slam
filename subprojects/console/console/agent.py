@@ -547,11 +547,25 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path):
                 stack, selected_world=selected_world, allow_stale=True),
             stop_stack, stack_log, log, time.sleep)
         if request.get('tool') == 'mapping_save':
+            collection_maps = []
             for item in result.get('stop_results') or []:
                 message = item.get('message') or ''
-                if 'saved ' in message:
-                    selfbuilt_maps.record_archive_metadata(
-                        ROOT, message.split('saved ', 1)[1].strip(), request)
+                if 'saved ' not in message:
+                    continue
+                saved_rel = message.split('saved ', 1)[1].strip()
+                try:
+                    info = selfbuilt_maps.save_mapping_capture(
+                        ROOT, saved_rel, request, run_id=run_id)
+                except selfbuilt_maps.SelfbuiltMapError as error:
+                    log('collection map save failed: %s' % error)
+                    result.setdefault('failures', []).append(
+                        'collection map save failed: %s' % error)
+                    result['ok'] = False
+                    continue
+                item['message'] = message.replace(saved_rel, info['path'])
+                collection_maps.append(info)
+                log('collection map saved: %s (%s)' % (info['map_id'], info['path']))
+            result['collection_maps'] = collection_maps
         capability.write_json_atomic(Path(output_path), result)
         ok = bool(result.get('ok'))
         log('tool %s finished: %s' % (request['tool'], 'ok' if ok else 'failed'))
@@ -1451,11 +1465,11 @@ def start_stack(stack, selected_world=None, allow_stale=False):
 
 
 def finalize_saved_map(stack):
-    """Archive the raw LIO PCD captured under the console data dir (super_lio adapter / faster_lio).
+    """Stage the raw LIO PCD captured under the console data dir for a tool run.
 
-    Saved captures stay in data/console/saved_maps/archive/ (raw SLAM output,
-    not a planning map): data/maps is the managed registry face and holds no
-    PCD after T-20261211-05.
+    The mapping_save task worker then moves it into
+    data/maps/collections/<world>/<mapYYYYMMDDNN>/ with info.json; the
+    staging directory is not a planning map directory.
     """
     save_rel = stack.get('save_map')
     if not save_rel:
@@ -2049,7 +2063,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 payload = selfbuilt_maps.convert_pcd(
-                    ROOT, body.get('pcd'), body.get('world') or 'm1_world.world',
+                    ROOT, body.get('pcd'), body.get('world'),
                     map_id=body.get('map_id'))
             except selfbuilt_maps.SelfbuiltMapError as error:
                 audit_json(self.client_address[0], 'map_convert', result='reject',

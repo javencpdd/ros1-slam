@@ -1,9 +1,11 @@
 """Offline mapping-result conversion and self-built map catalog helpers."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import time
 import uuid
@@ -12,13 +14,17 @@ from pathlib import Path
 import paths
 import sim_tools
 
-ARCHIVE_REL = 'data/console/saved_maps/archive'
+COLLECTIONS_REL = 'data/maps/collections'
 GENERATED_REL = 'data/maps/generated'
 REGISTRY_REL = 'data/maps/registry.json'
 MAP_ID_RE = re.compile(r'^selfbuilt_[a-z0-9_]{1,40}$')
-PCD_RE = re.compile(r'^map_[A-Za-z0-9_.-]+\.pcd$')
+MAP_FOLDER_RE = re.compile(r'^map(\d{8})(\d{2})$')
+PCD_NAME_RE = re.compile(r'^[A-Za-z0-9_.-]+\.pcd$')
+WORLD_DIR_RE = re.compile(r'^[A-Za-z0-9_-]+$')
 CONTAINER_ROOT = '/opt/ros1-slam'
 CONTAINER = 'ros1-slam-sim-viz'
+BT_APP_TEMPLATE = ('subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/'
+                   'apps/upstairs_bt.yaml')
 
 
 class SelfbuiltMapError(ValueError):
@@ -32,50 +38,66 @@ def world_spec(world_id):
     raise SelfbuiltMapError('unknown mapping world: %r' % (world_id,))
 
 
-def pcd_path(root, name):
-    if not isinstance(name, str) or not PCD_RE.fullmatch(name):
-        raise SelfbuiltMapError('invalid archived PCD name')
-    archive = Path(root) / ARCHIVE_REL
-    path = (archive / name).resolve()
+def world_dir_id(world_id):
+    return Path(str(world_id)).stem
+
+
+def _resolve_collection_map(root, ref):
+    root = Path(root).resolve()
+    if not isinstance(ref, str) or not ref.strip():
+        raise SelfbuiltMapError('PCD map reference is required')
+    parts = ref.strip().replace('\\', '/').strip('/').split('/')
+    if len(parts) == 3 and parts[2].endswith('.pcd'):
+        parts = parts[:2]
+    if len(parts) != 2:
+        raise SelfbuiltMapError('invalid PCD map reference (expected <world>/<mapYYYYMMDDNN>)')
+    world_dir, map_name = parts
+    if not WORLD_DIR_RE.fullmatch(world_dir) or not MAP_FOLDER_RE.fullmatch(map_name):
+        raise SelfbuiltMapError('invalid PCD map reference: %r' % (ref,))
+    collections = (root / COLLECTIONS_REL).resolve()
+    folder = (collections / world_dir / map_name).resolve()
     try:
-        path.relative_to(archive.resolve())
+        folder.relative_to(collections)
     except ValueError as error:
-        raise SelfbuiltMapError('PCD path escapes archive') from error
-    if not path.is_file() or path.stat().st_size <= 0:
-        raise SelfbuiltMapError('archived PCD not found: %s' % name)
-    return path
-
-
-def _sidecar(path):
-    side = Path(path).with_suffix('.json')
-    if not side.is_file():
-        return {}
+        raise SelfbuiltMapError('PCD map path escapes collections') from error
+    if not folder.is_dir():
+        raise SelfbuiltMapError('PCD map folder not found: %s/%s' % (world_dir, map_name))
+    info_path = folder / 'info.json'
+    if not info_path.is_file():
+        raise SelfbuiltMapError('PCD map info.json missing: %s/%s' % (world_dir, map_name))
     try:
-        payload = json.loads(side.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return {}
-    return payload if isinstance(payload, dict) else {}
+        info = json.loads(info_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as error:
+        raise SelfbuiltMapError('PCD map info.json invalid: %s' % error) from error
+    if not isinstance(info, dict):
+        raise SelfbuiltMapError('PCD map info.json must be an object')
+    pcd_name = info.get('pcd') or 'map.pcd'
+    if not isinstance(pcd_name, str) or not PCD_NAME_RE.fullmatch(pcd_name):
+        raise SelfbuiltMapError('invalid PCD filename in info.json: %r' % (pcd_name,))
+    pcd = (folder / pcd_name).resolve()
+    try:
+        pcd.relative_to(folder)
+    except ValueError as error:
+        raise SelfbuiltMapError('PCD path escapes map folder') from error
+    if not pcd.is_file() or pcd.stat().st_size <= 0:
+        raise SelfbuiltMapError('PCD file not found: %s/%s/%s' % (world_dir, map_name, pcd_name))
+    world_file = info.get('world_file') or (world_dir + '.world')
+    return {
+        'root': root,
+        'world_dir': world_dir,
+        'map_name': map_name,
+        'map_id': '%s/%s' % (world_dir, map_name),
+        'folder': folder,
+        'info_path': info_path,
+        'info': info,
+        'pcd': pcd,
+        'pcd_name': pcd_name,
+        'world_file': world_file,
+    }
 
 
-def list_pcds(root):
-    archive = Path(root) / ARCHIVE_REL
-    if not archive.is_dir():
-        return []
-    items = []
-    for path in sorted(archive.glob('*.pcd'), key=lambda p: p.stat().st_mtime, reverse=True):
-        if not PCD_RE.fullmatch(path.name):
-            continue
-        meta = _sidecar(path)
-        stat = path.stat()
-        items.append({
-            'name': path.name,
-            'bytes': stat.st_size,
-            'mtime': stat.st_mtime,
-            'updated_at': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(stat.st_mtime)),
-            'world': meta.get('world') or '',
-            'tool': meta.get('tool') or '',
-        })
-    return items
+def pcd_path(root, ref):
+    return _resolve_collection_map(root, ref)['pcd']
 
 
 def _world_labels(root):
@@ -108,119 +130,175 @@ def _pcd_points(path):
     return None
 
 
+def list_pcds(root):
+    root = Path(root).resolve()
+    base = root / COLLECTIONS_REL
+    if not base.is_dir():
+        return []
+    items = []
+    for world_path in sorted(base.iterdir()):
+        if not world_path.is_dir() or not WORLD_DIR_RE.fullmatch(world_path.name):
+            continue
+        for folder in sorted(world_path.iterdir()):
+            if not folder.is_dir() or not MAP_FOLDER_RE.fullmatch(folder.name):
+                continue
+            ref = '%s/%s' % (world_path.name, folder.name)
+            try:
+                resolved = _resolve_collection_map(root, ref)
+            except SelfbuiltMapError:
+                continue
+            info = resolved['info']
+            stat = resolved['pcd'].stat()
+            items.append({
+                'id': ref,
+                'map_id': ref,
+                'map_name': folder.name,
+                'name': folder.name,
+                'pcd': resolved['pcd_name'],
+                'world': resolved['world_file'],
+                'world_dir': world_path.name,
+                'path': str(resolved['pcd'].relative_to(root)),
+                'directory': str(folder.relative_to(root)),
+                'info': str(resolved['info_path'].relative_to(root)),
+                'bytes': stat.st_size,
+                'mtime': stat.st_mtime,
+                'updated_at': info.get('created_at') or time.strftime(
+                    '%Y-%m-%d %H:%M:%S', time.localtime(stat.st_mtime)),
+                'points': info.get('points') or _pcd_points(resolved['pcd']),
+                'sha256': info.get('sha256') or '',
+                'tool': info.get('tool') or '',
+                'source': info.get('source') or '',
+            })
+    items.sort(key=lambda item: (item['world_dir'], item['map_name']), reverse=True)
+    return items
+
+
 def pcd_catalog(root):
-    """Group raw PCD maps by their corresponding Gazebo world for local Foxglove opening."""
+    """Group PCD maps by Gazebo world for local Foxglove opening."""
     root = Path(root).resolve()
     labels = _world_labels(root)
     groups = {}
-
-    def add(world_id, label, entry):
-        group = groups.setdefault(world_id, {
-            'world': world_id, 'label': label or world_id, 'pcds': []})
-        group['pcds'].append(entry)
-
-    collections = root / 'data/maps/collections'
-    if collections.is_dir():
-        for manifest_path in sorted(collections.glob('*/manifest.json')):
-            try:
-                manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-            except (OSError, ValueError):
-                continue
-            if not isinstance(manifest, dict):
-                continue
-            world_info = manifest.get('world') if isinstance(manifest.get('world'), dict) else {}
-            world_id = world_info.get('name') or manifest_path.parent.name
-            label = labels.get(world_id, world_id)
-            collection_dir = manifest_path.parent.resolve()
-            for key, role in (('pcd', 'primary'), ('pcd_secondary', 'secondary')):
-                info = manifest.get(key)
-                if not isinstance(info, dict) or not info.get('path'):
-                    continue
-                pcd = (collection_dir / str(info['path'])).resolve()
-                if not pcd.is_file():
-                    continue
-                add(world_id, label, {
-                    'name': pcd.name,
-                    'kind': 'collection',
-                    'role': role,
-                    'source': info.get('source') or '',
-                    'path': str(pcd),
-                    'file': str(pcd),
-                    'directory': str(collection_dir),
-                    'collection': collection_dir.name,
-                    'bytes': pcd.stat().st_size,
-                    'points': info.get('points') or _pcd_points(pcd),
-                    'world': world_id,
-                })
-
-    archive = root / ARCHIVE_REL
-    if archive.is_dir():
-        for path in sorted(archive.glob('*.pcd'), key=lambda item: item.stat().st_mtime,
-                           reverse=True):
-            if not PCD_RE.fullmatch(path.name):
-                continue
-            meta = _sidecar(path)
-            world_file = meta.get('world') or ''
-            if world_file:
-                world_id = world_file[:-6] if world_file.endswith('.world') else world_file
-                label = labels.get(world_id) or labels.get(world_file) or world_id
-            else:
-                world_id = '_archive'
-                label = '未关联世界（旧归档 PCD）'
-            add(world_id, label, {
-                'name': path.name,
-                'kind': 'archive',
-                'role': 'mapping_archive',
-                'source': meta.get('tool') or 'mapping_save archive',
-                'path': str(path.resolve()),
-                'file': str(path.resolve()),
-                'directory': str(archive.resolve()),
-                'bytes': path.stat().st_size,
-                'points': _pcd_points(path),
-                'world': world_file or None,
-                'updated_at': time.strftime('%Y-%m-%d %H:%M:%S',
-                                            time.localtime(path.stat().st_mtime)),
-            })
-
+    for item in list_pcds(root):
+        world_dir = item['world_dir']
+        world_file = item['world']
+        label = labels.get(world_dir) or labels.get(world_file) or world_dir
+        group = groups.setdefault(world_dir, {
+            'world': world_dir,
+            'label': label,
+            'directory': str((root / COLLECTIONS_REL / world_dir).resolve()),
+            'pcds': [],
+        })
+        group['pcds'].append({
+            'id': item['id'],
+            'map_id': item['id'],
+            'map_name': item['map_name'],
+            'name': item['pcd'],
+            'kind': 'collection',
+            'role': 'map',
+            'source': item['source'],
+            'path': str((root / item['path']).resolve()),
+            'file': str((root / item['path']).resolve()),
+            'directory': str((root / item['directory']).resolve()),
+            'world': world_dir,
+            'world_file': world_file,
+            'bytes': item['bytes'],
+            'points': item['points'],
+            'sha256': item['sha256'],
+            'updated_at': item['updated_at'],
+        })
     result = []
-    for world_id, group in groups.items():
-        group['pcds'].sort(key=lambda item: (
-            item.get('kind') != 'collection',
-            item.get('role') != 'primary',
-            item.get('name') or ''))
+    for world_dir, group in groups.items():
+        group['pcds'].sort(key=lambda item: item['map_name'], reverse=True)
         group['count'] = len(group['pcds'])
-        group['directory'] = group['pcds'][0].get('directory') if group['pcds'] else ''
         result.append(group)
-    result.sort(key=lambda group: (group['world'] == '_archive', group['world']))
+    result.sort(key=lambda group: group['world'])
     return result
 
 
-def record_archive_metadata(root, saved_rel, request):
-    """Write sidecar metadata for a freshly archived mapping PCD."""
+def save_mapping_capture(root, saved_rel, request, run_id=''):
+    """Move a captured mapping PCD into collections/<world>/<mapYYYYMMDDNN>/."""
+    root = Path(root).resolve()
     if not saved_rel:
-        return
-    path = Path(root) / saved_rel
-    if not path.is_file():
-        return
-    side = path.with_suffix('.json')
-    payload = {
-        'world': request.get('world') or '',
-        'tool': request.get('tool') or '',
-        'duration_s': request.get('duration_s'),
-        'recorded_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
-    }
+        raise SelfbuiltMapError('missing saved PCD path')
+    source = (root / saved_rel).resolve()
     try:
-        side.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        source.relative_to(root)
+    except ValueError as error:
+        raise SelfbuiltMapError('saved PCD path escapes repository') from error
+    if not source.is_file() or source.stat().st_size <= 0:
+        raise SelfbuiltMapError('saved PCD not found: %s' % saved_rel)
+    world_file = request.get('world') or sim_tools.TOOL_SPECS['mapping_save'].get(
+        'default_world', 'm1_world.world')
+    world = world_spec(world_file)
+    world_dir = world_dir_id(world['id'])
+    parent = root / COLLECTIONS_REL / world_dir
+    parent.mkdir(parents=True, exist_ok=True)
+    day = time.strftime('%Y%m%d')
+    used = set()
+    for child in parent.iterdir():
+        match = MAP_FOLDER_RE.fullmatch(child.name)
+        if match and match.group(1) == day and child.is_dir():
+            used.add(int(match.group(2)))
+    seq = 1
+    while seq <= 99 and seq in used:
+        seq += 1
+    if seq > 99:
+        raise SelfbuiltMapError('daily map sequence limit reached for %s on %s' % (world_dir, day))
+    folder = parent / ('map%s%02d' % (day, seq))
+    try:
+        folder.mkdir(exist_ok=False)
+    except FileExistsError as error:
+        raise SelfbuiltMapError('map folder already exists: %s' % folder.name) from error
+    target = folder / 'map.pcd'
+    shutil.move(str(source), str(target))
+    stat = target.stat()
+    sha = hashlib.sha256(target.read_bytes()).hexdigest()
+    map_id = '%s/%s' % (world_dir, folder.name)
+    info = {
+        'schema': 'pcd_map_info/v1',
+        'map_id': map_id,
+        'map_name': folder.name,
+        'world': world_dir,
+        'world_file': world['id'],
+        'world_path': world['path'],
+        'pcd': target.name,
+        'points': _pcd_points(target),
+        'bytes': stat.st_size,
+        'sha256': sha,
+        'source': 'super_lio',
+        'tool': request.get('tool') or 'mapping_save',
+        'duration_s': request.get('duration_s'),
+        'record_bag': bool(request.get('record_bag')),
+        'voxel_stream': bool(request.get('voxel_stream')),
+        'run_id': run_id or '',
+        'frame': 'camera_init',
+        'frame_transform': '0,0,0.45,0,15.0',
+        'created_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
+    }
+    info_path = folder / 'info.json'
+    info_path.write_text(json.dumps(info, ensure_ascii=False, indent=1) + '\n',
+                         encoding='utf-8')
+    try:
+        source.parent.rmdir()
     except OSError:
         pass
+    return {
+        'map_id': map_id,
+        'map_name': folder.name,
+        'world': world_dir,
+        'world_file': world['id'],
+        'pcd': 'map.pcd',
+        'path': str(target.relative_to(root)),
+        'directory': str(folder.relative_to(root)),
+        'info': str(info_path.relative_to(root)),
+        'points': info['points'],
+        'bytes': info['bytes'],
+        'sha256': sha,
+    }
 
 
 def _next_map_id():
     return 'selfbuilt_' + time.strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:4]
-
-
-BT_APP_TEMPLATE = ('subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/'
-                   'apps/upstairs_bt.yaml')
 
 
 def _write_bt_app(root, map_id, version, world, task_rel):
@@ -291,10 +369,24 @@ def _update_registry_selfbuilt(root, map_id, version, world, task_rel, bt_app_re
     raise SelfbuiltMapError('converted map missing from registry: %s' % map_id)
 
 
-def convert_pcd(root, pcd_name, world_id, map_id=None, runner=subprocess.run):
+def convert_pcd(root, pcd_name, world_id=None, map_id=None, runner=subprocess.run):
     root = Path(root).resolve()
-    world = world_spec(world_id)
-    pcd = pcd_path(root, pcd_name)
+    try:
+        resolved = _resolve_collection_map(root, pcd_name)
+    except SelfbuiltMapError:
+        raise
+    stored_world_file = resolved['world_file']
+    try:
+        stored_world = world_spec(stored_world_file)
+    except SelfbuiltMapError as error:
+        raise SelfbuiltMapError('PCD map has unknown world_file: %r' % (stored_world_file,)) from error
+    if world_id not in (None, ''):
+        aliases = {stored_world['id'], world_dir_id(stored_world['id'])}
+        if world_id not in aliases:
+            raise SelfbuiltMapError('PCD map %s belongs to %s, not %s' % (
+                resolved['map_id'], stored_world['id'], world_id))
+    world = stored_world
+    pcd = resolved['pcd']
     if not (root / BT_APP_TEMPLATE).is_file():
         raise SelfbuiltMapError('bt app template missing: %s' % BT_APP_TEMPLATE)
     if map_id in (None, ''):
@@ -311,12 +403,13 @@ def convert_pcd(root, pcd_name, world_id, map_id=None, runner=subprocess.run):
             raise SelfbuiltMapError('converted map files already exist: %s' % rel)
     absorb = ('0.30' if world['id'] in ('m1_world.world', 'm1_world_v2.world')
               else '0.10')
+    frame_transform = str(resolved['info'].get('frame_transform') or '0,0,0.45,0,15.0')
     args = [
         'python3', '-B',
         CONTAINER_ROOT + '/navigation/platform/nav_platform/framework/tools/map_from_pcd.py',
         '--pcd', CONTAINER_ROOT + '/' + str(pcd.relative_to(root)),
         '--map-id', map_id, '--version', str(version),
-        '--pcd-frame', 'camera_init', '--frame-transform', '0,0,0.45,0,15.0',
+        '--pcd-frame', 'camera_init', '--frame-transform', frame_transform,
         '--resolution', '0.10', '--voxel', '0.03',
         '--surface-z-min', '-0.20', '--surface-z-max', '0.15',
         '--obstacle-min-z', '0.15', '--min-cells', '4', '--min-side', '0.25',
@@ -359,6 +452,7 @@ def convert_pcd(root, pcd_name, world_id, map_id=None, runner=subprocess.run):
         'map_id': map_id,
         'version': version,
         'pcd': pcd_name,
+        'collection_map': resolved['map_id'],
         'world': world['id'],
         'map': map_rel,
         'task': task_rel,

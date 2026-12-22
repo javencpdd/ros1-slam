@@ -42,11 +42,11 @@
 | `v8_m1_hdl_v1.json`（+`_app.yaml`/`_task.json`） | 活（夹具，三件均未追踪 ignored 面） | `local_native/tests/test_support_assoc.py:112`、`test_support_assoc_outlet.py:21`（缺则 SkipTest 8 例）；`fixtures/map_combos/m1_{synth,slam}.json:6-7`；`scripts/verify/p4_nav_hdl.sh:22` 默认 APP |
 | `v8_m1_hdl_v2.json` | 活（图谱默认/夹具） | `fixtures/graphs/graph_3d_m2_lio_*.yaml`、`graph_3d_m1_hdl_*.yaml` 的 `map_json` 默认 |
 | `m2_support_est_v1_task.json` | 活（夹具 task） | `fixtures/apps/m2_support_est.yaml`；`scripts/verify/m2_loop_runner.sh` |
-| `m1_world_v2_v1.json`（+`_task.json`/`_app.yaml`） | 活（2026-12-12 重采转换） | registry `m1_world_v2` v1；源 `collections/m1_world_v2_20261211_165645/scan.pcd`，`map_anchor T=0,0,0.45,0,15°`（pitch 入 `source.uri`）；1 面 + 106 障碍 |
-| `m1_world_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `m1_world` v1；源 `collections/m1_world_20261211_175756/scan.pcd`；1 面 + 415 障碍 |
-| `nist_stairs_120_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_recol` v1；源 `collections/nist_stairs_120_20261211_180200/scan.pcd`；10 面（地面＋5 级踏面；多数级分两块、最高一级单块） |
+| `m1_world_v2_v1.json`（+`_task.json`/`_app.yaml`） | 活（2026-12-12 重采转换） | registry `m1_world_v2` v1；源旧 `collections/m1_world_v2_20261211_165645/scan.pcd`（旧 PCD 已删 2026-12-22），`map_anchor T=0,0,0.45,0,15°`（pitch 入 `source.uri`）；1 面 + 106 障碍 |
+| `m1_world_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `m1_world` v1；源旧 `collections/m1_world_20261211_175756/scan.pcd`（旧 PCD 已删 2026-12-22）；1 面 + 415 障碍 |
+| `nist_stairs_120_recol_v1.json`（+`_task.json`/`_app.yaml`） | 活（同上） | registry `nist_stairs_120_recol` v1；源旧 `collections/nist_stairs_120_20261211_180200/scan.pcd`（旧 PCD 已删 2026-12-22）；10 面（地面＋5 级踏面；多数级分两块、最高一级单块） |
 | `nist_stairs_120_s020x170_recol_v1.json`（+`_task.json`/`_app.yaml`） | 旧几何·保留追溯 | registry v1；源旧 collection `…_180449/scan.pcd`（z-scale 0.51 压平几何，**读数已作废**；采集目录已清理，归档存 `/home/jack/ros1-slam-archive/maps/…_180449/`） |
-| `nist_stairs_120_s020x170_recol_v2.json`（+`_task.json`/`_app.yaml`） | 活（2026-12-13 踢面恢复重建） | registry v2；源新 collection `…_20261213_222215/scan.pcd`；6 面（地面＋5 级踏面 0.23–1.00 m；`model.sdf` z-scale 恢复 1.0） |
+| `nist_stairs_120_s020x170_recol_v2.json`（+`_task.json`/`_app.yaml`） | 活（2026-12-13 踢面恢复重建） | registry v2；源旧 collection `…_20261213_222215/scan.pcd`（旧 PCD 已删 2026-12-22）；6 面（地面＋5 级踏面 0.23–1.00 m；`model.sdf` z-scale 恢复 1.0） |
 | `legacy/` | 死件归档 | 见 §3 |
 
 ## 3. `generated/legacy/`（死件归档，只进不出）
@@ -128,12 +128,8 @@
   Rz·Ry 顺序，pitch 进入 `source.uri`）转成 map 系支撑面图并登记为正式 `map_id`；
   `HDL` 的 `map_name` 默认仍未设置。
 - **世界收敛**（2026-12-15，T-20261215-07）：Console 只保留缩放件 `nist_stairs_120_s020x170` 为唯一 NIST 世界/导航夹具；原始 `nist_stairs_120.world` 降 legacy 按需对照（文件保留供复算），`gazebo_sim` 原 9 个 `stair_lab_*` 单变量世界转为离线预检夹具，展示面合并为统一测试场 `test_yard.world`。
-- **采集证据区 `collections/`**（2026-12-11 起，MAP-REC-01/02）：按世界重采的 PCD＋manifest＋
-  bag 指针三件绑定；`manifest.json` 记世界路径/sha、采集时相、PCD sha/POINTS/字节、
-  bag 归档绝对路径/sha/字节与代际指纹；bag 放外部归档（`/home/jack/ros1-slam-archive/maps/`）
-  不入 Git；先作为证据，经主理人裁定后才登记为正式 `map_id`。
-  现有：`m1_world_v2_20261211_165645`、`m1_world_20261211_175756`、
-  `nist_stairs_120_20261211_180200`、`nist_stairs_120_s020x170_20261213_222215`；
-  失败轮 `m1_world_v2_20261211_165207_failed_motion`（原件保留）。
-  旧 `nist_stairs_120_s020x170_20261211_180449` 已按 T-20261213-04 清理（bag/PCD/readings
-  归档于 `/home/jack/ros1-slam-archive/maps/nist_stairs_120_s020x170_20261211_180449/`）。
+- **PCD 地图目录 `collections/`**（2026-12-22 起）：按仿真场景分组为
+  `data/maps/collections/<世界>/<mapYYYYMMDDNN>/`（如 `collections/m1_world/map2026121101` 表示
+  2026-12-01 该世界第 1 张图），每张图目录内含 `map.pcd` 与 `info.json`（世界/世界文件、PCD 名、
+  sha256/点数/字节、采集时间、来源/工具、frame_transform 等）；Console 建图任务结束时自动按此格式保存。
+  旧版 `collections/<世界>_<时间戳>/` 目录及归档 PCD 已按用户 2026-12-22 指令全部删除，后续按新格式重建。

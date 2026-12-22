@@ -21,7 +21,7 @@ bash subprojects/console/console/start_agent.sh --start
 2026-12-20 起收敛（T-20261220-01 · Console 仅面向 x86 仿真测试）：
 - **删除公开作业栈与真机入口**：页面移除⑤作业栈页签及 stack 列表/日志/启停 UI；后端删除 `/api/stacks*` GET/POST 路由、`public_stack`、`local_only` 黑名单分支与 `goal_authority` 栈守卫；`stacks.json` 裁剪为内部 x86 仿真配置（`sim_m1`/`mapping_save`/`mapping_drive`/`stairstudy`/`sim_nist_s020x170`/`voxel_stream`/`loc_sim_hdl`/`bag_record`；2026-12-22 增 `mapping_drive` 供 m1 走廊建图自动行驶），`ALLOWED_CONTAINERS` 仅 `ros1-slam-sim-viz`；`scan_real`（真机 L2）、`scan_flat`/`scan_ramp`、`mapping_m1`、`safety_mux`、`bt_console` 从 Console 退出（底层 launch/脚本仍保留，真机走作业单）。
 - **能力并入固定任务**：①固定任务新增 `sim_world_test_yard`（stairstudy/test_yard 观察）、`sim_world_nist_s020x170`（NIST 世界观察，仅世界）、`loc_sim_hdl`（HDL 仿真定位观察）；参数 `duration_s`（5..300 s）+ 按能力提供 `record_bag`/`voxel_stream`；任务到期自动按反序停止并落 `scenario_runs/<run>/result.json` 与日志，不判正式 PASS。
-- **自由测试按意图拆分（2026-12-22）**：②自由场景拆为「自由导航测试」「自由建图测试」「自由定位测试」三张独立卡片，后端 `flow=free` 强制显式 `test_type=navigation|mapping|localization`，各类型独立字段校验与执行逻辑（`navigation` → `two_floor` BT 场景；`mapping` → `sim_m1 + mapping_save`（可选世界；`m1_world`/`m1_world_v2` 追加 `mapping_drive`）建图并保存 super_lio 原始 PCD 到 `data/console/saved_maps/archive/`，可勾选 bag/体素；`localization` 暂无适配器，统一拒绝且界面禁用按钮/参数）；`/api/tasks/catalog` 的 `free` 改为 `test_types/navigation/mapping/localization` 分区，旧的 `flow=free + task_type=tool` 载荷被拒绝。Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改。
+- **自由测试按意图拆分（2026-12-22）**：②自由场景拆为「自由导航测试」「自由建图测试」「自由定位测试」三张独立卡片，后端 `flow=free` 强制显式 `test_type=navigation|mapping|localization`，各类型独立字段校验与执行逻辑（`navigation` → `two_floor` BT 场景；`mapping` → `sim_m1 + mapping_save`（可选世界；`m1_world`/`m1_world_v2` 追加 `mapping_drive`）建图并保存 super_lio 原始 PCD 到 `data/maps/collections/<世界>/<mapYYYYMMDDNN>/`（`map.pcd` + `info.json`），可勾选 bag/体素；`localization` 暂无适配器，统一拒绝且界面禁用按钮/参数）；`/api/tasks/catalog` 的 `free` 改为 `test_types/navigation/mapping/localization` 分区，旧的 `flow=free + task_type=tool` 载荷被拒绝。Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改。
 - **范围**：Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
 
 2026-12-19 起新增（T-20261219-03）：
@@ -39,8 +39,8 @@ bash subprojects/console/console/start_agent.sh --start
       建图/定位/全局/局部算法、BT 树与可视化，下发 `test_type=navigation`；目标点也可在左侧与场景匹配的
       支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。自由/固定 `two_floor` 可用场景默认绑定 traversability view，使全局 route 接到 `local_native`（`route_execution`）；`local_native` 选 waypoint 时跳过 body-sweep 被 view 拒绝或落入静态障碍膨胀包络的点；`app_runner` 对持续 `E_LOCAL_NO_ROUTE`/`E_TRAV_VIEW_BLOCKED` 等拒绝在 2s 后提前失败，不再空等 app timeout。
     - 自由建图测试：建图配置（当前 `mapping_save`）、仿真世界、运行时长、bag/体素；无初始点/目标点/算法/BT，下发
-      `test_type=mapping`，执行 `sim_m1 + mapping_save`（`m1_world`/`m1_world_v2` 追加 `mapping_drive` 自动前进 2.5 m 后掉头返回），停机归档原始 PCD 到 `data/console/saved_maps/archive/` 并写 sidecar 元数据。
-      页面独立「PCD 地图」卡片提供「归档 PCD → 转为导航地图」：`POST /api/maps/convert` 调用 `map_from_pcd.py` 离线转成 support_map、登记 `data/maps/registry.json`、生成 `_bt_app.yaml` 并刷新地图库；转换后的 `selfbuilt_*` 场景出现在自由导航测试中，
+      `test_type=mapping`，执行 `sim_m1 + mapping_save`（`m1_world`/`m1_world_v2` 追加 `mapping_drive` 自动前进 2.5 m 后掉头返回），停机自动保存到 `data/maps/collections/<世界>/mapYYYYMMDDNN/`，含 `map.pcd` 与 `info.json`（如 2026-12-01 第 1 张为 `collections/m1_world/map2026121101`）。
+      页面独立「PCD 地图」卡片提供「PCD 地图 → 转为导航地图」：`POST /api/maps/convert` 读取所选 `<世界>/<mapYYYYMMDDNN>` 的 `info.json`/`map.pcd`，调用 `map_from_pcd.py` 离线转成 support_map、登记 `data/maps/registry.json`、生成 `_bt_app.yaml` 并刷新地图库；转换后的 `selfbuilt_*` 场景出现在自由导航测试中，
       走 `kind=mapped_app`（仅 `prebuilt_map/carrier/support/local_native`）由 `app_runner.py` 执行 BT 导航。`open.world` 等两层世界保留 0.10 m 近地面吸收以保留 0.11 m 台阶；自建地图只在本地生成、不入 Git。
     - 自由定位测试：当前无通用适配器（`loc_sim_hdl` 仅为固定观察栈且 R5-01 发散阻塞在册），界面按钮/参数禁用，
       后端对 `test_type=localization` 明确拒绝；待适配器与判据确认后启用，可在①固定测试任务运行 `loc_sim_hdl` 观察。
@@ -114,7 +114,7 @@ bash subprojects/console/console/start_agent.sh --start
 | 内部配置 | 对应任务 | 说明 |
 | --- | --- | --- |
 | `sim_m1` | 自由建图测试 `mapping_save` | m1_world + lidar/carrier，mapping_save 的前置 world |
-| `mapping_save` | ②自由建图测试 `mapping_save` | super_lio 默认，就绪判据含 `/cloud_registered` 实际消息；停机由适配层导出并保存原始 PCD 到 `data/console/saved_maps/archive/` |
+| `mapping_save` | ②自由建图测试 `mapping_save` | super_lio 默认，就绪判据含 `/cloud_registered` 实际消息；停机由适配层导出并由任务归档到 `data/maps/collections/<世界>/mapYYYYMMDDNN/`（`map.pcd` + `info.json`） |
 | `mapping_drive` | ②`mapping_save`（仅 `m1_world`/`m1_world_v2`） | `/sim/odom_gt` 闭环前进 2.5 m 后掉头返回；停止时发零速，于 LIO 前停止 |
 | `stairstudy` | ①`sim_world_test_yard` | 统一测试场 `test_yard`（8 件单资产同场），可观察/录包（雷达话题 `/livox/lidar`）；不支持服务端体素 |
 | `sim_nist_s020x170` | ①`sim_world_nist_s020x170` | NIST 楼梯 120 缩放世界，world-only，不含机器人/雷达，不支持 bag/voxel |
@@ -163,15 +163,15 @@ bash subprojects/console/console/start_agent.sh --start
 - **地图生成/存图归属**：地图库由 `ops/build_world_scenes.py` + `ops/build_maps_index.py` 从
   `world_registry.json` 与 `data/maps/registry.json` 的 `selfbuilt_*` 条目重新生成（页面“刷新地图库”调 agent `/api/maps/refresh` 重跑索引）。
   「② 自由场景测试」的自由建图测试 `mapping_save`（super_lio 默认）停机时由 `super_lio_adapter`
-  导出原始 PCD 到 `data/console/saved_maps/` 并归档到 `archive/map_<时间>.pcd`（Console 自有目录；
-  不依赖上游 save_map；不写 `data/maps` 受管面、不自动进规划地图库；不再有常驻 `mapping_save` 栈）。
-- **自建地图转换与导航（2026-12-22）**：`GET /api/maps/pcds` 列出归档 PCD（含 sidecar 世界/工具元数据）；
-  `POST /api/maps/convert` 以选中 world 调用容器内 `map_from_pcd.py`：`--pcd-frame camera_init
+  导出原始 PCD 到 `data/console/saved_maps/mapping_save.pcd` 暂存，任务结束时由 Console 移到
+  `data/maps/collections/<世界>/mapYYYYMMDDNN/`（`map.pcd` + `info.json`；不依赖上游 save_map、不自动登记规划 registry；不再有常驻 `mapping_save` 栈）。
+- **自建地图转换与导航（2026-12-22）**：`GET /api/maps/pcds` 列出 `data/maps/collections/<世界>/mapYYYYMMDDNN/` 中的 PCD 地图（名校验 `mapYYYYMMDDNN`，每日每世界两位序号）；
+  `POST /api/maps/convert` 按选中 PCD 地图 `info.json` 的 `world_file` 调用容器内 `map_from_pcd.py`（`--world` 若传必须与目录世界一致）：`--pcd-frame camera_init
   --frame-transform 0,0,0.45,0,15.0 --fill-start 0,0 --fill-gap-radius 0.25`（支撑面形态学闭运算填补稀疏建图地面空隙）、
   m1 平地世界 `--absorb-near-floor 0.30`、其它世界 `0.10`、`--obstacle-mode full --z-align --register`；
   生成 `data/maps/generated/selfbuilt_*_v1.json/_task.json/_app.yaml` 与 `_bt_app.yaml`，更新 registry 的 `selfbuilt/world/task/bt_app` 字段并刷新 maps.json 预览。
   自由导航目录追加 `selfbuilt_*` 场景；`prepare_dispatch` 仅接受 `prebuilt_map/carrier/support/local_native`，由 `dispatch_mapped_app` 拷贝/覆盖当次 task+app 后调用 `app_runner.py`（BT 图与 `navigation_bt.yaml`，`map_registry` 解析新地图与 registry）。预览图按地图 `origin` 对齐任意非对称网格。
-  `GET /api/maps/pcd-catalog` 按对应 Gazebo 地图分组列出 `data/maps/collections/*/manifest.json` 的 collection PCD 与 `data/console/saved_maps/archive/` 归档 PCD（含本地绝对路径、目录、点数/字节/来源）；无 sidecar world 的旧归档归入 `_archive`。页面「PCD 地图」卡片的「PCD 目录」展示各组本地路径/目录与复制按钮，本地 Foxglove 桌面版可直接 Open file 打开这些 PCD，Foxglove 指引同步说明。
+  `GET /api/maps/pcd-catalog` 按对应 Gazebo 地图分组列出 `data/maps/collections/<世界>/mapYYYYMMDDNN/map.pcd`（含本地绝对路径、目录、点数/字节/来源/`info.json`）；空目录返回 `worlds: []`。页面「PCD 地图」卡片的「PCD 目录」展示各组本地路径/目录与复制按钮，本地 Foxglove 桌面版可直接 Open file 打开这些 PCD，Foxglove 指引同步说明。
   边界：只验证 x86 仿真（m1 走廊实测建图→转换→导航到达），真机/ARM NOT_RUN；转换参数为当前默认值，其他世界/几何需现场复核；自建产物在本地 `data/maps/generated`（Git 忽略），不自动提交。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；
   `scripts/ops/regrid_map.py` 仍保留为既有离线 CLI（非页面/agent 消费者，README 此处说明）。
