@@ -23,7 +23,7 @@ for path in (
         sys.path.insert(0, str(path))
 
 from test_planner_integration import PROFILE, POLICY, cell
-from navigation_traversability import map_v1
+from navigation_traversability import map_v1, live
 import support_map as rep
 import support_planner
 import route_contract
@@ -251,6 +251,38 @@ class ScanBridgeContractTests(unittest.TestCase):
                 'map_id': 'trav_map', 'map_version': 1, 'stamp': stamp,
                 'unknown_policy': 'keep_unknown', 'validity': {'max_age_s': 10.0},
                 'cells': cells}
+
+    def _snapshot_message(self, version=1, generation='gen-1', omit=(), unknown=()):
+        raw = self._live_msg(0.0, omit)
+        unknown = set(unknown)
+        for row in raw['cells']:
+            if (row['surface_id'], row['ix'], row['iy']) in unknown:
+                row['unknown'] = True
+        raw['tf'] = {'source_frame': 'map', 'target_frame': 'map'}
+        capability = (self.view.get('capability') or {}).get('capability_version')
+        return live.build_live_snapshot(
+            raw, generation, capability_version=capability, snapshot_version=version)
+
+    def _heartbeat_message(self, snapshot, stamp, seq, validity=None, fault=None):
+        return live.build_live_heartbeat(
+            snapshot, stamp, seq, validity=validity or {'max_age_s': 10.0},
+            fault=fault)
+
+    def _send_live_protocol(self, ros, snapshot, stamp, seq=1):
+        ros.subs['/nav/local/terrain_observation_snapshot'](
+            _String(data=json.dumps(snapshot)))
+        ros.subs['/nav/local/terrain_observation'](
+            _String(data=json.dumps(self._heartbeat_message(snapshot, stamp, seq))))
+
+    def _setup_snapshot_task(self, ros, seq=1, snapshot=None, hb_seq=1):
+        snapshot = snapshot or self._snapshot_message()
+        stamp = _Time.clock[0]
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, seq))
+        self._send_live_protocol(ros, snapshot, stamp, hb_seq)
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(seq))))
+        ros.subs['/planning/bspline'](self._bspline(seq=seq))
+        return snapshot
 
     def _identity(self, seq, revision=1, request_id=None):
         return {'request_id': request_id or 'r%d' % seq,
@@ -705,6 +737,165 @@ class ScanBridgeContractTests(unittest.TestCase):
         ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
         self.assertEqual(self._status(ros)['reason'], 'track')
         self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+
+    def test_snapshot_heartbeat_late_subscriber_waits_then_tracks(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        snapshot = self._snapshot_message()
+        stamp = _Time.clock[0]
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
+        ros.subs['/nav/local/terrain_observation'](
+            _String(data=json.dumps(self._heartbeat_message(snapshot, stamp, 1))))
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
+        ros.subs['/planning/bspline'](self._bspline(seq=1))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        ros.subs['/nav/local/terrain_observation_snapshot'](
+            _String(data=json.dumps(snapshot)))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_heartbeat_does_not_renew_cloud_freshness_or_1s_gate(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        snapshot = self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        old_time = _Time.clock[0]
+        try:
+            _Time.clock[0] = old_time + 1.2
+            ros.subs['/nav/local/pose'](self._pose())
+            ros.subs['/nav/local/localization_ok'](_Bool(True))
+            ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+                self._heartbeat_message(snapshot, _Time.clock[0], 2))))
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            self.assertEqual(self._status(ros)['reason'], 'E_TRAV_INPUT_STALE')
+            self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        finally:
+            _Time.clock[0] = old_time
+
+    def test_stale_replay_heartbeat_ignored_and_version_mismatch_holds(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        snapshot = self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        stamp = _Time.clock[0]
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp + 0.05, 2))))
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp, 1))))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        bad = self._heartbeat_message(snapshot, stamp + 0.1, 3)
+        bad['snapshot_version'] = 99
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(bad)))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_single_cell_snapshot_change_blocks_old_geometry_reuse(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        snapshot = self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        stamp = _Time.clock[0]
+        changed = self._snapshot_message(version=2, unknown={('floor', 4, 4)})
+        ros.subs['/nav/local/terrain_observation_snapshot'](
+            _String(data=json.dumps(changed)))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(changed, stamp + 0.05, 2))))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertTrue(self._status(ros)['stop'])
+        self.assertTrue(self._status(ros)['reason'].startswith('E_TRAV_LIVE'))
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        old = self._heartbeat_message(snapshot, stamp + 0.1, 3)
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(old)))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+
+    def test_6000_cells_100_heartbeats_do_not_rescan_route_or_bspline(self):
+        cells = {(ix, iy) for ix in range(100) for iy in range(60)}
+        mapping = rep.build_support_map(
+            'trav_map', .1, [0., 0., 0.],
+            [{'surface_id': 'floor', 'z_reference': 0.0,
+              'data_uri': 'floor://big',
+              'footprint': {'min_x': 0., 'max_x': 10., 'min_y': 0., 'max_y': 6.},
+              'cells': cells, 'edges': []}],
+            None, {'uri': 'fixture://trav_map', 'sha256': 'a' * 64})
+        obs_cells = [cell('floor', ix, iy, 0.0) for ix, iy in sorted(cells)]
+        obs = {'observation_id': 'obs-flat', 'source': 'fixture', 'frame': 'map',
+               'map_id': 'trav_map', 'map_version': 1, 'stamp': 999.0,
+               'unknown_policy': 'keep_unknown',
+               'validity': {'max_age_s': 100000.0}, 'cells': obs_cells}
+        self.mapping = mapping
+        self.view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                        scenario='x86_sim_fixture', now=1000.0)
+        self.view_path = Path(self.tmp.name) / 'view_big.json'
+        self.view_path.write_bytes(map_v1.canonical_bytes(self.view))
+        self.map_payload = json.dumps(self.mapping, separators=(',', ':'))
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        snapshot = self._snapshot_message()
+        stamp = _Time.clock[0]
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(5.45, .45, 0.0, 1))
+        route = self._route(1, goal=(5.45, .45, 0.0))
+        ros.subs['/nav/local/route'](_String(data=json.dumps(route)))
+        path_xyz = [(p['xyz'][0], p['xyz'][1], p['xyz'][2]) for p in route['path']]
+        bspline_points = [path_xyz[0], path_xyz[len(path_xyz) // 2], path_xyz[-1]]
+        ros.subs['/planning/bspline'](self._bspline(seq=1, points=bspline_points))
+        self._send_live_protocol(ros, snapshot, stamp, 1)
+        self._fresh_inputs(ros)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        calls = {'evaluate': 0, 'live_path': 0, 'view_path': 0}
+        original_eval = live.evaluate_live
+        original_live_path = bridge.live_path_error
+        original_view_path = bridge.view_path_error
+
+        def counted_eval(*args, **kwargs):
+            calls['evaluate'] += 1
+            return original_eval(*args, **kwargs)
+
+        def counted_live_path(*args, **kwargs):
+            calls['live_path'] += 1
+            return original_live_path(*args, **kwargs)
+
+        def counted_view_path(*args, **kwargs):
+            calls['view_path'] += 1
+            return original_view_path(*args, **kwargs)
+
+        live.evaluate_live = counted_eval
+        bridge.live_path_error = counted_live_path
+        bridge.view_path_error = counted_view_path
+        try:
+            started = time.perf_counter()
+            for index in range(100):
+                heartbeat_stamp = stamp + (index + 1) * 0.001
+                ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+                    self._heartbeat_message(snapshot, heartbeat_stamp, index + 2))))
+                self._fresh_inputs(ros)
+                ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+                self.assertEqual(self._status(ros)['reason'], 'track')
+            elapsed = time.perf_counter() - started
+        finally:
+            live.evaluate_live = original_eval
+            bridge.live_path_error = original_live_path
+            bridge.view_path_error = original_view_path
+        self.assertEqual(calls, {'evaluate': 0, 'live_path': 0, 'view_path': 0})
+        print('scan_bridge_snapshot_timing cells=6000 heartbeats=100 '
+              'evaluate_calls=%d route_live_calls=%d view_path_calls=%d elapsed_s=%.6f'
+              % (calls['evaluate'], calls['live_path'], calls['view_path'], elapsed))
 
 
 

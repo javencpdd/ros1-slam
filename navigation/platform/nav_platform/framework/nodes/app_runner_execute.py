@@ -35,6 +35,51 @@ from nav_platform.assembly import safety  # noqa: E402
 from app_runner_prepare import _prepare_app, dry_run, resolve_sim_launch, prepare_execution
 
 
+def _live_protocol_module():
+    try:
+        from navigation_traversability import live
+        return live
+    except ModuleNotFoundError:
+        for _p in Path(__file__).resolve().parents:
+            cand = _p / 'navigation/algorithms/common/traversability'
+            if cand.is_dir():
+                sys.path.insert(0, str(cand))
+                break
+        from navigation_traversability import live
+        return live
+
+
+class LiveFixturePublisher:
+    """Emit a latched geometry snapshot only on first/changed geometry and a light heartbeat."""
+
+    def __init__(self, protocol, template, publisher_generation,
+                 capability_version=None):
+        self.protocol = protocol
+        self.template = template
+        self.publisher_generation = publisher_generation
+        self.capability_version = capability_version
+        self.snapshot = None
+        self.digest = None
+        self.version = 0
+        self.seq = 0
+
+    def next_messages(self, stamp):
+        digest = self.protocol.geometry_digest(self.template)
+        snapshot_message = None
+        if self.snapshot is None or digest != self.digest:
+            self.version += 1
+            self.snapshot = self.protocol.build_live_snapshot(
+                self.template, self.publisher_generation,
+                capability_version=self.capability_version,
+                snapshot_version=self.version)
+            self.digest = digest
+            snapshot_message = self.snapshot
+        self.seq += 1
+        heartbeat = self.protocol.build_live_heartbeat(
+            self.snapshot, stamp, self.seq, validity=self.template.get('validity'))
+        return {'snapshot': snapshot_message, 'heartbeat': heartbeat}
+
+
 def _mission_token(value):
     """任务 id → 合法身份串 [A-Za-z0-9_.:-]{1,64}。
 
@@ -507,9 +552,13 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
         if fixture_inputs:
             obstacle_pub = rospy.Publisher('/nav/local/obstacles', String, queue_size=2)
             hold_pub = rospy.Publisher('/robot/supervisor/hold', Bool, queue_size=2, latch=True)
-        live_template, live_pub = None, None
+        live_template, live_pub, live_snapshot_pub = None, None, None
+        live_protocol = None
+        live_generation = None
+        live_capability_version = None
         if fixture_inputs and traversability_view:
             try:
+                live_protocol = _live_protocol_module()
                 view_value = json.loads(Path(traversability_view).read_text(encoding='utf-8'))
                 live_cells = []
                 for layer in view_value.get('layers') or []:
@@ -525,6 +574,8 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                                 item[key] = cell_v[key]
                         live_cells.append(item)
                 src_map = ((view_value.get('source') or {}).get('support_map') or {})
+                live_capability_version = (view_value.get('capability') or {}).get(
+                    'capability_version')
                 live_template = {
                     'observation_id': 'simulation-fixture-live',
                     'source': 'simulation_fixture_static_geometry_heartbeat',
@@ -537,20 +588,32 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                            'target_frame': src_map.get('frame') or 'map'},
                     'cells': live_cells,
                 }
-                live_pub = rospy.Publisher('/nav/local/terrain_observation', String, queue_size=2)
+                live_generation = 'app-runner-%d-%d' % (os.getpid(), time.time_ns())
+                heartbeat_topic = live_protocol.DEFAULT_LIVE_OBSERVATION_TOPIC
+                snapshot_topic = live_protocol.snapshot_topic_for(heartbeat_topic)
+                live_pub = rospy.Publisher(heartbeat_topic, String, queue_size=2)
+                live_snapshot_pub = rospy.Publisher(snapshot_topic, String,
+                                                    queue_size=1, latch=True)
             except Exception as error:  # noqa: BLE001
                 raise RuntimeError('live observation fixture unavailable: %s' % error)
         live_last = [0.0]
+        live_fixture_publisher = (
+            LiveFixturePublisher(live_protocol, live_template, live_generation,
+                                 capability_version=live_capability_version)
+            if live_protocol is not None and live_template is not None else None)
         def publish_live_fixture():
-            if live_pub is None or live_template is None:
+            if live_pub is None or live_fixture_publisher is None:
                 return
             now_real = time.monotonic()
             if now_real - live_last[0] < 1.0:
                 return
             live_last[0] = now_real
-            payload = dict(live_template)
-            payload['stamp'] = rospy.Time.now().to_sec()
-            live_pub.publish(String(data=json.dumps(payload, ensure_ascii=False, separators=(',', ':'))))
+            messages = live_fixture_publisher.next_messages(rospy.Time.now().to_sec())
+            if messages['snapshot'] is not None:
+                live_snapshot_pub.publish(String(data=json.dumps(
+                    messages['snapshot'], ensure_ascii=False, separators=(',', ':'))))
+            live_pub.publish(String(data=json.dumps(
+                messages['heartbeat'], ensure_ascii=False, separators=(',', ':'))))
 
         def signed(xyz):
             message = PoseStamped()

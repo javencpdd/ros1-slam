@@ -2,6 +2,7 @@
 import copy
 import math
 import sys
+import time
 import types
 import unittest
 from pathlib import Path
@@ -19,7 +20,7 @@ sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/trajectory_validatio
 sys.path.insert(0, str(ROOT / 'navigation/robots/capability'))
 sys.path.insert(0, str(ROOT / 'navigation/platform/nav_platform/src'))
 
-from navigation_traversability import map_v1
+from navigation_traversability import map_v1, live
 from navigation_traversability.live import evaluate_live, live_route_check
 from navigation_traversability.live import evaluate_live as live_evaluate
 import support_map as rep
@@ -288,6 +289,70 @@ class LocalViewTests(unittest.TestCase):
                          'E_TRAV_LIVE_HOLD')
         self.assertTrue(shared['stop_latched'])
 
+
+
+    def test_live_snapshot_feed_reuses_geometry_but_fault_still_latches_route(self):
+        mapping = two_layer_map()
+        obs = observation([cell('low', 0, 0, 0.0, step_height_m=.11),
+                           cell('high', 0, 0, .11, step_height_m=.11)],
+                          validity={'max_age_s': 1000.0})
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        identity = {'request_id': 'r1', 'mission_id': 'm1', 'task_id': 't1',
+                    'session_id': 's1', 'sender': '/test', 'robot_id': 'lite3',
+                    'capability_version': view['capability']['capability_version'],
+                    'map_id': 'trav_map', 'map_version': 1, 'goal_seq': 1,
+                    'execution_generation': 1, 'created_at': 1.0,
+                    'reference_type': 'path'}
+        route = route_contract.support_reference(
+            support_planner.plan(mapping, (.05, .05, 0.0), (.05, .05, .11),
+                                 traversability_map=view),
+            mapping, identity)
+        route.update(validity={'valid_from': 0.0, 'valid_until': 2000.0})
+        geometry = {'observation_id': 'live-feed', 'source': 'fixture',
+                    'frame': 'map', 'map_id': 'trav_map', 'map_version': 1,
+                    'unknown_policy': 'keep_unknown',
+                    'tf': {'source_frame': 'map', 'target_frame': 'map'},
+                    'cells': [cell('low', 0, 0, 0.0, step_height_m=.11),
+                              cell('high', 0, 0, .11, step_height_m=.11)]}
+        snapshot = live.build_live_snapshot(
+            geometry, 'gen-local',
+            capability_version=view['capability']['capability_version'],
+            snapshot_version=1)
+        feed = live.LiveObservationFeed(view)
+        feed.on_snapshot(snapshot)
+        first = feed.on_heartbeat(live.build_live_heartbeat(
+            snapshot, 1000.0, 1, validity={'max_age_s': 10.0}), 1000.5)
+        self.assertEqual(first['evaluation']['status'], 'ready')
+        config = native.Config(max_step_m=.12, max_slope_deg=15.0)
+        shared = {'map': mapping, 'map_version': 1, 'generation': 0, 'goal': None,
+                  'mission_id': 0, 'path_revision': 0, 'waypoint_index': 0,
+                  'exec_gen': 0, 'revoked_mission': -1, 'reference': None,
+                  'last_error': 'ok', 'route_execution': True,
+                  'route_capability': route['capability'],
+                  'traversability_view': view,
+                  'require_traversability_view': True,
+                  'require_live_terrain': True,
+                  'live_evaluation': first['evaluation'],
+                  'live_wall_at': time.monotonic(), 'live_wall_lease': 10.0}
+        self.assertTrue(route_execution.accept_route(
+            shared, route, 1000.5, lambda s, xyz, meta=None: s.update(goal=xyz) or True,
+            config), shared.get('reference_error'))
+        self.assertIsNone(route_execution.check_active_route(shared, 1000.6))
+        reused = feed.on_heartbeat(live.build_live_heartbeat(
+            snapshot, 1000.7, 2, validity={'max_age_s': 10.0}), 1000.7)
+        self.assertTrue(reused['reused'])
+        shared['live_evaluation'] = reused['evaluation']
+        self.assertIsNone(route_execution.check_active_route(shared, 1000.8))
+        faulted = feed.on_heartbeat(live.build_live_heartbeat(
+            snapshot, 1000.9, 3, validity={'max_age_s': 10.0},
+            fault={'packet_lost': True, 'fault_reason': 'packet_gap'}), 1000.9)
+        self.assertEqual(faulted['evaluation']['status'], 'hold')
+        shared['live_evaluation'] = faulted['evaluation']
+        self.assertEqual(route_execution.check_active_route(shared, 1001.0),
+                         'E_TRAV_LIVE_HOLD')
+        self.assertTrue(shared['stop_latched'])
+        self.assertEqual(feed.evaluate_calls, 1)
 
 
 class L1RegressionIntegrationTests(unittest.TestCase):

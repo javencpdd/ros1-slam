@@ -79,7 +79,7 @@ TRAVERSABILITY_PARAM_NAMES = (
     'traversability_view_json', 'traversability_profile_json',
     'traversability_policy_json', 'traversability_scenario',
     'traversability_target', 'execution_domain', 'require_traversability_view',
-    'require_live_terrain', 'live_observation_topic')
+    'require_live_terrain', 'live_observation_topic', 'live_snapshot_topic')
 PCT_GLOBAL_PARAMS = {'map_topic', 'start_topic', 'goal_topic', 'path_topic',
                      'route_topic', 'status_topic', 'map_frame', 'budget',
                      'min_clearance_m', 'robot_radius_m', 'robot_height_m',
@@ -326,12 +326,20 @@ def apply_traversability_view(graph, root, view_json, profile_json, policy_json,
     globals_[0]['params']['route_validity_s'] = 600.0
     local.setdefault('params', {}).update(common)
     for inst in instances.values():
-        topic = (inst.get('params') or {}).get('live_observation_topic')
+        params = inst.get('params') or {}
+        topic = params.get('live_observation_topic')
         if topic not in (None, '/nav/local/terrain_observation'):
             raise config.FrameworkError(
                 'E_TRAV_PREFLIGHT',
                 'live observation topic mismatch: runner publishes '
                 '/nav/local/terrain_observation, graph requests %r' % (topic,))
+        snapshot_topic = params.get('live_snapshot_topic')
+        if snapshot_topic not in (None, '/nav/local/terrain_observation_snapshot'):
+            raise config.FrameworkError(
+                'E_TRAV_PREFLIGHT',
+                'live snapshot topic mismatch: runner publishes '
+                '/nav/local/terrain_observation_snapshot, graph requests %r'
+                % (snapshot_topic,))
     return view
 
 

@@ -7,6 +7,8 @@ missing/stale/unknown live evidence is not passable until fresh complete
 evidence is supplied.
 """
 import copy
+import hashlib
+import json
 import math
 
 from .map_v1 import (MapError, ViewIndex, evaluate_cell, validate_view,
@@ -15,6 +17,452 @@ from .map_v1 import (MapError, ViewIndex, evaluate_cell, validate_view,
 
 LIVE_REQUIRED = ('step_height_m', 'slope_deg', 'roughness_m',
                  'overhead_clearance_m', 'support_width_m')
+
+
+SNAPSHOT_SCHEMA = 'terrain_observation_snapshot/v1'
+HEARTBEAT_SCHEMA = 'terrain_observation_heartbeat/v1'
+DEFAULT_LIVE_OBSERVATION_TOPIC = '/nav/local/terrain_observation'
+DEFAULT_LIVE_SNAPSHOT_TOPIC = '/nav/local/terrain_observation_snapshot'
+SNAPSHOT_GEOMETRY_KEYS = ('observation_id', 'source', 'frame', 'map_id',
+                          'map_version', 'unknown_policy', 'tf', 'cells')
+_HEARTBEAT_FAULT_KEYS = ('stale', 'packet_lost', 'clock_regressed', 'fault_reason')
+
+
+def snapshot_topic_for(topic):
+    text = str(topic or DEFAULT_LIVE_OBSERVATION_TOPIC).strip()
+    if not text:
+        text = DEFAULT_LIVE_OBSERVATION_TOPIC
+    return text.rstrip('/') + '_snapshot'
+
+
+def geometry_digest(observation):
+    if not isinstance(observation, dict):
+        raise MapError('E_TRAV_OBSERVATION_INVALID',
+                       'live geometry must be an object')
+    payload = {key: observation.get(key) for key in SNAPSHOT_GEOMETRY_KEYS}
+    try:
+        encoded = json.dumps(payload, sort_keys=True, separators=(',', ':'),
+                             ensure_ascii=False, allow_nan=False).encode('utf-8')
+    except (TypeError, ValueError) as error:
+        raise MapError('E_TRAV_OBSERVATION_INVALID',
+                       'live geometry is not serializable: %s' % error)
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def build_live_snapshot(observation, publisher_generation, capability_version=None,
+                        snapshot_version=1):
+    if not isinstance(observation, dict):
+        raise MapError('E_TRAV_OBSERVATION_INVALID',
+                       'live geometry must be an object')
+    if not isinstance(publisher_generation, str) or not publisher_generation.strip():
+        raise MapError('E_TRAV_LIVE_GENERATION',
+                       'publisher_generation must be a non-empty string')
+    if isinstance(snapshot_version, bool) or not isinstance(snapshot_version, int) \
+            or snapshot_version < 1:
+        raise MapError('E_TRAV_LIVE_VERSION',
+                       'snapshot_version must be a positive integer')
+    if capability_version is None:
+        capability_version = observation.get('capability_version')
+    snapshot = {key: copy.deepcopy(observation.get(key))
+                for key in SNAPSHOT_GEOMETRY_KEYS}
+    snapshot.update({
+        'schema': SNAPSHOT_SCHEMA,
+        'publisher_generation': publisher_generation,
+        'snapshot_version': snapshot_version,
+        'capability_version': capability_version,
+        'snapshot_digest': geometry_digest(observation),
+    })
+    return snapshot
+
+
+def build_live_heartbeat(snapshot, stamp, seq, validity=None, fault=None):
+    if not isinstance(snapshot, dict) or snapshot.get('schema') != SNAPSHOT_SCHEMA:
+        raise MapError('E_TRAV_LIVE_SCHEMA', 'heartbeat requires a geometry snapshot')
+    if isinstance(seq, bool) or not isinstance(seq, int) or seq < 1:
+        raise MapError('E_TRAV_LIVE_ORDER', 'heartbeat seq must be a positive integer')
+    validity = copy.deepcopy(validity or {'max_age_s': 4.0})
+    if not isinstance(validity, dict):
+        raise MapError('E_TRAV_OBSERVATION_INVALID', 'heartbeat validity must be an object')
+    fault = fault or {}
+    heartbeat = {
+        'schema': HEARTBEAT_SCHEMA,
+        'publisher_generation': snapshot.get('publisher_generation'),
+        'snapshot_version': snapshot.get('snapshot_version'),
+        'snapshot_digest': snapshot.get('snapshot_digest'),
+        'capability_version': snapshot.get('capability_version'),
+        'observation_id': snapshot.get('observation_id'),
+        'source': snapshot.get('source'),
+        'frame': snapshot.get('frame'),
+        'map_id': snapshot.get('map_id'),
+        'map_version': snapshot.get('map_version'),
+        'unknown_policy': snapshot.get('unknown_policy'),
+        'stamp': stamp,
+        'validity': validity,
+        'seq': seq,
+        'stale': bool(fault.get('stale', False)),
+        'packet_lost': bool(fault.get('packet_lost', False)),
+        'clock_regressed': bool(fault.get('clock_regressed', False)),
+        'fault_reason': fault.get('fault_reason'),
+    }
+    return heartbeat
+
+
+def _validate_snapshot(view, snapshot):
+    if not isinstance(snapshot, dict):
+        raise MapError('E_TRAV_OBSERVATION_INVALID',
+                       'live geometry snapshot must be an object')
+    if snapshot.get('schema') != SNAPSHOT_SCHEMA:
+        raise MapError('E_TRAV_LIVE_SCHEMA', 'message is not a geometry snapshot')
+    if not isinstance(snapshot.get('publisher_generation'), str) \
+            or not snapshot['publisher_generation'].strip():
+        raise MapError('E_TRAV_LIVE_GENERATION',
+                       'snapshot publisher_generation missing')
+    version = snapshot.get('snapshot_version')
+    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+        raise MapError('E_TRAV_LIVE_VERSION', 'snapshot snapshot_version invalid')
+    _validate_live_observation(view, snapshot)
+    source = view.get('source') or {}
+    static_map = source.get('support_map') or {}
+    if snapshot.get('map_id') != static_map.get('map_id'):
+        raise MapError('E_TRAV_MAP_MISMATCH', 'snapshot map_id differs')
+    if static_map.get('map_version') is not None:
+        try:
+            same_version = int(snapshot.get('map_version')) == int(static_map['map_version'])
+        except (TypeError, ValueError):
+            same_version = False
+        if not same_version:
+            raise MapError('E_TRAV_MAP_MISMATCH', 'snapshot map_version differs')
+    frame = snapshot.get('frame')
+    tf = snapshot.get('tf')
+    if tf is not None and (not isinstance(tf, dict)
+                           or tf.get('source_frame') != frame
+                           or tf.get('target_frame') != frame):
+        raise MapError('E_TRAV_MAP_MISMATCH', 'snapshot TF differs')
+    if not isinstance(snapshot.get('observation_id'), str) \
+            or not snapshot['observation_id'].strip():
+        raise MapError('E_TRAV_LIVE_IDENTITY', 'snapshot observation_id missing')
+    if not isinstance(snapshot.get('source'), str) or not snapshot['source'].strip():
+        raise MapError('E_TRAV_LIVE_IDENTITY', 'snapshot source missing')
+    expected_capability = (view.get('capability') or {}).get('capability_version')
+    if snapshot.get('capability_version') != expected_capability:
+        raise MapError('E_TRAV_LIVE_CAPABILITY',
+                       'snapshot capability_version differs')
+    if not isinstance(snapshot.get('cells'), list):
+        raise MapError('E_TRAV_OBSERVATION_INVALID', 'snapshot cells must be a list')
+    if snapshot.get('snapshot_digest') != geometry_digest(snapshot):
+        raise MapError('E_TRAV_LIVE_DIGEST', 'snapshot geometry digest mismatch')
+
+
+def _fault_fields(raw):
+    fault = raw.get('fault') if isinstance(raw.get('fault'), dict) else {}
+    out = {}
+    for key in _HEARTBEAT_FAULT_KEYS:
+        if key == 'fault_reason':
+            value = raw.get('fault_reason')
+            if value in (None, '') and 'fault_reason' in fault:
+                value = fault.get('fault_reason')
+            out[key] = value
+        else:
+            out[key] = raw.get(key) is True or fault.get(key) is True
+    return out
+
+
+class LiveObservationFeed:
+    """Validate snapshot+heartbeat frames and reuse geometry evaluation.
+
+    Snapshot changes force a new geometry evaluation; repeated heartbeats with
+    the same snapshot reuse the cached evaluation after rechecking TF, map,
+    capability, publisher generation, order, validity and fault flags.
+    """
+
+    def __init__(self, view):
+        self.view = view
+        self.snapshot = None
+        self.publisher_generation = None
+        self.snapshot_version = None
+        self.snapshot_digest = None
+        self.seen_generations = set()
+        self.seen_snapshots = set()
+        self.last_seq = None
+        self.last_stamp = None
+        self.pending_heartbeat = None
+        self.last_heartbeat = None
+        self.evaluation = None
+        self._ready_evaluation = None
+        self._ready_digest = None
+        self.evaluate_calls = 0
+        self.seen_ready = False
+
+    def _stale_error(self, code, detail):
+        error = MapError(code, detail)
+        error.stale_replay = True
+        return error
+
+    def on_snapshot(self, raw):
+        _validate_snapshot(self.view, raw)
+        generation = raw['publisher_generation']
+        version = raw['snapshot_version']
+        digest = raw['snapshot_digest']
+        signature = (generation, version, digest)
+        old_generation = self.publisher_generation
+        old_digest = self.snapshot_digest
+        changed = False
+        if self.snapshot is None:
+            changed = True
+        elif generation == self.publisher_generation:
+            if version < self.snapshot_version:
+                raise self._stale_error('E_TRAV_LIVE_ORDER',
+                                        'older snapshot version')
+            if version == self.snapshot_version:
+                if digest != self.snapshot_digest:
+                    raise MapError('E_TRAV_LIVE_DIGEST',
+                                   'snapshot digest conflicts with version')
+                return {'accepted': True, 'changed': False, 'duplicate': True,
+                        'publisher_generation': generation,
+                        'snapshot_version': version,
+                        'snapshot_digest': digest}
+            changed = True
+        else:
+            if generation in self.seen_generations:
+                raise self._stale_error('E_TRAV_LIVE_ORDER',
+                                        'stale publisher generation')
+            changed = True
+        if changed:
+            self.snapshot = copy.deepcopy(raw)
+            self.publisher_generation = generation
+            self.snapshot_version = version
+            self.snapshot_digest = digest
+            self.seen_generations.add(generation)
+            self.seen_snapshots.add(signature)
+            if generation != old_generation:
+                self.last_seq = None
+                self.last_stamp = None
+                self._ready_evaluation = None
+                self._ready_digest = None
+                self.evaluation = None
+            elif digest != old_digest:
+                self._ready_evaluation = None
+                self._ready_digest = None
+                self.evaluation = None
+            if self.pending_heartbeat is not None:
+                pending = self.pending_heartbeat
+                if (pending.get('publisher_generation') != generation
+                        or pending.get('snapshot_version') != version
+                        or pending.get('snapshot_digest') != digest):
+                    self.pending_heartbeat = None
+        return {'accepted': True, 'changed': changed, 'duplicate': False,
+                'publisher_generation': generation,
+                'snapshot_version': version,
+                'snapshot_digest': digest}
+
+    def _validate_heartbeat_binding(self, raw):
+        if raw.get('schema') != HEARTBEAT_SCHEMA:
+            raise MapError('E_TRAV_LIVE_SCHEMA', 'message is not a heartbeat')
+        if 'cells' in raw:
+            raise MapError('E_TRAV_LIVE_SCHEMA', 'heartbeat must not carry cells')
+        if self.snapshot is None:
+            self.pending_heartbeat = copy.deepcopy(raw)
+            raise MapError('E_TRAV_LIVE_SNAPSHOT_MISSING',
+                           'heartbeat arrived before geometry snapshot')
+        snapshot = self.snapshot
+        generation = raw.get('publisher_generation', raw.get('generation',
+                                                              self.publisher_generation))
+        version = raw.get('snapshot_version', raw.get('version'))
+        digest = raw.get('snapshot_digest', raw.get('digest'))
+        signature = (generation, version, digest)
+        if generation != self.publisher_generation:
+            if generation in self.seen_generations \
+                    or (signature in self.seen_snapshots and signature != (
+                        self.publisher_generation, self.snapshot_version,
+                        self.snapshot_digest)):
+                raise self._stale_error('E_TRAV_LIVE_ORDER',
+                                        'stale publisher generation')
+            raise MapError('E_TRAV_LIVE_GENERATION',
+                           'heartbeat publisher_generation mismatch')
+        if digest != self.snapshot_digest:
+            if signature in self.seen_snapshots:
+                raise self._stale_error('E_TRAV_LIVE_ORDER',
+                                        'stale snapshot digest')
+            raise MapError('E_TRAV_LIVE_DIGEST',
+                           'heartbeat snapshot_digest mismatch')
+        if version != self.snapshot_version:
+            if signature in self.seen_snapshots:
+                raise self._stale_error('E_TRAV_LIVE_ORDER',
+                                        'stale snapshot version')
+            raise MapError('E_TRAV_LIVE_VERSION',
+                           'heartbeat snapshot_version mismatch')
+        expected_capability = (self.view.get('capability') or {}).get('capability_version')
+        if 'capability_version' in raw \
+                and raw.get('capability_version') != expected_capability:
+            raise MapError('E_TRAV_LIVE_CAPABILITY',
+                           'heartbeat capability_version differs')
+        source = self.view.get('source') or {}
+        static_map = source.get('support_map') or {}
+        expected_frame = snapshot.get('frame')
+        if expected_frame != static_map.get('frame'):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'snapshot frame differs')
+        if raw.get('frame') is not None and raw.get('frame') != expected_frame:
+            raise MapError('E_TRAV_MAP_MISMATCH', 'heartbeat frame differs')
+        if raw.get('map_id') is not None and raw.get('map_id') != snapshot.get('map_id'):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'heartbeat map_id differs')
+        if raw.get('map_version') is not None:
+            try:
+                same_version = int(raw.get('map_version')) == int(snapshot.get('map_version'))
+            except (TypeError, ValueError):
+                same_version = False
+            if not same_version:
+                raise MapError('E_TRAV_MAP_MISMATCH',
+                               'heartbeat map_version differs')
+        if raw.get('unknown_policy') is not None \
+                and raw.get('unknown_policy') != snapshot.get('unknown_policy'):
+            raise MapError('E_TRAV_UNKNOWN_AS_FREE',
+                           'heartbeat unknown_policy differs')
+        for key in ('observation_id', 'source'):
+            if raw.get(key) is not None and raw.get(key) != snapshot.get(key):
+                raise MapError('E_TRAV_LIVE_IDENTITY',
+                               'heartbeat %s differs from snapshot' % key)
+        raw_tf = raw.get('tf')
+        if raw_tf is not None and (not isinstance(raw_tf, dict)
+                                   or raw_tf.get('source_frame') != expected_frame
+                                   or raw_tf.get('target_frame') != expected_frame):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'heartbeat TF differs')
+        tf = snapshot.get('tf')
+        if tf is not None and (not isinstance(tf, dict)
+                               or tf.get('source_frame') != expected_frame
+                               or tf.get('target_frame') != expected_frame):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'heartbeat TF differs')
+
+    def on_heartbeat(self, raw, now):
+        if not isinstance(raw, dict):
+            raise MapError('E_TRAV_OBSERVATION_INVALID',
+                           'heartbeat must be an object')
+        if raw.get('schema') != HEARTBEAT_SCHEMA:
+            raise MapError('E_TRAV_LIVE_SCHEMA', 'message is not a heartbeat')
+        if 'cells' in raw:
+            raise MapError('E_TRAV_LIVE_SCHEMA', 'heartbeat must not carry cells')
+        if self.snapshot is None:
+            self.pending_heartbeat = copy.deepcopy(raw)
+            raise MapError('E_TRAV_LIVE_SNAPSHOT_MISSING',
+                           'heartbeat arrived before geometry snapshot')
+        self._validate_heartbeat_binding(raw)
+        seq = raw.get('seq')
+        if seq is not None:
+            if isinstance(seq, bool) or not isinstance(seq, int) or seq < 1:
+                raise MapError('E_TRAV_LIVE_ORDER', 'heartbeat seq invalid')
+            if self.last_seq is not None and seq <= self.last_seq:
+                raise self._stale_error('E_TRAV_LIVE_ORDER',
+                                        'older heartbeat seq')
+        stamp = raw.get('stamp')
+        if not _finite_measure(stamp):
+            raise MapError('E_TRAV_OBSERVATION_INVALID',
+                           'heartbeat stamp invalid')
+        if not _finite_measure(now):
+            raise MapError('E_TRAV_OBSERVATION_INVALID',
+                           'evaluation clock invalid')
+        stamp = float(stamp)
+        if self.last_stamp is not None:
+            if stamp < float(self.last_stamp) - 1e-6:
+                raise self._stale_error('E_TRAV_LIVE_ORDER',
+                                        'heartbeat stamp regressed')
+            if seq is None and stamp <= float(self.last_stamp):
+                raise self._stale_error('E_TRAV_LIVE_ORDER',
+                                        'duplicate heartbeat stamp')
+        if seq is not None:
+            self.last_seq = seq
+        self.last_stamp = stamp
+        self.pending_heartbeat = None
+        self.last_heartbeat = copy.deepcopy(raw)
+        fault = _fault_fields(raw)
+        check = dict(raw)
+        check.update(fault)
+        fresh, fresh_reason = _fresh(check, now)
+        if fresh and fault.get('fault_reason'):
+            fresh, fresh_reason = False, str(fault['fault_reason'])
+        validity = copy.deepcopy(raw.get('validity'))
+        if fresh and self._ready_evaluation is not None \
+                and self._ready_digest == self.snapshot_digest:
+            evaluation = copy.copy(self._ready_evaluation)
+            evaluation['observation_stamp'] = stamp
+            evaluation['observation_validity'] = validity
+            evaluation['snapshot_digest'] = self.snapshot_digest
+            evaluation['snapshot_version'] = self.snapshot_version
+            evaluation['publisher_generation'] = self.publisher_generation
+            evaluation['heartbeat_seq'] = seq
+            evaluation['fault_reason'] = None
+            self.evaluation = evaluation
+            reused = True
+        elif fresh:
+            snapshot = self.snapshot
+            observation = {
+                'observation_id': snapshot.get('observation_id'),
+                'source': snapshot.get('source'),
+                'frame': snapshot.get('frame'),
+                'map_id': snapshot.get('map_id'),
+                'map_version': snapshot.get('map_version'),
+                'unknown_policy': snapshot.get('unknown_policy'),
+                'tf': copy.deepcopy(snapshot.get('tf')),
+                'cells': snapshot.get('cells'),
+                'stamp': stamp,
+                'validity': validity,
+                'stale': False,
+                'packet_lost': False,
+                'clock_regressed': False,
+                'fault_reason': None,
+            }
+            self.evaluate_calls += 1
+            evaluation = evaluate_live(self.view, observation, now=now, validated=True)
+            evaluation['snapshot_digest'] = self.snapshot_digest
+            evaluation['snapshot_version'] = self.snapshot_version
+            evaluation['publisher_generation'] = self.publisher_generation
+            evaluation['heartbeat_seq'] = seq
+            self._ready_evaluation = evaluation
+            self._ready_digest = self.snapshot_digest
+            self.evaluation = evaluation
+            reused = False
+        else:
+            evaluation = {
+                'schema': 'traversability_live_evaluation/v1',
+                'status': 'hold',
+                'reason': fresh_reason,
+                'view_id': self.view.get('view_id'),
+                'content_sha256': self.view.get('content_sha256'),
+                'observation_id': self.snapshot.get('observation_id'),
+                'observation_stamp': stamp,
+                'observation_validity': validity,
+                'evaluated_at': now,
+                'limits': copy.deepcopy((self.view.get('capability') or {}).get('limits') or {}),
+                'cells': {},
+                'edges': {},
+                'summary': {'cells': {'total': 0, 'passable': 0, 'blocked': 0,
+                                      'unknown': 0},
+                            'edges': {'total': 0, 'passable': 0}},
+                'transitions': [],
+                'grants_motion': False,
+                'snapshot_digest': self.snapshot_digest,
+                'snapshot_version': self.snapshot_version,
+                'publisher_generation': self.publisher_generation,
+                'heartbeat_seq': seq,
+                'fault_reason': fault.get('fault_reason') or fresh_reason,
+            }
+            self.evaluation = evaluation
+            reused = False
+        if evaluation.get('status') == 'ready':
+            self.seen_ready = True
+        return {
+            'evaluation': evaluation,
+            'fresh': fresh,
+            'fresh_reason': fresh_reason,
+            'reused': reused,
+            'evaluate_calls': self.evaluate_calls,
+            'geometry_key': self.snapshot_digest,
+            'snapshot': self.snapshot,
+            'snapshot_version': self.snapshot_version,
+            'publisher_generation': self.publisher_generation,
+            'heartbeat_seq': seq,
+            'heartbeat_stamp': stamp,
+            'validity': validity,
+            'fault_reason': fault.get('fault_reason') if not fresh else None,
+        }
 
 
 def _validate_live_observation(view, observation):

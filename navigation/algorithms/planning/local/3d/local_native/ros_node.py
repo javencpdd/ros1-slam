@@ -786,19 +786,11 @@ def main():
                      Bool, on_localization, queue_size=1)
     rospy.Subscriber(cancel_topic, String, on_cancel, queue_size=1)
     if require_live_terrain:
-        def on_live_observation(message):
-            try:
-                from navigation_traversability.live import evaluate_live
-                raw = json.loads(message.data)
-                evaluation = evaluate_live(traversability_view, raw,
-                                           now=rospy.get_time(), validated=True)
-            except Exception as error:  # noqa: BLE001
-                with lock:
-                    shared['live_evaluation'] = {
-                        'status': 'hold',
-                        'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
-                return
-            validity = raw.get('validity') if isinstance(raw, dict) else None
+        from navigation_traversability import live as live_module
+        live_feed = live_module.LiveObservationFeed(traversability_view)
+        live_feed_lock = threading.RLock()
+
+        def _live_lease(validity):
             lease = max_age
             if (isinstance(validity, dict)
                     and isinstance(validity.get('max_age_s'), (int, float))
@@ -806,13 +798,105 @@ def main():
                     and math.isfinite(float(validity['max_age_s']))
                     and float(validity['max_age_s']) > 0):
                 lease = max(max_age, float(validity['max_age_s']))
+            return lease
+
+        def _apply_live_result_locked(result):
+            evaluation = result['evaluation']
+            lease = _live_lease(result.get('validity'))
             with lock:
                 shared['live_evaluation'] = evaluation
                 shared['live_wall_at'] = time.monotonic()
                 shared['live_wall_lease'] = lease
-        rospy.Subscriber(rospy.get_param('~live_observation_topic',
-                                        '/nav/local/terrain_observation'),
-                         String, on_live_observation, queue_size=1)
+
+        def _apply_live_error_locked(error):
+            code = getattr(error, 'code', 'E_TRAV_LIVE_INVALID')
+            if getattr(error, 'stale_replay', False):
+                return
+            with lock:
+                shared['live_evaluation'] = {'status': 'hold', 'reason': code}
+
+        def _handle_heartbeat_locked(raw, now):
+            try:
+                result = live_feed.on_heartbeat(raw, now)
+            except Exception as error:  # noqa: BLE001
+                _apply_live_error_locked(error)
+                return
+            _apply_live_result_locked(result)
+
+        def on_live_snapshot(message):
+            try:
+                raw = json.loads(message.data)
+            except Exception as error:  # noqa: BLE001
+                with lock:
+                    shared['live_evaluation'] = {
+                        'status': 'hold', 'reason': 'E_TRAV_OBSERVATION_INVALID'}
+                return
+            with live_feed_lock:
+                try:
+                    info = live_feed.on_snapshot(raw)
+                except Exception as error:  # noqa: BLE001
+                    _apply_live_error_locked(error)
+                    return
+                pending = live_feed.pending_heartbeat
+                result = None
+                pending_error = None
+                if pending is not None:
+                    try:
+                        result = live_feed.on_heartbeat(pending, rospy.get_time())
+                    except Exception as error:  # noqa: BLE001
+                        pending_error = error
+                if result is not None:
+                    _apply_live_result_locked(result)
+                elif pending_error is not None and not getattr(
+                        pending_error, 'stale_replay', False):
+                    _apply_live_error_locked(pending_error)
+                elif info.get('changed'):
+                    with lock:
+                        shared['live_evaluation'] = {
+                            'status': 'hold', 'reason': 'awaiting_heartbeat'}
+                        shared['live_wall_at'] = -1e100
+                        shared['live_wall_lease'] = 0.0
+
+        def _legacy_live_observation(raw, now):
+            try:
+                evaluation = live_module.evaluate_live(
+                    traversability_view, raw, now=now, validated=True)
+            except Exception as error:  # noqa: BLE001
+                with lock:
+                    shared['live_evaluation'] = {
+                        'status': 'hold',
+                        'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
+                return
+            validity = raw.get('validity') if isinstance(raw, dict) else None
+            lease = _live_lease(validity)
+            with lock:
+                shared['live_evaluation'] = evaluation
+                shared['live_wall_at'] = time.monotonic()
+                shared['live_wall_lease'] = lease
+
+        def on_live_observation(message):
+            try:
+                raw = json.loads(message.data)
+            except Exception:  # noqa: BLE001
+                with lock:
+                    shared['live_evaluation'] = {
+                        'status': 'hold', 'reason': 'E_TRAV_OBSERVATION_INVALID'}
+                return
+            if isinstance(raw, dict) and raw.get('schema') == live_module.HEARTBEAT_SCHEMA:
+                with live_feed_lock:
+                    _handle_heartbeat_locked(raw, rospy.get_time())
+                return
+            if isinstance(raw, dict) and raw.get('schema') == live_module.SNAPSHOT_SCHEMA:
+                on_live_snapshot(message)
+                return
+            _legacy_live_observation(raw, rospy.get_time())
+
+        observation_topic = rospy.get_param('~live_observation_topic',
+                                            '/nav/local/terrain_observation')
+        snapshot_topic = rospy.get_param(
+            '~live_snapshot_topic', live_module.snapshot_topic_for(observation_topic))
+        rospy.Subscriber(snapshot_topic, String, on_live_snapshot, queue_size=1)
+        rospy.Subscriber(observation_topic, String, on_live_observation, queue_size=1)
 
     if gait_hold is not None:
         def on_gait_desired(msg):

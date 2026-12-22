@@ -509,6 +509,12 @@ def main():
         'task_goal_seq': 0,
     }
     sweep_radius = view_sweep_radius(traversability_view)
+    live_module = None
+    live_feed = None
+    live_feed_lock = threading.RLock()
+    if require_live:
+        _, live_module = _load_view_module()
+        live_feed = live_module.LiveObservationFeed(traversability_view)
     if traversability_view is not None:
         state['resolution'] = float(((traversability_view.get('source') or {})
                                     .get('support_map') or {}).get('resolution') or 0.0) or None
@@ -1120,7 +1126,155 @@ def main():
         if state['goal'] is not None:
             publish_reference()
 
+    def _publish_live_state(evaluation, geometry_key, validity, update_lease=True):
+        with lock:
+            lease = max_input_age
+            if isinstance(validity, dict) and isinstance(
+                    validity.get('max_age_s'), (int, float)) and not isinstance(
+                    validity.get('max_age_s'), bool) and math.isfinite(
+                    float(validity['max_age_s'])) and float(validity['max_age_s']) > 0:
+                lease = max(max_input_age, float(validity['max_age_s']))
+            if update_lease:
+                state['live_wall_at'] = time.monotonic()
+                state['live_wall_lease'] = lease
+            previous_error = state.get('route_error')
+            waiting = (state.get('route') is not None
+                       and previous_error == 'E_TRAV_LIVE_HOLD'
+                       and not state.get('stop_latched')
+                       and int((state.get('route_identity') or {}).get('goal_seq') or 0)
+                       > int(state.get('revoked_goal_seq', -1)))
+            state['live_evaluation'] = evaluation
+            state['live_geometry_key'] = geometry_key
+            ready = evaluation.get('status') == 'ready'
+            if ready:
+                state['live_seen_ready'] = True
+                if previous_error == 'E_TRAV_LIVE_HOLD':
+                    state['route_error'] = None
+            seen_ready = bool(state.get('live_seen_ready'))
+        if not ready:
+            if seen_ready:
+                _hold('E_TRAV_LIVE_HOLD')
+            else:
+                _block('E_TRAV_LIVE_HOLD')
+            return
+        with lock:
+            route = state.get('route')
+            route_points = list(state.get('route_points') or [])
+            route_key = (geometry_key, state.get('route_revision'), id(state.get('route')),
+                         traversability_view.get('view_id'),
+                         traversability_view.get('content_sha256'))
+            route_cache = state.get('live_route_cache')
+        if route is not None and route_points:
+            if (isinstance(route_cache, dict) and route_cache.get('key') == route_key
+                    and 'error' in route_cache):
+                route_live_error = route_cache.get('error')
+            else:
+                route_live_error = live_path_error(
+                    traversability_view, evaluation, route_points, state['resolution'],
+                    view_index=state.get('view_index'), now=rospy.get_time(),
+                    validated=True, radius=sweep_radius)
+                with lock:
+                    state['live_route_cache'] = (
+                        {'key': route_key, 'error': None} if route_live_error is None else None)
+            if route_live_error:
+                _hold(route_live_error)
+                return
+        if waiting:
+            with lock:
+                goal = state.get('pending_task_goal') or state.get('goal')
+                route_error = state.get('route_error')
+                if route_error == 'E_TRAV_LIVE_HOLD':
+                    state['route_error'] = None
+            if goal is not None:
+                _publish_goal_to_scan(goal)
+                publish_reference()
+                with lock:
+                    ok = state.get('route_error') is None
+                if ok:
+                    publish_trajectory('tracking')
+                    status_pub.publish(String(data=json.dumps({
+                        'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+
+    def _reject_live_error(code):
+        with lock:
+            state['live_evaluation'] = {'status': 'hold', 'reason': code}
+            state['live_geometry_key'] = None
+            seen = bool(state.get('live_seen_ready'))
+        if seen:
+            _hold('E_TRAV_LIVE_HOLD')
+        else:
+            _block('E_TRAV_LIVE_HOLD')
+
+    def on_live_snapshot(msg):
+        if traversability_view is None or live_feed is None:
+            return
+        with live_feed_lock:
+            try:
+                raw = json.loads(msg.data)
+            except Exception:  # noqa: BLE001
+                _reject_live_error('E_TRAV_OBSERVATION_INVALID')
+                return
+            try:
+                info = live_feed.on_snapshot(raw)
+            except Exception as error:  # noqa: BLE001
+                if not getattr(error, 'stale_replay', False):
+                    _reject_live_error(getattr(error, 'code', 'E_TRAV_LIVE_INVALID'))
+                return
+            pending = live_feed.pending_heartbeat
+            result = None
+            pending_error = None
+            if pending is not None:
+                try:
+                    result = live_feed.on_heartbeat(pending, rospy.get_time())
+                except Exception as error:  # noqa: BLE001
+                    pending_error = error
+            if result is not None:
+                _publish_live_state(result['evaluation'], result['geometry_key'],
+                                    result.get('validity'), update_lease=True)
+            elif pending_error is not None and not getattr(
+                    pending_error, 'stale_replay', False):
+                _reject_live_error(getattr(pending_error, 'code', 'E_TRAV_LIVE_INVALID'))
+            elif info.get('changed'):
+                with lock:
+                    state['live_evaluation'] = {'status': 'hold',
+                                                'reason': 'awaiting_heartbeat'}
+                    state['live_geometry_key'] = None
+                    state['live_wall_at'] = -1e100
+                    state['live_wall_lease'] = 0.0
+                    seen = bool(state.get('live_seen_ready'))
+                if seen:
+                    _hold('E_TRAV_LIVE_HOLD')
+                else:
+                    _block('E_TRAV_LIVE_HOLD')
+
     def on_live_observation(msg):
+        if traversability_view is None:
+            return
+        if live_feed is None:
+            _legacy_live_observation(msg)
+            return
+        with live_feed_lock:
+            try:
+                raw = json.loads(msg.data)
+            except Exception:  # noqa: BLE001
+                _reject_live_error('E_TRAV_OBSERVATION_INVALID')
+                return
+            if isinstance(raw, dict) and raw.get('schema') == live_module.SNAPSHOT_SCHEMA:
+                on_live_snapshot(msg)
+                return
+            if not isinstance(raw, dict) or raw.get('schema') != live_module.HEARTBEAT_SCHEMA:
+                _legacy_live_observation(msg)
+                return
+            try:
+                result = live_feed.on_heartbeat(raw, rospy.get_time())
+            except Exception as error:  # noqa: BLE001
+                if not getattr(error, 'stale_replay', False):
+                    _reject_live_error(getattr(error, 'code', 'E_TRAV_LIVE_INVALID'))
+                return
+            _publish_live_state(result['evaluation'], result['geometry_key'],
+                                result.get('validity'), update_lease=True)
+
+    def _legacy_live_observation(msg):
         if traversability_view is None:
             return
         try:
@@ -1655,9 +1809,12 @@ def main():
         rospy.Subscriber(goal_task_topic, String, on_goal_task, queue_size=5)
         rospy.Subscriber(bspline_topic, Bspline, on_bspline, queue_size=5)
     if require_live:
-        rospy.Subscriber(str(rospy.get_param('~live_observation_topic',
-                                             '/nav/local/terrain_observation')),
-                         String, on_live_observation, queue_size=1)
+        observation_topic = str(rospy.get_param('~live_observation_topic',
+                                                '/nav/local/terrain_observation'))
+        snapshot_topic = str(rospy.get_param(
+            '~live_snapshot_topic', live_module.snapshot_topic_for(observation_topic)))
+        rospy.Subscriber(snapshot_topic, String, on_live_snapshot, queue_size=1)
+        rospy.Subscriber(observation_topic, String, on_live_observation, queue_size=1)
     threading.Thread(target=cloud_loop, daemon=True).start()
     rospy.loginfo('scan_local_bridge up: frame=%s pose=%s cloud=%s', frame, pose_topic, cloud_topic)
     rospy.spin()
