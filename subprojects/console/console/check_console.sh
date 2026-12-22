@@ -45,8 +45,12 @@ if command -v node >/dev/null; then
     && ok 'console.js syntax' || bad 'console.js syntax'
   node -e "new Function(require('fs').readFileSync('$ROOT/console/ui/assets/console/mission_events.js','utf8'))" \
     && ok 'mission_events.js syntax' || bad 'mission_events.js syntax'
+  node -e "new Function(require('fs').readFileSync('$ROOT/console/ui/assets/console/map_pick.js','utf8'))" \
+    && ok 'map_pick.js syntax' || bad 'map_pick.js syntax'
   node "$ROOT/console/test_mission_events.js" >/dev/null 2>&1 \
     && ok 'mission events tests' || bad 'mission events tests'
+  node "$ROOT/console/test_map_pick.js" >/dev/null 2>&1 \
+    && ok 'map pick tests' || bad 'map pick tests'
 fi
 python3 -m py_compile "$ROOT/console/agent.py" "$ROOT/console/voxel_stream.py" \
   "$ROOT/console/bt_tree.py" "$ROOT/console/capability.py" \

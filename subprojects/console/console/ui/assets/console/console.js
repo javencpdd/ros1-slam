@@ -2201,6 +2201,53 @@
     if (kind === 'goal' && el.freeGoalPose) el.freeGoalPose.value = value.join(',');
     renderFreeMeta();
   }
+  function freeGoalYaw() {
+    const parts = String(el.freeGoalPose ? el.freeGoalPose.value : '').split(',');
+    const yaw = parts.length === 4 ? Number(parts[3].trim()) : 0;
+    return Number.isFinite(yaw) ? yaw : 0;
+  }
+  function fillFreeGoalFromMap(event) {
+    if (!el.freeGoalPose) return;
+    const free = freeState.catalog;
+    const scene = currentFreeScene();
+    if (!free || !scene) {
+      log('自由场景目录尚未加载，无法从地图回填目标点', 'err');
+      return;
+    }
+    if (!current || !mapImage || !view) {
+      log('地图尚未加载完成，无法从地图回填目标点', 'err');
+      return;
+    }
+    const point = canvasPoint(event);
+    if (!point) {
+      log('点击位置在地图范围外，未回填目标点', 'err');
+      return;
+    }
+    const picker = window.MapPick;
+    if (!picker || typeof picker.pickGoal !== 'function') {
+      log('地图选点模块未加载，无法回填目标点', 'err');
+      return;
+    }
+    const result = picker.pickGoal(current, point, scene, freeGoalYaw());
+    if (!result || !result.ok) {
+      const reason = result && result.reason;
+      const messages = {
+        reference: '当前预览是参考预览（非规划底图），未回填目标点；请选择匹配的支撑图',
+        scene_mismatch: '当前预览地图 ' + (current.id || '—') + ' 与自由场景 ' +
+          (scene.label || scene.id) + ' 不匹配（需要支撑图 ' +
+          ((result && result.expected) || scene.map_id || '—') + '），未回填目标点',
+        outside_map: '点击位置在地图范围外，未回填目标点',
+        no_support_surface: '点击处不属于已声明支撑面，未回填目标点',
+        bad_map: '地图缺少支撑面或坐标元数据，无法回填目标点',
+      };
+      log(messages[reason] || '无法从地图回填目标点', 'err');
+      return;
+    }
+    el.freeGoalPose.value = result.values.join(',');
+    renderFreeMeta();
+    log('已从地图回填自由场景目标点（' + (result.surface.id || 'surface') +
+        ' z=' + result.values[2] + '）：' + el.freeGoalPose.value, 'ok');
+  }
   async function dispatchFreeScenario() {
     const body = {
       flow: 'free', idempotency_key: taskKey(),
@@ -2957,9 +3004,7 @@
       clickMode = 'start'; el.modeStart.classList.add('on'); el.modeGoal.classList.remove('on');
     });
     el.canvas.addEventListener('click', (event) => {
-      const point = canvasPoint(event);
-      if (!point) return;
-      log('地图卡为只读预览，手动目标已停用；请在「① 固定测试任务」或「② 自由场景测试」下发', 'err');
+      fillFreeGoalFromMap(event);
     });
     el.send.addEventListener('click', sendSelected);
     el.sendAll.addEventListener('click', sendAll);

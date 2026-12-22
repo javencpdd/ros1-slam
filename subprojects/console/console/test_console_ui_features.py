@@ -86,6 +86,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'data-param-id', 'renderFixedTaskParams', 'fillFreeCatalog',
             'applyLiveTelemetry', 'draw3DPath(overlay.global', 'renderFreeMeta', '/api/tasks/runs/', '/live',
             "setFreePose('initial')", "setFreePose('goal')",
+            'fillFreeGoalFromMap', 'MapPick', 'pickGoal',
             'dispatchFreeTool', 'applyFreeToolControls',
             "el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);",
             "el.freeDispatch.addEventListener('click', dispatchFreeScenario);",
@@ -97,8 +98,12 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         html = HTML.read_text(encoding='utf-8')
         for snippet in ('固定测试任务', '自由场景测试', '自由仿真工具任务', '只显示该任务声明的参数',
                         '初始定位位姿',
-                        '历史导航基线已清除', '随机初始点', '随机目标点', '算法按名称或 ID 传递'):
+                        '历史导航基线已清除', '随机初始点', '随机目标点', '算法按名称或 ID 传递',
+                        '点击匹配支撑图可回填②自由场景目标点', '地图外/非支撑面/参考预览拒绝'):
             self.assertIn(snippet, html)
+        self.assertIn('assets/console/map_pick.js', html)
+        self.assertLess(html.index('assets/console/map_pick.js'),
+                        html.index('assets/console/console.js'))
         self.assertNotIn('⑤ 作业栈', html)
         self.assertNotIn('scan_real', html)
         self.assertNotIn('场景测试任务下发', html)

@@ -36,6 +36,8 @@ bash subprojects/console/console/start_agent.sh --start
     页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。
   - ②「自由场景测试」独立页签：选场景/地图（`two_floor_nav/open|blocked`）、随机或手填初始点/目标点
     （x,y,z,yaw）、按名称或 ID 选建图/定位/全局/局部算法、BT 树与可视化，独立卡片下发；与固定任务不混表单。
+    目标点还可在左侧与场景匹配的支撑图上点击回填：`map_pick.js` 将像素转成地图 `x,y`，按声明的
+    `supported` 支撑面取最高 `z`，保留输入框 `yaw`；参考预览、场景/地图不匹配、地图外和非支撑面点击均拒绝。
 - **导航全 BT / 无 direct**：`two_floor` 四例全部使用 `apps/<case>_bt.yaml`（`graphs/navigation_bt.yaml`），
   direct `graphs/navigation.yaml`/direct app/orchestrator 选项与 `scenarios.py` 分支已移除；窗口回执必须含
   `orchestrator=bt`（新增 `T20261219-BT-*` 注册）；`two_floor_nav.py` 支持 `--initial-pose`/`--goal-pose`

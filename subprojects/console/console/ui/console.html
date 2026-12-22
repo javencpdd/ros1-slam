@@ -56,7 +56,7 @@
     <div class="panel-grid">
       <div class="col">
         <section class="card" id="task-card">
-          <h2>地图与参考预览 <span class="hint">只读预览；手动目标/发送已停用，请用①固定测试任务或②自由场景测试</span></h2>
+          <h2>地图与参考预览 <span class="hint">只读预览；点击匹配支撑图可回填②自由场景目标点，手动目标/发送已停用</span></h2>
           <div class="toolbar">
             <label>地图 <select id="map-select"></select></label>
             <label hidden>目标接口 <span class="pill" id="target-interface">3D 全链（/nav/bt/goal）</span></label>
@@ -64,7 +64,7 @@
             <label hidden>z <input id="goal-z" type="number" step="0.01" value="0.00"></label>
             <label hidden>yaw° <input id="goal-yaw" type="number" step="1" value="0"></label>
           </div>
-          <div class="notice"><b>视图说明</b>：地图卡仅作只读俯视预览（支撑图与参考预览均不可点选/设点）；3D 场景在
+          <div class="notice"><b>视图说明</b>：地图卡仅作俯视预览、不直接发送目标；在「② 自由场景测试」选择匹配的支撑图后，点击支撑图会把 x,y 与支撑面 z 回填到目标点输入框（参考预览不可设点，地图外/非支撑面点击拒绝，yaw 保留原值）；3D 场景在
             <button id="view-3d-jump" class="linkbtn">“Gazebo 视图与遥控”板块</button>。<br>
             <b>执行边界</b>：本页仅作只读地图/参考预览，手动目标与发送已停用；目标接口保留 <code>/nav/bt/goal</code> 仅供外部作业环境参考。
             固定/自由测试任务请在「① 固定测试任务」或「② 自由场景测试」下发，任务执行器内部管理 x86 仿真启停与清理；formal/EVT/真机仍走作业单 CLI。</div>
@@ -106,7 +106,7 @@
       </div>
       <div class="col">
         <section class="card" id="free-task-card">
-          <h2>自由场景测试 <span class="hint">仅用于随机/手填场景、初始点、目标点与算法</span></h2>
+          <h2>自由场景测试 <span class="hint">随机/手填或点击左侧匹配支撑图选择目标点与算法</span></h2>
           <div class="toolbar">
             <label>场景/地图 <select id="free-scene-select"></select></label>
             <label>BT 树 <select id="free-bt-tree"></select></label>
@@ -133,6 +133,7 @@
           <div class="map-meta" id="free-run-meta">—</div>
           <pre class="log" id="free-log" aria-live="polite"></pre>
           <div class="notice"><b>自由场景边界</b>：导航场景可独立选择场景/地图、初始点、目标点、建图/定位/全局/局部算法与 BT 树；
+            目标点可直接在左侧匹配支撑图上点击回填（按支撑面自动选 z，保留 yaw；地图外/非支撑面/参考预览拒绝），也可随机或手填；
             算法按名称或 ID 传递。当前可执行导航场景为 <code>two_floor_nav</code> 的 BT 沙盒；初始点同时作为需要初值定位算法的初始位姿，
             可自动定位的算法自动定位。勾选可视化后在「③ Gazebo 视图与遥控」查看过程与 BT 状态。</div>
         </section>
@@ -430,7 +431,7 @@
           <ol>
             <li><b>确认连接</b>：顶栏 rosbridge 显示“已连接”；Console agent 可访问（页面来自任务台服务）。本 Console 仅面向 x86 仿真测试，不含真机栈。</li>
             <li><b>跑测试任务</b>：到「① 固定测试任务」选 two_floor、P4 HDL、R5 或 x86 观察任务，点下发；到「② 自由场景测试」配置自由导航、建图保存、录包或服务端体素工具任务，任务按隔离/受管流程自动启停并落日志。</li>
-            <li><b>选图/看预览</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）与参考预览均为只读查看，手动目标/发送已停用。</li>
+            <li><b>选图/看预览</b>：地图下拉覆盖全部登记世界——支撑图（<code>two_floor_nav</code>、<code>nist_stairs</code>）与参考预览；支撑图可在自由场景中点击回填目标点，手动目标/发送已停用，参考预览不可设点。</li>
             <li><b>看 3D / 监控</b>：到“③ Gazebo 视图与遥控”看 3D 实体/点云、BT 树状态与车辆过程；固定/自由任务勾选可视化后用 live 快照显示过程。</li>
             <li><b>建图/录包/体素</b>：在“② 自由场景测试”的「自由仿真工具任务」中选择建图并保存 PCD，按需勾选录制 bag/服务端体素；运行时长到期自动停止清理。</li>
             <li><b>MuJoCo/ONNX</b>：到“④ MuJoCo / ONNX 策略”查看本机演示启动/检查/停止命令与资产边界；MuJoCo 只在宿主桌面运行。</li>
@@ -492,6 +493,7 @@
 
 <script src="assets/console/rosbridge.js"></script>
 <script src="assets/console/mission_events.js"></script>
+<script src="assets/console/map_pick.js"></script>
 <script src="assets/console/console.js"></script>
 </body>
 </html>
