@@ -230,8 +230,20 @@ def free_catalog(root=None):
         'algorithms': [],
         'defaults': {},
     }
+    catalog_root = root or paths.REPO_ROOT
     navigation['scenes'] = list(navigation['scenes']) + selfbuilt_maps.selfbuilt_scenes(
-        root or paths.REPO_ROOT)
+        catalog_root)
+    pcd_by_world = {}
+    for item in selfbuilt_maps.list_pcds(catalog_root):
+        pcd_by_world.setdefault(item['world_dir'], []).append(item['id'])
+    for scene in navigation['scenes']:
+        world_file = scene.get('world') or ''
+        world_dir = Path(str(world_file)).stem if world_file else ''
+        names = sorted(pcd_by_world.get(world_dir, []))
+        scene['world_dir'] = world_dir
+        scene['pcd_map_count'] = len(names)
+        scene['pcd_map_names'] = names
+        scene['prior_map_source'] = 'selfbuilt_pcd' if scene.get('selfbuilt') else 'declared_geometry'
     return {
         'test_types': [
             {'id': 'navigation', 'label': '自由导航测试', 'enabled': True,

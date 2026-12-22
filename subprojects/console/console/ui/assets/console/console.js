@@ -41,6 +41,7 @@
     freeGoalPose: $('free-goal-pose'), freeRandomInitial: $('free-random-initial'),
     freeRandomGoal: $('free-random-goal'), freeDispatch: $('free-dispatch'),
     freeRefresh: $('free-refresh'), freeState: $('free-state'), freeMeta: $('free-meta'),
+    freePriorHint: $('free-prior-hint'),
     freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
     freeMappingType: $('free-mapping-type'), freeMappingWorld: $('free-mapping-world'),
     freeMappingManual: $('free-mapping-manual'), freeMappingDuration: $('free-mapping-duration'),
@@ -1655,6 +1656,29 @@
         .map((node) => node ? node.value : '—').join(' / ') +
       ' ｜ 建图/定位固定：prebuilt_map / carrier（Gazebo 绑定）' +
       ' ｜ BT：' + (el.freeBtTree ? el.freeBtTree.value : '—');
+    renderFreePriorHint(scene);
+  }
+  function renderFreePriorHint(scene) {
+    if (!el.freePriorHint || !scene) return;
+    const world = scene.world || '—';
+    const names = Array.isArray(scene.pcd_map_names) ? scene.pcd_map_names : [];
+    if (scene.selfbuilt) {
+      el.freePriorHint.className = 'map-meta';
+      el.freePriorHint.textContent = '先验地图：自建 PCD 地图 ' + scene.map_id +
+        '（来源：归档 PCD 转换登记；已登记自建 PCD 地图可用）';
+      return;
+    }
+    if (!scene.pcd_map_count) {
+      el.freePriorHint.className = 'map-meta priori-warn';
+      el.freePriorHint.textContent = '提示：当前 Gazebo 仿真地图 ' + world +
+        ' 暂无对应 PCD 地图；当前使用声明几何支撑图 ' + (scene.map_id || '—') +
+        '。如需自建 PCD 先验地图，请先在「自由建图测试」建图，再在「PCD 地图」卡片转换登记。';
+      return;
+    }
+    el.freePriorHint.className = 'map-meta priori-warn';
+    el.freePriorHint.textContent = '提示：Gazebo 仿真地图 ' + world + ' 已有 ' + scene.pcd_map_count +
+      ' 张 PCD 地图（' + names.join(', ') + '）；当前场景仍使用声明几何支撑图 ' +
+      (scene.map_id || '—') + '，如需自建 PCD 先验请在「场景 / 先验地图」选择对应「自建 PCD 地图」。';
   }
   function applyFreeSceneDefaults(force) {
     const free = freeState.catalog;

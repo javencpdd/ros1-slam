@@ -363,6 +363,8 @@ class SceneAndRunTests(unittest.TestCase):
             scenes = {item['id']: item for item in catalog['navigation']['scenes']}
             self.assertIn('selfbuilt_unit_v1', scenes)
             self.assertTrue(scenes['selfbuilt_unit_v1']['selfbuilt'])
+            self.assertEqual(scenes['selfbuilt_unit_v1']['pcd_map_count'], 1)
+            self.assertEqual(scenes['selfbuilt_unit_v1']['prior_map_source'], 'selfbuilt_pcd')
             prepared = test_tasks.prepare_dispatch({
                 'flow': 'free', 'test_type': 'navigation',
                 'idempotency_key': 'key-selfbuilt-nav-01',

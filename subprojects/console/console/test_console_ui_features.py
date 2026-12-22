@@ -45,7 +45,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'fixed-task-log',
             'free-task-card', 'free-scene-select', 'free-bt-tree', 'free-visualize',
             'free-alg-global', 'free-alg-local',
-            'free-initial-pose', 'free-goal-pose', 'free-random-initial', 'free-random-goal',
+            'free-prior-hint', 'free-initial-pose', 'free-goal-pose', 'free-random-initial', 'free-random-goal',
             'free-dispatch', 'free-refresh', 'free-state', 'free-meta', 'free-run-meta', 'free-log',
             'free-pcd-map-card', 'free-mapping-card', 'free-mapping-type', 'free-mapping-world',
             'free-mapping-manual', 'free-mapping-duration', 'free-mapping-bag',
@@ -107,6 +107,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             "el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);",
             "el.freeDispatch.addEventListener('click', dispatchFreeScenario);",
             "el.freeMappingDispatch.addEventListener('click', dispatchFreeMapping);",
+            'renderFreePriorHint', 'pcd_map_count', '暂无对应 PCD 地图',
         ):
             self.assertIn(snippet, text)
 

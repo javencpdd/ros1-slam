@@ -35,7 +35,7 @@ bash subprojects/console/console/start_agent.sh --start
     `GET /api/tasks/runs/<run_id>` / `GET /api/tasks/runs/<run_id>/live` 返回状态、日志与实时遥测；
     页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。
   - ②「自由场景测试」独立页签（拆为三类测试卡片）：
-    - 自由导航测试：场景/先验地图（`two_floor_nav/open` 声明支撑图及已转换登记的 `自建 PCD 地图 / selfbuilt_*`）、初始点/目标点（x,y,z,yaw）、按名称或 ID 选
+    - 自由导航测试：场景/先验地图（`two_floor_nav/open` 声明支撑图及已转换登记的 `自建 PCD 地图 / selfbuilt_*`）；场景下方先验提示会检查对应 Gazebo world 的 PCD 地图数量，当前世界无 PCD 地图时显式警告“暂无对应 PCD 地图”，已转换自建 PCD 场景会标明来源、初始点/目标点（x,y,z,yaw）、按名称或 ID 选
       全局规划/局部规划算法、BT 树与可视化，下发 `test_type=navigation`；建图 `prebuilt_map` 与定位 `carrier` 是 Gazebo 预置地图/真值位姿绑定，不提供选择也不接入 BT 算法树（后端固定并拒绝其他值）；目标点也可在左侧与场景匹配的
       支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。自由/固定 `two_floor` 可用场景默认绑定 traversability view，使全局 route 接到 `local_native`（`route_execution`）；`local_native` 选 waypoint 时跳过 body-sweep 被 view 拒绝或落入静态障碍膨胀包络的点；`app_runner` 对持续 `E_LOCAL_NO_ROUTE`/`E_TRAV_VIEW_BLOCKED` 等拒绝在 2s 后提前失败，不再空等 app timeout。
     - 自由建图测试：建图配置（当前 `mapping_save`）、仿真世界、手动结束（默认，不限定时长）或定时运行、bag；无初始点/目标点/算法/BT，下发
