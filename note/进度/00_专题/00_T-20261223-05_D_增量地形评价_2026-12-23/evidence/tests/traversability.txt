@@ -1,0 +1,12 @@
+.....................................................................................................
+----------------------------------------------------------------------
+Ran 101 tests in 20.816s
+
+OK
+incremental_cells calls_full=400 calls_incremental=9 full_rebuilds=1 incremental_updates=20
+live_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=1 first_eval_s=0.078384 heartbeats_s=0.006961
+{"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
+{"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
+scan_bridge_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=0 route_live_calls=0 view_path_calls=0 elapsed_s=0.134640
+async_live_callback_ms=1.564 p95_ms=1.776 p99_ms=1.776 cancel_ms=0.078 eval_calls=2
+[test] navigation/algorithms/common/traversability/tests rc=0

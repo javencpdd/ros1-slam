@@ -957,6 +957,215 @@ def live_runtime_error(view, evaluation, runtime, now, wall_now, wall_lease=None
     return None
 
 
+class IncrementalLiveEvaluator:
+    """Incremental live-terrain evaluator with full-algorithm fallback."""
+
+    def __init__(self, view):
+        self.view = view
+        self.limits = copy.deepcopy((view.get('capability') or {}).get('limits') or {})
+        self.static_cells = {}
+        for layer in view.get('layers') or []:
+            sid = layer['surface_id']
+            for cell in layer.get('cells') or []:
+                self.static_cells[(sid, int(cell['ix']), int(cell['iy']))] = cell
+        self.view_edges = list(view.get('edges') or [])
+        self.evaluation = None
+        self.version = None
+        self.prev_rows = {}
+        self.dependencies = {}
+        self.last_changed = set()
+        self.full_rebuilds = 0
+        self.incremental_updates = 0
+        self.recomputed_cells = 0
+
+    def reset(self):
+        self.evaluation = None
+        self.version = None
+        self.prev_rows = {}
+        self.dependencies = {}
+
+    def register_dependency(self, key, points, resolution, radius=0.0):
+        cells = set()
+        for point in points or []:
+            if not isinstance(point, (list, tuple)) or len(point) < 2:
+                continue
+            for ix, iy in swept_cells(point, resolution, radius):
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        cells.add((int(ix) + dx, int(iy) + dy))
+        self.dependencies[key] = cells
+        return cells
+
+    def dependency_valid(self, key, changed=None):
+        if self.evaluation is None or self.evaluation.get('status') != 'ready':
+            return False
+        cells = self.dependencies.get(key)
+        if cells is None:
+            return False
+        if changed is None:
+            changed = self.last_changed
+        invalid = set()
+        for _sid, ix, iy in changed:
+            invalid.update((ix + dx, iy + dy)
+                           for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+        return not bool(cells & invalid)
+
+    def _cell_result(self, static_cell, live_cell, fresh, fresh_reason):
+        static_class = static_cell.get('class')
+        if static_class == 'blocked':
+            result = _static_result(live_cell, self.limits, class_name='blocked',
+                                    reason=static_cell.get('reason') or 'static_blocked',
+                                    transition='static_blocked_locked',
+                                    constraints=static_cell.get('constraints'))
+        elif static_class != 'passable' or not static_cell.get('passable'):
+            result = _static_result(live_cell, self.limits, class_name='unknown',
+                                    reason='static_unknown_cannot_be_opened',
+                                    transition='static_unknown_locked',
+                                    constraints=['static_unknown'])
+        elif not fresh:
+            result = _static_result(live_cell, self.limits, class_name='unknown',
+                                    reason=fresh_reason, transition='hold_stale',
+                                    constraints=['live_observation_' + fresh_reason])
+        elif live_cell is None or not live_cell.get('covered', False):
+            result = _static_result(live_cell, self.limits, class_name='unknown',
+                                    reason='live_missing', transition='live_missing',
+                                    constraints=['live_missing'])
+        elif live_cell.get('unknown'):
+            result = _static_result(live_cell, self.limits, class_name='unknown',
+                                    reason='live_marked_unknown', transition='live_unknown',
+                                    constraints=['live_unknown'])
+        else:
+            evaluated = evaluate_cell(live_cell, self.limits)
+            result = dict(live_cell)
+            result.update(evaluated)
+            result['transition'] = 'live_evaluated'
+        result['static_class'] = static_class
+        result['static_passable'] = bool(static_cell.get('passable'))
+        result['live_present'] = live_cell is not None
+        return result
+
+    def _edge_result(self, edge, results, fresh, fresh_reason):
+        source = (edge['from_surface'], tuple(int(v) for v in edge['from_cell']))
+        target = (edge['to_surface'], tuple(int(v) for v in edge['to_cell']))
+        a = results.get((source[0], source[1][0], source[1][1]))
+        b = results.get((target[0], target[1][0], target[1][1]))
+        static_ok = edge.get('class') == 'passable' and edge.get('passable')
+        if not static_ok:
+            return {'class': edge.get('class') or 'blocked', 'passable': False,
+                    'reason': 'static_edge_not_passable',
+                    'constraints': edge.get('constraints') or []}
+        if not fresh:
+            return {'class': 'unknown', 'passable': False,
+                    'reason': fresh_reason, 'constraints': ['hold_stale']}
+        if a is None or b is None or not a.get('passable') or not b.get('passable'):
+            return {'class': 'blocked', 'passable': False,
+                    'reason': 'live_endpoint_not_passable',
+                    'constraints': ['live_endpoint_not_passable']}
+        kind = edge.get('kind', 'step')
+        za, zb = a.get('z_mean'), b.get('z_mean')
+        if not (_finite_measure(za) and _finite_measure(zb)):
+            return {'class': 'unknown', 'passable': False,
+                    'reason': 'live_edge_geometry_missing',
+                    'constraints': ['live_edge_geometry_missing']}
+        dz = abs(float(zb) - float(za))
+        violation = None
+        if kind == 'slope':
+            resolution = float(((self.view.get('source') or {}).get('support_map') or
+                                {}).get('resolution') or 0.0)
+            run = math.hypot(float(target[1][0] - source[1][0]),
+                             float(target[1][1] - source[1][1])) * resolution
+            if run <= 1e-9:
+                violation = 'live_slope_run_unknown'
+            elif math.degrees(math.atan2(dz, run)) > float(
+                    self.limits.get('max_slope_deg', 0.0)) + 1e-12:
+                violation = 'live_max_slope_deg'
+        elif dz > float(self.limits.get('max_step_height_m', 0.0)) + 1e-12:
+            violation = 'live_max_step_height_m'
+        if violation:
+            return {'class': 'blocked', 'passable': False,
+                    'reason': 'live_geometry_exceeds:' + violation,
+                    'constraints': [violation], 'measure': {'dz': round(dz, 6)}}
+        return {'class': 'passable', 'passable': True,
+                'reason': 'within_capability', 'constraints': [],
+                'measure': {'dz': round(dz, 6)}}
+
+    def update(self, observation, now=None, validated=False, version=None):
+        if validated:
+            validate_view_time(self.view, now)
+        else:
+            validate_view(self.view, now=now)
+        _validate_live_observation(self.view, observation)
+        fresh, fresh_reason = _fresh(observation, now)
+        gap = (version is not None and self.version is not None
+               and version != self.version + 1)
+        full = self.evaluation is None or not fresh or gap
+        new_rows = _observation_cells(observation) if fresh else {}
+        if full:
+            evaluation = evaluate_live(self.view, observation, now=now, validated=True)
+            self.evaluation = evaluation
+            self.version = version
+            self.prev_rows = {k: copy.deepcopy(v) for k, v in new_rows.items()}
+            self.last_changed = set(self.static_cells) | set(self.prev_rows)
+            self.dependencies.clear()
+            self.full_rebuilds += 1
+            return evaluation
+        all_keys = set(self.prev_rows) | set(new_rows)
+        changed = {key for key in all_keys
+                   if self.prev_rows.get(key) != new_rows.get(key)}
+        self.last_changed = set(changed)
+        results = dict(self.evaluation.get('cells') or {})
+        recomputed = 0
+        for key in changed:
+            static_cell = self.static_cells.get(key)
+            if static_cell is None:
+                continue
+            results[key] = self._cell_result(static_cell, new_rows.get(key),
+                                             fresh, fresh_reason)
+            recomputed += 1
+        edges = dict(self.evaluation.get('edges') or {})
+        for edge in self.view_edges:
+            source = (edge['from_surface'], int(edge['from_cell'][0]),
+                      int(edge['from_cell'][1]))
+            target = (edge['to_surface'], int(edge['to_cell'][0]),
+                      int(edge['to_cell'][1]))
+            if source in changed or target in changed:
+                key = (edge['from_surface'], tuple(int(v) for v in edge['from_cell']),
+                       edge['to_surface'], tuple(int(v) for v in edge['to_cell']))
+                edges[key] = self._edge_result(edge, results, fresh, fresh_reason)
+        transitions = []
+        for key in sorted(self.static_cells):
+            row = results.get(key)
+            if not row or row.get('transition') != 'live_evaluated' or not row.get('passable'):
+                transitions.append({'cell': list(key), 'class': row.get('class') if row else None,
+                                    'passable': bool(row.get('passable')) if row else False,
+                                    'transition': row.get('transition') if row else None,
+                                    'reason': row.get('reason') if row else None})
+        summary = {
+            'cells': {'total': len(results),
+                      'passable': sum(1 for row in results.values() if row.get('passable')),
+                      'blocked': sum(1 for row in results.values() if row.get('class') == 'blocked'),
+                      'unknown': sum(1 for row in results.values() if row.get('class') == 'unknown')},
+            'edges': {'total': len(edges),
+                      'passable': sum(1 for row in edges.values() if row.get('passable'))},
+        }
+        evaluation = copy.copy(self.evaluation)
+        evaluation.update({
+            'status': 'ready', 'reason': fresh_reason,
+            'observation_id': observation.get('observation_id'),
+            'observation_stamp': observation.get('stamp'),
+            'observation_validity': copy.deepcopy(observation.get('validity')),
+            'evaluated_at': now, 'cells': results, 'edges': edges,
+            'summary': summary, 'transitions': transitions,
+        })
+        self.evaluation = evaluation
+        if version is not None:
+            self.version = version
+        self.prev_rows = {k: copy.deepcopy(v) for k, v in new_rows.items()}
+        self.recomputed_cells += recomputed
+        self.incremental_updates += 1
+        return evaluation
+
+
 def _cell_open(row, allow_unknown=False):
     if not row:
         return False
