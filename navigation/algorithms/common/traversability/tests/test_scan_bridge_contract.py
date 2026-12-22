@@ -963,8 +963,11 @@ class ScanBridgeContractTests(unittest.TestCase):
                 self._heartbeat_message(changed, stamp + 0.05, 2))))
             callbacks.append((_time.perf_counter() - started) * 1000.0)
             self.assertTrue(entered.wait(1.0))
+            ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+                self._heartbeat_message(changed, stamp + 0.06, 3))))
             ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
             self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+            self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
             cancel_started = _time.perf_counter()
             ros.subs['/nav/local/cancel'](_String(data='stop'))
             ros.subs['/scan_local/cmd_vel'](self._cmd(.2))

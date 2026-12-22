@@ -1165,13 +1165,13 @@ def main():
     def _live_job_current(token=None):
         if live_worker is None:
             return True
-        token = live_job_context.get('token') if token is None else token
+        token = getattr(live_job_context, 'token', None) if token is None else token
         if token is None:
             return True
         with lock:
             return (live_worker.is_current(token)
-                    and live_job_context.get('token') == token
-                    and live_job_context.get('epoch') == int(state.get('live_job_epoch', 0)))
+                    and getattr(live_job_context, 'token', None) == token
+                    and getattr(live_job_context, 'epoch', None) == int(state.get('live_job_epoch', 0)))
 
     def _publish_live_state(evaluation, geometry_key, validity, update_lease=True, runtime=None):
         if not _live_job_current():
@@ -1896,15 +1896,15 @@ def main():
 
     live_async_enabled = _bool_param(rospy.get_param('~live_compute_async', True))
     live_worker = None
-    live_job_context = {'token': None, 'epoch': None}
+    live_job_context = threading.local()
     if require_live and live_async_enabled and live_module is not None:
         def _live_worker_handler(token, payload):
             kind, data, epoch = payload
             with lock:
                 if int(state.get('live_job_epoch', 0)) != epoch:
                     return
-            live_job_context['token'] = token
-            live_job_context['epoch'] = epoch
+            live_job_context.token = token
+            live_job_context.epoch = epoch
             try:
                 message = types.SimpleNamespace(data=data)
                 if kind == 'snapshot':
@@ -1912,8 +1912,8 @@ def main():
                 else:
                     _process_observation(message)
             finally:
-                live_job_context['token'] = None
-                live_job_context['epoch'] = None
+                live_job_context.token = None
+                live_job_context.epoch = None
         live_worker = live_module.LatestOnlyWorker(_live_worker_handler)
         live_worker.start()
 
