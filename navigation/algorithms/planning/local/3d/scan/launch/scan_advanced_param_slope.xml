@@ -64,9 +64,8 @@
     <param name="grid_map/sliding_map_size_x" value="10.0" />
     <param name="grid_map/sliding_map_size_y" value="10.0" />
     <param name="grid_map/sliding_map_size_z" value="5.0" />
-    <!-- 壳侧斜坡变体：上游默认 ground_height=0 会把机器人下方的坡面点压到
-         地图 z 下界之外（坡上出生时 A* 连发 a star error）。下移 0.5m 让坡面
-         落在地图 z 范围内。单差异面；上游件一字未改。 -->
+    <!-- 斜坡变体：ground_height 下移 0.5m，避免坡上出生时坡面点落到地图 z 下界之外。
+         2026-12-23 起上游源码冻结取消，上游 grid_map 亦提供可选地面平面过滤。 -->
     <param name="grid_map/ground_height" value="-0.5" />
     <param name="grid_map/map_sliding_thresh" value="0.2"/>
     <!-- Lite3 自碰撞双圆柱包络（官方 URDF 实测）:

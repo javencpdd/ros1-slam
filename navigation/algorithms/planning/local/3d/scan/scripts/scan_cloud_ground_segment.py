@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scan_cloud_ground_segment.py — 壳侧地面平面分割（上游 SCAN 零改动）。
+"""scan_cloud_ground_segment.py — 壳侧兼容地面平面分割（上游现已支持 grid_map/ground_filter_*）。
 
 SCAN 的 2.5D 栅格没有地面语义：坡面/地面点会被当占据，A* 起点不可用
 （2026-11-12 实测：坡上 a star error 9224—11410 次；平地地面在规划平面下方

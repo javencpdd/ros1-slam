@@ -18,10 +18,9 @@
           名出现（仿真域经 cmd_vel_raw 中继同款模式承接，写者唯一）。 -->
   <arg name="navi_mode" default="1"/>
   <arg name="max_vel" default="0.40"/>
-  <!-- 地面分割（壳侧，上游 SCAN 零改动）：默认关闭（平地基线不动）；斜坡/
-       真机链传 true，并把 cloud_topic 指到分割后话题。RANSAC 拟合机体系
-       主导平面（地面/坡面），去掉平面内点、平面下方点与机体圆柱内点；
-       障碍上半与墙保留。比固定 min_z 阈值通用（不依赖坡度/俯仰）。 -->
+  <!-- 地面分割（壳侧兼容路径）：默认关闭（平地基线不动）；斜坡/真机链可传 true，
+       并把 cloud_topic 指到分割后话题。2026-12-23 起上游 grid_map 已内置可选
+       RANSAC 地面平面过滤（见 upstream_ground_filter 参数组），新适配优先用上游。 -->
   <arg name="ground_filter" default="false"/>
   <!-- 过滤件可选：scan_cloud_ground_segment.py（平面分割，A*/通用）或
        scan_cloud_ground_filter.py（固定 min_z，坡面 P4 需要它保留贴地箱体点）。 -->

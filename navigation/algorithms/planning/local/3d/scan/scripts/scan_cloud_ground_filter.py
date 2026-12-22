@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scan_cloud_ground_filter.py — 壳侧地面/自车点过滤（上游 SCAN 零改动）。
+"""scan_cloud_ground_filter.py — 壳侧地面/自车点过滤（壳侧兼容路径；上游 grid_map 已支持可选地面过滤）。
 
 仅用于仿真斜坡：SCAN 的 2.5D 栅格会把机器人下方/前方的坡面点记成占据，
 A* 起点不可用（2026-11-12 实测 a star error 11410 条）。本中继把
