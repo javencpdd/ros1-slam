@@ -7,4 +7,4 @@
 - 内迁：2026-12-17 T-20261217-05 自仓外 `third_party/navigation/vendored/30_3rd/plan_env` 同字节迁入 `navigation/algorithms/planning/local/3d/scan_planner/plan_env`；49 件基线保持全等，本文件新增记录不改基线。
 
 - 政策更新：2026-12-23 主理人取消上游源码冻结；此后上游源码可直接修改，改动按 `note/09_跨工具协作契约.md` 第 2 节第 4 条在对应 `PROVENANCE.md` 登记「提交 SHA + 文件 + 原因」；49 件基线只作历史快照，不再判必须全等。
-- 上游改造：2026-12-23 起按 note/09 解冻；`grid_map.h/grid_map.cpp` 新增可选 `grid_map/ground_filter_*` 参数与 sensor-frame 地面平面过滤（默认关闭），供壳侧淘汰 Python 地面过滤节点。
+- 上游改造（2026-12-23，提交 79c30a04）：`grid_map.h` / `grid_map.cpp` 新增可选 `grid_map/ground_filter_*` 参数与 sensor-frame RANSAC 地面平面过滤（默认关闭）；原因：把壳侧 Python 地面过滤能力迁入上游，后续可替换 `scan_cloud_ground_segment.py`。
