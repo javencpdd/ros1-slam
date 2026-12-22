@@ -707,5 +707,18 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
 
+
+class LiveGeometryKeyTests(unittest.TestCase):
+    def test_geometry_key_ignores_stamp_and_tracks_cells(self):
+        base = {'observation_id': 'live-1', 'frame': 'map', 'map_id': 'm',
+                'map_version': 1, 'unknown_policy': 'keep_unknown',
+                'cells': [{'surface_id': 'g', 'ix': 0, 'iy': 0, 'passable': True}]}
+        first = dict(base, stamp=10.0, validity={'max_age_s': 4.0})
+        second = dict(base, stamp=11.0, validity={'max_age_s': 4.0})
+        self.assertEqual(bridge._live_geometry_key(first), bridge._live_geometry_key(second))
+        changed = dict(base, cells=[{'surface_id': 'g', 'ix': 1, 'iy': 0, 'passable': True}])
+        self.assertNotEqual(bridge._live_geometry_key(first), bridge._live_geometry_key(changed))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -5,6 +5,7 @@ Consumes the platform's map pose/cloud/goal topics and exposes SCAN's
 reference-path + closed-loop controller through /nav/local/* topics. It only
 translates messages; planning and tracking remain in scan_planner.
 """
+import hashlib
 import json
 import math
 import threading
@@ -358,6 +359,23 @@ def live_path_error(view, evaluation, points, resolution, view_index=None, now=N
         return getattr(error, 'code', 'E_TRAV_LIVE_HOLD')
 
 
+def _live_geometry_key(raw):
+    """Stable fingerprint of live observation geometry (ignores heartbeat stamp)."""
+    if not isinstance(raw, dict):
+        return None
+    payload = {
+        'observation_id': raw.get('observation_id'),
+        'frame': raw.get('frame'),
+        'map_id': raw.get('map_id'),
+        'map_version': raw.get('map_version'),
+        'unknown_policy': raw.get('unknown_policy'),
+        'cells': raw.get('cells'),
+    }
+    encoded = json.dumps(payload, sort_keys=True, separators=(',', ':'),
+                         ensure_ascii=False).encode('utf-8')
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def main():
     import rospy
     from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
@@ -455,6 +473,8 @@ def main():
         'view_index': view_index,
         'resolution': None,
         'live_evaluation': None,
+        'live_geometry_key': None,
+        'live_route_cache': None,
         'live_seen_ready': False,
         'live_wall_at': -1e100,
         'live_wall_lease': 0.0,
@@ -540,6 +560,7 @@ def main():
             identity = state.get('bspline_identity')
             route_identity = state.get('route_identity')
             evaluation = state.get('live_evaluation') if require_live else None
+            live_geometry_key = state.get('live_geometry_key')
             traj_id = state.get('bspline_traj_id')
         if not points:
             return 'E_LOCAL_ACTUAL_TRAJECTORY'
@@ -582,8 +603,12 @@ def main():
             if not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
                 return 'E_TRAV_LIVE_HOLD'
             eval_key = (evaluation.get('observation_id'),
-                        evaluation.get('observation_stamp'),
-                        evaluation.get('evaluated_at'))
+                        evaluation.get('view_id'),
+                        evaluation.get('content_sha256'),
+                        live_geometry_key,
+                        None if live_geometry_key is not None else
+                        (evaluation.get('observation_stamp'),
+                         evaluation.get('evaluated_at')))
         cache_key = (traj_id, received, start, duration, id(points),
                      tuple(sorted((identity or {}).items())),
                      eval_key, state.get('resolution'), sweep_radius)
@@ -767,13 +792,17 @@ def main():
             p = msg.pose.position
             return (round(float(p.x) / scale), round(float(p.y) / scale),
                     round(float(p.z) / scale))
-        live_key = ((evaluation or {}).get('observation_id'),
-                    (evaluation or {}).get('observation_stamp'),
-                    (evaluation or {}).get('evaluated_at')) if require_live else None
         with lock:
+            live_geometry_key = state.get('live_geometry_key')
             bspline_at = state.get('bspline_at')
             bspline_id = state.get('bspline_traj_id')
             revision = state.get('route_revision')
+        live_key = ((evaluation or {}).get('observation_id'),
+                    (evaluation or {}).get('view_id'),
+                    (evaluation or {}).get('content_sha256'),
+                    live_geometry_key if live_geometry_key is not None else
+                    ((evaluation or {}).get('observation_stamp'),
+                     (evaluation or {}).get('evaluated_at'))) if require_live else None
         # Reference slice is a subset of the full route admitted/live-checked
         # at route/live events; coarse pose buckets avoid re-sweeping every
         # command while still refreshing as the pose advances along the route.
@@ -1097,13 +1126,44 @@ def main():
         try:
             _, live = _load_view_module()
             raw = json.loads(msg.data)
-            evaluation = live.evaluate_live(traversability_view, raw,
-                                            now=rospy.get_time(), validated=True)
+            now = rospy.get_time()
+            geometry_key = _live_geometry_key(raw)
+            with lock:
+                previous_eval = state.get('live_evaluation')
+                previous_key = state.get('live_geometry_key')
+            reuse = (geometry_key is not None and geometry_key == previous_key
+                     and isinstance(previous_eval, dict)
+                     and previous_eval.get('status') == 'ready')
+            if reuse:
+                validity_raw = raw.get('validity') if isinstance(raw, dict) else None
+                stamp_raw = raw.get('stamp') if isinstance(raw, dict) else None
+                try:
+                    age = now - float(stamp_raw)
+                except (TypeError, ValueError):
+                    age = None
+                max_age = 4.0
+                if isinstance(validity_raw, dict):
+                    try:
+                        max_age = float(validity_raw.get('max_age_s', max_age))
+                    except (TypeError, ValueError):
+                        pass
+                if age is None or age < -0.5 or age > max_age:
+                    reuse = False
+                else:
+                    evaluation = dict(previous_eval)
+                    evaluation['observation_stamp'] = float(stamp_raw)
+                    evaluation['evaluated_at'] = now
+                    if isinstance(validity_raw, dict):
+                        evaluation['observation_validity'] = validity_raw
+            if not reuse:
+                evaluation = live.evaluate_live(traversability_view, raw,
+                                                now=now, validated=True)
         except Exception as error:  # noqa: BLE001
             with lock:
                 state['live_evaluation'] = {
                     'status': 'hold',
                     'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
+                state['live_geometry_key'] = None
                 seen = bool(state.get('live_seen_ready'))
             if seen:
                 _hold('E_TRAV_LIVE_HOLD')
@@ -1125,6 +1185,7 @@ def main():
                        and int((state.get('route_identity') or {}).get('goal_seq') or 0)
                        > int(state.get('revoked_goal_seq', -1)))
             state['live_evaluation'] = evaluation
+            state['live_geometry_key'] = geometry_key if 'geometry_key' in locals() else None
             ready = evaluation.get('status') == 'ready'
             if ready:
                 state['live_seen_ready'] = True
@@ -1139,11 +1200,22 @@ def main():
         with lock:
             route = state.get('route')
             route_points = list(state.get('route_points') or [])
+            route_key = (geometry_key, state.get('route_revision'), id(state.get('route')),
+                         traversability_view.get('view_id'),
+                         traversability_view.get('content_sha256'))
+            route_cache = state.get('live_route_cache')
         if route is not None and route_points:
-            route_live_error = live_path_error(
-                traversability_view, evaluation, route_points, state['resolution'],
-                view_index=state.get('view_index'), now=rospy.get_time(),
-                validated=True, radius=sweep_radius)
+            if (isinstance(route_cache, dict) and route_cache.get('key') == route_key
+                    and 'error' in route_cache):
+                route_live_error = route_cache.get('error')
+            else:
+                route_live_error = live_path_error(
+                    traversability_view, evaluation, route_points, state['resolution'],
+                    view_index=state.get('view_index'), now=rospy.get_time(),
+                    validated=True, radius=sweep_radius)
+                with lock:
+                    state['live_route_cache'] = (
+                        {'key': route_key, 'error': None} if route_live_error is None else None)
             if route_live_error:
                 _hold(route_live_error)
                 return
