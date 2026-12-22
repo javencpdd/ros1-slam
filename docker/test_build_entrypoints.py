@@ -30,7 +30,8 @@ class BuildEntrypointTests(unittest.TestCase):
         self.assertEqual((ROOT / "ws/.profiles").exists(), before)
 
     def test_unknown_arguments_and_plan_clean_fail_before_ros(self):
-        for arguments in [("--slim",), ("--target", "robot"), ("--plan", "--clean")]:
+        for arguments in [("--slim",), ("--target", "robot"), ("--plan", "--clean"),
+                          ("--workspaces-root", "/tmp/ws"), ("--environment-sha256", "0" * 64)]:
             with self.subTest(arguments=arguments):
                 result = invoke(ROOT / "docker/build.sh", *arguments)
                 self.assertEqual(result.returncode, 2)
@@ -127,7 +128,6 @@ class BuildEntrypointTests(unittest.TestCase):
         config = json.loads(result.stdout)
         data_root = "/data/ros1-slam"
         expected_binds = {
-            "/opt/ros1-slam/workspaces": f"{data_root}/workspaces",
             "/opt/ros1-slam/ws/build": f"{data_root}/ws/build",
             "/opt/ros1-slam/ws/devel": f"{data_root}/ws/devel",
             "/opt/ros1-slam/ws/install": f"{data_root}/ws/install",

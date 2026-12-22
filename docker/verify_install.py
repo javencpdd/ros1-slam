@@ -17,13 +17,14 @@ def read(path):
 
 try:
     profile = prefix.parent
+    if not (profile / "identity.json").is_file():
+        profile = prefix.parent / ".profiles" / "x86_sim"
     identity_data = read(profile / "identity.json")
     identity = json.loads(identity_data)
     ready = json.loads(read(profile / "install.ready.json"))
     if (prefix.name != "install" or str(prefix) != ready["install_prefix"]
             or str(prefix) != identity["paths"]["install"]
-            or identity["target"] != "x86_sim" or identity["ros_distro"] != "noetic"
-            or identity["generation"]["system"] != "navigation"):
+            or identity["target"] != "x86_sim" or identity["ros_distro"] != "noetic"):
         raise ValueError("expected an x86_sim Navigation installation")
     for data, field in ((identity_data, "identity_sha256"),
                         (read(prefix / "setup.bash"), "setup_sha256")):

@@ -16,40 +16,36 @@ import r5_tasks  # noqa: E402
 from console_http_test_support import AgentServerTestCase, request  # noqa: E402
 
 
-GEN_A = 'a' * 64
-GEN_B = 'b' * 64
-
-
-def make_generation(base, gen_id, identity, stamp):
-    gen = base / gen_id
-    (gen / 'install').mkdir(parents=True)
-    (gen / 'install' / 'setup.bash').write_text('# fixture\n', encoding='utf-8')
-    (gen / 'identity.json').write_text(json.dumps({'paths': {'profile': '/opt'}}), encoding='utf-8')
-    ready = gen / 'install.ready.json'
+def make_fixed_workspace(base, identity='1' * 64, stamp=1000):
+    profile = base / '.profiles' / 'x86_sim'
+    install = base / 'install'
+    profile.mkdir(parents=True, exist_ok=True)
+    install.mkdir(parents=True, exist_ok=True)
+    (install / 'setup.bash').write_text('# fixture\n', encoding='utf-8')
+    (profile / 'identity.json').write_text(json.dumps({
+        'target': 'x86_sim',
+        'paths': {'profile': '/opt/ros1-slam/ws/.profiles/x86_sim',
+                  'install': '/opt/ros1-slam/ws/install'},
+    }), encoding='utf-8')
+    ready = profile / 'install.ready.json'
     ready.write_text(json.dumps({'identity_sha256': identity}), encoding='utf-8')
     os.utime(ready, (stamp, stamp))
-    return gen
+    return base
 
 
 class R5ApiTest(AgentServerTestCase):
     @classmethod
     def prepare(cls, root):
         cls.data = root / 'data'
-        cls.ws = root / 'workspaces'
-        cls.ws.mkdir(parents=True)
-        make_generation(cls.ws, GEN_A, '1' * 64, 1000)
-        make_generation(cls.ws, GEN_B, '2' * 64, 2000)
-        (cls.ws / 'not-a-generation').mkdir()
-        missing = cls.ws / ('c' * 64)
-        missing.mkdir()
-        (missing / 'identity.json').write_text('{}', encoding='utf-8')
+        cls.ws = root / 'ws'
+        make_fixed_workspace(cls.ws, identity='2' * 64, stamp=2000)
 
     @classmethod
     def env(cls, root):
         return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root), ROS1_SLAM_CONSOLE_DATA=str(cls.data),
-                    WORKSPACES_ROOT=str(cls.ws))
+                    R5_WORKSPACE=str(cls.ws))
 
-    def test_summary_reads_docs_and_generation_list(self):
+    def test_summary_reads_docs_and_fixed_workspace(self):
         code, payload = request('GET', self.base + '/api/r5/summary')
         self.assertEqual(code, 200, payload)
         self.assertTrue(payload['ok'])
@@ -60,16 +56,17 @@ class R5ApiTest(AgentServerTestCase):
         self.assertTrue(payload['matrix_latest_section'])
         self.assertEqual(len(payload['matrix_plans']), 12)
         self.assertTrue(payload['workspace_present'])
-        self.assertEqual([item['id'] for item in payload['generations']], [GEN_B, GEN_A])
-        self.assertEqual(payload['default_generation'], GEN_B)
-        self.assertEqual(payload['generations'][0]['identity_short'], '2' * 12)
+        self.assertTrue(payload['workspace_ready'])
+        self.assertEqual(payload['workspace'], str(self.ws))
+        self.assertEqual(payload['install_prefix'], str(self.ws / 'install'))
+        self.assertEqual(payload['identity_short'], '2' * 12)
 
     def test_runs_listing_and_detail_serves_state_and_log(self):
         runs = self.data / 'r5_runs'
         runs.mkdir(parents=True, exist_ok=True)
         run_id = 'r5-20261219-010101-abcdef'
         state = {'ok': True, 'run_id': run_id, 'task': 'gate', 'status': 'done',
-                 'returncode': 0, 'success': True}
+                 'returncode': 0, 'success': True, 'workspace': str(self.ws)}
         (runs / (run_id + '.json')).write_text(json.dumps(state), encoding='utf-8')
         (runs / (run_id + '.log')).write_text('gate output line\n', encoding='utf-8')
         code, payload = request('GET', self.base + '/api/r5/runs')
@@ -83,19 +80,17 @@ class R5ApiTest(AgentServerTestCase):
         self.assertEqual(code, 404)
 
     def test_matrix_validation_and_write_guards(self):
-        url = self.base + '/api/r5/matrix'
-        bad = ({}, {'generation': 'abc'}, {'generation': 'A' * 64},
-               {'generation': 'c' * 64}, {'generation': 'f' * 64},
-               {'generation': '../' + GEN_A}, {'generation': 123})
-        for body in bad:
-            code, payload = request('POST', url, body)
-            self.assertEqual(code, 400, (body, payload))
         code, _ = request('POST', self.base + '/api/r5/gate', {},
                           headers={'Origin': 'http://evil.example'})
         self.assertEqual(code, 403)
         code, _ = request('POST', self.base + '/api/r5/gate', {},
                           headers={'Content-Type': 'text/plain'})
         self.assertEqual(code, 415)
+        code, payload = request('POST', self.base + '/api/r5/matrix', raw=b'{bad')
+        self.assertEqual(code, 400, payload)
+        self.assertFalse(r5_tasks.fixed_workspace_status(self.ws / 'missing')['workspace_ready'])
+        with self.assertRaises(r5_tasks.R5Error):
+            r5_tasks.validate_workspace(self.ws / 'missing')
 
     def test_command_builders_are_whitelisted(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -106,17 +101,17 @@ class R5ApiTest(AgentServerTestCase):
             self.assertIn('dev.py gate', gate['preview'])
             self.assertEqual(Path(gate['state_path']).parent, data.resolve() / 'r5_runs')
             matrix = r5_tasks.build_matrix_plan(
-                REPO, data, 'r5-matrix-000001', GEN_A, workspace_root=self.ws)
+                REPO, data, 'r5-matrix-000001', workspace_root=self.ws)
             self.assertEqual(matrix['argv'][:2],
                              ['bash', str(REPO / 'scripts/verify/r5_install_matrix.sh')])
-            self.assertEqual(matrix['argv'][2:4], ['--generation', str((self.ws / GEN_A).resolve())])
+            self.assertEqual(matrix['argv'][2:4], ['--workspace', str(self.ws.resolve())])
             self.assertEqual(matrix['argv'][4], '--evidence')
             self.assertTrue(matrix['argv'][5].endswith('/r5_runs/r5-matrix-000001/matrix'))
             self.assertEqual(matrix['output_path'], matrix['evidence_dir'])
-            self.assertEqual(matrix['generation'], GEN_A)
+            self.assertEqual(matrix['workspace'], str(self.ws.resolve()))
             with self.assertRaises(r5_tasks.R5Error):
-                r5_tasks.build_matrix_plan(REPO, data, 'r5-matrix-000002', 'bad',
-                                           workspace_root=self.ws)
+                r5_tasks.build_matrix_plan(REPO, data, 'r5-matrix-000002',
+                                           workspace_root=self.ws / 'missing')
 
     def test_launch_single_active_and_watch(self):
         import agent
@@ -130,7 +125,7 @@ class R5ApiTest(AgentServerTestCase):
                     'task': 'gate',
                     'argv': [sys.executable, '-c', 'import time; time.sleep(1)'],
                     'cwd': str(REPO), 'preview': 'fake gate', 'output_path': '',
-                    'evidence_dir': '', 'generation': '', 'generation_path': '',
+                    'evidence_dir': '', 'workspace': '', 'workspace_path': '',
                     'host_dir': str(runs / run_id),
                     'state_path': str(runs / (run_id + '.json')),
                     'log_path': str(runs / (run_id + '.log')),
@@ -145,8 +140,7 @@ class R5ApiTest(AgentServerTestCase):
                     self.assertEqual(code, 202, first)
                     run_id = first['run']['run_id']
                     self.assertEqual(first['run']['task'], 'gate')
-                    code, conflict = agent.launch_r5_task('127.0.0.1', 'matrix',
-                                                          {'generation': GEN_A})
+                    code, conflict = agent.launch_r5_task('127.0.0.1', 'matrix', {})
                     self.assertEqual(code, 409, conflict)
                     for process in list(agent.R5_PROCESSES.values()):
                         process.wait(timeout=10)

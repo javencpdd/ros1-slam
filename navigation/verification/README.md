@@ -13,7 +13,7 @@ python3 -m verification run integration --quick
 python3 -m verification run local_planning --only local.execution_known_red
 # 安装态：业务模块只从安装树加载，测试夹具仍读仓库
 python3 -m verification verify localization --only localization.pose_contract \
-  --install-prefix /opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/<key>/install \
+  --install-prefix /opt/ros1-slam/ws/install \
   --install-evidence /tmp/install-imports
 ```
 
@@ -40,7 +40,7 @@ python3 -m verification verify localization --only localization.pose_contract \
 `known_red` 只作标注，汇总仍判 FAIL。E1/E2 实跑仍需容器；R1-05 只交付入口与编目，
 容器全量执行属后续环境证据。
 
-安装态（`install_*` 场景）先经 `docker/verify_install.py` 校验代际身份，再由
+安装态（`install_*` 场景）先经 `docker/verify_install.py` 校验固定安装树身份，再由
 `scripts/verify/install_guard/sitecustomize.py` 把安装闭包内顶层模块固定解析到安装树：
 测试夹具可继续读仓库，但业务模块若落回 `navigation/` 源码即 rc=97。每个套件的实际
 加载路径写入 `<suite>.imports.json`，作为独立复核证据。

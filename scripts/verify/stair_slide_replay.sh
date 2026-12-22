@@ -3,7 +3,7 @@
 # 用法：stair_replay.sh <tag> <bag_dir_name> <map_name_arg> <out_dir>
 set -u
 TAG=${1:?tag}; BAGDIR=${2:?bag dir}; MAPARG=${3:?map arg}; OUT=${4:?out dir}
-PREFIX=/opt/ros1-slam/workspaces/navigation/x86_sim/x86_64/00c103552cb8e10efe65a155482a4fff926892ef26ab92488167c34870e613e6/install
+PREFIX=${NAV_INSTALL_PREFIX:-/opt/ros1-slam/ws/install}
 BAG=/tmp/stairbags/$BAGDIR/replay.bag
 mkdir -p "$OUT"
 

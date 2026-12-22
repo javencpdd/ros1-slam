@@ -21,12 +21,12 @@
 | 目录 | 目前的用途 |
 | --- | --- |
 | [`navigation/`](navigation/README.md) | Navigation 的目标源码根。公共契约、共享格集几何、机器人能力和轨迹校验已提供独立安装入口。 |
-| `ws/`（已清退） | 主仓过渡工作区已于 2026-12-08 清退（T-20261208-19）：源码全部在 `navigation/` 与仿真分仓。生成空间自 2026-12-17 统一在 `/data/ros1-slam/workspaces`（`ROS1_SLAM_DATA_ROOT` 可改根），项目根的 bind 挂载已撤除。 |
+| `ws/`（构建输出） | 源码全部在 `navigation/` 与仿真分仓；固定构建输出在 `/data/ros1-slam/ws/{build,devel,install,.profiles/x86_sim}`（`ROS1_SLAM_DATA_ROOT` 可改根）。不再使用按 build-key 的安装代际。 |
 | [`subprojects/simulation/`](subprojects/simulation/README.md) · [`subprojects/console/`](subprojects/console/README.md) | 仿真使用自己的 `ws/src/` 和构建入口，控制台单独维护。 |
 | [`subprojects/locomotion_lab/assets/`](subprojects/locomotion_lab/assets/README.md) | M20 / Lite3 的 MuJoCo 只读资产（MJCF、URDF、网格、ONNX 策略），按机型分层、登记来源哈希；Gazebo 侧资产按类型见 [分类索引](subprojects/simulation/资产分类索引.md)。 |
 | [`docs/`](docs/README.md) · [`note/计划书v9.1/`](note/计划书v9.1/README.md) | 接口规格与技术入口在 `docs/`，签发设计、施工计划和实施进度集中在计划书目录。 |
 
-构建器可从目标源码生成 `workspaces/navigation/<target>/<abi>/<build-key>/` 安装空间。签发设计以根 `configs/` 收敛跨组件实例配置，以 `releases/` 或可回取的外部存储管理发布物。过渡装配配置和各组件默认参数继续随实际组件维护。地图数据留在 `data/maps/` 或批准的资产存储。[生成空间与目录分工](note/计划书v9.1/12_构建部署与依赖管理架构.md)
+构建器从目标源码生成固定工作区 `ws/{build,devel,install}` 与源码视图 `ws/.profiles/<target>/src`；x86_sim 容器使用 `/opt/ros1-slam/ws/install` 固定安装树，不再生成按 build-key 的安装代际。签发设计以根 `configs/` 收敛跨组件实例配置，以 `releases/` 或可回取的外部存储管理发布物。过渡装配配置和各组件默认参数继续随实际组件维护。地图数据留在 `data/maps/` 或批准的资产存储。[构建部署设计](note/计划书v9.1/12_构建部署与依赖管理架构.md)
 
 `nav_bt` 已在隔离安装空间通过启动验证。196 主仓的 ROS 包和常驻部署仍使用 `nav_bt`，后续按实际调用方复验并切换。项目改好后，实际架构预览图放在 `docs/architecture/`。[BT 迁移证据](note/进度/00_专题/00_v9.1_BT命名与部署迁移验证_2026-12-03.md)
 
@@ -65,7 +65,7 @@ roslaunch bringup mode_sim_bt.launch
 | --- | --- |
 | 查看 x86 仿真构建闭包（只读） | `bash docker/build.sh --plan` |
 | 查看 Lite3 构建闭包（只读） | `python3 -B scripts/build/target_workspace.py plan --target robot` |
-| 在对应环境构建与安装 | [目标构建](tooling/build/README.md)说明过渡构建及生成工作区参数 |
+| 在对应环境构建与安装 | [目标构建](tooling/build/README.md)说明固定工作区构建与 `--clean` 重建 |
 | 检查环境或运行单测 | `python3 scripts/dev/dev.py status` · `python3 scripts/dev/dev.py test` |
 | 跑本机快速集成或逐项门禁 | `python3 scripts/dev/dev.py verify integration --quick` · `python3 scripts/dev/dev.py gate` |
 | 核对文档索引与链接 | `python3 scripts/dev/dev.py docs --check` · `python3 scripts/dev/dev.py lint` |

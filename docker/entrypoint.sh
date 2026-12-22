@@ -19,8 +19,8 @@ source "/opt/ros/${ROS_DISTRO}/setup.bash"
 # ---- 2. 目标安装环境，或过渡 devel ----
 RUNTIME_PREFIX="${NAV_INSTALL_PREFIX:-${WS_DIR}/devel}"
 if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
-    _VERIFIER=/usr/local/bin/verify_install.py
-    [ -f "$_VERIFIER" ] || _VERIFIER=/opt/ros1-slam/docker/verify_install.py
+    _VERIFIER=/opt/ros1-slam/docker/verify_install.py
+    [ -f "$_VERIFIER" ] || _VERIFIER=/usr/local/bin/verify_install.py
     if [ ! -f "$_VERIFIER" ]; then
         echo "[entrypoint] 找不到安装校验器 verify_install.py" >&2
         exit 2

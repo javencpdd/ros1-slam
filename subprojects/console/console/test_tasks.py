@@ -140,19 +140,10 @@ def _fixed_tasks():
         'id': 'r5_gate', 'label': 'R5 门禁（dev.py gate）', 'kind': 'r5_gate',
         'description': '后台运行固定门禁串并原样展示成员 rc/日志', 'params': [],
     })
-    generations = r5_tasks.list_generations()
     tasks.append({
         'id': 'r5_matrix', 'label': 'R5 12 计划安装矩阵', 'kind': 'r5_matrix',
-        'description': '后台运行指定安装代际的 12 计划安装态矩阵',
-        'params': [{
-            'id': 'generation', 'label': '安装代际', 'type': 'select',
-            'options': [{'id': item['id'], 'name': item['short'],
-                         'label': item['short'] + ' / ' + (item['identity_short'] or '—') +
-                                  (' · ' + item['updated_at'] if item.get('updated_at') else '')}
-                        for item in generations],
-            'default': generations[0]['id'] if generations else '',
-            'help': '来自 WORKSPACES_ROOT 的有效安装代际',
-        }],
+        'description': '后台运行固定工作区安装树的 12 计划安装态矩阵',
+        'params': [],
     })
     return tasks
 
@@ -311,13 +302,12 @@ def prepare_dispatch(body, root=None):
         return {'flow': 'fixed', 'kind': 'r5_gate', 'task_id': task['id'],
                 'task_label': task['label'], 'r5_body': {}}
     if kind == 'r5_matrix':
-        generation = params.get('generation')
         try:
-            r5_tasks.validate_generation(generation)
+            r5_tasks.validate_workspace()
         except r5_tasks.R5Error as error:
             raise TaskError(str(error)) from error
         return {'flow': 'fixed', 'kind': 'r5_matrix', 'task_id': task['id'],
-                'task_label': task['label'], 'r5_body': {'generation': generation}}
+                'task_label': task['label'], 'r5_body': {}}
     raise TaskError('unsupported task kind')
 
 

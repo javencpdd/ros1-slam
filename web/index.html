@@ -754,7 +754,7 @@ docker compose exec -e VIZ_HOST_X=1 -e X_DISPLAY="$DISPLAY" sim-viz \
   bash /opt/ros1-slam/docker/viz.sh check</code><button class="copy">复制</button></pre>
         </article>
       </div>
-      <div class="notice info reveal"><b>工作空间与源码</b>：生成空间自 2026-12-17 起统一在宿主 <span class="mono">${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces</span>；仿真源码权威路径为 <span class="mono">/opt/ros1-slam/subprojects/simulation/ws</span>；主仓 <span class="mono">ws/</span> 已清退。</div>
+      <div class="notice info reveal"><b>工作空间与源码</b>：固定构建输出在宿主 <span class="mono">${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws</span>（容器内 <span class="mono">/opt/ros1-slam/ws</span>），不再使用安装代际；仿真源码权威路径为 <span class="mono">/opt/ros1-slam/subprojects/simulation/ws</span>；主仓 <span class="mono">ws/src</span> 已清退。</div>
 
       <div class="subhead" id="sim-interactive"><span class="idx">02</span><h3>交互式导航：已有地图上选目标（3D）</h3><span class="badge info">更新：2026-12-22</span><span class="rule"></span></div>
 

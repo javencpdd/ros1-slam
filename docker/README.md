@@ -34,7 +34,7 @@ x86 的 ROS1/Noetic、Gazebo classic 与回归开发环境。Lite3 采用原生 
 
 **仿真插件路径（2026-11-16 修，2026-12-15 canonical）**：`GAZEBO_PLUGIN_PATH` 必须是 `/opt/ros1-slam/subprojects/simulation/ws/devel/lib` 在前、`ws/devel/lib` 在后（`Dockerfile` ENV、`runtime_env.sh`、`sim.sh`、`viz.sh` 一致，历史别名挂载已退役）。原因是 11-14 物理分仓后 `ws/devel/lib` 里可能残留 11-02 编的 `liblivox_laser_simulation.so`：两份 `.so` 符号集完全相同、源码同一份，**唯一差别是编译期烧进 `.so` 的 `__FILE__` 路径**（旧件指向已不存在的 `ws/src/95_simulation`），插件 `Load()` 读 CSV 失败就 `return` ⇒ 话题照 advertise 但零数据。实测旧件优先 `/livox/lidar` 无消息、权威工作区优先 9.8~10.05Hz。旧件已删（备份在 `~/.cache/legacy-liblivox_laser_simulation.so`，sha256 `8828670c…`），`entrypoint.sh` 另有一段幂等兜底。**判活体别看 `rostopic list`，要看 `rostopic hz`。**
 
-ROS 服务的 x86 工作空间自 2026-12-17 起绑定挂载宿主机 `/data/ros1-slam`（`ROS1_SLAM_DATA_ROOT` 可改根）：`ws/build`、`ws/devel`、`ws/install`、`ws/.profiles/x86_sim` 与只读 `workspaces`；旧命名卷 `docker_ros1_x86_sim_*` 不再挂载（保留作回滚），另绑定挂载 `navigation/scripts/docker/data/opt/note/tooling`（R4-07I-5 起 `ws/src` 已物理清空，容器不再挂载它）；2026-12-15 起仿真源码唯一权威路径为 `/opt/ros1-slam/subprojects/simulation/ws`（由 `../subprojects:/opt/ros1-slam/subprojects` 覆盖，历史别名挂载与旧路径环境变量已退役）。 2026-11-15 起 P3 控制台源码 `subprojects/console/console` 只读挂到 `/opt/ros1-slam/scripts/console`，兼容 `voxel_stream` 等作业栈的旧命令路径。2026-11-14 起 `11313/11345` 只由 `sim-viz` 发布；`sim` 为 headless 门禁（`docker exec` 用容器内 master），不再抢宿主端口。两者共用 `/data/ros1-slam/ws/devel` 目录，一次只编一套，运行可并存。`.dockerignore` 排除宿主构建物和本机地图，镜像不包含现场数据。
+ROS 服务的 x86 工作空间自 2026-12-17 起绑定挂载宿主机 `/data/ros1-slam`（`ROS1_SLAM_DATA_ROOT` 可改根）：`ws/build`、`ws/devel`、`ws/install`、`ws/.profiles/x86_sim`；旧命名卷 `docker_ros1_x86_sim_*` 不再挂载（保留作回滚），另绑定挂载 `navigation/scripts/docker/data/opt/note/tooling`（R4-07I-5 起 `ws/src` 已物理清空，容器不再挂载它）；2026-12-15 起仿真源码唯一权威路径为 `/opt/ros1-slam/subprojects/simulation/ws`（由 `../subprojects:/opt/ros1-slam/subprojects` 覆盖，历史别名挂载与旧路径环境变量已退役）。 2026-11-15 起 P3 控制台源码 `subprojects/console/console` 只读挂到 `/opt/ros1-slam/scripts/console`，兼容 `voxel_stream` 等作业栈的旧命令路径。2026-11-14 起 `11313/11345` 只由 `sim-viz` 发布；`sim` 为 headless 门禁（`docker exec` 用容器内 master），不再抢宿主端口。两者共用 `/data/ros1-slam/ws/devel` 目录，一次只编一套，运行可并存。`.dockerignore` 排除宿主构建物和本机地图，镜像不包含现场数据。
 
 ## 二、构建
 
@@ -105,18 +105,15 @@ python3 -B docker/test_build_entrypoints.py
 
 计划返回选中包、外部依赖 `NOT_CHECKED` 及 `cache_conflicts`；不创建视图、删除缓存或启动编译。外部依赖安装不由 wrapper 自动执行，不能把全树 rosdep 安装当作机器人隔离。
 
-生成工作区使用同一 Docker 构建入口。用固定构建环境的 SHA-256 作为 `BUILDER_ENV_SHA256`，在计划和构建时提供相同参数：
+固定工作区使用同一 Docker 构建入口（不再使用按 build-key 的安装代际）：
 
 ```bash
-bash docker/build.sh --plan --workspaces-root "${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces" \
-  --abi linux-amd64-noetic --environment-sha256 "$BUILDER_ENV_SHA256"
-bash docker/build.sh --workspaces-root "${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces" \
-  --abi linux-amd64-noetic --environment-sha256 "$BUILDER_ENV_SHA256"
+bash docker/build.sh --plan       # 只读计划
+bash docker/build.sh              # 构建并安装到 /opt/ros1-slam/ws（宿主 /data/ros1-slam/ws）
+bash docker/build.sh --clean      # 清理身份匹配的固定输出后重建
 ```
 
-工作空间根自 2026-12-17 起统一用宿主机 `${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/workspaces`（数据实体在 `/data`，与 Compose 的挂载同源）；项目根 `workspaces/` 的 bind 挂载已撤除，不再作为构建入口。
-
-用计划中 `paths.install` 的绝对路径设置 `NAV_INSTALL_PREFIX`，交给 [容器入口](entrypoint.sh) 加载。入口检查目标、安装完成标记、身份和摘要。旧 Compose 服务沿用过渡卷，切换单个服务时使用该服务已验证的安装空间。仿真源码工作区依旧独立。
+固定工作区在宿主机 `${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws`（`build/devel/install/.profiles/x86_sim`，由 Compose 绑定挂载）；`/opt/ros1-slam/workspaces` 安装代际目录已移除。容器默认 `NAV_INSTALL_PREFIX=/opt/ros1-slam/ws/install`，入口经 `docker/verify_install.py` 校验 `identity.json`、`install.ready.json` 与摘要后加载。仿真源码工作区依旧独立。
 
 在已准备好的仿真容器内，增量构建与受控重建分别执行：
 
@@ -127,9 +124,9 @@ docker compose exec sim bash /opt/ros1-slam/docker/build.sh --clean
 
 两个入口都固定 `--target x86_sim`。wrapper 校验参数后使用 `env -i`：仅保留当前 `HOME`、系统 `PATH`、UTF-8 locale，固定 `CPATH=/opt/ros/noetic/include`，再由不加载启动文件的 Bash 只 source `/opt/ros/noetic/setup.bash`。旧工作区 PATH、头文件/库搜索路径、编译器选项、Python 环境、BASH_ENV 等不进入构建；系统 SDK 通过默认 include/lib 与 ldconfig 查找。工作区、并发与 clean 标志按参数传递，不拼接 shell 命令。缺 Noetic 时明确失败且不生成目标输出；`--plan --clean` 与未知参数也拒绝。
 
-纯镜像不挂 Compose 源码目录时，镜像已复制 helper、profiles、生成视图和两个包装器。在该容器内可用 `bash /usr/local/bin/catkin_build.sh --plan`，需要编译时去掉 `--plan`。`WS_ROOT` 默认 `/opt/ros1-slam`，`WS_DIR` 默认其 `ws/`，`JOBS` 默认 4，且 `--jobs` 硬上限为 4：超过 4 的值由 helper 钳制为 4 并在 stderr 打印警告。自定义值仍须匹配 cache 的目标与绝对路径。generation 模式下 helper 对 `<workspaces-root>/.build.lock` 持全局锁，同一输出根下同一时刻只允许一个构建运行（不同 build-key 并发也会被直接拒绝）。runtime 常驻环境不继承 CPATH，重编译子 shell 会明确设置 Noetic include。
+纯镜像不挂 Compose 源码目录时，镜像已复制 helper、profiles、生成视图和两个包装器。在该容器内可用 `bash /usr/local/bin/catkin_build.sh --plan`，需要编译时去掉 `--plan`。`WS_ROOT` 默认 `/opt/ros1-slam`，`WS_DIR` 默认其 `ws/`，`JOBS` 默认 4，且 `--jobs` 硬上限为 4：超过 4 的值由 helper 钳制为 4 并在 stderr 打印警告。自定义值仍须匹配 cache 的目标与绝对路径。固定工作区由 `docker/build.sh` 对 `<WS_DIR>/.build.lock` 持锁串行化。runtime 常驻环境不继承 CPATH，重编译子 shell 会明确设置 Noetic include。
 
-四类目标空间与 `identity.json` 必须配套持久化。Compose 自 2026-12-17 起绑定宿主机 `${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/{build,devel,install,.profiles/x86_sim}`（默认 `/data/ros1-slam`），不再挂载或自动删除旧命名卷 `docker_ros1_x86_sim_*` 与历史 `ros1_ws_build` / `ros1_ws_devel`；旧卷保留作回滚。升级应先构建本阶段镜像，再让这些目录从同一镜像初始化，不能将旧 build/devel 单独接到新 profiles 身份上。不要只复制 identity 或把旧输出混进新目录。
+固定目标空间与 `identity.json` 必须配套持久化。Compose 绑定宿主机 `${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws/{build,devel,install,.profiles/x86_sim}`（默认 `/data/ros1-slam`），不再挂载安装代际目录或旧命名卷 `docker_ros1_x86_sim_*` / `ros1_ws_build` / `ros1_ws_devel`。`--clean` 只清理身份匹配的当前固定输出；不要只复制 identity 或把旧输出混进新目录。
 
 `--clean` 必须有本 helper 的正确目标、工作区和空间身份，只删除固定的生成视图、build/devel/install；可用于声明或 profile 更新后的重建。无归属旧缓存、软链输出、跨目标身份或未知 profile 文件均拒绝，不自动接管旧卷。不要使用 `docker volume prune` 或 `down -v` 来迁移缓存，也不要同时重编共用这些目录的多个服务。`.dockerignore` 对 `scripts/build`、`tooling/build` 明确放行，随后仍排除二进制/Python 缓存和宿主 `ws/.profiles`；视图只由 builder 生成。
 
@@ -332,44 +329,14 @@ R1120 地面采集没有完整覆盖楼梯；R1121 是声明支撑面外扩后�
 
 工程标准真源：`note/架构/工程标准.md`。[工程标准](../note/架构/工程标准.md)统一阶段验证落账后本地commit、用户决定push、Lite3/M20真机不构建仿真、x86仿真与训练开发，以及算法标准接口。声明闭包、目标视图与 Docker 入口已接通并经离线控制验证；真实镜像编译、目标环境、模式守卫及真实接线/TF/热替换仍待验证或实现；M20真实适配和可复现训练器也尚未提供，详见[审查记录](../note/进度/00_架构与工程标准审查_2026-11-05.md)。规范统一不等于这些能力已实现。
 
-## 用目标安装启动（v9.1，2026-12-04 验证）
+## 用目标安装启动（固定安装树）
 
-目标安装由构建器生成在仓内稳定路径：
-
-```text
-workspaces/navigation/x86_sim/<abi>/<key>/install
-```
-
-启动时把该路径传给入口（`identity.json` 里的 `paths.install` 必须与实际挂载路径一致）：
+目标安装由构建器生成在固定路径 `/opt/ros1-slam/ws/install`（宿主机 `/data/ros1-slam/ws/install`），不再使用按 build-key 的安装代际：
 
 ```bash
-INST=/opt/ros1-slam/workspaces/navigation/x86_sim/<abi>/<key>/install
-docker run --rm --entrypoint /opt/ros1-slam/docker/entrypoint.sh \
-  -e NAV_INSTALL_PREFIX=$INST -e ROS_HOME=/tmp/ros -e ROS_LOG_DIR=/tmp/roslog \
-  -v "$PWD":/opt/ros1-slam:ro ros1-slam:noetic-sim bash -lc 'rospack find nav_platform'
+bash docker/build.sh --clean
+docker compose --profile sim --profile viz up -d --no-build --force-recreate sim sim-viz slam rosbridge
+docker compose exec sim bash -lc 'rospack find nav_platform; python3 -c "import navigation_traversability.map_v1"'
 ```
 
-实测结果（2026-12-04）：两包解析到 `install/share`、`nav_platform.__file__` 在
-`install/lib/python3/dist-packages`、`rosrun nav_platform map_file_node.py` 日志 `READY`、
-`/nav_support_map` 收到真实支撑地图；证据见
-`note/进度/00_专题/00_v9.1_Platform依赖核查_2026-12-03/deploy_install_run.txt`。
-
-**两个已知前提**：
-
-1. 镜像内 `/usr/local/bin/entrypoint.sh` 可能是旧版（不含 `NAV_INSTALL_PREFIX` 分支）。
-   要么用上面的 `--entrypoint` 指向仓内脚本（已验证），要么重建镜像让脚本进层。
-2. 入口只在**未设** `NAV_INSTALL_PREFIX` 时才把 `WS_ROOT/navigation` 前置到
-   `ROS_PACKAGE_PATH`；设了之后一律只吃安装产物，避免 rospack 解析到源码树。
-
-### 常驻 compose 与安装态的差距（2026-12-04 记录）
-
-`docker run` 用 `NAV_INSTALL_PREFIX` 从安装产物启动已验证可用（见上）。但 **compose 还不能直接用**：
-7 个服务里 4 个自己写了 `environment:`，YAML 合并是整体覆盖，锚点 `&ros-env` 加的变量传不进去；
-另外 `workspaces/` 目录没挂进容器。要切过去需要两件事，属独立可评审的改动：
-
-1. 给 `&ros-volumes` 与各服务加 `../workspaces:/opt/ros1-slam/workspaces:ro`；
-2. 四个自写 `environment:` 的服务改成 `<<: *ros-env` 合并写法后追加自己的键，或逐服务显式列出
-   `NAV_INSTALL_PREFIX: ${NAV_INSTALL_PREFIX:-}`。
-
-本次尝试改了 compose 后渲染校验发现覆盖不全（sim / sim-viz 拿不到变量），已整文件回退，
-不留半成品配置。
+`docker/.env` 的 `NAV_INSTALL_PREFIX=/opt/ros1-slam/ws/install` 选择该固定安装树；入口 `docker/verify_install.py` 校验 `identity.json`、`install.ready.json`、`setup.bash` 与 Python 清单摘要。Compose 使用固定 bind mount，不再挂载 `/opt/ros1-slam/workspaces`。入口只在 `NAV_INSTALL_PREFIX` 为空时把 `WS_ROOT/navigation` 前置到 `ROS_PACKAGE_PATH`；设值后只吃安装树，避免 rospack 解析到源码树。

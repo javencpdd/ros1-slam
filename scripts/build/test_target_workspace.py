@@ -101,35 +101,6 @@ class TargetWorkspaceTests(unittest.TestCase):
         self.assertEqual([p["name"] for p in result["packages"]], ["app", "core"])
         self.assertFalse(self.ws.exists())
 
-    def test_generated_profile_keys_change_with_source_abi_and_environment(self):
-        workspace_root = self.root / "workspaces"
-        layout = {"workspaces_root": workspace_root, "abi": "linux-amd64-noetic",
-                  "environment_sha256": "1" * 64}
-        result = self.plan("x86_sim", **layout)
-        key = result["generation"]["build_key"]
-        profile = workspace_root / "navigation/x86_sim/linux-amd64-noetic" / key
-        self.assertEqual(result["paths"]["profile"], str(profile))
-        self.assertEqual(result, self.plan("x86_sim", **layout))
-        (self.ws / "src/core/resource.txt").write_text("changed bytes")
-        next_key = self.plan("x86_sim", **layout)["generation"]["build_key"]
-        self.assertNotEqual(key, next_key)
-        for change in ({"abi": "linux-arm64-noetic"}, {"environment_sha256": "2" * 64}):
-            self.assertNotEqual(next_key, self.plan("x86_sim", **{**layout, **change})["generation"]["build_key"])
-        with self.assertRaisesRegex(tw.PlanError, "unsafe generated workspace"):
-            self.plan("x86_sim", **{**layout, "workspaces_root": self.ws / "src/workspaces"})
-        self.assertFalse(workspace_root.exists())
-
-    def test_generated_outputs_cannot_overlap_target_or_extra_sources(self):
-        extra = self.root / "simulation/ws/src"
-        extra.mkdir(parents=True)
-        (self.root / "navigation").mkdir()
-        for root in (self.root, extra, extra / "outputs"):
-            with self.subTest(root=root), self.assertRaisesRegex(tw.PlanError, "unsafe generated workspace"):
-                self.plan("x86_sim", extra_sources=[extra], workspaces_root=root, abi="test",
-                          environment_sha256="1" * 64)
-        self.assertEqual(list(extra.iterdir()), [])
-        self.assertEqual(list((self.root / "navigation").iterdir()), [])
-
     def test_public_package_must_be_declared_in_navigation(self):
         source = self.root / "navigation/interfaces"
         source.mkdir(parents=True)
@@ -140,11 +111,8 @@ class TargetWorkspaceTests(unittest.TestCase):
         with self.assertRaisesRegex(tw.PlanError, "public package must resolve"):
             self.plan()
 
-    @unittest.skipUnless(os.name == "posix", "generated Catkin build locks use Linux flock")
-    def test_generated_clean_preserves_other_keys_and_failed_install_is_not_ready(self):
-        layout = {"workspaces_root": self.root / "workspaces", "abi": "test",
-                  "environment_sha256": "1" * 64}
-        result = self.plan("x86_sim", **layout)
+    def test_fixed_install_ready_and_failed_rebuild_is_not_ready(self):
+        result = self.plan("x86_sim")
         profile = Path(result["paths"]["profile"])
         prefix = Path(result["paths"]["install"])
         ready = profile / "install.ready.json"
@@ -158,16 +126,11 @@ class TargetWorkspaceTests(unittest.TestCase):
             tw.build(result, 1, runner=runner, install=True)
             self.assertTrue(ready.is_file())
             self.assertEqual(json.loads(ready.read_text())["install_prefix"], str(prefix))
-            adjacent = profile.with_name("adjacent")
-            adjacent.mkdir()
-            (adjacent / "data").touch()
-            (profile / ".catkin_workspace").touch()
             with self.assertRaises(subprocess.CalledProcessError):
                 tw.build(result, 1, runner=mock.Mock(side_effect=subprocess.CalledProcessError(1, ["catkin_make"])),
                          clean=True, install=True)
         self.assertFalse(ready.exists())
-        self.assertTrue((adjacent / "data").is_file())
-        self.assertFalse((self.ws / ".profiles").exists())
+        self.assertFalse((self.ws / "src/core/CATKIN_IGNORE").exists())
 
     def test_transitive_local_simulation_forbidden_on_robot_allowed_on_x86(self):
         self.pkg("core", "<depend>simulator</depend>")
@@ -562,33 +525,13 @@ class MaterializeSymlinkTests(unittest.TestCase):
         self.assertTrue((self.prefix / "share" / "gone").is_symlink())
 
 
-class FingerprintSymlinkTests(unittest.TestCase):
+
+
+class BackfillPluginAssetsTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="fingerprint-test-")
+        self.temp = tempfile.TemporaryDirectory(prefix="backfill-test-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.pkg = self.root / "navigation" / "pkg"
-        self.pkg.mkdir(parents=True)
-        (self.pkg / "package.xml").write_text("<package/>")
-        self.data = self.root / "data"
-        (self.data / "tables").mkdir(parents=True)
-        (self.data / "tables" / "a.csv").write_text("one")
-        (self.pkg / "scan_mode").symlink_to(self.data / "tables", target_is_directory=True)
-
-    def fingerprint(self):
-        return tw.source_fingerprint({"pkg": self.pkg}, external_roots=[self.data])
-
-    def test_data_plane_link_allowed_and_content_sensitive(self):
-        first = self.fingerprint()
-        (self.data / "tables" / "a.csv").write_text("two")
-        self.assertNotEqual(first, self.fingerprint())
-
-    def test_link_outside_allowed_roots_rejected(self):
-        outside = self.root / "outside"
-        outside.mkdir()
-        (self.pkg / "escape").symlink_to(outside, target_is_directory=True)
-        with self.assertRaises(tw.PlanError):
-            self.fingerprint()
 
     def test_backfill_declared_nodelet_plugin_assets(self):
         source = self.root / "packages" / "plugin_pkg"

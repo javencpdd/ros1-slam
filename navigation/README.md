@@ -88,6 +88,6 @@ python3 -m pip install ./navigation/interfaces \
 - 控制台已迁至 [subprojects/console](../subprojects/console/README.md)（页面在 `console/ui`）；`data/console` 是 host-only 测试面，不进入 `lite3`/M20 target 或机器人镜像；`web/` 官网只提供文档面。源码/生成物边界见[项目架构 §7](../note/架构/项目架构与目录.md)。
 - 仿真 Gazebo carrier、动态平面方盒和 MuJoCo 四足实验各有范围；运行结果不能跨载体、地图或策略移用。
 - `framework/fixtures/` 包含 app 实际读取的 manifest/graph；不按名称把它当临时目录删除。旧证据、冻结判据及当前检查输入按引用与实际消费者核对后清理。
-- ROS 检查须使用当前机器的 Noetic 与已构建的目标安装代际（或容器内既有工作区卷）；宿主缺环境时使用适用容器，不能把前置缺失当算法结论。
+- ROS 检查须使用当前机器的 Noetic 与已构建的固定目标安装树（x86_sim 为 `/opt/ros1-slam/ws/install`，或容器内对应工作区）；宿主缺环境时使用适用容器，不能把前置缺失当算法结论。
 
 历史分层去向（原 `ws/src/*` 逐目录迁出记录）见 [`R4-07I_EXIT.md`](../note/进度/00_专题/00_v9.1_R4-07I_第三方归宿裁决_2026-12-07/R4-07I_EXIT.md) §2 与 [04 算法与路径映射](../note/开发避坑指南/04_算法与路径映射.md) 的「历史位置」列。

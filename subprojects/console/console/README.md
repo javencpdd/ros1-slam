@@ -31,8 +31,7 @@ bash subprojects/console/console/start_agent.sh --start
     `sim_world_test_yard`、`sim_world_nist_s020x170`、`loc_sim_hdl`、`R5 门禁`、`R5 12 计划安装矩阵`；
     选中任务只渲染该任务声明的参数（two_floor 显示全局规划 `support|pct`、
     局部规划 `local_native|scan_planner`、初始定位位姿 `x,y,z,yaw`、BT 树与可视化；建图/定位在 two_floor 仅接
-    `prebuilt_map`/`carrier`，由后端固定并发送默认值，界面不再显示单值假下拉；其他任务只显示真实支持的
-    算法/代际参数），算法选项同时显示名称与 ID，后端也接受名称或 ID。`POST /api/tasks/dispatch` 校验并下发；
+    `prebuilt_map`/`carrier`，由后端固定并发送默认值，界面不再显示单值假下拉；其他任务只显示真实支持的参数），算法选项同时显示名称与 ID，后端也接受名称或 ID。`POST /api/tasks/dispatch` 校验并下发；
     `GET /api/tasks/runs/<run_id>` / `GET /api/tasks/runs/<run_id>/live` 返回状态、日志与实时遥测；
     页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。
   - ②「自由场景测试」独立页签：选场景/地图（`two_floor_nav/open|blocked`）、随机或手填初始点/目标点
@@ -74,13 +73,12 @@ bash subprojects/console/console/start_agent.sh --start
 2026-12-19 起新增（T-20261219-02）：
 - **R5 门禁 / 安装矩阵（旧 ⑦ 页签已合并到固定任务入口）**：`GET /api/r5/summary` 只读解析
   `note/进度/00_专题/00_v9.1_R5-01安装态_2026-12-07/R5-01_EXIT_ASSESSMENT.md` 与 `R5-01_RESULT_MATRIX.md`
-  （出口判定/最新小节）并列出 `WORKSPACES_ROOT`（默认 `/data/ros1-slam/workspaces/navigation/x86_sim/x86_64`）
-  下具备 `identity.json` 与 `install/setup.bash` 的 64 位 hex 安装代际；`POST /api/r5/gate` 后台运行固定
-  `python3 -B scripts/dev/dev.py gate`，`POST /api/r5/matrix` 仅接受目录内有效 64 位 hex 代际并后台运行
-  `scripts/verify/r5_install_matrix.sh --generation <代际目录> --evidence data/console/r5_runs/<run>/matrix`；
+  （出口判定/最新小节）并检查固定工作区 `R5_WORKSPACE`（默认 `/data/ros1-slam/ws`）的
+  `.profiles/x86_sim/identity.json`、`install.ready.json` 与 `install/setup.bash`；`POST /api/r5/gate` 后台运行固定
+  `python3 -B scripts/dev/dev.py gate`，`POST /api/r5/matrix` 后台运行
+  `scripts/verify/r5_install_matrix.sh --workspace <固定工作区> --evidence data/console/r5_runs/<run>/matrix`；
   `GET /api/r5/runs` / `GET /api/r5/runs/<run_id>` 返回状态、原始 rc 与日志尾。同一时间只允许一个 R5 任务，
-  页面新增「⑦ R5 门禁/矩阵」页签（摘要/代际下拉/门禁/矩阵/状态/日志/最近任务表）；只展示原始读数，不改判据阈值、
-  不伪造 PASS、不自动改写出口判定；真机/ARM NOT_RUN。
+  不展示/选择安装代际；只展示原始读数，不改判据阈值、不伪造 PASS、不自动改写出口判定；真机/ARM NOT_RUN。
 
 2026-12-16 起新增（T-20261216-01）：
 - BT 树只读：`GET /api/bt/trees`、`GET /api/bt/tree?name=<file>`（安全树名、结构化节点，不返回 XML 原文）。

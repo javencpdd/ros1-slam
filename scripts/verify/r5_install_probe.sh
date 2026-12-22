@@ -1,38 +1,47 @@
 #!/usr/bin/env bash
 # R5-01 安装态代表用例：仅安装树运行导航装配、定位与局部规划入口。
 # 用法：
-#   scripts/verify/r5_install_probe.sh --generation <host-generation-dir> \
+#   scripts/verify/r5_install_probe.sh --workspace <host-workspace-dir> \
 #     --evidence <host-dir> [--repo <repo>] [--case all|platform|localization|local_planning]
 # 产物：<evidence>/platform/、<evidence>/<suite>.imports.json、<evidence>/<case>.out
 set -uo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
-GEN=""
+WS=""
 EVIDENCE=""
 CASE="all"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --generation) GEN="$2"; shift 2;;
+    --workspace) WS="$2"; shift 2;;
     --evidence) EVIDENCE="$2"; shift 2;;
     --repo) REPO="$2"; shift 2;;
     --case) CASE="$2"; shift 2;;
     *) echo "unknown arg $1" >&2; exit 2;;
   esac
 done
-[ -n "$GEN" ] && [ -n "$EVIDENCE" ] || { echo "--generation/--evidence required" >&2; exit 2; }
-GEN=$(cd "$GEN" && pwd)
+[ -n "$WS" ] && [ -n "$EVIDENCE" ] || { echo "--workspace/--evidence required" >&2; exit 2; }
+WS=$(cd "$WS" && pwd)
+[ -f "$WS/.profiles/x86_sim/identity.json" ] && [ -f "$WS/.profiles/x86_sim/install.ready.json" ] \
+  && [ -f "$WS/install/setup.bash" ] || {
+  echo "fixed workspace missing identity/ready/install: $WS" >&2; exit 2;
+}
 mkdir -p "$EVIDENCE"
 EVIDENCE=$(cd "$EVIDENCE" && pwd)
 
-CONTAINER_GEN=$(python3 - "$GEN" <<'PY'
+CONTAINER_WS=$(python3 - "$WS" <<'INNER_PY'
 import json, sys
 from pathlib import Path
-data = json.loads((Path(sys.argv[1]) / 'identity.json').read_text())
-print(data['paths']['profile'])
-PY
+ws = Path(sys.argv[1])
+data = json.loads((ws / '.profiles/x86_sim/identity.json').read_text())
+install = Path(str(data['paths']['install']))
+profile = Path(str(data['paths']['profile']))
+if install.name != 'install' or install.parent != profile.parent.parent:
+    raise SystemExit('invalid fixed workspace identity')
+print(install.parent)
+INNER_PY
 )
-INSTALL="$CONTAINER_GEN/install"
+INSTALL="$CONTAINER_WS/install"
 IMAGE=${R5_BUILDER_IMAGE:-ros1-slam:noetic-sim-builder}
 EMPTY=$(mktemp -d)
 trap 'rm -rf "$EMPTY"' EXIT
@@ -42,7 +51,7 @@ run() { # name, command
   local name="$1" cmd="$2" rc
   docker run --rm \
     -v "$REPO":/opt/harness:ro \
-    -v "$GEN":"$CONTAINER_GEN":ro \
+    -v "$WS":"$CONTAINER_WS":ro \
     -v "$EMPTY":/opt/ros1-slam/navigation:ro \
     -v "$EVIDENCE":/evidence \
     -e VERIFY_CONTAINER=1 \

@@ -2116,7 +2116,7 @@
       if (ui.runMeta) {
         ui.runMeta.textContent = 'run=' + (run.run_id || '—') +
           (run.task_id ? ' ｜ task=' + run.task_id : (run.task ? ' ｜ task=' + run.task : '')) +
-          (run.generation ? ' ｜ gen=' + String(run.generation).slice(0, 12) + '…' : '') +
+          (run.workspace ? ' ｜ ws=' + run.workspace : '') +
           ' ｜ rc=' + (run.returncode == null ? '…' : run.returncode) +
           (run.visualize ? ' ｜ 可视化=on' : '') +
           (run.error ? ' ｜ error=' + run.error : '');
@@ -2125,7 +2125,7 @@
         ui.log.textContent = '[' + (run.run_id || '') + '] ' +
           (run.task_id || run.task || run.scenario || '') + ' ' + (run.status || '') +
           (run.returncode == null ? '' : ' rc=' + run.returncode) +
-          (run.generation ? ' gen=' + String(run.generation).slice(0, 12) + '…' : '') +
+          (run.workspace ? ' ws=' + run.workspace : '') +
           (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
       }
       if (run.visualize) startLivePolling(runId, state);

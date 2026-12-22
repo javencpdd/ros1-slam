@@ -41,8 +41,8 @@ ros1_runtime_env() {
     source /opt/ros/noetic/setup.bash
 
     if [ -n "${NAV_INSTALL_PREFIX:-}" ]; then
-        local verifier="${NAV_VERIFY_INSTALL:-/usr/local/bin/verify_install.py}"
-        [ -f "$verifier" ] || verifier="/opt/ros1-slam/docker/verify_install.py"
+        local verifier="${NAV_VERIFY_INSTALL:-/opt/ros1-slam/docker/verify_install.py}"
+        [ -f "$verifier" ] || verifier="/usr/local/bin/verify_install.py"
         if [ -f "$verifier" ]; then
             /usr/bin/python3 -B "$verifier" "${NAV_INSTALL_PREFIX}" || {
                 echo "[runtime_env] 安装前缀未通过身份校验：${NAV_INSTALL_PREFIX}" >&2

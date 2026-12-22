@@ -205,7 +205,7 @@ class ScenariosApiTest(AgentServerTestCase):
                     'state_path': runs / (run_id + '.json'),
                     'argv': [sys.executable, '-c', 'import time; time.sleep(2)'],
                     'cwd': str(REPO), 'preview': 'fake sleep', 'output_path': '',
-                    'install_prefix': '/opt/ros1-slam/workspaces/gen/install',
+                    'install_prefix': '/opt/ros1-slam/ws/install',
                 }
 
             body = {
@@ -223,7 +223,7 @@ class ScenariosApiTest(AgentServerTestCase):
                     code, first = agent.dispatch_scenario('127.0.0.1', body)
                     self.assertEqual(code, 202, first)
                     self.assertEqual(first['run']['install_prefix'],
-                                     '/opt/ros1-slam/workspaces/gen/install')
+                                     '/opt/ros1-slam/ws/install')
                     self.assertEqual(first['run']['roles']['mapping'], 'prebuilt_map')
                     self.assertEqual(first['run']['roles']['global'], 'support')
                     run_id = first['run']['run_id']

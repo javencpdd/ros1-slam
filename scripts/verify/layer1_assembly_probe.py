@@ -58,7 +58,7 @@ def resolve_install(repo, app_arg):
     identity = json.loads((profile / "identity.json").read_text())
     return runner, app, {
         "prefix": str(prefix),
-        "build_key": identity["generation"]["build_key"],
+        "build_key": (identity.get("generation") or {}).get("build_key", ""),
         "identity_sha256": digest(profile / "identity.json"),
         "ready_sha256": digest(profile / "install.ready.json"),
         "runner_sha256": digest(runner),

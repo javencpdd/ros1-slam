@@ -14,15 +14,17 @@ sys.path.insert(0, str(HERE))
 import test_tasks  # noqa: E402
 from console_http_test_support import AgentServerTestCase, request  # noqa: E402
 
-GEN = 'a' * 64
-
-
-def make_generation(base):
-    gen = base / GEN
-    (gen / 'install').mkdir(parents=True)
-    (gen / 'install' / 'setup.bash').write_text('# fixture\n', encoding='utf-8')
-    (gen / 'identity.json').write_text('{}', encoding='utf-8')
-    (gen / 'install.ready.json').write_text(
+def make_fixed_workspace(base):
+    profile = base / '.profiles' / 'x86_sim'
+    (base / 'install').mkdir(parents=True)
+    profile.mkdir(parents=True)
+    (base / 'install' / 'setup.bash').write_text('# fixture\n', encoding='utf-8')
+    (profile / 'identity.json').write_text(json.dumps({
+        'target': 'x86_sim',
+        'paths': {'profile': '/opt/ros1-slam/ws/.profiles/x86_sim',
+                  'install': '/opt/ros1-slam/ws/install'},
+    }), encoding='utf-8')
+    (profile / 'install.ready.json').write_text(
         json.dumps({'identity_sha256': '2' * 64}), encoding='utf-8')
 
 
@@ -32,12 +34,12 @@ class TestTasksApiTest(AgentServerTestCase):
         cls.data = root / 'data'
         cls.ws = root / 'ws'
         cls.ws.mkdir(parents=True)
-        make_generation(cls.ws)
+        make_fixed_workspace(cls.ws)
 
     @classmethod
     def env(cls, root):
         return dict(os.environ, ROS1_SLAM_CONSOLE_RUN=str(root), ROS1_SLAM_CONSOLE_DATA=str(cls.data),
-                    WORKSPACES_ROOT=str(cls.ws))
+                    R5_WORKSPACE=str(cls.ws))
 
     def test_catalog_lists_flat_fixed_tasks_and_free_catalog(self):
         code, payload = request('GET', self.base + '/api/tasks/catalog')
@@ -63,7 +65,7 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual([p['id'] for p in fixed['loc_sim_hdl']['params']],
                          ['duration_s', 'record_bag', 'voxel_stream'])
         self.assertEqual([param['id'] for param in fixed['r5_gate']['params']], [])
-        self.assertEqual(fixed['r5_matrix']['params'][0]['default'], GEN)
+        self.assertEqual(fixed['r5_matrix']['params'], [])
         free = payload['free']
         self.assertEqual([scene['id'] for scene in free['scenes']],
                          ['two_floor_open', 'two_floor_blocked'])
@@ -181,13 +183,12 @@ class TestTasksApiTest(AgentServerTestCase):
             'flow': 'fixed', 'idempotency_key': 'key-r5-gate-01', 'task_id': 'r5_gate',
         }, root=REPO)
         self.assertEqual(gate['kind'], 'r5_gate')
-        with mock.patch.dict(os.environ, {'WORKSPACES_ROOT': str(self.ws)}):
+        with mock.patch.dict(os.environ, {'R5_WORKSPACE': str(self.ws)}):
             matrix = test_tasks.prepare_dispatch({
                 'flow': 'fixed', 'idempotency_key': 'key-r5-mat-01', 'task_id': 'r5_matrix',
-                'params': {'generation': GEN},
             }, root=REPO)
         self.assertEqual(matrix['kind'], 'r5_matrix')
-        self.assertEqual(matrix['r5_body'], {'generation': GEN})
+        self.assertEqual(matrix['r5_body'], {})
 
     def test_prepare_free_scenario_by_names_and_ids(self):
         prepared = test_tasks.prepare_dispatch({

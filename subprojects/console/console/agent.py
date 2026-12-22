@@ -593,8 +593,7 @@ def launch_r5_task(client, kind, body):
             if kind == 'gate':
                 plan = r5_tasks.build_gate_plan(ROOT, paths.DATA_DIR, run_id)
             elif kind == 'matrix':
-                plan = r5_tasks.build_matrix_plan(
-                    ROOT, paths.DATA_DIR, run_id, body.get('generation'))
+                plan = r5_tasks.build_matrix_plan(ROOT, paths.DATA_DIR, run_id)
             else:
                 raise r5_tasks.R5Error('unsupported R5 task')
         except r5_tasks.R5Error as error:
@@ -605,8 +604,8 @@ def launch_r5_task(client, kind, body):
         now = time.strftime('%Y-%m-%dT%H:%M:%S')
         state = {
             'ok': True, 'run_id': run_id, 'task': kind, 'status': 'starting',
-            'generation': plan.get('generation') or '',
-            'generation_path': plan.get('generation_path') or '',
+            'workspace': plan.get('workspace') or '',
+            'workspace_path': plan.get('workspace_path') or '',
             'evidence_dir': plan.get('evidence_dir') or '',
             'output_path': plan.get('output_path') or '',
             'command': plan.get('preview') or '',
@@ -636,7 +635,7 @@ def launch_r5_task(client, kind, body):
         R5_PROCESSES[run_id] = process
         threading.Thread(target=_r5_watch,
                          args=(run_id, process, state_path), daemon=True).start()
-        detail = run_id + (' ' + plan['generation'] if plan.get('generation') else '')
+        detail = run_id + (' ' + plan['workspace'] if plan.get('workspace') else '')
         audit_json(client, 'r5_' + kind, result='ok', detail=detail)
         return 202, {'ok': True, 'run': state}
 
@@ -999,13 +998,12 @@ def simulation_setup_prefix():
         value = os.environ.get(key, '').strip()
         if value:
             return value.rstrip('/')
-    root = os.environ.get('WORKSPACES_ROOT', '').strip()
-    if root and Path(root).is_dir():
-        candidates = [path for path in Path(root).iterdir()
-                      if (path / 'install' / 'setup.bash').is_file()]
-        if candidates:
-            newest = max(candidates, key=lambda path: (path / 'install' / 'setup.bash').stat().st_mtime)
-            return str(newest / 'install')
+    value = os.environ.get('NAV_INSTALL_PREFIX', '').strip()
+    if value:
+        return value.rstrip('/')
+    data_root = Path(os.environ.get('ROS1_SLAM_DATA_ROOT') or '/data/ros1-slam')
+    if (data_root / 'ws' / 'install' / 'setup.bash').is_file():
+        return paths.CONTAINER_ROOT.rstrip('/') + '/ws/install'
     return ''
 
 

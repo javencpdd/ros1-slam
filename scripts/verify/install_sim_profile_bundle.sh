@@ -1,8 +1,10 @@
 #!/bin/bash
-# Wait for generation readiness, then verify install artifacts. Prints VERIFY_DONE at end.
-G=/home/jack/ysc-code/ros1-slam/workspaces/navigation/x86_sim/x86_64/b099dbd16742fba2fa5af94cc02ec6b9a6cce43263d28d3d383c2bbb9b64f53f
+# Wait for fixed workspace install readiness, then verify install artifacts. Prints VERIFY_DONE at end.
+WS=${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws
+G=${G:-$WS}
+export G
 DEADLINE=$(( $(date +%s) + 1800 ))
-until [ -f "$G/install.ready.json" ]; do
+until [ -f "$G/.profiles/x86_sim/install.ready.json" ]; do
   if [ "$(date +%s)" -gt "$DEADLINE" ]; then echo "TIMEOUT waiting install.ready.json"; exit 1; fi
   sleep 10
 done
@@ -11,11 +13,12 @@ cd /home/jack/ysc-code/ros1-slam
 echo "--- identity ---"
 python3 - <<'EOF'
 import json
-g='/home/jack/ysc-code/ros1-slam/workspaces/navigation/x86_sim/x86_64/b099dbd16742fba2fa5af94cc02ec6b9a6cce43263d28d3d383c2bbb9b64f53f'
-i=json.load(open(g+'/identity.json')); r=json.load(open(g+'/install.ready.json'))
-print('build_key', i.get('generation',i).get('build_key'))
-print('env_sha256', i.get('generation',i).get('environment_sha256'))
-print('sources_sha256', i.get('generation',i).get('package_sources_sha256'))
+import os
+g=os.environ['G']
+i=json.load(open(g+'/.profiles/x86_sim/identity.json')); r=json.load(open(g+'/.profiles/x86_sim/install.ready.json'))
+print('target', i.get('target'), 'workspace', i.get('workspace'))
+print('identity_keys', sorted(i))
+
 print('ready_keys', sorted(r))
 print('ready_schema', r.get('schema_version'))
 EOF

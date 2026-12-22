@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # x86 simulation build wrapper; target selection and cache ownership live in the helper.
-# Usage: bash docker/build.sh [--plan | --clean] [--workspaces-root DIR --abi ABI --environment-sha256 SHA].
+# Usage: bash docker/build.sh [--plan | --clean]
 set -eo pipefail
 
 HERE="$(cd "$(/usr/bin/dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,19 +9,10 @@ WS_DIR="${WS_DIR:-${WS_ROOT}/ws}"
 JOBS="${JOBS:-4}"
 ACTION=build
 CLEAN=0
-LAYOUT=()
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --plan) ACTION=plan ;;
         --clean) CLEAN=1 ;;
-        --workspaces-root|--abi|--environment-sha256)
-            if [ "$#" -lt 2 ] || [[ "$2" == --* ]] || [ -z "$2" ]; then
-                echo "[build] $1 requires a value" >&2
-                exit 2
-            fi
-            LAYOUT+=("$1" "$2")
-            shift
-            ;;
         *) echo "[build] unknown argument: $1" >&2; exit 2 ;;
     esac
     shift
@@ -48,7 +39,7 @@ if [ ! -f "$HELPER" ] || [ ! -f "$PROFILES" ]; then
     echo "[build] missing target helper or profiles under ${WS_ROOT}" >&2
     exit 2
 fi
-ARGS=("$HELPER" "$ACTION" --target x86_sim --workspace "$WS_DIR" --profiles "$PROFILES" --jobs "$JOBS" "${LAYOUT[@]}")
+ARGS=("$HELPER" "$ACTION" --target x86_sim --workspace "$WS_DIR" --profiles "$PROFILES" --jobs "$JOBS")
 if [ "$ACTION" = build ]; then ARGS+=(--install); fi
 if [ "$CLEAN" = 1 ]; then ARGS+=(--clean); fi
 if [ "$ACTION" = plan ]; then
@@ -58,11 +49,9 @@ if [ "${ROS_DISTRO:-noetic}" != noetic ] || [ ! -f /opt/ros/noetic/setup.bash ];
     echo "[build] ROS1 Noetic is required; --plan works on a host without ROS" >&2
     exit 2
 fi
-if [ "${#LAYOUT[@]}" = 0 ]; then
-    mkdir -p "$WS_DIR"
-    exec 9>"$WS_DIR/.build.lock"
-    if ! flock -n 9; then echo "[build] another build holds $WS_DIR/.build.lock" >&2; exit 3; fi
-fi
+mkdir -p "$WS_DIR"
+exec 9>"$WS_DIR/.build.lock"
+if ! flock -n 9; then echo "[build] another build holds $WS_DIR/.build.lock" >&2; exit 3; fi
 # Preserve system SDKs via default compiler paths/ldconfig, not ambient overlays.
 # Only these inputs enter the compiler shell; workspace/jobs/flags stay in argv.
 exec /usr/bin/env -i HOME="${HOME}" \

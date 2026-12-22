@@ -37,7 +37,7 @@ scripts/verify/m2_est_chain_probe.py --seconds 120 \
 | `cwd` / `hostname` / `user` | 运行时工作目录、主机名、用户。 |
 | `python` / `ros_distro` | Python 与 ROS 发行版。 |
 | `ros_master_uri` / `gazebo_master_uri` | 本次运行实际使用的 master URI。 |
-| `nav_install_prefix` | 本次运行使用的安装代际前缀（若设置）。 |
+| `nav_install_prefix` | 本次运行使用的安装前缀（固定安装树，若设置）。 |
 | `started_wall` / `finished_wall` | 采集起止墙钟（Unix 秒）。 |
 | `seconds_requested` | `--seconds` 请求值。 |
 | `pair_tol_s` / `skip_s` | 配对容差与稳态跳过量。 |
