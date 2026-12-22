@@ -47,9 +47,11 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'free-alg-mapping', 'free-alg-localization', 'free-alg-global', 'free-alg-local',
             'free-initial-pose', 'free-goal-pose', 'free-random-initial', 'free-random-goal',
             'free-dispatch', 'free-refresh', 'free-state', 'free-meta', 'free-run-meta', 'free-log',
-            'free-tool-card', 'free-tool-type', 'free-tool-duration', 'free-tool-bag',
-            'free-tool-voxel', 'free-tool-dispatch', 'free-tool-refresh', 'free-tool-state',
-            'free-tool-meta', 'free-tool-run-meta', 'free-tool-log',
+            'free-mapping-card', 'free-mapping-type', 'free-mapping-duration', 'free-mapping-bag',
+            'free-mapping-voxel', 'free-mapping-dispatch', 'free-mapping-refresh',
+            'free-mapping-state', 'free-mapping-meta', 'free-mapping-run-meta', 'free-mapping-log',
+            'free-localization-card', 'free-localization-alg', 'free-localization-duration',
+            'free-localization-dispatch', 'free-localization-state', 'free-localization-meta',
             'bt-tree-card', 'bt-tree-select', 'bt-tree-refresh', 'bt-tree-state',
             'bt-tree-meta', 'bt-tree-view', 'task-card', 'map-select', 'map-canvas',
             'capability-card', 'capability-terrains',
@@ -81,25 +83,29 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         self.assertIn('bt-tree-row', text)
         self.assertIn('warn-row', text)
         for snippet in (
-            "flow: 'fixed'", "flow: 'free'", "task_type: 'tool'", 'task_id: task.id',
+            "flow: 'fixed'", "flow: 'free'", "test_type: 'navigation'", "test_type: 'mapping'",
+            'task_id: task.id',
             'params: readFixedParams()', 'free-initial-pose', 'free-goal-pose',
             'data-param-id', 'renderFixedTaskParams', 'fillFreeCatalog',
             'applyLiveTelemetry', 'draw3DPath(overlay.global', 'renderFreeMeta', '/api/tasks/runs/', '/live',
             "setFreePose('initial')", "setFreePose('goal')",
             'fillFreeGoalFromMap', 'MapPick', 'pickGoal',
-            'dispatchFreeTool', 'applyFreeToolControls',
+            'dispatchFreeMapping', 'applyFreeMappingControls', 'freeLocalizationDispatch',
             "el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);",
             "el.freeDispatch.addEventListener('click', dispatchFreeScenario);",
-            "el.freeToolDispatch.addEventListener('click', dispatchFreeTool);",
+            "el.freeMappingDispatch.addEventListener('click', dispatchFreeMapping);",
         ):
             self.assertIn(snippet, text)
 
     def test_fixed_and_free_entries_are_separated_and_bt_tree_in_gazebo(self):
         html = HTML.read_text(encoding='utf-8')
-        for snippet in ('固定测试任务', '自由场景测试', '自由仿真工具任务', '只显示该任务声明的参数',
+        for snippet in ('固定测试任务', '自由场景测试', '自由导航测试', '自由建图测试',
+                        '自由定位测试', '只显示该任务声明的参数',
                         '初始定位位姿',
                         '历史导航基线已清除', '随机初始点', '随机目标点', '算法按名称或 ID 传递',
-                        '点击匹配支撑图可回填②自由场景目标点', '地图外/非支撑面/参考预览拒绝'):
+                        '点击匹配支撑图可回填②自由场景目标点', '地图外/非支撑面/参考预览拒绝',
+                        '自由导航测试边界', '自由建图测试边界', '自由定位测试边界',
+                        '无自由定位测试适配器'):
             self.assertIn(snippet, html)
         self.assertIn('assets/console/map_pick.js', html)
         self.assertLess(html.index('assets/console/map_pick.js'),

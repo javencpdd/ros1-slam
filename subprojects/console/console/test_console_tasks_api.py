@@ -67,25 +67,36 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual([param['id'] for param in fixed['r5_gate']['params']], [])
         self.assertEqual(fixed['r5_matrix']['params'], [])
         free = payload['free']
-        self.assertEqual([scene['id'] for scene in free['scenes']],
+        self.assertEqual([item['id'] for item in free['test_types']],
+                         ['navigation', 'mapping', 'localization'])
+        self.assertTrue(all(item['enabled'] for item in free['test_types'][:2]))
+        self.assertFalse(free['test_types'][2]['enabled'])
+        self.assertIn('暂无适配器', free['test_types'][2]['reason'])
+        nav = free['navigation']
+        self.assertEqual([scene['id'] for scene in nav['scenes']],
                          ['two_floor_open', 'two_floor_blocked'])
-        blocked = next(scene for scene in free['scenes'] if scene['id'] == 'two_floor_blocked')
+        blocked = next(scene for scene in nav['scenes'] if scene['id'] == 'two_floor_blocked')
         self.assertIn([-2.0, -2.0, 0.0, 0.0], blocked['goal_points'])
         self.assertEqual(blocked['default_goal_pose'], [-2.0, -2.0, 0.0, 0.0])
-        self.assertEqual({role for role in free['algorithms']},
+        self.assertEqual({role for role in nav['algorithms']},
                          {'mapping', 'localization', 'global', 'local'})
-        self.assertIn('support', {opt['id'] for opt in free['algorithms']['global']})
-        self.assertIn('scan_planner', {opt['id'] for opt in free['algorithms']['local']})
-        self.assertEqual([opt['id'] for opt in free['algorithms']['mapping']], ['prebuilt_map'])
-        self.assertEqual([opt['id'] for opt in free['algorithms']['localization']], ['carrier'])
-        self.assertEqual({opt['id'] for opt in free['algorithms']['local']},
+        self.assertIn('support', {opt['id'] for opt in nav['algorithms']['global']})
+        self.assertIn('scan_planner', {opt['id'] for opt in nav['algorithms']['local']})
+        self.assertEqual([opt['id'] for opt in nav['algorithms']['mapping']], ['prebuilt_map'])
+        self.assertEqual([opt['id'] for opt in nav['algorithms']['localization']], ['carrier'])
+        self.assertEqual({opt['id'] for opt in nav['algorithms']['local']},
                          {'local_native', 'scan_planner'})
-        self.assertEqual([item['id'] for item in free['tools']], ['mapping_save'])
-        self.assertEqual(free['defaults']['tool'], 'mapping_save')
-        self.assertEqual(free['bt_trees'], [{'id': 'navigate_with_planner.xml',
-                                             'name': 'navigate_with_planner.xml',
-                                             'label': 'navigate_with_planner.xml'}])
-        self.assertTrue(free['initial_points'] and free['goal_points'])
+        self.assertEqual(nav['bt_trees'], [{'id': 'navigate_with_planner.xml',
+                                            'name': 'navigate_with_planner.xml',
+                                            'label': 'navigate_with_planner.xml'}])
+        self.assertTrue(nav['initial_points'] and nav['goal_points'])
+        self.assertNotIn('tools', nav)
+        self.assertEqual([item['id'] for item in free['mapping']['tools']], ['mapping_save'])
+        self.assertEqual(free['mapping']['defaults']['tool'], 'mapping_save')
+        self.assertEqual(free['mapping']['defaults']['duration_s'], 15)
+        self.assertNotIn('goal_pose', free['mapping']['defaults'])
+        self.assertFalse(free['localization']['enabled'])
+        self.assertIn('暂无适配器', free['localization']['reason'])
 
     def test_prepare_fixed_two_floor_uses_bt_and_only_declared_params(self):
         prepared = test_tasks.prepare_dispatch({
@@ -153,27 +164,37 @@ class TestTasksApiTest(AgentServerTestCase):
         }, root=REPO)
         self.assertEqual(nist['tool_request']['tool'], 'sim_nist_s020x170')
         self.assertFalse(nist['tool_request']['record_bag'])
-        free_tool = test_tasks.prepare_dispatch({
-            'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-free-tool-01',
+        free_mapping = test_tasks.prepare_dispatch({
+            'flow': 'free', 'test_type': 'mapping',
+            'idempotency_key': 'key-free-mapping-01',
             'tool': 'mapping_save', 'duration_s': 12,
             'record_bag': True, 'voxel_stream': True,
         }, root=REPO)
-        self.assertEqual(free_tool['kind'], 'sim_tool')
-        self.assertEqual(free_tool['task_id'], 'free_tool_mapping_save')
-        self.assertEqual(free_tool['tool_request']['tool'], 'mapping_save')
-        self.assertEqual(free_tool['tool_request']['task_kind'], 'free')
+        self.assertEqual(free_mapping['kind'], 'sim_tool')
+        self.assertEqual(free_mapping['test_type'], 'mapping')
+        self.assertEqual(free_mapping['task_id'], 'free_mapping_mapping_save')
+        self.assertEqual(free_mapping['tool_request']['tool'], 'mapping_save')
+        self.assertEqual(free_mapping['tool_request']['task_kind'], 'free_mapping')
         for body in (
             {'flow': 'fixed', 'idempotency_key': 'key-bad-tool-1',
              'task_id': 'sim_world_nist_s020x170',
              'params': {'duration_s': 12, 'record_bag': True}},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-tool-2',
              'task_id': 'sim_world_test_yard', 'params': {'duration_s': 1}},
-            {'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-bad-tool-3',
+            {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-3',
              'tool': 'unknown'},
-            {'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-bad-tool-4',
+            {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-4',
              'tool': 'mapping_save', 'duration_s': 4},
-            {'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-bad-tool-5',
+            {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-5',
              'tool': 'mapping_save', 'record_bag': 'yes'},
+            {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-6',
+             'tool': 'mapping_save', 'goal_pose': [-2, -2, 0, 0]},
+            {'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-bad-nav-1',
+             'duration_s': 12},
+            {'flow': 'free', 'test_type': 'localization', 'idempotency_key': 'key-bad-loc-1'},
+            {'flow': 'free', 'idempotency_key': 'key-bad-type-1'},
+            {'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-bad-type-2',
+             'tool': 'mapping_save'},
         ):
             with self.assertRaises(test_tasks.TaskError, msg=body):
                 test_tasks.prepare_dispatch(body, root=REPO)
@@ -192,7 +213,7 @@ class TestTasksApiTest(AgentServerTestCase):
 
     def test_prepare_free_scenario_by_names_and_ids(self):
         prepared = test_tasks.prepare_dispatch({
-            'flow': 'free', 'idempotency_key': 'key-free-0001',
+            'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-free-0001',
             'scene': 'two_floor_open', 'initial_pose': [-6.0, 1.0, 1.1, 0.0],
             'goal_pose': [5.1, 1.1, 0.0, 0.0],
             'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
@@ -200,7 +221,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
         }, root=REPO)
         req = prepared['scenario_request']
-        self.assertEqual(req['task_kind'], 'free')
+        self.assertEqual(req['task_kind'], 'free_nav')
         self.assertEqual(req['case'], 'upstairs')
         self.assertEqual(req['algorithm'], 'pct')
         self.assertEqual(req['initial_pose'], [-6.0, 1.0, 1.1, 0.0])
@@ -220,13 +241,15 @@ class TestTasksApiTest(AgentServerTestCase):
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0003b', 'task_id': 'retired_task'},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0004', 'task_id': 'two_floor_upstairs',
              'params': {'initial_pose': '5,1,0'}},
-            {'flow': 'free', 'idempotency_key': 'key-bad-0005', 'scene': 'missing'},
-            {'flow': 'free', 'idempotency_key': 'key-bad-0006', 'scene': 'two_floor_open',
-             'algorithms': {'global': 'missing'}},
-            {'flow': 'free', 'idempotency_key': 'key-bad-0007', 'scene': 'two_floor_open',
-             'bt_tree': 'missing.xml'},
-            {'flow': 'free', 'idempotency_key': 'key-bad-0007b', 'scene': 'two_floor_open',
-             'bt_tree': 'navigate_single_goal.xml'},
+            {'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-bad-0005',
+             'scene': 'missing'},
+            {'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-bad-0006',
+             'scene': 'two_floor_open', 'algorithms': {'global': 'missing'}},
+            {'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-bad-0007',
+             'scene': 'two_floor_open', 'bt_tree': 'missing.xml'},
+            {'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-bad-0007b',
+             'scene': 'two_floor_open', 'bt_tree': 'navigate_single_goal.xml'},
+            {'flow': 'free', 'test_type': 'localization', 'idempotency_key': 'key-bad-0007d'},
             {'flow': 'fixed', 'idempotency_key': 'key-bad-0007c',
              'task_id': 'two_floor_upstairs',
              'params': {'bt_tree': 'navigate_single_goal.xml'}},
@@ -279,7 +302,7 @@ class TestTasksApiTest(AgentServerTestCase):
         import agent
         import scenarios
         req = test_tasks.prepare_dispatch({
-            'flow': 'free', 'idempotency_key': 'key-builder-free-01',
+            'flow': 'free', 'test_type': 'navigation', 'idempotency_key': 'key-builder-free-01',
             'scene': 'two_floor_open', 'initial_pose': [5, 1, 0, 0],
             'goal_pose': [-5.9, 1.1, 1.1, 0],
             'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
@@ -327,12 +350,12 @@ class TestTasksApiTest(AgentServerTestCase):
         tool_request = {'idempotency_key': 'key-dispatch-0003', 'tool': 'mapping_save'}
         with mock.patch.object(agent.test_tasks, 'prepare_dispatch',
                                return_value={'flow': 'free', 'kind': 'sim_tool',
-                                             'task_id': 'free_tool_mapping_save',
+                                             'task_id': 'free_mapping_mapping_save',
                                              'tool_request': tool_request}), \
                 mock.patch.object(agent, 'launch_sim_tool_task',
                                   return_value=(202, {'ok': True, 'run': {'run_id': 'r3'}})) as tool:
             code, payload = agent.dispatch_test_task('127.0.0.1', {
-                'flow': 'free', 'task_type': 'tool',
+                'flow': 'free', 'test_type': 'mapping',
                 'idempotency_key': 'key-dispatch-0003'})
             self.assertEqual(code, 202)
             self.assertEqual(payload['run']['run_id'], 'r3')

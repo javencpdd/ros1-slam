@@ -43,11 +43,16 @@
     freeRandomGoal: $('free-random-goal'), freeDispatch: $('free-dispatch'),
     freeRefresh: $('free-refresh'), freeState: $('free-state'), freeMeta: $('free-meta'),
     freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
-    freeToolType: $('free-tool-type'), freeToolDuration: $('free-tool-duration'),
-    freeToolBag: $('free-tool-bag'), freeToolVoxel: $('free-tool-voxel'),
-    freeToolDispatch: $('free-tool-dispatch'), freeToolRefresh: $('free-tool-refresh'),
-    freeToolState: $('free-tool-state'), freeToolMeta: $('free-tool-meta'),
-    freeToolRunMeta: $('free-tool-run-meta'), freeToolLog: $('free-tool-log'),
+    freeMappingType: $('free-mapping-type'), freeMappingDuration: $('free-mapping-duration'),
+    freeMappingBag: $('free-mapping-bag'), freeMappingVoxel: $('free-mapping-voxel'),
+    freeMappingDispatch: $('free-mapping-dispatch'), freeMappingRefresh: $('free-mapping-refresh'),
+    freeMappingState: $('free-mapping-state'), freeMappingMeta: $('free-mapping-meta'),
+    freeMappingRunMeta: $('free-mapping-run-meta'), freeMappingLog: $('free-mapping-log'),
+    freeLocalizationAlg: $('free-localization-alg'),
+    freeLocalizationDuration: $('free-localization-duration'),
+    freeLocalizationDispatch: $('free-localization-dispatch'),
+    freeLocalizationState: $('free-localization-state'),
+    freeLocalizationMeta: $('free-localization-meta'),
     vizBackend: $('viz-backend'), foxgloveGuide: $('foxglove-guide'),
     foxgloveWs: $('foxglove-ws'),
   };
@@ -1888,7 +1893,7 @@
   // ---------------------------------------------------------------- fixed test tasks + free scenario
   const fixedState = { catalog: null, selected: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
   const freeState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
-  const freeToolState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
+  const freeMappingState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
   function taskOptionLabel(item) {
     return (item.label && item.label !== item.id) ? item.label + ' (' + item.id + ')' : item.id;
   }
@@ -1967,17 +1972,19 @@
   }
   function currentFreeScene() {
     const free = freeState.catalog;
-    if (!free) return null;
-    const id = el.freeScene ? el.freeScene.value : (free.defaults && free.defaults.scene);
-    return (free.scenes || []).find((item) => item.id === id) || (free.scenes || [])[0] || null;
+    const nav = free && free.navigation;
+    if (!nav) return null;
+    const id = el.freeScene ? el.freeScene.value : (nav.defaults && nav.defaults.scene);
+    return (nav.scenes || []).find((item) => item.id === id) || (nav.scenes || [])[0] || null;
   }
   function renderFreeMeta() {
     const free = freeState.catalog;
+    const nav = free && free.navigation;
     const scene = currentFreeScene();
-    if (!el.freeMeta || !free || !scene) return;
-    const initial = currentFreeScene().initial_points || free.initial_points || [];
-    const goals = currentFreeScene().goal_points || free.goal_points || [];
-    el.freeMeta.textContent = '场景：' + scene.label +
+    if (!el.freeMeta || !nav || !scene) return;
+    const initial = scene.initial_points || nav.initial_points || [];
+    const goals = scene.goal_points || nav.goal_points || [];
+    el.freeMeta.textContent = '自由导航测试｜场景：' + scene.label +
       '（' + scene.map_id + '）｜ 随机点：初始 ' + initial.length + ' 个 / 目标 ' + goals.length + ' 个' +
       ' ｜ 算法：' + [el.freeAlgMapping, el.freeAlgLocalization, el.freeAlgGlobal, el.freeAlgLocal]
         .map((node) => node ? node.value : '—').join(' / ') +
@@ -1985,10 +1992,11 @@
   }
   function applyFreeSceneDefaults(force) {
     const free = freeState.catalog;
+    const nav = free && free.navigation;
     const scene = currentFreeScene();
-    if (!free || !scene) return;
-    const initial = scene.default_initial_pose || (scene.initial_points || [])[0] || free.defaults.initial_pose;
-    const goal = scene.default_goal_pose || (scene.goal_points || [])[0] || free.defaults.goal_pose;
+    if (!nav || !scene) return;
+    const initial = scene.default_initial_pose || (scene.initial_points || [])[0] || nav.defaults.initial_pose;
+    const goal = scene.default_goal_pose || (scene.goal_points || [])[0] || nav.defaults.goal_pose;
     if (el.freeInitialPose && (force || !el.freeInitialPose.value)) el.freeInitialPose.value = (initial || []).join(',');
     if (el.freeGoalPose && (force || !el.freeGoalPose.value)) el.freeGoalPose.value = (goal || []).join(',');
     renderFreeMeta();
@@ -1996,44 +2004,58 @@
   function fillFreeCatalog(free) {
     if (!free) return;
     freeState.catalog = free;
-    fillSelect(el.freeScene, free.scenes || [], free.defaults && free.defaults.scene);
-    fillSelect(el.freeBtTree, free.bt_trees || [], free.defaults && free.defaults.bt_tree);
-    fillSelect(el.freeAlgMapping, (free.algorithms || {}).mapping || [], free.defaults && free.defaults.algorithms.mapping);
-    fillSelect(el.freeAlgLocalization, (free.algorithms || {}).localization || [], free.defaults && free.defaults.algorithms.localization);
-    fillSelect(el.freeAlgGlobal, (free.algorithms || {}).global || [], free.defaults && free.defaults.algorithms.global);
-    fillSelect(el.freeAlgLocal, (free.algorithms || {}).local || [], free.defaults && free.defaults.algorithms.local);
-    if (el.freeVisualize) el.freeVisualize.checked = !!free.defaults.visualize;
-    if (el.freeToolType) {
-      fillSelect(el.freeToolType, free.tools || [], free.defaults && free.defaults.tool);
-      if (el.freeToolDuration) el.freeToolDuration.value = free.defaults.tool_duration_s || 15;
-      if (el.freeToolBag) el.freeToolBag.checked = !!free.defaults.tool_record_bag;
-      if (el.freeToolVoxel) el.freeToolVoxel.checked = !!free.defaults.tool_voxel_stream;
-      applyFreeToolControls();
+    const nav = free.navigation || {};
+    fillSelect(el.freeScene, nav.scenes || [], nav.defaults && nav.defaults.scene);
+    fillSelect(el.freeBtTree, nav.bt_trees || [], nav.defaults && nav.defaults.bt_tree);
+    fillSelect(el.freeAlgMapping, (nav.algorithms || {}).mapping || [], nav.defaults && nav.defaults.algorithms.mapping);
+    fillSelect(el.freeAlgLocalization, (nav.algorithms || {}).localization || [], nav.defaults && nav.defaults.algorithms.localization);
+    fillSelect(el.freeAlgGlobal, (nav.algorithms || {}).global || [], nav.defaults && nav.defaults.algorithms.global);
+    fillSelect(el.freeAlgLocal, (nav.algorithms || {}).local || [], nav.defaults && nav.defaults.algorithms.local);
+    if (el.freeVisualize) el.freeVisualize.checked = !!(nav.defaults && nav.defaults.visualize);
+    const mapping = free.mapping || {};
+    if (el.freeMappingType) {
+      fillSelect(el.freeMappingType, mapping.tools || [], mapping.defaults && mapping.defaults.tool);
+      if (el.freeMappingDuration) el.freeMappingDuration.value = (mapping.defaults && mapping.defaults.duration_s) || 15;
+      if (el.freeMappingBag) el.freeMappingBag.checked = !!(mapping.defaults && mapping.defaults.record_bag);
+      if (el.freeMappingVoxel) el.freeMappingVoxel.checked = !!(mapping.defaults && mapping.defaults.voxel_stream);
+      applyFreeMappingControls();
+    }
+    const localization = free.localization || { enabled: false, reason: '暂无自由定位测试适配器' };
+    const locEnabled = !!localization.enabled;
+    if (el.freeLocalizationDispatch) el.freeLocalizationDispatch.disabled = !locEnabled;
+    if (el.freeLocalizationAlg) el.freeLocalizationAlg.disabled = !locEnabled;
+    if (el.freeLocalizationDuration) el.freeLocalizationDuration.disabled = !locEnabled;
+    if (el.freeLocalizationState) el.freeLocalizationState.textContent = locEnabled ? '未运行' : '未启用';
+    if (el.freeLocalizationMeta) {
+      el.freeLocalizationMeta.textContent = locEnabled
+        ? '自由定位测试已启用'
+        : '自由定位测试未启用：' + (localization.reason || '暂无适配器');
     }
     applyFreeSceneDefaults(false);
   }
-  function currentFreeTool() {
+  function currentFreeMappingTool() {
     const free = freeState.catalog;
-    if (!free) return null;
-    const id = el.freeToolType ? el.freeToolType.value : (free.defaults && free.defaults.tool);
-    return (free.tools || []).find((item) => item.id === id) || (free.tools || [])[0] || null;
+    const mapping = free && free.mapping;
+    if (!mapping) return null;
+    const id = el.freeMappingType ? el.freeMappingType.value : (mapping.defaults && mapping.defaults.tool);
+    return (mapping.tools || []).find((item) => item.id === id) || (mapping.tools || [])[0] || null;
   }
-  function applyFreeToolControls() {
-    const tool = currentFreeTool();
+  function applyFreeMappingControls() {
+    const tool = currentFreeMappingTool();
     if (!tool) return;
-    if (el.freeToolBag) {
-      el.freeToolBag.disabled = !tool.supports_bag;
-      if (!tool.supports_bag) el.freeToolBag.checked = false;
+    if (el.freeMappingBag) {
+      el.freeMappingBag.disabled = !tool.supports_bag;
+      if (!tool.supports_bag) el.freeMappingBag.checked = false;
     }
-    if (el.freeToolVoxel) {
-      el.freeToolVoxel.disabled = !tool.supports_voxel;
-      if (!tool.supports_voxel) el.freeToolVoxel.checked = false;
+    if (el.freeMappingVoxel) {
+      el.freeMappingVoxel.disabled = !tool.supports_voxel;
+      if (!tool.supports_voxel) el.freeMappingVoxel.checked = false;
     }
-    if (el.freeToolDuration && !el.freeToolDuration.value) {
-      el.freeToolDuration.value = tool.default_duration_s || 15;
+    if (el.freeMappingDuration && !el.freeMappingDuration.value) {
+      el.freeMappingDuration.value = tool.default_duration_s || 15;
     }
-    if (el.freeToolMeta) {
-      el.freeToolMeta.textContent = tool.label +
+    if (el.freeMappingMeta) {
+      el.freeMappingMeta.textContent = '自由建图测试：' + tool.label +
         (tool.supports_bag ? ' ｜ 支持录制 bag' : ' ｜ 不录制 bag') +
         (tool.supports_voxel ? ' / 支持服务端体素' : ' / 不启服务端体素');
     }
@@ -2099,8 +2121,8 @@
     if (kind === 'fixed') {
       return { state: el.fixedTaskState, runMeta: el.fixedTaskRunMeta, log: el.fixedTaskLog };
     }
-    if (kind === 'freeTool') {
-      return { state: el.freeToolState, runMeta: el.freeToolRunMeta, log: el.freeToolLog };
+    if (kind === 'freeMapping') {
+      return { state: el.freeMappingState, runMeta: el.freeMappingRunMeta, log: el.freeMappingLog };
     }
     return { state: el.freeState, runMeta: el.freeRunMeta, log: el.freeLog };
   }
@@ -2190,11 +2212,12 @@
   }
   function setFreePose(kind) {
     const free = freeState.catalog;
+    const nav = free && free.navigation;
     const scene = currentFreeScene();
-    if (!free || !scene) return;
+    if (!nav || !scene) return;
     const pool = kind === 'initial'
-      ? (scene.initial_points || free.initial_points || [])
-      : (scene.goal_points || free.goal_points || []);
+      ? (scene.initial_points || nav.initial_points || [])
+      : (scene.goal_points || nav.goal_points || []);
     if (!pool.length) return;
     const value = pool[Math.floor(Math.random() * pool.length)];
     if (kind === 'initial' && el.freeInitialPose) el.freeInitialPose.value = value.join(',');
@@ -2211,7 +2234,7 @@
     const free = freeState.catalog;
     const scene = currentFreeScene();
     if (!free || !scene) {
-      log('自由场景目录尚未加载，无法从地图回填目标点', 'err');
+      log('自由导航测试目录尚未加载，无法从地图回填目标点', 'err');
       return;
     }
     if (!current || !mapImage || !view) {
@@ -2245,12 +2268,12 @@
     }
     el.freeGoalPose.value = result.values.join(',');
     renderFreeMeta();
-    log('已从地图回填自由场景目标点（' + (result.surface.id || 'surface') +
+    log('已从地图回填自由导航目标点（' + (result.surface.id || 'surface') +
         ' z=' + result.values[2] + '）：' + el.freeGoalPose.value, 'ok');
   }
   async function dispatchFreeScenario() {
     const body = {
-      flow: 'free', idempotency_key: taskKey(),
+      flow: 'free', test_type: 'navigation', idempotency_key: taskKey(),
       scene: el.freeScene ? el.freeScene.value : '',
       initial_pose: el.freeInitialPose ? el.freeInitialPose.value.trim() : '',
       goal_pose: el.freeGoalPose ? el.freeGoalPose.value.trim() : '',
@@ -2264,7 +2287,7 @@
       visualize: el.freeVisualize ? !!el.freeVisualize.checked : false,
     };
     if (el.freeState) el.freeState.textContent = '下发中';
-    if (el.freeLog) el.freeLog.textContent = '下发中… 自由场景：' + body.scene;
+    if (el.freeLog) el.freeLog.textContent = '下发中… 自由导航测试：' + body.scene;
     try {
       const response = await fetch(agentBase() + '/api/tasks/dispatch', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -2274,7 +2297,7 @@
       const run = payload.run || {};
       const ui = taskUi('free');
       await startTaskPolling(run.run_id, freeState, ui);
-      log('自由场景任务已下发 ' + run.run_id, 'ok');
+      log('自由导航测试已下发 ' + run.run_id, 'ok');
     } catch (error) {
       if (el.freeLog) el.freeLog.textContent = '下发失败：' + error.message;
       if (el.freeState) el.freeState.textContent = '失败';
@@ -2306,24 +2329,24 @@
     if (el.freeRandomGoal) el.freeRandomGoal.addEventListener('click', () => setFreePose('goal'));
     if (el.freeRefresh) el.freeRefresh.addEventListener('click', () => {
       refreshTaskLatest(freeState, taskUi('free'),
-                        (run) => run.task_kind === 'free' && run.scenario === 'two_floor');
+                        (run) => run.task_kind === 'free_nav' && run.scenario === 'two_floor');
     });
     el.freeDispatch.addEventListener('click', dispatchFreeScenario);
     refreshTaskLatest(freeState, taskUi('free'),
-                      (run) => run.task_kind === 'free' && run.scenario === 'two_floor');
+                      (run) => run.task_kind === 'free_nav' && run.scenario === 'two_floor');
   }
-  async function dispatchFreeTool() {
-    const tool = currentFreeTool();
-    if (!tool) { if (el.freeToolLog) el.freeToolLog.textContent = '工具目录未加载'; return; }
+  async function dispatchFreeMapping() {
+    const tool = currentFreeMappingTool();
+    if (!tool) { if (el.freeMappingLog) el.freeMappingLog.textContent = '建图配置未加载'; return; }
     const body = {
-      flow: 'free', task_type: 'tool', idempotency_key: taskKey(),
+      flow: 'free', test_type: 'mapping', idempotency_key: taskKey(),
       tool: tool.id,
-      duration_s: el.freeToolDuration ? Number(el.freeToolDuration.value) : tool.default_duration_s,
-      record_bag: el.freeToolBag ? !!el.freeToolBag.checked : false,
-      voxel_stream: el.freeToolVoxel ? !!el.freeToolVoxel.checked : false,
+      duration_s: el.freeMappingDuration ? Number(el.freeMappingDuration.value) : tool.default_duration_s,
+      record_bag: el.freeMappingBag ? !!el.freeMappingBag.checked : false,
+      voxel_stream: el.freeMappingVoxel ? !!el.freeMappingVoxel.checked : false,
     };
-    if (el.freeToolState) el.freeToolState.textContent = '下发中';
-    if (el.freeToolLog) el.freeToolLog.textContent = '下发中… ' + tool.label;
+    if (el.freeMappingState) el.freeMappingState.textContent = '下发中';
+    if (el.freeMappingLog) el.freeMappingLog.textContent = '下发中… 自由建图测试：' + tool.label;
     try {
       const response = await fetch(agentBase() + '/api/tasks/dispatch', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -2331,23 +2354,23 @@
       const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
       const run = payload.run || {};
-      await startTaskPolling(run.run_id, freeToolState, taskUi('freeTool'));
-      log('自由工具任务已下发 ' + run.run_id + '（' + tool.id + '）', 'ok');
+      await startTaskPolling(run.run_id, freeMappingState, taskUi('freeMapping'));
+      log('自由建图测试已下发 ' + run.run_id + '（' + tool.id + '）', 'ok');
     } catch (error) {
-      if (el.freeToolLog) el.freeToolLog.textContent = '下发失败：' + error.message;
-      if (el.freeToolState) el.freeToolState.textContent = '失败';
+      if (el.freeMappingLog) el.freeMappingLog.textContent = '下发失败：' + error.message;
+      if (el.freeMappingState) el.freeMappingState.textContent = '失败';
     }
   }
-  function bindFreeTool() {
-    if (!el.freeToolDispatch) return;
-    if (el.freeToolType) el.freeToolType.addEventListener('change', applyFreeToolControls);
-    if (el.freeToolRefresh) el.freeToolRefresh.addEventListener('click', () => {
-      refreshTaskLatest(freeToolState, taskUi('freeTool'),
-                        (run) => run.task_kind === 'free' && run.scenario === 'sim_tool');
+  function bindFreeMapping() {
+    if (!el.freeMappingDispatch) return;
+    if (el.freeMappingType) el.freeMappingType.addEventListener('change', applyFreeMappingControls);
+    if (el.freeMappingRefresh) el.freeMappingRefresh.addEventListener('click', () => {
+      refreshTaskLatest(freeMappingState, taskUi('freeMapping'),
+                        (run) => run.task_kind === 'free_mapping' && run.scenario === 'sim_tool');
     });
-    el.freeToolDispatch.addEventListener('click', dispatchFreeTool);
-    refreshTaskLatest(freeToolState, taskUi('freeTool'),
-                      (run) => run.task_kind === 'free' && run.scenario === 'sim_tool');
+    el.freeMappingDispatch.addEventListener('click', dispatchFreeMapping);
+    refreshTaskLatest(freeMappingState, taskUi('freeMapping'),
+                      (run) => run.task_kind === 'free_mapping' && run.scenario === 'sim_tool');
   }
 
   // ---------------------------------------------------------------- BT tree / capability / route
@@ -3054,7 +3077,7 @@
     bindCloud();
     bindFixedTask();
     bindFreeScenario();
-    bindFreeTool();
+    bindFreeMapping();
     bindBtTree();
     bindCapability();
     bindRoute();

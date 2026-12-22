@@ -21,7 +21,7 @@ bash subprojects/console/console/start_agent.sh --start
 2026-12-20 起收敛（T-20261220-01 · Console 仅面向 x86 仿真测试）：
 - **删除公开作业栈与真机入口**：页面移除⑤作业栈页签及 stack 列表/日志/启停 UI；后端删除 `/api/stacks*` GET/POST 路由、`public_stack`、`local_only` 黑名单分支与 `goal_authority` 栈守卫；`stacks.json` 裁剪为 7 个内部 x86 仿真配置（`sim_m1`/`mapping_save`/`stairstudy`/`sim_nist_s020x170`/`voxel_stream`/`loc_sim_hdl`/`bag_record`），`ALLOWED_CONTAINERS` 仅 `ros1-slam-sim-viz`；`scan_real`（真机 L2）、`scan_flat`/`scan_ramp`、`mapping_m1`、`safety_mux`、`bt_console` 从 Console 退出（底层 launch/脚本仍保留，真机走作业单）。
 - **能力并入固定任务**：①固定任务新增 `sim_world_test_yard`（stairstudy/test_yard 观察）、`sim_world_nist_s020x170`（NIST 世界观察，仅世界）、`loc_sim_hdl`（HDL 仿真定位观察）；参数 `duration_s`（5..300 s）+ 按能力提供 `record_bag`/`voxel_stream`；任务到期自动按反序停止并落 `scenario_runs/<run>/result.json` 与日志，不判正式 PASS。
-- **能力并入自由场景**：②自由场景新增「自由仿真工具任务」卡片（`task_type=tool`）：`mapping_save` 建图并保存 super_lio 原始 PCD（`sim_m1 + mapping_save`，归档 `data/console/saved_maps/archive/`），可勾选录制 bag（`data/bags/`）与服务端体素（供③点云页）；后端 `sim_tools.py` 统一校验/执行/停止/日志，任务状态复用 `/api/tasks/runs/<run_id>`，同一时间仍只允许一个场景/工具任务。
+- **自由测试按意图拆分（2026-12-22）**：②自由场景拆为「自由导航测试」「自由建图测试」「自由定位测试」三张独立卡片，后端 `flow=free` 强制显式 `test_type=navigation|mapping|localization`，各类型独立字段校验与执行逻辑（`navigation` → `two_floor` BT 场景；`mapping` → `sim_m1 + mapping_save` 建图并保存 super_lio 原始 PCD 到 `data/console/saved_maps/archive/`，可勾选 bag/体素；`localization` 暂无适配器，统一拒绝且界面禁用按钮/参数）；`/api/tasks/catalog` 的 `free` 改为 `test_types/navigation/mapping/localization` 分区，旧的 `flow=free + task_type=tool` 载荷被拒绝。Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改。
 - **范围**：Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
 
 2026-12-19 起新增（T-20261219-03）：
@@ -34,10 +34,14 @@ bash subprojects/console/console/start_agent.sh --start
     `prebuilt_map`/`carrier`，由后端固定并发送默认值，界面不再显示单值假下拉；其他任务只显示真实支持的参数），算法选项同时显示名称与 ID，后端也接受名称或 ID。`POST /api/tasks/dispatch` 校验并下发；
     `GET /api/tasks/runs/<run_id>` / `GET /api/tasks/runs/<run_id>/live` 返回状态、日志与实时遥测；
     页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。
-  - ②「自由场景测试」独立页签：选场景/地图（`two_floor_nav/open|blocked`）、随机或手填初始点/目标点
-    （x,y,z,yaw）、按名称或 ID 选建图/定位/全局/局部算法、BT 树与可视化，独立卡片下发；与固定任务不混表单。
-    目标点还可在左侧与场景匹配的支撑图上点击回填：`map_pick.js` 将像素转成地图 `x,y`，按声明的
-    `supported` 支撑面取最高 `z`，保留输入框 `yaw`；参考预览、场景/地图不匹配、地图外和非支撑面点击均拒绝。
+  - ②「自由场景测试」独立页签（拆为三类测试卡片）：
+    - 自由导航测试：场景/地图（`two_floor_nav/open|blocked`）、初始点/目标点（x,y,z,yaw）、按名称或 ID 选
+      建图/定位/全局/局部算法、BT 树与可视化，下发 `test_type=navigation`；目标点也可在左侧与场景匹配的
+      支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面拒绝）。
+    - 自由建图测试：建图配置（当前 `mapping_save`）、运行时长、bag/体素；无初始点/目标点/算法/BT，下发
+      `test_type=mapping`，执行 `sim_m1 + mapping_save`，停机归档原始 PCD 到 `data/console/saved_maps/archive/`。
+    - 自由定位测试：当前无通用适配器（`loc_sim_hdl` 仅为固定观察栈且 R5-01 发散阻塞在册），界面按钮/参数禁用，
+      后端对 `test_type=localization` 明确拒绝；待适配器与判据确认后启用，可在①固定测试任务运行 `loc_sim_hdl` 观察。
 - **导航全 BT / 无 direct**：`two_floor` 四例全部使用 `apps/<case>_bt.yaml`（`graphs/navigation_bt.yaml`），
   direct `graphs/navigation.yaml`/direct app/orchestrator 选项与 `scenarios.py` 分支已移除；窗口回执必须含
   `orchestrator=bt`（新增 `T20261219-BT-*` 注册）；`two_floor_nav.py` 支持 `--initial-pose`/`--goal-pose`
@@ -107,8 +111,8 @@ bash subprojects/console/console/start_agent.sh --start
 
 | 内部配置 | 对应任务 | 说明 |
 | --- | --- | --- |
-| `sim_m1` | `mapping_save` 自由工具 | m1_world + lidar/carrier，mapping_save 的前置 world |
-| `mapping_save` | ②自由仿真工具 `mapping_save` | super_lio 默认，停机由适配层导出并保存原始 PCD 到 `data/console/saved_maps/archive/` |
+| `sim_m1` | 自由建图测试 `mapping_save` | m1_world + lidar/carrier，mapping_save 的前置 world |
+| `mapping_save` | ②自由建图测试 `mapping_save` | super_lio 默认，停机由适配层导出并保存原始 PCD 到 `data/console/saved_maps/archive/` |
 | `stairstudy` | ①`sim_world_test_yard` | 统一测试场 `test_yard`（8 件单资产同场），可观察/录包（雷达话题 `/livox/lidar`）；不支持服务端体素 |
 | `sim_nist_s020x170` | ①`sim_world_nist_s020x170` | NIST 楼梯 120 缩放世界，world-only，不含机器人/雷达，不支持 bag/voxel |
 | `loc_sim_hdl` | ①`loc_sim_hdl` | HDL 仿真定位观察（R5-01 发散阻塞在册，不代表定位通过），可录包/体素 |
@@ -124,7 +128,7 @@ bash subprojects/console/console/start_agent.sh --start
   - `support_map`（`two_floor_nav`→open、`nist_stairs`→nist_stairs_120_s020x170）：仅供预览/参考；
   - `reference_preview`（其余 6 世界：`m1_world`/`m1_world_v2`/`demo_two_floor`/`blocked`/`ramp_scan10`/`test_yard`，由 `worlds/<id>.json` 场景几何渲染）：**只读参考预览，非规划底图**；
   - 地图卡已改为只读预览：手动加目标/设起点/发送/交给行为树/guard 控件隐藏并停用，避免绕过任务台执行链。
-  页面可订阅实时 `/cloud_registered` 或 `/rslidar_points`，叠加路径/TF 位姿；测试执行统一走①固定测试任务与②自由场景测试（含自由仿真工具任务）。
+  页面可订阅实时 `/cloud_registered` 或 `/rslidar_points`，叠加路径/TF 位姿；测试执行统一走①固定测试任务与②自由场景测试（自由导航/自由建图；自由定位暂未开放）。
   旧 2D MBF 后端与旧地图编辑/重栅格/隐藏/恢复已删除。
 - **3D 场景**：加载 `ui/assets/data/worlds/*.json` 的实体 box（可含 DAE 三角网格），在同一
   canvas 切换“点云/实体/叠加”；实体来自 SDF 精确几何，未解析的 mesh/模型库 include 在生成
@@ -139,7 +143,7 @@ bash subprojects/console/console/start_agent.sh --start
 - **视图口径**：主画布是所选地图或参考预览的只读俯视预览（支撑图与参考预览均不可点选目标）；点云/实体世界用
   “打开 3D 场景”查看。参考预览不冒充可导航底图；统一测试场 `test_yard` 也以只读预览展示。
 - **页签**：页面按功能拆为 6 个板块：① 固定测试任务（two_floor / x86 观察任务 / R5）、
-  ② 自由场景测试（自由导航 + 「自由仿真工具任务」mapping_save/bag/voxel）、③ Gazebo 视图与遥控（3D/实体世界、BT 树与
+  ② 自由场景测试（自由导航 + 自由建图 mapping_save/bag/voxel + 自由定位禁用占位）、③ Gazebo 视图与遥控（3D/实体世界、BT 树与
   `/nav/bt/status` 状态叠加）、④ MuJoCo / ONNX 策略（地形能力表：批量实测/手工录入/Beta 汇总）、
   ⑤ 监控 / 指南、⑥ 路网风险规划（示例 `ui/assets/console/route_sample.json` 仅拓扑，
   成功率来自当前能力表，不内嵌伪造概率）。
@@ -148,14 +152,14 @@ bash subprojects/console/console/start_agent.sh --start
 - **遥控**：浏览器直写已停用（D3.1/OPN-02），页面保留只读显示；固定/自由任务内部自带安全 mux/限速链。
   旧版只向安全 mux 的 `/robot/teleop/app_cmd_vel` 发 Twist、急停向 `/robot/safety/estop_cmd_vel` 的接口
   不再由页面直写 ROS；不直接写 `/cmd_vel`。
-- **服务端体素**：在「② 自由场景测试」的自由仿真工具任务勾选 `voxel_stream` 后按任务时长启动；
+- **服务端体素**：在「② 自由场景测试」的自由建图测试勾选 `voxel_stream` 后按任务时长启动；
   订阅 `/cloud_registered`（优先）与 `/rslidar_points`，`leaf=0.10 m` 下采样，原子写
   `data/console/voxels/latest.bin` + `meta.json`；浏览器按二进制拉取（16 B/点，含 RGBA），任务结束自动停止。
 - **可视化双模**：页面可切“服务端体素/本页 Foxglove 指引”；Foxglove 经 rosbridge `:9090`
   连接（Rosbridge ROS1，不是 Foxglove WebSocket），布局模板见 [`docker/foxglove/`](../../../docker/foxglove/)。
 - **地图生成/存图归属**：地图库由 `ops/build_world_scenes.py` + `ops/build_maps_index.py` 从
   `world_registry.json` 重新生成（页面“刷新地图库”调 agent `/api/maps/refresh` 重跑索引）。
-  「② 自由场景测试」的自由仿真工具任务 `mapping_save`（super_lio 默认）停机时由 `super_lio_adapter`
+  「② 自由场景测试」的自由建图测试 `mapping_save`（super_lio 默认）停机时由 `super_lio_adapter`
   导出原始 PCD 到 `data/console/saved_maps/` 并归档到 `archive/map_<时间>.pcd`（Console 自有目录；
   不依赖上游 save_map；不写 `data/maps` 受管面、不自动进规划地图库；不再有常驻 `mapping_save` 栈）。
   旧 `data/maps/imported/`、`data/maps/console/` 重栅格产物与 2D 栅格/根 PCD 生成规则已删除；

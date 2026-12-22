@@ -149,11 +149,13 @@ check(js.indexOf('el.mode.value') < 0 && js.indexOf("el.mode.addEventListener") 
 // T-20261220-01: public stack page/real-robot stack removed; free simulation tools added.
 check(html.indexOf('⑤ 作业栈') < 0 && html.indexOf('panel-stacks') < 0 &&
       html.indexOf('scan_real') < 0 &&
-      html.indexOf('自由仿真工具任务') >= 0 &&
+      html.indexOf('自由导航测试') >= 0 &&
+      html.indexOf('自由建图测试') >= 0 &&
+      html.indexOf('自由定位测试') >= 0 &&
       html.indexOf('<code>sim_m1 + mapping_save</code>') >= 0 &&
       html.indexOf('mapping_m1_super') < 0 && html.indexOf('scan_flat_super') < 0 &&
       html.indexOf('scan_ramp_super') < 0,
-      'console.html removed stack tab/real stack and exposes x86 simulation tools');
+      'console.html exposes split free navigation/mapping/localization tests');
 check(js.indexOf("'test_yard'") >= 0 &&
       js.indexOf("'nist_stairs_120_s020x170'") >= 0 &&
       js.indexOf("'stair_lab_stairs_easy'") < 0 &&

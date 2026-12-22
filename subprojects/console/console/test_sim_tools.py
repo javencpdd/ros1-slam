@@ -91,8 +91,8 @@ class SimToolExecutionTest(unittest.TestCase):
 
     def test_catalog_tools_cover_removed_capabilities(self):
         catalog = test_tasks.catalog()
-        self.assertEqual([item['id'] for item in catalog['free']['tools']], ['mapping_save'])
-        tool = catalog['free']['tools'][0]
+        self.assertEqual([item['id'] for item in catalog['free']['mapping']['tools']], ['mapping_save'])
+        tool = catalog['free']['mapping']['tools'][0]
         self.assertTrue(tool['supports_bag'])
         self.assertTrue(tool['supports_voxel'])
         specs = sim_tools.TOOL_SPECS
@@ -117,8 +117,8 @@ class SimToolExecutionTest(unittest.TestCase):
                     'idempotency_key': 'key-tool-launch-01',
                     'tool': 'mapping_save', 'duration_s': 5,
                     'record_bag': False, 'voxel_stream': False,
-                    'task_kind': 'free', 'task_id': 'free_tool_mapping_save',
-                    'task_label': '自由场景测试 / mapping_save',
+                    'task_kind': 'free_mapping', 'task_id': 'free_mapping_mapping_save',
+                    'task_label': '自由建图测试 / mapping_save',
                 })
                 self.assertEqual(code, 202, payload)
                 run_id = payload['run']['run_id']
@@ -132,15 +132,15 @@ class SimToolExecutionTest(unittest.TestCase):
                 self.assertIsNotNone(state)
                 self.assertEqual(state['status'], 'done', state)
                 self.assertEqual(state['tool'], 'mapping_save')
-                self.assertEqual(state['task_kind'], 'free')
+                self.assertEqual(state['task_kind'], 'free_mapping')
                 self.assertTrue(Path(state['output_path']).is_file())
                 self.assertFalse(agent.TOOL_RUNS)
                 code2, payload2 = agent.launch_sim_tool_task('127.0.0.1', {
                     'idempotency_key': 'key-tool-launch-01',
                     'tool': 'mapping_save', 'duration_s': 5,
                     'record_bag': False, 'voxel_stream': False,
-                    'task_kind': 'free', 'task_id': 'free_tool_mapping_save',
-                    'task_label': '自由场景测试 / mapping_save',
+                    'task_kind': 'free_mapping', 'task_id': 'free_mapping_mapping_save',
+                    'task_label': '自由建图测试 / mapping_save',
                 })
                 self.assertEqual(code2, 200)
                 self.assertTrue(payload2['duplicate'])
@@ -154,7 +154,7 @@ class SimToolApiTest(AgentServerTestCase):
 
     def test_invalid_tool_rejected_and_stack_endpoints_removed(self):
         code, payload = request('POST', self.base + '/api/tasks/dispatch', {
-            'flow': 'free', 'task_type': 'tool', 'idempotency_key': 'key-tool-bad-01',
+            'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-tool-bad-01',
             'tool': 'scan_real', 'duration_s': 10,
         })
         self.assertEqual(code, 400, payload)

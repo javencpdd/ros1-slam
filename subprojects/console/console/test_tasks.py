@@ -148,8 +148,13 @@ def _fixed_tasks():
     return tasks
 
 
+FREE_LOCALIZATION_REASON = (
+    '自由定位测试暂无适配器：loc_sim_hdl 仅固定观察栈且 R5-01 发散阻塞在册，'
+    '待定位测试适配器与判据确认后启用')
+
+
 def free_catalog():
-    return {
+    navigation = {
         'scenes': [
             {'id': 'two_floor_open', 'name': 'two_floor_nav',
              'label': 'two_floor_nav / open（两层开放世界）',
@@ -175,7 +180,6 @@ def free_catalog():
             for role in ROLE_ORDER
         },
         'bt_trees': TREE_OPTIONS,
-        'tools': [item for item in sim_tools.tool_options() if item['id'] == 'mapping_save'],
         'initial_points': [[5.0, 1.0, 0.0, 0.0], [-6.0, 1.0, 1.1, 0.0],
                            [-4.5, -3.0, 1.1, 0.0]],
         'goal_points': [[-5.9, 1.1, 1.1, 0.0], [5.1, 1.1, 0.0, 0.0],
@@ -188,11 +192,36 @@ def free_catalog():
                            'global': 'support', 'local': 'local_native'},
             'bt_tree': 'navigate_with_planner.xml',
             'visualize': False,
-            'tool': 'mapping_save',
-            'tool_duration_s': 15,
-            'tool_record_bag': False,
-            'tool_voxel_stream': False,
         },
+    }
+    mapping_tools = [item for item in sim_tools.tool_options() if item['id'] == 'mapping_save']
+    mapping = {
+        'tools': mapping_tools,
+        'defaults': {
+            'tool': 'mapping_save',
+            'duration_s': 15,
+            'record_bag': False,
+            'voxel_stream': False,
+        },
+    }
+    localization = {
+        'enabled': False,
+        'reason': FREE_LOCALIZATION_REASON,
+        'algorithms': [],
+        'defaults': {},
+    }
+    return {
+        'test_types': [
+            {'id': 'navigation', 'label': '自由导航测试', 'enabled': True,
+             'description': '场景/地图、初始点/目标点、算法与 BT 编排'},
+            {'id': 'mapping', 'label': '自由建图测试', 'enabled': True,
+             'description': '建图保存配置、运行时长、bag/体素；无目标点/BT'},
+            {'id': 'localization', 'label': '自由定位测试', 'enabled': False,
+             'reason': FREE_LOCALIZATION_REASON},
+        ],
+        'navigation': navigation,
+        'mapping': mapping,
+        'localization': localization,
     }
 
 
@@ -251,9 +280,16 @@ def prepare_dispatch(body, root=None):
     key = _idempotency(body)
     flow = body.get('flow')
     if flow == 'free':
-        if body.get('task_type') == 'tool':
-            return _prepare_free_tool(body, key, root)
-        return _prepare_free(body, key, root)
+        test_type = body.get('test_type')
+        if test_type == 'navigation':
+            return _prepare_free_navigation(body, key, root)
+        if test_type == 'mapping':
+            return _prepare_free_mapping(body, key, root)
+        if test_type == 'localization':
+            raise TaskError(FREE_LOCALIZATION_REASON)
+        if test_type in (None, ''):
+            raise TaskError('free test_type required: navigation|mapping|localization')
+        raise TaskError('unknown free test_type: %r' % (test_type,))
     if flow != 'fixed':
         raise TaskError('flow must be fixed or free')
     task_id = body.get('task_id')
@@ -311,16 +347,34 @@ def prepare_dispatch(body, root=None):
     raise TaskError('unsupported task kind')
 
 
-def _prepare_free_tool(body, key, root):
+FREE_NAV_FIELDS = frozenset((
+    'flow', 'test_type', 'idempotency_key', 'scene', 'initial_pose', 'goal_pose',
+    'algorithms', 'bt_tree', 'visualize'))
+FREE_MAPPING_FIELDS = frozenset((
+    'flow', 'test_type', 'idempotency_key', 'tool', 'duration_s',
+    'record_bag', 'voxel_stream'))
+
+
+def _reject_free_fields(body, allowed, test_type):
+    extra = sorted(set(body) - allowed)
+    if extra:
+        raise TaskError('%s test does not accept field(s): %s' % (
+            test_type, ','.join(extra)))
+
+
+def _prepare_free_mapping(body, key, root):
+    _reject_free_fields(body, FREE_MAPPING_FIELDS, 'mapping')
     free = free_catalog()
-    tool_ids = {item['id']: item for item in free['tools']}
-    tool = body.get('tool', free['defaults']['tool'])
+    mapping = free['mapping']
+    tool_ids = {item['id']: item for item in mapping['tools']}
+    tool = body.get('tool', mapping['defaults']['tool'])
     if tool not in tool_ids:
-        raise TaskError('unknown free simulation tool: %r' % (tool,))
+        raise TaskError('unknown free mapping tool: %r' % (tool,))
     spec = sim_tools.TOOL_SPECS[tool]
-    duration = body.get('duration_s', spec['default_duration_s'])
-    record_bag = _bool(body.get('record_bag', False), 'record_bag')
-    voxel_stream = _bool(body.get('voxel_stream', False), 'voxel_stream')
+    duration = body.get('duration_s', mapping['defaults']['duration_s'])
+    record_bag = _bool(body.get('record_bag', mapping['defaults']['record_bag']), 'record_bag')
+    voxel_stream = _bool(body.get('voxel_stream', mapping['defaults']['voxel_stream']),
+                         'voxel_stream')
     try:
         validated = sim_tools.validate_tool_request({
             'tool': tool, 'duration_s': duration,
@@ -329,25 +383,28 @@ def _prepare_free_tool(body, key, root):
     except ValueError as error:
         raise TaskError(str(error)) from error
     validated.update({
-        'idempotency_key': key, 'task_kind': 'free',
-        'task_id': 'free_tool_' + tool,
-        'task_label': '自由场景测试 / ' + spec['label'],
+        'idempotency_key': key, 'task_kind': 'free_mapping',
+        'task_id': 'free_mapping_' + tool,
+        'task_label': '自由建图测试 / ' + spec['label'],
     })
-    return {'flow': 'free', 'kind': 'sim_tool', 'task_id': validated['task_id'],
-            'task_label': validated['task_label'], 'tool_request': validated}
+    return {'flow': 'free', 'kind': 'sim_tool', 'test_type': 'mapping',
+            'task_id': validated['task_id'], 'task_label': validated['task_label'],
+            'tool_request': validated}
 
 
-def _prepare_free(body, key, root):
+def _prepare_free_navigation(body, key, root):
+    _reject_free_fields(body, FREE_NAV_FIELDS, 'navigation')
     free = free_catalog()
-    scene_id = body.get('scene', free['defaults']['scene'])
-    scene = next((item for item in free['scenes'] if item['id'] == scene_id), None)
+    nav = free['navigation']
+    scene_id = body.get('scene', nav['defaults']['scene'])
+    scene = next((item for item in nav['scenes'] if item['id'] == scene_id), None)
     if scene is None:
         raise TaskError('unknown free scene: %r' % (scene_id,))
-    initial_default = scene.get('default_initial_pose', free['defaults']['initial_pose'])
-    goal_default = scene.get('default_goal_pose', free['defaults']['goal_pose'])
+    initial_default = scene.get('default_initial_pose', nav['defaults']['initial_pose'])
+    goal_default = scene.get('default_goal_pose', nav['defaults']['goal_pose'])
     initial_pose = _pose(body.get('initial_pose', initial_default), 'initial_pose')
     goal_pose = _pose(body.get('goal_pose', goal_default), 'goal_pose')
-    supplied = body.get('algorithms', free['defaults']['algorithms'])
+    supplied = body.get('algorithms', nav['defaults']['algorithms'])
     if not isinstance(supplied, dict):
         raise TaskError('algorithms must be an object')
     unknown = sorted(set(supplied) - set(ROLE_ORDER))
@@ -355,11 +412,11 @@ def _prepare_free(body, key, root):
         raise TaskError('unknown algorithm role(s): ' + ','.join(unknown))
     algorithms = {}
     for role in ROLE_ORDER:
-        value = supplied.get(role, free['defaults']['algorithms'][role])
-        algorithms[role] = _choice(value, free['algorithms'][role], role)
-    bt_tree = _choice(body.get('bt_tree', free['defaults']['bt_tree']),
-                      free['bt_trees'], 'bt_tree')
-    visualize = _bool(body.get('visualize', free['defaults']['visualize']), 'visualize')
+        value = supplied.get(role, nav['defaults']['algorithms'][role])
+        algorithms[role] = _choice(value, nav['algorithms'][role], role)
+    bt_tree = _choice(body.get('bt_tree', nav['defaults']['bt_tree']),
+                      nav['bt_trees'], 'bt_tree')
+    visualize = _bool(body.get('visualize', nav['defaults']['visualize']), 'visualize')
     scenario_request = {
         'idempotency_key': key, 'scenario': 'two_floor', 'case': scene['base_case'],
         'algorithm': algorithms['global'], 'roles': algorithms,
@@ -367,10 +424,12 @@ def _prepare_free(body, key, root):
         'window_id': TWO_FLOOR_WINDOWS[scene['base_case']], 'port': 11657,
         'initial_pose': initial_pose, 'goal_pose': goal_pose,
         'visualize': visualize,
-        'task_id': 'free_' + scene['id'], 'task_label': '自由场景测试 / ' + scene['label'],
-        'task_kind': 'free',
+        'task_id': 'free_nav_' + scene['id'],
+        'task_label': '自由导航测试 / ' + scene['label'],
+        'task_kind': 'free_nav',
     }
     _check_roles(scenario_request['scenario'], scenario_request['roles'])
-    return {'flow': 'free', 'kind': 'scenario', 'task_id': scenario_request['task_id'],
+    return {'flow': 'free', 'kind': 'scenario', 'test_type': 'navigation',
+            'task_id': scenario_request['task_id'],
             'task_label': scenario_request['task_label'],
             'scenario_request': scenario_request}
