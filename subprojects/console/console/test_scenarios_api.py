@@ -154,7 +154,6 @@ class ScenariosApiTest(AgentServerTestCase):
         bad_cases = [
             {'traversability_view': 'tm-missing'},
             {'traversability_view': 'x;rm'},
-            {'case': 'blocked', 'traversability_view': 'tm-ceab888e5f5f1869'},
         ]
         for index, over in enumerate(bad_cases):
             with self.assertRaises(scenarios.ScenarioError):

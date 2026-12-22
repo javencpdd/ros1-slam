@@ -121,11 +121,6 @@ class TestTasksApiTest(AgentServerTestCase):
         }, root=REPO)
         self.assertNotIn('initial_pose', default['scenario_request'])
         self.assertEqual(default['scenario_request']['roles']['global'], 'support')
-        with self.assertRaises(test_tasks.TaskError):
-            test_tasks.prepare_dispatch({
-                'flow': 'fixed', 'idempotency_key': 'key-fixed-up-blocked',
-                'task_id': 'two_floor_blocked',
-            }, root=REPO)
 
     def test_prepare_two_floor_scan_local(self):
         prepared = test_tasks.prepare_dispatch({

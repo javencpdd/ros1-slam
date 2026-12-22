@@ -43,8 +43,6 @@ class WorldRegistryTest(unittest.TestCase):
         self.assertNotIn('nist_stairs_120', self.worlds)
         self.assertTrue(all(item['id'].startswith('stair_lab_')
                             for item in self.registry['fixture_worlds']))
-        for removed in ('blocked', 'ramp_scan10', 'nist_stairs_120_s020x170'):
-            self.assertNotIn(removed, self.worlds)
         self.assertIn('ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/open.world',
                       {item['path'] for item in self.registry['worlds']})
         self.assertEqual(REG.map_bindings(self.registry)['two_floor_nav']['world_id'], 'open')

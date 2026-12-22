@@ -44,9 +44,9 @@ const referencePick = M.pickGoal(reference, { x: 0.0, y: 0.0 }, openScene, 0);
 check(!referencePick.ok && referencePick.reason === 'reference',
       'reference preview is not clickable for goals');
 
-const mismatch = M.pickGoal(open, { x: 5.0, y: 1.0 }, { map_id: 'two_floor_blocked' }, 0);
+const mismatch = M.pickGoal(open, { x: 5.0, y: 1.0 }, { map_id: 'two_floor_other' }, 0);
 check(!mismatch.ok && mismatch.reason === 'scene_mismatch' &&
-      mismatch.expected === 'two_floor_blocked',
+      mismatch.expected === 'two_floor_other',
       'scene/map mismatch rejected with expected map id');
 
 const noSurface = {
