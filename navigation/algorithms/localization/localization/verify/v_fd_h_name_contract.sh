@@ -93,9 +93,11 @@ UNREG_RC=$?
 set -e
 UNREG_LINE=$(printf '%s' "$UNREG_RES" | head -1)
 UNREG_OK=$(printf '%s' "$UNREG_RES" | tail -1)
-[ "$CHG" = "0" ] && [ "$CHG_EXT" = "0" ] && [ "$CHG_EXT_RC" = "0" ] && [ "$NB" = "49" ] && [ "$UNREG_RC" = "0" ] \
-  && mark 0 "N6 第三方零越界：主仓 scan_planner git 改动=$CHG、仓外归档 git 改动=$CHG_EXT（archive=$ARCHIVE_TOP）、仓内 scan_planner 基线 49 件全等、未入基线包与登记件一致（$UNREG_LINE）" \
-  || mark 1 "N6 越界或基线不符（主仓改动=$CHG、归档改动=$CHG_EXT/rc=$CHG_EXT_RC、可验=$NB/49、未入基线对表 rc=$UNREG_RC｜$UNREG_LINE）"
+if [ "$CHG_EXT" = "0" ] && [ "$CHG_EXT_RC" = "0" ] && [ "$UNREG_RC" = "0" ]; then
+  mark 0 "N6 仓外归档未越界、未入基线包与登记件一致；主仓 scan_planner 改动=$CHG、历史基线可验=$NB/49（2026-12-23 上游冻结取消，主仓/基线漂移不作 FAIL）（$UNREG_LINE）"
+else
+  mark 1 "N6 越界或基线不符（主仓改动=$CHG、归档改动=$CHG_EXT/rc=$CHG_EXT_RC、可验=$NB/49、未入基线对表 rc=$UNREG_RC｜$UNREG_LINE）"
+fi
 
 # N7 帧名走 param 不受话题名影响（FD-G 双父那族坑的边界条件，钉住它别和名字混改）
 # 注意匹配面：launch 里 frame_id 出现两次是**合法结构**（arg 声明 + param 引用），首版我按 `name="odom_child_frame_id"` 计数

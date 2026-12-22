@@ -151,8 +151,15 @@ set +e
 UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" --baseline "$_BASE" --registry scripts/verify/third_party_unbaselined.tsv 2>&1)
 UNREG_RC=$?
 set -e
-[ "$_ok" = "0" ] && [ "$UNREG_RC" = "0" ] && mark 1 "C5 仓内 scan_planner 基线 49 件全等且 30_3rd 未入基线包与登记一致（非 OK=$_ok，coverage rc=$UNREG_RC）" \
-                  || mark 0 "C5 仓内 scan_planner 基线/登记不过（非 OK=$_ok，coverage rc=$UNREG_RC）"
+if [ "$UNREG_RC" = "0" ]; then
+  if [ "$_ok" = "0" ]; then
+    mark 1 "C5 仓内 scan_planner 历史基线 49 件全等且 30_3rd 未入基线包与登记一致（非 OK=$_ok，coverage rc=$UNREG_RC）"
+  else
+    mark 1 "C5 30_3rd 未入基线包与登记一致；仓内 scan_planner 历史基线已漂移（非 OK=$_ok；2026-12-23 上游冻结取消，不作 FAIL）"
+  fi
+else
+  mark 0 "C5 30_3rd 未入基线包/登记不过（非 OK=$_ok，coverage rc=$UNREG_RC）"
+fi
 
 rm -f "$EDGES"
 echo "=================================================="

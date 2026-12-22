@@ -4,7 +4,7 @@
 #   ① 输出话题集与 arg 默认值与上游逐字相同（前馈通道不得被顺手改掉）
 #   ② 唯一允许的差异 = 少掉静态边 body->base_link（FD-G 双父源）；多删或改动其余节点即 FAIL
 #   ③ 壳包件内不得存在任何以 base_link 为**子帧**的静态边（U1 单父不变式）
-#   ④ scan_planner 基线双条件不被触动（本件只读上游件）
+#   ④ scan_planner 历史基线快照漂移不阻断（2026-12-23 上游冻结取消；本件核心仍是 relay 等价）
 # 零节点、零 roslaunch：纯 XML 解析与集合比对，可在任何窗执行（含真机采集时）。
 # ★R606／批258 核出、批259 落裁★＝原 ROOT 写死容器面路径，宿主面恒不可达；按 L1 问三裁甲改成 git 派生＋缺根即退（与 D7 件第 45 行同形）。
 set -u
@@ -49,8 +49,11 @@ rm -f /tmp/relay_equiv_base.txt   # ★乙档在场断言（问一乙档欠的�
 LC_ALL=C; ( cd "$SCAN_DIR" && LC_ALL=C sha256sum -c "$ROOT/note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256" > /tmp/relay_equiv_base.txt 2>&1 ); LC_ALL=C
 [ -s /tmp/relay_equiv_base.txt ]; chk $? "乙档在场断言：证人文件本轮真被生成（非陈旧）"
 N=$(grep -vc ': OK$' /tmp/relay_equiv_base.txt); NFILES=$(cd "$SCAN_DIR" && find . -type f ! -name PROVENANCE.md | wc -l)
-[ "$N" = 0 ] && [ "$NFILES" = 49 ]
-chk $? "仓内 scan_planner 基线双条件未被触动（非 OK=$N，计数=$NFILES，登记件 PROVENANCE.md 不计）"
+if [ "$N" = 0 ] && [ "$NFILES" = 49 ]; then
+  chk 0 "仓内 scan_planner 历史基线快照 49 件未触（非 OK=$N，计数=$NFILES，登记件 PROVENANCE.md 不计）"
+else
+  echo "[INFO] 仓内 scan_planner 上游基线已漂移（非 OK=$N，计数=$NFILES）；2026-12-23 上游冻结取消后按 note/09 不作 FAIL"
+fi
 # ---- 批2 接线回归断言：70_scan.launch 必须指壳包自持件，且不得再指上游件（两者同时成立才算接线生效）----
 L7=$ROOT/navigation/algorithms/planning/local/3d/scan/launch/70_scan.launch
 grep -q "find scan)/launch/lio_relay_sim.launch" "$L7" && ! grep -q "find scan_planner)/launch/lio_relay.launch" "$L7"

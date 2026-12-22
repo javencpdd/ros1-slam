@@ -56,8 +56,11 @@ D=$(grep -c "/closed_loop_controller/closed_loop_controller" "$O/dump_default.tx
 roslaunch --dump-params "$L" ctrl_max_vx:=0.55 2>/dev/null | grep -qx "/closed_loop_controller/max_vx: 0.55"
 chk $? "B-5 ctrl_max_vx:=0.55 联动到 max_vx（无第二源劫持）"
 [ ! -f "$PKG/config/scan_params.yaml" ]; chk $? "B-6a 死配置件 config/scan_params.yaml 已不在位"
-( cd "$SCAN_DIR" && sha256sum -c "$BASE_DIR/scan_src_baseline_49.sha256" >/dev/null 2>&1 )
-chk $? "B-6b 仓内 scan_planner 上游基线 49 件内容全等（advanced_param.xml 等上游件未被改动）"
+if ( cd "$SCAN_DIR" && sha256sum -c "$BASE_DIR/scan_src_baseline_49.sha256" >/dev/null 2>&1 ); then
+  chk 0 "B-6b 仓内 scan_planner 历史基线 49 件内容全等"
+else
+  echo "[INFO] B-6b 仓内 scan_planner 历史基线已漂移；2026-12-23 上游冻结取消后按 note/09 不作 FAIL"
+fi
 # 2026-12-14：原「文件数=49」拿树大小冒充基线覆盖面（树早已 146 件，恒红）。
 # 改为与 v_fd_h N6 同口径：未入基线包必须与登记表一致（多登记也红）。
 UNREG_RES=$(python3 scripts/verify/third_party_coverage.py --tree "$TP_ROOT/30_3rd" \
