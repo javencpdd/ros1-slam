@@ -90,6 +90,7 @@ class TestTasksApiTest(AgentServerTestCase):
                                             'name': 'navigate_with_planner.xml',
                                             'label': 'navigate_with_planner.xml'}])
         self.assertTrue(nav['initial_points'] and nav['goal_points'])
+        self.assertEqual(nav['scenes'][0]['envelope']['robot_radius_m'], 0.35)
         self.assertNotIn('tools', nav)
         self.assertEqual([item['id'] for item in free['mapping']['tools']], ['mapping_save'])
         self.assertEqual(free['mapping']['defaults']['tool'], 'mapping_save')

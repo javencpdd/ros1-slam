@@ -153,6 +153,13 @@ FREE_LOCALIZATION_REASON = (
     '待定位测试适配器与判据确认后启用')
 
 
+TWO_FLOOR_ENVELOPE = {
+    'robot_radius_m': 0.35,
+    'robot_height_m': 0.5,
+    'min_clearance_m': 0.55,
+}
+
+
 def free_catalog():
     navigation = {
         'scenes': [
@@ -164,7 +171,8 @@ def free_catalog():
              'goal_points': [[-5.9, 1.1, 1.1, 0.0], [5.1, 1.1, 0.0, 0.0],
                              [-6.9, -2.9, 1.1, 0.0]],
              'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
-             'default_goal_pose': [-5.9, 1.1, 1.1, 0.0]},
+             'default_goal_pose': [-5.9, 1.1, 1.1, 0.0],
+             'envelope': dict(TWO_FLOOR_ENVELOPE)},
             {'id': 'two_floor_blocked', 'name': 'two_floor_blocked',
              'label': 'two_floor_nav / blocked（堵塞反例）',
              'base_case': 'blocked', 'map_id': 'two_floor_blocked', 'world': 'blocked.world',
@@ -173,7 +181,8 @@ def free_catalog():
              'goal_points': [[-2.0, -2.0, 0.0, 0.0], [2.0, -2.0, 0.0, 0.0],
                              [4.0, 3.0, 0.0, 0.0]],
              'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
-             'default_goal_pose': [-2.0, -2.0, 0.0, 0.0]},
+             'default_goal_pose': [-2.0, -2.0, 0.0, 0.0],
+             'envelope': dict(TWO_FLOOR_ENVELOPE)},
         ],
         'algorithms': {
             role: _scenario_options('two_floor', role)

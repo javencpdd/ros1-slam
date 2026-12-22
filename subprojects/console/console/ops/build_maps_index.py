@@ -195,6 +195,7 @@ def support_preview(path: Path, map_id: str):
         'resolution': res,
         'origin': [round(float(origin[0]), 4), round(float(origin[1]), 4), round(float(origin[2]), 4)],
         'surfaces': surfaces,
+        'obstacles': data.get('obstacles', []),
         'frame': data.get('frame'),
         'files': [rel(path)],
     }

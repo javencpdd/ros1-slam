@@ -37,7 +37,7 @@ bash subprojects/console/console/start_agent.sh --start
   - ②「自由场景测试」独立页签（拆为三类测试卡片）：
     - 自由导航测试：场景/地图（`two_floor_nav/open|blocked`）、初始点/目标点（x,y,z,yaw）、按名称或 ID 选
       建图/定位/全局/局部算法、BT 树与可视化，下发 `test_type=navigation`；目标点也可在左侧与场景匹配的
-      支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面拒绝）。
+      支撑图上点击回填（`map_pick.js` 转坐标、取 supported 支撑面最高 `z`、保留 yaw；参考预览/不匹配/越界/非支撑面/障碍物膨胀包络/净空不足拒绝，预览叠画障碍物框）。
     - 自由建图测试：建图配置（当前 `mapping_save`）、运行时长、bag/体素；无初始点/目标点/算法/BT，下发
       `test_type=mapping`，执行 `sim_m1 + mapping_save`，停机归档原始 PCD 到 `data/console/saved_maps/archive/`。
     - 自由定位测试：当前无通用适配器（`loc_sim_hdl` 仅为固定观察栈且 R5-01 发散阻塞在册），界面按钮/参数禁用，

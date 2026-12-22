@@ -359,6 +359,7 @@
     const oy = (canvas.height - mapImage.height * scale) / 2;
     view = { scale: scale, ox: ox, oy: oy };
     ctx.drawImage(mapImage, ox, oy, mapImage.width * scale, mapImage.height * scale);
+    paintObstacles(ctx);
     // 1 m scale bar
     if (current) {
       const bar = Math.max(12, scale * (1 / current.resolution));
@@ -371,6 +372,27 @@
     }
     paintOverlay(ctx);
     paintGoals(ctx);
+  }
+  function paintObstacles(ctx) {
+    if (!current || !current.obstacles || !view || !mapImage) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,130,80,.9)';
+    ctx.fillStyle = 'rgba(255,130,80,.16)';
+    ctx.lineWidth = 1.2;
+    current.obstacles.forEach((obstacle) => {
+      const min = obstacle && obstacle.min;
+      const max = obstacle && obstacle.max;
+      if (!Array.isArray(min) || !Array.isArray(max)) return;
+      const a = mapToPixel(Number(min[0]), Number(max[1]));
+      const b = mapToPixel(Number(max[0]), Number(min[1]));
+      if (!a || !b) return;
+      const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+      const w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+      if (w < 1 || h < 1) return;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
+    });
+    ctx.restore();
   }
   function mapToPixel(x, y) {
     if (!current || !mapImage || !view) return null;
@@ -2261,6 +2283,9 @@
           ((result && result.expected) || scene.map_id || '—') + '），未回填目标点',
         outside_map: '点击位置在地图范围外，未回填目标点',
         no_support_surface: '点击处不属于已声明支撑面，未回填目标点',
+        obstacle: '点击处落入障碍物包络（' + ((result && result.obstacle) || 'obstacle') +
+          '），未回填目标点；请避开障碍物',
+        clearance: '点击处与上方支撑面净空不足，未回填目标点',
         bad_map: '地图缺少支撑面或坐标元数据，无法回填目标点',
       };
       log(messages[reason] || '无法从地图回填目标点', 'err');

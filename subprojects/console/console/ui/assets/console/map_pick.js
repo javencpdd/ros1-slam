@@ -33,6 +33,44 @@
     return best;
   }
 
+  function obstacleAt(map, x, y, z, envelope) {
+    var obstacles = map && Array.isArray(map.obstacles) ? map.obstacles : [];
+    var env = envelope || {};
+    var radius = finite(env.robot_radius_m) ? Number(env.robot_radius_m) : 0;
+    var height = finite(env.robot_height_m) ? Number(env.robot_height_m) : 0;
+    for (var i = 0; i < obstacles.length; i++) {
+      var obstacle = obstacles[i];
+      if (!obstacle || !Array.isArray(obstacle.min) || !Array.isArray(obstacle.max)) continue;
+      var min = obstacle.min, max = obstacle.max;
+      if (!finite(min[0]) || !finite(min[1]) || !finite(min[2]) ||
+          !finite(max[0]) || !finite(max[1]) || !finite(max[2])) continue;
+      if (x >= Number(min[0]) - radius && x <= Number(max[0]) + radius &&
+          y >= Number(min[1]) - radius && y <= Number(max[1]) + radius &&
+          z >= Number(min[2]) - height && z <= Number(max[2]) - 1e-9) {
+        return obstacle;
+      }
+    }
+    return null;
+  }
+
+  function hasClearance(map, x, y, z, minClearance) {
+    if (!finite(minClearance) || Number(minClearance) <= 2e-9) return true;
+    var clearance = Number(minClearance);
+    var surfaces = map && Array.isArray(map.surfaces) ? map.surfaces : [];
+    for (var i = 0; i < surfaces.length; i++) {
+      var surface = surfaces[i];
+      var footprint = surface && surface.footprint;
+      if (!footprint || !finite(surface.z)) continue;
+      var height = Number(surface.z) - z;
+      if (!(height > 1e-9 && height < clearance - 1e-9)) continue;
+      if (x >= Number(footprint.min_x) && x <= Number(footprint.max_x) &&
+          y >= Number(footprint.min_y) && y <= Number(footprint.max_y)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   function pickGoal(map, point, scene, yaw) {
     if (!map || map.navigable === false || map.kind !== 'support_map') {
       return { ok: false, reason: 'reference' };
@@ -60,6 +98,15 @@
     }
     var found = surfaceAt(map, x, y);
     if (!found) return { ok: false, reason: 'no_support_surface' };
+    var envelope = scene && scene.envelope ? scene.envelope : {};
+    var obstacle = obstacleAt(map, x, y, found.z, envelope);
+    if (obstacle) {
+      return { ok: false, reason: 'obstacle',
+               obstacle: obstacle.obstacle_id || 'obstacle' };
+    }
+    if (!hasClearance(map, x, y, found.z, envelope.min_clearance_m)) {
+      return { ok: false, reason: 'clearance' };
+    }
     var yawValue = finite(yaw) ? Number(yaw) : 0;
     var values = [round(x, 2), round(y, 2), round(found.z, 2), round(yawValue, 3)];
     return {

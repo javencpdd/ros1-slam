@@ -1,7 +1,7 @@
 {
  "schema": "nav_maps/v1",
- "generated_at": "2026-12-20T15:14:10+08:00",
- "git_head": "178c1c0d",
+ "generated_at": "2026-12-22T15:55:18+08:00",
+ "git_head": "568c5785",
  "maps": [
   {
    "id": "two_floor_nav",
@@ -154,6 +154,151 @@
      "traversability": "supported"
     }
    ],
+   "obstacles": [
+    {
+     "max": [
+      8.2,
+      6.2,
+      3.4
+     ],
+     "min": [
+      -8.2,
+      6,
+      -0.2
+     ],
+     "obstacle_id": "wall_north"
+    },
+    {
+     "max": [
+      8.2,
+      -6,
+      3.4
+     ],
+     "min": [
+      -8.2,
+      -6.2,
+      -0.2
+     ],
+     "obstacle_id": "wall_south"
+    },
+    {
+     "max": [
+      8.2,
+      6,
+      3.4
+     ],
+     "min": [
+      8,
+      -6,
+      -0.2
+     ],
+     "obstacle_id": "wall_east"
+    },
+    {
+     "max": [
+      -8,
+      6,
+      3.4
+     ],
+     "min": [
+      -8.2,
+      -6,
+      -0.2
+     ],
+     "obstacle_id": "wall_west"
+    },
+    {
+     "max": [
+      -3.95,
+      -0.5,
+      2.0
+     ],
+     "min": [
+      -4.1,
+      -6,
+      1.1
+     ],
+     "obstacle_id": "upper_rail_south"
+    },
+    {
+     "max": [
+      -3.95,
+      6,
+      2.0
+     ],
+     "min": [
+      -4.1,
+      2.5,
+      1.1
+     ],
+     "obstacle_id": "upper_rail_north"
+    },
+    {
+     "max": [
+      6.7,
+      -3.5,
+      1.2
+     ],
+     "min": [
+      4.7,
+      -4.8,
+      0
+     ],
+     "obstacle_id": "ground_cabinet"
+    },
+    {
+     "max": [
+      0,
+      -3.4,
+      0.8
+     ],
+     "min": [
+      -2,
+      -4.6,
+      0
+     ],
+     "obstacle_id": "ground_desk"
+    },
+    {
+     "max": [
+      1.6,
+      4.3,
+      2.8
+     ],
+     "min": [
+      1,
+      3.7,
+      0
+     ],
+     "obstacle_id": "ground_column"
+    },
+    {
+     "max": [
+      -5.5,
+      -2.6,
+      2.0
+     ],
+     "min": [
+      -6,
+      -3.4,
+      1.1
+     ],
+     "obstacle_id": "upper_detour_box"
+    },
+    {
+     "max": [
+      -6.5,
+      5,
+      2.1
+     ],
+     "min": [
+      -7.5,
+      3.5,
+      1.1
+     ],
+     "obstacle_id": "upper_cabinet"
+    }
+   ],
    "files": [
     "subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json"
    ],
@@ -245,6 +390,7 @@
      "traversability": "supported"
     }
    ],
+   "obstacles": [],
    "files": [
     "data/maps/generated/nist_stairs_120_s020x170_support.json"
    ],
