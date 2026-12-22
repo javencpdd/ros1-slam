@@ -838,6 +838,82 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
 
+    def test_bspline_update_does_not_rescan_route_or_slice(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        calls = []
+        original_live = bridge.live_path_error
+        original_view = bridge.view_path_error
+
+        def wrap_live(*args, **kwargs):
+            calls.append(('live', args[2]))
+            return original_live(*args, **kwargs)
+
+        def wrap_view(*args, **kwargs):
+            calls.append(('view', args[1]))
+            return original_view(*args, **kwargs)
+
+        bridge.live_path_error = wrap_live
+        bridge.view_path_error = wrap_view
+        try:
+            points = [(.45, .45, 0.0), (1.0, .47, 0.0), (1.55, .45, 0.0)]
+            ros.subs['/planning/bspline'](self._bspline(seq=2, points=points))
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        finally:
+            bridge.live_path_error = original_live
+            bridge.view_path_error = original_view
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertEqual(len(calls), 2)
+        self.assertEqual({kind for kind, _ in calls}, {'live', 'view'})
+
+    def test_same_half_meter_bucket_grid_cross_rechecks_slice(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        calls = []
+        original_live = bridge.live_path_error
+        original_view = bridge.view_path_error
+
+        def wrap_live(*args, **kwargs):
+            calls.append(args[2])
+            return original_live(*args, **kwargs)
+
+        def wrap_view(*args, **kwargs):
+            calls.append(args[1])
+            return original_view(*args, **kwargs)
+
+        bridge.live_path_error = wrap_live
+        bridge.view_path_error = wrap_view
+        try:
+            ros.subs['/nav/local/pose'](self._pose_at(.51, .45, 0.0))
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        finally:
+            bridge.live_path_error = original_live
+            bridge.view_path_error = original_view
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertGreaterEqual(len(calls), 1)
+
+    def test_cache_digests_use_geometry_not_object_identity(self):
+        points = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0)]
+        first = bridge._route_geometry_digest(points, self.view)
+        second = bridge._route_geometry_digest([tuple(p) for p in points], self.view)
+        self.assertEqual(first, second)
+        changed = bridge._route_geometry_digest(
+            [(0.0, 0.0, 0.0), (1.01, 0.0, 0.0)], self.view)
+        self.assertNotEqual(first, changed)
+        slices = [[(0.0, 0.0, 0.0), (0.5, 0.0, 0.0)]]
+        self.assertEqual(bridge._slice_geometry_digest(slices, self.view),
+                         bridge._slice_geometry_digest(
+                             [[(0.0, 0.0, 0.0), (0.5, 0.0, 0.0)]], self.view))
+        self.assertNotEqual(bridge._slice_geometry_digest(slices, self.view),
+                            bridge._slice_geometry_digest(
+                                [[(0.0, 0.0, 0.0), (0.5, 0.1, 0.0)]], self.view))
+
     def test_6000_cells_100_heartbeats_do_not_rescan_route_or_bspline(self):
         cells = {(ix, iy) for ix in range(100) for iy in range(60)}
         mapping = rep.build_support_map(

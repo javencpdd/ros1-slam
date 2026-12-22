@@ -1,0 +1,13 @@
+[verify_install] invalid installation metadata or output: /opt/ros1-slam/ws/.profiles/x86_sim/install.ready.json
+[runtime_env] 安装前缀未通过身份校验：/opt/ros1-slam/ws/install
+[ros1-runtime] 运行环境加载失败（见上方原因）；当前 shell 未加载安装环境
+................................................................................................
+----------------------------------------------------------------------
+Ran 96 tests in 18.409s
+
+OK
+live_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=1 first_eval_s=0.111858 heartbeats_s=0.007371
+{"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
+{"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
+scan_bridge_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=0 route_live_calls=0 view_path_calls=0 elapsed_s=0.163689
+[test] navigation/algorithms/common/traversability/tests rc=0

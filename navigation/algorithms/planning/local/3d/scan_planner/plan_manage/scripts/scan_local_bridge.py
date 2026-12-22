@@ -376,6 +376,61 @@ def _live_geometry_key(raw):
     return hashlib.sha256(encoded).hexdigest()
 
 
+def _plain_value(value):
+    if isinstance(value, (list, tuple)):
+        return [_plain_value(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _plain_value(item) for key, item in value.items()}
+    return value
+
+
+def _geometry_digest_payload(value):
+    try:
+        encoded = json.dumps(_plain_value(value), sort_keys=True,
+                             separators=(',', ':'), ensure_ascii=False,
+                             allow_nan=False).encode('utf-8')
+    except (TypeError, ValueError):
+        return None
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _route_geometry_digest(points, view=None):
+    if not isinstance(points, (list, tuple)) or not points:
+        return None
+    payload = {'points': points}
+    if isinstance(view, dict):
+        payload['view_id'] = view.get('view_id')
+        payload['content_sha256'] = view.get('content_sha256')
+        payload['capability_version'] = ((view.get('capability') or {})
+                                         .get('capability_version'))
+    return _geometry_digest_payload(payload)
+
+
+def _slice_geometry_digest(slices_list, view=None):
+    if not isinstance(slices_list, (list, tuple)) or not slices_list:
+        return None
+    payload = {'slices': slices_list}
+    if isinstance(view, dict):
+        payload['view_id'] = view.get('view_id')
+        payload['content_sha256'] = view.get('content_sha256')
+        payload['capability_version'] = ((view.get('capability') or {})
+                                         .get('capability_version'))
+    return _geometry_digest_payload(payload)
+
+
+def _live_eval_key(evaluation, geometry_key):
+    if not isinstance(evaluation, dict):
+        return None
+    return (evaluation.get('observation_id'),
+            evaluation.get('view_id'),
+            evaluation.get('content_sha256'),
+            geometry_key if geometry_key is not None else
+            (evaluation.get('observation_stamp'),
+             evaluation.get('evaluated_at')),
+            evaluation.get('publisher_generation'),
+            evaluation.get('snapshot_version'))
+
+
 def main():
     import rospy
     from geometry_msgs.msg import PoseStamped, Twist, TwistStamped
@@ -475,7 +530,8 @@ def main():
         'live_evaluation': None,
         'live_runtime': None,
         'live_geometry_key': None,
-        'live_route_cache': None,
+        'route_live_cache': None,
+        'slice_check_cache': None,
         'live_seen_ready': False,
         'live_wall_at': -1e100,
         'live_wall_lease': 0.0,
@@ -488,7 +544,6 @@ def main():
         'bspline_start': None,
         'bspline_duration': 0.0,
         'bspline_check_cache': None,
-        'dynamic_cache': None,
         'route': None,
         'route_points': None,
         'route_identity': None,
@@ -609,19 +664,15 @@ def main():
         if require_live:
             if not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
                 return 'E_TRAV_LIVE_HOLD'
-            eval_key = (evaluation.get('observation_id'),
-                        evaluation.get('view_id'),
-                        evaluation.get('content_sha256'),
-                        live_geometry_key,
-                        None if live_geometry_key is not None else
-                        (evaluation.get('observation_stamp'),
-                         evaluation.get('evaluated_at')))
-        cache_key = (traj_id, received, start, duration, id(points),
+            eval_key = _live_eval_key(evaluation, live_geometry_key)
+        points_key = _geometry_digest_payload({'points': points})
+        cache_key = (points_key, start, duration,
                      tuple(sorted((identity or {}).items())),
                      eval_key, state.get('resolution'), sweep_radius)
         with lock:
             cached = state.get('bspline_check_cache')
-            if cached is not None and cached.get('key') == cache_key:
+            if (points_key is not None and cached is not None
+                    and cached.get('key') == cache_key):
                 return cached.get('error')
         error = view_path_error(traversability_view, points, state['resolution'],
                                 view_index=state.get('view_index'),
@@ -631,7 +682,8 @@ def main():
                                     state['resolution'], view_index=state.get('view_index'),
                                     now=now, validated=True, radius=sweep_radius)
         with lock:
-            state['bspline_check_cache'] = {'key': cache_key, 'error': error}
+            if points_key is not None:
+                state['bspline_check_cache'] = {'key': cache_key, 'error': error}
         return error
 
     def _block(code):
@@ -776,32 +828,19 @@ def main():
                 wall_lease=lease)
             if live_error:
                 return live_error
-        def qpoint(msg, scale=0.05):
-            if msg is None:
-                return None
-            p = msg.pose.position
-            return (round(float(p.x) / scale), round(float(p.y) / scale),
-                    round(float(p.z) / scale))
         with lock:
             live_geometry_key = state.get('live_geometry_key')
-            bspline_at = state.get('bspline_at')
-            bspline_id = state.get('bspline_traj_id')
             revision = state.get('route_revision')
-        live_key = ((evaluation or {}).get('observation_id'),
-                    (evaluation or {}).get('view_id'),
-                    (evaluation or {}).get('content_sha256'),
-                    live_geometry_key if live_geometry_key is not None else
-                    ((evaluation or {}).get('observation_stamp'),
-                     (evaluation or {}).get('evaluated_at'))) if require_live else None
-        # Reference slice is a subset of the full route admitted/live-checked
-        # at route/live events; coarse pose buckets avoid re-sweeping every
-        # command while still refreshing as the pose advances along the route.
-        cache_key = (identity, revision, qpoint(pose_msg, 0.5), qpoint(goal_msg),
-                     live_key, require_actual, bspline_at, bspline_id,
+        live_key = _live_eval_key(evaluation, live_geometry_key) if require_live else None
+        # Exact active-slice geometry digest: crossing a grid/cell boundary
+        # inside the same coarse pose bucket changes the key and must re-sweep.
+        slice_key = _slice_geometry_digest(slices_list, traversability_view)
+        cache_key = (identity, revision, slice_key, live_key,
                      state.get('resolution'), sweep_radius)
         with lock:
-            cached = state.get('dynamic_cache')
-            hit = cached is not None and cached.get('key') == cache_key
+            cached = state.get('slice_check_cache')
+            hit = (slice_key is not None and cached is not None
+                   and cached.get('key') == cache_key)
             cached_error = cached.get('error') if hit else None
         if hit:
             error = cached_error
@@ -821,7 +860,7 @@ def main():
                     if error:
                         break
             with lock:
-                state['dynamic_cache'] = {'key': cache_key, 'error': error}
+                state['slice_check_cache'] = {'key': cache_key, 'error': error}
         if not error and require_actual:
             # Time/identity/existence checks are cheap and must run even when
             # the sliced-reference geometry result is cached.
@@ -1145,10 +1184,13 @@ def main():
         with lock:
             route = state.get('route')
             route_points = list(state.get('route_points') or [])
-            route_key = (geometry_key, state.get('route_revision'), id(state.get('route')),
-                         traversability_view.get('view_id'),
-                         traversability_view.get('content_sha256'))
-            route_cache = state.get('live_route_cache')
+            route_identity = state.get('route_identity') or {}
+            route_key = (_route_geometry_digest(route_points, traversability_view),
+                         state.get('route_revision'),
+                         route_identity.get('goal_seq'),
+                         _live_eval_key(evaluation, geometry_key),
+                         state.get('resolution'), sweep_radius)
+            route_cache = state.get('route_live_cache')
         if route is not None and route_points:
             if (isinstance(route_cache, dict) and route_cache.get('key') == route_key
                     and 'error' in route_cache):
@@ -1159,7 +1201,7 @@ def main():
                     view_index=state.get('view_index'), now=rospy.get_time(),
                     validated=True, radius=sweep_radius)
                 with lock:
-                    state['live_route_cache'] = (
+                    state['route_live_cache'] = (
                         {'key': route_key, 'error': None} if route_live_error is None else None)
             if route_live_error:
                 _hold(route_live_error)
@@ -1352,10 +1394,13 @@ def main():
         with lock:
             route = state.get('route')
             route_points = list(state.get('route_points') or [])
-            route_key = (geometry_key, state.get('route_revision'), id(state.get('route')),
-                         traversability_view.get('view_id'),
-                         traversability_view.get('content_sha256'))
-            route_cache = state.get('live_route_cache')
+            route_identity = state.get('route_identity') or {}
+            route_key = (_route_geometry_digest(route_points, traversability_view),
+                         state.get('route_revision'),
+                         route_identity.get('goal_seq'),
+                         _live_eval_key(evaluation, geometry_key),
+                         state.get('resolution'), sweep_radius)
+            route_cache = state.get('route_live_cache')
         if route is not None and route_points:
             if (isinstance(route_cache, dict) and route_cache.get('key') == route_key
                     and 'error' in route_cache):
@@ -1366,7 +1411,7 @@ def main():
                     view_index=state.get('view_index'), now=rospy.get_time(),
                     validated=True, radius=sweep_radius)
                 with lock:
-                    state['live_route_cache'] = (
+                    state['route_live_cache'] = (
                         {'key': route_key, 'error': None} if route_live_error is None else None)
             if route_live_error:
                 _hold(route_live_error)
