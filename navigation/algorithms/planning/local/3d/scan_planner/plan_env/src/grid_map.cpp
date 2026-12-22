@@ -1,8 +1,109 @@
 #include "plan_env/grid_map.h"
 #include <cmath>
 #include <limits>
+#include <set>
 #include <string>
 #include <tf/transform_broadcaster.h>
+#include <utility>
+#include <vector>
+
+namespace
+{
+pcl::PointCloud<pcl::PointXYZ>::VectorType filterGroundPlane(const pcl::PointCloud<pcl::PointXYZ> &input,
+                                             const double distance,
+                                             const int iterations,
+                                             const double self_radius,
+                                             const double column)
+{
+  std::vector<Eigen::Vector3d> points;
+  points.reserve(input.points.size());
+  const double self_radius_sq = std::max(0.0, self_radius) * std::max(0.0, self_radius);
+  for (const auto &pt : input.points)
+  {
+    if (!std::isfinite(pt.x) || !std::isfinite(pt.y) || !std::isfinite(pt.z))
+      continue;
+    if (self_radius > 0.0 && pt.x * pt.x + pt.y * pt.y < self_radius_sq)
+      continue;
+    points.emplace_back(pt.x, pt.y, pt.z);
+  }
+  pcl::PointCloud<pcl::PointXYZ>::VectorType kept;
+  if (points.size() < 10)
+  {
+    for (const auto &p : points)
+      kept.emplace_back(static_cast<float>(p.x()), static_cast<float>(p.y()), static_cast<float>(p.z()));
+    return kept;
+  }
+
+  const double plane_distance = std::max(0.0, distance);
+  const int max_iterations = std::max(1, iterations);
+  std::mt19937 rng(0);
+  std::uniform_int_distribution<size_t> pick(0, points.size() - 1);
+  int best_count = -1;
+  Eigen::Vector3d best_normal(0.0, 0.0, 1.0);
+  double best_offset = 0.0;
+  for (int iter = 0; iter < max_iterations; ++iter)
+  {
+    const auto &p0 = points[pick(rng)];
+    const auto &p1 = points[pick(rng)];
+    const auto &p2 = points[pick(rng)];
+    Eigen::Vector3d normal = (p1 - p0).cross(p2 - p0);
+    const double norm = normal.norm();
+    if (norm < 1e-9)
+      continue;
+    normal /= norm;
+    if (normal.z() < 0.0)
+      normal = -normal;
+    const double offset = -normal.dot(p0);
+    int count = 0;
+    for (const auto &p : points)
+    {
+      if (std::abs(p.dot(normal) + offset) < plane_distance)
+        ++count;
+    }
+    if (count > best_count)
+    {
+      best_count = count;
+      best_normal = normal;
+      best_offset = offset;
+    }
+  }
+  if (best_count < std::max(10, static_cast<int>(0.2 * points.size())))
+  {
+    for (const auto &p : points)
+      kept.emplace_back(static_cast<float>(p.x()), static_cast<float>(p.y()), static_cast<float>(p.z()));
+    return kept;
+  }
+
+  std::set<std::pair<long long, long long>> above_columns;
+  if (column > 1e-9)
+  {
+    for (const auto &p : points)
+    {
+      const double signed_distance = p.dot(best_normal) + best_offset;
+      if (signed_distance <= plane_distance)
+        continue;
+      above_columns.emplace(static_cast<long long>(std::floor(p.x() / column)),
+                            static_cast<long long>(std::floor(p.y() / column)));
+    }
+  }
+
+  kept.reserve(points.size());
+  for (const auto &p : points)
+  {
+    const double signed_distance = p.dot(best_normal) + best_offset;
+    const bool near = std::abs(signed_distance) < plane_distance;
+    const bool below = signed_distance < -plane_distance;
+    bool has_above = false;
+    if (column > 1e-9)
+      has_above = above_columns.count({static_cast<long long>(std::floor(p.x() / column)),
+                                       static_cast<long long>(std::floor(p.y() / column))}) > 0;
+    if ((near || below) && !has_above)
+      continue;
+    kept.emplace_back(static_cast<float>(p.x()), static_cast<float>(p.y()), static_cast<float>(p.z()));
+  }
+  return kept;
+}
+} // namespace
 
 void GridMap::initMap(ros::NodeHandle &nh)
 {
@@ -53,6 +154,11 @@ void GridMap::initMap(ros::NodeHandle &nh)
   node_.param("grid_map/sensor_type", mp_.sensor_type_, string("lidar"));
   node_.param("grid_map/cloud_is_world", mp_.cloud_is_world_, true);
   node_.param("grid_map/need_extrinsic", mp_.need_extrinsic_, true);
+  node_.param("grid_map/ground_filter_enable", mp_.ground_filter_enable_, false);
+  node_.param("grid_map/ground_filter_distance", mp_.ground_filter_distance_, 0.08);
+  node_.param("grid_map/ground_filter_column", mp_.ground_filter_column_, 0.10);
+  node_.param("grid_map/ground_filter_self_radius", mp_.ground_filter_self_radius_, 0.35);
+  node_.param("grid_map/ground_filter_iterations", mp_.ground_filter_iterations_, 80);
 
   mp_.lidar_extrinsic_ <<
       1.0, 0.0, 0.0, -0.01100,
@@ -881,9 +987,30 @@ void GridMap::cloudCallback(const sensor_msgs::PointCloud2ConstPtr &img)
 
   md_.proj_points_cnt = 0;
 
-  for (size_t i = 0; i < latest_cloud.points.size(); ++i)
+  pcl::PointCloud<pcl::PointXYZ> filtered_cloud;
+  const pcl::PointCloud<pcl::PointXYZ> *cloud_ptr = &latest_cloud;
+  if (mp_.ground_filter_enable_)
   {
-    const pcl::PointXYZ &pt = latest_cloud.points[i];
+    if (mp_.cloud_is_world_)
+    {
+      ROS_WARN_ONCE("[GridMap] grid_map/ground_filter_enable requires sensor-frame cloud; ignored for cloud_is_world=true.");
+    }
+    else
+    {
+      filtered_cloud.points = filterGroundPlane(latest_cloud, mp_.ground_filter_distance_,
+                                                mp_.ground_filter_iterations_,
+                                                mp_.ground_filter_self_radius_,
+                                                mp_.ground_filter_column_);
+      filtered_cloud.width = static_cast<uint32_t>(filtered_cloud.points.size());
+      filtered_cloud.height = 1;
+      filtered_cloud.is_dense = true;
+      cloud_ptr = &filtered_cloud;
+    }
+  }
+
+  for (size_t i = 0; i < cloud_ptr->points.size(); ++i)
+  {
+    const pcl::PointXYZ &pt = cloud_ptr->points[i];
     if (!std::isfinite(pt.x) || !std::isfinite(pt.y) || !std::isfinite(pt.z))
       continue;
 

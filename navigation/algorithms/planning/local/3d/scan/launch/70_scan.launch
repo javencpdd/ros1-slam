@@ -28,13 +28,20 @@
   <arg name="ground_filter_node" default="scan_cloud_ground_segment.py"/>
   <arg name="ground_min_z" default="0.0"/>
   <arg name="ground_plane_distance" default="0.08"/>
+  <!-- 上游 grid_map 内置地面平面过滤（2026-12-23 解除冻结后的首项上游适配）；
+       默认关闭以保持旧行为；启用后消费 sensor-frame 点云，不再需要壳侧 Python 过滤节点。 -->
+  <arg name="upstream_ground_filter" default="false"/>
+  <arg name="upstream_ground_distance" default="0.08"/>
+  <arg name="upstream_ground_column" default="0.10"/>
+  <arg name="upstream_ground_self_radius" default="0.35"/>
+  <arg name="upstream_ground_iterations" default="80"/>
   <arg name="cloud_topic" default="/LIO/clouds_lidar"/>          <!-- advanced_param.xml 基线值逐字（.bak-maxvel075 调参史收敛） -->
   <arg name="max_acc" default="0.5"/>
   <arg name="planning_horizon" default="3.5"/>
   <arg name="need_extrinsic" default="false"/>
   <arg name="ctrl_max_vx" default="0.30"/>
   <arg name="ctrl_max_vy" default="0.20"/>
-  <arg name="advanced_param" default="$(find scan)/launch/scan_advanced_param_base.xml"/>  <!-- 上游 advanced_param.xml 的逐字节副本，随壳包安装；faster_lio 给机体系位姿+机体系点云，叠外参是错的（manifest 锚点） -->
+  <arg name="advanced_param" default="$(find scan)/launch/scan_advanced_param_base.xml"/>  <!-- 基于上游 advanced_param.xml 的项目参数档，随壳包安装（已允许项目侧修改）；faster_lio 给机体系位姿+机体系点云，叠外参是错的（manifest 锚点） -->
 
   <!-- FSM 与 closed_loop_controller 消费全局 /body_pose_topic（源码 ros::param 读取，run.launch 同款注入） -->
   <param name="body_pose_topic" value="/LIO/odom_vehicle" type="str"/>
@@ -92,6 +99,11 @@
     <arg name="max_vel" value="$(arg max_vel)"/>
     <arg name="max_acc" value="$(arg max_acc)"/>
     <arg name="planning_horizon" value="$(arg planning_horizon)"/>
+    <arg name="ground_filter_enable" value="$(arg upstream_ground_filter)"/>
+    <arg name="ground_filter_distance" value="$(arg upstream_ground_distance)"/>
+    <arg name="ground_filter_column" value="$(arg upstream_ground_column)"/>
+    <arg name="ground_filter_self_radius" value="$(arg upstream_ground_self_radius)"/>
+    <arg name="ground_filter_iterations" value="$(arg upstream_ground_iterations)"/>
   </include>
   </group>
 

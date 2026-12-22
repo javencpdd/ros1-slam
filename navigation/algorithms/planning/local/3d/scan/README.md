@@ -18,7 +18,7 @@
 
 | 入口 | 实际职责 |
 | --- | --- |
-| `launch/70_scan.launch` | include 壳包内上游 `advanced_param.xml` 逐字节副本（`scan_advanced_param_base.xml`，随安装树分发）并装配自有参数/到达观测 |
+| `launch/70_scan.launch` | include 壳包内上游 `advanced_param.xml` 的项目参数档（`scan_advanced_param_base.xml`，随安装树分发；已含上游 `grid_map/ground_filter_*` 可选参数）并装配自有参数/到达观测 |
 | `launch/lio_relay_sim.launch` | LIO 话题/TF 中继，消费模式由源话题与上层装配决定，不启动 Gazebo |
 | `scripts/scan_arrival_monitor.py` | 我方请求目标的 J1 到达与距离观测，不为上游 FSM 合成失败事件 |
 | `scripts/scan_local_bridge.py` | 平台 local 角色契约桥（`/nav/local/{pose,goal,cmd_vel_3d,trajectory,status,cancel}` ↔ SCAN `navi_mode=3`/`/scan_local/*`）；只翻译，规划与跟踪留在 SCAN；真机执行 NOT_RUN |

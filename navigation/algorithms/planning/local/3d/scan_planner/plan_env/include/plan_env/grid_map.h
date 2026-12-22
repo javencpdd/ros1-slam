@@ -88,6 +88,12 @@ struct MappingParameters {
   string sensor_type_;
   bool cloud_is_world_;
   bool need_extrinsic_;
+  /* optional upstream ground-plane removal (sensor-frame lidar cloud) */
+  bool ground_filter_enable_;
+  double ground_filter_distance_;
+  double ground_filter_column_;
+  double ground_filter_self_radius_;
+  int ground_filter_iterations_;
   Eigen::Matrix4d lidar_extrinsic_;
   Eigen::Matrix4d depth_extrinsic_;
 

@@ -19,6 +19,11 @@
   <arg name="max_vel" default="0.40"/>
   <arg name="max_acc" default="0.5"/>
   <arg name="planning_horizon" default="3.5"/>
+  <arg name="ground_filter_enable" default="false"/>
+  <arg name="ground_filter_distance" default="0.08"/>
+  <arg name="ground_filter_column" default="0.10"/>
+  <arg name="ground_filter_self_radius" default="0.35"/>
+  <arg name="ground_filter_iterations" default="80"/>
 
   <!-- 雷达->机体外参补偿: 默认沿用原逻辑(真机=true, 仿真=false)。
        ⚠️ 源码 grid_map.cpp 里硬编码的是 Go2 的外参平移 (-0.011, -0.02329, +0.04412)。
@@ -34,6 +39,11 @@
     <param name="grid_map/sensor_type" value="$(arg sensor_type)" type="str"/>
     <remap from="/grid_map/cloud" to="$(arg cloud_topic)"/>
     <param name="grid_map/cloud_is_world" value="$(arg cloud_is_world)"/>
+    <param name="grid_map/ground_filter_enable" value="$(arg ground_filter_enable)" type="bool"/>
+    <param name="grid_map/ground_filter_distance" value="$(arg ground_filter_distance)" type="double"/>
+    <param name="grid_map/ground_filter_column" value="$(arg ground_filter_column)" type="double"/>
+    <param name="grid_map/ground_filter_self_radius" value="$(arg ground_filter_self_radius)" type="double"/>
+    <param name="grid_map/ground_filter_iterations" value="$(arg ground_filter_iterations)" type="int"/>
     <remap from="/grid_map/depth" to="$(arg depth_topic)"/>
     <param name="grid_map/need_extrinsic" value="$(arg need_extrinsic)" type="bool"/>
 
