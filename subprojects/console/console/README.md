@@ -30,7 +30,8 @@ bash subprojects/console/console/start_agent.sh --start
     直接列 `two_floor / upstairs|downstairs|upper_detour|blocked`、
     `sim_world_test_yard`、`sim_world_nist_s020x170`、`loc_sim_hdl`、`R5 门禁`、`R5 12 计划安装矩阵`；
     选中任务只渲染该任务声明的参数（two_floor 显示全局规划 `support|pct`、
-    局部规划 `local_native`、定位方式 `carrier`、初始定位位姿 `x,y,z,yaw`、BT 树与可视化；其他任务只显示真实支持的
+    局部规划 `local_native|scan_planner`、初始定位位姿 `x,y,z,yaw`、BT 树与可视化；建图/定位在 two_floor 仅接
+    `prebuilt_map`/`carrier`，由后端固定并发送默认值，界面不再显示单值假下拉；其他任务只显示真实支持的
     算法/代际参数），算法选项同时显示名称与 ID，后端也接受名称或 ID。`POST /api/tasks/dispatch` 校验并下发；
     `GET /api/tasks/runs/<run_id>` / `GET /api/tasks/runs/<run_id>/live` 返回状态、日志与实时遥测；
     页面「③ Gazebo 视图与遥控」内嵌 BT 树卡片与实时状态叠加。

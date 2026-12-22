@@ -1894,6 +1894,8 @@
       return;
     }
     task.params.forEach((param) => {
+      // 单值角色由后端默认值固定发送，不在表单里制造“可选择”的假下拉。
+      if (param.type === 'select' && (param.options || []).length <= 1) return;
       const wrap = document.createElement('label');
       wrap.className = 'task-param';
       const title = document.createElement('span');

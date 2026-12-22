@@ -54,7 +54,8 @@ class TestTasksApiTest(AgentServerTestCase):
                          ['mapping', 'localization', 'global', 'local', 'initial_pose',
                           'bt_tree', 'visualize'])
         self.assertIn('scan_planner', [opt['id'] for opt in upstairs['params'][3]['options']])
-        self.assertIn('faster_lio', [opt['id'] for opt in upstairs['params'][0]['options']])
+        self.assertEqual([opt['id'] for opt in upstairs['params'][0]['options']], ['prebuilt_map'])
+        self.assertEqual([opt['id'] for opt in upstairs['params'][2]['options']], ['support', 'pct'])
         self.assertEqual([p['id'] for p in fixed['sim_world_test_yard']['params']],
                          ['duration_s', 'record_bag'])
         self.assertEqual([p['id'] for p in fixed['sim_world_nist_s020x170']['params']],
@@ -73,7 +74,10 @@ class TestTasksApiTest(AgentServerTestCase):
                          {'mapping', 'localization', 'global', 'local'})
         self.assertIn('support', {opt['id'] for opt in free['algorithms']['global']})
         self.assertIn('scan_planner', {opt['id'] for opt in free['algorithms']['local']})
-        self.assertIn('faster_lio', {opt['id'] for opt in free['algorithms']['mapping']})
+        self.assertEqual([opt['id'] for opt in free['algorithms']['mapping']], ['prebuilt_map'])
+        self.assertEqual([opt['id'] for opt in free['algorithms']['localization']], ['carrier'])
+        self.assertEqual({opt['id'] for opt in free['algorithms']['local']},
+                         {'local_native', 'scan_planner'})
         self.assertEqual([item['id'] for item in free['tools']], ['mapping_save'])
         self.assertEqual(free['defaults']['tool'], 'mapping_save')
         self.assertEqual(free['bt_trees'], [{'id': 'navigate_with_planner.xml',
@@ -121,7 +125,7 @@ class TestTasksApiTest(AgentServerTestCase):
         req = prepared['scenario_request']
         self.assertEqual(req['roles']['local'], 'scan_planner')
         self.assertEqual(req['roles']['mapping'], 'prebuilt_map')
-        with self.assertRaisesRegex(test_tasks.TaskError, 'no .* adapter'):
+        with self.assertRaises(test_tasks.TaskError):
             test_tasks.prepare_dispatch({
                 'flow': 'fixed', 'idempotency_key': 'key-fixed-bad-local-01',
                 'task_id': 'two_floor_upstairs',

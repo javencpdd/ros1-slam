@@ -17,10 +17,17 @@ TWO_FLOOR_WINDOWS = {
     'blocked': 'T20261219-BT-blocked',
 }
 BT_TREES = ('navigate_with_planner.xml',)
-GLOBAL_OPTIONS = algorithm_catalog.options('global')
-LOCAL_OPTIONS = algorithm_catalog.options('local')
-LOCALIZATION_OPTIONS = algorithm_catalog.options('localization')
-MAPPING_OPTIONS = algorithm_catalog.options('mapping')
+def _scenario_options(scenario_id, role):
+    allowed = set(scenario_adapters.supported(scenario_id, role))
+    options = [item for item in algorithm_catalog.options(role) if item['id'] in allowed]
+    if not options:
+        raise TaskError('scenario %s has no %s options' % (scenario_id, role))
+    return options
+
+GLOBAL_OPTIONS = _scenario_options('two_floor', 'global')
+LOCAL_OPTIONS = _scenario_options('two_floor', 'local')
+LOCALIZATION_OPTIONS = _scenario_options('two_floor', 'localization')
+MAPPING_OPTIONS = _scenario_options('two_floor', 'mapping')
 TREE_OPTIONS = [{'id': tree, 'name': tree, 'label': tree} for tree in BT_TREES]
 
 TWO_FLOOR_TASKS = [
@@ -172,7 +179,10 @@ def free_catalog():
              'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
              'default_goal_pose': [-2.0, -2.0, 0.0, 0.0]},
         ],
-        'algorithms': algorithm_catalog.catalog(),
+        'algorithms': {
+            role: _scenario_options('two_floor', role)
+            for role in ROLE_ORDER
+        },
         'bt_trees': TREE_OPTIONS,
         'tools': [item for item in sim_tools.tool_options() if item['id'] == 'mapping_save'],
         'initial_points': [[5.0, 1.0, 0.0, 0.0], [-6.0, 1.0, 1.1, 0.0],
