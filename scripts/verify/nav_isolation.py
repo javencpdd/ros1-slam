@@ -10,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
-LEGACY_SHA = '837699b05749fb50f7e1cf60d6d60445005e47726749f4d1e18185dbb08c693f'
+LEGACY_SHA = '6a0405f5807faf234ee60d416ed38d60627d8660ca6331e8431fed8edbe0e92e'
 CMAKE_SHA = '64a1cd98637364e4690d5b6f3eb20c7e328b29711cb55782a0aa2dcfbb8c698c'
 # 2026-11-21（真人勾选⑥）：costmap 插件包移出 40_navigation、移入 30_perception；
 # 政策层恢复「零源码」，插件契约改在新层校验（包名/导出/CMake 快照不变）。
@@ -25,7 +25,7 @@ PLUGIN_LIVE_REL = 'navigation/algorithms/perception/lite3_costmap_layers'
 PLUGIN_ARCHIVE_REL = 'archive/2026-11-22_lite3_costmap_layers'
 LEGACY_PLANNING_REL = 'ws/src/40_navigation'
 LEGACY_PLUGIN_LIVE_REL = 'ws/src/30_perception/lite3_costmap_layers'
-PACKAGES = {'global_planning', 'global_pct', 'local_planning', 'scan',
+PACKAGES = {'global_planning', 'global_pct', 'local_planning',
             'bspline_opt', 'path_searching', 'plan_env', 'scan_planner', 'traj_utils'}
 SOURCES = set()
 # T-20261217-05：SCAN 上游五包内迁到 planning/local/3d/scan_planner（49 件基线全等）；

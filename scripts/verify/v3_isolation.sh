@@ -6,13 +6,13 @@ if [ "${1:-}" = "--selftest" ]; then
   SELF=$(readlink -f "${BASH_SOURCE[0]}")
   W=$(mktemp -d /tmp/iso_selftest.XXXXXX)
   mkdir -p "$W/subprojects/simulation/ws/src/gazebo_sim/launch" \
-           "$W/navigation/algorithms/planning/scan/launch" \
+           "$W/navigation/algorithms/planning/scan_planner/launch" \
            "$W/navigation/robots/bringup/launch" \
            "$W/navigation/algorithms/perception" \
            "$W/pkgs/iso10_fake" "$W/subprojects/simulation/ws/src/iso10_pkg" \
            "$W/subprojects/simulation/ws/devel/lib" "$W/bin"
   printf '<package><name>gazebo_sim</name></package>\n' > "$W/subprojects/simulation/ws/src/gazebo_sim/package.xml"
-  printf '<package><name>scan</name></package>\n' > "$W/navigation/algorithms/planning/scan/package.xml"
+  printf '<package><name>scan_planner</name></package>\n' > "$W/navigation/algorithms/planning/scan_planner/package.xml"
   printf '<package><name>bringup</name></package>\n' > "$W/navigation/robots/bringup/package.xml"
   echo clean > "$W/subprojects/simulation/ws/src/gazebo_sim/launch/ok.launch"
   : > "$W/pkgs/iso10_fake/__init__.py"
@@ -61,10 +61,10 @@ DF
   expect T1a 拦 "壳包注入 /home/ysc 硬编码 ⇒ [2] 与 [8] 必须红" "$(runit)"
   rm -f "$W/subprojects/simulation/ws/src/gazebo_sim/launch/bad.launch"
   expect T1b 放 "撤掉注入必须回绿（否则 T1a 的红可能来自别的因素）" "$(runit)"
-  printf '<launch><include file="$(find scan)" /></launch>\n' > "$W/subprojects/simulation/ws/src/gazebo_sim/launch/i.launch"
+  printf '<launch><include file="$(find scan_planner)" /></launch>\n' > "$W/subprojects/simulation/ws/src/gazebo_sim/launch/i.launch"
   expect T2 拦 "平级 canonical 模块互 include ⇒ [5] 必须红" "$(runit)"
   rm -f "$W/subprojects/simulation/ws/src/gazebo_sim/launch/i.launch"
-  printf '<launch><include file="$(find scan)" /></launch>\n' > "$W/navigation/robots/bringup/launch/t.launch"
+  printf '<launch><include file="$(find scan_planner)" /></launch>\n' > "$W/navigation/robots/bringup/launch/t.launch"
   expect T2b 放 "TOP 编排层（bringup）include 必须仍被豁免（P7 裁决在位；误删豁免即红）" "$(runit)"
   rm -f "$W/navigation/robots/bringup/launch/t.launch"
   echo 'int main(){return 0;}' > "$W/navigation/algorithms/planning/alg.cpp"
@@ -104,7 +104,7 @@ for p in faster_lio hdl_localization bringup navigation_safety; do
   esac
 done
 say "[5] ★ 平级 canonical 模块间是否互相 include launch（20 号 K3；T-20261215-11 重基 canonical 包名）—— P7 修订：豁免 bringup（TOP 编排层 = include 合法主体）；K3 语义 = 平级模块禁互 include；只匹配 <include file=\"\$(find <pkg>)\" 形态；已知局限：跨行 <include\\n file=...> 不在扫描面内"
-PEER_PKGS="bringup calibration drivers description gazebo_sim global_planning global_far local_planning scan localization perception tracking task_tools simulation"
+PEER_PKGS="bringup calibration drivers description gazebo_sim global_planning global_far local_planning scan_planner localization perception tracking task_tools simulation"
 PEER_RE=$(echo "$PEER_PKGS" | tr ' ' '|')
 : > "$TMP"
 for root in "$NAV_SRC" "$SIM_SRC"; do

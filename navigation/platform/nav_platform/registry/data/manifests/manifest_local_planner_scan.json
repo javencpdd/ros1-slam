@@ -27,11 +27,11 @@
   "reports": []
  },
  "source": {
-  "uri": "navigation/algorithms/planning/local/3d/scan",
+  "uri": "navigation/algorithms/planning/local/3d/scan_planner/plan_manage",
   "license": "Proprietary",
   "commit": "0.1.0"
  },
- "adapter_entry": "scan_planner 接线壳包（A6 复用清单「拷入壳包后改造」：goal→/scan_planner/goal、cmd_vel 安全网 remap；SCAN 源码零改动）",
+ "adapter_entry": "已并入 scan_planner/plan_manage 的项目壳层（goal→/scan_planner/goal、cmd_vel 安全网 remap；上游源码已允许修改）",
  "schema_version": 3,
  "dimensions": 3,
  "ports": {

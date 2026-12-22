@@ -61,7 +61,7 @@ python3 -m pip install ./navigation/interfaces \
 | `super_lio`（含 `basic`） | [PROVENANCE](algorithms/mapping/super_lio/PROVENANCE.md)（上游 GPLv3 原件同字节；在用算法，按 2026-12-14 主理人裁定落位 algorithms、不作存档） |
 | `localization` | [目标目录](algorithms/localization/localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 已随 R4-07I-2 迁 `external://third_party/navigation/vendored/20_localization`） |
 | `perception` | [目标目录](algorithms/perception/perception/README.md)（R3-06-G6 按 v9.1 目标归位；w3 高程节点仍属搁置能力，不在构建闭包） |
-| `scan` | [目标目录](algorithms/planning/local/3d/scan/README.md)（R3-06B 迁入） |
+| `scan_planner` | [目标目录](algorithms/planning/local/3d/scan_planner/plan_manage/README.md)（上游五包 + 合并后的 SCAN 壳层） |
 | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
 | ~~`lite3_task`~~ | 2026-11-21 归档 → [archive](../archive/lite3_task/) |
 | `lite3_safety` | 已并入 [navigation_safety](platform/navigation_safety/README.md)（R3-06C，不并存第二套授权） |

@@ -2,7 +2,7 @@
 # v_scan_launch_expand.sh (SLE) —— 70_scan.launch 的 **roslaunch 展开级** 断言（小美 M2R8 第 22 条／R41 之一 的欠项）
 #
 # 为何单立一件：批2 把 70_scan.launch 的 include 目标改指壳包件 RSIM，当时只过了 xmllint。
-#   她当场指出：**xmllint 不验 $(find scan) 能不能解析**，而 $(find) 的可解析性正是批2 唯一的新拓扑风险；
+#   她当场指出：**xmllint 不验 $(find scan_planner) 能不能解析**，而 $(find) 的可解析性正是批2 唯一的新拓扑风险；
 #   且共同门禁 [5]/[6] 段自记「跨行 include 不在扫描面内」⇒ 静态面也不覆盖。⇒ 批2 活体之前本应做一次展开断言（这一步我当时漏了，见 04 更正句）。
 #   本件补的是「展开级」证据：走 roslaunch 自己的解析器与替换引擎，不是再 grep 一遍文本。
 #
@@ -15,16 +15,16 @@ ROOT=${ROS1_SLAM_ROOT:-/home/ros1-slam}
 WS_SETUP=${SCAN_WS_SETUP:-$ROOT/ws/devel/setup.bash}
 [ -f "$WS_SETUP" ] && source "$WS_SETUP"
 set -u
-L70=$ROOT/navigation/algorithms/planning/local/3d/scan/launch/70_scan.launch
+L70=$ROOT/navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/70_scan.launch
 NP=0; NF=0
 mark(){ if [ "$1" = "0" ]; then NP=$((NP+1)); printf '[PASS] %s\n' "$2"; else NF=$((NF+1)); printf '[FAIL] %s\n' "$2"; fi; }
 [ -f "$L70" ] || { echo "[FAIL] 被测 launch 不在位：$L70"; echo "SLE VERDICT: rc=9"; exit 9; }
 # 前置闸：rospack 面为空 ⇒ 是没 source 环境，不是隔离违规（她 R40／R46 那一族：前置不成立走独立档，别打假红灯）
-if [ -z "$(rospack find scan 2>/dev/null)" ]; then
-  echo "[INVALID] rospack 解析不到 scan ⇒ 三步环境未生效，本件未起跑（不判被试）"
+if [ -z "$(rospack find scan_planner 2>/dev/null)" ]; then
+  echo "[INVALID] rospack 解析不到 scan_planner ⇒ 三步环境未生效，本件未起跑（不判被试）"
   echo "SLE VERDICT: rc=9"; exit 9
 fi
-echo "  环境自证：scan＝$(rospack find scan)｜ROS_MASTER_URI=$ROS_MASTER_URI"
+echo "  环境自证：scan_planner＝$(rospack find scan_planner)｜ROS_MASTER_URI=$ROS_MASTER_URI"
 
 # L1 阳性对照：展开必须先能解析出 ≥1 个 include（零命中不许当通过，坑29 纪律）
 INC=$(python3 - "$L70" <<'PYEOF'
@@ -43,13 +43,13 @@ NFILE=$(echo "$FILES" | grep -c '^/')
 [ "$frc" = "0" ] && [ "$NFILE" -ge 2 ] && mark 0 "L2 roslaunch --files 展开 rc=0，实读文件数=$NFILE（含跨包 include，均被替换引擎解析成功）" \
                  || { mark 1 "L2 --files 展开不过（rc=$frc 文件数=$NFILE）"; sed 's/^/      [files-err] /' /tmp/sle_files_err.txt | head -3; }
 
-# L3 $(find scan) 在替换引擎里落到现役壳包件，且该文件真实存在
+# L3 $(find scan_planner) 在替换引擎里落到现役包件，且该文件真实存在
 RES=$(python3 - <<'PYEOF'
 from roslaunch.substitution_args import resolve_args
-print(resolve_args('$(find scan)/launch/lio_relay_sim.launch'))
+print(resolve_args('$(find scan_planner)/launch/lio_relay_sim.launch'))
 PYEOF
 )
-[ -f "$RES" ] && case "$RES" in *navigation/algorithms/planning/local/3d/scan/launch/lio_relay_sim.launch|*/scan/launch/lio_relay_sim.launch) mark 0 "L3 替换引擎解析目标＝$RES（在位且属壳包）";; *) mark 1 "L3 解析到意外路径：$RES";; esac \
+[ -f "$RES" ] && case "$RES" in *scan_planner/plan_manage/launch/lio_relay_sim.launch|*share/scan_planner/launch/lio_relay_sim.launch) mark 0 "L3 替换引擎解析目标＝$RES（在位且属壳包）";; *) mark 1 "L3 解析到意外路径：$RES";; esac \
               || mark 1 "L3 解析结果不是在册文件：${RES:-空}"
 
 # L4 展开级零命中 + 正向在位（T-20261214-05：旧壳包已删，旧判据「名字含包名」会零命中假过）
@@ -62,9 +62,10 @@ s=io.open(sys.argv[1],encoding='utf-8').read()
 tg=[m.group(1).strip() for m in re.finditer(r'<include\b[^>]*?file="([^"]*)"',s,re.S)]
 legacy='lite3_'+'slam'
 def stale(t):
-    return '30_3rd' in t or 'scan_planner' in t or legacy in t
+    return ('30_3rd' in t or legacy in t or 'find scan)' in t or
+            ('scan_planner' in t and 'lio_relay.launch' in t and 'lio_relay_sim.launch' not in t))
 print(sum(1 for t in tg if stale(t)),
-      sum(1 for t in tg if 'scan' in t and 'lio_relay_sim.launch' in t),
+      sum(1 for t in tg if 'scan_planner' in t and 'lio_relay_sim.launch' in t),
       len(tg),
       1 if stale('$(find '+legacy+')/launch/lio_relay.launch') else 0)
 PYEOF
@@ -87,8 +88,8 @@ PYEOF
                          || mark 1 "L5 odom_in 变了或缺失：$ODO"
 
 # L6 展开清单里壳包 relay 必须以**绝对路径**在位，且旧 relay 不得出现（展开级证据，比文本 grep 强一档）
-HRSIM=$(echo "$FILES" | grep -Ec '(navigation/algorithms/planning/local/3d/scan|/scan)/launch/lio_relay_sim.launch')
-H3RD=$(echo "$FILES" | grep -Ec '30_3rd.*lio_relay[.]launch|scan_planner/plan_manage.*lio_relay[.]launch')
+HRSIM=$(echo "$FILES" | grep -Ec '(navigation/algorithms/planning/local/3d/scan_planner/plan_manage|share/scan_planner)/launch/lio_relay_sim.launch')
+H3RD=$(echo "$FILES" | grep -Ec '30_3rd.*lio_relay[.]launch|scan_planner/plan_manage/.*lio_relay[.]launch')
 [ "$HRSIM" = "1" ] && [ "$H3RD" = "0" ] \
   && mark 0 "L6 展开读到的 relay 只有壳包件（rsim=1 旧件=0）；参数件由壳包 base 副本提供" \
   || mark 1 "L6 展开面 relay 指认异常（rsim=$HRSIM 应1，旧件=$H3RD 应0）"
@@ -112,8 +113,8 @@ PYEOF
 EOF8
 BRES=$(rospack find "$PKG" 2>/dev/null)
 [ -n "$BRES" ] && [ -f "$BRES/$REL" ] \
-  && mark 0 "L8 参数件随壳包：$PKG/$REL（rospack=$BRES）" \
-  || mark 1 "L8 参数件不在壳包安装面：pkg=$PKG rel=$REL rospack=$BRES"
+  && mark 0 "L8 参数件随包：$PKG/$REL（rospack=$BRES）" \
+  || mark 1 "L8 参数件不在包安装面：pkg=$PKG rel=$REL rospack=$BRES"
 
 echo "=================================================="
 echo "SLE VERDICT: PASS=$NP FAIL=$NF"

@@ -50,7 +50,7 @@ lidar↔IMU 几何，须重估外参。
    `class Realsense : public Sensor` 只订 `/camera/depth/color/points` 点云、发存活 Bool；
    `nx2app.cpp:98-99,137` 用于「realsense is down → systemctl restart」。
 2. **第三方原件 depth 分支**：`navigation/algorithms/planning/local/3d/scan_planner/plan_env/src/grid_map.cpp:758-766` 的
-   `depthPoseCallback`；本项目固定 lidar 分支 `navigation/algorithms/planning/local/3d/scan/launch/70_scan.launch:53`
+   `depthPoseCallback`；本项目固定 lidar 分支 `navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/70_scan.launch:53`
    `sensor_type="lidar"`，`:58` 明写「**depth 分支不消费（Lite3 无深度相机，A6 不适用行）**」。
    `navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/run.launch:28,35` 的 `/camera/...` 只是原件占位参数。
 3. **已退役的第三方拷贝件**：`deeprobotics_local_height_map`（含其悬空话题 `/vins_estimator/body_pose_stamped` 等）

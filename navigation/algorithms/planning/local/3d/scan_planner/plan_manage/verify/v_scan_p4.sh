@@ -119,7 +119,7 @@ wait_topic /cmd_vel 240 || { echo "P4 重规划结论 = INVALID|/cmd_vel 未就�
 note "C-1 面：/cmd_vel Publishers＝$(timeout 8 rostopic info /cmd_vel 2>/dev/null | sed -n '/Publishers:/,/Subscribers:/p' | grep -oE '^ \* /[^ ]*' | tr '\n' ' ')"
 
 say "== [5] 70_scan.launch（含 J1 到达观测件）=="
-roslaunch scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
+roslaunch scan_planner 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/odom_vehicle 240 || { echo "P4 重规划结论 = INVALID|/LIO/odom_vehicle 不在线（relay 未起）"; exit 9; }
 wait_topic /grid_map/occupancy 240 || { echo "P4 重规划结论 = INVALID|/grid_map/occupancy 未就绪"; exit 9; }
@@ -131,7 +131,7 @@ say "== [6] P4 取证（投障碍→看见→重规划→仍到达）=="
 # R220（主理人 2026-10-12 裁"15 号两者都撤"）：撤销 R135 的分件形状——判据行与 JSON 同走 stdout，
 #   整份收进 p4.json ⇒ 首行是中文结论句、**整份不是合法 JSON**（这是裁定的已知代价，不是本 harness 的缺陷）。
 #   取证件内部仍保单一真值（机读字段由判据行反推），故 R124／R125 那种"字段与判据行反向"不会回来。
-SCAN_FSM_LOG="$RUN/scan.log" python3 "$REPO/navigation/algorithms/planning/local/3d/scan/verify/p4_replan.py" > "$RUN/p4.json" 2>"$RUN/p4.err"
+SCAN_FSM_LOG="$RUN/scan.log" python3 "$REPO/navigation/algorithms/planning/local/3d/scan_planner/plan_manage/verify/p4_replan.py" > "$RUN/p4.json" 2>"$RUN/p4.err"
 RC=$?
 note "p4 python rc=$RC"
 cat "$RUN/p4.json" | tee -a "$LOG"

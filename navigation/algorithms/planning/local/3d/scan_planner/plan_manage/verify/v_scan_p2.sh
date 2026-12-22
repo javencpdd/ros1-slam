@@ -84,14 +84,14 @@ wait_topic /Odometry 360 || { echo "FAIL: /Odometry"; exit 1; }
 wait_topic /cloud_registered_body 360 || { echo "FAIL: /cloud_registered_body"; exit 1; }
 
 say "== [4] 70_scan.launch =="
-roslaunch scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
+roslaunch scan_planner 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/clouds_lidar 240 || { echo "FAIL: /LIO/clouds_lidar"; tail -25 "$RUN/scan.log" | tee -a "$LOG"; exit 1; }
 wait_topic /grid_map/occupancy 240 || { echo "FAIL: /grid_map/occupancy"; tail -25 "$RUN/scan.log" | tee -a "$LOG"; exit 1; }
 note "F9 互斥（节点级）: move_base 节点数=$(rosnode list 2>/dev/null | grep -cE 'move_base|/teb') 须=0"
 
 say "== [5] 判据② 取证 =="
-python3 /home/ros1-slam/navigation/algorithms/planning/local/3d/scan/verify/p2_goal_plan.py > "$RUN/p2.json" 2>"$RUN/p2.err"
+python3 /home/ros1-slam/navigation/algorithms/planning/local/3d/scan_planner/plan_manage/verify/p2_goal_plan.py > "$RUN/p2.json" 2>"$RUN/p2.err"
 RC=$?
 note "p2 python rc=$RC"
 cat "$RUN/p2.json" | tee -a "$LOG"

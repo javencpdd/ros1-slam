@@ -15,7 +15,7 @@ TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/
 
 NP=0; NF=0
 mark() { if [ "$1" = "1" ]; then NP=$((NP+1)); echo "[PASS] $2"; else NF=$((NF+1)); echo "[FAIL] $2"; fi; }
-RELAY_SIM=navigation/algorithms/planning/local/3d/scan/launch/lio_relay_sim.launch
+RELAY_SIM=navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/lio_relay_sim.launch
 SCAN_DIR=navigation/algorithms/planning/local/3d/scan_planner
 RELAY_3R="$SCAN_DIR/plan_manage/launch/lio_relay.launch"
 EDGES=$(mktemp /tmp/tf_edges.XXXXXX)

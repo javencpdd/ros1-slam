@@ -31,7 +31,7 @@
 
   <param name="body_pose_topic" value="/scan_local/odom" type="str"/>
 
-  <node pkg="scan" type="scan_local_bridge.py" name="scan_local_bridge" output="screen">
+  <node pkg="scan_planner" type="scan_local_bridge.py" name="scan_local_bridge" output="screen">
     <param name="frame" value="$(arg frame)"/>
     <param name="map_topic" value="$(arg map_topic)"/>
     <param name="pose_in_topic" value="$(arg pose_topic)"/>
@@ -61,7 +61,7 @@
 
   <group>
     <remap from="/move_base_simple/goal" to="/scan_planner/goal"/>
-  <include file="$(find scan)/launch/scan_advanced_param_base.xml">
+  <include file="$(find scan_planner)/launch/scan_advanced_param_base.xml">
     <arg name="is_real_world" value="false"/>
     <arg name="navi_mode" value="$(arg navi_mode)"/>
     <arg name="sensor_type" value="lidar"/>
@@ -95,7 +95,7 @@
     <remap from="planning/go2_execution_frozen" to="/planning/go2_execution_frozen"/>
   </node>
 
-  <node pkg="scan" name="scan_arrival_monitor" type="scan_arrival_monitor.py" output="screen">
+  <node pkg="scan_planner" name="scan_arrival_monitor" type="scan_arrival_monitor.py" output="screen">
     <param name="tol_arrive" value="0.20"/>
     <param name="settle_s" value="1.0"/>
     <param name="pose_topic" value="/scan_local/odom"/>

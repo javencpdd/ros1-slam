@@ -47,7 +47,7 @@
   <arg name="need_extrinsic" default="false"/>
   <arg name="ctrl_max_vx" default="0.30"/>
   <arg name="ctrl_max_vy" default="0.20"/>
-  <arg name="advanced_param" default="$(find scan)/launch/scan_advanced_param_base.xml"/>  <!-- 基于上游 advanced_param.xml 的项目参数档，随壳包安装（已允许项目侧修改）；faster_lio 给机体系位姿+机体系点云，叠外参是错的（manifest 锚点） -->
+  <arg name="advanced_param" default="$(find scan_planner)/launch/scan_advanced_param_base.xml"/>  <!-- 基于上游 advanced_param.xml 的项目参数档，随壳包安装（已允许项目侧修改）；faster_lio 给机体系位姿+机体系点云，叠外参是错的（manifest 锚点） -->
 
   <!-- FSM 与 closed_loop_controller 消费全局 /body_pose_topic（源码 ros::param 读取，run.launch 同款注入） -->
   <param name="body_pose_topic" value="/LIO/odom_vehicle" type="str"/>
@@ -65,12 +65,12 @@
          事件（R-FD-3）；壳包等价件的逐 arg 与逐节点对账见 verify/v_scan_relay_equiv.sh。
          前馈语义不变：SCAN 用 /LIO/odom_vehicle，来自 camera_init→body 那条 LIO 边，与被删的静态边无涉（保真度口径
          仍=LIO 估计）。活体复取（E3 双父签名／SCAN P1P2／FD-6 明细／共同门禁）留活体窗，接线本身不含活体结论。 -->
-  <include file="$(find scan)/launch/lio_relay_sim.launch">
+  <include file="$(find scan_planner)/launch/lio_relay_sim.launch">
     <arg name="odom_in" value="/Odometry"/>
   </include>
 
   <!-- 地面/自车过滤中继（可选）：上游 SCAN 的栅格在坡面会把地面点当占据。 -->
-  <node if="$(arg ground_filter)" pkg="scan" type="$(arg ground_filter_node)"
+  <node if="$(arg ground_filter)" pkg="scan_planner" type="$(arg ground_filter_node)"
         name="scan_cloud_ground_filter" output="screen">
     <param name="src_topic" value="/LIO/clouds_lidar"/>
     <param name="dst_topic" value="/LIO/clouds_lidar_ground_filtered"/>
@@ -142,7 +142,7 @@
        end_pt_（跟踪层收敛目标是轨迹末点，拿它当到达必假绿）。
        本件不写任何上游话题；置 group 之外 ⇒ 不受 goal remap 影响，直读 /scan_planner/goal。
        参数在此显式给出、不落 config 文件（02 坑22：与上游同名的 params 文件若无可见加载点即死配置）。 -->
-  <node pkg="scan" name="scan_arrival_monitor" type="scan_arrival_monitor.py" output="screen">
+  <node pkg="scan_planner" name="scan_arrival_monitor" type="scan_arrival_monitor.py" output="screen">
     <param name="tol_arrive" value="0.20"/>
     <param name="settle_s"   value="1.0"/>
     <param name="pose_topic" value="/LIO/odom_vehicle"/>

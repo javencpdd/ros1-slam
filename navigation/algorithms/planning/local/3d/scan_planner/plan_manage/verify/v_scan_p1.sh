@@ -102,7 +102,7 @@ note "faster_lio 双输出在位：/Odometry + /cloud_registered_body"
 
 # ---------- 4) SCAN 独立进程 ----------
 say "== [4] 70_scan.launch（SCAN 独立进程 + lio_relay） =="
-roslaunch scan 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
+roslaunch scan_planner 70_scan.launch navi_mode:=1 > "$RUN/scan.log" 2>&1 &
 PIDS+=($!)
 wait_topic /LIO/clouds_lidar 240 || { P1_FAILMSG="/LIO/clouds_lidar 未出（relay 链断）"; say "FAIL: $P1_FAILMSG"; tail -25 "$RUN/scan.log" | tee -a "$LOG"; exit 1; }
 wait_topic /grid_map/occupancy 240 || { P1_FAILMSG="/grid_map/occupancy 未出（grid_map 未建图）"; say "FAIL: $P1_FAILMSG"; tail -25 "$RUN/scan.log" | tee -a "$LOG"; exit 1; }
@@ -117,7 +117,7 @@ note "SCAN 节点清单:"; rosnode list 2>/dev/null | tee -a "$LOG"
 
 # ---------- 6) 判据① 采样 ----------
 say "== [6] 判据① 采样 ${WIN}s =="
-python3 /home/ros1-slam/navigation/algorithms/planning/local/3d/scan/verify/p1_occ_sample.py \
+python3 /home/ros1-slam/navigation/algorithms/planning/local/3d/scan_planner/plan_manage/verify/p1_occ_sample.py \
   /grid_map/occupancy "$WIN" /cloud_registered > "$RUN/occ.json" 2>"$RUN/occ.err"
 note "occ.json:"; cat "$RUN/occ.json" | tee -a "$LOG"
 note "sampler stderr:"; tail -5 "$RUN/occ.err" | tee -a "$LOG"

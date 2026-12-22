@@ -79,3 +79,16 @@ target_link_libraries(go2_kinematic_sim ${catkin_LIBRARIES})
 
 add_executable(go2_gait_publisher src/go2_gait_publisher.cpp)
 target_link_libraries(go2_gait_publisher ${catkin_LIBRARIES})
+
+catkin_install_python(PROGRAMS
+  scripts/scan_arrival_monitor.py
+  scripts/scan_local_bridge.py
+  scripts/scan_cloud_ground_filter.py
+  scripts/scan_cloud_ground_segment.py
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(DIRECTORY launch scripts
+        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+if(CATKIN_ENABLE_TESTING)
+  install(DIRECTORY verify
+          DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+endif()

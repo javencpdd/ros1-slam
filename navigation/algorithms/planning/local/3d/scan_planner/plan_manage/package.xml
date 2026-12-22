@@ -2,7 +2,7 @@
 <package format="2">
   <name>scan_planner</name>
   <version>0.0.0</version>
-  <description>The scan_planner package</description>
+  <description>SCAN-Planner local planning package (upstream core + merged project launch/桥接/verify shell)</description>
 
   <!-- One maintainer tag required, multiple allowed, one person per tag -->
   <!-- Example:  -->
@@ -84,6 +84,14 @@
   <exec_depend>path_searching</exec_depend>
   <exec_depend>bspline_opt</exec_depend>
   <exec_depend>traj_utils</exec_depend>
+  <exec_depend>faster_lio_adapter</exec_depend>
+  <exec_depend>super_lio_adapter</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>topic_tools</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <test_depend>gazebo_sim</test_depend>
+  <test_depend>gazebo_msgs</test_depend>
   
 
 

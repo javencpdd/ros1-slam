@@ -11,7 +11,7 @@ set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 SCAN_DIR=$ROOT/navigation/algorithms/planning/local/3d/scan_planner
 UP=$SCAN_DIR/plan_manage/launch/lio_relay.launch
-SH=$ROOT/navigation/algorithms/planning/local/3d/scan/launch/lio_relay_sim.launch
+SH=$ROOT/navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/lio_relay_sim.launch
 FAIL=0
 chk() { if [ "$1" = "0" ]; then echo "[PASS] $2"; else echo "[FAIL] $2"; FAIL=1; fi; }
 [ -f "$SH" ]; chk $? "壳包 relay 件在位 $SH"
@@ -55,8 +55,8 @@ else
   echo "[INFO] 仓内 scan_planner 上游基线已漂移（非 OK=$N，计数=$NFILES）；2026-12-23 上游冻结取消后按 note/09 不作 FAIL"
 fi
 # ---- 批2 接线回归断言：70_scan.launch 必须指壳包自持件，且不得再指上游件（两者同时成立才算接线生效）----
-L7=$ROOT/navigation/algorithms/planning/local/3d/scan/launch/70_scan.launch
-grep -q "find scan)/launch/lio_relay_sim.launch" "$L7" && ! grep -q "find scan_planner)/launch/lio_relay.launch" "$L7"
+L7=$ROOT/navigation/algorithms/planning/local/3d/scan_planner/plan_manage/launch/70_scan.launch
+grep -q "find scan_planner)/launch/lio_relay_sim.launch" "$L7" && ! grep -q "find scan_planner)/launch/lio_relay.launch" "$L7"
 chk $? "批2 接线在位：70_scan.launch 的 include 目标＝壳包 lio_relay_sim.launch，且上游件引用已消失"
 [ "$FAIL" = 0 ] && echo "RELAY EQUIV VERDICT: PASS" || echo "RELAY EQUIV VERDICT: FAIL"
 exit "$FAIL"

@@ -4,7 +4,7 @@
 # P4_OUT_FILE/P4_STEP_DESC/P4_SUMMARY_STYLE before sourcing this file.
 set -u
 ROOT=/home/ros1-slam
-PROBE=$ROOT/navigation/algorithms/planning/local/3d/scan/verify/$P4_PROBE_FILE
+PROBE=$ROOT/navigation/algorithms/planning/local/3d/scan_planner/plan_manage/verify/$P4_PROBE_FILE
 WORLD=$ROOT/subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/m1_world.world
 STAMP=$(date +%Y%m%d_%H%M%S)
 if [ -n "${!P4_ENV_VAR:-}" ]; then
@@ -85,7 +85,7 @@ p4_probe_main() {
   PIDS+=($!)
   wait_topic /cmd_vel 240 || { echo "$P4_NAME = INVALID|/cmd_vel 未就绪"; exit 9; }
   say "== [5] 70_scan（navi_mode:=1，不投 goal）=="
-  roslaunch scan 70_scan.launch navi_mode:=1 > "$OUT/scan.log" 2>&1 &
+  roslaunch scan_planner 70_scan.launch navi_mode:=1 > "$OUT/scan.log" 2>&1 &
   PIDS+=($!)
   wait_topic /LIO/odom_vehicle 240 || { echo "$P4_NAME = INVALID|odom relay 未起"; exit 9; }
   wait_topic /grid_map/occupancy 240 || { echo "$P4_NAME = INVALID|占据图未就绪"; exit 9; }

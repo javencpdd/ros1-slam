@@ -52,7 +52,7 @@ class IsolationTests(unittest.TestCase):
         self.reject()
 
     def test_shell_injection_and_recovery(self):
-        p = self.nav / 'local/3d/scan/injected.cpp'
+        p = self.nav / 'local/3d/local_native/injected.cpp'
         p.write_text('int x;')
         self.reject()
         p.unlink()
@@ -61,7 +61,7 @@ class IsolationTests(unittest.TestCase):
     def test_extra_source_suffixes(self):
         for suffix in sorted(iso.SUFFIXES):
             with self.subTest(suffix=suffix):
-                p = self.nav / ('local/3d/scan/extra' + suffix)
+                p = self.nav / ('local/3d/local_native/extra' + suffix)
                 p.write_text('int x;')
                 self.reject()
                 p.unlink()
@@ -73,14 +73,14 @@ class IsolationTests(unittest.TestCase):
         self.reject()
 
     def test_missing_source(self):
-        p = self.nav / 'local/3d/scan/injected.cpp'
+        p = self.nav / 'local/3d/local_native/injected.cpp'
         p.write_text('int x;')
         self.reject()
         p.unlink()
         self.check()
 
     def test_empty_source(self):
-        (self.nav / 'local/3d/scan/empty.cpp').write_text('')
+        (self.nav / 'local/3d/local_native/empty.cpp').write_text('')
         self.reject()
 
     def test_absent_planning_root_rejected(self):
@@ -129,7 +129,7 @@ class IsolationTests(unittest.TestCase):
         self.reject()
 
     def test_source_symlink(self):
-        p = self.nav / 'local/3d/scan/linked.cpp'
+        p = self.nav / 'local/3d/local_native/linked.cpp'
         p.symlink_to(iso.HERE / 'nav_isolation.py')
         self.reject()
 
@@ -159,7 +159,7 @@ class IsolationTests(unittest.TestCase):
 
     def test_legacy_approved_snapshot(self):
         raw = (iso.HERE / 'v3_isolation.sh').read_bytes()
-        approved = '837699b05749fb50f7e1cf60d6d60445005e47726749f4d1e18185dbb08c693f'
+        approved = '6a0405f5807faf234ee60d416ed38d60627d8660ca6331e8431fed8edbe0e92e'
         self.assertEqual(iso.LEGACY_SHA, approved)
         self.assertEqual(iso.sha(raw), approved)
         self.assertIn('say "[9] canonical shell/source/plugin boundary', iso.derive_legacy(raw))
@@ -227,8 +227,8 @@ class IsolationTests(unittest.TestCase):
         bindir = self.root / 'bin'
         bindir.mkdir(exist_ok=True)
         rospack = bindir / 'rospack'
-        package = self.root / iso.PLANNING_REL / 'local/3d/scan'
-        rospack.write_text('#!/bin/bash\nif [ "$1" = list ]; then printf "scan %s\\n" "' + str(package)
+        package = self.root / iso.PLANNING_REL / 'local/3d/local_native'
+        rospack.write_text('#!/bin/bash\nif [ "$1" = list ]; then printf "local_planning %s\\n" "' + str(package)
                            + '"; else printf "%s\\n" "' + str(package) + '"; fi\n')
         rospack.chmod(0o700)
         df = bindir / 'df'
@@ -274,7 +274,7 @@ class IsolationTests(unittest.TestCase):
     def test_full_derived_source_negative(self):
         baseline = self.full_fixture()
         self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
-        (self.nav / 'local/3d/scan/injected.cpp').write_text('int x;')
+        (self.nav / 'local/3d/local_native/injected.cpp').write_text('int x;')
         bad = self.full_fixture()
         self.assertEqual(bad.returncode, 1)
         self.assertIn('source set mismatch', bad.stderr)
@@ -299,7 +299,7 @@ class IsolationTests(unittest.TestCase):
 
     def test_independent_cmake_suffix_cases(self):
         for suffix in ('.c++', '.CPP'):
-            p = self.nav / ('local/3d/scan/injected' + suffix)
+            p = self.nav / ('local/3d/local_native/injected' + suffix)
             p.write_text('int x;')
             self.reject()
             p.unlink()
