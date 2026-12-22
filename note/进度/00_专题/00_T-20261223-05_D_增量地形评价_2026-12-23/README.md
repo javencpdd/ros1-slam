@@ -11,7 +11,7 @@
   - 依赖失效持久化（`invalid_dependencies`），即使下一帧仅远端变化也不恢复；本轮仍按 XY 邻域判断依赖。
   - 输出字段/通行语义与全量 `evaluate_live` 保持同构：cells/edges/summary/transitions/limits/status/observation 元数据逐项一致。
 
-## 2. 验证（容器 101 tests OK）
+## 2. 验证（容器 103 tests OK）
 
 - 新增 `tests/test_live_incremental.py`：
   - 单格变化/丢失/删除/unknown/多层台阶有向边结果与全量逐项相等；
