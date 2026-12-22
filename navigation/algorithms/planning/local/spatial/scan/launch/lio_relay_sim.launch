@@ -5,7 +5,7 @@
        静态边 body -> base_link（该件 :57-58）。在 P3 窗内 base_link 会同时有
        静态父 body（本边）与动态父 odom（驱动插件 planar_drive.cpp:127）⇒ **base_link 双父复发**，
        正是 M2R5/U1 刚根除的那类缺陷（tf2 查询命中静态缓存被规范化的 Time(0) ⇒ 零戳）。
-       而 lio_relay 是 scan_planner 上游原样复制件，在 49 件基线清单第 29 行（sha 1d0aa3f4…）⇒ 改它即失基线。
+       而 lio_relay 是 scan_planner 上游复制件，在 49 件基线清单第 29 行（sha 1d0aa3f4…）⇒ 当时按冻结口径改它即失基线（2026-12-23 上游冻结已取消，见 note/09）。
        故：不动基线件，改由本壳包自持等价 relay，输出话题集与上游逐字相同，仅**不发那条静态边**。
 
        上游对本边自己的评价（lio_relay.launch:52-53）：「body -> base_link: 仅为可视化连通…

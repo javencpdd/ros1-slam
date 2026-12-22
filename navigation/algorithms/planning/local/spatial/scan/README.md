@@ -1,10 +1,11 @@
 # scan · SCAN 装配与到达观测
 
-> 最新更新时间：2026-12-21 CST。现行规划见仓库[计划书 v9.1](../../../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../../../note/进度/README.md)。
+> 最新更新时间：2026-12-23 CST（主理人取消上游源码冻结；改动按 note/09 第 2 节第 4 条登记 PROVENANCE）。现行规划见仓库[计划书 v9.1](../../../../../../note/计划书v9.1/README.md)，能力状态见[进度入口](../../../../../../note/进度/README.md)。
 
 本包提供 SCAN 上游五包的自有 launch、参数外化、消息适配与验证入口；
-上游五包已内迁至 `navigation/algorithms/planning/local/spatial/scan_planner/` 并保持 49 件基线，
-当前包无算法编译目标。
+上游五包已内迁至 `navigation/algorithms/planning/local/spatial/scan_planner/`，
+当前包无算法编译目标。2026-12-23 主理人裁定取消上游源码冻结：之后可直接修改上游算法源码，
+改动须在对应包 `PROVENANCE.md` 登记「提交 SHA + 文件 + 原因」；49 件基线只作历史快照、不再判全等。
 
 ## 上游来源
 
@@ -13,7 +14,7 @@
   `external://third_party/navigation/vendored/30_3rd/` 整体内迁；各包 `PROVENANCE.md` 登记）的
   `plan_manage`（ROS 包名 `scan_planner`，`version 0.0.0`）、`plan_env`、`bspline_opt`、
   `path_searching`、`traj_utils`；仓外 `30_3rd/` 仅剩可选依赖 `elevation_mapping`、`message_logger`。
-- 上游源码原样保留、不修改；本包只承载项目侧 launch、参数、桥接与验证入口。
+- 上游源码允许为适配项目直接修改（冻结已取消）；改动在 `PROVENANCE.md` 最小登记，本包承载项目侧 launch、参数、桥接与验证入口。
 
 | 入口 | 实际职责 |
 | --- | --- |
@@ -28,7 +29,7 @@
 | `verify/test_scan_local_bridge.py` | 平台 local 契约桥纯函数单测（姿态旋转/参考路径/坐标变换/参考路径裁剪） |
 | `verify/v_scan_launch_expand.sh`、`v_scan_relay_equiv.sh`、`v_tf_edge_conflict.sh`、`v_scan_o1.sh` | launch、基线、TF 和到达接口合同 |
 
-调整 SCAN 行为应使用本包参数、relay 与编排，不修改上游五包。
+调整 SCAN 行为可先用本包参数、relay 与编排；确实需要修改上游五包时直接改，并按 note/09 第 2 节第 4 条登记 `PROVENANCE.md`。
 命令进入 M6 的 `scan_planner` 源，保持 `/cmd_vel` 唯一仲裁输出。
 引用 P4 等历史结果须同时说明载体代际与实际构建件；文件数量或目录在位不是运行验收。
 

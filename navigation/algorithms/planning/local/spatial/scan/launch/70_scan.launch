@@ -1,10 +1,10 @@
 <launch>
   <!-- 70_scan.launch —— SCAN-Planner 独立进程壳包 launch（小明 2026-10-07，roadmap C 节 P0-3）
-       改造自 /home/test/scan_planner run.launch（A6 复用清单「拷入壳包后改造」行；SCAN 源码/launch 零改动）：
+       改造自 /home/test/scan_planner run.launch（A6 复用清单「拷入壳包后改造」行；当时按上游零改动口径，2026-12-23 起上游冻结已取消，见 note/09）：
        ① is_real_world 逻辑保留：本 launch 固定走真机话题拓扑（faster_lio 系 /LIO/*，经 lio_relay.launch
           纯转发——Gazebo 仿真链与真机 faster_lio 输出同契约，故仿真/真机同形态）；
           〔批2 向前指向〕本行原句的转发件自批2 起改指壳包自持的 lio_relay_sim.launch，转发语义与契约不变，
-          差异仅「不再发 body→base_link 静态边」；上游件本身未被改动（49 件基线第 29 行原样在位）。
+          差异仅「不再发 body→base_link 静态边」；当时上游件未改动（49 件基线第 29 行原样在位；2026-12-23 冻结已取消）。
        ② sim 侧 body/cloud 源已从 quad_0/pcl_render_node 换成 faster_lio 系（A6）；
        ③ goal remap：/move_base_simple/goal → /scan_planner/goal（A1/A3 私有名，防与 mbf 双消费；
           include 级 remap 作用于 advanced_param 内 scan_planner_node）；
@@ -48,7 +48,7 @@
        [批2/FD-G 行 F2 已落地 2026-10-08] include 目标由扫描上游件改指壳包自持等价件 lio_relay_sim.launch：
          二者唯一差异＝不再发静态边 body_to_base_link（body→base_link）。该边与自研插件的动态边 odom→base_link
          争同一子帧，正是 M2R4/U1 刚闭合过的 base_link 双父病根在 SCAN 域的复发源（02 坑21 家族、坑26 同族）。
-         不改上游件的理由：它实测在仓内 scan_planner 上游基线清单（49 件）第 29 行（sha 1d0aa3f4…），改它即触发双条件红＝失基线
+         当时不改上游件的理由：它在仓内 scan_planner 上游基线清单（49 件）第 29 行（sha 1d0aa3f4…），改它即触发当时冻结断言；2026-12-23 冻结已取消，后续修改按 note/09 登记 PROVENANCE
          事件（R-FD-3）；壳包等价件的逐 arg 与逐节点对账见 verify/v_scan_relay_equiv.sh。
          前馈语义不变：SCAN 用 /LIO/odom_vehicle，来自 camera_init→body 那条 LIO 边，与被删的静态边无涉（保真度口径
          仍=LIO 估计）。活体复取（E3 双父签名／SCAN P1P2／FD-6 明细／共同门禁）留活体窗，接线本身不含活体结论。 -->
