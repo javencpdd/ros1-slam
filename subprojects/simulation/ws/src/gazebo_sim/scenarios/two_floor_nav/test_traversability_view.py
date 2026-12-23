@@ -20,19 +20,56 @@ class TwoFloorViewTests(unittest.TestCase):
     def test_artifact_rebuilds_byte_identical_and_matches_map(self):
         mapping = json.loads(MAP.read_text(encoding='utf-8'))
         observation = json.loads(OBS.read_text(encoding='utf-8'))
-        view, rebuilt_obs = builder.build_view(
+        rebuilt_obs = builder.observation_from_support_geometry(
+            mapping, overhead_clearance_m=10.0,
+            source='two_floor_scene_geometry',
+            observation_id='two_floor_open_geometry_v1')
+        self.assertEqual(map_v1.canonical_bytes(rebuilt_obs),
+                         map_v1.canonical_bytes(observation))
+        view, observed = builder.build_view(
             profile_path=PROFILE, policy_path=POLICY, scenario='two_floor_nav',
             support_map=mapping, observation=observation)
-        self.assertEqual(rebuilt_obs, observation)
+        self.assertEqual(observed, observation)
         self.assertEqual(map_v1.canonical_bytes(view), VIEW.read_bytes())
         loaded = map_v1.load_view(VIEW, profile_path=PROFILE, policy_path=POLICY,
                                   scenario='two_floor_nav')
         map_v1.verify_view_for_map(loaded, mapping)
+        cells = {(layer['surface_id'], cell['ix'], cell['iy']): cell
+                 for layer in loaded['layers'] for cell in layer['cells']}
+        # The declared upper-layer detour box must be static-blocked in the view,
+        # without blocking the independent lower layer at the same XY cells.
+        for ix in (-30, -29):
+            for iy in range(-17, -13):
+                upper = cells[('upper_floor', ix, iy)]
+                self.assertEqual(upper['class'], 'blocked', (ix, iy))
+                self.assertFalse(upper['passable'], (ix, iy))
+                self.assertEqual(upper['geometry']['overhead_clearance_m'], 0.0)
+                self.assertIn('overhead_clearance_m', upper['constraints'])
+                lower = cells[('ground_floor', ix, iy)]
+                self.assertTrue(lower['passable'], (ix, iy))
+                self.assertAlmostEqual(lower['geometry']['overhead_clearance_m'], 1.1)
         self.assertEqual(loaded['summary']['cells']['unknown'], 0)
+        self.assertGreater(loaded['summary']['cells']['blocked'], 0)
+        self.assertLess(loaded['summary']['cells']['passable'], 6000)
         self.assertEqual(loaded['summary']['edges']['unknown'], 0)
         self.assertGreater(loaded['summary']['edges']['passable'], 0)
         self.assertFalse(loaded['grants_motion'])
         self.assertEqual(loaded['real_robot'], 'prohibited')
+
+    def test_static_box_blocks_direct_and_detour_sweep_passes(self):
+        loaded = map_v1.load_view(VIEW, profile_path=PROFILE, policy_path=POLICY,
+                                  scenario='two_floor_nav')
+        radius = float(loaded['capability']['limits']['circumscribed_radius_m'])
+        direct = [(-5.0, -3.0, 1.1, 'upper_floor'),
+                  (-6.9, -2.9, 1.1, 'upper_floor')]
+        with self.assertRaises(map_v1.MapError) as raised:
+            map_v1.verify_route_path(loaded, direct, 0.2, radius=radius)
+        self.assertEqual(raised.exception.code, 'E_TRAV_VIEW_BLOCKED')
+        detour = [(-5.0, -2.1, 1.1, 'upper_floor'),
+                  (-6.0, -2.1, 1.1, 'upper_floor'),
+                  (-6.7, -2.4, 1.1, 'upper_floor'),
+                  (-6.9, -2.9, 1.1, 'upper_floor')]
+        self.assertTrue(map_v1.verify_route_path(loaded, detour, 0.2, radius=radius))
 
     def test_geometry_observation_requires_explicit_clearance(self):
         mapping = json.loads(MAP.read_text(encoding='utf-8'))

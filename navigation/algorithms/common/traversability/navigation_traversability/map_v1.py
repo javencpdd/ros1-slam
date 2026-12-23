@@ -269,6 +269,73 @@ def _finite_measure(value):
                 or not isinstance(value, (int, float)) or not math.isfinite(value))
 
 
+def static_obstacle_clearance(support_map, surface, ix, iy, resolution):
+    """Return (clearance_m, obstacle_ids) for static boxes over a cell center.
+
+    The support-map obstacle boxes are in the same map frame as the surface
+    cells.  A cell is affected only when its centre lies in the half-open XY
+    footprint and the obstacle reaches above this support surface's top
+    (``max_z > z_reference``).  Obstacles entirely below an independent layer
+    are ignored.  The returned clearance is the free vertical gap from the
+    surface top to the obstacle bottom (zero when the obstacle intersects the
+    surface/body column); the capability compiler decides whether that gap
+    satisfies ``height_m + min_clearance_m``.  Cells outside an obstacle keep
+    their observation clearance, so no horizontal inflation is added here.
+    """
+    if not isinstance(support_map, dict):
+        raise MapError('E_TRAV_MAP_MISMATCH', 'support_map must be an object')
+    obstacles = support_map.get('obstacles')
+    if obstacles is None:
+        return None, ()
+    if not isinstance(obstacles, list):
+        raise MapError('E_TRAV_MAP_MISMATCH', 'support_map obstacles must be a list')
+    if isinstance(ix, bool) or isinstance(iy, bool) \
+            or not isinstance(ix, int) or not isinstance(iy, int):
+        raise MapError('E_TRAV_OBSERVATION_INVALID', 'cell indices must be integers')
+    try:
+        res = float(resolution)
+    except (TypeError, ValueError, OverflowError) as error:
+        raise MapError('E_TRAV_OBSERVATION_INVALID', 'resolution must be numeric') from error
+    if not math.isfinite(res) or res <= 0:
+        raise MapError('E_TRAV_OBSERVATION_INVALID', 'resolution must be positive')
+    if not isinstance(surface, dict) or not surface.get('surface_id'):
+        raise MapError('E_TRAV_MAP_MISMATCH', 'supported surface required')
+    try:
+        z_ref = float(surface.get('z_reference', 0.0))
+    except (TypeError, ValueError, OverflowError) as error:
+        raise MapError('E_TRAV_MAP_MISMATCH', 'surface z_reference must be numeric') from error
+    if not math.isfinite(z_ref):
+        raise MapError('E_TRAV_MAP_MISMATCH', 'surface z_reference must be finite')
+    cx = (int(ix) + 0.5) * res
+    cy = (int(iy) + 0.5) * res
+    best = None
+    ids = []
+    for obstacle in obstacles:
+        if not isinstance(obstacle, dict):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'static obstacle must be an object')
+        low, high = obstacle.get('min'), obstacle.get('max')
+        if not (isinstance(low, (list, tuple)) and isinstance(high, (list, tuple))
+                and len(low) >= 3 and len(high) >= 3):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'static obstacle needs min/max xyz')
+        try:
+            lo = [float(low[i]) for i in range(3)]
+            hi = [float(high[i]) for i in range(3)]
+        except (TypeError, ValueError, OverflowError) as error:
+            raise MapError('E_TRAV_MAP_MISMATCH', 'static obstacle bounds must be numeric') from error
+        if any(not math.isfinite(v) for v in lo + hi) or any(hi[i] < lo[i] for i in range(3)):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'static obstacle bounds invalid')
+        if not (lo[0] - 1e-9 <= cx < hi[0] - 1e-9
+                and lo[1] - 1e-9 <= cy < hi[1] - 1e-9):
+            continue
+        if hi[2] <= z_ref + 1e-9:
+            continue
+        clearance = max(0.0, lo[2] - z_ref)
+        if best is None or clearance < best:
+            best = clearance
+        ids.append(str(obstacle.get('obstacle_id') or 'obstacle'))
+    return best, tuple(ids)
+
+
 def evaluate_cell(observation_cell, limits):
     """Evaluate one cell using the resolved simulation capabilities."""
     base = {'class': 'unknown', 'passable': False, 'cost': None,
@@ -430,10 +497,22 @@ def compile_view(support_map, observation, profile_path, policy_path, *,
         items = []
         for ix, iy in sorted(cell_set):
             key = (sid, int(ix), int(iy))
-            item = evaluate_cell(obs_cells.get(key), resolved['limits'])
+            obs_item = obs_cells.get(key)
+            static_clearance, _static_ids = static_obstacle_clearance(
+                map_value, surface, int(ix), int(iy), resolution)
+            effective_item = obs_item
+            if obs_item is not None and static_clearance is not None:
+                effective_item = copy.copy(obs_item)
+                existing = obs_item.get('overhead_clearance_m')
+                if _finite_measure(existing):
+                    effective_item['overhead_clearance_m'] = min(
+                        float(existing), static_clearance)
+                else:
+                    effective_item['overhead_clearance_m'] = static_clearance
+            item = evaluate_cell(effective_item, resolved['limits'])
             item_out = {'ix': int(ix), 'iy': int(iy), 'surface_id': sid}
             item_out.update(item)
-            obs_item = obs_cells.get(key) or {}
+            obs_item = obs_item or {}
             for name in ('z_min', 'z_max', 'z_mean', 'point_count', 'confidence',
                          'coverage', 'method', 'source'):
                 if name in obs_item:

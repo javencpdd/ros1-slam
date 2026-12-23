@@ -1,0 +1,155 @@
+{
+  "before": {
+    "view_id": "tm-ceab888e5f5f1869",
+    "content_sha256": "ceab888e5f5f1869a22d7cb79f2c44e3337c28d39301752ffb5b1c76c870bafe",
+    "summary": {
+      "cells": {
+        "passable": 6000,
+        "blocked": 0,
+        "unknown": 0
+      },
+      "edges": {
+        "passable": 236,
+        "blocked": 0,
+        "unknown": 0
+      },
+      "surfaces": 12,
+      "edge_entries": 236
+    },
+    "upper_floor_box_cells": "passable=True overhead_clearance_m=10.0"
+  },
+  "after": {
+    "view_id": "tm-4d2486bb29e16a51",
+    "content_sha256": "4d2486bb29e16a518a115069332e2324aebf4597d7ea1a44bb526707eefca647",
+    "artifact_sha256": "4752970e5b90342c44e5353380508b4877d97f3972c152a0593248d36bddcab6",
+    "bytes": 2372622,
+    "summary": {
+      "cells": {
+        "blocked": 222,
+        "passable": 5778,
+        "unknown": 0
+      },
+      "edge_entries": 236,
+      "edges": {
+        "blocked": 0,
+        "passable": 236,
+        "unknown": 0
+      },
+      "surfaces": 12
+    },
+    "observation_sha256": "968946abc23231513b38690c9c9ff863f920774cb71aeab2e312795a80009ddc"
+  },
+  "upper_floor_box_cells": {
+    "-30,-17": {
+      "class": "blocked",
+      "passable": false,
+      "overhead_clearance_m": 0.0,
+      "constraints": [
+        "overhead_clearance_m"
+      ]
+    },
+    "-30,-16": {
+      "class": "blocked",
+      "passable": false,
+      "overhead_clearance_m": 0.0,
+      "constraints": [
+        "overhead_clearance_m"
+      ]
+    },
+    "-30,-15": {
+      "class": "blocked",
+      "passable": false,
+      "overhead_clearance_m": 0.0,
+      "constraints": [
+        "overhead_clearance_m"
+      ]
+    },
+    "-30,-14": {
+      "class": "blocked",
+      "passable": false,
+      "overhead_clearance_m": 0.0,
+      "constraints": [
+        "overhead_clearance_m"
+      ]
+    },
+    "-29,-17": {
+      "class": "blocked",
+      "passable": false,
+      "overhead_clearance_m": 0.0,
+      "constraints": [
+        "overhead_clearance_m"
+      ]
+    },
+    "-29,-16": {
+      "class": "blocked",
+      "passable": false,
+      "overhead_clearance_m": 0.0,
+      "constraints": [
+        "overhead_clearance_m"
+      ]
+    },
+    "-29,-15": {
+      "class": "blocked",
+      "passable": false,
+      "overhead_clearance_m": 0.0,
+      "constraints": [
+        "overhead_clearance_m"
+      ]
+    },
+    "-29,-14": {
+      "class": "blocked",
+      "passable": false,
+      "overhead_clearance_m": 0.0,
+      "constraints": [
+        "overhead_clearance_m"
+      ]
+    }
+  },
+  "ground_floor_same_xy_cells": {
+    "-30,-17": {
+      "class": "passable",
+      "passable": true,
+      "overhead_clearance_m": 1.1
+    },
+    "-30,-16": {
+      "class": "passable",
+      "passable": true,
+      "overhead_clearance_m": 1.1
+    },
+    "-30,-15": {
+      "class": "passable",
+      "passable": true,
+      "overhead_clearance_m": 1.1
+    },
+    "-30,-14": {
+      "class": "passable",
+      "passable": true,
+      "overhead_clearance_m": 1.1
+    },
+    "-29,-17": {
+      "class": "passable",
+      "passable": true,
+      "overhead_clearance_m": 1.1
+    },
+    "-29,-16": {
+      "class": "passable",
+      "passable": true,
+      "overhead_clearance_m": 1.1
+    },
+    "-29,-15": {
+      "class": "passable",
+      "passable": true,
+      "overhead_clearance_m": 1.1
+    },
+    "-29,-14": {
+      "class": "passable",
+      "passable": true,
+      "overhead_clearance_m": 1.1
+    }
+  },
+  "unknown_preserved": true,
+  "blocked_by_surface": {
+    "upper_floor": 93,
+    "ground_floor": 129
+  }
+}

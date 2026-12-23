@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from .map_v1 import (MapError, canonical_bytes, compile_view, load_json_file,
-                     validate_view)
+                     static_obstacle_clearance, validate_view)
 from .pcd_geometry import extract_observation, read_pcd
 
 
@@ -70,12 +70,17 @@ def observation_from_support_geometry(support_map, *, overhead_clearance_m,
             return float(resolution * min(rx, ry))
 
         for ix, iy in sorted(cell_set):
+            clearance = float(overhead_clearance_m)
+            static_clearance, _static_ids = static_obstacle_clearance(
+                support_map, surface, int(ix), int(iy), resolution)
+            if static_clearance is not None:
+                clearance = min(clearance, static_clearance)
             cells_out.append({
                 'surface_id': sid, 'ix': int(ix), 'iy': int(iy),
                 'covered': True, 'unknown': False,
                 'z_min': z_ref, 'z_max': z_ref, 'z_mean': z_ref,
                 'roughness_m': 0.0, 'step_height_m': 0.0, 'slope_deg': 0.0,
-                'overhead_clearance_m': float(overhead_clearance_m),
+                'overhead_clearance_m': clearance,
                 'support_width_m': round(width(ix, iy), 6),
                 'confidence': 1.0, 'source': source,
                 'method': 'declared_support_geometry',

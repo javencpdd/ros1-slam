@@ -55,10 +55,10 @@ class ViewRegistryTests(unittest.TestCase):
                     'maps/traversability/views.json')
         reg = registry.load_view_registry(reg_path)
         entry = registry.resolve_view_entry(
-            reg, view_id='tm-ceab888e5f5f1869', map_id='two_floor_nav',
+            reg, view_id='tm-4d2486bb29e16a51', map_id='two_floor_nav',
             map_version=1, scenario='two_floor_nav')
         loaded, path, sha = registry.load_view_entry(entry, REPO)
-        self.assertEqual(loaded['view_id'], 'tm-ceab888e5f5f1869')
+        self.assertEqual(loaded['view_id'], 'tm-4d2486bb29e16a51')
         self.assertEqual(loaded['source']['support_map']['map_id'], 'two_floor_nav')
         self.assertEqual(loaded['execution_domain'], 'simulation')
         self.assertEqual(loaded['real_robot'], 'prohibited')

@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from navigation_traversability import map_v1
+from navigation_traversability import builder, map_v1
 from navigation_traversability.pcd_geometry import extract_observation, read_pcd
 from navigation_traversability.live import evaluate_live, live_route_check
 
@@ -716,6 +716,135 @@ class L1RegressionMapTests(unittest.TestCase):
             cells = [c for layer in view['layers'] for c in layer['cells']]
             self.assertTrue(cells)
             self.assertTrue(all(c['class'] == 'blocked' and not c['passable'] for c in cells))
+
+
+class StaticObstacleViewTests(unittest.TestCase):
+    def stacked_map(self):
+        cells = {'encoding': 'rle', 'runs': [[iy, 0, 8] for iy in range(8)]}
+        surfaces = []
+        for sid, z in (('low', 0.0), ('high', 1.0)):
+            surfaces.append({
+                'surface_id': sid, 'z_reference': z,
+                'traversability': 'supported',
+                'footprint': {'min_x': 0.0, 'max_x': 0.8,
+                              'min_y': 0.0, 'max_y': 0.8},
+                'cells': cells, 'edges': [],
+                'data_uri': 'fixture://' + sid,
+            })
+        return {
+            'kind': 'support_map', 'schema_version': 3, 'map_id': 'obstacle_map',
+            'map_version': 1, 'frame': 'map', 'resolution': 0.1,
+            'extent': {'width': 8, 'height': 8}, 'surfaces': surfaces,
+            'obstacles': [
+                {'obstacle_id': 'high_box',
+                 'min': [0.1, 0.1, 1.0], 'max': [0.3, 0.3, 1.5]},
+                {'obstacle_id': 'below_box',
+                 'min': [0.3, 0.1, 0.0], 'max': [0.4, 0.2, 0.5]},
+                {'obstacle_id': 'low_ceiling',
+                 'min': [0.0, 0.3, 1.7], 'max': [0.1, 0.4, 1.8]},
+                {'obstacle_id': 'high_ceiling',
+                 'min': [0.2, 0.3, 1.9], 'max': [0.3, 0.4, 2.0]},
+            ],
+            'source': {'uri': 'fixture://obstacle_map'}, 'metrics': {},
+        }
+
+    def all_clear_observation(self, mapping, clearance=10.0, map_id='obstacle_map'):
+        cells = []
+        for surface in mapping['surfaces']:
+            for ix in range(8):
+                for iy in range(8):
+                    cells.append(cell(surface['surface_id'], ix, iy,
+                                      surface['z_reference'], clearance=clearance))
+        return {
+            'observation_id': 'obs-obstacle', 'source': 'fixture', 'frame': 'map',
+            'map_id': map_id, 'map_version': 1, 'stamp': 999.0,
+            'unknown_policy': 'keep_unknown',
+            'validity': {'max_age_s': 10.0}, 'cells': cells,
+        }
+
+    def test_static_obstacle_blocks_matching_layer_and_clearance_not_other_layer(self):
+        mapping = self.stacked_map()
+        view = map_v1.compile_view(
+            mapping, self.all_clear_observation(mapping), PROFILE, POLICY,
+            scenario='x86_sim_fixture', now=1000.0)
+        cells = {(layer['surface_id'], c['ix'], c['iy']): c
+                 for layer in view['layers'] for c in layer['cells']}
+        # Box occupying the upper surface blocks its full 2x2 cell centres only.
+        for ix in (1, 2):
+            for iy in (1, 2):
+                high = cells[('high', ix, iy)]
+                self.assertEqual(high['class'], 'blocked', (ix, iy))
+                self.assertFalse(high['passable'])
+                self.assertEqual(high['geometry']['overhead_clearance_m'], 0.0)
+                self.assertIn('overhead_clearance_m', high['constraints'])
+                # Same XY on the independent lower layer stays passable.
+                self.assertTrue(cells[('low', ix, iy)]['passable'], (ix, iy))
+        # Obstacle entirely below the upper surface does not affect it.
+        self.assertEqual(cells[('low', 3, 1)]['class'], 'blocked')
+        self.assertFalse(cells[('low', 3, 1)]['passable'])
+        self.assertTrue(cells[('high', 3, 1)]['passable'])
+        self.assertEqual(cells[('high', 3, 1)]['geometry']['overhead_clearance_m'], 10.0)
+        # 0.7 m ceiling is below height 0.436 + min_clearance 0.35; 0.9 m is enough.
+        self.assertEqual(cells[('high', 0, 3)]['class'], 'blocked')
+        self.assertAlmostEqual(cells[('high', 0, 3)]['geometry']['overhead_clearance_m'], 0.7)
+        self.assertTrue(cells[('high', 2, 3)]['passable'])
+        self.assertAlmostEqual(cells[('high', 2, 3)]['geometry']['overhead_clearance_m'], 0.9)
+        # No horizontal inflation beyond obstacle cell centres.
+        self.assertTrue(cells[('high', 0, 0)]['passable'])
+        self.assertTrue(cells[('high', 3, 3)]['passable'])
+        self.assertEqual(view['summary']['cells']['blocked'], 6)
+        self.assertEqual(view['summary']['cells']['unknown'], 0)
+
+    def test_builder_observation_applies_static_obstacle_clearance_reproducibly(self):
+        mapping = self.stacked_map()
+        first = builder.observation_from_support_geometry(
+            mapping, overhead_clearance_m=10.0, source='fixture_geometry',
+            observation_id='obs-built')
+        second = builder.observation_from_support_geometry(
+            mapping, overhead_clearance_m=10.0, source='fixture_geometry',
+            observation_id='obs-built')
+        self.assertEqual(map_v1.canonical_bytes(first), map_v1.canonical_bytes(second))
+        cells = {(c['surface_id'], c['ix'], c['iy']): c for c in first['cells']}
+        self.assertEqual(cells[('high', 1, 1)]['overhead_clearance_m'], 0.0)
+        self.assertEqual(cells[('low', 1, 1)]['overhead_clearance_m'], 1.0)
+        self.assertEqual(cells[('low', 3, 1)]['overhead_clearance_m'], 0.0)
+        self.assertEqual(cells[('high', 3, 1)]['overhead_clearance_m'], 10.0)
+        self.assertAlmostEqual(cells[('high', 0, 3)]['overhead_clearance_m'], 0.7)
+        self.assertAlmostEqual(cells[('high', 2, 3)]['overhead_clearance_m'], 0.9)
+        view, rebuilt = builder.build_view(
+            profile_path=PROFILE, policy_path=POLICY, scenario='x86_sim_fixture',
+            support_map=mapping, observation=first)
+        self.assertEqual(rebuilt, first)
+        compiled = {(layer['surface_id'], c['ix'], c['iy']): c
+                    for layer in view['layers'] for c in layer['cells']}
+        self.assertEqual(compiled[('high', 1, 1)]['class'], 'blocked')
+        self.assertTrue(compiled[('low', 1, 1)]['passable'])
+
+    def test_live_observation_cannot_reopen_static_obstacle_or_open_unknown(self):
+        mapping = self.stacked_map()
+        obs = self.all_clear_observation(mapping)
+        # Make one non-obstacle high cell statically unknown.
+        for item in obs['cells']:
+            if item['surface_id'] == 'high' and (item['ix'], item['iy']) == (3, 3):
+                item.update({'covered': False, 'unknown': True})
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        live_cells = []
+        for surface in mapping['surfaces']:
+            for ix in range(8):
+                for iy in range(8):
+                    live_cells.append(cell(surface['surface_id'], ix, iy,
+                                           surface['z_reference'], clearance=10.0))
+        live = observation(live_cells, map_id='obstacle_map')
+        evaluated = evaluate_live(view, live, now=1000.0)
+        blocked = evaluated['cells'][('high', 1, 1)]
+        self.assertFalse(blocked['passable'])
+        self.assertEqual(blocked['class'], 'blocked')
+        self.assertEqual(blocked['transition'], 'static_blocked_locked')
+        unknown = evaluated['cells'][('high', 3, 3)]
+        self.assertFalse(unknown['passable'])
+        self.assertEqual(unknown['class'], 'unknown')
+        self.assertTrue(evaluated['cells'][('low', 1, 1)]['passable'])
 
 
 if __name__ == '__main__':

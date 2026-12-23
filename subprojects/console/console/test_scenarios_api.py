@@ -133,7 +133,7 @@ class ScenariosApiTest(AgentServerTestCase):
             'scenario': 'two_floor', 'case': 'upstairs', 'algorithm': 'support',
             'bt_tree': 'navigate_with_planner.xml', 'mode': 'plan',
             'idempotency_key': 'scenario-key-view-plan',
-            'traversability_view': 'tm-ceab888e5f5f1869',
+            'traversability_view': 'tm-4d2486bb29e16a51',
         }, catalog=catalog, root=REPO)
         plan = scenarios.build_dispatch(
             req, root=REPO, data_dir=REPO / 'data/console',
@@ -141,7 +141,7 @@ class ScenariosApiTest(AgentServerTestCase):
         self.assertIn('--traversability-view', plan['argv'])
         self.assertIn('--traversability-scenario', plan['argv'])
         self.assertIn('two_floor_nav', plan['argv'])
-        self.assertEqual(plan['traversability_view']['view_id'], 'tm-ceab888e5f5f1869')
+        self.assertEqual(plan['traversability_view']['view_id'], 'tm-4d2486bb29e16a51')
         two = dict(req, mode='execute', window_id='R232', port=11657)
         plan = scenarios.build_dispatch(
             two, root=REPO, data_dir=REPO / 'data/console',
