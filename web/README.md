@@ -1,5 +1,7 @@
 # 项目介绍网页（纯文档面）
 
+> 2026-12-24：按用户确认从官网移除「验收报告」「文档」导航入口与 `#docs` 文档索引版块，删除 `web/reports.json`，并移除 `build.py` 的报告校验/生成与 `serve.py` 的 `/web/reports/` 即时路由（旧链接返回 404）；验收材料继续留在仓库 `note/`。
+>
 > 2026-12-23：官网全版块核对并同步 T-20261223-01～09 进度：新增快照/心跳实时评价（T-01～05）、SCAN 异步 pending 修复（T-06）、
 > Console 自由建图仅手动遥控 + 固定自动建图 + 后端安全 mux 遥控（T-07）、固定/自由任务停止接口与按钮（T-08）、
 > local_native 首次 live pending 暂存重验/就绪门/fail-fast（T-09），并更新 Console 场景/世界清理边界与 R4-05 本地出口状态。
@@ -110,7 +112,7 @@ docker rm ros1-slam-web
 - 目录仅当含 `index.html` 时提供，否则 404，不列目录；
 - `note/`、源码、`.git` 等内容保持 404。
 
-回归：`python3 web/tests/test_serve.py`（6 项：正控、note/源码 404、6 条穿越、目录/文件符号链接逃逸、目录列表关闭、HEAD 与 GET 同判）。
+回归：`python3 web/tests/test_serve.py`（7 项：正控、note/源码 404、7 条穿越、`/web/reports/` 移除 404、目录/文件符号链接逃逸、目录列表关闭、HEAD 与 GET 同判）。
 
 ## 离线静态构建（2026-12-07）
 
@@ -124,16 +126,14 @@ python3 web/serve.py --root web/dist # 只服务构建产物，/note/ 与源码�
 
 - 白名单当前覆盖：站点页与 `web/assets/`、根 README、`docs/**/*.md`、`docker/`、`tooling/`、`ws/src/**/*.md`、`subprojects/simulation/ws/src/**/*.md`；`*.py`、测试、`.env`/密钥类与 `.git` 拒绝。
 - 白名单与发布环境属 OPN-08；2026-12-07 已签发（A+B+C+D，限本地交付），不对外公网发布。
-- 回归：`python3 web/tests/test_build.py`（确定性、manifest 校验、缺必需项保旧、篡改检出、符号链接拒绝、deny 跳过、配置越界拒绝、`--root dist` 离线服务等；当前 15 项含 12-23 同步守卫，`test_design_gate_failure_blocks` 受既有设计基线正文漂移影响为基线红）。
+- 回归：`python3 web/tests/test_build.py`（确定性、manifest 校验、缺必需项保旧、篡改检出、符号链接拒绝、deny 跳过、配置越界拒绝、`--root dist` 离线服务、reports/#docs 移除守卫等；当前 13 项含 12-23 同步守卫，`test_design_gate_failure_blocks` 受既有设计基线正文漂移影响为基线红）。
 
-## 发布门禁与验收报告页（2026-12-07）
+## 发布门禁（2026-12-07；验收报告页已于 2026-12-24 移除）
 
 - `build.py` 默认先跑 `scripts/ops/verify_design_baseline.py`，设计基线漂移即拒绝构建（`--no-design-check` 仅供离线调试）。
-- `web/reports.json` 为验收报告数据集：每条须有真实 `l1_ref` 且正文绑定 `commit`；`formal PASS` 校验 `passed==checks`；`local` 报告必须有非空 `not_run`，否则构建失败。
-- 构建生成 `reports/index.html`（确定性、无脚本），与资产同 manifest 计入 sha256；首页导航新增“验收报告”入口。
-- 本地源码树发布（默认服务仓库根）：`web/serve.py` 对 `/web/reports/` 按 `web/reports.json` 即时生成同一报告页，避免未先构建 `web/dist` 时 404；`--root web/dist` 时仍直接读取构建产物静态页。
-- 回归：`python3 web/tests/test_build.py`（当前 15 项，含伪造 formal、缺 NOT_RUN、设计门禁失败）。
+- 2026-12-24 按用户确认：移除官网导航「验收报告」「文档」入口与 `#docs` 版块；删除 `web/reports.json`，移除 `build.py` 报告数据校验/生成与 `serve.py` 的 `/web/reports/` 路由（`/web/reports/` 等旧路径返回 404）；验收材料继续留在仓库 `note/`。
+- 回归：`python3 web/tests/test_build.py`（当前 13 项，含 reports/#docs 移除守卫与设计门禁失败）；`python3 web/tests/test_serve.py`（7 项，含 `/web/reports/` 404）。
 
 ## 可访问性门禁（2026-12-07）
 
-`build.py` 在构建期对 `web/index.html` 与生成的报告页执行静态可访问性校验：`html[lang]`、恰一 `<h1>`、`img[alt]`、`nav[aria-label]`、链接须有文本/`aria-label` 或内部图片 `alt`。任一项不满足即拒绝构建。回归见 `web/tests/test_build.py` 的 `A11yTests`（正控 + 负控）。
+`build.py` 在构建期对 `web/index.html` 执行静态可访问性校验：`html[lang]`、恰一 `<h1>`、`img[alt]`、`nav[aria-label]`、链接须有文本/`aria-label` 或内部图片 `alt`。任一项不满足即拒绝构建。回归见 `web/tests/test_build.py` 的 `A11yTests`（正控 + 负控）。

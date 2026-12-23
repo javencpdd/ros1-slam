@@ -1,0 +1,65 @@
+test_directory_listing_disabled (__main__.ServeTests) ... 127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/assets/ HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/assets HTTP/1.1" 404 -
+ok
+test_head_mirrors_get (__main__.ServeTests) ... 127.0.0.1 - - [24/Dec/2026 00:05:44] "HEAD /README.md HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "HEAD /note/%E8%BF%9B%E5%BA%A6/README.md HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "HEAD /web/../note/%E8%BF%9B%E5%BA%A6/README.md HTTP/1.1" 404 -
+ok
+test_note_and_source_404 (__main__.ServeTests) ... 127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /note/%E8%BF%9B%E5%BA%A6/README.md HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /navigation/ HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /scripts/ops/compile_notes.py HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /.git/config HTTP/1.1" 404 -
+ok
+test_positive_surface (__main__.ServeTests) ... 127.0.0.1 - - [24/Dec/2026 00:05:44] "GET / HTTP/1.1" 302 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/ HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/index.html HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/README.md HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /README.md HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/README.md HTTP/1.1" 200 -
+ok
+test_reports_route_removed (__main__.ServeTests) ... 127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/reports HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "HEAD /web/reports HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/reports/ HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "HEAD /web/reports/ HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/reports/index.html HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "HEAD /web/reports/index.html HTTP/1.1" 404 -
+ok
+test_symlink_escape_404 (__main__.ServeTests) ... 127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/assets/.l1_escape_dir/README.md HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/assets/.l1_escape_file.md HTTP/1.1" 404 -
+ok
+test_traversal_404 (__main__.ServeTests) ... 127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/../note/%E8%BF%9B%E5%BA%A6/README.md HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/%2e%2e/note/%E8%BF%9B%E5%BA%A6/README.md HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/..%2fnote%2f%E8%BF%9B%E5%BA%A6%2fREADME.md HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/./../README.md HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /%2e%2e/%2e%2e/etc/passwd HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/assets/../../README.md HTTP/1.1" 404 -
+127.0.0.1 - - [24/Dec/2026 00:05:44] code 404, message Not Found
+127.0.0.1 - - [24/Dec/2026 00:05:44] "GET /web/reports/../index.html HTTP/1.1" 404 -
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.574s
+
+OK
