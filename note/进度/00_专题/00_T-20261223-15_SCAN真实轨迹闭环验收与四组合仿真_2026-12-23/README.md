@@ -46,7 +46,7 @@
 | `scan_planner/plan_manage/verify/test_scan_local_bridge.py` | **5 tests OK**, rc=0 | `evidence/tests/scan_local_bridge_verify.txt` |
 
 - `python3 scripts/dev/dev.py build` rc=0；固定工作区源码/安装副本 `scan_local_bridge.py`（两处）与 `validation.py`（`/data/ros1-slam/ws/install/share/gazebo_sim/...`）sha256 全一致（`evidence/install_hash_check.txt`）；旧 `subprojects/simulation/ws/install/share/lite3_gazebo_sim/.../validation.py` 是另一份未参与本轮固定工作区运行的既有副本，未据此运行/取证。
-- 文档门禁基线（新 note 与 L1 报告暂存后重跑，`evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿与同名归档后 +1（既有基线保持，未清零）/ 戳失真 33（既有）/ 空件 0；未修改既有基线。
+- 文档门禁基线（新 note 与 L1 报告暂存后重跑，`evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 89（既有基线 + 本专题 README 与 L1 报告 2 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 5 组（既有）；未修改既有基线。
 
 ## 4. x86 Gazebo 四组合与 upstairs 回归
 
