@@ -38,7 +38,7 @@
 
 - `navigation/algorithms/common/traversability/tests/test_map_v1.py`（30 项）
   - 静态豁免格仅限静态障碍净空格；同 XY 下层独立层不被误封；精确圆扫掠通过/穿过障碍负控；栅格豁免不能绕过精确小障碍；畸形障碍 fail-closed；对角圆形包络（非方框）正控。
-- `navigation/algorithms/common/traversability/tests/test_scan_bridge_contract.py`（40 项）
+- `navigation/algorithms/common/traversability/tests/test_scan_bridge_contract.py`（41 项）
   - 原有 35 项保持通过；新增跟踪偏差零速、预测指令段越界/越障零速、支撑层不匹配（`E_LOCAL_ACTUAL_SUPPORT`）、短路径/转角参考路线绕障 B 样条通过、切弯直线 B 样条被静态障碍拒绝（`E_TRAV_VIEW_BLOCKED`）、C++ 参考路径初始化接线回归。
 - `traversability/tests` 全量 **122 passed**；platform preflight **9 passed**；`scan_local_bridge.py` verify **5 passed**（证据见 `evidence/tests/`）。
 
@@ -68,7 +68,7 @@
 
 - **PCT + SCAN，`upper_detour`**，`run-20261223-231226-6dfc69`（`evidence/runtime/upper_detour_final/`）：
   - `result.json ok=true, validation.ok=true`（`local_plans=2, global_paths=2`），`result.app.json ok=true` 六项 checks 全 true，`local_trajectory.reason=arrived`（终点 `[-6.9,-2.9,1.1]`，到达 `20.056 s`），`carrier_final=[-6.88798,-2.85769,1.1]`。
-  - 就绪门 `live_ready_dispatch.ok=true, waited_s=0.552, heartbeat_seq=1`；trace 941 个 `local_status` 中 `track` 804、`arrived` 39，无 `E_TRAV_VIEW_BLOCKED/ETRAV_LIVE_BLOCKED/E_LOCAL_TRACKING_DEVIATION` 持续状态（`trace_analysis.json`）。
+  - 就绪门 `live_ready_dispatch.ok=true, waited_s=0.552, heartbeat_seq=1`；trace 1055 个 `local_status` 中 `track` 804、`arrived` 39，无 `E_TRAV_VIEW_BLOCKED`/`E_TRAV_LIVE_BLOCKED`/`E_LOCAL_TRACKING_DEVIATION`/`E_LOCAL_ACTUAL_SUPPORT` 持续状态（`trace_analysis.json`）。
   - 实际 Gazebo 模型中心 927 帧在 `upper_detour_box` 内 **0 帧**，实际 pose 951 帧在箱体内 **0 帧**；轨迹绕行箱体上方（y≈-2.0）从起点到终点（起始 `(-4.5,-3,1.4)` → 终点 `(-6.888,-2.858,1.1)`），非到达充分条件而是同时满足外层校验与扫掠。
   - 控制器实际收到 B 样条 `traj_id=1..4`（duration 18.831/7.800/4.200/3.600 s，见 `rosout.log`），无桥接安全门 `gate:` 警告。
 - **PCT + SCAN，`upstairs` 回归**，`run-20261223-231306-4702d2`（`evidence/runtime/upstairs_regression/`）：
@@ -82,4 +82,6 @@
 
 ## 5. 独立 L1 复核
 
-- 待 Round1。
+- Round1（`L1_独立复核报告.md`，复核对象提交 `47f69e25`；复核单元 `independent-l1-subagent-T-20261223-14-r1`，会话 `review-T-20261223-14-r1`）：**PASS**（无阻断项）。独立核对作用域/ACL/无 note 可执行件、C++ 参考路径初始化与未改 horizon/容差/政策/规划器、PROVENANCE 登记、Python 静态豁免边界/圆扫掠分层/live 静态锁定/桥接各路径入口与支撑层/跟踪偏差/预测段门控、不安全零速与明确状态码；独立重跑 traversability 122、platform preflight 9、scan verify 5 全通过；独立复算实际 view/map/16 点路线豁免 222/直接穿箱 `E_TRAV_VIEW_BLOCKED` 与 `static_obstacle_gate.json` 一致，源码/安装副本哈希一致，原始 upper_detour/upstairs trace 核对 box 内 0 帧、validation.ok、关键状态与无 gate 警告，docs 基线与证据一致。
+- 非阻断观察（详见报告）：README 证据数字/测试项数笔误已在本轮文档订正；`mapping is None` 时豁免缺少精确静态兜底（当前 `view_map_ok` 与 `on_map` 同锁使不可达）；`verify_static_obstacle_path` 离散圆扫掠为毫米级近似且无候选层独立调用跳过（桥接前置路径校验兜底）；缓存键使用对象 `id()` 与 `on_map` 异常分支未清缓存（当前不可达）；跟踪偏差为折线插值近似、C++ 行为靠运行 trace 与源码接线测试覆盖；`publish_trajectory` 真实轨迹与 actual trace 留 C 卡。
+- 残余保持：C 卡 `T-20261223-15` 修正 `publish_trajectory` 为真实 B 样条与 actual trace/验收检查；真机与 ARM NOT_RUN；不 push。
