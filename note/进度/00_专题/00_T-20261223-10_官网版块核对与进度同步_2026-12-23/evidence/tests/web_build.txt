@@ -10,19 +10,17 @@ test_index_progress_sync (__main__.BuildTests) ... ok
 test_report_forged_formal_rejected (__main__.BuildTests) ... ok
 test_report_local_missing_not_run_rejected (__main__.BuildTests) ... ok
 test_reports_page_generated (__main__.BuildTests) ... ok
-test_serve_built_dist (__main__.BuildTests) ... 127.0.0.1 - - [23/Dec/2026 21:22:23] "GET /web/ HTTP/1.1" 200 -
+test_serve_built_dist (__main__.BuildTests) ... 127.0.0.1 - - [23/Dec/2026 21:29:26] "GET /web/ HTTP/1.1" 200 -
 ----------------------------------------
-Exception occurred during processing of request from ('127.0.0.1', 51214)
-127.0.0.1 - - [23/Dec/2026 21:22:23] "GET /web/index.html HTTP/1.1" 200 -
+Exception occurred during processing of request from ('127.0.0.1', 51062)
 Traceback (most recent call last):
-----------------------------------------
   File "/usr/lib/python3.10/socketserver.py", line 683, in process_request_thread
     self.finish_request(request, client_address)
   File "/usr/lib/python3.10/socketserver.py", line 360, in finish_request
     self.RequestHandlerClass(request, client_address, self)
   File "/usr/lib/python3.10/http/server.py", line 668, in __init__
     super().__init__(*args, **kwargs)
-Exception occurred during processing of request from ('127.0.0.1', 51220)
+127.0.0.1 - - [23/Dec/2026 21:29:26] "GET /web/index.html HTTP/1.1" 200 -
   File "/usr/lib/python3.10/socketserver.py", line 747, in __init__
     self.handle()
   File "/usr/lib/python3.10/http/server.py", line 433, in handle
@@ -41,6 +39,8 @@ Exception occurred during processing of request from ('127.0.0.1', 51220)
     self._sock.sendall(b)
 BrokenPipeError: [Errno 32] Broken pipe
 ----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51068)
 Traceback (most recent call last):
   File "/usr/lib/python3.10/socketserver.py", line 683, in process_request_thread
     self.finish_request(request, client_address)
@@ -64,12 +64,12 @@ Traceback (most recent call last):
     fdst_write(buf)
   File "/usr/lib/python3.10/socketserver.py", line 826, in write
     self._sock.sendall(b)
-BrokenPipeError: [Errno 32] Broken pipe
+ConnectionResetError: [Errno 104] Connection reset by peer
 ----------------------------------------
-127.0.0.1 - - [23/Dec/2026 21:22:23] code 404, message Not Found
-127.0.0.1 - - [23/Dec/2026 21:22:23] "GET /note/%E8%BF%9B%E5%BA%A6/README.md HTTP/1.1" 404 -
-127.0.0.1 - - [23/Dec/2026 21:22:23] code 404, message Not Found
-127.0.0.1 - - [23/Dec/2026 21:22:23] "GET /manifest.json HTTP/1.1" 404 -
+127.0.0.1 - - [23/Dec/2026 21:29:26] code 404, message Not Found
+127.0.0.1 - - [23/Dec/2026 21:29:26] "GET /note/%E8%BF%9B%E5%BA%A6/README.md HTTP/1.1" 404 -
+127.0.0.1 - - [23/Dec/2026 21:29:26] code 404, message Not Found
+127.0.0.1 - - [23/Dec/2026 21:29:26] "GET /manifest.json HTTP/1.1" 404 -
 ok
 test_symlink_rejected (__main__.BuildTests) ... ok
 test_tamper_detected (__main__.BuildTests) ... ok
@@ -85,6 +85,6 @@ Traceback (most recent call last):
 SystemExit: 设计基线核验失败，拒绝构建：设计核验失败：Git 正文漂移 note/计划书v9.1/总体系统架构设计基线.md
 
 ----------------------------------------------------------------------
-Ran 15 tests in 1.631s
+Ran 15 tests in 1.665s
 
 FAILED (errors=1)

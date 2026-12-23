@@ -11,7 +11,7 @@
 | `#architecture` / `#framework` | 旁挂件/已实现表缺 12-23 内容 | 增加快照心跳、Console 后端遥控与安全 mux、任务停止/取消审计；已实现表补 T-01～05/T-06～09、T-07/T-08 |
 | `#milestones` / `#status` | 阶段表停在 T-04/12-22，现状标题未含稳定性切片；`upper_detour` 残余未写 | 新增 12-23 稳定性/Console 时间线与交付行；现状新增“12-23 实时评价/local pending”与“12-23 Console 任务台”行；关键内容/残余卡改为 12-23 收口与 `upper_detour` E_LOCAL_NO_ROUTE fail-fast、隐藏浏览器 tick 未验、mapped_app/R5 未全实跑 |
 | `#sim` 01～08 | 02 交互协议日期 12-22；离线自检仍列 `--case blocked` 与“四用例”；03 仍写 blocked 四用例；04 入口表无 12-23 Console 功能；08 边界缺 12-23 | 02 更新 12-23，删除 blocked 命令并注明当前 CASES=upstairs/downstairs/upper_detour；补充 T-09 upstairs 26.791 s 与 upper_detour 安全拒收；03 改三用例与 NIST 离线夹具/Console 展示面清退；04 Console 行补手动建图/固定自动建图/停止按钮/后端安全 mux；08 新增 12-23 行；09 历史账本保持 2026-11-23 不动 |
-| `#nav3d` | 未含 T-06/T-09 pending/就绪门/失败提示与 upper_detour 边界 | 新增“2026-12-23 首帧 pending 与就绪门”卡；更新全局/局部消费与运行残留（upper_detour 未到达但 fail-fast，未放宽安全门槛/未切规划器）；T-04 8/8 保持 |
+| `#nav3d` | 未含 T-06/T-09 pending/就绪门/失败提示与 upper_detour 边界 | 新增“2026-12-23 首帧 pending 与就绪门”卡；更新运行残留（upper_detour 未到达但 20 s 内 fail-fast 退出/2 s 宽限，未放宽安全门槛/未切规划器）；T-04 8/8 保持；全局/局部消费卡保留 |
 | `#extend` / `#docs` | 日期 12-22；局部规划/任务台说明缺 pending 与停止接口 | 更新日期；局部规划补 T-09 有界暂存/拒绝撤销旧 seq；任务台文档描述补手动建图、遥控、停止接口 |
 | Footer | 12-22 / 当前切片 T-04 | 12-23；当前切片 T-20261223-06～09 / T-20261221-04；真机/ARM/M20 NOT_RUN |
 | `web/README.md` | 顶部 12-22；OPN-08 仍写待签；测试计数旧 8/12 | 顶部新增 12-23 进度同步说明；OPN-08 记为 2026-12-07 已签（限本地交付）；更新测试计数 15 项与设计基线漂移基线红说明 |
