@@ -7,9 +7,6 @@ tooling/、README.md，以及 ws/src 与 subprojects/simulation/ws/src 下的 .m
 note/、代码、数据、任务台一律 404。
 
 拒绝 `..`/编码穿越与路径链上的任何符号链接；目录无 index.html 不列目录。
-源码树默认根下 `/web/reports/` 按 `web/reports.json` 即时生成（等价于构建产物页），
-`--root` 为构建产物目录时仍直接读取其中的静态 `web/reports/index.html`。
-
 任务台不在本服务：console UI 由 subprojects/console/console/agent.py 在 :8780 独立提供。
 
 用法（仓库根目录）：
@@ -23,8 +20,6 @@ import http.server
 import pathlib
 import socketserver
 import urllib.parse
-
-import build
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEXT_SUFFIX = {'.md', '.txt', '.html', '.css', '.js', '.json', '.yaml', '.yml', '.xml', '.pgm', '.log'}
@@ -89,8 +84,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-cache')
         super().end_headers()
 
-    REPORTS_RELS = ('web/reports', 'web/reports/', 'web/reports/index.html')
-
     def _redirect_root(self):
         if self.path in ('', '/', '/index.html'):
             self.send_response(302)
@@ -98,28 +91,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             return True
         return False
-
-    def _serve_generated_reports(self, head=False):
-        root = pathlib.Path(self.directory).resolve()
-        rel = allowed(self.path, root)
-        if rel is None or rel not in self.REPORTS_RELS:
-            return False
-        target = root / 'web' / 'reports' / 'index.html'
-        if target.is_file() or not (root / 'web' / 'reports.json').is_file():
-            return False
-        try:
-            body = build.render_reports(build.load_reports(root)).encode('utf-8')
-        except BaseException as error:
-            self.send_error(500, 'reports page unavailable: %s' % error)
-            return True
-        self.send_response(200)
-        self.send_header('Content-Type', 'text/html; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.send_header('Cache-Control', 'no-cache')
-        self.end_headers()
-        if not head:
-            self.wfile.write(body)
-        return True
 
     def _gate(self):
         root = pathlib.Path(self.directory).resolve()
@@ -141,16 +112,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self._redirect_root():
             return
-        if self._serve_generated_reports():
-            return
         if self._gate() is None:
             return
         super().do_GET()
 
     def do_HEAD(self):
         if self._redirect_root():
-            return
-        if self._serve_generated_reports(head=True):
             return
         if self._gate() is None:
             return

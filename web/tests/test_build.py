@@ -96,38 +96,17 @@ class BuildTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             build.load_config(bad)
 
-    def test_reports_page_generated(self):
+    def test_reports_and_docs_removed_from_website(self):
+        text = (ROOT / 'web' / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('href="reports/"', text)
+        self.assertNotIn('href="#docs"', text)
+        self.assertNotIn('id="docs"', text)
+        self.assertFalse((ROOT / 'web' / 'reports.json').exists())
         manifest = build.build(ROOT, self.cfg, self.out)
-        page = self.out / 'web' / 'reports' / 'index.html'
-        text = page.read_text(encoding='utf-8')
-        self.assertIn('NOT_RUN', text)
-        self.assertIn('LOCAL_EXIT', text)
-        self.assertIn('not_run', text)
         paths = {item['path'] for item in manifest['files']}
-        self.assertIn('web/reports/index.html', paths)
-
-    def test_report_forged_formal_rejected(self):
-        ref = self.tmp / 'ref.md'
-        ref.write_text('no commit here')
-        bad = self.tmp / 'reports.json'
-        bad.write_text(json.dumps({'schema': 1, 'reports': [{
-            'id': 'X', 'title': 'x', 'scope': 'formal', 'status': 'PASS',
-            'commit': '1234567', 'l1_ref': str(ref), 'summary': 's',
-            'pass_items': [], 'not_run': [], 'denominators': {}}]}))
-        with self.assertRaises(SystemExit):
-            build.build(ROOT, self.cfg, self.out, reports_path=bad)
-        self.assertFalse(self.out.exists())
-
-    def test_report_local_missing_not_run_rejected(self):
-        ref = self.tmp / 'ref.md'
-        ref.write_text('commit 1234567')
-        bad = self.tmp / 'reports.json'
-        bad.write_text(json.dumps({'schema': 1, 'reports': [{
-            'id': 'Y', 'title': 'y', 'scope': 'local', 'status': 'LOCAL_EXIT',
-            'commit': '1234567', 'l1_ref': str(ref), 'summary': 's',
-            'pass_items': [], 'not_run': [], 'denominators': {}}]}))
-        with self.assertRaises(SystemExit):
-            build.build(ROOT, self.cfg, self.out, reports_path=bad)
+        self.assertNotIn('web/reports/index.html', paths)
+        self.assertNotIn('web/reports.json', paths)
+        self.assertFalse((self.out / 'web' / 'reports').exists())
 
     def test_design_gate_failure_blocks(self):
         fake = self.tmp / 'fakeroot'
@@ -166,6 +145,7 @@ class BuildTests(unittest.TestCase):
                 return code
             self.assertEqual(status('/web/'), 200)
             self.assertEqual(status('/web/index.html'), 200)
+            self.assertEqual(status('/web/reports/'), 404)
             self.assertEqual(status('/note/%E8%BF%9B%E5%BA%A6/README.md'), 404)
             self.assertEqual(status('/manifest.json'), 404)
         finally:
@@ -174,12 +154,10 @@ class BuildTests(unittest.TestCase):
 
 
 class A11yTests(unittest.TestCase):
-    def test_index_and_reports_pass(self):
+    def test_index_passes(self):
         import build
         self.assertEqual(build.check_accessibility(
             (ROOT / 'web/index.html').read_text(encoding='utf-8'), 'index'), 'ok')
-        data = build.load_reports(ROOT)
-        self.assertEqual(build.check_accessibility(build.render_reports(data), 'reports'), 'ok')
 
     def test_negative_missing_lang_alt_nav(self):
         import build

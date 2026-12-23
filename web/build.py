@@ -22,11 +22,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = ROOT / 'web' / 'release_whitelist.json'
-REPORTS = ROOT / 'web' / 'reports.json'
-A11Y_PAGES = ('web/index.html', 'web/reports/index.html')
 DESIGN_CHECK = 'scripts/ops/verify_design_baseline.py'
-REPORT_STATUS = ('PASS', 'FAIL', 'LOCAL_EXIT', 'IN_PROGRESS')
-REPORT_SCOPE = ('formal', 'local')
 
 
 def sha256_file(path):
@@ -111,69 +107,6 @@ def check_accessibility(html_text, label):
     return 'ok'
 
 
-def load_reports(root, path=None):
-    path = pathlib.Path(path or (root / 'web' / 'reports.json'))
-    with open(path, encoding='utf-8') as handle:
-        data = json.load(handle)
-    if data.get('schema') != 1:
-        raise SystemExit('报告数据集 schema 不符')
-    seen = set()
-    for item in data.get('reports') or []:
-        rid = item.get('id')
-        for key in ('id', 'title', 'scope', 'status', 'commit', 'l1_ref', 'summary',
-                    'pass_items', 'not_run', 'denominators'):
-            if key not in item:
-                raise SystemExit('报告 %s 缺字段 %s' % (rid, key))
-        if rid in seen:
-            raise SystemExit('报告 id 重复: %s' % rid)
-        seen.add(rid)
-        if item['scope'] not in REPORT_SCOPE or item['status'] not in REPORT_STATUS:
-            raise SystemExit('报告 %s scope/status 非法' % rid)
-        if not item['commit'] or len(str(item['commit'])) < 7:
-            raise SystemExit('报告 %s 缺提交' % rid)
-        ref = root / item['l1_ref']
-        if not ref.is_file():
-            raise SystemExit('报告 %s L1 记录缺失: %s' % (rid, item['l1_ref']))
-        body = ref.read_text(encoding='utf-8', errors='replace')
-        if item['commit'] not in body:
-            raise SystemExit('报告 %s L1 记录未绑定提交 %s' % (rid, item['commit']))
-        if item['scope'] == 'formal' and item['status'] == 'PASS':
-            denom = item['denominators'] or {}
-            if 'checks' in denom and denom.get('passed') != denom.get('checks'):
-                raise SystemExit('报告 %s 正式 PASS 分母不符' % rid)
-        if item['scope'] == 'local' and not item['not_run']:
-            raise SystemExit('报告 %s 本地出口缺 NOT_RUN 披露' % rid)
-    return data
-
-
-def render_reports(data):
-    import html as _html
-    rows = []
-    for item in data['reports']:
-        not_run = ''.join('<li>%s</li>' % _html.escape(str(x)) for x in item['not_run']) or '<li>无</li>'
-        passed = ''.join('<li>%s</li>' % _html.escape(str(x)) for x in item['pass_items']) or '<li>无</li>'
-        denom = _html.escape(json.dumps(item['denominators'], ensure_ascii=False, sort_keys=True))
-        rows.append(
-            '<article class="card"><h2>%s <span class="st">%s</span></h2>'
-            '<p>%s</p><p class="mono">scope=%s · commit=%s · L1=%s</p>'
-            '<p class="mono">分母/统计：%s</p>'
-            '<h3>通过/已验</h3><ul>%s</ul><h3>NOT_RUN/残余</h3><ul>%s</ul></article>'
-            % (_html.escape(item['title']), _html.escape(item['status']),
-               _html.escape(item['summary']), _html.escape(item['scope']),
-               _html.escape(str(item['commit'])), _html.escape(item['l1_ref']),
-               denom, passed, not_run))
-    return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
-            '<title>验收报告 · ros1-slam</title>'
-            '<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;'
-            'padding:0 1rem;line-height:1.6;color:#222}.card{border:1px solid #ddd;'
-            'border-radius:8px;padding:1rem 1.25rem;margin:1.25rem 0}.st{font-size:.8em;'
-            'background:#eee;padding:.15em .5em;border-radius:4px}.mono{font-family:monospace;'
-            'font-size:.85em;word-break:break-all}h3{margin-bottom:.25rem}</style></head><body>'
-            '<h1>验收报告</h1><p>生成自 <code>web/reports.json</code>；仅含已复核提交与显式 '
-            'NOT_RUN，不含未复核结论。</p>%s<footer><p class="mono">schema=%d · 条目=%d</p>'
-            '</footer></body></html>' % (''.join(rows), data['schema'], len(data['reports'])))
-
-
 def design_check(root):
     script = pathlib.Path(root) / DESIGN_CHECK
     if not script.is_file():
@@ -232,9 +165,8 @@ def git_provenance(root, files):
     return commit, bool(status.strip())
 
 
-def build(root, cfg, out, reports_path=None):
+def build(root, cfg, out):
     files = collect(root, cfg)
-    reports = load_reports(root, reports_path)
     check_accessibility((root / 'web/index.html').read_text(encoding='utf-8'), 'web/index.html')
     config_bytes = json.dumps(cfg, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
     commit, dirty = git_provenance(root, files)
@@ -251,14 +183,6 @@ def build(root, cfg, out, reports_path=None):
             shutil.copyfile(src, dest)
             manifest['files'].append({'path': rel, 'size': dest.stat().st_size,
                                       'sha256': sha256_file(dest)})
-        generated = tmp / 'web' / 'reports' / 'index.html'
-        generated.parent.mkdir(parents=True, exist_ok=True)
-        page_text = render_reports(reports)
-        check_accessibility(page_text, 'reports/index.html')
-        generated.write_text(page_text, encoding='utf-8')
-        manifest['files'].append({'path': 'web/reports/index.html',
-                                  'size': generated.stat().st_size,
-                                  'sha256': sha256_file(generated)})
         manifest['files'].sort(key=lambda item: item['path'])
         manifest['count'] = len(manifest['files'])
         with open(tmp / 'manifest.json', 'w', encoding='utf-8') as handle:
