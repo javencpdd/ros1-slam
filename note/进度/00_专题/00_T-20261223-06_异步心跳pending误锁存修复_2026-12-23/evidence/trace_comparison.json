@@ -1,0 +1,216 @@
+{
+  "failure_baseline": {
+    "app_carrier_final": [
+      2.6630026315561026,
+      1.0819681790398277,
+      0.22
+    ],
+    "app_checks": {
+      "assembly_ready": true,
+      "carrier_at_local_goal": false,
+      "global_path": true,
+      "local_arrived": false,
+      "map_configured": true,
+      "markers_published": true
+    },
+    "app_local_trajectory": {
+      "last": [
+        -5.9,
+        1.1,
+        1.1,
+        6.341
+      ],
+      "map_version": 1,
+      "reason": "tracking"
+    },
+    "commands": {
+      "first_nonzero_ros": 6.925,
+      "last_nonzero_ros": 14.733,
+      "nonzero": 381,
+      "total": 8897
+    },
+    "event_kinds": {
+      "clock": 3431,
+      "command": 8897,
+      "gazebo_model": 8193,
+      "global_path": 2,
+      "global_status": 2,
+      "local_status": 17213,
+      "local_trajectory": 1,
+      "pose": 9077
+    },
+    "hold_bursts_gap_gt_1s": [
+      {
+        "duration_s": 0.631,
+        "first_ros": 5.494,
+        "last_ros": 6.125,
+        "samples": 80
+      },
+      {
+        "duration_s": 168.225,
+        "first_ros": 14.74,
+        "last_ros": 182.965,
+        "samples": 16853
+      }
+    ],
+    "local_status_reasons": {
+      "E_LOCAL_ACTUAL_TRAJECTORY": {
+        "count": 29,
+        "first_ros": 6.251,
+        "last_ros": 6.423
+      },
+      "E_TRAV_LIVE_HOLD": {
+        "count": 16933,
+        "first_ros": 5.494,
+        "last_ros": 182.965
+      },
+      "E_TRAV_MAP_MISMATCH": {
+        "count": 47,
+        "first_ros": 3.627,
+        "last_ros": 4.191
+      },
+      "E_TRAV_ROUTE_MISSING": {
+        "count": 111,
+        "first_ros": 4.105,
+        "last_ros": 5.482
+      },
+      "track": {
+        "count": 93,
+        "first_ros": 6.371,
+        "last_ros": 14.605
+      }
+    },
+    "run_id": "run-20261223-142008-bb56bb",
+    "summary_ok": false,
+    "summary_validation_error": "unexpected app subprocess return code: 6",
+    "trace_bytes": 10329034,
+    "trace_capture_ok": true,
+    "trace_events": 46816,
+    "trace_sha256": "4a8d3a7ade17e88231614ece28b180b9e9457232bbf6eab28d45192c32a09ce1"
+  },
+  "fix_verified": {
+    "app_carrier_final": [
+      -5.827862975408824,
+      1.0998369627573825,
+      1.1
+    ],
+    "app_checks": {
+      "assembly_ready": true,
+      "carrier_at_local_goal": true,
+      "global_path": true,
+      "local_arrived": true,
+      "map_configured": true,
+      "markers_published": true
+    },
+    "app_local_trajectory": {
+      "last": [
+        -5.9,
+        1.1,
+        1.1,
+        40.444
+      ],
+      "map_version": 1,
+      "reason": "arrived"
+    },
+    "commands": {
+      "first_nonzero_ros": 6.584,
+      "last_nonzero_ros": 40.434,
+      "nonzero": 1624,
+      "total": 1921
+    },
+    "event_kinds": {
+      "clock": 764,
+      "command": 1921,
+      "gazebo_model": 1822,
+      "global_path": 1,
+      "global_status": 1,
+      "local_status": 1746,
+      "local_trajectory": 2,
+      "pose": 1936
+    },
+    "hold_bursts_gap_gt_1s": [
+      {
+        "duration_s": 0.387,
+        "first_ros": 5.571,
+        "last_ros": 5.958,
+        "samples": 40
+      },
+      {
+        "duration_s": 0.101,
+        "first_ros": 16.364,
+        "last_ros": 16.465,
+        "samples": 19
+      },
+      {
+        "duration_s": 0.036,
+        "first_ros": 24.953,
+        "last_ros": 24.989,
+        "samples": 10
+      },
+      {
+        "duration_s": 0.0,
+        "first_ros": 28.133,
+        "last_ros": 28.133,
+        "samples": 1
+      },
+      {
+        "duration_s": 0.037,
+        "first_ros": 29.233,
+        "last_ros": 29.27,
+        "samples": 11
+      },
+      {
+        "duration_s": 0.008,
+        "first_ros": 32.5,
+        "last_ros": 32.508,
+        "samples": 4
+      },
+      {
+        "duration_s": 0.02,
+        "first_ros": 37.623,
+        "last_ros": 37.643,
+        "samples": 12
+      }
+    ],
+    "local_status_reasons": {
+      "E_LOCAL_ACTUAL_TRAJECTORY": {
+        "count": 33,
+        "first_ros": 6.104,
+        "last_ros": 6.278
+      },
+      "E_TRAV_LIVE_HOLD": {
+        "count": 97,
+        "first_ros": 5.571,
+        "last_ros": 37.643
+      },
+      "E_TRAV_MAP_MISMATCH": {
+        "count": 27,
+        "first_ros": 3.78,
+        "last_ros": 4.072
+      },
+      "E_TRAV_ROUTE_MISSING": {
+        "count": 139,
+        "first_ros": 4.072,
+        "last_ros": 5.571
+      },
+      "arrived": {
+        "count": 21,
+        "first_ros": 40.45,
+        "last_ros": 40.646
+      },
+      "track": {
+        "count": 1429,
+        "first_ros": 6.243,
+        "last_ros": 40.447
+      }
+    },
+    "run_id": "run-20261223-144151-t06r1",
+    "summary_ok": true,
+    "summary_validation_error": null,
+    "trace_bytes": 2033172,
+    "trace_capture_ok": true,
+    "trace_events": 8193,
+    "trace_sha256": "65972def39c44e2712084a7221863e66cd6a75c07afe73a3b8645967ece58a0f"
+  },
+  "schema": "t06_trace_comparison/v1"
+}

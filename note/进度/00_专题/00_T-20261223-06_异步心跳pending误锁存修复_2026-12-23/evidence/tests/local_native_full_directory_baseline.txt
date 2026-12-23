@@ -1,0 +1,170 @@
+..........................................................................................................
+----------------------------------------------------------------------
+Ran 106 tests in 24.752s
+
+OK
+incremental_cells calls_full=400 calls_incremental=9 full_rebuilds=1 incremental_updates=20
+live_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=1 first_eval_s=0.099316 heartbeats_s=0.006900
+{"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
+{"artifact_sha256": "bfd625a4291ee4c373f99c394902ebbc1cd54a06045997b10bfe355c283a5d2c", "bytes": 107991, "content_sha256": "4e100578cfa517dc41205e55104560b3a74cce937b8b4c7597d063a6a86d364b", "ok": true, "summary": {"cells": {"blocked": 0, "passable": 100, "unknown": 300}, "edge_entries": 0, "edges": {"blocked": 0, "passable": 0, "unknown": 0}, "surfaces": 1}, "view_id": "tm-4e100578cfa517dc"}
+scan_bridge_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=0 route_live_calls=0 view_path_calls=0 elapsed_s=0.140281
+async_live_callback_ms=1.861 p95_ms=1.880 p99_ms=1.880 cancel_ms=0.102 eval_calls=2
+[test] navigation/algorithms/common/traversability/tests rc=0
+.....FFFF.F.EFF........E..E.....E...E..FFF............................................................................heavy_plan_s=1.845 in_thread_gap=0.0131 worker_gap=0.0055
+...............................................................................................................................
+======================================================================
+ERROR: test_open_permission_allows_only_outward_old_contact_until_full_clear (test_contact_egress.ContactEgressGeometryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_contact_egress.py", line 87, in test_open_permission_allows_only_outward_old_contact_until_full_clear
+    window = geometry.window(raw, predicted, previous, .005, native._support_contains_segment)
+AttributeError: 'NoneType' object has no attribute 'window'
+
+======================================================================
+ERROR: test_continuous_feedback_replans_only_after_segment_completion (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_execution.py", line 576, in test_continuous_feedback_replans_only_after_segment_completion
+    active = native.plan(value, actual, goal, obstacles, now=stamp, config=config)
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/planner_core.py", line 338, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/planner_core.py", line 324, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0073 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+ERROR: test_delayed_feedback_terminal_controller_settles_with_replan (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_execution.py", line 371, in test_delayed_feedback_terminal_controller_settles_with_replan
+    result = native.plan(value, actual, goal, [], now=now, config=cfg)
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/planner_core.py", line 338, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/planner_core.py", line 324, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0074 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+ERROR: test_jittered_transport_completes_without_crossing_contact (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_execution.py", line 421, in test_jittered_transport_completes_without_crossing_contact
+    result = native.plan(value, actual, goal, [], now=now, config=cfg)
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/planner_core.py", line 338, in plan
+    first_sid, start_assoc = resolve(start, 'start')
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/planner_core.py", line 324, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_motion.base.LocalError: E_LOCAL_SUPPORT: start requires a matching z support | z=0.0073 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+ERROR: test_r3_late_stop_and_delayed_feedback_settle_before_next_plan (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_execution.py", line 184, in test_r3_late_stop_and_delayed_feedback_settle_before_next_plan
+    next_plan = native.plan(value, actual, (-5.9, 1.1, 1.6), now=now, config=cfg)
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/planner_core.py", line 339, in plan
+    goal_sid, goal_assoc = resolve(goal, 'goal')
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/planner_core.py", line 324, in resolve
+    raise LocalError('E_LOCAL_SUPPORT',
+local_motion.base.LocalError: E_LOCAL_SUPPORT: goal requires a matching z support | z=1.6 z_tol=1e-06 候选=0 歧义=False 地图=1
+
+======================================================================
+FAIL: test_default_disabled_never_activates_contact_egress (test_contact_egress.ContactEgressControllerTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_contact_egress.py", line 290, in test_default_disabled_never_activates_contact_egress
+    self.assertEqual(first['reason'], 'track')
+AssertionError: 'E_LOCAL_SUPPORT' != 'track'
+- E_LOCAL_SUPPORT
++ track
+
+
+======================================================================
+FAIL: test_egress_cannot_survive_map_identity_change (test_contact_egress.ContactEgressControllerTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_contact_egress.py", line 305, in test_egress_cannot_survive_map_identity_change
+    self.assertIsNotNone(self.control._egress)
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_sim_only_witness_completion_activates_immediate_landed_leg (test_contact_egress.ContactEgressControllerTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_contact_egress.py", line 272, in test_sim_only_witness_completion_activates_immediate_landed_leg
+    self.assertEqual(first['reason'], 'track', first)
+AssertionError: 'E_LOCAL_SUPPORT' != 'track'
+- E_LOCAL_SUPPORT
++ track
+ : {'velocity': [0.0, 0.0, 0.0], 'stop': True, 'complete': False, 'reason': 'E_LOCAL_SUPPORT'}
+
+======================================================================
+FAIL: test_descending_step_geometry_binds_identity_and_outward_direction (test_contact_egress.ContactEgressGeometryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_contact_egress.py", line 59, in test_descending_step_geometry_binds_identity_and_outward_direction
+    self.assertIsNotNone(geometry)
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_exact_cell_boundary_pose_still_builds_descending_egress (test_contact_egress.ContactEgressGeometryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_contact_egress.py", line 125, in test_exact_cell_boundary_pose_still_builds_descending_egress
+    self.assertIsNotNone(geometry)
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_terminal_creep_back_keeps_the_landing_window (test_contact_egress.ContactEgressGeometryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_contact_egress.py", line 198, in test_terminal_creep_back_keeps_the_landing_window
+    self.assertIsNotNone(geometry)
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_tracking_uses_one_checked_window_and_never_reuses_retired_context (test_contact_egress.ContactEgressGeometryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_contact_egress.py", line 226, in test_tracking_uses_one_checked_window_and_never_reuses_retired_context
+    self.assertEqual(ordinary['reason'], 'E_LOCAL_COLLISION')
+AssertionError: 'E_LOCAL_SUPPORT' != 'E_LOCAL_COLLISION'
+- E_LOCAL_SUPPORT
++ E_LOCAL_COLLISION
+
+
+======================================================================
+FAIL: test_r4_delayed_boundary_approach_settles_without_leaving_step07 (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_execution.py", line 278, in test_r4_delayed_boundary_approach_settles_without_leaving_step07
+    self.assertIsNotNone(support, (now, actual))
+AssertionError: unexpectedly None : (37.0, (-1.5607932351004374, 1.2000000000000002, 1.12))
+
+======================================================================
+FAIL: test_r4_uncertain_boundary_command_waits_for_transport_to_settle (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_execution.py", line 209, in test_r4_uncertain_boundary_command_waits_for_transport_to_settle
+    self.assertEqual(out['reason'], 'hold')
+AssertionError: 'E_LOCAL_SUPPORT' != 'hold'
+- E_LOCAL_SUPPORT
++ hold
+
+
+======================================================================
+FAIL: test_r6_transfer_overshoot_continues_without_certifying_completion (test_execution.ExecutionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/planning/local/3d/local_native/tests/test_execution.py", line 234, in test_r6_transfer_overshoot_continues_without_certifying_completion
+    self.assertEqual(out['reason'], 'track', out)
+AssertionError: 'E_LOCAL_SUPPORT' != 'track'
+- E_LOCAL_SUPPORT
++ track
+ : {'velocity': [0.0, 0.0, 0.0], 'stop': True, 'complete': False, 'reason': 'E_LOCAL_SUPPORT'}
+
+----------------------------------------------------------------------
+Ran 245 tests in 9.472s
+
+FAILED (failures=10, errors=5)
+[test] navigation/algorithms/planning/local/3d/local_native/tests rc=1

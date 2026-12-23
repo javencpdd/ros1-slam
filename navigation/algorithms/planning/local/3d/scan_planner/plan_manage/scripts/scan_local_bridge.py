@@ -531,6 +531,7 @@ def main():
         'live_evaluation': None,
         'live_runtime': None,
         'live_job_epoch': 0,
+        'live_compute_pending': False,
         'live_geometry_key': None,
         'route_live_cache': None,
         'slice_check_cache': None,
@@ -597,6 +598,7 @@ def main():
     def _latch_route_error(code):
         with lock:
             state['route_error'] = code
+            state['live_compute_pending'] = False
             state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
         status_pub.publish(String(data=json.dumps({
@@ -689,12 +691,36 @@ def main():
                 state['bspline_check_cache'] = {'key': cache_key, 'error': error}
         return error
 
+    def _clear_live_pending():
+        with lock:
+            if live_worker is not None and getattr(
+                    live_job_context, 'token', None) is None:
+                return
+            if _live_job_current():
+                state['live_compute_pending'] = False
+
+    gate_context = threading.local()
+
+    def _transient_hold(code):
+        # Pending compute temporarily withholds motion without latching the
+        # stop or bumping live_job_epoch, so the in-flight worker can finish.
+        _publish_zero()
+        status_pub.publish(String(data=json.dumps({
+            'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
+
+    def _pending_gate(gate):
+        if gate == 'E_TRAV_LIVE_HOLD' and getattr(gate_context, 'pending', False):
+            _transient_hold(gate)
+            return True
+        return False
+
     def _block(code):
         if live_worker is not None and not _live_job_current():
             return
         with lock:
             if live_worker is not None and not _live_job_current():
                 return
+            state['live_compute_pending'] = False
             state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
         status_pub.publish(String(data=json.dumps({
@@ -711,6 +737,7 @@ def main():
             state['stop_latched'] = True
             state['stop_reason'] = code
             state['route_error'] = code
+            state['live_compute_pending'] = False
             state['revoked_goal_seq'] = max(int(state.get('revoked_goal_seq', -1)), seq)
             state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
@@ -798,6 +825,7 @@ def main():
         return None
 
     def _dynamic_error(pose_msg, goal_msg, route_points, require_actual=False):
+        gate_context.pending = False
         if traversability_view is None:
             return None
         if not state.get('view_map_ok') or not state.get('resolution'):
@@ -810,12 +838,16 @@ def main():
             stop_reason = state.get('stop_reason')
             cancelled = state.get('cancelled')
             route_error = state.get('route_error')
+            pending = bool(state.get('live_compute_pending'))
             identity = state.get('route_identity') or {}
             revoked = int(state.get('revoked_goal_seq', -1))
         if stop_latched:
             return stop_reason or 'E_TRAV_LIVE_HOLD'
         if cancelled:
             return 'E_LOCAL_CANCELLED'
+        if pending and route_error == 'E_TRAV_LIVE_HOLD':
+            gate_context.pending = True
+            return 'E_TRAV_LIVE_HOLD'
         if route_error:
             return route_error
         if route is None:
@@ -834,9 +866,13 @@ def main():
         evaluation = None
         if require_live:
             with lock:
+                pending = bool(state.get('live_compute_pending'))
                 evaluation = state.get('live_evaluation')
                 runtime = state.get('live_runtime')
                 lease = float(state.get('live_wall_lease') or max_input_age)
+            if pending:
+                gate_context.pending = True
+                return 'E_TRAV_LIVE_HOLD'
             live_error = live_module.live_runtime_error(
                 traversability_view, evaluation, runtime, now, wall,
                 wall_lease=lease)
@@ -908,6 +944,8 @@ def main():
                 return
             gate = _dynamic_error(pose, goal, route_points)
             if gate:
+                if _pending_gate(gate):
+                    return
                 if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
                     _block(gate)
                 else:
@@ -929,7 +967,14 @@ def main():
                 _latch_route_error('E_TRAV_ROUTE_MISSING')
                 return
         with lock:
-            state['route_error'] = None
+            pending_blocked = bool(
+                traversability_view is not None and require_live
+                and state.get('live_compute_pending'))
+            if not pending_blocked:
+                state['route_error'] = None
+        if pending_blocked:
+            _transient_hold('E_TRAV_LIVE_HOLD')
+            return
         stamp = rospy.Time.now()
         path = Path()
         path.header.frame_id = frame
@@ -1179,6 +1224,7 @@ def main():
         with lock:
             if not _live_job_current():
                 return
+            state['live_compute_pending'] = False
             lease = max_input_age
             if isinstance(validity, dict) and isinstance(
                     validity.get('max_age_s'), (int, float)) and not isinstance(
@@ -1260,6 +1306,7 @@ def main():
             state['live_evaluation'] = {'status': 'hold', 'reason': code}
             state['live_runtime'] = None
             state['live_geometry_key'] = None
+            state['live_compute_pending'] = False
             seen = bool(state.get('live_seen_ready'))
         if seen:
             _hold('E_TRAV_LIVE_HOLD')
@@ -1280,6 +1327,8 @@ def main():
             except Exception as error:  # noqa: BLE001
                 if not getattr(error, 'stale_replay', False):
                     _reject_live_error(getattr(error, 'code', 'E_TRAV_LIVE_INVALID'))
+                else:
+                    _clear_live_pending()
                 return
             pending = live_feed.pending_heartbeat
             result = None
@@ -1316,6 +1365,8 @@ def main():
                     _hold('E_TRAV_LIVE_HOLD')
                 else:
                     _block('E_TRAV_LIVE_HOLD')
+            else:
+                _clear_live_pending()
 
     def _process_observation(msg):
         if traversability_view is None:
@@ -1340,6 +1391,8 @@ def main():
             except Exception as error:  # noqa: BLE001
                 if not getattr(error, 'stale_replay', False):
                     _reject_live_error(getattr(error, 'code', 'E_TRAV_LIVE_INVALID'))
+                else:
+                    _clear_live_pending()
                 return
             runtime = live_module.make_live_runtime(
                 result['evaluation'], result.get('heartbeat') or raw,
@@ -1425,6 +1478,7 @@ def main():
             state['live_runtime'] = live_module.make_live_runtime(
                 evaluation, raw, time.monotonic()) if live_module is not None else None
             state['live_geometry_key'] = geometry_key if 'geometry_key' in locals() else None
+            state['live_compute_pending'] = False
             ready = evaluation.get('status') == 'ready'
             if ready:
                 state['live_seen_ready'] = True
@@ -1556,6 +1610,8 @@ def main():
                 state['arrived'] = False
             gate = _dynamic_error(None, msg, route_points)
             if gate:
+                if _pending_gate(gate):
+                    return
                 if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
                     _block(gate)
                 else:
@@ -1563,7 +1619,9 @@ def main():
                 return
             _publish_goal_to_scan(msg)
             publish_reference()
-            route_ok = state.get('route_error') is None
+            route_ok = (state.get('route_error') is None
+                        and not (require_live
+                                 and state.get('live_compute_pending')))
             if not route_ok:
                 return
             publish_trajectory('tracking')
@@ -1644,6 +1702,8 @@ def main():
             return
         gate = _dynamic_error(None, goal, route_points)
         if gate:
+            if _pending_gate(gate):
+                return
             if (gate == 'E_TRAV_MAP_MISMATCH' and _map_not_ready()) or _live_missing_transient(gate):
                 _block(gate)
             else:
@@ -1651,7 +1711,11 @@ def main():
             return
         _publish_goal_to_scan(goal)
         publish_reference()
-        if state.get('route_error') is None:
+        with lock:
+            route_ok = (state.get('route_error') is None
+                        and not (require_live
+                                 and state.get('live_compute_pending')))
+        if route_ok:
             publish_trajectory('tracking')
             status_pub.publish(String(data=json.dumps({
                 'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
@@ -1740,10 +1804,13 @@ def main():
                 state['bspline_identity'] = None
                 state['bspline_seen'] = False
         if require_live:
-            evaluation = state.get('live_evaluation')
-            if not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
-                # First live observation may not have arrived yet: keep the new
-                # route armed but hold motion until fresh live evidence appears.
+            with lock:
+                evaluation = state.get('live_evaluation')
+                pending = bool(state.get('live_compute_pending'))
+            if pending or not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
+                # First live observation may not have arrived yet, or an async
+                # update is pending: keep the new route armed but hold motion
+                # until fresh live evidence appears.
                 with lock:
                     state['route_error'] = 'E_TRAV_LIVE_HOLD'
                 _publish_zero()
@@ -1763,7 +1830,11 @@ def main():
         if accepted_goal is not None:
             _publish_goal_to_scan(accepted_goal)
             publish_reference()
-            if state.get('route_error') is None:
+            with lock:
+                route_ok = (state.get('route_error') is None
+                            and not (require_live
+                                     and state.get('live_compute_pending')))
+            if route_ok:
                 publish_trajectory('tracking')
                 status_pub.publish(String(data=json.dumps({
                     'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
@@ -1806,6 +1877,8 @@ def main():
             if dynamic_error is None:
                 dynamic_error = command_speed_error(traversability_view, speed, max_vel)
             if dynamic_error is not None:
+                if _pending_gate(dynamic_error):
+                    return
                 if ((dynamic_error == 'E_TRAV_MAP_MISMATCH' and _map_not_ready())
                         or _live_missing_transient(dynamic_error)
                         or route is None or goal is None):
@@ -1841,10 +1914,13 @@ def main():
             runtime_error = None
             if (traversability_view is not None and require_live
                     and not invalidated and not stop):
-                runtime_error = live_module.live_runtime_error(
-                    traversability_view, state.get('live_evaluation'),
-                    state.get('live_runtime'), rospy.get_time(), time.monotonic(),
-                    wall_lease=float(state.get('live_wall_lease') or max_input_age))
+                if state.get('live_compute_pending'):
+                    runtime_error = 'E_TRAV_LIVE_HOLD'
+                else:
+                    runtime_error = live_module.live_runtime_error(
+                        traversability_view, state.get('live_evaluation'),
+                        state.get('live_runtime'), rospy.get_time(), time.monotonic(),
+                        wall_lease=float(state.get('live_wall_lease') or max_input_age))
             if invalidated or runtime_error:
                 vx = vy = 0.0
                 stop = True
@@ -1874,6 +1950,7 @@ def main():
             seq = int(ident.get('goal_seq') or state.get('task_goal_seq') or 0)
             state['cancelled'] = True
             state['stop_latched'] = True
+            state['live_compute_pending'] = False
             state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
             state['stop_reason'] = 'E_LOCAL_CANCELLED'
             state['revoked_goal_seq'] = max(int(state.get('revoked_goal_seq', -1)), seq)
@@ -1920,8 +1997,7 @@ def main():
     def _submit_live_job(kind, data, lane):
         with lock:
             epoch = int(state.get('live_job_epoch', 0))
-            state['live_evaluation'] = {'status': 'hold', 'reason': 'live_compute_pending'}
-            state['live_runtime'] = None
+            state['live_compute_pending'] = True
             live_worker.submit((kind, data, epoch), lane=lane)
 
     def on_live_snapshot(msg):

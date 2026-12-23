@@ -987,6 +987,153 @@ class ScanBridgeContractTests(unittest.TestCase):
             release.set()
             live.evaluate_live = original_eval
 
+    def _patch_slow_heartbeat(self):
+        import threading
+        entered = threading.Event()
+        release = threading.Event()
+        blocking = {'on': False}
+        original = live.LiveObservationFeed.on_heartbeat
+
+        def slow_heartbeat(feed, raw, now):
+            if blocking['on']:
+                entered.set()
+                release.wait(2.0)
+            return original(feed, raw, now)
+
+        live.LiveObservationFeed.on_heartbeat = slow_heartbeat
+
+        def restore():
+            release.set()
+            live.LiveObservationFeed.on_heartbeat = original
+
+        self.addCleanup(restore)
+        return blocking, entered, release
+
+    def _async_start_track(self):
+        ros = self._start_bridge(live_compute_async=True)
+        self._fresh_inputs(ros)
+        snapshot = self._snapshot_message()
+        stamp = _Time.clock[0]
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
+        ros.subs['/nav/local/terrain_observation_snapshot'](
+            _String(data=json.dumps(snapshot)))
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp, 1))))
+        time.sleep(0.2)
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
+        ros.subs['/planning/bspline'](self._bspline(seq=1))
+        self._fresh_inputs(ros)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        return ros, snapshot, stamp
+
+    def test_async_same_geometry_heartbeat_pending_does_not_latch_stop(self):
+        blocking, entered, release = self._patch_slow_heartbeat()
+        ros, snapshot, stamp = self._async_start_track()
+        blocking['on'] = True
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp + 0.05, 2))))
+        self.assertTrue(entered.wait(1.0))
+        for _ in range(3):
+            self._fresh_inputs(ros)
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            status = self._status(ros)
+            self.assertEqual(status['reason'], 'E_TRAV_LIVE_HOLD')
+            self.assertTrue(status['stop'])
+            self.assertEqual(
+                ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        blocking['on'] = False
+        release.set()
+        deadline = time.monotonic() + 2.0
+        recovered = False
+        while time.monotonic() < deadline:
+            self._fresh_inputs(ros)
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            if (self._status(ros)['reason'] == 'track'
+                    and ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x > 0.0):
+                recovered = True
+                break
+            time.sleep(0.01)
+        self.assertTrue(recovered, self._status(ros))
+        self.assertFalse(self._status(ros)['stop'])
+
+    def test_async_pending_fault_heartbeat_still_latches_hold(self):
+        blocking, entered, release = self._patch_slow_heartbeat()
+        ros, snapshot, stamp = self._async_start_track()
+        blocking['on'] = True
+        faulted = self._heartbeat_message(
+            snapshot, stamp + 0.05, 2,
+            fault={'clock_regressed': True, 'fault_reason': 'clock_rollback'})
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(faulted)))
+        self.assertTrue(entered.wait(1.0))
+        self._fresh_inputs(ros)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertEqual(
+            ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        blocking['on'] = False
+        release.set()
+        time.sleep(0.15)
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp + 0.10, 3))))
+        time.sleep(0.15)
+        self._fresh_inputs(ros)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertTrue(self._status(ros)['stop'])
+        self.assertEqual(
+            ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_async_route_during_pending_holds_until_next_heartbeat(self):
+        blocking, entered, release = self._patch_slow_heartbeat()
+        ros = self._start_bridge(live_compute_async=True)
+        self._fresh_inputs(ros)
+        snapshot = self._snapshot_message()
+        stamp = _Time.clock[0]
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
+        ros.subs['/nav/local/terrain_observation_snapshot'](
+            _String(data=json.dumps(snapshot)))
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp, 1))))
+        time.sleep(0.2)
+        blocking['on'] = True
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp + 0.05, 2))))
+        self.assertTrue(entered.wait(1.0))
+        ros.subs['/nav/local/route'](_String(data=json.dumps(self._route(1))))
+        ros.subs['/planning/bspline'](self._bspline(seq=1))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertTrue(self._status(ros)['stop'])
+        self._fresh_inputs(ros)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertEqual(
+            ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        blocking['on'] = False
+        release.set()
+        time.sleep(0.15)
+        self._fresh_inputs(ros)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_LIVE_HOLD')
+        self.assertEqual(
+            ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp + 0.10, 3))))
+        deadline = time.monotonic() + 2.0
+        recovered = False
+        while time.monotonic() < deadline:
+            self._fresh_inputs(ros)
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            if (self._status(ros)['reason'] == 'track'
+                    and ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x > 0.0):
+                recovered = True
+                break
+            time.sleep(0.01)
+        self.assertTrue(recovered, self._status(ros))
+
     def test_6000_cells_100_heartbeats_do_not_rescan_route_or_bspline(self):
         cells = {(ix, iy) for ix in range(100) for iy in range(60)}
         mapping = rep.build_support_map(

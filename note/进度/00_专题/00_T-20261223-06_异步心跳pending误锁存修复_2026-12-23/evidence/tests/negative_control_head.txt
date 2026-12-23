@@ -1,0 +1,28 @@
+new_bridge_sha256=cf911e31cb96c4124cf78751af64bfd562fbdba35383f3299a0f96e1313682d4
+new_sha=cf911e31cb96c4124cf78751af64bfd562fbdba35383f3299a0f96e1313682d4 old_sha=ec3b1ee7a61a8a602c8a9d65448f042d1a68541ca5572ad968098c32590568e3
+--- negative control on HEAD bridge (old code) ---
+.....FF........................scan_bridge_snapshot_timing cells=6000 heartbeats=100 evaluate_calls=0 route_live_calls=0 view_path_calls=0 elapsed_s=0.143902
+async_live_callback_ms=1.795 p95_ms=2.474 p99_ms=2.474 cancel_ms=0.066 eval_calls=2
+
+======================================================================
+FAIL: test_async_route_during_pending_holds_until_next_heartbeat (test_scan_bridge_contract.ScanBridgeContractTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/common/traversability/tests/test_scan_bridge_contract.py", line 1135, in test_async_route_during_pending_holds_until_next_heartbeat
+    self.assertTrue(recovered, self._status(ros))
+AssertionError: False is not true : {'stop': True, 'reason': 'E_TRAV_LIVE_HOLD', 'map_version': 1}
+
+======================================================================
+FAIL: test_async_same_geometry_heartbeat_pending_does_not_latch_stop (test_scan_bridge_contract.ScanBridgeContractTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/ros1-slam/navigation/algorithms/common/traversability/tests/test_scan_bridge_contract.py", line 1059, in test_async_same_geometry_heartbeat_pending_does_not_latch_stop
+    self.assertTrue(recovered, self._status(ros))
+AssertionError: False is not true : {'stop': True, 'reason': 'E_TRAV_LIVE_HOLD', 'map_version': 1}
+
+----------------------------------------------------------------------
+Ran 31 tests in 17.624s
+
+FAILED (failures=2)
+[test] navigation/algorithms/common/traversability/tests/test_scan_bridge_contract.py rc=1
+NEG_TEST_RC=1
