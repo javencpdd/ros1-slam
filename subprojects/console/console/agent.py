@@ -26,6 +26,7 @@ from pathlib import Path
 import re
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -304,10 +305,16 @@ def _scenario_watch(run_id, process, state_path, output_path, relay=None):
     with SCENARIO_LOCK:
         state = _read_scenario_state(run_id) or {'ok': True, 'run_id': run_id}
         state['returncode'] = code
-        state['status'] = 'done' if code == 0 else 'failed'
-        state['success'] = code == 0
-        if code != 0:
-            state['error'] = 'runner exited with code %s' % code
+        if state.get('stop_requested'):
+            state['status'] = 'cancelled'
+            state['success'] = False
+            state['stopped'] = True
+            state['error'] = 'stopped by user'
+        else:
+            state['status'] = 'done' if code == 0 else 'failed'
+            state['success'] = code == 0
+            if code != 0:
+                state['error'] = 'runner exited with code %s' % code
         state['finished_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
         state['updated_at'] = state['finished_at']
         if output_path and Path(output_path).is_file():
@@ -566,7 +573,7 @@ def _tool_log(log_path, message):
 
 
 def _sim_tool_worker(run_id, request, state_path, log_path, output_path,
-                     manual_event=None):
+                     stop_event=None):
     def log(message):
         _tool_log(log_path, message)
 
@@ -583,7 +590,9 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path,
             request, STACKS,
             lambda stack, selected_world=None: start_stack(
                 stack, selected_world=selected_world, allow_stale=True),
-            stop_stack, stack_log, log, time.sleep, manual_event=manual_event)
+            stop_stack, stack_log, log, time.sleep,
+            manual_event=stop_event if request.get('manual') else None,
+            stop_event=stop_event)
         if request.get('tool') in ('mapping_save', 'mapping_auto'):
             collection_maps = []
             for item in result.get('stop_results') or []:
@@ -604,12 +613,26 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path,
                 collection_maps.append(info)
                 log('collection map saved: %s (%s)' % (info['map_id'], info['path']))
             result['collection_maps'] = collection_maps
-        capability.write_json_atomic(Path(output_path), result)
         ok = bool(result.get('ok'))
-        log('tool %s finished: %s' % (request['tool'], 'ok' if ok else 'failed'))
-        save_state(status='done' if ok else 'failed', success=ok,
+        stopped = bool(stop_event is not None and stop_event.is_set())
+        manual_mapping = bool(request.get('manual') and request.get('tool') == 'mapping_save')
+        cancelled = stopped and not manual_mapping
+        if cancelled:
+            result['cancelled'] = True
+        capability.write_json_atomic(Path(output_path), result)
+        if cancelled:
+            status = 'cancelled'
+            success = False
+            error = 'stopped by user' if ok else '; '.join(result.get('failures') or ['tool failed'])
+        else:
+            status = 'done' if ok else 'failed'
+            success = ok
+            error = '' if ok else '; '.join(result.get('failures') or ['tool failed'])
+        log('tool %s finished: %s' % (
+            request['tool'], 'cancelled' if cancelled else ('ok' if ok else 'failed')))
+        save_state(status=status, success=success,
                    returncode=0 if ok else 1,
-                   error='' if ok else '; '.join(result.get('failures') or ['tool failed']),
+                   error=error, stopped=stopped, cancelled=cancelled,
                    output_ready=True,
                    finished_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
     except Exception as error:  # noqa: BLE001
@@ -692,12 +715,11 @@ def launch_sim_tool_task(client, request):
             return 503, {'ok': False, 'error': 'cannot create run directory: %s' % error}
         TOOL_RUNS[run_id] = True
         TOOL_KEYS[key] = (signature, run_id)
-        manual_event = threading.Event() if validated['manual'] else None
-        if manual_event is not None:
-            TOOL_STOP_EVENTS[run_id] = manual_event
+        stop_event = threading.Event()
+        TOOL_STOP_EVENTS[run_id] = stop_event
     threading.Thread(target=_sim_tool_worker,
                      args=(run_id, dict(request), str(state_path), str(log_path),
-                           str(output_path), manual_event), daemon=True).start()
+                           str(output_path), stop_event), daemon=True).start()
     audit_json(client, 'tool_dispatch', key=key, result='ok',
                detail='%s/%s' % (
                    validated['tool'],
@@ -724,6 +746,152 @@ def _read_r5_state(run_id):
     except (OSError, ValueError):
         return None
     return payload if isinstance(payload, dict) else None
+
+
+def _container_run_pids(pattern):
+    try:
+        result = docker(['exec', 'ros1-slam-sim-viz', 'pgrep', '-f', pattern], timeout=10)
+    except (OSError, subprocess.SubprocessError) as error:
+        return [], str(error)
+    if result.returncode == 1:
+        return [], ''
+    if result.returncode != 0:
+        return [], (result.stderr or result.stdout or 'pgrep rc=%s' % result.returncode).strip()
+    pids = [token for token in (result.stdout or '').split() if token.isdigit()]
+    return pids, ''
+
+
+def _signal_scenario_run(run_id, state, process):
+    run_token = re.escape(run_id)
+    command = state.get('command') or ''
+    if state.get('scenario') == 'selfbuilt' or 'app_runner.py' in command:
+        pattern = r'^(/usr/bin/)?python3 .*app_runner\.py .*%s' % run_token
+    else:
+        pattern = r'^(/usr/bin/)?python3 .*two_floor_nav\.py .*%s' % run_token
+    pids, error = _container_run_pids(pattern)
+    if pids:
+        try:
+            result = docker(['exec', 'ros1-slam-sim-viz', 'kill', '-INT'] + pids, timeout=10)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return False, str(exc)
+        if result.returncode != 0:
+            return False, (result.stderr or result.stdout or 'kill rc=%s' % result.returncode).strip()
+        return True, 'SIGINT container pid(s) %s' % ','.join(pids)
+    if error:
+        return False, error
+    try:
+        os.killpg(process.pid, signal.SIGINT)
+    except OSError as exc:
+        return False, 'container process missing; host signal failed: %s' % exc
+    return True, 'SIGINT host process group (container pid not found)'
+
+
+def stop_task_run(client, run_id):
+    state = _read_scenario_state(run_id)
+    kind = None
+    if state is not None:
+        kind = 'sim_tool' if state.get('scenario') == 'sim_tool' else 'scenario'
+    else:
+        state = _read_r5_state(run_id)
+        if state is not None:
+            kind = 'r5'
+    if state is None:
+        return 404, {'ok': False, 'error': 'unknown task run'}
+    if state.get('status') in ('done', 'failed', 'cancelled'):
+        return 409, {'ok': False, 'error': 'run already finished'}
+    if state.get('stop_requested'):
+        return 202, {'ok': True, 'stopping': True, 'already_requested': True, 'run': state}
+    if kind == 'sim_tool':
+        with SCENARIO_LOCK:
+            event = TOOL_STOP_EVENTS.get(run_id)
+            if event is None:
+                error = ('manual mapping run is not active'
+                         if state.get('tool') == 'mapping_save' and state.get('manual')
+                         else 'tool run is not active')
+                return 409, {'ok': False, 'error': error}
+            latest = _read_scenario_state(run_id) or state
+            if latest.get('stop_requested'):
+                return 202, {'ok': True, 'stopping': True, 'already_requested': True,
+                             'run': latest}
+            latest['stop_requested'] = True
+            latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+            path = _scenario_state_path(run_id)
+            if path is not None:
+                try:
+                    capability.write_json_atomic(path, latest)
+                except OSError as error:
+                    return 503, {'ok': False, 'error': 'cannot update run state: %s' % error}
+        if state.get('tool') == 'mapping_save' and state.get('manual'):
+            reset_teleop_for_run(run_id)
+        event.set()
+        audit_json(client, 'task_stop', key=str(run_id), result='ok',
+                   detail='sim_tool/%s' % state.get('tool'))
+        return 202, {'ok': True, 'stopping': True, 'run': latest}
+    if kind == 'scenario':
+        with SCENARIO_LOCK:
+            process = SCENARIO_PROCESSES.get(run_id)
+            if process is None or process.poll() is not None:
+                return 409, {'ok': False, 'error': 'scenario run is not active'}
+            latest = _read_scenario_state(run_id) or state
+            if latest.get('stop_requested'):
+                return 202, {'ok': True, 'stopping': True, 'already_requested': True,
+                             'run': latest}
+            latest['stop_requested'] = True
+            latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+            path = _scenario_state_path(run_id)
+            if path is not None:
+                try:
+                    capability.write_json_atomic(path, latest)
+                except OSError as error:
+                    return 503, {'ok': False, 'error': 'cannot update run state: %s' % error}
+        ok, detail = _signal_scenario_run(run_id, latest, process)
+        if not ok:
+            with SCENARIO_LOCK:
+                current = _read_scenario_state(run_id) or latest
+                current.pop('stop_requested', None)
+                current['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+                path = _scenario_state_path(run_id)
+                if path is not None:
+                    try:
+                        capability.write_json_atomic(path, current)
+                    except OSError:
+                        pass
+            audit_json(client, 'task_stop', key=str(run_id), result='fail', detail=detail)
+            return 503, {'ok': False, 'error': 'cannot stop scenario run: %s' % detail}
+        audit_json(client, 'task_stop', key=str(run_id), result='ok', detail=detail)
+        return 202, {'ok': True, 'stopping': True, 'run': latest, 'signal': detail}
+    with R5_LOCK:
+        process = R5_PROCESSES.get(run_id)
+        if process is None or process.poll() is not None:
+            return 409, {'ok': False, 'error': 'R5 run is not active'}
+        latest = _read_r5_state(run_id) or state
+        if latest.get('stop_requested'):
+            return 202, {'ok': True, 'stopping': True, 'already_requested': True,
+                         'run': latest}
+        latest['stop_requested'] = True
+        latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+        path = _r5_state_path(run_id)
+        if path is not None:
+            try:
+                capability.write_json_atomic(path, latest)
+            except OSError as error:
+                return 503, {'ok': False, 'error': 'cannot update run state: %s' % error}
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except OSError:
+            try:
+                process.terminate()
+            except OSError as error:
+                if path is not None:
+                    latest.pop('stop_requested', None)
+                    latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+                    try:
+                        capability.write_json_atomic(path, latest)
+                    except OSError:
+                        pass
+                return 503, {'ok': False, 'error': 'cannot stop R5 run: %s' % error}
+    audit_json(client, 'task_stop', key=str(run_id), result='ok', detail='r5/%s' % state.get('task'))
+    return 202, {'ok': True, 'stopping': True, 'run': latest}
 
 
 def list_r5_runs():
@@ -758,10 +926,16 @@ def _r5_watch(run_id, process, state_path):
     with R5_LOCK:
         state = _read_r5_state(run_id) or {'ok': True, 'run_id': run_id}
         state['returncode'] = code
-        state['status'] = 'done' if code == 0 else 'failed'
-        state['success'] = code == 0
-        if code != 0:
-            state['error'] = 'runner exited with code %s' % code
+        if state.get('stop_requested'):
+            state['status'] = 'cancelled'
+            state['success'] = False
+            state['stopped'] = True
+            state['error'] = 'stopped by user'
+        else:
+            state['status'] = 'done' if code == 0 else 'failed'
+            state['success'] = code == 0
+            if code != 0:
+                state['error'] = 'runner exited with code %s' % code
         state['finished_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
         state['updated_at'] = state['finished_at']
         try:
@@ -2095,37 +2269,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
                 return
             if len(parts) == 5 and parts[:3] == ['api', 'tasks', 'runs'] and parts[4] == 'stop':
-                run_id = parts[3]
-                state = _read_scenario_state(run_id)
-                if state is None:
-                    self._json(404, {'ok': False, 'error': 'unknown task run'})
-                    return
-                if state.get('scenario') != 'sim_tool' or state.get('tool') != 'mapping_save':
-                    self._json(400, {'ok': False, 'error': 'only mapping_save tool runs can be stopped'})
-                    return
-                if not state.get('manual'):
-                    self._json(400, {'ok': False, 'error': 'run is not in manual mode'})
-                    return
-                if state.get('status') in ('done', 'failed'):
-                    self._json(409, {'ok': False, 'error': 'run already finished'})
-                    return
-                with SCENARIO_LOCK:
-                    event = TOOL_STOP_EVENTS.get(run_id)
-                if event is None:
-                    self._json(409, {'ok': False, 'error': 'manual mapping run is not active'})
-                    return
-                with SCENARIO_LOCK:
-                    latest = _read_scenario_state(run_id) or state
-                    latest['stop_requested'] = True
-                    latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
-                    path = _scenario_state_path(run_id)
-                    if path is not None:
-                        capability.write_json_atomic(path, latest)
-                reset_teleop_for_run(run_id)
-                event.set()
-                audit_json(self.client_address[0], 'tool_stop', key='', result='ok',
-                           detail=run_id)
-                self._json(202, {'ok': True, 'stopping': True, 'run': latest})
+                code, payload = stop_task_run(self.client_address[0], parts[3])
+                self._json(code, payload)
                 return
             if parts == ['api', 'tasks']:
                 length = int(self.headers.get('Content-Length') or 0)

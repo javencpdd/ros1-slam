@@ -1,0 +1,16 @@
+T-20261223-08 in-app Browser UI observations (2026-12-23)
+URL: http://127.0.0.1:8780/console.html (8780 agent restarted with new code)
+
+Page load during active fixed run run-20261223-173201-ad06b1 (sim_mapping_auto, duration 120 s):
+- fixed-task-stop button exists: true
+- free-stop button exists: true
+- fixed-task-stop disabled: false
+- fixed-task-state: "running"
+- fixed-task-run-meta: "run=run-20261223-173201-ad06b1 ｜ task=sim_mapping_auto ｜ rc=…"
+
+After DOM click on #fixed-task-stop:
+- immediate: {"disabled": true, "state": "停止中"}
+- polling observed: status running -> 停止中, stopDisabled true
+- final: {"status": "cancelled", "error": "stopped by user", "stateText": "已停止", "stopDisabled": true}
+
+Free navigation stop button was verified present in the same loaded page (free-stop: true) and by static UI tests; live free-navigation stop was exercised through the same /api/tasks/runs/<id>/stop endpoint (see runtime/free_nav_stop).

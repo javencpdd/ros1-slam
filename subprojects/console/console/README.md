@@ -24,6 +24,11 @@ bash subprojects/console/console/start_agent.sh --start
 - **自由测试按意图拆分（2026-12-22；2026-12-23 T-20261223-07 手动遥控细化）**：②自由场景拆为「自由导航测试」「自由建图测试」「自由定位测试」三张独立卡片，后端 `flow=free` 强制显式 `test_type=navigation|mapping|localization`，各类型独立字段校验与执行逻辑（`navigation` → `two_floor` BT 场景；`mapping` → 仅手动遥控：后端拒绝 `manual=false` 与 `duration_s`，执行 `sim_m1 + mapping_save + mapping_mux`（不启动 `mapping_drive`），由「③ 仿真机器人遥控」经 Console 后端 HTTP → `/api/teleop/cmd|estop` → rosbridge → 安全 mux app/estop 源驾驶，结束建图时保存 super_lio 原始 PCD 到 `data/maps/collections/<世界>/<mapYYYYMMDDNN>/`（`map.pcd` + `info.json`），可勾选 bag；`localization` 暂无适配器，统一拒绝且界面禁用按钮/参数）；`/api/tasks/catalog` 的 `free` 改为 `test_types/navigation/mapping/localization` 分区，旧的 `flow=free + task_type=tool` 载荷被拒绝。自动建图归①固定测试任务 `sim_mapping_auto`。Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改。
 - **范围**：Console 只做 x86 仿真测试与观察；真机/ARM NOT_RUN；旧证据不回改；只 commit 不 push。
 
+2026-12-23 起新增（T-20261223-08）：
+- **固定/自由任务主动停止**：`POST /api/tasks/runs/<run_id>/stop` 从仅手动自由建图扩展为通用停止入口，支持活跃的 `two_floor` 场景（固定/自由导航）、`mapped_app` 自建地图自由导航、`sim_tool`（固定自动建图/观察与手动自由建图）以及 R5 gate/matrix；未知运行 404、已结束 `done/failed/cancelled` 409、非活跃 409、重复停止 202 `already_requested`，保留同源/Content-Type 校验与 `task_stop` 审计。
+- 停止语义：`sim_tool` 置运行级停止事件（定时工具可提前结束并逆序停栈，固定工具状态记 `cancelled`；手动自由建图保持 `done` 并归档 PCD）；场景运行按精确 run_id 在容器内向 `two_floor_nav.py`（two_floor）或 `app_runner.py`（mapped_app）发送 SIGINT，由既有清理链 quiesce/停栈/停 Gazebo，watcher 在 `stop_requested` 时记 `cancelled`（`success=false`、`error='stopped by user'`、`stopped=true`）；R5 对进程组发 SIGTERM 并记 `cancelled`。停止请求先落盘 `stop_requested` 再发信号，信号失败回滚并返回 503。
+- 页面：①固定任务卡新增「停止任务」按钮、②自由导航卡新增「停止导航任务」按钮（仅 starting/running 且未 stop_requested 可用）；刷新状态显示「停止中 / 已停止」，自由建图仍用「结束建图并保存」。
+
 2026-12-19 起新增（T-20261219-03）：
 - **两套完全隔离的入口**：
   - ①「固定测试任务」（主入口）：扁平任务目录（不再先选场景）由 `GET /api/tasks/catalog` 返回，

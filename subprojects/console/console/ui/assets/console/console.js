@@ -32,7 +32,8 @@
     deadman: $('deadman'), estop: $('estop'), unlock: $('unlock'), estopState: $('estop-state'),
     teleopStatus: $('teleop-status'),
     fixedTaskSelect: $('fixed-task-select'), fixedTaskParams: $('fixed-task-params'),
-    fixedTaskDispatch: $('fixed-task-dispatch'), fixedTaskRefresh: $('fixed-task-refresh'),
+    fixedTaskDispatch: $('fixed-task-dispatch'), fixedTaskStop: $('fixed-task-stop'),
+    fixedTaskRefresh: $('fixed-task-refresh'),
     fixedTaskState: $('fixed-task-state'), fixedTaskMeta: $('fixed-task-meta'),
     fixedTaskRunMeta: $('fixed-task-run-meta'), fixedTaskLog: $('fixed-task-log'),
     freeScene: $('free-scene-select'), freeBtTree: $('free-bt-tree'),
@@ -41,7 +42,8 @@
     freeAlgLocal: $('free-alg-local'), freeInitialPose: $('free-initial-pose'),
     freeGoalPose: $('free-goal-pose'), freeRandomInitial: $('free-random-initial'),
     freeRandomGoal: $('free-random-goal'), freeDispatch: $('free-dispatch'),
-    freeRefresh: $('free-refresh'), freeState: $('free-state'), freeMeta: $('free-meta'),
+    freeRefresh: $('free-refresh'), freeStop: $('free-stop'),
+    freeState: $('free-state'), freeMeta: $('free-meta'),
     freePriorHint: $('free-prior-hint'),
     freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
     freeMappingType: $('free-mapping-type'), freeMappingWorld: $('free-mapping-world'),
@@ -1919,6 +1921,40 @@
     }
     return { state: el.freeState, runMeta: el.freeRunMeta, log: el.freeLog };
   }
+  function runStatusLabel(run) {
+    const status = (run && run.status) || '—';
+    if (status === 'cancelled') return '已停止';
+    if ((status === 'starting' || status === 'running') && run.stop_requested) return '停止中';
+    return status;
+  }
+  function syncRunStop(button, run) {
+    if (!button) return;
+    const active = !!(run && (run.status === 'starting' || run.status === 'running')
+      && !run.stop_requested);
+    button.disabled = !active;
+  }
+  async function stopTaskRun(runId, ui, button, label) {
+    if (!runId) return;
+    if (button) button.disabled = true;
+    if (ui.state) ui.state.textContent = '停止中';
+    try {
+      const response = await fetch(agentBase() + '/api/tasks/runs/' + encodeURIComponent(runId) + '/stop', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      log(label + '已请求停止：' + runId, 'ok');
+      if (ui.log) {
+        ui.log.textContent = '[' + runId + '] ' +
+          (payload.already_requested ? '停止请求已存在，等待清理…' : '已请求停止，等待任务收尾…');
+      }
+    } catch (error) {
+      if (button) button.disabled = false;
+      if (ui.state) ui.state.textContent = '运行中';
+      if (ui.log) ui.log.textContent = '停止失败：' + error.message;
+      log(label + '停止失败：' + error.message, 'err');
+    }
+  }
   async function refreshTaskRun(runId, state, ui) {
     if (!runId) return null;
     try {
@@ -1928,9 +1964,10 @@
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
       const run = payload.run || {};
       syncFreeMappingRun(run);
+      if (state === fixedState) syncRunStop(el.fixedTaskStop, run);
+      if (state === freeState) syncRunStop(el.freeStop, run);
       if (ui.state) {
-        ui.state.textContent = (run.status === 'running' && run.stop_requested)
-          ? '停止中' : (run.status || '—');
+        ui.state.textContent = runStatusLabel(run);
       }
       if (ui.runMeta) {
         ui.runMeta.textContent = 'run=' + (run.run_id || '—') +
@@ -1948,7 +1985,7 @@
           (run.error ? ' error=' + run.error : '') + '\n' + (payload.log || '');
       }
       if (run.visualize) startLivePolling(runId, state);
-      if (run.status === 'done' || run.status === 'failed') {
+      if (run.status === 'done' || run.status === 'failed' || run.status === 'cancelled') {
         stopTaskTimers(state);
         if (run.task_kind === 'free_mapping') { refreshPcdList(); refreshPcdCatalog(); }
         if (payload.live) applyLiveTelemetry(payload.live);
@@ -1967,7 +2004,8 @@
       if (run.visualize) startLivePolling(runId, state);
       state.timer = setInterval(async () => {
         const latest = await refreshTaskRun(runId, state, ui);
-        if (latest && (latest.status === 'done' || latest.status === 'failed')) stopTaskTimers(state);
+        if (latest && (latest.status === 'done' || latest.status === 'failed'
+                       || latest.status === 'cancelled')) stopTaskTimers(state);
       }, 1000);
     }
   }
@@ -1980,6 +2018,8 @@
       if (!run) {
         if (ui.state) ui.state.textContent = '未运行';
         if (ui.runMeta) ui.runMeta.textContent = '暂无任务记录';
+        if (state === fixedState) syncRunStop(el.fixedTaskStop, null);
+        if (state === freeState) syncRunStop(el.freeStop, null);
         if (state === freeMappingState) {
           freeMappingState.manualActive = false;
           if (el.freeMappingStop) el.freeMappingStop.disabled = true;
@@ -2228,6 +2268,9 @@
       if (el.freeState) el.freeState.textContent = '失败';
     }
   }
+  function stopFixedTask() {
+    return stopTaskRun(fixedState.activeRun, taskUi('fixed'), el.fixedTaskStop, '固定任务');
+  }
   function bindFixedTask() {
     if (!el.fixedTaskSelect) return;
     el.fixedTaskSelect.addEventListener('change', () => {
@@ -2241,9 +2284,13 @@
                         (run) => run.task_kind === 'fixed' || run.task === 'gate' || run.task === 'matrix');
     });
     el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);
+    if (el.fixedTaskStop) el.fixedTaskStop.addEventListener('click', stopFixedTask);
     refreshTaskCatalog();
     refreshTaskLatest(fixedState, taskUi('fixed'),
                       (run) => run.task_kind === 'fixed' || run.task === 'gate' || run.task === 'matrix');
+  }
+  function stopFreeScenario() {
+    return stopTaskRun(freeState.activeRun, taskUi('free'), el.freeStop, '自由导航测试');
   }
   function bindFreeScenario() {
     if (!el.freeDispatch) return;
@@ -2254,11 +2301,12 @@
     if (el.freeRandomGoal) el.freeRandomGoal.addEventListener('click', () => setFreePose('goal'));
     if (el.freeRefresh) el.freeRefresh.addEventListener('click', () => {
       refreshTaskLatest(freeState, taskUi('free'),
-                        (run) => run.task_kind === 'free_nav' && run.scenario === 'two_floor');
+                        (run) => run.task_kind === 'free_nav');
     });
     el.freeDispatch.addEventListener('click', dispatchFreeScenario);
+    if (el.freeStop) el.freeStop.addEventListener('click', stopFreeScenario);
     refreshTaskLatest(freeState, taskUi('free'),
-                      (run) => run.task_kind === 'free_nav' && run.scenario === 'two_floor');
+                      (run) => run.task_kind === 'free_nav');
   }
   async function dispatchFreeMapping() {
     const tool = currentFreeMappingTool();

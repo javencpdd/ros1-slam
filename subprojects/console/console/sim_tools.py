@@ -126,7 +126,7 @@ def validate_tool_request(request):
 
 
 def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
-                 sleep, manual_event=None):
+                 sleep, manual_event=None, stop_event=None):
     """Run one simulation tool request and return a JSON-serializable result."""
     validated = validate_tool_request(request)
     tool = validated['tool']
@@ -143,11 +143,16 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
     started = []
     failures = []
     stop_results = []
+    stopped = False
     log('tool=%s world=%s manual=%s duration_s=%s record_bag=%s'
         % (tool, validated.get('world') or '—', validated['manual'],
            validated['duration_s'], validated['record_bag']))
     try:
         for name in order:
+            if stop_event is not None and stop_event.is_set():
+                log('stop requested before starting %s' % name)
+                stopped = True
+                break
             selected_world = (validated.get('world')
                               if name == 'sim_m1' and validated.get('world') else None)
             if selected_world:
@@ -158,13 +163,20 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
             if not ok:
                 raise RuntimeError('start %s failed: %s' % (name, message))
             started.append(name)
-        if validated['manual']:
+        if stopped:
+            pass
+        elif validated['manual']:
             if manual_event is None:
                 raise ValueError('manual tool run requires stop event')
             log('manual mapping running; waiting for stop request')
             while not manual_event.wait(0.5):
                 continue
+            stopped = True
             log('manual stop requested')
+        elif stop_event is not None:
+            stopped = bool(stop_event.wait(validated['duration_s']))
+            if stopped:
+                log('stop requested before duration elapsed')
         else:
             sleep(validated['duration_s'])
     except Exception as error:  # noqa: BLE001
@@ -193,5 +205,6 @@ def execute_tool(request, stacks, start_stack, stop_stack, stack_log, log,
         'stacks': order,
         'stop_results': stop_results,
         'failures': failures,
+        'stopped': bool(stopped),
         'logs': logs,
     }

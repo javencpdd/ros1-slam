@@ -55,6 +55,52 @@ class SimToolExecutionTest(unittest.TestCase):
         self.assertEqual(result['logs']['mapping_save'], 'log-mapping_save')
         self.assertEqual(result['failures'], [])
 
+    def test_mapping_auto_stop_event_stops_early(self):
+        import threading
+        calls = []
+        stop_event = threading.Event()
+
+        def start(stack, selected_world=None):
+            calls.append('start:' + stack['name'])
+            return True, 'started'
+
+        def stop(stack, cascade=True):
+            calls.append('stop:' + stack['name'])
+            return True, 'stopped'
+
+        timer = threading.Timer(0.05, stop_event.set)
+        timer.start()
+        try:
+            result = sim_tools.execute_tool(
+                {'tool': 'mapping_auto', 'duration_s': 5},
+                self.stacks, start, stop, lambda stack, tail: '', lambda message: None,
+                lambda seconds: self.fail('stop_event must interrupt duration wait'),
+                stop_event=stop_event)
+        finally:
+            timer.cancel()
+        self.assertTrue(result['ok'], result)
+        self.assertTrue(result['stopped'])
+        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_drive'])
+        self.assertEqual(calls[-3:], ['stop:mapping_drive', 'stop:mapping_save', 'stop:sim_m1'])
+
+    def test_mapping_auto_pre_stopped_event_skips_starts(self):
+        import threading
+        calls = []
+        stop_event = threading.Event()
+        stop_event.set()
+        result = sim_tools.execute_tool(
+            {'tool': 'mapping_auto', 'duration_s': 5},
+            self.stacks,
+            lambda stack, selected_world=None: calls.append('start:' + stack['name']) or (True, 'started'),
+            lambda stack, cascade=True: (True, 'stopped'),
+            lambda stack, tail: '', lambda message: None,
+            lambda seconds: self.fail('stop_event must interrupt duration wait'),
+            stop_event=stop_event)
+        self.assertTrue(result['ok'], result)
+        self.assertTrue(result['stopped'])
+        self.assertEqual(calls, [])
+        self.assertEqual(result['stop_results'], [])
+
     def test_mapping_auto_only_for_corridor_worlds(self):
         calls = []
 
@@ -244,6 +290,53 @@ class SimToolExecutionTest(unittest.TestCase):
                 self.assertEqual(payload2['run']['run_id'], run_id)
 
 
+    def test_launch_timed_tool_stop_marks_cancelled(self):
+        import agent
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            def fake_execute(request, stacks, start_stack, stop_stack, stack_log, log, sleep,
+                             manual_event=None, stop_event=None):
+                self.assertIsNotNone(stop_event)
+                self.assertIsNone(manual_event)
+                stop_event.set()
+                return {'ok': True, 'tool': request['tool'], 'duration_s': 5.0,
+                        'record_bag': False, 'failures': [], 'logs': {},
+                        'stop_results': [], 'stopped': True}
+
+            with mock.patch.object(agent.paths, 'DATA_DIR', Path(tmp)), \
+                    mock.patch.object(agent, 'SCENARIO_PROCESSES', {}), \
+                    mock.patch.object(agent, 'TOOL_RUNS', {}), \
+                    mock.patch.object(agent, 'TOOL_KEYS', {}), \
+                    mock.patch.object(agent, 'TOOL_STOP_EVENTS', {}), \
+                    mock.patch.object(agent.sim_tools, 'execute_tool', side_effect=fake_execute):
+                code, payload = agent.launch_sim_tool_task('127.0.0.1', {
+                    'idempotency_key': 'key-tool-cancel-01',
+                    'tool': 'mapping_auto', 'duration_s': 5,
+                    'record_bag': False, 'world': 'm1_world.world',
+                    'task_kind': 'fixed', 'task_id': 'sim_mapping_auto',
+                    'task_label': '固定自动建图（m1 走廊）',
+                })
+                self.assertEqual(code, 202, payload)
+                run_id = payload['run']['run_id']
+                deadline = time.time() + 5
+                state = None
+                while time.time() < deadline:
+                    state = agent._read_scenario_state(run_id) or state
+                    if state and state.get('status') in ('cancelled', 'done', 'failed'):
+                        break
+                    time.sleep(0.05)
+                self.assertIsNotNone(state)
+                self.assertEqual(state['status'], 'cancelled', state)
+                self.assertTrue(state['cancelled'])
+                self.assertTrue(state['stopped'])
+                self.assertFalse(state['success'])
+                self.assertEqual(state['error'], 'stopped by user')
+                result = json.loads(Path(state['output_path']).read_text(encoding='utf-8'))
+                self.assertTrue(result['cancelled'])
+                self.assertFalse(agent.TOOL_RUNS)
+                self.assertFalse(agent.TOOL_STOP_EVENTS)
+
+
 class SimToolApiTest(AgentServerTestCase):
     @classmethod
     def env(cls, root):
@@ -285,8 +378,8 @@ class SimToolApiTest(AgentServerTestCase):
             'task_kind': 'free_mapping',
         }), encoding='utf-8')
         code, payload = request('POST', self.base + '/api/tasks/runs/' + manual_id + '/stop', {})
-        self.assertEqual(code, 400, payload)
-        self.assertIn('not in manual mode', payload['error'])
+        self.assertEqual(code, 409, payload)
+        self.assertIn('not active', payload['error'])
 
 
 if __name__ == '__main__':

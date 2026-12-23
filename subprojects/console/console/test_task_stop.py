@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Stop/cancel endpoint and scenario/tool/R5 cleanup tests (offline)."""
+import json
+import re
+import signal
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import agent  # noqa: E402
+from console_http_test_support import request  # noqa: E402
+
+
+class FakeProcess:
+    def __init__(self, rc=None, pid=4242):
+        self._rc = rc
+        self.pid = pid
+        self.terminated = False
+
+    def poll(self):
+        return self._rc
+
+    def wait(self, timeout=None):
+        return 0 if self._rc is None else self._rc
+
+    def terminate(self):
+        self.terminated = True
+        self._rc = -15
+
+
+class TaskStopHttpTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.data_dir = Path(self.tmp.name) / 'data'
+        (self.data_dir / 'scenario_runs').mkdir(parents=True, exist_ok=True)
+        (self.data_dir / 'r5_runs').mkdir(parents=True, exist_ok=True)
+        self.patchers = [
+            mock.patch.object(agent.paths, 'DATA_DIR', self.data_dir),
+            mock.patch.object(agent, 'SCENARIO_PROCESSES', {}),
+            mock.patch.object(agent, 'TOOL_RUNS', {}),
+            mock.patch.object(agent, 'TOOL_STOP_EVENTS', {}),
+            mock.patch.object(agent, 'R5_PROCESSES', {}),
+        ]
+        for patcher in self.patchers:
+            patcher.start()
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), agent.Handler)
+        self.port = self.server.server_address[1]
+        self.base = 'http://127.0.0.1:%d' % self.port
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+        for patcher in reversed(self.patchers):
+            patcher.stop()
+        self.tmp.cleanup()
+
+    def _write_scenario_state(self, run_id, **updates):
+        state = {
+            'ok': True, 'run_id': run_id, 'status': 'running',
+            'scenario': 'two_floor', 'case': 'upstairs', 'algorithm': 'support',
+            'task_kind': 'fixed', 'task_id': 'two_floor_upstairs',
+            'command': 'docker exec ros1-slam-sim-viz bash -lc '
+                       '"exec python3 /opt/ros1-slam/scripts/sim/two_floor_nav.py --out %s"' % run_id,
+            'created_at': '2026-12-23T00:00:00', 'updated_at': '2026-12-23T00:00:00',
+        }
+        state.update(updates)
+        path = self.data_dir / 'scenario_runs' / (run_id + '.json')
+        path.write_text(json.dumps(state), encoding='utf-8')
+        return path
+
+    def _write_r5_state(self, run_id, **updates):
+        state = {
+            'ok': True, 'run_id': run_id, 'task': 'gate', 'status': 'running',
+            'created_at': '2026-12-23T00:00:00', 'updated_at': '2026-12-23T00:00:00',
+        }
+        state.update(updates)
+        path = self.data_dir / 'r5_runs' / (run_id + '.json')
+        path.write_text(json.dumps(state), encoding='utf-8')
+        return path
+
+    def test_sim_tool_stop_sets_event_and_is_idempotent(self):
+        run_id = 'run-20261223-stop-0001'
+        path = self._write_scenario_state(
+            run_id, scenario='sim_tool', tool='mapping_auto', manual=False,
+            task_kind='fixed', task_id='sim_mapping_auto')
+        event = threading.Event()
+        agent.TOOL_STOP_EVENTS[run_id] = event
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+        self.assertEqual(code, 202, payload)
+        self.assertTrue(payload['stopping'])
+        self.assertTrue(event.is_set())
+        self.assertTrue(json.loads(path.read_text(encoding='utf-8'))['stop_requested'])
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+        self.assertEqual(code, 202, payload)
+        self.assertTrue(payload['already_requested'])
+        path.write_text(json.dumps({
+            'ok': True, 'run_id': run_id, 'status': 'cancelled',
+            'scenario': 'sim_tool', 'tool': 'mapping_auto', 'manual': False,
+        }), encoding='utf-8')
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+        self.assertEqual(code, 409, payload)
+        self.assertIn('already finished', payload['error'])
+
+    def test_manual_mapping_stop_resets_teleop(self):
+        run_id = 'run-20261223-stop-0002'
+        self._write_scenario_state(
+            run_id, scenario='sim_tool', tool='mapping_save', manual=True,
+            task_kind='free_mapping', task_id='free_mapping_mapping_save')
+        event = threading.Event()
+        agent.TOOL_STOP_EVENTS[run_id] = event
+        with mock.patch.object(agent, 'reset_teleop_for_run') as reset:
+            code, payload = request(
+                'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+        self.assertEqual(code, 202, payload)
+        self.assertTrue(event.is_set())
+        reset.assert_called_once_with(run_id)
+
+    def test_scenario_stop_signal_and_rollback(self):
+        run_id = 'run-20261223-stop-0003'
+        path = self._write_scenario_state(run_id)
+        process = FakeProcess()
+        agent.SCENARIO_PROCESSES[run_id] = process
+        with mock.patch.object(agent, '_signal_scenario_run',
+                               return_value=(True, 'SIGINT container pid(s) 101')) as sig:
+            code, payload = request(
+                'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+            self.assertEqual(code, 202, payload)
+            sig.assert_called_once()
+            self.assertTrue(payload['stopping'])
+            self.assertTrue(json.loads(path.read_text(encoding='utf-8'))['stop_requested'])
+            code, payload = request(
+                'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+            self.assertEqual(code, 202, payload)
+            self.assertTrue(payload['already_requested'])
+            self.assertEqual(sig.call_count, 1)
+
+        fail_id = 'run-20261223-stop-0004'
+        fail_path = self._write_scenario_state(fail_id, scenario='selfbuilt',
+                                               task_kind='free_nav')
+        agent.SCENARIO_PROCESSES[fail_id] = FakeProcess()
+        with mock.patch.object(agent, '_signal_scenario_run',
+                               return_value=(False, 'no pid')):
+            code, payload = request(
+                'POST', self.base + '/api/tasks/runs/' + fail_id + '/stop', {})
+        self.assertEqual(code, 503, payload)
+        self.assertIn('no pid', payload['error'])
+        self.assertNotIn('stop_requested', json.loads(fail_path.read_text(encoding='utf-8')))
+
+        idle_id = 'run-20261223-stop-0005'
+        self._write_scenario_state(idle_id)
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/' + idle_id + '/stop', {})
+        self.assertEqual(code, 409, payload)
+        self.assertIn('not active', payload['error'])
+
+    def test_r5_stop_signals_process_group(self):
+        run_id = 'r5-20261223-stop-0001'
+        path = self._write_r5_state(run_id)
+        process = FakeProcess(pid=5555)
+        agent.R5_PROCESSES[run_id] = process
+        with mock.patch.object(agent.os, 'killpg') as killpg:
+            code, payload = request(
+                'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+        self.assertEqual(code, 202, payload)
+        killpg.assert_called_once_with(5555, signal.SIGTERM)
+        self.assertTrue(json.loads(path.read_text(encoding='utf-8'))['stop_requested'])
+
+    def test_stop_unknown_and_bad_requests(self):
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/run-missing-00000000/stop', {})
+        self.assertEqual(code, 404, payload)
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/run-missing-00000000/stop',
+            raw=b'{}', headers={'Content-Type': 'text/plain'})
+        self.assertEqual(code, 415, payload)
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/run-missing-00000000/stop', {},
+            headers={'Origin': 'http://evil.example'})
+        self.assertEqual(code, 403, payload)
+
+
+class ScenarioCleanupTest(unittest.TestCase):
+    def test_signal_scenario_run_patterns_and_fallback(self):
+        class Result:
+            returncode = 0
+            stdout = '101\n'
+            stderr = ''
+
+        process = FakeProcess(pid=777)
+        with mock.patch.object(agent, '_container_run_pids',
+                               return_value=(['101'], '')) as pids, \
+                mock.patch.object(agent, 'docker', return_value=Result()) as docker_mock:
+            ok, detail = agent._signal_scenario_run(
+                'run-20261223-signal-01',
+                {'scenario': 'two_floor', 'command': 'python3 two_floor_nav.py --out run'},
+                process)
+        self.assertTrue(ok, detail)
+        pattern = pids.call_args[0][0]
+        self.assertIn('two_floor_nav', pattern)
+        self.assertTrue(re.search(
+            pattern, 'python3 /opt/ros1-slam/scripts/sim/two_floor_nav.py --out /tmp/run-20261223-signal-01/result.json'))
+        docker_mock.assert_called_once_with(
+            ['exec', 'ros1-slam-sim-viz', 'kill', '-INT', '101'], timeout=10)
+        self.assertIn('101', detail)
+
+        with mock.patch.object(agent, '_container_run_pids',
+                               return_value=(['202'], '')) as pids, \
+                mock.patch.object(agent, 'docker', return_value=Result()) as docker_mock:
+            ok, _ = agent._signal_scenario_run(
+                'run-20261223-signal-02',
+                {'scenario': 'selfbuilt', 'command': 'python3 -B .../app_runner.py'},
+                process)
+        self.assertTrue(ok)
+        self.assertIn('app_runner', pids.call_args[0][0])
+        self.assertTrue(re.search(
+            pids.call_args[0][0],
+            'python3 -B /opt/ros1-slam/.../app_runner.py --out /tmp/run-20261223-signal-02/result.app.json'))
+
+        with mock.patch.object(agent, '_container_run_pids', return_value=([], '')), \
+                mock.patch.object(agent.os, 'killpg') as killpg:
+            ok, detail = agent._signal_scenario_run(
+                'run-20261223-signal-03',
+                {'scenario': 'two_floor', 'command': 'python3 two_floor_nav.py'},
+                process)
+        self.assertTrue(ok)
+        killpg.assert_called_once_with(777, signal.SIGINT)
+        self.assertIn('host process group', detail)
+
+        with mock.patch.object(agent, '_container_run_pids',
+                               return_value=([], 'pgrep failed')):
+            ok, detail = agent._signal_scenario_run(
+                'run-20261223-signal-04',
+                {'scenario': 'two_floor', 'command': 'python3 two_floor_nav.py'},
+                process)
+        self.assertFalse(ok)
+        self.assertIn('pgrep failed', detail)
+
+    def test_scenario_and_r5_watch_mark_cancelled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / 'data'
+            runs = data / 'scenario_runs'
+            runs.mkdir(parents=True)
+            run_id = 'run-20261223-watch-0001'
+            state_path = runs / (run_id + '.json')
+            state_path.write_text(json.dumps({
+                'ok': True, 'run_id': run_id, 'status': 'running',
+                'stop_requested': True, 'scenario': 'two_floor'}), encoding='utf-8')
+            scenario_processes = {run_id: FakeProcess()}
+            with mock.patch.object(agent.paths, 'DATA_DIR', data), \
+                    mock.patch.object(agent, 'SCENARIO_PROCESSES', scenario_processes):
+                agent._scenario_watch(run_id, scenario_processes[run_id],
+                                      state_path, runs / (run_id + 'result.json'))
+            state = json.loads(state_path.read_text(encoding='utf-8'))
+            self.assertEqual(state['status'], 'cancelled')
+            self.assertFalse(state['success'])
+            self.assertTrue(state['stopped'])
+            self.assertEqual(state['error'], 'stopped by user')
+            self.assertNotIn(run_id, scenario_processes)
+
+            r5_runs = data / 'r5_runs'
+            r5_runs.mkdir(parents=True)
+            r5_id = 'r5-20261223-watch-0001'
+            r5_path = r5_runs / (r5_id + '.json')
+            r5_path.write_text(json.dumps({
+                'ok': True, 'run_id': r5_id, 'status': 'running',
+                'task': 'matrix', 'stop_requested': True}), encoding='utf-8')
+            r5_processes = {r5_id: FakeProcess()}
+            with mock.patch.object(agent.paths, 'DATA_DIR', data), \
+                    mock.patch.object(agent, 'R5_PROCESSES', r5_processes):
+                agent._r5_watch(r5_id, r5_processes[r5_id], r5_path)
+            r5_state = json.loads(r5_path.read_text(encoding='utf-8'))
+            self.assertEqual(r5_state['status'], 'cancelled')
+            self.assertFalse(r5_state['success'])
+            self.assertTrue(r5_state['stopped'])
+            self.assertEqual(r5_state['error'], 'stopped by user')
+            self.assertNotIn(r5_id, r5_processes)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
