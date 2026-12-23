@@ -248,6 +248,8 @@ class PendingRouteOrderTests(PendingRouteTestBase):
         self.assertFalse(route_execution.accept_route(
             shared, self.route, 1000.5, self._accept_goal, self.config))
         self.assertEqual(shared['pending_deadline'], min(1002.5, 2000.0))
+        source = Path(ros_node.__file__).read_text(encoding='utf-8')
+        self.assertIn('live_pending_max_s=live_pending_max_s', source)
 
     def test_ros_accept_reference_keeps_pending_identity_for_stale_replacement(self):
         shared = self.shared()
@@ -383,6 +385,60 @@ class PendingRouteNegativeTests(PendingRouteTestBase):
         self.assertEqual(shared['reference_error'], 'E_LOCAL_TASK_REVOKED')
         self.assertIsNone(shared['goal'])
 
+    def test_stale_frame_clears_and_revokes_pending_no_revival(self):
+        shared = self.shared()
+        identity2 = dict(self.identity, request_id='r2', mission_id='m2',
+                         task_id='t2', session_id='s2', goal_seq=2)
+        new_route = self._route(identity2)
+        shared['route_capability'] = self.route['capability']
+        self.hold(shared, 'awaiting_heartbeat')
+        self.assertFalse(route_execution.accept_route(
+            shared, new_route, 1000.5, self._accept_goal, self.config))
+        self.assertFalse(ros_node.accept_reference(
+            shared, self.route, 'path', 1001.0, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_STALE_TASK_VERSION')
+        self.assertIsNone(shared['pending_route'])
+        self.assertGreaterEqual(shared['revoked_mission'], 2)
+        result, snapshot, _feed = self.ready_evaluation()
+        self.apply_ready(shared, result['evaluation'], result['heartbeat'], snapshot)
+        self.assertFalse(ros_node.accept_reference(
+            shared, self.route, 'path', 1001.5, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_TASK_REVOKED')
+        self.assertIsNone(shared['goal'])
+
+    def test_expired_new_route_revokes_old_pending_no_revival(self):
+        shared = self.shared()
+        self._pending(shared)
+        expired = self._route(dict(self.identity, request_id='r2', mission_id='m2',
+                                   task_id='t2', session_id='s2', goal_seq=2),
+                              valid_until=1.0)
+        self.assertFalse(route_execution.accept_route(
+            shared, expired, 1001.0, self._accept_goal, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_REFERENCE_EXPIRED')
+        self.assertIsNone(shared['pending_route'])
+        self.assertGreaterEqual(shared['revoked_mission'], 1)
+        result, snapshot, _feed = self.ready_evaluation()
+        self.apply_ready(shared, result['evaluation'], result['heartbeat'], snapshot)
+        self.assertFalse(route_execution.accept_route(
+            shared, self.route, 1001.5, self._accept_goal, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_TASK_REVOKED')
+        self.assertIsNone(shared['goal'])
+
+    def test_malformed_reference_clears_and_revokes_pending(self):
+        shared = self.shared()
+        self._pending(shared)
+        self.assertFalse(ros_node.accept_reference(
+            shared, ['not', 'an', 'object'], 'path', 1001.0, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_REFERENCE_MALFORMED')
+        self.assertIsNone(shared['pending_route'])
+        self.assertGreaterEqual(shared['revoked_mission'], 1)
+        result, snapshot, _feed = self.ready_evaluation()
+        self.apply_ready(shared, result['evaluation'], result['heartbeat'], snapshot)
+        self.assertFalse(ros_node.accept_reference(
+            shared, self.route, 'path', 1001.5, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_TASK_REVOKED')
+        self.assertIsNone(shared['goal'])
+
     def test_map_mismatch_while_pending_rejects_and_never_revives(self):
         shared = self.shared()
         self._pending(shared)
@@ -462,6 +518,10 @@ class PendingRouteNegativeTests(PendingRouteTestBase):
         self.assertIsNone(route_execution.retry_pending_route(
             shared, 1001.2, self._accept_goal, self.config))
         self.assertIsNone(shared['goal'])
+        # old pending A cannot be revived by retransmission after replacement failure
+        self.assertFalse(route_execution.accept_route(
+            shared, old_route, 1001.3, self._accept_goal, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_TASK_REVOKED')
 
         # fresh pending A then replacement valid B; ready executes only B
         shared2 = self.shared()

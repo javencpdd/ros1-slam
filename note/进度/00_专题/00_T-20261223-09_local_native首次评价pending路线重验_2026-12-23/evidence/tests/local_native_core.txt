@@ -1,12 +1,15 @@
 test_cancel_clears_pending_and_never_revives (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_capability_mismatch_while_pending_rejects_and_never_revives (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
+test_expired_new_route_revokes_old_pending_no_revival (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_live_fault_fields_after_ready_rejected (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_localization_loss_clears_pending_and_revokes_old_route (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
+test_malformed_reference_clears_and_revokes_pending (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_map_mismatch_while_pending_rejects_and_never_revives (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_new_route_replaces_pending_and_old_never_executes (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_pending_route_expiry_rejects_and_never_revives (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_pending_timeout_rejects_and_never_revives (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_real_live_fault_while_pending_rejects_and_never_revives (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
+test_stale_frame_clears_and_revokes_pending_no_revival (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_stale_route_cannot_replace_pending (tests.test_live_pending_route.PendingRouteNegativeTests) ... ok
 test_heartbeat_before_snapshot_pends_then_ready_accepts (tests.test_live_pending_route.PendingRouteOrderTests) ... ok
 test_pending_max_s_override_is_used (tests.test_live_pending_route.PendingRouteOrderTests) ... ok
@@ -95,6 +98,6 @@ test_cell_set_ignores_empty_part_of_mat_box (tests.test_local_native.StackedSupp
 test_support_prefers_at_or_below (tests.test_local_native.StackedSupportTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 91 tests in 3.105s
+Ran 94 tests in 3.126s
 
 OK

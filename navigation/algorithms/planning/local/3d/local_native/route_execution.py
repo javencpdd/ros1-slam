@@ -477,8 +477,6 @@ def _select_target(shared, route, start_index, pose, config):
 def accept_route(shared, route, now, accept_goal, config, internal_retry=False):
     """Accept the complete v1 object. Route execution is selected by assembly."""
     pending_before = shared.get('pending_route') if not internal_retry else None
-    if not internal_retry:
-        clear_pending(shared)
     try:
         route_contract.validate_reference_route(route)
     except route_contract.RouteError as error:

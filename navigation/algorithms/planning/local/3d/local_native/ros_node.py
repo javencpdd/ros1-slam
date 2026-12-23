@@ -241,7 +241,7 @@ def accept_reference(shared, payload, channel_type, now, config=None):
     该字段只由本函数维护，规划循环不覆盖；接受成功时清空。
     """
     def reject(code, detail=None):
-        route_execution.clear_pending(shared)
+        route_execution.clear_pending(shared, revoke=True)
         shared.update(last_error=code, reference_error=code, reference_error_at=now,
                       reference_error_detail=detail or code)
         return False
@@ -257,7 +257,7 @@ def accept_reference(shared, payload, channel_type, now, config=None):
         return reject('E_LOCAL_REFERENCE_CHANNEL')
     if channel_type == 'path':
         return route_execution.accept_route(shared, payload, now, accept_goal_meta, config)
-    route_execution.clear_pending(shared)
+    route_execution.clear_pending(shared, revoke=True)
     if shared.get('route_execution'):
         return reject('E_LOCAL_REFERENCE_CHANNEL')
     identity = payload.get('identity') if isinstance(payload.get('identity'), dict) else {}
