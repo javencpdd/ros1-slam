@@ -62,7 +62,7 @@
 | Support/PCT 实际路由绑定新视图 | 两者 `traversability.view_id=tm-4d...`、`content_sha256=4d2486bb...` 与视图完全一致（support 18 点 / pct 16 点） | `evidence/planner_binding.txt` |
 
 - 固定工作区构建：`python3 scripts/dev/dev.py build` rc=0；源码/安装副本 5 个文件 sha256 全一致（`map_v1.py`、`builder.py`、`open.geometry_observation.json`、`open.x86_sim.v1.json`、`views.json`，见 `evidence/runtime/install_hash_check.txt`）。
-- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 84（既有 83 + 本专题 README 1 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 5 组（既有）；未修改既有基线。
+- 文档门禁基线（新 note 与 L1 报告暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 85（既有 83 + 本专题 README 与 L1 报告 2 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 5 组（既有）；未修改既有基线。
 
 ## 4. 残余与边界
 
@@ -72,4 +72,6 @@
 
 ## 5. 独立 L1 复核
 
-待独立本地子代理复核后归档报告并回填本节。
+- Round1（`L1_独立复核报告.md`，复核对象提交 `b47e47bb`；复核单元 `independent-l1-subagent-T-20261223-13-r1`，会话 `review-T-20261223-13-r1`）：**PASS**（无阻断项）。独立核对作用域/ACL/无 note 可执行件、静态障碍编译按 z_reference 与 half-open cell 中心命中、无水平膨胀/下层不误封/unknown 保持/live 不可重开、畸形障碍 fail-closed、能力 profile/policy 未改；独立从 open.json 重建 observation/view 逐字节相同（view_id `tm-4d2486bb29e16a51`、content_sha `4d2486bb...`、artifact `4752970e...`），全图 6000 格 blocked 222/passable 5778/unknown 0，上层 8 格 blocked/地面同 XY 8 格 passable clearance 1.1；views.json 指纹、Support/PCT route 绑定、四组合离线、源码/安装 5 文件哈希与证据一致；独立重跑 traversability 113 / view 3 / platform 9 / nav_maps 5 / console 18 / scene 18 全 OK，docs 基线与证据一致。
+- 非阻断观察（详见报告）：cell 仅有观测但缺 `overhead_clearance_m` 字段时静态净空补值可能改变旧 unknown(missing) 结果；畸形障碍 fail-closed 已实现但缺单测固化；install_hash_check 使用宿主 `/data/ros1-slam` 路径而容器内为 `/opt/ros1-slam`（哈希一致）；报告归档使 lint 孤儿/同名计数 +1；既有 default ACL 与历史旧 view_id 回写边界保持。
+- 残余保持：水平机身扫掠仍由 `verify_route_path(radius=circumscribed_radius_m)` 与各 planner 既有门控执行，A 不重复膨胀；SCAN 参考路径短路径/转弯与真实 B 样条执行由 B/C 卡承接。
