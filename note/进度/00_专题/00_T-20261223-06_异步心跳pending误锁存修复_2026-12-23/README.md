@@ -5,7 +5,7 @@
 ## 1. 根因与失败基线
 
 - Console 失败跑 `run-20261223-142008-bb56bb`（`two_floor_upstairs`，窗口 `T20261219-BT-upstairs`，rc=6）：`scan_local_bridge` 在异步实时评价 pending 期间，`_submit_live_job` 把 `live_evaluation` 改写成 `{'status':'hold','reason':'live_compute_pending'}` 并清空 `live_runtime`；命令回调 `_dynamic_error` 返回 `E_TRAV_LIVE_HOLD`；`on_scan_cmd` 将这次瞬时等待当成真实故障调用 `_hold()`，置 `stop_latched=True`、推进 `revoked_goal_seq` 且递增 `live_job_epoch`。在飞 worker 结果随后被 epoch 守卫丢弃，桥永久停在 `E_TRAV_LIVE_HOLD`（失败基线证据：`evidence/failure/`、`evidence/trace_comparison.json`）。
-- 失败基线读数：`local_status` 共 17213 条，其中 `E_TRAV_LIVE_HOLD` 16933 条；track 只到 ros 14.605 s，非零命令止于 14.733 s，此后 `E_TRAV_LIVE_HOLD` 连续 14.740→182.965 s（168.225 s，16853 条）直到超时；`carrier_final=[2.663,1.082,0.22]`，`local_arrived=false`、`carrier_at_local_goal=false`、`validation_error="unexpected app subprocess return code: 6"`。10 MB 失败 trace 未复制入仓，原路径与 sha256 记在 `trace_comparison.json`（`4a8d3a7a…ce1`）。
+- 失败基线读数：`local_status` 共 17213 条，其中 `E_TRAV_LIVE_HOLD` 16933 条；track 只到 ros 14.605 s，非零命令止于 14.733 s，此后 `E_TRAV_LIVE_HOLD` 连续 14.740→182.965 s（168.225 s，16853 条）直到超时；`carrier_final=[2.663,1.082,0.22]`，`local_arrived=false`、`carrier_at_local_goal=false`、`validation_error="unexpected app subprocess return code: 6"`。10 MB 失败 trace 未复制入仓，原路径见 `evidence/failure/fail.result.json` 的 `files.trace`，sha256 记在 `trace_comparison.json`（`4a8d3a7a…ce1`）。
 
 ## 2. 实现
 
@@ -35,14 +35,14 @@
 ## 4. x86 two_floor_upstairs 仿真验证
 
 - 窗口 `T20261219-BT-upstairs`（`two_floor_nav case=upstairs orchestrator=bt`），`sim-viz` 容器内 headless、`--algorithm pct --local scan_planner --bt-tree navigate_with_planner.xml --execute`，启用同一 `open.x86_sim.v1.json` 视图、`lite3_robot_v2.json` profile、`lite3_x86_sim_policy.json` 策略与 `--traversability-scenario two_floor_nav`；仅输出目录改为 `data/console/scenario_runs/run-20261223-144151-t06r1`（完整命令见 `evidence/runtime/run_command.txt`）。
-- 通过读数：`result.json ok=true, preflight_rc=0, app_rc=0, validation.ok=true, validation_error=null`；`sim_final.log SIM_RC=0`；六项 checks 全 true（`local_arrived=true`、`carrier_at_local_goal=true`）；`local_trajectory.reason=arrived`，到达时间 40.444 s；`carrier_final=[-5.82786,1.09984,1.1]`；trace 8193 events，`capture_ok=true`，无错误。
+- 通过读数：`pass.result.json ok=true, preflight_rc=0, app_rc=0, validation.ok=true`；`sim_final.log` 第 2 行 `validation_error=null` 且 `SIM_RC=0`；六项 checks 全 true（`local_arrived=true`、`carrier_at_local_goal=true`）；`local_trajectory.reason=arrived`，到达时间 40.444 s；`carrier_final=[-5.82786,1.09984,1.1]`；trace 8193 events，`capture_ok=true`，无错误。
 - 轨迹对照（`evidence/trace_comparison.json`）：`E_TRAV_LIVE_HOLD` 共 97 条，仅 7 段短瞬态（启动等待 0.387 s + 运行中 6 段均为 ≤0.101 s，最晚到 37.643 s），每段后恢复 `track`；`track` 1429 条（6.243→40.447 s），非零命令 1624 条（6.584→40.434 s），`arrived` 21 条（40.450→40.646 s）；不再出现失败基线的永久锁存。
 - 证据：`evidence/runtime/`（结果摘要、app、preflight、2.0 MB trace、桥日志、run_command）；失败对照 `evidence/failure/`（结果、app、live、桥日志、Console 元数据）。
 
 ## 5. 固定工作区构建与安装哈希
 
 - `python3 scripts/dev/dev.py build` rc=0，固定工作区 `/data/ros1-slam/ws/install` 重建完成；日志尾部见 `evidence/build_tail.txt`。
-- 源码与两个安装副本 sha256 逐项一致：`cf911e31cb96c4124cf78751af64bfd562fbdba35383f3299a0f96e1313682d4`（`evidence/install_hash_check.txt`）；仿真实际使用该安装副本。
+- 源码与两个安装副本 sha256 逐项一致：`cf911e31cb96c4124cf78751af64bfd562fbdba35383f3299a0f96e1313682d4`（`evidence/install_hash_check.txt`）；仿真实际使用该安装副本。固定工作区宿主机路径 `/data/ros1-slam/ws/install` 对应容器内 `/opt/ros1-slam/ws/install`（构建日志 `evidence/build_tail.txt` 使用容器内路径）。
 
 ## 6. 残余与边界
 
