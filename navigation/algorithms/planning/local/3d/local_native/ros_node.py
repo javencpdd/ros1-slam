@@ -240,10 +240,13 @@ def accept_reference(shared, payload, channel_type, now, config=None):
     现场与负控都抓不到。因此拒绝时同时写 `reference_error` / `reference_error_at`，
     该字段只由本函数维护，规划循环不覆盖；接受成功时清空。
     """
-    def reject(code):
-        shared.update(last_error=code, reference_error=code, reference_error_at=now)
+    def reject(code, detail=None):
+        route_execution.clear_pending(shared)
+        shared.update(last_error=code, reference_error=code, reference_error_at=now,
+                      reference_error_detail=detail or code)
         return False
 
+    route_execution.clear_pending(shared)
     if not isinstance(payload, dict):
         return reject('E_LOCAL_REFERENCE_MALFORMED')
     type_id = payload.get('type_id')
@@ -355,12 +358,19 @@ def drop_task_on_pose_invalid(shared, now_wall, threshold_s):
     if shared.get('goal') is None and shared.get('stop_latched'):
         return False                      # 已经作废过，别反复推代次
     # ★把当前任务记为已撤销★：之后任何 <= 它的 mission 都不许复活（与 seq/时间戳无关）
+    had_pending = shared.get('pending_route') is not None
+    route_execution.clear_pending(shared)
     shared['revoked_mission'] = max(int(shared.get('revoked_mission', -1)),
                                     int(shared.get('mission_id', 0)))
     shared.update(goal=None, result=None, result_generation=-1,
                   stop_latched=True, stop_reason='E_LOCAL_LOCALIZATION_LOST',
                   generation=shared['generation'] + 1,
                   cancel_requested=True, last_error='E_LOCAL_LOCALIZATION_LOST')
+    if had_pending:
+        shared.update(
+            reference_error='E_LOCAL_LOCALIZATION_LOST',
+            reference_error_at=rospy.get_time(),
+            reference_error_detail='localization_lost_while_pending')
     return True
 
 
@@ -544,6 +554,9 @@ def main():
     route_min_goal_m = float(rospy.get_param('~route_min_goal_m', 0.0))
     if not math.isfinite(route_min_goal_m) or route_min_goal_m < 0.0:
         raise ValueError('route_min_goal_m must be finite non-negative')
+    live_pending_max_s = float(rospy.get_param('~live_pending_max_s', 5.0))
+    if not math.isfinite(live_pending_max_s) or live_pending_max_s <= 0.0:
+        raise ValueError('live_pending_max_s must be finite positive')
     if require_live_terrain and traversability_view is None:
         raise ValueError('require_live_terrain requires traversability_view_json')
     shared.update(route_execution=execute_route, route_capability=route_capability,
@@ -701,7 +714,15 @@ def main():
         with lock:
             shared.update(localization_ok=msg.data, localization_at=time.monotonic())
             if not msg.data:
+                had_pending = shared.get('pending_route') is not None
+                route_execution.clear_pending(shared)
                 shared.update(result=None, generation=shared['generation'] + 1)
+                if had_pending:
+                    shared.update(
+                        last_error='E_LOCAL_LOCALIZATION_LOST',
+                        reference_error='E_LOCAL_LOCALIZATION_LOST',
+                        reference_error_at=rospy.get_time(),
+                        reference_error_detail='localization_lost_while_pending')
                 plan_wake.set()
 
     def on_cancel(msg):
@@ -714,6 +735,7 @@ def main():
             # ★取消＝任务撤销★：把当前 mission 记入撤销线，之后任何 revision 都不许复活
             shared['revoked_mission'] = max(int(shared.get('revoked_mission', -1)),
                                             int(shared.get('mission_id', 0)))
+            route_execution.cancel_pending(shared, rospy.get_time())
             shared.update(cancel_requested=True, cancel_seq=seq, cancel_reason=reason,
                           goal=None, result=None,
                           generation=shared['generation'] + 1,
@@ -731,9 +753,17 @@ def main():
                 plan_wake.set()
             return
         with lock:
+            had_pending = shared.get('pending_route') is not None
             shared.update(map=value, map_version=value.get('map_version'),
                           generation=shared['generation'] + 1, result=None,
                           last_error='ok')
+            if had_pending:
+                route_execution.clear_pending(shared)
+                shared.update(
+                    last_error='E_LOCAL_REFERENCE_MAP',
+                    reference_error='E_LOCAL_REFERENCE_MAP',
+                    reference_error_at=rospy.get_time(),
+                    reference_error_detail='map_changed_while_pending')
             plan_wake.set()
 
     if map_topic:
@@ -801,7 +831,7 @@ def main():
                 lease = max(max_age, float(validity['max_age_s']))
             return lease
 
-        def _apply_live_result_locked(result):
+        def _apply_live_result_locked(result, elapsed_ms=None):
             evaluation = result['evaluation']
             lease = _live_lease(result.get('validity'))
             received_wall = time.monotonic()
@@ -814,6 +844,18 @@ def main():
                 shared['live_runtime'] = runtime
                 shared['live_wall_at'] = received_wall
                 shared['live_wall_lease'] = lease
+                shared['live_evaluation_ms'] = (
+                    round(float(elapsed_ms), 3) if isinstance(elapsed_ms, (int, float)) else None)
+                shared['live_evaluate_calls'] = result.get('evaluate_calls')
+                shared['live_reused'] = result.get('reused')
+                if evaluation.get('status') == 'ready':
+                    shared['live_seen_ready'] = True
+                    shared['live_last_error'] = None
+                    shared['live_last_error_detail'] = None
+                else:
+                    reason = evaluation.get('reason') or 'not_ready'
+                    shared['live_last_error'] = reason
+                    shared['live_last_error_detail'] = evaluation.get('fault_reason') or reason
 
         def _apply_live_error_locked(error):
             code = getattr(error, 'code', 'E_TRAV_LIVE_INVALID')
@@ -822,14 +864,17 @@ def main():
             with lock:
                 shared['live_evaluation'] = {'status': 'hold', 'reason': code}
                 shared['live_runtime'] = None
+                shared['live_last_error'] = code
+                shared['live_last_error_detail'] = str(error)
 
         def _handle_heartbeat_locked(raw, now):
+            started = time.monotonic()
             try:
                 result = live_feed.on_heartbeat(raw, now)
             except Exception as error:  # noqa: BLE001
                 _apply_live_error_locked(error)
                 return
-            _apply_live_result_locked(result)
+            _apply_live_result_locked(result, (time.monotonic() - started) * 1000.0)
 
         def on_live_snapshot(message):
             try:
@@ -839,6 +884,8 @@ def main():
                     shared['live_evaluation'] = {
                         'status': 'hold', 'reason': 'E_TRAV_OBSERVATION_INVALID'}
                     shared['live_runtime'] = None
+                    shared['live_last_error'] = 'E_TRAV_OBSERVATION_INVALID'
+                    shared['live_last_error_detail'] = str(error)
                 return
             with live_feed_lock:
                 try:
@@ -849,13 +896,16 @@ def main():
                 pending = live_feed.pending_heartbeat
                 result = None
                 pending_error = None
+                elapsed_ms = None
                 if pending is not None:
+                    started = time.monotonic()
                     try:
                         result = live_feed.on_heartbeat(pending, rospy.get_time())
+                        elapsed_ms = (time.monotonic() - started) * 1000.0
                     except Exception as error:  # noqa: BLE001
                         pending_error = error
                 if result is not None:
-                    _apply_live_result_locked(result)
+                    _apply_live_result_locked(result, elapsed_ms)
                 elif pending_error is not None and not getattr(
                         pending_error, 'stale_replay', False):
                     _apply_live_error_locked(pending_error)
@@ -866,6 +916,8 @@ def main():
                         shared['live_runtime'] = None
                         shared['live_wall_at'] = -1e100
                         shared['live_wall_lease'] = 0.0
+                        shared['live_last_error'] = 'awaiting_heartbeat'
+                        shared['live_last_error_detail'] = 'snapshot received; heartbeat pending'
 
         def _legacy_live_observation(raw, now):
             try:
@@ -873,10 +925,12 @@ def main():
                     traversability_view, raw, now=now, validated=True)
             except Exception as error:  # noqa: BLE001
                 with lock:
+                    code = getattr(error, 'code', 'E_TRAV_LIVE_INVALID')
                     shared['live_evaluation'] = {
-                        'status': 'hold',
-                        'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
+                        'status': 'hold', 'reason': code}
                     shared['live_runtime'] = None
+                    shared['live_last_error'] = code
+                    shared['live_last_error_detail'] = str(error)
                 return
             validity = raw.get('validity') if isinstance(raw, dict) else None
             lease = _live_lease(validity)
@@ -889,15 +943,27 @@ def main():
                 shared['live_runtime'] = runtime
                 shared['live_wall_at'] = received_wall
                 shared['live_wall_lease'] = lease
+                shared['live_evaluate_calls'] = 1
+                shared['live_reused'] = False
+                if evaluation.get('status') == 'ready':
+                    shared['live_seen_ready'] = True
+                    shared['live_last_error'] = None
+                    shared['live_last_error_detail'] = None
+                else:
+                    reason = evaluation.get('reason') or 'not_ready'
+                    shared['live_last_error'] = reason
+                    shared['live_last_error_detail'] = evaluation.get('fault_reason') or reason
 
         def on_live_observation(message):
             try:
                 raw = json.loads(message.data)
-            except Exception:  # noqa: BLE001
+            except Exception as error:  # noqa: BLE001
                 with lock:
                     shared['live_evaluation'] = {
                         'status': 'hold', 'reason': 'E_TRAV_OBSERVATION_INVALID'}
                     shared['live_runtime'] = None
+                    shared['live_last_error'] = 'E_TRAV_OBSERVATION_INVALID'
+                    shared['live_last_error_detail'] = str(error)
                 return
             if isinstance(raw, dict) and raw.get('schema') == live_module.HEARTBEAT_SCHEMA:
                 with live_feed_lock:

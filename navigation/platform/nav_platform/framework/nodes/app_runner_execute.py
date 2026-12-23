@@ -80,6 +80,50 @@ class LiveFixturePublisher:
         return {'snapshot': snapshot_message, 'heartbeat': heartbeat}
 
 
+LIVE_READY_WAIT_S = 10.0
+
+
+def live_ready_status(status):
+    """Return the local live-observation diagnostics once ready for dispatch."""
+    if not isinstance(status, dict):
+        return None
+    live = status.get('live')
+    if not isinstance(live, dict) or live.get('ready') is not True:
+        return None
+    seq = live.get('heartbeat_seq')
+    if isinstance(seq, bool) or not isinstance(seq, int) or seq < 1:
+        return None
+    return live
+
+
+def wait_live_ready(state, publish, timeout_s=LIVE_READY_WAIT_S,
+                    clock=time.monotonic, sleep=time.sleep):
+    """Bounded state-driven readiness gate before dispatching simulation goals."""
+    try:
+        limit = float(timeout_s)
+    except (TypeError, ValueError):
+        limit = LIVE_READY_WAIT_S
+    if not (limit > 0.0):
+        limit = LIVE_READY_WAIT_S
+    started = clock()
+    last_live = None
+    while True:
+        publish()
+        status = state.get('local_status') if isinstance(state, dict) else None
+        if isinstance(status, dict) and isinstance(status.get('live'), dict):
+            last_live = dict(status['live'])
+        live = live_ready_status(status)
+        if live is not None:
+            return {'ok': True, 'waited_s': round(clock() - started, 3),
+                    'live': dict(live)}
+        waited = clock() - started
+        if waited >= limit:
+            return {'ok': False, 'waited_s': round(waited, 3),
+                    'reason': 'live_observation_not_ready',
+                    'live': last_live or {}}
+        sleep(.05)
+
+
 def _mission_token(value):
     """任务 id → 合法身份串 [A-Za-z0-9_.:-]{1,64}。
 
@@ -161,16 +205,37 @@ def local_failfast(tracker, status, now, grace_s=LOCAL_FAILFAST_GRACE_S):
         tracker.update(reason='', since=0.0)
         return None
     reason = str(status.get('reason') or '')
-    if reason not in LOCAL_FAILFAST_REASONS or not status.get('stop'):
+    reference = str(status.get('reference_error') or '')
+    pending = bool(status.get('reference_pending'))
+    key = ''
+    detail = None
+    label = reason
+    if reason in LOCAL_FAILFAST_REASONS and status.get('stop'):
+        key = reason
+        detail = status.get('detail')
+    elif reference and status.get('stop') and not pending:
+        key = 'reference:' + reference
+        label = reference
+        detail = (status.get('reference_error_detail') or status.get('detail')
+                  or status.get('last_error'))
+    if not key:
         tracker.update(reason='', since=0.0)
         return None
-    if tracker.get('reason') != reason:
-        tracker.update(reason=reason, since=now)
+    if tracker.get('reason') != key:
+        tracker.update(reason=key, since=now)
         return None
     if now - float(tracker.get('since') or 0.0) < grace_s:
         return None
-    detail = status.get('detail')
-    return 'local planner refused: %s%s' % (reason, (' | ' + str(detail)) if detail else '')
+    error = 'local planner refused: %s%s' % (label, (' | ' + str(detail)) if detail else '')
+    live = status.get('live') if isinstance(status.get('live'), dict) else None
+    if live:
+        parts = []
+        for field in ('subreason', 'error', 'heartbeat_seq', 'evaluation_ms'):
+            if live.get(field) is not None:
+                parts.append('%s=%s' % (field, live.get(field)))
+        if parts:
+            error += ' | live ' + ' '.join(parts)
+    return error
 
 
 def assembly_failed(assembly, result):
@@ -623,6 +688,20 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
             return message
         time.sleep(1.0)
         publish_live_fixture()
+        if fixture_inputs and traversability_view:
+            dispatcher_started = time.monotonic()
+            wait_s = os.environ.get('NAV_LIVE_READY_WAIT_S', str(LIVE_READY_WAIT_S))
+            readiness = wait_live_ready(state, publish_live_fixture, timeout_s=wait_s)
+            readiness['wall_s'] = round(time.monotonic() - dispatcher_started, 3)
+            result['live_ready_dispatch'] = readiness
+            if not readiness.get('ok'):
+                live = readiness.get('live') or {}
+                raise RuntimeError(
+                    'live terrain observation not ready before dispatch: '
+                    'subreason=%s error=%s heartbeat_seq=%s evaluation_ms=%s waited=%.2fs'
+                    % (live.get('subreason'), live.get('error'),
+                       live.get('heartbeat_seq'), live.get('evaluation_ms'),
+                       float(readiness.get('waited_s') or 0.0)))
         start_pub.publish(signed(start))
         if not interactive:
             if len(mission_goals) > 1:

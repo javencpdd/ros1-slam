@@ -52,6 +52,78 @@ class AppHealthTests(unittest.TestCase):
         self.assertIsNone(app_runner.local_failfast(tracker, view_status, 20.0))
         self.assertIsNotNone(app_runner.local_failfast(tracker, view_status, 22.0))
 
+    def test_pending_reference_waits_and_terminal_reference_fails_fast(self):
+        tracker = {'reason': '', 'since': 0.0}
+        pending = {'reason': 'E_LOCAL_NOT_READY', 'stop': True,
+                   'reference_error': 'E_TRAV_LIVE_HOLD',
+                   'reference_pending': True,
+                   'reference_error_detail': 'pending:E_TRAV_LIVE_SNAPSHOT_MISSING',
+                   'live': {'subreason': 'E_TRAV_LIVE_SNAPSHOT_MISSING',
+                            'heartbeat_seq': None, 'evaluation_ms': None}}
+        self.assertIsNone(app_runner.local_failfast(tracker, pending, 10.0))
+        self.assertIsNone(app_runner.local_failfast(tracker, pending, 13.0))
+        terminal = {'reason': 'E_LOCAL_NOT_READY', 'stop': True,
+                    'reference_error': 'E_TRAV_LIVE_HOLD',
+                    'reference_pending': False,
+                    'reference_error_detail': 'pending_timeout:awaiting_heartbeat',
+                    'live': {'subreason': 'awaiting_heartbeat',
+                             'heartbeat_seq': 7, 'evaluation_ms': 312.3}}
+        self.assertIsNone(app_runner.local_failfast(tracker, terminal, 14.0))
+        self.assertIsNone(app_runner.local_failfast(tracker, terminal, 15.5))
+        error = app_runner.local_failfast(tracker, terminal, 16.0)
+        self.assertIn('E_TRAV_LIVE_HOLD', error)
+        self.assertIn('pending_timeout:awaiting_heartbeat', error)
+        self.assertIn('subreason=awaiting_heartbeat', error)
+        self.assertIn('heartbeat_seq=7', error)
+        self.assertIn('evaluation_ms=312.3', error)
+
+    def test_wait_live_ready_success_and_bounded_timeout(self):
+        now = [0.0]
+
+        def clock():
+            return now[0]
+
+        def sleep(seconds):
+            now[0] += seconds
+
+        state = {}
+        publish_calls = []
+
+        def publish_ready():
+            publish_calls.append(now[0])
+            if len(publish_calls) >= 3:
+                state['local_status'] = {
+                    'live': {'ready': True, 'heartbeat_seq': 2,
+                             'evaluation_ms': 12.5, 'subreason': 'ok'}}
+
+        result = app_runner.wait_live_ready(
+            state, publish_ready, timeout_s=10.0, clock=clock, sleep=sleep)
+        self.assertTrue(result['ok'], result)
+        self.assertEqual(result['live']['heartbeat_seq'], 2)
+        self.assertEqual(len(publish_calls), 3)
+        self.assertAlmostEqual(result['waited_s'], 0.1, places=6)
+
+        now[0] = 0.0
+        calls = []
+
+        def publish_never():
+            calls.append(now[0])
+            state['local_status'] = {
+                'live': {'ready': True, 'heartbeat_seq': 0,
+                         'subreason': 'missing_seq'}}
+
+        result = app_runner.wait_live_ready(
+            state, publish_never, timeout_s=0.12, clock=clock, sleep=sleep)
+        self.assertFalse(result['ok'])
+        self.assertEqual(result['reason'], 'live_observation_not_ready')
+        self.assertGreaterEqual(result['waited_s'], 0.12)
+        self.assertGreater(len(calls), 1)
+        self.assertEqual(result['live'].get('subreason'), 'missing_seq')
+        self.assertIsNone(app_runner.live_ready_status(
+            {'live': {'ready': True, 'heartbeat_seq': 0}}))
+        self.assertEqual(app_runner.live_ready_status(
+            {'live': {'ready': True, 'heartbeat_seq': 3}})['heartbeat_seq'], 3)
+
     def test_poll_exception_is_preserved_for_execute_error_handler(self):
         assembly = mock.Mock()
         assembly.health.side_effect = RuntimeError('health transport')

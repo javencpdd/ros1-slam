@@ -13,7 +13,7 @@ from pathlib import Path
 import json
 
 import local_native as native
-from route_execution import check_active_route
+from route_execution import check_active_route, live_diagnostics
 from contact_egress import ContactEgress, simulation_contact_egress
 from ros_node_signals import (NON_LATCHING, feedback_at, feedback_uncertainty,
                               freshness, _local_pose_reason, stop_reason, task_arrival)
@@ -323,6 +323,8 @@ class LocalControl:
                                                if str(snapshot.get('last_error') or '')
                                                .startswith('E_LOCAL_REFERENCE') else None)),
                           reference_error_at=snapshot.get('reference_error_at'),
+                          reference_error_detail=snapshot.get('reference_error_detail'),
+                          reference_pending=bool(snapshot.get('reference_pending')),
                           mission_id=snapshot.get('mission_id'),
                           plan_ref_source=snapshot.get('plan_ref_source'),
                           task_complete=bool(snapshot.get('task_complete')),
@@ -335,6 +337,10 @@ class LocalControl:
             status['cancel'] = {'requested': bool(snapshot.get('cancel_requested')),
                                 'seq': snapshot.get('cancel_seq'),
                                 'reason': snapshot.get('cancel_reason')}
+            try:
+                status['live'] = live_diagnostics(snapshot, now=latest_ros, wall_now=latest_wall)
+            except Exception as _live_error:  # noqa: BLE001
+                status['live'] = {'error': 'diagnostics_failed', 'detail': str(_live_error)}
             # 诊断：三路输入的实时年龄（与 freshness 同一判据面），只在 freshness
             # 拒发时暴露哪个输入陈旧、陈旧多少。纯浮点运算，不引入新异常路径。
             if final_reason or reason:

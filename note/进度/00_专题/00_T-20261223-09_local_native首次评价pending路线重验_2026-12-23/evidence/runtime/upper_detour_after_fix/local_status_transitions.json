@@ -1,0 +1,181 @@
+{
+ "run_id": "run-20261223-201948-dd941c",
+ "transitions": [
+  {
+   "t": 2.252,
+   "reason": "E_LOCAL_OBSTACLES_STALE",
+   "detail": null,
+   "reference_error": null,
+   "reference_error_detail": null,
+   "reference_pending": false,
+   "live": {
+    "ready": false,
+    "error": "E_TRAV_LIVE_MISSING",
+    "subreason": "no_evaluation",
+    "evaluation_status": null,
+    "evaluation_reason": null,
+    "heartbeat_seq": null,
+    "evaluation_ms": null,
+    "evaluate_calls": null,
+    "seen_ready": false,
+    "pending": false,
+    "pending_age_s": null,
+    "pending_detail": null
+   }
+  },
+  {
+   "t": 3.5060000000000002,
+   "reason": "E_LOCAL_NOT_READY",
+   "detail": null,
+   "reference_error": null,
+   "reference_error_detail": null,
+   "reference_pending": false,
+   "live": {
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 1,
+    "evaluation_ms": 130.097,
+    "evaluate_calls": 1,
+    "seen_ready": true,
+    "pending": false,
+    "pending_age_s": null,
+    "pending_detail": null
+   }
+  },
+  {
+   "t": 3.982,
+   "reason": "E_LOCAL_NO_TRAJECTORY",
+   "detail": null,
+   "reference_error": null,
+   "reference_error_detail": null,
+   "reference_pending": false,
+   "live": {
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 1,
+    "evaluation_ms": 130.097,
+    "evaluate_calls": 1,
+    "seen_ready": true,
+    "pending": false,
+    "pending_age_s": null,
+    "pending_detail": null
+   }
+  },
+  {
+   "t": 4.161,
+   "reason": "E_LOCAL_NO_ROUTE",
+   "detail": "E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon | start=(-4.5, -3.0, 1.1) goal=(-4.9, -2.5, 1.1) now=3.982 obs=0",
+   "reference_error": null,
+   "reference_error_detail": null,
+   "reference_pending": false,
+   "live": {
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 2,
+    "evaluation_ms": 0.257,
+    "evaluate_calls": 1,
+    "seen_ready": true,
+    "pending": false,
+    "pending_age_s": null,
+    "pending_detail": null
+   }
+  },
+  {
+   "t": 4.187,
+   "reason": "E_LOCAL_NO_ROUTE",
+   "detail": "E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon | start=(-4.5, -3.0, 1.1) goal=(-4.9, -2.5, 1.1) now=4.133 obs=0",
+   "reference_error": null,
+   "reference_error_detail": null,
+   "reference_pending": false,
+   "live": {
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 2,
+    "evaluation_ms": 0.257,
+    "evaluate_calls": 1,
+    "seen_ready": true,
+    "pending": false,
+    "pending_age_s": null,
+    "pending_detail": null
+   }
+  },
+  {
+   "t": 4.212,
+   "reason": "E_LOCAL_NO_ROUTE",
+   "detail": "E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon | start=(-4.5, -3.0, 1.1) goal=(-4.9, -2.5, 1.1) now=4.160 obs=0",
+   "reference_error": null,
+   "reference_error_detail": null,
+   "reference_pending": false,
+   "live": {
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 2,
+    "evaluation_ms": 0.257,
+    "evaluate_calls": 1,
+    "seen_ready": true,
+    "pending": false,
+    "pending_age_s": null,
+    "pending_detail": null
+   }
+  },
+  {
+   "t": 4.237,
+   "reason": "E_LOCAL_NO_ROUTE",
+   "detail": "E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon | start=(-4.5, -3.0, 1.1) goal=(-4.9, -2.5, 1.1) now=4.184 obs=0",
+   "reference_error": null,
+   "reference_error_detail": null,
+   "reference_pending": false,
+   "live": {
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 2,
+    "evaluation_ms": 0.257,
+    "evaluate_calls": 1,
+    "seen_ready": true,
+    "pending": false,
+    "pending_age_s": null,
+    "pending_detail": null
+   }
+  },
+  {
+   "t": 4.277,
+   "reason": "E_LOCAL_NO_ROUTE",
+   "detail": "E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon | start=(-4.5, -3.0, 1.1) goal=(-4.9, -2.5, 1.1) now=4.212 obs=0",
+   "reference_error": null,
+   "reference_error_detail": null,
+   "reference_pending": false,
+   "live": {
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 2,
+    "evaluation_ms": 0.257,
+    "evaluate_calls": 1,
+    "seen_ready": true,
+    "pending": false,
+    "pending_age_s": null,
+    "pending_detail": null
+   }
+  }
+ ]
+}

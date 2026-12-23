@@ -1,4 +1,5 @@
 """Execute a finite Support Route using the existing local-planner goal seam."""
+import copy
 import math
 import time
 from pathlib import Path
@@ -19,8 +20,10 @@ except ModuleNotFoundError:  # 源码树直跑：按标记找仓根，不数层�
     import route_contract
 
 
-def _reject(shared, code, now):
-    shared.update(last_error=code, reference_error=code, reference_error_at=now)
+def _reject(shared, code, now, detail=None):
+    clear_pending(shared)
+    shared.update(last_error=code, reference_error=code, reference_error_at=now,
+                  reference_error_detail=detail or code)
     return False
 
 
@@ -89,6 +92,137 @@ def _view_error(route, shared, mapping, now=None):
     return None
 
 
+def _live_runtime(shared, evaluation):
+    runtime = shared.get('live_runtime')
+    wall_at = shared.get('live_wall_at')
+    if runtime is None and isinstance(evaluation, dict):
+        runtime = {
+            'source_stamp': evaluation.get('observation_stamp'),
+            'received_wall': (wall_at if isinstance(wall_at, (int, float))
+                              and not isinstance(wall_at, bool) and wall_at > 0
+                              else time.monotonic()),
+            'evaluated_at': evaluation.get('evaluated_at'),
+            'evaluation_wall_at': evaluation.get('evaluated_wall_at'),
+            'validity': evaluation.get('observation_validity'),
+            'observation_id': evaluation.get('observation_id'),
+            'frame': ((shared.get('traversability_view') or {}).get('source') or {}).get('support_map', {}).get('frame'),
+            'map_id': ((shared.get('traversability_view') or {}).get('source') or {}).get('support_map', {}).get('map_id'),
+            'map_version': ((shared.get('traversability_view') or {}).get('source') or {}).get('support_map', {}).get('map_version'),
+            'unknown_policy': 'keep_unknown',
+            'capability_version': ((shared.get('traversability_view') or {}).get('capability') or {}).get('capability_version'),
+            'tf': None,
+            'publisher_generation': evaluation.get('publisher_generation'),
+            'snapshot_digest': evaluation.get('snapshot_digest'),
+            'snapshot_version': evaluation.get('snapshot_version'),
+            'heartbeat_seq': evaluation.get('heartbeat_seq'),
+        }
+    return runtime
+
+
+def _live_lease_value(lease):
+    if isinstance(lease, (int, float)) and not isinstance(lease, bool) and lease > 0:
+        return lease
+    return None
+
+
+def _runtime_subreason(evaluation, runtime, now, runtime_error):
+    if not isinstance(evaluation, dict):
+        return 'no_evaluation'
+    if runtime_error == 'E_TRAV_LIVE_HOLD' and isinstance(evaluation, dict) \
+            and evaluation.get('status') != 'ready':
+        return str(evaluation.get('reason') or 'not_ready')
+    if isinstance(runtime, dict):
+        for key in ('fault_reason',):
+            if runtime.get(key):
+                return str(runtime[key])
+        for key in ('stale', 'packet_lost', 'clock_regressed'):
+            if runtime.get(key) is True:
+                return key
+        validity = runtime.get('validity')
+        stamp = runtime.get('source_stamp')
+        if isinstance(validity, dict) and 'max_age_s' in validity \
+                and isinstance(stamp, (int, float)) and not isinstance(stamp, bool) \
+                and isinstance(now, (int, float)) and not isinstance(now, bool) \
+                and math.isfinite(float(stamp)) and math.isfinite(float(now)):
+            age = float(now) - float(stamp)
+            if age > float(validity.get('max_age_s') or 0.0) + 1e-9:
+                return 'observation_expired'
+            if age < -0.5:
+                return 'observation_from_future'
+    if isinstance(evaluation, dict) and evaluation.get('reason') \
+            and evaluation.get('reason') != 'ready':
+        return str(evaluation.get('reason'))
+    return runtime_error or 'ready'
+
+
+def live_diagnostics(shared, now=None, wall_now=None, route=None):
+    """Return structured live-observation readiness diagnostics for status/trace."""
+    view = shared.get('traversability_view')
+    evaluation = shared.get('live_evaluation')
+    runtime = _live_runtime(shared, evaluation)
+    if wall_now is None:
+        wall_now = time.monotonic()
+    runtime_error = None
+    if shared.get('require_live_terrain'):
+        try:
+            from navigation_traversability.live import live_runtime_error
+        except ModuleNotFoundError:
+            runtime_error = 'E_TRAV_LIVE_MISSING'
+        else:
+            runtime_error = live_runtime_error(
+                view, evaluation, runtime, now, wall_now,
+                wall_lease=_live_lease_value(shared.get('live_wall_lease')))
+    ready = bool(
+        shared.get('require_live_terrain')
+        and view is not None and isinstance(evaluation, dict)
+        and evaluation.get('status') == 'ready' and runtime_error is None)
+    subreason = _runtime_subreason(evaluation, runtime, now, runtime_error)
+    if not shared.get('require_live_terrain'):
+        subreason = 'not_configured'
+    elif runtime_error is None and not ready:
+        subreason = 'not_ready'
+    heartbeat_seq = None
+    if isinstance(runtime, dict):
+        heartbeat_seq = runtime.get('heartbeat_seq')
+    if heartbeat_seq is None and isinstance(evaluation, dict):
+        heartbeat_seq = evaluation.get('heartbeat_seq')
+    pending = shared.get('pending_route')
+    pending_at = shared.get('pending_route_at')
+    pending_age = None
+    if pending is not None and isinstance(pending_at, (int, float)) \
+            and isinstance(now, (int, float)) and math.isfinite(float(now)) \
+            and math.isfinite(float(pending_at)):
+        pending_age = round(float(now) - float(pending_at), 3)
+    return {
+        'configured': bool(shared.get('require_live_terrain')),
+        'ready': ready,
+        'error': runtime_error,
+        'subreason': subreason,
+        'evaluation_status': evaluation.get('status') if isinstance(evaluation, dict) else None,
+        'evaluation_reason': evaluation.get('reason') if isinstance(evaluation, dict) else None,
+        'heartbeat_seq': heartbeat_seq,
+        'source_stamp': runtime.get('source_stamp') if isinstance(runtime, dict) else None,
+        'evaluated_at': (runtime.get('evaluated_at') if isinstance(runtime, dict)
+                         else (evaluation.get('evaluated_at') if isinstance(evaluation, dict) else None)),
+        'evaluation_wall_at': (runtime.get('evaluation_wall_at') if isinstance(runtime, dict) else None),
+        'evaluation_ms': shared.get('live_evaluation_ms'),
+        'evaluate_calls': shared.get('live_evaluate_calls'),
+        'reused': shared.get('live_reused'),
+        'seen_ready': bool(shared.get('live_seen_ready', False)),
+        'fault_reason': runtime.get('fault_reason') if isinstance(runtime, dict) else None,
+        'stale': bool(runtime.get('stale')) if isinstance(runtime, dict) else False,
+        'packet_lost': bool(runtime.get('packet_lost')) if isinstance(runtime, dict) else False,
+        'clock_regressed': bool(runtime.get('clock_regressed')) if isinstance(runtime, dict) else False,
+        'last_error': shared.get('live_last_error'),
+        'last_error_detail': shared.get('live_last_error_detail'),
+        'pending': pending is not None,
+        'pending_age_s': pending_age,
+        'pending_deadline': shared.get('pending_deadline'),
+        'pending_detail': shared.get('pending_live_detail'),
+        'reference_pending': bool(shared.get('reference_pending')),
+    }
+
+
 def _live_error(route, shared, now=None):
     if not shared.get('require_live_terrain'):
         return None
@@ -101,54 +235,149 @@ def _live_error(route, shared, now=None):
     wall_at = shared.get('live_wall_at')
     lease = shared.get('live_wall_lease')
     try:
-        from navigation_traversability.live import live_route_check, live_runtime_error
+        from navigation_traversability.live import live_runtime_error
     except ModuleNotFoundError:
         return 'E_TRAV_LIVE_MISSING'
-    runtime = shared.get('live_runtime')
-    if runtime is None and isinstance(evaluation, dict):
-        runtime = {
-            'source_stamp': evaluation.get('observation_stamp'),
-            'received_wall': (wall_at if isinstance(wall_at, (int, float))
-                              and not isinstance(wall_at, bool) and wall_at > 0
-                              else time.monotonic()),
-            'evaluated_at': evaluation.get('evaluated_at'),
-            'evaluation_wall_at': evaluation.get('evaluated_wall_at'),
-            'validity': evaluation.get('observation_validity'),
-            'observation_id': evaluation.get('observation_id'),
-            'frame': ((view.get('source') or {}).get('support_map') or {}).get('frame'),
-            'map_id': ((view.get('source') or {}).get('support_map') or {}).get('map_id'),
-            'map_version': ((view.get('source') or {}).get('support_map') or {}).get('map_version'),
-            'unknown_policy': 'keep_unknown',
-            'capability_version': (view.get('capability') or {}).get('capability_version'),
-            'tf': None,
-            'publisher_generation': evaluation.get('publisher_generation'),
-            'snapshot_digest': evaluation.get('snapshot_digest'),
-            'snapshot_version': evaluation.get('snapshot_version'),
-            'heartbeat_seq': evaluation.get('heartbeat_seq'),
-        }
+    runtime = _live_runtime(shared, evaluation)
     runtime_error = live_runtime_error(
         view, evaluation, runtime, now, time.monotonic(),
-        wall_lease=lease if isinstance(lease, (int, float)) and not isinstance(lease, bool)
-        and lease > 0 else None)
+        wall_lease=_live_lease_value(lease))
     if runtime_error:
         return runtime_error
+    code, _detail = _route_cells_error(shared, route, now)
+    return code
+
+
+PENDING_LIVE_REASONS = frozenset((
+    'E_TRAV_LIVE_SNAPSHOT_MISSING',
+    'awaiting_heartbeat',
+    'awaiting_snapshot',
+))
+
+
+def clear_pending(shared):
+    shared.update(pending_route=None, pending_route_at=-1e100,
+                  pending_deadline=None, pending_live_detail=None,
+                  reference_pending=False)
+
+
+def cancel_pending(shared, now=None):
+    had = shared.get('pending_route') is not None
+    clear_pending(shared)
+    if had:
+        shared.update(reference_error=None, reference_error_at=now,
+                      reference_error_detail='cancelled_while_pending')
+    return had
+
+
+def _pending_max_s(shared):
+    value = shared.get('live_pending_max_s', 5.0)
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        seconds = 5.0
+    return seconds if math.isfinite(seconds) and seconds > 0 else 5.0
+
+
+def _store_pending(shared, route, now, code, detail):
+    validity = route.get('validity') or {}
+    deadline = float(now) + _pending_max_s(shared)
+    valid_until = validity.get('valid_until')
+    if isinstance(valid_until, (int, float)) and not isinstance(valid_until, bool) \
+            and math.isfinite(float(valid_until)):
+        deadline = min(deadline, float(valid_until))
+    shared.update(pending_route=copy.deepcopy(route), pending_route_at=now,
+                  pending_deadline=deadline, pending_live_detail=str(detail),
+                  reference_error=code, reference_error_at=now,
+                  reference_error_detail='pending:' + str(detail),
+                  reference_pending=True, last_error=code)
+
+
+def _route_cells_error(shared, route, now):
+    try:
+        from navigation_traversability.live import live_route_check
+    except ModuleNotFoundError:
+        return 'E_TRAV_LIVE_MISSING', 'live_route_check unavailable'
+    view = shared.get('traversability_view')
+    evaluation = shared.get('live_evaluation')
     mapping = shared.get('map') or {}
     res = mapping.get('resolution')
     if not res:
-        return 'E_LOCAL_REFERENCE_MALFORMED'
+        return 'E_LOCAL_REFERENCE_MALFORMED', 'missing map resolution'
     cells = []
     for point in route.get('path') or []:
         xyz = point.get('xyz') or []
         if len(xyz) < 2:
-            return 'E_LOCAL_REFERENCE_MALFORMED'
+            return 'E_LOCAL_REFERENCE_MALFORMED', 'route point missing xyz'
         cells.append((point.get('surface_id'),
                       int(math.floor(float(xyz[0]) / res + 1e-9)),
                       int(math.floor(float(xyz[1]) / res + 1e-9))))
     check = live_route_check(view, evaluation, cells, now=now, validated=True)
     if check.get('ok'):
-        return None
+        return None, None
     reason = str(check.get('reason') or 'E_TRAV_LIVE_HOLD')
-    return reason.split(':', 1)[0] or 'E_TRAV_LIVE_HOLD'
+    code, _sep, detail = reason.partition(':')
+    return code or 'E_TRAV_LIVE_HOLD', detail or (code or 'E_TRAV_LIVE_HOLD')
+
+
+def _live_gate(shared, route, now):
+    """Return (code, detail, recoverable_initial_pending)."""
+    if not shared.get('require_live_terrain'):
+        return None, None, False
+    diag = live_diagnostics(shared, now=now)
+    if diag.get('ready'):
+        return _route_cells_error(shared, route, now) + (False,)
+    evaluation = shared.get('live_evaluation')
+    runtime_error = diag.get('error') or 'E_TRAV_LIVE_HOLD'
+    subreason = str(diag.get('subreason') or 'not_ready')
+    if diag.get('seen_ready'):
+        return runtime_error, subreason, False
+    if not isinstance(evaluation, dict):
+        if shared.get('traversability_view') is not None:
+            return runtime_error, 'no_evaluation', True
+        return runtime_error, subreason, False
+    if evaluation.get('status') != 'ready':
+        reason = str(evaluation.get('reason') or '')
+        faulted = bool(diag.get('fault_reason') or diag.get('stale')
+                       or diag.get('packet_lost') or diag.get('clock_regressed'))
+        if reason in PENDING_LIVE_REASONS and not faulted:
+            return 'E_TRAV_LIVE_HOLD', reason, True
+        if reason.startswith('E_TRAV_'):
+            return reason, reason, False
+        return 'E_TRAV_LIVE_HOLD', reason or subreason, False
+    return runtime_error, subreason, False
+
+
+def retry_pending_route(shared, now, accept_goal, config):
+    """Revalidate the bounded pending route once live evidence advances."""
+    pending = shared.get('pending_route')
+    if pending is None:
+        if shared.get('reference_pending'):
+            shared.update(reference_pending=False)
+        return None
+    deadline = shared.get('pending_deadline')
+    if isinstance(deadline, (int, float)) and not isinstance(deadline, bool) \
+            and math.isfinite(float(deadline)) and now >= float(deadline):
+        validity = pending.get('validity') or {}
+        try:
+            valid_until = float(validity['valid_until'])
+        except (KeyError, TypeError, ValueError):
+            valid_until = None
+        if valid_until is not None and now >= valid_until:
+            _reject(shared, 'E_LOCAL_REFERENCE_EXPIRED', now, 'pending_route_expired')
+        else:
+            detail = shared.get('pending_live_detail') or 'live_pending'
+            _reject(shared, 'E_TRAV_LIVE_HOLD', now, 'pending_timeout:' + str(detail))
+        return shared.get('reference_error')
+    before = shared.get('generation')
+    accepted = accept_route(shared, pending, now, accept_goal, config, internal_retry=True)
+    if accepted:
+        return None
+    if shared.get('generation') != before:
+        return None
+    if shared.get('reference_pending'):
+        return None
+    return shared.get('reference_error')
 
 
 def _point_supported(mapping, point, config):
@@ -230,74 +459,119 @@ def _select_target(shared, route, start_index, pose, config):
     return target_index
 
 
-def accept_route(shared, route, now, accept_goal, config):
+def accept_route(shared, route, now, accept_goal, config, internal_retry=False):
     """Accept the complete v1 object. Route execution is selected by assembly."""
+    pending_before = shared.get('pending_route') if not internal_retry else None
+    if not internal_retry:
+        clear_pending(shared)
     try:
         route_contract.validate_reference_route(route)
     except route_contract.RouteError as error:
         code = getattr(error, 'code', '')
         if isinstance(code, str) and code.startswith(('E_TRAV_', 'E_ROUTE_')):
             if code.startswith('E_TRAV_'):
-                return _reject(shared, code, now)
-        return _reject(shared, 'E_LOCAL_REFERENCE_MALFORMED', now)
+                return _reject(shared, code, now, str(error))
+        return _reject(shared, 'E_LOCAL_REFERENCE_MALFORMED', now, str(error))
     except (KeyError, TypeError, ValueError, OverflowError):
-        return _reject(shared, 'E_LOCAL_REFERENCE_MALFORMED', now)
+        return _reject(shared, 'E_LOCAL_REFERENCE_MALFORMED', now, 'route validation failed')
     if route['backend'] not in ('support', 'pct') or route.get('frame') != 'map':
-        return _reject(shared, 'E_LOCAL_REFERENCE_TYPE', now)
+        return _reject(shared, 'E_LOCAL_REFERENCE_TYPE', now, 'backend/frame mismatch')
     mapping = shared.get('map')
     reason = _map_error(route, mapping)
     if reason:
-        return _reject(shared, reason, now)
+        return _reject(shared, reason, now, reason)
     window = route.get('validity')
     if not window or not float(window['valid_from']) - 0.5 <= now < window['valid_until']:
-        return _reject(shared, 'E_LOCAL_REFERENCE_EXPIRED', now)
+        return _reject(shared, 'E_LOCAL_REFERENCE_EXPIRED', now, 'route validity window')
     view_error = _view_error(route, shared, mapping, now)
     if view_error:
-        return _reject(shared, view_error, now)
-    live_error = _live_error(route, shared, now)
-    if live_error:
-        return _reject(shared, live_error, now)
+        return _reject(shared, view_error, now, view_error)
     if not shared.get('route_execution'):
         if shared.get('require_traversability_view'):
-            return _reject(shared, 'E_LOCAL_ROUTE_REQUIRED', now)
-        shared.update(reference=_status(route, 0), reference_error=None, reference_error_at=now)
+            return _reject(shared, 'E_LOCAL_ROUTE_REQUIRED', now, 'route_execution required')
+        live_code, live_detail, pending = _live_gate(shared, route, now)
+        if live_code:
+            if pending and not internal_retry:
+                _store_pending(shared, route, now, live_code, live_detail)
+                return False
+            if pending and internal_retry:
+                shared.update(pending_live_detail=live_detail,
+                              reference_error_detail='pending:' + live_detail)
+                return False
+            return _reject(shared, live_code, now, live_detail)
+        shared.update(reference=_status(route, 0), reference_error=None,
+                      reference_error_at=now, reference_error_detail=None)
         return True
     if route['capability'] != shared['route_capability']:
-        return _reject(shared, 'E_LOCAL_REFERENCE_CAPABILITY', now)
+        return _reject(shared, 'E_LOCAL_REFERENCE_CAPABILITY', now, 'route capability')
     identity = route['identity']
     sequence = identity['goal_seq']
     if sequence <= 0 or sequence <= shared.get('revoked_mission', -1):
-        return _reject(shared, 'E_LOCAL_TASK_REVOKED', now)
+        return _reject(shared, 'E_LOCAL_TASK_REVOKED', now, 'task revoked')
+    if isinstance(pending_before, dict) and isinstance(pending_before.get('identity'), dict):
+        old_pending = pending_before['identity']
+        try:
+            old_generation = int(old_pending.get('execution_generation', 0))
+            old_sequence = int(old_pending.get('goal_seq', 0))
+            old_revision = int(pending_before.get('revision', 0))
+        except (TypeError, ValueError):
+            old_generation = old_sequence = old_revision = 0
+        if identity['execution_generation'] < old_generation or sequence < old_sequence:
+            return _reject(shared, 'E_LOCAL_STALE_TASK_VERSION', now,
+                           'stale replacement for pending route')
+        if sequence == old_sequence:
+            if (identity != old_pending
+                    or route.get('route_id') != pending_before.get('route_id')):
+                return _reject(shared, 'E_LOCAL_REFERENCE_IDENTITY', now,
+                               'pending route identity mismatch')
+            if route.get('revision', 0) < old_revision or (
+                    route.get('revision') == pending_before.get('revision')
+                    and route != pending_before):
+                return _reject(shared, 'E_LOCAL_STALE_TASK_VERSION', now,
+                               'stale pending route revision')
     previous = shared.get('active_route')
     if previous is not None:
         old = previous['identity']
         if (identity['execution_generation'] < old['execution_generation']
                 or sequence < old['goal_seq']):
-            return _reject(shared, 'E_LOCAL_STALE_TASK_VERSION', now)
+            return _reject(shared, 'E_LOCAL_STALE_TASK_VERSION', now, 'stale task version')
         if (identity['session_id'] != old['session_id']
                 and identity['execution_generation'] <= old['execution_generation']):
-            return _reject(shared, 'E_LOCAL_REFERENCE_IDENTITY', now)
+            return _reject(shared, 'E_LOCAL_REFERENCE_IDENTITY', now, 'route identity')
         if sequence == old['goal_seq']:
             if identity != old or route['route_id'] != previous['route_id']:
-                return _reject(shared, 'E_LOCAL_REFERENCE_IDENTITY', now)
+                return _reject(shared, 'E_LOCAL_REFERENCE_IDENTITY', now, 'route identity')
             if route['revision'] <= previous['revision']:
                 if route == previous:
                     return True
-                return _reject(shared, 'E_LOCAL_STALE_TASK_VERSION', now)
+                return _reject(shared, 'E_LOCAL_STALE_TASK_VERSION', now, 'stale revision')
     if not _point_supported(mapping, route['path'][0], config):
-        return _reject(shared, 'E_LOCAL_REFERENCE_SUPPORT', now)
+        return _reject(shared, 'E_LOCAL_REFERENCE_SUPPORT', now, 'start support')
     min_goal = float(shared.get('route_min_goal_m', 0.0) or 0.0)
     target_index = (_select_target(shared, route, 1, route['path'][0]['xyz'], config)
                     if min_goal > 0 else 0)
     target = route['path'][target_index]
     if not _point_supported(mapping, target, config):
-        return _reject(shared, 'E_LOCAL_REFERENCE_SUPPORT', now)
+        return _reject(shared, 'E_LOCAL_REFERENCE_SUPPORT', now, 'target support')
+    live_code, live_detail, pending = _live_gate(shared, route, now)
+    if live_code:
+        if pending and not internal_retry:
+            _store_pending(shared, route, now, live_code, live_detail)
+            return False
+        if pending and internal_retry:
+            shared.update(pending_live_detail=live_detail,
+                          reference_error_detail='pending:' + live_detail)
+            return False
+        return _reject(shared, live_code, now, live_detail)
     if not accept_goal(shared, tuple(target['xyz']), _metadata(route, target_index)):
-        return False
+        return _reject(shared, shared.get('last_error') or 'E_LOCAL_REFERENCE_IDENTITY',
+                       now, 'goal rejected')
     shared.update(active_route=route, reference=_status(route, 0),
                   route_cursor=0,
                   route_target_index=target_index,
-                  reference_error=None, reference_error_at=now)
+                  reference_error=None, reference_error_at=now,
+                  reference_error_detail=None)
+    clear_pending(shared)
     return True
 
 
@@ -334,6 +608,8 @@ def _stop_route(shared, route, state, reason, now):
 
 def advance_route(shared, config, now, wall_now, max_age, accept_goal):
     """Advance one declared waypoint after fresh 3D feedback confirms its support."""
+    if shared.get('pending_route') is not None:
+        retry_pending_route(shared, now, accept_goal, config)
     route = shared.get('active_route')
     if route is None or shared['reference']['state'] != 'running':
         return
