@@ -447,6 +447,75 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertEqual(self._status(ros)['reason'], 'track')
         self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
+    def test_status_live_diagnostics_not_ready_before_observation(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        live = self._status(ros)['live']
+        self.assertTrue(live['configured'])
+        self.assertFalse(live['ready'])
+        self.assertEqual(live['error'], 'E_TRAV_LIVE_MISSING')
+        self.assertEqual(live['subreason'], 'no_evaluation')
+        self.assertIsNone(live['heartbeat_seq'])
+        self.assertIsNone(live['evaluation_ms'])
+        self.assertFalse(live['seen_ready'])
+
+    def test_status_live_diagnostics_ready_after_snapshot_heartbeat(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        snapshot = self._snapshot_message()
+        self._send_live_protocol(ros, snapshot, _Time.clock[0], 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        live = self._status(ros)['live']
+        self.assertTrue(live['configured'])
+        self.assertTrue(live['ready'])
+        self.assertIsNone(live['error'])
+        self.assertEqual(live['subreason'], 'ok')
+        self.assertEqual(live['evaluation_status'], 'ready')
+        self.assertEqual(live['heartbeat_seq'], 1)
+        self.assertTrue(live['seen_ready'])
+        self.assertIsInstance(live['evaluation_ms'], float)
+        self.assertGreaterEqual(live['evaluation_ms'], 0.0)
+        self.assertEqual(live['evaluate_calls'], 1)
+        self.assertFalse(live['reused'])
+        self.assertFalse(live['pending'])
+
+    def test_status_live_diagnostics_expired_and_fault_hold(self):
+        old = _Time.clock[0]
+        try:
+            ros = self._start_bridge()
+            self._fresh_inputs(ros)
+            snapshot = self._snapshot_message()
+            self._send_live_protocol(ros, snapshot, _Time.clock[0], 1)
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            self.assertTrue(self._status(ros)['live']['ready'])
+            _Time.clock[0] = old + 15.0
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            live = self._status(ros)['live']
+            self.assertFalse(live['ready'])
+            self.assertEqual(live['error'], 'E_TRAV_LIVE_HOLD')
+            self.assertEqual(live['subreason'], 'observation_expired')
+            self.assertEqual(live['heartbeat_seq'], 1)
+
+            ros = self._start_bridge()
+            self._fresh_inputs(ros)
+            snapshot = self._snapshot_message()
+            self._send_live_protocol(ros, snapshot, old, 1)
+            _Time.clock[0] = old + 0.1
+            ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+                self._heartbeat_message(snapshot, _Time.clock[0], 2,
+                                        fault={'clock_regressed': True,
+                                               'fault_reason': 'clock_rollback'}))))
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+            live = self._status(ros)['live']
+            self.assertFalse(live['ready'])
+            self.assertEqual(live['error'], 'E_TRAV_LIVE_HOLD')
+            self.assertEqual(live['subreason'], 'clock_rollback')
+            self.assertTrue(live['clock_regressed'])
+            self.assertEqual(live['heartbeat_seq'], 2)
+        finally:
+            _Time.clock[0] = old
+
     def test_route_identity_monotonic_rejects_older_sequence(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)
@@ -915,6 +984,44 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertNotEqual(bridge._slice_geometry_digest(slices, self.view),
                             bridge._slice_geometry_digest(
                                 [[(0.0, 0.0, 0.0), (0.5, 0.1, 0.0)]], self.view))
+
+    def test_async_live_ready_without_route_not_cancelled_by_blocked_ticks(self):
+        blocking, entered, release = self._patch_slow_heartbeat()
+        ros = self._start_bridge(live_compute_async=True)
+        self._fresh_inputs(ros)
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        snapshot = self._snapshot_message()
+        stamp = _Time.clock[0]
+        ros.subs['/nav/local/terrain_observation_snapshot'](
+            _String(data=json.dumps(snapshot)))
+        time.sleep(0.2)
+        blocking['on'] = True
+        ros.subs['/nav/local/terrain_observation'](_String(data=json.dumps(
+            self._heartbeat_message(snapshot, stamp, 1))))
+        self.assertTrue(entered.wait(1.0))
+        for _ in range(5):
+            self._fresh_inputs(ros)
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.0))
+            status = self._status(ros)
+            self.assertEqual(status['reason'], 'E_TRAV_ROUTE_MISSING')
+            self.assertFalse(status['live']['ready'])
+            self.assertTrue(status['live']['pending'])
+        blocking['on'] = False
+        release.set()
+        deadline = time.monotonic() + 2.0
+        live = None
+        while time.monotonic() < deadline:
+            self._fresh_inputs(ros)
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.0))
+            live = self._status(ros)['live']
+            if live.get('ready'):
+                break
+            time.sleep(0.01)
+        self.assertIsNotNone(live)
+        self.assertTrue(live.get('ready'), live)
+        self.assertEqual(live['heartbeat_seq'], 1)
+        self.assertEqual(live['subreason'], 'ok')
+        self.assertFalse(live['pending'])
 
     def test_async_live_callbacks_do_not_block_and_cancel_wins(self):
         import threading

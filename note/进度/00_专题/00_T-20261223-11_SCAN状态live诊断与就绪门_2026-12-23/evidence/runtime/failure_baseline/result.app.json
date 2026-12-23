@@ -1,0 +1,139 @@
+{
+ "scope": "navigation_app_execute",
+ "app": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/apps/upper_detour_bt.yaml",
+ "layer1_fixture_inputs": true,
+ "ok": false,
+ "map": {
+  "id": "two_floor_nav",
+  "version": 1,
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json",
+  "sha256": "aad2b202b347980dfbaa3df44857c4115682bca442a308d6a10fdd7d1bca90bc"
+ },
+ "task_resolved": {
+  "frame": "map",
+  "goal": {
+   "surface_disambiguation": "explicit_hint",
+   "surface_hint": "upper_floor",
+   "tolerance": {
+    "position_m": 0.2,
+    "source": "operator",
+    "yaw_rad": 0.2
+   },
+   "xyz": [
+    -6.9,
+    -2.9,
+    1.1
+   ],
+   "yaw": 0
+  },
+  "goal_reference": "support_surface",
+  "map": {
+   "map_id": "two_floor_nav",
+   "map_version": 1
+  },
+  "schema_version": 1,
+  "start": {
+   "xyz": [
+    -4.5,
+    -3.0,
+    1.1
+   ],
+   "yaw": 0
+  },
+  "task_id": "two_floor_upper_detour",
+  "timeout": {
+   "budget_s": 180,
+   "harness_deadline_s": 240,
+   "source": "operator"
+  },
+  "resolved": {
+   "start_surface": "upper_floor",
+   "start_surface_z": 1.1,
+   "goal_surface": "upper_floor",
+   "goal_surface_z": 1.1,
+   "goal_candidates": [
+    {
+     "surface_id": "ground_floor",
+     "z_reference": 0
+    },
+    {
+     "surface_id": "upper_floor",
+     "z_reference": 1.1
+    }
+   ]
+  }
+ },
+ "start": [
+  -4.5,
+  -3.0,
+  1.1
+ ],
+ "goal": [
+  -6.9,
+  -2.9,
+  1.1
+ ],
+ "goals": [
+  [
+   -6.9,
+   -2.9,
+   1.1
+  ]
+ ],
+ "mission": false,
+ "interactive": false,
+ "rviz": false,
+ "checks": {
+  "assembly_ready": true
+ },
+ "path": null,
+ "local_trajectory": null,
+ "carrier_final": null,
+ "markers": 0,
+ "error": "RuntimeError('live terrain observation not ready before dispatch: subreason=None error=None heartbeat_seq=None evaluation_ms=None waited=10.02s')",
+ "logs": {
+  "master": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/master.log",
+  "gazebo": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/gazebo.log",
+  "viz": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/viz.log",
+  "picker": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/picker.log",
+  "rviz": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/rviz.log",
+  "tf_static": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/tf_static.log",
+  "robot_state": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/robot_state.log",
+  "joint_state": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/joint_state.log",
+  "pose_tf": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json.runtime/pose_tf.log"
+ },
+ "graph": {
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
+  "digest": "3349bdef229dc278b5e0ce77bab4f6b2cc409748442f1c65637ef93f115342c0",
+  "startup_order": [
+   "map",
+   "global",
+   "bt",
+   "local",
+   "mux3d",
+   "carrier"
+  ],
+  "command_writers": {
+   "/cmd_vel": "mux3d",
+   "/nav/local/cmd_vel_3d": "local"
+  }
+ },
+ "live_ready_dispatch": {
+  "ok": false,
+  "waited_s": 10.021,
+  "reason": "live_observation_not_ready",
+  "live": {},
+  "wall_s": 10.021
+ },
+ "traceback": "Traceback (most recent call last):\n  File \"/opt/ros1-slam/navigation/platform/nav_platform/framework/nodes/app_runner_execute.py\", line 700, in execute\n    raise RuntimeError(\nRuntimeError: live terrain observation not ready before dispatch: subreason=None error=None heartbeat_seq=None evaluation_ms=None waited=10.02s\n",
+ "trace": {
+  "path": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-211756-038bab/result.trace.json",
+  "events": 3056,
+  "capture_ok": true
+ },
+ "component_tails": {
+  "map": "READY",
+  "local": "\u001b[33m[ WARN] [1798031890.813499791]: [closed_loop_controller] ready.\u001b[0m | hit: 1.7346 | miss: -0.847298 | min log: -1.99243 | max: 3.89182 | thresh log: 1.38629 | Warning: TF_REPEATED_DATA ignoring data with redundant timestamp for frame sliding_map (parent world) at time 3.621000 according to authority /scan_planner_node | at line 277 in /tmp/binarydeb/ros-noetic-tf2-0.7.10/src/buffer_core.cpp | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal. | [FSM]: state: INIT | wait for goal.",
+  "carrier": "READY"
+ }
+}

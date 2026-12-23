@@ -1,0 +1,335 @@
+{
+  "run_id": "run-20261223-215245-a22abb",
+  "trace_events": 8394,
+  "trace_sha256": "c112d9feb983afeba09554022fd53407be04dde91657abc2b2a3d589f32d94ed",
+  "local_status_count": 2010,
+  "reason_counts": {
+    "E_TRAV_MAP_MISMATCH|ready=False|pending=False": 15,
+    "E_TRAV_ROUTE_MISSING|ready=False|pending=False": 27,
+    "E_TRAV_LIVE_HOLD|ready=False|pending=False": 1,
+    "E_TRAV_ROUTE_MISSING|ready=False|pending=True": 59,
+    "E_TRAV_ROUTE_MISSING|ready=True|pending=False": 118,
+    "E_LOCAL_ACTUAL_TRAJECTORY|ready=True|pending=False": 24,
+    "track|ready=True|pending=False": 1695,
+    "E_TRAV_LIVE_HOLD|ready=True|pending=True": 45,
+    "arrived|ready=True|pending=False": 26
+  },
+  "first_live_ready": {
+    "ros_time": 3.721,
+    "wall_monotonic": 1138194.121047602,
+    "live": {
+      "configured": true,
+      "ready": true,
+      "error": null,
+      "subreason": "ok",
+      "evaluation_status": "ready",
+      "evaluation_reason": "ok",
+      "heartbeat_seq": 1,
+      "source_stamp": 2.734,
+      "evaluated_at": 3.473,
+      "evaluation_wall_at": 1138194.112614684,
+      "evaluation_ms": 212.334,
+      "evaluate_calls": 1,
+      "reused": false,
+      "seen_ready": true,
+      "fault_reason": null,
+      "stale": false,
+      "packet_lost": false,
+      "clock_regressed": false,
+      "last_error": null,
+      "last_error_detail": null,
+      "pending": false
+    }
+  },
+  "statuses_at_end": {
+    "E_TRAV_MAP_MISMATCH|ready=False|pending=False": {
+      "ros_time": 2.8449999999999998,
+      "payload": {
+        "stop": true,
+        "reason": "E_TRAV_MAP_MISMATCH",
+        "map_version": 1,
+        "live": {
+          "configured": true,
+          "ready": false,
+          "error": "E_TRAV_LIVE_MISSING",
+          "subreason": "no_evaluation",
+          "evaluation_status": null,
+          "evaluation_reason": null,
+          "heartbeat_seq": null,
+          "source_stamp": null,
+          "evaluated_at": null,
+          "evaluation_wall_at": null,
+          "evaluation_ms": null,
+          "evaluate_calls": null,
+          "reused": null,
+          "seen_ready": false,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": null,
+          "last_error_detail": null,
+          "pending": false
+        }
+      }
+    },
+    "E_TRAV_ROUTE_MISSING|ready=False|pending=False": {
+      "ros_time": 3.114,
+      "payload": {
+        "stop": true,
+        "reason": "E_TRAV_ROUTE_MISSING",
+        "map_version": 1,
+        "live": {
+          "configured": true,
+          "ready": false,
+          "error": "E_TRAV_LIVE_HOLD",
+          "subreason": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "evaluation_status": "hold",
+          "evaluation_reason": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "heartbeat_seq": null,
+          "source_stamp": null,
+          "evaluated_at": null,
+          "evaluation_wall_at": null,
+          "evaluation_ms": null,
+          "evaluate_calls": null,
+          "reused": null,
+          "seen_ready": false,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "last_error_detail": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "pending": false
+        }
+      }
+    },
+    "E_TRAV_LIVE_HOLD|ready=False|pending=False": {
+      "ros_time": 3.108,
+      "payload": {
+        "stop": true,
+        "reason": "E_TRAV_LIVE_HOLD",
+        "map_version": 1,
+        "live": {
+          "configured": true,
+          "ready": false,
+          "error": "E_TRAV_LIVE_HOLD",
+          "subreason": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "evaluation_status": "hold",
+          "evaluation_reason": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "heartbeat_seq": null,
+          "source_stamp": null,
+          "evaluated_at": null,
+          "evaluation_wall_at": null,
+          "evaluation_ms": null,
+          "evaluate_calls": null,
+          "reused": null,
+          "seen_ready": false,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "last_error_detail": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "pending": false
+        }
+      }
+    },
+    "E_TRAV_ROUTE_MISSING|ready=False|pending=True": {
+      "ros_time": 3.708,
+      "payload": {
+        "stop": true,
+        "reason": "E_TRAV_ROUTE_MISSING",
+        "map_version": 1,
+        "live": {
+          "configured": true,
+          "ready": false,
+          "error": "E_TRAV_LIVE_HOLD",
+          "subreason": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "evaluation_status": "hold",
+          "evaluation_reason": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "heartbeat_seq": null,
+          "source_stamp": null,
+          "evaluated_at": null,
+          "evaluation_wall_at": null,
+          "evaluation_ms": null,
+          "evaluate_calls": null,
+          "reused": null,
+          "seen_ready": false,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "last_error_detail": "E_TRAV_LIVE_SNAPSHOT_MISSING",
+          "pending": true
+        }
+      }
+    },
+    "E_TRAV_ROUTE_MISSING|ready=True|pending=False": {
+      "ros_time": 4.922,
+      "payload": {
+        "stop": true,
+        "reason": "E_TRAV_ROUTE_MISSING",
+        "map_version": 1,
+        "live": {
+          "configured": true,
+          "ready": true,
+          "error": null,
+          "subreason": "ok",
+          "evaluation_status": "ready",
+          "evaluation_reason": "ok",
+          "heartbeat_seq": 2,
+          "source_stamp": 3.75,
+          "evaluated_at": 3.473,
+          "evaluation_wall_at": 1138194.112614684,
+          "evaluation_ms": 0.234,
+          "evaluate_calls": 1,
+          "reused": true,
+          "seen_ready": true,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": null,
+          "last_error_detail": null,
+          "pending": false
+        }
+      }
+    },
+    "E_LOCAL_ACTUAL_TRAJECTORY|ready=True|pending=False": {
+      "ros_time": 5.151,
+      "payload": {
+        "stop": true,
+        "reason": "E_LOCAL_ACTUAL_TRAJECTORY",
+        "map_version": 1,
+        "live": {
+          "configured": true,
+          "ready": true,
+          "error": null,
+          "subreason": "ok",
+          "evaluation_status": "ready",
+          "evaluation_reason": "ok",
+          "heartbeat_seq": 3,
+          "source_stamp": 4.82,
+          "evaluated_at": 3.473,
+          "evaluation_wall_at": 1138194.112614684,
+          "evaluation_ms": 0.184,
+          "evaluate_calls": 1,
+          "reused": true,
+          "seen_ready": true,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": null,
+          "last_error_detail": null,
+          "pending": false
+        }
+      }
+    },
+    "track|ready=True|pending=False": {
+      "ros_time": 39.295,
+      "payload": {
+        "stop": false,
+        "reason": "track",
+        "map_version": 1,
+        "velocity": [
+          -0.060498909475446866,
+          0.00014686800624697112,
+          0.0
+        ],
+        "live": {
+          "configured": true,
+          "ready": true,
+          "error": null,
+          "subreason": "ok",
+          "evaluation_status": "ready",
+          "evaluation_reason": "ok",
+          "heartbeat_seq": 35,
+          "source_stamp": 38.919,
+          "evaluated_at": 3.473,
+          "evaluation_wall_at": 1138194.112614684,
+          "evaluation_ms": 0.231,
+          "evaluate_calls": 1,
+          "reused": true,
+          "seen_ready": true,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": null,
+          "last_error_detail": null,
+          "pending": false
+        }
+      }
+    },
+    "E_TRAV_LIVE_HOLD|ready=True|pending=True": {
+      "ros_time": 32.646,
+      "payload": {
+        "stop": true,
+        "reason": "E_TRAV_LIVE_HOLD",
+        "map_version": 1,
+        "live": {
+          "configured": true,
+          "ready": true,
+          "error": null,
+          "subreason": "ok",
+          "evaluation_status": "ready",
+          "evaluation_reason": "ok",
+          "heartbeat_seq": 28,
+          "source_stamp": 31.408,
+          "evaluated_at": 3.473,
+          "evaluation_wall_at": 1138194.112614684,
+          "evaluation_ms": 0.422,
+          "evaluate_calls": 1,
+          "reused": true,
+          "seen_ready": true,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": null,
+          "last_error_detail": null,
+          "pending": true
+        }
+      }
+    },
+    "arrived|ready=True|pending=False": {
+      "ros_time": 39.545,
+      "payload": {
+        "stop": true,
+        "reason": "arrived",
+        "map_version": 1,
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "live": {
+          "configured": true,
+          "ready": true,
+          "error": null,
+          "subreason": "ok",
+          "evaluation_status": "ready",
+          "evaluation_reason": "ok",
+          "heartbeat_seq": 35,
+          "source_stamp": 38.919,
+          "evaluated_at": 3.473,
+          "evaluation_wall_at": 1138194.112614684,
+          "evaluation_ms": 0.231,
+          "evaluate_calls": 1,
+          "reused": true,
+          "seen_ready": true,
+          "fault_reason": null,
+          "stale": false,
+          "packet_lost": false,
+          "clock_regressed": false,
+          "last_error": null,
+          "last_error_detail": null,
+          "pending": false
+        }
+      }
+    }
+  }
+}

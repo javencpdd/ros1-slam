@@ -1,0 +1,77 @@
+{
+  "app_rc": 0,
+  "case": "upper_detour",
+  "files": {
+    "app": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-214648-e27bad/result.app.json",
+    "preflight": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-214648-e27bad/result.preflight.log",
+    "summary": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-214648-e27bad/result.json",
+    "trace": "/opt/ros1-slam/data/console/scenario_runs/run-20261223-214648-e27bad/result.trace.json"
+  },
+  "offline_plan": {
+    "map_sha256": "aad2b202b347980dfbaa3df44857c4115682bca442a308d6a10fdd7d1bca90bc",
+    "task": {
+      "frame": "map",
+      "goal": {
+        "surface_disambiguation": "explicit_hint",
+        "surface_hint": "upper_floor",
+        "tolerance": {
+          "position_m": 0.2,
+          "source": "operator",
+          "yaw_rad": 0.2
+        },
+        "xyz": [
+          -6.9,
+          -2.9,
+          1.1
+        ],
+        "yaw": 0
+      },
+      "goal_reference": "support_surface",
+      "map": {
+        "map_id": "two_floor_nav",
+        "map_version": 1
+      },
+      "resolved": {
+        "goal_candidates": [
+          {
+            "surface_id": "ground_floor",
+            "z_reference": 0
+          },
+          {
+            "surface_id": "upper_floor",
+            "z_reference": 1.1
+          }
+        ],
+        "goal_surface": "upper_floor",
+        "goal_surface_z": 1.1,
+        "start_surface": "upper_floor",
+        "start_surface_z": 1.1
+      },
+      "schema_version": 1,
+      "start": {
+        "xyz": [
+          -4.5,
+          -3.0,
+          1.1
+        ],
+        "yaw": 0
+      },
+      "task_id": "two_floor_upper_detour",
+      "timeout": {
+        "budget_s": 180,
+        "harness_deadline_s": 240,
+        "source": "operator"
+      }
+    }
+  },
+  "ok": false,
+  "preflight_rc": 0,
+  "schema": "two_floor_run/v1",
+  "validation_error": "planning envelope intersects upper_detour_box",
+  "window": {
+    "content": "two_floor_nav case=upper_detour orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only",
+    "directory": "note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows",
+    "id": "T20261219-BT-upper_detour",
+    "kind": "sim"
+  }
+}

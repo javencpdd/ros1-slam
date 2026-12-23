@@ -1,0 +1,78 @@
+{
+  "run_id": "run-20261223-214648-e27bad",
+  "global_path": {
+    "points": 16,
+    "collision_check": "OK",
+    "max_abs_y_plus_3": 0.8999999999999999
+  },
+  "local_trajectory": {
+    "points": 16,
+    "collision_check": "OK",
+    "max_abs_y_plus_3": 0.8999999999999999
+  },
+  "observed_pose": {
+    "samples": 557,
+    "collision_check": "FAIL: planning envelope intersects upper_detour_box",
+    "max_abs_y_plus_3": 0.09776262763727628,
+    "first": [
+      -4.5,
+      -3.0,
+      1.1
+    ],
+    "last": [
+      -6.866378503078617,
+      -2.9022373723627237,
+      1.1
+    ]
+  },
+  "command": {
+    "samples": 552,
+    "max_abs_linear_x": 0.39987369611409573,
+    "max_abs_linear_y": 0.024899608332763643
+  },
+  "app_result": {
+    "ok": true,
+    "checks": {
+      "assembly_ready": true,
+      "map_configured": true,
+      "global_path": true,
+      "local_arrived": true,
+      "carrier_at_local_goal": true,
+      "markers_published": true
+    },
+    "live_ready_dispatch": {
+      "ok": true,
+      "waited_s": 1.138,
+      "live": {
+        "configured": true,
+        "ready": true,
+        "error": null,
+        "subreason": "ok",
+        "evaluation_status": "ready",
+        "evaluation_reason": "ok",
+        "heartbeat_seq": 2,
+        "source_stamp": 3.761,
+        "evaluated_at": 3.8369999999999997,
+        "evaluation_wall_at": 1137836.898266349,
+        "evaluation_ms": 277.266,
+        "evaluate_calls": 1,
+        "reused": false,
+        "seen_ready": true,
+        "fault_reason": null,
+        "stale": false,
+        "packet_lost": false,
+        "clock_regressed": false,
+        "last_error": null,
+        "last_error_detail": null,
+        "pending": false
+      },
+      "wall_s": 1.138
+    }
+  },
+  "outer_validation": {
+    "ok": false,
+    "app_rc": 0,
+    "validation_error": "planning envelope intersects upper_detour_box"
+  },
+  "note": "outer validation failure is the existing SCAN reference-path tracking limitation: route length 3.4919 m < planning_horizon 3.5 m; getLocalTarget falls back to end_pt and the first local segment is planned straight through upper_detour_box; planned global/local paths themselves pass collision_free. Gate fix not loosened."
+}

@@ -257,6 +257,103 @@ def _bool_param(value):
     return bool(value)
 
 
+LIVE_DIAGNOSTIC_FIELDS = (
+    'live_evaluation', 'live_runtime', 'live_wall_at', 'live_wall_lease',
+    'live_compute_pending', 'live_seen_ready', 'live_evaluation_ms',
+    'live_evaluate_calls', 'live_reused', 'live_last_error',
+    'live_last_error_detail')
+
+
+def _live_subreason(evaluation, runtime, now, runtime_error):
+    if not isinstance(evaluation, dict):
+        return 'no_evaluation'
+    if runtime_error == 'E_TRAV_LIVE_HOLD' and evaluation.get('status') != 'ready':
+        return str(evaluation.get('reason') or 'not_ready')
+    if isinstance(runtime, dict):
+        if runtime.get('fault_reason'):
+            return str(runtime['fault_reason'])
+        for key in ('stale', 'packet_lost', 'clock_regressed'):
+            if runtime.get(key) is True:
+                return key
+        validity = runtime.get('validity')
+        stamp = runtime.get('source_stamp')
+        if isinstance(validity, dict) and 'max_age_s' in validity \
+                and isinstance(stamp, (int, float)) and not isinstance(stamp, bool) \
+                and isinstance(now, (int, float)) and not isinstance(now, bool) \
+                and math.isfinite(float(stamp)) and math.isfinite(float(now)):
+            age = float(now) - float(stamp)
+            if age > float(validity.get('max_age_s') or 0.0) + 1e-9:
+                return 'observation_expired'
+            if age < -0.5:
+                return 'observation_from_future'
+    reason = evaluation.get('reason')
+    if reason and reason not in ('ready', 'ok'):
+        return str(reason)
+    if runtime_error:
+        return str(runtime_error)
+    return 'ok'
+
+
+def live_diagnostics(shared, view, require_live, now=None, wall_now=None):
+    """Return structured live-observation readiness diagnostics for status/trace."""
+    shared = shared if isinstance(shared, dict) else {}
+    evaluation = shared.get('live_evaluation')
+    runtime = shared.get('live_runtime')
+    if wall_now is None:
+        wall_now = time.monotonic()
+    runtime_error = None
+    if require_live:
+        try:
+            from navigation_traversability.live import live_runtime_error
+        except ModuleNotFoundError:
+            runtime_error = 'E_TRAV_LIVE_MISSING'
+        else:
+            lease = shared.get('live_wall_lease')
+            if not (isinstance(lease, (int, float)) and not isinstance(lease, bool)
+                    and math.isfinite(float(lease)) and float(lease) > 0):
+                lease = None
+            runtime_error = live_runtime_error(
+                view, evaluation, runtime, now, wall_now, wall_lease=lease)
+    ready = bool(
+        require_live and view is not None and isinstance(evaluation, dict)
+        and evaluation.get('status') == 'ready' and runtime_error is None)
+    subreason = _live_subreason(evaluation, runtime, now, runtime_error)
+    if not require_live:
+        subreason = 'not_configured'
+    elif runtime_error is None and not ready:
+        subreason = 'not_ready'
+    heartbeat_seq = runtime.get('heartbeat_seq') if isinstance(runtime, dict) else None
+    if heartbeat_seq is None and isinstance(evaluation, dict):
+        heartbeat_seq = evaluation.get('heartbeat_seq')
+    return {
+        'configured': bool(require_live),
+        'ready': ready,
+        'error': runtime_error,
+        'subreason': subreason,
+        'evaluation_status': evaluation.get('status') if isinstance(evaluation, dict) else None,
+        'evaluation_reason': evaluation.get('reason') if isinstance(evaluation, dict) else None,
+        'heartbeat_seq': heartbeat_seq,
+        'source_stamp': runtime.get('source_stamp') if isinstance(runtime, dict) else None,
+        'evaluated_at': (runtime.get('evaluated_at') if isinstance(runtime, dict)
+                         else (evaluation.get('evaluated_at')
+                               if isinstance(evaluation, dict) else None)),
+        'evaluation_wall_at': (runtime.get('evaluation_wall_at')
+                               if isinstance(runtime, dict) else None),
+        'evaluation_ms': shared.get('live_evaluation_ms'),
+        'evaluate_calls': shared.get('live_evaluate_calls'),
+        'reused': shared.get('live_reused'),
+        'seen_ready': bool(shared.get('live_seen_ready', False)),
+        'fault_reason': runtime.get('fault_reason') if isinstance(runtime, dict) else None,
+        'stale': bool(runtime.get('stale')) if isinstance(runtime, dict) else False,
+        'packet_lost': bool(runtime.get('packet_lost')) if isinstance(runtime, dict) else False,
+        'clock_regressed': (bool(runtime.get('clock_regressed'))
+                            if isinstance(runtime, dict) else False),
+        'last_error': shared.get('live_last_error'),
+        'last_error_detail': shared.get('live_last_error_detail'),
+        'pending': bool(shared.get('live_compute_pending')),
+    }
+
+
 def _load_view_module():
     try:
         from navigation_traversability import map_v1, live
@@ -538,6 +635,11 @@ def main():
         'live_seen_ready': False,
         'live_wall_at': -1e100,
         'live_wall_lease': 0.0,
+        'live_evaluation_ms': None,
+        'live_evaluate_calls': None,
+        'live_reused': None,
+        'live_last_error': None,
+        'live_last_error_detail': None,
         'bspline_points': None,
         'bspline_at': -1e100,
         'bspline_ros_at': -1e100,
@@ -595,14 +697,27 @@ def main():
         if twist_pub is not None:
             twist_pub.publish(Twist())
 
+    def _publish_status(stop, reason, **extra):
+        payload = {'stop': stop, 'reason': reason, 'map_version': 1}
+        payload.update(extra)
+        try:
+            with lock:
+                shared = {key: state.get(key) for key in LIVE_DIAGNOSTIC_FIELDS}
+            payload['live'] = live_diagnostics(
+                shared, traversability_view, require_live,
+                now=rospy.get_time(), wall_now=time.monotonic())
+        except Exception as error:  # noqa: BLE001
+            payload['live'] = {'ready': False, 'error': 'diagnostics_failed',
+                               'subreason': 'diagnostics_failed', 'detail': str(error)}
+        status_pub.publish(String(data=json.dumps(payload, ensure_ascii=False)))
+
     def _latch_route_error(code):
         with lock:
             state['route_error'] = code
             state['live_compute_pending'] = False
             state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
-        status_pub.publish(String(data=json.dumps({
-            'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
+        _publish_status(True, code)
 
     def _map_not_ready():
         return not state.get('view_map_ok') or not state.get('resolution')
@@ -705,8 +820,7 @@ def main():
         # Pending compute temporarily withholds motion without latching the
         # stop or bumping live_job_epoch, so the in-flight worker can finish.
         _publish_zero()
-        status_pub.publish(String(data=json.dumps({
-            'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
+        _publish_status(True, code)
 
     def _pending_gate(gate):
         if gate == 'E_TRAV_LIVE_HOLD' and getattr(gate_context, 'pending', False):
@@ -714,17 +828,17 @@ def main():
             return True
         return False
 
-    def _block(code):
+    def _block(code, cancel_live=True):
         if live_worker is not None and not _live_job_current():
             return
         with lock:
             if live_worker is not None and not _live_job_current():
                 return
-            state['live_compute_pending'] = False
-            state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
+            if cancel_live:
+                state['live_compute_pending'] = False
+                state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
-        status_pub.publish(String(data=json.dumps({
-            'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
+        _publish_status(True, code)
 
     def _hold(code):
         if live_worker is not None and not _live_job_current():
@@ -741,8 +855,7 @@ def main():
             state['revoked_goal_seq'] = max(int(state.get('revoked_goal_seq', -1)), seq)
             state['live_job_epoch'] = int(state.get('live_job_epoch', 0)) + 1
         _publish_zero()
-        status_pub.publish(String(data=json.dumps({
-            'stop': True, 'reason': code, 'map_version': 1}, ensure_ascii=False)))
+        _publish_status(True, code)
 
     def _stored_points():
         with lock:
@@ -1218,7 +1331,8 @@ def main():
                     and getattr(live_job_context, 'token', None) == token
                     and getattr(live_job_context, 'epoch', None) == int(state.get('live_job_epoch', 0)))
 
-    def _publish_live_state(evaluation, geometry_key, validity, update_lease=True, runtime=None):
+    def _publish_live_state(evaluation, geometry_key, validity, update_lease=True, runtime=None,
+                            evaluation_ms=None, evaluate_calls=None, reused=None):
         if not _live_job_current():
             return
         with lock:
@@ -1243,11 +1357,24 @@ def main():
             state['live_evaluation'] = evaluation
             state['live_runtime'] = runtime
             state['live_geometry_key'] = geometry_key
+            state['live_evaluation_ms'] = (
+                round(float(evaluation_ms), 3)
+                if isinstance(evaluation_ms, (int, float))
+                and not isinstance(evaluation_ms, bool)
+                and math.isfinite(float(evaluation_ms)) else None)
+            state['live_evaluate_calls'] = evaluate_calls
+            state['live_reused'] = reused
             ready = evaluation.get('status') == 'ready'
             if ready:
                 state['live_seen_ready'] = True
+                state['live_last_error'] = None
+                state['live_last_error_detail'] = None
                 if previous_error == 'E_TRAV_LIVE_HOLD':
                     state['route_error'] = None
+            else:
+                reason = evaluation.get('reason') or 'not_ready'
+                state['live_last_error'] = reason
+                state['live_last_error_detail'] = evaluation.get('fault_reason') or reason
             seen_ready = bool(state.get('live_seen_ready'))
         if not ready:
             if seen_ready:
@@ -1294,8 +1421,7 @@ def main():
                     ok = state.get('route_error') is None
                 if ok:
                     publish_trajectory('tracking')
-                    status_pub.publish(String(data=json.dumps({
-                        'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+                    _publish_status(False, 'track')
 
     def _reject_live_error(code):
         if not _live_job_current():
@@ -1307,6 +1433,11 @@ def main():
             state['live_runtime'] = None
             state['live_geometry_key'] = None
             state['live_compute_pending'] = False
+            state['live_evaluation_ms'] = None
+            state['live_evaluate_calls'] = None
+            state['live_reused'] = None
+            state['live_last_error'] = code
+            state['live_last_error_detail'] = code
             seen = bool(state.get('live_seen_ready'))
         if seen:
             _hold('E_TRAV_LIVE_HOLD')
@@ -1333,9 +1464,12 @@ def main():
             pending = live_feed.pending_heartbeat
             result = None
             pending_error = None
+            evaluation_ms = None
             if pending is not None:
+                started = time.monotonic()
                 try:
                     result = live_feed.on_heartbeat(pending, rospy.get_time())
+                    evaluation_ms = (time.monotonic() - started) * 1000.0
                 except Exception as error:  # noqa: BLE001
                     pending_error = error
             if result is not None:
@@ -1344,7 +1478,9 @@ def main():
                     time.monotonic(), snapshot=result.get('snapshot'))
                 _publish_live_state(result['evaluation'], result['geometry_key'],
                                     result.get('validity'), update_lease=True,
-                                    runtime=runtime)
+                                    runtime=runtime, evaluation_ms=evaluation_ms,
+                                    evaluate_calls=result.get('evaluate_calls'),
+                                    reused=result.get('reused'))
             elif pending_error is not None and not getattr(
                     pending_error, 'stale_replay', False):
                 _reject_live_error(getattr(pending_error, 'code', 'E_TRAV_LIVE_INVALID'))
@@ -1360,6 +1496,11 @@ def main():
                     state['live_geometry_key'] = None
                     state['live_wall_at'] = -1e100
                     state['live_wall_lease'] = 0.0
+                    state['live_evaluation_ms'] = None
+                    state['live_evaluate_calls'] = None
+                    state['live_reused'] = None
+                    state['live_last_error'] = 'awaiting_heartbeat'
+                    state['live_last_error_detail'] = 'snapshot received; heartbeat pending'
                     seen = bool(state.get('live_seen_ready'))
                 if seen:
                     _hold('E_TRAV_LIVE_HOLD')
@@ -1386,6 +1527,7 @@ def main():
             if not isinstance(raw, dict) or raw.get('schema') != live_module.HEARTBEAT_SCHEMA:
                 _legacy_live_observation(msg)
                 return
+            started = time.monotonic()
             try:
                 result = live_feed.on_heartbeat(raw, rospy.get_time())
             except Exception as error:  # noqa: BLE001
@@ -1394,16 +1536,21 @@ def main():
                 else:
                     _clear_live_pending()
                 return
+            evaluation_ms = (time.monotonic() - started) * 1000.0
             runtime = live_module.make_live_runtime(
                 result['evaluation'], result.get('heartbeat') or raw,
                 time.monotonic(), snapshot=result.get('snapshot'))
             _publish_live_state(result['evaluation'], result['geometry_key'],
                                 result.get('validity'), update_lease=True,
-                                runtime=runtime)
+                                runtime=runtime, evaluation_ms=evaluation_ms,
+                                evaluate_calls=result.get('evaluate_calls'),
+                                reused=result.get('reused'))
 
     def _legacy_live_observation(msg):
         if traversability_view is None:
             return
+        evaluation_ms = None
+        reused = False
         try:
             _, live = _load_view_module()
             raw = json.loads(msg.data)
@@ -1436,20 +1583,30 @@ def main():
                     evaluation['evaluated_at'] = now
                     if isinstance(validity_raw, dict):
                         evaluation['observation_validity'] = validity_raw
+                    evaluation_ms = 0.0
+                    reused = True
             if not reuse:
+                started = time.monotonic()
                 evaluation = live.evaluate_live(traversability_view, raw,
                                                 now=now, validated=True)
+                evaluation_ms = (time.monotonic() - started) * 1000.0
         except Exception as error:  # noqa: BLE001
             if not _live_job_current():
                 return
             with lock:
                 if not _live_job_current():
                     return
+                code = getattr(error, 'code', 'E_TRAV_LIVE_INVALID')
                 state['live_evaluation'] = {
                     'status': 'hold',
-                    'reason': getattr(error, 'code', 'E_TRAV_LIVE_INVALID')}
+                    'reason': code}
                 state['live_runtime'] = None
                 state['live_geometry_key'] = None
+                state['live_evaluation_ms'] = None
+                state['live_evaluate_calls'] = None
+                state['live_reused'] = None
+                state['live_last_error'] = code
+                state['live_last_error_detail'] = str(error)
                 seen = bool(state.get('live_seen_ready'))
             if seen:
                 _hold('E_TRAV_LIVE_HOLD')
@@ -1463,8 +1620,11 @@ def main():
                 return
             validity = raw.get('validity') if isinstance(raw, dict) else None
             lease = max_input_age
-            if isinstance(validity, dict) and isinstance(
-                    validity.get('max_age_s'), (int, float)) and                     not isinstance(validity.get('max_age_s'), bool) and                     math.isfinite(float(validity['max_age_s'])) and                     float(validity['max_age_s']) > 0:
+            if (isinstance(validity, dict)
+                    and isinstance(validity.get('max_age_s'), (int, float))
+                    and not isinstance(validity.get('max_age_s'), bool)
+                    and math.isfinite(float(validity['max_age_s']))
+                    and float(validity['max_age_s']) > 0):
                 lease = max(max_input_age, float(validity['max_age_s']))
             state['live_wall_at'] = time.monotonic()
             state['live_wall_lease'] = lease
@@ -1479,11 +1639,25 @@ def main():
                 evaluation, raw, time.monotonic()) if live_module is not None else None
             state['live_geometry_key'] = geometry_key if 'geometry_key' in locals() else None
             state['live_compute_pending'] = False
+            state['live_evaluation_ms'] = (
+                round(float(evaluation_ms), 3)
+                if isinstance(evaluation_ms, (int, float))
+                and not isinstance(evaluation_ms, bool)
+                and math.isfinite(float(evaluation_ms)) else None)
+            state['live_evaluate_calls'] = (
+                state.get('live_evaluate_calls') if reused else 1)
+            state['live_reused'] = bool(reused)
             ready = evaluation.get('status') == 'ready'
             if ready:
                 state['live_seen_ready'] = True
+                state['live_last_error'] = None
+                state['live_last_error_detail'] = None
                 if previous_error == 'E_TRAV_LIVE_HOLD':
                     state['route_error'] = None
+            else:
+                reason = evaluation.get('reason') or 'not_ready'
+                state['live_last_error'] = reason
+                state['live_last_error_detail'] = evaluation.get('fault_reason') or reason
         if not ready:
             if state.get('live_seen_ready'):
                 _hold('E_TRAV_LIVE_HOLD')
@@ -1529,8 +1703,7 @@ def main():
                     ok = state.get('route_error') is None
                 if ok:
                     publish_trajectory('tracking')
-                    status_pub.publish(String(data=json.dumps({
-                        'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+                    _publish_status(False, 'track')
 
     def on_bspline(message):
         points = sample_bspline_xyz(message)
@@ -1625,8 +1798,7 @@ def main():
             if not route_ok:
                 return
             publish_trajectory('tracking')
-            status_pub.publish(String(data=json.dumps({
-                'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+            _publish_status(False, 'track')
             return
         with lock:
             state['goal'] = msg
@@ -1643,8 +1815,7 @@ def main():
         if not route_ok:
             return
         publish_trajectory('tracking')
-        status_pub.publish(String(data=json.dumps({
-            'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+        _publish_status(False, 'track')
 
     def on_goal_task(msg):
         if traversability_view is None:
@@ -1717,8 +1888,7 @@ def main():
                                  and state.get('live_compute_pending')))
         if route_ok:
             publish_trajectory('tracking')
-            status_pub.publish(String(data=json.dumps({
-                'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+            _publish_status(False, 'track')
 
     def on_route(msg):
         if traversability_view is None:
@@ -1814,9 +1984,7 @@ def main():
                 with lock:
                     state['route_error'] = 'E_TRAV_LIVE_HOLD'
                 _publish_zero()
-                status_pub.publish(String(data=json.dumps({
-                    'stop': True, 'reason': 'E_TRAV_LIVE_HOLD', 'map_version': 1},
-                    ensure_ascii=False)))
+                _publish_status(True, 'E_TRAV_LIVE_HOLD')
                 return
             error = live_path_error(traversability_view, evaluation, route_points,
                                     state['resolution'],
@@ -1836,8 +2004,7 @@ def main():
                                      and state.get('live_compute_pending')))
             if route_ok:
                 publish_trajectory('tracking')
-                status_pub.publish(String(data=json.dumps({
-                    'stop': False, 'reason': 'track', 'map_version': 1}, ensure_ascii=False)))
+                _publish_status(False, 'track')
 
     def on_arrived(msg):
         if not msg.data:
@@ -1851,8 +2018,7 @@ def main():
         if twist_pub is not None:
             twist_pub.publish(Twist())
         publish_trajectory('arrived')
-        status_pub.publish(String(data=json.dumps({
-            'stop': True, 'reason': 'arrived', 'map_version': 1}, ensure_ascii=False)))
+        _publish_status(True, 'arrived')
 
     def on_scan_cmd(msg):
         with lock:
@@ -1879,10 +2045,11 @@ def main():
             if dynamic_error is not None:
                 if _pending_gate(dynamic_error):
                     return
+                missing_route_or_goal = route is None or goal is None
                 if ((dynamic_error == 'E_TRAV_MAP_MISMATCH' and _map_not_ready())
                         or _live_missing_transient(dynamic_error)
-                        or route is None or goal is None):
-                    _block(dynamic_error)
+                        or missing_route_or_goal):
+                    _block(dynamic_error, cancel_live=not missing_route_or_goal)
                 else:
                     _hold(dynamic_error)
                 return
@@ -1940,9 +2107,7 @@ def main():
                 tw = Twist()
                 tw.linear.x, tw.linear.y, tw.linear.z = vx, vy, 0.0
                 twist_pub.publish(tw)
-            status_pub.publish(String(data=json.dumps({
-                'stop': stop, 'reason': reason,
-                'map_version': 1, 'velocity': [vx, vy, 0.0]}, ensure_ascii=False)))
+            _publish_status(stop, reason, velocity=[vx, vy, 0.0])
 
     def on_cancel(msg):
         with lock:
@@ -1968,8 +2133,7 @@ def main():
             if twist_pub is not None:
                 twist_pub.publish(Twist())
             cancel_ack_pub.publish(msg)
-            status_pub.publish(String(data=json.dumps({
-                'stop': True, 'reason': 'cancel', 'map_version': 1}, ensure_ascii=False)))
+            _publish_status(True, 'cancel')
 
     live_async_enabled = _bool_param(rospy.get_param('~live_compute_async', True))
     live_worker = None

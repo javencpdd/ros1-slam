@@ -1,0 +1,35 @@
+{
+  "run_id": "run-20261223-211756-038bab",
+  "case": "upper_detour",
+  "roles": {
+    "mapping": "prebuilt_map",
+    "localization": "carrier",
+    "global": "pct",
+    "local": "scan_planner"
+  },
+  "algorithm": "pct",
+  "returncode": 6,
+  "error": "runner exited with code 6",
+  "local_status_count": 1020,
+  "local_status_reasons": {
+    "E_TRAV_ROUTE_MISSING": 1019,
+    "E_TRAV_LIVE_HOLD": 1
+  },
+  "local_status_with_live_key": 0,
+  "first_ros_time": 3.241,
+  "last_ros_time": 13.446,
+  "hold_ros_times": [
+    3.312
+  ],
+  "result_app_error": "RuntimeError('live terrain observation not ready before dispatch: subreason=None error=None heartbeat_seq=None evaluation_ms=None waited=10.02s')",
+  "live_ready_dispatch": {
+    "ok": false,
+    "waited_s": 10.021,
+    "reason": "live_observation_not_ready",
+    "live": {},
+    "wall_s": 10.021
+  },
+  "local_status_tail": null,
+  "trace_sha256": "20c9d35670f3c7eacc680d8bf9e16890b58aa05b03dfc33f5b95aa7a51430ca1",
+  "result_sha256": "53d398eb3d90b16b8ea88af55dd5054c5c4a762491e46f777e6e6c146fcda8db"
+}
