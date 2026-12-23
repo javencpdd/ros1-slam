@@ -39,6 +39,83 @@ def transform_points(points, translation, rotation):
     return out
 
 
+def _sample_interval(low, high, spacing):
+    """Evenly sample a closed interval with no gap larger than spacing."""
+    low, high, spacing = float(low), float(high), float(spacing)
+    if not all(math.isfinite(value) for value in (low, high, spacing)) or spacing <= 0.0:
+        return []
+    if high < low:
+        return []
+    count = max(1, int(math.ceil((high - low) / spacing)))
+    if count == 1:
+        return [low]
+    return [low + (high - low) * index / count for index in range(count + 1)]
+
+
+def static_obstacle_surface_points(mapping, center_xyz, max_range=5.0, spacing=0.10,
+                                   z_range=None):
+    """Rasterize nearby support-map obstacle boxes as SCAN input points.
+
+    SCAN's occupancy grid only consumes point clouds. The adapter separately
+    validates trajectories against exact support-map boxes, so forward the
+    same static geometry to SCAN as sampled box surfaces as well. This keeps
+    its B-spline optimizer informed during both initial and later replans.
+    """
+    if not isinstance(mapping, dict) or not isinstance(center_xyz, (list, tuple)) \
+            or len(center_xyz) < 3:
+        return []
+    try:
+        cx, cy = float(center_xyz[0]), float(center_xyz[1])
+        radius, spacing = float(max_range), float(spacing)
+    except (TypeError, ValueError, OverflowError):
+        return []
+    if not all(math.isfinite(value) for value in (cx, cy, radius, spacing)) \
+            or radius <= 0.0 or spacing <= 0.0:
+        return []
+
+    points = set()
+    for obstacle in mapping.get('obstacles') or []:
+        try:
+            lo = tuple(float(value) for value in obstacle['min'][:3])
+            hi = tuple(float(value) for value in obstacle['max'][:3])
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+        if len(lo) != 3 or len(hi) != 3 or not all(
+                math.isfinite(value) for value in lo + hi):
+            continue
+        x0, x1 = max(lo[0], cx - radius), min(hi[0], cx + radius)
+        y0, y1 = max(lo[1], cy - radius), min(hi[1], cy + radius)
+        if x1 < x0 or y1 < y0:
+            continue
+        xs = _sample_interval(x0, x1, spacing)
+        ys = _sample_interval(y0, y1, spacing)
+        z0, z1 = lo[2], hi[2]
+        if z_range is not None:
+            try:
+                z0 = max(z0, float(z_range[0]))
+                z1 = min(z1, float(z_range[1]))
+            except (TypeError, ValueError, IndexError, OverflowError):
+                continue
+        if z1 < z0:
+            continue
+        zs = _sample_interval(z0, z1, spacing)
+        for z in zs:
+            for y in ys:
+                points.add((x0, y, z))
+                if x1 > x0:
+                    points.add((x1, y, z))
+            for x in xs:
+                points.add((x, y0, z))
+                if y1 > y0:
+                    points.add((x, y1, z))
+        for x in xs:
+            for y in ys:
+                points.add((x, y, z0))
+                if z1 > z0:
+                    points.add((x, y, z1))
+    return sorted(points)
+
+
 def yaw_from_quat(x, y, z, w):
     return math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
 
@@ -424,7 +501,8 @@ def view_path_error(view, points, resolution, view_index=None, radius=0.0,
                                  radius=radius, exempt_cells=exempt_cells)
         if mapping is not None:
             map_v1.verify_static_obstacle_path(
-                view, mapping, points, resolution, radius=radius,
+                view, mapping, points, resolution,
+                radius=max(radius, map_v1.horizontal_envelope(view).obstacle_radius_m),
                 view_index=view_index)
         return None
     except Exception as error:  # noqa: BLE001
@@ -472,7 +550,8 @@ def live_path_error(view, evaluation, points, resolution, view_index=None, now=N
                                     validated=validated, exempt_cells=exempt_cells)
         if mapping is not None:
             map_v1.verify_static_obstacle_path(
-                view, mapping, points, resolution, radius=radius,
+                view, mapping, points, resolution,
+                radius=max(radius, map_v1.horizontal_envelope(view).obstacle_radius_m),
                 view_index=view_index)
         return None
     except Exception as error:  # noqa: BLE001
@@ -1354,26 +1433,42 @@ def main():
         msg, transform = entry
         target = frame
         src = msg.header.frame_id or target
-        if src == target:
-            cloud_pub.publish(msg)
-            return
-        if transform is None:
-            return
-        t, q = transform
         raw = list(point_cloud2.read_points(msg, skip_nans=True, field_names=('x', 'y', 'z')))
         raw = raw[::cloud_stride]
-        if _np is not None and raw:
-            arr = _np.asarray(raw, dtype=float)
-            if arr.ndim == 2 and arr.shape[1] >= 3:
-                n = math.sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w) or 1.0
-                x, y, z, w = q.x / n, q.y / n, q.z / n, q.w / n
-                r = _np.array(quat_matrix(x, y, z, w), dtype=float)
-                moved = arr[:, :3].dot(r.T) + _np.array([t.x, t.y, t.z], dtype=float)
-                pts = [tuple(row) for row in moved.tolist()]
+        if src == target:
+            pts = [tuple(float(value) for value in point[:3]) for point in raw]
+        elif transform is None:
+            return
+        else:
+            t, q = transform
+            if _np is not None and raw:
+                arr = _np.asarray(raw, dtype=float)
+                if arr.ndim == 2 and arr.shape[1] >= 3:
+                    n = math.sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w) or 1.0
+                    x, y, z, w = q.x / n, q.y / n, q.z / n, q.w / n
+                    r = _np.array(quat_matrix(x, y, z, w), dtype=float)
+                    moved = arr[:, :3].dot(r.T) + _np.array([t.x, t.y, t.z], dtype=float)
+                    pts = [tuple(row) for row in moved.tolist()]
+                else:
+                    pts = transform_points(raw, (t.x, t.y, t.z), (q.x, q.y, q.z, q.w))
             else:
                 pts = transform_points(raw, (t.x, t.y, t.z), (q.x, q.y, q.z, q.w))
-        else:
-            pts = transform_points(raw, (t.x, t.y, t.z), (q.x, q.y, q.z, q.w))
+        with lock:
+            mapping = state.get('mapping')
+            pose = state.get('pose')
+        if mapping is not None and pose is not None:
+            p = pose.pose.position
+            layers = (traversability_view or {}).get('layers') or []
+            support_z = min((float(layer.get('z_reference', p.z)) for layer in layers),
+                            key=lambda value: abs(value - p.z), default=float(p.z))
+            limits = (((traversability_view or {}).get('capability') or {}).get('limits') or {})
+            vertical_extent = float(limits.get('height_m') or 0.0) + float(
+                limits.get('min_clearance_m') or 0.0)
+            pts.extend(static_obstacle_surface_points(
+                mapping, (p.x, p.y, p.z), max_range=5.0, spacing=0.10,
+                z_range=(support_z, support_z + vertical_extent)))
+        if not pts:
+            return
         header = msg.header
         header.frame_id = target
         cloud_pub.publish(point_cloud2.create_cloud_xyz32(header, pts))

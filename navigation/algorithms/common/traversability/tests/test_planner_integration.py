@@ -1,5 +1,6 @@
 """End-to-end static view consumption by global/local planners and SCAN bridge."""
 import copy
+import json
 import math
 import sys
 import time
@@ -20,7 +21,7 @@ sys.path.insert(0, str(ROOT / 'navigation/algorithms/common/trajectory_validatio
 sys.path.insert(0, str(ROOT / 'navigation/robots/capability'))
 sys.path.insert(0, str(ROOT / 'navigation/platform/nav_platform/src'))
 
-from navigation_traversability import map_v1, live
+from navigation_traversability import builder, map_v1, live
 from navigation_traversability.live import evaluate_live, live_route_check
 from navigation_traversability.live import evaluate_live as live_evaluate
 import support_map as rep
@@ -65,6 +66,63 @@ def observation(cells, validity=None):
             'map_id': 'trav_map', 'map_version': 1, 'stamp': 999.0,
             'unknown_policy': 'keep_unknown',
             'validity': validity or {'max_age_s': 10.0}, 'cells': cells}
+
+
+class DetourEnvelopeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        scene = ROOT / 'subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav'
+        cls.mapping = json.loads((scene / 'maps/open.json').read_bytes())
+        cls.view = map_v1.load_view(scene / 'maps/traversability/open.x86_sim.v1.json')
+        config = json.loads((scene / 'configs/local.yaml').read_bytes())
+        cls.config = native.Config(**config['experimental_config'])
+        cls.task = json.loads((scene / 'tasks/upper_detour.json').read_bytes())
+
+    def test_original_start_with_insufficient_rail_clearance_is_rejected(self):
+        start = (-4.5, -3., 1.1)
+        goal = self.task['goal']['xyz']
+        limits = map_v1.horizontal_envelope(self.view)
+        self.assertLess(limits.body_radius_m, .4)
+        self.assertGreater(limits.obstacle_radius_m, .4)
+        for planner in (support_planner, pct_planner):
+            with self.subTest(planner=planner.__name__):
+                with self.assertRaisesRegex(planner.PlannerError, 'E_PLAN_OBSTACLE'):
+                    planner.plan(self.mapping, start, goal, robot_radius_m=.35,
+                                 robot_height_m=.5, traversability_map=self.view)
+        with self.assertRaisesRegex(native.LocalError, 'upper_rail_south'):
+            native.plan(self.mapping, start, (-4.9, -2.5, 1.1),
+                        config=self.config, traversability_map=self.view)
+        exemptions = map_v1.static_obstacle_exempt_cells(self.view, self.mapping)
+        self.assertEqual(scan_bridge.view_path_error(
+            self.view, [start], .2, radius=limits.body_radius_m, mapping=self.mapping,
+            exempt_cells=exemptions), 'E_TRAV_VIEW_BLOCKED')
+
+    def test_safe_detour(self):
+        start, goal = self.task['start']['xyz'], self.task['goal']['xyz']
+        for planner in (support_planner, pct_planner):
+            result = planner.plan(self.mapping, start, goal, robot_radius_m=.35,
+                                  robot_height_m=.5, traversability_map=self.view)
+            self.assertGreater(max(p[1] for p in result['path']), -2.2)
+
+    def test_raster_overlap_without_physical_collision(self):
+        # The obstacle starts at x=1.4, but its 0.4 m grid cell starts at 1.2.
+        mapping = rep.build_support_map(
+            'coarse', .4, [0., 0., 0.],
+            [{'surface_id': 'floor', 'z_reference': 0., 'data_uri': 'floor://fixture',
+              'footprint': {'min_x': 0., 'max_x': 4., 'min_y': 0., 'max_y': 4.},
+              'cells': {(x, y) for x in range(10) for y in range(10)}, 'edges': []}],
+            None, {'uri': 'fixture://coarse', 'sha256': 'a' * 64},
+            obstacles=[{'obstacle_id': 'rail', 'min': [1.4, 0., 0.], 'max': [1.6, 4., 1.]}])
+        obs = builder.observation_from_support_geometry(
+            mapping, overhead_clearance_m=10., observation_id='near-rail')
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY, scenario='two_floor_nav')
+        near = (.9, 1., 0.)
+        radius = map_v1.horizontal_envelope(view).body_radius_m
+        self.assertFalse(map_v1.sweep_point_open(
+            view, map_v1.ViewIndex(view), near, .4, radius, sid='floor'))
+        result = native.plan(mapping, near, (.9, 1.5, 0.),
+                             config=self.config, traversability_map=view)
+        self.assertEqual(result['reason'], 'arrived')
 
 
 class GlobalViewTests(unittest.TestCase):

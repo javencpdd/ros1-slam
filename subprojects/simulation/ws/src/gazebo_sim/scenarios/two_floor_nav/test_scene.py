@@ -296,6 +296,17 @@ class SceneTests(unittest.TestCase):
             port = listener.getsockname()[1]
             with self.assertRaises(ValueError): cli.ports_idle(port)
 
+    def test_bound_view_rejects_rail_clearance_beyond_generic_envelope(self):
+        from navigation_traversability import map_v1
+        view = map_v1.load_view(HERE / 'maps/traversability/open.x86_sim.v1.json')
+        trace, app = synthetic('upper_detour')
+        path = next(e['payload']['points'] for e in trace['events']
+                    if e['kind'] == 'global_path')
+        path[0] = [-4.5, -3., scene.UPPER_Z]
+        validation.collision_free(path, scene.geometry())
+        with self.assertRaisesRegex(map_v1.MapError, 'upper_rail_south'):
+            validation.validate_trace(trace, 'upper_detour', app, traversability_view=view)
+
     def test_complete_segment_collision_catches_safe_endpoints(self):
         geo = scene.geometry()
         with self.assertRaisesRegex(validation.ValidationError, 'intersects upper_detour_box'):

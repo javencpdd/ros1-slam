@@ -148,7 +148,7 @@ def world_xml():
 def task(case):
     points = {'upstairs': ([5, 1, 0], [-5.9, 1.1, UPPER_Z]),
               'downstairs': ([-6, 1, UPPER_Z], [5.1, 1.1, 0]),
-              'upper_detour': ([-4.5, -3, UPPER_Z], [-6.9, -2.9, UPPER_Z])}
+              'upper_detour': ([-4.7, -3, UPPER_Z], [-6.9, -2.9, UPPER_Z])}
     start, goal = points[case]
     return {'schema_version': 1, 'task_id': 'two_floor_' + case,
             'map': {'map_id': 'two_floor_nav', 'map_version': 1},

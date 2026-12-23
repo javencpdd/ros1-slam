@@ -9,7 +9,7 @@ import types
 import unittest
 from pathlib import Path
 
-ROOT = Path('/home/jack/ysc-code/ros1-slam')
+ROOT = Path(__file__).resolve().parents[5]
 TESTS = ROOT / 'navigation/algorithms/common/traversability/tests'
 for path in (
         TESTS,
@@ -209,6 +209,20 @@ def _install_fake_ros(params):
 
 
 class ScanBridgeContractTests(unittest.TestCase):
+    def test_static_map_boxes_are_forwarded_as_local_scan_surface_points(self):
+        mapping = {'obstacles': [
+            {'obstacle_id': 'upper_detour_box',
+             'min': [-6.0, -3.4, 1.1], 'max': [-5.5, -2.6, 2.0]},
+            {'obstacle_id': 'far_box',
+             'min': [20.0, 20.0, 0.0], 'max': [21.0, 21.0, 1.0]}]}
+        points = bridge.static_obstacle_surface_points(
+            mapping, (-4.7, -3.0, 1.1), max_range=5.0, spacing=0.10)
+        self.assertTrue(points)
+        self.assertIn((-5.5, -3.0, 1.5), points)
+        self.assertFalse(any(x >= 20.0 for x, _y, _z in points))
+        self.assertTrue(all(-9.7 <= x <= 0.3 and -8.0 <= y <= 2.0
+                            for x, y, _z in points))
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -918,8 +932,8 @@ class ScanBridgeContractTests(unittest.TestCase):
               'footprint': {'min_x': 0., 'max_x': 2., 'min_y': 0., 'max_y': 2.},
               'cells': cells, 'edges': []}],
             None, {'uri': 'fixture://trav_map', 'sha256': 'a' * 64},
-            obstacles=[{'obstacle_id': 'box', 'min': [0.9, 0.25, 0.0],
-                        'max': [1.1, 0.35, 1.0]}])
+            obstacles=[{'obstacle_id': 'box', 'min': [0.95, 0.25, 0.0],
+                        'max': [1.05, 0.35, 1.0]}])
         obs_cells = [cell('floor', ix, iy, 0.0) for ix, iy in sorted(cells)]
         obs = {'observation_id': 'obs-flat', 'source': 'fixture', 'frame': 'map',
                'map_id': 'trav_map', 'map_version': 1, 'stamp': 999.0,
@@ -952,17 +966,23 @@ class ScanBridgeContractTests(unittest.TestCase):
         ros.subs['/nav/local/route'](_String(data=json.dumps(route)))
         ros.subs['/planning/bspline'](
             self._bspline(points=bspline_points, seq=1))
-        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        command = self._cmd(0.)
+        command.linear.y = .2
+        ros.subs['/scan_local/cmd_vel'](command)
         return ros
 
     def test_short_corner_reference_accepts_detour_bspline(self):
-        detour = [(.45, .45, 0.0), (.45, 1.0, 0.0),
-                  (1.55, 1.0, 0.0), (1.55, .45, 0.0)]
+        detour = [(.45, .45, 0.0), (.45, 1.2, 0.0),
+                  (1.55, 1.2, 0.0), (1.55, .45, 0.0)]
         ros = self._obstacle_task(detour)
         status = self._status(ros)
         self.assertFalse(status['stop'])
         self.assertEqual(status['reason'], 'track')
-        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.y, 0.0)
+        # A command towards the box would consume the lateral margin.
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'E_TRAV_VIEW_BLOCKED')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.)
 
     def test_cut_corner_straight_bspline_blocked_by_static_obstacle(self):
         straight = [(.45, .45, 0.0), (1.0, .45, 0.0), (1.55, .45, 0.0)]
@@ -1490,7 +1510,7 @@ class ScanBridgeContractTests(unittest.TestCase):
 
 class ReferencePathRegressionTests(unittest.TestCase):
     def test_scan_reference_path_initialization_wires_global_points(self):
-        root = Path('/home/jack/ysc-code/ros1-slam')
+        root = ROOT
         fsm = (root / 'navigation/algorithms/planning/local/3d/scan_planner/plan_manage/src/scan_replan_fsm.cpp').read_text(encoding='utf-8')
         manager = (root / 'navigation/algorithms/planning/local/3d/scan_planner/plan_manage/src/planner_manager.cpp').read_text(encoding='utf-8')
         self.assertIn('planner_manager_->global_data_.getPosition(t)', fsm)

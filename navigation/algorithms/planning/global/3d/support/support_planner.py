@@ -34,13 +34,13 @@ except ModuleNotFoundError:  # 构建期安装前的源码树回退（仅独立�
 import support_map as rep  # noqa: E402
 from nav_grid import indexing as _grid  # noqa: E402
 try:
-    from navigation_traversability.map_v1 import verify_view_for_map, MapError  # noqa: E402
+    from navigation_traversability.map_v1 import horizontal_envelope, verify_view_for_map, MapError  # noqa: E402
 except ModuleNotFoundError:
     _TRAV = next((p / 'navigation/algorithms/common/traversability' for p in Path(__file__).resolve().parents
                   if (p / 'navigation/algorithms').is_dir()), None)
     if _TRAV is not None:
         sys.path.insert(0, str(_TRAV))
-    from navigation_traversability.map_v1 import verify_view_for_map, MapError  # noqa: E402
+    from navigation_traversability.map_v1 import horizontal_envelope, verify_view_for_map, MapError  # noqa: E402
 
 
 class PlannerError(Exception):
@@ -177,6 +177,14 @@ def plan(value, start, goal, budget=20000, cancel=None, resolution=None,
                 or any(isinstance(n, bool) or not isinstance(n, (int, float))
                        or not math.isfinite(n) for n in point)):
             raise PlannerError('E_PLAN_INPUT', '%s must contain three finite numbers' % label)
+
+    if view_index is not None and obstacles:
+        # robot_radius_m already includes the global planner's clearance.
+        try:
+            envelope = horizontal_envelope(traversability_map)
+        except MapError as error:
+            raise PlannerError(error.code, str(error))
+        robot_radius_m = max(robot_radius_m, envelope.obstacle_radius_m)
 
     # Inflated obstacle AABBs and surface footprints are invariant for this
     # plan call; precompute compact tuples for the hot edge-expansion loop.

@@ -900,6 +900,11 @@ class StaticObstacleViewTests(unittest.TestCase):
         with self.assertRaises(map_v1.MapError):
             map_v1.verify_static_obstacle_path(
                 view, mapping, crossing, 0.1, radius=0.02)
+        # Shorter than the half-cell sampling interval, with both endpoints clear.
+        thin_crossing = [(0.13, 0.152, 1.0, 'high'), (0.17, 0.152, 1.0, 'high')]
+        with self.assertRaisesRegex(map_v1.MapError, 'tiny'):
+            map_v1.verify_static_obstacle_path(
+                view, mapping, thin_crossing, 0.1, radius=0.005)
         broken = self.stacked_map()
         broken['obstacles'] = [{'obstacle_id': 'bad', 'min': [0, 0], 'max': [1, 1, 1]}]
         with self.assertRaises(map_v1.MapError):

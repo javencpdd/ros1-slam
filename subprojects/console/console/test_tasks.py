@@ -36,7 +36,7 @@ TREE_OPTIONS = [{'id': tree, 'name': tree, 'label': tree} for tree in BT_TREES]
 TWO_FLOOR_TASKS = [
     ('two_floor_upstairs', 'upstairs', 'two_floor / upstairs（上楼）', [5.0, 1.0, 0.0, 0.0]),
     ('two_floor_downstairs', 'downstairs', 'two_floor / downstairs（下楼）', [-6.0, 1.0, 1.1, 0.0]),
-    ('two_floor_upper_detour', 'upper_detour', 'two_floor / upper_detour（上层绕行）', [-4.5, -3.0, 1.1, 0.0]),
+    ('two_floor_upper_detour', 'upper_detour', 'two_floor / upper_detour（上层绕行）', [-4.7, -3.0, 1.1, 0.0]),
 ]
 
 
@@ -193,7 +193,7 @@ def free_catalog(root=None):
              'label': 'two_floor_nav / open（两层开放世界）',
              'base_case': 'upstairs', 'map_id': 'two_floor_nav', 'world': 'open.world',
              'initial_points': [[5.0, 1.0, 0.0, 0.0], [-6.0, 1.0, 1.1, 0.0],
-                                [-4.5, -3.0, 1.1, 0.0]],
+                                [-4.7, -3.0, 1.1, 0.0]],
              'goal_points': [[-5.9, 1.1, 1.1, 0.0], [5.1, 1.1, 0.0, 0.0],
                              [-6.9, -2.9, 1.1, 0.0]],
              'default_initial_pose': [5.0, 1.0, 0.0, 0.0],
@@ -206,7 +206,7 @@ def free_catalog(root=None):
         },
         'bt_trees': TREE_OPTIONS,
         'initial_points': [[5.0, 1.0, 0.0, 0.0], [-6.0, 1.0, 1.1, 0.0],
-                           [-4.5, -3.0, 1.1, 0.0]],
+                           [-4.7, -3.0, 1.1, 0.0]],
         'goal_points': [[-5.9, 1.1, 1.1, 0.0], [5.1, 1.1, 0.0, 0.0],
                         [-6.9, -2.9, 1.1, 0.0]],
         'defaults': {

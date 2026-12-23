@@ -50,6 +50,9 @@ class TestTasksApiTest(AgentServerTestCase):
             'two_floor_upstairs', 'two_floor_downstairs', 'two_floor_upper_detour',
             'sim_mapping_auto', 'sim_world_test_yard', 'loc_sim_hdl',
             'r5_gate', 'r5_matrix'])
+        detour = fixed['two_floor_upper_detour']
+        pose = next(param['default'] for param in detour['params'] if param['id'] == 'initial_pose')
+        self.assertEqual(pose, [-4.7, -3., 1.1, 0.])
         upstairs = fixed['two_floor_upstairs']
         self.assertEqual([param['id'] for param in upstairs['params']],
                          ['mapping', 'localization', 'global', 'local', 'initial_pose',

@@ -409,14 +409,19 @@ def _point_view_open(shared, point, config):
     if view is None:
         return True
     try:
-        from navigation_traversability.map_v1 import verify_view_for_map, sweep_point_open
+        from navigation_traversability.map_v1 import (
+            horizontal_envelope, sweep_point_open,
+            verify_static_obstacle_path, verify_view_for_map)
         index = verify_view_for_map(view, mapping)
-        limits = ((view.get('capability') or {}).get('limits') or {})
-        radius = max(float(config.radius_m),
-                     float(limits.get('circumscribed_radius_m') or 0.0))
-        return bool(sweep_point_open(
-            view, index, tuple(point['xyz']), float(mapping['resolution']),
-            radius, sid=point.get('surface_id')))
+        envelope = horizontal_envelope(view, body_radius_m=config.radius_m,
+                                       lateral_margin_m=config.clearance_m)
+        res = float(mapping['resolution'])
+        xyz = tuple(point['xyz'])
+        verify_static_obstacle_path(view, mapping, [xyz], res, view_index=index,
+                                    radius=envelope.obstacle_radius_m)
+        return sweep_point_open(view, index, xyz, res, envelope.body_radius_m,
+                                sid=point.get('surface_id'),
+                                exempt_cells=index.static_box_cells)
     except Exception:  # noqa: BLE001
         return False
 
@@ -425,11 +430,15 @@ def _point_obstacle_free(shared, point, config):
     mapping = shared.get('map') or {}
     view = shared.get('traversability_view')
     limits = (((view or {}).get('capability') or {}).get('limits') or {}) if view else {}
-    radius = max(float(config.radius_m), float(limits.get('circumscribed_radius_m') or 0.0))
     height = max(float(config.height_m), float(limits.get('height_m') or 0.0))
-    clearance = max(float(config.clearance_m),
-                    float((limits.get('conditions') or {}).get('lateral_margin_m') or 0.0))
-    pad = radius + clearance
+    pad = config.radius_m + config.clearance_m
+    if view is not None:
+        from navigation_traversability.map_v1 import horizontal_envelope, MapError
+        try:
+            pad = horizontal_envelope(view, body_radius_m=config.radius_m,
+                                      lateral_margin_m=config.clearance_m).obstacle_radius_m
+        except MapError:
+            return False
     x, y, z = (float(v) for v in point['xyz'][:3])
     for obstacle in mapping.get('obstacles') or []:
         low, high = obstacle.get('min'), obstacle.get('max')

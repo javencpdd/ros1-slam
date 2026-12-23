@@ -11,6 +11,7 @@
 - 墙、家具、上层栏杆和绕障箱具有匹配的 visual/collision 几何；2026-12-23 已清除 blocked 堵塞反例世界及产物。
 - [scene.py](scene.py) 是同源生成器。[geometry](geometry/open.json)、[world](worlds/open.world)、[map](maps/open.json) 和场景私有 [registry](registry.json) 由相同几何产生。地图使用 v3 精确 cells，地面移除被楼梯覆盖的投影；踏面不外扩。
 - 规划实验包络 radius=0.30 m、height=0.50 m、clearance=0.05 m；全局显式 radius=0.35 m（含余量）。这是 `generic_sim` 声明包络，包住当前载体 visual，不能当成经过测量或验证的真实 Lite3 包络。
+- 绑定通行能力地图时，静态障碍采用能力外接半径与横向余量之和，保留各规划器更大的配置下限。当前 x86 视图要求至少 0.463593 m。上层绕障起点为 (-4.7, -3, 1.1)，与南护栏相距 0.6 m。旧起点 (-4.5, -3, 1.1) 作为净距不足的拒绝用例。外层验收会对全局路径、局部轨迹、实测位姿和 Gazebo 模型轨迹复核绑定视图的安全包络。
 
 载体复用现有 `gazebo_carrier3d`：按速度积分并用 SetModelState 更新一个 visual-only 方盒。同高度积分使用 map v3 cells/footprint 分段，连续 cells 可跨内部格线，当前支撑边界处截断，避免命令传输间隙把载体积分出踏面；带 z 速度的显式转层不受该 XY 截断。载体状态发布的面数取自当帧地图，节点循环内引用另有 symtable 静态守卫（r14 回归测试）。世界有碰撞几何，载体没有接触物理/足端，因此本测试验证已知地图中的规划、命令和运动学执行；台阶接触转移仍是运动学近似，不证明四足防坠、步态或真实上楼能力。定位输入为载体真值，不是 SLAM/LIO。RViz 中可显示 Lite3 模型，Gazebo 中的执行载体仍是该方盒。
 

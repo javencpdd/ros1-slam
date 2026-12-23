@@ -34,14 +34,18 @@ except ModuleNotFoundError:  # 源码树未安装时回退（仅独立包）
 
 import support_map as rep
 try:
-    from navigation_traversability.map_v1 import ViewIndex, verify_view_for_map, check_runtime_speed, MapError
+    from navigation_traversability.map_v1 import (
+        MapError, check_runtime_speed, horizontal_envelope,
+        verify_static_obstacle_path, verify_view_for_map)
 except ModuleNotFoundError:
     _TRAV = next((_p / 'navigation/algorithms/common/traversability'
                   for _p in Path(__file__).resolve().parents
                   if (_p / 'navigation' / 'algorithms').is_dir()), None)
     if _TRAV is not None:
         sys.path.insert(0, str(_TRAV))
-    from navigation_traversability.map_v1 import ViewIndex, verify_view_for_map, check_runtime_speed, MapError
+    from navigation_traversability.map_v1 import (
+        MapError, check_runtime_speed, horizontal_envelope,
+        verify_static_obstacle_path, verify_view_for_map)
 
 from local_motion.base import (
     SUPPORT_TOL_S, Config, LocalError, _ObstacleIndex, _distance, _near_boundary,
@@ -132,20 +136,20 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     except (contract.ContractError, capability.CapabilityError) as error:
         raise LocalError(getattr(error, 'code', 'E_LOCAL_MAP'), str(error))
     view_index = None
+    static_cells = frozenset()
     if traversability_map is not None:
         try:
             view_index = verify_view_for_map(traversability_map, map_value)
         except MapError as error:
             raise LocalError(error.code, str(error))
         limits = (traversability_map.get('capability') or {}).get('limits') or {}
-        conditions = limits.get('conditions') or {}
         try:
             max_step = min(max_step, float(limits['max_step_height_m']))
             max_slope = min(max_slope, float(limits['max_slope_deg']))
-            radius = max(config.radius_m, float(limits['circumscribed_radius_m']))
+            envelope = horizontal_envelope(traversability_map, body_radius_m=config.radius_m,
+                                           lateral_margin_m=config.clearance_m)
             height = max(config.height_m, float(limits['height_m']))
-            lateral = float(conditions.get('lateral_margin_m', 0.0))
-            clearance = max(config.clearance_m, lateral)
+            static_cells = view_index.static_box_cells
         except (KeyError, TypeError, ValueError):
             raise LocalError('E_TRAV_VIEW_INVALID', 'view lacks resolved limits')
         try:
@@ -153,7 +157,8 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         except MapError as error:
             raise LocalError(error.code, str(error))
         config = replace(config, max_step_m=max_step, max_slope_deg=max_slope,
-                         radius_m=radius, height_m=height, clearance_m=clearance)
+                         radius_m=envelope.body_radius_m, height_m=height,
+                         clearance_m=envelope.lateral_margin_m)
     if not isinstance(obstacles, (list, tuple)):
         raise LocalError('E_LOCAL_INPUT', 'obstacles must be a list of box predictions')
     static_boxes = list(map_value.get('obstacles') or [])
@@ -202,7 +207,8 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
         Missing RLE cells, holes, cells of an unknown/blocked layer and areas
         outside the view domain fail closed.  At a declared transition the
         overlap may be covered by an adjacent passable surface (e.g. the next
-        stair tread); unknown/blocked cells still reject.
+        stair tread). Only static box rasterization may be deferred to the
+        exact endpoint and segment checks. Unknown terrain always rejects.
         """
         if view_index is None:
             return True
@@ -224,7 +230,7 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                     continue
                 row = view_index.cell(sid, ix, iy)
                 if row is not None:
-                    if not view_index.cell_passable(sid, ix, iy):
+                    if (sid, ix, iy) not in static_cells and not view_index.cell_passable(sid, ix, iy):
                         return False
                     continue
                 covered = False
@@ -232,7 +238,7 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
                     other_row = view_index.cell(other, ix, iy)
                     if other_row is None:
                         continue
-                    if not view_index.cell_passable(other, ix, iy):
+                    if (other, ix, iy) not in static_cells and not view_index.cell_passable(other, ix, iy):
                         return False
                     covered = True
                 if not covered:
@@ -337,11 +343,16 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
 
     first_sid, start_assoc = resolve(start, 'start')
     goal_sid, goal_assoc = resolve(goal, 'goal')
-    if (not view_allows(first_sid, start) or not view_allows(goal_sid, goal)
-            or not view_sweep_allows(first_sid, start)
-            or not view_sweep_allows(goal_sid, goal)):
-        raise LocalError('E_TRAV_VIEW_BLOCKED',
-                         'start or goal cell/sweep is blocked/unknown in traversability view')
+    if view_index is not None:
+        for label, sid, point in (('start', first_sid, start), ('goal', goal_sid, goal)):
+            if not view_allows(sid, point) or not view_sweep_allows(sid, point):
+                raise LocalError('E_TRAV_VIEW_BLOCKED', label + ' cell/sweep blocked or unknown')
+            try:
+                verify_static_obstacle_path(traversability_map, map_value, [point],
+                                            map_resolution, view_index=view_index,
+                                            radius=envelope.obstacle_radius_m)
+            except MapError as error:
+                raise LocalError(error.code, label + ' ' + error.detail)
     # ★轨迹从**规划接触点**起步，不是原始估计位姿★（2026-11-29 实测）：
     # 实测 start z=-0.00076 时会报 E_LOCAL_CHECKER —— checker 的 z_tol 是几何容差 1e-6，
     # 而轨迹首点直接沿用原始 start 的 z，差 0.76 mm 就判"不在支撑面上"。
@@ -634,6 +645,8 @@ def plan(map_value, start, goal, obstacles=(), now=0.0, config=None,
     if traversability_map is not None:
         try:
             limits = (traversability_map.get('capability') or {}).get('limits') or {}
+            verify_static_obstacle_path(traversability_map, map_value, points, map_resolution,
+                                        radius=envelope.obstacle_radius_m, view_index=view_index)
             violations = checker.check_kinematics_limits(
                 points, max_step, max_slope,
                 float((limits.get('brake') or {})['max_decel_mps2']),

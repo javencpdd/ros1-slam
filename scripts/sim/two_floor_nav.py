@@ -344,8 +344,16 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
     try:
         if app_rc != 0:
             raise validation.ValidationError('unexpected app subprocess return code: ' + str(app_rc))
+        view = None
+        if traversability_view:
+            from navigation_traversability.map_v1 import load_view
+            view = load_view(traversability_view)
+            if view['content_sha256'] != plan['traversability_view']['content_sha256']:
+                raise validation.ValidationError('traversability view changed during run')
+            result['offline_plan']['traversability_view'] = plan['traversability_view']
         result['validation'] = validation.validate_trace(
-            trace, case, app_result, interactive or rviz, task=plan.get('task'), custom=custom)
+            trace, case, app_result, interactive or rviz, task=plan.get('task'), custom=custom,
+            traversability_view=view)
         result['ok'] = result['validation']['ok']
     except (validation.ValidationError, KeyError, TypeError, ValueError) as error:
         result['validation_error'] = str(error)

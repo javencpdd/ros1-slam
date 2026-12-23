@@ -27,7 +27,7 @@ except ModuleNotFoundError:
 
 try:
     from navigation_traversability.map_v1 import (  # noqa: E402
-        verify_view_for_map, verify_route_path, MapError)
+        horizontal_envelope, verify_view_for_map, verify_route_path, MapError)
 except ModuleNotFoundError:
     _TRAV = next((p / 'navigation/algorithms/common/traversability'
                   for p in Path(__file__).resolve().parents
@@ -35,7 +35,7 @@ except ModuleNotFoundError:
     if _TRAV is not None:
         sys.path.insert(0, str(_TRAV))
     from navigation_traversability.map_v1 import (  # noqa: E402
-        verify_view_for_map, verify_route_path, MapError)
+        horizontal_envelope, verify_view_for_map, verify_route_path, MapError)
 
 try:
     import route_contract
@@ -199,6 +199,14 @@ def plan(mapping, start, goal, budget=20000, cancel=None, resolution=None,
                 or (name == 'robot_height_m' and number == 0)):
             raise PlannerError('E_PLAN_INPUT', '%s must be explicit, finite and %s' %
                                (name, 'positive' if name == 'robot_height_m' else 'nonnegative'))
+
+    if view_index is not None and obstacles:
+        # robot_radius_m already includes the global planner's clearance.
+        try:
+            envelope = horizontal_envelope(traversability_map)
+        except MapError as error:
+            raise PlannerError(error.code, str(error))
+        robot_radius_m = max(robot_radius_m, envelope.obstacle_radius_m)
 
     # Inflated obstacle AABBs are invariant for this plan call; precompute them
     # once instead of rebuilding lower/upper lists on every edge check.

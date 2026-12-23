@@ -106,7 +106,7 @@ def _timed_trajectory(payload):
     return points
 
 
-def _validate_bspline_trajectory(payload, geometry, start, goal):
+def _validate_bspline_trajectory(payload, check_path, start, goal):
     require(payload.get('trajectory_kind') == 'actual_bspline',
             'local trajectory is not an actual B-spline')
     control = payload.get('control_points')
@@ -141,7 +141,7 @@ def _validate_bspline_trajectory(payload, geometry, start, goal):
     require(isinstance(reference, list) and len(reference) >= 2,
             'reference path missing')
     reference_points = [xyz(point) for point in reference]
-    collision_free(reference_points, geometry)
+    check_path(reference_points)
     require(distance(reference_points[0], start) <= .4
             and distance(reference_points[-1], goal) <= .4,
             'reference path endpoints')
@@ -170,7 +170,8 @@ def _validate_local_native_trajectory(payload):
             'local trajectory map_id missing')
 
 
-def validate_trace(value, case, app_result, interactive=False, task=None, custom=False):
+def validate_trace(value, case, app_result, interactive=False, task=None, custom=False,
+                   traversability_view=None):
     require(case in scene.CASES, 'unknown scene case')
     require(isinstance(value, dict) and value.get('schema') == 'navigation_app_trace/v1', 'trace schema')
     require(value.get('capture_ok') is True and value.get('overflow') is False and value.get('errors') == [],
@@ -286,6 +287,19 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
                 'pose_samples': len(poses), 'gazebo_samples': len(models), 'paired': paired,
                 'command_integral_max_xy_error_m': max_xy_error, 'command_integral_max_z_error_m': max_z_error}
     geometry = scene.geometry()
+    pad = scene.RADIUS + scene.CLEARANCE
+    if traversability_view is not None:
+        from navigation_traversability import map_v1
+        index = map_v1.verify_view_for_map(traversability_view, map_value)
+        pad = max(pad, map_v1.horizontal_envelope(traversability_view).obstacle_radius_m)
+
+    def check_path(path):
+        collision_free(path, geometry)
+        if traversability_view is not None:
+            map_v1.verify_static_obstacle_path(traversability_view, map_value, path,
+                                              map_value['resolution'], radius=pad,
+                                              view_index=index)
+
     require(app_result.get('ok') is True, 'app did not report successful arrival')
     require(nonzero, 'no nonzero command during positive case')
     require(all(abs(v) <= 1e-6 for name in ('linear', 'angular')
@@ -301,29 +315,29 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
         require(path.get('frame') == 'map', 'global path frame')
         route = [xyz(p) for p in path['points']]
         require(distance(route[0], start) <= .4 and distance(route[-1], goal) <= .4, 'global path endpoints')
-        collision_free(route, geometry)
+        check_path(route)
         if not custom and case in ('upstairs', 'downstairs'):
             require(level_visits(route) == set(range(scene.STEP_COUNT + 1)), 'global path skipped a stair level')
     for event in grouped['local_trajectory']:
         payload = event['payload']
         planned = _timed_trajectory(payload)
         if payload.get('trajectory_kind') == 'actual_bspline':
-            _validate_bspline_trajectory(payload, geometry, start, goal)
+            _validate_bspline_trajectory(payload, check_path, start, goal)
         else:
             _validate_local_native_trajectory(payload)
-        collision_free(planned, geometry)
-    collision_free(points, geometry)
+        check_path(planned)
+    check_path(points)
     observed_model_points = []
     for e in models:
         p = list(xyz(e['payload']['xyz'])); p[2] -= .30; observed_model_points.append(p)
-    collision_free(observed_model_points, geometry)
+    check_path(observed_model_points)
     if not custom and case in ('upstairs', 'downstairs'):
         require(level_visits(points) == set(range(scene.STEP_COUNT + 1)), 'execution did not visit every stair height')
     if not custom and case == 'upper_detour':
         require(max(abs(p[1] + 3) for p in points) >= .70, 'execution did not route around the declared box')
     return {'ok': True, 'scope': 'declared-map Gazebo kinematic planning; no physical gait',
             'pose_samples': len(poses), 'gazebo_samples': len(models), 'command_samples': len(commands),
-            'paired': paired, 'global_paths': len(paths), 'local_plans': len(grouped['local_trajectory']),
+            'obstacle_radius_m': pad, 'paired': paired, 'global_paths': len(paths), 'local_plans': len(grouped['local_trajectory']),
             'command_integral_max_xy_error_m': max_xy_error, 'command_integral_max_z_error_m': max_z_error,
             'max_pose_gap_s': pose_gap, 'max_command_gap_s': command_gap, 'max_model_gap_s': model_gap,
             'visited_height_levels': sorted(level_visits(points)), 'four_foot_physics': 'NOT_TESTED',

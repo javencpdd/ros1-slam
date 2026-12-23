@@ -11,6 +11,7 @@ import json
 import math
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 try:
     from navigation_geometry import decode_cells, surface_cells
@@ -344,6 +345,27 @@ def _required_overhead_clearance(limits):
     return float(height) + float(min_clearance)
 
 
+class HorizontalEnvelope(NamedTuple):
+    body_radius_m: float
+    lateral_margin_m: float
+
+    @property
+    def obstacle_radius_m(self):
+        return self.body_radius_m + self.lateral_margin_m
+
+
+def horizontal_envelope(view, *, body_radius_m=0.0, lateral_margin_m=0.0):
+    """Resolve footprint and clearance separately so the margin is added once."""
+    limits = (view.get('capability') or {}).get('limits') or {}
+    radius = _finite(limits.get('circumscribed_radius_m'), 'circumscribed_radius_m',
+                     nonnegative=True)
+    margin = _finite((limits.get('conditions') or {}).get('lateral_margin_m'), 'lateral_margin_m',
+                     nonnegative=True)
+    return HorizontalEnvelope(
+        max(radius, _finite(body_radius_m, 'body_radius_m', nonnegative=True)),
+        max(margin, _finite(lateral_margin_m, 'lateral_margin_m', nonnegative=True)))
+
+
 def static_obstacle_exempt_cells(view, mapping):
     """Cells blocked solely by rasterized static obstacles, not natural terrain.
 
@@ -414,6 +436,33 @@ def _obstacle_boxes(mapping):
     return out
 
 
+def _disc_hits_box(a, b, lo, hi, radius):
+    """Exact XY segment against a rectangle with rounded corners."""
+    r = radius + 1e-9
+    if (max(a[0], b[0]) < lo[0] - r or min(a[0], b[0]) > hi[0] + r
+            or max(a[1], b[1]) < lo[1] - r or min(a[1], b[1]) > hi[1] + r):
+        return False
+    # Between face crossings, squared distance to the box is quadratic.
+    # Its minimum is at an endpoint, a face crossing, or a corner projection.
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length2 = dx * dx + dy * dy
+    times = [0., 1.]
+    if dx:
+        times.extend((x - a[0]) / dx for x in (lo[0], hi[0]))
+    if dy:
+        times.extend((y - a[1]) / dy for y in (lo[1], hi[1]))
+    if length2:
+        times.extend(((x - a[0]) * dx + (y - a[1]) * dy) / length2
+                     for x in (lo[0], hi[0]) for y in (lo[1], hi[1]))
+    for t in times:
+        if 0. <= t <= 1.:
+            x, y = a[0] + t * dx, a[1] + t * dy
+            if math.hypot(max(lo[0] - x, 0., x - hi[0]),
+                          max(lo[1] - y, 0., y - hi[1])) <= r:
+                return True
+    return False
+
+
 def verify_static_obstacle_path(view, mapping, points, resolution, *,
                                 radius=0.0, view_index=None):
     """Continuous body sweeps must clear exact static obstacle boxes.
@@ -439,46 +488,34 @@ def verify_static_obstacle_path(view, mapping, points, resolution, *,
     index = view_index if view_index is not None else ViewIndex(view)
     layer_z = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
                for layer in (view or {}).get('layers') or []}
-    def check_point(sample, number):
+
+    def heights(sample):
         candidates = point_candidates(view, sample, resolution, view_index=index)
-        if not candidates:
-            return
-        z_values = []
-        for sid, _ix, _iy in candidates:
-            if sid in layer_z:
-                z_values.append(layer_z[sid])
-        if not z_values:
-            return
-        x, y = float(sample[0]), float(sample[1])
-        r = float(radius)
-        for lo, hi, oid in boxes:
-            dx = max(lo[0] - x, 0.0, x - hi[0])
-            dy = max(lo[1] - y, 0.0, y - hi[1])
-            if math.hypot(dx, dy) > r + 1e-9:
-                continue
-            for z_ref in z_values:
-                if hi[2] <= z_ref + 1e-9:
+        return {layer_z[sid] for sid, _, _ in candidates if sid in layer_z}
+
+    for number, point in enumerate(pts):
+        if (not isinstance(point, (list, tuple)) or len(point) < 3
+                or not all(_finite_measure(v) for v in point[:3])):
+            raise MapError('E_TRAV_VIEW_BLOCKED', 'route point %d malformed' % number)
+    previous = pts[0]
+    previous_heights = heights(previous)
+    for number, end in enumerate(pts[1:] or pts):
+        start = previous
+        length = math.dist(start[:3], end[:3])
+        steps = max(1, int(math.ceil(length / (resolution * 0.5))))
+        for k in range(1, steps + 1):
+            sample = end if k == steps else tuple(
+                start[i] + (end[i] - start[i]) * k / steps for i in range(3))
+            current_heights = heights(sample)
+            layers = previous_heights | current_heights
+            for lo, hi, oid in boxes:
+                if not _disc_hits_box(previous, sample, lo, hi, radius):
                     continue
-                if lo[2] < z_ref + required - 1e-9:
+                if any(hi[2] > z + 1e-9 and lo[2] < z + required - 1e-9 for z in layers):
                     raise MapError('E_TRAV_VIEW_BLOCKED',
                                    'route segment %d body sweep hits static obstacle %s' %
                                    (number, oid))
-        return
-    for number, point in enumerate(pts):
-        if not isinstance(point, (list, tuple)) or len(point) < 3:
-            raise MapError('E_TRAV_VIEW_BLOCKED', 'route point %d malformed' % number)
-        check_point(point, number)
-    for number, (a, b) in enumerate(zip(pts, pts[1:])):
-        if len(a) < 3 or len(b) < 3:
-            raise MapError('E_TRAV_VIEW_BLOCKED', 'route segment %d malformed' % number)
-        length = math.dist(tuple(float(v) for v in a[:3]),
-                           tuple(float(v) for v in b[:3]))
-        steps = max(1, int(math.ceil(length / (float(resolution) * 0.5))))
-        for k in range(1, steps + 1):
-            t = k / steps
-            sample = tuple(float(a[i]) + (float(b[i]) - float(a[i])) * t
-                           for i in range(3))
-            check_point(sample, number)
+            previous, previous_heights = sample, current_heights
     return True
 
 
@@ -903,6 +940,7 @@ class ViewIndex(object):
         if validate:
             validate_view(view)
         self.view = view
+        self.static_box_cells = None
         self.cells = {}
         self.layer_cells = {}
         for layer in view.get('layers') or []:
@@ -1243,6 +1281,10 @@ def verify_view_for_map(view, mapping):
         raise MapError('E_TRAV_MAP_MISMATCH', 'view map identity differs')
     if source.get('artifact_sha256') != digest_value(mapping):
         raise MapError('E_TRAV_DIGEST', 'view source map digest differs')
+    # The verified pair is immutable. Avoid scanning every cell in each
+    # waypoint selection and local planning tick.
+    if index.static_box_cells is None:
+        index.static_box_cells = static_obstacle_exempt_cells(view, mapping)
     return index
 
 def check_runtime_speed(view, speed):
