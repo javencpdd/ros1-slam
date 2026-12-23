@@ -3,6 +3,7 @@
 import argparse
 import copy
 import http.client
+import math
 import json
 import os
 import signal
@@ -103,7 +104,7 @@ def wait_live_ready(state, publish, timeout_s=LIVE_READY_WAIT_S,
         limit = float(timeout_s)
     except (TypeError, ValueError):
         limit = LIVE_READY_WAIT_S
-    if not (limit > 0.0):
+    if not math.isfinite(limit) or limit <= 0.0:
         limit = LIVE_READY_WAIT_S
     started = clock()
     last_live = None

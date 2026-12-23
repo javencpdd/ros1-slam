@@ -20,9 +20,15 @@ for _path in (
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+_LOCAL_NATIVE_PATH = str(ROOT / 'navigation/algorithms/planning/local/3d/local_native')
+if _LOCAL_NATIVE_PATH in sys.path:
+    sys.path.remove(_LOCAL_NATIVE_PATH)
+sys.path.insert(0, _LOCAL_NATIVE_PATH)
+
 from navigation_traversability import live, map_v1  # noqa: E402
 from navigation_traversability.map_v1 import MapError  # noqa: E402
 import local_native as native  # noqa: E402
+import ros_node  # noqa: E402
 import route_contract  # noqa: E402
 import route_execution  # noqa: E402
 import support_map as rep  # noqa: E402
@@ -235,6 +241,30 @@ class PendingRouteOrderTests(PendingRouteTestBase):
             shared, 1000.7, self._accept_goal, self.config))
         self.assertEqual(shared['goal'], (.05, .05, 0.0))
 
+    def test_pending_max_s_override_is_used(self):
+        shared = self.shared()
+        shared['live_pending_max_s'] = 2.0
+        self.hold(shared, 'awaiting_heartbeat')
+        self.assertFalse(route_execution.accept_route(
+            shared, self.route, 1000.5, self._accept_goal, self.config))
+        self.assertEqual(shared['pending_deadline'], min(1002.5, 2000.0))
+
+    def test_ros_accept_reference_keeps_pending_identity_for_stale_replacement(self):
+        shared = self.shared()
+        shared['require_traversability_view'] = True
+        shared['require_live_terrain'] = True
+        identity2 = dict(self.identity, request_id='r2', mission_id='m2',
+                         task_id='t2', session_id='s2', goal_seq=2)
+        new_route = self._route(identity2)
+        self.hold(shared, 'awaiting_heartbeat')
+        self.assertFalse(ros_node.accept_reference(
+            shared, new_route, 'path', 1000.5, self.config))
+        self.assertEqual(shared['pending_route']['identity']['goal_seq'], 2)
+        self.assertFalse(ros_node.accept_reference(
+            shared, self.route, 'path', 1001.0, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_STALE_TASK_VERSION')
+        self.assertIsNone(shared['pending_route'])
+
     def test_retry_before_live_ready_keeps_pending(self):
         shared = self.shared()
         self.hold(shared, 'awaiting_heartbeat')
@@ -331,6 +361,27 @@ class PendingRouteNegativeTests(PendingRouteTestBase):
             shared, 1001.5, self._accept_goal, self.config))
         self.assertIsNone(shared['goal'])
         self.assertEqual(self.goals, [])
+        # retransmission after cancel is rejected by revoked_mission (fail-closed)
+        self.assertFalse(route_execution.accept_route(
+            shared, self.route, 1001.6, self._accept_goal, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_TASK_REVOKED')
+        self.assertIsNone(shared['goal'])
+
+    def test_localization_loss_clears_pending_and_revokes_old_route(self):
+        shared = self.shared()
+        self._pending(shared)
+        shared.update(pose_error='E_LOCAL_POSE', pose_invalid_since=0.0, mission_id=0)
+        self.assertTrue(ros_node.drop_task_on_pose_invalid(shared, 100.0, 2.0))
+        self.assertEqual(shared['revoked_mission'], 1)
+        self.assertIsNone(shared['pending_route'])
+        self.assertFalse(shared['reference_pending'])
+        shared.update(pose_error=None)
+        result, snapshot, _feed = self.ready_evaluation()
+        self.apply_ready(shared, result['evaluation'], result['heartbeat'], snapshot)
+        self.assertFalse(route_execution.accept_route(
+            shared, self.route, 1001.5, self._accept_goal, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_TASK_REVOKED')
+        self.assertIsNone(shared['goal'])
 
     def test_map_mismatch_while_pending_rejects_and_never_revives(self):
         shared = self.shared()
@@ -349,6 +400,9 @@ class PendingRouteNegativeTests(PendingRouteTestBase):
         self.assertIsNone(route_execution.retry_pending_route(
             shared, 1001.5, self._accept_goal, self.config))
         self.assertIsNone(shared['goal'])
+        self.assertFalse(route_execution.accept_route(
+            shared, self.route, 1001.6, self._accept_goal, self.config))
+        self.assertEqual(shared['reference_error'], 'E_LOCAL_TASK_REVOKED')
 
     def test_capability_mismatch_while_pending_rejects_and_never_revives(self):
         shared = self.shared()

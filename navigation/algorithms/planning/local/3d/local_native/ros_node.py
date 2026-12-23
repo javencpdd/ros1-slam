@@ -246,7 +246,6 @@ def accept_reference(shared, payload, channel_type, now, config=None):
                       reference_error_detail=detail or code)
         return False
 
-    route_execution.clear_pending(shared)
     if not isinstance(payload, dict):
         return reject('E_LOCAL_REFERENCE_MALFORMED')
     type_id = payload.get('type_id')
@@ -258,6 +257,7 @@ def accept_reference(shared, payload, channel_type, now, config=None):
         return reject('E_LOCAL_REFERENCE_CHANNEL')
     if channel_type == 'path':
         return route_execution.accept_route(shared, payload, now, accept_goal_meta, config)
+    route_execution.clear_pending(shared)
     if shared.get('route_execution'):
         return reject('E_LOCAL_REFERENCE_CHANNEL')
     identity = payload.get('identity') if isinstance(payload.get('identity'), dict) else {}
@@ -338,7 +338,7 @@ def accept_legacy_goal(shared, message, meta, require_task_meta):
     return accept_goal(shared, message, meta)
 
 
-def drop_task_on_pose_invalid(shared, now_wall, threshold_s):
+def drop_task_on_pose_invalid(shared, now_wall, threshold_s, now_ros=None):
     """★定位持续失效 ⇒ 当前任务作废★（真人裁决 2026-11-26）。
 
     语义：定位失效后当前任务作废，**定位恢复不等于运动授权恢复**——恢复后必须收到
@@ -359,7 +359,7 @@ def drop_task_on_pose_invalid(shared, now_wall, threshold_s):
         return False                      # 已经作废过，别反复推代次
     # ★把当前任务记为已撤销★：之后任何 <= 它的 mission 都不许复活（与 seq/时间戳无关）
     had_pending = shared.get('pending_route') is not None
-    route_execution.clear_pending(shared)
+    route_execution.clear_pending(shared, revoke=True)
     shared['revoked_mission'] = max(int(shared.get('revoked_mission', -1)),
                                     int(shared.get('mission_id', 0)))
     shared.update(goal=None, result=None, result_generation=-1,
@@ -369,7 +369,7 @@ def drop_task_on_pose_invalid(shared, now_wall, threshold_s):
     if had_pending:
         shared.update(
             reference_error='E_LOCAL_LOCALIZATION_LOST',
-            reference_error_at=rospy.get_time(),
+            reference_error_at=now_ros,
             reference_error_detail='localization_lost_while_pending')
     return True
 
@@ -565,7 +565,8 @@ def main():
                   require_live_terrain=require_live_terrain,
                   live_wall_at=-1e100, live_wall_lease=0.0,
                   live_runtime=None,
-                  route_min_goal_m=route_min_goal_m)
+                  route_min_goal_m=route_min_goal_m,
+                  live_pending_max_s=live_pending_max_s)
     if require_traversability_view and not execute_route:
         raise ValueError('require_traversability_view requires route_execution=true')
     command_pub = rospy.Publisher(rospy.get_param('~command_topic', '/nav/local/cmd_vel_3d'),
@@ -715,7 +716,7 @@ def main():
             shared.update(localization_ok=msg.data, localization_at=time.monotonic())
             if not msg.data:
                 had_pending = shared.get('pending_route') is not None
-                route_execution.clear_pending(shared)
+                route_execution.clear_pending(shared, revoke=True)
                 shared.update(result=None, generation=shared['generation'] + 1)
                 if had_pending:
                     shared.update(
@@ -758,7 +759,7 @@ def main():
                           generation=shared['generation'] + 1, result=None,
                           last_error='ok')
             if had_pending:
-                route_execution.clear_pending(shared)
+                route_execution.clear_pending(shared, revoke=True)
                 shared.update(
                     last_error='E_LOCAL_REFERENCE_MAP',
                     reference_error='E_LOCAL_REFERENCE_MAP',
@@ -796,9 +797,11 @@ def main():
             # 非 JSON 也走同一条留痕路径：这是最基础的负控，不能只有 last_error
             # （控制循环下一帧就会把它覆盖掉，等于没记）。
             with lock:
+                route_execution.clear_pending(shared, revoke=True)
                 shared.update(last_error='E_LOCAL_REFERENCE_MALFORMED',
                               reference_error='E_LOCAL_REFERENCE_MALFORMED',
-                              reference_error_at=now)
+                              reference_error_at=now,
+                              reference_error_detail='reference_json_invalid')
             return
         with lock:
             previous_generation = shared['generation']
@@ -1065,7 +1068,8 @@ def main():
                 with lock:
                     pose_input.check(rospy.Time.now().to_sec(), time.monotonic())
                     # ★定位持续失效 ⇒ 作废当前任务并锁存停止★（恢复后不会自己续走）
-                    if drop_task_on_pose_invalid(shared, time.monotonic(), task_drop_after_s):
+                    if drop_task_on_pose_invalid(shared, time.monotonic(), task_drop_after_s,
+                                                 rospy.get_time()):
                         rospy.logwarn('[local] localization lost > %.2fs: task dropped '
                                       '(goal cleared, stop latched)', task_drop_after_s)
                         plan_wake.set()

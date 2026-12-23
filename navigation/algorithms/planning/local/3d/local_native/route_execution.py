@@ -21,7 +21,7 @@ except ModuleNotFoundError:  # 源码树直跑：按标记找仓根，不数层�
 
 
 def _reject(shared, code, now, detail=None):
-    clear_pending(shared)
+    clear_pending(shared, revoke=True)
     shared.update(last_error=code, reference_error=code, reference_error_at=now,
                   reference_error_detail=detail or code)
     return False
@@ -251,11 +251,26 @@ def _live_error(route, shared, now=None):
 PENDING_LIVE_REASONS = frozenset((
     'E_TRAV_LIVE_SNAPSHOT_MISSING',
     'awaiting_heartbeat',
-    'awaiting_snapshot',
 ))
 
 
-def clear_pending(shared):
+def revoke_pending(shared):
+    pending = shared.get('pending_route')
+    if not isinstance(pending, dict):
+        return 0
+    identity = pending.get('identity') if isinstance(pending.get('identity'), dict) else {}
+    try:
+        sequence = int(identity.get('goal_seq', 0) or 0)
+    except (TypeError, ValueError):
+        sequence = 0
+    if sequence > 0:
+        shared['revoked_mission'] = max(int(shared.get('revoked_mission', -1)), sequence)
+    return sequence
+
+
+def clear_pending(shared, revoke=False):
+    if revoke:
+        revoke_pending(shared)
     shared.update(pending_route=None, pending_route_at=-1e100,
                   pending_deadline=None, pending_live_detail=None,
                   reference_pending=False)
@@ -263,7 +278,7 @@ def clear_pending(shared):
 
 def cancel_pending(shared, now=None):
     had = shared.get('pending_route') is not None
-    clear_pending(shared)
+    clear_pending(shared, revoke=True)
     if had:
         shared.update(reference_error=None, reference_error_at=now,
                       reference_error_detail='cancelled_while_pending')
@@ -290,7 +305,7 @@ def _store_pending(shared, route, now, code, detail):
                   pending_deadline=deadline, pending_live_detail=str(detail),
                   reference_error=code, reference_error_at=now,
                   reference_error_detail='pending:' + str(detail),
-                  reference_pending=True, last_error=code)
+                  reference_pending=True, last_error=code, goal=None, result=None)
 
 
 def _route_cells_error(shared, route, now):

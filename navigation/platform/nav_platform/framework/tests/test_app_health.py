@@ -123,6 +123,12 @@ class AppHealthTests(unittest.TestCase):
             {'live': {'ready': True, 'heartbeat_seq': 0}}))
         self.assertEqual(app_runner.live_ready_status(
             {'live': {'ready': True, 'heartbeat_seq': 3}})['heartbeat_seq'], 3)
+        now[0] = 0.0
+        state.clear()
+        result = app_runner.wait_live_ready(
+            state, lambda: None, timeout_s=float('inf'), clock=clock, sleep=sleep)
+        self.assertFalse(result['ok'])
+        self.assertAlmostEqual(result['waited_s'], 10.0, places=6)
 
     def test_poll_exception_is_preserved_for_execute_error_handler(self):
         assembly = mock.Mock()

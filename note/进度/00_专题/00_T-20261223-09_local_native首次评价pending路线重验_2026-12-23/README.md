@@ -27,7 +27,7 @@
   - `local_failfast()` 支持持续终态 `reference_error`（`reference_pending=false`）2 s 宽限后早失败，并输出 `detail` 与 `live subreason/heartbeat_seq/evaluation_ms`；pending 期间不触发 fail-fast，超时变终态后触发；不放宽既有 `LOCAL_FAILFAST_REASONS`；
   - `app_runner.py` façade 导出 `live_ready_status`/`wait_live_ready`/`LIVE_READY_WAIT_S` 供测试。
 - 测试：
-  - 新增 `navigation/algorithms/planning/local/3d/local_native/tests/test_live_pending_route.py`（13 项）：心跳先于快照（`E_TRAV_LIVE_SNAPSHOT_MISSING`）pending→ready 接受、快照先到 `awaiting_heartbeat`、先于任何 live 证据（`no_evaluation`）pending、ready 前重试保持同 deadline；超时拒绝且 ready 后不复活、路由有效期过期不复活、真实 live 故障（`observation_expired` / `packet_lost+packet_gap`）拒绝不复活、取消清 pending 不复活、地图/能力不匹配拒绝不复活、旧 `goal_seq` 不能替换 pending、新无效（过期）route 清 pending 不复活旧 route、新有效 route 替换后仅执行新 route；`live_diagnostics` 子因/心跳序号/评价耗时断言。
+  - 新增 `navigation/algorithms/planning/local/3d/local_native/tests/test_live_pending_route.py`（16 项）：心跳先于快照（`E_TRAV_LIVE_SNAPSHOT_MISSING`）pending→ready 接受、快照先到 `awaiting_heartbeat`、先于任何 live 证据（`no_evaluation`）pending、ready 前重试保持同 deadline；超时拒绝且 ready 后不复活、路由有效期过期不复活、真实 live 故障（`observation_expired` / `packet_lost+packet_gap`）拒绝不复活、取消清 pending 不复活、地图/能力不匹配拒绝不复活、旧 `goal_seq` 不能替换 pending、新无效（过期）route 清 pending 不复活旧 route、新有效 route 替换后仅执行新 route；`live_diagnostics` 子因/心跳序号/评价耗时断言。
   - `navigation/platform/nav_platform/framework/tests/test_app_health.py` 新增 pending/终态 fail-fast 与有界就绪门成功/超时/缺 seq 测试。
 
 ## 3. 自动化验证
@@ -35,27 +35,27 @@
 | 套件 | 结果 | 日志 |
 | --- | --- | --- |
 | traversability 全量 `tests/` | **106 tests OK**, rc=0（21.706 s） | `evidence/tests/traversability.txt` |
-| local_native 核心（含新增 `test_live_pending_route` 13 项） | **88 tests OK**, rc=0（2.989 s） | `evidence/tests/local_native_core.txt` |
-| local_native 全目录 discover | **258 tests, 10 failures + 5 errors**（均既有 `test_contact_egress.py`/`test_execution.py` 夹具，较前卡 245/10F/5E 同基线，新增 13 项全过） | `evidence/tests/local_native_full_baseline.txt` |
+| local_native 核心（含新增 `test_live_pending_route` 16 项） | **91 tests OK**, rc=0（3.105 s） | `evidence/tests/local_native_core.txt` |
+| local_native 全目录 discover | **261 tests, 10 failures + 5 errors**（均既有 `test_contact_egress.py`/`test_execution.py` 夹具，较前卡 245/10F/5E 同基线，新增 16 项全过） | `evidence/tests/local_native_full_baseline.txt` |
 | platform `test_app_health.py` + `test_live_fixture_publisher.py` | **7 tests OK**, rc=0 | `evidence/tests/platform.txt` |
 
 - 固定工作区重建：`python3 scripts/dev/dev.py build` rc=0；修改的 5 个运行时文件源/安装副本 sha256 全部一致（`evidence/runtime/install_hash_check.txt`，含 `route_execution.py`、`ros_node.py`、`ros_node_control.py`、`app_runner_execute.py`、`app_runner.py`）。
-- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 73（既有 72 + 本专题 README 1 未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 4 组（既有）；未修改既有基线。
+- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 74（既有 72 + 本专题 README 与 round1 L1 报告 2 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 4 组（既有；round2 报告提交后孤儿再 +1）；未修改既有基线。
 
 ## 4. 运行态验证（x86 仿真）
 
 ### 4.1 `two_floor_upstairs` 回归（Support + local_native）
 
-- 运行 `run-20261223-201901-f278d9`：`ok=true, app_rc=0, validation_error=null`；`live_ready_dispatch` 等待 0.551 s 后 `ready=true, heartbeat_seq=1, evaluation_ms=209.664`；`local_trajectory.reason=arrived`、到达 `27.058 s`、`carrier_final=[-5.7213,1.1,1.1]`；`local_status_transitions.json` 显示 live ready 后正常 `track/arrived`，无 `reference_error/pending`。证据 `evidence/runtime/upstairs_after_fix/`。
+- 运行 `run-20261223-203424-87873e`：`ok=true, app_rc=0, validation_error=null`；`live_ready_dispatch` 等待 0.607 s 后 `ready=true, heartbeat_seq=1, evaluation_ms=179.887`；`local_trajectory.reason=arrived`、到达 `27.043 s`、`carrier_final=[-5.7327,1.1,1.1]`；`local_status_transitions.json` 显示 live ready 后正常 `track/arrived`，无 `reference_error/pending`。证据 `evidence/runtime/upstairs_after_fix/`。
 
 ### 4.2 `two_floor_upper_detour`（原 Support + local_native 复跑）
 
 - 修复前（`run-20261223-171047-6013f6`）：Route 在首帧 live pending 被永久拒收，机器人不动 180 s 超时。
-- 修复后 `run-20261223-201948-dd941c`：
-  - 首帧 live 就绪门通过：`live_ready_dispatch.ok=true, waited_s=0.351, heartbeat_seq=1, evaluation_ms=130.097`；
+- 修复后 `run-20261223-203510-bae603`：
+  - 首帧 live 就绪门通过：`live_ready_dispatch.ok=true, waited_s=0.452, heartbeat_seq=1, evaluation_ms=150.796`；
   - Route 被接受（`local_status.reference` 含 `path/route_id=op-1, state=running, waypoint_index=0, surface_id=upper_floor`，`reference_error=null, reference_pending=false`，`live.ready=true, subreason=ok`）；
-  - 随后 local_native 对首段 `start=(-4.5,-3.0,1.1) → goal=(-4.9,-2.5,1.1)` 给出**持续终态拒收** `E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon`（`obs=0`）；app_runner 按新增 fail-fast 在约 20 s（20:19:48→20:20:08）以明确错误退出：
-    `local planner refused: E_LOCAL_NO_ROUTE | ... | live subreason=ok heartbeat_seq=4 evaluation_ms=171 ms`，不再卡到 180 s，返回码仍为 6。
+  - 随后 local_native 对首段 `start=(-4.5,-3.0,1.1) → goal=(-4.9,-2.5,1.1)` 给出**持续终态拒收** `E_LOCAL_NO_ROUTE: no collision-free, supported progress within horizon`（`obs=0`）；app_runner 按新增 fail-fast 在约 20 s（20:35:10→20:35:30）以明确错误退出：
+    `local planner refused: E_LOCAL_NO_ROUTE | ... | live subreason=ok heartbeat_seq=4 evaluation_ms=0.209`，不再卡到 180 s，返回码仍为 6。
   - 该 `E_LOCAL_NO_ROUTE` 是独立于 live pending 的既有安全几何拒收，未放宽门槛掩盖：离线复现（`evidence/runtime/upper_detour_after_fix/no_route_cause.json`）显示 view 限制 `circumscribed_radius_m=0.363593` + `clearance=0.2` 合计 `0.563593 m`，起点到 `upper_rail_south` 障碍最小 x 距离仅 `0.4 m`；默认无 view 配置可规划，带 view 的 local_native 按安全门槛拒绝。本卡未改安全阈值、未切 `scan_planner`、未用延时；如需该用例到达，应另案评估 footprint 级碰撞/任务起点几何（非本卡授权面）。
 - 证据 `evidence/runtime/upper_detour_after_fix/`（dispatch/run/result/result.app/状态转换/根因 JSON）。
 
