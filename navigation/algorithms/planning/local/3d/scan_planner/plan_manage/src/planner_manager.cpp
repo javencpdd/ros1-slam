@@ -76,7 +76,8 @@ namespace scan_planner
 
   bool SCANPlannerManager::reboundReplan(Eigen::Vector3d start_pt, Eigen::Vector3d start_vel,
                                         Eigen::Vector3d start_acc, Eigen::Vector3d local_target_pt,
-                                        Eigen::Vector3d local_target_vel, bool flag_polyInit, bool flag_randomPolyTraj)
+                                        Eigen::Vector3d local_target_vel, bool flag_polyInit, bool flag_randomPolyTraj,
+                                        const std::vector<Eigen::Vector3d> &reference_points)
   {
 
     static int count = 0;
@@ -101,13 +102,58 @@ namespace scan_planner
     vector<Eigen::Vector3d> point_set, start_end_derivatives;
     static bool flag_first_call = true, flag_force_polynomial = false;
     bool flag_regenerate = false;
+    const bool using_reference_path = !reference_points.empty();
     do
     {
       point_set.clear();
       start_end_derivatives.clear();
       flag_regenerate = false;
 
-      if (flag_first_call || flag_polyInit || flag_force_polynomial /*|| ( start_pt - local_target_pt ).norm() < 1.0*/) // Initial path generated from a min-snap traj by order.
+      if (using_reference_path)
+      {
+        flag_first_call = false;
+        flag_force_polynomial = false;
+        std::vector<Eigen::Vector3d> polyline = reference_points;
+        if (polyline.size() < 2) {
+          polyline = {start_pt, local_target_pt};
+        }
+        std::vector<double> cumulative(polyline.size(), 0.0);
+        for (size_t i = 1; i < polyline.size(); ++i) {
+          cumulative[i] = cumulative[i - 1] + (polyline[i] - polyline[i - 1]).norm();
+        }
+        double path_length = cumulative.back();
+        if (path_length < 1e-6) {
+          polyline = {start_pt, local_target_pt};
+          cumulative = {0.0, (local_target_pt - start_pt).norm()};
+          path_length = cumulative.back();
+        }
+        double spacing = std::max(pp_.ctrl_pt_dist, 0.05);
+        int samples = std::max(7, static_cast<int>(std::ceil(path_length / spacing)) + 1);
+        point_set.reserve(samples);
+        size_t segment = 0;
+        for (int i = 0; i < samples; ++i) {
+          const double target_s = path_length * static_cast<double>(i) /
+                                  static_cast<double>(samples - 1);
+          while (segment + 1 < cumulative.size() - 1
+                 && cumulative[segment + 1] < target_s) {
+            ++segment;
+          }
+          const double span = cumulative[segment + 1] - cumulative[segment];
+          const double alpha = span > 1e-9
+              ? std::min(1.0, std::max(0.0, (target_s - cumulative[segment]) / span))
+              : 0.0;
+          point_set.push_back((1.0 - alpha) * polyline[segment] +
+                              alpha * polyline[segment + 1]);
+        }
+        point_set.front() = start_pt;
+        point_set.back() = local_target_pt;
+        ts = spacing / std::max(pp_.max_vel_, 1e-3) * 1.2;
+        start_end_derivatives.push_back(start_vel);
+        start_end_derivatives.push_back(local_target_vel);
+        start_end_derivatives.push_back(start_acc);
+        start_end_derivatives.push_back(Eigen::Vector3d::Zero());
+      }
+      else if (flag_first_call || flag_polyInit || flag_force_polynomial /*|| ( start_pt - local_target_pt ).norm() < 1.0*/) // Initial path generated from a min-snap traj by order.
       {
         flag_first_call = false;
         flag_force_polynomial = false;
@@ -243,7 +289,8 @@ namespace scan_planner
       }
     } while (flag_regenerate);
 
-    applyLinearZReference(point_set, start_pt(2), local_target_pt(2));
+    if (!using_reference_path)
+      applyLinearZReference(point_set, start_pt(2), local_target_pt(2));
 
     Eigen::MatrixXd ctrl_pts;
     UniformBspline::parameterizeToBspline(ts, point_set, start_end_derivatives, ctrl_pts);

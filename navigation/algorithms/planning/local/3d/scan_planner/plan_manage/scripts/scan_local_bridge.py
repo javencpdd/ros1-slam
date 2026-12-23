@@ -409,15 +409,33 @@ def command_speed_error(view, speed, max_vel=None):
     return None
 
 
-def view_path_error(view, points, resolution, view_index=None, radius=0.0):
-    """Return a stable error code when the route points/segments/edges are invalid."""
+def view_path_error(view, points, resolution, view_index=None, radius=0.0,
+                    mapping=None, exempt_cells=None):
+    """Return a stable error code when the route points/segments/edges are invalid.
+
+    When the exact support map is available, continuous body sweep is also
+    checked against its static obstacle boxes; raster-only obstacle cells can
+    be exempted after that exact check so grid boundary padding is not double
+    inflated.
+    """
     try:
         map_v1, _ = _load_view_module()
         map_v1.verify_route_path(view, points, resolution, view_index=view_index,
-                                 radius=radius)
+                                 radius=radius, exempt_cells=exempt_cells)
+        if mapping is not None:
+            map_v1.verify_static_obstacle_path(
+                view, mapping, points, resolution, radius=radius,
+                view_index=view_index)
         return None
     except Exception as error:  # noqa: BLE001
-        return getattr(error, 'code', 'E_TRAV_VIEW_BLOCKED')
+        code = getattr(error, 'code', 'E_TRAV_VIEW_BLOCKED')
+        try:
+            import rospy
+            rospy.logwarn_throttle(1.0, 'scan_local_bridge view gate: %s: %s',
+                                   code, error)
+        except Exception:  # noqa: BLE001
+            pass
+        return code
 
 
 def _point_cells(view, points, resolution, evaluation=None, view_index=None):
@@ -445,16 +463,27 @@ def _point_cells(view, points, resolution, evaluation=None, view_index=None):
 
 
 def live_path_error(view, evaluation, points, resolution, view_index=None, now=None,
-                    validated=False, radius=0.0):
+                    validated=False, radius=0.0, mapping=None, exempt_cells=None):
     """Re-evaluate continuous reference/actual points and body sweep against live."""
     try:
-        _, live = _load_view_module()
+        map_v1, live = _load_view_module()
         live.verify_live_route_path(view, evaluation, points, resolution,
                                     radius=radius, view_index=view_index, now=now,
-                                    validated=validated)
+                                    validated=validated, exempt_cells=exempt_cells)
+        if mapping is not None:
+            map_v1.verify_static_obstacle_path(
+                view, mapping, points, resolution, radius=radius,
+                view_index=view_index)
         return None
     except Exception as error:  # noqa: BLE001
-        return getattr(error, 'code', 'E_TRAV_LIVE_HOLD')
+        code = getattr(error, 'code', 'E_TRAV_LIVE_HOLD')
+        try:
+            import rospy
+            rospy.logwarn_throttle(1.0, 'scan_local_bridge live gate: %s: %s',
+                                   code, error)
+        except Exception:  # noqa: BLE001
+            pass
+        return code
 
 
 def _live_geometry_key(raw):
@@ -556,6 +585,20 @@ def main():
     max_input_age = float(rospy.get_param('~input_max_age_s', 1.0))
     if not (max_input_age > 0.0):
         raise ValueError('input_max_age_s must be positive')
+    try:
+        command_predict_s = float(rospy.get_param('~command_predict_s', 0.5))
+    except (TypeError, ValueError):
+        command_predict_s = 0.5
+    if not (math.isfinite(command_predict_s) and command_predict_s > 0.0):
+        command_predict_s = 0.5
+    try:
+        tracking_deviation_max_m = float(
+            rospy.get_param('~tracking_deviation_max_m', 0.35))
+    except (TypeError, ValueError):
+        tracking_deviation_max_m = 0.35
+    if not (math.isfinite(tracking_deviation_max_m)
+            and tracking_deviation_max_m > 0.0):
+        tracking_deviation_max_m = 0.35
     odom_topic = rospy.get_param('~odom_topic', '/scan_local/odom')
     cloud_out_topic = rospy.get_param('~cloud_out_topic', '/scan_local/cloud_world')
     scan_goal_topic = rospy.get_param('~scan_goal_topic', '/scan_planner/goal')
@@ -640,6 +683,8 @@ def main():
         'live_reused': None,
         'live_last_error': None,
         'live_last_error_detail': None,
+        'mapping': None,
+        'obstacle_exempt_cells': frozenset(),
         'bspline_points': None,
         'bspline_at': -1e100,
         'bspline_ros_at': -1e100,
@@ -649,6 +694,7 @@ def main():
         'bspline_start': None,
         'bspline_duration': 0.0,
         'bspline_check_cache': None,
+        'command_check_cache': None,
         'route': None,
         'route_points': None,
         'route_identity': None,
@@ -722,6 +768,10 @@ def main():
     def _map_not_ready():
         return not state.get('view_map_ok') or not state.get('resolution')
 
+    def _safety_context():
+        with lock:
+            return state.get('mapping'), state.get('obstacle_exempt_cells') or frozenset()
+
     def _live_missing_transient(code):
         if code == 'E_TRAV_LIVE_HOLD':
             return not state.get('live_seen_ready')
@@ -780,6 +830,37 @@ def main():
                 return 'E_LOCAL_ACTUAL_TRAJECTORY'
         if not isinstance(identity, dict) or identity != (route_identity or {}):
             return 'E_LOCAL_ACTUAL_IDENTITY'
+        # Support-layer and tracking-deviation checks are independent of the
+        # geometry cache and run on every control tick.
+        with lock:
+            route_points = list(state.get('route_points') or [])
+            pose_msg = state.get('pose')
+            resolution = state.get('resolution')
+        expected_surfaces = {p[3] for p in route_points
+                             if len(p) >= 4 and isinstance(p[3], str)}
+        if expected_surfaces and resolution:
+            map_v1, _ = _load_view_module()
+            index = state.get('view_index')
+            for sample in points:
+                try:
+                    candidates = map_v1.point_candidates(
+                        traversability_view, sample, resolution, view_index=index)
+                except Exception:  # noqa: BLE001
+                    return 'E_LOCAL_ACTUAL_SUPPORT'
+                if not candidates or not any(key[0] in expected_surfaces
+                                             for key in candidates):
+                    return 'E_LOCAL_ACTUAL_SUPPORT'
+        if pose_msg is not None and duration > 0.0:
+            elapsed = max(0.0, min(float(duration), float(now) - float(start)))
+            ratio = elapsed / float(duration) * (len(points) - 1)
+            low = min(len(points) - 2, int(math.floor(ratio)))
+            alpha = ratio - low
+            expected_x = (1.0 - alpha) * float(points[low][0]) + alpha * float(points[low + 1][0])
+            expected_y = (1.0 - alpha) * float(points[low][1]) + alpha * float(points[low + 1][1])
+            px = float(pose_msg.pose.position.x)
+            py = float(pose_msg.pose.position.y)
+            if math.hypot(px - expected_x, py - expected_y) > tracking_deviation_max_m:
+                return 'E_LOCAL_TRACKING_DEVIATION'
         eval_key = None
         if require_live:
             if not isinstance(evaluation, dict) or evaluation.get('status') != 'ready':
@@ -788,19 +869,23 @@ def main():
         points_key = _geometry_digest_payload({'points': points})
         cache_key = (points_key, start, duration,
                      tuple(sorted((identity or {}).items())),
-                     eval_key, state.get('resolution'), sweep_radius)
+                     eval_key, resolution, sweep_radius,
+                     tuple(sorted(expected_surfaces)))
         with lock:
             cached = state.get('bspline_check_cache')
             if (points_key is not None and cached is not None
                     and cached.get('key') == cache_key):
                 return cached.get('error')
-        error = view_path_error(traversability_view, points, state['resolution'],
+        mapping, exempt = _safety_context()
+        error = view_path_error(traversability_view, points, resolution,
                                 view_index=state.get('view_index'),
-                                radius=sweep_radius)
+                                radius=sweep_radius, mapping=mapping,
+                                exempt_cells=exempt)
         if not error and require_live:
             error = live_path_error(traversability_view, evaluation, points,
-                                    state['resolution'], view_index=state.get('view_index'),
-                                    now=now, validated=True, radius=sweep_radius)
+                                    resolution, view_index=state.get('view_index'),
+                                    now=now, validated=True, radius=sweep_radius,
+                                    mapping=mapping, exempt_cells=exempt)
         with lock:
             if points_key is not None:
                 state['bspline_check_cache'] = {'key': cache_key, 'error': error}
@@ -1009,17 +1094,20 @@ def main():
             error = cached_error
         else:
             error = None
+            mapping, exempt = _safety_context()
             for slices in slices_list:
                 error = view_path_error(traversability_view, slices, state['resolution'],
                                         view_index=state.get('view_index'),
-                                        radius=sweep_radius)
+                                        radius=sweep_radius, mapping=mapping,
+                                        exempt_cells=exempt)
                 if error:
                     break
                 if require_live:
                     error = live_path_error(traversability_view, evaluation, slices,
                                             state['resolution'],
                                             view_index=state.get('view_index'), now=now,
-                                            validated=True, radius=sweep_radius)
+                                            validated=True, radius=sweep_radius,
+                                            mapping=mapping, exempt_cells=exempt)
                     if error:
                         break
             with lock:
@@ -1310,13 +1398,22 @@ def main():
             value = raw.get('map', raw) if isinstance(raw, dict) else raw
             map_v1, _live = _load_view_module()
             map_v1.verify_view_for_map(traversability_view, value)
+            exemptions = map_v1.static_obstacle_exempt_cells(traversability_view, value)
         except Exception as error:  # noqa: BLE001
             with lock:
                 state['view_map_ok'] = False
+                state['mapping'] = None
+                state['obstacle_exempt_cells'] = frozenset()
             _latch_route_error(getattr(error, 'code', 'E_TRAV_MAP_MISMATCH'))
             return
         with lock:
             state['view_map_ok'] = True
+            state['mapping'] = value
+            state['obstacle_exempt_cells'] = exemptions
+            state['route_live_cache'] = None
+            state['slice_check_cache'] = None
+            state['bspline_check_cache'] = None
+            state['command_check_cache'] = None
         if state['goal'] is not None:
             publish_reference()
 
@@ -1392,6 +1489,8 @@ def main():
                          _live_eval_key(evaluation, geometry_key),
                          state.get('resolution'), sweep_radius)
             route_cache = state.get('route_live_cache')
+        mapping, exempt = _safety_context()
+        route_key = route_key + (id(mapping), id(exempt))
         if route is not None and route_points:
             if (isinstance(route_cache, dict) and route_cache.get('key') == route_key
                     and 'error' in route_cache):
@@ -1400,7 +1499,8 @@ def main():
                 route_live_error = live_path_error(
                     traversability_view, evaluation, route_points, state['resolution'],
                     view_index=state.get('view_index'), now=rospy.get_time(),
-                    validated=True, radius=sweep_radius)
+                    validated=True, radius=sweep_radius,
+                    mapping=mapping, exempt_cells=exempt)
                 with lock:
                     state['route_live_cache'] = (
                         {'key': route_key, 'error': None} if route_live_error is None else None)
@@ -1674,6 +1774,8 @@ def main():
                          _live_eval_key(evaluation, geometry_key),
                          state.get('resolution'), sweep_radius)
             route_cache = state.get('route_live_cache')
+        mapping, exempt = _safety_context()
+        route_key = route_key + (id(mapping), id(exempt))
         if route is not None and route_points:
             if (isinstance(route_cache, dict) and route_cache.get('key') == route_key
                     and 'error' in route_cache):
@@ -1682,7 +1784,8 @@ def main():
                 route_live_error = live_path_error(
                     traversability_view, evaluation, route_points, state['resolution'],
                     view_index=state.get('view_index'), now=rospy.get_time(),
-                    validated=True, radius=sweep_radius)
+                    validated=True, radius=sweep_radius,
+                    mapping=mapping, exempt_cells=exempt)
                 with lock:
                     state['route_live_cache'] = (
                         {'key': route_key, 'error': None} if route_live_error is None else None)
@@ -1940,9 +2043,11 @@ def main():
         if route_error:
             _latch_route_error(route_error)
             return
+        mapping, exempt = _safety_context()
         error = view_path_error(traversability_view, route_points, state['resolution'],
                                 view_index=state.get('view_index'),
-                                radius=sweep_radius)
+                                radius=sweep_radius, mapping=mapping,
+                                exempt_cells=exempt)
         if error:
             _latch_route_error(error)
             return
@@ -1989,7 +2094,8 @@ def main():
             error = live_path_error(traversability_view, evaluation, route_points,
                                     state['resolution'],
                                     view_index=state.get('view_index'), now=now,
-                                    validated=True, radius=sweep_radius)
+                                    validated=True, radius=sweep_radius,
+                                    mapping=mapping, exempt_cells=exempt)
             if error:
                 _hold(error)
                 return
@@ -2067,6 +2173,48 @@ def main():
         stop = bool(arrived or cancelled or not route_ok)
         reason = ('cancel' if cancelled else ('arrived' if arrived else
                   (dynamic_error or 'E_TRAV_ROUTE_MISSING' if not route_ok else 'track')))
+        if (traversability_view is not None and not stop and pose is not None
+                and (abs(vx) > 1e-9 or abs(vy) > 1e-9)):
+            mapping, exempt = _safety_context()
+            p0 = pose.pose.position
+            predicted = [(float(p0.x), float(p0.y), float(p0.z)),
+                         (float(p0.x) + vx * command_predict_s,
+                          float(p0.y) + vy * command_predict_s,
+                          float(p0.z))]
+            compute_prediction = True
+            with lock:
+                evaluation = state.get('live_evaluation')
+                live_key = (state.get('live_geometry_key')
+                            if require_live else None)
+                eval_key = (_live_eval_key(evaluation, live_key)
+                            if require_live and isinstance(evaluation, dict)
+                            and evaluation.get('status') == 'ready' else None)
+                cache_key = (
+                    tuple((round(float(p[0]), 6), round(float(p[1]), 6),
+                           round(float(p[2]), 6)) for p in predicted),
+                    state.get('resolution'), sweep_radius, eval_key,
+                    id(mapping), id(exempt))
+                cached = state.get('command_check_cache')
+                if cached is not None and cached.get('key') == cache_key:
+                    pred_error = cached.get('error')
+                    compute_prediction = False
+            if compute_prediction:
+                pred_error = view_path_error(
+                    traversability_view, predicted, state.get('resolution'),
+                    view_index=state.get('view_index'), radius=sweep_radius,
+                    mapping=mapping, exempt_cells=exempt)
+                if not pred_error and require_live and eval_key is not None:
+                    pred_error = live_path_error(
+                        traversability_view, evaluation, predicted,
+                        state.get('resolution'), view_index=state.get('view_index'),
+                        now=rospy.get_time(), validated=True, radius=sweep_radius,
+                        mapping=mapping, exempt_cells=exempt)
+                with lock:
+                    state['command_check_cache'] = {'key': cache_key,
+                                                    'error': pred_error}
+            if pred_error:
+                _hold(pred_error)
+                return
         out = TwistStamped()
         out.header.frame_id = frame
         out.header.stamp = rospy.Time.now()

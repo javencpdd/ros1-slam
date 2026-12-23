@@ -336,6 +336,152 @@ def static_obstacle_clearance(support_map, surface, ix, iy, resolution):
     return best, tuple(ids)
 
 
+def _required_overhead_clearance(limits):
+    height = limits.get('height_m')
+    min_clearance = limits.get('min_clearance_m')
+    if not _finite_measure(height) or not _finite_measure(min_clearance):
+        raise MapError('E_TRAV_VIEW_INVALID', 'capability height/clearance missing')
+    return float(height) + float(min_clearance)
+
+
+def static_obstacle_exempt_cells(view, mapping):
+    """Cells blocked solely by rasterized static obstacles, not natural terrain.
+
+    These cells may be exempted from the coarse cell-sweep only after the
+    continuous body sweep against the exact static obstacle boxes passes.
+    Unknown cells, capability-blocked cells, and non-matching clearance cells
+    are never exempted.
+    """
+    limits = ((view or {}).get('capability') or {}).get('limits') or {}
+    required = _required_overhead_clearance(limits)
+    try:
+        resolution = float(mapping.get('resolution'))
+    except (TypeError, ValueError, OverflowError):
+        return frozenset()
+    if not math.isfinite(resolution) or resolution <= 0:
+        return frozenset()
+    surfaces = {s['surface_id']: s for s in (mapping.get('surfaces') or [])
+                if isinstance(s, dict) and s.get('surface_id')}
+    out = set()
+    for layer in (view or {}).get('layers') or []:
+        sid = layer.get('surface_id')
+        surface = surfaces.get(sid)
+        if surface is None:
+            continue
+        for row in layer.get('cells') or []:
+            if row.get('class') != 'blocked' or row.get('passable'):
+                continue
+            constraints = row.get('constraints') or []
+            if constraints and any(item != 'overhead_clearance_m' for item in constraints):
+                continue
+            try:
+                clearance, _ids = static_obstacle_clearance(
+                    mapping, surface, int(row['ix']), int(row['iy']), resolution)
+            except (MapError, TypeError, ValueError):
+                continue
+            if clearance is None or clearance >= required - 1e-12:
+                continue
+            geometry = row.get('geometry') or {}
+            observed = geometry.get('overhead_clearance_m')
+            if not _finite_measure(observed) or abs(float(observed) - clearance) > 1e-6:
+                continue
+            out.add((str(sid), int(row['ix']), int(row['iy'])))
+    return frozenset(out)
+
+
+def _obstacle_boxes(mapping):
+    obstacles = mapping.get('obstacles') if isinstance(mapping, dict) else None
+    if obstacles is None:
+        return []
+    if not isinstance(obstacles, list):
+        raise MapError('E_TRAV_MAP_MISMATCH', 'support_map obstacles must be a list')
+    out = []
+    for obstacle in obstacles:
+        if not isinstance(obstacle, dict):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'static obstacle must be an object')
+        low, high = obstacle.get('min'), obstacle.get('max')
+        if not (isinstance(low, (list, tuple)) and isinstance(high, (list, tuple))
+                and len(low) >= 3 and len(high) >= 3):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'static obstacle needs min/max xyz')
+        try:
+            lo = [float(low[i]) for i in range(3)]
+            hi = [float(high[i]) for i in range(3)]
+        except (TypeError, ValueError, OverflowError) as error:
+            raise MapError('E_TRAV_MAP_MISMATCH', 'static obstacle bounds must be numeric') from error
+        if any(not math.isfinite(v) for v in lo + hi) or any(hi[i] < lo[i] for i in range(3)):
+            raise MapError('E_TRAV_MAP_MISMATCH', 'static obstacle bounds invalid')
+        out.append((lo, hi, str(obstacle.get('obstacle_id') or 'obstacle')))
+    return out
+
+
+def verify_static_obstacle_path(view, mapping, points, resolution, *,
+                                radius=0.0, view_index=None):
+    """Continuous body sweeps must clear exact static obstacle boxes.
+
+    Uses the view capability vertical envelope (height + minimum clearance)
+    relative to each sampled point's support-surface z_reference, ignoring
+    obstacles wholly below an independent layer. Horizontal sweep uses the
+    requested body radius as a circular envelope around each sample;
+    obstacles above the required clearance are allowed.
+    """
+    if isinstance(resolution, bool) or not isinstance(resolution, (int, float)) \
+            or not math.isfinite(resolution) or resolution <= 0:
+        raise MapError('E_TRAV_VIEW_INVALID', 'resolution must be positive')
+    if isinstance(radius, bool) or not isinstance(radius, (int, float)) \
+            or not math.isfinite(radius) or radius < 0:
+        raise MapError('E_TRAV_VIEW_INVALID', 'sweep radius must be finite nonnegative')
+    limits = ((view or {}).get('capability') or {}).get('limits') or {}
+    required = _required_overhead_clearance(limits)
+    boxes = _obstacle_boxes(mapping)
+    pts = list(points or [])
+    if not pts or not boxes:
+        return True
+    index = view_index if view_index is not None else ViewIndex(view)
+    layer_z = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
+               for layer in (view or {}).get('layers') or []}
+    def check_point(sample, number):
+        candidates = point_candidates(view, sample, resolution, view_index=index)
+        if not candidates:
+            return
+        z_values = []
+        for sid, _ix, _iy in candidates:
+            if sid in layer_z:
+                z_values.append(layer_z[sid])
+        if not z_values:
+            return
+        x, y = float(sample[0]), float(sample[1])
+        r = float(radius)
+        for lo, hi, oid in boxes:
+            dx = max(lo[0] - x, 0.0, x - hi[0])
+            dy = max(lo[1] - y, 0.0, y - hi[1])
+            if math.hypot(dx, dy) > r + 1e-9:
+                continue
+            for z_ref in z_values:
+                if hi[2] <= z_ref + 1e-9:
+                    continue
+                if lo[2] < z_ref + required - 1e-9:
+                    raise MapError('E_TRAV_VIEW_BLOCKED',
+                                   'route segment %d body sweep hits static obstacle %s' %
+                                   (number, oid))
+        return
+    for number, point in enumerate(pts):
+        if not isinstance(point, (list, tuple)) or len(point) < 3:
+            raise MapError('E_TRAV_VIEW_BLOCKED', 'route point %d malformed' % number)
+        check_point(point, number)
+    for number, (a, b) in enumerate(zip(pts, pts[1:])):
+        if len(a) < 3 or len(b) < 3:
+            raise MapError('E_TRAV_VIEW_BLOCKED', 'route segment %d malformed' % number)
+        length = math.dist(tuple(float(v) for v in a[:3]),
+                           tuple(float(v) for v in b[:3]))
+        steps = max(1, int(math.ceil(length / (float(resolution) * 0.5))))
+        for k in range(1, steps + 1):
+            t = k / steps
+            sample = tuple(float(a[i]) + (float(b[i]) - float(a[i])) * t
+                           for i in range(3))
+            check_point(sample, number)
+    return True
+
+
 def evaluate_cell(observation_cell, limits):
     """Evaluate one cell using the resolved simulation capabilities."""
     base = {'class': 'unknown', 'passable': False, 'cost': None,
@@ -850,7 +996,9 @@ def swept_cells(point, resolution, radius):
     return out
 
 
-def _cell_is_open(row, allow_unknown=False):
+def _cell_is_open(row, allow_unknown=False, exempt=False):
+    if exempt:
+        return True
     if not row:
         return False
     if allow_unknown and row.get('class') == 'unknown':
@@ -859,18 +1007,20 @@ def _cell_is_open(row, allow_unknown=False):
 
 
 def _sweep_cell_open(view, index, point, resolution, sid, ix, iy,
-                     allow_unknown=False):
+                     allow_unknown=False, exempt_cells=None):
     neighbors = getattr(index, 'neighbors', {}) or {}
+    def exempt(name):
+        return bool(exempt_cells and (name, int(ix), int(iy)) in exempt_cells)
     if sid is not None:
         row = index.cell(sid, ix, iy)
         if row is not None:
-            return _cell_is_open(row, allow_unknown)
+            return _cell_is_open(row, allow_unknown, exempt(sid))
         covered = False
         for other in neighbors.get(sid, ()):
             orow = index.cell(other, ix, iy)
             if orow is None:
                 continue
-            if not _cell_is_open(orow, allow_unknown):
+            if not _cell_is_open(orow, allow_unknown, exempt(other)):
                 return False
             covered = True
         return covered
@@ -886,32 +1036,33 @@ def _sweep_cell_open(view, index, point, resolution, sid, ix, iy,
         row = index.cell(name, ix, iy)
         if row is None:
             continue
-        if name in primary and not _cell_is_open(row, allow_unknown):
+        row_open = _cell_is_open(row, allow_unknown, exempt(name))
+        if name in primary and not row_open:
             return False
-        if _cell_is_open(row, allow_unknown):
+        if row_open:
             covered = True
     return covered
 
 
 def sweep_point_open(view, index, point, resolution, radius, sid=None,
-                     allow_unknown=False):
+                     allow_unknown=False, exempt_cells=None):
     """True when the center cell and every swept cell are covered passably."""
     sid_value = sid
     if sid_value is None and len(point) >= 4 and isinstance(point[3], str):
         sid_value = point[3]
     if not _sweep_cell_open(view, index, point, resolution, sid_value,
                             *swept_cells(point, resolution, 0.0)[0],
-                            allow_unknown=allow_unknown):
+                            allow_unknown=allow_unknown, exempt_cells=exempt_cells):
         return False
     for ix, iy in swept_cells(point, resolution, radius):
         if not _sweep_cell_open(view, index, point, resolution, sid_value, ix, iy,
-                                allow_unknown=allow_unknown):
+                                allow_unknown=allow_unknown, exempt_cells=exempt_cells):
             return False
     return True
 
 
 def verify_path_points(view, points, resolution, *, allow_unknown=False,
-                       view_index=None, radius=0.0):
+                       view_index=None, radius=0.0, exempt_cells=None):
     """Final fail-closed check: every route point (and body sweep) is open."""
     if isinstance(resolution, bool) or not isinstance(resolution, (int, float)) \
             or not math.isfinite(resolution) or resolution <= 0:
@@ -924,12 +1075,14 @@ def verify_path_points(view, points, resolution, *, allow_unknown=False,
         if sid is not None:
             center_open = _sweep_cell_open(
                 view, index, point, resolution, sid,
-                *swept_cells(point, resolution, 0.0)[0], allow_unknown=allow_unknown)
+                *swept_cells(point, resolution, 0.0)[0], allow_unknown=allow_unknown,
+                exempt_cells=exempt_cells)
         else:
             candidates = point_candidates(view, point, resolution, view_index=index)
             if not candidates:
                 raise MapError('E_TRAV_VIEW_BLOCKED', 'view has no layers')
-            center_open = any(_cell_is_open(index.cell(*key), allow_unknown)
+            center_open = any(_cell_is_open(index.cell(*key), allow_unknown,
+                                            bool(exempt_cells and key in exempt_cells))
                               for key in candidates)
         if not center_open:
             candidates = point_candidates(view, point, resolution, view_index=index)
@@ -939,14 +1092,15 @@ def verify_path_points(view, points, resolution, *, allow_unknown=False,
                            (number, first[0], first[1], first[2]))
         if radius and radius > 0:
             if not sweep_point_open(view, index, point, resolution, radius,
-                                    sid=sid, allow_unknown=allow_unknown):
+                                    sid=sid, allow_unknown=allow_unknown,
+                                    exempt_cells=exempt_cells):
                 raise MapError('E_TRAV_VIEW_BLOCKED',
                                'route point %d body sweep hits blocked/unknown area' % number)
     return True
 
 
 def verify_route_path(view, points, resolution, *, allow_unknown=False,
-                      view_index=None, radius=0.0):
+                      view_index=None, radius=0.0, exempt_cells=None):
     """Final fail-closed check for a complete route including swept samples.
 
     Consecutive points on different support surfaces require a passable directed
@@ -957,19 +1111,23 @@ def verify_route_path(view, points, resolution, *, allow_unknown=False,
     index = view_index if view_index is not None else ViewIndex(view)
     pts = list(points or [])
     verify_path_points(view, pts, resolution, allow_unknown=allow_unknown,
-                       view_index=index, radius=radius)
+                       view_index=index, radius=radius, exempt_cells=exempt_cells)
     def cell(point):
         return (int(math.floor(float(point[0]) / resolution + 1e-9)),
                 int(math.floor(float(point[1]) / resolution + 1e-9)))
     def allowed(sid, point):
         ix, iy = cell(point)
         if sid is not None:
+            if exempt_cells and (sid, ix, iy) in exempt_cells:
+                return True
             row = index.cell(sid, ix, iy)
             if allow_unknown and row and row.get('class') == 'unknown':
                 return True
             return bool(row and row.get('class') == 'passable' and row.get('passable'))
         candidates = point_candidates(view, point, resolution, view_index=index)
         for key in candidates:
+            if exempt_cells and key in exempt_cells:
+                return True
             row = index.cell(*key)
             if allow_unknown and row and row.get('class') == 'unknown':
                 return True
@@ -998,7 +1156,8 @@ def verify_route_path(view, points, resolution, *, allow_unknown=False,
                     for sample_sid in (sid_a, sid_b):
                         if not sweep_point_open(view, index, sample, resolution,
                                                radius, sid=sample_sid,
-                                               allow_unknown=allow_unknown):
+                                               allow_unknown=allow_unknown,
+                                               exempt_cells=exempt_cells):
                             raise MapError('E_TRAV_VIEW_BLOCKED',
                                            'route transition %d body sweep blocked' % number)
             continue
@@ -1023,7 +1182,8 @@ def verify_route_path(view, points, resolution, *, allow_unknown=False,
                            for i in range(3))
             if radius and radius > 0:
                 ok = sweep_point_open(view, index, sample, resolution, radius,
-                                      sid=sid, allow_unknown=allow_unknown)
+                                      sid=sid, allow_unknown=allow_unknown,
+                                      exempt_cells=exempt_cells)
             else:
                 ok = allowed(sid, sample)
             if not ok:

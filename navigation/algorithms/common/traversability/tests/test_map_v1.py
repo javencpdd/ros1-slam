@@ -846,6 +846,66 @@ class StaticObstacleViewTests(unittest.TestCase):
         self.assertEqual(unknown['class'], 'unknown')
         self.assertTrue(evaluated['cells'][('low', 1, 1)]['passable'])
 
+    def test_static_exempt_cells_require_exact_obstacle_sweep_and_keep_layers(self):
+        mapping = self.stacked_map()
+        view = map_v1.compile_view(
+            mapping, self.all_clear_observation(mapping), PROFILE, POLICY,
+            scenario='x86_sim_fixture', now=1000.0)
+        exempt = map_v1.static_obstacle_exempt_cells(view, mapping)
+        self.assertEqual(exempt, frozenset({
+            ('high', 1, 1), ('high', 2, 1), ('high', 1, 2), ('high', 2, 2),
+            ('high', 0, 3), ('low', 3, 1)}))
+        # Route along the lower layer under the upper box is never blocked by
+        # the upper obstacle in the exact continuous sweep.
+        lower_path = [(0.05, 0.75, 0.0, 'low'), (0.75, 0.75, 0.0, 'low')]
+        self.assertTrue(map_v1.verify_static_obstacle_path(
+            view, mapping, lower_path, 0.1, radius=0.05))
+        # A body sweep through the upper box is rejected even with exemptions.
+        direct = [(0.05, 0.15, 1.0, 'high'), (0.35, 0.25, 1.0, 'high')]
+        with self.assertRaises(map_v1.MapError) as ctx:
+            map_v1.verify_static_obstacle_path(view, mapping, direct, 0.1, radius=0.05)
+        self.assertEqual(ctx.exception.code, 'E_TRAV_VIEW_BLOCKED')
+
+    def test_raster_exemption_not_bypass_exact_tiny_obstacle_or_malformed(self):
+        mapping = self.stacked_map()
+        # Tiny obstacle inside cell (1,1): raster cell is blocked but a body
+        # clearance of 0.08 m around a y=0.25 path clears the exact box
+        # while the swept raster cell still overlaps the blocked cell.
+        mapping['obstacles'] = [{
+            'obstacle_id': 'tiny', 'min': [0.15, 0.15, 1.0],
+            'max': [0.155, 0.155, 1.5]}]
+        view = map_v1.compile_view(
+            mapping, self.all_clear_observation(mapping), PROFILE, POLICY,
+            scenario='x86_sim_fixture', now=1000.0)
+        cells = {(layer['surface_id'], item['ix'], item['iy']): item
+                 for layer in view['layers'] for item in layer['cells']}
+        self.assertFalse(cells[('high', 1, 1)]['passable'])
+        self.assertTrue(cells[('low', 1, 1)]['passable'])
+        exempt = map_v1.static_obstacle_exempt_cells(view, mapping)
+        self.assertEqual(exempt, frozenset({('high', 1, 1)}))
+        path = [(0.12, 0.25, 1.0, 'high'), (0.18, 0.25, 1.0, 'high')]
+        with self.assertRaises(map_v1.MapError):
+            map_v1.verify_route_path(view, path, 0.1, radius=0.08)
+        self.assertTrue(map_v1.verify_route_path(
+            view, path, 0.1, radius=0.08, exempt_cells=exempt))
+        self.assertTrue(map_v1.verify_static_obstacle_path(
+            view, mapping, path, 0.1, radius=0.08))
+        # Diagonal corner clearance is circular: 0.15/0.15 from the box
+        # corner is 0.212 m > radius 0.2 m even though an axis-aligned square
+        # envelope would have rejected it.
+        diagonal = [(0.45, 0.45, 1.0, 'high')]
+        self.assertTrue(map_v1.verify_static_obstacle_path(
+            view, mapping, diagonal, 0.1, radius=0.2))
+        crossing = [(0.12, 0.15, 1.0, 'high'), (0.18, 0.15, 1.0, 'high')]
+        with self.assertRaises(map_v1.MapError):
+            map_v1.verify_static_obstacle_path(
+                view, mapping, crossing, 0.1, radius=0.02)
+        broken = self.stacked_map()
+        broken['obstacles'] = [{'obstacle_id': 'bad', 'min': [0, 0], 'max': [1, 1, 1]}]
+        with self.assertRaises(map_v1.MapError):
+            map_v1.verify_static_obstacle_path(
+                view, broken, path, 0.1, radius=0.08)
+
 
 if __name__ == '__main__':
     unittest.main()

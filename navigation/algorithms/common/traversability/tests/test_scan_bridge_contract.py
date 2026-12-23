@@ -909,6 +909,136 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
 
+    def _obstacle_fixture(self):
+        cells = {(ix, iy) for ix in range(20) for iy in range(20)}
+        mapping = rep.build_support_map(
+            'trav_map', .1, [0., 0., 0.],
+            [{'surface_id': 'floor', 'z_reference': 0.0,
+              'data_uri': 'floor://fixture',
+              'footprint': {'min_x': 0., 'max_x': 2., 'min_y': 0., 'max_y': 2.},
+              'cells': cells, 'edges': []}],
+            None, {'uri': 'fixture://trav_map', 'sha256': 'a' * 64},
+            obstacles=[{'obstacle_id': 'box', 'min': [0.9, 0.25, 0.0],
+                        'max': [1.1, 0.35, 1.0]}])
+        obs_cells = [cell('floor', ix, iy, 0.0) for ix, iy in sorted(cells)]
+        obs = {'observation_id': 'obs-flat', 'source': 'fixture', 'frame': 'map',
+               'map_id': 'trav_map', 'map_version': 1, 'stamp': 999.0,
+               'unknown_policy': 'keep_unknown',
+               'validity': {'max_age_s': 100000.0}, 'cells': obs_cells}
+        self.mapping = mapping
+        self.view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                        scenario='x86_sim_fixture', now=1000.0)
+        self.view_path.write_bytes(map_v1.canonical_bytes(self.view))
+        self.map_payload = json.dumps(self.mapping, separators=(',', ':'))
+        sweep = bridge.view_sweep_radius(self.view)
+        result = support_planner.plan(
+            mapping, (.45, .45, 0.0), (1.55, .45, 0.0),
+            robot_radius_m=sweep, robot_height_m=.436,
+            traversability_map=self.view)
+        route = route_contract.support_reference(
+            result, mapping, self._identity(1), revision=1)
+        route['validity'] = {'valid_from': 999.0, 'valid_until': 2000.0}
+        route_contract.validate_reference_route(route)
+        return route
+
+    def _obstacle_task(self, bspline_points):
+        route = self._obstacle_fixture()
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
+        snapshot = self._snapshot_message()
+        self._send_live_protocol(ros, snapshot, _Time.clock[0], 1)
+        ros.subs['/nav/local/route'](_String(data=json.dumps(route)))
+        ros.subs['/planning/bspline'](
+            self._bspline(points=bspline_points, seq=1))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        return ros
+
+    def test_short_corner_reference_accepts_detour_bspline(self):
+        detour = [(.45, .45, 0.0), (.45, 1.0, 0.0),
+                  (1.55, 1.0, 0.0), (1.55, .45, 0.0)]
+        ros = self._obstacle_task(detour)
+        status = self._status(ros)
+        self.assertFalse(status['stop'])
+        self.assertEqual(status['reason'], 'track')
+        self.assertGreater(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_cut_corner_straight_bspline_blocked_by_static_obstacle(self):
+        straight = [(.45, .45, 0.0), (1.0, .45, 0.0), (1.55, .45, 0.0)]
+        ros = self._obstacle_task(straight)
+        status = self._status(ros)
+        self.assertTrue(status['stop'])
+        self.assertEqual(status['reason'], 'E_TRAV_VIEW_BLOCKED')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_tracking_deviation_halts_with_zero_speed(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        ros.subs['/nav/local/pose'](self._pose_at(1.45, 1.45, 0.0))
+        ros.subs['/cloud_registered'](self._cloud())
+        ros.subs['/nav/local/localization_ok'](_Bool(True))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        status = self._status(ros)
+        self.assertTrue(status['stop'])
+        self.assertEqual(status['reason'], 'E_LOCAL_TRACKING_DEVIATION')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_command_prediction_segment_blocks_unsafe_command(self):
+        ros = self._start_bridge(command_predict_s=8.0)
+        self._fresh_inputs(ros)
+        self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        status = self._status(ros)
+        self.assertTrue(status['stop'])
+        self.assertEqual(status['reason'], 'E_TRAV_VIEW_BLOCKED')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_actual_bspline_must_match_route_support_layer(self):
+        cells = {(ix, iy) for ix in range(20) for iy in range(20)}
+        mapping = rep.build_support_map(
+            'trav_map', .1, [0., 0., 0.],
+            [{'surface_id': 'floor', 'z_reference': 0.0,
+              'data_uri': 'floor://fixture',
+              'footprint': {'min_x': 0., 'max_x': 2., 'min_y': 0., 'max_y': 2.},
+              'cells': cells,
+              'edges': [{'to': 'upper', 'kind': 'step',
+                         'max_step_height_m': 1.0, 'bidirectional': True}]},
+             {'surface_id': 'upper', 'z_reference': 1.0,
+              'data_uri': 'upper://fixture',
+              'footprint': {'min_x': 0., 'max_x': 2., 'min_y': 0., 'max_y': 2.},
+              'cells': cells,
+              'edges': [{'to': 'floor', 'kind': 'step',
+                         'max_step_height_m': 1.0, 'bidirectional': True}]}],
+            None, {'uri': 'fixture://trav_map', 'sha256': 'a' * 64})
+        obs_cells = []
+        for sid, z in (('floor', 0.0), ('upper', 1.0)):
+            obs_cells.extend(cell(sid, ix, iy, z) for ix, iy in sorted(cells))
+        obs = {'observation_id': 'obs-flat', 'source': 'fixture', 'frame': 'map',
+               'map_id': 'trav_map', 'map_version': 1, 'stamp': 999.0,
+               'unknown_policy': 'keep_unknown',
+               'validity': {'max_age_s': 100000.0}, 'cells': obs_cells}
+        self.mapping = mapping
+        self.view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                        scenario='x86_sim_fixture', now=1000.0)
+        self.view_path.write_bytes(map_v1.canonical_bytes(self.view))
+        self.map_payload = json.dumps(self.mapping, separators=(',', ':'))
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        wrong = [(.45, .45, 1.0), (1.0, .45, 1.0), (1.55, .45, 1.0)]
+        ros.subs['/planning/bspline'](self._bspline(points=wrong, seq=1))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        status = self._status(ros)
+        self.assertTrue(status['stop'])
+        self.assertEqual(status['reason'], 'E_LOCAL_ACTUAL_SUPPORT')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
     def test_bspline_update_does_not_rescan_route_or_slice(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)
@@ -1316,6 +1446,18 @@ class ScanBridgeContractTests(unittest.TestCase):
               'evaluate_calls=%d route_live_calls=%d view_path_calls=%d elapsed_s=%.6f'
               % (calls['evaluate'], calls['live_path'], calls['view_path'], elapsed))
 
+
+
+class ReferencePathRegressionTests(unittest.TestCase):
+    def test_scan_reference_path_initialization_wires_global_points(self):
+        root = Path('/home/jack/ysc-code/ros1-slam')
+        fsm = (root / 'navigation/algorithms/planning/local/3d/scan_planner/plan_manage/src/scan_replan_fsm.cpp').read_text(encoding='utf-8')
+        manager = (root / 'navigation/algorithms/planning/local/3d/scan_planner/plan_manage/src/planner_manager.cpp').read_text(encoding='utf-8')
+        self.assertIn('planner_manager_->global_data_.getPosition(t)', fsm)
+        self.assertIn('reference_points', fsm)
+        self.assertIn('reboundReplan(start_pt_, start_vel_, start_acc_, local_target_pt_, local_target_vel_, (have_new_target_ || flag_use_poly_init), flag_randomPolyTraj, reference_points)', fsm)
+        self.assertIn('const bool using_reference_path = !reference_points.empty()', manager)
+        self.assertIn('UniformBspline::parameterizeToBspline(ts, point_set, start_end_derivatives, ctrl_pts)', manager)
 
 
 class LiveGeometryKeyTests(unittest.TestCase):

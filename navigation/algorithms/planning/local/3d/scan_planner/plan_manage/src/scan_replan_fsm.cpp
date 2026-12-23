@@ -898,9 +898,31 @@ namespace scan_planner
   {
 
     getLocalTarget();
+    std::vector<Eigen::Vector3d> reference_points;
+    if (navi_mode_ == NAVI_MODE::REFERENCE_PATH) {
+      const double duration = planner_manager_->global_data_.global_duration_;
+      if (duration > 1e-6) {
+        const double t0 = std::max(0.0, std::min(local_projection_time_, duration));
+        const double t1 = std::max(t0, std::min(local_target_time_, duration));
+        const int count = std::max(8, std::min(240,
+            static_cast<int>(std::ceil((t1 - t0) / 0.05)) + 1));
+        if (t1 - t0 > 1e-6 && count >= 2) {
+          for (int i = 0; i < count; ++i) {
+            const double t = t0 + (t1 - t0) * static_cast<double>(i) /
+                                      static_cast<double>(count - 1);
+            reference_points.push_back(planner_manager_->global_data_.getPosition(t));
+          }
+          reference_points.front() = start_pt_;
+          reference_points.back() = local_target_pt_;
+        } else {
+          reference_points.push_back(start_pt_);
+          reference_points.push_back(local_target_pt_);
+        }
+      }
+    }
 
     bool plan_success =
-        planner_manager_->reboundReplan(start_pt_, start_vel_, start_acc_, local_target_pt_, local_target_vel_, (have_new_target_ || flag_use_poly_init), flag_randomPolyTraj);
+        planner_manager_->reboundReplan(start_pt_, start_vel_, start_acc_, local_target_pt_, local_target_vel_, (have_new_target_ || flag_use_poly_init), flag_randomPolyTraj, reference_points);
     have_new_target_ = false;
 
     cout << "final_plan_success=" << plan_success << endl;
@@ -999,6 +1021,7 @@ namespace scan_planner
       }
     }
 
+    local_projection_time_ = t_proj;
     double target_t = duration;
     double total_dist = 0.0;
     bool target_found = false;
@@ -1069,6 +1092,7 @@ namespace scan_planner
       }
     }
 
+    local_target_time_ = std::max(local_projection_time_, target_t);
     if ((end_pt_ - local_target_pt_).norm() < (max_vel * max_vel) / (2 * max_acc))
     {
       // local_target_vel_ = (end_pt_ - init_pt_).normalized() * planner_manager_->pp_.max_vel_ * (( end_pt_ - local_target_pt_ ).norm() / ((planner_manager_->pp_.max_vel_*planner_manager_->pp_.max_vel_)/(2*planner_manager_->pp_.max_acc_)));

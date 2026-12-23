@@ -1183,7 +1183,9 @@ class IncrementalLiveEvaluator:
         return evaluation
 
 
-def _cell_open(row, allow_unknown=False):
+def _cell_open(row, allow_unknown=False, exempt=False):
+    if exempt:
+        return True
     if not row:
         return False
     if allow_unknown and row.get('class') == 'unknown':
@@ -1191,31 +1193,35 @@ def _cell_open(row, allow_unknown=False):
     return bool(row.get('class') == 'passable' and row.get('passable'))
 
 
-def _live_cell_ok(evaluation, key):
+def _live_cell_ok(evaluation, key, exempt_cells=None):
+    if exempt_cells and key in exempt_cells:
+        return True
     row = (evaluation.get('cells') or {}).get(key)
     return bool(row and row.get('passable'))
 
 
 def _choose_live_cell(view, index, evaluation, point, resolution, sid=None,
-                      allow_unknown=False):
+                      allow_unknown=False, exempt_cells=None):
     """Pick an open static+live cell for a path point (primary surface first)."""
     if sid is not None:
         ix = int(math.floor(float(point[0]) / resolution + 1e-9))
         iy = int(math.floor(float(point[1]) / resolution + 1e-9))
         key = (sid, ix, iy)
+        exempt = bool(exempt_cells and key in exempt_cells)
         row = index.cell(*key)
-        if _cell_open(row, allow_unknown) and _live_cell_ok(evaluation, key):
+        if _cell_open(row, allow_unknown, exempt) and _live_cell_ok(evaluation, key, exempt_cells):
             return key
         return None
     for key in point_candidates(view, point, resolution, view_index=index):
+        exempt = bool(exempt_cells and key in exempt_cells)
         row = index.cell(*key)
-        if _cell_open(row, allow_unknown) and _live_cell_ok(evaluation, key):
+        if _cell_open(row, allow_unknown, exempt) and _live_cell_ok(evaluation, key, exempt_cells):
             return key
     return None
 
 
 def _live_sweep_open(view, index, evaluation, point, resolution, radius,
-                     sid=None, allow_unknown=False):
+                     sid=None, allow_unknown=False, exempt_cells=None):
     neighbors = getattr(index, 'neighbors', {}) or {}
     if sid is not None:
         primary = {sid}
@@ -1230,23 +1236,27 @@ def _live_sweep_open(view, index, evaluation, point, resolution, radius,
     for ix, iy in swept_cells(point, resolution, radius):
         covered = False
         for name in primary:
+            key = (name, ix, iy)
+            exempt = bool(exempt_cells and key in exempt_cells)
             static_row = index.cell(name, ix, iy)
-            if static_row is None:
+            if static_row is None and not exempt:
                 continue
-            if not _cell_open(static_row, allow_unknown):
+            if not _cell_open(static_row, allow_unknown, exempt):
                 return False
-            if not _live_cell_ok(evaluation, (name, ix, iy)):
+            if not _live_cell_ok(evaluation, key, exempt_cells):
                 return False
             covered = True
         if covered:
             continue
         for name in expanded - primary:
+            key = (name, ix, iy)
+            exempt = bool(exempt_cells and key in exempt_cells)
             static_row = index.cell(name, ix, iy)
-            if static_row is None:
+            if static_row is None and not exempt:
                 continue
-            if not _cell_open(static_row, allow_unknown):
+            if not _cell_open(static_row, allow_unknown, exempt):
                 return False
-            if _live_cell_ok(evaluation, (name, ix, iy)):
+            if _live_cell_ok(evaluation, key, exempt_cells):
                 covered = True
             else:
                 return False
@@ -1257,7 +1267,7 @@ def _live_sweep_open(view, index, evaluation, point, resolution, radius,
 
 def verify_live_route_path(view, evaluation, points, resolution, *, radius=0.0,
                            allow_unknown=False, view_index=None, now=None,
-                           validated=False):
+                           validated=False, exempt_cells=None):
     """Verify a continuous reference/actual trajectory against live terrain.
 
     Every sampled centerline point and body-swept cell must be closed-passable
@@ -1280,7 +1290,8 @@ def verify_live_route_path(view, evaluation, points, resolution, *, radius=0.0,
             raise MapError('E_TRAV_VIEW_BLOCKED', 'route point %d malformed' % number)
         sid = point[3] if len(point) >= 4 and isinstance(point[3], str) else None
         if not _live_sweep_open(view, index, evaluation, point, resolution, radius,
-                                sid=sid, allow_unknown=allow_unknown):
+                                sid=sid, allow_unknown=allow_unknown,
+                                exempt_cells=exempt_cells):
             raise MapError('E_TRAV_LIVE_BLOCKED',
                            'route point %d or body sweep is not live-passable' % number)
     previous_key = None
@@ -1316,11 +1327,13 @@ def verify_live_route_path(view, evaluation, points, resolution, *, radius=0.0,
                 sample_sid = sid_b
             if not _live_sweep_open(view, index, evaluation, sample, resolution,
                                     radius, sid=sample_sid,
-                                    allow_unknown=allow_unknown):
+                                    allow_unknown=allow_unknown,
+                                    exempt_cells=exempt_cells):
                 raise MapError('E_TRAV_LIVE_BLOCKED',
                                'route segment %d sweep hits non-live-passable cell' % number)
             chosen = _choose_live_cell(view, index, evaluation, sample, resolution,
-                                       sid=sample_sid, allow_unknown=allow_unknown)
+                                       sid=sample_sid, allow_unknown=allow_unknown,
+                                       exempt_cells=exempt_cells)
             if chosen is None:
                 raise MapError('E_TRAV_LIVE_BLOCKED',
                                'route segment %d has no live-passable cell' % number)
