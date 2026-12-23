@@ -1,0 +1,10 @@
+T-20261223-12 local web serve check after docker restart ros1-slam-web (2026-12-23)
+/web/ -> 200 text/html; charset=utf-8 bytes=99893 sha256=89041bada035d2685ca0023bbf9d3f96cc7c8eb345dc9689b32943f192324ec9
+/web/reports/ -> 200 text/html; charset=utf-8 bytes=4377 sha256=d26632a7c3bf77003088aa0b2ea940ef86b281d74fe206bd335069e30ddfc5a2
+/web/reports -> 200 text/html; charset=utf-8 bytes=4377 sha256=d26632a7c3bf77003088aa0b2ea940ef86b281d74fe206bd335069e30ddfc5a2
+/web/reports/index.html -> 200 text/html; charset=utf-8 bytes=4377 sha256=d26632a7c3bf77003088aa0b2ea940ef86b281d74fe206bd335069e30ddfc5a2
+/web/../note/README.md -> 404 text/html;charset=utf-8 bytes=447 sha256=154f02e323a968879bbfce64df6dc946a0cd257263dbaf6623c762ea141430c5
+/note/README.md -> 404 text/html;charset=utf-8 bytes=447 sha256=154f02e323a968879bbfce64df6dc946a0cd257263dbaf6623c762ea141430c5
+expected_render_sha256=d26632a7c3bf77003088aa0b2ea940ef86b281d74fe206bd335069e30ddfc5a2 match=True
+body_markers: 验收报告=2 LOCAL_EXIT=4 NOT_RUN=7
+body_markers_fresh: 验收报告=2 LOCAL_EXIT=4 NOT_RUN=7

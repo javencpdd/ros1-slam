@@ -34,9 +34,9 @@ class ServeTests(unittest.TestCase):
         conn.request(method, target)
         resp = conn.getresponse()
         ctype = resp.getheader('Content-Type', '')
-        resp.read()
+        body = resp.read()
         conn.close()
-        return resp.status, ctype, None
+        return resp.status, ctype, body
 
     def assertStatus(self, target, expected, method='GET'):
         status, _, _ = self.status(target, method)
@@ -50,6 +50,19 @@ class ServeTests(unittest.TestCase):
         self.assertStatus('/README.md', 200)
         _, ctype, _ = self.status('/web/README.md')
         self.assertIn('charset=utf-8', ctype)
+
+    def test_generated_reports_page(self):
+        status, ctype, body = self.status('/web/reports/')
+        self.assertEqual(status, 200)
+        self.assertIn('text/html', ctype)
+        self.assertIn('charset=utf-8', ctype)
+        text = body.decode('utf-8')
+        self.assertIn('验收报告', text)
+        self.assertIn('LOCAL_EXIT', text)
+        self.assertIn('NOT_RUN', text)
+        self.assertEqual(self.status('/web/reports')[0], 200)
+        self.assertEqual(self.status('/web/reports/index.html')[0], 200)
+        self.assertEqual(self.status('/web/reports/', 'HEAD')[0], 200)
 
     def test_note_and_source_404(self):
         self.assertStatus('/note/%E8%BF%9B%E5%BA%A6/README.md', 404)
@@ -65,6 +78,7 @@ class ServeTests(unittest.TestCase):
             '/web/./../README.md',
             '/%2e%2e/%2e%2e/etc/passwd',
             '/web/assets/../../README.md',
+            '/web/reports/../index.html',
         ):
             self.assertStatus(target, 404)
 

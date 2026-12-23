@@ -131,6 +131,7 @@ python3 web/serve.py --root web/dist # 只服务构建产物，/note/ 与源码�
 - `build.py` 默认先跑 `scripts/ops/verify_design_baseline.py`，设计基线漂移即拒绝构建（`--no-design-check` 仅供离线调试）。
 - `web/reports.json` 为验收报告数据集：每条须有真实 `l1_ref` 且正文绑定 `commit`；`formal PASS` 校验 `passed==checks`；`local` 报告必须有非空 `not_run`，否则构建失败。
 - 构建生成 `reports/index.html`（确定性、无脚本），与资产同 manifest 计入 sha256；首页导航新增“验收报告”入口。
+- 本地源码树发布（默认服务仓库根）：`web/serve.py` 对 `/web/reports/` 按 `web/reports.json` 即时生成同一报告页，避免未先构建 `web/dist` 时 404；`--root web/dist` 时仍直接读取构建产物静态页。
 - 回归：`python3 web/tests/test_build.py`（当前 15 项，含伪造 formal、缺 NOT_RUN、设计门禁失败）。
 
 ## 可访问性门禁（2026-12-07）
