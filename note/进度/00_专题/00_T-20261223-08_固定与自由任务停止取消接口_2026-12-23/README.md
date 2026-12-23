@@ -35,7 +35,7 @@
 | `node test_mission_events.js` | ALL PASS | `evidence/tests/test_mission_events.txt` |
 | `bash subprojects/console/console/check_console.sh` | ALL PASS | `evidence/tests/check_console.txt` |
 
-- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 70（既有 69 + 本专题新 README 1 未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 3 组；未修改既有基线。
+- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 71（既有 69 + 本专题 README 与 round1 L1 报告 2 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 3 组；未修改既有基线（round2 报告提交后孤儿再 +1）。
 - 新增/更新测试要点：
   - `test_task_stop.py`：sim_tool 停止置事件/写 `stop_requested`/重复请求/已结束 409；404/409/重复 202 的 `task_stop` 审计落盘；手动映射停止调用 teleop 复位；场景停止 202 与信号失败回滚 503、非活跃 409；mapped_app 与 two_floor 的容器匹配模式（`app_runner.py` / `two_floor_nav.py`）、容器无 pid 回退宿主进程组、pgrep 错误传播；R5 killpg SIGTERM；未知 404、错 Content-Type 415、跨源 403；`_scenario_watch`/`_r5_watch` 在 `stop_requested` 下写 `cancelled` 终态并清理注册表。
   - `test_sim_tools.py`：`mapping_auto` 定时 `stop_event` 提前唤醒并逆序停栈；预置停止事件跳过启动；launch 定时工具被停止后 state/result 记 `cancelled/stopped` 且清理 `TOOL_RUNS/TOOL_STOP_EVENTS`。
