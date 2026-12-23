@@ -686,6 +686,9 @@ def main():
         'mapping': None,
         'obstacle_exempt_cells': frozenset(),
         'bspline_points': None,
+        'bspline_control_points': None,
+        'bspline_knots': None,
+        'bspline_order': None,
         'bspline_at': -1e100,
         'bspline_ros_at': -1e100,
         'bspline_identity': None,
@@ -1189,31 +1192,90 @@ def main():
             path.poses.append(item)
         initial_path_pub.publish(path)
 
+    def _tracking_error_now(points, start, duration, pose):
+        if not points or pose is None or not isinstance(duration, (int, float)) \
+                or not isinstance(start, (int, float)) or duration <= 0.0:
+            return None
+        now_ros = rospy.get_time()
+        elapsed = max(0.0, min(float(duration), float(now_ros) - float(start)))
+        ratio = elapsed / float(duration) * (len(points) - 1)
+        low = min(len(points) - 2, int(math.floor(ratio)))
+        alpha = ratio - low
+        ex = (1.0 - alpha) * float(points[low][0]) + alpha * float(points[low + 1][0])
+        ey = (1.0 - alpha) * float(points[low][1]) + alpha * float(points[low + 1][1])
+        px = float(pose.pose.position.x)
+        py = float(pose.pose.position.y)
+        return math.hypot(px - ex, py - ey)
+
     def publish_trajectory(reason):
         with lock:
             route = state.get('route')
             route_points = state.get('route_points')
             identity = state.get('route_identity')
             stored = state.get('path')
-        now = rospy.Time.now().to_sec()
-        payload = {'map_version': 1, 'reason': reason}
+            points = state.get('bspline_points')
+            control_points = state.get('bspline_control_points')
+            knots = state.get('bspline_knots')
+            order = state.get('bspline_order')
+            start = state.get('bspline_start')
+            duration = float(state.get('bspline_duration') or 0.0)
+            traj_id = state.get('bspline_traj_id')
+            pose = state.get('pose')
+            stop_latched = state.get('stop_latched')
+            stop_reason = state.get('stop_reason')
+            route_error = state.get('route_error')
+        if not isinstance(points, (list, tuple)) or len(points) < 2:
+            return
+        if not isinstance(start, (int, float)) or not math.isfinite(float(start)) \
+                or duration <= 0.0 or not isinstance(control_points, list) \
+                or not isinstance(knots, list) or len(control_points) < 2:
+            return
         if traversability_view is not None:
             if not route_points:
                 return
-            payload['trajectory'] = [[p[0], p[1], p[2], now] for p in route_points]
-            payload['route_id'] = (route or {}).get('route_id')
-            payload['identity'] = identity
-            payload['map_id'] = ((route or {}).get('map') or {}).get('map_id')
-            payload['capability'] = (route or {}).get('capability')
-            payload['traversability'] = (route or {}).get('traversability')
+            reference_path = [[p[0], p[1], p[2]] for p in route_points]
         else:
             if stored is None or len(stored.poses) < 2:
                 return
-            points = []
+            reference_path = []
             for item in stored.poses:
-                p = item.pose.position
-                points.append([p.x, p.y, p.z, now])
-            payload['trajectory'] = points
+                sp = item.pose.position
+                reference_path.append([sp.x, sp.y, sp.z])
+        trajectory = []
+        count = len(points)
+        for index, point in enumerate(points):
+            stamp = float(start) + duration * index / max(1, count - 1)
+            trajectory.append([float(point[0]), float(point[1]), float(point[2]), stamp])
+        if stop_latched:
+            gate_reason = stop_reason or 'E_LOCAL_STOPPED'
+        elif route_error:
+            gate_reason = route_error
+        elif reason == 'arrived':
+            gate_reason = 'arrived'
+        else:
+            gate_reason = 'ok'
+        payload = {
+            'map_version': 1,
+            'reason': reason,
+            'trajectory_kind': 'actual_bspline',
+            'trajectory': trajectory,
+            'reference_path': reference_path,
+            'route_id': (route or {}).get('route_id'),
+            'identity': identity,
+            'route_identity': identity,
+            'map_id': ((route or {}).get('map') or {}).get('map_id'),
+            'capability': (route or {}).get('capability'),
+            'traversability': (route or {}).get('traversability'),
+            'traj_id': traj_id,
+            'order': order,
+            'start_time': float(start),
+            'duration': duration,
+            'control_points': control_points,
+            'knots': knots,
+            'tracking_error_m': _tracking_error_now(points, start, duration, pose),
+            'tracking_error_limit_m': tracking_deviation_max_m,
+            'safety_gate_reason': gate_reason,
+        }
         trajectory_pub.publish(String(data=json.dumps(payload, ensure_ascii=False)))
 
     def _header_stamp(msg):
@@ -1822,25 +1884,42 @@ def main():
         valid = (len(points) >= 2 and start is not None and
                  math.isfinite(start) and start > 0.0 and duration > 0.0 and
                  now_ros >= start - 0.5 and now_ros <= start + duration + 0.5)
+        layout = _bspline_layout(message)
         with lock:
             route_identity = state.get('route_identity')
-            if valid and isinstance(route_identity, dict):
+            if valid and layout is not None:
+                ctrl, knots, order, _lo, _hi = layout
                 state['bspline_points'] = points
+                state['bspline_control_points'] = [[float(q[0]), float(q[1]), float(q[2])]
+                                                   for q in ctrl]
+                state['bspline_knots'] = [float(k) for k in knots]
+                state['bspline_order'] = int(order)
                 state['bspline_at'] = time.monotonic()
                 state['bspline_ros_at'] = now_ros
                 state['bspline_start'] = start
                 state['bspline_duration'] = duration
-                state['bspline_identity'] = dict(route_identity)
+                state['bspline_identity'] = (dict(route_identity)
+                                             if isinstance(route_identity, dict) else None)
                 state['bspline_traj_id'] = getattr(message, 'traj_id', None)
                 state['bspline_seen'] = True
             else:
                 state['bspline_points'] = None
+                state['bspline_control_points'] = None
+                state['bspline_knots'] = None
+                state['bspline_order'] = None
                 state['bspline_identity'] = None
                 state['bspline_at'] = -1e100
                 state['bspline_ros_at'] = -1e100
                 state['bspline_start'] = None
                 state['bspline_duration'] = 0.0
                 state['bspline_traj_id'] = None
+            route = state.get('route')
+            stored = state.get('path')
+            stop_latched = state.get('stop_latched')
+            route_error = state.get('route_error')
+        if valid and layout is not None and (route is not None or stored is not None) \
+                and not stop_latched and not route_error:
+            publish_trajectory('tracking')
 
     def on_global_path(msg):
         if traversability_view is not None:
@@ -2076,6 +2155,9 @@ def main():
             state['arrived'] = False
             if changed_task:
                 state['bspline_points'] = None
+                state['bspline_control_points'] = None
+                state['bspline_knots'] = None
+                state['bspline_order'] = None
                 state['bspline_identity'] = None
                 state['bspline_seen'] = False
         if require_live:
@@ -2272,6 +2354,9 @@ def main():
             state['pending_task_goal'] = None
             state['task_identity'] = None
             state['bspline_points'] = None
+            state['bspline_control_points'] = None
+            state['bspline_knots'] = None
+            state['bspline_order'] = None
             state['bspline_identity'] = None
             state['bspline_seen'] = False
             out = TwistStamped()

@@ -51,7 +51,24 @@ def synthetic(case='upstairs'):
             steps.append((at, p, velocity)); at += .02
     for i in range(20):
         steps.append((at, goal, [0, 0, 0])); at += .02
-    trace.record('local_trajectory', {'trajectory': [list(p) + [i] for i, p in enumerate(path)]}, 0, 0)
+    control = [path[0], path[len(path) // 3], path[(2 * len(path)) // 3], path[-1]]
+    local_payload = {
+        'trajectory_kind': 'actual_bspline',
+        'trajectory': [list(p) + [0.1 * i] for i, p in enumerate(path)],
+        'reference_path': path,
+        'route_id': 'route-synthetic',
+        'identity': {
+            'request_id': 'synthetic-1', 'task_id': 'synthetic-task',
+            'map_id': m['map_id'], 'map_version': m['map_version'],
+            'goal_seq': 1, 'capability_version': 'synthetic-capability'},
+        'traj_id': 1, 'order': 3, 'start_time': 0.0,
+        'duration': max(0.1, 0.1 * (len(path) - 1)),
+        'control_points': control,
+        'knots': [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0],
+        'tracking_error_m': 0.0, 'tracking_error_limit_m': 0.35,
+        'safety_gate_reason': 'arrived',
+    }
+    trace.record('local_trajectory', local_payload, 0, 0)
     trace.record('local_status', {'ok': True, 'reason': 'arrived'}, at, at)
     for at, p, velocity in steps:
         trace.record('pose', {'xyz': list(p), 'frame': 'map', 'stamp': at}, at, at)
@@ -143,6 +160,58 @@ class SceneTests(unittest.TestCase):
     def test_trace_positive_controls_are_only_synthetic(self):
         result = validation.validate_trace(self.good, 'upstairs', self.good_result)
         self.assertTrue(result['ok']); self.assertEqual(result['four_foot_physics'], 'NOT_TESTED')
+
+    def test_local_trajectory_actual_bspline_metadata_and_negatives(self):
+        good_local = next(e for e in self.good['events'] if e['kind'] == 'local_trajectory')
+        # A safe local trajectory differing from the reference path is accepted
+        # but still independently swept; the old copied-reference form is not.
+        different = copy.deepcopy(self.good)
+        event = next(e for e in different['events'] if e['kind'] == 'local_trajectory')
+        ref = event['payload']['reference_path']
+        event['payload']['trajectory'] = [
+            [p[0], p[1], p[2], 0.1 * i] for i, p in enumerate(ref[::2])]
+        self.assertTrue(validation.validate_trace(different, 'upstairs', self.good_result)['ok'])
+
+        legacy = copy.deepcopy(self.good)
+        event = next(e for e in legacy['events'] if e['kind'] == 'local_trajectory')
+        event['payload'].pop('trajectory_kind')
+        with self.assertRaisesRegex(validation.ValidationError, 'created_at'):
+            validation.validate_trace(legacy, 'upstairs', self.good_result)
+
+        missing_knots = copy.deepcopy(self.good)
+        event = next(e for e in missing_knots['events'] if e['kind'] == 'local_trajectory')
+        event['payload']['knots'] = event['payload']['knots'][:-1]
+        with self.assertRaisesRegex(validation.ValidationError, 'knots'):
+            validation.validate_trace(missing_knots, 'upstairs', self.good_result)
+
+        tracking = copy.deepcopy(self.good)
+        event = next(e for e in tracking['events'] if e['kind'] == 'local_trajectory')
+        event['payload']['tracking_error_m'] = 0.9
+        with self.assertRaisesRegex(validation.ValidationError, 'tracking error exceeds'):
+            validation.validate_trace(tracking, 'upstairs', self.good_result)
+
+        rejected = copy.deepcopy(self.good)
+        event = next(e for e in rejected['events'] if e['kind'] == 'local_trajectory')
+        event['payload']['safety_gate_reason'] = 'E_TRAV_LIVE_BLOCKED'
+        with self.assertRaisesRegex(validation.ValidationError, 'safety gate'):
+            validation.validate_trace(rejected, 'upstairs', self.good_result)
+
+        cut = copy.deepcopy(self.good)
+        event = next(e for e in cut['events'] if e['kind'] == 'local_trajectory')
+        event['payload']['trajectory'] = [
+            [-4.5, -3.0, scene.UPPER_Z, 0.0], [-6.5, -3.0, scene.UPPER_Z, 1.0]]
+        with self.assertRaisesRegex(validation.ValidationError, 'upper_detour_box'):
+            validation.validate_trace(cut, 'upstairs', self.good_result)
+        self.assertTrue(good_local['payload']['trajectory_kind'] == 'actual_bspline')
+
+        native = copy.deepcopy(self.good)
+        event = next(e for e in native['events'] if e['kind'] == 'local_trajectory')
+        path = event['payload']['reference_path']
+        event['payload'] = {
+            'trajectory': [list(p) + [0.1 * i] for i, p in enumerate(path)],
+            'reason': 'arrived', 'created_at': 0.0, 'valid_until': 10.0,
+            'map_id': 'two_floor_nav', 'map_version': 1}
+        self.assertTrue(validation.validate_trace(native, 'upstairs', self.good_result)['ok'])
 
     def test_declared_stair_snap_is_bounded_and_taller_jump_rejected(self):
         def shifted(dz):

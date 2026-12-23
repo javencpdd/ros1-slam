@@ -87,6 +87,89 @@ def level_visits(points):
             if any(abs(p[2] - scene.STEP_RISE * i) <= .045 for p in points)}
 
 
+def _timed_trajectory(payload):
+    planned = payload.get('trajectory')
+    require(isinstance(planned, list) and len(planned) >= 2, 'local trajectory points missing')
+    stamps = []
+    points = []
+    for point in planned:
+        require(isinstance(point, (list, tuple)) and len(point) >= 4,
+                'local trajectory timestamps missing')
+        points.append(xyz(point))
+        stamp = point[3]
+        require(type(stamp) in (int, float) and math.isfinite(stamp),
+                'local trajectory timestamp invalid')
+        stamps.append(stamp)
+    require(all(b >= a for a, b in zip(stamps, stamps[1:])),
+            'local trajectory timestamps reversed')
+    require(stamps[-1] > stamps[0], 'local trajectory timestamps do not advance')
+    return points
+
+
+def _validate_bspline_trajectory(payload, geometry, start, goal):
+    require(payload.get('trajectory_kind') == 'actual_bspline',
+            'local trajectory is not an actual B-spline')
+    control = payload.get('control_points')
+    require(isinstance(control, list) and len(control) >= 2,
+            'B-spline control points missing')
+    for point in control:
+        require(isinstance(point, (list, tuple)) and len(point) >= 3,
+                'B-spline control point malformed')
+        xyz(point)
+    order = payload.get('order')
+    require(type(order) is int and order >= 1, 'B-spline order invalid')
+    knots = payload.get('knots')
+    require(isinstance(knots, list) and len(knots) == len(control) + order + 1,
+            'B-spline knots mismatch')
+    require(all(type(k) in (int, float) and math.isfinite(k) for k in knots),
+            'B-spline knots invalid')
+    require(all(b >= a for a, b in zip(knots, knots[1:])),
+            'B-spline knots not monotonic')
+    start_time = payload.get('start_time')
+    duration = payload.get('duration')
+    require(type(start_time) in (int, float) and math.isfinite(start_time),
+            'B-spline start time missing')
+    require(type(duration) in (int, float) and math.isfinite(duration) and duration > 0,
+            'B-spline duration invalid')
+    require(payload.get('traj_id') is not None, 'B-spline traj_id missing')
+    identity = payload.get('route_identity') or payload.get('identity')
+    require(isinstance(identity, dict) and identity, 'route identity missing')
+    for key in ('request_id', 'task_id', 'map_id', 'map_version', 'goal_seq',
+                'capability_version'):
+        require(key in identity, 'route identity missing ' + key)
+    reference = payload.get('reference_path')
+    require(isinstance(reference, list) and len(reference) >= 2,
+            'reference path missing')
+    reference_points = [xyz(point) for point in reference]
+    collision_free(reference_points, geometry)
+    require(distance(reference_points[0], start) <= .4
+            and distance(reference_points[-1], goal) <= .4,
+            'reference path endpoints')
+    tracking = payload.get('tracking_error_m')
+    require(type(tracking) in (int, float) and math.isfinite(tracking) and tracking >= 0,
+            'tracking error invalid')
+    limit = payload.get('tracking_error_limit_m', .35)
+    require(type(limit) in (int, float) and math.isfinite(limit) and limit > 0,
+            'tracking error limit invalid')
+    require(tracking <= limit + 1e-6, 'tracking error exceeds limit')
+    gate = payload.get('safety_gate_reason')
+    require(isinstance(gate, str) and gate, 'safety gate reason missing')
+    require(not gate.startswith('E_'), 'safety gate rejected recorded trajectory')
+
+
+def _validate_local_native_trajectory(payload):
+    require(payload.get('trajectory_kind') in (None, ''),
+            'unknown local trajectory kind')
+    require(type(payload.get('created_at')) in (int, float)
+            and math.isfinite(payload['created_at']),
+            'local trajectory lacks actual planner created_at')
+    require(type(payload.get('valid_until')) in (int, float)
+            and math.isfinite(payload['valid_until']),
+            'local trajectory lacks actual planner valid_until')
+    require(isinstance(payload.get('map_id'), str) and payload['map_id'],
+            'local trajectory map_id missing')
+
+
 def validate_trace(value, case, app_result, interactive=False, task=None, custom=False):
     require(case in scene.CASES, 'unknown scene case')
     require(isinstance(value, dict) and value.get('schema') == 'navigation_app_trace/v1', 'trace schema')
@@ -222,9 +305,13 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
         if not custom and case in ('upstairs', 'downstairs'):
             require(level_visits(route) == set(range(scene.STEP_COUNT + 1)), 'global path skipped a stair level')
     for event in grouped['local_trajectory']:
-        planned = event['payload'].get('trajectory')
-        require(isinstance(planned, list) and len(planned) >= 2, 'local trajectory points missing')
-        collision_free([xyz(p) for p in planned], geometry)
+        payload = event['payload']
+        planned = _timed_trajectory(payload)
+        if payload.get('trajectory_kind') == 'actual_bspline':
+            _validate_bspline_trajectory(payload, geometry, start, goal)
+        else:
+            _validate_local_native_trajectory(payload)
+        collision_free(planned, geometry)
     collision_free(points, geometry)
     observed_model_points = []
     for e in models:

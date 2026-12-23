@@ -972,6 +972,46 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertEqual(status['reason'], 'E_TRAV_VIEW_BLOCKED')
         self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
 
+    def test_publish_trajectory_uses_actual_bspline_and_keeps_reference(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        snapshot = self._snapshot_message()
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](self._goal_task(1.55, .45, 0.0, 1))
+        self._send_live_protocol(ros, snapshot, _Time.clock[0], 1)
+        route = self._route(1)
+        ros.subs['/nav/local/route'](_String(data=json.dumps(route)))
+        self.assertEqual(ros.pubs['/nav/local/trajectory'].msgs, [])
+        bspline_points = [(.45, .45, 0.0), (.80, .58, 0.0),
+                          (1.20, .58, 0.0), (1.55, .45, 0.0)]
+        ros.subs['/planning/bspline'](self._bspline(points=bspline_points, seq=1))
+        payloads = [json.loads(m.data) for m in ros.pubs['/nav/local/trajectory'].msgs]
+        self.assertEqual(len(payloads), 1)
+        payload = payloads[0]
+        self.assertEqual(payload['trajectory_kind'], 'actual_bspline')
+        self.assertEqual(len(payload['trajectory']), 120)
+        reference = payload['reference_path']
+        route_xy = [[p['xyz'][0], p['xyz'][1], p['xyz'][2]] for p in route['path']]
+        self.assertEqual(reference, route_xy)
+        self.assertNotEqual([[p[0], p[1], p[2]] for p in payload['trajectory']],
+                            reference)
+        self.assertEqual(payload['route_identity'], route['identity'])
+        self.assertEqual(payload['identity'], route['identity'])
+        self.assertEqual(payload['route_id'], route.get('route_id'))
+        self.assertEqual(payload['traj_id'], 1)
+        self.assertEqual(payload['order'], 3)
+        self.assertEqual(len(payload['control_points']), 4)
+        self.assertEqual(len(payload['knots']), 8)
+        self.assertGreater(payload['duration'], 0.0)
+        self.assertLessEqual(payload['tracking_error_m'],
+                             payload['tracking_error_limit_m'])
+        self.assertEqual(payload['safety_gate_reason'], 'ok')
+        ros.subs['/robot/scan/arrived'](_Bool(True))
+        arrived = [json.loads(m.data) for m in ros.pubs['/nav/local/trajectory'].msgs][-1]
+        self.assertEqual(arrived['reason'], 'arrived')
+        self.assertEqual(arrived['safety_gate_reason'], 'arrived')
+        self.assertEqual(arrived['trajectory_kind'], 'actual_bspline')
+
     def test_tracking_deviation_halts_with_zero_speed(self):
         ros = self._start_bridge()
         self._fresh_inputs(ros)
