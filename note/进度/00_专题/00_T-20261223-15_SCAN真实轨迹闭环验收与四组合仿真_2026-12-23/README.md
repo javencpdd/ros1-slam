@@ -46,6 +46,7 @@
 | `scan_planner/plan_manage/verify/test_scan_local_bridge.py` | **5 tests OK**, rc=0 | `evidence/tests/scan_local_bridge_verify.txt` |
 
 - `python3 scripts/dev/dev.py build` rc=0；固定工作区源码/安装副本 `scan_local_bridge.py`（两处）与 `validation.py`（`/data/ros1-slam/ws/install/share/gazebo_sim/...`）sha256 全一致（`evidence/install_hash_check.txt`）；旧 `subprojects/simulation/ws/install/share/lite3_gazebo_sim/.../validation.py` 是另一份未参与本轮固定工作区运行的既有副本，未据此运行/取证。
+- 文档门禁基线（新 note 与 L1 报告暂存后重跑，`evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿与同名归档后 +1（既有基线保持，未清零）/ 戳失真 33（既有）/ 空件 0；未修改既有基线。
 
 ## 4. x86 Gazebo 四组合与 upstairs 回归
 
@@ -55,7 +56,7 @@
 | --- | --- | --- | --- |
 | upper_detour PCT+SCAN（r1） | `run-20261223-233119-5365f2` | **PASS**（done, rc=0） | `result.ok=true, validation.ok=true`；`local_plans=5, global_paths=2`；app 六 checks 全 true；model/pose 在 `upper_detour_box` 内 **0/0**；5 条实际 B 样条轨迹均与参考不同；max tracking error `0.2728 m`；gate `ok/arrived` |
 | upper_detour PCT+SCAN（r2 重复） | `run-20261223-233709-45a5b3` | **PASS**（done, rc=0） | `result.ok=true, validation.ok=true`；`local_plans=5`；box 0/0；5 条实际轨迹均不同；max tracking `0.3108 m` |
-| upper_detour Support+SCAN | `run-20261223-233251-0b28df` | **PASS**（done, rc=0） | `result.ok=true, validation.ok=true`；`local_plans=5, global_paths=2`；box 0/0；5 条实际轨迹均不同；max tracking `0.2841 m` |
+| upper_detour Support+SCAN | `run-20261223-233251-0b28df` | **PASS**（done, rc=0） | `result.ok=true, validation.ok=true`；`local_plans=5, global_paths=1`；box 0/0；5 条实际轨迹均不同；max tracking `0.2841 m` |
 | upper_detour Support+local_native | `run-20261223-233208-bd650a` | **FAIL**（rc=6，既有安全几何/视图门） | `result.ok=false`，`validation_error='unexpected app subprocess return code: 6'`；app 拒绝 `E_TRAV_VIEW_BLOCKED: start or goal cell/sweep is blocked/unknown in traversability view | start=(-4.5,-3.0,1.1) goal=(-4.9,-2.5,1.1)`，未产生 local trajectory（0 条）；未放宽门槛 |
 | upper_detour PCT+local_native | `run-20261223-233228-72a2e4` | **FAIL**（rc=6，同上） | 同上 `E_TRAV_VIEW_BLOCKED` 起点/首局部目标扫掠拒绝；未产生 local trajectory（0 条）；未放宽门槛 |
 | upstairs Support+local_native | `run-20261223-233337-2d4faf` | **PASS**（done, rc=0） | `result.ok=true, validation.ok=true`；`local_plans=27`；local_native 元数据校验通过 |
@@ -76,4 +77,6 @@
 
 ## 6. 独立 L1 复核
 
-- 待 Round1。
+- Round1（`L1_独立复核报告.md`，复核对象提交 `899e41ba`；复核单元 `independent-l1-subagent-T-20261223-15-r1`，会话 `review-T-20261223-15-r1`）：**PASS**（无阻断项）。独立核对作用域/ACL/无 note 可执行件、复制参考逻辑移除、无真实 B 样条不发伪造轨迹、`publish_trajectory` 字段与时间单调、`on_bspline` 清空/无效、`validation.py` 实际 B 样条元数据/参考独立扫掠/跟踪上限/安全门拒收/local_native 兼容与旧检查保留；独立重跑 123/19/3/9/5 全通过；独立解析 9 组原始 trace 复算 box 内 0/0、43 条 SCAN actual_bspline 经 De Boor 重采样与 trace 偏差 ≤2.7e-15、两条 local_native `E_TRAV_VIEW_BLOCKED` 真实失败未掩盖、安装副本哈希/docs 基线一致。
+- 非阻断观察（详见报告）：README Support+SCAN 的 `global_paths` 笔误已在本轮文档订正；`pose is None` 时 `tracking_error_m=null` 会被严格验收拒收（fail-closed）；非视图分支缺 route identity（遗留路径，本轮四组合未用）；README 已补 docs 基线；验收未重算 B 样条（本轮靠独立复核 De Boor 复算确认）；`on_route` 同身份新 revision 未清旧 B 样条（时序边界）；local_native 兼容分支校验较宽；跟踪误差为折线近似且 r2 余量约 0.039 m；旧 `lite3_gazebo_sim` 副本未参与运行且已披露。
+- 残余保持：`upper_detour` + local_native 两组合既有安全几何/视图门失败；真机与 ARM NOT_RUN；不 push。
