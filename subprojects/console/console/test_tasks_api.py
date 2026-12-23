@@ -129,11 +129,22 @@ class TasksApiTest(AgentServerTestCase):
         text = (HERE / 'ui/assets/console/console.js').read_text(encoding='utf-8')
         self.assertNotIn("pub(TELEOP_TOPIC", text)
         self.assertNotIn("pub(ESTOP_TOPIC", text)
-        self.assertIn('teleopBlocked', text)
+        self.assertNotIn("TELEOP_TOPIC =", text)
+        self.assertNotIn("ESTOP_TOPIC =", text)
+        self.assertIn('/api/teleop/cmd', text)
+        self.assertIn('/api/teleop/estop', text)
+        self.assertNotIn('teleopBlocked', text)
         code, payload = get('http://127.0.0.1:%d/api/whoami' % self.port)
         self.assertEqual(code, 200)
-        self.assertFalse(payload['capabilities']['teleop'])
+        self.assertTrue(payload['capabilities']['teleop'])
+        self.assertEqual(payload['capabilities']['teleop_transport'],
+                         'backend-http->rosbridge')
         self.assertTrue(payload['capabilities']['task_api'])
+        code, status = get('http://127.0.0.1:%d/api/teleop/status' % self.port)
+        self.assertEqual(code, 200)
+        self.assertFalse(status['active'])
+        self.assertIsNone(status['run_id'])
+        self.assertFalse(status['estop_latched'])
 
     def test_remote_classification_is_informational_only(self):
         # OPN-06 2026-12-18: 远程认证暂不做、默认开放黑名单模式；本机/远程判别仅作展示/审计，

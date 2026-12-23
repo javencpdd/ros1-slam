@@ -49,7 +49,7 @@ python3 -m py_compile "$ROOT/console/agent.py" \
   "$ROOT/console/bt_tree.py" "$ROOT/console/capability.py" \
   "$ROOT/console/capability_runner.py" "$ROOT/console/route_planner.py" "$ROOT/console/scenarios.py" \
   "$ROOT/console/r5_tasks.py" "$ROOT/console/test_tasks.py" "$ROOT/console/live_telemetry.py" \
-  "$ROOT/console/sim_tools.py" \
+  "$ROOT/console/sim_tools.py" "$ROOT/console/teleop.py" \
   "$ROOT/console/ops/build_maps_index.py" "$ROOT/console/ops/build_world_scenes.py" \
   "$ROOT/console/ops/world_registry.py" \
   && ok 'python syntax' || bad 'python syntax'

@@ -24,8 +24,8 @@ class StackWhitelistTest(unittest.TestCase):
         self.stacks = {item['name']: item for item in self.data['stacks']}
 
     def test_internal_x86_simulation_tools(self):
-        expected = {'sim_m1', 'mapping_save', 'mapping_drive', 'stairstudy',
-                    'loc_sim_hdl', 'bag_record'}
+        expected = {'sim_m1', 'mapping_save', 'mapping_mux', 'mapping_drive',
+                    'stairstudy', 'loc_sim_hdl', 'bag_record'}
         self.assertEqual(set(self.stacks), expected)
         for removed in ('scan_real', 'scan_flat', 'scan_ramp', 'mapping_m1',
                         'safety_mux', 'bt_console'):
@@ -82,7 +82,8 @@ class StackWhitelistTest(unittest.TestCase):
 
     def test_consolidated_world_surface(self):
         # T-20261220-01: internal x86 tool profiles; mapping_drive added, NIST removed.
-        self.assertEqual(len(self.data['stacks']), 6)
+        # T-20261223-07: mapping_mux added for manual free-mapping teleop.
+        self.assertEqual(len(self.data['stacks']), 7)
         files = [choice['file'] for choice in self.stacks['stairstudy']['world_choices']]
         self.assertEqual(files, ['test_yard.world'])
         self.assertFalse(any(name.startswith('stair_lab_') for name in files))
@@ -124,7 +125,7 @@ class ClientIdentityTest(unittest.TestCase):
         order = AGENT.dependent_order('sim_m1')
         self.assertEqual(order[-1], 'sim_m1')
         self.assertEqual(set(order[:-1]),
-                         {'mapping_save', 'mapping_drive', 'bag_record'})
+                         {'mapping_save', 'mapping_mux', 'mapping_drive', 'bag_record'})
 
     def test_estimator_and_internal_tool_surface(self):
         for name in ('mapping_m1_super', 'scan_flat_super', 'scan_ramp_super'):
@@ -139,6 +140,10 @@ class ClientIdentityTest(unittest.TestCase):
         self.assertEqual(drive.get('requires'), ['mapping_save'])
         self.assertIn('mapping_drive.py', drive['cmd'])
         self.assertEqual(drive.get('pid_match'), 'mapping_drive.py')
+        mux = self.stacks['mapping_mux']
+        self.assertEqual(mux.get('requires'), ['mapping_save'])
+        self.assertIn('console_demo_mux.launch', mux['cmd'])
+        self.assertEqual(mux.get('pid_match'), 'console_demo_mux.launch')
         self.assertIn('loc_sim_hdl', self.stacks)
         self.assertTrue(self.stacks['loc_sim_hdl'].get('world_stack'))
         self.assertIn('mode_sim_hdl.launch', self.stacks['loc_sim_hdl']['cmd'])

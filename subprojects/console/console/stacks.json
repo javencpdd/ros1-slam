@@ -75,6 +75,22 @@
       "ready_timeout_s": 45
     },
     {
+      "name": "mapping_mux",
+      "label": "手动建图安全 mux（app/estop 限速）",
+      "category": "demo",
+      "container": "ros1-slam-sim-viz",
+      "master": "http://roscore:11312",
+      "world": "—",
+      "cmd": "roslaunch navigation_safety console_demo_mux.launch",
+      "stop_timeout": 10,
+      "description": "手动自由建图安全 mux：接收 Console 后端发布的 /robot/teleop/app_cmd_vel 与 /robot/safety/estop_cmd_vel，按源优先级、0.5 s 超时与 20 Hz 限速输出 /cmd_vel（max linear 1.0 m/s、angular 1.0 rad/s）。",
+      "notes": "仅手动自由建图栈启动（sim_m1 + mapping_save + mapping_mux）；固定自动建图由 mapping_drive 直接写 /cmd_vel，不启动 mux，避免双发布。容器内使用已安装的 navigation_safety console_demo_mux.launch（demo 配置，不用于真机）。",
+      "pid_match": "console_demo_mux.launch",
+      "requires": [
+        "mapping_save"
+      ]
+    },
+    {
       "name": "mapping_drive",
       "label": "建图自动行驶（m1 走廊）",
       "category": "demo",
@@ -83,8 +99,8 @@
       "world": "—",
       "cmd": "python3 /opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scripts/mapping_drive.py --topic /cmd_vel --odom-topic /sim/odom_gt --distance 2.5",
       "stop_timeout": 10,
-      "description": "配合 mapping_save 在 m1_world/m1_world_v2 走廊内自动前进 2.5 m 后掉头返回起点，让静态雷达扫描覆盖连续地面；仅限这两个走廊世界，其它世界不启动。",
-      "notes": "闭环使用 /sim/odom_gt；停止时发零速。mapping_save 就绪（/cloud_registered 有消息）后才启动，停止顺序在 LIO 之前。",
+      "description": "固定自动建图任务 mapping_auto 的自动行驶：在 m1_world/m1_world_v2 走廊内自动前进 2.5 m 后掉头返回起点，让静态雷达扫描覆盖连续地面；仅限这两个走廊世界，自由建图手动模式不启动。",
+      "notes": "闭环使用 /sim/odom_gt；停止时发零速。mapping_save 就绪（/cloud_registered 有消息）后才启动，停止顺序在 LIO 之前；固定自动建图不启动 mapping_mux。",
       "pid_match": "mapping_drive.py",
       "requires": [
         "mapping_save"

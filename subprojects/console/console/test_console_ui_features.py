@@ -48,8 +48,8 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             'free-prior-hint', 'free-initial-pose', 'free-goal-pose', 'free-random-initial', 'free-random-goal',
             'free-dispatch', 'free-refresh', 'free-state', 'free-meta', 'free-run-meta', 'free-log',
             'free-pcd-map-card', 'free-mapping-card', 'free-mapping-type', 'free-mapping-world',
-            'free-mapping-manual', 'free-mapping-duration', 'free-mapping-bag',
-            'free-mapping-dispatch', 'free-mapping-stop',
+            'free-mapping-bag',
+            'free-mapping-dispatch', 'free-mapping-stop', 'teleop-status',
             'free-mapping-refresh',
             'free-mapping-state', 'free-mapping-meta', 'free-mapping-run-meta', 'free-mapping-log',
             'free-map-pcd', 'free-map-pcd-refresh', 'free-map-convert',
@@ -69,7 +69,8 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             self.assertIn(element_id, parser.ids, element_id)
         for removed in ('scenario-card', 'p4-suite-card', 'r5-card', 'panel-r5',
                         'stacks-card', 'panel-stacks', 'stack-list', 'agent-url',
-                        'free-alg-mapping', 'free-alg-localization'):
+                        'free-alg-mapping', 'free-alg-localization',
+                        'free-mapping-manual', 'free-mapping-duration'):
             self.assertNotIn(removed, parser.ids)
 
     def test_js_wires_new_agent_endpoints_and_tab(self):
@@ -78,7 +79,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
                          '/api/capability/assets', '/api/capability/trials',
                          '/api/capability/bench', '/api/capability/runs',
                          '/api/route/plan', '/api/tasks/catalog', '/api/tasks/dispatch',
-                         '/api/tasks/runs/'):
+                         '/api/tasks/runs/', '/api/teleop/cmd', '/api/teleop/estop'):
             self.assertIn(endpoint, text)
         self.assertIn("const TAB_NAMES = ['task', 'free', 'gazebo', 'mujoco', 'monitor', 'route'];", text)
         self.assertIn('route_sample.json', text)
@@ -101,8 +102,9 @@ class ConsoleUiFeatureTests(unittest.TestCase):
             '/api/maps/pcds', '/api/maps/convert', '/api/maps/pcd-catalog',
             'refreshPcdList', 'convertPcdToMap', 'refreshPcdCatalog', 'renderPcdCatalog',
             'copyText', 'data-copy-path',
-            "'/stop'", 'stopFreeMapping', 'syncFreeMappingRun', 'manual: manual',
-            "el.freeMappingManual.addEventListener('change', applyFreeMappingControls);",
+            "'/stop'", 'stopFreeMapping', 'syncFreeMappingRun', 'manualActive',
+            'postTeleop', 'publishApp', 'teleopRunId', 'resetTeleopForInactiveRun',
+            'teleopLastError', 'updateTeleopSession',
             "el.freeMappingStop.addEventListener('click', stopFreeMapping);",
             "el.fixedTaskDispatch.addEventListener('click', dispatchFixedTask);",
             "el.freeDispatch.addEventListener('click', dispatchFreeScenario);",
@@ -115,6 +117,7 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         html = HTML.read_text(encoding='utf-8')
         for snippet in ('固定测试任务', '自由场景测试', '自由导航测试', '自由建图测试',
                         '自由定位测试', '只显示该任务声明的参数',
+                        '仅手动遥控', 'sim_mapping_auto', 'teleop-status', '/api/teleop/cmd',
                         '初始定位位姿',
                         '历史导航基线已清除', '随机初始点', '随机目标点', '算法按名称或 ID 传递',
                         '点击匹配支撑图可回填②自由场景目标点', '地图外/非支撑面/障碍物包络/参考预览拒绝',
@@ -130,9 +133,11 @@ class ConsoleUiFeatureTests(unittest.TestCase):
         for removed in ('free-mapping-voxel', 'cloud-canvas', 'cloud-live',
                         'cloud-topic', 'cloud-source', 'cloud-layer', '服务端体素'):
             self.assertNotIn(removed, html)
+        js_text = JS.read_text(encoding='utf-8')
         for removed in ('/api/voxels', 'voxel_stream', 'startServerVoxels',
-                        'startLiveCloud', 'loadCloud', 'drawCloud'):
-            self.assertNotIn(removed, JS.read_text(encoding='utf-8'))
+                        'startLiveCloud', 'loadCloud', 'drawCloud',
+                        'freeMappingManual', 'freeMappingDuration', 'teleopBlocked'):
+            self.assertNotIn(removed, js_text)
         self.assertNotIn('场景测试任务下发', html)
         self.assertNotIn('P4 HDL 四工况一键', html)
         self.assertLess(html.index('id="panel-task"'), html.index('id="fixed-task-card"'))

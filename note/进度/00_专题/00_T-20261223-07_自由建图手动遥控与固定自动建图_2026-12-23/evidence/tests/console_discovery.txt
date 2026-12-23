@@ -1,0 +1,38 @@
+...............................................................E........................................................[agent] "GET /api/teleop/status HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 400 -
+[agent] "POST /api/teleop/estop HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+[agent] "POST /api/teleop/estop HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/estop HTTP/1.1" 200 -
+[agent] "POST /api/tasks/runs/run-manual-teleop-01/stop HTTP/1.1" 202 -
+[agent] "GET /api/teleop/status HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+.[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+[agent] "POST /api/teleop/estop HTTP/1.1" 409 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 403 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 415 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 400 -
+[agent] "POST /api/teleop/unknown HTTP/1.1" 404 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+.
+======================================================================
+ERROR: test_executor_ros (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_executor_ros
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.10/unittest/loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "/home/jack/ysc-code/ros1-slam/subprojects/console/console/test_executor_ros.py", line 17, in <module>
+    import rospy
+ModuleNotFoundError: No module named 'rospy'
+
+
+----------------------------------------------------------------------
+Ran 122 tests in 16.014s
+
+FAILED (errors=1)

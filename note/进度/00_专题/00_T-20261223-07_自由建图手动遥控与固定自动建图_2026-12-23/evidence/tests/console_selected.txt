@@ -1,0 +1,24 @@
+..................[agent] "GET /api/teleop/status HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 400 -
+[agent] "POST /api/teleop/estop HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+[agent] "POST /api/teleop/estop HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/estop HTTP/1.1" 200 -
+[agent] "POST /api/tasks/runs/run-manual-teleop-01/stop HTTP/1.1" 202 -
+[agent] "GET /api/teleop/status HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+.[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+[agent] "POST /api/teleop/estop HTTP/1.1" 409 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 403 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 415 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 400 -
+[agent] "POST /api/teleop/unknown HTTP/1.1" 404 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+....................................
+----------------------------------------------------------------------
+Ran 55 tests in 3.306s
+
+OK

@@ -1,0 +1,15 @@
+284630 /usr/bin/python3 /opt/ros/noetic/bin/roslaunch gazebo_sim m1_gazebo.launch gui:=false world:=/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds/m1_world.world
+285964 /usr/bin/python3 /opt/ros/noetic/bin/roslaunch gazebo_sim m2_mapping.launch pcd_save:=true pcd_save_path:=/opt/ros1-slam/data/console/saved_maps/mapping_save.pcd
+287049 /usr/bin/python3 /opt/ros/noetic/bin/roslaunch navigation_safety console_demo_mux.launch
+287205 python3 /opt/ros1-slam/ws/install/lib/navigation_safety/safe_cmd_vel_mux.py __name:=safe_cmd_vel_mux __log:=/opt/ros1-slam/logs/4bafa3d2-fa46-11f1-8fac-aeadb0fec8df/safe_cmd_vel_mux-1.log
+---
+/cloud_registered
+/cmd_vel
+/cmd_vel_raw
+/robot/demo/demo_cmd_vel
+/robot/safety/estop_cmd_vel
+/robot/task/task_cmd_vel
+/robot/teleop/app_cmd_vel
+/robot/teleop/joy_cmd_vel
+/scan_planner/cmd_vel
+/sim/odom_gt

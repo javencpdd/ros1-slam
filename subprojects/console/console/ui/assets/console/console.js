@@ -30,6 +30,7 @@
     rosNodes: $('ros-nodes'), rosTopics: $('ros-topics'),
     vMax: $('v-max'), wMax: $('w-max'), vVal: $('v-val'), wVal: $('w-val'),
     deadman: $('deadman'), estop: $('estop'), unlock: $('unlock'), estopState: $('estop-state'),
+    teleopStatus: $('teleop-status'),
     fixedTaskSelect: $('fixed-task-select'), fixedTaskParams: $('fixed-task-params'),
     fixedTaskDispatch: $('fixed-task-dispatch'), fixedTaskRefresh: $('fixed-task-refresh'),
     fixedTaskState: $('fixed-task-state'), fixedTaskMeta: $('fixed-task-meta'),
@@ -44,7 +45,6 @@
     freePriorHint: $('free-prior-hint'),
     freeRunMeta: $('free-run-meta'), freeLog: $('free-log'),
     freeMappingType: $('free-mapping-type'), freeMappingWorld: $('free-mapping-world'),
-    freeMappingManual: $('free-mapping-manual'), freeMappingDuration: $('free-mapping-duration'),
     freeMappingBag: $('free-mapping-bag'),
     freeMappingDispatch: $('free-mapping-dispatch'), freeMappingStop: $('free-mapping-stop'),
     freeMappingRefresh: $('free-mapping-refresh'),
@@ -84,11 +84,7 @@
     ['/nav/bt/goal', 'geometry_msgs/PoseStamped'],
     ['/nav/bt/cancel', 'std_msgs/String'],
     ['/nav/bt/goal_mission', 'std_msgs/String'],
-    ['/robot/teleop/app_cmd_vel', 'geometry_msgs/Twist'],
-    ['/robot/safety/estop_cmd_vel', 'geometry_msgs/Twist'],
   ];
-  const TELEOP_TOPIC = '/robot/teleop/app_cmd_vel';
-  const ESTOP_TOPIC = '/robot/safety/estop_cmd_vel';
 
   let bridge = null;
   let online = false;
@@ -1408,20 +1404,76 @@
   }
 
   // ---------------------------------------------------------------- teleop
-  // D3.1：浏览器不直写 ROS。人工遥控/急停需独立会话、心跳与 Safety 授权（D3.2 另裁），
-  // 本页仅保留只读显示；按钮调用此函数只会给出提示，不产生任何发布。
-  let teleopNoticeShown = false;
-  function teleopBlocked() {
-    if (!teleopNoticeShown) {
-      teleopNoticeShown = true;
-      log('人工遥控/急停未启用：需独立会话与 Safety 授权（浏览器直写已停用）', 'err');
-    }
-    return false;
+  // Browser never writes ROS directly: teleop/estop go through the console
+  // agent HTTP API, which validates the active manual free-mapping run and
+  // publishes to the safety mux app/estop topics via rosbridge.
+  let teleopSeq = 0;
+  let teleopLastError = '';
+  let teleopLastErrorAt = 0;
+  function teleopRunId() {
+    return (freeMappingState.manualActive && freeMappingState.activeRun)
+      ? freeMappingState.activeRun : '';
   }
-  function publishApp(_v, _w) { return teleopBlocked(); }
-  function publishEstop(_v, _w) { return teleopBlocked(); }
+  function updateTeleopSession() {
+    if (!el.teleopStatus) return;
+    if (estopLatched) {
+      el.teleopStatus.textContent = '急停锁存';
+      el.teleopStatus.className = 'pill err';
+    } else if (teleopRunId()) {
+      el.teleopStatus.textContent = '手动建图可遥控';
+      el.teleopStatus.className = 'pill on';
+    } else {
+      el.teleopStatus.textContent = '需先开始手动建图';
+      el.teleopStatus.className = 'pill';
+    }
+  }
+  function updateEstopUi() {
+    el.estop.disabled = estopLatched;
+    el.unlock.disabled = !estopLatched;
+    el.estopState.textContent = estopLatched ? '急停锁存' : '未急停';
+    el.estopState.className = 'pill ' + (estopLatched ? 'err' : '');
+  }
+  function noteTeleopError(message) {
+    const now = performance.now();
+    if (message === teleopLastError && now - teleopLastErrorAt < 2000) return;
+    teleopLastError = message;
+    teleopLastErrorAt = now;
+    log('遥控请求失败：' + message, 'err');
+  }
+  async function postTeleop(path, body) {
+    const response = await fetch(agentBase() + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    let payload = {};
+    try { payload = await response.json(); } catch (error) { payload = {}; }
+    if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+    teleopLastError = '';
+    return payload;
+  }
+  function publishApp(v, w) {
+    const runId = teleopRunId();
+    if (!runId) {
+      if (v || w) noteTeleopError('需先开始手动自由建图');
+      return Promise.resolve(false);
+    }
+    teleopSeq += 1;
+    return postTeleop('/api/teleop/cmd',
+                       { run_id: runId, linear: v, angular: w, seq: teleopSeq })
+      .then(() => { updateTeleopSession(); return true; })
+      .catch((error) => { noteTeleopError(error.message); return false; });
+  }
+  function publishEstop(on) {
+    const runId = teleopRunId();
+    if (!runId) return Promise.resolve(false);
+    return postTeleop('/api/teleop/estop', { run_id: runId, on: !!on });
+  }
   function setCommand(v, w, holding) {
     if (estopLatched) return;
+    if (!teleopRunId()) {
+      if (v || w) noteTeleopError('需先开始手动自由建图');
+      if (teleop.active) stopTeleop(false);
+      return;
+    }
     const wasActive = teleop.active;
     teleop.v = v; teleop.w = w; teleop.holding = !!holding;
     teleop.active = !!(v || w); teleop.last = performance.now();
@@ -1429,14 +1481,15 @@
     if (!teleop.active && wasActive) publishApp(0, 0);
   }
   function stopTeleop(sendZero) {
+    const hadCommand = teleop.active || !!(teleop.v || teleop.w);
     teleop.active = false; teleop.v = 0; teleop.w = 0; teleop.holding = false;
     el.deadman.textContent = '空闲';
-    if (sendZero) publishApp(0, 0);
+    if (sendZero && hadCommand) publishApp(0, 0);
   }
   function teleopTick() {
-    if (!online) return;
-    if (estopLatched) {
-      publishEstop(0, 0);
+    if (estopLatched) return;
+    if (!teleopRunId()) {
+      if (teleop.active) stopTeleop(false);
       return;
     }
     if (teleop.active) {
@@ -1450,20 +1503,52 @@
       }
     }
   }
-  function setEstop(on) {
-    estopLatched = on;
-    el.estop.disabled = on;
-    el.unlock.disabled = !on;
-    el.estopState.textContent = on ? '急停锁存' : '未急停';
-    el.estopState.className = 'pill ' + (on ? 'err' : '');
-    if (on) {
+  function resetTeleopForInactiveRun() {
+    teleop.active = false; teleop.v = 0; teleop.w = 0; teleop.holding = false;
+    if (el.deadman) el.deadman.textContent = '空闲';
+    if (estopLatched) {
+      estopLatched = false;
+      updateEstopUi();
+    }
+    updateTeleopSession();
+  }
+  async function setEstop(on) {
+    if (!on) {
+      const runId = teleopRunId();
+      if (!runId) {
+        estopLatched = false;
+        updateEstopUi();
+        updateTeleopSession();
+        return;
+      }
+      try {
+        await publishEstop(false);
+        estopLatched = false;
+        updateEstopUi();
+        log('急停解除', 'ok');
+      } catch (error) {
+        noteTeleopError(error.message);
+      }
+      updateTeleopSession();
+      return;
+    }
+    const runId = teleopRunId();
+    if (!runId) {
       stopMission('急停');
-      stopTeleop(true);
-      publishEstop(0, 0);
-      log('急停：持续发 /robot/safety/estop_cmd_vel 零速；解锁前遥控锁定', 'err');
-    } else {
-      publishEstop(0, 0);
-      log('急停解除', 'ok');
+      stopTeleop(false);
+      log('急停：当前没有运行中的手动自由建图（安全 mux 未启动）', 'err');
+      return;
+    }
+    estopLatched = true;
+    updateEstopUi();
+    stopTeleop(false);
+    stopMission('急停');
+    updateTeleopSession();
+    try {
+      await publishEstop(true);
+      log('急停：后端已向 /robot/safety/estop_cmd_vel 持续发布零速并锁存；解锁前遥控锁定', 'err');
+    } catch (error) {
+      log('急停请求失败（本地已锁定遥控，不再发非零命令）：' + error.message, 'err');
     }
   }
   function bindTeleop() {
@@ -1500,6 +1585,7 @@
     el.unlock.addEventListener('click', () => setEstop(false));
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopTeleop(true); });
     window.addEventListener('blur', () => stopTeleop(true));
+    updateTeleopSession();
     setInterval(teleopTick, 100);
   }
 
@@ -1556,7 +1642,7 @@
   // ---------------------------------------------------------------- fixed test tasks + free scenario
   const fixedState = { catalog: null, selected: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
   const freeState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
-  const freeMappingState = { catalog: null, activeRun: null, timer: null, liveTimer: null, liveRun: null };
+  const freeMappingState = { catalog: null, activeRun: null, manualActive: false, timer: null, liveTimer: null, liveRun: null };
   function taskOptionLabel(item) {
     return (item.label && item.label !== item.id) ? item.label + ' (' + item.id + ')' : item.id;
   }
@@ -1704,7 +1790,6 @@
     if (el.freeMappingType) {
       fillSelect(el.freeMappingType, mapping.tools || [], mapping.defaults && mapping.defaults.tool);
       fillSelect(el.freeMappingWorld, mapping.worlds || [], mapping.defaults && mapping.defaults.world);
-      if (el.freeMappingDuration) el.freeMappingDuration.value = (mapping.defaults && mapping.defaults.duration_s) || 15;
       if (el.freeMappingBag) el.freeMappingBag.checked = !!(mapping.defaults && mapping.defaults.record_bag);
       applyFreeMappingControls();
     }
@@ -1735,36 +1820,28 @@
       el.freeMappingBag.disabled = !tool.supports_bag;
       if (!tool.supports_bag) el.freeMappingBag.checked = false;
     }
-    const manual = !!(el.freeMappingManual && el.freeMappingManual.checked);
-    if (el.freeMappingManual) el.freeMappingManual.disabled = !tool.supports_manual;
-    if (el.freeMappingDuration) {
-      el.freeMappingDuration.disabled = manual || !tool.supports_manual;
-      if (!el.freeMappingDuration.value) el.freeMappingDuration.value = tool.default_duration_s || 15;
-    }
     if (el.freeMappingDispatch) {
-      el.freeMappingDispatch.textContent = manual ? '开始建图' : '下发建图测试';
+      el.freeMappingDispatch.textContent = '开始建图（手动遥控）';
     }
     if (el.freeMappingMeta) {
-      el.freeMappingMeta.textContent = '自由建图测试：' + tool.label +
+      el.freeMappingMeta.textContent = '自由建图测试（仅手动遥控）：' + tool.label +
         ' ｜ 世界 ' + (el.freeMappingWorld ? el.freeMappingWorld.value : '—') +
-        ' ｜ ' + (manual ? '手动结束（点击结束建图并保存）'
-          : '定时 ' + (el.freeMappingDuration ? el.freeMappingDuration.value : '') + ' s') +
+        ' ｜ 开始后用「③ Gazebo 视图与遥控 → 仿真机器人遥控」驾驶，结束点击「结束建图并保存」归档 PCD' +
         (tool.supports_bag ? ' ｜ 支持录制 bag' : ' ｜ 不录制 bag');
     }
+    updateTeleopSession();
   }
   function syncFreeMappingRun(run) {
     if (!run || run.scenario !== 'sim_tool' || run.tool !== 'mapping_save') return;
     const active = run.status === 'starting' || run.status === 'running';
-    if (el.freeMappingStop) {
-      el.freeMappingStop.disabled = !(active && run.manual && !run.stop_requested);
-    }
+    const manualActive = active && !!run.manual && !run.stop_requested;
+    if (run.run_id) freeMappingState.activeRun = run.run_id;
+    freeMappingState.manualActive = manualActive;
+    if (el.freeMappingStop) el.freeMappingStop.disabled = !manualActive;
     if (el.freeMappingDispatch) el.freeMappingDispatch.disabled = active;
     if (el.freeMappingRefresh) el.freeMappingRefresh.disabled = active;
-    if (el.freeMappingManual) el.freeMappingManual.disabled = active;
-    if (el.freeMappingDuration) {
-      el.freeMappingDuration.disabled = active ||
-        !!(el.freeMappingManual && el.freeMappingManual.checked);
-    }
+    if (!manualActive) resetTeleopForInactiveRun();
+    updateTeleopSession();
   }
   async function refreshTaskCatalog() {
     try {
@@ -1894,11 +1971,12 @@
         if (ui.state) ui.state.textContent = '未运行';
         if (ui.runMeta) ui.runMeta.textContent = '暂无任务记录';
         if (state === freeMappingState) {
+          freeMappingState.manualActive = false;
           if (el.freeMappingStop) el.freeMappingStop.disabled = true;
           if (el.freeMappingDispatch) el.freeMappingDispatch.disabled = false;
           if (el.freeMappingRefresh) el.freeMappingRefresh.disabled = false;
-          if (el.freeMappingManual) el.freeMappingManual.disabled = false;
           applyFreeMappingControls();
+          resetTeleopForInactiveRun();
         }
         return;
       }
@@ -2175,20 +2253,14 @@
   async function dispatchFreeMapping() {
     const tool = currentFreeMappingTool();
     if (!tool) { if (el.freeMappingLog) el.freeMappingLog.textContent = '建图配置未加载'; return; }
-    const manual = !!(el.freeMappingManual && el.freeMappingManual.checked);
     const body = {
       flow: 'free', test_type: 'mapping', idempotency_key: taskKey(),
       tool: tool.id,
       world: el.freeMappingWorld ? el.freeMappingWorld.value : '',
-      manual: manual,
       record_bag: el.freeMappingBag ? !!el.freeMappingBag.checked : false,
     };
-    if (!manual) {
-      body.duration_s = el.freeMappingDuration ? Number(el.freeMappingDuration.value) : tool.default_duration_s;
-    }
     if (el.freeMappingState) el.freeMappingState.textContent = '下发中';
-    if (el.freeMappingLog) el.freeMappingLog.textContent = '下发中… 自由建图测试：' + tool.label +
-      (manual ? '（手动开始/结束）' : '（定时 ' + body.duration_s + ' s）');
+    if (el.freeMappingLog) el.freeMappingLog.textContent = '下发中… 自由建图测试（手动遥控）：' + tool.label;
     try {
       const response = await fetch(agentBase() + '/api/tasks/dispatch', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -2197,8 +2269,7 @@
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
       const run = payload.run || {};
       await startTaskPolling(run.run_id, freeMappingState, taskUi('freeMapping'));
-      log('自由建图测试已下发 ' + run.run_id + '（' + tool.id + '，' +
-        (manual ? '手动结束' : '定时 ' + body.duration_s + ' s') + '）', 'ok');
+      log('自由建图测试（手动遥控）已下发 ' + run.run_id + '（' + tool.id + '）', 'ok');
     } catch (error) {
       if (el.freeMappingLog) el.freeMappingLog.textContent = '下发失败：' + error.message;
       if (el.freeMappingState) el.freeMappingState.textContent = '失败';
@@ -2210,6 +2281,7 @@
       if (el.freeMappingLog) el.freeMappingLog.textContent = '没有正在运行的手动建图任务';
       return;
     }
+    stopTeleop(true);
     if (el.freeMappingState) el.freeMappingState.textContent = '停止中';
     try {
       const response = await fetch(agentBase() + '/api/tasks/runs/' + encodeURIComponent(runId) + '/stop', {
@@ -2217,6 +2289,9 @@
       });
       const payload = await response.json();
       if (!response.ok || !payload.ok) throw new Error(payload.error || ('HTTP ' + response.status));
+      freeMappingState.manualActive = false;
+      if (el.freeMappingStop) el.freeMappingStop.disabled = true;
+      resetTeleopForInactiveRun();
       log('已请求结束建图并保存：' + runId, 'ok');
       if (el.freeMappingLog) {
         el.freeMappingLog.textContent = '[' + runId + '] 已请求结束建图，正在停止场景并保存 PCD…';
@@ -2230,7 +2305,6 @@
     if (!el.freeMappingDispatch) return;
     if (el.freeMappingType) el.freeMappingType.addEventListener('change', applyFreeMappingControls);
     if (el.freeMappingWorld) el.freeMappingWorld.addEventListener('change', applyFreeMappingControls);
-    if (el.freeMappingManual) el.freeMappingManual.addEventListener('change', applyFreeMappingControls);
     if (el.freeMappingStop) el.freeMappingStop.addEventListener('click', stopFreeMapping);
     if (el.freeMappingRefresh) el.freeMappingRefresh.addEventListener('click', () => {
       refreshTaskLatest(freeMappingState, taskUi('freeMapping'),

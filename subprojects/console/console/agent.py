@@ -48,6 +48,7 @@ import route_planner
 import scenarios
 import selfbuilt_maps
 import sim_tools
+import teleop
 import test_tasks
 
 ROOT = paths.REPO_ROOT
@@ -139,6 +140,10 @@ TOOL_RUNS = {}
 TOOL_KEYS = {}
 TOOL_STOP_EVENTS = {}
 RUN_ID_RE = re.compile(r'^run-[A-Za-z0-9-]{8,64}$')
+TELEOP_PUBLISHER = teleop.RosbridgePublisher()
+TELEOP = teleop.TeleopController(
+    TELEOP_PUBLISHER,
+    active_run=lambda run_id: active_manual_mapping_run(run_id) == run_id)
 R5_LOCK = threading.RLock()
 R5_PROCESSES = {}
 LIVE_LOCK = threading.RLock()
@@ -164,6 +169,37 @@ def _read_scenario_state(run_id):
     except (OSError, ValueError):
         return None
     return payload if isinstance(payload, dict) else None
+
+
+def active_manual_mapping_run(run_id=None):
+    with SCENARIO_LOCK:
+        if run_id is not None:
+            candidates = [run_id]
+        else:
+            candidates = list(TOOL_RUNS)
+        for candidate in candidates:
+            if candidate not in TOOL_RUNS or candidate not in TOOL_STOP_EVENTS:
+                continue
+            state = _read_scenario_state(candidate)
+            if not isinstance(state, dict):
+                continue
+            if (state.get('scenario') != 'sim_tool'
+                    or state.get('tool') != 'mapping_save'
+                    or not state.get('manual')
+                    or state.get('task_kind') != 'free_mapping'
+                    or state.get('status') not in ('starting', 'running')
+                    or state.get('stop_requested')):
+                continue
+            return candidate
+    return None
+
+
+def reset_teleop_for_run(run_id):
+    try:
+        TELEOP.reset(run_id)
+    except Exception as error:  # noqa: BLE001
+        _tool_log(_scenario_runs_dir() / (run_id + '.log'),
+                  'teleop reset warning: %r' % (error,))
 
 
 def list_scenario_runs():
@@ -548,7 +584,7 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path,
             lambda stack, selected_world=None: start_stack(
                 stack, selected_world=selected_world, allow_stale=True),
             stop_stack, stack_log, log, time.sleep, manual_event=manual_event)
-        if request.get('tool') == 'mapping_save':
+        if request.get('tool') in ('mapping_save', 'mapping_auto'):
             collection_maps = []
             for item in result.get('stop_results') or []:
                 message = item.get('message') or ''
@@ -585,6 +621,8 @@ def _sim_tool_worker(run_id, request, state_path, log_path, output_path,
         except OSError:
             pass
     finally:
+        if request.get('tool') == 'mapping_save' and request.get('manual'):
+            reset_teleop_for_run(run_id)
         with SCENARIO_LOCK:
             TOOL_RUNS.pop(run_id, None)
             TOOL_STOP_EVENTS.pop(run_id, None)
@@ -632,8 +670,12 @@ def launch_sim_tool_task(client, request):
             'task_kind': request.get('task_kind') or 'free',
             'task_id': request.get('task_id') or '',
             'task_label': request.get('task_label') or '',
-            'tool': validated['tool'], 'duration_s': validated['duration_s'],
+            'tool': validated['tool'], 'world': validated.get('world') or '',
+            'duration_s': validated['duration_s'],
             'record_bag': validated['record_bag'],
+            'teleop_capable': bool(
+                validated['manual'] and validated['tool'] == 'mapping_save'
+                and (request.get('task_kind') or '') == 'free_mapping'),
             'visualize': False,
             'command': 'internal sim_tool %s (%s)' % (
                 validated['tool'],
@@ -1853,8 +1895,25 @@ class Handler(BaseHTTPRequestHandler):
                 'reason': reason,
                 'client': normalize_ip(client),
                 'host': socket.gethostname(),
-                'capabilities': {'task_api': True, 'teleop': False,
-                                 'note': 'browser writes disabled; teleop needs a separate authorized session'},
+                'capabilities': {'task_api': True, 'teleop': True,
+                                 'teleop_transport': 'backend-http->rosbridge',
+                                 'note': 'browser direct ROS writes disabled; teleop is backend-mediated and limited to active manual free mapping'},
+            })
+            return
+        if parts == ['api', 'teleop', 'status']:
+            active_run = active_manual_mapping_run(None)
+            status = TELEOP.status()
+            self._json(200, {
+                'ok': True,
+                'active': active_run is not None,
+                'run_id': active_run,
+                'estop_latched': status['estop_latched'],
+                'last_linear': status['last_linear'],
+                'last_angular': status['last_angular'],
+                'last_command_at': status['last_command_at'],
+                'last_error': status['last_error'],
+                'limits': {'max_linear_mps': teleop.MAX_LINEAR_MPS,
+                           'max_angular_rps': teleop.MAX_ANGULAR_RPS},
             })
             return
         self._json(404, {'ok': False, 'error': 'not found'})
@@ -1995,6 +2054,41 @@ class Handler(BaseHTTPRequestHandler):
             result['capability_invalid_lines'] = invalid
             self._json(200, result)
             return
+        if parts[:2] == ['api', 'teleop']:
+            ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+            if ctype != 'application/json':
+                self._json(415, {'ok': False, 'error': 'Content-Type must be application/json'})
+                return
+            body, error = self._read_json(8 * 1024)
+            if error:
+                self._json(400, {'ok': False, 'error': error})
+                return
+            if parts == ['api', 'teleop', 'cmd']:
+                try:
+                    payload = TELEOP.command(
+                        body.get('run_id'), body.get('linear'), body.get('angular'),
+                        seq=body.get('seq'))
+                except teleop.TeleopError as error:
+                    self._json(error.status, {'ok': False, 'error': error.message})
+                    return
+                self._json(200, payload)
+                return
+            if parts == ['api', 'teleop', 'estop']:
+                try:
+                    payload = TELEOP.estop(body.get('run_id'), body.get('on'))
+                except teleop.TeleopError as error:
+                    audit_json(self.client_address[0], 'teleop_estop',
+                               key=str(body.get('run_id') or ''), result='reject',
+                               detail=error.message)
+                    self._json(error.status, {'ok': False, 'error': error.message})
+                    return
+                audit_json(self.client_address[0], 'teleop_estop',
+                           key=str(body.get('run_id') or ''),
+                           result='ok' if payload.get('estop_latched') else 'released')
+                self._json(200, payload)
+                return
+            self._json(404, {'ok': False, 'error': 'not found'})
+            return
         if parts[:2] == ['api', 'tasks']:
             ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
             if ctype != 'application/json':
@@ -2020,6 +2114,7 @@ class Handler(BaseHTTPRequestHandler):
                 if event is None:
                     self._json(409, {'ok': False, 'error': 'manual mapping run is not active'})
                     return
+                reset_teleop_for_run(run_id)
                 event.set()
                 with SCENARIO_LOCK:
                     latest = _read_scenario_state(run_id) or state
@@ -2123,6 +2218,16 @@ def main():
         print('拒绝启动：%s' % error, flush=True)
         raise SystemExit(2)
     Path(DIR).mkdir(parents=True, exist_ok=True)
+
+    def teleop_tick_loop():
+        while True:
+            time.sleep(teleop.ESTOP_KEEPALIVE_S)
+            try:
+                TELEOP.tick()
+            except Exception:  # noqa: BLE001
+                pass
+
+    threading.Thread(target=teleop_tick_loop, daemon=True).start()
     server = ThreadingHTTPServer((args.bind, args.port), Handler)
     print('Lite3 console agent on http://%s:%d ｜ sim_tools=%d' % (
         args.bind, args.port, len(STACKS)), flush=True)

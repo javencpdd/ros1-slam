@@ -154,16 +154,14 @@
           <div id="free-pcd-catalog" class="map-meta">加载中…</div>
         </section>
         <section class="card" id="free-mapping-card">
-          <h2>自由建图测试 <span class="hint">手动开始/结束或定时；世界 + 建图保存 + bag；m1 走廊自动行驶；无目标点与 BT</span></h2>
+          <h2>自由建图测试 <span class="hint">仅手动遥控：开始建图 → ③仿真机器人遥控驾驶 → 结束并保存 PCD；无自动行驶；无目标点与 BT</span></h2>
           <div class="toolbar">
             <label>建图配置 <select id="free-mapping-type"></select></label>
             <label>仿真世界 <select id="free-mapping-world"></select></label>
-            <label><input type="checkbox" id="free-mapping-manual" checked> 手动结束（不限定运行时长）</label>
-            <label>运行时长 s <input id="free-mapping-duration" type="number" min="5" max="300" step="1" value="15" style="width:80px"></label>
             <label><input type="checkbox" id="free-mapping-bag"> 同时录制 bag</label>
           </div>
           <div class="toolbar">
-            <button id="free-mapping-dispatch" class="primary">开始建图</button>
+            <button id="free-mapping-dispatch" class="primary">开始建图（手动遥控）</button>
             <button id="free-mapping-stop" type="button" disabled>结束建图并保存</button>
             <button id="free-mapping-refresh">刷新最近运行</button>
             <span class="pill" id="free-mapping-state">未运行</span>
@@ -171,9 +169,9 @@
           <div class="map-meta" id="free-mapping-meta">加载中…</div>
           <div class="map-meta" id="free-mapping-run-meta">—</div>
           <pre class="log" id="free-mapping-log" aria-live="polite"></pre>
-          <div class="notice"><b>自由建图测试边界</b>：建图并保存 PCD 使用 <code>sim_m1 + mapping_save</code>（super_lio），可选仿真世界；<code>m1_world</code>/<code>m1_world_v2</code> 会追加 <code>mapping_drive</code> 自动前进 2.5 m 后掉头返回，其它世界不自动行驶。停机时自动保存到
-            <code>data/maps/collections/&lt;世界&gt;/mapYYYYMMDDNN/</code>（含 <code>map.pcd</code> 与 <code>info.json</code>；如 2026-12-01 第 1 张为 <code>map2026121101</code>），不自动登记规划地图 registry；bag 写入 <code>data/bags/</code>；
-            PCD 地图在「PCD 地图」卡片点击「转为导航地图」后离线转成 support_map、登记 <code>data/maps/registry.json</code> 并生成 BT 应用，随后出现在自由导航测试场景中；只做 x86 仿真，真机/ARM NOT_RUN。建图测试不接收初始点/目标点/算法/BT；默认手动模式点击「开始建图」运行、点击「结束建图并保存」停止并归档 PCD；取消勾选手动则按运行时长自动停止；运行期间不提供常驻栈。</div>
+          <div class="notice"><b>自由建图测试边界</b>：自由建图全程手动——点击「开始建图」后启动 <code>sim_m1 + mapping_save + mapping_mux</code>（super_lio + 安全 mux，不启动 <code>mapping_drive</code>），请到「③ Gazebo 视图与遥控 → 仿真机器人遥控」驾驶机器人（后端经安全 mux 的 app 源限速发布），结束时点击「结束建图并保存」停止并归档 PCD。停机时自动保存到
+            <code>data/maps/collections/&lt;世界&gt;/mapYYYYMMDDNN/</code>（含 <code>map.pcd</code> 与 <code>info.json</code>），不自动登记规划地图 registry；bag 写入 <code>data/bags/</code>；
+            PCD 地图在「PCD 地图」卡片点击「转为导航地图」后离线转成 support_map、登记 <code>data/maps/registry.json</code> 并生成 BT 应用，随后出现在自由导航测试场景中；只做 x86 仿真，真机/ARM NOT_RUN。自由建图测试不接收初始点/目标点/算法/BT/时长；自动建图请用「① 固定测试任务」的 <code>sim_mapping_auto</code>（m1 走廊 <code>mapping_drive</code>）。</div>
         </section>
         <section class="card" id="free-localization-card">
           <h2>自由定位测试 <span class="hint">暂未开放：无自由定位测试适配器</span></h2>
@@ -246,9 +244,10 @@
 
       <div class="col">
         <section class="card" id="gazebo-teleop-card">
-          <h2>仿真机器人遥控 <span class="hint">deadman 0.5 s · 只走安全 mux 的 app 源</span></h2>
+          <h2>仿真机器人遥控 <span class="hint">deadman 0.5 s · 后端经安全 mux 的 app 源 · 仅手动自由建图</span></h2>
           <div class="teleop-inline" id="teleop-panel">
-            <h3>遥控 <span class="hint">W/S 或 ↑/↓ 前后 · A/D 或 ←/→ 转向 · 空格停</span></h3>
+            <h3>遥控 <span class="hint">W/S 或 ↑/↓ 前后 · A/D 或 ←/→ 转向 · 空格停</span>
+              <span class="pill" id="teleop-status">需先开始手动建图</span></h3>
             <div class="teleop-grid">
               <div>
                 <div class="speeds">
@@ -273,11 +272,12 @@
               <button id="unlock" disabled>解除急停</button>
               <span class="pill" id="estop-state">未急停</span>
             </div>
-            <div class="notice">急停持续向 <code>/robot/safety/estop_cmd_vel</code> 发零速；
-              解除前遥控锁定。页面隐藏/断开时停发 app 源，mux 按 0.5 s 超时回落。
-              3D 任务取消发 <code>/nav/bt/cancel</code>（String，seq:all:原因），BT 下发执行端 cancel 并等 ack；急停仍独立停车。</div>
+            <div class="notice">急停由 Console 后端持续向 <code>/robot/safety/estop_cmd_vel</code> 发零速并锁存，
+              解除前遥控锁定；页面隐藏/失焦/松开按键/后端 deadman 0.5 s 会发零速，mux 按 0.5 s 超时归零。
+              3D 任务取消发 <code>/nav/bt/cancel</code>（String，seq:all:原因），BT 下发执行端 cancel 并等 ack；急停仅手动自由建图安全 mux 链路生效。</div>
           </div>
-          <div class="notice">固定/自由测试任务内部自带安全 mux/限速链；本页遥控/急停按钮的浏览器直写已停用（需独立授权会话），只走 <code>/robot/teleop/app_cmd_vel</code>，不直接写 <code>/cmd_vel</code>。</div>
+          <div class="notice">浏览器不直写 ROS：遥控/急停只调用 Console 后端 <code>/api/teleop/cmd</code>、<code>/api/teleop/estop</code>，后端校验当前运行中的手动自由建图会话后经 rosbridge 发布到 <code>/robot/teleop/app_cmd_vel</code> / <code>/robot/safety/estop_cmd_vel</code>；
+            仅手动自由建图会启动安全 mux（<code>mapping_mux</code>，20 Hz、v≤1.0 m/s、ω≤1.0 rad/s）；不直接写 <code>/cmd_vel</code>。固定自动建图由 <code>mapping_drive</code> 直接发布 <code>/cmd_vel</code>，不启用本遥控链路。</div>
         </section>
 
         <section class="card" id="viz-card">

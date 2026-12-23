@@ -18,17 +18,29 @@ MAPPING_WORLDS = (
      'path': 'subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/worlds/open.world'},
 )
 
+CORRIDOR_WORLDS = MAPPING_WORLDS[:2]
+
 TOOL_SPECS = {
     'mapping_save': {
-        'label': '建图并保存 PCD（super_lio）',
-        'description': '启动所选仿真世界 + super_lio 建图并保存原始 PCD 到 data/maps/collections/<世界>/<mapYYYYMMDDNN>/',
+        'label': '手动建图并保存 PCD（自由建图）',
+        'description': '仅手动遥控：启动所选仿真世界 + super_lio + 安全 mux，由 Console 后端遥控驱动，结束建图时保存原始 PCD 到 data/maps/collections/<世界>/<mapYYYYMMDDNN>/',
+        'stacks': ('sim_m1', 'mapping_save', 'mapping_mux'),
+        'supports_bag': True,
+        'default_duration_s': None,
+        'supports_manual': True,
+        'manual_only': True,
+        'worlds': MAPPING_WORLDS,
+        'default_world': 'm1_world.world',
+    },
+    'mapping_auto': {
+        'label': '固定自动建图（m1 走廊）',
+        'description': '固定测试：启动 m1 走廊世界 + super_lio + mapping_drive 自动前进/掉头返回，按时长停止并归档原始 PCD',
         'stacks': ('sim_m1', 'mapping_save'),
         'motion_stack': 'mapping_drive',
         'motion_worlds': ('m1_world.world', 'm1_world_v2.world'),
         'supports_bag': True,
         'default_duration_s': 15,
-        'supports_manual': True,
-        'worlds': MAPPING_WORLDS,
+        'worlds': CORRIDOR_WORLDS,
         'default_world': 'm1_world.world',
     },
     'stairstudy': {
@@ -52,10 +64,13 @@ def tool_options():
     options = []
     for tool, spec in TOOL_SPECS.items():
         option = {'id': tool, 'label': spec['label'],
-                  'supports_bag': spec['supports_bag'],
-                  'default_duration_s': spec['default_duration_s']}
+                  'supports_bag': spec['supports_bag']}
+        if spec.get('default_duration_s') is not None:
+            option['default_duration_s'] = spec['default_duration_s']
         if spec.get('supports_manual'):
             option['supports_manual'] = True
+        if spec.get('manual_only'):
+            option['manual_only'] = True
         if spec.get('worlds'):
             option['worlds'] = [dict(item) for item in spec['worlds']]
             option['default_world'] = spec['default_world']
@@ -75,12 +90,14 @@ def validate_tool_request(request):
         raise ValueError('manual must be a boolean')
     if manual and not spec.get('supports_manual'):
         raise ValueError('manual mode is not supported by %s' % tool)
+    if spec.get('manual_only') and not manual:
+        raise ValueError('%s is manual-only (manual=true required)' % tool)
     if manual:
         if request.get('duration_s') not in (None, ''):
             raise ValueError('duration_s is not allowed with manual=true')
         duration = None
     else:
-        duration = request.get('duration_s', spec['default_duration_s'])
+        duration = request.get('duration_s', spec.get('default_duration_s'))
         if isinstance(duration, bool) or not isinstance(duration, (int, float)):
             raise ValueError('duration_s must be a number')
         duration = float(duration)

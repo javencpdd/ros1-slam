@@ -129,8 +129,14 @@ def _two_floor_params(case, default_pose):
 
 def _sim_tool_params(tool):
     spec = sim_tools.TOOL_SPECS[tool]
-    params = [{'id': 'duration_s', 'label': '运行时长 s', 'type': 'number',
-               'default': spec['default_duration_s'], 'min': 5, 'max': 300, 'step': 1}]
+    params = []
+    if spec.get('worlds'):
+        options = [{'id': item['id'], 'name': item['id'], 'label': item['label']}
+                   for item in spec['worlds']]
+        params.append({'id': 'world', 'label': '仿真世界', 'type': 'select',
+                       'options': options, 'default': spec['default_world']})
+    params.append({'id': 'duration_s', 'label': '运行时长 s', 'type': 'number',
+                   'default': spec['default_duration_s'], 'min': 5, 'max': 300, 'step': 1})
     if spec['supports_bag']:
         params.append({'id': 'record_bag', 'label': '同时录制 bag（data/bags）',
                        'type': 'bool', 'default': False})
@@ -147,6 +153,7 @@ def _fixed_tasks():
             'window_id': TWO_FLOOR_WINDOWS[case],
         })
     for task_id, tool in (
+            ('sim_mapping_auto', 'mapping_auto'),
             ('sim_world_test_yard', 'stairstudy'),
             ('loc_sim_hdl', 'loc_sim_hdl')):
         spec = sim_tools.TOOL_SPECS[tool]
@@ -219,8 +226,7 @@ def free_catalog(root=None):
         'defaults': {
             'tool': 'mapping_save',
             'world': mapping_spec.get('default_world', 'm1_world.world'),
-            'manual': False,
-            'duration_s': 15,
+            'manual': True,
             'record_bag': False,
         },
     }
@@ -249,7 +255,7 @@ def free_catalog(root=None):
             {'id': 'navigation', 'label': '自由导航测试', 'enabled': True,
              'description': '场景/先验地图、初始点/目标点、规划算法与 BT 编排'},
             {'id': 'mapping', 'label': '自由建图测试', 'enabled': True,
-             'description': '建图保存配置、手动开始/结束或运行时长、bag；无目标点/BT'},
+             'description': '仅手动遥控建图：开始建图→③仿真机器人遥控驾驶→结束并保存 PCD；可选世界/bag，无自动行驶、无目标点/BT'},
             {'id': 'localization', 'label': '自由定位测试', 'enabled': False,
              'reason': FREE_LOCALIZATION_REASON},
         ],
@@ -358,12 +364,15 @@ def prepare_dispatch(body, root=None):
                 'task_label': task['label'], 'scenario_request': scenario_request}
     if kind == 'sim_tool':
         tool = task['tool']
+        tool_body = {
+            'tool': tool,
+            'duration_s': params.get('duration_s'),
+            'record_bag': params.get('record_bag', False),
+        }
+        if 'world' in params:
+            tool_body['world'] = params['world']
         try:
-            tool_params = sim_tools.validate_tool_request({
-                'tool': tool,
-                'duration_s': params.get('duration_s'),
-                'record_bag': params.get('record_bag', False),
-            })
+            tool_params = sim_tools.validate_tool_request(tool_body)
         except ValueError as error:
             raise TaskError(str(error)) from error
         tool_params.update({
@@ -389,8 +398,7 @@ FREE_NAV_FIELDS = frozenset((
     'flow', 'test_type', 'idempotency_key', 'scene', 'initial_pose', 'goal_pose',
     'algorithms', 'bt_tree', 'visualize'))
 FREE_MAPPING_FIELDS = frozenset((
-    'flow', 'test_type', 'idempotency_key', 'tool', 'world', 'manual', 'duration_s',
-    'record_bag'))
+    'flow', 'test_type', 'idempotency_key', 'tool', 'world', 'manual', 'record_bag'))
 
 
 def _reject_free_fields(body, allowed, test_type):
@@ -409,24 +417,15 @@ def _prepare_free_mapping(body, key, root):
     if tool not in tool_ids:
         raise TaskError('unknown free mapping tool: %r' % (tool,))
     spec = sim_tools.TOOL_SPECS[tool]
-    manual = _bool(body.get('manual', mapping['defaults'].get('manual', False)), 'manual')
-    duration = body.get('duration_s')
-    if not manual and duration is None:
-        duration = mapping['defaults']['duration_s']
-    if duration is not None:
-        if isinstance(duration, bool) or not isinstance(duration, (int, float)):
-            raise TaskError('duration_s must be a number')
-        duration = float(duration)
-    if not manual and duration is not None and not (5 <= duration <= 300):
-        raise TaskError('duration_s must be in 5..300')
+    manual = _bool(body.get('manual', True), 'manual')
+    if not manual:
+        raise TaskError('free mapping is manual-only (manual=true required)')
     record_bag = _bool(body.get('record_bag', mapping['defaults']['record_bag']), 'record_bag')
     world = body.get('world', mapping['defaults']['world'])
     payload = {
-        'tool': tool, 'world': world, 'manual': manual,
+        'tool': tool, 'world': world, 'manual': True,
         'record_bag': record_bag,
     }
-    if duration is not None:
-        payload['duration_s'] = duration
     try:
         validated = sim_tools.validate_tool_request(payload)
     except ValueError as error:

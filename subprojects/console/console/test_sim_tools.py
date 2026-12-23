@@ -23,13 +23,14 @@ class SimToolExecutionTest(unittest.TestCase):
         self.stacks = {
             'sim_m1': {'name': 'sim_m1'},
             'mapping_save': {'name': 'mapping_save'},
+            'mapping_mux': {'name': 'mapping_mux'},
             'mapping_drive': {'name': 'mapping_drive'},
             'stairstudy': {'name': 'stairstudy'},
             'loc_sim_hdl': {'name': 'loc_sim_hdl'},
             'bag_record': {'name': 'bag_record'},
         }
 
-    def test_mapping_save_order_with_optional_tools(self):
+    def test_mapping_auto_order_with_optional_tools(self):
         calls = []
 
         def start(stack, selected_world=None):
@@ -41,7 +42,7 @@ class SimToolExecutionTest(unittest.TestCase):
             return True, 'stopped'
 
         result = sim_tools.execute_tool(
-            {'tool': 'mapping_save', 'duration_s': 5, 'record_bag': True},
+            {'tool': 'mapping_auto', 'duration_s': 5, 'record_bag': True},
             self.stacks, start, stop, lambda stack, tail: 'log-' + stack['name'],
             lambda message: None, lambda seconds: calls.append('sleep:%s' % seconds))
         self.assertTrue(result['ok'])
@@ -54,7 +55,7 @@ class SimToolExecutionTest(unittest.TestCase):
         self.assertEqual(result['logs']['mapping_save'], 'log-mapping_save')
         self.assertEqual(result['failures'], [])
 
-    def test_mapping_drive_only_for_corridor_worlds(self):
+    def test_mapping_auto_only_for_corridor_worlds(self):
         calls = []
 
         def start(stack, selected_world=None):
@@ -62,14 +63,17 @@ class SimToolExecutionTest(unittest.TestCase):
             return True, 'started'
 
         result = sim_tools.execute_tool(
-            {'tool': 'mapping_save', 'duration_s': 5, 'world': 'open.world'},
+            {'tool': 'mapping_auto', 'duration_s': 5, 'world': 'm1_world_v2.world'},
             self.stacks, start, lambda stack, cascade=True: (True, 'stopped'),
             lambda stack, tail: '', lambda message: None,
             lambda seconds: calls.append('sleep:%s' % seconds))
         self.assertTrue(result['ok'])
-        self.assertEqual(result['world'], 'open.world')
-        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save'])
-        self.assertNotIn('start:mapping_drive', calls)
+        self.assertEqual(result['world'], 'm1_world_v2.world')
+        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_drive'])
+        self.assertIn('start:mapping_drive', calls[2])
+        with self.assertRaises(ValueError):
+            sim_tools.validate_tool_request(
+                {'tool': 'mapping_auto', 'duration_s': 5, 'world': 'open.world'})
 
     def test_manual_mapping_wait_and_validation(self):
         import threading
@@ -91,32 +95,57 @@ class SimToolExecutionTest(unittest.TestCase):
         self.assertTrue(result['ok'])
         self.assertTrue(result['manual'])
         self.assertIsNone(result['duration_s'])
-        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_drive'])
+        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_mux'])
         self.assertEqual(calls, [
-            'start:sim_m1:m1_world.world', 'start:mapping_save', 'start:mapping_drive',
-            'stop:mapping_drive', 'stop:mapping_save', 'stop:sim_m1'])
+            'start:sim_m1:m1_world.world', 'start:mapping_save', 'start:mapping_mux',
+            'stop:mapping_mux', 'stop:mapping_save', 'stop:sim_m1'])
+        result = sim_tools.execute_tool(
+            {'tool': 'mapping_save', 'manual': True, 'world': 'open.world'},
+            self.stacks, start,
+            lambda stack, cascade=True: (True, 'stopped'),
+            lambda stack, tail: '', lambda message: None,
+            lambda seconds: self.fail('manual mode must not sleep'),
+            manual_event=stop_event)
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['stacks'], ['sim_m1', 'mapping_save', 'mapping_mux'])
+        self.assertNotIn('mapping_drive', result['stacks'])
         for bad in (
+            {'tool': 'mapping_save', 'world': 'm1_world.world'},
+            {'tool': 'mapping_save', 'manual': False, 'world': 'm1_world.world'},
             {'tool': 'mapping_save', 'manual': True, 'duration_s': 10},
             {'tool': 'mapping_save', 'manual': 'yes'},
+            {'tool': 'mapping_auto', 'manual': True},
+            {'tool': 'mapping_auto', 'duration_s': 5, 'world': 'open.world'},
             {'tool': 'stairstudy', 'manual': True},
         ):
             with self.assertRaises(ValueError, msg=bad):
                 sim_tools.validate_tool_request(bad)
         prepared = test_tasks.prepare_dispatch({
             'flow': 'free', 'test_type': 'mapping', 'tool': 'mapping_save',
-            'idempotency_key': 'key-manual-map-01', 'manual': True,
+            'idempotency_key': 'key-manual-map-01',
             'world': 'm1_world.world',
         }, root=REPO)
         self.assertTrue(prepared['tool_request']['manual'])
         self.assertIsNone(prepared['tool_request']['duration_s'])
-        with self.assertRaises(test_tasks.TaskError):
-            test_tasks.prepare_dispatch({
-                'flow': 'free', 'test_type': 'mapping', 'tool': 'mapping_save',
-                'idempotency_key': 'key-manual-map-02', 'manual': True,
-                'duration_s': 15,
-            }, root=REPO)
+        prepared = test_tasks.prepare_dispatch({
+            'flow': 'free', 'test_type': 'mapping', 'tool': 'mapping_save',
+            'idempotency_key': 'key-manual-map-02', 'manual': True,
+            'world': 'm1_world.world',
+        }, root=REPO)
+        self.assertTrue(prepared['tool_request']['manual'])
+        for bad_body in (
+            {'flow': 'free', 'test_type': 'mapping', 'tool': 'mapping_save',
+             'idempotency_key': 'key-manual-map-03', 'duration_s': 15},
+            {'flow': 'free', 'test_type': 'mapping', 'tool': 'mapping_save',
+             'idempotency_key': 'key-manual-map-04', 'manual': False},
+            {'flow': 'free', 'test_type': 'mapping', 'tool': 'mapping_auto',
+             'idempotency_key': 'key-manual-map-05'},
+        ):
+            with self.assertRaises(test_tasks.TaskError, msg=bad_body):
+                test_tasks.prepare_dispatch(bad_body, root=REPO)
 
     def test_failure_still_stops_and_reports(self):
+        import threading
         started = []
 
         def start(stack, selected_world=None):
@@ -126,11 +155,12 @@ class SimToolExecutionTest(unittest.TestCase):
             return True, 'started'
 
         result = sim_tools.execute_tool(
-            {'tool': 'mapping_save', 'duration_s': 5, 'record_bag': False},
+            {'tool': 'mapping_save', 'manual': True, 'world': 'm1_world.world'},
             self.stacks, start,
             lambda stack, cascade=True: (True, 'stopped'),
             lambda stack, tail: '', lambda message: None,
-            lambda seconds: self.fail('must not sleep after start failure'))
+            lambda seconds: self.fail('must not sleep after start failure'),
+            manual_event=threading.Event())
         self.assertFalse(result['ok'])
         self.assertTrue(any('start mapping_save failed' in item for item in result['failures']))
         self.assertEqual(started, ['sim_m1', 'mapping_save'])
@@ -139,8 +169,9 @@ class SimToolExecutionTest(unittest.TestCase):
     def test_tool_validation_rejects_real_support_and_bad_duration(self):
         for request in (
             {'tool': 'scan_real', 'duration_s': 10},
-            {'tool': 'mapping_save', 'duration_s': 4},
-            {'tool': 'mapping_save', 'duration_s': 301},
+            {'tool': 'mapping_auto', 'duration_s': 4},
+            {'tool': 'mapping_auto', 'duration_s': 301},
+            {'tool': 'mapping_save', 'manual': True, 'duration_s': 301},
         ):
             with self.assertRaises(ValueError, msg=request):
                 sim_tools.validate_tool_request(request)
@@ -153,9 +184,14 @@ class SimToolExecutionTest(unittest.TestCase):
         self.assertEqual([w['id'] for w in catalog['free']['mapping']['worlds']],
                          ['m1_world.world', 'm1_world_v2.world', 'demo_two_floor.world', 'open.world'])
         self.assertEqual(catalog['free']['mapping']['defaults']['world'], 'm1_world.world')
+        self.assertTrue(catalog['free']['mapping']['defaults']['manual'])
+        self.assertNotIn('duration_s', catalog['free']['mapping']['defaults'])
         self.assertNotIn('supports_voxel', tool)
+        self.assertTrue(tool.get('manual_only'))
         specs = sim_tools.TOOL_SPECS
-        self.assertEqual(set(specs), {'mapping_save', 'stairstudy', 'loc_sim_hdl'})
+        self.assertEqual(set(specs), {'mapping_save', 'mapping_auto', 'stairstudy', 'loc_sim_hdl'})
+        self.assertEqual([item['id'] for item in test_tasks.catalog()['fixed'] if item.get('tool') == 'mapping_auto'],
+                         ['sim_mapping_auto'])
 
 
     def test_launch_sim_tool_task_writes_run_state(self):
@@ -173,8 +209,8 @@ class SimToolExecutionTest(unittest.TestCase):
                                                     'logs': {}, 'stop_results': []}):
                 code, payload = agent.launch_sim_tool_task('127.0.0.1', {
                     'idempotency_key': 'key-tool-launch-01',
-                    'tool': 'mapping_save', 'duration_s': 5,
-                    'record_bag': False,
+                    'tool': 'mapping_save', 'manual': True,
+                    'record_bag': False, 'world': 'm1_world.world',
                     'task_kind': 'free_mapping', 'task_id': 'free_mapping_mapping_save',
                     'task_label': '自由建图测试 / mapping_save',
                 })
@@ -193,10 +229,13 @@ class SimToolExecutionTest(unittest.TestCase):
                 self.assertEqual(state['task_kind'], 'free_mapping')
                 self.assertTrue(Path(state['output_path']).is_file())
                 self.assertFalse(agent.TOOL_RUNS)
+                self.assertTrue(state['manual'])
+                self.assertEqual(state['world'], 'm1_world.world')
+                self.assertTrue(state['teleop_capable'])
                 code2, payload2 = agent.launch_sim_tool_task('127.0.0.1', {
                     'idempotency_key': 'key-tool-launch-01',
-                    'tool': 'mapping_save', 'duration_s': 5,
-                    'record_bag': False,
+                    'tool': 'mapping_save', 'manual': True,
+                    'record_bag': False, 'world': 'm1_world.world',
                     'task_kind': 'free_mapping', 'task_id': 'free_mapping_mapping_save',
                     'task_label': '自由建图测试 / mapping_save',
                 })
@@ -213,7 +252,7 @@ class SimToolApiTest(AgentServerTestCase):
     def test_invalid_tool_rejected_and_stack_endpoints_removed(self):
         code, payload = request('POST', self.base + '/api/tasks/dispatch', {
             'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-tool-bad-01',
-            'tool': 'scan_real', 'duration_s': 10,
+            'tool': 'scan_real',
         })
         self.assertEqual(code, 400, payload)
         self.assertIn('scan_real', payload['error'])
@@ -225,7 +264,7 @@ class SimToolApiTest(AgentServerTestCase):
         self.assertEqual(code, 404, payload)
         code, payload = request('GET', self.base + '/api/health')
         self.assertEqual(code, 200)
-        self.assertEqual(payload.get('sim_tools'), 6)
+        self.assertEqual(payload.get('sim_tools'), 7)
         self.assertNotIn('stacks', payload)
         code, payload = request('POST', self.base + '/api/tasks/runs/run-missing-00000000/stop', {})
         self.assertEqual(code, 404, payload)

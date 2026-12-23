@@ -48,7 +48,7 @@ class TestTasksApiTest(AgentServerTestCase):
         fixed = {task['id']: task for task in payload['fixed']}
         self.assertEqual(list(fixed), [
             'two_floor_upstairs', 'two_floor_downstairs', 'two_floor_upper_detour',
-            'sim_world_test_yard', 'loc_sim_hdl',
+            'sim_mapping_auto', 'sim_world_test_yard', 'loc_sim_hdl',
             'r5_gate', 'r5_matrix'])
         upstairs = fixed['two_floor_upstairs']
         self.assertEqual([param['id'] for param in upstairs['params']],
@@ -57,6 +57,11 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertIn('scan_planner', [opt['id'] for opt in upstairs['params'][3]['options']])
         self.assertEqual([opt['id'] for opt in upstairs['params'][0]['options']], ['prebuilt_map'])
         self.assertEqual([opt['id'] for opt in upstairs['params'][2]['options']], ['support', 'pct'])
+        self.assertEqual([p['id'] for p in fixed['sim_mapping_auto']['params']],
+                         ['world', 'duration_s', 'record_bag'])
+        self.assertEqual([opt['id'] for opt in fixed['sim_mapping_auto']['params'][0]['options']],
+                         ['m1_world.world', 'm1_world_v2.world'])
+        self.assertEqual(fixed['sim_mapping_auto']['params'][0]['default'], 'm1_world.world')
         self.assertEqual([p['id'] for p in fixed['sim_world_test_yard']['params']],
                          ['duration_s', 'record_bag'])
         self.assertEqual([p['id'] for p in fixed['loc_sim_hdl']['params']],
@@ -90,7 +95,8 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertNotIn('tools', nav)
         self.assertEqual([item['id'] for item in free['mapping']['tools']], ['mapping_save'])
         self.assertEqual(free['mapping']['defaults']['tool'], 'mapping_save')
-        self.assertEqual(free['mapping']['defaults']['duration_s'], 15)
+        self.assertTrue(free['mapping']['defaults']['manual'])
+        self.assertNotIn('duration_s', free['mapping']['defaults'])
         self.assertNotIn('goal_pose', free['mapping']['defaults'])
         self.assertFalse(free['localization']['enabled'])
         self.assertIn('暂无适配器', free['localization']['reason'])
@@ -155,10 +161,21 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(fixed_tool['tool_request']['duration_s'], 20.0)
         self.assertTrue(fixed_tool['tool_request']['record_bag'])
         self.assertEqual(fixed_tool['tool_request']['task_kind'], 'fixed')
+        fixed_auto = test_tasks.prepare_dispatch({
+            'flow': 'fixed', 'idempotency_key': 'key-sim-tool-auto-01',
+            'task_id': 'sim_mapping_auto',
+            'params': {'world': 'm1_world_v2.world', 'duration_s': 20, 'record_bag': True},
+        }, root=REPO)
+        self.assertEqual(fixed_auto['kind'], 'sim_tool')
+        self.assertEqual(fixed_auto['tool_request']['tool'], 'mapping_auto')
+        self.assertEqual(fixed_auto['tool_request']['world'], 'm1_world_v2.world')
+        self.assertEqual(fixed_auto['tool_request']['manual'], False)
+        self.assertEqual(fixed_auto['tool_request']['duration_s'], 20.0)
+        self.assertTrue(fixed_auto['tool_request']['record_bag'])
         free_mapping = test_tasks.prepare_dispatch({
             'flow': 'free', 'test_type': 'mapping',
             'idempotency_key': 'key-free-mapping-01',
-            'tool': 'mapping_save', 'duration_s': 12,
+            'tool': 'mapping_save', 'world': 'm1_world.world',
             'record_bag': True,
         }, root=REPO)
         self.assertEqual(free_mapping['kind'], 'sim_tool')
@@ -166,6 +183,8 @@ class TestTasksApiTest(AgentServerTestCase):
         self.assertEqual(free_mapping['task_id'], 'free_mapping_mapping_save')
         self.assertEqual(free_mapping['tool_request']['tool'], 'mapping_save')
         self.assertEqual(free_mapping['tool_request']['task_kind'], 'free_mapping')
+        self.assertTrue(free_mapping['tool_request']['manual'])
+        self.assertIsNone(free_mapping['tool_request']['duration_s'])
         for body in (
             {'flow': 'fixed', 'idempotency_key': 'key-bad-tool-1',
              'task_id': 'sim_world_nist_s020x170',
@@ -174,8 +193,15 @@ class TestTasksApiTest(AgentServerTestCase):
              'task_id': 'sim_world_test_yard', 'params': {'duration_s': 1}},
             {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-3',
              'tool': 'unknown'},
+            {'flow': 'fixed', 'idempotency_key': 'key-bad-tool-2b',
+             'task_id': 'sim_mapping_auto',
+             'params': {'world': 'open.world', 'duration_s': 12, 'record_bag': True}},
             {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-4',
              'tool': 'mapping_save', 'duration_s': 4},
+            {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-4b',
+             'tool': 'mapping_save', 'manual': False},
+            {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-4c',
+             'tool': 'mapping_auto'},
             {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-5',
              'tool': 'mapping_save', 'record_bag': 'yes'},
             {'flow': 'free', 'test_type': 'mapping', 'idempotency_key': 'key-bad-tool-6',

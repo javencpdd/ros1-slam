@@ -153,7 +153,7 @@ check(html.indexOf('⑤ 作业栈') < 0 && html.indexOf('panel-stacks') < 0 &&
       html.indexOf('自由导航测试') >= 0 &&
       html.indexOf('自由建图测试') >= 0 &&
       html.indexOf('自由定位测试') >= 0 &&
-      html.indexOf('<code>sim_m1 + mapping_save</code>') >= 0 &&
+      html.indexOf('<code>sim_m1 + mapping_save + mapping_mux</code>') >= 0 &&
       html.indexOf('mapping_m1_super') < 0 && html.indexOf('scan_flat_super') < 0 &&
       html.indexOf('scan_ramp_super') < 0,
       'console.html exposes split free navigation/mapping/localization tests');
