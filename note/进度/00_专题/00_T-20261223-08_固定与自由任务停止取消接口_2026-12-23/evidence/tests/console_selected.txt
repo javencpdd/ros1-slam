@@ -13,6 +13,12 @@ test_sim_tool_stop_sets_event_and_is_idempotent (test_task_stop.TaskStopHttpTest
 [agent] "POST /api/tasks/runs/run-20261223-stop-0001/stop HTTP/1.1" 202 -
 [agent] "POST /api/tasks/runs/run-20261223-stop-0001/stop HTTP/1.1" 409 -
 ok
+test_stop_outcomes_written_to_audit (test_task_stop.TaskStopHttpTest) ... [agent] "POST /api/tasks/runs/run-20261223-stop-audit1/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit1/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 404 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit2/stop HTTP/1.1" 409 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit3/stop HTTP/1.1" 409 -
+ok
 test_stop_unknown_and_bad_requests (test_task_stop.TaskStopHttpTest) ... [agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 404 -
 [agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 415 -
 [agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 403 -
@@ -100,6 +106,6 @@ test_no_real_robot_or_formal_names (test_agent_contract.StackWhitelistTest) ... 
 test_world_choices_exist (test_agent_contract.StackWhitelistTest) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 6.295s
+Ran 67 tests in 6.367s
 
 OK

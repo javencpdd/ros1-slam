@@ -14,7 +14,7 @@
 ## 2. 实现
 
 - `subprojects/console/console/agent.py`
-  - 新增 `stop_task_run()`：按 `sim_tool` / 场景（`two_floor` 固定或自由导航、`selfbuilt` mapped_app）/ R5 分发；未知运行 404、已结束（`done/failed/cancelled`）409、重复停止 202 `already_requested`、非活跃 409；请求先落盘 `stop_requested=true`，审计 `task_stop`。
+  - 新增 `stop_task_run()`：按 `sim_tool` / 场景（`two_floor` 固定或自由导航、`selfbuilt` mapped_app）/ R5 分发；未知运行 404、已结束（`done/failed/cancelled`）409、重复停止 202 `already_requested`、非活跃 409；请求先落盘 `stop_requested=true`，所有返回分支（404/409/重复 202/202/503）统一写 `task_stop` 审计（round2 加固）。
   - `sim_tool`：为全部工具运行创建运行级 `stop_event` 并放入 `TOOL_STOP_EVENTS`；停止置事件并写 `stop_requested`；手动 `mapping_save` 仍调用 `reset_teleop_for_run()` 并保持 `done` + PCD 归档；定时工具（如 `mapping_auto`）停止后状态 `cancelled`、`success=false`、`stopped=true`、`error='stopped by user'`，若导出 PCD 仍归档。
   - 场景：新增 `_container_run_pids()`/`_signal_scenario_run()`，按精确 `run_id` 在容器内向对应 `two_floor_nav.py` 或 `app_runner.py` 发 SIGINT（`pgrep -f` 锚定模式避免误伤其他 run；容器内无匹配时回退宿主进程组 SIGINT）；信号失败回滚 `stop_requested` 并返回 503，成功返回 202 与 `signal` 说明。`_scenario_watch` 对 `stop_requested` 运行写 `status=cancelled`、`success=false`、`stopped=true`、`error='stopped by user'`。
   - R5：对进程组发 SIGTERM，`_r5_watch` 同样写 `cancelled` 终态。
@@ -30,14 +30,14 @@
 
 | 套件 | 结果 | 日志 |
 | --- | --- | --- |
-| 受影响 7 个 Python 套件（含新增 `test_task_stop.py`） | **66 tests OK**, rc=0（6.295 s） | `evidence/tests/console_selected.txt` |
-| Console 全量 unittest discover | **133 tests, 1 error**（`test_executor_ros` 导入 `rospy` 失败，既有宿主无 ROS 基线；其余 132 项通过） | `evidence/tests/console_discovery.txt` |
+| 受影响 7 个 Python 套件（含新增 `test_task_stop.py`） | **67 tests OK**, rc=0（6.367 s） | `evidence/tests/console_selected.txt` |
+| Console 全量 unittest discover | **134 tests, 1 error**（`test_executor_ros` 导入 `rospy` 失败，既有宿主无 ROS 基线；其余 133 项通过） | `evidence/tests/console_discovery.txt` |
 | `node test_mission_events.js` | ALL PASS | `evidence/tests/test_mission_events.txt` |
 | `bash subprojects/console/console/check_console.sh` | ALL PASS | `evidence/tests/check_console.txt` |
 
 - 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 70（既有 69 + 本专题新 README 1 未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 3 组；未修改既有基线。
 - 新增/更新测试要点：
-  - `test_task_stop.py`：sim_tool 停止置事件/写 `stop_requested`/重复请求/已结束 409；手动映射停止调用 teleop 复位；场景停止 202 与信号失败回滚 503、非活跃 409；mapped_app 与 two_floor 的容器匹配模式（`app_runner.py` / `two_floor_nav.py`）、容器无 pid 回退宿主进程组、pgrep 错误传播；R5 killpg SIGTERM；未知 404、错 Content-Type 415、跨源 403；`_scenario_watch`/`_r5_watch` 在 `stop_requested` 下写 `cancelled` 终态并清理注册表。
+  - `test_task_stop.py`：sim_tool 停止置事件/写 `stop_requested`/重复请求/已结束 409；404/409/重复 202 的 `task_stop` 审计落盘；手动映射停止调用 teleop 复位；场景停止 202 与信号失败回滚 503、非活跃 409；mapped_app 与 two_floor 的容器匹配模式（`app_runner.py` / `two_floor_nav.py`）、容器无 pid 回退宿主进程组、pgrep 错误传播；R5 killpg SIGTERM；未知 404、错 Content-Type 415、跨源 403；`_scenario_watch`/`_r5_watch` 在 `stop_requested` 下写 `cancelled` 终态并清理注册表。
   - `test_sim_tools.py`：`mapping_auto` 定时 `stop_event` 提前唤醒并逆序停栈；预置停止事件跳过启动；launch 定时工具被停止后 state/result 记 `cancelled/stopped` 且清理 `TOOL_RUNS/TOOL_STOP_EVENTS`。
   - `test_console_ui_features.py`：固定/自由停止按钮 ID、`stopFixedTask`/`stopFreeScenario`/`stopTaskRun`/`runStatusLabel`/`syncRunStop`、`已停止`/`停止中` 与按钮绑定静态断言。
 

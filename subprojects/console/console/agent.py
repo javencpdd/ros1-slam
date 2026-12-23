@@ -787,6 +787,10 @@ def _signal_scenario_run(run_id, state, process):
 
 
 def stop_task_run(client, run_id):
+    def finish(code, payload, result, detail=''):
+        audit_json(client, 'task_stop', key=str(run_id or ''), result=result, detail=detail)
+        return code, payload
+
     state = _read_scenario_state(run_id)
     kind = None
     if state is not None:
@@ -796,11 +800,14 @@ def stop_task_run(client, run_id):
         if state is not None:
             kind = 'r5'
     if state is None:
-        return 404, {'ok': False, 'error': 'unknown task run'}
+        return finish(404, {'ok': False, 'error': 'unknown task run'},
+                      'reject', 'unknown task run')
     if state.get('status') in ('done', 'failed', 'cancelled'):
-        return 409, {'ok': False, 'error': 'run already finished'}
+        return finish(409, {'ok': False, 'error': 'run already finished'},
+                      'reject', 'already finished: %s' % state.get('status'))
     if state.get('stop_requested'):
-        return 202, {'ok': True, 'stopping': True, 'already_requested': True, 'run': state}
+        return finish(202, {'ok': True, 'stopping': True, 'already_requested': True,
+                            'run': state}, 'ok', 'already_requested')
     if kind == 'sim_tool':
         with SCENARIO_LOCK:
             event = TOOL_STOP_EVENTS.get(run_id)
@@ -808,11 +815,11 @@ def stop_task_run(client, run_id):
                 error = ('manual mapping run is not active'
                          if state.get('tool') == 'mapping_save' and state.get('manual')
                          else 'tool run is not active')
-                return 409, {'ok': False, 'error': error}
+                return finish(409, {'ok': False, 'error': error}, 'reject', error)
             latest = _read_scenario_state(run_id) or state
             if latest.get('stop_requested'):
-                return 202, {'ok': True, 'stopping': True, 'already_requested': True,
-                             'run': latest}
+                return finish(202, {'ok': True, 'stopping': True, 'already_requested': True,
+                                    'run': latest}, 'ok', 'already_requested')
             latest['stop_requested'] = True
             latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
             path = _scenario_state_path(run_id)
@@ -820,22 +827,23 @@ def stop_task_run(client, run_id):
                 try:
                     capability.write_json_atomic(path, latest)
                 except OSError as error:
-                    return 503, {'ok': False, 'error': 'cannot update run state: %s' % error}
+                    detail = 'cannot update run state: %s' % error
+                    return finish(503, {'ok': False, 'error': detail}, 'fail', detail)
         if state.get('tool') == 'mapping_save' and state.get('manual'):
             reset_teleop_for_run(run_id)
         event.set()
-        audit_json(client, 'task_stop', key=str(run_id), result='ok',
-                   detail='sim_tool/%s' % state.get('tool'))
-        return 202, {'ok': True, 'stopping': True, 'run': latest}
+        return finish(202, {'ok': True, 'stopping': True, 'run': latest},
+                      'ok', 'sim_tool/%s' % state.get('tool'))
     if kind == 'scenario':
         with SCENARIO_LOCK:
             process = SCENARIO_PROCESSES.get(run_id)
             if process is None or process.poll() is not None:
-                return 409, {'ok': False, 'error': 'scenario run is not active'}
+                return finish(409, {'ok': False, 'error': 'scenario run is not active'},
+                              'reject', 'scenario run is not active')
             latest = _read_scenario_state(run_id) or state
             if latest.get('stop_requested'):
-                return 202, {'ok': True, 'stopping': True, 'already_requested': True,
-                             'run': latest}
+                return finish(202, {'ok': True, 'stopping': True, 'already_requested': True,
+                                    'run': latest}, 'ok', 'already_requested')
             latest['stop_requested'] = True
             latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
             path = _scenario_state_path(run_id)
@@ -843,7 +851,8 @@ def stop_task_run(client, run_id):
                 try:
                     capability.write_json_atomic(path, latest)
                 except OSError as error:
-                    return 503, {'ok': False, 'error': 'cannot update run state: %s' % error}
+                    detail = 'cannot update run state: %s' % error
+                    return finish(503, {'ok': False, 'error': detail}, 'fail', detail)
         ok, detail = _signal_scenario_run(run_id, latest, process)
         if not ok:
             with SCENARIO_LOCK:
@@ -856,18 +865,19 @@ def stop_task_run(client, run_id):
                         capability.write_json_atomic(path, current)
                     except OSError:
                         pass
-            audit_json(client, 'task_stop', key=str(run_id), result='fail', detail=detail)
-            return 503, {'ok': False, 'error': 'cannot stop scenario run: %s' % detail}
-        audit_json(client, 'task_stop', key=str(run_id), result='ok', detail=detail)
-        return 202, {'ok': True, 'stopping': True, 'run': latest, 'signal': detail}
+            return finish(503, {'ok': False, 'error': 'cannot stop scenario run: %s' % detail},
+                          'fail', detail)
+        return finish(202, {'ok': True, 'stopping': True, 'run': latest, 'signal': detail},
+                      'ok', detail)
     with R5_LOCK:
         process = R5_PROCESSES.get(run_id)
         if process is None or process.poll() is not None:
-            return 409, {'ok': False, 'error': 'R5 run is not active'}
+            return finish(409, {'ok': False, 'error': 'R5 run is not active'},
+                          'reject', 'R5 run is not active')
         latest = _read_r5_state(run_id) or state
         if latest.get('stop_requested'):
-            return 202, {'ok': True, 'stopping': True, 'already_requested': True,
-                         'run': latest}
+            return finish(202, {'ok': True, 'stopping': True, 'already_requested': True,
+                                'run': latest}, 'ok', 'already_requested')
         latest['stop_requested'] = True
         latest['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%S')
         path = _r5_state_path(run_id)
@@ -875,7 +885,8 @@ def stop_task_run(client, run_id):
             try:
                 capability.write_json_atomic(path, latest)
             except OSError as error:
-                return 503, {'ok': False, 'error': 'cannot update run state: %s' % error}
+                detail = 'cannot update run state: %s' % error
+                return finish(503, {'ok': False, 'error': detail}, 'fail', detail)
         try:
             os.killpg(process.pid, signal.SIGTERM)
         except OSError:
@@ -889,9 +900,10 @@ def stop_task_run(client, run_id):
                         capability.write_json_atomic(path, latest)
                     except OSError:
                         pass
-                return 503, {'ok': False, 'error': 'cannot stop R5 run: %s' % error}
-    audit_json(client, 'task_stop', key=str(run_id), result='ok', detail='r5/%s' % state.get('task'))
-    return 202, {'ok': True, 'stopping': True, 'run': latest}
+                detail = 'cannot stop R5 run: %s' % error
+                return finish(503, {'ok': False, 'error': detail}, 'fail', detail)
+    return finish(202, {'ok': True, 'stopping': True, 'run': latest},
+                  'ok', 'r5/%s' % state.get('task'))
 
 
 def list_r5_runs():

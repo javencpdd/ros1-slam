@@ -38,10 +38,12 @@ class TaskStopHttpTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.data_dir = Path(self.tmp.name) / 'data'
+        self.run_dir = Path(self.tmp.name) / 'runs'
         (self.data_dir / 'scenario_runs').mkdir(parents=True, exist_ok=True)
         (self.data_dir / 'r5_runs').mkdir(parents=True, exist_ok=True)
         self.patchers = [
             mock.patch.object(agent.paths, 'DATA_DIR', self.data_dir),
+            mock.patch.object(agent, 'DIR', str(self.run_dir)),
             mock.patch.object(agent, 'SCENARIO_PROCESSES', {}),
             mock.patch.object(agent, 'TOOL_RUNS', {}),
             mock.patch.object(agent, 'TOOL_STOP_EVENTS', {}),
@@ -176,6 +178,42 @@ class TaskStopHttpTest(unittest.TestCase):
         self.assertEqual(code, 202, payload)
         killpg.assert_called_once_with(5555, signal.SIGTERM)
         self.assertTrue(json.loads(path.read_text(encoding='utf-8'))['stop_requested'])
+
+    def test_stop_outcomes_written_to_audit(self):
+        run_id = 'run-20261223-stop-audit1'
+        self._write_scenario_state(run_id, scenario='sim_tool', tool='mapping_auto',
+                                   manual=False)
+        event = threading.Event()
+        agent.TOOL_STOP_EVENTS[run_id] = event
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+        self.assertEqual(code, 202, payload)
+        code, payload = request(
+            'POST', self.base + '/api/tasks/runs/' + run_id + '/stop', {})
+        self.assertEqual(code, 202, payload)
+        self.assertTrue(payload['already_requested'])
+        request('POST', self.base + '/api/tasks/runs/run-missing-00000000/stop', {})
+        done_id = 'run-20261223-stop-audit2'
+        self._write_scenario_state(done_id, status='done')
+        request('POST', self.base + '/api/tasks/runs/' + done_id + '/stop', {})
+        idle_id = 'run-20261223-stop-audit3'
+        self._write_scenario_state(idle_id)
+        request('POST', self.base + '/api/tasks/runs/' + idle_id + '/stop', {})
+        lines = [json.loads(line) for line in
+                 (self.run_dir / 'audit.jsonl').read_text(encoding='utf-8').splitlines()
+                 if line.strip()]
+        stops = [line for line in lines if line['action'] == 'task_stop']
+        self.assertGreaterEqual(len(stops), 5)
+        # audit_json stores the run id in idempotency_key
+        keys = {}
+        for item in stops:
+            keys.setdefault(item['idempotency_key'], []).append((item['result'], item['detail']))
+        self.assertIn(('ok', 'sim_tool/mapping_auto'), keys[run_id])
+        self.assertIn(('ok', 'already_requested'), keys[run_id])
+        self.assertEqual(keys['run-missing-00000000'][0][0], 'reject')
+        self.assertIn('already finished', keys[done_id][0][1])
+        self.assertEqual(keys[idle_id][0][0], 'reject')
+        self.assertIn('not active', keys[idle_id][0][1])
 
     def test_stop_unknown_and_bad_requests(self):
         code, payload = request(

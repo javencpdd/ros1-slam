@@ -7,6 +7,11 @@
 .[agent] "POST /api/tasks/runs/run-20261223-stop-0001/stop HTTP/1.1" 202 -
 [agent] "POST /api/tasks/runs/run-20261223-stop-0001/stop HTTP/1.1" 202 -
 [agent] "POST /api/tasks/runs/run-20261223-stop-0001/stop HTTP/1.1" 409 -
+.[agent] "POST /api/tasks/runs/run-20261223-stop-audit1/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit1/stop HTTP/1.1" 202 -
+[agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 404 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit2/stop HTTP/1.1" 409 -
+[agent] "POST /api/tasks/runs/run-20261223-stop-audit3/stop HTTP/1.1" 409 -
 .[agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 404 -
 [agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 415 -
 [agent] "POST /api/tasks/runs/run-missing-00000000/stop HTTP/1.1" 403 -
@@ -48,6 +53,6 @@ ModuleNotFoundError: No module named 'rospy'
 
 
 ----------------------------------------------------------------------
-Ran 133 tests in 17.518s
+Ran 134 tests in 17.790s
 
 FAILED (errors=1)
