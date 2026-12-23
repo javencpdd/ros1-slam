@@ -11,8 +11,8 @@ class ValidationError(ValueError):
 
 # Local replanning may deviate modestly from a global polyline while moving
 # around cells and support boundaries. Keep separate bounds for the predicted
-# local horizon and the actually observed carrier motion. r6 maxima are 0.521 m
-# for SCAN's predicted B-spline and 0.187 m for observed upper_detour motion.
+# local horizon and the actually observed carrier motion. Across r6, maxima are
+# 0.521 m for SCAN's predicted B-spline and 0.283 m for observed carrier motion.
 LOCAL_PLAN_ROUTE_CORRIDOR_M = .60
 OBSERVED_ROUTE_CORRIDOR_M = .35
 
