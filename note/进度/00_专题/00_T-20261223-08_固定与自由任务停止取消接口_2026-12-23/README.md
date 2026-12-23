@@ -35,7 +35,7 @@
 | `node test_mission_events.js` | ALL PASS | `evidence/tests/test_mission_events.txt` |
 | `bash subprojects/console/console/check_console.sh` | ALL PASS | `evidence/tests/check_console.txt` |
 
-- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 71（既有 69 + 本专题 README 与 round1 L1 报告 2 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 3 组；未修改既有基线（round2 报告提交后孤儿再 +1）。
+- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 72（既有 69 + 本专题 README 与两轮 L1 报告 3 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 3 组；未修改既有基线。
 - 新增/更新测试要点：
   - `test_task_stop.py`：sim_tool 停止置事件/写 `stop_requested`/重复请求/已结束 409；404/409/重复 202 的 `task_stop` 审计落盘；手动映射停止调用 teleop 复位；场景停止 202 与信号失败回滚 503、非活跃 409；mapped_app 与 two_floor 的容器匹配模式（`app_runner.py` / `two_floor_nav.py`）、容器无 pid 回退宿主进程组、pgrep 错误传播；R5 killpg SIGTERM；未知 404、错 Content-Type 415、跨源 403；`_scenario_watch`/`_r5_watch` 在 `stop_requested` 下写 `cancelled` 终态并清理注册表。
   - `test_sim_tools.py`：`mapping_auto` 定时 `stop_event` 提前唤醒并逆序停栈；预置停止事件跳过启动；launch 定时工具被停止后 state/result 记 `cancelled/stopped` 且清理 `TOOL_RUNS/TOOL_STOP_EVENTS`。
@@ -69,3 +69,9 @@
 - 场景停止通过容器内精确 `run_id` 匹配进程发送 SIGINT；`two_floor` 自由导航已实测，`selfbuilt` mapped_app 模式与 R5 killpg 仅单测覆盖（未单独真跑）。
 - UI 方面：固定任务停止按钮已通过无头浏览器点击实测；自由导航停止按钮通过静态 UI 测试与同一后端接口的自由导航实跑覆盖，未在浏览器内单独点击。
 - 真机与 ARM **NOT_RUN**；不 push；8780 agent 已重启加载新代码；未触碰既有 `M navigation/platform/nav_bt/trees/navigate_with_planner.xml` 与 `?? docs/architecture/`。
+
+## 6. 独立 L1 复核
+
+- Round1：`L1_独立复核报告.md` 对提交 `6fd7e9f3` 四条验收判据 **PASS**；非阻断缺口包括 404/409/重复 202 分支未写 `task_stop` 审计、重启后陈旧 `stop_requested` 202、手动建图启动前停止记 done 无 PCD、mapped_app/R5/自由导航按钮未全部单独实跑、无 SIGKILL 升级、自由导航 `app_runner` traceback、leftover 证据偏简。
+- Round2：`L1_独立复核报告_r2.md` 对 HEAD `3d2fd791`（含审计修复 `d014910e` 与 docs 基线同步）最终 **PASS**，确认所有 17 个返回分支均经 `finish()` 写 `task_stop` 审计且每次请求恰好一条，round1 审计缺口 **CLOSE**；只读复跑 67 tests OK、mission events ALL PASS、check_console ALL PASS、discover 134 tests/1 error（`test_executor_ros` 缺 rospy 基线）、pitfall preflight ok；三组运行证据、两份 PCD 哈希、leftover、UI 摘要、ACL/无代码件均核对一致。
+- 其余残余保持非阻断并在 README/报告如实披露：重启后陈旧 `stop_requested` 202、手动建图栈启动前停止记 done 无 PCD、mapped_app/R5/自由导航按钮未全部单独实跑、无 SIGKILL 升级、自由导航 `app_runner` KeyboardInterrupt traceback/缺 result.app.json、重复 202 审计结果用 detail 区分。真机/ARM NOT_RUN，不 push。
