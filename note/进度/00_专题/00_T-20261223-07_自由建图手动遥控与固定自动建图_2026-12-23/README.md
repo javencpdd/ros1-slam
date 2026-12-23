@@ -59,7 +59,7 @@
 | `bash subprojects/console/console/check_console.sh` | ALL PASS（含新 `teleop.py` 语法、UI/API/任务目录 health） | `evidence/tests/check_console.txt` |
 
 - 负控/拒绝路径（自动化）：自由建图带 `duration_s`/`manual=false`/工具 `mapping_auto` 均被 `TaskError` 拒绝；固定 `sim_mapping_auto` 世界 `open.world` 被拒；旧 `mapping_save` 非 manual 校验失败；`teleop` 无活跃手动运行 409、急停中非零 409、超限 400、旧 `seq` 忽略、跨源 403、错误 Content-Type 415；锁存/零速由单测与端到端测试覆盖。
-- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`python3 scripts/dev/dev.py docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有，均不含本专题）/ 孤儿 67（既有 66 + 新增专题 README 1，未建索引入口）/ 戳失真 33（既有）/ 空件 0 / 同名 3 组；未修改既有基线。
+- 文档门禁基线（新 note/两份 L1 报告暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`python3 scripts/dev/dev.py docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有，均不含本专题）/ 孤儿 69（既有 66 + 本专题 README 与两份 L1 复核报告共 3 份未建索引入口）/ 戳失真 33（既有）/ 空件 0 / 同名 3 组；未修改既有基线。
 
 ## 4. 运行态验证（x86 仿真，Console 8780/临时 8781 agent）
 
@@ -92,3 +92,9 @@
 - Console 全量 unittest 在宿主环境因 `test_executor_ros.py` 导入 `rospy` 失败（1 error），属既有宿主无 ROS 环境限制；受影响套件与 `check_console.sh` 全通过。
 - 内置 Browser 隐藏页的 teleop 连续 tick 限制如上；UI 真实可见浏览器按住驾驶未单独自动化验证；后端 HTTP/ROS mux 运动、转向、急停锁存与停止后拒绝已实测。
 - 8780 常驻 agent 已重启以加载新代码；临时 8781 agent 已停止；仿真容器无残留相关进程。既有他人改动 `M navigation/platform/nav_bt/trees/navigate_with_planner.xml` 与 `?? docs/architecture/` 未触碰。
+
+## 6. 独立 L1 复核
+
+- Round1：`L1_独立复核报告.md` 对提交 `cefa4070` 四条验收判据全部 **PASS**；非阻断残余包括刷新/多标签 seq 回退、stop 先 reset 后置标志竞态、409 原始响应缺独立文件、固定自动建图 5 s 未见掉头点/record_bag 未实测、最小 WS 客户端边界、既有 mux 收尾 traceback。
+- Round2：`L1_独立复核报告_r2.md` 对 HEAD `a16a7117`（含 round2 修复）最终 **PASS**，确认 round1 残余 #1（页面刷新/多标签序号）与 #2（stop 竞态）**CLOSE**；只读复跑 56 tests OK、mission events ALL PASS、check_console ALL PASS、discover 123 tests/1 error（`test_executor_ros` 缺 rospy 基线）、pitfall preflight ok；三组运行证据与三份 PCD 哈希逐项一致；8780 agent 已加载最新代码；专题 42 文件 ACL 完整、无代码件。
+- 仍作为非阻断残余保留（详见 round2 报告第 8 节）：多标签旧页序号过期提示文案/pill 的 UX 精度；活跃检查与遥控锁之间的固有 TOCTOU（worker finally/mux 0.5 s 超时兜底）；固定自动建图 5 s 实测仅前进约 1.75 m、掉头返回与 `record_bag=true` 仍依赖既有脚本/参数测试而非本轮实跑；急停 409 原始 HTTP 响应未单独归档（有端到端测试、mux 日志与审计）；最小 WebSocket 客户端未校验 Accept/不分片/仅 ws；既有 mux 收尾 traceback。真机/ARM NOT_RUN，不 push。
