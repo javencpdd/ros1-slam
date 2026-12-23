@@ -31,7 +31,7 @@
 | 版块/锚点/链接核对 | 11 个主板块 ID 齐全；16 处 nav/anchor 目标无缺失；`--case blocked` 与“四用例”零命中；12-23 关键片段全命中；本地 href 除构建期生成的 `reports/` 与 JS 表达式外实存 | `evidence/serve/section_check.txt` |
 
 - 新增 `web/tests/test_build.py::test_index_progress_sync` 守卫：断言 12-23/关键功能/安全拒收片段存在，`--case blocked` 与“四用例”零命中。
-- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 77（既有 76 + 本专题 README 1）/ 戳失真 33（既有）/ 空件 0 / 同名 5 组（既有）；未修改既有基线。
+- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 79（既有 76 + 本专题 README 与两轮 L1 报告 3 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 5 组（既有）；未修改既有基线。
 
 ## 3. 残余与边界
 
@@ -39,3 +39,9 @@
 - `web/reports.json` 的 R4-05 L1 引用仍为仓库中现存的历史 `L1_REPORT_aaf32bc5.md`（R4-05B 记录）；状态更新依据 R4-05A–E 本地闭环与 OPN-08 已签（历史任务 T-20261207-31/T-20261207-36），未新建已删的历史出口评估文件。
 - 未更新 `web/assets/data/3d_runs.json`（09 历史 3D 盘面按定义保留 2026-11-23 历史账本，不是当前进度）；未发布公网，未重启 `ros1-slam-web`（若容器只读挂载工作树则刷新可见，本卡只做本地文件与本地 serve 验证）。
 - 官网仅同步 x86 仿真与本地受控进度；formal、真机、ARM、M20 保持 NOT_RUN，R5-01 出口仍未达。
+
+## 4. 独立 L1 复核
+
+- Round1（`L1_独立复核报告.md`，提交 `9710e2d7`）：**PASS**；逐条版块/事实/证据/构建与服务核对通过；提出 6 项非阻断文案/口径观察（`two_floor` 用例与 world 混写、fail-fast 宽限说明、Markdown 反引号、手动建图停止语义、NIST 称呼、README 卡描述）。
+- Round2（`L1_独立复核报告_r2.md`，提交 `78c623f4`）：**PASS**；确认上述 6 项已修且事实仍不夸大（upper_detour 未到达、R5 未达、真机/ARM/M20 NOT_RUN），只读重跑 web build 15 项仅既有设计基线 1 error、serve 6 OK、离线构建两次 count=85 manifest 相同/verify ok、设计基线既有漂移、docs/lint 基线一致。
+- 残余：既有设计基线正文漂移导致默认构建门禁与 `test_design_gate_failure_blocks` 基线红（需另卡按 P8 同步）；`upper_detour` 既有安全几何拒收未到达；`reports.json` R4-05 `l1_ref` 仍为现存历史 R4-05B 报告（状态更新依据专题 §3 的 A–E/OPN-08 史实，未新建已删出口评估）；未发布公网。
