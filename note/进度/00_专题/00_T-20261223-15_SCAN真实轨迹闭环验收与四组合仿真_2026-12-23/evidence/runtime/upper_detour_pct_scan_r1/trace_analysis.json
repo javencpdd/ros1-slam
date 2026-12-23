@@ -1,0 +1,125 @@
+{
+  "run_id": "run-20261223-233119-5365f2",
+  "trace_sha256": "7da661e7e04b67d11b116be999ef5b5f404069b88fcdb70dccaecbb9c3c8b47e",
+  "event_counts": {
+    "pose": 962,
+    "clock": 393,
+    "command": 957,
+    "gazebo_model": 938,
+    "local_status": 1130,
+    "global_path": 2,
+    "global_status": 2,
+    "local_trajectory": 5
+  },
+  "model_samples": 938,
+  "pose_samples": 962,
+  "model_inside_upper_detour_box": 0,
+  "pose_inside_upper_detour_box": 0,
+  "first_pose": [
+    -4.5,
+    -3.0,
+    1.1
+  ],
+  "last_pose": [
+    -6.884007992672447,
+    -2.856140918533269,
+    1.1
+  ],
+  "first_model": [
+    -4.5,
+    -3.0,
+    1.4000000000000001
+  ],
+  "last_model": [
+    -6.884007992672447,
+    -2.856140918533269,
+    1.4000000000000001
+  ],
+  "status_reason_counts": {
+    "E_TRAV_MAP_MISMATCH": 19,
+    "E_TRAV_ROUTE_MISSING": 183,
+    "E_TRAV_LIVE_HOLD": 87,
+    "E_LOCAL_ACTUAL_TRAJECTORY": 9,
+    "track": 790,
+    "arrived": 42
+  },
+  "local_trajectory_events": 5,
+  "local_trajectory_sample": [
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 1,
+      "order": 3,
+      "control_points": 23,
+      "knots": 27,
+      "duration": 18.83062812141595,
+      "samples": 120,
+      "reference_path": 16,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.0037150909444311235,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 2,
+      "order": 3,
+      "control_points": 16,
+      "knots": 20,
+      "duration": 7.799999999999998,
+      "samples": 120,
+      "reference_path": 16,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.010883257365662705,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 3,
+      "order": 3,
+      "control_points": 10,
+      "knots": 14,
+      "duration": 4.2,
+      "samples": 120,
+      "reference_path": 16,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.03216274789076163,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 4,
+      "order": 3,
+      "control_points": 9,
+      "knots": 13,
+      "duration": 3.6,
+      "samples": 120,
+      "reference_path": 16,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.272818095007429,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "arrived",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 4,
+      "order": 3,
+      "control_points": 9,
+      "knots": 13,
+      "duration": 3.6,
+      "samples": 120,
+      "reference_path": 16,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.04104597043669957,
+      "safety_gate_reason": "arrived"
+    }
+  ],
+  "local_trajectory_safety_gates": [
+    "arrived",
+    "ok"
+  ],
+  "max_tracking_error_m": 0.272818095007429,
+  "all_local_trajectories_differ_from_reference": true
+}

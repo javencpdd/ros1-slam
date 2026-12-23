@@ -1,0 +1,166 @@
+{
+  "run_id": "run-20261223-233600-ff9710",
+  "trace_sha256": "302c759b0fb7578e0cc1231e31100aaa4ec0ad301537014d28c6dee9825f9775",
+  "event_counts": {
+    "clock": 839,
+    "command": 2076,
+    "pose": 2097,
+    "gazebo_model": 2006,
+    "local_status": 1250,
+    "global_path": 2,
+    "global_status": 2,
+    "local_trajectory": 12
+  },
+  "model_samples": 2006,
+  "pose_samples": 2097,
+  "model_inside_upper_detour_box": null,
+  "pose_inside_upper_detour_box": null,
+  "first_pose": [
+    5.0,
+    1.0,
+    0.0
+  ],
+  "last_pose": [
+    -5.898526439272738,
+    1.1000106242558811,
+    1.1
+  ],
+  "first_model": [
+    5.0,
+    1.0,
+    0.3
+  ],
+  "last_model": [
+    -5.898526439272738,
+    1.1000106242558811,
+    1.4000000000000001
+  ],
+  "status_reason_counts": {
+    "E_TRAV_ROUTE_MISSING": 196,
+    "E_TRAV_LIVE_HOLD": 52,
+    "E_LOCAL_ACTUAL_TRAJECTORY": 42,
+    "track": 911,
+    "arrived": 49
+  },
+  "local_trajectory_events": 12,
+  "local_trajectory_sample": [
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 1,
+      "order": 3,
+      "control_points": 24,
+      "knots": 28,
+      "duration": 20.60528790975854,
+      "samples": 120,
+      "reference_path": 56,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.011790599883470048,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 2,
+      "order": 3,
+      "control_points": 21,
+      "knots": 25,
+      "duration": 10.799999999999997,
+      "samples": 120,
+      "reference_path": 56,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.023118750808349985,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 3,
+      "order": 3,
+      "control_points": 21,
+      "knots": 25,
+      "duration": 10.799999999999997,
+      "samples": 120,
+      "reference_path": 56,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.1345390204039341,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 4,
+      "order": 3,
+      "control_points": 21,
+      "knots": 25,
+      "duration": 10.799999999999997,
+      "samples": 120,
+      "reference_path": 56,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.046752202301864325,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 5,
+      "order": 3,
+      "control_points": 21,
+      "knots": 25,
+      "duration": 10.799999999999997,
+      "samples": 120,
+      "reference_path": 56,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.023974026888801465,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 6,
+      "order": 3,
+      "control_points": 21,
+      "knots": 25,
+      "duration": 10.799999999999997,
+      "samples": 120,
+      "reference_path": 56,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.005877361927748228,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 7,
+      "order": 3,
+      "control_points": 22,
+      "knots": 26,
+      "duration": 11.399999999999997,
+      "samples": 120,
+      "reference_path": 56,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.008628634079467973,
+      "safety_gate_reason": "ok"
+    },
+    {
+      "reason": "tracking",
+      "trajectory_kind": "actual_bspline",
+      "traj_id": 8,
+      "order": 3,
+      "control_points": 22,
+      "knots": 26,
+      "duration": 11.399999999999997,
+      "samples": 120,
+      "reference_path": 56,
+      "differs_from_reference": true,
+      "tracking_error_m": 0.005510979305480225,
+      "safety_gate_reason": "ok"
+    }
+  ],
+  "local_trajectory_safety_gates": [
+    "arrived",
+    "ok"
+  ],
+  "max_tracking_error_m": 0.1345390204039341,
+  "all_local_trajectories_differ_from_reference": true
+}
