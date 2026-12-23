@@ -160,6 +160,19 @@ class SceneTests(unittest.TestCase):
     def test_trace_positive_controls_are_only_synthetic(self):
         result = validation.validate_trace(self.good, 'upstairs', self.good_result)
         self.assertTrue(result['ok']); self.assertEqual(result['four_foot_physics'], 'NOT_TESTED')
+        self.assertLessEqual(result['max_global_route_deviation_m'],
+                             validation.OBSERVED_ROUTE_CORRIDOR_M)
+        self.assertLessEqual(result['max_local_plan_route_deviation_m'],
+                             validation.LOCAL_PLAN_ROUTE_CORRIDOR_M)
+
+    def test_global_corridor_rejects_safe_local_path_deviation(self):
+        trace = copy.deepcopy(self.good)
+        event = next(e for e in trace['events'] if e['kind'] == 'local_trajectory')
+        for point in event['payload']['trajectory']:
+            point[0] += .75
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'local trajectory left global route corridor'):
+            validation.validate_trace(trace, 'upstairs', self.good_result)
 
     def test_local_trajectory_actual_bspline_metadata_and_negatives(self):
         good_local = next(e for e in self.good['events'] if e['kind'] == 'local_trajectory')
@@ -201,6 +214,9 @@ class SceneTests(unittest.TestCase):
         event['payload']['trajectory'] = [
             [-4.5, -3.0, scene.UPPER_Z, 0.0], [-6.5, -3.0, scene.UPPER_Z, 1.0]]
         with self.assertRaisesRegex(validation.ValidationError, 'upper_detour_box'):
+            validation.collision_free([[-4.5, -3.0, scene.UPPER_Z],
+                                       [-6.5, -3.0, scene.UPPER_Z]], scene.geometry())
+        with self.assertRaisesRegex(validation.ValidationError, 'left global route corridor'):
             validation.validate_trace(cut, 'upstairs', self.good_result)
         self.assertTrue(good_local['payload']['trajectory_kind'] == 'actual_bspline')
 

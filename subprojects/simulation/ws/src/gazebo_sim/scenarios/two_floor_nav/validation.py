@@ -9,6 +9,14 @@ class ValidationError(ValueError):
     pass
 
 
+# Local replanning may deviate modestly from a global polyline while moving
+# around cells and support boundaries. Keep separate bounds for the predicted
+# local horizon and the actually observed carrier motion. r6 maxima are 0.521 m
+# for SCAN's predicted B-spline and 0.187 m for observed upper_detour motion.
+LOCAL_PLAN_ROUTE_CORRIDOR_M = .60
+OBSERVED_ROUTE_CORRIDOR_M = .35
+
+
 def require(value, message):
     if not value:
         raise ValidationError(message)
@@ -34,6 +42,24 @@ def xyz(value):
 
 def distance(a, b):
     return math.sqrt(sum((x - y) ** 2 for x, y in zip(a[:3], b[:3])))
+
+
+def route_deviation(points, routes):
+    """Maximum 3D distance to any segment in the accepted global path set."""
+    segments_ = [(a, b) for route in routes for a, b in segments(route)]
+    require(segments_, 'global route has no segments')
+    maximum = 0.0
+    for point in points:
+        closest = math.inf
+        for a, b in segments_:
+            delta = [b[i] - a[i] for i in range(3)]
+            denom = sum(v * v for v in delta)
+            t = 0.0 if denom <= 1e-18 else max(0.0, min(1.0,
+                sum((point[i] - a[i]) * delta[i] for i in range(3)) / denom))
+            projected = [a[i] + t * delta[i] for i in range(3)]
+            closest = min(closest, distance(point, projected))
+        maximum = max(maximum, closest)
+    return maximum
 
 
 def intersects(a, b, lo, hi):
@@ -311,9 +337,12 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     require(grouped.get('local_trajectory') and grouped.get('local_status'), 'missing local planning process')
     paths = [e['payload'] for e in grouped.get('global_path', []) if e['payload'].get('points')]
     require(paths, 'missing complete global path')
+    routes = []
     for path in paths:
         require(path.get('frame') == 'map', 'global path frame')
         route = [xyz(p) for p in path['points']]
+        require(len(route) >= 2, 'global route needs at least two points')
+        routes.append(route)
         require(distance(route[0], start) <= .4 and distance(route[-1], goal) <= .4, 'global path endpoints')
         check_path(route)
         if not custom and case in ('upstairs', 'downstairs'):
@@ -321,11 +350,22 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     for event in grouped['local_trajectory']:
         payload = event['payload']
         planned = _timed_trajectory(payload)
+        deviation = route_deviation(planned, routes)
+        require(deviation <= LOCAL_PLAN_ROUTE_CORRIDOR_M,
+                'local trajectory left global route corridor (%.3f m > %.3f m)' %
+                (deviation, LOCAL_PLAN_ROUTE_CORRIDOR_M))
         if payload.get('trajectory_kind') == 'actual_bspline':
             _validate_bspline_trajectory(payload, check_path, start, goal)
         else:
             _validate_local_native_trajectory(payload)
         check_path(planned)
+    max_route_deviation_m = route_deviation(points, routes)
+    require(max_route_deviation_m <= OBSERVED_ROUTE_CORRIDOR_M,
+            'observed execution left global route corridor (%.3f m > %.3f m)' %
+            (max_route_deviation_m, OBSERVED_ROUTE_CORRIDOR_M))
+    max_local_plan_deviation_m = max(
+        route_deviation(_timed_trajectory(event['payload']), routes)
+        for event in grouped['local_trajectory'])
     check_path(points)
     observed_model_points = []
     for e in models:
@@ -341,4 +381,7 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
             'command_integral_max_xy_error_m': max_xy_error, 'command_integral_max_z_error_m': max_z_error,
             'max_pose_gap_s': pose_gap, 'max_command_gap_s': command_gap, 'max_model_gap_s': model_gap,
             'visited_height_levels': sorted(level_visits(points)), 'four_foot_physics': 'NOT_TESTED',
-            'global_corridor_following': 'NOT_ESTABLISHED: current adapter forwards final goal only'}
+            'global_corridor_following': 'ESTABLISHED: observed execution <= %.2f m and local plan horizon <= %.2f m from global route' %
+                (OBSERVED_ROUTE_CORRIDOR_M, LOCAL_PLAN_ROUTE_CORRIDOR_M),
+            'max_global_route_deviation_m': max_route_deviation_m,
+            'max_local_plan_route_deviation_m': max_local_plan_deviation_m}

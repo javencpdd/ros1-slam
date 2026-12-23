@@ -203,10 +203,10 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
               'initial_pose': list(initial_pose) if initial_pose is not None else None,
               'goal_pose': list(goal_pose) if goal_pose is not None else None,
               'task': task, 'four_foot_physics': 'NOT_TESTED',
-              'global_corridor_following': (
-                  'ESTABLISHED: traversability view route_execution consumes global route'
+              'global_route_delivery': (
+                  'configured: traversability view route_execution consumes global route; runtime trace validation required'
                   if prepared['plan'].get('traversability_view') else
-                  'NOT_ESTABLISHED: adapter forwards global final goal only')}
+                  'not configured: traversability route_execution unavailable')}
     planner_error = None
     if algorithm == 'pct':
         sys.path.insert(0, str(ROOT / 'navigation/algorithms/planning/global/3d/pct'))
