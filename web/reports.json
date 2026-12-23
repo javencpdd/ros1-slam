@@ -90,22 +90,25 @@
    "id": "R4-05",
    "title": "Website 静态站点",
    "scope": "local",
-   "status": "IN_PROGRESS",
+   "status": "LOCAL_EXIT",
    "commit": "aaf32bc5",
    "l1_ref": "note/进度/00_专题/00_v9.1_R4-05_Website_2026-12-07/L1_REPORT_aaf32bc5.md",
-   "summary": "白名单构建 + sha256 manifest + 原子切换；serve --root 离线浏览。",
+   "summary": "R4-05A–E 本地闭环：静态服务防穿越、离线构建+sha256 manifest、报告页、构建期可访问性门禁；OPN-08 已签发（限本地交付）；12-22 整页按 v9.1 重写，12-23 同步 T-06～T-09 进度。",
    "pass_items": [
-    "WEB-T01/06/07/09 本地部分"
+    "R4-05A 静态服务防穿越 6/6",
+    "R4-05B 离线构建/报告数据",
+    "R4-05C 报告页与本地截图",
+    "R4-05E 静态可访问性门禁",
+    "12-22/12-23 页面进度同步"
    ],
    "not_run": [
     "WEB-T02 Notion 全量同步签名",
-    "WEB-T03/04/05 报告页",
-    "WEB-T08 浏览器/响应式实测",
-    "WEB-T10 文档治理全量"
+    "公网/外部托管发布与外部资产许可（OPN-08 限本地交付）",
+    "真实浏览器响应式全矩阵（仅本地截图抽查）"
    ],
    "denominators": {
     "tests_serve": 6,
-    "tests_build": 8
+    "tests_build": 15
    }
   }
  ]

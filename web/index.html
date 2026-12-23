@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 最新更新时间：2026-11-13 22:45:17 CST；本次同步 framework 目录迁移的命令路径。 -->
+<!-- 最新更新时间：2026-12-23 CST；同步 T-20261223-06～09 稳定性/Console 进度、清理边界与 R4-05 状态。 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -383,7 +383,7 @@
       <a href="#extend">接入算法</a>
       <a href="#docs">文档</a>
     </nav>
-    <span class="nav-chip mono">v9.1 · 更新 2026-12-22</span>
+    <span class="nav-chip mono">v9.1 · 更新 2026-12-23</span>
   </div>
 </header>
 
@@ -404,7 +404,7 @@
       Safety 仲裁、BT 编排与独立验证统一在 <strong>v9.1</strong> 目标源码根 <span class="mono">navigation/</span> 下维护。
       当前 <strong>T-20261221-04 通行能力地图</strong>已收口：最终同字节代际 <span class="mono">b56d5222</span>，
       <span class="mono">two_floor_upstairs</span> 的 Support/PCT × local_native/scan_planner 四组合×两轮
-      <strong>8/8 到达实验 PASS</strong>（仅 x86 仿真，scoped）。<strong>R5-01 出口判定仍未达</strong>，formal、真机与 ARM 均未签。
+      <strong>8/8 到达实验 PASS</strong>（仅 x86 仿真，scoped）。2026-12-23 收口 <strong>快照/心跳实时评价、Console 自由建图手动遥控/固定自动建图、固定与自由任务停止、以及 local_native 首次 live pending 路线重验</strong>（T-06～T-09，x86 仿真 scoped）。<strong>R5-01 出口判定仍未达</strong>，formal、真机与 ARM 均未签。
     </p>
     <div class="cta">
       <a class="btn primary" href="#status">查看当前状态 →</a>
@@ -418,7 +418,7 @@
       <div class="stat"><b>2</b><span>Console 场景：two_floor / p4_hdl</span></div>
       <div class="stat warn"><b>NOT_RUN</b><span>真机 / ARM / M20 · formal 未签</span></div>
     </div>
-    <div class="tags" style="margin-top:18px"><span class="tag">首页更新：2026-12-22 · 同步当前离线提交与现行入口</span></div>
+    <div class="tags" style="margin-top:18px"><span class="tag">首页更新：2026-12-23 · 同步 T-06～T-09 与当前清理/入口边界</span><span class="tag">仅 x86 仿真 scoped</span></div>
   </div>
 
   <!-- ABOUT -->
@@ -429,7 +429,7 @@
           <div class="sec-kicker">What &amp; Why</div>
           <h2>这不是一个演示 Demo，而是一条可验收的开发流水线</h2>
           <p class="sec-desc">源码、台账、门禁与容器各归其位。每个结论都能回到一条任务记录、证据文件、冻结 SHA 或运行窗口；网页只同步当前口径，不修改历史证据。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span><span class="tag">依据：v9.1 计划 / 工程标准 / 当前进度</span></div>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span><span class="tag">依据：v9.1 计划 / 工程标准 / 当前进度</span></div>
         </div>
       </div>
       <div class="grid g3">
@@ -463,7 +463,7 @@
           <div class="sec-kicker">Capability Map</div>
           <h2>能力地图</h2>
           <p class="sec-desc">设计层与运行面分开标注：“有代码”不等于“已验证”，“仿真跑过”不等于“真机可用”。当前判定以 v9.1 计划、进度入口与目标环境证据为准。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span></div>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span><span class="tag">同步 T-20261223-06～09</span></div>
         </div>
       </div>
       <div class="grid g3">
@@ -474,7 +474,7 @@
         </article>
         <article class="card reveal">
           <h3>地图与表征</h3>
-          <p>SupportMap 维护多层支撑面、真实 cells/edges、版本与增量；<span class="mono">traversability_map/v1</span> 提供离线静态通行能力视图。静态未知区域一律不可通行，能力数值唯一来自机器人 profile，策略限定 x86 仿真。</p>
+          <p>SupportMap 维护多层支撑面、真实 cells/edges、版本与增量；<span class="mono">traversability_map/v1</span> 提供离线静态通行能力视图，实时评价已拆分几何快照与心跳，具备缓存分层、异步 latest-only 与增量评价（T-20261223-01～05，x86 仿真 scoped）。静态未知区域一律不可通行，能力数值唯一来自机器人 profile，策略限定 x86 仿真。</p>
           <div class="tags"><span class="tag">support_map</span><span class="tag">traversability_map/v1</span><span class="tag">静态 unknown 不可通行</span></div>
         </article>
         <article class="card reveal">
@@ -484,17 +484,17 @@
         </article>
         <article class="card reveal">
           <h3>局部规划与控制</h3>
-          <p>原生 <span class="mono">local_native</span> 消费完整 Route 与同一通行视图，含扫掠/跨面/末端复核与实时门控；SCAN 通过 <span class="mono">scan_local_graph.launch</span> + <span class="mono">scan_local_bridge</span> + <span class="mono">scan_planner</span> 作为可选 local 角色。2D MBF/DWA/TEB 已退役。</p>
+          <p>原生 <span class="mono">local_native</span> 消费完整 Route 与同一通行视图，含扫掠/跨面/末端复核与实时门控；2026-12-23 起仅对首次可恢复 live pending 零速有界暂存最新有效 Route，ready 后完整重验再执行，陈旧/过期/故障/取消/替换/地图/能力不匹配均撤销旧 seq 不复活。SCAN 通过 <span class="mono">scan_local_graph.launch</span> + <span class="mono">scan_local_bridge</span> + <span class="mono">scan_planner</span> 作为可选 local 角色，并修复异步 pending 误锁存（T-06）。2D MBF/DWA/TEB 已退役。</p>
           <div class="tags"><span class="tag">local_native</span><span class="tag">SCAN local 角色</span><span class="tag">无路径不回退</span></div>
         </article>
         <article class="card reveal">
           <h3>安全与检查</h3>
-          <p>BT 编排、Safety 仲裁/许可、位姿与时钟守卫、轨迹与运动学校验、`/cmd_vel` 图内唯一写者检查；实时通行观测过期/失效即撤销并锁存停止。真机停止链、步态握手与现场许可仍未签。</p>
+          <p>BT 编排、Safety 仲裁/许可、位姿与时钟守卫、轨迹与运动学校验、<span class="mono">/cmd_vel</span> 图内唯一写者检查；实时通行观测过期/失效即撤销并锁存停止。Console 遥控经后端 HTTP→rosbridge→安全 mux（20 Hz、v/ω≤1.0、0.5 s 超时、急停锁存），浏览器不直写 ROS；固定/自由任务停止接口与按钮以 <span class="mono">cancelled</span> 终态和审计收口。真机停止链、步态握手与现场许可仍未签。</p>
           <div class="tags"><span class="tag">Safety / BT</span><span class="tag">实时门控</span><span class="tag">真机未签</span></div>
         </article>
         <article class="card reveal">
           <h3>仿真与定标</h3>
-          <p>Gazebo 11 x86 仿真为主回归面：two_floor_nav 自建场景楼梯单级 11 cm、上层 1.1 m；NIST 缩放件与统一测试场按各自 scope。MuJoCo 是四足接触实验，不替代 Gazebo 判据或真机。</p>
+          <p>Gazebo 11 x86 仿真为主回归面：two_floor_nav 自建场景楼梯单级 11 cm、上层 1.1 m；Console 固定任务含 <span class="mono">two_floor</span> 三用例与 <span class="mono">sim_mapping_auto</span>，自由建图全程手动遥控（<span class="mono">mapping_save + mapping_mux</span>），固定/自由任务共用停止入口；NIST 离线夹具保留、Console 展示面已清退 blocked/ramp/NIST。MuJoCo 是四足接触实验，不替代 Gazebo 判据或真机。</p>
           <div class="tags"><span class="tag">Gazebo 11</span><span class="tag">two_floor_nav</span><span class="tag">MuJoCo 实验</span></div>
         </article>
       </div>
@@ -509,7 +509,7 @@
           <div class="sec-kicker">Architecture</div>
           <h2>四条分工线，一条运行链</h2>
           <p class="sec-desc">v9.1 以契约/图装配组织运行链；最终命令唯一所有者、执行域与机器人身份在运行前显式校验。默认 3D 入口固定 support + local_native，PCT/SCAN 通过图或 Console 角色选择。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span><span class="tag">依据：navigation/README · 项目架构文档</span></div>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span><span class="tag">依据：navigation/README · 项目架构文档</span></div>
         </div>
       </div>
 
@@ -536,7 +536,7 @@
         <div class="node"><b>载体</b><span>Gazebo 载体 / 真机适配 NOT_RUN</span></div>
       </div>
       <div class="flow-note">
-        旁挂件：manifest v3 / graph YAML · Assembly/ProcessRunner · 地图版本与增量 · 通行能力视图与实时门控 · 源时间/单调时钟守卫 · 独立评价器 · 运行窗口回执 · 目标构建器与工程标准。
+        旁挂件：manifest v3 / graph YAML · Assembly/ProcessRunner · 地图版本与增量 · 通行能力视图与实时门控 · 快照/心跳实时评价（缓存分层/增量/异步 latest-only） · Console 后端遥控与安全 mux · 任务停止/取消终态与审计 · 源时间/单调时钟守卫 · 独立评价器 · 运行窗口回执 · 目标构建器与工程标准。
       </div>
 
       <div class="notice reveal">
@@ -553,7 +553,7 @@
           <div class="sec-kicker">Framework</div>
           <h2>框架目标：可替换机器人系统的脊柱</h2>
           <p class="sec-desc">不是再写一个算法，而是用契约描述能力、用 graph YAML 描述组合、用运行时收口安全、用独立验证产生可信结论。目标是让地图、机器人、建图/定位/全局/局部算法和中间件在稳定端口上被选择、替换、组合、停止和验证。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span></div>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span></div>
         </div>
         <span class="badge info">现行基线：v9.1 · manifest v3</span>
       </div>
@@ -584,7 +584,7 @@
         <table class="stack">
           <thead><tr><th>状态</th><th>内容</th></tr></thead>
           <tbody>
-            <tr><td><span class="badge ok">已实现（当前代码/受控证据）</span></td><td>manifest v3 · graph 校验/渲染 · Assembly/ProcessRunner · BT 编排 · Support/PCT 全局 · local_native/SCAN 局部角色 · traversability_map/v1 与实时门控 · Console 固定/自由任务 · 目标构建 plan · two_floor T-04 8/8 到达实验（x86 仿真 scoped）</td></tr>
+            <tr><td><span class="badge ok">已实现（当前代码/受控证据）</span></td><td>manifest v3 · graph 校验/渲染 · Assembly/ProcessRunner · BT 编排 · Support/PCT 全局 · local_native/SCAN 局部角色 · traversability_map/v1 与实时门控 · 快照心跳/缓存/增量评价（T-01～05） · local_native 首次 pending 重验/就绪门/fail-fast（T-09） · Console 固定/自由任务、手动自由建图+安全 mux 遥控、固定自动建图、停止按钮（T-07/T-08） · 目标构建 plan · two_floor T-04 8/8 到达实验（x86 仿真 scoped）</td></tr>
             <tr><td><span class="badge pend">未实现/未签</span></td><td>R5-01 出口未达 · 真机/ARM/M20 · formal 签署 · 真机运动桥与停止链现场验证 · 在线规划默认消费能力文件 · Console Web 通行视图表单控件 · 真机目标构建与完整热替换</td></tr>
             <tr><td><span class="badge info">边界与残余</span></td><td>T-04 8/8 仅到达实验，<span class="mono">global_corridor_following=NOT_ESTABLISHED</span> · 实时观测为静态几何夹具心跳，非传感器证据 · <span class="mono">scan_nav</span> 新视图未接且场景已退役 · 策略文件保留 <span class="mono">scan_nav</span> allowlist 以维持既有视图 digest</td></tr>
           </tbody>
@@ -605,7 +605,7 @@
           <div class="sec-kicker">Milestones</div>
           <h2>v9.1 阶段与当前收口</h2>
           <p class="sec-desc">v9.1 以 R0—R5 阶段和 32 个工作包推进；计划、前置与验收从 <a href="../README.md">仓库入口</a>引导到 note/计划书v9.1。历史版本成果保留在 note/ 与 git 历史，不自动恢复为当前任务。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span></div>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span></div>
         </div>
       </div>
       <div class="timeline reveal">
@@ -616,6 +616,7 @@
         <div class="step"><div class="dot"></div><b>R4 仿真/UI</b><span>Gazebo · Console · 可视化 · 网站</span></div>
         <div class="step pending"><div class="dot"></div><b>R5 出口</b><span>安装态回归；出口判定仍未达</span></div>
         <div class="step"><div class="dot"></div><b>T-04 / 清理</b><span>通行能力地图 · FAR/SCAN-BT 退役</span></div>
+        <div class="step"><div class="dot"></div><b>12-23 稳定性/Console</b><span>快照心跳 · 手动建图/遥控 · 任务停止 · local pending</span></div>
       </div>
 
       <div class="table-wrap reveal" style="margin-top:22px">
@@ -626,6 +627,7 @@
             <tr><td class="mono">R3/R4 3D 主链</td><td>Support/PCT 全局、local_native/SCAN 局部、BT 编排、Safety、Console 与仿真迁移</td><td><span class="badge ok">已收口主体</span></td></tr>
             <tr><td class="mono">T-20261221-04 通行能力地图</td><td>T1—T7：profile/policy 单源、PCD 几何、完整 Route 消费、local/SCAN 静态/实时门控、未知不可通行；最终代际 <span class="mono">b56d5222</span>，8/8 到达实验</td><td><span class="badge ok">已收口（x86 仿真 scoped）</span></td></tr>
             <tr><td class="mono">2026-12-22 清理</td><td>删除 FAR/far_planner/visibility_graph_msg、SCAN-BT/P4 HDL suite 与旧夹具；Console 只保留 two_floor 与 p4_hdl（support-only）；构建 profiles 同步</td><td><span class="badge ok">已完成</span></td></tr>
+            <tr><td class="mono">2026-12-23 稳定性 / Console</td><td>T-01～05 快照心跳/缓存/增量；T-06 SCAN 异步 pending；T-07 自由建图仅手动遥控+安全 mux、固定自动建图；T-08 固定/自由任务停止接口与按钮；T-09 local_native 首次 live pending 暂存重验/就绪门/fail-fast；Console 场景仅 open/upstairs/downstairs/upper_detour 与 blocked/ramp/NIST 展示面清退</td><td><span class="badge ok">已收口（x86 仿真 scoped）</span></td></tr>
             <tr><td class="mono">R5-01 出口</td><td>安装态回归/出口评估；历史结果未达，不因新切片自动改写</td><td><span class="badge pend">未达</span></td></tr>
             <tr><td class="mono">真机 / ARM / M20</td><td>真机运动桥、现场停止链、标定与 ARM 目标均未验证；M20 适配不支持</td><td><span class="badge pend">NOT_RUN</span></td></tr>
           </tbody>
@@ -640,9 +642,9 @@
       <div class="sec-head">
         <div>
           <div class="sec-kicker">Live Status</div>
-          <h2>现状：v9.1 3D 主链与通行能力地图已收口，R5-01 出口仍未达</h2>
-          <p class="sec-desc">当前结论来自 2026-12-21/22 的受控测试、最终同字节安装代际与本地独立复核；只覆盖 x86 仿真与离线/受控面，formal、真机与 ARM 保持 NOT_RUN。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span><span class="tag">当前：T-20261221-04 · 06ad7450/b7150bac/b71c4905</span></div>
+          <h2>现状：3D 主链/通行能力与 2026-12-23 稳定性切片已收口，R5-01 出口仍未达</h2>
+          <p class="sec-desc">当前结论来自 2026-12-21—23 的受控测试、最终同字节安装代际与本地独立复核；只覆盖 x86 仿真与离线/受控面，formal、真机与 ARM 保持 NOT_RUN。</p>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span><span class="tag">T-20261221-04 · T-20261223-06～09 · 06ad7450/b7150bac/b71c4905</span></div>
         </div>
       </div>
 
@@ -654,6 +656,8 @@
             <tr><td class="mono">默认 3D 入口</td><td><span class="mono">mode_sim_bt.launch</span> 固定 support + local_native；PCT 为 Console two_floor 可选实验全局；SCAN 为可选 local 角色</td><td><span class="badge ok">已固定</span></td></tr>
             <tr><td class="mono">Console 场景</td><td><span class="mono">two_floor</span>（support/pct × local_native/scan_planner）与 <span class="mono">p4_hdl</span>（support-only）；<span class="mono">far_scan / scan_nav / p4_hdl_suite</span> 已退役</td><td><span class="badge ok">已清理</span></td></tr>
             <tr><td class="mono">T-20261221-04 通行能力地图</td><td>最终安装代际 <span class="mono">b56d5222…</span>；29 个不同源文件 / 30 个安装路径 ALL_MATCH；two_floor_upstairs 8/8 到达实验 PASS（到达时刻 28.15/38.62/28.02/38.78/27.30/38.73/27.31/38.72 s）</td><td><span class="badge ok">已收口（scoped）</span></td></tr>
+            <tr><td class="mono">12-23 实时评价 / local pending</td><td>T-01～06 快照心跳分离/时效故障/缓存分层/异步 latest-only/增量评价/SCAN 异步 pending；T-09 local_native 仅首次可恢复 live pending 零速有界暂存最新有效 Route，ready 后完整重验，过期/故障/取消/替换/地图或能力不匹配撤销旧 seq；仿真就绪门+持续拒收 fail-fast。upstairs 到达 26.791 s；upper_detour 既有 view 半径+clearance 对 upper_rail 安全拒收 E_LOCAL_NO_ROUTE，20 s fail-fast（未放宽门槛/未切规划器）</td><td><span class="badge ok">已收口（scoped）</span></td></tr>
+            <tr><td class="mono">12-23 Console 任务台</td><td>自由建图仅手动遥控（<span class="mono">sim_m1 + mapping_save + mapping_mux</span>，不启动 <span class="mono">mapping_drive</span>，拒绝定时）；自动建图归固定任务 <span class="mono">sim_mapping_auto</span>（m1 走廊，<span class="mono">mapping_drive</span>）；后端 <span class="mono">/api/teleop/*</span> 经 rosbridge 发布安全 mux app/estop 源，限速/seq/deadman/急停锁存；固定/自由任务均有停止按钮与通用 <span class="mono">/stop</span>（sim_tool/场景/R5，cancelled 终态与全分支审计），浏览器不直写 ROS</td><td><span class="badge ok">已收口（scoped）</span></td></tr>
             <tr><td class="mono">能力策略</td><td><span class="mono">lite3_robot_v2.json</span> + <span class="mono">lite3_x86_sim_policy.json</span>：12 cm 台阶 / 15° 坡 / 3 cm 起伏；<span class="mono">grants_motion=false</span>、<span class="mono">real_robot=prohibited</span>，仅 x86 仿真</td><td><span class="badge info">仿真专用</span></td></tr>
             <tr><td class="mono">R5-01 出口</td><td>正式出口评估未达；新切片完成不自动改写出口判定</td><td><span class="badge pend">未达</span></td></tr>
             <tr><td class="mono">真机 / ARM / M20</td><td>真机运动、现场停止链、标定与 ARM 目标 NOT_RUN；M20 硬件/ROS 适配 unsupported</td><td><span class="badge pend">NOT_RUN</span></td></tr>
@@ -663,13 +667,13 @@
 
       <div class="grid g2" style="margin-top:16px">
         <article class="card reveal">
-          <h3>T-20261221-04 关键内容 <span class="badge ok">已收口</span></h3>
-          <p style="margin-bottom:10px">16° 连续/曲面/边界坡被 15° 上限阻断，11 cm 台阶保留 step，无法分型保持 unknown；Support/PCT/local_native/SCAN 统一校验完整 Route、视图/能力/策略身份与实时门控；静态 unknown 永不开放，实时失效撤销并锁存停止；SCAN 按消息声明阶数与实际 B 样条检查；最终测试覆盖 traversability 76、preflight/scan_local 11、local_native 核心 206、场景 18 等。</p>
-          <div class="tags"><span class="tag">view 绑定</span><span class="tag">实时门控</span><span class="tag">8/8 矩阵</span></div>
+          <h3>2026-12-23 收口关键内容 <span class="badge ok">x86 仿真 scoped</span></h3>
+          <p style="margin-bottom:10px">T-09 核实首帧 HOLD 子因 <span class="mono">E_TRAV_LIVE_SNAPSHOT_MISSING</span>（心跳先于快照，快照后 pending heartbeat 评价期间 Route 到达被永久拒收）；修复后 pending 只保留最新 Route 并在 ready 后完整重验，旧 seq 撤销不可复活；status 暴露 live 子因/心跳序号/评价耗时；app_runner 下发前有界就绪门与持续拒收 fail-fast。回归读数：traversability 106、local_native 核心 94、全量 264（既有 10F+5E 夹具基线）、platform 7；upstairs 到达 26.791 s。T-06～T-09 均独立 L1 复核通过（T-09 三轮）。</p>
+          <div class="tags"><span class="tag">live pending</span><span class="tag">就绪门</span><span class="tag">fail-fast</span><span class="tag">Console 12-23</span></div>
         </article>
         <article class="card reveal">
           <h3>残余与边界 <span class="badge info">不洗绿</span></h3>
-          <p style="margin-bottom:10px">8/8 为到达实验，<span class="mono">global_corridor_following=NOT_ESTABLISHED</span>；实时观测是静态几何夹具心跳，不是传感器证明；真实 <span class="mono">scan_nav</span> 新视图未接且场景已退役；Console Web 通行视图表单未新增；<span class="mono">interfaces</span> 既有 <span class="mono">v9.map/3</span> 摘要红项保留；策略文件保留 <span class="mono">scan_nav</span> 以维持既有视图 digest。</p>
+          <p style="margin-bottom:10px">8/8 为到达实验，<span class="mono">global_corridor_following=NOT_ESTABLISHED</span>；T-09 的 <span class="mono">upper_detour</span> 仍因既有安全几何（view 半径+clearance 对 rail）持续 <span class="mono">E_LOCAL_NO_ROUTE</span>，仅实现 20 s fail-fast 未到达；实时观测仍是静态几何夹具心跳，不是传感器证明；自由建图遥控的 UI 连续按住 tick 在隐藏内置浏览器未验证（后端 HTTP+ROS mux 实测）；mapped_app/R5 停止未全部单独实跑；<span class="mono">interfaces</span> 既有 <span class="mono">v9.map/3</span> 摘要红项保留；策略保留 <span class="mono">scan_nav</span> 以维持 view digest。</p>
           <div class="tags"><span class="tag">scoped</span><span class="tag">真机 NOT_RUN</span><span class="tag">不改历史</span></div>
         </article>
       </div>
@@ -684,7 +688,7 @@
           <div class="sec-kicker">Simulation &amp; UI</div>
           <h2>仿真与界面：Gazebo 主运行面，MuJoCo 实验</h2>
           <p class="sec-desc">ROS1 与 Gazebo 在 Docker 内；宿主不需要装 ROS。下方 01—09 标签每次只显示一页，命令真源以各自 README 为准；历史数字与当前 v9.1 结果分开标注。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span><span class="tag">Gazebo 主运行面</span><span class="tag">Console 只做 x86 仿真</span></div>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span><span class="tag">Gazebo 主运行面</span><span class="tag">Console 只做 x86 仿真</span><span class="tag">12-23 自由建图/遥控/停止</span></div>
         </div>
       </div>
 
@@ -756,7 +760,7 @@ docker compose exec -e VIZ_HOST_X=1 -e X_DISPLAY="$DISPLAY" sim-viz \
       </div>
       <div class="notice info reveal"><b>工作空间与源码</b>：固定构建输出在宿主 <span class="mono">${ROS1_SLAM_DATA_ROOT:-/data/ros1-slam}/ws</span>（容器内 <span class="mono">/opt/ros1-slam/ws</span>），不再使用安装代际；仿真源码权威路径为 <span class="mono">/opt/ros1-slam/subprojects/simulation/ws</span>；主仓 <span class="mono">ws/src</span> 已清退。</div>
 
-      <div class="subhead" id="sim-interactive"><span class="idx">02</span><h3>交互式导航：已有地图上选目标（3D）</h3><span class="badge info">更新：2026-12-22</span><span class="rule"></span></div>
+      <div class="subhead" id="sim-interactive"><span class="idx">02</span><h3>交互式导航：已有地图上选目标（3D）</h3><span class="badge info">更新：2026-12-23</span><span class="rule"></span></div>
 
       <div class="notice info reveal"><b>这一节只做导航</b>：地图和定位已就绪，交互指在 RViz 里点目标，不是边跑边建图。原 2D 交互链已随 R3-06F 退役；当前 3D 主链入口是 <span class="mono">mode_sim_bt.launch</span>（固定 support + local_native）。</div>
 
@@ -788,35 +792,35 @@ docker compose exec sim-viz bash -lc '
       </div>
 
       <article class="card reveal" id="two-floor-interactive" style="margin-top:18px">
-        <div class="sec-kicker">Two-floor interactive protocol · 2026-12-22</div>
+        <div class="sec-kicker">Two-floor interactive protocol · 2026-12-23</div>
         <h3>多层 Gazebo 交互式 3D 导航测试：执行流程</h3>
-        <div class="notice info reveal" style="margin-top:12px"><b>边界</b>：two_floor_nav 自 2026-12-20 起楼梯单级高 0.11 m、上层顶面 1.1 m；历史 4/4 是旧 0.16 m 几何读数，不用于新几何结论。当前 T-04 在 x86 仿真夹具与 snap_m=0.12 下完成 4 组合×2 轮到达实验（8/8），仍属 scoped 到达实验，不是 formal、完整走廊跟随或真机。场景说明见 <a href="../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md">two_floor_nav README</a>。</div>
-        <div class="subhead"><span class="idx">A</span><h3>离线自检：先核地图与规划，不启动 ROS/Gazebo</h3><span class="badge info">更新：2026-12-22</span><span class="rule"></span></div>
-        <pre><code><span class="kw">cd</span> /home/jack/ysc-code/ros1-slam
+        <div class="notice info reveal" style="margin-top:12px"><b>边界</b>：two_floor_nav 自 2026-12-20 起楼梯单级高 0.11 m、上层顶面 1.1 m；历史 4/4 是旧 0.16 m 几何读数，不用于新几何结论。当前 T-04 在 x86 仿真夹具与 snap_m=0.12 下完成 4 组合×2 轮到达实验（8/8），仍属 scoped 到达实验，不是 formal、完整走廊跟随或真机。2026-12-23 起 `two_floor` 固定用例为 upstairs/downstairs/upper_detour（blocked 反例世界已清退）；T-09 后 upstairs 到达 26.791 s，upper_detour 因既有安全几何持续 E_LOCAL_NO_ROUTE 以 20 s fail-fast 明确失败、未放宽门槛。场景说明见 <a href="../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md">two_floor_nav README</a>。</div>
+        <div class="subhead"><span class="idx">A</span><h3>离线自检：先核地图与规划，不启动 ROS/Gazebo</h3><span class="badge info">更新：2026-12-23</span><span class="rule"></span></div>
+        <pre><code><span class="cmt"># 当前 CASES=upstairs/downstairs/upper_detour；blocked 反例世界已于 2026-12-23 清退</span>
+<span class="kw">cd</span> /home/jack/ysc-code/ros1-slam
 python3 -B scripts/sim/two_floor_nav.py
 python3 -B scripts/sim/two_floor_nav.py --case downstairs
 python3 -B scripts/sim/two_floor_nav.py --case upper_detour
-python3 -B scripts/sim/two_floor_nav.py --case blocked
 python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test_scene.py</code><button class="copy">复制</button></pre>
-        <div class="subhead"><span class="idx">B</span><h3>执行：先登记独立仿真窗口与回执</h3><span class="badge info">更新：2026-12-22</span><span class="rule"></span></div>
+        <div class="subhead"><span class="idx">B</span><h3>执行：先登记独立仿真窗口与回执</h3><span class="badge info">更新：2026-12-23</span><span class="rule"></span></div>
         <pre><code><span class="cmt"># 按现行作业单登记独立窗口；回执需含 orchestrator=bt</span>
 <span class="cmt"># 回执文件：scripts/verify/_window_receipt.tsv</span>
 python3 -B scripts/sim/two_floor_nav.py --execute --case upstairs \
   --window-id T20261219-BT-upstairs --port 11657 \
   --out /tmp/two-floor-nav-example/upstairs.json</code><button class="copy">复制</button></pre>
-        <div class="subhead"><span class="idx">C</span><h3>观察、停止与判读</h3><span class="badge info">更新：2026-12-22</span><span class="rule"></span></div>
+        <div class="subhead"><span class="idx">C</span><h3>观察、停止与判读</h3><span class="badge info">更新：2026-12-23</span><span class="rule"></span></div>
         <p class="sec-desc">GUI 模式可加 <span class="mono">--gui --rviz</span> 在 RViz 用 Publish Point 选支撑面；输出 <span class="mono">run.json</span> 旁生成 trace、preflight 与独立 runtime 目录。常见停止码包括 <span class="mono">E_POSE_CLOCK_WAIT_TIMEOUT</span>、<span class="mono">E_LOCAL_SUPPORT</span>、<span class="mono">E_LOCAL_COLLISION</span>、<span class="mono">E_TRAV_*</span>；不为求绿修改门值或世界几何。</p>
       </article>
 
-      <div class="subhead" id="sim-chains"><span class="idx">03</span><h3>场景与全链：two_floor_nav / NIST / 统一测试场</h3><span class="badge info">更新：2026-12-22</span><span class="rule"></span></div>
+      <div class="subhead" id="sim-chains"><span class="idx">03</span><h3>场景与全链：two_floor_nav / NIST / 统一测试场</h3><span class="badge info">更新：2026-12-23</span><span class="rule"></span></div>
 
       <div class="notice info reveal"><b>范围</b>：A 区是已知地图 3D/多层导航与场景回归；B 区是 SLAM 演示线（只测建图/定位，不签 formal，不跑导航/运动学/步态）。两区结论互不反推；世界/场景列表与命令以仿真分仓 README 为准。</div>
 
       <div class="grid g2">
         <article class="card reveal">
           <h3>世界、场景与资产</h3>
-          <p>Gazebo world 列在 <span class="mono">subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds</span>；场景布景由 <span class="mono">sim_scene.py --list</span> 管理。two_floor_nav 提供 <span class="mono">upstairs/downstairs/upper_detour/blocked</span> 四用例，世界/地图/task/app 随 Git 分发，不依赖外部模型。</p>
-          <div class="tags"><span class="tag">two_floor_nav</span><span class="tag">NIST 缩放件</span><span class="tag">test_yard</span></div>
+          <p>Gazebo world 列在 <span class="mono">subprojects/simulation/ws/src/gazebo_sim/assets/maps/worlds</span>；场景布景由 <span class="mono">sim_scene.py --list</span> 管理。two_floor_nav 当前提供 <span class="mono">upstairs/downstairs/upper_detour</span> 三用例（blocked 已清退），世界/地图/task/app 随 Git 分发，不依赖外部模型；Console/Gazebo 展示面已于 12-23 清除 blocked/ramp/NIST，离线 NIST 夹具保留。</p>
+          <div class="tags"><span class="tag">two_floor_nav</span><span class="tag">NIST 离线夹具</span><span class="tag">test_yard</span></div>
         </article>
         <article class="card reveal">
           <h3>建图 / 定位 / 导航分步</h3>
@@ -831,13 +835,13 @@ python3 -B subprojects/simulation/ws/src/gazebo_sim/scripts/sim_scene.py --list
 python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/scene.py --write
 python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test_scene.py</code><button class="copy">复制</button></pre>
 
-      <div class="subhead" id="sim-ui"><span class="idx">04</span><h3>界面入口对照</h3><span class="badge info">更新：2026-12-22</span><span class="rule"></span></div>
+      <div class="subhead" id="sim-ui"><span class="idx">04</span><h3>界面入口对照</h3><span class="badge info">更新：2026-12-23</span><span class="rule"></span></div>
       <div class="table-wrap reveal">
         <table class="stack">
           <thead><tr><th>入口</th><th>定位与边界</th><th>状态</th></tr></thead>
           <tbody>
-            <tr><td class="mono">Console :8780</td><td>宿主独立服务 <span class="mono">subprojects/console/console</span>；启动 <span class="mono">bash subprojects/console/console/start_agent.sh --start</span>。仅 x86 仿真测试/观察，公开作业栈路由已移除。</td><td><span class="badge ok">运行中</span></td></tr>
-            <tr><td class="mono">Console 场景目录</td><td><span class="mono">two_floor</span>（support/pct × local_native/scan_planner）与 <span class="mono">p4_hdl</span>（support-only）；<span class="mono">far_scan / scan_nav / p4_hdl_suite</span> 已退役。</td><td><span class="badge ok">已收口</span></td></tr>
+            <tr><td class="mono">Console :8780</td><td>宿主独立服务 <span class="mono">subprojects/console/console</span>；启动 <span class="mono">bash subprojects/console/console/start_agent.sh --start</span>。仅 x86 仿真测试/观察，公开作业栈路由已移除；12-23 起自由建图全程手动遥控（<span class="mono">mapping_save + mapping_mux</span>）、固定任务含 <span class="mono">sim_mapping_auto</span>、固定/自由任务卡均有停止按钮与通用停止 API，遥控经后端 <span class="mono">/api/teleop/*</span> → rosbridge → 安全 mux，浏览器不直写 ROS。</td><td><span class="badge ok">运行中</span></td></tr>
+            <tr><td class="mono">Console 场景目录</td><td><span class="mono">two_floor</span>（support/pct × local_native/scan_planner，固定 3 用例 upstairs/downstairs/upper_detour）与 <span class="mono">p4_hdl</span>（support-only）；<span class="mono">far_scan / scan_nav / p4_hdl_suite</span> 已退役；12-23 清除 blocked/ramp/NIST 展示面。</td><td><span class="badge ok">已收口</span></td></tr>
             <tr><td class="mono">RViz</td><td>3D Publish Point 选面与观察；<span class="mono">mode_sim_bt.launch</span> 或 app runner 启动。</td><td><span class="badge info">仿真观察</span></td></tr>
             <tr><td class="mono">Foxglove</td><td>经 rosbridge <span class="mono">:9090</span>（Rosbridge ROS1），布局与连接见 docker/foxglove/README.md；跨机观察未签。</td><td><span class="badge info">本地</span></td></tr>
             <tr><td class="mono">官网 web/</td><td>只提供文档与静态展示；默认白名单服务不提供任务台与 note/ 深链。</td><td><span class="badge info">本地</span></td></tr>
@@ -870,7 +874,7 @@ bash web/assets/demo/start_robot_mujoco_demo.sh</code><button class="copy">复�
         </figure>
       </div>
 
-      <div class="subhead" id="sim-boundary"><span class="idx">08</span><h3>官方与实验的边界</h3><span class="badge info">更新：2026-12-22</span><span class="rule"></span></div>
+      <div class="subhead" id="sim-boundary"><span class="idx">08</span><h3>官方与实验的边界</h3><span class="badge info">更新：2026-12-23</span><span class="rule"></span></div>
       <div class="table-wrap reveal">
         <table class="stack">
           <thead><tr><th>面</th><th>能说明什么</th><th>不能说明什么</th></tr></thead>
@@ -879,6 +883,7 @@ bash web/assets/demo/start_robot_mujoco_demo.sh</code><button class="copy">复�
             <tr><td>MuJoCo 实验</td><td>四足接触、策略与参考动作交互观察</td><td>Gazebo 冻结判据、formal、真机</td></tr>
             <tr><td>T-04 8/8 矩阵</td><td>x86 仿真 + view 绑定 + 实时门控的到达链路</td><td>完整走廊跟随、现场停止链、真机能力</td></tr>
             <tr><td>实时通行观测</td><td>夹具心跳下的门控接线与过期/锁存测试</td><td>传感器实测、真机/ARM 能力证明</td></tr>
+            <tr><td>2026-12-23 Console/local 稳定性</td><td>x86 仿真实测：自由建图手动/自动建图/停止/后端遥控安全 mux、local pending 暂存重验与就绪门、upstairs 到达 26.791 s</td><td>formal、真机/ARM、R5 出口改写、upper_detour 到达（既有安全几何 E_LOCAL_NO_ROUTE fail-fast）</td></tr>
             <tr><td>R5/导出评估</td><td>历史出口读数与残余清单</td><td>自动改写当前出口判定</td></tr>
           </tbody>
         </table>
@@ -1145,8 +1150,8 @@ bash web/assets/demo/start_robot_mujoco_demo.sh</code><button class="copy">复�
         <div>
           <div class="sec-kicker">3D Navigation Test</div>
           <h2>3D 导航测试：Support/PCT 全局 + local_native/SCAN 局部</h2>
-          <p class="sec-desc">当前主链消费完整 Route、视图/能力/策略身份与实时通行门控；T-20261221-04 最终代际在 two_floor_upstairs 完成四兼容组合×两轮 8/8 到达实验（x86 仿真，scoped）。页面图与下方历史设计层卡片仅作旧基线展示。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span><span class="tag">T-04 8/8 · 历史 R1110—R1112 基线</span></div>
+          <p class="sec-desc">当前主链消费完整 Route、视图/能力/策略身份与实时通行门控；T-20261221-04 最终代际在 two_floor_upstairs 完成四兼容组合×两轮 8/8 到达实验（x86 仿真，scoped）。2026-12-23 T-06/T-09 补齐 SCAN 桥与 local_native 首次 live pending 的暂存/重验/就绪门/fail-fast；页面图与下方历史设计层卡片仅作旧基线展示。</p>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span><span class="tag">T-04 8/8 · T-06/T-09 pending · 历史 R1110—R1112 基线</span></div>
         </div>
       </div>
 
@@ -1161,7 +1166,8 @@ bash web/assets/demo/start_robot_mujoco_demo.sh</code><button class="copy">复�
         <article class="card"><h3>能力与未知边界 <span class="badge info">策略</span></h3><p>lite3_robot_v2 + x86 仿真策略：12 cm/15°/3 cm；静态 unknown 永不开放；实时失效撤销并锁存；夹具心跳不是传感器证据；真机/ARM NOT_RUN。</p></article>
         <article class="card"><h3>历史设计层 A4/A5 <span class="badge info">历史</span></h3><p>SC02/SC05/SC06 设计层路径、到达与拒绝是旧基线；不作为当前 0.11 m two_floor 或 T-04 证据。</p></article>
         <article class="card"><h3>全局/局部消费 <span class="badge ok">当前</span></h3><p>Support/PCT 选择并过滤通行视图；local_native 规划/末端/跨面/扫掠同视图；SCAN 桥消费完整 Route 与实际 B 样条，拒绝旧序号/身份/过期与无路径回退。</p></article>
-        <article class="card"><h3>运行残留 <span class="badge info">NOT_ESTABLISHED</span></h3><p>8/8 不扩展为完整走廊跟随/现场停止链；global_corridor_following=NOT_ESTABLISHED；scan_nav 新视图未接且场景已退役。</p></article>
+        <article class="card"><h3>2026-12-23 首帧 pending 与就绪门 <span class="badge ok">已收口</span></h3><p>核实首帧 HOLD 子因 E_TRAV_LIVE_SNAPSHOT_MISSING（心跳先于快照）；仅首次可恢复 pending 保持零速、单槽有界暂存最新 Route，ready 后完整重验；旧 seq 在拒绝/取消/定位/地图/能力不匹配后撤销不可复活；status 新增 live 子因/心跳序号/评价耗时；app_runner 下发前有界就绪门与持续拒收 fail-fast。SCAN 异步 pending 误锁存（T-06）同步修复。</p></article>
+        <article class="card"><h3>运行残留 <span class="badge info">NOT_ESTABLISHED</span></h3><p>8/8 不扩展为完整走廊跟随/现场停止链；global_corridor_following=NOT_ESTABLISHED；T-09 后 upstairs 到达 26.791 s，upper_detour 因既有 view 半径+clearance 对 upper_rail 的安全几何持续 E_LOCAL_NO_ROUTE，20 s fail-fast 未到达（未放宽门槛/未切规划器）；scan_nav 新视图未接且场景已退役。</p></article>
       </div>
 
       <pre class="reveal"><code><span class="cmt"># 当前离线自检（无需 ROS）</span>
@@ -1179,7 +1185,7 @@ python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test
           <div class="sec-kicker">Extending</div>
           <h2>接入新算法、语义地图与地图中间件</h2>
           <p class="sec-desc">统一走“适配器 + 契约 + 组合锁定 + 独立仿真 + 证据登记”，不修改第三方原件。接入只证明组合可用，不自动代表 formal、真机或任意场景可替换。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span><span class="tag">依据：v9.1 公共契约与工程标准</span></div>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span><span class="tag">依据：v9.1 公共契约与工程标准</span></div>
         </div>
       </div>
 
@@ -1203,7 +1209,7 @@ python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test
         </article>
         <article class="card reveal">
           <h3>3D 局部规划消费</h3>
-          <p>输入带支撑面身份的完整全局 Route 与地图/能力窗口；输出带时间参数、支撑面、地图版本和有效期的候选轨迹。消费方必须校验视图、网格扫掠、跨面与末端；缺路径/实时失效时撤销并锁存，不回退直线。</p>
+          <p>输入带支撑面身份的完整全局 Route 与地图/能力窗口；输出带时间参数、支撑面、地图版本和有效期的候选轨迹。消费方必须校验视图、网格扫掠、跨面与末端；缺路径/实时失效时撤销并锁存，不回退直线。首次 live pending 仅按 T-09 规则有界暂存并重验，拒绝/取消/替换/不匹配时撤销旧 seq。</p>
           <div class="tags"><span class="tag">完整 Route</span><span class="tag">扫掠/跨面</span><span class="tag">无回退</span></div>
         </article>
         <article class="card reveal">
@@ -1235,7 +1241,7 @@ python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test
           <div class="sec-kicker">Documents</div>
           <h2>文档索引</h2>
           <p class="sec-desc">页面链接指向仓库内原始文档。默认静态服务只放行 <span class="mono">web/</span>、<span class="mono">docker/</span>、<span class="mono">tooling/</span>、根 README 与仿真分仓 <span class="mono">subprojects/simulation/ws/src/**/*.md</span>；离线构建另收集 <span class="mono">docs/**/*.md</span>；<span class="mono">note/</span> 与任务台不在官网服务面。</p>
-          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-22</span></div>
+          <div class="tags" style="margin-top:12px"><span class="badge info">本板块更新：2026-12-23</span></div>
         </div>
       </div>
 
@@ -1246,7 +1252,7 @@ python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test
         <a class="doc" href="../docs/architecture/README.md"><div><b>架构可视化</b><span>规划执行链与整个系统的最新静态视图</span></div><em>→</em></a>
         <a class="doc" href="../subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/README.md"><div><b>two_floor_nav 场景说明</b><span>世界/地图/tasks/apps/执行命令与维护</span></div><em>→</em></a>
         <a class="doc" href="../subprojects/simulation/ws/src/gazebo_sim/README.md"><div><b>Gazebo 仿真包</b><span>世界、launch、传感器与资产说明</span></div><em>→</em></a>
-        <a class="doc" href="../subprojects/console/console/README.md"><div><b>3D 任务台</b><span>固定任务、自由场景、R5 面板与接口边界</span></div><em>→</em></a>
+        <a class="doc" href="../subprojects/console/console/README.md"><div><b>3D 任务台</b><span>固定任务、自由场景、手动建图/遥控、停止接口、R5 面板与边界</span></div><em>→</em></a>
         <a class="doc" href="../tooling/build/README.md"><div><b>目标构建</b><span>robot/x86_sim profiles、依赖闭包与生成空间</span></div><em>→</em></a>
         <a class="doc" href="../docker/README.md"><div><b>Docker 环境手册</b><span>构建、仿真命令、GUI、Foxglove 与排障</span></div><em>→</em></a>
         <a class="doc" href="../docker/foxglove/README.md"><div><b>Foxglove 布局与连接</b><span>rosbridge、话题表与布局模板</span></div><em>→</em></a>
@@ -1261,7 +1267,7 @@ python3 -B subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/test
   <div class="wrap foot">
     <div>
       ros1-slam · 四足机器人 SLAM 与自主导航开发仓 · ROS1 Noetic
-      <br>页面更新：2026-12-22 · 现行路线：v9.1 · 当前切片：T-20261221-04（x86 仿真 scoped） · 真机/ARM/M20：NOT_RUN
+      <br>页面更新：2026-12-23 · 现行路线：v9.1 · 当前切片：T-20261223-06～09 / T-20261221-04（x86 仿真 scoped） · 真机/ARM/M20：NOT_RUN
     </div>
     <div>
       本页为静态介绍，不连接运行中的 ROS。<br>当前计划、进度与证据以仓库 note/计划书v9.1 与 note/进度 为准；过期即改。

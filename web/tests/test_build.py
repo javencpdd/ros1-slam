@@ -142,6 +142,15 @@ class BuildTests(unittest.TestCase):
             build.design_check(empty)
         self.assertEqual(build.design_check(ROOT), 'ok')
 
+    def test_index_progress_sync(self):
+        text = (ROOT / 'web' / 'index.html').read_text(encoding='utf-8')
+        for snippet in ('2026-12-23', 'T-20261223-06～09', 'mapping_mux',
+                        'sim_mapping_auto', '/api/teleop/*', '停止按钮',
+                        'E_LOCAL_NO_ROUTE', 'upper_detour'):
+            self.assertIn(snippet, text)
+        self.assertNotIn('--case blocked', text)
+        self.assertNotIn('四用例', text)
+
     def test_serve_built_dist(self):
         build.build(ROOT, self.cfg, self.out)
         handler = functools.partial(serve.Handler, directory=str(self.out))

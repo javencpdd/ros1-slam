@@ -1,5 +1,10 @@
 # 项目介绍网页（纯文档面）
 
+> 2026-12-23：官网全版块核对并同步 T-20261223-01～09 进度：新增快照/心跳实时评价（T-01～05）、SCAN 异步 pending 修复（T-06）、
+> Console 自由建图仅手动遥控 + 固定自动建图 + 后端安全 mux 遥控（T-07）、固定/自由任务停止接口与按钮（T-08）、
+> local_native 首次 live pending 暂存重验/就绪门/fail-fast（T-09），并更新 Console 场景/世界清理边界与 R4-05 本地出口状态。
+> 页面仅同步 x86 仿真与本地受控进度；formal、真机、ARM、M20 与 R5-01 出口判定保持 NOT_RUN/未达，不发布公网。
+>
 > 2026-12-22：FAR / SCAN-BT / P4 HDL suite 及其 launch/脚本已退役清理（`b7150bac` + `06ad7450`）；
 > Console 场景目录当前仅保留 `two_floor`（support/pct × local_native/scan_planner）与 `p4_hdl`（support-only）；
 > `mode_sim_bt.launch` 已固定 support，不再接受 `global_backend` 参数。
@@ -16,7 +21,7 @@
 
 [`index.html`](index.html) 是无构建步骤的静态项目介绍页，使用本目录 `assets/` 的图片/GIF/SVG。顶部导航以 hash 切换 `main .page`，可直接分享 `/web/#status`、`/web/#nav3d` 等地址。页面只展示资料，不连接 ROS 或控制机器人。
 
-多层 Gazebo 交互式 3D 导航测试流程位于 `index.html` 的 `#two-floor-interactive`（从 `#sim` 的交互导航标签进入）。当前页面按 v9.1/2026-12-22 口径展示离线自检、唯一窗口登记、原预检、RViz Publish Point、停止退净与结果判读；two_floor_nav 现为单级 0.11 m/上层 1.1 m 几何，T-04 给出 x86 仿真 scoped 8/8 到达实验，旧 0.16 m 几何的 4/4 仅作为历史口径；命令真源以仓内场景 README 为准。
+多层 Gazebo 交互式 3D 导航测试流程位于 `index.html` 的 `#two-floor-interactive`（从 `#sim` 的交互导航标签进入）。当前页面按 v9.1/2026-12-23 口径展示离线自检、唯一窗口登记、原预检、RViz Publish Point、停止退净与结果判读；two_floor_nav 现为单级 0.11 m/上层 1.1 m 几何，当前用例为 upstairs/downstairs/upper_detour（blocked 已清退）；T-04 给出 x86 仿真 scoped 8/8 到达实验，T-09 后 upstairs 到达 26.791 s、upper_detour 以既有安全几何 E_LOCAL_NO_ROUTE fail-fast；旧 0.16 m 几何的 4/4 仅作为历史口径；命令真源以仓内场景 README 为准。
 
 ## 宿主 MuJoCo AI 策略演示
 
@@ -118,15 +123,15 @@ python3 web/serve.py --root web/dist # 只服务构建产物，/note/ 与源码�
 ```
 
 - 白名单当前覆盖：站点页与 `web/assets/`、根 README、`docs/**/*.md`、`docker/`、`tooling/`、`ws/src/**/*.md`、`subprojects/simulation/ws/src/**/*.md`；`*.py`、测试、`.env`/密钥类与 `.git` 拒绝。
-- 白名单与发布环境属 OPN-08 待签事项；签发前只在本地/离线构建与浏览，不对公网发布。
-- 回归：`python3 web/tests/test_build.py`（8 项：确定性、manifest 校验、缺必需项保旧、篡改检出、符号链接拒绝、deny 跳过、配置越界拒绝、`--root dist` 离线服务）。
+- 白名单与发布环境属 OPN-08；2026-12-07 已签发（A+B+C+D，限本地交付），不对外公网发布。
+- 回归：`python3 web/tests/test_build.py`（确定性、manifest 校验、缺必需项保旧、篡改检出、符号链接拒绝、deny 跳过、配置越界拒绝、`--root dist` 离线服务等；当前 15 项含 12-23 同步守卫，`test_design_gate_failure_blocks` 受既有设计基线正文漂移影响为基线红）。
 
 ## 发布门禁与验收报告页（2026-12-07）
 
 - `build.py` 默认先跑 `scripts/ops/verify_design_baseline.py`，设计基线漂移即拒绝构建（`--no-design-check` 仅供离线调试）。
 - `web/reports.json` 为验收报告数据集：每条须有真实 `l1_ref` 且正文绑定 `commit`；`formal PASS` 校验 `passed==checks`；`local` 报告必须有非空 `not_run`，否则构建失败。
 - 构建生成 `reports/index.html`（确定性、无脚本），与资产同 manifest 计入 sha256；首页导航新增“验收报告”入口。
-- 回归：`python3 web/tests/test_build.py`（12 项，含伪造 formal、缺 NOT_RUN、设计门禁失败）。
+- 回归：`python3 web/tests/test_build.py`（当前 15 项，含伪造 formal、缺 NOT_RUN、设计门禁失败）。
 
 ## 可访问性门禁（2026-12-07）
 
