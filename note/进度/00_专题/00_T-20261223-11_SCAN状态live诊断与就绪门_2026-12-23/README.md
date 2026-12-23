@@ -57,8 +57,10 @@
 
 - `two_floor_upper_detour`（`pct + scan_planner`）：**本次报告的 `live terrain observation not ready before dispatch` 已修复**（门在 1.138 s 通过、scan 成功到达终点、app_runner `ok=true`）；但外层场景校验仍因既有 SCAN 短路径局部目标直线规划而失败 `planning envelope intersects upper_detour_box`，Console run_state 返回 6。该残余属于 `scan_replan_fsm.cpp` 参考路径局部目标/horizon 行为，超出本轮状态/就绪门修复面，未改安全阈值、未用延时、未切规划器；建议另案评估（如参考路径分段跟踪或调整局部目标选择）后再宣告该用例通过。
 - 真机与 ARM **NOT_RUN**；不 push；仅本地提交。既有无关改动 `navigation/platform/nav_bt/trees/navigate_with_planner.xml` 与 `docs/architecture/` 未触碰、未入库。
-- 文档门禁基线（新 note 暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 80（既有 79 + 本专题 README 1 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 5 组（既有）；未修改既有基线。
+- 文档门禁基线（新 note 与 L1 报告暂存后重跑，日志见 `evidence/tests/docs_check.txt`、`docs_lint.txt`）：`docs --check` rc=5，仅既有 `note/索引/计划书代际对照.md` 过期；`lint` rc=5，断链 51（既有）/ 孤儿 81（既有 79 + 本专题 README 与 L1 报告 2 份未建入口）/ 戳失真 33（既有）/ 空件 0 / 同名 5 组（既有；`L1_独立复核报告.md` 组 17）；未修改既有基线。
 
 ## 6. 独立 L1 复核
 
-待独立本地子代理复核后归档报告并回填本节。
+- Round1（`L1_独立复核报告.md`，复核对象提交 `04191260`；复核单元 `independent-l1-subagent-T-20261223-11-r1`，会话 `review-T-20261223-11-r1`）：**PASS**（无阻断项）。独立核对提交作用域/ACL/无 note 可执行件、`live_diagnostics` fail-closed 与状态发布唯一性、`_block(cancel_live=False)` 仅限 route/goal 缺失、真实故障/取消/换路仍取消 pending 并以 epoch 失效、同步/异步/legacy 评价耗时与错误留痕；独立重跑 traversability 110 tests OK、platform 6+1 tests OK、`py_compile` rc=0，源码/commit/blob/容器安装副本哈希一致 `95ffd997...e33bf`；独立解析盘上 trace 复算 upper_detour/upstairs/失败基线与 README 数字逐项一致；确认 README 如实披露 `upper_detour` 外层校验残余、未放宽安全门槛/未加固定延时/未切规划器、真机与 ARM NOT_RUN、不 push。
+- 非阻断观察（详见报告）：每 100Hz 状态重复函数内模块导入查找；`missing_route_or_goal` 对早期地图不匹配场景也选择不取消 pending（`on_map` 失败另有 latch/epoch 失效缓解）；评价非 ready 时 subreason 优先评价 reason；legacy/诊断降级分支无新增专项断言；专题目录默认 ACL 为 r-x（新增文件已逐个显式 `user:ros1-slam:rwx` 且 664/775）。
+- 残余保持：`two_floor_upper_detour`（`pct + scan_planner`）外层校验失败 `planning envelope intersects upper_detour_box` 属既有 SCAN 短路径局部目标直线规划，需另案评估；本卡修复的就绪门超时已有通过证据。
