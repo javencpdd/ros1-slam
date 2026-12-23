@@ -1,0 +1,62 @@
+{
+  "run_id": "run-20261223-231226-6dfc69",
+  "trace_sha256": "ab03e33d56edeaf19d4d781e6eb2a2880716e97120875c6c4d60b394d0b5a586",
+  "event_counts": {
+    "pose": 951,
+    "clock": 387,
+    "gazebo_model": 927,
+    "command": 942,
+    "local_status": 1055,
+    "global_status": 2,
+    "global_path": 2,
+    "local_trajectory": 2
+  },
+  "model_samples": 927,
+  "pose_samples": 951,
+  "command_samples": 942,
+  "status_reason_counts": {
+    "E_TRAV_MAP_MISMATCH": 8,
+    "E_TRAV_ROUTE_MISSING": 157,
+    "E_TRAV_LIVE_HOLD": 38,
+    "E_LOCAL_ACTUAL_TRAJECTORY": 9,
+    "track": 804,
+    "arrived": 39
+  },
+  "first_pose": [
+    -4.5,
+    -3.0,
+    1.1
+  ],
+  "last_pose": [
+    -6.887977980664751,
+    -2.857686375402903,
+    1.1
+  ],
+  "first_model": [
+    -4.5,
+    -3.0,
+    1.4000000000000001
+  ],
+  "last_model": [
+    -6.887977980664751,
+    -2.857686375402903,
+    1.4000000000000001
+  ],
+  "model_inside_box_count": 0,
+  "model_inside_box_first": null,
+  "pose_inside_box_count": 0,
+  "max_abs_cmd_linear": 0.39197467426542737,
+  "nonzero_command_samples": 751,
+  "box": [
+    [
+      -6,
+      -3.4,
+      1.1
+    ],
+    [
+      -5.5,
+      -2.6,
+      2.0
+    ]
+  ]
+}
