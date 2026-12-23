@@ -1407,7 +1407,8 @@
   // Browser never writes ROS directly: teleop/estop go through the console
   // agent HTTP API, which validates the active manual free-mapping run and
   // publishes to the safety mux app/estop topics via rosbridge.
-  let teleopSeq = 0;
+  // 时间基线序号，页面刷新/多标签重开不会回退到 1 而被后端当旧包忽略。
+  let teleopSeq = Date.now() * 1000;
   let teleopLastError = '';
   let teleopLastErrorAt = 0;
   function teleopRunId() {
@@ -1459,7 +1460,16 @@
     teleopSeq += 1;
     return postTeleop('/api/teleop/cmd',
                        { run_id: runId, linear: v, angular: w, seq: teleopSeq })
-      .then(() => { updateTeleopSession(); return true; })
+      .then((payload) => {
+        if (payload.ignored) {
+          stopTeleop(false);
+          if (el.deadman) el.deadman.textContent = '遥控序号过期';
+          noteTeleopError('遥控序号过期（页面已刷新或多标签），请重试或刷新页面');
+          return false;
+        }
+        updateTeleopSession();
+        return true;
+      })
       .catch((error) => { noteTeleopError(error.message); return false; });
   }
   function publishEstop(on) {

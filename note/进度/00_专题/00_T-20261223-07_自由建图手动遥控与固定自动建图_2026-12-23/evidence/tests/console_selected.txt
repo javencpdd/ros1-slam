@@ -1,4 +1,7 @@
-..................[agent] "GET /api/teleop/status HTTP/1.1" 200 -
+test_command_validation_seq_and_limits (test_teleop.TeleopControllerTest) ... ok
+test_deadman_estop_and_reset (test_teleop.TeleopControllerTest) ... ok
+test_reset_without_activity_is_silent (test_teleop.TeleopControllerTest) ... ok
+test_http_teleop_flow_estop_and_stop_reset (test_teleop.TeleopHttpTest) ... [agent] "GET /api/teleop/status HTTP/1.1" 200 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 400 -
@@ -10,15 +13,71 @@
 [agent] "POST /api/tasks/runs/run-manual-teleop-01/stop HTTP/1.1" 202 -
 [agent] "GET /api/teleop/status HTTP/1.1" 200 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
-.[agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+ok
+test_http_teleop_rejects_inactive_and_bad_requests (test_teleop.TeleopHttpTest) ... [agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
 [agent] "POST /api/teleop/estop HTTP/1.1" 409 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 403 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 415 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 400 -
 [agent] "POST /api/teleop/unknown HTTP/1.1" 404 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
-....................................
+ok
+test_http_teleop_reloaded_page_high_seq_accepted (test_teleop.TeleopHttpTest) ... [agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+ok
+test_invalid_tool_rejected_and_stack_endpoints_removed (test_sim_tools.SimToolApiTest) ... ok
+test_catalog_tools_cover_removed_capabilities (test_sim_tools.SimToolExecutionTest) ... ok
+test_failure_still_stops_and_reports (test_sim_tools.SimToolExecutionTest) ... ok
+test_launch_sim_tool_task_writes_run_state (test_sim_tools.SimToolExecutionTest) ... ok
+test_manual_mapping_wait_and_validation (test_sim_tools.SimToolExecutionTest) ... ok
+test_mapping_auto_only_for_corridor_worlds (test_sim_tools.SimToolExecutionTest) ... ok
+test_mapping_auto_order_with_optional_tools (test_sim_tools.SimToolExecutionTest) ... ok
+test_tool_validation_rejects_real_support_and_bad_duration (test_sim_tools.SimToolExecutionTest) ... ok
+test_current_stacks_pass_whitelist (test_agent_contract.AgentStackValidationTest) ... ok
+test_shell_metacharacters_rejected (test_agent_contract.AgentStackValidationTest) ... ok
+test_unexpected_container_rejected (test_agent_contract.AgentStackValidationTest) ... ok
+test_dependency_cycle_rejected (test_agent_contract.ClientIdentityTest) ... ok
+test_dependent_stop_order (test_agent_contract.ClientIdentityTest) ... ok
+test_estimator_and_internal_tool_surface (test_agent_contract.ClientIdentityTest) ... ok
+test_lan_is_remote (test_agent_contract.ClientIdentityTest) ... ok
+test_local_sources (test_agent_contract.ClientIdentityTest) ... ok
+test_no_local_only_or_public_stack_routes (test_agent_contract.ClientIdentityTest) ... ok
+test_pid_match_declared (test_agent_contract.ClientIdentityTest) ... ok
+test_build_stack_command_whitelist (test_agent_contract.StackWhitelistTest) ... ok
+test_consolidated_world_surface (test_agent_contract.StackWhitelistTest) ... ok
+test_dependency_and_master (test_agent_contract.StackWhitelistTest) ... ok
+test_internal_x86_simulation_tools (test_agent_contract.StackWhitelistTest) ... ok
+test_no_real_robot_or_formal_names (test_agent_contract.StackWhitelistTest) ... ok
+test_world_choices_exist (test_agent_contract.StackWhitelistTest) ... ok
+test_api_dispatch_negative_controls_and_run_detail_with_live (test_console_tasks_api.TestTasksApiTest) ... ok
+test_catalog_lists_flat_fixed_tasks_and_free_catalog (test_console_tasks_api.TestTasksApiTest) ... ok
+test_command_builder_adds_initial_goal_pose_and_live_metadata (test_console_tasks_api.TestTasksApiTest) ... ok
+test_dispatch_test_task_delegates_scenario_and_r5 (test_console_tasks_api.TestTasksApiTest) ... ok
+test_free_navigation_mapping_localization_are_fixed_gazebo_bindings (test_console_tasks_api.TestTasksApiTest) ... ok
+test_prepare_fixed_and_free_simulation_tools (test_console_tasks_api.TestTasksApiTest) ... ok
+test_prepare_fixed_r5 (test_console_tasks_api.TestTasksApiTest) ... ok
+test_prepare_fixed_two_floor_uses_bt_and_only_declared_params (test_console_tasks_api.TestTasksApiTest) ... ok
+test_prepare_free_scenario_by_names_and_ids (test_console_tasks_api.TestTasksApiTest) ... ok
+test_prepare_rejects_bad_requests (test_console_tasks_api.TestTasksApiTest) ... ok
+test_prepare_two_floor_scan_local (test_console_tasks_api.TestTasksApiTest) ... ok
+test_audit_jsonl_fields_and_mode (test_tasks_api.TasksApiTest) ... ok
+test_cancel_marks_task_and_queue (test_tasks_api.TasksApiTest) ... ok
+test_content_type_enforced (test_tasks_api.TasksApiTest) ... ok
+test_cross_origin_write_refused_and_no_wildcard (test_tasks_api.TasksApiTest) ... ok
+test_executor_dry_run_consumes_queue (test_tasks_api.TasksApiTest) ... ok
+test_idempotent_submit_and_conflict (test_tasks_api.TasksApiTest) ... ok
+test_invalid_tasks_rejected (test_tasks_api.TasksApiTest) ... ok
+test_remote_classification_is_informational_only (test_tasks_api.TasksApiTest) ... ok
+test_teleop_direct_write_disabled (test_tasks_api.TasksApiTest) ... ok
+test_xff_header_ignored (test_tasks_api.TasksApiTest) ... ok
+test_css_has_new_feature_styles (test_console_ui_features.ConsoleUiFeatureTests) ... ok
+test_fixed_and_free_entries_are_separated_and_bt_tree_in_gazebo (test_console_ui_features.ConsoleUiFeatureTests) ... ok
+test_js_wires_new_agent_endpoints_and_tab (test_console_ui_features.ConsoleUiFeatureTests) ... ok
+test_route_sample_is_planned_topology_without_fake_capability (test_console_ui_features.ConsoleUiFeatureTests) ... ok
+test_tabs_cover_all_panels_and_new_features (test_console_ui_features.ConsoleUiFeatureTests) ... ok
+
 ----------------------------------------------------------------------
-Ran 55 tests in 3.306s
+Ran 56 tests in 4.008s
 
 OK

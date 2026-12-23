@@ -164,6 +164,9 @@ class TeleopControllerTest(unittest.TestCase):
             {'topic': teleop.APP_TOPIC, 'linear': 0.3, 'angular': -0.4}])
         stale = self.controller.command('run-ok', 0.9, 0.0, seq=1)
         self.assertTrue(stale['ignored'])
+        self.assertTrue(stale['stale_seq'])
+        self.assertEqual(stale['last_seq'], 1)
+        self.assertEqual(self.controller.status()['last_seq'], 1)
         self.assertEqual(len(self.events.events), 1)
         self.controller.command('run-ok', 0.0, 0.0, seq=2)
         self.assertEqual(self.events.events[-1]['topic'], teleop.APP_TOPIC)
@@ -312,6 +315,8 @@ class TeleopHttpTest(unittest.TestCase):
         code, payload = self._cmd(0.9, 0.0, 1)
         self.assertEqual(code, 200, payload)
         self.assertTrue(payload['ignored'])
+        self.assertTrue(payload['stale_seq'])
+        self.assertEqual(payload['last_seq'], 1)
         time.sleep(0.05)
         self.assertEqual(len(self.ros.publishes(teleop.APP_TOPIC)), 1)
         code, payload = self._cmd(1.5, 0.0, 2)
@@ -347,6 +352,7 @@ class TeleopHttpTest(unittest.TestCase):
             'POST', self.base + '/api/tasks/runs/' + self.RUN_ID + '/stop', {})
         self.assertEqual(code, 202, payload)
         self.assertTrue(agent.TOOL_STOP_EVENTS[self.RUN_ID].is_set())
+        self.assertTrue(json.loads(self.state_path.read_text(encoding='utf-8'))['stop_requested'])
         code, status = request('GET', self.base + '/api/teleop/status')
         self.assertEqual(code, 200)
         self.assertFalse(status['active'])
@@ -354,6 +360,18 @@ class TeleopHttpTest(unittest.TestCase):
         self.assertFalse(status['estop_latched'])
         code, payload = self._cmd(0.2, 0.0, 5)
         self.assertEqual(code, 409, payload)
+
+    def test_http_teleop_reloaded_page_high_seq_accepted(self):
+        code, payload = self._cmd(0.1, 0.0, 1)
+        self.assertEqual(code, 200, payload)
+        reload_seq = 1798015000 * 1000 + 1
+        code, payload = self._cmd(0.2, 0.0, reload_seq)
+        self.assertEqual(code, 200, payload)
+        self.assertFalse(payload['ignored'])
+        code, payload = self._cmd(0.3, 0.0, 1)
+        self.assertEqual(code, 200, payload)
+        self.assertTrue(payload['ignored'])
+        self.assertEqual(payload['last_seq'], reload_seq)
 
     def test_http_teleop_rejects_inactive_and_bad_requests(self):
         code, payload = self._cmd(0.2, 0.0, 1, run_id='run-missing-0001')

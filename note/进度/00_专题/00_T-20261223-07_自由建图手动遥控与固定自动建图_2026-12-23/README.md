@@ -30,11 +30,11 @@
   - `_prepare_free_mapping()` 强制 `manual=true`、拒绝 `manual=false`；`FREE_MAPPING_FIELDS` 移除 `duration_s`，携带 `duration_s` 直接拒绝（extra field）。
 - `subprojects/console/console/teleop.py`（新增）
   - `RosbridgePublisher`：仅用标准库实现最小 WebSocket 客户端（握手、掩码帧、文本 publish、ping/pong、断线标记），首次发布先 `advertise` `/robot/teleop/app_cmd_vel` 与 `/robot/safety/estop_cmd_vel`（`geometry_msgs/Twist`）；
-  - `TeleopController`：要求活跃手动自由建图 `run_id`（由 agent 注入回调）；校验数值/有限性/限幅（`v≤1.0 m/s`、`ω≤1.0 rad/s`）与单调 `seq`（旧序号忽略）；`estop` 锁存并发布急停/ app 零速，锁存期间拒绝非零命令；`tick()` 在急停时每 100 ms 续发急停零速、普通非零命令超过 deadman 0.5 s 自动发 app 零速；`reset()` 发布零速并清锁存/序号。
+  - `TeleopController`：要求活跃手动自由建图 `run_id`（由 agent 注入回调）；校验数值/有限性/限幅（`v≤1.0 m/s`、`ω≤1.0 rad/s`）与单调 `seq`（旧序号忽略并返回 `stale_seq/last_seq`）；`estop` 锁存并发布急停/ app 零速，锁存期间拒绝非零命令；`tick()` 在急停时每 100 ms 续发急停零速、普通非零命令超过 deadman 0.5 s 自动发 app 零速；`reset()` 发布零速并清锁存/序号。
 - `subprojects/console/console/agent.py`
   - 全局 `TELEOP_PUBLISHER`/`TELEOP`；`active_manual_mapping_run()` 只认 `scenario=sim_tool, tool=mapping_save, manual=true, task_kind=free_mapping, status in starting/running, 未 stop_requested` 且存在于 `TOOL_RUNS`/`TOOL_STOP_EVENTS` 的运行；
   - `GET /api/teleop/status`；`POST /api/teleop/cmd`（`run_id/linear/angular/seq`）；`POST /api/teleop/estop`（`run_id/on`），均走既有同源校验 + `Content-Type=application/json` 校验；急停动作写审计；
-  - `POST /api/tasks/runs/<run_id>/stop` 在置停止事件前调用 `TELEOP.reset(run_id)`（发零速/清锁存）；worker `finally` 对 manual `mapping_save` 再复位；`main()` 启动 100 ms 的 `TELEOP.tick()` 后台线程；
+  - `POST /api/tasks/runs/<run_id>/stop` 先在 `SCENARIO_LOCK` 内写 `stop_requested=true` 使后续命令立即失去活跃运行资格，再调用 `TELEOP.reset(run_id)`（发零速/清锁存）并置停止事件；worker `finally` 对 manual `mapping_save` 再复位；`main()` 启动 100 ms 的 `TELEOP.tick()` 后台线程；
   - worker PCD 归档条件扩展为 `mapping_save` 与 `mapping_auto`；launch state 记录 `world` 与 `teleop_capable`；
   - `/api/whoami` capabilities：`teleop: true, teleop_transport: 'backend-http->rosbridge'`，说明浏览器直写 ROS 仍禁用、遥控仅后端中介且限手动自由建图。
 - `subprojects/console/console/ui/assets/console/console.js` & `ui/console.html`
@@ -42,6 +42,9 @@
   - 仅当 `freeMappingState.manualActive` 时允许遥控；状态 pill `teleop-status` 显示「需先开始手动建图 / 手动建图可遥控 / 急停锁存」；运行结束/停止自动清本地锁存与遥控状态；
   - 自由建图卡片移除手动/定时勾选与时长输入；开始按钮「开始建图（手动遥控）」；说明改写为 `sim_m1 + mapping_save + mapping_mux` 手动遥控、不启动 `mapping_drive`、自动建图去①固定任务 `sim_mapping_auto`；遥控卡片说明后端 HTTP→rosbridge→安全 mux；
   - 页面文案/状态与 `README.md`、`check_console.sh`（py_compile 增加 `teleop.py`）同步。
+- 复核后加固（round2）：
+  - 遥控前端 `teleopSeq` 改为以 `Date.now()*1000` 为基线，页面刷新/多标签重开不会从 1 回退被后端当作旧包静默忽略；后端旧序号响应带 `stale_seq/last_seq`，UI 显示「遥控序号过期（页面已刷新或多标签）」并停止保持；新增 HTTP 端到端重载高序号测试（`test_http_teleop_reloaded_page_high_seq_accepted`）；
+  - 停止接口调整为先写 `stop_requested` 再复位遥控/置事件，消除复位后到置标志前接受新非零命令的竞态（端到端停止测试新增 `stop_requested=true` 断言）。
 - 测试更新/新增：
   - `test_sim_tools.py`、`test_console_tasks_api.py`、`test_agent_contract.py`、`test_tasks_api.py`、`test_console_ui_features.py`、`test_tasks.py`、`test_mission_events.js` 按新接口/栈契约更新；
   - 新增 `subprojects/console/console/test_teleop.py`：`TeleopController` 单测（活跃运行门禁、限幅/类型/seq、deadman、急停锁存与续发、reset 静默/零速）；`FakeRosbridgeServer` 最小 WS 服务 + 同进程 agent HTTP 端到端（advertise、publish 内容、旧 seq 忽略、超限 400、急停 409/续发、解锁恢复、停止运行复位清锁存、跨源 403、错 Content-Type 415、失效运行 409）。
@@ -50,8 +53,8 @@
 
 | 套件 | 结果 | 日志 |
 | --- | --- | --- |
-| 受影响 6 个 Python 套件（含新增 `test_teleop`） | **55 tests OK**, rc=0（2.994 s） | `evidence/tests/console_selected.txt` |
-| Console 全量 unittest discover | **122 tests, 1 error**（1 error 为 `test_executor_ros` 导入 `rospy` 失败：宿主 Python 无 ROS，既有环境限制；其余 121 项通过） | `evidence/tests/console_discovery.txt` |
+| 受影响 6 个 Python 套件（含新增 `test_teleop`） | **56 tests OK**, rc=0（4.008 s） | `evidence/tests/console_selected.txt` |
+| Console 全量 unittest discover | **123 tests, 1 error**（1 error 为 `test_executor_ros` 导入 `rospy` 失败：宿主 Python 无 ROS，既有环境限制；其余 122 项通过） | `evidence/tests/console_discovery.txt` |
 | `node test_mission_events.js` | ALL PASS（0 failures） | `evidence/tests/test_mission_events.txt` |
 | `bash subprojects/console/console/check_console.sh` | ALL PASS（含新 `teleop.py` 语法、UI/API/任务目录 health） | `evidence/tests/check_console.txt` |
 

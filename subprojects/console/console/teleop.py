@@ -279,7 +279,8 @@ class TeleopController:
             if self._estop_latched and (linear != 0.0 or angular != 0.0):
                 raise TeleopError(409, 'estop latched')
             if seq is not None and self._last_seq is not None and seq <= self._last_seq:
-                return {'ok': True, 'ignored': True, 'run_id': run_id,
+                return {'ok': True, 'ignored': True, 'stale_seq': True,
+                        'run_id': run_id, 'last_seq': self._last_seq,
                         'estop_latched': self._estop_latched}
             self._publish(APP_TOPIC, linear, angular)
             if seq is not None:
@@ -369,5 +370,6 @@ class TeleopController:
                 'last_linear': self._last_linear,
                 'last_angular': self._last_angular,
                 'last_command_at': self._last_command_at,
+                'last_seq': self._last_seq,
                 'last_error': self._last_error,
             }

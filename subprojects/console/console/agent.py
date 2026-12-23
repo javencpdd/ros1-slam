@@ -2114,8 +2114,6 @@ class Handler(BaseHTTPRequestHandler):
                 if event is None:
                     self._json(409, {'ok': False, 'error': 'manual mapping run is not active'})
                     return
-                reset_teleop_for_run(run_id)
-                event.set()
                 with SCENARIO_LOCK:
                     latest = _read_scenario_state(run_id) or state
                     latest['stop_requested'] = True
@@ -2123,6 +2121,8 @@ class Handler(BaseHTTPRequestHandler):
                     path = _scenario_state_path(run_id)
                     if path is not None:
                         capability.write_json_atomic(path, latest)
+                reset_teleop_for_run(run_id)
+                event.set()
                 audit_json(self.client_address[0], 'tool_stop', key='', result='ok',
                            detail=run_id)
                 self._json(202, {'ok': True, 'stopping': True, 'run': latest})

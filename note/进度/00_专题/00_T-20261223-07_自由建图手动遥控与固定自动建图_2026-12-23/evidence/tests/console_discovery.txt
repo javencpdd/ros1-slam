@@ -17,6 +17,9 @@
 [agent] "POST /api/teleop/cmd HTTP/1.1" 400 -
 [agent] "POST /api/teleop/unknown HTTP/1.1" 404 -
 [agent] "POST /api/teleop/cmd HTTP/1.1" 409 -
+.[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
+[agent] "POST /api/teleop/cmd HTTP/1.1" 200 -
 .
 ======================================================================
 ERROR: test_executor_ros (unittest.loader._FailedTest)
@@ -33,6 +36,6 @@ ModuleNotFoundError: No module named 'rospy'
 
 
 ----------------------------------------------------------------------
-Ran 122 tests in 16.014s
+Ran 123 tests in 15.666s
 
 FAILED (errors=1)
