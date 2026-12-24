@@ -98,3 +98,10 @@
 - Bridge 任务 `T-20261225-09`，generation 1，范围是全量回归并将结果记入本计划。
 - 在 T04–T07 修复落地后运行默认入口 `python3 scripts/dev/dev.py test`，实际执行 `navigation/platform/nav_platform` 的 unittest discover，`Ran 531 tests in 24.731s`，结果 `OK`，入口 rc=0。初始平台基线的 4 failures / 5 errors 已在对应切片清零。
 - 测试输出还报告两条来自 `navigation/platform/nav_platform/framework/tests/test_capability_selection.py` 的 `ResourceWarning`，都由测试源码直接 `io.open(...).read()` 触发。它们没有导致测试失败，作为单独测试资源清理事项跟进，不与 531 项通过结果混记。
+
+### capability_selection 测试资源告警清理
+
+- Bridge 任务 `T-20261225-10`，generation 1。局部复现收集 22 项并通过，但在两处源码检查上各出现一条 `ResourceWarning`，原因是 `io.open(...).read()` 未关闭句柄。
+- 将这两处改为 `Path.read_text(encoding='utf-8')`。`io` 保留给同文件中使用上下文管理器的 `_graph_files()` 读取逻辑。
+- 局部回归 `python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_capability_selection.py` 收集 22 项，`OK`，rc=0 且无警告；默认全量 `python3 scripts/dev/dev.py test` 收集 531 项，`OK`，rc=0 且无 `ResourceWarning`。
+- `git diff --check` rc=0。`docs --check` rc=5，仍只有既有过期索引 `note/索引/计划书代际对照.md`；`lint` rc=5，断链 51、孤儿 100、戳失真 33、空件 0、同名 5 组，与先前记录的仓库基线一致。

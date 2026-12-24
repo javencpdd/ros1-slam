@@ -130,12 +130,12 @@ class BackendCleanlinessTests(unittest.TestCase):
                  'support_surface_node', 'Twist', '/cmd_vel')
 
     def test_bt_source_has_no_backend_names_or_speed_publishing(self):
-        code = strip_cpp_comments(io.open(BT_SOURCE, encoding='utf-8').read())
+        code = strip_cpp_comments(Path(BT_SOURCE).read_text(encoding='utf-8'))
         hits = [token for token in self.FORBIDDEN if token in code]
         self.assertEqual(hits, [], 'BT 核心仍持有后端名称/速度话题：%s' % hits)
 
     def test_mission_helper_has_no_backend_names(self):
-        code = io.open(MISSION_SOURCE, encoding='utf-8').read()
+        code = Path(MISSION_SOURCE).read_text(encoding='utf-8')
         hits = [token for token in self.FORBIDDEN if token in code]
         self.assertEqual(hits, [], 'Mission 辅助仍持有后端名称：%s' % hits)
 
