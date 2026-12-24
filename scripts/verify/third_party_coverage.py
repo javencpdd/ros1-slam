@@ -5,13 +5,13 @@
 覆盖面。基线只覆盖 2026-10-08 的 SCAN 五包 49 件；之后整包接入 elevation_mapping 与
 message_logger（0fb03fa9），树长到 139 件，该条件恒红且不构成任何完整性结论。
 2026-12-17（T-20261217-05）SCAN 五包已内迁 navigation/algorithms/planning/local/3d/scan_planner/
-并在仓内校验 49 件基线；仓外 30_3rd 树现仅余 elevation_mapping 与 message_logger 两项。
+并在仓内校验 49 件历史基线；当前 `navigation/vendored/30_3rd` 保留 elevation_mapping 与 message_logger。
 
 本件的判据只有一条：**未纳入基线的顶层包集合 == 登记件里的集合**（双向，多登记也算错）。
 完整性（基线 49 件逐字节全等）仍由调用方用 sha256sum -c 单独判，不经本件。
 
 用法：
-  third_party_coverage.py --tree "$ROS1_SLAM_THIRD_PARTY_ROOT/vendored/30_3rd" \\
+  third_party_coverage.py --tree navigation/vendored/30_3rd \\
       --baseline note/进度/v7/S1/SCAN集成/证据/scan_src_baseline_49.sha256 \\
       --registry scripts/verify/third_party_unbaselined.tsv
   rc=0 对表一致；rc=5 不一致；rc=9 前置缺失

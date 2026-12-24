@@ -15,8 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import third_party_coverage as cov  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TP_NAV = os.environ.get('ROS1_SLAM_THIRD_PARTY_ROOT',
-                       '/home/jack/ros1-slam-archive/third_party/navigation')
+TP_NAV = os.environ.get('ROS1_SLAM_THIRD_PARTY_ROOT', os.path.join(REPO, 'navigation'))
 TREE = os.path.join(TP_NAV, 'vendored/30_3rd')
 if not os.path.isdir(TREE):
     raise SystemExit('third_party tree missing: %s（迁出后根应就位）' % TREE)

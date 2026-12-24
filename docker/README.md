@@ -64,11 +64,10 @@ WITH_RVIZ=1 SLIM=0 docker compose --profile sim build sim
 ```bash
 cd /home/jack/ysc-code/ros1-slam
 docker buildx build -f docker/Dockerfile -t ros1-slam:noetic-sim \
-  --build-context thirdparty=/home/jack/ros1-slam-archive/third_party \
   --build-arg PROFILE=sim --build-arg WITH_RVIZ=1 .
 ```
 
-`PROFILE` 默认 `sim`，`dev` 与它使用同一仿真依赖。**`--build-context thirdparty=…` 必传**：2026-12-14 起第三方树在仓外（`navigation/vendored` 已迁出），缺该参数 builder 阶段 `COPY --from=thirdparty` 直接失败（exit 2）。`core` 或未知值在首次 apt/SDK 工作前拒绝，不能用不含 Gazebo 的镜像去构建 x86 仿真目标。Lite3 真机使用原生 Noetic 与 `target_workspace.py --target robot`，M20 尚未实现真实适配；本 Docker 入口不承担机器人部署或训练器能力验收。
+`PROFILE` 默认 `sim`，`dev` 与它使用同一仿真依赖。活动第三方 ROS 包跟踪在仓内 `navigation/vendored/`，由 `COPY navigation` 一并进入镜像，构建不需要额外 third-party context。`core` 或未知值在首次 apt/SDK 工作前拒绝，不能用不含 Gazebo 的镜像去构建 x86 仿真目标。Lite3 真机使用原生 Noetic 与 `target_workspace.py --target robot`，M20 尚未实现真实适配；本 Docker 入口不承担机器人部署或训练器能力验收。
 
 ## 三、启动、环境和日志
 

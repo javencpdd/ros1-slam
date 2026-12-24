@@ -20,6 +20,9 @@ class TargetWorkspaceTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="target-workspace-test-")
         self.addCleanup(self.temp.cleanup)
+        self.external_roots_env = mock.patch.dict(os.environ, {"ROS1_SLAM_EXTERNAL_ROOTS": ""})
+        self.external_roots_env.start()
+        self.addCleanup(self.external_roots_env.stop)
         self.root = Path(self.temp.name)
         self.ws = self.root / "ws"
         (self.ws / "src").mkdir(parents=True)
@@ -73,6 +76,22 @@ class TargetWorkspaceTests(unittest.TestCase):
             result = self.plan(navigation_source=self.root / "navigation")
         self.assertIn(str(alt_navigation.resolve()), result["extra_sources"])
         self.assertNotIn("/nonexistent/profile/root", result["extra_sources"])
+
+    def test_vendored_package_is_discovered_from_navigation_without_external_root(self):
+        navigation = self.root / "navigation"
+        package = navigation / "vendored" / "20_localization" / "fake_pkg"
+        package.mkdir(parents=True)
+        body = '<package format="3"><name>fake_pkg</name><version>0.1.0</version></package>'
+        (package / "package.xml").write_text(body)
+        (package / "package_ROS1.xml").write_text(body)
+        self.config["manifest_overrides"] = {
+            "navigation/vendored/20_localization/fake_pkg": "package_ROS1.xml"}
+        self.config["targets"]["robot"]["roots"] = ["app", "fake_pkg"]
+        result = self.plan(navigation_source=navigation)
+        entry = next(item for item in result["packages"] if item["name"] == "fake_pkg")
+        self.assertEqual(entry["path"], str(package))
+        self.assertTrue(entry["manifest"].endswith("package_ROS1.xml"), entry)
+        self.assertEqual(result["extra_sources"], [])
 
     def test_plan_exact_transitive_closure_is_read_only_and_external_unchecked(self):
         self.pkg("unused")

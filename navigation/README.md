@@ -59,7 +59,7 @@ python3 -m pip install ./navigation/interfaces \
 | `faster_lio_adapter` | [目标目录](algorithms/mapping/faster_lio_adapter/README.md) |
 | `super_lio_adapter` | [目标目录](algorithms/mapping/super_lio_adapter/README.md)（2026-12-15 新建；输入 relay＋输出 /Odometry//cloud_registered/TF） |
 | `super_lio`（含 `basic`） | [PROVENANCE](algorithms/mapping/super_lio/PROVENANCE.md)（上游 GPLv3 原件同字节；在用算法，按 2026-12-14 主理人裁定落位 algorithms、不作存档） |
-| `localization` | [目标目录](algorithms/localization/localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 hdl_localization 已随 R4-07I-2 迁 `external://third_party/navigation/vendored/20_localization`） |
+| `localization` | [目标目录](algorithms/localization/localization/README.md)（R3-06-G7 适配层迁入；HDL 包装与状态适配，第三方 HDL 与配套定位库在 `navigation/vendored/20_localization/`） |
 | `perception` | [目标目录](algorithms/perception/perception/README.md)（R3-06-G6 按 v9.1 目标归位；w3 高程节点仍属搁置能力，不在构建闭包） |
 | `scan_planner` | [目标目录](algorithms/planning/local/3d/scan_planner/plan_manage/README.md)（上游五包 + 合并后的 SCAN 壳层） |
 | ~~`lite3_costmap_layers`~~ | 2026-11-22 退役（B 链取消）→ [archive](../archive/2026-11-22_lite3_costmap_layers/) |
@@ -80,7 +80,7 @@ python3 -m pip install ./navigation/interfaces \
 
 ## 工作边界
 
-- 第三方副本保持原件；配置与接缝优先改自研包装。历史许可例外和隔离规则见 [硬规则](../note/00_README.md)。
+- 活动第三方与上游算法源码跟踪在 `navigation/vendored/` 或各自算法域；允许为项目适配直接修改，改动原因记入对应包 `PROVENANCE.md`。SCAN 五包已在 `algorithms/planning/local/3d/scan_planner/`，Faster-LIO 已在 `algorithms/mapping/faster_lio/`，不在 `vendored/` 重复维护。协作边界见[跨工具协作契约](../note/09_跨工具协作契约.md)。
   **例外（2026-12-14 主理人裁定）**：`algorithms/mapping/super_lio/` 是在用算法、不作第三方存档，
   其原件同字节与补丁清单由该目录 [PROVENANCE.md](algorithms/mapping/super_lio/PROVENANCE.md) 单独承担。
 - 真机运动桥 `ros2qnx` 仅属于获授权的真机模式。文档导航不构成现场运行授权。

@@ -319,7 +319,7 @@ ENV WS_ROOT=/opt/ros1-slam \
     WS_DIR=/opt/ros1-slam/ws \
     JOBS=${JOBS} \
     CPATH=/opt/ros/noetic/include \
-    ROS1_SLAM_EXTERNAL_ROOTS=/opt/ros1-slam/thirdparty/navigation
+    ROS1_SLAM_THIRD_PARTY_ROOT=/opt/ros1-slam/navigation
 
 # ★ 为什么加 CPATH（2026-10-17 实测，别删）：
 #   gazebo_sim/CMakeLists.txt 只写了 find_package(gazebo REQUIRED) 和
@@ -343,12 +343,6 @@ COPY navigation ${WS_ROOT}/navigation
 #   → data/third_party_profiles；镜像不拷 data 时 install 后处理报 broken external symlinks。
 #   只拷该数据子目录（PCD/地图等运行数据仍不入镜像）。
 COPY data/third_party_profiles ${WS_ROOT}/data/third_party_profiles
-
-# ★2026-12-14（T-20261214-06）：第三方树已迁出构建上下文，经 named context `thirdparty`
-#   带入同构根 /opt/ros1-slam/thirdparty/navigation。构建必须传
-#   --build-context thirdparty=/home/jack/ros1-slam-archive/third_party；缺该参数本层直接失败。
-#   不要加 `# syntax=` 行（见本文件头部 2026-11-xx 注记：会触发联网拉 frontend）。
-COPY --from=thirdparty navigation ${WS_ROOT}/thirdparty/navigation
 
 # ★2026-11-18：仿真侧源码也要进镜像★
 #   target_workspace.py:430 把 subprojects/simulation/ws/src 作为**默认额外源**
@@ -394,7 +388,7 @@ ENV WS_ROOT=/opt/ros1-slam \
     ROS_HOME=/opt/ros1-slam/.ros \
     ROS_LOG_DIR=/opt/ros1-slam/logs \
     ROS1_MASTER_URI=http://127.0.0.1:11311 \
-    ROS1_SLAM_EXTERNAL_ROOTS=/opt/ros1-slam/thirdparty/navigation \
+    ROS1_SLAM_THIRD_PARTY_ROOT=/opt/ros1-slam/navigation \
     PYTHONNOUSERSITE=1 \
     TERM=xterm-256color
 
@@ -403,7 +397,6 @@ COPY --from=builder ${WS_DIR} ${WS_DIR}
 COPY --from=builder ${WS_ROOT}/navigation ${WS_ROOT}/navigation
 COPY --from=builder ${WS_ROOT}/data ${WS_ROOT}/data
 COPY --from=builder ${WS_ROOT}/subprojects ${WS_ROOT}/subprojects
-COPY --from=thirdparty navigation ${WS_ROOT}/thirdparty/navigation
 # Preserve the same helper/configuration in a pure image, without Compose bind mounts.
 COPY scripts/build ${WS_ROOT}/scripts/build
 COPY tooling/build ${WS_ROOT}/tooling/build

@@ -14,9 +14,9 @@ pin 清单成为跨位置核对同一棵树的最小凭据。
 移出工作树前须单独核对它们，见 `--list-untracked`。
 
 用法：
-  python3 -B scripts/verify/pin_third_party_tree.py --tree ${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored \\
+  python3 -B scripts/verify/pin_third_party_tree.py --tree navigation/vendored \\
       --out note/进度/00_专题/<专题>/baseline_sha256.tsv
-  python3 -B scripts/verify/pin_third_party_tree.py --tree ${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored \\
+  python3 -B scripts/verify/pin_third_party_tree.py --tree navigation/vendored \\
       --verify note/进度/00_专题/<专题>/baseline_sha256.tsv
   rc=0 一致；rc=5 不一致；rc=9 前置缺失（树/清单不存在、不是 git 仓）
 """
