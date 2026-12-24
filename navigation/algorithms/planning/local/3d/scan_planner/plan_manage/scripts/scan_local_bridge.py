@@ -1222,6 +1222,14 @@ def main():
                                     resolution, view_index=state.get('view_index'),
                                     now=now, validated=True, radius=sweep_radius,
                                     mapping=mapping, exempt_cells=exempt)
+        if error:
+            try:
+                rospy.logwarn_throttle(
+                    1.0, 'scan_bridge bspline gate: %s traj_id=%s points=%d first=%s last=%s',
+                    error, traj_id, len(projected_points), projected_points[0],
+                    projected_points[-1])
+            except Exception:  # noqa: BLE001
+                pass
         with lock:
             if points_key is not None and projected_key is not None:
                 state['bspline_check_cache'] = {'key': cache_key, 'error': error}
@@ -1439,6 +1447,12 @@ def main():
                                         radius=sweep_radius, mapping=mapping,
                                         exempt_cells=exempt)
                 if error:
+                    try:
+                        rospy.logwarn_throttle(
+                            1.0, 'scan_bridge slice gate: %s points=%d first=%s last=%s',
+                            error, len(slices), slices[0], slices[-1])
+                    except Exception:  # noqa: BLE001
+                        pass
                     break
                 if require_live:
                     error = live_path_error(traversability_view, evaluation, slices,
@@ -2656,6 +2670,16 @@ def main():
                             state.get('resolution'), view_index=state.get('view_index'),
                             now=rospy.get_time(), validated=True, radius=sweep_radius,
                             mapping=mapping, exempt_cells=exempt)
+                if pred_error:
+                    try:
+                        rospy.logwarn_throttle(
+                            1.0, 'scan_bridge command gate: %s points=%s first=%s last=%s',
+                            pred_error,
+                            len(command_points) if command_points else 0,
+                            command_points[0] if command_points else None,
+                            command_points[-1] if command_points else None)
+                    except Exception:  # noqa: BLE001
+                        pass
                 with lock:
                     state['command_check_cache'] = {'key': cache_key,
                                                     'error': pred_error}
