@@ -1,0 +1,40 @@
+{
+  "schema": "no_gpu_console_free_navigation/v1",
+  "run_id": "run-20261224-154947-a67dc5",
+  "state": {
+    "status": "done",
+    "success": true,
+    "returncode": 0,
+    "error": "",
+    "task_kind": "free_nav",
+    "task_id": "free_nav_two_floor_open"
+  },
+  "result": {
+    "ok": true,
+    "app_rc": 0,
+    "preflight_rc": 0,
+    "validation_error": null
+  },
+  "live": {
+    "schema": "console_live/v1",
+    "received": {
+      "pose": true,
+      "global_path": true,
+      "local_trajectory": true,
+      "bt_status": true
+    },
+    "pose": {
+      "x": 5.660086017302467,
+      "y": 1.089313073671972,
+      "z": 0.0,
+      "yaw": 0.0
+    },
+    "global_path_points": 7,
+    "local_trajectory_points": 3
+  },
+  "artifacts": {
+    "free-run-state.json": "0cfbd3056708affdc45d75fbf3f43db29bfc302b54a17f421f09c0abe7580b50",
+    "free-result.json": "1557c758703ae4cf80c5836624ec70e63190f440dc79f6797fdb81937e91c3db",
+    "free-live.json": "c39e9a04a5f5b3ed1cc9ff255411a9e8e1e3176d62c99de64ea8020f57541408"
+  }
+}

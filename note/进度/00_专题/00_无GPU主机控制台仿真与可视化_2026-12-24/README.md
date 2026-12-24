@@ -21,7 +21,7 @@
 | 项目 | 运行 | 结果 |
 | --- | --- | --- |
 | 完整固定任务 | `run-20261224-155022-7326c1` | `done`、`rc=0`、场景校验通过 |
-| 自由导航短任务 | `run-20261224-154947-a67dc5` | `done`、`rc=0`、场景校验通过 |
+| 自由导航短任务 | `run-20261224-154947-a67dc5` | `done`、`rc=0`、场景校验通过，live 四通道齐全 |
 | 容器设备请求 | `ros1-slam-sim-viz` | 空，不含 NVIDIA |
 | OpenGL renderer | 容器内 `glxinfo -B` | `llvmpipe (LLVM 12.0.0, 256 bits)` |
 | live 遥测 | `/api/tasks/runs/<run>/live` | pose、global_path、local_trajectory、bt_status 全真 |
@@ -41,7 +41,7 @@ python3 -m unittest docker.test_build_entrypoints.BuildEntrypointTests.test_comp
 
 验收输出保存在 [verify-no-gpu-console.txt](verify-no-gpu-console.txt)，结构化摘要和源数据哈希保存在 [run-summary.json](run-summary.json)。
 
-原始任务文件已随证据归档，包括 [run-state.json](run-state.json)、[result.json](result.json)、[result.app.json](result.app.json)、[live.json](live.json) 与 [result.trace.json](result.trace.json)。`verify_no_gpu_console.sh <run_id>` 同时验证任务 `status=done`、`returncode=0`、结果 `ok=true` 与 live 四通道，失败的 `run-20261224-154504-aca42f` 按预期返回非零，负控记录见 [verify-failed-run-negative.txt](verify-failed-run-negative.txt)。
+原始任务文件已随证据归档。完整上楼任务的记录包括 [run-state.json](run-state.json)、[result.json](result.json)、[result.app.json](result.app.json)、[live.json](live.json) 与 [result.trace.json](result.trace.json)。自由导航短任务记录见 [free-run-summary.json](free-run-summary.json)、[verify-free-navigation.txt](verify-free-navigation.txt) 及对应的 `free-*.json` 原始文件。`verify_no_gpu_console.sh <run_id>` 同时验证任务 `status=done`、`returncode=0`、结果 `ok=true` 与 live 四通道，失败的 `run-20261224-154504-aca42f` 按预期返回非零，负控记录见 [verify-failed-run-negative.txt](verify-failed-run-negative.txt)。
 
 ## 过程观察与边界
 
