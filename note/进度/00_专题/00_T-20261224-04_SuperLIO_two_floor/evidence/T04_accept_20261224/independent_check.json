@@ -1,0 +1,70 @@
+{
+  "schema": "t04_independent_acceptance/v1",
+  "ok": true,
+  "checks": {
+    "mapping_pipeline_ok": true,
+    "pcd_hash_matches_t04_manifest": true,
+    "open_map_not_modified": true,
+    "four_goals_reached": true,
+    "local_route_ids_cover_goals": true,
+    "all_local_plans_bound": true,
+    "bound_route_corridor_ok": true,
+    "generated_map_support_checked": true,
+    "generated_map_obstacles_checked": true,
+    "failure_faststop_ok": true
+  },
+  "map": {
+    "nav_map_sha256": "9b0d45f1140ae0ff9f23139454719dc1d681eb19f7f4896b711b31d94f21738b",
+    "pcd_sha256": "dac7cd50e16b508e9b54fb1397b09fab4c19bd87018b14bf9ae660975f6ee55f",
+    "surfaces": 18,
+    "obstacles": 158
+  },
+  "route_ids": [
+    "superlio_two_floor_detour_a-run-11991-91142-1",
+    "superlio_two_floor_detour_a-run-11991-91142-2",
+    "superlio_two_floor_detour_a-run-11991-91142-3",
+    "superlio_two_floor_detour_a-run-11991-91142-4"
+  ],
+  "positive_validation": {
+    "command_integral_max_xy_error_m": 0.04718544905953367,
+    "command_integral_max_z_error_m": 0.0,
+    "command_samples": 1664,
+    "four_foot_physics": "NOT_TESTED",
+    "gazebo_samples": 1592,
+    "generated_map_constraints": {
+      "obstacle_segments": 3424,
+      "support_samples": 3467
+    },
+    "global_corridor_following": "ESTABLISHED: observed execution <= 0.35 m and local plan horizon <= 0.60 m from global route",
+    "global_paths": 4,
+    "local_plans": 37,
+    "local_route_bindings": 37,
+    "max_bound_local_route_deviation_m": 0.07956527525103878,
+    "max_command_gap_s": 0.09503811714239419,
+    "max_global_route_deviation_m": 0.11226830366590956,
+    "max_local_plan_route_deviation_m": 0.07956527525103878,
+    "max_model_gap_s": 0.09186085709370673,
+    "max_pose_gap_s": 0.09019875689409673,
+    "obstacle_radius_m": 0.35,
+    "ok": true,
+    "paired": 1681,
+    "pose_samples": 1681,
+    "scope": "declared-map Gazebo kinematic planning; no physical gait",
+    "trace_map_path": "/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224/nav_map.json",
+    "visited_height_levels": [
+      10
+    ]
+  },
+  "failure_validation": {
+    "ok": true,
+    "terminal_failure": "recovered_skip",
+    "terminal_failure_goal_index": 2,
+    "reached_indices": [
+      1
+    ],
+    "recovery_mode": "skip",
+    "post_stop_observations": 39,
+    "post_stop_motion_m": 0.0,
+    "last_command_stopped": true
+  }
+}

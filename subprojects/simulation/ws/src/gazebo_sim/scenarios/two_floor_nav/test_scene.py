@@ -77,7 +77,7 @@ def synthetic(case='upstairs'):
     return trace.snapshot(), {'ok': True, 'checks': {'assembly_ready': True}}
 
 
-def synthetic_mission():
+def synthetic_mission(route_identity=False):
     """Compact four-leg control for strict mission/route ordering checks."""
     m = scene.scene_map(); sha = __import__('hashlib').sha256(scene.json_bytes(m)).hexdigest()
     start = [-5.1, 1.1, 1.100754]
@@ -105,6 +105,16 @@ def synthetic_mission():
             m, route_start, goal, robot_radius_m=.35, robot_height_m=.5,
             min_clearance_m=.55)
         path = [list(point[:3]) for point in planned['path']]
+        if route_identity:
+            trace.record('local_route', {
+                'route_id': 'synthetic-%d' % index,
+                'identity': {'goal_seq': index},
+                'map': {'map_id': m['map_id'], 'map_version': m['map_version']},
+                'frame': 'map',
+                'validity': {'valid_from': at, 'valid_until': at + 100.0},
+                'path': [{'xyz': list(point[:3]), 'surface_id': point[3]}
+                         for point in planned['path']],
+            }, at, at)
         trace.record('global_path', {'points': copy.deepcopy(path), 'frame': 'map',
                                      'stamp': at}, at, at)
         trace.record('global_status', {'ok': True, 'reason': None, 'goal': goal,
@@ -179,6 +189,40 @@ class SceneTests(unittest.TestCase):
             self.assertEqual(app['goal_topic'], '/nav/bt/goal')
             self.assertTrue(app['layer1_fixture_inputs'], case)
             self.assertFalse((scene.HERE / ('apps/' + case + '.yaml')).exists())
+
+    def test_generated_map_constraints_and_local_route_identity(self):
+        trace, task, app_result = synthetic_mission(route_identity=True)
+        result = validation.validate_trace(
+            trace, 'upstairs', app_result, task=task, custom=True, route_identity=True)
+        self.assertEqual(result['local_route_bindings'], 4)
+        self.assertGreaterEqual(result['generated_map_constraints']['support_samples'],
+                                result['pose_samples'] + result['gazebo_samples'])
+        self.assertGreater(result['generated_map_constraints']['obstacle_segments'], 0)
+        missing = copy.deepcopy(trace)
+        missing['events'] = [event for event in missing['events']
+                             if event['kind'] != 'local_route']
+        with self.assertRaisesRegex(validation.ValidationError,
+                                    'local routes do not cover ordered mission goals'):
+            validation.validate_trace(missing, 'upstairs', app_result, task=task,
+                                      custom=True, route_identity=True)
+        wrong_route = copy.deepcopy(trace)
+        route = next(event for event in wrong_route['events']
+                     if event['kind'] == 'local_route')
+        for point in route['payload']['path']:
+            point['xyz'][0] += 1.0
+        with self.assertRaisesRegex(validation.ValidationError, 'left its bound route'):
+            validation.validate_trace(wrong_route, 'upstairs', app_result, task=task,
+                                      custom=True, route_identity=True)
+        with self.assertRaisesRegex(validation.ValidationError, 'support/unknown'):
+            validation.validate_generated_map_constraints(
+                scene.scene_map(), [('unknown-cell', [[50., 50., scene.UPPER_Z]])])
+        cabinet = next(box for box in scene.scene_map()['obstacles']
+                       if box['obstacle_id'] == 'ground_cabinet')
+        center = [(cabinet['min'][0] + cabinet['max'][0]) / 2,
+                  (cabinet['min'][1] + cabinet['max'][1]) / 2, 0.0]
+        with self.assertRaisesRegex(validation.ValidationError, 'obstacle intersects'):
+            validation.validate_generated_map_constraints(
+                scene.scene_map(), [('inside-obstacle', [center, center])])
 
     def test_output_geometry_matches_xml_collision_and_visual(self):
         tree = ET.fromstring(scene.world_xml())

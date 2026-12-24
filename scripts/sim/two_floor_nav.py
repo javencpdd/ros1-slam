@@ -226,6 +226,7 @@ def plan_case(case, algorithm='support', bt_tree=None, initial_pose=None, goal_p
               'initial_pose': list(initial_pose) if initial_pose is not None else None,
               'goal_pose': list(goal_pose) if goal_pose is not None else None,
               'task': task, 'four_foot_physics': 'NOT_TESTED',
+              'route_execution': route_delivery,
               'global_route_delivery': (
                   'configured: global route binding and local route execution consume the route; runtime trace validation required'
                   if route_delivery else 'not configured: local route execution is disabled')}
@@ -387,7 +388,7 @@ def execute_case(case, output, port=11657, timeout_s=None, gui=False, interactiv
             result['offline_plan']['traversability_view'] = plan['traversability_view']
         result['validation'] = validation.validate_trace(
             trace, case, app_result, interactive or rviz, task=plan.get('task'), custom=custom,
-            traversability_view=view)
+            traversability_view=view, route_identity=plan.get('route_execution') is True)
         result['ok'] = result['validation']['ok']
     except (validation.ValidationError, KeyError, TypeError, ValueError) as error:
         result['validation_error'] = str(error)

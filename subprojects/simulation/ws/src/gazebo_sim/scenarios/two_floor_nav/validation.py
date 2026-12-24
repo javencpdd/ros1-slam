@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 import scene
+import navigation_geometry
 
 
 class ValidationError(ValueError):
@@ -294,6 +295,109 @@ def validate_trace_map(metadata, app_result, task):
     return scene_map, None
 
 
+def validate_generated_map_constraints(map_value, series):
+    """Independently sweep observed/planned motion against generated map v3."""
+    resolution = float(map_value.get('resolution') or 0.0)
+    require(resolution > 0.0, 'generated map resolution invalid')
+    surfaces = []
+    for surface in map_value.get('surfaces') or []:
+        if surface.get('traversability') != 'supported':
+            continue
+        cells = navigation_geometry.surface_cells(surface)
+        require(cells is not None, 'generated map support surface lacks measured cells')
+        surfaces.append((float(surface.get('z_reference', 0.0)), cells))
+    require(surfaces, 'generated map has no supported surfaces')
+    obstacles = map_value.get('obstacles') or []
+    radius = scene.RADIUS + scene.CLEARANCE
+    height = scene.HEIGHT
+    support_samples = 0
+    obstacle_segments = 0
+
+    def support_at(point):
+        cell = (navigation_geometry.cell_snap(point[0], resolution),
+                navigation_geometry.cell_snap(point[1], resolution))
+        return any(abs(point[2] - z_reference) <= .06 and cell in cells
+                   for z_reference, cells in surfaces)
+
+    for label, points in series:
+        for point in points:
+            point = xyz(point)
+            require(support_at(point),
+                    'generated map support/unknown violation in %s at %s' % (label, point))
+            support_samples += 1
+        for a, b in segments(points):
+            obstacle_segments += 1
+            for obstacle in obstacles:
+                lo = [obstacle['min'][0] - radius, obstacle['min'][1] - radius,
+                      obstacle['min'][2] - height]
+                hi = [obstacle['max'][0] + radius, obstacle['max'][1] + radius,
+                      obstacle['max'][2] - 1e-9]
+                require(not intersects(xyz(a), xyz(b), lo, hi),
+                        'generated map obstacle intersects %s at %s' % (label, obstacle.get('obstacle_id')))
+    return {'support_samples': support_samples, 'obstacle_segments': obstacle_segments}
+
+
+def validate_local_route_identity(map_value, mission_goals, grouped):
+    """Bind every local trajectory to one contemporaneous route_id."""
+    records = []
+    for event in grouped.get('local_route', []):
+        value = event['payload']
+        require(isinstance(value, dict), 'local route payload malformed')
+        identity = value.get('identity') or {}
+        mapping = value.get('map') or {}
+        route_id = value.get('route_id')
+        require(isinstance(route_id, str) and route_id, 'local route identity missing')
+        require(mapping.get('map_id') == map_value.get('map_id')
+                and int(mapping.get('map_version', -1)) == int(map_value.get('map_version', -2)),
+                'local route map identity mismatch')
+        require(value.get('frame') == 'map', 'local route frame mismatch')
+        validity = value.get('validity') or {}
+        valid_from = validity.get('valid_from')
+        valid_until = validity.get('valid_until')
+        require(all(type(value_) in (int, float) and math.isfinite(value_)
+                    for value_ in (valid_from, valid_until)) and valid_from < valid_until,
+                'local route validity invalid')
+        points = []
+        for point in value.get('path') or []:
+            require(isinstance(point, dict), 'local route point malformed')
+            points.append(xyz(point.get('xyz')))
+        require(len(points) >= 2, 'local route has too few points')
+        try:
+            goal_seq = int(identity.get('goal_seq', 0))
+        except (TypeError, ValueError):
+            goal_seq = 0
+        records.append({'event': event, 'route_id': route_id, 'goal_seq': goal_seq,
+                        'valid_from': float(valid_from), 'valid_until': float(valid_until),
+                        'points': points})
+    records.sort(key=lambda item: (item['valid_from'], item['event']['wall_monotonic']))
+    require(len({item['route_id'] for item in records}) >= len(mission_goals),
+            'local routes do not cover ordered mission goals')
+    require({item['goal_seq'] for item in records}.issuperset(
+                set(range(1, len(mission_goals) + 1))),
+            'local route goal identities do not cover ordered mission goals')
+    bindings = []
+    for event in grouped['local_trajectory']:
+        payload = event['payload']
+        created_at = float(payload['created_at'])
+        candidates = [item for item in records
+                      if item['valid_from'] - .05 <= created_at < item['valid_until']
+                      and item['event']['wall_monotonic'] <= event['wall_monotonic'] + .50]
+        require(candidates, 'local trajectory lacks a contemporaneous route identity')
+        selected = max(candidates, key=lambda item: item['valid_from'])
+        planned = _timed_trajectory(payload)
+        deviation = route_deviation(planned, [selected['points']])
+        require(deviation <= LOCAL_PLAN_ROUTE_CORRIDOR_M,
+                'local trajectory left its bound route %s corridor (%.3f m > %.3f m)' %
+                (selected['route_id'], deviation, LOCAL_PLAN_ROUTE_CORRIDOR_M))
+        bindings.append({'route_id': selected['route_id'], 'goal_seq': selected['goal_seq'],
+                         'deviation_m': deviation})
+    bound_ids = {item['route_id'] for item in bindings}
+    required_ids = {item['route_id'] for item in records
+                    if item['goal_seq'] in range(1, len(mission_goals) + 1)}
+    require(required_ids.issubset(bound_ids), 'a mission route has no bound local trajectory')
+    return bindings
+
+
 def _pose_at(times, points, at):
     require(bool(times), 'global route start lacks contemporaneous pose')
     index = bisect.bisect_left(times, at)
@@ -305,7 +409,7 @@ def _pose_at(times, points, at):
 
 
 def validate_trace(value, case, app_result, interactive=False, task=None, custom=False,
-                   traversability_view=None):
+                   traversability_view=None, route_identity=False):
     require(case in scene.CASES, 'unknown scene case')
     require(isinstance(value, dict) and value.get('schema') == 'navigation_app_trace/v1', 'trace schema')
     require(value.get('capture_ok') is True and value.get('overflow') is False and value.get('errors') == [],
@@ -537,6 +641,17 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
     for e in models:
         p = list(xyz(e['payload']['xyz'])); p[2] -= .30; observed_model_points.append(p)
     check_path(observed_model_points)
+    generated_map_result = None
+    route_bindings = []
+    if route_identity:
+        route_bindings = validate_local_route_identity(map_value, mission_goals, grouped)
+        local_paths = [_timed_trajectory(event['payload'])
+                       for event in grouped['local_trajectory']]
+        generated_map_result = validate_generated_map_constraints(
+            map_value,
+            [('pose', points), ('gazebo_model', observed_model_points)]
+            + [('global_route_%d' % index, route) for index, route in enumerate(routes, 1)]
+            + [('local_plan_%d' % index, path) for index, path in enumerate(local_paths, 1)])
     if not custom and case in ('upstairs', 'downstairs'):
         require(level_visits(points) == set(range(scene.STEP_COUNT + 1)), 'execution did not visit every stair height')
     if not custom and case == 'upper_detour':
@@ -551,4 +666,8 @@ def validate_trace(value, case, app_result, interactive=False, task=None, custom
             'global_corridor_following': 'ESTABLISHED: observed execution <= %.2f m and local plan horizon <= %.2f m from global route' %
                 (OBSERVED_ROUTE_CORRIDOR_M, LOCAL_PLAN_ROUTE_CORRIDOR_M),
             'max_global_route_deviation_m': max_route_deviation_m,
-            'max_local_plan_route_deviation_m': max_local_plan_deviation_m}
+            'max_local_plan_route_deviation_m': max_local_plan_deviation_m,
+            'local_route_bindings': len(route_bindings),
+            'max_bound_local_route_deviation_m': (
+                max(item['deviation_m'] for item in route_bindings) if route_bindings else None),
+            'generated_map_constraints': generated_map_result}

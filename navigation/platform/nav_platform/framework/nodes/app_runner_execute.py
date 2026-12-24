@@ -734,6 +734,8 @@ def execute(app_path, out_path, port, with_gazebo, gui, timeout_s,
                              observe('global_status', lambda m: json.loads(m.data)), queue_size=50)
             rospy.Subscriber('/nav/local/goal_task', String,
                              observe('goal_task', lambda m: json.loads(m.data)), queue_size=50)
+            rospy.Subscriber('/nav/local/route', String,
+                             observe('local_route', lambda m: json.loads(m.data)), queue_size=50)
             rospy.Subscriber('/nav/3d/global/start', PoseStamped,
                              observe('planner_start', pose_value), queue_size=50)
             rospy.Subscriber('/nav/local/trajectory', String,
