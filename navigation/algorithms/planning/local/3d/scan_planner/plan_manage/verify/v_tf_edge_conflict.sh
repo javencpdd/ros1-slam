@@ -10,7 +10,9 @@
 set -u
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 cd "$ROOT" || exit 5
-TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored"
+TP_NAV="${ROS1_SLAM_THIRD_PARTY_ROOT:-$ROOT/navigation}"
+TP_ROOT="${TP_NAV%/}/vendored"
+export ROS1_SLAM_THIRD_PARTY_ROOT="$TP_NAV"
 [ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
 
 NP=0; NF=0
@@ -23,8 +25,7 @@ EDGES=$(mktemp /tmp/tf_edges.XXXXXX)
 python3 - > "$EDGES" <<'PYEOF'
 import os, re
 pat = re.compile(r'args\s*=\s*"([^"]*)"')
-tp = os.environ.get("ROS1_SLAM_THIRD_PARTY_ROOT",
-                    "/home/jack/ros1-slam-archive/third_party/navigation")
+tp = os.environ["ROS1_SLAM_THIRD_PARTY_ROOT"]
 roots = ("navigation", "subprojects/simulation/ws/src", os.path.join(tp, "vendored"))
 for root in roots:
   for dp, dn, fn in os.walk(root):

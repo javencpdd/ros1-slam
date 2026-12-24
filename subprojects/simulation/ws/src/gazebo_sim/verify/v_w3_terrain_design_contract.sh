@@ -20,10 +20,12 @@
 # 退出码（本件自有层，不与 G35／FDH／ISOLATION 各层互认）：0=对账全过；1=有 FAIL；9=前置不成立（设计稿/基线缺件）；
 #   5=阴性对照未真红（即本件无分辨力）
 set -u
-TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored"
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
+TP_NAV="${ROS1_SLAM_THIRD_PARTY_ROOT:-$ROOT/navigation}"
+TP_ROOT="${TP_NAV%/}/vendored"
+export ROS1_SLAM_THIRD_PARTY_ROOT="$TP_NAV"
 [ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
 
-ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=/home/ros1-slam
 SELF=$(readlink -f "$0")
 DOC=$ROOT/note/进度/v7/S3/仿真测试台/证据/log/matrix_w3/spike3d_elevation_costmap_design.md
 BASE=$ROOT/note/进度/v7/S3/仿真测试台/证据/w3_design_baseline_01f30b8b.sha256

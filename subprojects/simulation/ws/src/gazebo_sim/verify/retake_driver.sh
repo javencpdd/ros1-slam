@@ -170,7 +170,9 @@ sec_scan() {
 }
 
 sec_gate() {
-TP_ROOT="${ROS1_SLAM_THIRD_PARTY_ROOT:-/home/jack/ros1-slam-archive/third_party/navigation}/vendored"
+TP_NAV="${ROS1_SLAM_THIRD_PARTY_ROOT:-$ROOT/navigation}"
+TP_ROOT="${TP_NAV%/}/vendored"
+export ROS1_SLAM_THIRD_PARTY_ROOT="$TP_NAV"
 [ -d "$TP_ROOT" ] || { echo "[INVALID] third_party root missing: $TP_ROOT（先按 T-20261214-06 迁出/设 ROS1_SLAM_THIRD_PARTY_ROOT）" >&2; exit 9; }
 
   log "===== 5) 共同门禁＋基线双条件＋样张＋退净 $(now) ====="
