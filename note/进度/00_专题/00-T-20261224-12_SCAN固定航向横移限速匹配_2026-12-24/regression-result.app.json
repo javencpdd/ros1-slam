@@ -1,0 +1,479 @@
+{
+ "scope": "navigation_app_execute",
+ "app": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.json.inputs/app.yaml",
+ "layer1_fixture_inputs": true,
+ "ok": true,
+ "map": {
+  "id": "two_floor_nav",
+  "version": 1,
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/maps/open.json",
+  "sha256": "aad2b202b347980dfbaa3df44857c4115682bca442a308d6a10fdd7d1bca90bc"
+ },
+ "task_resolved": {
+  "schema_version": 1,
+  "task_id": "two_floor_upstairs_custom",
+  "map": {
+   "map_id": "two_floor_nav",
+   "map_version": 1
+  },
+  "frame": "map",
+  "goal_reference": "support_surface",
+  "start": {
+   "xyz": [
+    6.57,
+    3.64,
+    0
+   ],
+   "yaw": 0.0
+  },
+  "goal": {
+   "xyz": [
+    -5.96,
+    2.8,
+    1.1
+   ],
+   "yaw": 0.0,
+   "surface_hint": "upper_floor",
+   "surface_disambiguation": "explicit_hint",
+   "tolerance": {
+    "position_m": 0.2,
+    "yaw_rad": 0.2,
+    "source": "operator"
+   }
+  },
+  "timeout": {
+   "budget_s": 180,
+   "harness_deadline_s": 240,
+   "source": "operator"
+  },
+  "resolved": {
+   "start_surface": "ground_floor",
+   "start_surface_z": 0,
+   "goal_surface": "upper_floor",
+   "goal_surface_z": 1.1,
+   "goal_candidates": [
+    {
+     "surface_id": "ground_floor",
+     "z_reference": 0
+    },
+    {
+     "surface_id": "upper_floor",
+     "z_reference": 1.1
+    }
+   ]
+  }
+ },
+ "start": [
+  6.57,
+  3.64,
+  0.0
+ ],
+ "goal": [
+  -5.96,
+  2.8,
+  1.1
+ ],
+ "goals": [
+  [
+   -5.96,
+   2.8,
+   1.1
+  ]
+ ],
+ "mission": false,
+ "interactive": false,
+ "rviz": false,
+ "checks": {
+  "assembly_ready": true,
+  "map_configured": true,
+  "global_path": true,
+  "local_arrived": true,
+  "carrier_at_local_goal": true,
+  "markers_published": true
+ },
+ "path": {
+  "poses": 63,
+  "last": [
+   -5.96,
+   2.8,
+   1.1
+  ]
+ },
+ "local_trajectory": {
+  "map_version": 1,
+  "reason": "arrived",
+  "last": [
+   -5.919964294256012,
+   2.789979142616824,
+   1.5398369096785256,
+   58.257
+  ]
+ },
+ "carrier_final": [
+  -5.909535532565562,
+  2.789521967268581,
+  1.1
+ ],
+ "markers": 40,
+ "error": null,
+ "logs": {
+  "master": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/master.log",
+  "gazebo": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/gazebo.log",
+  "viz": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/viz.log",
+  "picker": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/picker.log",
+  "rviz": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/rviz.log",
+  "tf_static": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/tf_static.log",
+  "robot_state": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/robot_state.log",
+  "joint_state": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/joint_state.log",
+  "pose_tf": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json.runtime/pose_tf.log"
+ },
+ "graph": {
+  "path": "/opt/ros1-slam/subprojects/simulation/ws/src/gazebo_sim/scenarios/two_floor_nav/graphs/navigation_bt.yaml",
+  "digest": "20470b625b105801d3db9f47119d77e655002bcb4feb91064c00e819bdcf17d4",
+  "startup_order": [
+   "map",
+   "global",
+   "bt",
+   "local",
+   "mux3d",
+   "carrier"
+  ],
+  "command_writers": {
+   "/cmd_vel": "mux3d",
+   "/nav/local/cmd_vel_3d": "local"
+  }
+ },
+ "live_ready_dispatch": {
+  "ok": true,
+  "waited_s": 0.553,
+  "live": {
+   "configured": true,
+   "ready": true,
+   "error": null,
+   "subreason": "ok",
+   "evaluation_status": "ready",
+   "evaluation_reason": "ok",
+   "heartbeat_seq": 1,
+   "source_stamp": 2.732,
+   "evaluated_at": 3.247,
+   "evaluation_wall_at": 12103.409709663,
+   "evaluation_ms": 225.966,
+   "evaluate_calls": 1,
+   "reused": false,
+   "seen_ready": true,
+   "fault_reason": null,
+   "stale": false,
+   "packet_lost": false,
+   "clock_regressed": false,
+   "last_error": null,
+   "last_error_detail": null,
+   "pending": false
+  },
+  "wall_s": 0.553
+ },
+ "carrier_status": {
+  "ok": true,
+  "position": [
+   -5.902584759495271,
+   2.7860447662281778,
+   1.1
+  ],
+  "velocity": [
+   -0.055865446177079496,
+   0.029362141179503726,
+   0.0
+  ],
+  "surfaces": 12,
+  "model": "app_carrier"
+ },
+ "mission_progress": {
+  "total": 1,
+  "reached_indices": [
+   1
+  ],
+  "bt_status": {
+   "tree": "NavigateWithPlanner",
+   "root": "RUNNING",
+   "event": "localization_ok",
+   "queue_depth": 0,
+   "goal_seq": 1,
+   "current_seq": 1,
+   "outcome": "reached",
+   "outcome_seq": 1,
+   "path_state": "ready",
+   "path_points": 63,
+   "planner_mode": "pose",
+   "cancel_requested": false,
+   "cancel_scope": "current",
+   "cancel_ack": "",
+   "cancel_origin": "",
+   "external_cancel_seq": 0,
+   "wire_foreign_seen": 0,
+   "backend_cancel_seen": 0,
+   "stray_ack_seen": 0,
+   "stale_queue_dropped": 0,
+   "leg_active": true,
+   "pending_dropped": 0,
+   "attempts": 0,
+   "recovery_mode": "skip",
+   "goal_index": 1,
+   "goals_total": 0,
+   "localization_ok": true,
+   "localization_check": true,
+   "arrival_signal": false,
+   "task_accepted": 1,
+   "task_duplicates": 0,
+   "task_rejected": 0,
+   "task_code": "",
+   "task_request": "op-1",
+   "task_mission": "operator",
+   "task_session": "1798110531345978115",
+   "task_revision": 0,
+   "task_sequence": 1,
+   "backend_cancel_reason": "",
+   "nodes": [
+    {
+     "name": "mission_or_cancel_or_recovery",
+     "status": "RUNNING"
+    },
+    {
+     "name": "mission",
+     "status": "RUNNING"
+    },
+    {
+     "name": "not_cancelled",
+     "status": "SUCCESS"
+    },
+    {
+     "name": "wait_goal",
+     "status": "SUCCESS"
+    },
+    {
+     "name": "check_localization",
+     "status": "SUCCESS"
+    },
+    {
+     "name": "request_path",
+     "status": "SUCCESS"
+    },
+    {
+     "name": "wait_path",
+     "status": "SUCCESS"
+    },
+    {
+     "name": "follow_path",
+     "status": "SUCCESS"
+    },
+    {
+     "name": "wait_arrival",
+     "status": "SUCCESS"
+    },
+    {
+     "name": "dwell_at_goal",
+     "status": "RUNNING"
+    },
+    {
+     "name": "stop_after_success",
+     "status": "IDLE"
+    },
+    {
+     "name": "cancel",
+     "status": "IDLE"
+    },
+    {
+     "name": "cancelled",
+     "status": "IDLE"
+    },
+    {
+     "name": "cancel_current",
+     "status": "IDLE"
+    },
+    {
+     "name": "recovery_on_failure",
+     "status": "IDLE"
+    }
+   ]
+  }
+ },
+ "start_status": null,
+ "local_goal": [
+  -5.96,
+  2.8,
+  1.1
+ ],
+ "carrier_distance_to_local_goal_m": 0.05154077651105099,
+ "carrier_distance_to_task_goal_m": 0.05154077651105099,
+ "carrier_z_error_m": 0.0,
+ "local_status_tail": [
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1,
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "live": {
+    "configured": true,
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 53,
+    "source_stamp": 57.096,
+    "evaluated_at": 3.247,
+    "evaluation_wall_at": 12103.409709663,
+    "evaluation_ms": 0.169,
+    "evaluate_calls": 1,
+    "reused": true,
+    "seen_ready": true,
+    "fault_reason": null,
+    "stale": false,
+    "packet_lost": false,
+    "clock_regressed": false,
+    "last_error": null,
+    "last_error_detail": null,
+    "pending": false
+   }
+  },
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1,
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "live": {
+    "configured": true,
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 53,
+    "source_stamp": 57.096,
+    "evaluated_at": 3.247,
+    "evaluation_wall_at": 12103.409709663,
+    "evaluation_ms": 0.169,
+    "evaluate_calls": 1,
+    "reused": true,
+    "seen_ready": true,
+    "fault_reason": null,
+    "stale": false,
+    "packet_lost": false,
+    "clock_regressed": false,
+    "last_error": null,
+    "last_error_detail": null,
+    "pending": false
+   }
+  },
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1,
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "live": {
+    "configured": true,
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 53,
+    "source_stamp": 57.096,
+    "evaluated_at": 3.247,
+    "evaluation_wall_at": 12103.409709663,
+    "evaluation_ms": 0.169,
+    "evaluate_calls": 1,
+    "reused": true,
+    "seen_ready": true,
+    "fault_reason": null,
+    "stale": false,
+    "packet_lost": false,
+    "clock_regressed": false,
+    "last_error": null,
+    "last_error_detail": null,
+    "pending": false
+   }
+  },
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1,
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "live": {
+    "configured": true,
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 53,
+    "source_stamp": 57.096,
+    "evaluated_at": 3.247,
+    "evaluation_wall_at": 12103.409709663,
+    "evaluation_ms": 0.169,
+    "evaluate_calls": 1,
+    "reused": true,
+    "seen_ready": true,
+    "fault_reason": null,
+    "stale": false,
+    "packet_lost": false,
+    "clock_regressed": false,
+    "last_error": null,
+    "last_error_detail": null,
+    "pending": false
+   }
+  },
+  {
+   "stop": true,
+   "reason": "arrived",
+   "map_version": 1,
+   "velocity": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "live": {
+    "configured": true,
+    "ready": true,
+    "error": null,
+    "subreason": "ok",
+    "evaluation_status": "ready",
+    "evaluation_reason": "ok",
+    "heartbeat_seq": 53,
+    "source_stamp": 57.096,
+    "evaluated_at": 3.247,
+    "evaluation_wall_at": 12103.409709663,
+    "evaluation_ms": 0.169,
+    "evaluate_calls": 1,
+    "reused": true,
+    "seen_ready": true,
+    "fault_reason": null,
+    "stale": false,
+    "packet_lost": false,
+    "clock_regressed": false,
+    "last_error": null,
+    "last_error_detail": null,
+    "pending": false
+   }
+  }
+ ],
+ "trace": {
+  "path": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-110842-3a330d/result.trace.json",
+  "events": 11795,
+  "capture_ok": true
+ }
+}
