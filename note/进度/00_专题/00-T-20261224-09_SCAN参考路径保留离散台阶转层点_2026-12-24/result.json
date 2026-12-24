@@ -1,0 +1,120 @@
+{
+  "app_rc": 0,
+  "case": "upstairs",
+  "files": {
+    "app": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-102718-dc8a9f/result.app.json",
+    "input_app": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-102718-dc8a9f/result.json.inputs/app.yaml",
+    "input_task": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-102718-dc8a9f/result.json.inputs/task.json",
+    "preflight": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-102718-dc8a9f/result.preflight.log",
+    "summary": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-102718-dc8a9f/result.json",
+    "trace": "/opt/ros1-slam/data/console/scenario_runs/run-20261224-102718-dc8a9f/result.trace.json"
+  },
+  "offline_plan": {
+    "map_sha256": "aad2b202b347980dfbaa3df44857c4115682bca442a308d6a10fdd7d1bca90bc",
+    "task": {
+      "frame": "map",
+      "goal": {
+        "surface_disambiguation": "explicit_hint",
+        "surface_hint": "upper_floor",
+        "tolerance": {
+          "position_m": 0.2,
+          "source": "operator",
+          "yaw_rad": 0.2
+        },
+        "xyz": [
+          -5.96,
+          2.8,
+          1.1
+        ],
+        "yaw": 0.0
+      },
+      "goal_reference": "support_surface",
+      "map": {
+        "map_id": "two_floor_nav",
+        "map_version": 1
+      },
+      "resolved": {
+        "goal_candidates": [
+          {
+            "surface_id": "ground_floor",
+            "z_reference": 0
+          },
+          {
+            "surface_id": "upper_floor",
+            "z_reference": 1.1
+          }
+        ],
+        "goal_surface": "upper_floor",
+        "goal_surface_z": 1.1,
+        "start_surface": "ground_floor",
+        "start_surface_z": 0
+      },
+      "schema_version": 1,
+      "start": {
+        "xyz": [
+          6.57,
+          3.64,
+          0
+        ],
+        "yaw": 0.0
+      },
+      "task_id": "two_floor_upstairs_custom",
+      "timeout": {
+        "budget_s": 180,
+        "harness_deadline_s": 240,
+        "source": "operator"
+      }
+    },
+    "traversability_view": {
+      "artifact_sha256": "4752970e5b90342c44e5353380508b4877d97f3972c152a0593248d36bddcab6",
+      "content_sha256": "4d2486bb29e16a518a115069332e2324aebf4597d7ea1a44bb526707eefca647",
+      "execution_domain": "simulation",
+      "policy_sha256": "5a931365f25cd390eca22d77a954a0affdb4e443a0f0da524ecedf27eaec0719",
+      "profile_sha256": "e4ca68ab1b6cf1ce1cb134ee37415ccbea36f7a4ba015e25f22bbed2ce14b148",
+      "scenario": "two_floor_nav",
+      "view_id": "tm-4d2486bb29e16a51"
+    }
+  },
+  "ok": true,
+  "preflight_rc": 0,
+  "schema": "two_floor_run/v1",
+  "validation": {
+    "command_integral_max_xy_error_m": 0.04720849527079116,
+    "command_integral_max_z_error_m": 1.1,
+    "command_samples": 2792,
+    "four_foot_physics": "NOT_TESTED",
+    "gazebo_samples": 2719,
+    "global_corridor_following": "ESTABLISHED: observed execution <= 0.35 m and local plan horizon <= 0.60 m from global route",
+    "global_paths": 2,
+    "local_plans": 15,
+    "max_command_gap_s": 0.09049325699925248,
+    "max_global_route_deviation_m": 0.1620164878439256,
+    "max_local_plan_route_deviation_m": 0.5094399737350094,
+    "max_model_gap_s": 0.09544983100022364,
+    "max_pose_gap_s": 0.09262261899857549,
+    "obstacle_radius_m": 0.46359300000000003,
+    "ok": true,
+    "paired": 2838,
+    "pose_samples": 2838,
+    "scope": "declared-map Gazebo kinematic planning; no physical gait",
+    "visited_height_levels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "window": {
+    "content": "two_floor_nav case=upstairs orchestrator=bt task=T-20261219-03 preflight=original_required scope=console_bt_only",
+    "directory": "note/进度/00_专题/00_v9.1_CONSOLE_TASKS_2026-12-19/windows",
+    "id": "T20261219-BT-upstairs",
+    "kind": "sim"
+  }
+}
