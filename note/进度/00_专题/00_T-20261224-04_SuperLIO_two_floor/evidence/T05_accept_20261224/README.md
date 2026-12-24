@@ -31,7 +31,7 @@ python3 -B scripts/sim/two_floor_mapping.py \
 | 转换参数 | 固定写入 `two_floor_mapping.py`，`conversion.json` 保留完整参数 |
 | 支撑面地图 | 18 个支撑面，158 个障碍，SHA-256 `9b0d45f1140ae0ff9f23139454719dc1d681eb19f7f4896b711b31d94f21738b` |
 | 地图覆盖 | 低层支撑 3，上层支撑 9，高度跨度 1.100528 m |
-| 真值依赖门控 | Super-LIO 订阅图与 rig 发布图均无 `/gazebo/*states`、`/ground_truth`、`/quad_0/*_pose` 依赖 |
+| 真值依赖门控 | Super-LIO 估计器节点未订阅 `/gazebo/*states`、`/ground_truth`、`/quad_0/*_pose`，rig 未发布 `/quad_0/*_pose` |
 
 原始 `map.pcd`、trace 与运行日志保留在容器路径 `/opt/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224`，对应宿主路径 `/home/jack/ysc-code/ros1-slam/data/console/scenario_runs/superlio_two_floor_t05_accept_20261224`。`artifact_manifest.json` 记录 PCD、地图、任务、应用、图、trace 与日志的大小和 SHA-256。
 

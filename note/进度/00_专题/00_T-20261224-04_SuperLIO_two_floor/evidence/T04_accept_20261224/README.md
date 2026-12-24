@@ -14,7 +14,7 @@
 | 生成地图 | 18 支撑面、158 障碍，SHA-256 `9b0d45f1140ae0ff9f23139454719dc1d681eb19f7f4896b711b31d94f21738b` |
 | 两层覆盖 | 低层支撑 3、上层支撑 9、高度跨度 1.100528 m |
 | 静态地图保护 | `maps/open.json` 与提交前逐字节相同 |
-| 真值独立性 | 订阅和发布图均无禁用真值话题，`truth_used_by_estimator=false` |
+| 真值独立性 | 估计器未订阅禁用真值话题，rig 未发布 `/quad_0/*_pose`，`truth_used_by_estimator=false` |
 
 地图来源与哈希链见 `../T05_accept_20261224/acquisition.json`、`conversion.json`、`map_registry.json` 和 `artifact_manifest.json`。
 
@@ -53,6 +53,7 @@ T-20261224-05 的受控负控记录引用并复核于本目录 `failure_faststop
 ## 测试与构建
 
 - T-20261224-05 提交完成 48 包构建与 install，返回码 0，记录见 `../T05_accept_20261224/build.log.gz`。
+- T-20261224-04 收尾再次完成 48 包构建与 install，返回码 0，`app_runner_execute.py` 源码与安装态 SHA-256 一致，记录见本目录 `build.log.gz`。
 - 本卡 `test_scene.py` 26 项通过，新增生成地图支撑/未知格负控、障碍扫掠负控、缺失路线身份负控与局部路线错配负控。
 - app runner 与 mapping Python 套件 28 项通过。
 - `independent_check.json` 的 10 项父任务验收断言全部为 true。
