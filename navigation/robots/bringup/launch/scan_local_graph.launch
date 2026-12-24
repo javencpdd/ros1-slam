@@ -87,7 +87,7 @@
   <param name="/scan_local/closed_loop_controller/kp_pos" value="1.0" type="double"/>
   <param name="/scan_local/closed_loop_controller/kp_yaw" value="1.5" type="double"/>
   <param name="/scan_local/closed_loop_controller/max_vx" value="$(arg max_vel)" type="double"/>
-  <param name="/scan_local/closed_loop_controller/max_vy" value="0.20" type="double"/>
+  <param name="/scan_local/closed_loop_controller/max_vy" value="$(arg max_vel)" type="double"/>
   <param name="/scan_local/closed_loop_controller/max_vyaw" value="1.0" type="double"/>
   <param name="/scan_local/closed_loop_controller/finish_dist" value="0.15" type="double"/>
   <node pkg="scan_planner" name="closed_loop_controller" type="closed_loop_controller" ns="scan_local" output="screen">

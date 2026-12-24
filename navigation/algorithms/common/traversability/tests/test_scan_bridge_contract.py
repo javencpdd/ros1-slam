@@ -1754,6 +1754,15 @@ class ReferencePathRegressionTests(unittest.TestCase):
         self.assertIn('waypoints.push_back(previous_wp)', fsm)
         self.assertIn('if (first || height_change || (wp - last_wp).norm() >= min_dist)', fsm)
 
+    def test_scan_graph_controller_lateral_speed_matches_planner(self):
+        launch = (ROOT / 'navigation/robots/bringup/launch/scan_local_graph.launch'
+                  ).read_text(encoding='utf-8')
+        self.assertIn('<arg name="max_vel" default="0.40"/>', launch)
+        self.assertIn('<param name="/scan_local/closed_loop_controller/max_vx" '
+                      'value="$(arg max_vel)" type="double"/>', launch)
+        self.assertIn('<param name="/scan_local/closed_loop_controller/max_vy" '
+                      'value="$(arg max_vel)" type="double"/>', launch)
+
 
 class LiveGeometryKeyTests(unittest.TestCase):
     def test_geometry_key_ignores_stamp_and_tracks_cells(self):
