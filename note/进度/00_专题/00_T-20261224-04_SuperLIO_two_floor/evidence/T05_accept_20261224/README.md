@@ -78,3 +78,7 @@ python3 -B scripts/sim/two_floor_mapping.py \
 - 本次四目标都位于上层支撑面，因此验证了四目标连续执行和失败即停，不构成跨层可通行证明。地图门控只确认两层支撑存在及边连接可达，明确标记 `cross_floor_traversability=NOT_VERIFIED_BY_MAP_GATE`。
 - 失败注入采用受控路线等待超时，覆盖 BT 终态恢复、队列清空和运动停止。它不替代“第二目标空间不可达”的 Gazebo 负控。
 - 该证据使用运动学 Gazebo 载体，四足物理步态为 `NOT_TESTED`。
+
+## 独立 L1 复核
+
+独立审查子代理 `/root/l1_t05_acceptance` 对被审提交 `be421e2e239fbcee9cc960fc8e77dd76076fe5c0` 复核结论为 PASS，限 `T-20261224-05` 实现子包。完整报告见同目录 `L1_独立复核报告.md`。父任务 `T-20261224-04` 的生成地图独立约束与剩余跨层边界仍按报告中的范围单独验收。
