@@ -1518,6 +1518,10 @@ class ReferencePathRegressionTests(unittest.TestCase):
         self.assertIn('reboundReplan(start_pt_, start_vel_, start_acc_, local_target_pt_, local_target_vel_, (have_new_target_ || flag_use_poly_init), flag_randomPolyTraj, reference_points)', fsm)
         self.assertIn('const bool using_reference_path = !reference_points.empty()', manager)
         self.assertIn('UniformBspline::parameterizeToBspline(ts, point_set, start_end_derivatives, ctrl_pts)', manager)
+        self.assertIn('constexpr double min_height_change = 0.05', fsm)
+        self.assertIn('const bool height_change', fsm)
+        self.assertIn('waypoints.push_back(previous_wp)', fsm)
+        self.assertIn('if (first || height_change || (wp - last_wp).norm() >= min_dist)', fsm)
 
 
 class LiveGeometryKeyTests(unittest.TestCase):

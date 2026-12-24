@@ -376,8 +376,11 @@ namespace scan_planner
     std::vector<Eigen::Vector3d> waypoints;
     waypoints.reserve(msg->poses.size());
     constexpr double min_dist = 0.5;
-    Eigen::Vector3d last_wp;
+    constexpr double min_height_change = 0.05;
+    Eigen::Vector3d last_wp = Eigen::Vector3d::Zero();
+    Eigen::Vector3d previous_wp = Eigen::Vector3d::Zero();
     bool first = true;
+    bool have_previous = false;
 
     for (const auto &pose_stamped : msg->poses)
     {
@@ -386,12 +389,27 @@ namespace scan_planner
       wp(1) = pose_stamped.pose.position.y;
       wp(2) = pose_stamped.pose.position.z + body_height_;
 
-      if (first || (wp - last_wp).norm() >= min_dist)
+      const bool height_change =
+          have_previous && std::abs(wp(2) - previous_wp(2)) >= min_height_change;
+      if (height_change && (previous_wp - last_wp).norm() > 1e-6)
       {
-        waypoints.push_back(wp);
-        last_wp = wp;
-        first = false;
+        // Keep both sides of a declared stair/level transition. Otherwise the
+        // 0.5 m decimation can drop the narrow portal pair and the B-spline
+        // cuts diagonally across a non-passable cell edge.
+        waypoints.push_back(previous_wp);
+        last_wp = previous_wp;
       }
+      if (first || height_change || (wp - last_wp).norm() >= min_dist)
+      {
+        if (first || (wp - last_wp).norm() > 1e-6)
+        {
+          waypoints.push_back(wp);
+          last_wp = wp;
+        }
+      }
+      previous_wp = wp;
+      have_previous = true;
+      first = false;
     }
 
     if ((waypoints.back() - end_pt_).norm() > 1e-6)
