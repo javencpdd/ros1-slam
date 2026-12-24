@@ -72,3 +72,9 @@
 - Bridge 任务 `T-20261225-05`，generation 1，scope 为四个 `graph_3d_m2_lio*.yaml` 组合图夹具和本计划。
 - 失败复现：`python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_execution.py` 在容器内执行 35 项，1 error。`test_calibration_profile_is_selected_from_context_and_fails_closed` 报 `E_EXTRINSIC_NO_PROFILE`，请求身份为 `simulation/lite3/mid360/faster_lio`。外参权威 `robot_extrinsics.json` 的 simulation 与 real_robot profile 均声明 `robot_model: robot`；四个图夹具仍用历史值 `lite3`，与 `fabf98a0` / `ca2fefba` 的命名迁移不一致。
 - 修复只把四个夹具声明改为 `robot`，没有增加 profile、改外参数值或放宽选择逻辑。修复后通过 `test_execution.py` 35 项、`test_graph_3d_assembly.py` 5 项、`test_graph_wiring.py` 11 项，合计 51 项。独立 P 级复核确认四个图均选择现有仿真 profile `lite3-m2-mid360-sim-zero-20261205`，生产 profile 未改。
+
+### 源码树与无文档运行镜像仓根发现
+
+- Bridge 任务 `T-20261225-06`，generation 1，scope 为 `assembly/paths.py`、`test_paths.py` 和本计划。
+- 失败复现：容器内 `python3 scripts/dev/dev.py test navigation/platform/nav_platform/framework/tests/test_paths.py` 发现 6 项，其中 2 项失败。当前路径实现要求 `note/`、源码标记和两个 build 工具目录同时存在，拒绝了测试中的源码/worktree 与无文档运行镜像布局。`docker/Dockerfile` runtime 阶段复制 `navigation/`、`scripts/build/`、`tooling/build/`，没有复制 note 内容；把 `note/` 当必需标记会使 `allow_git=False` 的运行镜像回退到历史默认路径。
+- 处置：将仓根标记改为 `ws/src` 或 `navigation` 与（`note/` 或两个 build 工具目录齐备）的组合；运行镜像测试夹具使用实际复制的 `navigation/` 路径。`allow_git=False` 的无标记 fallback 语义保持。修复后 `test_paths.py` 6 项和 `test_execution.py` 35 项通过，合计 41 项。独立 P 级复核确认 Dockerfile runtime 布局与标记匹配、git/fallback 行为未变。

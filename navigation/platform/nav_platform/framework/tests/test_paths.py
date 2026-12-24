@@ -44,10 +44,11 @@ class RootPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ):
             os.environ.pop('ROS1_SLAM_ROOT', None)
             root = Path(directory)
-            for name in ('ws/src/framework', 'scripts/build', 'tooling/build'):
+            for name in ('navigation/platform/nav_platform', 'scripts/build', 'tooling/build'):
                 (root / name).mkdir(parents=True)
             with patch.object(paths.subprocess, 'run') as run:
-                self.assertEqual(paths.repo_root(root / 'ws/src/framework/app.py'), root)
+                self.assertEqual(paths.repo_root(
+                    root / 'navigation/platform/nav_platform/app.py'), root)
             run.assert_not_called()
             self.assertFalse((root / '.git').exists())
             self.assertFalse((root / 'note').exists())
