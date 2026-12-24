@@ -109,7 +109,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'flow': 'fixed', 'idempotency_key': 'key-fixed-up-01',
             'task_id': 'two_floor_upstairs',
             'params': {
-                'global': 'PCT 断层（洁净室 CPU）', 'local': 'local_native',
+                'global': 'PCT 断层（CPU 版）', 'local': 'local_native',
                 'localization': 'carrier', 'initial_pose': '5.0,1.0,0.2,0.0',
                 'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
             },
@@ -255,7 +255,7 @@ class TestTasksApiTest(AgentServerTestCase):
             'scene': 'two_floor_open', 'initial_pose': [-6.0, 1.0, 1.1, 0.0],
             'goal_pose': [5.1, 1.1, 0.0, 0.0],
             'algorithms': {'mapping': 'prebuilt_map', 'localization': 'carrier',
-                           'global': 'PCT 断层（洁净室 CPU）', 'local': 'local_native'},
+                           'global': 'PCT 断层（CPU 版）', 'local': 'local_native'},
             'bt_tree': 'navigate_with_planner.xml', 'visualize': True,
         }, root=REPO)
         req = prepared['scenario_request']

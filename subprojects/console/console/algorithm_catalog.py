@@ -35,7 +35,7 @@ _ROLE_ALGORITHMS = {
     ),
     'global': (
         ('support', 'Support 3D 支撑图', ('nav.fw.global3d_topic',)),
-        ('pct', 'PCT 断层（洁净室 CPU）', ('nav.fw.global_pct',)),
+        ('pct', 'PCT 断层（CPU 版）', ('nav.fw.global_pct',)),
     ),
     'local': (
         ('local_native', 'local_native（3D 步进规划）', ('nav.fw.local_native',)),
