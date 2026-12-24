@@ -2,6 +2,7 @@
 """Mock-ROS contract tests for scan_local_bridge identity, live and safety gates."""
 import copy
 import json
+import math
 import sys
 import tempfile
 import time
@@ -971,6 +972,59 @@ class ScanBridgeContractTests(unittest.TestCase):
         ros.subs['/scan_local/cmd_vel'](command)
         return ros
 
+    def _stair_fixture(self):
+        """Four-layer stair corridor with wide steps for the body sweep."""
+        specs = (
+            ('upper_floor', .33, range(0, 10)),
+            ('step02', .22, range(10, 20)),
+            ('step01', .11, range(20, 30)),
+            ('floor', 0.0, range(30, 40)),
+        )
+        neighbors = {
+            'upper_floor': ('step02',),
+            'step02': ('upper_floor', 'step01'),
+            'step01': ('step02', 'floor'),
+            'floor': ('step01',),
+        }
+        surfaces = []
+        obs_cells = []
+        for sid, z, xs in specs:
+            cells = {(x, y) for x in xs for y in range(4, 16)}
+            edges = [{'to': other, 'kind': 'step', 'max_step_height_m': .12,
+                      'bidirectional': True} for other in neighbors[sid]]
+            surfaces.append({
+                'surface_id': sid, 'z_reference': z,
+                'data_uri': sid + '://fixture',
+                'footprint': {'min_x': 0., 'max_x': 4., 'min_y': .4, 'max_y': 1.6},
+                'cells': cells, 'edges': edges,
+            })
+            obs_cells.extend(cell(sid, ix, iy, z) for ix, iy in sorted(cells))
+        mapping = rep.build_support_map(
+            'trav_map', .1, [0., 0., 0.], surfaces, None,
+            {'uri': 'fixture://trav_stairs', 'sha256': 'a' * 64})
+        obs = {'observation_id': 'obs-stairs', 'source': 'fixture', 'frame': 'map',
+               'map_id': 'trav_map', 'map_version': 1, 'stamp': 999.0,
+               'unknown_policy': 'keep_unknown',
+               'validity': {'max_age_s': 100000.0}, 'cells': obs_cells}
+        view = map_v1.compile_view(mapping, obs, PROFILE, POLICY,
+                                   scenario='x86_sim_fixture', now=1000.0)
+        self.mapping, self.view = mapping, view
+        self.view_path = Path(self.tmp.name) / 'view_stairs.json'
+        self.view_path.write_bytes(map_v1.canonical_bytes(view))
+        self.map_payload = json.dumps(mapping, separators=(',', ':'))
+
+    def _stair_route(self, start, goal, identity):
+        result = support_planner.plan(
+            self.mapping, start, goal,
+            robot_radius_m=bridge.view_sweep_radius(self.view),
+            robot_height_m=bridge.view_body_height(self.view),
+            traversability_map=self.view)
+        route = route_contract.support_reference(
+            result, self.mapping, identity, revision=1)
+        route['validity'] = {'valid_from': 999.0, 'valid_until': 2000.0}
+        route_contract.validate_reference_route(route)
+        return route, result
+
     def test_short_corner_reference_accepts_detour_bspline(self):
         detour = [(.45, .45, 0.0), (.45, 1.2, 0.0),
                   (1.55, 1.2, 0.0), (1.55, .45, 0.0)]
@@ -987,6 +1041,48 @@ class ScanBridgeContractTests(unittest.TestCase):
     def test_cut_corner_straight_bspline_blocked_by_static_obstacle(self):
         straight = [(.45, .45, 0.0), (1.0, .45, 0.0), (1.55, .45, 0.0)]
         ros = self._obstacle_task(straight)
+        status = self._status(ros)
+        self.assertTrue(status['stop'])
+        self.assertEqual(status['reason'], 'E_TRAV_VIEW_BLOCKED')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_stair_bspline_and_command_use_route_support_projection(self):
+        self._stair_fixture()
+        start, goal = (3.05, 1.13, 0.0), (.45, 1.05, .33)
+        identity = self._identity(1)
+        route, result = self._stair_route(start, goal, identity)
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        ros.subs['/nav/local/pose'](self._pose_at(*start))
+        ros.subs['/nav_support_map'](_String(data=self.map_payload))
+        ros.subs['/nav/local/goal_task'](
+            self._goal_task(.45, 1.05, .33, 1, identity=identity))
+        snapshot = self._snapshot_message()
+        self._send_live_protocol(ros, snapshot, _Time.clock[0], 1)
+        ros.subs['/nav/local/route'](_String(data=json.dumps(route)))
+
+        body_height = math.ceil(bridge.view_body_height(self.view) * 100.0) / 100.0
+        stair_points = [(p[0], p[1], p[2] + body_height) for p in result['path']]
+        ros.subs['/planning/bspline'](
+            self._bspline(seq=1, points=stair_points))
+        raw_prediction = [start, (start[0] - .07, start[1] - .07, start[2])]
+        self.assertEqual(bridge.view_path_error(
+            self.view, raw_prediction, self.mapping['resolution'],
+            radius=bridge.view_sweep_radius(self.view)), 'E_TRAV_VIEW_BLOCKED')
+
+        command = self._cmd(-.14)
+        command.linear.y = -.14
+        ros.subs['/scan_local/cmd_vel'](command)
+        status = self._status(ros)
+        self.assertFalse(status['stop'])
+        self.assertEqual(status['reason'], 'track')
+        self.assertLess(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+        self.assertLess(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.y, 0.0)
+
+        cut = [(p[0], 1.35 if 6 <= index <= 18 else p[1], p[2] + body_height)
+               for index, p in enumerate(result['path'])]
+        ros.subs['/planning/bspline'](self._bspline(seq=1, points=cut))
+        ros.subs['/scan_local/cmd_vel'](command)
         status = self._status(ros)
         self.assertTrue(status['stop'])
         self.assertEqual(status['reason'], 'E_TRAV_VIEW_BLOCKED')
@@ -1098,6 +1194,52 @@ class ScanBridgeContractTests(unittest.TestCase):
         self.assertTrue(status['stop'])
         self.assertEqual(status['reason'], 'E_LOCAL_ACTUAL_SUPPORT')
         self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_actual_bspline_rejects_next_lifted_layer_height_on_flat_route(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_snapshot_task(ros, 1)
+        wrong_z = math.ceil(bridge.view_body_height(self.view) * 100.0) / 100.0 + .11
+        wrong = [(.45, .45, wrong_z), (1.0, .45, wrong_z), (1.55, .45, wrong_z)]
+        ros.subs['/planning/bspline'](self._bspline(points=wrong, seq=1))
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        status = self._status(ros)
+        self.assertTrue(status['stop'])
+        self.assertEqual(status['reason'], 'E_LOCAL_ACTUAL_SUPPORT')
+        self.assertEqual(ros.pubs['/nav/local/cmd_vel_3d'].msgs[-1].twist.linear.x, 0.0)
+
+    def test_route_revision_invalidates_actual_bspline_cache(self):
+        ros = self._start_bridge()
+        self._fresh_inputs(ros)
+        self._setup_snapshot_task(ros, 1)
+        ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+
+        revised = self._route(1, revision=2)
+        ros.subs['/nav/local/route'](_String(data=json.dumps(revised)))
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        calls = {'view': 0, 'live': 0}
+        original_view = bridge.view_path_error
+        original_live = bridge.live_path_error
+
+        def counted_view(*args, **kwargs):
+            calls['view'] += 1
+            return original_view(*args, **kwargs)
+
+        def counted_live(*args, **kwargs):
+            calls['live'] += 1
+            return original_live(*args, **kwargs)
+
+        bridge.view_path_error = counted_view
+        bridge.live_path_error = counted_live
+        try:
+            ros.subs['/scan_local/cmd_vel'](self._cmd(.2))
+        finally:
+            bridge.view_path_error = original_view
+            bridge.live_path_error = original_live
+        self.assertEqual(self._status(ros)['reason'], 'track')
+        self.assertGreaterEqual(calls['view'], 1)
+        self.assertGreaterEqual(calls['live'], 1)
 
     def test_bspline_update_does_not_rescan_route_or_slice(self):
         ros = self._start_bridge()

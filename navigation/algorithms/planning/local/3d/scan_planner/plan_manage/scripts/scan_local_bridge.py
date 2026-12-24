@@ -184,12 +184,16 @@ def reference_route_slice(route_points, pose_xyz, goal_xyz):
     start = min(range(len(points)), key=lambda i: _distance_xyz(points[i][:3], pose_xyz))
     goal_index = min(range(start, len(points)),
                      key=lambda i: _distance_xyz(points[i][:3], goal_xyz))
-    out = [tuple(pose_xyz)]
+    start_sid = points[start][3] if len(points[start]) >= 4 and isinstance(points[start][3], str) else None
+    goal_sid = points[goal_index][3] if len(points[goal_index]) >= 4 and isinstance(points[goal_index][3], str) else None
+    start_point = tuple(pose_xyz) + ((start_sid,) if start_sid is not None else ())
+    goal_point = tuple(goal_xyz) + ((goal_sid,) if goal_sid is not None else ())
+    out = [start_point]
     for point in points[start:goal_index + 1]:
         if _distance_xyz(point[:3], out[-1][:3]) > 1e-6:
             out.append(point)
     if _distance_xyz(tuple(goal_xyz), out[-1][:3]) > 1e-6:
-        out.append(tuple(goal_xyz))
+        out.append(goal_point)
     if len(out) < 2:
         return []
     return out
@@ -200,6 +204,9 @@ BSPLINE_SETTLE_MAX_S = 12.0
 BSPLINE_SETTLE_GOAL_TOL_M = 0.40
 BSPLINE_SETTLE_MAX_DIST_M = 3.0
 BSPLINE_SETTLE_MIN_PROGRESS_M = 0.2
+# Keep the raw-spline support check below one adjacent stair rise (0.11 m on
+# the two-floor maps) while still allowing spline smoothing near transitions.
+BSPLINE_SUPPORT_Z_TOL_M = 0.10
 
 
 def view_sweep_radius(view):
@@ -212,6 +219,116 @@ def view_sweep_radius(view):
     except (TypeError, ValueError):
         return 0.0
     return max(0.0, radius)
+
+
+def view_body_height(view):
+    """Planner body-height reference implied by the bound capability view."""
+    cap = (view or {}).get('capability') or {}
+    limits = cap.get('limits') or {}
+    footprint = limits.get('footprint') or {}
+    value = limits.get('height_m')
+    if value is None:
+        value = footprint.get('height_m')
+    try:
+        height = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(height) or height <= 0.0:
+        return None
+    return height
+
+
+def project_points_to_route(view, route_slice, points, resolution):
+    """Bind XY samples to support layers by monotonic projection onto the route.
+
+    SCAN's B-spline is generated in 3D with a body-height z offset, and spline
+    smoothing makes z continuous across discrete stair steps.  The numeric z of
+    each sample therefore cannot identify its support layer.  Project XY onto
+    the active route in order, assign the route's declared surface id, and keep
+    the original XY so obstacle, unknown-cell and body-sweep checks stay strict.
+    """
+    try:
+        res = float(resolution)
+    except (TypeError, ValueError):
+        return None
+    if isinstance(resolution, bool) or not math.isfinite(res) or res <= 0.0:
+        return None
+    nodes = []
+    for point in route_slice or []:
+        if (not isinstance(point, (list, tuple)) or len(point) < 4
+                or not isinstance(point[3], str)
+                or not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                           and math.isfinite(float(v)) for v in point[:3])):
+            return None
+        nodes.append((float(point[0]), float(point[1]), float(point[2]), point[3]))
+    if len(nodes) < 2:
+        return None
+    layer_z = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
+               for layer in (view or {}).get('layers') or []}
+    projected = []
+    previous = 0.0
+    for point in points or []:
+        if (not isinstance(point, (list, tuple)) or len(point) < 2
+                or not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                           and math.isfinite(float(v)) for v in point[:2])):
+            return None
+        px, py = float(point[0]), float(point[1])
+        best = None
+        for index, (a, b) in enumerate(zip(nodes, nodes[1:])):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            denom = dx * dx + dy * dy
+            if denom <= 1e-18:
+                t = 0.0
+            else:
+                t = ((px - a[0]) * dx + (py - a[1]) * dy) / denom
+                t = min(1.0, max(0.0, t))
+            progress = float(index) + t
+            if progress + 1e-9 < previous:
+                continue
+            qx, qy = a[0] + t * dx, a[1] + t * dy
+            distance = math.hypot(px - qx, py - qy)
+            candidate = (distance, progress, index, t)
+            if best is None or candidate < best:
+                best = candidate
+        if best is None:
+            return None
+        _distance, progress, index, t = best
+        a, b = nodes[index], nodes[index + 1]
+        if a[3] == b[3]:
+            sid = a[3]
+        else:
+            sid = a[3] if t <= 0.5 else b[3]
+        z_reference = layer_z.get(sid)
+        if z_reference is None:
+            z_reference = a[2] + (b[2] - a[2]) * t
+        projected.append((px, py, float(z_reference), sid))
+        previous = progress
+    return projected
+
+
+def project_command_path(view, route_points, pose_xyz, goal_xyz, points, resolution):
+    """Densify a short predicted command and bind each sample to the route layer."""
+    route_slice = reference_route_slice(route_points, pose_xyz, goal_xyz)
+    if len(route_slice) < 2 or not points:
+        return None
+    try:
+        res = float(resolution)
+    except (TypeError, ValueError):
+        return None
+    if isinstance(resolution, bool) or not math.isfinite(res) or res <= 0.0:
+        return None
+    step = max(1e-4, res * 0.1)
+    dense = []
+    for a, b in zip(points, points[1:]):
+        length = math.hypot(float(b[0]) - float(a[0]), float(b[1]) - float(a[1]))
+        count = max(1, int(math.ceil(length / step)))
+        for index in range(count):
+            ratio = index / float(count)
+            dense.append((float(a[0]) + (float(b[0]) - float(a[0])) * ratio,
+                          float(a[1]) + (float(b[1]) - float(a[1])) * ratio,
+                          float(a[2]) + (float(b[2]) - float(a[2])) * ratio))
+    dense.append(tuple(float(v) for v in points[-1][:3]))
+    return project_points_to_route(view, route_slice, dense, resolution)
 
 
 def _de_boor_xyz(t, ctrl, knots, degree=None):
@@ -873,6 +990,7 @@ def main():
             duration = float(state.get('bspline_duration') or 0.0)
             identity = state.get('bspline_identity')
             route_identity = state.get('route_identity')
+            route_revision = state.get('route_revision')
             evaluation = state.get('live_evaluation') if require_live else None
             live_geometry_key = state.get('live_geometry_key')
             traj_id = state.get('bspline_traj_id')
@@ -917,21 +1035,36 @@ def main():
         with lock:
             route_points = list(state.get('route_points') or [])
             pose_msg = state.get('pose')
+            goal_msg = state.get('goal')
             resolution = state.get('resolution')
-        expected_surfaces = {p[3] for p in route_points
-                             if len(p) >= 4 and isinstance(p[3], str)}
-        if expected_surfaces and resolution:
-            map_v1, _ = _load_view_module()
-            index = state.get('view_index')
-            for sample in points:
-                try:
-                    candidates = map_v1.point_candidates(
-                        traversability_view, sample, resolution, view_index=index)
-                except Exception:  # noqa: BLE001
-                    return 'E_LOCAL_ACTUAL_SUPPORT'
-                if not candidates or not any(key[0] in expected_surfaces
-                                             for key in candidates):
-                    return 'E_LOCAL_ACTUAL_SUPPORT'
+        if pose_msg is None or goal_msg is None or not route_points or not resolution:
+            return 'E_LOCAL_ACTUAL_SUPPORT'
+        p = pose_msg.pose.position
+        g = goal_msg.pose.position
+        route_slice = reference_route_slice(
+            route_points, (float(p.x), float(p.y), float(p.z)),
+            (float(g.x), float(g.y), float(g.z)))
+        projected_points = project_points_to_route(
+            traversability_view, route_slice, points, resolution)
+        if not projected_points:
+            return 'E_LOCAL_ACTUAL_SUPPORT'
+        layer_z = {layer.get('surface_id'): float(layer.get('z_reference', 0.0) or 0.0)
+                   for layer in (traversability_view or {}).get('layers') or []}
+        body_height = view_body_height(traversability_view)
+        for sample, projected_sample in zip(points, projected_points):
+            try:
+                raw_z = float(sample[2])
+                support_z = layer_z.get(projected_sample[3], float(projected_sample[2]))
+            except (TypeError, ValueError, IndexError):
+                return 'E_LOCAL_ACTUAL_SUPPORT'
+            # SCAN starts its B-spline at the carrier's current surface z and
+            # ramps to waypoint z + body_height; smoothing can also overshoot
+            # that reference.  Accept the whole vertical envelope, but reject a
+            # point that leaves it into another support layer.
+            upper = support_z + (body_height or 0.0) + BSPLINE_SUPPORT_Z_TOL_M
+            lower = support_z - BSPLINE_SUPPORT_Z_TOL_M
+            if raw_z < lower or raw_z > upper:
+                return 'E_LOCAL_ACTUAL_SUPPORT'
         if pose_msg is not None and duration > 0.0:
             elapsed = max(0.0, min(float(duration), float(now) - float(start)))
             ratio = elapsed / float(duration) * (len(points) - 1)
@@ -949,27 +1082,27 @@ def main():
                 return 'E_TRAV_LIVE_HOLD'
             eval_key = _live_eval_key(evaluation, live_geometry_key)
         points_key = _geometry_digest_payload({'points': points})
-        cache_key = (points_key, start, duration,
+        projected_key = _geometry_digest_payload({'points': projected_points})
+        cache_key = (points_key, projected_key, route_revision, start, duration,
                      tuple(sorted((identity or {}).items())),
-                     eval_key, resolution, sweep_radius,
-                     tuple(sorted(expected_surfaces)))
+                     eval_key, resolution, sweep_radius)
         with lock:
             cached = state.get('bspline_check_cache')
-            if (points_key is not None and cached is not None
+            if (points_key is not None and projected_key is not None and cached is not None
                     and cached.get('key') == cache_key):
                 return cached.get('error')
         mapping, exempt = _safety_context()
-        error = view_path_error(traversability_view, points, resolution,
+        error = view_path_error(traversability_view, projected_points, resolution,
                                 view_index=state.get('view_index'),
                                 radius=sweep_radius, mapping=mapping,
                                 exempt_cells=exempt)
         if not error and require_live:
-            error = live_path_error(traversability_view, evaluation, points,
+            error = live_path_error(traversability_view, evaluation, projected_points,
                                     resolution, view_index=state.get('view_index'),
                                     now=now, validated=True, radius=sweep_radius,
                                     mapping=mapping, exempt_cells=exempt)
         with lock:
-            if points_key is not None:
+            if points_key is not None and projected_key is not None:
                 state['bspline_check_cache'] = {'key': cache_key, 'error': error}
         return error
 
@@ -1647,7 +1780,7 @@ def main():
                          state.get('resolution'), sweep_radius)
             route_cache = state.get('route_live_cache')
         mapping, exempt = _safety_context()
-        route_key = route_key + (id(mapping), id(exempt))
+        route_key = route_key + (id(mapping), exempt)
         if route is not None and route_points:
             if (isinstance(route_cache, dict) and route_cache.get('key') == route_key
                     and 'error' in route_cache):
@@ -1932,7 +2065,7 @@ def main():
                          state.get('resolution'), sweep_radius)
             route_cache = state.get('route_live_cache')
         mapping, exempt = _safety_context()
-        route_key = route_key + (id(mapping), id(exempt))
+        route_key = route_key + (id(mapping), exempt)
         if route is not None and route_points:
             if (isinstance(route_cache, dict) and route_cache.get('key') == route_key
                     and 'error' in route_cache):
@@ -2313,6 +2446,7 @@ def main():
             route = state.get('route')
             route_points = list(state.get('route_points') or [])
             route_identity = state.get('route_identity')
+            route_revision = state.get('route_revision')
             stop_latched = state.get('stop_latched')
             path = state.get('path')
             route_error = state.get('route_error')
@@ -2358,6 +2492,14 @@ def main():
                          (float(p0.x) + vx * command_predict_s,
                           float(p0.y) + vy * command_predict_s,
                           float(p0.z))]
+            command_points = None
+            if goal is not None and route_points:
+                g = goal.pose.position
+                command_points = project_command_path(
+                    traversability_view, route_points,
+                    (float(p0.x), float(p0.y), float(p0.z)),
+                    (float(g.x), float(g.y), float(g.z)),
+                    predicted, state.get('resolution'))
             compute_prediction = True
             with lock:
                 evaluation = state.get('live_evaluation')
@@ -2369,23 +2511,27 @@ def main():
                 cache_key = (
                     tuple((round(float(p[0]), 6), round(float(p[1]), 6),
                            round(float(p[2]), 6)) for p in predicted),
-                    state.get('resolution'), sweep_radius, eval_key,
-                    id(mapping), id(exempt))
+                    _geometry_digest_payload({'points': command_points}),
+                    route_revision, state.get('resolution'), sweep_radius, eval_key,
+                    id(mapping), exempt)
                 cached = state.get('command_check_cache')
                 if cached is not None and cached.get('key') == cache_key:
                     pred_error = cached.get('error')
                     compute_prediction = False
             if compute_prediction:
-                pred_error = view_path_error(
-                    traversability_view, predicted, state.get('resolution'),
-                    view_index=state.get('view_index'), radius=sweep_radius,
-                    mapping=mapping, exempt_cells=exempt)
-                if not pred_error and require_live and eval_key is not None:
-                    pred_error = live_path_error(
-                        traversability_view, evaluation, predicted,
-                        state.get('resolution'), view_index=state.get('view_index'),
-                        now=rospy.get_time(), validated=True, radius=sweep_radius,
+                if command_points is None:
+                    pred_error = 'E_TRAV_VIEW_BLOCKED'
+                else:
+                    pred_error = view_path_error(
+                        traversability_view, command_points, state.get('resolution'),
+                        view_index=state.get('view_index'), radius=sweep_radius,
                         mapping=mapping, exempt_cells=exempt)
+                    if not pred_error and require_live and eval_key is not None:
+                        pred_error = live_path_error(
+                            traversability_view, evaluation, command_points,
+                            state.get('resolution'), view_index=state.get('view_index'),
+                            now=rospy.get_time(), validated=True, radius=sweep_radius,
+                            mapping=mapping, exempt_cells=exempt)
                 with lock:
                     state['command_check_cache'] = {'key': cache_key,
                                                     'error': pred_error}
