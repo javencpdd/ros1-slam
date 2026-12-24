@@ -783,9 +783,17 @@ namespace scan_planner
 
     if (navi_mode_ == NAVI_MODE::REFERENCE_PATH)
     {
-      start_pt_ = info->position_traj_.evaluateDeBoorT(t_cur);
-      start_vel_ = info->velocity_traj_.evaluateDeBoorT(t_cur);
-      start_acc_ = info->acceleration_traj_.evaluateDeBoorT(t_cur);
+      // Replan from the actual carrier pose.  Starting from the old
+      // trajectory's future sample preserves any tracking lag and steadily
+      // moves the spline start ahead of the robot near narrow boundaries.
+      start_pt_ = odom_pos_;
+      start_vel_ = odom_vel_;
+      start_acc_.setZero();
+      const Eigen::Vector2d to_goal = end_pt_.head<2>() - odom_pos_.head<2>();
+      if (to_goal.norm() > 1e-3 && start_vel_.head<2>().dot(to_goal) < 0.0)
+      {
+        start_vel_.setZero();
+      }
 
       bool success = callReboundReplan(false, false);
       if (!success)

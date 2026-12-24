@@ -1778,6 +1778,15 @@ class ReferencePathRegressionTests(unittest.TestCase):
         self.assertIn('<param name="/scan_local/closed_loop_controller/max_vy" '
                       'value="$(arg max_vel)" type="double"/>', launch)
 
+    def test_reference_replan_starts_from_actual_odom_pose(self):
+        fsm = (ROOT / 'navigation/algorithms/planning/local/3d/scan_planner/plan_manage'
+               '/src/scan_replan_fsm.cpp').read_text(encoding='utf-8')
+        start = fsm.index('bool SCANReplanFSM::planFromCurrentTraj()')
+        end = fsm.index('void SCANReplanFSM::setStartStateFromOdomOrCurrentTraj()', start)
+        block = fsm[start:end]
+        self.assertIn('start_pt_ = odom_pos_;', block)
+        self.assertNotIn('start_pt_ = info->position_traj_.evaluateDeBoorT(t_cur);', block)
+
 
 class LiveGeometryKeyTests(unittest.TestCase):
     def test_geometry_key_ignores_stamp_and_tracks_cells(self):
